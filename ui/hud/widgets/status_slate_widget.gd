@@ -92,6 +92,20 @@ func watch() -> Array[Signal]:
 	var fm := FoodModule.of(run)     # 458：吃下的食物
 	if fm != null:
 		out.append(fm.food_changed)
+	var gm := GardenModule.of(run)     # GARDENER-02：野炊料理、药效
+	if gm != null:
+		out.append(gm.garden_changed)
+	var spec := SpecialtyModule.of(run)     # FACTION-01
+	if spec != null:
+		out.append(spec.updated)
+	var modes := TechModeModule.of(run)     # TECH-TREE-02
+	if modes != null:
+		out.append(modes.updated)
+	var joint := JointModule.of(run)     # JOINT-02
+	if joint != null:
+		out.append(joint.updated)
+	if run != null:
+		out.append(run.later_changed)     # LATER-01
 	return out
 
 
@@ -101,6 +115,35 @@ func status_rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if run == null:
 		return out
+	var bet := GamblerPanel.hand_line(run)     # 赌徒：桌上押着的这一手
+	if bet != "":
+		out.append({"name": UiText.t("bet.on_table"), "side": bet, "def": null})
+	var later := LaterEvents.row(run)     # LATER-01：答应了什么
+	if not later.is_empty():
+		out.append(later)
+	var spec := SpecialtyModule.of(run)     # FACTION-01：指过的路、封存的口粮
+	if spec != null:
+		for h in spec.hints:
+			out.append({"name": UiText.t("spec.hint_name") % SpecialtyRoute.name_of(h),
+				"side": UiText.t("spec.hint_side") % [SpecialtyBearing.text(screen, h), int(h["steps"])], "def": null})
+		out.append_array(spec.rows())
+	var notes := _comm_mod()
+	if notes != null:
+		for w in notes.ways():     # NOTE-02：返程路标
+			out.append({"name": UiText.t("commission.way"), "side": way_text(screen, w), "def": null})
+	var modes := TechModeModule.of(run)     # TECH-TREE-02：余粮、听风
+	if modes != null:
+		if run.vitality.cover > 0:
+			out.append({"name": UiText.t("mode.ration"), "side": UiText.t("mode.ration_side") % run.vitality.cover, "def": null})
+		var heard := modes.heard_nearest()
+		if not heard.is_empty():
+			out.append({"name": UiText.t("mode.listen"), "side": _heard_side(heard), "def": null})
+	var joint := JointModule.of(run)     # JOINT-02：联合服务用没用、留着的饭
+	if joint != null:
+		out.append_array(joint.rows())
+	var left := run.travel.new_places_left() if run.travel != null else 0     # PAGES-01：巡路员的挎包
+	if left > 0:
+		out.append({"name": Names.of(run.items.get_def(LogPages.SATCHEL)), "side": UiText.t("hud.new_place_next") if left == 1 else UiText.t("hud.new_place_left") % left, "def": null})
 	for id_ in run.meta_buffs:
 		if is_tech_buff(id_):
 			continue     # 作者 11-30：科技效果不列
@@ -115,7 +158,33 @@ func status_rows() -> Array[Dictionary]:
 			if int(row["count"]) > 1:
 				nm += " ×%d" % int(row["count"])
 			out.append({"name": nm, "side": UiText.t("hud.slate_satiety") % int(row["left"]), "def": "\n".join([nm, Glossary.mods_text(row["mods"])] + (row["lines"] as Array)).strip_edges()})
+	var gm := GardenModule.of(run)     # GARDENER-02
+	if gm != null:
+		for d in gm.dishes:
+			var dish_name := Names.pick(d["name"], "")
+			out.append({"name": dish_name, "side": UiText.t("hud.slate_left") % int(d["left"]), "def": dish_name + "\n" + "\n".join(GardenerCook.lines(d))})
+		if gm.remedy:
+			out.append({"name": UiText.t("garden.remedy"), "side": "", "def": UiText.t("garden.remedy") + "\n" + UiText.t("garden.herb_heal")})
 	return out
+
+
+## NOTE-02：指定的撤离点在哪边、几步；走不到了照写
+static func way_text(p_screen: Object, w: Dictionary) -> String:
+	if int(w["steps"]) < 0:
+		return UiText.t("commission.way_gone")
+	if int(w["steps"]) == 0:
+		return UiText.t("commission.way_here" if w["rested"] else "commission.way_no_rest")
+	return UiText.t("spec.hint_side") % [SpecialtyBearing.text(p_screen, w), int(w["steps"])]
+
+
+## 听风那一行右边：「东北，近了」
+func _heard_side(heard: Dictionary) -> String:
+	var where := SpecialtyBearing.text(screen, heard) if int(heard["from"]) != int(heard["to"]) else UiText.t("mode.here")
+	var trend := int(heard["trend"])
+	if trend == 0:
+		return where
+	var moved := UiText.t("mode.near" if trend < 0 else "mode.far")
+	return moved if where == "" else UiText.t("mode.join") % [where, moved]
 
 
 ## 科技给的局外 buff（id 按 [constant TechsTable.BUFF_PREFIX] 起头，见 [method TechsTable.generate]）
@@ -125,6 +194,8 @@ static func is_tech_buff(id_: StringName) -> bool:
 
 func _status_row(def: RunBuffDef, id_: String, left: int) -> Dictionary:
 	var parts := split_source(Names.of(def) if def != null else id_)
+	if def != null and def.one_battle:
+		return {"name": parts[0], "side": UiText.t("hud.slate_next_battle"), "def": def}     # EVENT-MORE-01
 	return {"name": parts[0], "side": UiText.t("hud.slate_left") % left if left > 0 else parts[1], "def": def}
 
 

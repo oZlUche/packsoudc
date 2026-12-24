@@ -1,0 +1,16 @@
+extends SceneTree
+func _initialize():
+	var c=Mod56Config.from({})
+	var ok=Mod56Keys.present() and not Mod56Keys.has53()
+	for act in ["fight","ambush"]:
+		var s=Mod56Start.open("slot","trip",c).state
+		var p=Mod56Start.offer(s,c,"up")
+		var it=Mod56Start.look(s,c,act)
+		var g=Mod56Start.go(s,c,it,"r1")
+		var a=Mod56Run.round_trip(g.state,c)
+		a=Mod56Run.round_trip(a[0],a[1])
+		var re=Mod56Start.go(a[0],a[1],it,"r1")
+		var row=[p.ok,p.state==s,g.ok,g.res.held,g.res.left,re.res.replay,re.state==a[0]]
+		print(act,row)
+		ok=ok and row==[false,true,true,0,2 if act=="ambush" else 3,true,true]
+	quit(0 if ok else 1)

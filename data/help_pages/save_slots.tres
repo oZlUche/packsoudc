@@ -10,14 +10,14 @@ display_names = {
 "en": "Save Slots"
 }
 category = &"meta"
-order = 4
+order = 13
 text = "三个存档位各自保存基地进度和进行中的探索。语言、战斗倍速等设置由所有存档位共用。
 
 点【继续】接着玩当前存档。在【读取存档】里可以载入其他存档或删除存档。删除需要再次确认。新游戏使用空位，三个位置都满时要先腾出一个。
 
 移动时游戏会自动保存。读档后可以从战前准备或事件等画面继续。遇到无法读取的旧存档，游戏会先备份再重新开始。"
 texts = {
-"en": "Each of the three slots keeps its own base progress and current run. All slots share settings such as language and battle speed.
+"en": "Each of the three slots keeps its own camp progress and current run. All slots share settings such as language and battle speed.
 
 Continue resumes the current slot. Use Load game to switch slots or delete a save. Deletion requires confirmation. New game needs an empty slot. If all three are full, free one first.
 

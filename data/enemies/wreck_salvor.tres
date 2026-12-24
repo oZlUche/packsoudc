@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_hfm7l"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_038ar"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_tew40"]
+
+[sub_resource type="Resource" id="Resource_kvo8v"]
+script = ExtResource("2_038ar")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_tew40")
+id = &"wreck_salvor"
+display_name = "捞货的"
+display_names = {
+"en": "Wreck Salvor"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"max_hp": 125
+}
+signature = Array[StringName]([&"salvage_fork"])
+item_tags = Array[StringName]([&"burst", &"remedy", &"armor", &"food", &"shield"])
+signature_by_strength = {
+"1": ["club"],
+"2": ["round_shield"]
+}
+loadout = SubResource("Resource_kvo8v")
+trick = &"hollow_pack"

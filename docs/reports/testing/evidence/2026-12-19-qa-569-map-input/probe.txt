@@ -1,0 +1,478 @@
+/tmp/qa-display/usr/bin/Xvfb :87 -screen 0 1800x1800x24 -nolock -nolisten tcp -noreset
+
+qa557.gd
+
+extends SceneTree
+func _initialize():
+	go.call_deferred()
+func click(p,shift=false):
+	var motion=InputEventMouseMotion.new()
+	motion.position=p
+	motion.global_position=p
+	root.push_input(motion,true)
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.position=p
+		e.global_position=p
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.pressed=down
+		e.shift_pressed=shift
+		root.push_input(e,true)
+	await process_frame
+func go():
+	var ed=load("res://ui/map_editor/map_editor.tscn").instantiate()
+	root.add_child(ed)
+	ed._seed_box.value=7
+	ed.generate()
+	for j in 6:await process_frame
+	var g=ed.graph()
+	var v=ed._view
+	v.fit()
+	await process_frame
+	var pos=v.positions()
+	var a=-1
+	var b=-1
+	for id in pos:
+		if not v.get_rect().grow(-35).has_point(v.position+pos[id]):continue
+		if a==-1:a=id
+		elif not g.edge_between(a,id) and not g.edge_between(id,a):
+			b=id
+			break
+	print("pair ",a," ",b)
+	if b<0:quit(2);return
+	var edge=g.connect_nodes(a,b,MapEdge.PORTAL,4)
+	edge.directed=true
+	ed.portal_mode=false
+	v.node_pressed.connect(func(i,btn,shift):print("node ",i," ",btn," shift ",shift))
+	check(g,a,b)
+	await click(v.get_global_transform()*pos[a])
+	for j in 2:
+		await click(v.get_global_transform()*v.positions()[b],true)
+		check(g,a,b)
+	quit()
+func check(g,a,b):
+	for pair in [[a,b],[b,a]]:
+		var m=MapNavigator.resolve_step(g,pair[0],pair[1])
+		print(pair," ",[m.kind,m.action_cost] if m else [])
+
+
+export TMPDIR=/dev/shm/qa515ffyL
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache DISPLAY=:87 LIBGL_ALWAYS_SOFTWARE=1
+timeout -k 3 150 /tmp/Godot_v4.7.1-stable_linux.x86_64 --rendering-method gl_compatibility --resolution 1600x1600 --path "$PWD" -s res://qa557.gd >../qa557log 2>&1
+echo exit=$? >>../qa557log
+tail -10 ../qa557log
+
+q557b.gd
+
+extends SceneTree
+func _initialize():
+	go.call_deferred()
+func click(p,shift=false):
+	var motion=InputEventMouseMotion.new()
+	motion.position=p
+	motion.global_position=p
+	root.push_input(motion,true)
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.position=p
+		e.global_position=p
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.pressed=down
+		e.shift_pressed=shift
+		root.push_input(e,true)
+	await process_frame
+func go():
+	var ed=load("res://ui/map_editor/map_editor.tscn").instantiate()
+	root.add_child(ed)
+	ed._seed_box.value=7
+	ed.generate()
+	for j in 6:await process_frame
+	var g=ed.graph()
+	var v=ed._view
+	v.fit()
+	await process_frame
+	var pos=v.positions()
+	var a=-1
+	var b=-1
+	for id in pos:
+		if not v.get_rect().grow(-35).has_point(v.position+pos[id]*v.zoom+v.pan):continue
+		if a==-1:a=id
+		elif not g.edge_between(a,id) and not g.edge_between(id,a):
+			b=id
+			break
+	print("pair ",a," ",b)
+	if b<0:quit(2);return
+	var edge=g.connect_nodes(a,b,MapEdge.PORTAL,4)
+	edge.directed=true
+	ed.portal_mode=false
+	print(v.size,v.zoom,v.pan,root.size)
+	v.node_pressed.connect(func(i,btn,shift):print("node ",i," ",btn," shift ",shift))
+	check(g,a,b)
+	await click(v.get_global_transform()*(pos[a]*v.zoom+v.pan))
+	for j in 2:
+		await click(v.get_global_transform()*(v.positions()[b]*v.zoom+v.pan),true)
+		check(g,a,b)
+	quit()
+func check(g,a,b):
+	for pair in [[a,b],[b,a]]:
+		var m=MapNavigator.resolve_step(g,pair[0],pair[1])
+		print(pair," ",[m.kind,m.action_cost] if m else [])
+
+
+export TMPDIR=/dev/shm/qa515ffyL
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache DISPLAY=:87 LIBGL_ALWAYS_SOFTWARE=1
+timeout -k 3 150 /tmp/Godot_v4.7.1-stable_linux.x86_64 --rendering-method gl_compatibility --resolution 1600x1600 --path "$PWD" -s res://q557b.gd >../q557blog 2>&1
+echo exit=$? >>../q557blog
+tail -10 ../q557blog
+
+qa569.gd
+
+extends SceneTree
+func _initialize():
+	go.call_deferred()
+func click(p,shift=false):
+	var motion=InputEventMouseMotion.new()
+	motion.position=p
+	motion.global_position=p
+	root.push_input(motion,true)
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.position=p
+		e.global_position=p
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.pressed=down
+		e.shift_pressed=shift
+		root.push_input(e,true)
+	await process_frame
+const Setup=preload("res://tests/ui/test_setup_180.gd")
+func snap(m,r,label):
+	var v=m._view
+	var here=r.travel.current_id
+	print(label," window ",root.size," screen ",root.get_visible_rect()," view ",v.get_global_rect()," gap ",v.pan.distance_to(v.focus_pan(here))," pos ",here," clock ",r.travel.clock.total," reveal ",m.revealing()," pick ",m.level_pick_open()," coach ",m.coach()!=null," pending ",LevelModule.of(r).pending())
+func go():
+	GameDirector.fades_allowed=true
+	for mode in ["natural","skip","off"]:
+		var game=Setup._game(root,"qa569"+mode)
+		var f=game.flow
+		f.settings.ui_fades=mode!="off"
+		var setup=game.base()
+		setup.show_page(2)
+		setup.set_run_seed(31)
+		var pv=setup.preview()
+		pv.size=Vector2(640,600)
+		pv.finish()
+		setup.pick_spawn(pv.entry_ids()[-1])
+		pv.finish()
+		setup.close_hint()
+		setup.depart()
+		if f.screen==GameFlow.Screen.EVENT and f.last_payload.get("briefing",false):f.close_briefing()
+		var m=game.base()
+		var r=f.run
+		print(mode," seed ",r.run_seed," chapter ",r.chapter.id," reveal ",m.revealing())
+		await RenderingServer.frame_post_draw
+		if mode=="skip":
+			await click(root.get_visible_rect().get_center())
+			snap(m,r,"skip click")
+		while m.revealing():await process_frame
+		for j in 8:await process_frame
+		snap(m,r,"stable")
+		if m.level_pick_open():m.close_level_pick()
+		for j in 4:await process_frame
+		snap(m,r,"dismiss pick")
+		var v=m._view
+		var hit=[]
+		for id in r.travel.available_moves():
+			var p=v.get_global_transform()*(v.positions()[id]*v.zoom+v.pan)
+			print("neighbor ",id," ",p)
+			if v.get_global_rect().has_point(p) and root.get_visible_rect().has_point(p):hit.append(p)
+		var img=root.get_texture().get_image()
+		print("render ",img.get_size()," saved ",img.save_png("/dev/shm/qa515ffyL/"+mode+".png"))
+		if hit.size() and m.coach()!=null:
+			await click(hit[0])
+			snap(m,r,"tutorial click")
+		if m.coach()!=null:m.coach().dismiss()
+		if m.rules_open():m.close_rules()
+		for j in 4:await process_frame
+		snap(m,r,"ready")
+		for p in hit:
+			await click(p)
+			snap(m,r,"clicked")
+			if r.travel.clock.total>0:break
+		game.queue_free()
+		for j in 3:await process_frame
+	quit()
+
+
+export TMPDIR=/dev/shm/qa515ffyL
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache DISPLAY=:87 LIBGL_ALWAYS_SOFTWARE=1
+timeout -k 3 150 /tmp/Godot_v4.7.1-stable_linux.x86_64 --rendering-method gl_compatibility --resolution 1600x1600 --path "$PWD" -s res://qa569.gd >../qa569log 2>&1
+echo exit=$? >>../qa569log
+tail -10 ../qa569log
+
+square569.gd
+
+extends SceneTree
+func _initialize():
+	go.call_deferred()
+func click(p,shift=false):
+	var motion=InputEventMouseMotion.new()
+	motion.position=p
+	motion.global_position=p
+	root.push_input(motion,true)
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.position=p
+		e.global_position=p
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.pressed=down
+		e.shift_pressed=shift
+		root.push_input(e,true)
+	await process_frame
+const Setup=preload("res://tests/ui/test_setup_180.gd")
+func snap(m,r,label):
+	var v=m._view
+	var here=r.travel.current_id
+	print(label," window ",root.size," screen ",root.get_visible_rect()," view ",v.get_global_rect()," gap ",v.pan.distance_to(v.focus_pan(here))," pos ",here," clock ",r.travel.clock.total," reveal ",m.revealing()," pick ",m.level_pick_open()," coach ",m.coach()!=null," pending ",LevelModule.of(r).pending())
+func go():
+	GameDirector.fades_allowed=true
+	for mode in ["natural","skip","off"]:
+		var game=Setup._game(root,"qa569"+mode)
+		root.size=Vector2i(1600,1600)
+		await process_frame
+		var f=game.flow
+		f.settings.ui_fades=mode!="off"
+		var setup=game.base()
+		setup.show_page(2)
+		setup.set_run_seed(31)
+		var pv=setup.preview()
+		pv.size=Vector2(640,600)
+		pv.finish()
+		setup.pick_spawn(pv.entry_ids()[-1])
+		pv.finish()
+		setup.close_hint()
+		setup.depart()
+		if f.screen==GameFlow.Screen.EVENT and f.last_payload.get("briefing",false):f.close_briefing()
+		var m=game.base()
+		var r=f.run
+		print(mode," seed ",r.run_seed," chapter ",r.chapter.id," reveal ",m.revealing())
+		await RenderingServer.frame_post_draw
+		if mode=="skip":
+			await click(root.get_visible_rect().get_center())
+			snap(m,r,"skip click")
+		while m.revealing():await process_frame
+		for j in 8:await process_frame
+		snap(m,r,"stable")
+		if m.coach()!=null:m.coach().dismiss()
+		await process_frame
+		if m.level_pick_open():m.close_level_pick()
+		for j in 4:await process_frame
+		snap(m,r,"dismiss pick")
+		var v=m._view
+		var hit=[]
+		for id in r.travel.available_moves():
+			var p=v.get_global_transform()*(v.positions()[id]*v.zoom+v.pan)
+			print("neighbor ",id," ",p," safe ",v.safe_rect().has_point(p)," rect ",v.safe_rect())
+			if v.get_global_rect().has_point(p) and root.get_visible_rect().has_point(p):hit.append(p)
+		var img=root.get_texture().get_image()
+		print("render ",img.get_size()," saved ",img.save_png("/dev/shm/qa515ffyL/square"+mode+".png"))
+		if hit.size() and m.coach()!=null:
+			await click(hit[0])
+			snap(m,r,"tutorial click")
+		if m.coach()!=null:m.coach().dismiss()
+		if m.rules_open():m.close_rules()
+		for j in 4:await process_frame
+		snap(m,r,"ready")
+		if not hit.size():
+			v.recenter_on_player()
+			await process_frame
+			for id in r.travel.available_moves():
+				var p=v.get_global_transform()*v.to_screen(v.positions()[id])
+				if v.get_global_rect().has_point(p):hit.append(p)
+			print("recenter ",hit)
+		for p in hit:
+			await click(p)
+			snap(m,r,"clicked")
+			if r.travel.clock.total>0:break
+		game.queue_free()
+		for j in 3:await process_frame
+	quit()
+
+
+export TMPDIR=/dev/shm/qa515ffyL
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache DISPLAY=:87 LIBGL_ALWAYS_SOFTWARE=1
+timeout -k 3 150 /tmp/Godot_v4.7.1-stable_linux.x86_64 --rendering-method gl_compatibility --resolution 1600x1600 --path "$PWD" -s res://square569.gd >../square569log 2>&1
+echo exit=$? >>../square569log
+tail -10 ../square569log
+
+== qa557 ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5728:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+pair 6 8
+[6, 8] [&"teleport", 4]
+[8, 6] []
+[6, 8] [&"teleport", 4]
+[8, 6] []
+[6, 8] [&"teleport", 4]
+[8, 6] []
+exit=0
+== q557b ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5728:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+pair 0 1
+(733.0, 1600.0)0.45527950310559(0.0, 433.5)(1600, 1600)
+[0, 1] [&"teleport", 4]
+[1, 0] []
+node 0 1 shift false
+node 1 1 shift true
+[0, 1] []
+[1, 0] []
+node 1 1 shift true
+[0, 1] [&"step", 1]
+[1, 0] [&"step", 1]
+exit=0
+== qa569 ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5728:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+natural seed 31 chapter free_mode reveal true
+stable window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick true coach true pending 1
+dismiss pick window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+neighbor 7 (806.104, 1214.593)
+neighbor 17 (968.158, 786.4993)
+render (1600, 900) saved 0
+tutorial click window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+ready window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach false pending 1
+clicked window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 204.284942626953 pos 17 clock 1 reveal false pick false coach false pending 1
+skip seed 31 chapter free_mode reveal true
+skip click window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick true coach true pending 1
+stable window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick true coach true pending 1
+dismiss pick window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+neighbor 7 (806.104, 1214.593)
+neighbor 17 (968.158, 786.4993)
+render (1600, 900) saved 0
+tutorial click window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+ready window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach false pending 1
+clicked window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 220.083312988281 pos 17 clock 1 reveal false pick false coach false pending 1
+off seed 31 chapter free_mode reveal false
+stable window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 36.0 pos 8 clock 0 reveal false pick true coach true pending 1
+dismiss pick window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 36.0 pos 8 clock 0 reveal false pick false coach true pending 1
+neighbor 7 (806.104, 1178.593)
+neighbor 17 (968.158, 750.4993)
+render (1600, 900) saved 0
+tutorial click window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 36.0 pos 8 clock 0 reveal false pick false coach true pending 1
+ready window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 36.0 pos 8 clock 0 reveal false pick false coach false pending 1
+clicked window (1600, 900) screen [P: (0.0, 0.0), S: (1777.0, 1000.0)] view [P: (0.0, 0.0), S: (1777.0, 1000.0)] gap 0.0 pos 17 clock 1 reveal false pick false coach false pending 1
+WARNING: 11146 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5463 resources still in use at exit (run with --verbose for details).
+ERROR: 3 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 207 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 94 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+== square569 ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5728:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+natural seed 31 chapter free_mode reveal true
+stable window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick true coach true pending 1
+dismiss pick window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+neighbor 7 (717.604, 1227.593) safe false rect [P: (0.0, 72.0), S: (1600.0, 954.0)]
+neighbor 17 (879.658, 799.4993) safe true rect [P: (0.0, 72.0), S: (1600.0, 954.0)]
+render (1600, 1600) saved 0
+tutorial click window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+ready window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach false pending 1
+clicked window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 596.748962402344 pos 7 clock 1 reveal false pick false coach false pending 1
+skip seed 31 chapter free_mode reveal true
+skip click window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick true coach true pending 1
+stable window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick true coach true pending 1
+dismiss pick window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+neighbor 7 (717.604, 1227.593) safe false rect [P: (0.0, 72.0), S: (1600.0, 954.0)]
+neighbor 17 (879.658, 799.4993) safe true rect [P: (0.0, 72.0), S: (1600.0, 954.0)]
+render (1600, 1600) saved 0
+tutorial click window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach true pending 1
+ready window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 8 clock 0 reveal false pick false coach false pending 1
+clicked window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 606.558288574219 pos 7 clock 1 reveal false pick false coach false pending 1
+off seed 31 chapter free_mode reveal false
+stable window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 251.0 pos 8 clock 0 reveal false pick true coach true pending 1
+dismiss pick window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 251.0 pos 8 clock 0 reveal false pick false coach true pending 1
+neighbor 7 (702.5319, 1602.723) safe false rect [P: (0.0, 72.0), S: (1600.0, 954.0)]
+neighbor 17 (894.2292, 1096.321) safe false rect [P: (0.0, 72.0), S: (1600.0, 954.0)]
+render (1600, 1600) saved 0
+tutorial click window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 251.0 pos 8 clock 0 reveal false pick false coach true pending 1
+ready window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 251.0 pos 8 clock 0 reveal false pick false coach false pending 1
+clicked window (1600, 1600) screen [P: (0.0, 0.0), S: (1600.0, 1600.0)] view [P: (0.0, 0.0), S: (1600.0, 1600.0)] gap 0.0 pos 17 clock 1 reveal false pick false coach false pending 1
+WARNING: 11165 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5526 resources still in use at exit (run with --verbose for details).
+ERROR: 3 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 209 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 94 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+ca69920e73dd04252c51e3dde285cfad5a7baeac99fc015ce2333455c9a8480b  natural.png
+a3e5a8bf9fe55fee6b40802a937126f10acdbd71f0ca8af097fb9e6e987af50d  off.png
+20e5fb72146a574469a053c61743322d804fa9e00994f5de641f0037671ddc57  skip.png
+cfa6aca1d35701a84442c0feb08a233ffab173227625eac1da1506c8079c85e0  squarenatural.png
+b4435f458f0fd3b7fb2a3cbb941a729fd85dcb558d4735a2f561aa5dcf705e22  squareoff.png
+2d66c3734bc503d34082dd5d5171dc5be56f40851d06a762ae1f8667b9151b3b  squareskip.png

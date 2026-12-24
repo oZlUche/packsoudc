@@ -25,6 +25,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"legion_check_materials", &"legion_clear_road"])
 stages = Array[ExtResource("2_026du")]([SubResource("Resource_8ulkt")])
+funds = 15
 client = "后勤部队的文书"
 clients = {
 "en": "Logistics clerk"

@@ -52,6 +52,14 @@ func layout() -> Array:
 	return out
 
 
+## KEYS-01：收获的每一件一处
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for pair in layout():
+		out.append(pair[1])
+	return out
+
+
 func uid_at_local(p: Vector2) -> int:
 	for pair in layout():
 		if (pair[1] as Rect2).has_point(p):
@@ -108,4 +116,7 @@ func _draw() -> void:
 		if ItemPainter.draw_art(self, inst.def, inst.rotation, at, CELL, ItemPainter.runs_tint(inst), Transform2D.IDENTITY, ItemPainter.variant_of(inst)):     # 201
 			continue
 		ItemPainter.draw_item(self, cells, at, CELL, ItemPainter.body_color(inst.def, inst.rarity()), ItemPainter.rarity_color(inst.def, inst.rarity()))
+		if GardenerSeeds.is_seed(inst):     # GARDENER-02
+			ItemPainter.draw_seed(self, inst, at, CELL)
+			continue
 		ItemPainter.draw_label(self, cells, at, CELL, Names.of_item(inst), font, 12, ItemPainter.label_color(inst.def, inst.rarity()))

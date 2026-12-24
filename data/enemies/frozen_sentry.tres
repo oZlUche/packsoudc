@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_031xg"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_iv7c5"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_tj2qy"]
+
+[sub_resource type="Resource" id="Resource_nxn8b"]
+script = ExtResource("2_iv7c5")
+common_tags = Array[StringName]([&"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_tj2qy")
+id = &"frozen_sentry"
+display_name = "冰封哨兵"
+display_names = {
+"en": "Frozen Sentry"
+}
+strength = 1
+schools = Array[StringName]([&"polearm"])
+base_stats = {
+"block": 3,
+"max_hp": 195
+}
+damage_scale = 1.1
+signature = Array[StringName]([&"rimed_spear"])
+item_tags = Array[StringName]([&"polearm", &"remedy", &"food"])
+loadout = SubResource("Resource_nxn8b")
+traits = Array[StringName]([&"frozen_plate"])

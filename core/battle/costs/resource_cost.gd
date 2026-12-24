@@ -24,7 +24,20 @@ func _amount_fp(ctx: RuleContext) -> int:
 			v = from_stats
 	elif resource_key == BattleStats.RES_STAMINA:
 		v = StatMath.mul(v, ctx.owner.item_cost_factor(ctx.runtime.source_uid))     # 256：写死的耐力消耗也吃打折与灵巧轴
+	if ctx.owner.role != null:
+		v = ctx.owner.role.price(ctx, resource_key, v)     # 478
+	if _first_cut(ctx):
+		v = roundi(v * (100 - ctx.owner.first_cost_pct) / 100.0)
+	if resource_key == BattleStats.RES_STAMINA:     # HULK-BOSS-03：泡在水里的减半；泡过水的谱子再减半
+		v = roundi(v * (100 - int(ctx.owner.eased.get(ctx.source_uid(), 0))) / 100.0)
+		v = roundi(v * RuleBreakers.THIN_PCT / 100.0) if ctx.thin else v
 	return _numbed(ctx, v)
+
+
+## GARDENER-02：这一笔是不是「首件耗耐武器的首次出手」
+func _first_cut(ctx: RuleContext) -> bool:
+	return ctx.owner.first_cost_pct > 0 and ctx.kind == RuleEngine.KIND_AUTO and resource_key == BattleStats.RES_STAMINA \
+		and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon")
 
 
 ## 175 补充四：麻痹 —— 付耐力时 × (1 + 层数 × 每层%)（[member BuffDef.decay_halve_on] = `stamina_paid` 的状态）；
@@ -55,7 +68,7 @@ func can_pay_total(ctx: RuleContext, total: int) -> bool:
 ## 蛮神【竭力】（作者 11-28 选 B）：耐力不够时差多少（定点；不走竭力 = 0）
 func _shortfall(ctx: RuleContext, v: int) -> int:
 	var me := ctx.owner
-	if resource_key != BattleStats.RES_STAMINA or not me.stamina_from_hp or v <= 0 or not me.resources.has(resource_key):
+	if resource_key != BattleStats.RES_STAMINA or not (me.stamina_from_hp or RuleBreakers.pays_in_blood(ctx)) or v <= 0 or not me.resources.has(resource_key):
 		return 0
 	return maxi(0, v - maxi(0, me.resources.current(resource_key)))
 
@@ -64,26 +77,37 @@ func _shortfall(ctx: RuleContext, v: int) -> int:
 func _from_hp(ctx: RuleContext, v: int) -> bool:
 	var gap := _shortfall(ctx, v)
 	var res := ctx.owner.resources
+	if gap > 0 and not ctx.owner.stamina_from_hp:
+		return res.has(BattleStats.RES_HP) and RuleBreakers.blood_enough(ctx, gap)     # UNIQUE-01 断弦
 	return gap > 0 and res.has(BattleStats.RES_HP) and res.current(BattleStats.RES_HP) > gap
 
 
 func pay(ctx: RuleContext) -> void:
 	var v := _amount_fp(ctx)
+	var paid_stamina := 0
 	if not ctx.owner.resources.can_afford(resource_key, v) and _from_hp(ctx, v):
 		# 剩下的耐力先用光，差额用生命补。失去的生命，不是受到的伤害：不过护甲、格挡、痛觉残留；怒气由 [BruteRage] 听这一条去攒。
 		# 作者 11-28 确认台 122 选 B：这一下照样算「付了耐力」（麻痹照常减半），剩 0 耐力、整笔用生命补的也算
 		var gap := _shortfall(ctx, v)
 		var have := v - gap
 		if have > 0:
-			ctx.owner.resources.change(resource_key, -have, BattleEvent.REASON_COST)
+			paid_stamina = -ctx.owner.resources.change(resource_key, -have, BattleEvent.REASON_COST)
 		ctx.owner.resources.change(BattleStats.RES_HP, -gap, BattleEvent.REASON_COST)
-		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
-			"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
+		if ctx.owner.stamina_from_hp:
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
+				"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
+		else:
+			RuleBreakers.note_blood(ctx, gap)     # UNIQUE-01 断弦
 	else:
-		ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
+		paid_stamina = -ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
+	if paid_stamina > 0 and _first_cut(ctx):
+		ctx.owner.first_cost_pct = 0
 	if resource_key == BattleStats.RES_STAMINA:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
-
+		if paid_stamina > 0 and ctx.owner.role != null:
+			ctx.owner.role.paid(ctx, resource_key, paid_stamina)     # 478
+		if not ctx.owner.terrain.is_empty():
+			Terrain.paid(ctx, paid_stamina)     # TERRAIN-01
 
 func trace_info(ctx: RuleContext) -> Dictionary:
 	var out := {"cost": "ResourceCost", "resource": String(resource_key), "need": summed if summed >= 0 else _amount_fp(ctx),

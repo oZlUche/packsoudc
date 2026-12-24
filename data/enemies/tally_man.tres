@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_7v8pp"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ywh4h"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_uxqqm"]
+
+[sub_resource type="Resource" id="Resource_ukeaj"]
+script = ExtResource("2_ywh4h")
+common_tags = Array[StringName]([&"armor", &"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_uxqqm")
+id = &"tally_man"
+display_name = "数数的人"
+display_names = {
+"en": "Counting Man"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1,
+"max_hp": 155
+}
+damage_scale = 1.2
+signature = Array[StringName]([&"tally_stick"])
+item_tags = Array[StringName]([&"burst", &"remedy", &"armor", &"food", &"shield"])
+signature_by_strength = {
+"2": ["round_shield"]
+}
+loadout = SubResource("Resource_ukeaj")
+trick = &"fourth_hit"

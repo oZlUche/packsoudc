@@ -45,7 +45,7 @@ func _process(_dt: float) -> bool:
 			if sc != null and str(sc.resource_path).ends_with("meta_screen.gd"):
 				ms = n
 				break
-		ms.toggle_tab("shelf")
+		ms.show_tab("shelf")
 	if f == 110:
 		root.get_texture().get_image().save_png(out + "/1-书架.png")
 		ms.open_shelf("encyclopedia")

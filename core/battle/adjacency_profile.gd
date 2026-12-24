@@ -40,6 +40,23 @@ extends Resource
 ## 规则以**邻居**的身份跑（`item_stat` 读邻居的、伤害包来源是邻居），触发器只许 `on_item_fired`、编译时绑成只听那个邻居。
 ## 和 [member grant_mods] 互不排斥：两样都写就是「+20% 且附毒」
 @export var grant_rules: Array[AbilityRule] = []
+## HOUR-ITEM-01（棘轮扣）：最多给几件；0 = 不限（站上来几件给几件）。限了就按 [member grant_cells] 的先后挑 ——
+## 格子跟着物品转，所以玩家转一下就能换给谁
+@export var grant_limit: int = 0
+## TRINKET-01：增益格要**凑成一对**才给 —— 每个增益格上各站一件（不是同一件），而且：
+## same_tempo = 两件原本的出手间隔相差不到 [constant TEMPO_GAP] 秒（音叉）；same_name = 两件同名（双股结）。空 = 站上来就给
+@export var grant_need: String = ""
+const SAME_TEMPO := "same_tempo"
+const SAME_NAME := "same_name"
+const TEMPO_GAP := 0.3
+## WEAPON-01（赶车鞭）：本件每次命中后，点亮的邻居下一次出手提前几秒
+@export var grant_push: float = 0.0
+## SHIELD-01（弹簧圆盾）：只记下增益格上站着谁，给本件自己的规则用（[PushNeighbors]）
+@export var grant_link: bool = false
+
+## MINE-BOSS-03（监工的灯）：点亮的邻居每场头 [constant EARLY] 秒急速加百分之几
+@export var grant_early: float = 0.0
+const EARLY := 8 * StatMath.ONE
 
 @export_group("受益：邻居给我加成")
 @export var receive_cells: Array[Vector2i] = []
@@ -69,7 +86,39 @@ const DEFAULT_LOAD: Array[StringName] = [&"crystal"]
 
 
 func has_grant() -> bool:
-	return not grant_cells.is_empty() and (not grant_mods.is_empty() or not grant_rules.is_empty())
+	return not grant_cells.is_empty() and (not grant_mods.is_empty() or not grant_rules.is_empty() or grant_push > 0.0 or grant_early > 0.0 or grant_link)
+
+
+## TRINKET-01：[member grant_need] 满足没有。[param lit] = 现在站在增益格上、合条件的那几件
+func grant_met(board: GridInventory, lit: Array[int]) -> bool:
+	if grant_need == "":
+		return true
+	if lit.size() != grant_cells.size() or lit.size() < 2:
+		return false
+	var a := board.get_item(lit[0]).def
+	for i in range(1, lit.size()):
+		var b := board.get_item(lit[i]).def
+		if grant_need == SAME_NAME and a.display_name != b.display_name:
+			return false
+		if grant_need == SAME_TEMPO:
+			var gap := absf(tempo_of(a) - tempo_of(b))
+			if tempo_of(a) <= 0.0 or tempo_of(b) <= 0.0 or gap > TEMPO_GAP - 0.001:
+				return false
+	return true
+
+
+## 一件武器原本多久出手一次（秒，不算任何加成）；不自己出手的 = 0
+static func tempo_of(def: ItemDef) -> float:
+	if def == null or def.combat == null:
+		return 0.0
+	var stats := StatSet.new()
+	def.combat.seed_stats(stats)
+	for r in def.combat.rules:
+		if r != null and r.trigger != null and r.cadence != null and r.trigger.is_self_driven():
+			var hz := r.cadence.estimated_hz(stats)
+			if hz > 0.0:
+				return 1.0 / hz
+	return 0.0
 
 
 func has_receive() -> bool:
@@ -110,4 +159,4 @@ static func accepts_all(tags: Array[StringName], def: ItemDef) -> bool:
 
 ## 某个定义是否满足标记的过滤条件。
 static func accepts(filter: Array[StringName], def: ItemDef) -> bool:
-	return filter.is_empty() or (def != null and def.has_any_tag(filter))
+	return filter.is_empty() or (def != null and (def.has_any_tag(filter) or (def.material != "" and filter.has(StringName(def.material)))))     # GEAR-01：材质 id 也认（雷木杖「每贴着一件金属」）

@@ -3,6 +3,12 @@ class_name BattleResult
 extends RefCounted
 
 ## 0 / 1 为获胜方，-1 为平局
+## 仅现场结算使用，回放不再次消耗材料。
+var fired: Array[int] = []
+## 478：玩家角色专属部分打完时的样子（燃命救过没有……），只给实战结算用，不写入回放
+var role: RoleBattle = null
+## UNIQUE-02：玩家是靠【借命灯】借来的那几秒打赢的（实战结束时扣体力，不写入回放）
+var borrowed := false
 var winner: int = -1
 ## 战斗时长，定点秒
 var duration: int = 0

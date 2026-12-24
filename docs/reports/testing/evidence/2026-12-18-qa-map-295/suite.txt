@@ -1,0 +1,62 @@
+===== suite266.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_266、test_mod_228」的套件：2 个
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] open (res://core/settings/save_slots.gd:119)
+       [3] use_slot (res://core/run/game_flow.gd:216)
+       [4] run_prev_newer_slots (res://tests/run/test_mod_266_ticket_host.gd:164)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] open (res://core/settings/save_slots.gd:123)
+       [3] use_slot (res://core/run/game_flow.gd:216)
+       [4] run_prev_newer_slots (res://tests/run/test_mod_266_ticket_host.gd:164)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] open (res://core/settings/save_slots.gd:123)
+       [3] use_slot (res://core/run/game_flow.gd:216)
+       [4] run_prev_newer_slots (res://tests/run/test_mod_266_ticket_host.gd:164)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:216)
+         [4] run_prev_newer_slots (res://tests/run/test_mod_266_ticket_host.gd:164)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://mod_266_slots/2/meta.json 读不出来，用了上一份 user://mod_266_slots/2/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:48)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:216)
+         [3] run_prev_newer_slots (res://tests/run/test_mod_266_ticket_host.gd:164)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  1356.6 ms  28 项  res://tests/run/test_mod_266_ticket_host.gd
+  363.6 ms  35 项  res://tests/meta/test_mod_228_ticket_recovery.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  63 项断言，2 个套件，耗时 2359 ms
+======================================================
+exit=0

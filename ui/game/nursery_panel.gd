@@ -1,27 +1,39 @@
-## 342 B3：后勤「苗圃」页（[Nursery]）。作者 2026-11-21 19:07：每片地是一块棋盘，作物照形状一株一株摆进去 ——
-## 占位排版（等 UI设计 的样张）：顶上一排片键（两片以上）；左边这一片地的棋盘（套框画格线），每株右下角写还差几局，熟了的描金边；
-## 右边【收获】（这一片熟了的全收）；下面一排栏键（药材 / 主食 / 蔬菜 / 水果；食堂没开只有药材），一栏一排作物纸条。
-## 种法：纸条上【种下】摆进第一个空处（作者 2026-11-27：去掉【选中】，点【种下】就种）；种不了的纸条上直接写原因。
-## 作者 11-28：带【可播种】的种苗也能从右边仓库直接拖进地里，落在哪就种在哪（[method GameFlow.plant_dropped]）；种下的拿不出来
+## 342 B3：「苗圃」页（[Nursery]）。作者 2026-11-21 19:07：每片地是一块棋盘，作物照形状一株一株摆进去。
+## 苗圃稿（docs/plans/2026-12-21-navigation/nursery.html，作者 12-21）：左田右表，仓库不露。
+## [codeblock]
+## 左：浅石框 —— 上面片键（两片以上，写这一片熟了几株；在地里滚滚轮也换片）；中间这一片地的棋盘，熟的描金边、没熟的右下角写还差几局；
+##     下面堆肥和垦户社的手艺（有才摆），最底：空余几格｜【收获本片】【全部收获】【收获并复种】
+## 右：浅石框 —— 栏键（药材 / 主食 / 蔬菜 / 水果 / 摆件；食堂没开只有药材），一栏一张表：
+##     作物｜种苗库存｜占格｜成熟｜每株收成｜【种下】；种不了的名字下面写原因
+## [/codeblock]
+## 种法：【种下】摆进第一个空处（作者 2026-11-27）；作者 11-28 的拖种照旧，改成从表里拖种苗图标进地里，落在哪就种在哪
+## （[method GameFlow.plant_dropped]），松手没落进地里就回仓库。种下的拿不出来
 extends VBoxContainer
 
 signal changed()
 ## 有话要说（收不了、种不了的原因；收了什么）：[param warn] = 是不是要紧的
 signal said(text: String, warn: bool)
 
-const CP := preload("res://ui/game/commission_panel.gd")
 const INK := Color("2e2219")
-const INK_DIM := Color("5a4a3a")
-## 纸条上「种不了」的原因（深红墨）
-const WHY_INK := Color("8a2f22")
-## 背景上的浅字
+## 没熟的那几株上写的字
 const LIGHT := Color("f1e3c2")
-const CELL := 64.0
-const SLIP_W := 180.0
-const SLIP_H := 250.0
-const SLIP_COLS := 3
-const ICON := 22.0
+## 深石板上「种不了」的原因、库存不够
+const LACK_INK := Color("ff8a70")
+const CELL := 116.0
+const FIELD_WIDTH := 640.0
+## 表里各列的宽（作物那列占满）：种苗库存、占格、成熟、每株收成、键
+const COL_SEED := 96.0
+const COL_SIZE := 84.0
+const COL_RUNS := 84.0
+const COL_YIELD := 130.0
+const COL_KEY := 118.0
+const ROW_H := 74.0
+const ICON := 48.0
+const FONT := 18
 const RIPE := Color("e8c25a")
+## FIELD-01：纸条的「摆件」这一栏
+const GROUP_GEAR := &"gear"
+const FEED_ICON := 34.0
 
 var flow: GameFlow = null
 ## 整屏的拖拽层（[method setup] 给了才能往地里拖种苗）
@@ -30,11 +42,13 @@ var drag: DragLayer = null
 var shown_plot := 0
 var group: StringName = Nursery.GROUP_HERB
 var field_view: InventoryView = null
-var _body: VBoxContainer = null
 var _overlay: Control = null
-var _field_row: BoxContainer = null
-var _slips: GridContainer = null
-var _width_budget := 350.0
+var _left: VBoxContainer = null     # 左框：片键、地、手艺、收获
+var _head: HBoxContainer = null     # 右框顶上一排：栏键、种到第几片
+var _table: VBoxContainer = null
+var _scroll: ScrollContainer = null
+## FIELD-01：这次收获要不要堆肥 `{"give", "to"}`，空 = 不交
+var compost := {}
 
 
 func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
@@ -43,6 +57,8 @@ func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 	if drag != null:
 		var prev := drag.drop_filter     # 地里只收能种的种苗；别处照旧
 		drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
+			if FieldGear.is_gear(inst.def):
+				return field_view != null and target == field_view.inventory     # 摆件只在这片地里挪
 			if target != null and field_view != null and target == field_view.inventory:
 				return Nursery.why_not_seed(flow.meta, inst.def) == ""
 			return not prev.is_valid() or bool(prev.call(inst, target))
@@ -50,35 +66,52 @@ func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 	name = "NurseryPanel"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_child(scroll)
-	var pad := UiTheme.margins(MarginContainer.new(), 16, 12, 16, 12)
-	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(pad)
-	_body = UiTheme.vbox(14)
-	_body.name = "Stage"
-	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UiTheme.set_tone(_body, UiTheme.TONE_DARK)
-	pad.add_child(_body)
-	_body.resized.connect(_adapt_width)
+	var row := UiTheme.hbox(14)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(row)
+	var field_box := StoneKit.frame(20)
+	field_box.custom_minimum_size.x = FIELD_WIDTH
+	field_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(field_box)
+	_left = UiTheme.vbox(12)
+	field_box.add_child(_left)
+	var list_box := StoneKit.frame(20)
+	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(list_box)
+	var col := UiTheme.vbox(12)
+	list_box.add_child(col)
+	_head = UiTheme.hbox(8)
+	col.add_child(_head)
+	var slate := StoneKit.slate(14)
+	slate.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(slate)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	slate.add_child(_scroll)
+	_table = UiTheme.vbox(4)
+	_table.name = "Slips"
+	_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_table)
 	refresh()
 
 
+## 右边那张表滚到哪了（[MetaScreen] 离开再回来要还原）
+func list_scroll() -> ScrollContainer:
+	return _scroll
+
+
 func refresh() -> void:
-	if _body == null or flow == null or flow.meta == null:
+	if _left == null or flow == null or flow.meta == null:
 		return
 	if field_view != null and drag != null:
 		drag.unregister_view(field_view)
-	for c in _body.get_children():
-		_body.remove_child(c)
-		c.queue_free()
+	for box: Control in [_left, _head, _table]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
 	field_view = null
 	_overlay = null
-	_field_row = null
-	_slips = null
 	var n := flow.meta.nursery
 	shown_plot = clampi(shown_plot, 0, n.fields.size() - 1)
 	if not groups().has(group):
@@ -86,8 +119,8 @@ func refresh() -> void:
 	if n.fields.size() > 1:
 		_add_plot_tabs()     # 355：垦户社 50、100 声望各多一片
 	_add_field(shown_plot)
-	_add_slips(shown_plot)
-	_adapt_width.call_deferred()
+	_add_head(shown_plot)
+	_add_table(shown_plot)
 
 
 ## 作物名（355：食材作物就叫收成的名字）
@@ -117,11 +150,14 @@ func groups() -> Array[StringName]:
 	var out: Array[StringName] = [Nursery.GROUP_HERB]
 	if flow != null and flow.meta != null and flow.meta.canteen_open():
 		out.append_array(Nursery.GROUPS.filter(func(g: StringName) -> bool: return g != Nursery.GROUP_HERB))
+	if flow != null and FieldGear.open(flow.meta):
+		out.append(GROUP_GEAR)
 	return out
 
 
 func show_plot(i: int) -> void:
 	shown_plot = i
+	compost = {}
 	refresh()
 
 
@@ -147,44 +183,41 @@ func _item_icon(id: StringName, side: float) -> TextureRect:
 
 
 func _tab(text: String, lit: bool, handler: Callable, node_name: String) -> Button:
-	var b := UiTheme.make_stone_button(text, handler, false, Vector2(90, 40), 18)
+	var b := UiTheme.make_stone_button(text, handler, false, Vector2(90, 44), FONT)
 	b.name = node_name
 	b.toggle_mode = true
 	b.set_pressed_no_signal(lit)
 	return b
 
 
-## 顶上一排片键（有熟了的写「可收获」）
+## 顶上一排片键：有熟了的写几株
 func _add_plot_tabs() -> void:
-	var row := UiTheme.hflow(8)
+	var row := UiTheme.hbox(8)
 	row.name = "PlotTabs"
-	row.alignment = FlowContainer.ALIGNMENT_CENTER
-	_body.add_child(row)
+	_left.add_child(row)
 	for k in flow.meta.nursery.fields.size():
 		var idx := k
-		var text := UiText.t("nursery.plot") % (k + 1)
-		if flow.meta.nursery.is_ripe(k):
-			text += " · " + UiText.t("nursery.ripe")
-		row.add_child(_tab(text, k == shown_plot, func(): show_plot(idx), "Plot_%d" % k))
+		var ripe := flow.meta.nursery.ripe_units(k).size()
+		var b := _tab(UiText.t("nursery.plot") % (k + 1) + ("　●%d" % ripe if ripe > 0 else ""), k == shown_plot, func(): show_plot(idx), "Plot_%d" % k)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.tooltip_text = UiText.t("nursery.ripe_n") % ripe if ripe > 0 else ""
+		KeyWalk.aside(b)
+		row.add_child(b)
 
 
-## 这一片地：棋盘（套框）+ 右边【收获】
+## 这一片地：棋盘（套框），下面手艺和收获
 func _add_field(i: int) -> void:
-	var row := BoxContainer.new()
-	row.vertical = true
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_field_row = row
-	_body.add_child(row)
 	var g := flow.meta.nursery.field(i)
+	var mid := CenterContainer.new()
+	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_left.add_child(mid)
 	field_view = InventoryView.make(g, null)
 	field_view.name = "FieldView"
 	field_view.cell_px = CELL
-	field_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	field_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(field_view)
+	mid.add_child(field_view)
 	BoardFrame.wrap(field_view)     # 所有棋盘都画外框和格线
 	if drag != null:
-		drag.register_view(field_view)     # 作者 11-28：仓库里的种苗拖进来就种
+		drag.register_view(field_view)     # 作者 11-28：种苗拖进来就种
 	_overlay = Control.new()     # 还差几局、熟了的金边、悬停写名字
 	_overlay.name = "Growth"
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -192,16 +225,190 @@ func _add_field(i: int) -> void:
 	_overlay.draw.connect(_draw_growth)
 	_overlay.gui_input.connect(_on_field_input)
 	field_view.add_child(_overlay)
-	var side := UiTheme.vbox(10)
-	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	side.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	row.add_child(side)
-	var ripe := flow.meta.nursery.ripe_units(i).size()
-	var b := UiTheme.make_stone_button(UiText.t("nursery.harvest"), func(): harvest(i), true, Vector2(150, 44), 20)
+	_add_compost(_left, i)
+	_add_perks(_left, i)
+	_add_harvest(i)
+
+
+## 最底一排：空余几格，收获的几颗键
+func _add_harvest(i: int) -> void:
+	var n := flow.meta.nursery
+	var ripe := n.ripe_units(i).size()
+	var taken := 0
+	for inst in n.field(i).items():
+		taken += (inst as ItemInstance).def.cell_count()
+	var info := UiTheme.hbox(12)
+	_left.add_child(info)
+	var room := UiTheme.make_label(UiText.t("nursery.free_cells") % [Nursery.FIELD.x * Nursery.FIELD.y - taken, Nursery.FIELD.x * Nursery.FIELD.y], 16, INK)
+	room.name = "FreeCells"
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(room)
+	var keys := UiTheme.hbox(10)
+	_left.add_child(keys)
+	var b := UiTheme.make_stone_button(UiText.t("nursery.harvest_plot") % ripe if ripe > 0 else UiText.t("nursery.harvest"), func(): harvest(i), true, Vector2(150, 52), FONT)
 	b.name = "Harvest_%d" % i
-	b.disabled = ripe == 0
-	b.tooltip_text = UiText.t("nursery.ripe_n") % ripe if ripe > 0 else UiText.t("nursery.why_unripe")
-	side.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.disabled = not n.is_ripe(i)
+	b.tooltip_text = UiText.t("nursery.why_unripe") if b.disabled else ""
+	keys.add_child(b)
+	KeyWalk.home(b)
+	var all := range(n.fields.size()).reduce(func(sum: int, k: int) -> int: return sum + n.ripe_units(k).size(), 0) as int
+	if all > ripe:     # 别的片也有熟的才摆
+		var every := UiTheme.make_stone_button(UiText.t("nursery.harvest_all") % all, func(): harvest_all(), false, Vector2(150, 52), FONT)
+		every.name = "HarvestAll"
+		every.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		keys.add_child(every)
+	if ripe == 0:
+		return
+	var quote := Nursery.replant_quote(flow.meta, i, flow.items)
+	var btn := UiTheme.make_stone_button(UiText.pick({"zh": "收获并复种", "en": "Harvest & replant"}), func():
+		if shown_plot != i or not b.is_inside_tree():
+			return
+		_replant(i, quote), true, Vector2(170, 52), FONT)
+	btn.name = "Replant_%d" % i
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.disabled = quote["why"] != "" or not flow.writable()
+	keys.add_child(btn)
+	var note := UiText.pick({"zh": "只读存档", "en": "Read-only save"})
+	if flow.writable():
+		if quote["why"] == "":
+			note = UiText.pick({"zh": "复种：留种 %d 件，入库 %d 件", "en": "Replant: keep %d, store %d"}) % [quote.seeds, quote.net]
+		else:
+			note = UiText.t("nursery.why_" + String(quote.why))
+	var label := UiTheme.make_label(note, 16, INK)
+	label.name = "ReplantQuote"
+	info.add_child(label)
+
+
+## FACTION-03：留种、催熟、轮作的键（[NurseryPerks]），声望没到就不露
+func _add_perks(side: Control, i: int) -> void:
+	var n := flow.meta.nursery
+	var row := UiTheme.hbox(6)
+	row.name = "Perks"
+	if NurseryPerks.has(flow.meta, NurseryPerks.SEED_BOOK):
+		var kept := _def(NurseryPerks.seed_id(n))
+		if kept != null:
+			var pic := _item_icon(kept.id, 36)
+			pic.tooltip_text = UiText.t("perk.seed") % Names.of(kept)
+			row.add_child(pic)
+			row.add_child(_perk_key("release", UiText.t("perk.release"), false, false, "", i))
+		else:
+			row.add_child(_perk_key("keep", UiText.t("perk.keep"), NurseryPerks.keep_plot(n) == i, false, UiText.t("perk.keep_tip"), i))
+	var bed := NurseryPerks.bed_plot(n)
+	var busy := UiText.t("perk.busy") % (bed + 1) if bed >= 0 and bed != i else ""
+	var last := _def(StringName((Nursery.CROPS.get(NurseryPerks.last_crop(n, i), {}) as Dictionary).get("product", &"")))
+	if NurseryPerks.has(flow.meta, NurseryPerks.ROTATION) and last != null and n.is_empty(i):
+		row.add_child(_perk_key("rotate", UiText.t("perk.rotate"), bed == i, busy != "", busy if busy != "" else UiText.t("perk.rotate_tip") % Names.of(last), i))
+	elif NurseryPerks.swap_preview(flow.meta, i, flow.items) != &"":
+		row.add_child(_perk_key("swap", UiText.t("perk.swap") % Names.of(last), NurseryPerks.swap_on(n), false, "", i))
+	elif NurseryPerks.has(flow.meta, NurseryPerks.HASTEN) and not n.is_empty(i) and NurseryPerks.rotate_plot(n) != i:
+		var done := NurseryPerks.hasten_plot(n) == i
+		row.add_child(_perk_key("hasten", UiText.t("perk.hastened" if done else "perk.hasten"), done, not NurseryPerks.can_hasten(flow.meta, i),
+			busy if busy != "" else UiText.t("perk.hasten_tip"), i))
+	if row.get_child_count() > 0:
+		side.add_child(row)
+	else:
+		row.free()
+
+
+func _perk_key(act: String, text: String, lit: bool, off: bool, tip: String, i: int) -> Button:
+	var b := _tab(text, lit, func():
+		if not flow.nursery_perk(StringName(act), i) and act == "release":
+			said.emit(UiText.t("nursery.why_full"), true)
+		refresh()
+		changed.emit(), "Perk_" + act)
+	b.disabled = off
+	b.tooltip_text = tip
+	return b
+
+
+## FIELD-01：熟了的作物挨着堆肥箱才有这一排。按下【堆肥】先替玩家选好（交最便宜的、多收最值钱的），两样都能改；再按一下不交
+func _add_compost(side: Control, i: int) -> void:
+	var to := FieldGear.compost_targets(flow.meta.nursery, i)
+	var feed := FieldGear.compost_feed(flow.meta)
+	if to.is_empty() or feed.is_empty():
+		compost = {}
+		return
+	if not FieldGear.compost_ok(flow.meta, i, compost):
+		compost = {}
+	var key := _tab(UiText.t("gear.compost"), not compost.is_empty(), func():
+		if not compost.is_empty():
+			compost = {}
+		else:
+			to.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return ItemValue.of(a.def) > ItemValue.of(b.def))
+			compost = {"give": feed[0].uid, "to": to[0].uid}
+		refresh(), "Compost")
+	key.tooltip_text = UiText.t("gear.field_compost_does")
+	var line := UiTheme.hbox(12)
+	side.add_child(line)
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(key)
+	if compost.is_empty():
+		return
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 8, 10, 8)
+	paper.name = "CompostPaper"
+	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(paper)
+	var col := UiTheme.vbox(4)
+	paper.add_child(col)
+	_add_choices(col, "give", feed)
+	_add_choices(col, "to", to)
+
+
+## 一排图标里选一件；同一种只露一个
+func _add_choices(col: Control, slot: String, from: Array[ItemInstance]) -> void:
+	var line := UiTheme.hbox(8)
+	col.add_child(line)
+	line.add_child(UiTheme.make_label(UiText.t("gear.compost_" + slot), 15, INK))
+	var row := UiTheme.hflow(4)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(row)
+	var chosen: StringName = &""
+	for it in from:
+		if it.uid == int(compost[slot]):
+			chosen = it.def.id
+	var shown := {}
+	for it in from:
+		if shown.has(it.def.id):
+			continue
+		shown[it.def.id] = true
+		var uid := it.uid
+		var b := Button.new()
+		b.name = "%s_%s" % [slot.capitalize(), it.def.id]
+		b.icon = ShelfView.item_art(it.def)
+		b.expand_icon = true
+		b.custom_minimum_size = Vector2(FEED_ICON, FEED_ICON)
+		b.toggle_mode = true
+		b.tooltip_text = Names.of(it.def)
+		b.set_pressed_no_signal(it.def.id == chosen)
+		b.pressed.connect(func():
+			compost[slot] = uid
+			refresh())
+		b.draw.connect(func():
+			if b.button_pressed:
+				b.draw_rect(Rect2(Vector2.ZERO, b.size).grow(-1.5), RIPE, false, 3.0))
+		row.add_child(b)
+
+
+func _replant(i: int, quote: Dictionary) -> void:
+	var got := flow.harvest_replant(i, quote, compost)
+	compost = {}
+	var why := String(got.why)
+	var message := ""
+	match why:
+		"":
+			message = UiText.pick({"zh": "入库共 %d 件（含额外 %d 件），留种 %d 件，复种 %d 株", "en": "Stored %d (including %d bonus), kept %d for seed, replanted %d"}) % [got["items"], got.bonus, got.seeds, got.plants]
+		"save", "readonly":
+			message = UiText.pick({"zh": "无法保存，作物仍在地里", "en": "Could not save. Crops remain in the field."})
+		"stale":
+			message = UiText.pick({"zh": "地块已变化，请重新查看", "en": "Field changed. Check the new harvest."})
+		"seed":
+			message = UiText.pick({"zh": "本批普通收成不够留种", "en": "Not enough regular produce for seed."})
+		_:
+			message = UiText.t("nursery.why_" + why)
+	refresh()
+	changed.emit()
+	said.emit(message, why != "")
 
 
 ## 每株：没熟的压暗、右下角写还差几局；熟了的描金边
@@ -209,18 +416,24 @@ func _draw_growth() -> void:
 	if field_view == null:
 		return
 	var n := flow.meta.nursery
-	var font := ThemeDB.fallback_font
+	var font := _overlay.get_theme_font("font", "Label")
 	for inst in field_view.inventory.items():
 		var it := inst as ItemInstance
 		var r := field_view.item_rect(it.uid)
-		if n.unit_ripe(it.uid):
-			_overlay.draw_rect(r.grow(-2.0), RIPE, false, 3.0)
+		if FieldGear.is_gear(it.def):
+			if int((n.gear.get(it.uid, {}) as Dictionary).get("honey", 0)) > 0:
+				_overlay.draw_rect(r.grow(-2.0), RIPE, false, 3.0)
 			continue
-		_overlay.draw_rect(r.grow(-2.0), Color(0, 0, 0, 0.35), true)
-		var t := str(n.left_of(it.uid))
-		var at := r.end - Vector2(14, 6)
-		_overlay.draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Color(0, 0, 0, 0.8))
-		_overlay.draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, LIGHT)
+		if n.unit_ripe(it.uid):
+			_overlay.draw_rect(r.grow(-2.0), Color(RIPE, 0.16), true)
+			_overlay.draw_rect(r.grow(-2.0), RIPE, false, 4.0)
+			continue
+		_overlay.draw_rect(r.grow(-2.0), Color(0, 0, 0, 0.3), true)
+		var t := UiText.t("nursery.runs") % FieldGear.waits(n, shown_plot, it.uid)
+		var wide := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT).x
+		var plate := Rect2(r.end - Vector2(wide + 20.0, 32.0), Vector2(wide + 16.0, 28.0))
+		_overlay.draw_rect(plate, Color(0.1, 0.09, 0.08, 0.85), true)
+		_overlay.draw_string(font, plate.position + Vector2(8.0, 20.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, LIGHT)
 
 
 ## 悬停一株：名字、还差几局 / 可收获
@@ -229,95 +442,271 @@ func _overlay_tip(at: Vector2) -> String:
 	if uid == GridInventory.EMPTY_UID:
 		return ""
 	var n := flow.meta.nursery
+	if n.gear.has(uid):
+		return _gear_tip(uid)
 	var crop := n.crop_of(uid)
-	return crop_name(crop) + " · " + (UiText.t("nursery.ripe") if n.unit_ripe(uid) else UiText.t("nursery.left") % n.left_of(uid))
+	return crop_name(crop) + " · " + (UiText.t("nursery.ripe") if n.unit_ripe(uid) else UiText.t("nursery.left") % FieldGear.waits(n, shown_plot, uid) + (UiText.t("trade.grafted_plant") % TradeKits.GRAFT_CUT if n.growth[uid].has(TradeKits.GRAFTED) else ""))
 
 
 func _on_field_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
 		_overlay.tooltip_text = _overlay_tip((e as InputEventMouseMotion).position)
+	elif e is InputEventMouseButton and e.pressed:
+		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:     # 在地里滚滚轮换片
+			var next := shown_plot + (1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+			if next >= 0 and next < flow.meta.nursery.fields.size():
+				show_plot.call_deferred(next)
+			_overlay.accept_event()
+			return
+		var at := (e as InputEventMouseButton).position
+		var uid := field_view.uid_at_cell(field_view.cell_at_local(at))
+		if not flow.meta.nursery.gear.has(uid):
+			return
+		if e.button_index == MOUSE_BUTTON_LEFT and drag != null:
+			field_view.grab_requested.emit(field_view, uid, at)     # 摆件拿起来挪
+			_overlay.accept_event()
+		elif e.button_index == MOUSE_BUTTON_RIGHT:
+			gear_act(&"stow", &"", uid)
+			_overlay.accept_event()
 
 
-## 下面一排栏键 + 这一栏的纸条
-func _add_slips(i: int) -> void:
+## 摆着的摆件：名字、有什么用、蜂箱到哪了、怎么挪
+func _gear_tip(uid: int) -> String:
+	var n := flow.meta.nursery
+	var state: Dictionary = n.gear[uid]
+	var id := StringName(String(state["id"]))
+	var lines := [Names.of(FieldGear.def(id)), _gear_does(id)]
+	if id == FieldGear.HIVE:
+		if int(state.get("honey", 0)) > 0:
+			lines.append(UiText.t("gear.hive_ready") % [Names.of(_def(FieldGear.HONEY)), int(state["honey"])])
+		if FieldGear.hive_kinds(n, shown_plot, uid) < FieldGear.HIVE_KINDS:
+			lines.append(UiText.t("gear.hive_idle") % FieldGear.HIVE_KINDS)
+		else:
+			lines.append(UiText.t("gear.hive_left") % (FieldGear.HIVE_RUNS - int(state.get("run", 0))))
+	lines.append(UiText.t("gear.move_tip"))
+	return "\n".join(lines)
+
+
+func _gear_does(id: StringName) -> String:
+	var text := UiText.t("gear.%s_does" % id)
+	match id:
+		FieldGear.SCARECROW:
+			return text % roundi(FieldGear.SCARE_CHANCE * 100.0)
+		FieldGear.HIVE:
+			return text % [FieldGear.HIVE_KINDS, FieldGear.HIVE_RUNS, Names.of(_def(FieldGear.HONEY))]
+	return text
+
+
+## 买、摆、收一件
+func gear_act(act: StringName, id: StringName, uid: int = 0) -> String:
+	var why := flow.field_gear(act, id, shown_plot, uid)
+	if why != "":
+		said.emit(UiText.t("nursery.why_" + why), true)
+	refresh.call_deferred()
+	changed.emit()
+	return why
+
+
+## 右框顶上一排：栏键，几片地时右边写种到第几片
+func _add_head(i: int) -> void:
 	var gs := groups()
 	if gs.size() > 1:
-		var tabs := UiTheme.hflow(6)
+		var tabs := UiTheme.hbox(8)
 		tabs.name = "GroupTabs"
-		tabs.alignment = FlowContainer.ALIGNMENT_CENTER
-		_body.add_child(tabs)
+		_head.add_child(tabs)
 		for g in gs:
 			var gg := g
-			tabs.add_child(_tab(UiText.t("nursery.group_" + String(g)), g == group, func(): show_group(gg), "Group_" + String(g)))
-	var grid := UiTheme.grid(1, 12)
-	_slips = grid
-	grid.name = "Slips"
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_body.add_child(grid)
+			var b := _tab(UiText.t("gear.tab" if g == GROUP_GEAR else "nursery.group_" + String(g)), g == group, func(): show_group(gg), "Group_" + String(g))
+			KeyWalk.aside(b)
+			tabs.add_child(b)
+	if flow.meta.nursery.fields.size() > 1 and group != GROUP_GEAR:
+		var to := UiTheme.make_label(UiText.t("nursery.sow_to") % (i + 1), 16, INK)
+		to.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		to.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_head.add_child(to)
+
+
+## 这一栏的表
+func _add_table(i: int) -> void:
+	if group == GROUP_GEAR:
+		for id in FieldGear.ORDER:
+			_table.add_child(_gear_row(id))
+		return
+	var head := UiTheme.hbox(12)
+	_table.add_child(head)
+	head.add_child(_cell(UiText.t("nursery.col_crop"), 16, StoneKit.BRASS, 0.0))
+	for pair in [["nursery.col_seed", COL_SEED], ["nursery.col_size", COL_SIZE], ["nursery.col_runs", COL_RUNS], ["nursery.col_yield", COL_YIELD]]:
+		head.add_child(_cell(UiText.t(pair[0]), 16, StoneKit.BRASS, pair[1]))
+	head.add_child(_blank(COL_KEY))
 	for c in Nursery.crops_in(group):
-		grid.add_child(_slip(i, c))
+		_table.add_child(_crop_row(i, c))
 
 
-## 一张作物纸条：收成图标、名字、种苗 → 收成 ×N、几局、偶尔多收什么、【种下】（种不了：键上面写原因）
-func _slip(i: int, crop: StringName) -> Control:
-	var spec: Dictionary = Nursery.CROPS.get(crop, {})
-	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 8, 10, 8)
-	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
-	p.name = "Slip_" + String(crop)
-	p.custom_minimum_size = Vector2(SLIP_W, SLIP_H)
-	p.tooltip_text = crop_text(crop)
-	var col := UiTheme.vbox(4)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	p.add_child(col)
-	var product := StringName(spec.get("product", &""))
-	var pic := _item_icon(product, 56)
-	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(pic)
-	var title := UiTheme.make_label(crop_name(crop), 17, INK)
-	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(title)
-	var trade := UiTheme.hbox(4)     # 种苗 ×1 → 收成 ×N
-	trade.alignment = BoxContainer.ALIGNMENT_CENTER
-	var seed_: Dictionary = spec.get("seed", {})
-	if seed_.is_empty():
-		trade.add_child(CP.emblem(&"growers", ICON))
+## 表里一行的底：上沿一道细线
+func _row(row_name: String) -> HBoxContainer:
+	var row := UiTheme.hbox(12)
+	row.name = row_name
+	row.custom_minimum_size.y = ROW_H
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.draw.connect(func(): row.draw_line(Vector2(0, -2), Vector2(row.size.x, -2), StoneKit.RULE, 1.0))
+	return row
+
+
+## 表里一格：[param w] = 0 是名称（占满），别的居中
+func _cell(text: String, font: int, ink: Color, w: float) -> Label:
+	var l := UiTheme.fixed_color(UiTheme.make_label(text, font, ink), ink)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if w > 0.0:
+		l.custom_minimum_size.x = w
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
-		for id in seed_:
-			trade.add_child(_item_icon(StringName(id), ICON))
-			trade.add_child(UiTheme.make_label("×%d" % int(seed_[id]), 15, INK))
-	trade.add_child(UiTheme.make_label("→", 15, INK_DIM))
-	trade.add_child(_item_icon(product, ICON))
-	trade.add_child(UiTheme.make_label("×%d" % int(spec.get("yield", 1)), 15, INK))
-	col.add_child(trade)
-	var runs := UiTheme.hbox(4)
-	runs.alignment = BoxContainer.ALIGNMENT_CENTER
-	runs.add_child(CP._pic("hourglass", Vector2(14, 18)))
-	runs.add_child(UiTheme.make_label(UiText.t("nursery.runs") % int(spec.get("runs", 0)), 15, INK))
-	col.add_child(runs)
-	var bonus: Dictionary = spec.get("bonus", {})
-	if not bonus.is_empty():
-		var bd := _def(StringName(bonus.get("id", &"")))
-		var bl := UiTheme.make_label(UiText.t("nursery.bonus") % (Names.of(bd) if bd != null else "?"), 13, INK_DIM)
-		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(bl)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+func _blank(w: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.x = w
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+## 名字，下面一行小字（[param sub] 空 = 没有）；放不下的折行
+func _title(text: String, sub: String, sub_ink: Color, sub_name: String) -> VBoxContainer:
+	var col := UiTheme.vbox(2)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(_cell(text, FONT, StoneKit.TEXT, 0.0))
+	if sub != "":
+		var l := _cell(sub, 15, sub_ink, 0.0)
+		l.name = sub_name
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(l)
+	return col
+
+
+## 一件摆件：样子、名字、有什么用、有几件、【价钱】【摆上】
+func _gear_row(id: StringName) -> Control:
+	var n := flow.meta.nursery
+	var d := FieldGear.def(id)
+	var row := _row("Slip_" + String(id))
+	var pic := _item_icon(id, ICON)
+	pic.texture = ShelfView.item_art(d)
+	pic.visible = pic.texture != null     # 图还没画的先不占地方
+	row.add_child(pic)
+	row.add_child(_title(Names.of(d), _gear_does(id), StoneKit.DIM, "Does"))
+	row.add_child(_cell(UiText.t("gear.owned") % [FieldGear.owned(n, id), FieldGear.MAX_EACH], 16, StoneKit.TEXT, COL_SEED))
+	var why := FieldGear.why_not_buy(flow.meta, id)
+	if why != FieldGear.WHY_MAX:
+		var buy := UiTheme.make_stone_button(UiText.t("gear.price") % FieldGear.price(id), func(): gear_act(&"buy", id), true, Vector2(COL_KEY, 42), 16)
+		KeyWalk.risky(buy)
+		buy.name = "Buy_" + String(id)
+		buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		buy.disabled = why != ""
+		buy.tooltip_text = UiText.t("nursery.why_" + why) if why != "" else ""
+		row.add_child(buy)
+	else:
+		row.add_child(_blank(COL_KEY))
+	if FieldGear.shed_count(n, id) > 0:
+		var put := UiTheme.make_stone_button(UiText.t("gear.put"), func(): gear_act(&"put", id), false, Vector2(COL_KEY, 42), 16)
+		put.name = "Put_" + String(id)
+		put.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(put)
+	else:
+		row.add_child(_blank(COL_KEY))
+	return row
+
+
+## 一种作物一行：图标（有种苗的能拖进地里）和名字、种苗库存、占格、几局、收几件（偶尔多收的画在旁边）、【种下】
+func _crop_row(i: int, crop: StringName) -> Control:
+	var spec: Dictionary = Nursery.CROPS.get(crop, {})
+	var row := _row("Slip_" + String(crop))
+	row.tooltip_text = crop_text(crop)
+	var product := _def(StringName(spec.get("product", &"")))
 	var why := Nursery.why_not_sow(flow.meta, i, crop, flow.items)
-	if why != "":
-		var wl := UiTheme.make_label(why_text(crop, why), 13, WHY_INK)
-		wl.name = "Why_" + String(crop)
-		wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(wl)
-	var b := UiTheme.make_stone_button(UiText.t("nursery.sow"), func(): sow(i, crop), true, Vector2(120, 34), 16)
+	var pic := _item_icon(StringName(spec.get("product", &"")), ICON)
+	pic.name = "Seed_" + String(crop)
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pic.mouse_filter = Control.MOUSE_FILTER_STOP
+	if not Nursery.seed_picks(flow.meta, crop).is_empty():
+		pic.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		pic.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				grab_seed(crop)
+				pic.accept_event())
+	row.add_child(pic)
+	# 地里摆不下是看得见的，只写在【种下】的悬停里
+	row.add_child(_title(crop_name(crop), why_text(crop, why) if why != "" and why != Nursery.WHY_ROOM else "", LACK_INK, "Why_" + String(crop)))
+	var free := Nursery.is_default(crop) or NurseryPerks.seed_for(flow.meta.nursery, crop)
+	var stock := Nursery.seed_stock(flow.meta, crop)
+	row.add_child(_cell(UiText.t("nursery.no_seed") if free else str(stock), FONT if not free else 16, LACK_INK if not free and stock == 0 else StoneKit.TEXT, COL_SEED))
+	var shape := ShapePic.new()
+	shape.cells = product.cells_rotated(0) if product != null else ([] as Array[Vector2i])
+	shape.custom_minimum_size = Vector2(COL_SIZE, ROW_H)
+	row.add_child(shape)
+	row.add_child(_cell(UiText.t("nursery.runs") % int(spec.get("runs", 0)), FONT, StoneKit.TEXT, COL_RUNS))
+	var got := UiTheme.hbox(4)
+	got.custom_minimum_size.x = COL_YIELD
+	got.alignment = BoxContainer.ALIGNMENT_CENTER
+	got.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(got)
+	if product != null:
+		var out := _item_icon(product.id, 30)
+		out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		got.add_child(out)
+	var count := _cell("×%d" % int(spec.get("yield", 1)), FONT, StoneKit.TEXT, 1.0)
+	got.add_child(count)
+	var bonus := _def(StringName((spec.get("bonus", {}) as Dictionary).get("id", &"")))
+	if bonus != null:
+		var more := _item_icon(bonus.id, 26)
+		more.name = "Bonus"
+		more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		more.modulate.a = 0.75
+		more.tooltip_text = UiText.t("nursery.bonus") % Names.of(bonus)
+		got.add_child(more)
+	var b := UiTheme.make_stone_button(UiText.t("nursery.sow"), func(): sow(i, crop), false, Vector2(COL_KEY, 42), 16)
 	b.name = "Sow_%d_%s" % [i, String(crop)]
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.disabled = why != ""
-	if why != "":
-		b.tooltip_text = why_text(crop, why)
-	col.add_child(b)
-	return CP._pinned(p, "pin_growers")
+	b.tooltip_text = why_text(crop, why) if why != "" else ""
+	row.add_child(b)
+	return row
+
+
+## 从表里拿起一件种苗：先从它那块仓库里取出来再上手，没落进地里就回原处
+func grab_seed(crop: StringName) -> bool:
+	var picks := Nursery.seed_picks(flow.meta, crop)
+	if drag == null or drag.is_dragging() or picks.is_empty() or not flow.writable():
+		return false
+	var it := picks[0]
+	var home := Nursery.seed_home(flow.meta, it.uid)
+	if home == null:
+		return false
+	var at := it.origin
+	var rot := it.rotation
+	home.remove(it.uid)
+	drag.grab_free(it, home, at, rot, Vector2i.ZERO)
+	return true
+
+
+## 占格：照形状画几个小方格
+class ShapePic extends Control:
+	const SIDE := 16.0
+	var cells: Array[Vector2i] = []
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var box := Vector2i.ZERO
+		for c in cells:
+			box = box.max(c + Vector2i.ONE)
+		var from := ((size - Vector2(box) * SIDE) / 2.0).floor()
+		for c in cells:
+			var r := Rect2(from + Vector2(c) * SIDE, Vector2(SIDE, SIDE)).grow(-1.0)
+			draw_rect(r, Color(StoneKit.TEXT, 0.22), true)
+			draw_rect(r, StoneKit.TEXT, false, 1.0)
 
 
 ## 种不了的原因写给玩家看：缺种苗时点名缺哪样（「仓库里没有干草药束」）
@@ -333,8 +722,12 @@ func why_text(crop: StringName, why: String) -> String:
 
 
 ## 拖完一下：落进地里的种苗就地种下
-func _on_drag_finished(_uid: int, _dropped: bool) -> void:
-	if flow == null or flow.meta == null or flow.plant_dropped() == 0:
+func _on_drag_finished(uid: int, _dropped: bool) -> void:
+	if flow == null or flow.meta == null:
+		return
+	if flow.meta.nursery.gear.has(uid):
+		flow.save_meta()     # 摆件换了位置
+	elif flow.plant_dropped() == 0:
 		return
 	refresh.call_deferred()
 	changed.emit()
@@ -350,28 +743,25 @@ func sow(i: int, crop: StringName) -> String:
 	return why
 
 
+## 每一片熟了的都收；仓库放不下的留在地里
+func harvest_all() -> void:
+	for i in flow.meta.nursery.fields.size():
+		if flow.meta.nursery.is_ripe(i):
+			if String(harvest(i)["why"]) != "":
+				return
+
+
 func harvest(i: int) -> Dictionary:
-	var got := flow.harvest_crop(i)
+	var got := flow.harvest_crop(i, compost)
+	compost = {}
 	if String(got["why"]) != "":
 		said.emit(UiText.t("nursery.why_" + String(got["why"])), true)
+	var told: Array[String] = []
+	for k in [["swapped", "perk.said_swap"], ["kept", "perk.said_kept"]]:
+		if got.has(k[0]):
+			told.append(UiText.t(k[1]) % Names.of(_def(StringName(got[k[0]]))))
+	if not told.is_empty():
+		said.emit(UiText.t("preview.sep").join(told), false)
 	refresh()
 	changed.emit()
 	return got
-
-
-## 不重建棋盘即可响应窗口/字号变化，拖放注册和当前选择保持不变。
-func _adapt_width() -> void:
-	if _body == null:
-		return
-	var available := maxf(0.0, _width_budget - 32.0)
-	if _field_row != null and is_instance_valid(_field_row):
-		var field_width: float = field_view.get_parent().get_combined_minimum_size().x
-		var side_width: float = (_field_row.get_child(1) as Control).get_combined_minimum_size().x
-		_field_row.vertical = available < field_width + side_width + _field_row.get_theme_constant("separation")
-	if _slips != null and is_instance_valid(_slips):
-		_slips.columns = clampi(int((available + 12.0) / (SLIP_W + 12.0)), 1, SLIP_COLS)
-
-
-func fit_width(width: float) -> void:
-	_width_budget = width
-	_adapt_width()

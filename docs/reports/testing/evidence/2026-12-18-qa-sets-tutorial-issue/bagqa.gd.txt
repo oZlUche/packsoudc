@@ -1,0 +1,52 @@
+extends SceneTree
+const W=preload("res://tests/run/test_commissions_w1_336.gd")
+const S=preload("res://tests/run/flow_support.gd")
+class Fill extends GameFlow:
+	var mode=""
+	func _issue_commission_items(r:RunState)->void:
+		if mode!="normal":
+			for i in 200:
+				if not r.board.try_add(ItemInstance.create(items.get_def(&"bandage")),true):break
+			if mode=="full":
+				r.storage.insert(ItemInstance.create(items.get_def(&"bandage")))
+				r.storage.capacity=r.storage.item_count()
+		print("before=",mode," board=",r.board.item_count()," ground=",r.storage.item_count(),"/",r.storage.capacity," full=",r.storage.is_full())
+		super._issue_commission_items(r)
+		print("notes=",_notes)
+func report(f,label):
+	var r=f.run
+	var ids=[]
+	for box in [r.board,r.storage]:
+		for it in box.items():
+			if it.def.id==&"commission_letter":ids.append([it.uid,box==r.storage])
+	print(label," uid/ground=",ids," stage=",CommissionModule.of(r).stage_of(W.LETTER)," tracked=",CommissionModule.of(r).tracked," book=",f.meta.commissions.entries.get(String(W.LETTER)))
+func _initialize():
+	var c=TestSupport.load_content("free_mode")
+	for mode in ["normal","bag","full"]:
+		var k="issue"+mode
+		var f=Fill.new(c.items,c.enemies,c.sets)
+		f.mode=mode
+		f.chapters=[c.chapter] as Array[ChapterDef]
+		f.save_path=S.paths(k).run
+		f.meta_path=S.paths(k).meta
+		W.unlock(f.meta.commissions)
+		print("accept=",f.take_commission(W.LETTER))
+		var kit=LoadoutDef.new()
+		kit.items.assign([&"war_pack"])
+		f.begin(c.chapter,kit,23)
+		report(f,"start")
+		var g=f
+		for n in 2:
+			print("save=",g.save())
+			g=S.flow(c,k,10000.0,null,true)
+			g.chapters=[c.chapter] as Array[ChapterDef]
+			print("load=",g.continue_run())
+			report(g,"resume")
+		g._issue_commission_items(g.run)
+		report(g,"direct replay")
+		g.run.fail(&"time_out")
+		g._settle_run()
+		g.begin_direct(c.chapter,24)
+		report(g,"next")
+		S.cleanup(k)
+	quit()

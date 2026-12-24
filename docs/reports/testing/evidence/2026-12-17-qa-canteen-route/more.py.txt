@@ -1,0 +1,6 @@
+from pathlib import Path
+d=Path('g10/tests/run')
+s=(d/'test_qalife_10_settle.gd').read_text().replace('GF._seed_with(', '_seed_with(')
+a=(d/'test_game_flow.gd').read_text()
+s+='\n'+a[a.index('static func _seed_with('):a.index('## 388：同上')].replace('if s == null:', 'qa_watch(s)\n\t\tif s == null:')
+(d/'test_qalife_10_settle.gd').write_text(s)

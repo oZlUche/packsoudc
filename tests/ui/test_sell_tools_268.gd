@@ -176,7 +176,7 @@ static func frame_sell_page_gone(t: TestCase, root: Window) -> void:
 	var f := W178._flow()
 	f.meta.grant_bags([f.items.get_def(&"sack")])
 	var screen = W178._screen(f, root)
-	t.eq(screen.sub_tab_buttons().keys(), ["market", "smithy"], "后勤两颗小键")
+	t.eq(screen.sub_tab_buttons().keys(), ["market", "smithy", "puzzles"], "后勤的小键（PUZZLE-01 加了小题册）")
 	t.check(not screen._pages.has("sell"), "没有出售页")
 	screen.show_tab("sell")
 	t.eq(screen.tab(), "warehouse", "老名字 sell → 仓库页")

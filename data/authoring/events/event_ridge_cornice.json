@@ -1,0 +1,60 @@
+{
+  "id": "event_ridge_cornice",
+  "title": "雪檐岔口",
+  "titles": {
+    "en": "The Snow Cornice"
+  },
+  "text": "路在这里分成两条。一条贴着山壁绕远，另一条从积雪的檐口直接翻上去，檐下就是看不见底的深处。",
+  "texts": {
+    "en": "The trail splits here. One path hugs the cliff and winds the long way round. The other climbs straight over a snowy cornice, with a deep gorge below."
+  },
+  "options": [
+    {
+      "label": "绕稳路走",
+      "labels": {
+        "en": "Take the safe path"
+      },
+      "outcomes": [
+        {
+          "type": "say",
+          "text": "多走了一段，背包里的东西一件没少。",
+          "texts": {
+            "en": "It takes longer, but nothing falls out of your pack."
+          }
+        }
+      ]
+    },
+    {
+      "label": "直接翻上去（背包最上面一行随机一件掉到地上，+{change_money_amount}）",
+      "labels": {
+        "en": "Climb over (a random top-row item falls out; +{change_money_amount})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "where": "BOARD",
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "TOP_ROW",
+          "where": "BOARD",
+          "to_ground": true
+        },
+        {
+          "type": "change_money",
+          "amount": 35
+        },
+        {
+          "type": "say",
+          "text": "翻过檐口时背包一歪，有东西滑了出去，落在你脚边的雪里。旁边的冰壳里冻着一只旧钱袋，你敲开冰，把里面的钱收好。",
+          "texts": {
+            "en": "As you haul yourself over, your pack tilts and something slides out, landing in the snow at your feet. An old purse is frozen into the ice beside it. You crack it free and pocket the coins."
+          }
+        }
+      ]
+    }
+  ]
+}

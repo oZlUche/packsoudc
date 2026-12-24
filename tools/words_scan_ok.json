@@ -1,0 +1,16 @@
+{
+  "items/forge_token": "空白铸牌只在扫描时出现：【附魔】是行首图标的字，正式的铸牌这里写附魔那一句",
+  "items/lightning_crystal": "中文四行；英文每条触发写明「只算这件」，元素名又长，多出一行",
+  "items/lightning_crystal_high": "中文四行；英文每条触发写明「只算这件」，元素名又长，多出一行",
+  "items/lightning_crystal_low": "中文四行；英文每条触发写明「只算这件」，元素名又长，多出一行",
+  "items/moonherb_seed": "一个阶段写一行，阶段本身有几样效果；并行会看错是哪个阶段",
+  "items/thorn_seed": "一个阶段写一行，阶段本身有几样效果；并行会看错是哪个阶段",
+  "items/mourner_bell": "中文四行；套装两种摆法各一行，加上铃自己的效果，英文多出一行",
+  "items/rescue_pack_4": "中文四行；英文多出的一行是「两次要在不同的休息点」，去掉会让人白等",
+  "cards/card_astrologer_borrow": "中文四行以内；四种元素各给一样，英文要逐样写全",
+  "cards/card_astrologer_guide": "两条路线二选一，每条三样好处，去掉哪样都选不准；选路线时另有分开的说明",
+  "enemies/archivist": "首领的整场规矩，中文四行以内；英文写全要 8 行，敌情窗放得下",
+  "enemies/brass_twins": "首领的整场规矩，中文四行以内；英文写全要 8 行，敌情窗放得下",
+  "enemies/echo_herald": "首领的整场规矩，中文四行以内；英文写全要 8 行，敌情窗放得下",
+  "enemies/lamp_foreman": "首领的整场规矩，中文四行以内；英文写全要 8 行，敌情窗放得下"
+}

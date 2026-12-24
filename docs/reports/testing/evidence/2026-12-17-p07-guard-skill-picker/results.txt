@@ -1,0 +1,232 @@
+import218b4a38478 0
+test218b4a38478 0
+table218b4a38478 0
+import2186339df9b 0
+test2186339df9b 0
+import2149894bff3 0
+test2149894bff3 0
+zh2149894bff3 0
+en2149894bff3 0
+import2104508c683 0
+test2104508c683 0
+zh2104508c683 0
+en2104508c683 0
+test2104508c683.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  1016 项断言，1 个套件，耗时 2724 ms
+WARNING: 419 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+test2149894bff3.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  178 项断言，1 个套件，耗时 1138 ms
+WARNING: 13749 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+test2186339df9b.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  98 项断言，3 个套件，耗时 6377 ms
+WARNING: 11228 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5525 resources still in use at exit (run with --verbose for details).
+test218b4a38478.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  121 项断言，1 个套件，耗时 754 ms
+WARNING: 707 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+zh2104508c683.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  opens on the rack: the knife first, the sword taking over, stamina 7; marked as practice; nothing fought, goal folded
+   ok  four samples, three weapons in each row, the stamina keys; the start facts from the practice
+   ok  again, undo and hint off before anything
+   ok  the goal line opens; the choice stays; still nothing fought
+   ok  stamina 7: both strike either way; not met, both can pay
+   ok  hint 1: 7 on hand, 2 + 5 = 7: enough together; nothing changed
+   ok  hint 2: the sword alone can pay; what can be changed is the stamina, no value; no more hints
+   ok  stamina 6: the result and the hints are gone; undo on
+   ok  stamina 5
+   ok  1.00 s as is: the knife pays 2, the sword misses (next 1.99); chosen: the knife lets it go (next 2.00), the sword pays 5
+   ok  stamina 3 / 0; combo 0 broken (1 cleared) / 1; strikes 1 / 1
+   ok  what changed, the cost, done
+   ok  again: the same two fights and the same verdict
+   ok  the sword first: the two swap; result gone
+   ok  the sword lets it go, the knife pays 2, 3 left: met too
+   ok  undo: the knife first again, result gone
+   ok  stamina 3
+   ok  stamina 3: the sword cannot pay alone; the fights the same
+   ok  hints: 3 on hand, 2 + 5 = 7 not enough; the sword alone needs 5, 3 on hand: it cannot; change the stamina
+   ok  the quenched dagger takes over: result and hints gone
+   ok  the knife lets it go, the dagger pays 3, 0 left: met
+   ok  the late sample: its own start (knife, sword, 5); the ready times to the scheduler's step
+   ok  never at the same instant: 1.0000 and 1.0001 s, no table; not met
+   ok  hints: the scheduler's two times; change which two
+   ok  all three carried: said
+   ok  the dagger is due too: no giving way; three turns in the scheduler's order
+   ok  hint 1 names the dagger
+   ok  stamina comes back 5 a second, 2.5 s
+   ok  met at 1.00 s; at 2.00 s both due again: already given way, as usual
+   ok  goal folded: the comparison stays, no verdict, the choice kept
+   ok  reset: the sample's start, nothing to undo, nothing fought
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+WARNING: 79 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+zh2149894bff3.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  picker on show: one row (the two-shield goal), nothing unfolded, nothing opened, focus on the row
+   ok  select only unfolds the explanation (known conditions, "Try it"); nothing opened
+   ok  "Try it" opens the free two-shield trial (free only), the picker steps aside
+   ok  fresh draft: start layout, original rule, goal folded, its own "Try a goal" key there
+   ok  a second "Try it" returns the same trial (only one opens)
+   ok  Esc: back on the picker, same row unfolded, the trial's sandbox released
+   ok  focus on that row's "Try it"
+   ok  second time: a new trial, start layout again (nothing kept)
+   ok  in the trial: shield A moved to (1,2), the goal opened (the trial's own question)
+   ok  nothing counted as a discovery
+   ok  Back: picker again on the same row, trial released, the picker did not end
+   ok  third time: fresh again (goal folded, start layout)
+   ok  the trial's title-bar close ends the whole group once; the picker does not come back
+   ok  focus back on the page key that opened the picker
+   ok  open again: a new picker, nothing unfolded (a fresh start)
+   ok  Esc on the picker: it goes (back), focus on the page key, nothing opened
+   ok  save state untouched (meta)
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 11 steps · 0 mismatches
+WARNING: 8632 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+en2104508c683.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  opens on the rack: the knife first, the sword taking over, stamina 7; marked as practice; nothing fought, goal folded
+   ok  four samples, three weapons in each row, the stamina keys; the start facts from the practice
+   ok  again, undo and hint off before anything
+SHOT p07_t05_en_large_01_start.png
+   ok  the goal line opens; the choice stays; still nothing fought
+SHOT p07_t05_en_large_02_try.png
+   ok  stamina 7: both strike either way; not met, both can pay
+SHOT p07_t05_en_large_03_fight7.png
+   ok  hint 1: 7 on hand, 2 + 5 = 7: enough together; nothing changed
+SHOT p07_t05_en_large_04_hint1.png
+   ok  hint 2: the sword alone can pay; what can be changed is the stamina, no value; no more hints
+SHOT p07_t05_en_large_05_hint2.png
+   ok  stamina 6: the result and the hints are gone; undo on
+SHOT p07_t05_en_large_06_stamina6.png
+   ok  stamina 5
+SHOT p07_t05_en_large_07_stamina5.png
+   ok  1.00 s as is: the knife pays 2, the sword misses (next 1.99); chosen: the knife lets it go (next 2.00), the sword pays 5
+   ok  stamina 3 / 0; combo 0 broken (1 cleared) / 1; strikes 1 / 1
+   ok  what changed, the cost, done
+SHOT p07_t05_en_large_08_fight5.png
+   ok  again: the same two fights and the same verdict
+SHOT p07_t05_en_large_09_again.png
+   ok  the sword first: the two swap; result gone
+SHOT p07_t05_en_large_10_swap.png
+   ok  the sword lets it go, the knife pays 2, 3 left: met too
+SHOT p07_t05_en_large_11_fight_swap.png
+   ok  undo: the knife first again, result gone
+SHOT p07_t05_en_large_12_undo.png
+   ok  stamina 3
+SHOT p07_t05_en_large_13_stamina3.png
+   ok  stamina 3: the sword cannot pay alone; the fights the same
+SHOT p07_t05_en_large_14_fight3.png
+   ok  hints: 3 on hand, 2 + 5 = 7 not enough; the sword alone needs 5, 3 on hand: it cannot; change the stamina
+SHOT p07_t05_en_large_15_hint3.png
+   ok  the quenched dagger takes over: result and hints gone
+SHOT p07_t05_en_large_16_third.png
+   ok  the knife lets it go, the dagger pays 3, 0 left: met
+SHOT p07_t05_en_large_17_fight_third.png
+   ok  the late sample: its own start (knife, sword, 5); the ready times to the scheduler's step
+   ok  never at the same instant: 1.0000 and 1.0001 s, no table; not met
+SHOT p07_t05_en_large_18_late.png
+   ok  hints: the scheduler's two times; change which two
+SHOT p07_t05_en_large_19_late_hint.png
+   ok  all three carried: said
+   ok  the dagger is due too: no giving way; three turns in the scheduler's order
+SHOT p07_t05_en_large_20_crowd.png
+   ok  hint 1 names the dagger
+SHOT p07_t05_en_large_21_crowd_hint.png
+   ok  stamina comes back 5 a second, 2.5 s
+   ok  met at 1.00 s; at 2.00 s both due again: already given way, as usual
+SHOT p07_t05_en_large_22_again_sample.png
+   ok  goal folded: the comparison stays, no verdict, the choice kept
+SHOT p07_t05_en_large_23_fold.png
+   ok  reset: the sample's start, nothing to undo, nothing fought
+SHOT p07_t05_en_large_24_reset.png
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+WARNING: 79 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+en2149894bff3.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  picker on show: one row (the two-shield goal), nothing unfolded, nothing opened, focus on the row
+   ok  narrow room: picker 460 px wide ≤ 460
+SHOT p07_t06_en_large_narrow_01_open.png
+   ok  select only unfolds the explanation (known conditions, "Try it"); nothing opened
+SHOT p07_t06_en_large_narrow_02_pick.png
+   ok  "Try it" opens the free two-shield trial (free only), the picker steps aside
+   ok  fresh draft: start layout, original rule, goal folded, its own "Try a goal" key there
+   ok  a second "Try it" returns the same trial (only one opens)
+SHOT p07_t06_en_large_narrow_03_try_1.png
+   ok  Esc: back on the picker, same row unfolded, the trial's sandbox released
+   ok  focus on that row's "Try it"
+SHOT p07_t06_en_large_narrow_04_esc.png
+   ok  second time: a new trial, start layout again (nothing kept)
+   ok  in the trial: shield A moved to (1,2), the goal opened (the trial's own question)
+   ok  nothing counted as a discovery
+SHOT p07_t06_en_large_narrow_06_move.png
+   ok  Back: picker again on the same row, trial released, the picker did not end
+SHOT p07_t06_en_large_narrow_07_back.png
+   ok  third time: fresh again (goal folded, start layout)
+   ok  the trial's title-bar close ends the whole group once; the picker does not come back
+   ok  focus back on the page key that opened the picker
+SHOT p07_t06_en_large_narrow_09_close_all.png
+   ok  open again: a new picker, nothing unfolded (a fresh start)
+SHOT p07_t06_en_large_narrow_10_reopen.png
+   ok  Esc on the picker: it goes (back), focus on the page key, nothing opened
+   ok  save state untouched (meta)
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 11 steps · 0 mismatches
+WARNING: 8612 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+table218b4a38478.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+TABLE OK · A1 4 rows · 0 mismatches
+WARNING: 1863 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rack | knife → sword · 5 | 1.00 | knife 付2 下次 2.00 → sword 缺耐 下次 1.99 | knife 让出 下次 2.00 → sword 付5 下次 2.00 | 3 / 0 | 0 / 1 | 1/1 · 0/0 | 1 / 1 | 4 | — | 达标 |
+| rack | knife → sword · 7 | 1.00 | knife 付2 下次 2.00 → sword 付5 下次 1.99 | knife 付2 下次 2.00 → sword 付5 下次 1.99 | 0 / 0 | 2 / 2 | 0/0 · 0/0 | 2 / 2 | 0 | — | both_afford |
+| rack | knife → sword · 3 | 1.00 | knife 付2 下次 2.00 → sword 缺耐 下次 1.99 | knife 付2 下次 2.00 → sword 缺耐 下次 1.99 | 1 / 1 | 0 / 0 | 1/1 · 1/1 | 1 / 1 | 0 | — | short_receiver |
+| rack | knife → sword · 1 | 1.00 | knife 缺耐 下次 2.00 → sword 缺耐 下次 2.00 | knife 缺耐 下次 2.00 → sword 缺耐 下次 2.00 | 1 / 1 | 0 / 0 | 0/0 · 0/0 | 0 / 0 | 0 | — | short_yielder |
+| rack | sword → knife · 5 | 1.00 | sword 付5 下次 2.00 → knife 缺耐 下次 1.99 | sword 让出 下次 2.00 → knife 付2 下次 2.00 | 0 / 3 | 0 / 1 | 1/1 · 0/0 | 1 / 1 | 8 | — | 达标 |
+| rack | knife → third · 3 | 1.00 | knife 付2 下次 2.00 → third 缺耐 下次 1.99 | knife 让出 下次 2.00 → third 付3 下次 2.00 | 1 / 0 | 0 / 1 | 1/1 · 0/0 | 1 / 1 | 4 | — | 达标 |
+| rack | third → sword · 7 | 1.00 | third 付3 下次 2.00 → sword 缺耐 下次 1.99 | third 让出 下次 2.00 → sword 付5 下次 2.00 | 4 / 2 | 0 / 1 | 1/1 · 0/0 | 1 / 1 | 7 | — | 达标 |
+| late | knife → sword · 5 | —（先 1.0000 秒、后 1.0001 秒） | — | — | — | — | — | — | — | — | not_together |
+| late | knife → third · 3 | 1.00 | knife 付2 下次 2.00 → third 缺耐 下次 1.99 | knife 让出 下次 2.00 → third 付3 下次 2.00 | 1 / 0 | 0 / 1 | 1/1 · 0/0 | 1 / 1 | 4 | — | 达标 |
+| crowd | knife → sword · 5 | 1.00 | knife 付2 下次 2.00 → sword 缺耐 下次 1.99 → third 付3 下次 2.00 | knife 付2 下次 2.00 → sword 缺耐 下次 1.99 → third 付3 下次 2.00 | 0 / 0 | 1 / 1 | 1/1 · 1/1 | 2 / 2 | 0 | — | third |
+| again | knife → sword · 5 | 1.00 | knife 付2 下次 2.00 → sword 缺耐 下次 1.99 | knife 让出 下次 2.00 → sword 付5 下次 2.00 | 3 / 0 | 0 / 1 | 1/1 · 0/0 | 1 / 1 | 4 | 2.00 秒 used | 达标 |
+| again | knife → sword · 7 | 1.00 | knife 付2 下次 2.00 → sword 付5 下次 1.99 | knife 付2 下次 2.00 → sword 付5 下次 1.99 | 0 / 0 | 2 / 2 | 0/0 · 0/0 | 2 / 2 | 0 | — | both_afford |
+ERROR: Must be an ancestor of the control.
+   at: ensure_control_visible (scene/gui/scroll_container.cpp:366)
+   GDScript backtrace (most recent call first):
+       [0] frame_picker_fit (res://tests/ui/test_p07_trial_picker.gd:253)
+       [1] _invoke (res://tests/run_tests.gd:101)
+       [2] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] fit (res://ui/game/p07_trial_picker_window.gd:423)
+         [1] _lay (res://tests/ui/test_p07_trial_picker.gd:34)
+     12 ERROR: Must be an ancestor of the control.
+     32 WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().

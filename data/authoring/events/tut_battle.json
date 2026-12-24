@@ -4,9 +4,9 @@
   "titles": {
     "en": "Gear Up"
   },
-  "text": "前面有人守着。\n\n进入{ui:战前准备}，先看右边对手的装备和属性。再把左边{zone:地上}的武器和防具拖进包里。\n\n点{ui:开战}开始自动战斗。时间轴会记录交战细节。\n\n每场开战时生命全满。输掉这场战斗才会损失体力。",
+  "text": "前面有人守着。\n\n进入{ui:战前准备}，先看右边对手的装备和属性。再把自己的武器和防具在左边的包里摆好。\n\n点{ui:开战}开始自动战斗。时间轴会记录交战细节。\n\n每场开战时生命全满。输掉这场战斗才会损失体力。",
   "texts": {
-    "en": "A guard blocks the way.\n\nIn {ui:战前准备}, check the enemy's gear and stats on the right. Drag gear from the {zone:地上} into your bag on the left.\n\nSelect {ui:开战}. Combat unfolds automatically. The timeline records each exchange.\n\nHealth refills each battle. Only a loss here costs Vitality."
+    "en": "A guard blocks the way.\n\nIn {ui:战前准备}, check the enemy's gear on the right, then arrange yours on the left.\n\nSelect {ui:开战}. Combat runs by itself, and the timeline records it.\n\nHealth refills each battle. Only a loss here costs Vitality."
   },
   "options": [
     {

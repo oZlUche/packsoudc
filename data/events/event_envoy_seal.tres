@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_s6hqk"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_8mu7j"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_l5jh2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="4_5jqig"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_reputation.gd" id="5_b16ib"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_j4i7f"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="7_q8hkj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="8_jscqe"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_77peh"]
+
+[sub_resource type="Resource" id="Resource_r36ba"]
+script = ExtResource("3_l5jh2")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_rg2nh"]
+script = ExtResource("4_5jqig")
+amount = 40
+
+[sub_resource type="Resource" id="Resource_ygj7u"]
+script = ExtResource("5_b16ib")
+faction = &"envoy"
+
+[sub_resource type="Resource" id="Resource_pdioq"]
+script = ExtResource("7_q8hkj")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_y1ic7"]
+script = ExtResource("1_s6hqk")
+label = "沿车辙追上去还给他们（倒计时 −{pass_time_actions}，+{change_money_amount}，使团声望 +{change_reputation_amount|abs}）"
+labels = {
+"en": "Go return it (Countdown −{pass_time_actions}, +{change_money_amount}, Envoy standing +{change_reputation_amount|abs})"
+}
+requires = Array[ExtResource("6_j4i7f")]([SubResource("Resource_pdioq")])
+outcomes = Array[ExtResource("2_8mu7j")]([SubResource("Resource_r36ba"), SubResource("Resource_rg2nh"), SubResource("Resource_ygj7u")])
+
+[sub_resource type="Resource" id="Resource_mfydl"]
+script = ExtResource("5_b16ib")
+faction = &"envoy"
+amount = -1
+
+[sub_resource type="Resource" id="Resource_xsmao"]
+script = ExtResource("8_jscqe")
+item = &"copper_ingot"
+count = 2
+
+[sub_resource type="Resource" id="Resource_72iq8"]
+script = ExtResource("1_s6hqk")
+label = "砸扁了当铜卖（使团声望 −{change_reputation_amount|abs}，{item:copper_ingot} ×{give_item_count}）"
+labels = {
+"en": "Flatten it (Envoy standing −{change_reputation_amount|abs}, {item:copper_ingot} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_8mu7j")]([SubResource("Resource_mfydl"), SubResource("Resource_xsmao")])
+
+[sub_resource type="Resource" id="Resource_omkc6"]
+script = ExtResource("1_s6hqk")
+label = "放在显眼的石头上"
+labels = {
+"en": "Set it on a stone where it can be seen"
+}
+
+[resource]
+script = ExtResource("9_77peh")
+id = &"event_envoy_seal"
+title = "掉在路上的官印"
+titles = {
+"en": "A Seal in the Road"
+}
+text = "泥里露出一角青铜。擦干净了，是使团的官印。印面还沾着红泥，掉了没多久。"
+texts = {
+"en": "A corner of bronze shows in the mud. Wiped clean, it is the envoys' official seal. Red paste still clings to its face. It hasn't been here long."
+}
+options = Array[ExtResource("1_s6hqk")]([SubResource("Resource_y1ic7"), SubResource("Resource_72iq8"), SubResource("Resource_omkc6")])

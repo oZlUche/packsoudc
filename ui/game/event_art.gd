@@ -27,6 +27,20 @@ const KEYS := {
 	&"extract_default": &"extract", &"tut_extract": &"extract", &"tut2_extract": &"extract",
 	&"tut2_shop": &"crossroads",     # 作者 12-05：商店点直接开商店，不弹事件；只剩序章二的教学页，跟序章二其余几页共用
 	&"event_refugee_weaver_slice": &"refugee_weaver",
+	&"event_clock_windup_gift": &"clock_windup", &"event_clock_windup_snap": &"clock_windup",     # HOUR-EVENT-01：拧两圈的两种结果与上弦盒同一张
+	&"event_ruin_armor_grip": &"ruin_armor", &"event_ruin_armor_wake": &"ruin_armor",     # RUINS-EVENT-01：扳开手的两种结果与铠甲同一张
+	&"event_ford_line_hook": &"ford_line", &"event_ford_line_slip": &"ford_line",     # MAP05-F：扯线的两种结果与钓线同一张
+	&"event_mine_lunch_good": &"mine_lunch", &"event_mine_lunch_bad": &"mine_lunch",     # EVENT-MORE-01：后续和起头同一张
+	&"event_ford_mark_safe": &"ford_mark", &"event_ford_mark_crack": &"ford_mark",
+	&"event_wood_ring_gift": &"wood_ring", &"event_wood_ring_wake": &"wood_ring",     # MAP06-F：走进圈里的两种结果与蘑菇圈同一张
+	&"event_page_ruins": &"log_page", &"event_page_hourglass": &"log_page", &"event_page_ridge": &"log_page",
+	&"event_page_mine": &"log_page", &"event_page_ford": &"log_page", &"event_page_wood": &"log_page", &"event_page_hulk": &"log_page",     # PAGES-01、PAGES-02：七页日志共用一张
+	&"event_page_market": &"log_page", &"event_page_moving": &"log_page", &"event_page_well": &"log_page", &"event_page_bees": &"log_page",     # PAGES-03
+	&"event_pages_home_later": &"pages_home",     # PAGES-02：与五页纸同一张
+	&"event_donkey_home_fed": &"donkey_home",     # CHAIN-01：喂过的和没喂的同一张
+	&"event_letter_home_read": &"letter_home", &"event_letter_gift": &"letter_home", &"event_letter_gift_wait": &"letter_home",     # CHAIN-02：树根中间那间屋子，前后同一张
+	&"event_umbrella_return": &"umbrella_lend", &"event_umbrella_return_button": &"umbrella_lend", &"event_umbrella_return_lost": &"umbrella_lend", &"event_umbrella_gift": &"umbrella_lend",
+	&"event_umbrella_gift_button": &"umbrella_lend", &"event_umbrella_gift_wait": &"umbrella_lend", &"event_umbrella_gift_button_wait": &"umbrella_lend",     # CHAIN-03：同一个檐下
 	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }
 

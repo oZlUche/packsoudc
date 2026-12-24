@@ -1,0 +1,74 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q119_harvest」的套件：2 个
+before { "id": &"rope_coil", "target": 3, "held": { "stored": 1, "returning": 0, "pending": 0, "uncertain": false }, "need": 2, "offer": { "stalls": [&"goods"], "unit": 5, "qty": 2, "cost": 10, "funds": false, "space": false, "short": false }, "post_need": 2, "plots": [], "harvest_gain": 0, "harvest_blocked": false, "harvest_check": false, "title": "麻绳卷" }
+ready { "id": &"rope_coil", "target": 3, "held": { "stored": 1, "returning": 0, "pending": 0, "uncertain": false }, "need": 2, "offer": { "stalls": [&"goods"], "unit": 5, "qty": 1, "cost": 5, "funds": false, "space": false, "short": false }, "post_need": 1, "plots": [{ "plot": 0, "qty": 1, "status": "ok" }], "harvest_gain": 1, "harvest_blocked": false, "harvest_check": false, "title": "麻绳卷" }
+Q119 1→2→3 debit=5
+最慢套件（仅计方法执行时间）
+  3330.3 ms  22 项  res://tests/ui/test_q119_harvest_trip.gd
+  2884.0 ms  42 项  res://tests/meta/test_q119_harvest_plan.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  64 项断言，2 个套件，耗时 6971 ms
+======================================================
+WARNING: 9130 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3865 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q119_wish、test_q119_quick、test_nursery、test_growers_342b3、test_market_qty_buy」的套件：7 个
+Q15 FOOD [[2, &"honey_pomelo", (0, 0), 1, 0], [3, &"sour_wheat", (2, 0), 0, 0]] -> [[8, &"honey_pomelo", (0, 0), 1, 6], [9, &"sour_wheat", (2, 0), 0, 2]] [&"honey_pomelo", &"sour_wheat", &"golden_wheat"] { "why": "", "crop": "honey_pomelo", "crops": { "honey_pomelo": 1, "sour_wheat": 1 }, "items": 3, "bonus": 1, "seeds": 1, "plants": 2 }
+Q15 UI [[2, &"rope_hemp", (0, 0), 0, 0], [3, &"bitter_leaf", (1, 0), 0, 0], [4, &"rope_hemp", (2, 0), 0, 3]] -> [[4, &"rope_hemp", (2, 0), 0, 3], [9, &"rope_hemp", (0, 0), 0, 3], [10, &"bitter_leaf", (1, 0), 0, 2]] warehouse [[6, &"rope_coil"], [8, &"dried_herbs"]]
+Q119 rope 1+1 -> 2+0 -> 3+0, debit=5 quote=5
+Q119 return 1 wishes={  } stored=0 coins=100012
+Q119 return 2 wishes={ "rope_coil": 3 } stored=1 coins=100019
+Q119 0 free_mode phase 1 goal 20 start 1
+Q119 1 free_mode phase 1 goal 20 start 1
+Q119 2 free_mode phase 1 goal 20 start 1
+Q119 3 free_mode phase 1 goal 20 start 1
+Q119 4 free_mode phase 1 goal 20 start 1
+Q119 5 free_mode phase 1 goal 20 start 1
+Q119 6 free_mode phase 1 goal 20 start 1
+Q119 7 free_mode phase 1 goal 20 start 1
+Q119 8 free_mode phase 1 goal 20 start 1
+Q119 9 free_mode phase 1 goal 20 start 1
+Q119 10 free_mode phase 1 goal 20 start 1
+Q119 11 free_mode phase 1 goal 20 start 1
+Q119 12 free_mode phase 1 goal 20 start 1
+Q119 13 free_mode phase 1 goal 20 start 1
+Q119 14 free_mode phase 1 goal 20 start 1
+Q119 15 free_mode phase 1 goal 20 start 1
+Q119 16 free_mode phase 1 goal 20 start 1
+Q119 17 free_mode phase 1 goal 20 start 1
+Q119 18 free_mode phase 1 goal 20 start 1
+Q119 19 free_mode phase 1 goal 20 start 1
+Q119 20 free_mode phase 1 goal 20 start 1
+Q119 us [[573097, 1101964, 1185342, 1306952, 1314523, 1457205, 1681326, 1922985, 2147936, 2522473], [565505, 812066, 1084651, 1530612, 1138702, 1323673, 1663559, 1628929, 2071285, 2247821]]
+Q119 cargo [] [{ "id": "ration", "origin": [0, 0], "rot": 0 }]
+WARNING: GameFlow.begin：章节 free_mode 不许带入，开局棋盘上多了 ration
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] begin (res://core/run/game_flow.gd:1808)
+         [1] _go_now (res://ui/game/setup_screen.gd:2566)
+         [2] depart (res://ui/game/setup_screen.gd:2545)
+         [3] _cases (res://tests/ui/test_q119_quick_cargo.gd:123)
+         [4] frame_cargo (res://tests/ui/test_q119_quick_cargo.gd:33)
+         [5] _invoke (res://tests/run_tests.gd:101)
+         [6] _process (res://tests/run_tests.gd:194)
+最慢套件（仅计方法执行时间）
+  42722.7 ms  95 项  res://tests/ui/test_q119_quick.gd
+  5281.7 ms  24 项  res://tests/ui/test_q119_quick_cargo.gd
+  4853.2 ms  72 项  res://tests/meta/test_growers_342b3.gd
+  2785.4 ms  33 项  res://tests/meta/test_q119_wish.gd
+  2294.0 ms  53 项  res://tests/meta/test_nursery_replant.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  458 项断言，7 个套件，耗时 64792 ms
+======================================================
+WARNING: 20172 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4343 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

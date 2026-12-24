@@ -15,6 +15,9 @@ const LAYOUTS := {
 	&"grid_script": "res://ui/map/grid_map_layout.gd",
 	&"hourglass": "res://ui/map/lattice_map_layout.gd",
 	&"tower": "res://ui/map/lattice_map_layout.gd",
+	&"ford": "res://ui/map/lattice_map_layout.gd",
+	&"glade": "res://ui/map/glade_map_layout.gd",
+	&"deck": "res://ui/map/deck_map_layout.gd",
 	&"line": "res://ui/map/line_map_layout.gd",
 }
 
@@ -49,6 +52,17 @@ func warnings(_graph: MapGraph) -> Array[String]:
 ## 点在这个位置上新建时该带的布局载荷与档位。形态不支持加点就返回空。
 func free_slots(_graph: MapGraph, _rect: Rect2) -> Array[Dictionary]:
 	return [] as Array[Dictionary]
+
+
+## 离空位多近算点中它（画布像素）。棋盘形态整格都算，见 [LineMapLayout]
+func slot_reach() -> float:
+	return 10.0
+
+
+## 按 [param place]（一份布局载荷）该有的 `{tier, erosion_band}`；挪点时，值还是原来那格默认的才跟着换。
+## 返回空 = 这种形态的档位只由位置定，挪了一律换成新位置的
+func default_ranks(_place: Dictionary) -> Dictionary:
+	return {}
 
 
 ## 手动连一条边时它该是什么 kind。形态不区分就返回空。
@@ -90,12 +104,27 @@ func edge_points(_graph: MapGraph, _edge: MapEdge, a: Vector2, b: Vector2, _rect
 	return PackedVector2Array([a, b])
 
 
+## 单向路的箭头：画在离终点一个节点半径的地方，从 [param a] 指向 [param b]
+## [param k] = 放大几倍
+static func draw_arrow(canvas: CanvasItem, a: Vector2, b: Vector2, color: Color, k: float = 1.0) -> void:
+	var dir := (b - a).normalized()
+	var tip := b - dir * 18.0
+	var left := tip - (dir * 10.0 - dir.orthogonal() * 6.0) * k
+	var right := tip - (dir * 10.0 + dir.orthogonal() * 6.0) * k
+	canvas.draw_colored_polygon(PackedVector2Array([tip, left, right]), color)
+
+
 ## 传送点（8-1）：虚线、紫色，两端各一个小圈 —— 和普通的路一眼能分开
 static func draw_portal(canvas: CanvasItem, a: Vector2, b: Vector2, width: float) -> void:
 	var color := Color(0.70, 0.55, 1.0, 0.85)
 	canvas.draw_dashed_line(a, b, color, maxf(width, 2.0), 10.0, true)
 	canvas.draw_arc(a, 18.0, 0.0, TAU, 24, color, 1.5, true)
 	canvas.draw_arc(b, 18.0, 0.0, TAU, 24, color, 1.5, true)
+
+
+## MAP06-A：地上的标注（空地的圆斑和偏向小牌）—— 有没有底图都画，在危险区域和路底下。一般没有
+func draw_ground(_canvas: CanvasItem, _graph: MapGraph, _rect: Rect2) -> void:
+	pass
 
 
 ## 画在节点与边底下的衬底（环形图的那几圈同心圆）。

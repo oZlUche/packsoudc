@@ -1,7 +1,7 @@
 ## 342 B3：河滩垦户社的苗圃 —— 局外的几片地（[member MetaState.nursery]），后勤里播种、收获。
 ##
 ## 作者 2026-11-21 19:07：每片地是一块棋盘（[member fields]），作物照收成的形状一株一株摆进去，摆得下几株就种几株；
-## 每种作物自己的成熟局数（[constant CROPS] 的 runs），每株各长各的（[member growth]）。以后田里还能摆增产、催熟相邻作物的特殊道具。
+## 每种作物自己的成熟局数（[constant CROPS] 的 runs），每株各长各的（[member growth]）。田里还能摆水缸、蜂箱这些摆件（[FieldGear]）。
 ##
 ## - 一次有实际探索的正式出征结算推进一格（胜败都算，[method advance]，和这一局的其他结果同一次并入，按局号防重复）；
 ##   重载、没走出起点的空跑、教程局、试玩切片不推进。
@@ -73,6 +73,13 @@ var growth: Dictionary = {}
 var last_run := ""
 ## 播种、收获的流水号（委托的去重键、额外收成的随机数用）
 var seq := 0
+## FACTION-03：留种、轮作的状态（[NurseryPerks]）。空的不写进存档
+var perks: Dictionary = {}
+## FIELD-01：摆着的、收着的田里摆件（[FieldGear]）。没买过就是空的，不写进存档
+var gear: Dictionary = {}
+var shed: Array[Dictionary] = []
+## FAIR-01：种过的作物（String → true），换种子的只给没种过的。老存档从正种着的算起
+var sown: Dictionary = {}
 ## 老档（一畦一种）读回来还没摆进棋盘的：[{"field", "crop", "left"}]，[method adopt_legacy] 摆
 var _legacy: Array[Dictionary] = []
 
@@ -147,16 +154,16 @@ func ripe_units(i: int) -> Array[ItemInstance]:
 	return out
 
 
-## 第 [param i] 片有熟了的
+## 第 [param i] 片有能收的（熟了的作物、蜂箱里的蜜）
 func is_ripe(i: int) -> bool:
-	return not ripe_units(i).is_empty()
+	return not ripe_units(i).is_empty() or FieldGear.honey(self, i) > 0
 
 
-## 熟了的一共几株
+## 能收的一共几份
 func ripe_count() -> int:
 	var n := 0
 	for i in fields.size():
-		n += ripe_units(i).size()
+		n += ripe_units(i).size() + FieldGear.honey(self, i)
 	return n
 
 
@@ -166,14 +173,14 @@ func plants(i: int) -> Array[ItemInstance]:
 	var g := field(i)
 	if g != null:
 		for inst in g.items():
-			out.append(inst as ItemInstance)
+			if not gear.has((inst as ItemInstance).uid):     # FIELD-01：摆件不是作物
+				out.append(inst as ItemInstance)
 	return out
 
 
-## 第 [param i] 片一株也没种
+## 第 [param i] 片一株也没种（只有摆件也算）
 func is_empty(i: int) -> bool:
-	var g := field(i)
-	return g == null or g.item_count() == 0
+	return plants(i).is_empty()
 #endregion
 
 
@@ -187,10 +194,28 @@ static func seed_picks(meta: MetaState, crop: StringName) -> Array[ItemInstance]
 			var it := inst as ItemInstance
 			if it.def != null and it.def.id == StringName(id) and not it.is_locked_by_player():
 				got.append(it)
+		got.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return TradeKits.grafted(a) and not TradeKits.grafted(b))     # KIT-03：标过的先种
 		if got.size() < int(need[id]):
 			return [] as Array[ItemInstance]
 		out.append_array(got.slice(0, int(need[id])))
 	return out
+
+
+## 仓库里能当 [param crop] 种苗的有几件（锁着的不算）
+static func seed_stock(meta: MetaState, crop: StringName) -> int:
+	var need: Dictionary = (CROPS.get(crop, {}) as Dictionary).get("seed", {})
+	return _seed_sources(meta).filter(func(it: ItemInstance) -> bool:
+		return it.def != null and need.has(it.def.id) and not it.is_locked_by_player()).size()
+
+
+## 这件种苗在哪块格子里（仓库的哪一页 / 食材仓库）；没有 = null
+static func seed_home(meta: MetaState, uid: int) -> GridInventory:
+	var k := meta.warehouse.page_of(uid)
+	if k >= 0:
+		return meta.warehouse.pages[k]
+	if meta.canteen != null and meta.canteen.store != null and meta.canteen.store.has_item(uid):
+		return meta.canteen.store
+	return null
 
 
 ## 种苗从哪扣：仓库，再是食材仓库（355：食堂开了食材先进那里）
@@ -243,7 +268,7 @@ static func plant_dropped(meta: MetaState) -> Array[StringName]:
 	for g in n.fields:
 		for inst in g.items():
 			var it := inst as ItemInstance
-			if n.growth.has(it.uid):
+			if n.growth.has(it.uid) or n.gear.has(it.uid):
 				continue
 			if why_not_seed(meta, it.def) != "":
 				g.remove(it.uid)
@@ -251,7 +276,9 @@ static func plant_dropped(meta: MetaState) -> Array[StringName]:
 					push_error("Nursery: 退不回仓库的种苗 %s" % String(it.def.id))
 				continue
 			var crop := crop_for_seed(it.def)
-			n.growth[it.uid] = {"crop": String(crop), "left": int(CROPS[crop]["runs"])}
+			n.growth[it.uid] = _start(crop, TradeKits.grafted(it))
+			n.sown[String(crop)] = true
+			it.state.erase(TradeKits.GRAFTED)
 			n.seq += 1
 			out.append(crop)
 	if not out.is_empty():
@@ -283,7 +310,7 @@ static func why_not_sow(meta: MetaState, i: int, crop: StringName, items: ItemDa
 	if not bool(spot(g, def, at, rot)["found"]):
 		return WHY_ROOM
 	var need: Dictionary = CROPS[crop]["seed"]
-	if not need.is_empty() and seed_picks(meta, crop).is_empty():
+	if not need.is_empty() and not NurseryPerks.seed_for(meta.nursery, crop) and seed_picks(meta, crop).is_empty():
 		return WHY_SEED
 	return ""
 
@@ -305,16 +332,30 @@ static func sow(meta: MetaState, i: int, crop: StringName, items: ItemDatabase =
 	var def := _product(crop, items)
 	var g := meta.nursery.field(i)
 	var where := spot(g, def, at, rot)
-	for it in seed_picks(meta, crop):
-		_take(meta, it.uid)
+	var grafted := false
+	if NurseryPerks.seed_for(meta.nursery, crop):     # FACTION-03：先用留着的种
+		meta.nursery.perks.erase(NurseryPerks.SEED)
+	else:
+		for it in seed_picks(meta, crop):
+			grafted = grafted or TradeKits.grafted(it)
+			_take(meta, it.uid)
 	var inst := ItemInstance.create(def, int(where["rotation"]))
 	inst.uid = meta.allocate_uid()
 	g.place(inst, where["origin"], int(where["rotation"]))
 	var n := meta.nursery
-	n.growth[inst.uid] = {"crop": String(crop), "left": int(CROPS[crop]["runs"])}
+	n.growth[inst.uid] = _start(crop, grafted)
+	n.sown[String(crop)] = true
 	n.seq += 1
 	meta.changed.emit()
 	return ""
+
+
+## 刚种下的一株还差几局。KIT-03：接穗剪标过、真带回来的那件少等 [constant TradeKits.GRAFT_CUT] 局，最少还要等 1 局
+static func _start(crop: StringName, grafted: bool) -> Dictionary:
+	var runs := int(CROPS[crop]["runs"])
+	if not grafted:
+		return {"crop": String(crop), "left": runs}
+	return {"crop": String(crop), "left": maxi(1, runs - TradeKits.GRAFT_CUT), TradeKits.GRAFTED: true}
 
 
 ## 一局正式探索结算完：每株还没熟的近一格。同一局（[param run_id]）只推进一次。返回这回推进了没有
@@ -327,24 +368,40 @@ static func advance(meta: MetaState, run_id: String) -> bool:
 		var g: Dictionary = n.growth[uid]
 		if int(g["left"]) > 0:
 			g["left"] = int(g["left"]) - 1
+	FieldGear.advance(n)
 	return true
 
 
 ## 收获第 [param i] 片熟了的全部：都放进仓库才算，放不下整体退回、地里照旧。
-## 返回 {"why": 原因（空 = 收了）, "crop": 收的第一种作物, "crops": {作物: 几株}, "items": 几件}
-static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
+## 返回 {"why": 原因（空 = 收了）, "crop": 收的第一种作物, "crops": {作物: 几株}, "items": 几件}。
+## [param compost]：堆肥箱这一笔（[method FieldGear.compost_ok]），空 = 不交
+static func harvest(meta: MetaState, i: int, items: ItemDatabase, compost: Dictionary = {}) -> Dictionary:
+	var regular: Array[ItemInstance] = []
+	var got := _harvest(meta, i, items, regular, compost)
+	if String(got["why"]) == "" and String(got["crop"]) != "":
+		NurseryPerks.after_harvest(meta, i, items, regular, got)
+	return got
+
+
+## 普通收获与复种共用一个生成顺序。单独保留普通产物实物，额外收成不能用作种苗。
+static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Array[ItemInstance], compost: Dictionary = {}) -> Dictionary:
 	var out := {"why": "", "crop": "", "crops": {}, "items": 0}
 	if meta == null or items == null or meta.nursery.field(i) == null:
 		out["why"] = WHY_UNKNOWN
 		return out
 	var n := meta.nursery
 	var ripe := n.ripe_units(i)
-	if ripe.is_empty():
+	var honey := FieldGear.honey(n, i)
+	if ripe.is_empty() and honey == 0:
 		out["why"] = WHY_UNRIPE
+		return out
+	if not compost.is_empty() and not FieldGear.compost_ok(meta, i, compost):
+		out["why"] = FieldGear.WHY_COMPOST
 		return out
 	var rng := RandomNumberGenerator.new()     # 355：少量额外收成，按流水号定（同一档读回来收一样多）
 	rng.seed = hash([n.seq, i, "bonus"])
 	var defs: Array[ItemDef] = []
+	var extras := {}
 	var crops := {}
 	var first := ""
 	for unit in ripe:
@@ -357,8 +414,15 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 			defs.append(unit.def)
 		var bonus: Dictionary = spec.get("bonus", {})
 		var bd := items.get_def(StringName(bonus.get("id", &""))) if not bonus.is_empty() else null
-		if bd != null and rng.randf() < float(bonus.get("chance", 0.0)):
+		if bd != null and rng.randf() < float(bonus.get("chance", 0.0)) + FieldGear.bonus_chance(n, i, unit.uid):
+			extras[defs.size()] = true
 			defs.append(bd)
+		if unit.uid == int(compost.get("to", 0)):
+			extras[defs.size()] = true
+			defs.append(unit.def)
+	for _k in honey:
+		extras[defs.size()] = true
+		defs.append(items.get_def(FieldGear.HONEY))
 	var added: Array[ItemInstance] = []
 	for d in defs:
 		var inst := ItemInstance.create(d, 0)
@@ -371,7 +435,12 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 					meta.warehouse.remove(a.uid)
 			out["why"] = WHY_FULL
 			return out
+		if not extras.has(added.size()):
+			regular.append(inst)
 		added.append(inst)
+	if not compost.is_empty():
+		_take(meta, int(compost["give"]))
+	FieldGear.empty_hives(n, i)
 	var g := n.field(i)
 	for unit in ripe:
 		g.remove(unit.uid)
@@ -384,15 +453,121 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 	return out
 
 
+## 预览只读，不分配 UID，不抽额外奖励。成熟株的身份、位置及朝向构成提交凭据。
+static func replant_quote(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
+	if meta == null or items == null or meta.nursery.field(i) == null:
+		return {"why": WHY_UNKNOWN}
+	var n := meta.nursery
+	var rows: Array[Dictionary] = []
+	var net := 0
+	var seeds := 0
+	for unit in n.ripe_units(i):
+		var crop := n.crop_of(unit.uid)
+		var spec: Dictionary = CROPS.get(crop, {})
+		if spec.is_empty() or unit.def == null or unit.def != _product(crop, items):
+			return {"why": WHY_UNKNOWN}
+		if spec.has("food") and not meta.canteen_open():
+			return {"why": WHY_CANTEEN}
+		var need: Dictionary = spec["seed"]
+		var keep := int(need.get(unit.def.id, 0))
+		var amount := int(spec["yield"])
+		if amount < 1 or int(spec["runs"]) < 1 or keep > amount or (not need.is_empty() and (keep < 1 or need.size() != 1)):
+			return {"why": WHY_SEED}
+		seeds += keep
+		net += amount - keep
+		rows.append({"uid": unit.uid, "crop": crop, "at": unit.origin, "rot": unit.rotation, "keep": keep})
+	if rows.is_empty():
+		return {"why": WHY_UNRIPE}
+	return {"why": "", "plot": i, "seq": n.seq, "rows": rows, "net": net, "seeds": seeds}
+
+
+## 仅在副本上执行。先装下全部收成，再从本批普通实物扣种，免费作物也要复种。
+static func apply_replant(meta: MetaState, i: int, items: ItemDatabase, expected: Dictionary, compost: Dictionary = {}) -> Dictionary:
+	var quote: Dictionary = replant_quote(meta, i, items)
+	if String(quote.get("why", "")) != "" or quote != expected:
+		return {"why": "stale"}
+	var rows: Array = quote.get("rows", [])
+	var regular: Array[ItemInstance] = []
+	var got: Dictionary = _harvest(meta, i, items, regular, compost)
+	if String(got.get("why", "")) != "":
+		return got
+	var cursor: int = 0
+	var seeds_total: int = 0
+	for row: Dictionary in rows:
+		var crop: StringName = row["crop"]
+		var spec: Dictionary = CROPS[crop]
+		var keep: int = row["keep"]
+		var yield_count := int(spec["yield"])
+		if cursor + yield_count > regular.size():
+			return {"why": WHY_SEED}
+		var product_id: StringName = StringName(spec["product"])
+		for k: int in range(cursor, cursor + yield_count):
+			var produced: ItemInstance = regular[k]
+			if produced == null or produced.def == null or StringName(produced.def.id) != product_id:
+				return {"why": WHY_SEED}
+		for k: int in range(cursor, cursor + keep):
+			var target: ItemInstance = regular[k]
+			if target.is_locked_by_player():
+				return {"why": WHY_SEED}
+			var removed: ItemInstance = null
+			if meta.canteen.store.has_item(target.uid):
+				removed = meta.canteen.store.remove(target.uid)
+			elif meta.warehouse.has_item(target.uid):
+				removed = meta.warehouse.remove(target.uid)
+			if removed == null or not is_same(removed, target):
+				return {"why": WHY_SEED}
+		cursor += yield_count
+		seeds_total += keep
+	if cursor != regular.size():
+		return {"why": WHY_SEED}
+	if seeds_total != int(quote.get("seeds", -1)) or regular.size() - seeds_total != int(quote.get("net", -1)):
+		return {"why": WHY_SEED}
+	for entry: Dictionary in rows:
+		var crop: StringName = entry["crop"]
+		var def := _product(crop, items)
+		var spec: Dictionary = CROPS[crop]
+		var at: Vector2i = entry["at"]
+		var rot: int = entry["rot"]
+		var inst: ItemInstance = ItemInstance.create(def, rot)
+		if inst == null:
+			return {"why": WHY_SEED}
+		inst.uid = meta.allocate_uid()
+		if not meta.nursery.field(i).place(inst, at, rot):
+			return {"why": WHY_ROOM}
+		meta.nursery.growth[inst.uid] = {"crop": String(crop), "left": int(spec["runs"])}
+	var gross: int = int(got.get("items", 0))
+	var bonus: int = gross - regular.size()
+	if bonus < 0:
+		return {"why": WHY_SEED}
+	got["items"] = gross - seeds_total
+	got["bonus"] = bonus
+	got["seeds"] = seeds_total
+	got["plants"] = rows.size()
+	NurseryPerks.remember(meta.nursery, i, StringName(String(got["crop"])))
+	return got
+
+
 #region 存档
 func to_dict() -> Dictionary:
 	var fs: Array = []
 	for g in fields:
-		fs.append(g.to_dict())
+		var row := g.to_dict()
+		if not gear.is_empty():
+			row["items"] = (row["items"] as Array).filter(func(e: Dictionary) -> bool: return not gear.has(int(e["uid"])))
+		fs.append(row)
 	var gr := {}
 	for uid in growth:
 		gr[str(uid)] = (growth[uid] as Dictionary).duplicate()
-	return {"fields": fs, "growth": gr, "last_run": last_run, "seq": seq}
+	var out := {"fields": fs, "growth": gr, "last_run": last_run, "seq": seq}
+	if not perks.is_empty():
+		out["perks"] = perks.duplicate(true)
+	if not gear.is_empty():
+		out["gear"] = FieldGear.placed_to_list(self)
+	if not shed.is_empty():
+		out["shed"] = shed.duplicate(true)
+	if not sown.is_empty():
+		out["sown"] = sown.keys()
+	return out
 
 
 ## 读回来。老档（`plots`：一畦一种）记下来，等 [method adopt_legacy] 每畦摆一株进对应的那片地
@@ -422,6 +597,12 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 					g.remove(it.uid)     # 认不得的作物（退役了）当空地
 					continue
 				n.growth[it.uid] = {"crop": String(crop), "left": maxi(0, int((e as Dictionary).get("left", 0)))}
+				if bool((e as Dictionary).get(NurseryPerks.FAST, false)):
+					n.growth[it.uid][NurseryPerks.FAST] = true
+				if bool((e as Dictionary).get(TradeKits.GRAFTED, false)):
+					n.growth[it.uid][TradeKits.GRAFTED] = true
+				if bool((e as Dictionary).get(FieldGear.HELPED, false)):
+					n.growth[it.uid][FieldGear.HELPED] = true
 	var raw: Array = src.get("plots", []) if src.get("plots", null) is Array else []
 	while n.fields.size() < mini(raw.size(), MAX_PLOTS):
 		n.fields.append(_field(n.fields.size()))
@@ -432,6 +613,14 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 				n._legacy.append({"field": k, "crop": crop, "left": maxi(0, int(raw[k].get("left", 0)))})
 	n.last_run = String(src.get("last_run", ""))
 	n.seq = int(src.get("seq", 0))
+	if src.get("perks", null) is Dictionary:
+		n.perks = MapGraph.normalize(src["perks"])
+	for crop in src.get("sown", []) if src.get("sown", null) is Array else []:
+		if CROPS.has(StringName(String(crop))):
+			n.sown[String(crop)] = true
+	for uid in n.growth:
+		n.sown[String(n.growth[uid]["crop"])] = true
+	FieldGear.read(n, src)
 	return n
 
 
@@ -454,3 +643,16 @@ func adopt_legacy(meta: MetaState, items: ItemDatabase) -> void:
 func legacy_count() -> int:
 	return _legacy.size()
 #endregion
+
+
+## 保留后勤页绑定的网格、原有物品引用与信号。仅收种可改变占格和实例表。
+static func publish_grid(target: GridInventory, source: GridInventory) -> void:
+	for item in target.items():
+		if source.has_item(item.uid):
+			source._items[item.uid] = item
+		else:
+			item.container_id = 0
+	target._items = source._items
+	target._occ = source._occ
+	target._bag_owner = source._bag_owner
+	target.place_seq = source.place_seq

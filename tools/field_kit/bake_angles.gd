@@ -16,9 +16,12 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	for side in 2:
 		for i in NAMES.size():
+			@warning_ignore("integer_division")
 			var tile := icons.get_size() / 4
+			@warning_ignore("integer_division")
 			var src := icons.get_region(Rect2i(Vector2i(i % 4, (i / 4) * 2 + side) * tile, tile))
 			if i == 7:
+				@warning_ignore("integer_division")
 				var half := rolls.get_height() / 2
 				src = rolls.get_region(Rect2i(0, half * side, rolls.get_width(), half))
 			src.convert(Image.FORMAT_RGBA8)
@@ -38,6 +41,7 @@ func _init() -> void:
 			var ratio := minf(float(extent.x)/bounds.size.x, float(extent.y)/bounds.size.y) * float(FILL[i])
 			pic.resize(roundi(bounds.size.x*ratio), roundi(bounds.size.y*ratio), Image.INTERPOLATE_LANCZOS)
 			var result := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGBA8)
+			@warning_ignore("integer_division")
 			result.blit_rect(pic,Rect2i(Vector2i.ZERO,pic.get_size()),(extent-pic.get_size())/2)
 			var path: String = dir + ("a_" if side == 0 else "b_") + NAMES[i] + ".png"
 			if result.save_png(path) != OK:

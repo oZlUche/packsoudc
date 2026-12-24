@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_0hx24"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ubsdm"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_esad8"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_esr61"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_myh36"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_27oso"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_7lofx"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_eiol1"]
+
+[sub_resource type="Resource" id="Resource_twdv1"]
+script = ExtResource("7_7lofx")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("6_27oso")
+id = &"ash_yam"
+display_name = "灰煨山薯"
+display_names = {
+"en": "Ash-Baked Yam"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_twdv1")
+rarity = 1
+tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
+material = "herb"
+eat_steps = 13
+eat_axes = {
+"regen_stamina": 6
+}
+eat_road = {
+"rest_vitality": 1
+}

@@ -1,0 +1,83 @@
+{
+  "id": "spear_charger",
+  "display_name": "冲阵枪兵",
+  "display_names": {
+    "en": "Spear Charger"
+  },
+  "strength": 1,
+  "schools": [
+    "polearm"
+  ],
+  "base_stats": {
+    "max_hp": 90,
+    "max_stamina": 36,
+    "regen_stamina": 4
+  },
+  "damage_scale": 0.74,
+  "signature": [
+    "short_spear"
+  ],
+  "item_tags": [
+    "polearm",
+    "armor",
+    "remedy",
+    "food"
+  ],
+  "signature_by_strength": {
+    "1": [
+      "long_spear"
+    ],
+    "2": [
+      "iron_spear"
+    ]
+  },
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0
+  },
+  "builds": [
+    {
+      "id": "brace",
+      "weight": 2.0,
+      "strength": [
+        1,
+        3
+      ],
+      "items": [
+        "leather_armor",
+        "salve"
+      ],
+      "note": "两杆枪 + 皮甲 + 伤药：先齐刺一轮，喘气的时候靠甲顶着"
+    },
+    {
+      "id": "three_points",
+      "strength": [
+        1,
+        3
+      ],
+      "items": [
+        "short_spear",
+        "bandage"
+      ],
+      "note": "再多一杆短矛：头几下更重，也喘得更早"
+    },
+    {
+      "id": "no_armor",
+      "strength": [
+        0,
+        1
+      ],
+      "quality": "bad",
+      "items": [
+        "bandage",
+        "bandage"
+      ],
+      "note": "没穿甲：头几下刺完就只剩挨打"
+    }
+  ]
+}

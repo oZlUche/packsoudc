@@ -2,6 +2,7 @@
 ## 14 张拼接（两件贴着、点锤合 —— `RecipeDef.adjacent`，拖上去合的查不到它们）
 extends RefCounted
 
+const TestFuse01 := preload("res://tests/battle/test_fuse_01.gd")     # FUSE-01 的八张在那边测
 const TestReformC := preload("res://tests/inventory/test_fusion_reform_c.gd")
 
 const T110 := preload("res://tests/meta/test_tech.gd")
@@ -9,7 +10,7 @@ const T251 := preload("res://tests/meta/test_smithy_251.gd")
 
 
 static func run_content(t: TestCase) -> void:
-	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有铁匠铺打造或合成来源")
+	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有固定来源（铁匠铺打造、合成、角色出征借件、破烂摊废品或变样）")
 	var db := T110._db()
 	var smith := SmithRecipeDef.load_all()
 	t.eq(smith.filter(func(r: SmithRecipeDef) -> bool: return String(r.id).begins_with("anvil_")).size(), 0, "没有 anvil_* 配方")
@@ -22,12 +23,29 @@ static func run_content(t: TestCase) -> void:
 		made[r.output] = true
 	for r in RecipeDef.load_all():
 		made[r.output] = true
+	for ch: CharacterDef in GameFlow.load_characters():     # 三角色（#2903）：出征借件
+		for row: Dictionary in ch.loan_kit:
+			made[StringName(String(row.get("id", "")))] = true
+	for id: String in ShopSession.STALL_SCRAP_WEIGHTS:     # 07M06：破烂摊每格抽的废品
+		made[StringName(id)] = true
+	for res in ContentPaths.load_resources(ContentPaths.ENEMIES):     # 敌人身上的招牌：打赢了从它包里拿
+		if res is EnemyDef:
+			for sig in (res as EnemyDef).signature:
+				made[sig] = true
+			for build in (res as EnemyDef).builds:     # HUNTER-02：只在某一档带着的（头犬牙）
+				for id in build.items:
+					made[id] = true
+	made[Regulars.BLADE] = true     # NPC-01：布伦努斯借的，带回来还他
+	for id in ItemChange.TABLE:     # TRANSFORM-01：带在身上变来的
+		made[ItemChange.TABLE[id]["to"]] = true
+	for id: StringName in Cursed.IDS:     # CURSE-01：正式开局另掷，不走随机池
+		made[id] = true
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:
 		var d := db.get_def(StringName(String(id)))
 		if d != null and d.tags.has(&"weapon") and d.is_no_random_source() and not d.is_blessed():
-			t.check(made.has(d.id), "%s：不进随机来源，有打造 / 合成来源" % d.id)
+			t.check(made.has(d.id), "%s：不进随机来源，有固定来源" % d.id)
 
 
 ## 旧 anvil_bone_broadsword 的样子（阔剑 + 骨 ≥ 绿 → 骨柄阔剑，60）
@@ -108,7 +126,7 @@ static func run_fusions(t: TestCase) -> void:
 	var db := T110._db()
 	var fuse: Array[RecipeDef] = []
 	for r in RecipeDef.load_all():
-		if String(r.id).begins_with("fuse_") and not TestReformC.NEW.has(r.id):     # 310：改造 C 批新加的六张另测（tests/inventory/test_fusion_reform_c.gd）；迁过来的 9 张生存配方不是 fuse_*
+		if String(r.id).begins_with("fuse_") and not TestReformC.NEW.has(r.id) and not TestFuse01.MADE.has(r.output):     # 310：改造 C 批新加的六张另测（tests/inventory/test_fusion_reform_c.gd）；迁过来的 9 张生存配方不是 fuse_*
 			fuse.append(r)
 	t.eq(fuse.size(), 14, "14 张")
 	for r in fuse:

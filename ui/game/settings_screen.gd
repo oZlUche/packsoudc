@@ -1,9 +1,33 @@
 ## 设置：改了就存。109：离开点时地上的提醒档位那一块随提示一起删了
 extends GameScreen
 
+const ModulePanel := preload("res://ui/game/module_settings_panel.gd")
+var _modules: ModulePanel
+var _general_tab: Button
+var _modules_tab: Button
+
 var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
+var _p06_btn: Button = null     # P06-1 托付试验开关（开发区）
 var _pace_btn: Button = null
+## 开发区里大地六项的签（字段名见 [constant GameSettings.EARTH_SWITCHES]）；标「下一趟起」的出发时定
+const EARTH_NAMES := {
+	&"earth_free_trial": "大地 · 万神院免费试摆",
+	&"earth_battle_facts": "大地 · 战后写守护给了谁",
+	&"earth_share": "大地 · 选牌试用分担防护（下一趟起）",
+	&"earth_convert_preview": "大地 · 神坛改信预览",
+	&"earth_drag_preview": "大地 · 背包拖盾预览（下一趟起）",
+	&"earth_pack_layout": "大地 · 质变选牌用背包试摆（下一趟起）",
+}
+## 一线（P07-L1）候选的开关（[member GameSettings.P07_SWITCHES]）
+const P07_NAMES := {
+	&"p07_faith_runs": "一线 · 诸神线索与试用（下一趟起）",
+	&"p07_encounter": "一线 · 战前行动与偷取（下一趟起）",
+}
+var _earth_trial_btn: Button = null
+var _bags_btn: Button = null
+var _earth_btns: Dictionary = {}     # 大地六项各自的签：字段名 → 键
+var _p07_btns: Dictionary = {}     # 一线三项各自的签：字段名 → 键
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
 var _plate: Control = null
@@ -12,6 +36,9 @@ var _scroll: ScrollContainer = null
 var _export_btn: Control = null
 ## 2026-10-22：名字全显（百科不遮没点亮的道具名）
 var _reveal_names_btn: Button = null
+## HINT-01
+var _first_hints_btn: Button = null
+var _seen_btn: Button = null
 ## 117：开发区的「战斗日志」开关（导出包里整块不画）
 var _trace_btn: Button = null
 ## 150 补 2：调试模式开关
@@ -46,6 +73,17 @@ func open(_payload: Dictionary) -> void:
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	frame.add_child(plate)
 	_plate = plate
+	_modules = null
+	if DevGate.on():
+		var tabs := _hbox(10)
+		tabs.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_general_tab = StoneChip.make("常规 / General", _show_modules.bind(false))
+		_modules_tab = StoneChip.make("模块开关 / Modules", _show_modules.bind(true))
+		_general_tab.set_pressed_no_signal(true)
+		for tab in [_general_tab, _modules_tab]:
+			ModalFocus.ring(tab)
+			tabs.add_child(tab)
+		frame.add_child(tabs)
 	var scroll := UiTheme.vscroll()
 	_scroll = scroll
 	frame.add_child(scroll)
@@ -79,6 +117,12 @@ func open(_payload: Dictionary) -> void:
 	col.add_child(_dial_btn)
 	_ground_btn = StoneChip.toggle(UiText.t("settings.ground_warn"), _flip.bind(&"leave_ground_warn"))     # 作者 2026-11-19：离开时提醒地上的东西
 	col.add_child(_ground_btn)
+	_first_hints_btn = StoneChip.toggle(UiText.t("settings.first_hints"), _flip.bind(&"first_hints"))
+	_first_hints_btn.tooltip_text = UiText.t("settings.first_hints_desc")
+	col.add_child(_first_hints_btn)
+	_seen_btn = StoneChip.toggle("", _flip.bind(&"seen_slow"))     # SEEN-01
+	_seen_btn.tooltip_text = UiText.t("settings.seen_slow_desc")
+	col.add_child(_seen_btn)
 	var cursor_row := _hbox(8)
 	cursor_row.add_child(HeaderTag.new(UiText.t("settings.cursor")))     # 226：「光标」上段头签
 	for skin in UiCursor.SKINS:
@@ -113,9 +157,22 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_debug_btn)
 		_pace_btn = StoneChip.toggle("信力记录", _flip.bind(&"faith_pace_shown"))     # 301：结算页左下角那一行
 		dev.add_child(_pace_btn)
+		_earth_trial_btn = StoneChip.toggle("大地试验：六项一起", _flip.bind(&"earth_trial"))
+		dev.add_child(_earth_trial_btn)
+		_bags_btn = StoneChip.toggle("每趟借包", _flip.bind(&"expedition_bags"))     # P07-L1-19 候选开关
+		dev.add_child(_bags_btn)
+		for key in EARTH_NAMES:
+			_earth_btns[key] = StoneChip.toggle(EARTH_NAMES[key], _flip.bind(key))
+			dev.add_child(_earth_btns[key])
+		for key in P07_NAMES:
+			_p07_btns[key] = StoneChip.toggle(P07_NAMES[key], _flip.bind(key))     # 一线候选：各拨各的，不跟大地六项
+			dev.add_child(_p07_btns[key])
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
+		dev.add_child(_wrapped("P06 托付试验：新局发一只信使背囊到地上，背包里右键它可以远程托付一件。关掉后原来的托付和已交出的照旧。", 12, UiPalette.DIM, 500))
+		_p06_btn = StoneChip.toggle("P06 托付试验", _flip.bind(&"p06_entrust"))
+		dev.add_child(_p06_btn)
 		dev.add_child(_wrapped("战斗日志：每场战斗的内部日志（逐条、带时间）与战斗记录写进 user://battle_logs，只留最近 %d 场。可在开发工具的「战斗播放」中查看。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
 		var row := _hbox(8)
 		_trace_btn = StoneChip.toggle("战斗日志", toggle_battle_trace)
@@ -129,6 +186,22 @@ func open(_payload: Dictionary) -> void:
 	back_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(back_key)
 	_refresh()
+
+
+func _show_modules(show_panel: bool) -> void:
+	if not DevGate.on():
+		return
+	if show_panel and _modules == null:
+		_modules = ModulePanel.new()
+		_scroll.get_parent().add_child(_modules)
+		_modules.build(flow)
+	_general_tab.set_pressed_no_signal(not show_panel)
+	_modules_tab.set_pressed_no_signal(show_panel)
+	_scroll.visible = not show_panel
+	if _modules != null:
+		_modules.visible = show_panel
+		if show_panel:
+			_modules.refresh()
 
 
 ## 172：「显示」一节（放最上面）—— 窗口 / 全屏两个按钮；分辨率按宽高比分行，只列放得进这块屏幕的档；全屏时整块灰掉、注一句。
@@ -367,6 +440,9 @@ func _refresh() -> void:
 	refresh_display()
 	if _sfx != null:
 		_sfx.set_text(UiText.t("settings.sfx_volume") % roundi(flow.settings.sfx_volume * 100.0))
+	if _p06_btn != null:
+		_p06_btn.set_pressed_no_signal(flow.settings.p06_entrust)
+		_p06_btn.text = "P06 托付试验：%s" % ("开" if flow.settings.p06_entrust else "关")
 	if _tooltip_btn != null:
 		_tooltip_btn.set_pressed_no_signal(flow.settings.node_tooltips_preview)
 		_tooltip_btn.text = "节点浮窗预览：%s" % ("开（不管章节）" if flow.settings.node_tooltips_preview else "关（按章节：第二章开）")
@@ -378,6 +454,14 @@ func _refresh() -> void:
 		_trace_btn.text = "战斗日志：%s" % ("开" if flow.settings.battle_trace else "关")
 	if _debug_btn != null:
 		_debug_btn.set_pressed_no_signal(flow.settings.debug_mode)
+		if _earth_trial_btn != null:
+			_earth_trial_btn.set_pressed_no_signal(flow.settings.earth_trial)
+		if _bags_btn != null:
+			_bags_btn.set_pressed_no_signal(flow.settings.expedition_bags)
+		for key in _earth_btns:
+			(_earth_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
+		for key in _p07_btns:
+			(_p07_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)
@@ -401,6 +485,12 @@ func _refresh() -> void:
 	if _unlock_all_btn != null:
 		_unlock_all_btn.set_pressed_no_signal(flow.settings.unlock_all)
 		_unlock_all_btn.text = UiText.t("settings.unlock_all_state") % (UiText.t("settings.unlock_all_on") if flow.settings.unlock_all else UiText.t("settings.off"))
+	if _seen_btn != null:
+		_seen_btn.set_pressed_no_signal(flow.settings.seen_slow)
+		_seen_btn.text = UiText.t("settings.seen_slow_state") % (UiText.t("settings.on") if flow.settings.seen_slow else UiText.t("settings.off"))
+	if _first_hints_btn != null:
+		_first_hints_btn.set_pressed_no_signal(flow.settings.first_hints)
+		_first_hints_btn.text = UiText.t("settings.first_hints_state") % (UiText.t("settings.on") if flow.settings.first_hints else UiText.t("settings.off"))
 	if _reveal_names_btn != null:
 		_reveal_names_btn.set_pressed_no_signal(flow.settings.reveal_names)
 		_reveal_names_btn.text = UiText.t("settings.reveal_names_state") % (UiText.t("settings.on") if flow.settings.reveal_names else UiText.t("settings.off"))
@@ -408,5 +498,9 @@ func _refresh() -> void:
 
 ## 090：Esc = 返回上一级（同「返回 / 回主菜单」按钮）
 func escape() -> bool:
+	if _modules != null and _modules.visible:
+		_show_modules(false)
+		_modules_tab.grab_focus()
+		return true
 	go_back()
 	return true

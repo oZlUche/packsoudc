@@ -149,6 +149,11 @@ func _pages(tabs: Control, frame: PanelContainer, font: Font, plan: Dictionary) 
 
 
 ## 包架：挂牌不动，下面那一列多了就用滚轮滚（草图定稿：不露滚动条、不排序）
+## 包架下面再挂一颗偶尔才露的键（领旧背包、重做挎包）
+func add_rack_key(key: Control) -> void:
+	_rack_col.add_child(key)
+
+
 func _place_rack() -> void:
 	var box: Control = panel.rack_box()
 	_rack_col.add_child(box)

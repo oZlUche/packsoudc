@@ -35,11 +35,18 @@ func is_valid() -> bool:
 
 
 #region 151 战斗力估算
+## 自己出手一秒几次。扔出去的要等它回来才开始冷却（THROW-01）
+func estimated_hz(stats: StatSet) -> float:
+	var hz := cadence.estimated_hz(stats)
+	var flight := ThrowOut.flight_of(self) if hz > 0.0 else 0.0
+	return 1.0 / (1.0 / hz + flight) if flight > 0.0 else hz
+
+
 ## 一秒触发几次：自发型 = 频率；别的 = 扳机估的次数，有冷却再被冷却封顶
 func estimated_rate(ctx: PowerContext) -> float:
 	if trigger == null or cadence == null:
 		return 0.0
-	var hz := cadence.estimated_hz(ctx.stats if ctx.stats != null else StatSet.new())
+	var hz := estimated_hz(ctx.stats if ctx.stats != null else StatSet.new())
 	if trigger.is_self_driven():
 		return hz
 	var t := trigger.estimated_rate(ctx, hz)

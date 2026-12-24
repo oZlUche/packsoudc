@@ -1,0 +1,465 @@
+== 1516-after ==
+godot --headless --path /tmp/test1516 --script res://tests/run_tests.gd -- test_qa_entrust_stack.gd test_safe.gd test_review_safe.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_entrust_stack.gd、test_safe.gd、test_review_safe.gd」的套件：3 个
+WARNING: DragLayer: uid 8 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:142)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 7 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:146)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 7 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:159)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+sealed move (0, 0) -> (2, 2) messenger=false
+WARNING: DragLayer: uid 8 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:156)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 7 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:160)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 7 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:173)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+stock delta=5 draft={ "source": "found", "target": "lost" }
+最慢套件（仅计方法执行时间）
+  9532.2 ms  69 项  res://tests/run/test_safe.gd
+  1913.7 ms  44 项  res://tests/ui/test_review_safe.gd
+  1089.2 ms  40 项  res://tests/ui/test_qa_entrust_stack.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  153 项断言，3 个套件，耗时 13416 ms
+======================================================
+WARNING: 39532 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5401 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 175 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 60 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+
+== 1516-before ==
+godot --headless --path /tmp/old1516 --script res://tests/run_tests.gd -- test_qa_entrust_stack.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_entrust_stack.gd」的套件：1 个
+最慢套件（仅计方法执行时间）
+  2552.1 ms  40 项  res://tests/ui/test_qa_entrust_stack.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  16 / 40 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 预览：交出去的和没交的互不当搭档
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 提交：两个方向直接叠都不动
+      期望: [{ "home": "safe", "n": 5, "sealed": true }, { "home": "safe", "n": 3, "sealed": false }]
+      实际: [{ "home": "", "n": 13, "sealed": true }, { "home": "", "n": 8, "sealed": false }]
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 5 → 3：交出去的还是格子里那 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 5 → 3：没交的还是 3 颗、没交
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 3 → 5：交出去的还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 3 → 5：没交的没被锁
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 预览：背包里的不当交出去那摞的搭档
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 背包 2 → 交出去的 5：还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 地上的 2 颗和交出去的互不当搭档
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 没交的都撤回
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 撤回到棋盘
+      期望: ["board", "board"]
+      实际: ["", "safe"]
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 交出去的只有原来那几摞
+      期望: [7]
+      实际: [7, 12]
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 续局：5 颗还是交出去的、3 颗在棋盘上没交
+      期望: [5, true, "board", false]
+      实际: [13, true, "", false]
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 结算：托付的就是交出去那几摞（5 颗）
+      期望: [1, 5]
+      实际: [1, 4]
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 结算：撤回的 3 颗按随身（失败没带出）
+      期望: lost
+      实际:
+  ✗ [QA-Entrust-Stack · 交出去的 5 颗和没交的 3 颗：真实拖放两个方向、松手那一步、背包 / 地上 / 信使来源都不叠；没交的照常叠；撤回再败，5 颗只入库一次] 入库：交出去的 5 颗只进一次
+      期望: 5
+      实际: 4
+======================================================
+WARNING: 16480 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5392 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 171 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 39 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=1
+
+== 1541-after ==
+godot --headless --path /tmp/test1541 --script res://tests/run_tests.gd -- test_ransom_save_more.gd test_characters_256.gd test_review_pay.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_ransom_save_more.gd、test_characters_256.gd、test_review_pay.gd」的套件：3 个
+legacy single=false read=1 stats={ "max_hp": 70.0, "max_stamina": 18.0, "regen_stamina": 4.0 } more=[{ "type": "battle", "cost": 1 }]
+legacy single=false read=2 stats={ "max_hp": 70.0, "max_stamina": 18.0, "regen_stamina": 4.0 } more=[{ "type": "battle", "cost": 1 }]
+legacy single=true read=1 stats={ "max_hp": 70.0, "max_stamina": 18.0, "regen_stamina": 4.0 } more=[]
+legacy single=true read=2 stats={ "max_hp": 70.0, "max_stamina": 18.0, "regen_stamina": 4.0 } more=[]
+paid=72 quote=72 vitality=2 -> 2
+最慢套件（仅计方法执行时间）
+  12946.7 ms  196 项  res://tests/run/test_characters_256.gd
+  689.8 ms  10 项  res://tests/run/test_ransom_save_more.gd
+  621.6 ms  18 项  res://tests/run/test_review_pay.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  224 项断言，3 个套件，耗时 15258 ms
+======================================================
+WARNING: 62039 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6065 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 106 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+
+== 1541-before ==
+godot --headless --path /tmp/old1541 --script res://tests/run_tests.gd -- test_ransom_save_more.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_ransom_save_more.gd」的套件：1 个
+最慢套件（仅计方法执行时间）
+  947.7 ms  10 项  res://tests/run/test_ransom_save_more.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  3 / 10 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [求饶读档 · 猎手逃跑失败 + 又输一场 = 一次天平两笔；存档读档后第二笔与战败原因原样，不求饶两笔都扣、扣到底报猎手] 第二笔、战败原因、开价原样
+      期望: [[{"cost":1,"type":"battle"}],"hunter",72]
+      实际: [[],"",72]
+  ✗ [求饶读档 · 猎手逃跑失败 + 又输一场 = 一次天平两笔；存档读档后第二笔与战败原因原样，不求饶两笔都扣、扣到底报猎手] 两笔照扣（1 + 1）
+      期望: 0
+      实际: 1
+  ✗ [求饶读档 · 猎手逃跑失败 + 又输一场 = 一次天平两笔；存档读档后第二笔与战败原因原样，不求饶两笔都扣、扣到底报猎手] 扣到底，报的是猎手
+      期望: ["hunter"]
+      实际: []
+======================================================
+WARNING: 9765 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4247 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+
+== 1547-after ==
+godot --headless --path /tmp/test1547 --script res://tests/run_tests.gd -- test_qa_hunt_pending_key.gd test_p07_hunt_run test_review_hunt.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_hunt_pending_key.gd、test_p07_hunt_run、test_review_hunt.gd」的套件：4 个
+natural plan={ "battle": "38|1906006350", "primary": "armor", "secondary": "tempo" }
+最慢套件（仅计方法执行时间）
+  7332.0 ms  52 项  res://tests/ui/test_p07_hunt_run_flow.gd
+  3871.5 ms  69 项  res://tests/run/test_p07_hunt_run.gd
+  1443.6 ms  8 项  res://tests/run/test_qa_hunt_pending_key.gd
+  1195.6 ms  18 项  res://tests/run/test_review_hunt.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  147 项断言，4 个套件，耗时 14780 ms
+======================================================
+WARNING: 12157 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6261 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 168 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 113 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+
+== 1547-before ==
+godot --headless --path /tmp/old1547 --script res://tests/run_tests.gd -- test_qa_hunt_pending_key.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_hunt_pending_key.gd」的套件：1 个
+最慢套件（仅计方法执行时间）
+  1468.6 ms  8 项  res://tests/run/test_qa_hunt_pending_key.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  4 / 8 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [QA-Hunt-Pending-Key · 战前定好的分标存读后还在、开战照锁；读档后换了对手仍不算] 存前存后同一场的标识一样
+      期望: 38|1816772141
+      实际: 38|2916127171
+  ✗ [QA-Hunt-Pending-Key · 战前定好的分标存读后还在、开战照锁；读档后换了对手仍不算] 读档后已定的分标还在
+      期望: tempo
+      实际:
+  ✗ [QA-Hunt-Pending-Key · 战前定好的分标存读后还在、开战照锁；读档后换了对手仍不算] 读档后开战照样锁定
+      期望: tempo
+      实际:
+  ✗ [QA-Hunt-Pending-Key · 战前定好的分标存读后还在、开战照锁；读档后换了对手仍不算] 存读两次：还在
+      期望: tempo
+      实际:
+======================================================
+exit=1
+
+== 1582-after ==
+godot --headless --path /tmp/test1582 --script res://tests/run_tests.gd -- test_review_camp.gd test_retype_enemy_keys.gd test_altar.gd test_god_earth.gd test_beast_flesh_394.gd test_elite_chest_404.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_camp.gd、test_retype_enemy_keys.gd、test_altar.gd、test_god_earth.gd、test_beast_flesh_394.gd、test_elite_chest_404.gd」的套件：6 个
+node=6 old=cave_bear spoils=["bear_paw"] camp=[]
+new=butcher spoils=[] dropped=[&"serrated_arrows", &"toad_leg"]
+最慢套件（仅计方法执行时间）
+  7245.8 ms  126 项  res://tests/run/test_god_earth.gd
+  7241.1 ms  65 项  res://tests/run/test_elite_chest_404.gd
+  6072.2 ms  88 项  res://tests/run/test_altar.gd
+  5421.5 ms  1225 项  res://tests/content/test_beast_flesh_394.gd
+  980.0 ms  8 项  res://tests/run/test_retype_enemy_keys.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1522 项断言，6 个套件，耗时 28570 ms
+======================================================
+WARNING: 45787 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6158 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 218 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 99 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+
+== 1582-before ==
+godot --headless --path /tmp/old1582 --script res://tests/run_tests.gd -- test_review_camp.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_camp.gd」的套件：1 个
+node=6 old=cave_bear spoils=["bear_paw"] camp=["bear_paw"]
+new=butcher spoils=["bear_paw"] dropped=[&"serrated_arrows", &"toad_leg", &"bear_paw"]
+最慢套件（仅计方法执行时间）
+  951.7 ms  10 项  res://tests/run/test_review_camp.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  3 / 10 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [扎营和构造二次改点对照] 休息清理
+  ✗ [扎营和构造二次改点对照] 新敌人不继承
+  ✗ [扎营和构造二次改点对照] 不掉旧战利品 bear_paw
+======================================================
+exit=1
+
+== 1592-after ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_prep_card_ui.gd、test_p07_andreus_feint_run」的套件：3 个
+最慢套件（仅计方法执行时间）
+  9949.0 ms  43 项  res://tests/ui/test_p07_andreus_feint_run_flow.gd
+  9074.4 ms  41 项  res://tests/ui/test_p07_andreus_feint_run_feint_flow.gd
+  16.1 ms  17 项  res://tests/ui/test_qa_prep_card_ui.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  101 项断言，3 个套件，耗时 20440 ms
+======================================================
+WARNING: 38275 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5193 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+== 1594-after ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_pick_style_feint.gd、test_p07_andreus_feint_run」的套件：3 个
+最慢套件（仅计方法执行时间）
+  11330.6 ms  43 项  res://tests/ui/test_p07_andreus_feint_run_flow.gd
+  9987.7 ms  41 项  res://tests/ui/test_p07_andreus_feint_run_feint_flow.gd
+  3422.8 ms  25 项  res://tests/ui/test_qa_pick_style_feint.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  109 项断言，3 个套件，耗时 26147 ms
+======================================================
+WARNING: 43994 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5193 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+== messenger ==
+godot --headless --path /tmp/messenger --script res://tests/run_tests.gd -- test_qa_entrust_stack.gd test_review_safe.gd
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_entrust_stack.gd、test_review_safe.gd」的套件：2 个
+WARNING: DragLayer: uid 12 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:142)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 11 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:146)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 12 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:152)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 10 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:153)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 11 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_qa_entrust_stack.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_qa_entrust_stack.gd:159)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+sealed move (1, 0) -> (2, 2) messenger=true
+WARNING: DragLayer: uid 12 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:156)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 11 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:160)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 12 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:166)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 10 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:167)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+WARNING: DragLayer: uid 11 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _drag_onto (res://tests/ui/test_review_safe.gd:45)
+         [3] frame_sealed_stack (res://tests/ui/test_review_safe.gd:173)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+stock delta=9 draft={ "source": "found", "target": "lost" }
+最慢套件（仅计方法执行时间）
+  3083.6 ms  45 项  res://tests/ui/test_qa_entrust_stack.gd
+  1847.2 ms  49 项  res://tests/ui/test_review_safe.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  94 项断言，2 个套件，耗时 5596 ms
+======================================================
+WARNING: 21804 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5406 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 175 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 46 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

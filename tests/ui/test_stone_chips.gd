@@ -48,6 +48,68 @@ static func frame_settings_stone(t: TestCase, root: Window) -> void:
 	Support.cleanup(PREFIX)
 
 
+## QA-Trial-Viewport P3：普通态用宋体画、选中态用粗体画，留宽要够两态里宽的那个（大字「探 1」宋体比粗体宽 1 像素）
+static func frame_chip_both_weights(t: TestCase, root: Window) -> void:
+	t.begin("石签：小、中、大三档下「探 1/2/3」普通态和选中态的字都放得下")
+	var keep_size := UiTheme.text_size
+	for tier in [&"small", &"medium", &"large"]:
+		UiTheme.set_text_size(tier)
+		for s in ["探 1", "探 2", "探 3", "窗口"]:
+			var b: StoneChip = StoneChip.make(s, func() -> void: pass)
+			root.add_child(b)
+			var fs := b._font_size()
+			var regular := UiPalette.cjk_font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var bold := UiPalette.cjk_font_bold().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var inner := b.get_combined_minimum_size().x - b.get_theme_stylebox("normal").get_margin(SIDE_LEFT) - StoneChip.PAD_X
+			t.check(inner >= maxf(regular, bold), "%s「%s」内宽 %d ≥ 宋体 %d、粗体 %d" % [tier, s, inner, regular, bold])
+			t.check(inner <= maxf(regular, bold) + 1.0, "%s「%s」不多留（内宽 %d）" % [tier, s, inner])
+			b.free()
+	UiTheme.set_text_size(keep_size)
+
+
+## 二线 12-16 报：签宽按粗体留、平时用常规体画，常规体的数字和空格宽 1 像素，签刚好最小宽时末尾的词被裁掉（「只缺 1」少了「1」）
+static func frame_chip_regular_tail(t: TestCase, root: Window) -> void:
+	t.begin("石签：宽按粗体留、平时常规体画 —— 常规体比粗体宽时整句照画不裁，粗体选中态与放得下的签照旧居中限宽")
+	var keep_size := UiTheme.text_size
+	var texts := ["只缺 1", "先 1 层后 10 层", "实回 10", "生命已满", "Missing only 1", "1 stack, then 10"]
+	var wider := 0
+	for size_id in ["small", "medium", "large"]:
+		UiTheme.set_text_size(StringName(size_id))
+		UiTheme.refresh()
+		var fs := UiTheme.sz(StoneChip.FONT_SIZE)
+		for text in texts:
+			var regular := UiPalette.cjk_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var bold := UiPalette.cjk_font_bold().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			if regular > bold:
+				wider += 1
+			for kind in ["chip", "toggle"]:
+				var b: StoneChip = StoneChip.make(text, func() -> void: pass) if kind == "chip" else StoneChip.toggle(text, func() -> void: pass)
+				root.add_child(b)
+				b.size = b.get_combined_minimum_size()
+				var at := b.text_layout()
+				var tag := "%s %s「%s」平时（常规 %.0f、粗体 %.0f、签宽 %.0f）" % [size_id, kind, text, regular, bold, b.size.x]
+				t.check(at["font"] == UiPalette.cjk_font(), tag + "：用常规体")
+				t.check(float(at["width"]) < 0.0 or float(at["width"]) >= regular, tag + "：不限宽或限宽放得下整句")
+				t.check(float(at["x"]) >= 0.0 and float(at["x"]) + regular <= b.size.x, tag + "：整句在签里")
+				var left := b.get_theme_stylebox("normal").get_margin(SIDE_LEFT)
+				if kind == "chip" and regular <= b.size.x - left - StoneChip.PAD_X:
+					t.check(at["align"] == HORIZONTAL_ALIGNMENT_CENTER and is_equal_approx(float(at["x"]), left), tag + "：放得下照旧居中限宽")
+				if kind == "chip":
+					b.set_pressed_no_signal(true)
+					var on := b.text_layout()
+					t.check(on["font"] == UiPalette.cjk_font_bold() and on["align"] == HORIZONTAL_ALIGNMENT_CENTER and is_equal_approx(float(on["width"]), b.size.x - left - StoneChip.PAD_X), tag.replace("平时", "选中") + "：粗体照旧居中限宽")
+				b.free()
+		var e: StoneChip = StoneChip.entry(texts[0], func() -> void: pass)
+		root.add_child(e)
+		e.size = Vector2(60, StoneChip.ENTRY_HEIGHT)
+		var ea := e.text_layout()
+		t.check(is_equal_approx(float(ea["width"]), 60.0 - StoneChip.ENTRY_TEXT_X - 8.0), "%s 目录条照旧限宽（长标题本来就裁）" % size_id)
+		e.free()
+	t.check(wider > 0, "样本里确有常规体比粗体宽的（%d 个），不然这条测不到" % wider)
+	UiTheme.set_text_size(keep_size)
+	UiTheme.refresh()
+
+
 static func frame_base_stone(t: TestCase, root: Window) -> void:
 	t.begin("乙 石刻：基地 —— 筛选牌两个下拉是木牌框 + 箭头 + 浅纸弹出单、一键出售主档木牌、成就筛选木牌、科技节点木牌 + 选中圈、升级主档木牌、图鉴浅格")
 	var c = NodeScreens._content()

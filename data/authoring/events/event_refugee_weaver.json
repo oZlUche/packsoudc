@@ -28,7 +28,7 @@
         },
         {
           "type": "change_money",
-          "amount": 16
+          "amount": 45
         },
         {
           "type": "say",
@@ -57,7 +57,8 @@
           "item": "linen_bolt"
         },
         {
-          "type": "change_money"
+          "type": "change_money",
+          "amount": 38
         },
         {
           "type": "say",

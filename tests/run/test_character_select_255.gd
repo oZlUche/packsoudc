@@ -225,7 +225,7 @@ static func run_contour(t: TestCase) -> void:
 
 
 ## 还没出图标的技能（先画通用纹样占位）；256 的偷袭 / 求饶 15:49 定稿换上了
-const ART_PENDING := []
+const ART_PENDING := [&"guard"]     # LIVE-MARCUS-01：马库斯【协防】美术留空，先用月桂环
 
 
 ## 美术 2026-10-26 11:54 定稿换上：三人看得见的技能（主动的藏着）各有自己的图标、短板章是裂纹、随身钉、首次赠包签、缺格框十二块拼件都在
@@ -305,7 +305,10 @@ static func frame_select_screen(t: TestCase, root: Window) -> void:
 		_lay_out(game)
 		t.eq(setup._grooves.map(func(g: Control) -> Rect2: return g.get_global_rect()), rects[0], "英文：%s 的三栏和中文一样大" % setup.character().id)
 	UiText.lang = "zh"
-	setup.choose_character(flow.characters.size() - 1)
+	for i in flow.characters.size():
+		if flow.characters[i].id == &"marcus":
+			setup.choose_character(i)
+			break
 	_lay_out(game)
 	# 首次赠包：这一回第一次选的人亮着；换个存档再进来（已送过）就没有
 	t.not_null(setup._gift_tag, "首次赠包小签：第一次选他时亮着")

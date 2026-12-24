@@ -1,0 +1,35 @@
+{
+  "id": "stump_walker",
+  "display_name": "会走的树桩",
+  "display_names": {
+    "en": "Walking Stump"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 210,
+    "block": 2
+  },
+  "damage_scale": 1.1,
+  "signature": [
+    "stump_foot"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true,
+  "trick": "root_drink"
+}

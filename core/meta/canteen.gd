@@ -14,13 +14,13 @@ const ID := &"canteen"
 const TAG := &"ingredient"
 const STORE_ID := 103
 const POT_ID := 104
-## 四种属性（负重上限不是战斗属性，单独一个键）
+## 四类各自那一样（负重上限不是战斗属性，单独一个键）；肉、菜另外多加的见 [member CanteenRules.also]
 const CARRY := &"carry"
 const STAT_OF := {
 	CanteenRules.STAPLE: CARRY, CanteenRules.MEAT: BattleStats.MAX_STAMINA,
 	CanteenRules.VEG: BattleStats.REGEN_STAMINA, CanteenRules.FRUIT: BattleStats.REGEN_HP,
 }
-const STATS: Array[StringName] = [CARRY, BattleStats.MAX_STAMINA, BattleStats.REGEN_STAMINA, BattleStats.REGEN_HP]
+const STATS: Array[StringName] = [CARRY, BattleStats.MAX_STAMINA, BattleStats.MAX_HP, BattleStats.REGEN_STAMINA, BattleStats.MAX_ARMOR, BattleStats.REGEN_HP]
 ## 防溢出：每条属性汇总后的上限（固定值、百分数）。整锅放同一件也到不了，只防坏数据
 const CAP_FLAT := 999.0
 const CAP_PCT := 1000.0
@@ -40,6 +40,10 @@ var store: GridInventory = null
 var pot: GridInventory = null
 ## 旧档里已有的薄荷叶束、蜂蜜罐这类食材，开放那一刻从主仓库搬进食材仓库一次（[method GameFlow.sync_canteen]）
 var moved_legacy := false
+## POT-01：买过的锅具（[Cookware]），收着的和摆在锅里的都在这份名单里；没买过 = 空，不写进存档
+var wares: Array[ItemInstance] = []
+## BREW-01：食堂旁边的酿桶。没用过不写进存档
+var barrel := BrewBarrel.new()
 ## 收藏上限（报告 355 §7：先定 8 份）、名字最长几个字
 const MAX_MENUS := 8
 const NAME_MAX := 10
@@ -80,8 +84,13 @@ static func load_rules() -> CanteenRules:
 
 static func _grid(size: Vector2i, id: int) -> GridInventory:
 	var g := GridInventory.new(size, id, false)
-	g.only_tags.assign([TAG])
+	_admit(g)
 	return g
+
+
+## 食材仓库只收食材，锅还收锅具
+static func _admit(g: GridInventory) -> void:
+	g.only_tags.assign([TAG, Cookware.TAG] if g.id == POT_ID else [TAG])
 
 
 static func is_ingredient(def: ItemDef) -> bool:
@@ -126,7 +135,7 @@ static func _regrid(old: GridInventory, size: Vector2i, left: Array[ItemInstance
 	for inst in all:
 		var it := inst as ItemInstance
 		it.container_id = g.id     # 原样放回不算「新置入」，序号留着
-		if not g.place(it, it.origin, it.rotation) and not g.try_add(it, true):
+		if not g.place(it, it.origin, it.rotation) and not g.try_add(it, true) and not Cookware.is_ware(it.def):
 			left.append(it)
 	g.end_batch()
 	return g
@@ -139,8 +148,9 @@ func stash(inst: ItemInstance) -> bool:
 
 #region 一锅
 ## 一锅食材 → {"flat": {属性: Σ固定}, "pct": {属性: Σ百分数}, "satiety": 饱腹度, "count": 几份, "ids": {道具 id: 几份}}。
-## 不是食材、表里没有的不算。四种属性见 [constant STATS]；回血的百分比是「每秒回生命上限的百分之几」
-static func meal_of(items: Array, rules: CanteenRules = null) -> Dictionary:
+## 不是食材、表里没有的不算。四种属性见 [constant STATS]；回血的百分比是「每秒回生命上限的百分之几」。
+## [param spots] = 每件摆在哪（和 [param items] 一一对应），给了才算锅具（[method Cookware.extra]）
+static func meal_of(items: Array, rules: CanteenRules = null, spots: Array = []) -> Dictionary:
 	var r := rules if rules != null else load_rules()
 	var flat := {}
 	var pct := {}
@@ -166,11 +176,17 @@ static func meal_of(items: Array, rules: CanteenRules = null) -> Dictionary:
 		count += 1
 		ids[String(it.def.id)] = int(ids.get(String(it.def.id), 0)) + 1
 		satiety += maxi(0, int(e.get("satiety", 0)))
-		var key := String(stat)     # 键用 String：存档读回来一样
-		if e.has("flat"):
-			flat[key] = float(flat.get(key, 0.0)) + float(e["flat"])
-		elif e.has("pct"):
-			pct[key] = float(pct.get(key, 0.0)) + float(e["pct"])
+		for add in adds_of(it.def, r):     # 键用 String：存档读回来一样
+			var into: Dictionary = flat if add.has("flat") else pct
+			var key := String(add["stat"])
+			into[key] = float(into.get(key, 0.0)) + float(add.get("flat", add.get("pct", 0.0)))
+	if not spots.is_empty() and items.any(func(it: ItemInstance) -> bool: return it != null and Cookware.is_ware(it.def)):
+		var more := Cookware.extra(items, spots, r)
+		for k in more["flat"]:
+			flat[k] = float(flat[k]) + float(more["flat"][k])
+		for k in more["pct"]:
+			pct[k] = float(pct[k]) + float(more["pct"][k])
+		satiety += int(more["satiety"])
 	for k in flat:
 		flat[k] = clampf(float(flat[k]), 0.0, CAP_FLAT)
 	for k in pct:
@@ -185,7 +201,22 @@ static func meal_of(items: Array, rules: CanteenRules = null) -> Dictionary:
 
 ## 锅里这一锅
 func current_meal(rules: CanteenRules = null) -> Dictionary:
-	return meal_of(pot.items(), rules)
+	var all := pot.items()
+	return meal_of(all, rules, Cookware.spots_of(all))
+
+
+## 锅里几份食材（锅具不算）：0 = 空锅
+func food_count() -> int:
+	return pot.items().filter(func(it: ItemInstance) -> bool: return not Cookware.is_ware(it.def)).size()
+
+
+## 这一锅用掉了：食材没了，锅具留在原处
+func cook_off() -> void:
+	pot.begin_batch()
+	for inst in pot.items():
+		if not Cookware.is_ware((inst as ItemInstance).def):
+			pot.remove((inst as ItemInstance).uid)
+	pot.end_batch()
 
 
 ## 一件食材自己的那一条：{"stat", "flat" 或 "pct", "satiety"}（不是食材 = 空）
@@ -202,6 +233,21 @@ static func entry_of(def: ItemDef, rules: CanteenRules = null) -> Dictionary:
 		out["flat"] = float(e["flat"])
 	elif e.has("pct"):
 		out["pct"] = float(e["pct"])
+	return out
+
+
+## 一件食材下锅加的每一样 [{"stat", "flat" 或 "pct"}]：自己那一样在前，后面是这一类另外多加的（[member CanteenRules.also]）
+static func adds_of(def: ItemDef, rules: CanteenRules = null) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var r := rules if rules != null else load_rules()
+	var e := entry_of(def, r)
+	var line := "flat" if e.has("flat") else "pct"
+	if not e.has(line):
+		return out
+	out.append({"stat": e["stat"], line: e[line]})
+	var more: Dictionary = r.also.get(String(table_entry(def, r).get("category", "")), {})
+	if not more.is_empty():
+		out.append({"stat": StringName(String(more["stat"])), line: float(e[line]) * float(more[line])})
 	return out
 
 
@@ -225,18 +271,22 @@ static func final_value(base: float, meal: Dictionary, stat: StringName) -> floa
 	return base * (100.0 + p) / 100.0 + f
 
 
+static func _gain_regen(axis: StringName, layers: float) -> String:
+	return EffectSays.gain(CombatEffect.Target.SELF, "%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(axis, 1), num(layers)])
+
+
 ## 一条属性那一行：「耐力上限 +3 · +5%」；回血：「每秒回血 1.7 · 生命上限的 2%」。没有 = 空串
 static func line_of(meal: Dictionary, stat: StringName) -> String:
 	var f := float((meal.get("flat", {}) as Dictionary).get(String(stat), 0.0))
 	var p := float((meal.get("pct", {}) as Dictionary).get(String(stat), 0.0))
 	if f == 0.0 and p == 0.0:
 		return ""
-	if stat == BattleStats.REGEN_HP:     # 作者 12-12：水果给 buff 层数 ——「[开战时] 【回春】×2 · 【再生】×5」
+	if stat == BattleStats.REGEN_HP:     # 作者 12-12：水果给 buff 层数 ——「[开战时] 自身获得【回春】×2 · 自身获得【再生】×5」
 		var buffs: Array[String] = []
 		if f != 0.0:
-			buffs.append("%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP, 1), num(f)])
+			buffs.append(_gain_regen(StatAxes.REGEN_HP, f))
 		if p != 0.0:
-			buffs.append("%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP_PCT, 1), num(p)])
+			buffs.append(_gain_regen(StatAxes.REGEN_HP_PCT, p))
 		return "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.list_sep").join(buffs)
 	var parts: Array[String] = []
 	if f != 0.0:
@@ -274,8 +324,11 @@ static func single_meal(def: ItemDef) -> Dictionary:
 	var e := entry_of(def)
 	if e.is_empty():
 		return {}
-	var k := String(e["stat"])
-	return {"flat": {k: e["flat"]} if e.has("flat") else {}, "pct": {k: e["pct"]} if e.has("pct") else {}, "satiety": int(e.get("satiety", 0))}
+	var out := {"flat": {}, "pct": {}, "satiety": int(e.get("satiety", 0))}
+	for add in adds_of(def):
+		var line := "flat" if add.has("flat") else "pct"
+		out[line][String(add["stat"])] = add[line]
+	return out
 
 
 ## 按 [param ch] 算好的每一行「耐力上限 30 → 34.5」（只列锅里加了的；没有负重的角色不列负重）
@@ -286,11 +339,12 @@ static func final_lines(ch: CharacterDef, meal: Dictionary) -> Array[String]:
 	for stat in STATS:
 		if line_of(meal, stat) == "" or (stat == CARRY and ch.weight_capacity <= 0):
 			continue
-		if stat == BattleStats.REGEN_HP:
-			out.append(line_of(meal, stat))     # 作者 12-12：buff 层数对谁都一样
+		if stat == BattleStats.REGEN_HP or stat == BattleStats.MAX_ARMOR:
+			out.append(line_of(meal, stat))     # 作者 12-12：buff 层数对谁都一样；护甲看穿什么，角色自己没有
 			continue
 		var b := base_of(ch, stat)
-		out.append(UiText.t("canteen.final") % [UiText.t("canteen.stat_" + String(stat)), num(b), num(b + gain_for(ch, meal, stat))])
+		var after := b + gain_for(ch, meal, stat)
+		out.append(UiText.t("canteen.final") % [UiText.t("canteen.stat_" + String(stat)), num(b), num(roundf(after) if stat == BattleStats.MAX_HP else after)])     # 生命一百多，不留小数
 	var traits: Variant = meal.get("traits", {})
 	if traits is Dictionary and not (traits as Dictionary).is_empty():     # 395：器官的特性（好处在前），整局有效
 		out.append(UiText.t("canteen.traits") % OrganTraits.line(traits))
@@ -319,7 +373,7 @@ static func layout_of(grid: GridInventory) -> Array[Dictionary]:
 
 ## 把锅里这一锅收藏起来（名字空 = 「菜单 N」取最小的空号）。满了、锅是空的返回 -1；成了返回第几份，锅就算照它摆的
 func save_menu(p_name: String = "") -> int:
-	if menus.size() >= MAX_MENUS or pot.item_count() == 0:
+	if menus.size() >= MAX_MENUS or food_count() == 0:
 		return -1
 	var n := _clean(p_name)
 	if n == "":
@@ -367,10 +421,17 @@ func delete_menu(i: int) -> bool:
 
 ## 383：【开饭】—— 锅里这一锅算吃下了（锅空不认）
 func eat() -> bool:
-	if pot.item_count() == 0 or eaten:
+	if food_count() == 0 or eaten:
 		return false
 	eaten = true
 	return true
+
+
+## 从锅里拿出一件：食材回食材仓库（回不去的留在锅里），锅具收起来
+func _take_out(it: ItemInstance) -> void:
+	pot.remove(it.uid)
+	if not Cookware.is_ware(it.def) and not store.try_add(it, true):
+		pot.place(it, it.origin, it.rotation)
 
 
 ## 锅倒回食材仓库（回不去的留着）
@@ -378,10 +439,7 @@ func empty_pot() -> void:
 	pot.begin_batch()
 	store.begin_batch()
 	for inst in pot.items():
-		var it := inst as ItemInstance
-		pot.remove(it.uid)
-		if not store.try_add(it, true):
-			pot.place(it, it.origin, it.rotation)
+		_take_out(inst as ItemInstance)
 	store.end_batch()
 	pot.end_batch()
 	active = -1
@@ -419,14 +477,16 @@ func load_cells(cells: Array) -> Array[Dictionary]:
 		var it := inst as ItemInstance
 		if keep.has(it.uid):
 			continue
-		pot.remove(it.uid)
-		if not store.try_add(it, true):
-			pot.place(it, it.origin, it.rotation)
+		_take_out(it)
 	for c in todo:
 		var at := Vector2i(int(c.get("x", 0)), int(c.get("y", 0)))
 		var rot := int(c.get("rot", 0))
-		var it := _from_store(StringName(String(c.get("id", ""))), at, rot)
-		if it == null:
+		var id := StringName(String(c.get("id", "")))
+		if Cookware.SPECS.has(id):
+			var left := Cookware.spare(self, id)
+			if not left.is_empty():
+				pot.place(left[0], at, rot)     # 摆不下就收着，按没有它算（[method ware_gaps]）
+		elif _from_store(id, at, rot) == null:
 			gaps_out.append(c)
 	store.end_batch()
 	pot.end_batch()
@@ -462,13 +522,27 @@ func _from_store(id: StringName, at: Vector2i, rot: int) -> ItemInstance:
 	return null
 
 
-## 照着的那份收藏里，锅里现在对不上的那几格（缺料、被换掉的）。没照收藏 = 空
+## 照着的那份收藏里，锅里现在对不上的那几格（缺料、被换掉的；锅具另算）。没照收藏 = 空
 func gaps() -> Array[Dictionary]:
+	return _gaps(false)
+
+
+## 同上，只列对不上的锅具
+func ware_gaps() -> Array[Dictionary]:
+	return _gaps(true)
+
+
+func _gaps(want_ware: bool) -> Array[Dictionary]:
+	return gaps_of(menus[active].get("cells", []), want_ware) if active >= 0 and active < menus.size() else [] as Array[Dictionary]
+
+
+## 摆法 [param cells] 里锅里现在对不上的那几格；[param want_ware] = 只看锅具，否则只看食材
+func gaps_of(cells: Array, want_ware: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if active < 0 or active >= menus.size():
-		return out
 	var used := {}
-	for c in menus[active].get("cells", []):
+	for c in cells:
+		if Cookware.SPECS.has(StringName(String(c.get("id", "")))) != want_ware:
+			continue
 		var uid := _match(c)
 		if uid == GridInventory.EMPTY_UID or used.has(uid):
 			out.append(c)
@@ -487,11 +561,11 @@ func menu_index(p_name: String) -> int:
 	return -1
 
 
-## 食材仓库加锅里能凑出 [param cells] 里的哪几格（不动东西）：{"ok": [凑得出的格], "gaps": [缺料的格], "items": [对应的那几件，算效果用]}。
-## 玩家锁着的不算
+## 食材仓库加锅里能凑出 [param cells] 里的哪几格（不动东西）：{"ok": [凑得出的格], "gaps": [缺料的格], "items": [和 ok 一一对应的那几件，算效果用],
+## "foods": 凑得出几份食材, "wares": [缺的锅具 id]}。锅具不算进 gaps：缺了照样能做。玩家锁着的不算
 func coverage(cells: Array) -> Dictionary:
 	var pool := {}
-	for inst in store.items() + pot.items():     # 锅里摆着的出发时也能用（[method load_cells] 先把它们倒回仓库再取）
+	for inst in store.items() + pot.items().filter(func(it: ItemInstance) -> bool: return not Cookware.is_ware(it.def)) + wares:     # 锅里摆着的出发时也能用（[method load_cells] 先把它们倒回仓库再取）
 		var it := inst as ItemInstance
 		if it.is_locked_by_player():
 			continue
@@ -502,23 +576,35 @@ func coverage(cells: Array) -> Dictionary:
 	var ok: Array[Dictionary] = []
 	var miss: Array[Dictionary] = []
 	var got: Array = []
+	var foods := 0
+	var no_ware: Array[String] = []
 	for c in cells:
 		var k := String((c as Dictionary).get("id", ""))
+		var ware := Cookware.SPECS.has(StringName(k))
 		var left: Array = pool.get(k, [])
-		if left.is_empty():
-			miss.append(c)
-		else:
+		if not left.is_empty():
 			got.append(left.pop_back())
 			ok.append(c)
-	return {"ok": ok, "gaps": miss, "items": got}
+			foods += int(not ware)
+		elif ware:
+			no_ware.append(k)
+		else:
+			miss.append(c)
+	return {"ok": ok, "gaps": miss, "items": got, "foods": foods, "wares": no_ware}
 
 
-## 进出征第一屏时食物横条是哪一种：{"state": PLAN_*, "name": 配方名, "cells": 出发时要摆的格（空 = 不摆）, "meal": 这一锅的效果, "gaps": 缺几格}。
+## 照 [method coverage] 凑出来的那几件摆好以后是怎样的一锅
+static func covered_meal(cov: Dictionary, rules: CanteenRules = null) -> Dictionary:
+	return meal_of(cov["items"], rules, cov["ok"])
+
+
+## 进出征第一屏时食物横条是哪一种：{"state": PLAN_*, "name": 配方名, "cells": 出发时要摆的格（空 = 不摆）, "meal": 这一锅的效果, "gaps": 缺几格, "wares": [缺的锅具 id]}。
 ## 顺序照报告的表：开过饭 → 锅里摆着没确认 → 上次配方（够 / 不够）→ 上次组合（够 / 不够，缺的去掉）→ 空
 func plan(rules: CanteenRules = null) -> Dictionary:
-	if pot.item_count() > 0:
+	if food_count() > 0:
 		var st := PLAN_EATEN if eaten else PLAN_UNCONFIRMED
-		return {"state": st, "name": menu_name(), "cells": [], "meal": current_meal(rules), "gaps": gaps().size()}
+		return {"state": st, "name": menu_name(), "cells": [], "meal": current_meal(rules), "gaps": gaps().size(),
+			"wares": ware_gaps().map(func(c: Dictionary) -> String: return String(c["id"]))}
 	var cells: Array = last.get("cells", []) if last is Dictionary else []
 	if cells.is_empty():
 		return {"state": PLAN_EMPTY, "name": "", "cells": [], "meal": {}, "gaps": 0}
@@ -528,10 +614,10 @@ func plan(rules: CanteenRules = null) -> Dictionary:
 	if String(last.get("kind", "")) == LAST_MENU:
 		if miss > 0:
 			return {"state": PLAN_MENU_SHORT, "name": nm, "cells": [], "meal": {}, "gaps": miss}
-		return {"state": PLAN_MENU, "name": nm, "cells": cells, "meal": meal_of(cov["items"], rules), "gaps": 0}
-	if (cov["ok"] as Array).is_empty():
+		return {"state": PLAN_MENU, "name": nm, "cells": cells, "meal": covered_meal(cov, rules), "gaps": 0, "wares": cov["wares"]}
+	if int(cov["foods"]) == 0:
 		return {"state": PLAN_EMPTY, "name": "", "cells": [], "meal": {}, "gaps": miss}
-	return {"state": PLAN_FREE_SHORT if miss > 0 else PLAN_FREE, "name": "", "cells": cov["ok"], "meal": meal_of(cov["items"], rules), "gaps": miss}
+	return {"state": PLAN_FREE_SHORT if miss > 0 else PLAN_FREE, "name": "", "cells": cov["ok"], "meal": covered_meal(cov, rules), "gaps": miss, "wares": cov["wares"]}
 
 
 ## 应用第 [param i] 份配方（出征第一屏用，不动锅）：{"cells", "meal", "gaps"}，缺的那几格去掉
@@ -539,14 +625,14 @@ func plan_menu(i: int, rules: CanteenRules = null) -> Dictionary:
 	if i < 0 or i >= menus.size():
 		return {}
 	var cov := coverage(menus[i].get("cells", []))
-	var st := PLAN_MENU_SHORT if (cov["ok"] as Array).is_empty() else PLAN_MENU     # 一样都凑不出 = 仍是【食材不足】（测试 v8.17）
-	return {"state": st, "name": String(menus[i].get("name", "")), "cells": cov["ok"], "meal": meal_of(cov["items"], rules),
-		"gaps": (cov["gaps"] as Array).size()}
+	var st := PLAN_MENU_SHORT if int(cov["foods"]) == 0 else PLAN_MENU     # 一样都凑不出 = 仍是【食材不足】（测试 v8.17）
+	return {"state": st, "name": String(menus[i].get("name", "")), "cells": cov["ok"], "meal": covered_meal(cov, rules),
+		"gaps": (cov["gaps"] as Array).size(), "wares": cov["wares"]}
 
 
 ## 出发吃下锅里这一锅时记下来（锅空 = 上一局没吃，记成空）。照配方摆的记配方名和配方的摆法，否则记锅的摆法
 func record_eaten() -> void:
-	if pot.item_count() == 0:
+	if food_count() == 0:
 		last = {}
 	elif active >= 0 and active < menus.size():
 		last = {"kind": LAST_MENU, "name": String(menus[active].get("name", "")), "cells": (menus[active].get("cells", []) as Array).duplicate(true)}
@@ -557,8 +643,20 @@ func record_eaten() -> void:
 
 #region 存档
 func to_dict() -> Dictionary:
-	return {"store": store.to_dict(), "pot": pot.to_dict(), "moved_legacy": moved_legacy, "menus": menus.duplicate(true), "active": active,
+	var foods := pot
+	if not wares.is_empty():     # POT-01：锅的那份只写食材，锅具另记一份
+		foods = pot.layout_copy()
+		for it in wares:
+			foods.remove(it.uid)
+	var pot_out := foods.to_dict()
+	pot_out["only_tags"] = [String(TAG)]
+	var out := {"store": store.to_dict(), "pot": pot_out, "moved_legacy": moved_legacy, "menus": menus.duplicate(true), "active": active,
 		"eaten": eaten, "last": last.duplicate(true)}     # 383：不升版 —— 旧档没有就是没开饭、上次没吃（v8.07 的 fixed 不再读）
+	if not wares.is_empty():
+		out["wares"] = Cookware.to_list(self)
+	if not barrel.is_blank():
+		out["barrel"] = barrel.to_dict()
+	return out
 
 
 ## 读回来；格子盘按存档里的大小建（档位由 [method fit] 之后再调）。认不得的道具由 [method GridInventory.from_dict] 告警丢弃
@@ -572,7 +670,7 @@ static func from_dict(d: Variant, items: ItemDatabase) -> Canteen:
 		if raw is Dictionary:
 			var g := GridInventory.from_dict(raw as Dictionary, items)
 			g.id = int(pair[1])
-			g.only_tags.assign([TAG])
+			_admit(g)
 			c.set(pair[0], g)
 	c.moved_legacy = bool(src.get("moved_legacy", false))
 	var raw_menus: Variant = src.get("menus", [])
@@ -598,6 +696,8 @@ static func from_dict(d: Variant, items: ItemDatabase) -> Canteen:
 				lc.append({"id": String(cd.get("id", "")), "x": int(cd.get("x", 0)), "y": int(cd.get("y", 0)), "rot": int(cd.get("rot", 0))})
 		if not lc.is_empty():
 			c.last = {"kind": LAST_MENU if String(l.get("kind", "")) == LAST_MENU else LAST_FREE, "name": String(l.get("name", "")), "cells": lc}
-	c.eaten = bool(src.get("eaten", false)) and c.pot.item_count() > 0
+	Cookware.read(c, src.get("wares", []))
+	c.barrel = BrewBarrel.from_dict(src.get("barrel", null), items)
+	c.eaten = bool(src.get("eaten", false)) and c.food_count() > 0
 	return c
 #endregion

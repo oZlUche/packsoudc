@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_74ocq"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_d3g6e"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_wvbju"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_20nmm"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_r4au5"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_xis6d"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_t012n"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_gp13u"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_brewp"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_jjk57"]
+
+[sub_resource type="Resource" id="Resource_cjnx6"]
+script = ExtResource("4_20nmm")
+base_stats = {
+"max_hp": 10
+}
+
+[sub_resource type="Resource" id="Resource_micrw"]
+script = ExtResource("9_brewp")
+
+[resource]
+script = ExtResource("8_gp13u")
+id = &"box_candy"
+display_name = "糖"
+display_names = {
+"en": "Candy"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_micrw")
+tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
+material = "herb"
+combat = SubResource("Resource_cjnx6")
+eat_steps = 3

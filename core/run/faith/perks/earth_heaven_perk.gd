@@ -90,7 +90,7 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	rng.seed = hash([input.seed, "earth_boons"])
 	# 支柱：每件支柱开战给几层随机增益（一件抽一种）
 	if lv.has_card(PILLAR):
-		var per := roundi(_pick(lv, PILLAR, PILLAR_UP, "stacks", 5.0))
+		var per := pillar_stacks(lv)
 		for _uid in EarthHeaven.uids_of(got, EarthHeaven.PILLAR):
 			_boon(input, rng, per)
 	# 脚踏实地：每件大地开战给 1 层随机增益（拿几张乘几）
@@ -162,6 +162,13 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 			if haste > 0.0:
 				mods.append(StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, haste * w))
 			input.item_mods[inst.uid] = mods
+
+
+## 【支柱】每件支柱开战给几层随机增益（没拿 = 0）。P07-0 大地试摆与编译共用
+static func pillar_stacks(lv: LevelModule) -> int:
+	if lv == null or not lv.has_card(PILLAR):
+		return 0
+	return roundi(_pick(lv, PILLAR, PILLAR_UP, "stacks", 5.0))
 
 
 ## 有升级拿升级版的数，没有拿原牌的
@@ -241,6 +248,27 @@ static func effect_for(lv: LevelModule, board: GridInventory, run: RunState = nu
 
 
 #region 负重（磐石）
+## 408（作者 12-12）：选牌窗里磐石按现在的背包算一遍 —— {armor 开场护甲, weight 多出的负重}；[param card_id] 是摆出来的那张（原牌 / 升级）
+static func rock_preview(lv: LevelModule, card_id: StringName) -> Dictionary:
+	var run := lv.run_state() if lv != null else null
+	var board := run.board if run != null else null
+	if board == null:
+		return {"armor": 0, "weight": 0}
+	var per := lv.card_value(card_id, "armor", 8.0)
+	var pct := lv.card_value(card_id, "weight", 50.0)
+	var armor := 0
+	for uid in EarthHeaven.uids_of(EarthHeaven.roles(board, true), EarthHeaven.GROUND):
+		armor += roundi(per * board.get_item(uid).def.cell_count())
+	var sum := 0.0
+	for uid in EarthHeaven.uids_of(EarthHeaven.roles(board), EarthHeaven.GROUND):
+		sum += ItemWeight.of_in(board.get_item(uid), board) * pct / 100.0
+	return {"armor": armor, "weight": roundi(sum)}
+
+
+static func is_rock(card_id: StringName) -> bool:
+	return card_id == ROCK or card_id == ROCK_UP
+
+
 ## 磐石：大地的重量多算几成（[method RunState.carry_weight] 加上它）。没奉大地、没拿 = 0
 static func extra_weight(run: RunState) -> int:
 	if run == null or run.active_faith_id() != &"earth" or run.board == null:
@@ -292,17 +320,30 @@ const GOLD_REASONS: Array[StringName] = [&"battle", &"event", &"earth"]
 #endregion
 
 
+## 万象：记下进过的点的类型
+static func _see_type(lv: LevelModule, node: MapNode) -> void:
+	var kind := String(NodeEvents.effective_type(node))
+	var seen: Array = (lv.god_state.get(TYPES_KEY, []) as Array).duplicate() if lv.god_state.get(TYPES_KEY, []) is Array else []
+	if kind != "" and not seen.has(kind):
+		seen.append(kind)
+		lv.god_state[TYPES_KEY] = seen
+
+
+## 没用掉的点再进：只记万象的类型（本来就去重），不再给首访奖励
+func on_node_reopened(run: RunState, node: MapNode) -> String:
+	var lv := LevelModule.of(run)
+	if lv != null and node != null and lv.god() == &"earth":
+		_see_type(lv, node)
+	return ""
+
+
 ## 进一个点：记万象的类型；第一次进的点给苦劳、锻炼、修行；进过的点给西西弗斯
 func on_node_entered(run: RunState, node: MapNode, first_visit: bool) -> String:
 	var lv := LevelModule.of(run)
 	if lv == null or node == null or lv.god() != &"earth":
 		return ""
 	var lines: PackedStringArray = []
-	var kind := String(NodeEvents.effective_type(node))
-	var seen: Array = (lv.god_state.get(TYPES_KEY, []) as Array).duplicate() if lv.god_state.get(TYPES_KEY, []) is Array else []
-	if kind != "" and not seen.has(kind):
-		seen.append(kind)
-		lv.god_state[TYPES_KEY] = seen
+	_see_type(lv, node)
 	if not first_visit:
 		if lv.has_card(SISYPHUS):
 			lv.god_state[OLD_KEY] = int(lv.god_state.get(OLD_KEY, 0)) + 1
@@ -489,7 +530,8 @@ static func _gem(lv: LevelModule, run: RunState) -> void:
 		return
 	var rng := NatureGifts.rng_for(run, "earth_gem")
 	var inst := run.board.get_item(pool[rng.randi_range(0, pool.size() - 1)])
-	inst.state["value"] = ItemValue.of_instance(inst) * 2
+	ItemValue.normalize(inst)     # 旧档整数先读成三部分（认不出的留着当基础，倍率乘在它上面）
+	inst.state[ItemValue.MULT_KEY] = float(inst.state.get(ItemValue.MULT_KEY, 1.0)) * 2.0     # Codex 1dedd42dc：记倍率，不记算好的整数 —— 碎没碎、提炼几次都在读的时候算（ItemValue.unit_of）
 	inst.state[ItemWeight.WEIGHT_MULT_KEY] = float(inst.state.get(ItemWeight.WEIGHT_MULT_KEY, 1.0)) * 2.0
 	lv.god_state["earth_gem_last"] = String(inst.def.id)
 	run.board.changed.emit()
@@ -662,7 +704,8 @@ static func jade_uid(run: RunState) -> int:
 	var lv := LevelModule.of(run)
 	if lv == null or run.board == null or lv.god() != &"earth" or not lv.has_card(JADE):
 		return -1
-	var t := jade_target(run.board, EarthHeaven.roles(run.board, true))
+	var board := KnackModule.fight_board(run, run.board)
+	var t := jade_target(board, EarthHeaven.roles(board, true))
 	return t.uid if t != null else -1
 
 
@@ -785,10 +828,13 @@ static func _refine(run: RunState) -> int:
 
 
 ## 提炼了几次就每个多几点价值、几点重量（记在实例上，带出这一局也算）
+## Codex 1dedd42dc：价值记成加值（[constant ItemValue.ADD_KEY]），宝石化的倍率留着、读的时候乘在（基础 + 加值）上，和重量一样。
+## 旧档写成整数的先 [method ItemValue.normalize]：认得出的改写成三部分；认不出的（旧版一摞宝石化）原样保留，不再往上加
 static func _stamp_crystal(inst: ItemInstance, refine: int) -> void:
 	if refine <= 0:
 		return
-	inst.state["value"] = ItemValue.of(inst.def) + refine
+	if ItemValue.normalize(inst) != "frozen":
+		inst.state[ItemValue.ADD_KEY] = refine
 	inst.state[ItemInstance.WEIGHT_ADD_KEY] = refine
 
 

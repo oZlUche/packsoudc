@@ -1,0 +1,49 @@
+extends SceneTree
+const P=preload("res://tests/run/test_mod_06_policy.gd")
+func spend(r,n):
+	r.travel.wait(n,&"event")
+	r.events.waited.emit(r.current_node(),n)
+func watch(r,m,a,b):
+	m.notice.connect(func(t):a.append(t))
+	r.phase_changed.connect(func(_p,t):b.append(t))
+func _initialize():
+	var c=P._content()
+	var ch=P._chapter("free_mode")
+	for mode in ["step","wait","pause","off"]:
+		for cost in [2,4]:
+			var r=P._cand(c,ch,{"map.countdown":mode!="off"}).run
+			r.pick_spawn(r.map.entry_ids[0])
+			var m=CountdownModule.of(r)
+			if mode=="off":
+				spend(r,100)
+				print("off module=",m," clock=",r.travel.clock.total," onmap=",r.phase==RunState.Phase.ON_MAP)
+				break
+			var notices=[]
+			var ends=[]
+			watch(r,m,notices,ends)
+			var id=m.closing_extract_id()
+			var node=r.map.get_node(id)
+			spend(r,28)
+			print(mode,cost," limit=",m.limit()," id=",id," at=",PaidExtracts.closes_at(node)," before=",m.left()," closed=",m.extract_closed(node))
+			if mode=="pause":print("paused=",r.set_module_enabled(CountdownModule.ID,false))
+			if mode=="step":
+				var dest=r.travel.available_moves()[0]
+				var edge=r.map.edge_between(r.travel.current_id,dest)
+				var old=edge.action_cost
+				edge.action_cost=cost
+				print("move ",dest," ok=",r.step_to(dest)," bill=",r.travel.last_cost)
+				edge.action_cost=old
+			else:spend(r,cost)
+			print("after=",m.left()," closed=",m.extract_closed(node)," notices=",notices.size()," active=",CountdownModule.of(r)!=null)
+			r=RunState.from_dict(r.to_dict(),ch,c.items,c.enemies,c.sets)
+			m=CountdownModule.of(r)
+			if mode=="pause":
+				spend(r,70)
+				print("reload active=",m!=null," onmap=",r.phase==RunState.Phase.ON_MAP)
+				continue
+			watch(r,m,notices,ends)
+			print("reload=",m.left()," closed=",m.extract_closed(r.map.get_node(id))," move=",r.step_to(r.travel.available_moves()[0])," left=",m.left()," notices=",notices.size())
+			spend(r,m.left())
+			spend(r,1)
+			print("final=",m.left()," ends=",ends," notices=",notices.size())
+	quit()

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_j8x8l"]
+
+[resource]
+script = ExtResource("1_j8x8l")
+id = &"same_road"
+display_name = "今天的路、这周的路"
+display_names = {
+"en": "Today's Road and This Week's Road"
+}
+group = &"map_start"
+order = 34
+text = "同一天出发，图、角色和带的东西都一样。不用自己的仓库，也不带东西回来，不算进出征次数。
+
+撤离成功才有分：带出来的东西、剩下的倒计时和体力，打赢首领再乘一截。能重来，木牌上只留最好的一次。
+
+头一次撤离，今天的路给 {rule:road_day} 金，这周的路给 {rule:road_week} 金和一件稀有。"
+texts = {
+"en": "Everyone who sets out on the same day gets the same map, character and gear. Your warehouse isn't used, nothing comes back with you, and it doesn't count as a run.
+
+You score only if you extract: goods carried out, countdown and vitality left, and a multiplier for beating the boss. Try as often as you like. The board keeps your best.
+
+Your first extraction pays {rule:road_day} gold for today's road, or {rule:road_week} gold and a rare item for this week's."
+}
+related = Array[String](["rule_runs", "extraction_and_defeat", "commissions"])
+where = "营地委托页，地图协会的木牌。"
+wheres = {
+"en": "On the camp's commission page, at the map society's board."
+}

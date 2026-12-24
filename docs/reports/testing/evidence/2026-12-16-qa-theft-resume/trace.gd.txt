@@ -1,0 +1,34 @@
+extends RefCounted
+const T=preload("res://tests/run/test_p07_theft_settlement.gd")
+const A=preload("res://core/run/p07/p07_encounter_actions.gd")
+const P=preload("res://core/run/faith/p07_theft_pool.gd")
+static func ids(box):
+ if box==null:return []
+ return box.items().map(func(i):return str(i.uid)+":"+str(i.def.id))
+static func trace(f):
+ var r=f.run
+ var key=A.enemy_key(r,T._node(f))
+ var rec=r.theft_settlement.foes.get(key,{})
+ print("enemy=",key," keys=",r.theft_settlement.foes.keys()," keep=",P.settle(rec.pool).map(func(i):return i.uid) if rec else []," bag=",ids(r.board)," storage=",ids(r.storage))
+static func run_verify(t:TestCase):
+ var c=T._content()
+ for mode in ["one","many","live","live","live"]:
+  t.begin(mode)
+  var f
+  if mode=="live":
+   f=T.E._begin(c)
+   T.E._arrive(f,T.E._point(f.run))
+  else:f=T._at_point(c,["knife","gold_bar"] if mode=="one" else T.SPOILS)
+  var result=f.steal(f.steal_view())
+  if not result.ok:
+   print(mode," no offer=",result)
+   continue
+  var item=f.steal_pick(result.offer[0])
+  var uid=item.uid
+  print(mode," item=",uid,":",item.def.id," taken=",f.take_all_loot())
+  trace(f)
+  t.check(f.continue_run(),"resume")
+  trace(f)
+  T._win(f)
+  print("won=",ids(f.run.pending_loot))
+  t.check(f.run.pending_loot==null or f.run.pending_loot.get_item(uid)==null,"uid absent")

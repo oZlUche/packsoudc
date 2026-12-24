@@ -20,10 +20,14 @@ var _list: VBoxContainer
 var _log: RichTextLabel
 var _count: Label
 var _filters: HFlowContainer
+var recap_key: Button = null
+var recent_key: Button = null
 ## P04-4（A9）：这一场的战后事实（和战斗屏同一份，从同一份记录算）
 var _facts: BattleFactsBox
 var _entries: Array[Dictionary] = []
 var _current := ""
+## 看哪个目录的回放（空 = 这一局的回放簿；陈列室看另存的那一场）
+var _dir := ""
 var _lines: Array[Dictionary] = []
 ## 筛选：哪一方（-1 = 两方都看）、关掉的类型组、只看的道具（side, uid；uid 0 = 不筛）
 var side_filter := -1
@@ -64,6 +68,13 @@ func open(payload: Dictionary) -> void:
 	_list = _vbox(4)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
+	recap_key = UiTheme.make_button(UiText.t("recap.title"), func() -> void: open_recap(_current), UiTheme.TIER_PLAIN, 15)     # LOSS-01
+	recap_key.name = "RecapKey"
+	left.add_child(recap_key)
+	recent_key = UiTheme.make_button(UiText.t("map.recent_title"), show_recent, UiTheme.TIER_PLAIN, 15)     # NOTICE-01：错过的话在战记旁边翻
+	recent_key.name = "RecentKey"
+	recent_key.visible = String(payload.get("dir", "")) == "" and not NoticeLayer.history().is_empty()
+	left.add_child(recent_key)
 	_facts = BattleFactsBox.new()
 	_facts.fact_pressed.connect(focus_fact)
 	left.add_child(_facts)
@@ -105,16 +116,20 @@ func open(payload: Dictionary) -> void:
 	tree_exiting.connect(func() -> void:
 		if current == self:
 			current = null)
+	_dir = String(payload.get("dir", ""))
 	refresh(String(payload.get("path", "")))
 
 
 #region 公开动作（测试也走这里）
 ## 重新列这一局的场次，选中 [param path]（空 = 最近一场）
 func refresh(path: String = "") -> void:
-	_entries = RunReplays.list(flow.replays_dir()) if flow != null and flow.replays_dir() != "" else [] as Array[Dictionary]
+	if _dir == "" and flow != null:
+		_dir = flow.replays_dir()
+	_entries = RunReplays.list(_dir) if _dir != "" else [] as Array[Dictionary]
 	UiTheme.clear_children(_list)
 	if _entries.is_empty():
 		_list.add_child(_label(UiText.t("replays.none"), 14, UiPalette.DIM))
+		recap_key.visible = false
 		_rebuild_filters()
 		_render()
 		return
@@ -268,6 +283,12 @@ func close() -> void:
 
 
 func escape() -> bool:
+	if recent_open():
+		close_recent()
+		return true
+	if recap != null:
+		recap.close()
+		return true
 	close()
 	return true
 
@@ -275,6 +296,8 @@ func escape() -> bool:
 ## 列表里一行：第几步 · 对手 · 胜负 · 几秒
 func row_text(e: Dictionary) -> String:
 	var verdict := UiText.t("replays.won") if bool(e.get("won", false)) else UiText.t("replays.lost")
+	if int(e.get("step", 0)) <= 0:
+		return UiText.t("replays.row_free") % [_enemy_name(e.get("enemy_content", {})), verdict, StatMath.to_float(int(e.get("duration", 0)))]
 	return UiText.t("replays.row") % [int(e.get("step", 0)), _enemy_name(e.get("enemy_content", {})), verdict,
 		StatMath.to_float(int(e.get("duration", 0)))]
 #endregion
@@ -345,32 +368,3 @@ func _gap() -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(12, 0)
 	return c
-
-
-## 我方名字：存的那一局的角色（没有角色写「我」）
-func _side_name(doc: Dictionary) -> String:
-	var ch := flow.character_of(StringName(String(doc.get("character", "")))) if flow != null else null
-	return Names.of(ch) if ch != null else UiText.t("battle.me")
-
-
-## 读档回来的场次只存了 buff id：定义从道具能施加的 + 数据目录里的 buff 查回来（查不到的不画图标）
-func _known_buffs() -> Dictionary:
-	var out := {}
-	if flow != null:
-		out.merge(flow.buff_defs)
-	if flow != null and flow.items != null:
-		for id in flow.items.ids():
-			var found := Glossary.buffs_in_item(flow.items.get_def(id))
-			for bid in found:
-				out[StringName(String(bid))] = found[bid]
-	for f in DirAccess.get_files_at("res://data/buffs"):
-		var name_ := String(f).trim_suffix(".remap")
-		if not name_.ends_with(".tres"):
-			continue
-		var def := load("res://data/buffs/" + name_) as BuffDef
-		if def != null:
-			out[def.id] = def
-	var decay := OvertimeRules.or_default(null).decay_buff()
-	if decay != null:
-		out[decay.id] = decay
-	return out

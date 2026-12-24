@@ -4,13 +4,13 @@
   "display_names": {
     "en": "Ascension IX"
   },
-  "description": "进入侵蚀深度达到 {erosion_item_layer_from_depth} 层的地点会随机侵蚀一件随身道具。道具累积 {erosion_item_layer_limit} 层后永久损毁。正常撤离会清除其余道具的侵蚀。在进阶八成功撤离后解锁，保留此前的挑战规则。",
+  "description": "侵蚀越深，消耗的体力越多。侵蚀不会损毁随身道具。在进阶八成功撤离后解锁，保留此前的挑战规则。",
   "descriptions": {
-    "en": "Entering a location with at least {erosion_item_layer_from_depth} layers of Erosion erodes a random carried item. At {erosion_item_layer_limit} layers the item is destroyed. Normal extraction clears Erosion from surviving items. Extract on Ascension VIII to unlock. Earlier challenges still apply."
+    "en": "Deeper Erosion costs more Vitality. Erosion does not destroy carried items. Extract on Ascension VIII to unlock. Earlier challenges still apply."
   },
-  "challenge": "深处侵蚀道具",
+  "challenge": "深层侵蚀消耗体力",
   "challenges": {
-    "en": "Erosion eats gear"
+    "en": "Deeper Erosion costs more Vitality"
   },
   "level": 9,
   "requires_unlock": "ascension_9",
@@ -28,10 +28,6 @@
           "amount": 10,
           "enabled": false,
           "only_total": true
-        },
-        {
-          "type": "item_layer",
-          "from_depth": 2
         }
       ]
     },

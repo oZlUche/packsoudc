@@ -1,0 +1,32 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+clockwork_hourglass spawn=3 on=false cycles=0 edge=[26, 31] type=junction move=true session=false same=true
+clockwork_hourglass spawn=3 on=false cycles=0 edge=[2, 1] type=junction move=true session=false same=true
+clockwork_hourglass spawn=3 on=false cycles=0 edge=[4, 5] type=junction move=true session=false same=true
+clockwork_hourglass spawn=3 on=false cycles=2 edge=[26, 31] type=junction move=true session=false same=true
+clockwork_hourglass spawn=3 on=false cycles=2 edge=[2, 1] type=junction move=true session=false same=true
+clockwork_hourglass spawn=3 on=false cycles=2 edge=[4, 5] type=junction move=true session=false same=true
+clockwork_hourglass spawn=3 on=true cycles=0 edge=[26, 31] type=search move=true session=true same=false
+clockwork_hourglass spawn=3 on=true cycles=0 edge=[2, 1] type=search move=true session=true same=false
+clockwork_hourglass spawn=3 on=true cycles=0 edge=[4, 5] type=search move=true session=true same=false
+clockwork_hourglass spawn=3 on=true cycles=2 edge=[26, 31] type=search move=true session=true same=false
+clockwork_hourglass spawn=3 on=true cycles=2 edge=[2, 1] type=search move=true session=true same=false
+clockwork_hourglass spawn=3 on=true cycles=2 edge=[4, 5] type=search move=true session=true same=false
+clockwork_hourglass spawn=31 on=false cycles=0 edge=[7, 3] type=junction move=true session=false same=true
+clockwork_hourglass spawn=31 on=false cycles=0 edge=[26, 29] type=junction move=true session=false same=true
+clockwork_hourglass spawn=31 on=false cycles=0 edge=[28, 33] type=junction move=true session=false same=true
+clockwork_hourglass spawn=31 on=false cycles=2 edge=[7, 3] type=junction move=true session=false same=true
+clockwork_hourglass spawn=31 on=false cycles=2 edge=[26, 29] type=junction move=true session=false same=true
+clockwork_hourglass spawn=31 on=false cycles=2 edge=[28, 33] type=junction move=true session=false same=true
+clockwork_hourglass spawn=31 on=true cycles=0 edge=[7, 3] type=search move=true session=true same=false
+clockwork_hourglass spawn=31 on=true cycles=0 edge=[26, 29] type=search move=true session=true same=false
+clockwork_hourglass spawn=31 on=true cycles=0 edge=[28, 33] type=search move=true session=true same=false
+clockwork_hourglass spawn=31 on=true cycles=2 edge=[7, 3] type=search move=true session=true same=false
+clockwork_hourglass spawn=31 on=true cycles=2 edge=[26, 29] type=search move=true session=true same=false
+clockwork_hourglass spawn=31 on=true cycles=2 edge=[28, 33] type=search move=true session=true same=false
+failures=0
+WARNING: 21013 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3775 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

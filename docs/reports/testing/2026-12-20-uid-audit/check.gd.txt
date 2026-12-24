@@ -1,0 +1,44 @@
+extends SceneTree
+
+const Candidate = preload("res://candidate.gd")
+const FIELDS := ["missing", "added", "duplicate_before", "duplicate_after", "moved"]
+var total := 0
+var failures := 0
+
+func _check(label: String, a: Dictionary, b: Dictionary, expected: Array) -> void:
+	var a0 := a.duplicate(true)
+	var b0 := b.duplicate(true)
+	var result: Dictionary = Candidate.audit(a, b)
+	var passed := result.size() == FIELDS.size() and a == a0 and b == b0
+	for i in FIELDS.size():
+		var field: String = FIELDS[i]
+		if not result.has(field) or typeof(result[field]) != TYPE_ARRAY or result[field] != expected[i]:
+			passed = false
+			continue
+		for uid in result[field]:
+			if typeof(uid) != TYPE_INT:
+				passed = false
+	if not passed:
+		failures += 1
+		print("FAIL ", label)
+	total += 1
+
+func _initialize() -> void:
+	var empty := [[], [], [], [], []]
+	_check("empty", {}, {}, empty)
+	_check("reordered", {"grid":[8, 3]}, {"grid":[3, 8], "new":[]}, empty)
+	_check("full_cancel", {"grid":[2], "store":[14]}, {"store":[2], "hand":[]}, [[14], [], [], [], [2]])
+	_check("free_slot", {"grid":[2], "store":[14]}, {"store":[14, 2]}, [[], [], [], [], [2]])
+	_check("held", {"grid":[1, 3], "store":[5]}, {"hand":[5], "grid":[1], "store":[3]}, [[], [], [], [], [3, 5]])
+	_check("within", {"a":[9,9,9,1,1]}, {"b":[9,9,9]}, [[1], [], [1,9], [9], []])
+	_check("across", {"a":[3,5], "b":[3]}, {"c":[5,3], "b":[5]}, [[], [], [3], [5], []])
+	_check("non_uid", {"a":[1, true, false, 1.0, "3", null, 0, -2]}, {"b":[true, "1", 1.0, 0, 3]}, [[1], [3], [], [], []])
+	_check("order", {"c":[23,12,2,7]}, {"d":[88,5,9,2,23]}, [[7,12], [5,9,88], [], [], [2,23]])
+	_check("empty_name", {"":[42]}, {"hand":[42]}, [[], [], [], [], [42]])
+	_check("int64", {"x":[9007199254740993,9007199254740992]}, {"x":[9007199254740992]}, [[9007199254740993], [], [], [], []])
+	_check("mixed", {"A":[5,7,9]}, {"A":[9,9], "手":[7,3]}, [[5],[3],[],[9],[7]])
+	_check("new_dupes", {}, {"b":[21,4,4,21]}, [[],[4,21],[],[4,21],[]])
+	_check("old_dupes", {"a":[9,2,2,2,9]}, {}, [[2,9],[],[2,9],[],[]])
+	_check("bulk", {"a":range(1,10001)}, {"b":range(10000,0,-1)}, [[],[],[],[],range(1,10001)])
+	print("RESULT ", total, " ", failures)
+	quit(0 if total == 15 and failures == 0 else 1)

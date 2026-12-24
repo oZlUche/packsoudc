@@ -1,0 +1,36 @@
+{
+  "id": "thunder_sovereign",
+  "display_name": "雷殿之主",
+  "display_names": {
+    "en": "Thunder Sovereign"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 910
+  },
+  "signature": [
+    "thunder_maul",
+    "chain_mail"
+  ],
+  "item_tags": [
+    "burst",
+    "heavy",
+    "armor",
+    "remedy",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0
+  },
+  "loot_chance": {
+    "storm_core": 1
+  }
+}

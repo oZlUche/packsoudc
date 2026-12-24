@@ -1,0 +1,10 @@
+{
+  "id": "card_tamer_swap",
+  "display_name": "换岗",
+  "display_names": {
+    "en": "Change of Guard"
+  },
+  "tags": [
+    "card_tamer_swap"
+  ]
+}

@@ -28,6 +28,7 @@ func _init() -> void:
 		var size_px := (Vector2(bounds.size) * 0.26).round()
 		pic.resize(int(size_px.x),int(size_px.y),Image.INTERPOLATE_LANCZOS)
 		var sprite := Image.create_empty(160,160,false,Image.FORMAT_RGBA8)
+		@warning_ignore("integer_division")
 		sprite.blit_rect(pic,Rect2i(Vector2i.ZERO,pic.get_size()),(sprite.get_size()-pic.get_size())/2)
 		if sprite.save_png(ROOT+"rings/ring_%d.png" % i) != OK:
 			quit(1)

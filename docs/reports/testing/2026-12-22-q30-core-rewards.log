@@ -1,0 +1,30 @@
+RESTORED { "quality": 2, "charges": 1 } swap={ "kind": "item", "slot": 2, "index": 2, "old": "mainspring", "item": "brass_gear", "value": 30 }
+REWARD 2 [2, 11, 19, 25, 0] { "chapter": "free_mode", "enemy": "core_guardian", "node": 0, "seed": 2, "spent": true, "known": false, "result": {  } } loot=true
+CAMP {  }
+REWARD 5 [1, 8, 15, 16, 22, 0] { "chapter": "free_mode", "enemy": "grand_magus", "node": 0, "seed": 5, "spent": true, "known": false, "result": {  } } loot=true
+CAMP {  }
+REWARD 2 [3, 7, 10, 12, 25] { "chapter": "clockwork_hourglass", "enemy": "pendulum_foreman", "node": 25, "seed": 2, "spent": true, "known": false, "result": {  } } loot=true
+CAMP {  }
+REWARD 5 [3, 7, 10, 12, 25] { "chapter": "clockwork_hourglass", "enemy": "great_clock", "node": 25, "seed": 5, "spent": true, "known": false, "result": { "kind": "item", "slot": 5, "index": 1, "old": "mainspring", "item": "brass_gear", "value": 30 } } loot=true
+BOX 5 { "chapter": "clockwork_hourglass", "enemy": "great_clock", "node": 25.0, "seed": 5.0, "spent": true, "known": false, "result": { "kind": "item", "slot": 5.0, "index": 1.0, "old": "mainspring", "item": "brass_gear", "value": 30.0 }, "pending": true } 4
+BACK 5 gears=1
+CAMP {  }
+REWARD 11 [3, 7, 10, 12, 25] { "chapter": "clockwork_hourglass", "enemy": "great_clock", "node": 25, "seed": 11, "spent": true, "known": false, "result": { "kind": "clue" } } loot=true
+BOX 11 { "chapter": "clockwork_hourglass", "enemy": "great_clock", "node": 25.0, "seed": 11.0, "spent": true, "known": false, "result": { "kind": "clue" }, "pending": true } 4
+CAMP { "clockwork_hourglass/great_clock": true }
+REWARD -5 [3, 7, 10, 12, 25] { "chapter": "clockwork_hourglass", "enemy": "great_clock", "node": 25, "seed": 5, "spent": true, "known": false, "result": { "kind": "item", "slot": 5, "index": 1, "old": "mainspring", "item": "brass_gear", "value": 30 } } loot=true
+BOX -5 { "chapter": "clockwork_hourglass", "enemy": "great_clock", "node": 25.0, "seed": 5.0, "spent": true, "known": false, "result": { "kind": "item", "slot": 5.0, "index": 1.0, "old": "mainspring", "item": "brass_gear", "value": 30.0 }, "pending": true } 4
+BACK -5 gears=0
+CAMP {  }
+通过  603 项断言，5 个套件，耗时 39282 ms
+q30drop
+通过  1590 项断言，13 个套件，耗时 33943 ms
+WARNING: 7 RIDs of type "CanvasItem" were leaked.
+WARNING: 78038 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3913 resources still in use at exit (run with --verbose for details).
+q30reg31
+通过  473 项断言，4 个套件，耗时 34928 ms
+WARNING: 52209 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4805 resources still in use at exit (run with --verbose for details).
+q30reg115
+通过  647 项断言，6 个套件，耗时 40958 ms

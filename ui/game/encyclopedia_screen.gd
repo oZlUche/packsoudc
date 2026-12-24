@@ -74,7 +74,8 @@ func open(payload: Dictionary) -> void:
 	_title = UiTheme.fixed_color(_label("", 24, CodexPage.TEXT), CodexPage.TEXT)
 	head.add_child(_title)
 	head.add_child(CodexPage.BrassRule.new())
-	var page_scroll := UiTheme.vscroll()
+	_scroll = UiTheme.vscroll()
+	var page_scroll := _scroll
 	sheet.add_child(page_scroll)
 	page_scroll.get_v_scroll_bar().theme_type_variation = UiTheme.SCROLLBAR_RAIL     # 作者 12-07：词条正文用 B（铜线槽 + 深木把手），别处用 A
 	var page_col := _vbox(10)
@@ -94,6 +95,9 @@ func open(payload: Dictionary) -> void:
 	if not book.has_page(first):
 		first = book.ids()[0] if not book.ids().is_empty() else ""
 	open_page(first, false)
+	for c in _toc.get_children():
+		if c.has_meta("page") and String(c.get_meta("page")) == first:
+			KeyWalk.home(c)     # KEYS-01：开着哪页就停在哪页
 
 
 #region 公开动作（测试与输入都走这里）
@@ -142,6 +146,13 @@ func _fill_shots(id: String) -> void:
 	for c in _shots.get_children():
 		_shots.remove_child(c)
 		c.queue_free()
+	if id == String(TwinPage.PAGE) and flow != null:     # FORD-BOSS-03：那一页画的是当时的背包
+		var pack := InventoryView.make(TwinPage.board_of(flow.meta, flow.items), get_theme_default_font())
+		pack.name = "Pack"
+		_shots.add_child(pack)
+		BoardFrame.wrap(pack)     # 227
+		_shots.visible = true
+		return
 	var def := flow.help_page(StringName(id)) if flow != null else null
 	if def == null:
 		_shots.visible = false
@@ -185,6 +196,24 @@ func current_page() -> String:
 	return _current
 
 
+## KEYS-01：这一页没看完先滚，看完了翻到目录里的上一页、下一页
+var _scroll: ScrollContainer = null
+
+
+func key_page(by: int) -> bool:
+	if KeyWalk.roll(_scroll, by):
+		return true
+	var ids := listed()
+	var at := ids.find(current_page()) + by
+	if at < 0 or at >= ids.size() or not open_page(ids[at]):
+		return false
+	_scroll.scroll_vertical = 0
+	for c in _toc.get_children():
+		if c.has_meta("page") and String(c.get_meta("page")) == ids[at]:
+			KeyWalk.turn_to(c)
+	return true
+
+
 ## 目录里现在列着的页 id（测试看）
 func listed() -> Array[String]:
 	var out: Array[String] = []
@@ -218,6 +247,12 @@ func _fill_toc() -> void:
 	for cat in book.toc():
 		_toc.add_child(HeaderTag.new(String(cat["name"])))     # 226 批二：分类名上段头签，分组名删了
 		for g in cat["groups"]:
+			if HelpPageDef.GROUP_NAMES.has(g["group"]):     # CODEX-03：一类太长的分小组，组名一行小字
+				var plate := PanelContainer.new()     # 226：没有裸字，小组名坐在一小块牌上
+				plate.theme_type_variation = UiTheme.PANEL_HOME_CHIP
+				plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				plate.add_child(_label(String(g["name"]), 16, UiPalette.FG))
+				_toc.add_child(plate)
 			for id in g["ids"]:
 				_toc.add_child(_page_button(id))
 

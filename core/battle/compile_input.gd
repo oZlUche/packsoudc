@@ -44,6 +44,8 @@ var taken_pct: float = 0.0
 var wild: bool = false
 ## 210：免疫的状态 id（机关不流血不中毒）—— 原样进 [member CombatantSpec.immune_buffs]
 var immune_buffs: Array[StringName] = []
+## AILMENT-01：只吃一半的状态 id —— 原样进 [member CombatantSpec.halved_buffs]
+var halved_buffs: Array[StringName] = []
 ## 281（寂灭的试炼）：只受这一种伤害，其余（真实伤害也算）归零；空 = 不限 —— 原样进 [member CombatantSpec.only_damage_type]
 var only_damage_type: StringName = &""
 ## 426：元素之躯（[member EnemyDef.element_body]）与另外两种元素的倍率 —— 原样进 [member CombatantSpec.element_body]
@@ -54,6 +56,18 @@ var element_body_taken: float = 1.5
 ## 所以拖动预估挑的和真打挑的是同一批
 @warning_ignore("shadowed_global_identifier")
 var seed: int = 0
+## RIDGE-BOSS-02：邻接当这件不在（uid；0 = 都在）。只有雷羽母鹫算差额时填（[method FeatherSnatch.plan]）
+var adjacency_without := 0
+## TERRAIN-01：这一场的地形（[method Terrain.of]）；空 = 平地
+var terrain: Dictionary = {}
+## THROW-01：只有 [ThrowPlan] 拿掉扔出去的那几件重编时填：正在重编；不在的各有几件（定义 id → 几件）；原样编译时按件随机挑中的那几件（照用，不重挑）
+var replanning := false
+var thrown_ids: Dictionary = {}
+var picked: Dictionary = {}
+
+## P07-1E：本趟接受了「分担防护」试用时由一局那边填进来的换算函数
+## （board, fighters, dormant, grants）→ grants；空的就是没试用。战斗这边不认识一局的类，所以只拿一个函数
+var earth_share: Callable = Callable()
 
 
 ## 六个参数的老签名用的那条路（测试与只关心棋盘的调用方）

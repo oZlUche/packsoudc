@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_jnsxo"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_eehsv"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_se4wt"]
+
+[sub_resource type="Resource" id="Resource_2da31"]
+script = ExtResource("2_eehsv")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_se4wt")
+id = &"crag_ram"
+display_name = "岩羊"
+display_names = {
+"en": "Crag Ram"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"max_hp": 165
+}
+damage_scale = 1.05
+signature = Array[StringName]([&"ram_hoof", &"ram_hoof", &"beast_hide"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_2da31")
+board = Vector2i(5, 4)
+species = &"beast"
+bagless = true
+loot_chance = {
+"pet_ram_lamb": 0.05,
+"ram_horn": 0.5
+}
+signature_only = true

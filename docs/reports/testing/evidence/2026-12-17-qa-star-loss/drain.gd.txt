@@ -1,0 +1,13 @@
+extends "res://tests/run_tests.gd"
+var extra=0
+func _process(delta:float)->bool:
+	if not _phase1_ok:return super._process(delta)
+	if _frame_at<_suites.size():
+		print("suite ",_frame_at," ",_suites[_frame_at].resource_path)
+		return super._process(delta)
+	if extra in [0,1,2,5,10,20]:
+		print("drain ",extra," objects=",Performance.get_monitor(Performance.OBJECT_COUNT)," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)," nodes=",Performance.get_monitor(Performance.OBJECT_NODE_COUNT)," orphan=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)," root_children=",root.get_child_count())
+	if extra<20:
+		extra+=1
+		return false
+	return super._process(delta)

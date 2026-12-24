@@ -1,0 +1,68 @@
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+const GF=preload("res://tests/run/test_game_flow.gd")
+var f
+var desk
+var heard=[]
+func report(label):
+	var r=f.run
+	var stats=DamageStatsLog.read(DamageStatsLog.path_of(f.slots.root+"/1",r.run_id)).get("battles",[])
+	print(label," step=",r.travel.history.size()," pos=",r.travel.current_id," W/L=",r.tally.battles_won,"/",r.tally.battles_lost," coins=",r.wallet.balance," items=",r.board.item_count()+r.storage.item_count()," replay/stats=",RunReplays.count(f.replays_dir()),"/",stats.size()," seq/paid=",[desk.order().seq,desk.receipts.seen.size()] if desk else []," keys=",r.mod09_ledger.seen)
+func event(node,result,won):
+	heard.append([node,result,won])
+	var paid=false
+	if desk:paid=desk.settle(desk.last.seq)
+	print("event ",node.id," ",f.run.events.last_battle.get("type")," id=",f.run.events.last_battle.get("battle_id")," fresh=",paid)
+func _initialize():
+	var args=OS.get_cmdline_user_args()
+	var keep=args.has("read")
+	var c=TestSupport.load_content("free_mode",["hunter_defs","loadouts"])
+	var diff=load("res://data/difficulties/ascension_3.tres")
+	f=S.flow(c,"multi",10000.0,null,keep)
+	f.slots=SaveSlots.new("user://q175")
+	f.slot=1
+	f.settings.battle_trace=args.has("on")
+	f.difficulties=[diff] as Array[DifficultyDef]
+	f.faith_defs=FaithDef.load_all()
+	if keep:
+		if not f.continue_run():
+			print("load failed")
+			quit(2)
+			return
+	else:
+		f.meta.grant_unlock(diff.requires_unlock)
+		f.begin(c.chapter,GF._loadout(c,&"standard"),5,[] as Array[int],null,[],diff)
+		f.pick_spawn(2)
+	f.apply_battle_trace()
+	if args.has("candidate"):
+		desk=load("res://core/run/mod_175/mod175_desk.gd").make(f)
+		if keep:desk.load_into(JSON.parse_string(FileAccess.get_file_as_string("user://side.json")))
+		desk.bind()
+	if keep:report("read")
+	else:
+		f.run.events.battle_finished.connect(event)
+		if args.has("smite"):
+			S.follow(f.run,&"brute")
+			LevelModule.of(f.run).taken["god_brute_smite"]=1
+			f.step_to(12)
+			print("smite=",f.smite(SmitePerk.USES)," used=",LevelModule.of(f.run).god_state.get(SmitePerk.USED_KEY))
+			S.settle(f)
+			report("smite")
+		else:
+			for id in [12,13,4,5,6,16,26,34]:
+				print("move=",f.step_to(id)," held=",f.run.has_pending_arrival())
+				S.settle(f)
+				report("settled")
+				if id==13 and args.has("repeat"):
+					var h=heard.back()
+					f.run.events.battle_finished.emit(h[0],h[1],h[2])
+					report("repeat")
+					break
+	print("save=",f.save())
+	if desk:
+		var file=FileAccess.open("user://side.json",FileAccess.WRITE)
+		file.store_string(JSON.stringify(desk.save_of()))
+		file.close()
+		desk.unbind()
+	f.run.dispose()
+	quit()

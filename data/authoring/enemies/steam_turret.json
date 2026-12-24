@@ -9,10 +9,11 @@
     "fire"
   ],
   "base_stats": {
-    "max_hp": 120,
+    "max_hp": 100,
     "block": 3,
     "regen_stamina": 12
   },
+  "damage_scale": 0.83,
   "signature": [
     "steam_vent",
     "steam_vent",
@@ -33,10 +34,12 @@
   "species": "construct",
   "bagless": true,
   "immune_buffs": [
-    "bleed",
-    "poison",
     "fungal_blood",
     "scorched_blood"
+  ],
+  "halved_buffs": [
+    "bleed",
+    "poison"
   ],
   "loot_filler": [
     "brass_gear"

@@ -6,6 +6,11 @@
 class_name ItemActions
 extends RefCounted
 
+
+## 委托物、只在本趟有用的：不能卖的那一句（字表键）
+static func no_sale(def: ItemDef) -> String:
+	return "act.run_only" if def.is_run_only() else "act.commission"
+
 ## 一颗按钮
 class Action extends RefCounted:
 	var id: StringName = &""
@@ -20,6 +25,8 @@ class Action extends RefCounted:
 	var run: Callable = Callable()
 	## 251 补充一 §10.1：≥ 0 时按钮右端画「金币 + 这个数」（买的价钱），[member label] 只写动作
 	var coin := -1
+	## 单件实际报价除以实占格数、基础重量。批量出售无此项。
+	var sale_rates := {}
 
 
 ## 造一颗
@@ -44,6 +51,12 @@ static func disable(a: Action, why: String) -> Action:
 ## 锁定 / 解锁这一件。[param after] 锁完叫（存档、刷新）
 static func lock(inst: ItemInstance, container: ItemContainer, after: Callable = Callable()) -> Action:
 	var on := inst.is_locked_by_player()
+	if inst.is_bonded():     # ENVOY-02
+		return disable(make(&"lock", UiText.t("act.unlock"), Callable(), false, &"lock"), UiText.t("exhibit.pledged" if inst.state.has(ItemInstance.PLEDGED_KEY) else "act.on_loan"))
+	if inst.is_prepped() and not inst.is_held():     # TECH-LAB-01：放开给配方留的那件，要点两下
+		return make(&"lock", UiText.t("prep.release"), func():
+			inst.state.erase(ItemInstance.PREP_KEY)
+			_touched(container, after), true, &"lock")
 	return make(&"lock", UiText.t("act.unlock" if on else "act.lock"), func():
 		inst.set_locked(not on)
 		_touched(container, after), false, &"lock")
@@ -51,8 +64,8 @@ static func lock(inst: ItemInstance, container: ItemContainer, after: Callable =
 
 ## 锁定同类 ×n / 解锁同类 ×n：[param container] 里同一个 id 的每一件（230 待定 4：同类 = 同 id）。全锁着时是「解锁同类」
 static func lock_same(inst: ItemInstance, container: ItemContainer, after: Callable = Callable()) -> Action:
-	var same := same_kind(inst, container)
-	var all_on := same.all(func(i: ItemInstance) -> bool: return i.is_locked_by_player())
+	var same := same_kind(inst, container).filter(func(i: ItemInstance) -> bool: return not i.is_bonded())
+	var all_on := not same.is_empty() and same.all(func(i: ItemInstance) -> bool: return i.is_held())
 	return make(&"lock_same", UiText.t("act.unlock_same" if all_on else "act.lock_same") % same.size(), func():
 		for i in same:
 			(i as ItemInstance).set_locked(not all_on)
@@ -77,8 +90,14 @@ static func sell(inst: ItemInstance, price: int, do_sell: Callable) -> Action:
 	if inst.def != null and inst.def.is_ticket():     # 285：券不可出售
 		return disable(a, UiText.t("act.ticket"))
 	if inst.def != null and inst.def.is_commission():     # 336：委托物不可出售
-		return disable(a, UiText.t("act.commission"))
-	return disable(a, UiText.t("act.locked")) if inst.is_locked_by_player() else a
+		return disable(a, UiText.t(no_sale(inst.def)))
+	if inst.is_loan():     # P07-L1-19：借包本体不卖
+		return disable(a, UiText.t("act.loan"))
+	if inst.is_locked_by_player():
+		return disable(a, UiText.t("act.locked" if inst.is_held() else "prep.held"))
+	if inst.def != null:
+		a.sale_rates = preload("res://core/inventory/sale_rates.gd").calculate(price, inst.def.cell_count(), ItemWeight.of(inst.def))
+	return a
 
 
 ## 出售同类 ×n + 金币 M：[param container] 里同 id 没锁的那几件。265：收藏的种类不成批卖（灰着写「收藏的不成批出售」；单件照卖）
@@ -97,8 +116,8 @@ static func sell_same(inst: ItemInstance, container: ItemContainer, price_of: Ca
 		return disable(a, UiText.t("act.fav_no_bulk"))
 	if inst.def != null and (inst.def.is_ticket() or inst.def.is_unique() or inst.def.is_commission()):     # 285 测试 11-07：券（和独一的）成批也卖不了 —— 键灰着，不挂价钱
 		a.coin = -1
-		return disable(a, UiText.t("act.ticket") if inst.def.is_ticket() else (UiText.t("act.commission") if inst.def.is_commission() else UiText.t("act.unique")))
-	return disable(a, UiText.t("act.locked")) if same.is_empty() else a
+		return disable(a, UiText.t("act.ticket") if inst.def.is_ticket() else (UiText.t(no_sale(inst.def)) if inst.def.is_commission() else UiText.t("act.unique")))
+	return disable(a, UiText.t("act.locked" if inst.is_held() else "prep.held")) if same.is_empty() else a
 
 
 ## 255：随身之物的按钮全灰（不参战 / 锁定 / 出售 / 丢到地上 / 献祭 / 进铸炉），理由一句「随身之物」。悬浮窗拿按钮时过一道（[HoverTip]）
@@ -106,6 +125,16 @@ static func pinned_guard(inst: ItemInstance, actions: Array) -> Array:
 	if inst != null and inst.is_pinned():
 		for a in actions:
 			disable(a as Action, UiText.t("act.pinned"))
+	elif inst != null and inst.is_staked():
+		for a in actions:
+			disable(a as Action, UiText.t("act.staked"))
+	elif FoldedGoods.held(inst):     # BAG-PACK-02：折着的只能展开
+		for a in actions:
+			if (a as Action).id != &"unfold":
+				disable(a as Action, UiText.t("pack.folded_stays"))
+	elif inst != null and inst.is_reserved():     # FACTION-01
+		for a in actions:
+			disable(a as Action, UiText.t("act.reserved"))
 	return actions
 
 
@@ -159,3 +188,19 @@ static func _pair_start(actions: Array, j: int) -> bool:
 	var x: Action = actions[j]
 	return x.pair != &"" and x.pair == (actions[j + 1] as Action).pair
 #endregion
+
+
+## STACK-01：叠着的一对换个上下。没叠着 = null；换不了的灰掉、写原因
+static func swap_layers(board: GridInventory, uid: int, done: Callable = Callable()) -> Action:
+	if not BoardStack.in_stack(board, uid):
+		return null
+	var act := make(&"stack_swap", UiText.t("stack.swap"), func():
+		if BoardStack.swap(board, uid) and done.is_valid():
+			done.call())
+	var why := BoardStack.swap_why(board, uid)
+	if why == "":
+		return act
+	var up := BoardStack.lower_of(board, uid)
+	var next: ItemInstance = board.get_item(uid) if up != null else BoardStack.uppers_of(board, uid)[0]
+	var line := UiText.t("stack.why_" + why)
+	return disable(act, line % Names.of(next.def) if "%s" in line else line)

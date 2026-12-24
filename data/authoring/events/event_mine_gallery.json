@@ -1,0 +1,71 @@
+{
+  "id": "event_mine_gallery",
+  "title": "无声菌廊",
+  "titles": {
+    "en": "The Silent Gallery"
+  },
+  "text": "菌子亮得像一条街。没有风，也没有水声。你咳了一下，整条街暗了半截。",
+  "texts": {
+    "en": "The fungi glow like a lit street. No wind, no sound of water. You cough once, and half the street goes dark."
+  },
+  "options": [
+    {
+      "label": "轻手轻脚摘一些（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}，{item:mycelium_cord} ×{give_item_count}）",
+      "labels": {
+        "en": "Pick some, quietly (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count}, {item:mycelium_cord} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "glowcap",
+          "count": 4
+        },
+        {
+          "type": "give_item",
+          "item": "mycelium_cord",
+          "count": 4
+        },
+        {
+          "type": "say",
+          "text": "你摘下几个，手心里还亮着。",
+          "texts": {
+            "en": "You pick a few. They keep glowing in your palm."
+          }
+        }
+      ]
+    },
+    {
+      "label": "割下整片菌丝（倒计时 −{pass_time_actions}，{item:mycelium_cord} ×{give_item_count}）",
+      "labels": {
+        "en": "Cut away a whole mat of mycelium (Countdown −{pass_time_actions}, {item:mycelium_cord} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_item",
+          "item": "mycelium_cord",
+          "count": 8
+        },
+        {
+          "type": "say",
+          "text": "菌丝一拉就断成了绳，整条街跟着暗了下去。",
+          "texts": {
+            "en": "The mycelium tears off in cords, and the whole street goes dark behind it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "屏住气走过去",
+      "labels": {
+        "en": "Hold your breath and walk through"
+      }
+    }
+  ]
+}

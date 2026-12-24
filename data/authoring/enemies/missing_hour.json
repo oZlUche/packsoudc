@@ -1,0 +1,45 @@
+{
+  "id": "missing_hour",
+  "display_name": "少掉的一小时",
+  "display_names": {
+    "en": "The Missing Hour"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 1010,
+    "block": 1.143
+  },
+  "signature": [
+    "handless_dial"
+  ],
+  "item_tags": [
+    "clockwork"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "construct",
+  "bagless": true,
+  "immune_buffs": [
+    "fungal_blood",
+    "scorched_blood"
+  ],
+  "loot_filler": [
+    "brass_gear"
+  ],
+  "loot_chance": {
+    "spare_hour": 0.5
+  },
+  "signature_only": true,
+  "main_damage": 1.9,
+  "trick": "missing_hour"
+}

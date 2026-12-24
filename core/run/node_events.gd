@@ -26,6 +26,8 @@ signal loot_ready(node: MapNode, corpse: GridInventory)
 signal counted(key: String, n: int)
 ## 087：核心点的 BOSS 倒下了（战利品已经交出去）：持有方据此直接撤离结算
 signal boss_defeated(node: MapNode)
+## NIGHT-01：走到一家夜里关门的店
+signal shop_shut(node: MapNode)
 ## 作者 11-28（确认台 152 选 B）：掉了一张券 —— 直接进券夹（记在 tally 的 `ticket:<id>` 上，局终不论胜负都进局外），不占背包
 signal ticket_won(node: MapNode, item_id: StringName)
 signal search_opened(node: MapNode, session: SearchSession)
@@ -35,6 +37,9 @@ signal search_closed(node: MapNode, haul: GridInventory, reason: StringName)
 signal rested(node: MapNode, restored: int)
 ## 打赢了进账多少（6.6）
 signal rewarded(node: MapNode, amount: int)
+## P07-L1-15：胜利发奖的真实一笔 —— {base 基础, merit 战斗修正后（[signal rewarded] 的那个数）, before 入账前余额, got 钱包实际增量（含钱包加成）, after 入账后余额}。
+## 在 [signal rewarded] 之前发；不改 rewarded 原来的意思
+signal battle_paid(node: MapNode, paid: Dictionary)
 ## 商店开门。session 为 null = 这一章没有经济规则，店是空的
 signal shop_opened(node: MapNode, session: ShopSession)
 signal shop_closed(node: MapNode)
@@ -46,6 +51,14 @@ signal altar_opened(node: MapNode)
 signal forge_opened(node: MapNode)
 ## 154：踩上没开锁的宝箱（开锁画面由持有方画；锁开了调 [method open_chest]）
 signal chest_shown(node: MapNode)
+## SEARCH-01：该给玩家看架子 / 枯井 / 兽窝了。[param what] 是刚发生的事：&"" 刚来、&"got" 拿到了、&"lowered" 放下去一层、&"broke" 绳子断了、&"won" 兽窝打赢了
+signal spot_shown(node: MapNode, what: StringName)
+## HANDS-01：该摆开小板子了（[HandsTable]）
+signal hands_opened(node: MapNode)
+## NIGHT-EVENT-01：摆桶接雨
+signal buckets_opened(node: MapNode)
+## SEARCH-01：兽窝打赢了，剩下的几件归玩家
+signal spot_cleared(node: MapNode, ids: Array[StringName])
 signal event_resolved(node: MapNode, outcome: StringName, detail: Dictionary)
 ## 到了撤离点。fee > 0 = 付费的（PaidExtracts），撤离动作（M6）先 pay_extract_fee
 signal extract_reached(node: MapNode, fee: int)
@@ -73,6 +86,13 @@ var bag_pool: BagPool = null
 var difficulty_def: DifficultyDef = null
 ## 320 A1：普通敌人的生命倍率（[method RunState.enemy_hp_mult]）；现造的、开打的都写上，写的是最终值，重复写不叠
 var enemy_hp_mult := 1.0
+## LINK-01：第二张图的掉落更深一层 —— 宝箱按环数，搜索和首领按深度；平常的一局都是 0
+var link_ring := 0
+var link_depth := 0.0
+## MAP-EVEN-01：这张图的收获整体深多少（[member ChapterDef.loot_depth]）
+var map_depth := 0.0
+## NIGHT-01：普通战斗点再乘几
+var battle_hp_mult := 1.0
 ## 454：敌人耐力倍率（[method RunState.enemy_stamina_mult]），写法同上
 var enemy_stamina_mult := 1.0
 ## 360 A6：核心点首领的生命倍率（乘在 [member enemy_hp_mult] 上）与速度倍率
@@ -94,6 +114,8 @@ var reward_pools: Dictionary = {}
 var scale_id: StringName = &""
 ## 285：这一章核心 BOSS 必掉的券（[member ChapterDef.boss_ticket]）；空 = 不掉
 var boss_ticket: StringName = &""
+## UNIQUE-01：这一章的专属掉落（[member ChapterDef.map_drops]）
+var map_drops: Dictionary = {}
 ## 券记在 tally 里的键前缀（`ticket:ticket_standard` → 张数）
 const TICKET_TALLY := "ticket:"
 ## 101 第 3 刀：一局的能力都走这张带类型的表（编译玩家、掉落上下文、地图 buff、撤离、传送、保险箱、赐福、猎手……）。
@@ -151,11 +173,20 @@ signal ransom_settled(node: MapNode, paid: bool)
 var current_search: SearchSession = null
 ## 154：踩上去才揭出来的宝箱用哪套皮肤（章节的 [member ChapterDef.chest_skin]，持有方设）
 var chest_skin: StringName = &"ruins"
+## CHEST-01：踩上去才揭出来的宝箱会不会换成特别的（[method RunState.tempers_chests]，持有方设）
+var chest_tempers := false
 var _default_chest_rules: ChestRules = null
 var current_shop: ShopSession = null
+## EXTRACT-01：这一局的商店会不会卖信号烟
+var smoke_shop := false
 ## 最近一场的双方战斗单位：{"player": CombatantSpec, "enemy": CombatantSpec, "node": id}。
 ## 回放要把日志里的 uid 写成名字（4.8：名字是表现层的事，不进日志），从这里查
+var race_cargo := {}
+var race_wounded := false
 var last_battle: Dictionary = {}
+## BOOK-01：首领战开打那一刻包里的摆法（打的时候东西可能被抓走、用掉）；别的战斗 = 空
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var core_rows: Array[Dictionary] = []
 ## 最近一次「发生过事」的点（打了、搜了、开了店、休息了、出了事件）：走出它时地上清空（3.4 / 058）。
 ## 只是路过的点、出生点、岔路、撤离点不算。跟着存档走；离开后由 RunState 清回 -1
 var last_handled_id: int = -1
@@ -184,7 +215,19 @@ func bind(p_travel: MapTravel) -> void:
 func handle(node: MapNode) -> void:
 	if node == null:
 		return
+	if hooks.moving_arrive(node):     # AREA-02
+		return
+	if hooks.well_arrive(node):     # AREA-03
+		return
+	if hooks.bee_arrive(node):     # AREA-04
+		return
 	var type := reveal(node) if node.type == &"random" else effective_type(node)     # 改过类型的（神坛改造、【扎营】）按改过的算
+	if PuzzleSpot.waiting(node):
+		offer_spot(node)
+		return
+	if node.content.has(Night.SHUT):     # NIGHT-01：关着门，什么也没发生，天亮了再来还能逛
+		shop_shut.emit(node)
+		return
 	var def := _event_for(node, type)
 	if def != null:
 		last_handled_id = node.id
@@ -204,7 +247,7 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_open_search(node)
 		&"rest":
 			last_handled_id = node.id
-			var got := vitality.restore(rules.rest_restore + hooks.run_context().rest_bonus, &"rest") if vitality != null and rules != null else 0     # 136：野地里长大
+			var got := vitality.restore(rules.rest_restore + hooks.run_context().rest_bonus + hooks.rest_extra(node), &"rest") if vitality != null and rules != null else 0     # 136：野地里长大
 			node.content["used_rest"] = true
 			rested.emit(node, got)
 			settle_rest(node)
@@ -216,7 +259,7 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_event(node)
 			_visited(node)
 		&"extract":
-			extract_reached.emit(node, PaidExtracts.fee_of(node))
+			extract_reached.emit(node, extract_fee(node))
 			_visited(node)
 		&"chest":
 			_arrive_chest(node)
@@ -253,12 +296,18 @@ func use_altar(node: MapNode) -> void:
 	settle_rest(node)
 
 
+## SCAV-MAKE-01：休息点是走到第几个点时用完的（还站着没离开过 = 和 [member MapTravel.history] 的长度一样）
+const SPENT_AT := "spent_at"
+
+
 ## 休息点两份都用完了（没激活信仰 = 神坛这一份不算数）才标用过、点变灰；否则不动，走开再回来还能用剩下的
 func settle_rest(node: MapNode) -> void:
 	if node == null or NodeEvents.effective_type(node) != &"rest":
 		return
 	var altar_done := rest_part_used(node, &"altar") or not hooks.has_faith()
 	if rest_part_used(node, &"rest") and altar_done:
+		if travel != null and not node.content.has(SPENT_AT):
+			node.content[SPENT_AT] = travel.history.size()
 		_visited(node)
 
 
@@ -268,9 +317,15 @@ func retype(node: MapNode, type: StringName) -> void:
 	if node == null or not MapNodeTypes.has(type):
 		return
 	node.content["resolved_type"] = String(type)
+	node.content.erase(PEEKED)
 	node.content.erase("event")
 	node.content.erase("outcome")
-	for key in ["enemy", "items", "strength", "bags", "bag", "board"]:
+	# retype-enemy-keys: drop every key the old enemy wrote (spoils, build and the beast flag too), the stamps and the
+	# old pre-084 bag keys; before, spoils / build / wild stayed and a new enemy without spoils dropped the old beast's
+	node.content.erase(PuzzleSpot.KEY)
+	for key in EnemyPlacer.CONTENT_KEYS:
+		node.content.erase(key)
+	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, EliteOrigin.KEY, Terrain.KEY, "bags", "bag"]:
 		node.content.erase(key)
 	if type in [&"battle", &"elite"]:
 		var built := _enemy_for(node, type, _rng_for(node, "retype"))
@@ -293,26 +348,59 @@ func _reveal_exclude(node: MapNode) -> Array:
 	if pairs.is_empty():
 		return out
 	for nb in graph.neighbors(node.id):
-		var t := effective_type(graph.get_node(nb))
+		var t := StringName(String(graph.get_node(nb).content.get(PEEKED, effective_type(graph.get_node(nb)))))
 		for k in rules.random_weights:
 			if not out.has(StringName(k)) and MapNodeTypes.pair_forbidden(pairs, StringName(k), t):
 				out.append(StringName(k))
 	return out
 
 
+## 提前看过类别的随机点把看到的类别记在这个键里：走上去一定是它
+const PEEKED := "peeked_type"
+
+
+## 还没人知道是哪一类的随机点（没揭开、没走过、也没看过）
+static func is_unread(node: MapNode) -> bool:
+	return node != null and node.type == &"random" and not node.is_visited() and String(node.content.get("resolved_type", "")) == "" and not node.content.has(PEEKED)
+
+
+## 查看一个点的类别（KIT-02 测距轮、足印拓板；BAG-FIELD-01 折页图囊共用这一处）：只说揭开后是哪一类，里面有什么不造也不说。
+## 随机点看过就锁住类别（[param lock] = false 只算不锁）；别的点就是它自己的类别
+func peek(node: MapNode, lock: bool = true) -> StringName:
+	if node == null:
+		return &""
+	if node.type != &"random" or String(node.content.get("resolved_type", "")) != "":
+		return effective_type(node)
+	if node.content.has(PEEKED):
+		return StringName(String(node.content[PEEKED]))
+	var type := rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node)) if rules != null else &"battle"
+	if lock:
+		node.content[PEEKED] = String(type)
+	return type
+
+
 ## 随机点变成什么。记进内容里（`resolved_type`），是战斗就现造敌人
+## FACTION-01：这个随机点现在揭开会是什么（只看不揭，和 [method reveal] 同一次抽法）
+func peek_random(node: MapNode) -> StringName:
+	var already := String(node.content.get("resolved_type", ""))
+	if already != "" or rules == null:
+		return StringName(already)
+	return rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node))
+
+
 func reveal(node: MapNode) -> StringName:
 	var already := String(node.content.get("resolved_type", ""))
 	if already != "":
 		return StringName(already)
-	var type := rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node)) if rules != null else &"battle"
+	var type := peek(node, false)
+	node.content.erase(PEEKED)
 	node.content["resolved_type"] = String(type)
 	if type == &"battle" and not EnemyKit.has_enemy(node.content):
 		var built := _enemy_for(node, &"battle", _rng_for(node, "enemy"))
 		for key in built:
 			node.content[key] = built[key]
 	if type == &"chest":
-		ChestPlacer.roll_one(node, chest_rules(), chest_skin)     # 154：揭出宝箱时补上生成时那一步
+		ChestPlacer.roll_one(node, chest_rules(), chest_skin, chest_tempers, link_ring)     # 154：揭出宝箱时补上生成时那一步
 	# 揭成什么就按什么类型配事件（生成时随机点没法配）
 	if rules != null and String(node.content.get("event", "")) == "":
 		var eid := EventPlacer.pick_for(node, type, rules, graph)
@@ -327,6 +415,8 @@ func reveal(node: MapNode) -> StringName:
 func _event_for(node: MapNode, type: StringName) -> EventDef:
 	if event_defs.is_empty() or rules == null:
 		return null
+	if event_defs.has(FellMark.waiting(node)):
+		return event_defs[FellMark.waiting(node)]     # FELL-01：先看插着的那根木棍，这个点自己的事排在后面
 	var id := String(node.content.get("event", ""))
 	if id == "":
 		var picked := EventPlacer.pick_for(node, type, rules, graph)
@@ -340,7 +430,7 @@ func _event_for(node: MapNode, type: StringName) -> EventDef:
 ## 把一个事件挂起等玩家选、发 [signal event_pending]。[member pending] 的形状只在这里定：{"node", "event", "type"} + [param extra]
 ## （搜索循环的 `search_stage` / `search_encounter` / `encounter`、猎手的 `hunter`，跟着存档走）。持有方（开场事件、猎手）也走这里
 func set_pending(node: MapNode, def: EventDef, type: StringName, extra: Dictionary = {}) -> void:
-	def = resource_variant(node, def)     # 456
+	def = LookTwo.variant(self, node, resource_variant(node, def))     # 456 / TECH-TREE-02
 	pending = {"node": node.id, "event": String(def.id), "type": String(type)}
 	pending.merge(extra)
 	EventRewards.freeze_all(_event_ctx(node), def)     # 事件方案 2026-11-11：池奖励这时就抽好、冻结，预览和结算读同一份
@@ -356,6 +446,8 @@ func def_by_id(id: StringName) -> EventDef:
 	var def: EventDef = event_defs.get(id, null)
 	if def == null and not extra_defs.has(id) and String(id).contains(RESOURCE_SUFFIX):
 		_resource_def(id)     # 456：资源点拆过选项的那份，读档回来按 id 现合成
+	elif def == null and not extra_defs.has(id) and String(id).contains(LookTwo.SUFFIX):
+		LookTwo.build(self, id)     # TECH-TREE-02：同上
 	return def if def != null else extra_defs.get(id, null)
 
 
@@ -373,6 +465,31 @@ func option_state(i: int) -> Dictionary:
 	return {"ok": why == "", "why": why}
 
 
+## BELL-01：选第 i 项要在原地花几点时间。会免掉这份时间的效果在这里减，校钟和界面都问它
+func option_time(i: int) -> int:
+	var def := pending_event()
+	var n := 0
+	if def != null and i >= 0 and i < def.options.size():
+		for o in (def.options[i] as EventOption).outcomes:
+			if o is PassTime:
+				n += maxi(0, (o as PassTime).actions)
+	return _sooner(pending_node(), n) if n > 1 and _searches(def.options[i] as EventOption) else n
+
+
+static func _searches(option: EventOption) -> bool:
+	return option.outcomes.any(func(o: Variant) -> bool: return o is OpenSearch)
+
+
+## STAR-LINES-02：搜索花 [param n] 点，星轨替它省几点，最少还花 1 点
+func _sooner(node: MapNode, n: int) -> int:
+	return maxi(1, n - hooks.search_sooner(node)) if n > 1 else n
+
+
+## BELL-01：第 i 项的时间为什么不能先欠着（空串 = 能）
+func owe_refusal(i: int) -> String:
+	return hooks.owe_refusal(pending_node(), option_time(i)) if int(pending.get("hunter", -1)) < 0 else UiText.t("bell.no")
+
+
 ## 303：第 i 个选项文字里要看一局才知道的占位符 —— `{lose_name}`（会被拿走的那一件，[method LoseItem.preview]）
 func option_params(i: int) -> Dictionary:
 	var def := pending_event()
@@ -386,19 +503,30 @@ func option_params(i: int) -> Dictionary:
 			var inst := (o as LoseItem).preview(ctx)
 			# 303 复测：一件都拿不走时选项是灰的，也别露出占位符
 			out["lose_name"] = TextTemplate.render("{item:%s}" % inst.def.id, {"_items": items}) if inst != null else UiText.t("event.lose_none")
+		if o is MendPlace:
+			out["mend_deal"] = MendedPlaces.deal_text(ctx)
+	if searches_free(def.options[i] as EventOption):
+		out["pass_time_actions"] = 0     # DISH-01：选项上写的就是这次真花的
+	elif _searches(def.options[i] as EventOption) and hooks.search_sooner(node) > 0:
+		out["pass_time_actions"] = option_time(i)     # STAR-LINES-02
 	return out
 
 
+## DISH-01：选这个会搜索，而且这一次不花时间
+func searches_free(option: EventOption) -> bool:
+	return _searches(option) and hooks.free_search()
+
+
 ## 玩家选了第 i 个选项：条件过了就依次执行后果，然后按旗子往下走（接下一个事件 / 开搜索 / 开店 / 开战 / 点用过）。
-## 返回 false = 没有待选的事件、选项不存在、条件没过
-func choose(i: int) -> bool:
+## [param owe] = 用校钟把这一项的时间先欠着（BELL-01）。返回 false = 没有待选的事件、选项不存在、条件没过、欠不了
+func choose(i: int, owe: bool = false) -> bool:
 	var def := pending_event()
 	var node := pending_node()
 	if def == null or node == null or i < 0 or i >= def.options.size():
 		return false
 	var option := def.options[i] as EventOption
 	var ctx := _event_ctx(node)
-	if option.locked_reason(ctx) != "":
+	if option.locked_reason(ctx) != "" or (owe and owe_refusal(i) != ""):
 		return false
 	var type := StringName(String(pending.get("type", String(node.type))))
 	var hunter_uid := int(pending.get("hunter", -1))
@@ -432,7 +560,19 @@ func choose(i: int) -> bool:
 		node.content["resolved_type"] = String(ctx.new_type)
 		type = ctx.new_type
 		type_changed.emit(node, type)
+	if ctx.open_search and ctx.wait_actions > 0 and hooks.free_search(true):
+		ctx.wait_actions = 0     # DISH-01 发条糖
+	elif ctx.open_search:
+		ctx.wait_actions = _sooner(node, ctx.wait_actions)
+	if owe and ctx.wait_actions > 0 and hooks.owe_time(node, ctx.wait_actions):     # BELL-01：钟不走，侵蚀和猎手也不动
+		ctx.owed_actions = ctx.wait_actions
+		ctx.wait_actions = 0
 	event_resolved.emit(node, StringName(option.label_for()), ctx.detail())
+	return _wait_then(node, type, ctx, fled, search_stage, saved_encounter)
+
+
+## 原地耗时，再做选项剩下的事
+func _wait_then(node: MapNode, type: StringName, ctx: EventContext, fled := false, search_stage := false, saved_encounter := {}) -> bool:
 	# 8-3：原地耗时：计数、侵蚀推进、站的这个点照结算 —— 可能把体力耗光，所以在判战败之前
 	if ctx.wait_actions > 0 and travel != null:
 		travel.wait(ctx.wait_actions, &"event")
@@ -457,6 +597,11 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 			_finish_search(node, current_search, &"slipped")
 		_visited(node)
 		return true
+	# TECH-TREE-02：看两份不花时间，看完回到同一屏挑
+	if ctx.look_two != &"":
+		hooks.look_two(node)
+		set_pending(node, def_by_id(ctx.look_two), type, {"search_stage": true} if search_stage else {})
+		return true
 	# 084：搜索循环里的「离开 / 搜完了」：没选再搜就是走，会话结束、收获交出去（_close_search 标用过）
 	if search_stage and not ctx.open_search and current_search != null and current_search.active:
 		current_search.leave()
@@ -475,7 +620,7 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		var closed := hooks.extract_closed(node)
 		if not closed:
 			node.content["revisit_event"] = true
-		var why := UiText.t("notice.extract_closed") if closed else UiText.t("node.extract_unaffordable") % CoinShort.coin(PaidExtracts.fee_of(node))
+		var why := UiText.t("notice.extract_closed") if closed else UiText.t("hull.ladder_out") if hooks.extract_out_of_reach(node) else UiText.t("node.extract_unaffordable") % CoinShort.coin(extract_fee(node))
 		event_resolved.emit(node, StringName(UiText.t("node.short.extract")), {"log": [why]})
 		return true
 	# 287：撤离点上选了「托付」：开托付屏，点不算用过（关了站着点 / 走开回来都再弹撤离）
@@ -483,9 +628,24 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		node.content["revisit_event"] = true
 		safe_opened.emit(node)
 		return true
+	# HANDS-01：摆小板子，没摆成不算用过
+	if ctx.open_hands:
+		node.content["revisit_event"] = true
+		hands_opened.emit(node)
+		return true
+	if ctx.open_buckets:     # NIGHT-EVENT-01：同上
+		node.content["revisit_event"] = true
+		buckets_opened.emit(node)
+		return true
+	if ctx.open_stall >= 0:
+		_open_stall(node, ctx.open_stall)
+		return true
 	# 作者 2026-10-12：先回地图 —— 不标用过，记一笔，回到这个点时再弹同一个事件（[method RunState._arrived_again]）
 	if ctx.revisit:
 		node.content["revisit_event"] = true
+		return true
+	if ctx.start_over:     # FELL-01
+		handle(node)
 		return true
 	if ctx.next_event != &"":
 		var next: EventDef = def_by_id(ctx.next_event)
@@ -507,6 +667,9 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		else:
 			var fight_type := type if type in [&"battle", &"elite", &"core"] else &"battle"
 			var content := node.content if EnemyKit.has_enemy(node.content) else _enemy_for(node, &"battle", _rng_for(node, "event_enemy"))
+			if ctx.battle_prize >= 0:
+				content = content.duplicate(true)
+				content[PRIZE_KEY] = ctx.battle_prize
 			_battle_at(node, fight_type, content, "node")
 	elif ctx.proceed:
 		_proceed(node, type)
@@ -532,14 +695,46 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 	return true
 
 
+## HANDS-01：[param table] 摆成了，收工。[param picks] 见 [method HandsTable.pay]。没摆成返回 false，什么也不动
+func finish_hands(table: HandsTable, picks: Array = []) -> bool:
+	if over or table == null or travel == null or table.node.id != travel.current_id:
+		return false
+	var ctx := _event_ctx(table.node)
+	if not table.pay(ctx, picks):
+		return false
+	var def := def_by_id(table.kind)
+	event_resolved.emit(table.node, StringName(def.title_for() if def != null else ""), ctx.detail())
+	_visited(table.node)
+	return true
+
+
+## NIGHT-EVENT-01：桶摆好了，收工。全接住了接着挑一件。没接够返回 false，什么也不动
+func finish_buckets(node: MapNode, floor_board: GridInventory) -> bool:
+	if over or node == null or travel == null or node.id != travel.current_id or RainBuckets.caught(node, floor_board) < RainBuckets.ENOUGH:
+		return false
+	var ctx := _event_ctx(node)
+	var coins := ChangeMoney.new()
+	coins.amount = RainBuckets.COINS
+	coins.apply(ctx)
+	node.content.erase("revisit_event")
+	event_resolved.emit(node, StringName(def_by_id(SkyEvents.RAIN).title_for()), ctx.detail())
+	if RainBuckets.caught(node, floor_board) == RainBuckets.LEAKS:
+		set_pending(node, def_by_id(RainBuckets.PICK), &"event")
+	else:
+		_visited(node)
+	return true
+
+
 ## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
 const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
-	"open_altar", "open_forge"]
+	"open_altar", "open_forge", "start_over", "open_hands", "open_buckets"]
 
 
 func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:
 	var d := {"node": node.id, "type": String(type), "fled": fled, "search_stage": search_stage,
 		"next_event": String(ctx.next_event), "teleport_to": ctx.teleport_to, "teleport_cost": ctx.teleport_cost}
+	if ctx.battle_prize >= 0:
+		d[PRIZE_KEY] = ctx.battle_prize
 	for f in HELD_FLAGS:
 		if bool(ctx.get(f)):
 			d[f] = true
@@ -567,6 +762,7 @@ func resume_held_option() -> bool:
 	ctx.next_event = StringName(String(held.get("next_event", "")))
 	ctx.teleport_to = int(held.get("teleport_to", -1))
 	ctx.teleport_cost = int(held.get("teleport_cost", 0))
+	ctx.battle_prize = int(held.get(PRIZE_KEY, -1))
 	var enc: Dictionary = held.get("encounter", {}) if held.get("encounter", {}) is Dictionary else {}
 	return _after_option(node, StringName(String(held.get("type", ""))), ctx, bool(held.get("fled", false)),
 		bool(held.get("search_stage", false)), enc)
@@ -618,10 +814,17 @@ static func effective_type(node: MapNode) -> StringName:
 	return StringName(resolved) if resolved != "" else node.type
 
 
+## BAG-FIELD-01：地图上该按什么类型画、写 —— 折页图囊看清了的随机点按看到的类别，别的同 [method effective_type]
+static func shown_type(node: MapNode) -> StringName:
+	if bool(node.content.get("seen_ahead", false)) and node.content.has(PEEKED):
+		return StringName(String(node.content[PEEKED]))
+	return effective_type(node)
+
+
 #region 战前准备（084）
 ## 节点上的一场：开着 [member pause_before_battle] 就先停下等玩家，否则立刻打。打完（或根本没有敌人）按 [param kind] 收尾
-func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: String, loss_cost: int = LOSS_DEFAULT) -> void:
-	EnemyKit.stamp_hp(content, enemy_hp_mult * (boss_hp_mult if type == &"core" else 1.0))
+func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: String, loss_cost: int = LOSS_DEFAULT, hp_mult: float = 1.0) -> void:
+	EnemyKit.stamp_hp(content, hp_mult * enemy_hp_mult * (boss_hp_mult if type == &"core" else battle_hp_mult if type == &"battle" else 1.0))
 	EnemyKit.stamp_stamina(content, enemy_stamina_mult)     # 454
 	if type == &"core":
 		EnemyKit.stamp_speed(content, boss_speed_mult)     # 360 A6
@@ -631,7 +834,7 @@ func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: Stri
 		pending_battle = {"node": node.id, "type": String(type), "content": content.duplicate(true), "kind": kind, "loss_cost": loss_cost}
 		battle_pending.emit(node, type, content)
 		return
-	var won := _fight(node, type, content, null, loss_cost)
+	var won := _fight(node, type, content, null, loss_cost, kind == "node")
 	_after_battle(node, kind, won)
 
 
@@ -639,13 +842,21 @@ func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: Stri
 func _can_fight(content: Dictionary) -> bool:
 	if content.is_empty() or not hooks.has(&"player_spec"):
 		return false
-	return EnemyKit.spec_of(content, enemies, pool, items) != null
+	return EnemyKit.spec_of(content, enemies, pool, items, true) != null     # QA-Enemy-Preview-UID r2：只问打不打得起来，不占正式编号
 
 
 ## 打完这一场接着做的事：节点的战斗把点标用过。搜索遭遇（091，作者定）：**打赢了会话接着开、还能再搜** ——
 ## 回到「再搜 / 走」那一屏（搜满了是「搜完了」）；**打输了不扣体力**（这一场写了无代价），但会话收掉、收获交出去、
 ## 这个点用过、「余波」事件说一声不能再搜。整场战斗都包在事件里：遇敌事件 → 迎战 → 回放 → 战利品 → 回到搜索的事件屏
 func _after_battle(node: MapNode, kind: String, won: bool) -> void:
+	if kind == BELL_FIGHT:     # CHEST-01：铃招来的那一场打完，箱子还在、铃不再响：打赢了接着开，没赢回来再开
+		if won:
+			offer_chest(node)
+		return
+	if kind == AMBUSH_FIGHT:     # AREA-01：打完接着看这一摊
+		if not over:
+			hooks.lantern_arrive(node, true)
+		return
 	if kind == "search" and current_search != null:
 		var session := current_search
 		if won and not over:
@@ -657,8 +868,11 @@ func _after_battle(node: MapNode, kind: String, won: bool) -> void:
 				search_shown.emit(node, session)
 			return
 		_finish_search(node, session, &"encounter")
+	if kind == PuzzleSpot.DEN and won:
+		_spot_won(node)
+		return
 	_visited(node)
-	if kind == "search" and not over:
+	if kind in ["search", PuzzleSpot.DEN] and not over:
 		# 084：搜索点被余波摧毁，不能再搜 —— 配了就说一声
 		var def := _search_event(node, null, "destroyed")
 		if def != null:
@@ -670,14 +884,43 @@ func pending_battle_node() -> MapNode:
 	return graph.get_node(int(pending_battle["node"])) if not pending_battle.is_empty() and graph != null and graph.has_node(int(pending_battle["node"])) else null
 
 
-## 等着开打的对手的战斗单位（战前准备屏的读数；和真打出来的是同一份编译）
+## 等着开打的对手的战斗单位（战前准备屏的读数；和真打出来的是同一份编译；只读预览编号，不占正式物品编号）
 func pending_battle_spec() -> CombatantSpec:
-	return EnemyKit.spec_of(pending_battle.get("content", {}), enemies, pool, items) if not pending_battle.is_empty() else null
+	var spec := EnemyKit.spec_of(hooks.enemy_content(pending_battle.get("content", {})), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
+	ColossusWeigh.weigh(spec, hooks.load_level())     # MAP04-C：战前读数按此刻负重称，和开战那一下同一个函数
+	hooks.prepare_foe(spec)     # HUNTER-02
+	if spec != null and spec.snatcher:
+		spec.snatch_aim = hooks.snatch_aim()     # RIDGE-BOSS-02
+	return spec
 
 
-## 等着开打的对手的棋盘（战前准备屏画它）
+## RIDGE-BOSS-03：对手是喊山的人时，照此刻的背包打头十秒，抄下出手和回声（[method ValleyEcho.preview]）；种子和真打那一场同一个。别的对手 = 空
+func echo_preview(spec: CombatantSpec) -> Dictionary:
+	var node := pending_battle_node()
+	if node == null or spec == null or spec.trick != &"valley_echo" or not hooks.has(&"preview_spec"):
+		return {}
+	return ValleyEcho.preview(hooks.preview_spec(), spec, _rng_for(node, "battle"))
+
+
+## HOUR-BOSS-03：对手是少掉的一小时时，照此刻的背包数每件武器头两圈各出手几次（[method MissingHour.preview]）。别的对手 = 空
+func hour_preview(spec: CombatantSpec) -> Dictionary:
+	var node := pending_battle_node()
+	if node == null or spec == null or spec.trick != MissingHour.ID or not hooks.has(&"preview_spec"):
+		return {}
+	return MissingHour.preview(hooks.preview_spec(), pending_battle_spec(), _rng_for(node, "battle"))
+
+
+## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
 func pending_battle_board() -> GridInventory:
-	return EnemyKit.board_of(pending_battle.get("content", {}), items) if not pending_battle.is_empty() and items != null else null
+	if pending_battle.is_empty() or items == null:
+		return null
+	var content := hooks.enemy_content(pending_battle.get("content", {}))
+	var out := EnemyKit.board_of(content, items, true, true)     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
+	var def := enemies.enemy(StringName(String(content.get("enemy", "")))) if enemies != null else null
+	out.set_meta(EnemyKit.HIT_META, EnemyKit.own_hit(def, content) * float(content.get(EnemyKit.DMG_MULT, 1.0)))
+	if def != null:
+		out.set_meta(EnemyKit.FOE_META, def)
+	return out
 
 
 ## 玩家在战前准备屏按了「开战」：真打，然后按 kind 收尾。没有等着的一场返回 false
@@ -690,8 +933,10 @@ func start_pending_battle() -> bool:
 	var content: Dictionary = pending_battle.get("content", {})
 	var kind := String(pending_battle.get("kind", "node"))
 	var loss_cost := int(pending_battle.get("loss_cost", LOSS_DEFAULT))
+	hooks.fight_span(true)
 	pending_battle = {}
-	var won := _fight(node, type, content, null, loss_cost)
+	var won := _fight(node, type, content, null, loss_cost, kind == "node")
+	hooks.fight_span(false)
 	_after_battle(node, kind, won)
 	return true
 #endregion
@@ -706,13 +951,14 @@ func smite_pending_battle() -> bool:
 	var content: Dictionary = pending_battle.get("content", {})
 	var kind := String(pending_battle.get("kind", "node"))
 	pending_battle = {}
-	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
+	var fought := hooks.enemy_content(content)     # ELITE-01
+	var enemy := EnemyKit.spec_of(fought, enemies, pool, items) if not content.is_empty() else null
 	var me: CombatantSpec = hooks.player_spec()
 	var result := BattleResult.new()
 	result.winner = 0
-	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type), "smite": true}     # 148：秒杀不算打了一场（魔晶石不耗）
+	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": fought, "type": String(type), "smite": true}     # 148：秒杀不算打了一场（魔晶石不耗）
 	battle_finished.emit(node, result, true)
-	_settle_won(node, type, content)
+	_settle_won(node, type, content, null, kind == "node")
 	_after_battle(node, kind, true)
 	return true
 
@@ -721,9 +967,12 @@ func smite_pending_battle() -> bool:
 func _pay_battle_reward(node: MapNode, content: Dictionary) -> void:
 	if wallet == null or economy == null:
 		return
-	var amount := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
-	amount = int(roundf(float(amount) * hooks.run_context().battle_reward_mult))
-	wallet.earn(amount, &"battle")
+	var base := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
+	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult)) + TollKeeper.extra_of(content)     # ELITE-02
+	var before := wallet.balance
+	var got := wallet.earn(amount, &"battle")
+	battle_paid.emit(node, {"receipt": String(last_battle.get("receipt", "")), "base": base, "merit": amount, "before": before, "got": got,
+		"after": before + got})     # P07-L1-15：钱包的返回值才是实收；QA-Battle-Receipt：带上这一场的结算身份
 	rewarded.emit(node, amount)
 
 
@@ -737,8 +986,11 @@ func skip_pending_battle() -> bool:
 	pending_battle = {}
 	if kind == "search" and current_search != null:
 		_finish_search(node, current_search, &"slipped")
-	_visited(node)
+	if kind not in [BELL_FIGHT, AMBUSH_FIGHT]:     # CHEST-01：躲开的是铃招来的人，箱子还在
+		_visited(node)
 	battle_skipped.emit(node)
+	if kind == AMBUSH_FIGHT:
+		hooks.lantern_arrive(node, true)
 	return true
 
 
@@ -768,6 +1020,47 @@ func retreat_pending_battle() -> bool:
 		intent = MoveIntent.teleport(node.id, back, 1)     # 来的那条路不能从这头走（单向边、传送进来的）：照样退、照算一步
 	battle_retreated.emit(node)
 	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
+
+
+## ESCAPE-BAG-01：扔掉逃生袋退出地图上这一场 —— 敌人留在原地、点不算用过，人退到 [param to]，不花时间（猎手照样得一个回合）
+func slip_back(to: int) -> bool:
+	var node := pending_battle_node()
+	if node == null or graph == null or not graph.has_node(to):
+		return false
+	pending_battle = {}
+	battle_retreated.emit(node)
+	var intent := MoveIntent.teleport(node.id, to, 0)
+	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
+
+
+## ESCAPE-BAG-01：等着选的这个事件是被缠上的一场（搜索遭遇、伏击：选项里有「逃跑」）吗
+func can_slip_event() -> bool:
+	var def := pending_event()
+	return def != null and pending_node() != null and int(pending.get("hunter", -1)) < 0 \
+		and def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is FleeEncounter))
+
+
+## ESCAPE-BAG-01：扔掉逃生袋脱身 —— 和「逃跑」掷成了同一条路（点算用过、没有战利品，搜索已经到手的照交），不掷、不扣体力
+func slip_event() -> bool:
+	if not can_slip_event():
+		return false
+	var node := pending_node()
+	var type := StringName(String(pending.get("type", String(node.type))))
+	pending = {}
+	return _after_option(node, type, _event_ctx(node), true, false, {})
+
+
+## P07-L1-16：脱身后还站在固定战点上，主动「再次挑战」—— 同一个敌人（点的内容不变）再等着开打一次，发 [signal battle_pending]。
+## 不算进点（不重发到达、不走一步）。点用过了、不是普通 / 精英战点、人不在这个点上、已经有等着的一场返回 false
+func rechallenge(node: MapNode) -> bool:
+	if node == null or node.is_visited() or not pending_battle.is_empty() or travel == null or travel.current_id != node.id:
+		return false
+	var type := effective_type(node)
+	if not type in [&"battle", &"elite"]:
+		return false
+	last_handled_id = node.id
+	_battle_at(node, type, node.content, "node")
+	return not pending_battle.is_empty()
 
 
 ## 248：被缠上了逃跑的成功率 —— 节点规则 `flee.chance` + buff 的逃跑加成，夹在 0～1
@@ -872,16 +1165,29 @@ func _bless_rolled(node: MapNode, rolled: Dictionary) -> void:
 		return
 	# 309（v5.85 体验 E01）：节点写死的必掉（`guaranteed_drops`，序章的教学供给）原样给，不换赐福版 ——
 	# 换成赐福匕首就和后面教的配方对不上了。随机掉的照旧按概率换
+	var sources: Array = rolled.get("core_sources", [])
+	var tracing := rolled.has("core_sources")
 	var keep: Array[StringName] = []
 	var rest: Array[StringName] = dropped.duplicate()
 	for raw in node.content.get("guaranteed_drops", []) if node != null else []:
 		var gid := StringName(String(raw))
 		if rest.has(gid):
+			if tracing:
+				sources.remove_at(rest.find(gid))
 			rest.erase(gid)
 			keep.append(gid)
 	var out: Array[StringName] = []
 	if not rest.is_empty():
 		out.assign(hooks.bless_substitute(rest, drop_rule.bless_chance, drop_rule.bless_chance_active, _rng_for(node, "bless")))
+	if tracing:
+		if rest.size() != out.size():
+			rolled.erase("core_sources")
+		else:
+			for i in out.size():
+				if out[i] != rest[i]:
+					sources[i] = {}
+			for ignored in keep:
+				sources.append({})
 	out.append_array(keep)     # 必掉的本来就排在最后（[method DropResolver.roll]）
 	rolled["dropped"] = out
 
@@ -894,10 +1200,17 @@ func _strip_faith(rolled: Dictionary) -> void:
 		if not rolled.has(key):
 			continue
 		var kept: Array[StringName] = []
-		for id in rolled.get(key, []):
+		var tracking: bool = key == "dropped" and rolled.has("core_sources")
+		var sources: Array[Dictionary] = []
+		for i in rolled[key].size():
+			var id: Variant = rolled[key][i]
 			var d := items.get_def(StringName(String(id)))
 			if d == null or not d.has_faith():
 				kept.append(StringName(String(id)))
+				if tracking:
+					sources.append(rolled.core_sources[i])
+		if tracking:
+			rolled.core_sources = sources
 		rolled[key] = kept
 
 
@@ -918,31 +1231,86 @@ func loss_cost_for(type: StringName, content: Dictionary, loss_cost: int = LOSS_
 	return rules.loss_cost_of(type) if rules != null else 1
 
 
-func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT) -> bool:
-	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
+## GLOVE-01：眼前（或正在编的）这一场是不是走进战斗点的那一场 —— 搜索遭遇、伏击、猎手的不算
+## TERRAIN-01：战前和开战那一刻脚下的地形；不在打 = 空
+func terrain_now() -> Dictionary:
+	return fight_terrain if not fight_terrain.is_empty() else Terrain.of(pending_battle.get("content", {}))
+
+
+func at_battle_node() -> bool:
+	return node_fight or (not pending_battle.is_empty() and String(pending_battle.get("kind", "node")) == "node")
+
+
+var node_fight := false
+## P07-L1-08：正在开战的那个点（只在 [method _fight] 调开战钩子的那一刻有值）
+var fight_node: MapNode = null
+## FELL-01：正在开战的对手是谁（同上，只在那一刻有值）
+var fight_enemy: StringName = &""
+## TRANSFORM-01：正在开战的对手 id（同上，只在编译我方的那一刻有值）
+var fight_foe := ""
+## TERRAIN-01：正在开战的这一场在什么地形上（同上，到开战钩子跑完为止）
+var fight_terrain: Dictionary = {}
+
+
+func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
+	var fought := hooks.enemy_content(content)     # ELITE-01：这一场的配装副本；掉落、求饶照旧认原内容
+	var enemy := EnemyKit.spec_of(fought, enemies, pool, items) if not content.is_empty() else null
+	ColossusWeigh.weigh(enemy, hooks.load_level())     # MAP04-C：开战那一刻称包
+	hooks.prepare_foe(enemy)     # HUNTER-02
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
-	var me: CombatantSpec = hooks.player_spec()
+	node_fight = from_node
+	fight_foe = String(content.get("enemy", ""))
+	fight_terrain = Terrain.of(content)
+	var me: CombatantSpec = hooks.battle_player_spec()
+	node_fight = false
+	fight_foe = ""
+	fight_enemy = StringName(String(content.get("enemy", "")))     # FELL-01
+	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
+	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件
+		me.snatch_plan = hooks.snatch_plan()
+	if enemy.trick == BagCatalog.ID:
+		me.catalog_plan = hooks.catalog_plan()     # RUINS-BOSS-03
+	if enemy.snares:     # MAP06-D：枝条缠哪把，和战前标的同一个函数
+		me.snare_target = hooks.snare_target(me)
+	core_rows = LayoutBook.rows_of(me.board) if type == &"core" else ([] as Array[Dictionary])     # BOOK-01
 	hooks.before_battle(me, enemy, type)
+	hooks.fight_stake(me, loss_cost_for(type, content, loss_cost))
+	fight_node = null
+	fight_enemy = &""
+	fight_terrain = {}
 	var limit := rules.battle_time_limit if rules != null else BattleSim.DEFAULT_TIME_LIMIT
 	var rng := _rng_for(node, "battle")
 	var rng_seed := rng.seed
 	var before := state_brief()     # 平衡检测方案 §8.2：战前的体力、钱、件数、步数（回放屏离开时再记一份战后的）
 	var trace: BattleTrace = BattleTrace.new() if not trace_info.is_empty() and BattleArchive.enabled else null
 	var overtime := rules.overtime if rules != null else null
-	var diag: BattleDiagPack = _diag_capture(me, enemy, rng, limit, overtime, node, content, type) if BattleDiagnostics.on() else null
+	var diag: BattleDiagPack = _diag_capture(me, enemy, rng, limit, overtime, node, fought, type) if BattleDiagnostics.on() else null
 	var result := BattleSim.run(me, enemy, rng, limit, overtime, trace)
+	hooks.fight_settled(result)
 	if trace != null:
-		_write_trace(trace, result, node, content, me, enemy, limit, rng_seed)
+		_write_trace(trace, result, node, fought, me, enemy, limit, rng_seed)
 	if diag != null:
 		diag.expected = BattleDiagPack.summary(result)
+		diag.learn(me, enemy)
 		BattleDiagnostics.write(diag, BattleDiagnostics.stem_of(diag.meta))
+	for fighter: CombatantSpec in [me, enemy]:
+		if fighter.throws != null:
+			fighter.throws.close()     # THROW-01
 	var won := result.winner == 0
-	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type),
-		"battle_id": battle_id_of(rng_seed), "before": before}
+	if not race_cargo.is_empty():
+		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
+		race_wounded = ratio != null and ratio > 0 and ratio <= 0.5
+	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": fought, "type": String(type),
+		"battle_id": battle_id_of(rng_seed), "before": before, "rng_seed": rng_seed}
 	battle_finished.emit(node, result, won)
+	FoePrepare.settle_coins(wallet, enemy, result, won)     # RUINS-FOE-01
 	if won:
-		_settle_won(node, type, content, loot_ctx)
+		_settle_won(node, type, content, loot_ctx, from_node)
+		if result.borrowed and vitality != null:     # UNIQUE-02【借命灯】：赢是赢了，欠的一点体力现在还
+			vitality.spend(1, RuleBreakers.FLAME)
+			if vitality.is_depleted():
+				_defeat(&"vitality_depleted")
 	else:
 		var cost := loss_cost_for(type, content, loss_cost)
 		if cost == LOSS_DEATH:
@@ -956,7 +1324,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 				losses_forgiven += 1
 			else:
 				# 149：科技「不屈」少扣几点，最少还是扣一点
-				vitality.spend(maxi(1, cost - hooks.run_context().loss_discount), &"battle_lost")
+				vitality.spend(hooks.spare_loss(maxi(1, cost - hooks.run_context().loss_discount)), &"battle_lost")
 			if vitality.is_depleted():
 				_defeat(&"vitality_depleted")
 		# cost == 0：这一场写了无代价
@@ -1029,13 +1397,14 @@ func ransom_weight(coins: int, given: Array) -> int:
 
 ## 成交：从钱包拿 [param coins]，[param given] 里的道具归对方（调用方已经从包里拿出来放在托盘上，成交后丢掉），体力不扣。
 ## 不够开价、钱不够、没有等着的：返回原因，什么都不动
-func pay_ransom(coins: int, given: Array = []) -> String:
+## P07-L1-04：[param credit] = 安德烈乌斯的谈判 / 讨个价在左盘上多抵的（[method P07FaithlessRun.plan] 算好；不找零）
+func pay_ransom(coins: int, given: Array = [], credit: int = 0) -> String:
 	if pending_ransom.is_empty():
 		return UiText.t("ransom.none")
 	coins = maxi(0, coins)
 	if wallet == null or not wallet.can_afford(coins):
 		return UiText.t("ransom.short")
-	if ransom_weight(coins, given) < int(pending_ransom.get("price", 0)):
+	if ransom_weight(coins, given) + maxi(0, credit) < int(pending_ransom.get("price", 0)):
 		return UiText.t("ransom.short")
 	var node := ransom_node()
 	if coins > 0:
@@ -1060,7 +1429,7 @@ func refuse_ransom() -> bool:
 			if StringName(String((part as Dictionary).get("type", ""))) == FLEE:
 				vitality.spend(cost, &"flee")     # 逃跑失败那几点原样扣
 			else:
-				vitality.spend(maxi(1, cost - hooks.run_context().loss_discount), &"battle_lost")
+				vitality.spend(hooks.spare_loss(maxi(1, cost - hooks.run_context().loss_discount)), &"battle_lost")
 		if vitality.is_depleted():
 			_defeat(defeat)
 	ransom_settled.emit(node, false)
@@ -1070,33 +1439,129 @@ func refuse_ransom() -> bool:
 
 ## 打赢了之后（节点的一场、搜索遭遇、猎手、秒杀都走这里）：掉落 → 赐福替换 → 尸体容器交出去 → 进账 → 核心点的 BOSS 倒下。
 ## [param loot_ctx] 没给就问 hook（猎手系统给自己的那份）
-func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null) -> void:
+func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, from_node: bool = false) -> void:
 	var ctx := loot_ctx if loot_ctx != null else _loot_ctx()
 	# 087：核心点的 BOSS 保底一件金色（DropRule.boss_rarity）
-	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type)) \
-		if drop_rule != null else {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName]}
-	hooks.red_drop(node, content, rolled)     # 281
-	# 413（作者 11-28）：精英 / 首领多给的那一件自带（原来要点科技），随机数另起一条（不挪别的掉落）。
-	# 精英留宝箱的，这一件放进宝箱；首领（和不留宝箱的精英）直接进战利品
+	var reward: Dictionary = last_battle.get("core_reward", {})
+	last_battle.erase("core_reward")
+	var eligible: bool = from_node and type == &"core" and not reward.is_empty() and not reward.spent and reward.node == node.id and reward.enemy == content.get("enemy")
+	if eligible:
+		reward.spent = true
+	var rolled := won_rolled(node, type, content, ctx, reward if eligible else {})
+	if hooks.run_context().beast_spoils and Weather.herd_drop(content, enemies, items) != &"":
+		counted.emit(Sides.BEAST_TALLY, 1)     # DISPUTE-01：一局只算头两场
+	var decision: Dictionary = rolled.get(CORE_DECISION, {})
+	rolled.erase(CORE_DECISION)
 	var bonus := bounty_drop(node, type)
 	var bonus_in_chest := bonus != &"" and _gets_elite_chest(node, type, ctx)
-	if bonus != &"" and not bonus_in_chest:
-		(rolled["treasure"] as Array).append(bonus)
-		rolled["bounty"] = [bonus]
 	if type == &"core" and boss_ticket != &"" and items != null and items.get_def(boss_ticket) != null:     # 285：核心 BOSS 必掉一张券
 		counted.emit(TICKET_TALLY + String(boss_ticket), 1)     # 作者 11-28 选 B：直接进券夹，不进尸体，死了也不丢
 		ticket_won.emit(node, boss_ticket)
-	_guard_won(node, content, rolled)     # 360 A12
-	_bless_rolled(node, rolled)
-	if not faith_enabled:
-		_strip_faith(rolled)
-	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
-	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
-	loot_ready.emit(node, DropResolver.corpse_of(content, rolled, items))
+	if node != null and bool(content.get(DifficultyMap.GUARD_KEY, false)):
+		DifficultyMap.guard_down(graph, node.id)     # 360 A12：首领的增援撤掉（失效版已在 won_rolled 里）
+	var corpse := CoreRewards.pack(content, rolled, items, decision)
+	if eligible:
+		reward.result = decision
+		last_battle["core_reward_settled"] = true
+	corpse = hooks.won_corpse(node, corpse)     # P07-L1-17：偷过的敌人 = 原批次去掉已偷走的
+	if from_node and type == &"battle" and content.get("enemy") == node.content.get("enemy"):
+		DisasterEve.pay(node, travel, items, corpse)
+	if type == &"hunter" and not race_cargo.is_empty() and SupplyRace.defeat(race_cargo):
+		SupplyRace.add_to(corpse,items,race_cargo)
+	loot_ready.emit(node, corpse)
 	_leave_elite_chest(node, type, content, ctx, bonus if bonus_in_chest else &"")     # 404：战利品屏之后接宝箱
 	_pay_battle_reward(node, content)
 	if type == &"core":
 		boss_defeated.emit(node)
+
+
+## [method won_rolled] 把核心奖励的裁定放在这个键里交回（[method _settle_won] 取走，不进尸体）
+const CORE_DECISION := "_core_decision"
+## MAP07-F：事件里开的这一场，打赢另给一件搜索物，记的是保底稀有度（[member StartBattle.prize_rarity]）
+const PRIZE_KEY := "event_prize"
+
+
+## 打赢 [param node] 这一场尸体里会有的东西（只算，不发信号、不动地图）：掉落、劣化版（281）、精英与首领多给的那一件（不进宝箱的）、守卫的失效版、
+## 赐福替换、无信仰剔除、装包。每一步用这个点自己的随机流，同一时刻算几次都一样。P07-L1-17 偷取前锁定原批次用它。
+## [param reward] 非空 = 这一场领核心奖励（只由 [method _settle_won] 传；裁定放在 [constant CORE_DECISION]）
+func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootContext = null, reward: Dictionary = {}) -> Dictionary:
+	if ctx == null:
+		ctx = _loot_ctx()
+	var eligible := not reward.is_empty()
+	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type), eligible) \
+		if drop_rule != null else {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName]}
+	var before_red: Array = rolled.dropped.duplicate() if eligible else []
+	hooks.red_drop(node, content, rolled)
+	if rolled.has("core_sources"):
+		CoreRewards.align(rolled, before_red)     # 281
+	# 413（作者 11-28）：精英 / 首领多给的那一件自带（原来要点科技），随机数另起一条（不挪别的掉落）。
+	# 精英留宝箱的，这一件放进宝箱；首领（和不留宝箱的精英）直接进战利品
+	var bonus := bounty_drop(node, type)
+	if bonus != &"" and not _gets_elite_chest(node, type, ctx):
+		(rolled["treasure"] as Array).append(bonus)
+		rolled["bounty"] = [bonus]
+	if node != null:
+		_guard_spent(content, rolled)     # 360 A12
+	_bless_rolled(node, rolled)
+	if node != null and type == &"elite":     # ELITE-MOD-01：有来头的多掉一两件，随机数另起一条
+		(rolled["treasure"] as Array).append_array(EliteOrigin.extra_drops(content, rolled["dropped"], drop_rule, items, _rng_for(node, "elite_origin")))
+		var in_dark := hooks.night_more(node, content, rolled["dropped"])     # NIGHT-02
+		if in_dark != &"":
+			(rolled["treasure"] as Array).append(in_dark)
+	if node != null and node.content.has(GateCallers.MORE_KEY):     # GATE-01：老猎人说的那个多掉一件
+		var told := DropResolver.bounty_pick(drop_rule, items, &"elite", _rng_for(node, "gate_more"))
+		if told != &"":
+			(rolled["treasure"] as Array).append(told)
+	if not faith_enabled:
+		_strip_faith(rolled)
+	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落
+		(rolled["treasure"] as Array).append_array(map_drop_ids(node, type))
+	var odd := hooks.cursed(node, type) if node != null else &""     # CURSE-01
+	if odd != &"":
+		(rolled["treasure"] as Array).append(odd)
+	var prize := _event_prize(node, content)
+	if prize != &"":
+		(rolled["treasure"] as Array).append(prize)
+	var spoil := Weather.herd_drop(content, enemies, items) if hooks.run_context().herd_spoils else &""     # WEATHER-01 兽群过境
+	if spoil != &"":
+		(rolled["treasure"] as Array).append(spoil)
+	if hooks.run_context().beast_spoils:     # DISPUTE-01 给它们留着
+		var more := Weather.herd_drop(content, enemies, items)
+		if more != &"":
+			(rolled["treasure"] as Array).append(more)
+	var decision := {}
+	if eligible:
+		var level := difficulty_def.level if difficulty_def != null else 0
+		decision = CoreRewards.resolve(StringName(reward.enemy), level, reward.known, content, rolled, items, _rng_for(node, "core_reward"))
+	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
+	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
+	if eligible:
+		rolled[CORE_DECISION] = decision
+	return rolled
+
+
+## MAP07-F：事件里说好打赢另给的那一件（没说 = 空）。随机数另起一条，不挪别的掉落
+func _event_prize(node: MapNode, content: Dictionary) -> StringName:
+	if node == null or not content.has(PRIZE_KEY) or rules == null or rules.search == null or items == null:
+		return &""
+	var least := int(content[PRIZE_KEY])
+	for id in SearchSession.draw_items(rules.search, items, _depth_of(node), node.danger, _rng_for(node, PRIZE_KEY), -1, [least] as Array[int], node.produce):
+		if items.get_def(id).rarity >= least:
+			return id
+	return &""
+
+
+## UNIQUE-01：精英 / 首领这一场掷中的专属掉落
+func map_drop_ids(node: MapNode, type: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var ids: Array = map_drops.keys()
+	ids.sort()
+	for raw in ids:
+		var chance := float((map_drops[raw] as Dictionary).get(String(type), 0.0))
+		var id := StringName(String(raw))
+		if chance > 0.0 and items != null and items.get_def(id) != null and _rng_for(node, "map_drop:%s" % id).randf() < chance:
+			out.append(id)
+	return out
 
 
 ## 404（作者 11-28）：打赢精英，原地留一个精英宝箱（档 = 难度的精英稀有度，没写用掉落规则的；-1 = 不留）。
@@ -1112,9 +1577,34 @@ func _leave_elite_chest(node: MapNode, type: StringName, content: Dictionary, ct
 
 
 ## 404：这一场打完留不留精英宝箱（精英、点上还没有宝箱、有精英稀有度）
+## MOD-07：地图开关关了精英箱（map.elite_chest）。宿主在开局与读档时设；抽箱前判，难度自带的精英箱（A9 起）同样不留
+var no_elite_chest := false
+
+
 func _gets_elite_chest(node: MapNode, type: StringName, ctx: LootContext) -> bool:
-	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.chest_of(node).is_empty() \
+	if no_elite_chest:
+		return false
+	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.own_of(node).is_empty() \
 		and DropResolver.elite_rarity_of(drop_rule, ctx) >= 0
+
+
+## HUNTER-BAG-01：打赢猎手，他背着的那只箱子是几档 —— 比同档精英留下的低一级，最低 0。一档以下、难度或地图开关关了精英箱 = -1（没有）
+func foe_chest_rarity(strength: int, ctx: LootContext = null) -> int:
+	if strength < 1 or no_elite_chest or drop_rule == null or items == null:
+		return -1
+	var top := DropResolver.elite_rarity_of(drop_rule, ctx if ctx != null else _loot_ctx())
+	return maxi(0, top - 1) if top >= 0 else -1
+
+
+## 箱子留在 [param node]，必出的那一件这时定好。[param seed_] 由猎手给，同一个点来两名也不一样
+func leave_foe_chest(node: MapNode, content: Dictionary, ctx: LootContext, seed_: int) -> void:
+	var r := foe_chest_rarity(int(content.get("strength", 0)), ctx)
+	if node == null or r < 0 or over:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:prize" % seed_)
+	ChestPlacer.place_foe(node, r, chest_skin, _faith_ok(DropResolver.rarity_guarantee(r, drop_rule, items, DropResolver.carried_ids(content), rng)), seed_)
+	chest_shown.emit(node)
 
 
 ## 377：没信仰的局不出归某位神的东西 —— 是的话换成空
@@ -1133,11 +1623,17 @@ func offer_chest(node: MapNode) -> bool:
 	return true
 
 
-## 360 A12：打赢守卫 —— 首领的增援撤掉，联动道具的失效版另起一件给（一件能卖能炼的贵重品，不带战斗效果）
+## 360 A12：打赢守卫 —— 联动道具的失效版另起一件给（一件能卖能炼的贵重品，不带战斗效果）；增援撤掉在 [method _settle_won]
 func _guard_won(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 	if node == null or not bool(content.get(DifficultyMap.GUARD_KEY, false)):
 		return
 	DifficultyMap.guard_down(graph, node.id)
+	_guard_spent(content, rolled)
+
+
+func _guard_spent(content: Dictionary, rolled: Dictionary) -> void:
+	if not bool(content.get(DifficultyMap.GUARD_KEY, false)):
+		return
 	var spent := StringName(String(content.get(DifficultyMap.LINK_KEY, "")) + DifficultyMap.SPENT_SUFFIX)
 	if items != null and items.get_def(spent) != null:
 		(rolled["treasure"] as Array).append(spent)
@@ -1152,7 +1648,59 @@ static func is_regular(type: StringName) -> bool:
 func bounty_drop(node: MapNode, type: StringName) -> StringName:
 	if drop_rule == null or items == null or not type in [&"elite", &"core"]:
 		return &""
-	return DropResolver.bounty_pick(drop_rule, items, type, _rng_for(node, "bounty"))
+	return DropResolver.bounty_pick(drop_rule, items, type, _rng_for(node, "bounty"), link_depth)
+
+
+## 按这个点现在的样子造一个搜索会话（随机数、保底、产物、神赐替换、遭遇都接好），不登记、不发信号
+func _search_session(node: MapNode) -> SearchSession:
+	var search_rng := _rng_for(node, "search")
+	if resume_search_rng:
+		SearchSession.resume_rng(node, SearchSession.RNG_KEY, search_rng)     # P04-5 返修（A3）：接着这个点上次抽到的地方
+	var session := SearchSession.new(node, rules.search, items, search_rng, _loot_depth(node))
+	session.keep_rng = resume_search_rng
+	session.extra_searches = hooks.run_context().extra_searches
+	session.echo_tags = hooks.run_context().search_echo     # WEATHER-01 下雨
+	session.water_searches = hooks.water_searches(node)     # WEATHER-02 水退了
+	session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
+	session.produce = node.produce     # 267 B
+	_apply_kind(session, node)     # 267 C
+	hooks.side_search(session)     # DISPUTE-01
+	# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
+	var wr: WeakRef = weakref(session)
+	var sr := rules.search
+	var bless_rng := _rng_for(node, "bless_search")
+	var keep := resume_search_rng
+	if keep:
+		SearchSession.resume_rng(node, BLESS_RNG_KEY, bless_rng)
+	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
+		var out := hooks.bless_substitute(ids, sr.bless_chance, sr.bless_chance_active, bless_rng)     # 095
+		if keep:
+			SearchSession.keep_rng_state(node, BLESS_RNG_KEY, bless_rng)
+		return out
+	session.encounter_builder = func() -> Dictionary:
+		# 083：节点内容里写死的遭遇（教程点）优先；没有才按池现造
+		var fixed = node.content.get("encounter", null)
+		if fixed is Dictionary and EnemyKit.has_enemy(fixed):
+			return (fixed as Dictionary).duplicate(true)
+		var live := wr.get_ref() as SearchSession     # 会话自己在调，一定还活着
+		return _enemy_for(node, &"search", _rng_for(node, "ambush:%d" % (live.searches_done if live != null else 0)))
+	return session
+
+
+## COLLECTOR-04 收买情报：在 [param node] 上搜，头一次翻到的会是哪几件。全程在节点副本上算，原来的点、随机数都不动。
+## [param prepare]：`func(session)`，补上开搜索时由别处设的那几项（[method RunState.peek_search] 给）
+func peek_search(node: MapNode, prepare: Callable = Callable()) -> Array[StringName]:
+	if node == null or rules == null or rules.search == null or items == null:
+		return [] as Array[StringName]
+	return copy_session(node, prepare).peek()
+
+
+## [param node] 的副本上的一个会话：怎么抽都不动原来的点
+func copy_session(node: MapNode, prepare: Callable = Callable()) -> SearchSession:
+	var session := _search_session(MapNode.from_dict(node.to_dict().duplicate(true)))
+	if prepare.is_valid():
+		prepare.call(session)
+	return session
 
 
 ## 开搜索。[param auto] = 事件屏上选了「搜索」（084）：第一次开会话，然后**搜一次**；没遭遇就给看搜索屏，遭遇了会话自己结束、走 _close_search。
@@ -1161,36 +1709,13 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 	if rules == null or rules.search == null:
 		_visited(node)
 		return
+	if auto and PuzzleSpot.on(node):
+		_spot_go(node)
+		return
 	var session := current_search
 	if session == null or session.node != node:
-		var search_rng := _rng_for(node, "search")
-		if resume_search_rng:
-			SearchSession.resume_rng(node, SearchSession.RNG_KEY, search_rng)     # P04-5 返修（A3）：接着这个点上次抽到的地方
-		session = SearchSession.new(node, rules.search, items, search_rng, _depth_of(node))
-		session.keep_rng = resume_search_rng
-		session.extra_searches = hooks.run_context().extra_searches
-		session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
-		session.produce = node.produce     # 267 B
-		_apply_kind(session, node)     # 267 C
-		# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
-		var wr: WeakRef = weakref(session)
-		var sr := rules.search
-		var bless_rng := _rng_for(node, "bless_search")
-		var keep := resume_search_rng
-		if keep:
-			SearchSession.resume_rng(node, BLESS_RNG_KEY, bless_rng)
-		session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
-			var out := hooks.bless_substitute(ids, sr.bless_chance, sr.bless_chance_active, bless_rng)     # 095
-			if keep:
-				SearchSession.keep_rng_state(node, BLESS_RNG_KEY, bless_rng)
-			return out
-		session.encounter_builder = func() -> Dictionary:
-			# 083：节点内容里写死的遭遇（教程点）优先；没有才按池现造
-			var fixed = node.content.get("encounter", null)
-			if fixed is Dictionary and EnemyKit.has_enemy(fixed):
-				return (fixed as Dictionary).duplicate(true)
-			var live := wr.get_ref() as SearchSession     # 会话自己在调，一定还活着
-			return _enemy_for(node, &"search", _rng_for(node, "ambush:%d" % (live.searches_done if live != null else 0)))
+		session = _search_session(node)
+		var wr: WeakRef = weakref(session)     # 237：不让会话绑住自己
 		session.ended.connect(func(reason: StringName): _close_search(node, wr.get_ref() as SearchSession, reason))
 		current_search = session
 		search_opened.emit(node, session)
@@ -1205,17 +1730,21 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		search_shown.emit(node, session)
 
 
+## 关掉这一次的搜索屏以后是哪一屏；null = 关了就走
+func after_search(session: SearchSession) -> EventDef:
+	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
+		return null
+	return _search_event(session.node, session, "done" if session.is_exhausted() else "again")
+
+
 ## 玩家关闭了搜索屏（084）：回到事件屏 —— 搜满了是 done 事件，没搜满是 again 事件（再搜 / 走）。
 ## 没配事件就直接离开（收获交出去）。没有开着的会话返回 false
 func pause_search() -> bool:
 	var session := current_search
 	if session == null or not session.active:
 		return false
-	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
-		session.leave()     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
-		return true
-	var def := _search_event(session.node, session, "done" if session.is_exhausted() else "again")
-	if def == null:
+	var def := after_search(session)
+	if def == null:     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
 		session.leave()
 		return true
 	set_pending(session.node, def, &"search", {"search_stage": true})
@@ -1252,6 +1781,174 @@ func _search_event(node: MapNode, session: SearchSession, which: String) -> Even
 	return def_by_id(StringName(id)) if id != "" else null
 
 
+#region 架子、枯井、兽窝（SEARCH-01，规则在 [PuzzleSpot]）
+## 走到了，或者站着再打开
+func offer_spot(node: MapNode) -> bool:
+	if over or not PuzzleSpot.waiting(node) or rules == null or rules.search == null or items == null:
+		return false
+	last_handled_id = node.id
+	_spot_fill(node)
+	spot_shown.emit(node, &"")
+	return true
+
+
+## 第一次看见时定下架子、窝里有什么
+func _spot_fill(node: MapNode) -> void:
+	var kind := PuzzleSpot.kind_of(node)
+	var s := PuzzleSpot.state(node)
+	if kind in [PuzzleSpot.WELL, PuzzleSpot.LINE] or s.has("items"):
+		return
+	var rng := _rng_for(node, "spot_items")
+	var ids := PuzzleSpot.items_of(kind, rules.search, items, _loot_depth(node), node, SearchSession.floor_for(node, rules.search, difficulty_def), rng)
+	ids.assign(hooks.bless_substitute(ids, rules.search.bless_chance, rules.search.bless_chance_active, rng))     # 095：赐福版照换
+	s["items"] = CrystalRoll.reroll_ids(ids, items, rng).map(func(id: StringName) -> String: return String(id))
+	s["taken"] = []
+	if kind == PuzzleSpot.DEN:
+		s["foe"] = String(_den_foe(node).get("enemy", ""))
+
+
+## 架子多拿几件
+func spot_extra() -> int:
+	return hooks.run_context().extra_searches
+
+
+## 动一次手：和搜一次一样先花时间，时间里猎手追上来就先打猎手，回来接着做（[method resume_held_option]）
+func spot_act(node: MapNode, act: StringName, arg := 0) -> bool:
+	if over or node == null or not pending.is_empty() or not pending_battle.is_empty() or not pending_ransom.is_empty():
+		return false
+	if travel == null or travel.current_id != node.id or not PuzzleSpot.can_act(node, act, arg, spot_extra()):
+		return false
+	_spot_fill(node)
+	PuzzleSpot.state(node)["next"] = arg
+	var ctx := _event_ctx(node)
+	ctx.wait_actions = SPOT_ACTIONS if act != PuzzleSpot.PULL else LineTable.ACTIONS
+	if act == PuzzleSpot.PULL and LineTable.use(node):
+		end_spot(node)     # 用满了先收掉：等的时候被赶走，回来也不会当没搜过的点
+	ctx.open_search = true
+	return _wait_then(node, &"search", ctx)
+
+
+## 和搜索事件的「倒计时 −1」一样
+const SPOT_ACTIONS := 1
+
+
+func _spot_go(node: MapNode) -> void:
+	var s := PuzzleSpot.state(node)
+	if not s.has("next"):
+		return
+	var arg := int(s["next"])
+	s.erase("next")
+	if PuzzleSpot.kind_of(node) == PuzzleSpot.WELL:
+		_well_lower(node, s)
+		return
+	if PuzzleSpot.kind_of(node) == PuzzleSpot.LINE:
+		spot_shown.emit(node, &"ran")
+		return
+	var wakes := PuzzleSpot.kind_of(node) == PuzzleSpot.DEN and spot_goes_wrong(node)
+	(s["taken"] as Array).append(arg)
+	_spot_search(node, rules.search, [StringName(String(s["items"][arg]))])
+	if wakes:
+		_battle_at(node, &"search", _den_foe(node), PuzzleSpot.DEN, 0)
+		return
+	if PuzzleSpot.takes_left(node, spot_extra()) == 0:
+		end_spot(node)
+	spot_shown.emit(node, &"got")     # 拿完了也看一眼最后那件是什么
+
+
+## 这一手会不会惊醒野兽、扯断绳子：概率就是界面上写的那个，按种子和第几手定
+func spot_goes_wrong(node: MapNode) -> bool:
+	var well := PuzzleSpot.kind_of(node) == PuzzleSpot.WELL
+	var k := PuzzleSpot.layer(node) if well else PuzzleSpot.taken(node).size()
+	return _rng_for(node, "spot_luck:%d" % k).randf() < (PuzzleSpot.rope_chance(node) if well else PuzzleSpot.wake_chance(node))
+
+
+## 搜一次。[param ids] 空 = 照 [param sr] 抽。东西落到脚下；[param well_layer] > 0 = 枯井的这一层，不落地，交给调用的人
+func _spot_search(node: MapNode, sr: SearchRules, ids: Array[StringName], well_layer := 0) -> GridInventory:
+	var session := _search_session(node)
+	var k := session.searches_done
+	session.rules = sr.duplicate()
+	session.rules.max_searches = k + 1
+	session.rules.encounter_curve = [0.0] as Array[float]
+	session.rng = _rng_for(node, "spot:%d" % k)     # 一手一条，和前几手抽了多少无关
+	session.keep_rng = false
+	session.given = ids
+	if well_layer > 0:
+		session.search_floor = PuzzleSpot.layer_floors(session.search_floor, well_layer)
+	current_search = session
+	search_opened.emit(node, session)
+	session.search()
+	session.choices.clear()
+	var got := session.haul_box
+	if well_layer > 0:
+		session.haul_box = GridInventory.new(got.size, 0, false)
+	searches_closed -= k     # 会话记的是这个点累计几次，前几手已经进过总账
+	_finish_search(node, session, PuzzleSpot.REASON)
+	return got
+
+
+func _well_lower(node: MapNode, s: Dictionary) -> void:
+	var n := PuzzleSpot.layer(node) + 1
+	if spot_goes_wrong(node):
+		s.erase("found")
+		s.erase("bucket")
+		end_spot(node)
+		spot_shown.emit(node, &"broke")
+		return
+	var found := _spot_search(node, PuzzleSpot.layer_rules(rules.search, n), [] as Array[StringName], n)
+	s["layer"] = n
+	PuzzleSpot.keep_boxes(node, found, PuzzleSpot.box(node, "bucket", items))
+	spot_shown.emit(node, &"lowered")
+
+
+## 提上来：桶里的落到脚下，这口井结束
+func well_raise(node: MapNode) -> bool:
+	if over or PuzzleSpot.kind_of(node) != PuzzleSpot.WELL or not PuzzleSpot.waiting(node) or PuzzleSpot.layer(node) == 0:
+		return false
+	if travel == null or travel.current_id != node.id or not pending.is_empty():
+		return false
+	var bucket := PuzzleSpot.box(node, "bucket", items)
+	PuzzleSpot.state(node).erase("found")
+	PuzzleSpot.state(node).erase("bucket")
+	end_spot(node)
+	search_closed.emit(node, bucket, PuzzleSpot.REASON)
+	return true
+
+
+func end_spot(node: MapNode) -> void:
+	PuzzleSpot.state(node)["done"] = true
+	_visited(node)
+
+
+## 窝里那一只：这个点打得到的普通野兽里按权重抽，档位照搜索遭遇（走得越远越强）
+func _den_foe(node: MapNode) -> Dictionary:
+	var some := pool.duplicate() as EnemyPool if pool != null else null
+	if some == null:
+		return {}
+	some.entries = PuzzleSpot.beasts(pool, enemies, node)
+	var who := String(PuzzleSpot.state(node).get("foe", ""))
+	if who != "":
+		some.entries = some.entries.filter(func(e: EnemyPoolEntry) -> bool: return String(e.enemy) == who)
+	var whole := pool
+	pool = some
+	var out := _enemy_for(node, &"battle", _rng_for(node, "spot_foe"))
+	pool = whole
+	return out
+
+
+func _spot_won(node: MapNode) -> void:
+	var s := PuzzleSpot.state(node)
+	var rest: Array[StringName] = []
+	for i in (s["items"] as Array).size():
+		if not (s["taken"] as Array).has(i):
+			rest.append(StringName(String(s["items"][i])))
+			(s["taken"] as Array).append(i)
+	end_spot(node)
+	if not rest.is_empty():
+		spot_cleared.emit(node, rest)
+	spot_shown.emit(node, &"won")
+#endregion
+
+
 #region 宝箱（154）
 ## 这一局的宝箱规则（节点规则里没写就用默认）
 func chest_rules() -> ChestRules:
@@ -1264,8 +1961,8 @@ func chest_rules() -> ChestRules:
 
 ## 踩上宝箱点：没开锁 → 给看开锁画面（没开就走不算用过，回来还能开）；锁开过了（存档时视为离开，收获已经交出去）→ 用过
 func _arrive_chest(node: MapNode) -> void:
-	ChestPlacer.roll_one(node, chest_rules(), chest_skin)     # 预设图里画的、测试里改的：没定就现在定
-	if ChestPlacer.is_opened(node):
+	ChestPlacer.roll_one(node, chest_rules(), chest_skin, false, link_ring)     # 预设图里画的、测试里改的：没定就现在定
+	if ChestPlacer.is_opened(node) and not ChestTemper.lower_waiting(node):
 		if current_search != null and current_search.node == node and current_search.active:
 			search_shown.emit(node, current_search)
 		else:
@@ -1288,14 +1985,111 @@ func open_chest(node: MapNode) -> bool:
 		return false
 	if current_search != null or rules == null or rules.search == null or items == null:
 		return false
+	if ChestPlacer.has_foe(node):
+		return _open_foe_chest(node)
 	var elite := ChestPlacer.is_elite(node)
 	if not elite:
-		ChestPlacer.roll_one(node, chest_rules(), chest_skin)
+		ChestPlacer.roll_one(node, chest_rules(), chest_skin, false, link_ring)
 	var cr := chest_rules()
 	var rarity := ChestPlacer.rarity_of(node)
+	var temper := ChestTemper.of(node)
+	if ChestTemper.lower_waiting(node) or (temper == ChestTemper.SCALE and not ChestTemper.flag(node, "paid")):
+		return false     # CHEST-01：夹层走 [method open_lower]；秤盘箱放够了才开（[method ChestTemper.pay]）
+	if ChestTemper.will_ring(node):
+		ChestTemper.put(node, "rung", true)
+		if _ring_bell(node):
+			return true
 	var rng := _rng_for(node, "chest_open")
 	var span := cr.elite_random_items if elite else cr.item_range(rarity)     # 404：精英宝箱用自己的小表
-	var n := rng.randi_range(span.x, maxi(span.x, span.y))
+	if temper == ChestTemper.SCALE and rarity < cr.scale_items.size():
+		span = cr.scale_items[rarity]
+	var n := rng.randi_range(span.x, maxi(span.x, span.y)) + (cr.bell_extra if temper == ChestTemper.BELL else 0)
+	var f := 0 if elite else cr.floor_of(rarity)     # 404：精英宝箱随机的几件不设下限
+	if temper == ChestTemper.SCALE:
+		f = mini(5, f + cr.scale_floor)
+	var fixed: Array[StringName] = []
+	if elite:
+		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
+			if items.get_def(id) != null:
+				fixed.append(id)
+	var odd := hooks.cursed(node, CursedRun.DEEP_CHEST) if not elite else &""     # CURSE-01：最深一层才有
+	if odd != &"":
+		fixed.append(odd)
+	if temper == ChestTemper.TWIN:     # 夹层里是什么这时就定，读档、走开再回来都一样
+		var low := _chest_search_rules(cr.lower_items, cr.include_treasure)
+		var row: Array[int] = []
+		row.resize(cr.lower_items)
+		row.fill(f)
+		ChestTemper.put(node, "lower", SearchSession.draw_items(low, items, _loot_depth(node), node.danger, _rng_for(node, "chest_lower"), -1, row, node.produce).map(
+			func(id: StringName) -> String: return String(id)))
+	if not ChestTemper.flag(node, "opened"):
+		counted.emit(Regulars.CHESTS, 1)     # NPC-01
+	ChestTemper.put(node, "opened", true)
+	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure if elite else cr.include_treasure), rng, n if f > 0 else 0, f, fixed)
+	if temper != &"":
+		counted.emit(Feats.mark_key(Feats.CHESTS, temper), 1)     # ACH-02
+	return true
+
+
+## HUNTER-BAG-01：开法和精英的一样（随机一两件，加必出的那一件）。开了就从点上抹掉，点自己的宝箱、搜过几次、用没用过都不动
+func _open_foe_chest(node: MapNode) -> bool:
+	var chest := ChestPlacer.foe_of(node)
+	node.content.erase(ChestPlacer.FOE_KEY)
+	var cr := chest_rules()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:open" % int(chest.get("seed", 0)))
+	var fixed: Array[StringName] = []
+	if items.get_def(StringName(String(chest.get("prize", "")))) != null:
+		fixed.append(StringName(String(chest["prize"])))
+	counted.emit(Regulars.CHESTS, 1)     # NPC-01
+	var n := rng.randi_range(cr.elite_random_items.x, maxi(cr.elite_random_items.x, cr.elite_random_items.y))
+	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure), rng, 0, 0, fixed, clampi(int(chest.get("rarity", 0)), 0, 5))
+	return true
+
+
+## CHEST-01：撬开夹层，里面就是早先看见轮廓的那几件（行动钟由 [method ChestTemper.pry] 先花）
+func open_lower(node: MapNode) -> bool:
+	if node == null or over or current_search != null or not ChestTemper.lower_waiting(node):
+		return false
+	ChestTemper.put(node, "pried", true)
+	node.content.erase("searches")     # 上层那一次不占夹层的次数
+	_chest_session(node, _chest_search_rules(0, false), _rng_for(node, "chest_lower_open"), 0, 0, ChestTemper.lower(node))
+	return true
+
+
+## CHEST-01：铃招来的一场（[member pending_battle] 的 kind）
+const BELL_FIGHT := "bell"
+## AREA-01：集市里跟上来的一场
+const AMBUSH_FIGHT := "ambush"
+
+
+## AREA-01：走到 [param node] 时被人拦下，和这个点自己的事无关。打不起来返回 false
+func ambush(node: MapNode, type: StringName, foe: Dictionary, hp_mult: float) -> bool:
+	if not _can_fight(foe):
+		return false
+	last_handled_id = node.id
+	_battle_at(node, type, foe, AMBUSH_FIGHT, LOSS_DEFAULT, hp_mult)
+	return true
+
+
+## 铃响了：最近的猎手知道你在哪；没有猎手时一半概率立刻打一场。返回打起来了没有
+func _ring_bell(node: MapNode) -> bool:
+	if hooks.hunter_hear(node.id):
+		return false
+	var rng := _rng_for(node, "chest_bell")
+	if rng.randf() >= chest_rules().bell_fight:
+		return false
+	var foe := _enemy_for(node, &"search", rng)
+	if not _can_fight(foe):
+		return false
+	last_handled_id = node.id
+	_battle_at(node, &"search", foe, BELL_FIGHT)
+	return true
+
+
+## 开宝箱用的搜索规则：只搜一次、不遭遇、出 [param n] 件
+func _chest_search_rules(n: int, treasure: bool) -> SearchRules:
+	var cr := chest_rules()
 	var sr := rules.search.duplicate() as SearchRules
 	sr.max_searches = 1
 	sr.encounter_curve = [0.0] as Array[float]
@@ -1303,23 +2097,27 @@ func open_chest(node: MapNode) -> bool:
 	if not cr.item_rarity_weights.is_empty():
 		sr.rarity_weights = cr.item_rarity_weights.duplicate()     # 474：宝箱自己的档权重
 	var excl: Array[StringName] = sr.exclude_tags.duplicate()
-	if (cr.elite_include_treasure if elite else cr.include_treasure):
+	if treasure:
 		excl.erase(&"treasure")
 	sr.exclude_tags = excl
 	sr.haul_board = cr.haul_board
 	sr.search_floors = []
-	var session := SearchSession.new(node, sr, items, rng, _depth_of(node))
-	var f := 0 if elite else cr.floor_of(rarity)     # 404：精英宝箱随机的几件不设下限
+	return sr
+
+
+## 开宝箱的会话：立刻搜一次、给看收获。前 [param floored] 件不低于 [param f]，[param fixed] 是定好必出的
+func _chest_session(node: MapNode, sr: SearchRules, rng: RandomNumberGenerator, floored: int, f: int, fixed: Array[StringName], foe: int = -1) -> void:
+	var session := SearchSession.new(node, sr, items, rng, _loot_depth(node))
+	if foe >= 0:
+		session.foe_chest = foe
+		session.detached = true
+		session.searches_done = 0
 	var floor_row: Array[int] = []
-	if f > 0:
-		for i in n:
-			floor_row.append(f)
+	for i in floored:
+		floor_row.append(f)
 	session.search_floor = floor_row
 	session.produce = node.produce     # 267：宝箱也按环的产物表加权，不按材料节点过滤
-	if elite:
-		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
-			if items.get_def(id) != null:
-				session.fixed_finds.append(id)
+	session.fixed_finds = fixed
 	var bless_rng := _rng_for(node, "bless_chest")
 	var base := rules.search
 	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
@@ -1327,16 +2125,12 @@ func open_chest(node: MapNode) -> bool:
 	var wr: WeakRef = weakref(session)     # 237：同上，不让会话绑住自己
 	session.ended.connect(func(reason: StringName): _close_search(node, wr.get_ref() as SearchSession, reason))
 	session.kind = SearchSession.KIND_CHEST     # P04：宝箱不是普通搜索
-	var chest := ChestPlacer.chest_of(node).duplicate()
-	chest["opened"] = true
-	node.content[ChestPlacer.KEY] = chest
 	last_handled_id = node.id
 	current_search = session
 	search_opened.emit(node, session)
 	session.search()
 	if session.active:
 		search_shown.emit(node, session)
-	return true
 #endregion
 
 
@@ -1348,7 +2142,7 @@ func open_dig(node: MapNode, only: Array, rng: RandomNumberGenerator) -> SearchS
 	var sr := rules.search.duplicate() as SearchRules
 	sr.max_searches = 1
 	sr.encounter_curve = [0.0] as Array[float]
-	var session := SearchSession.new(node, sr, items, rng, _depth_of(node) if node != null else 0.0)
+	var session := SearchSession.new(node, sr, items, rng, _loot_depth(node) if node != null else 0.0)
 	session.detached = true
 	session.kind = SearchSession.KIND_DIG     # P04：发掘不是普通搜索
 	session.searches_done = 0
@@ -1370,24 +2164,82 @@ func open_dig(node: MapNode, only: Array, rng: RandomNumberGenerator) -> SearchS
 
 
 ## 商店：开一个会话，玩家买、刷新、走；走了才算用过
-func _open_shop(node: MapNode) -> void:
+func trade_caravan(node: MapNode) -> bool:
+	if not CaravanStop.can_trade(self, node):
+		return false
+	_open_shop(node, true)
+	return true
+
+
+## COLLECTOR-03 私人商店：[param node] 是不在图上的随行商人（内容跟着存档走），按 [param depth] 定钱袋。
+## 和商队一样不算进点（不记访问、不触发事件）；刷新不限次数。开不了返回 null
+## [param picker]：普通货怎么抽（[member ShopSession.picker]）
+func open_private_shop(node: MapNode, depth: float, picker: Callable = Callable()) -> ShopSession:
+	if node == null or current_shop != null or over or economy == null or wallet == null or items == null:
+		return null
+	_open_shop(node, true, depth, picker)
+	return current_shop
+
+
+func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picker: Callable = Callable()) -> void:
+	if hooks.lantern_arrive(node):     # AREA-01：没有人的集市
+		return
 	if economy == null or wallet == null or items == null:
 		shop_opened.emit(node, null)
 		_visited(node)
 		return
-	var session := ShopSession.new(node, economy, items, wallet, _depth_of(node), hooks.run_context().shop_price_mult, bag_pool)
-	session.refreshes = hooks.run_context().shop_refreshes     # 319
+	var private := depth >= 0.0
+	if not private and not caravan and OddShop.of(node) == &"":
+		hooks.shop_open(node)     # FAIR-01
+	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
+	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
+		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private, ctx.shop_remedy and not private and not caravan, 0 if private else ctx.epic_stock)
+	session.sell_mult = 1.0 if private else ctx.fair_sell
+	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
+	session.first_mult = hooks.run_context().shop_first_mult     # TECH-TREE-01【大单】
+	session.private = private
+	if session.odd != &"":     # SHOP-KIND-01：怪店不参加打折；只有论斤的换得了货
+		session.first_mult = 1.0
+		session.refreshes = session.refreshes if session.odd == OddShop.WEIGH else 0
+	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖
 	session.restocked.connect(func(price: int) -> void:
 		counted.emit("shop_refresh", 1)
 		counted.emit("shop_refresh_coins", price))
 	if hooks.has(&"belt_grant"):
 		session.belt_grant = hooks.belt_grant     # 160 补一：「随身」那一排买了直接进腰带
+	show_shop(node, session, caravan)
+
+
+## 开着这一家，直到它自己收了。[param caravan] = 不算这个点的事（不记访问）
+func show_shop(node: MapNode, session: ShopSession, caravan: bool = false) -> void:
 	session.closed.connect(func():
 		current_shop = null
 		shop_closed.emit(node)
-		_visited(node))
+		if not caravan:
+			_visited(node))
 	current_shop = session
 	shop_opened.emit(node, session)
+
+
+## 这个点没有别的事了
+func finish_node(node: MapNode) -> void:
+	_visited(node)
+
+
+## NIGHT-01 夜市：开第 [param i] 个摊子，看完回到同一个事件；夜市点不标用过，走开再来还能逛
+func _open_stall(node: MapNode, i: int) -> void:
+	node.content["revisit_event"] = true
+	var stall := Night.stall(node, i)
+	if stall == null:
+		return
+	_open_shop(stall, true)
+	if current_shop == null:
+		return
+	current_shop.refreshes = 0     # 夜市的货定了就不换
+	shop_closed.connect(func(_n: MapNode) -> void:     # 听这个信号、不听会话的：得赶在流程翻页之前把夜市排上
+		if not over and pending.is_empty() and travel != null and travel.current_id == node.id:
+			node.content.erase("revisit_event")
+			handle(node), CONNECT_ONE_SHOT)
 
 
 ## 091（作者定）：回到走过的商店点，店再开起来（[ShopSession] 从节点内容里接着上次的刷新次数与卖掉的记录）
@@ -1400,7 +2252,9 @@ func reopen_shop(node: MapNode) -> void:
 
 ## 这个撤离点收多少
 func extract_fee(node: MapNode) -> int:
-	return PaidExtracts.fee_of(node)
+	var fee := PaidExtracts.fee_of(node)
+	var cut := hooks.exit_cut() if fee > 0 else 0
+	return maxi(1, fee - cut) if cut > 0 else fee     # ESCAPE-BAG-01：扔逃生袋换来的少付，最低付 1
 
 
 ## 付撤离费。免费的直接 true；付不起 false、一分不动。撤离动作本身是 M6 的事，它先调这个
@@ -1408,7 +2262,7 @@ func pay_extract_fee(node: MapNode) -> bool:
 	var fee := extract_fee(node)
 	if fee <= 0:
 		return true
-	return wallet != null and wallet.spend(fee, &"extract")
+	return wallet != null and (wallet.spend(fee, &"extract") or hooks.fee_in_goods(fee, true) > 0)
 
 
 func _close_search(node: MapNode, session: SearchSession, reason: StringName) -> void:
@@ -1424,7 +2278,13 @@ func _close_search(node: MapNode, session: SearchSession, reason: StringName) ->
 		_battle_at(node, &"search", session.encounter, "search", 0)
 		return
 	_finish_search(node, session, reason)
+	if session.foe_chest >= 0:
+		if ChestPlacer.is_elite(node):
+			offer_chest(node)     # HUNTER-BAG-01：同一个点上精英留下的那只接着开
+		return
 	_visited(node)
+	if ChestTemper.lower_waiting(node):
+		offer_chest(node)     # CHEST-01：上层拿完，露出夹层
 
 
 ## 搜索会话收掉（自己走的、搜满了走的、遭遇打输了、脱身）：搜过的次数记进总账、收获交出去（[signal search_closed]）
@@ -1477,7 +2337,7 @@ func resource_variant(node: MapNode, def: EventDef) -> EventDef:
 	if def == null or String(def.id).contains(RESOURCE_SUFFIX) or not ResourceNodes.is_resource(node):
 		return def
 	var kinds := ResourceNodes.kinds_of(node)
-	if not resource_pick or kinds.size() < 2 or not _has_plain_search(def):
+	if not resource_pick or kinds.size() < 2 or not has_plain_search(def):
 		return def
 	var id := StringName(String(def.id) + RESOURCE_SUFFIX + ",".join(kinds))
 	var made := def_by_id(id)
@@ -1498,7 +2358,7 @@ func _pick_kind(node: MapNode, chosen: String) -> void:
 	node.content[ResourceNodes.PICK] = String(kinds[rng.randi_range(0, kinds.size() - 1)])
 
 
-func _has_plain_search(def: EventDef) -> bool:
+func has_plain_search(def: EventDef) -> bool:
 	for opt in def.options:
 		for o in (opt as EventOption).outcomes:
 			if o is OpenSearch and (o as OpenSearch).kind == "":
@@ -1547,13 +2407,22 @@ static func _kind_label(original: String, lang: String, kind: String) -> String:
 	var kind_name := String(NodeText.KIND_LABELS.get(StringName(key), kind))
 	if name_row is Dictionary:
 		kind_name = String((name_row as Dictionary).get(lang, (name_row as Dictionary).get("zh", kind_name)))
-	var tpl_row: Dictionary = UiText.TEXT["node.search_kind_option"]
+	return search_label(original, lang, kind_name, "node.search_kind_option")
+
+
+static func search_label(original: String, lang: String, kind_name: String, template: String) -> String:
+	var tpl_row: Dictionary = UiText.TEXT[template]
 	var tpl := String(tpl_row.get(lang, tpl_row["zh"]))
 	var cut := original.find("（")
 	if cut < 0:
 		cut = original.find(" (")
 	return (tpl % kind_name) + (original.substr(cut) if cut >= 0 else "")
 #endregion
+
+
+## GATE-01：把 [param node] 当 [param as_type] 造一个敌人（不动这个点）
+func enemy_as(node: MapNode, as_type: StringName, rng: RandomNumberGenerator) -> Dictionary:
+	return _enemy_for(node, as_type, rng)
 
 
 ## 现造一个敌人：把这个点当 [param as_type] 看（随机点揭成战斗、搜索点遭遇）
@@ -1586,7 +2455,10 @@ func _defeat(reason: StringName) -> void:
 	defeated.emit(reason)
 
 
+## MOD-313：点用掉 = 这件一次性的事做完了，消费之前「先回地图」留下的暂离标记（走回首访路时还留着，不消费就会在
+## [method RunState._arrived_again] 再弹、再领 / 再交一次）。之后还要再弹的分支（撤离付不起）在这之后照写
 func _visited(node: MapNode) -> void:
+	node.content.erase("revisit_event")
 	if travel != null:
 		travel.mark_visited(node.id)
 	else:
@@ -1594,8 +2466,18 @@ func _visited(node: MapNode) -> void:
 
 
 ## 这个点的深度 0～1（[method EnemyPlacer.depths_of]）；不在图上算 0
+## 这个点在这张图上有多深（0 起）；COLLECTOR-03 随行商人按玩家所在的点定钱袋
+func depth_at(node: MapNode) -> float:
+	return _depth_of(node)
+
+
 func _depth_of(node: MapNode) -> float:
 	return float(_depths.get(node.id, 0.0))
+
+
+## 搜索、宝箱、发掘抽东西用的深度：接着走的第二张图按更深一环算（LINK-01）
+func _loot_depth(node: MapNode) -> float:
+	return _depth_of(node) + link_depth + map_depth
 
 
 ## P04-5 返修（A3）：搜索时神赐替换那一条随机数的状态，同 [constant SearchSession.RNG_KEY]

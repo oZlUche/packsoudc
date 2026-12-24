@@ -1,0 +1,15 @@
+{
+  "id": "easy_day",
+  "display_name": "什么事都没有",
+  "display_names": {
+    "en": "Nothing Happening"
+  },
+  "description": "下一场战斗，对手生命少一成",
+  "descriptions": {
+    "en": "In the next battle, the enemy has a tenth less HP"
+  },
+  "one_battle": true,
+  "tags": [
+    "easy_day"
+  ]
+}

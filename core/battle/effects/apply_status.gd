@@ -23,8 +23,21 @@ func apply(ctx: RuleContext) -> void:
 ## （施加方 = 本规则的主人）、跑 on_apply；叠满了只刷新时长的那一下只发一条 delta 0 的 status_stacked（185 补充一：回放的计时环）。[ConvertStatus] 也走这里
 ## 175 补充一 / 三：状态本身是印（中毒、流血、灼……）就先问 [method ReactionResolver.before_status] —— 引发了反应，只叠扣掉 N 层后的余量
 static func give(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: int) -> int:
+	if def != null and def.is_debuff and not who.is_immune(def.id) and not who.has_element_aura(def.element) and RuleBreakers.turns(ctx, who):
+		RuleBreakers.turn(ctx, who, func(back: RuleContext, foe: CombatantRuntime) -> void: give(back, foe, def, n))     # UNIQUE-02 反面镜
+		return 0
+	if def != null and not who.is_immune(def.id) and not who.has_element_aura(def.element) and ClockVent.intercepts(ctx, who, def):
+		return ClockVent.apply_request(ctx, who, def, n)
+	return give_now(ctx, who, def, n)
+
+
+## 原施加流程。Q115 的暂存合并与溢出也经这里送入，保证免疫、反应、事件和叠层只有一套。
+static func give_now(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: int) -> int:
 	if who.is_immune(def.id):
 		who.apply_buff(def, n, ctx.battle.now)     # 210：免疫 —— 印不存在，也就不引发反应；只留追踪那一笔
+		return 0
+	n = who.halve(def.id, n)     # AILMENT-01：和免疫一样在反应前面算
+	if n <= 0:
 		return 0
 	if def.element != &"":
 		n = ReactionResolver.before_status(ctx.battle, who, def, n)
@@ -56,8 +69,7 @@ static func give(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: int) 
 func describe() -> String:
 	if buff == null:
 		return UiText.t("fx.apply_unknown")
-	# 175 补 5.4（作者定）：「施加 N 层灼伤」—— 层数总写出来
-	var line := UiText.t("fx.apply" if target != Target.SELF else "fx.gain") % [maxi(1, stacks), Names.of(buff)]
+	var line := EffectSays.gain(target, EffectSays.status(buff, stacks))
 	return UiText.t("fx.per_stack") % line if per_stack else line     # 288
 
 

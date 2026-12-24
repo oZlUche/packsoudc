@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_n6m50"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_p7y3n"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_v4b1r"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_08mkk"]
+
+[resource]
+script = ExtResource("4_08mkk")
+id = &"card_marcus_combined"
+display_name = "协同作战"
+display_names = {
+"en": "Combined Arms"
+}
+tags = Array[StringName]([&"card_marcus_combined"])

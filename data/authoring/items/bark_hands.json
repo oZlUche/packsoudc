@@ -1,0 +1,46 @@
+{
+  "id": "bark_hands",
+  "display_name": "刨树皮的手",
+  "display_names": {
+    "en": "Bark-Stripping Hands"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "weapon",
+    "melee",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "leather",
+  "combat": {
+    "base_stats": {
+      "damage": 30.0
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 3.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

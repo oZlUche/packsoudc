@@ -1,0 +1,46 @@
+{
+  "id": "salvage_fork",
+  "display_name": "捞货铁叉",
+  "display_names": {
+    "en": "Salvage Fork"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 13,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 8.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "id": "event_clock_pinned",
+  "title": "卡在齿间的学徒",
+  "titles": {
+    "en": "The Pinned Apprentice"
+  },
+  "text": "「衣角被咬住了。」他说得很平静，另一只手还在给一块小表上弦，「你先忙，它一刻钟转一齿，我算过，赶得上晚饭。」",
+  "texts": {
+    "en": "“My sleeve got caught.” He says it calmly, still winding a pocket watch with his free hand. “Go on with your business. It turns one tooth every quarter hour. I've done the sums—I'll be out in time for dinner.”"
+  },
+  "options": [
+    {
+      "label": "硬拽出来（体力 −{spend_vitality_amount}，机关零件 ×{give_pool_item_count}，+{change_money_amount}）",
+      "labels": {
+        "en": "Yank him free (Vitality −{spend_vitality_amount}, mechanism part ×{give_pool_item_count}, +{change_money_amount})"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "mechanism_parts"
+        },
+        {
+          "type": "change_money",
+          "amount": 45
+        },
+        {
+          "type": "say",
+          "text": "衣角拉开了，你的手背被齿刃刮了一道。他把{reward_name}和几枚钱塞给你，又低头去上弦。",
+          "texts": {
+            "en": "The cloth tears and a gear tooth grazes your hand. He presses the {reward_name} and a few coins into your palm, then goes back to his watch."
+          }
+        }
+      ]
+    },
+    {
+      "label": "一颗颗卸齿轮（倒计时 −{pass_time_actions}，固定件材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Take the gears off one by one (Countdown −{pass_time_actions}, fasteners ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "mechanism_fasteners",
+          "count": 3
+        },
+        {
+          "type": "say",
+          "text": "你卸下一圈齿轮，衣角松开了。拆下来的{reward_names}他说用不上，让你拿走。",
+          "texts": {
+            "en": "You take off a ring of gears and the sleeve comes free. He says he has no use for the {reward_names} you removed and lets you keep it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "让整台机器倒转半圈（倒计时 −{pass_time_actions}，{item:brass_gear} ×{give_item_count}）",
+      "labels": {
+        "en": "Reverse the machine (Countdown −{pass_time_actions}, {item:brass_gear} ×{give_item_count})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "mechanist"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "brass_gear",
+          "count": 3
+        },
+        {
+          "type": "say",
+          "text": "学徒掉下来，先去看机器有没有坏。你也是。",
+          "texts": {
+            "en": "The apprentice drops free and checks the machine for damage first. So do you."
+          }
+        }
+      ]
+    },
+    {
+      "label": "帮他把表递近一点，离开",
+      "labels": {
+        "en": "Hand him the watch a little closer, then leave"
+      }
+    }
+  ]
+}

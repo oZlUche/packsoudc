@@ -14,7 +14,8 @@ strength = 3
 schools = Array[StringName]([&"burst", &"rapid"])
 base_stats = {
 "block": 2,
-"max_hp": 245
+"max_hp": 150
 }
+damage_scale = 0.62
 signature = Array[StringName]([&"shortsword", &"round_shield"])
 item_tags = Array[StringName]([&"imperial", &"shield", &"armor", &"remedy"])

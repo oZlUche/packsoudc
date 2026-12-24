@@ -1,5 +1,15 @@
 # QA-Loss-Ledger · 合流后战败明细与实际去向
 
+## 2026-12-15 · 主线修订，按此接续
+
+**3 r2 · #1454 `94b846a8d`。** [结算](https://github.com/oZlUche/packsoudc/blob/94b846a8d/core/run/game_flow.gd#L2234-L2274)先改局外内存，写入失败时保留局内档并告警。[简报](https://github.com/oZlUche/packsoudc/blob/94b846a8d/docs/collaboration/推进/2026-12-15-claude-1-P06-3-r2-map-parcels.md)说明后续保存可能带入未提交结果。请检验线核对失败后不重启直接继续、领物、再次出发、无关保存与重启恢复，补确认旧包、奖励与结算事件始终成套。不能将暂存结果当成已到账，显式重试原结算至多一次，允许安全退出。
+
+**#1454 `d0d26b5ef` 补验范围。** [结算样本](https://github.com/oZlUche/packsoudc/blob/d0d26b5ef/tests/run/test_p06_map_parcels.gd) 人工投放并触发失败，六组末行可见见[主线报告](../../../reports/testing/2026-12-15-parcels-r2-core.md)。补真实失败出口，对照从未拾取的场景物、已持有后落地的自有物与 4 开包后未取余物，逐件对账。混合冲突归 [原单](QA-Loss-Conflict.md)。
+
+改跟 [3 r2](../../推进/发布/P06-3.md)。逐件核对多件入包、真空损失覆盖、归属冲突暂缓、异图不动、托付和仓满待领。保留原滚动和三档检查，不再等 3B 单独合流或显示余次。
+
+## 原记录，仅供对照
+
 **本轮 暂缓提示套件通过，三档与合流项待补验** [#1428](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739058912) 34f27f676 · [复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md)。下文为原始交接。
 
 **暂缓提示待补，其余合流边界待验。** [#1420](https://github.com/oZlUche/packsoudc/pull/1420) `72f65e6a703eff776ef77b59decf558356647ec0` 独立于 [#1413](https://github.com/oZlUche/packsoudc/pull/1413) 追索代码 `9d505ca00`。[单卡实测](../../../reports/testing/2026-12-15-loss-ledger-discovery.md)正常。排查 Codex 在对应增量可用时核对以下差异，确认缺陷后由修复线程跟进。

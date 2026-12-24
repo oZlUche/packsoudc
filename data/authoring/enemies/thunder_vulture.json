@@ -9,9 +9,10 @@
     "lightning"
   ],
   "base_stats": {
-    "max_hp": 385,
+    "max_hp": 240,
     "regen_stamina": 24
   },
+  "damage_scale": 0.62,
   "signature": [
     "thunder_plume",
     "thunder_plume",
@@ -38,6 +39,7 @@
   "species": "beast",
   "bagless": true,
   "loot_chance": {
-    "vulture_breast": 0.5
+    "vulture_breast": 0.5,
+    "pet_vulture_chick": 0.05
   }
 }

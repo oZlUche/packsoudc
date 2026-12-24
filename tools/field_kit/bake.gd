@@ -18,9 +18,11 @@ func _init() -> void:
 		return
 	var db := ItemDatabase.new()
 	db.load_dir()
+	@warning_ignore("integer_division")
 	var tile := sheet.get_size() / 4
 	for idx in Art.ITEMS.size():
 		var id: String = Art.ITEMS[idx]
+		@warning_ignore("integer_division")
 		var pic := sheet.get_region(Rect2i(Vector2i(idx % 4, idx / 4) * tile, tile))
 		if id == "silk_scroll":
 			pic = scroll
@@ -42,6 +44,7 @@ func _init() -> void:
 			obj.fix_alpha_edges()
 			obj.resize(roundi(bounds.size.x*factor),roundi(bounds.size.y*factor),Image.INTERPOLATE_LANCZOS)
 			var sprite := Image.create_empty(extent.x,extent.y,false,Image.FORMAT_RGBA8)
+			@warning_ignore("integer_division")
 			sprite.blit_rect(obj,Rect2i(Vector2i.ZERO,obj.get_size()),(extent-obj.get_size())/2)
 			var folder := Art.DIR + ("@2x/" if px == 160 else "")
 			DirAccess.make_dir_recursive_absolute(folder)

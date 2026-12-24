@@ -20,13 +20,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "metal_salvage"
+          "pool": "metal_salvage",
+          "count": 4
         },
         {
           "type": "say",
-          "text": "炉渣裂开，你从灰里取出了{reward_name}。",
+          "text": "炉渣裂开，你从灰里取出了{reward_names}。",
           "texts": {
-            "en": "The slag cracks, and you lift the {reward_name} out of the ash."
+            "en": "The slag cracks, and you lift the {reward_names} out of the ash."
           }
         }
       ]
@@ -42,13 +43,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "worked_wood"
+          "pool": "worked_wood",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "你卸下锈钉，留下腐坏的部分，收起{reward_name}。",
+          "text": "你卸下锈钉，留下腐坏的部分，收起{reward_names}。",
           "texts": {
-            "en": "You draw out the rusted nails, leave the rotten parts and keep the {reward_name}."
+            "en": "You draw out the rusted nails, leave the rotten parts and keep the {reward_names}."
           }
         }
       ]

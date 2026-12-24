@@ -21,8 +21,15 @@
 class_name DragLayer
 extends Control
 
+## 场景里的都在这一组（KEYS-01 找手上拿着东西的那层）
+const GROUP := &"drag_layers"
+
+## TECH-FOLD-01：拖着一只普通矩形包时转了一下
+signal plain_bag_turned
 signal drag_started(uid: int)
 signal drag_finished(uid: int, dropped: bool)
+## P07-1U：单件从容器里拿起、还没拿走的那一刻（东西还在源容器里）。只是通知，不改拿起流程
+signal grab_pending(uid: int)
 ## 放下时顶出来了东西。[param grabbed] 为真表示那一件已经拿在手上，
 ## 否则整批都进了 [member stash]。界面拿它写提示。
 signal items_displaced(instances: Array, grabbed: bool)
@@ -49,10 +56,21 @@ const PIN_BAG_NOTICE := "notice.pin_bag"
 ## 这一件为什么拿不起来 / 放不出去（[method GridInventory.keeps] 真时）：随身之物一句、扎根一句
 static func refused_notice(inv: ItemContainer, uid: int) -> String:
 	var inst := inv.get_item(uid) if inv != null else null
+	if inst != null and inst.is_staked():
+		return UiText.t("notice.staked") % Names.of(inst.def)
+	if FoldedGoods.held(inst):
+		return UiText.t("pack.folded_stays")
+	if inst != null and inv is GridInventory and (inv as GridInventory).vow_keeps(uid) and not (inv as GridInventory).holds(uid):
+		return (inv as GridInventory).vow.refusal(inv, inst)     # RULE-RUN-01
+	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_staked(uid):
+		return UiText.t("notice.staked_bag")
 	if inst != null and inst.is_pinned() and not inst.is_anchored():
 		return UiText.t(PIN_STAYS_NOTICE) % Names.of(inst.def)
 	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_pinned(uid):
 		return UiText.t(PIN_BAG_NOTICE)
+	var strapped := BagStrap.loosens(inv, uid)     # STRAP-01：第一下先说会松开什么，再按一下才拿起
+	if strapped != null and not (inv as GridInventory).is_locked(uid):
+		return UiText.t("strap.loosen") % Names.of_item(strapped)
 	return UiText.t(PINNED_NOTICE if inst != null and inst.is_pinned() else ROOTED_NOTICE)
 
 @export var label_font: Font
@@ -88,7 +106,18 @@ var fuse_partner: Callable = Callable()
 ## 再叫 `func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void`
 ## （[param ghost] = 松手那一刻残影的全局矩形，确认窗在那儿画半透明的手上那件）。不给 = 压上去照常顶替
 var fuse_drop: Callable = Callable()
+## P07-1U：单件拖到格子的合法空位上时问一句要不要在拖动提示里写一行：
+## `func(inst: ItemInstance, source: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String`（空串 = 不写）。
+## 只读：只在空位放得下的那一支调，交换、合成、附魔、整组、带内容物的包都不调
+var drop_note: Callable = Callable()
+## QA-Shop-Stack：压在正好一件上、持有方说「这两件不许碰」—— `func(held: ItemInstance, other: ItemInstance) -> String`，
+## 非空 = 那句原因：预览标红、松手弹回原处并 [signal fuse_refused] 说出来，不顶替也不合（商店里没成交的同种两摞）
+var fuse_veto: Callable = Callable()
+## AREA-04：`func(inst: ItemInstance, from: ItemContainer) -> bool`，返回假 = 现在拿不起来，发 [signal grab_refused]。不给 = 都能拿
+var grab_filter: Callable = Callable()
 var _views: Array[ContainerView] = []
+## STRAP-01：刚提示过「拿起会松开穿带」的那只包
+var _strap_told: int = GridInventory.EMPTY_UID
 
 var _inst: ItemInstance = null
 var _source: ItemContainer = null
@@ -115,12 +144,17 @@ const PUT_BACK_PX := 4.0
 const SNAP_BACK_CELLS := 0.5
 ## 非空表示正在拖一个带内容物的包，内容为 detach_bag 的载荷
 var _payload: Dictionary = {}
+## MOD-668：手上这件是被顶出来的 —— 顶它的那一下怎么退回去（[method _swap_point]）；空 = 不是
+var _swap: Dictionary = {}
 ## 402：整组拖（框选了两件以上、按在其中一件上）：`[{inst, origin, rot, off}]`，off = 这件落点 − 领头那件（[member _inst]）落点。
 ## 空 = 单件。整组只进格子（全都放得进空位才放，不顶替）或整组到地上；别处一律整组弹回
 var _group: Array = []
+## STACK-01：这一次拖动选了「叠放」（[constant InputKeys.STACK] 切换，放下就清）
+var stacking := false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	# 空闲时不能挡住下面的容器接收点击
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 50     # 128：残影画在地上（导演那一层盖在各屏上面）的东西之上
@@ -155,6 +189,11 @@ func _prune_views() -> void:
 
 func is_dragging() -> bool:
 	return _inst != null
+
+
+## BOOK-01：手里这件是什么；没在拖 = 空
+func held_id() -> StringName:
+	return _inst.def.id if _inst != null else &""
 
 
 ## 402：正在整组拖
@@ -201,8 +240,17 @@ func _on_grab_requested(view: ContainerView, uid: int, local_pos: Vector2) -> vo
 	var inst := from.get_item(uid)
 	if inst == null:
 		return
+	if grab_filter.is_valid() and not bool(grab_filter.call(inst, from)):
+		grab_refused.emit(uid)
+		return
 	if from is GridInventory and (from as GridInventory).is_locked(uid):
 		grab_refused.emit(uid)     # 207：扎了根的拿不起来（包被钉住同理）
+		return
+	var told := _strap_told == uid
+	_strap_told = GridInventory.EMPTY_UID
+	if not told and BagStrap.loosens(from, uid) != null:
+		_strap_told = uid
+		grab_refused.emit(uid)     # STRAP-01：拿起系着穿带的包，先提示一次
 		return
 	if view is InventoryView and from is GridInventory:
 		var members := (view as InventoryView).group_for(uid)
@@ -210,9 +258,13 @@ func _on_grab_requested(view: ContainerView, uid: int, local_pos: Vector2) -> vo
 			_grab_group(view as InventoryView, members, inst, local_pos)     # 402：按在框选的一件上 = 整组拿起
 			return
 
+	grab_pending.emit(uid)     # P07-1U
 	_src_origin = inst.origin
 	_src_rot = inst.rotation
-	_rot = inst.rotation
+	_rot = inst.kept_rotation() if inst.kept_rotation() >= 0 else inst.rotation     # CARGO-01：掉在地上会转，拿起来还是原来的朝向
+	if from is ItemStash and inst.kept_rotation() < 0 and ItemSide.resets_on_ground(inst.def):
+		_src_rot = 0
+		_rot = 0
 	_source = from
 	_src_index = -1
 	# 先记下「正在拖」再从源容器拿走：源容器发 changed 时 is_dragging() 已经是真 ——
@@ -303,7 +355,7 @@ func grab_free(inst: ItemInstance, home: ItemContainer, home_at: Vector2i, home_
 	_src_origin = home_at
 	_src_rot = home_rot
 	_src_index = -1
-	_rot = inst.rotation
+	_rot = inst.kept_rotation() if inst.kept_rotation() >= 0 else inst.rotation
 	_source = home
 	_payload = {}
 	_inst = inst
@@ -312,7 +364,7 @@ func grab_free(inst: ItemInstance, home: ItemContainer, home_at: Vector2i, home_
 	UiCursor.set_drag(true)     # 157
 	_show_footprints(true)
 	if is_inside_tree():
-		update_preview(get_global_mouse_position())
+		update_preview(pointer())
 	queue_redraw()
 	AudioHub.play(SfxMaterial.pick_cue(inst.def))     # 206
 	drag_started.emit(inst.uid)
@@ -323,15 +375,17 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion:
-		record_motion(get_global_mouse_position())
-		update_preview(get_global_mouse_position())
+		if (event as InputEventMouseMotion).relative != Vector2.ZERO:
+			_pointed = Vector2.INF     # 又用鼠标了
+		record_motion(pointer())
+		update_preview(pointer())
 		queue_redraw()
 		return
 
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
-			drop_at(get_global_mouse_position())
+			drop_at(pointer())
 			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			# 402 补：手上拿着却没按着左键（被顶出来的那件 [method grab_free]）—— 这一按是「点一下放下」的前半下，
@@ -340,7 +394,7 @@ func _input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			cancel()
 			get_viewport().set_input_as_handled()     # 099：取消就是取消，别再被容器视图读成「右键奉为主信仰」
-		elif mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _over_scroller(get_global_mouse_position()):
+		elif mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _over_scroller(pointer()):
 			rotate_dragged(1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1)     # 277 第 5 条：拖着时滚轮转向，上滚顺时针、下滚逆时针
 			get_viewport().set_input_as_handled()
 		return
@@ -353,9 +407,27 @@ func _input(event: InputEvent) -> void:
 		elif InputKeys.is_key_of(event as InputEventKey, InputKeys.ROTATE_CW):     # 默认 E 顺时针
 			rotate_dragged(1)
 			get_viewport().set_input_as_handled()
+		elif InputKeys.is_key_of(event as InputEventKey, InputKeys.STACK):
+			toggle_stacking()
+			get_viewport().set_input_as_handled()
 		elif key == KEY_ESCAPE:
 			cancel()
 			get_viewport().set_input_as_handled()
+
+
+## BOARD-SAME-01：键盘、手柄按格走时手停在哪儿（全局坐标；没在用 = [constant Vector2.INF]，照鼠标）
+var _pointed := Vector2.INF
+
+
+func pointer() -> Vector2:
+	return _pointed if _pointed.is_finite() else get_global_mouse_position()
+
+
+## 手挪到 [param global_pos]，落点和残影跟着换，直到鼠标再动
+func point_at(global_pos: Vector2) -> void:
+	_pointed = global_pos
+	update_preview(global_pos)
+	queue_redraw()
 
 
 ## 拖拽中转一步：[param step] 为 1 顺时针、-1 逆时针。
@@ -363,18 +435,51 @@ func _input(event: InputEvent) -> void:
 ## 包也能转。内容物不跟着转，仍按原偏移画在残影上 —— 落到新轮廓之外的那些
 ## 会在放手时脱落到地上，残影上先给它们打好标记，玩家放手前就看得见代价。
 func rotate_dragged(step: int = 1) -> void:
-	if _inst == null or _inst.def == null or is_group_drag():
-		return     # 402：整组先不转（待作者定）
+	if _inst == null or _inst.def == null or is_group_drag() or _inst.kept_rotation() >= 0:
+		return     # 402：整组先不转（待作者定）；CARGO-01：玻璃转不得
 	_rot = posmod(_rot + step, 4)
 	# 抓取点必须跟着落进新的包围盒，否则旋转后物品会离奇地跳开
 	var box := _inst.def.shape.size_rotated(_rot)
 	_grab_cell.x = clampi(_grab_cell.x, 0, maxi(0, box.x - 1))
 	_grab_cell.y = clampi(_grab_cell.y, 0, maxi(0, box.y - 1))
 	AudioHub.play(&"bag.rotate")     # 206
+	if BagFold.bag_why(_inst) == "":
+		plain_bag_turned.emit()     # TECH-FOLD-01
 	# 测试里本控件不在场景树内，取不到鼠标；那时由调用方自行刷新预览
 	if is_inside_tree():
-		update_preview(get_global_mouse_position())
+		update_preview(pointer())
 	queue_redraw()
+
+
+## STACK-01：选 / 不选「叠放」。没研究、整组、拿着包时没有这一项
+func toggle_stacking() -> void:
+	if _inst == null or is_group_drag() or not _payload.is_empty() or not _views.any(func(v: ContainerView) -> bool: return v is InventoryView and (v as InventoryView).inventory != null and (v as InventoryView).inventory.stack_quota > 0):
+		return
+	stacking = not stacking
+	if is_inside_tree():
+		update_preview(pointer())
+	queue_redraw()
+
+
+## 选了叠放、这儿压着东西：照叠放的规矩看。返回空 = 照平常
+func _stack_try(inv: GridInventory, origin: Vector2i) -> Dictionary:
+	if inv == null or inv.stack_quota <= 0 or _inst == null or not _payload.is_empty() or inv.acts_as_bag(_inst.def):
+		return {}
+	var low := []
+	var why := BoardStack.why(inv, _inst, origin, _rot, low)
+	return {} if low.is_empty() else {"why": why, "low": low[0]}
+
+
+## 拿在手上的这件压着谁时，影子下面那一行
+func _stack_hint(inv: GridInventory, origin: Vector2i, r: Dictionary) -> String:
+	var low: ItemInstance = r["low"]
+	if not stacking:
+		return UiText.t("stack.offer") % [KeyNames.of(InputKeys.STACK), Names.of(low.def)] if r["why"] == "" else ""
+	if r["why"] != "":
+		var line := UiText.t("stack.why_" + String(r["why"]))
+		return line % Names.of(low.def) if "%s" in line else line
+	var after := BoardStack.after(inv, _inst, origin, _rot, low)
+	return UiText.t("stack.over") % [Names.of(low.def), after[0], low.def.cell_count(), after[1], inv.stack_quota]
 
 
 ## 277 第 5 条：光标下的视图包在一个正露着竖滚动条的滚动区里（仓库长到要滚）—— 滚轮留给滚动，不转向
@@ -529,9 +634,27 @@ func ghost_cell(global_pos: Vector2) -> float:
 ## 测试里被驱动 —— 否则这整块只能靠手工拖拽验证。
 ## 157：画完预览按「这里能不能放」切光标（可放 / 不可放）
 func update_preview(global_pos: Vector2) -> void:
+	_seen_at = _views_at()
 	_update_preview(global_pos)
 	if is_dragging():
 		UiCursor.set_drag(true, drop_ok_at(global_pos))
+
+
+## MOD-665：上次算落点时各块视图停在哪
+var _seen_at: Array[Vector2] = []
+
+
+func _views_at() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for v in _views:
+		out.append(v.global_position if is_instance_valid(v) and v.is_inside_tree() else Vector2.INF)
+	return out
+
+
+## MOD-665：拿着东西滚动，鼠标没动、底下的格子却挪了 —— 照新位置重算落点
+func _process(_delta: float) -> void:
+	if is_dragging() and _views_at() != _seen_at:
+		update_preview(pointer())
 
 
 ## 157：在这里松手算不算放下了（不是弹回原处）：棋盘外看会不会到地上（249：也看 [member drop_filter] 许不许），格子看预览是不是绿 / 黄的
@@ -559,6 +682,8 @@ func _update_preview(global_pos: Vector2) -> void:
 	if not is_dragging():
 		return
 	_set_drop_hint("")
+	if drop_note.is_valid():
+		drop_note.call(_inst, _source, null, Vector2i(-1, -1), _rot)     # P07-L1-21：先告诉宿主「落点换了」，不合法的落点不留上一个预测
 	var target := drop_view_at(global_pos)
 	for view in _views:
 		if view != target:
@@ -602,8 +727,16 @@ func _update_preview(global_pos: Vector2) -> void:
 		grid_view.set_preview(cells, origin, ok, [], not fallen.is_empty())
 		return
 
-	if inv.can_place_def(_inst.def, origin, _rot, _inst.uid):
+	if inv.can_place_item(_inst, origin, _rot):     # QA-Honor-Placement：与松手的 place 同一判断（随身之物自带底板）
 		grid_view.set_preview(cells, origin, true)
+		if drop_note.is_valid():
+			_set_drop_hint(String(drop_note.call(_inst, _source, inv, origin, _rot)))     # P07-1U
+		return
+
+	var stack := _stack_try(inv, origin)
+	if stacking and not stack.is_empty():     # STACK-01：叠得上是绿的，叠不上红的并说为什么，不顶替
+		grid_view.set_preview(cells, origin, stack["why"] == "")
+		_set_drop_hint(_stack_hint(inv, origin, stack))
 		return
 
 	# 175：手上是铸牌、压在恰好一件武器上 → 附魔（绿的，不算顶替）
@@ -615,6 +748,12 @@ func _update_preview(global_pos: Vector2) -> void:
 
 	if _fuse_target_grid(inv, origin) != null:
 		grid_view.set_preview(cells, origin, true)     # 314：压在能合的那件上 = 合成（绿的，不算顶替；松手先弹确认窗）
+		return
+
+	var veto := _veto_grid(inv, origin)
+	if veto != "":
+		grid_view.set_preview(cells, origin, false)     # QA-Shop-Stack：红的，不顶替
+		_set_drop_hint(veto)
 		return
 
 	var why := _fuse_blocked(grid_view, origin, global_pos)
@@ -636,6 +775,8 @@ func _update_preview(global_pos: Vector2) -> void:
 	# 放不进空位，但地形允许 —— 那就是「压着别人」，可以顶替
 	var victims := _displaceable(inv, origin)
 	grid_view.set_preview(cells, origin, not victims.is_empty(), victims)
+	if not stack.is_empty():
+		_set_drop_hint(_stack_hint(inv, origin, stack))
 
 
 ## 402：整组在 [param view] 上的落点预览：几件的占格拼在一起，全放得进空位（且这一屏许放）才绿，否则红
@@ -657,7 +798,7 @@ func _preview_group(view: InventoryView, global_pos: Vector2) -> void:
 func _group_fits(inv: GridInventory, origin: Vector2i) -> bool:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
-		if not _allowed_for(it, inv) or not inv.can_place_def(it.def, origin + (e["off"] as Vector2i), int(e["rot"]), it.uid):
+		if not _allowed_for(it, inv) or not inv.can_place_item(it, origin + (e["off"] as Vector2i), int(e["rot"])):     # QA-Honor-Placement：同 place
 			return false
 	return true
 
@@ -748,9 +889,25 @@ static func _uids_of(items: Array[ItemInstance]) -> Array[int]:
 	return out
 
 
+## 立着规矩的那块作战棋盘
+static func _home_board(c: ItemContainer) -> bool:
+	return c is GridInventory and (c as GridInventory).vow != null
+
+
+## 松手没放成，是不是规矩拦的；是就说一句。拿着「拿了就是拿了」的往外放、定了的往别处挪、同名的第二件往里放
+func _vow_says(target: ContainerView, inst: ItemInstance) -> String:
+	var to: ItemContainer = target.container() if target != null else stash
+	if to is GridInventory and (to as GridInventory).vow != null:
+		var why := (to as GridInventory).vow.refusal(to, inst)
+		return why if not BoardVow.is_kept(inst) else ""
+	return UiText.t("rule.stop_no_drop") % Names.of(inst.def) if to != null and to != _source and not to.transit and BoardVow.is_kept(inst) else ""
+
+
 func _drop_allowed(target: ItemContainer) -> bool:
 	if _inst != null and _inst.is_pinned() and target != _source:
 		return false     # 256：可以挪的随身之物只在自己的棋盘上挪
+	if _inst != null and target != _source and not _home_board(target) and not target.transit and BoardVow.is_kept(_inst):
+		return false     # RULE-RUN-01：拿了就是拿了
 	return not drop_filter.is_valid() or _inst == null or bool(drop_filter.call(_inst, target))
 
 
@@ -788,13 +945,13 @@ func _replaceable_bag(inv: GridInventory, origin: Vector2i) -> int:
 			elif victim != owner_:
 				return GridInventory.EMPTY_UID     # 压着两个包：不替换
 		var item := inv.cell_uid(p)
-		if item != GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
+		if item > GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
 			pressed.append(item)
 	if victim == GridInventory.EMPTY_UID:
 		return GridInventory.EMPTY_UID
 	# 11-30（作者）：包里有锁住的（【基石】、扎根、随身之物）也能换 —— 只要新包按原位容得下它们，
 	# 它们留在原位转到新包上；容不下的 [method GridInventory.replace_bag_plan] 拒绝。包自己钉住的照旧不换
-	var belongs := inv.contents_of(victim)
+	var belongs := inv.packed_in(victim)
 	belongs.append_array(inv.straddlers_of(victim))
 	for item in pressed:
 		if not belongs.has(item):
@@ -918,11 +1075,13 @@ func drop_at(global_pos: Vector2) -> bool:
 	var target := drop_view_at(global_pos)
 	# 256：可以挪的随身之物往棋盘外放 —— 弹回原处之后借 [signal grab_refused] 让宿主说一句「不能离开棋盘」
 	var pin_out := inst.is_pinned() and (target == null or target.container() != _source)
+	var vow_says := _vow_says(target, inst)
 
 	# 顶替留到本次拖拽收尾之后再处理：被顶出来的那一件要接着上手，
 	# 而上手的前提是当前这一次已经彻底结束
 	var pending: Array = []
 	var home: ItemContainer = null
+	var swap_point := {}     # MOD-668：顶替之前的样子
 
 	# 314：松手在能合的那件上（地上光标下 / 格子里正好压着它）：先放回原处，再交给持有方开确认窗
 	var ground := target as GroundLayer if target is GroundLayer else (_ground_view() if target == null else null)
@@ -932,11 +1091,27 @@ func drop_at(global_pos: Vector2) -> bool:
 	if target is InventoryView and (target as InventoryView).inventory != null and _drop_allowed(target.container()):
 		var gv := target as InventoryView
 		var at0 := target_origin(gv, global_pos)
-		if not gv.inventory.can_place_def(inst.def, at0, _rot, inst.uid) and _enchant_target(gv.inventory, at0) == null:
+		var stack := _stack_try(gv.inventory, at0) if stacking else {}
+		if not stack.is_empty() and not gv.inventory.can_place_item(inst, at0, _rot):     # STACK-01：选了叠放就只叠，不顶替、不合成
+			if gv.inventory == _source:
+				inst.container_id = gv.inventory.id     # 099：同一块棋盘里挪位置不算重新置入
+			if stack["why"] != "" or not BoardStack.put(gv.inventory, inst, at0, _rot, true):
+				_restore()
+				AudioHub.play(&"bag.invalid")
+				_end_drag()
+				drag_finished.emit(inst.uid, false)
+				return false
+			AudioHub.play(SfxMaterial.place_cue(inst.def))
+			_end_drag()
+			drag_finished.emit(inst.uid, true)
+			return true
+		if not gv.inventory.can_place_item(inst, at0, _rot) and _enchant_target(gv.inventory, at0) == null:     # QA-Honor-Placement：同 place
 			var under := _fuse_target_grid(gv.inventory, at0)
 			if under != null:
 				return _begin_fuse(under, gv.inventory, global_pos)
-			var why := _fuse_blocked(gv, at0, global_pos)
+			var why := _veto_grid(gv.inventory, at0)
+			if why == "":
+				why = _fuse_blocked(gv, at0, global_pos)
 			if why != "":
 				_restore()
 				AudioHub.play(&"bag.invalid")
@@ -1016,6 +1191,7 @@ func drop_at(global_pos: Vector2) -> bool:
 		if not _payload.is_empty():
 			dropped = _drop_bag(grid_view.inventory, at)
 			if not dropped and grid_view.inventory.requires_bag:
+				swap_point = _swap_point(grid_view.inventory)
 				var swap := _drop_replacing_bag(grid_view.inventory, at)     # 087：包替换包
 				dropped = swap["ok"]
 				pending = swap["victims"]
@@ -1026,12 +1202,14 @@ func drop_at(global_pos: Vector2) -> bool:
 			dropped = bool(enchant_drop.call(inst, grid_view.inventory, _enchant_target(grid_view.inventory, at).uid))
 			back_home = false
 		elif grid_view.inventory.acts_as_bag(inst.def):
+			swap_point = _swap_point(grid_view.inventory)
 			var swap2 := _drop_replacing_bag(grid_view.inventory, at)     # 087：空包替换包
 			dropped = swap2["ok"]
 			pending = swap2["victims"]
 		else:
 			# 「顶成功但一件没顶到」不可能发生（放不进空位才会走到这儿），
 			# 但成败不能靠数组空不空来推断 —— 那是把不变式当接口用。
+			swap_point = _swap_point(grid_view.inventory)
 			var outcome := _drop_displacing(grid_view.inventory, inst, at)
 			dropped = outcome["ok"]
 			pending = outcome["victims"]
@@ -1056,9 +1234,13 @@ func drop_at(global_pos: Vector2) -> bool:
 		drop_refused.emit(inst.uid)
 	if pin_out and not dropped:
 		grab_refused.emit(inst.uid)
+	elif vow_says != "" and not dropped:
+		fuse_refused.emit(vow_says)     # RULE-RUN-01
 
 	if not pending.is_empty():
 		_settle_displaced(pending, home, global_pos)
+		if is_dragging():
+			_swap = swap_point
 	return dropped
 
 
@@ -1117,6 +1299,17 @@ func _fuse_target_grid(inv: GridInventory, origin: Vector2i) -> ItemInstance:
 		return null
 	var b := inv.get_item(int(under[0]))
 	return b if b != null and bool(fuse_partner.call(_inst, b)) else null
+
+
+## QA-Shop-Stack：压在正好一件上、持有方不许这两件碰（[member fuse_veto]）。返回原因；没有空串
+func _veto_grid(inv: GridInventory, origin: Vector2i) -> String:
+	if _inst == null or not _payload.is_empty() or not fuse_veto.is_valid() or inv == null:
+		return ""
+	var under := inv.displaced_by(_inst.def, origin, _rot, _inst.uid)
+	if under.size() != 1:
+		return ""
+	var b := inv.get_item(int(under[0]))
+	return String(fuse_veto.call(_inst, b)) if b != null else ""
 
 
 ## 317 U01：光标停在能合的搭档上、拖着的这件却压了不止一件 —— 是想合成，不按顶替处理。
@@ -1186,7 +1379,11 @@ func _enchant_target(inv: GridInventory, origin: Vector2i) -> ItemInstance:
 	if under.size() != 1:
 		return null
 	var b := inv.get_item(int(under[0]))
-	return b if Forge.accepts(b) else null
+	if b == null or not Forge.accepts(b) or not inv.shared_cells(b.uid).is_empty():     # STACK-01：垫在下面的不能附魔（附了就不能垫了）
+		return null
+	if fuse_veto.is_valid() and String(fuse_veto.call(_inst, b)) != "":
+		return null     # QA-Shop-Enchant：持有方不许（没成交）—— 不附魔，交给 [method _veto_grid] 标红、弹回
+	return b
 
 
 ## 175：「附魔：嗜血的长剑」（武器原有的附魔被覆盖时再写一句）
@@ -1289,8 +1486,10 @@ func _displaceable(inv: GridInventory, origin: Vector2i) -> Array[int]:
 	var victims := inv.displaced_by(_inst.def, origin, _rot, _inst.uid)
 	if victims.size() >= 2 and (stash == null or not displace_to_stash):
 		return none
-	if inv.any_locked(victims):
+	if inv.any_locked(victims) or victims.any(inv.vow_keeps):
 		return none     # 207：扎了根的顶不动
+	if inv.vow != null and not inv.vow.may_place(inv, _inst, origin, _rot):
+		return none
 	for v in victims:
 		var vi := inv.get_item(v)
 		if vi != null and vi.is_pinned():
@@ -1385,7 +1584,7 @@ func _restore() -> void:
 			push_error("DragLayer: 包 uid %d 连内容物放不回源容器，已丢失" % _inst.uid)
 		return
 	_inst.container_id = (_source as GridInventory).id     # 099：原样放回不算重新置入（取消拖拽不切信仰、不记信力）
-	if (_source as GridInventory).place(_inst, _src_origin, _src_rot):
+	if (_source as GridInventory).place(_inst, _src_origin, _src_rot) or (_source as GridInventory).put_back(_inst, _src_origin, _src_rot):     # AREA-03：压着湿格子的也回得去
 		return
 	# 原位没了（顶替之后取消，多半如此）。依次退而求其次，
 	# 每一级都比上一级更不合玩家心意，但都好过物品凭空消失。
@@ -1394,7 +1593,53 @@ func _restore() -> void:
 		return
 	if stash != null and stash.admit(_inst):
 		return
+	if _undo_swap():
+		return
 	push_error("DragLayer: uid %d 放不回源容器，物品已丢失" % _inst.uid)
+
+
+## MOD-668：手上这件放到 [param target] 要顶替时，先记下此刻的样子，退回时用。手上的（连同包里的）记在一个临时的容器里
+func _swap_point(target: ItemContainer) -> Dictionary:
+	var held := ItemStash.new()
+	var boxes: Array = [target, held]
+	for c: ItemContainer in [_source, stash]:
+		if c != null and not boxes.has(c):
+			boxes.append(c)
+	var kept := []
+	for inst: ItemInstance in [_inst] + _payload_items():
+		kept.append([inst, inst.origin, inst.container_id])
+		held.insert(inst)
+	var undo := BoardUndo.of_items(func() -> Array: return [boxes])
+	for row: Array in kept:
+		held.remove((row[0] as ItemInstance).uid)
+		row[0].origin = row[1]
+		row[0].container_id = row[2]
+	return {"undo": undo, "held": held, "inst": _inst, "payload": _payload, "source": _source, "origin": _src_origin, "rot": _src_rot,
+		"index": _src_index, "spot": _src_spot, "tilt": _src_tilt, "before": _swap}
+
+
+## MOD-668：被顶出来的这件哪儿都放不下 —— 整个交换退回：它回原位，顶它的那件也回拿起前的地方。
+## 顶它的那件自己也是被顶出来的，就接着往回退
+func _undo_swap() -> bool:
+	if _swap.is_empty():
+		return false
+	var held: ItemStash = _swap["held"]
+	held.insert(_inst)
+	if not (_swap["undo"] as BoardUndo).rewind():
+		held.remove(_inst.uid)
+		return false
+	held.clear()
+	_inst = _swap["inst"]
+	_payload = _swap["payload"]
+	_source = _swap["source"]
+	_src_origin = _swap["origin"]
+	_src_rot = _swap["rot"]
+	_src_index = _swap["index"]
+	_src_spot = _swap["spot"]
+	_src_tilt = _swap["tilt"]
+	_swap = _swap["before"]
+	_restore()
+	return true
 
 
 ## 402：整组放回各自原位（拿起后那几格一直空着，必然放得回；万一放不回，自动找空位，再不行进地上）
@@ -1404,7 +1649,7 @@ func _restore_group() -> void:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
 		it.container_id = grid.id
-		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])):
+		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])) or grid.put_back(it, e["origin"] as Vector2i, int(e["rot"])):
 			continue
 		push_warning("DragLayer: uid %d 无法放回原位，改为自动装填" % it.uid)
 		if not grid.admit(it) and not (stash != null and stash.admit(it)):
@@ -1418,16 +1663,19 @@ func _end_drag() -> void:
 		view.clear_preview()
 	_inst = null
 	_group = []
+	stacking = false
 	_mark_partners()     # 手上空了：小锤全收
 	_motion.clear()
 	_cell = InventoryView.CELL
 	drop_hint = ""
+	_pointed = Vector2.INF
 	_source = null
 	_src_index = -1
 	_src_spot = ItemStash.NO_SPOT
 	_src_tilt = 0.0
 	_src_px = null
 	_payload = {}
+	_swap = {}
 	set_process_input(false)
 	UiCursor.set_drag(false)     # 157：光标还原
 	_show_footprints(false)
@@ -1444,7 +1692,7 @@ func _draw() -> void:
 	if not is_dragging():
 		return
 	var cells := _inst.def.cells_rotated(_rot)
-	var mouse := get_global_mouse_position()
+	var mouse := pointer()
 	var anchor := ghost_anchor(mouse)
 	var cell := ghost_cell(mouse)
 	if is_group_drag():
@@ -1463,13 +1711,18 @@ func _draw() -> void:
 	)
 	if not ItemPainter.draw_art(self, _inst.def, _rot, anchor, cell, Color(1, 1, 1, 0.85) * ItemPainter.runs_tint(_inst), Transform2D.IDENTITY, ItemPainter.variant_of(_inst)):     # 201：有图画图
 		ItemPainter.draw_item(self, cells, anchor, cell, body, edge)
-		ItemPainter.draw_label(
-			self, cells, anchor, cell,
-			Names.of_item(_inst), font, 11 if is_bag else 13, Color("f2f4f8")
-		)
+		if GardenerSeeds.is_seed(_inst):     # GARDENER-02
+			ItemPainter.draw_seed(self, _inst, anchor, cell, Color(1, 1, 1, 0.85))
+		else:
+			ItemPainter.draw_label(
+				self, cells, anchor, cell,
+				Names.of_item(_inst), font, 11 if is_bag else 13, Color("f2f4f8")
+			)
 	InventoryView.draw_footprint(self, _inst.def, cells, anchor, cell, is_bag or InventoryView.footprint_hollow(_inst.def), _inst.rarity())     # 239：手里那件也逐格描
 	if not is_bag and not (view_at(mouse) is InventoryView):
 		_draw_held_markers(anchor, cell)
+	if _views.any(func(v: Node) -> bool: return v is InventoryView and (v as InventoryView).shows_side(_inst.def)):
+		ItemPainter.draw_side(self, _inst.def, _rot, anchor, cell)
 	if drop_hint != "":     # 175：铸牌压在武器上：残影下面一行小字
 		var rows := _inst.def.shape.size_rotated(_rot).y
 		_draw_hint_tag(anchor + Vector2(0.0, rows * cell + 4.0), font)

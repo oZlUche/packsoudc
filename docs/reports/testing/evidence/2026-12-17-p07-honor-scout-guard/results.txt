@@ -1,0 +1,438 @@
+Godot 4.7.1 · 精选输出与每个单独进程的退出码。名称末九位为提交短 SHA。SHOT 只保留帧名。
+import236fa09d786 0
+test236fa09d786 0
+import230bff31591 0
+test230bff31591 0
+table230bff31591 0
+zh230bff31591 0
+en230bff31591 0
+import23d1f2f8d76 0
+test23d1f2f8d76 0
+table23d1f2f8d76 0
+zh23d1f2f8d76 0
+en23d1f2f8d76 0
+test230bff31591.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  2668.2 ms  1057 项  res://tests/ui/test_p07_trial_guard.gd
+  8.7 ms  143 项  res://tests/run/test_p07_trial_guard.gd
+跳过 0，未覆盖 0
+通过  1200 项断言，2 个套件，耗时 3336 ms
+test236fa09d786.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  6462.5 ms  30 项  res://tests/ui/test_p07_marcus_honor_run_flow.gd
+跳过 0，未覆盖 0
+通过  30 项断言，1 个套件，耗时 6854 ms
+WARNING: 11256 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5535 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 149 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 93 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+test23d1f2f8d76.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  884.4 ms  249 项  res://tests/ui/test_p07_trial_scout.gd
+跳过 0，未覆盖 0
+通过  249 项断言，1 个套件，耗时 1408 ms
+zh230bff31591.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 1/27 start
+   ok  opens on the first sample: kite 1, round 2, round 3 on the three places; Marcus; marked as practice; goal folded; nothing confirmed
+   ok  the candidates with their real block; the places are not cells; three samples
+   ok  live: kite 1 main in full 9, the rounds second 5 × 40% → 2; group 9 + (5 + 5) × 40% = 13; the group wins
+   ok  undo and hint off; focus on [Confirm]
+   ok  main window (1600, 900), seen as (1777.0, 1000.0); the window ([P: (298, 130), S: (1, 1)]) sits inside what is seen
+STEP 2/27 try
+   ok  the goal line opens; the choice stays; nothing confirmed
+STEP 3/27 confirm_full
+   ok  all three on: not yet, all places taken; against the start nothing changed
+STEP 4/27 hint1
+   ok  hint 1: a free place is missing; the choice unchanged
+STEP 5/27 hint2
+   ok  hint 2: the highest in full (kite 1, 9); the others added up then 40% (5 + 5 = 10 → 4); no more hints
+STEP 6/27 take_kite
+   ok  the kite off: place 1 empty, round 2 the main shield, 5 + (5) × 40% = 7; result and hints gone; undo on
+STEP 7/27 confirm_kite
+   ok  not yet: the group below 11; the main shield changed, the kite (main, 9) taken off, 6 given up
+STEP 8/27 undo
+   ok  undo: all three back, nothing confirmed
+STEP 9/27 take_round2
+   ok  round 2 off: place 2 empty, the group 9 + (5) × 40% = 11
+STEP 10/27 confirm_round2
+   ok  done: place 2 free, the group gives 11 and wins; main unchanged; round 2 (second, 2) taken off; 2 given up
+STEP 11/27 put_back
+   ok  round 2 back on the free place: as at the start
+STEP 12/27 swap23
+   ok  places 2 and 3 swapped: each shows its own shield (round 3 on place 2); same values
+STEP 13/27 take_place2
+   ok  round 3 off place 2: done too; against the start by identity: round 3 taken off, round 2 moved 2 → 3
+STEP 14/27 other_ch
+   ok  another character: the usual rule, 9; the seconds not counted; the Marcus line says 11; result gone
+     还没达成：不是马库斯，没有协防；盾组不到 11
+   ok  not yet: not Marcus, no Guard; below 11
+STEP 15/27 back_marcus
+   ok  Marcus again: 11
+STEP 16/27 tied
+   ok  the contrast sample: said it is a contrast and may have no answer; all three on; the temporary block 11 came first
+STEP 17/27 tied_take
+   ok  a place free: the group 11 equals the temporary 11, which keeps the block; not yet: the block comes from another source
+STEP 18/27 tied_hint
+   ok  hints: the winning source 11 against the group 11; the tie goes to the layer that was there
+STEP 19/27 other10
+   ok  the temporary block 10: the same choice holds again
+STEP 20/27 three_again
+   ok  back to the first sample at any time: its start, no independent source
+STEP 21/27 edge
+   ok  the non-shield layer: the chain mail in the studded satchel, block 2, not a shield: another source, outside the group
+STEP 22/27 edge_off
+   ok  the kite stops working: still on place 1 (not working); not in the group; round 2 main, 7
+   ok  not yet: all places taken (the one not working still takes its place), below 11; hint 2 says it
+STEP 23/27 edge_restore
+   ok  the kite works again: 13 as before
+STEP 24/27 edge_bare
+   ok  all three off: no shield; the chain mail gives 2
+STEP 25/27 fold
+   ok  goal folded: the comparison stays, no verdict, no hints
+STEP 26/27 reset
+   ok  start over: the sample's start, nothing to undo, nothing confirmed
+STEP 27/27 close_window
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 27 steps · 0 mismatches
+zh23d1f2f8d76.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 01 open
+   ok  window open: two ways, at S, goal folded, nothing judged, Ambush grey
+STEP 02 goal
+   ok  Try it: the goal line shows, nothing else changes
+STEP 03 direct
+   ok  S → A → E, ambush: extra 0, 130 left, foe 1.6 s before you: not yet (earlier)
+STEP 04 quote
+   ok  Peek 2 at A: the cost shows (insight 3, foe 2.4 s, 1 over), nothing paid yet
+STEP 05 same_second
+   ok  pay 2, straight in: extra 2, foe 2.4 s = you 2.4 s → same second, not first
+STEP 06 undo_pay
+   ok  undo twice: back at A, the Peek payment taken back, Peek open again, no result
+STEP 07 peek3
+   ok  A, Peek 3, straight in: extra 3, 130 left, foe 2.8 s after you: met
+STEP 08 detour2
+   ok  retry, A → C → B, Peek 2, E: extra 4, 120 left, foe 2.8 s: met (a second solution)
+STEP 09 detour3_hints
+   ok  same detour, Peek 3: extra 5 > 4: over the budget, two hint levels, no place or payment picked
+STEP 10 peek_then_detour
+   ok  Peek 3 at A, then round to B: a second Peek is refused, the quote stays empty
+STEP 11 illegal
+   ok  S → E and A → B are not links: refused with the reason, nothing moves
+STEP 12 revisit
+   ok  A → C → A → C → B: steps 5, Marks only A and B (passing again gives none)
+STEP 13 no_way
+   ok  no way in: E can't be reached, no comparable route, no result
+STEP 14 bad_entry
+   ok  only way in is a search spot: no Mark, 140 left, same second: not met (Health and same second)
+STEP 15 leave
+   ok  Back before reaching the foe: the window goes, focus back on the opener, nothing judged
+STEP 16 reenter
+   ok  open again: a fresh start (two ways, at S, goal folded, nothing paid)
+STEP 17 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 17 steps · 0 mismatches
+en230bff31591.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 1/27 start
+   ok  opens on the first sample: kite 1, round 2, round 3 on the three places; Marcus; marked as practice; goal folded; nothing confirmed
+   ok  the candidates with their real block; the places are not cells; three samples
+   ok  live: kite 1 main in full 9, the rounds second 5 × 40% → 2; group 9 + (5 + 5) × 40% = 13; the group wins
+   ok  undo and hint off; focus on [Confirm]
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+SHOT p07_t09_en_large_1280x1000_01_start.png
+STEP 2/27 try
+   ok  the goal line opens; the choice stays; nothing confirmed
+SHOT p07_t09_en_large_1280x1000_02_try.png
+STEP 3/27 confirm_full
+   ok  all three on: not yet, all places taken; against the start nothing changed
+SHOT p07_t09_en_large_1280x1000_03_confirm_full.png
+STEP 4/27 hint1
+   ok  hint 1: a free place is missing; the choice unchanged
+SHOT p07_t09_en_large_1280x1000_04_hint1.png
+STEP 5/27 hint2
+   ok  hint 2: the highest in full (kite 1, 9); the others added up then 40% (5 + 5 = 10 → 4); no more hints
+SHOT p07_t09_en_large_1280x1000_05_hint2.png
+STEP 6/27 take_kite
+   ok  the kite off: place 1 empty, round 2 the main shield, 5 + (5) × 40% = 7; result and hints gone; undo on
+SHOT p07_t09_en_large_1280x1000_06_take_kite.png
+STEP 7/27 confirm_kite
+   ok  not yet: the group below 11; the main shield changed, the kite (main, 9) taken off, 6 given up
+SHOT p07_t09_en_large_1280x1000_07_confirm_kite.png
+STEP 8/27 undo
+   ok  undo: all three back, nothing confirmed
+SHOT p07_t09_en_large_1280x1000_08_undo.png
+STEP 9/27 take_round2
+   ok  round 2 off: place 2 empty, the group 9 + (5) × 40% = 11
+SHOT p07_t09_en_large_1280x1000_09_take_round2.png
+STEP 10/27 confirm_round2
+   ok  done: place 2 free, the group gives 11 and wins; main unchanged; round 2 (second, 2) taken off; 2 given up
+SHOT p07_t09_en_large_1280x1000_10_confirm_round2.png
+STEP 11/27 put_back
+   ok  round 2 back on the free place: as at the start
+SHOT p07_t09_en_large_1280x1000_11_put_back.png
+STEP 12/27 swap23
+   ok  places 2 and 3 swapped: each shows its own shield (round 3 on place 2); same values
+SHOT p07_t09_en_large_1280x1000_12_swap23.png
+STEP 13/27 take_place2
+   ok  round 3 off place 2: done too; against the start by identity: round 3 taken off, round 2 moved 2 → 3
+SHOT p07_t09_en_large_1280x1000_13_take_place2.png
+STEP 14/27 other_ch
+   ok  another character: the usual rule, 9; the seconds not counted; the Marcus line says 11; result gone
+     Not yet: not Marcus, no Guard; the group is below 11
+   ok  not yet: not Marcus, no Guard; below 11
+SHOT p07_t09_en_large_1280x1000_14_other_ch.png
+STEP 15/27 back_marcus
+   ok  Marcus again: 11
+SHOT p07_t09_en_large_1280x1000_15_back_marcus.png
+STEP 16/27 tied
+   ok  the contrast sample: said it is a contrast and may have no answer; all three on; the temporary block 11 came first
+SHOT p07_t09_en_large_1280x1000_16_tied.png
+STEP 17/27 tied_take
+   ok  a place free: the group 11 equals the temporary 11, which keeps the block; not yet: the block comes from another source
+SHOT p07_t09_en_large_1280x1000_17_tied_take.png
+STEP 18/27 tied_hint
+   ok  hints: the winning source 11 against the group 11; the tie goes to the layer that was there
+SHOT p07_t09_en_large_1280x1000_18_tied_hint.png
+STEP 19/27 other10
+   ok  the temporary block 10: the same choice holds again
+SHOT p07_t09_en_large_1280x1000_19_other10.png
+STEP 20/27 three_again
+   ok  back to the first sample at any time: its start, no independent source
+SHOT p07_t09_en_large_1280x1000_20_three_again.png
+STEP 21/27 edge
+   ok  the non-shield layer: the chain mail in the studded satchel, block 2, not a shield: another source, outside the group
+SHOT p07_t09_en_large_1280x1000_21_edge.png
+STEP 22/27 edge_off
+   ok  the kite stops working: still on place 1 (not working); not in the group; round 2 main, 7
+   ok  not yet: all places taken (the one not working still takes its place), below 11; hint 2 says it
+SHOT p07_t09_en_large_1280x1000_22_edge_off.png
+STEP 23/27 edge_restore
+   ok  the kite works again: 13 as before
+SHOT p07_t09_en_large_1280x1000_23_edge_restore.png
+STEP 24/27 edge_bare
+   ok  all three off: no shield; the chain mail gives 2
+SHOT p07_t09_en_large_1280x1000_24_edge_bare.png
+STEP 25/27 fold
+   ok  goal folded: the comparison stays, no verdict, no hints
+SHOT p07_t09_en_large_1280x1000_25_fold.png
+STEP 26/27 reset
+   ok  start over: the sample's start, nothing to undo, nothing confirmed
+SHOT p07_t09_en_large_1280x1000_26_reset.png
+STEP 27/27 close_window
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 27 steps · 0 mismatches
+en23d1f2f8d76.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: two ways, at S, goal folded, nothing judged, Ambush grey
+SHOT p07_t08_en_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows, nothing else changes
+STEP 03 direct
+   ok  S → A → E, ambush: extra 0, 130 left, foe 1.6 s before you: not yet (earlier)
+SHOT p07_t08_en_large_narrow_03_direct.png
+STEP 04 quote
+   ok  Peek 2 at A: the cost shows (insight 3, foe 2.4 s, 1 over), nothing paid yet
+SHOT p07_t08_en_large_narrow_04_quote.png
+STEP 05 same_second
+   ok  pay 2, straight in: extra 2, foe 2.4 s = you 2.4 s → same second, not first
+SHOT p07_t08_en_large_narrow_05_same_second.png
+STEP 06 undo_pay
+   ok  undo twice: back at A, the Peek payment taken back, Peek open again, no result
+STEP 07 peek3
+   ok  A, Peek 3, straight in: extra 3, 130 left, foe 2.8 s after you: met
+SHOT p07_t08_en_large_narrow_07_peek3.png
+STEP 08 detour2
+   ok  retry, A → C → B, Peek 2, E: extra 4, 120 left, foe 2.8 s: met (a second solution)
+SHOT p07_t08_en_large_narrow_08_detour2.png
+STEP 09 detour3_hints
+   ok  same detour, Peek 3: extra 5 > 4: over the budget, two hint levels, no place or payment picked
+SHOT p07_t08_en_large_narrow_09_detour3_hints.png
+STEP 10 peek_then_detour
+   ok  Peek 3 at A, then round to B: a second Peek is refused, the quote stays empty
+SHOT p07_t08_en_large_narrow_10_peek_then_detour.png
+STEP 11 illegal
+   ok  S → E and A → B are not links: refused with the reason, nothing moves
+STEP 12 revisit
+   ok  A → C → A → C → B: steps 5, Marks only A and B (passing again gives none)
+STEP 13 no_way
+   ok  no way in: E can't be reached, no comparable route, no result
+SHOT p07_t08_en_large_narrow_13_no_way.png
+STEP 14 bad_entry
+   ok  only way in is a search spot: no Mark, 140 left, same second: not met (Health and same second)
+SHOT p07_t08_en_large_narrow_14_bad_entry.png
+STEP 15 leave
+   ok  Back before reaching the foe: the window goes, focus back on the opener, nothing judged
+STEP 16 reenter
+   ok  open again: a fresh start (two ways, at S, goal folded, nothing paid)
+SHOT p07_t08_en_large_narrow_16_reenter.png
+STEP 17 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 17 steps · 0 mismatches
+table230bff31591.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+TABLE OK · A1 9 rows · 0 mismatches
+table23d1f2f8d76.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+| map | route | steps | Peek | extra | Marks | insight | left | foe | me | verdict | gaps |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| two_ways | ["A", "E"] | 2 | 0 | 0 | 1 | 1 | 130 | 1.6 | 2.4 | not_yet | late 16/24 |
+| two_ways | ["A", 2, "E"] | 2 | 2 | 2 | 1 | 3 | 130 | 2.4 | 2.4 | not_yet | same 24/24 |
+| two_ways | ["A", 3, "E"] | 2 | 3 | 3 | 1 | 4 | 130 | 2.8 | 2.4 | met |  |
+| two_ways | ["A", "C", "B", 2, "E"] | 4 | 2 | 4 | 2 | 4 | 120 | 2.8 | 2.4 | met |  |
+| two_ways | ["A", "C", "B", 3, "E"] | 4 | 3 | 5 | 2 | 5 | 120 | 3.2 | 2.4 | not_yet | budget 5/4 |
+| two_ways | ["A", 3, "C", "B", "E"] | 4 | 3 | 5 | 2 | 5 | 120 | 3.2 | 2.4 | not_yet | budget 5/4 |
+| dead_end | ["A", 3, "E"] | 2 | 3 | 3 | 1 | 4 | 130 | 2.8 | 2.4 | met |  |
+| second_past | ["A", 3, "E"] | 2 | 3 | 3 | 1 | 4 | 130 | 2.8 | 2.4 | met |  |
+| bad_entry | ["X", 3, "E"] | 2 | 3 | 3 | 0 | 3 | 140 | 2.4 | 2.4 | not_yet | left 140/130, same 24/24 |
+| no_way | ["A", "E"] | | | | | | | | | refused not_next at E | |
+| 编号 | 定义 | 名字 | 格挡 | 盾身份 |
+| --- | --- | --- | --- | --- |
+| 1 | kite_shield | 鸢盾 1 | 9 | 是 |
+| 2 | round_shield | 圆盾 2 | 5 | 是 |
+| 3 | round_shield | 圆盾 3 | 5 | 是 |
+| 选择 | 角色 | 三处 | 副盾合计 → 折 40% | 盾组 | 独立来源 | 胜出 | 空位 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all three | 马库斯 | 位1 鸢盾 1 · 主盾 9<br>位2 圆盾 2 · 副盾 5 → 2<br>位3 圆盾 3 · 副盾 5 → 2 | 10 → 4 | 13 | — | 盾组 13 | — | no_room |
+| take off round 2 | 马库斯 | 位1 鸢盾 1 · 主盾 9<br>位2 空<br>位3 圆盾 3 · 副盾 5 → 2 | 5 → 2 | 11 | — | 盾组 11 | 位2 | **达标** |
+| take off round 3 | 马库斯 | 位1 鸢盾 1 · 主盾 9<br>位2 圆盾 2 · 副盾 5 → 2<br>位3 空 | 5 → 2 | 11 | — | 盾组 11 | 位3 | **达标** |
+| take off the kite | 马库斯 | 位1 空<br>位2 圆盾 2 · 主盾 5<br>位3 圆盾 3 · 副盾 5 → 2 | 5 → 2 | 7 | — | 盾组 7 | 位1 | low |
+| only the kite | 马库斯 | 位1 鸢盾 1 · 主盾 9<br>位2 空<br>位3 空 | 0 → 0 | 9 | — | 盾组 9 | 位2,位3 | low |
+| rounds swapped, round 3 off | 马库斯 | 位1 鸢盾 1 · 主盾 9<br>位2 空<br>位3 圆盾 2 · 副盾 5 → 2 | 5 → 2 | 11 | — | 盾组 11 | 位2 | **达标** |
+| round 2 reported twice | 马库斯 | 位1 鸢盾 1 · 主盾 9<br>位2 圆盾 2 · 副盾 5 → 2<br>位3 圆盾 2 · 剔除（dup） | 5 → 2 | 11 | — | 盾组 11 | — | no_room |
+| another character, all three | 其他角色（andreus） | 位1 鸢盾 1 · 主盾 9<br>位2 圆盾 2 · 5，原规则不计<br>位3 圆盾 3 · 5，原规则不计 | 10 → 0 | 9 | — | 盾组 9 | — | no_room, no_guard, low |
+| another character, round 3 off | 其他角色（andreus） | 位1 鸢盾 1 · 主盾 9<br>位2 圆盾 2 · 5，原规则不计<br>位3 空 | 5 → 0 | 9 | — | 盾组 9 | 位3 | no_guard, low |
+
+T08 更新后复核及英文帧 SHA-256
+import23r32ad55e2c 0
+test23r32ad55e2c 0
+zh23r32ad55e2c 0
+en23r32ad55e2c 0
+test23r32ad55e2c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  819.5 ms  249 项  res://tests/ui/test_p07_trial_scout.gd
+跳过 0，未覆盖 0
+通过  249 项断言，1 个套件，耗时 1387 ms
+zh23r32ad55e2c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 01 open
+   ok  window open: two ways, at S, goal folded, nothing judged, Ambush grey
+STEP 02 goal
+   ok  Try it: the goal line shows, nothing else changes
+STEP 03 direct
+   ok  S → A → E, ambush: extra 0, 130 left, foe 1.6 s before you: not yet (earlier)
+STEP 04 quote
+   ok  Peek 2 at A: the cost shows (insight 3, foe 2.4 s, 1 over), nothing paid yet
+STEP 05 same_second
+   ok  pay 2, straight in: extra 2, foe 2.4 s = you 2.4 s → same second, not first
+STEP 06 undo_pay
+   ok  undo twice: back at A, the Peek payment taken back, Peek open again, no result
+STEP 07 peek3
+   ok  A, Peek 3, straight in: extra 3, 130 left, foe 2.8 s after you: met
+STEP 08 detour2
+   ok  retry, A → C → B, Peek 2, E: extra 4, 120 left, foe 2.8 s: met (a second solution)
+STEP 09 detour3_hints
+   ok  same detour, Peek 3: extra 5 > 4: over the budget, two hint levels, no place or payment picked
+STEP 10 peek_then_detour
+   ok  Peek 3 at A, then round to B: a second Peek is refused, the quote stays empty
+STEP 11 illegal
+   ok  S → E and A → B are not links: refused with the reason, nothing moves
+STEP 12 revisit
+   ok  A → C → A → C → B: steps 5, Marks only A and B (passing again gives none)
+STEP 13 no_way
+   ok  no way in: E can't be reached, no comparable route, no result
+STEP 14 bad_entry
+   ok  only way in is a search spot: no Mark, 140 left, same second: not met (Health and same second)
+STEP 15 leave
+   ok  Back before reaching the foe: the window goes, focus back on the opener, nothing judged
+STEP 16 reenter
+   ok  open again: a fresh start (two ways, at S, goal folded, nothing paid)
+STEP 17 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 17 steps · 0 mismatches
+en23r32ad55e2c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: two ways, at S, goal folded, nothing judged, Ambush grey
+SHOT p07_t08_en_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows, nothing else changes
+STEP 03 direct
+   ok  S → A → E, ambush: extra 0, 130 left, foe 1.6 s before you: not yet (earlier)
+SHOT p07_t08_en_large_narrow_03_direct.png
+STEP 04 quote
+   ok  Peek 2 at A: the cost shows (insight 3, foe 2.4 s, 1 over), nothing paid yet
+SHOT p07_t08_en_large_narrow_04_quote.png
+STEP 05 same_second
+   ok  pay 2, straight in: extra 2, foe 2.4 s = you 2.4 s → same second, not first
+SHOT p07_t08_en_large_narrow_05_same_second.png
+STEP 06 undo_pay
+   ok  undo twice: back at A, the Peek payment taken back, Peek open again, no result
+STEP 07 peek3
+   ok  A, Peek 3, straight in: extra 3, 130 left, foe 2.8 s after you: met
+SHOT p07_t08_en_large_narrow_07_peek3.png
+STEP 08 detour2
+   ok  retry, A → C → B, Peek 2, E: extra 4, 120 left, foe 2.8 s: met (a second solution)
+SHOT p07_t08_en_large_narrow_08_detour2.png
+STEP 09 detour3_hints
+   ok  same detour, Peek 3: extra 5 > 4: over the budget, two hint levels, no place or payment picked
+SHOT p07_t08_en_large_narrow_09_detour3_hints.png
+STEP 10 peek_then_detour
+   ok  Peek 3 at A, then round to B: a second Peek is refused, the quote stays empty
+SHOT p07_t08_en_large_narrow_10_peek_then_detour.png
+STEP 11 illegal
+   ok  S → E and A → B are not links: refused with the reason, nothing moves
+STEP 12 revisit
+   ok  A → C → A → C → B: steps 5, Marks only A and B (passing again gives none)
+STEP 13 no_way
+   ok  no way in: E can't be reached, no comparable route, no result
+SHOT p07_t08_en_large_narrow_13_no_way.png
+STEP 14 bad_entry
+   ok  only way in is a search spot: no Mark, 140 left, same second: not met (Health and same second)
+SHOT p07_t08_en_large_narrow_14_bad_entry.png
+STEP 15 leave
+   ok  Back before reaching the foe: the window goes, focus back on the opener, nothing judged
+STEP 16 reenter
+   ok  open again: a fresh start (two ways, at S, goal folded, nothing paid)
+SHOT p07_t08_en_large_narrow_16_reenter.png
+STEP 17 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 17 steps · 0 mismatches
+88a6bb2cd7c991ceff82c8ce095e0e966fd726e6dde517413fc557c068176234  p07_t08_en_large_narrow_01_open.png
+1d9ce3cc3f204eddafef5c89e68dbb54824fad77f384249fb30b0a27a824c67e  p07_t08_en_large_narrow_03_direct.png
+3138afd74f05673038d29324a0fe71fa57dd44934398f607f938a749d3e409f6  p07_t08_en_large_narrow_04_quote.png
+cd6e9c0f688a61d4174d95d6c06ada7102705b1a94f86d7b237d5232a6c43c9d  p07_t08_en_large_narrow_05_same_second.png
+84e883eac0e8701726b68ef57b65a770d0a9a4a1563a58a32fbd8347dce6bdbd  p07_t08_en_large_narrow_07_peek3.png
+20a966f51058a17633eaa477e0373c3824eb213d42c1862b2aaec6c442113b85  p07_t08_en_large_narrow_08_detour2.png
+8f71ce3111e4bbb709f854c388bae39a66cf8fc6acc2668a8297f775c8ac133f  p07_t08_en_large_narrow_09_detour3_hints.png
+681f93601917d43810e1b067c270afcac1062736bb634f8e7aaca5d18a9bd68d  p07_t08_en_large_narrow_10_peek_then_detour.png
+dee2162344df8ac4cc975e8fae55db263662db351ea830e74e1bccefb73322b1  p07_t08_en_large_narrow_13_no_way.png
+745127d4d84d92ed7223773d9190e092d6b059d70026f9f63213d9c81121d791  p07_t08_en_large_narrow_14_bad_entry.png
+88a6bb2cd7c991ceff82c8ce095e0e966fd726e6dde517413fc557c068176234  p07_t08_en_large_narrow_16_reenter.png

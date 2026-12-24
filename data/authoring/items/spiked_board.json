@@ -1,0 +1,48 @@
+{
+  "id": "spiked_board",
+  "display_name": "钉板",
+  "display_names": {
+    "en": "Spiked Board"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 4,
+  "tags": [
+    "shield"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "block": 3
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_damage",
+          "blocked_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "charge"
+          }
+        ],
+        "effects": [
+          {
+            "type": "apply_status",
+            "buff": "bleed",
+            "stacks": 2
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "sheep_cheese",
+  "display_name": "羊奶酪",
+  "display_names": {
+    "en": "Sheep Cheese"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "max_hp": 30
+    }
+  },
+  "eat_steps": 5,
+  "eat_axes": {
+    "regen_hp": 2
+  }
+}

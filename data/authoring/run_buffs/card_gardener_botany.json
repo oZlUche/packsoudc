@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_botany",
+  "display_name": "百草识",
+  "display_names": {
+    "en": "Herbarium"
+  },
+  "tags": [
+    "card_gardener_botany"
+  ]
+}

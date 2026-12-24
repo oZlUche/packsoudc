@@ -1,0 +1,18 @@
+extends SceneTree
+const W=preload("res://core/run/faith/p07_escape_odds_practice.gd")
+func _initialize():
+ var p=W.open()
+ p.stage="fight"
+ p.lose()
+ p.toggle("neg")
+ p.toggle("haggle")
+ p.put("t40")
+ p.toggle_haggle_on()
+ var on=p.haggle_on
+ p.put("t70")
+ var covered=not p.haggle_on
+ p.put("t70")
+ var off=not p.haggle_on
+ p.put("t40")
+ print("on=",on," covered=",covered," off=",off," coins=",p.coins," left=",p.left)
+ quit(0 if on and covered and off and p.coins==30 and p.left==3 else 1)

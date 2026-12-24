@@ -1,0 +1,40 @@
+{
+  "id": "old_well",
+  "display_name": "一口旧井",
+  "display_names": {
+    "en": "The Old Well"
+  },
+  "map_source": {
+    "mode": "PRESET",
+    "preset_path": "res://data/maps/old_well.json"
+  },
+  "enemy_pool": "standard_ruins",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "node_rules": "standard",
+  "economy_rules": "standard",
+  "order": 52,
+  "requires_unlock": "prologue2_done",
+  "auto_spawn": true,
+  "intro_event": "well_mouth",
+  "opening_qual_pick": false,
+  "side_area": {
+    "requires_core": "tangled_wood"
+  },
+  "well_rule": {
+    "level_rarity": [
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3
+    ]
+  },
+  "step_limit": 14,
+  "closing_extract": false
+}

@@ -1,0 +1,38 @@
+{
+  "id": "drowned_choir",
+  "display_name": "船底的合唱",
+  "display_names": {
+    "en": "Drowned Choir"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 1010,
+    "block": 0.571
+  },
+  "signature": [
+    "choir_voices"
+  ],
+  "item_tags": [
+    "magic"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "bagless": true,
+  "loot_chance": {
+    "figurehead": 1,
+    "drowned_note": 1
+  },
+  "signature_only": true,
+  "main_damage": 1.5,
+  "trick": "hull_choir"
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_u8fu8"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ymkgo"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_lmf4d"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_7bxcw"]
+
+[resource]
+script = ExtResource("4_7bxcw")
+id = &"card_gardener_herbalist"
+display_name = "药食同源"
+display_names = {
+"en": "Food as Medicine"
+}
+tags = Array[StringName]([&"card_gardener_herbalist"])

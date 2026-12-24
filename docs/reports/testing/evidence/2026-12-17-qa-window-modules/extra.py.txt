@@ -1,0 +1,8 @@
+from pathlib import Path
+p=Path('g1802/tests/run/test_qa_exit_mod_12_encounter.gd')
+s=p.read_text()
+for i in [115,203]:
+ s=s.replace('var g := T._at_point(c)\n\tif',f'var g := T._at_point(c)\n\tif g != null: watch(g.run, {i})\n\tif',1) if i==115 else s
+s=s.replace('var g := T._at_point(c)\n\tif f', 'var g := T._at_point(c)\n\tif g != null: watch(g.run, 203)\n\tif f')
+s=s.replace('t.eq(Mod12Run.config_of(E._back(f.run))','var old_read := E._back(f.run)\n\twatch(old_read,254)\n\tt.eq(Mod12Run.config_of(old_read)')
+p.write_text(s)

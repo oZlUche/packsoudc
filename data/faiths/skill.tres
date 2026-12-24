@@ -64,9 +64,9 @@ description = "帝国祭祀的诸神之一，掌管锻造、战技和百般手�
 descriptions = {
 "en": "One of the gods honored by the Empire, patron of smithing, combat techniques and every craft. Dwarves, thieves and artisans worship this god."
 }
-core_line = "连击：每攻击一次获得 1 层，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零"
+core_line = "连击：每攻击一次，使自身获得【连击】×1，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零"
 core_lines = {
-"en": "Combo: each attack builds one stack, +1% Haste per stack; an attack that fails for lack of Stamina resets it"
+"en": "Combo: each attack, you gain Combo ×1; +1% Haste per stack; an attack that fails for lack of Stamina resets it"
 }
 deeds = Array[ExtResource("2_4pf53")]([SubResource("Resource_oirgc"), SubResource("Resource_diunh"), SubResource("Resource_5wnkl")])
 offerings = Array[ExtResource("5_qj5uc")]([SubResource("Resource_n4w8t"), SubResource("Resource_g4lgm"), SubResource("Resource_841d8"), SubResource("Resource_p7b2c")])

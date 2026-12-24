@@ -61,6 +61,8 @@ var filter_tag: StringName = &""
 var filter_rarity := -1
 ## 265：只看收藏
 var filter_fav := false
+## USE-01：只看眼下用得到的 —— func(ItemDef) -> bool（[method ItemUses.now_filter]）；空 = 没按下
+var filter_now := Callable()
 ## 268：快速出售的勾选模式 —— 单击格子勾 / 取消（[member selected]，uid → true，跨页）；锁定 / 收藏的压灰、勾不上
 var select_mode := false
 var selected: Dictionary = {}
@@ -170,6 +172,16 @@ func follow(main: WarehousePages) -> void:
 		_refresh()
 	main.filter_changed.connect(copy)
 	main.selection_changed.connect(copy)
+
+
+## KEYS-01：按键翻页，锁着的跳过
+func key_page(by: int) -> bool:
+	var i := _current + by
+	while i >= 0 and i < warehouse.page_count():
+		if show_page(i):
+			return true
+		i += by
+	return false
 
 
 ## 切到第 [param i] 页。没解锁 / 越界返回 false
@@ -304,13 +316,14 @@ func _apply_dim() -> void:
 
 
 func filtering() -> bool:
-	return filter_tag != &"" or filter_rarity >= 0 or filter_fav
+	return filter_tag != &"" or filter_rarity >= 0 or filter_fav or filter_now.is_valid()
 
 
 ## 这一件合不合当前筛选（没筛选都合）
 func matches(item: ItemInstance) -> bool:
 	return item != null and (filter_rarity < 0 or item.rarity() <= filter_rarity) and (filter_tag == &"" or item.def.tags.has(filter_tag)) \
-		and (not filter_fav or ItemFavorites.has(item.def.id))
+		and (not filter_fav or ItemFavorites.has(item.def.id)) \
+		and (not filter_now.is_valid() or bool(filter_now.call(item.def)))
 
 
 ## 第 [param i] 页合筛选的件数（没筛选 = 全部件数）

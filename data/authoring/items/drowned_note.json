@@ -1,0 +1,22 @@
+{
+  "id": "drowned_note",
+  "display_name": "泡过水的谱子",
+  "display_names": {
+    "en": "Drowned Score"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 4,
+  "weight": 1,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

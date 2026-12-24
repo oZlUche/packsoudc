@@ -1,0 +1,57 @@
+Godot 4.7.1 stable a13da4feb
+首稿 test_q119_wish_batch exit=1 43/44 定位编号预期 66 实际 95；test_q119_wish exit=1 118→147
+R1 test_q119 exit=1 4/306 失败。R1 test_q119_wish_batch exit=1
+  ✗ [Q119 批量心愿 · 先盾实购与两件买齐] 先买盾成交并分配实物编号
+  ✗ [Q119 正式集市 · 批量摘要、定位不代购、手动成交后重算] 定位不分配编号
+      期望: 31
+      实际: 39
+  ✗ [Q119 批量心愿 · 旧购买与定位回调不串到新货或新轮次] 拒绝旧购买按钮不分配编号
+      期望: 63
+      实际: 65
+  ✗ [Q119 批量心愿 · 旧购买与定位回调不串到新货或新轮次] 定位固定摊目标页不分配编号
+      期望: 75
+      实际: 77
+
+q119_wish_batch exit=0
+只跑含「test_q119_wish_batch」的套件：2 个
+purchase funds_rope rope_coil uid=11 page=0 at=(0, 0) debit=5 balance=115
+purchase funds_shield steel_round_shield uid=11 page=0 at=(0, 0) debit=120 balance=0
+purchase space_rope rope_coil uid=11 page=0 at=(0, 0) debit=5 balance=120
+purchase space_shield steel_round_shield uid=11 page=0 at=(0, 0) debit=120 balance=5
+purchase both rope_coil uid=11 page=0 at=(0, 0) debit=5 balance=120
+purchase both steel_round_shield uid=12 page=0 at=(1, 0) debit=120 balance=0
+跳过 0，未覆盖 0
+通过  163 项断言，2 个套件，耗时 15949 ms
+WARNING: 36194 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4343 resources still in use at exit (run with --verbose for details).
+
+q119 exit=0
+只跑含「test_q119」的套件：7 个
+WARNING: GameFlow.begin：章节 free_mode 不许带入，开局棋盘上多了 ration
+purchase funds_rope rope_coil uid=11 page=0 at=(0, 0) debit=5 balance=115
+purchase funds_shield steel_round_shield uid=11 page=0 at=(0, 0) debit=120 balance=0
+purchase space_rope rope_coil uid=11 page=0 at=(0, 0) debit=5 balance=120
+purchase space_shield steel_round_shield uid=11 page=0 at=(0, 0) debit=120 balance=5
+purchase both rope_coil uid=11 page=0 at=(0, 0) debit=5 balance=120
+purchase both steel_round_shield uid=12 page=0 at=(1, 0) debit=120 balance=0
+跳过 0，未覆盖 0
+通过  379 项断言，7 个套件，耗时 73801 ms
+WARNING: 46776 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4343 resources still in use at exit (run with --verbose for details).
+
+market_qty_buy exit=0
+只跑含「test_market_qty_buy」的套件：1 个
+跳过 0，未覆盖 0
+通过  34 项断言，1 个套件，耗时 2866 ms
+
+market_stalls_270 exit=0
+只跑含「test_market_stalls_270」的套件：1 个
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+跳过 0，未覆盖 0
+通过  147 项断言，1 个套件，耗时 5872 ms
+
+base_market_251 exit=0
+只跑含「test_base_market_251」的套件：1 个
+跳过 0，未覆盖 0
+通过  39 项断言，1 个套件，耗时 1327 ms

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_bc4sx"]
+
+[resource]
+script = ExtResource("1_bc4sx")
+id = &"linked_trip"
+display_name = "接着走下一张图"
+display_names = {
+"en": "Keep Going"
+}
+group = &"map_way"
+order = 12
+text = "打赢主图的首领后，可以不回营，带着身上的东西直接进下一张主图。一趟最多走两张。第二张的敌人生命多 {rule:trip_hp}%，东西也更好。
+
+第二张图输了，身上的东西照样会丢。舍不得的先摆进 {rule:trip_box} 的格子送回营。"
+texts = {
+"en": "After beating a main map's boss, you can go straight to another main map with everything you carry. A run covers two maps at most. Foes on the second have {rule:trip_hp}% more Health, and loot is better.
+
+Lose there and you still lose what you carry. Put what you can't risk in the {rule:trip_box} grid to send it home first."
+}
+related = Array[String](["extraction_and_defeat", "settlement_and_warehouse", "trophies", "rule_runs"])
+where = "在主图打赢首领、收完战利品以后。"
+wheres = {
+"en": "After you beat a main map's boss and collect the loot."
+}
+met = &"linked_trip"

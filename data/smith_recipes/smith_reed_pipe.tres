@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_u3snc"]
+
+[resource]
+script = ExtResource("1_u3snc")
+id = &"smith_reed_pipe"
+output = &"reed_pipe"
+inputs = {
+"beeswax": 1,
+"hardwood_plank": 1
+}
+funds = 60
+group = "trinket"

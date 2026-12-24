@@ -41,6 +41,8 @@ var _def: EventDef = null
 var _payload: Dictionary = {}
 ## 两份都用完了：没有待选的事件，只剩路标（和还没铸过的铁炉）
 var _done := false
+## BELL-01：校钟按下了（花时间的几件都先欠着）
+var _owe := false
 var _layout: Dictionary = {}
 var _scene: CampScene = null
 ## 造物 id → [CampPiece]
@@ -53,6 +55,8 @@ var _note_text := ""
 var _board: Control = null
 var _board_text: RichTextLabel = null
 var _scroll: Control = null
+## SCAV-MAKE-01【拼装】的遮罩；没开着是 null
+var _bench: ColorRect = null
 
 
 ## 236 第三项：整屏底图盖死地图
@@ -157,7 +161,7 @@ func _build_pieces() -> void:
 		var state := _state(i, p)
 		piece_.enabled = bool(state["ok"])
 		var opt := _def.options[i] as EventOption if i >= 0 else null
-		piece_.effect = TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)) if opt != null else UiText.t("camp.leave")
+		piece_.effect = BellKey.label(flow, i, TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)), _owe and not _done) if opt != null else UiText.t("camp.leave")
 		piece_.why = String(state["why"])
 		piece_.pieces = _layout.get("pieces", {})
 		if p == &"altar" and flow.run != null and flow.run.active_faith_id() != &"":
@@ -168,6 +172,10 @@ func _build_pieces() -> void:
 		piece_.hovered_changed.connect(_on_piece_hovered.bind(piece_))
 		piece_.pressed.connect(func(): click(p))
 		_pieces[p] = piece_
+		if p == &"sign" and _done:
+			KeyWalk.turn_to(KeyWalk.home(piece_))     # 歇过了：下一下就是上路
+		elif p == &"fire" and not _done:
+			KeyWalk.home(piece_)
 		_scene.add_child(piece_)
 	_scene.fire_lit = _pieces.has(&"fire") and (_pieces[&"fire"] as CampPiece).enabled
 	_scene.fire_spot = (_pieces[&"fire"] as CampPiece).spot if _pieces.has(&"fire") else Vector2.ZERO
@@ -187,7 +195,7 @@ func _state(i: int, p: StringName) -> Dictionary:
 		if p == &"forge" and NodeEvents.hearth_open(_node):     # 铸炉没铸过就能进
 			return {"ok": true, "why": ""}
 		return {"ok": false, "why": UiText.t("camp.used")}
-	return flow.run.events.option_state(i) if flow.run != null else {"ok": false, "why": ""}
+	return BellKey.state(flow, i, flow.run.events.option_state(i), _owe) if flow.run != null else {"ok": false, "why": ""}
 
 
 ## 对不上造物的选项（以后作者加的别的后果）：屏下方一排普通按钮，不丢功能
@@ -196,7 +204,7 @@ func _extra_option(i: int, ctx: Dictionary) -> void:
 	var state := _state(i, &"")
 	if opt.hide_when_locked and not bool(state["ok"]):
 		return     # 372：锁着就藏的（神坛祷告用完了）不出按钮
-	var b := ScrollKey.make(TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)), func(): choose(i))
+	var b := ScrollKey.make(BellKey.label(flow, i, TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)), _owe and not _done), func(): choose(i))
 	b.disabled = not bool(state["ok"])
 	_extra_btns.append(b)
 
@@ -209,6 +217,21 @@ func _build_footer() -> void:
 	add_child(row)
 	if flow.run != null:
 		row.add_child(ScrollKey.short(UiText.t("event.sort_pack"), toggle_bag))     # 和事件屏一样能整理背包
+		if AssembleBox.Make.learned(flow.run) and AssembleBox.Make.why_not(flow.run) != "x_left":     # SCAV-MAKE-01
+			var key := ScrollKey.short(AssembleBox.Make.tx("title"), open_assemble)
+			key.name = "AssembleKey"
+			key.tooltip_text = AssembleBox.Make.tx("key_tip")
+			row.add_child(key)
+			var last := AssembleBox.Make.rest_note(flow.run)
+			if last != "" and AssembleBox.Make.why_not(flow.run) == "":
+				row.add_child(UiTheme.make_label(last, 14, UiPalette.HP))
+		if SpareHandle.any(flow.run):     # TECH-NEW-01
+			var handle := ScrollKey.short(UiText.t("handle.key"), toggle_bag)
+			handle.name = "HandleKey"
+			handle.tooltip_text = UiText.t("handle.key_tip")
+			row.add_child(handle)
+	if not _done and flow.run != null and BellKey.offered(flow, _node):
+		row.add_child(BellKey.dress(ScrollKey.short(BellKey.text(_owe), toggle_bell), flow))
 	for b in _extra_btns:
 		row.add_child(b)
 
@@ -357,6 +380,22 @@ func rest_note() -> String:
 
 
 #region 公开动作
+## SCAV-MAKE-01【拼装】台面；关上时营地重画（带的东西变了，条件可能跟着变）
+func open_assemble() -> bool:
+	if flow.run == null or _bench != null:
+		return false
+	_tip.hide_tip()
+	_bench = assemble_modal(close_assemble)
+	return true
+
+
+func close_assemble() -> void:
+	if _bench != null:
+		_bench.queue_free()
+		_bench = null
+		_reopen(_payload)
+
+
 ## 点一件造物。路标 = 继续赶路；两份用完的那一屏路标回地图、铁炉照开。点不动返回 false
 func click(p: StringName) -> bool:
 	var piece_: CampPiece = _pieces.get(p, null)
@@ -384,7 +423,14 @@ func proceed() -> void:
 
 ## 选第 i 项（数字键、对不上造物的按钮也走这里）
 func choose(i: int) -> bool:
-	return flow.choose_event(i)
+	return flow.choose_event(i, BellKey.applies(flow, i, _owe))
+
+
+## BELL-01：按下 / 松开校钟，营地原地重画
+func toggle_bell() -> void:
+	_owe = not _owe
+	_tip.hide_tip()
+	_reopen(_payload)
 
 
 ## 造物（测试看）
@@ -423,6 +469,11 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## Esc：开着背包就关背包，否则 = 点路标（继续赶路）
 func escape() -> bool:
+	if _close_book():
+		return true
+	if _bench != null:
+		close_assemble()
+		return true
 	if _bag != null:
 		toggle_bag()
 		return true
@@ -431,7 +482,7 @@ func escape() -> bool:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
+	if key == null or not key.pressed or key.echo or _bench != null:
 		return
 	if key.keycode == KEY_B:
 		toggle_bag()
@@ -603,3 +654,18 @@ func _build_rest_summary() -> void:
 	panel.add_child(scroll)
 	scroll.add_child(UiTheme.make_wrapped("\n".join(lines), 20, UiPalette.FG, 540))
 	add_child(panel)
+
+
+## 只读看料，不动原件；真做在 `scavenger_make.gd`
+static func assembly_preview(run: RunState, node: MapNode, slots: Array, blueprint: String = "") -> Dictionary:
+	if run == null or run.character_id != &"scavenger" or node == null or run.travel == null:
+		return {}
+	if run.travel.is_holding() or run.map.get_node(run.travel.current_id) != node or NodeEvents.effective_type(node) != &"rest":
+		return {}
+	const Rules := preload("res://core/run/role_rules.gd")
+	if run.active_faith_id() != &"" or Rules.rank(run, "assemble") == 0:
+		return {}
+	const Blue := preload("res://core/run/scavenger_blue.gd")
+	return {"known": Blue.known(run.run_seed, Rules.rank(run, "book")),
+		"units": Blue.units(run), "valid": Blue.valid(run, slots),
+		"quote": {} if blueprint.is_empty() else preload("res://core/run/assembly_quality.gd").preview(run, slots, blueprint)}

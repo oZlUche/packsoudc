@@ -1,0 +1,99 @@
+{
+  "id": "event_umbrella_other",
+  "title": "另一个淋雨的人",
+  "titles": {
+    "en": "Someone Else in the Rain"
+  },
+  "text": "路边有个孩子蹲着，头发贴在脸上。没有大人。",
+  "texts": {
+    "en": "A child is crouching by the road, hair stuck to their face. There are no grown-ups."
+  },
+  "options": [
+    {
+      "label": "「伞给你。」（交出{item:lent_umbrella}）",
+      "labels": {
+        "en": "\"Take the umbrella.\" (Give up the {item:lent_umbrella})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "lent_umbrella"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "lent_umbrella",
+          "even_kept": true
+        },
+        {
+          "type": "give_item",
+          "item": "child_button"
+        },
+        {
+          "type": "set_flag",
+          "flag": "umbrella_other"
+        },
+        {
+          "type": "say",
+          "text": "孩子没说谢谢，跑了几步又回来，塞给你一颗扣子。",
+          "texts": {
+            "en": "The child doesn't say thank you. They run a few steps, come back, and push a button into your hand."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「一起走一段。」（倒计时 −{pass_time_actions}，{change_money_amount} 金）",
+      "labels": {
+        "en": "\"Let's walk together for a bit.\" (Countdown −{pass_time_actions}, {change_money_amount} gold)"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "change_money",
+          "amount": 40
+        },
+        {
+          "type": "set_flag",
+          "flag": "umbrella_other"
+        },
+        {
+          "type": "say",
+          "text": "送到下一个路口，伞还在。钱是孩子的爷爷硬塞的。",
+          "texts": {
+            "en": "You walk them to the next crossing. You still have the umbrella. The child's grandfather wouldn't let you refuse the money."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「我也是借的。」",
+      "labels": {
+        "en": "\"It's borrowed. It isn't mine to give.\""
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "umbrella_other"
+        },
+        {
+          "type": "say",
+          "text": "你走了。伞上的雨声比刚才大。",
+          "texts": {
+            "en": "You walked away. The rain on the umbrella was louder than before."
+          }
+        }
+      ]
+    }
+  ]
+}

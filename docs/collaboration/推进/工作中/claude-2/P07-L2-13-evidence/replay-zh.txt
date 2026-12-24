@@ -1,0 +1,77 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+01 start
+   ok  marked practice only
+   ok  Andreus arriving: flee free, steal 100 %, ambush shows 140 left, Wits 3/3
+02 probe_look
+   ok  the look: countdown 9 → 7, first move 1.2 → 2.0 s, way out 6; nothing paid
+03 probe_pay
+   ok  paid: countdown 7, insight 2
+04 steal_pick
+   ok  the confirm panel: 1 Wit (3 → 2), 100 %, where it leads; nothing sent
+05 steal_confirm
+   ok  one hand: an item to take
+06 take
+   ok  taken, tidying
+07 tidy_done
+   ok  back on the page: stolen 1, Wits 2/3, steal again 70 %, slip away 100 % for 1, fight; no free escape; ambush greyed
+08 tread3
+   ok  three 踩点 with insight: the second hand shows 95 (from the snapshot)
+09 same_again
+   ok  the same confirm again: the same result, nothing paid
+10 old_page
+   ok  a confirm from the older page: refused, nothing changed
+11 steal2
+   ok  the second hand at 95 lands
+12 take2
+   ok  stolen 2, Wits 1/3
+13 drop
+   ok  dropped: the free escape does not come back, the cells stay counted
+14 narrow
+   ok  narrow: steal and ambush folded into one menu key
+15 menu
+   ok  the menu open: steal inside
+16 pad_back_menu
+   ok  the pad's back closes the menu
+17 slip_pick
+   ok  slip away: the confirm panel with the line under it
+18 pad_back
+   ok  the pad's back cancels: nothing paid
+19 chaos
+   ok  01S5 at 70 %: free, got away, the enemy stays
+20 save
+   ok  saved
+21 walk_b
+   ok  walked to B: one countdown
+22 load
+   ok  read back: on E again, got away, countdown 7
+23 again
+   ok  challenge again: a new encounter, flee free again, the third hand 40 %, no second watch
+24 free
+   ok  flee: free, got away
+25 swap
+   ok  another enemy: its first hand 100 %, its own items
+26 caught
+   ok  caught on the second hand: fight or feint only
+27 feint
+   ok  feint back into the fight
+28 marcus
+   ok  Marcus at 50 %: rolled 43, got away
+29 marcus_fail
+   ok  Marcus: rolled 83, into the fight, no second choice
+30 blocked
+   ok  the fight cannot start: Marcus' try greyed, nothing rolled
+31 hidden
+   ok  a hidden enemy: the ambush says three tenths, no health
+32 empty
+   ok  an enemy with nothing: nothing spent, steal greyed
+33 undo
+   ok  undone: steal open again
+34 restart
+   ok  started over
+35 close_window
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 35 steps · 0 mismatches

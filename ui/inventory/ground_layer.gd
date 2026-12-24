@@ -1551,7 +1551,10 @@ func _draw() -> void:
 		# 201：有图就画图、不写名字；base 是落地动画的变换（相乘，不覆盖）
 		if not ItemPainter.draw_art(self, inst.def, rot, at, InventoryView.CELL, tint * ItemPainter.runs_tint(inst), base, ItemPainter.variant_of(inst)):
 			ItemPainter.draw_item(self, cells, at, InventoryView.CELL, body, edge)
-			ItemPainter.draw_label(self, cells, at, InventoryView.CELL, Names.of_item(inst), font, 13, ink)
+			if GardenerSeeds.is_seed(inst):     # GARDENER-02
+				ItemPainter.draw_seed(self, inst, at, InventoryView.CELL, tint)
+			else:
+				ItemPainter.draw_label(self, cells, at, InventoryView.CELL, Names.of_item(inst), font, 13, ink)
 		ItemPainter.draw_lock(self, inst, rot, at, InventoryView.CELL, tint)     # 230
 		ItemPainter.draw_favorite(self, inst, rot, at, InventoryView.CELL, tint)     # 265
 		var sil := ItemSilhouette.of(inst.def, rot)
@@ -1562,7 +1565,18 @@ func _draw() -> void:
 				for k in line.size():
 					line[k] += at
 				draw_polyline(line, edge, 2.0)
+		InventoryView.draw_star_mark(self, inst, Rect2(at, Vector2(inst.def.shape.size_rotated(rot)) * InventoryView.CELL), InventoryView.CELL)     # STAR-READ-01
 		if fuse_marks.has(inst.uid):
 			InventoryView.draw_fuse_mark(self, Rect2(at, Vector2(inst.def.shape.size_rotated(rot)) * InventoryView.CELL), InventoryView.CELL, inst.uid == fuse_hot)     # 314
 		if landing or tilt != 0.0:
 			draw_set_transform(Vector2.ZERO)
+
+
+## KEYS-01：键盘、手柄走得到的 = 地上每一件
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if stash != null:
+		for one in stash.items():
+			if (one as ItemInstance).def != null:
+				out.append(item_rect((one as ItemInstance).uid))
+	return out

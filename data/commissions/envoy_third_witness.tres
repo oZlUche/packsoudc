@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_3lsu8"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_3acvl"]
+
+[sub_resource type="Resource" id="Resource_cm7tg"]
+script = ExtResource("2_3acvl")
+goal = &"verify"
+params = {
+"ask": "站在这里，把证人的话和眼前的样子对一遍。点出对不上的那一条。",
+"asks": {
+"en": "Stand here and check the witness's words against what you see. Point to the line that's wrong."
+},
+"left": {
+"lines": [{
+"text": "他倒在墙根下",
+"texts": {
+"en": "He fell at the foot of the wall"
+}
+}, {
+"text": "箭是从正面来的",
+"texts": {
+"en": "The arrow came from the front"
+}
+}, {
+"text": "身边没有别人",
+"texts": {
+"en": "No one was with him"
+}
+}, {
+"text": "盾压在他身下",
+"texts": {
+"en": "The shield was under him"
+}
+}],
+"text": "证人的话",
+"texts": {
+"en": "What the witness said"
+}
+},
+"odd": 1,
+"right": {
+"lines": [{
+"text": "墙根下有一副遗骸",
+"texts": {
+"en": "Remains lie by the wall"
+}
+}, {
+"text": "箭头还嵌在后背",
+"texts": {
+"en": "An arrowhead is still lodged in the back"
+}
+}, {
+"text": "地上只有一个人的痕迹",
+"texts": {
+"en": "Only one set of traces on the ground"
+}
+}, {
+"text": "石头上有盾沿的压痕",
+"texts": {
+"en": "A shield rim has marked the stone"
+}
+}],
+"text": "眼前的样子",
+"texts": {
+"en": "What you see"
+}
+}
+}
+text = "到地图标出的地方，核对证人的话"
+texts = {
+"en": "Check the witness's words at the marked place"
+}
+
+[resource]
+script = ExtResource("1_3lsu8")
+id = &"envoy_third_witness"
+display_name = "第三位证人"
+display_names = {
+"en": "The Third Witness"
+}
+faction = &"envoy"
+order = 4
+tier = &"inquiry"
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"envoy_seal_paste"])
+stages = Array[ExtResource("2_3acvl")]([SubResource("Resource_cm7tg")])
+funds = 15
+quote = "第三位证人说得太顺了。去那地方站一站，看他漏了什么。"
+quotes = {
+"en": "The third witness tells it too smoothly. Go and stand there. See what he left out."
+}
+client = "使团书记"
+clients = {
+"en": "Envoy clerk"
+}

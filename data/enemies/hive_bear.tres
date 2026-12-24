@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_swnb8"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_v7wmj"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_ndc4x"]
+
+[sub_resource type="Resource" id="Resource_o41cx"]
+script = ExtResource("2_v7wmj")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_ndc4x")
+id = &"hive_bear"
+display_name = "驮蜂巢的熊"
+display_names = {
+"en": "Hive Bear"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1.14,
+"max_hp": 720
+}
+signature = Array[StringName]([&"hive_bear_claw"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_o41cx")
+board = Vector2i(5, 4)
+species = &"beast"
+bagless = true
+loot_chance = {
+"living_band": 0.5,
+"wild_honey": 1
+}
+signature_only = true

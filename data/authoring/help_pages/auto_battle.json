@@ -5,6 +5,7 @@
     "en": "How Auto Battle Works"
   },
   "category": "combat",
+  "group": "combat_rule",
   "text": "战斗自动进行。开战时，角色的基础属性会加上参战道具、包、增益槽与受益槽、套装和赐福提供的加成。\n\n自发道具按冷却周期尝试出手，其他效果在满足触发条件时生效。查看道具说明，了解触发时机、间隔、消耗和效果。同一时刻，先移除到期的状态，再处理出手。\n\n战斗持续过久会进入鏖战。双方受到的伤害逐渐增加，随后生命上限也会逐渐降低。若双方同时倒下，先比倒下前的生命，再比本场造成的总伤害，数值高的一方获胜。两项都相同则你获胜。",
   "texts": {
     "en": "Battles unfold automatically. Your starting stats combine your character's base stats with bonuses from equipped items, bags, Grant and Receive slots, sets and Blessings.\n\nAutomatic items try to activate whenever their cooldown ends. Other effects require a trigger. Check each item's timing, cooldown, cost and effect. If a status expires just as an item activates, the status wears off first.\n\nIn Overtime, both sides take progressively more damage. Later, maximum Health also starts to drop. If both sides fall at once, whoever had more Health just beforehand wins. If tied, the side that dealt more damage wins. If both figures match, you win."

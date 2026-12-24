@@ -50,7 +50,8 @@ static func frame_commission_tab(t: TestCase, root: Window) -> void:
 	var taken_card := p.find_child("Card_legion_two_routes", true, false) as Control
 	t.check(open_card != null and taken_card != null and open_card.self_modulate != taken_card.self_modulate, "作者 2026-12-03：没接的和接着的纸色不同")
 	var key_row := open_card.find_child("Keys", true, false) as Control if open_card != null else null
-	t.check(key_row != null and key_row.get_index() == key_row.get_parent().get_child_count() - 1 and key_row.get_parent().get_child(key_row.get_index() - 1).name == "Push", "作者 2026-12-03：键在纸条最下面，上面一块撑开的空")
+	var foot: Control = key_row.get_parent() if key_row != null else null
+	t.check(foot != null and foot.get_index() == foot.get_parent().get_child_count() - 1 and foot.get_parent().get_child(foot.get_index() - 1).name == "Push" and foot.find_child("Reward", true, false) != null, "作者 2026-12-03：键在纸条最下面，上面一块撑开的空；报酬在键左边")
 	var grid: Node = p.find_child("StoryGrid", true, false)
 	var ranks: Array = []
 	for c in grid.get_children():

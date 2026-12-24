@@ -42,11 +42,11 @@ static func run_catalogue(t: TestCase) -> void:
 		for lv in [1, 2, 3]:
 			var got := Market.catalogue(rules, db, st, lv)
 			var want: Array[StringName] = []
-			for id in db.ids():
+			for id in db.ids() + Market._named_only(db, st):     # ITEM-SLIT-SHIELD：不进随机来源、但被摊点名的也上货单
 				var d := db.get_def(id)
 				if not Market._sellable(rules, d) or st.excluded_ids.has(d.id):
 					continue
-				if st.staple_ids.has(d.id) or (d.rarity <= rules.rarity_cap_at(lv) and (st.extra_ids.has(d.id) or d.tags.any(func(tg: StringName) -> bool: return st.tags.has(tg)))):     # 常备货不看上限
+				if st.is_staple(d.id, lv) or (d.rarity <= rules.rarity_cap_at(lv) and (st.extra_ids.has(d.id) or d.tags.any(func(tg: StringName) -> bool: return st.tags.has(tg)))):     # 常备货不看上限
 					want.append(id)
 			var head := got.slice(0, want.size())
 			head.sort()
@@ -256,7 +256,13 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.check(armor.x > remedy.x and armor.y > remedy.y, "甲胄货位比药铺宽且高")
 	for i in sv.per_page():
 		t.eq(sv.slot_rect(i).size.x, armor.x, "塔盾与普通甲胄同宽")
-	t.eq(sv.ids().size(), Market.catalogue(f.market(), f.items, Market.stall(&"armor"), 3).size(), "满级甲胄一件一格，同页展示")
+	var worn: Array[StringName] = []
+	for i in sv.page_count():
+		sv.show_page(i)
+		for id in sv.ids():
+			if not worn.has(id):
+				worn.append(id)     # 按行翻，末页会带着上一页的行
+	t.eq(worn, Market.catalogue(f.market(), f.items, Market.stall(&"armor"), 3), "满级甲胄一件一格，翻完不漏")
 	p.show_stall(&"arms")
 	t.eq(sv.per_page(), 10, "兵器铺五列两行")
 	var all_arms: Array[StringName] = []

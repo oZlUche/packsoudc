@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Rest Spots"
   },
-  "category": "map",
-  "order": 3,
+  "group": "map_place",
+  "order": 24,
   "text": "点篝火歇脚，恢复体力。点帐篷扎营，消耗更多倒计时，恢复更多体力。恢复量因章节而异。点右边的路标可继续赶路。\n\n休息和使用神坛各有一次机会。先用一个，另一个可以留到下次回来。铸炉也能单独使用。\n\n高危区里没有休息点。进去之前，先看看还有多少体力。",
   "texts": {
     "en": "Use the campfire to rest and restore Vitality. Choose the tent to spend more time camping and recover more. Recovery varies by chapter. Select the signpost on the right to move on.\n\nResting and using the Altar are separate opportunities. You can use one and return later for the other. The Forge is independent too.\n\nCheck your Vitality before entering a high-risk zone. You won't find rest spots inside."

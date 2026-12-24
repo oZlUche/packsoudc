@@ -21,7 +21,7 @@
 
 | 已有入口与能力 | 保留、改造及边界 | 阶段 |
 |---|---|---|
-| [物品定义](../../core/inventory/item_def.gd)、[实例](../../core/inventory/item_instance.gd)、[独有判定](../../core/run/unique_items.gd) | 沿用实例身份与状态。补来源、所有权、加工位和暂态边界。独有扫描纳入遗失、待领取、重建与借用冲突。雕像与蓝图不作为实物。 | P02、P06、P14 |
+| [物品定义](../../core/inventory/item_def.gd)、[实例](../../core/inventory/item_instance.gd)、[独有判定](../../core/run/unique_items.gd) | 沿用实例身份与状态。补来源、所有权、加工位和暂态边界。独有扫描纳入每图未开包、本局已开容器、待领取与借用冲突。雕像与蓝图不作为实物。 | P02、P06、P14 |
 | [棋盘](../../core/inventory/grid_inventory.gd)、[拖动](../../ui/inventory/drag_layer.gd)、[提示](../../ui/inventory/item_tooltip.gd) | 复用占格、包归属、旋转、跨包失加成和整包移动。新增无副作用试摆、撤销、差值、蓝图缺位。撤销到交易或战斗等已提交行为前即止。 | P03、P08 |
 | [编译](../../core/battle/compiler.gd)、[耐力估算](../../core/battle/stamina_estimate.gd)、[低生命测试](../../core/run/calibration/execution_phase.gd) | 两个合法布局使用相同编译条件。耐力平均估算未覆盖全部触发，不能充当真实战力。取消装备评分和相关权重表，保留调试木桩、回放、远征结算分。 | P03、P04 |
 | [战斗模拟](../../core/battle/battle_sim.gd)、[规则运行](../../core/battle/rule_runtime.gd)、[连击](../../core/battle/faith/skill_momentum.gd) | 补来源、调用约束、资源消费和异常诊断。保留既有额外行动特例。战后引用回放事实，不另算一场战斗。 | P04、P08 |
@@ -35,7 +35,7 @@
 
 | 已有入口与能力 | 保留、改造及边界 | 阶段 |
 |---|---|---|
-| [铁匠铺](../../core/meta/smithy.gd)、[炼金](../../core/meta/alchemy.gd)、[科技](../../core/meta/tech_service.gd) | 现有补料要求真材料首制，回收有封顶。新增低阶常规非消耗品通用制作分支，特殊配方保留限制。品质战斗倍率退役后再放开单位置刷新、附加、转移。重建走同一制造服务。 | P05、P06 |
+| [铁匠铺](../../core/meta/smithy.gd)、[炼金](../../core/meta/alchemy.gd)、[科技](../../core/meta/tech_service.gd) | 现有补料要求真材料首制，回收有封顶。新增低阶常规非消耗品通用制作分支，特殊配方保留限制。品质战斗倍率退役后再放开单位置刷新、附加、转移。取消独立重建，尘制作沿用原有限制。 | P05、P06 |
 | [托付](../../core/run/modules/safe_module.gd)、[仓库](../../core/meta/warehouse.gd)、[结算界面](../../ui/game/result_screen.gd) | 复用现有托付区容量及不可逆交出规则。扩展多种保护去向、追踪与恢复，区分发现和认证。仓满保留待领，不静默丢弃。 | P06 |
 | [基地市场](../../core/meta/market.gd)、[苗圃](../../core/meta/nursery.gd)、[食堂](../../core/meta/canteen.gd) | 保留 can_buy / buy、固定摊购买、harvest 和菜单。随机摊与临时事件只在有效报价出现后处理。管家复用手动服务，不复制价格、产出或抽词条逻辑。 | P10 |
 | [委托](../../core/meta/commissions/commissions.gd)、[对话](../../core/meta/npcs/npc_chatter.gd)、[仓库面板](../../ui/game/warehouse_panel.gd) | 关系按事件推进，复用专属对话、阵营阶段和待办。加管家招募、外观背景、预设、规则、心愿单、任务预算与合并摘要。剧情选择留给玩家。 | P10、P13 |

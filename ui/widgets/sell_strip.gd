@@ -56,6 +56,7 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages, say: Callable = Callable()
 	all_btn = UiTheme.make_stone_button(UiText.t("sell.select_all"), toggle_all, false, Vector2(0, ALL_H), FONT)
 	col.add_child(all_btn)
 	sell_btn = UiTheme.make_stone_button(UiText.t("sell.go"), press_sell, true, Vector2(SELL_W, SELL_H), FONT + 2)
+	KeyWalk.risky(sell_btn)
 	col.add_child(sell_btn)
 	RightCancel.bind(sell_btn, disarm)     # 409 第 2 条：等第二下时右键 = 立刻回弹
 	cancel_btn = UiTheme.make_stone_button(UiText.t("sell.cancel"), func(): cancelled.emit(), false, Vector2(CANCEL_W, SELL_H), FONT)

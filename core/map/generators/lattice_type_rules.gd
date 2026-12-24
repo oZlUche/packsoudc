@@ -21,8 +21,19 @@ extends Resource
 @export var extract_count: Vector2i = Vector2i(1, 2)
 ## 撤离点两两之间的最短路至少几步
 @export var extract_min_distance: int = 4
+## MAP03-A：每个 extract_rows 里的层各放一个撤离点（塔：半山一处、山顶下一处）；extract_count 不再决定个数
+@export var extract_per_row: bool = false
 ## 抽到了就不许被撤离点、覆盖修正覆盖掉的类型
 @export var mandatory_types: Array[StringName] = [&"elite", &"shop", &"rest"]
+## MAP05-A：按列换权重（两岸各用自己的点位权重）：[{"cols": [列], "weights": {类型: 权重}}]，前面的先认；不在任何一组里的列用 [member type_weights]
+@export var col_weights: Array = []
+## MAP05-A：撤离层里只许落在哪几列：{层号: [列]}；没写的层不限
+@export var extract_cols: Dictionary = {}
+## MAP06-A：按步数覆盖补的类型（休息、商店）从第几层起才放，写了就每层最多放一个；0 = 不管。
+## 缠根林海写 1：入口那块不放（刚进门用不上），一块空地也不会全被它们占掉
+@export var haven_from_row: int = 0
+## MAP07-A：写了 [member haven_from_row] 时每层最多放几个（搁浅船骸小图只有中间那层能放，要放得下两种）
+@export var haven_per_row: int = 1
 
 
 ## 写进图的那一份（校验从图上读，手上不必有配置）
@@ -39,6 +50,21 @@ func to_meta() -> Dictionary:
 		"extract_min_distance": extract_min_distance,
 		"spawn_typed_entries": true,
 	}
+
+
+## 这一列按哪张权重表抽
+func weights_at(col: int) -> Dictionary:
+	for g in col_weights:
+		if (g.get("cols", []) as Array).has(col):
+			return g.get("weights", type_weights)
+	return type_weights
+
+
+## 第 [param row] 层的撤离点能落在 [param col] 吗
+func extract_col_ok(row: int, col: int) -> bool:
+	if not extract_cols.has(row):
+		return true
+	return (extract_cols[row] as Array).has(col)
 
 
 ## 类型 → 权重里「可以随便换」的那几种（不在配额里、不是喘气处）

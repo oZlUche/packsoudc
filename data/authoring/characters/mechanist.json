@@ -1,0 +1,46 @@
+{
+  "id": "mechanist",
+  "order": 2,
+  "display_name": "机关师",
+  "display_names": {
+    "en": "Mechanist"
+  },
+  "description": "机关匣右侧的匕首出手时带动左侧的棘轮锤。两件各付耐力。另配皮革包和伤药。",
+  "descriptions": {
+    "en": "The knife on the right drives the ratchet hammer on the left. Both spend stamina. Also carries a leather bag and salve."
+  },
+  "base_stats": {
+    "max_hp": 170,
+    "max_stamina": 125,
+    "regen_stamina": 9
+  },
+  "vitality_max": 4,
+  "loan_kit": [
+    {
+      "id": "gear_case",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "bag_leather",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": "ratchet_hammer",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "knife",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "id": "salve",
+      "x": 3,
+      "y": 0
+    }
+  ],
+  "weight_capacity": 52
+}

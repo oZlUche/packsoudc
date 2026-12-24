@@ -2,13 +2,13 @@
   "id": "countdown_and_closing",
   "display_name": "倒计时与撤离点关闭",
   "display_names": {
-    "en": "Countdown and Closing Extractions"
+    "en": "Closing Extractions"
   },
-  "category": "map",
-  "order": 5,
+  "group": "map_way",
+  "order": 1,
   "text": "倒计时归零就会战败。走一条路通常会扣掉路上标明的步数，原地等待也会消耗倒计时。地图上方显示剩余时间，快用完时会变色提醒。\n\n倒计时过半，离出生点最近的免费撤离点就会关闭。地图上标着关闭时间。出现红叉后，即使站在那里也无法撤离或托付。\n\n地图越大，初始倒计时通常越长。带入道具的总价值超出预算会缩短倒计时，开局时可以查看扣减量。",
   "texts": {
-    "en": "Extract before the Countdown reaches zero or you lose the run. Travel normally costs the number of steps marked on a path. Waiting also costs time. The Countdown at the top of the map changes color when time runs low.\n\nHalfway through, the free exit nearest your starting point closes. Check the map for its closing time. Once the red cross appears, you can no longer extract or entrust items there, even if you're standing on it.\n\nLarger maps generally give you more time. Exceeding your carry budget shortens the starting Countdown. Check the penalty at Setup."
+    "en": "Extract before the Countdown reaches zero or you lose the run. Travel normally costs the number of steps marked on a path. Waiting also costs time. The Countdown at the top of the map changes color when time runs low.\n\nHalfway through, the free extraction point nearest your starting point closes. Check the map for its closing time. Once the red cross appears, you can no longer extract or entrust items there, even if you're standing on it.\n\nLarger maps generally give you more time. Exceeding your carry budget shortens the starting Countdown. Check the penalty at Setup."
   },
   "related": [
     "map_and_steps",

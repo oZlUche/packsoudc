@@ -16,14 +16,23 @@ signal node_hovered(id: int)
 signal edge_pressed(edge: MapEdge, button: int)
 signal slot_pressed(slot: Dictionary)
 signal empty_pressed
+## 476：制作器里把一个点拖到画布的某处松手（[member drag_nodes] 开着才有）
+signal node_dropped(id: int, at: Vector2)
 ## 409：右键按下（左键没按着时；连走途中右键停）
 signal right_pressed
+## MARK-01：按住画路的键时，左键在点上按下、拖到了另一个点、松开
+signal pen_pressed(id: int)
+signal pen_dragged(id: int)
+signal pen_released
 ## 玩家滚轮缩放了（游戏屏记进设置，下次进图沿用）
 signal zoom_changed(zoom: float)
 ## 作者 11-28：走一步的那一跳播完了（进点的界面等它再开，见 [method GameDirector._on_screen_changed]）
 signal hop_done
 ## 作者 11-30：棋子站定了（跳完、落地那一下也弹完；没有落地动画就跟着 [signal hop_done]）
 signal settled
+
+## KEYS-01：按键走到一个点上时框多大（半边，像素）
+const KEY_HALF := 26.0
 
 const NODE_RADIUS := 21.0     # 155：13 → 16，图标放大（作者：图案再大一点），外圈与命中都跟着它；作者 2026-11-22：地图整体放大，16 → 21
 const SLOT_RADIUS := 5.0
@@ -83,6 +92,13 @@ var show_free_slots: bool = false:
 		show_free_slots = v
 		queue_redraw()
 
+## 476：左键按住节点拖 = 挪那个点（制作器开）；拖别处照旧挪视角
+var drag_nodes: bool = false
+var _drag_node: int = -1
+var _drag_at := Vector2.ZERO
+## 鼠标停在哪个空位上（INF = 没有）
+var _hover_slot := Vector2.INF
+
 ## 把生成器留下的路线标注描出来。路线只是「这张图当初是照着什么规则长出来的」，
 ## 不是图的一部分 —— 关掉它，图一点不变。作者 10-17：路线颜色不给玩家看，默认关，编辑器里打开
 var show_routes: bool = false:
@@ -121,10 +137,70 @@ var hunters: Array = []:
 	set(v):
 		hunters = v
 		queue_redraw()
+## P06-4 r2：地图协会的遗失包裹线索（[method P06ParcelTrip.clue]）：空 = 不画；survey = 一片大致范围（不点名哪个点）；
+## case = 那个点上一圈准确标记加纸签（[member parcel_tag]）
+var parcel_clue: Dictionary = {}:
+	set(v):
+		parcel_clue = v
+		queue_redraw()
+var parcel_tag: String = ""
+const PARCEL_INK := Color("b07a1c")
 ## 092：倒计时过半关闭的撤离点：{"id", "closed": bool, "left": 还剩几步关, "at": 倒计时剩几时关}；空 = 没有
 var closing: Dictionary = {}:
 	set(v):
 		closing = v
+		queue_redraw()
+## Q115 沙漏校时台：{"id": 点 id, "used": 已校时}
+var hourglass_station: Dictionary = {}:
+	set(v):
+		hourglass_station = v
+		queue_redraw()
+## Q115 废墟铆钉架：{"id": 点 id, "used": 已卸扣, "label": 实值说明}
+var guardian_rack: Dictionary = {}:
+	set(v):
+		guardian_rack = v
+		queue_redraw()
+## Q115 大钟排汽点：{"id": 点 id, "used": 已排汽, "label": 说明}
+var clock_vent_station: Dictionary = {}:
+	set(v):
+		clock_vent_station = v
+		queue_redraw()
+## SIGN-01：立着牌子的点（[method RoadSigns.spots]）
+var road_signs: Array[int] = []
+## TRACE-01：修好的那处画在哪（[method MendedPlaces.look]）
+var mended := {}:
+	set(v):
+		if mended != v:
+			mended = v
+			queue_redraw()
+## BOSS-STAY-01：打赢首领没走，那一格画成撤离点（-1 = 没有）
+var boss_exit := -1:
+	set(v):
+		if boss_exit != v:
+			boss_exit = v
+			queue_redraw()
+var store_labels := {}:
+	set(v):
+		if store_labels != v:
+			store_labels = v
+			queue_redraw()
+
+## GARDENER-02 园丁的田：id → `{"art": 作物的图, "ripe": 熟了没有}`，画在点的右上角
+var fields := {}:
+	set(v):
+		if fields != v:
+			fields = v
+			queue_redraw()
+
+## COLLECTOR-04 收买情报：能选的点（id → 任意值），外面画一圈亮环；空 = 不画
+var pick_ids: Dictionary = {}:
+	set(v):
+		pick_ids = v
+		queue_redraw()
+
+var magus_lamp: Dictionary = {}:
+	set(v):
+		magus_lamp = v
 		queue_redraw()
 var reachable: Dictionary = {}:
 	set(v):
@@ -159,9 +235,10 @@ const PAWN_SHADOW := Vector2(26.0, 8.0)
 const HOP_SEC := 0.4     # 作者 11-28：进点前先看清棋子走过去（原 0.25）；12-05 起只当传送以外「没有路线」时的兜底
 ## 作者 12-05「小人移动的路没有沿着路线，而且速度过快」：棋子沿地图上画出来的那条线（[method trail_step_points]）匀速走过去，
 ## 速度按画布像素算（随缩放一起放大，看起来步幅不变）；一步的时长夹在上下限之间，短边不至于一闪而过、长边不至于拖太久
-const WALK_SPEED := 260.0     # 画布像素 / 秒
-const WALK_MIN_SEC := 0.6
-const WALK_MAX_SEC := 1.6
+## 作者 12-11「加快小人的地图上移动速度」：整体 2 倍（260 → 520，上下限 0.6–1.6 → 0.3–0.8）
+const WALK_SPEED := 520.0     # 画布像素 / 秒
+const WALK_MIN_SEC := 0.3
+const WALK_MAX_SEC := 0.8
 ## 走路时脚下的小起伏（代替原来一整步的大弧跳）：每一小步抬多高、一秒几小步
 const WALK_BOB := 5.0
 const WALK_STRIDE_HZ := 3.0
@@ -229,23 +306,31 @@ var content_inset: Rect2 = Rect2():
 		content_inset = v
 		if _open_pending:
 			return
-		if was_fit:
+		if _open_held():
+			_apply_open()
+		elif was_fit:
 			center()
 		queue_redraw()
 ## [method open_at] 时视图还没尺寸：等第一次 resized 再定缩放
 var _open_pending := false
 var _open_zoom := 0.0
 var _open_spawns: Array = []
+## MOD-569：进图时对准的是哪个点，此后没人动过镜头（NOBODY = 动过了）。读数层这时可能还没排好，排好后照这个再对一次
+const NOBODY := -2
+var _open_on := NOBODY
 var _last_size := Vector2.ZERO
 
 var _layout: MapLayout = null
 var _font: Font
 var _hover_id: int = -1
+## MOD-654：鼠标最后停在视图里哪里；不在图上、或改用手柄点 = INF
+var _mouse_at := Vector2.INF
 var _dragging := false
 ## 作者 11-27：左键也能拖地图。左键按下先记下来，挪过这么多像素才算拖（不再算点）；没挪够就松开 = 点了按下那一点
 const DRAG_SLOP := 6.0
 ## 左键按着、还没定是点还是拖
 var _left_down := false
+var _pen_down := false     # MARK-01：这次左键在画路
 var _left_from := Vector2.ZERO
 var _left_shift := false
 ## 409：左键按下时的平移（右键取消拖动时弹回这里）
@@ -267,7 +352,7 @@ func _ready() -> void:
 
 
 func _on_resized() -> void:
-	if _open_pending:
+	if _open_pending or _open_held():
 		_apply_open()
 	elif _last_size == Vector2.ZERO or _fits():
 		center()
@@ -340,6 +425,7 @@ func center() -> void:
 	stop_follow()
 	var safe := safe_rect()
 	pan = safe.position + (safe.size - canvas_rect().size * zoom) / 2.0
+	_rehover()
 	queue_redraw()
 
 
@@ -369,8 +455,14 @@ func _apply_open() -> void:
 	zoom = clampf(_open_zoom if _open_zoom > 0.0 else start_zoom(), zoom_min(), ZOOM_MAX)
 	if not _open_spawns.is_empty():
 		frame_spawns(_open_spawns)
-		return
-	focus(current_id)
+	else:
+		focus(current_id)
+	_open_on = current_id     # 放在最后：上面两种摆法都会经过 [method stop_follow]
+
+
+## 进图时摆的镜头还原样留着：人没换点，也没拖、没缩放、没回正过
+func _open_held() -> bool:
+	return _open_on != NOBODY and _open_on == current_id and node_front == INF
 
 
 ## 作者 2026-10-16：开局视角 —— 缩放不超过现在的，且所有出生点（外加一圈边）都装得下；
@@ -476,6 +568,7 @@ func focus(id: int) -> void:
 		center()
 		return
 	pan = focus_pan(id)
+	_rehover()
 	queue_redraw()
 
 
@@ -515,6 +608,23 @@ func positions() -> Dictionary:
 	if graph == null or _layout == null:
 		return {}
 	return _layout.positions(graph, canvas_rect())
+
+
+## HINT-01：一个点在屏幕上占的地方（全局坐标）；不在图上、滚出去了 = 空
+func node_rect(id: int) -> Rect2:
+	var pos := positions()
+	return _node_box(pos[id]) if is_visible_in_tree() and pos.has(id) and visible_rect().has_point(to_screen(pos[id])) else Rect2()
+
+
+func node_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for at: Vector2 in positions().values():
+		out.append(_node_box(at))
+	return out
+
+
+func _node_box(canvas: Vector2) -> Rect2:
+	return Rect2(get_global_transform() * to_screen(canvas), Vector2.ZERO).grow(NODE_RADIUS)
 
 
 ## 归一化坐标：画布坐标除以一环的间距（= 格阵的层距）——猎手的绝对距离、大地之神【穿行】的「几个点的距离」都用这把尺
@@ -562,10 +672,23 @@ func edge_at(p: Vector2) -> MapEdge:
 func slot_at(p: Vector2) -> Dictionary:
 	if not show_free_slots:
 		return {}
+	return nearest_slot(p, _layout.slot_reach() if _layout != null else 0.0)
+
+
+## 476：离 [param p] 最近、且不超过 [param reach] 的空位；没有返回空
+func nearest_slot(p: Vector2, reach: float) -> Dictionary:
+	var best := {}
 	for slot in free_slots():
-		if (slot["pos"] as Vector2).distance_to(p) <= SLOT_RADIUS + 5.0:
-			return slot
-	return {}
+		var d := (slot["pos"] as Vector2).distance_to(p)
+		if d <= reach:
+			reach = d
+			best = slot
+	return best
+
+
+## 476：拖着的点松手时落进哪个空位（比点选宽松）
+func drop_slot(p: Vector2) -> Dictionary:
+	return nearest_slot(p, maxf(_layout.slot_reach(), 60.0) if _layout != null else 0.0)
 
 
 ## 不再悬停任何点（鼠标离开地图、点了一个点走过去 / 打开界面之后）：发一次 -1，浮窗跟着收起；
@@ -578,16 +701,40 @@ func clear_hover() -> void:
 	queue_redraw()
 
 
+## MOD-654：镜头自己动完，鼠标没动，底下却换了点 —— 按鼠标停着的地方重看一次。本来就没停在点上时不看，免得走完一步冒出浮窗
+func _rehover() -> void:
+	if _hover_id < 0 or _mouse_at == Vector2.INF or node_front != INF:
+		return
+	var h := node_at(to_canvas(_mouse_at))
+	if h == _hover_id:
+		return
+	_hover_id = h
+	node_hovered.emit(h)
+	queue_redraw()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
+		_mouse_at = Vector2.INF
 		clear_hover()
 
 
 func _gui_input(event: InputEvent) -> void:
 	if graph == null:
 		return
+	if _pen_event(event):
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
+		_mouse_at = mm.position
+		if _left_down and not _dragging and drag_nodes and _drag_node < 0 and mm.position.distance_to(_left_from) > DRAG_SLOP:
+			_drag_node = node_at(to_canvas(_left_from))
+		if _drag_node >= 0:
+			_drag_at = to_canvas(mm.position)
+			queue_redraw()
+			accept_event()
+			return
 		if _left_down and not _dragging and mm.position.distance_to(_left_from) > DRAG_SLOP:
 			_dragging = true     # 挪够了：这次左键是拖，按下时没挪的那一小段也补上，地图贴着鼠标走
 			mm = mm.duplicate() as InputEventMouseMotion
@@ -600,6 +747,11 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 			return
 		var h := node_at(to_canvas(mm.position))
+		if drag_nodes:
+			var over: Vector2 = (slot_at(to_canvas(mm.position)) if h < 0 else {}).get("pos", Vector2.INF)
+			if over != _hover_slot:
+				_hover_slot = over
+				queue_redraw()
 		if h != _hover_id:
 			_hover_id = h
 			node_hovered.emit(h)
@@ -615,6 +767,12 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+		if _drag_node >= 0:
+			var moved := _drag_node
+			cancel_left()
+			node_dropped.emit(moved, to_canvas(mb.position))
+			accept_event()
+			return
 		var was_click := _left_down and not _dragging
 		var at := _left_from
 		_left_down = false
@@ -650,6 +808,80 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 
 
+## MARK-01：按住画路的键，左键就是笔。空处按下照旧拖地图。用掉了返回 true
+func _pen_event(event: InputEvent) -> bool:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if not mb.pressed and _pen_down:
+			_pen_down = false
+			pen_released.emit()
+			return true
+		if mb.pressed and pen != null and InputKeys.held(InputKeys.MAP_PEN) and node_at(to_canvas(mb.position)) >= 0:
+			_pen_down = true
+			pen_pressed.emit(node_at(to_canvas(mb.position)))
+			return true
+	if _pen_down and event is InputEventMouseMotion:
+		var over := node_at(to_canvas((event as InputEventMouseMotion).position))
+		if over >= 0:
+			pen_dragged.emit(over)
+		return true
+	return false
+
+
+## 现在停在哪个点上；没有 -1
+func hovered() -> int:
+	return _hover_id
+
+
+## 手柄停到 [param id] 上，和鼠标停上去一样
+func point_at(id: int) -> void:
+	if id < 0 or id == _hover_id:
+		return
+	_hover_id = id
+	_mouse_at = Vector2.INF
+	if not visible_rect().has_point(to_screen(positions()[id])):
+		focus(id)
+	node_hovered.emit(id)
+	queue_redraw()
+
+
+## KEYS-01：键盘、手柄走得到的 = 每个点
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var pos := positions()
+	for id: int in pos:
+		out.append(Rect2(to_screen(pos[id]), Vector2.ZERO).grow(KEY_HALF))
+	return out
+
+
+func key_show(i: int) -> void:
+	focus(positions().keys()[i])
+
+
+## 一打开停在自己脚下
+func key_home() -> int:
+	return maxi(0, positions().keys().find(current_id))
+
+
+## [param from] 往 [param dir] 那边最近的点；那边没有就是它自己
+func next_node(from: int, dir: Vector2) -> int:
+	var pos := positions()
+	if not pos.has(from):
+		return from
+	var best := from
+	var least := INF
+	for id: int in pos:
+		var gap: Vector2 = pos[id] - pos[from]
+		var ahead := gap.dot(dir)
+		if id == from or ahead <= 0.0:
+			continue
+		var side := absf(gap.dot(dir.orthogonal()))
+		if side <= ahead and ahead + side * 2.0 < least:
+			least = ahead + side * 2.0
+			best = id
+	return best
+
+
 ## 围着屏幕上的某一点缩放：那一点底下的东西缩放前后不动。
 func zoom_at(screen: Vector2, factor: float) -> void:
 	stop_follow()
@@ -657,6 +889,7 @@ func zoom_at(screen: Vector2, factor: float) -> void:
 	zoom = clampf(zoom * factor, zoom_min(), ZOOM_MAX)
 	pan = screen - anchor * zoom
 	_clamp_pan()
+	_rehover()
 	queue_redraw()
 	zoom_changed.emit(zoom)
 
@@ -671,6 +904,9 @@ func cancel_left() -> void:
 		queue_redraw()
 	_left_down = false
 	_dragging = false
+	if _drag_node >= 0:
+		_drag_node = -1
+		queue_redraw()
 
 
 ## 在画布坐标 [param p] 处按下。拆出来是为了测试能直接调，不必伪造输入事件。
@@ -725,6 +961,7 @@ func _draw() -> void:
 	var rect := canvas_rect()
 	if show_backdrop:
 		_layout.draw_backdrop(self, graph, rect)
+	_layout.draw_ground(self, graph, rect)
 	var pos := _layout.positions(graph, rect)
 	var grow := _grow_map()
 
@@ -775,6 +1012,17 @@ func _draw() -> void:
 				width = 1.5
 			_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], color, width, rect)
 
+	for pair: Array in graph.layout_meta.get(Weather.MELTED, []):     # WEATHER-02 暖冬：断掉的冰面，两头各留一小截
+		if pos.has(int(pair[0])) and pos.has(int(pair[1])):
+			var a: Vector2 = pos[int(pair[0])]
+			var b: Vector2 = pos[int(pair[1])]
+			for ends: Array in [[a, b], [b, a]]:
+				draw_dashed_line((ends[0] as Vector2).lerp(ends[1], 0.18), (ends[0] as Vector2).lerp(ends[1], 0.36), Color(_ink(UiPalette.DIM), 0.6), EDGE_W, 6.0)
+
+	var bridge: Array = mended.get("edge", [])     # TRACE-01 废墟：桥板铺在新添的那条路上
+	if bridge.size() == 2 and pos.has(int(bridge[0])) and pos.has(int(bridge[1])) and grow.is_empty():
+		MendMark.draw_bridge(self, _layout.edge_points(graph, graph.edge_between(int(bridge[0]), int(bridge[1])), pos[int(bridge[0])], pos[int(bridge[1])], rect))
+
 	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
 		var f := 1.0
 		for id in clique:
@@ -782,6 +1030,8 @@ func _draw() -> void:
 		if f > 0.0:
 			_draw_junction(clique, pos, route_of_edge, f)
 
+	if race_run != null:
+		preload("res://ui/game/supply_race_view.gd").arrows(self,race_run.get_ref(),pos)
 	var guards := guard_pairs()
 	for pair in guards:     # 360 A12（报告 385 第三节）：守卫到首领一条直的红虚线，不沿路走
 		var gid := int(pair[0])
@@ -790,18 +1040,35 @@ func _draw() -> void:
 			_dashes(pos[gid], pos[cid], GUARD_LINE_COLOR, EDGE_W * 1.5, GUARD_DASH, GUARD_GAP)
 
 	if show_free_slots:
-		for slot in _layout.free_slots(graph, rect):
+		for slot in _layout.free_slots(graph, rect) if _layout.slot_reach() <= SLOT_RADIUS * 2.0 else []:     # 棋盘有格线，不另画圈
 			draw_arc(slot["pos"], SLOT_RADIUS, 0.0, TAU, 16, UiPalette.LINE.lightened(0.15), 1.0, true)
+	if _hover_slot.is_finite() and _drag_node < 0:
+		draw_arc(_hover_slot, NODE_RADIUS / zoom, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 0.45), 2.0 / zoom, true)
+	if _drag_node >= 0:     # 476：松手会落进哪里
+		var into := node_at(_drag_at)
+		var target: Dictionary = {"pos": pos[into]} if into >= 0 and into != _drag_node else drop_slot(_drag_at)
+		if not target.is_empty():
+			draw_arc(target["pos"], (NODE_RADIUS + 8.0) / zoom, 0.0, TAU, 32, UiPalette.GOOD, 3.0 / zoom, true)
 
 	# 节点画在屏幕坐标里：大小不随缩放变，缩小整张图看全貌时字还看得清
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for id in graph.node_ids():
 		if pos.has(id):
 			_draw_grown(graph.get_node(id), to_screen(pos[id]), float(grow.get(id, 1.0)))
+	if _drag_node >= 0 and graph.has_node(_drag_node):
+		_draw_grown(graph.get_node(_drag_node), to_screen(_drag_at), 0.7)
+	for id: int in mended.get("nodes", []):     # TRACE-01：修好的东西立在点的左上角
+		if pos.has(id) and float(grow.get(id, 1.0)) >= 1.0:
+			MendMark.draw_kind(self, String(mended["key"]), Rect2(to_screen(pos[id]) + Vector2(-NODE_RADIUS - 22.0, -NODE_RADIUS - 18.0), Vector2(28, 28)), Color("f7e7c4"))
+	for id in road_signs:     # SIGN-01：牌子立在点的左下角
+		if pos.has(id) and float(grow.get(id, 1.0)) >= 1.0:
+			MendMark.draw_kind(self, "sign", Rect2(to_screen(pos[id]) + Vector2(-NODE_RADIUS - 20.0, NODE_RADIUS - 14.0), Vector2(28, 28)), Color("e0a860"))
 	for mark in hunters:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:
 			_draw_hunter(to_screen(pos[hid]), String((mark as Dictionary).get("label", "")))
+	if not parcel_clue.is_empty():
+		_draw_parcel_clue(pos, grow)
 	var flag_k := guard_flag_scale() if not guards.is_empty() else 1.0
 	for pair in guards:     # 守卫点、首领点插同一面旗（旗杆脚在节点圆的右上沿）
 		for k in 2:
@@ -812,7 +1079,22 @@ func _draw() -> void:
 	# 雾盖在节点上面（作者 11-30：遮住节点），玩家棋子、标签在雾上面；快被侵蚀的那一档一圈闪的红环（必须预警）也在雾上面
 	if not erosion.is_empty() and grow.is_empty():
 		_draw_erosion(pos, rect)
+	if grow.is_empty():
+		PenMarks.draw(self, pos, rect)     # MARK-01
 	_draw_player_layer(pos, grow, rect)
+	if grow.is_empty():
+		_draw_guide(pos, rect)
+		for id in star_forecast:
+			if not pos.has(id):
+				continue
+			var kinds: Array = star_forecast[id]
+			var start := Vector2(NODE_RADIUS, -NODE_RADIUS - 16) if kinds.size() == 1 else Vector2(-11 * kinds.size(), NODE_RADIUS + 7)
+			for i in kinds.size():
+				var icon := MapNodeStyle.icon(kinds[i])
+				if icon != null:
+					var point := to_screen(pos[id]) + start + Vector2(i * 22, 0)
+					draw_circle(point + Vector2(10, 10), 11, Color("182230"))
+					draw_texture_rect(icon, Rect2(point, Vector2(20, 20)), false)
 	for q in _tag_queue:
 		_draw_tag(String(q[0]), q[1], _node_tags, q[2])
 	if spawn_mask:
@@ -1018,10 +1300,162 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 		_tag_queue.append([label, p + Vector2(0.0, -NODE_RADIUS - 8.0 - TAG_H * 0.5), UiPalette.HP.darkened(0.2)])
 
 
+var library: Dictionary = {}
+## MARK-01：图上的记号（[MapPen]）和照现在算出来的钟（[method MapPen.bill]）
+var pen: MapPen = null
+var pen_bill: Dictionary = {}
+var guide_path: Array[int] = []
+## 赌徒赶路的目的地：{"id", "label"}；空 = 没有
+var bet_goal: Dictionary = {}:
+	set(value):
+		if value != bet_goal:
+			bet_goal = value
+			queue_redraw()
+var star_forecast: Dictionary = {}
+## WEATHER-01 起雾：现在看不清是什么的点 {点 id: true}（[method Weather.hidden]），画成看不透的样子
+var fogged: Dictionary = {}:
+	set(value):
+		if value != fogged:
+			fogged = value
+			queue_redraw()
+## NIGHT-01：天黑着，看不见的点只画一个灰点
+var night := false:
+	set(value):
+		if value != night:
+			night = value
+			queue_redraw()
+## KIT-02 测距轮、足印拓板标出的点：点 id → 一句
+var kit_marks: Dictionary = {}:
+	set(value):
+		if value != kit_marks:
+			kit_marks = value
+			queue_redraw()
+var race_run: WeakRef
+var caravan_clock: ActionClock
+
+
+func caravan_label(n: MapNode) -> String:
+	if caravan_clock == null or not n.content.has("caravan_until") or not CaravanStop.ordinary(n):
+		return ""
+	var left := CaravanStop.time_left(n, caravan_clock)
+	return UiText.pick({"zh":"商队 · 剩 %d 步", "en":"Caravan · %d steps left"}) % left if left > 0 else ""
+
+
+func eve_label(n: MapNode) -> String:
+	var left := DisasterEve.remaining(n, caravan_clock)
+	if left <= 0 or spawn_mask or n.erosion_band <= int(erosion.get("eroded", -1)):
+		return ""
+	var names: Dictionary = DisasterEve.MATERIALS.get(n.content.eve.get("item"), {})
+	if names.is_empty():
+		return ""
+	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 步", "en":"Disaster Eve · Win %s · %d steps left"}) % [UiText.pick(names), left]
+## P06-4 r2：调查 = 以偏开的一点为圆心画一片淡圈（落点在圈里、不在圆心）；结案 = 落点一圈加纸签
+func _draw_parcel_clue(pos: Dictionary, grow: Dictionary) -> void:
+	var nid := int(parcel_clue.get("node", -1))
+	if not pos.has(nid) or float(grow.get(nid, 1.0)) < 1.0:
+		return
+	var p := to_screen(pos[nid])
+	if String(parcel_clue.get("level", "")) == P06ParcelTrip.CLUE_CASE:
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 32, PARCEL_INK, 3.0, true)
+		if parcel_tag != "":
+			_tag_queue.append([parcel_tag, p + Vector2(0.0, NODE_RADIUS + 12.0 + TAG_H * 0.5), PARCEL_INK])
+		return
+	var gap := 0.0
+	var count := 0
+	for o in graph.neighbors(nid):
+		if pos.has(o):
+			gap += (pos[o] as Vector2).distance_to(pos[nid])
+			count += 1
+	gap = (gap / count if count > 0 else 80.0) * zoom
+	var r := maxf(gap * 1.5, NODE_RADIUS * 4.0)
+	var turn := float(absi(hash("%d|%d" % [nid, graph.node_ids().size()])) % 3600) / 3600.0 * TAU     # 只看图，不碰局内随机数
+	var c := p + Vector2.from_angle(turn) * r * 0.55
+	draw_circle(c, r, Color(PARCEL_INK, 0.16))
+	for i in 24:     # 虚线圈：一片范围，不是一个点
+		draw_arc(c, r, TAU * i / 24.0, TAU * (i + 0.6) / 24.0, 6, PARCEL_INK, 2.5, true)
+
+
+## 田里的小芽：一枚小圆牌上画作物；熟了圈换亮色
+func _draw_field(at: Vector2, f: Dictionary) -> void:
+	var r := NODE_RADIUS * 0.62
+	draw_circle(at, r, UiPalette.GOOD.darkened(0.6))
+	var tex: Texture2D = f["art"]
+	if tex != null:
+		var area := tex.get_size()
+		area *= r * 1.5 / maxf(area.x, area.y)
+		draw_texture_rect(tex, Rect2(at - area * 0.5, area), false, Color.WHITE if f["ripe"] else Color(1, 1, 1, 0.6))
+	draw_arc(at, r, 0.0, TAU, 32, UiPalette.STAMINA if f["ripe"] else UiPalette.GOOD, 3.0 if f["ripe"] else 1.5, true)
+
+
 func _draw_node(n: MapNode, p: Vector2) -> void:
+	var mark := preload("res://ui/game/inverted_library_view.gd").label(library, n.id)
+	if race_run != null and mark == "":
+		mark = preload("res://ui/game/supply_race_view.gd").label(race_run.get_ref(),n.id)
+	if mark != "":
+		_tag_queue.append([mark, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), Color("493681")])
+	var eve := eve_label(n)
+	if eve != "":
+		_tag_queue.append([eve, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.GOOD.darkened(0.55)])
+	var caravan := caravan_label(n)
+	if caravan != "":
+		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if ChestTemper.seen(graph, n, current_id) and ChestPlacer.waiting(n):     # CHEST-01：走到隔壁就看得出是哪种箱子
+		_tag_queue.append([UiText.t("chest." + String(ChestTemper.of(n))), p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if not hourglass_station.is_empty() and int(hourglass_station.get("id", -1)) == n.id:
+		var station_used := bool(hourglass_station.get("used", false))
+		var station_text := String(hourglass_station.get("label", ""))
+		if station_text == "":
+			station_text = UiText.pick({"zh":"已校时 · 开场反摆", "en":"Set · opens reversed"}) if station_used else UiText.pick({"zh":"校时台", "en":"Hourglass Station"})
+		var station_color := UiPalette.GOOD.darkened(0.28) if station_used else UiPalette.GOOD
+		_tag_queue.append([station_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), station_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if station_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(station_color, 0.55 if station_used else 0.9), 2.0, true)
+	if not guardian_rack.is_empty() and int(guardian_rack.get("id", -1)) == n.id:
+		var rack_used: bool = bool(guardian_rack.get("used", false))
+		var rack_text: String = String(guardian_rack.get("label", ""))
+		if rack_text == "":
+			rack_text = UiText.pick({"zh": "已卸扣 · 补甲改在第 10 秒", "en": "Unlatched · armor at second 10"}) if rack_used else UiText.pick({"zh": "卸扣点", "en": "Guardian Rack"})
+		var rack_color: Color = UiPalette.STAMINA.darkened(0.28) if rack_used else UiPalette.STAMINA
+		_tag_queue.append([rack_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), rack_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if rack_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(rack_color, 0.55 if rack_used else 0.9), 2.0, true)
+	if not clock_vent_station.is_empty() and int(clock_vent_station.get("id", -1)) == n.id:
+		var vent_used: bool = bool(clock_vent_station.get("used", false))
+		var vent_text: String = String(clock_vent_station.get("label", ""))
+		if vent_text == "":
+			vent_text = UiText.pick({"zh": "已排汽", "en": "Vented"}) if vent_used else UiText.pick({"zh": "排汽点", "en": "Vent point"})
+		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
+		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
+	if int(bet_goal.get("id", -1)) == n.id:
+		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
+	if kit_marks.has(n.id):
+		_tag_queue.append([String(kit_marks[n.id]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if store_labels.has(n.id):
+		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:
+		var vent_used: bool = bool(magus_lamp.get("used", false))
+		var vent_text: String = String(magus_lamp.get("label", ""))
+		if vent_text == "":
+			vent_text = UiText.pick({"zh": "已改接", "en": "Patched"}) if vent_used else UiText.pick({"zh": "失明灯架", "en": "Lamp"})
+		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
+		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
 	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type
+	if n.id == boss_exit:
+		key = &"extract"
+	var blind := fogged.has(n.id)     # WEATHER-01
+	if blind and night:     # NIGHT-01
+		var dot := _ink(UiPalette.DIM).get_luminance()
+		draw_circle(p, NODE_RADIUS * 0.45, Color(dot, dot, dot).lightened(0.25))
+		if n.id == selected_id or n.id == _hover_id:
+			draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 1.0 if n.id == selected_id else 0.35), 2.0, true)
+		if pick_ids.has(n.id):
+			draw_arc(p, NODE_RADIUS + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
+		return
+	if blind:
+		key = &"random"
 	var style := MapNodeStyle.of(key)
 	var color: Color = style["color"]
 	# 用过的点去饱和变灰 —— 但连线照旧、照样能点：走回头路是这一章的核心规则，
@@ -1032,11 +1466,15 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		color = Color(grey, grey, grey).lerp(_ink(UiPalette.DIM), 0.5)
 	var tex := MapNodeStyle.icon(key)
 	MapNodeStyle.draw_seal(self, p, NODE_RADIUS, color, tex)
+	if fields.has(n.id):
+		_draw_field(p + Vector2(NODE_RADIUS, -NODE_RADIUS) * 0.8, fields[n.id])
 	if graph.entry_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.GOOD, 2.0, true)
 	if graph.goal_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.STAMINA, 2.0, true)
 	# 184：可走的点由墨路与墨环说明、玩家由棋子说明（原来的细环、脉动环、三角标都撤了）；选中 / 悬停环是操作反馈，留着
+	if pick_ids.has(n.id):
+		draw_arc(p, NODE_RADIUS + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
 	if n.id == selected_id:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
 	elif n.id == _hover_id:
@@ -1051,23 +1489,26 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		if flag != null:
 			draw_texture_rect(flag, Rect2(p + Vector2(NODE_RADIUS * 0.35, -NODE_RADIUS * 1.75), Vector2(24.0, 24.0)), false)
 	# 「这里有可看的内容」的标记位（5.10，内容归 M4）：random 没有 —— 那是地图上唯一看不透的点
-	if n.type != &"random" and not n.is_visited() and not MapNodeTypes.STRUCTURAL.has(n.type):
+	if not blind and n.type != &"random" and not n.is_visited() and not MapNodeTypes.STRUCTURAL.has(n.type):
 		draw_circle(p + Vector2(-NODE_RADIUS + 3.0, -NODE_RADIUS + 3.0), 2.0, Color(_ink(UiPalette.FG), 0.6))
+	if not blind and n.type in [&"battle", &"elite"] and not n.is_visited():     # TERRAIN-01
+		TerrainMark.badge(self, Terrain.id_of(Terrain.of(n.content)), p + Vector2(NODE_RADIUS, NODE_RADIUS) * 0.72, NODE_RADIUS * 0.5)
 	# 127：进阶搜索点 —— 左下角一个琥珀色角标
-	if n.type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
+	if not blind and n.type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
 		var c := p + Vector2(-NODE_RADIUS + 2.0, NODE_RADIUS - 2.0)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 4), c + Vector2(4, 4), c + Vector2(0, -4)]), UiPalette.STAMINA)
 	# 092：倒计时过半关闭的撤离点 —— 关了画红叉 + 「已关闭」，没关写着「倒计时剩 n 时关闭」（193 补充一：n 是关闭时倒计时的读数）
 	if not closing.is_empty() and int(closing.get("id", -1)) == n.id:
 		var closed := bool(closing.get("closed", false))
-		var text := UiText.t("map.extract_closed") if closed else UiText.t("map.extract_closes_at") % int(closing.get("at", 0))
-		var col := UiPalette.HP if closed else UiPalette.STAMINA
+		var away := bool(closing.get("away", false)) and not closed     # MAP07-A：船歪着，绳梯够不着
+		var text := UiText.t("map.extract_closed") if closed else UiText.t("hull.ladder_mark") if away else UiText.t("map.extract_closes_at") % int(closing.get("at", 0))
+		var col := UiPalette.HP if closed or away else UiPalette.STAMINA
 		if closed:
 			var d := NODE_RADIUS * 0.8
 			draw_line(p + Vector2(-d, -d), p + Vector2(d, d), col, 3.0, true)
 			draw_line(p + Vector2(-d, d), p + Vector2(d, -d), col, 3.0, true)
 		# 226 批三：纸签（原来是纯色块）；浅纸上琥珀太淡，字压深
-		_tag_queue.append([text, p + Vector2(0.0, NODE_RADIUS + 6.0 + TAG_H * 0.5), col.darkened(0.2 if closed else 0.5)])
+		_tag_queue.append([text, p + Vector2(0.0, NODE_RADIUS + 6.0 + TAG_H * 0.5), col.darkened(0.2 if closed or away else 0.5)])
 
 
 ## 底图是浅纸时，按深底配的前景 / 暗色字换成字色模板的浅版（169）
@@ -1231,11 +1672,14 @@ func _pan_to(target: Vector2, animate: bool, seconds: float = FOLLOW_SEC) -> voi
 	if not animate or not animate_moves or not is_inside_tree():
 		pan = target
 		_clamp_pan()
+		_rehover()
 		queue_redraw()
 		return
 	_follow_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	_follow_tween.tween_property(self, ^"pan", target, seconds)
-	_follow_tween.finished.connect(_clamp_pan)
+	_follow_tween.finished.connect(func():
+		_clamp_pan()
+		_rehover())
 
 
 ## 镜头正在跟人
@@ -1245,6 +1689,7 @@ func following() -> bool:
 
 ## 玩家自己动了镜头（拖、滚轮、看全图……）：正在跟的那一下作罢
 func stop_follow() -> void:
+	_open_on = NOBODY
 	if _follow_tween != null:
 		_follow_tween.kill()
 		_follow_tween = null
@@ -1508,3 +1953,36 @@ static func _trim(pts: PackedVector2Array, head: float, tail: float) -> PackedVe
 		return PackedVector2Array()
 	return _sub_line(pts, head, total - tail)
 #endregion
+
+
+## 跟随原路绘制，不改节点命中区或移动命令。
+func _draw_guide(pos: Dictionary, rect: Rect2) -> void:
+	if guide_path.size() < 2:
+		return
+	var next := guide_path[1]
+	var goal := guide_path[-1]
+	var hot := _hover_id == next or _hover_id == goal
+	var gold := Color("ffc858")
+	for i in range(1, guide_path.size()):
+		var a := guide_path[i - 1]
+		var b := guide_path[i]
+		if not pos.has(a) or not pos.has(b):
+			continue
+		var points := PackedVector2Array()
+		for q in trail_step_points(a, b, pos, rect):
+			points.append(to_screen(q))
+		var length := _length(points)
+		var d := NODE_RADIUS + 10.0
+		while d < length - NODE_RADIUS - 6.0:
+			draw_circle(_point_at(points, d), 3.0 if hot else 2.0, Color(gold, 1.0 if hot else 0.55))
+			d += 13.0
+		if i == 1 and length > 2 * NODE_RADIUS + 18.0:
+			var tip := _point_at(points, length - NODE_RADIUS - 6.0)
+			var dir := tip.direction_to(_point_at(points, length - NODE_RADIUS - 17.0))
+			draw_polyline(PackedVector2Array([tip + dir.rotated(0.55) * 11.0, tip, tip + dir.rotated(-0.55) * 11.0]), gold, 3.0, true)
+	if pos.has(next):
+		draw_arc(to_screen(pos[next]), NODE_RADIUS + 5.0, 0, TAU, 48, gold, 3.0, true)
+	if pos.has(goal):
+		var pole := to_screen(pos[goal]) + Vector2(-16, -39)
+		draw_line(pole, pole + Vector2.DOWN * 21, gold, 2.5, true)
+		draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(16, 5), pole + Vector2(0, 10)]), gold)

@@ -1,0 +1,24 @@
+from pathlib import Path
+for n in ['1811','1812']:
+ s=Path('g'+n+'/tests/run_tests.gd').read_text()
+ a=s.index('\n\tfor suite in _suites:',s.index('func _initialize'))
+ b=s.index('\n\t_phase1_ok',a)
+ s=s[:a]+'''\n\t_round_start()
+
+var rounds := 0
+var settle := 0
+func _round_start() -> void:
+	_frame_at = 0
+	settle = 0
+	rounds += 1
+'''+s[a:]
+ s=s.replace('\n\t_report()\n','''
+	settle += 1
+	if settle < 5: return false
+	print("round=",rounds," checks=",_case.checks," objects=",Performance.get_monitor(Performance.OBJECT_COUNT)," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)," nodes=",Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	if rounds < 3:
+		_round_start()
+		return false
+	_report()
+''')
+ Path('loop'+n+'.gd').write_text(s)

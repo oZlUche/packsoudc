@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_c3e5k"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ilrpb"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_u5qix"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_wp33p"]
+
+[resource]
+script = ExtResource("4_wp33p")
+id = &"card_mechanist_retrofit"
+display_name = "改装"
+display_names = {
+"en": "Retrofit"
+}
+tags = Array[StringName]([&"card_mechanist_retrofit"])

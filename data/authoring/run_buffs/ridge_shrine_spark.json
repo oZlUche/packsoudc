@@ -1,0 +1,27 @@
+{
+  "id": "ridge_shrine_spark",
+  "display_name": "神龛借雷",
+  "display_names": {
+    "en": "Borrowed Thunder"
+  },
+  "description": "本局造成的雷电伤害 {modify_damage_percent|signed}%",
+  "descriptions": {
+    "en": "Lightning damage dealt {modify_damage_percent|signed}% for this run"
+  },
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_before_damage",
+        "direction": "DEALT",
+        "damage_type": "lightning"
+      },
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "modify_damage",
+          "percent": 25
+        }
+      ]
+    }
+  ]
+}

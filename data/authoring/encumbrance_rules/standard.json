@@ -10,11 +10,6 @@
       },
       "mods": [
         {
-          "stat": "haste",
-          "mode": "MULT",
-          "amount": -10.0
-        },
-        {
           "stat": "regen_stamina",
           "amount": -0.1
         }
@@ -28,17 +23,8 @@
       },
       "mods": [
         {
-          "stat": "haste",
-          "mode": "MULT",
-          "amount": -25.0
-        },
-        {
           "stat": "regen_stamina",
           "amount": -0.25
-        },
-        {
-          "stat": "max_stamina",
-          "amount": -0.2
         }
       ]
     },
@@ -50,17 +36,8 @@
       },
       "mods": [
         {
-          "stat": "haste",
-          "mode": "MULT",
-          "amount": -25.0
-        },
-        {
           "stat": "regen_stamina",
           "amount": -0.25
-        },
-        {
-          "stat": "max_stamina",
-          "amount": -0.2
         }
       ],
       "travel_mult": 2

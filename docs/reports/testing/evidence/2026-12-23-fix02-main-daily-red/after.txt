@@ -1,0 +1,14 @@
+# 修复 85dcab9dc 全套
+失败  10 / 70927 项断言未通过，另有 1 项未覆盖
+  ✗ [425 / 427 · every enemy has lines: humans speak, beasts and constructs make their sounds] pendulum_foreman speaks
+  ✗ [310 · 不进随机来源：生成池里没有、图鉴照列；作者数据只有道具、配方、铁匠配方提到它们] 30 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守�
+  ✗ [310 · 不进随机来源：生成池里没有、图鉴照列；作者数据只有道具、配方、铁匠配方提到它们] 别处没点名
+  ✗ [改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有铁匠铺打造或合成来源] ratchet_hammer：不进随机来源，有打
+  ✗ [改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有铁匠铺打造或合成来源] scrap_sword：不进随机来源，有打造
+  ✗ [依赖方向 · 战斗与背包不认识一局（101 第 5 刀）：core/battle、core/inventory、core/sets 里不许出现 core/run 的类名] 底下三棵树里没有 core/run 的类名，�
+  ✗ [221 F4 · 百科英文：机制页、固定词条、反应说明齐全；英文下页标题与机制页正文没有汉字] 60 页机制页、35 条词条、反应说明都有英文
+  ✗ [221 F5c · 数据说明：道具、信仰、角色与技能、难度、腰带、科技、成就、配方、事件都有英文] every description has English
+  ✗ [179 · 「行动点」一词退役：core / ui 脚本的字符串、data 下的内容与帮助页里都没有] 还有：["res://ui/game/map_screen.gd:185", "res://ui/game/supply_race_view.gd:17
+  ✗ [121 · 棘轮：游戏屏与编辑器里 add_theme_ 不超过 75 处（要加先想清楚为什么不是变体）] 现在 83 处（上限 75）
+
+# 2db5db021（英文占位符对齐）后定点：test_english_ui_221 / test_effect_text_288 / test_help_pages_125 → 130 项 1 失败（221 F5c scrap_launcher 英文说明，留作者）；tools/check_content.gd 内容一致 38 种

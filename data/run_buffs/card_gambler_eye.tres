@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_3c1dt"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_8bww7"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_kihv2"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_kngx6"]
+
+[resource]
+script = ExtResource("4_kngx6")
+id = &"card_gambler_eye"
+display_name = "看牌的眼睛"
+display_names = {
+"en": "Card Reader's Eye"
+}
+tags = Array[StringName]([&"card_gambler_eye"])

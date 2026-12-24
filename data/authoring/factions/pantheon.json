@@ -37,6 +37,23 @@
       "value": "pantheon_temple_25"
     },
     {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "巡礼",
+        "names": {
+          "en": "Pilgrimage"
+        },
+        "text": "带一本占 {cells} 格的巡礼册。第一座神坛的赐福能留到下一座再领。神坛还不能赐福时，改为指出最近的神坛在哪边。",
+        "texts": {
+          "en": "Carry a {cells}-cell pilgrim book. Save the blessing of your first altar for the next one. If altars cannot bless yet, it points to the nearest altar instead."
+        }
+      }
+    },
+    {
       "id": "reroll",
       "rep": 40,
       "kind": "open",
@@ -70,6 +87,12 @@
       ]
     },
     {
+      "id": "pick_still",
+      "rep": 60,
+      "kind": "open",
+      "effect": "pick_still"
+    },
+    {
       "id": "aids_70",
       "rep": 70,
       "kind": "boost",
@@ -96,6 +119,12 @@
       ]
     },
     {
+      "id": "pick_late",
+      "rep": 90,
+      "kind": "open",
+      "effect": "pick_late"
+    },
+    {
       "id": "temple_rite_100",
       "rep": 100,
       "kind": "open",
@@ -117,7 +146,78 @@
       "value": "pantheon_temple_150"
     }
   ],
+  "gift_every": 25,
   "note_rep": 3,
+  "gift_rows": [
+    {
+      "id": "pilgrim_food",
+      "name": "行脚供食",
+      "names": {
+        "en": "Pilgrim's Fare"
+      },
+      "weights": [
+        40,
+        30,
+        25
+      ],
+      "items": {
+        "ration": 10,
+        "dried_fruit": 10
+      }
+    },
+    {
+      "id": "herb_offering",
+      "name": "香草供盘",
+      "names": {
+        "en": "Herb Offering"
+      },
+      "weights": [
+        35,
+        30,
+        25
+      ],
+      "items": {
+        "fragrant_root": 6,
+        "mint_bundle": 4,
+        "honey_jar": 5
+      }
+    },
+    {
+      "id": "shared_meal",
+      "name": "祭后分餐",
+      "names": {
+        "en": "Shared Meal"
+      },
+      "weights": [
+        25,
+        30,
+        30
+      ],
+      "pick": 2,
+      "from": [
+        "vegetable_soup",
+        "smoked_fish",
+        "roast_meat_0"
+      ],
+      "each": 8
+    },
+    {
+      "id": "vow_feast",
+      "name": "还愿宴",
+      "names": {
+        "en": "Vow Feast"
+      },
+      "weights": [
+        0,
+        10,
+        20
+      ],
+      "items": {
+        "meat_stew": 4,
+        "candied_fruit": 4
+      }
+    }
+  ],
   "temples": [
     {
       "god": "brute",
@@ -201,6 +301,20 @@
       "texts": {
         "en": "Win {n} normal battles"
       }
+    },
+    {
+      "goal": "altar_visit",
+      "params": {},
+      "u": 15,
+      "name": "问路",
+      "names": {
+        "en": "Asking the Way"
+      },
+      "text": "到访 {n} 座神坛",
+      "texts": {
+        "en": "Visit {n} altars"
+      },
+      "fresh": true
     }
   ]
 }

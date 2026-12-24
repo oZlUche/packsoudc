@@ -40,6 +40,9 @@ const CHARGE_DOT := 0.1
 const CHARGE_GAP := 0.14
 const CHARGE_INSET := 0.08
 const CHARGE_DIM := Color(1, 1, 1, 0.3)
+## 指向小三角（[method draw_side]）
+const SIDE_FILL := Color("f2c14e")
+const SIDE_EDGE := Color("2a1a0c")
 
 
 ## 201：道具图包到了没有 = 清单在不在
@@ -120,11 +123,148 @@ static func art_rect(def: ItemDef, cell: float) -> Rect2:
 ## 201：这件的图（没有 → null）。[param cell_px] 是画的时候一格多大：大于 [constant ART_CELL] 取 @2x。
 ## 208：[param variant] 非空且清单里有这张变体就取它（`<id>@<变体>.png`），没有回落本图
 static func art_of(def: ItemDef, cell_px: float = ART_CELL, variant: StringName = &"") -> Texture2D:
+	if Relics.is_flipped(def):     # RELIC-01：左右翻过来的那件，图也翻过来
+		return _flipped_art(def, cell_px, variant)
+	if Relics.is_piece(def):
+		return RelicArt.of(def.id)
 	var id := art_id_of(def)
+	if def != null and def.id == SpareHandle.ITEM and id == &"":
+		return _stick_art()     # TECH-NEW-01：还没有图，先画一根
 	if def == null or def.shape == null or id == &"":
 		return null
 	var file := variant_file(def, variant)
-	return _cached(ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png")
+	var path := ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png"
+	if def.has_meta(SpareHandle.META):
+		return _handled_art(def, path)     # TECH-NEW-01
+	return _folded_art(def, path) if def.has_meta(BagFold.META) else _cached(path)
+
+
+static func _flipped_art(def: ItemDef, cell_px: float, variant: StringName) -> Texture2D:
+	var plain := def.duplicate() as ItemDef
+	plain.remove_meta(Relics.FLIP_KEY)
+	var tex := art_of(plain, cell_px, variant)
+	if tex == null:
+		return null
+	var key := "%s|flip" % (tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id()))
+	if not _art.has(key):
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.flip_x()
+		_art[key] = ImageTexture.create_from_image(img)
+	return _art[key]
+
+
+## TECH-NEW-01：折短的去掉柄那头一格，装了柄的在后面接一根木柄
+static func _handled_art(def: ItemDef, path: String) -> Texture2D:
+	var key := "%s|handle%d" % [path, def.shape.cell_count()]
+	if not _art.has(key):
+		var tex := _cached(path)
+		var src := tex.get_image() if tex != null else null
+		if src != null:
+			if src.is_compressed():
+				src.decompress()
+			src.convert(Image.FORMAT_RGBA8)
+			var was := SpareHandle.plain(def).shape.size_rotated(0)
+			var now := def.shape.size_rotated(0)
+			@warning_ignore("integer_division")
+			var px := src.get_width() / was.x
+			var img := Image.create_empty(now.x * px, now.y * px, false, Image.FORMAT_RGBA8)
+			img.blit_rect(src, Rect2i(Vector2i.ZERO, now * px), Vector2i.ZERO)
+			if now > was:
+				_paint_stick(img, Rect2i((now - Vector2i.ONE) * px, Vector2i(px, px)), now.x > was.x, true)
+			tex = ImageTexture.create_from_image(img)
+		_art[key] = tex
+	return _art[key]
+
+
+## 单独一截柄（还没有图时现画一根）
+static func _stick_art() -> Texture2D:
+	if not _art.has("spare_handle|stick"):
+		var img := Image.create_empty(96, 96, false, Image.FORMAT_RGBA8)
+		_paint_stick(img, Rect2i(0, 0, 96, 96), false, false)
+		_art["spare_handle|stick"] = ImageTexture.create_from_image(img)
+	return _art["spare_handle|stick"]
+
+
+## 在 [param cell] 这一格里画一根木柄：描边、柄身、两道箍；[param joined] = 靠武器那头顶到格边
+static func _paint_stick(img: Image, cell: Rect2i, flat: bool, joined: bool) -> void:
+	var u := float(cell.size.x) / 48.0
+	var from := -3.0 if joined else 5.0
+	for bar: Array in [[from, 43.0, 6.0, Color("2e2219")], [from + 2.0, 41.0, 4.0, Color("8a5a34")], [from + 2.0, 41.0, 1.0, Color("a87446")], [30.0, 32.0, 4.0, Color("2e2219")], [36.0, 38.0, 4.0, Color("2e2219")]]:
+		var at := Vector2(float(bar[0]), 24.0 - float(bar[2]))
+		var size := Vector2(float(bar[1]) - at.x, float(bar[2]) * 2.0)
+		if not flat:
+			at = Vector2(at.y, at.x)
+			size = Vector2(size.y, size.x)
+		img.fill_rect(Rect2i(cell.position + Vector2i(at * u), Vector2i(size * u)), bar[3])
+
+
+## TECH-FOLD-01：折过角的包 —— 从原图去掉挪走的角，在新位置缝上一块（一种折法拼一次，之后查表）
+static func _folded_art(def: ItemDef, path: String) -> Texture2D:
+	var fold: Dictionary = def.get_meta(BagFold.META)
+	var key := "%s|%s" % [path, fold["moves"]]
+	if _art.has(key):
+		return _art[key]
+	var tex := _cached(path)
+	var src := tex.get_image() if tex != null else null
+	if src != null:
+		if src.is_compressed():
+			src.decompress()
+		src.convert(Image.FORMAT_RGBA8)
+		var size: Vector2i = fold["size"]
+		@warning_ignore("integer_division")
+		var px := src.get_width() / size.x
+		var off := ItemShape.min_of(def.shape.cells)
+		var img := Image.create_empty(def.shape.size_rotated(0).x * px, def.shape.size_rotated(0).y * px, false, Image.FORMAT_RGBA8)
+		var added: Array = (fold["moves"] as Array).map(func(m: Array) -> Vector2i: return m[1])
+		for c in def.shape.cells:
+			if not added.has(c):
+				img.blit_rect(src, Rect2i(c * px, Vector2i(px, px)), (c - off) * px)
+		for c: Vector2i in added:
+			_fold_flap(img, src, size, px, c, off)
+		tex = ImageTexture.create_from_image(img)
+	_art[key] = tex
+	return tex
+
+
+## 缝上去的那一块：外沿和两侧用原图这条边两头的角各半格，靠包的那头压进包里一截，盖住两边的留空，看着是连着的一只
+static func _fold_flap(img: Image, src: Image, size: Vector2i, px: int, c: Vector2i, off: Vector2i) -> void:
+	var up_down := c.y < 0 or c.y >= size.y
+	var near := c.y < 0 or c.x < 0                      # 在上边 / 左边
+	var depth := size.y if up_down else size.x          # 往包里那个方向有几格
+	var width := size.x if up_down else size.y
+	@warning_ignore("integer_division")
+	var half := px / 2
+	@warning_ignore("integer_division")
+	var into := px / 4
+	var real := px + into if depth > 1 else half         # 只有一格厚的包：外半格是原图，里面接着拉长
+	var piece := Image.create_empty(px, px + into, false, Image.FORMAT_RGBA8)
+	for side in 2:
+		var u := 0 if side == 0 and up_down else width * px - half     # 左右两边都照下角：上沿常有带扣、扎口
+		var v := 0 if near else depth * px - real
+		var take := Rect2i(u, v, half, real) if up_down else Rect2i(v, u, real, half)
+		var strip := src.get_region(take)
+		if not up_down:
+			strip.rotate_90(COUNTERCLOCKWISE)
+			strip.flip_y()                                 # 转置：深度方向统一朝下
+			if side == 0:
+				strip.flip_x()
+		if not near:
+			strip.flip_y()
+		piece.blit_rect(strip, Rect2i(0, 0, half, real), Vector2i(side * half, 0))
+	if real < px + into:
+		var row := piece.get_region(Rect2i(0, real - 1, px, 1))
+		row.resize(px, px + into - real, Image.INTERPOLATE_NEAREST)
+		piece.blit_rect(row, Rect2i(0, 0, px, row.get_height()), Vector2i(0, real))
+	var at := (c - off) * px
+	if not near:
+		piece.flip_y()
+		at -= Vector2i(0, into) if up_down else Vector2i(into, 0)
+	if not up_down:
+		piece.flip_y()
+		piece.rotate_90(CLOCKWISE)
+	img.blend_rect(piece, Rect2i(Vector2i.ZERO, piece.get_size()), at)
 
 
 static func _cached(path: String) -> Texture2D:
@@ -274,6 +414,8 @@ const RUNS_DIM_TINT := Color(0.35, 0.34, 0.37)
 
 
 static func runs_tint(inst: ItemInstance) -> Color:
+	if LineMarks.dyed(inst):
+		return LineMarks.tint(inst)     # LINE-01：染过的盖住旧颜色
 	if inst == null or not ItemInstance.tracks_runs(inst.def) or inst.runs() <= ItemInstance.RUNS_TINT_FROM:
 		return Color.WHITE
 	if inst.runs() >= ItemInstance.RUNS_BLACK:
@@ -288,7 +430,8 @@ static func art_transform(def: ItemDef, rot: int, anchor: Vector2, cell: float) 
 	var size := Vector2(def.shape.size_rotated(0))
 	var k := posmod(rot, 4)
 	var off: Vector2 = [Vector2.ZERO, Vector2(size.y, 0.0), size, Vector2(0.0, size.x)][k]
-	return Transform2D(k * PI * 0.5, anchor + off * cell)
+	var out := Transform2D(k * PI * 0.5, anchor + off * cell)
+	return out * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(size.x * cell, 0.0)) if IceTwin.is_flipped(def) else out     # FORD-BOSS-03：照来的那件图也左右翻
 
 
 ## 208：剩余次数角标 —— 耐久没满、又没有这一档的变体图时，在当前朝向脚印最靠左下的那一格（y 最大、再 x 最小）
@@ -326,6 +469,19 @@ static func charge_dots(inst: ItemInstance, rot: int, anchor: Vector2, cell: flo
 		@warning_ignore("integer_division")
 		out.append({"at": start + Vector2((i % per_row) * cell * CHARGE_GAP, -(i / per_row) * cell * CHARGE_GAP), "lit": i < lit})
 	return out
+
+
+## 指着一边的道具（[ItemSide]）：朝着的那条边里侧一个小三角，跟着道具转
+static func draw_side(canvas: CanvasItem, def: ItemDef, rot: int, anchor: Vector2, cell: float) -> void:
+	var way := Vector2(ItemSide.way(def, rot))
+	var side := way.orthogonal() * cell * 0.13
+	for c in ItemSide.cells(def, rot):
+		var tip := anchor + (Vector2(c) + Vector2(0.5, 0.5) - way * 0.54) * cell
+		var foot := tip - way * cell * 0.15
+		var tri := PackedVector2Array([tip, foot + side, foot - side])
+		canvas.draw_colored_polygon(tri, SIDE_FILL)
+		tri.append(tip)
+		canvas.draw_polyline(tri, SIDE_EDGE, maxf(1.0, cell * 0.025), true)
 
 
 ## 230：玩家锁住的道具 —— 当前朝向脚印最靠左上的那一格（y 最小、再 x 最小）左上角往里 8% 一枚小锁（`tip/lock_badge`），
@@ -460,6 +616,17 @@ static func draw_tracked_badge(canvas: CanvasItem, r: Rect2, modulate: Color = C
 	canvas.draw_circle(c, rad * 0.22, gold)
 
 
+## STAR-READ-01：一颗星。[param lit] = 实心，不亮只有轮廓；外面一圈深边，深浅底上都看得见
+static func draw_star(canvas: CanvasItem, c: Vector2, outer: float, color: Color, lit: bool) -> void:
+	var pts := star_points(c, outer)
+	if lit:
+		canvas.draw_colored_polygon(pts, color)
+	pts.append(pts[0])
+	var w := maxf(1.5, outer * 0.14)
+	canvas.draw_polyline(pts, Color("1d1712", 0.9), w * 2.2, true)
+	canvas.draw_polyline(pts, color.lightened(0.35) if lit else color, w, true)
+
+
 ## 五角星的十个顶点（尖朝上）
 static func star_points(c: Vector2, outer: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -519,11 +686,36 @@ const HONOR_TEXT := 12
 
 ## 大地结晶这类叠成一摞的：右下角「×N」（一个不画）
 static func draw_stack(canvas: CanvasItem, inst: ItemInstance, rot: int, anchor: Vector2, cell: float, modulate: Color = Color.WHITE) -> void:
-	if inst == null or inst.def == null or inst.def.shape == null or inst.stack_count() <= 1:
+	var left := Cargo.badge_of(inst)     # CARGO-01：鸡蛋剩几颗、冰剩几格
+	if inst == null or inst.def == null or inst.def.shape == null or (inst.stack_count() <= 1 and left == ""):
 		return
 	var best := corner_cell(inst.def.shape, rot, true, true)
 	var slot := Rect2(anchor + Vector2(best) * cell, Vector2.ONE * cell)
-	draw_badge(canvas, "×%d" % inst.stack_count(), slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
+	draw_badge(canvas, "×%d" % inst.stack_count() if left == "" else left, slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
+
+
+## GARDENER-02：种子没有自己的图，画它原来那件作物缩在一格里
+static func seed_art(inst: ItemInstance, cell_px: float = ART_CELL) -> Texture2D:
+	return icon_by_id(GardenerSeeds.crop_of(inst), cell_px)
+
+
+static func icon_by_id(id: StringName, cell_px: float = ART_CELL) -> Texture2D:
+	return _cached(ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + String(id) + ".png") if art_ids().has(id) else null
+
+
+## 种子：作物的小图，右下角还差几步；熟了描一圈亮边
+static func draw_seed(canvas: CanvasItem, inst: ItemInstance, anchor: Vector2, cell: float, modulate: Color = Color.WHITE) -> void:
+	var slot := Rect2(anchor, Vector2.ONE * cell)
+	var tex := seed_art(inst, cell)
+	if tex != null:
+		var size := tex.get_size()
+		size *= cell * 0.72 / maxf(size.x, size.y)
+		canvas.draw_texture_rect(tex, Rect2(slot.get_center() - size * 0.5, size), false, modulate)
+	var left := GardenerSeeds.left_of(inst)
+	if left > 0:
+		draw_badge(canvas, str(left), slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
+	else:
+		canvas.draw_rect(slot.grow(-2.0), Color(UiPalette.GOOD, modulate.a), false, 3.0)
 
 
 ## 包架的数字牌（浅石小牌，墨字）贴在 [param slot] 右下角。[param must_fit] 真且牌比格子宽：不画、返回 false

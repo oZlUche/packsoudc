@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_nw6af"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_g1nrb"]
+
+[sub_resource type="Resource" id="Resource_dwrnt"]
+script = ExtResource("2_g1nrb")
+goal = &"visit_nodes"
+count = 2
+params = {
+"one_run": true,
+"per": "low_side"
+}
+where = &"carry"
+text = "同一局里，搁浅船骸左倾、右倾时各到一次低舷，再成功撤离"
+texts = {
+"en": "In one run on the Stranded Hulk, reach the low side once while it lists left and once while it lists right, then extract"
+}
+
+[resource]
+script = ExtResource("1_nw6af")
+id = &"cartographers_tilted_chart"
+display_name = "歪着画的图"
+display_names = {
+"en": "A Chart Drawn Crooked"
+}
+faction = &"cartographers"
+order = 7
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"cartographers_redraw"])
+chapters = Array[StringName]([&"stranded_hulk"])
+stages = Array[ExtResource("2_g1nrb")]([SubResource("Resource_dwrnt")])
+funds = 60
+quote = "船一歪，图上的直线就都是错的。两边低处各站一回，回来说给我听。"
+quotes = {
+"en": "When the ship lists, every straight line is wrong. Stand on each low side once and tell me."
+}
+client = "协会绘图员"
+clients = {
+"en": "Society draughtsman"
+}

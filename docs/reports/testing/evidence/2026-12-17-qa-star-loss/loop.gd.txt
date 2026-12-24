@@ -1,0 +1,16 @@
+extends SceneTree
+func _initialize():
+	call_deferred("probe")
+func probe():
+	UiTheme.install()
+	root.size=Vector2i(1600,950)
+	for fight in [false,true]:
+		for i in 6:
+			var w=P07TrialBruteWindow.open(root)
+			for j in 3:await process_frame
+			if fight:w.fight()
+			for j in 3:await process_frame
+			w.close_window()
+			for j in 6:await process_frame
+			print("loop fight=",fight," i=",i," freed=",not is_instance_valid(w)," objects=",Performance.get_monitor(Performance.OBJECT_COUNT)," nodes=",Performance.get_monitor(Performance.OBJECT_NODE_COUNT)," orphan=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	quit()

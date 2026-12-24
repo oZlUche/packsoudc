@@ -1,4 +1,4 @@
-## 320 A9（深层侵蚀）：真正走进（不是待着）够深的被侵蚀点，从随身的合格道具里等权随机挑一件，侵蚀 +1；
+## 旧档与自定义效果（正式进阶九至十二已停用）：真正走进（不是待着）够深的被侵蚀点，从随身的合格道具里等权随机挑一件，侵蚀 +1；
 ## 到上限那一次永久损毁（[ItemErosion]）。没有合格道具什么也不做。旧的「损坏道具」[ErodeDamageItem] 不再用
 class_name ErodeItemLayer
 extends ErosionEffect
@@ -8,7 +8,7 @@ extends ErosionEffect
 
 
 func apply(ctx: ErosionContext) -> void:
-	if not ctx.entered or ctx.run == null or ctx.run.board == null:
+	if ItemErosion.retired(ctx.run) or not ctx.entered or ctx.run == null or ctx.run.board == null:
 		return
 	var cands: Array[ItemInstance] = []
 	for inst in ctx.run.board.items():

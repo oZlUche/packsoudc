@@ -1,0 +1,50 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q36_replay_path、test_p04_facts、test_replay_book_472」的套件：3 个
+[p04-facts] 错过：[{ "kind": &"stamina_miss", "side": 0, "uid": 1, "value": 3, "at": 20000, "event": 6 }]；格挡：[{ "kind": &"block", "side": 0, "uid": 4, "value": 9, "at": 10000, "event": 3 }]；反击：[{ "kind": &"counter", "side": 0, "uid": 6, "value": 12, "at": 10000, "event": 6 }]
+[p04-facts] en Shield missed 2 attacks: not enough Stamina
+[p04-facts] en Shield's Block stopped 9 damage
+[p04-facts] zh Shield耐力不够，错过了 2 次出手
+[p04-facts] zh Shield的【格挡】实际挡下 9 点伤害
+Q36 diagnostics=false archive=false trace_info_empty=true
+Q36 skip=false events=517 hash=bbe431bd84c875b3b85cbd2217ae52ff8d06dd6a544a1c9c240409475434332f winner=0 before={ "vitality": 3, "coins": 0, "items": 4, "steps": 1 } after={ "vitality": 3, "coins": 25, "items": 4, "steps": 1 } facts=[{ "kind": &"block", "side": 0, "uid": 3, "value": 267, "at": 6000, "event": 3 }]
+Q36 line={ "time": 6000, "group": 0, "side": 1, "at": 3, "text": "[color=@dim]0.6s[/color]  [color=@log_a]拾荒者使用匕首造成了 [color=@dmg_physical]4[/color] [color=@dmg_physical]物理[/color]伤害（格挡抵消 4，生命未受损）[/color]", "kind": "damage", "uid": 7 } block=40000 cursor=0.6
+Q36 map [1, { "vitality": 3, "coins": 25, "items": 10, "steps": 1 }, [&"bag_leather", &"bag_leather", &"round_shield", &"shortsword", &"bag_leather", &"belt_potion", &"antler", &"hand_axe", &"knife", &"salve"], 8, true]
+Q36 step 15
+Q36 step 14
+Q36 step 13
+Q36 step 13
+Q36 step 20
+Q36 goal=20 reached=true at=20 screen=7
+Q36 exit 20 cargo=["antler", "bag_leather", "bag_leather", "bag_leather", "bag_leather", "bandage", "belt_potion", "bonesplit_claw", "crystal_shards", "crystal_shards", "flint", "hand_axe", "ice_crystal_low", "knife", "poison_vial", "round_shield", "salve", "shortsword"] funds=75 runs=1
+Q36 diagnostics=false archive=false trace_info_empty=true
+Q36 skip=true events=517 hash=bbe431bd84c875b3b85cbd2217ae52ff8d06dd6a544a1c9c240409475434332f winner=0 before={ "vitality": 3, "coins": 0, "items": 4, "steps": 1 } after={ "vitality": 3, "coins": 25, "items": 4, "steps": 1 } facts=[{ "kind": &"block", "side": 0, "uid": 3, "value": 267, "at": 6000, "event": 3 }]
+Q36 line={ "time": 6000, "group": 0, "side": 1, "at": 3, "text": "[color=@dim]0.6s[/color]  [color=@log_a]拾荒者使用匕首造成了 [color=@dmg_physical]4[/color] [color=@dmg_physical]物理[/color]伤害（格挡抵消 4，生命未受损）[/color]", "kind": "damage", "uid": 7 } block=40000 cursor=0.6
+Q36 map [1, { "vitality": 3, "coins": 25, "items": 10, "steps": 1 }, [&"bag_leather", &"bag_leather", &"round_shield", &"shortsword", &"bag_leather", &"belt_potion", &"antler", &"hand_axe", &"knife", &"salve"], 8, true]
+Q36 step 15
+Q36 step 14
+Q36 step 13
+Q36 step 13
+Q36 step 20
+Q36 goal=20 reached=true at=20 screen=7
+Q36 exit 20 cargo=["antler", "bag_leather", "bag_leather", "bag_leather", "bag_leather", "bandage", "belt_potion", "bonesplit_claw", "crystal_shards", "crystal_shards", "flint", "hand_axe", "ice_crystal_low", "knife", "poison_vial", "round_shield", "salve", "shortsword"] funds=75 runs=1
+最慢套件（仅计方法执行时间）
+  6845.6 ms  33 项  res://tests/ui/test_q36_replay_path.gd
+  1517.5 ms  47 项  res://tests/ui/test_replay_book_472.gd
+  96.6 ms  77 项  res://tests/battle/test_p04_facts.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  157 项断言，3 个套件，耗时 10209 ms
+======================================================
+WARNING: 17519 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6255 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 219 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 124 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

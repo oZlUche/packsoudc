@@ -30,6 +30,19 @@ extends Resource
 @export var elite_random_items: Vector2i = Vector2i(1, 2)
 ## 精英宝箱里能开出珍宝
 @export var elite_include_treasure: bool = true
+## CHEST-01：普通宝箱里这么多换成三种特别的之一（[ChestTemper]）
+@export var temper_share: float = 0.25
+## 拴着铃的多出几件；没有猎手时响了立刻打一场的概率
+@export var bell_extra: int = 1
+@export var bell_fight: float = 0.5
+## 夹层里几件、撬开花几点行动钟
+@export var lower_items: int = 2
+@export var pry_cost: int = 2
+## 秤盘箱各档要放多重（没有神话那一档）；每件的下限高几档
+@export var scale_weights: Array[int] = [3, 5, 6, 7, 9]
+@export var scale_floor: int = 1
+## 秤盘箱各档出几件 [min, max]：下限高一档的东西贵得多，件数跟着少，整箱不超过同档宝箱的一倍半（tools/chest_scale_probe.gd 量的）
+@export var scale_items: Array[Vector2i] = [Vector2i(2, 3), Vector2i(3, 4), Vector2i(3, 3), Vector2i(2, 2), Vector2i(2, 3)]
 
 
 ## 按住这一档要几秒

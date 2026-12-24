@@ -1,0 +1,30 @@
+{
+  "id": "scavenger",
+  "order": 3,
+  "display_name": "拾荒者",
+  "display_names": {
+    "en": "Scavenger"
+  },
+  "description": "只配一只空破袋。将材料放进袋里，更容易搜到同种材料。记得自带武器。",
+  "descriptions": {
+    "en": "Starts with an empty rag bag. Place materials inside to find more of their kind. Bring your own weapon."
+  },
+  "base_stats": {
+    "max_hp": 210,
+    "max_stamina": 115,
+    "regen_stamina": 8
+  },
+  "vitality_max": 6,
+  "board_size": [
+    7,
+    6
+  ],
+  "loan_kit": [
+    {
+      "id": "rag_bag",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "weight_capacity": 58
+}

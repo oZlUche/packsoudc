@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_h1s6o"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5g8h5"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_1yijo"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ib1my"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_xj4ro"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_dhd1h"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_fa8do"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_k050j"]
+
+[sub_resource type="Resource" id="Resource_lstne"]
+script = ExtResource("7_fa8do")
+
+[resource]
+script = ExtResource("6_dhd1h")
+id = &"charm_guard"
+display_name = "守字符"
+display_names = {
+"en": "Guard Slip"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_lstne")
+rarity = 1
+tags = Array[StringName]([&"charm", &"magic", &"no_random_source"])
+material = "cloth"

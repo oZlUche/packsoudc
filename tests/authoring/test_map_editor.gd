@@ -38,8 +38,8 @@ static func frame_editing(t: TestCase, root: Window) -> void:
 
 	var ed = load(SCENE).instantiate()
 	root.add_child(ed)
+	t.check(ed.generate(), "生成一张")
 	var g: MapGraph = ed.graph()
-	t.not_null(g, "开场就生成了一张")
 	if g == null:
 		ed.queue_free()
 		return
@@ -73,6 +73,14 @@ static func frame_editing(t: TestCase, root: Window) -> void:
 	t.eq(g.edges.size(), before + 1, "多了一条路")
 	t.check(not ed.toggle_edge(b, a), "有路 → 断开（不分方向）")
 	t.eq(g.edges.size(), before, "路数回到原样")
+	ed.portal_mode = true
+	t.check(ed.toggle_edge(a, b), "传送模式：连上传送路")
+	ed.portal_mode = false
+	t.check(ed.toggle_edge(a, b) and g.edge_between(a, b).is_portal(), "普通模式再点：传送路还在")
+	ed.portal_mode = true
+	t.check(not ed.toggle_edge(a, b), "传送模式再点：断开")
+	ed.portal_mode = false
+	t.eq(g.edges.size(), before, "路数又回到原样")
 
 	# --- 在空位上加点 ---
 	var slots: Array = MapLayout.for_graph(g).free_slots(g, Rect2(0, 0, 800, 800))
@@ -158,6 +166,7 @@ static func frame_preset_io(t: TestCase, root: Window) -> void:
 	root.add_child(ed)
 	t.eq(ed.save_preset("  "), ERR_INVALID_PARAMETER, "空名字存不了")
 	t.eq(ed.save_preset("a/b"), ERR_INVALID_PARAMETER, "不能当文件名的也存不了")
+	ed.generate()
 
 	var g: MapGraph = ed.graph()
 	ed.set_node_type(g.entry_ids[0], &"rest")
@@ -217,3 +226,206 @@ static func frame_view_hit_test(t: TestCase, root: Window) -> void:
 		t.not_null(view.edge_at(mid), "点在路的中点 → 命中一条路")
 
 	view.queue_free()
+
+
+## 空格子（[param col]，[param row]）
+static func _cell(ed: Node, col: int, row: int) -> Dictionary:
+	for slot in ed._view.free_slots():
+		if slot["layout"] == {"col": col, "row": row}:
+			return slot
+	return {}
+
+
+static func frame_board(t: TestCase, root: Window) -> void:
+	t.begin("地图制作器 · 从空棋盘画一张：放点顺手连路、拖点换格、互换、撤销重做，存了游戏能载入")
+
+	var ed = load(SCENE).instantiate()
+	root.add_child(ed)
+	t.eq(ed.board_size(), ed.BOARD_DEFAULT, "开场是一张空棋盘")
+	t.eq(ed.graph().node_count(), 0, "一个点都没有")
+	t.check(not ed.has_unsaved_changes(), "没动过不算改动")
+	t.eq(ed._view.free_slots().size(), 40, "八列五行，格格能放")
+
+	# 走鼠标那条路：点格子中间偏一点也算
+	for step in [[&"spawn", 0], [&"search", 1], [&"battle", 2], [&"extract", 3]]:
+		ed.brush = step[0]
+		ed._view.press(_cell(ed, step[1], 2)["pos"] + Vector2(40, 30))
+	var g: MapGraph = ed.graph()
+	t.eq(g.node_count(), 4, "放了四个")
+	t.eq(g.edges.size(), 3, "一路点下去就连成一条")
+	t.eq(g.entry_ids, [1] as Array[int], "出生点登记成入口")
+	t.eq(g.goal_ids, [4] as Array[int], "撤离点登记成终点")
+	t.eq(g.get_node(3).tier, 2, "深度默认按列")
+	t.check(ed.validation()["blocking"].ok(), "画完就过校验")
+
+	# 拖点：按下、挪、松手
+	var view: MapView = ed._view
+	view.size = Vector2(1000, 900)
+	view.fit()
+	var drag := func(from: Vector2, to: Vector2) -> void:
+		for part in [[true, from], [null, to], [false, to]]:
+			var ev: InputEventMouse
+			if part[0] == null:
+				ev = InputEventMouseMotion.new()
+			else:
+				ev = InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = part[0]
+			ev.position = view.to_screen(part[1])
+			view._gui_input(ev)
+	drag.call(view.positions()[3], _cell(ed, 5, 4)["pos"])
+	t.eq(g.get_node(3).layout, {"col": 5, "row": 4}, "拖到空格：换了格子")
+	t.eq(g.get_node(3).tier, 5, "深度跟着列走")
+	t.eq(g.edges.size(), 3, "路跟着走，没断")
+	drag.call(view.positions()[3], view.positions()[2])
+	t.eq([g.get_node(3).layout["col"], g.get_node(2).layout["col"]], [1, 5], "拖到别的点上：互换")
+	var pan := view.pan
+	drag.call(Vector2.ZERO, Vector2(300, 0))
+	t.eq(g.get_node(1).layout, {"col": 0, "row": 2}, "拖空白处不动点")
+	t.check(view.pan != pan or view.zoom < 1.0, "挪的是视角")
+	ed.set_node_tier(3, 9)
+	ed.move_node(3, _cell(ed, 7, 0))
+	t.eq(g.get_node(3).tier, 9, "手改过的深度，挪点不改它")
+
+	# 撤销、重做
+	t.check(ed.undo() and ed.undo() and ed.undo(), "撤三步")
+	t.eq(ed.graph().get_node(3).layout, {"col": 5, "row": 4}, "回到互换之前")
+	t.check(ed.redo(), "重做一步")
+	t.eq(int(ed.graph().get_node(3).layout["col"]), 1, "又互换了")
+	ed.set_node_danger(3, 1)
+	t.check(not ed.redo(), "改过之后没有可重做的")
+
+	# 路的方向
+	var e: MapEdge = ed.graph().edges[0]
+	var seen: Array = []
+	for i in 3:
+		ed.cycle_edge(e)
+		seen.append([e.directed, e.from_id])
+	t.eq(seen, [[true, 1], [true, 2], [false, 1]], "点路：单向 → 反过来 → 双向")
+
+	# 棋盘大小、整张挪
+	var used: Vector2i = ed._used_cells()
+	t.check(used.x > 2 and used.y > 1, "点占着的比要的大")
+	ed.resize_board(Vector2i(2, 1))
+	t.eq(ed.board_size(), used, "裁不掉摆着点的格子")
+	t.check(not ed.shift_all(Vector2i.LEFT), "贴着左边就挪不动")
+	t.check(ed.shift_all(Vector2i.UP), "往上挪一行")
+
+	t.eq(ed.save_preset(TMP_NAME), OK, "存得下")
+	var src := MapSource.new()
+	src.mode = MapSource.Mode.PRESET
+	src.preset_path = MapPreset.path_for(TMP_NAME)
+	var got := src.resolve(1)
+	t.not_null(got, "游戏载得进")
+	if got != null:
+		t.check(not got.layout_meta.has("board"), "棋盘大小不带进游戏")
+	var before := FileAccess.get_file_as_string(MapPreset.path_for(TMP_NAME))
+	t.check(ed.load_preset(TMP_NAME), "载回来")
+	t.check(not ed.undo(), "载入另一张图，从头记")
+	ed.save_preset(TMP_NAME)
+	t.eq(FileAccess.get_file_as_string(MapPreset.path_for(TMP_NAME)), before, "载入再存，一个字节不变")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(MapPreset.path_for(TMP_NAME)))
+	ed.queue_free()
+
+
+static func frame_tutorial_maps(t: TestCase, root: Window) -> void:
+	t.begin("地图制作器 · 教程的固定地图打得开、放得进新点，存回去内容一样")
+
+	var ed = load(SCENE).instantiate()
+	root.add_child(ed)
+	for name_ in MapPreset.list():
+		var raw := MapPreset.load_graph(MapPreset.path_for(name_))
+		if raw.layout_kind != &"line":
+			continue
+		t.check(ed.load_preset(name_), "%s 打得开" % name_)
+		t.check(not ed._view.free_slots().is_empty(), "%s 有空格放新点" % name_)
+		var back := MapPreset.without_board(ed.graph())
+		var layout := LineMapLayout.new()
+		var rect := Rect2(Vector2.ZERO, layout.canvas_size(raw))
+		t.eq(layout.canvas_size(back), rect.size, "%s 画布一样大" % name_)
+		t.eq(layout.positions(back, rect), layout.positions(raw, rect), "%s 每个点还在原处" % name_)
+		var same := true
+		for id in raw.node_ids():
+			same = same and raw.get_node(id).content == back.get_node(id).content and raw.get_node(id).tier == back.get_node(id).tier
+		t.check(same, "%s 每个点的内容和深度没变" % name_)
+	ed.queue_free()
+
+
+static func frame_content(t: TestCase, root: Window) -> void:
+	t.begin("地图制作器 · 点里的内容：点名敌人、写明搜出什么、整段改写；真开一局照着来")
+
+	var ed = load(SCENE).instantiate()
+	root.add_child(ed)
+	for step in [[&"spawn", 0], [&"battle", 1], [&"search", 2], [&"battle", 3], [&"extract", 4]]:
+		ed.brush = step[0]
+		ed._on_slot_pressed(_cell(ed, step[1], 2))
+	t.check(ed.enemies().size() > 10, "列得出敌人")
+	ed.set_node_enemy(2, "raider")
+	t.eq(ed.set_node_finds(3, "没有这种东西"), "没有这种东西", "认不出的道具说出来")
+	t.check(not ed.graph().get_node(3).content.has("search_finds"), "而且不写进去")
+	var name_ := Names.of(ed.items().get_def(&"shortsword"))
+	t.eq(ed.set_node_finds(3, "%s，knife / salve" % name_), "", "名字和 id 都认")
+	t.eq(ed.graph().get_node(3).content["search_finds"], [["shortsword", "knife"], ["salve"]], "一次一段")
+	ed.set_node_quiet(3, true)
+	ed.select(3)
+	t.check(ed.set_node_content(4, "[1]") != "", "不是对象就不写")
+	t.eq(ed.set_node_content(4, '{"enemy": "raider", "strength": 0, "board": [4, 3], "items": [{"id": "bag_small"}, {"id": "knife"}]}'), "", "整段写死")
+	ed.select(4)
+	t.check(ed._write_playtest("free_mode"), "写得出试玩用的图")
+	t.eq(MapPlaytest.take(), "free_mode", "条子写着借哪一章")
+	t.eq(MapPlaytest.take(), "", "拿过就没了")
+	MapPlaytest.playing = false
+
+	var c := TestSupport.load_content("free_mode")
+	var s := RunState.start(c.chapter.on_fixed_map(MapPlaytest.MAP_PATH), 5, c.items, c.enemies, c.sets)
+	t.not_null(s, "开得了局")
+	if s != null:
+		t.eq(s.map.node_count(), 5, "就是画的那张")
+		var foe := s.map.get_node(2).content
+		t.eq(String(foe["enemy"]), "raider", "点名的敌人没被敌池换掉")
+		t.check(not (foe["items"] as Array).is_empty(), "配装照章节规矩造好了")
+		t.eq((s.map.get_node(4).content["items"] as Array).map(func(r: Dictionary) -> String: return String(r["id"])), ["bag_small", "knife"], "写死的配装原样用")
+		s.pick_spawn(1)
+		s.events._open_search(s.map.get_node(3))
+		var session := s.events.current_search
+		session.search()
+		var ids: Array = session.last_new.map(func(i: ItemInstance) -> String: return String(i.def.id))
+		ids.sort()
+		t.eq(ids, ["knife", "shortsword"], "第一次搜出写明的两件")
+		s.dispose()
+
+	# 从试玩回来：接着改
+	ed.queue_free()
+	var again = load(SCENE).instantiate()
+	root.add_child(again)
+	t.eq(again.graph().node_count(), 5, "试玩回来图还在")
+	t.check(again.has_unsaved_changes(), "没存过的还算没存")
+	t.check(MapPlaytest.draft.is_empty(), "草稿只用一次")
+	again.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(MapPlaytest.MAP_PATH))
+
+
+static func frame_pin_chapter(t: TestCase, root: Window) -> void:
+	t.begin("地图制作器 · 章节固定用一张图，再改回随机：生成参数一直留着")
+	var id := "__test_tmp_chapter"
+	var path := ContentPaths.authoring_file("chapters", id)
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ContentPaths.authoring_file("chapters", "free_mode")))
+	raw["id"] = id
+	ContentExporter.save(raw, path)
+	var ed = load(SCENE).instantiate()
+	root.add_child(ed)
+	var was: Dictionary = ContentExporter.dump(ed._read_chapter(id))["map_source"]
+	t.check(ed.pin_chapter(id, "__no_such_map") != OK, "没有这张图就不改")
+	t.eq(ed.pin_chapter(id, "slice_ruins"), OK, "固定")
+	var ch := ResourceLoader.load(ContentPaths.asset_file("chapters", id), "", ResourceLoader.CACHE_MODE_IGNORE) as ChapterDef
+	t.eq(ch.map_source.resolve(1).node_count(), ch.map_source.resolve(2).node_count(), "游戏资产也跟着换：每局同一张")
+	t.eq(ch.map_source.mode, MapSource.Mode.PRESET, "资产是固定图")
+	t.check(ed.load_chapter(id), "打开它的图")
+	t.eq(ed.graph().node_count(), ch.map_source.resolve(1).node_count(), "打开的就是那张")
+	t.eq(ed.pin_chapter(id, ""), OK, "改回随机")
+	var now: Dictionary = ContentExporter.dump(ed._read_chapter(id))["map_source"]
+	now.erase("preset_path")
+	t.eq(now, was, "和原来一样随机")
+	ed.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ContentPaths.asset_file("chapters", id)))

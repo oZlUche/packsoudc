@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_resow",
+  "display_name": "复种",
+  "display_names": {
+    "en": "Resowing"
+  },
+  "tags": [
+    "card_gardener_resow"
+  ]
+}

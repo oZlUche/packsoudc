@@ -11,9 +11,14 @@ extends Condition
 @export var stacks: int = 1
 ## 132：取反 —— 「对手**没有**流血时」
 @export var negate: bool = false
+## BREW-02：随便哪一种减益都算（系统的不算），填了就不看 [member buff_id]
+@export var any_debuff: bool = false
 
 
 func can_pay(ctx: RuleContext) -> bool:
+	if any_debuff:
+		var side := ctx.side_of(on_self)
+		return side != null and side.buffs.any(func(b: BuffInstance) -> bool: return b.def.is_debuff and not b.def.system) != negate
 	if buff_id == &"":
 		return false
 	var who := ctx.side_of(on_self)
@@ -23,7 +28,7 @@ func can_pay(ctx: RuleContext) -> bool:
 
 ## 142：「若对手有流血」「若你流血至少 3 层」「若对手没有流血」
 func describe() -> String:
-	var s := Glossary.status_name(buff_id)
+	var s := UiText.t("cost.any_debuff") if any_debuff else Glossary.status_name(buff_id)
 	if negate:
 		if stacks <= 1:
 			return UiText.t("cost.status_self_none" if on_self else "cost.status_opp_none") % s

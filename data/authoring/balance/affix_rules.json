@@ -4,16 +4,35 @@
   "field_notes": {
     "version": "规则版本，整数（不许小数）；改结构才加 1（已抽到的词条按存的值照用，不追改）",
     "slots_by_rarity": "稀有度 0～4 各一行 [下限, 上限]，非负整数、下限 ≤ 上限，区间内等概率；红装（5）不入池",
-    "complex_cap_by_rarity": "稀有度 0～4 各一个：复杂条（贴边、留白）最多几条，非负整数",
-    "category_weights": "类别 → 权重（非负数），先在还能抽的类别里按权重抽，再在类内等权抽",
+    "complex_cap_by_rarity": "稀有度 0～4 各一个：复杂条（贴边、留白和 AFFIX-01 八条）最多几条，非负整数",
+    "category_weights": "类别 → 权重（非负数），先在还能抽的类别里按权重抽，再在类内按候选的 weight 抽（不写 = 1）",
     "search_bags": "构筑小样新局的普通搜索额外放行的包 id 列表（字符串）；必须是包、非专属、同一档；资源点不放行",
     "items": "道具 id → 主属性（damage / block / max_armor），只有这里列的能有词条",
-    "candidates": "候选 id → {category 类别, values 各主属性的值（非负整数）, percent 比例的百分点（正整数，5 = +5%；格挡不出，305）, complex 是否复杂条, min_free 留白要的空格, excludes 互斥候选}"
+    "candidates": "候选 id → {category 类别, values 各主属性的值（非负整数）, percent 比例的百分点（正整数，5 = +5%；格挡不出，305）, complex 是否复杂条, min_free 留白要的空格, excludes 互斥候选, sources 只在这些来源出现（可省）, exclusive 来源独占、普通加工池不出（可省）}。AFFIX-01 八条：tiers 主属性 → 绿～金四个数（0 = 那一档不出；counter 按百分之一点耐力写，thin 写的是耐力上限）、price 绿～金各付多少（laden 耐力、bulky 重量、thin 护甲）、weight 类内权重",
+    "categories": "P05-1：按品类标签推主属性，[[标签, 主属性], ...]，按顺序第一条命中的算；只给 scope 为 category 的来源用（铁匠成品、旧物），不改 items 清单的掉落范围",
+    "quality_mode": "P05-2 品质开关：legacy 铁匠铺照旧打出享倍率的旧品质；p05 打出新品质（只记打造结果，编译不加数）。P05-3c D1：p05 只对标准制作清单里开放的配方生效（它们有真料初始词条替代），清单外照旧记旧品质",
+    "process": "P05-4：加工费用。refresh = 单槽刷新，稀有度 1～4 各一行 {funds 金, dust 尘}（非负整数），每次固定收费，不跟位置、次数、强度、来源走；缺行或不合法拒绝报价，不回落为免费。P05-5：fill = 补空槽，每补一条按稀有度 1～4 一行 {funds, dust}（正整数），缺行、非正整数或多出的档位导入报错。P05-6：transfer = 词条转移，每次按稀有度 1～4 一行 {funds, dust}（正整数；另消耗整件来源），同 fill 的导入检查",
+    "process_open": "P05-7 回退开关：{refresh, fill, transfer} → true / false，各管一项加工开不开新的一次（可省，省了 = 全开）。关了只收起入口、不再报价和提交；读档、已有词条和锁位、已付结果、刷新待选的结清都照旧",
+    "sources": "P05-1：来源白名单。来源 → {label 说明, scope：listed 只认 items 清单 / category 按 categories 推, initial 出生时给几条：rarity 按稀有度槽数 / one 有槽就给一条 / none 不给}。不在这里的来源一条也不生成"
   },
+  "quality_mode": "p05",
+  "process_open": {"refresh": true, "fill": true, "transfer": true},
+  "process": {"refresh": {"1": {"funds": 10, "dust": 5}, "2": {"funds": 20, "dust": 10}, "3": {"funds": 40, "dust": 20}, "4": {"funds": 80, "dust": 40}}, "fill": {"1": {"funds": 20, "dust": 10}, "2": {"funds": 40, "dust": 20}, "3": {"funds": 80, "dust": 40}, "4": {"funds": 160, "dust": 80}}, "transfer": {"1": {"funds": 10, "dust": 5}, "2": {"funds": 20, "dust": 10}, "3": {"funds": 40, "dust": 20}, "4": {"funds": 80, "dust": 40}}},
   "slots_by_rarity": [[0, 0], [1, 1], [1, 2], [2, 3], [3, 4]],
   "complex_cap_by_rarity": [0, 1, 1, 1, 1],
-  "category_weights": {"numeric": 40, "space": 25},
+  "category_weights": {"numeric": 40, "space": 25, "link": 25, "price": 10},
   "search_bags": ["lone_king_pack", "studded_satchel"],
+  "categories": [["shield", "block"], ["armor", "max_armor"], ["weapon", "damage"]],
+  "sources": {
+    "search": {"label": "普通搜索", "scope": "listed", "initial": "rarity"},
+    "loot": {"label": "战利品", "scope": "listed", "initial": "rarity"},
+    "high_risk": {"label": "高危", "scope": "listed", "initial": "rarity"},
+    "core": {"label": "核心", "scope": "listed", "initial": "rarity"},
+    "event": {"label": "事件", "scope": "listed", "initial": "rarity"},
+    "dust": {"label": "尘制（标准版）", "scope": "category", "initial": "none"},
+    "real": {"label": "全真料打造", "scope": "category", "initial": "one"},
+    "legacy": {"label": "旧物（P05 之前得到的、没有词条的）", "scope": "category", "initial": "none"}
+  },
   "items": {
     "knife": "damage",
     "shortsword": "damage",
@@ -40,6 +59,14 @@
     "flat": {"category": "numeric", "values": {"damage": 1, "block": 1, "max_armor": 8}},
     "pct": {"category": "numeric", "percent": 5},
     "edge": {"category": "space", "complex": true, "values": {"damage": 2, "block": 1, "max_armor": 12}, "excludes": ["room"]},
-    "room": {"category": "space", "complex": true, "min_free": 2, "values": {"damage": 2, "block": 2, "max_armor": 16}, "excludes": ["edge"]}
+    "room": {"category": "space", "complex": true, "min_free": 2, "values": {"damage": 2, "block": 2, "max_armor": 16}, "excludes": ["edge"]},
+    "grip": {"category": "link", "weight": 12, "complex": true, "tiers": {"damage": [1, 2, 3, 4]}},
+    "abreast": {"category": "link", "weight": 10, "complex": true, "tiers": {"block": [1, 1, 2, 2]}},
+    "physic": {"category": "link", "weight": 8, "complex": true, "tiers": {"max_armor": [8, 12, 16, 20]}},
+    "counter": {"category": "link", "weight": 10, "complex": true, "tiers": {"damage": [25, 50, 75, 100]}},
+    "seam": {"category": "link", "weight": 6, "complex": true, "tiers": {"max_armor": [10, 14, 18, 22]}},
+    "laden": {"category": "price", "weight": 8, "complex": true, "tiers": {"damage": [0, 4, 5, 6]}, "price": [0, 1, 1, 1]},
+    "bulky": {"category": "price", "weight": 6, "complex": true, "tiers": {"block": [0, 2, 3, 3]}, "price": [0, 2, 2, 1]},
+    "thin": {"category": "price", "weight": 6, "complex": true, "tiers": {"max_armor": [0, 2, 3, 3]}, "price": [0, 12, 12, 8]}
   }
 }

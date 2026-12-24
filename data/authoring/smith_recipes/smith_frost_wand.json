@@ -1,0 +1,13 @@
+{
+  "id": "smith_frost_wand",
+  "output": "frost_wand",
+  "inputs": {
+    "crown_shard": 1,
+    "silver_ingot": 1
+  },
+  "funds": 150,
+  "group": "staff",
+  "needs_brought": [
+    "crown_shard"
+  ]
+}

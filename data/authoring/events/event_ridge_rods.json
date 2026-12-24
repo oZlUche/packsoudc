@@ -1,0 +1,80 @@
+{
+  "id": "event_ridge_rods",
+  "title": "一排铁杆",
+  "titles": {
+    "en": "A Row of Iron Rods"
+  },
+  "text": "山脊上插着一排铁杆，杆头全都熔成了圆的。最末一根还是尖的。",
+  "texts": {
+    "en": "A row of iron rods stands along the ridge. Every tip has melted round. Only the last one is still sharp."
+  },
+  "options": [
+    {
+      "label": "拔两根下来（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Pull up two of them (Countdown −{pass_time_actions}, metal material ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "metal_salvage",
+          "count": 4
+        },
+        {
+          "type": "say",
+          "text": "杆子插得很深，你拔得满手是锈。",
+          "texts": {
+            "en": "They were driven in deep, and your palms come away red with rust."
+          }
+        }
+      ]
+    },
+    {
+      "label": "插上自己的铁（倒计时 −{pass_time_actions}，{item:iron_ore}换{item:struck_timber}和金属材料）",
+      "labels": {
+        "en": "Plant your iron (Countdown −{pass_time_actions}, {item:iron_ore} for {item:struck_timber}, metal)"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "iron_ore",
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "iron_ore"
+        },
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "struck_timber"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "metal_salvage",
+          "key": "slag"
+        },
+        {
+          "type": "say",
+          "text": "雷很快就来了，顺着铁劈进旁边的枯树。你从树心里撬下一块还发烫的木头。",
+          "texts": {
+            "en": "The lightning soon comes, running down the iron and into the dead tree beside it. You pry a piece of wood, still hot, from its heart."
+          }
+        }
+      ]
+    },
+    {
+      "label": "从下面快步走过去",
+      "labels": {
+        "en": "Hurry past below them"
+      }
+    }
+  ]
+}

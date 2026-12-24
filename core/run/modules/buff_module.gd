@@ -40,10 +40,14 @@ func install(run: RunState) -> void:
 	run.hooks.register(&"has_map_buff", has)
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
+	if run.events != null and not run.events.battle_finished.is_connected(_on_battle):
+		run.events.battle_finished.connect(_on_battle)
 
 
 ## 给一个地图 buff（事件的后果）。不认识的 id、局外的 buff 给不了；已经有的刷新时限
 func grant(bid: StringName) -> bool:
+	if paused:
+		return false
 	var def: RunBuffDef = _run.buff_defs.get(bid, null) if _run != null else null
 	if def == null or not def.is_map():
 		return false
@@ -59,6 +63,8 @@ func grant(bid: StringName) -> bool:
 
 
 func remove(bid: StringName) -> bool:
+	if paused:
+		return false
 	for i in entries.size():
 		if String(entries[i]["id"]) == String(bid):
 			entries.remove_at(i)
@@ -68,6 +74,8 @@ func remove(bid: StringName) -> bool:
 
 
 func has(bid: StringName) -> bool:
+	if paused:
+		return false
 	for entry in entries:
 		if String(entry["id"]) == String(bid):
 			return true
@@ -76,6 +84,8 @@ func has(bid: StringName) -> bool:
 
 ## 这一局现在挂着的 buff 的定义（按 [member RunState.buff_defs] 查；查不到的跳过）
 func defs() -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if _run == null:
 		return out
@@ -86,13 +96,16 @@ func defs() -> Array:
 	return out
 
 
-## 花掉了行动点：有时限的少一步，到 0 就没了
-func tick() -> void:
+## 花掉了行动点：有时限的少一步，到 0 就没了。[param up] = 这是往上走的一步（EVENT-MORE-03：带 [constant OldMapEvents.UPHILL] 的只认这种）；
+## [param walked] = 真的走了一步（NIGHT-EVENT-01：带 [constant SkyEvents.ON_FOOT] 的不认原地耗时）
+func tick(up: bool = false, walked: bool = true) -> void:
+	if paused:
+		return
 	var changed_any := false
 	var i := entries.size() - 1
 	while i >= 0:
 		var left := int(entries[i]["left"])
-		if left > 0:
+		if left > 0 and (up or not _tagged(entries[i], OldMapEvents.UPHILL)) and (walked or not _tagged(entries[i], SkyEvents.ON_FOOT)):
 			left -= 1
 			if left == 0:
 				entries.remove_at(i)
@@ -114,5 +127,17 @@ func restore(d: Dictionary) -> void:
 			entries.append({"id": String((entry as Dictionary).get("id", "")), "left": int((entry as Dictionary).get("left", -1))})
 
 
-func _on_stepped(_node_id: int, _reason: StringName) -> void:
-	tick()
+func _tagged(entry: Dictionary, tag: StringName) -> bool:
+	var def: RunBuffDef = _run.buff_defs.get(StringName(String(entry["id"])), null) if _run != null else null
+	return def != null and def.tags.has(tag)
+
+
+func _on_stepped(_node_id: int, reason: StringName) -> void:
+	tick(reason != &"wait" and OldMapEvents.went_up(_run), reason != &"wait")
+
+
+## 只管一场的（[member RunBuffDef.one_battle]）：打完就没
+func _on_battle(_node: MapNode, _r: BattleResult, _won: bool) -> void:
+	for def in defs():
+		if (def as RunBuffDef).one_battle:
+			remove((def as RunBuffDef).id)

@@ -20,6 +20,10 @@ const MENUS_MAX_H := 330.0
 const SIDE_W := 440.0
 const KEY_SIZE := Vector2(150, 48)
 const ROW_H := 48.0
+## POT-01：锅具那一列最窄多宽、挨着锅具的食材描的框
+const WARE_W := 300.0
+const BOOST_LINE := Color("e8c25a")
+const BOOST_BACK := Color(0.13, 0.12, 0.11, 0.88)
 
 var flow: GameFlow = null
 var drag: DragLayer = null
@@ -36,6 +40,8 @@ var _satiety: Label = null
 var _finals_head: Label = null
 var _finals: VBoxContainer = null
 var _pot_name: Label = null
+var _no_ware: Label = null
+var _ware_box: VBoxContainer = null
 var _save_btn: Button = null
 var _eat_btn: Button = null
 var _menu_box: VBoxContainer = null
@@ -45,6 +51,17 @@ var _gap_layer: Control = null
 ## 正在改名的那一份（-1 = 没在改）
 var _renaming := -1
 var _dirty := false
+## BREW-01：酿桶（[code]brew_panel.gd[/code]）和换过去的那颗键；开着时锅那两列收起来
+const BrewPanelScript := preload("res://ui/game/brew_panel.gd")
+var brew = null
+var _side: VBoxContainer = null
+var _brew_btn: Button = null
+## AGAIN-01
+const AgainCard := preload("res://ui/widgets/again_card.gd")
+var again: AgainCard = null
+const HarvestPlan := preload("res://core/meta/menu_harvest_plan.gd")
+var _harvesting := false
+var _menu_version := 0
 
 
 func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
@@ -63,6 +80,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	side.name = "Side"
 	side.custom_minimum_size.x = SIDE_W
 	add_child(side)
+	_side = side
 	var note := StoneKit.slate(20)
 	note.name = "MealNote"
 	note.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -84,6 +102,10 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_pot_name = UiTheme.make_label("", 16, StoneKit.DIM)
 	_pot_name.name = "PotName"
 	col.add_child(_pot_name)
+	_no_ware = UiTheme.make_label("", 15, StoneKit.BRASS)     # POT-01：照的配方里缺哪样锅具
+	_no_ware.name = "NoWare"
+	_no_ware.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_no_ware)
 	var keys := UiTheme.hbox(12)
 	col.add_child(keys)
 	_save_btn = UiTheme.make_stone_button(UiText.t("canteen.menu_save"), func(): save_menu(), false, KEY_SIZE, 18)
@@ -92,6 +114,11 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_eat_btn = UiTheme.make_stone_button(UiText.t("canteen.eat"), func(): eat(), true, KEY_SIZE, 20)
 	_eat_btn.name = "Eat"
 	keys.add_child(_eat_btn)
+	again = AgainCard.new()
+	again.setup(flow, SameAgain.POT)
+	again.acted.connect(_after_menu)
+	side.add_child(again)
+	_build_shelf(side)
 	_menus_card = StoneKit.slate(20)
 	_menus_card.name = "Recipes"
 	side.add_child(_menus_card)
@@ -108,7 +135,31 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_menu_scroll.add_child(_menu_box)
 	if drag != null:
 		drag.drag_finished.connect(func(_uid: int, _dropped: bool): _save_if_dirty())
+	brew = BrewPanelScript.new()
+	brew.setup(flow, drag, font)
+	brew.moved.connect(_on_grid_changed)
+	brew.acted.connect(func():
+		_dirty = false
+		changed.emit())
+	brew.visible = false
+	add_child(brew)
 	refresh()
+
+
+## USE-01：翻到第 [param i] 份菜谱
+func reveal_menu(i: int) -> void:
+	if i < _menu_box.get_child_count():
+		_menu_scroll.ensure_control_visible.call_deferred(_menu_box.get_child(i) as Control)
+
+
+## BREW-01：锅和酿桶之间换着看，食材仓库一直在
+func show_brew(on: bool) -> void:
+	brew.visible = on
+	_pot_box.visible = not on
+	_side.visible = not on
+	_brew_btn.text = UiText.t("brew.back" if on else "brew.go")
+	if on and drag != null and drag.get_parent() is Control:
+		FirstMetNote.offer(drag.get_parent(), flow, [[CodexMet.BREW, FirstMetNote.rect_of.bind(brew.find_child("Book", true, false))]])     # HINT-01
 
 
 ## 两块盘换了（灰灯升档、读档）就重建视图；再刷右边的纸条
@@ -118,6 +169,10 @@ func refresh() -> void:
 	var c := flow.meta.canteen
 	if c.store != _store or c.pot != _pot:
 		_rebuild(c)
+		store_view.item_double_clicked.connect(func(_v: ContainerView, uid: int) -> void: brew.put_in(uid))
+		brew.refresh()
+		brew.set_hands(func() -> Array: return [store_view, brew.view, pot_view])
+	brew.refresh()
 	_fill_note()
 
 
@@ -136,7 +191,13 @@ func _rebuild(c: Canteen) -> void:
 	roast_btn.name = "Roast"
 	roast_btn.tooltip_text = UiText.t("canteen.roast_tip")
 	roast_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_store_box.add_child(roast_btn)
+	var keys := UiTheme.hbox(12)
+	_store_box.add_child(keys)
+	keys.add_child(roast_btn)
+	_brew_btn = UiTheme.make_stone_button(UiText.t("brew.back" if brew.visible else "brew.go"), func(): show_brew(not brew.visible), false, KEY_SIZE, 18)
+	_brew_btn.name = "Brew"
+	_brew_btn.visible = flow.brew_open()     # PACE-01
+	keys.add_child(_brew_btn)
 	_roast_note = UiTheme.make_label("", 15, StoneKit.DIM)
 	_roast_note.name = "RoastNote"
 	_store_box.add_child(_roast_note)
@@ -147,6 +208,12 @@ func _rebuild(c: Canteen) -> void:
 	_gap_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_gap_layer.draw.connect(_draw_gaps)
 	pot_view.add_child(_gap_layer)
+	pot_view.item_context.connect(func(_v: InventoryView, uid: int):
+		if Cookware.is_ware(_pot.get_item(uid).def):
+			ware_act(&"stow", &"", uid))
+	_ware_box = UiTheme.vbox(8)
+	_ware_box.name = "Wares"
+	_pot_box.add_child(_ware_box)
 	for g in [_store, _pot]:
 		(g as GridInventory).changed.connect(_on_grid_changed)
 
@@ -175,10 +242,13 @@ func _board(box: VBoxContainer, grid: GridInventory, head: String, view_name: St
 	BoardFrame.wrap(v, "", true)     # 所有棋盘都画外框和格线（石刻：深框）
 	if drag != null:
 		drag.register_view(v)
+	KeyWalk.home(v, 1)
 	return v
 
 
 func _on_grid_changed() -> void:
+	if _harvesting or brew.busy:     # harvest_replant 已在发布仓格前保存整批
+		return
 	_dirty = true
 	_fill_note()
 	if drag == null or not drag.is_dragging():
@@ -188,9 +258,9 @@ func _on_grid_changed() -> void:
 func _save_if_dirty() -> void:
 	if not _dirty:
 		return
-	_dirty = false
-	flow.save_meta()
+	_dirty = not flow.save_meta()
 	changed.emit()
+	_fill_menus()
 
 
 ## 右边纸条：每条属性一行（固定值、百分比分开），饱腹度一行。锅是空的只留饱腹 0
@@ -200,6 +270,11 @@ func _fill_note() -> void:
 	for ch in _lines.get_children():
 		_lines.remove_child(ch)
 		ch.queue_free()
+	var no_meal := flow.canteen_eat_note()
+	if no_meal != "":     # MOD-07：出发吃饭关着，常驻一行；切回时撤下
+		var nl := UiTheme.make_label(no_meal, 15, StoneKit.DIM)
+		nl.name = "NoMealNote"
+		_lines.add_child(nl)
 	var meal := flow.canteen_meal()
 	for stat in Canteen.STATS:
 		var text := Canteen.line_of(meal, stat)
@@ -216,26 +291,145 @@ func _fill_note() -> void:
 	_finals_head.visible = _finals_head.text != ""
 	for t in finals:
 		_finals.add_child(UiTheme.make_label(t, 15, StoneKit.TEXT))
+	_fill_shelf()
+	_fill_wares()
 	_fill_menus()
+	again.refresh()
 	if _gap_layer != null:
 		_gap_layer.queue_redraw()
+
+
+#region FACTION-04 公灶
+var _shelf_card: PanelContainer = null
+var _shelf_box: VBoxContainer = null
+var _shelf_btn: Button = null
+
+
+func _build_shelf(side: VBoxContainer) -> void:
+	_shelf_card = StoneKit.slate(20)
+	_shelf_card.name = "Shelf"
+	side.add_child(_shelf_card)
+	var col := UiTheme.vbox(8)
+	_shelf_card.add_child(col)
+	var head := UiTheme.hbox(12)
+	col.add_child(head)
+	var title := StoneKit.head(UiText.t("shelf.title"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_shelf_btn = UiTheme.make_stone_button(UiText.t("shelf.put"), put_on_shelf, false, Vector2(120, 40), 17)
+	_shelf_btn.name = "PutOnShelf"
+	head.add_child(_shelf_btn)
+	_shelf_box = UiTheme.vbox(4)
+	_shelf_box.name = "Meals"
+	col.add_child(_shelf_box)
+
+
+## 存着的几份各一行（名字、饱腹），没存的写「空着」
+func _fill_shelf() -> void:
+	var n := HearthShelf.slots(flow.meta)
+	_shelf_card.visible = n > 0
+	var why := HearthShelf.why_not(flow.meta)
+	_shelf_btn.disabled = why != ""
+	_shelf_btn.tooltip_text = why if why != "" else UiText.t("shelf.put_tip")
+	UiTheme.clear_children(_shelf_box)
+	var kept := HearthShelf.meals(flow.meta)
+	for i in maxi(n, kept.size()):
+		if i < kept.size():
+			var meal: Dictionary = kept[i]["meal"]
+			_shelf_box.add_child(StoneKit.row(HearthShelf.title(meal, flow.items), UiText.t("canteen.satiety") % int(meal.get("satiety", 0)), StoneKit.GOLD, 17))
+		else:
+			_shelf_box.add_child(UiTheme.make_label(UiText.t("shelf.empty"), 15, StoneKit.DIM))
+
+
+func put_on_shelf() -> bool:
+	var ok := flow.shelf_put()
+	refresh()
+	if ok:
+		changed.emit()
+	return ok
+#endregion
+
+
+#region POT-01 锅具
+## 每样一行：名字、有几件，有什么用，【价钱】【摆上】。没开放整块不露
+func _fill_wares() -> void:
+	if _ware_box == null:
+		return
+	UiTheme.clear_children(_ware_box)
+	if not Cookware.open(flow.meta):
+		return
+	var c := flow.meta.canteen
+	var card := StoneKit.slate(14)
+	card.custom_minimum_size.x = WARE_W
+	_ware_box.add_child(card)
+	var col := UiTheme.vbox(8)
+	card.add_child(col)
+	col.add_child(StoneKit.head(UiText.t("ware.title")))
+	for id in Cookware.ORDER:
+		var line := UiTheme.hbox(8)
+		line.name = String(id)
+		col.add_child(line)
+		var words := UiTheme.vbox(0)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(words)
+		words.add_child(StoneKit.row(Names.of(Cookware.def(id)), UiText.t("ware.owned") % [Cookware.owned(c, id), Cookware.MAX_EACH], StoneKit.DIM, 17))
+		var does := UiTheme.make_label(Cookware.does(id), 14, StoneKit.TEXT)
+		does.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.add_child(does)
+		var keys := UiTheme.vbox(4)
+		keys.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(keys)
+		var why := Cookware.why_not_buy(flow.meta, id)
+		if why != Cookware.WHY_MAX:
+			var buy := UiTheme.make_stone_button(UiText.t("ware.price") % Cookware.price(id), func(): ware_act(&"buy", id), true, WARE_KEY, 15)
+			KeyWalk.risky(buy)
+			buy.name = "Buy"
+			buy.size_flags_horizontal = Control.SIZE_FILL
+			buy.disabled = why != ""
+			buy.tooltip_text = UiText.t("ware.why_" + why) if why != "" else ""
+			keys.add_child(buy)
+		if not Cookware.spare(c, id).is_empty():
+			var put := UiTheme.make_stone_button(UiText.t("ware.put"), func(): ware_act(&"put", id), false, WARE_KEY, 15)
+			put.name = "Put"
+			put.size_flags_horizontal = Control.SIZE_FILL
+			put.disabled = c.eaten
+			put.tooltip_text = UiText.t("ware.why_eaten") if c.eaten else ""
+			keys.add_child(put)
+
+
+const WARE_KEY := Vector2(76, 34)
+
+
+## 买、摆、收一件；没成的原因写在这一锅的纸条上
+func ware_act(act: StringName, id: StringName, uid: int = 0) -> String:
+	var why := flow.cookware(act, id, uid)
+	_dirty = false
+	_fill_note.call_deferred()     # 正在处理这颗键自己的信号，下一帧再拆
+	if why != "":
+		(func(): _no_ware.text = UiText.t("ware.why_" + why); _no_ware.visible = true).call_deferred()
+	changed.emit()
+	return why
+#endregion
 
 
 #region 收藏夹
 ## 锅的名字（照收藏的 = 那份的名字，缺几样跟在后面）、【收藏】、一排菜单牌
 func _fill_menus() -> void:
+	_menu_version += 1
 	var c := flow.meta.canteen
 	var n := c.menu_name()
 	var miss := c.gaps().size()
 	_pot_name.text = (n if n != "" else UiText.t("canteen.unnamed")) + ("  " + UiText.t("canteen.gaps") % miss if miss > 0 else "")
-	_save_btn.disabled = c.menus.size() >= Canteen.MAX_MENUS or c.pot.item_count() == 0
-	_eat_btn.disabled = c.eaten or c.pot.item_count() == 0     # 383
+	_no_ware.text = Cookware.missing_text(c.ware_gaps().map(func(g: Dictionary) -> String: return String(g["id"])))
+	_no_ware.visible = _no_ware.text != ""
+	_save_btn.disabled = c.menus.size() >= Canteen.MAX_MENUS or c.food_count() == 0
+	_eat_btn.disabled = c.eaten or c.food_count() == 0     # 383
 	_eat_btn.text = UiText.t("canteen.eaten_mark") if c.eaten else UiText.t("canteen.eat")
-	_eat_btn.tooltip_text = UiText.t("canteen.eaten_note") if c.eaten else (UiText.t("canteen.menu_empty_pot") if c.pot.item_count() == 0 else UiText.t("canteen.eat_tip"))
+	_eat_btn.tooltip_text = UiText.t("canteen.eaten_note") if c.eaten else (UiText.t("canteen.menu_empty_pot") if c.food_count() == 0 else UiText.t("canteen.eat_tip"))
 	_lock_pot(c.eaten)
 	if c.menus.size() >= Canteen.MAX_MENUS:
 		_save_btn.tooltip_text = UiText.t("canteen.menu_full")
-	elif c.pot.item_count() == 0:
+	elif c.food_count() == 0:
 		_save_btn.tooltip_text = UiText.t("canteen.menu_empty_pot")
 	else:
 		_save_btn.tooltip_text = UiText.t("canteen.menu_save_tip") % Canteen.MAX_MENUS
@@ -244,6 +438,10 @@ func _fill_menus() -> void:
 		ch.queue_free()
 	for i in c.menus.size():
 		_menu_box.add_child(_menu_row(i, String(c.menus[i].get("name", "")), i == c.active))
+		if _harvest_ready():
+			var plan := HarvestPlan.offer(flow, i)
+			if not plan.is_empty():
+				_add_harvest(plan)
 	_menu_scroll.custom_minimum_size.y = minf(_menu_box.get_minimum_size().y, MENUS_MAX_H)
 	_menus_card.visible = not c.menus.is_empty()
 
@@ -311,6 +509,7 @@ func save_menu(p_name: String = "") -> int:
 
 ## 点配方：照这份重做（缺料的格在锅上标出来）；缺料时弹窗提示（383，作者 2026-11-23）
 func load_menu(i: int) -> Array[Dictionary]:
+	again.armed = false
 	var gaps := flow.canteen_load_menu(i)
 	_after_menu()
 	if not gaps.is_empty():
@@ -366,14 +565,29 @@ func _after_menu() -> void:
 	changed.emit()
 
 
-## 锅上缺料的那几格：照收藏的那份摆法，对不上的格子画浅红底、朱红框
+## 挨着锅具的食材描金框、写多百分之几；锅上缺料的那几格：照收藏的那份摆法，对不上的格子画浅红底、朱红框
 func _draw_gaps() -> void:
 	if pot_view == null or flow == null or flow.meta == null:
 		return
 	var px := pot_view.cell_px
-	for g in flow.meta.canteen.gaps():
-		var def := flow.items.get_def(StringName(String(g.get("id", ""))))
+	var boosts := Cookware.boosts_in(_pot)
+	for uid in boosts:
+		var box := pot_view.item_rect(uid)
+		_gap_layer.draw_rect(box.grow(-2.0), BOOST_LINE, false, 2.0)
+		var words := "+%d%%" % boosts[uid]
+		var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var tag := Rect2(box.end - Vector2(wide + 9, 21), Vector2(wide + 6, 18))
+		_gap_layer.draw_rect(tag, BOOST_BACK, true)
+		_gap_layer.draw_string(font, tag.position + Vector2(3, 14), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, BOOST_LINE)
+	var c := flow.meta.canteen
+	var was := AgainDesk.cells(flow, SameAgain.POT) if again.armed else []
+	for g in c.gaps_of(was) + c.gaps_of(was, true) if again.armed else c.gaps() + c.ware_gaps():
+		var id := StringName(String(g.get("id", "")))
+		var def := Cookware.def(id) if Cookware.SPECS.has(id) else flow.items.get_def(id)
 		if def == null:
+			continue
+		if again.armed:
+			GhostCells.draw_ghost(_gap_layer, pot_view, def, g)
 			continue
 		var at := Vector2i(int(g.get("x", 0)), int(g.get("y", 0)))
 		for cell in def.cells_rotated(int(g.get("rot", 0))):
@@ -381,3 +595,41 @@ func _draw_gaps() -> void:
 			_gap_layer.draw_rect(r, GAP_FILL, true)
 			_gap_layer.draw_rect(r, GAP_LINE, false, 2.0)
 #endregion
+
+
+func _harvest_ready() -> bool:
+	return not _harvesting and not _dirty and _renaming < 0 and (drag == null or not drag.is_dragging())
+
+
+func _add_harvest(plan: Dictionary) -> void:
+	var q: Dictionary = plan.quote
+	var caption := UiText.pick({"zh": "第 %d 片整片收获并复种 %d 株", "en": "Harvest plot %d & replant %d crops"}) % [q.plot + 1, q.rows.size()]
+	var detail := UiText.pick({"zh": "食材仓净入 %s · 留种 %s", "en": "To pantry %s · Seeds %s"}) % [
+		HarvestPlan.labels(flow.items, plan.net), HarvestPlan.labels(flow.items, plan.kept)]
+	var version := _menu_version
+	var btn := UiTheme.make_stone_button(caption, func():
+		if version == _menu_version:
+			_collect_menu(plan)
+	, false, Vector2(0, 38), 16)
+	btn.name = "Harvest%d" % plan.index
+	_menu_box.add_child(btn)
+	var note := UiTheme.make_label(detail, 15, StoneKit.TEXT)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_menu_box.add_child(note)
+
+
+func _collect_menu(plan: Dictionary) -> void:
+	if not _harvest_ready() or not is_visible_in_tree():
+		return
+	var fresh := HarvestPlan.offer(flow, plan.index)
+	if fresh.is_empty() or not is_same(fresh.menu, plan.menu) or fresh != plan:
+		refresh()
+		return
+	_harvesting = true
+	var got := flow.harvest_replant(plan.quote.plot, plan.quote)
+	_harvesting = false
+	refresh()
+	if got.why == "":
+		changed.emit()
+	else:
+		short_notice = NoticeModal.open(self, UiText.t("canteen.short_title"), UiText.pick({"zh": "未能收种，作物仍在地里", "en": "Harvest failed. Crops remain in the field."}), [[UiText.t("coach.ok"), Callable(), true]])

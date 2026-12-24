@@ -1,0 +1,12 @@
+extends "res://tools/p07/p07_trial_honor.gd"
+func _open():
+	super._open()
+	print("layout root=",root.size," rect=",root.get_visible_rect()," child=",_w.size," matrix=",_w.get_final_transform())
+func _key(action:String):
+	print("key ",action," child=",_w.size," determinant=",_w.get_final_transform().determinant())
+	for down in [true,false]:
+		if not is_instance_valid(_w) or _w.is_queued_for_deletion():break
+		var ev=InputEventKey.new()
+		ev.keycode={"ui_down":KEY_DOWN,"ui_left":KEY_LEFT,"ui_up":KEY_UP,"ui_focus_next":KEY_TAB,"ui_cancel":KEY_ESCAPE}[action]
+		ev.pressed=down
+		_w.push_input(ev)

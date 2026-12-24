@@ -7,6 +7,10 @@ extends Resource
 
 @export var enemy: StringName = &""
 @export var weight: float = 1.0
+## ELITE-05：大于 0 = 不参加按权重抽，合适的点按这个机会换成它。没换到的点还是原来那一位
+@export var share: float = 0.0
+## HUNTER-BAG-01：当猎手时最大生命再乘几。别的战斗不看
+@export var hunter_hp: float = 1.0
 
 ## 只在这些环种类里出现（对应节点 `layout.kind`）。空 = 不限
 @export var kinds: Array[StringName] = []

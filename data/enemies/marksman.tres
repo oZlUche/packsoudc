@@ -28,8 +28,9 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"ranged"])
 base_stats = {
-"max_hp": 100
+"max_hp": 75
 }
+damage_scale = 0.74
 item_tags = Array[StringName]([&"ranged", &"ammo", &"remedy"])
 signature_by_strength = {
 "0": ["shortbow"],

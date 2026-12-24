@@ -1,0 +1,125 @@
+P07-T28 1ca91c39d05c08fa38a421c1e8dd6107471e2736
+import1ca91c39d 0
+test1ca91c39d 0
+table1ca91c39d 0
+zh1ca91c39d 0
+== test1ca91c39d.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_revisit」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2690.7 ms  366 项  res://tests/ui/test_p07_trial_revisit.gd
+  662.6 ms  39 项  res://tests/run/test_p07_trial_revisit.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  405 项断言，2 个套件，耗时 3860 ms
+======================================================
+== table1ca91c39d.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+留点读回（open left 3 countdown 3 → 偷取 → take → tidy_done → slip → round_trip）：{ "got": "c", "inst": 1, "enc": 1, "left": 1, "countdown": 3, "steps": 0, "pos": "E", "carried": ["c"], "stay": true, "stage": "done" }
+
+| way | acts | end | steps | countdown | Wits | encounter | enemy | first item | carried | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| direct | [["walk", "B"]] | B | 1 | 2 | 1 | 1 | 1 | kept | ["c"] | not_yet ["meet"] |
+| detour | [["walk", "A"], ["walk", "E"], ["req", "free"], ["walk", "B"]] | B | 3 | 0 | 1 | 2 | 1 | kept | ["c"] | not_yet ["steps"] |
+| again | [["again"], ["req", "free"], ["walk", "B"]] | B | 1 | 2 | 1 | 2 | 1 | kept | ["c"] | met [] |
+
+A2：每一项是「动作序列 → 被拒原因 / 结果」
+- again 后未脱身先走 B：[["again"]] → no_stage，ok false，状态未变 true
+- 走到 B 后再挑战：[["walk", "B"]] → no_stage，ok false，状态未变 true
+- 从 A 直去 B：[["walk", "A"]] → bad，ok false，状态未变 true
+- 倒计时为零：[["walk", "A"], ["walk", "E"], ["req", "free"], ["walk", "A"]] → time，ok false，状态未变 true
+- 同一次确认再发：[["again"], ["req", "steal"]] → replay，ok false，状态未变 true
+- 旧页面上的确认：[["again"]] → stale，ok false，状态未变 true
+- 上一次接敌的确认在新遭遇再发：[["again"], ["req", "free"], ["walk", "A"], ["walk", "E"]] → stale，ok false，状态未变 true
+- 马库斯没跑掉后走路：[] → no_stage，ok false，状态未变 true
+- 再挑战后：第 2 次接敌，本次件数 0、格数 0，同敌下一手 70%，免费脱身行 { "id": "free", "why": "", "cost": 0, "pct": 100 }
+- 样本 zero 走「再挑战、免费脱身、走 B」：B | 1 | 2 | 0 | 2 | 1 | kept | ["c"]，判定 { "state": "not_yet", "gaps": ["left"] }
+- 样本 drop 走「再挑战、免费脱身、走 B」：B | 1 | 2 | 1 | 2 | 1 | gone | []，判定 { "state": "not_yet", "gaps": ["item"] }
+- 换敌后免费脱身走 B：B | 1 | 2 | 1 | 2 | 2 | kept | ["c"]，判定 { "state": "not_yet", "gaps": ["enemy"] }
+- 马库斯样本：{ "got": "", "inst": 1, "enc": 1, "left": 3, "countdown": 3, "steps": 0, "pos": "E", "carried": [], "stay": false, "stage": "done" }
+== zh1ca91c39d.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: on E after the slip, 1 left, countdown 3, 0 steps; recovery page with the next hand 70 %; goal folded
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 direct
+   ok  straight to B: 1 step, 2 left, not met again
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_03_direct.png
+STEP 04 detour
+   ok  A, E, free escape, B: met again but 3 steps, 0 left
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_04_detour.png
+STEP 05 again
+   ok  again on E, free escape, B: 1 step, 2 left, same enemy, item kept, 1 left: met
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_05_again.png
+STEP 06 hints
+   ok  hint 1: not met again; hint 2: a new encounter is not a new enemy
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_06_hints.png
+STEP 07 early_walk
+   ok  walking before escaping: refused, still on E
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_07_early_walk.png
+STEP 08 away_again
+   ok  challenge again away from E: refused
+STEP 09 a_to_b
+   ok  A straight to B: refused
+STEP 10 countdown
+   ok  countdown 0: no more walking
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_10_countdown.png
+STEP 11 resend
+   ok  the same confirm again: the first result, nothing paid again
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_11_resend.png
+STEP 12 stale
+   ok  a confirm from an older page: not sent
+STEP 13 swap
+   ok  another enemy on E: not the original
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_13_swap.png
+STEP 14 save
+   ok  saved and read back mid-way: still met, nothing walked by itself
+STEP 15 zero
+   ok  no Wits left, nothing stolen this time: the free escape still works (compared only)
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_15_zero.png
+STEP 16 drop
+   ok  the first item dropped: compared only, the item gone
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_16_drop.png
+STEP 17 plain
+   ok  Marcus caught: no walking after the failed escape
+SHOT shots1ca91c39d/p07_t28_zh_large_narrow_17_plain.png
+STEP 18 undo
+   ok  step back: on E after the free escape, replayed from the saved state
+STEP 19 focus
+   ok  keyboard: Challenge again stays, the page's choice moves on to the map, B stays, the sample chip stays
+STEP 20 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 21 reopen
+   ok  open again: a fresh start (goal folded, nothing done)
+STEP 22 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 22 steps · 0 mismatches
+== hashes ==
+93257c1b9a8ff7296df583c834b4a9c2813b2136b6c0f58a14d9f0f43602cc07  shots1ca91c39d/p07_t28_zh_large_narrow_01_open.png
+4ead252f0fbe95b53a67750a4fe9a90bd972b0478798da1541f5144c890ebda7  shots1ca91c39d/p07_t28_zh_large_narrow_03_direct.png
+c7e726bf1ddae914981de3e4317d6e52318ff7db1a532eac3ae509ef23390872  shots1ca91c39d/p07_t28_zh_large_narrow_04_detour.png
+4199b815de327097d35e20ffb5931c6171a0e1b7f1e428081a5c42ff7d5f0e05  shots1ca91c39d/p07_t28_zh_large_narrow_05_again.png
+2e4c29fb49b0ab978df6574a4d6f075d457dba0371836df6b4917e118fc851ed  shots1ca91c39d/p07_t28_zh_large_narrow_06_hints.png
+9eb97337dcb7cb6ddd1793c288234d478f787461ea924fb22c498f41f4817783  shots1ca91c39d/p07_t28_zh_large_narrow_07_early_walk.png
+7d70477885999fe15eb36ff317ec2e23d2844c7a234d4b45a6464bee591e1a2a  shots1ca91c39d/p07_t28_zh_large_narrow_10_countdown.png
+82235f92796cf5393408a6dc452aeda73b22b1c55e56297e5556fa16c0ef85b3  shots1ca91c39d/p07_t28_zh_large_narrow_11_resend.png
+be0f78bfe2434c50120e2d3cefd710793bd5d2b9a5bb40ab2ee5e67bd2f87ba1  shots1ca91c39d/p07_t28_zh_large_narrow_13_swap.png
+ef003d41ddf5829aedbf4ea7180150579f1d201860cca4aca7e8b1f40e504736  shots1ca91c39d/p07_t28_zh_large_narrow_15_zero.png
+ff68dba821fe5448a980710fcf210bf1d630ce4b8c2c4c9b5d94a96ed1b4218a  shots1ca91c39d/p07_t28_zh_large_narrow_16_drop.png
+f9178d1efe335be5c544c7e26a15c12a97102c8e94e231613eadc9d464808a9d  shots1ca91c39d/p07_t28_zh_large_narrow_17_plain.png

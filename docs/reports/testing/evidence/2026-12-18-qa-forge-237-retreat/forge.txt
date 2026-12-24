@@ -1,0 +1,267 @@
+===== gf237/qa237.gd
+extends SceneTree
+const NS=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	var a=NS._seed_with(c,&"rest",kit.items)
+	print("route=",a)
+	if a.is_empty():quit(2);return
+	var game=load(NS.GAME).instantiate()
+	game.save_path=NS.SAVE
+	game.meta_path=NS.META
+	game.settings_path=NS.SETTINGS
+	root.add_child(game)
+	var f=game.flow
+	f.chapters=[c.chapter] as Array[ChapterDef]
+	var r=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	var node=r.map.get_node(a.next)
+	print("step=",f.step_to(node.id)," type=",node.type," forge=",f.open_forge(node))
+	for tick in 100:
+		if game.overlay()!=null and game.overlay().has_method("put_in"):break
+		await process_frame
+	if game.overlay()==null or not game.overlay().has_method("put_in"):print("no forge screen=",f.screen);quit(3);return
+	var ui=game.overlay()
+	var picks=[]
+	for id in [&"knife",&"antler",&"cleaver"]:
+		var it=ItemInstance.create(f.items.get_def(id))
+		it.set_basis(10+picks.size())
+		r.storage.admit(it)
+		picks.append(it.uid)
+	print("picks=",picks," saved=",f.save())
+	snapshot("before",f.save_path)
+	for i in 3:print("put=",ui.put_in(i,picks[i]))
+	var mode=OS.get_cmdline_user_args()[0]
+	var tags=["before"]
+	if mode=="retry":
+		var old=FileAccess.get_sha256(f.save_path)
+		var block=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+		print("lock=",DirAccess.make_dir_recursive_absolute(block))
+		print("refused=",ui.forge()==null," why=",f.last_forge.get("why")," unchanged=",old==FileAccess.get_sha256(f.save_path)," live=",picks.map(func(x):return r.holder_of(x)!=null)," used=",NodeEvents.forge_used(node)," picks=",ui.picked().size())
+		snapshot("blocked",f.save_path)
+		tags.append("blocked")
+		print("restore=",DirAccess.remove_absolute(block))
+	var token=ui.forge()
+	if token==null:print("failed forge=",f.last_forge);quit(4);return
+	print("output=",token.def.id," uid=",token.uid," basis=",token.basis()," count=",ui.output().item_count())
+	snapshot("forged",f.save_path)
+	tags.append("forged")
+	if mode=="hand":
+		print("taken=",ui.take_token()," count=",ui.output().item_count())
+		snapshot("taken",f.save_path)
+		tags.append("taken")
+	print("back=",ui.to_map()," live holder=",r.holder_of(token.uid)!=null)
+	snapshot("returned",f.save_path)
+	tags.append("returned")
+	for tag in tags+tags:
+		var g=S.flow(c,"084",10000.0,null,true)
+		g.save_path="user://"+tag+".json"
+		if not g.continue_run():print("failed=",tag);continue
+		var b=g.run
+		print(tag," material=",picks.map(func(x):return b.holder_of(x)!=null)," used=",NodeEvents.forge_used(b.map.get_node(a.next))," tokens=", (b.board.items()+b.storage.items()).filter(func(x):return x.def.id==token.def.id).map(func(x):return [x.uid,x.basis()]))
+	game.queue_free()
+	await process_frame
+	quit()
+func snapshot(tag,path):
+	print(tag," copy=",DirAccess.copy_absolute(path,"user://"+tag+".json"))
+===== gf237/display237.gd
+extends SceneTree
+const NS=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	var a=NS._seed_with(c,&"rest",kit.items)
+	print("route=",a)
+	if a.is_empty():quit(2);return
+	var game=load(NS.GAME).instantiate()
+	game.save_path=NS.SAVE
+	game.meta_path=NS.META
+	game.settings_path=NS.SETTINGS
+	root.add_child(game)
+	var f=game.flow
+	f.chapters=[c.chapter] as Array[ChapterDef]
+	var r=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	var node=r.map.get_node(a.next)
+	print("step=",f.step_to(node.id)," type=",node.type," forge=",f.open_forge(node))
+	for tick in 100:
+		if game.overlay()!=null and game.overlay().has_method("put_in"):break
+		await process_frame
+	if game.overlay()==null or not game.overlay().has_method("put_in"):print("no forge screen=",f.screen);quit(3);return
+	var ui=game.overlay()
+	var picks=[]
+	for id in [&"knife",&"antler",&"cleaver"]:
+		var it=ItemInstance.create(f.items.get_def(id))
+		it.set_basis(10+picks.size())
+		r.storage.admit(it)
+		picks.append(it.uid)
+	print("picks=",picks," saved=",f.save())
+	snapshot("before",f.save_path)
+	for i in 3:print("put=",ui.put_in(i,picks[i]))
+	var mode=OS.get_cmdline_user_args()[0]
+	var tags=["before"]
+	if mode=="retry":
+		var old=FileAccess.get_sha256(f.save_path)
+		var block=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+		print("lock=",DirAccess.make_dir_recursive_absolute(block))
+		print("refused=",ui.forge()==null," why=",f.last_forge.get("why")," unchanged=",old==FileAccess.get_sha256(f.save_path)," live=",picks.map(func(x):return r.holder_of(x)!=null)," used=",NodeEvents.forge_used(node)," picks=",ui.picked().size())
+		snapshot("blocked",f.save_path)
+		tags.append("blocked")
+		print("restore=",DirAccess.remove_absolute(block))
+	var token=ui.forge()
+	if token==null:print("failed forge=",f.last_forge);quit(4);return
+	print("output=",token.def.id," uid=",token.uid," basis=",token.basis()," count=",ui.output().item_count())
+	print("preview=",ui._preview.text," ref_allowed=",ui._drag.drop_filter.call(ui.output().items()[0],r.board)," real_allowed=",ui._drag.drop_filter.call(token,r.board)," on_board=",r.board.has_item(token.uid)," storage=",r.storage.has_item(token.uid))
+	snapshot("forged",f.save_path)
+	tags.append("forged")
+	if mode=="hand":
+		print("taken=",ui.take_token()," count=",ui.output().item_count())
+		snapshot("taken",f.save_path)
+		tags.append("taken")
+	print("back=",ui.to_map()," live holder=",r.holder_of(token.uid)!=null)
+	snapshot("returned",f.save_path)
+	tags.append("returned")
+	for tag in tags+tags:
+		var g=S.flow(c,"084",10000.0,null,true)
+		g.save_path="user://"+tag+".json"
+		if not g.continue_run():print("failed=",tag);continue
+		var b=g.run
+		print(tag," material=",picks.map(func(x):return b.holder_of(x)!=null)," used=",NodeEvents.forge_used(b.map.get_node(a.next))," tokens=", (b.board.items()+b.storage.items()).filter(func(x):return x.def.id==token.def.id).map(func(x):return [x.uid,x.basis()]))
+	game.queue_free()
+	await process_frame
+	quit()
+func snapshot(tag,path):
+	print(tag," copy=",DirAccess.copy_absolute(path,"user://"+tag+".json"))
+===== q237hand.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+forged copy=0
+taken=true count=0
+taken copy=0
+back=true live holder=true
+returned copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+taken material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+taken material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+WARNING: 18628 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5964 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 170 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== q237retry.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+lock=0
+refused=true why=mod208:write_failed unchanged=true live=[true, true, true] used=false picks=3
+blocked copy=0
+restore=0
+output=forge_token uid=11 basis=33 count=1
+forged copy=0
+back=true live holder=true
+returned copy=0
+before material=[true, true, true] used=false tokens=[]
+blocked material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[11, 33]]
+returned material=[false, false, false] used=true tokens=[[11, 33]]
+before material=[true, true, true] used=false tokens=[]
+blocked material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[11, 33]]
+returned material=[false, false, false] used=true tokens=[[11, 33]]
+WARNING: 18634 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5965 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 171 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== display237.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+preview=铸好了：铸牌已放进背包（放不下就在地上），拖到武器上就是附魔 ref_allowed=false real_allowed=true on_board=true storage=false
+forged copy=0
+back=true live holder=true
+returned copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+WARNING: 18232 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5964 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 170 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== suitef237.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_237、test_forge_175、test_forge_194」的套件：3 个
+最慢套件（仅计方法执行时间）
+  12955.5 ms  131 项  res://tests/run/test_forge_175.gd
+  6090.3 ms  84 项  res://tests/ui/test_mod_237_forge_host.gd
+  2975.9 ms  36 项  res://tests/run/test_forge_194.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  251 项断言，3 个套件，耗时 23771 ms
+======================================================
+WARNING: 87274 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6064 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 153 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 39 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

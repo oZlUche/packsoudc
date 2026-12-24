@@ -1,0 +1,300 @@
+## en.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+BLOCK 0
+click 15 Pay2 point=(870.5, 785.5) enabled=true box=5 shade=-1
+hover -
+before uid=40 clock=0 insight=1 paid=0
+box=1338201100411 focus=Pay2 owns=false pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+click 20 Confirm point=(1053.5, 758.0) enabled=true box=5 shade=-1
+hover /root/Game/@Control@1620/@PanelContainer@2622/Rows/Probe_20/@HBoxContainer@2620/Confirm
+rebuilt uid=40 clock=0 insight=1 paid=0
+box=1424066890426 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+UNBLOCK 0
+click 29 Pay1 point=(788.5, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+click 33 Confirm point=(1053.5, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+under uid=40 clock=0 insight=1 paid=0
+box=1424066890426 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+click 43 Pay1 point=(788.5, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+click 47 Confirm point=(1053.5, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+after_refresh uid=40 clock=0 insight=1 paid=0
+box=1462167947295 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+click 58 Confirm point=(1053.5, 730.0) enabled=true box=5 shade=-1
+hover /root/Game/@Control@2919/@PanelContainer@3398/Rows/Probe_20/@HBoxContainer@3396/Confirm
+done uid=40 clock=2 insight=3 paid=2
+box=1519009155914 focus=- owns=false pick=0 note=- line=
+continue true
+reload uid=40 clock=2 insight=3 paid=2
+exit=0
+## fit.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+case zh small (720, 420) scroll=[P: (22.0, 99.0), S: (676.0, 257.0)] row=[P: (22.0, 324.0), S: (668.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+case zh small (460, 420) scroll=[P: (22.0, 126.0), S: (416.0, 230.0)] row=[P: (22.0, 324.0), S: (408.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+case zh medium (720, 420) scroll=[P: (22.0, 106.0), S: (676.0, 250.0)] row=[P: (22.0, 324.0), S: (668.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+case zh medium (460, 420) scroll=[P: (22.0, 136.0), S: (416.0, 220.0)] row=[P: (22.0, 324.0), S: (408.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+case zh large (720, 420) scroll=[P: (22.0, 147.0), S: (676.0, 209.0)] row=[P: (22.0, 324.0), S: (668.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+case zh large (460, 420) scroll=[P: (22.0, 147.0), S: (416.0, 209.0)] row=[P: (22.0, 324.0), S: (408.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+lead 另开的一份试摆：两面盾都是借来的，免费、没有奖励，不进背包、不进存档，也不会算作发现。按「返回」或退出键回到刚才的单盾。 visible=true
+single zh returned=true
+case en small (720, 420) scroll=[P: (22.0, 96.0), S: (676.0, 261.0)] row=[P: (22.0, 326.0), S: (668.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+case en small (460, 420) scroll=[P: (22.0, 122.0), S: (416.0, 235.0)] row=[P: (22.0, 326.0), S: (408.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+case en medium (720, 420) scroll=[P: (22.0, 132.0), S: (676.0, 225.0)] row=[P: (22.0, 326.0), S: (668.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+case en medium (460, 420) scroll=[P: (22.0, 132.0), S: (416.0, 225.0)] row=[P: (22.0, 326.0), S: (408.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+case en large (720, 420) scroll=[P: (22.0, 140.0), S: (676.0, 217.0)] row=[P: (22.0, 326.0), S: (668.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+case en large (460, 420) scroll=[P: (22.0, 140.0), S: (416.0, 217.0)] row=[P: (22.0, 326.0), S: (408.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+lead A separate trial: both shields are lent. Free, no rewards, not your items, not saved, never counted as a discovery. Back or Esc returns to the single shield you left. visible=true
+single en returned=true
+errors 48
+exit=1
+## focus.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_probe_focus_ui」的套件：1 个
+跳过 0，未覆盖 0
+通过  57 项断言，1 个套件，耗时 14268 ms
+exit=0
+## imp015745c70.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp74e1f628a.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## impa045f039d.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## keys.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+start uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=0 note=- line=
+choose1 uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=1 note=- line=倒计时 60 → 59 · 洞察 1 → 2 · 敌方首击 1.0 → 1.4 秒
+choose3 uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=3 note=- line=倒计时 60 → 57 · 洞察 1 → 4 · 敌方首击 1.0 → 2.2 秒
+choose2 uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+refresh uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=- owns=false pick=0 note=- line=
+BLOCK 0
+20 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay1 owns=false pick=0 note=- line=
+22 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay2 owns=false pick=0 note=- line=
+24 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay2 owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+26 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay3 owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+29 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Confirm owns=true pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+popupTab 33 modal=true owner=- inside=false
+popupTab 35 modal=true owner=- inside=false
+under37 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+under39 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+under41 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+under43 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+under47 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+UNBLOCK 0
+popup uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+modal visible=true focus=- inside=false
+exit=0
+## layout.log
+ancestor errors 0 anchor warnings 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+click (796.0, 630.0) window (440, 290) embedded true
+hover @Button@93:<Button#638826064786> expected @Button@93:<Button#638826064786>
+case zh small (720, 420) scroll=[P: (22.0, 99.0), S: (676.0, 257.0)] row=[P: (22.0, 107.0), S: (668.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+click (508.0, 630.0) window (440, 290) embedded true
+hover @Button@100:<Button#639178386342> expected @Button@100:<Button#639178386342>
+click (482.0, 672.0) window (440, 290) embedded true
+hover @Button@20:<Button#634715646621> expected @Button@20:<Button#634715646621>
+click (796.0, 630.0) window (570, 290) embedded true
+hover @Button@305:<Button#658958723816> expected @Button@305:<Button#658958723816>
+case zh small (460, 420) scroll=[P: (22.0, 126.0), S: (416.0, 230.0)] row=[P: (22.0, 126.0), S: (408.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+click (638.0, 630.0) window (570, 290) embedded true
+hover @Button@312:<Button#659277490939> expected @Button@312:<Button#659277490939>
+click (612.0, 672.0) window (570, 290) embedded true
+hover @Button@232:<Button#654848306331> expected @Button@232:<Button#654848306331>
+click (796.0, 630.0) window (440, 290) embedded true
+hover @Button@517:<Button#678319631592> expected @Button@517:<Button#678319631592>
+case zh medium (720, 420) scroll=[P: (22.0, 106.0), S: (676.0, 250.0)] row=[P: (22.0, 106.0), S: (668.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+click (508.0, 630.0) window (440, 290) embedded true
+hover @Button@524:<Button#678638398715> expected @Button@524:<Button#678638398715>
+click (482.0, 672.0) window (440, 290) embedded true
+hover @Button@444:<Button#674209212891> expected @Button@444:<Button#674209212891>
+click (796.0, 630.0) window (570, 290) embedded true
+hover @Button@729:<Button#694207654475> expected @Button@729:<Button#694207654475>
+case zh medium (460, 420) scroll=[P: (22.0, 136.0), S: (416.0, 220.0)] row=[P: (22.0, 136.0), S: (408.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+click (638.0, 630.0) window (570, 290) embedded true
+hover @Button@736:<Button#694526421599> expected @Button@736:<Button#694526421599>
+click (612.0, 672.0) window (570, 290) embedded true
+hover @Button@656:<Button#690097236799> expected @Button@656:<Button#690097236799>
+click (796.0, 630.0) window (440, 290) embedded true
+hover @Button@941:<Button#713568562060> expected @Button@941:<Button#713568562060>
+case zh large (720, 420) scroll=[P: (22.0, 147.0), S: (676.0, 209.0)] row=[P: (22.0, 147.0), S: (668.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+click (508.0, 630.0) window (440, 290) embedded true
+hover @Button@948:<Button#713887329184> expected @Button@948:<Button#713887329184>
+click (482.0, 672.0) window (440, 290) embedded true
+hover @Button@868:<Button#709458144190> expected @Button@868:<Button#709458144190>
+click (796.0, 630.0) window (570, 290) embedded true
+hover @Button@1153:<Button#729456585801> expected @Button@1153:<Button#729456585801>
+case zh large (460, 420) scroll=[P: (22.0, 147.0), S: (416.0, 209.0)] row=[P: (22.0, 147.0), S: (408.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+click (638.0, 630.0) window (570, 290) embedded true
+hover @Button@1160:<Button#729775352927> expected @Button@1160:<Button#729775352927>
+lead 另开的一份试摆：两面盾都是借来的，免费、没有奖励，不进背包、不进存档，也不会算作发现。按「返回」或退出键回到刚才的单盾。 visible=true
+click (612.0, 672.0) window (570, 290) embedded true
+hover @Button@1080:<Button#725346167950> expected @Button@1080:<Button#725346167950>
+lead 另开的一份试摆：两面盾都是借来的，免费、没有奖励，不进背包、不进存档，也不会算作发现。按「返回」或退出键回到刚才的单盾。 visible=true
+single zh returned=true
+click (796.0, 631.5) window (440, 290) embedded true
+hover @Button@1511:<Button#768413281647> expected @Button@1511:<Button#768413281647>
+case en small (720, 420) scroll=[P: (22.0, 96.0), S: (676.0, 261.0)] row=[P: (22.0, 96.0), S: (668.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+click (504.0, 631.5) window (440, 290) embedded true
+hover @Button@1518:<Button#768732048638> expected @Button@1518:<Button#768732048638>
+click (484.5, 672.5) window (440, 290) embedded true
+hover @Button@1438:<Button#764302863638> expected @Button@1438:<Button#764302863638>
+click (796.0, 631.5) window (570, 290) embedded true
+hover @Button@1723:<Button#783865096927> expected @Button@1723:<Button#783865096927>
+case en small (460, 420) scroll=[P: (22.0, 122.0), S: (416.0, 235.0)] row=[P: (22.0, 122.0), S: (408.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+click (634.0, 631.5) window (570, 290) embedded true
+hover @Button@1730:<Button#784183864051> expected @Button@1730:<Button#784183864051>
+click (614.5, 672.5) window (570, 290) embedded true
+hover @Button@1650:<Button#779754679152> expected @Button@1650:<Button#779754679152>
+click (796.0, 631.5) window (440, 290) embedded true
+hover @Button@1935:<Button#802957569461> expected @Button@1935:<Button#802957569461>
+case en medium (720, 420) scroll=[P: (22.0, 132.0), S: (676.0, 225.0)] row=[P: (22.0, 132.0), S: (668.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+click (504.0, 631.5) window (440, 290) embedded true
+hover @Button@1942:<Button#803276336584> expected @Button@1942:<Button#803276336584>
+click (484.5, 672.5) window (440, 290) embedded true
+hover @Button@1862:<Button#798847151230> expected @Button@1862:<Button#798847151230>
+click (796.0, 631.5) window (570, 290) embedded true
+hover @Button@2147:<Button#818442939574> expected @Button@2147:<Button#818442939574>
+case en medium (460, 420) scroll=[P: (22.0, 132.0), S: (416.0, 225.0)] row=[P: (22.0, 132.0), S: (408.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+click (634.0, 631.5) window (570, 290) embedded true
+hover @Button@2154:<Button#818761706698> expected @Button@2154:<Button#818761706698>
+click (614.5, 672.5) window (570, 290) embedded true
+hover @Button@2074:<Button#814332521701> expected @Button@2074:<Button#814332521701>
+click (796.0, 631.5) window (440, 290) embedded true
+hover @Button@2359:<Button#837535410759> expected @Button@2359:<Button#837535410759>
+case en large (720, 420) scroll=[P: (22.0, 140.0), S: (676.0, 217.0)] row=[P: (22.0, 140.0), S: (668.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+click (504.0, 631.5) window (440, 290) embedded true
+hover @Button@2366:<Button#837854178296> expected @Button@2366:<Button#837854178296>
+click (484.5, 672.5) window (440, 290) embedded true
+hover @Button@2286:<Button#833424993328> expected @Button@2286:<Button#833424993328>
+click (796.0, 631.5) window (570, 290) embedded true
+hover @Button@2571:<Button#853004004454> expected @Button@2571:<Button#853004004454>
+case en large (460, 420) scroll=[P: (22.0, 140.0), S: (416.0, 217.0)] row=[P: (22.0, 140.0), S: (408.0, 31.0)] back=[P: (22.0, 367.0), S: (45.0, 31.0)]
+click (634.0, 631.5) window (570, 290) embedded true
+hover @Button@2578:<Button#853322771216> expected @Button@2578:<Button#853322771216>
+lead A separate trial: both shields are lent. Free, no rewards, not your items, not saved, never counted as a discovery. Back or Esc returns to the single shield you left. visible=true
+click (614.5, 672.5) window (570, 290) embedded true
+hover @Button@2498:<Button#848893586941> expected @Button@2498:<Button#848893586941>
+lead A separate trial: both shields are lent. Free, no rewards, not your items, not saved, never counted as a discovery. Back or Esc returns to the single shield you left. visible=true
+single en returned=true
+errors 0
+exit=0
+## picker.log
+ancestor errors 0 anchor warnings 32
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_picker」的套件：1 个
+跳过 0，未覆盖 0
+通过  178 项断言，1 个套件，耗时 1359 ms
+exit=0
+## qa_enemy_preview_uid.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_enemy_preview_uid.gd」的套件：1 个
+跳过 0，未覆盖 0
+通过  554 项断言，1 个套件，耗时 11747 ms
+exit=0
+## qa_regular.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_regular.gd」的套件：1 个
+views=0 node=2 before=1 after=1 started=true after battle=6
+view 0 ids=[1073741825, 1073741826, 1073741827, 1073741828, 1073741829] next=1
+view 1 ids=[1073741825, 1073741826, 1073741827, 1073741828, 1073741829] next=1
+view 2 ids=[1073741825, 1073741826, 1073741827, 1073741828, 1073741829] next=1
+views=3 node=2 before=1 after=1 started=true after battle=6
+view 0 ids=[1073741825, 1073741826, 1073741827, 1073741828, 1073741829] next=1
+view 1 ids=[1073741825, 1073741826, 1073741827, 1073741828, 1073741829] next=1
+view 2 ids=[1073741825, 1073741826, 1073741827, 1073741828, 1073741829] next=1
+views=-3 node=2 before=1 after=1 started=true after battle=1
+跳过 0，未覆盖 0
+通过  9 项断言，1 个套件，耗时 3152 ms
+exit=0
+## real.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_real.gd」的套件：1 个
+route { "seed": 2, "entry": 7, "next": 17 } initial=7
+open 0 ids=[1073741825, 1073741826, 1073741827] next=7
+retreat  next=7
+open 1 ids=[1073741825, 1073741826, 1073741827] next=7
+fight 3 next=12
+跳过 0，未覆盖 0
+通过  23 项断言，1 个套件，耗时 5378 ms
+exit=0
+## stay.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+walk true
+escape { "ok": true, "why": "", "act": "free", "outcome": "stay", "pct": 100, "roll": -1, "replay": false }
+level true stay true
+click 18 StayAgain point=(886.5, 878.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@1620/LevelPick2/@CenterContainer@2759
+under screen=2 modal=true pending=false
+click 32 StayAgain point=(886.5, 878.0) enabled=true box=5 shade=-1
+hover /root/Game/@Control@1620/@PanelContainer@3286/@HBoxContainer@3285/StayAgain
+after screen=11 pending=true
+exit=0
+## try.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+click (796.0, 630.0) window (570, 290) embedded true
+hover @Button@93:<Button#638859619220> expected @Button@93:<Button#638859619220>
+case zh large (460, 420) scroll=[P: (22.0, 147.0), S: (416.0, 209.0)] row=[P: (22.0, 147.0), S: (408.0, 32.0)] back=[P: (22.0, 366.0), S: (40.0, 32.0)]
+click (638.0, 630.0) window (570, 290) embedded true
+hover @Button@100:<Button#639228717993> expected @Button@100:<Button#639228717993>
+lead 另开的一份试摆：两面盾都是借来的，免费、没有奖励，不进背包、不进存档，也不会算作发现。按「返回」或退出键回到刚才的单盾。 visible=true
+click (612.0, 672.0) window (570, 290) embedded true
+hover @Button@20:<Button#634732423838> expected @Button@20:<Button#634732423838>
+lead 另开的一份试摆：两面盾都是借来的，免费、没有奖励，不进背包、不进存档，也不会算作发现。按「返回」或退出键回到刚才的单盾。 visible=true
+single zh returned=true
+errors 0
+exit=0
+## zh.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+BLOCK 0
+click 15 Pay2 point=(841.0, 785.5) enabled=true box=5 shade=-1
+hover -
+before uid=40 clock=0 insight=1 paid=0
+box=1329107849339 focus=Pay2 owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+click 20 Confirm point=(1024.0, 758.0) enabled=true box=5 shade=-1
+hover /root/Game/@Control@1620/@PanelContainer@2622/Rows/Probe_20/@HBoxContainer@2620/Confirm
+rebuilt uid=40 clock=0 insight=1 paid=0
+box=1410561231541 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+UNBLOCK 0
+click 29 Pay1 point=(759.0, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+click 33 Confirm point=(1024.0, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+under uid=40 clock=0 insight=1 paid=0
+box=1410561231541 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+click 43 Pay1 point=(759.0, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+click 47 Confirm point=(1024.0, 730.0) enabled=true box=5 shade=6
+hover /root/Game/@Control@2919/LevelPick/@CenterContainer@3222
+after_refresh uid=40 clock=0 insight=1 paid=0
+box=1441095763997 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+click 58 Confirm point=(1024.0, 730.0) enabled=true box=5 shade=-1
+hover /root/Game/@Control@2919/@PanelContainer@3398/Rows/Probe_20/@HBoxContainer@3396/Confirm
+done uid=40 clock=2 insight=3 paid=2
+box=1497769200464 focus=- owns=false pick=0 note=- line=
+continue true
+reload uid=40 clock=2 insight=3 paid=2
+exit=0

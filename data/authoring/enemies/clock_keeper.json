@@ -9,9 +9,10 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 170,
+    "max_hp": 115,
     "block": 2
   },
+  "damage_scale": 0.69,
   "signature": [
     "shortsword",
     "brass_plating"
@@ -21,6 +22,7 @@
     "shield",
     "melee",
     "rapid",
-    "remedy"
+    "remedy",
+    "clockwork"
   ]
 }

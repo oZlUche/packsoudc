@@ -1,0 +1,8 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+late=true old={ "id": "2:run-1a2804d7a19-10c7cb89:free_mode:3:1", "balance": 88, "state": "left", "got": 0, "gain": false } relight=false next={ "id": "2:run-1a2804d7a19-10c7cb89:free_mode:3:2", "balance": 88, "state": "paid", "got": 40, "gain": true }
+WARNING: 9629 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4368 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1

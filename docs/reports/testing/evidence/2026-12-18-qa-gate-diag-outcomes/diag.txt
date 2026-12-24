@@ -1,0 +1,96 @@
+===== x2294/diagqa.gd
+extends SceneTree
+const D=preload("res://tests/battle/test_diag_pack.gd")
+const C=preload("res://tests/battle/test_p04_call.gd")
+func state(spec):
+	var out=[]
+	for i in spec.items:out.append([i.source_uid,i.calls,i.stopped])
+	return out
+func _initialize():call_deferred("probe")
+func probe():
+	var db=D._items()
+	for mode in ["base","forced","fixture"]:
+		var board=D._board(["longsword","shortsword"],Vector2i(5,5),db)
+		if mode=="fixture":board=C._row([C._callee(),C._driver()]).board
+		var a=BattleCompiler.compile_board(board,CombatantBaseline.with_hp(100.0))
+		var b=D._foe(db)
+		if mode=="forced":
+			a.items[0].calls=a.items[1].source_uid
+			a.items[1].stopped=true
+		var rng=D._rng(41)
+		var pack=BattleDiagPack.capture(a,b,rng,30.0,null)
+		var before=BattleSim.run(a,b,rng,30.0,null)
+		pack.expected=BattleDiagPack.summary(before)
+		var path=BattleDiagnostics.write(pack,mode,"user://qa290")
+		var back=BattleDiagnostics.load_pack(path)
+		var specs=back.specs()
+		var after=back.rerun()
+		print(mode," path=",path," rng=",back.rng_seed,"/",back.rng_state," problems=",back.problems()," orig=",[state(a),state(b)]," back=",[state(specs[0]),state(specs[1])])
+		print("winner=",before.winner,"/",after.winner," time=",before.duration_sec(),"/",after.duration_sec()," resources=",before.final,"/",after.final)
+		var i=0
+		while i<mini(before.log.size(),after.log.size()) and BattleDiagPack.event_line(before.log[i])==BattleDiagPack.event_line(after.log[i]):i+=1
+		print("first=",i," total=",before.log.size(),"/",after.log.size()," was=",BattleDiagPack.event_line(before.log[i]) if i<before.log.size() else "-", " now=",BattleDiagPack.event_line(after.log[i]) if i<after.log.size() else "-")
+	quit()
+===== x2294/legacyqa.gd
+extends SceneTree
+func _initialize():
+	var p=BattleDiagnostics.load_pack(OS.get_cmdline_user_args()[0])
+	print("legacy meta=",p.meta," errors=",p.problems())
+	for side in p.specs():
+		for i in side.items:print("old=",i.source_uid," calls=",i.calls," stop=",i.stopped)
+	var rng=RandomNumberGenerator.new()
+	rng.seed=p.rng_seed
+	rng.state=p.rng_state
+	var s=p.specs()
+	var pack=BattleDiagPack.capture(s[0],s[1],rng,p.time_limit,p.overtime,{"build":BuildInfo.id()})
+	pack.expected=p.expected
+	print("compatibility only=",BattleDiagPack.compare(p.expected,BattleDiagPack.summary(pack.rerun())))
+	quit()
+===== diagfix.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+base path=user://qa290/base.diag.tres rng=41/-5913807926970218086 problems=[] orig=[[[1, 0, false], [2, 0, false]], [[3, 0, false], [4, 0, false]]] back=[[[1, 0, false], [2, 0, false]], [[3, 0, false], [4, 0, false]]]
+winner=0/0 time=9.0/9.0 resources={ "time": 90000, "sides": [{ "side": 0, "resources": { &"hp": [39, 100], &"stamina": [64, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 120], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }] }/{ "time": 90000, "sides": [{ "side": 0, "resources": { &"hp": [39, 100], &"stamina": [64, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 120], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }] }
+first=163 total=163/163 was=- now=-
+forced path=user://qa290/forced.diag.tres rng=41/-5913807926970218086 problems=[] orig=[[[5, 6, false], [6, 0, true]], [[7, 0, false], [8, 0, false]]] back=[[[5, 6, false], [6, 0, true]], [[7, 0, false], [8, 0, false]]]
+winner=1/1 time=13.8/13.8 resources={ "time": 138000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [97, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [13, 120], &"stamina": [96, 100] }, "buffs": {  }, "axes": {  } }] }/{ "time": 138000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [97, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [13, 120], &"stamina": [96, 100] }, "buffs": {  }, "axes": {  } }] }
+first=181 total=181/181 was=- now=-
+fixture path=user://qa290/fixture.diag.tres rng=41/-5913807926970218086 problems=[] orig=[[[11, 0, true], [12, 11, false]], [[13, 0, false], [14, 0, false]]] back=[[[11, 0, true], [12, 11, false]], [[13, 0, false], [14, 0, false]]]
+winner=1/1 time=14.4/14.4 resources={ "time": 144000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [106, 120], &"stamina": [96, 100] }, "buffs": {  }, "axes": {  } }] }/{ "time": 144000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [106, 120], &"stamina": [96, 100] }, "buffs": {  }, "axes": {  } }] }
+first=188 total=188/188 was=- now=-
+exit=0
+===== legacyqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+legacy meta={  } errors=[]
+old=1 calls=0 stop=false
+old=2 calls=0 stop=false
+old=3 calls=0 stop=false
+old=4 calls=0 stop=false
+compatibility only={  }
+exit=0
+===== oldpack.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+诊断包：/tmp/qa2002/isodiagqa/data/godot/app_userdata/背包搜打撤/qa290/base.diag.tres
+  构建 （现在 ver:0.1.0）  ← 对不上
+  战斗 ，种子 41，时限 30 秒
+构建对不上，不重跑（加 --allow-build-mismatch 照跑，结论只作参考）
+exit=4
+===== dsuite.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_mod290_calls、test_diag_pack」的套件：2 个
+最慢套件（仅计方法执行时间）
+  1898.2 ms  50 项  res://tests/battle/test_diag_pack.gd
+  295.9 ms  31 项  res://tests/battle/test_qa_mod290_calls.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  81 项断言，2 个套件，耗时 2716 ms
+======================================================
+WARNING: 9053 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3772 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

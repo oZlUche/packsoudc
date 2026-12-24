@@ -1,0 +1,28 @@
+extends SceneTree
+func _initialize():
+	call_deferred("probe")
+func pair(mode):
+	var run=RunState.new()
+	var lv=LevelModule.new()
+	if mode!=0:lv.install(run)
+	if mode==2:run.hooks.clear()
+	if mode==3:run.hooks._fns.erase(&"level_gain")
+	return [weakref(run),weakref(lv),weakref(run.hooks)]
+func probe():
+	for mode in range(4):
+		var refs=[]
+		for i in 12:refs.append(pair(mode))
+		for j in 5:await process_frame
+		var counts=[0,0,0]
+		for row in refs:
+			for col in 3:
+				if row[col].get_ref()!=null:counts[col]+=1
+		print("pair mode=",mode," live=",counts)
+		for row in refs:
+			if row[2].get_ref()!=null:row[2].get_ref().clear()
+	for j in 5:await process_frame
+	for i in [0,1,10,30]:
+		for j in i:P07BruteDelayPractice.rage_rule({})
+		for j in 5:await process_frame
+		print("rage calls=",i," objects=",Performance.get_monitor(Performance.OBJECT_COUNT)," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+	quit()

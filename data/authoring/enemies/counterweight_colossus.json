@@ -1,0 +1,33 @@
+{
+  "id": "counterweight_colossus",
+  "display_name": "秤砣巨像",
+  "display_names": {
+    "en": "Counterweight Colossus"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 635,
+    "block": 2.86
+  },
+  "signature": [
+    "counterweight_maul"
+  ],
+  "item_tags": [
+    "heavy"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "construct",
+  "bagless": true,
+  "signature_only": true
+}

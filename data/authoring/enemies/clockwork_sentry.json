@@ -8,9 +8,10 @@
     "clockwork"
   ],
   "base_stats": {
-    "max_hp": 105,
+    "max_hp": 125,
     "block": 2
   },
+  "damage_scale": 1.2,
   "signature": [
     "gear_arm",
     "brass_plating"
@@ -30,10 +31,12 @@
   "species": "construct",
   "bagless": true,
   "immune_buffs": [
-    "bleed",
-    "poison",
     "fungal_blood",
     "scorched_blood"
+  ],
+  "halved_buffs": [
+    "bleed",
+    "poison"
   ],
   "loot_filler": [
     "brass_gear"

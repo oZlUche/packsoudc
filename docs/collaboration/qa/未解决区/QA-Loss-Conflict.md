@@ -1,3 +1,3 @@
-# QA-Loss-Conflict 已复测
+# QA-Loss-Conflict · 遗失归属冲突时的原件保护
 
-[历史记录与结论](../已复测/QA-Loss-Conflict.md) · [复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md)
+[两轮已复测记录](../已复测/QA-Loss-Conflict.md) · [独立复测记录](../../../reports/testing/2026-12-15-qa-parcel-boundaries.md)

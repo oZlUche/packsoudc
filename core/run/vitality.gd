@@ -18,6 +18,11 @@
 class_name Vitality
 extends RefCounted
 
+## 只通知实扣，不含上限截断。
+signal spent_actual(delta: int, reason: StringName)
+## TECH-TREE-02：余粮抵掉了 [param amount] 点
+signal covered(amount: int, reason: StringName)
+
 ## 体力变动时发出。[param delta] 是**实际**变化量，可能小于请求量 ——
 ## 「这一下该扣 3 点」和「实际扣掉了 1 点（只剩 1 点了）」是两回事，
 ## 监听者（结算界面、日志）关心的通常是后者。
@@ -33,6 +38,10 @@ const PLACEHOLDER_MAX := 5
 
 var current: int = 0
 var maximum: int = 0
+## TECH-TREE-02：还能抵掉几点扣的体力（余粮留下的）
+var cover: int = 0
+## 自己押上、付出去的体力不抵：付的人要按实扣算账
+const CHOSEN: Array[StringName] = [&"bet", &"sacrifice", &"smite", BrutusPayment.REASON]
 
 
 func _init(p_max: int = PLACEHOLDER_MAX, p_current: int = -1) -> void:
@@ -63,11 +72,18 @@ func ratio() -> float:
 func change(delta: int, reason: StringName = &"") -> int:
 	if delta == 0 or maximum <= 0:
 		return 0
+	if delta < 0 and cover > 0 and not CHOSEN.has(reason):
+		var saved := mini(cover, -delta)
+		cover -= saved
+		delta += saved
+		covered.emit(saved, reason)
 	var before := current
 	current = clampi(current + delta, 0, maximum)
 	var actual := current - before
 	if actual == 0:
 		return 0
+	if actual < 0:
+		spent_actual.emit(actual, reason)
 	changed.emit(current, maximum, actual, reason)
 	return actual
 
@@ -102,9 +118,14 @@ func set_max(new_max: int, reason: StringName = &"max_changed", fill: bool = tru
 
 #region 存档
 func to_dict() -> Dictionary:
-	return {"current": current, "max": maximum}
+	var out := {"current": current, "max": maximum}
+	if cover > 0:
+		out["cover"] = cover
+	return out
 
 
 static func from_dict(d: Dictionary) -> Vitality:
-	return Vitality.new(int(d.get("max", PLACEHOLDER_MAX)), int(d.get("current", -1)))
+	var v := Vitality.new(int(d.get("max", PLACEHOLDER_MAX)), int(d.get("current", -1)))
+	v.cover = maxi(0, int(d.get("cover", 0)))
+	return v
 #endregion

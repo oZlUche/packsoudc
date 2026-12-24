@@ -1,9 +1,9 @@
 {
   "id": "prologue_bag",
   "steps": [
-    {"target": "board", "text": "先把包放到棋盘上。只有包覆盖的格子才能放道具。", "texts": {"en": "Place a bag on the Board first. Items only fit in cells covered by a bag."}},
+    {"target": "board", "text": "棋盘上浅色的那几块是包。道具只能放进包里的格子。", "texts": {"en": "The light patches on the Board are your bags. Items only fit in their cells."}},
     {"target": "board", "text": "拿起道具后，按 [key=rotate_ccw] 逆时针旋转，按 [key=rotate_cw] 顺时针旋转。点右键放回原处。", "texts": {"en": "While holding an item, press [key=rotate_ccw] to turn it counterclockwise or [key=rotate_cw] to turn it clockwise. Right-click to put it back."}},
     {"target": "board", "text": "双击道具，在棋盘和地上之间移动。把道具拖出棋盘也能放到地上。", "texts": {"en": "Double-click an item to move it between the Board and the Ground. Drag it off the Board to drop it."}},
-    {"target": "strip_stamina", "text": "底下三枚火漆签显示耐力档、预估输出和负重。序章里不用担心负重。", "texts": {"en": "The wax seals below show your Stamina band, estimated damage and Load. You can ignore weight limits during the prologue."}}
+    {"target": "strips", "text": "底下三枚火漆签显示耐力档、预估输出和负重。序章里不用担心负重。", "texts": {"en": "The wax seals below show your Stamina rating, estimated damage and Load. You can ignore weight limits during the prologue."}}
   ]
 }

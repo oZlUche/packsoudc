@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_iqiof"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_rule.gd" id="2_31pjv"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_5mf40"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_ejj40"]
+
+[sub_resource type="Resource" id="Resource_7j4ey"]
+script = ExtResource("2_31pjv")
+rule = "waymark"
+
+[sub_resource type="Resource" id="Resource_wh1bh"]
+script = ExtResource("4_ejj40")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_13qlp"]
+script = ExtResource("4_ejj40")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_l5srx"]
+script = ExtResource("4_ejj40")
+insight = 2
+
+[resource]
+script = ExtResource("3_5mf40")
+id = &"waymark"
+display_name = "路标拓印"
+display_names = {
+"en": "Waymark Rubbings"
+}
+requires = Array[StringName]([&"scouting"])
+lift = 1
+description = "在岔路上留个标记，回来时就知道离开以后哪里变了。"
+descriptions = {
+"en": "Leave a mark at a fork and learn what changed when you return."
+}
+tree = &"mechanism"
+effect = SubResource("Resource_7j4ey")
+tiers = Array[ExtResource("4_ejj40")]([SubResource("Resource_wh1bh"), SubResource("Resource_13qlp"), SubResource("Resource_l5srx")])

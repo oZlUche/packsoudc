@@ -34,7 +34,7 @@ static func run_content(t: TestCase) -> void:
 	var total := 0
 	for c in Commissions.of_faction(&"growers"):
 		total += Commissions.reputation_of(c)
-	t.eq(total, 25, "到 25")
+	t.eq(total, 30, "到 25，NOTE-04《夜里才有的》再加 5")
 	t.eq(String(Commissions.def(&"growers_permit").stages[0].params.get("crop", "")), "bitter_leaf", "许可单：苦叶草")
 	t.eq(Commissions.validate_all(Commissions.defs(), Commissions.factions()), [] as Array[String], "前置、阵营查得过")
 
@@ -68,6 +68,7 @@ static func run_cycle(t: TestCase) -> void:
 	var got := f.harvest_crop(0)
 	t.eq([String(got["why"]), int(got["items"])], ["", 2], "两株各收一件")
 	t.eq(_count(f.meta, &"rope_coil"), 2, "仓库里两卷麻绳")
+	t.eq(f.meta.yard.harvests, 1, "YARD-01：一片收一次记一次")
 	t.check(f.meta.nursery.is_empty(0), "地空了")
 	f.claim_commission(&"growers_first_harvest")
 	t.check(f.meta.commissions.is_done(&"growers_first_harvest"), "《收获》办成")
@@ -192,7 +193,7 @@ static func frame_page(t: TestCase, root: Window) -> void:
 		t.check(why_l.text.contains("干草药束"), "写明缺哪样：%s" % why_l.text)
 	t.eq(Bare.audit(p, "nursery342"), [] as Array[String], "字不裸")
 	p.harvest(0)
-	t.check(not mark.visible, "收了：标记没了")
+	t.check(not (tab.get_node("RipeMark") as Control).visible, "收了：小图摘掉")
 	s.queue_free()
 	W178._cleanup()
 

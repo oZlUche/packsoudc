@@ -1,0 +1,251 @@
+===== v2282/check295.gd
+extends SceneTree
+const SCENE="res://ui/map_editor/map_editor.tscn"
+func _initialize():call_deferred("probe")
+func click(ed,label):
+	for b in ed.find_children("*","Button",true,false):
+		if b.text==label:
+			print("click=",label," disabled=",b.disabled)
+			if not b.disabled:b.pressed.emit()
+			return
+	print("missing=",label)
+func coord(g,id):
+	var p=g.get_node(id).layout
+	return "%d,%d"%[p.row,p.col]
+func summary(g):
+	if g==null:return []
+	var pts=[]
+	var edges=[]
+	var spawn=[]
+	for id in g.node_ids():
+		var n=g.get_node(id)
+		pts.append([coord(g,id),n.type,n.danger])
+		if id in g.entry_ids:spawn.append(coord(g,id))
+	for e in g.edges:
+		var pair=[coord(g,e.from_id),coord(g,e.to_id)]
+		pair.sort()
+		edges.append(str(pair))
+	edges.sort()
+	return [pts,edges,spawn]
+func probe():
+	var source=FileAccess.get_file_as_string(GridScriptGenerator.DEFAULT_MAP)
+	var small="[map]\nA\n|\nV\n|\nB\n"
+	for key in ["normal","vertical","type","spawn","nodanger","badlink"]:
+		var ed=load(SCENE).instantiate()
+		root.add_child(ed)
+		ed.use_generator(&"grid_script")
+		var input=source
+		if key=="unknown":input=source.replace("A-V-Q.","A-V-Q@")
+		if key=="broken":input=source+"\n[links]\n0,0~\n"
+		if key in ["vertical","spawn","nodanger"]:input=small
+		if key=="type":input=small
+		if key=="badnode":input=source.replace("A-V-Q.","A-V-@.")
+		if key=="badlink":input=small+"\n[links]\n0,0~2,0\n0,0~\n"
+		ed.config().text=input
+		print("case=",key)
+		click(ed,"生成")
+		print("status=",ed._status.text," last=",MapGridText.last_error)
+		var g=ed.graph()
+		if g==null:ed.free();continue
+		var ids=g.node_ids()
+		if key=="vertical":print("edge=",ed.toggle_edge(ids[0],ids[2]))
+		if key=="spawn":ed.toggle_entry(ids[0]);ed.toggle_entry(ids[1])
+		if key=="type":
+			ed.toggle_entry(ids[0])
+			ed.toggle_entry(ids[1])
+			ed.set_node_type(ids[1],&"search")
+		var orig=summary(g)
+		print("graph=",orig[0].size(),"/",orig[1].size()," entries=",orig[2]," blocking=",ed.validation().blocking.failures)
+		var tag="qa295_"+key+"_"+str(OS.get_process_id())
+		if FileAccess.file_exists(MapPreset.path_for(tag)):quit(6);return
+		ed._name_edit.text=tag
+		click(ed,"保存")
+		print("save=",ed._status.text)
+		var out=MapGridText.render(g)
+		print("unchanged=",summary(g)==orig," error=",MapGridText.render_error," length=",out.length())
+		var back=summary(MapGridText.parse(out)) if out!="" else []
+		print("text_same=",input==out," same_graph=",orig==back," last=",MapGridText.last_error)
+		if key in ["vertical","type","badlink"]:print("before=",orig," rendered=",out.replace("\n","/")," after=",back)
+		ed.free()
+		var fresh=load(SCENE).instantiate()
+		root.add_child(fresh)
+		for j in fresh._preset_pick.item_count:
+			if fresh._preset_pick.get_item_text(j)==tag:
+				fresh._preset_pick.select(j)
+				click(fresh,"载入")
+				print("reopen=",fresh._status.text," equal=",summary(fresh.graph())==orig)
+		fresh.free()
+	quit()
+===== fixmap.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+case=normal
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；71 个点、74 条路 last=
+graph=71/74 entries=["0,0", "0,6", "0,14", "0,26"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_normal_146805.json
+unchanged=true error= length=952
+text_same=true same_graph=true last=
+click=载入 disabled=false
+reopen=已载入 qa295_normal_146805 equal=true
+case=vertical
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+edge=true
+graph=3/3 entries=["0,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_vertical_146805.json
+unchanged=true error= length=53
+text_same=false same_graph=true last=
+before=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]] rendered=[map]/A/|/V/|/B//[danger]/./././././/[links]/0,0~2,0/ after=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]]
+click=载入 disabled=false
+reopen=已载入 qa295_vertical_146805 equal=true
+case=type
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+graph=3/2 entries=["1,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_type_146805.json
+unchanged=true error=出生点 (1,0) 用网格文本表示不了（读回会变成 (0,0)） length=0
+text_same=false same_graph=false last=
+before=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"1,0\", \"2,0\"]"], ["1,0"]] rendered= after=[]
+click=载入 disabled=false
+reopen=已载入 qa295_type_146805 equal=true
+case=spawn
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+graph=3/2 entries=["1,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_spawn_146805.json
+unchanged=true error= length=36
+text_same=false same_graph=true last=
+click=载入 disabled=false
+reopen=已载入 qa295_spawn_146805 equal=true
+case=nodanger
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+graph=3/2 entries=["0,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_nodanger_146805.json
+unchanged=true error= length=36
+text_same=false same_graph=true last=
+click=载入 disabled=false
+reopen=已载入 qa295_nodanger_146805 equal=true
+case=badlink
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、3 条路 last=
+graph=3/3 entries=["0,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_badlink_146805.json
+unchanged=true error= length=53
+text_same=false same_graph=true last=
+before=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]] rendered=[map]/A/|/V/|/B//[danger]/./././././/[links]/0,0~2,0/ after=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]]
+click=载入 disabled=false
+reopen=已载入 qa295_badlink_146805 equal=true
+exit=0
+===== mapunit.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_map_text_295、test_map_grid_text、test_map_editor」的套件：2 个
+最慢套件（仅计方法执行时间）
+  3759.6 ms  107 项  res://tests/authoring/test_map_editor.gd
+  21.7 ms  39 项  res://tests/map/test_qa_map_text_295.gd
+跳过 0，未覆盖 1
+  未覆盖 [] 过滤词未命中「test_map_grid_text」
+
+======================================================
+失败  0 / 146 项断言未通过，另有 1 项未覆盖
+------------------------------------------------------
+======================================================
+exit=1
+===== mapextra.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_map_grid_text」的套件：1 个
+ERROR: MapGenerator: 种子 1 连试 1 次都没生成出合法地图，返回 null。
+各条规则失败次数：build × 1
+最后一次：
+✗ [build] 读不到网格脚本：res://no/such/map.txt
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] generate (res://core/map/map_generator.gd:77)
+       [1] run_bad_input (res://tests/map/test_map_grid_text.gd:148)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  393.5 ms  96 项  res://tests/map/test_map_grid_text.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  96 项断言，1 个套件，耗时 832 ms
+======================================================
+exit=0
+===== map69.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+case=normal
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；71 个点、74 条路 last=
+graph=71/74 entries=["0,0", "0,6", "0,14", "0,26"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_normal_147349.json
+unchanged=true error= length=952
+text_same=true same_graph=true last=
+click=载入 disabled=false
+reopen=已载入 qa295_normal_147349 equal=true
+case=vertical
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+edge=true
+graph=3/3 entries=["0,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_vertical_147349.json
+unchanged=true error= length=53
+text_same=false same_graph=true last=
+before=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]] rendered=[map]/A/|/V/|/B//[danger]/./././././/[links]/0,0~2,0/ after=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]]
+click=载入 disabled=false
+reopen=已载入 qa295_vertical_147349 equal=true
+case=type
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+graph=3/2 entries=["1,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_type_147349.json
+unchanged=true error=出生点 (1,0) 用网格文本表示不了（读回会变成 (0,0)） length=0
+text_same=false same_graph=false last=
+before=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"1,0\", \"2,0\"]"], ["1,0"]] rendered= after=[]
+click=载入 disabled=false
+reopen=已载入 qa295_type_147349 equal=true
+case=spawn
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+graph=3/2 entries=["1,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_spawn_147349.json
+unchanged=true error= length=36
+text_same=false same_graph=true last=
+click=载入 disabled=false
+reopen=已载入 qa295_spawn_147349 equal=true
+case=nodanger
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、2 条路 last=
+graph=3/2 entries=["0,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_nodanger_147349.json
+unchanged=true error= length=36
+text_same=false same_graph=true last=
+click=载入 disabled=false
+reopen=已载入 qa295_nodanger_147349 equal=true
+case=badlink
+click=生成 disabled=false
+status=种子 1，第 1 次尝试生成成功；3 个点、3 条路 last=
+graph=3/3 entries=["0,0"] blocking=[]
+click=保存 disabled=false
+save=已存到 res://data/maps/qa295_badlink_147349.json
+unchanged=true error= length=53
+text_same=false same_graph=true last=
+before=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]] rendered=[map]/A/|/V/|/B//[danger]/./././././/[links]/0,0~2,0/ after=[[["0,0", &"battle", 0], ["1,0", &"search", 0], ["2,0", &"core", 0]], ["[\"0,0\", \"1,0\"]", "[\"0,0\", \"2,0\"]", "[\"1,0\", \"2,0\"]"], ["0,0"]]
+click=载入 disabled=false
+reopen=已载入 qa295_badlink_147349 equal=true
+exit=0

@@ -20,7 +20,9 @@ bullion_deep = {
 "gold_nugget": 1,
 "silver_ingot_large": 1
 }
+bullion_premium = 1.12
 belt_stock = {
 "aid_pack": 1,
+"earth_camp": 1,
 "smoke_bomb": 1
 }

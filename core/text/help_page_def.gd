@@ -7,11 +7,18 @@ class_name HelpPageDef
 extends Resource
 
 ## 分类（目录里的分组），先后即目录顺序
-const CATEGORIES := ["flow", "bag", "combat", "faith", "map", "meta"]
+const CATEGORIES := ["map", "combat", "bag", "meta", "faith"]
 ## 分类给人看的名字
 const CATEGORY_NAMES := {
-	"flow": {"zh": "流程", "en": "Flow"}, "bag": {"zh": "背包", "en": "Inventory"}, "combat": {"zh": "战斗规则", "en": "Combat"},
-	"faith": {"zh": "信仰", "en": "Faith"}, "map": {"zh": "地图", "en": "Map"}, "meta": {"zh": "局外", "en": "Outside the run"},
+	"map": {"zh": "走图", "en": "On the Road"}, "combat": {"zh": "打架", "en": "Fighting"}, "bag": {"zh": "背包", "en": "Inventory"},
+	"meta": {"zh": "营地", "en": "Camp"}, "faith": {"zh": "人和阵营", "en": "People and Factions"},
+}
+## CODEX-03：一类太长时再分的小组，先后即目录顺序；没列的分类不分组
+const GROUPS := {"map": ["map_way", "map_place", "map_start"], "combat": ["combat_rule", "combat_foe", "combat_play"]}
+const GROUP_NAMES := {
+	"map_way": {"zh": "赶路和撤离", "en": "Travel and Extraction"}, "map_place": {"zh": "路上的地点", "en": "Places on the Map"},
+	"map_start": {"zh": "出发以前", "en": "Before You Leave"},
+	"combat_rule": {"zh": "规则", "en": "Rules"}, "combat_foe": {"zh": "对手和场地", "en": "Foes and Ground"}, "combat_play": {"zh": "特别的打法", "en": "Other Ways to Fight"},
 }
 
 @export var id: StringName = &""
@@ -20,7 +27,9 @@ const CATEGORY_NAMES := {
 ## 别的语言的标题，`{"en": "..."}`
 @export var display_names: Dictionary = {}
 ## 分类：[constant CATEGORIES] 之一
-@export var category: StringName = &"flow"
+@export var category: StringName = &"map"
+## 分类里的小组：[constant GROUPS] 之一；空 = 不进小组，排在这一类最前
+@export var group: StringName = &""
 ## 分类里的先后（小的在前）
 @export var order: int = 0
 ## 正文（多行；占位符与样式码照用，不写阿拉伯数字 —— 数从定义里读）
@@ -33,6 +42,14 @@ const CATEGORY_NAMES := {
 @export var see_items: Array[StringName] = []
 ## 377：这一页讲的是神、祭坛 —— 万神院到营地之前百科不列（[method GameFlow.visible_help_pages]）
 @export var needs_faith: bool = false
+## CHAIN-02：立过这面局外旗标才列出（空 = 一直在）
+@export var needs_flag: StringName = &""
+## CODEX-01：在哪遇到（一两句，规则同正文）。写了的接在正文后面
+@export_multiline var where: String = ""
+## 别的语言的「在哪遇到」
+@export var wheres: Dictionary = {}
+## CODEX-01：这一页讲的东西玩家遇到过才给看正文，之前只有名字和 [member where]。[constant CodexMet.ALL] 之一；空 = 一直能看
+@export var met: StringName = &""
 ## 377：页头的截图（名字；图在 [constant SHOT_DIR]`<语言>/<名字>.png`，中英各一套，`tools/help_shots.gd` 出）
 @export var shots: Array[String] = []
 
@@ -70,7 +87,7 @@ static func image_path(img: String, lang: String = "", exists: Callable = Callab
 	return p if has else "%szh/%s.png" % [SHOT_DIR, img]
 
 
-## 把 `{img:名字}` 换成 BBCode 的图（宽 [param width]，高按比例）。找不到的图整行去掉，不给玩家看记号
+## 把 `{img:名字}` 换成 BBCode 的图（宽 [param width]，高按比例；图本来就窄的照原宽，不拉大）。找不到的图整行去掉，不给玩家看记号
 static func expand_images(bbcode: String, width: int, lang: String = "") -> String:
 	var re := TextTemplate.cached_regex(IMG_PATTERN)
 	var out := ""
@@ -79,7 +96,7 @@ static func expand_images(bbcode: String, width: int, lang: String = "") -> Stri
 		out += bbcode.substr(at, m.get_start() - at)
 		var p := image_path(m.get_string(1), lang)
 		if ResourceLoader.exists(p):
-			out += "[img width=%d]%s[/img]" % [width, p]
+			out += "[img width=%d]%s[/img]" % [mini(width, (load(p) as Texture2D).get_width()), p]
 		at = m.get_end()
 	return out + bbcode.substr(at)
 
@@ -104,6 +121,11 @@ func text_for(lang: String = "") -> String:
 	var l := lang if lang != "" else UiText.lang
 	var v := String(texts.get(l, ""))
 	return v if v != "" else text
+
+
+func where_for(lang: String = "") -> String:
+	var v := String(wheres.get(lang if lang != "" else UiText.lang, ""))
+	return v if v != "" else where
 
 
 ## 分类在当前语言下的名字

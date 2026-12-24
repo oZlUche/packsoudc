@@ -19,6 +19,23 @@
       "effect": "finale"
     },
     {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "标本研究",
+        "names": {
+          "en": "Specimen Study"
+        },
+        "text": "借一只占 {cells} 格的封盒。途中得到的火焰、冰霜或闪电晶石能封进 {count} 枚，带出去后留着它，或换成另一系的晶石。",
+        "texts": {
+          "en": "Borrow a {cells}-cell case. Seal {count} lesser fire, frost or lightning crystal found on the run, then extract to keep it or swap its element."
+        }
+      }
+    },
+    {
       "id": "alchemy",
       "rep": 50,
       "kind": "open",
@@ -26,11 +43,36 @@
       "value": "society_alchemy"
     },
     {
+      "id": "array_bench",
+      "rep": 50,
+      "kind": "open",
+      "effect": "array_bench"
+    },
+    {
+      "id": "alchemy_loss_75",
+      "rep": 75,
+      "kind": "boost",
+      "effect": "alchemy_loss",
+      "value": 0.33
+    },
+    {
+      "id": "bell_room",
+      "rep": 75,
+      "kind": "open",
+      "effect": "bell_room"
+    },
+    {
       "id": "alchemy_loss",
       "rep": 100,
       "kind": "boost",
       "effect": "alchemy_loss",
       "value": 0.25
+    },
+    {
+      "id": "twin_trial",
+      "rep": 100,
+      "kind": "open",
+      "effect": "twin_trial"
     }
   ],
   "gift_every": 25,
@@ -64,6 +106,81 @@
       ]
     }
   ],
+  "gift_rows": [
+    {
+      "id": "element_sample",
+      "name": "元素标本",
+      "names": {
+        "en": "Element Sample"
+      },
+      "weights": [
+        50,
+        44,
+        36
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal_low",
+        "ice_crystal_low",
+        "lightning_crystal_low"
+      ]
+    },
+    {
+      "id": "lab_leftovers",
+      "name": "实验室余料",
+      "names": {
+        "en": "Lab Leftovers"
+      },
+      "weights": [
+        45,
+        46,
+        50
+      ],
+      "items": {
+        "prism_crystal": 2,
+        "flint": 4
+      }
+    },
+    {
+      "id": "stable_crystal",
+      "name": "稳定晶体",
+      "names": {
+        "en": "Stable Crystal"
+      },
+      "weights": [
+        5,
+        9,
+        11
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal",
+        "ice_crystal",
+        "lightning_crystal",
+        "quartz_cluster",
+        "raw_amber"
+      ]
+    },
+    {
+      "id": "kept_specimen",
+      "name": "保管样本",
+      "names": {
+        "en": "Kept Specimen"
+      },
+      "weights": [
+        0,
+        1,
+        3
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal_high",
+        "ice_crystal_high",
+        "lightning_crystal_high"
+      ],
+      "extracted": true
+    }
+  ],
   "facilities": {
     "tech": "society_first_survey"
   },
@@ -75,7 +192,21 @@
         "material": "gem"
       },
       "cap": 2,
-      "u": 20,
+      "u": 12,
+      "bands": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          7
+        ]
+      ],
       "name": "收晶石",
       "names": {
         "en": "Crystals Wanted"
@@ -90,7 +221,7 @@
       "params": {
         "type": "search"
       },
-      "u": 15,
+      "u": 7,
       "name": "勘察",
       "names": {
         "en": "Survey"
@@ -106,7 +237,7 @@
         "material": "herb"
       },
       "cap": 2,
-      "u": 8,
+      "u": 10,
       "name": "收草药",
       "names": {
         "en": "Herbs Wanted"
@@ -114,7 +245,48 @@
       "text": "交 {n} 件草药",
       "texts": {
         "en": "Hand in herbs: {n}"
-      }
+      },
+      "bands": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "goal": "carry_kinds",
+      "params": {
+        "ids": [
+          "fire_crystal_low",
+          "fire_crystal",
+          "fire_crystal_high",
+          "ice_crystal_low",
+          "ice_crystal",
+          "ice_crystal_high",
+          "lightning_crystal_low",
+          "lightning_crystal",
+          "lightning_crystal_high"
+        ],
+        "per": "item"
+      },
+      "u": 33,
+      "name": "辨色",
+      "names": {
+        "en": "Reading Hues"
+      },
+      "text": "带出 {n} 枚元素晶石",
+      "texts": {
+        "en": "Bring back {n} elemental crystals"
+      },
+      "fresh": true
     }
   ]
 }

@@ -88,6 +88,10 @@ extends Resource
 @export var hunter_chase_percent: int = 0
 ## 320 A10 安全窗口：猎手离玩家只差开打距离再加这么多步时不多走（0 = 只看开打距离）
 @export var hunter_chase_window: int = 0
+## 466 契约难度：这一局是哪份选择拼出来的（`{选项 id: 级数}`，[method Pact.compose] 填）；旧的整档难度为空
+@export var pact: Dictionary = {}
+## 466：契约总点数（[method Pact.points]）；旧的整档难度为 0
+@export var points: int = 0
 
 
 func run_effects() -> Array[RunEffect]:

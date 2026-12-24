@@ -1,0 +1,6 @@
+QA-Skill-Log r1 · 变异对照（bash tools/test.sh qa_skill_log，HOME=TMPDIR=/tmp/gsl）
+
+修复后                  通过 47 / 47，SCRIPT ERROR 0，非预期 ERROR 0
+old   旧叙述器（main 86f7f1ef0 的 battle_narrator.gd，新文案）  套件编译失败，SCRIPT ERROR 21，非预期 ERROR 1
+no_silent 去掉静默名单           失败 2 / 47（skill_momentum / skill_reset 出行）
+no_slots  去掉占位数比对         失败 4 / 47，非预期 ERROR 3（"not all arguments converted" 重现）

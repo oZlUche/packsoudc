@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_52au7"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_85u6u"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_8muod"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_2e3qf"]
+
+[resource]
+script = ExtResource("4_2e3qf")
+id = &"card_scavenger_eye"
+display_name = "旧货眼光"
+display_names = {
+"en": "Salvager’s Eye"
+}
+tags = Array[StringName]([&"card_scavenger_eye"])

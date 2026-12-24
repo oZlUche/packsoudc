@@ -1,0 +1,78 @@
+{
+  "id": "event_hulk_tables",
+  "title": "钉死的餐桌",
+  "titles": {
+    "en": "The Nailed-Down Tables"
+  },
+  "text": "桌子钉在地板上，椅子全滑到了另一头。桌上的菜也还在，用钉子钉着。",
+  "texts": {
+    "en": "The tables are nailed to the floor. The chairs have all slid to the far end. Dinner is still on the tables, nailed down too."
+  },
+  "options": [
+    {
+      "label": "把钉子起出来（倒计时 −{pass_time_actions}，{item:ship_nail} ×{give_item_count}，{item:smoked_fish} ×{give_item_count}）",
+      "labels": {
+        "en": "Pull the nails (Countdown −{pass_time_actions}, {item:ship_nail} ×{give_item_count}, {item:smoked_fish} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "ship_nail",
+          "count": 5
+        },
+        {
+          "type": "give_item",
+          "item": "smoked_fish",
+          "count": 5
+        },
+        {
+          "type": "say",
+          "text": "钉子一根根起出来，菜跟着滑走了。",
+          "texts": {
+            "en": "The nails come out one by one. The dinner slides off after the chairs."
+          }
+        }
+      ]
+    },
+    {
+      "label": "连桌布一起掀了（体力 −{spend_vitality_amount}，{item:linen_bolt} ×{give_item_count}，+{change_money_amount}）",
+      "labels": {
+        "en": "Rip the tablecloth off (Vitality −{spend_vitality_amount}, {item:linen_bolt} ×{give_item_count}, +{change_money_amount})"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "give_item",
+          "item": "linen_bolt"
+        },
+        {
+          "type": "change_money",
+          "amount": 55
+        },
+        {
+          "type": "say",
+          "text": "桌布底下压着饭钱。看来没有人来收。",
+          "texts": {
+            "en": "The dinner money was tucked under the cloth. No one ever came to collect."
+          }
+        }
+      ]
+    },
+    {
+      "label": "把椅子扶回来，离开",
+      "labels": {
+        "en": "Set the chairs back up and leave"
+      }
+    }
+  ]
+}

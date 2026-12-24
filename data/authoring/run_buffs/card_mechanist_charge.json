@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_charge",
+  "display_name": "蓄力",
+  "display_names": {
+    "en": "Wind Up"
+  },
+  "tags": [
+    "card_mechanist_charge"
+  ]
+}

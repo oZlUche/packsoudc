@@ -1,0 +1,67 @@
+# 起点 0c8123e0a（#1838 collab/mod-10-settle-r1）+ 代码 6436ef0c8，Godot 4.7.1 headless，HOME=TMPDIR 独立目录；只写 user://test_qa364、user://synthetic364
+
+## 新测试 tests/battle/test_qa_mod364_archive.gd（修复后）
+通过  109 项断言，1 个套件
+（排序键、三场留二、同秒十场先留十再清至一、逐场留一、混放笔记、单独同名文本、模拟命名、同名目录、写入失败不挤掉上一份、目录位置被文件占、默认 200 上限前后）
+
+## 变异：选名与保留撤回原版（archives = 原 stems 字母序）
+失败  45 / 109（排序键、十场留第 10 场、逐场第 3–10 场、笔记被删、同名文本被覆盖、模拟文本被删、同名目录不避开）
+## 说明：写入失败不挤掉上一份由「缺件不算场次」保证；在写入端另加「失败不清理」的分支经变异无法区分，未保留，BattleTraceWriter 未改
+
+## 相关套件 bash tools/test.sh --related qa_mod364_archive director_covers_236 dev_gate_186 balance_242 battle_trace assumptions_245
+通过  578 项断言，6 个套件；SCRIPT ERROR 0；EXIT=0
+## 静态警告（收集器等待改 25 秒的临时副本）
+共 0 条（新测试一处整数除法已改）
+
+## 检验线原探针 arch364.gd（2026-12-19-qa-archive-calibration/archive.txt，未改，临时放根目录，不提交；路径前缀 user://synthetic364/ 已删）
+test=notes
+before=notes/0000_notes.txt 3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=1 returned=notes/20261219-010257_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+after1=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=2 returned=notes/20261219-010257_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+after2=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+files=["0000_notes.txt", "20261219-010257_7_n1_free_mode_raider-2.jsonl", "20261219-010257_7_n1_free_mode_raider-2.replay.json", "20261219-010257_7_n1_free_mode_raider-2.txt", "20261219-010257_7_n1_free_mode_raider.jsonl", "20261219-010257_7_n1_free_mode_raider.replay.json", "20261219-010257_7_n1_free_mode_raider.txt"] kept=[20000, 10000]
+test=clash
+before=clash/20261219-010257_7_n1_free_mode_raider.txt 3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=1 returned=clash/20261219-010257_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+after1=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=2 returned=clash/20261219-010257_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+after2=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+files=["20261219-010257_7_n1_free_mode_raider-2.jsonl", "20261219-010257_7_n1_free_mode_raider-2.replay.json", "20261219-010257_7_n1_free_mode_raider-2.txt", "20261219-010257_7_n1_free_mode_raider-3.jsonl", "20261219-010257_7_n1_free_mode_raider-3.replay.json", "20261219-010257_7_n1_free_mode_raider-3.txt", "20261219-010257_7_n1_free_mode_raider.txt"] kept=[20000, 10000]
+test=three
+n=1 returned=three/20261219-010257_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=three/20261219-010257_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=three/20261219-010257_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+files=["20261219-010257_7_n1_free_mode_raider-2.jsonl", "20261219-010257_7_n1_free_mode_raider-2.replay.json", "20261219-010257_7_n1_free_mode_raider-2.txt", "20261219-010257_7_n1_free_mode_raider-3.jsonl", "20261219-010257_7_n1_free_mode_raider-3.replay.json", "20261219-010257_7_n1_free_mode_raider-3.txt"] kept=[30000, 20000]
+test=ten
+n=1 returned=ten/20261219-010257_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=ten/20261219-010257_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=ten/20261219-010257_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+n=4 returned=ten/20261219-010257_7_n1_free_mode_raider-4 callback=1 stored=[true, true, true]
+n=5 returned=ten/20261219-010257_7_n1_free_mode_raider-5 callback=1 stored=[true, true, true]
+n=6 returned=ten/20261219-010257_7_n1_free_mode_raider-6 callback=1 stored=[true, true, true]
+n=7 returned=ten/20261219-010257_7_n1_free_mode_raider-7 callback=1 stored=[true, true, true]
+n=8 returned=ten/20261219-010257_7_n1_free_mode_raider-8 callback=1 stored=[true, true, true]
+n=9 returned=ten/20261219-010257_7_n1_free_mode_raider-9 callback=1 stored=[true, true, true]
+n=10 returned=ten/20261219-010257_7_n1_free_mode_raider-10 callback=1 stored=[true, true, true]
+pruned=9
+files=["20261219-010257_7_n1_free_mode_raider-10.jsonl", "20261219-010257_7_n1_free_mode_raider-10.replay.json", "20261219-010257_7_n1_free_mode_raider-10.txt"] kept=[100000]
+test=every
+n=1 returned=every/20261219-010257_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=every/20261219-010257_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=every/20261219-010257_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+n=4 returned=every/20261219-010257_7_n1_free_mode_raider-4 callback=1 stored=[true, true, true]
+n=5 returned=every/20261219-010257_7_n1_free_mode_raider-5 callback=1 stored=[true, true, true]
+n=6 returned=every/20261219-010257_7_n1_free_mode_raider-6 callback=1 stored=[true, true, true]
+n=7 returned=every/20261219-010257_7_n1_free_mode_raider-7 callback=1 stored=[true, true, true]
+n=8 returned=every/20261219-010257_7_n1_free_mode_raider-8 callback=1 stored=[true, true, true]
+n=9 returned=every/20261219-010257_7_n1_free_mode_raider-9 callback=1 stored=[true, true, true]
+n=10 returned=every/20261219-010257_7_n1_free_mode_raider-10 callback=1 stored=[true, true, true]
+files=["20261219-010257_7_n1_free_mode_raider-10.jsonl", "20261219-010257_7_n1_free_mode_raider-10.replay.json", "20261219-010257_7_n1_free_mode_raider-10.txt"] kept=[100000]
+test=fake
+pruned=0
+files=["stamp-10.txt", "stamp-2.txt", "stamp-3.txt", "stamp-4.txt", "stamp-5.txt", "stamp-6.txt", "stamp-7.txt", "stamp-8.txt", "stamp-9.txt", "stamp.txt"] kept=[]
+test=obstruct
+n=1 returned=obstruct/file/20261219-010257_7_n1_free_mode_raider callback=0 stored=[false, false, false]
+file=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+files=["file"] kept=[]

@@ -1,0 +1,160 @@
+## clock.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+case zh dot 已揭晓 4 / 4 / 原样（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方只受持续伤害：还没自主出手 / 2.4 秒 自主命中：敌方还没出手，乘机 +8 / 4.5 秒 自主命中：乘机已用过，+0 / 首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 乘机加伤：+8 / +0，合计 +8 / 你的选择（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方只受持续伤害：还没自主出手 / 2.4 秒 自主命中：敌方还没出手，乘机 +8 / 4.5 秒 自主命中：乘机已用过，+0 / 首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 乘机加伤：+8 / +0，合计 +8 / 两栏对照：偷袭少削 0 生命 · 首动差多 0.0 秒 · 乘机多 0 / 对照（不判题）：原样 乘机 +8；你的 乘机 +8。
+case zh main 已揭晓 4 / 4 / 原样（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方出手：抽样 99 没闪过 / 2.4 秒 自主命中：敌方已出手，乘机 +4 / 4.5 秒 自主命中：乘机已用过，+0 / 首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 乘机加伤：+4 / +0，合计 +4 / 你的选择（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方出手：抽样 99 没闪过 / 2.4 秒 自主命中：敌方已出手，乘机 +4 / 4.5 秒 自主命中：乘机已用过，+0 / 首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 乘机加伤：+4 / +0，合计 +4 / 两栏对照：偷袭少削 0 生命 · 首动差多 0.0 秒 · 乘机多 0
+case en dot Shown 4 / 4 / Original (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s the foe only takes damage over time: no act of its own yet / 2.4 s own hit: the foe has not acted, Wait +8 / 4.5 s own hit: Wait already used, +0 / First acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Wait extra: +8 / +0, +8 in all / Your pick (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s the foe only takes damage over time: no act of its own yet / 2.4 s own hit: the foe has not acted, Wait +8 / 4.5 s own hit: Wait already used, +0 / First acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Wait extra: +8 / +0, +8 in all / Side by side: the ambush cuts 0 less · 0.0 s more lead · Wait 0 more / Compared (no verdict): original Wait +8; yours Wait +8.
+case en main Shown 4 / 4 / Original (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s foe acts: roll 99, not dodged / 2.4 s own hit: the foe has acted, Wait +4 / 4.5 s own hit: Wait already used, +0 / First acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Wait extra: +4 / +0, +4 in all / Your pick (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s foe acts: roll 99, not dodged / 2.4 s own hit: the foe has acted, Wait +4 / 4.5 s own hit: Wait already used, +0 / First acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Wait extra: +4 / +0, +4 in all / Side by side: the ambush cuts 0 less · 0.0 s more lead · Wait 0 more
+exit=0
+## gui1766.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  undo and hint off; focus on [Confirm spot]
+   ok  arrow keys walk the pointer and the focus together: (3,3) (2,3) (1,3) (0,3) (0,2)
+   ok  left at the edge: the pointer and the focus stay on (0,2)
+   ok  a click points at (0,1) and the keyboard focus follows to the same cell
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+exit=0
+## imp1758.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1760.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1766.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## ledger.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+open (1180, 740) det=1.0
+   ok  focus on the first card
+key ui_accept size=(1180, 740) det=1.0 focus=keep
+after rest
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+   ok  tidied: hand 2 open, free escape closed
+   ok  closed: the opener has its focus back
+open (1180, 740) det=1.0
+key ui_cancel size=(1180, 740) det=1.0 focus=keep
+after
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+exit=0
+## physical.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+layout root=(1280, 1000) rect=[P: (0.0, 0.0), S: (1600.0, 1250.0)] child=(1180, 740) matrix=[X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]
+   ok  undo and hint off; focus on [Confirm spot]
+key ui_down child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_up child=(1180, 740) determinant=1.0
+   ok  arrow keys walk the pointer and the focus together: (3,3) (2,3) (1,3) (0,3) (0,2)
+key ui_left child=(1180, 740) determinant=1.0
+   ok  left at the edge: the pointer and the focus stay on (0,2)
+key ui_focus_next child=(1180, 740) determinant=1.0
+   ok  a click points at (0,1) and the keyboard focus follows to the same cell
+key ui_cancel child=(1180, 740) determinant=1.0
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+exit=0
+shots1758/endot.png 4d615748bef584b4218515762501d84fb25250c9579ed5da3ead4e80a33c94f1
+shots1758/enmain.png f104f4b30a7ee717d998e9bd609c014986487884fe62e2630b211178652c3f0d
+shots1758/zhdot.png 17e68047734d9f55ed94cc200f9cf0004c2ec7c5c2b17911a78148e6390df666
+shots1758/zhmain.png 8268a54367e4696c4304f5b20ef12675bc068a710a8d8c24787a89594dc58515
+shots1766/p07_t12_en_large_1280x1000_01_start.png 30311db8bbd3f2301b6ff6014320897e45865e4bd9679b85db9418fc8f2b2248
+shots1766/p07_t12_en_large_1280x1000_02_try.png 9c9d6c99c765fdab956f4210e8d15afc2321ef6aef78a1e7ac8130cb08818551
+shots1766/p07_t12_en_large_1280x1000_03_keys_to_0_2.png da006e3661b3318a3877067fa9d1243b9e5ae074ca1b06c11e6f68e5e36e0f89
+shots1766/p07_t12_en_large_1280x1000_04_edge.png c0324d4073a3cdb2f356159cbc046aadf57bbc8dd815c3db8990ac7134b7b977
+shots1766/p07_t12_en_large_1280x1000_05_confirm_0_2.png b6ddecd7ddcd8f60b03d05a8ae408b2122af67b069902dcd731846e90e54e243
+shots1766/p07_t12_en_large_1280x1000_06_mouse_0_1.png e09aa128136728874c4ab5807b5d6920bd515bf89baaf04d9884c87dfd2db39d
+shots1766/p07_t12_en_large_1280x1000_07_confirm_0_1.png 78e37e91a11c12cafdc0ac754181d963936727654246745d8fec50c88f9cddd2
+shots1766/p07_t12_en_large_1280x1000_08_taken.png 44ed2b2441aa60a8b350b7e2f711b0695ea2cc334b9db42aadc73337f748d54b
+shots1766/p07_t12_en_large_1280x1000_09_hint_refused.png bfd6412a372609f75a390719d3a3d40eb4a2a42faf4c4b3c2d236e241046e0ba
+shots1766/p07_t12_en_large_1280x1000_10_undo_1.png 697f109c8a7b2bbe8e319a5c03df75850dff317b32f115bf9ad95ecbd8805eb5
+shots1766/p07_t12_en_large_1280x1000_11_undo_2.png e801497264bc129f793849f9fd0ec8859feaf037043998cbeaa37f1895a4778d
+shots1766/p07_t12_en_large_1280x1000_12_silver.png 98d05dd5f2376e0fd1f7dcb41a4b84440339dd747bfa341c7650b2660a5dccbc
+shots1766/p07_t12_en_large_1280x1000_13_silver_0_2.png 6c60f484eca819be71427e93052e9ee584b661ed43ca06577fb252e001cc26f2
+shots1766/p07_t12_en_large_1280x1000_14_silver_hint1.png 521e9f193136ad478343d63376c6397eb5089fab2b38e87d528b9f275facf81f
+shots1766/p07_t12_en_large_1280x1000_15_silver_hint2.png 758c4133a8fb6b58a2874556b8b6165abbba0645e1005efeb938eae5eab3e5cd
+shots1766/p07_t12_en_large_1280x1000_16_to_gold.png e034b5ec288aa74f64a4d383264c0e591039f51fa1db89013f8bf4299c4295b6
+shots1766/p07_t12_en_large_1280x1000_17_bench.png 68d5583b7404d7d176c666d692b3c1098b5f0ddaa06ddbd1b5417ca8ec9533b4
+shots1766/p07_t12_en_large_1280x1000_18_tight.png 0174794b7a62ec8f385ae417e6659a6fad4ec2f8b12b1d693f4a9a3c12046be1
+shots1766/p07_t12_en_large_1280x1000_19_tight_hints.png b7e8c857f3c71b70fa0c86609c78dfc19458c4406539b2422771c7db4a2ce5bb
+shots1766/p07_t12_en_large_1280x1000_20_tight_2_0.png 303b6d35723260ee9483973ff8adb80545eec633fe353e6f76d8fa31ea28086b
+shots1766/p07_t12_en_large_1280x1000_21_masked.png 13f99aedb76b69f2c5d2c01970f8929a16c825b062d2bbe59efc2a4740601fdb
+shots1766/p07_t12_en_large_1280x1000_22_bronze.png 5f35b6f8811b07fdb07a06862814d291562e28a359bb7a1858485f6a54049728
+shots1766/p07_t12_en_large_1280x1000_23_reset.png f80234a1ae451158c2f01babd4d38f1d2811a8c30e60bcfec0df87304192a578
+shots1766/p07_t12_en_large_1280x1000_24_fold.png ae5940f07c0666b59cef6505aff16abfe73e86d1e9d95d8fa5469451e071899a
+## sized.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+open (1, 1) det=0.0
+   ok  focus on the first card
+key ui_accept size=(1180, 740) det=1.0 focus=keep
+after rest
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+   ok  tidied: hand 2 open, free escape closed
+   ok  closed: the opener has its focus back
+open (1, 1) det=0.0
+key ui_cancel size=(1180, 740) det=1.0 focus=keep
+after
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+exit=0
+## suite1766.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_honor」的套件：3 个
+跳过 0，未覆盖 0
+通过  1165 项断言，3 个套件，耗时 10719 ms
+exit=0
+## tiny.log det == 0: 4 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+open (1, 1) det=0.0
+   ok  focus on the first card
+key ui_accept size=(1, 1) det=0.0 focus=keep
+ERROR: Condition "det == 0" is true.
+ERROR: Condition "det == 0" is true.
+after rest
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+   ok  tidied: hand 2 open, free escape closed
+   ok  closed: the opener has its focus back
+open (1, 1) det=0.0
+key ui_cancel size=(1, 1) det=0.0 focus=keep
+ERROR: Condition "det == 0" is true.
+ERROR: Condition "det == 0" is true.
+after
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+exit=0
+## zh1766.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  undo and hint off; focus on [Confirm spot]
+   ok  arrow keys walk the pointer and the focus together: (3,3) (2,3) (1,3) (0,3) (0,2)
+   ok  left at the edge: the pointer and the focus stay on (0,2)
+   ok  a click points at (0,1) and the keyboard focus follows to the same cell
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+exit=0

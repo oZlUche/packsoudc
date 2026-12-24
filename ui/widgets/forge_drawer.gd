@@ -12,7 +12,7 @@ signal main_pressed()
 signal fold_pressed()
 signal back_pressed()
 
-const HEIGHT := 252.0
+const HEIGHT := 280.0
 const TEXT_W := 520.0
 const SIDE_W := 250.0
 const ROW_H := 44.0
@@ -21,6 +21,8 @@ const COL_HAVE := 64.0
 const COL_PICK := 92.0
 
 var forge_key: Button = null
+## 做法、拼单、现炼、并排、备料、抵那一排，用得上才露
+var options: ForgeOptions = null
 var back_key: Button = null
 var _text: RichTextLabel = null
 var _text_pane: ScrollContainer = null
@@ -61,6 +63,9 @@ func _build() -> void:
 	row.add_child(mid)
 	var mcol := UiTheme.vbox(4)
 	mid.add_child(mcol)
+	options = ForgeOptions.new()
+	options.visible = false
+	mcol.add_child(options)
 	mcol.add_child(_heads())
 	var pane := UiTheme.vscroll()
 	mcol.add_child(pane)
@@ -124,8 +129,8 @@ func _heads() -> Control:
 	return h
 
 
-## 换成这一张。[param lines]：一行一项 `{"key", "def", "name", "have", "picked", "need", "dust"（用尘补几件，-1 = 不能补）, "dust_cost"}`；
-## [param open_line] 正在挑的那行；[param side] = `{"text"（主键的字）, "off"（主键灰）, "why", "short"（钱不够）, "back"（露【返回选料】）, "dust", "dust_have"}`
+## 换成这一张。[param lines]：一行一项 `{"key", "def", "name", "have", "picked", "need", "used"（标准制作：会扣几件真料）, "dust"（用尘补几件，-1 = 不能补）, "dust_cost"}`；
+## [param open_line] 正在挑的那行；[param side] = `{"text"（主键的字）, "off"（主键灰）, "why", "short"（钱不够）, "back"（露【返回选料】）, "dust", "dust_have", "wage"（工钱，不写照配方）}`
 func show_recipe(r: SmithRecipeDef, def: ItemDef, p_title: String, lines: Array[Dictionary], open_line: String, side: Dictionary) -> void:
 	_title = p_title
 	if _shown != r.id:
@@ -138,12 +143,12 @@ func show_recipe(r: SmithRecipeDef, def: ItemDef, p_title: String, lines: Array[
 	var need := 0
 	for line in lines:
 		_rows.add_child(_row(line, String(line["key"]) == open_line))
-		var n := maxi(0, int(line["dust"]))
-		_lines.append("%d%s / %d" % [int(line["have"]), "+%d" % n if n > 0 else "", int(line["need"])])
+		var n := maxi(0, int(line["dust"])) + int(line.get("extra", 0))
+		_lines.append("%d%s / %d" % [int(line.get("used", line["have"])), "+%d" % n if n > 0 else "", int(line["need"])])
 		picked += int(line["picked"]) + n
 		need += int(line["need"])
 	_picked.text = UiText.t("smithy.picked_all") % [picked, need]
-	_wage.amount = r.funds
+	_wage.amount = int(side.get("wage", r.funds))
 	_wage.short = bool(side.get("short", false))     # 「金币不够」：工钱那枚金币变红、斜划一道，不写字
 	_dust_row.visible = int(side.get("dust", 0)) > 0
 	_dust_label.text = "%d / %d" % [int(side.get("dust", 0)), int(side.get("dust_have", 0))]

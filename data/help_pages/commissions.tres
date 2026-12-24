@@ -9,18 +9,18 @@ display_name = "委托与阵营"
 display_names = {
 "en": "Commissions and Factions"
 }
-category = &"meta"
-order = 6
+category = &"faith"
+order = 2
 text = "完成序章后，在基地打开【委托】。符合条件的剧情委托会自动接下。常规委托可从【告示栏】领取，接下的纸条会放到手头。
 
 卡片上列有目标和办理地点。交货时，选好要交的道具再确认。其他委托达成目标后，点【完成】结算。
 
 打开【阵营】可查看声望、下一阶段的奖励和已开放的设施，也可以领取赠礼。"
 texts = {
-"en": "After the prologue, open Commissions at base. You automatically accept Story commissions as you qualify for them. Take regular commissions from the Notice Board. Your notices go into your tray.
+"en": "After the prologue, open Commissions at camp. You automatically accept Story commissions as you qualify for them. Take regular commissions from the Notice Board. Your notices go into your tray.
 
 Each card shows your goal and where to go. For deliveries, select Hand in, choose the items and confirm. For other commissions, select Complete once you meet the goal.
 
 Open Factions to check your Standing, see upcoming rewards and unlocked facilities, or claim gifts."
 }
-related = Array[String](["settlement_and_warehouse", "warehouse"])
+related = Array[String](["settlement_and_warehouse", "warehouse", "cargo", "loose_ends"])

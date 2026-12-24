@@ -1,0 +1,35 @@
+--- carry50.gd
++++ test_q9_search_exit.gd
+@@ -39,10 +39,10 @@
+ 
+ 
+ const GAME := "res://ui/game/game.tscn"
+-const MAX_SEEDS := 9
+-const MAX_FORMAL_ATTEMPTS := 24
++const MAX_SEEDS := 200
++const MAX_FORMAL_ATTEMPTS := 45
+ const MAX_BOUNCE := 80
+-const SCAN_BUDGET_MS := 60000
++const SCAN_BUDGET_MS := 180000
+ const TOTAL_BUDGET_MS := 240000
+ const MAX_SCREEN_TEXTS := 24
+ 
+@@ -70,7 +70,7 @@
+ 	var first_divergence := ""
+ 	var final_found: Dictionary = {}
+ 	var stopped := false
+-	var seed_i := 9
++	var seed_i := 10
+ 	print("Q9 scan begin scale=", String(scale_id), " max_seeds=", MAX_SEEDS, " scan_budget_ms=", SCAN_BUDGET_MS)
+ 	while seed_i <= MAX_SEEDS:
+ 		var elapsed: int = Time.get_ticks_msec() - started_ms
+@@ -135,6 +135,9 @@
+ 			seed_i += 1
+ 			continue
+ 		stats["second_ok"] = int(stats["second_ok"]) + 1
++		if not bool(second["encounter"]):
++			seed_i += 1
++			continue
+ 		final_found = {"seed": seed_i, "control": control, "second": second}
+ 		break
+ 	stats["elapsed_ms"] = Time.get_ticks_msec() - started_ms

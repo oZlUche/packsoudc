@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_fqbvb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_wbakr"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_uhari"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_q4g0k"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_0whny"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_7ddyu"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_7bmie"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_7t2oj"]
+
+[sub_resource type="Resource" id="Resource_il5hi"]
+script = ExtResource("7_7bmie")
+
+[resource]
+script = ExtResource("6_7ddyu")
+id = &"spring_toffee"
+display_name = "发条糖"
+display_names = {
+"en": "Spring Toffee"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_il5hi")
+rarity = 1
+tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
+material = "herb"
+eat_steps = 10
+eat_axes = {
+"regen_stamina": 4
+}
+eat_road = {
+"free_search": 1
+}

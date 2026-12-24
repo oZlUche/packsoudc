@@ -1,0 +1,33 @@
+{
+  "id": "mycelium_mother",
+  "display_name": "菌床母体",
+  "display_names": {
+    "en": "Mycelium Mother"
+  },
+  "strength": 3,
+  "schools": [
+    "poison"
+  ],
+  "base_stats": {
+    "max_hp": 695,
+    "block": 1.72
+  },
+  "signature": [
+    "mycelium_lash"
+  ],
+  "item_tags": [
+    "nature"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ash_yam",
+  "display_name": "灰煨山薯",
+  "display_names": {
+    "en": "Ash-Baked Yam"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "herb",
+  "eat_steps": 13,
+  "eat_axes": {
+    "regen_stamina": 6
+  },
+  "eat_road": {
+    "rest_vitality": 1
+  }
+}

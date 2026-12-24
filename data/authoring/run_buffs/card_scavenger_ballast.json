@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_ballast",
+  "display_name": "压舱货",
+  "display_names": {
+    "en": "Ballast"
+  },
+  "tags": [
+    "card_scavenger_ballast"
+  ]
+}

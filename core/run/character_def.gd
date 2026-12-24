@@ -10,6 +10,8 @@ class_name CharacterDef
 extends Resource
 
 @export var id: StringName = &""
+## 选人页的顺序；一样的按编号排
+@export var order := 0
 @export var display_name: String = ""
 ## 088：别的语言的名字，`{"en": "Knife"}`；界面用 [method Names.of] 取（当前语言没有就用 display_name）
 @export var display_names: Dictionary = {}
@@ -25,6 +27,11 @@ extends Resource
 ## 初始包：道具 id，可重复。225 起只是「首次见面礼」—— 第一次选这个角色时送进包架（[method MetaState.grant_starting_bags]）；
 ## 255：选角色屏用一枚小签说一下，送过就不显示。没有开局屏摆盘（测试、直开）时照旧开局摆在棋盘上
 @export var starting_bags: Array[StringName] = []
+## 每趟配发，先放袋再放内容物。不会写进见面礼、包架或永久库存。
+@export var loan_kit: Array[Dictionary] = []
+## 自备行装：不送初始包、不配发，出征时按通用流程用玩家自己包架上的包和装备（园丁「出征请自备背包和装备」）。
+## 只有写明了它，导入器才放行「没有初始包也没有配发」
+@export var own_gear: bool = false
 ## 129：负重上限（单位「重」）。0 = 不算负重
 @export var weight_capacity: int = 0
 ## 带入件数上限，-1 = 不限
@@ -115,6 +122,19 @@ func shape_board(board: GridInventory, items: ItemDatabase, next_uid: Callable =
 			out.append(inst)
 		else:
 			push_warning("CharacterDef.shape_board: %s 的随身之物 %s 摆不上 %s" % [id, f.id, f.origin])
+	for entry in loan_kit:
+		var def := items.get_def(StringName(entry.id)) if items != null else null
+		if def == null:
+			continue
+		var inst := ItemInstance.create(def)
+		if next_uid.is_valid():
+			inst.uid = int(next_uid.call())
+		if board.place(inst, Vector2i(entry.x, entry.y)):
+			inst.state["role_loan"] = true
+			inst.set_pinned(true, allow_moves)
+			out.append(inst)
+		else:
+			push_error("Cannot place loan %s" % entry.id)
 	board.end_batch()
 	return out
 
@@ -144,6 +164,11 @@ func skills_summary() -> String:
 ## 166 补充一：主动技能藏着（[constant RunSkills.ACTIVE_HIDDEN]）时只有被动行
 func skill_entries() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if not loan_kit.is_empty():
+		var kit := RoleRun.by_id(id).kit_skill()
+		if not kit.is_empty():
+			out.append({"kind": UiText.t("log.skill_active" if kit["active"] else "log.skill_passive_kind"),
+				"name": UiText.pick(kit["name"]), "text": UiText.pick(kit["text"])})
 	for active in [false, true]:
 		for s in skills:
 			var sk := s as RunSkill
@@ -173,4 +198,6 @@ func carry_problem(defs: Array) -> String:
 			var def := d as ItemDef
 			if def != null and def.rarity > carry_rarity_cap:
 				return UiText.t("log.carry_rarity") % [def.display_name, def.rarity, carry_rarity_cap]
+	if Brews.count(defs) > Brews.CARRY:     # BREW-01
+		return UiText.t("brew.carry") % Brews.CARRY
 	return ""

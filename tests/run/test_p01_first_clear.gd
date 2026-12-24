@@ -6,6 +6,16 @@ const Base := preload("res://tests/run/test_p00_baseline.gd")
 const SLOT := "p01_first_clear"
 const RUINS := &"free_mode"
 const CLOCK := &"clockwork_hourglass"
+## MAP03-A：沙漏首胜开放雷鸣山径（主线第三张），山径是末图
+const RIDGE := &"thunder_ridge"
+const MINE := &"sunken_mine"
+const FORD := &"frozen_ford"
+const WOOD := &"tangled_wood"     # MAP06-A：渡口首胜开放
+const HULK := &"stranded_hulk"     # MAP07-A：林海首胜开放，现在的末图
+const MOVING := &"moving_day"     # AREA-02：沉根矿井首胜多出来的
+const WELL := &"old_well"     # AREA-03：缠根林海首胜多出来的
+const BEES := &"bee_slope"     # AREA-04：雷鸣山径首胜多出来的
+const MARKET := &"empty_market"     # AREA-01：冰封渡口首胜多出来的小型区域，不接在主图后面
 
 
 static func _fresh(c: TestSupport.Content) -> GameFlow:
@@ -25,7 +35,7 @@ static func run_gate(t: TestCase) -> void:
 	var f := _fresh(c)
 	t.eq(_ids(f), [RUINS], "新档首图")
 	f.settings.unlock_all = true
-	t.eq(_ids(f), [RUINS, CLOCK], "老手开关临时直达")
+	t.eq(_ids(f), [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK, MARKET, MOVING, WELL, BEES], "老手开关临时直达")
 	f.settings.unlock_all = false
 	t.eq(_ids(f), [RUINS], "没有写进正常档")
 	t.check(f.start_refusal(f.chapter_of(CLOCK), [], null) != "", "直接出发也不能绕过首杀")
@@ -53,17 +63,27 @@ static func _win(f: GameFlow, n: MapNode) -> void:
 
 
 static func run_matrix(t: TestCase) -> void:
-	t.begin("P01 · 所有难度和核心候选走胜利结算，末图无后继")
+	t.begin("P01 · 所有难度和核心候选走胜利结算，首胜开后继，末图无后继")
 	var c := Base._content()
 	var all := GameFlow.load_difficulties()
 	var levels := all.map(func(d: DifficultyDef): return d.level)
 	levels.sort()
 	t.eq(levels, range(13), "普通与十二档进阶，每档恰好一次")
 	for d in all:
-		for id: StringName in [RUINS, CLOCK]:
+		for id: StringName in [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK]:
 			var f := _fresh(c)
-			if id == CLOCK:
+			if id != RUINS:
 				f.meta.grant_unlock(&"main:clockwork_hourglass")
+			if id in [RIDGE, MINE, FORD, WOOD, HULK]:
+				f.meta.grant_unlock(&"main:thunder_ridge")
+			if id in [MINE, FORD, WOOD, HULK]:
+				f.meta.grant_unlock(&"main:sunken_mine")
+			if id in [FORD, WOOD, HULK]:
+				f.meta.grant_unlock(&"main:frozen_ford")
+			if id in [WOOD, HULK]:
+				f.meta.grant_unlock(&"main:tangled_wood")
+			if id == HULK:
+				f.meta.grant_unlock(&"main:stranded_hulk")
 			var n := _start(f, id, d, [&"small", &"medium", &"large"][d.level % 3])
 			var label := "%s %s" % [id, d.id]
 			t.not_null(n, label + " 存在核心")
@@ -88,8 +108,8 @@ static func run_matrix(t: TestCase) -> void:
 				_win(copy, node)
 				var msg := label + " " + String(entry.enemy)
 				t.eq(copy.meta.core_clears, [id], msg)
-				t.eq(copy.meta.pending_maps, [CLOCK] if id == RUINS else [], msg + " 首胜提示")
-				t.eq(_ids(copy), [RUINS, CLOCK], msg + " 可回旧图")
+				t.eq(copy.meta.pending_maps, {RUINS: [CLOCK], CLOCK: [RIDGE], RIDGE: [MINE, BEES], MINE: [FORD, MOVING], FORD: [WOOD, MARKET], WOOD: [HULK, WELL], HULK: []}[id], msg + " 首胜提示")
+				t.eq(_ids(copy), [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK].slice(0, {RUINS: 2, CLOCK: 3, RIDGE: 4, MINE: 5, FORD: 6, WOOD: 7, HULK: 7}[id]) + ([MARKET] if id == FORD else [MOVING] if id == MINE else [WELL] if id == WOOD else [BEES] if id == RIDGE else []), msg + " 可回旧图")
 				t.eq(copy.meta.runs, 0, msg + " 尚未撤离")
 				t.eq(int(state.tally.get("ticket:" + String(state.chapter.boss_ticket), 0)), 1, msg + " 一张券")
 				state.dispose()
@@ -115,8 +135,8 @@ static func run_negative(t: TestCase) -> void:
 			f.resume()
 			t.eq(_ids(f), [RUINS], "%s %s 仍只开废墟" % [d.id, reason])
 			t.check(f.meta.core_clears.is_empty() and f.meta.pending_maps.is_empty(), "无首胜和提示")
-			if d.grants_unlock != &"":
-				t.eq(f.meta.has_unlock(d.grants_unlock), reason == &"extract", "进阶独立")
+			if d.level > 0:
+				t.eq(f.meta.has_unlock(Pact.UNLOCK), reason == &"extract", "进阶独立：撤离开铜板（466）")
 			f.run.dispose()
 	S.cleanup(SLOT)
 
@@ -158,6 +178,7 @@ static func run_recovery(t: TestCase) -> void:
 	t.check(f.continue_run() and f.pending_map() == null, "已读不再弹")
 	var stale := RunSave.to_text(f.run)
 	f.hide_overlay()
+	f.leave_after_boss()     # BOSS-STAY-01：问的那一句选撤离
 	t.eq(f.meta.boss_kills, 1, "击杀照计")
 	t.eq(f.meta.ticket_count(&"ticket_standard"), 1, "券进券夹")
 	AtomicFile.write(f.save_path, stale)
@@ -169,6 +190,7 @@ static func run_recovery(t: TestCase) -> void:
 	_win(f, n)
 	t.check(f.pending_map() == null, "再胜不重发")
 	f.hide_overlay()
+	S.settle(f)
 	t.eq([f.meta.boss_kills, f.meta.ticket_count(&"ticket_standard")], [2, 2], "两局独立计数")
 	f.run.dispose()
 	S.cleanup(SLOT)

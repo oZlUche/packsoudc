@@ -17,9 +17,9 @@
     "crafted"
   ],
   "material": "clay",
-  "eat_steps": 5,
+  "eat_steps": 7,
   "eat_axes": {
-    "damage_dealt": 6,
+    "damage_dealt": 8,
     "damage_taken": 2
   }
 }

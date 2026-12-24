@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_vo1fr"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_bjkmc"]
+
+[sub_resource type="Resource" id="Resource_qpq8b"]
+script = ExtResource("2_bjkmc")
+goal = &"brew_open"
+where = &"camp"
+text = "在食堂酿成一桶酒"
+texts = {
+"en": "Brew a barrel of drink at the Canteen"
+}
+
+[resource]
+script = ExtResource("1_vo1fr")
+id = &"greylamp_slow_barrel"
+display_name = "急不得"
+display_names = {
+"en": "No Hurrying It"
+}
+faction = &"greylamp"
+order = 9
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"greylamp_check_scale"])
+stages = Array[ExtResource("2_bjkmc")]([SubResource("Resource_qpq8b")])
+quote = "桶封上就别去敲。敲了也不会快。"
+quotes = {
+"en": "Once it's sealed, stop knocking on it. It won't go any faster."
+}
+client = "灰灯的老会员"
+clients = {
+"en": "Old Grey Lamp member"
+}

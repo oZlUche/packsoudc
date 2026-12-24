@@ -20,13 +20,15 @@ display_names = {
 schools = Array[StringName]([&"clockwork"])
 base_stats = {
 "block": 2,
-"max_hp": 105
+"max_hp": 125
 }
+damage_scale = 1.2
 signature = Array[StringName]([&"gear_arm", &"brass_plating"])
 item_tags = Array[StringName]([&"clockwork"])
 loadout = SubResource("Resource_f0kd1")
 board = Vector2i(4, 3)
 species = &"construct"
 bagless = true
-immune_buffs = Array[StringName]([&"bleed", &"poison", &"fungal_blood", &"scorched_blood"])
+immune_buffs = Array[StringName]([&"fungal_blood", &"scorched_blood"])
+halved_buffs = Array[StringName]([&"bleed", &"poison"])
 loot_filler = Array[StringName]([&"brass_gear"])

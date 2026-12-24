@@ -65,7 +65,7 @@ static func frame_smithy_stage(t: TestCase, root: Window) -> void:
 	p.press_main()
 	p.press_main()
 	p.press_main()
-	t.check(cheap.all(func(it: ItemInstance) -> bool: return not f.meta.warehouse.has_item(it.uid)), "打了：料扣了")
+	t.check(cheap.all(func(it: ItemInstance) -> bool: return not f.meta.warehouse.items().has(it)), "打了：料扣了")
 	t.check(s.notice_layer().current_text().contains("进了仓库"), "告示说进了仓库（%s）" % s.notice_layer().current_text())
 	s.queue_free()
 	W178._cleanup()

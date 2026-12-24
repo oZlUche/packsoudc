@@ -1,0 +1,15 @@
+{
+  "id": "go_with_the_list",
+  "display_name": "顺水推舟",
+  "display_names": {
+    "en": "Going with the List"
+  },
+  "description": "用滑过 {amount} 格的系缆棒打出最后一击。",
+  "descriptions": {
+    "en": "Land the final blow with a Belaying Pin that slid {amount} cells."
+  },
+  "order": 23,
+  "kind": "feat",
+  "amount": 2,
+  "target": "pin_finish"
+}

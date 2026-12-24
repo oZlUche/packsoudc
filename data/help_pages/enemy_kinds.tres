@@ -10,18 +10,19 @@ display_names = {
 "en": "Three Kinds of Enemies"
 }
 category = &"combat"
-order = 8
+group = &"combat_foe"
+order = 10
 text = "{b}人{/b}和你一样把道具装在包里。打赢后可以搜到对方的包和装备。
 
-{b}机关{/b}天生带格挡，免疫中毒和流血，打赢后能找到零件。{b}魔兽{/b}靠牙齿、腺体和兽皮等器官作战。两者都不背包，也不会掉包。
+{b}机关{/b}天生带格挡，免疫中毒和流血，少数几种只减半，打赢后能找到零件。{b}魔兽{/b}靠牙齿、腺体和兽皮等器官作战。两者都不背包，也不会掉包。
 
 机关和魔兽使用道具时，按野性数值结算，不受邻接和信仰影响。道具到了你手里，邻接和信仰加成照常生效。"
 texts = {
 "en": "{b}Humans{/b} pack their gear in bags just as you do. Defeat them to loot their bags and gear.
 
-{b}Clockwork{/b} enemies have natural Block, resist Poison and Bleed completely and drop parts. {b}Beasts{/b} fight with natural features such as fangs, glands and hides. Neither kind carries or drops bags.
+{b}Clockwork{/b} enemies have natural Block, resist Poison and Bleed completely (a few only take half) and drop parts. {b}Beasts{/b} fight with natural features such as fangs, glands and hides. Neither kind carries or drops bags.
 
 Clockwork enemies and Beasts use wild item stats without adjacency or faith bonuses. Once you claim their items, your usual bonuses apply."
 }
-related = Array[String](["battle_and_prebattle", "direct_damage_and_block", "elements_and_reactions"])
+related = Array[String](["battle_and_prebattle", "direct_damage_and_block", "elements_and_reactions", "elite_origins"])
 see_items = Array[StringName]([&"brass_gear", &"beast_fang", &"fire_gland"])

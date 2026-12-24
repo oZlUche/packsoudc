@@ -28,6 +28,8 @@ extends Resource
 ## 基线属性覆盖（max_hp、armor…）。没写的键用 [CombatantBaseline] 的默认值；
 ## 档位表的 [member StrengthTier.stat_scale] 再乘上去
 @export var base_stats: Dictionary = {}
+## FOE-EVEN-01：这一名手里的东西打人那一下乘多少（同一把刀在别人手里不变）
+@export var damage_scale: float = 1.0
 
 ## 招牌道具：一定背着的道具 id，计入件数。屠夫总带着刀
 @export var signature: Array[StringName] = []
@@ -63,6 +65,10 @@ func signature_at(p_strength: int) -> Array[StringName]:
 
 ## 这件道具这个身份能不能背（不看流派、稀有度）：没列身份标签 = 都能
 func allows_item(def: ItemDef) -> bool:
+	if def != null and def.combat != null:
+		var throwing := ThrowOut.of_rules(def.combat.rules)
+		if throwing != null and throwing.what == ThrowOut.BESIDE:
+			return false     # THROW-01：敌人包里没有石料，投石索给了也扔不出东西
 	return item_tags.is_empty() or (def != null and def.has_any_tag(item_tags))
 
 ## 165（作者定）：**身份固定的相邻组合** —— 每组是几件道具 id（`[["longbow", "arrows"]]`）。挑出来的道具里这几件都在时一定摆成一组、
@@ -125,11 +131,15 @@ func build_of(build_id: StringName) -> EnemyBuild:
 
 ## 210：免疫的状态 id（机关：流血、中毒、菌血、燃血）—— 编译进 [member CombatantSpec.immune_buffs]
 @export var immune_buffs: Array[StringName] = []
+## AILMENT-01：只吃一半的状态 id（叠两层只上一层）—— 编译进 [member CombatantSpec.halved_buffs]
+@export var halved_buffs: Array[StringName] = []
+## HOUR-ENEMY-01：这只敌人自带的本事（一局 buff 的 id，取它的规则与说明）—— [method EnemyKit.apply_traits] 并到单位上，不跟着道具掉
+@export var traits: Array[StringName] = []
 ## 210：不是人的不揣携带品，改为招牌之外必带 1～2 件这里头的（机关掉齿轮）；计入件数、标 carried 必掉
 @export var loot_filler: Array[StringName] = []
 ## 388：除替身之外另外必掉的（魔兽的【血肉】）；每个 id 一件，计入件数、标 carried 必掉
 @export var loot_bonus: Array[StringName] = []
-## 394：魔兽可能掉的（器官）：{道具 id: 几率 0～1}；掉了同样计入件数、标 carried 必掉
+## 394：可能掉的战利品（魔兽的器官、首领的核）：{道具 id: 几率 0～1}；掷中的记在内容的 `spoils`，不上棋盘，打赢就掉
 @export var loot_chance: Dictionary = {}
 
 ## 426：元素之躯 —— 这只敌人的属性（`fire` / `ice` / `lightning` / `poison`，[constant ELEMENT_BODIES]）；空 = 没有。
@@ -146,6 +156,12 @@ const ELEMENT_BODIES: Array[StringName] = [&"fire", &"ice", &"lightning", &"pois
 
 ## 426 第二批：身上只带招牌（元素灵的晶石、软泥怪的毒泥），不按档位件数补别的道具
 @export var signature_only: bool = false
+
+## BOSS-TUNE-01：主武器（[member signature] 的第一件）在它手里伤害乘几倍。玩家也能捡来用的武器只在首领身上改数，玩家那份不动
+@export var main_damage: float = 1.0
+
+## HUNTER-02：自带的一手本事（[constant FoeTrick.ALL] 的键：`rope_cut` / `cargo_weight`……）。空 = 没有
+@export var trick: StringName = &""
 
 
 ## 212：不是人（魔兽、机关）：编译用 `wild` 面

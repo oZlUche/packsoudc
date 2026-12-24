@@ -1,0 +1,4 @@
+  10951.6 ms  56 项  res://tests/ui/test_p07_marcus_honor_run_flow.gd
+  3148.4 ms  38 项  res://tests/ui/test_qa_honor_placement_ui.gd
+通过  94 项断言，2 个套件，耗时 14870 ms
+SCRIPT ERROR 数量 0

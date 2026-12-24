@@ -1,0 +1,73 @@
+{
+  "id": "event_clock_lockers",
+  "title": "写着名字的小柜",
+  "titles": {
+    "en": "The Named Lockers"
+  },
+  "text": "一整面墙的小格子，每扇门上都有名牌。大多数空着。有一扇的锁芯缺了枚齿轮，门缝里透出一点金色。",
+  "texts": {
+    "en": "A whole wall of small lockers, each door with a nameplate. Most are empty. One lock is missing a gear, and a glint of gold shows through the crack of its door."
+  },
+  "options": [
+    {
+      "label": "把齿轮装回去（交出{item:brass_gear} ×{lose_item_count}，金属旧物 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Fit the gear back in (hand over {item:brass_gear} ×{lose_item_count}, metal curio ×{give_pool_item_count})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "brass_gear",
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "brass_gear"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "metal_curios",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "齿轮咬上了，锁芯转了半圈。门里放着{reward_names}，名牌上的名字已经磨平了。",
+          "texts": {
+            "en": "The gear catches and the lock turns half a circle. Inside lies the {reward_names}. The name on the plate has worn away."
+          }
+        }
+      ]
+    },
+    {
+      "label": "慢慢撬（倒计时 −{pass_time_actions}，加工材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Pry it slowly (Countdown −{pass_time_actions}, workshop supply ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "workshop_supplies",
+          "count": 6
+        },
+        {
+          "type": "say",
+          "text": "门终于松了，里面只剩{reward_names}。金色的那点光，是门内侧一块铜片的反光。",
+          "texts": {
+            "en": "The door finally gives. All that's inside is the {reward_names}. The glint of gold was just a brass plate on the inside of the door."
+          }
+        }
+      ]
+    },
+    {
+      "label": "不动别人的东西",
+      "labels": {
+        "en": "Leave other people's things alone"
+      }
+    }
+  ]
+}

@@ -74,6 +74,7 @@ func _arrange() -> void:
 			grid.remove(item.uid)
 	for i in 18:
 		var item := art_items[ORDER[i] if mixed else i]
+		@warning_ignore("integer_division")
 		if not grid.place(item,Vector2i(i%6,i/6)):
 			push_error("Cannot fill slot %d" % i)
 			failed = true

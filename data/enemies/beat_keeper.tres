@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_dqk5u"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_jwh0d"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_tihf8"]
+
+[sub_resource type="Resource" id="Resource_ptdmv"]
+script = ExtResource("2_jwh0d")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_tihf8")
+id = &"beat_keeper"
+display_name = "司拍"
+display_names = {
+"en": "Beat Keeper"
+}
+strength = 2
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 3,
+"max_hp": 240
+}
+damage_scale = 0.78
+signature = Array[StringName]([&"beat_hammer", &"brass_plating"])
+item_tags = Array[StringName]([&"clockwork"])
+loadout = SubResource("Resource_ptdmv")
+board = Vector2i(5, 4)
+species = &"construct"
+bagless = true
+immune_buffs = Array[StringName]([&"bleed", &"poison", &"fungal_blood", &"scorched_blood"])
+loot_filler = Array[StringName]([&"brass_gear"])
+signature_only = true

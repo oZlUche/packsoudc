@@ -1,0 +1,10 @@
+{
+  "id": "smith_hand_warmer",
+  "output": "hand_warmer",
+  "inputs": {
+    "copper_ingot": 1,
+    "slowburn_wood": 1
+  },
+  "funds": 40,
+  "group": "trinket"
+}

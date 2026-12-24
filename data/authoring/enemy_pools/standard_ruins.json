@@ -311,6 +311,54 @@
         "core_ring",
         "inner"
       ]
+    },
+    {
+      "enemy": "coin_snatcher",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "tally_man",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "door_jammer",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "spear_charger",
+      "kinds": [
+        "ruins",
+        "depths"
+      ],
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "mimic_duelist",
+      "weight": 1.5,
+      "kinds": [
+        "ruins",
+        "depths",
+        "core_ring",
+        "inner"
+      ],
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "candle_keeper",
+      "share": 0.2,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

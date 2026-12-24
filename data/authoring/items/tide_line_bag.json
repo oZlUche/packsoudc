@@ -1,0 +1,27 @@
+{
+  "id": "tide_line_bag",
+  "display_name": "分水袋",
+  "display_names": {
+    "en": "Tideline Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111",
+    "111",
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "material": "cloth",
+  "is_bag": true,
+  "pack": {
+    "kind": "tide",
+    "line": 2,
+    "fast": 12,
+    "save": 20
+  }
+}

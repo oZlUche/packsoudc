@@ -19,6 +19,8 @@ const TIERS: Array[StringName] = [INTRO, INQUIRY, FINALE, TEMPLATE]
 @export var display_names: Dictionary = {}
 ## 所属阵营（[FactionDef] 的 id）
 @export var faction: StringName = &""
+## JOINT-01：一起贴这张的另一方（空 = 只有一方）；办成两方各得 [member reputation] 点
+var partner: StringName = &""
 ## 同一方里的先后（小的在上）
 @export var order: int = 0
 ## intro / inquiry / finale / template
@@ -48,3 +50,13 @@ const TIERS: Array[StringName] = [INTRO, INQUIRY, FINALE, TEMPLATE]
 ## 「替谁办」那一栏（候选文本）
 @export var client: String = ""
 @export var clients: Dictionary = {}
+## GUILD-01：回营报告时要先答对的一问（`{"ask", "asks", "options"}`，写法同 `choose` 的参数）：答对了才领得到酬，答错能重来
+@export var report: Dictionary = {}
+## GUILD-01：办成之后委托人的回话：选了哪一样（没得选 = 空键）→ `{"zh", "en"}`。写在能领酬的卡上和回执里
+@export var replies: Dictionary = {}
+
+
+## 选了 [param pick] 的那一句回话；没写 = 空
+func reply(pick: String) -> String:
+	var row: Variant = replies.get(pick, replies.get("", {}))
+	return Names.pick(row, String(row.get("zh", ""))) if row is Dictionary else ""

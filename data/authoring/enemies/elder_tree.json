@@ -1,0 +1,37 @@
+{
+  "id": "elder_tree",
+  "display_name": "合抱老树",
+  "display_names": {
+    "en": "Elder Tree"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 900,
+    "block": 1.71
+  },
+  "signature": [
+    "elder_tree_bough"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_chance": {
+    "heartwood": 1,
+    "living_band": 0.5
+  },
+  "signature_only": true
+}

@@ -244,7 +244,7 @@ static func frame_tech_tabs(t: TestCase, root: Window) -> void:
 	t.is_null(panel.tree().node_button(&"warehouse"), "没有仓库")
 	t.check(panel.select(&"scouting"), "选侦察")
 	var cost := String(panel.panel_texts()["cost"])
-	t.check(cost.contains(UiText.t("tech.insight")) and cost.contains(UiText.t("tech.insight_how")), "账目行写见识、写怎么得：%s" % cost)
+	t.check(cost.contains(UiText.t("tech.insight")) and panel.tree_tab(TechDef.TREE_MECHANISM).tooltip_text == UiText.t("tech.insight_how"), "账目行写见识，怎么得写在页签悬停里：%s" % cost)
 	t.check(String(panel.panel_texts()["effect"]).contains(UiText.t("tech.next_run")), "局外 buff：写下一次出征起生效")
 	t.check(panel.select(&"sinew"), "选筋骨")
 	t.eq(panel.current_tree(), TechDef.TREE_STAT, "选数值树的节点：自动换回数值树")

@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_c2hty"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_vdho2"]
+
+[sub_resource type="Resource" id="Resource_5sjjf"]
+script = ExtResource("1_c2hty")
+key = &"open"
+text = "轻点说话，火怕风。"
+texts = {
+"en": "Speak softly. The flame minds a draft."
+}
+
+[sub_resource type="Resource" id="Resource_jumh5"]
+script = ExtResource("1_c2hty")
+key = &"status"
+text = "咳……烟熏到眼睛了。"
+texts = {
+"en": "Cough... smoke in my eyes."
+}
+
+[sub_resource type="Resource" id="Resource_ml3mu"]
+script = ExtResource("1_c2hty")
+key = &"reaction"
+text = "当心，蜡油溅出来了！"
+texts = {
+"en": "Careful, the wax is spitting!"
+}
+
+[sub_resource type="Resource" id="Resource_wilrw"]
+script = ExtResource("1_c2hty")
+key = &"armor_break"
+text = "衣襟着了？……没有。"
+texts = {
+"en": "Is my coat alight? ...No."
+}
+
+[sub_resource type="Resource" id="Resource_siox1"]
+script = ExtResource("1_c2hty")
+key = &"hp_half"
+text = "只剩这点亮了。"
+texts = {
+"en": "This is all the light I have left."
+}
+
+[sub_resource type="Resource" id="Resource_my4ws"]
+script = ExtResource("1_c2hty")
+key = &"hp_low"
+text = "别灭……别灭……"
+texts = {
+"en": "Stay lit... stay lit..."
+}
+
+[sub_resource type="Resource" id="Resource_i8fv3"]
+script = ExtResource("1_c2hty")
+key = &"foe_low"
+text = "你的影子短了。"
+texts = {
+"en": "Your shadow is getting short."
+}
+
+[sub_resource type="Resource" id="Resource_0d1mh"]
+script = ExtResource("1_c2hty")
+key = &"win"
+text = "夜还长，我替你守着。"
+texts = {
+"en": "The night is long. I will keep watch for you."
+}
+
+[sub_resource type="Resource" id="Resource_iqnfk"]
+script = ExtResource("1_c2hty")
+key = &"lose"
+text = "天黑了。"
+texts = {
+"en": "It is dark now."
+}
+
+[resource]
+script = ExtResource("2_vdho2")
+id = &"candle_keeper"
+lines = Array[ExtResource("1_c2hty")]([SubResource("Resource_5sjjf"), SubResource("Resource_jumh5"), SubResource("Resource_ml3mu"), SubResource("Resource_wilrw"), SubResource("Resource_siox1"), SubResource("Resource_my4ws"), SubResource("Resource_i8fv3"), SubResource("Resource_0d1mh"), SubResource("Resource_iqnfk")])

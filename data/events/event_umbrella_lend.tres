@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_5fk4j"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_iijn7"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_7fkva"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_whybk"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_hgiem"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_hmwm1"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_vkqp7"]
+
+[sub_resource type="Resource" id="Resource_mneht"]
+script = ExtResource("3_7fkva")
+flag = &"umbrella_lent"
+
+[sub_resource type="Resource" id="Resource_5touj"]
+script = ExtResource("4_whybk")
+item = &"lent_umbrella"
+
+[sub_resource type="Resource" id="Resource_nhl1m"]
+script = ExtResource("1_5fk4j")
+label = "「谢谢。」（{item:lent_umbrella} ×{give_item_count}）"
+labels = {
+"en": "\"Thank you.\" ({item:lent_umbrella} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_iijn7")]([SubResource("Resource_mneht"), SubResource("Resource_5touj")])
+
+[sub_resource type="Resource" id="Resource_3phb2"]
+script = ExtResource("3_7fkva")
+flag = &"umbrella_lent"
+
+[sub_resource type="Resource" id="Resource_aeg1p"]
+script = ExtResource("3_7fkva")
+flag = &"umbrella_closed"
+
+[sub_resource type="Resource" id="Resource_xearm"]
+script = ExtResource("6_hmwm1")
+text = "雨停了。"
+texts = {
+"en": "The rain stopped."
+}
+
+[sub_resource type="Resource" id="Resource_kn7hv"]
+script = ExtResource("1_5fk4j")
+label = "「不用了，雨不大。」"
+labels = {
+"en": "\"No need. It's not raining hard.\""
+}
+outcomes = Array[ExtResource("2_iijn7")]([SubResource("Resource_3phb2"), SubResource("Resource_aeg1p"), SubResource("Resource_xearm")])
+
+[resource]
+script = ExtResource("7_vkqp7")
+id = &"event_umbrella_lend"
+title = "下雨了"
+titles = {
+"en": "Rain"
+}
+text = "檐下站着一个人，手里有两把伞。「给你一把。下回遇见，还我就行。」"
+texts = {
+"en": "Someone stands under the eaves with two umbrellas in hand. \"Take one. Just give it back next time we meet.\""
+}
+options = Array[ExtResource("1_5fk4j")]([SubResource("Resource_nhl1m"), SubResource("Resource_kn7hv")])

@@ -1,0 +1,45 @@
+{
+  "id": "event_side_stone",
+  "title": "界碑",
+  "titles": {
+    "en": "The Boundary Stone"
+  },
+  "text": "冰里冻着一块界碑。地图协会想挖出来量一量，使团请他们别动：「它在那儿，两边就都不用过河。」",
+  "texts": {
+    "en": "A boundary stone is frozen in the ice. The Cartographers want to dig it out and measure it. The Envoys ask them to leave it be. “As long as it is there, neither side has to cross the river.”"
+  },
+  "options": [
+    {
+      "label": "挖出来。（地图协会声望 +{take_side_gain}，使团声望 −{take_side_lose}）",
+      "labels": {
+        "en": "Dig it out. (Standing: Cartographers +{take_side_gain}, Envoys −{take_side_lose})"
+      },
+      "outcomes": [
+        {
+          "type": "take_side",
+          "faction": "cartographers",
+          "against": "envoy"
+        }
+      ]
+    },
+    {
+      "label": "别动它。（使团声望 +{take_side_gain}，地图协会声望 −{take_side_lose}）",
+      "labels": {
+        "en": "Leave it be. (Standing: Envoys +{take_side_gain}, Cartographers −{take_side_lose})"
+      },
+      "outcomes": [
+        {
+          "type": "take_side",
+          "faction": "envoy",
+          "against": "cartographers"
+        }
+      ]
+    },
+    {
+      "label": "走开。",
+      "labels": {
+        "en": "Walk away."
+      }
+    }
+  ]
+}

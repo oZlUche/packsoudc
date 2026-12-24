@@ -1,0 +1,44 @@
+{
+  "id": "legion_mine_haul",
+  "display_name": "矿井欠的货",
+  "display_names": {
+    "en": "What the Mine Owes"
+  },
+  "faction": "legion",
+  "order": 5,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "legion_forge_token"
+  ],
+  "chapters": [
+    "sunken_mine"
+  ],
+  "stages": [
+    {
+      "goal": "carry_kinds",
+      "where": "carry",
+      "count": 3,
+      "params": {
+        "ids": [
+          "iron_ore",
+          "rootsilver_ore"
+        ],
+        "per": "item"
+      },
+      "text": "从沉根矿井带出三块铁矿石或根银矿",
+      "texts": {
+        "en": "Bring three pieces of Iron Ore or Rootsilver Ore out of the Sunken Mine"
+      }
+    }
+  ],
+  "quote": "单子上写着三块，矿井一块也没送来。",
+  "quotes": {
+    "en": "The slip says three. The mine hasn't sent one."
+  },
+  "client": "军需员",
+  "clients": {
+    "en": "Quartermaster"
+  },
+  "funds": 15
+}

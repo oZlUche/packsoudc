@@ -1,0 +1,32 @@
+{
+  "id": "event_mine_lunch_good",
+  "title": "挂在支柱上的饭盒",
+  "titles": {
+    "en": "Lunch Tins on the Props"
+  },
+  "text": "是腌菜和干粮。咸，但没坏。",
+  "texts": {
+    "en": "Pickles and hard bread. Salty, but still good."
+  },
+  "options": [
+    {
+      "label": "吃干净（体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "Finish it (Vitality +{restore_vitality_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "restore_vitality",
+          "amount": 2
+        },
+        {
+          "type": "say",
+          "text": "你把空饭盒擦干净，挂回了原处。",
+          "texts": {
+            "en": "You wipe out the empty tin and hang it back in place."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_theft_pool.gd")
+const H=preload("res://core/run/faith/p07_theft_pool_hand.gd")
+const T=preload("res://tests/run/test_p07_theft_pool_hand.gd")
+const E=preload("res://tests/run/test_god_earth.gd")
+var bad=0
+func _initialize():
+ var s=P.lock("E1",T.BATCH,T._three(),T._seed(T._three(),{2:true,3:false}))
+ var q=T._q(s,1,{"eye":true})
+ var first=H.request(s,q)
+ print("first=",first.ok," hand=",first.res.hand," offer=",first.res.offer," pay=",first.res.pay)
+ for st in [first.state,P.read_back(first.state)]:
+  for diff in [{},{"hand":2},{"hand":2,"req":"new"},{"enc":2},{"eye":false,"case":3}]:
+   var x=q.duplicate()
+   x.merge(diff,true)
+   var before=st.duplicate(true)
+   var r=H.request(st,x)
+   var why=H.X_BUSY if diff.has("req") else H.X_STALE if diff.has("enc") or diff.has("hand") else ""
+   var pass_ok=r.why==why and st==before and r.state==before
+   if why=="": pass_ok=pass_ok and r.res.offer==first.res.offer and r.res.replay
+   print(diff," ok=",r.ok," why=",r.why," replay=",r.res.get("replay")," offer=",r.res.get("offer")," same=",before==r.state," pass=",pass_ok)
+   if not pass_ok: bad+=1
+ print("bad=",bad)
+ quit(1 if bad else 0)

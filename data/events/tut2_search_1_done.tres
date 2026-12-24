@@ -27,7 +27,7 @@ text = "又翻出一件{item:plate_cuirass}。放进包里，开战时就有一�
 texts = {
 "en": "The {item:plate_cuirass} absorbs heavy hits, but fast attacks wear it down.
 
-{c:warn}Hover over both battle nodes to check your foes.{/c} Choose a path and pack the shield or the cuirass.
+{c:warn}Hover over both battles to check your foes.{/c} Choose a path and pack the shield or the cuirass.
 
 You can return for gear on the {zone:地上} before extraction."
 }

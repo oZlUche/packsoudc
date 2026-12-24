@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_xmygx"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_q7fe8"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_1o8rr"]
+
+[sub_resource type="Resource" id="Resource_ngqqr"]
+script = ExtResource("1_xmygx")
+id = &"shielded"
+strength = Vector2i(3, 3)
+items = Array[StringName]([&"round_shield"])
+note = "最高一档多带一面圆盾"
+
+[sub_resource type="Resource" id="Resource_alsn2"]
+script = ExtResource("2_q7fe8")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_1o8rr")
+id = &"body_hauler"
+display_name = "背尸人"
+display_names = {
+"en": "Body Hauler"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1,
+"max_hp": 130
+}
+signature = Array[StringName]([&"corpse_hook"])
+item_tags = Array[StringName]([&"burst", &"material", &"remedy", &"armor", &"shield"])
+signature_by_strength = {
+"1": ["club"],
+"2": ["longsword"]
+}
+loadout = SubResource("Resource_alsn2")
+builds = Array[ExtResource("1_xmygx")]([SubResource("Resource_ngqqr")])
+trick = &"cargo_weight"

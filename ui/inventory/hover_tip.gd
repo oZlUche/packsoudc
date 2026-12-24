@@ -4,7 +4,7 @@
 ## - 跟随：停在道具上出现、贴着道具；作者 10-27：没钉住时鼠标一离开道具 / 关键词就当场收（移进悬浮窗也收），不再有宽限。
 ## - 钉住：作者 2026-10-17 —— 悬浮窗出来后，鼠标还停在**叫出它的源**上（道具 / 关键词 / 地图点）或在窗里，先等 [constant PIN_DELAY_SEC] 秒（193），再满 [constant PIN_SEC] 秒就钉 ——
 ##   一道黄铜线从左上角沿外框**顺时针**走一圈，走完即钉；源和窗都离开了归零。钉住后右上角一颗钉子，窗不再动；源换了也不换窗。
-## - 关键词：钉住的窗里带下划线的词（`[url=term:<id>]`，[method Glossary.mark]）停 [constant TERM_SEC] 秒开**子窗**（同样可钉、可再开），深度封顶 [constant MAX_DEPTH]。
+## - 关键词：钉住的窗里带下划线的词（`[url=term:<id>]`，[method Glossary.mark]）停 [constant TERM_SEC] 秒预览，点击立即钉住**子窗**（同样可钉、可再开），深度封顶 [constant MAX_DEPTH]。
 ## - 收起：鼠标离开源与钉住的窗及它所有子窗 → 整串收掉；按 Esc、点窗外（开始拖拽也是先点下去）也收。
 ##   作者 2026-11-27：贴着物件摆的窗（道具 / 图鉴格 / 配方格）**当场收**，不再等 —— 窗紧贴物件外框（[constant ANCHOR_GAP] 0）、子窗紧贴父窗（[constant CHILD_GAP] 0），
 ##   物件的整个外框也算「在源上」（异形道具凹进去那块），所以鼠标从道具挪进窗路上不会落空；只有照鼠标摆的文字窗（地图点、HUD）离鼠标有缝，仍留 [constant AWAY_SEC] 秒。
@@ -15,6 +15,9 @@
 ## 别的来源（地图）直接调 [method show_text] / [method hide_tip]。计时都在 [method tick]（测试直接喂时间与鼠标位置）
 class_name HoverTip
 extends Control
+
+## GARDENER-04：鼠标停到 / 离开窗里一个 meta 链接（`spore:<uid>` 等；空 = 离开）
+signal meta_hovered(meta: String)
 
 const MAX_WIDTH := 360.0     # 170 定稿：字大一号后 340 放不下武器那一行
 ## 185：只写文字的主窗按内容收窄，下限这么宽（道具窗固定 [constant MAX_WIDTH]）
@@ -93,11 +96,16 @@ class TipWindow extends PanelContainer:
 	var honor_remaining: RichTextLabel
 	var honor_route := ""
 	var plain_body := ""
+	## 固定后换上的正文（格挡、护甲拆成「原值 +多出来的」）；空 = 和没固定时一样
+	var pinned_body := ""
 	var pinned_fight: Callable
 	var header_tags: RichTextLabel
 	var headline: RichTextLabel
 	var source_dash: HBoxContainer
 	var source_body: RichTextLabel
+	## ITEM-STORY-01：三道刻痕 —— 脚注下面，固定悬浮窗后才展开
+	var story_dash: HBoxContainer
+	var story_body: RichTextLabel
 	var head_row: HBoxContainer
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
 	var pot_dash: HBoxContainer
@@ -107,6 +115,9 @@ class TipWindow extends PanelContainer:
 	var pot_on_pin := false
 	## P04：构筑三层的详情（固定后接在正文后面）
 	var build_detail := ""
+	## 作者 12-24：「词条」小节 —— 正文后面，和「战斗」同样的带字虚线；一条都没有就藏
+	var affix_dash: HBoxContainer
+	var affix_body: RichTextLabel
 	## 257：道具窗的赐福小节 —— 居中神名的虚线（[method titled_dash]）+ 两列行；没有就藏
 	var faith_dash: HBoxContainer
 	var faith_title: RichTextLabel
@@ -120,6 +131,8 @@ class TipWindow extends PanelContainer:
 	var set_label: Label
 	## 230：脚注下面的道具操作按钮（一行两颗 / 一颗占满，[method HoverTip.set_actions]）
 	var actions_box: VBoxContainer
+	## USE-01：营地里哪里用得到 —— 一行图标，固定后展开成一列
+	var uses: UseRows
 	var col: VBoxContainer
 	## 词条 id → {"name", "text"}（停在关键词上开子窗时查）
 	var terms: Dictionary = {}
@@ -239,6 +252,10 @@ class TipWindow extends PanelContainer:
 		progress_column.add_child(honor_remaining)
 		body = _rich(width)
 		col.add_child(body)
+		affix_dash = titled_dash(width)
+		col.add_child(affix_dash)
+		affix_body = _rich(width)
+		col.add_child(affix_body)
 		faith_dash = titled_dash(width)
 		faith_title = faith_dash.get_child(1) as RichTextLabel
 		col.add_child(faith_dash)
@@ -268,6 +285,15 @@ class TipWindow extends PanelContainer:
 		set_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		set_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		foot_row.add_child(set_label)
+		story_dash = titled_dash(width)
+		col.add_child(story_dash)
+		story_body = _rich(width)
+		col.add_child(story_body)
+		story_dash.hide()
+		story_body.hide()
+		uses = UseRows.new()
+		uses.custom_minimum_size.x = width
+		col.add_child(uses)
 		actions_box = UiTheme.vbox(int(TipButton.GAP))
 		actions_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		actions_box.visible = false
@@ -310,12 +336,19 @@ class TipWindow extends PanelContainer:
 
 	func _hide_faith() -> void:
 		restore_body_height()
+		if uses != null:
+			uses.show_for(null)
 		header_tags.hide()
 		headline.hide()
 		source_dash.hide()
 		source_body.hide()
+		if story_dash != null:     # 搭架子时先走到这里
+			story_dash.hide()
+			story_body.hide()
 		honor_box.hide()
 		honor_route = ""
+		affix_dash.hide()
+		affix_body.hide()
 		faith_dash.visible = false
 		faith_body.visible = false
 		pot_dash.visible = false
@@ -329,15 +362,37 @@ class TipWindow extends PanelContainer:
 		var r := UiTheme.rich_block(width, UiTheme.RICH_SMALL_SIZE + 1)     # 悬浮窗整体比小字大一号（作者 10-21）
 		r.mouse_filter = Control.MOUSE_FILTER_PASS     # 关键词要收得到鼠标（meta 悬停），点击照样往上传给窗
 		r.meta_underlined = false     # 下划线由 BBCode 自己写（[u]），url 不再额外画
-		r.meta_hover_started.connect(func(meta): hover(String(meta)))
-		r.meta_hover_ended.connect(func(_meta): hover(""))
-		r.meta_clicked.connect(func(meta): HoverTip.follow_codex(self, String(meta)))     # 作者 12-05：子窗名字点了去百科（别的 meta 不管）
+		r.meta_hover_started.connect(func(meta):
+			hover(String(meta))
+			_meta_hover(String(meta)))
+		r.meta_hover_ended.connect(func(_meta):
+			hover("")
+			_meta_hover(""))
+		r.meta_clicked.connect(_meta_clicked)
 		return r
+
+	## GARDENER-04：停在 / 离开一个 meta 链接，通知外面的悬浮窗（棋盘要亮 / 灭相关的那一件）
+	func _meta_hover(meta: String) -> void:
+		var tip := get_parent() as HoverTip
+		if tip != null:
+			tip.meta_hovered.emit(meta)
+
+	func _meta_clicked(meta: Variant) -> void:
+		var link := String(meta)
+		if link.begins_with(HoverTip.CODEX_META):
+			HoverTip.follow_codex(self, link)
+		elif _is_keyword(link):
+			var tip := get_parent() as HoverTip
+			if tip != null:
+				tip.pin_keyword(self, link)
+
+	func _is_keyword(meta: String) -> bool:
+		return meta.begins_with("term:") or meta.begins_with(ItemTooltip.RECIPE_META) or meta.begins_with(ItemTooltip.ITEM_META)
 
 	## 鼠标停到 / 离开一个关键词（`term:<id>`；空 = 离开）
 	func hover(meta: String) -> void:
 		if meta != hover_term:
-			hover_term = meta if meta.begins_with("term:") or meta.begins_with(ItemTooltip.RECIPE_META) or meta.begins_with(ItemTooltip.ITEM_META) else ""
+			hover_term = meta if _is_keyword(meta) else ""
 			hover_t = 0.0
 
 	## 185：排版宽（只写文字的主窗按内容收窄时改它）
@@ -357,6 +412,9 @@ class TipWindow extends PanelContainer:
 		recipe_body.custom_minimum_size.x = w
 		source_body.custom_minimum_size.x = w
 		source_dash.custom_minimum_size.x = w
+		story_dash.custom_minimum_size.x = w
+		story_body.custom_minimum_size.x = w
+		uses.custom_minimum_size.x = w
 		foot_sep.custom_minimum_size.x = w
 
 	func content_width() -> float:
@@ -437,6 +495,7 @@ class TipWindow extends PanelContainer:
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		plain_body = body_bb
+		pinned_body = String(full.get("pinned_body", ""))
 		var honor: Dictionary = full.get("honor", {})
 		honor_box.visible = not honor.is_empty()
 		honor_route = honor.get("route", "")
@@ -455,6 +514,10 @@ class TipWindow extends PanelContainer:
 			UiTheme.set_rich(source_dash.get_child(1), "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [ItemTooltip.SUB_SIZE, ItemTooltip.POT_TITLE, UiText.t("tip.recipe_source")])
 		source_body.visible = source_dash.visible
 		UiTheme.set_rich(source_body, source)
+		UiTheme.set_rich(story_dash.get_child(1), String(full.get("story_title", "")))
+		UiTheme.set_rich(story_body, String(full.get("story", "")))
+		story_dash.hide()
+		story_body.hide()
 		var recipes := String(full.get("recipes", ""))
 		has_recipe = not source.is_empty() or not recipes.is_empty() or body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
@@ -495,6 +558,11 @@ class TipWindow extends PanelContainer:
 		body.visible = has_body
 		if pinned:
 			show_pinned_details()
+		var affix := String(full.get("affix", ""))
+		affix_dash.visible = affix != ""
+		affix_body.visible = affix != ""
+		UiTheme.set_rich(affix_dash.get_child(1), String(full.get("affix_title", "")))
+		UiTheme.set_rich(affix_body, affix)
 		var faith := String(full.get("faith", ""))     # 257：赐福小节
 		faith_dash.visible = faith != ""
 		faith_body.visible = faith != ""
@@ -507,17 +575,21 @@ class TipWindow extends PanelContainer:
 		set_label.text = String(full.get("set", ""))
 
 	func show_pinned_details() -> void:
-		if item_mode and not honor_route.is_empty():
-			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
-		if item_mode and not build_detail.is_empty():     # P04：固定后展开构筑加成的分列详情（读原文，重复固定不重复接）
-			var raw := String(body.get_meta(&"raw", ""))
-			if not raw.ends_with(build_detail):
-				UiTheme.set_rich(body, (raw + "\n" if raw != "" else "") + build_detail)
-			body.visible = true
+		if item_mode:
+			uses.expand()     # USE-01
+		if item_mode:     # 每次都从原文拼起，重复固定不重复接；P04：构筑加成的分列详情接在最后
+			var parts := [pinned_body if pinned_body != "" else plain_body, honor_route, build_detail].filter(func(x: String) -> bool: return x != "")
+			var full_body := "\n".join(parts)
+			if full_body != plain_body:
+				UiTheme.set_rich(body, full_body)
+				body.visible = true
 		if item_mode and pinned_fight.is_valid():
 			var detail := String(pinned_fight.call())
 			if not detail.is_empty():
 				UiTheme.set_rich(fight_body, detail)
+		if item_mode and not story_body.text.is_empty():     # ITEM-STORY-01
+			story_dash.show()
+			story_body.show()
 		if item_mode and pot_on_pin and not pot_body.text.is_empty():     # 作者 12-11：固定后展开「下锅」
 			pot_dash.visible = true
 			pot_body.visible = true
@@ -559,6 +631,9 @@ class TipWindow extends PanelContainer:
 		if source_body.visible:
 			parts.append(source_body.text)
 		parts.append(foot.text + (UiText.t("tip.gap") + set_label.text if set_label.text != "" else ""))
+		if story_body.visible:
+			parts.append((story_dash.get_child(1) as RichTextLabel).text)
+			parts.append(story_body.text)
 		return "\n".join(parts)
 
 	func reset_state() -> void:
@@ -924,6 +999,31 @@ func show_text(bbcode: String, at: Vector2, extra: Control = null, terms: Dictio
 	_open_main(at)
 
 
+## P07-L1-14：主窗（文字窗）原地换字和下挂控件，钉住的也换、不挪位置（地图钉住的浮窗跟着敌情重算、展开只读敌盘）。没开着不管
+func refresh_text(bbcode: String, extra: Control = null) -> void:
+	if not _panel.visible or _panel.item_mode:
+		if extra != null:
+			extra.queue_free()
+		return
+	_panel.set_text(bbcode)
+	_drop_extra()
+	if extra != null:
+		_extra = extra
+		_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_panel.col.add_child(_extra)
+	_queue_refit()
+
+
+## 主窗下挂的控件（没有 = null）
+func extra_node() -> Control:
+	return _extra
+
+
+## 主窗的全局外框（没开 = 空）
+func main_rect() -> Rect2:
+	return _panel.global_rect() if _panel.visible else Rect2()
+
+
 ## 效果牌关键词（作者 12-05）：牌面本身就是「主窗」，停在牌面一个关键词上时这扇窗写那个词条（字同子窗，[method term_parts]），
 ## 贴着 [param anchor]（整张牌的全局外框）摆；钉住、往下开子窗、点名字去百科都同道具窗。[param mouse] 定往哪半屏出。钉住的窗不换
 func show_term(terms: Dictionary, id: String, anchor: Rect2, mouse: Vector2) -> void:
@@ -1031,6 +1131,7 @@ func show_item(full: Dictionary, at: Vector2, anchor: Rect2 = Rect2(), def: Item
 	_panel.terms = full.get("terms", {})
 	_fav_def = def
 	_panel.set_fav(fav_state_of(def))
+	_panel.uses.show_for(def)
 	set_actions([])     # 作者 12-05：没有别的按钮的窗也有【收藏】
 	_open_main(at)
 
@@ -1160,15 +1261,23 @@ func _refresh_item() -> void:
 	_panel.set_item(full)
 	_panel.terms = full.get("terms", {})
 	_panel.set_fav(fav_state_of(_fav_def))
+	_panel.uses.show_for(_fav_def)
+	if _panel.pinned:
+		_panel.uses.expand()
 	set_actions(_actions_of(_for_view, _uid))
 	_queue_refit()
 
 
 ## 300 §2.5（作者 2026-11-11）：右键单击做的事 —— 悬浮窗按钮里排第一的那颗（各屏都让它 = 双击动作）。
-## 灰着、要两步确认（放到地上、出售……）、没有按钮 → null，右键照旧钉窗：丢东西不该一下就发生
+## 灰着、要两步确认（放到地上、出售……）→ null，右键照旧钉窗：丢东西不该一下就发生。
+## 这一屏没给按钮、只接了双击（练习的样品、试阵台……）→ 右键就做双击那件事；双击也没接才钉窗
 static func quick_action(view: ContainerView, uid: int) -> ItemActions.Action:
-	if view == null or not view.actions_for.is_valid():
+	if view == null:
 		return null
+	if not view.actions_for.is_valid():
+		if view.item_double_clicked.get_connections().is_empty():
+			return null
+		return ItemActions.make(&"quick", "", view.item_double_clicked.emit.bind(view, uid))
 	var c := view.container()
 	var inst := c.get_item(uid) if c != null else null
 	var acts := ItemActions.pinned_guard(inst, view.actions_for.call(uid))
@@ -1188,6 +1297,14 @@ func pin_on(view: ContainerView, uid: int) -> void:
 	if quick != null:     # 300 §2.5：右键 = 这件的第一动作（就是双击做的那件事）
 		hide_tip()
 		quick.run.call()
+		return
+	pin_actions(view, uid)
+
+
+## 钉住这件的窗、展开按钮，不替玩家做第一颗（包上的记号点开走这里）
+func pin_actions(view: ContainerView, uid: int) -> void:
+	var inst := _shown_item(view, uid)
+	if inst == null:
 		return
 	if not (_panel.visible and _for_view == view and _uid == uid):
 		_close_from(0)
@@ -1239,9 +1356,9 @@ func _refit() -> void:
 	_panel.snap_frame_height()
 	if _panel.pinned:
 		_panel.position = at
-		if _panel.honor_box.visible:
-			var height := get_viewport_rect().size.y
-			if _panel.size.y > height and _panel.body.fit_content:
+		var height := get_viewport_rect().size.y
+		if _panel.honor_box.visible or (_panel.item_mode and _panel.size.y > height):     # 比屏幕还高：正文收短、里面能滚
+			if _panel.size.y > height:
 				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
 				_panel.body.fit_content = false
 				_panel.body.scroll_active = true
@@ -1275,6 +1392,7 @@ func follow(global_at: Vector2) -> void:
 
 ## 整串收掉
 func hide_tip() -> void:
+	meta_hovered.emit("")     # GARDENER-04：收窗不一定收到 meta_hover_ended，这里也通知一声熄灭
 	_close_from(1)
 	_panel.visible = false
 	_panel.reset_state()
@@ -1327,10 +1445,29 @@ func windows() -> Array[TipWindow]:
 	return out
 
 
+## BOARD-SAME-01：键盘、手柄停在 [param view] 的 [param local] 处，和鼠标停上去出同一个窗；鼠标一动就还给鼠标
+var _pointed := Vector2.INF
+
+
+func point_at(view: ContainerView, local: Vector2) -> void:
+	if _panel.pinned:
+		hide_tip()
+	_pointed = view.get_global_transform() * local
+	var motion := InputEventMouseMotion.new()
+	motion.position = local
+	_on_view_input(view, motion)
+
+
+func unpoint() -> void:
+	if _pointed.is_finite():
+		_pointed = Vector2.INF
+		hide_tip()
+
+
 func _process(delta: float) -> void:
 	hold_alt(InputKeys.held(InputKeys.HIDE_TIP))     # 284 §3.5：键走动作（默认 Alt）
 	if _panel.visible:
-		tick(delta, get_global_mouse_position())
+		tick(delta, _pointed if _pointed.is_finite() else get_global_mouse_position())
 
 
 ## 作者 10-21：按住 Alt 时悬浮窗整串藏起来（松开回来，计时和钉住照旧）；藏着的窗也不挡鼠标
@@ -1434,11 +1571,29 @@ func pin(w: TipWindow) -> void:
 	w.queue_redraw()
 
 
+## 点击时复用当前预览，重复点击同一个词也保留它已经打开的下级窗。
+func pin_keyword(parent: TipWindow, meta: String) -> void:
+	var open := windows()
+	var at := open.find(parent)
+	if at < 0:
+		return
+	var child: TipWindow = open[at + 1] if at + 1 < open.size() else null
+	if child == null or child.origin_term != meta:
+		child = open_child(parent, meta, true)
+	if child == null:
+		return
+	# 带配方的道具窗还没钉住时也能点到词，父窗要一起留下。
+	if not parent.pinned:
+		pin(parent)
+	if not child.pinned:
+		pin(child)
+
+
 ## 从钉住的 [param parent] 的关键词 [param meta]（`term:<id>`）开一扇子窗；深度到顶或查不到词条返回 null。
 ## 位置：父窗右边，放不下换下面，再夹回屏幕里
-func open_child(parent: TipWindow, meta: String) -> TipWindow:
+func open_child(parent: TipWindow, meta: String, from_click := false) -> TipWindow:
 	var at := _windows.find(parent)
-	if at < 0 or not parent.pinned or parent.depth + 1 >= MAX_DEPTH:
+	if at < 0 or (not parent.pinned and not from_click) or parent.depth + 1 >= MAX_DEPTH:
 		return null
 	if meta.begins_with(ItemTooltip.RECIPE_META):
 		return _open_recipe(parent, at, meta)
@@ -1558,6 +1713,8 @@ func _close_from(index: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative != Vector2.ZERO:
+		_pointed = Vector2.INF
 	if not _panel.visible:
 		return
 	var key := event as InputEventKey

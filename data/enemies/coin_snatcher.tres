@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_43nlc"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_1r2cf"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_ho8mv"]
+
+[sub_resource type="Resource" id="Resource_qcyxu"]
+script = ExtResource("2_1r2cf")
+common_tags = Array[StringName]([&"armor", &"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_ho8mv")
+id = &"coin_snatcher"
+display_name = "顺手的"
+display_names = {
+"en": "Light-Fingers"
+}
+strength = 1
+schools = Array[StringName]([&"rapid"])
+base_stats = {
+"max_hp": 105
+}
+signature = Array[StringName]([&"sleeve_knife", &"sleeve_knife"])
+item_tags = Array[StringName]([&"rapid", &"remedy", &"armor", &"food", &"shield"])
+signature_by_strength = {
+"2": ["round_shield"]
+}
+loadout = SubResource("Resource_qcyxu")
+trick = &"coin_grab"

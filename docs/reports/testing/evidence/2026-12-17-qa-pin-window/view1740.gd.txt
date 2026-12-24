@@ -1,0 +1,52 @@
+extends SceneTree
+var out
+var host
+func _initialize():
+	call_deferred("run")
+func settle():
+	for i in 5:await process_frame
+func shot(tag):
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out+"/"+tag+".png")
+func press(w,b):
+	var local=b.get_global_rect().get_center()
+	var pos=Vector2(w.position)+w.get_final_transform()*local
+	var ev=InputEventMouseMotion.new()
+	ev.position=pos
+	root.push_input(ev,true)
+	print("click ",b.text," pos=",pos," hit=",w.gui_get_hovered_control()==b," local=",local)
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.position=pos
+		e.pressed=down
+		root.push_input(e,true)
+func run():
+	out=OS.get_cmdline_user_args()[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	root.size=Vector2i(900,850)
+	host=Control.new()
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiText.lang="zh"
+	var db=ItemDatabase.new()
+	db.load_dir()
+	await settle()
+	for tier in [&"small",&"medium",&"large"]:
+		UiTheme.set_text_size(tier)
+		UiTheme.refresh()
+		var row=HBoxContainer.new()
+		host.add_child(row)
+		row.position=Vector2(20,6)
+		for i in [1,2,3]:
+			row.add_child(StoneChip.make("探 "+str(i),func():pass))
+		await settle()
+		for b in row.get_children():
+			var space=b.size.x-b.get_theme_stylebox("normal").get_margin(SIDE_LEFT)-StoneChip.PAD_X
+			var need=UiPalette.cjk_font().get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,b._font_size()).x
+			print("chip ",tier," ",b.text," size=",b.size," inner=",space," need=",need," fs=",b._font_size()," font=",UiPalette.cjk_font().resource_path)
+		await shot(str(tier)+"_chip")
+		row.queue_free()
+		await settle()
+	quit(0)

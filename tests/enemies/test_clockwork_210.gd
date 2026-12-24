@@ -5,6 +5,7 @@ extends RefCounted
 const R := preload("res://tests/battle/test_reactions_175.gd")
 
 const CONSTRUCTS: Array[StringName] = [&"clockwork_sentry", &"steam_turret", &"gear_golem", &"pendulum_warden", &"great_clock"]
+const HALVED: Array[StringName] = [&"clockwork_sentry", &"steam_turret", &"gear_golem"]
 
 
 static func _content() -> TestSupport.Content:
@@ -32,7 +33,8 @@ static func run_defs(t: TestCase) -> void:
 			continue
 		t.eq(d.item_tags, [&"clockwork"] as Array[StringName], "%s：只背机关零件" % id)
 		t.check(float(d.base_stats.get("block", 0)) > 0, "%s：天生格挡" % id)
-		t.check(d.immune_buffs.has(&"bleed") and d.immune_buffs.has(&"poison"), "%s：免疫流血、中毒" % id)
+		var half := id in HALVED     # AILMENT-01：最常见的三种只减半
+		t.eq((d.halved_buffs if half else d.immune_buffs).slice(0, 2), [&"bleed", &"poison"] as Array[StringName], "%s：流血、中毒%s" % [id, "减半" if half else "免疫"])
 		t.eq(d.loot_filler, [&"brass_gear"] as Array[StringName], "%s：掉齿轮" % id)
 	for id in [&"tinker_apprentice", &"clock_keeper"]:
 		var d := c.enemies.enemy(id)
@@ -57,10 +59,33 @@ static func run_block(t: TestCase) -> void:
 	t.eq([rb.block_layers.size(), StatMath.to_int(rb.block_effective_layer())], [1, 2], "拿掉护板：只剩天生那一层 2")
 
 
+static func run_halved(t: TestCase) -> void:
+	t.begin("AILMENT-01 · 减半：叠两层上一层，单数留半层到下一次；别的状态照常；读数写「减半」；战斗记录存得回来")
+	var c := _content()
+	var spec := _spec(c, _build(c, &"gear_golem", 5))
+	t.eq(spec.halved_buffs, [&"bleed", &"poison"] as Array[StringName], "编译进了减半表")
+	var ctx: BattleContext = R._run([])
+	ctx.sides[1].halved_buffs = spec.halved_buffs
+	var seen: Array[int] = []
+	for n in [1, 1, 3, 2, 1]:
+		R._apply("poison", n).apply(R._rc(ctx))
+		seen.append(ctx.sides[1].stacks_of(&"poison"))
+	t.eq(seen, [0, 1, 2, 3, 4] as Array[int], "一层一层叠也正好一半")
+	ctx = R._run([])     # 换一场：雷碰上毒会起反应
+	ctx.sides[1].halved_buffs = spec.halved_buffs
+	R._apply("numb", 3).apply(R._rc(ctx))
+	t.eq(ctx.sides[1].stacks_of(&"numb"), 3, "没写的照常")
+	var line := "\n".join(StatsStrip.specials_of(spec))
+	t.check(line.contains("流血、中毒减半") and not line.contains("免疫流血"), "特殊能力：%s" % line)
+	var rules: Array[AbilityRule] = []
+	var saved := BattleInputCodec.encode(spec, rules, {})
+	t.eq(BattleInputCodec.decode(saved, rules).halved_buffs, spec.halved_buffs, "战斗记录带着")
+
+
 static func run_immune(t: TestCase) -> void:
 	t.begin("210 · ⑥ 免疫：流血 / 中毒不叠、不发事件；灼伤照常；身上有灼伤时中毒打上来不引发爆燃；燃血不叠；悬浮读数写「免疫」")
 	var c := _content()
-	var spec := _spec(c, _build(c, &"gear_golem", 5))
+	var spec := _spec(c, _build(c, &"pendulum_warden", 5))
 	t.check(spec.immune_buffs.has(&"bleed") and spec.immune_buffs.has(&"scorched_blood"), "编译进了免疫表")
 	var ctx: BattleContext = R._run([])
 	ctx.sides[1].immune_buffs = spec.immune_buffs
@@ -79,7 +104,7 @@ static func run_immune(t: TestCase) -> void:
 	t.check(R._reactions(ctx).is_empty() and ctx.sides[1].stacks_of(&"scorch") == 2, "中毒打不上，也就不引发爆燃")
 	t.eq(ctx.sides[1].apply_buff(R._b("scorched_blood"), 3, ctx.now), 0, "燃血不叠")
 	var line := "\n".join(StatsStrip.specials_of(spec))     # 铜面板三屏：免疫归进战前屏敌人「特殊能力」签
-	t.check(line.contains("免疫流血") and line.contains("免疫中毒"), "特殊能力：%s" % line)
+	t.check(line.count("免疫") == 1 and line.contains("流血") and line.contains("中毒"), "特殊能力：%s" % line)
 	t.check(not "\n".join(StatsStrip.specials_of(_spec(c, _build(c, &"clock_keeper", 5)))).contains("免疫"), "人没有免疫")
 
 
@@ -113,7 +138,8 @@ static func run_parts(t: TestCase) -> void:
 	var vent := db.get_def(&"steam_vent")
 	t.check(vent.wild_applies.size() == 1 and String(vent.wild_applies[0].buff.id) == "scorch", "蒸汽阀：机关面施加灼伤")
 	t.check(vent.tags.has(&"crafted") and not vent.tags.has(&"nature") and not vent.tags.has(&"magic"), "零件是【工艺】")
-	t.eq(db.get_def(&"mainspring").wild.base_stats.get("regen_stamina", 0.0), 4.0, "主发条：机关面回耐力")
+	var ms_rule := db.get_def(&"mainspring").wild.rules[0] as AbilityRule
+	t.check(ms_rule.trigger is OnBattleStart and (ms_rule.effects[0] as ShiftAxis).axis == StatAxes.REGEN_STAMINA and (ms_rule.effects[0] as ShiftAxis).delta == 4, "主发条：机关面开战时【耐力回复】×4")
 
 
 static func run_loot(t: TestCase) -> void:

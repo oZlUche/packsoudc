@@ -1,0 +1,21 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_05_camp_a2.gd")
+static func run_letters(t:TestCase):
+	t.begin("letters")
+	var f=H._flow(TestSupport.load_content("free_mode"),"qa67letters")
+	var book=f.meta.commissions
+	var host=Mod05CampHost.new(f,H.K.snapshot({H.K.COMMISSIONS:false}))
+	var before=JSON.stringify(book.to_dict())
+	t.check(not host.sync_commissions() and not host.board_refresh(),"no optional actions")
+	t.eq(JSON.stringify(book.to_dict()),before,"before arrival")
+	Commissions.arrive(book,1)
+	var post=JSON.stringify(book.to_dict())
+	t.check(not host.sync_commissions() and not host.board_refresh(),"no optional actions after arrival")
+	t.eq(JSON.stringify(book.to_dict()),post,"after arrival")
+	var on=Mod05CampHost.new(f,H.K.snapshot({H.K.COMMISSIONS:true}))
+	t.check(on.sync_commissions(),"resume")
+	var synced=JSON.stringify(book.to_dict())
+	on.sync_commissions()
+	t.eq(JSON.stringify(book.to_dict()),synced,"repeat sync")
+	print("entries=",book.entries.size()," changed=",post!=synced)
+	H.Support.cleanup(H.PREFIX+"qa67letters")

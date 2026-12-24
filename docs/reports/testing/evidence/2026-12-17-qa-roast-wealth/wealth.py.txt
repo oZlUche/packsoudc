@@ -1,0 +1,22 @@
+from pathlib import Path
+for n in ['14','15']:
+ d=Path('g'+n+'/tests/run')
+ s=next(d.glob('test_mod_15*.gd')).read_text().replace('G._start(', 'qa_start(')
+ s+="""
+
+static var refs=[]
+static func qa_start(seed_:int) -> RunState:
+	var r=G._start(seed_)
+	if r!=null:refs.append(weakref(r))
+	return r
+static func qa_end():
+	var live=0
+	for ref in refs:
+		var obj=ref.get_ref()
+		if obj!=null:
+			live+=1
+			if OS.get_environment("CLEAN")=="1":obj.dispose()
+	print("live=",live," total=",refs.size())
+	refs.clear()
+"""
+ (d/'test_qa_wealth.gd').write_text(s)

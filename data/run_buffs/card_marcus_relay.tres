@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_rrm2a"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_v5g2b"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_lg78k"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ki8la"]
+
+[resource]
+script = ExtResource("4_ki8la")
+id = &"card_marcus_relay"
+display_name = "接力"
+display_names = {
+"en": "Relay"
+}
+tags = Array[StringName]([&"card_marcus_relay"])

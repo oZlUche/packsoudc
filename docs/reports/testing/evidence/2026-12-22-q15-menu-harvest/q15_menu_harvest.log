@@ -1,0 +1,19 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q15_menu_harvest」的套件：1 个
+Q15 before [[10, &"black_bean", 0], [11, &"wild_scallion", 0]] gaps [{ "id": "black_bean", "x": 0, "y": 0, "rot": 0 }, { "id": "wild_scallion", "x": 1, "y": 0, "rot": 0 }] button Harvest0:<Button#1101323584738>
+Q15 harvest [[15, &"black_bean", 3], [16, &"wild_scallion", 1]] store [[13, &"black_bean"], [14, &"wild_scallion"]] seq 5
+Q15 depart true meal { "flat": { "regen_stamina": 0.1 }, "pct": { "carry": 2.0 }, "satiety": 5, "count": 2, "ids": { "black_bean": 1, "wild_scallion": 1 } } plants [[15, &"black_bean", 3], [16, &"wild_scallion", 1]]
+Q15 route 1 -> 20
+Q15 home [[15, &"black_bean", 2], [16, &"wild_scallion", 0]] result <RefCounted#-9223370552373121619>
+Q15 before [[10, &"black_bean", 0], [11, &"wild_scallion", 0]] gaps [{ "id": "black_bean", "x": 0, "y": 0, "rot": 0 }, { "id": "wild_scallion", "x": 1, "y": 0, "rot": 0 }] button Harvest0:<Button#1720369313177>
+Q15 depart false meal {  } plants [[10, &"black_bean", 0], [11, &"wild_scallion", 0]]
+Q15 route 1 -> 20
+Q15 home [[10, &"black_bean", 0], [11, &"wild_scallion", 0]] result <RefCounted#-9223370099203758175>
+最慢套件（仅计方法执行时间）
+  8101.2 ms  59 项  res://tests/ui/test_q15_menu_harvest.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  59 项断言，1 个套件，耗时 9604 ms
+======================================================

@@ -11,6 +11,8 @@ const ACTIVE_HIDDEN := true
 
 signal changed()
 
+## 战前屏只在同步开战时传入本场策略，不计入角色技能次数或存档。
+var remedy_percent := 0
 var run: RunState = null
 var defs: Array[RunSkill] = []
 ## id → 还能用几次（-1 = 不限）
@@ -21,6 +23,10 @@ var cooldowns: Dictionary = {}
 var armed: Array[String] = []
 ## 躲避还剩几步（[EvadeSkill]）
 var evade_left: int = 0
+## P07-L1-16：id → 本趟加过的次数上限（「留一手」，休息补次数封顶 = 定义的次数 + 这里）
+var caps: Dictionary = {}
+## P07-L1-16：id → 本趟实际扣过几次（用、只记账、讨个价都算；旧存档没有 = 0）
+var spent: Dictionary = {}
 
 
 func setup(p_run: RunState, p_defs: Array[RunSkill]) -> void:
@@ -60,6 +66,29 @@ func uses_of(id: StringName) -> int:
 	return int(uses_left.get(String(id), 0))
 
 
+## P07-L1-16：次数上限（定义的次数 + 本趟加过的）；不限次数的 = -1
+func cap_of(id: StringName) -> int:
+	var d := skill(id)
+	if d == null or d.uses < 0:
+		return -1
+	return d.uses + int(caps.get(String(id), 0))
+
+
+## P07-L1-16：本趟实际扣过几次
+func spent_of(id: StringName) -> int:
+	return int(spent.get(String(id), 0))
+
+
+## P07-L1-16「留一手」：上限和剩余各加 [param n]。没有这个技能、不限次数返回 false、不动
+func raise_cap(id: StringName, n: int = 1) -> bool:
+	if n <= 0 or cap_of(id) < 0:
+		return false
+	caps[String(id)] = int(caps.get(String(id), 0)) + n
+	uses_left[String(id)] = uses_of(id) + n
+	changed.emit()
+	return true
+
+
 func cooldown_of(id: StringName) -> int:
 	return int(cooldowns.get(String(id), 0))
 
@@ -79,6 +108,8 @@ func can_use(id: StringName) -> String:
 		return UiText.t("log.skill_unknown")
 	if not d.is_active():
 		return UiText.t("log.skill_passive") % Names.of(d)
+	if run != null and run.mod07 != null and not run.mod07.on(Mod07Keys.SKILLS):
+		return UiText.t("log.skill_off")     # MOD-07：主动技能关；固有被动与已立旗的不受影响
 	if run != null and run.phase != RunState.Phase.ON_MAP:
 		return UiText.t("log.not_on_map")
 	if is_armed(id):
@@ -112,9 +143,20 @@ func consume(id: StringName) -> String:
 	return ""
 
 
+## P07-L1-04（讨个价成交）：只扣一次剩余次数 —— 不调 activate、不开冷却、不挂到下一场。没剩返回 false、不动
+func spend_use(id: StringName) -> bool:
+	if skill(id) == null or uses_of(id) <= 0:
+		return false
+	uses_left[String(id)] = uses_of(id) - 1
+	spent[String(id)] = spent_of(id) + 1     # P07-L1-16
+	changed.emit()
+	return true
+
+
 func _spend(d: RunSkill) -> void:
 	if uses_of(d.id) > 0:
 		uses_left[String(d.id)] = uses_of(d.id) - 1
+		spent[String(d.id)] = spent_of(d.id) + 1     # P07-L1-16
 	cooldowns[String(d.id)] = maxi(0, d.cooldown_steps)
 	if d.arms_battle():
 		armed.append(String(d.id))
@@ -137,13 +179,14 @@ func on_step() -> void:
 
 
 ## 256：到了休息点 —— 带 [member RunSkill.rest_recharge] 的技能补次数，封顶定义的 [member RunSkill.uses]
+## （P07-L1-16：再加本趟「留一手」加过的上限；满了不补、不攒）
 func on_rest() -> void:
 	var dirty := false
 	for d in defs:
 		if d == null or d.rest_recharge <= 0 or d.uses < 0:
 			continue
 		var now := uses_of(d.id)
-		var to := mini(d.uses, now + d.rest_recharge)
+		var to := maxi(now, mini(cap_of(d.id), now + d.rest_recharge))
 		if to != now:
 			uses_left[String(d.id)] = to
 			dirty = true
@@ -153,6 +196,10 @@ func on_rest() -> void:
 
 ## 开打前：立了旗的技能依次改双方的战斗单位，旗子撤掉
 func prepare_battle(me: CombatantSpec, enemy: CombatantSpec) -> void:
+	var threshold := remedy_percent
+	remedy_percent = 0
+	if threshold != 0:
+		preload("res://core/run/skills/remedy_policy.gd").apply_to(me, threshold)
 	if armed.is_empty():
 		return
 	for id in armed:
@@ -164,7 +211,12 @@ func prepare_battle(me: CombatantSpec, enemy: CombatantSpec) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"uses": uses_left.duplicate(), "cooldowns": cooldowns.duplicate(), "armed": armed.duplicate(), "evade_left": evade_left}
+	var out := {"uses": uses_left.duplicate(), "cooldowns": cooldowns.duplicate(), "armed": armed.duplicate(), "evade_left": evade_left}
+	if not caps.is_empty():
+		out["caps"] = caps.duplicate()     # P07-L1-16
+	if not spent.is_empty():
+		out["spent"] = spent.duplicate()
+	return out
 
 
 func restore(d: Dictionary) -> void:
@@ -176,3 +228,9 @@ func restore(d: Dictionary) -> void:
 	for id in d.get("armed", []):
 		armed.append(String(id))
 	evade_left = int(d.get("evade_left", 0))
+	caps.clear()
+	for key in d.get("caps", {}):
+		caps[String(key)] = int((d["caps"] as Dictionary)[key])     # P07-L1-16：旧存档没有 = 没加过
+	spent.clear()
+	for key in d.get("spent", {}):
+		spent[String(key)] = int((d["spent"] as Dictionary)[key])

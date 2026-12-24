@@ -1,0 +1,1811 @@
+{
+ "groups": [
+  {
+   "id": "near",
+   "name": {
+    "zh": "挨着谁",
+    "en": "Side by Side"
+   },
+   "reward": "lead_bob"
+  },
+  {
+   "id": "timing",
+   "name": {
+    "zh": "谁先动",
+    "en": "Who Goes First"
+   },
+   "reward": "gear_arm"
+  },
+  {
+   "id": "hold",
+   "name": {
+    "zh": "扛得住",
+    "en": "Hold On"
+   },
+   "reward": "ratchet_clasp"
+  },
+  {
+   "id": "odd",
+   "name": {
+    "zh": "怪东西",
+    "en": "Odd Things"
+   },
+   "reward": "twin_blades"
+  }
+ ],
+ "puzzles": [
+  {
+   "id": "near_1",
+   "group": "near",
+   "text": {
+    "zh": "剑、石头、盾，还有半块面包。",
+    "en": "A sword, a stone, a shield and some bread."
+   },
+   "board": [
+    3,
+    3
+   ],
+   "items": [
+    "shortsword",
+    "whetstone",
+    "round_shield",
+    "ration"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 88
+   },
+   "goal": "beat",
+   "seconds": 10,
+   "par": 2,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      2
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "near_2",
+   "group": "near",
+   "text": {
+    "zh": "一把长些，一把短些。",
+    "en": "One blade is longer, one is shorter."
+   },
+   "board": [
+    3,
+    3
+   ],
+   "items": [
+    "shortsword",
+    "lead_bob",
+    "beast_fang",
+    "knife"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 207
+   },
+   "goal": "beat",
+   "seconds": 12,
+   "par": 3,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      2
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 3,
+     "rot": 1
+    }
+   ]
+  },
+  {
+   "id": "near_3",
+   "group": "near",
+   "text": {
+    "zh": "飞轮很沉，转起来也很威风。",
+    "en": "The flywheel is heavy, and looks grand."
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "longsword",
+    "flywheel",
+    "shortsword",
+    "whetstone"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 312
+   },
+   "goal": "beat",
+   "seconds": 15,
+   "par": 3,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 1
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 2,
+     "rot": 1
+    },
+    {
+     "at": [
+      3,
+      1
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "i": 0,
+     "at": [
+      0,
+      0
+     ],
+     "rot": 1
+    },
+    {
+     "i": 1,
+     "at": [
+      0,
+      1
+     ],
+     "rot": 1
+    },
+    {
+     "i": 3,
+     "at": [
+      3,
+      1
+     ],
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "near_4",
+   "group": "near",
+   "text": {
+    "zh": "两把一样的剑，一个结。",
+    "en": "Two swords alike, and one knot."
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "shortsword",
+    "shortsword",
+    "twin_knot",
+    "broadsword"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 350
+   },
+   "goal": "beat",
+   "seconds": 12,
+   "par": 3,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 1,
+     "rot": 1
+    },
+    {
+     "at": [
+      1,
+      2
+     ],
+     "i": 3,
+     "rot": 1
+    }
+   ],
+   "trap": [
+    {
+     "i": 0,
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0
+    },
+    {
+     "i": 1,
+     "at": [
+      3,
+      0
+     ],
+     "rot": 0
+    },
+    {
+     "i": 2,
+     "at": [
+      1,
+      0
+     ],
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "near_5",
+   "group": "near",
+   "text": {
+    "zh": "还是那两把剑，这回木桩更厚。",
+    "en": "The same two swords. A thicker dummy."
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "shortsword",
+    "shortsword",
+    "twin_knot",
+    "lead_bob",
+    "whetstone"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 350
+   },
+   "goal": "beat",
+   "seconds": 15,
+   "par": 5,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 3,
+     "rot": 1
+    },
+    {
+     "at": [
+      1,
+      2
+     ],
+     "i": 4,
+     "rot": 1
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 3,
+     "rot": 3
+    },
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "timing_1",
+   "group": "timing",
+   "text": {
+    "zh": "四把武器，只有一口气。",
+    "en": "Four weapons, one breath."
+   },
+   "board": [
+    4,
+    4
+   ],
+   "items": [
+    "warhammer",
+    "longsword",
+    "knife",
+    "shortsword"
+   ],
+   "me": {
+    "hp": 100,
+    "stamina": 40,
+    "regen": 8
+   },
+   "foe": {
+    "hp": 450
+   },
+   "goal": "beat",
+   "seconds": 20,
+   "par": 2,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "i": 0,
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0
+    },
+    {
+     "i": 1,
+     "at": [
+      3,
+      0
+     ],
+     "rot": 0
+    },
+    {
+     "i": 3,
+     "at": [
+      2,
+      1
+     ],
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "timing_2",
+   "group": "timing",
+   "text": {
+    "zh": "气短的人，也想多打几下。",
+    "en": "Short of breath, long on ambition."
+   },
+   "board": [
+    3,
+    3
+   ],
+   "items": [
+    "escapement",
+    "knife",
+    "club",
+    "shortsword"
+   ],
+   "me": {
+    "hp": 100,
+    "stamina": 20,
+    "regen": 5
+   },
+   "foe": {
+    "hp": 245
+   },
+   "goal": "beat",
+   "seconds": 20,
+   "par": 3,
+   "answer": [
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 1
+    },
+    {
+     "at": [
+      0,
+      2
+     ],
+     "i": 3,
+     "rot": 1
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "timing_3",
+   "group": "timing",
+   "text": {
+    "zh": "听听看，谁和谁合拍。",
+    "en": "Listen. Who keeps time with whom?"
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "tuning_fork",
+    "shortsword",
+    "casting_net",
+    "tally_stick"
+   ],
+   "me": {
+    "hp": 100,
+    "stamina": 60,
+    "regen": 10
+   },
+   "foe": {
+    "hp": 450
+   },
+   "goal": "beat",
+   "seconds": 20,
+   "par": 4,
+   "answer": [
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 1,
+     "rot": 1
+    },
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 0,
+     "rot": 1
+    },
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "timing_4",
+   "group": "timing",
+   "text": {
+    "zh": "这把镐什么都好，就是慢。",
+    "en": "A fine pick, only slow."
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "collapse_pick",
+    "drover_whip",
+    "gear_arm",
+    "knife"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 458
+   },
+   "goal": "beat",
+   "seconds": 20,
+   "par": 3,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 1,
+     "rot": 2
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 0,
+     "rot": 1
+    },
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 1
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      2
+     ],
+     "i": 3,
+     "rot": 1
+    }
+   ]
+  },
+  {
+   "id": "timing_5",
+   "group": "timing",
+   "text": {
+    "zh": "还是那把镐，这回气也不够。",
+    "en": "The same pick, and now no breath either."
+   },
+   "board": [
+    4,
+    4
+   ],
+   "items": [
+    "collapse_pick",
+    "drover_whip",
+    "escapement",
+    "gear_arm",
+    "mainspring"
+   ],
+   "me": {
+    "hp": 100,
+    "stamina": 30,
+    "regen": 4
+   },
+   "foe": {
+    "hp": 435
+   },
+   "goal": "beat",
+   "seconds": 20,
+   "par": 4,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      3
+     ],
+     "i": 1,
+     "rot": 3
+    },
+    {
+     "at": [
+      0,
+      2
+     ],
+     "i": 3,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      2
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 3,
+     "rot": 1
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "hold_1",
+   "group": "hold",
+   "text": {
+    "zh": "三把匕首，下下都不重。",
+    "en": "Three knives, none of them heavy."
+   },
+   "board": [
+    3,
+    3
+   ],
+   "items": [
+    "round_shield",
+    "bark_vest",
+    "leather_armor",
+    "salve"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 9999,
+    "items": [
+     {
+      "id": "knife"
+     },
+     {
+      "id": "knife"
+     },
+     {
+      "id": "knife"
+     }
+    ]
+   },
+   "goal": "hold",
+   "seconds": 25,
+   "par": 1,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "hold_2",
+   "group": "hold",
+   "text": {
+    "zh": "一把战锤，砸下来就是一个坑。",
+    "en": "One warhammer. It leaves craters."
+   },
+   "board": [
+    3,
+    4
+   ],
+   "items": [
+    "round_shield",
+    "leather_armor",
+    "bark_vest",
+    "salve",
+    "ration"
+   ],
+   "me": {
+    "hp": 229
+   },
+   "foe": {
+    "hp": 9999,
+    "items": [
+     {
+      "id": "warhammer"
+     }
+    ]
+   },
+   "goal": "hold",
+   "seconds": 25,
+   "par": 3,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      2
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      2
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      2
+     ],
+     "i": 2,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "hold_3",
+   "group": "hold",
+   "text": {
+    "zh": "两面盾，一只扣，两把短剑。",
+    "en": "Two shields, one clasp, two swords."
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "round_shield",
+    "wicker_shield",
+    "ratchet_clasp",
+    "salve",
+    "bark_vest"
+   ],
+   "me": {
+    "hp": 72
+   },
+   "foe": {
+    "hp": 9999,
+    "items": [
+     {
+      "id": "shortsword"
+     },
+     {
+      "id": "shortsword"
+     }
+    ]
+   },
+   "goal": "hold",
+   "seconds": 25,
+   "par": 2,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 3,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "hold_4",
+   "group": "hold",
+   "text": {
+    "zh": "斧头和剁刀，伤口止不住。",
+    "en": "An axe and a cleaver. It keeps bleeding."
+   },
+   "board": [
+    3,
+    3
+   ],
+   "items": [
+    "bandage",
+    "styptic_dressing",
+    "round_shield",
+    "salve",
+    "bandage_roll"
+   ],
+   "me": {
+    "hp": 150
+   },
+   "foe": {
+    "hp": 9999,
+    "items": [
+     {
+      "id": "battle_axe"
+     },
+     {
+      "id": "cleaver"
+     }
+    ]
+   },
+   "goal": "hold",
+   "seconds": 25,
+   "par": 2,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 3,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "hold_5",
+   "group": "hold",
+   "text": {
+    "zh": "战锤砸完，剁刀跟上。",
+    "en": "First the hammer, then the cleaver."
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "round_shield",
+    "bark_vest",
+    "ratchet_clasp",
+    "styptic_dressing",
+    "salve"
+   ],
+   "me": {
+    "hp": 219
+   },
+   "foe": {
+    "hp": 9999,
+    "items": [
+     {
+      "id": "warhammer"
+     },
+     {
+      "id": "cleaver"
+     }
+    ]
+   },
+   "goal": "hold",
+   "seconds": 25,
+   "par": 3,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      2
+     ],
+     "i": 3,
+     "rot": 1
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 3,
+     "rot": 1
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ],
+   "bags": [
+    {
+     "id": "studded_satchel",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "sack",
+     "at": [
+      2,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odd_1",
+   "group": "odd",
+   "text": {
+    "zh": "环心只有一格，放谁？",
+    "en": "One hole in the ring. Who gets it?"
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "hollow_ring",
+    "knife",
+    "fire_jar",
+    "poison_vial",
+    "caltrops"
+   ],
+   "me": {
+    "hp": 200
+   },
+   "foe": {
+    "hp": 157,
+    "items": [
+     {
+      "id": "shortsword"
+     }
+    ]
+   },
+   "goal": "beat",
+   "seconds": 15,
+   "par": 4,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 3,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      2
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 4,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      2
+     ],
+     "i": 2,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "odd_2",
+   "group": "odd",
+   "text": {
+    "zh": "四只小家伙，谁也不肯落单。",
+    "en": "Four little ones. None will stand alone."
+   },
+   "board": [
+    4,
+    3
+   ],
+   "items": [
+    "pet_tusk_piglet",
+    "pet_swift_chick",
+    "pet_viper_hatchling",
+    "pet_ram_lamb"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 446
+   },
+   "goal": "beat",
+   "seconds": 15,
+   "par": 4,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 2,
+     "rot": 3
+    },
+    {
+     "at": [
+      2,
+      0
+     ],
+     "i": 3,
+     "rot": 2
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      2,
+      1
+     ],
+     "i": 2,
+     "rot": 3
+    },
+    {
+     "at": [
+      0,
+      2
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "odd_3",
+   "group": "odd",
+   "text": {
+    "zh": "孤王不喜欢拥挤。",
+    "en": "The lone king hates a crowd."
+   },
+   "board": [
+    3,
+    3
+   ],
+   "items": [
+    "knife",
+    "shortsword",
+    "twin_blades",
+    "whetstone"
+   ],
+   "me": {
+    "hp": 100
+   },
+   "foe": {
+    "hp": 386
+   },
+   "goal": "beat",
+   "seconds": 15,
+   "par": 2,
+   "answer": [
+    {
+     "at": [
+      0,
+      2
+     ],
+     "i": 0,
+     "rot": 1
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      2
+     ],
+     "i": 3,
+     "rot": 1
+    }
+   ],
+   "bags": [
+    {
+     "id": "lone_king_pack",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "fanny_pack",
+     "at": [
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odd_4",
+   "group": "odd",
+   "text": {
+    "zh": "弦断了，手还没停。",
+    "en": "The string snapped. The hand did not stop."
+   },
+   "board": [
+    3,
+    4
+   ],
+   "items": [
+    "snapped_string",
+    "warhammer",
+    "salve",
+    "shortsword"
+   ],
+   "me": {
+    "hp": 150,
+    "stamina": 20,
+    "regen": 2
+   },
+   "foe": {
+    "hp": 340
+   },
+   "goal": "beat",
+   "seconds": 20,
+   "par": 2,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "i": 1,
+     "rot": 2
+    }
+   ],
+   "trap": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 3,
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "odd_5",
+   "group": "odd",
+   "text": {
+    "zh": "没气了，也没地方了。",
+    "en": "Out of breath, and out of room."
+   },
+   "board": [
+    5,
+    4
+   ],
+   "items": [
+    "hollow_ring",
+    "poison_vial",
+    "snapped_string",
+    "shortsword",
+    "knife"
+   ],
+   "me": {
+    "hp": 150,
+    "stamina": 15,
+    "regen": 2
+   },
+   "foe": {
+    "hp": 340
+   },
+   "goal": "beat",
+   "seconds": 25,
+   "par": 5,
+   "answer": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "i": 0,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      1
+     ],
+     "i": 1,
+     "rot": 0
+    },
+    {
+     "at": [
+      3,
+      0
+     ],
+     "i": 2,
+     "rot": 0
+    },
+    {
+     "at": [
+      1,
+      3
+     ],
+     "i": 3,
+     "rot": 1
+    },
+    {
+     "at": [
+      4,
+      2
+     ],
+     "i": 4,
+     "rot": 0
+    }
+   ],
+   "trap": [
+    {
+     "i": 0,
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0
+    },
+    {
+     "i": 1,
+     "at": [
+      1,
+      1
+     ],
+     "rot": 0
+    },
+    {
+     "i": 2,
+     "at": [
+      1,
+      3
+     ],
+     "rot": 1
+    },
+    {
+     "i": 3,
+     "at": [
+      4,
+      1
+     ],
+     "rot": 0
+    },
+    {
+     "i": 4,
+     "at": [
+      3,
+      0
+     ],
+     "rot": 0
+    }
+   ]
+  }
+ ]
+}

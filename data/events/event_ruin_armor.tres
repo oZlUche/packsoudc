@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_7yacw"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_u3lxt"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_03231"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_vvydk"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_iuxy0"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_w52ax"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event_random.gd" id="7_m1u6u"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="8_aku8p"]
+[ext_resource type="Script" path="res://core/run/events/conditions/character_is.gd" id="9_2woip"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_1raov"]
+
+[sub_resource type="Resource" id="Resource_n55co"]
+script = ExtResource("3_03231")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_432gm"]
+script = ExtResource("4_vvydk")
+pool = &"metal_salvage"
+count = 4
+
+[sub_resource type="Resource" id="Resource_al1qm"]
+script = ExtResource("5_iuxy0")
+text = "铆钉锈死了，拆了好一阵。肩甲下面是空的。"
+texts = {
+"en": "The rivets have rusted solid and it takes a while. Under the pauldrons, the armor is empty."
+}
+
+[sub_resource type="Resource" id="Resource_55am1"]
+script = ExtResource("1_7yacw")
+label = "拆下肩甲（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}）"
+labels = {
+"en": "Take the pauldrons (Countdown −{pass_time_actions}, metal material ×{give_pool_item_count})"
+}
+outcomes = Array[ExtResource("2_u3lxt")]([SubResource("Resource_n55co"), SubResource("Resource_432gm"), SubResource("Resource_al1qm")])
+
+[sub_resource type="Resource" id="Resource_owltj"]
+script = ExtResource("7_m1u6u")
+events = {
+"event_ruin_armor_grip": 1,
+"event_ruin_armor_wake": 1
+}
+
+[sub_resource type="Resource" id="Resource_76vwg"]
+script = ExtResource("1_7yacw")
+label = "扳开它的手（五成得一件金属旧物，五成当场打一场）"
+labels = {
+"en": "Pry its hand open (even odds: a metal curio, or a fight right now)"
+}
+outcomes = Array[ExtResource("2_u3lxt")]([SubResource("Resource_owltj")])
+
+[sub_resource type="Resource" id="Resource_7h608"]
+script = ExtResource("3_03231")
+
+[sub_resource type="Resource" id="Resource_rils3"]
+script = ExtResource("8_aku8p")
+amount = 25
+
+[sub_resource type="Resource" id="Resource_6ucow"]
+script = ExtResource("5_iuxy0")
+text = "你站直了。过了一会儿才发觉，自己在等它先放下手。"
+texts = {
+"en": "You stand at attention. It takes you a while to notice you are waiting for it to lower its hand first."
+}
+
+[sub_resource type="Resource" id="Resource_v20np"]
+script = ExtResource("9_2woip")
+character = &"marcus"
+
+[sub_resource type="Resource" id="Resource_henpe"]
+script = ExtResource("1_7yacw")
+label = "敬礼（倒计时 −{pass_time_actions}，{change_money_amount} 金）"
+labels = {
+"en": "Salute (Countdown −{pass_time_actions}, {change_money_amount} gold)"
+}
+hide_when_locked = true
+requires = Array[ExtResource("6_w52ax")]([SubResource("Resource_v20np")])
+outcomes = Array[ExtResource("2_u3lxt")]([SubResource("Resource_7h608"), SubResource("Resource_rils3"), SubResource("Resource_6ucow")])
+
+[sub_resource type="Resource" id="Resource_8gptl"]
+script = ExtResource("1_7yacw")
+label = "替它把头盔扶正，离开"
+labels = {
+"en": "Straighten its helmet, then leave"
+}
+
+[resource]
+script = ExtResource("10_1raov")
+id = &"event_ruin_armor"
+title = "坐着的铠甲"
+titles = {
+"en": "The Seated Armor"
+}
+text = "一副铠甲靠墙坐着，头盔低垂，手里还握着东西。灰积得很厚，只有护手是干净的。"
+texts = {
+"en": "A suit of armor sits against the wall, helmet bowed, still gripping something. The dust is thick everywhere except on the gauntlets."
+}
+options = Array[ExtResource("1_7yacw")]([SubResource("Resource_55am1"), SubResource("Resource_76vwg"), SubResource("Resource_henpe"), SubResource("Resource_8gptl")])

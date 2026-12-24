@@ -81,6 +81,11 @@ func altar_apply(_run: RunState, _node: MapNode, _option: StringName = &"") -> S
 	return ""
 
 
+## 做这个操作占不占这座神坛的那一次机会（FACTION-02 巡礼领赐福不占）
+func altar_spends() -> bool:
+	return true
+
+
 ## 献祭了这些道具之后（自然之神：献祭食物回体力）。返回给日志的一句
 func on_offered(_run: RunState, _defs: Array, _node: MapNode) -> String:
 	return ""
@@ -88,6 +93,11 @@ func on_offered(_run: RunState, _defs: Array, _node: MapNode) -> String:
 
 ## 踩上一个点之后（大地之神：给对应类型的道具）。返回给日志的一句
 func on_node_entered(_run: RunState, _node: MapNode, _first_visit: bool) -> String:
+	return ""
+
+
+## 走到过、但还没用掉的点又进了一次（休息点「不算用掉」之后回来，MOD-629）：首访奖励已经给过，默认什么也不做
+func on_node_reopened(_run: RunState, _node: MapNode) -> String:
 	return ""
 
 

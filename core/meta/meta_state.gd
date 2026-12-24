@@ -20,7 +20,8 @@ extends RefCounted
 ## 342 B2：v6 委托声望改五档（旧值折算），老档的铁匠铺、科技、集市一直开着
 ## 342 B3：v7 苗圃；354：v8 万物之尘与「打造过的配方」（[method MetaMigrations._v7_to_v8]）
 ## P01：v10 继承旧地图入口并单独记录核心首胜。
-const SAVE_VERSION := 10
+## 466：v11 进阶阶梯换成契约铜板（ascension_N → pact_open、last_difficulty → last_pact、撤离过的最高点数 pact_best）
+const SAVE_VERSION := 11
 ## 319：记住最近结算过的几局（[member settled_runs]），重复结算不再发东西
 const SETTLED_MAX := 64
 ## 262（作者 14:19）：集市、铁匠铺默认就有 —— 没点科技也是 1 级，科技每点一级铺子再升一级
@@ -45,10 +46,18 @@ var board: GridInventory = null
 var rack: BagRack = null
 ## 225：已经发过初始包的角色（第一次选这个角色时把 `starting_bags` 发进包架，像 [member MetaRules.first_kit]）
 var bag_grants: Array[StringName] = []
+## P06-2A：这档在包架免费领过旅人的旧背包（[method P06BagAccess.claim]）。没领过不写键
+var old_pack_claimed: bool = false
 ## 图鉴：道具 id（字符串）→ 累计带出件数。点亮 = 计数 > 0
 var codex: Dictionary = {}
 ## 305：玩家知道的合成配方与认识的道具（[Lore]；和图鉴计数分开）。一局学到的在局终并进来
 var lore: Lore = Lore.new()
+## P05-3 蓝档（Codex 执行单）：在局里实际探索发现过的定义（id → true）—— 普通搜索翻出、正常战利品。和图鉴、[member lore] 分开：
+## 图鉴带出才点亮、打造也会点亮，lore 摆进背包、自己造也会记，都证明不了探索过。老档没有这份记录：不猜，按没发现过算（原有铁匠铺那条路不受影响）
+var found_defs: Dictionary = {}
+## P05-3 紫档（Codex 成功带出裁决）：认证过「局里找到并随身撤离带出」的定义（id → true）。只从 [member RunResult.extracted_found] 并进来；
+## 旧档没有 = 没带出过（不按图鉴、发现、首制猜）。紫档门槛 extracted 查它（[method StandardCraft.gate_why]）
+var extracted_defs: Dictionary = {}
 ## 175：引发过的元素反应（id）—— 百科的反应页点亮。打完一场由 [method note_reactions] 记
 var reactions_seen: Array[StringName] = []
 ## 激活的局外 buff（id）。谁来改它不写死：现在是局外屏的开关列表占位，将来是任务系统、局外科技
@@ -64,8 +73,22 @@ var chapter_extractions: Dictionary = {}
 var boss_kills: int = 0
 ## P01：按章实证首胜与待确认的开图提示。旧档可以有入口而没有首胜。
 var core_clears: Array[StringName] = []
+## WEATHER-01：每张主图下一趟的天候 {图: 种类}，空串 = 晴天，没记 = 还没定过（也是晴天）
+var weather: Dictionary = {}
+## AREA-01：小型区域还要完成几次主图出征才又开（[SideAreas]），章节 id → 次数
+var side_waits: Dictionary = {}
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
+## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
+var core_kills: Dictionary = {}
+## FORD-BOSS-03：第一次打赢冰下的人时背包的摆法 `{size, layout}`（[method RunState.layout_of]）；空 = 还没赢过
+var twin_layout: Dictionary = {}
+var extracted_faces: Array[StringName] = []
+var feats: Dictionary = {}
+## DISPUTE-01（[Sides]）：遇到过的「两边都有道理」：事件 id → 帮了哪一方（空串 = 没帮谁）
+var sides: Dictionary = {}
+## ACH-02：跨局攒的「不同的几样」，{组: [哪样]}，组见 [constant Feats.SETS]
+var feat_marks: Dictionary = {}
 ## 091：看过「本图规则」卡的章节 id（第一次进图弹，之后不弹）
 var seen_rules: Array[StringName] = []
 ## 166：看过的界面教程（[CoachOverlay] 的步骤 id，序章是 `prologue_map`）—— 每个存档位放一次，调试台里能重放
@@ -78,6 +101,33 @@ var briefing_seen: Array[StringName] = []
 ## 091（计划书阶段 3）：剧情 / 事件的**局外旗标**（名字 → 数）。事件的条件 `has_flag` 看它、后果 `set_flag` 立它；跟局外存档。
 ## 「剧情推进到哪」「见过谁」就记在这里，营地对话、章节开场按它挑话
 var flags: Dictionary = {}
+## LETTER-01：守夜人的信（[WatchLetters]）—— {"came": 来过几封, "said": [每封选了哪种回法]}；没来过是空的
+var letters: Dictionary = {}
+## FAIR-01：营地大集（[CampFair]）。没来过、没撤离过是空的，不写键
+var fair: Dictionary = {}
+## AGAIN-01：四处各自最近一次怎么做的、做过几次（[SameAgain]）；没做过是空的，不写键
+var same: Dictionary = {}
+## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
+var puzzles: Dictionary = {}
+## ENDS-01：出征页【手头的事】上收起了哪几行（[LooseEnds]）；没收起过不写键
+var ends_off: Array[String] = []
+## ENDS-01：上次出发时的那张纸，出征页据此划掉做完的；一件都没有不写键
+var ends_last: Array[Dictionary] = []
+## SEEN-01：每则事件见过几次、上回选了什么（[SeenEvents]）；没见过不写键
+var event_seen: Dictionary = {}
+## CARGO-01：接了的那件难带的货（[Cargo]）—— {"id", "chapter": 送到哪张图}；没接是空的
+var cargo: Dictionary = {}
+## RELIC-01：旧物的碎块、桌上拼到哪、拼好了哪几件（[Relics]）；空 = 不写存档
+var relics: Dictionary = {}
+## GATE-01：营地门口的来客（[GateCallers]）；还没正式出征过 = 空、不写存档
+var callers: Dictionary = {}
+## SIGN-01（[RoadSigns]）：图 → 立着的牌子；一对角色 → 营地里那句话说过没有
+var signs: Dictionary = {}
+var sign_talks: Dictionary = {}
+## TRACE-01：六张主图各修了多少（[MendedPlaces]）
+var mended: Dictionary = {}
+## FELL-01：每张主图上回倒下的那一次（[FellMark]）；空字典 = 看过了或撤离过
+var fell: Dictionary = {}
 ## 110：局外科技等级 —— 科技 id（字符串）→ 已到第几级（没有 = 0）。怎么升见 [TechService]
 var tech_levels: Dictionary = {}
 ## 110：上交中的材料 —— 科技 id（字符串）→ {道具 id（字符串）→ 已交件数}。上交即消耗；升级成功后清这一项
@@ -86,6 +136,25 @@ var tech_deposits: Dictionary = {}
 var tech_buffs: Array[StringName] = []
 ## 118：科技给保险箱加的列 / 行（[TechSafeSize]），开局 `GameFlow.safe_size()` 加上
 var safe_bonus: Vector2i = Vector2i.ZERO
+## TECH-TREE-02：科技页上选了另一种的（科技 id → [member TechAlt.id]，都是字符串）；没写 = 标准的
+var tech_modes: Dictionary = {}
+## TECH-LAB-01【备料单】：现在给哪张配方留着料（空 = 没有；[PrepList]）。留的那几件自己身上记着
+var prep: StringName = &""
+## 同上，真的在用的那些（级数够了才算）。由 [method TechService.derive] 推算，不入档
+var tech_alts_on: Dictionary = {}
+## 同上，给一局的探索规则（[TechRunMode.mode] → 数）。推算出来的，不入档
+var tech_run_modes: Dictionary = {}
+## TECH-FOLD-01：折角背架几级（0 = 没研究，看不到折角）。由科技等级推算，不入档
+var fold_level: int = 0
+## TECH-TUNE-01：配重扣、转向衬板几级；同上
+var ballast_level: int = 0
+var lining_level: int = 0
+## STRAP-01：穿带工艺几级；同上
+var strap_level: int = 0
+## STACK-01：叠放工艺几级；同上
+var stack_level: int = 0
+## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
+var deeds: Dictionary = {}
 ## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
 var board_bonus: Vector2i = Vector2i.ZERO
 ## 160 补一：科技每局开局往腰带里发的随身技能（id → 几个，[TechBeltGrant]），开局交给 [BeltModule]。由科技等级推算，不入档
@@ -97,10 +166,30 @@ var market_stock: Array[Dictionary] = []
 var market_seed: int = 0
 ## 270：散货摊这次在家花钱换了几次货（换货价跟着涨，回一局归零）与集市页上次看的摊（[member StallDef.id]，空 = 第一个）
 var market_refreshes: int = 0
+## TECH-TREE-01：订货格要哪一类（[method Market.set_order]）；空 = 不订，不写键
+var market_order: StringName = &""
+var library_learned := false
+var loft_learned := false     # HIDDEN-02：进过停摆夹层
+var ice_road_learned := false     # HIDDEN-03：走过冰下的路
+var bunkhouse_learned := false     # HIDDEN-04：进过老班房
+var cloud_learned := false     # HIDDEN-05：进过云上驿站
+var root_house_learned := false     # HIDDEN-06：进过根下人家
+var rolling_hold_learned := false     # HIDDEN-07：进过晃货舱
+var core_journal: Dictionary = {}
+## RULE-RUN-01：陈列室墙上的刻痕（[RuleMarks]）；没有不写键
+var rule_marks: Dictionary = {}
+## TROPHY-01：带回过的大件 id → 几次（[Trophies]）
+var trophies: Dictionary = {}
+var core_clues := {}
+## LINE-01：词条线索，词条编号 → 还有几条（[AffixClues]）
+var affix_clues := {}
+var market_wishes: Dictionary = {}
 var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
 var npc_said: Dictionary = {}
 var npc_done: Dictionary = {}
+## NPC-01：三位老相识办到哪一段、说过哪几句（[Regulars]）；空 = 从第一段开始
+var regulars: Dictionary = {}
 ## 423: what each talking opponent remembers of its last fight (speaker id -> {won: it beat the player, by: what beat it}; [BarkScript.remember])
 var bark_memory: Dictionary = {}
 ## 撤离带出来的钱累计。局外货币怎么花（15 节第 4 项）还没定，先攒着
@@ -115,6 +204,10 @@ var best_value: int = 0
 var best_run: Dictionary = {}
 ## 264 §2.4：上回出征的角色（开局屏出发时和 last_map / last_scale / last_difficulty 旗标一起写）；没出发过 = 空。出征页「上回出征」木牌读它
 var last_character: StringName = &""
+## 466 契约难度：上回出发时铜板上的选择（`{选项 id: 级数}`，[method Pact.clean] 过的）；开局屏读它摆铜板，出发时写回
+var last_pact: Dictionary = {}
+## 466：撤离过的最高契约点数（没在契约下撤离过 = 0）。告示栏按它定最低难度门槛
+var pact_best: int = 0
 ## 377：万神院里为下一局选的神（空 = 以人为本）；出征时照它定这一局的神（[Pantheon]）
 var pantheon_choice: StringName = &""
 ## 377：这份存档奉过的神（出征时选过的；老档迁移按以前的记录补）。奉过的神在万神院里不论档位都能选
@@ -126,8 +219,25 @@ var visiting: StringName = &""
 ## 277 第 2 条：上回出发时从仓库带进去的道具 [{id, origin: [x, y], rot}] 与带入的现金（开局屏「照上回带」读它）；没出发过 = 空 / 0
 var last_carry: Array = []
 var last_carry_funds: int = 0
+## BENCH-01 试阵台存下的那一套：{character, rows: [{uid, id, origin, rot}]}，先包后物；出征页【试阵台那套】读它。空 = 没存过，不写键
+var bench_carry: Dictionary = {}
+## BOOK-01 摆法册：记下来的摆法和「上次赢的」。空 = 不写键
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var layout_book := LayoutBook.new()
+## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
+var last_trip: Dictionary = {}
+## DAILY-01：今天的路、这周的路最近几次最好的分，和领过的头一次（[SameRoad]）
+var roads: Dictionary = {}
+## PACE-01：新东西分批露面走到第几趟（[Pace]）；空 = 不分批（老存档）
+var pace: Dictionary = {}
+## 【全部解锁】开着，分批先不算（[method GameFlow._sync_pace] 给，不进存档）
+var pace_off := false
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
+## RETURN-01：【收拾】每一类上回选的做法（[HomeTidy]，类 → 做法；放仓库不记）
+var home_ways: Dictionary = {}
+## CAMP-TIDY-01：后勤三处各停在哪一页、红点看过几样（[CampPages]）
+var camp_pages: Dictionary = {}
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
@@ -139,9 +249,29 @@ var insight_earned: int = 0
 var insight_spent: int = 0
 ## 319：结算过的局（[member RunState.run_id]，旧的在前，最多 [constant SETTLED_MAX] 条）—— 同一局再结算一次什么也不发
 var settled_runs: Array[String] = []
+## P07-1F：账号记得的大地「分担防护」：`{discovered: bool, prefer: bool}`（不加入 = prefer 假）。
+## 旧档没有这个键 = 未发现、未加入；只看不写。战败、撤离都留着，不发物品货币属性（[P07EarthMemory]）
+var earth_share: Dictionary = {}
+## P07-L1-01：万神院「下次暂避」：`{神 id: [牌 id]}`（现在只有大地、最多一张）。出征确认时复制进本趟（[P07EarthAvoid]），
+## 之后再改只管下一趟；旧档没有这个键 = 不暂避
+var earth_avoid: Dictionary = {}
+## P07-L1-03：账号记得的狩猎「分标」：同 [member earth_share] 的形状与存读（[P07HuntRun]）
+var hunt_share: Dictionary = {}
+## P07-L1-19：每趟借包的账号记录 `{"trips": {角色 id: 已出发趟数}}`（[P07ExpeditionBags]）；旧档没有 = 都没借过
+var expedition_bags: Dictionary = {}
+## P07-L1-05：账号记得的日神「借明」：同 [member earth_share] 的形状与存读（[P07SunRun]）
+var sun_share: Dictionary = {}
+## P07-L1-10：账号记得的蛮神「压怒」：同 [member earth_share] 的形状与存读（[P07BruteDelayRun]）
+var brute_share: Dictionary = {}
+## P07-L1-11：账号记得的自然「接枝」：同 [member earth_share] 的形状与存读（[P07NatureGraftRun]）
+var nature_share: Dictionary = {}
+## P07-L1-12：账号记得的技巧「让手」：同 [member earth_share] 的形状与存读（[P07SkillYieldRun]）
+var skill_share: Dictionary = {}
 ## 测试报告 12-02 P1：最近一次出发成功的局（[member RunState.run_id]）。出发时先写局内档、再写这个，
 ## 出发时写的局内档（[member RunState.departed]）run_id 对不上就是出发没写完：那一局作废，局外照旧（扣款、拿走的道具都没落盘）
 var departed_run: String = ""
+## LINK-01：哪一局的第一张图已经记过账（接着走那一刻记，读档补记时认它，不重复给）
+var linked_run: String = ""
 ## 新档还没出发过（[method GameFlow.new_meta] 写上）；空 = 老档没有出发记录；只有局内也没有出发标记才能继续
 const NO_RUN := "-"
 ## 319：存档迁移做过的事（版本、退了什么），一版一条，只记不用
@@ -153,10 +283,28 @@ var tracked_tech: StringName = &""
 var tutorial_ledger: Dictionary = {}
 ## 发到仓库放不下的固定奖励（加了临时页还放不下才会有）：已编了 uid，先存着，回基地时再试着放（[method store_pending]）
 var reward_pending: Array[ItemInstance] = []
+## P06-3 r2：每张正式地图一个遗失包裹（图 id → 一包，见 [P06MapParcels]）。没有不写键
+var map_parcels: Dictionary = {}
+## P06-3 r2：归属不明、暂缓核对的遗失品（原样留着，不进包、不丢、不能开）。没有不写键
+var parcel_holds: Array = []
+## P06-3 r2：旧记录、读不懂的包（保留核账，不能开、不补发、不挡新包）。没有不写键
+var parcel_history: Array = []
 ## 336：阵营声望与委托（[CommissionBook]）。老档没有 = 全空（没接过委托、各方声望 0），不升版本
 var commissions: CommissionBook = CommissionBook.new()
 ## 342 B3：河滩垦户社的苗圃（几畦地、最后推进过的那一局）
 var nursery: Nursery = Nursery.new()
+## VAULT-01：收藏家的营地宝库（待选的闭展、累计、机会、开出来没领的）
+const CollectorVault := preload("res://core/meta/collector_vault.gd")
+var vault := CollectorVault.new()
+## GALLERY-01：营地陈列室（雕像、打赢过谁几次）
+const Gallery := preload("res://core/meta/gallery.gd")
+var gallery := Gallery.new()
+## YARD-01：主界面门前的院子
+const Yard := preload("res://core/meta/yard.gd")
+var yard := Yard.new()
+## STALL-01：门口的小摊
+const FrontStall := preload("res://core/meta/front_stall.gd")
+var stall := FrontStall.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -164,6 +312,19 @@ var dust: int = 0
 var tickets: Dictionary = {}
 ## 354：用铁匠铺打造过的配方 id（[method Smithy.forge] 记；用尘补料的那次也算）。358：v8 以前的老档迁移时按图鉴补（[method MetaMigrations._v8_to_v9]）
 var forged_recipes: Array[StringName] = []
+## P05-3：标准制作提交过几次（每次成功提交 +1；真料初始词条的随机按它派生，预览不动它）。0 不写键，老档逐字节不变
+var craft_ops: int = 0
+## P05-4：词条加工提交过几次（与 craft_ops 分开；刷新的随机按它派生，预览不动它）。0 不写键
+var process_ops: int = 0
+## P05-4：已付费、还没选「保留 / 换新」的那一笔刷新（[AffixRefresh]）；每个存档最多一笔，空 = 没有。不进奖励队列
+var process_pending: Dictionary = {}
+## P05-5：其中补槽成功几次（[AffixFill]；补槽的随机按它派生，刷新按 process_ops − fill_ops）。0 不写键，老档缺省 0；大于 process_ops 视为计数坏了，加工都拒绝
+var fill_ops: int = 0
+## P05-6：其中转移成功几次（[AffixTransfer]；刷新按 process_ops − fill_ops − transfer_ops 取种）。0 不写键，老档缺省 0
+var transfer_ops: int = 0
+## QA-Transfer-Session：这次读档的标识（第一次报价时随机生成，只在内存里，不存盘）。报价带上它：
+## 换档、重读同一档（包括 1→2→1）都是新的 MetaState，旧报价对不上。空 = 还没生成
+var save_id: String = ""
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
 var canteen: Canteen = Canteen.new()
 var _next_uid: int = 1
@@ -174,6 +335,8 @@ func _init(p_rules: MetaRules = null) -> void:
 	warehouse = Warehouse.new(warehouse_size(), WAREHOUSE_ID)
 	warehouse.accept_filter = keeps
 	rack = BagRack.new(RACK_ID)
+	if rules != null and rules.vault_per_chance > 0:
+		vault.per_chance = rules.vault_per_chance
 
 
 ## 251：这间铺子几级；262：没点科技也是 [constant BASE_FACILITY_LEVEL] 级（[TechFacility] 写进来的是铺子级数）
@@ -288,7 +451,7 @@ func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int
 	warehouse.begin_batch()
 	for raw in raws:
 		var inst := ItemInstance.from_dict(raw as Dictionary, items) if raw is Dictionary and items != null else null
-		if inst == null or not keeps(inst.def):
+		if inst == null or not keeps(inst.def) or LoanCase.is_exhibit(inst):     # ENVOY-02：展品收回，不进仓库
 			continue
 		inst.uid = allocate_uid()
 		if warehouse.rescue(inst) >= 0:
@@ -302,6 +465,18 @@ func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int
 	if n > 0:
 		changed.emit()
 	return n
+
+
+## BENCH-01：读回来的数字还原成整数；坏的整份丢掉
+static func _bench_carry_of(raw: Variant) -> Dictionary:
+	if not raw is Dictionary or not raw.get("rows") is Array:
+		return {}
+	var kept: Array = []
+	for row in raw["rows"]:
+		if not row is Dictionary or String(row.get("id", "")) == "" or not row.get("origin") is Array or (row["origin"] as Array).size() != 2:
+			return {}
+		kept.append({"uid": int(row.get("uid", 0)), "id": String(row["id"]), "origin": [int(row["origin"][0]), int(row["origin"][1])], "rot": int(row.get("rot", 0))})
+	return {"character": String(raw.get("character", "")), "rows": kept} if not kept.is_empty() else {}
 
 
 ## 局外号段里的下一个 uid（开局屏给初始包编号，免得和仓库里的撞号）
@@ -323,6 +498,15 @@ func take_back(inst: ItemInstance) -> bool:
 ## 包架上各种包几只：包 id（字符串）→ 只数
 func bags() -> Dictionary:
 	return rack.counts()
+
+
+## TECH-FOLD-01：记一件做过的事（第一次才算变化）；返回是不是第一次
+func note_deed(id: StringName) -> bool:
+	if id == &"" or deeds.has(String(id)):
+		return false
+	deeds[String(id)] = true
+	changed.emit()
+	return true
 
 
 ## 往包架里发包（局外的 uid 空间）。只收 [method BagRack.holds] 认的；返回进了几只
@@ -360,16 +544,33 @@ func grant_starting_bags(ch: CharacterDef, items: ItemDatabase) -> int:
 func put_bag(inst: ItemInstance) -> bool:
 	if inst == null or not BagRack.holds(inst.def):
 		return false
+	if P07ExpeditionBags.is_loan(inst):
+		return true     # P07-L1-19：借包「回包架」= 还回去，不进包架
 	_next_uid = maxi(_next_uid, inst.uid + 1)
 	return rack.insert(inst)
+
+
+## BAG-PACK-01：包架上能和 [param uid] 一起卖的另一只裂隙袋；没有 = null
+func rack_twin(uid: int) -> ItemInstance:
+	var inst := rack.get_item(uid)
+	for it: ItemInstance in rack.items():
+		if inst != null and it.uid != uid and it.def.id == inst.def.id and not it.is_locked_by_player():
+			return it
+	return null
 
 
 ## 卖包架上的一只（基地出售页双击）：按定价的 [param ratio] 进钱。返回得了多少；没这只 -1
 func sell_bag(uid: int, ratio: float = 0.5) -> int:
 	var inst := rack.get_item(uid)
-	if inst == null or inst.is_locked_by_player():
+	if inst == null or inst.is_locked_by_player() or P07ExpeditionBags.is_loan(inst) or inst.def.is_unique():     # P06-2：独一的包（旧背包）也不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
+	if PackRules.is_paired(inst.def):     # BAG-PACK-01：裂隙双袋两只一起卖
+		var twin := rack_twin(uid)
+		if twin == null:
+			return -1
+		price += sell_price_of(twin, ratio)
+		rack.remove(twin.uid)
 	rack.remove(uid)
 	funds += price
 	changed.emit()
@@ -380,7 +581,7 @@ func sell_bag(uid: int, ratio: float = 0.5) -> int:
 #region 一局结束
 ## 一局结束了进来。返回这次进了什么：{"items": 带回棋盘的件数, "value", "funds", "lit": 新点亮的图鉴条目数, "score": 这一局的总分（269）}
 ## 319：[param grant_insight] = 按总分阶梯发见识（试玩切片不发）；这一局结算过了（[member settled_runs]）返回 `{"duplicate": true}`，什么也不动
-func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: bool = true) -> Dictionary:
+func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: bool = true, refund_least: int = 0) -> Dictionary:
 	var got := {"items": 0, "value": 0, "funds": 0, "lit": 0, "safe": 0, "score": 0, "insight": 0}
 	if result == null:
 		return got
@@ -392,17 +593,24 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		while settled_runs.size() > SETTLED_MAX:
 			settled_runs.remove_at(0)
 	runs += 1
-	battles_won += result.battles_won
+	battles_won += result.battles_won     # 接着走的两张图合在一起
 	if result.boss_cleared:
 		boss_kills += 1
+	Feats.absorb(self, result)     # ACH-01
 	lore.merge(result.lore)     # 305：死了也记得（知识不随东西丢）
+	for id in result.found:     # P05-3 蓝档：发现也是死了也记得（没带出也算发现过）
+		found_defs[String(id)] = true
 	if result.is_extracted():
+		for id in result.extracted_found:     # P05-3 紫档：只收认证过的
+			extracted_defs[String(id)] = true
 		extractions += 1
+		CampFair.keep_pack(self, result)     # FAIR-01：画像要的，得在换编号、收包之前
 		if result.chapter_id != &"":
 			chapter_extractions[String(result.chapter_id)] = chapter_extractions_of(result.chapter_id) + 1
 		# 图鉴：每件各计一次（包也算），第一次带出算点亮
 		for inst in result.carried:
-			_record_codex(inst, got)
+			if not P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包不补图鉴
+				_record_codex(inst, got)
 		# 棋盘原样带回，uid 重新编号。225：包也带回来、照旧铺着（这块棋盘就要求包），置入时包进包架；
 		# 没带包回来的照旧是不要求包的格子
 		var size := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
@@ -424,9 +632,12 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				got["items"] = int(got["items"]) + 1
 			elif keeps(inst.def) and warehouse.rescue(inst) >= 0:
 				got["items"] = int(got["items"]) + 1
-			else:
-				push_warning("MetaState.absorb: %s 放不回带回来的棋盘，丢弃" % inst.def.id)
+			elif P07ExpeditionBags.is_loan(inst):
+				pass     # P07-L1-19：铺不回的借包直接还回去（不进包架、仓库）
+			elif _park(inst, got):     # QA-Entrust-Overflow：还放不下进待入库，不丢
+				got["items"] = int(got["items"]) + 1
 		back.end_batch()
+		P07ExpeditionBags.sweep(back)     # P07-L1-19：空借包当场收回；装着东西的留着垫货，货搬走再收
 		if board != null and board.item_count() > 0:
 			# 上一次带回来的还没清（正常流程不会：没清空开不了新局）；并进去，一件不丢
 			InventoryService.transfer_all(board, back)
@@ -435,19 +646,26 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		best_value = maxi(best_value, result.value)
 		got["value"] = result.value
 		got["funds"] = result.balance
+		vault.add_closing(result.run_id, result.exhibit_total, result.exhibit_auction)     # VAULT-01：入藏还是拍卖由玩家选，选了才给
 	else:
 		deaths += 1
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
 		# 底是「战败那一刻剩下的钱」，不是带进来的原始金额：中途花掉的钱已经花掉了，按原始金额退等于凭空造钱
 		var refund := floori(float(maxi(0, result.balance)) * clampf(float(death_refund_percent), 0.0, 100.0) / 100.0)
+		refund = clampi(maxi(refund, refund_least), 0, maxi(0, result.balance))     # TECH-TREE-01【保小钱】：[method RunContext.death_refund] 算好的
 		if refund > 0:
 			funds += refund
 			got["funds"] = refund
 	for tid in result.tickets:     # 作者 11-28 选 B：局内掉的券不论胜负都进券夹
 		add_ticket(StringName(String(tid)), int(result.tickets[tid]))
+	WatchLetters.after_run(self, result.run_id)     # LETTER-01：胜负都算一次出征
+	CampFair.after_run(self, result.run_id)     # FAIR-01：同上
 	if result.star_funds > 0:     # 作者 11-26 日神【众星】：不论胜负
 		funds += result.star_funds
 		got["funds"] = int(got.get("funds", 0)) + result.star_funds
+	if result.camp_coins > 0:     # LATER-01：押自己出不去，赢了
+		funds += result.camp_coins
+		got["funds"] = int(got.get("funds", 0)) + result.camp_coins
 	# 092（作者定）：保险箱里的视为已带出 —— 战败也带得出。图鉴各计一次，进带回来的棋盘（没有就新开一块），放不下直接进仓库。
 	# 224 补充二（作者 17:23）：战败没有置入那一页 —— 反过来，直接进仓库（包进包架），放不下的才进待置入的棋盘（基地「仓库」页清）
 	if not result.safe_items.is_empty():
@@ -455,6 +673,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		var size2 := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
 		var back2 := board if board != null else GridInventory.new(size2, BOARD_ID, false)
 		for inst in result.safe_items:
+			if P07ExpeditionBags.is_loan(inst):
+				continue     # P07-L1-19：借包不托付、不补图鉴（托付页本来就不收包，这里兜底）
 			_record_codex(inst, got)
 			if pocket(inst):
 				got["items"] = int(got["items"]) + 1
@@ -464,16 +684,29 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				continue
 			var kept := (back2.try_add(inst, true) or warehouse.try_add(inst, true)) if extracted \
 				else (BagRack.holds(inst.def) and rack.insert(inst) or warehouse.try_add(inst, true) or back2.try_add(inst, true))
-			if kept:
-				got["items"] = int(got["items"]) + 1
-				got["safe"] = int(got["safe"]) + 1
-			else:
-				push_warning("MetaState.absorb: 保险箱里的 %s 放不下，丢弃" % inst.def.id)
+			# QA-Entrust-Overflow：两处都满不能丢 —— 仓库临时加页，还放不下进待入库（腾位后领一次，原身份原样）
+			if not kept:
+				kept = warehouse.rescue(inst) >= 0 or _park(inst, got)
+			got["items"] = int(got["items"]) + 1
+			got["safe"] = int(got["safe"]) + 1
 		board = back2 if back2.item_count() > 0 else null
 		got["value"] = int(got["value"]) + result.safe_value
+	# P06-2：牺牲匣送回的（只在战败）和回包架的旧背包：和战败的托付同一条路 —— 包进包架，其余进仓库，放不下的进待置入的棋盘
+	for inst in result.sacrifice_items + result.homed_items:
+		_record_codex(inst, got)
+		if not _adopt(inst):
+			continue
+		var size3 := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
+		var back3 := board if board != null else GridInventory.new(size3, BOARD_ID, false)
+		if BagRack.holds(inst.def) and rack.insert(inst) or warehouse.try_add(inst, true) or back3.try_add(inst, true):
+			got["items"] = int(got["items"]) + 1
+			got["kept"] = int(got.get("kept", 0)) + 1
+		else:
+			push_warning("MetaState.absorb: %s 放不下，丢弃" % inst.def.id)
+		board = back3 if back3.item_count() > 0 else null
 	# 269（作者 10-31 定 A）：总分 = （战利 + 战绩 + 探索）× 难度，图鉴新点亮这时才知道 —— 补算一次，撤离 / 战败各加一次；
 	# 「最佳一局」按总分挑（老的 best_run 没记分就按价值比，等新局超过）
-	result.compute_score(int(got["lit"]))
+	result.compute_score(int(got["lit"]) + int(result.first.get("lit", 0)))     # LINK-01：送回营那一刻点亮的也算这一趟的
 	score += result.score
 	got["score"] = result.score
 	# 319：见识按最终总分的阶梯发（达到即领、每档一点；成功失败同一张表）
@@ -535,14 +768,21 @@ func warehouse_value() -> int:
 
 ## 260：对局记录 / 最佳一局要的那一局：价值、章节、结局、角色、难度、第几局、几步、赢几场、几时结束
 static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
-	return {"value": result.value, "score": result.score, "chapter": String(result.chapter_id), "outcome": String(result.outcome),
+	var row := {"value": result.value, "score": result.score, "chapter": String(result.chapter_id), "outcome": String(result.outcome),
 		"character": String(result.character_id), "difficulty": String(result.difficulty_id), "run_no": run_no,
 		"steps": result.steps, "battles_won": result.battles_won, "ended_at": result.ended_at}
+	if result.reason == RoadWagon.REASON:
+		row["wagon"] = true     # EXTRACT-01：搭货车走的不补难度解锁
+	if result.core_negotiated:
+		row["negotiated"] = true     # ROLE-MERCHANT-01：谈判过关的这一局不补难度解锁
+	if result.difficulty_points >= 0:
+		row["pact_points"] = result.difficulty_points     # 466
+	return row
 
 
 ## 图鉴登记一件：计数加一，第一次带出算点亮（记进 got["lit"]）
 func _record_codex(inst: ItemInstance, got: Dictionary) -> void:
-	if inst.def.is_token():
+	if inst.def.is_token() or Relics.is_piece(inst.def):     # RELIC-01：旧物碎块图鉴另有一页
 		return     # 175：铸牌不是常规道具，不进图鉴
 	var key := String(inst.def.id)
 	if int(codex.get(key, 0)) == 0:
@@ -570,10 +810,38 @@ func light_codex(def: ItemDef) -> void:
 
 
 ## 一件东西要不要留进局外（[method keeps]；225：包架收的包也留）；留的换成局外号段的 uid。返回要不要留
+## QA-Entrust-Overflow：结算时哪都放不下的实物记进 [member reward_pending]（原身份、数量、附魔都跟着实例走），
+## 腾出地方后 [method store_pending] 放进仓库一次。返回 true（记下了）
+## LINK-01：接着走之前送回营的几件 —— 点亮图鉴、进仓库（包进包架），放不下的临时加页、再不行进待入库。返回新点亮几件
+func receive_home(list: Array[ItemInstance]) -> int:
+	var got := {"lit": 0}
+	for inst in list:
+		_record_codex(inst, got)
+		if pocket(inst) or not _adopt(inst):
+			continue
+		if not (BagRack.holds(inst.def) and rack.insert(inst)) and not warehouse.try_add(inst, true) and warehouse.rescue(inst) < 0:
+			_park(inst, got)
+	changed.emit()
+	return int(got["lit"])
+
+
+func _park(inst: ItemInstance, got: Dictionary) -> bool:
+	reward_pending.append(inst)
+	got["pending"] = int(got.get("pending", 0)) + 1
+	return true
+
+
 func _adopt(inst: ItemInstance) -> bool:
 	if not keeps(inst.def) and not BagRack.holds(inst.def):
 		return false
+	if inst.is_issued():     # QA-Entrust-Gift：配发本体有记号就回收，不入账（没记号的旧东西照旧，不按定义删）
+		return false
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
+	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
+	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
+	inst.state.erase(TradeKits.TOUCHED)     # KIT-03：「换过」只管这一局；接穗标记留到种下
+	if inst.prep_for() != prep:
+		inst.state.erase(ItemInstance.PREP_KEY)     # TECH-LAB-01：那张已经打好、换掉了
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有
@@ -583,7 +851,10 @@ func _adopt(inst: ItemInstance) -> bool:
 
 
 ## 作者 11-28：券不占仓库格子 —— 是券就记一张（摞起来的按摞数），返回 true（调用方别再往棋盘里放）；不是券 false
+## RELIC-01：旧物的碎块也不占，收进陈列室
 func pocket(inst: ItemInstance) -> bool:
+	if Relics.collect(self, inst):
+		return true
 	if inst == null or inst.def == null or not inst.def.is_ticket():
 		return false
 	add_ticket(inst.def.id, inst.stack_count())
@@ -834,12 +1105,14 @@ func mark_rules_seen(chapter_id: StringName) -> void:
 
 
 ## 091（作者定）：基地商店 —— 卖掉仓库里的一件，按定价的 [param ratio] 进钱（钱现在还没处花，先攒着）。返回得了多少；没这件 -1
-func sell_item(uid: int, ratio: float = 0.5) -> int:
-	var inst := warehouse.get_item(uid)
-	if inst == null or inst.is_locked_by_player() or inst.def.is_unique() or inst.def.is_ticket() or inst.def.is_commission():     # 230：锁住的不卖；281：独一的不卖
+## RETURN-01：[param from] = 从哪儿卖（不给 = 仓库；【收拾】从带回来的棋盘上直接卖）
+func sell_item(uid: int, ratio: float = 0.5, from: ItemContainer = null) -> int:
+	var box: ItemContainer = from if from != null else warehouse
+	var inst := box.get_item(uid)
+	if inst == null or inst.is_locked_by_player() or inst.def.is_unique() or inst.def.is_ticket() or inst.def.is_commission() or P07ExpeditionBags.is_loan(inst):     # 230：锁住的不卖；281：独一的不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
-	warehouse.remove(uid)
+	box.remove(uid)
 	funds += price
 	changed.emit()
 	return price
@@ -990,11 +1263,60 @@ func spend_insight(amount: int) -> bool:
 
 
 #region 存档
+## P05-3 蓝档：发现过的定义 id，排好序（存档逐字节稳定）
+func found_list() -> Array[String]:
+	var out: Array[String] = []
+	for k in found_defs:
+		out.append(String(k))
+	out.sort()
+	return out
+
+
+## P05-3 紫档：认证带出过的定义 id，排好序
+func extracted_list() -> Array[String]:
+	var out: Array[String] = []
+	for k in extracted_defs:
+		out.append(String(k))
+	out.sort()
+	return out
+
+
+
+## QA-Transfer-Owner：编号 [param uid] 在局外各处一共有几件（仓库各页、局外棋盘、待领奖励、食堂仓库与锅）
+func uid_count(uid: int) -> int:
+	var n := 0
+	var lists: Array = []
+	if warehouse != null:
+		lists.append(warehouse.items())
+	if board != null:
+		lists.append(board.items())
+	lists.append(reward_pending)
+	if canteen != null and canteen.store != null:
+		lists.append(canteen.store.items())
+	if canteen != null and canteen.pot != null:
+		lists.append(canteen.pot.items())
+	if canteen != null:
+		lists.append(canteen.barrel.grid.items())     # BREW-01
+	lists.append(stall.grid.items())     # STALL-01
+	for arr in lists:
+		for raw in arr:
+			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
+				n += 1
+	return n
+
+
+## 这次读档的标识；还没有就生成一个（只在内存里，从不存盘）
+func session_id() -> String:
+	if save_id == "":
+		save_id = Crypto.new().generate_random_bytes(12).hex_encode()
+	return save_id
+
+
 func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
 		board_dict = board.to_dict()
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"warehouse": warehouse.to_dict(),
 		"board": board_dict,
@@ -1014,6 +1336,7 @@ func to_dict() -> Dictionary:
 		"best_value": best_value,
 		"best_run": best_run.duplicate(true),
 		"last_character": String(last_character),
+		"last_pact": last_pact.duplicate(), "pact_best": pact_best,     # 466
 		"last_carry": last_carry.duplicate(true), "last_carry_funds": last_carry_funds,     # 277
 		"tidy_sort": tidy_sort,     # 430
 		"history": history.duplicate(true),
@@ -1026,6 +1349,7 @@ func to_dict() -> Dictionary:
 		"coach_done": coach_done.duplicate(),     # 统一教程 C
 		"briefing_seen": _names_of(briefing_seen),     # 218 补充一
 		"flags": flags.duplicate(),
+		"weather": weather.duplicate(),     # WEATHER-01：只加带默认值的字段，不升版
 		"tech_levels": tech_levels.duplicate(),
 		"tech_deposits": tech_deposits.duplicate(true),
 		"market_stock": market_stock.duplicate(true),     # 251
@@ -1037,13 +1361,23 @@ func to_dict() -> Dictionary:
 		"npc_done": npc_done.duplicate(),
 		"insight": insight, "insight_earned": insight_earned, "insight_spent": insight_spent,     # 319
 		"settled_runs": settled_runs.duplicate(),
+		"earth_share": earth_share.duplicate(),     # P07-1F
+		"earth_avoid": earth_avoid.duplicate(true),     # P07-L1-01
+		"hunt_share": hunt_share.duplicate(),     # P07-L1-03
+		"sun_share": sun_share.duplicate(),     # P07-L1-05
+		"brute_share": brute_share.duplicate(),     # P07-L1-10
+		"nature_share": nature_share.duplicate(),     # P07-L1-11
+		"skill_share": skill_share.duplicate(),     # P07-L1-12
+		"expedition_bags": expedition_bags.duplicate(true),     # P07-L1-19
 		"departed_run": departed_run,
+		"linked_run": linked_run,
 		"migration_log": migration_log.duplicate(true),
 		"tracked_tech": String(tracked_tech),     # 319 D
 		"tutorial_ledger": tutorial_ledger.duplicate(true),     # 统一教程 B
 		"reward_pending": reward_pending.map(func(i: ItemInstance) -> Dictionary: return i.to_dict()),
 		"commissions": commissions.to_dict(),     # 336
 		"nursery": nursery.to_dict(),     # 342 B3
+		"collector_vault": vault.to_dict(),     # VAULT-01：只加带默认值的字段，不升版
 		"dust": dust, "tickets": tickets.duplicate(), "forged_recipes": _names_of(forged_recipes),     # 354
 		"canteen": canteen.to_dict(),     # 355：只加带默认值的字段，不升版
 		"pantheon_choice": String(pantheon_choice), "gods_worshipped": _names_of(gods_worshipped),     # 377：同上，不升版
@@ -1051,6 +1385,128 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if prep != &"":
+		out["prep"] = String(prep)     # TECH-LAB-01
+	if not tech_modes.is_empty():
+		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
+	if not gallery.untouched():
+		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not yard.untouched():
+		out["yard"] = yard.to_dict()     # YARD-01
+	if not stall.untouched():
+		out["stall"] = stall.to_dict()     # STALL-01
+	if not mended.is_empty():
+		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
+	if not fell.is_empty():
+		out["fell"] = fell.duplicate(true)     # FELL-01
+	if not signs.is_empty():
+		out["signs"] = signs.duplicate(true)     # SIGN-01
+	if not sign_talks.is_empty():
+		out["sign_talks"] = sign_talks.duplicate()
+	if not letters.is_empty():
+		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
+	if not fair.is_empty():
+		out["fair"] = fair.duplicate(true)     # FAIR-01：同上
+	if not same.is_empty():
+		out["same"] = same.duplicate(true)     # AGAIN-01：同上
+	if not puzzles.is_empty():
+		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
+	if not cargo.is_empty():
+		out["cargo"] = cargo.duplicate()     # CARGO-01
+	if not ends_off.is_empty():
+		out["ends_off"] = ends_off.duplicate()     # ENDS-01
+	if not ends_last.is_empty():
+		out["ends_last"] = LooseEnds.last_to_save(ends_last)
+	if not event_seen.is_empty():
+		out["event_seen"] = event_seen.duplicate(true)     # SEEN-01
+	if not relics.is_empty():
+		out["relics"] = relics.duplicate(true)     # RELIC-01
+	if not callers.is_empty():
+		out["callers"] = callers.duplicate(true)     # GATE-01
+	if not camp_pages.is_empty():
+		out["camp_pages"] = camp_pages.duplicate(true)     # CAMP-TIDY-01
+	if not home_ways.is_empty():
+		out["home_ways"] = home_ways.duplicate()     # RETURN-01：都放仓库就不写
+	if not bench_carry.is_empty():
+		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
+	if not layout_book.untouched():
+		out["layout_book"] = layout_book.to_dict()     # BOOK-01
+	if library_learned:
+		out["library_learned"] = true
+	if loft_learned:
+		out["loft_learned"] = true
+	if not twin_layout.is_empty():
+		out["twin_layout"] = twin_layout.duplicate(true)
+	if not core_kills.is_empty():
+		out["core_kills"] = core_kills.duplicate(true)     # ACH-01：只加带默认值的字段，不升版
+	if not extracted_faces.is_empty():
+		out["extracted_faces"] = _names_of(extracted_faces)
+	if not feats.is_empty():
+		out["feats"] = feats.duplicate()
+	if not sides.is_empty():
+		out["sides"] = sides.duplicate()     # DISPUTE-01
+	if not side_waits.is_empty():
+		out["side_waits"] = side_waits.duplicate()     # AREA-01
+	if not feat_marks.is_empty():
+		out["feat_marks"] = feat_marks.duplicate(true)
+	if ice_road_learned:
+		out["ice_road_learned"] = true
+	if bunkhouse_learned:
+		out["bunkhouse_learned"] = true
+	if cloud_learned:
+		out["cloud_learned"] = true
+	if root_house_learned:
+		out["root_house_learned"] = true
+	if rolling_hold_learned:
+		out["rolling_hold_learned"] = true
+	if not core_clues.is_empty():
+		out["core_clues"] = core_clues.duplicate()
+	if not affix_clues.is_empty():
+		out["affix_clues"] = affix_clues.duplicate()
+	if not core_journal.is_empty():
+		out["core_journal"] = core_journal.duplicate(true)
+	if not rule_marks.is_empty():
+		out["rule_marks"] = rule_marks.duplicate(true)     # RULE-RUN-01：同上
+	if not trophies.is_empty():
+		out["trophies"] = trophies.duplicate()     # TROPHY-01：同上
+	if market_order != &"":
+		out["market_order"] = String(market_order)     # TECH-TREE-01
+	if not market_wishes.is_empty():
+		out["market_wishes"] = market_wishes.duplicate()
+	if craft_ops > 0:
+		out["craft_ops"] = craft_ops     # P05-3：只加带默认值的字段，不升版
+	if process_ops > 0:
+		out["process_ops"] = process_ops     # P05-4：同上
+	if fill_ops != 0:
+		out["fill_ops"] = fill_ops     # P05-5：同上
+	if transfer_ops != 0:
+		out["transfer_ops"] = transfer_ops     # P05-6：同上
+	if not process_pending.is_empty():
+		out["process_pending"] = process_pending.duplicate(true)     # P05-4：同上
+	if not found_defs.is_empty():
+		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
+	if not extracted_defs.is_empty():
+		out["extracted_defs"] = extracted_list()     # P05-3 紫档：同上
+	if not regulars.is_empty():
+		out["regulars"] = regulars.duplicate(true)     # NPC-01
+	if not deeds.is_empty():
+		out["deeds"] = deeds.duplicate()     # TECH-FOLD-01：同上
+	var folds := rack.folds_to_save()
+	if not folds.is_empty():
+		out["bag_folds"] = folds     # TECH-FOLD-01：同上
+	var tunes := rack.tunes_to_save()
+	if not tunes.is_empty():
+		out["bag_tunes"] = tunes     # TECH-TUNE-01：同上
+	if old_pack_claimed:
+		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
+	if not roads.is_empty():
+		out["roads"] = roads.duplicate(true)     # DAILY-01：走成过才写
+	if not last_trip.is_empty():
+		out["last_trip"] = last_trip.duplicate(true)     # STEWARD-01：同上
+	if not pace.is_empty():
+		out["pace"] = pace.duplicate(true)     # PACE-01：老存档没有这个键 = 全开着
+	P06MapParcels.to_save(self, out)     # P06-3 r2
+	return out
 
 
 static func _names_of(ids: Array[StringName]) -> Array:
@@ -1094,6 +1550,11 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	# 1. 进度表
 	for key in d.get("tech_levels", {}):
 		m.tech_levels[String(key)] = int((d["tech_levels"] as Dictionary)[key])
+	m.prep = StringName(String(d.get("prep", "")))     # TECH-LAB-01
+	var modes: Variant = d.get("tech_modes", {})     # TECH-TREE-02
+	if modes is Dictionary:
+		for key in modes:
+			m.tech_modes[String(key)] = String(modes[key])
 	for key in d.get("tech_deposits", {}):
 		var got := {}
 		var src = (d["tech_deposits"] as Dictionary)[key]
@@ -1138,6 +1599,11 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:
 		for k in d.get(key, {}):
 			(m.get(key) as Dictionary)[String(k)] = int((d[key] as Dictionary)[k])
+	for k in d["side_waits"] if d.get("side_waits") is Dictionary else {}:
+		if int(d["side_waits"][k]) > 0:
+			m.side_waits[String(k)] = int(d["side_waits"][k])     # AREA-01
+	for k in d["weather"] if d.get("weather") is Dictionary else {}:
+		m.weather[String(k)] = String(d["weather"][k])     # WEATHER-01
 	for key in ["score", "runs", "extractions", "deaths", "best_value", "boss_kills", "battles_won", "market_seed",
 			"insight", "insight_earned", "insight_spent"]:
 		m.set(key, int(d.get(key, 0)))
@@ -1152,8 +1618,40 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.rack = BagRack.from_save(d.get("bags", {}) as Dictionary if d.get("bags", {}) is Dictionary else {}, items, m.allocate_uid, RACK_ID, rack_lost)
 	for inst in m.rack.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
+	m.rack.load_folds(d.get("bag_folds", null))     # TECH-FOLD-01
+	m.rack.load_tunes(d.get("bag_tunes", null))     # TECH-TUNE-01
+	if d.get("deeds", null) is Dictionary:
+		for key in d["deeds"]:
+			if d["deeds"][key] is bool and d["deeds"][key]:
+				m.deeds[String(key)] = true
 	for id in rack_lost:
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
+	m.library_learned = d.get("library_learned") is bool and d.library_learned
+	m.loft_learned = d.get("loft_learned") is bool and d.loft_learned
+	m.ice_road_learned = d.get("ice_road_learned") is bool and d.ice_road_learned
+	m.bunkhouse_learned = d.get("bunkhouse_learned") is bool and d.bunkhouse_learned
+	m.cloud_learned = d.get("cloud_learned") is bool and d.cloud_learned
+	m.root_house_learned = d.get("root_house_learned") is bool and d.root_house_learned
+	m.rolling_hold_learned = d.get("rolling_hold_learned") is bool and d.rolling_hold_learned
+	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
+	m.affix_clues = AffixClues.from_save(d.get("affix_clues"))
+	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
+	m.rule_marks = RuleMarks.from_save(d.get("rule_marks"))
+	m.trophies = Trophies.from_save(d.get("trophies"))
+	m.core_kills = Feats.clean_kills(d.get("core_kills"))
+	m.twin_layout = TwinPage.clean(d.get("twin_layout"))
+	for id in d.get("extracted_faces", []):
+		Feats._add_face(m, String(id))
+	for id in d.get("feats", {}):
+		m.feats[String(id)] = int(d["feats"][id])
+	m.sides = Sides.read(d.get("sides"))
+	m.feat_marks = Feats.clean_kills(d.get("feat_marks"))
+	var wishes: Variant = d.get("market_wishes", {})
+	if wishes is Dictionary:
+		for key in wishes:
+			var qty: Variant = wishes[key]
+			if key is String and not key.is_empty() and (qty is int or qty is float) and qty >= 1 and qty <= Market.QTY_OPEN and qty == int(qty):
+				m.market_wishes[key] = int(qty)
 	for raw in d.get("favorites", []):     # 265：改了名的按新名（173），退役的丢掉
 		var fid := IdAliases.item(StringName(String(raw)))
 		if (items == null or items.get_def(fid) != null) and not m.favorites.has(fid):
@@ -1166,6 +1664,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			report.refund((inst as ItemInstance).def.id, value, "warehouse")
 	m.best_run = MapGraph.normalize(d.get("best_run", {})) if d.get("best_run", {}) is Dictionary else {}
 	m.last_character = StringName(String(d.get("last_character", "")))
+	m.last_pact = Pact.clean(d.get("last_pact", {}))     # 466
+	m.pact_best = maxi(0, int(d.get("pact_best", 0)))
 	m.pantheon_choice = StringName(String(d.get("pantheon_choice", "")))     # 377
 	m.visiting = StringName(String(d.get("visiting", "")))     # 396 第十节
 	for e in d.get("last_carry", []):     # 277
@@ -1173,7 +1673,14 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			var o: Array = (e as Dictionary).get("origin", [0, 0])
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
+	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
+	m.layout_book = LayoutBook.from_dict(d.get("layout_book"))     # BOOK-01
+	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
+	m.roads = SameRoad.read(d.get("roads"))
+	m.pace = Pace.from_save(d.get("pace"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
+	m.camp_pages = CampPages.from_save(d.get("camp_pages"))     # CAMP-TIDY-01
+	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
 	for id in d.get("coach_done", []):
@@ -1194,10 +1701,29 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if items != null and items.get_def(id) == null:
 			continue
 		m.market_stock.append({"id": String(id), "sold": bool((row as Dictionary).get("sold", false)), "locked": bool((row as Dictionary).get("locked", false))})     # 270：老档没锁
+		if Regulars.is_extra(row):
+			m.market_stock[-1]["regular"] = true     # NPC-01
+		if (row as Dictionary).get("order", false) is bool and (row as Dictionary).get("order", false):
+			m.market_stock[-1]["order"] = true     # TECH-TREE-01
+	m.market_order = StringName(String(d.get("market_order", "")))
 	m.market_refreshes = maxi(0, int(d.get("market_refreshes", 0)))
 	m.departed_run = String(d.get("departed_run", ""))
+	m.linked_run = String(d.get("linked_run", ""))
+	m.old_pack_claimed = d.get("old_pack_claimed", false) is bool and bool(d.get("old_pack_claimed", false))     # P06-2A：只认 true
 	for id in d.get("settled_runs", []):     # 319
 		m.settled_runs.append(String(id))
+	for id in d.get("found_defs", []):     # P05-3 蓝档：老档没有 = 没记过
+		m.found_defs[String(id)] = true
+	for id in d.get("extracted_defs", []):     # P05-3 紫档：老档没有 = 没带出过（不猜）
+		m.extracted_defs[String(id)] = true
+	m.earth_share = earth_share_of(d.get("earth_share", null))     # P07-1F：缺字段 / 坏值 = 未发现、未加入
+	m.earth_avoid = P07EarthAvoid.prefs_of(d.get("earth_avoid", null))     # P07-L1-01：缺字段 / 坏值 = 不暂避
+	m.hunt_share = earth_share_of(d.get("hunt_share", null))     # P07-L1-03：同一套取法
+	m.sun_share = earth_share_of(d.get("sun_share", null))     # P07-L1-05：同一套取法
+	m.brute_share = earth_share_of(d.get("brute_share", null))     # P07-L1-10：同一套取法
+	m.nature_share = earth_share_of(d.get("nature_share", null))     # P07-L1-11：同一套取法
+	m.skill_share = earth_share_of(d.get("skill_share", null))     # P07-L1-12：同一套取法
+	m.expedition_bags = P07ExpeditionBags.load_state(d.get("expedition_bags", null))     # P07-L1-19：缺字段 / 坏值 = 没借过
 	for row in d.get("migration_log", []):
 		if row is Dictionary:
 			m.migration_log.append(MapGraph.normalize(row))
@@ -1214,9 +1740,36 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if inst != null:
 			m.reward_pending.append(inst)
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
+	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
+	m.mended = MendedPlaces.from_save(d.get("mended", null))     # TRACE-01
+	m.fell = FellMark.from_save(d.get("fell", null))     # FELL-01
+	m.signs = RoadSigns.from_save(d.get("signs", null))     # SIGN-01
+	m.sign_talks = RoadSigns.talks_from_save(d.get("sign_talks", null))
+	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
+	m.fair = CampFair.from_save(d.get("fair"))     # FAIR-01
+	m.same = SameAgain.from_save(d.get("same"))     # AGAIN-01
+	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
+	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
+	m.ends_off = LooseEnds.from_save(d.get("ends_off"))     # ENDS-01
+	m.ends_last = LooseEnds.last_from_save(d.get("ends_last"))
+	m.event_seen = SeenEvents.from_save(d.get("event_seen"))     # SEEN-01
+	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
+	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
+	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
+	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
+	m.yard = Yard.from_dict(d.get("yard", null))     # YARD-01
+	m.stall = FrontStall.from_dict(d.get("stall", null), items)     # STALL-01
+	for inst: ItemInstance in m.stall.grid.items():
+		m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
+	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
+	m.process_ops = maxi(0, int(d.get("process_ops", 0)))     # P05-4：老档没有 = 从未加工
+	m.transfer_ops = int(d.get("transfer_ops", 0))     # P05-6：同上，不夹取
+	m.fill_ops = int(d.get("fill_ops", 0))     # P05-5：老档没有 = 0；不夹取（坏值留给 [method AffixFill.counts_ok] 拒绝加工）
+	var pend: Variant = d.get("process_pending", {})
+	m.process_pending = AffixRefresh.ints(pend) if pend is Dictionary else {}     # 读回来的整数值是浮点，换回整数
 	var tk = d.get("tickets", {})     # 作者 11-28：券记张数；老档没有 = 空，摆在仓库里的下面收进来
 	if tk is Dictionary:
 		for k in tk:
@@ -1226,7 +1779,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	if items != null:
 		m._pocket_placed()
 	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
-	for inst in m.canteen.store.items() + m.canteen.pot.items():
+	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares + m.canteen.barrel.grid.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	for g in m.nursery.fields:
 		for inst in g.items():
@@ -1243,6 +1796,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		for k in barks:
 			if barks[k] is Dictionary:
 				m.bark_memory[String(k)] = {"won": bool((barks[k] as Dictionary).get("won", false)), "by": String((barks[k] as Dictionary).get("by", ""))}
+	m.regulars = Regulars.read(d.get("regulars", {}))     # NPC-01
 	var done_ = d.get("npc_done", {})
 	if done_ is Dictionary:
 		for k in done_:
@@ -1264,5 +1818,17 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		for inst in held:
 			if (inst as ItemInstance).def != null:
 				m.lore.meet((inst as ItemInstance).def.id)
+	AffixRefresh.reconcile(m)     # P05-4：保护标记只留在待选目标上
+	ExhibitHall.reconcile(m)     # ENVOY-02
 	return m
 #endregion
+
+
+## P07-1F：账号「分担防护」记录取干净：只认两个布尔；没发现就不能加入。坏值、缺字段一律当未发现
+static func earth_share_of(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary):
+		return {}
+	var d: Dictionary = raw
+	if typeof(d.get("discovered")) != TYPE_BOOL or not bool(d["discovered"]):
+		return {}
+	return {"discovered": true, "prefer": typeof(d.get("prefer")) == TYPE_BOOL and bool(d["prefer"])}

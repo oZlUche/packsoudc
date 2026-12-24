@@ -23,6 +23,8 @@ static func run_load_numbers(t: TestCase) -> void:
 		t.check(Glossary.term_text("负重").contains(String.num(rules.levels[0].over, 2)), "%s 负重：开始吃力的倍数" % lang)
 		var page := _page("encumbrance")
 		var shown := TextTemplate.render(page.text_for(lang)) if page != null else ""
+		var bare := TextTemplate.strip_bbcode(shown)
+		t.check(bare.contains("10%") and bare.contains("25%") and rules.number_text("regen1") == "10" and rules.number_text("regen2") == "25" and rules.number_text("regen3") == "25", "%s 两档回复代价（从负重规则读）" % lang)
 		var ok := shown != "" and not shown.contains("{load:") and shown.contains("×")
 		for lv in rules.levels:
 			ok = ok and shown.contains(String.num((lv as EncumbranceLevel).over, 2))
@@ -98,7 +100,7 @@ static func run_describe(t: TestCase) -> void:
 	t.check(by_stat.describe().contains(Glossary.stat_name(&"max_armor")), "读属性：写属性名（%s）" % by_stat.describe())
 	var plain := ChangeResource.new()
 	plain.amount = 5.0
-	t.eq(plain.describe(), UiText.t("fx.restore") % [5.0, Glossary.resource_name(&"hp")], "写死的数：句子不变")
+	t.eq(plain.describe(), EffectSays.restore(plain.target, EffectSays.amount(Glossary.resource_name(&"hp"), 5.0)), "写死的数：句子不变")
 	var each := ApplyStatus.new()
 	each.buff = load("res://data/buffs/poison.tres") as BuffDef
 	each.per_stack = true

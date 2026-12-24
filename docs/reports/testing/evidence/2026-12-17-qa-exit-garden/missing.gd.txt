@@ -1,0 +1,25 @@
+extends SceneTree
+const T=preload("res://tests/run/test_mod_08_items_a2.gd")
+func _initialize():
+	call_deferred("go")
+func go():
+	var bad=0
+	var db=T._db()
+	for mode in ["missing","paused","normal","fast","dormant"]:
+		var b=T._board(db,true,0)
+		var seed=b.get_item(T.SEED)
+		if mode=="missing":
+			b=GridInventory.new(Vector2i(8,6),1,false)
+			b.place(T._inst(db.get_def(&"thorn_seed"),T.SEED),Vector2i.ZERO,0)
+			b.requires_bag=true
+			seed=b.get_item(T.SEED)
+		if mode=="dormant":b.set_meta(FaithState.SELECTED_META,"")
+		var before=[GrowthProfile.ticks_of(seed),GrowthProfile.stage_of(seed)]
+		if mode=="paused":
+			T.H.apply_steps(b,T.K.snapshot({T.K.GROWTH:false}),6)
+			if before!=[GrowthProfile.ticks_of(seed),GrowthProfile.stage_of(seed)]:bad+=1
+		var r=T.H.apply_steps(b,T.K.snapshot(),1,0,{T.SEED:2} if mode=="fast" else {})
+		print("steps ",mode," uid=",b.has_item(T.SEED)," bag=",b.bag_of(T.SEED)," grow=",r.grow," before=",before," after=",[GrowthProfile.ticks_of(seed),GrowthProfile.stage_of(seed)])
+		if not b.has_item(T.SEED) or r.grow!=({} if mode in ["missing","dormant"] else {T.SEED:2 if mode=="fast" else 1}):bad+=1
+	print("failures=",bad)
+	quit(bad)

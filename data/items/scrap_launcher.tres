@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_0j434"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_klngo"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_a0pfo"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_1lxyx"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_07bt7"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_kcbdf"]
+
+[sub_resource type="Resource" id="Resource_e21l8"]
+script = ExtResource("6_kcbdf")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
+
+[resource]
+script = ExtResource("5_07bt7")
+id = &"scrap_launcher"
+display_name = "投射背包"
+display_names = {
+"en": "Scrap Launcher"
+}
+description = "仅本趟使用。放入材料，按上到下、左到右顺序自动消耗。不收零件与食物。"
+descriptions = {
+"en": "This run only. Load it with materials; they are used up automatically, top to bottom, left to right. Does not take parts or food."
+}
+shape = SubResource("Resource_e21l8")
+rarity = 2
+tags = Array[StringName]([&"no_random_source"])
+material = "metal"
+is_bag = true
+bag_accept_tags = Array[StringName]([&"material"])

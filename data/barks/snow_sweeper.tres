@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_5umtc"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_ccfxk"]
+
+[sub_resource type="Resource" id="Resource_665u0"]
+script = ExtResource("1_5umtc")
+key = &"open"
+text = "路刚扫出来，别踩。"
+texts = {
+"en": "I just cleared this. Don't step on it."
+}
+
+[sub_resource type="Resource" id="Resource_2r158"]
+script = ExtResource("1_5umtc")
+key = &"open"
+text = "你身上那层亮的，也得扫。"
+texts = {
+"en": "That shine on you has to go too."
+}
+
+[sub_resource type="Resource" id="Resource_3wmve"]
+script = ExtResource("1_5umtc")
+key = &"status"
+text = "倒什么都一样，扫掉就是。"
+texts = {
+"en": "Whatever that is, I'll sweep it up."
+}
+
+[sub_resource type="Resource" id="Resource_x7rwg"]
+script = ExtResource("1_5umtc")
+key = &"status:chill"
+text = "雪？我就吃这碗饭。"
+texts = {
+"en": "Snow? That's my job."
+}
+
+[sub_resource type="Resource" id="Resource_442ow"]
+script = ExtResource("1_5umtc")
+key = &"status:scorch"
+text = "化了更难扫！"
+texts = {
+"en": "Slush is worse to sweep!"
+}
+
+[sub_resource type="Resource" id="Resource_mqa3l"]
+script = ExtResource("1_5umtc")
+key = &"reaction"
+text = "地面炸了？白扫了！"
+texts = {
+"en": "All that sweeping, for nothing!"
+}
+
+[sub_resource type="Resource" id="Resource_1dwxq"]
+script = ExtResource("1_5umtc")
+key = &"armor_break"
+text = "棉袄开了，进风。"
+texts = {
+"en": "My coat's split. That's a draft."
+}
+
+[sub_resource type="Resource" id="Resource_qnsh5"]
+script = ExtResource("1_5umtc")
+key = &"hp_half"
+text = "帚毛快掉光了。"
+texts = {
+"en": "The bristles are going."
+}
+
+[sub_resource type="Resource" id="Resource_h7yr3"]
+script = ExtResource("1_5umtc")
+key = &"hp_low"
+text = "扫不动了……雪还下……"
+texts = {
+"en": "Can't keep up... still snowing..."
+}
+
+[sub_resource type="Resource" id="Resource_5hxho"]
+script = ExtResource("1_5umtc")
+key = &"foe_low"
+text = "再来一下，你就干净了。"
+texts = {
+"en": "One more pass and you're gone."
+}
+
+[sub_resource type="Resource" id="Resource_4dh1a"]
+script = ExtResource("1_5umtc")
+key = &"foe_low"
+text = "让开，挡着道了。"
+texts = {
+"en": "Move. You're in the way."
+}
+
+[sub_resource type="Resource" id="Resource_p0bpb"]
+script = ExtResource("1_5umtc")
+key = &"win"
+text = "好了，路通了。"
+texts = {
+"en": "There. The road's open."
+}
+
+[sub_resource type="Resource" id="Resource_qlwfq"]
+script = ExtResource("1_5umtc")
+key = &"lose"
+text = "谁来……接着扫……"
+texts = {
+"en": "Someone... finish the path..."
+}
+
+[resource]
+script = ExtResource("2_ccfxk")
+id = &"snow_sweeper"
+lines = Array[ExtResource("1_5umtc")]([SubResource("Resource_665u0"), SubResource("Resource_2r158"), SubResource("Resource_3wmve"), SubResource("Resource_x7rwg"), SubResource("Resource_442ow"), SubResource("Resource_mqa3l"), SubResource("Resource_1dwxq"), SubResource("Resource_qnsh5"), SubResource("Resource_h7yr3"), SubResource("Resource_5hxho"), SubResource("Resource_4dh1a"), SubResource("Resource_p0bpb"), SubResource("Resource_qlwfq")])

@@ -1,0 +1,88 @@
+extends SceneTree
+var v
+var panel
+var sc
+func _initialize(): call_deferred("go")
+func frames(n):
+	for i in n: await process_frame
+func move(p):
+	Input.warp_mouse(p)
+	await frames(8)
+func button(idx,down):
+	var e=InputEventMouseButton.new()
+	e.button_index=idx
+	e.position=root.get_mouse_position()
+	e.global_position=e.position
+	e.pressed=down
+	root.push_input(e,true)
+	await frames(5)
+func snap(tag):
+	await RenderingServer.frame_post_draw
+	var p=root.get_mouse_position()
+	print(tag," mouse=",p," scroll=",sc.scroll_vertical," cell=",v.cell_at_global(p)," drag=",panel._drag.is_dragging()," preview=",v._preview_on," origin=",v._preview_origin," valid=",v.preview_ok()," ids=",v.uid_at_cell(Vector2i(4,2)),",",v.uid_at_cell(Vector2i(4,3)))
+	var img=root.get_texture().get_image()
+	img.save_png("res://check"+str(OS.get_cmdline_user_args().has("nudge"))+tag+".png")
+func go():
+	var c=preload("res://tests/ui/test_node_screens.gd")._content()
+	var f=preload("res://tests/run/flow_support.gd").flow(c,"qa665",10000.0)
+	f.meta.board=GridInventory.new(Vector2i(8,14))
+	var it
+	for d in preload("res://tests/ui/test_result_steps_177.gd")._defs(c):
+		if d.shape.size_rotated(0)==Vector2i.ONE:
+			it=ItemInstance.create(d)
+			if f.meta.board.place(it,Vector2i(1,2)): break
+	print("uid=",it.uid," item=",it.def.id)
+	panel=load("res://ui/game/warehouse_panel.gd").new()
+	panel.size=Vector2(1600,850)
+	root.add_child(panel)
+	panel.board_cell=72
+	panel.setup(f,UiPalette.cjk_font())
+	await frames(18)
+	v=panel.board_view()
+	sc=panel._board_scroll
+	print("view=",v.get_global_rect()," scroll=",sc.get_global_rect()," root=",root.size)
+	var p=v.global_position+Vector2(1.5,2.5)*v.cell_px
+	await move(p)
+	await button(MOUSE_BUTTON_LEFT,true)
+	await move(p+Vector2(2*v.cell_px,0))
+	await snap("before")
+	await button(MOUSE_BUTTON_WHEEL_DOWN,true)
+	await button(MOUSE_BUTTON_WHEEL_DOWN,false)
+	await frames(14)
+	await snap("still")
+	if OS.get_cmdline_user_args().has("nudge"):
+		await move(p+Vector2(2*v.cell_px+2,0))
+		await snap("nudge")
+	await button(MOUSE_BUTTON_LEFT,false)
+	await snap("drop")
+	for y in 14:
+		if v.uid_at_cell(Vector2i(4,y))==it.uid: print("placed row=",y)
+	quit()
+
+===== still 0 / nudge 0 / RGB (420,125) (420,190) =====
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+uid=1 item=ale
+view=[P: (171.0, 24.0), S: (576.0, 1008.0)] scroll=[P: (171.0, 24.0), S: (590.0, 432.0)] root=(1600, 900)
+before mouse=(469.7944, 226.6667) scroll=0 cell=(4, 2) drag=true preview=true origin=(4, 2) valid=true ids=0,0
+still mouse=(469.7944, 226.6667) scroll=54 cell=(4, 3) drag=true preview=true origin=(4, 2) valid=true ids=0,0
+drop mouse=(469.7944, 226.6667) scroll=54 cell=(4, 3) drag=false preview=false origin=(4, 2) valid=false ids=0,1
+placed row=3
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+uid=1 item=ale
+view=[P: (171.0, 24.0), S: (576.0, 1008.0)] scroll=[P: (171.0, 24.0), S: (590.0, 432.0)] root=(1600, 900)
+before mouse=(469.7944, 226.6667) scroll=0 cell=(4, 2) drag=true preview=true origin=(4, 2) valid=true ids=0,0
+still mouse=(469.7944, 226.6667) scroll=54 cell=(4, 3) drag=true preview=true origin=(4, 2) valid=true ids=0,0
+nudge mouse=(472.0156, 226.6667) scroll=54 cell=(4, 3) drag=true preview=true origin=(4, 3) valid=true ids=0,0
+drop mouse=(472.0156, 226.6667) scroll=54 cell=(4, 3) drag=false preview=false origin=(4, 3) valid=false ids=0,1
+placed row=3
+checkfalsestill.png srgba(162,205,167,1) srgba(195,193,187,1)
+checktruenudge.png srgba(201,199,194,1) srgba(166,197,166,1)
+checkfalsedrop.png srgba(201,199,194,1) srgba(191,188,181,1)

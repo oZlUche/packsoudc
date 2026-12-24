@@ -1,0 +1,199 @@
+===== iso/book395.gd
+extends SceneTree
+func _initialize():call_deferred("probe")
+func probe():
+	var args=OS.get_cmdline_user_args()
+	var game=load("res://ui/game/game.tscn").instantiate()
+	game.save_path="user://qa395.json"
+	game.meta_path="user://qa395_meta.json"
+	game.settings_path="user://qa395_settings.json"
+	var cfg=GameSettings.new()
+	cfg.language=args[0]
+	cfg.text_size=StringName(args[1])
+	print("save=",cfg.save_to(game.settings_path))
+	root.add_child(game)
+	await process_frame
+	var flow=game.flow
+	print("config=",flow.settings.language," ",flow.settings.text_size," reveal=",flow.names_revealed())
+	flow.show_encyclopedia("crafting")
+	await process_frame
+	var b=game.base()
+	var target="reaction:fire_ice"
+	var query="削减的护甲" if args[0]=="zh" else "Deals no damage"
+	for lit in [false,true]:
+		if lit:print("note=",flow.meta.note_reactions([&"fire_ice"]))
+		b.open_page("crafting")
+		b._search.text=query
+		b._search.text_changed.emit(query)
+		await process_frame
+		print("query=",query," seen=",flow.meta.reaction_seen(&"fire_ice")," listed=",b.listed())
+		for btn in b._toc.get_children():
+			if btn.get_meta("page","")==target:
+				btn.pressed.emit()
+				await process_frame
+				print("button=",btn.text," tip=",btn.tooltip_text," selected=",btn.button_pressed," page=",b.current_page()," title=",b._title.text," body=",b._body.get_parsed_text().replace("\n","/"))
+		b.set_query("qa395_no_match")
+		print("negative=",b.listed())
+	if args[0]=="zh" and args[1]=="medium":
+		for pair in [["forge","合成"],["forge","护甲"],["forge","伤害"],["forge","秒"],["enemy_kinds","伤害"],["map_and_steps","相关"]]:
+			b.set_query(pair[1])
+			b.open_page(pair[0])
+			print(pair," listed=",pair[0] in b.listed()," visible=",b._body.get_parsed_text().contains(pair[1]))
+		b.book._add("qa_one","QAlpha","term","sample")
+		b.book._add("qa_two","QBeta","term","{link:qa_one}")
+		for term in ["qa_one","QAlpha"]:
+			b.set_query(term)
+			b.open_page("qa_two")
+			print("synthetic=",term," listed=",b.listed()," body=",b._body.get_parsed_text())
+	game.queue_free()
+	await process_frame
+	quit()
+===== iso/spots.gd
+extends SceneTree
+func _initialize():call_deferred("check_spots")
+func sample(n,offset):
+	var panel=CombatantPanel.new()
+	root.add_child(panel)
+	panel.size=Vector2(420,260)
+	seed(n)
+	for i in offset:randf()
+	var boxes=[]
+	for i in 3:
+		var label=panel.popup_text("激荡",Color.RED)
+		boxes.append(Rect2(label.position,label.size))
+	panel.free()
+	return boxes
+func overlap(b):
+	return b[0].intersects(b[1]) or b[1].intersects(b[2]) or b[0].intersects(b[2])
+func check_spots():
+	var first=-1
+	var hits=0
+	for i in 1000:
+		var b=sample(i,0)
+		if overlap(b):
+			hits+=1
+			if first<0:first=i
+	print("seeds=0..999 hits=",hits," first=",first)
+	if first>=0:
+		for shift in [0,1,0]:
+			var b=sample(first,shift)
+			print("seed=",first," skip=",shift," overlap=",overlap(b)," boxes=",b)
+	quit()
+===== zh-large.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+save=0
+config=zh large reveal=false
+query=削减的护甲 seen=false listed=["reaction:fire_ice"]
+button=淬裂 tip= selected=true page=reaction:fire_ice title=淬裂 body=火 + 冰/还没有引发过。
+negative=[]
+note=1
+query=削减的护甲 seen=true listed=["reaction:fire_ice"]
+button=淬裂 tip= selected=true page=reaction:fire_ice title=淬裂 body=火 + 冰/反应层数越多，削减的护甲越多。不会造成伤害。/效果：失去 5 点护甲（× 反应层数）
+negative=[]
+WARNING: 10152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5060 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== zh-medium.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+save=0
+config=zh medium reveal=false
+query=削减的护甲 seen=false listed=["reaction:fire_ice"]
+button=淬裂 tip= selected=true page=reaction:fire_ice title=淬裂 body=火 + 冰/还没有引发过。
+negative=[]
+note=1
+query=削减的护甲 seen=true listed=["reaction:fire_ice"]
+button=淬裂 tip= selected=true page=reaction:fire_ice title=淬裂 body=火 + 冰/反应层数越多，削减的护甲越多。不会造成伤害。/效果：失去 5 点护甲（× 反应层数）
+negative=[]
+["forge", "合成"] listed=false visible=true
+["forge", "护甲"] listed=false visible=true
+["forge", "伤害"] listed=false visible=true
+["forge", "秒"] listed=false visible=true
+["enemy_kinds", "伤害"] listed=false visible=true
+["map_and_steps", "相关"] listed=false visible=true
+synthetic=qa_one listed=["qa_two"] body=QAlpha
+synthetic=QAlpha listed=["qa_one"] body=QAlpha
+WARNING: 10152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5060 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== zh-small.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+save=0
+config=zh small reveal=false
+query=削减的护甲 seen=false listed=["reaction:fire_ice"]
+button=淬裂 tip= selected=true page=reaction:fire_ice title=淬裂 body=火 + 冰/还没有引发过。
+negative=[]
+note=1
+query=削减的护甲 seen=true listed=["reaction:fire_ice"]
+button=淬裂 tip= selected=true page=reaction:fire_ice title=淬裂 body=火 + 冰/反应层数越多，削减的护甲越多。不会造成伤害。/效果：失去 5 点护甲（× 反应层数）
+negative=[]
+WARNING: 10152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5060 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== en-large.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+save=0
+config=en large reveal=false
+query=Deals no damage seen=false listed=["reaction:fire_ice"]
+button=Shatter tip= selected=true page=reaction:fire_ice title=Shatter body=Fire + Ice/Not triggered yet.
+negative=[]
+note=1
+query=Deals no damage seen=true listed=["reaction:fire_ice"]
+button=Shatter tip= selected=true page=reaction:fire_ice title=Shatter body=Fire + Ice/Remove more Armor with each reaction stack. Deals no damage./Effects: lose 5 Armor (× Reaction stacks)
+negative=[]
+WARNING: 10152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5060 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== en-medium.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+save=0
+config=en medium reveal=false
+query=Deals no damage seen=false listed=["reaction:fire_ice"]
+button=Shatter tip= selected=true page=reaction:fire_ice title=Shatter body=Fire + Ice/Not triggered yet.
+negative=[]
+note=1
+query=Deals no damage seen=true listed=["reaction:fire_ice"]
+button=Shatter tip= selected=true page=reaction:fire_ice title=Shatter body=Fire + Ice/Remove more Armor with each reaction stack. Deals no damage./Effects: lose 5 Armor (× Reaction stacks)
+negative=[]
+WARNING: 10152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5060 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== en-small.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+save=0
+config=en small reveal=false
+query=Deals no damage seen=false listed=["reaction:fire_ice"]
+button=Shatter tip= selected=true page=reaction:fire_ice title=Shatter body=Fire + Ice/Not triggered yet.
+negative=[]
+note=1
+query=Deals no damage seen=true listed=["reaction:fire_ice"]
+button=Shatter tip= selected=true page=reaction:fire_ice title=Shatter body=Fire + Ice/Remove more Armor with each reaction stack. Deals no damage./Effects: lose 5 Armor (× Reaction stacks)
+negative=[]
+WARNING: 10152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5060 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== spots.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seeds=0..999 hits=10 first=264
+seed=264 skip=0 overlap=true boxes=[[P: (111.6554, 58.43459), S: (58.0, 43.0)], [P: (54.38937, 99.2234), S: (58.0, 43.0)], [P: (301.6986, 117.9248), S: (58.0, 43.0)]]
+seed=264 skip=1 overlap=false boxes=[[P: (46.77735, 113.7173), S: (58.0, 43.00001)], [P: (312.1744, 55.59356), S: (58.0, 43.0)], [P: (173.97, 39.75673), S: (58.0, 43.0)]]
+seed=264 skip=0 overlap=true boxes=[[P: (111.6554, 58.43459), S: (58.0, 43.0)], [P: (54.38937, 99.2234), S: (58.0, 43.0)], [P: (301.6986, 117.9248), S: (58.0, 43.0)]]
+exit=0

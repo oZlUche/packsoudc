@@ -20,6 +20,42 @@ nodes = Array[Dictionary]([{
 "id": "finale",
 "kind": "open",
 "rep": 25
+}, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "随队工匠",
+"names": {
+"en": "Company Artificer"
+},
+"text": "借一只占 {cells} 格的工具箱。途中能把同种材料最多 {max} 件压成一件货捆，重量不变，带出去才能拆开。",
+"texts": {
+"en": "Borrow a {cells}-cell toolbox. On the way, pack up to {max} of the same material into a bundle. Same weight, opens only once you extract."
+},
+"trial": 10
+}
+}, {
+"effect": "share_order",
+"id": "share_order",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "rack_rental",
+"id": "rack_rental",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "return_cart",
+"id": "return_cart",
+"kind": "open",
+"rep": 75
+}, {
+"effect": "full_load",
+"id": "full_load",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3
@@ -29,6 +65,53 @@ gift_pool = Array[Dictionary]([{
 "tag": "supply",
 "tilt": [0, 0, 0.5, 2],
 "weights": [10, 8, 4, 1]
+}])
+gift_rows = Array[Dictionary]([{
+"id": "mending_roll",
+"items": {
+"linen_bolt": 4,
+"tanned_leather": 2
+},
+"name": "修补卷",
+"names": {
+"en": "Mending Roll"
+},
+"weights": [50, 35, 25]
+}, {
+"id": "carpenter_box",
+"items": {
+"nail_keg": 1,
+"seasoned_timber": 3
+},
+"name": "木工匣",
+"names": {
+"en": "Carpenter's Box"
+},
+"weights": [30, 30, 25]
+}, {
+"id": "frame_parts",
+"items": {
+"hardwood_plank": 2,
+"rivet_box": 1
+},
+"name": "背架件",
+"names": {
+"en": "Frame Parts"
+},
+"weights": [20, 30, 35]
+}, {
+"each": 2,
+"from": ["steel_ingot", "silver_ingot"],
+"id": "master_leftovers",
+"items": {
+"whetstone": 1
+},
+"name": "匠师余料",
+"names": {
+"en": "Master's Leftovers"
+},
+"pick": 1,
+"weights": [0, 5, 15]
 }])
 facilities = {
 "smithy": "legion_forge_token"
@@ -62,7 +145,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in metal materials: {n}"
 },
-"u": 8
+"u": 13
 }, {
 "cap": 2,
 "goal": "hand_in",
@@ -77,5 +160,23 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in wood materials: {n}"
 },
-"u": 8
+"u": 13
+}, {
+"fresh": true,
+"goal": "carry_kinds",
+"name": "对一对货",
+"names": {
+"en": "Stock Check"
+},
+"params": {
+"not_tags": ["ingredient"],
+"one_run": true,
+"rarity_max": 0,
+"tags": ["material"]
+},
+"text": "同一局带出 {n} 种普通工料",
+"texts": {
+"en": "Bring back {n} kinds of common materials in one run"
+},
+"u": 15
 }])

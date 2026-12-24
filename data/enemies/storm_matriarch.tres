@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_bxdg4"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ogd6w"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_s0ye6"]
+
+[sub_resource type="Resource" id="Resource_smpgu"]
+script = ExtResource("2_ogd6w")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_s0ye6")
+id = &"storm_matriarch"
+display_name = "雷羽母鹫"
+display_names = {
+"en": "Storm Matriarch"
+}
+strength = 3
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"block": 0.57,
+"max_hp": 820
+}
+signature = Array[StringName]([&"matriarch_talon", &"matriarch_talon"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_smpgu")
+board = Vector2i(5, 4)
+species = &"beast"
+bagless = true
+loot_chance = {
+"storm_core": 1,
+"thunder_plume": 0.5
+}
+signature_only = true

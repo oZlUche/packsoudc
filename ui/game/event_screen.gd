@@ -9,6 +9,10 @@ const PANEL_SIZE := Vector2(1320, 760)
 ## 433（作者 12-05 选 C）：插图「印」在书页上 —— 正片叠底，纸纹和书脊阴影透进图里，四边淡进纸里
 const PRINT_SHADER := preload("res://ui/game/book_print.gdshader")
 
+const Gambler := preload("res://core/run/roles/gambler_table.gd")
+## 赌徒的下注窗（接着搜之前）
+var _bet: ColorRect = null
+
 var _def: EventDef = null
 var _node: MapNode = null
 var _option_btns: Array[Button] = []
@@ -16,6 +20,10 @@ var _option_btns: Array[Button] = []
 var _page_w := 0.0
 ## 113：藏起来的选项要说的那几句（[member EventOption.hint_when_hidden]），排在选项下面
 var _hints: Array[String] = []
+
+
+## BELL-01：校钟按下了（花时间的选项都先欠着）
+var _owe := false
 
 
 var _payload: Dictionary = {}
@@ -34,6 +42,9 @@ func open(payload: Dictionary) -> void:
 		_open_result(payload)
 
 
+const LOCAL_NOTE_W := 760.0
+
+
 func _open_options() -> void:
 	# 084：文字里的 {char_name} 这类占位符与 {c:hp}…{/c} 样式码在这里替换（docs/text-placeholders.md）
 	var ctx := TextTemplate.context_for(flow.run, _node, _payload.get("extra", {}))
@@ -41,10 +52,21 @@ func _open_options() -> void:
 	var title := TextTemplate.plain(_def.title_for() if _def.title_for() != "" else String(_def.id), ctx)
 	# 101 第 5 刀：文本层只产出带颜色名的样式码；169：颜色名由富文本块按所在的底换（浅石板暗字）
 	var body := CoinLabel.inline_bbcode(TextTemplate.render(_def.text_for(), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))     # 336 修：正文里的钱画金币（撤离费）
+	if _def.id == &"extract_default" and flow.run != null and flow.run.character_id == &"astrologer" and preload("res://core/run/role_rules.gd").rank(flow.run, "guide") > 0:
+		if not preload("res://core/run/remote_haul.gd").options(flow.run, "star").is_empty():
+			body += "\n归航可取回一件遗留物。选「再看看」返回地图，点「归航 · 撤离前整理」，装包后再撤离。"
+	var local := _local_intel()
+	if local != "":
+		body += "\n\n" + local     # HUNTER-02：这张图自己的猎手，这一场的实际数
+	var at_risk := GamblerPanel.at_risk(flow.run) if flow.run != null and not is_briefing() else 0
+	var hearts := GamblerPanel.hearts_at_risk(flow.run) if flow.run != null and not is_briefing() else 0
+	var staked := GamblerPanel.items_at_risk(flow.run) if flow.run != null and not is_briefing() else 0
+	if at_risk + hearts + staked > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
+		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_items") % staked if staked > 0 else (UiText.t("bet.extract_hearts") % hearts if hearts > 0 else UiText.t("bet.extract_line") % at_risk), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
-		var state := {"ok": true, "why": ""} if is_briefing() else flow.run.events.option_state(i)
+		var state := {"ok": true, "why": ""} if is_briefing() else BellKey.state(flow, i, flow.run.events.option_state(i), _owe)
 		var ok := bool(state["ok"])
 		var hint := TextTemplate.plain(opt.hint_for(), ctx) if opt.hint_when_hidden != "" else ""
 		if not ok and opt.hide_when_locked:
@@ -56,21 +78,101 @@ func _open_options() -> void:
 		var octx := TextTemplate.option_context(ctx, opt, _node)
 		if not is_briefing():
 			octx.merge(flow.run.events.option_params(i), true)     # 303：{lose_name}
-		var b := _option_button(TextTemplate.plain(opt.label_for(), octx), func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
+		var label := TextTemplate.plain(opt.label_for(), octx)
+		if flow.run != null and _searches(opt):
+			label = GamblerPanel.search_label(flow.run, _node, label)
+		label = BellKey.label(flow, i, label, _owe)
+		var b := _option_button(label, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
-		_fit_option(b)
+		_foe_chest(b, opt)
 		_option_btns.append(b)
-		col.add_child(b)
+		if not is_briefing():     # SEEN-01
+			b.stepped = SeenEvents.last(flow.meta, _def.id) == i
+			var was := _last_time(i)
+			if was != "":
+				b.tooltip_text = was if b.tooltip_text == "" else b.tooltip_text + "\n" + was
+		col.add_child(b)     # 先挂进界面再量字号：挂进去之前读不到主题字号，只拿到默认 16 号并被锁死（首次进游戏「出发」看着像小标题）
+		_fit_option(b)
 		if not ok:
 			col.add_child(_label("　" + (hint if hint != "" else String(state["why"])), 13, UiPalette.DIM))
 	for line in _hints:
 		col.add_child(_wrapped(line, 13, UiPalette.DIM, 420))
+	if not is_briefing() and BellKey.offered(flow, _node):
+		var bell := BellKey.dress(InkOption.make(BellKey.text(_owe), toggle_bell), flow)
+		bell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		col.add_child(bell)
+		if bell.disabled:
+			col.add_child(_label("　" + BellKey.why(flow), 13, UiPalette.DIM))
+	if not is_briefing() and Night.can_snuff(flow.run):     # NIGHT-02：不用开背包也能吹灭
+		var snuff := InkOption.make(UiText.t("night.snuff"), _snuff)
+		snuff.name = "SnuffKey"
+		snuff.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		col.add_child(snuff)
+		col.add_child(_wrapped(Night.snuff_tip(flow.run), 13, UiPalette.DIM, 420))
 	# 083：事件屏上也能整理背包（教程的「先整理再开打」要在这里做；15 节第 7 项的尾巴）
 	if flow.run != null and not is_briefing():     # 218 补充一：交代时局还没开
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
 		sort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(sort)
+		if not _option_btns.is_empty() and (_option_btns[0] as Button).disabled:
+			var open_ones := _option_btns.filter(func(b: Button) -> bool: return not b.disabled)
+			KeyWalk.turn_to(sort if open_ones.is_empty() or _def.options[0].hint_when_hidden != "" else open_ones[0])     # 头一条灰着：别停在它上面
+		if EscapeBag.offered(flow.run) and flow.run.events.pending_event() == _def:     # ESCAPE-BAG-01：猎手撞上来、被缠上时
+			var toss := InkOption.make(EscapeBag.tx("key"), open_escape_bag)
+			toss.name = "EscapeBagKey"
+			toss.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			col.add_child(toss)
+
+
+## 一次结果里的得失，每样一行（东西另写）
+static func facts(p_flow: GameFlow, detail: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	if int(detail.get("restored", 0)) != 0:
+		lines.append(UiText.t("event.vitality_up") % int(detail["restored"]))
+	if int(detail.get("spent", 0)) != 0:
+		lines.append(UiText.t("event.vitality_down") % int(detail["spent"]))
+	if int(detail.get("xp", 0)) > 0:
+		lines.append(UiText.t("event.xp_up") % int(detail["xp"]))     # 372：神坛祷告
+	if int(detail.get("money", 0)) != 0:
+		lines.append(UiText.t("event.money") % int(detail["money"]))
+	for fid in detail.get("rep", {}):     # EVENT-MORE-02
+		var fac := Commissions.faction(StringName(String(fid)))
+		lines.append(UiText.t("event.rep") % [Names.of(fac) if fac != null else String(fid), int(detail["rep"][fid])])
+	for id in detail.get("buffs", []):
+		var bd: RunBuffDef = p_flow.buff_defs.get(StringName(String(id)), null)
+		lines.append(UiText.t("event.buff_gained") % (Names.of(bd) if bd != null else String(id)))
+	for id in detail.get("buffs_removed", []):
+		var bd2: RunBuffDef = p_flow.buff_defs.get(StringName(String(id)), null)
+		lines.append(UiText.t("event.buff_lost") % (Names.of(bd2) if bd2 != null else String(id)))
+	for got in detail.get("belt", []):
+		lines.append(UiText.t("event.belt_got") % String(got))     # 160 补一
+	var lost: Array[String] = []
+	for name_ in detail.get("items_lost", []):
+		lost.append(String(name_))
+	if not lost.is_empty():
+		lines.append(UiText.t("event.items_lost") % UiText.t("setup.list_sep").join(lost))
+	var dropped: Array[String] = []
+	for name_ in detail.get("items_dropped", []):
+		dropped.append(String(name_))
+	if not dropped.is_empty():
+		lines.append(UiText.t("event.items_dropped") % UiText.t("setup.list_sep").join(dropped))
+	return lines
+
+
+## SEEN-01：第 [param i] 项上回得到了什么，一行；没选过、没有得失是空的
+func _last_time(i: int) -> String:
+	var got := SeenEvents.got(flow.meta, _def.id, i)
+	var parts: Array[String] = []
+	var names: Array[String] = []
+	for id: Variant in got.get("items", []):
+		var d := flow.items.get_def(StringName(String(id)))
+		if d != null:
+			names.append(Names.of(d))
+	if not names.is_empty():
+		parts.append(UiText.t("setup.list_sep").join(names))
+	parts.append_array(facts(flow, got))
+	return UiText.t("event.last_time") % UiText.t("setup.list_sep").join(parts) if not parts.is_empty() else ""
 
 
 func _open_result(payload: Dictionary) -> void:
@@ -88,29 +190,11 @@ func _open_result(payload: Dictionary) -> void:
 		names.append(Names.of(d) if d != null else String(id))
 	if not names.is_empty() and harvest.is_empty():
 		lines.append(UiText.t("event.got_items") % UiText.t("setup.list_sep").join(names))
-	if int(detail.get("restored", 0)) != 0:
-		lines.append(UiText.t("event.vitality_up") % int(detail["restored"]))
-	if int(detail.get("spent", 0)) != 0:
-		lines.append(UiText.t("event.vitality_down") % int(detail["spent"]))
-	if int(detail.get("xp", 0)) > 0:
-		lines.append(UiText.t("event.xp_up") % int(detail["xp"]))     # 372：神坛祷告
-	if int(detail.get("money", 0)) != 0:
-		lines.append(UiText.t("event.money") % int(detail["money"]))
-	for id in detail.get("buffs", []):
-		var bd: RunBuffDef = flow.buff_defs.get(StringName(String(id)), null)
-		lines.append(UiText.t("event.buff_gained") % (Names.of(bd) if bd != null else String(id)))
-	for id in detail.get("buffs_removed", []):
-		var bd2: RunBuffDef = flow.buff_defs.get(StringName(String(id)), null)
-		lines.append(UiText.t("event.buff_lost") % (Names.of(bd2) if bd2 != null else String(id)))
-	for got in detail.get("belt", []):
-		lines.append(UiText.t("event.belt_got") % String(got))     # 160 补一
-	var lost: Array[String] = []
-	for name_ in detail.get("items_lost", []):
-		lost.append(String(name_))
-	if not lost.is_empty():
-		lines.append(UiText.t("event.items_lost") % UiText.t("setup.list_sep").join(lost))
+	lines.append_array(facts(flow, detail))
 	if int(detail.get("waited", 0)) > 0:
 		lines.append(UiText.t("event.waited") % int(detail["waited"]))
+	if int(detail.get("owed", 0)) > 0:
+		lines.append(UiText.t("bell.owed") % [int(detail["owed"]), BellModule.plan_text(BellModule.split(int(detail["owed"])))])
 	if String(detail.get("type_changed", "")) != "":
 		lines.append(UiText.t("event.type_changed") % MapNodeStyle.of(StringName(String(detail["type_changed"])))["label"])
 	if int(detail.get("teleported", -1)) >= 0:
@@ -139,6 +223,7 @@ func _open_result(payload: Dictionary) -> void:
 		_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(_drag)
 		_drag.register_view(_harvest)
+		col.add_child(_option_button(UiText.t("event.take_on"), take_on))     # CLICKS-01
 	col.add_child(_option_button(UiText.t("menu.continue"), proceed))
 	# 441（作者 12-05）：有收获不再自动打开背包 —— 东西在收获行（地上），双击进包、想摆位置再自己开背包
 
@@ -153,6 +238,23 @@ func _harvest_to_bag(uid: int) -> bool:
 	if InventoryService.transfer_auto(run.storage, uid, run.board):
 		return true
 	return _ground_to_bag(uid)
+
+
+## CLICKS-01：收获都进包再继续；放不下的留在地上，说一句
+func take_on() -> void:
+	var run := flow.run
+	var got := 0
+	var left := 0
+	for uid in _harvest_uids(_payload.get("detail", {})):
+		if InventoryService.transfer_auto(run.storage, uid, run.board):
+			got += 1
+		else:
+			left += 1
+	if got > 0:
+		AudioHub.play(&"loot.take_all")
+	if left > 0:
+		NoticeLayer.post(self, UiText.t("loot.took_partial") % [got, left])
+	proceed()
 
 
 ## 157：这次给的东西里还在地上的那几件（[RunState] 收到地上时把 uid 记进了 detail）
@@ -209,13 +311,17 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	col.size = tr_.size
 	col.custom_minimum_size = tr_.size
 	page.add_child(col)
+	var heading := intro_heading()
+	if heading.contains(title):     # FIRST-HOUR-01：章节名里已经有这个名字（「序章二：岔路」），不上下写两遍，正文也多出一行
+		title = heading
+		heading = ""
 	var head := _frame_title(title)
+	_fit_title(head, tr_.size.x)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
 	col.add_child(head)
 	var under := Control.new()     # 花饰线在图里：正文从 title_h + 22 起
 	under.custom_minimum_size.y = 22.0 - 14.0
 	col.add_child(under)
-	var heading := intro_heading()
 	if heading != "":
 		col.add_child(_heading_label(heading, tr_.size.x))
 	var scroll := UiTheme.vscroll()
@@ -228,6 +334,20 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	options.name = "Options"
 	col.add_child(options)
 	return options
+
+
+## MAP06-F：标题比书页宽就先去掉末尾那段括号（结果页拿选项文字当标题，得失下面都逐行写了）；还宽就缩字号，不许伸出书外
+const TITLE_MIN_SIZE := 16
+
+func _fit_title(head: Label, width: float) -> void:
+	var face := head.get_theme_font(&"font")
+	var fs := head.get_theme_font_size(&"font_size")
+	if face.get_string_size(head.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width:
+		return
+	var cut := maxi(head.text.rfind("（"), head.text.rfind(" ("))
+	if cut > 0 and (head.text.ends_with("）") or head.text.ends_with(")")):
+		head.text = head.text.left(cut)
+	TextFit.shrink_label(head, width, fs, TITLE_MIN_SIZE)
 
 
 ## 433（作者 12-09）：翻页用 —— 书的纸面（`page_rect`）与书脊（`spine_x`）从面板坐标换到全局坐标（面板 = 框的左上角）；没有框返回空
@@ -269,8 +389,10 @@ func intro_heading() -> String:
 
 
 ## 一个选项：整行宽、左对齐。433（作者 12-05 选 C1）：羊皮纸上的墨线条目（[InkOption]），[param mark] 是圈里的编号（空 = 小菱形）
-func _option_button(text: String, handler: Callable, mark: String = "") -> Button:
+func _option_button(text: String, handler: Callable, mark: String = "") -> InkOption:
 	var b := InkOption.make(text, handler, mark)
+	if mark == "1":
+		KeyWalk.home(b, 1)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return b
@@ -283,7 +405,10 @@ func _fit_option(b: Button) -> void:
 	var box := b.get_theme_stylebox("normal")
 	var room := _page_w - (box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT) if box != null else 0.0)
 	if b.icon != null:
-		room -= float(b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
+		var most := b.get_theme_constant("icon_max_width")
+		room -= float(mini(b.icon.get_width(), most) if most > 0 else b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
+	if (b as InkOption).stepped:
+		room -= InkOption.STEP_W
 	TextFit.shrink_button_to(b, room)
 	b.clip_text = true
 
@@ -294,7 +419,12 @@ func choose(i: int) -> bool:
 	if is_briefing():
 		flow.close_briefing()
 		return true
-	if flow.choose_event(i):
+	if _bet != null:
+		return false
+	if _bet_first(i):
+		_open_bet(i)     # 赌徒：上一手结了，接着搜之前先押下一手
+		return true
+	if flow.choose_event(i, BellKey.applies(flow, i, _owe)):
 		return true
 	# 作者 10-22：点了选项没反应 —— 这一屏的事件已经不是局里等着选的那个了（死页）：照局里的状态往下走，日志里记一笔
 	var pend: EventDef = flow.run.events.pending_event() if flow.run != null else null
@@ -302,6 +432,59 @@ func choose(i: int) -> bool:
 	if pend != _def:
 		flow.resume()
 	return false
+
+
+## ESCAPE-BAG-01：「抛包脱身」的确认框
+var _escape_shade: ColorRect = null
+
+
+func open_escape_bag() -> bool:
+	if _escape_shade != null or _bag != null or _bet != null or not EscapeBag.offered(flow.run):
+		return false
+	_escape_shade = escape_bag_modal(close_escape_bag)
+	return true
+
+
+func close_escape_bag() -> void:
+	if _escape_shade != null:
+		_escape_shade.queue_free()
+		_escape_shade = null
+
+
+static func _searches(opt: EventOption) -> bool:
+	return opt.outcomes.any(func(x: Variant) -> bool: return x is OpenSearch)
+
+
+## 第 [param i] 项是搜索、能选，而赌徒桌上没有押着的
+func _bet_first(i: int) -> bool:
+	if flow.run == null or _def == null or i < 0 or i >= _def.options.size() or not _searches(_def.options[i]):
+		return false
+	return flow.run.events.pending_event() == _def and bool(flow.run.events.option_state(i)["ok"]) and Gambler.due(flow.run)
+
+
+## 押定就照选第 [param i] 项（搜索）；「先看看」回到这一页
+func _open_bet(i: int) -> void:
+	_bet = _shade(0.7, true)
+	var frame := _modal_panel(UiText.t("bet.title"), 24)
+	_bet.get_child(0).add_child(frame)
+	var panel := GamblerPanel.new(flow)
+	frame.content.add_child(panel)
+	panel.closed.connect(close_bet)
+	panel.placed.connect(func() -> void:
+		close_bet()
+		choose(i))
+
+
+func close_bet() -> void:
+	if _bet != null:
+		_bet.queue_free()
+		_bet = null
+
+
+## BELL-01：按下 / 松开校钟，选项跟着改字
+func toggle_bell() -> void:
+	_owe = not _owe
+	_rebuild()
 
 
 ## 通用的「往下走」：选项页选第一个能选的，结果页继续
@@ -327,6 +510,12 @@ func is_briefing() -> bool:
 	return bool(_payload.get("briefing", false))
 
 
+## NIGHT-02：吹灭提灯；按过就灰着，这一屏的别的选项不动
+func _snuff() -> void:
+	if Night.snuff(flow.run):
+		(find_child("SnuffKey", true, false) as InkOption).disabled = true
+
+
 ## 背包整理面板叠在事件上；收起时重画选项（条件可能因为整理过了而满足）
 func toggle_bag() -> void:
 	if _bag != null:
@@ -340,6 +529,58 @@ func toggle_bag() -> void:
 	_open_bag(flow.run, shared)
 	if shared != null:
 		move_child(shared, -1)
+	_open_local_note()
+
+
+const FOE_CHEST_W := 44
+const ChestLook := preload("res://ui/game/chest_screen.gd")
+
+
+## HUNTER-BAG-01：迎战那一项右头画出打赢他能得的那只箱子
+func _foe_chest(b: Button, opt: EventOption) -> void:
+	if flow.run == null or is_briefing() or flow.run.hunters == null or not opt.outcomes.any(func(o: EventOutcome) -> bool: return o is HunterFight):
+		return
+	var rarity := flow.run.hunters.chest_of(flow.run.hunters.by_uid(int(flow.run.events.pending.get("hunter", -1))))
+	if rarity < 0:
+		return
+	b.icon = EventImage.load_texture(ChestLook.load_skin(flow.run.events.chest_skin).closed_for(rarity))
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	b.expand_icon = true
+	UiTheme.icon_width(b, FOE_CHEST_W)
+
+
+## HUNTER-02：追上来的是本地猎手时那一段敌情（不是 / 不是猎手这一屏 = 空）
+func _local_intel() -> String:
+	if flow.run == null or is_briefing() or _def == null:
+		return ""
+	return LocalHunter.intel(flow.run, int(flow.run.events.pending.get("hunter", -1)))
+
+
+## 整理背包时敌情写在下沿一张便条上：挪动或放下东西立刻变
+func _open_local_note() -> void:
+	if _local_intel() == "" or _bag == null:
+		return
+	var note := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 18, 18, 18, 10)     # 上边给图钉留地方
+	UiTheme.apply_tone(note, UiTheme.PANEL_SUMMARY_NOTE)
+	note.name = "LocalHunterNote"
+	var text := UiTheme.make_wrapped("", 13, UiTheme.INK, LOCAL_NOTE_W)
+	note.add_child(text)
+	_bag.add_child(note)
+	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)     # 顶端栏盖得住上沿，放下沿
+	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	note.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var view := _bag_panel.get("board_view") as InventoryView
+	var rewrite := func() -> void:
+		text.text = _local_intel()
+		if view != null:     # HUNTER-03：会被套住的那把描出来
+			view.snare_key = "trick.loop_mark"
+			view.snare_uid = LocalHunter.snared(flow.run, int(flow.run.events.pending.get("hunter", -1)))
+	rewrite.call()
+	var board := flow.run.board
+	board.changed.connect(rewrite)
+	note.tree_exited.connect(func() -> void:
+		if board.changed.is_connected(rewrite):     # 整屏一起拆时已经断了
+			board.changed.disconnect(rewrite))
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）
@@ -351,6 +592,14 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## 090：Esc —— 开着背包就关背包；结果页就「继续」；等着选的事件不接（必须选）
 func escape() -> bool:
+	if _close_book():
+		return true
+	if _escape_shade != null:
+		close_escape_bag()
+		return true
+	if _bet != null:
+		close_bet()
+		return true
 	if _bag != null:
 		toggle_bag()
 		return true
@@ -361,6 +610,8 @@ func escape() -> bool:
 
 
 func _rebuild() -> void:
+	_bet = null
+	_escape_shade = null
 	_option_btns.clear()
 	_reopen(_payload)
 
@@ -368,6 +619,8 @@ func _rebuild() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if _bet != null or _escape_shade != null:
 		return
 	if _bag == null and is_options_page() and key.keycode >= KEY_1 and key.keycode <= KEY_9:
 		var i := int(key.keycode - KEY_1)     # 277 第 1 条：数字键按选项序（同营地）；灰着的不选

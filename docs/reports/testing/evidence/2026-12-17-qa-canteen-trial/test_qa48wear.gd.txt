@@ -1,0 +1,49 @@
+extends RefCounted
+const S=preload("res://tests/run/flow_support.gd")
+const K=preload("res://core/inventory/mod_08/mod08_item_keys.gd")
+static func run_pairs(t:TestCase):
+	t.begin("two crystals")
+	var c=TestSupport.load_content("free_mode")
+	for wear in [true,false]:
+		var f=S.flow(c,"qa48same")
+		f.module_switches={K.WEAR:wear,K.AFFIX_EFFECTS:false}
+		var kit=LoadoutDef.new()
+		kit.items=[&"bag_leather",&"bag_leather"] as Array[StringName]
+		var s=f.begin(c.chapter,kit,4)
+		f.pick_spawn(7)
+		var ids=[]
+		for pair in [["quickcast_wand",0],["fire_crystal_low",1],["fire_crystal_low",3]]:
+			var it=ItemInstance.create(c.items.get_def(pair[0]))
+			t.check(s.board.place(it,Vector2i(pair[1],0),0),"place")
+			ids.append(it.uid)
+			print("placement ",pair," ",s.board.has_item(it.uid)," uid=",it.uid)
+		var first=s.board.get_item(ids[1])
+		var second=s.board.get_item(ids[2])
+		if first==null or second==null:
+			s.dispose()
+			return
+		var value=first.charges()
+		var b=Mod08ItemHost.audit_rows(s.board)
+		var spec=s.compile_player(true)
+		t.eq(Mod08ItemHost.audit_rows(s.board),b,"compile read only")
+		print("wear=",wear," ids=",ids," fed=",spec.fed_uids," initial=",value)
+		t.check(ids[1] in spec.fed_uids and ids[2] not in spec.fed_uids,"only first fed")
+		t.check(f.step_to(16),"search")
+		S.settle(f)
+		t.check(f.step_to(26),"battle")
+		t.check(f.start_battle(),"fight")
+		t.check(not f.start_battle(),"reject repeat")
+		S.settle(f)
+		print("end=",first.charges(),"/",second.charges()," tally=",s.tally)
+		t.check(s.board.get_item(ids[1])==first and s.board.get_item(ids[2])==second,"identity")
+		t.eq([first.charges(),second.charges()],[value-int(wear),value],"once")
+		for i in 2:
+			var next=RunSave.from_text(RunSave.to_text(s),c.items,c.enemies,c.sets)
+			t.check(next!=null,"restore")
+			if next==null:break
+			s.dispose()
+			s=next
+			t.eq([s.board.get_item(ids[1]).charges(),s.board.get_item(ids[2]).charges()],[value-int(wear),value],"read")
+			t.eq(s.item_on(K.WEAR),wear,"switch")
+		s.dispose()
+		S.cleanup("qa48same")

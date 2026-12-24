@@ -1,0 +1,28 @@
+import re
+from pathlib import Path
+for tag in ['r2zh','r2en','triplemodal','triple','two','first']:
+    data=Path(tag+'.log').read_text()
+    assert 'exit=0' in data and 'SCRIPT ERROR' not in data
+    values={key:tuple(map(int,nums)) for key,*nums in re.findall(r'^(\w+) uid=(\d+) clock=(\d+) insight=(\d+) paid=(\d+)',data,re.M)}
+    if not tag.startswith('r2'):
+        assert all(x[0]==40 for x in values.values())
+    for step in ['start','choose1','choose3','choose2','refresh']:
+        assert values[step][1:]==(0,1,0)
+    if tag in ('triple','two'):
+        for step in ['29','37','45']:
+            assert values[step]==(40,0,1,0)
+        for step in ['done','reload']:
+            assert values[step]==(40,2,3,2)
+        assert 'continue true' in data and 'battle first 1.8' in data
+        failed=[x for x in data.splitlines() if x.startswith('box=') and 'note=-' not in x]
+        assert len(failed)==2 and len({x.split()[0] for x in failed})==2
+        assert all('pick=2' in x and '1.0 → 1.8' in x for x in failed)
+        if tag=='triple':
+            assert all('owns=true' in x for x in failed)
+    elif tag!='first':
+        assert 'modal visible=true' in data and values['popup']==values['under47']
+        assert values['popup'][1:]==(0,1,0)
+        assert all('owns=false' in x for x in data.split('popupTab 33')[1].splitlines() if x.startswith('box='))
+    else:
+        assert 'battle first 1.0' in data
+    print(tag,'OK')

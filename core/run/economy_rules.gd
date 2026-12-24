@@ -51,6 +51,12 @@ extends Resource
 ## 319（局外机制树「局内商店刷新」）：换一次货要多少钱（局内的钱）。首轮试的数：比付费撤离点（50）便宜一点，约一件紫色货的价
 @export var shop_refresh_price: int = 40
 
+@export_group("赌徒")
+## 猜大小猜中净赚 = 押金 × 这个数 × 猜错的机会 ÷ 猜中的机会（1.0 = 长期不赚不赔）
+@export var gambler_search_edge: float = 1.1
+## 押 1 点体力猜中得几金的底数（再乘地图规模、难度、缺体力、附近危险）
+@export var gambler_heart_coin: float = 10.0
+
 @export_group("付费撤离点")
 ## 几个中途撤离点收费（挑最深的那几个）
 @export var paid_extracts: int = 1

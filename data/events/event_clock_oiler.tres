@@ -14,12 +14,13 @@ script = ExtResource("3_fd0io")
 [sub_resource type="Resource" id="Resource_4p0td"]
 script = ExtResource("4_e84fg")
 pool = &"mechanism_parts"
+count = 3
 
 [sub_resource type="Resource" id="Resource_w3p7x"]
 script = ExtResource("5_375yk")
-text = "轴心松开，你取出{reward_name}，支架缓缓伏了下去。"
+text = "轴心松开，你取出{reward_names}，支架缓缓伏了下去。"
 texts = {
-"en": "The axle comes loose. You take the {reward_name}, and the bracket slowly sags."
+"en": "The axle comes loose. You take the {reward_names}, and the bracket slowly sags."
 }
 
 [sub_resource type="Resource" id="Resource_8csfo"]
@@ -36,12 +37,13 @@ script = ExtResource("3_fd0io")
 [sub_resource type="Resource" id="Resource_a4ef3"]
 script = ExtResource("4_e84fg")
 pool = &"mechanism_fasteners"
+count = 2
 
 [sub_resource type="Resource" id="Resource_q62fq"]
 script = ExtResource("5_375yk")
-text = "你取下{reward_name}，余下的零件随支架沉进油泥。"
+text = "你取下{reward_names}，余下的零件随支架沉进油泥。"
 texts = {
-"en": "You take the {reward_name}; the remaining parts sink into the sludge with the bracket."
+"en": "You take the {reward_names}; the remaining parts sink into the sludge with the bracket."
 }
 
 [sub_resource type="Resource" id="Resource_wk6cu"]

@@ -1,0 +1,39 @@
+{
+  "id": "rope_rat",
+  "display_name": "缆鼠",
+  "display_names": {
+    "en": "Rope Rat"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 155,
+    "block": 1
+  },
+  "damage_scale": 1.2,
+  "signature": [
+    "rat_teeth"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_chance": {
+    "tarred_rope": 0.5,
+    "pet_rope_ratling": 0.05
+  },
+  "signature_only": true,
+  "trick": "stamina_gnaw"
+}

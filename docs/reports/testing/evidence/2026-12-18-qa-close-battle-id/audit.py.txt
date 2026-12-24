@@ -1,0 +1,10 @@
+import json,pathlib
+for d in sorted(pathlib.Path('.').glob('hx*')):
+ print(d)
+ for p in sorted(d.rglob('[0-9][0-9][0-9].json')):
+  j=json.load(open(p))
+  print('replay',p.name,j['node'],j['type'],j['step'])
+ for p in d.rglob('run-*.json'):
+  print('stats',[(x['node'],x['type']) for x in json.load(open(p))['battles']])
+ for p in d.rglob('side.json'):
+  print('side',str(json.load(open(p)))[:1800])

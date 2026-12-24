@@ -9,8 +9,9 @@
     "bleed"
   ],
   "base_stats": {
-    "max_hp": 140
+    "max_hp": 160
   },
+  "damage_scale": 1.15,
   "signature": [
     "blood_tusk",
     "beast_claw",
@@ -31,6 +32,7 @@
   "species": "beast",
   "bagless": true,
   "loot_chance": {
-    "boar_belly": 0.5
+    "boar_belly": 0.5,
+    "pet_tusk_piglet": 0.05
   }
 }

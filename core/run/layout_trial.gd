@@ -136,6 +136,7 @@ func measure(target: GridInventory = board) -> Dictionary:
 			&"player_baseline", &"encumbrance", &"modules", &"meta_buffs", &"buff_defs", &"selected_faith",
 			&"faith_defs", &"faith_power", &"vitality"]:
 		context.set(key, _run.get(key))
+	context.mod08 = _run.mod08.duplicate(true)     # MOD-10：试摆按本趟物品构筑开关编译（独行、词条效果等），只读拷贝
 	context.board = target
 	context._bind_tracker()
 	var spec := context.compile_player(true)
@@ -159,9 +160,9 @@ func measure(target: GridInventory = board) -> Dictionary:
 		for key in it.stats.keys():
 			stats[key] = it.stats.total_of(key)
 		values[uid] = stats
-		for other in it.linked_uids:
-			if it.source_uid < other and item(other) != null:
-				links[["adj", it.source_uid, other]] = true
+		for other in it.linked_uids + it.above:
+			if (it.source_uid < other or it.above.has(other)) and item(other) != null:
+				links[["adj", mini(it.source_uid, other), maxi(it.source_uid, other)]] = true
 		for rule in it.rules:
 			var line := Glossary.rule_text(rule)
 			if not line.is_empty():
@@ -233,4 +234,38 @@ func confirm() -> bool:
 	ground.end_batch()
 	for inst in entering:
 		live.placed.emit(inst)
+	return true
+
+
+## 本次出征的一份布局。只记位置和身份，不复制装备状态，不写入存档。
+func remember_layout() -> bool:
+	if sandbox or _closed or board.item_count() == 0:
+		return false
+	var slots := []
+	for inst: ItemInstance in board.items():
+		slots.append({"uid": inst.uid, "kind": inst.def.id, "at": inst.origin, "rot": inst.rotation})
+	_run.set_meta(&"trial_blueprint", slots)
+	return true
+
+
+func recall_layout(allow_same: bool) -> bool:
+	reason = "trial.stale"
+	if sandbox or _closed or _run.is_over() or _run.events.current_shop != null or _run.to_dict() != _checkpoint:
+		return false
+	var slots: Array = _run.get_meta(&"trial_blueprint", [])
+	var catalog := {}
+	for inst: ItemInstance in _items.values():
+		catalog[inst.uid] = inst.def.id
+	var matched := preload("res://core/run/blueprint_match.gd").match_slots(slots, catalog, allow_same)
+	reason = "trial.invalid"
+	if matched.is_empty():
+		return false
+	var next := preload("res://core/run/blueprint_grid.gd").rebuild(board, _items, slots, matched, _run.storage.capacity)
+	if next == null:
+		return false
+	reason = ""
+	if next.to_dict() != board.to_dict():
+		_history.append(board)
+		board = next
+		changed_once = true
 	return true

@@ -17,6 +17,47 @@
       "rep": 25,
       "kind": "open",
       "effect": "finale"
+    },
+    {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "随队工匠",
+        "names": {
+          "en": "Company Artificer"
+        },
+        "text": "借一只占 {cells} 格的工具箱。途中能把同种材料最多 {max} 件压成一件货捆，重量不变，带出去才能拆开。",
+        "texts": {
+          "en": "Borrow a {cells}-cell toolbox. On the way, pack up to {max} of the same material into a bundle. Same weight, opens only once you extract."
+        }
+      }
+    },
+    {
+      "id": "share_order",
+      "rep": 50,
+      "kind": "open",
+      "effect": "share_order"
+    },
+    {
+      "id": "rack_rental",
+      "rep": 50,
+      "kind": "open",
+      "effect": "rack_rental"
+    },
+    {
+      "id": "return_cart",
+      "rep": 75,
+      "kind": "open",
+      "effect": "return_cart"
+    },
+    {
+      "id": "full_load",
+      "rep": 100,
+      "kind": "open",
+      "effect": "full_load"
     }
   ],
   "gift_every": 25,
@@ -46,6 +87,77 @@
       ]
     }
   ],
+  "gift_rows": [
+    {
+      "id": "mending_roll",
+      "name": "修补卷",
+      "names": {
+        "en": "Mending Roll"
+      },
+      "weights": [
+        50,
+        35,
+        25
+      ],
+      "items": {
+        "linen_bolt": 4,
+        "tanned_leather": 2
+      }
+    },
+    {
+      "id": "carpenter_box",
+      "name": "木工匣",
+      "names": {
+        "en": "Carpenter's Box"
+      },
+      "weights": [
+        30,
+        30,
+        25
+      ],
+      "items": {
+        "seasoned_timber": 3,
+        "nail_keg": 1
+      }
+    },
+    {
+      "id": "frame_parts",
+      "name": "背架件",
+      "names": {
+        "en": "Frame Parts"
+      },
+      "weights": [
+        20,
+        30,
+        35
+      ],
+      "items": {
+        "hardwood_plank": 2,
+        "rivet_box": 1
+      }
+    },
+    {
+      "id": "master_leftovers",
+      "name": "匠师余料",
+      "names": {
+        "en": "Master's Leftovers"
+      },
+      "weights": [
+        0,
+        5,
+        15
+      ],
+      "items": {
+        "whetstone": 1
+      },
+      "pick": 1,
+      "from": [
+        "steel_ingot",
+        "silver_ingot"
+      ],
+      "each": 2
+    }
+  ],
   "facilities": {
     "smithy": "legion_forge_token"
   },
@@ -72,7 +184,7 @@
         "material": "metal"
       },
       "cap": 3,
-      "u": 8,
+      "u": 13,
       "name": "收金属",
       "names": {
         "en": "Metal Wanted"
@@ -88,7 +200,7 @@
         "material": "wood"
       },
       "cap": 2,
-      "u": 8,
+      "u": 13,
       "name": "收木料",
       "names": {
         "en": "Timber Wanted"
@@ -97,6 +209,29 @@
       "texts": {
         "en": "Hand in wood materials: {n}"
       }
+    },
+    {
+      "goal": "carry_kinds",
+      "params": {
+        "tags": [
+          "material"
+        ],
+        "not_tags": [
+          "ingredient"
+        ],
+        "rarity_max": 0,
+        "one_run": true
+      },
+      "u": 15,
+      "name": "对一对货",
+      "names": {
+        "en": "Stock Check"
+      },
+      "text": "同一局带出 {n} 种普通工料",
+      "texts": {
+        "en": "Bring back {n} kinds of common materials in one run"
+      },
+      "fresh": true
     }
   ]
 }

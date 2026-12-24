@@ -53,7 +53,7 @@ static func frame_logistics_tab(t: TestCase, root: Window) -> void:
 	var f := W178._flow()
 	var s: Control = W178._screen(f, root)
 	var subs: Dictionary = s.sub_tab_buttons()
-	t.eq(subs.keys(), ["market", "smithy"], "没有别的势力来：设施只有集市 / 铁匠铺")
+	t.eq(subs.keys(), ["market", "smithy", "puzzles"], "没有别的势力来：设施只有集市 / 铁匠铺 / 小题册")
 	for key in ["market", "smithy"]:
 		s.camp_nav().toggle(Rect2(0, 0, 100, 40))
 		(subs[key] as Button).pressed.emit()

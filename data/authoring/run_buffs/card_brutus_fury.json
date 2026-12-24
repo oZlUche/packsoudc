@@ -1,0 +1,18 @@
+{
+  "id": "card_brutus_fury",
+  "display_name": "困兽之力",
+  "display_names": {
+    "en": "Cornered Fury"
+  },
+  "tags": [
+    "card_brutus_fury"
+  ],
+  "effects": [
+    {
+      "type": "damage_amp",
+      "source": "card_brutus_fury",
+      "percent": 8,
+      "when": "self_half"
+    }
+  ]
+}

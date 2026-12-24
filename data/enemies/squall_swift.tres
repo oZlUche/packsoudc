@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_2e805"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_mb8yt"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_hmo3g"]
+
+[sub_resource type="Resource" id="Resource_rbmom"]
+script = ExtResource("2_mb8yt")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_hmo3g")
+id = &"squall_swift"
+display_name = "飓燕群"
+display_names = {
+"en": "Squall Swifts"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"max_hp": 152
+}
+signature = Array[StringName]([&"swift_beak", &"swift_beak", &"swift_beak", &"swift_beak", &"swift_beak"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_rbmom")
+board = Vector2i(4, 3)
+species = &"beast"
+bagless = true
+loot_chance = {
+"pet_swift_chick": 0.05
+}
+signature_only = true

@@ -1,0 +1,37 @@
+{
+  "id": "hive_bear",
+  "display_name": "驮蜂巢的熊",
+  "display_names": {
+    "en": "Hive Bear"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 720,
+    "block": 1.14
+  },
+  "signature": [
+    "hive_bear_claw"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_chance": {
+    "wild_honey": 1,
+    "living_band": 0.5
+  },
+  "signature_only": true
+}

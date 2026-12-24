@@ -1,0 +1,52 @@
+{
+  "id": "pincer_shears",
+  "display_name": "蟹钳剪",
+  "display_names": {
+    "en": "Pincer Shears"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "10"
+  ],
+  "rarity": 1,
+  "weight": 6,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "damage": 19
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 9.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "pierce_block_every": 3
+          }
+        ]
+      }
+    ]
+  }
+}

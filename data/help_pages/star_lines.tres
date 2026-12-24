@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_kr5st"]
+
+[resource]
+script = ExtResource("1_kr5st")
+id = &"star_lines"
+display_name = "星轨"
+display_names = {
+"en": "Star Lines"
+}
+category = &"combat"
+group = &"combat_play"
+order = 15
+text = "星轨仪的上排是一条线。线上的东西从左往右读，各算一种元素：盾和护甲算地，药品算水，带火、冰、雷的武器和饰物算火、水、风，不带的武器 {rule:star_heavy} 重以上算火、{rule:star_light} 重以下算风。
+
+{img:codex_star}
+
+图里读作地、水、地。元素的次序对上了就有加成，有的开战时给，有的整场都管。空着的格子跳过不读。五枚的次序读完上排，沿弯线再读右边那格的正下方。"
+texts = {
+"en": "The top row of the star chart is a line, read from left to right. Each item on it counts as an element: shields and armor are earth, remedies are water, and weapons or trinkets with fire, ice or lightning are fire, water and wind. Other weapons count as fire at weight {rule:star_heavy} or more and as wind at {rule:star_light} or less.
+
+{img:codex_star}
+
+This one reads earth, water, earth. When the elements come in the right order, you gain a bonus, some at the start of battle and some all through it. Empty cells are skipped. Orders of five read the top row, then follow the curve to the cell below its right end."
+}
+related = Array[String](["characters", "grant_receive_slots"])
+see_items = Array[StringName]([&"star_ruler"])
+where = "占星师每趟都带着星轨仪。"
+wheres = {
+"en": "The Astrologer brings a star chart on every run."
+}
+met = &"star_lines"

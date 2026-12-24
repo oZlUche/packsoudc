@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_4lc4x"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_55hgj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/old_map_turn.gd" id="3_4p70s"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="4_34d2s"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_nibct"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="6_hmch4"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="7_lmeut"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="8_eokyc"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="9_71k7r"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_kr1uw"]
+
+[sub_resource type="Resource" id="Resource_7obkf"]
+script = ExtResource("3_4p70s")
+what = &"clock"
+
+[sub_resource type="Resource" id="Resource_8ou1q"]
+script = ExtResource("4_34d2s")
+buff = &"loose_screw"
+
+[sub_resource type="Resource" id="Resource_lhan3"]
+script = ExtResource("1_4lc4x")
+label = "「放回去看看。」（倒计时 +{old_clock}，这一局机关敌人攻击速度 +{old_fast}%）"
+labels = {
+"en": "\"Put it back and see.\" (Countdown +{old_clock}; constructs attack {old_fast}% faster)"
+}
+outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_7obkf"), SubResource("Resource_8ou1q")])
+
+[sub_resource type="Resource" id="Resource_mxijf"]
+script = ExtResource("6_hmch4")
+item = &"brass_gear"
+count = 2
+
+[sub_resource type="Resource" id="Resource_jjm38"]
+script = ExtResource("1_4lc4x")
+label = "「留着吧。」（{item:brass_gear} ×{give_item_count}）"
+labels = {
+"en": "\"Keep it.\" ({item:brass_gear} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_mxijf")])
+
+[sub_resource type="Resource" id="Resource_lhlca"]
+script = ExtResource("7_lmeut")
+
+[sub_resource type="Resource" id="Resource_jjf3d"]
+script = ExtResource("6_hmch4")
+item = &"brass_gear"
+count = 2
+
+[sub_resource type="Resource" id="Resource_p6j4h"]
+script = ExtResource("8_eokyc")
+event = &"event_hourglass_spare_pick"
+
+[sub_resource type="Resource" id="Resource_dauya"]
+script = ExtResource("9_71k7r")
+
+[sub_resource type="Resource" id="Resource_vjtmw"]
+script = ExtResource("1_4lc4x")
+label = "「再拆一遍。」（倒计时 −{pass_time_actions}，{item:brass_gear} ×{give_item_count}，再从三件稀有的机关零件里挑一件）"
+labels = {
+"en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; {item:brass_gear} ×{give_item_count}, and pick one of three Rare parts)"
+}
+requires = Array[ExtResource("5_nibct")]([SubResource("Resource_dauya")])
+outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_lhlca"), SubResource("Resource_jjf3d"), SubResource("Resource_p6j4h")])
+
+[resource]
+script = ExtResource("10_kr1uw")
+id = &"event_hourglass_spare_part"
+title = "多出来的一颗螺丝"
+titles = {
+"en": "One Screw Left Over"
+}
+text = "有人把整台机器拆了又装回去，手心里还剩一颗螺丝。他看着你，好像你知道该放哪。"
+texts = {
+"en": "Someone has taken the whole machine apart and put it back together, and there's still a screw in their palm. They look at you as if you'd know where it goes."
+}
+options = Array[ExtResource("1_4lc4x")]([SubResource("Resource_lhan3"), SubResource("Resource_jjm38"), SubResource("Resource_vjtmw")])

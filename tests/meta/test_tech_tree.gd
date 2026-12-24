@@ -194,7 +194,7 @@ static func run_first_tree(t: TestCase) -> void:
 	t.begin("118 / 319 · 两棵树：数值树八个节点、机制树十个节点三列（幸运删了；C 批加换货、精英 / 首领奖励）；两树之间没有前置；每个 tech_run_buff 的 buff 都在且是局外的；两棵树都装得进羊皮内框")
 	var defs := GameFlow.load_techs()
 	var buffs := RunBuffs.load_all()
-	t.eq(defs.size(), 18, "十八个节点（319：幸运删了，C 批加三个；372 加换牌、禁用；413 删精英 / 首领奖励；432 加加高 / 加宽背架；434 删重选）")
+	t.eq(defs.size(), 30, "全部节点（TECH-NEW-01 加四项；STACK-01 加叠放、STRAP-01、STAGGER-01 各加一个；319：幸运删了，C 批加三个；372 加换牌、禁用；413 删精英 / 首领奖励；432 加加高 / 加宽背架；434 删重选）")
 	t.is_null(TechService.find(defs, &"luck"), "319：没有幸运")
 	for def in defs:
 		if def.effect is TechRunBuff:
@@ -207,7 +207,7 @@ static func run_first_tree(t: TestCase) -> void:
 	var stat := TechService.of_tree(defs, TechDef.TREE_STAT)
 	var mech := TechService.of_tree(defs, TechDef.TREE_MECHANISM)
 	t.eq(stat.size(), 8, "数值树：仓库、背囊、耐久、筋骨、扛重、不屈、加高背架、加宽背架（432）")
-	t.eq(mech.size(), 10, "机制树：行囊、细搜、侦察、讨价、换货、高级货物、高级配方、秘银、法杖、禁用（413 删精英 / 首领奖励；434 删重选）")
+	t.eq(mech.size(), 22, "机制树：TECH-NEW-01 加夹层、预演、活结、换柄；改包（STACK-01 加叠放、STRAP-01 加穿带、STAGGER-01 加错峰）、行囊、细搜、侦察、讨价、换货、高级货物、高级配方、秘银、法杖、禁用（413 删精英 / 首领奖励；434 删重选）")
 	var lay := TechService.layout(defs)
 	t.eq(lay[&"warehouse"], Vector2i(0, 0), "仓库扩建：数值树第 0 列根")
 	t.eq(lay[&"undaunted"], Vector2i(1, 2), "不屈 ← 筋骨：第 1 列第 2 层")
@@ -281,7 +281,7 @@ static func frame_tree_panel(t: TestCase, root: Window) -> void:
 	t.check(panel.select(&"safe_box"), "选保险箱扩格")
 	var texts: Dictionary = panel.panel_texts()
 	t.check(String(texts["name"]).contains(Names.of(f.tech_of(&"safe_box"))), "名称区：%s" % texts["name"])
-	t.check(String(texts["effect"]).contains("下一级："), "效果区有下一级：%s" % texts["effect"])
+	t.check(String(texts["effect"]).contains("升级后"), "效果区有下一级：%s" % texts["effect"])
 	t.check(String(texts["cost"]).contains("需要先点亮") and String(texts["cost"]).contains(Names.of(f.tech_of(&"warehouse"))), "费用区写要先点亮仓库扩建")
 	m.funds = 100000
 	m.changed.emit()
@@ -289,12 +289,12 @@ static func frame_tree_panel(t: TestCase, root: Window) -> void:
 
 	# 点亮仓库扩建：树上变色，保险箱扩格变可点亮
 	t.check(panel.select(&"warehouse"), "选仓库扩建")
-	t.eq(panel.upgrade_button(&"warehouse").text, "升级", "多级的按钮叫「升级」")
+	t.eq(panel.upgrade_button(&"warehouse").text, "升级至 1 级", "多级的按钮写升到几级")
 	panel.upgrade_button(&"warehouse").pressed.emit()
 	t.eq(TechService.level(m, &"warehouse"), 1, "升到 1 级")
 	t.eq(tree.state_of(&"warehouse"), TechTreeView.State.LIT, "已点亮")
 	t.eq(tree.state_of(&"safe_box"), TechTreeView.State.AVAILABLE, "保险箱扩格可点亮了")
-	t.check(String(panel.panel_texts()["effect"]).contains("现在："), "效果区有「现在」")
+	t.check(String(panel.panel_texts()["effect"]).contains("当前"), "效果区有「当前」")
 
 	# 上交只给选中的：选不屈（要建材、前置筋骨没点）→ 没有【交】；点了耐久、筋骨再交 → 记给不屈
 	t.check(panel.select(&"undaunted"), "选不屈")
@@ -338,7 +338,7 @@ static func frame_owned_count_quick_submit(t: TestCase, root: Window) -> void:
 
 	# 不屈：前置筋骨没点 → 拥有照写，但不给按钮
 	t.check(panel.select(&"undaunted"), "选不屈")
-	t.check(String(panel.panel_texts()["cost"]).contains("拥有 5"), "锁着也写拥有：%s" % panel.panel_texts()["cost"])
+	t.check(String(panel.panel_texts()["cost"]).contains("钢锭　0 / 2　5"), "锁着也写库存：%s" % panel.panel_texts()["cost"])
 	# 作者 10-26：说明板字大一号、标题加粗
 	t.eq(panel._name.get_theme_font_size("font_size"), UiTheme.sz(panel.NAME_SIZE), "名牌标题 %d 号" % panel.NAME_SIZE)
 	t.eq(panel._name.get_theme_font("font"), UiPalette.cjk_font_bold(), "名牌标题用粗体")
@@ -357,9 +357,9 @@ static func frame_owned_count_quick_submit(t: TestCase, root: Window) -> void:
 	t.eq(steel.text if steel != null else "", "交 2", "k = min(还差 2, 拥有 5)")
 	steel.pressed.emit()
 	t.eq(TechService.deposited(m, &"undaunted", &"steel_ingot"), 2, "交齐两块")
-	t.eq(panel._owned_counts().get("steel_ingot", 0), 3, "仓库剩三块")
+	t.eq(m.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"steel_ingot").size(), 3, "仓库剩三块")
 	t.is_null(panel.submit_button(&"steel_ingot"), "交齐：按钮没了")
-	t.check(String(panel.panel_texts()["cost"]).contains("　✓　2 / 2"), "账目行：名称打 ✓、已交 / 需要 2 / 2：%s" % panel.panel_texts()["cost"])
+	t.check(String(panel.panel_texts()["cost"]).contains("钢锭　2 / 2　3　✓"), "账目行：已交 / 需要 2 / 2，打 ✓：%s" % panel.panel_texts()["cost"])
 	t.check(panel.line_text().contains("交了 2 件"), "提示：%s" % panel.line_text())
 	t.eq(MetaSave.read(db, META, m.rules, f.tech_defs).tech_deposits.get("undaunted", {}).get("steel_ingot", 0), 2, "meta 存了")
 
@@ -368,7 +368,7 @@ static func frame_owned_count_quick_submit(t: TestCase, root: Window) -> void:
 	t.eq(plank.text if plank != null else "", "交 1", "只有一块：交 1")
 	plank.pressed.emit()
 	t.eq(TechService.deposited(m, &"undaunted", &"hardwood_plank"), 1, "交了一块")
-	t.check(String(panel.panel_texts()["cost"]).contains("拥有 0"), "拥有 0")
+	t.check(String(panel.panel_texts()["cost"]).contains("硬木板　1 / 2　0　1"), "库存 0、还差 1")
 	t.is_null(panel.submit_button(&"hardwood_plank"), "拥有 0：没按钮")
 	panel.queue_free()
 	MetaSave.remove(META)

@@ -1,0 +1,20 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+empty false false ["empty", 1, 2, 3, 0]
+empty true true ["empty", 1, 2, 3, 0]
+practice true ["empty", false, true]
+retry true ["empty", 2, 3]
+{  } true [true, true, "pick", 2]
+{ "input": "miss" } true [true, true, "pick", 2]
+{ "act": "fight" } false [true, true, "pick", 2]
+{ "hand": 2 } false [true, true, "pick", 2]
+{ "item": "y" } false [true, true, "pick", 2]
+{  } true [true, true, "pick", 2]
+{ "input": "miss" } true [true, true, "pick", 2]
+{ "act": "fight" } false [true, true, "pick", 2]
+{ "hand": 2 } false [true, true, "pick", 2]
+{ "item": "y" } false [true, true, "pick", 2]
+light_step true [true, "light_step", true]
+case_mark false [true, "light_step", true]
+bad=8
+exit=1

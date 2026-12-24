@@ -1,0 +1,493 @@
+Godot 4.7.1 Linux headless. Separate exports and homes. Imports and commands exit 0.
+MOD-05 e7a3bf858e7ba84cf85685c0c6d9ff41e8eb2efb tests and table, MOD-06 3510e819587d416e9a837917aa48b235a8daef26 tests and maps 11,37
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_05」的套件：2 个
+最慢套件（仅计方法执行时间）
+  1647.8 ms  92 项  res://tests/run/test_mod_05_camp_a2.gd
+  0.7 ms  133 项  res://tests/run/test_mod_05_camp.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  225 项断言，2 个套件，耗时 2384 ms
+======================================================
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+## keys
+
+| key | default | deps | facility | owner |
+|---|---|---|---|---|
+| camp.market | true |  | market | meta.market_stock; meta.market_refreshes; meta.funds(spend/earn) |
+| camp.barter | true | camp.market | market | meta.market_stock; meta.market_refreshes |
+| camp.alchemy | true |  | alchemy | meta.dust; meta.warehouse(remove) |
+| camp.smithy | true |  | smithy | meta.warehouse; meta.dust; meta.funds |
+| camp.fletching | true |  | smithy | meta.funds; item.charges |
+| camp.tech_research | true |  | tech | meta.tech_levels; meta.tech_deposits |
+| camp.tech_effects | true |  |  | (derived, not saved) tech_buffs/board_bonus/... |
+| camp.nursery | true |  | nursery | meta.nursery |
+| camp.canteen_cook | true |  | canteen | meta.canteen.pot; meta.canteen.menus; meta.canteen.active |
+| camp.canteen_eat | true |  | canteen | meta.canteen.pot; meta.canteen.last; meta.canteen.eaten |
+| camp.commissions | true |  |  | meta.commissions(taken/board/progress); NOT grants |
+
+legacy: { "meal": "camp.canteen_eat", "commission": "camp.commissions" }
+
+## actions (for MOD-07)
+
+| action | key | phase | when off | check | submit | side writes |
+|---|---|---|---|---|---|---|
+| alchemy.dissolve | camp.alchemy | consume | refuse | GameFlow.dissolve_items | Alchemy.dissolve + save_meta |  |
+| alchemy.preview | camp.alchemy | preview | refuse | GameFlow.alchemy_preview |  |  |
+| barter.after_run | camp.barter | settle | skip | GameFlow.after_run_market | Market.restock | Market.restock draws market_seed |
+| barter.paid | camp.barter | consume | refuse | GameFlow.refresh_market | Market.refresh + save_meta |  |
+| canteen.eat | camp.canteen_eat | consume | skip | GameFlow.begin (meal block) | depart_meal ops | MealModule into run (MOD-07 in-run meal) |
+| canteen.edit | camp.canteen_cook | consume | refuse | GameFlow.canteen_* (pot / menus) | Canteen.* + save_meta |  |
+| commission.abandon | camp.commissions | consume | keep | GameFlow.abandon_commission | Commissions.abandon + save_meta |  |
+| commission.arrive | camp.commissions | settle | skip | GameFlow._settle_run | Commissions.arrive |  |
+| commission.board | camp.commissions | settle | skip | GameFlow._settle_run | NoticeBoard.refresh |  |
+| commission.claim | camp.commissions | consume | keep | GameFlow.claim_commission | Commissions.claim + save_meta | sync_commissions -> auto_take + NoticeBoard.first_fill (skip when camp.commissions off) |
+| commission.merge | camp.commissions | settle | skip | GameFlow._settle_run | _merge_commissions |  |
+| commission.pause | camp.commissions | consume | keep | GameFlow.pause_commission | Commissions.pause + save_meta |  |
+| commission.report | camp.commissions | consume | keep | GameFlow.report_commission | Commissions.report + save_meta | sync_commissions -> auto_take + NoticeBoard.first_fill (skip when camp.commissions off) |
+| commission.sync | camp.commissions | settle | skip | GameFlow.sync_commissions | auto_take + NoticeBoard.first_fill | sync_canteen + sync_nursery (facility fit, not letters) |
+| commission.take | camp.commissions | consume | refuse | GameFlow.take_commission | Commissions.take + save_meta |  |
+| estimate.price |  | preview | keep | Market.price_of (read-only) |  |  |
+| fletch.quote | camp.fletching | preview | refuse | Fletching.cost_of / total_cost |  |  |
+| fletch.refill | camp.fletching | consume | refuse | GameFlow.refill_arrows / refill_all_arrows | Fletching.refill + save_meta |  |
+| market.buy | camp.market | consume | refuse | GameFlow.buy_listed / buy_listed_n / buy_market | Market.buy + save_meta |  |
+| market.sell | camp.market | consume | refuse | GameFlow.sell_item / sell_bag / sell_selected | warehouse.remove + earn_funds + save_meta |  |
+| market.view | camp.market | eligible | refuse | GameFlow.facility_open(market) |  |  |
+| nursery.advance | camp.nursery | settle | skip | GameFlow._settle_run (facility_open nursery) | Nursery.advance(meta, run_id) |  |
+| nursery.harvest | camp.nursery | consume | refuse | GameFlow.harvest_crop | Nursery.harvest + save_meta | _credit_nursery -> Commissions.credit + sync_commissions (camp.commissions) |
+| nursery.sow | camp.nursery | consume | refuse | GameFlow.sow_crop / plant_dropped | Nursery.sow + save_meta | _credit_nursery -> Commissions.credit + sync_commissions (camp.commissions) |
+| preset.price |  | preview | keep | GameFlow.preset_price |  |  |
+| smithy.forge | camp.smithy | consume | refuse | GameFlow.forge | Smithy.forge + save_meta | _credit_forge -> Commissions.credit (camp.commissions) |
+| tech.derive | camp.tech_effects | settle | skip | TechService.derive caller | TechDef.effect.derive(levels_for_effects) |  |
+| tech.submit | camp.tech_research | consume | refuse | GameFlow.submit_tech | TechService.submit + save_meta |  |
+| tech.upgrade | camp.tech_research | consume | refuse | GameFlow.upgrade_tech | TechService.upgrade + derive + save_meta | _facility_changed (facility levels) |
+| tech.view |  | eligible | keep | TechService.level (read-only) |  |  |
+
+## cases (facts: facility open, taken)
+
+| action | default | market off | eat off | nursery off | commissions off | research off | legacy meal+commission off | all off |
+|---|---|---|---|---|---|---|---|---|
+| alchemy.dissolve | ok | ok | ok | ok | ok | ok | ok | refuse:off |
+| alchemy.preview | ok | ok | ok | ok | ok | ok | ok | refuse:off |
+| barter.after_run | ok | skip:needs:camp.market | ok | ok | ok | ok | ok | skip:off |
+| barter.paid | ok | refuse:needs:camp.market | ok | ok | ok | ok | ok | refuse:off |
+| canteen.eat | ok | ok | skip:off | ok | ok | ok | skip:legacy_off | skip:off |
+| canteen.edit | ok | ok | ok | ok | ok | ok | ok | refuse:off |
+| commission.abandon | ok | ok | ok | ok | ok | ok | ok | ok |
+| commission.arrive | ok | ok | ok | ok | skip:off | ok | skip:legacy_off | skip:off |
+| commission.board | ok | ok | ok | ok | skip:off | ok | skip:legacy_off | skip:off |
+| commission.claim | ok | ok | ok | ok | ok | ok | ok | ok |
+| commission.merge | ok | ok | ok | ok | skip:off | ok | skip:legacy_off | skip:off |
+| commission.pause | ok | ok | ok | ok | ok | ok | ok | ok |
+| commission.report | ok | ok | ok | ok | ok | ok | ok | ok |
+| commission.sync | ok | ok | ok | ok | skip:off | ok | skip:legacy_off | skip:off |
+| commission.take | ok | ok | ok | ok | refuse:off | ok | refuse:legacy_off | refuse:off |
+| estimate.price | ok | ok | ok | ok | ok | ok | ok | ok |
+| fletch.quote | ok | ok | ok | ok | ok | ok | ok | refuse:off |
+| fletch.refill | ok | ok | ok | ok | ok | ok | ok | refuse:off |
+| market.buy | ok | refuse:off | ok | ok | ok | ok | ok | refuse:off |
+| market.sell | ok | refuse:off | ok | ok | ok | ok | ok | refuse:off |
+| market.view | ok | refuse:off | ok | ok | ok | ok | ok | refuse:off |
+| nursery.advance | ok | ok | ok | skip:off | ok | ok | ok | skip:off |
+| nursery.harvest | ok | ok | ok | refuse:off | ok | ok | ok | refuse:off |
+| nursery.sow | ok | ok | ok | refuse:off | ok | ok | ok | refuse:off |
+| preset.price | ok | ok | ok | ok | ok | ok | ok | ok |
+| smithy.forge | ok | ok | ok | ok | ok | ok | ok | refuse:off |
+| tech.derive | ok | ok | ok | ok | ok | ok | ok | skip:off |
+| tech.submit | ok | ok | ok | ok | ok | refuse:off | ok | refuse:off |
+| tech.upgrade | ok | ok | ok | ok | ok | refuse:off | ok | refuse:off |
+| tech.view | ok | ok | ok | ok | ok | ok | ok | ok |
+
+## depart meal / after run
+
+- default: meal ["load_cells", "record_eaten", "clear_pot"]; after run ["commission.merge", "commission.arrive", "nursery.advance", "commission.board", "barter.after_run"]
+- market off: meal ["load_cells", "record_eaten", "clear_pot"]; after run ["commission.merge", "commission.arrive", "nursery.advance", "commission.board"]
+- eat off: meal []; after run ["commission.merge", "commission.arrive", "nursery.advance", "commission.board", "barter.after_run"]
+- nursery off: meal ["load_cells", "record_eaten", "clear_pot"]; after run ["commission.merge", "commission.arrive", "commission.board", "barter.after_run"]
+- commissions off: meal ["load_cells", "record_eaten", "clear_pot"]; after run ["nursery.advance", "barter.after_run"]
+- research off: meal ["load_cells", "record_eaten", "clear_pot"]; after run ["commission.merge", "commission.arrive", "nursery.advance", "commission.board", "barter.after_run"]
+- legacy meal+commission off: meal []; after run ["nursery.advance", "barter.after_run"]
+- all off: meal []; after run []
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_06」的套件：2 个
+最慢套件（仅计方法执行时间）
+  25009.3 ms  527 项  res://tests/run/test_mod_06_switches.gd
+  1229.3 ms  67 项  res://tests/run/test_mod_06_policy.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  594 项断言，2 个套件，耗时 26430 ms
+======================================================
+WARNING: 42765 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3809 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+# MOD-06 同种子对照（种子 11，难度 ascension_10，角色 marcus）
+
+| 图 | 场景 | 拒绝 | 改动点 | 预期外 | 点/边同 | 倒计时 原→候 | 关点 原→候 | 超时失败 | 走路倍数 原→候 | 负重级 原→候 | 猎手 原→候 | 侵蚀 原→候 | 实例号/随机流/钱同 | 事件点 原→候 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| free_mode | default | — | 0 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | chest_off | — | 2 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | elite_chest_off | — | 0 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 26→26 |
+| free_mode | paid_extract_off | — | 1 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 26→26 |
+| free_mode | resource_merge_off | — | 5 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | rare_off | — | 1 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | search_off | — | 15 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→8 |
+| free_mode | search_risk_off | — | 0 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | events_off | — | 23 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→0 |
+| free_mode | trials_off | — | 0 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | shop_off | — | 3 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | hunters_off | — | 0 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→否 | 是→是 | 是 | 23→23 |
+| free_mode | erosion_off | — | 0 | 无 | 是 | 60→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→否 | 是 | 23→23 |
+| free_mode | encumbrance_off | — | 0 | 无 | 是 | 60→60 | 35→35 | 是→是 | 2→1 | 3→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | budget_off | — | 1 | 无 | 是 | 56→60 | 35→35 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | countdown_off | — | 2 | 无 | 是 | 56→0 | 35→-1 | 是→否 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 23→23 |
+| free_mode | all_off | — | 29 | 无 | 是 | 56→0 | 35→-1 | 是→否 | 2→1 | 3→0 | 是→否 | 是→否 | 是 | 23→0 |
+| free_mode | all_off_keep_search | — | 29 | 无 | 是 | 56→0 | 35→-1 | 是→否 | 2→1 | 3→0 | 是→否 | 是→否 | 是 | 23→0 |
+| slice_ruins | default | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | chest_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | elite_chest_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 7→7 |
+| slice_ruins | paid_extract_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 7→7 |
+| slice_ruins | resource_merge_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | rare_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | search_off | [{ "id": 2, "type": "search", "key": "map.search", "reason": "must_pass" }] | | | | | | | | | | | | |
+| slice_ruins | search_risk_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | events_off | — | 7 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→0 |
+| slice_ruins | trials_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | shop_off | — | 1 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | hunters_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→否 | 是→是 | 是 | 7→7 |
+| slice_ruins | erosion_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→否 | 是 | 7→7 |
+| slice_ruins | encumbrance_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | budget_off | — | 0 | 无 | 是 | 16→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | countdown_off | — | 0 | 无 | 是 | 16→0 | -1→-1 | 是→否 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | all_off | [{ "id": 2, "type": "search", "key": "map.search", "reason": "must_pass" }] | | | | | | | | | | | | |
+| slice_ruins | all_off_keep_search | — | 8 | 无 | 是 | 16→0 | -1→-1 | 是→否 | 1→1 | 0→0 | 是→否 | 是→否 | 是 | 7→0 |
+
+## 07 点位、可交互命令及代价（free_mode 全开 / 全关，种子 11）
+
+### default
+
+| 点 | 类型 | 原类型 | 关闭键 / 原因 | 进入耗时 | 命令（代价） |
+|---|---|---|---|---|---|
+| 0 | core | — | — | 1 | fight(步0 钱0 险1) |
+| 1 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 2 | rest | — | — | 1 | rest(步0 钱0 险0)、event(步0 钱0 险0) |
+| 3 | spawn | — | — | 1 | 只能走过 |
+| 4 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 5 | spawn | — | — | 1 | 只能走过 |
+| 6 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 7 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 8 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 9 | spawn | — | — | 1 | 只能走过 |
+| 10 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 11 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 12 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 13 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 14 | chest | — | — | 1 | unlock(步0 钱0 险0) |
+| 15 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 16 | event | — | — | 1 | event(步0 钱0 险0) |
+| 17 | junction | — | — | 1 | 只能走过 |
+| 18 | event | — | — | 1 | event(步0 钱0 险0) |
+| 19 | event | — | — | 1 | event(步0 钱0 险0) |
+| 20 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 21 | chest | — | — | 1 | unlock(步0 钱0 险0) |
+| 22 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 23 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 24 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 25 | rest | — | — | 1 | rest(步0 钱0 险0)、event(步0 钱0 险0) |
+| 26 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 27 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 28 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 29 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 30 | event | — | — | 1 | event(步0 钱0 险0) |
+| 31 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 32 | junction | — | — | 1 | 只能走过 |
+| 33 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 34 | shop | — | — | 1 | trade(步0 钱-1 险0) |
+| 35 | extract | — | — | 1 | extract(步0 钱0 险0)、event(步0 钱0 险0) |
+| 36 | junction | — | — | 1 | 只能走过 |
+| 37 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 38 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 39 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 40 | shop | — | — | 1 | trade(步0 钱-1 险0) |
+| 41 | event | — | — | 1 | event(步0 钱0 险0) |
+| 42 | shop | — | — | 1 | trade(步0 钱-1 险0) |
+| 43 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 44 | random | — | — | 1 | reveal(步0 钱0 险0) |
+| 45 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 46 | elite | — | — | 1 | fight(步0 钱0 险2) |
+
+### all_off
+
+| 点 | 类型 | 原类型 | 关闭键 / 原因 | 进入耗时 | 命令（代价） |
+|---|---|---|---|---|---|
+| 0 | core | — | — | 1 | fight(步0 钱0 险1) |
+| 1 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 2 | rest | — | — | 1 | rest(步0 钱0 险0) |
+| 3 | spawn | — | — | 1 | 只能走过 |
+| 4 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 5 | spawn | — | — | 1 | 只能走过 |
+| 6 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 7 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 8 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 9 | spawn | — | — | 1 | 只能走过 |
+| 10 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 11 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 12 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 13 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 14 | junction | chest | map.chest / disabled | 1 | 只能走过 |
+| 15 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 16 | junction | event | map.events / disabled | 1 | 只能走过 |
+| 17 | junction | — | — | 1 | 只能走过 |
+| 18 | junction | event | map.events / disabled | 1 | 只能走过 |
+| 19 | junction | event | map.events / disabled | 1 | 只能走过 |
+| 20 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 21 | junction | chest | map.chest / disabled | 1 | 只能走过 |
+| 22 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 23 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 24 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 25 | rest | — | — | 1 | rest(步0 钱0 险0) |
+| 26 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 27 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 28 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 29 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 30 | junction | event | map.events / disabled | 1 | 只能走过 |
+| 31 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 32 | extract | — | — | 1 | extract(步0 钱0 险0) |
+| 33 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 34 | junction | shop | map.shop / disabled | 1 | 只能走过 |
+| 35 | junction | — | — | 1 | 只能走过 |
+| 36 | junction | — | — | 1 | 只能走过 |
+| 37 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 38 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 39 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 40 | junction | shop | map.shop / disabled | 1 | 只能走过 |
+| 41 | junction | event | map.events / disabled | 1 | 只能走过 |
+| 42 | junction | shop | map.shop / disabled | 1 | 只能走过 |
+| 43 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 44 | random | — | — | 1 | reveal(步0 钱0 险0) |
+| 45 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 46 | elite | — | — | 1 | fight(步0 钱0 险2) |
+
+WARNING: 18044 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3804 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+# MOD-06 同种子对照（种子 37，难度 ascension_10，角色 marcus）
+
+| 图 | 场景 | 拒绝 | 改动点 | 预期外 | 点/边同 | 倒计时 原→候 | 关点 原→候 | 超时失败 | 走路倍数 原→候 | 负重级 原→候 | 猎手 原→候 | 侵蚀 原→候 | 实例号/随机流/钱同 | 事件点 原→候 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| free_mode | default | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | chest_off | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | elite_chest_off | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 24→24 |
+| free_mode | paid_extract_off | — | 1 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 24→24 |
+| free_mode | resource_merge_off | — | 6 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | rare_off | — | 2 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | search_off | — | 17 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→4 |
+| free_mode | search_risk_off | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | events_off | — | 21 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→0 |
+| free_mode | trials_off | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | shop_off | — | 3 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | hunters_off | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→否 | 是→是 | 是 | 21→21 |
+| free_mode | erosion_off | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→否 | 是 | 21→21 |
+| free_mode | encumbrance_off | — | 0 | 无 | 是 | 60→60 | 27→27 | 是→是 | 2→1 | 3→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | budget_off | — | 1 | 无 | 是 | 56→60 | 27→27 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | countdown_off | — | 1 | 无 | 是 | 56→0 | 27→-1 | 是→否 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 21→21 |
+| free_mode | all_off | — | 24 | 无 | 是 | 56→0 | 27→-1 | 是→否 | 2→1 | 3→0 | 是→否 | 是→否 | 是 | 21→0 |
+| free_mode | all_off_keep_search | — | 24 | 无 | 是 | 56→0 | 27→-1 | 是→否 | 2→1 | 3→0 | 是→否 | 是→否 | 是 | 21→0 |
+| slice_ruins | default | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | chest_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | elite_chest_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 7→7 |
+| slice_ruins | paid_extract_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 否→否 | 否→否 | 是 | 7→7 |
+| slice_ruins | resource_merge_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | rare_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | search_off | [{ "id": 2, "type": "search", "key": "map.search", "reason": "must_pass" }] | | | | | | | | | | | | |
+| slice_ruins | search_risk_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | events_off | — | 7 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→0 |
+| slice_ruins | trials_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | shop_off | — | 1 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | hunters_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→否 | 是→是 | 是 | 7→7 |
+| slice_ruins | erosion_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→否 | 是 | 7→7 |
+| slice_ruins | encumbrance_off | — | 0 | 无 | 是 | 20→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | budget_off | — | 0 | 无 | 是 | 16→20 | -1→-1 | 是→是 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | countdown_off | — | 0 | 无 | 是 | 16→0 | -1→-1 | 是→否 | 1→1 | 0→0 | 是→是 | 是→是 | 是 | 7→7 |
+| slice_ruins | all_off | [{ "id": 2, "type": "search", "key": "map.search", "reason": "must_pass" }] | | | | | | | | | | | | |
+| slice_ruins | all_off_keep_search | — | 8 | 无 | 是 | 16→0 | -1→-1 | 是→否 | 1→1 | 0→0 | 是→否 | 是→否 | 是 | 7→0 |
+
+## 07 点位、可交互命令及代价（free_mode 全开 / 全关，种子 37）
+
+### default
+
+| 点 | 类型 | 原类型 | 关闭键 / 原因 | 进入耗时 | 命令（代价） |
+|---|---|---|---|---|---|
+| 0 | core | — | — | 1 | fight(步0 钱0 险1) |
+| 1 | event | — | — | 1 | event(步0 钱0 险0) |
+| 2 | spawn | — | — | 1 | 只能走过 |
+| 3 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 4 | spawn | — | — | 1 | 只能走过 |
+| 5 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 6 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 7 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 8 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 9 | spawn | — | — | 1 | 只能走过 |
+| 10 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 11 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 12 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 13 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 14 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 15 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 16 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 17 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 18 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 19 | junction | — | — | 1 | 只能走过 |
+| 20 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 21 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 22 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 23 | random | — | — | 1 | reveal(步0 钱0 险0) |
+| 24 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 25 | rest | — | — | 1 | rest(步0 钱0 险0)、event(步0 钱0 险0) |
+| 26 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 27 | extract | — | — | 1 | extract(步0 钱0 险0)、event(步0 钱0 险0) |
+| 28 | event | — | — | 1 | event(步0 钱0 险0) |
+| 29 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 30 | junction | — | — | 1 | 只能走过 |
+| 31 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 32 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 33 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 34 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 35 | junction | — | — | 1 | 只能走过 |
+| 36 | shop | — | — | 1 | trade(步0 钱-1 险0) |
+| 37 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 38 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 39 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 40 | shop | — | — | 1 | trade(步0 钱-1 险0) |
+| 41 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 42 | shop | — | — | 1 | trade(步0 钱-1 险0) |
+| 43 | random | — | — | 1 | reveal(步0 钱0 险0) |
+| 44 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+| 45 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 46 | search | — | — | 1 | search(步0 钱0 险0.1)、event(步0 钱0 险0) |
+
+### all_off
+
+| 点 | 类型 | 原类型 | 关闭键 / 原因 | 进入耗时 | 命令（代价） |
+|---|---|---|---|---|---|
+| 0 | core | — | — | 1 | fight(步0 钱0 险1) |
+| 1 | junction | event | map.events / disabled | 1 | 只能走过 |
+| 2 | spawn | — | — | 1 | 只能走过 |
+| 3 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 4 | spawn | — | — | 1 | 只能走过 |
+| 5 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 6 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 7 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 8 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 9 | spawn | — | — | 1 | 只能走过 |
+| 10 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 11 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 12 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 13 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 14 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 15 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 16 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 17 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 18 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 19 | junction | — | — | 1 | 只能走过 |
+| 20 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 21 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 22 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 23 | random | — | — | 1 | reveal(步0 钱0 险0) |
+| 24 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 25 | rest | — | — | 1 | rest(步0 钱0 险0) |
+| 26 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 27 | extract | — | — | 1 | extract(步0 钱0 险0) |
+| 28 | junction | event | map.events / disabled | 1 | 只能走过 |
+| 29 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 30 | junction | — | — | 1 | 只能走过 |
+| 31 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 32 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 33 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 34 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 35 | junction | — | — | 1 | 只能走过 |
+| 36 | junction | shop | map.shop / disabled | 1 | 只能走过 |
+| 37 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 38 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 39 | elite | — | — | 1 | fight(步0 钱0 险2) |
+| 40 | junction | shop | map.shop / disabled | 1 | 只能走过 |
+| 41 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 42 | junction | shop | map.shop / disabled | 1 | 只能走过 |
+| 43 | random | — | — | 1 | reveal(步0 钱0 险0) |
+| 44 | junction | search | map.search / disabled | 1 | 只能走过 |
+| 45 | battle | — | — | 1 | fight(步0 钱0 险1) |
+| 46 | junction | search | map.search / disabled | 1 | 只能走过 |
+
+WARNING: 18284 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3804 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+
+MOD-03 ef819688184e4271bda9028592126a49ec8f1ffe tests and catalog, MOD-09 105653463614ab2b2e5670afb33119359140eee8 original then df2d6ca13 with MOD-09 only, catalog header and checksum
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_layering、test_mod03、test_p07_altar_preview」的套件：4 个
+最慢套件（仅计方法执行时间）
+  8564.5 ms  12 项  res://tests/test_layering.gd
+  6086.1 ms  51 项  res://tests/ui/test_p07_altar_preview.gd
+  2992.2 ms  24 项  res://tests/run/test_mod03_faith.gd
+  2218.9 ms  51 项  res://tests/run/test_p07_altar_preview.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  138 项断言，4 个套件，耗时 20361 ms
+======================================================
+WARNING: 24319 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5203 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+CATALOG 204 { "赐福": 85, "质变": 56, "强化": 55, "不进池": 8 } { "explore": 4, "stat": 7, "weapon": 6, "god": 187 } -> $TMPDIR/faith.md
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_09」的套件：1 个
+最慢套件（仅计方法执行时间）
+  2745.8 ms  58 项  res://tests/run/test_mod_09_progress.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  58 项断言，1 个套件，耗时 2910 ms
+======================================================
+WARNING: 25664 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3782 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_09」的套件：1 个
+最慢套件（仅计方法执行时间）
+  2743.3 ms  58 项  res://tests/run/test_mod_09_progress.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  58 项断言，1 个套件，耗时 2900 ms
+======================================================
+WARNING: 25664 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3782 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+# MOD-03 赐福 / 强化 / 质变全量清单
+
+牌表 204 张：{ "赐福": 85, "质变": 56, "强化": 55, "不进池": 8 }。kind 分布：{ "explore": 4, "stat": 7, "weapon": 6, "god": 187 }。
+
+三神候选（实局试用、暂避、演练）不是牌，见本卡记录里的八项开关；这里列的牌都还没迁到独立开关，按所奉之神与选牌照常出现。
+
+212 faith.md
+59118fbafa7a8a90f436fd195b3710ccb9c77b9249fb08f6d4a7177770c17883  faith.md

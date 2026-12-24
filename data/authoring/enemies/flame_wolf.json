@@ -9,9 +9,10 @@
     "fire"
   ],
   "base_stats": {
-    "max_hp": 125,
+    "max_hp": 115,
     "regen_stamina": 10
   },
+  "damage_scale": 0.93,
   "signature": [
     "beast_fang",
     "beast_fang",
@@ -38,6 +39,7 @@
   ],
   "loot_chance": {
     "wolf_shank": 0.5,
-    "wolf_heart": 0.3
+    "wolf_heart": 0.3,
+    "pet_ember_pup": 0.05
   }
 }

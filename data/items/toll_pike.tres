@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_5wxpu"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_xbkdv"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ioh5m"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_cjeeb"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_f05jb"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_r2xql"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_45vwu"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_p4br0"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_wg2tc"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_y7vrj"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_gp1rn"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_dfb2l"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_7dnde"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_h14fc"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_qyufo"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_t1v31"]
+
+[sub_resource type="Resource" id="Resource_kstw7"]
+script = ExtResource("4_cjeeb")
+seconds = 2.4
+hurry_on_foe = 0.4
+
+[sub_resource type="Resource" id="Resource_kepcm"]
+script = ExtResource("6_r2xql")
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_cd5cn"]
+script = ExtResource("8_p4br0")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_5glw2"]
+script = ExtResource("9_wg2tc")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_718yq"]
+script = ExtResource("3_ioh5m")
+trigger = SubResource("Resource_5glw2")
+cadence = SubResource("Resource_kstw7")
+costs = Array[ExtResource("5_f05jb")]([SubResource("Resource_kepcm")])
+effects = Array[ExtResource("7_45vwu")]([SubResource("Resource_cd5cn")])
+
+[sub_resource type="Resource" id="Resource_1qgap"]
+script = ExtResource("10_y7vrj")
+base_stats = {
+"damage": 35
+}
+rules = Array[ExtResource("3_ioh5m")]([SubResource("Resource_718yq")])
+
+[sub_resource type="Resource" id="Resource_uo7j1"]
+script = ExtResource("15_qyufo")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)])
+
+[resource]
+script = ExtResource("14_h14fc")
+id = &"toll_pike"
+display_name = "拦路长枪"
+display_names = {
+"en": "Toll Pike"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_uo7j1")
+rarity = 3
+tags = Array[StringName]([&"weapon", &"melee", &"burst", &"polearm"])
+material = "wood"
+combat = SubResource("Resource_1qgap")

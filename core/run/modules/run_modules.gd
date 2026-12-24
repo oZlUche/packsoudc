@@ -8,5 +8,29 @@ extends RefCounted
 
 
 ## 默认清单。每次返回**新实例** —— 模块带自己的状态，两局不能共用一个对象
-static func standard() -> Array:
-	return [SafeModule.new(), NodeStorageModule.new(), CraftingModule.new(), BuffModule.new(), AltarModule.new(), CountdownModule.new(), BeltModule.new(), WearModule.new(), GrowthModule.new(), HonorModule.new(), CommissionModule.new(), MealModule.new(), LevelModule.new(), FoodModule.new()]
+static func standard(switches: Dictionary = {}, only: StringName = &"") -> Array:
+	var result := []
+	for script in [
+		SafeModule,
+		NodeStorageModule,
+		CraftingModule,
+		BuffModule,
+		AltarModule,
+		CountdownModule,
+		BeltModule,
+		WearModule,
+		GrowthModule,
+		HonorModule,
+		CommissionModule,
+		MealModule,
+		LevelModule,
+		FoodModule,
+		KitModule,     # KIT-01：隔热餐套、封蜡秤
+		FieldBagModule,     # BAG-FIELD-01：实验匣、折页图囊、行愿袋、对开货囊
+		GardenModule,     # GARDENER-02：园丁的田地、种子、野炊
+		PackBagModule,     # BAG-PACK-02：炼金背囊、无底袋、探险日志袋、救援背囊
+		TradeKitModule,     # KIT-03：分猎包、接穗剪、育苗匣
+	]:
+		if (only == &"" or only == script.ID) and switches.get(String(script.ID), true):
+			result.append(script.new())
+	return result

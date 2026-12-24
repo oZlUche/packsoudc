@@ -1,0 +1,172 @@
+## chip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_stone_chips.gd」的套件：1 个
+跳过 0，未覆盖 0
+通过  76 项断言，1 个套件，耗时 4186 ms
+ERROR: 4273 resources still in use at exit (run with --verbose for details).
+exit=0
+## flow.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_marcus_honor_run_flow」的套件：1 个
+跳过 0，未覆盖 0
+通过  56 项断言，1 个套件，耗时 12305 ms
+ERROR: 5544 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 150 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## honor.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_qa_honor_placement」的套件：1 个
+跳过 0，未覆盖 0
+通过  38 项断言，1 个套件，耗时 6609 ms
+ERROR: 5540 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 146 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 95 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## imp1740.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1745.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1747.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## keys.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_qa_pin_keys.gd」的套件：1 个
+board on=true size=(8, 6) uid=1 free=9
+key 81 rot=3 drag=true
+key 69 rot=0 drag=true
+key 4194305 rot=0 drag=false
+live uid=1 count=1 board=true storage=false
+live uid=25 count=1 board=true storage=false
+live uid=26 count=1 board=true storage=false
+disk uid=1 count=1 board=true storage=false
+disk uid=25 count=1 board=true storage=false
+disk uid=26 count=1 board=true storage=false
+board on=false size=(8, 6) uid=1 free=9
+key 81 rot=3 drag=true
+key 69 rot=0 drag=true
+key 4194305 rot=0 drag=false
+live uid=1 count=1 board=true storage=false
+live uid=25 count=1 board=true storage=false
+live uid=26 count=1 board=true storage=false
+disk uid=1 count=1 board=true storage=false
+disk uid=25 count=1 board=true storage=false
+disk uid=26 count=1 board=true storage=false
+跳过 0，未覆盖 0
+通过  24 项断言，1 个套件，耗时 6112 ms
+ERROR: 1 shaders of type CanvasShaderGLES3 were never freed
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: 5544 resources still in use at exit (run with --verbose for details).
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 149 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 94 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+exit=0
+## pin.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_pin.gd」的套件：1 个
+board on=true size=(8, 6) uid=1 free=9
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint=军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0 drop=true pos=(3, 1) free=8 drag=false
+move (3, 1) -> (3, 2) cell=[true, false, 0, 0] allowed=true color=green hint=军功牌 银 · 包内空格 8 → 9 · 受益 +0 留 0 失 2 drop=true pos=(3, 2) free=9 drag=false
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint=军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0 drop=true pos=(3, 1) free=8 drag=false
+move (3, 1) -> (6, 4) cell=[true, false, 0, 0] allowed=true color=green hint=军功牌 银 · 包内空格 8 → 9 · 受益 +0 留 0 失 2 drop=true pos=(6, 4) free=9 drag=false
+reload (6, 4) free=9
+move (6, 4) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint=军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0 drop=true pos=(3, 1) free=8 drag=false
+move (3, 1) -> (2, 2) cell=[true, false, 2, 0] allowed=true color=green hint=军功牌 银 · 包内空格 8 → 8 · 受益 +0 留 1 失 1 drop=true pos=(2, 2) free=8 drag=false
+move (2, 2) -> (-1, 1) cell=[false, <null>, <null>, <null>] allowed=false color=none hint= drop=false pos=(2, 2) free=8 drag=false
+move (2, 2) -> (2, 0) cell=[true, false, 2, 25] allowed=false color=yellow hint= drop=true pos=(2, 0) free=10 drag=true
+rotQ 3
+rotE 0
+board on=false size=(8, 6) uid=1 free=9
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint= drop=true pos=(3, 1) free=8 drag=false
+move (3, 1) -> (3, 2) cell=[true, false, 0, 0] allowed=true color=green hint= drop=true pos=(3, 2) free=9 drag=false
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint= drop=true pos=(3, 1) free=8 drag=false
+move (3, 1) -> (6, 4) cell=[true, false, 0, 0] allowed=true color=green hint= drop=true pos=(6, 4) free=9 drag=false
+reload (6, 4) free=9
+move (6, 4) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint= drop=true pos=(3, 1) free=8 drag=false
+move (3, 1) -> (2, 2) cell=[true, false, 2, 0] allowed=true color=green hint= drop=true pos=(2, 2) free=8 drag=false
+move (2, 2) -> (-1, 1) cell=[false, <null>, <null>, <null>] allowed=false color=none hint= drop=false pos=(2, 2) free=8 drag=false
+move (2, 2) -> (2, 0) cell=[true, false, 2, 25] allowed=false color=yellow hint= drop=true pos=(2, 0) free=10 drag=true
+rotQ 3
+rotE 0
+跳过 0，未覆盖 0
+通过  56 项断言，1 个套件，耗时 5897 ms
+ERROR: 5542 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 148 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+shot1740/large_chip.png 8185cd368df6440ed3e111c34bde472f96ef850471345cdcea72b9373f09b77d
+shot1740/medium_chip.png 08b9962d47fc6807e45c41459e8063d9dad646220a7be61cfaac7099c746f89d
+shot1740/small_chip.png 85cf0740448993e8896426e5840501216ba24a6f2fe32023d8a8ff9b0f82d682
+shot1745/1600_chip.png 00fd47c1951ea8c1eb81af38b4e30782376d3b9cf4cc63f7d5ae028c9b5e69cf
+shot1745/1600_old.png 928fc9d84515214a234d4dd6e54edf8ef1c11af36c95245f5b42b36a7433a237
+shot1745/900_chip.png 0680802ad6db26e6a72e8bfc10e8bfca07bd922495c2f306e25f966e55a2082b
+shot1745/900_old.png 125c16c16709c7b5ea8f0f70866a7561fed7d8536f8d84594257d968ad4c80a3
+## view1740.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+chip small 探 1 size=(70.0, 40.0) inner=32.0 need=32.0 fs=18 font=
+chip small 探 2 size=(72.0, 40.0) inner=34.0 need=33.0 fs=18 font=
+chip small 探 3 size=(72.0, 40.0) inner=34.0 need=33.0 fs=18 font=
+chip medium 探 1 size=(73.0, 40.0) inner=35.0 need=35.0 fs=20 font=
+chip medium 探 2 size=(76.0, 40.0) inner=38.0 need=37.0 fs=20 font=
+chip medium 探 3 size=(76.0, 40.0) inner=38.0 need=37.0 fs=20 font=
+chip large 探 1 size=(78.0, 40.0) inner=40.0 need=40.0 fs=23 font=
+chip large 探 2 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+chip large 探 3 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+exit=0
+## view1745.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+chip large 探 1 size=(77.0, 40.0) inner=39.0 need=40.0 fs=23 font=
+chip large 探 2 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+chip large 探 3 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+legacy large root=(1600, 950) win=(1180, 740) pos=(210, 105) transform=[X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]
+cells=49 bad=0
+inside=true
+click 天光 pos=(1285.0, 729.0) hit=true local=(1075.0, 624.0)
+toggle=true
+inside=true
+click 返回 pos=(450.0, 767.0) hit=true local=(240.0, 662.0)
+closed=true
+chip large 探 1 size=(77.0, 40.0) inner=39.0 need=40.0 fs=23 font=
+chip large 探 2 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+chip large 探 3 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+legacy large root=(900, 950) win=(846, 530) pos=(27, 210) transform=[X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]
+cells=49 bad=0
+inside=true
+click 天光 pos=(796.9324, 656.9189) hit=true local=(769.9324, 446.9189)
+toggle=true
+inside=true
+click 返回 pos=(198.8919, 684.1351) hit=true local=(171.8919, 474.1351)
+closed=true
+ERROR: 3456 resources still in use at exit (run with --verbose for details).
+ERROR: 3 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## window.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_trial_viewport.gd」的套件：1 个
+跳过 0，未覆盖 0
+通过  23 项断言，1 个套件，耗时 1501 ms
+ERROR: 4368 resources still in use at exit (run with --verbose for details).
+ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 12 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

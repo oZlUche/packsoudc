@@ -17,7 +17,7 @@ const CLOSED := ["slice_ruins", "clockwork_hourglass", "prologue", "prologue_2"]
 
 
 static func _content() -> TestSupport.Content:
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	c.difficulties = GameFlow.load_difficulties()
 	return c
 
@@ -209,7 +209,7 @@ static func frame_formal_off_vs_on(t: TestCase, root: Window) -> void:
 		t.check(not off.is_empty() and not on.is_empty(), "%s：两局都从出发页出发了" % name)
 		if off.is_empty() or on.is_empty():
 			continue
-		var want_level := String(level) if level != &"" else String(off["default_difficulty"])
+		var want_level := String(Pact.ID) if level != &"" else String(off["default_difficulty"])     # 466：进阶出发 = 契约难度
 		t.eq(String(off["difficulty"]), want_level, "%s：关入口这局实际难度 %s" % [name, off["difficulty"]])
 		t.eq(String(on["difficulty"]), want_level, "%s：开入口这局实际难度 %s" % [name, on["difficulty"]])
 		var cfg := Formal.config_max_hp(String(off["character"]))

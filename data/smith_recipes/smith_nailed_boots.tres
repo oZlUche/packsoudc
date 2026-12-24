@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_xtocx"]
+
+[resource]
+script = ExtResource("1_xtocx")
+id = &"smith_nailed_boots"
+output = &"nailed_boots"
+inputs = {
+"nail_keg": 1,
+"steel_ingot": 1,
+"tanned_leather": 1
+}
+funds = 90
+group = "trinket"

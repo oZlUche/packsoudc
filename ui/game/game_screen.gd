@@ -26,6 +26,8 @@ var _bg_rect: ColorRect = null
 var _drag: DragLayer = null
 ## 停在道具上的悬浮说明（节点屏由 [method _mount_bag] 造；地图屏的背包浮窗自己造）
 var _tip: HoverTip = null
+## 这一屏小棋盘的光标和【撤回】（没有小棋盘 = null）
+var hands: BoardHands = null
 ## 157：叠层的石板框（[method _centered_panel] 造）；底屏没有
 var _overlay_frame: OverlayFrame = null
 ## 157 补充三：底屏的那一整块大石板（[method _slab_screen] 造）；叠层、基地、地图没有
@@ -74,9 +76,14 @@ func notice_layer() -> NoticeLayer:
 	return _own_notices
 
 
-## 给玩家的一句（告示卷轴）
+## 回玩家刚做的事（小纸签）
 func say(text: String) -> void:
 	notice_layer().push(text, false, notice_cap(), notice_beside(), notice_top())
+
+
+## 要你知道的一条（告示卷轴，同时最多一条，战斗和要选的窗完了再出）
+func tell(text: String) -> void:
+	NoticeLayer.post(self, text, false, NoticeLayer.Kind.KNOW)
 
 
 ## 首次操作纸签。固定阅读宽度，允许玩家继续操作或自行合上。
@@ -86,16 +93,19 @@ var _guide: PanelContainer = null
 func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 	if flow.meta == null or flow.meta.flag(flag) != 0 or not is_visible_in_tree():
 		return
+	if FirstMetNote.showing() or notice_layer().busy() or (flow.settings != null and not flow.settings.first_hints):     # HINT-01：同时最多一句；关了就不说
+		return
 	close_guide()
-	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 8, 16, 8)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 28, 12, 28, 10)
 	_guide = paper
 	paper.name = "FirstUseGuide"
 	paper.z_index = 25
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(paper)
-	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)     # FIRST-HOUR-01：原来挂在上边，压住各页的标题和第一排卡片
 	paper.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	paper.offset_top = 82
+	paper.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	paper.offset_bottom = -20
 	var col := UiTheme.vbox(4)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.add_child(col)
@@ -110,6 +120,22 @@ func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 		keys.add_child(ScrollKey.short(UiText.t("guide.read"), HoverTip.open_codex.bind(help_page)))
 	keys.add_child(ScrollKey.short(UiText.t("coach.ok"), close_guide))
 	flow.meta.set_flag(flag, 1)
+	notice_layer().yield_to_news(paper)
+
+
+## HINT-01：这一屏上可能头一回见到的东西，要紧的在前（[member FirstMetNote.things]）
+func first_things() -> Array:
+	return []
+
+
+## 有没见过的就在旁边说一句
+func hint_first(avoid: Callable = Callable()) -> FirstMetNote:
+	return FirstMetNote.offer(self, flow, first_things(), avoid)
+
+
+## 首次操作的纸签开着吗
+func guiding() -> bool:
+	return _guide != null
 
 
 func close_guide() -> void:
@@ -119,7 +145,7 @@ func close_guide() -> void:
 		_guide = null
 
 
-## 要紧的一句（朱红卷、停得久）
+## 回玩家：做不成（朱红字、停得久）
 func warn(text: String) -> void:
 	notice_layer().push(text, true, notice_cap(), notice_beside(), notice_top())
 
@@ -164,6 +190,9 @@ func refresh() -> void:
 ## 叠层：搜索 / 商店 / 战利品收起回地图（最小化），事件屏关背包、结果页继续；底屏：地图关对话框 / 背包，开局 / 基地 / 设置 / 读取存档回主菜单。
 ## 默认不接（战前准备与等着选的事件必须处理，主菜单没有可回的）
 func escape() -> bool:
+	if home_sheet() != null:     # RETURN-01
+		close_home_tidy()
+		return true
 	return false
 
 
@@ -197,6 +226,31 @@ func _ground_to_bag(uid: int) -> bool:
 	return true
 
 
+## ESCAPE-BAG-01：事件屏、战前屏共用的「抛包」确认框；扔成了 [method GameFlow.throw_bag] 自己换屏，[param on_close] 收框
+func escape_bag_modal(on_close: Callable) -> ColorRect:
+	var shade := _shade(0.7, true)
+	shade.name = "EscapeBag"
+	var panel := _modal_panel(EscapeBag.tx("title"), 20)
+	shade.get_child(0).add_child(panel)
+	var box := EscapeBagBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(on_close)
+	box.thrown.connect(func(_line: String) -> void: on_close.call())
+	return shade
+
+
+## SCAV-MAKE-01：营地、地图共用的【拼装】台面；[param on_close] 收框
+func assemble_modal(on_close: Callable) -> ColorRect:
+	var shade := _shade(0.7, true)
+	shade.name = "Assemble"
+	var panel := _modal_panel(AssembleBox.Make.tx("title"), 20)
+	shade.get_child(0).add_child(panel)
+	var box := AssembleBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(on_close)
+	return shade
+
+
 ## 背包整理面板叠在这一屏上，再按一次收起：有背包浮窗的屏各自写（开、收时各屏另有自己的事），开走 [method _open_bag]、收走 [method _close_bag]
 func toggle_bag() -> void:
 	pass
@@ -209,7 +263,10 @@ func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Call
 	win.demo_flow = flow     # P04：「试试留空」重看要记账号
 	_bag.add_child(win)
 	_bag_panel = win.setup_bag(run, font, toggle_bag, drag, hint_sink)
+	KeyWalk.home(win.panel.board_view, 1)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程
+	if not CoachOverlay.due(flow, BagWindow.coach_id(flow)):
+		FirstMetNote.offer(_bag, flow, FirstMetNote.board_things(flow, run.board, win.panel.board_view, false))     # HINT-01
 
 
 ## 收起背包浮窗
@@ -217,6 +274,18 @@ func _close_bag() -> void:
 	_bag.hide()     # 134：先藏起来 —— 这一帧里它的拖拽层就不再算「接地上的面板」
 	_bag.queue_free()
 	_bag = null
+	var garden := GardenModule.of(flow.run)     # GARDENER-02：腾出了地方，熟了的种子再试一次
+	if garden != null:
+		garden.tidy()
+
+
+## BOOK-01：摆法册翻开着就先合上它
+func _close_book() -> bool:
+	for win: Node in (_bag.get_children() if _bag != null else []):
+		if win is BagWindow and win.book_sheet != null:
+			win.book_sheet.close()
+			return true
+	return false
 
 
 func bag_open() -> bool:
@@ -245,6 +314,7 @@ func _mount_bag(row: Control, other: ContainerView, quick_target: ItemContainer 
 			BoardFrame.brown(inv.board_view)     # 作者 10-27：局内玩家棋盘统一棕底
 		inv.hold_nine()     # 255 补充一：面板按九格定宽（搜刮屏自己摆框、自己留位）
 	inv.quick_target = quick_target
+	KeyWalk.home(inv.board_view, 1)
 	row.add_child(inv)
 	_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_drag)
@@ -259,6 +329,17 @@ func _mount_bag(row: Control, other: ContainerView, quick_target: ItemContainer 
 func _tip_double(view: ContainerView, label_key: String) -> void:
 	view.actions_for = func(uid: int) -> Array:
 		return [ItemActions.make(&"quick", UiText.t(label_key), func(): view.item_double_clicked.emit(view, uid))]
+
+
+## BOARD-SAME-01：这一屏的几块棋盘配上光标和【撤回】，键放进 [param keys]（[param at] = 排第几，负数从后数）
+func _board_hands(views: Array, rooms: Callable, keys: Container = null, at: int = -1) -> BoardHands:
+	hands = BoardHands.on(self, _drag, views, rooms)
+	if keys != null:
+		var b := ScrollKey.make(UiText.t("board.undo"), func() -> void: hands.back())
+		hands.bind_key(b)
+		keys.add_child(b)
+		keys.move_child(b, at)
+	return hands
 
 
 ## 230：棋盘上「双击做的那件事」那颗按钮换个名字（放进保险箱、放上祭品台……）；[param ok] = `func(inst) -> String` 不让放的原因，空串 = 能放
@@ -281,10 +362,12 @@ func _take_to_player(from: ItemContainer, uid: int) -> String:
 
 ## 对手叫什么（战前准备、战斗回放共用）：从这一场的敌人内容（点里的，或搜索遭遇现造的）查定义；查不到就「敌人」。档位是内部数，不写
 func _enemy_name(content: Dictionary) -> String:
+	if content.has("puzzle"):
+		return UiText.t("puzzle.dummy")     # PUZZLE-01
 	var def := flow.enemies.enemy(StringName(String(content.get("enemy", "")))) if not content.is_empty() else null
 	if def == null:
 		return UiText.t("screen.enemy")
-	return EnemyRank.prefix(def, _enemy_metal(content)) + EnemyKit.title_of(content, def)     # 360 A10 title, 365 age prefix
+	return EnemyKit.title_of(content, def, EnemyRank.prefix(def, _enemy_metal(content)))     # 360 A10 title, 365 age prefix
 
 
 ## 365: this fight's rank (difficulty level + node type; a guard flag in the content is always gold)
@@ -301,12 +384,12 @@ func _enemy_plate(content: Dictionary) -> Nameplate:
 	var id := StringName(String(content.get("enemy", ""))) if not content.is_empty() else &""
 	var def := flow.enemies.enemy(id) if id != &"" else null
 	if def == null:
-		var blank := Nameplate.new().setup(UiText.t("screen.enemy"), "", null, Nameplate.COMPACT_PORTRAIT)
+		var blank := Nameplate.new().setup(_enemy_name(content), "", null, Nameplate.COMPACT_PORTRAIT)
 		blank.portrait_slot.set_mirrored(true)
 		return blank
 	var metal := _enemy_metal(content)
 	var art := Nameplate.enemy_layers(id, metal)
-	var plate := Nameplate.new().setup(EnemyRank.prefix(def, metal) + EnemyKit.title_of(content, def), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
+	var plate := Nameplate.new().setup(EnemyKit.title_of(content, def, EnemyRank.prefix(def, metal)), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
 	plate.portrait_slot.set_mirrored(true)     # author 2026-11-21: the opponent stands on the right, so it faces left
 	if def.element_body != &"":     # 426: the body icon (white, tinted by element) sits in the badge slot, hover explains the trait
 		plate.set_badge(Nameplate.body_icon(def.element_body), StatsStrip.element_body_line(def.element_body, def.element_body_taken),
@@ -437,7 +520,31 @@ func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 	var shade := _backdrop(Color(0.04, 0.05, 0.07, alpha))
 	if centered:
 		shade.add_child(_full_center())
+		var layer := NoticeLayer.current() if NoticeLayer.current() != null else _own_notices
+		if is_instance_valid(layer):
+			layer.hold_while(shade)     # NOTICE-01：等你选的时候，别的先不说
 	return shade
+
+
+## 叠层压暗底下的地图：从顶端栏下沿开始压，栏里的读数照样亮着；栏那一条另铺一块透明的挡住鼠标（栏上的键在叠层开着时按不到）。
+## 界面本身画在栏之上，日晷伸下来的部分会被面板挡住（作者 12-24）
+func _shade_below_bar(alpha: float) -> void:
+	var shade := _shade(alpha)
+	var guard := Control.new()
+	guard.name = "BarGuard"
+	guard.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	guard.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(guard)
+	_fit_shade(shade, guard)
+	var host := get_tree().get_first_node_in_group(HudHost.GROUP) as HudHost if is_inside_tree() else null
+	if host != null:
+		host.arranged.connect(_fit_shade.bind(shade, guard))     # 栏高跟着内容变；方法 Callable：屏先释放时自己作废
+
+
+func _fit_shade(shade: Control, guard: Control) -> void:
+	var top := HudHost.strip_height_in(get_tree()) if is_inside_tree() else 0.0
+	shade.offset_top = top
+	guard.offset_bottom = top
 
 
 ## 作者 2026-10-13（地图上的规则卡、暂停、撤离确认没了底，透出地图）：底屏自己弹的小窗也是一块完整石板（[OverlayFrame]），
@@ -446,6 +553,138 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 	var frame := OverlayFrame.new(margin)
 	frame.set_title(title)
 	return frame
+
+
+#region 局内界面布局方案 §10：最近记录（暂停菜单和回放簿里翻；新的在前，要紧的朱红；钱照样画金币）
+var _recent: Control = null
+## 最近记录那张纸的宽
+const RECENT_W := 560
+const RECENT_H := 420
+const RECENT_COIN_PX := 16
+const RULES_PAPER_PAD := Vector2i(36, 22)
+
+
+func show_recent() -> void:
+	if _recent != null:
+		return
+	_recent = _shade(0.72, true)
+	var panel := _modal_panel(UiText.t("map.recent_title"), 28)
+	_recent.get_child(0).add_child(panel)
+	var col := _vbox(12)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, RULES_PAPER_PAD.x, RULES_PAPER_PAD.y, RULES_PAPER_PAD.x, RULES_PAPER_PAD.y)
+	paper.name = "RecentPaper"
+	col.add_child(paper)
+	var scroll := UiTheme.vscroll()
+	scroll.custom_minimum_size = Vector2(RECENT_W, RECENT_H)
+	paper.add_child(scroll)
+	var lines := _vbox(8)
+	scroll.add_child(lines)
+	for h in NoticeLayer.history():
+		var text := CoinLabel.inline_bbcode(CoinShort.strip(String(h["text"])) if CoinShort.has(String(h["text"])) else String(h["text"]), RECENT_COIN_PX)
+		lines.add_child(UiTheme.rich_block(RECENT_W - 24, 15, ("[color=%sdanger]%s[/color]" % [TextTemplate.STYLE_PREFIX, text]) if bool(h["urgent"]) else text))
+	var ok := ScrollKey.primary(UiText.t("map.rules_ok"), close_recent)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+
+
+func close_recent() -> void:
+	if _recent == null:
+		return
+	_recent.queue_free()
+	_recent = null
+
+
+func recent_open() -> bool:
+	return _recent != null
+#endregion
+
+
+#region RETURN-01【收拾】（结算第二页、基地「仓库」页共用）
+var _home_sheet: Control = null
+
+
+func open_home_tidy(wh: Control) -> Control:
+	if home_sheet() != null:
+		return _home_sheet
+	_home_sheet = _shade(0.72, true)
+	_home_sheet.name = "HomeTidyPage"
+	_home_sheet.z_index = 10
+	var body = preload("res://ui/game/home_tidy_sheet.gd").new()
+	var panel := _modal_panel(UiText.t("home.title"), 24)
+	panel.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_home_tidy)))
+	_home_sheet.get_child(0).add_child(panel)
+	panel.content.add_child(body)
+	body.setup(flow)
+	body.changed.connect(func() -> void: wh.emit_signal("changed"))
+	ModalFocus.open(_home_sheet)
+	FirstMetNote.offer(_home_sheet, flow, [[CodexMet.HOME, FirstMetNote.rect_of.bind(body.find_child("HomeGo", true, false))]])     # HINT-01
+	return _home_sheet
+
+
+func home_sheet() -> Control:
+	return _home_sheet if _home_sheet != null and is_instance_valid(_home_sheet) and not _home_sheet.is_queued_for_deletion() else null
+
+
+func close_home_tidy() -> void:
+	if home_sheet() != null:
+		ModalFocus.close(_home_sheet)
+		_home_sheet.queue_free()
+	_home_sheet = null
+#endregion
+
+
+## 「获得」弹窗（作者 12-05）：直接给的东西一件一行，写明已经放在地上。返回整张遮罩（已经加进本屏）
+func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "", said: String = "") -> Control:
+	var page := _shade(0.6, true)
+	page.name = "GiftPopup"
+	var panel := _modal_panel(title if title != "" else UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	page.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var many := {}     # 一样的几件并成一行，写 ×几
+	for inst in items:
+		many[Names.of_item(inst)] = int(many.get(Names.of_item(inst), 0)) + 1
+	for inst in items:
+		var n := int(many.get(Names.of_item(inst), 0))
+		if n == 0:
+			continue
+		many.erase(Names.of_item(inst))
+		var row := _hbox(12)
+		row.name = "Gift"
+		var icon := TextureRect.new()
+		icon.texture = ItemPainter.seed_art(inst, 56.0) if GardenerSeeds.is_seed(inst) else ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var name_l := _label(Names.of_item(inst) + (" ×%d" % n if n > 1 else ""), 18, UiPalette.rarity_color(inst.def.rarity))
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		col.add_child(row)
+	var note := _label(said if said != "" else UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), on_ok, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+	return page
+
+
+## 几件里挑一件的那一排（[method StillLoftBox.drawer_row]）：停在哪件上，就看哪件的整张悬浮窗
+func _drawer_tips(row: Container, ids: Array) -> void:
+	if _tip == null:
+		_tip = HoverTip.new()
+		add_child(_tip)
+	for i in ids.size():
+		var b := row.find_child("Take%d" % i, true, false) as Button
+		if b == null:
+			continue
+		var def := flow.items.get_def(StringName(String(ids[i])))
+		b.tooltip_text = ""
+		b.mouse_entered.connect(func() -> void: _tip.show_item(ItemTooltip.describe_full(ItemInstance.create(def, 0)), b.get_global_rect().end, b.get_global_rect()))
+		b.mouse_exited.connect(_tip.hide_tip)
 
 
 ## 统一教程（方案 §8.2）：「跳过剩余教程」的确认页 —— 基地出征页和局内暂停菜单共用一张：说明、要补的金币和道具、【跳过】【接着学】。
@@ -476,7 +715,7 @@ func skip_tutorial_page(on_yes: Callable, on_no: Callable, in_run: bool = false)
 	var keys := _hbox(24)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(keys)
-	keys.add_child(ScrollKey.primary(UiText.t("skip_tut.yes"), on_yes))
+	keys.add_child(KeyWalk.risky(ScrollKey.primary(UiText.t("skip_tut.yes"), on_yes)))
 	keys.add_child(ScrollKey.make(UiText.t("skip_tut.no"), on_no))
 	return page
 
@@ -485,7 +724,7 @@ func skip_tutorial_page(on_yes: Callable, on_no: Callable, in_run: bool = false)
 ## 返回框的内容区，各屏往里加东西
 ## [param skin]：[constant OverlayFrame.SKIN_SLAB] / 铜 / 书 / 帐篷（233）
 func _centered_panel(min_size: Vector2, margin: int = 16, skin: StringName = OverlayFrame.SKIN_SLAB) -> Container:
-	_shade(OVERLAY_SHADE)     # 157 补充三：地图压暗透出来，石板浮在上面
+	_shade_below_bar(OVERLAY_SHADE)     # 157 补充三：地图压暗透出来，石板浮在上面
 	var center := _full_center()
 	center.offset_top = HudHost.bar_height_in(get_tree()) if is_inside_tree() else 0.0     # 复测 v3.79：面板在顶端栏下面居中，不压住红心和金币
 	add_child(center)
@@ -644,4 +883,52 @@ func _reopen(payload: Dictionary = {}) -> void:
 	if focus_guard != null:
 		add_child(focus_guard)
 		focus_guard.focus_first.call_deferred()
+#endregion
+
+
+#region 看看这一场（LOSS-01）
+## 开着的那页（没开 null）
+var recap: FightRecapSheet = null
+
+
+## 打开回放簿里的一场（[param path]）；读不了返回 null
+func open_recap(path: String) -> FightRecapSheet:
+	var doc := RunReplays.read(path)
+	var result := RunReplays.result_of(path, doc, _known_buffs()) if not doc.is_empty() else null
+	if result == null:
+		return null
+	if is_instance_valid(recap):
+		recap.close()
+	recap = FightRecapSheet.open(self, doc, result, [_side_name(doc), _enemy_name(doc.get("enemy_content", {}))], flow.items if flow != null else null)
+	recap.closed.connect(func() -> void: recap = null)
+	return recap
+
+
+## 我方名字：存的那一局的角色（没有角色写「我」）
+func _side_name(doc: Dictionary) -> String:
+	var ch := flow.character_of(StringName(String(doc.get("character", "")))) if flow != null else null
+	return Names.of(ch) if ch != null else UiText.t("battle.me")
+
+
+## 读档回来的场次只存了 buff id：定义从道具能施加的 + 数据目录里的 buff 查回来（查不到的不画图标）
+func _known_buffs() -> Dictionary:
+	var out := {}
+	if flow != null:
+		out.merge(flow.buff_defs)
+	if flow != null and flow.items != null:
+		for id in flow.items.ids():
+			var found := Glossary.buffs_in_item(flow.items.get_def(id))
+			for bid in found:
+				out[StringName(String(bid))] = found[bid]
+	for f in DirAccess.get_files_at("res://data/buffs"):
+		var name_ := String(f).trim_suffix(".remap")
+		if not name_.ends_with(".tres"):
+			continue
+		var def := load("res://data/buffs/" + name_) as BuffDef
+		if def != null:
+			out[def.id] = def
+	var decay := OvertimeRules.or_default(null).decay_buff()
+	if decay != null:
+		out[decay.id] = decay
+	return out
 #endregion

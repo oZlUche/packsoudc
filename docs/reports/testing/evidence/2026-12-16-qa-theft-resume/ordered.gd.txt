@@ -1,0 +1,31 @@
+extends RefCounted
+const T=preload("res://tests/run/test_p07_theft_settlement.gd")
+static func sequence(box):
+ var result=[]
+ for i in box.items(): result.append([i.uid,T._sig(i)])
+ return result
+static func run_order(t:TestCase):
+ var c=T._content()
+ for where in ["pick","loot","back"]:
+  t.begin(where)
+  var f=T._at_point(c)
+  var key=f.steal(f.steal_view()).offer[0]
+  var rec=f.run.theft_settlement.foes.values()[0]
+  var original=sequence(GridInventory.from_dict(rec.corpse,f.run.items))
+  if where=="pick":t.check(f.continue_run(),"resume offer")
+  var item=f.steal_pick(key)
+  t.not_null(item,"item")
+  if item==null:continue
+  var uid=item.uid
+  if where=="loot":t.check(f.continue_run(),"resume loot")
+  if f.run.pending_loot==null:
+   t.check(false,"pending")
+   continue
+  t.eq(f.run.pending_loot.items().size(),1,"one")
+  f.take_all_loot()
+  if where=="back":t.check(f.continue_run(),"resume back")
+  var expected=original.filter(func(i):return i[0]!=uid)
+  T._win(f)
+  var actual=sequence(f.run.pending_loot)
+  print(where," removed=",uid," expected=",expected," actual=",actual)
+  t.eq(actual,expected,"order and identity")

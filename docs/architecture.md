@@ -811,6 +811,7 @@ GDScript 里这个好处根本不存在，代价却是设计师写的每个十�
 - **结算是公式的最后一步**，在道具级终值之上：百分比轴 `终值 × (1 + 层数 × 步长)`，固定值轴 `终值 + 层数 × 步长`，连乘轴 `终值 × (步长/100)^层数`（105 第十节，作者给耐力消耗定的曲线：每层省掉当前的 3%，层数之间相乘而不是相加；负层反过来除，相抵照旧）。连乘用 |层数| 次定点乘法而不是 `pow`，跨平台逐位一致；连乘轴的步长必须在 (0, 100) 开区间，表自检拦着（`tests/battle/test_stat_axes.gd`）。百分比因子低于 0 钳到 0（和乘区同一条规矩）。攻速轴作用于 `haste` 的终值，所以 `CooldownCadence` 一行不改。
 - **上限轴（生长 / 衰颓、充盈 / 枯竭）不另定规矩**：上限涨多少当前值涨多少（生长 3 层立刻多 3 点血可用），上限降则把当前值夹到新上限（衰颓压下来会直接掉血），归零那条资源就不可用、面板不画 —— 这都是 `ResourcePool.set_max` 既有的行为。
 - **格挡层：盾牌各一层，只取最高**（153，作者定）：`block`（格挡，原名 `armor` 防护）是**盾牌专属**的固定减伤。`CombatantRuntime.from_spec` 不把它跨件相加，而是每件 `stats.block > 0` 的道具出一层（`block_layers: [{uid, id, value}]`，从高到低），基线里的格挡（敌人天生的）算一层「天生」（uid 0）；`_rebuild` 把单位级 `block` 定成最高那层，加固 / 破绽轴再加在它上面。其余层保留，最高那层没了次高顶上。几面盾不相加。buff 不许在 mods 里直接改格挡（导入 error，写 `axes`：弹开 = 每层 8 层加固、标记 = 3 层破绽）；非盾道具的基础属性、信力加成给格挡也是 error；赐福给格挡的那一条只能认 `shield` 标签（自然 / 大地拆成盾 +1 格挡、防具 +4 护甲上限两条）。旧键 `base_stats.armor` 导入时报错（补充一把 `armor` 给了护甲，改名前后意思不同，不猜）；只有旧存档里的节点内容（`EnemyKit.baseline_of`）仍把 `armor` 当 `block` 读。回放面板一格「格 N」，悬浮窗列各层（生效 / 备用）与修正。
+- **独立伤害加成**（报告 478）：不走轴、自己单独乘一次的加成（困兽之力、压舱、连胜、逆秤……）都是一条 `DamageAmp`，放在 `CombatantSpec.amps`；同编号相加、异编号相乘。`DamageResolver`、`DealDamage` 只在固定时刻调 `DamageAmp.apply / swing`，不认识任何一张牌。角色专属的战斗规则写进继承 `RoleBattle` 的文件，局内规则写进继承 `RoleRun` 的文件。
 - **格挡（加固 / 破绽）为负时倒贴**（106，作者定）：`DamageResolver` 第 4 步直接减 `block`，正值减到 0 为止、负值反而加伤（破绽 3 层 = 直接伤害 +3）。它**只减直接伤害** —— 见下面那条定义。
 - **直接伤害看来源，不看类型**（106 第八节，作者定）：**武器（道具的规则）造成的一定是直接伤害**；buff 造成的（灼烧、中毒、流血、到期爆发）是非直接；套装 / 单位级规则也算非直接；以血为代价的自伤不算。除非另行说明（效果上的 `direct_override`），直接伤害一定吃格挡。`DamagePacket.direct` 记它，`DamageTypes` 原来那列「吃不吃护甲」已删 —— 它按类型判，和这条按来源的规矩重复。
 - **层数永续、无上限（除非轴表写了上下限）**，这是 4.5「可叠层即永续」在单位级的同一条规矩；战斗结束清空。
@@ -1864,7 +1865,9 @@ func resolve(run_seed: int) -> MapGraph      # 失败返回 null，原因在 las
 静态的，因为那时手上没有生成器）。形态自己的规矩 —— 环形图的高危区单入口、换乘点、
 出生点间隔 —— 是**给生成器的约束，不是给作者的**：手绘的图有权不守。
 
-**地图编辑器**（`ui/map_editor/`）走的是「先按参数随机生成 → 手动改 → 存成预设」：
+**地图制作器**（`ui/map_editor/`，476 起；以前叫地图编辑器）打开是一张空棋盘，手动放点、拖点、连路，
+点里的敌人、搜索所得、事件都能点名，存成预设。棋盘图就是教程那种 `layout_kind = line`，大小记在 `layout_meta.board`。
+用法见 [476](reports/476-map-maker.md)。「先按参数随机生成 → 手动改」仍在，收在左栏最下面：
 
 - 它**不认识任何具体的生成器**。左侧参数表单是把 `MapGenerator.default_config()` 给的配置
   用 `PropertyForm` 反射出来的（和道具编辑器同一个表单）；画法问 `MapLayout`
@@ -1875,6 +1878,11 @@ func resolve(run_seed: int) -> MapGraph      # 失败返回 null，原因在 las
 - 校验分两档显示：**通用规矩**（红）不过就不能当预设用；**形态规矩**（黄）只是提醒。
 - 删点**不动路线标注** —— 删掉中间一个之后怎么接是作者的决定；校验会说「路线断了」，
   作者要么修图，要么点「清空路线标注」。
+- **点里写明的优先**：`content.enemy` 点了名，`EnemyPlacer` 就不从敌池抽；没写明的照旧按局的种子随机。
+- **测试要特定局面时用固定地图**：画好存到 `tests/fixtures/maps/`（存放位置选「只给测试」），
+  用 `TestSupport.on_map(章节, 图名)` 开局，不要一个个种子去碰。
+- **只试一个点用试用台**（477，`core/run/node_trial.gd`）：开三个点的小地图，人直接站到要试的点上。界面 `ui/trial/`、
+  命令行 `tools/trial.gd`、测试代码共用这一份。
 - `MapLayout` 的环形实现是最朴素的一版（角度 = 槽位 / 槽位数）。「径向边永远垂直于切线」
   要靠求解每个点的角度（5.9），仍是 M3-6 的事。
 
@@ -2901,14 +2909,16 @@ class_name EnemyPool extends Resource             # data/authoring/enemy_pools/*
 
 **放敌人是生成之后的第二遍**（`EnemyPlacer.fill`），生成器不认识敌人。对每个 `combat_types` 里的点：
 算档位 → `fits(node)` 过滤 + 容差内取（没有就取最近）→ 按权重抽 → 组装：招牌先占位，`school_share` 的份额从流派池抽
-（至少 `min_school` 件），其余从通用池抽（带 `common_tags` 且不带本敌人流派标签），再按 3.8 收成一个信仰、补足武器，大件先摆，放不下换一件从小到大补。
+（至少 `min_school` 件），其余从通用池抽（带 `common_tags` 且不带本敌人流派标签），再按 3.8 收成一个信仰、补足武器；摆不下的换成更小的（见下）。
 随机数只用节点的 `content_seed`：同图同点永远同一个敌人。
 
 内容字典跟着图存：`{"enemy", "strength", "board": [w, h], "items": [{"id", "at": [x, y], "rot"}]}`。
 
 **位置只写死相邻组合**（报告 165，作者定）：除了靠相邻生效的组合（箭挨着弓、魔晶石挨着法杖），敌人身上的道具位置不写死，按「整理」的办法随机摆。
 组合从挑出的道具里推（`EnemyPlacer.auto_groups`：增益格收得下对方、或站在对方受益格上有供给的，配成一对，连着的并成一组；`EnemyDef.combos` 可钉死身份固定的组合），
-组整组摆、每件都和组里某件真的挨着生效（四个朝向都试），其余散件在放得下的位置里随机挑；摆不开就重来，最后贴左上、再按老办法保底，件数不比之前少。
+一组就是一个**核心区**（作者 2026-12-23，`CoreBlock`）：按形状和增益、受益、装载格预先拼好几十种紧凑拼法（每件都和组里某件真的挨着生效，同样的形状组合只算一次），整块随机放进包里某处。
+散件只随机放一遍、不回头修正，武器和防具先放、同类里大件先放；放不下的换成更小的随机一件（武器换武器、防具换防具优先），塞满还差件就重抽一套包。
+只有招牌、套路骨架、唯一的武器没放下，或武器、防具被挤掉时，才再试一次贴左上的紧凑摆法。预设图的道具是写死的、不能换，仍按老办法多试几盘保底。
 预设图的内容里 `at` 可省、可写 `groups`（组内位置相对锚点，整组当刚体转），开局 `EnemyPlacer.arrange_map` 用节点的 `content_seed` 摆一次、写回 `at` ——
 之后存档、战前、战斗、尸体、掉落都照这份内容重建，下游不认「没摆过」这回事。
 `EnemyKit` 把它重建成棋盘、走 `BattleCompiler` 编译（预览 = 编译，5.10）、给一行摘要。
@@ -3089,7 +3099,7 @@ class_name SearchRules extends Resource
 事件在生成地图时定好但可以被覆盖或替换；战斗事件暂无「绕开」的选项但结构开放。
 
 **事件是内容。** `EventDef`（内容种类 `events`）：标题、正文、图像路径（占位）、选项；每个选项若干**条件**（`EventCondition`，只读：`has_buff_tag` / `has_map_buff` /
-`can_afford` / `vitality_at_least` / `steps_within` / `bracket_within` / `erosion_depth_within` / `has_item` / `node_type_is`（8-3））与若干**后果**（`EventOutcome`：`give_item` / `give_random_item` / `restore_vitality` / `spend_vitality` / `change_money` /
+`can_afford` / `vitality_at_least` / `steps_within` / `bracket_within` / `erosion_depth_within` / `has_item` / `node_type_is`（8-3）/ `character_is`（认得你的人：只有这名角色看得见，选项必须勾 `hide_when_locked`，内容检查会拦））与若干**后果**（`EventOutcome`：`give_item` / `give_random_item` / `restore_vitality` / `spend_vitality` / `change_money` /
 `grant_map_buff` / `remove_map_buff` / `start_battle` / `open_search` / `open_shop` / `next_event` / `say` / `hunter_fight` / `hunter_flee`（071）/ `teleport` / `change_node_type` / `proceed` / `pass_time` / `lose_item`（8-3）/ `revisit_later`（先回地图：不标用过、回来再弹，2026-10-12））。两种都是构件、走注册表（`EffectRegistry` 的两张新表），
 加一种不改导入器。条件没过的选项灰掉并写原因（或按 `hide_when_locked` 不显示）。
 
@@ -3494,6 +3504,56 @@ func to_dict() / restore(d)              # 自己的状态，进 run.to_dict()["
 留在 `RunState` 上的是**骨架**（地图、旅程、体力、钱、棋盘、地上、随机流、节点事件、阶段、战斗账）
 加几样别处要在模块装上之前就用到的：`buff_defs` / `meta_buffs` / `active_buff_defs()` / `buff_context()`（开局那一刻算体力上限与开局钱，那时模块还没装）、
 信仰本身（`FaithState` / `FaithPower`：谁激活、几阶、多少信力）。行数：1359 → 962。
+
+#### 模块开关与暂停
+
+**开关速查 / Module switch reference**
+
+| ID | 中文 | English | 可局中暂停 / Can pause mid-run |
+|---|---|---|---|
+| `safe` | **撤离点托付**。托付的物品即使战败也能带回。 | **Extraction safekeeping**. Entrusted items return to base even on defeat. | 是 / Yes |
+| `node_storage` | **节点地面暂存**。重访时找回留在该点的物品，撤离时不会自动带出。 | **Ground storage by node**. Items stay at that node for later visits and do not leave with you. | 是 / Yes |
+| `crafting` | **局内合成**。按配方将两件物品合成一件，锻造另计。 | **In-run crafting**. Combine two items using a recipe. Forging is separate. | 是 / Yes |
+| `altar` | **神坛与赐福**。控制献祭、赐福和神坛处理的信仰效果，信仰选择另管。 | **Altars and blessings**. Controls offerings, blessings and altar-based perks. Faith selection is separate. | 是 / Yes |
+| `countdown` | **出征倒计时**。控制行动点耗尽判负和定时关闭撤离点，关闭后行动仍计步。 | **Run time limit**. Controls timeout defeat and timed exit closures. Actions still advance the clock when off. | 是 / Yes |
+| `growth` | **自然生长**。道具随行动点生长、扎根，战斗胜利加点见 honor。 | **Natural growth**. Items grow and take root as actions pass. Victory points use honor. | 是 / Yes |
+| `commission` | **局内委托**。记录本局委托进度，包括撤离点查验和交信。 | **Commission tracking**. Tracks commission progress, including inspections and letter deliveries at exits. | 是 / Yes |
+| `meal` | **出征前用餐**。每到一个未访问过的节点，食堂餐的饱腹度减一，局内吃道具见 food。 | **Pre-run canteen meal**. Canteen satiety drops on first visits to new nodes. For edible items, see food. | 是 / Yes |
+| `level` | **局内升级**。管理本局经验、升级选牌和祷告，局外科技另管。 | **In-run leveling**. Controls run XP, level-up card choices and prayers. Base research is separate. | 是 / Yes |
+| `hunters` | **猎手追击**。控制难度配置的猎手生成、移动和遭遇，普通敌人另管。 | **Hunter encounters**. Controls hunter spawns, movement and encounters for this difficulty. Regular enemies are separate. | 是 / Yes |
+| `erosion` | **地图侵蚀**。控制侵蚀扩散、预警和受侵蚀节点效果，出征时限见 countdown。 | **Map erosion**. Controls erosion spread, warnings and affected node effects. For the run limit, see countdown. | 是 / Yes |
+| `wear` | **战后耐久消耗**。暂停时参战供给品不扣使用次数，已消耗的次数不返还。 | **Post-battle wear**. Items used to supply a battle keep their remaining charges while paused. Spent charges stay spent. | 是 / Yes |
+| `honor` | **胜利军功**。暂停时胜利不再给军功牌加点，已有点数和阶级保留。 | **Victory honors**. Medals earn no points for victories while paused. Existing points and ranks remain. | 是 / Yes |
+| `belt` | **腰带随身技能**。暂停时不能发放或使用腰带技能，已存次数保留。 | **Belt skills**. Pausing blocks skill grants and use while preserving stored charges. | 是 / Yes |
+| `buff` | **地图增益**。暂停时地图增益失效且剩余步数冻结，局外加成另管。 | **Map buffs**. Pausing suspends map buffs and freezes their timers. Base bonuses are separate. | 是 / Yes |
+| `food` | **局内进食**。暂停时不能吃道具，已吃食物的效果暂停、剩余步数冻结。 | **Eating during a run**. Pausing blocks eating and suspends food effects without consuming their remaining action points. | 是 / Yes |
+
+**配置跟随 / Follow current settings**
+
+开局和“继续游戏”都读取当前 `GameSettings.module_switches`。设置文件由各存档位共用。键为表中 ID，值用 JSON 布尔值。省略或 `true` 按章节与难度清单启用，不会给普通难度额外生成猎手。设为 `false` 时，未安装的模块跳过初始化，已安装的模块保留数据并暂停。单个值类型不正确时按关闭处理。
+
+New and resumed runs use the current `module_switches` in the shared settings file. Omit a key or use `true` to follow the chapter and difficulty. Set it to `false` to skip a new module or freeze an existing one. Use booleans, not strings.
+
+在游戏关闭时，可以只修改 `user://settings.json` 中的这个字段，保留其他设置。例如暂停猎手和侵蚀，继续计算行动时限。
+
+```json
+"module_switches": {"hunters": false, "erosion": false, "countdown": true}
+```
+
+```gdscript
+# 保存到设置文件，同时切换当前局。返回 false 表示 ID 不受支持或设置保存失败。
+var ok := flow.set_module_enabled(&"hunters", false)
+print(flow.run.module_status(&"hunters"))
+flow.set_module_enabled(&"hunters", true)
+
+# 仅修改当前局。下次正式续玩重新读取共享设置。
+flow.run.set_module_enabled(&"wear", false)
+```
+
+- **使用范围**。在两次操作之间切换。直接批量修改 `flow.module_switches` 后用 `flow.save_settings()` 持久化，新配置在下次开局或续玩应用。主菜单、基地及地图暂停菜单的设置页仅在 `DevGate.on()` 时显示「模块开关」。每项常显中英文说明，分开显示配置和本局运行状态。点击后立即生效并自动保存到所有存档共用的设置，保存失败则回滚。Esc 先返回常规设置。配置控制可用性，已经完成的交易、扣费和物品阶级不会回滚。开局没有吃的食堂餐不会在中途启用时免费补发。
+- **暂停与恢复**。通过 `module(id)`、`of(run)` 或 `RunHooks` 取得当前可用能力。暂停期间返回空或默认值。存档、唯一物品检查和结算仍能访问保留的实例，已托付物品照常带回。猎手遭遇暂停时让出事件位置，仍在原地点时可以恢复，离开后按新位置重新判断。倒计时、侵蚀和猎手各自扣除暂停时长，不改共享时钟。
+- **读档**。`GameFlow.continue_run()` 将设置传给主档和备用档。显式空表表示恢复章节与难度默认配置。底层 `RunSave.from_text`、`RunState.from_dict` 未传 `current_switches` 时给工具和回放保留原快照语义。旧档缺少计时字段时按兼容默认值恢复。未知模块数据保留。查询 `module_status` 可见 configured、enabled、can_pause 和原因 disabled、not_installed、paused。
+- **扩展**。子类在 `install` 接信号和能力，信号处理、直接写入和效果入口须检查 `paused`。需要切换附加状态时实现 `pause_changed()`。用命名方法注册 hook，以便识别暂停的拥有者。测试至少覆盖同级模块继续运行、重复恢复只处理一次和存退往返。
 
 ### 7.5 一局的能力表 `RunHooks`（101 第 3 刀）
 

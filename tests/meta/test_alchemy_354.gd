@@ -28,7 +28,7 @@ static func run_content(t: TestCase) -> void:
 	var r := Alchemy.load_rules()
 	t.eq(r.id, AlchemyRules.ID, "规矩资产导出来了")
 	t.eq(r.loss, 0.4, "起始 40%")
-	var node := Commissions.node_with(Commissions.faction(r.faction), &"alchemy_loss")
+	var node := Commissions.node_of(Commissions.faction(r.faction), &"alchemy_loss")     # FACTION-05：75 另有一个 33% 的节点
 	t.eq([int(node.get("rep", -1)), float(node.get("value", 0.0))], [100, 0.25], "协会 100 声望：25%")
 	var bad := ImportReport.new()
 	ContentImporter.import_alchemy_rules({"id": "alchemy", "loss": 0.6}, ContentImporter.Context.new(), bad)
@@ -112,8 +112,10 @@ static func run_dissolve(t: TestCase) -> void:
 	t.eq(Alchemy.dissolve(m, [knife.uid]), {"count": 0, "dust": 0}, "只有锁着的刀：什么也不动")
 	t.eq(Alchemy.yield_of(5, 1, 0.4), 3, "一件 5 → 3")
 	t.eq(Alchemy.yield_of(3, 2, 0.4), 2, "两件合 3 → 1.8 取整 1，每件至少 1 → 2")
+	m.commissions.rep["society"] = 74
+	t.eq(Alchemy.loss(m), 0.4, "74：还是 40%")
 	m.commissions.rep["society"] = 99
-	t.eq(Alchemy.loss(m), 0.4, "99：还是 40%")
+	t.eq(Alchemy.loss(m), 0.33, "75 到 99：33%（FACTION-05）")
 	m.commissions.rep["society"] = 100
 	t.eq(Alchemy.loss(m), 0.25, "100（389 起不用先做完结案）：25%")
 	var w := T110._add(m, db, &"iron_ore")

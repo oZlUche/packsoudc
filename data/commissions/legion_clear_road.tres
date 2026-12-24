@@ -28,6 +28,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"legion_forge_token"])
 stages = Array[ExtResource("2_ri4ys")]([SubResource("Resource_dv7qd")])
+funds = 15
 client = "巡路队长"
 clients = {
 "en": "Patrol captain"

@@ -1,0 +1,20 @@
+{
+  "id": "gardener",
+  "order": 4,
+  "display_name": "园丁",
+  "display_names": {
+    "en": "Gardener"
+  },
+  "description": "每个节点首次成功搜索时，收获至少有一件可播种作物。出征请自备背包和装备。",
+  "descriptions": {
+    "en": "Your first successful search at each location yields at least one plantable crop. Bring your own bag and equipment."
+  },
+  "base_stats": {
+    "max_hp": 220,
+    "max_stamina": 110,
+    "regen_stamina": 8
+  },
+  "vitality_max": 6,
+  "own_gear": true,
+  "weight_capacity": 52
+}

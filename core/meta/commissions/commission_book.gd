@@ -31,6 +31,8 @@ var grants: Dictionary = {}
 ## 342 B2：这份进度从新档开始（建档时设，[method GameFlow.new_meta]）—— 只有它，教程走完后铁匠铺、科技、集市才要剧情开放；
 ## 老档、测试直接建的局外都是假：设施一直开着
 var gated := false
+## PACE-01：还没到露面那一趟的委托 id（[method Pace.sync] 给，不进存档）
+var unopened: Array = []
 ## 342 B2 告示栏（[NoticeBoard]）：纸条 id → 纸条（阵营、目标、件数、档、酬金、还剩几局）
 var notes: Dictionary = {}
 ## 钉位：每格一张没接的纸条 id，空串 = 空着
@@ -45,8 +47,19 @@ var arrived: Dictionary = {}
 var formal_extractions := 0
 ## 报告 389 第七节：领过几份赠礼，阵营 id → 份数（老档没有 = 0：已有的声望照算，进来就能补领）
 var gifts_claimed: Dictionary = {}
+## GIFT-01：换新回礼表那一刻各方的声望，阵营 id → 声望。那之前攒下的份数仍按旧表给（[FactionGifts]）；新档空着
+var gifts_old: Dictionary = {}
+## GIFT-01：新表已经定好的每一份，阵营 id → [{"row", "funds", "got": {道具 id: 件数}, "open": 当时能发的行}]，按攒到的先后
+var gifts_drawn: Dictionary = {}
 ## 报告 389：刚跨过、还没通知玩家的节点 [{"faction", "node"}]，先到的在前（营地里一条一条亮出来）
 var node_news: Array[Dictionary] = []
+## FACTION-01：试用过专精的阵营 id → true（确认出征才记；没用过不写进存档）
+var trials: Dictionary = {}
+## FACTION-01：上一局带的专精 {"faction", "pick"}，出征页默认沿用（没带过不写进存档）
+var last_specialty: Dictionary = {}
+
+## FACTION-03：声望福利的状态（[LogisticsDeals]：回营几次、哪一次用掉了拼单、哪一轮改过运输单）。空的不写进存档
+var perks: Dictionary = {}
 
 
 func _init() -> void:
@@ -107,12 +120,12 @@ func add_receipt(row: Dictionary) -> void:
 
 
 func is_empty() -> bool:
-	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty()
+	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty() and gifts_drawn.is_empty() and perks.is_empty()
 
 
 ## 存档：字典的键排好序（同一份状态逐字节相同）
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"rep": _sorted(rep),
 		"signed": _sorted(signed),
 		"entries": _sorted(entries),
@@ -129,7 +142,16 @@ func to_dict() -> Dictionary:
 		"formal_extractions": formal_extractions,
 		"node_news": node_news.duplicate(true),
 		"gifts_claimed": _sorted(gifts_claimed),
+		"gifts_old": _sorted(gifts_old),
+		"gifts_drawn": _sorted(gifts_drawn),
 	}
+	if not perks.is_empty():
+		out["perks"] = _sorted(perks)
+	if not trials.is_empty():
+		out["trials"] = _sorted(trials)
+	if not last_specialty.is_empty():
+		out["last_specialty"] = last_specialty.duplicate()
+	return out
 
 
 static func _sorted(d: Dictionary) -> Dictionary:
@@ -148,6 +170,12 @@ static func from_dict(d: Variant) -> CommissionBook:
 	var src := d as Dictionary
 	for k in src.get("rep", {}):
 		b.rep[String(k)] = maxi(0, int(src["rep"][k]))
+	for k in src.get("trials", {}):
+		if bool(src["trials"][k]):
+			b.trials[String(k)] = true
+	var last: Variant = src.get("last_specialty", {})
+	if last is Dictionary and String(last.get("faction", "")) != "":
+		b.last_specialty = {"faction": String(last["faction"]), "pick": String(last.get("pick", ""))}
 	for k in src.get("signed", {}):
 		if bool(src["signed"][k]):
 			b.signed[String(k)] = true
@@ -196,5 +224,22 @@ static func from_dict(d: Variant) -> CommissionBook:
 	if src.get("gifts_claimed", null) is Dictionary:     # 389 第七节：老档没有 = 都没领
 		for k in src["gifts_claimed"]:
 			b.gifts_claimed[String(k)] = maxi(0, int(src["gifts_claimed"][k]))
+	if src.get("gifts_old", null) is Dictionary:
+		for k in src["gifts_old"]:
+			b.gifts_old[String(k)] = maxi(0, int(src["gifts_old"][k]))
+	else:     # GIFT-01：换表前的档 —— 以现在的声望划界
+		b.gifts_old = b.rep.duplicate()
+	if src.get("gifts_drawn", null) is Dictionary:
+		for k in src["gifts_drawn"]:
+			var plan: Array = []
+			for g in src["gifts_drawn"][k] if src["gifts_drawn"][k] is Array else []:
+				if g is Dictionary and g.get("got", null) is Dictionary:
+					var got := {}
+					for id in g["got"]:
+						got[String(id)] = maxi(1, int(g["got"][id]))
+					plan.append({"row": String(g.get("row", "")), "funds": maxi(0, int(g.get("funds", 0))), "got": got, "open": (g.get("open", []) as Array).map(func(x: Variant) -> String: return String(x))})
+			b.gifts_drawn[String(k)] = plan
+	if src.get("perks", null) is Dictionary:
+		b.perks = MapGraph.normalize(src["perks"])
 	Commissions.active = b
 	return b

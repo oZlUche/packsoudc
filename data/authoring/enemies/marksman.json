@@ -9,8 +9,9 @@
     "ranged"
   ],
   "base_stats": {
-    "max_hp": 100
+    "max_hp": 75
   },
+  "damage_scale": 0.74,
   "item_tags": [
     "ranged",
     "ammo",

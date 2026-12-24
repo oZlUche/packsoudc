@@ -1,0 +1,27 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_resume.gd」的套件：1 个
+fail=false before=[26, true, 3, -1, 1, {  }] after=[26, false, 3, 26, 2, { "req": "esc:1:1", "act": "free", "pct": 100, "roll": -1, "outcome": "stay", "node": 26, "enc": 1 }]
+resume=[26, false, 3, 26, 2, { "req": "esc:1:1", "act": "free", "pct": 100, "roll": -1, "outcome": "stay", "node": 26, "enc": 1 }] map=true pre=false
+retry { "ok": true, "why": "", "act": "free", "outcome": "stay", "pct": 100, "roll": -1, "replay": true }
+fail=true before=[26, true, 3, -1, 1, {  }] after=[26, false, 3, 26, 2, { "req": "esc:1:1", "act": "free", "pct": 100, "roll": -1, "outcome": "stay", "node": 26, "enc": 1 }]
+resume=[26, true, 3, -1, 1, {  }] map=false pre=true
+retry after resume={ "ok": true, "why": "", "act": "free", "outcome": "stay", "pct": 100, "roll": -1, "replay": false } live=[26, false, 3, 26, 2, { "req": "esc:1:1", "act": "free", "pct": 100, "roll": -1, "outcome": "stay", "node": 26, "enc": 1 }]
+最慢套件（仅计方法执行时间）
+  9064.1 ms  13 项  res://tests/ui/test_review_resume.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  13 项断言，1 个套件，耗时 9944 ms
+======================================================
+WARNING: 11380 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5603 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 146 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 100 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

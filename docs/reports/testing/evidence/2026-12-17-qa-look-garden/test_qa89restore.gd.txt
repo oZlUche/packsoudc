@@ -1,0 +1,37 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_45_garden_meal.gd")
+static func run_restore(t:TestCase):
+	t.begin("paired absent paired")
+	var present=Mod45Keys.present36()
+	var path="res://handover.json"
+	if not FileAccess.file_exists(path):
+		var cfg=H._cfg([Mod45Keys.SOUP,Mod45Keys.SEED,Mod21Keys.TASTE])
+		var p=H._n4(["06S1","06P2","06P4"],cfg)
+		var rec=Mod45Meal.fresh_rec()
+		var first=Mod45Meal.fight(p,cfg,rec,{"id":"sent"})
+		t.eq(first.why,"","plain")
+		print("initial=",cfg.off_keys())
+		t.check(not cfg.on(Mod45Keys.SOUP) and not cfg.on(Mod45Keys.SEED),"initial")
+		var file=FileAccess.open("user://out.json",FileAccess.WRITE)
+		file.store_string(JSON.stringify(Mod45Run.save(p,cfg,rec)))
+		file.close()
+		return
+	var a=Mod45Run.restore(JSON.parse_string(FileAccess.get_file_as_string(path)))
+	for i in 2:a=Mod45Run.round_trip(a[0],a[1],a[2])
+	var p=a[0]
+	var c=a[1]
+	var rec=a[2]
+	var before=H._snap(p)
+	var re=Mod45Meal.fight(p,c,rec,{"id":"sent"})
+	print("present=",present," off=",c.off_keys()," replay=",re.replay," why=",re.why," look=",Mod45Meal.look(p,c,5,6).why)
+	t.eq(before,H._snap(p),"stable")
+	t.check(not c.on(Mod21Keys.TASTE),"taste")
+	t.check(re.replay,"prior result")
+	if present:
+		t.check(not c.on(Mod45Keys.SOUP),"soup remains off")
+		t.check(not c.on(Mod45Keys.SEED),"seed remains off")
+		t.eq(Mod45Meal.look(p,c,5,6).why,"soup_off","preview")
+	else:
+		var file=FileAccess.open("user://out.json",FileAccess.WRITE)
+		file.store_string(JSON.stringify(Mod45Run.save(p,c,rec)))
+		file.close()

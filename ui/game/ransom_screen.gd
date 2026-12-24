@@ -1,5 +1,5 @@
 ## 求饶（256，安德烈乌斯）：打输了 / 逃跑失败、对方开了价，回放之后弹这一屏 —— 一整块天平舞台（[BalanceScale]，作者 15:49 定稿四层图）
-## 浮在压暗的底屏上：左盘上方一块托盘（小棋盘，有框有格），把包里的东西拖上来，每件按局内出售价算重量；石台左边一只金币步进件（±10）。
+## 浮在压暗的底屏上：左盘上方一块托盘（小棋盘，有框有格），把包里的东西拖上来，每件按局内出售价算重量；石台左边一只金币步进件（±10，最后一步只补差的）。
 ## 右盘是开价（打赢对方的钱 × 倍数），梁上的差额牌写还差多少。左 ≥ 右「成交」才亮：钱从钱包出、托盘上的东西归对方、不扣体力；
 ## 「不求饶」= 照常扣体力（归零就战败）。关窗（Esc）也是不求饶，托盘上的东西先回包里。舞台右边是自己的背包（和商店一样）
 extends GameScreen
@@ -21,17 +21,25 @@ var _scale: BalanceScale = null
 var _coins: StoneStepper = null
 var _pay_btn: Button = null
 var _inv: InventoryPanelScript = null
+## P07-L1-04：无信的安德烈乌斯持谈判 / 讨个价时的那一栏（没有 = null）、讨个价开没开
+var _deal: VBoxContainer = null
+var _deal_lines: VBoxContainer = null
+var _haggle_btn: Button = null
+var _haggle_line: Label = null
+var haggle_on := false
 
 
 func open(payload: Dictionary) -> void:
 	_price = int(payload.get("price", flow.run.events.pending_ransom.get("price", 0)))
-	_shade(SHADE)
+	_shade_below_bar(SHADE)
 	var center := _full_center()
 	center.offset_top = HudHost.bar_height_in(get_tree()) if is_inside_tree() else 0.0     # 在顶端栏下面居中
 	add_child(center)
 	var row := _hbox(24)
 	center.add_child(row)
 
+	if P07FaithlessRun.in_play(flow.run):
+		row.add_child(_deal_panel())     # P07-L1-04：天平左边列原报价、托盘、多抵、偷袭和还需补的
 	_scale = BalanceScale.new()
 	_scale.right = _price
 	row.add_child(_scale)
@@ -57,7 +65,7 @@ func open(payload: Dictionary) -> void:
 	var room := _scale.tray_slot.size - Vector2(sb.content_margin_left + sb.content_margin_right, sb.content_margin_top + sb.content_margin_bottom)
 	_tray_view.cell_px = floorf(minf(room.x / TRAY_SIZE.x, room.y / TRAY_SIZE.y))
 	# 石台：金币步进件（左边那块凹槽里）、成交 / 不求饶两把平石键
-	_coins = StoneStepper.new(func() -> void: set_coins(coins - COIN_STEP), func() -> void: set_coins(coins + COIN_STEP))
+	_coins = StoneStepper.new(func() -> void: set_coins(coins - COIN_STEP), func() -> void: set_coins(coins + mini(COIN_STEP, short_of())))
 	_coins.tooltip_text = UiText.t("ransom.coins_tip")
 	_place(_coins, "stepper", true)
 	_pay_btn = StoneChip.make(UiText.t("ransom.pay"), func(): pay())     # 平的石键（作者 10-21：小功能键不要立体）
@@ -78,7 +86,7 @@ func open(payload: Dictionary) -> void:
 		if why != "":
 			say(why)
 		return why == ""
-	_tray.changed.connect(_refresh)
+	_tray.changed.connect(_fit_coins)
 	flow.run.wallet.changed.connect(func(_b: int, _d: int, _r: StringName): _refresh())
 	_refresh()
 
@@ -105,6 +113,11 @@ func _place(c: Control, slot: String, fill: bool) -> void:
 func set_coins(n: int) -> void:
 	coins = clampi(n, 0, flow.run.wallet.balance)
 	_refresh()
+
+
+## 还差多少才够价（谈判、讨个价抵掉的算在内）；够了 = 0
+func short_of() -> int:
+	return maxi(0, _price - weight() - int(deal_quote().get("credit", 0)))
 
 
 ## 左盘一共多重（金币 + 托盘上的道具）
@@ -145,8 +158,10 @@ func take_back(uid: int) -> bool:
 ## 成交：够了才成；托盘上的东西归对方（随托盘一起丢掉）。返回空串 = 成交，否则是原因（告示里也说一句）
 func pay() -> String:
 	var given := _tray.items().duplicate()
-	var why := flow.pay_ransom(coins, given)
+	var q := deal_quote()
+	var why := flow.pay_ransom(coins, given, P07FaithlessRun.stamp(q) if not q.is_empty() else {})
 	if why != "":
+		_refresh()     # P07-L1-04：天平有变先刷新，玩家再确认一次
 		say(why)
 		return why
 	for inst in given:
@@ -181,16 +196,106 @@ func pay_button() -> Button:
 
 func drag_layer() -> DragLayer:
 	return _drag
+
+
+## P07-L1-04：天平此刻的算法（没持牌 / 不在无信 = {}）
+func deal_quote() -> Dictionary:
+	if _deal == null or not P07FaithlessRun.in_play(flow.run):
+		return {}
+	return P07FaithlessRun.quote(flow.run, _tray.items(), haggle_on)
+
+
+## P07-L1-04：开 / 关讨个价。开不了返回原因（只在说明行写，不弹告示）
+func set_haggle(on: bool) -> String:
+	var why := P07FaithlessRun.haggle_why(flow.run, _tray.items()) if on else ""
+	haggle_on = on and why == ""
+	_fit_coins()
+	return why
+
+
+func toggle_haggle() -> void:
+	set_haggle(not haggle_on)
+
+
+func deal_panel() -> Control:
+	return _deal
+
+
+func haggle_button() -> Button:
+	return _haggle_btn
 #endregion
+
+
+## P07-L1-04：浅石小格上的一栏：标题、几行账、讨个价的键与说明
+func _deal_panel() -> Control:
+	var p := PanelContainer.new()
+	p.name = "FaithlessDeal"
+	p.theme_type_variation = UiTheme.PANEL_HUD_WELL
+	UiTheme.apply_tone(p, UiTheme.PANEL_HUD_WELL)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.custom_minimum_size.x = 280
+	_deal = UiTheme.vbox(8)
+	p.add_child(_deal)
+	var head := UiTheme.make_label(P07FaithlessRun.tx("d_head"), 18, UiTheme.INK)
+	head.name = "DealHead"
+	_deal.add_child(head)
+	_deal_lines = UiTheme.vbox(4)
+	_deal_lines.name = "DealLines"
+	_deal.add_child(_deal_lines)
+	if P07FaithlessRun.holds(flow.run, P07FaithlessRun.HAGGLE):
+		_haggle_btn = StoneChip.make(P07FaithlessRun.tx("k_haggle"), func(): toggle_haggle())
+		_haggle_btn.name = "HaggleKey"
+		_deal.add_child(_haggle_btn)
+		_haggle_line = UiTheme.make_label("", 14, UiTheme.INK_SOFT)
+		_haggle_line.name = "HaggleLine"
+		_haggle_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_haggle_line.custom_minimum_size.x = 260
+		_deal.add_child(_haggle_line)
+	return p
+
+
+func _refresh_deal(q: Dictionary) -> void:
+	if _deal == null:
+		return
+	var given := _tray.items()
+	for c in _deal_lines.get_children():
+		_deal_lines.remove_child(c)
+		c.queue_free()
+	var i := 0
+	for line in P07FaithlessRun.lines(flow.run, q, given):
+		var l := UiTheme.make_label(line, 15, UiTheme.INK)
+		l.name = "DealLine%d" % i
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 260
+		_deal_lines.add_child(l)
+		i += 1
+	if _haggle_btn != null:
+		var why := P07FaithlessRun.haggle_why(flow.run, given)
+		_haggle_btn.set_pressed_no_signal(haggle_on)
+		_haggle_btn.text = P07FaithlessRun.tx("k_haggle_off" if haggle_on else "k_haggle")
+		_haggle_btn.disabled = not haggle_on and why != ""
+		_haggle_line.text = P07FaithlessRun.haggle_line(flow.run, given)
+
+
+## 换了托盘上的东西或讨了价：金币放多了的退回来，不多付
+func _fit_coins() -> void:
+	if haggle_on and P07FaithlessRun.haggle_why(flow.run, _tray.items()) != "":
+		haggle_on = false     # 换了物、讨价不再省钱：自动关，先关再算差额
+	coins -= clampi(weight() + int(deal_quote().get("credit", 0)) - _price, 0, coins)
+	_refresh()
 
 
 func _refresh() -> void:
 	if _scale == null:
 		return
 	coins = clampi(coins, 0, flow.run.wallet.balance)
+	if haggle_on and P07FaithlessRun.haggle_why(flow.run, _tray.items()) != "":
+		haggle_on = false     # P07-L1-04：换了物、讨价不再省钱：自动关，不自己再开
+	var q := deal_quote()
+	_refresh_deal(q)
 	_scale.coins = coins
-	_scale.left = weight()
+	_scale.left = weight() + int(q.get("credit", 0))
 	_coins.set_text(str(coins))
 	_coins.minus.disabled = coins <= 0
-	_coins.plus.disabled = coins >= flow.run.wallet.balance
+	_coins.plus.disabled = coins >= flow.run.wallet.balance or _scale.left >= _price
 	_pay_btn.disabled = _scale.left < _price

@@ -1,0 +1,41 @@
+extends SceneTree
+const F=preload("res://core/run/mod_58/mod58_fight.gd")
+const H=preload("res://tests/run/test_mod_54_scurry_growth.gd")
+const C=preload("res://core/run/faith/p07_action_ledger_cards.gd")
+func _initialize():
+	var on=Mod58Config.from({})
+	var full=Mod58Keys.has34()
+	var file=ProjectSettings.globalize_path("res://../transfer.json")
+	var cases=[]
+	var failures=0
+	if not full:
+		var state=F.open("s","t",on).state
+		state=F.offer(state,on,"up0").state
+		state=F.pick(state,on,"up0","momentum","p0").state
+		for v in [[{},{},7],[{"dodge.lean":false},{},4],[{"dodge.lean":"bad"},{},4],[{},{"dodge.lean":false},4],[{"dodge.lean":false},{"dodge.lean":true},4]]:
+			var c=Mod58Config.from(v[0],v[1])
+			var a=Mod58Run.round_trip(state,c)
+			a=Mod58Run.round_trip(a[0],a[1])
+			cases.append([Mod58Run.save(a[0],a[1]),v[2]])
+		var f=FileAccess.open(file,FileAccess.WRITE)
+		f.store_string(JSON.stringify(cases))
+		f.close()
+		var cap=H._held(3)
+		var off=Mod54Growth.offer(cap,on.c54,"next")
+		print("scurry=",off.res.scurry_preview," offered=",off.res.offer.has("scurry")," zh=",C.preview_text(cap.ledger,"scurry")," en=",C.preview_text(cap.ledger,"scurry","en"))
+	else:cases=JSON.parse_string(FileAccess.get_file_as_string(file))
+	for v in cases:
+		var a=Mod58Run.restore(v[0])
+		var s=a[0]
+		var cfg=a[1]
+		var bf=F.begin(s,cfg,"F",F.ticket(s,cfg,true,"feint"),true)
+		var b=F.begin(s,cfg,"F",F.ticket(s,cfg,true,"plain"),true,{"stamina":4,"stamina_max":10,"light":1})
+		var ev={"side":"foe","id":"evt","t":30,"kind":"hit","segments":1,"loss":6,"roll":0}
+		var r=F.send(b.state,"F",ev)
+		var re=F.send(r.state,"F",ev)
+		var st=re.state.s54.fights.F.state.stamina
+		print("core_same=",re.state.s54.fights.F.state==r.state.s54.fights.F.state," rows_same=",re.state.rows==r.state.rows," draws=",re.res.draws," inner_rows=",r.state.s54.fights.F.rows.size(),"->",re.state.s54.fights.F.rows.size())
+		print("full=",full," raw=",cfg.raw," dev=",cfg.dev," held=",F.lean_held(s)," feint=",bf.why," lean=",cfg.lean_on()," stamina=",st," expected=",v[1]," replay=",re.res.replay," same=",re.state==r.state)
+		if st!=int(v[1]) or F.lean_held(s)!=1 or not re.res.replay or re.state.s54.fights.F.state!=r.state.s54.fights.F.state or re.state.rows!=r.state.rows or re.res.draws!=0 or (not full and bf.why!=Mod58Keys.WHY_NO34):failures+=1
+	print("failures=",failures)
+	quit(1 if failures else 0)

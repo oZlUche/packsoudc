@@ -1,0 +1,119 @@
+
+test_q115_magus exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q115_magus」的套件：2 个
+RULE [[100000, &"warn", 0], [110000, &"open", 0], [110000, &"hit", 30000], [210000, &"warn", 0], [220000, &"open", 0], [220000, &"hit", 30000]]
+sign zh grand_magus [1] done=-1 stage=1 lines=["核心迹象：逐盏熄灭的灯"] ready=true coach=false
+LAMP 8 reason= start=1 core=0
+GEAR [&"bag_leather", &"bag_leather", &"bag_leather", &"belt_potion", &"antler", &"salve", &"bag_leather", &"bonesplit_claw", &"poison_vial", &"flint", &"bandage", &"clay_bowls", &"rope_coil", &"bone_great_axe"]
+PATH rush [1, 8, 15, 16, 22, 0] clock=6 大魔导师：法杖首枚晶石为冰霜 · 每 10 次付费攻击预告，1 秒后镜幕使下一次非真实直击减半。首幕 2 秒，第二幕 2 秒。
+大魔导杖依次发动：冰霜魔晶核 → 冰霜 · 清明魔晶石 → 物理 · 闪电晶石 → 雷电
+M 275000 { "effect": "magus_mirror", "phase": "warn", "due": 285000, "window": 1, "source_side": 0, "weapon": 62, "fire_seq": 502, "before": 0, "after": 0, "actual": 0 }
+M 285000 { "effect": "magus_mirror", "phase": "open", "due": 305000, "window": 1 }
+comparison 301400 258000
+M 301400 { "effect": "magus_mirror", "phase": "hit", "due": -1, "window": 1, "source_side": 0, "weapon": 62, "fire_seq": 554, "before": 430000, "after": 215000, "actual": 258000 }
+DOT 110000
+WIN 0 358600
+END rush 258000 extracted
+sign zh grand_magus [1] done=-1 stage=1 lines=["核心迹象：逐盏熄灭的灯"] ready=true coach=false
+LAMP 8 reason= start=1 core=0
+HERE [1, 8] clock=1 sign=2 intel={  } dest=true marker={ "id": 8, "used": false, "label": "失明灯架" }
+GEAR [&"bag_leather", &"bag_leather", &"bag_leather", &"belt_potion", &"antler", &"salve", &"bag_leather", &"bonesplit_claw", &"poison_vial", &"flint", &"bandage", &"clay_bowls", &"rope_coil", &"longsword"]
+PATH defend [1, 8, 15, 16, 22, 0] clock=6 大魔导师：法杖首枚晶石为冰霜 · 每 10 次付费攻击预告，1 秒后镜幕使下一次非真实直击减半。首幕 2 秒，第二幕 2 秒。
+大魔导杖依次发动：冰霜魔晶核 → 冰霜 · 清明魔晶石 → 物理 · 闪电晶石 → 雷电
+M 188800 { "effect": "magus_mirror", "phase": "warn", "due": 198800, "window": 1, "source_side": 0, "weapon": 62, "fire_seq": 332, "before": 0, "after": 0, "actual": 0 }
+M 198800 { "effect": "magus_mirror", "phase": "open", "due": 218800, "window": 1 }
+comparison 208000 95000
+M 208000 { "effect": "magus_mirror", "phase": "hit", "due": -1, "window": 1, "source_side": 0, "weapon": 62, "fire_seq": 374, "before": 190000, "after": 95000, "actual": 95000 }
+M 395200 { "effect": "magus_mirror", "phase": "warn", "due": 405200, "window": 2, "source_side": 0, "weapon": 62, "fire_seq": 747, "before": 0, "after": 0, "actual": 0 }
+M 405200 { "effect": "magus_mirror", "phase": "open", "due": 425200, "window": 2 }
+M 414400 { "effect": "magus_mirror", "phase": "hit", "due": -1, "window": 2, "source_side": 0, "weapon": 62, "fire_seq": 791, "before": 190000, "after": 95000, "actual": 152000 }
+DOT 1286000
+WIN 0 420000
+END defend 95000 extracted
+sign zh grand_magus [1] done=-1 stage=1 lines=["核心迹象：逐盏熄灭的灯"] ready=true coach=false
+LAMP 8 reason= start=1 core=0
+HERE [1, 8] clock=1 sign=2 intel={  } dest=true marker={ "id": 8, "used": false, "label": "失明灯架" }
+GEAR [&"bag_leather", &"bag_leather", &"bag_leather", &"belt_potion", &"antler", &"salve", &"bag_leather", &"bonesplit_claw", &"poison_vial", &"flint", &"bandage", &"clay_bowls", &"rope_coil", &"longsword"]
+PATH unlatch [1, 8, 15, 16, 22, 0] clock=6 大魔导师：法杖首枚晶石为冰霜 · 每 10 次付费攻击预告，1 秒后镜幕使下一次非真实直击减半。首幕 0.5 秒，第二幕 2 秒。
+大魔导杖依次发动：冰霜魔晶核 → 冰霜 · 清明魔晶石 → 物理 · 闪电晶石 → 雷电
+M 188800 { "effect": "magus_mirror", "phase": "warn", "due": 198800, "window": 1, "source_side": 0, "weapon": 62, "fire_seq": 332, "before": 0, "after": 0, "actual": 0 }
+M 198800 { "effect": "magus_mirror", "phase": "open", "due": 203800, "window": 1 }
+M 203800 { "effect": "magus_mirror", "phase": "miss", "due": -1, "window": 1 }
+comparison 208000 190000
+M 376000 { "effect": "magus_mirror", "phase": "warn", "due": 386000, "window": 2, "source_side": 0, "weapon": 62, "fire_seq": 709, "before": 0, "after": 0, "actual": 0 }
+M 386000 { "effect": "magus_mirror", "phase": "open", "due": 406000, "window": 2 }
+M 395200 { "effect": "magus_mirror", "phase": "hit", "due": -1, "window": 2, "source_side": 0, "weapon": 62, "fire_seq": 750, "before": 190000, "after": 95000, "actual": 133000 }
+DOT 1258000
+WIN 0 414400
+END unlatch 190000 extracted
+最慢套件（仅计方法执行时间）
+  13591.2 ms  99 项  res://tests/ui/test_q115_magus.gd
+  77.8 ms  25 项  res://tests/battle/test_q115_magus_rules.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  124 项断言，2 个套件，耗时 15458 ms
+======================================================
+
+test_q115_clock_vent exit=0
+WARNING: ClockVentStation: 读档排汽记录非法，已剔除伪造字段
+WARNING: ClockVentStation: 读档排汽记录非法，已剔除伪造字段
+跳过 0，未覆盖 0
+通过  143 项断言，1 个套件，耗时 17100 ms
+
+test_q115_guardian exit=0
+WARNING: GuardianRack: 读档铆钉架记录非法，已剔除伪造字段
+跳过 0，未覆盖 0
+通过  144 项断言，3 个套件，耗时 27912 ms
+
+test_q115_hourglass_station exit=0
+WARNING: HourglassStation: 读档校时记录非法，已剔除伪造字段
+WARNING: HourglassStation: 读档校时记录非法，已剔除伪造字段
+WARNING: HourglassStation: 读档校时记录非法，已剔除伪造字段
+WARNING: HourglassStation: 读档校时记录非法，已剔除伪造字段
+WARNING: HourglassStation: 读档校时记录非法，已剔除伪造字段
+跳过 0，未覆盖 0
+通过  503 项断言，3 个套件，耗时 17795 ms
+
+test_q30 exit=0
+WARNING: RuinsCore: 核心守卫无合法可分护甲配装（no_legal_armored_loadout），保留原配装
+WARNING: RuinsCore: 核心守卫无合法可分护甲配装（no_legal_armored_loadout），保留原配装
+WARNING: RuinsCore: 核心守卫无合法可分护甲配装（no_legal_armored_loadout），保留原配装
+WARNING: RuinsCore: 核心守卫无合法可分护甲配装（no_legal_armored_loadout），保留原配装
+跳过 0，未覆盖 0
+通过  603 项断言，5 个套件，耗时 44616 ms
+
+test_q31 exit=0
+WARNING: RuinsCore: 核心守卫无合法可分护甲配装（no_legal_armored_loadout），保留原配装
+WARNING: MetaState.absorb: run-1a29c0a0907-e36a07dc 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29c0a13d6-d6136b9c 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29c0a1ca8-c0388907 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29c0a2b91-94a3fd97 已经结算过，不再发
+跳过 0，未覆盖 0
+通过  473 项断言，4 个套件，耗时 37675 ms
+WARNING: 52209 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4805 resources still in use at exit (run with --verbose for details).
+
+test_damage_pipeline exit=0
+WARNING: DamageTypes: 未登记的伤害类型 'typo_here'，按常规结算
+WARNING: BattleContext: 伤害结算嵌套超过 4 层，本层不再派发受伤前效果
+WARNING: BattleContext: 伤害结算嵌套超过 4 层，本层不再派发受伤前效果
+跳过 0，未覆盖 0
+通过  68 项断言，1 个套件，耗时 290 ms
+
+test_p04_call exit=0
+跳过 0，未覆盖 0
+通过  189 项断言，2 个套件，耗时 3731 ms
+
+test_effect_system exit=0
+WARNING: BattleContext: 单帧连锁派发超过 1 条，已截断
+跳过 0，未覆盖 0
+通过  161 项断言，1 个套件，耗时 1081 ms
+
+test_battle_trace exit=0
+跳过 0，未覆盖 0
+通过  79 项断言，1 个套件，耗时 11640 ms
+WARNING: 9044 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3766 resources still in use at exit (run with --verbose for details).

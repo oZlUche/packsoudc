@@ -56,8 +56,22 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "开战", "state": ctx.snapshot()})
 		ctx.trace.next_snapshot = ctx.now + BattleTrace.SNAPSHOT_EVERY
 
+	for rt in ctx.sides:
+		Charms.hold(ctx, rt)     # CHARM-01：静字符、封字符
 	ctx.emit(BattleEvent.BATTLE_START, -1, {})
 	ctx.drain()
+	for rt in ctx.sides:     # MAP04-C：巨像开战称包，战记先写这一笔
+		var weighed: CombatantRuntime = rt as CombatantRuntime
+		if weighed.colossus_load >= 0:
+			ctx.emit(BattleEvent.EFFECT_RESOLVED, weighed.side, {"effect": String(ColossusWeigh.EFFECT), "levels": weighed.colossus_load, "armor": ColossusWeigh.bonus(weighed.colossus_load)})
+		RuleBreakers.opening(ctx, weighed)     # UNIQUE-01 逆秤
+		Charms.announce(ctx, weighed)     # CHARM-01
+	ctx.drain()
+	for side in ctx.sides:
+		if _both_alive(ctx):
+			if (side as CombatantRuntime).role != null:
+				(side as CombatantRuntime).role.entered(ctx, side)     # 478
+			ctx.drain()
 
 	while _both_alive(ctx) and ctx.now < limit:
 		var next := _next_instant(ctx)
@@ -77,10 +91,16 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	for rt in ctx.sides:
 		(rt as CombatantRuntime).settle_regen(ctx.now)
 	result.winner = _winner(ctx, pre_hp)
+	for rt in ctx.sides:
+		if RuleBreakers.settle_borrowed(ctx, rt, result.winner) and (rt as CombatantRuntime).side == 0:
+			result.borrowed = true
 	result.duration = ctx.now
 	result.log = ctx.log
 	result.buffs = ctx.seen_buffs
 	result.final = ctx.snapshot()
+	var player_rt := ctx.sides[0] as CombatantRuntime
+	result.fired = player_rt.fired.duplicate()
+	result.role = player_rt.role
 	if ctx.trace != null:
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "结束", "state": result.final, "winner": result.winner})
 	ctx.emit(BattleEvent.BATTLE_END, -1, {"winner": result.winner})
@@ -94,10 +114,36 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var sys := _next_system_instant(ctx)
 	if sys >= 0 and (best < 0 or sys < best):
 		best = sys
+	for one in ctx.sides:
+		var role_due := (one as CombatantRuntime).role.next_due(ctx, one) if (one as CombatantRuntime).role != null else -1
+		if role_due >= 0 and (best < 0 or role_due < best):
+			best = role_due
+		var star_due := (one as CombatantRuntime).stars.next_due() if (one as CombatantRuntime).stars != null else -1     # STAR-SMALL-01 细流
+		if star_due >= 0 and (best < 0 or star_due < best):
+			best = star_due
+	var back_due := WeaponHabits.next_due(ctx)     # WEAPON-01
+	if back_due >= 0 and (best < 0 or back_due < best):
+		best = back_due
+	var thunder_due := ThunderFall.next_due(ctx)
+	if thunder_due >= 0 and (best < 0 or thunder_due < best):
+		best = thunder_due
+	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), Throws.next_due(ctx), FoeTrick.next_due(ctx), BranchSnare.next_due(ctx), HiveSwarm.next_due(ctx), Terrain.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02、MAP06-D
+		if elite_due >= 0 and (best < 0 or elite_due < best):
+			best = elite_due
 	for rt in ctx.sides:
-		var expiry := (rt as CombatantRuntime).next_expiry()
+		var owner: CombatantRuntime = rt as CombatantRuntime
+		var expiry: int = owner.next_expiry()
 		if expiry >= 0 and (best < 0 or expiry < best):
 			best = expiry
+		if owner.mirror != null and owner.mirror.due >= 0 and (best < 0 or owner.mirror.due < best):
+			best = owner.mirror.due
+		var reserve_due: int = owner.next_guardian_reserve()
+		if reserve_due >= 0 and (best < 0 or reserve_due < best):
+			best = reserve_due
+		if owner.revive != null and owner.revive.due >= 0 and (best < 0 or owner.revive.due < best):
+			best = owner.revive.due     # MAP04-C：母体蓄力 / 蓄满
+		if owner.frost != null and owner.frost.due >= 0 and (best < 0 or owner.frost.due < best):
+			best = owner.frost.due     # MAP05-D：霜冠的冷风
 	return best
 
 
@@ -107,6 +153,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 ## 一个正好在此刻到期的增益不应该再为这一刻的出手加成 —— 否则「buff 还剩 0 秒」
 ## 这种边界会变成玩家无法预期的运气。
 static func _resolve_instant(ctx: BattleContext) -> void:
+	for side in ctx.sides:
+		if side.mirror != null:
+			side.mirror.advance(ctx,side.side)
 	# 回复先补：这一段时间里 buff 还在，速率就该按它算。
 	# 放到到期之后补，等于让最后这一段用上了 buff 消失后的速率。
 	for rt in ctx.sides:
@@ -130,12 +179,63 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 				))
 	ctx.drain()
 
+	# Q115：同刻原有系统与到期结算之后、任何出手之前结算预留补甲。
+	for rt in ctx.sides:
+		var reserve_owner: CombatantRuntime = rt as CombatantRuntime
+		var reserve_due: int = reserve_owner.next_guardian_reserve()
+		if reserve_due >= 0 and reserve_due <= ctx.now and _both_alive(ctx):
+			reserve_owner.settle_guardian_reserve(ctx)
+			ctx.drain()
+
+	# MAP04-C：母体的复苏（开始蓄力、蓄满回血或被打断）在出手之前结算
+	for rt in ctx.sides:
+		var mother: CombatantRuntime = rt as CombatantRuntime
+		if mother.revive != null and _both_alive(ctx):
+			mother.revive.advance(ctx)
+			ctx.drain()
+		if mother.frost != null and _both_alive(ctx):
+			mother.frost.advance(ctx)     # MAP05-D：霜冠的冷风，在出手之前
+			ctx.drain()
+
+	if _both_alive(ctx):
+		for one in ctx.sides:
+			if (one as CombatantRuntime).role != null:
+				(one as CombatantRuntime).role.resolve_due(ctx, one)
+			if (one as CombatantRuntime).stars != null:
+				(one as CombatantRuntime).stars.resolve_due(ctx, one)     # STAR-SMALL-01 细流
+		ctx.drain()
+
+	if _both_alive(ctx):
+		WeaponHabits.resolve_due(ctx)     # WEAPON-01：飞回来的先于这一刻的出手
+		Throws.resolve_due(ctx)     # THROW-01：打完那一下才回到原位
+
+	# 落雷先于出手：正好这一刻到点的那件也被劈住
+	if _both_alive(ctx):
+		ThunderFall.resolve_due(ctx)
+	if _both_alive(ctx):
+		BeatClash.resolve_due(ctx)
+	if _both_alive(ctx):
+		OreCarts.resolve_due(ctx)
+	if _both_alive(ctx):
+		FeatherSnatch.resolve_due(ctx)
+	if _both_alive(ctx):
+		FoeTrick.resolve_due(ctx)
+	if _both_alive(ctx):
+		BranchSnare.resolve_due(ctx)
+	if _both_alive(ctx):
+		HiveSwarm.resolve_due(ctx)
+
 	# 弹出所有已到时刻的自发型规则。
 	#
 	# 每次出手后规则会以新时刻重新入堆（严格大于当前时刻），所以这个循环必然收敛 ——
 	# 不需要「同一时刻每条只试一次」那种额外记账。
 	var steps := 0
 	while steps < MAX_STEPS_PER_INSTANT:
+		for actor: CombatantRuntime in ctx.sides:
+			if actor.role != null and _both_alive(ctx) and actor.role.interject(ctx, actor):     # 478
+				ctx.drain()
+		if not _both_alive(ctx):
+			break
 		var t := ctx.schedule.peek_time()
 		if t < 0 or t > ctx.now:
 			break
@@ -147,6 +247,9 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			continue
 		RuleEngine.fire_scheduled(ctx, owner2, rt2)
 		ctx.drain()
+		if owner2.elk != null and rt2.buff == null:
+			owner2.elk.after_fire(ctx, owner2, rt2.source_uid)     # MAP05-D：顶角打完还剩护甲 = 角卡住
+			ctx.drain()
 		steps += 1
 		if not _both_alive(ctx):
 			break
@@ -154,6 +257,8 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		ctx.trace.record(ctx.now, -1, BattleTrace.SCHEDULE, {"rules": steps, "heap": ctx.schedule.size()})
 	if steps >= MAX_STEPS_PER_INSTANT:
 		push_warning("BattleSim: 同一时刻结算超过 %d 次，疑似零冷却规则" % MAX_STEPS_PER_INSTANT)
+	if _both_alive(ctx):
+		Terrain.resolve_due(ctx)     # TERRAIN-01：排在出手之后，冷却正好和地板合拍的那几件也推得动
 
 
 ## 117：内部日志每 5 秒（定点）一张快照。时刻之间状态不变（回复在下一刻才补），所以记的是「到这个节拍为止」的样子
@@ -220,6 +325,8 @@ static func _winner(ctx: BattleContext, pre_hp: Array[int]) -> int:
 		return 0 if a_alive else 1
 	if a_alive:
 		return -1     # 都还活着：只可能是打到了安全上限
+	if ctx.tie_to >= 0:
+		return ctx.tie_to     # ELITE-03 同一下冰裂都倒了
 	if pre_hp[0] != pre_hp[1]:
 		return 0 if pre_hp[0] > pre_hp[1] else 1
 	var dealt := damage_dealt(ctx.log)

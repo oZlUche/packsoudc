@@ -29,6 +29,22 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.CHEST: "res://ui/game/chest_screen.gd",     # 154：宝箱（叠层；不画地上 —— 开锁时只看箱子）
 	GameFlow.Screen.FORGE: "res://ui/game/forge_screen.gd",     # 175：铸炉（叠层）
 	GameFlow.Screen.RANSOM: "res://ui/game/ransom_screen.gd",     # 256：求饶的天平（叠层）
+	GameFlow.Screen.MESSENGER: "res://ui/game/messenger_screen.gd",     # P06-1：信使托付（叠层）
+	GameFlow.Screen.FIRE: "res://ui/game/fire_screen.gd",     # MAP05-B：火堆（叠层）
+	GameFlow.Screen.CART: "res://ui/game/cart_screen.gd",     # HIDDEN-04：矿车的车斗（叠层）
+	GameFlow.Screen.WAGON: "res://ui/game/wagon_screen.gd",     # EXTRACT-01：货车的车厢（叠层）
+	GameFlow.Screen.SPOT: "res://ui/game/spot_screen.gd",     # SEARCH-01：架子、枯井、兽窝（叠层）
+	GameFlow.Screen.LINE: "res://ui/game/line_screen.gd",     # LINE-01：流水线（叠层）
+	GameFlow.Screen.BUCKETS: "res://ui/game/buckets_screen.gd",     # NIGHT-EVENT-01：摆桶接雨（叠层）
+	GameFlow.Screen.HANDS: "res://ui/game/hands_screen.gd",     # HANDS-01：事件里动手摆的小板子（叠层）
+	GameFlow.Screen.LINK: "res://ui/game/link_screen.gd",     # LINK-01：回营还是接着走（叠层）
+	GameFlow.Screen.TROPHY: "res://ui/game/trophy_screen.gd",     # TROPHY-01：首领留下的大件，搬不搬（叠层）
+	GameFlow.Screen.BOSS_LEAVE: "res://ui/game/boss_leave_screen.gd",     # BOSS-STAY-01：打赢首领，撤离还是暂不撤离（叠层）
+	GameFlow.Screen.MOVING: "res://ui/game/moving_screen.gd",     # AREA-02：板车（叠层）
+	GameFlow.Screen.SIDE_PICK: "res://ui/game/side_pick_screen.gd",     # AREA-EVEN-01：离开前挑一件（叠层）
+	GameFlow.Screen.TENDER: "res://ui/game/tender_screen.gd",     # HUNTER-04：收拾的人的板车（叠层）
+	GameFlow.Screen.WELL: "res://ui/game/well_screen.gd",     # AREA-03：井（叠层）
+	GameFlow.Screen.BEES: "res://ui/game/bee_screen.gd",     # AREA-04：蜂箱（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
@@ -74,12 +90,18 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON, GameFlow.Screen.SPOT, GameFlow.Screen.TENDER, GameFlow.Screen.LINK, GameFlow.Screen.HANDS, GameFlow.Screen.LINE, GameFlow.Screen.BUCKETS, GameFlow.Screen.TROPHY, GameFlow.Screen.SIDE_PICK,
 ]
 
 
 func _ready() -> void:
 	_font = UiPalette.cjk_font()
+	var trial := MapPlaytest.take()     # 476：从地图制作器试玩 —— 用试玩自己的存档，每次从新档开始
+	if trial != "":
+		save_path = MapPlaytest.RUN_PATH
+		meta_path = MapPlaytest.META_PATH
+		RunSave.remove(save_path)
+		MetaSave.remove(meta_path)
 	var items := ItemDatabase.new()
 	items.load_dir()
 	var enemies := EnemyDatabase.new()
@@ -109,6 +131,8 @@ func _ready() -> void:
 	flow.help_pages = GameFlow.load_help_pages()     # 114：百科
 	# 校准记录（073）：正式游戏每走一步记一份玩家配置到 user://calibration/，木桩工具吃它
 	flow.recorder = CalibrationRecorder.new() if flow.profile == &"" else CalibrationRecorder.new(SliceProfile.CALIBRATION + "/snapshots.jsonl", SliceProfile.CALIBRATION + "/runs.jsonl")
+	if trial != "":
+		flow.recorder = CalibrationRecorder.new(MapPlaytest.LOG_DIR + "/snapshots.jsonl", MapPlaytest.LOG_DIR + "/runs.jsonl")
 	flow.save_path = save_path
 	flow.meta_path = meta_path
 	flow.settings_path = SliceProfile.settings_path(flow.profile, settings_path)
@@ -120,6 +144,7 @@ func _ready() -> void:
 	UiPalette.apply(flow.settings)     # 091：背景底色
 	InputKeys.apply(flow.settings)     # 154 补充一：改过的键盖到默认上
 	UiTheme.install()     # 121：界面主题挂在窗口上
+	KeyWalk.install(get_tree())
 	TipAnchor.install(get_tree())     # 悬停小提示 B（10-31）：小牌摆到被悬停那块正上方
 	UiCursor.apply(flow.settings.cursor_skin)     # 157：美术给的光标（设置里选的那套材质；没图用系统的）
 	if WindowSetup.apply(flow.settings, get_window()):     # 172：窗口模式与分辨率；第一次启动按屏幕挑了档就存下
@@ -140,6 +165,7 @@ func _ready() -> void:
 	ground.actions_for = ground_actions     # 230
 	HoverTip.codex_page = func(name_: String) -> String: return flow.encyclopedia().page_for(name_)     # 220 E
 	HoverTip.open_codex = open_codex
+	UseRows.source = flow.item_uses     # USE-01
 	ReplayBookScreen.opener = open_replays     # 472：战斗屏的「回放」键、顶端栏入口
 	# 089：存档位 —— 用默认路径（正式游戏）时按位存：老的单文件存档先搬进第 1 位，再切到设置里记的那一位。
 	# 测试 / 演示改了路径的走单文件模式
@@ -154,11 +180,35 @@ func _ready() -> void:
 	ItemTooltip.recipe_probe = flow.knows_recipe     # 305：悬浮窗只列玩家知道的配方
 	ItemTooltip.item_probe = flow.has_met
 	flow.run_changed.connect(_on_run_changed)     # 101 第 5 刀：只属于一局的 UI 接线（信仰探针）
+	ItemTooltip.new_place_probe = _tooltip_new_place     # PAGES-02：挎包变好后悬浮窗跟着写；营地里也要
 	flow.derive_techs()     # 110 / 120：新档也按进度表推算科技派生值
 	flow.check_achievements()     # 091：读档后补算（老存档、新加的成就）
 	flow.apply_item_locks()
 	flow.to_main_menu()
 	warm_up()
+	if trial != "":
+		_begin_trial(trial)
+
+
+## 476：试玩制作器手上的那张图。规则、敌人、事件借 [param chapter_id] 那一章，教程当作已通，带一套标准行装
+func _begin_trial(chapter_id: String) -> void:
+	if not MapPlaytest.spec.is_empty():
+		var why := NodeTrial.enter(flow, MapPlaytest.spec)     # 477：试用台挑的一个环节
+		if why != "":
+			push_error("试用开不了：%s" % why)
+		return
+	var chapter := ContentPaths.load_asset("chapters", chapter_id) as ChapterDef
+	if chapter == null:
+		return
+	chapter = chapter.on_fixed_map(MapPlaytest.MAP_PATH)
+	flow.skip_prologue()
+	var kit: LoadoutDef = null
+	for l in flow.loadouts:
+		if l.id == &"standard":
+			kit = l
+	var who := flow.characters_for(chapter)
+	if flow.begin(chapter, kit, randi_range(1, 1_000_000), [] as Array[int], who[0] if not who.is_empty() else null) == null:
+		push_error("试玩开不了局：%s" % chapter_id)
 
 
 #region 启动预热（236 第七项）
@@ -326,11 +376,71 @@ func overlay() -> GameScreen:
 ## 101 第 5 刀：接线在这边 —— [GameFlow] 只发 [signal GameFlow.run_changed] 并提供 [method GameFlow.faith_status]，不认识 ui
 func _on_run_changed(state: RunState) -> void:
 	HeartBreak.owed = 0
+	if is_instance_valid(_heart_break):     # 换局 / 回主菜单：还在演的劈心一起摘掉（落点体力条也要没了）
+		_heart_break.skip()
+	_heart_break = null
 	if state != null and not state.vitality.changed.is_connected(_on_vitality_changed):
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
+	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
+	var stars := StarHint.watching(state) if state != null else null     # STAR-READ-01
+	if state != null and not state.board.changed.is_connected(_on_star_board_changed):
+		state.board.changed.connect(_on_star_board_changed)
+	InventoryView.star_probe = Callable() if state == null else func() -> StarHint: return stars
+	ItemTooltip.star_probe = Callable() if state == null else func() -> GridInventory: return state.board if StarHint.learned(state) else null
+	ItemTooltip.star_page_probe = Callable() if state == null else _tooltip_star_page.bind(state)
+	ItemTooltip.boots_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return BootsRun.tip_line(state, inst)     # GLOVE-01
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
+	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
+		var kits := KitModule.of(state)
+		var field := FieldBagModule.of(state)
+		var line := field.tip_line(inst) if field != null else ""
+		var packs := PackBagModule.of(state)
+		if line == "" and packs != null:
+			line = packs.tip_line(inst)
+		if GardenerSeeds.is_seed(inst):     # GARDENER-02
+			line = GardenerSeeds.tip_line(state, inst)
+		if FungusBag.is_fungus(inst):     # GARDENER-04
+			line = GardenerFungus.tip(state, inst)
+		if line == "" and kits != null:
+			line = kits.tip_line(inst)
+		var trade := TradeKitModule.of(state)     # KIT-03
+		if line == "" and trade != null:
+			line = trade.tip_line(inst)
+		if line == "":
+			line = Night.lamp_line(state, inst)     # NIGHT-01
+		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
+		var more := spec.tip(inst) if spec != null else ""
+		return "\n".join([line, more]).strip_edges() if more != "" else line
+	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
+	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+## 背包动过，地上和打开的箱子里哪几件补得上也跟着变
+func _on_star_board_changed() -> void:
+	if GroundLayer.current() != null:
+		GroundLayer.current().queue_redraw()
+	get_tree().call_group(InventoryView.GROUP, "queue_redraw")
+
+
+func _tooltip_star_page(run: RunState) -> Array:
+	if not StarHint.learned(run):
+		return []
+	var page := StarHint.page(run)
+	page[0] = (page[0] as Array).map(func(hit: Dictionary) -> Dictionary:
+		var id := String(hit["id"])
+		var god := StarGods.has(run) and StarGods.ORDERS.has(id)
+		return {"id": id, "name": StarGods.god_name(run, id) if god else StarLines.name_of(id), "text": "" if god else StarLines.describe(id, hit["extra"])})
+	return page
+
+
+func _tooltip_new_place(def: ItemDef) -> int:
+	return LogPages.every_of(def, flow.meta) if flow != null else def.bag_new_place_every
+
+
+func _tooltip_flesh(inst: ItemInstance) -> Dictionary:
+	return BruteRagePerk.tip_row(flow.run, inst, flow.sell_ratio()) if flow != null and flow.run != null else {}
 
 
 func _tooltip_player_spec(board: GridInventory) -> CombatantSpec:
@@ -346,6 +456,8 @@ var _held_token := 0
 func _on_screen_changed(screen: int, payload: Dictionary) -> void:
 	_held_screen = []
 	_held_token += 1
+	if screen == GameFlow.Screen.EVENT and QuickSteps.pass_brief(flow, payload):
+		return     # CLICKS-01：只有【离开】可选的那两屏，说一句就过
 	if GameFlow.is_overlay(screen) and _overlay == null and _base != null and _base.has_method("arrival_busy") and bool(_base.call("arrival_busy")):
 		_hold_screen(screen, payload)
 		return
@@ -495,6 +607,7 @@ func _exit_tree() -> void:
 	if HoverTip.open_codex == open_codex:
 		HoverTip.codex_page = Callable()
 		HoverTip.open_codex = Callable()
+		UseRows.source = Callable()
 
 
 ## 220 E：开百科翻到 [param page]（词条小窗底部那一行）。局内局外一个样：一层盖在最上面，「返回」/ Esc 关掉回原处 ——
@@ -515,7 +628,7 @@ func close_codex() -> void:
 
 
 ## 472：本局回放簿（同百科：一层盖在最上面，叉 / Esc 关）；[param path] = 选中哪一场（空 = 最近一场）
-func open_replays(path: String = "") -> void:
+func open_replays(path: String = "", dir: String = "") -> void:
 	close_replays()
 	_replays = ReplayBookScreen.new()
 	_replays.screen = -1
@@ -524,7 +637,7 @@ func open_replays(path: String = "") -> void:
 	_replays.back = close_replays
 	_replays.z_index = CODEX_Z - 1     # 词条小窗里点开的百科压在它上面
 	add_child(_replays)
-	_replays.open({"path": path})
+	_replays.open({"path": path, "dir": dir})
 
 
 func close_replays() -> void:
@@ -565,9 +678,12 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 		_overlay.z_index = OVERLAY_Z
 		add_child(_overlay)
 		_overlay.open(payload)
+		_overlay.hint_first()     # HINT-01
 		var tw: Tween = null
 		if prev != null:
 			_overlay.call("intro_from", prev)
+		elif bool(turn.get("quick", false)):
+			pass     # SEEN-01：见过的，直接就是新的一页
 		elif not turn.is_empty() and _overlay.has_method("book_rect"):
 			_turn_page(turn)
 		else:
@@ -588,10 +704,10 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 	else:
 		_drop_overlay()
 		_drop_minimized()     # 换了屏（走了一步、结算……）：藏着的那一屏也过期了
-	if _base != null and _base.screen == screen:
+	if _base != null and _base.screen == screen and not bool(payload.get("rebuild", false)):
 		_base.refresh()
 		return
-	if _base != null:
+	if _base != null:     # QA-Action-Ledger ten-write：payload 带 rebuild = 这一局整个换过（写档没成功退回），同一屏也得重造
 		_base.queue_free()
 		_base = null
 	_base = _make(screen, payload)
@@ -631,7 +747,15 @@ func _intro_pair(screen: int) -> bool:
 func _page_turn_snapshot(screen: int, payload: Dictionary) -> Dictionary:
 	if screen != GameFlow.Screen.EVENT or _overlay == null or _overlay.screen != GameFlow.Screen.EVENT \
 			or not _overlay.has_method("book_rect") or bool(payload.get("restore", false)) \
-			or not UiMotion.enabled(flow.settings) or DisplayServer.get_name() == "headless":
+			or not UiMotion.enabled(flow.settings):
+		return {}
+	var def := payload.get("def") as EventDef
+	var result := def == null     # 结果页跟着刚选完的那则走
+	if result:
+		def = _overlay.get("_def") as EventDef
+	if def != null and SeenEvents.quick(flow.meta, def.id, flow.settings.seen_slow, result):
+		return {"quick": true}
+	if DisplayServer.get_name() == "headless":
 		return {}
 	var book: Rect2 = _overlay.call("book_rect")
 	var img := get_viewport().get_texture().get_image() if book.has_area() else null

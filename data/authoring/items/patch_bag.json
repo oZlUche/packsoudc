@@ -1,0 +1,27 @@
+{
+  "id": "patch_bag",
+  "display_name": "百纳袋",
+  "display_names": {
+    "en": "Patchwork Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "material": "cloth",
+  "is_bag": true,
+  "pack": {
+    "kind": "patch",
+    "steps": [
+      [
+        3,
+        20
+      ]
+    ]
+  }
+}

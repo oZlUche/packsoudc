@@ -16,12 +16,12 @@
     },
     {
       "enemy": "gear_golem",
-      "weight": 2.0,
+      "weight": 1.02,
       "min_danger": 1
     },
     {
       "enemy": "pendulum_warden",
-      "weight": 2.0,
+      "weight": 1.02,
       "node_types": [
         "elite"
       ],
@@ -39,12 +39,12 @@
     },
     {
       "enemy": "clock_keeper",
-      "weight": 1.5,
+      "weight": 0.77,
       "min_danger": 1
     },
     {
       "enemy": "condenser_automaton",
-      "weight": 1.5,
+      "weight": 0.77,
       "node_types": [
         "battle",
         "elite"
@@ -59,6 +59,44 @@
         "elite"
       ],
       "min_danger": 1
+    },
+    {
+      "enemy": "winding_doll",
+      "weight": 2.0,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "mirror_automaton",
+      "weight": 1.5,
+      "node_types": [
+        "battle",
+        "elite"
+      ],
+      "min_danger": 1
+    },
+    {
+      "enemy": "oil_thief",
+      "weight": 1.5,
+      "node_types": [
+        "battle"
+      ],
+      "min_danger": 1
+    },
+    {
+      "enemy": "beat_keeper",
+      "weight": 2.0,
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "brass_twins",
+      "share": 0.2,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [
@@ -142,7 +180,7 @@
       "elite": 1,
       "core": 1
     },
-    "steps_per_tier": 10,
+    "steps_per_tier": 12,
     "searches_per_tier": 4
   },
   "loadout": {

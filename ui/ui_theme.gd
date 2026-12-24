@@ -37,6 +37,8 @@ const LABEL_HUD := &"LabelHud"
 const LABEL_HUD_LARGE := &"LabelHudLarge"
 ## 作者 2026-10-12：地图顶栏那一排放大到 200%（28 号）
 const LABEL_HUD_DOUBLE := &"LabelHudDouble"
+## 图例小窗（20 号）
+const LABEL_HUD_LEGEND := &"LabelHudLegend"
 ## 事件正文、百科正文：20 号、行距 8（作者 2026-10-12 嫌 17 号的粗体糊，加大并换真粗体）
 const RICH_BODY := &"RichTextBody"
 ## 悬浮窗正文：13 号
@@ -49,6 +51,8 @@ const LABEL_OVERLAY_TITLE := &"LabelOverlayTitle"
 const LABEL_TENT_SIGN := &"LabelTentSign"
 ## 出生点悬浮窗（作者 11-28）：只换粗体，颜色 / 字号照 [method label] 给的
 const LABEL_BOLD := &"LabelBold"
+## 首领核心宝箱的「本次取得」字条：暖金描边字（贴在战利品框上，深浅底都要读得清）
+const LABEL_CORE_REWARD := &"LabelCoreReward"
 const TENT_SIGN_SIZE := 22
 const TENT_SIGN_INK := Color("f2e7cb")
 const PANEL_HONOR := &"PanelHonor"
@@ -152,8 +156,8 @@ const INK_CRIMSON := Color("8e2a22")
 
 ## 全部变体（测试看齐全）
 const VARIATIONS := [PANEL_TIP_FRAMED, PANEL_TIP_FRAMED_WIDE, MARGIN_TIP_TITLE, BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, LABEL_DIM, LABEL_WARN,
-	PANEL_DARK, PANEL_LINE, RICH_BODY, RICH_SMALL, PANEL_HUD_BELT, PANEL_HUD, PANEL_HUD_WELL, PANEL_HUD_CARVED, LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE,
-	PANEL_OVERLAY, LABEL_OVERLAY_TITLE, LABEL_TENT_SIGN, LABEL_BOLD, PANEL_TOOLTIP, PANEL_NAMEPLATE, BUTTON_HOME, BUTTON_HOME_PRIMARY, BUTTON_STONE, BUTTON_STONE_PRIMARY, PANEL_HOME_BOX, PANEL_SHELF,
+	PANEL_DARK, PANEL_LINE, RICH_BODY, RICH_SMALL, PANEL_HUD_BELT, PANEL_HUD, PANEL_HUD_WELL, PANEL_HUD_CARVED, LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE, LABEL_HUD_LEGEND,
+	PANEL_OVERLAY, LABEL_OVERLAY_TITLE, LABEL_TENT_SIGN, LABEL_BOLD, LABEL_CORE_REWARD, PANEL_TOOLTIP, PANEL_NAMEPLATE, BUTTON_HOME, BUTTON_HOME_PRIMARY, BUTTON_STONE, BUTTON_STONE_PRIMARY, PANEL_HOME_BOX, PANEL_SHELF,
 	PANEL_HOME_PLAQUE, PANEL_HOME_PLAQUE_SMALL, PANEL_HOME_CHIP,
 	PANEL_HUD_BAR, BUTTON_ICON, LABEL_DISPLAY, BUTTON_ART, PANEL_WINDOW, PANEL_CAP_TILE, LABEL_CAP_VALUE,
 	LABEL_SKILL_NAME, LABEL_SKILL_TEXT, PANEL_FLIP_COUNTER, LABEL_FLIP_NUM, PANEL_PARCHMENT, BUTTON_STEP, BUTTON_DIFF_PLATE,
@@ -185,6 +189,7 @@ const RICH_SMALL_SIZE := 13
 const HUD_MARGIN := 8
 const HUD_LARGE_SIZE := 34
 const HUD_DOUBLE_SIZE := 28
+const HUD_LEGEND_SIZE := 20
 const OVERLAY_TITLE_SIZE := 20
 const TOOLTIP_MARGIN := 10
 ## 157：悬浮窗底的贴图文件名（不带扩展名；旁边同名 `.json` 写九宫格边距）。
@@ -714,9 +719,14 @@ static func hbox(separation: int = 8) -> HBoxContainer:
 static func grid(columns: int, gap: int) -> GridContainer:
 	var g := GridContainer.new()
 	g.columns = columns
+	grid_gap(g, gap)
+	return g
+
+
+## 改格子之间的缝（横竖一样）
+static func grid_gap(g: GridContainer, gap: int) -> void:
 	g.add_theme_constant_override("h_separation", gap)
 	g.add_theme_constant_override("v_separation", gap)
-	return g
 
 
 static func hflow(gap: int) -> HFlowContainer:
@@ -724,6 +734,19 @@ static func hflow(gap: int) -> HFlowContainer:
 	f.add_theme_constant_override("h_separation", gap)
 	f.add_theme_constant_override("v_separation", gap)
 	return f
+
+
+## 网格 / 折行排横竖间距不一样时（布局常量，同 [method vbox]）
+static func gaps(c: Control, h: int, v: int) -> Control:
+	c.add_theme_constant_override("h_separation", h)
+	c.add_theme_constant_override("v_separation", v)
+	return c
+
+
+## 键上的图最宽多少（原图多大都缩到这么宽）
+static func icon_width(b: Button, px: int) -> Button:
+	b.add_theme_constant_override("icon_max_width", px)
+	return b
 
 
 ## 已经造好的容器（分栏、列表、自己有类名的折行排）补上间距：布局常量，同 [method vbox]
@@ -735,6 +758,16 @@ static func spacing(c: Control, gap: int) -> Control:
 	else:
 		c.add_theme_constant_override("h_separation", gap)
 		c.add_theme_constant_override("v_separation", gap)
+	return c
+
+
+## 直接写在纸上的输入框和无框按钮：墨字，占位字淡一些
+static func on_paper(c: Control, font_size: int) -> Control:
+	c.add_theme_font_size_override("font_size", sz(font_size))
+	for part in ["font_color", "font_uneditable_color", "caret_color"] if c is LineEdit else ["font_color", "font_hover_color", "font_pressed_color"]:
+		c.add_theme_color_override(part, INK)
+	if c is LineEdit:
+		c.add_theme_color_override("font_placeholder_color", Color(INK, 0.4))
 	return c
 
 
@@ -932,7 +965,7 @@ static func text_theme(tone: StringName) -> Theme:
 		return _tone_themes[tone]
 	var t := Theme.new()
 	t.set_color("font_color", "Label", INK)
-	for pair in [[LABEL_TITLE, INK], [LABEL_DIM, INK_SOFT], [LABEL_WARN, INK_WARN], [LABEL_OVERLAY_TITLE, INK], [LABEL_DISPLAY, INK], [LABEL_HUD, INK], [LABEL_HUD_LARGE, INK], [LABEL_HUD_DOUBLE, INK], [LABEL_TENT_SIGN, TENT_SIGN_INK]]:
+	for pair in [[LABEL_TITLE, INK], [LABEL_DIM, INK_SOFT], [LABEL_WARN, INK_WARN], [LABEL_OVERLAY_TITLE, INK], [LABEL_DISPLAY, INK], [LABEL_HUD, INK], [LABEL_HUD_LARGE, INK], [LABEL_HUD_DOUBLE, INK], [LABEL_HUD_LEGEND, INK], [LABEL_TENT_SIGN, TENT_SIGN_INK]]:
 		t.set_type_variation(pair[0], "Label")
 		t.set_color("font_color", pair[0], pair[1])
 	t.set_color("default_color", "RichTextLabel", INK)
@@ -1398,6 +1431,10 @@ static func _fill(t: Theme, bg: Color) -> void:
 	t.set_font_size("font_size", LABEL_TENT_SIGN, TENT_SIGN_SIZE)
 	t.set_font("font", LABEL_TENT_SIGN, UiPalette.cjk_font_bold())
 	t.set_color("font_color", LABEL_TENT_SIGN, TENT_SIGN_INK)
+	t.set_type_variation(LABEL_CORE_REWARD, "Label")
+	t.set_font_size("font_size", LABEL_CORE_REWARD, 18)
+	t.set_color("font_color", LABEL_CORE_REWARD, Color("ffe7a1"))
+	t.set_constant("outline_size", LABEL_CORE_REWARD, 5)
 	# 385：悬浮窗换深石板黄铜边（一张九宫格）；没图退回 170 的两层皮革
 	var stone_tip: StyleBox = _art_box(ART_STONE_TIP, false, TOOLTIP_MARGIN + 4)
 	_panel_variation(t, PANEL_TOOLTIP, stone_tip if stone_tip != null else layered_box(ART_TOOLTIP, ART_TOOLTIP_BODY))
@@ -1485,7 +1522,9 @@ static func _fill(t: Theme, bg: Color) -> void:
 	t.set_font_size("font_size", LABEL_HUD_LARGE, HUD_LARGE_SIZE)
 	t.set_type_variation(LABEL_HUD_DOUBLE, "Label")
 	t.set_font_size("font_size", LABEL_HUD_DOUBLE, HUD_DOUBLE_SIZE)
-	for v in [LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE]:
+	t.set_type_variation(LABEL_HUD_LEGEND, "Label")
+	t.set_font_size("font_size", LABEL_HUD_LEGEND, HUD_LEGEND_SIZE)
+	for v in [LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE, LABEL_HUD_LEGEND]:
 		t.set_color("font_color", v, UiPalette.FG)     # 193：变体自己写上默认字色（缺了别人取色会拿到纯黑）
 	# 富文本
 	for pair in [[RICH_BODY, RICH_BODY_SIZE], [RICH_SMALL, RICH_SMALL_SIZE]]:

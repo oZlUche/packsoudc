@@ -1,0 +1,63 @@
+extends SceneTree
+const H=preload("res://tests/run/test_mod_47_choice_ledger.gd")
+const L=H.L
+const CTX={"kind":"battle","cards":["01S4","01S5"]}
+var count=0
+var failures=0
+func check(ok,label):
+	count+=1
+	if not ok:
+		print("FAIL ",label)
+		failures+=1
+func _initialize():
+	var step=OS.get_cmdline_user_args()[0]
+	var path=ProjectSettings.globalize_path("res://../cases.json")
+	var cases=[]
+	if step!="start":
+		cases=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if step!="restore":
+		for key in Mod47Keys.ACT_KEYS:
+			for mode in ["off","bad","missing"]:
+				var raw={"rest.refill":false,"future":{"tag":["梨",true]}}
+				if mode!="missing":raw[String(key)]=false if mode=="off" else "false"
+				var c=Mod47Config.from(raw)
+				var s=H._start()
+				s.left=2
+				var rr=Mod47Turn.rest(s,c,Mod47Turn.fresh_rec(),"qa-rest")
+				check(rr.state.left==2 and rr.rec.rests_off.has("qa-rest"),"rest setup")
+				cases.append({"name":step+" "+key+" "+mode,"key":key,"mode":mode,"save":Mod47Run.save(rr.state,c,rr.rec)})
+	for row in cases:
+		var a=Mod47Run.restore(row.save)
+		var key=StringName(row.key)
+		var mode=row.mode
+		var label=row.name
+		if step=="relay":
+			for i in 2:
+				var reject=Mod47Turn.submit(a[0],a[1],a[2],CTX,{"id":"steal","enc":1,"ver":int(a[0].ver)},{"req":"test","input":"hit"})
+				check(reject.why==Mod47Keys.WHY_ABSENT and L.to_text(reject.state)==row.save.ledger and reject.rec==a[2],label+" absent")
+				a=Mod47Run.round_trip(a[0],a[1],a[2])
+		var c=a[1]
+		check(L.to_text(a[0])==row.save.ledger and a[2].rests_off==["qa-rest"] and a[2].outside.is_empty(),label+" ledger")
+		check(not c.on(Mod31Keys.REST) and c.unknown.get("future",{})=={"tag":["梨",true]},label+" controls")
+		if step=="restore":
+			var raw={}
+			if mode!="missing":raw[row.key]=false if mode=="off" else "false"
+			var ref=Mod47Config.from(raw)
+			var ids=H._ids(a[0],c,CTX)
+			var expected=H._ids(a[0],ref,CTX)
+			print(label," enabled=",c.on(key)," reason=",c.reason(key)," rows=",ids," expected=",expected)
+			check(c.on(key)==ref.on(key) and c.reason(key)==ref.reason(key),label+" setting")
+			check(ids==expected,label+" menu")
+			var rr=Mod47Turn.rest(a[0],Mod47Config.from({}),a[2],"qa-rest")
+			check(rr.why==L.X_REST_SEEN and rr.state.left==2,label+" no refill")
+			if key==Mod47Keys.STEAL and mode=="off":
+				var g=H._go(a[0],c,a[2],"steal","new",L.IN_HIT,CTX)
+				print(label," explicit submit left=",g.s.left)
+				check(g.s.left==2,label+" explicit submit")
+		else:row.save=Mod47Run.save(a[0],c,a[2])
+	if step!="restore":
+		var f=FileAccess.open(path,FileAccess.WRITE)
+		f.store_string(JSON.stringify(cases))
+		f.close()
+	print(step," checks=",count," failures=",failures)
+	quit(1 if failures else 0)

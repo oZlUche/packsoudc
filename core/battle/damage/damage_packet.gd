@@ -10,6 +10,12 @@
 class_name DamagePacket
 extends RefCounted
 
+var fire_seq := -1
+## MARCUS-02：这一包来自武器的自主出手（连带、附魔、额外、调用、状态都不算）。【守住阵线】只认它提前释放
+var auto_weapon := false
+var mirror_before := 0
+var mirror_after := 0
+
 #region 输入，创建后不再改
 var type: StringName = DamageTypes.PHYSICAL
 ## 原始值，尚未经过任何削减
@@ -40,8 +46,14 @@ var armor_bonus: int = 0
 var ignore_reduction: int = 0
 ## 388 破甲升级：[member ignore_reduction] 也让格挡少算几成（开关，作者待定）
 var ignore_block: bool = false
+## GEAR-01：这一下整个无视格挡（和庇护，同 388）—— 蟹钳剪的第三下。进伤害事件，战报写得出来
+var pierce_block: bool = false
+## ARMOR-01：这一下实际由哪面盾挡（0 = 平时最高的那层）
+var block_by: int = 0
 ## 396 技巧之神【识破】：无视几点固定减伤（定点）—— 先抵受伤前的固定减伤，剩下的抵格挡
 var ignore_flat: int = 0
+## SKILL-HUNDRED-01【百器】的缠手、碰撞：只让格挡（庇护）少算几点（定点），不碰别的减伤
+var ignore_block_flat: int = 0
 ## 388 蛮神【痛觉残留】：这一下落血的几成改成之后慢慢扣（百分数；受伤前由挨打一方写）
 var defer_percent: int = 0
 ## 411：正在跑「出手方改类型」那一遍受伤前派发（[DamageResolver] 第 1a 步）。[OnBeforeDamage] 据此只放行改类型的规则
@@ -49,11 +61,17 @@ var converting: bool = false
 ## 435：伤害统计用的出处（道具出手的那一下空着，靠 [member source_uid] 认）：`buff:<状态 id>`（持续伤害）、
 ## `card:<神牌 id>`（神的牌直接打的）、`fx:<效果类名>`（其余没有来源道具的）。只进伤害事件，不参与任何结算
 var origin: String = ""
+## 这一下不惊动别的规则：伤害照结算，但「挨打后」的扳机不响，也不触发挡在护甲前面的角色规则
+var quiet: bool = false
 #endregion
 
 #region 管线中途写入
 ## 被护甲吸收掉的量（305：从减伤、格挡、易伤都算完之后的最终伤害里扣）
 var absorbed: int = 0
+## 本击换向增减及格挡前的对照值（定点）。
+var pendulum: int = 0
+var pendulum_before: int = 0
+var pendulum_after: int = 0
 ## 受伤前效果的固定增减，负为减伤
 var flat: int = 0
 ## 受伤前效果的百分比增减（定点），-ONE/2 即减半
@@ -62,6 +80,8 @@ var percent: int = 0
 var inverted: bool = false
 ## 完全取消这一次
 var cancelled: bool = false
+## SET-01：这一下是闪过去的（取消的一种）。同一次出手的几段只有头一段记
+var dodged: bool = false
 ## 426：是被【元素之躯】免疫掉的（飘「免疫」）
 var element_immune: bool = false
 ## 实际被格挡挡掉的量（153：原名 armor；破绽为负）
@@ -74,6 +94,8 @@ var final: int = 0
 var applied: int = 0
 ## 388：[member defer_percent] 挪走、没当场落血的量
 var deferred: int = 0
+## P07-L1-07：这一下被【藏身】抵消的生命（[member CombatantRuntime.hit_ward]），不落血
+var warded: int = 0
 #endregion
 
 

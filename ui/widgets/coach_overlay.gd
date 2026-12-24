@@ -25,6 +25,8 @@ const ARROW_SIZE := Vector2(160, 80)
 const PAPER_WIDTH := 380.0
 ## 作者 11-27：不指某个部件、讲整块屏的操作（拖地图这类）—— 不挖洞、不画箭头，说明放正中；每个屏都认
 const SCREEN := &"screen"
+## FIRST-HOUR-01：说整屏的那一步，纸条中心在屏高的几成 —— 放正中会压住马上要点的那个地点
+const SCREEN_AT := 0.74
 
 ## `func(target_id: StringName) -> Rect2`（全局坐标；空矩形 = 找不到，不挖洞、说明放正中）
 var target_rect: Callable = Callable()
@@ -140,6 +142,7 @@ func _init() -> void:
 	keys.add_child(_back)
 	_ok = UiTheme.flat_key(UiText.t("coach.ok"), KEY_FILL, KEY_FILL, KEY_HOVER, KEY_INK, KEY_SIZE, 15)
 	_ok.pressed.connect(acknowledge)
+	KeyWalk.home(_ok)
 	keys.add_child(_ok)
 	_paper.mouse_filter = Control.MOUSE_FILTER_PASS     # 纸上的键要点得着（阴影照样吞别处的点）
 	resized.connect(_layout)
@@ -278,6 +281,8 @@ func _layout() -> void:
 	var at: Vector2
 	if ends.is_empty():
 		at = (size - box) * 0.5
+		if StringName(String(step().get("target", ""))) == SCREEN:
+			at.y = size.y * SCREEN_AT - box.y * 0.5
 	else:
 		var tail: Vector2 = ends[1]
 		var up := tail.y > ends[0].y

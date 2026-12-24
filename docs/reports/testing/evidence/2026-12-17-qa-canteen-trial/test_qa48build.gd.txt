@@ -1,0 +1,59 @@
+extends RefCounted
+const P=preload("res://tests/run/test_p04_flow.gd")
+const W=preload("res://tests/run/test_mod_10_wiring.gd")
+const A=W.A2
+const K=W.K
+static func sample(c,k,bags,stamp):
+	var s=P._start(c,k,true)
+	s.mod08=K.snapshot({K.EXTRA_BAGS:bags,K.AFFIX_NEW:stamp})
+	var ids=[]
+	var marks=[]
+	for it in P._dig(s):
+		ids.append(str(it.def.id))
+		if not ItemAffixes.of(it).is_empty():marks.append(str(it.def.id))
+	s.dispose()
+	return [ids,marks]
+static func run_dig(t:TestCase):
+	t.begin("paired search")
+	var c=P.Base._content()
+	var seen={}
+	for k in range(1,121):
+		var a=sample(c,k,true,true)
+		var found=[]
+		for id in ["lone_king_pack","studded_satchel"]:
+			if id in a[0] and not seen.has(id):found.append(id)
+		if not a[1].is_empty() and not seen.has("stamp"):found.append("stamp")
+		if found.is_empty():continue
+		var b=sample(c,k,false,true)
+		var d=sample(c,k,true,false)
+		print("seed=",k," on=",a," bagsOff=",b," stampOff=",d)
+		t.eq(d,[a[0],[]],"same items unstamped")
+		t.check("lone_king_pack" not in b[0] and "studded_satchel" not in b[0],"bags blocked")
+		for id in found:seen[id]=k
+		if seen.size()==3:break
+	print("seen=",seen)
+	t.check(seen.has("stamp"),"real affix")
+static func run_solo(t:TestCase):
+	t.begin("solo")
+	var c=P.Base._content()
+	var s=W._run(c)
+	var orig=s.board
+	var board=A._solo_board(c.items,true,false,false)
+	var before=Mod08ItemHost.audit_rows(board)
+	var results=[]
+	for solo in [false,true]:
+		for fx in [false,true]:
+			s.board=A._solo_board(c.items,fx,not solo,false)
+			s.mod08=K.snapshot({})
+			var expected=A._digest(s.compile_player(true))
+			s.board=board
+			s.mod08=K.snapshot({K.SOLO_BAGS:solo,K.AFFIX_EFFECTS:fx})
+			var got=A._digest(s.compile_player(true))
+			t.eq(got,expected,"preview")
+			t.eq(A._digest(s.compile_player(false)),expected,"battle")
+			t.eq(Mod08ItemHost.audit_rows(board),before,"untouched")
+			if got not in results:results.append(got)
+	print("distinct=",results.size())
+	t.check(results.size()==4,"distinct outcomes")
+	s.board=orig
+	s.dispose()

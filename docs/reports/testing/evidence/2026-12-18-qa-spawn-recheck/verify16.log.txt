@@ -1,0 +1,22 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+free_mode spawn=3 on=false cycles=0 edge=[5, 6] type=junction move=true session=false same=true
+free_mode spawn=3 on=false cycles=0 edge=[11, 10] type=junction move=true session=false same=true
+free_mode spawn=3 on=false cycles=2 edge=[5, 6] type=junction move=true session=false same=true
+free_mode spawn=3 on=false cycles=2 edge=[11, 10] type=junction move=true session=false same=true
+free_mode spawn=3 on=true cycles=0 edge=[5, 6] type=search move=true session=true same=false
+free_mode spawn=3 on=true cycles=0 edge=[11, 10] type=search move=true session=true same=false
+free_mode spawn=3 on=true cycles=2 edge=[5, 6] type=search move=true session=true same=false
+free_mode spawn=3 on=true cycles=2 edge=[11, 10] type=search move=true session=true same=false
+WARNING: GameFlow.begin：章节 clockwork_hourglass 还没开：先击败前一张主图的核心
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] begin (res://core/run/game_flow.gd:1848)
+         [1] _initialize (res://verify16.gd:21)
+FAIL begin
+FAIL spawn
+SCRIPT ERROR: Invalid access to property or key 'commands' on a base object of type 'Dictionary'.
+          at: _initialize (res://verify16.gd:30)
+          GDScript backtrace (most recent call first):
+              [0] _initialize (res://verify16.gd:30)
+exit=124

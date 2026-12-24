@@ -20,8 +20,9 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"poison"])
 base_stats = {
-"max_hp": 105
+"max_hp": 110
 }
+damage_scale = 1.07
 signature = Array[StringName]([&"viper_gland", &"beast_fang", &"beast_fang"])
 item_tags = Array[StringName]([&"beast_part"])
 loadout = SubResource("Resource_edn1n")
@@ -30,6 +31,7 @@ species = &"beast"
 bagless = true
 loot_filler = Array[StringName]([&"meat_scrap"])
 loot_chance = {
+"pet_viper_hatchling": 0.05,
 "viper_cut": 0.5,
 "viper_gall": 0.3
 }

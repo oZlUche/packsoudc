@@ -1,0 +1,41 @@
+{
+  "id": "cartographers_glades",
+  "display_name": "每块空地画一笔",
+  "display_names": {
+    "en": "A Stroke for Every Glade"
+  },
+  "faction": "cartographers",
+  "order": 6,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "cartographers_redraw"
+  ],
+  "chapters": [
+    "tangled_wood"
+  ],
+  "stages": [
+    {
+      "goal": "visit_nodes",
+      "where": "carry",
+      "count": 4,
+      "params": {
+        "per": "glade",
+        "one_run": true
+      },
+      "text": "同一局走过缠根林海四块空地，再成功撤离。入口那块也算",
+      "texts": {
+        "en": "In one run, walk through four glades of the Tangled Wood, then extract. The entrance glade counts"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "林子里转一圈，每块空地替我画一笔。画歪了也成。",
+  "quotes": {
+    "en": "Take a turn through the wood and give me one stroke per glade. Crooked is fine."
+  },
+  "client": "协会绘图员",
+  "clients": {
+    "en": "Society draughtsman"
+  }
+}

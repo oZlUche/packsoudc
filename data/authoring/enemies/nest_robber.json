@@ -1,0 +1,32 @@
+{
+  "id": "nest_robber",
+  "display_name": "掏鸟窝的",
+  "display_names": {
+    "en": "Nest Robber"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 310,
+    "block": 2
+  },
+  "damage_scale": 1.32,
+  "signature": [
+    "long_hook"
+  ],
+  "item_tags": [
+    "burst",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  },
+  "trick": "nest_rob"
+}

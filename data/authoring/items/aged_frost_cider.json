@@ -1,0 +1,57 @@
+{
+  "id": "aged_frost_cider",
+  "display_name": "陈酿冰汽水",
+  "display_names": {
+    "en": "Aged Frost Cider"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 8,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "apply_status",
+            "buff": "aged_cider_numb"
+          }
+        ]
+      },
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5.0
+        },
+        "costs": [
+          {
+            "type": "uses",
+            "max_uses": 4
+          }
+        ],
+        "effects": [
+          {
+            "type": "apply_status",
+            "buff": "chill",
+            "stacks": 4
+          }
+        ]
+      }
+    ]
+  }
+}

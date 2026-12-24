@@ -9,8 +9,9 @@
     "poison"
   ],
   "base_stats": {
-    "max_hp": 105
+    "max_hp": 110
   },
+  "damage_scale": 1.07,
   "signature": [
     "viper_gland",
     "beast_fang",
@@ -35,6 +36,7 @@
   ],
   "loot_chance": {
     "viper_cut": 0.5,
-    "viper_gall": 0.3
+    "viper_gall": 0.3,
+    "pet_viper_hatchling": 0.05
   }
 }

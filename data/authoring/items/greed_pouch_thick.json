@@ -1,0 +1,24 @@
+{
+  "id": "greed_pouch_thick",
+  "display_name": "厚底贪婪之囊",
+  "display_names": {
+    "en": "Thick Greedy Pouch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "greed",
+    "per": 30,
+    "armor": 8,
+    "cap": 32
+  }
+}

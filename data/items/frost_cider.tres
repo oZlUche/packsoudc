@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_6qnut"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_yaafl"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_x7ie6"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_1nwnt"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_n32ni"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_4vqe5"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="7_s16qo"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="8_33i3c"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="9_0eegf"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="10_6ph40"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="11_vrwuq"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="12_k4fjj"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="13_we7qv"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_bfidn"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="15_teifn"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="16_hivb1"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="17_ap43x"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="18_g66xu"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="19_lukkt"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="20_0m2mr"]
+
+[sub_resource type="Resource" id="Resource_b46xw"]
+script = ExtResource("4_1nwnt")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_mgrfr"]
+script = ExtResource("2_yaafl")
+stat = &"haste"
+mode = 1
+amount = -9.0
+
+[sub_resource type="Resource" id="Resource_2p38v"]
+script = ExtResource("8_33i3c")
+id = &"cider_numb"
+display_name = "冻手"
+display_names = {
+"en": "Numb Hands"
+}
+is_debuff = true
+stackable = false
+duration_sec = 15.0
+mods = Array[ExtResource("2_yaafl")]([SubResource("Resource_mgrfr")])
+
+[sub_resource type="Resource" id="Resource_iqcp4"]
+script = ExtResource("9_0eegf")
+buff = SubResource("Resource_2p38v")
+
+[sub_resource type="Resource" id="Resource_ybryt"]
+script = ExtResource("10_6ph40")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_dt0le"]
+script = ExtResource("3_x7ie6")
+trigger = SubResource("Resource_ybryt")
+cadence = SubResource("Resource_b46xw")
+effects = Array[ExtResource("6_4vqe5")]([SubResource("Resource_iqcp4")])
+
+[sub_resource type="Resource" id="Resource_smkfu"]
+script = ExtResource("11_vrwuq")
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_hhk0e"]
+script = ExtResource("12_k4fjj")
+max_uses = 4
+
+[sub_resource type="Resource" id="Resource_sihn0"]
+script = ExtResource("8_33i3c")
+id = &"chill"
+display_name = "寒冷"
+display_names = {
+"en": "Chill"
+}
+is_debuff = true
+decay_halve_on = &"weapon_fired"
+element = &"ice"
+per_stack_percent = 10.0
+
+[sub_resource type="Resource" id="Resource_j8lvt"]
+script = ExtResource("9_0eegf")
+buff = SubResource("Resource_sihn0")
+stacks = 3
+
+[sub_resource type="Resource" id="Resource_h6jd7"]
+script = ExtResource("13_we7qv")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_1la64"]
+script = ExtResource("3_x7ie6")
+trigger = SubResource("Resource_h6jd7")
+cadence = SubResource("Resource_smkfu")
+costs = Array[ExtResource("5_n32ni")]([SubResource("Resource_hhk0e")])
+effects = Array[ExtResource("6_4vqe5")]([SubResource("Resource_j8lvt")])
+
+[sub_resource type="Resource" id="Resource_85tvp"]
+script = ExtResource("14_bfidn")
+rules = Array[ExtResource("3_x7ie6")]([SubResource("Resource_dt0le"), SubResource("Resource_1la64")])
+
+[sub_resource type="Resource" id="Resource_tyj2d"]
+script = ExtResource("19_lukkt")
+
+[resource]
+script = ExtResource("18_g66xu")
+id = &"frost_cider"
+display_name = "冰汽水"
+display_names = {
+"en": "Frost Cider"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_tyj2d")
+rarity = 2
+value = 8
+tags = Array[StringName]([&"remedy", &"crafted", &"no_random_source", &"brew"])
+material = "clay"
+combat = SubResource("Resource_85tvp")

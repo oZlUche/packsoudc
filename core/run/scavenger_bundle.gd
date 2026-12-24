@@ -1,0 +1,134 @@
+## 打捆保留每件的 UID，来源仍由 RunState.item_sources 持有。拆摞和结算不重新掷词条。
+extends RefCounted
+
+const Patch := preload("res://core/run/scavenger_patch.gd")
+const KEY := "bundle_members"
+
+
+static func limit(run: RunState, it: ItemInstance) -> int:
+	if run == null or run.character_id != &"scavenger" or it == null or it.def == null:
+		return 0
+	if it.is_pinned() or it.is_stone() or it.is_locked_by_player() or it.def.stackable or run._merchant_owns(it.uid):
+		return 0
+	if not it.def.has_tag(&"material") and not it.def.has_tag(&"component"):
+		return 0
+	if it.stack_count() != it.state.get(KEY, []).size() + 1:
+		return 0
+	var cap := capacity(run, it.def)
+	if cap > 1 and run.board.get_item(it.uid) == it and Patch.covered(run.board, it):
+		cap += preload("res://core/run/role_rules.gd").rank(run, "stitch")
+	return cap
+
+
+static func capacity(run: RunState, def: ItemDef) -> int:
+	const Rules = preload("res://core/run/role_rules.gd")
+	var level := Rules.rank(run, "bind")
+	if def.has_tag(&"component") and Rules.rank(run, "ballast") > 0:
+		var sorting := Rules.rank(run, "sort")
+		if def.rarity < 2:
+			return (10 + 5 * sorting + level) * (2 if def.rarity == 0 else 1)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%d:sort:%d" % [run.run_seed, def.rarity])
+		var cap := 1
+		for i in sorting:
+			cap += rng.randi_range(1, 3 if def.rarity == 2 else 2)
+		return cap
+	match def.rarity:
+		0: return 10 + 2 * level
+		1: return 5 + level
+	return 0
+
+
+static func weight(run: RunState, parts_only: bool, reduction_only := false) -> int:
+	var total := 0
+	var eligible := 0
+	for it: ItemInstance in run.board.items():
+		if not it.def.has_tag(&"component") and (parts_only or not it.def.has_tag(&"material")):
+			continue
+		var amount := ItemWeight.of_in(it, run.board)
+		total += amount
+		if not it.def.stackable and capacity(run, it.def) > 1:
+			eligible += amount
+	var level := preload("res://core/run/role_rules.gd").rank(run, "light")
+	var discount := eligible - roundi(eligible * (1.0 - 0.1 * level))
+	return discount if reduction_only else total - discount
+
+
+static func single_state(it: ItemInstance) -> Dictionary:
+	var state := it.state.duplicate(true)
+	state.erase(KEY)
+	state.erase(FoldedGoods.KEY)
+	state.erase(FoldedGoods.BALED)
+	state.erase(ItemInstance.STACK_KEY)
+	return state
+
+
+static func can_join(run: RunState, a: ItemInstance, b: ItemInstance) -> bool:
+	return a != null and b != null and a.uid != b.uid and a.def == b.def and limit(run, b) > b.stack_count() \
+		and limit(run, a) > 0 and single_state(a) == single_state(b)
+
+
+static func join(run: RunState, a: ItemInstance, src: ItemContainer, b: ItemInstance, dest: ItemContainer) -> bool:
+	if not can_join(run, a, b) or src == null or dest == null or src.get_item(a.uid) != a or dest.get_item(b.uid) != b:
+		return false
+	if dest != run.board or (src != run.board and src != run.storage and src != run.pending_loot):
+		return false
+	var left: Array = a.state.get(KEY, []).duplicate()
+	var members: Array = b.state.get(KEY, []).duplicate()
+	var count := mini(a.stack_count(), limit(run, b) - b.stack_count())
+	if count == a.stack_count():
+		if src.remove(a.uid) == null:
+			return false
+		members.append(a.uid)
+		members.append_array(left)
+	else:
+		for i in count:
+			members.append(left.pop_back())
+		set_members(a, left)
+		src.touch()
+	set_members(b, members)
+	dest.touch()
+	return true
+
+
+static func set_members(it: ItemInstance, members: Array) -> void:
+	if members.is_empty():
+		it.state.erase(KEY)
+	else:
+		it.state[KEY] = members
+	it.set_stack(1 + members.size())
+
+
+static func single(it: ItemInstance, uid: int) -> ItemInstance:
+	var copy := ItemInstance.new()
+	copy.uid = uid
+	copy.def = FoldedGoods.flat_def(it.def)
+	copy.origin = it.origin
+	copy.rotation = it.rotation
+	copy.state = single_state(it)
+	return copy
+
+
+static func split(run: RunState, it: ItemInstance) -> bool:
+	if limit(run, it) == 0 or run.board.get_item(it.uid) != it or not it.state.has(KEY):
+		return false
+	var members: Array = it.state[KEY].duplicate()
+	var part := single(it, int(members.pop_back()))
+	if not run.storage.admit(part):
+		return false
+	set_members(it, members)
+	run.board.touch()
+	return true
+
+
+static func unpack(it: ItemInstance) -> Array[ItemInstance]:
+	if not it.state.has(KEY):
+		if it.def.is_bag and it.state.has(Patch.PATCH_KEY):
+			var bag := it.layout_copy()
+			Patch.clear_bag(bag)
+			return [bag]
+		return [it]
+	var out: Array[ItemInstance] = [single(it, it.uid)]
+	for uid in it.state[KEY]:
+		out.append(single(it, int(uid)))
+	return out

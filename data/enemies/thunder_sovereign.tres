@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_u31qm"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_mpsc7"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_kktwh"]
+
+[sub_resource type="Resource" id="Resource_h4u1v"]
+script = ExtResource("2_mpsc7")
+common_tags = Array[StringName]([&"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_kktwh")
+id = &"thunder_sovereign"
+display_name = "雷殿之主"
+display_names = {
+"en": "Thunder Sovereign"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"max_hp": 910
+}
+signature = Array[StringName]([&"thunder_maul", &"chain_mail"])
+item_tags = Array[StringName]([&"burst", &"heavy", &"armor", &"remedy", &"food"])
+loadout = SubResource("Resource_h4u1v")
+loot_chance = {
+"storm_core": 1
+}

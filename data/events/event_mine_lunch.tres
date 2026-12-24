@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_7tpc1"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_31ghu"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event_random.gd" id="3_vl26v"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_86bkk"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="5_1v11y"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="6_elwdi"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="7_nvjks"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="8_77j7k"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="9_rnbqb"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_1r8jp"]
+
+[sub_resource type="Resource" id="Resource_dktti"]
+script = ExtResource("3_vl26v")
+events = {
+"event_mine_lunch_bad": 1,
+"event_mine_lunch_good": 1
+}
+
+[sub_resource type="Resource" id="Resource_1oikl"]
+script = ExtResource("5_1v11y")
+
+[sub_resource type="Resource" id="Resource_3rgmd"]
+script = ExtResource("1_7tpc1")
+label = "打开来吃（一半对一半：体力加二，或者体力减一）"
+labels = {
+"en": "Open it and eat (even odds: gain two Vitality, or lose one)"
+}
+requires = Array[ExtResource("4_86bkk")]([SubResource("Resource_1oikl")])
+outcomes = Array[ExtResource("2_31ghu")]([SubResource("Resource_dktti")])
+
+[sub_resource type="Resource" id="Resource_6cpbj"]
+script = ExtResource("6_elwdi")
+item = &"ration"
+
+[sub_resource type="Resource" id="Resource_e7mg6"]
+script = ExtResource("7_nvjks")
+item = &"copper_ingot"
+count = 2
+
+[sub_resource type="Resource" id="Resource_fc7kj"]
+script = ExtResource("8_77j7k")
+text = "旧的那只里没有饭，装的是铜。"
+texts = {
+"en": "There was no food in the old tin. It was full of copper."
+}
+
+[sub_resource type="Resource" id="Resource_cv1mt"]
+script = ExtResource("9_rnbqb")
+item = &"ration"
+takeable = true
+
+[sub_resource type="Resource" id="Resource_5827s"]
+script = ExtResource("1_7tpc1")
+label = "换一份新的进去（{item:ration} −{lose_item_count}，{item:copper_ingot} ×{give_item_count}）"
+labels = {
+"en": "Leave a fresh one ({item:ration} −{lose_item_count}, {item:copper_ingot} ×{give_item_count})"
+}
+requires = Array[ExtResource("4_86bkk")]([SubResource("Resource_cv1mt")])
+outcomes = Array[ExtResource("2_31ghu")]([SubResource("Resource_6cpbj"), SubResource("Resource_e7mg6"), SubResource("Resource_fc7kj")])
+
+[sub_resource type="Resource" id="Resource_seyj4"]
+script = ExtResource("1_7tpc1")
+label = "挂回去"
+labels = {
+"en": "Hang it back up"
+}
+
+[resource]
+script = ExtResource("10_1r8jp")
+id = &"event_mine_lunch"
+title = "挂在支柱上的饭盒"
+titles = {
+"en": "Lunch Tins on the Props"
+}
+text = "一排饭盒，每只都刻着名字。只有一只还扣着，沉得很。"
+texts = {
+"en": "A row of lunch tins, each with a name scratched on it. Only one is still latched, and it is heavy."
+}
+options = Array[ExtResource("1_7tpc1")]([SubResource("Resource_3rgmd"), SubResource("Resource_5827s"), SubResource("Resource_seyj4")])

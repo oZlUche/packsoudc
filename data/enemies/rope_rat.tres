@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_nsps0"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_0iqrx"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_8r2yn"]
+
+[sub_resource type="Resource" id="Resource_b56sl"]
+script = ExtResource("2_0iqrx")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_8r2yn")
+id = &"rope_rat"
+display_name = "缆鼠"
+display_names = {
+"en": "Rope Rat"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"block": 1,
+"max_hp": 155
+}
+damage_scale = 1.2
+signature = Array[StringName]([&"rat_teeth"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_b56sl")
+board = Vector2i(4, 3)
+species = &"beast"
+bagless = true
+loot_chance = {
+"pet_rope_ratling": 0.05,
+"tarred_rope": 0.5
+}
+signature_only = true
+trick = &"stamina_gnaw"

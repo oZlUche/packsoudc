@@ -14,28 +14,31 @@
 [sub_resource type="Resource" id="Resource_27dve"]
 script = ExtResource("3_jqgkn")
 reward_key = &"med"
+reward_price_mult = 0.3
 
 [sub_resource type="Resource" id="Resource_4tyt0"]
 script = ExtResource("4_83rmk")
 pool = &"medicine"
 key = &"med"
+count = 2
 
 [sub_resource type="Resource" id="Resource_qrol8"]
 script = ExtResource("5_0n5ml")
-text = "他收好钱，将封好的{reward_name}放到你面前。"
+text = "他收好钱，将封好的{reward_names}放到你面前。"
 texts = {
-"en": "He pockets the coins and sets the sealed {reward_name} in front of you."
+"en": "He pockets the coins and sets the sealed {reward_names} in front of you."
 }
 
 [sub_resource type="Resource" id="Resource_d781a"]
 script = ExtResource("7_w6fwf")
 reward_key = &"med"
+reward_price_mult = 0.3
 
 [sub_resource type="Resource" id="Resource_vwu1g"]
 script = ExtResource("1_pmprw")
-label = "购买{reward_name}（{reward_price}）"
+label = "购买{reward_names}（{reward_price}）"
 labels = {
-"en": "Buy the {reward_name} ({reward_price})"
+"en": "Buy the {reward_names} ({reward_price})"
 }
 requires = Array[ExtResource("6_wfdit")]([SubResource("Resource_d781a")])
 outcomes = Array[ExtResource("2_57g6w")]([SubResource("Resource_27dve"), SubResource("Resource_4tyt0"), SubResource("Resource_qrol8")])
@@ -49,12 +52,13 @@ count = 2
 script = ExtResource("4_83rmk")
 pool = &"medicine"
 key = &"med"
+count = 2
 
 [sub_resource type="Resource" id="Resource_gs1h5"]
 script = ExtResource("5_0n5ml")
-text = "药贩闻了闻草束，把{reward_name}推了过来。"
+text = "药贩闻了闻草束，把{reward_names}推了过来。"
 texts = {
-"en": "The seller sniffs the bundle and pushes the {reward_name} across."
+"en": "The seller sniffs the bundle and pushes the {reward_names} across."
 }
 
 [sub_resource type="Resource" id="Resource_do6hl"]
@@ -65,9 +69,9 @@ takeable = true
 
 [sub_resource type="Resource" id="Resource_qvf47"]
 script = ExtResource("1_pmprw")
-label = "用{item:dried_herbs} ×{has_item_count}换{reward_name}"
+label = "用{item:dried_herbs} ×{has_item_count}换{reward_names}"
 labels = {
-"en": "Trade {has_item_count} {item:dried_herbs} for the {reward_name}"
+"en": "Trade {has_item_count} {item:dried_herbs} for the {reward_names}"
 }
 requires = Array[ExtResource("6_wfdit")]([SubResource("Resource_do6hl")])
 outcomes = Array[ExtResource("2_57g6w")]([SubResource("Resource_0evtx"), SubResource("Resource_scdrn"), SubResource("Resource_gs1h5")])

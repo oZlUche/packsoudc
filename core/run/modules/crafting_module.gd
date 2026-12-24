@@ -37,10 +37,15 @@ func install(run: RunState) -> void:
 					recipes.append(r as RecipeDef)
 
 
+## DISH-01：现在用得上的配方 —— 要在某张图学会的，没学会就当没有
+func usable() -> Array:
+	return recipes.filter(func(r: RecipeDef) -> bool: return r.learned_at == &"" or (_run != null and _run.knows_recipe(r.id)))
+
+
 ## 305（方案 §6.2）：玩家对这两件合成什么知道多少 —— 2 = 自己合成过这张配方；1 = 没合成过、但认识成品；0 = 都不知道（成品打问号）。没配方 = -1
 ## 312：赐福版按原件配，认识按原件家族算（[method RunState.has_met]）
 func known_level(a: ItemDef, b: ItemDef) -> int:
-	var r := RecipeDef.find(recipes, FusionResolve.base_of(a), FusionResolve.base_of(b)) if a != null and b != null else null
+	var r := RecipeDef.find(usable(), FusionResolve.base_of(a), FusionResolve.base_of(b)) if a != null and b != null else null
 	if r == null or _run == null:
 		return -1
 	return _known(r.id, r.output)
@@ -54,16 +59,24 @@ func _known(recipe_id: StringName, output: StringName) -> int:
 
 ## 312：这两件实际合成什么（[method FusionResolve.resolve]，带上这一局的道具库、神表、当前信仰）；没配方 = 空
 func resolve(a: ItemDef, b: ItemDef) -> Dictionary:
+	if paused:
+		return {}
 	if _run == null:
 		return {}
 	var faiths: Array = _run.faith_defs.keys()
 	Ids.sort(faiths)
-	return FusionResolve.resolve(recipes, a, b, _run.items, faiths, _run.active_faith_id())
+	return FusionResolve.resolve(usable(), a, b, _run.items, faiths, _run.active_faith_id())
 
 
 ## 314：[param a]（手上那件）和 [param b]（被压那件）能不能合 —— 有配方、数据对（禁忌待办也算：照样标、弹窗说一句）、两件都吃得掉
 func partner_ok(a: ItemInstance, b: ItemInstance) -> bool:
+	if paused:
+		return false
 	if a == null or b == null or a == b or a.def == null or b.def == null or _run == null:
+		return false
+	if a.state.has("bundle_members") or b.state.has("bundle_members"):
+		return false # 先拆摞，避免把整摞当单件消耗。
+	if Regulars.is_loan(a) or Regulars.is_loan(b):     # NPC-01：借来的剑不拿去合
 		return false
 	if a.def.is_commission() or b.def.is_commission():     # 336：委托物不参与合成
 		return false
@@ -123,6 +136,8 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 		return failed
 	if not a_home.has_item(a.uid) or not b_home.has_item(b.uid) or not partner_ok(a, b):
 		return failed
+	if ShopSession.blocks(_run, a.uid) or ShopSession.blocks(_run, b.uid):     # QA-Shop-Fuse：没成交的材料不能合
+		return failed
 	var res := resolve(a.def, b.def)
 	if String(res["status"]) != FusionResolve.READY:
 		return failed
@@ -135,7 +150,8 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 	var names := [Names.of(a.def), Names.of(b.def), Names.of(out_def)]
 	var out := ItemInstance.create(out_def, b.rotation)
 	carry_basis(out, [a, b])     # 319：成品接着两件的本金
-	ItemErosion.carry(out, [a, b])     # 320 A9：成品继承最高的侵蚀层数（确认窗写明；满了合完就损毁）
+	if not ItemErosion.retired(_run):
+		ItemErosion.carry(out, [a, b])
 	var where := ""
 	if b_home == _run.board:
 		where = "board" if _land_on_board(a, a_home, b, out) else ""
@@ -152,7 +168,7 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 	_run.record_source(b, "found")
 	_run.record_source(out, "craft", [a.uid, b.uid])
 	var lines: Array = [UiText.t("craft.done") % names]
-	if ItemErosion.is_full(out):
+	if not ItemErosion.retired(_run) and ItemErosion.is_full(out):
 		var home: ItemContainer = _run.board
 		if where != "board":
 			home = _run.storage

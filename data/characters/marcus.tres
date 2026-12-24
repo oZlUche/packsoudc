@@ -45,6 +45,18 @@ descriptions = {
 }
 passive = Array[ExtResource("4_1pf8y")]([SubResource("Resource_xwebo"), SubResource("Resource_a576r")])
 
+[sub_resource type="Resource" id="Resource_eaxeu"]
+script = ExtResource("9_2w6jy")
+id = &"guard"
+display_name = "协防"
+display_names = {
+"en": "Guard"
+}
+description = "最高的一面盾全额计入格挡，其余每面按自身格挡的四成计入，再与其他来源取高。"
+descriptions = {
+"en": "The highest Shield counts in full toward Block; every other Shield adds two fifths of its own Block, then the total is compared with other sources."
+}
+
 [resource]
 script = ExtResource("2_iy1av")
 id = &"marcus"
@@ -63,5 +75,5 @@ base_stats = {
 }
 starting_bags = Array[StringName]([&"bag_leather", &"bag_small"])
 weight_capacity = 48
-skills = Array[ExtResource("3_f7mof")]([SubResource("Resource_6q5m6")])
+skills = Array[ExtResource("3_f7mof")]([SubResource("Resource_6q5m6"), SubResource("Resource_eaxeu")])
 fixed_items = Array[ExtResource("1_1b8yu")]([SubResource("Resource_dh4py")])

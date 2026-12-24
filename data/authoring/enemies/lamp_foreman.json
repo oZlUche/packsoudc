@@ -1,0 +1,37 @@
+{
+  "id": "lamp_foreman",
+  "display_name": "提灯的监工",
+  "display_names": {
+    "en": "Lamp Foreman"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 725,
+    "block": 1.714
+  },
+  "signature": [
+    "foreman_pick"
+  ],
+  "item_tags": [
+    "heavy"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "bagless": true,
+  "loot_chance": {
+    "foreman_lamp": 1
+  },
+  "signature_only": true,
+  "main_damage": 1.45,
+  "trick": "lamp_sweep"
+}

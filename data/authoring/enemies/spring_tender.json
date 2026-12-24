@@ -1,0 +1,52 @@
+{
+  "id": "spring_tender",
+  "display_name": "上弦匠",
+  "display_names": {
+    "en": "Spring Tender"
+  },
+  "strength": 1,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 130,
+    "block": 1
+  },
+  "signature": [
+    "spring_wrench"
+  ],
+  "item_tags": [
+    "clockwork",
+    "component",
+    "remedy",
+    "armor",
+    "shield"
+  ],
+  "signature_by_strength": {
+    "2": [
+      "pendulum_blade"
+    ]
+  },
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "remedy"
+    ],
+    "school_share": 0.0,
+    "min_school": 0
+  },
+  "builds": [
+    {
+      "id": "shielded",
+      "strength": [
+        3,
+        3
+      ],
+      "items": [
+        "round_shield"
+      ],
+      "note": "最高一档多带一面圆盾：拖得久，上得满弦"
+    }
+  ],
+  "trick": "spring_wind"
+}

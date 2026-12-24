@@ -123,6 +123,14 @@ static func settle_one(f: GameFlow) -> void:
 			f.run.events.current_shop.leave()
 		GameFlow.Screen.RANSOM:
 			f.refuse_ransom()     # 256：天平上不答复就一直停着
+		GameFlow.Screen.TROPHY:
+			f.leave_trophy()     # TROPHY-01：首领留下的大件不搬
+		GameFlow.Screen.LINK:
+			f.link_home()     # LINK-01：打赢核心以后回营
+		GameFlow.Screen.BOSS_LEAVE:
+			f.leave_after_boss()     # BOSS-STAY-01
+		GameFlow.Screen.SIDE_PICK:
+			parting(f)     # AREA-EVEN-01
 		GameFlow.Screen.EVENT:
 			if f.run.events.pending_event() != null:
 				f.choose_event(0)
@@ -157,3 +165,27 @@ static func skip_opening_pick(map: Node, run: RunState) -> void:
 		lv.offer_qual = false
 	if map != null and map.get("_level_pick") != null:
 		map.call("_drop_level_pick")
+
+
+## 小型区域离开前的三选一（AREA-EVEN-01）：挑第一件，回营地。返回挑到的
+static func parting(f: GameFlow) -> ItemInstance:
+	var got := f.side_pick_take(0)
+	f.side_pick_go()
+	return got
+
+
+## 同上，只有一局、没有 [GameFlow] 走屏的时候
+static func parting_run(r: RunState) -> void:
+	SidePick.take(r, 0)
+	r.leave_early(SideAreaDef.HOME)
+
+
+## 作者 12-24 起专属牌也是随机出：抽到就用，没抽到就把它换进这一批。返回它在这一批里的下标，不能出 = -1
+static func offer_slot(lv: LevelModule, cid: StringName) -> int:
+	var ids := lv.offer()
+	if ids.has(cid):
+		return ids.find(cid)
+	if ids.is_empty() or not lv.eligible(cid) or lv.rules().is_qual(cid) != bool(lv.current_pick().get("qual", false)):
+		return -1
+	lv.offer_ids[0] = String(cid)
+	return 0

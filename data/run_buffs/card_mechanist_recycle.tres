@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_gqwh1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_gpt45"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ntrvf"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_av5jq"]
+
+[resource]
+script = ExtResource("4_av5jq")
+id = &"card_mechanist_recycle"
+display_name = "空转回收"
+display_names = {
+"en": "Idle recovery"
+}
+tags = Array[StringName]([&"card_mechanist_recycle"])

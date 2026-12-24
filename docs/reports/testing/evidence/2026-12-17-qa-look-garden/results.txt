@@ -1,0 +1,147 @@
+### look
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa75look、test_mod_35、test_layering」的套件：3 个
+cut=true case=["sw_a", 0, false] preview= why=check_off changed=false acts=2->2
+cut=true case=["sw_a", 1, false] preview=check_off why=check_off changed=false acts=2->2
+cut=true case=["sw_b", 0, false] preview=check_off why=check_off changed=false acts=2->2
+cut=true case=["sw_a", 0, true] preview= why=check_off changed=false acts=3->3
+cut=false case=["sw_a", 0, false] preview= why=check_off changed=false acts=2->2
+cut=false case=["sw_a", 1, false] preview=check_off why=check_off changed=false acts=2->2
+cut=false case=["sw_b", 0, false] preview=check_off why=check_off changed=false acts=2->2
+cut=false case=["sw_a", 0, true] preview= why=check_off changed=false acts=3->3
+最慢套件（仅计方法执行时间）
+  11171.9 ms  12 项  res://tests/test_layering.gd
+  491.6 ms  67 项  res://tests/run/test_mod_35_search_risk.gd
+  29.0 ms  40 项  res://tests/run/test_qa75look.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  119 项断言，3 个套件，耗时 12169 ms
+======================================================
+exit=0
+### imp
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### imppair
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### parse
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Assigned value for constant "M" isn't a constant expression.
+          at: GDScript::reload (res://tests/run/test_qa89.gd:3)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+ERROR: Failed to load script "res://tests/run/test_qa89.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _load_suites (res://tests/run_tests.gd:79)
+       [1] _initialize (res://tests/run_tests.gd:157)
+只跑含「test_qa89」的套件：0 个
+最慢套件（仅计方法执行时间）
+跳过 0，未覆盖 2
+  未覆盖 [] 加载失败 res://tests/run/test_qa89.gd
+  未覆盖 [] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+------------------------------------------------------
+======================================================
+exit=1
+### paired
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa89」的套件：1 个
+on fight= count=1 replay=true
+on taste=true eat= xp=3 gone=eaten seed=["mountain_pear"] retry=gone
+on taste=false eat= xp=0 gone=eaten seed=["mountain_pear"] retry=gone
+off fight= count=1 replay=true
+off taste=true eat= xp=3 gone=eaten seed=["mountain_pear"] retry=gone
+off taste=false eat= xp=0 gone=eaten seed=["mountain_pear"] retry=gone
+最慢套件（仅计方法执行时间）
+  314.5 ms  15 项  res://tests/run/test_qa89.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  15 项断言，1 个套件，耗时 737 ms
+======================================================
+exit=0
+### absent
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa89」的套件：1 个
+absent fight=mod45:mod36_absent count=0 replay=false
+absent taste=true eat=mod45:mod36_absent xp=0 gone= seed=[] retry=mod45:mod36_absent
+absent taste=false eat=mod45:mod36_absent xp=0 gone= seed=[] retry=mod45:mod36_absent
+prior seed=["mountain_pear"] replay=false why=mod45:mod36_absent
+最慢套件（仅计方法执行时间）
+  248.6 ms  12 项  res://tests/run/test_qa89.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  5 / 12 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [garden] plain
+      期望: ["", 1]
+      实际: ["mod45:mod36_absent", 0]
+  ✗ [garden] replay
+      期望: [true, true]
+      实际: [false, true]
+  ✗ [garden] eat
+      期望: ["", 3, "eaten"]
+      实际: ["mod45:mod36_absent", 0, ""]
+  ✗ [garden] eat
+      期望: ["", 0, "eaten"]
+      实际: ["mod45:mod36_absent", 0, ""]
+  ✗ [garden] prior replay
+======================================================
+exit=1
+### send
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa89restore」的套件：1 个
+initial=["gather.taste", "soup.new", "seed.new"]
+最慢套件（仅计方法执行时间）
+  287.9 ms  2 项  res://tests/run/test_qa89restore.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  2 项断言，1 个套件，耗时 762 ms
+======================================================
+exit=0
+### relay
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa89restore」的套件：1 个
+present=false off=["gather.taste", "soup.new", "seed.new"] replay=false why=mod45:mod36_absent look=mod45:mod36_absent
+最慢套件（仅计方法执行时间）
+  262.6 ms  3 项  res://tests/run/test_qa89restore.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  1 / 3 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [paired absent paired] prior result
+======================================================
+exit=1
+### receive
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa89restore」的套件：1 个
+present=true off=["gather.taste"] replay=true why= look=
+最慢套件（仅计方法执行时间）
+  289.9 ms  6 项  res://tests/run/test_qa89restore.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  3 / 6 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [paired absent paired] soup remains off
+  ✗ [paired absent paired] seed remains off
+  ✗ [paired absent paired] preview
+      期望: soup_off
+      实际:
+======================================================
+exit=1

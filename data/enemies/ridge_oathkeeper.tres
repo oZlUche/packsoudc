@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_lwamg"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_qrwql"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_u5wr0"]
+
+[sub_resource type="Resource" id="Resource_048aa"]
+script = ExtResource("2_qrwql")
+common_tags = Array[StringName]([&"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_u5wr0")
+id = &"ridge_oathkeeper"
+display_name = "守山誓者"
+display_names = {
+"en": "Ridge Oathkeeper"
+}
+strength = 2
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 10,
+"max_hp": 110
+}
+damage_scale = 0.57
+signature = Array[StringName]([&"stone_maul", &"tower_shield"])
+item_tags = Array[StringName]([&"shield", &"heavy", &"burst", &"remedy", &"food"])
+loadout = SubResource("Resource_048aa")

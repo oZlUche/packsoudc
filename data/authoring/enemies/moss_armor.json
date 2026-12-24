@@ -1,0 +1,36 @@
+{
+  "id": "moss_armor",
+  "display_name": "长苔的铠甲",
+  "display_names": {
+    "en": "Mossgrown Armor"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 225,
+    "max_armor": 140,
+    "block": 3
+  },
+  "damage_scale": 1.32,
+  "signature": [
+    "stone_fist"
+  ],
+  "item_tags": [
+    "heavy"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    4
+  ],
+  "species": "construct",
+  "bagless": true,
+  "signature_only": true,
+  "trick": "moss_regrow"
+}

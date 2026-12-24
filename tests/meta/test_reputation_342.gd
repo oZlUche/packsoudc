@@ -97,17 +97,19 @@ static func frame_panel(t: TestCase, root: Window) -> void:
 	t.eq(jumped, [&"smithy"], "办成直接跳到铁匠铺")
 	t.check(f.facility_open(&"smithy"), "铁匠铺开了")
 	t.eq(s.notice_layer().current_text(), UiText.t("commission.opened") % UiText.t("smithy.title"), "新档：说一句「铁匠铺开放了」")
-	t.not_null(p.find_child("Go_smithy", true, false), "389 定稿：设施挪到剧情页 —— 铁匠铺开了，有「去看看」")
-	t.not_null(p.find_child("Story_market", true, false), "剧情页：集市没开，有「去办」")
+	p.show_log(true)
+	t.not_null(p.find_child("Go_smithy", true, false), "委托记录：铁匠铺开了，有「去看看」")
+	t.not_null(p.find_child("Story_market", true, false), "委托记录：集市没开，有「去办」")
 	p.show_sub("reputation")
 	t.check(p.find_child("Go_smithy", true, false) == null, "声望页不再放设施")
 	var row: Control = p.find_child("Rep_legion", true, false)
-	t.check(row != null and row.find_child("RepScale", true, false) != null and row.find_child("Gift_legion", true, false) != null, "389 定稿：每方一行，刻度 + 【赠礼】")
-	var gift := p.find_child("Gift_legion", true, false) as Button
 	var due := Commissions.gifts_due(f.meta, Commissions.faction(&"legion"))
-	t.check(gift != null and gift.disabled == (due <= 0), "【赠礼】没有可领就灰着（可领 %d）" % due)
-	var medal := p.find_child("Node_finale", true, false) as Control
-	t.check(medal != null and medal.tip.contains("25"), "节点圆章：悬停写声望数")
+	t.check(row != null and row.find_child("RepBar", true, false) != null and row.find_child("RepNext", true, false) != null, "每方一行：声望条和下一样")
+	t.eq([row.find_child("Gift_legion", true, false) != null, row.find_child("GiftHole", true, false) != null], [due > 0, due <= 0], "有可领的才有【赠礼】，没有留空（可领 %d）" % due)
+	var told: String = p.rep_tip(Commissions.faction(&"legion"))
+	t.check(told.count("✓") >= 1 and told.split("\n").size() >= Commissions.nodes_of(Commissions.faction(&"legion")).size(), "停在一行上：每一档都列着，到了的打 ✓")
+	var medal := row.find_child("RepNext", true, false).find_child("Node_*", true, false) as Control
+	t.check(medal != null and medal.tip.contains("25"), "节点圆章：悬停写声望数（%s）" % (medal.tip if medal != null else ""))
 	if medal != null:     # 作者 2026-11-28：悬停弹石刻悬浮窗，不再是系统小黄条
 		t.eq(medal.tooltip_text, "", "圆章不挂系统小黄条")
 		medal.mouse_entered.emit()
@@ -323,6 +325,8 @@ static func run_board(t: TestCase) -> void:
 	t.check(ids.all(func(id: String) -> bool: return String(book.notes[id]["faction"]) == "legion"), "都是后勤部队的")
 	t.check(ids.all(func(id: String) -> bool:
 		var n: Dictionary = book.notes[id]
+		if SecondNotes.ROWS.values().any(func(r: Dictionary) -> bool: return String(r["goal"]) == String(n["goal"])):
+			return int(n["count"]) == 1 and int(n["funds"]) > 0     # NOTE-02 的新纸条不分档
 		var span: Array = NoticeBoard.BANDS[StringName(String(n["goal"]))][int(n["band"])]
 		return int(n["count"]) >= int(span[0]) and int(n["count"]) <= int(span[1]) and int(n["funds"]) > 0), "件数落在档里、有酬金")
 	var m2 := MetaState.new(GameFlow.load_meta_rules())

@@ -1,0 +1,27 @@
+{
+  "id": "paper_charms",
+  "display_name": "纸符",
+  "entries": [
+    {
+      "item": "charm_haste",
+      "weight": 3.0
+    },
+    {
+      "item": "charm_silence",
+      "weight": 3.0
+    },
+    {
+      "item": "charm_guard",
+      "weight": 3.0
+    },
+    {
+      "item": "charm_double"
+    },
+    {
+      "item": "charm_borrow"
+    },
+    {
+      "item": "charm_blank"
+    }
+  ]
+}

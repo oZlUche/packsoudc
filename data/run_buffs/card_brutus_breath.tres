@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_i6xpd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_nnfru"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_oyaii"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_bfb6u"]
+
+[resource]
+script = ExtResource("4_bfb6u")
+id = &"card_brutus_breath"
+display_name = "喘息"
+display_names = {
+"en": "Catch Breath"
+}
+tags = Array[StringName]([&"card_brutus_breath"])

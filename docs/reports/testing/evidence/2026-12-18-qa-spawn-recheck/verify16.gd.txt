@@ -1,0 +1,45 @@
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+var fails=0
+func snap(r):
+	return [JSON.stringify(r.rng.to_dict()),r.events.searches_total(),r.tally.searches,r.storage.item_count(),r.board.item_count()]
+func check(ok,tag):
+	if not ok:
+		fails+=1
+		print("FAIL ",tag)
+func _initialize():
+	for spec in [["free_mode",3,[[5,6],[11,10]]],["clockwork_hourglass",3,[[26,31],[2,1],[4,5]]],["clockwork_hourglass",31,[[7,3],[26,29],[28,33]]]]:
+		var c=TestSupport.load_content(spec[0])
+		for on in [false,true]:
+			for cycles in [0,2]:
+				for pair in spec[2]:
+					var id=pair[1]
+					var key="verify16"
+					var f=S.flow(c,key)
+					f.module_switches={"map.search":on}
+					check(f.save_settings(),"settings")
+					check(f.begin(c.chapter,null,7)!=null,"begin")
+					check(f.pick_spawn(spec[1]),"spawn")
+					for n in cycles:
+						check(f.save(),"save")
+						f=S.flow(c,key,10000.0,null,true)
+						f.settings=GameSettings.load_from(f.settings_path)
+						check(f.continue_run(),"load")
+					var r=f.run
+					var row=Mod06Actions.row(r,id)
+					check(row.commands.any(func(x):return x.cmd=="search")==on,"cmd")
+					r.travel.start_at(pair[0])
+					var before=snap(r)
+					var moved=f.step_to(id)
+					var session=r.events.current_search!=null
+					var stable=before==snap(r)
+					print(spec[0]," spawn=",spec[1]," on=",on," cycles=",cycles," edge=",pair," type=",row.type," move=",moved," session=",session," same=",stable)
+					check(moved and r.travel.current_id==id and session==on,"arrival")
+					if not on:
+						check(stable and row.commands.is_empty(),"arrival state")
+						before=snap(r)
+						r.events.handle(r.current_node())
+						check(before==snap(r) and r.events.current_search==null,"direct")
+					S.cleanup(key)
+	print("failures=",fails)
+	quit(int(fails>0))

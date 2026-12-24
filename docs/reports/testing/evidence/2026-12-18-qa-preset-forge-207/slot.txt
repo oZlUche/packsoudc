@@ -1,0 +1,298 @@
+===== g2129/button129.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const UI=preload("res://ui/game/slots_screen.gd")
+func _initialize():call_deferred("check")
+func check():
+	var c=T._content()
+	for mode in ["blocked","normal"]:
+		for dest in [1,2]:
+			var f=T._flow(c)
+			f.slots=SaveSlots.new("user://slot"+mode+str(dest))
+			for n in [2,1]:
+				f.use_slot(n)
+				f.meta.funds=n*111
+				f.save_meta()
+			var tmp=T._block(f) if mode=="blocked" else ""
+			f.meta.funds=999
+			f.to_main_menu()
+			f.show_slots()
+			var ui=UI.new()
+			ui.flow=f
+			root.add_child(ui);ui.open({})
+			var row=ui._row(dest)
+			root.add_child(row)
+			var buttons=row.find_children("*","BaseButton",true,false)
+			print(mode," target=",dest," buttons=",buttons.size()," before=",f.meta.funds," disk=",T._disk(f,c).funds," slot=",f.slot)
+			if buttons.size()>0:buttons[0].pressed.emit()
+			print("slot=",f.slot," screen=",f.screen," now=",f.meta.funds)
+			if tmp!="":T._unblock(tmp)
+			print("result=",f.last_slot_switch," notice=",f.slot_switch_notice())
+			if mode=="blocked" and dest==2:print("retry=",ui.load_slot(dest)," slot=",f.slot)
+			var g=T._flow(c,true)
+			g.slots=f.slots
+			g.use_slot(1)
+			print("restart A=",g.meta.funds)
+			row.free()
+			ui.free()
+	quit()
+===== button129.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+blocked target=1 buttons=2 before=999 disk=111 slot=1
+slot=1 screen=9 now=999
+result={ "ok": true, "why": "same_slot", "source": "none", "target": "same", "opened": true, "before": 1, "after": 1 } notice=
+restart A=111
+blocked target=2 buttons=2 before=999 disk=111 slot=1
+slot=1 screen=12 now=999
+result={ "ok": false, "why": "source_write_failed", "source": "write_failed", "target": "ok", "before": 1, "after": 1, "opened": false, "backup": "", "switch": { "on": true, "why": "default" } } notice=
+retry=true slot=2
+restart A=999
+normal target=1 buttons=2 before=999 disk=999 slot=1
+slot=1 screen=9 now=999
+result={ "ok": true, "why": "same_slot", "source": "none", "target": "same", "opened": true, "before": 1, "after": 1 } notice=
+restart A=999
+normal target=2 buttons=2 before=999 disk=999 slot=1
+slot=2 screen=9 now=222
+result={ "ok": true, "why": "", "source": "ok", "target": "ok", "before": 1, "after": 2, "opened": true, "backup": "", "switch": { "on": true, "why": "default" } } notice=
+restart A=999
+WARNING: 867 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 556 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 79 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 3 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== suite2129.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_207、test_mod_192」的套件：3 个
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:21)
+       [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+         [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:21)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+         [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+         [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] open (res://core/settings/save_slots.gd:118)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] open (res://core/settings/save_slots.gd:122)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] open (res://core/settings/save_slots.gd:122)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] open (res://core/settings/save_slots.gd:122)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+         [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:21)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] load_slot (res://core/run/game_flow.gd:484)
+       [5] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] load_slot (res://core/run/game_flow.gd:484)
+       [5] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] load_slot (res://core/run/game_flow.gd:484)
+       [5] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+         [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+         [4] load_slot (res://core/run/game_flow.gd:484)
+         [5] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] open (res://core/settings/save_slots.gd:118)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] load_slot (res://core/run/game_flow.gd:484)
+       [6] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+       [7] _invoke (res://tests/run_tests.gd:103)
+       [8] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] open (res://core/settings/save_slots.gd:122)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] load_slot (res://core/run/game_flow.gd:484)
+       [6] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+       [7] _invoke (res://tests/run_tests.gd:103)
+       [8] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] open (res://core/settings/save_slots.gd:122)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] load_slot (res://core/run/game_flow.gd:484)
+       [6] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+       [7] _invoke (res://tests/run_tests.gd:103)
+       [8] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] open (res://core/settings/save_slots.gd:122)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+         [5] load_slot (res://core/run/game_flow.gd:484)
+         [6] run_targets (res://tests/run/test_mod_207_slot_host.gd:159)
+         [7] _invoke (res://tests/run_tests.gd:103)
+         [8] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  4071.2 ms  37 项  res://tests/run/test_mod_192_slot_switch.gd
+  1280.4 ms  65 项  res://tests/run/test_mod_207_slot_host.gd
+  349.0 ms  12 项  res://tests/ui/test_mod_207_slots_ui.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  114 项断言，3 个套件，耗时 6688 ms
+======================================================
+WARNING: 25079 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

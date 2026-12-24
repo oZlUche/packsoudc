@@ -1,7 +1,7 @@
 ## 216（作者 2026-10-20 选定丁 火漆签）：背包窗与战利品 / 搜索屏右棋盘下面那条数值栏 —— 三张羊皮纸签，从左到右
 ## 耐力 / DPS / 负重；每张 = 签底 + 大字 + 小字 + 左头一枚火漆。三张总在（作者 2026-10-20 16:20：负重签任何章节都显示）。
 ##
-## 数据一个入口 [method refresh]（和战前屏同一套算法：`StaminaEstimate.of`、`rough_dps`、`encumbrance_*`）；纯读数，点了没动作。
+## 数据一个入口 [method refresh]（和战前屏同一套算法：`StaminaEstimate.of`、`rough_dps`、`encumbrance_*`）；出征中点击 DPS 可固定或清除换装基准。
 ## 三张签各自停上去开悬浮窗（[member tip]）。
 ##
 ## 画法读 `assets/ui/stats_strip/`（`tag` 签底、`seal_<stamina|dps|load>` 火漆、`layout.json` 尺寸与字位，UI替换美术 出）。浅底墨字（tone light）
@@ -74,6 +74,7 @@ var _stone := false
 var _bronze: Dictionary = {}
 var _row: Dictionary = {}
 ## 上一次 [method refresh] 的参数（换嵌槽后按新字色重算）
+var _comparison := preload("res://ui/widgets/equipment_comparison.gd").new()
 var _spec: CombatantSpec = null
 var _run: RunState = null
 var _player_row := false
@@ -96,6 +97,8 @@ func _init() -> void:
 		tag.name = String(kind)
 		tag.mouse_filter = Control.MOUSE_FILTER_STOP
 		tag.draw.connect(_draw_tag.bind(tag, kind))
+		if kind == DPS:
+			tag.gui_input.connect(_compare_input.bind(tag))
 		tag.mouse_entered.connect(_hover.bind(tag, kind))
 		tag.mouse_exited.connect(func():
 			if tip != null:
@@ -158,12 +161,15 @@ func span_for(px: float) -> float:
 ## 重算各张签的字。负重那张：算负重的章「当前 / 上限」+ 档名；不算负重的章有上限照样写「当前 / 上限」、小字空着，
 ## 没有上限（没角色、角色没配）只写当前重量。[param run] 为 null 时负重那张不显示
 func refresh(spec: CombatantSpec, run: RunState) -> void:
+	if _run != run or run == null or spec.board != run.board:
+		_comparison.baseline.clear()
 	_spec = spec
 	_run = run
 	var e := StaminaEstimate.of(spec)
 	var rating := String(e["rating"])
 	var soft := _sub_color()
-	_blocks[STAMINA] = {"main": UiText.t(RATING_KEYS[rating]) if RATING_KEYS.has(rating) else rating, "sub": UiText.t("strip.stamina_sub") % [e["cost"], e["regen"]],
+	var rated := UiText.t(RATING_KEYS[rating]) if RATING_KEYS.has(rating) else rating
+	_blocks[STAMINA] = {"main": net_text(float(e["regen"]) - float(e["cost"])) if _inlay == "narrow" else rated, "sub": UiText.t("strip.stamina_sub") % [e["cost"], e["regen"]],
 		"main_color": _rating_ink(rating), "sub_color": soft, "sub_bold": false,
 		"tip": StaminaEstimate.describe(spec, CombatantSpec.item_names(spec, run.items) if run != null else {})}     # 289：两段来源用棋盘上的名字
 	var dps := spec.rough_dps()
@@ -197,12 +203,28 @@ func refresh(spec: CombatantSpec, run: RunState) -> void:
 		(_tags[kind] as Control).queue_redraw()
 
 
+## SMALL-READ-01：战前的耗气签只写每秒净变化 ——「+3」「−2.5」，不多不少写「0」
+static func net_text(net: float) -> String:
+	var n := snappedf(net, 0.1)
+	if is_zero_approx(n):
+		return "0"
+	return ("+" if n > 0.0 else "−") + String.num(absf(n), 1).trim_suffix(".0")
+
+
 ## 耐力上限（开场那一池，和回放里耐力条的上限同一个数）
 static func vigor_of(spec: CombatantSpec) -> int:
 	return StatMath.to_int(CombatantRuntime.from_spec(spec, 0).stat(BattleStats.MAX_STAMINA)) if spec != null else 0
 
 
-## 特殊能力（battle_stats v2）：免疫的状态各算一条（「免疫流血」），再加编译进来的常驻加成（[member CombatantSpec.passives]）；每条一行「名字：效果」
+## ELITE-01：仿剑客、司拍、拉车人，RIDGE-BOSS-02 雷羽母鹫各自那一行（别的敌人 = 空）；战前屏直接写出来，也进特殊能力签
+static func elite_intel(spec: CombatantSpec) -> String:
+	for line: String in [MimicWeapon.intel(spec), BeatClash.intel(spec), OreCarts.intel(spec), FeatherSnatch.intel(spec), TollKeeper.intel(spec), FoeTrick.intel(spec), BranchSnare.intel(spec), HiveSwarm.intel(spec)]:
+		if line != "":
+			return line
+	return ""
+
+
+## 特殊能力（battle_stats v2）：免疫的状态并成一条（「免疫流血、中毒」），再加编译进来的常驻加成（[member CombatantSpec.passives]）；每条一行「名字：效果」
 static func specials_of(spec: CombatantSpec) -> Array[String]:
 	var out: Array[String] = []
 	if spec == null:
@@ -210,9 +232,17 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	var lib := ContentLibrary.buffs()
 	if spec.element_body != &"":
 		out.append(element_body_line(spec.element_body, spec.element_body_taken))     # 426
+	for line: String in [ThunderFall.intel(spec), elite_intel(spec)]:     # MAP03-C 落雷、ELITE-01 三名精英
+		if line != "":
+			out.append(line)
+	var immune: Array[String] = []     # WORDS-01：几样免疫并成一行
 	for id in spec.immune_buffs:
 		var b: BuffDef = lib.get(id, null)
-		out.append(UiText.t("strip.special_immune") % (Names.of(b) if b != null and b.display_name != "" else String(id)))
+		immune.append(Names.of(b) if b != null and b.display_name != "" else String(id))
+	if not immune.is_empty():
+		out.append(UiText.t("strip.special_immune") % UiText.t("tip.list_sep").join(immune))
+	if not spec.halved_buffs.is_empty():     # AILMENT-01
+		out.append(UiText.t("strip.special_halved") % UiText.t("tip.list_sep").join(spec.halved_buffs.map(func(id: StringName) -> String: return Names.of(lib.get(id)))))
 	for p in spec.passives:
 		var n := p as PassiveNote
 		var line := n.name
@@ -249,7 +279,21 @@ func texts(kind: StringName) -> Array[String]:
 
 
 func tip_text(kind: StringName) -> String:
-	return String((_blocks[kind] as Dictionary)["tip"])
+	var text := String((_blocks[kind] as Dictionary)["tip"])
+	if kind == DPS and _run != null and _spec != null and _spec.board == _run.board:
+		var comparison := _comparison.describe(_spec, _run)
+		return comparison + "\n\n" + text
+	return text
+
+
+func _compare_input(event: InputEvent, tag: Control) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	if _run == null or _spec == null or _spec.board != _run.board:
+		return
+	_comparison.toggle(_spec, _run)
+	tag.accept_event()
+	_hover(tag, DPS)
 
 
 func tag_rect(kind: StringName) -> Rect2:
@@ -379,6 +423,8 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 	var main_pos := _vec(main.get("pos_in_tag", [36, 22] if narrow else [50, 23]))
 	var sub_pos := _vec(sub.get("pos_in_tag", [36, 37] if narrow else [50, 38]))
 	var main_size := int(main.get("size", 17 if narrow else 19))
+	if narrow:
+		main_size = UiTheme.sz(main_size)     # SMALL-READ-01：只剩一个数，跟着字号设置变
 	var sub_size := int(sub.get("size", 11 if narrow else 12))
 	if _inlay == "":
 		main_size = maxi(20, main_size)
@@ -414,8 +460,17 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 		var lines := sub_lines(kind)
 		for i in lines.size():
 			_draw_fit(tag, text_font(lines[i], sub_bold), sub_pos + Vector2(0, line_h * i), lines[i], sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
-	else:
+	elif not narrow:     # SMALL-READ-01：战前签上只有图标和一个数，小字那行在悬浮窗里
 		_draw_fit(tag, text_font(String(b["sub"]), sub_bold), sub_pos, String(b["sub"]), sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
+	if bool(b.get("up", false)):     # TRAVEL-LIGHT-01：背得轻有好处，字后面一支小的上箭头
+		var font := text_font(String(b["sub"]), sub_bold)
+		var span := tag.size.x - sub_pos.x - TEXT_RIGHT_PAD
+		var px := paper_size(font, String(b["sub"]), sub_size, span) if _inlay == "" else TextFit.size_for(font, String(b["sub"]), sub_size, span, MIN_TEXT_SIZE)
+		var h := px * 0.72
+		var at := Vector2(minf(sub_pos.x + font.get_string_size(String(b["sub"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + h * 0.75, tag.size.x - h * 0.45), sub_pos.y)
+		var ink: Color = b["sub_color"]
+		tag.draw_line(at, at - Vector2(0, h * 0.7), ink, maxf(1.6, h * 0.18), true)
+		tag.draw_colored_polygon([at - Vector2(0, h), at + Vector2(h * 0.42, -h * 0.45), at + Vector2(-h * 0.42, -h * 0.45)] as PackedVector2Array, ink)
 	var seal := UiTheme.art_cached(ART + String(SEAL_ART[kind]))
 	if seal != null:
 		var side := seal.get_size() * seal_scale
@@ -469,6 +524,10 @@ func _hover(tag: Control, kind: StringName) -> void:
 
 
 func _load_block(run: RunState) -> Dictionary:
+	return run.on_fight_board(_load_words.bind(run))     # TECH-NEW-01：先放地上的不算
+
+
+func _load_words(run: RunState) -> Dictionary:
 	var weight := run.carry_weight()
 	var cap := run.carry_capacity()
 	var main := "%d / %d" % [weight, cap] if cap > 0 else str(weight)
@@ -477,10 +536,14 @@ func _load_block(run: RunState) -> Dictionary:
 		return {"main": main, "sub": UiText.t("strip.load") if _inlay == "narrow" else UiText.t("strip.load_not_counted"), "main_color": _main_color(), "sub_color": _sub_color(), "sub_bold": false,
 			"tip": UiText.t("strip.load_off") % main}
 	var lv := run.encumbrance_level()
+	var used := run.battle_load_level()
+	var eased := "\n" + UiText.t("star.ballast_now") % run.encumbrance.name_of(used) if used < lv else ""     # STAR-LINES-02：星轨【压舱】
+	if _inlay == "narrow":     # 战前屏写这一场实际算的那一档
+		lv = used
 	var level_name := run.encumbrance.name_of(lv)
 	return {"main": main, "sub": level_name,
-		"main_color": _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0,
-		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "")}
+		"main_color": _load_ink(level_name, lv) if _inlay == "narrow" and lv > 0 else _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0, "up": run.light_regen() > 0,
+		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "\n" + UiText.t("strip.light") % run.light_regen() if run.light_regen() > 0 else "") + eased}
 
 
 ## 出手的几件各自约多少 DPS（3.1 待定：列）

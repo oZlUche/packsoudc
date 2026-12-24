@@ -57,10 +57,17 @@ var _links: Dictionary = {}
 var items: ItemDatabase = null
 ## 图鉴点亮了没有：`func(id: StringName) -> bool`；无效 = 全当亮了
 var lit: Callable = Callable()
+## DISH-01：`func(配方 id) -> bool` 学会了没；要在某张图学会的配方，没学会不列
+var learned: Callable = Callable()
 ## 140：全部配方（「合成」页列出来）
 var recipes: Array[RecipeDef] = []
 ## 175：反应引发过没有：`func(id: StringName) -> bool`；无效 = 全当引发过。没引发过的反应页只写两种元素，不写效果
 var reaction_lit: Callable = Callable()
+## 跟着玩家走的几句，接在一页正文后面：`func(页 id) -> Array[String]`（DISPUTE-01 选过哪一边）
+var extra_lines: Callable = Callable()
+## CODEX-01：遇到过没有：`func(HelpPageDef.met) -> bool`；无效 = 全当遇到过。没遇到过的页只写在哪遇到
+var met: Callable = Callable()
+const FACTION_PAGE := "commissions"
 
 
 ## 造一本：手写的机制页 + 按当前内容生成的词条页
@@ -84,8 +91,8 @@ static func build(help: Array, item_db: ItemDatabase, p_recipes: Array = []) -> 
 		if def == null or def.id == &"":
 			continue
 		var id := String(def.id)
-		e._pages[id] = {"id": id, "title": Names.of(def), "category": String(def.category), "group": "", "order": def.order,
-			"text": def.text_for(), "related": Array(def.related, TYPE_STRING, "", null), "items": Array(def.see_items, TYPE_STRING_NAME, "", null)}
+		e._pages[id] = {"id": id, "title": Names.of(def), "category": String(def.category), "group": String(def.group), "order": def.order,
+			"text": def.text_for(), "where": def.where_for(), "met": def.met, "related": Array(def.related, TYPE_STRING, "", null), "items": Array(def.see_items, TYPE_STRING_NAME, "", null)}
 		head.append(id)
 		e._links[Names.of(def)] = id     # 机制页的标题压过同名词条（「合成」先跳那一页）
 	head.append_array(e._order)
@@ -208,7 +215,7 @@ func _all_buffs() -> Dictionary:
 	for bid in ContentLibrary.buffs():
 		out[bid] = {"def": ContentLibrary.buffs()[bid], "from": [] as Array[StringName]}
 	var ids_: Array[StringName] = []
-	ids_.assign(items.ids())
+	ids_.assign(items.ids(true))
 	Ids.sort(ids_)
 	for id in ids_:
 		var found := Glossary.buffs_in_item(items.get_def(id))
@@ -246,12 +253,12 @@ func toc() -> Array:
 	cats.append(TERMS_CATEGORY)
 	for cat in cats:
 		var groups: Array = []
-		var keys: Array = [""] if cat != TERMS_CATEGORY else GROUP_ORDER
+		var keys: Array = [""] + HelpPageDef.GROUPS.get(cat, []) if cat != TERMS_CATEGORY else GROUP_ORDER
 		for g in keys:
 			var ids_: Array[String] = []
 			for id in _order:
 				var p: Dictionary = _pages[id]
-				if String(p["category"]) == cat and String(p["group"]) == g:
+				if String(p["category"]) == cat and (String(p["group"]) == g or (g == "" and not keys.has(String(p["group"])))):
 					ids_.append(id)
 			if not ids_.is_empty():
 				groups.append({"group": g, "name": group_name(g), "ids": ids_})
@@ -267,7 +274,7 @@ static func category_name(cat: String) -> String:
 
 
 static func group_name(g: String) -> String:
-	return UiText.pick(GROUPS.get(g, null), g) if g != "" else ""
+	return UiText.pick(GROUPS.get(g, HelpPageDef.GROUP_NAMES.get(g, null)), g) if g != "" else ""
 
 
 ## 搜索：标题或正文（去掉记号）里有这段字的页，标题命中的排前面。空查询返回空
@@ -281,7 +288,7 @@ func search(query: String, ctx: Dictionary = {}) -> Array[String]:
 		var p: Dictionary = _pages[id]
 		if String(p["title"]).to_lower().contains(q):
 			by_title.append(id)
-		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(String(p["text"])), ctx)).to_lower().contains(q):
+		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(_shown_text(id, p)), ctx)).to_lower().contains(q):     # MOD-395：搜的是玩家看得到的正文
 			by_text.append(id)
 	by_title.append_array(by_text)
 	return by_title
@@ -295,16 +302,14 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 	var p: Dictionary = _pages.get(id, {})
 	if p.is_empty():
 		return ""
-	var text := String(p["text"])
-	if String(p["group"]) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
-		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
-		text = (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
-	var body := render_body(text, id, ctx)
+	var body := render_body(_shown_text(id, p), id, ctx)
 	if id == STATS_PAGE:     # 463：表格里名称、状态只链整词
 		body = StatTable.page_text(func(w: String) -> String:
 			var to := page_for(w)
 			return "[url=%s]%s[/url]" % [to, w] if to != "" and to != id else w,
 			func(w: String) -> String: return link_words(w, id))
+	if hidden(id):
+		return body
 	var tail: Array[String] = []
 	var rel: Array[String] = []
 	for r in p.get("related", []):
@@ -328,6 +333,31 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 	if tail.is_empty():
 		return body
 	return body + "\n\n" + "\n".join(tail)
+
+
+## 一页现在给玩家看的正文（未经占位符）：没引发过的反应页只写两种元素 + 未触发提示（175），其余原文。
+## MOD-395：[method search] 与 [method render] 共用 —— 隐藏的效果词搜不到
+func _shown_text(id: String, p: Dictionary) -> String:
+	if String(p.get("group", "")) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
+		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
+		return (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
+	var where := String(p.get("where", ""))
+	if where != "":
+		where = UiText.t("codex.where") % where
+	if hidden(id):
+		return where
+	var own: Array[String] = []
+	if where != "":
+		own.append(where)
+	if extra_lines.is_valid():
+		own.append_array(extra_lines.call(id))
+	return String(p.get("text", "")) + ("\n\n" + "\n".join(own) if not own.is_empty() else "")
+
+
+## CODEX-01：这一页讲的东西还没遇到过
+func hidden(id: String) -> bool:
+	var key := StringName(String((_pages.get(id, {}) as Dictionary).get("met", "")))
+	return key != &"" and met.is_valid() and not bool(met.call(key))
 
 
 ## 指向一页的链接（标题）
@@ -386,7 +416,7 @@ func recipe_lines() -> Array[String]:
 		return out
 	out.append(UiText.t("codex.recipes"))
 	for r in recipes:
-		if r.inputs.size() != 2:
+		if r.inputs.size() != 2 or (r.learned_at != &"" and learned.is_valid() and not bool(learned.call(r.id))):
 			continue
 		var ids_: Array[StringName] = [r.inputs[0], r.inputs[1], r.output]
 		var names: Array[String] = []

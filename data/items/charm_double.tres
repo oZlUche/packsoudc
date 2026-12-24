@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_a13xs"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_oxvhb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_bm2rc"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_kdc45"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_wbyom"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_apwsa"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_7vy47"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_4w65k"]
+
+[sub_resource type="Resource" id="Resource_eqo55"]
+script = ExtResource("7_7vy47")
+
+[resource]
+script = ExtResource("6_apwsa")
+id = &"charm_double"
+display_name = "重字符"
+display_names = {
+"en": "Twice Slip"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_eqo55")
+rarity = 2
+tags = Array[StringName]([&"charm", &"magic", &"no_random_source"])
+material = "cloth"

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_ie25i"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_h01xb"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_hvjy3"]
+
+[sub_resource type="Resource" id="Resource_vbmps"]
+script = ExtResource("2_h01xb")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_hvjy3")
+id = &"ring_counter"
+display_name = "数年轮的樵夫"
+display_names = {
+"en": "Ring Counter"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1.14,
+"max_hp": 1150
+}
+signature = Array[StringName]([&"ring_axe", &"bark_hands"])
+item_tags = Array[StringName]([&"heavy", &"one_hand"])
+loadout = SubResource("Resource_vbmps")
+board = Vector2i(5, 4)
+bagless = true
+loot_chance = {
+"ringed_stump": 1
+}
+signature_only = true
+trick = &"ring_count"

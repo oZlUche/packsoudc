@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_8s2t8"]
+
+[resource]
+script = ExtResource("1_8s2t8")
+id = &"smith_fire_jar"
+output = &"fire_jar"
+inputs = {
+"clay_pot": 1,
+"pine_resin": 2
+}
+funds = 60
+group = "trinket"

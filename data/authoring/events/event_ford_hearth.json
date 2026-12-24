@@ -1,0 +1,78 @@
+{
+  "id": "event_ford_hearth",
+  "title": "还有余温的灶",
+  "titles": {
+    "en": "The Hearth Still Warm"
+  },
+  "text": "灶里埋着火种。桌上三只碗，两只扣着，一只翻过来了，像在等人。",
+  "texts": {
+    "en": "Embers lie banked in the hearth. Three bowls are on the table: two face down, one turned up, as if waiting for someone."
+  },
+  "options": [
+    {
+      "label": "添一件木料，坐一会儿（交出：{lose_name}，体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "Add some wood and sit a while (give up: {lose_name}; Vitality +{restore_vitality_amount})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "takeable": true,
+          "tags": [
+            "material",
+            "wood"
+          ]
+        },
+        {
+          "type": "vitality_not_full"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "LEAST_VALUABLE",
+          "tags": [
+            "material",
+            "wood"
+          ]
+        },
+        {
+          "type": "restore_vitality",
+          "amount": 2
+        },
+        {
+          "type": "say",
+          "text": "火又旺起来。坐到手脚都暖了，也没有人来。",
+          "texts": {
+            "en": "The fire comes back up. You sit until your hands and feet are warm. No one comes."
+          }
+        }
+      ]
+    },
+    {
+      "label": "拿走桌上的吃的（{item:ration} ×{give_item_count}）",
+      "labels": {
+        "en": "Take the food on the table ({item:ration} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "ration"
+        },
+        {
+          "type": "say",
+          "text": "你包好吃的，又四下找了一圈，没有别的了。",
+          "texts": {
+            "en": "You wrap up the food and search the room once more. There is nothing else."
+          }
+        }
+      ]
+    },
+    {
+      "label": "把碗扣回去，离开",
+      "labels": {
+        "en": "Turn the bowl back over and leave"
+      }
+    }
+  ]
+}

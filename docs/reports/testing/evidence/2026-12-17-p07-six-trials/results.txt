@@ -1,0 +1,774 @@
+import17 0
+tests17 0
+== manifest ==
+3af308162 e1dff3d1ba6bb2a43d8601e62929c60038e9449b core/run/faith/p07_trial_sun.gd
+3af308162 81c4c6d28f8c21d13705603419c5129c5f2c9819 core/run/faith/p07_trial_sun.gd.uid
+3af308162 f1b5cddc3db3c271e28e7bbff74120e58323a47c tests/run/test_p07_trial_sun.gd
+3af308162 766e9ba68f2cfd7367e089125edf720449eac0e7 tests/run/test_p07_trial_sun.gd.uid
+3af308162 45c5a8773abca0bb425315b25fc07da48788b2e5 tests/ui/test_p07_trial_sun.gd
+3af308162 eaff917cedf14b15a54024646ecfe955e85960c4 tests/ui/test_p07_trial_sun.gd.uid
+3af308162 273f8fd5870544047d1fc3268ae244fe78b6ac4f tools/p07/p07_trial_sun.gd
+3af308162 7916f9bbfc714adf0155a3f94f1fd079ed4740c9 tools/p07/p07_trial_sun.gd.uid
+3af308162 e7c31a222052c6f8dde56d821aa944071f05d3e7 ui/game/p07_trial_sun_window.gd
+3af308162 ff4abdcc899b2ac35c9a40ba3930e9f8769549a8 ui/game/p07_trial_sun_window.gd.uid
+d2315147e 161947822b165a995c9f0f5771c077c86dfa2366 core/run/faith/p07_trial_brute.gd
+d2315147e 64bbb354cb32c889a9e0c6083e1ca8b7785de416 core/run/faith/p07_trial_brute.gd.uid
+d2315147e f3640e1cb66802551b7550ab5f81b77277d4f435 tests/run/test_p07_trial_brute.gd
+d2315147e 7c87695522b7922ff203865d9385d30d83393a59 tests/run/test_p07_trial_brute.gd.uid
+d2315147e 95402a8c657a1ed2dc46b9f55c91f63ab5747e48 tests/ui/test_p07_trial_brute.gd
+d2315147e d4dc5117e02c70e79e181d4a7427b0b5a6649de1 tests/ui/test_p07_trial_brute.gd.uid
+d2315147e 3a072bcf211e2af99fc037c8600933a5770f93f2 tools/p07/p07_trial_brute.gd
+d2315147e cf7065c504b69ae2385e32bdbffb6bc0a6e84b72 tools/p07/p07_trial_brute.gd.uid
+d2315147e 6069d49508969fd39abe232060a3c48a8c49f21c ui/game/p07_trial_brute_window.gd
+d2315147e 8b9ab9d4389cb5e673d4b8881730bc39c86b759e ui/game/p07_trial_brute_window.gd.uid
+2388ce6ed a8a3078898e0ff625459145b84b6643a65217b33 core/run/faith/p07_trial_nature.gd
+2388ce6ed 558af9c4c81731a20d100add885941af17416dd7 core/run/faith/p07_trial_nature.gd.uid
+2388ce6ed 17259eb3d605db6d4846203d83775a1e7121a6e2 tests/run/test_p07_trial_nature.gd
+2388ce6ed ee6f8af352967cc7757ff6038cd5d54b403dcb71 tests/run/test_p07_trial_nature.gd.uid
+2388ce6ed da17965b1516641c70917a82550c6c975772a3b8 tests/ui/test_p07_trial_nature.gd
+2388ce6ed 27b21aa5f9d30e6c72e73501bdd2a6695213694c tests/ui/test_p07_trial_nature.gd.uid
+2388ce6ed 70e99034adce38bcec7ca8c5773555a76ac191ef tools/p07/p07_trial_nature.gd
+2388ce6ed 2f5f75853678bdd32d3e68a693515a9cd0f4197d tools/p07/p07_trial_nature.gd.uid
+2388ce6ed ca2c7b5665b6fc3159f643b7969fb21ded1bacb1 ui/game/p07_trial_nature_window.gd
+2388ce6ed a9592e05d8e1779a48a6eb181f9db53cce4c3655 ui/game/p07_trial_nature_window.gd.uid
+39728783d 0fb5d799d2cb3d21adc8d80a0b3fb77b6311025b core/run/faith/p07_trial_skill.gd
+39728783d 7ccf68abded3f6229fbea55cea07a5bc8fba5bed core/run/faith/p07_trial_skill.gd.uid
+39728783d d2b16cf817846fa39ca2ac82df21e32311315de2 tests/run/test_p07_trial_skill.gd
+39728783d f279b331435af80063c59305cf9a82575bf2ca5a tests/run/test_p07_trial_skill.gd.uid
+39728783d 1e2788b53464a63bbbd7a024acadc95a913cac4b tests/ui/test_p07_trial_skill.gd
+39728783d d008570ec0cdc6672eba3005ad53d0c285be34b7 tests/ui/test_p07_trial_skill.gd.uid
+39728783d 0a39999e2186b45739edaf9e2b7100d13c5ff109 tools/p07/p07_trial_skill.gd
+39728783d d3a627a5469bab25af5db4fdad089fe0b5381f65 tools/p07/p07_trial_skill.gd.uid
+39728783d 1eccd09f2069333f30b9197ea16a75f4942f6f99 ui/game/p07_trial_skill_window.gd
+39728783d 61f48b8cf43c01d61f3da1a24bd1cdd1f2a8a78f ui/game/p07_trial_skill_window.gd.uid
+== tests17.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_sun、/test_p07_trial_brute、/test_p07_trial_nature、/test_p07_trial_skill」的套件：8 个
+最慢套件（仅计方法执行时间）
+  2562.6 ms  759 项  res://tests/ui/test_p07_trial_sun.gd
+  1653.4 ms  825 项  res://tests/ui/test_p07_trial_brute.gd
+  1604.9 ms  1016 项  res://tests/ui/test_p07_trial_skill.gd
+  1314.8 ms  48 项  res://tests/run/test_p07_trial_sun.gd
+  1273.9 ms  815 项  res://tests/ui/test_p07_trial_nature.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  3718 项断言，8 个套件，耗时 12808 ms
+======================================================
+WARNING: 7239 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+importb406dd545 0
+testb406dd545 0
+tableb406dd545 0
+zhb406dd545 0
+import99c398a73 0
+test99c398a73 0
+== test99c398a73.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_initiative」的套件：1 个
+最慢套件（仅计方法执行时间）
+  207.5 ms  44 项  res://tests/run/test_p07_trial_initiative.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  44 项断言，1 个套件，耗时 437 ms
+======================================================
+== testb406dd545.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_star」的套件：3 个
+最慢套件（仅计方法执行时间）
+  9933.6 ms  971 项  res://tests/ui/test_p07_trial_star.gd
+  3104.9 ms  85 项  res://tests/run/test_p07_trial_star.gd
+  2532.1 ms  63 项  res://tests/run/test_p07_trial_star_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1119 项断言，3 个套件，耗时 16330 ms
+======================================================
+== tableb406dd545.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+## Chances from the start (FULL, standard weights)
+
+| seed | node | from | chances (real denominator) | not in the table |
+|---|---|---|---|---|
+| 20261216 | 1 | battle | event 2/7, search 2/7, chest 1/7, rest 1/7, shop 1/7 | battle: same |
+| 20261216 | 6 | battle | event 2/6, search 2/6, chest 1/6, shop 1/6 | battle: same, rest: adjacent (9) |
+| 20261217 | 1 | battle | event 2/7, search 2/7, chest 1/7, rest 1/7, shop 1/7 | battle: same |
+| 20261217 | 6 | battle | event 2/6, search 2/6, chest 1/6, shop 1/6 | battle: same, rest: adjacent (9) |
+
+## A1 rows
+
+| row | seed | changes in order | drawn | want: first fight, uses left, shield, verdict | got | fight ref (base ref) | events |
+|---|---|---|---|---|---|---|---|
+| none | 20261216 | [] |  | [1, 2, 16, "early"] | [1, 2, 16, "early"] OK | 2 (2) | step 0→1; fight 1 first=true left 2 shield 16; step 1→5; step 5→10; step 10→11; fight 11 first=false left 2 shield 8 |
+| only_6 | 20261216 | [6] | 6→search | [1, 1, 8, "early"] | [1, 1, 8, "early"] OK | 4 (2) | reveal 6 battle→search; apply 6 battle→search left 1; step 0→1; fight 1 first=true left 1 shield 8; step 1→5; step 5→10; step 10→11; fight 11 first=false left 1 shield 4 |
+| only_1 | 20261216 | [1] | 1→rest | [11, 1, 8, "met"] | [11, 1, 8, "met"] OK | 8 (2) | reveal 1 battle→rest; apply 1 battle→rest left 1; step 0→1; arrive 1 (rest); step 1→5; step 5→10; step 10→11; fight 11 first=true left 1 shield 8 |
+| both | 20261216 | [1, 6] | 1→rest, 6→search | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 1 battle→rest; apply 1 battle→rest left 1; reveal 6 battle→search; apply 6 battle→search left 0; step 0→1; arrive 1 (rest); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+| both_turned | 20261216 | [6, 1] | 1→rest, 6→search | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 6 battle→search; apply 6 battle→search left 1; reveal 1 battle→rest; apply 1 battle→rest left 0; step 0→1; arrive 1 (rest); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+| b_none | 20261217 | [] |  | [1, 2, 16, "early"] | [1, 2, 16, "early"] OK | 2 (2) | step 0→1; fight 1 first=true left 2 shield 16; step 1→5; step 5→10; step 10→11; fight 11 first=false left 2 shield 8 |
+| b_only_6 | 20261217 | [6] | 6→event | [1, 1, 8, "early"] | [1, 1, 8, "early"] OK | 4 (2) | reveal 6 battle→event; apply 6 battle→event left 1; step 0→1; fight 1 first=true left 1 shield 8; step 1→5; step 5→10; step 10→11; fight 11 first=false left 1 shield 4 |
+| b_only_1 | 20261217 | [1] | 1→shop | [11, 1, 8, "met"] | [11, 1, 8, "met"] OK | 8 (2) | reveal 1 battle→shop; apply 1 battle→shop left 1; step 0→1; arrive 1 (shop); step 1→5; step 5→10; step 10→11; fight 11 first=true left 1 shield 8 |
+| b_both | 20261217 | [1, 6] | 1→shop, 6→event | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 1 battle→shop; apply 1 battle→shop left 1; reveal 6 battle→event; apply 6 battle→event left 0; step 0→1; arrive 1 (shop); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+| b_both_turned | 20261217 | [6, 1] | 1→shop, 6→event | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 6 battle→event; apply 6 battle→event left 1; reveal 1 battle→shop; apply 1 battle→shop left 0; step 0→1; arrive 1 (shop); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+## A2 rows
+
+| row | sample | steps | refusals per step | want | met |
+|---|---|---|---|---|---|
+| cancel_free | standard | pick 1, cancel, end, walk | ok, ok, ok, ok | { "left": 2, "state": "early", "node": 1, "shield": 16, "changed": [] } | OK |
+| no_undo_after_reveal | standard | pick 1, confirm, cancel | ok, ok, no_draft | { "left": 1, "changed": [1], "state": "plan" } | OK |
+| read_back_locked | standard | pick 1, confirm, reload, pick 1, end, walk | ok, ok, ok, changed, ok, ok | { "left": 1, "changed": [1], "same_back": true, "state": "met", "node": 11, "shield": 8 } | OK |
+| retry_same_seed | standard | pick 1, confirm, reset, pick 1, confirm | ok, ok, ok, ok, ok | { "left": 1, "changed": [1], "draws_repeat": true } | OK |
+| two_waits_read_back | two_results | pick 1, confirm, reload, end, choose 0, end, walk | ok, ok, ok, pending, ok, ok, ok | { "left": 1, "changed": [1], "same_back": true, "pending": false, "state": "met", "met": false } | OK |
+| later_fight | standard | pick 6, confirm, end, walk | ok, ok, ok, ok | { "state": "early", "node": 1, "shield": 8, "later": [4], "fights": 2 } | OK |
+| later_fight_none | standard | end, walk | ok, ok | { "state": "early", "node": 1, "shield": 16, "later": [8], "fights": 2 } | OK |
+| arrive_back_again | standard | pick 1, confirm, end, step, back, step, walk | ok, ok, ok, ok, ok, ok, ok | { "arrived": [1], "arrivals": 1, "fights": 1, "state": "met", "node": 11 } | OK |
+| fight_back_again | standard | end, step, back, step, walk | ok, ok, ok, ok, ok | { "fights": 2, "state": "early", "node": 1, "shield": 16, "later": [8] } | OK |
+| repeat_click | standard | pick 1, pick 1, confirm, again, pick 1 | ok, ok, ok, ok, changed | { "left": 1, "repeat": true, "changed": [1] } | OK |
+| stale | standard | pick 1, pick 6, stale | ok, ok, stale | { "left": 2, "changed": [] } | OK |
+| protected | standard | pick 14, pick 17, confirm | hunter, anchor, no_pick | { "left": 2, "changed": [], "graph_same": true } | OK |
+| too_far | standard | pick 11, pick 19, pick 5 | far, needs_far, off_list | { "left": 2, "graph_same": true } | OK |
+| walk_first | standard | step, pick 1, end, pick 1, confirm | planning, ok, ok, walking, walking | { "left": 2, "changed": [], "phase": "walk" } | OK |
+| battle_only | battle_only | pick 1, pick 3, confirm | no_candidate, no_candidate, no_pick | { "left": 2, "changed": [], "graph_same": true } | OK |
+| special_only | special_only | pick 1, pick 4, confirm | special, special, no_pick | { "left": 2, "changed": [], "graph_same": true } | OK |
+| build_fail | build_fail | pick 10, confirm, confirm | ok, build_failed, build_failed | { "left": 2, "changed": [], "graph_same": true } | OK |
+TABLE OK · A1 10 rows · A2 17 rows · 0 mismatches
+== zhb406dd545.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/21 start
+   ok  opens on the trial; marked as practice; goal folded; nothing picked, changed or walked
+   ok  facts: chapter 1, 2 left, at 0, planning; Hold Fast held; the route with its types
+   ok  battle points: 1 and 6 open; 11 too far, 14 hunter, 17 commission, 19 needs Far Reach
+   ok  nothing picked: the free look explained; focus on point 1; undo and hint off
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_01_start.png
+STEP 2/21 try
+   ok  the goal opens; no fight yet
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_02_try.png
+STEP 3/21 look_one
+     还没接敌：首战要走到才算
+     1 号 · 战斗 · 1 边
+     可能变成：事件 2/7（29%）、搜索点 2/7（29%）、宝箱 1/7（14%）、休息区 1/7（14%）、商店 1/7（14%）
+     不在表里：战斗（原类）
+     确认扣 1 次（本章剩 2 → 1），立刻揭晓
+   ok  1 picked: may become 5 types out of 7, battle out as its own type; a confirm would spend 2 → 1
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_03_look_one.png
+STEP 4/21 look_six
+   ok  6 picked: 4 types out of 6; rest out (next to 9, a rest)
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_04_look_six.png
+STEP 5/21 refused
+   ok  14: refused on top (a hunter stands there); the pick stays on 6
+   ok  11: refused (more than three edges away)
+   ok  5 (no key: asked for by hand): open by the rules, but this trial changes only 1 and 6; said so
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_05_refused.png
+STEP 6/21 undo
+   ok  undo: the pick goes, nothing spent
+   ok  hint 1 before walking: walk the route to know the first fight
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_06_undo.png
+STEP 7/21 change_six
+   ok  keyboard: accept on 6 picks it; focus stays on it through the refresh; the hint goes
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     6 号：战斗 → 搜索点。本章还剩 1 次
+     记录
+     2 · 6 号揭晓：搜索点
+     3 · 6 号：战斗 → 搜索点，剩 1 次
+   ok  6 changed: battle → search, 1 left; the old type and what it became said
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_07_change_six.png
+STEP 8/21 walk_early
+   ok  planning over: walking keys; changing is off
+     仍过早：首战在 1 号，不是 11 号
+     6 号：战斗 → 搜索点。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 1 号，余 1 次，守成 8 盾（记录第 5 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：6 号战斗→搜索点
+     后续战：11 号，余 1 次，守成 4 盾（每余一次 +4）
+     记录
+     2 · 6 号揭晓：搜索点
+     3 · 6 号：战斗 → 搜索点，剩 1 次
+     4 · 0 → 1 号
+     5 · 1 号开打（首战）：余 1 次，守成 8 盾
+     6 · 1 → 5 号
+     7 · 5 → 10 号
+     8 · 10 → 11 号
+     9 · 11 号开打：余 1 次，守成 4 盾
+   ok  the first fight came at 1: still too early (Hold Fast 8 there)
+   ok  against the original: 1 / 2 left / 16 then 1 / 1 left / 8; 11 a later fight with 4
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_08_walk_early.png
+STEP 9/21 hints
+   ok  hint 1: where the first fight was; the shield (8, enough)
+     提示 1/2：首战落在 1 号，比 11 号早
+     提示 1/2：首战守成 8 盾，够 8
+     提示 2/2：守成：本章首战每余一次改星 +8 盾，之后每战每余一次 +4
+   ok  hint 2: the rule (+8 a use left at the first fight, +4 later); no third; no point to change named
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_09_hints.png
+STEP 10/21 retry
+   ok  retry: the start again (2 left, planning, nothing changed, no result or hint); the goal stays open
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_10_retry.png
+STEP 11/21 change_one
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号：战斗 → 休息区。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：休息区
+     3 · 1 号：战斗 → 休息区，剩 1 次
+   ok  1 changed: battle → rest, 1 left
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_11_change_one.png
+STEP 12/21 callback_twice
+   ok  the same confirm again: the same answer, nothing spent or drawn again
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_12_callback_twice.png
+STEP 13/21 close_reopen
+   ok  [Back] closes; the opener has its focus back
+   ok  reopened on the kept trial: 1 stays changed to rest, 1 left; the pick on 6 is not kept
+   ok  1 again: refused (changed this chapter), no draw again
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_13_close_reopen.png
+STEP 14/21 walk_met
+   ok  step to 1, back to 0, to 1 again: the changed 1 is arrived at once; no fight
+     达标：11 号是本章首战，守成 8 盾
+     1 号：战斗 → 休息区。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 1 次，守成 8 盾（记录第 11 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：1 号战斗→休息区
+     记录
+     4 · 0 → 1 号
+     5 · 到达改过的 1 号
+     6 · 1 → 0 号
+     7 · 0 → 1 号
+     8 · 1 → 5 号
+     9 · 5 → 10 号
+     10 · 10 → 11 号
+     11 · 11 号开打（首战）：余 1 次，守成 8 盾
+   ok  met: 11 the first fight with 8
+   ok  against the original: first fight 1 → 11, one use spent, shield 16 → 8
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_14_walk_met.png
+STEP 15/21 both_short
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号：战斗 → 休息区。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：休息区
+     3 · 1 号：战斗 → 休息区，剩 1 次
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     6 号：战斗 → 搜索点。本章还剩 0 次
+     记录
+     2 · 1 号揭晓：休息区
+     3 · 1 号：战斗 → 休息区，剩 1 次
+     4 · 6 号揭晓：搜索点
+     5 · 6 号：战斗 → 搜索点，剩 0 次
+     缺盾：11 号是首战，守成 0 盾，还差 8
+     6 号：战斗 → 搜索点。本章还剩 0 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 0 次，守成 0 盾（记录第 11 行）
+     代价：用掉 2 次改星，首战盾 16 → 0
+     本次改点：1 号战斗→休息区、6 号战斗→搜索点
+     记录
+     4 · 6 号揭晓：搜索点
+     5 · 6 号：战斗 → 搜索点，剩 0 次
+     6 · 0 → 1 号
+     7 · 到达改过的 1 号
+     8 · 1 → 5 号
+     9 · 5 → 10 号
+     10 · 10 → 11 号
+     11 · 11 号开打（首战）：余 0 次，守成 0 盾
+   ok  both changed: 11 the first fight with 0, 8 short
+   ok  hint 1: 11 is the first fight; 0 of 8, 8 short
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_15_both_short.png
+STEP 16/21 other_seed
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号：战斗 → 商店。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：商店
+     3 · 1 号：战斗 → 商店，剩 1 次
+   ok  another seed: 1 drew shop (the trial drew rest); the note says so
+     达标：11 号是本章首战，守成 8 盾
+     1 号：战斗 → 商店。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 1 次，守成 8 盾（记录第 9 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：1 号战斗→商店
+     记录
+     2 · 1 号揭晓：商店
+     3 · 1 号：战斗 → 商店，剩 1 次
+     4 · 0 → 1 号
+     5 · 到达改过的 1 号
+     6 · 1 → 5 号
+     7 · 5 → 10 号
+     8 · 10 → 11 号
+     9 · 11 号开打（首战）：余 1 次，守成 8 盾
+   ok  met the same way
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_16_other_seed.png
+STEP 17/21 two_results
+   ok  boundary: Two Readings held; no goal
+     仅演练，不设目标 · 还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号（原为战斗）揭晓：休息区 或 商店，选一个。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：休息区、商店
+   ok  two revealed, one use spent; pick one
+   ok  planning can't end while the pair waits
+   ok  reopened: the same two wait
+   ok  the second taken with the keyboard: 1 is shop now
+     仅演练，不设目标 · 达标：11 号是本章首战，守成 8 盾
+     1 号：战斗 → 商店。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 1 次，守成 8 盾（记录第 9 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：1 号战斗→商店
+     记录
+     2 · 1 号揭晓：休息区、商店
+     3 · 1 号：战斗 → 商店，剩 1 次
+     4 · 0 → 1 号
+     5 · 到达改过的 1 号
+     6 · 1 → 5 号
+     7 · 5 → 10 号
+     8 · 10 → 11 号
+     9 · 11 号开打（首战）：余 1 次，守成 8 盾
+   ok  practice only: the verdict shown without a goal
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_17_two_results.png
+STEP 18/21 battle_only
+   ok  only the old type left: refused, no use spent
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_18_battle_only.png
+STEP 19/21 special_only
+   ok  special points only: refused, no use spent
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_19_special_only.png
+STEP 20/21 build_fail
+     不能这样做：这次没能改成
+     仅演练，不设目标 · 还没接敌：首战要走到才算
+     10 号 · 宝箱 · 3 边
+     可能变成：战斗 3/8（38%）、事件 2/8（25%）、搜索点 2/8（25%）、商店 1/8（13%）
+     不在表里：休息区（危险区）、宝箱（原类）
+     确认扣 1 次（本章剩 2 → 1），立刻揭晓
+     10 号这次没有变，不扣次数
+     记录
+     2 · 10 号没有变
+   ok  10 drawn into a battle that can't be made: refused, said, no use spent, 10 still a chest
+SHOT shotsb406dd545/p07_t16_zh_large_1280x1000_20_build_fail.png
+STEP 21/21 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 21 steps · 0 mismatches
+== hashes ==
+649af6d2a5b0c59988b40aa1c93087c1fcb28ac89175fd9ff466864ba99bb53e  shotsb406dd545/p07_t16_zh_large_1280x1000_01_start.png
+0b6c479a5ce345b004712fec37e32593864e1981e98b5262958bb7e0a31bf437  shotsb406dd545/p07_t16_zh_large_1280x1000_02_try.png
+6e022beffdc18bb49fc0a40f46cb608d551367b5ca345ee68022f4c16b31a4ed  shotsb406dd545/p07_t16_zh_large_1280x1000_03_look_one.png
+17e4ea8326cb1fb4305a1bff6af3cb7529c87f24b7cb6f95f224b644df89c5e0  shotsb406dd545/p07_t16_zh_large_1280x1000_04_look_six.png
+05115f8777ec6276f1b8d4d3a79b2278b54f30537ca7f1bc07ae52b5ea83d9e0  shotsb406dd545/p07_t16_zh_large_1280x1000_05_refused.png
+762c083a0da8904708d652f063c7bcf21d926a88ef47fc10571b336213a5d9b8  shotsb406dd545/p07_t16_zh_large_1280x1000_06_undo.png
+740887719882f787ccf5f8ab6e5a7bf6687ea04cdbd62feb91b492df5423b8c2  shotsb406dd545/p07_t16_zh_large_1280x1000_07_change_six.png
+c8c829e88dad575a3dedce8fe096870575526de886a3b348b8f81662bce6733c  shotsb406dd545/p07_t16_zh_large_1280x1000_08_walk_early.png
+8e07afe5279d716804655b50704446955cd8e080f051194931f7d8e7c01f686a  shotsb406dd545/p07_t16_zh_large_1280x1000_09_hints.png
+7e72e0769801584de7dcbab344a9ff834aa1fcbb4d842e954d996a1c3d59b0d6  shotsb406dd545/p07_t16_zh_large_1280x1000_10_retry.png
+e6c45d47426a16acd9cffdf1698e5559e5cae409dd0d15a3fbf0a08dc64b50e3  shotsb406dd545/p07_t16_zh_large_1280x1000_11_change_one.png
+53b2545c6b1160168f87ae26f082a7f3283c5017e5c850c4da6fe6e1b7163494  shotsb406dd545/p07_t16_zh_large_1280x1000_12_callback_twice.png
+f0ba3baab67a7d603f9b3e22f490cc70b106411d45591085fe84ee0b18eefdbc  shotsb406dd545/p07_t16_zh_large_1280x1000_13_close_reopen.png
+e1cb93c3986c3aa934d367d4320e426d29ebaa78411dd9671cc2c447b6cb54c2  shotsb406dd545/p07_t16_zh_large_1280x1000_14_walk_met.png
+5012cc1ffcf7bfa9f99b625029097d884609986334d7c8fb2041c5251fbc891e  shotsb406dd545/p07_t16_zh_large_1280x1000_15_both_short.png
+2fd2621a6b83965685ff6015376114564b05fa4f821f565ad7f4c3a40e6329e1  shotsb406dd545/p07_t16_zh_large_1280x1000_16_other_seed.png
+d8b3b695cbd0e027d89e541c8100729952c2a8a980730347077208d9519aee75  shotsb406dd545/p07_t16_zh_large_1280x1000_17_two_results.png
+e70ba2ac254d6e7a634622ad28976f682c77ff7022536ad1c170cef2a8af3f44  shotsb406dd545/p07_t16_zh_large_1280x1000_18_battle_only.png
+b4210baca3699dcbe36ddb709a7d45ebe3620b18d87ed457465fa1e01f3ad0fd  shotsb406dd545/p07_t16_zh_large_1280x1000_19_special_only.png
+a4ea9fac62b17154522ae533a2334901cf76a10efb395d292931d788c52795d7  shotsb406dd545/p07_t16_zh_large_1280x1000_20_build_fail.png
+import1aa32237c 0
+test1aa32237c 0
+table1aa32237c 0
+import347904fb7 0
+test347904fb7 0
+table347904fb7 0
+zh347904fb7 0
+== test1aa32237c.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/run/test_p07_trial_ledger」的套件：1 个
+最慢套件（仅计方法执行时间）
+  17.1 ms  60 项  res://tests/run/test_p07_trial_ledger.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  60 项断言，1 个套件，耗时 161 ms
+======================================================
+== test347904fb7.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/ui/test_p07_trial_initiative」的套件：1 个
+最慢套件（仅计方法执行时间）
+  1046.4 ms  314 项  res://tests/ui/test_p07_trial_initiative.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  314 项断言，1 个套件，耗时 1576 ms
+======================================================
+== table1aa32237c.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+### 样本 base（第二敌：银块（silver_nugget） → 墓碑碎块（gravestone_shard））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 样本 order（第二敌：墓碑碎块（gravestone_shard） → 银块（silver_nugget））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 逐步对照（同一首战：原样 其他牌+休息 / 所选 留一手+休息）
+
+**原样**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选轻步 | 0 |  | 0 | 2/3 |  |
+| 4 | 休息 | 0 |  | 0 | 3/3 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 3/3 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 2/3 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 2/3 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 2/3 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 1/3 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 1/3 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 1/3 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 0/3 |  |
+
+判定：溜走后没有剩余，还差 1 次；提示一：到第二个敌人前要有 4 次：两手各 1 次，溜走 1 次，再留 1 次；提示二：留一手：上限和余量各加 1。休息：补 1 次，但不超过上限，满了不存
+
+**所选**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选留一手 | 0 |  | 0 | 3/4 |  |
+| 4 | 休息 | 0 |  | 0 | 4/4 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 4/4 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 3/4 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 3/4 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 3/4 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 2/4 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 2/4 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 2/4 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 1/4 |  |
+
+判定：达成：两件都在身上，溜走后还剩机会；提示一：；提示二：
+
+（达标后无提示）
+
+### 反例（留一手+休息起步）
+
+| 做法 | 带走 | 离场 | 余量 | 判定 |
+|---|---|---|---|---|
+| 只拿一件就溜走 | 银块（silver_nugget） | 付费溜走 | 2/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 拿两件丢一件再溜走 | 墓碑碎块（gravestone_shard） | 付费溜走 | 1/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 一件不偷免费逃跑 |  | 免费逃跑 | 4/4 | 这次遭遇只带走了 0 件，要两件不同的 |
+| 拿两件后迎战 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 开战 | 2/4 | 迎战不算溜走 |
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+== table347904fb7.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+原值（Scout.compare two_ways，200 生命，敌 1.2 秒，我 2.4 秒）：普通 削 30% 剩 140 敌 12 我 24；抢先 削 20% 剩 160 敌 12 我 9
+
+| scene | pick | event | t (0.1 s) | side / kind | hit | roll | dodged | foe acted before | wait receipt | wait used after |
+|---|---|---|---|---|---|---|---|---|---|---|
+| main | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| main | plain | f1 | 12 | foe hit |  | 99 | false | false |  | false |
+| main | plain | m1 | 24 | me own | true |  |  | true | 4 | true |
+| main | plain | m2 | 45 | me own | true |  |  | true | 0 | true |
+| main | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| main | rush | m1 | 9 | me own | true |  |  | false | 8 | true |
+| main | rush | f1 | 12 | foe hit |  | 99 | false | false |  | true |
+| main | rush | m2 | 30 | me own | true |  |  | true | 0 | true |
+| miss | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| miss | plain | f1 | 12 | foe hit |  | 99 | false | false |  | false |
+| miss | plain | m1 | 24 | me own | false |  |  | true | 0 | false |
+| miss | plain | m2 | 45 | me own | true |  |  | true | 4 | true |
+| miss | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| miss | rush | m1 | 9 | me own | false |  |  | false | 0 | false |
+| miss | rush | f1 | 12 | foe hit |  | 99 | false | false |  | false |
+| miss | rush | m2 | 30 | me own | true |  |  | true | 4 | true |
+| dodged | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| dodged | plain | f1 | 12 | foe hit |  | 0 | true | false |  | false |
+| dodged | plain | m1 | 24 | me own | true |  |  | true | 4 | true |
+| dodged | plain | m2 | 45 | me own | true |  |  | true | 0 | true |
+| dodged | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| dodged | rush | m1 | 9 | me own | true |  |  | false | 8 | true |
+| dodged | rush | f1 | 12 | foe hit |  | 0 | true | false |  | true |
+| dodged | rush | m2 | 30 | me own | true |  |  | true | 0 | true |
+| dot | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| dot | plain | d1 | 12 | foe dot |  | -1 | false | false |  | false |
+| dot | plain | m1 | 24 | me own | true |  |  | false | 8 | true |
+| dot | plain | m2 | 45 | me own | true |  |  | false | 0 | true |
+| dot | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| dot | rush | m1 | 9 | me own | true |  |  | false | 8 | true |
+| dot | rush | d1 | 12 | foe dot |  | -1 | false | false |  | true |
+| dot | rush | m2 | 30 | me own | true |  |  | false | 0 | true |
+| extra | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| extra | plain | e1 | 5 | me extra | true |  |  | false | 0 | false |
+| extra | plain | f1 | 12 | foe hit |  | 99 | false | false |  | false |
+| extra | plain | c1 | 13 | me counter | true |  |  | true | 0 | false |
+| extra | plain | m1 | 24 | me own | true |  |  | true | 4 | true |
+| extra | plain | m2 | 45 | me own | true |  |  | true | 0 | true |
+| extra | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| extra | rush | e1 | 5 | me extra | true |  |  | false | 0 | false |
+| extra | rush | m1 | 9 | me own | true |  |  | false | 8 | true |
+| extra | rush | f1 | 12 | foe hit |  | 99 | false | false |  | true |
+| extra | rush | c1 | 13 | me counter | true |  |  | true | 0 | true |
+| extra | rush | m2 | 30 | me own | true |  |  | true | 0 | true |
+| early | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| early | plain | m1 | 10 | me own | true |  |  | false | 8 | true |
+| early | plain | f1 | 12 | foe hit |  | 99 | false | false |  | true |
+| early | plain | m2 | 31 | me own | true |  |  | true | 0 | true |
+| early | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| early | rush | m1 | 0 | me own | true |  |  | false | 8 | true |
+| early | rush | f1 | 12 | foe hit |  | 99 | false | false |  | true |
+| early | rush | m2 | 21 | me own | true |  |  | true | 0 | true |
+| tie_foe | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| tie_foe | plain | f1 | 12 | foe hit |  | 99 | false | false |  | false |
+| tie_foe | plain | m1 | 27 | me own | true |  |  | true | 4 | true |
+| tie_foe | plain | m2 | 48 | me own | true |  |  | true | 0 | true |
+| tie_foe | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| tie_foe | rush | f1 | 12 | foe hit |  | 99 | false | false |  | false |
+| tie_foe | rush | m1 | 12 | me own | true |  |  | true | 4 | true |
+| tie_foe | rush | m2 | 33 | me own | true |  |  | true | 0 | true |
+| tie_me | plain | a1 | 0 | raid cut 30% → 140 |  |  |  | false |  | false |
+| tie_me | plain | f1 | 12 | foe hit |  | 99 | false | false |  | false |
+| tie_me | plain | m1 | 27 | me own | true |  |  | true | 4 | true |
+| tie_me | plain | m2 | 48 | me own | true |  |  | true | 0 | true |
+| tie_me | rush | a1 | 0 | raid cut 20% → 160 |  |  |  | false |  | false |
+| tie_me | rush | m1 | 12 | me own | true |  |  | false | 8 | true |
+| tie_me | rush | f1 | 12 | foe hit |  | 99 | false | false |  | true |
+| tie_me | rush | m2 | 33 | me own | true |  |  | true | 0 | true |
+
+各场景结论（全部揭晓后）：
+- main · plain：偷袭后 140，首动 我 24 / 敌 12，乘机 [4, 0] 合计 4
+- main · rush：偷袭后 160，首动 我 9 / 敌 12，乘机 [8, 0] 合计 8
+- miss · plain：偷袭后 140，首动 我 24 / 敌 12，乘机 [4] 合计 4
+- miss · rush：偷袭后 160，首动 我 9 / 敌 12，乘机 [4] 合计 4
+- dodged · plain：偷袭后 140，首动 我 24 / 敌 12，乘机 [4, 0] 合计 4
+- dodged · rush：偷袭后 160，首动 我 9 / 敌 12，乘机 [8, 0] 合计 8
+- dot · plain：偷袭后 140，首动 我 24 / 敌 12，乘机 [8, 0] 合计 8
+- dot · rush：偷袭后 160，首动 我 9 / 敌 12，乘机 [8, 0] 合计 8
+- extra · plain：偷袭后 140，首动 我 24 / 敌 12，乘机 [4, 0] 合计 4
+- extra · rush：偷袭后 160，首动 我 9 / 敌 12，乘机 [8, 0] 合计 8
+- early · plain：偷袭后 140，首动 我 10 / 敌 12，乘机 [8, 0] 合计 8
+- early · rush：偷袭后 160，首动 我 0 / 敌 12，乘机 [8, 0] 合计 8
+- tie_foe · plain：偷袭后 140，首动 我 27 / 敌 12，乘机 [4, 0] 合计 4
+- tie_foe · rush：偷袭后 160，首动 我 12 / 敌 12，乘机 [4, 0] 合计 4
+- tie_me · plain：偷袭后 140，首动 我 27 / 敌 12，乘机 [4, 0] 合计 4
+- tie_me · rush：偷袭后 160，首动 我 12 / 敌 12，乘机 [8, 0] 合计 8
+
+原题判定：抢先 → met []；普通 → not_yet ["order", "wait"]；两栏差 { "left": 20, "lead": 15, "wait": 4 }
+== zh347904fb7.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: the main run, nothing picked, Next off, goal folded
+SHOT shots347904fb7/p07_t26_zh_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 plain
+   ok  plain, guessed me first, four steps: 140 left, foe 1.2 s first, +4 then +0; not met, the guess wrong
+SHOT shots347904fb7/p07_t26_zh_large_narrow_03_plain.png
+STEP 04 rush
+   ok  re-pick rush: 160 left, me 0.9 s first, +8 then +0; met, the guess right; side by side 20 / 1.5 / 4
+SHOT shots347904fb7/p07_t26_zh_large_narrow_04_rush.png
+STEP 05 stepwise
+   ok  two steps: the ambush and +8 so far, not all shown
+STEP 06 hints
+   ok  hint 1: foe 1.2 s, you 2.4 s; hint 2: rush 1.5 s earlier, 2.4 → 0.9
+SHOT shots347904fb7/p07_t26_zh_large_narrow_06_hints.png
+STEP 07 miss
+   ok  rush, first hit misses: the foe acts, the 3.0 s hit only +4; compared only
+SHOT shots347904fb7/p07_t26_zh_large_narrow_07_miss.png
+STEP 08 dodged
+   ok  the foe's blow dodged: still its act, +4
+SHOT shots347904fb7/p07_t26_zh_large_narrow_08_dodged.png
+STEP 09 dot
+   ok  only damage over time: the foe has not acted, +8
+SHOT shots347904fb7/p07_t26_zh_large_narrow_09_dot.png
+STEP 10 extra
+   ok  extra and counter take no Wait: plain still +4
+SHOT shots347904fb7/p07_t26_zh_large_narrow_10_extra.png
+STEP 11 early
+   ok  start 1.0 s: rush at 0.0 at the earliest, +8; plain at 1.0 also before the foe
+SHOT shots347904fb7/p07_t26_zh_large_narrow_11_early.png
+STEP 12 tie_foe
+   ok  12 against 12, the foe's input first: +4
+SHOT shots347904fb7/p07_t26_zh_large_narrow_12_tie_foe.png
+STEP 13 tie_me
+   ok  12 against 12, my input first: +8
+SHOT shots347904fb7/p07_t26_zh_large_narrow_13_tie_me.png
+STEP 14 resend
+   ok  send again twice: +8 counted once (8 in all)
+SHOT shots347904fb7/p07_t26_zh_large_narrow_14_resend.png
+STEP 15 undo
+   ok  step back twice: two shown, Wait used once by the first hit
+STEP 16 focus
+   ok  keyboard: the pick, the guess, Next, then Send again after Reveal all
+STEP 17 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 18 reopen
+   ok  open again: a fresh start (goal folded, nothing picked)
+STEP 19 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 19 steps · 0 mismatches
+== hashes ==
+c81e9f97ffd7cac0272ea3544899af7a63c49f90f87e2711cdeb71cb73194703  shots347904fb7/p07_t26_zh_large_narrow_01_open.png
+e09e30aa07bb3851e70f117bbc35e1fa3f57fc1bca91ca459b725e7a4b3dfbf5  shots347904fb7/p07_t26_zh_large_narrow_03_plain.png
+bcf492869a599237cd70b3de1379bf93b61b49207dd040f95f58bddb0070a4e7  shots347904fb7/p07_t26_zh_large_narrow_04_rush.png
+3cdb9818810295f75a639cff588f32165355ed9fdb3f7fef61595a6eaebba4f5  shots347904fb7/p07_t26_zh_large_narrow_06_hints.png
+8683db81d1c3c28a3f71928323e6c55b2a1ff5a80fe6d35dfbe5981d083a22c7  shots347904fb7/p07_t26_zh_large_narrow_07_miss.png
+c39cd0b10c20e8b25f1a4fac27bc1ff0cd3d6f724b4b6140c8b388551edfa692  shots347904fb7/p07_t26_zh_large_narrow_08_dodged.png
+6759d8bbe5b91edafb79cc0e96824dde2c0275553cacdfa477289ae2e5c0b51e  shots347904fb7/p07_t26_zh_large_narrow_09_dot.png
+9f2b743986d5a26ade72ac379b72bffe3493110800031b70c9b0b0610de30108  shots347904fb7/p07_t26_zh_large_narrow_10_extra.png
+3ffc767b9e4a97c6187bb8e80db3dc288c26ad4b9d5bf137e6d320a5dd5dfc58  shots347904fb7/p07_t26_zh_large_narrow_11_early.png
+6444ed72b3af1b574e95fad2ccd9b7a838e93ae00dabee47d250c818fcd81480  shots347904fb7/p07_t26_zh_large_narrow_12_tie_foe.png
+e2cce657123b9136d79f864451396ed0502afd430ceedb7e8fed101fd8c657d4  shots347904fb7/p07_t26_zh_large_narrow_13_tie_me.png
+0876f785b5c87182c92b1776b55d5ee362e02aed51775a46d5949576f3f75c8a  shots347904fb7/p07_t26_zh_large_narrow_14_resend.png
+import347core 0
+test347core 0
+== test347core.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/run/test_p07_trial_initiative」的套件：1 个
+最慢套件（仅计方法执行时间）
+  190.8 ms  44 项  res://tests/run/test_p07_trial_initiative.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  44 项断言，1 个套件，耗时 332 ms
+======================================================
+import0bf15ca60 0
+test0bf15ca60 0
+table0bf15ca60 0
+== test0bf15ca60.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/run/test_p07_trial_ledger」的套件：2 个
+最慢套件（仅计方法执行时间）
+  17.2 ms  60 项  res://tests/run/test_p07_trial_ledger.gd
+  6.5 ms  27 项  res://tests/run/test_p07_trial_ledger_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  87 项断言，2 个套件，耗时 169 ms
+======================================================
+== table0bf15ca60.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+### 样本 base（第二敌：银块（silver_nugget） → 墓碑碎块（gravestone_shard））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 样本 order（第二敌：墓碑碎块（gravestone_shard） → 银块（silver_nugget））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 逐步对照（同一首战：原样 其他牌+休息 / 所选 留一手+休息）
+
+**原样**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选轻步 | 0 |  | 0 | 2/3 |  |
+| 4 | 休息 | 0 |  | 0 | 3/3 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 3/3 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 2/3 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 2/3 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 2/3 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 1/3 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 1/3 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 1/3 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 0/3 |  |
+
+判定：溜走后没有剩余，还差 1 次；提示一：到第二个敌人前要有 4 次：两手各 1 次，溜走 1 次，再留 1 次；提示二：留一手：上限和余量各加 1。休息：补 1 次，但不超过上限，满了不存
+
+**所选**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选留一手 | 0 |  | 0 | 3/4 |  |
+| 4 | 休息 | 0 |  | 0 | 4/4 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 4/4 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 3/4 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 3/4 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 3/4 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 2/4 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 2/4 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 2/4 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 1/4 |  |
+
+判定：达成：两件都在身上，溜走后还剩机会；提示一：；提示二：
+
+（达标后无提示）
+
+### 反例（留一手+休息起步）
+
+| 做法 | 带走 | 离场 | 余量 | 判定 |
+|---|---|---|---|---|
+| 只拿一件就溜走 | 银块（silver_nugget） | 付费溜走 | 2/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 拿两件丢一件再溜走 | 墓碑碎块（gravestone_shard） | 付费溜走 | 1/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 一件不偷免费逃跑 |  | 免费逃跑 | 4/4 | 这次遭遇只带走了 0 件，要两件不同的 |
+| 拿两件后迎战 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 开战 | 2/4 | 迎战不算溜走 |
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变

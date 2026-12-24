@@ -78,7 +78,7 @@ static func treasure_candidates(rule: DropRule, items: ItemDatabase, rarity: int
 ## 掷：返回 {"dropped": [敌人自己掉的 id], "treasure": [珍宝 id], "treasure_missing": 中了却没有可掉的珍宝的次数}
 static func roll(
 	content: Dictionary, rule: DropRule, ctx: LootContext, items: ItemDatabase, rng: RandomNumberGenerator, boss: bool = false, _elite: bool = false,
-	regular: bool = false
+	regular: bool = false, trace_core: bool = false
 ) -> Dictionary:
 	var out := {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName], "treasure_missing": 0}
 	if rule == null or items == null:
@@ -97,7 +97,11 @@ static func roll(
 		if extra != &"":
 			(out["treasure"] as Array[StringName]).append(extra)
 	var forced := 0     # 126：必掉的携带品件数，不占保底名额
+	# 仅本次核心掉落保留逐份来源。未明确掷中的位置一律保护。
+	var sources: Array[Dictionary] = []
+	var ordinal := -1
 	for e in carried_entries(content):
+		ordinal += 1
 		var id: StringName = e["id"]
 		var def := items.get_def(id)
 		if def == null or def.is_unique() or def.is_lesser() or def.is_ticket() or def.is_commission():     # 281：红武与劣化版只按 [RedSources] 的掉落率掉
@@ -112,6 +116,10 @@ static func roll(
 				(out["dropped"] as Array[StringName]).append(id)
 			continue
 		if rng.randf() < owned_chance(rule, ctx, def):
+			if trace_core:
+				while sources.size() < out.dropped.size():
+					sources.append({})
+				sources.append({"slot": ordinal, "id": id, "value": ItemValue.of(def)})
 			(out["dropped"] as Array[StringName]).append(id)
 	# 395 第六节：魔兽的战利品（肉、器官）另记在 `spoils`，不在它的棋盘上，掷中了就掉，不占保底名额
 	for raw in content.get("spoils", []):
@@ -119,8 +127,16 @@ static func roll(
 			(out["dropped"] as Array[StringName]).append(StringName(String(raw)))
 			forced += 1
 	# 084：节点内容 `guaranteed_drops` 一定掉（教程：遭遇的敌人必掉一个包）。**只能是它身上有的**（作者：敌人不能掉没有的东西）
+	var protected := {}
 	for raw in content.get("guaranteed_drops", []):
 		var gid := StringName(String(raw))
+		if trace_core:
+			# 与赐福前 rest.erase 的逐份顺序一致。即使不追加也已抵数。
+			var index: int = out.dropped.find(gid, protected.get(gid, 0))
+			if index >= 0:
+				protected[gid] = index + 1
+				if index < sources.size():
+					sources[index] = {}
 		if carried.has(gid) and items.get_def(gid) != null and not items.get_def(gid).is_unique() and not items.get_def(gid).is_lesser() and not items.get_def(gid).is_ticket() and not items.get_def(gid).is_commission() and not (out["dropped"] as Array[StringName]).has(gid):
 			(out["dropped"] as Array[StringName]).append(gid)
 	# 084：至少掉 min_drops 件身上有的（包不算数）—— 掷完不够，从没掉的非包里随机补
@@ -138,6 +154,10 @@ static func roll(
 	# 360 第一批：普通敌人持有物的最低掉落占比 —— 第二轮补足（另行发放的奖励、包不算）
 	if regular:
 		top_up(carried, dropped_list, held_floor_of(rule, ctx), rule, items, rng)
+	if trace_core:
+		while sources.size() < dropped_list.size():
+			sources.append({})
+		out["core_sources"] = sources
 	var tries := ctx.rolls if ctx != null else 1
 	for i in maxi(0, tries):
 		if rng.randf() >= treasure_chance(rule, ctx):
@@ -251,8 +271,9 @@ static func bounty_candidates(rule: DropRule, items: ItemDatabase, rarity: int) 
 	return out
 
 
-## 319：额外奖励抽一件（有放回：抽了不从池里拿走）。这类点没配返回空；配了的档位一件合格的都没有，返回空并报错（发布前就该被测试拦下）
-static func bounty_pick(rule: DropRule, items: ItemDatabase, node_type: StringName, rng: RandomNumberGenerator) -> StringName:
+## 319：额外奖励抽一件（有放回：抽了不从池里拿走）。这类点没配返回空；配了的档位一件合格的都没有，返回空并报错（发布前就该被测试拦下）。
+## [param deeper]：更深一层（LINK-01），稀有的更容易出
+static func bounty_pick(rule: DropRule, items: ItemDatabase, node_type: StringName, rng: RandomNumberGenerator, deeper: float = 0.0) -> StringName:
 	if rule == null or items == null or rule.bounty_rarities(node_type).is_empty():
 		return &""     # 413：这类点没配（切片、序章不给）就不给，不算错
 	var rarities: Array[int] = []
@@ -260,7 +281,7 @@ static func bounty_pick(rule: DropRule, items: ItemDatabase, node_type: StringNa
 	var pools: Array = []
 	for r in rule.bounty_rarities(node_type):
 		var cands := bounty_candidates(rule, items, r)
-		var w := rule.bounty_weight(node_type, r)
+		var w := rule.bounty_weight(node_type, r) * (1.0 + deeper * r)
 		if cands.is_empty() or w <= 0.0:
 			continue
 		rarities.append(r)
@@ -297,7 +318,7 @@ static func _pick_weighted(cands: Array[StringName], ctx: LootContext, items: It
 		if ctx != null:
 			for tag in items.get_def(id).tags:
 				w += float(ctx.category_bias.get(tag, 0)) / 100.0
-		weights.append(maxf(0.0, w))
+		weights.append(maxf(0.0, w) * items.favor_of(id))
 	var i := MapRng.pick_index(weights, rng)
 	return cands[i if i >= 0 else rng.randi_range(0, cands.size() - 1)]
 
@@ -410,8 +431,9 @@ static func roll_bags(
 			own.append(e["id"])
 	while true:
 		var id := BagPool.pick(cands, rng, own, pool.own_bag_weight_mult)
-		out.append(id)
-		room += items.get_def(id).cell_count()
+		for _n in PackRules.copies(items.get_def(id)):     # BAG-PACK-01：裂隙双袋一次两只
+			out.append(id)
+			room += items.get_def(id).cell_count()
 		if room >= need or out.size() >= pool.max_bags or rng.randf() >= pool.extra_bag_chance:
 			break
 	return out

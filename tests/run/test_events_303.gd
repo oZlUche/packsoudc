@@ -13,18 +13,7 @@ static func _content(chapter: String = "free_mode") -> TestSupport.Content:
 
 ## 出生点旁边的事件点挂上事件 [param eid]
 static func _run_with(c: TestSupport.Content, eid: StringName) -> Dictionary:
-	for seed_ in range(1, 80):
-		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, [&"bag_leather", &"shortsword", &"knife"] as Array[StringName])
-		if s == null:
-			continue
-		for entry in s.map.entry_ids:
-			for nid in s.map.neighbors(entry):
-				if s.map.get_node(nid).type == &"event":
-					s.event_defs = c.events.duplicate()
-					s.pick_spawn(entry)
-					s.map.get_node(nid).content["event"] = String(eid)
-					return {"run": s, "next": nid}
-	return {}
+	return TestSupport.event_run(c, eid)
 
 
 static func _give(s: RunState, c: TestSupport.Content, id: StringName, n: int = 1) -> Array[ItemInstance]:
@@ -54,7 +43,7 @@ static func run_content(t: TestCase) -> void:
 	for eid in c.events:
 		for opt in (c.events[eid] as EventDef).options:
 			for o in (opt as EventOption).outcomes:
-				if o is GivePoolItem:
+				if o is GivePoolItem and not o is GivePickItem:     # 挑一件的不走奖励池
 					t.check(pools.has((o as GivePoolItem).pool), "%s 引用的池 %s 在" % [eid, (o as GivePoolItem).pool])
 
 
@@ -107,7 +96,7 @@ static func run_cap_on_reveal(t: TestCase) -> void:
 
 
 static func run_stretcher(t: TestCase) -> void:
-	t.begin("303 · E04 担架：满体力时两个恢复选项灰掉写原因；坐下耗时 2 回 1；付钱扣定义里的钱回 1、不耗时；钱不够灰掉")
+	t.begin("303 · E04 担架：满体力时两个恢复选项灰掉写原因；坐下耗时 1 回 1；付钱扣定义里的钱回 1、不耗时；钱不够灰掉")
 	var c := _content()
 	var def: EventDef = c.events[&"event_field_stretcher"]
 	var pay := -int((def.options[1].outcomes[0] as ChangeMoney).amount)
@@ -171,7 +160,7 @@ static func run_pool_events(t: TestCase) -> void:
 	var n := int(f["next"])
 	s.step_to(n)
 	var want := EventRewards.frozen(s.map.get_node(n), &"food_supply")
-	t.eq(want.size(), 1, "挂起时冻结了一件食物")
+	t.eq(want.size(), 4, "挂起时冻结了四件食物")
 	var back := RunState.from_dict(s.to_dict(), c.chapter, c.items, c.enemies, c.sets)
 	t.eq(EventRewards.frozen(back.map.get_node(n), &"food_supply"), want, "读档后还是它")
 	var got: Array = []
@@ -179,7 +168,7 @@ static func run_pool_events(t: TestCase) -> void:
 	var clock := s.travel.clock.total
 	s.events.choose(0)
 	t.eq(s.travel.clock.total, clock + 1, "耗了 1")
-	t.eq((got[0] as Dictionary).get("items", []), [String(want[0])] if not want.is_empty() else [], "给的是冻结的那件")
+	t.eq((got[0] as Dictionary).get("items", []), want.map(func(id) -> String: return String(id)), "给的是冻结的那几件")
 	t.check(String(((got[0] as Dictionary).get("log", [""]) as Array)[0]).contains("{item:%s}" % want[0]) if not want.is_empty() else false, "结果那句写出了它")
 	var f3 := _run_with(c, &"event_stuck_cart")
 	var s3: RunState = f3["run"]

@@ -1,0 +1,201 @@
+## drain.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {}
+leaked {'GDScriptNativeClass': 2, 'RefCounted': 5424, 'GDScript': 5, 'Resource': 1808}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「/test_p07_trial_sun、/test_p07_trial_brute、/test_p07_trial_nature、/test_p07_trial_skill」的套件：8 个
+suite 0 res://tests/run/test_p07_trial_brute.gd
+suite 1 res://tests/run/test_p07_trial_nature.gd
+suite 2 res://tests/run/test_p07_trial_skill.gd
+suite 3 res://tests/run/test_p07_trial_sun.gd
+suite 4 res://tests/ui/test_p07_trial_brute.gd
+suite 5 res://tests/ui/test_p07_trial_nature.gd
+suite 6 res://tests/ui/test_p07_trial_skill.gd
+suite 7 res://tests/ui/test_p07_trial_sun.gd
+drain 0 objects=33606.0 resources=4070.0 nodes=12.0 orphan=0.0 root_children=2
+drain 1 objects=33606.0 resources=4070.0 nodes=12.0 orphan=0.0 root_children=2
+drain 2 objects=33606.0 resources=4070.0 nodes=12.0 orphan=0.0 root_children=2
+drain 5 objects=33606.0 resources=4070.0 nodes=12.0 orphan=0.0 root_children=2
+drain 10 objects=33606.0 resources=4070.0 nodes=12.0 orphan=0.0 root_children=2
+drain 20 objects=33606.0 resources=4070.0 nodes=12.0 orphan=0.0 root_children=2
+跳过 0，未覆盖 0
+通过  3718 项断言，8 个套件，耗时 25185 ms
+WARNING: 7239 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+Resource still in use: res://core/run/run_module.gd (GDScript)
+Resource still in use: res://core/run/run_hooks.gd (GDScript)
+Resource still in use: res://core/run/modules/level_module.gd (GDScript)
+Resource still in use: res://core/meta/lore.gd (GDScript)
+Resource still in use: res://core/run/run_state.gd (GDScript)
+exit=0
+## guireplay.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {'open (1180, 740) det=1.0': 3}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@293
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@293
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1712
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1712
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@2043
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+REPLAY OK · 21 steps · 0 mismatches
+exit=0
+## guitest.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {'open (1180, 740) det=1.0': 12}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_qa_t16.gd」的套件：1 个
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@209
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@209
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1545
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1545
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@1761
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1971
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1971
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@3307
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@3307
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@3523
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+跳过 0，未覆盖 0
+通过  971 项断言，1 个套件，耗时 21584 ms
+exit=0
+## imp1749.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1752.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1754.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## lifetime.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+pair mode=0 live=[0, 0, 0]
+pair mode=1 live=[12, 12, 12]
+pair mode=2 live=[0, 0, 0]
+pair mode=3 live=[0, 0, 0]
+rage calls=0 objects=2044.0 resources=361.0
+rage calls=1 objects=2048.0 resources=361.0
+rage calls=10 objects=2088.0 resources=361.0
+rage calls=30 objects=2208.0 resources=361.0
+WARNING: 171 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+exit=0
+## loop.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+loop fight=false i=0 freed=true objects=10924.0 nodes=12.0 orphan=0.0
+loop fight=false i=1 freed=true objects=10932.0 nodes=12.0 orphan=0.0
+loop fight=false i=2 freed=true objects=10940.0 nodes=12.0 orphan=0.0
+loop fight=false i=3 freed=true objects=10948.0 nodes=12.0 orphan=0.0
+loop fight=false i=4 freed=true objects=10956.0 nodes=12.0 orphan=0.0
+loop fight=false i=5 freed=true objects=10964.0 nodes=12.0 orphan=0.0
+loop fight=true i=0 freed=true objects=10993.0 nodes=12.0 orphan=0.0
+loop fight=true i=1 freed=true objects=11021.0 nodes=12.0 orphan=0.0
+loop fight=true i=2 freed=true objects=11049.0 nodes=12.0 orphan=0.0
+loop fight=true i=3 freed=true objects=11077.0 nodes=12.0 orphan=0.0
+loop fight=true i=4 freed=true objects=11105.0 nodes=12.0 orphan=0.0
+loop fight=true i=5 freed=true objects=11133.0 nodes=12.0 orphan=0.0
+WARNING: 223 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+exit=0
+## loss.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+self zh self_loss 1 1 1 1 #2 自损：实掉 1（先手准备就此结束） total=3
+self zh self_loss 2 1 1 1 #2 自损：实掉 1（先手准备就此结束） total=1
+self zh prefix 1 1 1 1 #1 自损：实掉 1（先手准备就此结束） total=3
+self zh prefix 2 1 1 1 #1 自损：实掉 1（先手准备就此结束） total=1
+self en self_loss 1 1 1 1 #2 self loss: 1 lost (Head Start ends here) total=3
+self en self_loss 2 1 1 1 #2 self loss: 1 lost (Head Start ends here) total=1
+self en prefix 1 1 1 1 #1 self loss: 1 lost (Head Start ends here) total=3
+self en prefix 2 1 1 1 #1 self loss: 1 lost (Head Start ends here) total=1
+roll seed=-1 roll=99 pct=5 dodge=false loss=[2, 0]
+roll seed=0 roll=69 pct=5 dodge=false loss=[2, 0]
+roll seed=20 roll=1 pct=5 dodge=true loss=[0, 0]
+result checks=1577 bad=0 dodges=14
+exit=0
+## sizedreplay.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {'open (1, 1) det=0.0': 3}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@293
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@293
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1712
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1712
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@2043
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+REPLAY OK · 21 steps · 0 mismatches
+exit=0
+## sizedtest.log det == 0: 0 SCRIPT ERROR: 0
+open sizes {'open (1, 1) det=0.0': 12}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_t16.gd」的套件：1 个
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@209
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@209
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1545
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1545
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@1761
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1971
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1971
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@3307
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@3307
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@3523
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+跳过 0，未覆盖 0
+通过  971 项断言，1 个套件，耗时 17487 ms
+exit=0
+## tinyreplay.log det == 0: 6 SCRIPT ERROR: 0
+open sizes {'open (1, 1) det=0.0': 3}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@293
+ERROR: Condition "det == 0" is true.
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@293
+ERROR: Condition "det == 0" is true.
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@1712
+ERROR: Condition "det == 0" is true.
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@1712
+ERROR: Condition "det == 0" is true.
+key ui_cancel true size=(1, 1) det=0.0 focus=@Button@2043
+ERROR: Condition "det == 0" is true.
+key ui_cancel false size=(1, 1) det=0.0 focus=-
+ERROR: Condition "det == 0" is true.
+REPLAY OK · 21 steps · 0 mismatches
+exit=0
+## tinytest.log det == 0: 12 SCRIPT ERROR: 0
+open sizes {'open (1, 1) det=0.0': 12}
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_t16.gd」的套件：1 个
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@209
+ERROR: Condition "det == 0" is true.
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@209
+ERROR: Condition "det == 0" is true.
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@1545
+ERROR: Condition "det == 0" is true.
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@1545
+ERROR: Condition "det == 0" is true.
+key ui_cancel true size=(1, 1) det=0.0 focus=@Button@1761
+ERROR: Condition "det == 0" is true.
+key ui_cancel false size=(1, 1) det=0.0 focus=-
+ERROR: Condition "det == 0" is true.
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@1971
+ERROR: Condition "det == 0" is true.
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@1971
+ERROR: Condition "det == 0" is true.
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@3307
+ERROR: Condition "det == 0" is true.
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@3307
+ERROR: Condition "det == 0" is true.
+key ui_cancel true size=(1, 1) det=0.0 focus=@Button@3523
+ERROR: Condition "det == 0" is true.
+key ui_cancel false size=(1, 1) det=0.0 focus=-
+ERROR: Condition "det == 0" is true.
+跳过 0，未覆盖 0
+通过  971 项断言，1 个套件，耗时 17183 ms
+exit=0

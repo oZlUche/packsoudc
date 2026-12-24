@@ -28,6 +28,12 @@ func next_time(_ctx: RuleContext, _now: int) -> int:
 	return NEVER
 
 
+## HOUR-ITEM-01：事件型规则的时机对上了、问 [method can_fire] 之前先告诉频率一声（「轮到一次」）。
+## 默认什么都不做；要「攒够 N 次机会」的频率（[EveryNthFire]）在这里计数，好让 [method can_fire] 保持只读
+func on_chance(_ctx: RuleContext, _now: int) -> void:
+	pass
+
+
 ## 这次能不能执行。只读，不得改状态。
 @abstract func can_fire(ctx: RuleContext, now: int) -> bool
 

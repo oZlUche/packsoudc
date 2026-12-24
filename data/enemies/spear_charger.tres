@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_jnt66"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_becl3"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_5ubv4"]
+
+[sub_resource type="Resource" id="Resource_nl3uq"]
+script = ExtResource("1_jnt66")
+id = &"brace"
+weight = 2.0
+strength = Vector2i(1, 3)
+items = Array[StringName]([&"leather_armor", &"salve"])
+note = "两杆枪 + 皮甲 + 伤药：先齐刺一轮，喘气的时候靠甲顶着"
+
+[sub_resource type="Resource" id="Resource_3uwoe"]
+script = ExtResource("1_jnt66")
+id = &"three_points"
+strength = Vector2i(1, 3)
+items = Array[StringName]([&"short_spear", &"bandage"])
+note = "再多一杆短矛：头几下更重，也喘得更早"
+
+[sub_resource type="Resource" id="Resource_5xiu1"]
+script = ExtResource("1_jnt66")
+id = &"no_armor"
+strength = Vector2i(0, 1)
+quality = &"bad"
+items = Array[StringName]([&"bandage", &"bandage"])
+note = "没穿甲：头几下刺完就只剩挨打"
+
+[sub_resource type="Resource" id="Resource_2jekw"]
+script = ExtResource("2_becl3")
+common_tags = Array[StringName]([&"armor", &"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_5ubv4")
+id = &"spear_charger"
+display_name = "冲阵枪兵"
+display_names = {
+"en": "Spear Charger"
+}
+strength = 1
+schools = Array[StringName]([&"polearm"])
+base_stats = {
+"max_hp": 90,
+"max_stamina": 36,
+"regen_stamina": 4
+}
+damage_scale = 0.74
+signature = Array[StringName]([&"short_spear"])
+item_tags = Array[StringName]([&"polearm", &"armor", &"remedy", &"food"])
+signature_by_strength = {
+"1": ["long_spear"],
+"2": ["iron_spear"]
+}
+loadout = SubResource("Resource_2jekw")
+builds = Array[ExtResource("1_jnt66")]([SubResource("Resource_nl3uq"), SubResource("Resource_3uwoe"), SubResource("Resource_5xiu1")])

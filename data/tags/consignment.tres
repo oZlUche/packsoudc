@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TagDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/tag_def.gd" id="1_tbnnp"]
+
+[resource]
+script = ExtResource("1_tbnnp")
+id = &"consignment"
+display_name = "承运"
+display_names = {
+"en": "Consignment"
+}
+description = "行商的承运货（内部用：分运按它算重量和护甲）"
+descriptions = {
+"en": "The merchant's consignments (internal: Spread the Load counts them for weight and armor)."
+}
+tip = false
+category = "internal"
+internal = true

@@ -110,6 +110,14 @@ func tip_terms(i: int) -> Dictionary:
 	return CardTerms.dict(CardTerms.found_in(level.card_text(cid), level, cid))
 
 
+## KEYS-01：每张牌一处，停上去出说明
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for s in _slots:
+		out.append(s["rect"])
+	return out
+
+
 func slot_at(local: Vector2) -> int:
 	for i in _slots.size():
 		if (_slots[i]["rect"] as Rect2).has_point(local):

@@ -1,0 +1,122 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q9_search_exit」的套件：1 个
+Q9 source intro 1301 funds=317 history=1 sha256=09d41e5bdae0a5ecc92f43482c1683d5c8baa7a5f764a33ce8b1a7cd5a7a5f56
+Q9 scan begin scale=medium max_seeds=9 scan_budget_ms=60000
+Q9 candidate seed=9 entry=4 search=13 bounce=3
+Q9 before load q9cal sha256=09d41e5bdae0a5ecc92f43482c1683d5c8baa7a5f764a33ce8b1a7cd5a7a5f56
+Q9 copy q9cal funds=317 history=1 sha256=cbdb846bab4389b653f23ae528a70d85edb80739fc18c9a67851c3ad1314dcb5
+Q9 cash_cap=317
+Q9 depart funds=267 wallet=50 seed=9
+Q9 actual search=13 closing=22 route=[22] exits=[22, 35] fees=[0, 50] wallet=50 at=30
+Q9 step 3 total=1 paid=1 remaining=59 wallet=50
+Q9 step 4 total=2 paid=2 remaining=58 wallet=50
+Q9 before search { "screen": 7, "event": "search_default", "title": "搜索点", "body": "这里像是藏着什么。搜得越久，越容易惊动附近的人。", "options": ["[ ]搜索（倒计时 −1）", "[ ]离开"] } vitality={ "current": 3, "max": 3 }
+Q9 seed=9 calibration ok first_search_actions=1 first_uid=3 def=hand_crossbow mult=1 at=30
+Q9 before load q9_control sha256=09d41e5bdae0a5ecc92f43482c1683d5c8baa7a5f764a33ce8b1a7cd5a7a5f56
+Q9 copy q9_control funds=317 history=1 sha256=2e0452282162a860585872b80352cdcb4fbf67eb8ec34ccf4c5f030633c55b45
+Q9 cash_cap=317
+Q9 depart funds=267 wallet=50 seed=9
+Q9 actual search=13 closing=22 route=[22] exits=[22, 35] fees=[0, 50] wallet=50 at=30
+Q9 step 3 total=1 paid=1 remaining=59 wallet=50
+Q9 step 4 total=2 paid=2 remaining=58 wallet=50
+Q9 step 3 total=3 paid=3 remaining=57 wallet=50
+Q9 step 4 total=4 paid=4 remaining=56 wallet=50
+Q9 step 3 total=5 paid=5 remaining=55 wallet=50
+Q9 step 4 total=6 paid=6 remaining=54 wallet=50
+Q9 step 3 total=7 paid=7 remaining=53 wallet=50
+Q9 step 4 total=8 paid=8 remaining=52 wallet=50
+Q9 step 3 total=9 paid=9 remaining=51 wallet=50
+Q9 step 4 total=10 paid=10 remaining=50 wallet=50
+Q9 step 3 total=11 paid=11 remaining=49 wallet=50
+Q9 step 4 total=12 paid=12 remaining=48 wallet=50
+Q9 step 3 total=13 paid=13 remaining=47 wallet=50
+Q9 step 4 total=14 paid=14 remaining=46 wallet=50
+Q9 step 3 total=15 paid=15 remaining=45 wallet=50
+Q9 step 4 total=16 paid=16 remaining=44 wallet=50
+Q9 step 3 total=17 paid=17 remaining=43 wallet=50
+Q9 step 4 total=18 paid=18 remaining=42 wallet=50
+Q9 step 3 total=19 paid=19 remaining=41 wallet=50
+Q9 step 4 total=20 paid=20 remaining=40 wallet=50
+Q9 step 3 total=21 paid=21 remaining=39 wallet=50
+Q9 step 4 total=22 paid=22 remaining=38 wallet=50
+Q9 step 3 total=23 paid=23 remaining=37 wallet=50
+Q9 step 4 total=24 paid=24 remaining=36 wallet=50
+Q9 step 3 total=25 paid=25 remaining=35 wallet=50
+Q9 step 4 total=26 paid=26 remaining=34 wallet=50
+Q9 before search { "screen": 7, "event": "search_default", "title": "搜索点", "body": "这里像是藏着什么。搜得越久，越容易惊动附近的人。", "options": ["[ ]搜索（倒计时 −1）", "[ ]离开"] } vitality={ "current": 3, "max": 3 }
+Q9 step 22 total=29 paid=28 remaining=31 wallet=50
+WARNING: MetaState.absorb: run-1a29d015f58-7e3ea28f 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:393)
+         [1] _run_formal_branch (res://tests/ui/test_q9_search_exit.gd:837)
+         [2] frame_q9_search_exit (res://tests/ui/test_q9_search_exit.gd:110)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+Q9 stored control { "moved": 3, "left": 0, "stuck": "", "stuck_names": [] } funds=317 rows=[{ "old_uid": 3, "new_uid": 25, "def": "hand_crossbow" }]
+Q9 before load q9_second sha256=09d41e5bdae0a5ecc92f43482c1683d5c8baa7a5f764a33ce8b1a7cd5a7a5f56
+Q9 copy q9_second funds=317 history=1 sha256=1af9ed4ef25c6f023e7b68d3351586cbb6d34f27f59a54d4c6bd9c9b5c1e6ca4
+Q9 cash_cap=317
+Q9 depart funds=267 wallet=50 seed=9
+Q9 actual search=13 closing=22 route=[22] exits=[22, 35] fees=[0, 50] wallet=50 at=30
+Q9 step 3 total=1 paid=1 remaining=59 wallet=50
+Q9 step 4 total=2 paid=2 remaining=58 wallet=50
+Q9 step 3 total=3 paid=3 remaining=57 wallet=50
+Q9 step 4 total=4 paid=4 remaining=56 wallet=50
+Q9 step 3 total=5 paid=5 remaining=55 wallet=50
+Q9 step 4 total=6 paid=6 remaining=54 wallet=50
+Q9 step 3 total=7 paid=7 remaining=53 wallet=50
+Q9 step 4 total=8 paid=8 remaining=52 wallet=50
+Q9 step 3 total=9 paid=9 remaining=51 wallet=50
+Q9 step 4 total=10 paid=10 remaining=50 wallet=50
+Q9 step 3 total=11 paid=11 remaining=49 wallet=50
+Q9 step 4 total=12 paid=12 remaining=48 wallet=50
+Q9 step 3 total=13 paid=13 remaining=47 wallet=50
+Q9 step 4 total=14 paid=14 remaining=46 wallet=50
+Q9 step 3 total=15 paid=15 remaining=45 wallet=50
+Q9 step 4 total=16 paid=16 remaining=44 wallet=50
+Q9 step 3 total=17 paid=17 remaining=43 wallet=50
+Q9 step 4 total=18 paid=18 remaining=42 wallet=50
+Q9 step 3 total=19 paid=19 remaining=41 wallet=50
+Q9 step 4 total=20 paid=20 remaining=40 wallet=50
+Q9 step 3 total=21 paid=21 remaining=39 wallet=50
+Q9 step 4 total=22 paid=22 remaining=38 wallet=50
+Q9 step 3 total=23 paid=23 remaining=37 wallet=50
+Q9 step 4 total=24 paid=24 remaining=36 wallet=50
+Q9 step 3 total=25 paid=25 remaining=35 wallet=50
+Q9 step 4 total=26 paid=26 remaining=34 wallet=50
+Q9 before search { "screen": 7, "event": "search_default", "title": "搜索点", "body": "这里像是藏着什么。搜得越久，越容易惊动附近的人。", "options": ["[ ]搜索（倒计时 −1）", "[ ]离开"] } vitality={ "current": 3, "max": 3 }
+Q9 before search { "screen": 7, "event": "search_again", "title": "翻过一遍", "body": "搜出来的东西已经收好了。还可以再翻翻，只是动静越大，越容易招来人。", "options": ["[ ]再搜一次（倒计时 −1）", "[ ]离开"] } vitality={ "current": 3, "max": 3 }
+Q9 step 22 total=30 paid=28 remaining=30 wallet=50
+Q9 step 32 total=31 paid=29 remaining=29 wallet=50
+Q9 step 33 total=32 paid=30 remaining=28 wallet=50
+Q9 step 34 total=33 paid=31 remaining=27 wallet=50
+Q9 step 35 total=34 paid=32 remaining=26 wallet=50
+WARNING: MetaState.absorb: run-1a29d016778-3a16b8ec 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:393)
+         [1] _run_formal_branch (res://tests/ui/test_q9_search_exit.gd:837)
+         [2] frame_q9_search_exit (res://tests/ui/test_q9_search_exit.gd:124)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+Q9 stored second { "moved": 4, "left": 0, "stuck": "", "stuck_names": [] } funds=267 rows=[{ "old_uid": 3, "new_uid": 25, "def": "hand_crossbow" }, { "old_uid": 5, "new_uid": 26, "def": "barbarian_necklace" }]
+Q9 filter stats={ "seeds_checked": 1, "base_candidates": 1, "formal_attempts": 1, "calib_ok": 1, "calib_fail": 0, "control_ok": 1, "control_fail": 0, "second_ok": 1, "second_fail": 0, "violations": 0, "elapsed_ms": 8139 } stopped=false
+Q9 control report={ "ok": true, "formal_entry": true, "branch": "control", "closing_exit": 22, "alt_exit": 35, "exit_used": 22, "at": 30, "bounces": 13, "pre_total": 28, "pre_paid": 27, "pre_left": 32, "pre_mult": 1, "pre_weight": { "weight": 2.0, "cap": 48, "pct": [], "mult": 1, "free_step_every": 0 }, "pre_marker": { "id": 22, "closed": false, "left": 2, "at": 30 }, "pre_event_text": { "screen": 7, "event": "search_again", "title": "翻过一遍", "body": "搜出来的东西已经收好了。还可以再翻翻，只是动静越大，越容易招来人。", "options": ["[ ]再搜一次（倒计时 −1）", "[ ]离开"] }, "pre_screen_texts": ["翻过一遍", "搜出来的东西已经收好了。还可以再翻翻，只是动静越大，越容易招来人。", "再搜一次（倒计时 −1）", "离开", "整理背包（B）"], "pre_notices": ["包里一件能出手的都没有，进去后只能承受攻击。"], "available_moves": [4, 12, 14, 22, 23], "route": [22], "alt_route": [32, 33, 34, 35], "route_actions": 1, "first_uid": 3, "first_def": "hand_crossbow", "first_meta_uid": 25, "first_in_meta": true, "meta_next_uid": 26, "first_codex_delta": 1, "funds_delta": 50, "arrival_left": 31, "arrival_closed": false, "arrival_marker": { "id": 22, "closed": false, "left": 1, "at": 30 }, "negative_tested": false, "negative_extract_refused": true, "run_still_active": true, "negative_notices_before": [], "negative_notices_after": [], "second_search_actions": 0, "encounter": false, "second_take_requested": false, "search_new_board_count": 0, "all_picked": [{ "old_uid": 3, "new_uid": 25, "def": "hand_crossbow" }], "second_picked_rows": [], "second_found_defs": [], "second_abandoned_defs": [], "battle_drops": [], "battle_drops_not_absorbed": true, "ground_defs": [], "ground_uids": [], "ground_not_absorbed": true, "same_def_unique_uids": true, "picked_def_counts": { "hand_crossbow": 1 }, "extracted": true, "extractions_delta": 1, "runs_delta": 1, "settled_once": true, "settle_idempotent": true, "wallet_at_extract": 50, "vitality_at_extract": "{ \"current\": 3, \"max\": 3 }", "extract_weight": { "weight": 2.0, "cap": 48, "pct": [], "mult": 1, "free_step_every": 0 }, "result_screen_texts": ["撤离成功", "继续"] }
+Q9 second report={ "ok": true, "formal_entry": true, "branch": "second", "closing_exit": 22, "alt_exit": 35, "exit_used": 35, "at": 30, "bounces": 13, "pre_total": 28, "pre_paid": 27, "pre_left": 32, "pre_mult": 1, "pre_weight": { "weight": 2.0, "cap": 48, "pct": [], "mult": 1, "free_step_every": 0 }, "pre_marker": { "id": 22, "closed": false, "left": 2, "at": 30 }, "pre_event_text": { "screen": 7, "event": "search_again", "title": "翻过一遍", "body": "搜出来的东西已经收好了。还可以再翻翻，只是动静越大，越容易招来人。", "options": ["[ ]再搜一次（倒计时 −1）", "[ ]离开"] }, "pre_screen_texts": ["翻过一遍", "搜出来的东西已经收好了。还可以再翻翻，只是动静越大，越容易招来人。", "再搜一次（倒计时 −1）", "离开", "整理背包（B）"], "pre_notices": ["包里一件能出手的都没有，进去后只能承受攻击。"], "available_moves": [4, 12, 14, 22, 23], "route": [22], "alt_route": [32, 33, 34, 35], "route_actions": 1, "first_uid": 3, "first_def": "hand_crossbow", "first_meta_uid": 25, "first_in_meta": true, "meta_next_uid": 27, "first_codex_delta": 1, "funds_delta": 0, "arrival_left": 30, "arrival_closed": true, "arrival_marker": { "id": 22, "closed": true, "left": 0, "at": 30 }, "negative_tested": true, "negative_extract_refused": true, "run_still_active": true, "negative_notices_before": ["包里一件能出手的都没有，进去后只能承受攻击。", "有一个撤离点关闭了"], "negative_notices_after": ["包里一件能出手的都没有，进去后只能承受攻击。", "有一个撤离点关闭了"], "second_search_actions": 1, "encounter": false, "second_take_requested": true, "search_new_board_count": 1, "all_picked": [{ "old_uid": 3, "new_uid": 25, "def": "hand_crossbow" }, { "old_uid": 5, "new_uid": 26, "def": "barbarian_necklace" }], "second_picked_rows": [{ "old_uid": 5, "new_uid": 26, "def": "barbarian_necklace" }], "second_found_defs": ["barbarian_necklace", "crude_bow"], "second_abandoned_defs": ["crude_bow"], "battle_drops": [], "battle_drops_not_absorbed": true, "ground_defs": [], "ground_uids": [], "ground_not_absorbed": true, "same_def_unique_uids": true, "picked_def_counts": { "hand_crossbow": 1, "barbarian_necklace": 1 }, "extracted": true, "extractions_delta": 1, "runs_delta": 1, "settled_once": true, "settle_idempotent": true, "wallet_at_extract": 50, "vitality_at_extract": "{ \"current\": 3, \"max\": 3 }", "extract_weight": { "weight": 3.0, "cap": 48, "pct": [], "mult": 1, "free_step_every": 0 }, "result_screen_texts": ["撤离成功", "继续"] }
+Q9 encounter branch uncovered: second search did not meet an encounter
+Q9 verified seed=9 control_exit=22 second_exit=35 elapsed_ms=8139
+最慢套件（仅计方法执行时间）
+  8883.5 ms  138 项  res://tests/ui/test_q9_search_exit.gd
+跳过 0，未覆盖 1
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] 本次第二搜未遇敌，未声称验证遭遇分支
+
+======================================================
+失败  0 / 138 项断言未通过，另有 1 项未覆盖
+------------------------------------------------------
+======================================================
+WARNING: 19935 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4177 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_e8nvt"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_egtaj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_tndjn"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="4_7o4u6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_77hmd"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_xqbs1"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_not_full.gd" id="7_gwtci"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="8_othid"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_g7uaj"]
+
+[sub_resource type="Resource" id="Resource_yhhg1"]
+script = ExtResource("3_tndjn")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_n5qhs"]
+script = ExtResource("4_7o4u6")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_t44jr"]
+script = ExtResource("5_77hmd")
+text = "你睡着了。醒来时，旁边那张也停了。"
+texts = {
+"en": "You sleep. When you wake, the one beside you has stopped swaying."
+}
+
+[sub_resource type="Resource" id="Resource_ds5nh"]
+script = ExtResource("7_gwtci")
+
+[sub_resource type="Resource" id="Resource_qwvse"]
+script = ExtResource("1_e8nvt")
+label = "躺一会儿（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "Lie down a while (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+}
+requires = Array[ExtResource("6_xqbs1")]([SubResource("Resource_ds5nh")])
+outcomes = Array[ExtResource("2_egtaj")]([SubResource("Resource_yhhg1"), SubResource("Resource_n5qhs"), SubResource("Resource_t44jr")])
+
+[sub_resource type="Resource" id="Resource_n1qca"]
+script = ExtResource("8_othid")
+item = &"rope_coil"
+
+[sub_resource type="Resource" id="Resource_3u0py"]
+script = ExtResource("5_77hmd")
+text = "你挑了外面空着的那张。"
+texts = {
+"en": "You take an empty one from the outside end."
+}
+
+[sub_resource type="Resource" id="Resource_l2ehi"]
+script = ExtResource("1_e8nvt")
+label = "割一张下来（{item:rope_coil} ×{give_item_count}）"
+labels = {
+"en": "Cut one down ({item:rope_coil} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_egtaj")]([SubResource("Resource_n1qca"), SubResource("Resource_3u0py")])
+
+[sub_resource type="Resource" id="Resource_5rsdp"]
+script = ExtResource("1_e8nvt")
+label = "走开"
+labels = {
+"en": "Walk away"
+}
+
+[resource]
+script = ExtResource("9_g7uaj")
+id = &"event_hulk_bunk"
+title = "吊床"
+titles = {
+"en": "The Hammocks"
+}
+text = "整条船都歪着，只有这排吊床是平的。最里面那张还在轻轻地晃。"
+texts = {
+"en": "The whole ship leans, but this row of hammocks hangs level. The innermost one is still swaying."
+}
+options = Array[ExtResource("1_e8nvt")]([SubResource("Resource_qwvse"), SubResource("Resource_l2ehi"), SubResource("Resource_5rsdp")])

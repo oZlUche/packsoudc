@@ -1,4 +1,4 @@
-## 导航稿三页的实机截图：基地总览、铁匠铺、仓库。独立临时档，参数：截图输出目录 [只拍哪几张的开头，逗号隔开]
+## 导航稿各页的实机截图：基地总览、铁匠铺、仓库、科技、委托、苗圃。独立临时档，参数：截图输出目录 [只拍哪几张的开头，逗号隔开]
 extends CliTool
 
 const STEP_FRAMES := 14
@@ -47,6 +47,8 @@ func run() -> void:
 	m.history = [{"outcome": "extracted", "value": 1240, "battles_won": 7, "items": range(14)}]
 	_fill(db)
 	ItemFavorites.attach(m)
+	if _flow.settings != null:
+		_flow.settings.first_hints = false     # 初次提示的纸条会盖住版面
 	_screen = load("res://ui/game/meta_screen.gd").new()
 	_screen.flow = _flow
 	_screen.font = UiPalette.cjk_font()
@@ -62,7 +64,10 @@ func run() -> void:
 			_screen._refresh()],
 		["warehouse_sell", func(): _screen.set_sell_mode(true)],
 		["market", func(): _screen.show_tab("market")],
-		["nursery", func(): _screen.show_tab("nursery")],
+		["nursery", _show_nursery],
+		["nursery_gear", func():
+			_screen.nursery_panel().show_plot(1)
+			_screen.nursery_panel().show_group(&"gear")],
 		["smithy", func(): _screen.show_tab("smithy")],
 		["smithy_open", func(): _screen.smithy_panel().open_recipe(SHOWN)],
 		["smithy_pick", func():
@@ -70,6 +75,20 @@ func run() -> void:
 			_pick_dear()],
 		["smithy_filled", func(): _screen.smithy_panel().press_main()],
 		["smithy_check", func(): _screen.smithy_panel().press_main()],
+		["tech", func():
+			_screen.show_tab("tech")
+			_flow.meta.tech_levels["warehouse"] = 5
+			_give_tech(&"warehouse", 1)
+			_screen.tech_panel().select(&"warehouse")],
+		["tech_mechanism", func():
+			_flow.meta.insight = 2
+			_screen.tech_panel().show_tree(TechDef.TREE_MECHANISM)],
+		["tech_precious", _show_precious],
+		["commission_story", func():
+			_screen.close_precious()
+			_screen.show_tab("commission_story")],
+		["commission_regular", func(): _screen.show_tab("commission_regular")],
+		["commission_reputation", func(): _screen.show_tab("commission_reputation")],
 	]
 	if args.size() > 1:     # 只拍名字以这几样开头的
 		_steps = _steps.filter(func(s: Array) -> bool: return Array(args[1].split(",")).any(func(k: String) -> bool: return String(s[0]).begins_with(k)))
@@ -117,6 +136,23 @@ func _stock(db: ItemDatabase) -> void:
 				got += 1
 
 
+## 两片地：种上几样、过两局，手里再有几件种苗
+func _show_nursery() -> void:
+	var m := _flow.meta
+	m.commissions.grants["canteen"] = true
+	m.nursery.fit(2)
+	for crop in [&"honeydew", &"big_pumpkin", &"wild_scallion", &"long_scallion", &"bitter_endive", &"wild_berry", &"fragrant_root", &"turnip"]:
+		for id in (Nursery.CROPS[crop] as Dictionary)["seed"]:
+			for _n in 2:
+				m.stash_item(ItemInstance.create(_flow.items.get_def(StringName(String(id)))))
+	for pair in [[0, &"fragrant_root"], [0, &"wild_berry"], [0, &"long_scallion"], [0, &"honeydew"], [1, &"wild_scallion"]]:
+		_flow.sow_crop(pair[0], pair[1])
+	for k in 2:
+		Nursery.advance(m, "preview%d" % k)
+	_screen.show_tab("nursery")
+	_screen.nursery_panel().show_group(&"veg")
+
+
 ## 手挑一件最贵的
 func _pick_dear() -> void:
 	var p = _screen.smithy_panel()
@@ -124,6 +160,32 @@ func _pick_dear() -> void:
 	p.pick_line(Smithy.line_keys(r).back())
 	var all := Smithy.line_choices(_flow.meta, r, Smithy.line_keys(r).back())
 	p.picker().pages.toggle_select(all.back().uid)
+
+
+## 给这项科技的下一级备 [param lack] 件不够的料，别的都够
+func _give_tech(id: StringName, lack: int) -> TechTier:
+	var tier := TechService.next_tier(_flow.meta, _flow.tech_of(id))
+	for key in tier.items:
+		var def := _flow.items.get_def(StringName(String(key)))
+		for _n in int(tier.items[key]) - lack:
+			_flow.meta.warehouse.try_add(ItemInstance.create(def))
+		lack = 0
+	return tier
+
+
+## 找一项要史诗材料的科技，升到那一级前面，按【一键交付】
+func _show_precious() -> void:
+	for def: TechDef in _flow.tech_defs:
+		for lv in def.max_level():
+			if (def.tiers[lv] as TechTier).items.keys().any(func(k) -> bool: return _flow.items.get_def(StringName(String(k))) != null and _flow.items.get_def(StringName(String(k))).rarity >= 3):
+				for req in def.requires:
+					_flow.meta.tech_levels[String(req)] = maxi(1, TechService.level(_flow.meta, req))
+				_flow.meta.tech_levels[String(def.id)] = lv
+				_give_tech(def.id, 0)
+				_flow.meta.changed.emit()
+				_screen.tech_panel().select(def.id)
+				_screen.tech_panel().ask_submit(_screen.tech_panel().givable())
+				return
 
 
 func tick(_delta: float) -> bool:

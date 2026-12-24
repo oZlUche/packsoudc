@@ -95,12 +95,30 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	for rt in ctx.sides:
 		(rt as CombatantRuntime).bind_context(ctx)
 	ctx.refresh_event_index()
+	for side in ctx.sides:
+		if (side as CombatantRuntime).role != null:
+			(side as CombatantRuntime).role.opening(ctx, side)     # 478
+		if (side as CombatantRuntime).trick != null:
+			(side as CombatantRuntime).trick.opening(ctx, side)     # MINE-BOSS-03
+
+	for side in ctx.sides:
+		if not (side as CombatantRuntime).shuttle.is_empty():
+			ShuttleCase.prime(ctx, side)     # BAG-PACK-03
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime
-		for rule_rt in owner.rules:
-			ctx.schedule_rule(owner, rule_rt as RuleRuntime)
+		ctx._schedule_opening(owner)
+	Terrain.open(ctx)     # TERRAIN-01
 	return ctx
+
+
+func _schedule_opening(owner: CombatantRuntime) -> void:
+	var orders := owner.role.line_up(self, owner) if owner.role != null else {}     # 478
+	for rule_rt: RuleRuntime in owner.rules:
+		var original_order := rule_rt.order
+		rule_rt.order = int(orders.get(rule_rt, original_order))
+		schedule_rule(owner, rule_rt)
+		rule_rt.order = original_order
 
 
 func opponent_of(rt: CombatantRuntime) -> CombatantRuntime:
@@ -208,6 +226,16 @@ func seed_value() -> int:
 
 
 #region 事件
+## UNIQUE-01：正在做【空心环】的第二次结算（> 0）
+var echoing: int = 0
+## UNIQUE-02：正在把一次减益照给对手（> 0）；这一次不再被对面的【反面镜】照回来
+var turning: int = 0
+## ELITE-03 听冰人：同一下冰裂两边都倒，算哪一方赢（-1 = 照旧比）
+var tie_to: int = -1
+## WEAPON-01：扔出去还没飞回来的（[method WeaponHabits.send_back]）
+var flying_back: Array[Dictionary] = []
+
+
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。
 func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	var seq := event_seq
@@ -218,7 +246,7 @@ func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	if trace != null:     # 117：每一条都记，不看回放要不要、有没有人听
 		trace.record(now, side, BattleTrace.EVENT, {"name": String(name), "payload": payload.duplicate(true)})
 	var for_view := BattleEvent.is_view_event(name)
-	var for_rules := is_listening(name)
+	var for_rules := is_listening(name) and (echoing == 0 or name == BattleEvent.DIED)     # UNIQUE-01：空心环的第二次结算不引连锁
 	if not for_view and not for_rules:
 		return
 	var e := BattleEvent.make(name, now, side, payload)

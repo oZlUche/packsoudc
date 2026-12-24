@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_2y8jl"]
+
+[resource]
+script = ExtResource("1_2y8jl")
+id = &"odd_chests"
+display_name = "特别的箱子"
+display_names = {
+"en": "Unusual Chests"
+}
+group = &"map_place"
+order = 23
+text = "三种开法不同的宝箱。
+
+{b}拴铃箱{/b}：一开就响，会引来猎手或敌人。先用布缠住铃就没事。
+{b}夹层箱{/b}：拿走上层，再花 {rule:pry} 点倒计时，能撬开底下一层。
+{b}秤盘箱{/b}：不用开锁，放够重量就开。放上去的东西拿不回来。"
+texts = {
+"en": "Three chests that open in their own ways.
+
+{b}Belled Chest{/b}: opening it rings the bell and draws a Hunter or a fight. Wrap the bell in cloth first to keep it quiet.
+{b}False-Bottom Chest{/b}: take the top layer, then spend {rule:pry} Countdown to pry open the one below.
+{b}Scale Chest{/b}: no lock. Put enough weight on the scale and it opens. You don't get those items back."
+}
+related = Array[String](["node_types", "search_spots", "hunters"])
+where = "路上的宝箱，有一部分会换成这三种。走到隔壁的点就认得出。"
+wheres = {
+"en": "Some chests on the road are one of these three. You can tell from the next node."
+}
+met = &"odd_chests"

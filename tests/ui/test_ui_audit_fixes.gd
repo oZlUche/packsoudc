@@ -69,19 +69,14 @@ static func _tiles(node: Node) -> Array[CodexTile]:
 
 
 static func frame_nursery(t: TestCase, root: Window) -> void:
-	t.begin("UI audit · nursery follows assigned width, not its inflated container width")
+	t.begin("UI audit · 苗圃：左田右表在整页宽里放得下，换栏后地还接着拖拽层")
 	var f := Support._flow()
 	var panel = load("res://ui/game/nursery_panel.gd").new()
 	root.add_child(panel)
 	panel.setup(f)
-	var view: InventoryView = panel.field_view
-	for width in [350.0, 700.0, 350.0]:
-		panel._body.size.x = 1000.0
-		panel.fit_width(width)
-		t.check(panel.get_combined_minimum_size().x <= width, "responsive minimum fits assigned column")
-		t.eq(panel._slips.columns, 1 if width < 400 else 3, "columns use budget even when old body is too wide")
-		t.eq(panel._field_row.vertical, width < 400, "harvest moves below field in narrow layout")
-		t.eq(panel.field_view, view, "resize preserves registered drag target")
+	t.check(panel.get_combined_minimum_size().x <= 1700.0, "最窄宽度放得进整页（%s）" % panel.get_combined_minimum_size())
+	t.check(panel.field_view.is_inside_tree() and panel.field_view.inventory == f.meta.nursery.field(0), "地在")
+	t.eq(panel.list_scroll().horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "表不横着滚")
 	root.remove_child(panel)
 	panel.free()
 	Support._cleanup()

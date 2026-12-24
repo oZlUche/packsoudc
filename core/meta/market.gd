@@ -74,7 +74,7 @@ static func _loose_sellable(rules: MarketRules, d: ItemDef) -> bool:
 	return rules.allowed_ids.is_empty() or rules.allowed_ids.has(d.id)
 
 
-## 270：固定摊 [param st] 在 [param lv] 级的货单 —— 带它的标签、稀有度 ≤ 本级上限（常备货 [member StallDef.staple_ids] 不看上限），按稀有度、价钱、id 排；
+## 270：固定摊 [param st] 在 [param lv] 级的货单 —— 带它的标签、稀有度 ≤ 本级上限（常备货 [method StallDef.is_staple] 不看上限），按稀有度、价钱、id 排；
 ## 不到 [member MarketRules.stall_min_listed] 件从更高档按同样的顺序补到那么多件（待定 1 过渡规则）。散货摊 / 没有集市给空
 static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv: int) -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -83,11 +83,11 @@ static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv:
 	var cap := rules.rarity_cap_at(lv) if rules.allowed_ids.is_empty() else 99     # 游戏测试 v6.40：切片清单就是货单，不按级数卡稀有度（切片集市升不了级）
 	var listed: Array[ItemDef] = []
 	var above: Array[ItemDef] = []
-	for id in items.ids():
+	for id in items.ids() + _named_only(items, st):
 		var d := items.get_def(id)
 		if not _sellable(rules, d) or st.excluded_ids.has(d.id):
 			continue
-		if st.staple_ids.has(d.id):
+		if st.is_staple(d.id, lv):
 			listed.append(d)     # 常备货：不看级数上限
 			continue
 		if not (st.extra_ids.has(d.id) or d.tags.any(func(t: StringName) -> bool: return st.tags.has(t))):
@@ -105,6 +105,19 @@ static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv:
 		listed.append(above.pop_front())
 	for d in listed:
 		out.append(d.id)
+	return out
+
+
+## ITEM-SLIT-SHIELD：不进随机来源（`no_random_source`）的道具，被这个摊点名（[member StallDef.extra_ids] / [member StallDef.staple_ids]）就照样上货单。
+## 别的不进随机来源的理由（科技锁、红武、劣化版、券）不放过
+static func _named_only(items: ItemDatabase, st: StallDef) -> Array:
+	var out: Array = []
+	for id in st.extra_ids + st.staple_ids:
+		var d := items.get_def(id)
+		if d == null or not d.is_no_random_source() or out.has(id) or items.is_locked(id) or d.is_unique() or d.is_lesser() or d.is_ticket():
+			continue
+		if items.ids(true).has(id):
+			out.append(id)
 	return out
 
 
@@ -127,6 +140,35 @@ static func loose_candidates(rules: MarketRules, items: ItemDatabase) -> Array[S
 static func restock(meta: MetaState, rules: MarketRules, items: ItemDatabase, pool: BagPool = null) -> void:
 	if meta == null:
 		return
+	var extra := meta.market_stock.filter(Regulars.is_extra)
+	meta.market_stock = meta.market_stock.filter(func(e: Dictionary) -> bool: return not Regulars.is_extra(e))
+	_restock_base(meta, rules, items, pool)
+	if _add_extra(meta, rules, items, extra):
+		meta.changed.emit()
+
+
+## NPC-01：店主那三段办完后，原来的几格上完货再多摆一件（自己的随机数，别的格逐种子不变）；锁着的照留
+static func _add_extra(meta: MetaState, rules: MarketRules, items: ItemDatabase, old: Array) -> bool:
+	if not Regulars.has_perk(meta, NpcDef.SHOPKEEPER) or rules == null or items == null or level(meta) <= 0:
+		return false
+	if not old.is_empty() and bool(old[0].get("locked", false)) and not bool(old[0].get("sold", false)):
+		meta.market_stock.append(old[0])
+		return true
+	var kind := Regulars.extra_kind(meta)
+	var cands: Array[StringName] = []
+	for id in loose_candidates(rules, items):
+		if (kind == &"" or items.get_def(id).has_tag(kind)) and not meta.market_stock.any(func(e: Dictionary) -> bool: return e["id"] == String(id)):
+			cands.append(id)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("market_extra:%d" % meta.market_seed)
+	var id := _draw(cands, rules, items, rng)
+	if id == &"":
+		return false
+	meta.market_stock.append({"id": String(id), "sold": false, "locked": false, "regular": true})
+	return true
+
+
+static func _restock_base(meta: MetaState, rules: MarketRules, items: ItemDatabase, pool: BagPool) -> void:
 	var old := meta.market_stock
 	meta.market_stock = []
 	var lv := level(meta)
@@ -134,6 +176,9 @@ static func restock(meta: MetaState, rules: MarketRules, items: ItemDatabase, po
 		meta.changed.emit()
 		return
 	var n := rules.slots_at(lv)
+	if order_on(meta) and _restock_order(meta, rules, items, old, n):
+		meta.changed.emit()
+		return
 	var kept := {}
 	for i in mini(old.size(), n):
 		if bool(old[i].get("locked", false)) and not bool(old[i].get("sold", false)):
@@ -153,6 +198,104 @@ static func restock(meta: MetaState, rules: MarketRules, items: ItemDatabase, po
 		if id != &"":
 			meta.market_stock.append({"id": String(id), "sold": false, "locked": false})
 	meta.changed.emit()
+
+
+#region 订货格（TECH-TREE-01）
+## 「高级货物」Ⅱ 的另一种选法：最后两格换成一格订货 —— 换货前先定大类，那一格只在这一类的蓝色及以下里抽，价钱和稀有度的比重照旧
+const ORDER_RARITY := 2
+const ORDER_SLOTS := 2
+
+
+static func order_on(meta: MetaState) -> bool:
+	return meta != null and TechService.alt_on(meta, ID)
+
+
+## 能订哪些大类
+static func order_kinds(rules: MarketRules) -> Array[StringName]:
+	return rules.loose_tags() if rules != null else [] as Array[StringName]
+
+
+## 这一类现在能抽出什么（锁着的那几件不重复进）
+static func order_candidates(meta: MetaState, rules: MarketRules, items: ItemDatabase, kind: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if kind == &"" or not order_kinds(rules).has(kind):
+		return out
+	for id in loose_candidates(rules, items):
+		var d := items.get_def(id)
+		if d.rarity <= ORDER_RARITY and d.has_tag(kind) and not _locked_id(meta, id):
+			out.append(id)
+	return out
+
+
+static func _locked_id(meta: MetaState, id: StringName) -> bool:
+	return meta.market_stock.any(func(e: Dictionary) -> bool: return bool(e.get("locked", false)) and not bool(e.get("sold", false)) and e["id"] == String(id))
+
+
+## 定下大类（空 = 不订，照旧八格）。没货的类定不了
+static func set_order(meta: MetaState, rules: MarketRules, items: ItemDatabase, kind: StringName) -> bool:
+	if meta == null or (kind != &"" and order_candidates(meta, rules, items, kind).is_empty()):
+		return false
+	meta.market_order = kind
+	meta.changed.emit()
+	return true
+
+
+## 订着货、现在却抽不到（同类的都锁在摊上了）：不许花钱换
+static func order_blocked(meta: MetaState, rules: MarketRules, items: ItemDatabase) -> bool:
+	return order_on(meta) and meta.market_order != &"" and not _order_kept(meta.market_stock) and order_candidates(meta, rules, items, meta.market_order).is_empty()
+
+
+static func is_order(entry: Dictionary) -> bool:
+	return bool(entry.get("order", false))
+
+
+static func _order_kept(stock: Array) -> bool:
+	return stock.any(func(e: Dictionary) -> bool: return is_order(e) and bool(e.get("locked", false)) and not bool(e.get("sold", false)))
+
+
+## 按订货的摆法上货：前 n − 2 格照旧抽，最后一格是订的那一类。没定大类、抽不到、锁着的普通货太多放不下时返回 false（照旧八格）
+static func _restock_order(meta: MetaState, rules: MarketRules, items: ItemDatabase, old: Array[Dictionary], n: int) -> bool:
+	var plain := n - ORDER_SLOTS
+	var kept := {}
+	var spill: Array[Dictionary] = []
+	var slot := {}
+	for i in old.size():
+		if not bool(old[i].get("locked", false)) or bool(old[i].get("sold", false)):
+			continue
+		if is_order(old[i]):
+			slot = old[i]
+		elif i < plain:
+			kept[i] = old[i]
+		else:
+			spill.append(old[i])
+	if plain <= 0 or kept.size() + spill.size() > plain:
+		return false
+	for i in plain:     # 锁在最后两格的往前挪到空位
+		if not kept.has(i) and not spill.is_empty():
+			kept[i] = spill.pop_front()
+	meta.market_stock = old
+	var ordered := order_candidates(meta, rules, items, meta.market_order)
+	meta.market_stock = []
+	if slot.is_empty() and ordered.is_empty():
+		return false
+	meta.market_seed += 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("market:%d" % meta.market_seed)
+	var cands := loose_candidates(rules, items)
+	for i in kept:
+		cands.erase(StringName(String(kept[i]["id"])))
+	if slot.is_empty():
+		slot = {"id": String(_draw(ordered, rules, items, rng)), "sold": false, "locked": false, "order": true}
+	cands.erase(StringName(String(slot["id"])))
+	for i in plain:
+		var id := &"" if kept.has(i) else _draw(cands, rules, items, rng)
+		if kept.has(i):
+			meta.market_stock.append(kept[i])
+		elif id != &"":
+			meta.market_stock.append({"id": String(id), "sold": false, "locked": false})
+	meta.market_stock.append(slot)
+	return true
+#endregion
 
 
 ## 有集市、却一格货都没有（老档、开发区改了级数）：上一次货
@@ -190,9 +333,11 @@ static func refresh_cost(meta: MetaState, rules: MarketRules) -> int:
 
 
 ## 能不能换货：空串 = 行；否则是说给玩家听的那一句
-static func can_refresh(meta: MetaState, rules: MarketRules) -> String:
+static func can_refresh(meta: MetaState, rules: MarketRules, items: ItemDatabase = null) -> String:
 	if meta == null or rules == null or level(meta) <= 0:
 		return UiText.t("market.empty")
+	if items != null and order_blocked(meta, rules, items):
+		return UiText.t("market.order_none")
 	if meta.funds < refresh_cost(meta, rules):
 		return UiText.t("market.refresh_poor")
 	return ""
@@ -200,7 +345,7 @@ static func can_refresh(meta: MetaState, rules: MarketRules) -> String:
 
 ## 花钱换货：扣钱、次数加一、没锁的格重抽。不能换返回假，钱和货都不动
 static func refresh(meta: MetaState, rules: MarketRules, items: ItemDatabase, pool: BagPool = null) -> bool:
-	if can_refresh(meta, rules) != "":
+	if can_refresh(meta, rules, items) != "":
 		return false
 	meta.spend_funds(refresh_cost(meta, rules))
 	meta.market_refreshes += 1
@@ -230,7 +375,9 @@ static func _draw_bag(rules: MarketRules, items: ItemDatabase, pool: BagPool, lv
 static func price_of(rules: MarketRules, def: ItemDef) -> int:
 	if def == null:
 		return 0
-	return maxi(1, roundi(float(ItemValue.of(def)) * (rules.price_mult if rules != null else 1.0)))
+	if def.is_valuable() and rules != null and rules.valuable_price_mult != 1.0:     # P05-3b：贵重品面值全收，买价向上取整加价
+		return maxi(1, ceili(float(ItemValue.of(def)) * rules.valuable_price_mult - 0.000001))
+	return maxi(1, roundi(float(ItemValue.of(def)) * (rules.price_mult if rules != null else 1.0))) * PackRules.copies(def)     # BAG-PACK-01：裂隙双袋两只一个价
 
 
 ## 第 i 格的定义；没有 / 道具库里没有 null
@@ -309,8 +456,10 @@ static func buy_listed_n(meta: MetaState, rules: MarketRules, items: ItemDatabas
 	while got < n and meta.funds >= price * (got + 1):
 		var inst := ItemInstance.create(def, 0)
 		inst.uid = meta.allocate_uid()
+		ItemStory.begin(inst, ItemStory.MARKET)
 		if not (meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)):
 			break
+		meta.stall.note_bought(inst.uid)     # STALL-01
 		got += 1
 	for b in boxes:
 		b.end_batch()
@@ -333,9 +482,16 @@ static func _can_take(meta: MetaState, rules: MarketRules, def: ItemDef) -> Stri
 static func _take(meta: MetaState, rules: MarketRules, def: ItemDef) -> ItemInstance:
 	var inst := ItemInstance.create(def, 0)
 	inst.uid = meta.allocate_uid()
+	ItemStory.begin(inst, ItemStory.MARKET)
 	var placed := meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)
 	if not placed:
 		return null
+	if PackRules.is_paired(def):     # BAG-PACK-01：裂隙双袋一次两只
+		var twin := ItemInstance.create(def, 0)
+		twin.uid = meta.allocate_uid()
+		meta.rack.insert(twin)
+	else:
+		meta.stall.note_bought(inst.uid)     # STALL-01：今天买的，小摊上这一轮没人要
 	meta.spend_funds(price_of(rules, def))
 	meta.changed.emit()
 	return inst

@@ -1,0 +1,36 @@
+extends RefCounted
+const P=preload("res://tests/run/test_p04_flow.gd")
+const W=preload("res://tests/run/test_mod_10_wiring.gd")
+const A=W.A2
+const K=W.K
+static func frame_window(t:TestCase,root:Window):
+	t.begin("trial")
+	var c=P.Base._content()
+	for solo in [true,false]:
+		for fx in [true,false]:
+			var s=RunState.start(c.chapter,5,c.items,c.enemies,c.sets,[&"lone_king_pack"] as Array[StringName],{},[] as Array[StringName],null,[],null,{},&"",{RunState.SWITCH_INPUT:{K.SOLO_BAGS:solo,K.AFFIX_EFFECTS:fx}})
+			s.pick_spawn(s.map.entry_ids[0])
+			var it=W._add(s,A._affix_def(c.items).id)
+			t.not_null(it,"weapon")
+			if it==null:
+				s.dispose()
+				continue
+			ItemAffixes.stamp(it,A._affix_seed(c.items),"search",c.items)
+			var before=Mod08ItemHost.audit_rows(s.board)
+			var pv=A._digest(s.compile_player(true))
+			var final=A._digest(s.compile_player(false))
+			var w=preload("res://ui/game/layout_trial_window.gd").new()
+			root.add_child(w)
+			w.start(s)
+			w._toggle()
+			print("details ",w._report.text.replace("\n"," | "))
+			var trial=w.trial
+			t.eq(pv,final,"preview")
+			t.eq(Mod08ItemHost.audit_rows(s.board),before,"same")
+			for row in pv:
+				if row[0]!=it.uid:continue
+				var got=trial.original.values[it.uid]
+				print("solo=",s.item_on(K.SOLO_BAGS)," fx=",s.item_on(K.AFFIX_EFFECTS)," id=",it.def.id," uid=",it.uid," compiled=",row[1]," trial=",got)
+				t.eq(JSON.stringify(got),JSON.stringify(row[1]),"trial match")
+			w._close()
+			s.dispose()

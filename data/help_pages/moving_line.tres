@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_pu7y4"]
+
+[resource]
+script = ExtResource("1_pu7y4")
+id = &"moving_line"
+display_name = "没停下来的流水线"
+display_names = {
+"en": "The Line That Never Stopped"
+}
+group = &"map_place"
+order = 19
+text = "一条还在动的传送带。手里有 {rule:line_belts} 块带子和 {rule:line_turns} 块转角，铺一条从左到右的路，让一件东西照你要的次序经过机器，出来就变了样。
+
+{img:codex_line}
+
+把东西放进进料口，机器上就画着它会变成什么，满意了再拉杆。一共能用 {rule:line_uses} 次，每次倒计时 −{rule:line_cost}。"
+texts = {
+"en": "A conveyor that's still running. With {rule:line_belts} belts and {rule:line_turns} corners, lay a path from left to right so an item passes the machines in the order you want. It comes out changed.
+
+{img:codex_line}
+
+Put an item in the feed and each machine shows what it will become. Pull the lever once you like the result. You get {rule:line_uses} uses, each costing Countdown −{rule:line_cost}."
+}
+related = Array[String](["search_point", "search_spots", "crafting"])
+where = "有机器的主图里，搜索点偶尔会换成它。"
+wheres = {
+"en": "On main maps with machinery, a search spot is sometimes one of these."
+}
+met = &"moving_line"

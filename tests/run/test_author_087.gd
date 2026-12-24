@@ -105,7 +105,7 @@ static func run_glossary(t: TestCase) -> void:
 	poison = Glossary.strip_bbcode(poison)
 	t.check(poison.contains("减益") and poison.contains("每秒受到 1 点毒素伤害") and not poison.contains("永续"), "中毒的词条按定义：减益、合计（185：不写不限层 / 永续）：%s" % poison)
 	var pf_text := Glossary.strip_bbcode(String(pf["text"]))
-	t.check(pf_text.contains("施加1 层中毒") and not pf_text.contains("附带【中毒】"), "417：战斗小节写「施加 1 层中毒」（%s）" % pf_text)
+	t.check(pf_text.contains("使对手获得中毒×1") and not pf_text.contains("附带【中毒】"), "417：战斗小节写「使对手获得中毒×1」（%s）" % pf_text)
 	# Glossary 本身
 	t.eq(Glossary.mod_text(StatModifier.make(&"damage", StatModifier.Mode.ADD, 10.0)), "伤害 +10", "加算")
 	var pct := StatModifier.make(&"damage", StatModifier.Mode.MULT, 10.0)
@@ -212,7 +212,7 @@ static func run_boss(t: TestCase) -> void:
 	var rules: NodeRules = load(ContentPaths.asset_file("node_rules", "standard"))
 	t.check(rules.boss_extracts, "标准规则：BOSS 倒下直接撤离")
 
-	# 流程：BOSS 倒下（boss_cleared）→ 战利品屏 → 收起 = 撤离结算
+	# 流程：BOSS 倒下（boss_cleared）→ 战利品屏 → 收起、选撤离 = 结算
 	var f := Support.flow(c, "087")
 	var kit := _kit(c)
 	var run := f.begin(c.chapter, kit, 3)
@@ -227,7 +227,8 @@ static func run_boss(t: TestCase) -> void:
 	f.resume()
 	t.eq(f.screen, GameFlow.Screen.LOOT, "先看战利品")
 	t.check(f.hide_overlay(), "收起")
-	t.check(run.is_over() and run.phase == RunState.Phase.EXTRACTED and run.end_reason == &"boss", "= 直接撤离：局结束、算撤离成功、原因 boss")
+	t.check(f.screen == GameFlow.Screen.BOSS_LEAVE and f.leave_after_boss(), "问一句（BOSS-STAY-01），选撤离")
+	t.check(run.is_over() and run.phase == RunState.Phase.EXTRACTED and run.end_reason == &"boss", "撤离：局结束、算撤离成功、原因 boss")
 	t.eq(f.screen, GameFlow.Screen.RESULT, "→ 结算")
 	t.check(f.result != null and f.result.is_extracted(), "结算按撤离算")
 	# 存档带着
@@ -445,10 +446,14 @@ static func run_enemy_identity(t: TestCase) -> void:
 					# 212：魔兽没有武器，会自己出手的器官（wild 面有规则）就算
 					if def.is_wild() and BattleCompiler.profile_of(idef, true) != null and not BattleCompiler.profile_of(idef, true).rules.is_empty():
 						armed = true
+				if def.trick == &"barnacle_grow":
+					armed = true     # FOE-NEW-01：藤壶箱子不出手，裂开那一下就是它的武器
 				# 211：坏套路本来就可以没武器（「根本不成套」）
 				var b := def.build_of(StringName(String(content.get("build", ""))))
 				if b == null or not b.is_bad():
 					t.check(armed, "%s（%d 档）有武器" % [def.display_name, strength])
+				if strength < def.strength - 1:
+					continue     # 抽敌人只认差一档以内的（StrengthRule.tolerance）：二档的塔盾本来就摆不进零档的小棋盘
 				for sid in def.signature_at(strength):
 					var has := false
 					for raw in content.get("items", []):
@@ -653,7 +658,7 @@ static func run_names_and_hunters_and_mana(t: TestCase) -> void:
 	t.eq(Names.of(buffs[&"poison"]), "Poison", "道具里内联的 buff 也有英文名")
 	var full := ItemTooltip.describe_full(ItemInstance.create(poisoned))
 	var plain_en := Glossary.strip_bbcode(String(full["text"]))
-	t.check(plain_en.contains("Poisoned Knife") and plain_en.contains("1 Poison"), "悬浮窗按当前语言写名字：%s" % plain_en.replace("\n", " / "))
+	t.check(plain_en.contains("Poisoned Knife") and plain_en.contains("The opponent gains Poison×1"), "悬浮窗按当前语言写名字：%s" % plain_en.replace("\n", " / "))
 	UiText.lang = before
 	# 往返
 	var back := ContentImporter.import_item(ContentExporter.dump(knife), ContentImporter.Context.new(), ImportReport.new())

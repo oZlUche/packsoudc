@@ -21,6 +21,8 @@ const STATUS_APPLIED := &"status_applied"
 ## 生命、耐力、法力全部走这一条，靠 payload 里的 key 区分。
 ## 新增一种资源不新增事件类型。
 const RESOURCE_CHANGED := &"resource_changed"
+## 上限变了、当前值没变（上限降但没压到当前值以下）：{key, current, max}。只进回放日志让面板刷新分母，不派发给规则
+const RESOURCE_MAX := &"resource_max"
 ## 伤害。携带类型与原始／实际两个数值 —— resource_changed 只记「实际掉了多少血」，
 ## 既不带类型也分不清是谁打的，「受到 N 点火焰伤害时」这类扳机需要这一条。
 const DAMAGE := &"damage"
@@ -51,6 +53,8 @@ const REASON_REGEN := &"regen"
 const REASON_MAX_CHANGED := &"max_changed"
 ## 护甲替血量挡下的那部分
 const REASON_ABSORBED := &"absorbed"
+## Q115：effect_resolved 的 effect 名——大钟蒸汽阀暂存、溢出、合并释放。
+const EFFECT_CLOCK_VENT: String = "clock_vent"
 #endregion
 
 ## 回放视图需要的事件。日志只收这些，因此**日志内容与事件掩码无关** ——
@@ -59,7 +63,7 @@ const REASON_ABSORBED := &"absorbed"
 const VIEW_EVENTS: Array[StringName] = [
 	BATTLE_START, BATTLE_END, ITEM_FIRED, EFFECT_RESOLVED,
 	STATUS_STACKED, STATUS_UNSTACKED, RESOURCE_CHANGED, DAMAGE, DIED, DISPATCH_OVERFLOW,
-	AXIS_SHIFTED, OVERTIME_STACKED, DECAY_STARTED, ITEM_SKIPPED,
+	AXIS_SHIFTED, OVERTIME_STACKED, DECAY_STARTED, ITEM_SKIPPED, RESOURCE_MAX,
 ]
 
 

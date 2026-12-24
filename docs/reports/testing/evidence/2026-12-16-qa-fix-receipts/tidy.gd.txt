@@ -1,0 +1,19 @@
+extends RefCounted
+const T=preload("res://tests/run/test_p07_theft_settlement.gd")
+static func run_tidy(t:TestCase):
+ var c=T._content()
+ for take in [true,false]:
+  t.begin("take="+str(take))
+  var f=T.E._begin(c)
+  T.E._arrive(f,T.E._point(f.run))
+  var uid=f.steal_pick(f.steal(f.steal_view()).offer[0]).uid
+  t.check(f.save(),"base")
+  var tmp=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+  t.eq(DirAccess.make_dir_absolute(tmp),OK,"block")
+  if take:print("taken=",f.take_all_loot())
+  else:f.discard_loot()
+  print("take=",take," blocked screen=",f.screen," bag=",f.run.board.get_item(uid)!=null," pending=",f.run.pending_loot!=null)
+  t.check(f.screen==GameFlow.Screen.LOOT and f.run.pending_loot!=null and f.run.board.get_item(uid)==null,"rollback")
+  t.eq(DirAccess.rename_absolute(tmp,tmp+".off"),OK,"unblock")
+  t.check(f.continue_run(),"resume")
+  print("resume screen=",f.screen," bag=",f.run.board.get_item(uid)!=null," pending=",f.run.pending_loot!=null)

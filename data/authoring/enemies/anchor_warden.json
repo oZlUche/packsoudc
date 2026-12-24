@@ -1,0 +1,37 @@
+{
+  "id": "anchor_warden",
+  "display_name": "司锚人",
+  "display_names": {
+    "en": "Anchor Warden"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 990,
+    "block": 2.29
+  },
+  "signature": [
+    "ship_anchor"
+  ],
+  "item_tags": [
+    "burst"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "bagless": true,
+  "loot_chance": {
+    "figurehead": 1
+  },
+  "signature_only": true,
+  "main_damage": 2.03,
+  "trick": "anchor_drop"
+}

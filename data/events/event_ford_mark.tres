@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_cnwbe"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_n3ycp"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_v2ku5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_obdgd"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="5_k7hds"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_xwg1j"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="7_q0jvb"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event_random.gd" id="8_o8wgv"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="9_tnea1"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_6xhnk"]
+
+[sub_resource type="Resource" id="Resource_xp6vp"]
+script = ExtResource("3_v2ku5")
+
+[sub_resource type="Resource" id="Resource_5tm6j"]
+script = ExtResource("4_obdgd")
+item = &"smoked_fish"
+
+[sub_resource type="Resource" id="Resource_kpjcy"]
+script = ExtResource("5_k7hds")
+amount = 40
+
+[sub_resource type="Resource" id="Resource_edui3"]
+script = ExtResource("6_xwg1j")
+text = "最后一根桩子上挂着个布袋，是留给走完的人的。"
+texts = {
+"en": "A cloth bag hangs from the last stake, left for whoever makes it this far."
+}
+
+[sub_resource type="Resource" id="Resource_l3c40"]
+script = ExtResource("1_cnwbe")
+label = "踩着桩子绕过去（倒计时 −{pass_time_actions}，{item:smoked_fish} ×{give_item_count}，+{change_money_amount}）"
+labels = {
+"en": "Follow the stakes around (Countdown −{pass_time_actions}, {item:smoked_fish} ×{give_item_count}, +{change_money_amount})"
+}
+outcomes = Array[ExtResource("2_n3ycp")]([SubResource("Resource_xp6vp"), SubResource("Resource_5tm6j"), SubResource("Resource_kpjcy"), SubResource("Resource_edui3")])
+
+[sub_resource type="Resource" id="Resource_7b7h4"]
+script = ExtResource("8_o8wgv")
+events = {
+"event_ford_mark_crack": 1,
+"event_ford_mark_safe": 1
+}
+
+[sub_resource type="Resource" id="Resource_7pk72"]
+script = ExtResource("9_tnea1")
+
+[sub_resource type="Resource" id="Resource_yqdbe"]
+script = ExtResource("1_cnwbe")
+label = "走直线（一半得六十金，一半得四十金、体力减一）"
+labels = {
+"en": "Go straight (sixty gold, or forty and lose a Vitality)"
+}
+requires = Array[ExtResource("7_q0jvb")]([SubResource("Resource_7pk72")])
+outcomes = Array[ExtResource("2_n3ycp")]([SubResource("Resource_7b7h4")])
+
+[sub_resource type="Resource" id="Resource_gnth6"]
+script = ExtResource("1_cnwbe")
+label = "退回岸上"
+labels = {
+"en": "Go back to the bank"
+}
+
+[resource]
+script = ExtResource("10_6xhnk")
+id = &"event_ford_mark"
+title = "冰面上的木桩"
+titles = {
+"en": "Stakes on the Ice"
+}
+text = "每隔几步立一根，漆成红色。到河中央，桩子拐了个弯，绕开一片看着很平的冰。"
+texts = {
+"en": "One every few steps, painted red. Midway across they bend, going around a stretch of ice that looks perfectly flat."
+}
+options = Array[ExtResource("1_cnwbe")]([SubResource("Resource_l3c40"), SubResource("Resource_yqdbe"), SubResource("Resource_gnth6")])

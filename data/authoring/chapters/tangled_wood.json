@@ -1,0 +1,213 @@
+{
+  "id": "tangled_wood",
+  "display_name": "缠根林海",
+  "display_names": {
+    "en": "Tangled Wood"
+  },
+  "local_hunter": "snare_setter",
+  "map_source": {
+    "generator_id": "glade",
+    "generator_config": {
+      "type": "GladeMapConfig",
+      "rules": {
+        "type_weights": {
+          "battle": 3.6,
+          "search": 3,
+          "event": 2,
+          "random": 2,
+          "elite": 1.73,
+          "chest": 1
+        },
+        "quota": {
+          "shop": [
+            0,
+            1
+          ],
+          "rest": [
+            0,
+            1
+          ],
+          "elite": [
+            0,
+            2
+          ]
+        },
+        "coverage": {
+          "rest": 6,
+          "shop": 8
+        },
+        "no_adjacent": [
+          [
+            "elite",
+            "elite"
+          ],
+          [
+            "shop",
+            "shop"
+          ]
+        ],
+        "extract_min_distance": 2,
+        "mandatory_types": [
+          "elite",
+          "shop",
+          "rest"
+        ]
+      },
+      "biases": {
+        "hunt": {
+          "weights": {
+            "battle": 7.2,
+            "search": 1,
+            "event": 1,
+            "random": 1,
+            "elite": 3.46
+          },
+          "produce": {
+            "beast_part": 1.6
+          },
+          "sure": {
+            "battle": 1
+          }
+        },
+        "herb": {
+          "weights": {
+            "battle": 1.8,
+            "search": 3,
+            "event": 2,
+            "random": 2,
+            "elite": 0.87
+          },
+          "produce": {
+            "plant": 1.6
+          },
+          "material_nodes": {
+            "grove": 1
+          }
+        },
+        "camp": {
+          "weights": {
+            "battle": 1.8,
+            "search": 4,
+            "event": 1.5,
+            "random": 1,
+            "elite": 0.87,
+            "chest": 2
+          },
+          "produce": {
+            "crafted": 1.3
+          },
+          "material_nodes": {
+            "remains": 1
+          },
+          "sure": {
+            "chest": 1
+          }
+        }
+      },
+      "scales": [
+        {
+          "id": "small",
+          "display_name": "小型",
+          "display_names": {
+            "en": "Small"
+          },
+          "glades": 4,
+          "points": [
+            14,
+            16
+          ],
+          "step_limit": 22
+        },
+        {
+          "id": "medium",
+          "display_name": "中型",
+          "display_names": {
+            "en": "Medium"
+          },
+          "glades": 5,
+          "points": [
+            20,
+            23
+          ],
+          "step_limit": 34
+        },
+        {
+          "id": "large",
+          "display_name": "大型",
+          "display_names": {
+            "en": "Large"
+          },
+          "glades": 7,
+          "points": [
+            28,
+            32
+          ],
+          "coverage": {
+            "rest": 7,
+            "shop": 10
+          },
+          "step_limit": 48
+        }
+      ]
+    }
+  },
+  "enemy_pool": "tangled_wood",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "encumbrance_rules": "standard",
+  "node_rules": "standard",
+  "spot_share": 0.2,
+  "hands_share": 0.2,
+  "old_event_share": 0.35,
+  "sky_event_share": 1.0,
+  "later_share": 0.3,
+  "chapter_events": {
+    "event": {
+      "event_wood_post": 1,
+      "event_wood_ribbons": 1,
+      "event_wood_ring": 1,
+      "event_guild_drying": 1,
+      "event_side_grove": 1
+    }
+  },
+  "economy_rules": "standard",
+  "order": 8,
+  "requires_unlock": "prologue2_done",
+  "main_role": "stage",
+  "main_successor": "stranded_hulk",
+  "boss_ticket": "ticket_elite",
+  "map_drops": {
+    "envenomed_gauntlet": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "poison_arrows": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "steel_stiletto": {
+      "elite": 0.08,
+      "core": 0.15
+    }
+  },
+  "rules": [
+    "林子里的空地绕成一圈，挨着的两块之间只有一条小路，去哪块都有两个方向。首领在最远的那块。",
+    "空地有三种：猎场战斗多，药圃草木多，旧营宝箱和搜索点多。没走进小路就看得见。",
+    "入口隔壁那块有免费撤离点，过半关闭；另一边半路上有付费撤离点，一直开着。",
+    "每走 3 步，背包空格里长出一格根须，占位置、有重量，还拖慢挨着的武器。没有空格就不长，也可以花 1 点倒计时拔掉一片。"
+  ],
+  "departure_event": "briefing_legion",
+  "step_limit": 34,
+  "local_items": [
+    "wild_honey"
+  ],
+  "root_rule": {
+    "root_spares": [
+      "wood",
+      "bone",
+      "herb",
+      "leather"
+    ]
+  },
+  "loot_depth": 0.1
+}

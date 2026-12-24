@@ -29,6 +29,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"society_first_survey"])
 stages = Array[ExtResource("2_hdcdm")]([SubResource("Resource_m80g7")])
+funds = 15
 client = "协会登记员"
 clients = {
 "en": "Society registrar"

@@ -20,9 +20,10 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"fire"])
 base_stats = {
-"max_hp": 125,
+"max_hp": 115,
 "regen_stamina": 10
 }
+damage_scale = 0.93
 signature = Array[StringName]([&"beast_fang", &"beast_fang", &"fire_gland", &"beast_hide"])
 item_tags = Array[StringName]([&"beast_part"])
 loadout = SubResource("Resource_kw6el")
@@ -31,6 +32,7 @@ species = &"beast"
 bagless = true
 loot_filler = Array[StringName]([&"meat_scrap", &"game_meat"])
 loot_chance = {
+"pet_ember_pup": 0.05,
 "wolf_heart": 0.3,
 "wolf_shank": 0.5
 }

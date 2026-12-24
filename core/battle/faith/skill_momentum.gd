@@ -81,6 +81,8 @@ const ELEMENTS: Array[StringName] = [&"scorch", &"chill", &"poison", &"numb"]
 @export var fist_extra_pct: float = 0.0
 ## 收式（作者 11-26 专属牌）：每过几秒，下一次攻击视为清零了连击（0 = 没拿）
 @export var finish_sec: float = 0.0
+## 收式按清零结算的那一下（战记标在这把武器的那一行前面）
+const FINISH_KEY := "skill_finish"
 
 var _def: BuffDef = null
 var _flow_def: BuffDef = null
@@ -155,6 +157,13 @@ func apply(ctx: RuleContext) -> void:
 		BattleEvent.ITEM_SKIPPED:
 			if e.side == ctx.owner.side and is_weapon(ctx.owner, e.get_int(&"uid")):
 				_reset(ctx, e.get_int(&"uid"))
+		BattleEvent.EFFECT_RESOLVED:     # 百器：付了耐力的一招叠一层，付不起断一次；不算哪把武器出的手
+			if e.side == ctx.owner.side and String(e.payload.get("effect", "")) == MECHANIC:
+				var key := StringName(String(e.payload.get("key", "")))
+				if key == HundredArms.HIT:
+					_gain(ctx, 1, false)
+				elif key == HundredArms.MISS:
+					_reset(ctx, 0)
 
 
 func _start(ctx: RuleContext) -> void:
@@ -183,6 +192,8 @@ func _attacked(ctx: RuleContext, e: BattleEvent) -> void:
 		return
 	if bool(st.get("finish_armed", false)):
 		st["finish_armed"] = false
+		if stacks(ctx) > 0:     # 408（作者 12-12）：战记把这一击标出来
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": MECHANIC, "key": FINISH_KEY, "uid": uid})
 		_on_reset(ctx, stacks(ctx), uid)
 	if qigong_every > 0:
 		var hits := int(st.get("qigong_n", 0)) + 1
@@ -196,14 +207,15 @@ func _attacked(ctx: RuleContext, e: BattleEvent) -> void:
 	_gain(ctx, n)
 
 
-## 叠 [param n] 层（攻击、架势）：寻隙、招架、流水按累积的层数算
-func _gain(ctx: RuleContext, n: int) -> void:
+## 叠 [param n] 层（攻击、架势）：寻隙、招架、流水按累积的层数算。[param counted]：算不算神明行为的次数（百器的不算）
+func _gain(ctx: RuleContext, n: int, counted := true) -> void:
 	if n <= 0:
 		return
 	var me := ctx.owner
 	var st := ctx.state()
 	ApplyStatus.give(ctx, me, combo_def(), n)
-	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_momentum", "count": n})
+	if counted:
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_momentum", "count": n})
 	var acc := int(st.get("acc", 0)) + n
 	st["acc"] = acc
 	if gap_every > 0:

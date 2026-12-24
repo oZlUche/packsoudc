@@ -1,0 +1,67 @@
+{
+  "id": "event_ford_line",
+  "title": "冰窟窿边的钓线",
+  "titles": {
+    "en": "The Line by the Ice Hole"
+  },
+  "text": "线绷得很直。拉线的人不在，手套还在。",
+  "texts": {
+    "en": "The line is pulled taut. Whoever held it is gone. The gloves are still here."
+  },
+  "options": [
+    {
+      "label": "慢慢收线（倒计时 −{pass_time_actions}，{item:smoked_fish} ×{give_item_count}，{item:snow_down} ×{give_item_count}）",
+      "labels": {
+        "en": "Reel it in slowly (Countdown −{pass_time_actions}, {item:smoked_fish} ×{give_item_count}, {item:snow_down} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "smoked_fish",
+          "count": 3
+        },
+        {
+          "type": "give_item",
+          "item": "snow_down",
+          "count": 3
+        },
+        {
+          "type": "say",
+          "text": "线那头拴着一只小包，扎得很紧，里面是干的。",
+          "texts": {
+            "en": "A small bundle is tied to the far end, bound tight and dry inside."
+          }
+        }
+      ]
+    },
+    {
+      "label": "一把扯上来（一半可能铁钩换来一百金，一半可能体力减一）",
+      "labels": {
+        "en": "Yank it up (even odds: a hundred gold, or lose a Vitality)"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "next_event_random",
+          "events": {
+            "event_ford_line_hook": 1,
+            "event_ford_line_slip": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "割断它",
+      "labels": {
+        "en": "Cut it"
+      }
+    }
+  ]
+}

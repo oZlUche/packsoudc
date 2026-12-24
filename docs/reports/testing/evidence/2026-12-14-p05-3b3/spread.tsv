@@ -1,0 +1,251 @@
+等级	回收率	道具	数量	买渠道	实付	卖渠道	到手	可重复	供给
+通过	0.8929	gilded_ring	1	散货摊	504	基地出售	450	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	glazed_inkstone	1	散货摊	84	基地出售	75	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	lightning_crystal_low	1	局内商店·slice_ruins	168	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	lightning_crystal_high	1	局内商店·slice_ruins	728	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	raw_amber	1	局内商店·prologue	168	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	amethyst_geode	1	散货摊	672	基地出售	600	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	warped_obsidian	1	散货摊	336	基地出售	300	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	ice_crystal_low	1	局内商店·standard	168	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	gold_nugget	1	局内商店·standard	224	基地出售	200	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	ice_crystal_high	1	局内商店·standard	728	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	golden_horn	1	散货摊	1120	基地出售	1000	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	gold_ingot	1	局内商店·standard	896	基地出售	800	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	lightning_crystal_low	1	局内商店·prologue	168	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	lightning_crystal_high	1	局内商店·prologue	728	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	fire_crystal_high	1	局内商店·prologue	728	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	fire_crystal_low	1	局内商店·prologue	168	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	gold_nugget	1	局内商店·slice_ruins	224	基地出售	200	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	ice_crystal_high	1	局内商店·slice_ruins	728	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	ice_crystal_low	1	局内商店·slice_ruins	168	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	fire_crystal_high	1	局内商店·standard	728	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.5625	tool_roll	1	局内商店·包位·prologue	32	基地出售	18	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5625	quiver	1	局内商店·包位·prologue	32	基地出售	18	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5625	belt_potion	1	局内商店·包位·prologue	32	基地出售	18	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5625	tool_roll	1	局内商店·包位·standard	32	基地出售	18	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5625	quiver	1	局内商店·包位·standard	32	基地出售	18	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5625	belt_potion	1	局内商店·包位·standard	32	基地出售	18	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5581	round_shield	1	局内商店·货架 tutorial2#9·prologue	43	基地出售	24	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5581	round_shield	1	局内商店·货架 slice_ruins#4·prologue	43	基地出售	24	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5581	herb_pouch	1	局内商店·包位·prologue	43	基地出售	24	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5581	round_shield	1	局内商店·货架 tutorial2#9·standard	43	基地出售	24	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5581	herb_pouch	1	局内商店·包位·standard	43	基地出售	24	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5581	round_shield	1	局内商店·货架 slice_ruins#4·standard	43	基地出售	24	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5581	round_shield	1	局内商店·货架 tutorial2#9·slice_ruins	43	基地出售	24	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5581	round_shield	1	局内商店·货架 slice_ruins#4·slice_ruins	43	基地出售	24	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5556	war_pack	1	局内商店·包位·prologue	2160	基地出售	1200	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5556	war_pack	1	局内商店·包位·standard	2160	基地出售	1200	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.5538	leather_armor	1	局内商店·货架 slice_ruins#4·slice_ruins	65	基地出售	36	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5538	leather_armor	1	局内商店·货架 slice_ruins#4·prologue	65	基地出售	36	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5538	leather_armor	1	局内商店·货架 slice_ruins#4·standard	65	基地出售	36	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5455	whetstone	1	局内商店·货架 slice_ruins#4·standard	22	基地出售	12	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5455	salve	1	局内商店·货架 slice_ruins#4·slice_ruins	11	基地出售	6	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5455	salve	1	局内商店·货架 tutorial2#9·prologue	11	基地出售	6	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5455	salve	1	局内商店·货架 tutorial2#9·slice_ruins	11	基地出售	6	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5455	whetstone	1	局内商店·货架 slice_ruins#4·prologue	22	基地出售	12	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5455	whetstone	1	局内商店·货架 tutorial2#9·slice_ruins	22	基地出售	12	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5455	whetstone	1	局内商店·货架 tutorial2#9·prologue	22	基地出售	12	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5455	salve	1	局内商店·货架 slice_ruins#4·standard	11	基地出售	6	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5455	whetstone	1	局内商店·货架 slice_ruins#4·slice_ruins	22	基地出售	12	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5455	whetstone	1	局内商店·货架 tutorial2#9·standard	22	基地出售	12	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5455	salve	1	局内商店·货架 tutorial2#9·standard	11	基地出售	6	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5455	salve	1	局内商店·货架 slice_ruins#4·prologue	11	基地出售	6	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5000	boar_belly	1	固定摊·goods	10	基地出售	5	是	无限
+通过	0.5000	halberd	1	固定摊·arms	120	基地出售	60	是	无限
+通过	0.5000	candied_fruit	1	固定摊·food	12	基地出售	6	是	无限
+通过	0.5000	barbarian_necklace	1	固定摊·goods	20	基地出售	10	是	无限
+通过	0.5000	salve	1	固定摊·remedy	12	基地出售	6	是	无限
+通过	0.5000	hardwood_spear	1	固定摊·arms	120	基地出售	60	是	无限
+通过	0.5000	field_rations	1	固定摊·food	60	基地出售	30	是	无限
+通过	0.5000	beast_haunch	1	固定摊·goods	20	基地出售	10	是	无限
+通过	0.5000	felling_axe	1	固定摊·arms	30	基地出售	15	是	无限
+通过	0.5000	pole_axe	1	固定摊·arms	48	基地出售	24	是	无限
+通过	0.5000	bone_twin_axes	1	固定摊·arms	120	基地出售	60	是	无限
+通过	0.5000	mead	1	固定摊·food	12	基地出售	6	是	无限
+通过	0.5000	clay_bowls	1	固定摊·goods	10	基地出售	5	是	无限
+通过	0.5000	bandage_roll	1	固定摊·remedy	12	基地出售	6	是	无限
+通过	0.5000	clay_pot	1	固定摊·goods	20	基地出售	10	是	无限
+通过	0.5000	steel_ingot	1	固定摊·food	60	基地出售	30	是	无限
+通过	0.5000	hardwood_plank	1	固定摊·food	60	基地出售	30	是	无限
+通过	0.5000	bitter_root	1	固定摊·remedy	12	基地出售	6	是	无限
+通过	0.5000	etched_rune_bag	1	散货摊·包位	120	基地出售	60	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.5000	hunting_bag	1	散货摊·包位	180	基地出售	90	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.5000	poison_vial	1	局内商店·货架 slice_ruins#4·prologue	14	基地出售	7	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5000	brass_plating	1	固定摊·armor	24	基地出售	12	是	无限
+通过	0.5000	tower_shield	1	固定摊·armor	30	基地出售	15	是	无限
+通过	0.5000	poison_vial	1	局内商店·货架 tutorial2#9·standard	14	基地出售	7	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5000	shortsword	1	局内商店·货架 slice_ruins#4·slice_ruins	14	基地出售	7	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5000	quiver	1	散货摊·包位	36	基地出售	18	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.5000	antidote_satchel	1	固定摊·remedy	30	基地出售	15	是	无限
+通过	0.5000	fanny_pack	1	散货摊·包位	24	基地出售	12	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.5000	sack	1	散货摊·包位	30	基地出售	15	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.5000	styptic_dressing	1	固定摊·remedy	60	基地出售	30	是	无限
+通过	0.5000	steel_round_shield	1	固定摊·armor	120	基地出售	60	是	无限
+通过	0.5000	studded_leather	1	固定摊·armor	120	基地出售	60	是	无限
+通过	0.5000	chain_mail	1	固定摊·armor	180	基地出售	90	是	无限
+通过	0.5000	poison_vial	1	局内商店·货架 tutorial2#9·slice_ruins	14	基地出售	7	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.5000	shortsword	1	局内商店·货架 slice_ruins#4·standard	14	基地出售	7	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.5000	poison_vial	1	局内商店·货架 tutorial2#9·prologue	14	基地出售	7	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.4000	ration	1	局内商店·货架 tutorial2#9·prologue	5	基地出售	2	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.4000	ration	1	局内商店·货架 tutorial2#9·slice_ruins	5	基地出售	2	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.4000	ration	1	局内商店·货架 tutorial2#9·standard	5	基地出售	2	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.3333	ooze_sludge	1	局内商店·prologue	27	局内商人·prologue	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	barbarian_necklace	1	局内商店·prologue	18	局内商人·prologue	6	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	warhammer	1	局内商店·standard	27	局内商人·standard	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	bone_greatsword	1	局内商店·prologue	162	局内商人·prologue	54	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	serpent_fang_bow	1	局内商店·prologue	405	局内商人·prologue	135	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	armor_piercer	1	局内商店·prologue	135	局内商人·prologue	45	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	wooden_stick	1	局内商店·standard	9	局内商人·standard	3	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	thunder_marrow	1	局内商店·standard	180	局内商人·standard	60	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	warding_charm	1	局内商店·standard	36	局内商人·standard	12	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	tapestry	1	局内商店·standard	405	局内商人·standard	135	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	war_pack	1	局内商店·包位·standard	2160	局内商人·standard	720	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	studded_satchel	1	局内商店·包位·standard	108	局内商人·standard	36	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	rune_pouch	1	局内商店·包位·standard	720	局内商人·standard	240	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	etched_rune_bag	1	局内商店·包位·standard	108	局内商人·standard	36	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	hunting_bag	1	局内商店·包位·standard	162	局内商人·standard	54	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	silent_blade	1	局内商店·slice_ruins	135	局内商人·slice_ruins	45	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	siege_spear	1	局内商店·slice_ruins	135	局内商人·slice_ruins	45	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	siege_hammer	1	局内商店·slice_ruins	162	局内商人·slice_ruins	54	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	shortbow	1	局内商店·slice_ruins	54	局内商人·slice_ruins	18	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	shock_sac	1	局内商店·slice_ruins	27	局内商人·slice_ruins	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	sack	1	局内商店·包位·prologue	27	局内商人·prologue	9	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	bag_long	1	局内商店·包位·prologue	18	局内商人·prologue	6	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	bag_small	1	局内商店·包位·prologue	18	局内商人·prologue	6	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	war_pack	1	局内商店·包位·prologue	2160	局内商人·prologue	720	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3333	treasure_satchel	1	局内商店·包位·prologue	405	局内商人·prologue	135	否	局内每家店开张时 30% 概率一个包位，不随换货重抽
+通过	0.3256	round_shield	1	局内商店·货架 slice_ruins#4·slice_ruins	43	局内商人·slice_ruins	14	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3256	round_shield	1	局内商店·货架 tutorial2#9·standard	43	局内商人·standard	14	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.3256	round_shield	1	局内商店·货架 slice_ruins#4·prologue	43	局内商人·prologue	14	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3256	round_shield	1	局内商店·货架 tutorial2#9·slice_ruins	43	局内商人·slice_ruins	14	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.3256	round_shield	1	局内商店·货架 tutorial2#9·prologue	43	局内商人·prologue	14	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.3256	round_shield	1	局内商店·货架 slice_ruins#4·standard	43	局内商人·standard	14	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3231	leather_armor	1	局内商店·货架 slice_ruins#4·standard	65	局内商人·standard	21	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3231	leather_armor	1	局内商店·货架 slice_ruins#4·slice_ruins	65	局内商人·slice_ruins	21	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3231	leather_armor	1	局内商店·货架 slice_ruins#4·prologue	65	局内商人·prologue	21	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3182	whetstone	1	局内商店·货架 slice_ruins#4·prologue	22	局内商人·prologue	7	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3182	whetstone	1	局内商店·货架 tutorial2#9·prologue	22	局内商人·prologue	7	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.3182	whetstone	1	局内商店·货架 tutorial2#9·slice_ruins	22	局内商人·slice_ruins	7	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.3182	whetstone	1	局内商店·货架 slice_ruins#4·standard	22	局内商人·standard	7	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3182	whetstone	1	局内商店·货架 slice_ruins#4·slice_ruins	22	局内商人·slice_ruins	7	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.3182	whetstone	1	局内商店·货架 tutorial2#9·standard	22	局内商人·standard	7	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.3000	sack	1	散货摊·包位	30	局内商人·standard	9	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	studded_satchel	1	散货摊·包位	120	局内商人·prologue	36	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	hunting_bag	1	散货摊·包位	180	局内商人·standard	54	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	sack	1	散货摊·包位	30	局内商人·slice_ruins	9	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	hunting_bag	1	散货摊·包位	180	局内商人·slice_ruins	54	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	sack	1	散货摊·包位	30	局内商人·prologue	9	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	hunting_bag	1	散货摊·包位	180	局内商人·prologue	54	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	studded_satchel	1	散货摊·包位	120	局内商人·slice_ruins	36	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	bag_long	1	散货摊·包位	20	局内商人·standard	6	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	bag_long	1	散货摊·包位	20	局内商人·slice_ruins	6	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	studded_satchel	1	散货摊·包位	120	局内商人·standard	36	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	bag_long	1	散货摊·包位	20	局内商人·prologue	6	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	etched_rune_bag	1	散货摊·包位	120	局内商人·standard	36	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	bag_small	1	散货摊·包位	20	局内商人·prologue	6	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	etched_rune_bag	1	散货摊·包位	120	局内商人·slice_ruins	36	否	散货摊 3 级起最后一格是空包，每批一个，换货同散货摊
+通过	0.3000	bloodoath_axe	1	散货摊	300	局内商人·standard	90	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodoath_axe	1	散货摊	300	局内商人·slice_ruins	90	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodoath_axe	1	散货摊	300	局内商人·prologue	90	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodlust_bracer	1	散货摊	30	局内商人·standard	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodlust_bracer	1	散货摊	30	局内商人·slice_ruins	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodlust_bracer	1	散货摊	30	局内商人·prologue	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodletter	1	散货摊	150	局内商人·standard	45	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodletter	1	散货摊	150	局内商人·slice_ruins	45	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodletter	1	散货摊	150	局内商人·prologue	45	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodhound_sigil	1	散货摊	30	局内商人·standard	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	silver_ingot	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	bloodhound_sigil	1	散货摊	30	局内商人·slice_ruins	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodhound_sigil	1	散货摊	30	局内商人·prologue	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	silver_ingot	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	bloodbone_spike	1	散货摊	150	局内商人·standard	45	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodbone_spike	1	散货摊	150	局内商人·slice_ruins	45	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodbone_spike	1	散货摊	150	局内商人·prologue	45	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	steel_ingot	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	steel_ingot	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	steel_ingot	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	hand_crossbow	1	固定摊·arms	10	局内商人·prologue	3	否	无限
+通过	0.3000	hand_crossbow	1	固定摊·arms	10	局内商人·slice_ruins	3	否	无限
+通过	0.3000	hand_crossbow	1	固定摊·arms	10	局内商人·standard	3	否	无限
+通过	0.3000	hardwood_plank	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	hardwood_plank	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	silver_ingot	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	mane_loin	1	固定摊·goods	90	局内商人·standard	27	否	无限
+通过	0.3000	mane_loin	1	固定摊·goods	90	局内商人·slice_ruins	27	否	无限
+通过	0.3000	mane_loin	1	固定摊·goods	90	局内商人·prologue	27	否	无限
+通过	0.3000	lizard_tail	1	固定摊·goods	90	局内商人·standard	27	否	无限
+通过	0.3000	lizard_tail	1	固定摊·goods	90	局内商人·slice_ruins	27	否	无限
+通过	0.3000	lizard_tail	1	固定摊·goods	90	局内商人·prologue	27	否	无限
+通过	0.3000	bear_paw	1	固定摊·goods	90	局内商人·standard	27	否	无限
+通过	0.3000	bear_paw	1	固定摊·goods	90	局内商人·slice_ruins	27	否	无限
+通过	0.3000	felling_axe	1	固定摊·arms	30	局内商人·slice_ruins	9	否	无限
+通过	0.3000	bear_paw	1	固定摊·goods	90	局内商人·prologue	27	否	无限
+通过	0.3000	vulture_breast	1	固定摊·goods	60	局内商人·standard	18	否	无限
+通过	0.3000	vulture_breast	1	固定摊·goods	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	vulture_breast	1	固定摊·goods	60	局内商人·prologue	18	否	无限
+通过	0.3000	steel_ingot	1	固定摊·goods	60	局内商人·standard	18	否	无限
+通过	0.3000	steel_ingot	1	固定摊·goods	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	steel_ingot	1	固定摊·goods	60	局内商人·prologue	18	否	无限
+通过	0.3000	knife	1	固定摊·arms	10	局内商人·prologue	3	否	无限
+通过	0.3000	knife	1	固定摊·arms	10	局内商人·slice_ruins	3	否	无限
+通过	0.3000	knife	1	固定摊·arms	10	局内商人·standard	3	否	无限
+通过	0.3000	club	1	固定摊·arms	30	局内商人·prologue	9	否	无限
+通过	0.3000	club	1	固定摊·arms	30	局内商人·slice_ruins	9	否	无限
+通过	0.3000	club	1	固定摊·arms	30	局内商人·standard	9	否	无限
+通过	0.3000	felling_axe	1	固定摊·arms	30	局内商人·prologue	9	否	无限
+通过	0.3000	rivet_box	1	固定摊·food	30	局内商人·slice_ruins	9	否	无限
+通过	0.3000	rivet_box	1	固定摊·food	30	局内商人·standard	9	否	无限
+通过	0.3000	field_rations	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	field_rations	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	rivet_box	1	固定摊·food	30	局内商人·prologue	9	否	无限
+通过	0.3000	fruit_wine	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	hardwood_plank	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	steel_greatsword	1	固定摊·arms	180	局内商人·prologue	54	否	无限
+通过	0.3000	steel_great_axe	1	固定摊·arms	180	局内商人·standard	54	否	无限
+通过	0.3000	steel_great_axe	1	固定摊·arms	180	局内商人·slice_ruins	54	否	无限
+通过	0.3000	spiked_club	1	固定摊·arms	180	局内商人·standard	54	否	无限
+通过	0.3000	kite_shield	1	固定摊·armor	180	局内商人·standard	54	否	无限
+通过	0.3000	kite_shield	1	固定摊·armor	180	局内商人·slice_ruins	54	否	无限
+通过	0.3000	kite_shield	1	固定摊·armor	180	局内商人·prologue	54	否	无限
+通过	0.3000	chain_mail	1	固定摊·armor	180	局内商人·standard	54	否	无限
+通过	0.3000	chain_mail	1	固定摊·armor	180	局内商人·slice_ruins	54	否	无限
+通过	0.3000	chain_mail	1	固定摊·armor	180	局内商人·prologue	54	否	无限
+通过	0.3000	studded_leather	1	固定摊·armor	120	局内商人·standard	36	否	无限
+通过	0.3000	studded_leather	1	固定摊·armor	120	局内商人·slice_ruins	36	否	无限
+通过	0.3000	studded_leather	1	固定摊·armor	120	局内商人·prologue	36	否	无限
+通过	0.3000	steel_round_shield	1	固定摊·armor	120	局内商人·standard	36	否	无限
+通过	0.3000	steel_round_shield	1	固定摊·armor	120	局内商人·slice_ruins	36	否	无限
+通过	0.3000	steel_round_shield	1	固定摊·armor	120	局内商人·prologue	36	否	无限
+通过	0.3000	plate_cuirass	1	固定摊·armor	40	局内商人·standard	12	否	无限
+通过	0.3000	plate_cuirass	1	固定摊·armor	40	局内商人·slice_ruins	12	否	无限
+通过	0.3000	plate_cuirass	1	固定摊·armor	40	局内商人·prologue	12	否	无限
+通过	0.3000	antidote_satchel	1	固定摊·remedy	30	局内商人·standard	9	否	无限
+通过	0.3000	strong_salve	1	固定摊·remedy	30	局内商人·prologue	9	否	无限
+通过	0.3000	strong_salve	1	固定摊·remedy	30	局内商人·slice_ruins	9	否	无限
+通过	0.3000	strong_salve	1	固定摊·remedy	30	局内商人·standard	9	否	无限
+通过	0.3000	antidote_satchel	1	固定摊·remedy	30	局内商人·slice_ruins	9	否	无限
+通过	0.3000	styptic_dressing	1	固定摊·remedy	60	局内商人·prologue	18	否	无限
+通过	0.3000	styptic_dressing	1	固定摊·remedy	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	styptic_dressing	1	固定摊·remedy	60	局内商人·standard	18	否	无限
+通过	0.3000	antidote_kit	1	固定摊·remedy	20	局内商人·standard	6	否	无限
+通过	0.3000	antidote_kit	1	固定摊·remedy	20	局内商人·slice_ruins	6	否	无限
+通过	0.3000	antidote_kit	1	固定摊·remedy	20	局内商人·prologue	6	否	无限
+通过	0.3000	antidote_satchel	1	固定摊·remedy	30	局内商人·prologue	9	否	无限
+通过	0.2857	poison_vial	1	局内商店·货架 slice_ruins#4·slice_ruins	14	局内商人·slice_ruins	4	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.2857	shortsword	1	局内商店·货架 slice_ruins#4·slice_ruins	14	局内商人·slice_ruins	4	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.2857	poison_vial	1	局内商店·货架 tutorial2#9·prologue	14	局内商人·prologue	4	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2857	shortsword	1	局内商店·货架 slice_ruins#4·prologue	14	局内商人·prologue	4	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.2857	poison_vial	1	局内商店·货架 slice_ruins#4·prologue	14	局内商人·prologue	4	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.2857	poison_vial	1	局内商店·货架 tutorial2#9·standard	14	局内商人·standard	4	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2857	poison_vial	1	局内商店·货架 slice_ruins#4·standard	14	局内商人·standard	4	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.2857	shortsword	1	局内商店·货架 slice_ruins#4·standard	14	局内商人·standard	4	否	地图 slice_ruins#4 写死的货架，开张摆一次、不刷新
+通过	0.2857	poison_vial	1	局内商店·货架 tutorial2#9·slice_ruins	14	局内商人·slice_ruins	4	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2727	salve	1	局内商店·货架 tutorial2#9·standard	11	局内商人·standard	3	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2727	salve	1	局内商店·货架 tutorial2#9·slice_ruins	11	局内商人·slice_ruins	3	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2727	salve	1	局内商店·货架 tutorial2#9·prologue	11	局内商人·prologue	3	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2500	bandage_roll	1	固定摊·remedy	12	局内商人·prologue	3	否	无限
+通过	0.2500	bandage_roll	1	固定摊·remedy	12	局内商人·slice_ruins	3	否	无限
+通过	0.2500	bandage_roll	1	固定摊·remedy	12	局内商人·standard	3	否	无限
+通过	0.2000	bandage	1	局内商店·货架 tutorial2#9·standard	5	局内商人·standard	1	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2000	ration	1	局内商店·货架 tutorial2#9·prologue	5	局内商人·prologue	1	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新
+通过	0.2000	ration	1	局内商店·货架 tutorial2#9·slice_ruins	5	局内商人·slice_ruins	1	否	地图 tutorial2#9 写死的货架，开张摆一次、不刷新

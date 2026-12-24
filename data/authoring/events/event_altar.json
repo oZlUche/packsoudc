@@ -10,9 +10,9 @@
   },
   "options": [
     {
-      "label": "献上棋盘上最值钱的一件（{lose_name}）",
+      "label": "献上棋盘上最值钱的一件（{lose_name}，纸符 ×{give_pool_item_count}）",
       "labels": {
-        "en": "Offer your most valuable item ({lose_name})"
+        "en": "Offer your most valuable item ({lose_name}; paper charm ×{give_pool_item_count})"
       },
       "tags": [
         "offering"
@@ -33,6 +33,11 @@
         {
           "type": "restore_vitality",
           "amount": 2
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "paper_charms",
+          "count": 2
         },
         {
           "type": "say",
@@ -89,6 +94,32 @@
           "text": "石台碎了，有什么从底下爬了出来。",
           "texts": {
             "en": "The slab shatters. Something crawls out from underneath."
+          }
+        }
+      ]
+    },
+    {
+      "label": "估个价（经验 +{gain_xp_amount}）",
+      "labels": {
+        "en": "Appraise it (XP +{gain_xp_amount})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "collector"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "gain_xp",
+          "amount": 15
+        },
+        {
+          "type": "say",
+          "text": "你写下一个数字，又划掉，写了『不卖』。",
+          "texts": {
+            "en": "You write down a number, cross it out, and write \"Not for sale.\""
           }
         }
       ]

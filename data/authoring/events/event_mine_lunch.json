@@ -1,0 +1,70 @@
+{
+  "id": "event_mine_lunch",
+  "title": "挂在支柱上的饭盒",
+  "titles": {
+    "en": "Lunch Tins on the Props"
+  },
+  "text": "一排饭盒，每只都刻着名字。只有一只还扣着，沉得很。",
+  "texts": {
+    "en": "A row of lunch tins, each with a name scratched on it. Only one is still latched, and it is heavy."
+  },
+  "options": [
+    {
+      "label": "打开来吃（一半对一半：体力加二，或者体力减一）",
+      "labels": {
+        "en": "Open it and eat (even odds: gain two Vitality, or lose one)"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "next_event_random",
+          "events": {
+            "event_mine_lunch_good": 1,
+            "event_mine_lunch_bad": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "换一份新的进去（{item:ration} −{lose_item_count}，{item:copper_ingot} ×{give_item_count}）",
+      "labels": {
+        "en": "Leave a fresh one ({item:ration} −{lose_item_count}, {item:copper_ingot} ×{give_item_count})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "ration",
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "ration"
+        },
+        {
+          "type": "give_item",
+          "item": "copper_ingot",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "旧的那只里没有饭，装的是铜。",
+          "texts": {
+            "en": "There was no food in the old tin. It was full of copper."
+          }
+        }
+      ]
+    },
+    {
+      "label": "挂回去",
+      "labels": {
+        "en": "Hang it back up"
+      }
+    }
+  ]
+}

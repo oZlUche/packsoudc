@@ -1,0 +1,167 @@
+T17 3e8a203432ef312104db3dcdab88db01a52be733 Godot 4.7.1 / import=0 tests=0 keys=0 mouse=0
+      1   2401.5 ms  132 项  res://tests/ui/test_p07_pantheon_trials_six.gd
+      1   4190.1 ms  109 项  res://tests/ui/test_p07_pantheon_play_flow.gd
+      1   5096.5 ms  20 项  res://tests/ui/test_p07_pantheon_play_sun.gd
+      1   7732.4 ms  124 项  res://tests/ui/test_p07_pantheon_groups_flow.gd
+      1   8617.8 ms  12 项  res://tests/test_layering.gd
+      1 ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+      1 ERROR: 3 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+      1 ERROR: 5215 resources still in use at exit (run with --verbose for details).
+      1 ERROR: 84 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+      1 Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+      1 WARNING: 132754 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+      1 WARNING: 23 RIDs of type "CanvasItem" were leaked.
+      1 WARNING: GameFlow.begin：拜访的狩猎现在奉不了（定义或牌表关了），拜访照留
+     52 WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+      1 只跑含「test_layering、test_p07_pantheon、test_p07_trial_picker」的套件：11 个
+      1 最慢套件（仅计方法执行时间）
+      1 跳过 0，未覆盖 0
+      1 通过  861 项断言，11 个套件，耗时 35027 ms
+CALL 开目录、切角色组、滚到中段 64
+OK   选单六行 ["earth.share_guard", "hunt.split_marks", "sun.carry", "brute.delay", "nature.graft", "skill.yield"]
+CALL 选单滚到底 96
+OK   skill.yield 开出原试题窗 技巧 · 耐力刚好时让手（演练）
+CALL skill.yield 改到达标的一组
+OK   skill.yield 打一场达标
+OK   skill.yield 退回选单原行，焦点在它的「去试试」
+OK   skill.yield 选单滚动 96/96
+OK   sun.carry 开出原试题窗 日神 · 把白昼的增量留到夜里（演练）
+CALL sun.carry 改到达标的一组
+OK   sun.carry 打一场达标
+OK   sun.carry 退回选单原行，焦点在它的「去试试」
+OK   sun.carry 选单滚动 96/96
+OK   nature.graft 开出原试题窗 自然 · 护己与接枝（演练）
+CALL nature.graft 改到达标的一组
+OK   nature.graft 打一场达标
+OK   nature.graft 退回选单原行，焦点在它的「去试试」
+OK   nature.graft 选单滚动 96/96
+OK   brute.delay 开出原试题窗 蛮神 · 让晚一击吃到压怒（演练）
+CALL brute.delay 改到达标的一组
+OK   brute.delay 打一场达标
+OK   brute.delay 退回选单原行，焦点在它的「去试试」
+OK   brute.delay 选单滚动 96/96
+OK   选单返回：目录原组、原滚动 64/64，焦点回「想试什么？」
+DONE zh medium narrow keys fails 0 shots 19
+CALL 开目录、切角色组、滚到中段 163
+OK   选单六行 ["earth.share_guard", "hunt.split_marks", "sun.carry", "brute.delay", "nature.graft", "skill.yield"]
+CALL 选单滚到底 156
+OK   skill.yield 开出原试题窗 Skill · give way when stamina is tight (practice)
+CALL skill.yield 改到达标的一组
+OK   skill.yield 打一场达标
+OK   skill.yield 退回选单原行，焦点在它的「去试试」
+OK   skill.yield 选单滚动 156/156
+WHEEL 1 下让「Make the chosen weapon's night hit stronger」整个露出
+OK   sun.carry 开出原试题窗 Sun · keep the day's share for the night (practice)
+CALL sun.carry 改到达标的一组
+OK   sun.carry 打一场达标
+OK   sun.carry 退回选单原行，焦点在它的「去试试」
+OK   sun.carry 选单滚动 103/103
+OK   nature.graft 开出原试题窗 Nature · keep or graft (practice)
+CALL nature.graft 改到达标的一组
+OK   nature.graft 打一场达标
+OK   nature.graft 退回选单原行，焦点在它的「去试试」
+OK   nature.graft 选单滚动 103/103
+OK   brute.delay 开出原试题窗 Brute · let a late hit have the held rage (practice)
+CALL brute.delay 改到达标的一组
+OK   brute.delay 打一场达标
+OK   brute.delay 退回选单原行，焦点在它的「去试试」
+OK   brute.delay 选单滚动 103/103
+OK   选单返回：目录原组、原滚动 163/163，焦点回「想试什么？」
+DONE en medium narrow mouse fails 0 shots 19
+keys.log:WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+keys.log:ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+keys.log:WARNING: 25176 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+keys.log:ERROR: 4286 resources still in use at exit (run with --verbose for details).
+keys.log:ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+keys.log:ERROR: 186 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+keys.log:ERROR: 118 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+keys.log:ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+keys.log:ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+mouse.log:WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+mouse.log:ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+mouse.log:WARNING: 25159 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+mouse.log:ERROR: 4286 resources still in use at exit (run with --verbose for details).
+mouse.log:ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+mouse.log:ERROR: 179 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+mouse.log:ERROR: 121 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+mouse.log:ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+mouse.log:ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+56f32f4b9388cd188fe9a4c417896c4d1adbf5f6ff63462694060cf6a259ad1d  keys/p07_t17_zh_medium_narrow_keys_01_catalog.png
+faf9a4354eb8943b04c40602b5294389a3b668a852db0a1ed041e3db77165442  keys/p07_t17_zh_medium_narrow_keys_02_picker.png
+6461fe7373252d27e642da67af0c0a48576be91edbb88bae049043e6ded6661d  keys/p07_t17_zh_medium_narrow_keys_03_row_skill.png
+59be70edf2d6c1a9734cfbc59d46236988ca10e4635e3527a214fe58c5c577d8  keys/p07_t17_zh_medium_narrow_keys_04_open_skill.png
+1e8504069653e87b5d6e12d5b9490f7c3275f0014ea8e4cc8464e0a7159c7844  keys/p07_t17_zh_medium_narrow_keys_05_fight_skill.png
+6461fe7373252d27e642da67af0c0a48576be91edbb88bae049043e6ded6661d  keys/p07_t17_zh_medium_narrow_keys_06_back_skill.png
+9f019621d79f15f6da51b4093b41385fab55c75d5f3ba4bc95b8e0608c4cc885  keys/p07_t17_zh_medium_narrow_keys_07_row_sun.png
+859f84651ca7bec5c8e18818a58da218a131f87d54b100e0967c4e6ec67b7fea  keys/p07_t17_zh_medium_narrow_keys_08_open_sun.png
+d61356302c21bb54bba0a7a182dd5bade86779a011a9771a1bfc16106a904354  keys/p07_t17_zh_medium_narrow_keys_09_fight_sun.png
+9f019621d79f15f6da51b4093b41385fab55c75d5f3ba4bc95b8e0608c4cc885  keys/p07_t17_zh_medium_narrow_keys_10_back_sun.png
+4e18c99dbc09608af4bf1ae426561c1697cebfb76eaee543d205102d7e4ec078  keys/p07_t17_zh_medium_narrow_keys_11_row_nature.png
+0c4a9ce53dcb827a18826c604d50b2269e9b593e9c13f26527975fb96d6fd93d  keys/p07_t17_zh_medium_narrow_keys_12_open_nature.png
+0101a6ce17786df84fd3fd70b7cb382655e3eb1e01107563c234a5bea92ab5a8  keys/p07_t17_zh_medium_narrow_keys_13_fight_nature.png
+4e18c99dbc09608af4bf1ae426561c1697cebfb76eaee543d205102d7e4ec078  keys/p07_t17_zh_medium_narrow_keys_14_back_nature.png
+a64adc55e00dee04ebb3f2347bb21175c354bd0727c24bd5fd99febb13dc0173  keys/p07_t17_zh_medium_narrow_keys_15_row_brute.png
+4da8dfb018ce007476a27859a5e0afaad852133298a6ffebedb5d98c424cdf41  keys/p07_t17_zh_medium_narrow_keys_16_open_brute.png
+3df3cd83f2cb63d5fdf770226f50026c9920e8126e1fa8cf5b70b9656175bb11  keys/p07_t17_zh_medium_narrow_keys_17_fight_brute.png
+a64adc55e00dee04ebb3f2347bb21175c354bd0727c24bd5fd99febb13dc0173  keys/p07_t17_zh_medium_narrow_keys_18_back_brute.png
+56f32f4b9388cd188fe9a4c417896c4d1adbf5f6ff63462694060cf6a259ad1d  keys/p07_t17_zh_medium_narrow_keys_19_catalog_back.png
+f512f3033e181db33c0af9b41d566b1f82d4544d140b321efba81e12367f014e  mouse/p07_t17_en_medium_narrow_mouse_01_catalog.png
+6b6bd2ee2c426d87d5fe2f1fcade906d9fb8d9e4e92703fbdd1d308e23327d65  mouse/p07_t17_en_medium_narrow_mouse_02_picker.png
+a38c38a5b57100082efb66884900faf6964d573c199eddc7fbc8b95bf1375892  mouse/p07_t17_en_medium_narrow_mouse_03_row_skill.png
+739e0578d87f728dfaf00387479c6682b8cc1b4e352cb127ec270fc98a0727cf  mouse/p07_t17_en_medium_narrow_mouse_04_open_skill.png
+795888a5d783405a8a6b65097262bf639b346a147527298551641bffa11b5e02  mouse/p07_t17_en_medium_narrow_mouse_05_fight_skill.png
+e51d7fb98fd1b718684cb06480c5b51363ca33324e7927e4d0f64140cdfd2f9b  mouse/p07_t17_en_medium_narrow_mouse_06_back_skill.png
+5c831259ddfe57cb1dcf31d60751889b80f1eaad8c2eeab32bca2196ab6b4756  mouse/p07_t17_en_medium_narrow_mouse_07_row_sun.png
+8068e9e018bc79b66194105de9e775df9d6a5814295b8451732d955d3e8ddefe  mouse/p07_t17_en_medium_narrow_mouse_08_open_sun.png
+ca8128560b98b7c2bf75a9d8d5bc2778c5449a917136391f9bb3ba7ddaa5dc41  mouse/p07_t17_en_medium_narrow_mouse_09_fight_sun.png
+aa04cefa3a71a4881362ca5b1eef8bfe256e420020a0cbce97e5dc386ac2507b  mouse/p07_t17_en_medium_narrow_mouse_10_back_sun.png
+206a96566e471a0e9af8590b8f9718210b3076c455ef32dff69285f88a2292d6  mouse/p07_t17_en_medium_narrow_mouse_11_row_nature.png
+6fe503ff0c8f9f0cc227bb61244137d9ad1a8cc4d7074b842d4d26d85a67e98b  mouse/p07_t17_en_medium_narrow_mouse_12_open_nature.png
+0f4f01212dc870ef3054506d58eefde4f14201ce809fb17eaca5582670468065  mouse/p07_t17_en_medium_narrow_mouse_13_fight_nature.png
+3dde56a1e41f87409f9d8e1b1e95c45c4613dac79105e7dd7bc13bdba617d5fb  mouse/p07_t17_en_medium_narrow_mouse_14_back_nature.png
+6bf993267dc69daa6585bca410a46f5ea260a2262db7ad44a8fb03203d6e3a8e  mouse/p07_t17_en_medium_narrow_mouse_15_row_brute.png
+d3181ff00aee7c3881621c0f987d6f2da49f7c1af43376990c26c58b3a30415c  mouse/p07_t17_en_medium_narrow_mouse_16_open_brute.png
+bc689a2d7b37f176b75d9868c0ee3ae6219d0491d5c58483a43f887f4f27d2f5  mouse/p07_t17_en_medium_narrow_mouse_17_fight_brute.png
+36b8f51c07c1e64ca7a7b0c357baeaff204ff5641c58a06d39dcb5d551468e59  mouse/p07_t17_en_medium_narrow_mouse_18_back_brute.png
+f512f3033e181db33c0af9b41d566b1f82d4544d140b321efba81e12367f014e  mouse/p07_t17_en_medium_narrow_mouse_19_catalog_back.png
+
+3af308162 MATCH core/run/faith/p07_trial_sun.gd
+3af308162 MATCH core/run/faith/p07_trial_sun.gd.uid
+3af308162 MATCH tests/run/test_p07_trial_sun.gd
+3af308162 MATCH tests/run/test_p07_trial_sun.gd.uid
+3af308162 MATCH tests/ui/test_p07_trial_sun.gd
+3af308162 MATCH tests/ui/test_p07_trial_sun.gd.uid
+3af308162 MATCH tools/p07/p07_trial_sun.gd
+3af308162 MATCH tools/p07/p07_trial_sun.gd.uid
+3af308162 MATCH ui/game/p07_trial_sun_window.gd
+3af308162 MATCH ui/game/p07_trial_sun_window.gd.uid
+d2315147e MATCH core/run/faith/p07_trial_brute.gd
+d2315147e MATCH core/run/faith/p07_trial_brute.gd.uid
+d2315147e MATCH tests/run/test_p07_trial_brute.gd
+d2315147e MATCH tests/run/test_p07_trial_brute.gd.uid
+d2315147e MATCH tests/ui/test_p07_trial_brute.gd
+d2315147e MATCH tests/ui/test_p07_trial_brute.gd.uid
+d2315147e MATCH tools/p07/p07_trial_brute.gd
+d2315147e MATCH tools/p07/p07_trial_brute.gd.uid
+d2315147e MATCH ui/game/p07_trial_brute_window.gd
+d2315147e MATCH ui/game/p07_trial_brute_window.gd.uid
+2388ce6ed MATCH core/run/faith/p07_trial_nature.gd
+2388ce6ed MATCH core/run/faith/p07_trial_nature.gd.uid
+2388ce6ed MATCH tests/run/test_p07_trial_nature.gd
+2388ce6ed MATCH tests/run/test_p07_trial_nature.gd.uid
+2388ce6ed MATCH tests/ui/test_p07_trial_nature.gd
+2388ce6ed MATCH tests/ui/test_p07_trial_nature.gd.uid
+2388ce6ed MATCH tools/p07/p07_trial_nature.gd
+2388ce6ed MATCH tools/p07/p07_trial_nature.gd.uid
+2388ce6ed MATCH ui/game/p07_trial_nature_window.gd
+2388ce6ed MATCH ui/game/p07_trial_nature_window.gd.uid
+39728783d MATCH core/run/faith/p07_trial_skill.gd
+39728783d MATCH core/run/faith/p07_trial_skill.gd.uid
+39728783d MATCH tests/run/test_p07_trial_skill.gd
+39728783d MATCH tests/run/test_p07_trial_skill.gd.uid
+39728783d MATCH tests/ui/test_p07_trial_skill.gd
+39728783d MATCH tests/ui/test_p07_trial_skill.gd.uid
+39728783d MATCH tools/p07/p07_trial_skill.gd
+39728783d MATCH tools/p07/p07_trial_skill.gd.uid
+39728783d MATCH ui/game/p07_trial_skill_window.gd
+39728783d MATCH ui/game/p07_trial_skill_window.gd.uid

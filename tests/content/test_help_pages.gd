@@ -30,7 +30,7 @@ static func run(t: TestCase) -> void:
 	for cat in by_cat:
 		total += (by_cat[cat] as Array).size()
 	t.check(help.size() > 0, "有机制页")
-	t.eq(total, help.size(), "每一页都在六个分类里")
+	t.eq(total, help.size(), "每一页都在清单上的分类里")
 
 	t.begin("125 · 每个分类的 order 从零连续、不撞位，目录按 order 排")
 	var toc := book.toc()
@@ -40,6 +40,7 @@ static func run(t: TestCase) -> void:
 		for def in by_cat[cat]:
 			orders.append((def as HelpPageDef).order)
 			ids.append(String((def as HelpPageDef).id))
+			t.check((def as HelpPageDef).group == &"" or (HelpPageDef.GROUPS.get(cat, []) as Array).has(String((def as HelpPageDef).group)), "%s 的小组在清单里" % (def as HelpPageDef).id)
 		var want: Array[int] = []
 		for i in orders.size():
 			want.append(i)
@@ -47,7 +48,9 @@ static func run(t: TestCase) -> void:
 		var listed: Array = []
 		for sec in toc:
 			if String(sec["category"]) == cat:
-				listed = sec["groups"][0]["ids"]
+				for g in sec["groups"]:
+					listed.append_array(g["ids"])
+					t.check((g["ids"] as Array).size() <= 15, "%s %s 不超过十五页" % [cat, g["group"]])
 		t.eq(listed, ids, "%s：目录顺序" % cat)
 	var cats: Array[String] = []
 	for sec in toc:

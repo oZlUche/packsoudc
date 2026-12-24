@@ -1,0 +1,45 @@
+{
+  "id": "crown_icicle",
+  "display_name": "霜冠冰棱",
+  "display_names": {
+    "en": "Frost Crown Icicle"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 3,
+  "tags": [
+    "crystal",
+    "magic",
+    "part",
+    "no_random_source"
+  ],
+  "material": "gem",
+  "wild": {
+    "base_stats": {
+      "damage": 68
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.2
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

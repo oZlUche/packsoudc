@@ -10,6 +10,9 @@ const WIDTH := 440.0
 const LAST_H := 200.0
 const START := Vector2(0, 78)
 const START_FONT := 34
+## 【照上回再来】：主键右边窄的一颗
+const AGAIN := Vector2(116, 78)
+const AGAIN_FONT := 20
 const PORTRAIT := 72
 const NAME_FONT := 22
 const LINE_FONT := 17
@@ -17,8 +20,14 @@ const SUB_FONT := 15
 
 ## 统一教程 D（方案 §8.1 / §8.2）：教程还没全通时点了「跳过剩余教程」（基地弹确认页，[method MetaScreen.show_skip_tutorial]）
 signal skip_asked()
+signal supply_requested()
+## STEWARD-01【照上回再来】：背包没清由 [MetaScreen] 先带去清
+signal again_asked()
 
 var flow: GameFlow = null
+var quick_btn: Button
+var supply_btn: Button = null
+var _supply_slot: VBoxContainer = null
 var start_btn: Button = null
 var last_plate: PanelContainer = null
 ## 教程木牌（教程还没全通才有，顶替「上回出征」）
@@ -41,13 +50,65 @@ func setup(p_flow: GameFlow) -> ExpeditionBoard:
 		last_plate = plate
 		_col(plate).add_child(StoneKit.head(UiText.t("meta.last_expedition")))
 		_fill_last(_col(plate))
+		_supply_slot = UiTheme.vbox(4)
+		_supply_slot.name = "CarrySupplySlot"
+		_col(plate).add_child(_supply_slot)
+		refresh_supply_entry()
 		if flow.legacy_tutorial() != null:
 			_fill_try(_col(plate))
 	start_btn = UiTheme.make_stone_button(UiText.t("meta.new_run"), flow.new_run, true, START, START_FONT)
 	start_btn.name = "StartButton"
-	start_btn.size_flags_horizontal = Control.SIZE_FILL
-	(plate.get_child(0) as Control).add_child(start_btn)
+	start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var keys := UiTheme.hbox(10)
+	keys.add_child(start_btn)
+	(plate.get_child(0) as Control).add_child(keys)
+	if _can_repeat():
+		quick_btn = UiTheme.make_stone_button(UiText.t("again.key"), _quick, false, AGAIN, AGAIN_FONT)
+		quick_btn.name = "AgainButton"
+		quick_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		quick_btn.size_flags_vertical = Control.SIZE_FILL
+		keys.add_child(quick_btn)
 	return self
+
+
+func _can_repeat() -> bool:
+	if not Pace.open(flow.meta, "repeat_trip") or flow.meta.history.is_empty() or flow.meta.last_character == &"" or flow.new_run_target() != null or flow.has_save():
+		return false
+	var row: Dictionary = flow.meta.history[0]
+	return row.get("outcome", "") in ["extracted", "defeated"] and row.get("character", "") != "" and row.get("chapter", "") != "" and row.has("scale") and row.has("difficulty")
+
+
+func can_offer_carry_supply() -> bool:
+	return bool(CarrySupplyPlan.current(flow).get("show_entry", false))
+
+
+func refresh_supply_entry() -> void:
+	if _supply_slot == null or not is_instance_valid(_supply_slot):
+		return
+	UiTheme.clear_children(_supply_slot)
+	supply_btn = null
+	var plan := CarrySupplyPlan.current(flow)
+	if not bool(plan.get("available", false)) or not bool(plan.get("show_entry", false)):
+		return
+	var short_n: int = int(plan.get("need_total", 0))
+	var text: String = UiText.pick({"zh": "查看补给 · 还缺 %d 件", "en": "View supplies · %d short"}) % short_n if short_n > 0 else UiText.pick({"zh": "查看补给 · 核对缺口", "en": "View supplies · check"})
+	supply_btn = UiTheme.make_stone_button(text, _open_carry_supply, false, Vector2(260, 44), 17)
+	supply_btn.name = "CarrySupplyButton"
+	supply_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	supply_btn.tooltip_text = UiText.pick({"zh": "按上回实际携带的同款核对缺口；只去集市定位，不代购", "en": "Check missing quantities from the last carried items; locate stock in the market only"})
+	_supply_slot.add_child(supply_btn)
+
+
+func _open_carry_supply() -> void:
+	if not can_offer_carry_supply():
+		refresh_supply_entry()
+		return
+	supply_requested.emit()
+
+
+func _quick() -> void:
+	if is_inside_tree() and flow.screen == GameFlow.Screen.META and not quick_btn.disabled and _can_repeat():
+		again_asked.emit()
 
 
 ## 浅石框：左上一枚浅石小签，下面一块深石板卡；返回框，[method _col] 取卡里那一列
@@ -135,7 +196,7 @@ func _fill_last(col: VBoxContainer) -> void:
 		_last_lines.append(where)
 	var diff := _last_difficulty()
 	if diff != null:
-		var text := Names.of(diff)     # 难度名自己带级（「进阶一」）
+		var text := Names.of(diff)     # 466：契约难度的名字自己带点数（「难度 14 点」）
 		bits.append(text)
 		_last_lines.append(text)
 	if not bits.is_empty():
@@ -168,12 +229,9 @@ func _last_scale(c: ChapterDef) -> String:
 	return String(opts[at]["display_name"]) if at >= 0 and at < opts.size() else ""
 
 
+## 466：上回出发时的铜板选择拼成的难度（0 点 = normal，名字照旧；有点数写「难度 N 点」）
 func _last_difficulty() -> DifficultyDef:
-	var level := flow.meta.flag(&"last_difficulty")
-	for d in flow.difficulties:
-		if d.level == level:
-			return d
-	return null
+	return Pact.compose(flow.meta.last_pact)
 
 
 func _line(text: String) -> Label:

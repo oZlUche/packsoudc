@@ -1,0 +1,49 @@
+{
+  "id": "toll_pike",
+  "display_name": "拦路长枪",
+  "display_names": {
+    "en": "Toll Pike"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "polearm"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "damage": 35
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4,
+          "hurry_on_foe": 0.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 8.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

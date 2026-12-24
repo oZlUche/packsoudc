@@ -1,0 +1,43 @@
+{
+  "id": "scrap_sword",
+  "display_name": "豁口短剑",
+  "display_names": {
+    "en": "Chipped Shortsword"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "tags": [
+    "weapon",
+    "melee",
+    "rapid",
+    "imperial",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 2
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": "@cooldown_1s",
+        "costs": [
+          "@resource_5"
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  },
+  "value": 4
+}

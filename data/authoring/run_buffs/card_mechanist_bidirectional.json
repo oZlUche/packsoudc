@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_bidirectional",
+  "display_name": "双向传动",
+  "display_names": {
+    "en": "Dual Drive"
+  },
+  "tags": [
+    "card_mechanist_bidirectional"
+  ]
+}

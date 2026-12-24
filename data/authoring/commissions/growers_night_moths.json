@@ -1,0 +1,41 @@
+{
+  "id": "growers_night_moths",
+  "display_name": "夜里才有的",
+  "display_names": {
+    "en": "Only at Night"
+  },
+  "faction": "growers",
+  "order": 5,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "growers_first_bed"
+  ],
+  "stages": [
+    {
+      "goal": "carry_kinds",
+      "where": "carry",
+      "count": 2,
+      "params": {
+        "ids": [
+          "moth_dust"
+        ],
+        "per": "item",
+        "night": true
+      },
+      "text": "夜里出发，带回两份蛾粉",
+      "texts": {
+        "en": "Leave at night and bring back two portions of Moth Dust"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "白天去找，什么也没有。提着灯，等它们自己来。",
+  "quotes": {
+    "en": "Look by day and you'll find nothing. Carry a lamp and let them come to you."
+  },
+  "client": "垦户社的老农",
+  "clients": {
+    "en": "Old grower"
+  }
+}

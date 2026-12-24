@@ -1,0 +1,12 @@
+extends SceneTree
+const T=preload("res://tests/run/test_p07_battle_receipt.gd")
+const B=preload("res://core/run/p07/p07_battle_receipt.gd")
+func _initialize():
+ var run=T._run(51,88)
+ var n=T._foe(run)
+ var old=B.open(run,n)
+ B.leave(run,old)
+ var next=B.open(run,n)
+ var paid=B.pay(run,n,{"got":40})
+ print("late=",paid," old=",B.view(run,old)," relight=",B.light(run,old)," next=",B.view(run,next))
+ quit(1 if paid else 0)

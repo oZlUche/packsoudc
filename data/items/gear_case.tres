@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_600av"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_15lvw"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_gikws"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_pfjut"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_2lx38"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_o78x7"]
+
+[sub_resource type="Resource" id="Resource_lsqse"]
+script = ExtResource("6_o78x7")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("5_2lx38")
+id = &"gear_case"
+display_name = "机关匣"
+display_names = {
+"en": "Gear Case"
+}
+description = "右两列驱动左一列。"
+descriptions = {
+"en": "The two right columns drive the left column."
+}
+shape = SubResource("Resource_lsqse")
+rarity = 2
+tags = Array[StringName]([&"no_random_source"])
+material = "metal"
+is_bag = true

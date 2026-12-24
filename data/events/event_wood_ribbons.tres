@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_sdet6"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_42iv0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_yt8hy"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="4_owf1p"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_tt3pd"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_hc6to"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_v4k3p"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_not_full.gd" id="8_6m6kb"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="9_lbpwe"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="10_tfp25"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="11_fyx2q"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="12_2hw7u"]
+
+[sub_resource type="Resource" id="Resource_j52r7"]
+script = ExtResource("3_yt8hy")
+pick = 2
+tags = Array[StringName]([&"material", &"cloth"])
+
+[sub_resource type="Resource" id="Resource_3uguh"]
+script = ExtResource("4_owf1p")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_grimu"]
+script = ExtResource("5_tt3pd")
+text = "结打好了，手却没有马上松开。站了一会儿，人松快了些。"
+texts = {
+"en": "The knot is tied, but your hand stays on it a while. You feel lighter for it."
+}
+
+[sub_resource type="Resource" id="Resource_jlhc0"]
+script = ExtResource("7_v4k3p")
+takeable = true
+tags = Array[StringName]([&"material", &"cloth"])
+
+[sub_resource type="Resource" id="Resource_tb0k3"]
+script = ExtResource("8_6m6kb")
+
+[sub_resource type="Resource" id="Resource_cml3h"]
+script = ExtResource("1_sdet6")
+label = "系一条上去（交出：{lose_name}，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "Tie one on (give up: {lose_name}; Vitality +{restore_vitality_amount})"
+}
+requires = Array[ExtResource("6_hc6to")]([SubResource("Resource_jlhc0"), SubResource("Resource_tb0k3")])
+outcomes = Array[ExtResource("2_42iv0")]([SubResource("Resource_j52r7"), SubResource("Resource_3uguh"), SubResource("Resource_grimu")])
+
+[sub_resource type="Resource" id="Resource_qbvms"]
+script = ExtResource("9_lbpwe")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_4c7g2"]
+script = ExtResource("10_tfp25")
+item = &"linen_bolt"
+count = 7
+
+[sub_resource type="Resource" id="Resource_1rilh"]
+script = ExtResource("5_tt3pd")
+text = "布褪了色，还结实。高处那根一直在晃，这会儿没有风。"
+texts = {
+"en": "The cloth has faded but still holds. The one up high keeps swaying. There is no wind."
+}
+
+[sub_resource type="Resource" id="Resource_kw1sk"]
+script = ExtResource("11_fyx2q")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_xw1s2"]
+script = ExtResource("1_sdet6")
+label = "把低处的都解下来（倒计时 −{pass_time_actions}，{item:linen_bolt} ×{give_item_count}）"
+labels = {
+"en": "Untie all the low ones (Countdown −{pass_time_actions}, {item:linen_bolt} ×{give_item_count})"
+}
+requires = Array[ExtResource("6_hc6to")]([SubResource("Resource_kw1sk")])
+outcomes = Array[ExtResource("2_42iv0")]([SubResource("Resource_qbvms"), SubResource("Resource_4c7g2"), SubResource("Resource_1rilh")])
+
+[sub_resource type="Resource" id="Resource_f5qcv"]
+script = ExtResource("1_sdet6")
+label = "绕着树走一圈，离开"
+labels = {
+"en": "Walk once around the tree and leave"
+}
+
+[resource]
+script = ExtResource("12_2hw7u")
+id = &"event_wood_ribbons"
+title = "挂满布条的树"
+titles = {
+"en": "The Ribbon Tree"
+}
+text = "每根布条上打着一个结。矮处的都褪了色，高处有一根还是新的，够不着。"
+texts = {
+"en": "Every strip of cloth has one knot in it. The low ones have faded. High up there is a new one, out of reach."
+}
+options = Array[ExtResource("1_sdet6")]([SubResource("Resource_cml3h"), SubResource("Resource_xw1s2"), SubResource("Resource_f5qcv")])

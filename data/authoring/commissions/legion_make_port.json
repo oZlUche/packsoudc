@@ -1,0 +1,43 @@
+{
+  "id": "legion_make_port",
+  "display_name": "到港",
+  "display_names": {
+    "en": "Making Port"
+  },
+  "faction": "legion",
+  "order": 8,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "legion_forge_token"
+  ],
+  "chapters": [
+    "stranded_hulk"
+  ],
+  "stages": [
+    {
+      "goal": "carry_kinds",
+      "where": "carry",
+      "count": 3,
+      "params": {
+        "ids": [
+          "ship_nail"
+        ],
+        "per": "item"
+      },
+      "text": "从搁浅船骸带出三枚船钉。压舱工身上和「钉死的餐桌」上有",
+      "texts": {
+        "en": "Bring three Ship Nails out of the Stranded Hulk. Look on Ballast Hands and \"The Nailed-Down Tables\""
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "船没到港，货得到。四枚钉子，单子上还给它留着格。",
+  "quotes": {
+    "en": "The ship never made port. Its cargo will. Four nails; I kept the line open."
+  },
+  "client": "军需员",
+  "clients": {
+    "en": "Quartermaster"
+  }
+}

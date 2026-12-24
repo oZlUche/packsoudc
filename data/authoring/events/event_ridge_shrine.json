@@ -1,0 +1,121 @@
+{
+  "id": "event_ridge_shrine",
+  "title": "半山神龛",
+  "titles": {
+    "en": "The Ridge Shrine"
+  },
+  "text": "山道转弯处嵌着一座石龛，龛前的焦黑石盘上摆着前人留下的供品。龛顶的铜钟被雷劈裂过，风一过还会响。",
+  "texts": {
+    "en": "A stone shrine is set into the bend of the trail. Offerings left by earlier climbers sit on a scorched stone dish. The bronze bell on top was split by lightning once, yet it still rings in the wind."
+  },
+  "options": [
+    {
+      "label": "供上{lose_name}，求雷火不侵（本局受到的雷电伤害降低）",
+      "labels": {
+        "en": "Offer {lose_name} for shelter (take less Lightning damage this run)"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "where": "BOARD",
+          "takeable": true,
+          "tags": [
+            "nature",
+            "material"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "LEAST_VALUABLE",
+          "where": "BOARD",
+          "tags": [
+            "nature",
+            "material"
+          ]
+        },
+        {
+          "type": "grant_map_buff",
+          "buff": "ridge_shrine_ward"
+        },
+        {
+          "type": "say",
+          "text": "钟声停了。云层压低，却绕开了你。",
+          "texts": {
+            "en": "The bell falls silent. The clouds sink lower, yet pass around you."
+          }
+        }
+      ]
+    },
+    {
+      "label": "供上{lose_name}，求借雷势（本局造成的雷电伤害提高）",
+      "labels": {
+        "en": "Offer {lose_name} to borrow the storm (deal more Lightning damage this run)"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "where": "BOARD",
+          "takeable": true,
+          "tags": [
+            "nature",
+            "material"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "LEAST_VALUABLE",
+          "where": "BOARD",
+          "tags": [
+            "nature",
+            "material"
+          ]
+        },
+        {
+          "type": "grant_map_buff",
+          "buff": "ridge_shrine_spark"
+        },
+        {
+          "type": "say",
+          "text": "钟声一下比一下急，你的指尖发麻。",
+          "texts": {
+            "en": "The bell rings faster and faster. Your fingertips start to tingle."
+          }
+        }
+      ]
+    },
+    {
+      "label": "拿走供品（倒计时 −{pass_time_actions}，山径供品 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Take the offerings (Countdown −{pass_time_actions}, ridge offering ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "ridge_offerings",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "你拿起{reward_names}。钟声一直响到你走远。",
+          "texts": {
+            "en": "You pick up the {reward_names}. The bell keeps ringing until you are far away."
+          }
+        }
+      ]
+    },
+    {
+      "label": "离开",
+      "labels": {
+        "en": "Leave"
+      }
+    }
+  ]
+}

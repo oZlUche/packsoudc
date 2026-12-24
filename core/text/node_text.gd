@@ -33,6 +33,9 @@ const KIND_LABELS := {
 	&"search_remains": "遗骸",
 	&"search_runes": "符文堆",
 	&"search_resource": "资源点",     # 456
+	&"search_room": "屋子",     # AREA-02
+	&"search_well": "井",     # AREA-03
+	&"search_hive": "蜂箱",     # AREA-04
 }
 
 

@@ -27,6 +27,15 @@ var locked := false:
 		locked = v
 		queue_redraw()
 
+## WEATHER-01：名牌右头的天候小图标（晴天没有）
+var weather: WeatherMark = null
+
+## ENDS-01：指着【手头的事】里去这张图的那一行时亮着
+var pointed := false:
+	set(v):
+		pointed = v
+		queue_redraw()
+
 static var _wood: GradientTexture2D = null
 
 
@@ -54,6 +63,19 @@ func _init(p_text: String = "") -> void:
 	focus_exited.connect(queue_redraw)
 
 
+## 挂上天候小图标；字给它让出位置
+func hang_weather(kind: StringName) -> WeatherMark:
+	weather = WeatherMark.new(kind)
+	add_child(weather)
+	weather.anchor_left = 1.0     # 靠右头：英文名长的牌子会变宽
+	weather.anchor_right = 1.0
+	weather.offset_left = -16.0 - WeatherMark.SIDE
+	weather.offset_right = -16.0
+	weather.offset_top = (SIZE.y - WeatherMark.SIDE) * 0.5
+	weather.offset_bottom = weather.offset_top + WeatherMark.SIDE
+	return weather
+
+
 static func wood() -> GradientTexture2D:
 	if _wood == null:
 		var g := Gradient.new()
@@ -69,12 +91,12 @@ static func wood() -> GradientTexture2D:
 
 
 func lit() -> bool:
-	return is_hovered() or has_focus()
+	return is_hovered() or has_focus() or pointed
 
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	if button_pressed:     # 外面一圈淡金光
+	if button_pressed or pointed:     # 外面一圈淡金光
 		for i in 3:
 			var g := StyleBoxFlat.new()
 			g.draw_center = false
@@ -87,10 +109,10 @@ func _draw() -> void:
 	base.bg_color = WOOD_BOTTOM
 	base.set_corner_radius_all(RADIUS)
 	draw_style_box(base, r)
-	draw_texture_rect(wood(), r.grow(-2.0), false, Color(1.12, 1.12, 1.12) if lit() else Color.WHITE)
+	draw_texture_rect(wood(), r.grow(-2.0), false, Color(1.5, 1.45, 1.3) if pointed else (Color(1.12, 1.12, 1.12) if lit() else Color.WHITE))
 	var outer := StyleBoxFlat.new()
 	outer.draw_center = false
-	outer.border_color = BRASS if button_pressed else EDGE
+	outer.border_color = BRASS if button_pressed or pointed else EDGE
 	outer.set_border_width_all(2)
 	outer.set_corner_radius_all(RADIUS)
 	draw_style_box(outer, r)
@@ -119,9 +141,12 @@ func _draw() -> void:
 	var font := get_theme_font("font")
 	var fs := get_theme_font_size("font_size")
 	if font != null and text != "":
+		var room := size.x - TEXT_X - 16.0 - (LOCK_W + 8.0 if locked else 0.0) - (WeatherMark.SIDE + 6.0 if weather != null else 0.0)
+		while weather != null and fs > 14 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+			fs -= 1
 		var asc := font.get_ascent(fs)
 		var h := font.get_height(fs)
-		draw_string(font, Vector2(TEXT_X, (size.y - h) * 0.5 + asc), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - TEXT_X - 16.0 - (LOCK_W + 8.0 if locked else 0.0), fs, INK)
+		draw_string(font, Vector2(TEXT_X, (size.y - h) * 0.5 + asc), text, HORIZONTAL_ALIGNMENT_LEFT, room, fs, INK)
 	if locked:
 		_draw_lock_box(Vector2(size.x - 18.0 - LOCK_W, size.y * 0.5 - 6.0))
 

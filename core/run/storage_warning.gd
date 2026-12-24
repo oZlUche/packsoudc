@@ -1,19 +1,19 @@
-## 离开一个点时地上留下了什么，写成一句话（地图日志用）。
+## 几件、值多少：撤离清单、离开一个点时的提醒、地图日志都从这里算。
 ##
-## 109（作者定）：087 起地上按点保留，离开不再弹提示；原来的提醒档位（有就提 / 稀有度 / 价值 / 从不）随之删掉，只留这句描述
+## 109（作者定）：087 起地上按点保留，离开不再弹提示；原来的提醒档位（有就提 / 稀有度 / 价值 / 从不）随之删掉
 class_name StorageWarning
 extends RefCounted
 
 
-## 一句话：几件、值多少、几件稀有以上
+## 一堆东西实际值多少：一摞乘件数，坏了的打折（[method ItemValue.of_in]）。[param board] = 它们摆在哪张棋盘上，装在加价的包里的按包算
+static func worth(items: Array, board: ItemContainer = null) -> int:
+	var sum := 0
+	for inst: ItemInstance in items:
+		sum += ItemValue.of_in(inst, board)
+	return sum
+
+
+## 一句话：几件（一摞算一件）、值多少、几件稀有以上
 static func describe(items: Array) -> String:
-	var value := 0
-	var rare := 0
-	for inst in items:
-		var item := inst as ItemInstance
-		if item == null or item.def == null:
-			continue
-		value += ItemValue.of(item.def)
-		if item.def.rarity >= 2:
-			rare += 1
-	return "%d 件，值 %d 币%s" % [items.size(), value, "，其中 %d 件稀有以上" % rare if rare > 0 else ""]
+	var rare := items.filter(func(i: ItemInstance) -> bool: return i.def.rarity >= 2).size()
+	return "%d 件，值 %d 币%s" % [items.size(), worth(items), "，其中 %d 件稀有以上" % rare if rare > 0 else ""]

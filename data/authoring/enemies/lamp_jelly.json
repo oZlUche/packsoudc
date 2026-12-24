@@ -1,0 +1,34 @@
+{
+  "id": "lamp_jelly",
+  "display_name": "灯水母",
+  "display_names": {
+    "en": "Lamp Jelly"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 190
+  },
+  "damage_scale": 1.2,
+  "signature": [
+    "jelly_tendril"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true,
+  "trick": "lamp_mend"
+}

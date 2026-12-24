@@ -1,0 +1,86 @@
+## QA-Enemy-Preview-UID（#1640 裁定 B）：看敌情（地图浮窗 [method NodeTooltip.text_for]、旧摘要 [method EnemyKit.summary]）
+## 只读，不占正式物品编号 —— 不看、首次看、20 次移开再移入、换点看，之后下一件真实物品的编号都一样；
+## 预览棋盘用独立编号（同盘唯一、顺序稳定），摆位、朝向、品质、充能与读数和正式重建一致。真打照旧取正式编号
+extends RefCounted
+
+
+static func _run(c: TestSupport.Content, seed_: int) -> RunState:
+	var run := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets)
+	if run == null:
+		return null
+	if run.phase == RunState.Phase.PICK_SPAWN:
+		for id in run.map.node_ids():
+			if run.map.get_node(id).type == &"spawn" and run.pick_spawn(id):
+				break
+	return run
+
+
+## 带敌人、看得见情报的点（至少 [param want] 个；不够返回已有的）
+static func _enemy_nodes(run: RunState, want: int = 2) -> Array[int]:
+	var out: Array[int] = []
+	for id in run.map.node_ids():
+		var node := run.map.get_node(id)
+		if EnemyKit.has_enemy(node.content) and not NodeTooltip.hides_enemy(run, node):
+			out.append(id)
+			if out.size() >= want:
+				break
+	return out
+
+
+## 一局里能拿来比的东西：存档、钱包、倒计时、随机流计数
+static func _fingerprint(run: RunState) -> String:
+	return JSON.stringify(run.to_dict())
+
+
+## 一次「看」：浮窗文字 + 旧摘要（地图屏两处入口调的就是这两个）
+static func _look(run: RunState, id: int) -> String:
+	var node := run.map.get_node(id)
+	return NodeTooltip.text_for(run, run.chapter, node) + EnemyKit.summary(node.content, run.enemies, run.pool, run.items)
+
+
+static func run_hover_keeps_uid(t: TestCase) -> void:
+	t.begin("QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变")
+	var c := TestSupport.load_content("free_mode")
+	var checked := 0
+	for seed_ in [38, 7, 19, 101]:
+		var run := _run(c, seed_)
+		if run == null:
+			continue
+		var ids := _enemy_nodes(run, 2)
+		if ids.is_empty():
+			continue
+		var base := ItemInstance._next_uid
+		var snap := _fingerprint(run)
+		var first := _look(run, ids[0])
+		t.check(first != "", "种子 %d：点 %d 有浮窗文字" % [seed_, ids[0]])
+		t.eq(ItemInstance._next_uid, base, "种子 %d：首次查看不推进编号" % seed_)
+		for i in 20:
+			_look(run, ids[0])
+		t.eq(ItemInstance._next_uid, base, "种子 %d：20 次移开再移入不推进编号" % seed_)
+		if ids.size() > 1:
+			_look(run, ids[1])
+			t.eq(ItemInstance._next_uid, base, "种子 %d：换到点 %d 再看不推进编号" % [seed_, ids[1]])
+		t.eq(_look(run, ids[0]), first, "种子 %d：再看一次文字不变" % seed_)
+		t.eq(_fingerprint(run), snap, "种子 %d：存档、钱包、倒计时、随机流不变" % seed_)
+		var next := ItemInstance.create(c.items.get_def(&"ale"))
+		t.eq(next.uid, base, "种子 %d：下一件真实物品拿到的正是看之前的下一个编号" % seed_)
+		checked += 1
+	t.check(checked >= 2, "至少两个种子有看得见的敌人（%d）" % checked)
+
+
+static func run_no_enemy_and_hidden(t: TestCase) -> void:
+	t.begin("QA-Enemy-Preview-UID · 无敌人的点、看不清的点浮窗同样不推进编号")
+	var c := TestSupport.load_content("free_mode")
+	var run := _run(c, 38)
+	if run == null:
+		t.check(false, "开局")
+		return
+	var base := ItemInstance._next_uid
+	var plain := 0
+	for id in run.map.node_ids():
+		var node := run.map.get_node(id)
+		NodeTooltip.text_for(run, run.chapter, node)
+		if not EnemyKit.has_enemy(node.content):
+			plain += 1
+	t.check(plain > 0, "图上有无敌人的点")
+	t.eq(ItemInstance._next_uid, base, "全图每个点看一遍不推进编号")

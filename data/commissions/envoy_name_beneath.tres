@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_rqfof"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_57p4b"]
+
+[sub_resource type="Resource" id="Resource_4tnxw"]
+script = ExtResource("2_57p4b")
+goal = &"choose"
+params = {
+"ask": "盾背刻着的名字认出来了，是高地族的人。盾归谁，由你来定。",
+"asks": {
+"en": "The name on the back is a Highland man's. Who keeps the shield is for you to decide."
+},
+"evidence": [{
+"text": "高地族说得对，盾背补的是鹿皮",
+"texts": {
+"en": "The Highland clan was right about the deerskin"
+}
+}, {
+"text": "封条上的印是仿的，箱子有人开过",
+"texts": {
+"en": "The seal was forged. Someone opened the chest"
+}
+}, {
+"text": "箭从背后来，第三位证人没说实话",
+"texts": {
+"en": "The arrow came from behind. The third witness lied"
+}
+}, {
+"of": "envoy_on_site",
+"pick": "relic",
+"text": "旧盾就在桌上，鹿皮和名字都对得上",
+"texts": {
+"en": "The shield is here. Patch and name both match"
+}
+}],
+"options": [{
+"id": "clan",
+"text": "还给高地族",
+"texts": {
+"en": "Return it to the Highland clan"
+}
+}, {
+"id": "joint",
+"text": "由使团共同保管",
+"texts": {
+"en": "Keep it in the envoys' care"
+}
+}]
+}
+where = &"camp"
+text = "在营地裁定盾归谁"
+texts = {
+"en": "Rule on who keeps the shield, at camp"
+}
+
+[resource]
+script = ExtResource("1_rqfof")
+id = &"envoy_name_beneath"
+display_name = "谁的名字刻在下面"
+display_names = {
+"en": "The Name Beneath"
+}
+faction = &"envoy"
+order = 5
+tier = &"finale"
+reputation = 5
+min_rep = 25
+requires = Array[StringName]([&"envoy_on_site", &"envoy_third_witness"])
+stages = Array[ExtResource("2_57p4b")]([SubResource("Resource_4tnxw")])
+funds = 80
+quote = "证词都在这里了。名字刻在下面，决定写在上面。"
+quotes = {
+"en": "All the testimony is here. The name is beneath. The ruling goes on top."
+}
+client = "使团书记"
+clients = {
+"en": "Envoy clerk"
+}
+replies = {
+"clan": {
+"en": "The Highland clan hung the shield in their old hall and sends thanks. The River clan has not written.",
+"zh": "高地族把盾挂回了老屋，托我带句谢。河岸族没有来信。"
+},
+"joint": {
+"en": "The shield stays with us, and the clans take turns visiting. For once they shared a table.",
+"zh": "盾留在使团，两家轮着来看。头一回，他们坐在了一张桌上。"
+}
+}

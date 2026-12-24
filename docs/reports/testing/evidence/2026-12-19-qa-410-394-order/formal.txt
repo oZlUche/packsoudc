@@ -1,0 +1,105 @@
+extends SceneTree
+const F=preload("res://tests/battle/test_effect_system.gd")
+func _initialize():
+	market()
+	for k in ["fixed","missing","mult","zero","base"]:
+		for step in 3:
+			price(k,step)
+	quit()
+func hp(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_HP))
+func stam(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_STAMINA))
+func market():
+	var meta=MetaState.new()
+	meta.warehouse=Warehouse.new(Vector2i(4,3))
+	var d=ItemDef.new()
+	d.id=&"pair"
+	d.shape=ItemShape.from_ascii(["11"])
+	var one=ItemDef.new()
+	one.id=&"one"
+	one.shape=ItemShape.from_ascii(["1"])
+	print("market empty ",Market.qty_limits(meta,MarketRules.new(),d)," next ",ItemInstance.create(d).uid)
+	print("artificial insert ",meta.warehouse.try_add(ItemInstance.create_preview(one,0,1))," limits ",Market.qty_limits(meta,MarketRules.new(),d)," still ",meta.warehouse.items().size())
+func price(k,step):
+	var cost=ResourceCost.new()
+	cost.amount=10
+	if k!="fixed":
+		cost.amount_stat=BattleStats.STAMINA_COST
+	var d=ItemDef.new()
+	d.id=&"blade"
+	d.shape=ItemShape.from_ascii(["1"])
+	d.combat=CombatProfile.new()
+	d.combat.base_stats={"max_stamina":40.0}
+	if k in ["base","zero"]:
+		d.combat.base_stats["stamina_cost"]=10 if k=="base" else 0
+	var rule=F._rule(OnSchedule.new(),F._cooldown(1),[F._damage(1)],[cost])
+	d.combat.rules.append(rule)
+	var g=GridInventory.new()
+	var a=ItemInstance.create(d)
+	var inp=CompileInput.new()
+	if k!="missing":
+		inp.item_mods[a.uid]=[F._mod(BattleStats.STAMINA_COST,20)]
+	print("valid ",d.is_valid()," ",rule.is_valid()," put ",g.try_add(a)," uid ",a.uid)
+	var spec=BattleCompiler.compile(g,inp)
+	var ctx=F._battle(spec,F._spec(100,[]),7)
+	var me=ctx.sides[0]
+	if step>=1:
+		me.shift_axis(StatAxes.STAMINA_COST,-2)
+	if step>=2:
+		var b=BuffDef.new()
+		b.id=&"numb"
+		b.decay_halve_on=BuffDef.HALVE_STAMINA_PAID
+		b.per_stack_percent=10
+		me.apply_buff(b,2,ctx.now)
+	var start=stam(me)
+	var factor=StatMath.to_float(me.item_cost_factor(a.uid))
+	var attr=me.item_stat(a.uid,BattleStats.STAMINA_COST,-1)
+	F._advance_to(ctx,1.1)
+	print(k," ",step," factor ",factor," attr_fp ",attr," paid ",start-stam(me)," hp ",hp(ctx.sides[1])," stacks ",me.stacks_of(&"numb"))
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+market empty { "room": 6, "afford": 0, "most": 0 } next 8
+WARNING: GridInventory.place: uid 1073741825 已在本容器中，应先 remove
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] place (res://core/inventory/grid_inventory.gd:412)
+         [1] try_add (res://core/inventory/grid_inventory.gd:1017)
+         [2] room_for (res://core/inventory/grid_inventory.gd:1004)
+         [3] room_for (res://core/meta/warehouse.gd:105)
+         [4] qty_limits (res://core/meta/market.gd:293)
+         [5] market (res://formal.gd:23)
+         [6] _initialize (res://formal.gd:4)
+artificial insert true limits { "room": 1, "afford": 0, "most": 0 } still 1
+valid true true put true uid 11
+fixed 0 factor 1.2 attr_fp 0 paid 12.0 hp 99.0 stacks 0
+valid true true put true uid 12
+fixed 1 factor 1.2754 attr_fp 0 paid 12.754 hp 99.0 stacks 0
+valid true true put true uid 13
+fixed 2 factor 1.2754 attr_fp 0 paid 15.3048 hp 99.0 stacks 1
+valid true true put true uid 14
+missing 0 factor 1.0 attr_fp -1 paid 10.0 hp 99.0 stacks 0
+valid true true put true uid 15
+missing 1 factor 1.0628 attr_fp -1 paid 10.0 hp 99.0 stacks 0
+valid true true put true uid 16
+missing 2 factor 1.0628 attr_fp -1 paid 12.0 hp 99.0 stacks 1
+valid true true put true uid 17
+mult 0 factor 1.2 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 18
+mult 1 factor 1.2754 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 19
+mult 2 factor 1.2754 attr_fp 0 paid 0.0 hp 99.0 stacks 1
+valid true true put true uid 20
+zero 0 factor 1.2 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 21
+zero 1 factor 1.2754 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 22
+zero 2 factor 1.2754 attr_fp 0 paid 0.0 hp 99.0 stacks 1
+valid true true put true uid 23
+base 0 factor 1.2 attr_fp 120000 paid 12.0 hp 99.0 stacks 0
+valid true true put true uid 24
+base 1 factor 1.2754 attr_fp 127536 paid 12.7536 hp 99.0 stacks 0
+valid true true put true uid 25
+base 2 factor 1.2754 attr_fp 127536 paid 15.3043 hp 99.0 stacks 1
+exit=0

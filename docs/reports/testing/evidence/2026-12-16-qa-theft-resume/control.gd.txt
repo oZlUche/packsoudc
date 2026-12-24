@@ -1,0 +1,34 @@
+extends RefCounted
+const T=preload("res://tests/run/test_p07_theft_settlement.gd")
+const A=preload("res://core/run/p07/p07_encounter_actions.gd")
+const P=preload("res://core/run/faith/p07_theft_pool.gd")
+static func ids(box):
+ if box==null:return []
+ return box.items().map(func(i):return str(i.uid)+":"+str(i.def.id))
+static func trace(f):
+ var r=f.run
+ var key=A.enemy_key(r,T._node(f))
+ var rec=r.theft_settlement.foes.get(key,{})
+ print("enemy=",key," keys=",r.theft_settlement.foes.keys()," keep=",P.settle(rec.pool).map(func(i):return i.uid) if rec else []," bag=",ids(r.board)," storage=",ids(r.storage))
+static func run_verify(t:TestCase):
+ var c=T._content()
+ for mode in ["during","auto","save","discard","discard_save"]:
+  t.begin(mode)
+  var f=T.E._begin(c)
+  T.E._arrive(f,T.E._point(f.run))
+  var item=f.steal_pick(f.steal(f.steal_view()).offer[0])
+  var uid=item.uid
+  if mode.begins_with("discard"):f.discard_loot()
+  elif mode!="during":f.take_all_loot()
+  print(mode," uid=",uid," before screen=",f.screen," bag=",ids(f.run.board)," pending=",ids(f.run.pending_loot))
+  if mode.ends_with("save"):t.check(f.save(),"explicit save")
+  t.check(f.continue_run(),"resume")
+  print("resume screen=",f.screen," bag=",ids(f.run.board)," pending=",ids(f.run.pending_loot)," tidy=",P07TheftSettlement.tidying(f.run))
+  if mode=="during":
+   t.eq(f.screen,GameFlow.Screen.LOOT,"loot page")
+  else:
+   t.check(f.run.pending_loot==null,"settled")
+   if f.run.pending_loot!=null:continue
+   T._win(f)
+   print("won=",ids(f.run.pending_loot))
+   t.check(f.run.pending_loot.get_item(uid)==null,"uid absent")

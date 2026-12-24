@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_0y4k3"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_brusj"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_0wim5"]
+
+[sub_resource type="Resource" id="Resource_4b2cm"]
+script = ExtResource("2_brusj")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_0wim5")
+id = &"grave_tender"
+display_name = "收拾的人"
+display_names = {
+"en": "Grave Tender"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"max_hp": 130
+}
+signature = Array[StringName]([&"grave_spade"])
+item_tags = Array[StringName]([&"burst", &"remedy", &"armor", &"food", &"shield"])
+signature_by_strength = {
+"1": ["club"],
+"2": ["round_shield", "longsword"]
+}
+loadout = SubResource("Resource_4b2cm")

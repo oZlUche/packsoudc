@@ -1,0 +1,26 @@
+{
+  "id": "ridge_shrine_ward",
+  "display_name": "神龛庇佑",
+  "display_names": {
+    "en": "Shrine's Shelter"
+  },
+  "description": "本局受到的雷电伤害 {modify_damage_percent|signed}%",
+  "descriptions": {
+    "en": "Lightning damage taken {modify_damage_percent|signed}% for this run"
+  },
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_before_damage",
+        "damage_type": "lightning"
+      },
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "modify_damage",
+          "percent": -25
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+--- seed9.gd.txt
++++ test_q9_search_exit.gd
+@@ -6,0 +7,34 @@
++const Baseline := preload("res://tests/run/test_p00_baseline.gd")
++static var source := ""
++
++
++static func _earn(t: TestCase) -> void:
++	t.begin("P00 · 序章 1301 续玩、装备和撤离")
++	var c := Baseline._content()
++	var f := Baseline._load(t, c, "intro", "intro")
++	t.check(f.continue_game(), "接回教程")
++	if f.run != null:
++		t.eq(f.run.run_seed, 1301, "序章种子")
++		Support.settle(f)
++		# 复用序章的逐步断言，和原套件一样直接模拟战斗，略过战前 UI。
++		f.run.events.pause_before_battle = false
++		var seen := f.seen_loot
++		f.run.events.search_shown.connect(func(_node: MapNode, session: SearchSession):
++			for item in session.haul_box.items():
++				seen[item.uid] = true)
++		Baseline.Prologue.walk_from_spawn(t, c, f.run)
++		f.resume()
++		Support.settle(f)
++		t.check(f.result != null and f.result.is_extracted(), "序章撤离")
++		t.eq(f.meta.battles_won, 3, "首战、搜索遭遇、守卫")
++		t.eq(f.meta.funds, 167, "序章资金")
++		t.eq(f.meta.score, 1017, "序章分数")
++		f.run.dispose()
++	if f.meta.funds != 167:
++		return
++	f.skip_prologue()
++	source = FileAccess.get_file_as_string(f.meta_path)
++	print("Q9 source intro 1301 funds=",f.meta.funds," history=",f.meta.history.size()," sha256=",source.sha256_text())
++	Support.cleanup(Baseline.SLOT)
++
++
+@@ -16,0 +51,4 @@
++	_earn(t)
++	if source.is_empty():
++		t.uncovered("无可用前态")
++		return
+@@ -302,0 +341,6 @@
++	if AtomicFile.write(paths.meta,source) != OK:
++		return {"why":"copy failed"}
++	var copied := FileAccess.get_file_as_string(paths.meta)
++	print("Q9 before load ", prefix, " sha256=",copied.sha256_text())
++	if copied != source:
++		return _open_fail(game,prefix,"copy differed")
+@@ -307,6 +351,3 @@
+-	Support.pass_tutorials(f)
+-	if c.chapter.requires_unlock != &"":
+-		f.meta.grant_unlock(c.chapter.requires_unlock)
+-	var coach_id: StringName = c.chapter.coach_for(&"map")
+-	if coach_id != &"" and not f.meta.coach_seen.has(String(coach_id)):
+-		f.meta.coach_seen.append(String(coach_id))
++	print("Q9 copy ",prefix," funds=",f.meta.funds," history=",f.meta.history.size()," sha256=",FileAccess.get_file_as_string(paths.meta).sha256_text())
++	if f.meta.funds < 50:
++		return _open_fail(game,prefix,"balance")
+@@ -340 +381 @@
+-	setup.call("set_carry_funds", setup.call("cash_cap"))
++	setup.call("set_carry_funds", 50)
+@@ -353,0 +395 @@
++	print("Q9 depart funds=",f.meta.funds," wallet=",f.run.wallet.balance," seed=",f.run.run_seed)
+@@ -443,0 +486 @@
++	print("Q9 before search ",_event_text(game,f)," vitality=", f.run.to_dict().get("vitality"))
+@@ -500,0 +544 @@
++	print("Q9 before search ",_event_text(game,f)," vitality=", f.run.to_dict().get("vitality"))
+@@ -551 +595 @@
+-	var pre_screen_texts: Array[String] = _collect_screen_texts(game)
++	var pre_screen_texts: Array[String] = _collect_screen_texts(game.call("overlay"))
+@@ -605,0 +650 @@
++		print("Q9 before search ",_event_text(game,f)," vitality=", f.run.to_dict().get("vitality"))
+@@ -798 +843,12 @@
+-	var result_texts: Array[String] = _collect_screen_texts(game)
++	var result_texts: Array[String] = _collect_screen_texts(game.call("base"))
++	var settled: Variant = game.call("base")
++	settled.to_step(2)
++	var stored: Dictionary = settled.store_all()
++	print("Q9 stored ", branch, " ",stored," funds=",meta.funds, " rows=",picked_rows)
++	var disk := MetaSave.read(f.items, f.meta_path, f.meta_rules, f.tech_defs)
++	if disk.funds != meta.funds or disk.funds != (317 if branch == "control" else 267):
++		return _fail_branch(game,prefix,"violation","funds mismatch")
++	for row in picked_rows:
++		var item := disk.warehouse.get_item(row.new_uid)
++		if item == null or String(item.def.id) != row.def or _identity_count(_meta_items(disk),item) != 1:
++			return _fail_branch(game,prefix,"violation","warehouse mismatch")
+@@ -815 +871 @@
+-		"search_new_board_count": second_new_board_count, "second_picked_rows": picked_rows,
++		"search_new_board_count": second_new_board_count, "all_picked": picked_rows, "second_picked_rows": picked_rows.slice(1),
+@@ -907 +963,4 @@
+-	return _drain_to_map(f)
++	var ok := _drain_to_map(f)
++	if ok:
++		print("Q9 step ",to_id," total=",f.run.travel.clock.total," paid=",f.run.travel.paid_steps," remaining=",CountdownModule.of(f.run).left()," wallet=",f.run.wallet.balance)
++	return ok

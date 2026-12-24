@@ -9,18 +9,18 @@ display_name = "托付"
 display_names = {
 "en": "Entrusting"
 }
-category = &"map"
-order = 4
+group = &"map_way"
+order = 5
 text = "在免费撤离点选择【撤离】，再点【托付】。把要送回仓库的道具拖进格子，或双击棋盘上的道具。包不能托付。交出前，双击格子里的道具还能取回。
 
 {b}关上托付区或离开，就不能取回已交出的道具。{/b} 即使战败，它们也会送回仓库，并在结算时单独列出。
 
 一局共用一块托付区。有空格时，可在仍开放的免费撤离点继续托付。升级【接应队的背囊】能增加空间。收费撤离点不提供托付。"
 texts = {
-"en": "At a free exit, select Extract, then Entrust. Drag items into the grid or double-click them on the Board. Bags can't be entrusted. Double-click an item in the grid to take it back before handing it over.
+"en": "At a free extraction point, select Extract, then Entrust. Drag items into the grid or double-click them on the Board. Bags can't be entrusted. Double-click an item in the grid to take it back before handing it over.
 
 {b}Closing the grid or leaving makes the handover final.{/b} Even if you lose, entrusted items reach your Warehouse and appear separately in Results.
 
-All free exits share one grid per run. Use any open free exit to fill spare cells. Upgrade Rescue Team's Pack for more room. Paid exits don't accept items."
+All free extraction points share one grid per run. Use any open one to fill spare cells. Upgrade Rescue Team's Pack for more room. Paid extraction points don't accept items."
 }
 related = Array[String](["extraction_and_defeat", "quick_place", "tech_tree"])

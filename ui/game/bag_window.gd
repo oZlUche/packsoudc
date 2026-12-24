@@ -19,7 +19,7 @@ const DEFAULTS := {
 }
 const DESIGN := Vector2(1600, 1000)
 ## 218 补充一（217 批三）：背包窗教程能指的地方（[method control_rect]）
-const COACH_TARGETS: Array[StringName] = [&"board", &"strip_stamina", &"strip_dps", &"strip_load", &"character_card"]
+const COACH_TARGETS: Array[StringName] = [&"board", &"strip_stamina", &"strip_dps", &"strip_load", &"strips", &"character_card"]
 
 ## 窗里那块背包面板
 var panel: InventoryPanelScript = null
@@ -38,6 +38,7 @@ var views: HBoxContainer = null
 var _view_btns: Dictionary = {}
 var _tools_open := false
 var _trial_button: Button
+var _god_keys: Array[StoneChip] = []
 ## 381：页签离棋盘框左边多远、压进框上沿多少
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
@@ -55,6 +56,9 @@ var demo_flow: GameFlow = null
 ## P04「试试留空」重看入口（构筑小样新局才有）
 var demo_button: StoneChip = null
 var _canvas: Control
+## COLLECTOR-07 收藏家的展柜那几行，摆在右栏角色卡下面（别的角色 null）
+var exhibit: VBoxContainer = null
+const EXHIBIT_W := 440.0
 var _font: Font = null
 var _spec: Dictionary = {}
 ## 窗口唯一的纸面底图
@@ -130,6 +134,9 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		panel.strip.use_player_row()
 	panel.hold_nine()     # 255 补充一：棋盘坐进九格宽的位子，窗不随棋盘宽窄变
 	_canvas.add_child(panel)
+	exhibit = panel.detach_exhibit(EXHIBIT_W)
+	if exhibit != null:
+		_canvas.add_child(exhibit)
 
 	var ch := run.character
 	nameplate = Nameplate.new().setup(Names.of(ch) if ch != null else UiText.t("battle.me"), "", Nameplate.character_face(ch.id) if ch != null else null,
@@ -147,6 +154,9 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_canvas.add_child(card)
 	card.refresh(run)
 	run.board.changed.connect(card.refresh.bind(run))     # 局外 / 一局里的加成跟包无关，但开着窗时便宜地跟一下
+	if panel.guard_note != null:     # P07-L1-20：协防那一行挪到人物卡下面（棋盘下的数值栏已经贴着窗底）
+		panel.guard_note.get_parent().remove_child(panel.guard_note)
+		_canvas.add_child(panel.guard_note)
 	if run.difficulty != null and run.difficulty.level > 0:
 		body_board = BodyPanel.new().setup(font)
 		_canvas.add_child(body_board)
@@ -165,15 +175,26 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 			_refresh_favor(run))
 
 	_build_views()
-	_trial_button = StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
-	_trial_button.toggle_mode = false
-	_trial_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
-	views.add_child(_trial_button)
+	if run.progress_on(Mod09Keys.TRIAL):     # MOD-10：试算关 = 不给试算台，直接在真背包上摆
+		_trial_button = StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
+		_trial_button.name = "TrialChip"
+		_trial_button.toggle_mode = false
+		_trial_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		views.add_child(_trial_button)
+	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
+		for id in ["AA", "ABA"]:
+			views.add_child(_star_key(run, id, StarLines.name_of(id)))
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
 		demo_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 		views.add_child(demo_button)
+	if demo_flow != null and demo_flow.book_open():     # BOOK-01
+		book_chip = StoneChip.make(UiText.t("book.title"), _toggle_book.bind(run)) as StoneChip
+		book_chip.name = "BookChip"
+		book_chip.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		views.add_child(book_chip)
+		panel.board_view.follow_drag(panel._drag)
 	_refresh_views(run)
 	run.board.changed.connect(_refresh_views.bind(run))
 	visibility_changed.connect(func():
@@ -189,6 +210,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_canvas.add_child(b)
 
 	panel.board_view.resized.connect(_layout)
+	card.resized.connect(_layout)
 	resized.connect(_clamp)
 	if not is_inside_tree():
 		tree_entered.connect(_layout, CONNECT_ONE_SHOT)
@@ -230,6 +252,13 @@ func control_rect(id: StringName) -> Rect2:
 		return panel.board_view.get_global_rect() if panel.board_view.is_visible_in_tree() else Rect2()
 	if id == &"character_card":
 		return card.get_global_rect() if card != null and card.is_visible_in_tree() else Rect2()
+	if id == &"strips":     # FIRST-HOUR-01：一步讲三枚签，就框三枚
+		var all := Rect2()
+		for one: StringName in [&"strip_stamina", &"strip_dps", &"strip_load"]:
+			var r := control_rect(one)
+			if r.size != Vector2.ZERO:
+				all = r if all.size == Vector2.ZERO else all.merge(r)
+		return all
 	var kind := StringName(String(id).trim_prefix("strip_"))
 	var strip: StatsStrip = panel.strip
 	if not COACH_TARGETS.has(id) or strip == null or not strip.is_visible_in_tree() or not strip.shown().has(kind):
@@ -339,6 +368,26 @@ func board_cells_at() -> Vector2:
 	return _vec(_spec["board_cells_topleft_rel_window"])
 
 
+## P07-L1-21：右栏人物卡上盖一块说明（拖军功牌时的那几行，平时藏着）
+var _held_note: Control = null
+
+
+func hold_note(c: Control) -> void:
+	_held_note = c
+	_canvas.add_child(c)
+	_layout()
+
+
+## MAP07-A：船身切换摆在棋盘框上沿的右头，和查看方式同一排
+var _hull_keys: Control = null
+
+
+func hold_hull(c: Control) -> void:
+	_hull_keys = c
+	_canvas.add_child(c)
+	_layout()
+
+
 func _layout() -> void:
 	if panel == null:
 		return
@@ -377,18 +426,30 @@ func _layout() -> void:
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
 	card.position = Vector2(col_x + inset, nameplate.position.y + want_plate.y * zoom + CARD_GAP)
+	if panel.guard_note != null and panel.guard_note.get_parent() == _canvas:
+		panel.guard_note.position = card.position + Vector2(0.0, card.get_combined_minimum_size().y * card.scale.y + CARD_GAP)
+	if _held_note != null and is_instance_valid(_held_note):
+		_held_note.position = card.position     # 拖着时盖在人物卡上（卡下面没地方放几行）
 	var right_x := col_x + float(col.get("width", 272)) + _info_extra()
 	if body_board != null:
 		var compact_x := col_x + (272.0 + _info_extra() + body_width() - body_board.frame.size.x) * 0.5
 		body_board.position = Vector2(right_x + BODY_GAP if sidebar == Sidebar.BOTH else compact_x, 79)
 		body_board.size = body_board.custom_minimum_size
 		right_x += body_width()
+	if exhibit != null:
+		var under := card.position.y + card.get_combined_minimum_size().y
+		if body_board != null:
+			under = maxf(under, body_board.position.y + body_board.size.y)
+		exhibit.position = Vector2(col_x, under + CARD_GAP)
 	if favor != null:
 		favor.position = Vector2(right_x + FAVOR_GAP, float(plate.get("y", 78)))
 		favor.size = Vector2(FavorPanel.W, maxf(favor.custom_minimum_size.y, want.y - favor.position.y - 30.0))
 	if views != null:
 		views.reset_size()
 		views.position = Vector2(frame.position.x + VIEWS_INSET, frame.position.y - views.size.y + VIEWS_OVERLAP)
+	if _hull_keys != null:
+		_hull_keys.reset_size()
+		_hull_keys.position = Vector2(frame.position.x + frame.size.x - VIEWS_INSET - _hull_keys.size.x, frame.position.y - _hull_keys.size.y + VIEWS_OVERLAP)
 	var ms: Dictionary = _spec["minimize"]
 	var at: Array = ms.get("topleft_rel_window", [918, 13])
 	close_button.position = _vec(at) + Vector2(want.x - _vec(_spec["window_size"]).x, 0.0)     # 贴着窗右上（含神恩栏）
@@ -426,6 +487,8 @@ func _sync_tools() -> void:
 	views.reset_size()
 
 
+
+## §6：三种查看方式（一排小签，同一时间按下一个）。切换只改棋盘怎么画
 func _build_views() -> void:
 	views = HBoxContainer.new()
 	views.name = "Views"
@@ -443,19 +506,80 @@ func _build_views() -> void:
 	set_view(InventoryView.VIEW_NORMAL)
 
 
+## BOOK-01 摆法册：局内点一页只看影子，自己照着摆；影子开着再点一下收起
+var book_chip: StoneChip = null
+var book_sheet: LayoutBookSheet = null
+
+
+func _toggle_book(run: RunState) -> void:
+	var view := panel.board_view
+	if book_sheet != null:
+		return
+	if not view.ghost_rows.is_empty():
+		view.show_ghosts([], demo_flow.items)
+		return
+	book_sheet = LayoutBookSheet.open(get_parent() as Control, demo_flow, run.board, run.character, UiText.t("book.look"))
+	book_sheet.chosen.connect(func(rows: Array) -> void: view.show_ghosts(rows, demo_flow.items))
+	book_sheet.closed.connect(func() -> void:
+		book_sheet = null
+		(func() -> void: book_chip.set_pressed_no_signal(not view.ghost_rows.is_empty())).call_deferred())
+
+
 ## §6：切到 [param mode]（[constant InventoryView.VIEW_NORMAL] 等）
 func set_view(mode: StringName) -> void:
 	if panel == null or panel.board_view == null:
 		return
 	panel.board_view.view_mode = mode
+	if panel.hull_view != null:
+		panel.hull_view.refresh()     # MAP07-A：滑过以后的那层跟着换查看方式
 	for m in _view_btns:
 		(_view_btns[m] as Button).set_pressed_no_signal(m == mode)
 	_tools_open = false
 	_sync_tools()
 
 
+## 星轨线路的开关：跟查看方式那排签同一副样子，按下 = 开着
+func _star_key(run: RunState, id: String, text: String) -> StoneChip:
+	var chip := StoneChip.make(text, _flip_star.bind(run, id)) as StoneChip
+	chip.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+	chip.set_pressed_no_signal(not run.star_core.disabled.has(id))
+	return chip
+
+
+func _flip_star(run: RunState, id: String) -> void:
+	run.star_core.set_enabled(id, run.star_core.disabled.has(id))
+
+
+## ASTRO-GOD-01：摆出了渎神的次序才有一个开关，关掉就用回普通星轨
+func _refresh_gods(run: RunState) -> void:
+	for old in _god_keys:
+		views.remove_child(old)
+		old.queue_free()
+	_god_keys.clear()
+	for id in StarLinesFill.laid_out(run):     # STAR-LINES-01：摆成了哪条才出哪条的开关
+		if run.star_core.borrowed_uid > 0 and id in ["AA", "ABA"]:
+			continue
+		var line := _star_key(run, id, StarLines.name_of(id))
+		line.name = "Star" + id
+		line.tooltip_text = StarRoad.tip(run, id)
+		views.add_child(line)
+		_god_keys.append(line)
+	for row in StarGods.laid_out(run):
+		var order := String(row[0])
+		if _god_keys.any(func(k: StoneChip) -> bool: return k.name == "God" + order):
+			continue
+		var chip := _star_key(run, order, StarGods.god_name(run, order))
+		chip.name = "God" + order
+		views.add_child(chip)
+		_god_keys.append(chip)
+
+
 ## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
 func _refresh_views(run: RunState) -> void:
+	_refresh_gods(run)
+	if demo_flow != null and is_visible_in_tree() and FirstMetNote.due(demo_flow, StarHint.FORMED):     # STAR-READ-01
+		FirstMetNote.offer(get_parent() as Control, demo_flow, FirstMetNote.board_things(demo_flow, run.board, panel.board_view, false).filter(
+			func(x: Array) -> bool: return x[0] == StarHint.FORMED))
 	var b: Button = _view_btns.get(InventoryView.VIEW_EROSION)
 	if b == null:
 		return
@@ -510,6 +634,8 @@ func _open_demo(run: RunState) -> void:
 
 
 func _open_trial(run: RunState) -> void:
+	if not run.progress_on(Mod09Keys.TRIAL):
+		return
 	_tools_open = false
 	_sync_tools()
 	if panel.drag_layer().is_dragging() or run.is_over() or run.events.current_shop != null:

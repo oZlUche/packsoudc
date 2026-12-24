@@ -30,7 +30,7 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 			out.append(PassiveNote.make(StringName("faith:" + String(faith.id)), UiText.t("log.faith_line") % Names.of(faith), 1, [], "\n".join(lines)))
 	# --- 套装：层数 = 激活的档位数 ---
 	var tracker := run.tracker
-	if tracker != null:
+	if tracker != null and run.item_on(Mod08ItemKeys.SETS):     # MOD-10：与 compile_player 同一许可，关套装不上增益条（计件照旧）
 		for set_id in tracker.tracked_ids():
 			var tiers := tracker.active_tiers(set_id)
 			if tiers.is_empty():
@@ -110,8 +110,11 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 		for n in input.notes:
 			if n is PassiveNote:
 				out.append(n as PassiveNote)
+	out.append_array(RoleRun.of(run).battle_notes(run))     # 478
 	# --- 129：负重减益（层数 = 级数）。说清楚为什么出手慢了、耐力少了 ---
-	var enc_level := run.encumbrance_level()
+	var enc_level := run.battle_load_level()
+	if run.encumbrance != null and enc_level < run.encumbrance_level():     # STAR-LINES-02
+		out.append(PassiveNote.make(&"star:ABDCA", StarLines.name_of(StarRoad.BALLAST), 1, [], UiText.t("star.ballast_now") % run.encumbrance.name_of(enc_level)))
 	if run.encumbrance != null and enc_level > 0:
 		out.append(PassiveNote.make(&"encumbrance", UiText.t("log.load_passive") % run.encumbrance.name_of(enc_level), enc_level, [],
 			UiText.t("log.load_passive_desc") % [run.carry_weight(), run.carry_capacity(), run.encumbrance.effect_text(enc_level)]))

@@ -1,0 +1,68 @@
+{
+  "id": "event_clock_ledger",
+  "title": "迟到登记簿",
+  "titles": {
+    "en": "The Late Book"
+  },
+  "text": "摊开的那一页写满了名字，理由一栏全是「路上」。最后一行空着，笔还蘸着墨。",
+  "texts": {
+    "en": "The open page is full of names. Under “reason”, every line says “on the way”. The last line is blank, and the pen is still wet."
+  },
+  "options": [
+    {
+      "label": "签上自己的名字（倒计时 −{pass_time_actions}，+{change_money_amount}）",
+      "labels": {
+        "en": "Sign your name (Countdown −{pass_time_actions}, +{change_money_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "change_money",
+          "amount": 45
+        },
+        {
+          "type": "say",
+          "text": "翻过这一页，下一页里夹着钱。",
+          "texts": {
+            "en": "You turn the page. There is money tucked behind it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "撕走空白页（{item:linen_bolt} ×{give_item_count}，+{change_money_amount}，下一场敌人先有二十点护甲）",
+      "labels": {
+        "en": "Tear out the blank page ({item:linen_bolt} ×{give_item_count}, +{change_money_amount}; the next enemy starts with twenty Armor)"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "linen_bolt"
+        },
+        {
+          "type": "change_money",
+          "amount": 15
+        },
+        {
+          "type": "grant_map_buff",
+          "buff": "late_book"
+        },
+        {
+          "type": "say",
+          "text": "封皮底下垫着一卷布。撕纸的声音传得很远。",
+          "texts": {
+            "en": "A roll of cloth pads the cover. The sound of tearing carries a long way."
+          }
+        }
+      ]
+    },
+    {
+      "label": "合上",
+      "labels": {
+        "en": "Close it"
+      }
+    }
+  ]
+}

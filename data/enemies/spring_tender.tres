@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_jynpv"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_452a7"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_ue1ax"]
+
+[sub_resource type="Resource" id="Resource_7k2ae"]
+script = ExtResource("1_jynpv")
+id = &"shielded"
+strength = Vector2i(3, 3)
+items = Array[StringName]([&"round_shield"])
+note = "最高一档多带一面圆盾：拖得久，上得满弦"
+
+[sub_resource type="Resource" id="Resource_cdab6"]
+script = ExtResource("2_452a7")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_ue1ax")
+id = &"spring_tender"
+display_name = "上弦匠"
+display_names = {
+"en": "Spring Tender"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1,
+"max_hp": 130
+}
+signature = Array[StringName]([&"spring_wrench"])
+item_tags = Array[StringName]([&"clockwork", &"component", &"remedy", &"armor", &"shield"])
+signature_by_strength = {
+"2": ["pendulum_blade"]
+}
+loadout = SubResource("Resource_cdab6")
+builds = Array[ExtResource("1_jynpv")]([SubResource("Resource_7k2ae")])
+trick = &"spring_wind"

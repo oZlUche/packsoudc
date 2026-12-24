@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_okpxg"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_2li7u"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/take_side.gd" id="3_drswr"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_vkwqu"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_egvl6"]
+
+[sub_resource type="Resource" id="Resource_e81dv"]
+script = ExtResource("3_drswr")
+faction = &"growers"
+against = &"hunters"
+
+[sub_resource type="Resource" id="Resource_uw1fg"]
+script = ExtResource("1_okpxg")
+label = "地该种。（垦户社声望 +{take_side_gain}，猎盟声望 −{take_side_lose}）"
+labels = {
+"en": "Land is for planting. (Standing: Growers +{take_side_gain}, League −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_2li7u")]([SubResource("Resource_e81dv")])
+
+[sub_resource type="Resource" id="Resource_epqo3"]
+script = ExtResource("3_drswr")
+faction = &"hunters"
+against = &"growers"
+
+[sub_resource type="Resource" id="Resource_5sair"]
+script = ExtResource("1_okpxg")
+label = "给它们留着。（猎盟声望 +{take_side_gain}，垦户社声望 −{take_side_lose}）"
+labels = {
+"en": "Leave it to them. (Standing: League +{take_side_gain}, Growers −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_2li7u")]([SubResource("Resource_epqo3")])
+
+[sub_resource type="Resource" id="Resource_8ifjk"]
+script = ExtResource("1_okpxg")
+label = "走开。"
+labels = {
+"en": "Walk away."
+}
+
+[resource]
+script = ExtResource("5_egvl6")
+id = &"event_side_grove"
+title = "这片林子"
+titles = {
+"en": "This Stretch of Woods"
+}
+text = "垦户社的人量好了地，猎盟的人蹲在地头不走。「这一片下崽子的时候，谁也不许进。」"
+texts = {
+"en": "The Growers have finished measuring the land. The League hunters are crouched at the edge of it and will not leave. “When they are having their young here, nobody goes in.”"
+}
+options = Array[ExtResource("1_okpxg")]([SubResource("Resource_uw1fg"), SubResource("Resource_5sair"), SubResource("Resource_8ifjk")])

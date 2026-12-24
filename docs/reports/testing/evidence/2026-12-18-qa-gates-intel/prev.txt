@@ -1,0 +1,873 @@
+===== v2270/q266.gd
+extends SceneTree
+class Watch extends GameFlow:
+	func save_meta()->bool:
+		var ok=super.save_meta()
+		print("save_meta=",ok," source=",get_stack().slice(0,3).map(func(x):return x.function))
+		return ok
+var db=ItemDatabase.new()
+var rules=GameFlow.load_meta_rules()
+func _initialize():call_deferred("probe")
+func obj(m,id,n):
+	var it=ItemInstance.create(db.get_def(id))
+	it.uid=m.allocate_uid()
+	if n>1:it.state[ItemInstance.STACK_KEY]=n
+	return it
+func state(m):
+	var a=[]
+	for g in m.warehouse.pages:
+		for it in g.items():a.append([it.uid,it.def.id,it.stack_count()])
+	return [m.funds,a,m.tickets,m.flag(Pantheon.MIGRATED),m.flag(Pantheon.TEMPLES_MIGRATED),m.migration_log.size()]
+func disk(p,label):
+	var out=[]
+	for path in [p,p+".prev",p+".tmp"]:
+		var valid=false
+		var h="dir" if DirAccess.dir_exists_absolute(path) else "-"
+		if FileAccess.file_exists(path):
+			h=FileAccess.get_sha256(path)
+			valid=MetaSave.from_text(FileAccess.get_file_as_string(path),db,rules)!=null
+		out.append([h,valid])
+	print(label," ",out)
+func probe():
+	db.load_dir()
+	var turn=int(OS.get_cmdline_user_args()[0])
+	for mode in ["bad","good","blocked"]:
+		for flags in [0,1,2,3]:
+			var f=Watch.new(db)
+			f.meta_rules=rules
+			f.slots=SaveSlots.new("user://test266"+mode+str(flags))
+			f.slots.ensure_dir(1)
+			var p=f.slots.meta_path(1)
+			if turn==0:
+				var m=MetaState.new(rules)
+				m.funds=999
+				m.warehouse.try_add(obj(m,&"knife",1),true)
+				m.warehouse.try_add(obj(m,&"ticket_standard",3),true)
+				m.add_ticket(&"ticket_standard",1)
+				if flags&1:m.set_flag(Pantheon.MIGRATED)
+				if flags&2:m.set_flag(Pantheon.TEMPLES_MIGRATED)
+				if MetaSave.write(m,p if mode=="good" else p+".prev")!=OK:quit(5);return
+				if mode!="good":
+					var bad=FileAccess.open(p,FileAccess.WRITE)
+					bad.store_string("null")
+					bad.close()
+				if mode=="blocked":DirAccess.make_dir_absolute(ProjectSettings.globalize_path(p+".tmp"))
+			var report=SaveReport.new()
+			var check=MetaSave.read(db,p,rules,[],report)
+			print("case=",mode,flags," turn=",turn," prev_used=",report.prev_used," readable=",check!=null)
+			disk(p,"before")
+			f.use_slot(1)
+			print("live=",state(f.meta)," writable=",f.writable())
+			disk(p,"after")
+			if turn==0:
+				f.to_main_menu()
+				disk(p,"menu")
+				if mode=="blocked":DirAccess.remove_absolute(ProjectSettings.globalize_path(p+".tmp"))
+				if mode=="blocked":
+					print("retry=",f.save_meta()," guard=",f.prev_guard)
+					disk(p,"retry")
+	quit()
+===== prevtest0.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266bad0/1/meta.json 读不出来，用了上一份 user://test266bad0/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=bad0 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266bad0/1/meta.json 读不出来，用了上一份 user://test266bad0/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+save_meta=true source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266bad1/1/meta.json 读不出来，用了上一份 user://test266bad1/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=bad1 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266bad1/1/meta.json 读不出来，用了上一份 user://test266bad1/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+save_meta=true source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266bad2/1/meta.json 读不出来，用了上一份 user://test266bad2/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=bad2 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266bad2/1/meta.json 读不出来，用了上一份 user://test266bad2/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+save_meta=true source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266bad3/1/meta.json 读不出来，用了上一份 user://test266bad3/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=bad3 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266bad3/1/meta.json 读不出来，用了上一份 user://test266bad3/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:60)
+after [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+case=good0 turn=0 prev_used=false readable=true
+before [["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false], ["-", false]]
+save_meta=true source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=good1 turn=0 prev_used=false readable=true
+before [["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false], ["-", false]]
+save_meta=true source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=good2 turn=0 prev_used=false readable=true
+before [["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false], ["-", false]]
+save_meta=true source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+case=good3 turn=0 prev_used=false readable=true
+before [["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false], ["-", false]]
+save_meta=true source=["save_meta", "to_main_menu", "probe"]
+menu [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266blocked0/1/meta.json 读不出来，用了上一份 user://test266blocked0/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=blocked0 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["dir", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266blocked0/1/meta.json 读不出来，用了上一份 user://test266blocked0/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+save_meta=false source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:60)
+after [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["dir", false]]
+save_meta=false source=["save_meta", "to_main_menu", "probe"]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:63)
+menu [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["dir", false]]
+save_meta=true source=["save_meta", "probe"]
+retry=true guard=false
+retry [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266blocked1/1/meta.json 读不出来，用了上一份 user://test266blocked1/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=blocked1 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["dir", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266blocked1/1/meta.json 读不出来，用了上一份 user://test266blocked1/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+save_meta=false source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:60)
+after [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["dir", false]]
+save_meta=false source=["save_meta", "to_main_menu", "probe"]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:63)
+menu [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["dir", false]]
+save_meta=true source=["save_meta", "probe"]
+retry=true guard=false
+retry [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266blocked2/1/meta.json 读不出来，用了上一份 user://test266blocked2/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=blocked2 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["dir", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266blocked2/1/meta.json 读不出来，用了上一份 user://test266blocked2/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+save_meta=false source=["save_meta", "_migrate_pantheon", "use_slot"]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:60)
+after [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["dir", false]]
+save_meta=false source=["save_meta", "to_main_menu", "probe"]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:63)
+menu [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["dir", false]]
+save_meta=true source=["save_meta", "probe"]
+retry=true guard=false
+retry [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] probe (res://q266.gd:55)
+WARNING: MetaSave: user://test266blocked3/1/meta.json 读不出来，用了上一份 user://test266blocked3/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] probe (res://q266.gd:55)
+case=blocked3 turn=0 prev_used=true readable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:57)
+before [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["dir", false]]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] probe (res://q266.gd:58)
+WARNING: MetaSave: user://test266blocked3/1/meta.json 读不出来，用了上一份 user://test266blocked3/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] probe (res://q266.gd:58)
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:60)
+after [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["dir", false]]
+save_meta=false source=["save_meta", "to_main_menu", "probe"]
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] disk (res://q266.gd:27)
+         [2] probe (res://q266.gd:63)
+menu [["74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b", false], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["dir", false]]
+save_meta=true source=["save_meta", "probe"]
+retry=true guard=false
+retry [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+exit=0
+===== prevtest1.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+case=bad0 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=bad1 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=bad2 turn=1 prev_used=false readable=true
+before [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+case=bad3 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+case=good0 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=good1 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=good2 turn=1 prev_used=false readable=true
+before [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+case=good3 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+case=blocked0 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+case=blocked1 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+case=blocked2 turn=1 prev_used=false readable=true
+before [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+case=blocked3 turn=1 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+exit=0
+===== prevtest2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+case=bad0 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=bad1 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=bad2 turn=2 prev_used=false readable=true
+before [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+case=bad3 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+case=good0 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=good1 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["-", false]]
+case=good2 turn=2 prev_used=false readable=true
+before [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["-", false]]
+case=good3 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+case=blocked0 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["20e91d023d0c40d74f44ea8e6621207543263973541d03621216429ecc7993df", true], ["-", false]]
+case=blocked1 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["337a31ec61d1c79ee87d6cca08d114b517d83613da269466cbf9da19aa3d70a3", true], ["-", false]]
+case=blocked2 turn=2 prev_used=false readable=true
+before [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["fa72319060784aa25a2e46c7ccaf8d3c8cb1625aa20263cf835201eb6732a324", true], ["d0550b794aa49547ffc6c28858cf08e32c4f788229c35d8b81ca2e8a59e46797", true], ["-", false]]
+case=blocked3 turn=2 prev_used=false readable=true
+before [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+live=[999, [[1, &"knife", 1]], { "ticket_standard": 4 }, 1, 1, 0] writable=true
+after [["2b2e68fa4c58df56df1cabfad6be25738ac7f5251919e5e85d07583ebc740751", true], ["24fc1bca5dde8b963ff7779450a881ac868ce2afd7810b96eedbf02ad1b6d7a6", true], ["-", false]]
+exit=0
+===== suite2270.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_mod10_prev_guard」的套件：1 个
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_bad0/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_bad0/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_bad1/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_bad1/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_bad2/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_bad2/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_bad3/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_bad3/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] _readable (res://tests/run/test_qa_mod10_prev_guard.gd:40)
+         [2] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:111)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked0/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked0/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked0/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked0/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked1/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked1/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked1/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked1/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked2/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked2/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked2/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked2/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked3/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked3/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:103)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_blocked3/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_blocked3/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_matrix (res://tests/run/test_qa_mod10_prev_guard.gd:130)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_slot_isolation (res://tests/run/test_qa_mod10_prev_guard.gd:154)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_slots/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_slots/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_slot_isolation (res://tests/run/test_qa_mod10_prev_guard.gd:154)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] read (res://core/meta/meta_save.gd:52)
+         [2] open (res://core/settings/save_slots.gd:123)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_slot_isolation (res://tests/run/test_qa_mod10_prev_guard.gd:162)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://qa_mod10_prev_guard_slots/1/meta.json 读不出来，用了上一份 user://qa_mod10_prev_guard_slots/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:61)
+         [1] open (res://core/settings/save_slots.gd:123)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] run_slot_isolation (res://tests/run/test_qa_mod10_prev_guard.gd:162)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'three'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] verified (res://core/meta/meta_save.gd:36)
+       [1] run_atomic (res://tests/run/test_qa_mod10_prev_guard.gd:180)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  998.8 ms  165 项  res://tests/run/test_qa_mod10_prev_guard.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  165 项断言，1 个套件，耗时 1486 ms
+======================================================
+exit=0

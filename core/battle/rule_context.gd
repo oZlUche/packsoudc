@@ -5,6 +5,10 @@
 class_name RuleContext
 extends RefCounted
 
+var paid_positive := false
+## 478：只给这一次出手的独立伤害加成（[method DamageAmp.swing]）
+var amps: Array[DamageAmp] = []
+
 var battle: BattleContext
 var owner: CombatantRuntime
 var runtime: RuleRuntime
@@ -19,7 +23,16 @@ var parent: int = -1
 var root: int = -1
 var fire_seq: int = -1
 ## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
+var drive_mult := 1.0
+## UNIQUE-02【迟到扣】：这一下是攒着打出来的，道具自己的伤害 ×几
+var clasp_mult := 1.0
+## HULK-BOSS-03 泡过水的谱子：这一下耐力不够，减半付、减半打（[method RuleBreakers.thins]）
+var thin := false
+## STAR-LINES-01：星轨【接力】追加的这一下，道具自己的伤害 ×几
+var main_mult := 1.0
 var call_done: bool = false
+## WEAPON-01：这一次的伤害打中了没有。写在伤害后面的效果据此决定跟不跟
+var landed := false
 
 
 static func create(p_battle: BattleContext, p_owner: CombatantRuntime, p_rt: RuleRuntime) -> RuleContext:
@@ -47,7 +60,22 @@ func event_on(p_event: BattleEvent, on_self: bool) -> bool:
 ## 取属性值。规则来自物品时按该物品的粒度取（伤害、冷却、消耗都属于单件物品）；
 ## 规则来自 buff 或套装时 uid 是 0、不是任何物品，[method CombatantRuntime.item_stat] 自己退回单位级
 func item_stat(key: StringName, fallback: int = 0) -> int:
-	return owner.item_stat(runtime.source_uid, key, fallback)
+	var value := owner.item_stat(runtime.source_uid, key, fallback)
+	if kind == RuleEngine.KIND_CALL and key == BattleStats.DAMAGE and value > 0:
+		var hit := value * drive_mult
+		return roundi(owner.role.call_damage(self, hit) if owner.role != null else hit)     # 478
+	if thin and key == BattleStats.DAMAGE and value > 0:
+		value = roundi(value * RuleBreakers.THIN_PCT / 100.0)
+	if clasp_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * clasp_mult)
+	if main_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * main_mult)
+	return value
+
+
+## RUINS-BOSS-03：这条规则给出的 [param value]（定点）按来源道具被压低几成；邻居挂过来的规则认给它的那件
+func dull(value: int) -> int:
+	return owner.dull(runtime.giver if runtime.giver != 0 else runtime.source_uid, value)
 
 
 ## 117：取随机数并记进内部日志（[method BattleContext.roll]）。战斗里的掷骰都走它

@@ -11,6 +11,8 @@ extends RefCounted
 ## [b]实际变化量可能小于请求量[/b]（打到 0 封顶、超上限截断）——
 ## 「受到 50 伤害」和「实际掉了 12 点血」是两回事，监听者关心的通常是后者。
 signal changed(key: StringName, delta: int, reason: StringName)
+## 只有上限变了、当前值没跟着变（上限降但没压到当前值以下）时发出。只给回放刷新分母用，规则不听
+signal max_changed(key: StringName)
 
 var _current: Dictionary = {}  # StringName -> int
 var _max: Dictionary = {}      # StringName -> int
@@ -22,6 +24,8 @@ var _max: Dictionary = {}      # StringName -> int
 var _regen_at: Dictionary = {}  # StringName -> int
 ## 388 丰饶：治疗 / 回复溢出（已经满了还要加的那部分），累计定点值；StringName -> int
 var overflow: Dictionary = {}
+## UNIQUE-02【借命灯】：停在原处的资源（键 → true）：加减都不动，上限变了也不跟
+var frozen: Dictionary = {}
 
 
 func define(key: StringName, max_value: int) -> void:
@@ -47,7 +51,7 @@ func can_afford(key: StringName, amount: int) -> bool:
 
 ## 改变当前值，返回**实际**变化量。超出边界的部分被截断。
 func change(key: StringName, delta: int, reason: StringName) -> int:
-	if not _max.has(key) or delta == 0:
+	if not _max.has(key) or delta == 0 or frozen.has(key):
 		return 0
 	var before := int(_current[key])
 	var after := clampi(before + delta, 0, int(_max[key]))
@@ -78,12 +82,14 @@ func set_max(key: StringName, new_max: int) -> void:
 
 	var before := int(_current[key])
 	var after := before
-	if new_max > old_max:
+	if new_max > old_max and not frozen.has(key):
 		after = before + (new_max - old_max)
 	after = clampi(after, 0, new_max)
 	if after != before:
 		_current[key] = after
 		changed.emit(key, after - before, BattleEvent.REASON_MAX_CHANGED)
+	else:
+		max_changed.emit(key)
 
 
 ## 把某种资源的回复补算到 [param now]，返回实际补了多少。

@@ -1,0 +1,83 @@
+{
+  "id": "event_ridge_kite",
+  "title": "断线的风筝",
+  "titles": {
+    "en": "The Broken Kite"
+  },
+  "text": "一只风筝卡在崖缝里，线垂下来，还在一下一下地抖。",
+  "texts": {
+    "en": "A kite is wedged in a crack in the cliff. Its string hangs down, still twitching."
+  },
+  "options": [
+    {
+      "label": "爬过去摘（体力 −{spend_vitality_amount}，{item:thunder_plume} ×{give_item_count}，布材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Climb over and get it (Vitality −{spend_vitality_amount}, {item:thunder_plume} ×{give_item_count}, cloth material ×{give_pool_item_count})"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "give_item",
+          "item": "thunder_plume"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "wrapping_material"
+        },
+        {
+          "type": "say",
+          "text": "风筝的骨架上绑着一根雷纹羽。你连布带绳一起拆了下来：{reward_name}。",
+          "texts": {
+            "en": "A Thunder Plume is tied to the frame. You strip off the cloth and cord as well: {reward_name}."
+          }
+        }
+      ]
+    },
+    {
+      "label": "扯线（倒计时 −{pass_time_actions}，布材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Pull the string (Countdown −{pass_time_actions}, cloth material ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "wrapping_material",
+          "key": "line",
+          "count": 3
+        },
+        {
+          "type": "say",
+          "text": "扯了半天，风筝散了架。你收起剩下的{reward_names}。",
+          "texts": {
+            "en": "It takes a while, and the kite falls apart. You gather up what is left: {reward_names}."
+          }
+        }
+      ]
+    },
+    {
+      "label": "把线割断，让它走",
+      "labels": {
+        "en": "Cut the string and let it go"
+      },
+      "outcomes": [
+        {
+          "type": "say",
+          "text": "它往上飞，没有往下落。",
+          "texts": {
+            "en": "It flies up. It does not fall."
+          }
+        }
+      ]
+    }
+  ]
+}

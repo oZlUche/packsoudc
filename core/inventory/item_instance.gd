@@ -34,9 +34,29 @@ var state: Dictionary = {}
 
 
 static func create(p_def: ItemDef, p_rotation: int = 0) -> ItemInstance:
-	var inst := ItemInstance.new()
-	inst.uid = _next_uid
+	var inst := _make(p_def, p_rotation, _next_uid)
 	_next_uid += 1
+	return inst
+
+
+## QA-Enemy-Preview-UID：只读预览用的编号从这里往上数，和正式编号（从 1 自增）分开
+const PREVIEW_UID_BASE := 1 << 30     # 棋盘占用表是 32 位（GridInventory._occ），留在正数范围内；正式编号到不了这么大
+
+
+## QA-Enemy-Preview-UID（#1640 裁定 B）：只读预览（看敌情、旧摘要）用的实例 —— 编号 = [constant PREVIEW_UID_BASE] + [param n]，
+## 不动全局计数，也不倒拨。[param n] 由调用方在一块预览棋盘内从 1 依次给，保证同盘唯一、顺序稳定。
+## 预览实例只拿来编译读数，不进战斗、掉落、存档或交易
+static func create_preview(p_def: ItemDef, p_rotation: int, n: int) -> ItemInstance:
+	return _make(p_def, p_rotation, PREVIEW_UID_BASE + maxi(n, 1))
+
+
+static func is_preview_uid(value: int) -> bool:
+	return value >= PREVIEW_UID_BASE
+
+
+static func _make(p_def: ItemDef, p_rotation: int, p_uid: int) -> ItemInstance:
+	var inst := ItemInstance.new()
+	inst.uid = p_uid
 	inst.def = p_def
 	inst.rotation = posmod(p_rotation, 4)
 	if p_def != null and p_def.wear != null:
@@ -72,6 +92,31 @@ func set_quality(q: int) -> void:
 		state.erase(QUALITY_KEY)
 
 
+## P05-2（Q48）：新品质的版本标记。写了它的品质只是打造结果和词条范围，编译不再按品质加数；
+## 没写它的品质是 P05 之前的旧品质，照原样享独立倍率（旧物权益不动，补偿另议）
+const QUALITY_V_KEY := "quality_v"
+const QUALITY_V_NEW := 2
+
+
+## 旧品质：有品质、没有新版本标记 —— 编译照旧加数，新加工要拦（不让原倍率和新加工叠加）
+func legacy_quality() -> bool:
+	return quality() > 0 and not state.has(QUALITY_V_KEY)
+
+
+## 编译按几档加数：旧品质 = 品质档数；新品质 = 0
+func quality_power() -> int:
+	return 0 if state.has(QUALITY_V_KEY) else quality()
+
+
+## P05-2：按新体系记品质（打造结果）；0 两个键都不写（存档逐字节不变）
+func set_new_quality(q: int) -> void:
+	set_quality(q)
+	if quality() > 0:
+		state[QUALITY_V_KEY] = QUALITY_V_NEW
+	else:
+		state.erase(QUALITY_V_KEY)
+
+
 ## 281 寂灭（作者 10:47）：法杖记「完整进出局」次数 —— 开局带进去记 [constant RUN_IN_KEY]，回了基地（撤离，或战败时托付出去的
 ## 带回）有这个记号就 [constant RUNS_KEY] +1、记号摘掉。只有法杖记（[method tracks_runs]），任何品级都算；包里任何格子都算带着；
 ## 0 不写键（存档逐字节不变）
@@ -104,9 +149,16 @@ func mark_run_in() -> void:
 ## 回了基地：带进去过的算一次完整进出
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
+	FalseBottom.drop(self)     # TECH-NEW-01：夹层、换柄只管一趟
+	HandleShape.drop(self)
 	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
-	if state.has(RUN_IN_KEY):
-		state.erase(RUN_IN_KEY)
+	BoardVow.wipe(self)     # RULE-RUN-01：规矩只管这一趟
+	for k in ["merit_keep", "merit_seen", "merit_queue"]:     # MARCUS-03：留勋、补发队列只在这一趟（键见 MarcusAward）
+		state.erase(k)
+	# MOD-471：只有会记次数的法杖、且带入标记确是布尔真才算一次；标记不管什么值都在收尾时摘掉
+	var marked: Variant = state.get(RUN_IN_KEY, null)
+	state.erase(RUN_IN_KEY)
+	if tracks_runs(def) and marked is bool and marked:
 		state[RUNS_KEY] = runs() + 1
 
 
@@ -129,11 +181,85 @@ func set_basis(v: int) -> void:
 
 ## 230：玩家锁定（防手滑：锁住的不卖、不丢到地上、不献祭、不进铸炉；可以拖、可以搬）。存在 [member state] 里，没锁不写键（存档逐字节不变）。
 ## 不是 207 的「扎根」（[method GridInventory.is_locked]）
+## QA-Entrust-Gift：这一局配发的东西（值 = 配发来源，如 "trial"）。结算时回收本体，不入账、不能卖
+const ISSUED_KEY := "issued"
 const LOCKED_KEY := "locked"
+## GAMBLER-03：赌徒押在桌上的（还在棋盘上占格计重，但不参战、不能卖、不能用、离不开棋盘）
+const STAKED_KEY := "staked"
+## FACTION-01：随行救护封存的口粮（占原格，不能吃、不能卖、离不开棋盘）；回营地就摘掉
+const RESERVED_KEY := "reserved"
+
+
+## P07-L1-19：借来的包（这一趟借的，凭这个标记认，不凭定义）；标记写在 [member state]，规则在 core/run/p07
+const LOAN_KEY := "p07_loan"
+
+
+func is_loan() -> bool:
+	return String(state.get(LOAN_KEY, "")) != ""
+## QA-Entrust-Gift：本局配发的（结算回收、不能卖）
+func is_issued() -> bool:
+	return String(state.get(ISSUED_KEY, "")) != ""
+
+
+## ENVOY-02：押在借展厅的那件（留在仓库里，展品还回去才摘）
+const PLEDGED_KEY := "pledged"
+
+
+## 押着的和借来的展品：谁也解不开锁
+func is_bonded() -> bool:
+	return state.has(PLEDGED_KEY) or String(state.get(ISSUED_KEY, "")) == LoanCase.EXHIBIT
+
+
+## CARGO-01 一整块玻璃：出发以后不能转方向，记着出发时朝哪边
+const KEEP_ROT_KEY := "keep_rot"
+
+
+## 只能朝哪边放；随便转 = -1
+func kept_rotation() -> int:
+	return posmod(int(state[KEEP_ROT_KEY]), 4) if state.has(KEEP_ROT_KEY) else -1
+
+
+func is_staked() -> bool:
+	return bool(state.get(STAKED_KEY, false))
+
+
+func is_reserved() -> bool:
+	return bool(state.get(RESERVED_KEY, false))
+
+
+func set_staked(on: bool) -> void:
+	if on:
+		state[STAKED_KEY] = true
+	else:
+		state.erase(STAKED_KEY)
+
+
+## TECH-LAB-01【备料单】：留给哪张配方（配方 id）。卖、交、别的制作都碰不到；打那一张时照用（[PrepList]）
+const PREP_KEY := "prep"
+## TECH-LAB-01：用两份替代料抵上的那份材料（只在同一次打造里存在，[CraftSwap]）
+const SWAPPED_KEY := "swapped"
+
+
+func is_prepped() -> bool:
+	return state.has(PREP_KEY)
+
+
+func prep_for() -> StringName:
+	return StringName(String(state.get(PREP_KEY, "")))
 
 
 func is_locked_by_player() -> bool:
-	return bool(state.get(LOCKED_KEY, false)) or is_stone()
+	return is_prepped() or is_held()
+
+
+## 打 [param recipe_id] 这一张时能不能用：给它留着的不算锁
+func is_locked_for(recipe_id: StringName) -> bool:
+	return is_held() or (is_prepped() and prep_for() != recipe_id)
+
+
+## 除了备料单以外的各种锁
+func is_held() -> bool:
+	return bool(state.get(LOCKED_KEY, false)) or is_bonded() or is_staked() or is_reserved() or is_stone() or FoldedGoods.held(self) or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 
 ## 大地之神【基石】：这一件动不了、丢不掉、不能合成（只在这一局里，[method close_run] 去掉）。没成基石不写键
@@ -181,7 +307,7 @@ const BENCHED_KEY := "benched"
 
 ## 标了「不参战」吗
 func is_benched() -> bool:
-	return bool(state.get(BENCHED_KEY, false))
+	return bool(state.get(BENCHED_KEY, false)) or is_staked() or FoldedGoods.held(self)
 
 
 ## 标 / 取消「不参战」
@@ -310,14 +436,47 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	inst.origin = Vector2i(int(o[0]), int(o[1]))
 	inst.placed_seq = int(d.get("seq", 0))
 	inst.state = (d.get("state", {}) as Dictionary).duplicate(true)
+	if inst.state.has(BagFold.KEY):     # TECH-FOLD-01：折过角的包先折好，补丁再贴
+		BagFold.restore(inst)
+	BagTune.normalize(inst)     # TECH-TUNE-01
+	Relics.restore(inst)     # RELIC-01：左右翻过来的
+	Stagger.normalize(inst)     # STAGGER-01
+	FalseBottom.restore(inst)     # TECH-NEW-01：装了夹层的包
+	HandleShape.restore(inst)     # TECH-NEW-01：折短、加长的武器
+	if inst.state.has("scav_patch_cells") and found.is_bag:
+		preload("res://core/inventory/patched_bag.gd").restore(inst)
+	if inst.state.has("gear_dims") and found.id == &"gear_case":
+		preload("res://core/inventory/bag_geometry.gd").restore(inst)
+	if inst.state.has(FungusBag.KEY):     # GARDENER-04：菌袋长出来的格子
+		FungusBag.restore(inst)
+	LineMarks.normalize(inst)     # LINE-01
+	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
+	LivingBand.restore(inst)     # MAP06-E：长开的活根环
+	BoardVow.restore(inst)     # RULE-RUN-01：哪只是「那一只包」
+	if inst.state.has("case_dims") and found.bag_exhibit:
+		preload("res://core/inventory/case_geometry.gd").restore(inst)
+	for member in inst.state.get("bundle_members", []):
+		reserve_uid_above(int(member))
+	LoanCase.reserve_uids(inst)     # FACTION-01：借来的箱子里封着的
+	Makeshift.restore(inst)     # SCAV-MAKE-01：拼出来的成品
 	if inst.state.has(WearProfile.CHARGES_KEY):     # 148：JSON 读回来是 3.0，存回去得还是 3（存档逐字节往返）
 		inst.state[WearProfile.CHARGES_KEY] = int(inst.state[WearProfile.CHARGES_KEY])
 	if inst.state.has(BASIS_KEY):     # 319：本金同理
 		inst.state[BASIS_KEY] = int(inst.state[BASIS_KEY])
 	GrowthProfile.normalize_state(inst.state)     # 207：生长计数同理
+	ItemChange.normalize_state(inst.state)     # TRANSFORM-01
+	Cursed.normalize_state(inst.state)     # CURSE-01
+	ItemStory.normalize_state(inst.state)     # ITEM-STORY-01
 	if inst.state.has(QUALITY_KEY):     # 279：品质同理
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])
+	if inst.state.has(QUALITY_V_KEY):     # P05-2：新品质版本同理
+		inst.state[QUALITY_V_KEY] = int(inst.state[QUALITY_V_KEY])
 	_normalize_affixes(inst)     # P04：永久词条读不懂的整份拿掉、值还原成整数
+	MovedAffix.normalize(inst)     # SCAV-MOVE-01
+	for k in [ItemValue.FIXED_KEY, ItemValue.ADD_KEY]:     # 价值的整数部分同理（倍率本来就是小数）
+		if inst.state.has(k):
+			inst.state[k] = int(inst.state[k])
+	ItemValue.normalize(inst)     # Codex 1dedd42dc：旧档写成整数的价值，认得出的读成 基础 + 加值 × 倍率；认不出的原样保留
 	reserve_uid_above(inst.uid)
 	return inst
 

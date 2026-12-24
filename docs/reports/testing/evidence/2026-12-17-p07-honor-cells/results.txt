@@ -1,0 +1,131 @@
+Godot 4.7.1.stable.official.a13da4feb
+c70a9c3ed5fe334cb9209aff983b92a8baa0a61d
+导入、定向、落点表、中文和英文回放的退出码。各日志文件名下首个整数为 ERROR 行数，列首处堆栈节选和步骤。附落点输出与两张关键帧 SHA-256。
+import27c70a9c3ed 0
+test27c70a9c3ed 0
+table27c70a9c3ed 0
+zh27c70a9c3ed 0
+en27c70a9c3ed 0
+test27c70a9c3ed.log
+19
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_honor.gd:62)
+       [1] frame_trial_honor_flow (res://tests/ui/test_p07_trial_honor.gd:125)
+       [2] _invoke (res://tests/run_tests.gd:101)
+  3277.5 ms  997 项  res://tests/ui/test_p07_trial_honor.gd
+  269.2 ms  78 项  res://tests/run/test_p07_trial_honor.gd
+  65.0 ms  46 项  res://tests/run/test_p07_trial_honor_a2.gd
+跳过 0，未覆盖 0
+通过  1121 项断言，3 个套件，耗时 4363 ms
+zh27c70a9c3ed.log
+8
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_honor.gd:194)
+       [1] _do (res://tools/p07/p07_trial_honor.gd:273)
+       [2] tick (res://tools/p07/p07_trial_honor.gd:147)
+STEP 1/25 start
+   ok  main window (1600, 900), seen as (1777.0, 1000.0); the window ([P: (298, 130), S: (1, 1)]) sits inside what is seen
+STEP 2/25 try
+STEP 3/25 keys_to_0_2
+STEP 4/25 edge
+STEP 5/25 confirm_0_2
+STEP 6/25 mouse_0_1
+STEP 7/25 confirm_0_1
+STEP 8/25 taken
+STEP 9/25 hint_refused
+STEP 10/25 undo_1
+STEP 11/25 undo_2
+STEP 12/25 silver
+STEP 13/25 silver_0_2
+STEP 14/25 silver_hint1
+STEP 15/25 silver_hint2
+STEP 16/25 to_gold
+STEP 17/25 bench
+STEP 18/25 tight
+STEP 19/25 tight_hints
+STEP 20/25 tight_2_0
+STEP 21/25 masked
+STEP 22/25 bronze
+STEP 23/25 reset
+STEP 24/25 fold
+STEP 25/25 pad_back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+en27c70a9c3ed.log
+0
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 1/25 start
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+STEP 2/25 try
+STEP 3/25 keys_to_0_2
+STEP 4/25 edge
+STEP 5/25 confirm_0_2
+STEP 6/25 mouse_0_1
+STEP 7/25 confirm_0_1
+STEP 8/25 taken
+STEP 9/25 hint_refused
+STEP 10/25 undo_1
+STEP 11/25 undo_2
+STEP 12/25 silver
+STEP 13/25 silver_0_2
+STEP 14/25 silver_hint1
+STEP 15/25 silver_hint2
+STEP 16/25 to_gold
+STEP 17/25 bench
+STEP 18/25 tight
+STEP 19/25 tight_hints
+STEP 20/25 tight_2_0
+STEP 21/25 masked
+STEP 22/25 bronze
+STEP 23/25 reset
+STEP 24/25 fold
+STEP 25/25 pad_back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| 样本 | 合法落点 | 预期有、实测没有 | 实测有、预期没有 | 亮法或空格不同 | 两件都受益且空格够 |
+|---|---|---|---|---|---|
+| silver | 35 | — | — | — | — |
+| gold | 35 | — | — | — | (0,1)、(0,2) |
+| bronze | 35 | — | — | — | — |
+| bench | 35 | — | — | — | — |
+| tight | 33 | — | — | — | — |
+| masked | 46 | — | — | — | — |
+
+| 落点 | 7 点（银）亮 | 7 点空格 | 8 点（金）亮 | 8 点空格 | 7 点达标 | 8 点达标 |
+|---|---|---|---|---|---|---|
+| (0,0) | — | 5 | K3 | 5 | 否 | 否 |
+| (1,0) | K3 | 5 | K3 | 5 | 否 | 否 |
+| (2,0) | K3 | 5 | K1、K3 | 5 | 否 | 否 |
+| (3,0) | K1 | 5 | K1、K3 | 5 | 否 | 否 |
+| (4,0) | K1 | 5 | K1 | 5 | 否 | 否 |
+| (5,0) | — | 5 | K1 | 5 | 否 | 否 |
+| (0,1) | K3 | 4 | K3、K4 | 4 | 否 | 是 |
+| (5,1) | K1 | 4 | K1 | 4 | 否 | 否 |
+| (0,2) | K4 | 4 | K3、K4 | 4 | 否 | 是 |
+| (4,2) | K1 | 5 | K1、K5 | 5 | 否 | 否 |
+| (5,2) | K5 | 5 | K1、K5 | 5 | 否 | 否 |
+| (6,2) | K5 | 5 | K5 | 5 | 否 | 否 |
+| (7,2) | — | 5 | K5 | 5 | 否 | 否 |
+| (0,3) | K4 | 4 | K4 | 4 | 否 | 否 |
+| (7,3) | K5 | 5 | K5 | 5 | 否 | 否 |
+| (0,4) | — | 5 | K4 | 5 | 否 | 否 |
+| (1,4) | K4 | 5 | K2、K4 | 5 | 否 | 否 |
+| (2,4) | K2 | 5 | K2、K4 | 5 | 否 | 否 |
+| (3,4) | — | 5 | K2 | 5 | 否 | 否 |
+| (4,4) | — | 5 | K5 | 5 | 否 | 否 |
+| (5,4) | K5 | 5 | K5 | 5 | 否 | 否 |
+| (6,4) | K5 | 5 | K5 | 5 | 否 | 否 |
+| (7,4) | — | 5 | K5 | 5 | 否 | 否 |
+CELLS OK · 6 samples · 0 with a difference
+65cb48977ecb85771320ed1558d5ceda13a14b89b16cbf77cffe01b7e5b731f4  shots27c70a9c3ed/p07_t12_en_large_1280x1000_05_confirm_0_2.png
+a201bb0457fa0a1e9f4f1b2417efcbc09f7f9afe34eabfd05041ff61b56f5455  shots27c70a9c3ed/p07_t12_en_large_1280x1000_15_silver_hint2.png

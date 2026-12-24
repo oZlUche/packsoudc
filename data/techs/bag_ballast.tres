@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_owihw"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_bag_tune.gd" id="2_es3me"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_vlw2b"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_5rlwe"]
+
+[sub_resource type="Resource" id="Resource_yixnw"]
+script = ExtResource("2_es3me")
+
+[sub_resource type="Resource" id="Resource_xqavh"]
+script = ExtResource("4_5rlwe")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_ldsjv"]
+script = ExtResource("4_5rlwe")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_d424v"]
+script = ExtResource("4_5rlwe")
+insight = 2
+
+[resource]
+script = ExtResource("3_vlw2b")
+id = &"bag_ballast"
+display_name = "配重扣"
+display_names = {
+"en": "Counterweight Buckles"
+}
+column = 3
+lift = 3
+description = "普通矩形包里两件普通材料贴着相对的两边时，合起来减重。"
+descriptions = {
+"en": "Two ordinary materials against opposite edges of a plain rectangular bag weigh less together."
+}
+tree = &"mechanism"
+needs = {
+"hauling": 2
+}
+effect = SubResource("Resource_yixnw")
+tiers = Array[ExtResource("4_5rlwe")]([SubResource("Resource_xqavh"), SubResource("Resource_ldsjv"), SubResource("Resource_d424v")])

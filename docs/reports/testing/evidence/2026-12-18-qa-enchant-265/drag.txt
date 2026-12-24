@@ -1,0 +1,299 @@
+===== g38c/drag265.gd
+extends SceneTree
+const U=preload("res://tests/ui/test_prebattle_no_drop_249.gd")
+const CS=preload("res://tests/run/test_character_skills.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=CS._content()
+	var r=CS._start(c,CS._character(c,&"brutus"))
+	var g=r.board
+	var db=r.items
+	var w=ItemInstance.create(db.get_def(&"knife"))
+	if not g.try_add(w):print("no weapon space");quit(3);return
+	var panel=U._panel(r,"")
+	root.add_child(panel)
+	await process_frame
+	var view=panel.board_view
+	for id in [&"antler",&"leather_armor"]:
+		var tok=Forge.make_token(db,ItemInstance.create(db.get_def(&"knife")),ItemInstance.create(db.get_def(id)),ItemInstance.create(db.get_def(&"knife")))
+		if not g.try_add(tok):print("no token space");quit(4);return
+		print("before ",w.uid," ",w.origin," old=",Forge.enchant_of(w)," token=",tok.uid," ",tok.origin," count=",g.item_count())
+		var drag=U._grab(panel,tok)
+		var pos=view.global_position+view.cell_origin_px(w.origin)+Vector2.ONE*view.cell_px*0.5
+		print("held=",drag.is_dragging()," in_board=",g.has_item(tok.uid)," allowed=",drag.drop_ok_at(pos)," hint=",DragLayer.enchant_hint(tok,w))
+		var ok=drag.drop_at(pos)
+		print("drop=",ok," repeat=",drag.drop_at(pos)," count=",g.item_count()," in_board=",g.has_item(tok.uid)," in_ground=",r.storage.has_item(tok.uid)," new=",Forge.enchant_of(w)," deep=",not is_same(w.state.get(Forge.KEY),tok.state.get(Forge.KEY)))
+		var read=GridInventory.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())),db)
+		print("read ",w.uid," ",Forge.enchant_of(read.get_item(w.uid))," token=",read.has_item(tok.uid))
+	panel.queue_free()
+	await process_frame
+	quit()
+===== g38c/equip265.gd
+extends SceneTree
+const U=preload("res://tests/ui/test_prebattle_no_drop_249.gd")
+const CS=preload("res://tests/run/test_character_skills.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=CS._content()
+	var r=CS._start(c,CS._character(c,&"brutus"))
+	var g=r.board
+	var db=r.items
+	var w=ItemInstance.create(db.get_def(&"knife"))
+	if not g.try_add(w):print("no weapon space");quit(3);return
+	var panel=U._panel(r,"")
+	root.add_child(panel)
+	await process_frame
+	var view=panel.board_view
+	fight(g,"plain")
+	for id in [&"antler",&"leather_armor"]:
+		var tok=Forge.make_token(db,ItemInstance.create(db.get_def(&"knife")),ItemInstance.create(db.get_def(id)),ItemInstance.create(db.get_def(&"knife")))
+		if not g.try_add(tok):print("no token space");quit(4);return
+		print("before ",w.uid," ",w.origin," old=",Forge.enchant_of(w)," token=",tok.uid," ",tok.origin," count=",g.item_count())
+		var drag=U._grab(panel,tok)
+		var pos=view.global_position+view.cell_origin_px(w.origin)+Vector2.ONE*view.cell_px*0.5
+		drag.update_preview(pos)
+		print("preview=",drag.drop_hint," cursor=",UiCursor.shape==Input.CURSOR_CAN_DROP)
+		print("held=",drag.is_dragging()," in_board=",g.has_item(tok.uid)," allowed=",drag.drop_ok_at(pos)," hint=",DragLayer.enchant_hint(tok,w))
+		var ok=drag.drop_at(pos)
+		print("drop=",ok," repeat=",drag.drop_at(pos)," count=",g.item_count()," in_board=",g.has_item(tok.uid)," in_ground=",r.storage.has_item(tok.uid)," new=",Forge.enchant_of(w)," deep=",not is_same(w.state.get(Forge.KEY),tok.state.get(Forge.KEY)))
+		var read=GridInventory.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())),db)
+		print("read ",w.uid," ",Forge.enchant_of(read.get_item(w.uid))," token=",read.has_item(tok.uid))
+		fight(read,id)
+	panel.queue_free()
+	await process_frame
+	quit()
+func fight(g,mode):
+	var spec=BattleCompiler.compile_board(g,CombatantBaseline.with_hp(100.0))
+	var H=preload("res://tests/battle/test_effect_system.gd")
+	var foe=H._spec(100.0,[H._compiled(42,"attack",{},[H._rule(OnSchedule.new(),H._cooldown(1.0),[H._damage(8.0)])])])
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var result=BattleSim.run(spec,foe,rng)
+	var hits=[0,0]
+	var lost=[0,0]
+	var armor=0
+	var heal=0
+	for e in result.log:
+		if e.name==BattleEvent.DAMAGE:
+			hits[e.side]+=1
+			lost[e.side]+=e.get_int(&"amount")
+		if e.side==0 and e.name==BattleEvent.RESOURCE_CHANGED and e.get_int(&"delta")>0:
+			if e.get_name(&"key")==BattleStats.RES_ARMOR:armor+=e.get_int(&"delta")
+			if e.get_name(&"key")==BattleStats.RES_HP:heal+=e.get_int(&"delta")
+	print("battle=",mode," hits=",hits," lost=",lost," armor=",armor," heal=",heal," winner=",result.winner," duration=",result.duration_sec())
+===== g38c/target265.gd
+extends SceneTree
+class Sticky extends GridInventory:
+	func remove(_uid:int)->ItemInstance:return null
+const U=preload("res://tests/ui/test_prebattle_no_drop_249.gd")
+const CS=preload("res://tests/run/test_character_skills.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=CS._content()
+	var r=CS._start(c,CS._character(c,&"brutus"))
+	var g=r.board
+	var db=r.items
+	var w=ItemInstance.create(db.get_def(&"knife"))
+	if not g.try_add(w):print("no weapon space");quit(3);return
+	var panel=U._panel(r,"")
+	root.add_child(panel)
+	await process_frame
+	var view=panel.board_view
+	fight(g,"plain")
+	for id in [&"antler",&"leather_armor"]:
+		var tok=Forge.make_token(db,ItemInstance.create(db.get_def(&"knife")),ItemInstance.create(db.get_def(id)),ItemInstance.create(db.get_def(&"knife")))
+		if not g.try_add(tok):print("no token space");quit(4);return
+		print("before ",w.uid," ",w.origin," old=",Forge.enchant_of(w)," token=",tok.uid," ",tok.origin," count=",g.item_count())
+		var drag=U._grab(panel,tok)
+		var pos=view.global_position+view.cell_origin_px(w.origin)+Vector2.ONE*view.cell_px*0.5
+		drag.update_preview(pos)
+		print("preview=",drag.drop_hint," cursor=",UiCursor.shape==Input.CURSOR_CAN_DROP)
+		print("held=",drag.is_dragging()," in_board=",g.has_item(tok.uid)," allowed=",drag.drop_ok_at(pos)," hint=",DragLayer.enchant_hint(tok,w))
+		var ok=drag.drop_at(pos)
+		print("drop=",ok," repeat=",drag.drop_at(pos)," count=",g.item_count()," in_board=",g.has_item(tok.uid)," in_ground=",r.storage.has_item(tok.uid)," new=",Forge.enchant_of(w)," deep=",not is_same(w.state.get(Forge.KEY),tok.state.get(Forge.KEY)))
+		var read=GridInventory.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())),db)
+		print("read ",w.uid," ",Forge.enchant_of(read.get_item(w.uid))," token=",read.has_item(tok.uid))
+		fight(read,id)
+	var denied=Sticky.new(Vector2i(5,3),49,false)
+	var extra=Forge.make_token(db,ItemInstance.create(db.get_def(&"knife")),ItemInstance.create(db.get_def(&"antler")),ItemInstance.create(db.get_def(&"knife")))
+	denied.try_add(extra)
+	var v=InventoryView.make(denied,null)
+	panel.add_child(v)
+	panel._drag.register_view(v)
+	v.grab_requested.emit(v,extra.uid,Vector2.ONE*v.cell_px*0.5)
+	print("refusal held=",panel._drag.is_dragging()," token_remains=",denied.has_item(extra.uid)," weapon=",Forge.enchant_of(w).effect)
+	panel._drag.unregister_view(v)
+	var t=Forge.make_token(db,ItemInstance.create(db.get_def(&"knife")),ItemInstance.create(db.get_def(&"antler")),ItemInstance.create(db.get_def(&"knife")))
+	g.try_add(t)
+	var d=U._grab(panel,t)
+	var dest=view.global_position+view.cell_origin_px(w.origin)+Vector2.ONE*view.cell_px*0.5
+	d.update_preview(dest)
+	print("before removing weapon hint=",d.drop_hint)
+	var at=w.origin
+	g.remove(w.uid)
+	print("after moving target drop=",d.drop_at(dest)," token_present=",g.has_item(t.uid)," token_at=",t.origin," dest=",at," old=",Forge.enchant_of(w).effect)
+	panel.queue_free()
+	await process_frame
+	quit()
+func fight(g,mode):
+	var spec=BattleCompiler.compile_board(g,CombatantBaseline.with_hp(100.0))
+	var H=preload("res://tests/battle/test_effect_system.gd")
+	var foe=H._spec(100.0,[H._compiled(42,"attack",{},[H._rule(OnSchedule.new(),H._cooldown(1.0),[H._damage(8.0)])])])
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var result=BattleSim.run(spec,foe,rng)
+	var hits=[0,0]
+	var lost=[0,0]
+	var armor=0
+	var heal=0
+	for e in result.log:
+		if e.name==BattleEvent.AXIS_SHIFTED and mode==&"leather_armor":print("shift=",e.payload)
+		if e.name==BattleEvent.DAMAGE:
+			hits[e.side]+=1
+			lost[e.side]+=e.get_int(&"amount")
+		if e.side==0 and e.name==BattleEvent.RESOURCE_CHANGED and e.get_int(&"delta")>0:
+			if e.get_name(&"key")==BattleStats.RES_ARMOR:armor+=e.get_int(&"delta")
+			if e.get_name(&"key")==BattleStats.RES_HP:heal+=e.get_int(&"delta")
+	print("battle=",mode," hits=",hits," lost=",lost," armor=",armor," heal=",heal," winner=",result.winner," duration=",result.duration_sec())
+===== g38c/armor265.gd
+extends SceneTree
+const U=preload("res://tests/ui/test_prebattle_no_drop_249.gd")
+const CS=preload("res://tests/run/test_character_skills.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=CS._content()
+	var r=CS._start(c,CS._character(c,&"brutus"))
+	var g=r.board
+	var db=r.items
+	var w=ItemInstance.create(db.get_def(&"knife"))
+	if not g.try_add(w):print("no weapon space");quit(3);return
+	var panel=U._panel(r,"")
+	root.add_child(panel)
+	await process_frame
+	var view=panel.board_view
+	var armor=ItemInstance.create(db.get_def(&"leather_armor"))
+	print("equipped=",g.try_add(armor))
+	fight(g,"plain")
+	for id in [&"antler",&"leather_armor"]:
+		var tok=Forge.make_token(db,ItemInstance.create(db.get_def(&"knife")),ItemInstance.create(db.get_def(id)),ItemInstance.create(db.get_def(&"knife")))
+		if not g.try_add(tok):print("no token space");quit(4);return
+		print("before ",w.uid," ",w.origin," old=",Forge.enchant_of(w)," token=",tok.uid," ",tok.origin," count=",g.item_count())
+		var drag=U._grab(panel,tok)
+		var pos=view.global_position+view.cell_origin_px(w.origin)+Vector2.ONE*view.cell_px*0.5
+		drag.update_preview(pos)
+		print("preview=",drag.drop_hint," cursor=",UiCursor.shape==Input.CURSOR_CAN_DROP)
+		print("held=",drag.is_dragging()," in_board=",g.has_item(tok.uid)," allowed=",drag.drop_ok_at(pos)," hint=",DragLayer.enchant_hint(tok,w))
+		var ok=drag.drop_at(pos)
+		print("drop=",ok," repeat=",drag.drop_at(pos)," count=",g.item_count()," in_board=",g.has_item(tok.uid)," in_ground=",r.storage.has_item(tok.uid)," new=",Forge.enchant_of(w)," deep=",not is_same(w.state.get(Forge.KEY),tok.state.get(Forge.KEY)))
+		var read=GridInventory.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())),db)
+		print("read ",w.uid," ",Forge.enchant_of(read.get_item(w.uid))," token=",read.has_item(tok.uid))
+		fight(read,id)
+	panel.queue_free()
+	await process_frame
+	quit()
+func fight(g,mode):
+	var spec=BattleCompiler.compile_board(g,CombatantBaseline.with_hp(100.0))
+	var H=preload("res://tests/battle/test_effect_system.gd")
+	var foe=H._spec(100.0,[H._compiled(42,"attack",{},[H._rule(OnSchedule.new(),H._cooldown(1.0),[H._damage(8.0)])])])
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var result=BattleSim.run(spec,foe,rng)
+	print("initial=",result.initial.sides[0].resources)
+	var hits=[0,0]
+	var lost=[0,0]
+	var armor=0
+	var heal=0
+	for e in result.log:
+		if e.name==BattleEvent.DAMAGE:
+			hits[e.side]+=1
+			lost[e.side]+=e.get_int(&"amount")
+		if e.side==0 and e.name==BattleEvent.RESOURCE_CHANGED and e.get_int(&"delta")>0:
+			if e.get_name(&"key")==BattleStats.RES_ARMOR:armor+=e.get_int(&"delta")
+			if e.get_name(&"key")==BattleStats.RES_HP:heal+=e.get_int(&"delta")
+	print("battle=",mode," hits=",hits," lost=",lost," armor=",armor," heal=",heal," winner=",result.winner," duration=",result.duration_sec())
+===== drag265.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+before 3 (0, 0) old={  } token=7 (1, 0) count=4
+held=true in_board=false allowed=false hint=附魔：嗜血的匕首
+drop=true repeat=false count=3 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "bone", "element": "", "from": ["knife", "antler", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "default", "tier": 1.0, "trigger": "metal" } token=false
+before 3 (0, 0) old={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } token=11 (1, 0) count=4
+held=true in_board=false allowed=false hint=附魔：坚壁的匕首（覆盖原有的嗜血附魔）
+drop=true repeat=false count=3 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "leather", "target": "armor", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "leather_armor", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "leather", "element": "", "from": ["knife", "leather_armor", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "armor", "tier": 1.0, "trigger": "metal" } token=false
+WARNING: 9024 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3771 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== equip265.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+battle=plain hits=[13, 21] lost=[1000000, 888000] armor=0 heal=0 winner=1 duration=13.0
+before 3 (0, 0) old={  } token=7 (1, 0) count=4
+preview=附魔：嗜血的匕首 cursor=true
+held=true in_board=false allowed=true hint=附魔：嗜血的匕首
+drop=true repeat=false count=3 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "bone", "element": "", "from": ["knife", "antler", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "default", "tier": 1.0, "trigger": "metal" } token=false
+battle=antler hits=[13, 25] lost=[1000000, 968000] armor=0 heal=0 winner=1 duration=13.0
+before 3 (0, 0) old={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } token=11 (1, 0) count=4
+preview=附魔：坚壁的匕首（覆盖原有的嗜血附魔） cursor=true
+held=true in_board=false allowed=true hint=附魔：坚壁的匕首（覆盖原有的嗜血附魔）
+drop=true repeat=false count=3 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "leather", "target": "armor", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "leather_armor", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "leather", "element": "", "from": ["knife", "leather_armor", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "armor", "tier": 1.0, "trigger": "metal" } token=false
+battle=leather_armor hits=[13, 21] lost=[1000000, 888000] armor=0 heal=0 winner=1 duration=13.0
+WARNING: 9024 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3771 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== target265.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+battle=plain hits=[13, 21] lost=[1000000, 888000] armor=0 heal=0 winner=1 duration=13.0
+before 3 (0, 0) old={  } token=7 (1, 0) count=4
+preview=附魔：嗜血的匕首 cursor=true
+held=true in_board=false allowed=true hint=附魔：嗜血的匕首
+drop=true repeat=false count=3 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "bone", "element": "", "from": ["knife", "antler", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "default", "tier": 1.0, "trigger": "metal" } token=false
+battle=antler hits=[13, 25] lost=[1000000, 968000] armor=0 heal=0 winner=1 duration=13.0
+before 3 (0, 0) old={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } token=11 (1, 0) count=4
+preview=附魔：坚壁的匕首（覆盖原有的嗜血附魔） cursor=true
+held=true in_board=false allowed=true hint=附魔：坚壁的匕首（覆盖原有的嗜血附魔）
+drop=true repeat=false count=3 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "leather", "target": "armor", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "leather_armor", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "leather", "element": "", "from": ["knife", "leather_armor", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "armor", "tier": 1.0, "trigger": "metal" } token=false
+battle=leather_armor hits=[13, 21] lost=[1000000, 888000] armor=0 heal=0 winner=1 duration=13.0
+refusal held=false token_remains=true weapon=leather
+before removing weapon hint=附魔：嗜血的匕首（覆盖原有的坚壁附魔）
+after moving target drop=true token_present=true token_at=(0, 0) dest=(0, 0) old=leather
+WARNING: 9024 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3771 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== armor265.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+equipped=true
+initial={ &"armor": [105, 105], &"hp": [100, 100], &"stamina": [100, 100] }
+battle=plain hits=[14, 24] lost=[70000, 1000000] armor=0 heal=0 winner=0 duration=14.4
+before 3 (0, 0) old={  } token=8 (4, 0) count=5
+preview=附魔：嗜血的匕首 cursor=true
+held=true in_board=false allowed=true hint=附魔：嗜血的匕首
+drop=true repeat=false count=4 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "bone", "element": "", "from": ["knife", "antler", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "default", "tier": 1.0, "trigger": "metal" } token=false
+initial={ &"armor": [105, 105], &"hp": [100, 100], &"stamina": [100, 100] }
+battle=antler hits=[13, 26] lost=[0, 1000000] armor=0 heal=0 winner=0 duration=13.2
+before 3 (0, 0) old={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } token=12 (4, 0) count=5
+preview=附魔：坚壁的匕首（覆盖原有的嗜血附魔） cursor=true
+held=true in_board=false allowed=true hint=附魔：坚壁的匕首（覆盖原有的嗜血附魔）
+drop=true repeat=false count=4 in_board=false in_ground=false new={ "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "leather", "target": "armor", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "leather_armor", "knife"] } deep=true
+read 3 { "direction": "weapon", "effect": "leather", "element": "", "from": ["knife", "leather_armor", "knife"], "magnitude": 3.0, "rate": 0.0, "target": "armor", "tier": 1.0, "trigger": "metal" } token=false
+initial={ &"armor": [105, 105], &"hp": [100, 100], &"stamina": [100, 100] }
+battle=leather_armor hits=[14, 24] lost=[10000, 1000000] armor=60000 heal=0 winner=0 duration=14.4
+WARNING: 9025 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3771 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

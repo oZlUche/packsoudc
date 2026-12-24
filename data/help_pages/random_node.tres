@@ -9,8 +9,8 @@ display_name = "随机点"
 display_names = {
 "en": "Random Nodes"
 }
-category = &"map"
-order = 1
+group = &"map_place"
+order = 16
 text = "抵达随机点时，你可能遇到战斗、搜索点、商店、休息点、宝箱或事件。具体有哪些可能、各有多大机会，取决于地图规则。随机点不会直接变成精英点或核心点。
 
 揭晓后，鼠标悬停即可查看地点详情。再次经过不会重新抽取。

@@ -1,0 +1,238 @@
+{
+  "map": "free_mode",
+  "parcel_before": {
+    "map": "free_mode",
+    "event": "run-1a27af08e35-6c9472db",
+    "started": 1797358915125,
+    "at": 1797358915,
+    "items": [
+      {
+        "key": "run-1a27af08e35-6c9472db#000001",
+        "item": {
+          "uid": 0,
+          "def": "bag_leather",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27af08e35-6c9472db#000002",
+        "item": {
+          "uid": 0,
+          "def": "bag_leather",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27af08e35-6c9472db#000003",
+        "item": {
+          "uid": 0,
+          "def": "shortsword",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27af08e35-6c9472db#000004",
+        "item": {
+          "uid": 0,
+          "def": "salve",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27af08e35-6c9472db#000005",
+        "item": {
+          "uid": 0,
+          "def": "bandage",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27af08e35-6c9472db#000006",
+        "item": {
+          "uid": 0,
+          "def": "ration",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27af08e35-6c9472db#000010",
+        "item": {
+          "uid": 0,
+          "def": "brass_compass",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27af08e35-6c9472db#000011",
+        "item": {
+          "uid": 0,
+          "def": "earth_crystal",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {
+            "stack": 3
+          }
+        }
+      }
+    ]
+  },
+  "to_4a": {
+    "expedition": {
+      "run_id": "run-1a27af0909e-d131c1a8",
+      "run_seed": 2,
+      "map_id": "free_mode"
+    },
+    "parcel": {
+      "map_id": "free_mode",
+      "event_id": "run-1a27af08e35-6c9472db",
+      "opened": false
+    },
+    "points": 46,
+    "legal": 2
+  },
+  "trip_saved": {
+    "map": "free_mode",
+    "event": "run-1a27af08e35-6c9472db",
+    "place": {
+      "run_id": "run-1a27af0909e-d131c1a8",
+      "map_id": "free_mode",
+      "event_id": "run-1a27af08e35-6c9472db",
+      "node_id": 7
+    },
+    "opened": false
+  },
+  "reload": {
+    "place": "restored",
+    "same_node": true
+  },
+  "open": "",
+  "after_open": {
+    "meta_has_parcel": false,
+    "trip": {
+      "map": "free_mode",
+      "event": "run-1a27af08e35-6c9472db",
+      "place": {
+        "run_id": "run-1a27af0909e-d131c1a8",
+        "map_id": "free_mode",
+        "event_id": "run-1a27af08e35-6c9472db",
+        "node_id": 7
+      },
+      "opened": true
+    },
+    "box": [
+      {
+        "def": "bag_leather",
+        "stack": 1
+      },
+      {
+        "def": "bag_leather",
+        "stack": 1
+      },
+      {
+        "def": "shortsword",
+        "stack": 1
+      },
+      {
+        "def": "salve",
+        "stack": 1
+      },
+      {
+        "def": "bandage",
+        "stack": 1
+      },
+      {
+        "def": "ration",
+        "stack": 1
+      },
+      {
+        "def": "brass_compass",
+        "stack": 1
+      },
+      {
+        "def": "earth_crystal",
+        "stack": 3
+      }
+    ]
+  },
+  "revisit": {
+    "opened": true,
+    "box": [
+      {
+        "def": "bag_leather",
+        "stack": 1
+      },
+      {
+        "def": "shortsword",
+        "stack": 1
+      },
+      {
+        "def": "salve",
+        "stack": 1
+      },
+      {
+        "def": "bandage",
+        "stack": 1
+      },
+      {
+        "def": "ration",
+        "stack": 1
+      },
+      {
+        "def": "brass_compass",
+        "stack": 1
+      },
+      {
+        "def": "earth_crystal",
+        "stack": 3
+      }
+    ],
+    "place": "opened",
+    "clue": {}
+  }
+}

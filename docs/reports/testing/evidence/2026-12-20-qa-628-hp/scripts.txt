@@ -1,0 +1,270 @@
+===== qa628.gd =====
+extends SceneTree
+const HP = BattleStats.RES_HP
+const M = BattleStats.MAX_HP
+const Start = preload("res://tests/run/test_level_372.gd")
+const O = preload("res://tests/battle/test_overtime.gd")
+const C = preload("res://tests/battle/test_compiler.gd")
+var actual = []
+func _initialize():
+	call_deferred("go")
+func measure(label,spec,enemy,rng,limit,ot,original=null):
+	var a = CombatantRuntime.from_spec(spec,0)
+	var first = a.stat(M)
+	var pool = a.resources
+	var raw = [pool.current(HP),pool.maximum(HP)]
+	var ctx = BattleContext.create(a,CombatantRuntime.from_spec(enemy,1),rng)
+	ctx.overtime = OvertimeRules.or_default(ot)
+	var logrows = []
+	var hit = []
+	pool.changed.connect(func(k,d,why):
+		if hit.is_empty() and k==HP and d<0 and why==BattleEvent.REASON_DAMAGE:
+			hit.append(ctx.now)
+		if hit.is_empty() or ctx.now==hit[0]:
+			logrows.append([ctx.now,k,pool.current(k)-d,d,pool.current(k),why])
+	)
+	var result = BattleSim.run_context(ctx,limit)
+	var same = []
+	for row in logrows:
+		if not hit.is_empty() and row[0]==hit[0]: same.append(row)
+	var init = result.initial.sides[0].resources[HP]
+	print("OBS ",label," compiled=",spec.max_hp," stat=",first," pool=",raw," opening=",init," hit=",same," win=",result.winner," duration=",result.duration," match=",original==null or (original.initial==result.initial and original.duration==result.duration and original.winner==result.winner))
+func go():
+	print("ONE ",StatMath.ONE)
+	for row in [[0,0,0],[0,0,30],[70,0,0],[-30,0,0],[0,50,0],[70,50,0],[70,50,30]]:
+		var b=GridInventory.new()
+		if row[2]:
+			var item=C._item("charm",["1"])
+			item.combat=CombatProfile.new()
+			item.combat.base_stats={"max_hp":30.0}
+			b.place(ItemInstance.create(item),Vector2i.ZERO,0)
+		var inp=CompileInput.of(CombatantBaseline.with_hp(160.0))
+		if row[0]: inp.baseline_mods.append(StatModifier.make(M,StatModifier.Mode.ADD,row[0]))
+		if row[1]: inp.baseline_mods.append(StatModifier.make(M,StatModifier.Mode.MULT,row[1]))
+		var rng=RandomNumberGenerator.new()
+		rng.seed=9
+		measure(str(row),BattleCompiler.compile(b,inp),O._hitter(500,19.25,0.5),rng,60,null)
+	for amt in [0,70,140]:
+		var r=Start._start(9)
+		r.selected_faith=&"nature"
+		var lv=LevelModule.of(r)
+		if amt:
+			lv.taken["god_nature_near"]=1
+			lv.god_state[NatureCyclePerk.NEAR_KEY]=float(amt)
+		print("RUN ",r.run_seed," near=",amt," offer=",lv.offer())
+		fights(r,str(amt),2 if amt else 1)
+	for seednum in range(1,31):
+		var r=Start._start(seednum)
+		r.selected_faith=&"nature"
+		var lv=LevelModule.of(r)
+		var cards=lv.offer()
+		if cards.has(&"god_nature_near"):
+			print("OFFER ",r.run_seed," ",cards," picked=",lv.pick(cards.find(&"god_nature_near")))
+			var perk=NatureCyclePerk.new()
+			for id in r.map.node_ids():
+				var node=r.map.get_node(id)
+				if node.type==&"shop":
+					print("shop fixture ",id," ",perk.on_node_entered(r,node,true))
+					break
+			fights(r,"offer",1)
+			break
+	print("END ",actual.size())
+	quit()
+func fights(r,label,count):
+	var ids=r.map.node_ids()
+	ids.sort()
+	r.events.battle_finished.connect(func(_n,res,_w): actual.append(res))
+	for id in ids:
+		var n=r.map.get_node(id)
+		if n.type!=&"battle" or not EnemyKit.has_enemy(n.content): continue
+		for i in count:
+			var rng=r.events._rng_for(n,"battle")
+			var rules=r.events.rules
+			var previous=actual.size()
+			r.events.fight_content(n,n.type,n.content)
+			if actual.size()==previous:
+				print("NO BATTLE ",id)
+				return
+			var last=r.events.last_battle
+			measure(label+" node="+str(id)+" round="+str(i+1),last.player,last.enemy,rng,rules.battle_time_limit,rules.overtime,actual.back())
+		return
+
+===== route.gd =====
+extends SceneTree
+const HP = BattleStats.RES_HP
+const M = BattleStats.MAX_HP
+const Start = preload("res://tests/run/test_level_372.gd")
+const O = preload("res://tests/battle/test_overtime.gd")
+const C = preload("res://tests/battle/test_compiler.gd")
+var actual = []
+func _initialize():
+	call_deferred("go")
+func measure(label,spec,enemy,rng,limit,ot,original=null):
+	var a = CombatantRuntime.from_spec(spec,0)
+	var first = a.stat(M)
+	var pool = a.resources
+	var raw = [pool.current(HP),pool.maximum(HP)]
+	var ctx = BattleContext.create(a,CombatantRuntime.from_spec(enemy,1),rng)
+	ctx.overtime = OvertimeRules.or_default(ot)
+	var logrows = []
+	var hit = []
+	pool.changed.connect(func(k,d,why):
+		if hit.is_empty() and k==HP and d<0 and why==BattleEvent.REASON_DAMAGE:
+			hit.append(ctx.now)
+		if hit.is_empty() or ctx.now==hit[0]:
+			logrows.append([ctx.now,k,pool.current(k)-d,d,pool.current(k),why])
+	)
+	var result = BattleSim.run_context(ctx,limit)
+	var same = []
+	for row in logrows:
+		if not hit.is_empty() and row[0]==hit[0]: same.append(row)
+	var init = result.initial.sides[0].resources[HP]
+	print("OBS ",label," compiled=",spec.max_hp," stat=",first," pool=",raw," opening=",init," hit=",same," win=",result.winner," duration=",result.duration," match=",original==null or (original.initial==result.initial and original.duration==result.duration and original.winner==result.winner))
+func go():
+	var r=Start._start(4)
+	r.selected_faith=&"nature"
+	var lv=LevelModule.of(r)
+	print("OFFER ",lv.offer()," picked=",lv.pick(lv.offer().find(&"god_nature_near")))
+	r.events.battle_finished.connect(func(_n,res,_w): actual.append(res))
+	for id in [13,12,21]:
+		var n=r.map.get_node(id)
+		var rng=r.events._rng_for(n,"battle")
+		var rules=r.events.rules
+		var prev=actual.size()
+		var pos=r.travel.current_id
+		var cash=r.wallet.balance
+		var tick=r.travel.clock.total
+		var before=lv.god_state.get(NatureCyclePerk.NEAR_KEY,0)
+		var pending=r.events.pending_event()!=null
+		var ok=r.step_to(id)
+		if not r.events.pending_battle.is_empty(): r.events.start_pending_battle()
+		print("route ",pos," -> ",id," ",n.type," ",ok," clock=",tick,"->",r.travel.clock.total," near=",before,"->",lv.god_state.get(NatureCyclePerk.NEAR_KEY,0)," cash=",cash,"->",r.wallet.balance," pending_before=",pending)
+		if actual.size()>prev:
+			var last=r.events.last_battle
+			measure("route",last.player,last.enemy,rng,rules.battle_time_limit,rules.overtime,actual.back())
+	print("end ",actual.size())
+	quit()
+
+===== control.gd =====
+extends SceneTree
+const HP = BattleStats.RES_HP
+const M = BattleStats.MAX_HP
+const Start = preload("res://tests/run/test_level_372.gd")
+const O = preload("res://tests/battle/test_overtime.gd")
+const C = preload("res://tests/battle/test_compiler.gd")
+var actual = []
+func _initialize():
+	call_deferred("go")
+func measure(label,spec,enemy,rng,limit,ot,original=null):
+	var a = CombatantRuntime.from_spec(spec,0)
+	var first = a.stat(M)
+	var pool = a.resources
+	var raw = [pool.current(HP),pool.maximum(HP)]
+	var ctx = BattleContext.create(a,CombatantRuntime.from_spec(enemy,1),rng)
+	ctx.overtime = OvertimeRules.or_default(ot)
+	var logrows = []
+	var hit = []
+	pool.changed.connect(func(k,d,why):
+		if hit.is_empty() and k==HP and d<0 and why==BattleEvent.REASON_DAMAGE:
+			hit.append(ctx.now)
+		if hit.is_empty() or ctx.now==hit[0]:
+			logrows.append([ctx.now,k,pool.current(k)-d,d,pool.current(k),why])
+	)
+	var result = BattleSim.run_context(ctx,limit)
+	var same = []
+	for row in logrows:
+		if not hit.is_empty() and row[0]==hit[0]: same.append(row)
+	var init = result.initial.sides[0].resources[HP]
+	print("OBS ",label," compiled=",spec.max_hp," stat=",first," pool=",raw," opening=",init," hit=",same," win=",result.winner," duration=",result.duration," match=",original==null or (original.initial==result.initial and original.duration==result.duration and original.winner==result.winner))
+func go():
+	var r=Start._start(4)
+	r.selected_faith=&"nature"
+	var lv=LevelModule.of(r)
+	print("OFFER ",lv.offer()," picked=",lv.pick(0))
+	r.events.battle_finished.connect(func(_n,res,_w): actual.append(res))
+	for id in [13,12,21]:
+		var n=r.map.get_node(id)
+		var rng=r.events._rng_for(n,"battle")
+		var rules=r.events.rules
+		var prev=actual.size()
+		var pos=r.travel.current_id
+		var cash=r.wallet.balance
+		var tick=r.travel.clock.total
+		var before=lv.god_state.get(NatureCyclePerk.NEAR_KEY,0)
+		var pending=r.events.pending_event()!=null
+		var ok=r.step_to(id)
+		if not r.events.pending_battle.is_empty(): r.events.start_pending_battle()
+		print("route ",pos," -> ",id," ",n.type," ",ok," clock=",tick,"->",r.travel.clock.total," near=",before,"->",lv.god_state.get(NatureCyclePerk.NEAR_KEY,0)," cash=",cash,"->",r.wallet.balance," pending_before=",pending)
+		if actual.size()>prev:
+			var last=r.events.last_battle
+			measure("route",last.player,last.enemy,rng,rules.battle_time_limit,rules.overtime,actual.back())
+	print("end ",actual.size())
+	quit()
+
+===== walk.gd =====
+extends SceneTree
+const HP = BattleStats.RES_HP
+const M = BattleStats.MAX_HP
+const Start = preload("res://tests/run/test_level_372.gd")
+const O = preload("res://tests/battle/test_overtime.gd")
+const C = preload("res://tests/battle/test_compiler.gd")
+var actual = []
+func _initialize():
+	call_deferred("go")
+func measure(label,spec,enemy,rng,limit,ot,original=null):
+	var a = CombatantRuntime.from_spec(spec,0)
+	var first = a.stat(M)
+	var pool = a.resources
+	var raw = [pool.current(HP),pool.maximum(HP)]
+	var ctx = BattleContext.create(a,CombatantRuntime.from_spec(enemy,1),rng)
+	ctx.overtime = OvertimeRules.or_default(ot)
+	var logrows = []
+	var hit = []
+	pool.changed.connect(func(k,d,why):
+		if hit.is_empty() and k==HP and d<0 and why==BattleEvent.REASON_DAMAGE:
+			hit.append(ctx.now)
+		if hit.is_empty() or ctx.now==hit[0]:
+			logrows.append([ctx.now,k,pool.current(k)-d,d,pool.current(k),why])
+	)
+	var result = BattleSim.run_context(ctx,limit)
+	var same = []
+	for row in logrows:
+		if not hit.is_empty() and row[0]==hit[0]: same.append(row)
+	var init = result.initial.sides[0].resources[HP]
+	print("OBS ",label," compiled=",spec.max_hp," stat=",first," pool=",raw," opening=",init," hit=",same," win=",result.winner," duration=",result.duration," match=",original==null or (original.initial==result.initial and original.duration==result.duration and original.winner==result.winner))
+func go():
+	for seednum in range(4,41):
+		var r=Start._start(seednum)
+		r.selected_faith=&"nature"
+		var lv=LevelModule.of(r)
+		var cards=lv.offer()
+		if not cards.has(&"god_nature_near"): continue
+		var chosen=lv.pick(cards.find(&"god_nature_near"))
+		var entry=r.travel.current_id
+		print("TRY ",r.run_seed," ",chosen," ",entry)
+		for id in r.travel.available_moves():
+			var node=r.map.get_node(id)
+			if node.type not in [&"shop",&"search",&"rest"]: continue
+			for target in r.map.neighbors(id):
+				var n=r.map.get_node(target)
+				if n.type!=&"battle" or not EnemyKit.has_enemy(n.content): continue
+				var tick=r.travel.clock.total
+				var ok=r.step_to(id)
+				print("MOVE ",id," ",node.type," ",ok," near=",lv.god_state.get(NatureCyclePerk.NEAR_KEY,0)," clock=",tick,"->",r.travel.clock.total)
+				if not ok or not lv.god_state.has(NatureCyclePerk.NEAR_KEY): break
+				r.events.battle_finished.connect(func(_n,res,_w): actual.append(res))
+				var rng=r.events._rng_for(n,"battle")
+				var rules=r.events.rules
+				var cash=r.wallet.balance
+				print("FIGHT ",target," ",r.step_to(target)," clock=",r.travel.clock.total)
+				if not r.events.pending_battle.is_empty(): r.events.start_pending_battle()
+				if actual.size()>0:
+					var last=r.events.last_battle
+					print("after near=",lv.god_state.get(NatureCyclePerk.NEAR_KEY,0)," cash=",cash,"->",r.wallet.balance)
+					measure("steps",last.player,last.enemy,rng,rules.battle_time_limit,rules.overtime,actual.back())
+					quit()
+					return
+				break
+			if r.travel.current_id!=entry: break
+	print("no route")
+	quit(2)

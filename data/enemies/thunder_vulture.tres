@@ -20,9 +20,10 @@ display_names = {
 strength = 3
 schools = Array[StringName]([&"lightning"])
 base_stats = {
-"max_hp": 385,
+"max_hp": 240,
 "regen_stamina": 24
 }
+damage_scale = 0.62
 signature = Array[StringName]([&"thunder_plume", &"thunder_plume", &"thunder_plume", &"thunder_plume", &"beast_claw", &"beast_tusk_root"])
 item_tags = Array[StringName]([&"beast_part"])
 gold_signature = Array[StringName]([&"thunder_marrow"])
@@ -31,5 +32,6 @@ board = Vector2i(6, 4)
 species = &"beast"
 bagless = true
 loot_chance = {
+"pet_vulture_chick": 0.05,
 "vulture_breast": 0.5
 }

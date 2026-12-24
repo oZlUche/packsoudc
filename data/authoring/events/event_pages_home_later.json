@@ -1,0 +1,19 @@
+{
+  "id": "event_pages_home_later",
+  "title": "后两页",
+  "titles": {
+    "en": "Two More Pages"
+  },
+  "text": "你把两页纸夹进原来那五页后面。挎包的背带不知什么时候换过了，针脚很新。",
+  "texts": {
+    "en": "You tuck the two pages in behind the first five. At some point the strap on the satchel was replaced. The stitching is new."
+  },
+  "options": [
+    {
+      "label": "合上",
+      "labels": {
+        "en": "Close it"
+      }
+    }
+  ]
+}

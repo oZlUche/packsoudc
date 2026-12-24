@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_phokn"]
+
+[resource]
+script = ExtResource("1_phokn")
+id = &"weather"
+display_name = "天候"
+display_names = {
+"en": "Weather"
+}
+group = &"map_start"
+order = 31
+text = "同一张主图，每一趟的天候可能不同。每种天候带来一样好处和一样坏处，整趟不变。
+
+去过一张图，它的天候才会换。放着不去，下次还是这个。"
+texts = {
+"en": "The weather on a main map can change between runs. Each kind brings one benefit and one drawback for the whole run.
+
+A map's weather only changes after you visit it. Leave it alone and the weather stays."
+}
+related = Array[String](["night", "node_types"])
+where = "出发页的图名旁边。"
+wheres = {
+"en": "Beside the map name on the departure page."
+}
+met = &"weather"

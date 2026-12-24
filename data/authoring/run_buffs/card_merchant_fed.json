@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_fed",
+  "display_name": "路上吃饱",
+  "display_names": {
+    "en": "Fed on the Road"
+  },
+  "tags": [
+    "card_merchant_fed"
+  ]
+}

@@ -65,6 +65,11 @@ const SHARED := &"shared"
 @export var vitality_bonus: int = 0
 ## 这一章开局发的道具 id（在角色的初始包之上；序章二发一把匕首）。放不进包的到地上
 @export var starting_items: Array[StringName] = []
+## HOUR-ITEM-01：章节特产 —— 标了「不进随机来源」的道具，在这一章的随机来源（搜索、宝箱、掉落、局内商店、敌人装备）里照稀有度出现，别的章不出。
+## 写在这里的都得带 `no_random_source`（导入器查）
+@export var local_items: Array[StringName] = []
+## HUNTER-02：这张图自己的猎手（敌人 id）；出现的猎手一半是他（[LocalHunter]）。空 = 全照猎手池抽
+@export var local_hunter: StringName = &""
 ## 160 补一：这一章开局发的随身技能 id（写几次发几个；进腰带，不是道具）
 @export var starting_belt: Array[StringName] = []
 ## 088（作者定）：这一章开局发的**特殊道具**（不进背包，只是文本通知 + 图鉴点亮；序章二发望远镜 → 节点浮窗）。记在局外，以后每一局都有
@@ -90,6 +95,8 @@ const SHARED := &"shared"
 @export var fuse_hint: bool = false
 ## 285：打赢核心 BOSS 必掉的券（道具 id，带 `ticket` 标签；高级预设拿它换一套）。空 = 不掉（序章）
 @export var boss_ticket: StringName = &""
+## UNIQUE-01：这张图的精英、首领另外掷一次的专属掉落：道具 id → {"elite": 概率, "core": 概率}（0～1）
+@export var map_drops: Dictionary = {}
 ## 开局直接站在第一个出生点上，不用挑（084：序章只有一条路、一个出生点）
 @export var auto_spawn: bool = false
 ## 不走开局屏（084，作者：序章不要开局页面）：主菜单「新的一局」时只有这一章可选就直接开，角色取这一章列的第一个、种子随机
@@ -109,10 +116,51 @@ const SHARED := &"shared"
 ## 388（架构设计初值）：进入对局时先选一张质变牌；教程章节关掉（升级选牌的讲解挂在第一次升级上，开局先弹会抢在前面）
 @export var opening_qual_pick: bool = true
 
+## SEARCH-01：普通搜索点里换成架子、枯井、兽窝的份额（[PuzzleSpot]）；0 = 不换
+@export var spot_share: float = 0.0
+
+## HANDS-01：普通事件里换成要动手摆的四则的份额（[HandsTable]），每则一局至多一次；0 = 不换
+@export var hands_share: float = 0.0
+## EVENT-MORE-03：这张老图自己的那则事件这一局露不露面的机会（[OldMapEvents]）；0 = 不出
+@export var old_event_share: float = 0.0
+## NIGHT-EVENT-01：夜里、天候里的事件这一局露不露面的机会（[SkyEvents]）；0 = 不出
+@export var sky_event_share: float = 0.0
+
+## LINE-01：普通搜索点里换成流水线的份额（[LineTable]），一局至多一处；0 = 不换
+@export var line_share: float = 0.0
+
+## LATER-01：这一局有一则普通事件换成撤离时才知道结果的那三则之一的机会（[LaterEvents]）；0 = 不换
+@export var later_share: float = 0.0
+
+## MAP-EVEN-01：这张图的搜索和宝箱按更深多少算（0 最外 ～ 1 最内，加在点自己的深度上）；0 = 照点的深度
+@export var loot_depth: float = 0.0
+
 @export_group("一局的模块（101）")
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。
 ## 难度开的机制是另一层（[member DifficultyDef.mechanics]），两层叠加。加一种玩法 = 一个子类 + 注册表一行 + 这里一条
 @export var modules: Array[RunModule] = []
+
+@export_group("寒意与火堆（MAP05-B）")
+## 这一章的寒意规则（几步升一级、开战带几层【寒冷】、火堆多大、什么能烧）。空 = 没有寒意，也没有火堆
+@export var chill_rule: ChillRule = null
+
+@export_group("根须（MAP06-B）")
+## 这一章背包里长不长根须（几步一格、几步变老、拔了换什么、拖慢多少）。空 = 不长
+@export var root_rule: RootRule = null
+## MAP07-A：船身怎么歪；没写 = 这一章的地不会歪
+@export var hull_rule: HullRule = null
+
+@export_group("小型区域（AREA-01）")
+## 这一章是小型区域：入口条件、隔几趟再开、推不推进主图。空 = 主图或教程
+@export var side_area: SideAreaDef = null
+## 没有人的集市的数。空 = 没有摊子
+@export var lantern_rule: LanternRule = null
+## 帮人搬家的数。空 = 没有板车（AREA-02）
+@export var moving_rule: MovingRule = null
+## 一口旧井的数。空 = 没有井（AREA-03）
+@export var well_rule: WellRule = null
+## 蜂坡的数。空 = 没有蜂箱（AREA-04）
+@export var bee_rule: BeeRule = null
 
 @export_group("全局倒计时与保险箱（092，作者定）")
 ## 全局倒计时：这一局一共能花多少行动点（每走一步 -1，边的 action_cost 大于 1 就多扣）；归零 = 行动失败（战败结算，只有保险箱里的带得出）。0 = 这一章没有倒计时。
@@ -152,3 +200,12 @@ func allows_character(p_id: StringName) -> bool:
 ## 218 补充一：[member coaches] 里这一屏的教程 id（[constant COACH_KINDS] 之一）；没有 = &""
 func coach_for(kind: StringName) -> StringName:
 	return StringName(String(coaches.get(String(kind), "")))
+
+
+## 476：同一章，换成 [param path] 那张固定地图（副本，不动章节资产）。试玩和测试用
+func on_fixed_map(path: String) -> ChapterDef:
+	var out := duplicate() as ChapterDef
+	out.map_source = MapSource.new()
+	out.map_source.mode = MapSource.Mode.PRESET
+	out.map_source.preset_path = path
+	return out

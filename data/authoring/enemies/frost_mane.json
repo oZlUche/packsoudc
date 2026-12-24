@@ -9,9 +9,10 @@
     "ice"
   ],
   "base_stats": {
-    "max_hp": 230,
+    "max_hp": 130,
     "block": 2
   },
+  "damage_scale": 0.57,
   "signature": [
     "permafrost_marrow",
     "permafrost_marrow",

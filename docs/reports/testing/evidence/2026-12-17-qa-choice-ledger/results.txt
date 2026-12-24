@@ -1,0 +1,81 @@
+### ia
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### ifull
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### start
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+start checks=36 failures=0
+exit=0
+### relay
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+relay checks=108 failures=0
+exit=0
+### restore
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+start action.escape off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["fight", "feint", "ambush", "steal"]
+FAIL start action.escape off setting
+FAIL start action.escape off menu
+start action.escape bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["fight", "feint", "ambush", "steal"]
+FAIL start action.escape bad setting
+FAIL start action.escape bad menu
+start action.escape missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+start action.steal off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush"]
+FAIL start action.steal off setting
+FAIL start action.steal off menu
+start action.steal off explicit submit left=1
+FAIL start action.steal off explicit submit
+start action.steal bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush"]
+FAIL start action.steal bad setting
+FAIL start action.steal bad menu
+start action.steal missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+start action.ambush off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "steal"]
+FAIL start action.ambush off setting
+FAIL start action.ambush off menu
+start action.ambush bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "steal"]
+FAIL start action.ambush bad setting
+FAIL start action.ambush bad menu
+start action.ambush missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+start action.feint off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "ambush", "steal"]
+FAIL start action.feint off setting
+FAIL start action.feint off menu
+start action.feint bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "ambush", "steal"]
+FAIL start action.feint bad setting
+FAIL start action.feint bad menu
+start action.feint missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+relay action.escape off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["fight", "feint", "ambush", "steal"]
+FAIL relay action.escape off setting
+FAIL relay action.escape off menu
+relay action.escape bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["fight", "feint", "ambush", "steal"]
+FAIL relay action.escape bad setting
+FAIL relay action.escape bad menu
+relay action.escape missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+relay action.steal off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush"]
+FAIL relay action.steal off setting
+FAIL relay action.steal off menu
+relay action.steal off explicit submit left=1
+FAIL relay action.steal off explicit submit
+relay action.steal bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush"]
+FAIL relay action.steal bad setting
+FAIL relay action.steal bad menu
+relay action.steal missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+relay action.ambush off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "steal"]
+FAIL relay action.ambush off setting
+FAIL relay action.ambush off menu
+relay action.ambush bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "steal"]
+FAIL relay action.ambush bad setting
+FAIL relay action.ambush bad menu
+relay action.ambush missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+relay action.feint off enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "ambush", "steal"]
+FAIL relay action.feint off setting
+FAIL relay action.feint off menu
+relay action.feint bad enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "ambush", "steal"]
+FAIL relay action.feint bad setting
+FAIL relay action.feint bad menu
+relay action.feint missing enabled=true reason= rows=["free", "fight", "feint", "ambush", "steal"] expected=["free", "fight", "feint", "ambush", "steal"]
+restore checks=122 failures=34
+exit=1

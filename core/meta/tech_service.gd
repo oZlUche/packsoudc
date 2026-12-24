@@ -6,6 +6,10 @@
 class_name TechService
 extends RefCounted
 
+## TECH-PAY-01：科技要这几种史诗兽材里的哪一种，交哪一种随机掉的史诗兽材都行（[method accepts]）
+const ANY_PART: Array[StringName] = [&"molten_scale", &"permafrost_marrow", &"thunder_plume", &"bonesplit_claw", &"bone_dice"]
+const EPIC := 3
+
 
 ## 当前级（没升过 = 0）
 static func level(meta: MetaState, id: StringName) -> int:
@@ -37,11 +41,45 @@ static func needed(meta: MetaState, def: TechDef) -> Dictionary:
 	return out
 
 
+## 要的是 [param key]，交 [param item_def] 算不算
+static func accepts(key: String, item_def: ItemDef) -> bool:
+	return item_def != null and (String(item_def.id) == key or is_any_part(key) and item_def.rarity == EPIC
+		and item_def.has_tag(&"material") and item_def.has_tag(&"beast_part") and not item_def.is_no_random_source())
+
+
+## 这种材料能不能拿别的史诗兽材抵
+static func is_any_part(key: String) -> bool:
+	return ANY_PART.has(StringName(key))
+
+
+## 交这一件会算进哪一种还差的材料：先认同一种，再认能抵的；都不差 = 空
+static func pays_for(meta: MetaState, def: TechDef, item_def: ItemDef) -> String:
+	if item_def == null:
+		return ""
+	var left := needed(meta, def)
+	if int(left.get(String(item_def.id), 0)) > 0:
+		return String(item_def.id)
+	for key: String in left:
+		if int(left[key]) > 0 and accepts(key, item_def):
+			return key
+	return ""
+
+
+## 仓库里能拿来交 [param key] 的，按先后：先原来那一种，再从便宜的到贵的。
+## 封存的、给配方留着的、玩家锁住的不算。[param first] = 玩家点的那一种，排最前
+static func payable(meta: MetaState, key: String, first: StringName = &"") -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for inst: ItemInstance in meta.warehouse.items():
+		if accepts(key, inst.def) and not inst.is_locked_by_player() and not inst.def.is_sealed():
+			out.append(inst)
+	var rank := func(i: ItemInstance) -> Array: return [0 if i.def.id == first else 1, 0 if String(i.def.id) == key else 1, ItemValue.of(i.def), String(i.def.id), i.uid]
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return rank.call(a) < rank.call(b))
+	return out
+
+
 ## 这件是不是下一级还差的材料
 static func can_submit(meta: MetaState, def: TechDef, item_def: ItemDef) -> bool:
-	if item_def == null:
-		return false
-	return int(needed(meta, def).get(String(item_def.id), 0)) > 0
+	return pays_for(meta, def, item_def) != ""
 
 
 ## 交一件：从仓库移除、计数 +1。不需要这件 / 仓库里没有返回 false
@@ -49,7 +87,7 @@ static func submit(meta: MetaState, def: TechDef, uid: int) -> bool:
 	if meta == null or def == null:
 		return false
 	var inst := meta.warehouse.get_item(uid)
-	if inst == null or not can_submit(meta, def, inst.def):
+	if inst == null or inst.is_prepped() or not can_submit(meta, def, inst.def):     # TECH-LAB-01：给配方留着的不交
 		return false
 	meta.warehouse.remove(uid)
 	return deposit(meta, def, inst.def)
@@ -57,11 +95,12 @@ static func submit(meta: MetaState, def: TechDef, uid: int) -> bool:
 
 ## 记一件（东西已经离开仓库：拖进上交区的那一件）。不需要这件返回 false、什么也不记
 static func deposit(meta: MetaState, def: TechDef, item_def: ItemDef) -> bool:
-	if meta == null or not can_submit(meta, def, item_def):
+	var pays := pays_for(meta, def, item_def) if meta != null else ""
+	if pays == "":
 		return false
 	var key := String(def.id)
 	var got: Dictionary = meta.tech_deposits.get(key, {})
-	got[String(item_def.id)] = int(got.get(String(item_def.id), 0)) + 1
+	got[pays] = int(got.get(pays, 0)) + 1     # 抵的也记在原来那一种上
 	meta.tech_deposits[key] = got
 	meta.changed.emit()
 	return true
@@ -100,7 +139,27 @@ static func prereqs_met(meta: MetaState, def: TechDef) -> bool:
 	for req in def.requires:
 		if level(meta, req) < 1:
 			return false
-	return true
+	return gates_left(meta, def).is_empty()
+
+
+## TECH-FOLD-01：还差的条件（[member TechDef.needs]、[member TechDef.deed]）：[code]{"tech": id, "level": n}[/code] 或 [code]{"deed": id}[/code]
+static func gates_left(meta: MetaState, def: TechDef) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id in def.needs:
+		var any := gate_techs(String(id))
+		if any.all(func(one: StringName) -> bool: return level(meta, one) < int(def.needs[id])):
+			out.append({"tech": any[0], "level": int(def.needs[id])} if any.size() == 1 else {"tech": any[0], "any": any, "level": int(def.needs[id])})
+	if def.deed != &"" and (meta == null or not meta.deeds.has(String(def.deed))):
+		out.append({"deed": def.deed})
+	return out
+
+
+## 条件里写的是哪几项科技（`a|b` = 有一样就行）
+static func gate_techs(id: String) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for one in id.split("|"):
+		out.append(StringName(one))
+	return out
 
 
 ## 还没点亮的前置（按 [param defs] 查定义；查不到的 id 跳过）
@@ -200,8 +259,7 @@ static func upgrade(meta: MetaState, def: TechDef) -> bool:
 	meta.spend_insight(tier.insight)     # 319：机制树只花见识
 	meta.tech_deposits.erase(String(def.id))
 	meta.tech_levels[String(def.id)] = level(meta, def.id) + 1
-	if def.effect != null:
-		def.effect.derive(meta, level(meta, def.id))
+	derive_one(meta, def)
 	meta.changed.emit()
 	return true
 
@@ -211,17 +269,82 @@ static func upgrade(meta: MetaState, def: TechDef) -> bool:
 static func derive(meta: MetaState, defs: Array) -> void:
 	if meta == null:
 		return
+	meta.tech_alts_on.clear()
+	meta.tech_run_modes.clear()
 	for d in defs:
 		var def := d as TechDef
-		if def != null and def.effect != null:
-			def.effect.derive(meta, level(meta, def.id))
+		if def != null:
+			derive_one(meta, def)
 	# 118：科技给的 buff 里不属于任何科技的（科技删了 / 改了 buff id）清掉，免得一局悄悄多一条
 	var owned := {}
 	for d in defs:
 		var def := d as TechDef
-		if def != null and def.effect is TechRunBuff:
-			for id in (def.effect as TechRunBuff).buffs:
-				owned[id] = true
+		if def == null:
+			continue
+		var effects: Array = [def.effect]
+		for alt in def.alts:
+			effects.append(alt.effect)
+		for e in effects:
+			if e is TechRunBuff or e is TechRunMode:
+				for id in e.buffs:
+					owned[id] = true
 	for id in meta.tech_buffs.duplicate():
 		if not owned.has(id):
 			meta.tech_buffs.erase(id)
+
+
+#region 另一种选法（TECH-TREE-02）
+## 一项科技按现在的级数和选法推算一遍：先把每一种都清掉，再按在用的那一种来
+static func derive_one(meta: MetaState, def: TechDef) -> void:
+	var lv := level(meta, def.id)
+	meta.tech_alts_on.erase(String(def.id))
+	var alt := alt_of(meta, def)
+	if not def.alts.is_empty():
+		if def.effect != null:
+			def.effect.derive(meta, 0)
+		for a in def.alts:
+			if a.effect != null:
+				a.effect.derive(meta, 0)
+	if alt != null:
+		meta.tech_alts_on[String(def.id)] = String(alt.id)
+	var used := effect_of(def, alt)
+	if used != null:
+		used.derive(meta, lv)
+
+
+## 换了选法、级数也够的那一种；用的是标准的返回 null。[param at_level] 给了就按那一级看（下一级会怎样）
+static func alt_of(meta: MetaState, def: TechDef, at_level: int = -1) -> TechAlt:
+	if meta == null or def == null:
+		return null
+	var picked := String(meta.tech_modes.get(String(def.id), ""))
+	var lv := at_level if at_level >= 0 else level(meta, def.id)
+	for a in def.alts:
+		if String(a.id) == picked and lv >= a.from_level:
+			return a
+	return null
+
+
+static func effect_of(def: TechDef, alt: TechAlt) -> TechEffect:
+	return alt.effect if alt != null and alt.effect != null else def.effect
+
+
+## 这项科技现在用的是不是另一种（[param alt] 空 = 哪一种都算）。不用拿到定义，规则里直接问
+static func alt_on(meta: MetaState, id: StringName, alt: StringName = &"") -> bool:
+	if meta == null:
+		return false
+	var on := String(meta.tech_alts_on.get(String(id), ""))
+	return on != "" and (alt == &"" or on == String(alt))
+
+
+## 换选法，[param alt] 空 = 换回标准的。没这一种、级数不够返回 false。推算和存盘由 [method GameFlow.choose_tech] 做
+static func choose(meta: MetaState, def: TechDef, alt: StringName) -> bool:
+	if meta == null or def == null:
+		return false
+	if alt == &"":
+		return meta.tech_modes.erase(String(def.id))
+	for a in def.alts:
+		if a.id == alt and level(meta, def.id) >= a.from_level and meta.tech_modes.get(String(def.id), "") != String(alt):
+			meta.tech_modes[String(def.id)] = String(alt)
+			return true
+	return false
+#endregion

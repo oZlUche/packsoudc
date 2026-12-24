@@ -61,7 +61,7 @@ static func _cost_factor(run: RunState, uid: int) -> float:
 
 ## 256 定稿（作者 15:48，报告 §8.13 / docs/characters.md）：id → [生命, 耐力, 耐力回复, 体力, 棋盘, 负重, 技能 id]
 const FINAL := {
-	&"marcus": [195.0, 130.0, 10.0, 5, Vector2i(8, 6), 48, [&"drill"]],
+	&"marcus": [195.0, 130.0, 10.0, 5, Vector2i(8, 6), 48, [&"drill", &"guard"]],     # LIVE-MARCUS-01 加协防
 	&"brutus": [300.0, 130.0, 8.0, 8, Vector2i(9, 6), 64, []],
 	&"andreus": [160.0, 110.0, 8.0, 3, Vector2i(7, 6), 48, [&"ambush", &"ransom"]],
 }
@@ -276,6 +276,10 @@ static func run_phalera(t: TestCase) -> void:
 	var win := func(type: String, won: bool = true) -> void:
 		run.events.last_battle = {"type": type}
 		run.events.battle_finished.emit(node, null, won)
+	t.check(run.set_module_enabled(&"honor", false), "暂停军功")
+	win.call("battle")
+	t.eq(GrowthProfile.honor_of(pin), 0, "暂停期间打赢不加点")
+	t.check(run.set_module_enabled(&"honor", true), "恢复军功")
 	win.call("battle", false)
 	t.eq(GrowthProfile.honor_of(pin), 0, "输了不记")
 	win.call("battle")
@@ -439,6 +443,15 @@ static func frame_ransom_screen(t: TestCase, root: Window) -> void:
 	t.check(scr.scale_widget().tilt_degrees() > 0.0, "左重：左盘低")
 	scr.set_coins(0)
 	t.check(scr.pay_button().disabled == (worth < price), "金币拿回来：按刀够不够")
+	var stepper: StoneStepper = scr._coins
+	for i in price:
+		if not stepper.plus.disabled:
+			stepper.plus.pressed.emit()
+	t.eq([scr.weight(), stepper.plus.disabled], [maxi(price, worth), true], "一直按加号：最后一下只补差的，正好够价就停")
+	t.check(scr.take_back(knife.uid), "刀拿回来")
+	scr.set_coins(price)
+	t.check(scr.offer(knife.uid), "钱够了再放刀")
+	t.eq(scr.coins, maxi(0, price - worth), "多出来的金币退回")
 	# 不求饶：刀回包里
 	var v := run.vitality.current
 	scr.refuse()

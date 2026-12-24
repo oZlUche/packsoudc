@@ -25,7 +25,7 @@ An item can span several bags, but it gets no bonus from any of them. Moving a b
 
 Bags add no Load. Crystals in a {item:rune_pouch} keep their Durability. A {item:treasure_satchel} raises the sale price of its contents and halves their Load.
 
-Extract to keep bags on your Board. Store them on the Bag Rack at base. You can't entrust bags, and defeat costs you the bags you carry."
+Extract to keep bags on your Board. Store them on the Bag Rack at camp. You can't entrust bags, and defeat costs you the bags you carry."
 }
-related = Array[String](["drag_and_rotate", "grant_receive_slots", "warehouse"])
+related = Array[String](["drag_and_rotate", "grant_receive_slots", "warehouse", "stacking", "strapping"])
 see_items = Array[StringName]([&"bag_small", &"bag_leather", &"bag_long", &"belt_potion"])

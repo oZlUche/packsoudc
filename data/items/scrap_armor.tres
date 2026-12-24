@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_5irp6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_xeoxe"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_3vgy8"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_jl43q"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_cc832"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_n2xn4"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_13qb1"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_gckmq"]
+
+[sub_resource type="Resource" id="Resource_w53et"]
+script = ExtResource("4_jl43q")
+base_stats = {
+"max_armor": 26
+}
+
+[sub_resource type="Resource" id="Resource_aicu2"]
+script = ExtResource("8_gckmq")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("7_13qb1")
+id = &"scrap_armor"
+display_name = "开线皮甲"
+display_names = {
+"en": "Split Leather Armor"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_aicu2")
+rarity = 1
+value = 18
+tags = Array[StringName]([&"armor", &"barbarian", &"nature", &"no_random_source"])
+material = "leather"
+combat = SubResource("Resource_w53et")

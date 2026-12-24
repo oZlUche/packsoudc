@@ -46,6 +46,8 @@ var _session: SearchSession = null
 var _loot: LootView
 ## 回话（拿不下放在地上、合成了……）：平时空着，不写状态
 var _take_btn: IconButton
+## ROLE-TAMER-01：驯兽师打赢野兽后的「带走幼崽」（没有这个选项时 null）
+var tame_btn: Button = null
 var _close_btn: IconButton = null
 var _minimize_btn: IconButton = null
 ## 090：这是不是 BOSS 的战利品屏（Esc 不收）
@@ -59,8 +61,15 @@ var _loot_box: ScrollContainer
 var _loot_frame: NinePatchRect
 var _player_frame: NinePatchRect
 var _extras: Array[TextureRect] = []
+## 赌徒【偷换底牌】：这一次算几件、中没中，和那颗键（没有这一手法 = null）
+var _swap: HBoxContainer = null
+var _swap_box: Control = null
 ## 267：材料节点的搜索屏，收获框左上角一枚段头签写节点种类（矿脉 / 林地 / 遗骸 / 符文堆）；普通搜索点没有
 var kind_tag: HeaderTag = null
+## P07-L1-15：玩家棋盘下、三张签上独占的余额行（候选开着才有；没有 = null）
+var _receipt: P07BattleReceiptRow = null
+## 余额行离玩家棋盘外框的空隙
+const RECEIPT_GAP := 4.0
 
 
 func open(payload: Dictionary) -> void:
@@ -80,9 +89,10 @@ func open(payload: Dictionary) -> void:
 	panel.add_child(_stage)
 	_overlay_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
-	_boss = _session == null and flow.run != null and flow.run.boss_cleared
+	_boss = _session == null and flow.run != null and flow.run.boss_cleared and flow.run.boss_way_out()
 	var chest := _session != null and not _session.detached and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
-	_kind = frame_kind_of(_session != null, chest, ChestPlacer.rarity_of(_session.node) if chest else 0, _boss)
+	var foe := _session.foe_chest if _session != null else -1     # HUNTER-BAG-01：猎手留下的
+	_kind = frame_kind_of(_session != null, chest or foe >= 0, foe if foe >= 0 else (ChestPlacer.rarity_of(_session.node) if chest else 0), _boss)
 	var title := "node.label.chest" if chest else ("loot.search_title" if _session != null else "trial.loot")
 	_source_panel = _window(title, false)
 	_pack_panel = _window("loot.pack_title", true)
@@ -93,7 +103,10 @@ func open(payload: Dictionary) -> void:
 
 	_loot = LootView.new()
 	_loot.label_font = font
+	_loot.marks_stars = true
 	_loot.inventory = _container
+	if _boss and _container != null and _container == flow.run.pending_loot and _container == flow.run.core_reward_box:
+		_loot.show_core_reward(flow.run, _loot_frame)
 	# 每档稀有度搜几秒是节点规则里的数（058 第 5 条）：会话有自己的规则，尸体容器用这一局的
 	var search_rules: SearchRules = _session.rules if _session != null else (flow.run.node_rules.search if flow.run != null and flow.run.node_rules != null else null)
 	if search_rules != null and not search_rules.reveal_seconds.is_empty():
@@ -103,6 +116,7 @@ func open(payload: Dictionary) -> void:
 	_stage.add_child(_loot_box)
 	# 090：长说明在悬浮提示里，按钮上只写动作（棋盘美术：字画在火漆签上）
 	_take_btn = IconButton.make_art(BRONZE_DIR, "take_all", UiText.t("loot.take_all"), UiText.t("loot.take_all_tip"), take_all)
+	KeyWalk.home(_take_btn)
 	var take_label: Dictionary = ((BoardFrame.layout().get("loot_screen", {}) as Dictionary).get("take_all", {}) as Dictionary).get("label", {})
 	_take_btn.art_label = UiText.t("loot.take_all")     # 铜面板那张图上不带字（英文界面也就不用另出图）
 	_take_btn.art_label_center = _v2(take_label.get("center_in_image", [185, 51]))
@@ -110,12 +124,19 @@ func open(payload: Dictionary) -> void:
 	_take_btn.art_label_color = Color(String(take_label.get("color", "#f3e6c8")))
 	_take_btn.set_meta(AudioHub.META_KEY, &"")     # 206：响 loot.take_all（搬走了才响），不叠按钮声
 	_stage.add_child(_take_btn)
+	if _session == null and flow.run != null and TamerTame.why(flow.run) == "":
+		var pup := TamerTame.pup_def(flow.run)
+		tame_btn = UiTheme.make_stone_button(UiText.t("loot.tame") % Names.of(pup), tame, true)
+		tame_btn.name = "TameKey"
+		tame_btn.tooltip_text = UiText.t("loot.tame_tip")
+		_stage.add_child(tame_btn)
+	_make_quick()
 	if _session != null:
 		# 作者 12-10（反复搜索修复）：搜索屏右上角只有【关闭】—— 揭示中、揭示完都回「再搜 / 走」。
 		# v10.57 揭示完换成【收起】（回地图）后，鼠标再也点不到「再搜一次」
 		_close_btn = _corner("btn_close", "×", UiText.t("loot.close_tip"), close_search)
 	else:
-		_minimize_btn = _corner("btn_minimize", "－", UiText.t("camp.fold") + "\n" + (UiText.t("loot.extract_results") if _boss else UiText.t("loot.leave_rest")), to_map)
+		_minimize_btn = _corner("btn_minimize", "－", UiText.t("camp.fold") + "\n" + (UiText.t("loot.extract_results") if _ends() else UiText.t("loot.leave_rest")), to_map)
 
 	BoardFrame.mark(_loot, _loot_frame, BoardFrame.dark_seams())     # 227：外框是上面那张铜面板深色框
 	_inv = _mount_bag(_stage, _loot, _container, "")     # 084：棋盘上双击 → 放回容器；回话不显示（作者 21:16 删了那一行）
@@ -123,6 +144,10 @@ func open(payload: Dictionary) -> void:
 	_strip.use_player_row()
 	_stage.add_child(_strip)
 	BoardFrame.dress_player(_inv.board_view, _player_frame)
+	if P07BattleReceipt.mine(flow.run):     # P07-L1-15：战利品页认这一场的那一笔（payload 带结算身份），宝箱、搜索、离开后重开只见余额
+		var rid := String(payload.get("receipt", P07BattleReceipt.page_id(flow.run))) if _session == null else ""
+		_receipt = P07BattleReceiptRow.make(flow.run, rid)
+		_stage.add_child(_receipt)
 	_stage.move_child(_inv, _player_frame.get_index() + 1)
 	# 084：容器里双击 → 试着放进背包（没空间就到地上）；没亮的不动。
 	# 玩家自己的东西放回容器不会变成「未知」：LootView 把绑定之后才出现的都当亮过
@@ -140,6 +165,7 @@ func open(payload: Dictionary) -> void:
 	_loot.reveal_finished.connect(_refresh)
 	if _session != null:
 		_session.searched.connect(_on_searched)
+		_show_choices()
 		_session.haul_changed.connect(func(box: GridInventory):
 			if _container != box:
 				_container.changed.disconnect(_refresh)
@@ -162,6 +188,10 @@ func open(payload: Dictionary) -> void:
 	if flow.run != null and flow.run.board != null:
 		flow.run.board.changed.connect(_refresh)     # 报告 428 第 3 条：背包里换了东西，容器里的淡色小锤跟着变
 	resized.connect(_layout)
+	if _session != null:
+		_make_swap()
+	elif _container != null:
+		_make_hunt_trade()
 	_stage.item_rect_changed.connect(_layout)
 	_loot.resized.connect(_layout)
 	_inv.board_view.resized.connect(_layout)
@@ -267,7 +297,16 @@ func _source_width() -> float:
 func panel_size() -> Vector2:
 	var slot := _player_slot()
 	var right := maxf(slot.x, _strip.span_for(slot.x)) + EDGE * 2
-	return Vector2(_source_width() + GAP + right, TOP + maxf(slot.y, _loot_cells_size().y) + FOOT)
+	return Vector2(_source_width() + GAP + right, TOP + maxf(slot.y + receipt_room(), _loot_cells_size().y) + FOOT)
+
+
+## P07-L1-15：余额行占的高（没有这一行 = 0）
+func receipt_room() -> float:
+	return P07BattleReceiptRow.H + RECEIPT_GAP if _receipt != null else 0.0
+
+
+func receipt_row() -> P07BattleReceiptRow:
+	return _receipt
 
 
 ## 255 补充一（作者 10:51）：背包那块位子的格子区 —— 宽永远九格（窄的棋盘在里面居中），高照棋盘
@@ -319,10 +358,19 @@ func _layout() -> void:
 	_place_frame(_player_frame, player_cells, player_size, pp)
 	_place_extras(loot_cells - Vector2(lp, lp), loot_size + Vector2(lp, lp) * 2.0)
 	_take_btn.position = Vector2((split - _take_btn.get_combined_minimum_size().x) * 0.5, want.y - trim - take_mid() - TAKE_INSET - TAKE_VISIBLE * 0.5).floor() - off
+	if _swap != null:     # 收获框底下正中
+		var wide := _swap.get_combined_minimum_size()
+		_swap.position = Vector2(loot_cells.x + (loot_size.x - wide.x) * 0.5, loot_cells.y + loot_size.y + lp + 10.0).floor()
+	for beside: Control in [_quick, tame_btn]:     # CLICKS-01：【全部拾取】右边一列；幼崽的【驯服】同一处
+		if beside != null:
+			beside.position = (_take_btn.position + Vector2(_take_btn.get_combined_minimum_size().x + 14.0, (_take_btn.get_combined_minimum_size().y - beside.get_combined_minimum_size().y) * 0.5)).floor()
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
 		_strip.set_width(slot.x)
 		var x := _pack_panel.position.x + (_pack_panel.size.x - _strip.span_for(slot.x)) * 0.5
 		_strip.position = Vector2(x, want.y - take_mid() - _strip.strip_height() * 0.5 - off.y).floor()
+	if _receipt != null:     # P07-L1-15：玩家棋盘外框下沿、三张签上面，按九格的位子宽
+		_receipt.position = Vector2(slot_cells.x, player_cells.y + player_size.y + pp + RECEIPT_GAP).floor()
+		_receipt.size = Vector2(slot.x, P07BattleReceiptRow.H)
 	# 最右那个位置：搜索屏是【关闭】，战利品屏是【收起】（一屏只有一颗）
 	var right := _close_btn if _close_btn != null else _minimize_btn
 	var side := right.custom_minimum_size
@@ -416,6 +464,8 @@ func take_all() -> void:
 		if not ground.has_item(uid):
 			ground.landing_from.erase(uid)
 	_refresh()
+	if _container.item_count() == 0:
+		KeyWalk.turn_to(_close_btn if _close_btn != null else _minimize_btn)
 
 
 ## §9.1：上一次「全部拾取」的结果 `{"board": 进了背包几件, "storage": 放不下落在地上几件}`（测试读）
@@ -436,6 +486,18 @@ func leave() -> void:
 
 ## 084：收起回地图，什么都不结束：会话还开着 / 没拿的还在这个点上，地图上「回到这个点」能再开。
 ## 待拾取已经空了就不必留：直接丢掉（回地图）
+## ROLE-TAMER-01：带走幼崽 —— 这一场的战利品全部放弃，幼崽落在地上（地图上弹获得提示）。这一屏只剩别处并进来的东西就留着，空了就收
+func tame() -> void:
+	if flow.run == null or TamerTame.tame(flow.run) == null:
+		return
+	if tame_btn != null:
+		tame_btn.queue_free()
+		tame_btn = null
+	_refresh()
+	if _container == null or _container.item_count() == 0:
+		to_map()
+
+
 func to_map() -> bool:
 	if _session == null and _container != null and _container.item_count() == 0 and flow.run != null and flow.run.pending_loot == _container:
 		flow.discard_loot()
@@ -447,10 +509,13 @@ func loot_view() -> LootView:
 	return _loot
 
 
-## 090：Esc = 收起回地图（最小化）。BOSS 的战利品屏不接：那儿「收起」= 不要剩下的直接撤离，不能一个 Esc 误触。
+## 090：Esc = 收起回地图（最小化）。收起就结算的 BOSS 战利品屏不接：那儿「收起」= 不要剩下的直接撤离，不能一个 Esc 误触。
 ## 作者 10-22：搜索屏的 Esc = 关闭（同右上角关闭，回到「再搜 / 走」），不收起
 func escape() -> bool:
-	if _boss:
+	if _swap_box != null:
+		close_swap()
+		return true
+	if _ends():
 		return false
 	if _session != null:
 		return close_search()
@@ -464,9 +529,14 @@ func confirm_key(_space: bool) -> bool:
 			return false
 		take_all()
 		return true
-	if _boss:
+	if _ends():
 		return false
 	return escape()
+
+
+## 收起就直接结算的首领战利品（能暂不撤离的会再问一句，不算）
+func _ends() -> bool:
+	return _boss and not flow.run.can_stay_after_boss()
 
 
 func is_search() -> bool:
@@ -474,7 +544,200 @@ func is_search() -> bool:
 #endregion
 
 
+#region 少点几下（CLICKS-01，规则在 [QuickSteps]）
+var _quick: VBoxContainer = null
+
+
+## 搜索：【都拿，再搜】【都拿，离开】；战利品：【都拿，离开】，搜索时招来的那一场后面还能再搜的也两颗都有。原来的【全部拾取】和右上角那颗照旧。
+## 不给的：首领的战利品（收起以后问撤不撤离）、能带走幼崽的（要先选）、教程里自己写的那几次搜索
+func _make_quick() -> void:
+	if flow.run == null or _boss or tame_btn != null:
+		return
+	if _session == null and (_container == null or _container != flow.run.pending_loot):
+		return
+	var next := QuickSteps.after_search(_session, flow.run.events) if _session != null else QuickSteps.after_loot(flow)
+	if next.is_empty():
+		return
+	var rows: Array = [["QuickLeave", quick_leave.bind(false)]]
+	if next["again"] != null:
+		rows.push_front(["QuickAgain", quick_leave.bind(true)])
+	_quick = UiTheme.vbox(6)
+	_quick.name = "Quick"
+	for row in rows:
+		var b := UiTheme.make_stone_button("", row[1], false, Vector2(0, 38), 15)
+		b.name = row[0]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_quick.add_child(b)
+		if row[0] == "QuickAgain":
+			EventCostIcons.attach(b, next["again"])
+	_stage.add_child(_quick)
+	_sync_quick()
+
+
+## 里面空了就不写「都拿」
+func _sync_quick() -> void:
+	if _quick == null:
+		return
+	_quick.visible = _session == null or _session.choices.is_empty()
+	var empty := _container == null or _container.item_count() == 0
+	for b: Button in _quick.get_children():
+		var key := "loot.quick_again" if b.name == "QuickAgain" else "loot.quick_leave"
+		b.text = UiText.t(key + "_empty" if empty else key)
+
+
+## 都拿（放不下的落在地上，同【全部拾取】），然后收起、接着搜或离开
+func quick_leave(again: bool) -> void:
+	if _container == null or _drag.is_dragging() or (_session != null and not _session.choices.is_empty()):
+		return
+	if _container.item_count() > 0:
+		take_all()
+	if _session != null:
+		close_search()
+	elif flow.run.pending_loot == _container:     # 设置里开了「拿完自动关」的，上面那一下已经关了
+		to_map()
+	QuickSteps.go_on(flow, again)
+#endregion
+
+
+#region 赌徒【偷换底牌】
+const Gambler := preload("res://core/run/roles/gambler_table.gd")
+
+
+func _make_swap() -> void:
+	if not Gambler.active(flow.run) or String(Gambler.hand(flow.run).get("game", "")) != Gambler.SEARCH:
+		return
+	var items := Gambler.is_item(Gambler.hand(flow.run)) and Gambler.Cards.has(flow.run, Gambler.Cards.SWAP)
+	if not items and not Gambler.Cards.can_use(flow.run, Gambler.Cards.SWAP):
+		return
+	_swap = UiTheme.hbox(12)
+	_stage.add_child(_swap)
+	_swap.add_child(UiTheme.make_label("", 16, UiTheme.INK))
+	_swap.add_child(UiTheme.make_button(UiText.t("bet.swap"), ask_swap, UiPalette.Tier.SECONDARY, 14))
+	_sync_swap()
+
+
+## 都亮出来了才写件数，免得比翻东西先知道
+func _sync_swap() -> void:
+	if _swap == null:
+		return
+	if _session == null:     # KIT-03：都翻开了才问，换过、拿走了就收起
+		_swap.visible = search_done() and not TradeKitModule.of(flow.run).hunt_offers(_container).is_empty()
+		return
+	var h := Gambler.hand(flow.run)
+	_swap.visible = search_done() and h.has("count")
+	if not _swap.visible:
+		return
+	(_swap.get_child(0) as Label).text = GamblerPanel.count_line(h, {"count": int(h["count"]), "status": String(h["status"]), "net": int(h["net"])})
+	var key := _swap.get_child(1) as Button
+	key.disabled = not Gambler.Cards.can_swap(flow.run)
+	key.text = UiText.t("bet.swap_items" if Gambler.is_item(h) else ("bet.swap_used" if bool(h.get("used", false)) else "bet.swap"))
+	_layout.call_deferred()
+
+
+## 先看多一件、少一件各怎么算，再选
+func ask_swap() -> void:
+	if _swap_box != null or not Gambler.Cards.can_swap(flow.run):
+		return
+	_swap_box = _shade(0.7, true)
+	var frame := _modal_panel(UiText.t("bet.swap"), 24)
+	_swap_box.get_child(0).add_child(frame)
+	var box := UiTheme.vbox(12)
+	frame.content.add_child(box)
+	var h := Gambler.hand(flow.run)
+	for by in [1, -1]:
+		var to := Gambler.Cards.swap_preview(flow.run, by)
+		if not to.is_empty():
+			box.add_child(UiTheme.make_stone_button(UiText.t("bet.swap_more" if by > 0 else "bet.swap_less") % GamblerPanel.count_line(h, to), swap.bind(by), false, Vector2(420, 54), 16))
+	var keep := UiTheme.make_button(UiText.t("bet.swap_keep"), close_swap, UiPalette.Tier.MINOR, 14)
+	keep.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(keep)
+
+
+func swap(by: int) -> void:
+	var why := flow.use_trick(Gambler.Cards.swap.bind(flow.run, by))
+	close_swap()
+	if why == "save_failed":
+		NoticeLayer.post(self, UiText.t("bet.trick_failed"))
+	_sync_swap()
+
+
+func close_swap() -> void:
+	if _swap_box != null:
+		_swap_box.queue_free()
+		_swap_box = null
+
+
+func swap_row() -> HBoxContainer:
+	return _swap
+#endregion
+
+
+#region KIT-03 分猎包
+func _make_hunt_trade() -> void:
+	var trade := TradeKitModule.of(flow.run)
+	if trade == null or trade.hunt_offers(_container).is_empty():
+		return
+	_swap = UiTheme.hbox(12)
+	_stage.add_child(_swap)
+	_swap.add_child(UiTheme.make_button(UiText.t("trade.hunt_ask"), ask_hunt_trade, UiPalette.Tier.SECONDARY, 14))
+
+
+## 先看每份能换成什么；挑一个再问一次，随时可以原样留着
+func ask_hunt_trade(chosen: Dictionary = {}) -> void:
+	close_swap()
+	var trade := TradeKitModule.of(flow.run)
+	var offers := trade.hunt_offers(_container) if trade != null else ([] as Array[Dictionary])
+	if offers.is_empty() or _drag.is_dragging():
+		return
+	_swap_box = _shade(0.7, true)
+	var frame := _modal_panel(UiText.t("trade.hunt_ask"), 24)
+	_swap_box.get_child(0).add_child(frame)
+	var box := UiTheme.vbox(12)
+	frame.content.add_child(box)
+	for o in offers:
+		if not chosen.is_empty() and chosen != o:
+			continue
+		var line := UiText.t("field.lab_act") % [Names.of(_container.get_item(int(o["uid"])).def), Names.of(flow.run.items.get_def(o["to"]))]
+		var go := ask_hunt_trade.bind(o) if chosen.is_empty() else hunt_trade.bind(o)
+		box.add_child(UiTheme.make_stone_button(line if chosen.is_empty() else UiText.t("trade.confirm") % line, go, false, Vector2(420, 54), 16))
+	var keep := UiTheme.make_button(UiText.t("trade.keep"), close_swap, UiPalette.Tier.MINOR, 14)
+	keep.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(keep)
+
+
+func hunt_trade(offer: Dictionary) -> void:
+	close_swap()
+	if TradeKitModule.of(flow.run).hunt_swap(_container, int(offer["uid"]), offer["to"]) and flow.writable():
+		flow.save()
+	_refresh()
+#endregion
+
+
+func _show_choices() -> void:
+	if _session.choices.is_empty() or _stage.has_node("SearchChoice"):
+		return
+	var row := HBoxContainer.new()
+	row.name = "SearchChoice"
+	_stage.add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	row.z_index = 10
+	for id in _session.choices:
+		var button := Button.new()
+		button.text = _session.choice_from + " · " + Names.of(_session.items.get_def(id))
+		button.pressed.connect(_take_choice.bind(id, row))
+		row.add_child(button)
+
+
+func _take_choice(id: StringName, row: HBoxContainer) -> void:
+	if _session.take_choice(id):
+		row.queue_free()
+		_loot.start_reveal()
+		_refresh()
+
+
 func _on_searched(_found: Array[StringName], met: Dictionary) -> void:
+	_show_choices()
 	if met.is_empty():
 		_loot.start_reveal()
 	_refresh()
@@ -497,7 +760,9 @@ func _refresh() -> void:
 		_take_btn.visible = _container != null and _container.item_count() > 0
 	if _loot != null and _container != null and _loot.inventory != _container:
 		_loot.inventory = _container
+	_sync_swap()
 	_sync_pickup_fuse()
+	_sync_quick()
 
 
 func _loot_actions(uid: int) -> Array:

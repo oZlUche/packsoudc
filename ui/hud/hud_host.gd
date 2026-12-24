@@ -99,9 +99,14 @@ func widget(id: StringName) -> HudWidget:
 	return widgets.get(id, null)
 
 
-## 186：给玩家的一句（[param urgent] = 要紧：朱红、停得久）。226 批一：提示行组件删了，转给告示层（[NoticeLayer]）
+## 186：地图上自己冒出来的一句，走告示层（[NoticeLayer]）。NOTICE-01：[param urgent] = 要你知道的、要紧（朱红卷、停得久）；否则顺便说一句
 func notice(text: String, urgent: bool = false) -> void:
-	NoticeLayer.post(self, text, urgent)
+	NoticeLayer.post(self, text, urgent, NoticeLayer.Kind.KNOW if urgent else NoticeLayer.Kind.ASIDE)
+
+
+## 要你知道、但不急的
+func tell(text: String) -> void:
+	NoticeLayer.post(self, text, false, NoticeLayer.Kind.KNOW)
 
 
 ## 全部刷一遍（地图屏每次动完调它；组件自己也订了各自的信号）。231 补充二：按住时只记下要刷（[method hold]）
@@ -326,7 +331,6 @@ func arrange() -> void:
 		if bar.has_method("set_dividers"):
 			bar.call("set_dividers", cuts)
 	_place_xp_bar()
-	_apply_lift()
 	# 再摆右边那一条，量出它占多宽；其余的在剩下那块里摆
 	_right = 0.0
 	for key in order:
@@ -343,29 +347,15 @@ func arrange() -> void:
 	arranged.emit()
 
 
-#region 作者 11-27：顶栏读数即时 —— 进点开着叠层时也看得见
-## 叠层（搜索 / 战前 / 战斗 / 战利品……）开着时，顶端栏这一条（栏、栏里的读数、栏下沿的经验值条）抬到多高（0 = 不抬）。
-## 抬起来就不被叠层的压暗盖住，进点拿到的经验、金币、体力当场就看得见（231 的「按住」照旧：回放看完才变）。
-## 只是画在上面：接鼠标仍归叠层（Control 接鼠标看节点先后、不看 z），栏上的键在叠层开着时照旧按不到
-var lifted_z := 0
-
-
-## 地图屏在上面压着叠层时叫它（地图屏的 set_overlaid）；[param z] 0 = 放回去
-func lift_bar(z: int) -> void:
-	lifted_z = z
-	_apply_lift()
-
-
-## 栏这一条里的件：顶端栏本身、排在栏槽里的、经验值条
-func in_bar_strip(w: HudWidget) -> bool:
-	return w.id == &"hud_bar" or w.id == HudLayout.XP_BAR or w.in_bar
-
-
-func _apply_lift() -> void:
-	for w in widgets.values():
-		var hw := w as HudWidget
-		hw.z_index = lifted_z if in_bar_strip(hw) else 0
-#endregion
+## 顶端栏这一条（栏 + 贴在下沿的经验值条）占到多低；日晷下凸不算。没有读数层 / 藏着 = 0。
+## 作者 12-24：打开的界面一律盖在地图和顶栏之上（日晷会被面板挡住）；叠层只从这条线往下压暗（[method GameScreen._shade_below_bar]），
+## 所以栏里的金币、体力、经验照旧当场看得见（作者 11-27）
+static func strip_height_in(tree: SceneTree) -> float:
+	var host := tree.get_first_node_in_group(GROUP) as HudHost if tree != null else null
+	if host == null or not host.is_visible_in_tree():
+		return 0.0
+	var xp: HudWidget = host.widgets.get(HudLayout.XP_BAR, null)
+	return maxf(host._bar_h, xp.position.y + xp.size.y) if xp != null and xp.visible and host._bar_h > 0.0 else host._bar_h
 
 
 ## 382：经验值条横贯全屏，贴在顶端栏石板的下沿（没栏就贴顶；11-27：按栏图的石面高算，不跟 [member _bar_h]）；排在栏底下一层，日晷压在它上面

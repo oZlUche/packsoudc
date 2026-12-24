@@ -1,4 +1,4 @@
-## 129（作者定）：负重 —— 每件道具一个重量，角色各有上限，科技加上限，超重三级递进（减急速 / 耐力回复 / 耐力上限 → 再减 → 走路翻倍）；不碰伤害
+## 129（作者定）：负重 —— 每件道具一个重量，角色各有上限，科技加上限，超重三级递进（减耐力回复 → 再减 → 走路翻倍）；不碰伤害
 extends RefCounted
 
 
@@ -73,9 +73,9 @@ static func run_weights(t: TestCase) -> void:
 	var zero := 0
 	for id in c.items.ids():
 		var def := c.items.get_def(StringName(id))
-		if not def.is_bag and ItemWeight.of(def) <= 0:
+		if not def.is_bag and def.haul.is_empty() and ItemWeight.of(def) <= 0:
 			zero += 1
-	t.eq(zero, 0, "库里除了包没有零重的道具")
+	t.eq(zero, 0, "库里除了包和搬货器具（BAG-HAUL-01 肩带）没有零重的道具")
 
 
 static func run_capacities(t: TestCase) -> void:
@@ -149,7 +149,7 @@ static func run_tech_bonus(t: TestCase) -> void:
 
 
 static func run_combat_mods(t: TestCase) -> void:
-	t.begin("129 · 编译：急速、耐力回复、耐力上限按级减，伤害不变；buff 栏有一条「负重」")
+	t.begin("129 · 编译：耐力回复按级减，急速、耐力上限和伤害不变；buff 栏有一条「负重」")
 	var c := _content()
 	var light := _run(c, 500)
 	var heavy := _run(c, 500)
@@ -166,7 +166,7 @@ static func run_combat_mods(t: TestCase) -> void:
 	var max0 := StatMath.to_float(a.baseline.total_of(BattleStats.MAX_STAMINA))
 	var max1 := StatMath.to_float(b.baseline.total_of(BattleStats.MAX_STAMINA))
 	t.check(absf(regen1 - (regen0 - 0.25 * base.value_of(BattleStats.REGEN_STAMINA))) < 0.01, "耐力回复少了基线的两成半（%.2f → %.2f）" % [regen0, regen1])
-	t.check(absf(max1 - (max0 - 0.2 * base.value_of(BattleStats.MAX_STAMINA))) < 0.01, "耐力上限少了基线的两成（%.1f → %.1f）" % [max0, max1])
+	t.check(is_equal_approx(max1, max0), "耐力上限不变（%.1f → %.1f）" % [max0, max1])
 	var haste_ok := true
 	var damage_same := true
 	var compared := 0
@@ -177,10 +177,11 @@ static func run_combat_mods(t: TestCase) -> void:
 		compared += 1
 		var h0 := StatMath.to_float(a.stats_of(it.source_uid).total_of(BattleStats.HASTE, StatMath.ONE))
 		var h1 := StatMath.to_float(b.stats_of(it.source_uid).total_of(BattleStats.HASTE, StatMath.ONE))
-		haste_ok = haste_ok and h1 < h0 - 0.001
+		t.eq(a.stats_of(it.source_uid).total_of(BattleStats.COOLDOWN), b.stats_of(it.source_uid).total_of(BattleStats.COOLDOWN), "正常冷却不变")
+		haste_ok = haste_ok and is_equal_approx(h1, h0)
 		damage_same = damage_same and a.stats_of(it.source_uid).total_of(BattleStats.DAMAGE) == b.stats_of(it.source_uid).total_of(BattleStats.DAMAGE)
 	t.check(compared > 0, "有参战道具可比（%d 件）" % compared)
-	t.check(haste_ok, "每件参战道具的急速都降了")
+	t.check(haste_ok, "每件参战道具的急速不变")
 	t.check(damage_same, "伤害一点没变")
 	var noted := false
 	for p in b.passives:
@@ -192,6 +193,25 @@ static func run_combat_mods(t: TestCase) -> void:
 		if (p as PassiveNote).id == &"encumbrance":
 			none = false
 	t.check(none, "轻装时没有")
+
+
+static func run_light(t: TestCase) -> void:
+	t.begin("TRAVEL-LIGHT-01 · 学了扛重、没过负重线：耐力回复 +3 / 4 / 5%；过了线就没有，回来马上恢复；驮架三级都是 3%；没学的一点不变")
+	var c := _content()
+	var regen := func(run: RunState) -> float: return StatMath.to_float(run.compile_player().baseline.total_of(BattleStats.REGEN_STAMINA))
+	var plain := _run(c, 500)
+	var none: float = regen.call(plain)
+	t.eq(plain.light_regen(), 0, "没学：没有")
+	var per := plain.effective_baseline().value_of(BattleStats.REGEN_STAMINA) / 100.0
+	for row: Array in [["tech_hauling_1", 3], ["tech_hauling_2", 4], ["tech_hauling_3", 5], ["tech_hauling_frame_2", 3], ["tech_hauling_frame_3", 3]]:
+		var run := _run(c, 500, [StringName(String(row[0]))] as Array[StringName])
+		t.eq(run.light_regen(), row[1], "%s：+%d%%" % row)
+		t.check(absf(float(regen.call(run)) - none - per * int(row[1])) < 0.01, "真进了战斗")
+		_set_cap(run, 1)
+		t.check(run.encumbrance_level() > 0 and run.light_regen() == 0, "过了线：没有")
+		t.check(float(regen.call(run)) < none, "还照旧变慢")
+		_set_cap(run, 500)
+		t.eq(run.light_regen(), row[1], "回到线内：又有了")
 
 
 static func run_travel_doubles(t: TestCase) -> void:
@@ -211,7 +231,9 @@ static func run_travel_doubles(t: TestCase) -> void:
 	var intent := MapNavigator.resolve_step(run.map, run.travel.current_id, to)
 	t.eq(run.travel.cost_of(intent), intent.action_cost * 2, "预览：花双倍")
 	var before := run.travel.clock.total
+	var distance := run.travel.distance
 	t.check(run.travel.step_to(to), "走一步")
+	t.eq(run.travel.distance - distance, 1, "双费只走一步")
 	t.eq(run.travel.clock.total - before, intent.action_cost * 2, "真扣了双倍")
 	before = run.travel.clock.total
 	run.travel.wait(1)
@@ -252,6 +274,7 @@ static func run_save_round_trip(t: TestCase) -> void:
 	var back := RunState.from_dict(run.to_dict(), c.chapter, c.items, c.enemies, c.sets)
 	t.not_null(back, "读回来")
 	back.set_character(run.character)
+	t.eq(back.compile_player().baseline.total_of(BattleStats.REGEN_STAMINA), run.compile_player().baseline.total_of(BattleStats.REGEN_STAMINA), "续玩不叠罚")
 	t.eq(back.carry_weight(), run.carry_weight(), "负重一致")
 	t.eq(back.encumbrance_level(), 1, "级数一致")
 	t.check(not JSON.stringify(run.to_dict()).contains("encumbrance"), "存档里没有负重字段")

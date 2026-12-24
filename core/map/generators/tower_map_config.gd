@@ -32,7 +32,20 @@ extends Resource
 @export var danger_by_row: Array[int] = []
 
 @export_group("类型")
+## 类型规则。`extract_rows` 空且 `extract_per_row` 开着时，撤离层由 [method extract_rows_for] 按层数算（半山一层 + 山顶下一层）
 @export var rules: LatticeTypeRules = null
+
+@export_group("规模")
+## MAP03-A：可挑的规模（照沙漏）；空 = 只有配置里现成的这一种
+@export var scales: Array[TowerScale] = []
+
+@export_group("材料")
+## MAP03-A：整座塔的产物表（标签 → 倍率）与材料节点（种类 → 个数），一段到顶
+@export var produce: Dictionary = {}
+@export var material_nodes: Dictionary = {}
+## MAP04-A：撤离层怎么放（`extract_per_row` 打开、`extract_rows` 留空时用）。`ridge` = 半山 + 山顶下一层（雷鸣山径）；
+## `mine` = 入口下一层 + 中间层（沉根矿井，入口在最宽的底层）
+@export var extract_layout: StringName = &"ridge"
 
 
 ## 每层的宽度，底层在前
@@ -68,3 +81,70 @@ static func sample() -> TowerMapConfig:
 	cfg.rules.extract_count = Vector2i(1, 1)
 	cfg.rules.extract_min_distance = 3
 	return cfg
+
+
+## 撤离点放在哪几层：免费点在半山（(层数 - 1) / 2），付费点在山顶下一层（层数 - 2）。层数不足 4 时只有一处
+func extract_rows_for(rows: int) -> Array[int]:
+	if extract_layout == &"mine":
+		@warning_ignore("integer_division")
+		var deep := maxi(2, rows / 2)
+		return [1, deep] as Array[int] if deep < rows - 1 else [1] as Array[int]
+	@warning_ignore("integer_division")
+	var mid := (rows - 1) / 2
+	var out: Array[int] = [mid]
+	if rows - 2 > mid:
+		out.append(rows - 2)
+	return out
+
+
+## 交给生成器的类型规则：按层数补上撤离层（不改资产本身）
+func shaped_rules() -> LatticeTypeRules:
+	if rules == null or not rules.extract_per_row or not rules.extract_rows.is_empty():
+		return rules
+	var r := rules.duplicate(true) as LatticeTypeRules
+	r.extract_rows = extract_rows_for(row_count())
+	r.extract_count = Vector2i(r.extract_rows.size(), r.extract_rows.size())
+	return r
+
+
+func scale_by_id(id: StringName) -> TowerScale:
+	for p in scales:
+		if p != null and p.id == id:
+			return p
+	return null
+
+
+## 现在这份配置对应哪一档（底宽一样的那档）；没有 null
+func scale() -> TowerScale:
+	for p in scales:
+		if p != null and p.base_width == base_width:
+			return p
+	return null
+
+
+## 换一档规模：底宽、覆盖要求按这一档（[param _rings] 是环形配置的参数，这里不用）
+func apply_scale(id: StringName, _rings: int = 0) -> void:
+	var p := scale_by_id(id)
+	if p == null:
+		return
+	base_width = p.base_width
+	if not p.coverage.is_empty() and rules != null:
+		rules = rules.duplicate(true)
+		for k in p.coverage:
+			rules.coverage[k] = p.coverage[k]
+
+
+## 材料节点一共几个；[param skip] 里的种类（稀有资源点，不保底）不算
+func material_node_count(skip: Array = []) -> int:
+	var n := 0
+	for k in material_nodes:
+		if not skip.has(String(k)):
+			n += int(material_nodes[k])
+	return n
+
+
+## 整座塔一段
+func segments() -> Array[Dictionary]:
+	if produce.is_empty() and material_nodes.is_empty():
+		return [] as Array[Dictionary]
+	return [{"from": 0, "to": row_count() - 1, "produce": produce, "material_nodes": material_nodes}] as Array[Dictionary]

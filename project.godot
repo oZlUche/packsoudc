@@ -56,9 +56,17 @@ toggle_fullscreen={
 ]
 }
 
+[internationalization]
+
+locale/include_text_server_data=true
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
+
+[playtest]
+
+unlock_all_characters=true
 
 [rendering]
 

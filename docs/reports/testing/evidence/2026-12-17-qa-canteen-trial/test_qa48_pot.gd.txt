@@ -1,0 +1,48 @@
+extends RefCounted
+const Q=preload("res://tests/ui/test_qa_mod07_canteen_gate.gd")
+static func frame_reverse(t:TestCase,root:Window):
+	t.begin("reverse / outside / sell")
+	for mode in ["closed","late","outside","cancel"]:
+		var r=Q._rig(t,root,"qa48"+mode)
+		var f=r.f
+		var d=r.drag
+		var a=r.a
+		var p=r.panel
+		var meat=r.meat
+		var pos=meat.origin
+		p.store_view.global_position=Vector2(50,100)
+		p.pot_view.global_position=Vector2(750,100)
+		var before=FileAccess.get_file_as_string(f.meta_path)
+		var cash=f.meta.funds
+		var ground=ItemStash.new(9)
+		d.stash=ground
+		d.drop_outside_to_stash=true
+		if mode=="closed":Q._set_cook(r,false)
+		d._on_grab_requested(p.store_view,meat.uid,Q.AT)
+		t.check(d.is_dragging(),"held")
+		Q._set_cook(r,false)
+		var to=p.pot_view.global_position+Vector2(1,1)*p.pot_view.cell_px+Q.AT
+		if mode=="outside":to=Vector2(1880,1170)
+		if mode=="cancel":d.cancel()
+		else:
+			t.check(not d.drop_ok_at(to),"preview rejects")
+			t.check(not d.drop_at(to),"drop rejects")
+		if d.is_dragging():d.cancel()
+		t.check(is_same(a.store.get_item(meat.uid),meat) and meat.origin==pos and a.pot.get_item(meat.uid)==null,"same meat")
+		t.check(ground.get_item(meat.uid)==null,"outside empty")
+		t.eq(f.sell_item(meat.uid),-1,"no single sale")
+		t.eq(f.sell_selected([meat.uid,r.bean.uid]).count,0,"no bulk")
+		t.eq(f.meta.funds,cash,"cash")
+		t.check(p.roast().is_empty(),"reject roast")
+		t.check(before==FileAccess.get_file_as_string(f.meta_path),"disk")
+		print(mode," restored=",a.store.get_item(meat.uid)==meat," disk=",before==FileAccess.get_file_as_string(f.meta_path))
+		Q._set_cook(r,true,false)
+		f.module_switches["run.roast"]=false
+		d._on_grab_requested(p.store_view,meat.uid,Q.AT)
+		var ok=d.drop_at(p.pot_view.global_position+Vector2(1,1)*p.pot_view.cell_px+Q.AT)
+		if d.is_dragging():d.cancel()
+		print(mode," open=",ok," pot=",a.pot.item_count())
+		t.check(ok and is_same(a.pot.get_item(meat.uid),meat),"reopen")
+		var disk=MetaSave.read(f.items,f.meta_path,f.meta_rules)
+		t.check(disk.canteen.pot.item_count()==2 and disk.canteen.store.item_count()==0,"read")
+		Q._free(r,"qa48"+mode)

@@ -1,0 +1,284 @@
+{
+ "version": 1,
+ "layout_kind": "line",
+ "layout_meta": {},
+ "nodes": [
+  {
+   "id": 0,
+   "type": "spawn",
+   "danger": 0,
+   "zone": 0,
+   "tier": 0,
+   "erosion_band": 0,
+   "content_seed": 300,
+   "content": {
+    "resolved_type": "extract"
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 0
+   }
+  },
+  {
+   "id": 1,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 301,
+   "content": {
+    "well_level": 1
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 1
+   }
+  },
+  {
+   "id": 2,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 302,
+   "content": {
+    "well_level": 2
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 2
+   }
+  },
+  {
+   "id": 3,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 303,
+   "content": {
+    "well_level": 3
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 3
+   }
+  },
+  {
+   "id": 4,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 304,
+   "content": {
+    "well_level": 4
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 4
+   }
+  },
+  {
+   "id": 5,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 305,
+   "content": {
+    "well_level": 5
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 5
+   }
+  },
+  {
+   "id": 6,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 306,
+   "content": {
+    "well_level": 6
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 6
+   }
+  },
+  {
+   "id": 7,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 307,
+   "content": {
+    "well_level": 7
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 7
+   }
+  },
+  {
+   "id": 8,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 308,
+   "content": {
+    "well_level": 8
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 8
+   }
+  },
+  {
+   "id": 9,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 309,
+   "content": {
+    "well_level": 9
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 9
+   }
+  },
+  {
+   "id": 10,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 310,
+   "content": {
+    "well_level": 10
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 10
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": 0,
+   "to": 1,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 1,
+   "to": 2,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 4,
+   "to": 5,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 5,
+   "to": 6,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 6,
+   "to": 7,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 9,
+   "to": 10,
+   "directed": true,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  }
+ ],
+ "entry_ids": [
+  0
+ ],
+ "goal_ids": [
+  0
+ ],
+ "zones": [],
+ "routes": []
+}

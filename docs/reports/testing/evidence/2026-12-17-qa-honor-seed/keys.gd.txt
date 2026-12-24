@@ -1,0 +1,55 @@
+extends RefCounted
+const Q=preload("res://tests/ui/test_p07_marcus_honor_run_flow.gd")
+const U=Q.U
+const P=preload("res://core/run/faith/p07_marcus_honor_preview.gd")
+static func key(d,k):
+ var ev=InputEventKey.new()
+ ev.keycode=k
+ ev.pressed=true
+ d._input(ev)
+static func frame_pin(t:TestCase,root:Window):
+ UiText.lang="zh"
+ for on in [true,false]:
+  t.begin("honor on="+str(on))
+  var got=Q._go(root,&"marcus",on)
+  var g=got[0]
+  var f=got[1]
+  var r=got[2]
+  var lay=Q._lay(f,r,3)
+  t.check(lay.ok,"fixture")
+  var b=r.board
+  var uid=lay.pin
+  var p=U.open_bag(g)
+  var d=p.drag_layer()
+  var v=p.board_view
+  print("board on=",on," size=",b.size," uid=",uid," free=",P.free_cells(b).size())
+  U.grab(p,uid)
+  U.hover(p,Vector2i(3,1))
+  for k in [KEY_Q,KEY_E,KEY_ESCAPE]:
+   for down in [true,false]:
+    var ev=InputEventKey.new()
+    ev.keycode=k
+    ev.pressed=down
+    root.push_input(ev,true)
+   print("key ",k," rot=",d._rot," drag=",d.is_dragging())
+   if k==KEY_Q:t.eq(d._rot,3,"Q")
+   if k==KEY_E:t.eq(d._rot,0,"E")
+  t.check(not d.is_dragging() and b.has_item(uid) and b.get_item(uid).origin==Vector2i(3,2),"esc")
+  U.grab(p,uid)
+  var c=Vector2i(2,0)
+  U.hover(p,c)
+  t.check(d.drop_at(U.at_cell(p,c)) and d.is_dragging() and d._inst.uid==lay.a,"occupant")
+  d.cancel()
+  for stage in ["live","disk"]:
+   if stage=="disk":
+    t.check(f.save(),"save")
+    r=RunSave.from_text(FileAccess.get_file_as_string(f.save_path),f.items,f.enemies,f.sets)
+   for item in [uid,lay.a,lay.b]:
+    var count=0
+    for obj in r.board.items()+r.storage.items():
+     if obj.uid==item:count+=1
+    print(stage," uid=",item," count=",count," board=",r.board.has_item(item)," storage=",r.storage.has_item(item))
+    t.eq(count,1,"exactly once")
+  U.close_bag(g)
+  Q._free(g)
+  Q.Formal.FlowSupport.cleanup(Q.PREFIX)

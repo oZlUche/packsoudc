@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_sxnb1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fd5sn"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_diyka"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_1lxn3"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_06imq"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_qf4eo"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_1jtfc"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_7vh6q"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="9_qr3gh"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="10_eqfcn"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="11_3e4t7"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="12_xxoqa"]
+[ext_resource type="Script" path="res://core/battle/effects/throw_status.gd" id="13_axwp2"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="14_08aji"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="15_8u44s"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="16_hklgp"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="17_qa6ki"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="18_ep5bf"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="19_qpfne"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="20_ayu2f"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="21_oj33n"]
+
+[sub_resource type="Resource" id="Resource_ygf5f"]
+script = ExtResource("4_1lxn3")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_up8ul"]
+script = ExtResource("6_qf4eo")
+
+[sub_resource type="Resource" id="Resource_6qpv1"]
+script = ExtResource("8_7vh6q")
+damage_type = &"fire"
+amount = 24.0
+damage_stat = &""
+
+[sub_resource type="Resource" id="Resource_gmvuk"]
+script = ExtResource("10_eqfcn")
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_cgorq"]
+script = ExtResource("8_7vh6q")
+target = 1
+damage_type = &"fire"
+amount = 1.0
+damage_stat = &""
+per_stack = true
+
+[sub_resource type="Resource" id="Resource_o1704"]
+script = ExtResource("11_3e4t7")
+
+[sub_resource type="Resource" id="Resource_m6he4"]
+script = ExtResource("3_diyka")
+trigger = SubResource("Resource_o1704")
+cadence = SubResource("Resource_gmvuk")
+effects = Array[ExtResource("7_1jtfc")]([SubResource("Resource_cgorq")])
+
+[sub_resource type="Resource" id="Resource_ola2g"]
+script = ExtResource("12_xxoqa")
+id = &"scorch"
+display_name = "灼伤"
+display_names = {
+"en": "Burn"
+}
+is_debuff = true
+rules = Array[ExtResource("3_diyka")]([SubResource("Resource_m6he4")])
+element = &"fire"
+
+[sub_resource type="Resource" id="Resource_l8fdg"]
+script = ExtResource("13_axwp2")
+buff = SubResource("Resource_ola2g")
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_skrat"]
+script = ExtResource("14_08aji")
+source = 2
+source_tags = Array[StringName]([&"weapon"])
+
+[sub_resource type="Resource" id="Resource_ehxed"]
+script = ExtResource("3_diyka")
+trigger = SubResource("Resource_skrat")
+cadence = SubResource("Resource_ygf5f")
+costs = Array[ExtResource("5_06imq")]([SubResource("Resource_up8ul")])
+effects = Array[ExtResource("7_1jtfc")]([SubResource("Resource_6qpv1"), SubResource("Resource_l8fdg")])
+
+[sub_resource type="Resource" id="Resource_t5361"]
+script = ExtResource("15_8u44s")
+rules = Array[ExtResource("3_diyka")]([SubResource("Resource_ehxed")])
+
+[sub_resource type="Resource" id="Resource_dshn7"]
+script = ExtResource("20_ayu2f")
+
+[resource]
+script = ExtResource("19_qpfne")
+id = &"fire_jar"
+display_name = "火油罐"
+display_names = {
+"en": "Fire Oil Jar"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_dshn7")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket", &"fire"])
+material = "clay"
+combat = SubResource("Resource_t5361")

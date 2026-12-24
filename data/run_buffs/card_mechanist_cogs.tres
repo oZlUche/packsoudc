@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_jiikb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_rvjyk"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_njh3x"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_2le0x"]
+
+[resource]
+script = ExtResource("4_2le0x")
+id = &"card_mechanist_cogs"
+display_name = "齿轮组"
+display_names = {
+"en": "Gear Set"
+}
+tags = Array[StringName]([&"card_mechanist_cogs"])

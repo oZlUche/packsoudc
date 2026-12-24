@@ -1,0 +1,38 @@
+{
+  "id": "ring_counter",
+  "display_name": "数年轮的樵夫",
+  "display_names": {
+    "en": "Ring Counter"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 1150,
+    "block": 1.14
+  },
+  "signature": [
+    "ring_axe",
+    "bark_hands"
+  ],
+  "item_tags": [
+    "heavy",
+    "one_hand"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "bagless": true,
+  "loot_chance": {
+    "ringed_stump": 1
+  },
+  "signature_only": true,
+  "trick": "ring_count"
+}

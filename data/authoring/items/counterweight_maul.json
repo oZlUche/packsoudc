@@ -1,0 +1,46 @@
+{
+  "id": "counterweight_maul",
+  "display_name": "砣锤",
+  "display_names": {
+    "en": "Counterweight Maul"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "tags": [
+    "material",
+    "crafted",
+    "heavy",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "wild": {
+    "base_stats": {
+      "damage": 81
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 6.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

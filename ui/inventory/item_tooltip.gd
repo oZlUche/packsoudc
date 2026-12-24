@@ -39,6 +39,27 @@ static var faith_probe: Callable = Callable()
 static var player_spec_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
 static var weight_probe: Callable = Callable()
+## TECH-TREE-03【驮架】：一局里现在减了哪几件（[method RunState.haul_frame]）；不在局里不写
+static var frame_probe: Callable = Callable()
+## KIT-01：局内器具的一句（封蜡秤记下的价、「本图只有一家店」）—— `func(inst) -> String`；没接 = 不写
+static var kit_probe: Callable = Callable()
+## SKILL-HUNDRED-01：拿了【百器成招】时一件东西出哪一招（`func(inst) -> String`；没接 / 不出招 = 空）
+static var hundred_probe: Callable = Callable()
+## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么 [[名称, 数值]…], "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
+static var flesh_probe: Callable = Callable()
+## GLOVE-01：穿着的靴子这一图还剩几次（`func(inst) -> String`）。没有局 = 不写
+static var boots_probe: Callable = Callable()
+## PAGES-02：包每第几次走到新地方免一步（ItemDef → int，挎包变好后比表里早一次）；没接上照表里的写
+static var new_place_probe: Callable = Callable()
+## STAR-ELEM-01：这一局的棋盘（`func() -> GridInventory`）—— 带着星轨仪时，悬停哪里的道具都写它在星轨上算哪一种
+static var star_probe: Callable = Callable()
+## STAR-READ-01：星轨仪、经尺说明里的三段（`func() -> [[{id, name, text}…], [{id, at}…], [id…]]`，不会读 = 空）
+static var star_page_probe: Callable = Callable()
+## 压暗的那一段，一行放几条：次序几枚 → 几条
+const STAR_ROW := {2: 4, 3: 3, 4: 2, 5: 2}
+const StarItems := preload("res://core/inventory/star_items.gd")
+## 星轨四种元素的行首图标：和晶石的火、冰、雷用同一张，地用石头
+const STAR_ICONS := {"A": "stone", "B": "ice", "C": "fire", "D": "lightning"}
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -91,6 +112,21 @@ static func icon(id: String) -> String:
 ## `{"head": 名字 / 副行 / 说明, "body": 正文, "faith_title" / "faith": 257 的赐福小节（神名、两列加成）, "foot": 脚注左边（金币、秤砣）, "set": 套装名, "text": 三块连起来, "terms": {id: {"name", "text"}}}`。
 ## 词条在文字里是 `[url=term:<id>]` 包着的下划线词（[method Glossary.mark]），悬浮窗钉住后停上去按 id 查 `terms` 开子窗。
 ## 词条 = 固定词条（[Glossary.TERMS]）+ 这件道具会施加的 buff（说明按定义生成）+ 弹词条的标签
+## 408（作者 12-12）：能吃的【血肉】写吃了给什么、带回卖多少、占几格（好处在前）；作者 12-23：一项一行、数值靠右。吃不了是空
+static func flesh_lines(inst: ItemInstance) -> Array[String]:
+	var out: Array[String] = []
+	if not flesh_probe.is_valid() or inst == null or inst.def == null:
+		return out
+	var got: Variant = flesh_probe.call(inst)
+	if not got is Dictionary or (got as Dictionary).is_empty():
+		return out
+	for row: Array in got["eat"]:
+		out.append(EffectRows.pair(UiText.t("tip.flesh_eat") % row[0] if out.is_empty() else "　　" + String(row[0]), String(row[1])))
+	out.append(EffectRows.pair(UiText.t("tip.flesh_sell"), "%s %d" % [icon("coin"), int(got["sell"])]))
+	out.append(EffectRows.pair(UiText.t("tip.flesh_takes"), UiText.t("tip.flesh_cells") % inst.def.cell_count()))
+	return out
+
+
 ## 209：包的三个局内字段写成句子（不耗耐久 / 卖价 / 负重）；不是包或没写返回空
 static func bag_field_lines(def: ItemDef) -> Array[String]:
 	var out: Array[String] = []
@@ -101,9 +137,106 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 	elif def.bag_wear_save_chance > 0.0:
 		out.append(UiText.t("tip.bag_wear_save") % roundi(def.bag_wear_save_chance * 100.0))
 	if def.bag_value_mult != 1.0:
-		out.append(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult))
+		out.append(EffectRows.mark(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult)))
 	if def.bag_weight_mult != 1.0:
-		out.append(UiText.t("tip.bag_weight_half") if is_equal_approx(def.bag_weight_mult, 0.5) else UiText.t("tip.bag_weight") % String.num(def.bag_weight_mult, 2))
+		out.append(EffectRows.pair(UiText.t("tip.bag_weight"), UiText.t("tip.bag_half") if is_equal_approx(def.bag_weight_mult, 0.5) else "×" + String.num(def.bag_weight_mult, 2)))
+	if def.bag_entrust_uses > 0:
+		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
+	if def.bag_new_place_every > 0:
+		out.append(UiText.t("tip.bag_new_place") % (int(new_place_probe.call(def)) if new_place_probe.is_valid() else def.bag_new_place_every))     # PAGES-01
+	if def.bag_sacrifice:
+		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
+	if def.bag_homing:
+		out.append(UiText.t("tip.bag_homing"))     # P06-2 旅人的旧背包
+	return out
+
+
+## ESCAPE-BAG-01：逃生袋的规则一行；摆在棋盘上时再写里面的东西值多少、现在够哪一档
+static func escape_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
+	var out: Array[String] = []
+	if not EscapeBag.is_escape(inst):
+		return out
+	out.append(EscapeBag.tx("tip_rule") % EscapeBag.STEPS)
+	if board is GridInventory and board.has_item(inst.uid) and (board as GridInventory).requires_bag:
+		var value := 0
+		for uid in (board as GridInventory).contents_of(inst.uid):
+			value += EscapeBag.value_of(board.get_item(uid))
+		var tier := 150 if value >= 150 else (80 if value >= 80 else (30 if value >= 30 else 0))
+		out.append(EscapeBag.tx("tip_tier") % [value, EscapeBag.tx("tip_%d" % tier)])
+	return out
+
+
+static func _frame_cut(uid: int) -> int:
+	return int((frame_probe.call() as Dictionary)["cuts"].get(uid, 0)) if frame_probe.is_valid() else 0
+
+
+## BAG-HAUL-01：搬货器具的规则一行；摆在棋盘上时再写这件现在减了几（器具写一共减了几，材料写被哪件减了几）
+static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
+	var out: Array[String] = []
+	if inst == null or inst.def == null:
+		return out
+	var h := inst.def.haul
+	var cut := int(h.get("cut", 0))
+	var count := maxi(1, int(h.get("count", 1)))
+	match HaulRelief.kind_of(inst.def):
+		HaulRelief.RACK:
+			var tol := int(h.get("tolerance", 0))
+			var side := UiText.t("tip.haul_even") if tol == 0 else UiText.t("tip.haul_within") % tol
+			out.append(UiText.t("tip.haul_rack") % [side, count, cut])
+		HaulRelief.STRAP:
+			out.append(UiText.t("tip.haul_strap") % [count, cut])
+		HaulRelief.RETURN:
+			out.append(UiText.t("tip.haul_return"))
+		HaulRelief.ESCORT:
+			out.append(UiText.t("tip.haul_escort"))
+			out.append(UiText.t("tip.haul_escort_road"))
+			var g := board as GridInventory
+			if g != null and g.requires_bag and g.has_item(inst.uid) and not g.contents_of(inst.uid).is_empty():
+				var guarded := HaulRelief.escorted(g).filter(func(it: ItemInstance) -> bool: return g.bag_of(it.uid) == inst.uid)
+				if guarded.is_empty():
+					out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_escort_none"))
+				else:
+					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_escort_now") % Names.of_item(guarded[0])))
+	if board == null or not board.has_item(inst.uid):
+		return out
+	var part := BoardStack.shown(board as GridInventory, inst.uid)
+	if part.x < part.y:     # STACK-01
+		out.append("[color=@dim]%s[/color]" % UiText.t("stack.under") % [part.x, part.y])
+	var frame: Dictionary = frame_probe.call() if frame_probe.is_valid() else {}
+	if int(frame.get("total", 0)) > 0 and int(frame["bag"]) == inst.uid:
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_given") % int(frame["total"])))
+	elif frame.get("cuts", {}).has(inst.uid):
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_cut") % int(frame["cuts"][inst.uid])))
+	if HaulRelief.held(board as GridInventory, inst):
+		out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_held"))
+	if OddBags.hung(board, inst):     # BAG-PACK-04
+		out.append("[color=@dim]%s[/color]" % UiText.t("tip.odd_well_loose" if OddBags.loose(board).has(inst) else "tip.odd_well_hung"))
+	var cuts := HaulRelief.cuts(board)
+	var given := 0
+	for v: Dictionary in cuts.values():
+		if int(v["by"]) == inst.uid:
+			given += int(v["cut"])
+	if BagTune.kind_of(inst) == BagTune.BALLAST:     # TECH-TUNE-01
+		out.append(("[color=@grant]%s[/color]" if given > 0 else "%s") % BagFoldBox.ballast_text(board as GridInventory, inst))
+	elif BagTune.kind_of(inst) == BagTune.LINING:
+		var on := BagTune.lined_item(board as GridInventory, inst)
+		out.append(UiText.t("tune.tip_lined") % Names.of_item(on) if on != null else UiText.t("tune.empty"))
+	elif BagTune.kind_of(inst) == BagTune.STRAP:     # STRAP-01
+		out.append(BagFoldBox.strap_text(board as GridInventory, BagStrap.item_of(board as GridInventory, inst)))
+	elif given > 0:
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_given") % given))
+	if FalseBottom.is_on(inst):     # TECH-NEW-01
+		out.append("[color=@grant]%s[/color]" % UiText.t("bottom.on_%d" % FalseBottom.level_of(inst)))
+		out.append("[color=@dim]%s[/color]" % UiText.t("bottom.cost"))
+	elif FalseBottom.holds(board, inst):
+		out.append("[color=@grant]%s[/color]" % UiText.t("bottom.inside"))
+	if inst.state.has(BagStrap.KEY) and board is GridInventory and BagStrap.home_of(board, inst) != GridInventory.EMPTY_UID:
+		out.append("[color=@grant]%s[/color]" % BagFoldBox.strap_text(board as GridInventory, inst))
+	if inst.def.has_meta(BagTune.META):
+		out.append("[color=@grant]%s[/color]" % UiText.t("tune.tip_item"))
+	if cuts.has(inst.uid):
+		var by := board.get_item(int(cuts[inst.uid]["by"]))
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_cut") % [Names.of_item(by) if by != null else "", int(cuts[inst.uid]["cut"])]))
 	return out
 
 
@@ -126,6 +259,54 @@ static func bag_effect_line(def: ItemDef) -> String:
 	if def.bag_target_tags.is_empty():
 		return UiText.t("tip.bag_contents") % what
 	return UiText.t("tip.bag_target") % [UiText.t("tip.and_sep").join(_names(def.bag_target_tags)), what]
+
+
+## STAR-ELEM-01：这件在星轨上算哪一种（一颗星 + 元素的图标，不写字）；没带能读星轨的盘、不会读、或者不算 = 空
+static func star_line(inst: ItemInstance, board: GridInventory) -> String:
+	if star_probe.is_valid():
+		board = star_probe.call() as GridInventory
+	if not StarItems.carried(board):
+		return ""
+	var letter := StarItems.letter_of(inst.def, inst.rotation)
+	if letter == "":
+		return ""
+	return "[color=#%s]★[/color] %s" % [UiPalette.star_color(letter).to_html(false), star_icon(letter, TAG_ICON_SIZE)]
+
+
+static func star_icon(letter: String, side: int, dim: bool = false) -> String:
+	return "[img width=%d%s]%s[/img]" % [side, " color=#ffffff59" if dim else "", TagRegistry.icon_path(StringName(String(STAR_ICONS[letter])))]
+
+
+## STAR-READ-01：停在星轨仪、经尺上 —— 已经成的写效果，差一枚的画次序（缺的那枚是空心星），别的次序压暗
+static func star_page(inst: ItemInstance) -> Array[String]:
+	var out: Array[String] = []
+	if inst == null or not StarItems.READERS.has(inst.def.id) or not star_page_probe.is_valid():
+		return out
+	var page: Array = star_page_probe.call()
+	if page.is_empty():
+		return out
+	for row: Dictionary in page[0]:
+		out.append("%s 【%s】" % [star_order(row["id"]), row["name"]])
+		if row["text"] != "":
+			out.append("[color=@grant]%s[/color]" % row["text"])
+	for row: Dictionary in page[1]:
+		out.append(star_order(row["id"], row["at"]))
+	var by_length := {}
+	for id: String in page[2]:
+		(by_length.get_or_add(id.length(), []) as Array).append(star_order(id, -1, true))
+	for n: int in by_length:
+		var rows: Array = by_length[n]
+		for from in range(0, rows.size(), STAR_ROW[n]):
+			out.append("   ".join(rows.slice(from, from + STAR_ROW[n])))
+	return out
+
+
+## 一条次序画成一排元素图标；[param miss] = 缺的是第几枚，画空心星
+static func star_order(id: String, miss: int = -1, dim: bool = false) -> String:
+	var out := ""
+	for i in id.length():
+		out += "[color=#%s]☆[/color]" % UiPalette.star_color(id[i]).to_html(false) if i == miss else star_icon(id[i], TAG_ICON_SIZE, dim)
+	return out
 
 
 ## 410：倍率写成「+25」这两段（符号、百分数）
@@ -162,7 +343,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	# 作者 12-05：稀有度不写字（边框和名字颜色已经说明），副行只剩标签和状态
 	var extras: Array[String] = []
 	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
-		extras.append(UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
+		extras.append(UiText.t("prep.tag") % PrepList.label_of(inst) if inst.is_prepped() else UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
 	if role != &"":
 		extras.append(role_chip(role))     # 419
 	if inst != null and inst.is_stone():
@@ -179,13 +360,54 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append(UiText.t("tip.bag_size") % [size.x, size.y] + (UiText.t("tip.bag_only") % UiText.t("tip.list_sep").join(_names(def.bag_accept_tags)) if not def.bag_accept_tags.is_empty() else ""))
 		var fx := bag_effect_line(def)
 		if fx != "":
-			lines.append(fx)
+			lines.append(EffectRows.mark(fx))
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
+	lines.append_array(haul_lines(inst, board).map(EffectRows.mark))     # BAG-HAUL-01
+	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
+	lines.append_array(flesh_lines(inst))
+	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	if inst.def.id == CountdownModule.SPARE_HOUR:
+		lines.append(UiText.t("tip.spare_hour") % CountdownModule.SPARE_CLOCK)     # HOUR-BOSS-03
+	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
+	lines.append_array(TwoInOne.tip_lines(inst, board))     # FUSE-01
+	lines.append_array(Outfits.tip_lines(inst, board))     # SET-01
+	lines.append_array(BorrowedUmbrella.tip_lines(inst))     # CHAIN-03
+	lines.append_array(LaterEvents.tip_lines(inst))     # LATER-01
+	lines.append_array(Boots.tip_lines(inst, board))
+	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
+	if boot_line != "":
+		lines.append(boot_line)
+	lines.append_array(ItemChange.tip_lines(inst, board))     # TRANSFORM-01
+	lines.append_array(Cursed.tip_lines(inst, board))     # CURSE-01
+	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
+	if FieldBags.kind_of(inst.def) != "":
+		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
+	if PackBags.kind_of(inst.def) != "":
+		lines.append(EffectRows.mark(PackBags.rule_line(inst.def)))     # BAG-PACK-02
+	if TradeKits.kind_of(inst.def) != "":
+		lines.append(EffectRows.mark(TradeKits.rule_line(inst.def)))     # KIT-03
+	if TradeKits.grafted(inst):
+		lines.append(EffectRows.mark(UiText.t("trade.grafted") % TradeKits.GRAFT_CUT))
+	lines.append_array(PackRules.tip_lines(inst, board).map(EffectRows.mark))     # BAG-PACK-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
+	if inst.state.has("dish"):     # GARDENER-02：野炊料理
+		var dish: Dictionary = inst.state["dish"]
+		lines.append_array(GardenerCook.lines(dish).map(EffectRows.mark))
+		lines.append(UiText.t("garden.dish_steps") % int(dish["steps"]))
+	if def.stands_for != &"":     # NIGHT-01
+		lines.append(EffectRows.mark(UiText.t("tip.stands_for_%s" % def.stands_for)))
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
 		lines.append("[color=@dim]%s[/color]" % note)
+	if kit_probe.is_valid() and inst != null:
+		var kit_line := String(kit_probe.call(inst))
+		if kit_line != "":
+			lines.append("[color=@dim]%s[/color]" % kit_line)
+	if hundred_probe.is_valid() and inst != null:
+		var arm_line := String(hundred_probe.call(inst))
+		if arm_line != "":
+			lines.append(arm_line)
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行
 		if UiText.TEXT.has("tip.ability_%s" % ab):
 			lines.append(UiText.t("tip.ability_%s" % ab))
@@ -196,7 +418,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@dim]%s[/color]" % UiText.t("tip.wild"))
 	var spec := spec_for(inst, board)
 	var compiled: CompiledItem = spec.item_of(inst.uid) if spec != null else null
-	if compiled == null and spec != null and not spec.items.is_empty() and (board == null or not board.has_item(inst.uid)):
+	if compiled == null and spec != null and not spec.items.is_empty() and (board == null or not board.has_item(inst.uid) or Cursed.quiet(board, inst)):
 		compiled = spec.items[0]     # 单独编的那块棋盘上只有它的副本
 	var use_stats: StatSet = spec.stats_with_opening(compiled) if compiled != null else null
 	var weapon := def.tags.has(&"weapon") or wild     # 212：魔兽身上的器官就是它的武器
@@ -205,6 +427,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var gives_used := false
 	var fight_values := {}
 	var fight_rule_index := -1
+	var split_lines := {}     # 正文第几行 → 固定后换成的那一行（带拆分）
 	var fight: Array = []     # 417：「战斗」小节的行（[左, 右]）
 	# 作者 12-11：「下锅」小节只在食堂（食材仓库 / 锅）里直接显示，那里也不写「可食用」；别处固定悬浮窗后才展开
 	var in_canteen := board != null and (board.id == Canteen.STORE_ID or board.id == Canteen.POT_ID)
@@ -215,7 +438,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
 		profile.seed_stats(own)
-		BattleCompiler.quality_stats(own, profile, inst.quality())
+		BattleCompiler.quality_stats(own, profile, inst.quality_power())
 		var crit_base := BattleStats.default_base(BattleStats.CRIT_DAMAGE)
 		var explicit_crit := profile.base_stats.has(BattleStats.CRIT_DAMAGE)
 		if explicit_crit:
@@ -234,24 +457,35 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 				continue
 			if edible:
 				continue     # 作者 12-11：食物的属性已经写进「可食用」那一行（带着不给）
-			lines.append("%s [b]%s[/b]" % [Glossary.stat_name(StringName(String(key))), base_stat_text(StringName(String(key)), v)])
+			# 作者 12-24：格挡、护甲和武器伤害一样写总值（词条、邻居给的都算上），固定后拆成「原值 +多出来的」
+			var stat_name := Glossary.stat_name(StringName(String(key)))
+			var total := v
+			if ItemAffixes.STATS.has(StringName(String(key))) and compiled != null and not wild:
+				total = StatMath.to_float(use_stats.total_of(StringName(String(key)), own.ensure(StringName(String(key))).base))
+			lines.append(EffectRows.pair(stat_name, base_stat_text(StringName(String(key)), total)))
+			var split := _split_value(total, v)
+			if split != "":
+				split_lines[lines.size() - 1] = lines[-1] + split
 		if not is_equal_approx(profile.power_mult, 1.0) and not weapon:
-			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
+			lines.append(EffectRows.pair(UiText.t("tip.power"), "×%s" % str(profile.power_mult)))     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
 		# 279 补充二：有品质的件，句子读编译副本里改过数的那几条（编译时第 6 步按定义的先后放在最前面）
 		var own_rules: Array = profile.rules
-		if compiled != null and inst.quality() > 0 and compiled.rules.size() >= profile.rules.size():
+		if compiled != null and (inst.quality_power() > 0 or AffixKinds.moves_cost(inst)) and compiled.rules.size() >= profile.rules.size():
 			own_rules = compiled.rules.slice(0, profile.rules.size())
 		for r in own_rules:
 			var rule := r as AbilityRule
-			if rule == null:
-				continue
+			if rule == null or (Makeshift.is_product(inst) and not weapon):
+				continue     # SCAV-MAKE-01：拼出来的盾、甲、配件按三个位置写（[method Makeshift.tip_lines]），不再写一遍规则
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
-				var fs := fight_stats(rule, use_stats, compiled.loaded if compiled != null else [] as Array[Dictionary], power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
+				var crystals: Array[Dictionary] = []     # 写成三目会丢掉元素类型：不参战的武器（展示柜里的、换下来的）没有编译结果，提示就整块空了
+				if compiled != null:
+					crystals = compiled.loaded
+				var fs := fight_stats(rule, use_stats, crystals, power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
 				if not fs.is_empty():
 					fight_rule_index = own_rules.find(rule)
 					fight_values.merge(fs)
 					fight = fight_rows(fight_values)
-					if not (fs["applies"] as Array).is_empty():
+					if not own_gives.is_empty():
 						gives_used = true
 					if rule.cadence is CycleCadence and (compiled == null or compiled.loaded.is_empty()):
 						lines.append(slot_marks(def) + cycle_slots(def, rule, use_stats))     # 417：空槽画成一排空孔
@@ -275,14 +509,25 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 				lines.append(UiText.t("tip.opening") % opening)     # 279：开局免费出手
 				continue
 			var line := Glossary.rule_text(with_damage_numbers(rule, use_stats), true)     # 142：耐力下面单写
+			if weapon and not fight_values.is_empty() and _fires_itself(rule):     # 作者 12-24：武器自己出手给的状态进「战斗」；别的句子也不写 [出手时]
+				var gives := _given_only(rule)
+				if not gives.is_empty():
+					var all: Array = (fight_values.get("gives", []) as Array) + gives
+					fight_values["gives"] = all
+					fight = fight_rows(fight_values)
+					continue
+				line = line.trim_prefix("[%s] " % UiText.t("trig.self_fired"))
+				if UiText.lang != "zh":
+					line = line.left(1).to_upper() + line.substr(1)
 			var st := _stamina_of(rule, use_stats)
 			if st > 0.0:
 				line += UiText.t("tip.costs_stamina") % _num(st)
-			lines.append(line)
+			lines.append(EffectRows.mark(line) if EffectRows.rule_splits(rule) else EffectRows.mark_tail(line))
 		if fight.is_empty() and (fight_values.has("crit") or fight_values.has("crit_chance")):
 			fight = fight_rows(fight_values)
 	# 108（作者定）：别人挂到我身上的规则（邻居的增益规则、信仰附魔、晶石的供给）—— 只在棋盘上才有，来源名放句尾
 	var attached_buffs := {}
+	var enchant := "" if wild or def.is_token() else Forge.sentence(Forge.enchant_of(inst))
 	var loaded := {}     # 171 §4：装进来的晶石已经有自己的装载行，它挂的供给规则不再另写一行「附加」
 	if spec != null and board != null:
 		for c in spec.loads:
@@ -297,21 +542,23 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			var ar := compiled.rules[idx] as AbilityRule
 			Glossary.buffs_in_rules([ar], attached_buffs)
 			if StringName(String(a["origin"])) == Forge.ORIGIN:     # 175 第三批：附魔单写一行
-				lines.append("%s[color=@grant]%s[/color]" % [icon("enchant"), AdjacencyText.rule_phrase(ar)])
+				enchant = AdjacencyText.rule_phrase(ar)
 				continue
 			if StringName(String(a["origin"])) == ElementApply.ORIGIN:     # 175 补充五：自己的「造成伤害后施加」；补 5.4：已并进武器句就不再写
 				if not gives_used:
-					lines.append(applies_line(ar))
+					lines.append(EffectRows.mark(applies_line(ar)))
 				continue
 			if loaded.has(StringName(String(a["origin"]))):
 				continue
 			lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.attached") % [AdjacencyText.rule_phrase(ar), origin_name(StringName(String(a["origin"])), board)]))
 	# 171 §4：装载槽 —— 装了几颗晶石写几行（空槽不写；同一颗占两个槽一行）
 	lines.append_array(load_lines(inst, board, spec, use_stats))
-	# P04：构筑三层（永久词条 / 孤王行囊 / 大地守护）—— 短提示写条件和差值，详情固定后展开
+	# P04：构筑三层里的孤王行囊、大地守护 —— 短提示写条件和差值，详情固定后展开；词条另成一栏（[AffixTip]）
 	var build_rows: Array[Dictionary] = []
 	if not wild:
 		build_rows = BuildTip.rows(inst, board, _fighters_in(spec, board), _faith_id_of(board))
+	var affix_rows := build_rows.filter(func(r: Dictionary) -> bool: return r.has("affix"))
+	build_rows = build_rows.filter(func(r: Dictionary) -> bool: return not r.has("affix"))
 	lines.append_array(BuildTip.short_lines(build_rows))
 	var reacts := reactions_line(spec, compiled)     # 175：可引发的反应（按棋盘上别的道具带的元素）
 	if reacts != "":
@@ -330,40 +577,95 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		recipes = fusions_line(def)
 		source = made_from_line(def)
 	if def.wear != null:     # 148：耐久 —— 剩几次、用完就碎
-		lines.append(wear_line(inst))
+		lines.append(EffectRows.mark(wear_line(inst)))
 	if ItemErosion.count(inst) > 0:     # 320 A9：侵蚀层数 —— 坏消息放后面
 		lines.append("[color=#%s]%s[/color]" % [DANGER_HEX, ItemErosion.line(inst)])
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("erosion.item_help")])
-	if inst.is_benched():     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
-		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.benched")])
+	if def.needs_clear_above and not wild:     # MAP04-D 矿灯：头顶留空才亮，熄着写出来
+		var on := ClearAbove.lit(board, inst)
+		lines.append("[color=@%s]%s%s[/color]" % ["grant" if on else "dim", UiText.t("tip.clear_above"), "" if on else UiText.t("tip.clear_above_off")])
+	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
+		var hot := Fuel.hot(board, inst)
+		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
+	if def.slide_hold != &"" and not wild:     # MAP07-E 油缆、货网、系缆棒
+		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.slide_" + String(def.slide_hold)))
+	if def.slide_damage > 0.0 and not wild:
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.slide_damage") % [roundi(def.slide_damage), roundi(def.slide_damage_max)]))
+	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
+	if toss != "":
+		lines.append(toss)
+	lines.append_array(Charms.tip_lines(inst, board as GridInventory if not wild else null))     # CHARM-01
+	if def.has_tag(Instruments.TAG):     # INSTR-01
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.ring_pair") % TextTemplate.num(Instruments.WINDOW_SEC)))
+	if Brews.is_brew(def):     # BREW-01
+		lines.append("[color=@grant]%s[/color]" % UiText.t("brew.drinks"))
+	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
+		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
+	if TrophyModule.is_trophy(def):     # TROPHY-01：搬着它的麻烦
+		lines.append(TrophyModule.trouble_of(def.id))
+	if Cargo.is_cargo(inst):     # CARGO-01
+		lines.append(Cargo.temper_of(def.id))
+		var shape := Cargo.state_text(def.id, Cargo.hurt_of(inst))
+		if shape != "":
+			lines.append("[color=@%s]%s[/color]" % ["grant" if Cargo.tier_of(def.id, Cargo.hurt_of(inst)) == 0 else "dim", shape])
+	if LivingBand.held(inst):     # MAP06-E 活根环
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
+	for made in Makeshift.tip_lines(inst):     # SCAV-MAKE-01：三件投料各给了什么
+		lines.append("[color=@grant]%s[/color]" % made)
+	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
+	if SpareHandle.tip_line(inst) != "":     # TECH-NEW-01
+		lines.append("[color=@grant]%s[/color]" % SpareHandle.tip_line(inst))
+	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
+		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
+	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
+	if kept > 0.0:
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.merit_keep") % [Glossary.stat_name(MarcusAward.primary_of(def)), String.num(kept, 1).trim_suffix(".0")]))
 	var honor := {}
 	if def.growth != null and def.growth.runs_on_honor():
 		honor = honor_card(inst)
 		lines.append(honor.summary)
+		var owed := MarcusAward.owed_names(inst)     # MARCUS-03：论功行赏还欠着哪几阶
+		if owed != "":
+			lines.append("[color=@dim]%s[/color]" % (UiText.t("tip.merit_owed") % owed))
 	elif def.growth != null:
 		var gst := faith_status()
 		lines.append_array(growth_lines(inst, board, not gst.is_empty() and not faith_lit(def, gst)))
 	var adj := GrowthProfile.adjacency_of(inst)     # 256：军功牌的增益跟着阶走
 	if adj != null and not wild:
 		var g := AdjacencyText.grant(adj)
-		if g != "" and honor.is_empty():
-			lines.append("%s[color=@grant]%s[/color]" % [icon("grant"), g])
+		if g != "" and honor.is_empty() and not Makeshift.is_product(inst):
+			lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("grant"), g]))
 		var rv := AdjacencyText.receive(adj)
 		if rv != "":
-			lines.append("%s[color=@receive]%s[/color]" % [icon("receive"), rv])
+			lines.append(EffectRows.mark("%s[color=@receive]%s[/color]" % [icon("receive"), rv]))
 		if adj.has_feed():     # 148：供给 —— 站在谁的装载槽上就给谁；171：晶石自己写装在哪
 			var line := AdjacencyText.feed(adj)
 			if inst.is_broken():
 				lines.append("%s[color=@dim]%s%s[/color]" % [icon("load"), line, UiText.t("tip.broken_feed")])
 			else:
-				lines.append("%s[color=@grant]%s[/color]" % [icon("load"), line])
+				lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("load"), line]))
 				lines.append(load_status_line(inst, board, spec))
+	if not wild:     # STAR-ELEM-01
+		var star := star_line(inst, board)
+		if star != "":
+			lines.append(star)
+		lines.append_array(star_page(inst))
+	if not wild:     # GEAR-01：摆法条件 —— 在棋盘上、现在没满足的灰着
+		for pb in def.placement_bonuses:
+			if pb != null:
+				var lit_ := board == null or not board.has_item(inst.uid) or pb.met(board, inst.uid)
+				lines.append(EffectRows.mark("%s[color=@%s]%s[/color]" % [icon("receive"), "receive" if lit_ else "dim", pb.describe()]))
+	if not wild:     # ARMOR-01
+		for aura in def.weapon_auras:
+			if aura != null:
+				lines.append("%s[color=@grant]%s[/color]" % [icon("grant"), aura.describe(board, inst.uid)])
 	var status := faith_status() if def.has_faith() else {}
 	var faith := "" if wild else faith_section(def, status)     # 257：赐福加成收成正文下面的一个小节（神名虚线分隔）
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), ItemWeight.of_in_scaled(inst, board, weight_probe.call() if weight_probe.is_valid() else [])]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), "？" if inst.state.has(OddShop.UNPRICED) else str(ItemValue.of_in(inst, board)), icon("weight"), maxi(0, GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - _frame_cut(inst.uid))]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）
@@ -392,10 +694,12 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		for j in (row as Array).size():
 			if (row as Array)[j] is String:
 				(row as Array)[j] = minus_sign(String((row as Array)[j]))
+	# 词条栏（作者 12-24）：后来加在这一件上的 —— 词条、附魔、染色、冲孔（LINE-01）
+	var affix := minus_sign(AffixTip.section(inst, affix_rows, enchant, LineMarks.tip_rows(inst)))
 	var fight_plain := ""
 	for row in fight:
 		fight_plain += String((row as Array)[0]) + " " + String((row as Array)[1]) + "\n"
-	var rest := metadata_line + "\n" + fight_plain + pot + "\n" + "\n".join(lines) + "\n" + faith + "\n" + desc + "\n" + recipes + "\n" + source
+	var rest := metadata_line + "\n" + fight_plain + pot + "\n" + "\n".join(lines) + "\n" + affix + "\n" + faith + "\n" + desc + "\n" + recipes + "\n" + source
 	var found := Glossary.terms_in(rest, extra)
 	var terms := {}
 	for f in found:
@@ -410,10 +714,15 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			terms[k] = {"name": UiText.t(String(ICON_TERM_NAMES[k])), "text": Glossary.term_text(k)}
 	var head := name_line + "\n" + Glossary.mark_rich(metadata_line, found)
 	# 193：没有正文（战利品只有价值与重量）就是空串 —— 悬浮窗藏掉分隔线与正文，纯文字也不拼空行
-	var body := "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich("\n".join(lines), found)] if not lines.is_empty() else ""
-	if desc != "":
-		var description := "[font_size=%d][i][color=@tip_desc]%s[/color][/i][/font_size]" % [DESC_SIZE, Glossary.mark_rich(desc, found)]
-		body = description if body.is_empty() else body + "\n" + description
+	var body := _body_text(lines, desc, found)
+	var pinned_body := ""
+	if not split_lines.is_empty():
+		for i in split_lines:
+			lines[i] = minus_sign(split_lines[i])
+		pinned_body = _body_text(lines, desc, found)
+	var affix_title := "" if affix == "" else "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.affix_title")]
+	if affix != "":
+		affix = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(affix, found)]
 	var faith_title := "" if faith == "" else faith_title_of(def, status)
 	if faith != "":
 		faith = "[font_size=%d]%s[/font_size]" % [BODY_SIZE, Glossary.mark_rich(faith, found)]
@@ -438,9 +747,19 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var dtype := String(fight_values.get("type", DamageTypes.PHYSICAL))
 		var color := "@tip_fg" if dtype == String(DamageTypes.PHYSICAL) else "@%s%s" % [TextTemplate.DAMAGE_STYLE, dtype]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
-	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" and not pot_on_pin else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms,
+	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" and not pot_on_pin else "") + (body + "\n" if body != "" else "") + (affix_title + "\n" + affix + "\n" if affix != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
+	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "pinned_body": pinned_body, "affix_title": affix_title, "affix": affix, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "story_title": story_title(), "story": story_section(inst), "text": text, "terms": terms,
 		"build_detail": "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, minus_sign(BuildTip.detail(build_rows))] if not build_rows.is_empty() else ""}
+
+
+## 正文：生成的行 + 作者写的说明（斜体）
+static func _body_text(lines: Array[String], desc: String, found: Array) -> String:
+	var parts: Array[String] = []
+	if not lines.is_empty():
+		parts.append("[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(EffectRows.layout(lines), found)])
+	if desc != "":
+		parts.append("[font_size=%d][i][color=@tip_desc]%s[/color][/i][/font_size]" % [DESC_SIZE, Glossary.mark_rich(desc, found)])
+	return "\n".join(parts)
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
@@ -467,8 +786,8 @@ static func faith_section(def: ItemDef, status: Dictionary) -> String:
 	var out: Array[String] = []
 	for r in rows:
 		out.append(String(r[0]))
-		out.append(String(r[1]))
-	return "\n".join(out)
+		out.append(EffectRows.mark(String(r[1])))     # 作者 12-23：能拆成「名称 数值」的拆成两列
+	return EffectRows.layout(out)
 
 
 ## 257：赐福小节的标题 —— 神名（信力色；局里这件的神没激活就灰）
@@ -485,12 +804,8 @@ static func faith_title_of(def: ItemDef, status: Dictionary) -> String:
 static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Dictionary], mult: float, own_applies: Array) -> Dictionary:
 	if rule == null:
 		return {}
-	var out := {"true": 0.0, "free": false, "power": mult, "applies": [], "lines": [] as Array[String], "damage": 0.0, "type": DamageTypes.PHYSICAL}
-	var applies: Array = []
-	for a in own_applies:
-		var ea := a as ElementApply
-		if ea != null and ea.buff != null:
-			applies.append([ea.buff, ea.stacks])
+	var out := {"true": 0.0, "free": false, "power": mult, "gives": [] as Array[String], "lines": [] as Array[String], "damage": 0.0, "type": DamageTypes.PHYSICAL}
+	var on_hit := applies_phrases(own_applies)     # 打中才给的
 	var st := _stamina_of(rule, stats)
 	if rule.cadence is CycleCadence:
 		var p := (rule.cadence as CycleCadence).periods(stats)
@@ -508,13 +823,13 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 			# 装了：每颗那一下写在装载行（照旧），轮法写一句；小节里写耐力和每秒伤害
 			var total := 0.0
 			for e in loaded:
-				total += _powered(float(b[0]), stats, StatMath.to_float(int(e.get("damage", 0))), mult) + StatMath.to_float(int(e.get("true", 0)))
+				total += _powered(float(b[0]), stats, StatMath.to_float(int(e.get("damage", 0))), mult * StatMath.to_float(ArrowTrick.rate_of(e))) * ArrowTrick.hits_of(e) + StatMath.to_float(int(e.get("true", 0)))
 			var round_s := p.y if shoots_ammo(rule) or loaded.size() == 1 else p.x * float(loaded.size() - 1) + p.y
 			var shots := 1.0 if shoots_ammo(rule) else float(loaded.size())
 			out["dps"] = (total / float(loaded.size()) * shots) / maxf(0.01, round_s)
 			out["damage"] = 0.0
 			out["lines"].append(_cycle_head(rule, stats, loaded, mult))
-		out["applies"] = applies
+		out["gives"] = on_hit
 		return out
 	if not (rule.cadence is CooldownCadence) or not (rule.trigger is OnSchedule):
 		return {}
@@ -534,37 +849,22 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	if dmg <= 0.0:
 		return {}
 	var strikes := strikes_of(rule)     # 双持：一次出手打几下
+	# 作者 12-24：给自己的和给对手的状态都进「战斗」，写明谁、获得还是失去，不写 [出手时]；双持一次出手给几份就写几份的总数
 	var applied := {}
-	var counts := {}
+	var totals := {}
 	for e in rule.effects:
-		if e is ApplyStatus and (e as ApplyStatus).buff != null:
-			counts[(e as ApplyStatus).buff.id] = int(counts.get((e as ApplyStatus).buff.id, 0)) + 1
-		elif e is ShiftAxis:
-			var k := (e as ShiftAxis).describe()
-			counts[k] = int(counts.get(k, 0)) + 1
+		var key := _given_key(e)
+		if key != "":
+			totals[key] = int(totals.get(key, 0)) + _given_stacks(e)
 	var others: Array[String] = []
-	var once: Array[String] = []     # 双持：一轮只出一次的（并进「出手时」）
 	for e in rule.effects:
-		var phrase := ""
-		var key: Variant = null
 		if e is ApplyStatus and (e as ApplyStatus).buff != null:
-			key = (e as ApplyStatus).buff.id
-			var each := strikes < 2 or int(counts[key]) >= strikes
-			if (e as ApplyStatus).target != CombatEffect.Target.SELF and each:
-				if not applied.has(key):
-					applies.push_front([(e as ApplyStatus).buff, (e as ApplyStatus).stacks])
-				applied[key] = true
-				continue
-			applied[key] = true
-			phrase = apply_phrase(e as ApplyStatus)
-		elif e is ShiftAxis:
-			phrase = (e as ShiftAxis).describe()
-			key = phrase
-		if phrase == "":
+			applied[(e as ApplyStatus).buff.id] = true
+		var key := _given_key(e)
+		if key == "" or not totals.has(key):
 			continue
-		var bucket := once if strikes >= 2 and int(counts[key]) < strikes else others
-		if not bucket.has(phrase):
-			bucket.append(phrase)
+		others.append(_given_phrase(e, int(totals[key])))
+		totals.erase(key)
 	var extras: Array[String] = []
 	var buffs := {}
 	Glossary.buffs_in_rules([rule], buffs)
@@ -579,13 +879,13 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	out["period"] = period
 	out["stamina"] = st
 	out["dps"] = dmg / maxf(0.01, period)
-	out["applies"] = applies
-	# 455（作者 2026-12-10）：双持一轮只出一次的不另写「每轮还」—— 每下都有的已在「每次」那格，剩下的本来就是每次出手一次，并进「出手时」
-	for p in once:
-		if not others.has(p):
-			others.append(p)
-	if not others.is_empty():
-		out["lines"].append(UiText.t("tip.f_on_hit") % UiText.t("tip.sep").join(others))
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		out["lines"].append(EffectRows.mark(habit))
+	var nth := _hit_note(rule)
+	if nth != "":
+		out["lines"].append(nth)
+	others.append_array(on_hit)
+	out["gives"] = others
 	if not extras.is_empty():
 		out["lines"].append(UiText.t("tip.f_with") % bracketed(extras))
 	return out
@@ -626,14 +926,6 @@ static func _fight_val(num: String, unit: String = "", color: String = "@val") -
 	return v
 
 
-## 417：状态的小图标（标签图优先：红底的流血；没有就用效果图）
-static func _status_icon(buff: BuffDef) -> String:
-	for path in ["res://assets/ui/tags/%s.png" % buff.id, "res://assets/ui/effects/%s.png" % buff.id]:
-		if ResourceLoader.exists(path):
-			return path
-	return ""
-
-
 ## 每秒伤害在标题区展示；固定时，战斗表另列发生变化的基础值与加成。
 static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	var rows: Array = []
@@ -664,9 +956,13 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	var power := float(fs.get("power", 1.0))
 	if not is_equal_approx(power, 1.0) or not is_equal_approx(float(base.get("power", power)), power):
 		rows.append([_fight_key(FIGHT_ICONS["power"], "tip.power"), _fight_val("×" + _num(power, 2)) + _split_value(power, float(base.get("power", power)), 2)])
-	for a in fs.get("applies", []):
-		var bd := (a as Array)[0] as BuffDef
-		rows.append([_fight_key(_status_icon(bd), "tip.f_apply"), (UiText.t("tip.status") % ["", maxi(1, int((a as Array)[1])), bd.sentence_text()]).strip_edges()])
+	for one in fs.get("gives", []):
+		var said := String(one).left(1).to_upper() + String(one).substr(1)     # 英文行首大写
+		var cut := said.rfind("×")
+		if cut < 0 or not said.substr(cut + 1).is_valid_int():     # 没有层数、后面还有补充的整句写
+			rows.append([EffectRows.with_icons(said), ""])
+			continue
+		rows.append([EffectRows.with_icons(said.left(cut).strip_edges(false, true)), _fight_val(said.substr(cut))])
 	if fs.has("crit_chance"):
 		rows.append([_fight_key("res://assets/ui/effects/axis_crit_chance_pos.png", "axis.what_crit_chance"), _fight_val(_num(float(fs.crit_chance)) + "%")])
 	if fs.has("crit"):
@@ -717,6 +1013,16 @@ static func fight_widths() -> Array[int]:
 ## 417：「战斗」小节标题（黄铜色粗体，同「下锅」）
 static func fight_title() -> String:
 	return "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.f_title")]
+
+
+## 这一下伤害另带的条件：「每第 3 次命中无视【格挡】」（GEAR-01）、「对手每有 1 层【寒冷】，伤害 +1」（GEAR-02）；没有 = 空串
+static func _hit_note(rule: AbilityRule) -> String:
+	for e in rule.effects:
+		if e is DealDamage and (e as DealDamage).pierce_block_every > 0:
+			return UiText.t("tip.pierce_nth") % (e as DealDamage).pierce_block_every
+		if e is DealDamage and (e as DealDamage).stack_bonus_of != &"":
+			return (e as DealDamage).stack_line()
+	return ""
 
 
 ## 170（作者定）：武器句「每 X 秒造成 Y 点伤害，消耗 Z 耐力」—— X = 编译后的实际周期，Y = 伤害面板，Z = 每次出手的耐力；
@@ -786,6 +1092,11 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		line += UiText.t("tip.sep") + habit
+	var nth := _hit_note(rule)
+	if nth != "":
+		line += UiText.t("tip.sep") + nth
 	return line
 
 
@@ -941,6 +1252,42 @@ static func recipe_full(recipe_id: StringName) -> Dictionary:
 	return {}
 
 
+## ITEM-STORY-01：三道刻痕 —— 哪里得到、最出彩的一场、怎么带回来的；名字查不到的那行不写
+static func story_lines(inst: ItemInstance) -> Array[String]:
+	var out: Array[String] = []
+	var story := ItemStory.of(inst)
+	var from := String(story.get("from", ""))
+	if ItemStory.FROM_CAMP.has(from):
+		out.append(UiText.t("tip.story_" + from))
+	elif from != "":
+		var map := _named(ContentPaths.CHAPTERS, String(story.get("map", "")))
+		if map != "":
+			out.append(UiText.t("tip.story_" + from) % map)
+	var best := ItemStory.clean_best(story.get("best", null))
+	if not best.is_empty():
+		var foe := _named(ContentPaths.ENEMIES, String(best[2]))
+		if foe != "":
+			out.append(UiText.t("tip.story_best_" + String(best[0])) % [foe, int(best[1])])
+	if String(story.get("back", "")) != "":
+		out.append(UiText.t("tip.story_" + String(story["back"])))
+	return out
+
+
+static func story_title() -> String:
+	return "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.story")]
+
+
+static func story_section(inst: ItemInstance) -> String:
+	var rows := story_lines(inst)
+	return "" if rows.is_empty() else "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, "\n".join(rows)]
+
+
+## 按 id 取一份内容的显示名；定义没了返回空
+static func _named(dir: String, id: String) -> String:
+	var path := dir.path_join(id + ".tres")
+	return Names.of(load(path)) if id != "" and ResourceLoader.exists(path) else ""
+
+
 ## 298：按 id 读道具定义（悬浮窗的道具词也用）；没有给 null
 static func item_def(id: StringName) -> ItemDef:
 	var path := ContentPaths.asset_file("items", String(id))
@@ -948,6 +1295,7 @@ static func item_def(id: StringName) -> ItemDef:
 
 
 ## 279 补充二：品质标记（一档一个）
+const PUNCH_ICON := "res://assets/ui/effects/axis_attack_speed_pos.png"
 const QUALITY_BADGE := "res://assets/ui/tip/quality_badge_2x.png"
 
 
@@ -963,7 +1311,7 @@ static func base_stat_text(key: StringName, v: float) -> String:
 	var axis := StatAxes.axis_for_stat(key)
 	if axis != &"" and bool(StatAxes.info(axis).get("pct", false)):
 		return "%s%%" % StatAxes._num(v * 100.0)
-	return str(v)
+	return _num(v)
 
 
 static func bracketed(names: Array[String]) -> String:
@@ -973,27 +1321,58 @@ static func bracketed(names: Array[String]) -> String:
 	return UiText.t("tip.bracket_sep").join(out)
 
 
-## 175 补充五：「施加 2 层灼伤」/「获得 1 层【血怒】」
+## 这条规则的时机是不是「这件武器自己出手时」
+static func _fires_itself(rule: AbilityRule) -> bool:
+	return rule.trigger is OnItemFired and rule.trigger.describe() == UiText.t("trig.self_fired")
+
+
+## 没有条件、冷却和次数，效果全是给状态的规则 → 那几句；带着别的返回空（整句照写）
+static func _given_only(rule: AbilityRule) -> Array[String]:
+	var out: Array[String] = []
+	if not rule.costs.is_empty() or rule.cadence != null:
+		return out
+	for e in rule.effects:
+		if _given_key(e) == "" or not _given_phrase(e, _given_stacks(e)).right(1).is_valid_int():
+			return [] as Array[String]
+		out.append(_given_phrase(e, _given_stacks(e)))
+	return out
+
+
+## 一条效果给的是哪种状态 / 轴（同一种给同一方的合成一句）；不是给状态的返回空
+static func _given_key(e: CombatEffect) -> String:
+	if e is ApplyStatus and (e as ApplyStatus).buff != null:
+		return "%s:%d:%s" % [(e as ApplyStatus).buff.id, (e as ApplyStatus).target, (e as ApplyStatus).per_stack]
+	return (e as ShiftAxis).describe() if e is ShiftAxis else ""
+
+
+static func _given_stacks(e: CombatEffect) -> int:
+	return maxi(1, (e as ApplyStatus).stacks) if e is ApplyStatus else (e as ShiftAxis).delta
+
+
+static func _given_phrase(e: CombatEffect, total: int) -> String:
+	if e is ApplyStatus:
+		return EffectSays.gain((e as ApplyStatus).target, _status_words((e as ApplyStatus).buff, total))
+	var sum := (e as ShiftAxis).duplicate() as ShiftAxis
+	sum.delta = total
+	return sum.describe()
+
+
+## 175 补充五：「对手获得灼伤×2」/「自身获得【血怒】×1」
 static func apply_phrase(e: ApplyStatus) -> String:
-	return status_phrase(UiText.t("tip.verb_gain") if e.target == CombatEffect.Target.SELF else UiText.t("tip.verb_apply"), e.buff, e.stacks)
+	return EffectSays.gain(e.target, _status_words(e.buff, e.stacks))
 
 
-## 补 5.4（作者定）：元素状态是关键词（带色、下划线，[method Glossary.mark_rich] 按 [method Glossary.status_style] 标），不加书名号；
-## 别的状态照旧【】
-static func status_phrase(verb: String, buff: BuffDef, stacks: int) -> String:
-	var name := buff.sentence_text()
-	if Glossary.ELEMENT_STYLES.has(buff.element):
-		return UiText.t("tip.status") % [verb, maxi(1, stacks), name]
-	return UiText.t("tip.status_named") % [verb, maxi(1, stacks), name]
+static func _status_words(buff: BuffDef, n: int) -> String:
+	return EffectSays.status(buff, n, buff.sentence_text())
 
 
-## 道具简写（[member ItemDef.applies]）的几段「施加 N 层灼伤」
+## 道具简写（[member ItemDef.applies]）的几段「对手获得灼伤×N」
 static func applies_phrases(list: Array) -> Array[String]:
 	var out: Array[String] = []
 	for a in list:
 		var ea := a as ElementApply
 		if ea != null and ea.buff != null:
-			out.append(status_phrase(UiText.t("tip.verb_apply"), ea.buff, ea.stacks))
+			out.append(EffectSays.gain(CombatEffect.Target.OPPONENT, _status_words(ea.buff, ea.stacks)))
 	return out
 
 
@@ -1148,9 +1527,11 @@ static func cycle_shots(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	var base := float(b[0])
 	var out: Array[String] = []
 	for e in loaded:
-		var dmg := _powered(base, stats, StatMath.to_float(int(e.get("damage", 0))), mult)     # 273：整下乘威力系数
+		var dmg := _powered(base, stats, StatMath.to_float(int(e.get("damage", 0))), mult * StatMath.to_float(ArrowTrick.rate_of(e)))     # 273：整下乘威力系数
 		var pure := int(e.get("true", 0))     # 279：箭的真实伤害另算一下，句子写总数和其中几点
 		var shot := UiText.t("tip.shot") % [_num(dmg + StatMath.to_float(pure)), _damage_words(StringName(e.get("type", b[1])))]
+		if ArrowTrick.hits_of(e) > 1:
+			shot = UiText.t("tip.shot_split") % [shot, ArrowTrick.hits_of(e)]     # ARROW-01
 		if pure > 0:
 			shot += UiText.t("tip.sep") + UiText.t("fx.deal_true") % _num(StatMath.to_float(pure))
 		var give := _loaded_apply(e)
@@ -1171,7 +1552,7 @@ static func _loaded_apply(entry: Dictionary) -> String:
 	var b := ReactionResolver.mark_buff(StringName(String(app.get("buff", ""))))
 	if b == null:
 		return ""
-	return status_phrase(UiText.t("tip.verb_apply"), b, int(app.get("stacks", 1)))
+	return EffectSays.gain(CombatEffect.Target.OPPONENT, _status_words(b, int(app.get("stacks", 1))))
 
 
 ## 171 §4：晶石自己的那一行 ——「装在：魔法杖」/「装在：魔法杖（另一把法杖的装载槽也压着它：后放的优先）」/「闲置：没放在法杖的装载槽上」
@@ -1213,12 +1594,14 @@ static func set_name_of(id: StringName) -> String:
 ## 加成（金色粗体；百分比的在名字后面挂小字「马库斯 +2.6」= 对当前角色实际加多少，固定值对谁都一样不写）、饱腹（0 不写）；
 ## 器官一条特性一行，好处绿、代价红，好处在前。不是食材 / 表里没有返回空
 static func canteen_line(def: ItemDef) -> String:
+	if Cookware.is_ware(def):
+		return Cookware.does(def.id) + "\n" + UiText.t("ware.move_tip")
 	if not Canteen.is_ingredient(def):
 		return ""
 	var rows: Array = []
 	if OrganTraits.is_organ(def):     # 395：器官下锅给特性（好处在前）
 		for r in OrganTraits.rows(def.eat_trait):
-			rows.append([String(r[0]), "[b][color=%s]%s[/color][/b]" % [POT_GOOD if bool(r[2]) else POT_BAD, String(r[1])]])
+			rows.append([EffectRows.with_icons(String(r[0])), "[b][color=%s]%s[/color][/b]" % [POT_GOOD if bool(r[2]) else POT_BAD, String(r[1])]])
 	else:
 		var e := Canteen.entry_of(def)
 		if e.is_empty():
@@ -1229,34 +1612,54 @@ static func canteen_line(def: ItemDef) -> String:
 		var amount := "+" + Canteen.num(float(e["flat"])) if e.has("flat") else "+%s%%" % Canteen.num(float(e["pct"]))
 		if stat == BattleStats.REGEN_HP:     # 作者 12-12：水果给 buff 层数（固定值 =【回春】，百分比 =【再生】）
 			var v := float(e.get("flat", e.get("pct", 0.0)))
-			name = "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP if e.has("flat") else StatAxes.REGEN_HP_PCT, 1)
+			name = "[%s] " % UiText.t("trig.battle_start") + EffectSays.gain(CombatEffect.Target.SELF, UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP if e.has("flat") else StatAxes.REGEN_HP_PCT, 1))
 			amount = "×" + Canteen.num(v)
-			rows.append([name + "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount], ""])     # 一整句放左栏（右栏窄，「×5」会折行）
+			rows.append([EffectRows.with_icons(name) + "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount], ""])     # 一整句放左栏（右栏窄，「×5」会折行）
 			name = ""
 		var ch := Canteen.viewer     # 355：对当前角色实际加多少，玩家不用自己算固定值和百分比哪个划算
 		# 11-27：只有百分比才要折算；固定值对谁都一样，再写一遍带角色名的同数会被看成「直接吃的效果」（食材局里不能吃）
 		if ch != null and e.has("pct") and stat != BattleStats.REGEN_HP and not (stat == Canteen.CARRY and ch.weight_capacity <= 0):
-			name += "　[font_size=%d][color=%s]%s[/color][/font_size] [font_size=%d][b][color=%s]+%s[/color][/b][/font_size]" % [FOOT_SIZE, POT_WHO, Names.of(ch), FOOT_SIZE + 1, POT_WHO_VAL, Canteen.num(Canteen.gain_for(ch, meal, stat))]
+			name += _pot_gain(ch, Canteen.gain_for(ch, meal, stat))
 		if name != "":
 			rows.append([name, "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount]])
+		for more in Canteen.adds_of(def).slice(1):     # MEAL-WORTH-01：肉的生命上限、菜的护甲
+			var much := "+" + Canteen.num(float(more["flat"])) if more.has("flat") else "+%s%%" % Canteen.num(float(more["pct"]))
+			var label := UiText.t("canteen.stat_" + String(more["stat"]))
+			if ch != null and more.has("pct") and more["stat"] == BattleStats.MAX_HP:     # 护甲看穿什么，角色自己没有，不折算
+				label += _pot_gain(ch, roundf(Canteen.gain_for(ch, meal, BattleStats.MAX_HP)))
+			rows.append([label, "[b][color=%s]%s[/color][/b]" % [POT_VAL, much]])
 	var sat := int(Canteen.entry_of(def).get("satiety", 0))
 	if sat > 0:
 		rows.append([UiText.t("canteen.satiety_name"), "[b][color=%s]+%d[/color][/b]" % [POT_VAL, sat]])
 	if rows.is_empty():
 		return ""
-	return Glossary.columns(rows, Glossary.two_widths(rows))
+	var widths := Glossary.two_widths(rows)     # 右栏是粗体，比按字估的宽一点：「+10.2%」会把 % 折下去
+	return Glossary.columns(rows, [widths[0] - 20, widths[1] + 20] as Array[int])
+
+
+## 「下锅」里属性名后面挂的「安德烈乌斯 +18.7」
+static func _pot_gain(ch: CharacterDef, gain: float) -> String:
+	return "　[font_size=%d][color=%s]%s[/color][/font_size] [font_size=%d][b][color=%s]+%s[/color][/b][/font_size]" % [FOOT_SIZE, POT_WHO, Names.of(ch), FOOT_SIZE + 1, POT_WHO_VAL, Canteen.num(gain)]
 
 
 ## 作者 12-11 / 12-12：能直接吃的道具写两行 ——「可食用：耐力上限 +80，耐力回复 +4」+「饱腹度 6」。
 ## 普通食物写吃下后的属性，酒水写开战带的层数，水果写下锅那一行的每秒回复；步数是基数（实际吃下 ±1）
 static func eat_line(def: ItemDef) -> String:
-	var parts: Array[String] = []
+	var rows := eat_rows(def)
+	var title := "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.eat_head")]
+	return title + "\n" + Glossary.columns(rows, Glossary.two_widths(rows, BODY_SIZE))
+
+
+## 作者 12-23：「可食用」每项一行，名称左、数值右（和「下锅」同一套两列）；饱腹度最后一行，同一右边线。
+## 生命上限、耐力上限这类战斗外也看得到的属性写原名和数；战斗内的轴写「[开战时]【耐力回复】」「×6」
+static func eat_rows(def: ItemDef) -> Array:
+	var rows: Array = []
 	if FoodModule.is_fruit(def):     # 作者 12-12：水果给 buff 层数（固定值 =【回春】，百分比 =【再生】）
 		var st := FoodModule.fruit_stacks(def)
-		if st.x > 0:     # 作者 12-12：战斗内的基础轴写「[开战时] 【回春】×1」
-			parts.append(eat_axis(StatAxes.REGEN_HP, st.x))
+		if st.x > 0:
+			rows.append(axis_row(StatAxes.REGEN_HP, st.x))
 		if st.y > 0:
-			parts.append(eat_axis(StatAxes.REGEN_HP_PCT, st.y))
+			rows.append(axis_row(StatAxes.REGEN_HP_PCT, st.y))
 	else:
 		if def.combat != null:
 			for key in def.combat.base_stats:
@@ -1265,16 +1668,23 @@ static func eat_line(def: ItemDef) -> String:
 				var name := UiText.t("card.stat_max_hp") if stat == BattleStats.MAX_HP else Glossary.stat_name(stat)     # 455：生命上限
 				var axis := StatAxes.axis_for_stat(stat)
 				var num := "%s%%" % StatAxes._num(v * 100.0) if axis != &"" and bool(StatAxes.info(axis).get("pct", false)) else Canteen.num(v)
-				parts.append("%s [b]%s%s[/b]" % [name, "+" if v >= 0.0 else "", num])
-		for a in def.eat_axes:     # 酒水：吃下后开战带的轴
-			parts.append("%s [b]%+d[/b]" % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), int(def.eat_axes[a])])
-	# 作者 12-12：持续时间叫「饱腹度」，和效果分成两行
-	return UiText.t("tip.eat_line") % ["[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_head")], UiText.t("tip.eat_sep").join(parts)] + "\n" + UiText.t("tip.eat_satiety") % FoodModule.steps_of(def)
+				rows.append([name, value_cell(("+" if v >= 0.0 else "") + num)])
+		for a in def.eat_axes:     # 酒水、食物的回复：吃下后开战带的轴
+			rows.append(axis_row(StringName(String(a)), int(def.eat_axes[a])))
+	for row in DishRoad.rows(def):     # DISH-01
+		rows.append([row[0], value_cell(row[1])])
+	rows.append([UiText.t("tip.eat_satiety_name"), value_cell(str(FoodModule.steps_of(def)))])
+	return rows
 
 
-## 作者 12-12：可食用一行里战斗内的基础轴 ——「[开战时] 【回春】×2」
-static func eat_axis(axis: StringName, stacks: int) -> String:
-	return "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.eat_axis") % [StatAxes.name_of(axis, stacks), stacks]
+## 两列的右格：粗体
+static func value_cell(v: String) -> String:
+	return "[b]%s[/b]" % v
+
+
+## 战斗内基础轴的一行：「[开战时]【回春】」 |「×2」
+static func axis_row(axis: StringName, stacks: int) -> Array:
+	return ["[%s] %s" % [UiText.t("trig.battle_start"), EffectSays.gain(CombatEffect.Target.SELF, EffectSays.named(StatAxes.name_of(axis, stacks)))], value_cell("×%d" % absi(stacks))]
 
 
 ## 「下锅」小节的标题（黄铜色粗体）
@@ -1319,7 +1729,7 @@ static func growth_lines(inst: ItemInstance, board: GridInventory = null, dorman
 		var lock := UiText.t("tip.lock_bag") if st.locks_bag() else (UiText.t("tip.lock_item") if st.locks_item() else "")
 		var line := UiText.t("tip.stage_line") % [st.name_in(), st.effect_text(), lock]
 		var lit := i + 1 == stage and not dormant
-		out.append("[color=@grant]%s[/color]" % line if lit else "[color=#%s]%s[/color]" % [DIM_HEX, line])
+		out.append(EffectRows.mark("[color=@grant]%s[/color]" % line if lit else "[color=#%s]%s[/color]" % [DIM_HEX, line]))
 		if not st.bonus_pool.is_empty() and i + 1 != stage:
 			out.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.bonus_pool") % [st.bonus_pool.size(), mini(st.bonus_count, st.bonus_pool.size())]])
 	for b in GrowthProfile.bonuses_of(inst):
@@ -1440,6 +1850,8 @@ static func origin_name(origin: StringName, board: GridInventory = null) -> Stri
 			var item := inst as ItemInstance
 			if item.def != null and item.def.id == origin:
 				return Names.of(item.def)
+	if Charms.IDS.has(origin):     # CHARM-01：空白符抄来的字
+		return Names.of(item_def(origin))
 	return String(origin)
 
 
@@ -1468,7 +1880,7 @@ static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 	var wild := is_wild_on(inst, board)
 	if inst == null or inst.def == null or BattleCompiler.profile_of(inst.def, wild) == null:
 		return null
-	if board != null and board.has_item(inst.uid):
+	if board != null and board.has_item(inst.uid) and not Cursed.quiet(board, inst):     # CURSE-01：不出手的，照单独摆着时写
 		if player_spec_probe.is_valid():
 			var player := player_spec_probe.call(board) as CombatantSpec
 			if player != null:
@@ -1476,15 +1888,24 @@ static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 		var inp := CompileInput.new()
 		inp.wild = wild
 		inp.faith = FaithState.board_tag(board)     # 信仰重构 A：玩家棋盘读记着的选择，敌人棋盘读组装结果
-		return BattleCompiler.compile(board, inp)
-	return _solo_spec(inst, wild)
+		var spec := BattleCompiler.compile(board, inp)
+		EnemyKit.scale_damage(spec, {}, float(board.get_meta(EnemyKit.HIT_META, 1.0)))     # FOE-EVEN-01
+		if board.has_meta(EnemyKit.FOE_META):
+			EnemyKit.scale_main_damage(spec, board.get_meta(EnemyKit.FOE_META))
+		return spec
+	return _solo_spec(inst, wild, true)
 
 
-static func _solo_spec(inst: ItemInstance, wild: bool) -> CombatantSpec:
+## 单独编一件。[param changed] = 连后来加上的一起算：不看摆法的词条、冲孔（要看摆法的那几条单独摆着不算成立）
+static func _solo_spec(inst: ItemInstance, wild: bool, changed := false) -> CombatantSpec:
 	var size := inst.def.shape.size_rotated(0) if inst.def.shape != null else Vector2i.ONE
 	var scratch := GridInventory.new(size, 0, false)
 	var copy := ItemInstance.create(inst.def, 0)
 	copy.set_quality(inst.quality())     # 279 补充二：副本带着品质，句子与伤害才是最终值
+	if inst.state.has(ItemInstance.QUALITY_V_KEY):
+		copy.state[ItemInstance.QUALITY_V_KEY] = inst.state[ItemInstance.QUALITY_V_KEY]     # P05-2：新品质不加数，副本也不加
+	if changed:
+		AffixTip.copy_always(inst, copy)
 	if not scratch.place(copy, Vector2i.ZERO, 0):
 		return null
 	var input := CompileInput.new()

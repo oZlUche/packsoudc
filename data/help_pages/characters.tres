@@ -9,7 +9,7 @@ display_name = "三个角色"
 display_names = {
 "en": "The Three Characters"
 }
-order = 7
+category = &"faith"
 text = "角色的基础属性、起始背包和技能各不相同。科技对每个角色都生效，还能与角色技能叠加。出征带的钱由你从仓库拨出。
 
 {b}安德烈乌斯{/b}的生命和体力最低。战前选择【偷袭】，对手开战时就会失去三成生命。次数有限，抵达休息点可补充。失利后若能【求饶】，用金币和道具凑足对方的开价即可免去这次体力损失。核心点不能求饶。
@@ -26,4 +26,4 @@ texts = {
 
 {b}Marcus{/b} recovers Stamina fastest. Drill cuts weapon weight and Stamina costs by a fifth. Wins earn Honor for his Phalera, especially against elites and the Core. As it rises from Bronze to Laurel, it reaches more weapons, boosting damage and speed while lowering Stamina costs. You can move the Phalera but can't discard it."
 }
-related = Array[String](["vitality", "battle_and_prebattle", "hunters", "rest_point"])
+related = Array[String](["vitality", "battle_and_prebattle", "hunters", "rest_point", "star_lines"])

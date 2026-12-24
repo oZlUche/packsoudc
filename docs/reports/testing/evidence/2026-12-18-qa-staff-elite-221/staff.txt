@@ -1,0 +1,166 @@
+===== g38c/staff232.gd
+extends SceneTree
+static func _db() -> ItemDatabase:
+	var db := ItemDatabase.new()
+	db.load_dir()
+	return db
+
+
+## 两把魔法杖竖放在第 0 列与第 3 列（装载槽：头顶那格左右），火焰晶石横放在 (1, 0)：压着左杖 (1, 0) 与右杖 (2, 0)
+static func _two(db: ItemDatabase, cdef: ItemDef = null, left: ItemDef = null, right: ItemDef = null) -> Dictionary:
+	ItemInstance.reset_uid_counter()
+	var g := GridInventory.new(Vector2i(5, 3), 1, false)
+	var a := ItemInstance.create(left if left != null else db.get_def(&"magic_staff"))
+	g.place(a, Vector2i(0, 0), 0)
+	var b := ItemInstance.create(right if right != null else db.get_def(&"magic_staff"))
+	g.place(b, Vector2i(3, 0), 0)
+	var c := ItemInstance.create(cdef if cdef != null else db.get_def(&"fire_crystal"))
+	g.place(c, Vector2i(1, 0), 0)
+	return {"board": g, "a": a, "b": b, "c": c}
+
+
+static func _first_types(g: GridInventory, staves: Array) -> Dictionary:
+	var me := BattleCompiler.compile_board(g, CombatantBaseline.with_hp(4000.0))
+	var foe_in := CompileInput.new()
+	foe_in.baseline = CombatantBaseline.with_hp(4000.0)
+	var foe := BattleCompiler.compile(null, foe_in)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var res := BattleSim.run(me, foe, rng, 8.0)
+	var out := {}
+	for uid in staves:
+		out[uid] = ""
+	for ev in res.log:
+		var e := ev as BattleEvent
+		if e.name != BattleEvent.DAMAGE or e.side != 1:
+			continue
+		var uid := int(e.payload.get("uid", -1))
+		if out.has(uid) and String(out[uid]) == "":
+			out[uid] = String(e.payload.get("type", ""))
+	return out
+class Trace extends InventoryView:
+	var last={}
+	func _draw_marks(marks:Dictionary)->void:last=marks.duplicate(true)
+func _initialize():call_deferred("probe")
+func probe():
+	var db=_db()
+	for mode in ["both","bench","dormant"]:
+		var right=db.get_def(&"magic_staff").duplicate(true) as ItemDef
+		if mode=="dormant":
+			right.id=&"probe_earth_staff"
+			right.tags.append(&"faith:earth")
+		var s=_two(db,null,null,right if mode=="dormant" else null)
+		var g=s.board
+		if mode=="bench":s.b.set_benched(true)
+		if mode=="dormant":g.select_faith(&"")
+		var view=Trace.new()
+		view.set_inventory(g)
+		var spec=BattleCompiler.compile_board(g)
+		print(mode," links=",view.link_marks()," loads=",spec.loads," first=",_first_types(g,[s.a.uid,s.b.uid]))
+		for staff in [s.a,s.b]:
+			InventoryView.set_focused(staff,null)
+			view._draw_adjacency()
+			print("focus=",staff.uid," marks=",view.last)
+		print("tip=",ItemTooltip.load_status_line(s.c,g,ItemTooltip.spec_for(s.c,g)))
+		InventoryView.set_focused(null,null)
+		view.free()
+	quit()
+===== g38c/bench232.gd
+extends SceneTree
+static func _db() -> ItemDatabase:
+	var db := ItemDatabase.new()
+	db.load_dir()
+	return db
+
+
+## 两把魔法杖竖放在第 0 列与第 3 列（装载槽：头顶那格左右），火焰晶石横放在 (1, 0)：压着左杖 (1, 0) 与右杖 (2, 0)
+static func _two(db: ItemDatabase, cdef: ItemDef = null, left: ItemDef = null, right: ItemDef = null) -> Dictionary:
+	ItemInstance.reset_uid_counter()
+	var g := GridInventory.new(Vector2i(5, 3), 1, false)
+	var a := ItemInstance.create(left if left != null else db.get_def(&"magic_staff"))
+	g.place(a, Vector2i(0, 0), 0)
+	var b := ItemInstance.create(right if right != null else db.get_def(&"magic_staff"))
+	g.place(b, Vector2i(3, 0), 0)
+	var c := ItemInstance.create(cdef if cdef != null else db.get_def(&"fire_crystal"))
+	g.place(c, Vector2i(1, 0), 0)
+	return {"board": g, "a": a, "b": b, "c": c}
+
+
+static func _first_types(g: GridInventory, staves: Array) -> Dictionary:
+	var me := BattleCompiler.compile_board(g, CombatantBaseline.with_hp(4000.0))
+	var foe_in := CompileInput.new()
+	foe_in.baseline = CombatantBaseline.with_hp(4000.0)
+	var foe := BattleCompiler.compile(null, foe_in)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var res := BattleSim.run(me, foe, rng, 8.0)
+	var out := {}
+	for uid in staves:
+		out[uid] = ""
+	for ev in res.log:
+		var e := ev as BattleEvent
+		if e.name != BattleEvent.DAMAGE or e.side != 1:
+			continue
+		var uid := int(e.payload.get("uid", -1))
+		if out.has(uid) and String(out[uid]) == "":
+			out[uid] = String(e.payload.get("type", ""))
+	return out
+class Trace extends InventoryView:
+	var last={}
+	func _draw_marks(marks:Dictionary)->void:last=marks.duplicate(true)
+func _initialize():call_deferred("probe")
+func probe():
+	var db=_db()
+	for mode in ["bench","back"]:
+		var right=db.get_def(&"magic_staff").duplicate(true) as ItemDef
+		if mode=="dormant":
+			right.id=&"probe_earth_staff"
+			right.tags.append(&"faith:earth")
+		var s=_two(db,null,null,right if mode=="dormant" else null)
+		var g=s.board
+		print("available=",preload("res://ui/game/inventory_panel.gd").can_bench(s.b))
+		ItemActions.bench(s.b,g).run.call()
+		if mode=="back":ItemActions.bench(s.b,g).run.call()
+		if mode=="dormant":g.select_faith(&"")
+		var view=Trace.new()
+		view.set_inventory(g)
+		var spec=BattleCompiler.compile_board(g)
+		print(mode," links=",view.link_marks()," loads=",spec.loads," first=",_first_types(g,[s.a.uid,s.b.uid]))
+		for staff in [s.a,s.b]:
+			InventoryView.set_focused(staff,null)
+			view._draw_adjacency()
+			print("focus=",staff.uid," marks=",view.last)
+		print("tip=",ItemTooltip.load_status_line(s.c,g,ItemTooltip.spec_for(s.c,g)))
+		InventoryView.set_focused(null,null)
+		view.free()
+	quit()
+===== staff232.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+both links={ "marks": { (2, 0): [["load", true]] }, "uids": { 2: true, 3: true } } loads={ 3: 2 } first={ 1: "physical", 2: "fire" }
+focus=1 marks={ (1, 0): [["load", false]] }
+focus=2 marks={ (2, 0): [["load", true]], (4, 0): [["load", false]] }
+tip=装在：魔法杖（另一把法杖的装载槽也压着它：后放的优先）
+bench links={ "marks": { (2, 0): [["load", true]] }, "uids": { 2: true, 3: true } } loads={ 3: 1 } first={ 1: "fire", 2: "" }
+focus=1 marks={ (1, 0): [["load", false]] }
+focus=2 marks={ (2, 0): [["load", true]], (4, 0): [["load", false]] }
+tip=装在：魔法杖（另一把法杖的装载槽也压着它：后放的优先）
+dormant links={ "marks": { (2, 0): [["load", true]] }, "uids": { 2: true, 3: true } } loads={ 3: 1 } first={ 1: "fire", 2: "physical" }
+focus=1 marks={ (1, 0): [["load", false]] }
+focus=2 marks={ (2, 0): [["load", true]], (4, 0): [["load", false]] }
+tip=装在：魔法杖（另一把法杖的装载槽也压着它：后放的优先）
+exit=0
+===== bench232.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+available=true
+bench links={ "marks": { (2, 0): [["load", true]] }, "uids": { 2: true, 3: true } } loads={ 3: 1 } first={ 1: "fire", 2: "" }
+focus=1 marks={ (1, 0): [["load", false]] }
+focus=2 marks={ (2, 0): [["load", true]], (4, 0): [["load", false]] }
+tip=装在：魔法杖（另一把法杖的装载槽也压着它：后放的优先）
+available=true
+back links={ "marks": { (2, 0): [["load", true]] }, "uids": { 2: true, 3: true } } loads={ 3: 2 } first={ 1: "physical", 2: "fire" }
+focus=1 marks={ (1, 0): [["load", false]] }
+focus=2 marks={ (2, 0): [["load", true]], (4, 0): [["load", false]] }
+tip=装在：魔法杖（另一把法杖的装载槽也压着它：后放的优先）
+exit=0

@@ -33,6 +33,7 @@
 | `{battle_data}` | 一行摘要：名（档）生命 DPS 件数：清单 | 战斗点浮窗的默认写法 |
 | `{loss_cost}` | 输一场普通战斗扣几点体力 | 节点规则的 `loss_cost.battle`（112） |
 | `{rest_restore}` | 休息点照类型发生回几点体力 | 节点规则的 `rest_restore` + 局内效果的休息多回（193） |
+| `{shelf_1}` / `{shelf_2}` | 公灶里带来的第一、第二份饭 | 休息点「吃公灶留的饭」（FACTION-04） |
 | `{rest_total}` | 这个选项一共回几点体力 | 只在事件选项文字里：`{rest_restore}` + 这个选项第一条「回体力」的量（193） |
 | `{reward_name}` | 这个选项冻结好的池奖励（第一份的第一件，按稀有度上色） | 事件选项文字、结果页标题；`say` 的话里写它 = 这次发的那件（报告 303） |
 | `{reward_names}` | 这份池奖励的全部（顿号隔开） | 同上（抽两次的那种） |
@@ -60,7 +61,8 @@
 | `{faith_deed:<信仰>:<行为类型>:<字段>}` | 行为构件的数（`{faith_deed:brute:damage:cap}`） | `fg` + 粗体 |
 | `{faith_offer:<信仰>:<标签>:<字段>}` | 认这个标签的献祭规则的数（`{faith_offer:brute:bone:multiplier}`） | `fg` + 粗体 |
 | `{faith_perk:<信仰>:<效果类型>:<字段>}` | 信仰级效果的数（`{faith_perk:brute:altar_bless:cost}`） | `fg` + 粗体 |
-| `{load:<1～3 / step>}` | 288：负重第几级的倍数（standard 负重规则，「1.2」）；`step` = 最后一级走一步倒计时乘几。词条（`Glossary.TERMS`）里写同样的记号，出纯数字 | `fg` + 粗体 |
+| `{rule:<名字>}` | 规则常量里的数（`{rule:pawn_fee}`），名字表在 `core/text/rule_numbers.gd`，写错的原样留着、测试会红（CODEX-01） | `fg` + 粗体 |
+| `{load:<1～3 / step / regen1～3>}` | 288：负重第几级的倍数（standard 负重规则，「1.2」）；`step` = 最后一级走一步倒计时乘几。`regen1`～`regen3` = 第几级耐力回复降低百分之几（「10」，%号写在正文里）。词条（`Glossary.TERMS`）里写同样的记号，出纯数字 | `fg` + 粗体 |
 
 `{item:}` `{enemy:}` `{item_stat:}` `{faith…:}` 的 id 导入时查：写错了导入失败（事件文本、章节规则卡）。标题与选项文字走纯文字（颜色剥掉、名字照换）。
 

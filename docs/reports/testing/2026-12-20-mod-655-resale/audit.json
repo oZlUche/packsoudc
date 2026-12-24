@@ -1,0 +1,2453 @@
+{
+  "first": "",
+  "ok": true,
+  "seed": 655,
+  "suites": {
+    "erosion": {
+      "checks": {
+        "destroyed_count": 1,
+        "destroyed_uid": 3,
+        "rng_unchanged": true
+      },
+      "errors": [],
+      "first": "",
+      "ok": true,
+      "provenance": "injected depth with real A9 settle",
+      "replay_checks": {
+        "destroyed_count": 1,
+        "destroyed_uid": 3,
+        "rng_unchanged": true
+      },
+      "replay_errors": [],
+      "replay_match": true,
+      "rows": [
+        {
+          "candidates": [
+            3,
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": true,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            }
+          ],
+          "label": "构造:A2/3 B1/4 在包里",
+          "missing": []
+        },
+        {
+          "candidates": [
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "实结算:A 卖给商人",
+          "missing": []
+        },
+        {
+          "candidates": [
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "实结算:结算前",
+          "missing": []
+        },
+        {
+          "candidates": [
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "实结算:A 在商人手里时侵蚀",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "ground",
+              "taken": false,
+              "uid": 4
+            }
+          ],
+          "label": "实结算:回购 A、B 在地上",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "ground",
+              "taken": false,
+              "uid": 4
+            }
+          ],
+          "label": "实结算:暂停中结算",
+          "missing": []
+        },
+        {
+          "candidates": [],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "ground",
+              "taken": false,
+              "uid": 4
+            }
+          ],
+          "label": "实结算:走进后 A 损毁",
+          "missing": []
+        }
+      ],
+      "rows_replay": [
+        {
+          "candidates": [
+            3,
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": true,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            }
+          ],
+          "label": "构造:A2/3 B1/4 在包里",
+          "missing": []
+        },
+        {
+          "candidates": [
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "实结算:A 卖给商人",
+          "missing": []
+        },
+        {
+          "candidates": [
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "实结算:结算前",
+          "missing": []
+        },
+        {
+          "candidates": [
+            4
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "实结算:A 在商人手里时侵蚀",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "ground",
+              "taken": false,
+              "uid": 4
+            }
+          ],
+          "label": "实结算:回购 A、B 在地上",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3
+          ],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "ground",
+              "taken": false,
+              "uid": 4
+            }
+          ],
+          "label": "实结算:暂停中结算",
+          "missing": []
+        },
+        {
+          "candidates": [],
+          "diffs": [],
+          "first": "",
+          "fixture": false,
+          "items": [
+            {
+              "count": 0,
+              "def": "bonesteel_broadsword",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "blood_tusk",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "ground",
+              "taken": false,
+              "uid": 4
+            }
+          ],
+          "label": "实结算:走进后 A 损毁",
+          "missing": []
+        }
+      ]
+    },
+    "resale": {
+      "checks": {},
+      "errors": [],
+      "first": "",
+      "ok": true,
+      "provenance": "constructed stock/board/layers vs actual ShopSession deals",
+      "replay_checks": {},
+      "replay_errors": [],
+      "replay_match": true,
+      "rows": [
+        {
+          "candidates": [
+            2,
+            3
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            }
+          ],
+          "label": "before",
+          "missing": []
+        },
+        {
+          "candidates": [
+            2
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": true,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "locked_staged",
+          "missing": []
+        },
+        {
+          "candidates": [
+            2
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": true,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "merchant",
+              "taken": false,
+              "uid": 3
+            }
+          ],
+          "label": "locked_after",
+          "missing": []
+        },
+        {
+          "candidates": [
+            2,
+            3
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            }
+          ],
+          "label": "locked_cancel",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "bag",
+              "taken": true,
+              "uid": 1
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": true,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            }
+          ],
+          "label": "swap_staged",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            2
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            }
+          ],
+          "label": "swap_cancel",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            }
+          ],
+          "label": "sold_a",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            2
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 1
+            }
+          ],
+          "label": "buyback_a",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            2,
+            1
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            }
+          ],
+          "label": "bought_c",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            }
+          ],
+          "label": "resold_before_refresh",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 5
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 6
+            }
+          ],
+          "label": "resold_refresh",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1,
+            2
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 5
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 6
+            }
+          ],
+          "label": "buyback_refresh",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 5
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 6
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            }
+          ],
+          "label": "sold_before_leave",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 5
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 6
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            }
+          ],
+          "label": "left",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 5
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 6
+            }
+          ],
+          "label": "reopen",
+          "missing": []
+        },
+        {
+          "candidates": [
+            3,
+            1,
+            2
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 3
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 1
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 2
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 4
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 5
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 6
+            }
+          ],
+          "label": "reopen_buyback",
+          "missing": []
+        }
+      ],
+      "rows_replay": [
+        {
+          "candidates": [
+            8,
+            9
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 7
+            }
+          ],
+          "label": "before",
+          "missing": []
+        },
+        {
+          "candidates": [
+            8
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": true,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "merchant",
+              "taken": false,
+              "uid": 9
+            }
+          ],
+          "label": "locked_staged",
+          "missing": []
+        },
+        {
+          "candidates": [
+            8
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": true,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "merchant",
+              "taken": false,
+              "uid": 9
+            }
+          ],
+          "label": "locked_after",
+          "missing": []
+        },
+        {
+          "candidates": [
+            8,
+            9
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 7
+            }
+          ],
+          "label": "locked_cancel",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "bag",
+              "taken": true,
+              "uid": 7
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": true,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 8
+            }
+          ],
+          "label": "swap_staged",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            8
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 7
+            }
+          ],
+          "label": "swap_cancel",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 8
+            }
+          ],
+          "label": "sold_a",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            8
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 7
+            }
+          ],
+          "label": "buyback_a",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            8,
+            7
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            }
+          ],
+          "label": "bought_c",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 8
+            }
+          ],
+          "label": "resold_before_refresh",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 10
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 11
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 12
+            }
+          ],
+          "label": "resold_refresh",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7,
+            8
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 10
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 11
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 12
+            }
+          ],
+          "label": "buyback_refresh",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 10
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 11
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 12
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 8
+            }
+          ],
+          "label": "sold_before_leave",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 10
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 11
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 12
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 8
+            }
+          ],
+          "label": "left",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 10
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 11
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 12
+            }
+          ],
+          "label": "reopen",
+          "missing": []
+        },
+        {
+          "candidates": [
+            9,
+            7,
+            8
+          ],
+          "diffs": [],
+          "first": "",
+          "items": [
+            {
+              "count": 1,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 4,
+              "location": "bag",
+              "taken": false,
+              "uid": 9
+            },
+            {
+              "count": 0,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 7
+            },
+            {
+              "count": 2,
+              "def": "knife",
+              "given": false,
+              "is_merchants": false,
+              "limit": 3,
+              "location": "bag",
+              "taken": false,
+              "uid": 8
+            },
+            {
+              "count": 0,
+              "def": "fine_fur",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 10
+            },
+            {
+              "count": 0,
+              "def": "antidote_satchel",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 11
+            },
+            {
+              "count": 0,
+              "def": "wound_salt",
+              "given": false,
+              "is_merchants": true,
+              "limit": 3,
+              "location": "merchant",
+              "taken": false,
+              "uid": 12
+            }
+          ],
+          "label": "reopen_buyback",
+          "missing": []
+        }
+      ]
+    }
+  }
+}

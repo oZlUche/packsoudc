@@ -1,0 +1,81 @@
+{
+  "id": "event_donkey_home_fed",
+  "title": "地址",
+  "titles": {
+    "en": "The Address"
+  },
+  "text": "货袋上的地址是一间没有屋顶的房子。门口拴驴的木桩磨得发亮。驴自己走过去，站好了。",
+  "texts": {
+    "en": "The address on the bags is a house with no roof. The hitching post by the door is worn to a shine. The donkey walks over to it by itself and stands there."
+  },
+  "options": [
+    {
+      "label": "把货卸在门口（{change_money_amount} 金）",
+      "labels": {
+        "en": "Unload the bags at the door ({change_money_amount} gold)"
+      },
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": 80
+        },
+        {
+          "type": "say",
+          "text": "钱压在门槛底下，纸条上写着「给送它回来的人」。",
+          "texts": {
+            "en": "The money is under the doorstep, with a note: \"For whoever brought it home.\""
+          }
+        }
+      ]
+    },
+    {
+      "label": "把两只货袋都拿走（随机搜索物 ×{give_random_item_count}，{change_money_amount} 金）",
+      "labels": {
+        "en": "Take both bags (random finds ×{give_random_item_count}, {change_money_amount} gold)"
+      },
+      "outcomes": [
+        {
+          "type": "give_random_item",
+          "count": 2
+        },
+        {
+          "type": "change_money",
+          "amount": 15
+        },
+        {
+          "type": "say",
+          "text": "驴看着你走。",
+          "texts": {
+            "en": "The donkey watches you go."
+          }
+        }
+      ]
+    },
+    {
+      "label": "坐下来等一等（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}，{change_money_amount} 金）",
+      "labels": {
+        "en": "Sit down and wait a while (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount}, {change_money_amount} gold)"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "change_money",
+          "amount": 45
+        },
+        {
+          "type": "say",
+          "text": "没有人来。",
+          "texts": {
+            "en": "No one comes."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "winding_doll",
+  "display_name": "上弦人偶",
+  "display_names": {
+    "en": "Winding Doll"
+  },
+  "schools": [
+    "clockwork"
+  ],
+  "base_stats": {
+    "max_hp": 100,
+    "block": 1
+  },
+  "signature": [
+    "winding_arm"
+  ],
+  "item_tags": [
+    "clockwork"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "construct",
+  "bagless": true,
+  "immune_buffs": [
+    "bleed",
+    "poison",
+    "fungal_blood",
+    "scorched_blood"
+  ],
+  "traits": [
+    "full_wind"
+  ],
+  "loot_filler": [
+    "brass_gear"
+  ]
+}

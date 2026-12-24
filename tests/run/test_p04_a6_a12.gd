@@ -83,7 +83,7 @@ static func frame_full_warehouse(t: TestCase, root: Window) -> void:
 	# 腾位：在出售页卖掉一块燧石（真出售，拿钱），再收
 	var funds0 := flow.meta.funds
 	var sold := 0
-	while _find(flow.meta.warehouse.items(), def, rolls) == null and sold < 24:
+	while _find(flow.meta.warehouse.items(), def, rolls) == null and sold < filled:     # 别的战利品也会来抢腾出的格子，最多把燧石卖光
 		var one := _first_of(flow.meta.warehouse, flint)
 		if one == null or flow.sell_item(one.uid) < 0:
 			break

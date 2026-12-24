@@ -44,6 +44,8 @@ signal picked(card_id: StringName)
 signal god_state_changed()
 ## 神的牌当场给了一件道具（药材 / 食材感知、培育、初种采摘、甄选、动物交谈、收获）：作者 12-05 起一律在地上，地图弹窗说给了什么
 signal gifted(inst: ItemInstance, on_ground: bool)
+## FACTION-05：【静思】存着的牌出不了，退回了那次跳过
+signal still_returned(card_id: StringName)
 
 ## 累计经验值（乘过难度系数；小数照留，界面取整）
 var xp: float = 0.0
@@ -57,6 +59,11 @@ var level_seen: int = 1
 var taken: Dictionary = {}
 ## 这一局删掉的牌（不再出）
 var removed: Array[String] = []
+## TECH-TREE-03【暂缓】过的牌：id → 还要避开几次（[LevelDefer]）
+var deferred: Dictionary = {}
+## HANDS-01：下一次选牌多一张 —— 等着 / 已经算进眼前这一批
+enum Wider { NONE, WAITING, SHOWN }
+var wider := Wider.NONE
 ## 现在摆着的三张（空 = 没在选，或者还没抽）
 var offer_ids: Array[String] = []
 ## 388：摆着的这一批是不是质变位的
@@ -67,6 +74,9 @@ var rerolls_used: int = 0
 ## 396：【跳过】用了几次；上一次跳过了，下一次摆牌多一张（用掉就清）
 var skips_used: int = 0
 var removals_used: int = 0
+## FACTION-05【静思】存着的那张（[StillPick]；没存 = 空）、这一局用掉了没有
+var still: Dictionary = {}
+var still_used := false
 ## 到过的最深一环（-1 = 还没记开局那一环）
 var depth_reached: int = -1
 ## 攒着的「下一次搜索多翻一件」
@@ -98,13 +108,17 @@ func rules() -> LevelRules:
 	return LevelRules.load_rules()
 
 
+func _event_gain(n: int) -> int:
+	return roundi(gain(float(n), SRC_EVENT))
+
+
 func install(run: RunState) -> void:
 	if run == null:
 		return
 	_run = run
 	run.hooks.register(&"level_pray", pray)
 	run.hooks.register(&"level_prayers_left", prayers_left)
-	run.hooks.register(&"level_gain", func(n: int) -> int: return roundi(gain(float(n), SRC_EVENT)))
+	run.hooks.register(&"level_gain", _event_gain)
 	if run.events != null:
 		if not run.events.battle_finished.is_connected(_on_battle):
 			run.events.battle_finished.connect(_on_battle)
@@ -112,7 +126,7 @@ func install(run: RunState) -> void:
 			run.events.search_opened.connect(_on_search_opened)
 	if run.wallet != null:
 		run.wallet.bonus_pct = func(reason: StringName) -> float:
-			return EarthHeavenPerk.gold_pct(self) if EarthHeavenPerk.GOLD_REASONS.has(reason) else 0.0     # 大地之神【万象】
+			return EarthHeavenPerk.gold_pct(self) if not paused and EarthHeavenPerk.GOLD_REASONS.has(reason) else 0.0     # 大地之神【万象】
 	if run.travel != null and not run.travel.moved.is_connected(_on_moved):
 		run.travel.moved.connect(_on_moved)
 	if depth_reached < 0:
@@ -136,7 +150,7 @@ func _when_met(key: String) -> bool:
 
 #region 经验值与等级
 func level() -> int:
-	return rules().level_of(xp)
+	return rules().level_of(LinkedTrip.level_xp(_run, xp))
 
 
 ## 这一级已经攒了几点、升下一级一共要几点；满级 [总, 0]
@@ -145,7 +159,9 @@ func progress() -> Vector2i:
 	var lv := level()
 	if lv >= r.level_cap:
 		return Vector2i(int(xp), 0)
-	return Vector2i(int(xp + 0.0001) - r.total_for(lv), r.cost_at(lv))
+	var into := LinkedTrip.level_xp(_run, xp) - r.total_for(lv)
+	var more := LinkedTrip.XP_MULT if LinkedTrip.second(_run) else 1.0
+	return Vector2i(int(into * more + 0.0001), roundi(r.cost_at(lv) * more))
 
 
 ## 难度系数（这一局的难度档）；377：万神院三档起，奉着神的时候再乘 1 + [member RunState.faith_xp_bonus]（无信者不加）
@@ -162,6 +178,8 @@ func mult() -> float:
 
 ## 加经验值：[param raw] 是没乘难度系数的数。返回实际加了多少（乘过的）
 func gain(raw: float, source: StringName, detail: String = "") -> float:
+	if paused or (_run != null and not _run.xp_allowed(source)):
+		return 0.0     # MOD-10：普通经验关 = 战斗、走深、祷告、事件不加；已有等级与欠选不动
 	if raw <= 0.0:
 		return 0.0
 	var got := raw * mult()
@@ -202,6 +220,8 @@ func is_humanist() -> bool:
 #region 选牌
 ## 还欠几次选牌（普通 + 质变位）
 func pending() -> int:
+	if paused:
+		return 0
 	return _regular_left() + _qual_left() + repicks_left() + (1 if NatureCyclePerk.choice_due(self) else 0) + (1 if EarthHeavenPerk.select_due(self) else 0)
 
 
@@ -211,6 +231,10 @@ func repicks_left() -> int:
 
 
 ## 正在重选哪一种：质变先选完再选基础牌（不在重选 = 空）
+func repicking() -> bool:
+	return _repick_mode() != ""
+
+
 func _repick_mode() -> String:
 	if int(god_state.get(REPICK_QUAL, 0)) > 0:
 		return REPICK_QUAL
@@ -219,10 +243,22 @@ func _repick_mode() -> String:
 	return ""
 
 
-## 396【改信】（[method AltarModule] 那边 [member RunState.selected_faith] 已改成新神后调）：拿掉 [param old_god] 的质变牌和基础牌，
+## 改信会拿掉 [param of_god] 的几张牌（= 补选几次）
+func cards_of(of_god: StringName) -> int:
+	var n := sacrifice_due()
+	for k in taken:
+		var cid := StringName(String(k))
+		if of_god != &"" and rules().god_of(cid) == of_god:
+			n += 1 if rules().is_qual(cid) else count_of(cid)
+	return n
+
+
+## 396【改信】（[method AltarModule] 记好「改过了」之后、换神之前调）：拿掉 [param old_god] 的质变牌和基础牌，
 ## 跟着旧神走的整局累积（[member god_state]）一起清掉；按原来的张数排队重选 —— 几张质变（升级版也算一张，作者 11-26 选 A；献祭换来的也算）就从新神的质变里选几次，
 ## 几张基础牌就从新神的基础牌里选几次，三选一连着选完。等级、经验、通用牌不动，已经给到手的道具不收回
-func convert_faith(old_god: StringName, _new_god: StringName) -> void:
+func convert_faith(old_god: StringName, _new_god: StringName, notify: bool = true) -> void:
+	if paused:
+		return
 	var r := rules()
 	var quals_n := sacrifice_due()
 	var bases_n := 0
@@ -235,19 +271,29 @@ func convert_faith(old_god: StringName, _new_god: StringName) -> void:
 		else:
 			bases_n += count_of(cid)
 		taken.erase(k)
-	god_state = {}
+	god_state = RoleRun.of(_run).kept_on_convert(god_state)
 	if quals_n > 0:
 		god_state[REPICK_QUAL] = quals_n
 	if bases_n > 0:
 		god_state[REPICK_BASE] = bases_n
 	offer_ids.clear()
 	offer_qual = false
-	level_changed.emit()
+	StillPick.refund(self)     # FACTION-05：改信，存着的牌作废，退回跳过
+	if notify:     # SCENE-01：神坛改信等奉的神也换好了再一起通知
+		level_changed.emit()
 
 
 ## 选完（或跳过）这一批：记到它占的那一格上
 func _consume(qual: bool) -> void:
+	if wider == Wider.SHOWN:
+		wider = Wider.NONE
+	if KitModule.of(_run) != null:
+		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
+	FellMark.cards_used(_run)     # FELL-01
 	var mode := _repick_mode()
+	if mode == "":
+		LevelDefer.on_close(self, qual)     # TECH-TREE-03
+	StillPick.on_close(self, not qual and mode == "")     # FACTION-05
 	if mode != "":
 		god_state[mode] = int(god_state[mode]) - 1
 	elif qual and sacrifice_due() > 0:
@@ -325,8 +371,6 @@ func god() -> StringName:
 
 ## 388：奉的神此刻有没有能出的质变牌（没写牌、都拿完了 = 质变位改为多选一张通用牌）
 func has_qual_pool() -> bool:
-	if god() == &"":
-		return false
 	var r := rules()
 	for cid in r.card_ids():
 		if r.is_qual(cid) and eligible(cid):
@@ -336,10 +380,25 @@ func has_qual_pool() -> bool:
 
 ## 这一次摆几张：质变位的开局那一次，万神院五档多一张（[member RunState.opening_extra_choice]）
 func _choices_for(qual: bool) -> int:
+	if qual and opening_spread():
+		return rules().cards.size()     # 有几张摆几张
 	var n := rules().choices
 	if qual and _slot_index() == 0 and rules().qual_opening and _run != null and _run.opening_extra_choice:
 		n += 1
-	return n
+	if wider != Wider.NONE:
+		wider = Wider.SHOWN
+		n += 1
+	return n + FellMark.extra_cards(_run)
+
+
+## 作者 12-24：开局那一次，能出的质变牌（奉的神的，或角色专属的）全摆出来任选。后面几个质变位、改信重选只抽几张；没有质变牌可出的照旧
+func opening_spread() -> bool:
+	return rules().qual_opening and _slot_index() == 0 and sacrifice_due() == 0 and _repick_mode() == "" and has_qual_pool()
+
+
+## HANDS-01：下一次选牌多摆一张（已经摆着的那一次不算）。连着几次只算一次
+func widen_next() -> void:
+	wider = Wider.WAITING
 
 
 ## 434：这一局一共能【重选】几次（作者 12-05：只由万神院开放，科技那条删了；0 = 没开，界面不摆这个键）
@@ -367,12 +426,24 @@ func removals_total() -> int:
 	return ctx.level_removals
 
 
+func title_of(cid: StringName) -> String:
+	var def: RunBuffDef = _run.buff_defs.get(cid, null) if _run != null else null
+	return Names.of(def) if def != null else String(cid)
+
+
+## TECH-TREE-03：这几次是【暂缓】，不是禁用
+func defers() -> bool:
+	return _run != null and _run.buff_context().level_defers
+
+
 func removals_left() -> int:
 	return maxi(0, removals_total() - removals_used)
 
 
 ## 现在摆着的三张（欠着选牌又还没抽就现抽）。不欠 = 空
 func offer() -> Array[StringName]:
+	if paused:
+		return []
 	if pending() <= 0:
 		if not offer_ids.is_empty():
 			offer_ids.clear()
@@ -389,15 +460,30 @@ func offer() -> Array[StringName]:
 		god_state.erase(NatureCyclePerk.SEED_OFFER)
 		god_state.erase(EarthHeavenPerk.SELECT_OFFER)
 		offer_qual = _next_is_qual()
-		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE)
+		var shun := P07EarthAvoid.exclude(self, false)     # P07-L1-01：本趟暂避，仅这一次发牌有效（没有本趟快照 = 空，原路）
+		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE, false, shun)
+		FellMark.cards_dealt(_run)     # FELL-01
+		if not offer_qual and _repick_mode() == "":
+			StillPick.on_drawn(self, shun)     # FACTION-05：上次留的那张
 	var out: Array[StringName] = []
 	for s in offer_ids:
 		out.append(StringName(s))
 	return out
 
 
+## 这一次普通选牌不拿牌，拿去换别的（[param mark] = 换了什么）
+func trade_pick(mark: StringName) -> void:
+	_consume(false)
+	offer_ids.clear()
+	offer_qual = false
+	picked.emit(mark)
+	level_changed.emit()
+
+
 ## 挑第 [param i] 张。返回挑中的 id（挑不了 = 空）
-func pick(i: int) -> StringName:
+func pick(i: int, direction := -1) -> StringName:
+	if paused:
+		return &""
 	var cards := offer()
 	if i < 0 or i >= cards.size():
 		return &""
@@ -415,6 +501,10 @@ func pick(i: int) -> StringName:
 		picked.emit(cid)
 		level_changed.emit()
 		return cid
+	if _run != null and not RoleRun.of(_run).card_claimed(_run, self, cid, direction):     # 478
+		return &""
+	StillPick.on_pick(self, cid)     # FACTION-05
+	RoleRun.of(_run).card_chosen(_run, cid, direction)     # 478
 	taken[String(cid)] = count_of(cid) + 1
 	_consume(offer_qual)
 	offer_ids.clear()
@@ -427,11 +517,36 @@ func pick(i: int) -> StringName:
 
 ## 396【跳过】：这一次不选（这一级照样算选过），没有补偿（作者 11-26 00:08：「就是不要这次选择」）。次数不够、正摆着【初种】返回 false
 func skip() -> bool:
+	if paused:
+		return false
 	var cards := offer()
 	if cards.is_empty() or skips_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
 	skips_used += 1
 	_consume(offer_qual)     # 跳过献祭换来的 / 改信重选的那一次：这次就算用掉了
+	offer_ids.clear()
+	offer_qual = false
+	_tell_aid()
+	level_changed.emit()
+	return true
+
+
+## NOTE-02：重选、跳过了一次 —— 带着的「记下选择」记上
+func _tell_aid() -> void:
+	var mod := CommissionModule.of(_run)
+	if mod != null:
+		mod.on_aid()
+
+
+## P07-L1-16：这一次普通选牌拿的是角色牌（「留一手」等，由 [P07EncounterActions] 记账、发效果）—— 这一级照样算选过，
+## 不发通用牌。不是普通牌位（质变、初种、甄选、改信重选）、不欠选牌返回 false、不动
+func settle_outside() -> bool:
+	var cur := current_pick()
+	if cur.is_empty() or bool(cur.get("qual", false)) or bool(cur.get("seed", false)) or bool(cur.get("convert", false)):
+		return false
+	if offer().is_empty():
+		return false
+	_consume(false)
 	offer_ids.clear()
 	offer_qual = false
 	level_changed.emit()
@@ -440,27 +555,76 @@ func skip() -> bool:
 
 ## 刷新：三张一起换一批（尽量不和这三张重样）。次数不够返回 false
 func reroll() -> bool:
-	var cards := offer()
-	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
+	if paused:
 		return false
+	var cards := offer()
+	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self) or (offer_qual and opening_spread()):
+		return false
+	var shun := P07EarthAvoid.exclude(self, true)     # P07-L1-01：同一状态再判一次，仅这一次重选有效
+	var tools := KitModule.of(_run).tools if KitModule.of(_run) != null else null     # KIT-02 抄经夹：夹着的那张留下，照扣次数
+	var held := tools.kept(self) if tools != null and not KitModule.of(_run).paused else ""
+	var held_at := offer_ids.find(held)
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
-	offer_ids = _draw(offer_ids.size(), avoid, offer_qual, _repick_mode() == REPICK_BASE)
+	offer_ids = _draw(offer_ids.size(), avoid, offer_qual, _repick_mode() == REPICK_BASE, false, shun)
+	if held != "":
+		tools.after_reroll(self, held, held_at)
+	StillPick.on_reroll(self)     # FACTION-05
+	_tell_aid()
 	level_changed.emit()
 	return true
 
 
+## 眼下摆着的是普通选牌（不是质变位、初种、甄选）
+func plain_offer() -> bool:
+	return not paused and not offer_ids.is_empty() and not offer_qual and not seed_offer() and not EarthHeavenPerk.select_offer(self)
+
+
+## TECH-TREE-03【暂缓】第 [param i] 张（[LevelDefer]），补位同 [method remove]。返回空串 = 缓了，否则是原因，什么也不动
+func defer_card(i: int) -> String:
+	var cards := offer()
+	if paused or i < 0 or i >= cards.size() or removals_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
+		return UiText.t("level.none_left")
+	var gone := offer_ids[i]
+	var why := LevelDefer.why_not(self, gone)
+	if why != "":
+		return why
+	deferred[gone] = LevelDefer.ROUNDS + 1     # 这一次也算
+	var keep: Array[String] = offer_ids.duplicate()
+	keep.remove_at(i)
+	var fill: Array[String] = []
+	var before := draws
+	fill = _draw(1, keep, offer_qual, false, true)
+	if fill.is_empty() or keep.has(fill[0]) or fill[0] == gone:
+		fill.clear()
+		draws = before
+	if keep.is_empty() and fill.is_empty():
+		deferred.erase(gone)
+		return UiText.t("level.defer_only")
+	removals_used += 1
+	StillPick.on_removed(self, gone)
+	if fill.is_empty():
+		offer_ids.remove_at(i)
+	else:
+		offer_ids[i] = fill[0]
+	level_changed.emit()
+	return ""
+
+
 ## 删除第 [param i] 张：这一局不再出，空位当场补一张（这一级照常选）。次数不够返回 false
 func remove(i: int) -> bool:
+	if paused:
+		return false
 	var cards := offer()
 	if i < 0 or i >= cards.size() or removals_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
 	removals_used += 1
 	var gone := offer_ids[i]
 	removed.append(gone)
+	StillPick.on_removed(self, gone)     # FACTION-05
 	var keep: Array[String] = offer_ids.duplicate()
 	keep.remove_at(i)
-	var fill := _draw(1, keep, offer_qual, _repick_mode() == REPICK_BASE)
+	var fill := _draw(1, keep, offer_qual, _repick_mode() == REPICK_BASE, true)
 	if fill.is_empty() or keep.has(fill[0]):     # 池里没别的了：空着，不和留下的重样
 		offer_ids.remove_at(i)
 	else:
@@ -525,6 +689,13 @@ func taken_list() -> Array[Dictionary]:
 func eligible(card_id: StringName) -> bool:
 	var r := rules()
 	var row := r.card(card_id)
+	if row.has("character"):
+		if _run == null or _run.character_id != StringName(row.character):
+			return false
+		if (r.is_qual(card_id) or row.has("after")) and god() != &"":
+			return false
+		if not RoleRun.of(_run).card_useful(_run, card_id):
+			return false     # 478
 	if row.is_empty() or removed.has(String(card_id)) or bool(row.get("hidden", false)):
 		return false     # hidden：不进牌池（初种的后几阶、继续培育 / 采摘）
 	if _run != null and not _run.buff_defs.is_empty() and not _run.buff_defs.has(card_id):
@@ -538,6 +709,9 @@ func eligible(card_id: StringName) -> bool:
 		return false
 	var after := String(row.get("after", ""))
 	if after != "" and count_of(StringName(after)) <= 0:
+		return false
+	var also := String(row.get("also", ""))     # GARDENER-02：第二张前置
+	if also != "" and count_of(StringName(also)) <= 0:
 		return false
 	var up := String(row.get("upgrade_of", ""))
 	if up != "" and count_of(StringName(up)) <= 0:
@@ -579,8 +753,9 @@ func _requires_met(req: StringName) -> bool:
 
 ## 抽 [param n] 张不重样的（不抽 [param avoid] 里的；能出的不够就有几张给几张，避开的也拿来补）。
 ## [param qual] 质变位：奉的神有质变牌就只从它的质变牌里抽，否则当普通选牌（只出通用牌）。
-## 普通选牌奉神时通用牌 + 这位神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22）
-func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false) -> Array[String]:
+## 普通选牌：通用牌 + 角色专属牌（作者 12-24）+ 奉的神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22），专属牌同样保底一张。
+## P07-L1-01：[param shun] 是仅这一次有效的排除项（本趟暂避），先从池里滤掉再按原权重抽；不写 [member removed]，不存档
+func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false, filling: bool = false, shun: Array[String] = []) -> Array[String]:
 	var r := rules()
 	if god_only and not qual:
 		var got := _draw_god_bases(n, avoid)
@@ -591,14 +766,17 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	if use_quals and forced_next() != &"":
 		draws += 1
 		return [String(forced_next())] as Array[String]     # 388：只有那一张
+	var away := LevelDefer.hidden(self, use_quals)     # TECH-TREE-03
 	var pool: Array[String] = []
 	var spare: Array[String] = []
 	var gods: Array[String] = []
+	var role: Array[String] = []
 	for cid in r.card_ids():
-		if not eligible(cid) or r.is_qual(cid) != use_quals:
+		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)) or away.has(String(cid)):
 			continue
+		var mine := r.card(cid).has("character")
 		var godly := r.god_of(cid) != &""
-		if generic_only and godly:
+		if generic_only and (godly or mine) or god_only and mine and not qual:
 			continue
 		if avoid.has(String(cid)):
 			spare.append(String(cid))
@@ -606,6 +784,8 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 			pool.append(String(cid))
 			if godly:
 				gods.append(String(cid))
+			if mine:
+				role.append(String(cid))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:level_cards:%d" % [_run.run_seed if _run != null else 0, draws])
 	draws += 1
@@ -620,9 +800,26 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 		var left_gods: Array[String] = gods.filter(func(c: String) -> bool: return not out.has(c))
 		if not left_gods.is_empty():
 			out[out.size() - 1] = left_gods[_weighted(left_gods, rng)]
+	if not use_quals and not generic_only:
+		_ensure_role(out, role, gods, avoid if filling else ([] as Array[String]), rng)
 	if not use_quals and not generic_only and not out.is_empty():
 		_ensure_guaranteed(out, pool, rng)
 	return out
+
+
+## 作者 12-24：角色专属牌每次至少一张，不顶掉唯一的那张神的牌。[param shown] 补位时还摆着的那几张：里面有专属牌就不用再保
+func _ensure_role(out: Array[String], role: Array[String], gods: Array[String], shown: Array[String], rng: RandomNumberGenerator) -> void:
+	var r := rules()
+	var is_mine := func(c: String) -> bool: return r.card(StringName(c)).has("character")
+	if role.is_empty() or out.is_empty() or out.any(is_mine) or shown.any(is_mine):
+		return
+	var godly := out.filter(func(c: String) -> bool: return gods.has(c))
+	var at := out.size() - 1
+	if godly.size() == 1 and out[at] == godly[0]:
+		if out.size() == 1:
+			return
+		at -= 1
+	out[at] = role[_weighted(role, rng)]
 
 
 ## 作者 11-26：拿了某张牌（[code]guaranteed_by[/code]，如徒手大师）以后，每次普通选牌至少有一张这类牌（换掉最后一张；这类牌本身是神的牌，神的保底不受影响）
@@ -660,21 +857,34 @@ func _draw_god_bases(n: int, avoid: Array[String]) -> Array[String]:
 
 ## 按权重挑一张的下标
 func _weighted(left: Array[String], rng: RandomNumberGenerator) -> int:
-	var r := rules()
 	var total := 0.0
 	for cid in left:
-		total += maxf(0.0, r.weight_of(StringName(cid)))
+		total += _weight_now(StringName(cid))
 	var roll := rng.randf() * total
 	for j in left.size():
-		roll -= maxf(0.0, r.weight_of(StringName(left[j])))
+		roll -= _weight_now(StringName(left[j]))
 		if roll < 0.0:
 			return j
 	return left.size() - 1
 
 
+func _weight_now(cid: StringName) -> float:
+	var r := rules()
+	var w := r.weight_of(cid)
+	var row := r.card(cid)
+	if count_of(cid) > 0 and row.has("weight_after"):
+		w = float(row["weight_after"])
+	return maxf(0.0, w) * SkillHundredPerk.weight_mult(cid, _run)
+
+
 ## 神的牌给了一件道具（[NatureGifts]）：发 [signal gifted]，界面说一声
 func note_gift(inst: ItemInstance, on_ground: bool) -> void:
 	gifted.emit(inst, on_ground)
+
+
+## 【静思】存着的牌出不了：发 [signal still_returned]，界面说一声
+func note_still(card_id: StringName) -> void:
+	still_returned.emit(card_id)
 
 
 ## 拿牌那一下就要算的：体力上限（开局算一次的数）、攒「下一次搜索」
@@ -686,6 +896,7 @@ func _apply_now(cid: StringName) -> void:
 		god_state["miracle_last"] = Miracle.apply(_run)     # 388 日神【奇迹】
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
+	RoleRun.of(_run).card_taken(_run, cid)     # 478
 	if god() == &"nature":
 		NatureCyclePerk.on_pick(self, cid)
 	if god() == &"earth":
@@ -704,6 +915,8 @@ func _apply_now(cid: StringName) -> void:
 #region 牌的效果
 ## 拿到的牌合起来的 buff（一张一份，拿几张给几份；元素回响拼成一份；一次性的不算）
 func defs() -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if _run == null:
 		return out
@@ -728,6 +941,9 @@ func defs() -> Array:
 
 ## 牌面上的那一行：普通牌照 buff 的效果说明；元素回响和一次性的牌效果在这里拼，文案写在代码里
 func card_text(card_id: StringName) -> String:
+	if rules().card(card_id).has("role_text"):
+		var card := rules().card(card_id)
+		return String(card.role_text if UiText.lang == "zh" else card.get("role_text_en", card.role_text)) + RoleRun.of(_run).card_note(_run, card_id)     # 478
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
 	var r := rules()
@@ -879,6 +1095,8 @@ func echo_def() -> RunBuffDef:
 #region 神坛祷告
 ## 这座神坛还能祷告几次
 func prayers_left(node: MapNode) -> int:
+	if paused or (_run != null and not _run.xp_allowed(SRC_PRAYER)):
+		return 0     # MOD-10：纯经验祷告不可用：选项不出、不扣时
 	if node == null or (_run != null and not _run.faith_enabled):     # 377：万神院来之前休息点没有神坛
 		return 0
 	return maxi(0, rules().prayers_per_altar - int(node.content.get("altar_prayers", 0)))
@@ -886,6 +1104,8 @@ func prayers_left(node: MapNode) -> int:
 
 ## 祷告一次（行动点由事件的 `pass_time` 扣）：给经验值，返回加了多少（乘过的，取整）
 func pray(node: MapNode) -> int:
+	if paused:
+		return 0
 	if prayers_left(node) <= 0:
 		return 0
 	node.content["altar_prayers"] = int(node.content.get("altar_prayers", 0)) + 1
@@ -894,6 +1114,8 @@ func pray(node: MapNode) -> int:
 
 ## 神坛献祭的经验值：每座神坛最多 [member LevelRules.offering_cap] 点（没乘系数的数）。返回乘过之后加了多少
 func offer_at(node: MapNode, raw: int) -> float:
+	if paused:
+		return 0.0
 	var room := rules().offering_cap
 	if node != null:
 		room -= int(node.content.get("altar_offered", 0))
@@ -907,6 +1129,8 @@ func offer_at(node: MapNode, raw: int) -> float:
 
 
 func _on_battle(_n: MapNode, _r: BattleResult, won: bool) -> void:
+	if paused:
+		return
 	if _r != null and (has_card(&"god_sun_shift") or has_card(SunCyclePerk.STARS)):
 		var shifts := 0
 		for raw in _r.log:
@@ -930,12 +1154,22 @@ func _on_battle(_n: MapNode, _r: BattleResult, won: bool) -> void:
 	if bool(last.get("smite", false)):
 		return     # 秒杀不算打了一场
 	var kind := StringName(String(last.get("type", "battle")))
-	gain(rules().battle_xp(kind), SRC_BATTLE, String(kind))
+	var more := _run.buff_context().battle_xp if kind == &"battle" else 0     # NIGHT-01
+	gain(rules().battle_xp(kind) * (100 + more) / 100.0 * EliteOrigin.xp_mult(last.get("content", {})), SRC_BATTLE, String(kind))
+
+
+func pause_changed() -> void:
+	if not paused and _run != null and _run.travel != null and _run.map != null:
+		for nid in _run.travel.history:
+			if _run.map.has_node(nid):
+				depth_reached = maxi(depth_reached, _run.map.get_node(nid).tier)
 
 
 func _on_moved(intent: MoveIntent, _first: bool) -> void:
-	if _run == null or _run.map == null or not _run.map.has_node(intent.to_id):
+	if paused or _run == null or _run.map == null or not _run.map.has_node(intent.to_id):
 		return
+	if _first:
+		RoleRun.of(_run).first_step(_run, intent)     # 478
 	var tier := _run.map.get_node(intent.to_id).tier
 	if tier > depth_reached:
 		var rings := tier - maxi(0, depth_reached)
@@ -944,24 +1178,38 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 
 
 func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
+	if paused:
+		return
+	if session != null and not session.detached:
+		session.sample_owner = weakref(_run)
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
-	if session != null and not session.detached and pending_searches > 0:     # 发掘那一次只搜一次，攒着的留给下一个搜索点
+	if session != null and not session.detached and not PuzzleSpot.on(session.node) and pending_searches > 0:     # SEARCH-01：三种特殊搜索点不吃，留给下一个； 发掘那一次只搜一次，攒着的留给下一个搜索点
 		session.extra_searches += pending_searches
 		pending_searches = 0
 		level_changed.emit()
 
 
 func to_dict() -> Dictionary:
-	return {"xp": xp, "picks_done": picks_done, "qual_done": qual_done, "level_seen": level_seen,
+	var out := {"xp": xp, "picks_done": picks_done, "qual_done": qual_done, "level_seen": level_seen,
 		"taken": taken.duplicate(), "removed": removed.duplicate(), "offer": offer_ids.duplicate(), "offer_qual": offer_qual, "draws": draws,
 		"rerolls_used": rerolls_used, "removals_used": removals_used, "skips_used": skips_used, "depth_reached": depth_reached,
 		"pending_searches": pending_searches, "history": history.duplicate(true), "god_state": god_state.duplicate(true)}
+	if not still.is_empty():     # FACTION-05：没用过【静思】的档不多写
+		out["still"] = still.duplicate()
+	if still_used:
+		out["still_used"] = true
+	if not deferred.is_empty():     # TECH-TREE-03
+		out["deferred"] = deferred.duplicate()
+	if wider != Wider.NONE:     # HANDS-01
+		out["wider"] = int(wider)
+	return out
 
 
 func restore(d: Dictionary) -> void:
 	xp = maxf(0.0, float(d.get("xp", 0.0)))
 	picks_done = maxi(0, int(d.get("picks_done", 0)))
 	qual_done = maxi(0, int(d.get("qual_done", 0)))
+	wider = clampi(int(d.get("wider", 0)), 0, Wider.SHOWN) as Wider
 	god_state = (d.get("god_state", {}) as Dictionary).duplicate(true) if d.get("god_state", {}) is Dictionary else {}
 	if not d.has("qual_done"):     # 388 之前的档：无信者逢 5 级多选的那几次记在 picks_done 里，挪成用掉的质变位
 		var bonus := maxi(int(d.get("bonus_picks", 0)), (d.get("bonus_levels", []) as Array).size())
@@ -975,6 +1223,11 @@ func restore(d: Dictionary) -> void:
 		for k in t:
 			if int(t[k]) > 0:
 				taken[String(k)] = int(t[k])
+	deferred.clear()
+	var away: Variant = d.get("deferred", {})
+	if away is Dictionary:
+		for k in away:
+			deferred[String(k)] = clampi(int(away[k]), 0, LevelDefer.ROUNDS + 1)
 	removed.clear()
 	for s in d.get("removed", []):
 		removed.append(String(s))
@@ -986,6 +1239,15 @@ func restore(d: Dictionary) -> void:
 	rerolls_used = maxi(0, int(d.get("rerolls_used", 0)))
 	skips_used = maxi(0, int(d.get("skips_used", 0)))     # 396
 	removals_used = maxi(0, int(d.get("removals_used", 0)))
+	still = {}
+	var st: Variant = d.get("still", {})
+	if st is Dictionary and String((st as Dictionary).get(StillPick.CARD, "")) != "":
+		still = {StillPick.CARD: String(st[StillPick.CARD])}
+		if bool((st as Dictionary).get(StillPick.LATE, false)):
+			still[StillPick.LATE] = true
+		if (st as Dictionary).has(StillPick.WAIT):
+			still[StillPick.WAIT] = maxi(0, int(st[StillPick.WAIT]))
+	still_used = bool(d.get("still_used", false))
 	depth_reached = int(d.get("depth_reached", -1))
 	pending_searches = maxi(0, int(d.get("pending_searches", 0)))
 	history.clear()

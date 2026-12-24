@@ -1,0 +1,84 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q9_search_exit」的套件：1 个
+Q9 scan begin scale=medium max_seeds=900 scan_budget_ms=60000
+Q9 candidate seed=1 entry=1 search=12 bounce=2
+Q9 actual search=12 closing=23 route=[1, 14, 23] exits=[23, 37] wallet=0 at=30
+Q9 seed=1 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=2 entry=4 search=13 bounce=3
+Q9 actual search=13 closing=25 route=[14, 24, 25] exits=[25, 29] wallet=0 at=30
+Q9 seed=2 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 seed=3 rejected=no_reachable_pair
+Q9 candidate seed=4 entry=7 search=16 bounce=17
+Q9 actual search=16 closing=20 route=[17, 18, 28, 29, 20] exits=[20, 34] wallet=0 at=30
+Q9 seed=4 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=7 entry=6 search=18 bounce=5
+Q9 actual search=18 closing=22 route=[19, 20, 21, 31, 22] exits=[22, 35] wallet=0 at=30
+Q9 seed=7 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=8 entry=7 search=8 bounce=17
+Q9 actual search=8 closing=29 route=[18, 9, 19, 29] exits=[29, 35] wallet=0 at=30
+Q9 seed=8 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=9 entry=4 search=13 bounce=3
+Q9 actual search=13 closing=22 route=[22] exits=[22, 35] wallet=0 at=30
+Q9 seed=9 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=10 entry=6 search=5 bounce=7
+Q9 actual search=5 closing=27 route=[15, 24, 32, 33, 26, 27] exits=[27, 31] wallet=0 at=30
+Q9 seed=10 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=12 entry=6 search=7 bounce=16
+Q9 seed=12 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=15 entry=9 search=10 bounce=19
+Q9 actual search=10 closing=28 route=[19, 28] exits=[28, 32] wallet=0 at=30
+Q9 seed=15 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=16 entry=3 search=4 bounce=2
+Q9 actual search=4 closing=26 route=[5, 6, 16, 26] exits=[26, 29] wallet=0 at=30
+Q9 seed=16 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=17 entry=7 search=8 bounce=18
+Q9 actual search=8 closing=30 route=[19, 20, 30] exits=[30, 35] wallet=0 at=30
+Q9 seed=17 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=19 entry=2 search=3 bounce=11
+Q9 seed=19 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=21 entry=7 search=17 bounce=18
+Q9 seed=21 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=22 entry=4 search=3 bounce=14
+Q9 seed=22 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=24 entry=7 search=15 bounce=16
+Q9 actual search=15 closing=27 route=[16, 17, 18, 27] exits=[27, 31] wallet=0 at=30
+Q9 seed=24 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=26 entry=4 search=13 bounce=14
+Q9 actual search=13 closing=21 route=[22, 21] exits=[21, 34] wallet=0 at=30
+Q9 seed=26 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=31 entry=6 search=5 bounce=16
+Q9 seed=31 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=33 entry=7 search=6 bounce=17
+Q9 actual search=6 closing=28 route=[7, 17, 18, 19, 28] exits=[28, 31] wallet=0 at=30
+Q9 seed=33 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=34 entry=7 search=18 bounce=8
+Q9 actual search=18 closing=30 route=[8, 9, 20, 30] exits=[30, 34] wallet=0 at=30
+Q9 seed=34 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=35 entry=7 search=8 bounce=18
+Q9 actual search=8 closing=28 route=[19, 28] exits=[28, 32] wallet=0 at=30
+Q9 seed=35 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=37 entry=9 search=18 bounce=19
+Q9 actual search=18 closing=27 route=[17, 27] exits=[27, 30] wallet=0 at=30
+Q9 seed=37 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=38 entry=4 search=5 bounce=3
+Q9 seed=38 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=39 entry=4 search=3 bounce=14
+Q9 seed=39 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=40 entry=4 search=3 bounce=14
+Q9 actual search=3 closing=28 route=[13, 24, 25, 26, 27, 28] exits=[28, 33] wallet=0 at=30
+Q9 seed=40 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=49 entry=10 search=9 bounce=11
+Q9 formal attempt cap reached=24
+Q9 filter stats={ "seeds_checked": 49, "base_candidates": 25, "formal_attempts": 24, "calib_ok": 0, "calib_fail": 24, "control_ok": 0, "control_fail": 0, "second_ok": 0, "second_fail": 0, "violations": 0, "no_reachable_pair": 24, "elapsed_ms": 34820 } stopped=false
+Q9 unresolved first_divergence=seed 1 calibration: alternate open exit route missing
+最慢套件（仅计方法执行时间）
+  34832.3 ms  0 项  res://tests/ui/test_q9_search_exit.gd
+跳过 0，未覆盖 2
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] Q9 未形成可复验对照，停止于未验证：seed 1 calibration: alternate open exit route missing
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+------------------------------------------------------
+======================================================

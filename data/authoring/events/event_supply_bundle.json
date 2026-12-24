@@ -20,13 +20,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "food_supply"
+          "pool": "food_supply",
+          "count": 4
         },
         {
           "type": "say",
-          "text": "你剥去受潮的外层，取出了{reward_name}。四周的滴水声没有停过。",
+          "text": "你剥去受潮的外层，取出了{reward_names}。四周的滴水声没有停过。",
           "texts": {
-            "en": "You peel away the damp outer layer and take out the {reward_name}. The dripping around you never stops."
+            "en": "You peel away the damp outer layer and take out the {reward_names}. The dripping around you never stops."
           }
         }
       ]
@@ -39,13 +40,42 @@
       "outcomes": [
         {
           "type": "give_pool_item",
-          "pool": "wrapping_material"
+          "pool": "wrapping_material",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "你收起还能使用的{reward_name}，留下没有拆开的内包。",
+          "text": "你收起还能使用的{reward_names}，留下没有拆开的内包。",
           "texts": {
-            "en": "You keep the {reward_name} that's still usable and leave the inner pack unopened."
+            "en": "You keep the {reward_names} that's still usable and leave the inner pack unopened."
+          }
+        }
+      ]
+    },
+    {
+      "label": "只要那块油布（绳布材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Take only the oilcloth (rope or cloth ×{give_pool_item_count})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "scavenger"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "give_pool_item",
+          "pool": "wrapping_material",
+          "key": "oilcloth",
+          "count": 4
+        },
+        {
+          "type": "say",
+          "text": "你把补给重新码好，用石头压住。油布是真好。",
+          "texts": {
+            "en": "You stack the supplies again and weigh them down with stones. It really is good oilcloth."
           }
         }
       ]

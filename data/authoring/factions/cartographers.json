@@ -18,6 +18,53 @@
       "rep": 25,
       "kind": "open",
       "effect": "finale"
+    },
+    {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "勘探员",
+        "names": {
+          "en": "Surveyor"
+        },
+        "text": "出发时就知道最近的休息点、资源点或商店在哪边。先搜的那个搜索点少搜 {fewer} 次。",
+        "texts": {
+          "en": "Set out knowing where the nearest rest spot, resource spot or shop lies. Your opening search spot allows {fewer} fewer search."
+        }
+      }
+    },
+    {
+      "id": "terrain_legend",
+      "rep": 50,
+      "kind": "open",
+      "effect": "terrain_legend"
+    },
+    {
+      "id": "map_rubbing",
+      "rep": 50,
+      "kind": "open",
+      "effect": "map_rubbing"
+    },
+    {
+      "id": "road_sketch",
+      "rep": 75,
+      "kind": "open",
+      "effect": "road_sketch"
+    },
+    {
+      "id": "sluice",
+      "rep": 75,
+      "kind": "open",
+      "effect": "sluice"
+    },
+    {
+      "id": "second_map",
+      "rep": 100,
+      "kind": "open",
+      "effect": "second_map"
     }
   ],
   "gift_every": 25,
@@ -45,6 +92,73 @@
       ]
     }
   ],
+  "gift_rows": [
+    {
+      "id": "old_claim",
+      "name": "旧矿标",
+      "names": {
+        "en": "Old Claim Marker"
+      },
+      "weights": [
+        45,
+        35,
+        25
+      ],
+      "items": {
+        "copper_ore": 6,
+        "iron_ore": 2,
+        "flint": 2
+      }
+    },
+    {
+      "id": "survey_samples",
+      "name": "测绘样本",
+      "names": {
+        "en": "Survey Samples"
+      },
+      "weights": [
+        35,
+        30,
+        25
+      ],
+      "items": {
+        "dense_basalt": 2,
+        "iron_ore": 3
+      }
+    },
+    {
+      "id": "salt_rubbing",
+      "name": "盐脉拓片",
+      "names": {
+        "en": "Salt Vein Rubbing"
+      },
+      "weights": [
+        20,
+        25,
+        30
+      ],
+      "items": {
+        "raw_salt": 4,
+        "iron_ore": 4
+      }
+    },
+    {
+      "id": "silver_report",
+      "name": "银脉报告",
+      "names": {
+        "en": "Silver Vein Report"
+      },
+      "weights": [
+        0,
+        10,
+        20
+      ],
+      "items": {
+        "silver_ore": 4,
+        "copper_ore": 4
+      }
+    }
+  ],
   "facilities": {
     "bias": "cartographers_redraw"
   },
@@ -55,7 +169,7 @@
       "params": {
         "type": "search"
       },
-      "u": 15,
+      "u": 7,
       "name": "勘点",
       "names": {
         "en": "Survey"
@@ -95,6 +209,22 @@
       "texts": {
         "en": "Win {n} normal battles"
       }
+    },
+    {
+      "goal": "visit_kinds",
+      "params": {
+        "one_run": true
+      },
+      "u": 10,
+      "name": "叉路口",
+      "names": {
+        "en": "Crossroads"
+      },
+      "text": "同一局到访 {n} 种不同的地点",
+      "texts": {
+        "en": "Visit {n} different kinds of places in one run"
+      },
+      "fresh": true
     }
   ]
 }

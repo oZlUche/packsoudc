@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_5nvac"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ejjwd"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_hdyk3"]
+
+[sub_resource type="Resource" id="Resource_ieww8"]
+script = ExtResource("2_ejjwd")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_hdyk3")
+id = &"stump_walker"
+display_name = "会走的树桩"
+display_names = {
+"en": "Walking Stump"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"block": 2,
+"max_hp": 210
+}
+damage_scale = 1.1
+signature = Array[StringName]([&"stump_foot"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_ieww8")
+board = Vector2i(4, 3)
+species = &"beast"
+bagless = true
+signature_only = true
+trick = &"root_drink"

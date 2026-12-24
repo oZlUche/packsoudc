@@ -14,6 +14,8 @@ extends CombatEffect
 @export var all_debuffs: bool = false
 ## 132：清光全部增益
 @export var all_buffs: bool = false
+## BREW-01：去掉 [member stacks] 层减益，从层数最多的那种上拿（一样多取先挂上的）
+@export var any_debuff: bool = false
 
 
 func apply(ctx: RuleContext) -> void:
@@ -28,6 +30,15 @@ func apply(ctx: RuleContext) -> void:
 					ids.append(inst.def.id)
 			for id in ids:
 				_remove(ctx, who, id, 0)
+		return
+	if any_debuff:
+		for who in resolve_targets(ctx, target):
+			var top: BuffInstance = null
+			for b: BuffInstance in who.buffs:
+				if b.def.is_debuff and not b.def.system and (top == null or b.stacks > top.stacks):
+					top = b
+			if top != null:
+				_remove(ctx, who, top.def.id, stacks)
 		return
 	if buff_id == &"":
 		return
@@ -55,15 +66,18 @@ static func take(ctx: RuleContext, who: CombatantRuntime, id: StringName, n: int
 	return removed
 
 
-## 142：写目标与状态名（不写 id）：「清掉对手全部流血」「移除你 2 层中毒」「清除对手全部增益」
+## 142：写目标与状态名（不写 id）：「对手失去全部流血」「自身失去中毒×2」「对手失去全部增益」
 func describe() -> String:
-	var who := UiText.t({Target.OPPONENT: "fx.who_opp", Target.SELF: "fx.who_you", Target.BOTH: "fx.who_both"}[target] as String)
 	if all_debuffs or all_buffs:
 		var kind := "fx.kind_all" if all_debuffs and all_buffs else ("fx.kind_debuffs" if all_debuffs else "fx.kind_buffs")
-		return UiText.t("fx.clear_all") % [who, UiText.t(kind)]
+		return EffectSays.lose(target, UiText.t("says.all") % UiText.t(kind))
+	if any_debuff:
+		return EffectSays.lose(target, EffectSays.stacks(UiText.t("says.any_debuff"), stacks, true))
+	var name := Glossary.status_name(buff_id)
+	var bare := EffectSays.is_bare(ReactionResolver.mark_buff(buff_id))
 	if stacks <= 0:
-		return UiText.t("fx.strip_all") % [who, Glossary.status_name(buff_id)]
-	return UiText.t("fx.strip") % [who, stacks, Glossary.status_name(buff_id)]
+		return EffectSays.lose(target, UiText.t("says.all") % EffectSays.named(name, bare))
+	return EffectSays.lose(target, EffectSays.stacks(name, stacks, bare))
 
 
 ## 151：估值 —— 拿掉那几层在那一边身上「还剩的价值」：从自己身上拿掉减益为正、拿掉增益为负；对手身上的反过来。
@@ -80,6 +94,8 @@ func estimated_value(ctx: PowerContext) -> float:
 			var unknown := ctx.weights.unknown_buff_value * ctx.weights.expected_duration(0.0, true)
 			each = (-unknown if all_debuffs else 0.0) + (unknown if all_buffs else 0.0)
 			n = ctx.stacks_or_assumed()
+		elif any_debuff:
+			each = -ctx.weights.unknown_buff_value * ctx.weights.expected_duration(0.0, true)
 		else:
 			var b := ctx.buff(buff_id)
 			if b == null:

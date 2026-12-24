@@ -9,7 +9,8 @@ display_name = "撤离与失败"
 display_names = {
 "en": "Extraction and Defeat"
 }
-order = 4
+group = &"map_way"
+order = 2
 text = "在撤离点选择撤离，或打赢核心战斗，即可带走棋盘上的所有道具和包。留在{zone:地上}的东西带不走。
 
 完成或跳过序章后，可前往魔法废墟。任意难度首次击败废墟核心，永久开放机关沙漏。旧图仍可选择。普通撤离可推进难度，不能开图。
@@ -22,8 +23,8 @@ texts = {
 
 Finish or skip the prologue to enter the Magic Ruins. Defeat the Core there on any difficulty to unlock the Clockwork Hourglass permanently. You can still revisit the Ruins. Normal extraction advances difficulty without unlocking maps.
 
-Paid exits charge a fee. Halfway through the Countdown, the free exit nearest your starting point closes. Check its closing time on the map before planning your route.
+Paid extraction points charge a fee. Halfway through the Countdown, the free extraction point nearest your starting point closes. Check its closing time on the map before planning your route.
 
 You lose the run if you run out of Vitality, lose at the Core or let the Countdown reach zero. Entrusted items still reach your Warehouse. You lose everything else you carried, including gear from the Warehouse. You normally lose all remaining coins, but the Travel Pack tech saves a share."
 }
-related = Array[String](["vitality", "safe_box", "countdown_and_closing", "settlement_and_warehouse"])
+related = Array[String](["vitality", "safe_box", "countdown_and_closing", "settlement_and_warehouse", "ways_out", "linked_trip"])

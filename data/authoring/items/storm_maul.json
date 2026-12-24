@@ -1,0 +1,74 @@
+{
+  "id": "storm_maul",
+  "display_name": "雷殿锤",
+  "display_names": {
+    "en": "Stormhall Maul"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "010"
+  ],
+  "rarity": 3,
+  "weight": 14,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "two_hand",
+    "heavy",
+    "lightning",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 74
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 3.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 22.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage"
+          }
+        ]
+      }
+    ]
+  },
+  "placement_bonuses": [
+    {
+      "when": "top_row",
+      "rules": [
+        {
+          "trigger": {
+            "type": "on_item_fired",
+            "self_only": true
+          },
+          "cadence": "@always",
+          "effects": [
+            {
+              "type": "deal_damage",
+              "damage_type": "lightning",
+              "amount": 10.0,
+              "damage_stat": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

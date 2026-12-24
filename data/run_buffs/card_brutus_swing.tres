@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_ermn6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_vnbqt"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_8p5jj"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_w5fvd"]
+
+[resource]
+script = ExtResource("4_w5fvd")
+id = &"card_brutus_swing"
+display_name = "双手抡圆"
+display_names = {
+"en": "Full Swing"
+}
+tags = Array[StringName]([&"card_brutus_swing"])

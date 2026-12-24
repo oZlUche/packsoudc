@@ -28,6 +28,8 @@ var stat_bonus: Dictionary = {}
 ## 105：特殊操作攒的**标准轴层数**（轴 → 累计层数；日神祈祷攒的「炽烈」）。
 ## 开战时由 [method RunState.compile_player] 填进 [member CompileInput.axes]，种在系统层（常驻，净化洗不掉）
 var axis_bonus: Dictionary = {}
+## JOINT-03：这座神坛上用过哪一种从外面带来的赐福办法（点号 → 名字）。同一座只能用一种：晶石献仪、行愿袋、抄经夹、巡礼
+var aided: Dictionary = {}
 
 
 ## 这一局的神坛模块（没装返回 null）
@@ -64,6 +66,8 @@ func install(run: RunState) -> void:
 #region 信仰级效果（093）
 ## 现在生效的信仰级效果（激活信仰的全部效果）
 func perks() -> Array[FaithPerk]:
+	if paused:
+		return []
 	var def := _run.active_faith() if _run != null else null
 	return def.active_perks() if def != null else [] as Array[FaithPerk]
 
@@ -80,6 +84,8 @@ func perk(type_name: StringName) -> FaithPerk:
 #region 神坛
 ## 神坛可用：站在开着神坛的点上、这一次还没用过（献祭和特殊操作二选一）、有激活的信仰
 func is_open() -> bool:
+	if paused:
+		return false
 	if _run == null or _run.travel == null:
 		return false
 	return node >= 0 and _run.travel.current_id == node and not used.has(node) and _run.active_faith() != null
@@ -90,7 +96,7 @@ func is_open() -> bool:
 func offer(insts: Array, at_node: MapNode = null) -> Dictionary:
 	var def := _run.active_faith() if _run != null else null
 	var out := {"points": 0, "xp": 0, "log": [] as Array[String], "count": 0}
-	if def == null:
+	if paused or def == null:
 		return out
 	var defs: Array = []
 	for inst in insts:
@@ -136,6 +142,9 @@ func actions() -> Array[FaithPerk]:
 			continue     # 377：赐福是万神院四档才开的神坛选项
 		if (p as FaithPerk).altar_label() != "":
 			out.append(p)
+	var spec := SpecialtyModule.of(_run)     # FACTION-02：巡礼
+	if spec != null and not spec.paused and spec.effect() != null:
+		out.append_array(spec.effect().altar_perks(spec))
 	return out
 
 
@@ -144,6 +153,22 @@ func special(p: FaithPerk, at_node: MapNode, option: StringName = &"") -> String
 	if p == null or not is_open() or not actions().has(p) or p.altar_available(_run, at_node) != "":
 		return ""
 	var line := p.altar_apply(_run, at_node, option)
+	if line == "":
+		return ""
+	if p.altar_spends():
+		_use()
+	noted.emit(line)
+	return line
+
+
+## BAG-FIELD-01 行愿袋：赐福指定的一件，占掉这座神坛的那一次机会。返回给日志的一句；空 = 没做
+func bless_pick(uid: int) -> String:
+	if not is_open() or not _run.faith_bless:
+		return ""
+	var where := _run.holder_of(uid)
+	if where == null:
+		return ""
+	var line := AltarBlessPerk.bless(_run, where.get_item(uid), where)
 	if line == "":
 		return ""
 	_use()
@@ -164,6 +189,8 @@ func convert_targets() -> Array[StringName]:
 
 ## 现在能不能改信：能 = 空串，不能 = 原因（没开就不列这一项，界面看 [member RunState.faith_convert]）
 func convert_refusal() -> String:
+	if paused:
+		return UiText.t("altar.convert_none")
 	if _run == null or not _run.faith_convert:
 		return UiText.t("altar.convert_none")
 	if _run.faith_converted:
@@ -181,16 +208,35 @@ func convert_faith(god: StringName) -> String:
 	if convert_refusal() != "" or not convert_targets().has(god):
 		return ""
 	var old := _run.selected_faith
-	if _run.select_faith(god) != "":
-		return ""
+	# SCENE-01：先记账再通知 —— 改信的通知一发出来就可能有人存档，那时次数、旧神的牌、待补选都已经是改完的样子
 	_run.faith_converted = true
 	var lv := LevelModule.of(_run)
-	if lv != null and lv.has_method(&"convert_faith"):
-		lv.call(&"convert_faith", old, god)     # 「落实局内成长与经验值」那边接：拿掉旧神的牌、排队重选
+	if lv != null:
+		lv.convert_faith(old, god, false)     # 拿掉旧神的牌、排队重选
+	_run.select_faith(god)     # 能不能改上面已经查过，这里不会再被拒
+	if lv != null:
+		lv.level_changed.emit()
 	var def := _run.faith_defs.get(god, null) as FaithDef
 	var line := UiText.t("altar.converted") % (Names.of(def) if def != null else String(god))
 	noted.emit(line)
 	return line
+
+
+## JOINT-03：人站在神坛旁（用没用过都算；没打开过的不算）
+static func at_altar(run: RunState) -> bool:
+	var m := of(run)
+	return m != null and not m.paused and run.travel != null and (m.node == run.travel.current_id or m.used.has(run.travel.current_id))
+
+
+## 记上：这座神坛用了 [param what]（不在神坛旁不记）
+func aid(what: StringName) -> void:
+	if at_altar(_run):
+		aided[_run.travel.current_id] = String(what)
+
+
+## 这座神坛已经用了别的一种
+func aided_by_other(what: StringName) -> bool:
+	return at_altar(_run) and aided.get(_run.travel.current_id, String(what)) != String(what)
 
 
 ## 这个神坛这一次机会用掉了（休息那一份不受影响：休息点两份都用完才变灰，见 [method NodeEvents.settle_rest]）
@@ -206,6 +252,8 @@ func _use() -> void:
 #region 赐福（095）
 ## 095：战利品 / 搜索翻到的普通道具按概率换成赐福版（激活了信仰只换那位神的，没激活随机一位有赐福版的神）
 func bless_substitute(ids: Array[StringName], chance_idle: float, chance_active: float, rng: RandomNumberGenerator) -> Array[StringName]:
+	if paused:
+		return ids
 	if _run == null or not _run.faith_enabled:     # 377：信仰没开的局不换赐福版
 		return ids
 	return Blessings.substitute(ids, _run.items, _run.active_faith_id(), _run.faith_defs.keys(), chance_idle, chance_active, rng)
@@ -214,6 +262,8 @@ func bless_substitute(ids: Array[StringName], chance_idle: float, chance_active:
 ## 095：走一步之后：激活了信仰，这一步掷一次（convert_chance），中了从棋盘上能被这位神赐福的道具里随机挑 1 件变成赐福版。
 ## 作者 2026-12-05（报告 446）：原来每件各掷一次，包里能赐福的越多越频繁（自然之神约每 3 个点一件）；改成每步最多 1 件、概率和件数无关
 func bless_step() -> void:
+	if paused:
+		return
 	var def := _run.active_faith() if _run != null else null
 	var board: GridInventory = _run.board if _run != null else null
 	if def == null or board == null or _run.items == null:
@@ -224,7 +274,7 @@ func bless_step() -> void:
 	var cands: Array[ItemInstance] = []
 	for raw in board.items():
 		var inst := raw as ItemInstance
-		if inst != null and Blessings.variant_of(_run.items, inst.def.id, def.id) != null:
+		if inst != null and not inst.is_staked() and Blessings.variant_of(_run.items, inst.def.id, def.id) != null:
 			cands.append(inst)
 	if cands.is_empty():
 		return
@@ -246,6 +296,8 @@ func bless_step() -> void:
 
 ## 往一条轴上加层，返回加完的总层数
 func shift_axis(axis: StringName, stacks: int) -> int:
+	if paused:
+		return 0
 	axis_bonus[String(axis)] = int(axis_bonus.get(String(axis), 0)) + stacks
 	return int(axis_bonus[String(axis)])
 
@@ -261,8 +313,11 @@ func axes() -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"rituals": rituals.duplicate(), "stat_bonus": stat_bonus.duplicate(),
+	var out := {"rituals": rituals.duplicate(), "stat_bonus": stat_bonus.duplicate(),
 		"axis_bonus": axis_bonus.duplicate(), "used": used.keys()}
+	if not aided.is_empty():
+		out["aided"] = aided.duplicate()
+	return out
 
 
 func restore(d: Dictionary) -> void:
@@ -271,28 +326,41 @@ func restore(d: Dictionary) -> void:
 	axis_bonus = (d.get("axis_bonus", {}) as Dictionary).duplicate() if d.get("axis_bonus", {}) is Dictionary else {}
 	for k in d.get("used", []):
 		used[int(k)] = true
+	aided.clear()
+	for k in d.get("aided", {}):
+		aided[int(k)] = String(d["aided"][k])
 
 
 func _on_altar_opened(n: MapNode) -> void:
+	if paused:
+		return
 	node = n.id if n != null else -1
 
 
 ## 走开就关神坛（没用过的话回到这个休息点还能再开）
 func _on_leaving(_node_id: int) -> void:
+	if paused:
+		return
 	node = -1
 
 
 func _on_stepped(_node_id: int, reason: StringName) -> void:
+	if paused:
+		return
 	if reason == &"step":
 		bless_step()     # 095：只有自己走一步会掷（被事件挪走、原地耗时不掷）
 
 
 ## 093（大地之神 3 级）：踩上一个点给对应类型的道具
 func _on_moved(intent: MoveIntent, first: bool) -> void:
+	if paused:
+		return
 	if _run == null or _run.map == null:
 		return
 	var n := _run.map.get_node(intent.to_id) if _run.map.has_node(intent.to_id) else null
 	for p in perks():
-		var line := (p as FaithPerk).on_node_entered(_run, n, first)
+		# MOD-629：没用掉的休息点再进，既不算头一回（奖励领过了），也不算再踩用过的点
+		var fp := p as FaithPerk
+		var line := fp.on_node_reopened(_run, n) if first and not _run.travel.last_fresh else fp.on_node_entered(_run, n, first)
 		if line != "":
 			noted.emit(line)

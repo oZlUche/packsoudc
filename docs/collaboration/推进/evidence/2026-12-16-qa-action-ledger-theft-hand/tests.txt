@@ -1,0 +1,22 @@
+== 修复后（b9e569ae1）-- theft_pool（三套件）
+通过  1305 项断言，3 个套件，耗时 7466 ms
+
+== 新用例跑在旧 p07_theft_pool_hand.gd（7cc5550f6）上：test_p07_theft_pool_hand
+失败  2 / 69 项断言未通过，另有 0 项未覆盖
+  ✗ as is: the same request number for the next hand: out of date, no old success handed back, nothing written
+  ✗ read back: the same request number for the next hand: out of date, no old success handed back, nothing written
+（只回退那一处判断的变异与旧代码相同，不另跑）
+
+== 演练回放 tools/p07/p07_theft_pool.gd --replay
+-- zh
+REPLAY OK · 40 steps · 0 mismatches
+-- en
+REPLAY OK · 40 steps · 0 mismatches
+-- --a2
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+
+== 静态告警（1372 个脚本）
+[0,0,35,854,"res://tools/field_kit/bake.gd","GDScript::reload",21,"INTEGER_DIVISION","Integer division. Decimal part will be discarded.",true,0]
+[0,0,35,854,"res://tools/field_kit/bake.gd","GDScript::reload",24,"INTEGER_DIVISION","Integer division. Decimal part will be discarded.",true,0]
+[0,0,35,854,"res://tools/field_kit/bake.gd","GDScript::reload",45,"INTEGER_DIVISION","Integer division. Decimal part will be discarded.",true,0]
+只有基线 tools/field_kit/bake.gd 3 条（L2-15 分支的 main 基线，#1364 未合），本修复 0 条

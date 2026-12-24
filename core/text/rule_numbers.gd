@@ -1,0 +1,95 @@
+## CODEX-01：百科正文里 `{rule:名字}` 的数，都从规则自己的常量里读，正文不写死
+class_name RuleNumbers
+extends RefCounted
+
+
+## 不认识返回 null
+static func of(key: String) -> Variant:
+	match key:
+		"trip_hp":
+			return roundi((LinkedTrip.HP_MULT - 1.0) * 100.0)
+		"trip_box":
+			return _size(LinkedTrip.HOME_SIZE)
+		"side_wait":
+			return SideAreaDef.new().reopen_after
+		"wagon_bed":
+			return _size(WagonBed.SIZE)
+		"smoke_wait":
+			return SignalSmoke.WAIT
+		"smoke_quiet":
+			return SignalSmoke.WAIT_QUIET
+		"pawn_share":
+			return PawnBoard.SHARE_PCT
+		"pawn_fee":
+			return PawnBoard.FEE_PCT
+		"slab":
+			return _size(OddShop.SLAB_SIZE)
+		"shelf_shown":
+			return PuzzleSpot.SHELF_SHOWN
+		"shelf_takes":
+			return PuzzleSpot.SHELF_TAKES
+		"star_heavy":
+			return preload("res://core/inventory/star_items.gd").HEAVY
+		"star_light":
+			return preload("res://core/inventory/star_items.gd").LIGHT
+		"well_layers":
+			return PuzzleSpot.LAYERS
+		"pry":
+			return ChestRules.new().pry_cost
+		"origin_xp":
+			return EliteOrigin.XP_BONUS
+		"ring_window":
+			return Instruments.WINDOW_SEC
+		"stagger_step":
+			return Stagger.STEP_SEC
+		"trophy_clock":
+			return TrophyModule.CLOCK
+		"pass_sec":
+			return Terrain.PASS_SEC
+		"stall_visits":
+			return preload("res://core/meta/front_stall.gd").VISITS
+		"stall_size":
+			return _size(preload("res://core/meta/front_stall.gd").SIZE)
+		"pen_flags":
+			return MapPen.FLAGS
+		"pen_steps":
+			return MapPen.STEPS
+		"book_pages":
+			return preload("res://core/meta/layout_book.gd").PAGES
+		"ends_most":
+			return LooseEnds.MOST
+		"road_day":
+			return SameRoad.GOLD[SameRoad.DAY]
+		"road_week":
+			return SameRoad.GOLD[SameRoad.WEEK]
+		"bee_box":
+			return _size(BeeRule.new().box)
+		"bee_lid":
+			return _size(BeeRule.new().lid)
+		"bee_stir":
+			return BeeRule.new().stir
+		"bee_burst":
+			return BeeRule.new().burst
+		"line_belts":
+			return LineBoard.BELTS
+		"line_turns":
+			return LineBoard.TURNS
+		"line_uses":
+			return LineTable.USES
+		"line_cost":
+			return LineTable.ACTIONS
+		"sign_cells":
+			return RoadSigns.WIDTH
+		"sign_keep":
+			return RoadSigns.KEEP
+		"brew_cells":
+			return BrewBarrel.MIN_CELLS
+		"brew_bottles":
+			return BrewBarrel.BOTTLES
+		"brew_carry":
+			return Brews.CARRY
+	return null
+
+
+static func _size(v: Vector2i) -> String:
+	return "%d×%d" % [v.x, v.y]

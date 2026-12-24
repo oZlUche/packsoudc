@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_n3qmk"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_l3j24"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_dqg4u"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_wxs71"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_4047c"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_apwrn"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_dx2sl"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_gieva"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_a3pct"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_y7ifj"]
+
+[sub_resource type="Resource" id="Resource_6hrq5"]
+script = ExtResource("1_n3qmk")
+stat = &"stamina_cost"
+mode = 1
+amount = -10.0
+
+[sub_resource type="Resource" id="Resource_bofp2"]
+script = ExtResource("1_n3qmk")
+stat = &"haste"
+mode = 1
+amount = -4.0
+
+[sub_resource type="Resource" id="Resource_evxts"]
+script = ExtResource("3_dqg4u")
+grant_cells = Array[Vector2i]([Vector2i(0, -1)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_mods = Array[ExtResource("1_n3qmk")]([SubResource("Resource_6hrq5"), SubResource("Resource_bofp2")])
+
+[sub_resource type="Resource" id="Resource_df4ya"]
+script = ExtResource("9_a3pct")
+
+[resource]
+script = ExtResource("8_gieva")
+id = &"sinker_stone"
+display_name = "沉底石"
+display_names = {
+"en": "Sinker Stone"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_df4ya")
+rarity = 2
+weight = 4
+tags = Array[StringName]([&"trinket"])
+material = "stone"
+adjacency = SubResource("Resource_evxts")

@@ -1,0 +1,19 @@
+{
+  "id": "event_mended_ladder",
+  "title": "绳梯",
+  "titles": {
+    "en": "The Rope Ladder"
+  },
+  "text": "你把绳梯系好，拽了三下。下面有人回拽了一下。",
+  "texts": {
+    "en": "You tie the ladder off and tug it three times. Someone below tugs back, once."
+  },
+  "options": [
+    {
+      "label": "继续赶路",
+      "labels": {
+        "en": "Move on"
+      }
+    }
+  ]
+}

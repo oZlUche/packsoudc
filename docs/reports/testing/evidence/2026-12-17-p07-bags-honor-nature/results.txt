@@ -1,0 +1,112 @@
+i19expedition_bags 0
+test19expedition_bags 0
+zh19expedition_bags 0
+i19marcus_guard 0
+test19marcus_guard 0
+tab19marcus_guard 0
+board19marcus_guard 0
+i19honorA1 0
+test19honorA1 0
+tab19honorA1 0
+i19marcus_honor_preview 0
+test19marcus_honor_preview 0
+tab19marcus_honor_preview 0
+en19marcus_honor_preview 0
+zh19marcus_honor_preview 0
+i19expedition_bags_trip 0
+test19expedition_bags_trip 0
+zh19expedition_bags_trip 0
+i19trial_nature 0
+test19trial_nature 0
+tab19trial_nature 0
+en19trial_nature 0
+zh19trial_nature 0
+test19expedition_bags.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  202 项断言，5 个套件，耗时 13856 ms
+WARNING: 21117 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5190 resources still in use at exit (run with --verbose for details).
+test19expedition_bags_trip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: MetaState.absorb: trip-x 已经结算过，不再发
+跳过 0，未覆盖 0
+通过  162 项断言，3 个套件，耗时 8801 ms
+WARNING: 11253 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5532 resources still in use at exit (run with --verbose for details).
+test19honorA1.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  82 项断言，1 个套件，耗时 417 ms
+test19marcus_guard.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  1728 项断言，2 个套件，耗时 2500 ms
+test19marcus_honor_preview.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  2354 项断言，3 个套件，耗时 8248 ms
+test19trial_nature.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  863 项断言，2 个套件，耗时 2878 ms
+WARNING: 3483 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+zh19expedition_bags.log
+SHOT p07_l119_zh_large_1_charsel_andreus.png
+SHOT p07_l119_zh_large_2_board_andreus.png
+SHOT p07_l119_zh_large_3_unload_preview.png
+SHOT p07_l119_zh_large_4_board_marcus.png
+SHOT p07_l119_zh_large_5_marcus_own.png
+SHOT p07_l119_zh_large_6_board_brutus.png
+ERROR: 887 resources still in use at exit (run with --verbose for details).
+zh19expedition_bags_trip.log
+SHOT p07_l119_trip_zh_large_1_map_departed.png
+SHOT p07_l119_trip_zh_large_2_result.png
+SHOT p07_l119_trip_zh_large_3_back_board.png
+SHOT p07_l119_trip_zh_large_4_stored.png
+SHOT p07_l119_trip_zh_large_5_trip2.png
+ERROR: 5590 resources still in use at exit (run with --verbose for details).
+zh19marcus_honor_preview.log
+SHOT p07_l220_zh_large_36_reopen_route.png
+SHOT p07_l220_zh_large_37_reopen_01_try_1-2.png
+SHOT p07_l220_zh_large_38_reopen_02_pts_8.png
+SHOT p07_l220_zh_large_39_reopen_03_reopen.png
+SHOT p07_l220_zh_large_40_mouse_cell_5-1.png
+SHOT p07_l220_zh_large_41_restart.png
+REPLAY OK · 42 steps · 0 mismatches
+zh19trial_nature.log
+SHOT p07_t04_zh_large_15_one.png
+SHOT p07_t04_zh_large_16_full.png
+SHOT p07_t04_zh_large_17_twice.png
+SHOT p07_t04_zh_large_18_regen.png
+SHOT p07_t04_zh_large_19_reset.png
+REPLAY OK · 20 steps · 0 mismatches
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+en19marcus_honor_preview.log
+REPLAY OK · 42 steps · 0 mismatches
+en19trial_nature.log
+REPLAY OK · 20 steps · 0 mismatches
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+|圆盾 5 · #101、圆盾 5 · #102、短剑 6.0 · #103|101、102 是盾，103 不是|7 · 盾组（主盾 #101）|6 · 非盾物品的格挡（编号 103）|✓|
+|圆盾 5 · #101、圆盾 5 · #102、短剑 8.0 · #103|101、102 是盾，103 不是|8 · 非盾物品的格挡（编号 103）|8 · 非盾物品的格挡（编号 103）|✓|
+|圆盾 5 · #101、圆盾 5 · #102|没给|5 · 非盾物品的格挡（编号 101）（不从正编号推断是盾）|—|✓|
+| into_a | loan_empty | 0 点移到 (1,2) | 0 点 铜 → 0 点 铜 | (3,2) → (1,2) | 17 → 16 | — | — | — | — | ✓ |
+| gold_to_edge | loan_items | 8 点移到 (0,2) | 8 点 金 → 8 点 金 | (3,2) → (0,2) | 5 → 4 | K4 | K3 | K1、K2 | — | ✓ |
+| 2_to_3 | loan_items | 2 → 3 点原位 | 2 点 铜 → 3 点 银 | (3,2) → (3,2) | 5 → 5 | — | K1、K2 | — | — | ✓ |
+| 7_to_8 | loan_items | 7 → 8 点原位 | 7 点 银 → 8 点 金 | (3,2) → (3,2) | 5 → 5 | K3 | K1、K2 | — | — | ✓ |
+| 14_to_15 | loan_items | 14 → 15 点原位 | 14 点 金 → 15 点 鎏金 | (3,2) → (3,2) | 5 → 5 | K4 | K1、K2、K3 | — | — | ✓ |
+| 24_to_25 | loan_items | 24 → 25 点原位 | 24 点 鎏金 → 25 点 桂冠 | (3,2) → (3,2) | 5 → 5 | — | K1、K2、K3、K4 | — | — | ✓ |
+| 7_elite_win | loan_items | 7 点胜精英 | 7 点 银 → 10 点 金 | (3,2) → (3,2) | 5 → 5 | K3 | K1、K2 | — | — | ✓ |
+`7_elite_win` 只预览下一场：7 点赢精英 +3 到 10，银升金，K3 进圈；不回写上一场，不发军功。
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变 · 不符 0 处
+| ten | plain | 接枝 | 1s 10：10→5（5 · 5） | — | — | 120 / 125 | 12s / 12s | 是 |  |
+| ten | guard | 接枝 | 1s 10：10→5（5 · 5） | 10→5 / 5→2.5 | — | 120 / 125 | 12s / 12s | 是 |  |
+| ten | harvest | 接枝 | 1s 10：10→5（5 · 5） | — | 50 / 52 | 120 / 105 | 12s / 10s | 是 |  |
+| ten | immune | 接枝 | 1s 10：10→5（5 · 0） | — | — | 0 / 0 | 12s / 12s | 否 | not_taken |
+| five | plain | 接枝 | 1s 5：5→3（2 · 2） | — | — | 120 / 122 | 12s / 12s | 是 |  |
+| five | guard | 接枝 | 1s 5：5→3（2 · 2） | 5→2.5 / 3→1.5 | — | 120 / 122 | 12s / 12s | 是 |  |
+| five | harvest | 接枝 | 1s 5：5→3（2 · 2） | — | 50 / 51 | 120 / 122 | 12s / 12s | 是 |  |
+| five | immune | 接枝 | 1s 5：5→3（2 · 0） | — | — | 0 / 0 | 12s / 12s | 否 | not_taken |
+| twice | plain | 接枝 | 1s 10：10→5（5 · 5）<br>3s 10：10→10 | — | — | 120 / 125 | 12s / 12s | 是 |  |
+| twice | guard | 接枝 | 1s 10：10→5（5 · 5）<br>3s 10：10→10 | 20→10 / 15→7.5 | — | 120 / 125 | 12s / 12s | 是 |  |

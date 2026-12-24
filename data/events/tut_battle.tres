@@ -26,7 +26,7 @@ titles = {
 }
 text = "前面有人守着。
 
-进入{ui:战前准备}，先看右边对手的装备和属性。再把左边{zone:地上}的武器和防具拖进包里。
+进入{ui:战前准备}，先看右边对手的装备和属性。再把自己的武器和防具在左边的包里摆好。
 
 点{ui:开战}开始自动战斗。时间轴会记录交战细节。
 
@@ -34,9 +34,9 @@ text = "前面有人守着。
 texts = {
 "en": "A guard blocks the way.
 
-In {ui:战前准备}, check the enemy's gear and stats on the right. Drag gear from the {zone:地上} into your bag on the left.
+In {ui:战前准备}, check the enemy's gear on the right, then arrange yours on the left.
 
-Select {ui:开战}. Combat unfolds automatically. The timeline records each exchange.
+Select {ui:开战}. Combat runs by itself, and the timeline records it.
 
 Health refills each battle. Only a loss here costs Vitality."
 }

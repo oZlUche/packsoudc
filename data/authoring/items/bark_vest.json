@@ -1,0 +1,43 @@
+{
+  "id": "bark_vest",
+  "display_name": "树皮背心",
+  "display_names": {
+    "en": "Bark Vest"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 3,
+  "tags": [
+    "armor",
+    "nature"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "max_armor": 42
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5
+        },
+        "effects": [
+          {
+            "type": "change_resource",
+            "resource_key": "armor",
+            "amount": 8
+          }
+        ]
+      }
+    ]
+  }
+}

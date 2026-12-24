@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_mh26d"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_yycdx"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_da2q6"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_n5ew5"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_3el46"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_iijb6"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_0pjwc"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_75iml"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="9_4af6x"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="10_862fj"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="11_1ex7o"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="12_3fjra"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="13_qptoy"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="14_345yx"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="15_ka6jq"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="16_m3wgu"]
+
+[sub_resource type="Resource" id="Resource_8x0cv"]
+script = ExtResource("7_0pjwc")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+
+[sub_resource type="Resource" id="Resource_77qd1"]
+script = ExtResource("10_862fj")
+seconds = 2.2
+
+[sub_resource type="Resource" id="Resource_s0f4k"]
+script = ExtResource("12_3fjra")
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_2obkh"]
+script = ExtResource("14_345yx")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_k8m6d"]
+script = ExtResource("15_ka6jq")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_2q0wv"]
+script = ExtResource("9_4af6x")
+trigger = SubResource("Resource_k8m6d")
+cadence = SubResource("Resource_77qd1")
+costs = Array[ExtResource("11_1ex7o")]([SubResource("Resource_s0f4k")])
+effects = Array[ExtResource("13_qptoy")]([SubResource("Resource_2obkh")])
+
+[sub_resource type="Resource" id="Resource_jej3o"]
+script = ExtResource("16_m3wgu")
+base_stats = {
+"damage": 68
+}
+rules = Array[ExtResource("9_4af6x")]([SubResource("Resource_2q0wv")])
+
+[resource]
+script = ExtResource("6_iijb6")
+id = &"crown_icicle"
+display_name = "霜冠冰棱"
+display_names = {
+"en": "Frost Crown Icicle"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_8x0cv")
+rarity = 3
+tags = Array[StringName]([&"crystal", &"magic", &"part", &"no_random_source"])
+material = "gem"
+wild = SubResource("Resource_jej3o")

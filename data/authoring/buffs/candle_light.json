@@ -1,0 +1,14 @@
+{
+  "id": "candle_light",
+  "display_name": "烛光",
+  "display_names": {
+    "en": "Candlelight"
+  },
+  "weapons_only": true,
+  "mods": [
+    {
+      "mode": "MULT",
+      "amount": 17
+    }
+  ]
+}

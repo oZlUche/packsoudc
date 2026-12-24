@@ -1,0 +1,45 @@
+{
+  "id": "event_side_medicine",
+  "title": "一车药",
+  "titles": {
+    "en": "A Cart of Medicine"
+  },
+  "text": "后勤部队的车停在路中间，灰灯的人拦在前头。「前线在等。」「巷子里也在等。」车上只有一箱药。",
+  "texts": {
+    "en": "A Logistics Corps cart stands in the middle of the road, with people from the Grey Lamp blocking the way. “The front is waiting.” “So are the alleys.” There is only one crate of medicine on the cart."
+  },
+  "options": [
+    {
+      "label": "让车过去。（后勤部队声望 +{take_side_gain}，灰灯声望 −{take_side_lose}）",
+      "labels": {
+        "en": "Let it through. (Standing: Corps +{take_side_gain}, Grey Lamp −{take_side_lose})"
+      },
+      "outcomes": [
+        {
+          "type": "take_side",
+          "faction": "legion",
+          "against": "greylamp"
+        }
+      ]
+    },
+    {
+      "label": "把药留下。（灰灯声望 +{take_side_gain}，后勤部队声望 −{take_side_lose}）",
+      "labels": {
+        "en": "Keep the medicine. (Standing: Grey Lamp +{take_side_gain}, Corps −{take_side_lose})"
+      },
+      "outcomes": [
+        {
+          "type": "take_side",
+          "faction": "greylamp",
+          "against": "legion"
+        }
+      ]
+    },
+    {
+      "label": "走开。",
+      "labels": {
+        "en": "Walk away."
+      }
+    }
+  ]
+}

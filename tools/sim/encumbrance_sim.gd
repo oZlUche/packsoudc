@@ -1,10 +1,15 @@
 ## 负重统计模拟（只读游戏代码，不改规则）：用真实的 GameFlow / RunState 跑自由模式多局，
 ## 一个「不看负重、只看价值」的机器人逐点搜刮，记下每局撤离前的负重 / 上限。
 ##
-##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量]
+##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量] [夜里] [起始局] [真打] [星轨] [熄灯]
 ##
 ## 269 校准：[难度] 写难度 id（用 , 分开，如 normal,ascension_1,ascension_3；空 = 不挑难度），[血量] 写 0 = 正常血量（会打输），
 ## 默认 10000（必赢）。每局记下结算的 outcome / score / score_parts
+##
+## NIGHT-01：[夜里] 写 1 = 夜里出发（看不见的点当成「不知道是什么」，也会去）；[起始局] = 从第几局的种子开始，好分几个进程跑；[真打] 写 1 = 战斗照实打（会输），不按赢了收尾
+##
+## STAR-LINES-02：[星轨] 写次序（如 BACDB），就当整局都摆着那条走图的星轨；每局多记 value（带的东西一共值多少，包不算）和星轨用了几次
+## NIGHT-02：没看见的点只当成「不知道是什么」：按离得多远去碰，出口、侵蚀也只认看见的；[熄灯] 写 1 = 头几个搜索点都吹灭灯再搜（一趟最多 [constant Night.SNUFFS] 次）
 ##
 ## 机器人：
 ## - 路线：从出生点起，每次去最近的没去过的「有东西」的点（搜索 / 战斗 / 精英 / 宝箱 / 事件 / 随机），
@@ -33,9 +38,16 @@ var cur_step := 0
 ## 320 F：这一局侵蚀满了损毁的道具件数
 var destroyed := 0
 var difficulty: DifficultyDef = null
+var night := false
+var real_fights := false
+var snuffing := false
 
 
 func _init() -> void:
+	_main()
+
+
+func _main() -> void:
 	var args := OS.get_cmdline_user_args()
 	var per_group := int(args[0]) if args.size() > 0 else 5
 	var out_path := String(args[1]) if args.size() > 1 else "user://enc_sim.jsonl"
@@ -43,6 +55,12 @@ func _init() -> void:
 	var policies: Array = (String(args[3]) if args.size() > 3 else "greedy,picky").split(",")
 	var diff_ids: Array = (String(args[4]) if args.size() > 4 and String(args[4]) != "" else "").split(",", false)
 	hp = float(args[5]) if args.size() > 5 else 10000.0
+	night = args.size() > 6 and int(args[6]) == 1
+	real_fights = args.size() > 8 and int(args[8]) == 1
+	snuffing = args.size() > 10 and int(args[10]) == 1
+	var first := int(args[7]) if args.size() > 7 else 0
+	if args.size() > 9 and String(args[9]) != "":
+		StarRoad.forced = {String(args[9]): {}}
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters",
 		"hunter_defs", "difficulties", "meta_rules"])
 	out_file = FileAccess.open(out_path, FileAccess.WRITE)
@@ -66,7 +84,7 @@ func _init() -> void:
 					var ch: CharacterDef = c.characters[ci]
 					if not [&"andreus", &"marcus", &"brutus"].has(ch.id):
 						continue
-					for i in per_group:
+					for i in range(first, first + per_group):
 						var seed_ := 1000 + i * 7919 + si * 101 + ci * 13     # 两种拿法用同一组种子，好对照
 						rng.seed = seed_ * 31 + 7
 						var rec := _one_run(StringName(scales[si]), ch, loadout, seed_)
@@ -79,16 +97,28 @@ func _init() -> void:
 	quit(0)
 
 
+## 开局之前还要备好什么（别的脚本接着写）
+func _prepare(_f: GameFlow) -> void:
+	pass
+
+
 func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: int) -> Dictionary:
 	var f := FS.flow(c, "encsim", hp)
+	f.settings.battle_trace = false     # 每场写三份日志会越跑越慢
+	_prepare(f)
 	if difficulty != null and difficulty.requires_unlock != &"":
 		f.meta.grant_unlock(difficulty.requires_unlock)
+	f.meta.grant_unlock(StringName("main:" + String(c.chapter.id)))
+	if night:
+		f.meta.core_clears.append(c.chapter.id)
+		f.night = true
 	var run := f.begin(c.chapter, loadout, p_seed, [] as Array[int], ch, [], difficulty, scale)
 	if run == null:
 		return {"error": "no run", "scale": String(scale), "char": String(ch.id), "seed": p_seed}
 	if run.travel.current_id < 0:
 		var entries: Array = run.map.entry_ids
 		f.pick_spawn(entries[rng.randi_range(0, entries.size() - 1)])
+		_begun(f)
 		_settle(f)
 	var visited := {}
 	var steps := 0
@@ -107,6 +137,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	run.item_destroyed.connect(func(_inst: ItemInstance, _why: StringName): destroyed += 1)
 	while not run.is_over() and guard < 400:
 		guard += 1
+		_stepped(f)
 		visited[run.travel.current_id] = true
 		var cap := run.carry_capacity()
 		var ratio := float(run.carry_weight()) / float(cap) if cap > 0 else 0.0
@@ -121,7 +152,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 		@warning_ignore("integer_division")
 		var ext_cost := int(ext["dist"]) * mult * (100 + pct) / 100 + 1 if not ext.is_empty() else 999
 		var target := -1
-		var low := run.vitality != null and run.vitality.current <= 2     # 320 F：体力见底就撤（侵蚀扣体力）
+		var low := run.vitality != null and run.vitality.current <= mini(2, run.vitality.maximum - 2)     # 320 F：体力见底就撤（侵蚀扣体力）
 		if not ext.is_empty() and (want_extract or low or left <= ext_cost + 2 * mult):
 			want_extract = true
 			target = int(ext["id"])
@@ -138,7 +169,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 			extracted = f.extract()
 			why = "extract_here"
 			break
-		var dist := MapNavigator.distance_map(run.map, target)
+		var dist := _steps_to(run.map, target)
 		var best := -1
 		for nb in run.travel.available_moves():     # 320 F：同样近的里挑侵蚀浅的，侵蚀一层算多走两步
 			if dist.has(nb) and (best < 0 or _cost(run, nb, dist) < _cost(run, best, dist)):
@@ -152,6 +183,9 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 		if not visited.has(best):
 			nodes_by_type[t] = int(nodes_by_type.get(t, 0)) + 1
 		_settle(f)
+	for _i in 4:
+		if run.is_over() and f.result == null:
+			f.resume()     # 真打输在回放里：翻过去才结算
 	if run.phase == RunState.Phase.EXTRACTED:
 		extracted = true
 	if snap.is_empty():
@@ -160,6 +194,8 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	snap["char"] = String(ch.id)
 	snap["seed"] = p_seed
 	snap["steps"] = steps
+	if night:
+		snap["night"] = {"lifts": run.night["lifts"], "more": run.night["more"], "snuffs": run.night["snuffs"]}
 	snap["why"] = why if not run.is_over() else "over:%d" % run.phase
 	snap["left"] = CountdownModule.of(run).left() if CountdownModule.of(run) != null else -1
 	snap["extracted"] = extracted
@@ -168,6 +204,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	snap["nodes"] = nodes_by_type
 	snap["hunter"] = _hunter_stats(run)
 	snap["destroyed"] = destroyed
+	_ended(f, run, snap)
 	snap["reason"] = String(f.result.reason) if f.result != null else ""
 	if f.result != null:     # 269：结算的分（absorb 里算过，含图鉴新点亮）
 		snap["outcome"] = String(f.result.outcome)
@@ -175,6 +212,19 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 		snap["score_parts"] = f.result.score_parts
 	FS.cleanup("encsim")
 	return snap
+
+
+## ROLE-EVEN-01：给 role_haul.gd 留的三处：站上出生点、每走一步之前、收场
+func _begun(_f: GameFlow) -> void:
+	pass
+
+
+func _stepped(_f: GameFlow) -> void:
+	pass
+
+
+func _ended(_f: GameFlow, _r: RunState, _snap: Dictionary) -> void:
+	pass
 
 
 ## 320 E：接战次数、连着两步被拦几次、猎手原有移动 / 追击多走的步数
@@ -220,7 +270,10 @@ func _snapshot(run: RunState) -> Dictionary:
 				break
 		by_tag[k] = int(by_tag.get(k, 0)) + w
 	var cap := run.carry_capacity()
-	return {"weight": run.carry_weight(), "capacity": cap, "ratio": float(run.carry_weight()) / float(cap) if cap > 0 else 0.0,
+	var value := 0
+	for inst: ItemInstance in run.board.items():
+		value += 0 if inst.def.is_bag else ItemValue.of(inst.def)
+	return {"value": value, "star_used": run.map.layout_meta.get(StarRoad.USED, {}), "weight": run.carry_weight(), "capacity": cap, "ratio": float(run.carry_weight()) / float(cap) if cap > 0 else 0.0,
 		"level": run.encumbrance_level(), "weapons": weapons, "defense": defense, "precious": precious, "bags": bags,
 		"usable_cells": run.board.usable_cell_count(), "free_cells": run.board.free_cell_count(),
 		"by_kind": by_tag, "items": items}
@@ -235,9 +288,9 @@ func _nearest_target(run: RunState, visited: Dictionary) -> int:
 		if visited.has(id) or id == run.travel.current_id:
 			continue
 		var node := run.map.get_node(id)
-		if node == null or not INTERESTING.has(NodeEvents.effective_type(node)):
+		if node == null or not (INTERESTING.has(NodeEvents.effective_type(node)) or Weather.hidden(run, id)):
 			continue
-		if run.travel.erosion != null and run.travel.erosion.is_eroded(node):
+		if not Weather.hidden(run, id) and run.travel.erosion != null and run.travel.erosion.is_eroded(node):
 			continue     # 320 F：被侵蚀的点不去搜
 		var d := int(dist[id]) * 100 + rng.randi_range(0, 99)
 		if d < best_d:
@@ -246,10 +299,29 @@ func _nearest_target(run: RunState, visited: Dictionary) -> int:
 	return best
 
 
+## 每个点离 [param target] 几步，只走得过去的方向（雷脊的路不回头）
+static func _steps_to(map: MapGraph, target: int) -> Dictionary:
+	var into := {}
+	for id in map.node_ids():
+		for nb in MapNavigator.available_moves(map, id):
+			if not into.has(nb):
+				into[nb] = []
+			into[nb].append(id)
+	var out := {target: 0}
+	var line := [target]
+	while not line.is_empty():
+		var at: int = line.pop_front()
+		for id: int in into.get(at, []):
+			if not out.has(id):
+				out[id] = int(out[at]) + 1
+				line.append(id)
+	return out
+
+
 ## 320 F：走到相邻点 [param id] 的代价：离目标几步 + 侵蚀层数 × 2
 func _cost(run: RunState, id: int, dist: Dictionary) -> int:
 	var depth := run.travel.erosion.depth_of(run.map.get_node(id)) if run.travel.erosion != null else 0
-	return int(dist[id]) + depth * 2
+	return int(dist[id]) + (0 if Weather.hidden(run, id) else depth * 2)
 
 
 func _nearest_extract(run: RunState) -> Dictionary:
@@ -284,7 +356,7 @@ func _settle_one(f: GameFlow) -> void:
 	match f.screen:
 		GameFlow.Screen.PREBATTLE:
 			# 必赢：只看搜刮。秒杀 = 按赢了收尾（掉落、进账照旧）
-			if run.events.smite_pending_battle():
+			if not real_fights and run.events.smite_pending_battle():
 				f._flush()
 			else:
 				f.start_battle()
@@ -311,6 +383,8 @@ func _settle_one(f: GameFlow) -> void:
 			f.close_safe()
 		GameFlow.Screen.ALTAR:
 			f.close_altar()
+		GameFlow.Screen.RANSOM:
+			f.refuse_ransom()     # 真打输了：不求饶，照输算
 		GameFlow.Screen.EVENT:
 			var def := run.events.pending_event()
 			if def == null:
@@ -329,6 +403,8 @@ func _settle_one(f: GameFlow) -> void:
 					last_snap = _snapshot(run)
 				pick = 0 if want_extract else (1 if def.options.size() > 1 else 0)
 			elif sid.begins_with("search_") or ok.is_empty():
+				if snuffing and Night.can_snuff(run):
+					Night.snuff(run)
 				pick = 0 if (ok.is_empty() or ok.has(0)) else ok[0]
 			else:
 				pick = ok[rng.randi_range(0, ok.size() - 1)]

@@ -9,8 +9,8 @@ display_name = "商店"
 display_names = {
 "en": "Shop"
 }
-category = &"map"
-order = 2
+group = &"map_place"
+order = 20
 text = "把商品拖进自己的包，或把要卖的道具拖到商人的棋盘上。双击可自动找空位，右键可取回。{b}点【成交】才算买卖完成。{/b}离开时，没成交的东西各归原主。
 
 天秤左盘是你要买的货，右盘是你要卖的货。差价由出价较低的一方自动用钱补足。钱不够时，【成交】会变红，无法交易。
@@ -27,4 +27,4 @@ Shops pay thirty percent of an ordinary item’s value. At camp you get half. Yo
 
 Shops don’t restock automatically. Restock lets you pay to refresh each shop once. Haggling lowers buying prices only."
 }
-related = Array[String](["quick_place", "node_types"])
+related = Array[String](["quick_place", "node_types", "pawn_board", "odd_shops"])

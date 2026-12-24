@@ -31,7 +31,7 @@ static func run_fanny_pack(t: TestCase) -> void:
 	t.check(board.has_item(knife.uid) and board.has_item(ration.uid), "摆上了")
 	var spec := BattleCompiler.compile(board, CompileInput.new())
 	t.eq(spec.item_of(knife.uid).stats.percent_factor(BattleStats.STAMINA_COST), StatMath.from_float(0.8), "匕首：耗耐力 ×0.8")
-	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.REGEN_STAMINA), StatMath.from_float(4.0), "口粮：照旧（不对口）")
+	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.MAX_STAMINA), StatMath.from_float(80.0), "口粮：照旧（不对口）")
 
 
 static func _heal_of(item: CompiledItem) -> float:
@@ -55,7 +55,6 @@ static func run_herb_pouch(t: TestCase) -> void:
 	t.eq(_heal_of(spec.item_of(draught.uid)), 135.0, "治愈药剂：108 → 135")
 	t.eq(_heal_of(spec.item_of(outside.uid)), 108.0, "小包里的：照旧")
 	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.MAX_STAMINA), StatMath.from_float(100.0), "口粮耐力上限：80 → 100")
-	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.REGEN_STAMINA), StatMath.from_float(5.0), "口粮耐力回复：4 → 5")
 	t.eq(_heal_of_def(db.get_def(&"healing_draught")), 108.0, "定义没被改")
 
 
@@ -87,7 +86,7 @@ static func run_potion_belt(t: TestCase) -> void:
 	t.eq(_uses_of(spec.item_of(draught.uid)), 4, "治愈药剂：3 → 4 次")
 	t.eq(_uses_of(spec.item_of(outside.uid)), 1, "小包里的伤药：照旧 1 次")
 	t.eq(_uses_of(spec.item_of(bandage.uid)), 0, "纱布不限次：没有次数可加")
-	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.REGEN_STAMINA), StatMath.from_float(4.0), "口粮：照旧（不对口）")
+	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.MAX_STAMINA), StatMath.from_float(80.0), "口粮：照旧（不对口）")
 	t.eq(_heal_of(spec.item_of(salve.uid)), 45.0, "回复量不变")
 	t.eq(spec.item_of(salve.uid).stats.percent_factor(BattleStats.HASTE), StatMath.ONE, "不再加速")
 	var def_uses := 0
@@ -120,7 +119,7 @@ static func run_studded_satchel(t: TestCase) -> void:
 
 
 static func run_give_mult(t: TestCase) -> void:
-	t.begin("410 · ④ 箭囊里的箭给弓的伤害 +50%、工具卷里的晶石和配件给出去的加成 +30%；包外 ×1")
+	t.begin("410 · ④ 箭囊里的箭给弓的伤害 +50%、工具卷里的晶石和配件给出去的加成 +50%；包外 ×1")
 	var db := _db()
 	var board := _board()
 	_put(board, db, &"quiver", Vector2i(0, 0))
@@ -130,12 +129,12 @@ static func run_give_mult(t: TestCase) -> void:
 	var loose := _put(board, db, &"arrows", Vector2i(5, 0))
 	t.check(board.has_item(gear.uid), "齿轮臂摆进工具卷")
 	t.eq(BattleCompiler.give_mult_of(board, arrows.uid), 1.5, "箭囊里的箭 ×1.5")
-	t.eq(BattleCompiler.give_mult_of(board, gear.uid), 1.3, "工具卷里的齿轮臂 ×1.3")
+	t.eq(BattleCompiler.give_mult_of(board, gear.uid), 1.5, "工具卷里的齿轮臂 ×1.5")
 	t.eq(BattleCompiler.give_mult_of(board, loose.uid), 1.0, "包外 ×1")
 	var entry := BattleCompiler.loaded_entry_of(arrows.def, arrows.uid, BattleCompiler.give_mult_of(board, arrows.uid))
 	t.eq(int(entry["damage"]), StatMath.from_float(9.0), "木箭：+6 → +9")
-	var m := BattleCompiler.scaled_mod(gear.def.adjacency.grant_mods[0], 1.3)
-	t.eq(m.amount, 13.0, "齿轮臂给邻居的出手快 10% → 13%")
+	var m := BattleCompiler.scaled_mod(gear.def.adjacency.grant_mods[0], 1.5)
+	t.eq(m.amount, 15.0, "齿轮臂给邻居的出手快 10% → 15%")
 
 
 static func run_hunting_bag(t: TestCase) -> void:
@@ -155,7 +154,7 @@ static func run_tooltip(t: TestCase) -> void:
 		"belt_potion": "　包里的药剂：每场多用 1 次",
 		"studded_satchel": "　包里的防具和盾：护甲 +25%，格挡 +2",
 		"quiver": "　包里的弹药：给别的道具的加成 +50%",
-		"tool_roll": "　包里的晶石和零件：给别的道具的加成 +30%",
+		"tool_roll": "　包里的晶石和零件：给别的道具的加成 +50%",
 		"hunting_bag": "",
 	}
 	for id in want:

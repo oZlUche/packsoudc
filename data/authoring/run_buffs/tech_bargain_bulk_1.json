@@ -1,0 +1,14 @@
+{
+  "id": "tech_bargain_bulk_1",
+  "display_name": "大单（科技）",
+  "display_names": {
+    "en": "Big Order (Tech)"
+  },
+  "description": "每家商店头一件货 ×{shop_first_discount_factor}，之后原价",
+  "scope": "META",
+  "effects": [
+    {
+      "type": "shop_first_discount"
+    }
+  ]
+}

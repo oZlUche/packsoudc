@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_bf8nr"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_e00vc"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ax4ud"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_bkkqu"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_ui16m"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_0c4uh"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_o88w8"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_jelql"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_bsg06"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_uvtlp"]
+
+[sub_resource type="Resource" id="Resource_p7n2a"]
+script = ExtResource("4_bkkqu")
+base_stats = {
+"max_armor": 80,
+"regen_stamina": 3
+}
+
+[sub_resource type="Resource" id="Resource_kts01"]
+script = ExtResource("9_bsg06")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("8_jelql")
+id = &"quilted_coat"
+display_name = "絮棉袄"
+display_names = {
+"en": "Quilted Coat"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_kts01")
+rarity = 1
+weight = 3
+tags = Array[StringName]([&"armor"])
+material = "cloth"
+combat = SubResource("Resource_p7n2a")

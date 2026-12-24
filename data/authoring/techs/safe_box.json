@@ -24,7 +24,36 @@
       "items": {
         "nail_keg": 1,
         "steel_ingot": 1,
-        "silk_bolt": 1
+        "tanned_leather": 2
+      }
+    }
+  ],
+  "alts": [
+    {
+      "id": "wide",
+      "display_name": "长件·横",
+      "display_names": {
+        "en": "Long, wide"
+      },
+      "from_level": 2,
+      "effect": {
+        "type": "tech_safe_size",
+        "cols": 3,
+        "rows": 1,
+        "flat": true
+      }
+    },
+    {
+      "id": "tall",
+      "display_name": "长件·竖",
+      "display_names": {
+        "en": "Long, tall"
+      },
+      "from_level": 2,
+      "effect": {
+        "type": "tech_safe_size",
+        "rows": 3,
+        "flat": true
       }
     }
   ]

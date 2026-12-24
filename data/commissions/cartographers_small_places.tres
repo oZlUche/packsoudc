@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_tnvf1"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_xjulj"]
+
+[sub_resource type="Resource" id="Resource_hbwxg"]
+script = ExtResource("2_xjulj")
+goal = &"visit_nodes"
+count = 2
+params = {
+"per": "chapter",
+"side": true
+}
+text = "去过两处不同的小型区域"
+texts = {
+"en": "Set foot in two different side areas"
+}
+
+[resource]
+script = ExtResource("1_tnvf1")
+id = &"cartographers_small_places"
+display_name = "图上没有的地方"
+display_names = {
+"en": "Not on the Map"
+}
+faction = &"cartographers"
+order = 8
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"cartographers_redraw"])
+stages = Array[ExtResource("2_xjulj")]([SubResource("Resource_hbwxg")])
+funds = 60
+quote = "有人说那儿有条街，有人说没有。你替我去看一眼。"
+quotes = {
+"en": "Some say there's a street there, some say there isn't. Go and look for me."
+}
+client = "协会绘图员"
+clients = {
+"en": "Society draughtsman"
+}

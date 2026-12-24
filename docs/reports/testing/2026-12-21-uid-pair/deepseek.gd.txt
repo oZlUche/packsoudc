@@ -1,0 +1,79 @@
+class_name InventoryAudit
+extends RefCounted
+
+static func audit(before: Dictionary, after: Dictionary) -> Dictionary:
+	var before_counts := {}
+	for container_name in before:
+		var arr: Array = before[container_name]
+		for item in arr:
+			if typeof(item) == TYPE_INT and item > 0:
+				var uid: int = item
+				before_counts[uid] = before_counts.get(uid, 0) + 1
+
+	var after_counts := {}
+	for container_name in after:
+		var arr: Array = after[container_name]
+		for item in arr:
+			if typeof(item) == TYPE_INT and item > 0:
+				var uid: int = item
+				after_counts[uid] = after_counts.get(uid, 0) + 1
+
+	var before_locations := {}
+	for container_name in before:
+		var arr: Array = before[container_name]
+		for item in arr:
+			if typeof(item) == TYPE_INT and item > 0:
+				var uid: int = item
+				if before_counts[uid] == 1 and not before_locations.has(uid):
+					before_locations[uid] = container_name
+
+	var after_locations := {}
+	for container_name in after:
+		var arr: Array = after[container_name]
+		for item in arr:
+			if typeof(item) == TYPE_INT and item > 0:
+				var uid: int = item
+				if after_counts[uid] == 1 and not after_locations.has(uid):
+					after_locations[uid] = container_name
+
+	var missing := []
+	var added := []
+	var duplicate_before := []
+	var duplicate_after := []
+	var moved := []
+
+	var all_uids := {}
+	for uid in before_counts:
+		all_uids[uid] = true
+	for uid in after_counts:
+		all_uids[uid] = true
+
+	var uid_list: Array = all_uids.keys()
+	uid_list.sort()
+
+	for uid in uid_list:
+		var cnt_before: int = before_counts.get(uid, 0)
+		var cnt_after: int = after_counts.get(uid, 0)
+
+		if cnt_before > 0 and cnt_after == 0:
+			missing.append(uid)
+		elif cnt_before == 0 and cnt_after > 0:
+			added.append(uid)
+		else:
+			if cnt_before >= 2:
+				duplicate_before.append(uid)
+			if cnt_after >= 2:
+				duplicate_after.append(uid)
+			if cnt_before == 1 and cnt_after == 1:
+				var loc_before = before_locations.get(uid)
+				var loc_after = after_locations.get(uid)
+				if loc_before != null and loc_after != null and loc_before != loc_after:
+					moved.append(uid)
+
+	return {
+		"missing": missing,
+		"added": added,
+		"duplicate_before": duplicate_before,
+		"duplicate_after": duplicate_after,
+		"moved": moved
+	}

@@ -1,0 +1,100 @@
+{
+  "id": "event_clock_vendor",
+  "title": "投币人偶",
+  "titles": {
+    "en": "The Coin Automaton"
+  },
+  "text": "铁皮柜台后坐着一只人偶，胸口有道投币口。牌子上写着「先付钱」，字迹被人划掉，又描了回去。",
+  "texts": {
+    "en": "An automaton sits behind a tin counter, a coin slot in its chest. The sign reads “No Credit.” Someone scratched the words out, and someone else painted them back in."
+  },
+  "options": [
+    {
+      "label": "投币（{change_money_amount|abs}，机关零件 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Insert coins ({change_money_amount|abs}, mechanism part ×{give_pool_item_count})"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "amount": 20
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -20
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "mechanism_parts",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "人偶咔哒一声低头，从柜台下推出{reward_names}。",
+          "texts": {
+            "en": "The automaton bows with a click and slides the {reward_names} out from under the counter."
+          }
+        }
+      ]
+    },
+    {
+      "label": "撬它的钱箱（立刻打一场）",
+      "labels": {
+        "en": "Pry open its cashbox (fight right now)"
+      },
+      "outcomes": [
+        {
+          "type": "start_battle"
+        },
+        {
+          "type": "say",
+          "text": "钱箱刚撬开一条缝，柜台后面的机关就动了。",
+          "texts": {
+            "en": "The cashbox barely cracks open before the machinery behind the counter starts to move."
+          }
+        }
+      ]
+    },
+    {
+      "label": "跟它猜拳（{change_money_amount|abs} 金，五成赢 {win_money_amount} 金）",
+      "labels": {
+        "en": "Throw hands with it ({change_money_amount|abs} gold; half the time, win {win_money_amount})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "gambler"
+        },
+        {
+          "type": "can_afford"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -10
+        },
+        {
+          "type": "win_money",
+          "amount": 25
+        },
+        {
+          "type": "say",
+          "text": "它出的总是同一样。你输了一次，因为你不信。",
+          "texts": {
+            "en": "It always throws the same thing. You lose once, because you don't believe it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "离开",
+      "labels": {
+        "en": "Leave"
+      }
+    }
+  ]
+}

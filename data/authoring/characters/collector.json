@@ -1,0 +1,36 @@
+{
+  "id": "collector",
+  "order": 6,
+  "display_name": "收藏家",
+  "display_names": {
+    "en": "Collector"
+  },
+  "description": "自带一只展示柜。柜里的展品不能用，但每到一处都按总价得到金币和经验。成功撤离时，柜里的展品交给收藏家拍卖。",
+  "descriptions": {
+    "en": "Brings a display case. Exhibits inside can't be used, but every stop earns coins and experience from their total value. On a successful extraction the exhibits go to auction."
+  },
+  "base_stats": {
+    "max_hp": 160,
+    "max_stamina": 90,
+    "regen_stamina": 6
+  },
+  "vitality_max": 2,
+  "board_size": [
+    8,
+    8
+  ],
+  "starting_bags": [
+    "sack",
+    "sack",
+    "bag_small",
+    "bag_small"
+  ],
+  "loan_kit": [
+    {
+      "id": "display_case",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "weight_capacity": 54
+}

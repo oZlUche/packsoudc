@@ -1,0 +1,43 @@
+extends RefCounted
+const T=preload("res://tests/run/test_p07_theft_settlement.gd")
+const A=preload("res://core/run/p07/p07_encounter_actions.gd")
+const S=preload("res://core/run/p07/p07_theft_settlement.gd")
+static func snap(f):
+ var r=f.run
+ return [A.chances(r).x,f.steal_view().known_empty,S.open_offer(r),r.pending_loot.items().size() if r.pending_loot!=null else 0,r.theft_settlement.foes.size(),f.screen]
+static func run_check(t:TestCase):
+ var c=T._content()
+ for kind in ["hit","empty","pick"]:
+  for retry in [false,true]:
+   t.begin(kind+str(retry))
+   var f=T._at_point(c,["gold_bar","bag_small"] if kind=="empty" else T.SPOILS)
+   var v=f.steal_view()
+   var key=""
+   if kind=="pick":
+    key=f.steal(v).offer[0]
+   t.check(f.save(),"baseline")
+   var before=snap(f)
+   var tmp=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+   t.eq(DirAccess.make_dir_absolute(tmp),OK,"block")
+   var x
+   if kind=="pick":x=f.steal_pick(key)!=null
+   else:x=f.steal(v)
+   print(kind," retry=",retry," base=",before," blocked=",x," now=",snap(f))
+   t.check(snap(f)==before,"rollback")
+   t.eq(DirAccess.rename_absolute(tmp,tmp+".off"),OK,"unblock")
+   if retry:
+    if kind=="pick":x=f.steal_pick(key)!=null
+    else:x=f.steal(v)
+    print("retry result=",x," now=",snap(f))
+   var want=snap(f) if retry else before
+   t.check(f.continue_run(),"resume")
+   print("resume=",snap(f))
+   t.eq(snap(f),want,"durability")
+ var h=T._at_point(c)
+ var q=h.steal_view()
+ var first=h.steal(q)
+ var alt=q.duplicate()
+ alt.hand=2
+ var other=h.steal(alt)
+ print("first=",first," changed=",other)
+ t.check(not other.ok,"wrong hand")

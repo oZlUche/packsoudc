@@ -1,0 +1,4 @@
+from pathlib import Path
+p=Path('g1790/tests/run/test_qa_exit_mod_06_policy.gd')
+s=p.read_text().replace('t.not_null(Mod06Run.start(_line_chapter(), SEED, c.items, c.enemies, c.sets, cfg2).run,','var kept = Mod06Run.start(_line_chapter(), SEED, c.items, c.enemies, c.sets, cfg2).run\n\twatch(kept,164)\n\tt.not_null(kept,')
+Path('g1790/tests/run/test_qa_line164.gd').write_text(s)

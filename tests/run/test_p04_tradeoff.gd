@@ -208,7 +208,8 @@ static func _carry(run: RunState) -> Dictionary:
 
 static func run_leave_vs_fill(t: TestCase) -> void:
 	t.begin("P04-5 · A11 取舍：同一面留白盾，留空对塞满 · 三条自然路线 × 两档生命 × 六种场面（短 / 长 / 高护甲 / 高回复 / 反击 / 低生命）")
-	var c := NodeScreens._content()
+	ItemAffixes.set_rules_for_test(TestSupport.p04_affix_rules())     # 三条种子路线要搜得到留白盾
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var lines: Array[String] = ["route\tseed\tshield\taffix\tprofile\tvariant\tscene\tenemy\twon\tsec\thp_left\thp_max\tacts\tstamina\ttaken\tblocked\tcounters\tblock_stat\tfree\titems\tvalue\tweight\tcap\tload\thealed\theal_events\tregen"]
 	var tally := {"leave": 0, "fill": 0, "even": 0}
@@ -286,6 +287,7 @@ static func run_leave_vs_fill(t: TestCase) -> void:
 	for l in lines:
 		print("[p04-trade] " + l)
 	print("[p04-trade] 战斗里留空占优 %d 场、塞满占优 %d 场、打平 %d 场（塞满的收益在携出物那几列）" % [tally["leave"], tally["fill"], tally["even"]])
+	ItemAffixes.set_rules_for_test({})
 
 
 ## 同一场面两边谁占优：先看输赢，再看剩血，再看用时（短的好）
@@ -302,7 +304,7 @@ static func _better(a: Dictionary, b: Dictionary) -> String:
 ## 可复现：同一条路线、同一场面再打一遍，数字逐项相同
 static func run_repeatable(t: TestCase) -> void:
 	t.begin("P04-5 · A11 可复现：同一条路线同一场面打两遍，逐项相同")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var route := Loop.find_route(c, kit, int(SEEDS[0]), int(SEEDS[0]) + 1)
 	if route.is_empty():

@@ -98,8 +98,16 @@ func _load(d: Dictionary, items: ItemDatabase) -> void:
 			tilts[int(String(key))] = node_tilts
 
 
+## 暂停期间可能已经走回原节点，恢复时无需再走出去绕一圈。
+func pause_changed() -> void:
+	if not paused and _run != null and _run.travel != null:
+		_on_arrived(_run.travel.current_id, false)
+
+
 ## 离开一个点：地上的东西留在那个点上（087：不是丢掉，回来能拿）
 func _on_leaving(node_id: int) -> void:
+	if paused:
+		return
 	if _run == null or _run.storage == null or _run.storage.item_count() == 0:
 		return
 	var leaving_items: Array = _run.storage.items().duplicate()
@@ -119,7 +127,29 @@ func _on_leaving(node_id: int) -> void:
 	dropped.emit(node_id, leaving_items)
 
 
-## 到了一个点：那里留着的东西回到地上
+## 把几件东西直接送到某个点的地上（HIDDEN-04 矿车）：不带落点，到了那儿自然散开
+func stow(node_id: int, items: Array) -> void:
+	var kept: Array = nodes.get(node_id, [])
+	kept.append_array(items)
+	nodes[node_id] = kept
+
+
+## 从某个点的地上拿走一件（HUNTER-04 收拾的人）。没有返回 null
+func pull(node_id: int, uid: int) -> ItemInstance:
+	var here: Array = nodes.get(node_id, [])
+	for inst: ItemInstance in here:
+		if inst.uid == uid:
+			here.erase(inst)
+			(spots.get(node_id, {}) as Dictionary).erase(uid)
+			(tilts.get(node_id, {}) as Dictionary).erase(uid)
+			if here.is_empty():
+				for book: Dictionary in [nodes, spots, tilts]:
+					book.erase(node_id)
+			return inst
+	return null
+
+
+## 到了一个点：那里留着的东西回到地上。MOD-07：停用（暂停）时原有暂存仍可取回，只是不再存新的
 func _on_arrived(node_id: int, _first_time: bool) -> void:
 	if _run == null or _run.storage == null or not nodes.has(node_id):
 		return

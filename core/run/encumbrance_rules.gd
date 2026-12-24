@@ -23,12 +23,22 @@ static func standard() -> EncumbranceRules:
 	return _standard
 
 
-## 288：文字里的数 —— `"1"`～`"3"` 第几级的倍数（「1.2」），`"step"` 最后一级走一步倒计时乘几；读不到 null
+## 288：文字里的数 —— `"1"`～`"3"` 第几级的倍数（「1.2」），`"step"` 最后一级走一步倒计时乘几，
+## `"regen1"`～`"regen3"` 第几级耐力回复降低的百分数（「10」）；读不到 null
 func number_text(key: String) -> Variant:
 	if key == "step":
 		if levels.is_empty():
 			return null
 		return str(travel_mult_of(levels.size()))
+	if key.begins_with("regen") and key.substr(5).is_valid_int():
+		var lv := row(int(key.substr(5)))
+		if lv == null:
+			return null
+		var cut := 0.0
+		for m: StatModifier in lv.mods:
+			if m != null and m.stat == &"regen_stamina":
+				cut -= m.amount
+		return String.num(cut * 100.0, 0)
 	if not key.is_valid_int():
 		return null
 	var r := row(int(key))

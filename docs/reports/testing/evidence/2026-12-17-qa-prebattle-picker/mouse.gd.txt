@@ -1,0 +1,188 @@
+extends SceneTree
+const Formal := preload("res://tests/run/p04_formal.gd")
+const Support := preload("res://tests/run/flow_support.gd")
+const Route := preload("res://tests/ui/test_p07_1e_share_route.gd")
+const TT := preload("res://tests/run/test_p07_andreus_ten.gd")
+const PREFIX := "qa_ten_write_shot"
+var out := ""
+var lang := "zh"
+var tier := "medium"
+var _f := 0
+var _g: Node
+var _flow: GameFlow
+var _run: RunState
+var _tid := -1
+var _pre
+var _tmp := ""
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0: out = args[0]
+	if args.size() > 1: lang = args[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_size(Vector2i(1600, 1000))
+	GameDirector.fades_allowed = false
+	var t := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if t != "":
+		tier = t
+		UiTheme.pinned_text_size = StringName(t)
+		UiTheme.set_text_size(StringName(t))
+
+
+func shot(n: String) -> void:
+	var p := "%s/qa_ten_write_%s_%s_%s.png" % [out, lang, tier, n]
+	root.get_texture().get_image().save_png(p)
+	print("SHOT ", p)
+
+
+func _seen(ids: Array) -> void:
+	for id in ids:
+		if String(id) != "" and not _flow.meta.coach_seen.has(String(id)):
+			_flow.meta.coach_seen.append(String(id))
+
+
+func _block() -> void:
+	_tmp = ProjectSettings.globalize_path(AtomicFile.tmp_path(_flow.save_path))
+	print("BLOCK ", DirAccess.make_dir_recursive_absolute(_tmp))
+
+
+func _unblock() -> void:
+	if _tmp != "" and DirAccess.dir_exists_absolute(_tmp):
+		print("UNBLOCK ", DirAccess.remove_absolute(_tmp))
+
+
+## 只为截图：开场欠着的升级选牌（地图重建后会再弹）和出发留下的「挑一个出生点」告示收起来
+func _quiet() -> void:
+	var map = _g.base()
+	if map == null or not map.has_method("notice_layer"):
+		return
+	map._drop_level_pick()
+	map.notice_layer().clear()
+
+
+func _process(_d: float) -> bool:
+	_f += 1
+	if _f == 5:
+		_g = Formal.game(root, PREFIX)
+		_flow = _g.flow
+		_flow.settings.earth_trial = true
+		_seen(["god_pick", "level_pick", "free_mode_map"])
+		_run = Formal.depart(_g, int(Route.ROUTE["seed"]))
+		_seen([_run.chapter.coach_for(&"prebattle"), _run.chapter.coach_for(&"battle"), _run.chapter.coach_for(&"map"), _run.chapter.coach_for(&"loot")])
+		UiText.lang = lang
+		_flow.pick_spawn(int(Route.ROUTE["entry"]))
+		var tough := _run.player_baseline.duplicate() as CombatantBaseline
+		tough.base_stats = tough.base_stats.duplicate()
+		tough.base_stats["max_hp"] = 10000.0
+		_run.player_baseline = tough
+		if OS.get_cmdline_user_args()[2]!="modal":
+			var lv=LevelModule.of(_run)
+			var guard=0
+			while lv!=null and lv.pending()>0 and guard<12 and lv.pick(0)!=&"":
+				guard+=1
+		root.size=Vector2i(1280,800)
+		if OS.get_cmdline_user_args()[3]=="stay":
+			_tid=preload("res://tests/ui/test_p07_encounter_actions_flow.gd")._nearest(_run)
+			print("walk ",Support.walk_to(_flow,_tid,GameFlow.Screen.PREBATTLE))
+			print("escape ",_g.overlay().escape_try())
+			return false
+		TT._hold(_run, ["01P4", "01S3", "01S5","01P1","01P3","01S4","01S1"])
+		var tri := TT._triple(_run)
+		_tid = (tri[2] as MapNode).id
+		P07AndreusTen._foe_for(_run,tri[2])["marks"]=[tri[1].id]
+		TT._put_at(_flow, tri[1])
+		_g.base().refresh()
+
+		root.size=Vector2i(1280,800)
+	if _f<10:return false
+	var m=_g.base()
+	if _f>68:quit(2)
+	if OS.get_cmdline_user_args()[3]=="stay":
+		if _f==11:
+			print("level ",m.level_pick_panel()!=null," stay ",m.stay_box()!=null)
+			if m.level_pick_panel()==null:m.show_level_pick()
+			m.stay_box().queue_free()
+			m._stay=null
+			m.refresh()
+		if _f in [18,32]:
+			hit(m.stay_box().again_key(),m.stay_box())
+		if _f==24:
+			print("under screen=",_flow.screen," modal=",m.shade_open()," pending=",not _flow.run.events.pending_battle.is_empty())
+			m.close_level_pick()
+		if _f==38:
+			print("after screen=",_flow.screen," pending=",not _flow.run.events.pending_battle.is_empty())
+			end_test()
+		return false
+	if _f==11:_quiet()
+	if _f==15:
+		print("viewport ",root.size," logical ",root.get_visible_rect().size," scale ",UiTheme.text_scale," target ",_tid," save ",_flow.save())
+		_block()
+		var row=m.probe_box().row_of(_tid)
+		hit(row.keys[1],m.probe_box())
+	if _f==20:
+		state("before")
+		hit(m.probe_box().row_of(_tid).ok,m.probe_box())
+	if _f==27:
+		state("rebuilt")
+		_unblock()
+	if _f in [29,33,43,47,58]:
+		var b=m.probe_box()
+		var r=b.row_of(_tid)
+		hit(r.keys[0] if _f in [29,43] else r.ok,b)
+	if _f==38:
+		state("under")
+		m.refresh()
+		m.probe_box().failed(_tid,2,false)
+	if _f==52:
+		state("after_refresh")
+		m.close_level_pick()
+	if _f==64:
+		state("done")
+		print("continue ",_flow.continue_run())
+		stats("reload")
+		end_test()
+	return false
+
+func hit(b,box):
+	var shade=_g.base()._top_shade()
+	print("click ",_f," ",b.name," point=",b.get_global_rect().get_center()," enabled=",not b.disabled," box=",box.get_index()," shade=",shade.get_index() if shade else -1)
+	click(b)
+	var hover=root.gui_get_hovered_control()
+	print("hover ",hover.get_path() if hover else "-")
+func end_test():
+	Route._free(_g)
+	Support.cleanup(PREFIX)
+	quit(0)
+
+func stats(tag):
+	var r=_flow.run
+	var t=r.map.get_node(_tid)
+	print(tag," uid=",ItemInstance._next_uid," clock=",r.travel.clock.total," insight=",P07AndreusTen.insight(r,t)," paid=",P07AndreusTen.probe_paid(r,t))
+
+func state(tag):
+	stats(tag)
+	var box=_g.base().probe_box()
+	if box==null:return
+	var row=box.row_of(_tid)
+	if row.is_empty():return
+	var owner=root.gui_get_focus_owner()
+	print("box=",box.get_instance_id()," focus=",owner.name if owner else "-"," owns=",row.ok.has_focus()," pick=",box._pick.get(_tid,0)," note=",row.note.text if row.has("note") and row.note.visible else "-"," line=",row.line.text)
+
+func key(code):
+	for down in [true,false]:
+		var ev=InputEventKey.new()
+		ev.keycode=code
+		ev.pressed=down
+		root.push_input(ev,true)
+func click(b):
+	var pt=b.get_global_rect().get_center()
+	var move=InputEventMouseMotion.new()
+	move.position=pt
+	root.push_input(move,true)
+	for down in [true,false]:
+		var ev=InputEventMouseButton.new()
+		ev.button_index=MOUSE_BUTTON_LEFT
+		ev.position=pt
+		ev.pressed=down
+		root.push_input(ev,true)

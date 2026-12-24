@@ -45,6 +45,15 @@ static func frame_book(t: TestCase, root: Window) -> void:
 		t.check(options != null and options.get_child_count() > 0, "选项在右页")
 		var first := options.get_child(0) if options != null and options.get_child_count() > 0 else null
 		t.check(first is InkOption and (first as InkOption).mark == "1" and first.theme_type_variation == UiTheme.BUTTON_INK_OPTION, "433（作者选 C1）：选项是墨线条目，圈里写数字键的编号")
+		# 首次进游戏反馈（12-12）：选项先挂进界面再量字号 —— 以前挂进去之前量，拿到默认 16 号锁死，「出发」比「整理背包」小一大截像小标题
+		var sort: InkOption = null
+		for n in options.get_children():
+			if n is InkOption and (n as InkOption).mark == "":
+				sort = n
+		if first is InkOption and sort != null:
+			t.eq((first as InkOption).get_theme_font_size("font_size"), sort.get_theme_font_size("font_size"), "短选项和「整理背包」同一个字号（主题字号，没被锁成默认 16）")
+		else:
+			t.check(false, "右页有编号选项和「整理背包」")
 		var printed := image.find_children("*", "TextureRect", true, false)
 		t.check(screen.art_missing() or (not printed.is_empty() and (printed[0] as TextureRect).material is ShaderMaterial), "433 有图就印在纸上（正片叠底）")
 		t.eq(screen.art_missing(), EventImage.load_texture(EventArt.file_for(screen._def.id)) == null, "占位与否跟着画面键的图在不在")
@@ -74,6 +83,27 @@ static func frame_book(t: TestCase, root: Window) -> void:
 
 
 ## 433：每个会弹事件屏的事件都有画面键，且键都在给 GPT 的画面单里（休息点走营地屏，不算）
+## MAP06-F：结果页拿选项文字当标题 —— 长了不伸出书页：去掉末尾括号，还长就缩字号；放得下的原样
+static func frame_long_result_title(t: TestCase, root: Window) -> void:
+	t.begin("MAP06-F · 结果页标题不伸出书页")
+	var f := Support.flow(NodeScreens._content(), PREFIX + "_title")
+	for row in [["把信塞回去（倒计时 −1）", "把信塞回去（倒计时 −1）"],
+			["撕走空白页（亚麻布卷 ×1，下一场敌人先有二十点护甲，再加几个字）", "撕走空白页"],
+			["Untie all the low ones (Countdown −2, Linen Bolt ×2, and a good deal more than that)", "Untie all the low ones"],
+			["一二三四五六七八九十一二三四五六七八九十一二三四五六七八", "一二三四五六七八九十一二三四五六七八九十一二三四五六七八"]]:
+		var screen = load("res://ui/game/event_screen.gd").new()
+		screen.flow = f
+		screen.font = UiPalette.cjk_font()
+		root.add_child(screen)
+		screen.open({"detail": {}, "outcome": row[0]})
+		var head: Label = (screen.find_child("Page", true, false) as Control).get_child(0)
+		t.eq(head.text, row[1], "标题")
+		var w: float = head.get_theme_font(&"font").get_string_size(head.text, HORIZONTAL_ALIGNMENT_LEFT, -1, head.get_theme_font_size(&"font_size")).x
+		t.check(w <= float(OverlayFrame.book_meta()["text_rect"][2]), "一行放得下（%d）" % int(w))
+		root.remove_child(screen)
+		screen.free()
+
+
 static func run_art_keys(t: TestCase) -> void:
 	t.begin("433 · 对话插画：每个事件都对上画面单里的一个键")
 	var brief := FileAccess.get_file_as_string("res://docs/plans/2026-12-05-event-dialog-illustrations.md")

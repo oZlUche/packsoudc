@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_kjqps"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4qf1l"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_wukt6"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_1dgco"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_nfcf8"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_02yrl"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_2tsi0"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_rordq"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_btks0"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_vau05"]
+
+[sub_resource type="Resource" id="Resource_a4u0f"]
+script = ExtResource("4_1dgco")
+base_stats = {
+"max_armor": 155
+}
+
+[sub_resource type="Resource" id="Resource_drmxb"]
+script = ExtResource("9_btks0")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
+
+[resource]
+script = ExtResource("8_rordq")
+id = &"mourner_coat"
+display_name = "送葬人的外套"
+display_names = {
+"en": "Mourner's Coat"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_drmxb")
+rarity = 2
+weight = 4
+tags = Array[StringName]([&"armor"])
+material = "cloth"
+combat = SubResource("Resource_a4u0f")

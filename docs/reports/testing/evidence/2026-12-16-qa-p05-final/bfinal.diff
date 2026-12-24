@@ -1,0 +1,37 @@
+--- tests/run/test_p05_7_routes.gd	2026-12-16 15:55:56.000000000 +0100
++++ tests/run/test_qa_balances.gd	2026-12-16 19:31:40.547704998 +0100
+@@ -98,0 +99 @@
++	print("QA0 ",f.meta.funds,"/",f.meta.dust)
+@@ -108,0 +110 @@
++	print("QA1 ",f.meta.funds,"/",f.meta.dust)
+@@ -123,0 +126 @@
++	print("QA2 ",f.meta.funds,"/",f.meta.dust)
+@@ -179,0 +183 @@
++	print("QA3 ",f.meta.funds,"/",f.meta.dust)
+@@ -192,0 +197 @@
++	print("QA4 ",f.meta.funds,"/",f.meta.dust)
+@@ -216,0 +222 @@
++	print("QA5 ",f.meta.funds,"/",f.meta.dust)
+@@ -224,0 +231,14 @@
++	print("QA reload ",back.funds,"/",back.dust," dest=",u," src=",source.uid," slot=",at)
++	f.meta=back
++	const B=preload("res://tests/run/test_p04_build.gd")
++	var db=B.Bags._db()
++	var values=[]
++	for pos in [Vector2i.ZERO,Vector2i(2,2),Vector2i.ZERO]:
++		var board=B._board(Vector2i(8,7))
++		B.Bags._put(board,db,&"bag_leather",pos)
++		var shield_copy=ItemInstance.create(shield.def,1)
++		shield_copy.state=bt.state.duplicate(true)
++		t.check(board.place(shield_copy,pos,1),"place")
++		values.append(B._block(board,shield_copy.uid))
++	print("QA block ",values)
++	t.eq(values,[11,10,11],"edge")
+@@ -232 +252,6 @@
+-	var final := _matches(f.meta, shield.def, after)
++	print("QA6 ",f.meta.funds,"/",f.meta.dust)
++	print("expected ",var_to_str(after))
++	for it in f.meta.warehouse.items():
++		if it.def.id==shield.def.id: print("actual ",it.uid," ",it.def==shield.def," ",var_to_str(ItemAffixes.of(it))," ",AffixRefresh.canon(ItemAffixes.of(it))==AffixRefresh.canon(after))
++	var final := _matches(f.meta, shield.def, ItemAffixes.of(bt))
++	if final.size()==1: t.eq(AffixRefresh.canon(ItemAffixes.of(final[0])),AffixRefresh.canon(after),"same canon")

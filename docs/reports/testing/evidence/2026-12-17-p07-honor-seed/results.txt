@@ -1,0 +1,275 @@
+Godot 4.7.1.stable.official.a13da4feb
+各命令退出码，套件日志、表格与回放节选，部分取帧 SHA-256。文件名中 26 为本轮，后九位为被测提交。
+import2637f6741c1 0
+test2637f6741c1 0
+zh2637f6741c1 0
+en2637f6741c1 0
+import26b44c9db4c 0
+test26b44c9db4c 0
+table26b44c9db4c 0
+import268d6d32424 0
+test268d6d32424 0
+import264f2bbd73f 0
+test264f2bbd73f 0
+zh264f2bbd73f 0
+import26306f94364 0
+test26306f94364 0
+table26306f94364 0
+zh26306f94364 0
+en26306f94364 0
+test26306f94364.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/ui/test_p07_trial_seed」的套件：1 个
+最慢套件（仅计方法执行时间）
+  2132.2 ms  242 项  res://tests/ui/test_p07_trial_seed.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  242 项断言，1 个套件，耗时 2673 ms
+======================================================
+test2637f6741c1.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_packing」的套件：3 个
+最慢套件（仅计方法执行时间）
+  5680.9 ms  1507 项  res://tests/ui/test_p07_trial_packing.gd
+  297.9 ms  95 项  res://tests/run/test_p07_trial_packing.gd
+  22.4 ms  82 项  res://tests/run/test_p07_trial_packing_trip.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1684 项断言，3 个套件，耗时 7352 ms
+======================================================
+test264f2bbd73f.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/ui/test_p07_four_second」的套件：1 个
+最慢套件（仅计方法执行时间）
+  7081.4 ms  44 项  res://tests/ui/test_p07_four_second_flow.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  44 项断言，1 个套件，耗时 7851 ms
+======================================================
+WARNING: 17368 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6323 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 149 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 93 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+test268d6d32424.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_seed」的套件：1 个
+最慢套件（仅计方法执行时间）
+  454.3 ms  40 项  res://tests/run/test_p07_trial_seed.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  40 项断言，1 个套件，耗时 649 ms
+======================================================
+test26b44c9db4c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_honor」的套件：1 个
+最慢套件（仅计方法执行时间）
+  261.5 ms  78 项  res://tests/run/test_p07_trial_honor.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  78 项断言，1 个套件，耗时 426 ms
+======================================================
+table26306f94364.log
+| 06P2 红果串→亲采山梨 | 5 | red_berry_cluster | natural |  | red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | not_yet | two, seeds |
+| 06P2 红果串→亲采山梨 | 6 | mountain_pear | natural |  | red_berry_cluster, mountain_pear | big_pumpkin, red_berry_cluster, mountain_pear | 9 (9) | met |  |
+| 06P2 亲采山梨→红果串 | 6 | mountain_pear | natural |  | mountain_pear | big_pumpkin, red_berry_cluster, mountain_pear | 9 (9) | not_yet | two, seeds |
+| 06P2 亲采山梨→红果串 | 5 | red_berry_cluster | natural |  | mountain_pear, red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | met |  |
+| 无牌 红果串→亲采山梨 | 5 | red_berry_cluster | natural |  |  | big_pumpkin, mountain_pear | 6 (6) | not_yet | two, seeds, shield |
+| 无牌 红果串→亲采山梨 | 6 | mountain_pear | natural |  |  | big_pumpkin | 3 (3) | not_yet | seeds, shield |
+| 06P2 红果串→赠送山梨 | 5 | red_berry_cluster | natural |  | red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | not_yet | two, seeds |
+| 06P2 红果串→赠送山梨 | 3 | mountain_pear | gift |  | red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | not_yet | two, seeds |
+| 06P2 大南瓜 | 4 | big_pumpkin | natural | not_edible |  | big_pumpkin, red_berry_cluster, mountain_pear | 9 (9) | none | two, seeds |
+| 06P2 同一份两次 | 5 | red_berry_cluster | natural |  | red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | not_yet | two, seeds |
+| 06P2 同一份两次 | 5 | red_berry_cluster | natural | gone | red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | not_yet | two, seeds |
+| 06P2 两籽后再搜 n3 吃蜜瓜 | 5 | red_berry_cluster | natural |  | red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | not_yet | two, seeds |
+| 06P2 两籽后再搜 n3 吃蜜瓜 | 6 | mountain_pear | natural |  | red_berry_cluster, mountain_pear | big_pumpkin, red_berry_cluster, mountain_pear | 9 (9) | met |  |
+| 06P2 两籽后再搜 n3 吃蜜瓜 | n3 |  |  |  | red_berry_cluster, mountain_pear | big_pumpkin, mountain_yam, long_scallion, honeydew | 12 (12) | met |  |
+| 06P2 两籽后再搜 n3 吃蜜瓜 | 9 | honeydew | natural |  | red_berry_cluster, mountain_pear | big_pumpkin, mountain_yam, long_scallion, red_berry_cluster | 12 (12) | met |  |
+| 06P2 再搜 n2（三份黑豆） | n2 |  |  |  |  | big_pumpkin, red_berry_cluster, mountain_pear, black_bean | 12 (12) | none | two, seeds |
+| 06P2 两籽后换章 | 5 | red_berry_cluster | natural |  | red_berry_cluster | big_pumpkin, mountain_pear, red_berry_cluster | 9 (9) | not_yet | two, seeds |
+| 06P2 两籽后换章 | 6 | mountain_pear | natural |  | red_berry_cluster, mountain_pear | big_pumpkin, red_berry_cluster, mountain_pear | 9 (9) | met |  |
+| 06P2 两籽后换章 | end |  |  |  |  |  | 0 (0) | not_yet | two, seeds, pumpkin, shield |
+table26b44c9db4c.log
+| gold_start | 8 点 | (3,2) | same | — | — | — | — | — | — | — |
+| gold_0_2 | 8 点 | (0,2) | — | K3、K4 | K4 | K3 | K1、K2 | 5 → 4 | — | 是 |
+| gold_0_1 | 8 点 | (0,1) | — | K3、K4 | K4 | K3 | K1、K2 | 5 → 4 | — | 是 |
+| gold_0_3 | 8 点 | (0,3) | — | K4 | K4 | — | K1、K2、K3 | 5 → 4 | miss K3 | 否 |
+| gold_1_4 | 8 点 | (1,4) | — | K2、K4 | K4 | K2 | K1、K3 | 5 → 5 | miss K3 | 否 |
+| gold_2_0 | 8 点 | (2,0) | — | K1、K3 | — | K1、K3 | K2 | 5 → 5 | miss K4 | 否 |
+| gold_4_2_other_daggers | 8 点 | (4,2) | — | K1、K5 | K5 | K1 | K2、K3 | 5 → 5 | miss K3、K4 | 否 |
+| gold_back_home | 8 点 | (0,2) → (3,2) | — | K1、K2、K3 | — | K1、K2、K3 | — | 5 → 5 | miss K4 | 否 |
+| silver_0_2 | 7 点 | (0,2) | — | K4 | K4 | — | K1、K2 | 5 → 4 | miss K3 | 否 |
+| silver_0_1 | 7 点 | (0,1) | — | K3 | K3 | — | K1、K2 | 5 → 4 | miss K4 | 否 |
+| silver_4_2 | 7 点 | (4,2) | — | K1 | — | K1 | K2 | 5 → 5 | miss K3、K4 | 否 |
+| taken_k4 | 8 点 | (1,2) | taken | — | — | — | — | — | — | — |
+| off_board | 8 点 | (8,2) | out | — | — | — | — | — | — | — |
+| after_ok_then_taken | 8 点 | (0,2) → (2,2) | taken | — | — | — | — | — | — | — |
+TABLE OK · A1 14 rows · 0 mismatches
+zh26306f94364.log
+STEP 01 open
+STEP 02 goal
+STEP 03 pick_gift
+STEP 04 cancel
+STEP 05 berry_pear
+STEP 06 plain
+STEP 07 back_card
+STEP 08 order2
+STEP 09 gift_second
+   ok  gift pear second: shield 9 but one seed: not yet; two hints (pears side by side)
+STEP 10 pumpkin
+STEP 11 same_twice
+STEP 12 n3
+STEP 13 n2
+STEP 14 chapter
+STEP 15 focus_pears
+STEP 16 undo
+STEP 17 leave
+STEP 18 reenter
+STEP 19 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 19 steps · 0 mismatches
+zh2637f6741c1.log
+STEP 1/35 start
+STEP 2/35 try
+STEP 3/35 confirm_start
+STEP 4/35 hint1
+STEP 5/35 hint2
+STEP 6/35 pick_a
+STEP 7/35 swap_a
+STEP 8/35 undo_a
+STEP 9/35 preview_b
+STEP 10/35 cancel_b
+STEP 11/35 swap_b_1
+STEP 12/35 undo_b
+STEP 13/35 sword_to_a
+STEP 14/35 swap_b_2
+STEP 15/35 sword_back
+STEP 16/35 restore
+STEP 17/35 unload_b
+     B 不带：它的 9 格离开盘面，货占的格数不变，空格就少这 9 格
+STEP 18/35 put_back_b
+STEP 19/35 reset
+STEP 20/35 depart_plan
+STEP 21/35 depart
+STEP 22/35 save
+STEP 23/35 extract
+STEP 24/35 again
+STEP 25/35 load_again
+STEP 26/35 next
+STEP 27/35 full
+STEP 28/35 full_unload_c
+STEP 29/35 full_cancel_c
+STEP 30/35 full_kinds
+STEP 31/35 full_swap_c
+STEP 32/35 full_undo_c
+STEP 33/35 full_swap_b
+STEP 34/35 fold
+STEP 35/35 close_window
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 35 steps · 0 mismatches
+zh264f2bbd73f.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+WALK 20 true
+FOUR true
+ROWS ["敌方首动 · 1.4 秒 · 匕首 · 洞察推迟 0.8 秒 · 同拍第 1", "我方首动 · 0.6 秒 · 匕首", "首次缺耐 · 前 4 秒未见", "首次掉血 · 1.4 秒 · 匕首 · 扣 4.0 · 同拍第 2", "不计暴击、概率效果、闪避和隐藏阶段（本窗内略去：暴击 25、概率 0、随机挑选 0）"]
+ROWS ["敌方首动 · 1.4 秒 · 匕首 · 洞察推迟 0.8 秒 · 同拍第 1", "我方首动 · 1.0 秒 · 制式短剑（延后 0.4 秒 · 换了一件）", "首次缺耐 · 前 4 秒未见", "首次掉血 · 1.4 秒 · 匕首 · 扣 4.0 · 同拍第 2", "不计暴击、概率效果、闪避和隐藏阶段（本窗内略去：暴击 19、概率 0、随机挑选 0）"]
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+WARNING: 11497 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5667 resources still in use at exit (run with --verbose for details).
+en26306f94364.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 01 open
+STEP 02 goal
+STEP 03 pick_gift
+STEP 04 cancel
+STEP 05 berry_pear
+STEP 06 plain
+STEP 07 back_card
+STEP 08 order2
+STEP 09 gift_second
+   ok  gift pear second: shield 9 but one seed: not yet; two hints (pears side by side)
+STEP 10 pumpkin
+STEP 11 same_twice
+STEP 12 n3
+STEP 13 n2
+STEP 14 chapter
+STEP 15 focus_pears
+STEP 16 undo
+STEP 17 leave
+STEP 18 reenter
+STEP 19 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 19 steps · 0 mismatches
+en2637f6741c1.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 1/35 start
+STEP 2/35 try
+STEP 3/35 confirm_start
+STEP 4/35 hint1
+STEP 5/35 hint2
+STEP 6/35 pick_a
+STEP 7/35 swap_a
+STEP 8/35 undo_a
+STEP 9/35 preview_b
+STEP 10/35 cancel_b
+STEP 11/35 swap_b_1
+STEP 12/35 undo_b
+STEP 13/35 sword_to_a
+STEP 14/35 swap_b_2
+STEP 15/35 sword_back
+STEP 16/35 restore
+STEP 17/35 unload_b
+STEP 18/35 put_back_b
+STEP 19/35 reset
+STEP 20/35 depart_plan
+STEP 21/35 depart
+STEP 22/35 save
+STEP 23/35 extract
+STEP 24/35 again
+STEP 25/35 load_again
+STEP 26/35 next
+STEP 27/35 full
+STEP 28/35 full_unload_c
+STEP 29/35 full_cancel_c
+STEP 30/35 full_kinds
+STEP 31/35 full_swap_c
+STEP 32/35 full_undo_c
+STEP 33/35 full_swap_b
+STEP 34/35 fold
+STEP 35/35 close_window
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 35 steps · 0 mismatches
+0a4dbb8bce74498ff3ace912e00c7a725a447a6bfe0bb96def7c05b9c9363703  shots264f2bbd73f/p07_l122_zh_large_narrow_1_collapsed.png
+14dc07c0310f9a16127456a5f115efd6004d5de703504b44387e5ac9223a0862  shots264f2bbd73f/p07_l122_zh_large_narrow_2_expanded.png
+0884e719f869f8df50cb8d71ba72d434ae6179f61b775847f417926f072acfff  shots264f2bbd73f/p07_l122_zh_large_narrow_3_changed.png
+40875b978b82cd8a46e3de7eb05709b5033cacd927828f239fdae54123905086  shots264f2bbd73f/p07_l122_zh_large_narrow_4_back.png
+d438a226cd5ae764e974ea42dfdfe09c115d57d78dace65e9d2159839c1606cf  shots264f2bbd73f/p07_l122_zh_large_narrow_5_scrolled.png
+28366f6efe05db27e1b6a652e772ff4ede8eb758b1a08deb7cbcac9032540590  shots26306f94364/p07_t13_en_large_narrow_09_gift_second.png

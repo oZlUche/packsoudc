@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_0uqod"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_2gki7"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_ddab8"]
+
+[sub_resource type="Resource" id="Resource_1j51a"]
+script = ExtResource("2_2gki7")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_ddab8")
+id = &"lamp_jelly"
+display_name = "灯水母"
+display_names = {
+"en": "Lamp Jelly"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"max_hp": 190
+}
+damage_scale = 1.2
+signature = Array[StringName]([&"jelly_tendril"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_1j51a")
+board = Vector2i(4, 3)
+species = &"beast"
+bagless = true
+signature_only = true
+trick = &"lamp_mend"

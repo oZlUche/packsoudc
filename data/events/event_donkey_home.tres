@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_o8quv"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ne3ss"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="3_cy5bj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_xotlo"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_v863y"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_random_item.gd" id="6_ejkrh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="7_n1rk8"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="8_ia1hy"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_4844r"]
+
+[sub_resource type="Resource" id="Resource_p6qca"]
+script = ExtResource("3_cy5bj")
+amount = 70
+
+[sub_resource type="Resource" id="Resource_2phgo"]
+script = ExtResource("4_xotlo")
+text = "钱压在门槛底下，纸条上写着「给送它回来的人」。"
+texts = {
+"en": "The money is under the doorstep, with a note: \"For whoever brought it home.\""
+}
+
+[sub_resource type="Resource" id="Resource_3wdmg"]
+script = ExtResource("1_o8quv")
+label = "把货卸在门口（{change_money_amount} 金）"
+labels = {
+"en": "Unload the bags at the door ({change_money_amount} gold)"
+}
+outcomes = Array[ExtResource("2_ne3ss")]([SubResource("Resource_p6qca"), SubResource("Resource_2phgo")])
+
+[sub_resource type="Resource" id="Resource_32rnh"]
+script = ExtResource("6_ejkrh")
+count = 2
+
+[sub_resource type="Resource" id="Resource_tlc4d"]
+script = ExtResource("4_xotlo")
+text = "驴看着你走。"
+texts = {
+"en": "The donkey watches you go."
+}
+
+[sub_resource type="Resource" id="Resource_25r4w"]
+script = ExtResource("1_o8quv")
+label = "把两只货袋都拿走（随机搜索物 ×{give_random_item_count}）"
+labels = {
+"en": "Take both bags (random finds ×{give_random_item_count})"
+}
+outcomes = Array[ExtResource("2_ne3ss")]([SubResource("Resource_32rnh"), SubResource("Resource_tlc4d")])
+
+[sub_resource type="Resource" id="Resource_yth6s"]
+script = ExtResource("7_n1rk8")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_ed7su"]
+script = ExtResource("8_ia1hy")
+
+[sub_resource type="Resource" id="Resource_80df2"]
+script = ExtResource("3_cy5bj")
+amount = 30
+
+[sub_resource type="Resource" id="Resource_ni2d3"]
+script = ExtResource("4_xotlo")
+text = "没有人来。"
+texts = {
+"en": "No one comes."
+}
+
+[sub_resource type="Resource" id="Resource_7df3h"]
+script = ExtResource("1_o8quv")
+label = "坐下来等一等（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}，{change_money_amount} 金）"
+labels = {
+"en": "Sit down and wait a while (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount}, {change_money_amount} gold)"
+}
+outcomes = Array[ExtResource("2_ne3ss")]([SubResource("Resource_yth6s"), SubResource("Resource_ed7su"), SubResource("Resource_80df2"), SubResource("Resource_ni2d3")])
+
+[resource]
+script = ExtResource("9_4844r")
+id = &"event_donkey_home"
+title = "地址"
+titles = {
+"en": "The Address"
+}
+text = "货袋上的地址是一间没有屋顶的房子。门口拴驴的木桩磨得发亮。驴自己走过去，站好了。"
+texts = {
+"en": "The address on the bags is a house with no roof. The hitching post by the door is worn to a shine. The donkey walks over to it by itself and stands there."
+}
+options = Array[ExtResource("1_o8quv")]([SubResource("Resource_3wdmg"), SubResource("Resource_25r4w"), SubResource("Resource_7df3h")])

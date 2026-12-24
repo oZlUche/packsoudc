@@ -1,0 +1,41 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q31_journal」的套件：1 个
+J25 clockwork_hourglass ascension_12 spawn=3 core=25 items=[&"bag_leather", &"bag_leather"]
+equip true
+sword true
+J25 step 7 search
+J25 step 7 search
+J25 step 10 shop
+J25 step 12 rest
+J25 step 12 rest
+J25 step 25 core
+J25 outcome clockwork_hourglass skip=true coins=0 first=[] cargo=["bag_leather", "bag_leather", "chana", "shortsword"] events=21
+J25 free_mode normal spawn=1 core=0 items=[&"bag_leather", &"bag_leather"]
+equip true
+sword true
+J25 step 8 battle
+J25 step 15 battle
+J25 step 16 rest
+J25 step 16 rest
+J25 step 22 elite
+J25 step 0 core
+J25 outcome free_mode skip=true coins=200 first=[&"free_mode"] cargo=["antler", "bag_leather", "bag_leather", "bag_leather", "bag_leather", "bandage", "belt_potion", "belt_potion", "bonesplit_claw", "chana", "clay_bowls", "dense_basalt", "duelist_rapier", "flint", "hand_axe", "hand_axe", "knife", "knife", "poison_vial", "rope_coil", "rope_coil", "salve", "salve", "shortsword", "shortsword", "viper_gall"] events=8
+最慢套件（仅计方法执行时间）
+  6822.8 ms  4 项  res://tests/ui/test_q31_journal.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  4 项断言，1 个套件，耗时 8505 ms
+======================================================
+WARNING: 12087 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6264 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 136 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 104 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

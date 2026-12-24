@@ -8,41 +8,52 @@ signal picked(key: String)
 
 const GROUND := "tech/tech_tree_hide"
 const GROUND_EDGE := 90
-## 页名 → [画, 中心（比例）, 画多大]
+## 页名 → [画（空 = 还没有画，用 [CampGlyph]）, 中心（比例）, 画多大]
 const SITES := {
-	"tech": ["home/shelf/tech_t3", Vector2(0.18, 0.21), 150.0],
-	"commissions": ["home/shelf/records", Vector2(0.48, 0.20), 140.0],
-	"shelf": ["home/shelf/codex_t3", Vector2(0.79, 0.21), 140.0],
-	"nursery": ["nursery/plant_bitter_leaf_3", Vector2(0.14, 0.51), 130.0],
-	"market": ["market/stall", Vector2(0.36, 0.48), 150.0],
-	"smithy": ["rest/forge_lit", Vector2(0.62, 0.47), 180.0],
-	"warehouse": ["res://assets/chest/chests/closed_2.png", Vector2(0.84, 0.50), 130.0],
-	"alchemy": ["alchemy/circle", Vector2(0.19, 0.80), 120.0],
-	"canteen": ["res://assets/items/meat_stew.png", Vector2(0.45, 0.80), 120.0],
-	"pantheon": ["pantheon/temple_sun", Vector2(0.76, 0.79), 140.0],
+	"tech": ["home/shelf/tech_t3", Vector2(0.17, 0.15), 124.0],
+	"commissions": ["home/shelf/records", Vector2(0.40, 0.14), 118.0],
+	"shelf": ["home/shelf/codex_t3", Vector2(0.63, 0.14), 118.0],
+	"bench": ["", Vector2(0.86, 0.15), 74.0],
+	"nursery": ["nursery/plant_bitter_leaf_3", Vector2(0.12, 0.40), 112.0],
+	"market": ["market/stall", Vector2(0.35, 0.39), 136.0],
+	"smithy": ["rest/forge_lit", Vector2(0.61, 0.38), 156.0],
+	"warehouse": ["res://assets/chest/chests/closed_2.png", Vector2(0.87, 0.41), 116.0],
+	"alchemy": ["alchemy/circle", Vector2(0.14, 0.64), 106.0],
+	"stall": ["", Vector2(0.35, 0.65), 74.0],
+	"gallery": ["home/shelf/keepsake_column", Vector2(0.62, 0.64), 108.0],
+	"vault": ["res://assets/chest/chests/closed_4.png", Vector2(0.86, 0.66), 112.0],
+	"canteen": ["res://assets/items/meat_stew.png", Vector2(0.17, 0.87), 104.0],
+	"puzzles": ["home/shelf/encyclopedia", Vector2(0.35, 0.88), 96.0],
+	"fair": ["", Vector2(0.64, 0.88), 74.0],
+	"pantheon": ["pantheon/temple_sun", Vector2(0.85, 0.87), 120.0],
 }
-## 泥路（草图的几段折线，比例坐标）；最后一段是营地入口
+## 泥路（比例坐标）；最后一段是营地入口
 const ROADS := [
-	[Vector2(0.14, 0.30), Vector2(0.48, 0.30), Vector2(0.82, 0.29)],
-	[Vector2(0.48, 0.30), Vector2(0.48, 0.62)],
-	[Vector2(0.17, 0.30), Vector2(0.12, 0.61), Vector2(0.19, 0.88), Vector2(0.48, 0.89), Vector2(0.79, 0.88), Vector2(0.86, 0.60), Vector2(0.80, 0.29)],
-	[Vector2(0.12, 0.61), Vector2(0.48, 0.62), Vector2(0.88, 0.60)],
-	[Vector2(0.36, 0.55), Vector2(0.36, 0.62)],
-	[Vector2(0.62, 0.55), Vector2(0.62, 0.615)],
-	[Vector2(0.48, 0.62), Vector2(0.49, 0.91)],
+	[Vector2(0.17, 0.25), Vector2(0.49, 0.26), Vector2(0.86, 0.25)],
+	[Vector2(0.12, 0.51), Vector2(0.49, 0.52), Vector2(0.87, 0.51)],
+	[Vector2(0.14, 0.75), Vector2(0.49, 0.76), Vector2(0.86, 0.76)],
+	[Vector2(0.17, 0.25), Vector2(0.12, 0.51), Vector2(0.14, 0.75), Vector2(0.17, 0.90)],
+	[Vector2(0.86, 0.25), Vector2(0.88, 0.51), Vector2(0.86, 0.76), Vector2(0.85, 0.90)],
+	[Vector2(0.49, 0.26), Vector2(0.485, 0.52), Vector2(0.49, 0.76), Vector2(0.49, 0.95)],
 ]
 const ROAD := Color("c2a878")
 const ROAD_EDGE := Color("a58a5c")
 const ROAD_W := 26.0
-const PLAZA := Vector2(0.48, 0.62)
+const PLAZA := Vector2(0.485, 0.52)
 const PLAZA_R := 38.0
-const KEY_SIZE := Vector2(132, 46)
-const KEY_FONT := 20
+const KEY_SIZE := Vector2(124, 42)
+const KEY_FONT := 19
 const LOCK := 22.0
 const LOCKED := Color(0.55, 0.52, 0.48, 0.75)
 const HOVER := Color(1.12, 1.1, 1.06)
 
 var _sites: Dictionary = {}
+## 站在营地入口的来客（GATE-01），底边对着路口
+var gate: Control = null:
+	set(v):
+		gate = v
+		_place()
+const GATE := Vector2(0.49, 0.965)
 
 
 func _init() -> void:
@@ -70,7 +81,14 @@ func _make(key: String) -> Dictionary:
 	var spec: Array = SITES[key]
 	var side: float = spec[2]
 	var path := String(spec[0])
-	var pic := UiTheme.picture((load(path) as Texture2D) if path.begins_with("res://") else UiTheme.art(path), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	var tex: Texture2D = null
+	if path != "":
+		tex = (load(path) as Texture2D) if path.begins_with("res://") else UiTheme.art(path)
+	var pic := UiTheme.picture(tex, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	if path == "":
+		var glyph := CampGlyph.alone(key, side, UiTheme.INK)
+		pic.add_child(glyph)
+		glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.custom_minimum_size = Vector2(side, side)
 	pic.size = Vector2(side, side)
@@ -114,6 +132,9 @@ func _place() -> void:
 		var total := h + b.size.y - 8.0
 		pic.position = Vector2(at.x - side * 0.5, at.y - total * 0.5).floor()
 		b.position = Vector2(at.x - b.size.x * 0.5, at.y + total * 0.5 - b.size.y).floor()
+	if gate != null:
+		gate.size = gate.get_combined_minimum_size()
+		gate.position = (GATE * size - Vector2(gate.size.x * 0.5, gate.size.y)).floor()
 	queue_redraw()
 
 
