@@ -112,9 +112,10 @@ static func run_alchemy_edges(t: TestCase) -> void:
 
 
 static func run_sack(t: TestCase) -> void:
-	for r in [2, 3, 4]:
-		t.begin("无底袋 %d 档：最多折 %d 件，重量、价值不变，展开原样还回" % [r, r])
-		var got := _start(t, "_sack%d" % r, StringName("bottomless_sack_%d" % r))
+	for tier in [2, 3, 4]:
+		var r := mini(4, {2: 3, 3: 5, 4: 7}[tier] as int)     # 手上只有四块，档位高的一次折完
+		t.begin("无底袋 %d 档：四块矿石折 %d 件，重量、价值不变，展开原样还回" % [tier, r])
+		var got := _start(t, "_sack%d" % tier, StringName("bottomless_sack_%d" % tier))
 		if got.is_empty():
 			continue
 		var run: RunState = got[1]

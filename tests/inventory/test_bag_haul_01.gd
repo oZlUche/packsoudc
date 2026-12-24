@@ -54,18 +54,18 @@ static func run_catalog(t: TestCase) -> void:
 
 
 static func run_rack_example(t: TestCase) -> void:
-	t.begin("BAG-HAUL-01 · 设计稿例子：左 3 中 5 右 3，蓝架总重 11 变 9；拿走一侧立刻恢复；不占满也没有空格奖励")
+	t.begin("BAG-HAUL-01 · 设计稿例子：左 3 中 5 右 3，蓝架总重 11 变 7；拿走一侧立刻恢复；不占满也没有空格奖励")
 	var db := _db()
 	var ex := _example(db, &"cargo_rack")
 	var board: GridInventory = ex["board"]
 	t.check(ex["l"] != null and ex["m"] != null and ex["r"] != null, "三件都摆进架子")
 	t.eq(ItemWeight.total(board), 11, "减重前 11")
-	t.eq(_net(board), 9, "蓝架：中件减 2 → 9")
-	t.eq(int(HaulRelief.cut_of(board, (ex["m"] as ItemInstance).uid).get("cut", 0)), 2, "减的是中列那件")
+	t.eq(_net(board), 7, "蓝架：中件减 4 → 7")
+	t.eq(int(HaulRelief.cut_of(board, (ex["m"] as ItemInstance).uid).get("cut", 0)), 4, "减的是中列那件")
 	var side: ItemInstance = board.remove((ex["r"] as ItemInstance).uid)
 	t.eq(_net(board), 8, "拿走右边：两侧不再都有货，恢复 3 + 5")
 	board.place(side, Vector2i(2, 1))
-	t.eq(_net(board), 9, "放回右列下排：两侧仍 3 对 3，又减 2")
+	t.eq(_net(board), 7, "放回右列下排：两侧仍 3 对 3，又减 4")
 	var heavy := board.remove(side.uid)
 	heavy.state[ItemInstance.WEIGHT_ADD_KEY] = 1
 	board.place(heavy, Vector2i(2, 0))
@@ -75,12 +75,12 @@ static func run_rack_example(t: TestCase) -> void:
 	var pr: ItemInstance = pb.remove((purple["r"] as ItemInstance).uid)
 	pr.state[ItemInstance.WEIGHT_ADD_KEY] = 1
 	pb.place(pr, Vector2i(2, 0))
-	t.eq(_net(pb), 12 - 3, "紫架：相差 1 也算，中件减 3")
+	t.eq(_net(pb), 12 - 5, "紫架：相差 1 也算，中件重 5，减 6 减到 0")
 	var gold := _example(db, &"cargo_rack_master")
 	var gb: GridInventory = gold["board"]
 	_put(gb, db, &"copper_ore", Vector2i(1, 1))
 	t.eq(ItemWeight.total(gb), 14, "金架中列再放一件：减重前 14")
-	t.eq(_net(gb), 14 - 2 - 2, "金架：中列两件各减 2")
+	t.eq(_net(gb), 14 - 5 - 3, "金架：中列两件各减 5，最低 0")
 
 
 static func run_strap_no_stack(t: TestCase) -> void:
@@ -91,9 +91,9 @@ static func run_strap_no_stack(t: TestCase) -> void:
 	var strap := _put(board, db, &"slip_strap", Vector2i(0, 1), 1)     # 横放在下排左、中：贴着左件和中件
 	t.check(strap != null, "肩带横放进架子下排")
 	t.eq(ItemWeight.of(strap.def), 0, "器具本身不算重（同包）")
-	t.eq(_net(board), 8, "中件已被架子减 2，蓝肩带的 1 不叠，改贴左件另减 1：11 → 8")
+	t.eq(_net(board), 6, "中件已被架子减 4，蓝肩带的 1 不叠，改贴左件另减 1：11 → 6")
 	var cuts := HaulRelief.cuts(board)
-	t.eq(int((cuts.get((ex["m"] as ItemInstance).uid, {}) as Dictionary).get("cut", 0)), 2, "中件只算架子的 2")
+	t.eq(int((cuts.get((ex["m"] as ItemInstance).uid, {}) as Dictionary).get("cut", 0)), 4, "中件只算架子的 4")
 	t.eq(int((cuts.get((ex["l"] as ItemInstance).uid, {}) as Dictionary).get("cut", 0)), 1, "左件肩带减 1")
 	var bag := GridInventory.new(Vector2i(4, 4), 1, true)
 	_put(bag, db, &"bag_leather", Vector2i(0, 0))
@@ -130,9 +130,9 @@ static func run_tooltip(t: TestCase) -> void:
 		if it.def.id == &"cargo_rack":
 			rack = it
 	var rack_lines := ItemTooltip.haul_lines(rack, board)
-	t.check(rack_lines.size() == 2 and rack_lines[0].contains("中列") and rack_lines[1].contains("减重 2"), "架子：规则 + 现在减重 2（%s）" % [rack_lines])
+	t.check(rack_lines.size() == 2 and rack_lines[0].contains("中列") and rack_lines[1].contains("减重 4"), "架子：规则 + 现在减重 4（%s）" % [rack_lines])
 	var mid_lines := ItemTooltip.haul_lines(ex["m"], board)
-	t.check(mid_lines.size() == 1 and mid_lines[0].contains("运输架：减重 2"), "中件：运输架减了 2（%s）" % [mid_lines])
+	t.check(mid_lines.size() == 1 and mid_lines[0].contains("运输架：减重 4"), "中件：运输架减了 4（%s）" % [mid_lines])
 	t.eq(ItemTooltip.haul_lines(ex["l"], board), [] as Array[String], "左件没被减：不写")
 	t.eq(ItemTooltip.haul_lines(ItemInstance.create(db.get_def(&"return_pack")), null), [UiText.t("tip.haul_return")] as Array[String], "折返包：一句规则")
 
@@ -167,7 +167,7 @@ static func run_run_weight(t: TestCase) -> void:
 	_put(s.board, db, &"copper_ore", Vector2i(2, 0))
 	t.check(l != null, "摆进局内棋盘")
 	var w := s.carry_weight()
-	t.eq(ItemWeight.total(s.board) - w, 2, "读数减 2")
+	t.eq(ItemWeight.total(s.board) - w, 4, "读数减 4")
 	s.board.remove(l.uid)
 	t.eq(ItemWeight.total(s.board) - s.carry_weight(), 0, "丢掉一侧：立刻恢复")
 	s.board.place(l, Vector2i(0, 0))

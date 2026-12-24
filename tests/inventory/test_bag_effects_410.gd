@@ -119,7 +119,7 @@ static func run_studded_satchel(t: TestCase) -> void:
 
 
 static func run_give_mult(t: TestCase) -> void:
-	t.begin("410 · ④ 箭囊里的箭给弓的伤害 +50%、工具卷里的晶石和配件给出去的加成 +30%；包外 ×1")
+	t.begin("410 · ④ 箭囊里的箭给弓的伤害 +50%、工具卷里的晶石和配件给出去的加成 +50%；包外 ×1")
 	var db := _db()
 	var board := _board()
 	_put(board, db, &"quiver", Vector2i(0, 0))
@@ -129,12 +129,12 @@ static func run_give_mult(t: TestCase) -> void:
 	var loose := _put(board, db, &"arrows", Vector2i(5, 0))
 	t.check(board.has_item(gear.uid), "齿轮臂摆进工具卷")
 	t.eq(BattleCompiler.give_mult_of(board, arrows.uid), 1.5, "箭囊里的箭 ×1.5")
-	t.eq(BattleCompiler.give_mult_of(board, gear.uid), 1.3, "工具卷里的齿轮臂 ×1.3")
+	t.eq(BattleCompiler.give_mult_of(board, gear.uid), 1.5, "工具卷里的齿轮臂 ×1.5")
 	t.eq(BattleCompiler.give_mult_of(board, loose.uid), 1.0, "包外 ×1")
 	var entry := BattleCompiler.loaded_entry_of(arrows.def, arrows.uid, BattleCompiler.give_mult_of(board, arrows.uid))
 	t.eq(int(entry["damage"]), StatMath.from_float(9.0), "木箭：+6 → +9")
-	var m := BattleCompiler.scaled_mod(gear.def.adjacency.grant_mods[0], 1.3)
-	t.eq(m.amount, 13.0, "齿轮臂给邻居的出手快 10% → 13%")
+	var m := BattleCompiler.scaled_mod(gear.def.adjacency.grant_mods[0], 1.5)
+	t.eq(m.amount, 15.0, "齿轮臂给邻居的出手快 10% → 15%")
 
 
 static func run_hunting_bag(t: TestCase) -> void:
@@ -154,7 +154,7 @@ static func run_tooltip(t: TestCase) -> void:
 		"belt_potion": "　包里的药剂：每场多用 1 次",
 		"studded_satchel": "　包里的防具和盾：护甲 +25%，格挡 +2",
 		"quiver": "　包里的弹药：给别的道具的加成 +50%",
-		"tool_roll": "　包里的晶石和零件：给别的道具的加成 +30%",
+		"tool_roll": "　包里的晶石和零件：给别的道具的加成 +50%",
 		"hunting_bag": "",
 	}
 	for id in want:

@@ -17,7 +17,7 @@
   "is_bag": true,
   "haul": {
     "kind": "rack",
-    "cut": 3,
+    "cut": 6,
     "tolerance": 1
   }
 }

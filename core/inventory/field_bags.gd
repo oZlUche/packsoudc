@@ -17,7 +17,7 @@ const MAP_TIERS := {2: {"steps": 3, "uses": 1, "free": 2}, 3: {"steps": 3, "uses
 ## `more` = 多给几个别的选择；`herbs` = 草药也收
 const PRAYER_TIERS := {2: {"steps": 4, "uses": 1, "more": 1, "herbs": false}, 3: {"steps": 3, "uses": 1, "more": 1, "herbs": true}, 4: {"steps": 2, "uses": 1, "more": 2, "herbs": true}}
 ## `free` = 中列至少空几格
-const TWIN_TIERS := {2: {"steps": 0, "uses": 1, "free": 2, "pct": 8, "cap": 12}, 3: {"steps": 0, "uses": 1, "free": 1, "pct": 10, "cap": 18}, 4: {"steps": 0, "uses": 1, "free": 1, "pct": 12, "cap": 24}}
+const TWIN_TIERS := {2: {"steps": 0, "uses": 1, "free": 2, "pct": 20, "cap": 40}, 3: {"steps": 0, "uses": 1, "free": 1, "pct": 25, "cap": 80}, 4: {"steps": 0, "uses": 1, "free": 1, "pct": 30, "cap": 160}}
 const TIERS := {LAB: LAB_TIERS, MAP: MAP_TIERS, PRAYER: PRAYER_TIERS, TWIN: TWIN_TIERS}
 
 const ELEMENTS: Array[String] = ["fire", "ice", "lightning"]
