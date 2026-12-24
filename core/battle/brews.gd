@@ -31,6 +31,7 @@ static func compile_into(spec: CombatantSpec) -> void:
 		if seen.has(kind):
 			item.rules = [] as Array[AbilityRule]
 			item.attached.clear()
+			item.stats.erase(BattleStats.MAX_HP)     # BREW-02：菌子酒的生命上限也只算一瓶
 		seen[kind] = true
 
 

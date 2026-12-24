@@ -1,61 +1,82 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_c0432"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_pvsjj"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_k33f0"]
-[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_e7q6x"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_n4nh8"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_8nek5"]
-[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="7_mrthm"]
-[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="8_xax7v"]
-[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="9_3q2sx"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="10_1fcq0"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_b03qd"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_fl71l"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_b73bc"]
-[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="14_d5055"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="15_jcbvq"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="16_8cjbx"]
-[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="17_70l52"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_e7q6x"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_n4nh8"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_8nek5"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_mrthm"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_xax7v"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_3q2sx"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="7_1fcq0"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="8_b03qd"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="9_fl71l"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="10_b73bc"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="11_d5055"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="12_jcbvq"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="13_8cjbx"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_70l52"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="15_vx6io"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="16_7glr6"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="17_5vdqi"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="18_m3yyc"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="19_i33xa"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="20_842ro"]
 
-[sub_resource type="Resource" id="Resource_vx6io"]
-script = ExtResource("4_e7q6x")
+[sub_resource type="Resource" id="Resource_gcfhh"]
+script = ExtResource("4_mrthm")
 metadata/part_ref = &"always"
 
-[sub_resource type="Resource" id="Resource_7glr6"]
-script = ExtResource("8_xax7v")
+[sub_resource type="Resource" id="Resource_5ntps"]
+script = ExtResource("8_b03qd")
 id = &"mead_balm"
 display_name = "蜂蜜滋养"
 display_names = {
 "en": "Honey Balm"
 }
 stackable = false
-heal_boost = 25
+heal_boost = 40
 
-[sub_resource type="Resource" id="Resource_5vdqi"]
-script = ExtResource("9_3q2sx")
+[sub_resource type="Resource" id="Resource_glsxy"]
+script = ExtResource("9_fl71l")
 target = 1
-buff = SubResource("Resource_7glr6")
+buff = SubResource("Resource_5ntps")
 
-[sub_resource type="Resource" id="Resource_m3yyc"]
-script = ExtResource("10_1fcq0")
+[sub_resource type="Resource" id="Resource_44l4k"]
+script = ExtResource("10_b73bc")
 metadata/part_ref = &"on_battle_start"
 
-[sub_resource type="Resource" id="Resource_i33xa"]
-script = ExtResource("3_k33f0")
-trigger = SubResource("Resource_m3yyc")
-cadence = SubResource("Resource_vx6io")
-effects = Array[ExtResource("6_8nek5")]([SubResource("Resource_5vdqi")])
+[sub_resource type="Resource" id="Resource_op0oi"]
+script = ExtResource("3_8nek5")
+trigger = SubResource("Resource_44l4k")
+cadence = SubResource("Resource_gcfhh")
+effects = Array[ExtResource("6_3q2sx")]([SubResource("Resource_glsxy")])
 
-[sub_resource type="Resource" id="Resource_842ro"]
-script = ExtResource("11_b03qd")
-rules = Array[ExtResource("3_k33f0")]([SubResource("Resource_i33xa")])
+[sub_resource type="Resource" id="Resource_766ge"]
+script = ExtResource("11_d5055")
+seconds = 5.0
 
-[sub_resource type="Resource" id="Resource_gcfhh"]
-script = ExtResource("16_8cjbx")
+[sub_resource type="Resource" id="Resource_s3wkb"]
+script = ExtResource("12_jcbvq")
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_elswk"]
+script = ExtResource("13_8cjbx")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ppw14"]
+script = ExtResource("3_8nek5")
+trigger = SubResource("Resource_elswk")
+cadence = SubResource("Resource_766ge")
+effects = Array[ExtResource("6_3q2sx")]([SubResource("Resource_s3wkb")])
+
+[sub_resource type="Resource" id="Resource_jawov"]
+script = ExtResource("14_70l52")
+rules = Array[ExtResource("3_8nek5")]([SubResource("Resource_op0oi"), SubResource("Resource_ppw14")])
+
+[sub_resource type="Resource" id="Resource_xriyt"]
+script = ExtResource("19_i33xa")
 
 [resource]
-script = ExtResource("15_jcbvq")
+script = ExtResource("18_m3yyc")
 id = &"honey_mead"
 display_name = "蜂蜜酒"
 display_names = {
@@ -64,9 +85,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_gcfhh")
+shape = SubResource("Resource_xriyt")
 rarity = 2
 value = 8
 tags = Array[StringName]([&"remedy", &"crafted", &"no_random_source", &"brew"])
 material = "clay"
-combat = SubResource("Resource_842ro")
+combat = SubResource("Resource_jawov")

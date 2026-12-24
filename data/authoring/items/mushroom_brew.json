@@ -31,16 +31,26 @@
         },
         "cadence": "@always",
         "costs": [
-          "@uses_1"
+          {
+            "type": "uses",
+            "max_uses": 2
+          }
         ],
         "effects": [
           {
             "type": "remove_status",
             "buff_id": "poison",
             "stacks": 0
+          },
+          {
+            "type": "change_resource",
+            "amount": 20.0
           }
         ]
       }
-    ]
+    ],
+    "base_stats": {
+      "max_hp": 36
+    }
   }
 }

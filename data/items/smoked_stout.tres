@@ -25,9 +25,9 @@ metadata/part_ref = &"always"
 
 [sub_resource type="Resource" id="Resource_kg22r"]
 script = ExtResource("7_18ibg")
-amount = 40.0
+amount = 60.0
 
-[sub_resource type="Resource" id="Resource_sum3r"]
+[sub_resource type="Resource" id="Resource_esyur"]
 script = ExtResource("2_547ic")
 stat = &"haste"
 mode = 1
@@ -43,7 +43,7 @@ display_names = {
 is_debuff = true
 stackable = false
 duration_sec = 5.0
-mods = Array[ExtResource("2_547ic")]([SubResource("Resource_sum3r")])
+mods = Array[ExtResource("2_547ic")]([SubResource("Resource_esyur")])
 
 [sub_resource type="Resource" id="Resource_hwa8j"]
 script = ExtResource("10_d36nh")

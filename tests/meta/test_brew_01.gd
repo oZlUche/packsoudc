@@ -224,7 +224,7 @@ static func _stacks(r: BattleResult, name: StringName, side: int, buff: StringNa
 
 
 static func run_effects(t: TestCase) -> void:
-	t.begin("BREW-01 · 七种喝下去各有各的用处，陈酿多四成")
+	t.begin("BREW-01、BREW-02 · 七种喝下去各有各的用处，陈酿多四成")
 	var db := U1._db()
 	var swings := func(id: StringName) -> int:
 		var rows := [[&"greatsword", Vector2i(0, 0)]]
@@ -233,13 +233,18 @@ static func run_effects(t: TestCase) -> void:
 		var me := H._kit(db, rows, 100000.0, 12.0, 0.0)
 		return H._fires(U1._fight(me, U1._dummy(), 14.0), me, &"greatsword").size()
 	t.check(swings.call(O) < swings.call(&"berry_wine"), "浆果酒：耐力多了，多挥几下（%d → %d）" % [swings.call(O), swings.call(&"berry_wine")])
-	for row: Array in [["wine_warmth", 2.0], ["aged_wine_warmth", 2.8]]:
+	for row: Array in [["wine_warmth", 3.0, 12.0], ["aged_wine_warmth", 4.2, 17.0]]:
 		var b := ReactionResolver.mark_buff(StringName(row[0]))
-		t.eq([b.duration_sec, b.mods[0].stat, b.mods[0].amount], [12.0, &"regen_stamina", row[1]], "%s" % row[0])
-	for row: Array in [[&"mushroom_brew", 1], [&"aged_mushroom_brew", 2]]:
-		var r := U1._fight(H._kit(db, [[row[0], Vector2i(0, 0)]]), H._kit(db, [[&"poisoned_knife", Vector2i(0, 0)]]), 20.0)
+		t.eq([b.duration_sec, b.mods[0].stat, b.mods[0].amount, b.mods[1].stat, b.mods[1].amount], [15.0, &"regen_stamina", row[1], &"haste", row[2]], "%s" % row[0])
+	for row: Array in [[&"mushroom_brew", 2, 36.0, 20.0], [&"aged_mushroom_brew", 3, 50.0, 28.0]]:
+		var me := H._kit(db, [[row[0], Vector2i(0, 0)]], 500.0)
+		t.eq(StatMath.to_float(me.max_hp), 500.0 + float(row[2]), "%s：生命上限" % row[0])
+		var both := H._kit(db, [[&"mushroom_brew", Vector2i(0, 0)], [&"aged_mushroom_brew", Vector2i(1, 0)]], 500.0)
+		t.check(StatMath.to_float(both.max_hp) in [536.0, 550.0], "带两瓶只算一瓶的上限（%s）" % StatMath.to_float(both.max_hp))
+		t.eq(db.get_def(row[0]).combat.rules[0].effects[1].amount, row[3], "挡一次回多少")
+		var r := U1._fight(me, H._kit(db, [[&"poisoned_knife", Vector2i(0, 0)]]), 20.0)
 		var took := _stacks(r, BattleEvent.STATUS_UNSTACKED, 0, &"poison").filter(func(e: BattleEvent) -> bool: return String(e.payload.get("reason", "")) == "removed")
-		t.eq(took.size(), row[1], "%s：挡掉 %d 次毒" % row)
+		t.eq(took.size(), row[1], "%s：挡掉 %d 次毒" % row.slice(0, 2))
 		t.eq(took[0].get_int(&"stacks"), 0, "一层不剩")
 	var healed := func(ids: Array) -> float:
 		var rows := [[&"salve", Vector2i(0, 0)]]
@@ -252,10 +257,14 @@ static func run_effects(t: TestCase) -> void:
 				sum += e.get_int(&"delta")
 		return StatMath.to_float(sum)
 	var plain: float = healed.call([])
-	t.check(plain > 0.0 and is_equal_approx(healed.call([&"honey_mead"]), plain * 1.25), "蜂蜜酒：伤药 %s 多四分之一（%s）" % [plain, healed.call([&"honey_mead"])])
-	t.check(absf(healed.call([&"aged_honey_mead"]) - plain * 1.35) < 0.01, "陈酿多 35%")
+	for row: Array in [[&"honey_mead", 6.0, 40], [&"aged_honey_mead", 8.0, 56]]:
+		var d := db.get_def(row[0])
+		var b := ReactionResolver.mark_buff(StringName(String(row[0]).replace("honey_mead", "mead_balm")))
+		t.eq([d.combat.rules[1].effects[0].amount, b.heal_boost], [row[1], row[2]], "%s 的数" % row[0])
+		var drip := healed.call([row[0]]) as float
+		t.check(drip > plain * (1.0 + int(row[2]) / 100.0), "%s：伤药多了，自己还慢慢回（%s → %s）" % [row[0], plain, drip])
 	t.check(is_equal_approx(healed.call([&"sour_failure"]), plain + 10.0) and is_equal_approx(healed.call([&"aged_sour_failure"]), plain + 14.0), "酸酒回 10、陈的 14")
-	for row: Array in [[&"smoked_stout", 40.0], [&"aged_smoked_stout", 56.0]]:
+	for row: Array in [[&"smoked_stout", 60.0], [&"aged_smoked_stout", 84.0]]:
 		var me := H._kit(db, [[&"shortsword", Vector2i(0, 0)], [row[0], Vector2i(7, 5)]])
 		var bare := H._kit(db, [[&"shortsword", Vector2i(0, 0)]])
 		var r := U1._fight(me, U1._dummy(), 10.0)
@@ -266,15 +275,20 @@ static func run_effects(t: TestCase) -> void:
 		t.check(float(slow[1]) > float(fast[1]), "头几下慢（%s / %s）" % [slow[1], fast[1]])
 		var late := func(a: Array) -> float: return float(a[-1]) - float(a[-2])
 		t.check(absf(late.call(slow) - late.call(fast)) < 0.01, "五秒以后一样快")
-	for row: Array in [[&"herb_bitters", 6.0], [&"aged_herb_bitters", 4.3]]:
+	for row: Array in [[&"herb_bitters", 2.8, 3], [&"aged_herb_bitters", 2.8, 4]]:
 		var r := U1._fight(H._kit(db, [[row[0], Vector2i(0, 0)]]), H._kit(db, [[&"poisoned_knife", Vector2i(0, 0)]]), 20.0)
 		var took := _stacks(r, BattleEvent.STATUS_UNSTACKED, 0, &"poison").filter(func(e: BattleEvent) -> bool: return String(e.payload.get("reason", "")) == "removed")
-		t.check(took.size() >= 2 and took.all(func(e: BattleEvent) -> bool: return e.get_int(&"delta") == -1), "%s：一次一层" % row[0])
+		t.check(took.size() >= 2 and took.all(func(e: BattleEvent) -> bool: return e.get_int(&"delta") == -row[2] or (e.get_int(&"delta") < 0 and e.get_int(&"stacks") == 0)), "%s：一次最多 %d 层" % [row[0], row[2]])
 		t.check(absf(H._sec(took[1].time) - H._sec(took[0].time) - float(row[1])) < 0.05, "隔 %s 秒" % row[1])
-	for row: Array in [[&"frost_cider", 6], [&"aged_frost_cider", 8]]:
-		var r := U1._fight(H._kit(db, [[row[0], Vector2i(0, 0)]], 200.0), H._kit(db, [[&"shortsword", Vector2i(0, 0)]]), 60.0)
+		var heals := func(res: BattleResult) -> Array: return U1._effect(res, "change_resource").filter(func(e: BattleEvent) -> bool: return e.side == 0 and e.get_name(&"key") == BattleStats.RES_HP).map(func(e: BattleEvent) -> float: return StatMath.to_float(e.get_int(&"amount")))
+		var sick: Array = heals.call(U1._fight(H._kit(db, [[row[0], Vector2i(0, 0)]]), H._kit(db, [[&"poisoned_knife", Vector2i(0, 0)]]), 9.0))
+		var well: Array = heals.call(U1._fight(H._kit(db, [[row[0], Vector2i(0, 0)]]), H._kit(db, [[&"shortsword", Vector2i(0, 0)]]), 9.0))
+		t.check(sick.size() >= 3 and sick.all(func(v: float) -> bool: return v == 10.0), "有减益：去一层回 10（%s）" % [sick])
+		t.check(well.size() >= 3 and well.all(func(v: float) -> bool: return v == 5.0), "没有减益：回 5（%s）" % [well])
+	for row: Array in [[&"frost_cider", 4], [&"aged_frost_cider", 5]]:
+		var r := U1._fight(H._kit(db, [[row[0], Vector2i(0, 0)]]), U1._dummy(), 40.0)
 		var cold := _stacks(r, BattleEvent.STATUS_STACKED, 1, &"chill")
-		t.eq([cold.size(), cold[0].get_int(&"stacks")], [1, row[1]], "%s：过半一次" % row[0])
+		t.eq(cold.map(func(e: BattleEvent) -> Array: return [H._sec(e.time), e.get_int(&"delta")]), [[5.0, row[1]], [10.0, row[1]], [15.0, row[1]], [20.0, row[1]]], "%s：每五秒一次，共四次" % row[0])
 
 
 static func run_drunk(t: TestCase) -> void:

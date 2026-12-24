@@ -22,10 +22,16 @@
 script = ExtResource("4_3bkft")
 metadata/part_ref = &"always"
 
-[sub_resource type="Resource" id="Resource_hco2g"]
+[sub_resource type="Resource" id="Resource_j3qfj"]
 script = ExtResource("2_i3wbc")
 stat = &"regen_stamina"
-amount = 2.8
+amount = 4.2
+
+[sub_resource type="Resource" id="Resource_dwe5l"]
+script = ExtResource("2_i3wbc")
+stat = &"haste"
+mode = 1
+amount = 17.0
 
 [sub_resource type="Resource" id="Resource_b4sq2"]
 script = ExtResource("8_63yub")
@@ -35,8 +41,8 @@ display_names = {
 "en": "Aged Wine Warmth"
 }
 stackable = false
-duration_sec = 12.0
-mods = Array[ExtResource("2_i3wbc")]([SubResource("Resource_hco2g")])
+duration_sec = 15.0
+mods = Array[ExtResource("2_i3wbc")]([SubResource("Resource_j3qfj"), SubResource("Resource_dwe5l")])
 
 [sub_resource type="Resource" id="Resource_is2jx"]
 script = ExtResource("9_lv62t")
