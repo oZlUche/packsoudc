@@ -86,6 +86,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"envoy_seal_paste"])
 stages = Array[ExtResource("2_3acvl")]([SubResource("Resource_cm7tg")])
+funds = 15
 quote = "第三位证人说得太顺了。去那地方站一站，看他漏了什么。"
 quotes = {
 "en": "The third witness tells it too smoothly. Go and stand there. See what he left out."

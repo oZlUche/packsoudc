@@ -1,7 +1,7 @@
 ## FACTION-03（docs/plans/2026-12-15-faction-rewards.md 第一节）：后勤部队 50、75、100 声望的三项。
 ##
 ## - 拼单（50，`share_order`）：每次有效回营后，可给一笔普通打造省一成工钱，最多 30 金；玩家自己点开才用。
-## - 整车配载（100，`full_load`）：同一次机会用在大件上改成省两成，最多 60 金（大件 = 未旋转占格至少 4 格）。
+## - 整车配载（100，`full_load`）：同一次机会用在大件上改成省两成，最多 60 金（大件 = 未旋转占格至少 3 格）。
 ## - 回程车（75，`return_cart`）：把一张后勤纸条原地改成运输单，带出指定一类材料 2 件，不上交；声望、期限照原条，每轮告示一次。
 ##
 ## 状态都在 [member CommissionBook.perks]（没动过就是空的，不写进存档）。机会只按「回营几次」记，用掉的那次回营不再有，也攒不下来
@@ -16,10 +16,10 @@ const SHARE_PCT := 10
 const SHARE_MAX := 30
 const FULL_PCT := 20
 const FULL_MAX := 60
-const BIG_CELLS := 4
+const BIG_CELLS := 3
 const CART_COUNT := 2
-## 运输单一件给几金（和后勤的交货单一样）；不超过原条的酬金
-const CART_UNIT := 8
+## 运输单一件给几金（东西不上交，比交货单少一点）；不超过原条的酬金
+const CART_UNIT := 10
 ## 原条不是交货单时，运哪一类
 const CART_KINDS: Array[String] = ["metal", "wood"]
 const CART_NAME := {"zh": "回程车", "en": "Return Cart"}

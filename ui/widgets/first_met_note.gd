@@ -97,7 +97,7 @@ static func board_things(p_flow: GameFlow, board: GridInventory, view: Inventory
 			out.append([CodexMet.STAR, item_rect.bind(view, bag.uid)])
 			break
 	var run := p_flow.run
-	if run != null and run.board == board and not RoleRun.of(run).knows_stars() and StarHint.learned(run):     # STAR-READ-01：碰巧摆成的头一回
+	if run != null and run.board == board and not StarColumns.reads(run) and StarHint.learned(run):     # STAR-READ-01：碰巧摆成的头一回
 		for hit in StarHint.formed(run):
 			out.push_front([StarHint.FORMED, item_rect.bind(view, int(hit["uids"][0]))])
 	if p_flow.meta.stack_level > 0 and not board.stack_shut and board.items().size() > 1:
@@ -127,13 +127,10 @@ func _init() -> void:
 	name = "FirstMetNote"
 	theme_type_variation = UiTheme.PANEL_PARCHMENT
 	visible = false
-	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 26, 8, 26, 8)
+	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 14, 6, 14, 6)
 
 
 func _process(_delta: float) -> void:
-	if NoticeLayer.current() != null and NoticeLayer.current().busy():     # NOTICE-01：同时只说一件，让告示先说完
-		hide()
-		return
 	if id == &"":
 		_waited += 1
 		if _waited > 1 and speak():
@@ -175,7 +172,7 @@ func speak() -> bool:
 func place() -> void:
 	var at: Rect2 = _target.call() if _target.is_valid() else Rect2()
 	visible = at.has_area()
-	if not at.has_area() or at == _at:
+	if not visible or at == _at:
 		return
 	_at = at
 	var keep: Array[Rect2] = [at]

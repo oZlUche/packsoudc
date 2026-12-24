@@ -35,7 +35,7 @@ shape = SubResource("Resource_ikh4u")
 tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
 material = "flesh"
 combat = SubResource("Resource_py60y")
-eat_steps = 10
+eat_steps = 5
 eat_axes = {
 "regen_hp": 2
 }

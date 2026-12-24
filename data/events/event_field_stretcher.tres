@@ -13,7 +13,6 @@
 
 [sub_resource type="Resource" id="Resource_eaupi"]
 script = ExtResource("3_q5fp0")
-actions = 2
 
 [sub_resource type="Resource" id="Resource_hruvq"]
 script = ExtResource("4_l7815")
@@ -39,7 +38,7 @@ outcomes = Array[ExtResource("2_30ml4")]([SubResource("Resource_eaupi"), SubReso
 
 [sub_resource type="Resource" id="Resource_m6ytd"]
 script = ExtResource("8_epkku")
-amount = -15
+amount = -10
 
 [sub_resource type="Resource" id="Resource_2s0yq"]
 script = ExtResource("4_l7815")
@@ -56,7 +55,6 @@ script = ExtResource("7_rfe3y")
 
 [sub_resource type="Resource" id="Resource_m2dvl"]
 script = ExtResource("9_lv5do")
-amount = 15
 
 [sub_resource type="Resource" id="Resource_mouje"]
 script = ExtResource("1_n1tug")

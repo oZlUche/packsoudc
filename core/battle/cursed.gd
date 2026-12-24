@@ -4,7 +4,7 @@
 ## - 饿匣子：打完一场吃一件挨着的（[method meal]）；吃过几件给全部武器加伤，记在一局里（[CursedRun]）
 ## - 走来走去的戒指：每走一步挪一格（[CursedRun]）；急速写在它自己的邻接里
 ## - 沉甸甸的心：重量跟着等级走（[method extra_weight]），护甲跟着自身重量走
-## - 倒着点的灯：上方整列空着才亮，空几格回几份（[method open_above]）
+## - 倒着点的灯：指着的一整条（没转时朝上）空着才亮，空几格回几份（[method open_above]）
 ## - 最后一页：背包空格不多才算数，一局救一次（[method save]）
 ##
 ## 这里管摆法、编译、战斗和说明；什么时候吃、挪、救过没有、从哪来，在 [CursedRun]
@@ -48,7 +48,7 @@ static func near(board: GridInventory, inst: ItemInstance) -> Array[int]:
 	return out
 
 
-## 摆在这儿不起作用的：挨着武器的剑、上方没空出来的灯。编译时当它们不在场
+## 摆在这儿不起作用的：挨着武器的剑、指着的那条没空出来的灯。编译时当它们不在场
 static func quiet(board: GridInventory, inst: ItemInstance) -> bool:
 	if board == null or inst == null or inst.def == null or not board.has_item(inst.uid):
 		return false
@@ -69,16 +69,18 @@ static func rival(board: GridInventory, blade: ItemInstance) -> ItemInstance:
 	return null
 
 
-## 灯上方空着几格（只数能放东西的格）。占着的每一列，从灯到棋盘上沿有一件东西就是 0
+## 灯指着的那条空着几格（只数能放东西的格）。从灯到棋盘边有一件东西就是 0
 static func open_above(board: GridInventory, lamp: ItemInstance) -> int:
 	var n := 0
-	for start in ClearAbove.cells_above(lamp):
-		for y in range(start.y, -1, -1):
-			var at := Vector2i(start.x, y)
+	var step := ItemSide.way(lamp.def, lamp.rotation)
+	for start in ItemSide.of(lamp):
+		var at := start
+		while board.in_bounds(at):
 			if board.cell_uid(at) != GridInventory.EMPTY_UID:
 				return 0
 			if board.is_covered(at):
 				n += 1
+			at += step
 	return n
 
 

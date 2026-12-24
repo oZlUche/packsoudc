@@ -13,7 +13,7 @@
     "111"
   ],
   "rarity": 3,
-  "weight": 12,
+  "weight": 9,
   "tags": [
     "weapon",
     "melee",
@@ -25,7 +25,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "damage": 32
+      "damage": 41
     },
     "rules": [
       {

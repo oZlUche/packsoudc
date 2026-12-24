@@ -34,6 +34,7 @@ func _go() -> void:
 	var f: GameFlow = game.flow
 	UiText.lang = _lang
 	S.pass_tutorials(f)
+	f.meta.pace = {}     # 老存档：接着走早就露面了
 	for ch: ChapterDef in f.chapters:
 		f.meta.grant_unlock(StringName("main:" + String(ch.id)))
 	var rs := f.begin(f.chapter_of(&"free_mode"), null, 5, [] as Array[int], null, [], null, &"small")

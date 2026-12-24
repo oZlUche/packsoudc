@@ -21,7 +21,7 @@
         {
           "type": "give_pool_item",
           "pool": "food_supply",
-          "count": 3
+          "count": 4
         },
         {
           "type": "say",
@@ -40,13 +40,14 @@
       "outcomes": [
         {
           "type": "give_pool_item",
-          "pool": "wrapping_material"
+          "pool": "wrapping_material",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "你收起还能使用的{reward_name}，留下没有拆开的内包。",
+          "text": "你收起还能使用的{reward_names}，留下没有拆开的内包。",
           "texts": {
-            "en": "You keep the {reward_name} that's still usable and leave the inner pack unopened."
+            "en": "You keep the {reward_names} that's still usable and leave the inner pack unopened."
           }
         }
       ]
@@ -68,7 +69,7 @@
           "type": "give_pool_item",
           "pool": "wrapping_material",
           "key": "oilcloth",
-          "count": 2
+          "count": 4
         },
         {
           "type": "say",

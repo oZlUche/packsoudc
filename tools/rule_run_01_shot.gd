@@ -30,6 +30,7 @@ func _go() -> void:
 	UiText.lang = _lang
 	S.pass_tutorials(f)
 	f.meta.core_clears.append(&"free_mode")
+	f.meta.pace = {}     # 老存档：规矩早就露面了
 	f.to_main_menu()
 	f.new_run()
 	UiText.lang = _lang

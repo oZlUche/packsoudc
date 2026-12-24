@@ -120,8 +120,8 @@ static func run_text(t: TestCase) -> void:
 	var en := Text.log_text(p)
 	var en_box := Run.preview_line(p)
 	UiText.lang = old
-	t.eq([zh, en], ["回复：额定 10，实回 3，本笔新生 3 层。接枝会让出 1 层。", "Regeneration: rated 10, restored 3, 3 Renewal stacks from it. Graft would give 1 away."], "战记一句")
-	t.eq([zh_box, en_box], ["按那一笔算：自留 2 层新生，1 层作为枯萎交给对手。", "For that heal: you keep 2 Renewal stacks and 1 go to the foe as Wither."], "选牌按那一笔算")
+	t.eq([zh, en], ["回复：额定 10，实回 3，本笔新生 3 层。接枝会让出 1 层。", "Regeneration: rated 10, restored 3, 3 Rebirth from it. Graft would give 1 away."], "战记一句")
+	t.eq([zh_box, en_box], ["按那一笔算：自留 2 层新生，1 层作为枯萎交给对手。", "For that heal: you keep 2 Rebirth and the foe gets 1 as Wither."], "选牌按那一笔算")
 	t.eq([Text.log_text({"effect": "x"}), Run.preview_line({}), Run.preview_line({"n": 1})], ["", "", ""], "别的战记、没有线索、只一层：都不写")
 
 

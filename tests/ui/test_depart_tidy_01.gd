@@ -42,7 +42,7 @@ static func frame_rows(t: TestCase, root: Window) -> void:
 	_press(setup, "rule_still_hands")
 	t.eq(_lit(setup), [&"night", &"sluice", &"rule"], "亮三个")
 	t.eq(setup.extra_lines().size(), 3, "摘要三行：%s" % setup._extra_note.text)
-	t.check(setup._extra_note.visible and setup._extra_note.text.contains("40"), "写着花多少")
+	t.check(setup._extra_note.visible and setup._extra_note.text.contains(str(Sluice.PRICE)), "写着花多少")
 	t.check(ex.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return not b.disabled), "没有灰的")
 	setup.choose_scale(&"small")
 	t.check(not ex.row_ids().has(&"night") and not setup.night_now(), "小型：夜里不列")

@@ -160,7 +160,7 @@ static func now_text(run: RunState, id: StringName) -> String:
 		var names: PackedStringArray = []
 		for letter in order:
 			names.append(StarColumns.element_name(letter))
-		var line := UiText.t("astro.god_row") % [UiText.t("astro.god_sep").join(names), god_name(run, order), LevelModule.of(run).card_text(ORDERS[order])]
+		var line := UiText.t("astro.god_row") % [UiText.t("astro.god_sep").join(names), god_name(run, order)]     # 神牌的效果停在牌名上看
 		if state.has(order):
 			line += UiText.t("astro.god_off") if run.star_core.disabled.has(order) else UiText.t("astro.god_wait") % state[order] if int(state[order]) > 0 else UiText.t("astro.god_on")
 		out.append(line)

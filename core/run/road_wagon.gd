@@ -21,7 +21,7 @@ const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 #region 投放
 ## 开局落位时掷一次；随机数自己一条，没掷中什么也不碰
 static func offer(run: RunState) -> Dictionary:
-	if not allowed or run.chapter == null or run.travel == null or run.chapter.profile != &"" or FieldRest.is_tutorial(run):
+	if not allowed or run.chapter == null or run.travel == null or run.chapter.profile != &"" or MapBusy.is_tutorial(run):
 		return {}
 	var cd := CountdownModule.of(run)
 	if cd == null or not cd.has_countdown():

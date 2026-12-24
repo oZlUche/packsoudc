@@ -102,21 +102,9 @@ static func is_flipped(def: ItemDef) -> bool:
 	return def != null and def.has_meta(KEY)
 
 
-## 编译完打折，生命只算它自己的（照来的加生命不算）；要在难度倍率之前调
-static func weaken(spec: CombatantSpec) -> void:
+## 生命只算它自己的（照来的加生命不算）；要在难度倍率之前调
+static func own_hp(spec: CombatantSpec) -> void:
 	spec.max_hp = spec.baseline.total_of(BattleStats.MAX_HP)
-	var k := StatMath.from_percent(IceFall.PCT)
-	for it: CompiledItem in spec.items:
-		for key: StringName in [BattleStats.DAMAGE, BattleStats.BLOCK, BattleStats.MAX_ARMOR]:
-			if it.stats != null and it.stats.has(key):
-				var v := it.stats.ensure(key)
-				v.base = StatMath.mul(v.base, k)
-				v.flat = StatMath.mul(v.flat, k)
-				if key == BattleStats.BLOCK:     # 305：格挡一律整数
-					v.base = roundi(StatMath.to_float(v.base)) * StatMath.ONE
-					v.flat = roundi(StatMath.to_float(v.flat)) * StatMath.ONE
-		for shot in it.loaded:
-			shot["damage"] = StatMath.mul(int(shot.get("damage", 0)), k)
 
 
 ## 冰面掉东西的先后：左边一列、右边一列轮着来，一列里有哪几件就掉哪几件。每一轮一组 uid

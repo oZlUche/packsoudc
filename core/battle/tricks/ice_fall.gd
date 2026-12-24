@@ -4,9 +4,7 @@
 class_name IceFall
 extends FoeTrick
 
-## 照来的伤害、格挡、护甲打几折（[method IceTwin.weaken]）
-const PCT := 60
-const EVERY := 5 * StatMath.ONE
+const EVERY := 10 * StatMath.ONE
 ## 比任何一场都长
 const FOREVER := 100000 * StatMath.ONE
 
@@ -42,7 +40,7 @@ func resolve(ctx: BattleContext, owner: CombatantRuntime) -> void:
 
 func describe(spec: CombatantSpec) -> String:
 	var now := UiText.t("trick.fall_now") % UiText.t("strip.list_sep").join(PackedStringArray(spec.trick_names)) if not spec.trick_names.is_empty() else ""
-	return UiText.t("trick.fall") % [PCT, StatMath.to_int(EVERY)] + now
+	return UiText.t("trick.fall") % StatMath.to_int(EVERY) + now
 
 
 func line(e: BattleEvent, item: Callable) -> String:

@@ -1,7 +1,7 @@
 ## MAP05-E：冰封渡口的慢燃木、雪绒、白鹿角、冠上霜、手炉。
 ## 慢燃木、雪绒是渡口特产；白鹿角、冠上霜打赢对应首领必得一件；手炉 = 铜锭 + 慢燃木，
-## 头顶（屏幕上方）放着能烧的东西才热：拿走立刻凉，放回又热；热着每 4 秒清自己 1 层【寒冷】。
-## 寒意要升级时自动烧掉头顶那件抵掉一次：一次一件、不花行动钟、预告和真走一致、报出烧了什么；上了锁的不烧
+## 指着的那格（没转时朝上）放着能烧的东西才热：拿走立刻凉，放回又热；热着每 4 秒清自己 1 层【寒冷】。
+## 寒意要升级时自动烧掉它指着的那件抵掉一次：一次一件、不花行动钟、预告和真走一致、报出烧了什么；上了锁的不烧
 extends RefCounted
 
 const GAME := "res://ui/game/game.tscn"
@@ -80,7 +80,7 @@ static func run_burnable(t: TestCase) -> void:
 
 
 static func run_hot(t: TestCase) -> void:
-	t.begin("MAP05-E · 手炉：头顶有燃料才热；拿走立刻凉，放回又热；不能烧的、摆在旁边的不算；转了朝向还是看屏幕上方")
+	t.begin("MAP05-E · 手炉：头顶有燃料才热；拿走立刻凉，放回又热；不能烧的、摆在旁边的不算；转了就看另一边")
 	var db := T110._db()
 	var board := GridInventory.new(Vector2i(4, 4), 1, false)
 	var warmer := ItemInstance.create(db.get_def(WARMER))
@@ -106,7 +106,10 @@ static func run_hot(t: TestCase) -> void:
 	board.place(warmer, Vector2i(1, 2), 1)
 	var down := ItemInstance.create(db.get_def(&"snow_down"))
 	board.place(down, Vector2i(2, 1), 0)
-	t.check(Fuel.hot(board, warmer), "横着放：两列里有一列头顶是燃料就热")
+	t.check(not Fuel.hot(board, warmer), "转一下朝右：上方的燃料不算")
+	board.remove(down.uid)
+	board.place(down, Vector2i(3, 2), 0)
+	t.check(Fuel.hot(board, warmer), "转一下朝右：右边是燃料就热")
 
 
 static func run_battle(t: TestCase) -> void:
@@ -123,7 +126,7 @@ static func run_battle(t: TestCase) -> void:
 
 
 static func run_auto_fuel(t: TestCase) -> void:
-	t.begin("MAP05-E · 自动添火：寒意要升级时烧掉手炉头顶一件，等级不升、不花行动钟；烧完就凉、照常升级；满级时抵掉扣体力；上了锁的不烧；存读后照样")
+	t.begin("MAP05-E · 自动添火：寒意要升级时烧掉手炉指着的一件，等级不升、不花行动钟；烧完就凉、照常升级；满级时抵掉扣体力；上了锁的不烧；存读后照样")
 	var c := Base._content()
 	var got := Bosses._start(t, c, 100)
 	if got.is_empty():
@@ -144,7 +147,7 @@ static func run_auto_fuel(t: TestCase) -> void:
 		return
 	var warmer := ItemInstance.create(r.items.get_def(WARMER))
 	var wood := ItemInstance.create(r.items.get_def(WOOD))
-	t.check(r.board.place(wood, spot, 1) and r.board.place(warmer, spot + Vector2i(0, 1), 1), "手炉横着，慢燃木横着压在头顶")
+	t.check(r.board.place(warmer, spot, 1) and r.board.place(wood, spot + Vector2i(2, 0), 0), "手炉转一下朝右，慢燃木竖在右边")
 	var next := -1
 	for id in r.travel.available_moves():
 		if NodeEvents.effective_type(r.map.get_node(id)) != &"rest":
@@ -180,7 +183,7 @@ static func run_auto_fuel(t: TestCase) -> void:
 	t.eq(m.level, 3, "没有燃料：照常升级")
 	t.eq(burned.size(), 1, "没有第二件可烧")
 	var down := ItemInstance.create(r.items.get_def(&"snow_down"))
-	r.board.place(down, spot, 0)
+	t.check(r.board.place(down, spot + Vector2i(2, 0), 0), "右边换成雪绒")
 	m.level = m.rule.max_level
 	m.steps = m.rule.steps_per_level - 1
 	var vit: int = r.vitality.current

@@ -259,7 +259,7 @@ func cost() -> int:
 
 ## 站在地图上，没有战斗、事件、搜刮等着
 func can_pull() -> bool:
-	return not paused and _run.phase == RunState.Phase.ON_MAP and not _run.is_over() and not FieldRest.busy(_run) and not _run.in_hideout()
+	return not paused and _run.phase == RunState.Phase.ON_MAP and not _run.is_over() and not MapBusy.busy(_run) and not _run.in_hideout()
 
 
 ## 拔之前写给玩家看的账，只算不动。reason 空 = 能拔：gone 没有根须 / busy 现在不行 / no_time 拔了倒计时就耗尽

@@ -175,6 +175,26 @@ static func estimate(state: RunState, extracted: bool = true) -> RunResult:
 	return r
 
 
+## 不进清单的：随身物、委托的东西、店家还没卖出来的
+static func _set_aside(state: RunState, inst: ItemInstance) -> bool:
+	return inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid)
+
+
+## 配发的本体，结算时回收
+static func _on_loan(state: RunState, inst: ItemInstance) -> bool:
+	return inst.is_issued() or state.issued_by_record(inst)
+
+
+## 背包里现在撤离真能带回营的，和 [method _count] 同一套规矩；借来的箱子不算，封在里面的东西算
+static func bringing(state: RunState) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for inst: ItemInstance in state.board.items():
+		if not _set_aside(state, inst) and not _on_loan(state, inst):
+			out.append(inst)
+		out.append_array(SpecialtyModule.redeem(state, inst))
+	return out
+
+
 static func _count(state: RunState, extracted: bool) -> RunResult:
 	var r := RunResult.new()
 	r.outcome = &"extracted" if extracted else &"defeated"
@@ -255,10 +275,10 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 			hidden[inst.uid] = true
 	var all_home := extracted and r.reason == SideAreaDef.HOME     # AREA-01：灯灭了，放在地上的也一起回营地
 	for inst: ItemInstance in actual:
-		if inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
+		if _set_aside(state, inst):
 			continue
 		var target := "lost"
-		if inst.is_issued() or state.issued_by_record(inst):
+		if _on_loan(state, inst):
 			target = TARGET_RECLAIMED     # QA-Entrust-Gift：配发的本体先回收（不入账、不变现、不当遗失），包里的东西各自结算
 		elif inst.def.bag_homing and not (extracted and (all_home or state.board.has_item(inst.uid))):
 			target = "homed"     # P06-2：旧背包丢在地上或战败，包体回包架

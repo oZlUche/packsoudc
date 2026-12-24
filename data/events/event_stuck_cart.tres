@@ -21,7 +21,7 @@ pool = &"metal_cargo"
 
 [sub_resource type="Resource" id="Resource_1n67g"]
 script = ExtResource("5_ibmyo")
-amount = 20
+amount = 45
 
 [sub_resource type="Resource" id="Resource_q8cm5"]
 script = ExtResource("6_56weo")
@@ -45,12 +45,13 @@ outcomes = Array[ExtResource("2_q35rn")]([SubResource("Resource_5l1ja"), SubReso
 [sub_resource type="Resource" id="Resource_ld45g"]
 script = ExtResource("4_r1db2")
 pool = &"light_salvage"
+count = 4
 
 [sub_resource type="Resource" id="Resource_txvb2"]
 script = ExtResource("6_56weo")
-text = "车主摆摆手，你收起了路边的{reward_name}。"
+text = "车主摆摆手，你收起了路边的{reward_names}。"
 texts = {
-"en": "The owner waves you on, and you pick up the {reward_name} by the road."
+"en": "The owner waves you on, and you pick up the {reward_names} by the road."
 }
 
 [sub_resource type="Resource" id="Resource_4fonu"]
@@ -68,7 +69,7 @@ actions = 2
 [sub_resource type="Resource" id="Resource_ar2jx"]
 script = ExtResource("4_r1db2")
 pool = &"workshop_supplies"
-count = 2
+count = 7
 
 [sub_resource type="Resource" id="Resource_hards"]
 script = ExtResource("6_56weo")

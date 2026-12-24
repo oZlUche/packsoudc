@@ -6,13 +6,14 @@
   },
   "category": "bag",
   "order": 8,
-  "text": "右下角的{b}腰带{/b}存放随身技能。在商店购买后直接放入腰带，不占背包，也不计负重。本局结束时，未用完的技能不会带回仓库。\n\n每个槽放一种技能，角上的数字表示剩余次数。槽满后不能再买新品种。双击消耗一次，无法使用时查看槽上的提示。\n\n在地图上用{b}急救包{/b}恢复体力，体力已满时不能用。战前用{b}烟雾弹{/b}可以避战，既不损失体力也没有战利品。核心战斗无法避开。",
+  "text": "右下角的{b}腰带{/b}存放随身技能。在商店购买后直接放入腰带，不占背包，也不计负重。本局结束时，未用完的技能不会带回仓库。\n\n每个槽放一种技能，角上的数字表示剩余次数。槽满后不能再买新品种。双击消耗一次，无法使用时查看槽上的提示。\n\n在地图上用{b}急救包{/b}恢复体力，体力已满时不能用。用{b}扎营{/b}把脚下的地点变成休息点，当场就能歇，核心和撤离点上不行。\n\n战前用{b}烟雾弹{/b}可以避战，既不损失体力也没有战利品。核心战斗无法避开。",
   "texts": {
-    "en": "Your {b}Belt{/b} is in the lower right. Skills bought in shops go straight onto it. They take no space in your Pack, add no Load and expire at the end of the run.\n\nEach slot holds one kind of skill. The number shows remaining uses. A full Belt has no room for a new kind. Double-click to use a skill. Check the slot for restrictions.\n\nUse an {b}Aid Pack{/b} on the map to restore missing Vitality. Use a {b}Smoke Bomb{/b} before battle to avoid a fight without losing Vitality or earning loot. You can't skip the Core battle."
+    "en": "Your {b}Belt{/b} is in the lower right. Skills bought in shops go straight onto it. They take no space in your Pack, add no Load and expire at the end of the run.\n\nEach slot holds one kind of skill. The number shows remaining uses. A full Belt has no room for a new kind. Double-click to use a skill. Check the slot for restrictions.\n\nUse an {b}Aid Pack{/b} on the map to restore missing Vitality. {b}Make Camp{/b} turns the spot you stand on into a Rest spot you can use at once, except at the Core or an extraction point.\n\nUse a {b}Smoke Bomb{/b} before battle to avoid a fight without losing Vitality or earning loot. You can't skip the Core battle."
   },
   "related": [
     "shop",
     "vitality",
+    "rest_point",
     "battle_and_prebattle"
   ]
 }

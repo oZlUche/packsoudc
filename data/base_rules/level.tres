@@ -372,7 +372,7 @@ cards = {
 "qual": true,
 "role_text": "展示柜最大可以调到 7×7，还能继续加宽、加高。在背包里调整大小。",
 "role_text_en": "The display case can grow to 7×7, and further with wider and taller upgrades. Resize it in your pack.",
-"weight": 80
+"weight": 0.8
 },
 "card_collector_bounty": {
 "character": "collector",
@@ -381,7 +381,7 @@ cards = {
 "qual": true,
 "role_text": "战斗前可以在私人商店雇射手，每名 80 金，最多三名。下一场第 1、3、5 秒各射一箭，每箭造成对手生命上限 12% 的物理伤害。提前打完不退钱。",
 "role_text_en": "Before a battle, hire up to three shooters at the Private Shop, 80 gold each. They fire at 1s, 3s and 5s of the next battle, each for 12% of the foe's max health as Physical damage. No refund if it ends early.",
-"weight": 80
+"weight": 0.8
 },
 "card_collector_catalog": {
 "after": "card_collector_opening",
@@ -391,7 +391,7 @@ cards = {
 "qual": false,
 "role_text": "每级再开放六种展示柜组合。",
 "role_text_en": "Each level opens six more display case combos.",
-"weight": 85
+"weight": 0.85
 },
 "card_collector_column": {
 "after": "card_collector_annex",
@@ -401,7 +401,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜的最大宽度 +1，最多到棋盘边。",
 "role_text_en": "The display case can be 1 column wider, up to the edge of the board.",
-"weight": 65,
+"weight": 0.65,
 "when": "collector_column"
 },
 "card_collector_craft": {
@@ -411,7 +411,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜里紫色及以上的工艺品和装备，每到一处得到的金币 +25%，每级再加 25%。",
 "role_text_en": "Craft goods and gear of purple or better in the case earn 25% more gold per stop, 25% more per level.",
-"weight": 85
+"weight": 0.85
 },
 "card_collector_crowd": {
 "character": "collector",
@@ -420,7 +420,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜里所有展品，每到一处得到的金币 +10%，每级再加 10%。",
 "role_text_en": "All exhibits in the case earn 10% more gold per stop, 10% more per level.",
-"weight": 100
+"weight": 1
 },
 "card_collector_dazzle": {
 "character": "collector",
@@ -429,7 +429,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜里蓝色及以上的材料和零件，每到一处得到的金币 +20%，每级再加 20%。",
 "role_text_en": "Materials and parts of blue or better in the case earn 20% more gold per stop, 20% more per level.",
-"weight": 80
+"weight": 0.8
 },
 "card_collector_demo": {
 "after": "card_collector_opening",
@@ -439,7 +439,7 @@ cards = {
 "qual": true,
 "role_text": "展示柜外正在用的武器、盾牌、护甲和饰品，材质也算进展示柜组合。它们照常战斗，不算进展示柜的总价。",
 "role_text_en": "Weapons, shields, armor and trinkets in use outside the case also count toward its combos. They fight as usual and don't add to the case's value.",
-"weight": 85
+"weight": 0.85
 },
 "card_collector_dividend": {
 "after": "card_collector_invest",
@@ -449,7 +449,7 @@ cards = {
 "qual": false,
 "role_text": "头一次走到一处，得到累计投资额 0.6% 的金币，每级再加 0.3%。",
 "role_text_en": "The first time you reach a place, it pays 0.6% of all you've invested, 0.3% more per level.",
-"weight": 70
+"weight": 0.7
 },
 "card_collector_gilded": {
 "character": "collector",
@@ -458,7 +458,7 @@ cards = {
 "qual": false,
 "role_text": "开战时，获得相当于身上金币 3% 的【护甲】，每级再加 3%，不扣钱。",
 "role_text_en": "At battle start, gain armor equal to 3% of your gold, 3% more per level. The gold isn't spent.",
-"weight": 85
+"weight": 0.85
 },
 "card_collector_handbook": {
 "character": "collector",
@@ -467,7 +467,7 @@ cards = {
 "qual": false,
 "role_text": "依次开放三种展览。武备展：武器、盾牌各 1 件，金币 +20%。百工展：零件 2 件、工艺品 1 件，金币和经验各 +15%。自然展：自然物 3 件，经验 +30%。",
 "role_text_en": "Opens three shows in turn. Armory: 1 weapon and 1 shield, +20% gold. Workshop: 2 parts and 1 craft good, +15% gold and XP. Nature: 3 natural items, +30% XP.",
-"weight": 100
+"weight": 1
 },
 "card_collector_invest": {
 "character": "collector",
@@ -476,7 +476,7 @@ cards = {
 "qual": true,
 "role_text": "私人商店里可以花金币投资，逐级换上更好的货，最高一级能买到红色武器。",
 "role_text_en": "Invest gold in the Private Shop to improve its goods level by level. The highest sells red weapons.",
-"weight": 95
+"weight": 0.95
 },
 "card_collector_light": {
 "character": "collector",
@@ -485,7 +485,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜里的展品总重依次降低 50%、75%、100%。取出来就恢复原重。",
 "role_text_en": "Exhibits in the display case weigh 50%, 75%, then 100% less. Take them out and they weigh as before.",
-"weight": 90
+"weight": 0.9
 },
 "card_collector_opening": {
 "character": "collector",
@@ -494,7 +494,7 @@ cards = {
 "qual": true,
 "role_text": "展示柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品自己仍不参战。",
 "role_text_en": "Exhibits form combos by material. A complete one lights up and acts in battle: Crossbow Rack, Iron Wall, Mending Incense, Decoy Coat, Shard Cannon, Hunt Feast. The exhibits themselves still don't fight.",
-"weight": 95
+"weight": 0.95
 },
 "card_collector_order": {
 "character": "collector",
@@ -503,7 +503,7 @@ cards = {
 "qual": false,
 "role_text": "私人商店可以选定一类货，下一批里同样稀有度的货中，这一类出现的机会依次变为 2、3、5 倍。",
 "role_text_en": "Choose one kind of goods for the Private Shop. Among goods of the same rarity in the next batch, that kind is 2, 3, then 5 times as likely.",
-"weight": 85
+"weight": 0.85
 },
 "card_collector_pass": {
 "character": "collector",
@@ -512,7 +512,7 @@ cards = {
 "qual": true,
 "role_text": "借来一张贵宾通行证。放在展示柜外的包里，战斗前可以付钱绕过去：普通敌人 60 金，精英 180 金，首领和猎手不行。离开时归还。",
 "role_text_en": "Borrow a VIP Pass. Kept in a bag outside the case, it lets you pay to walk around a battle: 60 gold for normal enemies, 180 for elites, never bosses or hunters. Returned when you leave.",
-"weight": 100
+"weight": 1
 },
 "card_collector_plain": {
 "character": "collector",
@@ -521,7 +521,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜里白色和绿色的展品，每到一处得到的金币 +30%，每级再加 30%。",
 "role_text_en": "White and green exhibits in the case earn 30% more gold per stop, 30% more per level.",
-"weight": 95
+"weight": 0.95
 },
 "card_collector_pomp": {
 "after": "card_collector_wealth",
@@ -531,7 +531,7 @@ cards = {
 "qual": false,
 "role_text": "财大气粗的比例依次提高到 7%、9%、11%。",
 "role_text_en": "Deep Pockets rises to 7%, 9%, then 11%.",
-"weight": 85
+"weight": 0.85
 },
 "card_collector_regular": {
 "after": "card_collector_pass",
@@ -541,7 +541,7 @@ cards = {
 "qual": false,
 "role_text": "用贵宾通行证绕行的费用依次降低 15%、30%、45%。",
 "role_text_en": "Going around with the VIP Pass costs 15%, 30%, then 45% less.",
-"weight": 75
+"weight": 0.75
 },
 "card_collector_row": {
 "after": "card_collector_annex",
@@ -551,7 +551,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜的最大高度 +1，最多到棋盘边。",
 "role_text_en": "The display case can be 1 row taller, up to the edge of the board.",
-"weight": 65,
+"weight": 0.65,
 "when": "collector_row"
 },
 "card_collector_squander": {
@@ -562,7 +562,7 @@ cards = {
 "qual": true,
 "role_text": "本趟花掉的金币，有一半也算进财大气粗的伤害。拿到这张牌之前花的也算。",
 "role_text_en": "Half of the gold you've spent this run also counts for Deep Pockets, including gold spent before you took this.",
-"weight": 80
+"weight": 0.8
 },
 "card_collector_throw": {
 "after": "card_collector_wealth",
@@ -572,7 +572,7 @@ cards = {
 "qual": false,
 "role_text": "战斗前可以花掉一部分金币，造成同样多的【真实伤害】。先能花 10%，之后依次开放 25%、50%。也可以不花。",
 "role_text_en": "Before a battle, you may spend part of your gold to deal that much true damage: 10% at first, then 25% and 50%. Spending nothing is fine too.",
-"weight": 80
+"weight": 0.8
 },
 "card_collector_tour": {
 "character": "collector",
@@ -581,7 +581,7 @@ cards = {
 "qual": false,
 "role_text": "依次开放两种展览。远行展：补给 1 件、材料 2 件，金币 +20%。猎获展：野兽部位 2 件，金币 +15%，经验 +10%。",
 "role_text_en": "Opens two shows in turn. Voyage: 1 supply and 2 materials, +20% gold. Quarry: 2 beast parts, +15% gold and +10% XP.",
-"weight": 85
+"weight": 0.85
 },
 "card_collector_wealth": {
 "character": "collector",
@@ -590,7 +590,7 @@ cards = {
 "qual": true,
 "role_text": "开战时，造成相当于身上金币 5% 的物理伤害，不扣钱。",
 "role_text_en": "At battle start, deal Physical damage equal to 5% of your gold. The gold isn't spent.",
-"weight": 100
+"weight": 1
 },
 "card_collector_wild": {
 "character": "collector",
@@ -599,7 +599,7 @@ cards = {
 "qual": false,
 "role_text": "展示柜里的自然类展品，每到一处得到的金币 +20%，每级再加 20%。",
 "role_text_en": "Natural exhibits in the case earn 20% more gold per stop, 20% more per level.",
-"weight": 80
+"weight": 0.8
 },
 "card_collector_worth": {
 "character": "collector",
@@ -608,7 +608,7 @@ cards = {
 "qual": true,
 "role_text": "展示柜里的总价也当作身上的金币，用来算财大气粗的伤害和金甲的护甲。不能拿来付钱。",
 "role_text_en": "The case's total value also counts as gold you carry for Deep Pockets and Gilded Armor. It can't be spent.",
-"weight": 90
+"weight": 0.9
 },
 "card_crit_chance": {
 "kind": "stat",
@@ -772,7 +772,7 @@ cards = {
 "qual": false,
 "role_text": "每种作物本趟第一次搜到时，依次得到 1 点、2 点、3 点经验。",
 "role_text_en": "The first time you find each kind of crop this run gives 1, 2, then 3 XP.",
-"weight": 100
+"weight": 1
 },
 "card_gardener_bounty": {
 "after": "card_gardener_saveseed",
@@ -799,7 +799,7 @@ cards = {
 "qual": false,
 "role_text": "吃过东西后，下一场开战时获得生命上限 3%、6%、9% 的护甲，每选一次高一档。连着吃不叠加。",
 "role_text_en": "After eating, start the next battle with armor worth 3%, 6%, then 9% of max health. Eating more doesn't stack.",
-"weight": 90
+"weight": 0.9
 },
 "card_gardener_fence": {
 "character": "gardener",
@@ -808,7 +808,7 @@ cards = {
 "qual": true,
 "role_text": "被作物围住的道具不算负重。棋盘或背包的一条边也能当作一面围住。",
 "role_text_en": "Items walled in by crops add no Load. One edge of the board or bag can serve as a wall.",
-"weight": 80
+"weight": 0.8
 },
 "card_gardener_fungus": {
 "character": "gardener",
@@ -825,7 +825,7 @@ cards = {
 "qual": true,
 "role_text": "武器出手时，轮流用上挨着它的作物。主食返还三成耐力，蔬菜把两成伤害变成护甲，水果按伤害的 15% 恢复生命，药材把三成伤害变成毒素伤害，三秒内发作。",
 "role_text_en": "Each weapon strike uses an adjacent crop in turn. Staples refund 30% stamina, vegetables turn 20% of damage into armor, fruit heals for 15% of damage, and herbs turn 30% of damage into poison damage over 3s.",
-"weight": 100
+"weight": 1
 },
 "card_gardener_herbalist": {
 "character": "gardener",
@@ -842,7 +842,7 @@ cards = {
 "qual": false,
 "role_text": "包里没有的作物，更容易搜到，依次 +50%、+100%、+150%。搜到作物的总机会不变。",
 "role_text_en": "Crops you don't have in your pack are 50%, 100%, then 150% more likely among crops found. The overall chance of finding crops doesn't change.",
-"weight": 85
+"weight": 0.85
 },
 "card_gardener_hypha": {
 "after": "card_gardener_fungus",
@@ -860,7 +860,7 @@ cards = {
 "qual": false,
 "role_text": "携带的作物重量依次降低 10%、20%、30%、40%。",
 "role_text_en": "Crops you carry weigh 10%, 20%, 30%, then 40% less.",
-"weight": 100
+"weight": 1
 },
 "card_gardener_parasite": {
 "after": "card_gardener_fungus",
@@ -878,7 +878,7 @@ cards = {
 "qual": false,
 "role_text": "每个搜索点第一次搜到东西时，依次有 15%、30%、45% 的机会多得一件水果。",
 "role_text_en": "The first find at each search spot has a 15%, 30%, then 45% chance to include one more fruit.",
-"weight": 95
+"weight": 0.95
 },
 "card_gardener_prune": {
 "character": "gardener",
@@ -887,7 +887,7 @@ cards = {
 "qual": false,
 "role_text": "挨着作物的武器，每场首次等待依次缩短 15%、30%、45%。",
 "role_text_en": "Weapons touching a crop wait 15%, 30%, then 45% less before their first strike each battle.",
-"weight": 90
+"weight": 0.9
 },
 "card_gardener_resow": {
 "after": "card_gardener_saveseed",
@@ -914,7 +914,7 @@ cards = {
 "qual": false,
 "role_text": "包里每有一种能直接吃的水果，每场第一次武器出手伤害依次 +10%、+20%、+30%，第一次花耐力的武器出手少耗 6%、12%、18%。最多算三种。",
 "role_text_en": "Each kind of fruit you can eat raw in your pack makes your first weapon strike each battle deal 10%, 20%, then 30% more damage, and cuts the stamina cost of your first paid weapon strike by 6%, 12%, then 18%. Counts up to three kinds.",
-"weight": 85
+"weight": 0.85
 },
 "card_gardener_spirit": {
 "after": "card_gardener_fungus",
@@ -932,7 +932,7 @@ cards = {
 "qual": false,
 "role_text": "每吃满 4 件、3 件、2 件食物，返还 1 点倒计时。",
 "role_text_en": "Every 4, 3, then 2 foods eaten refund 1 countdown.",
-"weight": 75
+"weight": 0.75
 },
 "card_gardener_thorn": {
 "character": "gardener",
@@ -941,7 +941,7 @@ cards = {
 "qual": false,
 "role_text": "带着作物时，每场第一次被打掉护甲，反击依次为打掉护甲的 25%、50%、75%。",
 "role_text_en": "While carrying a crop, the first time each battle an attack removes armor, strike back for 25%, 50%, then 75% of the armor lost.",
-"weight": 80
+"weight": 0.8
 },
 "card_gardener_transplant": {
 "character": "gardener",
@@ -958,7 +958,7 @@ cards = {
 "qual": true,
 "role_text": "连在一起的作物算一丛，贴着同一丛的道具彼此算相邻。武器能嫁接整丛作物。",
 "role_text_en": "Joined crops form one patch, and items touching the same patch count as adjacent. Weapons can use every crop in the patch for Grafting.",
-"weight": 90
+"weight": 0.9
 },
 "card_gardener_woods": {
 "after": "card_gardener_transplant",
@@ -996,8 +996,8 @@ cards = {
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "军功牌正上方一格是授勋位。开战时，放在那里的武器主属性提高，铜、银、金、鎏金、桂冠依次为 10%、15%、20%、25%、30%。",
-"role_text_en": "The cell above the Phalera is the place of honor. At battle start, the weapon there gains main stat: 10%, 15%, 20%, 25%, 30% for a Bronze, Silver, Gold, Gilt or Laurel Phalera."
+"role_text": "军功牌指着的一格是授勋位。开战时，放在那里的武器主属性提高，铜、银、金、鎏金、桂冠依次为 10%、15%、20%、25%、30%。",
+"role_text_en": "The cell the Phalera points at is the place of honor. At battle start, the weapon there gains main stat: 10%, 15%, 20%, 25%, 30% for a Bronze, Silver, Gold, Gilt or Laurel Phalera."
 },
 "card_marcus_combined": {
 "character": "marcus",
@@ -1085,8 +1085,8 @@ cards = {
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "军功牌正上方一格是授勋位。每次晋阶，那里的武器主属性提高并留住，挪开也不掉：银、金、鎏金、桂冠依次 7.5%、10%、12.5%、15%。空着时先欠着，之后每赢一场补一笔。",
-"role_text_en": "The cell above the Phalera is the place of honor. Each rank-up raises the main stat of the weapon there for the run, even if moved: Silver 7.5%, Gold 10%, Gilt 12.5%, Laurel 15%. If empty, it's owed and paid one per win."
+"role_text": "军功牌指着的一格是授勋位。每次晋阶，那里的武器主属性提高并留住，挪开也不掉：银、金、鎏金、桂冠依次 7.5%、10%、12.5%、15%。空着时先欠着，之后每赢一场补一笔。",
+"role_text_en": "The cell the Phalera points at is the place of honor. Each rank-up raises the main stat of the weapon there for the run, even if moved: Silver 7.5%, Gold 10%, Gilt 12.5%, Laurel 15%. If empty, it's owed and paid one per win."
 },
 "card_marcus_opening": {
 "character": "marcus",

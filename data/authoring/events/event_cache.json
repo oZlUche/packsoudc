@@ -25,7 +25,9 @@
         },
         {
           "type": "give_random_item",
-          "rarity_cap": 2
+          "rarity_cap": 2,
+          "count": 2,
+          "rarity_floor": 1
         },
         {
           "type": "say",
@@ -54,7 +56,9 @@
         },
         {
           "type": "give_random_item",
-          "rarity_cap": 2
+          "rarity_cap": 2,
+          "count": 2,
+          "rarity_floor": 1
         },
         {
           "type": "say",

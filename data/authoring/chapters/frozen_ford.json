@@ -21,11 +21,11 @@
       "rules": {
         "type_weights": {
           "battle": 3,
-          "search": 3,
+          "search": 3.6,
           "event": 2,
           "random": 2,
-          "elite": 1,
-          "chest": 1
+          "elite": 1.2,
+          "chest": 1.44
         },
         "quota": {
           "shop": [
@@ -64,19 +64,19 @@
       },
       "left_weights": {
         "battle": 4,
-        "search": 2,
+        "search": 2.4,
         "event": 2,
         "random": 2,
-        "elite": 1,
-        "chest": 0.5
+        "elite": 1.2,
+        "chest": 0.72
       },
       "right_weights": {
         "battle": 2,
-        "search": 4,
+        "search": 4.8,
         "event": 2,
         "random": 2,
-        "elite": 1,
-        "chest": 2
+        "elite": 1.2,
+        "chest": 2.88
       },
       "scales": [
         {
@@ -190,6 +190,15 @@
     "borrowed_flame": {
       "elite": 0.08,
       "core": 0.3
+    },
+    "ice_crystal_low": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "magic_staff": {
+      "elite": 0.08,
+      "core": 0.15
     }
-  }
+  },
+  "loot_depth": 0.8
 }

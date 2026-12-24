@@ -15,7 +15,6 @@
 
 [sub_resource type="Resource" id="Resource_i145o"]
 script = ExtResource("3_m6ob5")
-actions = 2
 
 [sub_resource type="Resource" id="Resource_gl2iu"]
 script = ExtResource("4_xxkyg")
@@ -23,17 +22,17 @@ script = ExtResource("4_xxkyg")
 [sub_resource type="Resource" id="Resource_w4nyy"]
 script = ExtResource("5_vnoo6")
 item = &"ration"
+count = 5
 
 [sub_resource type="Resource" id="Resource_0l5od"]
 script = ExtResource("6_t8dn0")
-text = "信纸里包着一份口粮。你写好自己的那封，也写给「下一位」。"
+text = "信纸里包着五份口粮。你写好自己的那封，也写给「下一位」。"
 texts = {
-"en": "A ration is wrapped in the pages. You write a letter of your own, to whoever is next."
+"en": "Five rations are wrapped in the pages. You write a letter of your own, to whoever is next."
 }
 
 [sub_resource type="Resource" id="Resource_qwhu5"]
 script = ExtResource("8_ry1ed")
-actions = 2
 
 [sub_resource type="Resource" id="Resource_rp5so"]
 script = ExtResource("1_xlwbi")
@@ -49,7 +48,7 @@ script = ExtResource("9_7yvbv")
 
 [sub_resource type="Resource" id="Resource_nha7c"]
 script = ExtResource("10_ujw4u")
-amount = 35
+amount = 60
 
 [sub_resource type="Resource" id="Resource_fxqi6"]
 script = ExtResource("5_vnoo6")

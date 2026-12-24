@@ -282,7 +282,7 @@ static func run_choice(t: TestCase) -> void:
 	t.begin("MAP06-D · 正式开局：三名首领机会一样，数值照设计；迹象各说各的；读档不换")
 	var c := Base._content()
 	var seen := {}
-	var says := {&"elder_tree": ["往一个方向歪", "合抱老树", 2160.0], &"hive_bear": ["嗡嗡声", "驮蜂巢的熊", 1728.0], &"ring_counter": ["树桩", "数年轮的樵夫", 750.0]}
+	var says := {&"elder_tree": ["往一个方向歪", "合抱老树", 2160.0], &"hive_bear": ["嗡嗡声", "驮蜂巢的熊", 1728.0], &"ring_counter": ["树桩", "数年轮的樵夫", 2760.0]}
 	for s in 60:
 		var f := _start(t, c, 100 + s)
 		if f == null:

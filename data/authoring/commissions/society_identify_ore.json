@@ -28,5 +28,6 @@
   "client": "协会登记员",
   "clients": {
     "en": "Society registrar"
-  }
+  },
+  "funds": 15
 }

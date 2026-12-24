@@ -23,7 +23,7 @@ var item_base: Dictionary = {}
 
 ## uid -> 与它连结的物品 uid 列表（增益／受益格）。[OnItemFired] 的 LINKED 来源查它。
 var item_links: Dictionary = {}
-## FLASK-01：瓶罐 uid → 上方挨着的 uid（[member CompiledItem.above]）
+## FLASK-01：瓶罐 uid → 它指着的 uid（[member CompiledItem.above]）
 var item_above: Dictionary = {}
 ## 132：uid → 道具标签（`on_item_fired.source_tags`）
 var item_tags: Dictionary = {}
@@ -135,6 +135,9 @@ var guardian_reserve_paid: bool = false
 var block_rule: Callable = Callable()
 ## 210：免疫的状态 id（[member CombatantSpec.immune_buffs]）
 var immune_buffs: Array[StringName] = []
+## AILMENT-01：只吃一半的状态 id（[member CombatantSpec.halved_buffs]），和各自攒着的那半层（状态 id → 0 / 1）
+var halved_buffs: Array[StringName] = []
+var _half_left: Dictionary = {}
 ## 355：灰灯食堂水果的每秒回血（定点）：固定值、按生命上限的比例（0.01 = 1%）。不进属性表，[method settle_regen] 直接加
 var meal_regen_hp: int = 0
 var meal_regen_hp_pct: int = 0
@@ -265,6 +268,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
+	rt.halved_buffs = spec.halved_buffs.duplicate()     # AILMENT-01
 	rt.meal_regen_hp = StatMath.from_float(spec.meal_regen_hp)     # 355：水果的每秒回血（独立一项）
 	rt.meal_regen_hp_pct = StatMath.from_float(spec.meal_regen_hp_pct / 100.0)
 	rt.only_damage_type = spec.only_damage_type     # 281
@@ -721,6 +725,15 @@ func find_buff(buff_id: StringName) -> BuffInstance:
 ## 210：这个状态对我无效（机关不流血不中毒）
 func is_immune(id: StringName) -> bool:
 	return immune_buffs.has(id)
+
+
+## AILMENT-01：要叠 [param n] 层 [param id]，减半以后真上几层。单数剩下的半层留到下一次，一层一层叠也正好是一半
+func halve(id: StringName, n: int) -> int:
+	if n <= 0 or not halved_buffs.has(id):
+		return n
+	var total := n + int(_half_left.get(id, 0))
+	_half_left[id] = total % 2
+	return total >> 1
 
 
 ## 426（作者 12-01）：元素之躯始终带着本属性的印 —— 不受这个状态影响，只在元素反应里算数（[method ReactionResolver.mark_stacks]）

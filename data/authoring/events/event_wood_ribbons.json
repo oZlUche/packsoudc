@@ -37,7 +37,8 @@
           ]
         },
         {
-          "type": "restore_vitality"
+          "type": "restore_vitality",
+          "amount": 2
         },
         {
           "type": "say",
@@ -67,7 +68,7 @@
         {
           "type": "give_item",
           "item": "linen_bolt",
-          "count": 4
+          "count": 7
         },
         {
           "type": "say",

@@ -207,6 +207,15 @@ const KITS := {
 	"斧剑加盾": [["steel_axe", Vector2i(0, 0)], ["steel_broadsword", Vector2i(7, 0)], ["steel_round_shield", Vector2i(3, 0)]],
 	"铁矛加盾": [["iron_spear", Vector2i(0, 0)], ["knife", Vector2i(7, 0)], ["steel_round_shield", Vector2i(3, 0)], ["leather_armor", Vector2i(3, 4)]],
 }
+## 船底的合唱对齐以后（BOSS-EVEN-01）生命 1010，照走完一张图的行装定的，上面几套开头的包打不动。
+## 这几套取自 tools/sim/boss_sim.gd 的行装，从上到下、从左到右挨着摆
+const LATE_KITS := {
+	"碎骨重锤加盾": ["bonecrusher_maul", "steel_round_shield", "chain_mail", "steel_broadsword", "strong_salve", "strong_salve"],
+	"细剑短刃": ["duelist_rapier", "silent_blade", "steel_round_shield", "chain_mail", "strong_salve", "strong_salve", "healing_draught"],
+	"双斧": ["bloodoath_axe", "bone_battle_axe", "bloodlust_bracer", "steel_round_shield", "chain_mail", "strong_salve", "strong_salve"],
+	"弯刀加盾": ["bloodsipper_scimitar", "steel_round_shield", "steel_axe", "chain_mail", "strong_salve", "strong_salve"],
+	"小盾守誓剑": ["riposte_buckler", "steel_round_shield", "oathkeeper_sword", "chain_mail", "strong_salve", "salve"],
+}
 ## 同一批武器：叠在一列 / 沉在最下面，对照上面散开、靠上的摆法
 const STACKED := [["steel_axe", Vector2i(0, 0)], ["steel_broadsword", Vector2i(0, 3)], ["steel_round_shield", Vector2i(3, 0)]]
 const SUNK := [["steel_axe", Vector2i(0, 4)], ["steel_broadsword", Vector2i(7, 4)], ["steel_round_shield", Vector2i(3, 0)]]
@@ -214,11 +223,21 @@ const SUNK := [["steel_axe", Vector2i(0, 4)], ["steel_broadsword", Vector2i(7, 4
 
 static func _wins(c: TestSupport.Content, board: GridInventory, boss: StringName) -> int:
 	var n := 0
-	var me := _me(board, 300.0)
+	var me := _me(board, 360.0 if boss == HullChoir.BOSS else 300.0)     # 六级的升级牌这里没有，用一点生命顶
 	for i in FIGHTS:
 		var foe := LightBoss.spec_of(Trio._build(c, boss, TIER, i)["content"], c)
 		n += int(BattleSim.run(me, _aim(foe, board, me, foe.trick), Trio._rng(["fight", i])).winner == 0)
 	return n
+
+
+## 摆进第一个放得下的位置
+static func _put(c: TestSupport.Content, board: GridInventory, id: StringName) -> bool:
+	var inst := ItemInstance.create(c.items.get_def(id))
+	for y in board.size.y:
+		for x in board.size.x:
+			if board.place(inst, Vector2i(x, y)):
+				return true
+	return false
 
 
 static func run_three_kits(t: TestCase) -> void:
@@ -226,11 +245,12 @@ static func run_three_kits(t: TestCase) -> void:
 	var c := _c()
 	for boss: StringName in HulkCore.BOSSES:
 		var good := 0
-		for kit: String in KITS:
+		var kits: Dictionary = LATE_KITS if boss == HullChoir.BOSS else KITS
+		for kit: String in kits:
 			var board := GridInventory.new(Vector2i(8, 7), 0, false)
 			var fits := true
-			for row: Array in KITS[kit]:
-				fits = board.place(ItemInstance.create(c.items.get_def(StringName(String(row[0])))), row[1]) and fits
+			for row: Variant in kits[kit]:
+				fits = (_put(c, board, StringName(String(row))) if row is String else board.place(ItemInstance.create(c.items.get_def(StringName(String(row[0])))), row[1])) and fits
 			t.check(fits, "%s 摆得下" % kit)
 			var w := _wins(c, board, boss)
 			@warning_ignore("integer_division")

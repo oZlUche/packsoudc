@@ -70,7 +70,7 @@ static func run_each(t: TestCase) -> void:
 
 
 static func run_place(t: TestCase) -> void:
-	t.begin("FLASK-01 · 只认屏幕上方挨着的武器：左、右、下方、隔一格、头顶是别的东西都不扔；转了朝向照旧认上方")
+	t.begin("FLASK-01 · 只认它指着的武器：没转时朝上，左、右、下方、隔一格、指着别的东西都不扔；转了就认另一边")
 	var db := U1._db()
 	var cell := _under(db, SWORD)
 	var spots := {"左边": Vector2i(2, 0), "隔一格": cell + Vector2i.DOWN, "没挨着": Vector2i(7, 5)}
@@ -87,7 +87,9 @@ static func run_place(t: TestCase) -> void:
 	t.eq(H._fires(U1._fight(shield, U1._dummy(), 6.0), shield, JAR), [], "头顶是纱布：不扔")
 	for rot in 4:
 		var me := H._kit(db, [[SWORD, Vector2i(3, 0)], [JAR, cell, rot]])
-		t.eq(H._fires(U1._fight(me, U1._dummy(), 6.0), me, JAR).size(), 1, "转 %d 下照样认上方" % rot)
+		t.eq(H._fires(U1._fight(me, U1._dummy(), 6.0), me, JAR).size(), int(rot == 0), "武器在上方，转 %d 下" % rot)
+		var low := H._kit(db, [[SWORD, Vector2i(3, 1)], [JAR, Vector2i(3, 0), rot]])
+		t.eq(H._fires(U1._fight(low, U1._dummy(), 6.0), low, JAR).size(), int(rot == 2), "武器在下方，转 %d 下" % rot)
 
 
 static func run_benched(t: TestCase) -> void:
@@ -229,7 +231,7 @@ static func run_codec(t: TestCase) -> void:
 
 
 static func run_marks(t: TestCase) -> void:
-	t.begin("FLASK-01 · 棋盘标记画在头顶，不跟着转；有武器才亮")
+	t.begin("FLASK-01 · 棋盘标记画在它指着的那格，跟着转")
 	var db := U1._db()
 	for rot in 4:
-		t.eq(InventoryView.marker_offsets(db.get_def(JAR), rot).map(func(m: Array) -> Array: return [m[0], m[1]]), [[Vector2i(0, -1), "receive"]], "转 %d 下" % rot)
+		t.eq(InventoryView.marker_offsets(db.get_def(JAR), rot).map(func(m: Array) -> Array: return [m[0], m[1]]), [[[Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)][rot], "receive"]], "转 %d 下" % rot)

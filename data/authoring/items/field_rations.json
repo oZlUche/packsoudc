@@ -24,7 +24,7 @@
       "max_hp": 20
     }
   },
-  "eat_steps": 12,
+  "eat_steps": 14,
   "eat_axes": {
     "regen_stamina": 13
   }

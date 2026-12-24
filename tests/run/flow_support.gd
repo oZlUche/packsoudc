@@ -178,3 +178,14 @@ static func parting(f: GameFlow) -> ItemInstance:
 static func parting_run(r: RunState) -> void:
 	SidePick.take(r, 0)
 	r.leave_early(SideAreaDef.HOME)
+
+
+## 作者 12-24 起专属牌也是随机出：抽到就用，没抽到就把它换进这一批。返回它在这一批里的下标，不能出 = -1
+static func offer_slot(lv: LevelModule, cid: StringName) -> int:
+	var ids := lv.offer()
+	if ids.has(cid):
+		return ids.find(cid)
+	if ids.is_empty() or not lv.eligible(cid) or lv.rules().is_qual(cid) != bool(lv.current_pick().get("qual", false)):
+		return -1
+	lv.offer_ids[0] = String(cid)
+	return 0

@@ -135,11 +135,11 @@ static func _fights(t: TestCase, c: TestSupport.Content, eid: StringName, i: int
 
 
 static func run_mine(t: TestCase) -> void:
-	t.begin("EVENT-MORE-01 · 矿井：饭盒一半 +1 一半 −1；口粮换铜锭 ×2，没口粮置灰；拉铃 +1 再打；割绳换麻绳、不花倒计时")
+	t.begin("EVENT-MORE-01 · 矿井：饭盒一半 +2 一半 −1；口粮换铜锭 ×2，没口粮置灰；拉铃 +1 再打；割绳换麻绳、不花倒计时")
 	var c := E._content("sunken_mine")
 	var roll := M4._out(c.events[&"event_mine_lunch"], 0, NextEventRandom) as NextEventRandom
 	t.eq(roll.events.values().map(func(x: Variant) -> int: return int(x)), [1, 1], "两种结果各占一半")
-	_pick(t, c, &"event_mine_lunch_good", 0, 0, 1, 0, {}, ["1"])
+	_pick(t, c, &"event_mine_lunch_good", 0, 0, 1, 0, {}, ["2"])     # 只差一格，加二也只回一格
 	_pick(t, c, &"event_mine_lunch_bad", 0, 0, -1, 0, {}, ["1"])
 	_pick(t, c, &"event_mine_bell", 1, 0, 0, 0, {&"rope_coil": 1}, ["1"])
 	var s: RunState = M4._at(c, &"event_mine_lunch")
@@ -172,11 +172,11 @@ static func run_mine(t: TestCase) -> void:
 
 
 static func run_ford(t: TestCase) -> void:
-	t.begin("EVENT-MORE-01 · 渡口：解绳 −2 换稀有以上一件；拆雪橇体力 −1 换木料与绒；沿桩 −2 换熏鱼和 15；直线 40，一半体力 −1")
+	t.begin("EVENT-MORE-01 · 渡口：解绳 −2 换稀有以上一件；拆雪橇体力 −1 换木料与绒；沿桩 −1 换熏鱼和 40；直线一半 60，一半 40、体力 −1")
 	var c := E._content("frozen_ford")
 	_pick(t, c, &"event_ford_sled", 1, 0, -1, 0, {&"slowburn_wood": 2, &"snow_down": 1}, ["1", "2", "一份"])
-	_pick(t, c, &"event_ford_mark", 0, 15, 0, 2, {&"smoked_fish": 1}, ["2", "1", "15"])
-	_pick(t, c, &"event_ford_mark_safe", 0, 40, 0, 0, {}, ["40"])
+	_pick(t, c, &"event_ford_mark", 0, 40, 0, 1, {&"smoked_fish": 1}, ["1", "40"])
+	_pick(t, c, &"event_ford_mark_safe", 0, 60, 0, 0, {}, ["60"])
 	_pick(t, c, &"event_ford_mark_crack", 0, 40, -1, 0, {}, ["40", "1"])
 	M4._try(t, c, &"event_ford_sled", 0, 0, 2, {}, 1)
 	t.eq((M4._out(c.events[&"event_ford_sled"], 0, GiveRandomItem) as GiveRandomItem).rarity_floor, 2, "保底稀有")

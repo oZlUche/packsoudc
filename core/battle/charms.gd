@@ -1,7 +1,7 @@
-## CHARM-01（docs/plans/2026-12-24-paper-charms.md）：七张纸符。开战时贴给屏幕正下方那件东西，然后烧掉。
+## CHARM-01（docs/plans/2026-12-24-paper-charms.md）：七张纸符。开战时贴给它指着的那件东西（没转时朝下，跟着转，[ItemSide]），然后烧掉。
 ##
-## - 正下方是空的：不贴，也不烧，留着下一场
-## - 一件东西一场只贴一张：几张压着同一件时靠左的先贴，别的留着
+## - 指着的是空的：不贴，也不烧，留着下一场
+## - 一件东西一场只贴一张：几张指着同一件时靠左的先贴，别的留着
 ## - 空白符照抄背包里另一张纸符的字（最靠左的那张），被抄的那张这一场不会烧掉；没有别的可抄就不贴
 ##
 ## 贴法在编译那一刻读成 [member CombatantSpec.breakers] 的 [constant KEY]，战斗里不回看背包
@@ -45,7 +45,7 @@ static func plan(board: GridInventory) -> Array[Dictionary]:
 	var all := charms_on(board)
 	var taken := {}
 	for it in all:
-		var target := below(board, it)
+		var target := target_of(board, it)
 		if target == 0 or taken.has(target):
 			continue
 		var kind := it.def.id
@@ -72,9 +72,9 @@ static func charms_on(board: GridInventory) -> Array[ItemInstance]:
 	return out
 
 
-## 纸符正下方那件的 uid；空着、是另一张纸符、那件不参战 = 0
-static func below(board: GridInventory, charm: ItemInstance) -> int:
-	var uid := board.cell_uid(charm.origin + Vector2i.DOWN)
+## 纸符指着的那件的 uid；空着、是另一张纸符、那件不参战 = 0
+static func target_of(board: GridInventory, charm: ItemInstance) -> int:
+	var uid := board.cell_uid(ItemSide.of(charm)[0])
 	var it := board.get_item(uid) if uid != GridInventory.EMPTY_UID else null
 	if it == null or it.def == null or is_charm(it.def) or board.acts_as_bag(it.def) or it.is_benched() or Showcase.shown(board, it):
 		return 0
@@ -252,7 +252,7 @@ static func tip_lines(inst: ItemInstance, board: GridInventory) -> Array[String]
 				else UiText.t("tip.charm_copy") % [Names.of_item(board.get_item(r["from"])), who]))
 			return out
 	var why := "tip.charm_empty"
-	if below(board, inst) != 0:
+	if target_of(board, inst) != 0:
 		why = "tip.charm_no_word" if inst.def.id == BLANK and copied(charms_on(board)) == null else "tip.charm_taken"
 	out.append("[color=@dim]%s[/color]" % UiText.t(why))
 	return out

@@ -13,17 +13,17 @@ entries = {
 },
 "bear_paw": {
 "category": "meat",
-"flat": 7,
+"flat": 9,
 "satiety": 1
 },
 "beast_haunch": {
 "category": "meat",
-"flat": 7,
+"flat": 8,
 "satiety": 2
 },
 "beast_ribs": {
 "category": "meat",
-"flat": 5,
+"flat": 6,
 "satiety": 1
 },
 "big_pumpkin": {
@@ -43,7 +43,7 @@ entries = {
 },
 "boar_belly": {
 "category": "meat",
-"flat": 3,
+"flat": 4,
 "satiety": 0
 },
 "cabbage": {
@@ -58,7 +58,7 @@ entries = {
 },
 "eel_cut": {
 "category": "meat",
-"flat": 4,
+"flat": 5,
 "satiety": 0
 },
 "fat_fowl": {
@@ -87,7 +87,7 @@ entries = {
 },
 "fragrant_root": {
 "category": "veg",
-"flat": 0.25,
+"flat": 0.4,
 "satiety": 0
 },
 "frost_gland": {
@@ -96,12 +96,12 @@ entries = {
 },
 "game_meat": {
 "category": "meat",
-"flat": 3,
+"flat": 4,
 "satiety": 0
 },
 "glowcap": {
 "category": "veg",
-"flat": 0.1,
+"flat": 0.2,
 "satiety": 0
 },
 "golden_wheat": {
@@ -131,22 +131,22 @@ entries = {
 },
 "lizard_tail": {
 "category": "meat",
-"flat": 7,
+"flat": 9,
 "satiety": 1
 },
 "long_scallion": {
 "category": "veg",
-"flat": 0.4,
+"flat": 0.6,
 "satiety": 0
 },
 "mane_loin": {
 "category": "meat",
-"flat": 7,
+"flat": 9,
 "satiety": 1
 },
 "meat_scrap": {
 "category": "meat",
-"flat": 1,
+"flat": 2,
 "satiety": 0
 },
 "mint_bundle": {
@@ -171,7 +171,7 @@ entries = {
 },
 "prime_game_meat": {
 "category": "meat",
-"flat": 4,
+"flat": 5,
 "satiety": 0
 },
 "red_berry_cluster": {
@@ -196,17 +196,17 @@ entries = {
 },
 "toad_leg": {
 "category": "meat",
-"flat": 1,
+"flat": 2,
 "satiety": 0
 },
 "turnip": {
 "category": "veg",
-"flat": 0.6,
+"flat": 0.9,
 "satiety": 0
 },
 "viper_cut": {
 "category": "meat",
-"flat": 3,
+"flat": 4,
 "satiety": 0
 },
 "viper_gall": {
@@ -239,7 +239,7 @@ entries = {
 },
 "wild_scallion": {
 "category": "veg",
-"flat": 0.1,
+"flat": 0.2,
 "satiety": 0
 },
 "wolf_heart": {
@@ -248,7 +248,19 @@ entries = {
 },
 "wolf_shank": {
 "category": "meat",
-"flat": 3,
+"flat": 4,
 "satiety": 0
+}
+}
+also = {
+"meat": {
+"flat": 3,
+"pct": 0.6,
+"stat": "max_hp"
+},
+"veg": {
+"flat": 80,
+"pct": 5,
+"stat": "max_armor"
 }
 }

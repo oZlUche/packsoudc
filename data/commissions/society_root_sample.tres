@@ -12,9 +12,9 @@ params = {
 "per": "item"
 }
 where = &"carry"
-text = "从缠根林海带回三块根结"
+text = "从缠根林海带回三块根结。拔掉背包里的老根就能得到"
 texts = {
-"en": "Bring back three Root Knots from the Tangled Wood"
+"en": "Bring back three Root Knots from the Tangled Wood. Pull old roots out of your pack to get them"
 }
 
 [resource]

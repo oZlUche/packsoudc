@@ -100,7 +100,7 @@ static func run_describe(t: TestCase) -> void:
 	t.check(by_stat.describe().contains(Glossary.stat_name(&"max_armor")), "读属性：写属性名（%s）" % by_stat.describe())
 	var plain := ChangeResource.new()
 	plain.amount = 5.0
-	t.eq(plain.describe(), UiText.t("fx.restore") % [5.0, Glossary.resource_name(&"hp")], "写死的数：句子不变")
+	t.eq(plain.describe(), EffectSays.restore(plain.target, EffectSays.amount(Glossary.resource_name(&"hp"), 5.0)), "写死的数：句子不变")
 	var each := ApplyStatus.new()
 	each.buff = load("res://data/buffs/poison.tres") as BuffDef
 	each.per_stack = true

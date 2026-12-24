@@ -212,6 +212,7 @@ func _build() -> void:
 	if _run.character_id == MarcusAward.CHARACTER:     # MARCUS-03：拿了旗手 / 论功行赏，拖东西时描出授勋位
 		board_view.award_slot = func() -> Vector2i:
 			return MarcusAward.slot_cell(_run) if MarcusAward.shows_slot(_run) else Vector2i(-1, -1)
+		board_view.award_on = func() -> bool: return MarcusAward.shows_slot(_run)
 	if _run.character_id == &"scavenger":
 		_patch_bar = HFlowContainer.new()
 		left.add_child(_patch_bar)

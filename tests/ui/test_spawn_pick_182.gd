@@ -104,7 +104,7 @@ static func frame_pick_on_page_3(t: TestCase, root: Window) -> void:
 	var flag_at := pv.get_global_transform() * pv.entry_point(a)
 	var r_tip := tip.get_global_rect()
 	t.check(r_tip.position.x > flag_at.x or r_tip.end.x < flag_at.x, "摆在旗旁边（不压着旗）")
-	move.position = pv.center() + Vector2(3, 3)
+	move.position = Vector2(2, 2)     # 正中是首领图标，停上去也有悬浮窗（#3420）
 	pv._gui_input(move)
 	t.check(not tip.is_open(), "移开：收")
 

@@ -10,9 +10,9 @@
   },
   "options": [
     {
-      "label": "打开来吃（一半对一半：体力加一，或者体力减一）",
+      "label": "打开来吃（一半对一半：体力加二，或者体力减一）",
       "labels": {
-        "en": "Open it and eat (even odds: gain a Vitality, or lose one)"
+        "en": "Open it and eat (even odds: gain two Vitality, or lose one)"
       },
       "requires": [
         {

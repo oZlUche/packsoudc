@@ -22,7 +22,7 @@
       "max_stamina": 140
     }
   },
-  "eat_steps": 10,
+  "eat_steps": 12,
   "eat_axes": {
     "regen_stamina": 10
   }

@@ -22,7 +22,7 @@
       "outcomes": [
         {
           "type": "pass_time",
-          "actions": 3
+          "actions": 2
         },
         {
           "type": "restore_vitality",

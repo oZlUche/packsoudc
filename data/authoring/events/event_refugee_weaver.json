@@ -28,7 +28,7 @@
         },
         {
           "type": "change_money",
-          "amount": 24
+          "amount": 45
         },
         {
           "type": "say",
@@ -58,7 +58,7 @@
         },
         {
           "type": "change_money",
-          "amount": 15
+          "amount": 38
         },
         {
           "type": "say",

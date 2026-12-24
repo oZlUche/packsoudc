@@ -36,6 +36,9 @@ static func give_now(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: i
 	if who.is_immune(def.id):
 		who.apply_buff(def, n, ctx.battle.now)     # 210：免疫 —— 印不存在，也就不引发反应；只留追踪那一笔
 		return 0
+	n = who.halve(def.id, n)     # AILMENT-01：和免疫一样在反应前面算
+	if n <= 0:
+		return 0
 	if def.element != &"":
 		n = ReactionResolver.before_status(ctx.battle, who, def, n)
 		if n <= 0 or who.dead:
@@ -66,8 +69,7 @@ static func give_now(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: i
 func describe() -> String:
 	if buff == null:
 		return UiText.t("fx.apply_unknown")
-	# 175 补 5.4（作者定）：「施加 N 层灼伤」—— 层数总写出来
-	var line := UiText.t("fx.apply" if target != Target.SELF else "fx.gain") % [maxi(1, stacks), Names.of(buff)]
+	var line := EffectSays.gain(target, EffectSays.status(buff, stacks))
 	return UiText.t("fx.per_stack") % line if per_stack else line     # 288
 
 
