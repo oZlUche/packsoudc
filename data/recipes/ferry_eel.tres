@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_udtml"]
+
+[resource]
+script = ExtResource("1_udtml")
+id = &"ferry_eel"
+display_name = "摆渡鳗"
+display_names = {
+"en": "Ferryman's Eel"
+}
+inputs = Array[StringName]([&"eel_cut", &"sour_wheat"])
+output = &"ferry_eel"
+adjacent = true
+learned_at = &"frozen_ford"
+note = "把鳗段拖到酸麦上。"
+notes = {
+"en": "Drag Eel Cut onto Sour Wheat."
+}

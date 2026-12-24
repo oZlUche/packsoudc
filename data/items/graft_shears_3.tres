@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ej5iq"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_w850e"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_yxu7i"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_b0tni"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_cbwyn"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_41i5y"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_wgway"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_jjyme"]
+
+[sub_resource type="Resource" id="Resource_dw51e"]
+script = ExtResource("7_wgway")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("6_41i5y")
+id = &"graft_shears_3"
+display_name = "接穗剪"
+display_names = {
+"en": "Graft Shears"
+}
+description = ""
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_dw51e")
+rarity = 3
+value = 66
+weight = 1
+stackable = false
+tags = Array[StringName]([&"trinket", &"part"])
+material = "metal"
+keepsake_abilities = Array[StringName]([])
+is_bag = false
+bag_accept_tags = Array[StringName]([])
+bag_mods = Array[ExtResource("2_w850e")]([])
+bag_target_tags = Array[StringName]([])
+bag_amount_mult = 1.0
+bag_give_mult = 1.0
+bag_extra_uses = 0
+bag_entrust_uses = 0
+bag_sacrifice = false
+bag_homing = false
+bag_wear_free = false
+bag_wear_save_chance = 0.0
+bag_value_mult = 1.0
+bag_solo = {}
+bag_weight_mult = 1.0
+needs_clear_above = false
+needs_fuel_above = false
+bag_new_place_every = 0
+bag_exhibit = false
+haul = {}
+bag_escape = false
+pack = {}
+set_id = &""
+effects = Array[ExtResource("3_yxu7i")]([])
+faith_bonuses = Array[ExtResource("4_b0tni")]([])
+blessed_of = &""
+dormant_keeps_combat = true
+requires_unlock = &""
+placement_bonuses = Array[ExtResource("5_cbwyn")]([])
+weapon_auras = Array[ExtResource("8_jjyme")]([])
+applies = Array[ExtResource("1_ej5iq")]([])
+eat_trait = {}
+eat_steps = 0
+eat_axes = {}
+wild_applies = Array[ExtResource("1_ej5iq")]([])
+crystal_family = &""
+primary_stat = &""

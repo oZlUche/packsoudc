@@ -1,0 +1,18 @@
+{
+  "id": "share_pack_3",
+  "display_name": "分猎包",
+  "display_names": {
+    "en": "Share Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "material": "leather",
+  "is_bag": true
+}

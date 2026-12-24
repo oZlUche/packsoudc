@@ -24,5 +24,19 @@
     {
       "insight": 3
     }
+  ],
+  "alts": [
+    {
+      "id": "order",
+      "display_name": "订货格",
+      "display_names": {
+        "en": "Order Slot"
+      },
+      "from_level": 2,
+      "description": "散货摊少摆两件，空出来的地方摆一件你先选好大类的货",
+      "descriptions": {
+        "en": "The Bazaar shows two fewer goods and makes room for one of a kind you choose"
+      }
+    }
   ]
 }

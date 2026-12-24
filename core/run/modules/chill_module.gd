@@ -116,8 +116,10 @@ func forecast(intent: MoveIntent, from: Dictionary = {}) -> Dictionary:
 	var kinds := _kinds(intent) if intent.kind == MoveIntent.STEP else ([] as Array[StringName])
 	if intent.kind != MoveIntent.STEP and _kind_of(intent.to_id) == &"rest":
 		kinds = [&"rest"] as Array[StringName]
-	var out := rule.walk(at, done, kinds, ask)
+	var calm: int = from.get("calm", _calm())
+	var out := rule.walk(at, done, _cold_kinds(kinds, calm), ask)
 	out["spared"] = asked[0]
+	out["calm"] = maxi(0, calm - (_kinds(intent).size() if intent.kind == MoveIntent.STEP else 0))
 	return out
 
 
@@ -162,9 +164,31 @@ func _on_walking(intent: MoveIntent) -> void:
 	if kinds[-1] == &"rest":
 		kinds.pop_back()     # 真正进了休息点才清零（猎手可能把人拦在门口），这一段路也不算冷
 	var ask := func(nth: int) -> bool: return spare.is_valid() and bool(spare.call(nth, true))
-	var got := rule.walk(level, steps, kinds, ask)
+	var got := rule.walk(level, steps, _cold_kinds(kinds, _calm()), ask)
+	_use_calm(intent.passes_through.size() + 1)
 	steps = int(got["steps"])
 	_settle_climb(got)
+
+
+## DISH-01 摆渡鳗：还有几步寒意不涨
+func _calm() -> int:
+	var food := FoodModule.of(_run)
+	return food.road_left(DishRoad.CHILL) if food != null else 0
+
+
+func _use_calm(n: int) -> void:
+	var food := FoodModule.of(_run)
+	if food != null:
+		food.use_road(DishRoad.CHILL, n)
+
+
+## 头 [param calm] 步不算冷；路过休息点照样暖和过来
+static func _cold_kinds(kinds: Array, calm: int) -> Array:
+	var out: Array = []
+	for i in kinds.size():
+		if i >= calm or StringName(kinds[i]) == &"rest":
+			out.append(kinds[i])
+	return out
 
 
 ## 照 [method ChillRule.walk] 算出来的升级、扣体力；体力扣光就是行动失败
@@ -179,6 +203,9 @@ func _settle_climb(got: Dictionary) -> void:
 
 ## 不看攒了几步，当场升 1 级（冰下的路每走一格一次）：手炉先抵，满级扣体力；离下次升级攒的步数不动
 func climb() -> void:
+	if _calm() > 0:
+		_use_calm(1)
+		return
 	_settle_climb(_climb_from(level, func(nth: int) -> bool: return spare.is_valid() and bool(spare.call(nth, true))))
 
 
@@ -186,6 +213,7 @@ func climb() -> void:
 func climb_forecast(times: int) -> Dictionary:
 	var at := level
 	var hurt := 0
+	times -= _calm()
 	var asked := [0]
 	var ask := func(_nth: int) -> bool:
 		var ok := spare.is_valid() and bool(spare.call(asked[0], false))

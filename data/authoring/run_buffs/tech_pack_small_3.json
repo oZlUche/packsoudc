@@ -1,0 +1,16 @@
+{
+  "id": "tech_pack_small_3",
+  "display_name": "保小钱（科技）",
+  "display_names": {
+    "en": "Small Change (Tech)"
+  },
+  "description": "战败时身上前 {keep_small_head} 金保住 {keep_small_keep}%，超出的保住 {keep_small_percent}%",
+  "scope": "META",
+  "effects": [
+    {
+      "type": "keep_small",
+      "head": 200,
+      "percent": 20
+    }
+  ]
+}

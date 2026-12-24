@@ -27,6 +27,9 @@ var locked := false:
 		locked = v
 		queue_redraw()
 
+## WEATHER-01：名牌右头的天候小图标（晴天没有）
+var weather: WeatherMark = null
+
 static var _wood: GradientTexture2D = null
 
 
@@ -52,6 +55,14 @@ func _init(p_text: String = "") -> void:
 	mouse_exited.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
+
+
+## 挂上天候小图标；字给它让出位置
+func hang_weather(kind: StringName) -> WeatherMark:
+	weather = WeatherMark.new(kind)
+	weather.position = Vector2(SIZE.x - 16.0 - WeatherMark.SIDE, (SIZE.y - WeatherMark.SIDE) * 0.5)
+	add_child(weather)
+	return weather
 
 
 static func wood() -> GradientTexture2D:
@@ -119,9 +130,12 @@ func _draw() -> void:
 	var font := get_theme_font("font")
 	var fs := get_theme_font_size("font_size")
 	if font != null and text != "":
+		var room := size.x - TEXT_X - 16.0 - (LOCK_W + 8.0 if locked else 0.0) - (WeatherMark.SIDE + 6.0 if weather != null else 0.0)
+		while weather != null and fs > 14 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+			fs -= 1
 		var asc := font.get_ascent(fs)
 		var h := font.get_height(fs)
-		draw_string(font, Vector2(TEXT_X, (size.y - h) * 0.5 + asc), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - TEXT_X - 16.0 - (LOCK_W + 8.0 if locked else 0.0), fs, INK)
+		draw_string(font, Vector2(TEXT_X, (size.y - h) * 0.5 + asc), text, HORIZONTAL_ALIGNMENT_LEFT, room, fs, INK)
 	if locked:
 		_draw_lock_box(Vector2(size.x - 18.0 - LOCK_W, size.y * 0.5 - 6.0))
 
