@@ -4251,6 +4251,9 @@ const TEXT := {
 	# —— 221 F5b：base screen ——
 	"meta.tab_warehouse": {"zh": "仓库", "en": "Warehouse"},     # also the shelf title before counts arrive
 	"meta.tab_logistics": {"zh": "后勤", "en": "Logistics"},
+	"meta.sub_trade": {"zh": "买卖", "en": "Trade"},     # CAMP-TIDY-01：后勤三处
+	"meta.sub_craft": {"zh": "动手", "en": "Workshop"},
+	"meta.sub_hall": {"zh": "练习和协会", "en": "Practice"},
 	"market.title": {"zh": "集市", "en": "Market"},
 	"market.restock_note": {"zh": "每局回来\n换一批货", "en": "New stock\nafter every run"},
 	"market.restock_tip": {"zh": "每一局回来换一次货（锁着的留着）；双击或右键买下，买到的进仓库", "en": "New stock after every run (locked wares stay). Double-click or right-click to buy; purchases go to the Warehouse"},

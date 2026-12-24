@@ -50,10 +50,15 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 ## 262（待定 1 选 A 左列折叠）：「后勤」选中时页签底下滑出缩进的小键（268：出售页删了，只剩集市 / 铁匠铺两颗）（分页名、字）；三页本身一个像素不动。
 ## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
 const SUB_TABS := {
-	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"], ["gallery", "gallery.title"], ["bench", "bench.title"], ["puzzles", "puzzle.title"]],
+	"logistics": [[CampPages.TRADE, "meta.sub_trade"], [CampPages.CRAFT, "meta.sub_craft"], [CampPages.HALL, "meta.sub_hall"]],     # CAMP-TIDY-01：十页收成三处，页在上面那排图标里（[constant PAGE_TEXT]）
 	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_cargo", "commission.sub_cargo"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
 	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
+## CAMP-TIDY-01：后勤各页的名字；分在哪一处、什么次序看 [constant CampPages.PLACES]
+const PAGE_TEXT := {"market": "market.title", "vault": "vault.title", "gallery": "gallery.title",
+	"smithy": "smithy.title", "alchemy": "alchemy.title", "nursery": "nursery.title", "canteen": "canteen.title",
+	"bench": "bench.title", "puzzles": "puzzle.title", "pantheon": "pantheon.title"}
+const PAGE_KEY := Vector2(60, 50)
 const SUB_TAB_SIZE := Vector2(170, 44)
 const SUB_TAB_FONT := 17
 const SUB_TAB_INDENT := 28
@@ -100,9 +105,13 @@ var _nav_arrows: Dictionary = {}
 var _expanded_group := ""
 var _settings_text_size: StringName = &""
 var _tab: String = ""
-## 262：「后勤」里翻着的分页（本次会话内记着，第一次是集市）；分页名 → 小键；三颗小键那一列
-var _sub: String = "market"
+## 262：「后勤」里翻着的分页（第一次是集市，以后照存档里记的）；分页名 → 图标键；
+## CAMP-TIDY-01：左列三处的小键与那一列；中列上方那排图标，排尾写这一页的名字
+var _sub: String = CampPages.FIRST
 var _sub_btns: Dictionary = {}
+var _place_btns: Dictionary = {}
+var _strip: HBoxContainer = null
+var _strip_name: HeaderTag = null
 var _sub_box: VBoxContainer = null
 ## 264 §四：书架底下五颗小键（格名 → 键）与那一列
 var _shelf_sub_btns: Dictionary = {}
@@ -156,7 +165,7 @@ var _shelf_title: HeaderTag = null
 
 
 func open(payload: Dictionary) -> void:
-	_sub = String(payload.get("last_logistics_sub", _sub))
+	_sub = String(payload.get("last_logistics_sub", CampPages.last(flow.meta)))
 	var m := flow.meta
 	flow.ensure_market()     # 251：有集市却没货（老档、开发区改了级数）先上一次
 	flow.sync_commissions()     # 342 B2：够格的剧情自动接上（教程刚走完的三份引导单就在这里接）
@@ -230,6 +239,7 @@ func open(payload: Dictionary) -> void:
 	_middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_cols.add_child(_middle)
+	_build_strip()
 
 	# 右半边：仓库（先建 —— 家页的带回来背包、科技页的上交区都要和它同一层拖拽）
 	_right = _vbox(8)
@@ -598,11 +608,14 @@ const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gall
 
 
 func _sync_sub_pages() -> void:
-	if _sub_box != null:
-		for pair in SUB_TABS["logistics"]:
-			var key: String = pair[0]
+	if _strip != null:
+		for key in CampPages.pages():
 			if not _sub_btns.has(key) and _sub_listed(key):
-				_add_sub_btn(key, pair[1])
+				_add_page_btn(key)
+		for place: String in _place_btns:
+			(_place_btns[place] as Button).visible = not pages_in(place).is_empty()
+		if not _sub_btns.has(_sub):
+			_sub = CampPages.FIRST
 	for key in LATE_PAGES:
 		if _sub_btns.has(key) and not _pages.has(key):
 			match key:
@@ -1412,15 +1425,44 @@ func _sync_done_mark() -> void:
 			ReadyMark.attach(_comm_sub_btns[pair[0]] as Button, int(pair[1]) > 0, 20.0, ReadyMark.DONE_ART, tip)
 
 
-## 396：手里有解锁神殿的机会没用、而且有落成了能解锁的 —— 「后勤」导航和「万神院」子页签挂红点（份数）
-func _sync_temple_dot() -> void:
-	var n := Pantheon.chances(flow.meta) if Pantheon.arrived(flow.meta) and flow.can_visit_any() else 0     # v8.75 测试：机会只能用在没落成的神殿上时不挂
+## CAMP-TIDY-01：后勤的红点只为三种事挂 —— 能领的（神殿、收藏家）、做好了等着拿的（熟了的地、付过费还没挑的词条）、头一次开放。
+## 看过就没，再多出来才又挂；三处和「后勤」写里面各页的合计
+func _sync_page_dots() -> void:
+	var meta := flow.meta
+	CampPages.begin(meta, _sub_btns.keys().filter(_page_open))
+	var sums := {}
+	for key: String in _sub_btns:
+		var due := _due_of(key)
+		var opened := _page_open(key)
+		if key == page() and is_visible_in_tree():
+			CampPages.look(meta, key, due, opened)
+		var n := CampPages.dot(meta, key, due, opened)
+		RedDot.attach(_sub_btns[key] as Button, n)
+		var place := CampPages.place_of(key)
+		sums[place] = int(sums.get(place, 0)) + n
+	for place: String in _place_btns:
+		RedDot.attach(_place_btns[place] as Button, int(sums.get(place, 0)))
 	if _tab_btns.has("logistics"):
-		RedDot.attach(_tab_btns["logistics"] as Button, n + (flow.meta.vault.due() if flow.vault_listed() else 0))     # VAULT-01：待选的闭展、没领的、能看货的
-	if _sub_btns.has("vault"):
-		RedDot.attach(_sub_btns["vault"] as Button, flow.meta.vault.due())
-	if _sub_btns.has("pantheon"):
-		RedDot.attach(_sub_btns["pantheon"] as Button, n)
+		RedDot.attach(_tab_btns["logistics"] as Button, sums.values().reduce(func(a: int, n: int) -> int: return a + n, 0))
+
+
+## 这一页开放了没有（列着、又不是「还没开放」的说明板）
+func _page_open(key: String) -> bool:
+	return _sub_listed(key) and (not Commissions.opens_known(StringName(key)) or flow.facility_open(StringName(key)))
+
+
+## 这一页有几样等着玩家
+func _due_of(key: String) -> int:
+	match key:
+		"pantheon":
+			return Pantheon.chances(flow.meta) if Pantheon.arrived(flow.meta) and flow.can_visit_any() else 0     # v8.75 测试：机会只能用在没落成的神殿上时不挂
+		"vault":
+			return flow.meta.vault.due()     # VAULT-01：待选的闭展、没领的、能看货的
+		"nursery":
+			return flow.meta.nursery.ripe_count() if flow.nursery_ripe() else 0
+		"smithy":
+			return 0 if flow.meta.process_pending.is_empty() else 1     # P05-4：刷新词条付过费，等着挑
+	return 0
 
 
 ## 营地的石刻通知（389 定稿：阵营到来、节点到了、赠礼共用）：暗幕 → 浅石格里纹章 72 + 阵营名 30 → [param mid]（可空）
@@ -1962,23 +2004,19 @@ func alchemy_mode() -> bool:
 	return _shelf != null and _shelf.select_mode and _shelf.select_rule.is_valid()
 
 
-## 342 B3：苗圃里有熟的 —— 后勤页签（26）与苗圃小键（20）的字后面挂一个「可收获」小图（作者 2026-11-21 选 2 芽加金星），
-## 悬停写「可收获」；不弹窗
+## 342 B3：苗圃里有熟的 —— 图标排上苗圃那颗换成「可收获」小图（作者 2026-11-21 选 2 芽加金星），悬停多一行「可收获」；不弹窗。
+## 左列只挂红点（CAMP-TIDY-01）
 func _sync_ripe_mark() -> void:
-	var ripe := flow.nursery_ripe()
-	if _tab_btns.has("logistics"):
-		_ripe_mark(_tab_btns["logistics"] as Button, ripe, 26.0)
 	if _sub_btns.has("nursery"):
-		_ripe_mark(_sub_btns["nursery"] as Button, ripe, 20.0)
+		var b := _sub_btns["nursery"] as Button
+		var ripe := flow.nursery_ripe()
+		(b.get_node("Glyph") as Control).visible = not ripe
+		b.icon = UiTheme.art_cached("nursery/ripe_mark") if ripe else null
+		b.tooltip_text = UiText.t(PAGE_TEXT["nursery"]) + ("\n" + UiText.t("nursery.ripe") if ripe else "")
 	if _nursery != null:
 		_nursery.refresh()
 	if _pantheon != null:
 		_pantheon.refresh()     # 377
-
-
-## 键上挂（或摘掉）「可收获」小图：贴在字后面，竖直居中（[ReadyMark]，委托能【完成】也用它）
-func _ripe_mark(b: Button, ripe: bool, side: float) -> void:
-	ReadyMark.attach(b, ripe, side, "nursery/ripe_mark", UiText.t("nursery.ripe"), "RipeMark")
 
 
 ## 342 B3：垦户社到营地了没有
@@ -2010,11 +2048,9 @@ func _build_sub_tabs(left: VBoxContainer, tab_key: String) -> void:
 	row.add_child(indent)
 	var box := _vbox(6)
 	row.add_child(box)
-	var btns := sub_tab_buttons(tab_key)
+	var btns := _place_btns if tab_key == "logistics" else sub_tab_buttons(tab_key)
 	for pair in SUB_TABS[tab_key]:
 		var key: String = pair[0]
-		if tab_key == "logistics" and not _sub_listed(key):
-			continue
 		var b := _sub_btn(key, pair[1])
 		btns[key] = b
 		box.add_child(b)
@@ -2056,21 +2092,65 @@ func _sub_btn(key: String, text_key: String) -> Button:
 	return b
 
 
-## 补一颗后勤小键，插在 [constant SUB_TABS] 里它该在的位置
-func _add_sub_btn(key: String, text_key: String) -> void:
-	var b := _sub_btn(key, text_key)
+#region CAMP-TIDY-01 图标排
+## 中列最上面一排：这一处的几页各一颗图标键，排尾写着现在是哪页。只有一页时不露
+func _build_strip() -> void:
+	_strip = _hbox(8)
+	_strip.name = "PageStrip"
+	_strip.visible = false
+	_middle.add_child(_strip)
+	_strip_name = HeaderTag.new()
+	_strip_name.name = "PageName"
+	_strip_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_strip.add_child(_strip_name)
+
+
+## 补一颗图标键，插在 [constant CampPages.PLACES] 里它该在的位置
+func _add_page_btn(key: String) -> void:
+	var b := UiTheme.make_stone_button("", func(): show_tab(key), false, PAGE_KEY)
+	b.name = "Page_" + key
+	b.toggle_mode = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.tooltip_text = UiText.t(PAGE_TEXT[key])
+	b.accessibility_name = b.tooltip_text
+	CampGlyph.on(b, key)
 	var at := 0
-	for pair in SUB_TABS["logistics"]:
-		if pair[0] == key:
+	for other in CampPages.pages():
+		if other == key:
 			break
-		if _sub_btns.has(pair[0]):
+		if _sub_btns.has(other):
 			at += 1
-	_sub_box.add_child(b)
-	_sub_box.move_child(b, at)
+	_strip.add_child(b)
+	_strip.move_child(b, at)
 	_sub_btns[key] = b
 
 
-## 测试看：后勤（264：或书架）的分页小键
+## 这一处现在列着的几页
+func pages_in(place: String) -> Array:
+	return CampPages.PLACES[place].filter(func(key: String) -> bool: return _sub_btns.has(key))
+
+
+func _sync_strip() -> void:
+	var place := CampPages.place_of(_sub)
+	_strip.visible = _tab == "logistics" and pages_in(place).size() > 1
+	for key: String in _sub_btns:
+		var b := _sub_btns[key] as Button
+		b.visible = CampPages.place_of(key) == place
+		b.set_pressed_no_signal(key == _sub)
+		(b.get_node("Glyph") as Control).queue_redraw()
+	var row := pages_in(place)
+	for i in range(1, row.size()):     # 手柄、方向键左右在这一排里走
+		var a := _sub_btns[row[i - 1]] as Button
+		var b := _sub_btns[row[i]] as Button
+		a.focus_neighbor_right = a.get_path_to(b)
+		b.focus_neighbor_left = b.get_path_to(a)
+	for key: String in _place_btns:
+		(_place_btns[key] as Button).set_pressed_no_signal(_tab == "logistics" and key == place)
+	_strip_name.text = UiText.t(PAGE_TEXT[_sub])
+#endregion
+
+
+## 测试看：后勤各页的图标键（264：或书架的分页小键）
 func sub_tab_buttons(tab_key: String = "logistics") -> Dictionary:
 	if tab_key == "commissions":
 		return _comm_sub_btns
@@ -2787,6 +2867,8 @@ func show_tab(p_name: String) -> void:
 		if _commissions != null:
 			_commissions.show_sub(p_name.trim_prefix("commission_"))
 		p_name = "commissions"
+	if _place_btns.has(p_name):     # CAMP-TIDY-01：左列三处 = 那一处上回看的页
+		p_name = CampPages.last_in(flow.meta, p_name, pages_in(p_name))
 	if _sub_btns.has(p_name):
 		_sub = p_name
 		p_name = "logistics"
@@ -2803,7 +2885,7 @@ func show_tab(p_name: String) -> void:
 	if _tab != "" and shown != was:
 		close_guide()
 		notice_layer().clear()     # 游戏测试 v4.34：上一页的告示（「买不了：钱不够」）不跟到下一页
-	_expanded_group = p_name if SUB_TABS.has(p_name) else ""
+	_expanded_group = p_name if SUB_TABS.has(p_name) else "logistics"     # CAMP-TIDY-01：没有子键的页上，后勤三处一直露着，去哪页都不过两下
 	_tab = p_name
 	_swap_backdrop(backdrop_of(shown))
 	for key in _pages:
@@ -2820,8 +2902,10 @@ func show_tab(p_name: String) -> void:
 			b.button_pressed = key == p_name     # 发 toggled：图标跟着换（按键本身没连 toggled 之外的回调）
 	if _sub_box != null:
 		_sub_box.get_parent().visible = _expanded_group == "logistics"
-		for key in _sub_btns:
-			(_sub_btns[key] as Button).set_pressed_no_signal(key == _sub)
+		_sync_strip()
+		if p_name == "logistics":
+			CampPages.look(flow.meta, _sub, _due_of(_sub), _page_open(_sub))
+		_sync_page_dots()
 	if _shelf_sub_box != null:
 		_shelf_sub_box.get_parent().visible = _expanded_group == "shelf"
 	if _comm_sub_box != null:
@@ -3271,7 +3355,7 @@ func _refresh() -> void:
 	_sync_sub_pages()     # 测试 v7.55
 	_sync_ripe_mark()     # 342 B3（苗圃页也一起刷：熟了【收获】跟着亮）
 	_sync_gift_dot()     # 389 第七节
-	_sync_temple_dot()     # 396
+	_sync_page_dots()     # CAMP-TIDY-01
 	_sync_letter()     # LETTER-01
 	_sync_caller()     # GATE-01
 	if _alchemy != null:

@@ -212,6 +212,8 @@ var last_trip: Dictionary = {}
 var tidy_sort: int = 0
 ## RETURN-01：【收拾】每一类上回选的做法（[HomeTidy]，类 → 做法；放仓库不记）
 var home_ways: Dictionary = {}
+## CAMP-TIDY-01：后勤三处各停在哪一页、红点看过几样（[CampPages]）
+var camp_pages: Dictionary = {}
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
@@ -1369,6 +1371,8 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.duplicate(true)     # RELIC-01
 	if not callers.is_empty():
 		out["callers"] = callers.duplicate(true)     # GATE-01
+	if not camp_pages.is_empty():
+		out["camp_pages"] = camp_pages.duplicate(true)     # CAMP-TIDY-01
 	if not home_ways.is_empty():
 		out["home_ways"] = home_ways.duplicate()     # RETURN-01：都放仓库就不写
 	if not bench_carry.is_empty():
@@ -1615,6 +1619,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.layout_book = LayoutBook.from_dict(d.get("layout_book"))     # BOOK-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
+	m.camp_pages = CampPages.from_save(d.get("camp_pages"))     # CAMP-TIDY-01
 	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
