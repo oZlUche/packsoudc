@@ -164,10 +164,10 @@ func way_back(mark: Dictionary) -> Array[int]:
 	var prev := {here: here}
 	var queue: Array[int] = [here]
 	while not queue.is_empty() and not prev.has(to):
-		var at: int = queue.pop_front()
-		for nb in MapNavigator.available_moves(_run.map, at):
+		var near: int = queue.pop_front()
+		for nb in MapNavigator.available_moves(_run.map, near):
 			if nb != fork and not prev.has(nb) and _run.travel.arrivals.has(nb):
-				prev[nb] = at
+				prev[nb] = near
 				queue.append(nb)
 	if not prev.has(to):
 		return none
