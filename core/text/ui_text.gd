@@ -1757,6 +1757,11 @@ const TEXT := {
 	"loss_ledger.box": {"zh": "匣子消耗", "en": "Box used up"},
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
 	"pages.title": {"zh": "巡路员的日志", "en": "The Warden's Log"},     # PAGES-01
+	"letters.title": {"zh": "守夜人的信", "en": "The Night Watch's Letters"},     # LETTER-01
+	"letters.key": {"zh": "拆信", "en": "Open Letter"},
+	"letters.to": {"zh": "致：营地里还醒着的那位", "en": "To whoever is still awake at camp"},
+	"letters.stored": {"zh": "已放进仓库", "en": "In the warehouse"},
+	"letters.flower": {"zh": "窗台上的花", "en": "Flowers on the Windowsill"},
 	"pages.remake": {"zh": "重做%s（%d 金）", "en": "Remake %s (%d gold)"},
 	"pages.no_funds": {"zh": "金币不够", "en": "Not enough gold"},
 	"old_pack.claim": {"zh": "领取旧背包", "en": "Claim Old Pack"},     # P06-2A 包架免费领
