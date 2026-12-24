@@ -38,7 +38,7 @@ static func main(id: String, extra: Dictionary = {}) -> int:
 		"ADBD": return maxi(1, RAT_EVERY - _n(extra, "D"))
 		"ABCDA": return mini(100, 25 + 5 * _n(extra, "D"))
 		"ADCBA": return 140 + 20 * _n(extra, "C")
-		"ABDCA": return mini(100, 60 + 20 * _n(extra, "A"))
+		"ABDCA": return 1 + _n(extra, "C")
 		"ACDBA": return maxi(10, 35 - 5 * _n(extra, "A"))
 		"BACDB", "BDCAB": return 2 + _n(extra, "C")
 		"CABDC": return 12 + 5 * _n(extra, "C")
@@ -61,12 +61,12 @@ static func side(id: String, extra: Dictionary = {}) -> int:
 
 
 ## STAR-LINES-02：五枚的六条，另外几样只有多出一枚才有的（没有 = 0）
-## - 走图的四条：[code]uses[/code] 每张图几次；压舱 [code]count[/code] 算几件、[code]less[/code] 再少几点；
+## - 走图的四条：[code]uses[/code] 每张图几次；压舱走路的次数，[code]fights[/code] 管几场、[code]room[/code] 负重上限多百分之几；
 ##   留白 [code]lucky[/code] 再掷几次、[code]sooner[/code] 搜索少花几点；淘金、拣货 [code]slots[/code] 比几件、[code]light[/code] 留下的那件轻百分之几
 ## - 专精 [code]heal[/code] 满层时回生命上限的百分之几、[code]keep[/code] 头一次断了留几层；轮舞 [code]armor[/code] 护甲、[code]sooner[/code] 别的武器少等百分之几
 static func more(id: String, extra: Dictionary = {}) -> Dictionary:
 	match id:
-		"ABDCA": return {"uses": 3 + _n(extra, "B"), "count": 1 + _n(extra, "C"), "less": _n(extra, "D")}
+		"ABDCA": return {"uses": 4 + _n(extra, "B") + _n(extra, "D"), "fights": 4 + _n(extra, "B"), "room": 10 * _n(extra, "A")}
 		"ACDBA": return {"uses": 2 + _n(extra, "B"), "lucky": _n(extra, "C"), "sooner": _n(extra, "D")}
 		"BACDB", "BDCAB": return {"uses": 2 + _n(extra, "B"), "slots": 1 + _n(extra, "D"), "light": mini(100, 25 * _n(extra, "A"))}
 		"CABDC": return {"heal": 2 * _n(extra, "B"), "keep": _n(extra, "D")}

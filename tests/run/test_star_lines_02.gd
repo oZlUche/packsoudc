@@ -154,62 +154,81 @@ static func _next(r: RunState) -> MoveIntent:
 
 
 static func run_ballast(t: TestCase) -> void:
-	t.begin("压舱：超重走一步，最重的一件材料轻 60%，每张图 3 次；用不上的不算")
+	t.begin("压舱走路：寸步难行时不翻倍，每张图 4 次；用不上的不算")
 	var r := _start(t)
 	var big := _ore(t, r, 60, Vector2i(5, 3))
 	_lay(t, r, "ABDCA")
 	t.eq(StarRoad.active(r), {"ABDCA": {}}, "读得到")
 	t.check(StarLinesFill.laid_out(r).has("ABDCA"), "背包里有开关")
 	_fill(r, big, 5)
-	t.eq(r.travel.action_cost_mult, 2, "走路翻倍")
+	t.eq([r.travel.action_cost_mult, r.encumbrance_level()], [2, 3], "走路翻倍，显示的还是寸步难行")
 	var step := _next(r)
 	var base := step.action_cost
-	t.eq(r.travel.cost_of(step), base, "压舱：不翻倍")
 	var stars := 0
 	var costs := []
-	for i in 5:
+	for i in 6:
 		var bill := r.travel.quote(step, 0, -1, {}, -1, 0, stars)
 		stars = int(bill.stars)
 		costs.append(int(bill.actions))
-	t.eq(costs, [base, base, base, base * 2, base * 2], "连着预览 5 步，只有前 3 步")
+	t.eq(costs, [base, base, base, base, base * 2, base * 2], "连着预览 6 步，只有前 4 步")
 	r.star_core.set_enabled("ABDCA", false)
-	t.eq(r.travel.cost_of(step), base * 2, "停用")
+	t.eq([r.travel.cost_of(step), r.battle_load_level()], [base * 2, 3], "停用")
 	r.star_core.set_enabled("ABDCA", true)
-	for n in 3:
-		t.eq(StarRoad.left(r, "ABDCA", {}), 3 - n, "还剩")
+	for n in 4:
+		t.eq(StarRoad.left(r, "ABDCA", {}), 4 - n, "还剩")
 		StarRoad.stepped(r, step, bool(r.travel.quote(step, 0).star_used))
-	t.eq([r.travel.cost_of(step), StarRoad.left(r, "ABDCA", {})], [base * 2, 0], "用完了")
+	t.eq([r.travel.cost_of(step), StarRoad.left(r, "ABDCA", {}), StarRoad.left(r, "ABDCA", {}, "fights")], [base * 2, 0, 4], "走路的用完了，打仗的另算")
 	var saved := MapGraph.from_dict(JSON.parse_string(JSON.stringify(r.map.to_dict())))
-	t.eq(int(saved.layout_meta[StarRoad.USED]["ABDCA"]), 3, "跟着这张图存")
+	t.eq(int(saved.layout_meta[StarRoad.USED]["ABDCA"]), 4, "跟着这张图存")
 
-	t.begin("压舱：多一枚水多 1 次，多一枚地轻 80%，多一枚火算 2 件，多一枚风还超重时少花 1 点；轻不下来就不用掉")
+	t.begin("压舱打仗：负重低一档，每张图 4 场；减得一样多的、没超重的不算用掉")
 	r.map.layout_meta.erase(StarRoad.USED)
-	var second := _ore(t, r, 30, Vector2i(7, 3))
-	for order: String in ["ABDCA", "ABDCAA", "ABDCAC"]:
-		_lay(t, r, order)
-		_fill(r, big, 1)
-		var w := ItemWeight.of_in(r.board.get_item(big), r.board)
-		t.eq(StarRoad._relief(r, _cuts(r)), {"ABDCA": floori(w * 0.6), "ABDCAA": floori(w * 0.8), "ABDCAC": floori(w * 0.6) + 18}[order], "%s 一共轻多少" % order)
-	_lay(t, r, "ABDCAB")
-	t.eq(StarRoad.left(r, "ABDCA", StarRoad.active(r)["ABDCA"]), 4, "多 1 次")
-	r.board.remove(second)
-	for order: String in ["ABDCA", "ABDCAD"]:
-		_lay(t, r, order)
-		_fill(r, big, 1)
-		_fill(r, big, floori(ItemWeight.of_in(r.board.get_item(big), r.board) * 0.6) * 4)
-		var bill := r.travel.quote(step, 0)
-		t.eq([int(bill.actions), bill.star_used], [base * 2 - 1, true] if order.length() == 6 else [base * 2, false], "%s 轻了还是超重" % order)
+	var want := {0: [0, 4], 1: [0, 3], 2: [1, 3], 3: [2, 4]}
+	for level: int in want:
+		r.map.layout_meta.erase(StarRoad.USED)
+		_at_level(r, big, level)
+		t.eq([r.encumbrance_level(), r.battle_load_level(), r.fight_load_level()], [level, want[level][0], want[level][0]], "第 %d 档" % level)
+		var with := r.compile_player(true)
+		r.star_core.set_enabled("ABDCA", false)
+		var bare := r.compile_player(true)
+		r.star_core.set_enabled("ABDCA", true)
+		t.eq(_regen(with) > _regen(bare), want[level][1] == 3, "耐力回复多不多")
+		var strip := StatsStrip.new()
+		strip.use_inlay(true, StatsStrip.ORDER_PLAYER)
+		t.eq(strip._load_words(r)["sub"], r.encumbrance.name_of(want[level][0]), "战前屏写实际算的那一档")
+		strip.free()
+		t.eq(with.passives.any(func(n: PassiveNote) -> bool: return n.id == &"star:ABDCA"), level > 0, "战前写不写")
+		StarRoad.fought(r)
+		t.eq(StarRoad.left(r, "ABDCA", {}, "fights"), want[level][1], "用掉没有")
+	_at_level(r, big, 1)
+	for n in 5:
+		StarRoad.fought(r)
+	t.eq([r.battle_load_level(), StarRoad.left(r, "ABDCA", {}, "fights"), StarRoad.left(r, "ABDCA", {})], [1, 0, 4], "4 场用完")
+
+	t.begin("压舱：多一枚水各多 1 次，多一枚火再低一档，多一枚地负重上限 +10%，多一枚风走路多 1 次；少一枚就断开")
+	r.map.layout_meta.erase(StarRoad.USED)
+	var cap := r.carry_capacity()
+	for row: Array in [["ABDCAB", 5, 5, 1, 0], ["ABDCAD", 5, 4, 1, 0], ["ABDCAC", 4, 4, 2, 0], ["ABDCAA", 4, 4, 1, 10]]:
+		_lay(t, r, row[0])
+		_at_level(r, big, 2)
+		var extra: Dictionary = StarRoad.active(r)["ABDCA"]
+		t.eq([StarRoad.left(r, "ABDCA", extra), StarRoad.left(r, "ABDCA", extra, "fights"), 2 - r.battle_load_level(), r.carry_capacity()],
+			[row[1], row[2], row[3], cap + floori(cap * row[4] / 100.0)], row[0])
 	_lay(t, r, "ABDC")
-	t.eq(StarRoad.active(r), {}, "少一枚就断开")
+	t.eq([StarRoad.active(r), r.battle_load_level() == r.encumbrance_level()], [{}, true], "断开")
 	Astro._end(r)
 
 
-static func _cuts(r: RunState) -> Dictionary:
-	var extra: Dictionary = StarRoad.active(r)["ABDCA"]
-	var out := {}
-	for uid in StarRoad._heaviest(r, int(Numbers.more("ABDCA", extra)["count"])):
-		out[uid] = Numbers.main("ABDCA", extra)
-	return out
+static func _regen(spec: CombatantSpec) -> int:
+	return spec.baseline.total_of(BattleStats.REGEN_STAMINA)
+
+
+## 把总重调到刚进第 [param level] 档；0 = 正好没超
+static func _at_level(r: RunState, uid: int, level: int) -> void:
+	var it := r.board.get_item(uid)
+	var line := floori(r.carry_capacity() * r.encumbrance.levels[level - 1].over) + 1 if level > 0 else r.carry_capacity()
+	it.state[ItemInstance.WEIGHT_ADD_KEY] = int(it.state[ItemInstance.WEIGHT_ADD_KEY]) + line - r.carry_weight()
+	r.refresh_encumbrance()
 
 
 static func run_walk(t: TestCase) -> void:
@@ -224,7 +243,7 @@ static func run_walk(t: TestCase) -> void:
 	t.check(ActionPreview.lines(shown).contains(UiText.t("preview.star_cut") % step.action_cost), "看得见")
 	var had := r.travel.clock.total
 	t.check(r.travel.apply(step), "走")
-	t.eq([r.travel.last_cost, r.travel.clock.total - had >= step.action_cost, StarRoad.left(r, "ABDCA", {})], [step.action_cost, true, 2], "用掉一次")
+	t.eq([r.travel.last_cost, r.travel.clock.total - had >= step.action_cost, StarRoad.left(r, "ABDCA", {})], [step.action_cost, true, 3], "用掉一次")
 	Astro._end(r)
 
 
@@ -271,7 +290,6 @@ static func run_search(t: TestCase) -> void:
 		var id: String = row[0].left(5)
 		_lay(t, r, row[0])
 		_forget(r, spots)
-		var changed := 0
 		for i in spots.size():
 			var got := _dig(r, spots[i])
 			var was: Array[StringName] = plain[i]
@@ -283,7 +301,6 @@ static func run_search(t: TestCase) -> void:
 				continue
 			t.eq([got.size(), got.slice(1)], [was.size(), was.slice(1)], "只动头一件")
 			if got[0] != was[0]:
-				changed += 1
 				t.check(StarRoad.better(r, id, got[0], was[0]), "%s 换成更好的：%s → %s" % [id, was[0], got[0]])
 		t.eq(StarRoad.left(r, id, StarRoad.active(r)[id]), 0, "%s 用完" % row[0])
 	_lay(t, r, "ACDBA")
@@ -335,6 +352,7 @@ static func run_search_more(t: TestCase) -> void:
 	big = _ore(t, r, 60, Vector2i(5, 3))
 	_lay(t, r, "BACD")
 	_fill(r, big, 5)
+	t.check(int(r.travel.quote(step, 0).star_cut) == 0, "没有轻着的")
 	r.map.layout_meta[StarRoad.LIGHT] = [[big, 25, 1]]
 	var one := r.travel.quote(step, 0)
 	var two := r.travel.quote(step, 0, -1, {}, -1, 0, int(one.stars))

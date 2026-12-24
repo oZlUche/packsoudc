@@ -403,7 +403,7 @@ static func run_view(t: TestCase) -> void:
 		UiText.lang = lang
 		for id: String in Numbers.IDS:
 			t.check(StarLines.name_of(id) != "" and not StarLines.name_of(id).contains("star_rule"), id)
-			t.check(not StarLines.describe(id, {"A": 1, "B": 1, "C": 1, "D": 1}).contains("%d"), "%s 说明" % id)
+			t.check(not StarRoad.describe(id, {"A": 1, "B": 1, "C": 1, "D": 1}).contains("%d"), "%s 说明" % id)
 		for id: String in StarLines.IDS:
 			var e := BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 0, {"effect": StarLines.EFFECT, "line": id, "amount": 30000, "target": 1, "layers": 1})
 			var line := StarLines.told(e, "我", func(_uid: int) -> String: return "剑")

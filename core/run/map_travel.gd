@@ -296,29 +296,25 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 	var mult := action_cost_mult
 	if step_mult.is_valid():
 		mult = int(step_mult.call(intent))
-	var star := {"mult": mult, "less": 0, "used": false, "stars": stars}
+	var star := {"mult": mult, "used": false, "stars": stars}
 	if star_step.is_valid():
 		star = star_step.call(intent, 1 if free else mult, stars)
-	var star_cut: int = 0 if free else intent.action_cost * (mult - int(star["mult"])) + int(star["less"])
+	var star_cut: int = 0 if free else intent.action_cost * (mult - int(star["mult"]))
 	mult = mult if free else int(star["mult"])
 	var spared: bool = not free and mult > 1 and step_spare.is_valid() and step_spare.call(intent)
 	if spared:
 		mult = 1
-		star_cut -= int(star["less"])
-		if star["used"]:     # 配重扣把剩下的都免了，压舱这一次不用掉
-			star.merge({"less": 0, "used": false, "stars": int(star["stars"]) - 1}, true)
-	var less := int(star["less"])
 	var more := 0
 	if step_extra.is_valid() and not free:
 		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0)))
 	if crowd.is_valid() and not free and intent.kind == MoveIntent.STEP:
 		more += int(crowd.call(intent.to_id))
 	var cut := 0
-	if not free and intent.action_cost * (mult - 1) > less and load_cuts.is_valid() and int(load_cuts.call()) > cuts:
+	if not free and mult > 1 and intent.action_cost > 0 and load_cuts.is_valid() and int(load_cuts.call()) > cuts:
 		cut = 1
-	if step_waive.is_valid() and not free and intent.action_cost * (mult - 1) > cut + less:     # CARGO-01：靴子免掉的那一点先算
-		more -= int(step_waive.call(intent.action_cost * (mult - 1) - cut - less, paid))
-	return {"actions": 0 if free else intent.action_cost * maxi(1, mult) - cut - less + more,
+	if step_waive.is_valid() and not free and intent.action_cost * (mult - 1) > cut:     # CARGO-01：靴子免掉的那一点先算
+		more -= int(step_waive.call(intent.action_cost * (mult - 1) - cut, paid))
+	return {"actions": 0 if free else intent.action_cost * maxi(1, mult) - cut + more,
 		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": spared, "cut": cut,
 		"star_used": star["used"], "star_cut": star_cut, "stars": star["stars"]}
 

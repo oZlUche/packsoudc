@@ -487,10 +487,14 @@ func _load_words(run: RunState) -> Dictionary:
 		return {"main": main, "sub": UiText.t("strip.load") if _inlay == "narrow" else UiText.t("strip.load_not_counted"), "main_color": _main_color(), "sub_color": _sub_color(), "sub_bold": false,
 			"tip": UiText.t("strip.load_off") % main}
 	var lv := run.encumbrance_level()
+	var used := run.battle_load_level()
+	var eased := "\n" + UiText.t("star.ballast_now") % run.encumbrance.name_of(used) if used < lv else ""     # STAR-LINES-02：星轨【压舱】
+	if _inlay == "narrow":     # 战前屏写这一场实际算的那一档
+		lv = used
 	var level_name := run.encumbrance.name_of(lv)
 	return {"main": main, "sub": level_name,
 		"main_color": _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0,
-		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "")}
+		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "") + eased}
 
 
 ## 出手的几件各自约多少 DPS（3.1 待定：列）

@@ -1,4 +1,4 @@
-## 走图时读的四条五枚星轨（STAR-LINES-02，docs/plans/2026-12-24-star-lines-2.md）：压舱管超重的那一步，留白、淘金、拣货管普通搜索。
+## 走图时读的四条五枚星轨（STAR-LINES-02，docs/plans/2026-12-24-star-lines-2.md）：压舱管背得重时的走路和打仗，留白、淘金、拣货管普通搜索。
 ##
 ## - 走这一步、搜这一下的那一刻才读线，读的是当时的摆法；占星师自己的星轨仪和借来的经尺都算，同名的第二条当首元素多一枚，不另给次数
 ## - 每张图用过几次记在 [code]map.layout_meta[/code]，跟着这张图存；一个搜索点每条只管一次，记在节点内容里
@@ -46,24 +46,58 @@ static func active(run: RunState, commit: bool = false) -> Dictionary:
 
 
 ## 这张图上还能用几次
-static func left(run: RunState, id: String, extra: Dictionary) -> int:
-	return maxi(0, int(Numbers.more(id, extra)["uses"]) - int((run.map.layout_meta.get(USED, {}) as Dictionary).get(id, 0)))
+static func left(run: RunState, id: String, extra: Dictionary, what: String = "uses") -> int:
+	return maxi(0, int(Numbers.more(id, extra)[what]) - int((run.map.layout_meta.get(USED, {}) as Dictionary).get(_key(id, what), 0)))
 
 
-static func _spend(run: RunState, id: String) -> void:
+## 压舱走路、打仗各记各的
+static func _key(id: String, what: String) -> String:
+	return id if what == "uses" else id + ":" + what
+
+
+static func _spend(run: RunState, id: String, what: String = "uses") -> void:
 	var used: Dictionary = run.map.layout_meta.get(USED, {})
-	used[id] = int(used.get(id, 0)) + 1
+	used[_key(id, what)] = int(used.get(_key(id, what), 0)) + 1
 	run.map.layout_meta[USED] = used
 	active(run, true)
 #endregion
 
 
 #region 压舱
-## 这一步照走路倍数 [param mult] 走，星轨帮多少：{mult 帮过以后的倍数, less 再少几点, used 用不用掉一次压舱, stars 接着往下算的账}。
+## 这一场负重算第几档（[param level] = 照重量算的那一档，布鲁图斯这些减重已经算过了）
+static func fight_level(run: RunState, level: int) -> int:
+	if level <= 0:
+		return level
+	var lines := active(run)
+	if not lines.has(BALLAST) or left(run, BALLAST, lines[BALLAST], "fights") <= 0:
+		return level
+	return maxi(0, level - Numbers.main(BALLAST, lines[BALLAST]))
+
+
+## 真开打了：低了一档，减得也真的少了，才算用掉一场
+static func fought(run: RunState) -> void:
+	var level := int(run.on_fight_board(run.encumbrance_level))
+	var got := int(run.on_fight_board(run.battle_load_level))
+	if got < level and _cost_of(run, got) != _cost_of(run, level):
+		_spend(run, BALLAST, "fights")
+
+
+static func _cost_of(run: RunState, level: int) -> Array:
+	var row := run.encumbrance.row(level)
+	return row.mods.map(func(m: StatModifier) -> Array: return [m.stat, m.amount]) if row != null else []
+
+
+## 多一枚地：负重上限多百分之几
+static func capacity(run: RunState) -> int:
+	var lines := active(run)
+	return int(Numbers.more(BALLAST, lines[BALLAST])["room"]) if lines.has(BALLAST) else 0
+
+
+## 这一步照走路倍数 [param mult] 走，星轨帮多少：{mult 帮过以后的倍数, used 用不用掉一次压舱, stars 接着往下算的账}。
 ## [param stars] = 预览里前几步的账（见 [constant STEP]）
 static func step(run: RunState, intent: MoveIntent, mult: int, stars: int) -> Dictionary:
 	var on_foot := intent.kind == MoveIntent.STEP
-	var out := {"mult": mult, "less": 0, "used": false, "stars": stars + (STEP if on_foot else 0)}
+	var out := {"mult": mult, "used": false, "stars": stars + (STEP if on_foot else 0)}
 	if mult <= 1 or not on_foot or run.encumbrance == null:
 		return out
 	var walked := floori(stars / float(STEP))
@@ -71,39 +105,14 @@ static func step(run: RunState, intent: MoveIntent, mult: int, stars: int) -> Di
 	for row: Array in run.map.layout_meta.get(LIGHT, []):
 		if int(row[2]) > walked:
 			cuts[int(row[0])] = maxi(int(row[1]), int(cuts.get(int(row[0]), 0)))
-	var weight := run.step_weight(intent)
-	out["mult"] = _mult_at(run, weight - _relief(run, cuts))
+	var light := _relief(run, cuts)
+	if light > 0:
+		out["mult"] = run.encumbrance.travel_mult_of(run.encumbrance.level_of(maxi(0, run.step_weight(intent) - light), run.carry_capacity()))
 	if int(out["mult"]) <= 1:
 		return out
 	var lines := active(run)
-	if not lines.has(BALLAST) or left(run, BALLAST, lines[BALLAST]) <= stars % STEP:
-		return out
-	var more := Numbers.more(BALLAST, lines[BALLAST])
-	for uid in _heaviest(run, int(more["count"])):
-		cuts[uid] = maxi(Numbers.main(BALLAST, lines[BALLAST]), int(cuts.get(uid, 0)))
-	var after := _mult_at(run, weight - _relief(run, cuts))
-	var less := mini(int(more["less"]), intent.action_cost * (after - 1))
-	if after < int(out["mult"]) or less > 0:
-		out.merge({"mult": after, "less": less, "used": true, "stars": int(out["stars"]) + 1}, true)
-	return out
-
-
-static func _mult_at(run: RunState, weight: int) -> int:
-	return run.encumbrance.travel_mult_of(run.encumbrance.level_of(maxi(0, weight), run.carry_capacity()))
-
-
-## 普通材料和要送的货里最重的几件
-static func _heaviest(run: RunState, count: int) -> Array[int]:
-	var cargo := CargoModule.of(run)
-	var goods: Array = run.board.items().filter(func(it: ItemInstance) -> bool:
-		return HaulRelief.is_cargo(it) or cargo != null and cargo.item() == it)
-	goods.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
-		var wa := ItemWeight.of_in(a, run.board)
-		var wb := ItemWeight.of_in(b, run.board)
-		return wa > wb or wa == wb and a.uid < b.uid)
-	var out: Array[int] = []
-	for it: ItemInstance in goods.slice(0, count):
-		out.append(it.uid)
+	if lines.has(BALLAST) and left(run, BALLAST, lines[BALLAST]) > stars % STEP:
+		out.merge({"mult": 1, "used": true, "stars": int(out["stars"]) + 1}, true)
 	return out
 
 
@@ -218,8 +227,8 @@ static func _swap(run: RunState, s: SearchSession, got: Array[StringName]) -> vo
 
 ## 这一件能拿去比：独一的、打听好了的那件不动
 static func _fair(run: RunState, s: SearchSession, id: StringName) -> bool:
-	var tip: Variant = s.node.content.get(SearchSession.TIP_KEY, null)
-	if tip is Dictionary and not bool((tip as Dictionary).get("found", false)) and StringName(String((tip as Dictionary).get("id", ""))) == id:
+	var asked: Variant = s.node.content.get(SearchSession.TIP_KEY, null)
+	if asked is Dictionary and not bool((asked as Dictionary).get("found", false)) and StringName(String((asked as Dictionary).get("id", ""))) == id:
 		return false
 	var d := run.items.get_def(id)
 	return d != null and not d.is_unique()
@@ -289,18 +298,21 @@ static func _say(run: RunState, text: String) -> void:
 
 
 #region 给玩家看的
+## 哪条星轨都写得出
 static func describe(id: String, extra: Dictionary = {}) -> String:
+	if not Numbers.ROAD.has(id):
+		return StarLines.describe(id, extra)
 	var n := Numbers.main(id, extra)
 	var more := Numbers.more(id, extra)
 	var out := ""
 	match id:
 		BALLAST:
-			out = UiText.t("star.do_ABDCA") % [more["uses"], more["count"], n]
+			out = UiText.t("star.do_ABDCA") % [more["fights"], n, more["uses"]]
 		ROOM:
 			out = UiText.t("star.do_ACDBA") % [more["uses"], n]
 		_:
 			out = UiText.t("star.do_" + id) % [more["uses"], more["slots"], n]
-	for key: String in ["less", "lucky", "sooner", "light"]:
+	for key: String in ["room", "lucky", "sooner", "light"]:
 		if int(more.get(key, 0)) > 0:
 			out += UiText.t("star.more_road_" + key) % ([more[key], LUCK] if key == "lucky" else [more[key], Numbers.LIGHT_STEPS] if key == "light" else [more[key]])
 	return out
@@ -312,5 +324,7 @@ static func tip(run: RunState, id: String) -> String:
 		return StarLines.describe(id)
 	var lines := active(run)
 	var extra: Dictionary = lines.get(id, {})
+	if id == BALLAST:
+		return describe(id, extra) + UiText.t("star.ballast_left") % [left(run, id, extra, "fights"), left(run, id, extra)]
 	return describe(id, extra) + UiText.t("star.road_left") % left(run, id, extra)
 #endregion

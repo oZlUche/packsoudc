@@ -1499,7 +1499,12 @@ func battle_board(low: int = NOW) -> GridInventory:
 
 ## TECH-NEW-01：开战那一刻称包，先放地上的那件不算
 func fight_load_level() -> int:
-	return int(on_fight_board(encumbrance_level))
+	return int(on_fight_board(battle_load_level))
+
+
+## STAR-LINES-02：这一场负重实际按第几档算（星轨【压舱】会低一档）
+func battle_load_level() -> int:
+	return StarRoad.fight_level(self, encumbrance_level())
 
 
 ## 照这一场的背包（不含先放地上的那件）问一句只读的话
@@ -1534,7 +1539,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	# 129：负重减益（急速给每件参战道具，耐力回复 / 上限按基线折成真值给基线；不碰伤害）
 	var scale_on := encumbrance != null and RuleBreakers.active(board, RuleBreakers.SCALE) != null
 	if encumbrance != null:
-		var enc := encumbrance.combat_mods(encumbrance_level(), baseline)
+		var enc := encumbrance.combat_mods(battle_load_level(), baseline)
 		if scale_on:     # UNIQUE-01【逆秤】
 			enc["baseline"] = RuleBreakers.keep_regen(enc["baseline"])
 		input.mods.append_array(enc["items"])
@@ -1762,7 +1767,8 @@ func haul_frame() -> Dictionary:
 func carry_capacity() -> int:
 	if character == null or character.weight_capacity <= 0:
 		return 0
-	return buff_context().carry_capacity_of(character.weight_capacity)
+	var cap := buff_context().carry_capacity_of(character.weight_capacity)
+	return cap + floori(cap * StarRoad.capacity(self) / 100.0)     # STAR-LINES-02
 
 
 ## 现在第几级（0 = 轻装）。这一章没开负重恒为 0
@@ -2695,6 +2701,7 @@ func _wire_events() -> void:
 		_bag_count_at_battle = Feats.bag_count(self)
 		if HullModule.of(self) != null:
 			HullModule.of(self).note_fight()     # COMM-03
+		StarRoad.fought(self)     # STAR-LINES-02
 		RoleRun.of(self).fight_started(self, me, type)
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		P07AndreusTen.ambush_restore(self, raid)

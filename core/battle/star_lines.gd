@@ -1,4 +1,4 @@
-## 战斗里的星轨（STAR-LINES-01）：石座、负重前行只加开战护甲，编译时就给了；其余十一条在这里（专精、轮舞是 STAR-LINES-02 的；走图的四条在 [StarRoad]），跟着这一方打完一场。
+## 战斗里的星轨（STAR-LINES-01）：石座、负重前行只加开战护甲，编译时就给了；其余十一条在这里（专精、轮舞是 STAR-LINES-02 的；走图的四条不进战斗），跟着这一方打完一场。
 ## 开战前由 [StarLinesFill] 填好放进 [member CombatantSpec.stars]，开打时每个单位拿一份自己的（[method fresh]）。
 ##
 ## - 出手只认武器自己到点的那一下，同一下的几段只算一次，加伤也是整下都加；追加、被带动的不算，所以接力多出来的一下碰不到任何一条
@@ -454,8 +454,6 @@ static func describe(id: String, extra: Dictionary = {}) -> String:
 				if int(plus.get(key, 0)) > 0:
 					out += UiText.t("star.more_%s_%s" % [id, key]) % ([plus[key], Numbers.FOCUS_HEALS] if key == "heal" else [plus[key]])
 			return out
-	if Numbers.ROAD.has(id):
-		return StarRoad.describe(id, extra)
 	return UiText.t("star.do_" + id) % n
 
 

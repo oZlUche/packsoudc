@@ -111,8 +111,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			star_cut += int(bill.star_cut)
 			cuts += int(bill.cut)
 			paid = bill.paid
-			if bill.spared and intents.size() == 1:
-				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了
+			if (bill.spared or bill.star_used) and intents.size() == 1:
+				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了；STAR-LINES-02：压舱
 			places = bill.new_places
 			total += int(bill.actions)
 			var step_end := total
