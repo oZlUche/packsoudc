@@ -332,3 +332,8 @@ func faith_changed(_run: RunState) -> void:
 func kept_on_convert(_god_state: Dictionary) -> Dictionary:
 	return {}
 #endregion
+
+
+## 开局就认得星轨（STAR-READ-01：不用等碰巧摆成头一条）
+func knows_stars() -> bool:
+	return false
