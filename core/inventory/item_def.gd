@@ -222,6 +222,8 @@ func faith_tag() -> StringName:
 @export var bag_weight_mult: float = 1.0
 ## MAP04-D 矿灯：头顶（屏幕上方，不跟着转）一格空着才亮，熄着不参战（[ClearAbove]）
 @export var needs_clear_above: bool = false
+## THROW-01：几件一组（三把小斧）—— 搜到、店里上架都是一次这么多件，每件各占各的格、各卖各的价
+@export var bundle: int = 1
 ## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
 @export var needs_fuel_above: bool = false
 ## MAP07-E 船歪着开战时什么不滑（[BoardSlide]）：`beside` 油缆 —— 它自己和贴边挨着的（斜对角不算）；`inside` 货网（仅 is_bag 为真时有效）——

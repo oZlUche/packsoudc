@@ -30,6 +30,8 @@ var flashes: int = 0
 var steps: Dictionary = {}
 ## uid → 几秒掉的（回放时刻）
 var fallen: Dictionary = {}
+## THROW-01：扔出去的：uid → [[从几秒, 到几秒（−1 = 不回来）], ...]
+var thrown: Dictionary = {}
 ## MAP07-D：背包最下面被淹了几行（[TideRise]）
 var water: int = 0:
 	set(v):
@@ -43,6 +45,7 @@ var lamp := Rect2i():
 var now: float = 0.0:
 	set(v):
 		now = v
+		_veil_thrown()
 		queue_redraw()
 
 
@@ -57,6 +60,8 @@ func reset(initial: Dictionary) -> void:
 	_flash.clear()
 	steps.clear()
 	fallen.clear()
+	thrown.clear()
+	_veil_thrown()
 	water = 0
 	lamp = Rect2i()
 	for uid in initial:
@@ -90,6 +95,29 @@ func shorten_cycle(uid: int, previous_ready: float, ready_at: float) -> void:
 func fall(uid: int, at: float) -> void:
 	fallen[uid] = at
 	queue_redraw()
+
+
+## THROW-01：这件从 [param at] 起不在，格子空着；[param back] = 几秒回来（−1 = 不回来）
+func leave(uid: int, at: float, back: float) -> void:
+	(thrown.get_or_add(uid, []) as Array).append([at, back])
+	queue_redraw()
+
+
+## 不在的那件不画，露出空格
+func _veil_thrown() -> void:
+	if view == null:
+		return
+	var off := {}
+	for uid: int in thrown:
+		if is_thrown(uid):
+			off[uid] = true
+	if off != view.veiled:
+		view.veiled = off
+		view.queue_redraw()
+
+
+func is_thrown(uid: int) -> bool:
+	return thrown.has(uid) and (thrown[uid] as Array).any(func(s: Array) -> bool: return now >= float(s[0]) and (float(s[1]) < 0.0 or now < float(s[1])))
 
 
 func is_fallen(uid: int) -> bool:
@@ -172,7 +200,7 @@ func _draw() -> void:
 				draw_rect(Rect2(Vector2(gone.origin + c) * cell, Vector2(cell, cell)), FALLEN)
 	for uid in cycles:
 		var p := progress_of(uid)
-		if p >= 1.0 or is_fallen(int(uid)):
+		if p >= 1.0 or is_fallen(int(uid)) or is_thrown(int(uid)):
 			continue
 		var item := view.inventory.get_item(int(uid))
 		if item == null:

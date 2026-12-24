@@ -106,6 +106,8 @@ var first_cost_pct := 0
 var hundred: HundredArms = null
 ## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
 var breakers: Dictionary = {}
+## THROW-01：带着会扔出去的东西时，它们不在的时候别的差多少；没带为空
+var throws: ThrowPlan = null
 ## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid
 var shuttle: Dictionary = {}
 

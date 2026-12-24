@@ -49,6 +49,7 @@ const COSTS := {
 	&"resource_condition": "res://core/battle/costs/resource_condition.gd",
 	&"axis_condition": "res://core/battle/costs/axis_condition.gd",
 	&"axis_cost": "res://core/battle/costs/axis_cost.gd",
+	&"throw_ready": "res://core/battle/costs/throw_ready.gd",     # THROW-01
 }
 
 ## 战斗作用域的效果。依赖扳机。
@@ -62,6 +63,7 @@ const COMBAT_EFFECTS := {
 	&"wear_damage": "res://core/battle/effects/wear_damage.gd",
 	&"delay_foe_weapon": "res://core/battle/effects/delay_foe_weapon.gd",
 	&"return_hit": "res://core/battle/effects/return_hit.gd",
+	&"throw_out": "res://core/battle/effects/throw_out.gd",     # THROW-01
 	&"answer_hit": "res://core/battle/effects/answer_hit.gd",     # RIDGE-BOSS-03
 	# FLASK-01：扔出去的状态（免疫写无效）、打掉护甲
 	&"throw_status": "res://core/battle/effects/throw_status.gd",

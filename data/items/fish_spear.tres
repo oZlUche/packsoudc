@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_jxkcu"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fs516"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_6od5m"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_is3f8"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_t1ivs"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_1tiia"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_lk1wr"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_yo1ap"]
+[ext_resource type="Script" path="res://core/battle/effects/throw_out.gd" id="9_7apun"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="10_c5o5r"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_r8te5"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_he361"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_obl42"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="14_ej22n"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="15_h6los"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="16_tddhy"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="17_jj60l"]
+
+[sub_resource type="Resource" id="Resource_tv58r"]
+script = ExtResource("4_is3f8")
+seconds = 0.6
+
+[sub_resource type="Resource" id="Resource_rqvx0"]
+script = ExtResource("6_1tiia")
+
+[sub_resource type="Resource" id="Resource_gk3bx"]
+script = ExtResource("8_yo1ap")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_3twgm"]
+script = ExtResource("9_7apun")
+seconds = 2.0
+back_delay = 0.3
+
+[sub_resource type="Resource" id="Resource_y08li"]
+script = ExtResource("10_c5o5r")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_mg4l1"]
+script = ExtResource("3_6od5m")
+trigger = SubResource("Resource_y08li")
+cadence = SubResource("Resource_tv58r")
+costs = Array[ExtResource("5_t1ivs")]([SubResource("Resource_rqvx0")])
+effects = Array[ExtResource("7_lk1wr")]([SubResource("Resource_gk3bx"), SubResource("Resource_3twgm")])
+
+[sub_resource type="Resource" id="Resource_3yftq"]
+script = ExtResource("11_r8te5")
+base_stats = {
+"damage": 48
+}
+rules = Array[ExtResource("3_6od5m")]([SubResource("Resource_mg4l1")])
+
+[sub_resource type="Resource" id="Resource_5xlaw"]
+script = ExtResource("16_tddhy")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)])
+
+[resource]
+script = ExtResource("15_h6los")
+id = &"fish_spear"
+display_name = "拴绳鱼叉"
+display_names = {
+"en": "Tethered Harpoon"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_5xlaw")
+rarity = 2
+weight = 6
+tags = Array[StringName]([&"weapon", &"ranged", &"burst", &"polearm"])
+material = "metal"
+combat = SubResource("Resource_3yftq")

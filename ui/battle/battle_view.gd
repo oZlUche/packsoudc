@@ -895,6 +895,14 @@ func _apply(e: BattleEvent) -> void:
 					if not _suppress_popups:
 						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))
 				return
+			if String(e.payload.get("effect", "")) == Throws.EFFECT:     # THROW-01：扔出去的那几格空着，冷却停到回来
+				if e.payload.get("phase") == Throws.OUT and e.side >= 0 and e.side < _overlays.size():
+					var gone_at := StatMath.to_float(e.time)
+					var flight := StatMath.to_float(e.get_int(&"fp")) if e.get_int(&"fp") >= 0 else -1.0
+					if flight > 0.0:
+						_overlays[e.side].delay_cycle(e.get_int(&"target"), gone_at, flight)
+					_overlays[e.side].leave(e.get_int(&"target"), gone_at, gone_at + flight if flight >= 0.0 else -1.0)
+				return
 			if e.get_name(&"effect") == BeatClash.EFFECT:     # ELITE-01：停下的那一方，每把武器的冷却往后推
 				var loser := e.get_int(&"loser", -1)
 				if loser >= 0 and loser < _overlays.size():

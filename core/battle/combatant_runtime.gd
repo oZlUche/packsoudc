@@ -110,6 +110,8 @@ var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
 var away_uid := 0
 var away_until := 0
+## THROW-01：扔出去还没回来的；没带会扔的 = 空
+var throws: Throws = null
 ## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
 var beat: BeatClash = null
 var carts: OreCarts = null
@@ -242,6 +244,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.snatcher:
 		rt.snatcher = FeatherSnatch.new()
 	rt.snatch_plan = spec.snatch_plan
+	if spec.throws != null:
+		rt.throws = Throws.attach(rt, spec.throws)
 	rt.trick = FoeTrick.from_spec(spec, p_side)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
@@ -275,6 +279,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	for late in closing:
 		rt._register(late)
 
+	if rt.throws != null:
+		rt.throws.add_sleepers(rt)
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
 	if spec.role != null:

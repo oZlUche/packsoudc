@@ -1495,6 +1495,13 @@ const TEXT := {
 	"tip.adj_early": {"zh": "挨着的%s每场头 %d 秒【急速】+%s%%", "en": "Adjacent %s: for the first %d s, Haste +%s%%"},     # MINE-BOSS-03
 	"tip.adj_push": {"zh": "命中后，挨着的%s下一次出手提前 %s 秒", "en": "On hit, adjacent %s strike %ss sooner"},
 	"fx.cycle_damage": {"zh": "%d 下一轮，依次 %s%%", "en": "cycling %d hits at %s%%"},
+	"fx.throw_self": {"zh": "扔出去 %s 秒，这期间它的格子算空格，回来才开始冷却", "en": "Leaves for %ss: its cells count as empty, and its cooldown starts once it is back"},
+	"fx.throw_back_hit": {"zh": "回来时再打一下，伤害 %d%%", "en": "hits again on the way back for %d%% damage"},
+	"fx.throw_back_delay": {"zh": "回来时，对手最快就绪的武器推迟 %s 秒", "en": "on return, delays the foe's soonest weapon by %ss"},
+	"fx.throw_air": {"zh": "天上已有 %d 把时，这一下伤害 +%d%%", "en": "with %d already in the air, this throw deals +%d%% damage"},
+	"fx.throw_beside": {"zh": "扔出紧挨着的一份矿石或石料，最重的先扔，伤害是它的重量 ×%s；没有就不扔。打完都回来", "en": "Throws a touching ore or stone, heaviest first, for %s× its weight; throws nothing without one. All return after battle"},
+	"fx.throw_idle": {"zh": "把整场没动过的最重一件扔出去，伤害是它的重量 ×%s；它本场不再有效果，打完回来", "en": "Throws your heaviest item that has not acted for %s× its weight; it does nothing more this battle and returns after"},
+	"log.throw_out": {"zh": "%s把%s扔了出去", "en": "%s hurls %s"},
 	"fx.delay_foe_weapon": {"zh": "命中后，对手最快就绪的武器推迟 %s 秒", "en": "On hit, delay the foe's soonest weapon by %ss"},
 	"log.habit_answer": {"zh": "号声应了%s一下", "en": "The horn answers %s"},
 	"fx.answer_hit": {"zh": "命中 %s 秒后再打一下，伤害 %d%%", "en": "%ss after a hit, strikes again for %d%% of it"},

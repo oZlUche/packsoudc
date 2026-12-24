@@ -136,14 +136,14 @@ static func run_groups(t: TestCase) -> void:
 			(by[r.group] as Array).append(String(r.output))
 	for g in by:
 		(by[g] as Array).sort()
-	t.eq(by["blade"], ["antler_pike", "bloodletter", "cleaver", "festering_blade", "longsword", "mithril_sword", "pincer_shears", "pruning_knife", "shortsword"], "刀剑")
-	t.eq(by["hammer"], ["belaying_pin", "pendulum_blade", "storm_maul", "warhammer"], "斧锤")
-	t.eq(by["bow"], ["gravel_arrows", "hook_arrows", "longbow", "ram_horn_bow", "shortbow", "swift_darts", "threaded_arrows", "whistling_arrows"], "弓")
+	t.eq(by["blade"], ["antler_pike", "bloodletter", "cleaver", "festering_blade", "fish_spear", "longsword", "mithril_sword", "pincer_shears", "pruning_knife", "returning_blade", "shortsword"], "刀剑")
+	t.eq(by["hammer"], ["belaying_pin", "juggling_axes", "pendulum_blade", "storm_maul", "warhammer"], "斧锤")
+	t.eq(by["bow"], ["gravel_arrows", "hook_arrows", "longbow", "ram_horn_bow", "shortbow", "sling_stones", "swift_darts", "threaded_arrows", "whistling_arrows"], "弓")
 	t.eq(by["staff"], ["frost_wand", "grand_magus_staff", "mage_staff", "magic_staff", "magus_staff", "struck_staff"], "252：法杖")
 	t.eq(by["smelt"], ["copper_ingot", "mithril_ingot", "silver_ingot", "silver_ingot"], "252：冶炼两张；346 加铜锭；MAP04-D 根银矿也炼银锭")
 	t.eq(by["shield"], ["antler_guard", "crab_shield", "oilskin_umbrella", "ring_shield", "round_shield", "spiked_board", "spring_buckler", "wax_shield"], "盾")
 	t.eq(by["armor"], ["down_vest", "leather_armor", "plate_cuirass"], "护甲（10-31 棉甲删了）")
-	t.eq(by["trinket"], ["acid_vial", "bone_flute", "caltrops", "cargo_net", "ember_box", "falconer_glove", "felt_boots", "fire_jar", "hand_bell", "hand_warmer", "hide_drum", "horn_lute", "left_glove", "lime_pouch", "mailed_fists", "miners_lamp", "nailed_boots", "reed_pipe", "rope_gloves", "signal_smoke", "soft_soles", "spore_sachet"], "饰物十七张：GLOVE-01 手套靴子七件、EXTRACT-01 信号烟、MAP07-E 货网、MAP04-D 矿灯、MAP05-E 手炉、GEAR-01 孢子香囊、GEAR-02 炭盒、FLASK-01 瓶罐四样")
+	t.eq(by["trinket"], ["acid_vial", "bone_flute", "caltrops", "cargo_net", "ember_box", "falconer_glove", "felt_boots", "fire_jar", "hand_bell", "hand_warmer", "hide_drum", "horn_lute", "last_resort", "left_glove", "lime_pouch", "mailed_fists", "miners_lamp", "nailed_boots", "reed_pipe", "rope_gloves", "signal_smoke", "soft_soles", "spore_sachet"], "饰物：THROW-01 扔包、GLOVE-01 手套靴子七件、EXTRACT-01 信号烟、MAP07-E 货网、MAP04-D 矿灯、MAP05-E 手炉、GEAR-01 孢子香囊、GEAR-02 炭盒、FLASK-01 瓶罐四样")
 	for g in SmithRecipeDef.GROUPS:
 		t.check(UiText.t("smithy.group_" + g) != "smithy.group_" + g, "%s 有名字" % g)
 
