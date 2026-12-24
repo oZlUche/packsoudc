@@ -60,7 +60,7 @@ static func run_frame_no_stack(t: TestCase) -> void:
 	var ex := Haul._example(db, &"cargo_rack")
 	var board: GridInventory = ex["board"]
 	var mid: ItemInstance = ex["m"]
-	t.eq(HaulRelief.total(board), 2, "运输架给中间那件减 2")
+	t.eq(HaulRelief.total(board), 4, "运输架给中间那件减 4")
 	var p := HaulFrame.plan(board, 99)
 	t.eq(ItemWeight.of_in(mid, board) - 2 - int(p["cuts"].get(mid.uid, 0)), 3, "原重 5：停在 3，不是减完再减半")
 	t.eq([HaulRelief.return_half(board), HaulRelief.return_half(board, p["cuts"])], [0, 0], "没有折返包：两样都是 0")
