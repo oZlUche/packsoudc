@@ -27,6 +27,7 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"bait_house", &"full_dress", &"release_log",     # GUILD-02（[GuildPerks]）
 	&"specialty",     # FACTION-01：出征能带这一方的专精（[Specialties]）
 	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
+	&"cookware",     # POT-01
 	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map",     # FACTION-04
 	&"route_quote",     # ENVOY-01
 	&"exhibit_hall", &"advance_order", &"tariff_pact",     # ENVOY-02

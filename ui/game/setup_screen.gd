@@ -1073,6 +1073,9 @@ func _fill_meal_head() -> void:
 		var t := Canteen.line_of(meal, stat)
 		if t != "":
 			s.add_child(MealChip.make(t))
+	var no_ware := Cookware.missing_text(_meal.get("wares", []))     # POT-01：缺的锅具，出发前写明
+	if no_ware != "":
+		s.add_child(MealChip.make(no_ware, MealChip.PENDING))
 	if st == Canteen.PLAN_UNCONFIRMED:
 		s.add_child(MealChip.make(UiText.t("canteen.unconfirmed"), MealChip.PENDING))
 
@@ -1499,6 +1502,12 @@ func _sync_meal() -> void:
 		sat.tooltip_text = UiText.t("canteen.satiety_tip")
 		sat.mouse_filter = Control.MOUSE_FILTER_PASS
 		pot.add_child(sat)
+	var no_ware := Cookware.missing_text(_meal.get("wares", []))     # POT-01
+	if no_ware != "":
+		var wl := _label(no_ware, 15, UiPalette.DIM)
+		wl.name = "NoWare"
+		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		pot.add_child(wl)
 	if st == Canteen.PLAN_FREE_SHORT:
 		pot.add_child(_label(UiText.t("canteen.free_short_note"), 15, Color("e07a5f")))
 	if st == Canteen.PLAN_EATEN:     # 在食堂开过饭：只能看、不能换

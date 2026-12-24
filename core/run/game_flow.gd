@@ -2532,6 +2532,30 @@ func canteen_eat() -> bool:
 	return true
 
 
+## POT-01：锅具（[Cookware]）—— 买、摆、收，做了就存档；存不上全退回去。返回原因（空 = 成了）
+func cookware(act: StringName, id: StringName, uid: int = 0) -> String:
+	if not canteen_open() or camp_why("canteen.edit") != "":
+		return Cookware.WHY_LOCKED
+	var c := meta.canteen
+	var funds := meta.funds
+	var keep := c.wares.duplicate()
+	var placed := Canteen.layout_of(c.pot)
+	var why := Cookware.WHY_NONE
+	match act:
+		&"buy": why = Cookware.buy(meta, id)
+		&"put": why = Cookware.put(c, id)
+		&"stow": why = Cookware.stow(c, uid)
+	if why == "" and not save_meta():
+		meta.funds = funds
+		c.wares.assign(keep)
+		var was := c.active
+		c.load_cells(placed)
+		c.active = was
+		meta.changed.emit()
+		return Cookware.WHY_SAVE
+	return why
+
+
 ## FACTION-04：锅里这一锅存进公灶。成了就存档
 func shelf_put() -> bool:
 	if not canteen_open() or not HearthShelf.put(meta):
@@ -2587,7 +2611,7 @@ func meal_snapshot(chapter: ChapterDef) -> Dictionary:
 		MEAL_NONE:
 			return {}
 		MEAL_CELLS:
-			meal = Canteen.meal_of(meta.canteen.coverage(meal_cells)["items"])
+			meal = Canteen.covered_meal(meta.canteen.coverage(meal_cells))
 		_:
 			meal = meta.canteen.current_meal()
 	return meal if int(meal.get("count", 0)) > 0 else {}
@@ -3140,7 +3164,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	elif fed:
 		meta.canteen.last.clear()     # 383：这一局没吃，下次出征食物横条是空的
 	if ate:
-		meta.canteen.pot.clear()     # 355：出发成功这一刻吃掉这一锅（取消准备不扣）
+		meta.canteen.cook_off()     # 355：出发成功这一刻吃掉这一锅（取消准备不扣）；POT-01：锅具留着
 		meta.canteen.eaten = false     # 383：开过饭的标记跟着这一锅清掉
 	# 090：进了游戏，上一局带回来还没清的就没了（开局屏的地上规则；不经开局屏的路一样）
 	if meta.board != null:
