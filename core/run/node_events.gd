@@ -910,7 +910,13 @@ func hour_preview(spec: CombatantSpec) -> Dictionary:
 
 ## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
 func pending_battle_board() -> GridInventory:
-	return EnemyKit.board_of(hooks.enemy_content(pending_battle.get("content", {})), items, true, true) if not pending_battle.is_empty() and items != null else null     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
+	if pending_battle.is_empty() or items == null:
+		return null
+	var content := hooks.enemy_content(pending_battle.get("content", {}))
+	var out := EnemyKit.board_of(content, items, true, true)     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
+	var def := enemies.enemy(StringName(String(content.get("enemy", "")))) if enemies != null else null
+	out.set_meta(EnemyKit.HIT_META, EnemyKit.own_hit(def, content) * float(content.get(EnemyKit.DMG_MULT, 1.0)))
+	return out
 
 
 ## 玩家在战前准备屏按了「开战」：真打，然后按 kind 收尾。没有等着的一场返回 false

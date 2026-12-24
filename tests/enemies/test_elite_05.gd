@@ -163,12 +163,12 @@ static func run_replay(t: TestCase) -> void:
 
 
 static func run_wins(t: TestCase) -> void:
-	t.begin("ELITE-05 · 每名都有一类打得轻松、一类打得费劲，差两成以上（生命 200，各 40 场）")
+	t.begin("ELITE-05 · 每名都有一类打得轻松、一类打得费劲，差两成以上（生命 250，各 40 场）")
 	var c := E1._c()
 	for id: StringName in KITS:
 		var got: Array[int] = []
 		for i in [1, 2]:
-			var me := E1._me(E3._kit(t, c, KITS[id][i]))
+			var me := E1._me(E3._kit(t, c, KITS[id][i]), 250.0)     # FOE-EVEN-01
 			var w := 0
 			for n in FIGHTS:
 				w += 1 if BattleSim.run(me, EnemyKit.spec_of(Trio._build(c, id, KITS[id][0], n)["content"], c.enemies, c.pool, c.items), Trio._rng(["fight", n])).winner == 0 else 0

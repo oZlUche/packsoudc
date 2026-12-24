@@ -28,6 +28,8 @@ extends Resource
 ## 基线属性覆盖（max_hp、armor…）。没写的键用 [CombatantBaseline] 的默认值；
 ## 档位表的 [member StrengthTier.stat_scale] 再乘上去
 @export var base_stats: Dictionary = {}
+## FOE-EVEN-01：这一名手里的东西打人那一下乘多少（同一把刀在别人手里不变）
+@export var damage_scale: float = 1.0
 
 ## 招牌道具：一定背着的道具 id，计入件数。屠夫总带着刀
 @export var signature: Array[StringName] = []
