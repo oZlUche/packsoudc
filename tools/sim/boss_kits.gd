@@ -1,5 +1,5 @@
 ## 十二套构筑打一名首领各赢几成（MINE-BOSS-03）：不改摆法一列，看着他的本事改过一次摆法一列。
-## godot --headless --path . --script res://tools/sim/boss_kits.gd -- lamp_foreman 200 [light] [fixed]（light = 每套多带一盏铜油灯；fixed = 摆法不影响他，不试别的摆法）
+## godot --headless --path . --script res://tools/sim/boss_kits.gd -- lamp_foreman 200 [light] [fixed]（light = 每套多带一盏铜油灯；fixed = 摆法不影响他，不试别的摆法；with:道具+道具 = 每套多带这几件；worth = 不写胜率，写「打掉他几成 − 自己掉几成」）
 extends SceneTree
 
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
@@ -39,6 +39,10 @@ func _go() -> void:
 	var fights := int(args[1]) if args.size() > 1 else 60
 	var more: Array = ["oil_lamp"] if args.has("light") else []
 	low = -1 if args.has("left") else (1 if args.has("right") else 0)
+	for a in args:
+		if a.begins_with("with:"):
+			more.append_array(Array(a.trim_prefix("with:").split("+", false)))
+	var worth := args.has("worth")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var foes: Array[Dictionary] = []
@@ -52,7 +56,7 @@ func _go() -> void:
 		if plain == null:
 			print("摆不下 ", kit)
 			continue
-		var a := _rate(c, plain, foes)
+		var a := _rate(c, plain, foes, worth)
 		var best := plain
 		var top: float = _rate(c, plain, foes.slice(0, 3), true)[0]
 		for n in (0 if args.has("fixed") else TRIES):
@@ -61,7 +65,7 @@ func _go() -> void:
 			if got > top:
 				top = got
 				best = other
-		var b := _rate(c, best, foes)
+		var b := _rate(c, best, foes, worth)
 		sum[0] += a[0]
 		sum[1] += b[0]
 		print("| %s | %d%% | %d%% | %.0f |" % [kit, roundi(a[0] * 100), roundi(b[0] * 100), a[1]])
@@ -106,7 +110,7 @@ func _rate(c: TestSupport.Content, board: GridInventory, foes: Array[Dictionary]
 		var r := BattleSim.run(me, foe, Trio._rng(["fight", i]))
 		time += StatMath.to_float(r.duration)
 		if worth:
-			won += r.final.sides[0].resources.hp[0] / me.max_hp_int() - r.final.sides[1].resources.hp[0] / float(foe.max_hp_int())
+			won += r.final.sides[0].resources.hp[0] / float(me.max_hp_int()) - r.final.sides[1].resources.hp[0] / float(foe.max_hp_int())
 		else:
 			won += int(r.winner == 0)
 	return [won / foes.size(), time / foes.size()]

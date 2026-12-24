@@ -354,7 +354,7 @@ static func _apply_weapon_auras(spec: CombatantSpec, board: GridInventory, dorma
 			continue
 		for aura in inst.def.weapon_auras:
 			for item in spec.items:
-				if aura != null and aura.fits(item, giver.source_uid):
+				if aura != null and aura.fits(item, giver.source_uid, board):
 					for mod in aura.mods:
 						mod.apply_to(item.stats, aura.times(board, giver.source_uid))
 

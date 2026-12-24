@@ -115,6 +115,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 		var role_due := (one as CombatantRuntime).role.next_due(ctx, one) if (one as CombatantRuntime).role != null else -1
 		if role_due >= 0 and (best < 0 or role_due < best):
 			best = role_due
+		var star_due := (one as CombatantRuntime).stars.next_due() if (one as CombatantRuntime).stars != null else -1     # STAR-SMALL-01 细流
+		if star_due >= 0 and (best < 0 or star_due < best):
+			best = star_due
 	var back_due := WeaponHabits.next_due(ctx)     # WEAPON-01
 	if back_due >= 0 and (best < 0 or back_due < best):
 		best = back_due
@@ -195,6 +198,8 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		for one in ctx.sides:
 			if (one as CombatantRuntime).role != null:
 				(one as CombatantRuntime).role.resolve_due(ctx, one)
+			if (one as CombatantRuntime).stars != null:
+				(one as CombatantRuntime).stars.resolve_due(ctx, one)     # STAR-SMALL-01 细流
 		ctx.drain()
 
 	if _both_alive(ctx):
