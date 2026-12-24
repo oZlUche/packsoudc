@@ -220,7 +220,7 @@ static func run_litter_fed(t: TestCase) -> void:
 
 
 static func run_whistle_cage(t: TestCase) -> void:
-	t.begin("TAMER-02 · 训哨：首次出手提前 0.4 秒/次，三次封顶，最早开战；轻笼：兽栏外的宠物计重减半，兽栏里仍不计重")
+	t.begin("TAMER-02 · 训哨：首次出手提前 0.48 秒/次，三次封顶，最早开战；轻笼：兽栏外的宠物计重减半，兽栏里仍不计重")
 	var got := _start(t)
 	if got.is_empty():
 		return
@@ -233,7 +233,7 @@ static func run_whistle_cage(t: TestCase) -> void:
 	t.eq(t0, StatMath.from_float(3.0), "野猪崽本来 3 秒第一次出手")
 	for n in [1, 3]:
 		_cards(rs, {&"card_tamer_whistle": n})
-		t.eq(_first_fire(_fight(rs), boar), t0 - StatMath.from_float(0.4 * n), "训哨 %d 次：提前 %.1f 秒" % [n, 0.4 * n])
+		t.eq(_first_fire(_fight(rs), boar), t0 - StatMath.from_float(0.48 * n), "训哨 %d 次：提前 %.2f 秒" % [n, 0.48 * n])
 	_lay(rs, [[&"pet_ember_pup", Vector2i(0, 0), 0]])
 	var pup: int = rs.board.items()[0].uid
 	_cards(rs, {&"card_tamer_whistle": 3})

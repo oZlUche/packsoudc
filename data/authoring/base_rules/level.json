@@ -166,8 +166,8 @@
       "character": "brutus",
       "qual": false,
       "max": 3,
-      "role_text": "每失去 1 点体力，生命上限和耐力回复依次增加 5%、10%、15%。战斗里失去的马上生效，战斗外失去的留给下一场。",
-      "role_text_en": "Each Vitality point lost gives +5%, 10%, then 15% max health and stamina regen. Lost in battle, it applies at once; lost outside, it waits for the next battle."
+      "role_text": "每失去 1 点体力，生命上限和耐力回复依次增加 4%、8%、12%。战斗里失去的马上生效，战斗外失去的留给下一场。",
+      "role_text_en": "Each Vitality point lost gives +4%, 8%, then 12% max health and stamina regen. Lost in battle, it applies at once; lost outside, it waits for the next battle."
     },
     "card_mechanist_retrofit": {
       "kind": "explore",
@@ -191,8 +191,8 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每场第一次受到致命伤害时，体力还有 2 点以上，就失去 1 点体力，生命变为 40%。打输不失去体力的战斗里不触发。",
-      "role_text_en": "The first lethal hit each battle, with at least 2 Vitality left, costs 1 Vitality and sets health to 40%. Doesn't trigger in battles where losing costs no Vitality."
+      "role_text": "每场第一次受到致命伤害时，体力还有 2 点以上，就失去 1 点体力，生命变为 32%。打输不失去体力的战斗里不触发。",
+      "role_text_en": "The first lethal hit each battle, with at least 2 Vitality left, costs 1 Vitality and sets health to 32%. Doesn't trigger in battles where losing costs no Vitality."
     },
     "card_brutus_harden": {
       "character": "brutus",
@@ -227,8 +227,8 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "每 3 秒从每一摞各取一件，依次打出，每件是单发伤害的 75%。对手倒下就停。",
-      "role_text_en": "Every 3s, take one from each stack and fire them in turn at 75% of a single shot's damage. Stops when the foe falls.",
+      "role_text": "每 3 秒从每一摞各取一件，依次打出，每件是单发伤害的 90%。对手倒下就停。",
+      "role_text_en": "Every 3s, take one from each stack and fire them in turn at 90% of a single shot's damage. Stops when the foe falls.",
       "after": "card_scavenger_launcher",
       "excludes": [
         "card_scavenger_guard"
@@ -256,8 +256,8 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每场第一次生命降到一半或以下时，直接伤害提高，幅度是当时已失去生命比例的一半。之后恢复了生命也保留。",
-      "role_text_en": "The first time each battle you fall to half health or below, direct damage rises by half the share of health you've lost. It stays even if you heal."
+      "role_text": "每场第一次生命降到一半或以下时，直接伤害提高，幅度是当时已失去生命比例的 40%。之后恢复了生命也保留。",
+      "role_text_en": "The first time each battle you fall to half health or below, direct damage rises by 40% of the share of health you've lost. It stays even if you heal."
     },
     "card_brutus_breath": {
       "kind": "explore",
@@ -272,8 +272,8 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "至少占四格的武器，自身每 1 点重量，直接伤害 +2%。开战时计算。",
-      "role_text_en": "Weapons covering four cells or more deal +2% direct damage per point of their own weight, counted at battle start."
+      "role_text": "至少占四格的武器，自身每 1 点重量，直接伤害 +1.6%。开战时计算。",
+      "role_text_en": "Weapons covering four cells or more deal +1.6% direct damage per point of their own weight, counted at battle start."
     },
     "card_mechanist_series": {
       "kind": "explore",
@@ -292,8 +292,8 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "几件不同的道具同时带动一件时，最强的一路算全部，其他各算一半。这件只出手一次，多出来的加成不再往后传。",
-      "role_text_en": "When several items drive the same one, the strongest counts in full and the others by half. It still acts once, and the extra isn't passed on.",
+      "role_text": "几件不同的道具同时带动一件时，最强的一路算全部，其他各算六成。这件只出手一次，多出来的加成不再往后传。",
+      "role_text_en": "When several items drive the same one, the strongest counts in full and the others at 60%. It still acts once, and the extra isn't passed on.",
       "after": "card_mechanist_train",
       "excludes": [
         "card_mechanist_series"
@@ -371,8 +371,8 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "每件定时出手的主动件，换挡空过的前 1、2、3 拍之后，下次等待缩短 25%。蓄力仍按原来的间隔算。",
-      "role_text_en": "For each timed driving item, after each of its first 1, 2, then 3 beats skipped by Shift, the next wait is 25% shorter. Wind Up still uses the original interval.",
+      "role_text": "每件定时出手的主动件，换挡空过的前 1、2、3 拍之后，下次等待缩短 30%。蓄力仍按原来的间隔算。",
+      "role_text_en": "For each timed driving item, after each of its first 1, 2, then 3 beats skipped by Shift, the next wait is 30% shorter. Wind Up still uses the original interval.",
       "after": "card_mechanist_shift"
     },
     "card_brutus_packer": {
@@ -404,8 +404,8 @@
       "character": "marcus",
       "qual": false,
       "max": 0,
-      "role_text": "挨着军功牌的每件武器，本场第一次直接攻击，每级伤害 +10%。",
-      "role_text_en": "Each weapon adjacent to the Phalera deals +10% damage per level with its first direct attack each battle."
+      "role_text": "挨着军功牌的每件武器，本场第一次直接攻击，每级伤害 +12%。",
+      "role_text_en": "Each weapon adjacent to the Phalera deals +12% damage per level with its first direct attack each battle."
     },
     "card_marcus_hold": {
       "kind": "explore",
@@ -428,8 +428,8 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "主动件的间隔超过 0.6 秒后，每多 1.2 秒，带动的从动件主属性翻倍。有换挡时按两拍合起来算。因为耐力不够多等的时间不算。",
-      "role_text_en": "Past 0.6s, every 1.2s more in a driving item's interval doubles the main stat of what it drives. With Shift, both beats count together. Time spent waiting for stamina doesn't."
+      "role_text": "主动件的间隔超过 0.6 秒后，每多 1.4 秒，带动的从动件主属性翻倍。有换挡时按两拍合起来算。因为耐力不够多等的时间不算。",
+      "role_text_en": "Past 0.6s, every 1.4s more in a driving item's interval doubles the main stat of what it drives. With Shift, both beats count together. Time spent waiting for stamina doesn't."
     },
     "card_mechanist_relay": {
       "kind": "explore",
@@ -444,8 +444,8 @@
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "每场第一次武器出手花了耐力后，恢复耐力，数量是开战时负重的 20%，每级再加 20%。负重最多按额定负重算。",
-      "role_text_en": "After your first weapon strike each battle that costs stamina, restore stamina worth 20% of your opening Load, 20% more per level. Load counts only up to your rated limit."
+      "role_text": "每场第一次武器出手花了耐力后，恢复耐力，数量是开战时负重的 24%，每级再加 24%。负重最多按额定负重算。",
+      "role_text_en": "After your first weapon strike each battle that costs stamina, restore stamina worth 24% of your opening Load, 24% more per level. Load counts only up to your rated limit."
     },
     "card_brutus_reserve": {
       "kind": "explore",
@@ -469,8 +469,8 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "每张图里，每走到一种没见过的普通地点，下一场第一件出手的武器，首次等待依次缩短 4%、6%、8%。",
-      "role_text_en": "On each map, every new type of ordinary place you walk to shortens the first wait of the first weapon to act next battle by 4%, 6%, then 8%."
+      "role_text": "每张图里，每走到一种没见过的普通地点，下一场第一件出手的武器，首次等待依次缩短 4.8%、7.2%、9.6%。",
+      "role_text_en": "On each map, every new type of ordinary place you walk to shortens the first wait of the first weapon to act next battle by 4.8%, 7.2%, then 9.6%."
     },
     "card_astrologer_constellation": {
       "kind": "explore",
@@ -518,8 +518,8 @@
       "kind": "explore",
       "max": 5,
       "qual": false,
-      "role_text": "需要接力。每次完成接力，第二、第三件的冷却各往前走 15%，每级再加 15%，最多 75%。",
-      "role_text_en": "Needs Relay. Each time it completes, the second and third weapons' cooldowns advance by 15%, 15% more per level, up to 75%."
+      "role_text": "需要接力。每次完成接力，第二、第三件的冷却各往前走 18%，每级再加 18%，最多 90%。",
+      "role_text_en": "Needs Relay. Each time it completes, the second and third weapons' cooldowns advance by 18%, 18% more per level, up to 90%."
     },
     "card_marcus_veteran": {
       "character": "marcus",
@@ -542,16 +542,16 @@
       "character": "brutus",
       "qual": false,
       "max": 0,
-      "role_text": "走回去过的地点后，下一场获得生命上限 3% 的临时护甲，每级再加 3%。再走一步就重新算。",
-      "role_text_en": "After walking back to a visited place, the next battle gives temporary armor worth 3% of max health, 3% more per level. Your next move resets it."
+      "role_text": "走回去过的地点后，下一场获得生命上限 3.6% 的临时护甲，每级再加 3.6%。再走一步就重新算。",
+      "role_text_en": "After walking back to a visited place, the next battle gives temporary armor worth 3.6% of max health, 3.6% more per level. Your next move resets it."
     },
     "card_brutus_ration": {
       "kind": "explore",
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "每张图每探查四个新地点，下一场武器第一次花耐力后，恢复耐力上限的 5%，每级再加 5%。多次达成不累加。",
-      "role_text_en": "On each map, every four new places explored let your first stamina-spending strike next battle restore 5% of max stamina, 5% more per level. Doesn't stack."
+      "role_text": "每张图每探查四个新地点，下一场武器第一次花耐力后，恢复耐力上限的 6%，每级再加 6%。多次达成不累加。",
+      "role_text_en": "On each map, every four new places explored let your first stamina-spending strike next battle restore 6% of max stamina, 6% more per level. Doesn't stack."
     },
     "card_scavenger_bundle": {
       "kind": "explore",
@@ -1795,8 +1795,8 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "每件从动武器每场第一次被带动时，伤害每级 +15%。",
-      "role_text_en": "Each driven weapon deals +15% damage per level the first time it is driven each battle."
+      "role_text": "每件从动武器每场第一次被带动时，伤害每级 +18%。",
+      "role_text_en": "Each driven weapon deals +18% damage per level the first time it is driven each battle."
     },
     "card_mechanist_resonance": {
       "kind": "explore",
@@ -1852,16 +1852,16 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "武器出手时，棋盘上每有一件同元素的其他东西，耐力消耗 −2%，每级再减 2%。最多算五件。",
-      "role_text_en": "When a weapon strikes, each other item of the same element cuts its stamina cost by 2%, 2% more per level. Counts up to five."
+      "role_text": "武器出手时，棋盘上每有一件同元素的其他东西，耐力消耗 −2.4%，每级再减 2.4%。最多算五件。",
+      "role_text_en": "When a weapon strikes, each other item of the same element cuts its stamina cost by 2.4%, 2.4% more per level. Counts up to five."
     },
     "card_astrologer_colors": {
       "kind": "explore",
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "开战时，棋盘上每有一种元素，获得生命上限 1% 的护甲，每级再加 1%。",
-      "role_text_en": "At battle start, each different element on the board gives armor worth 1% of max health, 1% more per level."
+      "role_text": "开战时，棋盘上每有一种元素，获得生命上限 1.2% 的护甲，每级再加 1.2%。",
+      "role_text_en": "At battle start, each different element on the board gives armor worth 1.2% of max health, 1.2% more per level."
     },
     "card_astrologer_borrow": {
       "kind": "explore",
@@ -1924,8 +1924,8 @@
       "character": "marcus",
       "qual": false,
       "max": 0,
-      "role_text": "开战时获得生命上限 3% 的临时护甲，每选一次再加 3%。",
-      "role_text_en": "At battle start, gain temporary armor worth 3% of max health, 3% more per pick."
+      "role_text": "开战时获得生命上限 3.6% 的临时护甲，每选一次再加 3.6%。",
+      "role_text_en": "At battle start, gain temporary armor worth 3.6% of max health, 3.6% more per pick."
     },
     "card_collector_opening": {
       "kind": "explore",
@@ -2087,8 +2087,8 @@
       "qual": false,
       "max": 3,
       "weight": 85,
-      "role_text": "开战时，获得相当于身上金币 1% 的【护甲】，每级再加 1%，不扣钱。",
-      "role_text_en": "At battle start, gain armor equal to 1% of your gold, 1% more per level. The gold isn't spent."
+      "role_text": "开战时，获得相当于身上金币 1.2% 的【护甲】，每级再加 1.2%，不扣钱。",
+      "role_text_en": "At battle start, gain armor equal to 1.2% of your gold, 1.2% more per level. The gold isn't spent."
     },
     "card_collector_worth": {
       "kind": "explore",
@@ -2299,8 +2299,8 @@
       "character": "tamer",
       "qual": false,
       "max": 3,
-      "role_text": "所有宠物首次出手提前 0.4 秒，最早在开战时。最多选三次。",
-      "role_text_en": "All pets make their first strike 0.4s sooner, no earlier than battle start. Up to three picks."
+      "role_text": "所有宠物首次出手提前 0.48 秒，最早在开战时。最多选三次。",
+      "role_text_en": "All pets make their first strike 0.48s sooner, no earlier than battle start. Up to three picks."
     },
     "card_tamer_fed": {
       "kind": "explore",
@@ -2436,8 +2436,8 @@
       "kind": "explore",
       "max": 0,
       "qual": false,
-      "role_text": "每带一种不同的武器或盾牌，所有装备的主属性 +2%，每多选一次再加 2 个百分点。同名的只算一次。",
-      "role_text_en": "Each different weapon or shield you carry gives all gear +2% main stat, 2 points more per further pick. Same names count once."
+      "role_text": "每带一种不同的武器或盾牌，所有装备的主属性 +1.6%，每多选一次再加 1.6 个百分点。同名的只算一次。",
+      "role_text_en": "Each different weapon or shield you carry gives all gear +1.6% main stat, 1.6 points more per further pick. Same names count once."
     },
     "card_gambler_streak": {
       "kind": "explore",
@@ -2572,8 +2572,8 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "军功牌的一侧是武器，正对的另一侧是另一件武器或盾牌时，这件武器直接伤害 +15%。两侧都是武器就都有，同一件只算一次。",
-      "role_text_en": "A weapon beside the Phalera deals +15% direct damage if another weapon or a shield sits on the opposite side. With weapons on both sides, both gain. Each item counts once."
+      "role_text": "军功牌的一侧是武器，正对的另一侧是另一件武器或盾牌时，这件武器直接伤害 +12%。两侧都是武器就都有，同一件只算一次。",
+      "role_text_en": "A weapon beside the Phalera deals +12% direct damage if another weapon or a shield sits on the opposite side. With weapons on both sides, both gain. Each item counts once."
     },
     "card_marcus_rearguard": {
       "after": "card_marcus_discipline",
@@ -2638,8 +2638,8 @@
       "character": "merchant",
       "qual": false,
       "max": 0,
-      "role_text": "手上有运输单时，耐力回复 +2。可以重复选。",
-      "role_text_en": "With an order in hand, stamina regen +2. Can be picked again."
+      "role_text": "手上有运输单时，耐力回复 +2.4。可以重复选。",
+      "role_text_en": "With an order in hand, stamina regen +2.4. Can be picked again."
     },
     "card_merchant_keep": {
       "kind": "explore",
@@ -2791,8 +2791,8 @@
       "qual": false,
       "max": 3,
       "weight": 85,
-      "role_text": "包里每有一种能直接吃的水果，每场第一次花耐力的武器出手，耐力消耗依次 −5%、−10%、−15%。最多算三种。",
-      "role_text_en": "Each kind of fruit you can eat raw in your pack cuts the stamina cost of your first paid weapon strike each battle by 5%, 10%, then 15%. Counts up to three kinds."
+      "role_text": "包里每有一种能直接吃的水果，每场第一次花耐力的武器出手，耐力消耗依次 −6%、−12%、−18%。最多算三种。",
+      "role_text_en": "Each kind of fruit you can eat raw in your pack cuts the stamina cost of your first paid weapon strike each battle by 6%, 12%, then 18%. Counts up to three kinds."
     },
     "card_gardener_thorn": {
       "kind": "explore",

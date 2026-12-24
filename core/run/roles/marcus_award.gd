@@ -31,7 +31,7 @@ const TIER_PCT: Array[float] = [10.0, 15.0, 20.0, 25.0, 30.0]
 ## 各尽其才每次复选给非武器再加的百分点
 const EACH_STEP := 5.0
 ## 军械保养每种每选的百分点
-const UPKEEP_STEP := 2.0
+const UPKEEP_STEP := 1.6
 
 ## 受勋那件身上：留勋累计的百分点
 const KEEP_KEY := "merit_keep"

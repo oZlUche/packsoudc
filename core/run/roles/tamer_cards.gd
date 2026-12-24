@@ -1,6 +1,6 @@
 ## TAMER-02 驯兽师的八张牌（docs/plans/2026-12-23-tamer-cards.md）。开战前在编好的我方上改数，不写回道具定义。
 ##
-## 普通专属（不限信仰）：【同窝】互相占住伙伴格的两只各 +10% 直接伤害 / 次；【训哨】所有宠物首次出手提前 0.4 秒 / 次（3 次封顶，
+## 普通专属（不限信仰）：【同窝】互相占住伙伴格的两只各 +10% 直接伤害 / 次；【训哨】所有宠物首次出手提前 0.48 秒 / 次（3 次封顶，
 ## 最早开战时）；【喂熟】本趟每带走一只幼崽，所有宠物 +4% 直接伤害 / 次；【轻笼】兽栏外的宠物计重减半（[method weight_rule]）。
 ## 无信者质变：【头狼】最高（同高取靠左）的宠物自主出手推进其余宠物冷却 10%（[TamerBattle]）；
 ## 【独狼】棋盘上只有一只宠物：直接伤害 ×3，并当作自己的伙伴格已被占住（写给伙伴的跳过）；【混群】伙伴格也认武器；
@@ -10,7 +10,7 @@ extends RefCounted
 
 const RoleRules := preload("res://core/run/role_rules.gd")
 const LITTER_PCT := 10
-const WHISTLE_SEC := 0.4
+const WHISTLE_SEC := 0.48
 const WHISTLE_MAX := 3
 const FED_PCT := 4
 const LONE_PCT := 200     # ×3 = +200%

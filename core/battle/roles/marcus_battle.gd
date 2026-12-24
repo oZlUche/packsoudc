@@ -236,7 +236,7 @@ func _advance(rc: RuleContext, followers: Array) -> void:
 	var owner := rc.owner
 	if not owner.is_alive() or rc.opponent() == null or not rc.opponent().is_alive():
 		return
-	var rate := StatMath.from_float(0.15 * clampi(int(team.get("rotation_relay", 0)), 0, 5))
+	var rate := StatMath.from_float(0.18 * clampi(int(team.get("rotation_relay", 0)), 0, 5))
 	for value in followers:
 		var candidate := value as RuleRuntime
 		if candidate == null or not owner.owns_rule(candidate) or owner.stopped_uids.has(candidate.source_uid):

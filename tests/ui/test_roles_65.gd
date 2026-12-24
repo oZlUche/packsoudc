@@ -78,7 +78,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		t.eq(MarcusBattle.of(spec).hold, 1, "坚守传入")
 		var sword := ItemInstance.create(r.items.get_def(&"knife"))
 		t.check(r.board.place(sword, Vector2i(3, 0)), "军功牌上侧摆刀")
-		t.eq(Amps.by_item(r.compile_player(), &"marcus_steady").get(sword.uid), 10, "贴牌带入首击")
+		t.eq(Amps.by_item(r.compile_player(), &"marcus_steady").get(sword.uid), 12.0, "贴牌带入首击")
 		r.board.remove(sword.uid)
 		t.check(r.board.place(sword, Vector2i(0, 0)), "移出军功牌")
 		t.check(not Amps.by_item(r.compile_player(), &"marcus_steady").has(sword.uid), "移远取消")

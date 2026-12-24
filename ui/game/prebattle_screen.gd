@@ -1393,5 +1393,5 @@ static func burn_hint(run: RunState, kind: StringName, content: Dictionary) -> S
 		return UiText.pick({"zh":"本战无代价，燃命不触发", "en":"No loss cost. Burn for Life is off."})
 	if run.vitality == null or run.vitality.current < 2:
 		return UiText.pick({"zh":"不足两心，燃命不触发", "en":"Burn for Life needs 2 hearts."})
-	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到40%", "en":"First lethal hit costs 1 heart and sets HP to 40%."})
+	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到32%", "en":"First lethal hit costs 1 heart and sets HP to 32%."})
 

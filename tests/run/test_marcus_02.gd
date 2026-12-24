@@ -160,7 +160,7 @@ static func run_wall(t: TestCase) -> void:
 
 
 static func run_rearguard_cross(t: TestCase) -> void:
-	t.begin("MARCUS-02 · 盾后列兵：与阵内盾共边、在圈外的武器补拿当前阶原生圈；交叉掩护：对侧是武器或盾时本侧武器 +15%，同件只计一次")
+	t.begin("MARCUS-02 · 盾后列兵：与阵内盾共边、在圈外的武器补拿当前阶原生圈；交叉掩护：对侧是武器或盾时本侧武器 +12%，同件只计一次")
 	var c := _c()
 	var b := _board(c, Vector2i(0, 1), 3)
 	var g: GridInventory = b[0]
@@ -184,7 +184,7 @@ static func run_rearguard_cross(t: TestCase) -> void:
 	t.eq([cross.has(left), cross.has(right)], [true, true], "左右都是匕首：两把都受益")
 	var d_left := cs.item_of(left).stats.total_of(BattleStats.DAMAGE)
 	var cs2: CombatantSpec = _marcus(x, {"cover": 1})[0]
-	t.eq(cs2.item_of(left).stats.total_of(BattleStats.DAMAGE), StatMath.mul(d_left, StatMath.from_percent(115)), "+15%%，只加一次")
+	t.eq(cs2.item_of(left).stats.total_of(BattleStats.DAMAGE), StatMath.mul(d_left, StatMath.from_percent(112)), "+12%%，只加一次")
 	var b3 := _board(c, Vector2i(2, 2))
 	var y: GridInventory = b3[0]
 	var w := _put(c, y, &"knife", Vector2i(2, 3))
