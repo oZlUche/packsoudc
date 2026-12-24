@@ -146,14 +146,15 @@ static func run_seed(t: TestCase) -> void:
 	foe.max_hp = StatMath.from_float(100000.0)
 	var clean := _fired(Base._run(me, foe), arms[0])
 	foe.trick_uids = arms
-	var log := Base._run(me, foe)
+	var fight := Base._run(me, foe)
 	var seeded: Array[int] = []
-	for e in log.log:
+	for e in fight.log:
 		if e.name == BattleEvent.EFFECT_RESOLVED and e.get_name(&"trick") == &"seed_spit":
 			seeded.append(e.get_int(&"seeded"))
-			t.check(e.time % SeedSpit.EVERY == 0 or seeded.size() > 6, "每 4 秒") if seeded.size() <= 2 else null
+			if seeded.size() <= 2:
+				t.eq(e.time, SeedSpit.EVERY * seeded.size(), "每 4 秒")
 	t.eq(seeded.slice(0, 4), [arms[0], arms[1], arms[0], arms[1]], "轮着粘")
-	var slow := _fired(log, arms[0])
+	var slow := _fired(fight, arms[0])
 	var i := 0
 	while i < slow.size() and slow[i] == clean[i]:
 		i += 1
