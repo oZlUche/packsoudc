@@ -2016,6 +2016,16 @@ func _yard_step(step: Callable, undo: Callable = Callable()) -> bool:
 #endregion
 
 
+#region 门口的小摊（STALL-01）
+## 刚回来时小摊卖了几件、收了多少（营地说过一句就清）
+var stall_sold := Vector2i.ZERO
+
+
+func stall_open() -> bool:
+	return profile != SliceProfile.SLICE and MetaState.FrontStall.open(meta)
+#endregion
+
+
 #region 收藏家的营地宝库（VAULT-01）
 func vault_listed() -> bool:
 	return profile != SliceProfile.SLICE and meta != null and meta.vault.known()
@@ -5485,6 +5495,8 @@ func _settle_run() -> void:
 			LogisticsDeals.on_return(meta, result.run_id)     # FACTION-03：又有一次拼单
 			if SideAreas.advances(run.chapter) and Pace.open(meta, "callers"):
 				cat_left = GateCallers.after_run(meta, result.run_id, caller_maps(), items)     # GATE-01
+				if stall_open():
+					stall_sold = meta.stall.after_run(meta, result.run_id, sell_ratio())     # STALL-01
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
 		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):
