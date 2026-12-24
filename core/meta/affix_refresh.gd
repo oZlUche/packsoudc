@@ -16,6 +16,8 @@ extends RefCounted
 const SID_TAG := "sid:"
 ## FACTION-05：用了【对照试验】的报价多这一段
 const TWIN_TAG := "twin"
+## LINE-01：用了一条词条线索的报价多这一段（后面跟词条编号）
+const CLUE_TAG := "clue:"
 ## 词条数据里的加工锁位（稳定的位序号）
 const LOCK_KEY := "lock"
 ## 换上来的那一条记加工来源（物品原始来源 `src` 不动）
@@ -231,9 +233,9 @@ static func lock_of(inst: ItemInstance) -> int:
 ## 报价（预览）：只算不写。返回
 ## [param twin] = 用上【对照试验】（[TwinTrial]：抽两条不同的，费用 150%）。
 ## {why（空 = 能提交）, op（下一操作号）, uid, def, slot, lock, orig {id, value}, cands [id...], odds {id: 概率}, values {id: 值}, fee {funds, dust}, key（指纹）}
-static func plan(meta: MetaState, uid: int, slot: int, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules(), twin := false) -> Dictionary:
+static func plan(meta: MetaState, uid: int, slot: int, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules(), twin := false, clue := "") -> Dictionary:
 	var out := {"why": "", "op": (meta.process_ops + 1) if meta != null else 1, "uid": uid, "def": "", "slot": slot, "lock": -1,
-		"orig": {}, "cands": [] as Array[StringName], "odds": {}, "values": {}, "fee": {}, "key": "", "twin": twin, "sid": meta.session_id() if meta != null else ""}
+		"orig": {}, "cands": [] as Array[StringName], "odds": {}, "values": {}, "fee": {}, "key": "", "twin": twin, "clue": clue, "sid": meta.session_id() if meta != null else ""}
 	var inst: ItemInstance = meta.warehouse.get_item(uid) if meta != null else null
 	if not ItemAffixes.process_open(KIND, r):     # P05-7 回退：这项加工关了，不报价、不提交（刷新待选照样能结清）
 		out["why"] = UiText.t("process.closed")
@@ -281,6 +283,8 @@ static func plan(meta: MetaState, uid: int, slot: int, db: ItemDatabase = null, 
 		out["why"] = UiText.t("refresh.empty")
 	elif twin and not (TwinTrial.ready(meta) and drawable(cands, r) >= 2):
 		out["why"] = UiText.t("refresh.twin_off")
+	elif clue != "" and (twin or not AffixClues.usable(meta, cands).has(clue) or drawable(cands, r) < 2):
+		out["why"] = UiText.t("refresh.clue_off")
 	elif meta.funds < int(f["funds"]):
 		out["why"] = UiText.t("refresh.no_funds")
 	elif meta.dust < int(f["dust"]):
@@ -298,6 +302,8 @@ static func quote_key(p: Dictionary, data: Dictionary) -> String:
 		parts.append("%s:%.6f:%d" % [id, float(odds_.get(id, 0.0)), int((p["values"] as Dictionary).get(id, 0))])
 	if bool(p.get("twin", false)):
 		parts.append(TWIN_TAG)
+	if String(p.get("clue", "")) != "":
+		parts.append(CLUE_TAG + String(p["clue"]))
 	parts.append(SID_TAG + String(p.get("sid", "")))     # QA-Process-Session：这次读档的标识，最后一段
 	return "|".join(parts)
 
@@ -340,8 +346,8 @@ static func ints(v: Variant) -> Variant:
 
 #region 提交与选择（只改内存）
 ## 提交：重算报价，指纹对得上才扣费、锁位、操作号 +1、抽新条、记待选、挂保护。返回空串 = 做了；否则原因（什么也没动）
-static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules(), twin := false) -> String:
-	var p := plan(meta, uid, slot, db, r, twin)
+static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules(), twin := false, clue := "") -> String:
+	var p := plan(meta, uid, slot, db, r, twin, clue)
 	if String(p["why"]) != "":
 		return String(p["why"])
 	# QA-Process-Session：别的存档或读档前拿到的报价，扣款前就拒绝
@@ -353,7 +359,10 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 	var data := ItemAffixes.of(inst)
 	var op := int(p["op"])
 	var seed_value := seed_of(op - meta.fill_ops - meta.transfer_ops)
-	var new_id := draw(p["cands"], seed_value, r)     # P05-5 / P05-6：第几次刷新 = 总次数 − 补槽次数 − 转移次数（老档两项为 0，种子不变）
+	var pool := p["cands"] as Array[StringName]
+	if clue != "":     # LINE-01：线索那条稳拿，抽的从剩下的里来
+		pool = pool.filter(func(c: StringName) -> bool: return String(c) != clue)
+	var new_id := draw(pool, seed_value, r)     # P05-5 / P05-6：第几次刷新 = 总次数 − 补槽次数 − 转移次数（老档两项为 0，种子不变）
 	if new_id == &"":
 		return UiText.t("refresh.empty")
 	var alt_id := &""
@@ -362,6 +371,8 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 		alt_id = draw(rest, hash("%d:twin" % seed_value), r)
 		if alt_id == &"":
 			return UiText.t("refresh.twin_off")
+	elif clue != "":
+		alt_id = StringName(clue)
 	var f: Dictionary = p["fee"]
 	meta.funds -= int(f["funds"])
 	meta.dust -= int(f["dust"])
@@ -373,9 +384,12 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 		"before": ints(data.duplicate(true)), "old": ints(old.duplicate(true)),
 		"new": {"id": String(new_id), "value": int((p["values"] as Dictionary)[new_id]), "src": ROLL_SRC},
 		"paid": {"funds": int(f["funds"]), "dust": int(f["dust"])}, "key": quote}
-	if twin:
+	if alt_id != &"":
 		meta.process_pending[ALT] = {"id": String(alt_id), "value": int((p["values"] as Dictionary)[alt_id]), "src": ROLL_SRC}
+	if twin:
 		TwinTrial.spend(meta)
+	elif clue != "":
+		AffixClues.spend(meta, clue)
 	meta.changed.emit()
 	return ""
 
@@ -434,10 +448,12 @@ static func pending_consistent(meta: MetaState, inst: ItemInstance, db: ItemData
 	var stat := ItemAffixes.stat_for(inst.def, String((before as Dictionary).get("src", "")), r)
 	if not _roll_ok(neu, old, cands, inst.def, stat, r):
 		return false
-	var twin := String(pend.get("key", "")).split("|").has(TWIN_TAG)
-	if twin != pend.has(ALT):
+	var parts := Array(String(pend.get("key", "")).split("|"))
+	var clues := parts.filter(func(s: String) -> bool: return s.begins_with(CLUE_TAG))
+	var two := parts.has(TWIN_TAG) or not clues.is_empty()
+	if two != pend.has(ALT) or (not clues.is_empty() and pend[ALT] is Dictionary and String(pend[ALT].get("id", "")) != String(clues[0]).substr(CLUE_TAG.length())):
 		return false
-	return not twin or (_roll_ok(pend[ALT], old, cands, inst.def, stat, r) and String(pend[ALT]["id"]) != String((neu as Dictionary)["id"]))
+	return not two or (_roll_ok(pend[ALT], old, cands, inst.def, stat, r) and String(pend[ALT]["id"]) != String((neu as Dictionary)["id"]))
 
 
 ## 待选的一条新词条：在候选里、不同于旧条、来源是加工、值和规则算的一样

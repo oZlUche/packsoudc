@@ -1,0 +1,21 @@
+{
+  "id": "charm_borrow",
+  "display_name": "借字符",
+  "display_names": {
+    "en": "Borrow Slip"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "charm",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

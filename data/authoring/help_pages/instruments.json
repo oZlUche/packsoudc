@@ -5,7 +5,8 @@
     "en": "Instruments"
   },
   "category": "combat",
-  "order": 10,
+  "group": "combat_play",
+  "order": 14,
   "text": "乐器隔一段时间响一次，不打人，也不消耗耐力。响的时候帮自己一把，或者拖慢对手。\n\n两件不同的乐器在 {rule:ring_window} 秒以内先后响起，就会合上，这一次的效果都加倍。",
   "texts": {
     "en": "Instruments sound at regular intervals. They deal no damage and cost no Stamina. Each sound helps you or slows the enemy.\n\nWhen two different instruments sound within {rule:ring_window} s of each other, they ring together and both effects are doubled."

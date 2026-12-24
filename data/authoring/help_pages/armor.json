@@ -5,7 +5,8 @@
     "en": "Armor"
   },
   "category": "combat",
-  "order": 2,
+  "group": "combat_rule",
+  "order": 3,
   "text": "护甲能替你承受伤害。开战时护甲全满。战斗中护甲不会自行恢复，但有些道具能增加护甲。\n\n先结算「受伤前」的效果，再由护甲吸收伤害。护甲挡不住的部分会扣除生命。火焰伤害和反伤通常会消耗护甲，中毒和流血则无视护甲，直接扣除生命。\n\n剩余护甲不会带到下一场战斗。",
   "texts": {
     "en": "You start each battle with full Armor. It absorbs damage before you lose Health. Armor doesn't regenerate on its own, but some items grant more during battle.\n\nBefore damage effects trigger before Armor absorbs a hit. Any damage left over reduces Health. Fire and reflected damage normally deplete Armor. Poison and Bleed bypass it and damage Health directly.\n\nUnused Armor doesn't carry over to the next battle."

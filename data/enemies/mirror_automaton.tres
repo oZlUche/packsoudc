@@ -21,8 +21,9 @@ strength = 1
 schools = Array[StringName]([&"clockwork"])
 base_stats = {
 "block": 2,
-"max_hp": 200
+"max_hp": 140
 }
+damage_scale = 0.71
 signature = Array[StringName]([&"gear_arm", &"gear_arm"])
 item_tags = Array[StringName]([&"clockwork"])
 loadout = SubResource("Resource_3r6ej")

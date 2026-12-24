@@ -60,7 +60,7 @@ static func _read(r: RunState) -> Dictionary:
 
 
 static func run_two_resumes(t: TestCase) -> void:
-	t.begin("MOD-199 · 新局与两轮真实续玩：普通 1.5 / 1.3，首领 1.4 / 1.25，核心 2.1，编译 8820000，普通战 2156250")
+	t.begin("MOD-199 · 新局与两轮真实续玩：普通 1.5 / 1.3，首领 1.4 / 1.25，核心 2.1，编译 5040000，普通战 2156250")
 	var c := _content()
 	var d := A._diff()
 	var f := _begin(c, "two", d)
@@ -82,7 +82,7 @@ static func run_two_resumes(t: TestCase) -> void:
 		t.check(is_equal_approx(r["map_core"], 2.1), "第 %d 轮图上核心 2.1" % (i + 1))
 		t.check(is_equal_approx(r["core_hp"], 2.1), "第 %d 轮核心开打输入 2.1（%.2f）" % [i + 1, r["core_hp"]])
 		t.check(is_equal_approx(r["core_speed"], 1.25), "第 %d 轮核心开打速度 1.25" % (i + 1))
-		t.eq([r["core_spec"], r["fight_spec"]], [8820000, 2156250], "第 %d 轮编译：核心 8820000，普通战 2156250" % (i + 1))
+		t.eq([r["core_spec"], r["fight_spec"]], [5040000, 2156250], "第 %d 轮编译：核心 5040000，普通战 2156250" % (i + 1))
 		t.eq([r["core_spec"], r["fight_spec"]], [r0["core_spec"], r0["fight_spec"]], "第 %d 轮编译与新局一致" % (i + 1))
 		t.check(g.save(), "第 %d 轮再存" % (i + 1))
 	S.cleanup(PREFIX + "two")

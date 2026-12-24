@@ -10,7 +10,7 @@ display_names = {
 "en": "God of the Earth"
 }
 category = &"faith"
-order = 7
+order = 11
 text = "{faith:earth}掌管结构、秩序、体积与空间，信徒很少。
 
 【天地】随摆放而变。贴着棋盘边界的道具属于【大地】。其余道具中，靠近中央的属于【穹顶】，夹在两者之间的属于【支柱】。

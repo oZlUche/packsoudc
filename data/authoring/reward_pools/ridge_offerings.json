@@ -20,6 +20,10 @@
       "deep_mult": 2.0,
       "hard_mult": 1.2,
       "min_depth": 0.3
+    },
+    {
+      "item": "charm_guard",
+      "weight": 2.0
     }
   ]
 }

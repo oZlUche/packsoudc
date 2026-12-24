@@ -97,6 +97,7 @@ func refresh() -> void:
 	_over.foe_low = low
 	_over.terrain = _real.terrain
 	_over.doom_uid = _real.doom_uid
+	_over.meal_uid = _real.meal_uid
 	_cover(true)
 
 

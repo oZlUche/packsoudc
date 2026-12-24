@@ -1,0 +1,47 @@
+{
+  "id": "event_clear_nothing",
+  "title": "天气真好",
+  "titles": {
+    "en": "Such Nice Weather"
+  },
+  "text": "有人躺在草地上，帽子盖着脸。「今天什么事都没有。」",
+  "texts": {
+    "en": "Someone is lying on the grass with a hat over their face. \"Nothing's happening today.\""
+  },
+  "options": [
+    {
+      "label": "「那就好。」（体力 +{restore_vitality_amount}，倒计时 +{sky_clock}）",
+      "labels": {
+        "en": "\"Good.\" (Vitality +{restore_vitality_amount}; Countdown +{sky_clock})"
+      },
+      "outcomes": [
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "sky_turn",
+          "what": "clock"
+        }
+      ]
+    },
+    {
+      "label": "「真的没有？」（下一场战斗的对手生命 −{sky_foe}%）",
+      "labels": {
+        "en": "\"Nothing at all?\" (Your next enemy has {sky_foe}% less HP)"
+      },
+      "outcomes": [
+        {
+          "type": "grant_map_buff",
+          "buff": "easy_day"
+        },
+        {
+          "type": "say",
+          "text": "他把帽子拿开想了想。",
+          "texts": {
+            "en": "They lift the hat and think about it."
+          }
+        }
+      ]
+    }
+  ]
+}

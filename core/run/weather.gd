@@ -331,7 +331,7 @@ static func sight(run: RunState) -> int:
 	if Night.black(run):     # NIGHT-02：灯灭着，只看得见相邻的
 		return 1
 	var lamp := Night.light(run) - (int(FOG_SCOUT_CUT) if run.weather == FOG else 0) if Night.dark(run) else 0
-	return maxi(1, maxi(lamp, floori(run.buff_context().scout_range)))
+	return maxi(1, maxi(lamp, floori(run.buff_context().scout_range))) + SkyEvents.sight_extra(run)
 
 
 ## 走到 [param at]：看清 [method sight] 步以内，看过的一直记着

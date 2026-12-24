@@ -9,8 +9,9 @@
     "magic"
   ],
   "base_stats": {
-    "max_hp": 195
+    "max_hp": 115
   },
+  "damage_scale": 0.59,
   "signature": [
     "magus_staff"
   ],

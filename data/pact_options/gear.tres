@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_jxja1"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_swcqt"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_upf2t"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="4_afv2q"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="5_532jw"]
+
+[sub_resource type="Resource" id="Resource_e37q1"]
+script = ExtResource("4_afv2q")
+gear_cap_battle = 1
+
+[sub_resource type="Resource" id="Resource_pmtw5"]
+script = ExtResource("1_jxja1")
+text = "普通战敌人的装备稀有度上限 +{gear_cap_battle}"
+texts = {
+"en": "Normal-battle enemy gear rarity cap +{gear_cap_battle}"
+}
+fields = SubResource("Resource_e37q1")
+
+[sub_resource type="Resource" id="Resource_jq6l5"]
+script = ExtResource("4_afv2q")
+gear_cap_battle = 1
+gear_cap_elite = 1
+elite_extra_items = 1
+allow_true_damage = true
+
+[sub_resource type="Resource" id="Resource_ca214"]
+script = ExtResource("1_jxja1")
+text = "普通战上限再 +{gear_cap_battle}，精英上限 +{gear_cap_elite}、多带 {elite_extra_items} 件，低档敌人也会带真实伤害武器"
+texts = {
+"en": "Normal cap +{gear_cap_battle} more, elite cap +{gear_cap_elite} and {elite_extra_items} extra item, low enemies may carry true-damage weapons"
+}
+fields = SubResource("Resource_jq6l5")
+
+[sub_resource type="Resource" id="Resource_7n64u"]
+script = ExtResource("4_afv2q")
+enemy_weapon_quality = 1
+
+[sub_resource type="Resource" id="Resource_tpa1c"]
+script = ExtResource("1_jxja1")
+points = 2
+text = "所有敌人的武器品质 +{enemy_weapon_quality}"
+texts = {
+"en": "All enemy weapons +{enemy_weapon_quality} quality"
+}
+fields = SubResource("Resource_7n64u")
+
+[resource]
+script = ExtResource("5_532jw")
+id = &"gear"
+display_name = "精良装备"
+display_names = {
+"en": "Fine Gear"
+}
+order = 2
+ranks = Array[ExtResource("1_jxja1")]([SubResource("Resource_pmtw5"), SubResource("Resource_ca214"), SubResource("Resource_tpa1c")])

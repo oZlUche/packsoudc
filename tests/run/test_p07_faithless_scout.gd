@@ -297,8 +297,8 @@ static func run_fight(t: TestCase) -> void:
 	var f := s.fight_trial(mark)
 	var w: Dictionary = f["with"]
 	var wo: Dictionary = f["without"]
-	t.eq([f["reason"], f["why"], (f["spots"] as Array).size(), w["used"], w["cut"], w["left"], w["kept"]], ["", "", 2, true, _fx(8), 0, true],
-		"神射手：藏身生效，他第一下 8 全挡")
+	t.eq([f["reason"], f["why"], (f["spots"] as Array).size(), w["used"], w["cut"], w["left"], w["kept"]], ["", "", 2, true, _fx(4.62), 0, true],
+		"神射手：藏身生效，他第一下 4.62（13 的 0.74 倍，减去格挡 5）全挡")
 	t.eq([w["first_loss"], wo["first_loss"]], [_fx(2.0), _fx(1.0)], "首次实际掉血 2.0 秒（不算藏身是 1.0 秒）：给 L2-03 的先手样例")
 	var foe_uids: Array = (f["try"]["hits"] as Array).map(func(h: Dictionary) -> int: return int(h["uid"]))
 	t.check(not foe_uids.is_empty() and foe_uids.all(func(u: int) -> bool: return u >= S.TRIAL_UID) and s.run.board.get_item(foe_uids[0]) == null,
@@ -323,8 +323,8 @@ static func run_fight(t: TestCase) -> void:
 	b.place(sh, Vector2i(4, 0), 0)
 	var fv := s.fight_trial(viper)
 	var vrows: Array = fv["with"]["rows"]
-	t.eq(vrows.slice(0, 2).map(func(r: Dictionary) -> Array: return [r["t"], r["hp"], r["cut"]]), [[_fx(1.6), _fx(2), _fx(2)], [_fx(1.6), _fx(2), 0]],
-		"毒蛇：1.6 秒两颗毒牙各 2，藏身只挡第一颗")
+	t.eq(vrows.slice(0, 2).map(func(r: Dictionary) -> Array: return [r["t"], r["hp"], r["cut"]]), [[_fx(1.6), _fx(2.49), _fx(2.49)], [_fx(1.6), _fx(2.49), 0]],
+		"毒蛇：1.6 秒两颗毒牙各 2.49，藏身只挡第一颗")
 	t.eq([fv["with"]["first_loss"], fv["with"]["kept"]], [_fx(1.6), true], "第二颗同一刻照扣：首次实际掉血仍是 1.6 秒")
 	var dots := vrows.filter(func(r: Dictionary) -> bool: return bool(r["dot"]))
 	t.check(not dots.is_empty() and dots.all(func(r: Dictionary) -> bool: return int(r["cut"]) == 0), "之后的毒（持续伤害）藏身不管")

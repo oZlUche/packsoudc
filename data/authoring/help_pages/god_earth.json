@@ -5,7 +5,7 @@
     "en": "God of the Earth"
   },
   "category": "faith",
-  "order": 7,
+  "order": 11,
   "text": "{faith:earth}掌管结构、秩序、体积与空间，信徒很少。\n\n【天地】随摆放而变。贴着棋盘边界的道具属于【大地】。其余道具中，靠近中央的属于【穹顶】，夹在两者之间的属于【支柱】。\n\n大地和穹顶能带来额外经验值。开局和 {level:qual} 级时选择质变牌，有些看道具的位置和数量，有些看负重。\n\n神坛只收大件祭品，经验值还会乘以占格数。中等或更大的道具可获赐福。奉祂时，赐福道具提高耐力上限，盾牌还加格挡，其他道具加护甲。",
   "texts": {
     "en": "{faith:earth} governs structure, order, volume and space. Few worship this god.\n\nHeaven and Earth depends on placement. Items touching the Board's edge become Earth. Of the rest, those near the center become Dome. Items in between become Pillars.\n\nEarth and Dome items can earn extra XP. Choose Transformation cards at the start and at levels {level:qual}. Some reward placement and item counts, others reward Load.\n\nOnly large offerings qualify. Their cell count multiplies the XP earned. Medium and larger items can receive Blessings. While you follow this god, they raise maximum Stamina. Shields also grant Block, other items grant Armor."

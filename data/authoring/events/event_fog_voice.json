@@ -1,0 +1,63 @@
+{
+  "id": "event_fog_voice",
+  "title": "雾里有人报数",
+  "titles": {
+    "en": "Someone Counting in the Fog"
+  },
+  "text": "「七步，左边是坑。」声音就在旁边，看不见人。",
+  "texts": {
+    "en": "\"Seven steps, pit on the left.\" The voice is right beside you, but you can't see anyone."
+  },
+  "options": [
+    {
+      "label": "「照着走。」（往后 {sky_steps} 步不花倒计时）",
+      "labels": {
+        "en": "\"Follow the count.\" (Next {sky_steps} steps cost no Countdown)"
+      },
+      "outcomes": [
+        {
+          "type": "grant_map_buff",
+          "buff": "counted_steps"
+        }
+      ]
+    },
+    {
+      "label": "「你在哪？」（下一场战斗，对手头三秒命中不了你）",
+      "labels": {
+        "en": "\"Where are you?\" (Next battle: attacks miss you for three seconds)"
+      },
+      "outcomes": [
+        {
+          "type": "grant_map_buff",
+          "buff": "eighth_step"
+        },
+        {
+          "type": "say",
+          "text": "「第八步。」",
+          "texts": {
+            "en": "\"Step eight.\""
+          }
+        }
+      ]
+    },
+    {
+      "label": "「我自己看。」（这一局多看见 {sky_fog} 步）",
+      "labels": {
+        "en": "\"I'll look for myself.\" (You see {sky_fog} step farther this run)"
+      },
+      "outcomes": [
+        {
+          "type": "sky_turn",
+          "what": "thin"
+        },
+        {
+          "type": "say",
+          "text": "雾薄了一点。",
+          "texts": {
+            "en": "The fog thins a little."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -128,7 +128,7 @@ static func plan(board: GridInventory, compile: Callable) -> Array[Dictionary]:
 			for aura in def.weapon_auras:
 				var times := aura.times(board, uid) if aura != null and aura.who != WeaponAura.SELF else 0
 				for it in whole.items if times > 0 else []:
-					if aura.fits(it, uid):
+					if aura.fits(it, uid, board):
 						for m in aura.mods:
 							var full := StatMath.from_float(m.amount / 100.0 if m.is_mult() else m.amount) * times
 							_take(lost, it.source_uid, {m.stat: [0, 0, -full] if m.is_mult() else [0, -full, 0]})

@@ -112,7 +112,9 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 				out.append(n as PassiveNote)
 	out.append_array(RoleRun.of(run).battle_notes(run))     # 478
 	# --- 129：负重减益（层数 = 级数）。说清楚为什么出手慢了、耐力少了 ---
-	var enc_level := run.encumbrance_level()
+	var enc_level := run.battle_load_level()
+	if run.encumbrance != null and enc_level < run.encumbrance_level():     # STAR-LINES-02
+		out.append(PassiveNote.make(&"star:ABDCA", StarLines.name_of(StarRoad.BALLAST), 1, [], UiText.t("star.ballast_now") % run.encumbrance.name_of(enc_level)))
 	if run.encumbrance != null and enc_level > 0:
 		out.append(PassiveNote.make(&"encumbrance", UiText.t("log.load_passive") % run.encumbrance.name_of(enc_level), enc_level, [],
 			UiText.t("log.load_passive_desc") % [run.carry_weight(), run.carry_capacity(), run.encumbrance.effect_text(enc_level)]))

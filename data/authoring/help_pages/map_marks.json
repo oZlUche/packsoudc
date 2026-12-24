@@ -1,0 +1,22 @@
+{
+  "id": "map_marks",
+  "display_name": "地图记号",
+  "display_names": {
+    "en": "Map Marks"
+  },
+  "group": "map_way",
+  "order": 9,
+  "text": "右键一个地点插小旗，再点拔掉，最多 {rule:pen_flags} 面。旗是什么意思你自己定。\n\n按住 {key:D} 从脚下拖出去，或者逐个点击，画出打算走的路，最多 {rule:pen_steps} 步，旁边写着大约要花多少倒计时。从倒计时不够的那一步起画成虚线，到之前会关的撤离点画一把锁。\n\n走过的一段自己擦掉。离开这张图，记号就没了。",
+  "texts": {
+    "en": "Right-click a location to plant a flag, and again to remove it, up to {rule:pen_flags}. What a flag means is up to you.\n\nHold {key:D} and drag from your character, or click locations one by one, to draw a planned route of up to {rule:pen_steps} steps. It shows about how much countdown it takes. The line is dashed from the step where time runs out, and an extraction point that closes before you arrive shows a lock.\n\nThe stretch you've walked is erased as you go. All marks are gone when you leave the map."
+  },
+  "related": [
+    "map_and_steps",
+    "countdown_and_closing",
+    "keys"
+  ],
+  "where": "任何一张图上。",
+  "wheres": {
+    "en": "On any map."
+  }
+}

@@ -2,7 +2,7 @@
   "id": "prologue_battle",
   "steps": [
     {"target": "timeline", "text": "战斗随时间推进，时间轴会记录交战细节。向上的刻度表示你造成的伤害，向下的表示你受到的伤害。长刻度表示有人倒下。拖动时间轴可查看交战过程。", "texts": {"en": "The timeline records each exchange as the battle unfolds. Upward ticks show damage you deal, downward ticks show damage you take, and long ticks mark a fallen fighter. Drag the timeline to review the action."}},
-    {"target": "play_button", "text": "用【倍速】切换一倍、两倍或四倍速度。点【跳过】直达结尾，播放结束后可以重播。", "texts": {"en": "Use Speed to switch between normal, double and quadruple speed. Skip jumps to the end. Once the battle ends, you can watch it again."}},
+    {"target": "speed_button", "text": "点这里换快慢，旁边的【跳过】直接看结尾。放完还能重播。", "texts": {"en": "Change the speed here. Skip, next to it, jumps to the end. You can watch the battle again afterwards."}},
     {"target": "buffs_mine", "text": "这里列着你的增益和减益。把鼠标停在图标上查看效果。", "texts": {"en": "Your buffs and debuffs appear here. Hover over an icon to see its effects."}},
     {"target": "next_button", "text": "战斗结束后，点这里的【继续】接着赶路。", "texts": {"en": "When the battle ends, select Continue to move on."}}
   ]

@@ -32,7 +32,7 @@ static func bring(meta: MetaState, id: StringName, run: RunState, items: ItemDat
 		names.merge(def.display_names)
 		meta.gallery.make({"kind": Gallery.TROPHY, "ref": key, "names": names, "rarity": int(def.rarity),
 			"cells": def.shape.cells.map(func(c: Vector2i) -> Array: return [c.x, c.y]),
-			"run": "", "map": String(TrophyModule.OF_MAP.find_key(id)), "diff": String(run.difficulty_id) if run != null else "",
+			"run": "", "map": String(TrophyModule.OF_MAP.find_key(id)), "diff": Pact.record_id(run.difficulty_id, run.difficulty.points if run.difficulty != null else 0) if run != null else "",
 			"char": String(run.character_id) if run != null else ""})
 	return {"id": key, "gold": gold, "first": first}
 

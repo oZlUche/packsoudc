@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_ftuw3"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_cnxfo"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_uw1n2"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="4_qn1dr"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="5_aiu4p"]
+
+[sub_resource type="Resource" id="Resource_or5vc"]
+script = ExtResource("4_qn1dr")
+rest_keep_percent = 50
+
+[sub_resource type="Resource" id="Resource_6dr4w"]
+script = ExtResource("1_ftuw3")
+text = "休息点只留一半"
+texts = {
+"en": "Only half the rest points remain"
+}
+fields = SubResource("Resource_or5vc")
+
+[resource]
+script = ExtResource("5_aiu4p")
+id = &"rest"
+display_name = "休整稀少"
+display_names = {
+"en": "Scarce Rest"
+}
+order = 5
+ranks = Array[ExtResource("1_ftuw3")]([SubResource("Resource_6dr4w")])

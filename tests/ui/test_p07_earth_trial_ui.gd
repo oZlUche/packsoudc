@@ -27,7 +27,9 @@ static func frame_trial_flow(t: TestCase, root: Window) -> void:
 		UiText.lang = lang
 		var f := W178._flow()
 		var p := _panel(f, root)
-		t.check(p.find_child("EarthTrial", true, false) == null, "%s：开关默认关，没有入口" % lang)
+		f.settings.earth_trial = false
+		p.refresh()
+		t.check(p.find_child("EarthTrial", true, false) == null, "%s：开关关着，没有入口" % lang)
 		f.settings.earth_trial = true
 		p.refresh()
 		var key := p.find_child("EarthTrial", true, false) as Button

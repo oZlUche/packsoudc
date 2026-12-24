@@ -12,6 +12,7 @@
     "max_hp": 240,
     "block": 3
   },
+  "damage_scale": 0.78,
   "signature": [
     "beat_hammer",
     "brass_plating"

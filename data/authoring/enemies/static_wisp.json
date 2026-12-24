@@ -9,8 +9,9 @@
     "crystal"
   ],
   "base_stats": {
-    "max_hp": 110
+    "max_hp": 130
   },
+  "damage_scale": 1.2,
   "signature": [
     "lightning_crystal_low",
     "lightning_crystal_low"

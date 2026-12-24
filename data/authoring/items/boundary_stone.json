@@ -1,0 +1,36 @@
+{
+  "id": "boundary_stone",
+  "display_name": "界石",
+  "display_names": {
+    "en": "Boundary Stone"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "weight": 3,
+  "tags": [
+    "trinket"
+  ],
+  "material": "stone",
+  "combat": {
+    "base_stats": {
+      "max_armor": 6
+    }
+  },
+  "weapon_auras": [
+    {
+      "who": "self",
+      "per": "twin",
+      "mods": [
+        {
+          "stat": "max_armor",
+          "amount": 4
+        }
+      ]
+    }
+  ]
+}

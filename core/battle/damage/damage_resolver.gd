@@ -96,6 +96,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		packet.cancelled = true     # SET-01 身上的【闪避】
 
 	if packet.cancelled:
+		if striker != null and striker.stars != null and packet.raw > 0:
+			striker.stars.missed(striker, packet)     # STAR-LINES-02
 		packet.final = 0
 		packet.applied = 0
 		if ctx.trace != null:

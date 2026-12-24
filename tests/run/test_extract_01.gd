@@ -168,7 +168,6 @@ static func _flow(t: TestCase, c: TestSupport.Content, hunters: bool) -> GameFlo
 		def.territory_radius = 1.0
 		f.hunter_defs = defs
 		dd = H._difficulty([def.id] as Array[StringName])
-		dd.grants_unlock = &"extract_01_next"
 		f.difficulties = [dd] as Array[DifficultyDef]
 	var r := f.begin(c.chapter, null, 5, [] as Array[int], c.characters[0], [], dd, &"", 0, -1, 0)
 	t.not_null(r, "开局")
@@ -176,6 +175,11 @@ static func _flow(t: TestCase, c: TestSupport.Content, hunters: bool) -> GameFlo
 		f.pick_spawn(r.map.entry_ids[0])
 	Support.settle(f)
 	return f
+
+
+## 【构造】临走前算成契约局，只看点数记没记，前面的走法不受影响
+static func _as_pact(r: RunState) -> void:
+	r.difficulty = Pact.compose(Pact.legacy(3))
 
 
 ## 走过、没有事、离首领够远的一个普通点；[param hunter] 站到离它 [param gap] 步
@@ -240,7 +244,7 @@ static func run_smoke_quiet(t: TestCase) -> void:
 
 
 static func run_smoke_hunters(t: TestCase) -> void:
-	t.begin("EXTRACT-01 · 信号烟：猎手一点走一步、追上就打，打赢接着等；走开作废；货车不开下一档难度")
+	t.begin("EXTRACT-01 · 信号烟：猎手一点走一步、追上就打，打赢接着等；走开作废；货车不记最高点数")
 	var c := _content()
 	var f := _flow(t, c, true)
 	var r := f.run
@@ -277,9 +281,10 @@ static func run_smoke_hunters(t: TestCase) -> void:
 		Support.settle_one(f)
 		guard += 1
 	t.check(not h.alive and SignalSmoke.can_wait(r), "打赢了，还在原地，能接着等")
+	_as_pact(r)
 	f.wait_smoke()
 	t.check(r.is_over() and f.result != null and f.result.is_extracted(), "等满离开")
-	t.check(f.meta.has_unlock(&"extract_01_next"), "信号烟和普通撤离一样开下一档难度")
+	t.eq(f.meta.pact_best, Pact.points(Pact.legacy(3)), "信号烟和普通撤离一样记最高点数（466）")
 	r.dispose()
 
 	f = _flow(t, c, true)
@@ -302,9 +307,10 @@ static func run_smoke_hunters(t: TestCase) -> void:
 	r.wagon = {"node": stop, "until": 999, "seen": true}     # 【构造】车停在脚下
 	stand(r, stop)
 	t.check(f.open_wagon() and f.screen == GameFlow.Screen.WAGON, "打开车厢")
+	_as_pact(r)
 	t.eq(f.leave_by_wagon(), "", "空车也能走")
 	t.check(f.screen == GameFlow.Screen.RESULT and f.result.is_extracted() and f.meta.extractions == 1, "算成功撤离")
-	t.check(not f.meta.has_unlock(&"extract_01_next"), "搭车不开下一档")
+	t.eq(f.meta.pact_best, 0, "搭车不记最高点数（466）")
 	t.check(f.backfill_difficulty_unlocks().is_empty(), "补发也不给")
 	r.dispose()
 	Support.cleanup(PREFIX)

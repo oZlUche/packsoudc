@@ -1,0 +1,21 @@
+{
+  "id": "charm_guard",
+  "display_name": "守字符",
+  "display_names": {
+    "en": "Guard Slip"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "charm",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

@@ -238,21 +238,21 @@ static func run_twin(t: TestCase) -> void:
 
 static func run_scale(t: TestCase) -> void:
 	t.begin("CHEST-01 · 秤盘箱：差一点不开、什么都不动；够了就开，放上去的留在里面；下限高一档；不能按锁")
-	var f := _enter(t, {"temper": "scale_chest", "rarity": 2, "items": "linen_bolt,linen_bolt,linen_bolt,linen_bolt,knife"})
+	var f := _enter(t, {"temper": "scale_chest", "rarity": 2, "items": "linen_bolt,linen_bolt,linen_bolt,knife"})
 	var node := _node(f)
 	var board := f.run.board
 	var uids: Array[int] = []
 	for inst: ItemInstance in board.items():
 		if inst.def.id == &"linen_bolt":
 			uids.append(inst.uid)
-	t.eq([ChestTemper.needs(node, f.run.events.chest_rules()), ChestTemper.total(f.run, uids)], [8, 8], "蓝箱要 8，四卷布正好 8")
+	t.eq([ChestTemper.needs(node, f.run.events.chest_rules()), ChestTemper.total(f.run, uids)], [6, 6], "蓝箱要 6，三卷布正好 6")
 	t.check(not f.open_chest(), "没放东西开不了")
 	var before := JSON.stringify(board.to_dict())
-	t.check(not f.pay_scale(node, uids.slice(0, 3)), "6 不够")
-	t.check(not f.pay_scale(node, [uids[0], uids[0], uids[1], uids[2]] as Array[int]), "同一件不能算两遍")
+	t.check(not f.pay_scale(node, uids.slice(0, 2)), "4 不够")
+	t.check(not f.pay_scale(node, [uids[0], uids[0], uids[1]] as Array[int]), "同一件不能算两遍")
 	t.eq(JSON.stringify(board.to_dict()), before, "背包一件没动")
 	t.check(f.leave_chest() and ChestPlacer.waiting(node), "不放就走，箱子还在")
-	t.check(f.pay_scale(node, uids), "8 够了")
+	t.check(f.pay_scale(node, uids), "6 够了")
 	t.check(not NodeTrial.names_in(board).has("linen_bolt"), "放上去的留在里面")
 	t.eq(f.screen, GameFlow.Screen.SEARCH, "开了")
 	t.check(_floor(f, f.run.events.current_search.found) >= 2, "精良箱平常下限 1，现在 2")
@@ -286,7 +286,7 @@ static func run_seen(t: TestCase) -> void:
 	var node := _node(f)
 	t.check(ChestTemper.seen(g, node, NodeTrial.SPAWN), "站在隔壁看得出")
 	var tip := NodeTooltip.text_for(f.run, f.run.chapter, node)
-	t.check(tip.contains(UiText.t("chest.scale_chest")) and tip.contains("6"), "浮窗写明是秤盘箱、要 6：%s" % tip)
+	t.check(tip.contains(UiText.t("chest.scale_chest")) and tip.contains("5"), "浮窗写明是秤盘箱、要 5：%s" % tip)
 	var far := MapGraph.from_dict(g.to_dict())
 	for id in far.node_ids():
 		far.get_node(id).state = MapNode.State.UNVISITED
@@ -345,8 +345,8 @@ static func frame_screens(t: TestCase, root: Window) -> void:
 		if inst.def.id == &"linen_bolt":
 			uids.append(inst.uid)
 	var before := JSON.stringify(game.flow.run.board.to_dict())
-	t.check(s.act_key.disabled and s.put_on(uids[0]) and s.act_key.disabled, "2 / 4 还不能确认")
-	t.check(s.put_on(uids[1]) and not s.act_key.disabled, "4 / 4 能了")
+	t.check(s.act_key.disabled and s.put_on(uids[0]) and s.act_key.disabled, "2 / 3 还不能确认")
+	t.check(s.put_on(uids[1]) and not s.act_key.disabled, "4 / 3 能了")
 	t.eq(s.pan.items().size(), 2, "秤盘上两件")
 	t.check(s.put_on(uids[1]) and s.act_key.disabled and s.pan.items().size() == 1, "拿回来一件又不够了")
 	t.eq(JSON.stringify(game.flow.run.board.to_dict()), before, "背包逐件不变")

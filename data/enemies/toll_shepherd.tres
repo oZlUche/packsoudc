@@ -25,6 +25,8 @@ base_stats = {
 signature = Array[StringName]([&"herd_crook"])
 item_tags = Array[StringName]([&"burst", &"remedy", &"armor", &"food", &"shield"])
 signature_by_strength = {
-"2": ["round_shield"]
+"0": ["club"],
+"1": ["short_spear"],
+"2": ["round_shield", "short_spear"]
 }
 loadout = SubResource("Resource_k53d7")

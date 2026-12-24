@@ -41,17 +41,17 @@ outcomes = Array[ExtResource("2_7wa8y")]([SubResource("Resource_o67nm"), SubReso
 
 [sub_resource type="Resource" id="Resource_1vu2m"]
 script = ExtResource("8_rixhy")
-actions = 3
 
 [sub_resource type="Resource" id="Resource_wq3bt"]
 script = ExtResource("4_kn8u2")
 pool = &"workshop_supplies"
+count = 3
 
 [sub_resource type="Resource" id="Resource_xwxlh"]
 script = ExtResource("5_si1ck")
-text = "门终于松了，里面只剩{reward_name}。金色的那点光，是门内侧一块铜片的反光。"
+text = "门终于松了，里面只剩{reward_names}。金色的那点光，是门内侧一块铜片的反光。"
 texts = {
-"en": "The door finally gives. All that's inside is the {reward_name}. The glint of gold was just a brass plate on the inside of the door."
+"en": "The door finally gives. All that's inside is the {reward_names}. The glint of gold was just a brass plate on the inside of the door."
 }
 
 [sub_resource type="Resource" id="Resource_25afv"]

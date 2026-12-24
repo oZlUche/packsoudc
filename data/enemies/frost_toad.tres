@@ -20,8 +20,9 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"ice"])
 base_stats = {
-"max_hp": 155
+"max_hp": 185
 }
+damage_scale = 1.2
 signature = Array[StringName]([&"frost_gland", &"frost_gland", &"beast_hide"])
 item_tags = Array[StringName]([&"beast_part"])
 loadout = SubResource("Resource_k5mhg")

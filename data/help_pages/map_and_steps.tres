@@ -9,6 +9,7 @@ display_name = "地图与走步"
 display_names = {
 "en": "Map and Steps"
 }
+group = &"map_way"
 text = "点击相邻地点即可前进。每条路都标着步数，可以原路返回。再次经过已用完的地点不会重复触发事件。
 
 点击远处的地点，可沿已走过的地点自动前进，终点可以是新地点。途中遇事会停下，再点一下也能停。每一步照常消耗倒计时，猎手和侵蚀也会随之推进。
@@ -21,4 +22,4 @@ Click a distant destination to travel via places you've visited. Your destinatio
 
 Drag with the left or middle mouse button to pan. Scroll to zoom. Press {key:B} to open your Pack. Once you have the Spyglass, hover over locations to scout them."
 }
-related = Array[String](["node_types", "countdown_and_closing", "staging_zone", "teleport", "side_areas"])
+related = Array[String](["node_types", "countdown_and_closing", "staging_zone", "teleport", "side_areas", "map_marks"])

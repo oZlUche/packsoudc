@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_wmv2m"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_c5qlc"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_wv7xc"]
+[ext_resource type="Script" path="res://core/run/mechanics/hunter_mechanic.gd" id="4_ykegb"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="5_2ubge"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="6_dyqo4"]
+
+[sub_resource type="Resource" id="Resource_adlqd"]
+script = ExtResource("4_ykegb")
+hunter_ids = Array[StringName]([&"hunter_1"])
+hp_from = Array[float]([1.0, 0.6, 0.6, 0.5])
+hp_to = Array[float]([1.4, 1.4, 1.6, 1.0])
+
+[sub_resource type="Resource" id="Resource_ruevx"]
+script = ExtResource("5_2ubge")
+mechanics = Array[ExtResource("3_wv7xc")]([SubResource("Resource_adlqd")])
+
+[sub_resource type="Resource" id="Resource_fduib"]
+script = ExtResource("1_wmv2m")
+points = 2
+text = "猎手循迹追来，越往后越强"
+texts = {
+"en": "Hunters track you, growing stronger"
+}
+fields = SubResource("Resource_ruevx")
+
+[sub_resource type="Resource" id="Resource_apjhf"]
+script = ExtResource("5_2ubge")
+hunter_loss_extra = 1
+
+[sub_resource type="Resource" id="Resource_wnujo"]
+script = ExtResource("1_wmv2m")
+text = "输给猎手多扣 {hunter_loss_extra} 点体力"
+texts = {
+"en": "Losing to a hunter costs {hunter_loss_extra} more vitality"
+}
+fields = SubResource("Resource_apjhf")
+
+[sub_resource type="Resource" id="Resource_lspea"]
+script = ExtResource("5_2ubge")
+hunter_chase_percent = 10
+
+[sub_resource type="Resource" id="Resource_3mtwr"]
+script = ExtResource("1_wmv2m")
+text = "猎手追击加快 {hunter_chase_percent}%"
+texts = {
+"en": "Hunters chase {hunter_chase_percent}% faster"
+}
+fields = SubResource("Resource_lspea")
+
+[resource]
+script = ExtResource("6_dyqo4")
+id = &"hunter"
+display_name = "猎手"
+display_names = {
+"en": "Hunters"
+}
+order = 8
+ranks = Array[ExtResource("1_wmv2m")]([SubResource("Resource_fduib"), SubResource("Resource_wnujo"), SubResource("Resource_3mtwr")])

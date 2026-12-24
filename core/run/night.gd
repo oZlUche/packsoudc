@@ -190,7 +190,7 @@ static func open_sides(board: GridInventory) -> int:
 
 ## 灯照得见几步（起雾、侦察另算，见 [method Weather.sight]）；灯不在背包里、灭着是 0
 static func light(run: RunState) -> int:
-	return 0 if black(run) else open_sides(run.board) - (1 if bool(run.night["dark"]) else 0)
+	return 0 if black(run) else open_sides(run.board) - (1 if bool(run.night["dark"]) else 0) + SkyEvents.lamp_reach(run)
 
 
 ## 紧挨提灯的武器：uid → 多打百分之几

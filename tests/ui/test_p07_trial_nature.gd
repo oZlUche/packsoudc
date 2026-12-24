@@ -84,13 +84,13 @@ static func frame_trial_flow(t: TestCase, root: Window) -> void:
 		w.try_key.pressed.emit()
 		(w.foe_keys[T.F_IMMUNE] as Button).pressed.emit()
 		w.fight_key.pressed.emit()
-		t.check(not w.result["met"] and w.report_text().contains(W.tx("g_not_taken")) and w.report_text().contains("2 · 0"), "%s：免疫：转出 2、实收 0，不达标" % lang)
+		t.check(not w.result["met"] and w.report_text().contains(W.tx("g_immune")), "%s：免疫：没有转出，不达标" % lang)
 		w.hint_key.pressed.emit()
 		t.check(w.report_text().contains(W.tx("h_heal_row") % ["1", "5", "5", W.tx("h_enough")]) and not w.report_text().contains(W.tx("h_change_foe")), "%s：第一级：哪一笔真的够 2 层" % lang)
 		var before := w.choice()
 		w.hint_key.pressed.emit()
-		t.check(w.hint_level == 2 and w.report_text().contains(W.tx("h_landed") % ["2", "0"]) and w.report_text().contains(W.tx("h_change_foe")) and w.hint_key.disabled,
-			"%s：第二级才说对手落了几层与可调对手" % lang)
+		t.check(w.hint_level == 2 and w.report_text().contains(W.tx("h_immune") % W.wither()) and w.report_text().contains(W.tx("h_change_foe")) and w.hint_key.disabled,
+			"%s：第二级才说对手不受枯萎与可调对手" % lang)
 		t.eq(w.choice(), before, "%s：提示不改选择" % lang)
 		var n_hist := w.history.size()
 		w.undo_key.pressed.emit()
