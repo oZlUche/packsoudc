@@ -2711,6 +2711,9 @@ func _refresh_kit_marks() -> void:
 	var kits := KitModule.of(_run)
 	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
 		kits.tools.marked.connect(_refresh_kit_marks)
+	var guild := GuildModule.of(_run)
+	if guild != null and not guild.lured.is_connected(_on_lured):
+		guild.lured.connect(_on_lured)     # GUILD-02
 	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
 		SpecialtyRoute.marks(SpecialtyModule.of(_run))]     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
@@ -2718,6 +2721,12 @@ func _refresh_kit_marks() -> void:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+
+
+## GUILD-02：饵把一场战斗引过来了，两个点换了样子
+func _on_lured(_from: int, _to: int) -> void:
+	refresh()
+	flow.save()
 
 
 ## BAG-FIELD-01：折页图囊看清了一个点

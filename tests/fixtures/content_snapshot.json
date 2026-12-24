@@ -547,6 +547,8 @@
     "horse_halberd_sun": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
     "hunter_proof": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "hunting_bag": {"bag":true,"cells":6,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],"size":[2,3]},
+    "hunting_bait": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},
+    "hunting_bait_nature": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},
     "ice_crystal": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},
     "ice_crystal_high": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},
     "ice_crystal_low": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},

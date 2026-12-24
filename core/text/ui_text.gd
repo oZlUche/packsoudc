@@ -1647,6 +1647,8 @@ const TEXT := {
 	"arrive.hunters": {"zh": "北境猎盟在营地北边扎了帐。他们听说山径的首领倒了，想见见你。头一件事已经钉在委托页上。", "en": "The Northern Hunters' League has pitched its tents north of camp. They heard the master of the Ridge has fallen, and want to meet you. Their first request is on the Commissions page."},
 	"track.mark": {"zh": "足迹", "en": "Tracks"},     # GUILD-01
 	"track.den": {"zh": "母兽", "en": "Mother beast"},
+	"track.beast": {"zh": "要观察的野兽", "en": "Beast to observe"},     # GUILD-02
+	"track.freed": {"zh": "放归的野兽", "en": "Released beast"},
 	"track.any_prey": {"zh": "选定的猎物", "en": "the chosen quarry"},
 	"commission.compare": {"zh": "比对", "en": "Compare"},
 	"commission.choose": {"zh": "挑选", "en": "Choose"},
@@ -3952,6 +3954,24 @@ const TEXT := {
 	"node.effect_trail_sense": {"zh": "辨迹：追迹者多看出那种野兽的一种抗性和一种可能掉的兽材；没有抗性的，多标一处踪迹", "en": "Trail Sense: Tracker also reads one resistance and one likely material of that beast. If it has no resistance, a second trail is marked"},     # GUILD-01
 	"spec.kind_trail": {"zh": "%s踪迹", "en": "%s trail"},     # GUILD-01
 	"spec.no_beast": {"zh": "这张图没有能追的野兽", "en": "No beast to track on this map"},
+	"node.effect_bait_house": {"zh": "猎饵屋：出发前可买一份猎饵，把一场野兽战斗引到身边的点上", "en": "Bait House: buy hunting bait before departure and lure one beast fight to a spot next to you"},     # GUILD-02
+	"node.effect_full_dress": {"zh": "完整剥取：一局里头一回打赢普通野兽，可退掉那一战的赏金，把一件兽材换成同稀有度的皮、牙或肉", "en": "Full Dressing: after your first normal beast win each run, give up that fight's gold to swap one beast material for hide, fang or meat of the same rarity"},
+	"node.effect_release_log": {"zh": "放归记录：带着观察野兽的纸条时，可放走一头标出的野兽，照样能在旁边观察它", "en": "Release Log: while carrying an observation note, you may release one marked beast and still observe it from nearby"},
+	"bait.buy": {"zh": "买猎饵 %d", "en": "Buy bait %d"},
+	"bait.house": {"zh": "猎饵屋", "en": "Bait House"},
+	"bait.own": {"zh": "仓库里已经有一份", "en": "You already have one in the warehouse"},
+	"bait.poor": {"zh": "钱不够", "en": "Not enough gold"},
+	"bait.closed": {"zh": "猎饵屋还没开放", "en": "The Bait House is not open yet"},
+	"bait.used": {"zh": "这一趟已经用过猎饵", "en": "Bait already used this run"},
+	"bait.busy": {"zh": "先办完眼前的事", "en": "Finish what you're doing first"},
+	"bait.none": {"zh": "附近没有引得来的野兽", "en": "No beast nearby can be lured"},
+	"bait.act": {"zh": "放饵", "en": "Set bait"},
+	"bait.to": {"zh": "放在%s：引来%s，它在%s", "en": "Bait %s: lure %s from %s"},
+	"bait.done": {"zh": "%s被引过来了", "en": "%s took the bait"},
+	"guild.dress": {"zh": "改剥成%s（退还 %d 金）", "en": "Dress as %s (return %d gold)"},
+	"guild.dress_poor": {"zh": "要退还 %d 金，身上不够", "en": "You need %d gold to return"},
+	"guild.release": {"zh": "放归", "en": "Release"},
+	"guild.release_tip": {"zh": "放它走：没有战利品和赏金。之后在它旁边的两处看过，照样算观察过", "en": "Let it go: no loot, no gold. Visiting two spots beside it still counts as observing"},
 	"spec.trail_swap": {"zh": "换成%s", "en": "Swap for %s"},
 	"spec.trail_done": {"zh": "%s换成了%s", "en": "Swapped %s for %s"},
 	"spec.trail_full": {"zh": "%s放不下，先腾地方", "en": "No room for %s. Clear some space"},
