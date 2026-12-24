@@ -10,14 +10,14 @@
   "texts": {
     "en": "After you beat a boss, something huge is left on the ground. You can't leave from the boss's spot while carrying it. Walk to an extraction point that is still open.\n\nOnce you pick it up, hunters always know where you are, and the countdown gives you {rule:trophy_clock} extra steps. Each one brings its own trouble, so read it before you lift. Don't want it? Leave as usual."
   },
-  "where": "在主图打赢首领、收完战利品以后。",
-  "wheres": {
-    "en": "After you beat a main map's boss and collect the loot."
-  },
-  "met": "trophies",
   "related": [
     "extraction_and_defeat",
     "countdown_and_closing",
     "hunters"
-  ]
+  ],
+  "where": "在主图打赢首领、收完战利品以后。",
+  "wheres": {
+    "en": "After you beat a main map's boss and collect the loot."
+  },
+  "met": "trophies"
 }

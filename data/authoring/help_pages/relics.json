@@ -10,13 +10,13 @@
   "texts": {
     "en": "Four relics lie in shards, scattered across the main maps. Bring the shards back to camp, then turn and fit them on the relic table in the gallery. When every line of the pattern joins up, the relic is mended.\n\nEach mended relic gives a lasting convenience. If you're defeated you lose the shards you carry, but you can find them again."
   },
+  "related": [
+    "search_point",
+    "camp_facilities"
+  ],
   "where": "主图最深处的搜索点，不是每趟都有。",
   "wheres": {
     "en": "At search points in the deepest part of a main map, though not on every trip."
   },
-  "met": "relics",
-  "related": [
-    "search_point",
-    "camp_facilities"
-  ]
+  "met": "relics"
 }
