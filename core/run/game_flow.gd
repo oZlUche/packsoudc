@@ -3144,6 +3144,9 @@ func compare_here(line: int) -> Dictionary:
 #region CARGO-01 捎货
 ## 上一局的货怎么了（[method Cargo.settle]）
 var last_cargo: Dictionary = {}
+## ENDS-01：上次出发时手头的事（[LooseEnds]）和那是哪个存档的，出征页据此划掉做完的。只在内存里
+var ends_last: Array[Dictionary] = []
+var ends_save := ""
 
 
 static func is_cargo_row(row: Variant) -> bool:
@@ -3791,6 +3794,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		HandsTable.place(state)     # HANDS-01：前面占了的点不动
 		OldMapEvents.place(state, meta)     # EVENT-MORE-03
 		FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
+	LooseEnds.depart(self, state.board.items().map(func(i: ItemInstance) -> StringName: return i.def.id) if state.board != null else [])     # ENDS-01
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
