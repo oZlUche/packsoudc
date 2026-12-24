@@ -28,7 +28,7 @@
         "effects": [
           {
             "type": "gain_armor",
-            "amount": 40.0
+            "amount": 60.0
           },
           {
             "type": "apply_status",

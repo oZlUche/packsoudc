@@ -26,12 +26,43 @@
         "trigger": "@on_schedule",
         "cadence": {
           "type": "cooldown",
-          "seconds": 6.0
+          "seconds": 2.8
         },
+        "costs": [
+          {
+            "type": "status_condition",
+            "any_debuff": true,
+            "on_self": true,
+            "negate": true
+          }
+        ],
+        "effects": [
+          {
+            "type": "change_resource"
+          }
+        ]
+      },
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.8
+        },
+        "costs": [
+          {
+            "type": "status_condition",
+            "any_debuff": true,
+            "on_self": true
+          }
+        ],
         "effects": [
           {
             "type": "remove_status",
             "any_debuff": true
+          },
+          {
+            "type": "change_resource",
+            "amount": 10.0
           }
         ]
       }

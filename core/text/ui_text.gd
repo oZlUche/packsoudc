@@ -3439,6 +3439,7 @@ const TEXT := {
 	"cost.res_unless_opp": {"zh": "并非（若对手的%s%s）", "en": "unless the opponent's %s is %s"},
 	"cost.spend_stat": {"zh": "消耗%s（%s）", "en": "spend %s (%s)"},     # resource, stat that sets the amount
 	"cost.spend": {"zh": "消耗 %s %s", "en": "spend %s %s"},     # amount, resource
+	"cost.any_debuff": {"zh": "减益", "en": "a debuff"},     # BREW-02
 	"cost.status_self_none": {"zh": "若你没有%s", "en": "if you don't have %s"},
 	"cost.status_opp_none": {"zh": "若对手没有%s", "en": "if the opponent doesn't have %s"},
 	"cost.status_self_below": {"zh": "若你%s不到 %d 层", "en": "if your %s stacks are below %d"},

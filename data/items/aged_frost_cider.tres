@@ -42,7 +42,7 @@ per_stack_percent = 10.0
 [sub_resource type="Resource" id="Resource_lpg5b"]
 script = ExtResource("10_t4jik")
 buff = SubResource("Resource_sihn0")
-stacks = 8
+stacks = 14
 
 [sub_resource type="Resource" id="Resource_fspqy"]
 script = ExtResource("11_ildx0")

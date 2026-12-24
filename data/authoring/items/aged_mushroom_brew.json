@@ -33,7 +33,7 @@
         "costs": [
           {
             "type": "uses",
-            "max_uses": 2
+            "max_uses": 3
           }
         ],
         "effects": [
@@ -41,9 +41,16 @@
             "type": "remove_status",
             "buff_id": "poison",
             "stacks": 0
+          },
+          {
+            "type": "change_resource",
+            "amount": 28.0
           }
         ]
       }
-    ]
+    ],
+    "base_stats": {
+      "max_hp": 50
+    }
   }
 }

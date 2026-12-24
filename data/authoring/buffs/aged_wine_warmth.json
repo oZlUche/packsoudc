@@ -5,11 +5,16 @@
     "en": "Aged Wine Warmth"
   },
   "stackable": false,
-  "duration_sec": 12.0,
+  "duration_sec": 15.0,
   "mods": [
     {
       "stat": "regen_stamina",
-      "amount": 2.8
+      "amount": 4.2
+    },
+    {
+      "stat": "haste",
+      "mode": "MULT",
+      "amount": 17
     }
   ]
 }

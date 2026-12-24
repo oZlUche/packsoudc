@@ -1,48 +1,84 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_vobqe"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_gavet"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_xetxa"]
-[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_fbo7g"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_ee0vy"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_g17ks"]
-[ext_resource type="Script" path="res://core/battle/effects/remove_status.gd" id="7_p8htq"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_dipj6"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_lv013"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_uqkxk"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_mjupy"]
-[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_ivi8r"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_8pl2w"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_ic1ik"]
-[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_j0ml3"]
-
-[sub_resource type="Resource" id="Resource_0avmy"]
-script = ExtResource("4_fbo7g")
-seconds = 6.0
-
-[sub_resource type="Resource" id="Resource_0vpob"]
-script = ExtResource("7_p8htq")
-any_debuff = true
-
-[sub_resource type="Resource" id="Resource_yjq7c"]
-script = ExtResource("8_dipj6")
-metadata/part_ref = &"on_schedule"
-
-[sub_resource type="Resource" id="Resource_am3ho"]
-script = ExtResource("3_xetxa")
-trigger = SubResource("Resource_yjq7c")
-cadence = SubResource("Resource_0avmy")
-effects = Array[ExtResource("6_g17ks")]([SubResource("Resource_0vpob")])
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_xetxa"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fbo7g"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ee0vy"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_g17ks"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_p8htq"]
+[ext_resource type="Script" path="res://core/battle/costs/status_condition.gd" id="6_dipj6"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_lv013"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="8_uqkxk"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_mjupy"]
+[ext_resource type="Script" path="res://core/battle/effects/remove_status.gd" id="10_ivi8r"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_8pl2w"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_ic1ik"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_j0ml3"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="14_0avmy"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="15_0vpob"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="16_yjq7c"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="17_am3ho"]
 
 [sub_resource type="Resource" id="Resource_56v08"]
-script = ExtResource("9_lv013")
-rules = Array[ExtResource("3_xetxa")]([SubResource("Resource_am3ho")])
+script = ExtResource("4_g17ks")
+seconds = 2.8
 
 [sub_resource type="Resource" id="Resource_app1c"]
-script = ExtResource("14_ic1ik")
+script = ExtResource("6_dipj6")
+on_self = true
+negate = true
+any_debuff = true
+
+[sub_resource type="Resource" id="Resource_a1et6"]
+script = ExtResource("8_uqkxk")
+
+[sub_resource type="Resource" id="Resource_d6y6s"]
+script = ExtResource("9_mjupy")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_aqleo"]
+script = ExtResource("3_ee0vy")
+trigger = SubResource("Resource_d6y6s")
+cadence = SubResource("Resource_56v08")
+costs = Array[ExtResource("5_p8htq")]([SubResource("Resource_app1c")])
+effects = Array[ExtResource("7_lv013")]([SubResource("Resource_a1et6")])
+
+[sub_resource type="Resource" id="Resource_uvko5"]
+script = ExtResource("4_g17ks")
+seconds = 2.8
+
+[sub_resource type="Resource" id="Resource_83krm"]
+script = ExtResource("6_dipj6")
+on_self = true
+any_debuff = true
+
+[sub_resource type="Resource" id="Resource_k2hba"]
+script = ExtResource("10_ivi8r")
+any_debuff = true
+
+[sub_resource type="Resource" id="Resource_bi3ug"]
+script = ExtResource("8_uqkxk")
+amount = 10.0
+
+[sub_resource type="Resource" id="Resource_4oqtn"]
+script = ExtResource("9_mjupy")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_7ueok"]
+script = ExtResource("3_ee0vy")
+trigger = SubResource("Resource_4oqtn")
+cadence = SubResource("Resource_uvko5")
+costs = Array[ExtResource("5_p8htq")]([SubResource("Resource_83krm")])
+effects = Array[ExtResource("7_lv013")]([SubResource("Resource_k2hba"), SubResource("Resource_bi3ug")])
+
+[sub_resource type="Resource" id="Resource_c34dd"]
+script = ExtResource("11_8pl2w")
+rules = Array[ExtResource("3_ee0vy")]([SubResource("Resource_aqleo"), SubResource("Resource_7ueok")])
+
+[sub_resource type="Resource" id="Resource_ryriw"]
+script = ExtResource("16_yjq7c")
 
 [resource]
-script = ExtResource("13_8pl2w")
+script = ExtResource("15_0vpob")
 id = &"herb_bitters"
 display_name = "药草苦酒"
 display_names = {
@@ -51,9 +87,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_app1c")
+shape = SubResource("Resource_ryriw")
 rarity = 2
 value = 8
 tags = Array[StringName]([&"remedy", &"crafted", &"no_random_source", &"brew"])
 material = "clay"
-combat = SubResource("Resource_56v08")
+combat = SubResource("Resource_c34dd")

@@ -35,7 +35,7 @@
           {
             "type": "apply_status",
             "buff": "chill",
-            "stacks": 8
+            "stacks": 14
           }
         ]
       }
