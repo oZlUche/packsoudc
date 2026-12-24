@@ -266,6 +266,9 @@ var vault := CollectorVault.new()
 ## GALLERY-01：营地陈列室（雕像、打赢过谁几次）
 const Gallery := preload("res://core/meta/gallery.gd")
 var gallery := Gallery.new()
+## YARD-01：主界面门前的院子
+const Yard := preload("res://core/meta/yard.gd")
+var yard := Yard.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -1341,6 +1344,8 @@ func to_dict() -> Dictionary:
 		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not yard.untouched():
+		out["yard"] = yard.to_dict()     # YARD-01
 	if not mended.is_empty():
 		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
 	if not fell.is_empty():
@@ -1663,6 +1668,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
+	m.yard = Yard.from_dict(d.get("yard", null))     # YARD-01
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3

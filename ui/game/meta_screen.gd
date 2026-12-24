@@ -695,6 +695,7 @@ var _songs_page: VBoxContainer = null     # GATE-01
 var _satchel_key: Button = null
 var _camp_gift_popup: Control = null
 var _letters_page: Control = null
+var _yard_page: Control = null
 var _letter_key: Button = null
 var _flower: Control = null
 var _letter_sheet: Control = null
@@ -2308,6 +2309,13 @@ func _build_codex(root: Control) -> Control:
 	songs_btn.toggle_mode = true
 	head.add_child(songs_btn)
 	_codex_filter_btns["songs"] = songs_btn
+	_yard_page = preload("res://ui/widgets/yard_notes.gd").new()     # YARD-01：院子里见过的动静
+	_yard_page.call("setup", flow)
+	page_.add_child(_yard_page)
+	var yard_btn := UiTheme.make_stone_button(UiText.t("yard.title"), show_codex_filter.bind("yard"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	yard_btn.toggle_mode = true
+	head.add_child(yard_btn)
+	_codex_filter_btns["yard"] = yard_btn
 	var scroll := UiTheme.vscroll()
 	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
@@ -2346,13 +2354,17 @@ func show_codex_filter(key: String) -> void:
 	if key == "letters":
 		_letters_page.call("refresh")
 	(_codex_filter_btns["letters"] as Button).visible = WatchLetters.came(flow.meta) > 0     # 一封没来过就不列
-	_item_page.visible = not key in ["cores", "pages", "letters", "relics", "songs"]
+	_item_page.visible = not key in ["cores", "pages", "letters", "relics", "songs", "yard"]
 	_songs_page.visible = key == "songs"
 	(_codex_filter_btns["songs"] as Button).visible = GateCallers.songs(flow.meta) > 0
 	if key == "songs":
 		UiTheme.clear_children(_songs_page)
 		for i in GateCallers.songs(flow.meta):
 			_songs_page.add_child(UiTheme.make_wrapped(UiText.pick(GateCallers.SONGS[i]), 20, UiPalette.FG, 700.0))
+	_yard_page.visible = key == "yard"
+	if key == "yard":
+		_yard_page.call("refresh")
+	(_codex_filter_btns["yard"] as Button).visible = not flow.meta.yard.seen.is_empty()     # 一样没见过就不列
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)

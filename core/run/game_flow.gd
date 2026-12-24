@@ -232,6 +232,7 @@ static func is_overlay(s: int) -> bool:
 #region 底屏之间
 func to_main_menu() -> void:
 	_reset_run()
+	yard_sync()
 	run_changed.emit(null)     # 096：局外悬浮窗不按信仰状态上色（UI 摘掉探针）
 	if slots == null or slots.exists(slot):
 		save_meta()     # 测试报告 10-21 第 3 条：空位不落地，否则第一次启动就有「继续」「读取存档」
@@ -1132,6 +1133,7 @@ func _sync_achievements() -> Achievements:
 func check_achievements() -> Array[AchievementDef]:
 	var got: Array[AchievementDef] = []
 	Feats.backfill(meta, chapters, enemies)     # ACH-01：老存档有据可查的补上（幂等）
+	yard_sync()
 	if settle_on(Mod10Settle.KEY_ACHIEVEMENTS):     # MOD-10：成就关 = 不检查、不授予；补发难度解锁照常
 		var ach := _sync_achievements()
 		if not settle_on(Mod10Settle.KEY_CODEX):
@@ -1894,6 +1896,38 @@ func _gallery_step(step: Callable) -> String:
 #endregion
 
 
+#region 门前的院子（YARD-01）
+## 主界面画不画院子：有存档才有
+func yard_open() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and newer_slot <= 0 and profile_exists()
+
+
+## 该有的都进棚子（只改内存，跟着下一次存盘落地；没落地的下次照样算得出来）
+func yard_sync() -> void:
+	if meta != null:
+		meta.yard.backfill(meta, items, chapters)
+		meta.yard.sync(meta)
+
+
+## 摆到一格、转向；[param at] 是 (-1, -1) = 收进棚子。做不成、存不上返回假，院子照旧
+func yard_put(id: int, at: Vector2i, rot: int = 0) -> bool:
+	return _yard_step(func() -> bool: return meta.yard.shelve(id) if at == Vector2i(-1, -1) else meta.yard.place(id, at, rot))
+
+
+## 主界面上演了一种动静：头一回记进图鉴
+func yard_seen(id: String) -> bool:
+	return _yard_step(func() -> bool: return meta.yard.note_seen(id))
+
+
+func _yard_step(step: Callable) -> bool:
+	var keep: Dictionary = meta.yard.to_dict()
+	if step.call() and save_meta():
+		return true
+	meta.yard = MetaState.Yard.from_dict(keep)
+	return false
+#endregion
+
+
 #region 收藏家的营地宝库（VAULT-01）
 func vault_listed() -> bool:
 	return profile != SliceProfile.SLICE and meta != null and meta.vault.known()
@@ -2552,6 +2586,7 @@ func harvest_crop(plot: int, compost: Dictionary = {}) -> Dictionary:
 	if String(got["why"]) == "":
 		for c in got["crops"]:
 			_credit_nursery(&"nursery_harvest", StringName(String(c)))
+		meta.yard.harvests += 1     # YARD-01
 		save_meta()
 	return got
 
@@ -3694,6 +3729,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	elif fed:
 		meta.canteen.last.clear()     # 383：这一局没吃，下次出征食物横条是空的
 	if ate:
+		meta.yard.note_pot(meta.canteen.pot.items().map(func(it: ItemInstance) -> ItemDef: return it.def))     # YARD-01
 		meta.canteen.cook_off()     # 355：出发成功这一刻吃掉这一锅（取消准备不扣）；POT-01：锅具留着
 		meta.canteen.eaten = false     # 383：开过饭的标记跟着这一锅清掉
 	# 090：进了游戏，上一局带回来还没清的就没了（开局屏的地上规则；不经开局屏的路一样）
@@ -5080,12 +5116,14 @@ func _settle_run() -> void:
 		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
 			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
 		statue_options = GalleryLog.candidates(run, result, items, enemies)     # GALLERY-01：入账会给道具换编号，先算
+		meta.yard.backfill(meta, items, chapters)     # YARD-01：先补旧的，再记这一局
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0, true,
 			run.buff_context().death_refund(result.balance) if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
 				RunSave.remove(save_path)
 			return
+		meta.yard.note_run(result.is_extracted(), SideAreas.is_side(run.chapter if run != null else null), result.carried)     # YARD-01
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
 		SideAreas.after_run(meta, run.chapter if run != null else null, result.steps)     # AREA-01
 		if formal_run():
