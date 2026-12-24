@@ -1582,10 +1582,18 @@ func carry_weight() -> int:
 	elif character_id == GardenerCards.CHARACTER and board != null:
 		discount = GardenerCards.weight_relief(board, rules)     # GARDENER-03【篱笆】【轻装采收】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
+	discount += int(haul_frame()["total"])     # TECH-TREE-03【驮架】
 	var roots := RootModule.of(self)
 	if roots != null and board != null:
 		discount -= roots.weight()     # MAP06-B
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
+
+
+## TECH-TREE-03【驮架】现在减了哪只包里的哪几件（[method HaulFrame.plan]）；没有这一项全是 0
+func haul_frame() -> Dictionary:
+	var ctx := buff_context()
+	var base := character.weight_capacity if character != null else 0
+	return HaulFrame.plan(board, floori(base * ctx.haul_frame_cap / 100.0), ctx.weight_pct)
 
 
 ## 负重上限 = 角色的 ×（1 + 科技的百分比）+ 加算（[method RunContext.carry_capacity_of]，149）。0 = 不算负重（没角色、角色没配）
@@ -1616,7 +1624,7 @@ func encumbrance_line() -> String:
 
 ## 算超重耗时用的重量：护送夹袋护着的那件不算（BAG-PACK-03）。级数和携带上限照旧按 [method carry_weight]
 func road_weight() -> int:
-	return maxi(0, carry_weight() - HaulRelief.escort_weight(board))
+	return maxi(0, carry_weight() - HaulRelief.escort_weight(board, haul_frame()["cuts"]))
 
 
 ## 重算级数：写进走路的倍数，级数真变了才发 [signal encumbrance_changed]。棋盘变了、换了角色、开局 / 读档后调
@@ -1658,7 +1666,7 @@ func _step_mult(intent: MoveIntent) -> int:
 	var base := travel.action_cost_mult if travel != null else 1
 	if encumbrance == null or travel == null or not travel.walks_back(intent):
 		return base
-	var half := HaulRelief.return_half(board)
+	var half := HaulRelief.return_half(board, haul_frame()["cuts"])
 	if half <= 0:
 		return base
 	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, road_weight() - half), carry_capacity()))

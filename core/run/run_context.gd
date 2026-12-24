@@ -70,6 +70,10 @@ var belt_start: Dictionary = {}
 ## 372：局内升级选牌的刷新、删除次数（局外科技给，[LevelModule] 读）
 var level_rerolls: int = 0
 var level_removals: int = 0
+## TECH-TREE-03：上面那些次数是【暂缓】（[LevelDefer]），不是禁用
+var level_defers := false
+## TECH-TREE-03【驮架】：最多减基础负重的百分之几（0 = 没有；[HaulFrame]）
+var haul_frame_cap: int = 0
 
 
 ## 149：基数按百分比放大再加固定值：roundi(基数 ×（100 + Σ%）/ 100) + Σ加算。整数算，避免 40 × 1.15 落成 45.999…

@@ -7,9 +7,22 @@
 
 [sub_resource type="Resource" id="Resource_3xrfc"]
 script = ExtResource("2_xleoc")
-buffs = Array[StringName]([&"tech_undaunted_1"])
+buffs = Array[StringName]([&"tech_undaunted_stop_1"])
 
 [sub_resource type="Resource" id="Resource_g47if"]
+script = ExtResource("1_uk6sx")
+id = &"stop"
+display_name = "止损"
+display_names = {
+"en": "Cut Losses"
+}
+effect = SubResource("Resource_3xrfc")
+
+[sub_resource type="Resource" id="Resource_xl2w7"]
+script = ExtResource("2_xleoc")
+buffs = Array[StringName]([&"tech_undaunted_1"])
+
+[sub_resource type="Resource" id="Resource_6bqhu"]
 script = ExtResource("4_vnxmu")
 funds = 800
 items = {
@@ -31,5 +44,6 @@ description = "减少战斗失利时损失的体力，最低仍扣一点。"
 descriptions = {
 "en": "Reduce Vitality lost in defeat, down to a minimum of one."
 }
-effect = SubResource("Resource_3xrfc")
-tiers = Array[ExtResource("4_vnxmu")]([SubResource("Resource_g47if")])
+effect = SubResource("Resource_xl2w7")
+tiers = Array[ExtResource("4_vnxmu")]([SubResource("Resource_6bqhu")])
+alts = Array[ExtResource("1_uk6sx")]([SubResource("Resource_g47if")])

@@ -59,6 +59,8 @@ var level_seen: int = 1
 var taken: Dictionary = {}
 ## 这一局删掉的牌（不再出）
 var removed: Array[String] = []
+## TECH-TREE-03【暂缓】过的牌：id → 还要避开几次（[LevelDefer]）
+var deferred: Dictionary = {}
 ## 现在摆着的三张（空 = 没在选，或者还没抽）
 var offer_ids: Array[String] = []
 ## 388：摆着的这一批是不是质变位的
@@ -224,6 +226,10 @@ func repicks_left() -> int:
 
 
 ## 正在重选哪一种：质变先选完再选基础牌（不在重选 = 空）
+func repicking() -> bool:
+	return _repick_mode() != ""
+
+
 func _repick_mode() -> String:
 	if int(god_state.get(REPICK_QUAL, 0)) > 0:
 		return REPICK_QUAL
@@ -277,6 +283,8 @@ func _consume(qual: bool) -> void:
 	if KitModule.of(_run) != null:
 		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
 	var mode := _repick_mode()
+	if mode == "":
+		LevelDefer.on_close(self, qual)     # TECH-TREE-03
 	StillPick.on_close(self, not qual and mode == "")     # FACTION-05
 	if mode != "":
 		god_state[mode] = int(god_state[mode]) - 1
@@ -393,6 +401,16 @@ func skips_left() -> int:
 func removals_total() -> int:
 	var ctx := _run.buff_context() if _run != null else RunContext.new()
 	return ctx.level_removals
+
+
+func title_of(cid: StringName) -> String:
+	var def: RunBuffDef = _run.buff_defs.get(cid, null) if _run != null else null
+	return Names.of(def) if def != null else String(cid)
+
+
+## TECH-TREE-03：这几次是【暂缓】，不是禁用
+func defers() -> bool:
+	return _run != null and _run.buff_context().level_defers
 
 
 func removals_left() -> int:
@@ -613,6 +631,38 @@ func plain_offer() -> bool:
 	return not paused and not offer_ids.is_empty() and not offer_qual and not seed_offer() and not EarthHeavenPerk.select_offer(self)
 
 
+## TECH-TREE-03【暂缓】第 [param i] 张（[LevelDefer]），补位同 [method remove]。返回空串 = 缓了，否则是原因，什么也不动
+func defer_card(i: int) -> String:
+	var cards := offer()
+	if paused or i < 0 or i >= cards.size() or removals_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
+		return UiText.t("level.none_left")
+	var gone := offer_ids[i]
+	var why := LevelDefer.why_not(self, gone)
+	if why != "":
+		return why
+	deferred[gone] = LevelDefer.ROUNDS + 1     # 这一次也算
+	var keep: Array[String] = offer_ids.duplicate()
+	keep.remove_at(i)
+	var fill: Array[String] = []
+	if not rules().card(StringName(gone)).has("character"):
+		var before := draws
+		fill = _draw(1, keep, offer_qual, false, true)
+		if fill.is_empty() or keep.has(fill[0]) or fill[0] == gone:
+			fill.clear()
+			draws = before
+	if keep.is_empty() and fill.is_empty():
+		deferred.erase(gone)
+		return UiText.t("level.defer_only")
+	removals_used += 1
+	StillPick.on_removed(self, gone)
+	if fill.is_empty():
+		offer_ids.remove_at(i)
+	else:
+		offer_ids[i] = fill[0]
+	level_changed.emit()
+	return ""
+
+
 ## 删除第 [param i] 张：这一局不再出，空位当场补一张（这一级照常选）。次数不够返回 false
 func remove(i: int) -> bool:
 	if paused:
@@ -778,12 +828,13 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	if use_quals and forced_next() != &"":
 		draws += 1
 		return [String(forced_next())] as Array[String]     # 388：只有那一张
+	var away := LevelDefer.hidden(self, use_quals)     # TECH-TREE-03
 	var pool: Array[String] = []
 	var spare: Array[String] = []
 	var gods: Array[String] = []
 	var role: Array[String] = []
 	for cid in r.card_ids():
-		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)):
+		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)) or away.has(String(cid)):
 			continue
 		if r.card(cid).has("character"):
 			if not generic_only and not god_only:
@@ -1217,6 +1268,8 @@ func to_dict() -> Dictionary:
 		out["still"] = still.duplicate()
 	if still_used:
 		out["still_used"] = true
+	if not deferred.is_empty():     # TECH-TREE-03
+		out["deferred"] = deferred.duplicate()
 	return out
 
 
@@ -1237,6 +1290,11 @@ func restore(d: Dictionary) -> void:
 		for k in t:
 			if int(t[k]) > 0:
 				taken[String(k)] = int(t[k])
+	deferred.clear()
+	var away: Variant = d.get("deferred", {})
+	if away is Dictionary:
+		for k in away:
+			deferred[String(k)] = clampi(int(away[k]), 0, LevelDefer.ROUNDS + 1)
 	removed.clear()
 	for s in d.get("removed", []):
 		removed.append(String(s))

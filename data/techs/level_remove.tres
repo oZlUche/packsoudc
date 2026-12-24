@@ -7,13 +7,27 @@
 
 [sub_resource type="Resource" id="Resource_lm4d3"]
 script = ExtResource("2_g0evm")
-buffs = Array[StringName]([&"tech_level_remove_1", &"tech_level_remove_2"])
+buffs = Array[StringName]([&"tech_level_remove_1", &"tech_level_remove_hold_2"])
 
 [sub_resource type="Resource" id="Resource_0pqs2"]
+script = ExtResource("1_gagnl")
+id = &"hold"
+display_name = "暂缓"
+display_names = {
+"en": "Hold"
+}
+from_level = 2
+effect = SubResource("Resource_lm4d3")
+
+[sub_resource type="Resource" id="Resource_6e5lm"]
+script = ExtResource("2_g0evm")
+buffs = Array[StringName]([&"tech_level_remove_1", &"tech_level_remove_2"])
+
+[sub_resource type="Resource" id="Resource_aeywv"]
 script = ExtResource("4_xw587")
 insight = 2
 
-[sub_resource type="Resource" id="Resource_6e5lm"]
+[sub_resource type="Resource" id="Resource_cfg70"]
 script = ExtResource("4_xw587")
 insight = 3
 
@@ -30,5 +44,6 @@ descriptions = {
 "en": "Ban a card for the rest of the run when you level up. Another takes its place if available. You still get to pick a card."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_lm4d3")
-tiers = Array[ExtResource("4_xw587")]([SubResource("Resource_0pqs2"), SubResource("Resource_6e5lm")])
+effect = SubResource("Resource_6e5lm")
+tiers = Array[ExtResource("4_xw587")]([SubResource("Resource_aeywv"), SubResource("Resource_cfg70")])
+alts = Array[ExtResource("1_gagnl")]([SubResource("Resource_0pqs2")])

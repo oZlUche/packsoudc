@@ -2712,7 +2712,8 @@ func encumbrance_state() -> Dictionary:
 	if Weather.of(flow.meta, c) == Weather.RAIN:
 		ctx.carry_capacity_mult += Weather.RAIN_CAPACITY     # WEATHER-01：下雨带得少，出发前就算上
 	var cap := ctx.carry_capacity_of(ch.weight_capacity)     # 149：科技按百分比
-	var w := maxi(0, ItemWeight.total_scaled(board, ctx.weight_pct) - HaulRelief.total(board))     # TECH-TUNE-01：配重扣、运输架、肩带，和局里同一个数
+	var frame := HaulFrame.plan(board, floori(ch.weight_capacity * ctx.haul_frame_cap / 100.0), ctx.weight_pct)     # TECH-TREE-03【驮架】
+	var w := maxi(0, ItemWeight.total_scaled(board, ctx.weight_pct) - HaulRelief.total(board) - int(frame["total"]))     # TECH-TUNE-01：配重扣、运输架、肩带，和局里同一个数
 	return {"weight": w, "cap": cap, "level": rules.level_of(w, cap), "rules": rules}
 
 

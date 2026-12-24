@@ -1,0 +1,14 @@
+{
+  "id": "tech_undaunted_stop_1",
+  "display_name": "止损（科技）",
+  "display_names": {
+    "en": "Cut Losses (Tech)"
+  },
+  "description": "前 {free_losses_amount} 次输给节点敌人不失去体力",
+  "scope": "META",
+  "effects": [
+    {
+      "type": "free_losses"
+    }
+  ]
+}

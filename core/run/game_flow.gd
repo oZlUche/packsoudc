@@ -1610,34 +1610,87 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 		return UiText.t("process.expired" if StandardCraft.foreign(meta, quote) else "craft.quote_changed")
 	if why != "":
 		return why
-	var sid := meta.session_id()
-	var before := meta.to_dict()
-	var warehouse := meta.warehouse
-	var kept := {}
-	for inst in warehouse.items():
-		var it := inst as ItemInstance
-		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": warehouse.page_of(it.uid)}
-	var order := warehouse.order_snapshot()     # QA-Craft-Order：放回去的会排到末尾、重盖序号 —— 撤回时连顺序一起还原
+	var before := _smith_snapshot()
 	var made := StandardCraft.craft(meta, r, mode, items)
 	if made == null:
 		return UiText.t("smithy.full")
 	_credit_forge(id, made)
 	if save_meta():
 		return ""
-	# 写不进去：回到提交前。仓库对象留着（界面绑着它），把吃掉的原物放回原格、拿走做出来的
+	_smith_restore(before)
+	return UiText.t("craft.save_failed")
+
+
+## 打造前整份局外进度的样子，写不进存档时给 [method _smith_restore] 用
+func _smith_snapshot() -> Dictionary:
+	var kept := {}
+	for inst in meta.warehouse.items():
+		var it := inst as ItemInstance
+		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": meta.warehouse.page_of(it.uid)}
+	# QA-Craft-Order：放回去的会排到末尾、重盖序号 —— 撤回时连顺序一起还原
+	return {"sid": meta.session_id(), "meta": meta.to_dict(), "kept": kept, "order": meta.warehouse.order_snapshot()}
+
+
+## 回到提交前。仓库对象留着（界面绑着它），拿走做出来的、把吃掉的原物放回原格
+func _smith_restore(snap: Dictionary) -> void:
+	var warehouse := meta.warehouse
+	var kept: Dictionary = snap["kept"]
 	warehouse.begin_batch()
-	if warehouse.get_item(made.uid) != null:
-		warehouse.remove(made.uid)
+	for inst in warehouse.items().duplicate():
+		var uid_ := (inst as ItemInstance).uid
+		if not kept.has(uid_) or kept[uid_]["inst"] != inst:     # 做出来的可能接着用吃掉那件的编号
+			warehouse.remove(uid_)
 	for uid in kept:
 		var e: Dictionary = kept[uid]
 		if warehouse.get_item(int(uid)) == null:
 			warehouse.place(e["inst"], e["origin"], int(e["rotation"]), int(e["page"]))
-	warehouse.restore_order(order)
+	warehouse.restore_order(snap["order"])
 	warehouse.end_batch()
-	meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
+	meta = MetaState.from_dict(snap["meta"], items, meta_rules, tech_defs)
 	meta.warehouse = warehouse
-	meta.save_id = sid     # B9：还是这次读档（标识只在内存里，from_dict 不带）—— 条件没变，同一份报价可以重试
+	meta.save_id = snap["sid"]     # B9：还是这次读档（标识只在内存里，from_dict 不带）—— 条件没变，同一份报价可以重试
 	meta.changed.emit()
+
+
+## TECH-TREE-03【按需冶炼】的报价（[method SmeltShort.quote]）：不差秘银锭、不会炼时 n = 0
+func smelt_quote(id: StringName, dust: Dictionary = {}, mode: String = "", picks: Dictionary = {}) -> Dictionary:
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	if SmeltShort.count(meta, r, smith_recipes, dust, mode) <= 0:
+		return {"n": 0, "silver": 0, "funds": 0, "smelt_why": "", "why": "", "plan": {}, "picks": {}}
+	var copy := MetaState.from_dict(meta.to_dict(), items, meta_rules, tech_defs)
+	copy.save_id = meta.session_id()
+	return SmeltShort.quote(copy, r, smith_recipes, items, dust, mode, picks)
+
+
+## TECH-TREE-03：把缺的秘银锭现炼出来，同一次打好这一张。返回空串 = 都做了（存盘），否则是原因，一样也没动。
+## [param mode] 非空 = 标准制作，[param seen] 是玩家看到的那份报价的指纹
+func forge_smelting(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}, mode: String = "", seen: String = "") -> String:
+	var why := camp_why("smithy.forge")
+	if why != "":
+		return why
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	var q := smelt_quote(id, dust, mode, picks)
+	if int(q["n"]) <= 0:
+		return standard_craft(id, mode, seen) if mode != "" else forge(id, dust, picks)
+	if mode != "" and StandardCraft.quote_key(q["plan"]) != seen:
+		return UiText.t("process.expired" if StandardCraft.foreign(meta, seen) else "craft.quote_changed")
+	if String(q["why"]) != "":
+		return String(q["why"])
+	var before := _smith_snapshot()
+	var made := SmeltShort.smelt(meta, SmeltShort.ingot(meta, smith_recipes), items, int(q["n"]), picks)
+	var out: ItemInstance = null
+	if made.size() == int(q["n"]):
+		out = StandardCraft.craft(meta, r, mode, items) if mode != "" else Smithy.forge(meta, r, items, dust, q["picks"])
+	if out == null:
+		_smith_restore(before)
+		return UiText.t("smithy.missing")
+	if camp_on(Mod05CampKeys.COMMISSIONS):
+		for it in made:
+			_credit_forge(SmeltShort.RECIPE, it)
+		_credit_forge(id, out)
+	if save_meta():
+		return ""
+	_smith_restore(before)
 	return UiText.t("craft.save_failed")
 
 

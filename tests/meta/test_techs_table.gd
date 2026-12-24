@@ -30,7 +30,7 @@ static func _put_cell(sheets: Dictionary, sheet: String, id: String, header: Str
 
 
 static func run(t: TestCase) -> void:
-	t.begin("119 / 319 · 科技表读得出全部节点和等级（两棵树）；按表生成的和仓库里的一致（含 22 份 tech_* run_buff）；镜像最新；check 无问题")
+	t.begin("119 / 319 · 科技表读得出全部节点和等级（两棵树）；按表生成的和仓库里的一致（含 26 份 tech_* run_buff）；镜像最新；check 无问题")
 	var problems: Array[String] = []
 	var f := TechsTable.fields(_sheets(), problems)
 	t.eq(problems.size(), 0, "表里没问题：%s" % "；".join(PackedStringArray(problems)))
@@ -46,7 +46,7 @@ static func run(t: TestCase) -> void:
 	t.eq(f["warehouse"]["tree"], "数值", "仓库在数值树")
 	t.eq(f["safe_box"]["tiers"][1]["items"], {"nail_keg": 1, "steel_ingot": 1, "silk_bolt": 1}, "材料按「；」拆成道具 → 件数（122 改成铁钉桶）")
 	var out := TechsTable.build(_sheets(), problems)
-	t.eq(out.size(), 43, "生成 21 份科技 + 22 份 run_buff")
+	t.eq(out.size(), 47, "生成 21 份科技 + 26 份 run_buff")
 	var same := 0
 	for path in out:
 		var json := JSON.new()

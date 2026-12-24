@@ -39,6 +39,8 @@ static var faith_probe: Callable = Callable()
 static var player_spec_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
 static var weight_probe: Callable = Callable()
+## TECH-TREE-03【驮架】：一局里现在减了哪几件（[method RunState.haul_frame]）；不在局里不写
+static var frame_probe: Callable = Callable()
 ## KIT-01：局内器具的一句（封蜡秤记下的价、「本图只有一家店」）—— `func(inst) -> String`；没接 = 不写
 static var kit_probe: Callable = Callable()
 ## SKILL-HUNDRED-01：拿了【百器成招】时一件东西出哪一招（`func(inst) -> String`；没接 / 不出招 = 空）
@@ -151,6 +153,10 @@ static func escape_lines(inst: ItemInstance, board: ItemContainer) -> Array[Stri
 	return out
 
 
+static func _frame_cut(uid: int) -> int:
+	return int((frame_probe.call() as Dictionary)["cuts"].get(uid, 0)) if frame_probe.is_valid() else 0
+
+
 ## BAG-HAUL-01：搬货器具的规则一行；摆在棋盘上时再写这件现在减了几（器具写一共减了几，材料写被哪件减了几）
 static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
 	var out: Array[String] = []
@@ -180,6 +186,11 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_escort_now") % Names.of_item(guarded[0])))
 	if board == null or not board.has_item(inst.uid):
 		return out
+	var frame: Dictionary = frame_probe.call() if frame_probe.is_valid() else {}
+	if int(frame.get("total", 0)) > 0 and int(frame["bag"]) == inst.uid:
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_given") % int(frame["total"])))
+	elif frame.get("cuts", {}).has(inst.uid):
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_cut") % int(frame["cuts"][inst.uid])))
 	if HaulRelief.held(board as GridInventory, inst):
 		out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_held"))
 	var cuts := HaulRelief.cuts(board)
@@ -512,7 +523,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else [])]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), maxi(0, GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - _frame_cut(inst.uid))]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）

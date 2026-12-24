@@ -7,13 +7,27 @@
 
 [sub_resource type="Resource" id="Resource_ww64o"]
 script = ExtResource("2_labor")
-buffs = Array[StringName]([&"tech_hauling_1", &"tech_hauling_2", &"tech_hauling_3"])
+buffs = Array[StringName]([&"tech_hauling_1", &"tech_hauling_frame_2", &"tech_hauling_frame_3"])
 
 [sub_resource type="Resource" id="Resource_ksjuv"]
+script = ExtResource("1_1jcip")
+id = &"frame"
+display_name = "驮架"
+display_names = {
+"en": "Pack Rig"
+}
+from_level = 2
+effect = SubResource("Resource_ww64o")
+
+[sub_resource type="Resource" id="Resource_a4nod"]
+script = ExtResource("2_labor")
+buffs = Array[StringName]([&"tech_hauling_1", &"tech_hauling_2", &"tech_hauling_3"])
+
+[sub_resource type="Resource" id="Resource_g7aeb"]
 script = ExtResource("4_y5are")
 funds = 300
 
-[sub_resource type="Resource" id="Resource_a4nod"]
+[sub_resource type="Resource" id="Resource_k7kqh"]
 script = ExtResource("4_y5are")
 funds = 700
 items = {
@@ -21,7 +35,7 @@ items = {
 "rope_coil": 2
 }
 
-[sub_resource type="Resource" id="Resource_g7aeb"]
+[sub_resource type="Resource" id="Resource_eaawg"]
 script = ExtResource("4_y5are")
 funds = 1200
 items = {
@@ -44,5 +58,6 @@ description = "按比例提高角色的负重上限，能多背些东西才会�
 descriptions = {
 "en": "Increase your character's Load limit by a percentage so you can carry more before slowing down."
 }
-effect = SubResource("Resource_ww64o")
-tiers = Array[ExtResource("4_y5are")]([SubResource("Resource_ksjuv"), SubResource("Resource_a4nod"), SubResource("Resource_g7aeb")])
+effect = SubResource("Resource_a4nod")
+tiers = Array[ExtResource("4_y5are")]([SubResource("Resource_g7aeb"), SubResource("Resource_k7kqh"), SubResource("Resource_eaawg")])
+alts = Array[ExtResource("1_1jcip")]([SubResource("Resource_ksjuv")])

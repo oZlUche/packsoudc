@@ -67,7 +67,7 @@ static func cut_of(board: ItemContainer, uid: int) -> Dictionary:
 
 
 ## 折返包里所有东西（按减重后的重量）的一半，向下取整：走回头路时少算这么多
-static func return_half(board: ItemContainer) -> int:
+static func return_half(board: ItemContainer, more: Dictionary = {}) -> int:
 	if not (board is GridInventory):
 		return 0
 	var g := board as GridInventory
@@ -81,7 +81,7 @@ static func return_half(board: ItemContainer) -> int:
 			if (garden.get("exempt", {}) as Dictionary).has(uid):
 				continue
 			var it := g.get_item(uid)
-			sum += maxi(0, ItemWeight.of_in(it, g) - int((cut.get(uid, {}) as Dictionary).get("cut", 0)))
+			sum += maxi(0, ItemWeight.of_in(it, g) - int((cut.get(uid, {}) as Dictionary).get("cut", 0)) - int(more.get(uid, 0)))
 	return floori(sum / 2.0)
 
 
@@ -116,14 +116,14 @@ static func is_consumable(def: ItemDef) -> bool:
 
 
 ## 护着的东西一共多重（减重之后）：算超重耗时时少算这么多，携带上限照旧按全重
-static func escort_weight(board: ItemContainer) -> int:
+static func escort_weight(board: ItemContainer, more: Dictionary = {}) -> int:
 	var here := escorted(board)
 	if here.is_empty():
 		return 0
 	var cut := cuts(board)
 	var sum := 0
 	for it in here:
-		sum += maxi(0, ItemWeight.of_in(it, board as GridInventory) - int((cut.get(it.uid, {}) as Dictionary).get("cut", 0)))
+		sum += maxi(0, ItemWeight.of_in(it, board as GridInventory) - int((cut.get(it.uid, {}) as Dictionary).get("cut", 0)) - int(more.get(it.uid, 0)))
 	return sum
 #endregion
 

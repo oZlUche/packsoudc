@@ -1247,6 +1247,24 @@ func _fill_adds(r: SmithRecipeDef, dust: Dictionary) -> bool:
 	return false
 
 
+## TECH-TREE-03【并排】：两件成品的占格、工钱和用料放在一起，下面一句仓库的料够不够两件都打
+func show_compare(a: StringName, b: StringName) -> Control:
+	var ra := SmithRecipeDef.find(flow.smith_recipes, a)
+	var rb := SmithRecipeDef.find(flow.smith_recipes, b)
+	if ra == null or rb == null or _arrival != null:
+		return _arrival
+	var box: Control = load("res://ui/widgets/compare_box.gd").make(flow, ra, rb)
+	_stone_notice(&"", box, box.verdict, [[UiText.t("gift.close"), _close_compare, true]])
+	_arrival.name = "CompareNotice"
+	return _arrival
+
+
+func _close_compare() -> void:
+	if _arrival != null:
+		_arrival.queue_free()
+		_arrival = null
+
+
 ## 点一格：这一行没挑的挑上（满了、别的行挑走了的不加），挑了的取消
 func toggle_forge_pick(key: String, uid: int) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, _forge_id)
@@ -1824,6 +1842,7 @@ func _build_smithy(root: Control) -> Control:
 	_smithy = SmithyPanelScript.new()
 	_smithy.setup(flow, font)
 	_smithy.changed.connect(_refresh)
+	_smithy.compare_requested.connect(func(a: StringName, b: StringName) -> void: show_compare(a, b))     # TECH-TREE-03
 	_smithy.pick_requested.connect(func(id: StringName): show_forge_pick(id))     # 作者 2026-11-27：打造自己挑料
 	root.add_child(_smithy)
 	return _smithy
