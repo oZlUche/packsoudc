@@ -4,7 +4,8 @@
   "entries": [
     {
       "enemy": "raider",
-      "weight": 2.0
+      "weight": 2.0,
+      "hunter_hp": 1.4
     },
     {
       "enemy": "marksman",
@@ -16,7 +17,8 @@
     },
     {
       "enemy": "brute",
-      "weight": 0.7
+      "weight": 0.7,
+      "hunter_hp": 0.6
     },
     {
       "enemy": "warden",
@@ -36,12 +38,12 @@
         5,
         3
       ],
-      "rarity_cap": 1,
-      "weapon_rarity_cap": 0,
-      "weapon_no_true_damage": true,
       "stat_scale": {
         "max_hp": 1.6
-      }
+      },
+      "rarity_cap": 1,
+      "weapon_rarity_cap": 0,
+      "weapon_no_true_damage": true
     },
     {
       "strength": 1,

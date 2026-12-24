@@ -76,7 +76,7 @@ func open(payload: Dictionary) -> void:
 	if node == null and flow != null and flow.run != null:
 		node = flow.run.current_node()
 	rarity = ChestPlacer.rarity_of(node)
-	skin = _load_skin(ChestPlacer.skin_of(node))
+	skin = load_skin(ChestPlacer.skin_of(node))
 	temper = ChestTemper.of(node)
 	lower_open = ChestTemper.lower_waiting(node)
 	var seconds := 1.0
@@ -147,7 +147,7 @@ func chest_foot_y() -> float:
 	return _center.offset_top + (size.y - view.custom_minimum_size.y) * 0.5 + view.custom_minimum_size.y * FOOT_SHARE
 
 
-static func _load_skin(id: StringName) -> ChestSkinDef:
+static func load_skin(id: StringName) -> ChestSkinDef:
 	var res := ContentPaths.load_asset("chest_skins", String(id)) if id != &"" else null
 	if res == null and id != &"ruins":
 		res = ContentPaths.load_asset("chest_skins", "ruins")
