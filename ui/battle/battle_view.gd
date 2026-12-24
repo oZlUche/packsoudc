@@ -823,7 +823,7 @@ func _apply(e: BattleEvent) -> void:
 				if word != "" and not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(word, Color.PALE_GREEN, _popup_scale())
 				return
-			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT, ElkAntler.EFFECT, FrostCrown.EFFECT]:     # MAP04-C、MAP05-D
+			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT, ElkAntler.EFFECT, FrostCrown.EFFECT, HiveSwarm.EFFECT]:     # MAP04-C、MAP05-D、MAP06-D
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size() and e.get_name(&"phase") != &"charge":
 					var text := _boss_line(e)
 					_panels[e.side].popup_text(text, Color.PALE_GREEN, _popup_scale())
@@ -844,6 +844,12 @@ func _apply(e: BattleEvent) -> void:
 						_overlays[e.side].delay_cycle(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.HOLD))
 					if not _suppress_popups:
 						_overlays[e.side].flash(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.WARN))
+				return
+			if e.get_name(&"effect") == BranchSnare.EFFECT:     # MAP06-D：缠住的那把亮着、冷却往后推
+				if e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(BranchSnare.HOLD))
+					if not _suppress_popups:
+						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(BranchSnare.HOLD))
 				return
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
 				for uid in e.payload.get("stopped", []):
@@ -1331,4 +1337,6 @@ static func _boss_line(e: BattleEvent) -> String:
 			return ElkAntler.message(e)
 		FrostCrown.EFFECT:
 			return FrostCrown.message(e)
+		HiveSwarm.EFFECT:
+			return HiveSwarm.message(e)
 	return ""

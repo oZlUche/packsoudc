@@ -393,11 +393,13 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	inst.state = (d.get("state", {}) as Dictionary).duplicate(true)
 	if inst.state.has(BagFold.KEY):     # TECH-FOLD-01：折过角的包先折好，补丁再贴
 		BagFold.restore(inst)
+	BagTune.normalize(inst)     # TECH-TUNE-01
 	if inst.state.has("scav_patch_cells") and found.is_bag:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
+	LivingBand.restore(inst)     # MAP06-E：长开的活根环
 	if inst.state.has("case_dims") and found.bag_exhibit:
 		preload("res://core/inventory/case_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):

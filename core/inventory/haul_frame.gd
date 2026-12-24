@@ -24,11 +24,18 @@ static func plan(board: ItemContainer, cap: int, rules: Array = []) -> Dictionar
 
 static func _of_bag(g: GridInventory, bag: ItemInstance, cap: int, rules: Array, hauled: Dictionary) -> Dictionary:
 	var gains: Array = []
+	var garden := g.garden_view()
 	for uid in g.contents_of(bag.uid):
 		var it := g.get_item(uid)
 		if not HaulRelief.is_cargo(it):
 			continue
-		var now := ItemWeight.of_in_scaled(it, g, rules) - int((hauled.get(uid, {}) as Dictionary).get("cut", 0))
+		var full := ItemWeight.of_in_scaled(it, g, rules)
+		var off := float((hauled.get(uid, {}) as Dictionary).get("cut", 0))
+		if (garden.get("exempt", {}) as Dictionary).has(uid):     # 园丁围住的已经不计重，作物按【轻装采收】减过
+			continue
+		if (garden.get("crops", {}) as Dictionary).has(uid):
+			off = maxf(off, full * int(garden.get("light", 0)) / 100.0)
+		var now := floori(full - off)
 		var cut := now - ceili(ItemWeight.of_in(it, null) / 2.0)
 		if cut > 0:
 			gains.append([cut, uid])

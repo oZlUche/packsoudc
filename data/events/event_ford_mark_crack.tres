@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_r0ny4"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_egm4e"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="3_5nd42"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="4_2lcvw"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_oqfm8"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_af2xc"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_dqbb8"]
+
+[sub_resource type="Resource" id="Resource_v0cv0"]
+script = ExtResource("3_5nd42")
+amount = 40
+
+[sub_resource type="Resource" id="Resource_jhmmv"]
+script = ExtResource("4_2lcvw")
+
+[sub_resource type="Resource" id="Resource_8rdw1"]
+script = ExtResource("5_oqfm8")
+text = "桩子为什么拐弯，你现在知道了。"
+texts = {
+"en": "Now you know why the stakes bend."
+}
+
+[sub_resource type="Resource" id="Resource_en1ot"]
+script = ExtResource("1_r0ny4")
+label = "抓着钱袋爬上来（+{change_money_amount}，体力 −{spend_vitality_amount}）"
+labels = {
+"en": "Climb out, purse in hand (+{change_money_amount}, Vitality −{spend_vitality_amount})"
+}
+outcomes = Array[ExtResource("2_egm4e")]([SubResource("Resource_v0cv0"), SubResource("Resource_jhmmv"), SubResource("Resource_8rdw1")])
+
+[resource]
+script = ExtResource("7_dqbb8")
+id = &"event_ford_mark_crack"
+title = "冰面上的木桩"
+titles = {
+"en": "Stakes on the Ice"
+}
+text = "钱袋就冻在中间。你弯腰去凿，冰先裂了。"
+texts = {
+"en": "The purse is frozen right there in the middle. You bend to chip at it, and the ice goes first."
+}
+options = Array[ExtResource("1_r0ny4")]([SubResource("Resource_en1ot")])

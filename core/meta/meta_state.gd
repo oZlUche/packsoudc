@@ -106,6 +106,9 @@ var tech_alts_on: Dictionary = {}
 var tech_run_modes: Dictionary = {}
 ## TECH-FOLD-01：折角背架几级（0 = 没研究，看不到折角）。由科技等级推算，不入档
 var fold_level: int = 0
+## TECH-TUNE-01：配重扣、转向衬板几级；同上
+var ballast_level: int = 0
+var lining_level: int = 0
 ## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
 var deeds: Dictionary = {}
 ## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
@@ -716,6 +719,7 @@ func _adopt(inst: ItemInstance) -> bool:
 	if inst.is_issued():     # QA-Entrust-Gift：配发本体有记号就回收，不入账（没记号的旧东西照旧，不按定义删）
 		return false
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
+	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
 	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
@@ -1296,6 +1300,9 @@ func to_dict() -> Dictionary:
 	var folds := rack.folds_to_save()
 	if not folds.is_empty():
 		out["bag_folds"] = folds     # TECH-FOLD-01：同上
+	var tunes := rack.tunes_to_save()
+	if not tunes.is_empty():
+		out["bag_tunes"] = tunes     # TECH-TUNE-01：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
 	P06MapParcels.to_save(self, out)     # P06-3 r2
@@ -1406,6 +1413,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for inst in m.rack.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	m.rack.load_folds(d.get("bag_folds", null))     # TECH-FOLD-01
+	m.rack.load_tunes(d.get("bag_tunes", null))     # TECH-TUNE-01
 	if d.get("deeds", null) is Dictionary:
 		for key in d["deeds"]:
 			if d["deeds"][key] is bool and d["deeds"][key]:

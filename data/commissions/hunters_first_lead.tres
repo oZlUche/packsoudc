@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_bmbkb"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_e0f65"]
+
+[sub_resource type="Resource" id="Resource_xfynf"]
+script = ExtResource("2_e0f65")
+goal = &"hunt_proof"
+params = {
+"ask": "你走前头，猎物也由你挑。",
+"asks": {
+"en": "You're in front, so the quarry is your call."
+},
+"options": [{
+"id": "tusk_boar",
+"name": "獠牙野猪",
+"names": {
+"en": "a Tusk Boar"
+},
+"say": "记下了。打赢獠牙野猪，把证明带回来。",
+"says": {
+"en": "Noted. Beat a Tusk Boar and bring the proof."
+},
+"text": "獠牙野猪：要看獠牙的断口",
+"texts": {
+"en": "Tusk Boar: show us the break in the tusk"
+}
+}, {
+"id": "crag_ram",
+"name": "岩羊",
+"names": {
+"en": "a Crag Ram"
+},
+"say": "记下了。打赢岩羊，把证明带回来。",
+"says": {
+"en": "Noted. Beat a Crag Ram and bring the proof."
+},
+"text": "岩羊：要看磨平的蹄尖",
+"texts": {
+"en": "Crag Ram: show us the worn hoof tip"
+}
+}, {
+"id": "shell_crab",
+"name": "石壳蟹",
+"names": {
+"en": "a Shellback Crab"
+},
+"say": "记下了。打赢石壳蟹，把证明带回来。",
+"says": {
+"en": "Noted. Beat a Shellback Crab and bring the proof."
+},
+"text": "石壳蟹：要看完整的钳子",
+"texts": {
+"en": "Shellback Crab: show us a whole pincer"
+}
+}],
+"proof": "hunter_proof"
+}
+where = &"carry"
+text = "打赢{pick}，带回猎获证明"
+texts = {
+"en": "Beat {pick} and bring back the hunting proof"
+}
+
+[resource]
+script = ExtResource("1_bmbkb")
+id = &"hunters_first_lead"
+display_name = "头一次带队"
+display_names = {
+"en": "First Time in the Lead"
+}
+faction = &"hunters"
+order = 3
+tier = &"inquiry"
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"hunters_missing_toe"])
+stages = Array[ExtResource("2_e0f65")]([SubResource("Resource_xfynf")])
+funds = 60
+quote = "这回你走前头。挑你有把握的，别挑最大的。"
+quotes = {
+"en": "You lead this time. Pick one you're sure of, not the biggest."
+}
+client = "猎盟领队"
+clients = {
+"en": "League huntmaster"
+}

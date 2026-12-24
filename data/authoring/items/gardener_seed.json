@@ -1,0 +1,19 @@
+{
+  "id": "gardener_seed",
+  "display_name": "作物种子",
+  "display_names": {
+    "en": "Crop Seed"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "run_only",
+    "seed",
+    "nature"
+  ]
+}

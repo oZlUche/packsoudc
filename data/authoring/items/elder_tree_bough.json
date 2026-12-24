@@ -1,0 +1,45 @@
+{
+  "id": "elder_tree_bough",
+  "display_name": "老树横枝",
+  "display_names": {
+    "en": "Elder Tree Bough"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111"
+  ],
+  "rarity": 3,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "wild": {
+    "base_stats": {
+      "damage": 26
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 6.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

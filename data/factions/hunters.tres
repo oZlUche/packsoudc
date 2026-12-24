@@ -10,7 +10,8 @@ display_names = {
 "en": "Northern Hunters' League"
 }
 order = 5
-listed = false
+arrives = &"core_clear"
+arrive_chapter = &"thunder_ridge"
 nodes = Array[Dictionary]([{
 "effect": "inquiry",
 "id": "inquiry",
@@ -21,6 +22,27 @@ nodes = Array[Dictionary]([{
 "id": "finale",
 "kind": "open",
 "rep": 25
+}, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "追迹者",
+"names": {
+"en": "Tracker"
+},
+"text": "出发时挑一种这张图上的野兽，知道最近一处踪迹在哪边。头一回打赢它，能把一件兽材换成同稀有度的另一种。先搜的那个搜索点少搜 {fewer} 次。",
+"texts": {
+"en": "Pick a beast on this map and set out knowing its nearest trail. Your first win against it lets you swap one beast material for another of the same rarity. Your opening search spot allows {fewer} fewer search."
+},
+"trial": 10
+}
+}, {
+"effect": "trail_sense",
+"id": "trail_sense",
+"kind": "boost",
+"rep": 50
 }])
 gift_every = 25
 note_rep = 3
@@ -74,4 +96,46 @@ gift_rows = Array[Dictionary]([{
 },
 "pick": 1,
 "weights": [0, 10, 20]
+}])
+permit = &"hunters_first_lead"
+regular = Array[Dictionary]([{
+"goal": "defeat_enemies",
+"name": "驱兽",
+"names": {
+"en": "Beasts Afield"
+},
+"params": {
+"kind": "beast"
+},
+"text": "打赢 {n} 场野兽战斗",
+"texts": {
+"en": "Win {n} battles against beasts"
+},
+"u": 12
+}, {
+"cap": 2,
+"goal": "hand_in",
+"name": "收兽材",
+"names": {
+"en": "Beast Parts Wanted"
+},
+"params": {
+"tag": "beast_part"
+},
+"text": "交 {n} 件兽材",
+"texts": {
+"en": "Hand in beast materials: {n}"
+},
+"u": 10
+}, {
+"goal": "visit_tracks",
+"name": "认路标",
+"names": {
+"en": "Follow the Signs"
+},
+"text": "查看 {n} 处标出的足迹",
+"texts": {
+"en": "Check marked tracks: {n}"
+},
+"u": 15
 }])

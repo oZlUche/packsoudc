@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_rduud"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_0jn75"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_gcg3s"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_anta8"]
+
+[resource]
+script = ExtResource("4_anta8")
+id = &"card_gardener_graft"
+display_name = "嫁接"
+display_names = {
+"en": "Grafting"
+}
+tags = Array[StringName]([&"card_gardener_graft"])

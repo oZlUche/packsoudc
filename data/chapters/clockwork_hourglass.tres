@@ -104,6 +104,8 @@ encumbrance_rules = &"standard"
 node_rules = &"standard"
 chapter_events = {
 "event": {
+"event_clock_choir": 1,
+"event_clock_ledger": 1,
 "event_clock_lockers": 1,
 "event_clock_oiler": 1,
 "event_clock_pinned": 1,

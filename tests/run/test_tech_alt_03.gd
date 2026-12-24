@@ -63,6 +63,10 @@ static func run_frame_no_stack(t: TestCase) -> void:
 	t.eq(HaulRelief.total(board), 2, "运输架给中间那件减 2")
 	var p := HaulFrame.plan(board, 99)
 	t.eq(ItemWeight.of_in(mid, board) - 2 - int(p["cuts"].get(mid.uid, 0)), 3, "原重 5：停在 3，不是减完再减半")
+	t.eq([HaulRelief.return_half(board), HaulRelief.return_half(board, p["cuts"])], [0, 0], "没有折返包：两样都是 0")
+	board.garden = func(_g: GridInventory) -> Dictionary: return {"exempt": {mid.uid: true}}
+	t.check(not HaulFrame.plan(board, 99)["cuts"].has(mid.uid), "园丁围住的已经不计重，不再减")
+	board.garden = Callable()
 	var half: Array = [{"tags": ["material"], "percent": -50}]
 	t.eq(HaulFrame.plan(board, 99, half)["cuts"].size(), 0, "已经按标签减半的不再减")
 

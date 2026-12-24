@@ -696,7 +696,7 @@ func _icon_of(cid: StringName) -> Texture2D:
 static func role_icon(role: String) -> Texture2D:
 	if role == "gambler":
 		return UiTheme.art_cached("cost_money")     # 赌徒的牌还没有自己的图：先用钱币
-	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search", "merchant": "card_next_search"}.get(role, ""))
+	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search", "merchant": "card_next_search", "gardener": "card_next_search"}.get(role, ""))
 	return UiTheme.art_cached("level/" + icon) if icon != "" else null
 
 
@@ -803,6 +803,41 @@ func _expand_options(i: int, cid: StringName) -> void:
 	_cards.add_child(back)
 
 
+## GARDENER-02【复种】：两种方式各一颗键，选了整趟不变
+func _resow_ways(i: int) -> void:
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	_keys.hide()
+	_pages.hide()
+	_title.text = UiText.t("garden.pick_way")
+	_note.text = ""
+	for way in [GardenerField.STAY, GardenerField.CARRY_ON]:
+		var column := UiTheme.vbox(10)
+		column.custom_minimum_size.x = 300
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		_cards.add_child(column)
+		var button := UiTheme.make_button(UiText.t("garden." + way), _pick_way.bind(i, int(way == GardenerField.CARRY_ON)), UiPalette.Tier.SECONDARY, 18)
+		button.name = "Resow_" + String(way)
+		column.add_child(button)
+		var word := UiTheme.make_wrapped(UiText.t("garden.%s_tip" % way), 16, UiTheme.INK, 300)
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(word)
+	var back := UiTheme.make_button(UiText.t("role.cancel"), rebuild, UiPalette.Tier.MINOR, 14)
+	back.name = "Back"
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_cards.add_child(back)
+
+
+func _pick_way(i: int, direction: int) -> void:
+	if i >= level.offer().size() or level.offer()[i] != GardenModule.RESOW_CARD:
+		rebuild()
+		return
+	level.pick(i, direction)
+	_keys.show()
+	_after()
+
+
 func _preview(column: VBoxContainer, cid: StringName, tall: bool, plan: Dictionary) -> void:
 	var run := level.run_state()
 	var board := run.board
@@ -883,6 +918,9 @@ func choose(i: int) -> void:
 			level.remove(i)
 	elif i >= 0 and i < level.offer().size() and level.offer()[i] in LevelModule.EXPANSIONS:
 		_expand_options(i, level.offer()[i])
+		return
+	elif i >= 0 and i < level.offer().size() and level.offer()[i] == GardenModule.RESOW_CARD and GardenModule.of(level.run_state()).resow == "":
+		_resow_ways(i)     # GARDENER-02：头一次拿【复种】先选方式
 		return
 	else:
 		P07EncounterActions.note_generic(level, i)     # P07-L1-16：开着角色牌的这一次记下选了哪张普通牌

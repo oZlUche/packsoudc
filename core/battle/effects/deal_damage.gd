@@ -54,7 +54,9 @@ const PERCENT_OF := [&"max_hp", &"current_hp", &"missing_hp"]
 
 
 func apply(ctx: RuleContext) -> void:
-	deal(ctx, damage_type, primed(ctx))
+	ctx.landed = deal(ctx, damage_type, primed(ctx))
+	if ctx.landed:
+		WeaponHabits.after_hit(ctx)     # WEAPON-01 赶车鞭
 
 
 ## 279：从属性取伤害的那一下吃掉这件攒着的「下一下 +N」（[PrimeNextHit]）；固定值 / 真实伤害那段不吃
