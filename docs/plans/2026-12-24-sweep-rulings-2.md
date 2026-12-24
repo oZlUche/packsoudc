@@ -11,7 +11,7 @@
 > | [MEAL-WORTH-01](../collaboration/推进/发布/2026-12-24-内容第三十九批.md#meal-worth-01) | 食堂的肉和菜，后期也有用 | fix-01 | `collab/meal-worth-01-r1` | 已指定，待开工 |
 > | [ROLE-EVEN-02](../collaboration/推进/发布/2026-12-24-内容第三十九批.md#role-even-02) | 没用的牌抬到够用，过强的两张再压 | fix-05 | `collab/role-even-02-r1` | 已交 |
 > | [MEAL-WORTH-01](../collaboration/推进/发布/2026-12-24-内容第三十九批.md#meal-worth-01) | 食堂的肉和菜，后期也有用 | fix-01 | `collab/meal-worth-01-r1` | 已入 main #3426 |
-> | [BAG-EVEN-02](../collaboration/推进/发布/2026-12-24-内容第三十九批.md#bag-even-02) | 五只没用的包 | fix-05 | `collab/bag-even-02-r1` | 已指定，待开工 |
+> | [BAG-EVEN-02](../collaboration/推进/发布/2026-12-24-内容第三十九批.md#bag-even-02) | 五只没用的包 | fix-05 | `collab/bag-even-02-r1` | 已交 |
 >
 > 全稿都已接手。
 

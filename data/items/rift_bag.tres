@@ -1,18 +1,20 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_j3fbu"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_sfcs5"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_wrjnh"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_1y3qr"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_upgew"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_ca2m4"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_wrjnh"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_1y3qr"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_upgew"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ca2m4"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_8gxr2"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_1k0y6"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_t7l3b"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_rkdk0"]
 
-[sub_resource type="Resource" id="Resource_8gxr2"]
-script = ExtResource("6_ca2m4")
+[sub_resource type="Resource" id="Resource_f3laq"]
+script = ExtResource("7_t7l3b")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
 
 [resource]
-script = ExtResource("5_upgew")
+script = ExtResource("6_1k0y6")
 id = &"rift_bag"
 display_name = "裂隙双袋"
 display_names = {
@@ -21,11 +23,12 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_8gxr2")
+shape = SubResource("Resource_f3laq")
 rarity = 2
 material = "leather"
 is_bag = true
 pack = {
 "cells": [[0, 0]],
+"haste": 8,
 "kind": "rift"
 }

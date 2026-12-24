@@ -1892,6 +1892,8 @@ func refresh_encumbrance() -> void:
 		travel.spare_spent = _spend_spare
 		travel.load_cuts = _load_cuts     # GLOVE-01
 		travel.cut_spent = _spend_cut
+		travel.backs_given = func() -> int: return HaulRelief.backs_left(self)     # BAG-EVEN-02
+		travel.back_spent = func() -> void: map.layout_meta[HaulRelief.BACKS_KEY] = int(map.layout_meta.get(HaulRelief.BACKS_KEY, 0)) + 1
 		travel.star_step = func(intent: MoveIntent, mult: int, stars: int) -> Dictionary: return StarRoad.step(self, intent, mult, stars)     # STAR-LINES-02
 		travel.star_taken = func(intent: MoveIntent, used: bool) -> void: StarRoad.stepped(self, intent, used)
 		travel.new_place_every = _new_place_every()

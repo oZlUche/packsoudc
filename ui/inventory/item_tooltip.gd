@@ -41,6 +41,8 @@ static var player_spec_probe: Callable = Callable()
 static var weight_probe: Callable = Callable()
 ## TECH-TREE-03【驮架】：一局里现在减了哪几件（[method RunState.haul_frame]）；不在局里不写
 static var frame_probe: Callable = Callable()
+## BAG-EVEN-02：这张图还能免几步回头路（折返包）；不在局里没有
+static var back_probe: Callable = Callable()
 ## KIT-01：局内器具的一句（封蜡秤记下的价、「本图只有一家店」）—— `func(inst) -> String`；没接 = 不写
 static var kit_probe: Callable = Callable()
 ## SKILL-HUNDRED-01：拿了【百器成招】时一件东西出哪一招（`func(inst) -> String`；没接 / 不出招 = 空）
@@ -187,6 +189,10 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 			out.append(UiText.t("tip.haul_strap") % [count, cut])
 		HaulRelief.RETURN:
 			out.append(UiText.t("tip.haul_return"))
+			if int(h.get("free", 0)) > 0:
+				out.append(UiText.t("tip.haul_backs") % int(h["free"]))
+			if back_probe.is_valid() and board is GridInventory and (board as GridInventory).acts_as_bag(inst.def) and board.has_item(inst.uid):
+				out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_backs_left") % int(back_probe.call())))
 		HaulRelief.ESCORT:
 			out.append(UiText.t("tip.haul_escort"))
 			out.append(UiText.t("tip.haul_escort_road"))

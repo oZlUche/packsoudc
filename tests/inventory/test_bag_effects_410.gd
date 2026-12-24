@@ -21,7 +21,7 @@ static func _board() -> GridInventory:
 
 
 static func run_fanny_pack(t: TestCase) -> void:
-	t.begin("410 · ① 腰包：包里的武器耗耐力 −20%；不是武器的什么都不加（以前每件耐力回复 +0.5）")
+	t.begin("410 · ① 腰包：包里的武器耗耐力 −20%、急速 +12%（BAG-EVEN-02）；不是武器的什么都不加（以前每件耐力回复 +0.5）")
 	var db := _db()
 	var board := _board()
 	_put(board, db, &"fanny_pack", Vector2i(0, 0))
@@ -31,6 +31,7 @@ static func run_fanny_pack(t: TestCase) -> void:
 	t.check(board.has_item(knife.uid) and board.has_item(ration.uid), "摆上了")
 	var spec := BattleCompiler.compile(board, CompileInput.new())
 	t.eq(spec.item_of(knife.uid).stats.percent_factor(BattleStats.STAMINA_COST), StatMath.from_float(0.8), "匕首：耗耐力 ×0.8")
+	t.eq(spec.item_of(knife.uid).stats.percent_factor(BattleStats.HASTE), StatMath.from_float(1.12), "匕首：急速 ×1.12")
 	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.MAX_STAMINA), StatMath.from_float(80.0), "口粮：照旧（不对口）")
 
 
@@ -149,7 +150,7 @@ static func run_tooltip(t: TestCase) -> void:
 	t.begin("410 · ⑥ 悬浮窗：「包里的某类：效果」一行")
 	var db := _db()
 	var want := {
-		"fanny_pack": "　包里的武器：耐力消耗 -20%",
+		"fanny_pack": "　包里的武器：耐力消耗 -20%，急速 +12%",
 		"herb_pouch": "　包里的药剂和食物：数值 +25%",
 		"belt_potion": "　包里的药剂：每场多用 1 次",
 		"studded_satchel": "　包里的防具和盾：护甲 +25%，格挡 +2",

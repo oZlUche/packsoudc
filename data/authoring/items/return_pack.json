@@ -17,6 +17,7 @@
   "material": "cloth",
   "is_bag": true,
   "haul": {
-    "kind": "return"
+    "kind": "return",
+    "free": 2
   }
 }
