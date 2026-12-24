@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_mwc4w"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_4pq3v"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_rfk2j"]
+
+[sub_resource type="Resource" id="Resource_k0lfx"]
+script = ExtResource("2_4pq3v")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_rfk2j")
+id = &"barnacle_pack"
+display_name = "长满藤壶的箱子"
+display_names = {
+"en": "Barnacled Crate"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"max_hp": 190
+}
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_k0lfx")
+board = Vector2i(4, 3)
+species = &"construct"
+bagless = true
+loot_filler = Array[StringName]([&"ship_nail"])
+loot_chance = {
+"tarred_rope": 0.5
+}
+signature_only = true
+trick = &"barnacle_grow"

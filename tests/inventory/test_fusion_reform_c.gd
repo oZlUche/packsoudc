@@ -132,6 +132,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/events/event_umbrella_return_button.json: child_button",
 		"res://data/authoring/events/event_umbrella_return_button.json: kept_umbrella",
 		"res://data/authoring/base_rules/alchemy.json: lent_umbrella", "res://data/authoring/base_rules/alchemy.json: child_button",     # CHAIN-03
+		"res://data/authoring/enemies/snow_sweeper.json: snow_broom",     # FOE-NEW-01
 		"res://data/authoring/events/event_letter_ferry.json: named_envelope",     # CHAIN-02：信物只从这几段事件来；灯只看带没带，不发
 		"res://data/authoring/events/event_letter_ferry.json: wet_letter",
 		"res://data/authoring/events/event_letter_found.json: wet_letter",
@@ -242,6 +243,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
+	out.append("snow_broom")     # FOE-NEW-01 扫雪的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	out.append("loose_goods")     # RULE-RUN-01「身上没钱」换来的散货
@@ -299,6 +301,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/enemies/ballast_hand.json": ["ship_nail"],
 	"res://data/authoring/enemies/rope_rat.json": ["tarred_rope"],
 	"res://data/authoring/enemies/anchor_warden.json": ["figurehead"],     # 三名首领都掉船首像
+	"res://data/authoring/enemies/barnacle_pack.json": ["ship_nail", "tarred_rope"],     # FOE-NEW-01
 	"res://data/authoring/enemies/tide_lady.json": ["figurehead"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],

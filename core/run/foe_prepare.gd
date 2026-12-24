@@ -47,6 +47,19 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 				foe.trick_names.append(Names.of_item(board.get_item(uid)))
 		BagCatalog.ID:     # RUINS-BOSS-03
 			BagCatalog.mark(foe, run.battle_board())
+		&"seed_spit":     # FOE-NEW-01
+			foe.trick_uids = SeedSpit.weapons_of(run.battle_board(), run.compile_player(true))
+		&"net_throw":     # FOE-NEW-01：战前写的是头一网
+			var nets := NetThrow.plan(run.battle_board(), run.compile_player(true))
+			foe.trick_uids.clear()
+			foe.trick_rows.clear()
+			foe.trick_names.clear()
+			for i in nets.size():
+				for uid: int in nets[i]:
+					foe.trick_uids.append(uid)
+					foe.trick_rows.append(i)
+					if i == 0:
+						foe.trick_names.append(Names.of_item(run.battle_board().get_item(uid)))
 		&"lamp_sweep":     # MINE-BOSS-03
 			LampSweep.aim(foe, run.battle_board(), run.compile_player(true))
 		&"ring_count":     # WOOD-BOSS-03

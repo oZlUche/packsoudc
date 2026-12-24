@@ -43,6 +43,22 @@
       ]
     },
     {
+      "enemy": "barnacle_pack",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "net_mender",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
       "enemy": "miasma_spider",
       "node_types": [
         "elite"
