@@ -46,7 +46,7 @@ const MODULES := {
 	&"crafting": &"trip",
 	&"buff": &"trip",
 	&"altar": ["rituals", "stat_bonus", "axis_bonus"],
-	&"countdown": &"trip",     # 带入价值沿用出发时的：第二张图不拿一路挣来的东西再罚一次时间
+	&"countdown": ["carry_value", "hour_used"],     # 【多出来的一小时】每趟一次，多给的几点留在用掉它的那张图；带入价值沿用出发时的：第二张图不拿一路挣来的东西再罚一次时间
 	&"belt": &"trip",
 	&"wear": &"trip",
 	&"growth": &"trip",

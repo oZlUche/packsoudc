@@ -174,6 +174,8 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		if not spec.clock_vent_valves.is_empty():
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
 	spec.trick = def.trick     # HUNTER-02
+	if def.id == MissingHour.BOSS:
+		spec.trick_value = MissingHour.start_of(int(content.get(MissingHour.KEY, 0)))     # HOUR-BOSS-03：少掉的是哪一段
 	FoeVariant.configure(spec, content, def.id, items)     # FOE-VARIANT-01
 	if def.id == ThunderFall.BOSS:
 		spec.thunder_damage = ThunderFall.damage_of(spec)

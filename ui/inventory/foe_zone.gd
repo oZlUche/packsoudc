@@ -28,19 +28,34 @@ static func draw_plan(view: InventoryView, trick: StringName, low: int) -> void:
 				draw_listed(view, view.inventory, listed[i][1], i + 1, view.cell_px)
 
 
+## 少掉的一小时：每件武器右下角写头两圈各出手几次，「6+5」
+static func draw_counts(view: InventoryView, counts: Dictionary) -> void:
+	for uid: int in counts:
+		var item := view.inventory.get_item(uid)
+		if item != null:
+			ItemPainter.draw_badge(view, "+".join(PackedStringArray((counts[uid] as Array).map(func(n: int) -> String: return str(n)))),
+				Rect2(Vector2(item.origin + _last_cell(item)) * view.cell_px, Vector2.ONE * view.cell_px))
+
+
+## 最下面一行最靠右的那一格
+static func _last_cell(item: ItemInstance) -> Vector2i:
+	var last := Vector2i(-1, -1)
+	for c in item.cells():
+		if c.y > last.y or (c.y == last.y and c.x > last.x):
+			last = c
+	return last
+
+
 ## 编目的人：[param uids] 是第 [param round_] 个被登记的
 static func draw_listed(on: CanvasItem, board: GridInventory, uids: Array, round_: int, cell: float) -> void:
 	for uid: int in uids:
 		var item := board.get_item(uid)
 		if item == null:
 			continue
-		var last := Vector2i(-1, -1)
 		for c in item.cells():
 			var at := Vector2(item.origin + c) * cell
 			on.draw_rect(Rect2(at, Vector2(cell, cell)), Color(INK, 0.34 - 0.08 * round_))
-			if c.y > last.y or (c.y == last.y and c.x > last.x):
-				last = c
-		ItemPainter.draw_badge(on, str(round_), Rect2(Vector2(item.origin + last) * cell, Vector2(cell, cell)))
+		ItemPainter.draw_badge(on, str(round_), Rect2(Vector2(item.origin + _last_cell(item)) * cell, Vector2(cell, cell)))
 
 
 ## 从最下面数第 [param from]～[param to] 行的水面；只画在能放东西的格上

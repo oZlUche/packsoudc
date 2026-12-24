@@ -1687,6 +1687,13 @@ const TEXT := {
 	"trick.roots_hit": {"zh": "%d 格根须的水都被吸走了，【护甲】+%d", "en": "It drinks %d root cells dry: +%d Armor"},
 	"trick.echo": {"zh": "学舌：连着两下来自同一把武器时，后一下伤害减 %d%%。换着武器打就不减", "en": "Mimicry: when two hits in a row come from the same weapon, the second deals %d%% less. Alternate weapons to avoid it"},
 	"trick.valley": {"zh": "回声：你每件武器命中他，%d 秒后还你一下，伤害 %d%%。同一把连着命中，只还后一下。回声到的前后半秒里，你有另一把同名的武器出手，这一下就弹回给他，同一种武器每 %d 秒最多弹一下。他的生命一半以后改成 %d 秒", "en": "Echo: each weapon hit on him comes back at you after %d s for %d%% damage. Hits in a row from one weapon echo only once. If another weapon of the same name strikes within half a second of the echo, it bounces back at him, at most once every %d s for each kind of weapon. Below half health the wait is %d s"},     # RIDGE-BOSS-03
+	"trick.missing": {"zh": "少掉的一小时：战斗每 %d 秒一圈，每圈第 %d～%d 秒双方的道具都不能出手，冷却照走，走完了的等这一段过去马上出手。持续伤害、护甲消退和回复照旧。你的武器上写着头 %d 圈各出手几次", "en": "Missing hour: the fight runs in %d s laps. From second %d to %d of each lap no item on either side can act; cooldowns keep running and anything due acts right after. Damage over time, armor decay and regen go on. Your weapons show how often they act in the first %d laps"},
+	"trick.missing_now": {"zh": "这一小时少掉了，%d 秒里谁都不能出手", "en": "The hour goes missing: no one can act for %d s"},
+	"act.spare_hour": {"zh": "用掉，行动钟 +%d", "en": "Use it: action clock +%d"},
+	"spare_hour.done": {"zh": "多出来一小时，行动钟 +%d", "en": "An hour to spare: action clock +%d"},
+	"spare_hour.used": {"zh": "这一趟已经用过一次了", "en": "Already used once this expedition"},
+	"spare_hour.no_clock": {"zh": "这里没有行动钟", "en": "There is no action clock here"},
+	"tip.spare_hour": {"zh": "每趟一次：在地图上用掉它，行动钟 +%d", "en": "Once per expedition: use it up on the map for +%d action clock"},
 	"trick.catalog": {"zh": "编目：每 %d 秒把你背包里件数最多、还没登记的一类记进册子，那一类的伤害、格挡、庇护、治疗、回复和给别的东西的加成 −%d%%，直到打完。第 %d 次记完他合上册子，伤害 +%d%%。空白铭牌和它正上方那件不登记", "en": "Catalog: every %d s he enters your most numerous unlisted kind of item. Its damage, block, aegis, healing, regen and bonuses to other items: −%d%% for the fight. After entry %d he shuts the book: +%d%% damage. A Blank Tag and the item right above it are never entered"},
 	"trick.catalog_now": {"zh": "。先后：%s", "en": ". Order: %s"},
 	"trick.catalog_in": {"zh": "%s登记在册，效果 −%d%%", "en": "%s entered in the book: effects −%d%%"},

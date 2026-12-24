@@ -15,6 +15,14 @@ signal notice(text: String)
 ## 这一局从仓库带进来的道具总价值（094；超带换倒计时看它）。开局由 `module_inputs[&"countdown"]["carry_value"]` 给
 var carry_value: int = 0
 
+## HOUR-BOSS-03【多出来的一小时】：用掉一件多几点；这一趟用过没有；这张图多给了几点
+const SPARE_HOUR := &"spare_hour"
+const SPARE_CLOCK := 6
+var hour_used := false
+var hour_clock := 0
+## 多给了时间：地图屏的钟要重画
+signal given
+
 
 ## 这一局的倒计时模块（没装返回 null）
 static func of(run: RunState) -> CountdownModule:
@@ -120,8 +128,30 @@ func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
 		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
-		refund += RoleRun.of(_run).steps_refunded(_run) + TrophyModule.clock(_run)     # TROPHY-01：搬大件另给的
+		refund += RoleRun.of(_run).steps_refunded(_run) + clock_given()     # TROPHY-01：搬大件另给的
 	return maxi(0, spent_at(total) - refund)
+
+
+## 半路多给的几点：搬大件（TROPHY-01）、【多出来的一小时】
+func clock_given() -> int:
+	return TrophyModule.clock(_run) + hour_clock
+
+
+## 现在用不了【多出来的一小时】的理由（文案 key；空 = 能用）
+func spare_hour_why() -> String:
+	if paused or not has_countdown():
+		return "spare_hour.no_clock"
+	return "spare_hour.used" if hour_used else ""
+
+
+## 用掉 [param inst] 这一件，返回用掉没有
+func use_spare_hour(inst: ItemInstance) -> bool:
+	if inst == null or inst.def.id != SPARE_HOUR or spare_hour_why() != "" or not _run.destroy_item(inst, _run.board, SPARE_HOUR):
+		return false
+	hour_used = true
+	hour_clock += SPARE_CLOCK
+	given.emit()
+	return true
 
 
 ## 094：带入预算（0 = 不限）
@@ -155,7 +185,7 @@ func closes_between(left_now: int, left_after: int) -> int:
 	if closing < 0:
 		return -1
 	var at := PaidExtracts.closes_at(_run.map.get_node(closing))
-	at += TrophyModule.clock(_run) if at >= 0 else 0
+	at += clock_given() if at >= 0 else 0
 	return closing if at >= 0 and left_now > at and left_after <= at else -1
 
 
@@ -164,7 +194,7 @@ func extract_closed(node: MapNode) -> bool:
 	if paused:
 		return false
 	var at := PaidExtracts.closes_at(node)
-	return has_countdown() and at >= 0 and left() <= at + TrophyModule.clock(_run)     # 多给的钟不会让关了的点再开
+	return has_countdown() and at >= 0 and left() <= at + clock_given()     # 多给的钟不会让关了的点再开
 #endregion
 
 
@@ -223,11 +253,17 @@ static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: S
 
 
 func to_dict() -> Dictionary:
-	return {"carry_value": carry_value}
+	var out := {"carry_value": carry_value}
+	if hour_used:     # HOUR-BOSS-03：没用过就不多字段
+		out["hour_used"] = true
+		out["hour_clock"] = hour_clock
+	return out
 
 
 func restore(d: Dictionary) -> void:
 	carry_value = int(d.get("carry_value", 0))
+	hour_used = bool(d.get("hour_used", false))
+	hour_clock = int(d.get("hour_clock", 0))
 
 
 ## 走完一步看一眼：归零就是行动失败

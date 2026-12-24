@@ -17,6 +17,8 @@ const ORDER := 1
 const RULE := 2
 
 var _items: Array = []
+## [method wait_until] 停到几时：那以前道具的规则提前不进来，新排的也不早于它
+var _wait := 0
 
 
 func is_empty() -> bool:
@@ -33,6 +35,8 @@ func peek_time() -> int:
 
 
 func push(time: int, rule: RuleRuntime) -> void:
+	if time < _wait and _waits(rule):
+		time = _wait
 	_items.append([time, rule.order, rule])
 	var i := _items.size() - 1
 	while i > 0:
@@ -91,6 +95,31 @@ func delay_item(side: int, uid: int, delta: int, given := false) -> void:
 		_sift_down(i)
 
 
+static func _waits(rt: RuleRuntime) -> bool:
+	return rt.buff == null and rt.source_uid != 0
+
+
+## HOUR-BOSS-03：道具的规则在 [param at] 之前到点的，全挪到 [param at]；冷却型的就绪时刻一起改。身上状态的、不属于哪件道具的不动。
+## 返回两边各挪了多少：[{uid: 差多少}, {…}]（一件有几条时记最多的）
+func wait_until(at: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{}, {}]
+	_wait = maxi(_wait, at)
+	for it: Array in _items:
+		var rt := it[RULE] as RuleRuntime
+		if not _waits(rt) or int(it[T]) >= at:
+			continue
+		var moved := at - int(it[T])
+		it[T] = at
+		if rt.state.has(CooldownCadence.READY_AT):
+			rt.state[CooldownCadence.READY_AT] = at
+		var side := out[rt.owner_side]
+		side[rt.source_uid] = maxi(moved, int(side.get(rt.source_uid, 0)))
+	@warning_ignore("integer_division")
+	for i in range(_items.size() / 2 - 1, -1, -1):
+		_sift_down(i)
+	return out
+
+
 ## 把某条规则已排定的下一次时刻提前 delta。只在已有条目上改，不新增、不复制。
 ## 剩余时间最低压到 now。返回调整后的新时刻；未排定该规则时返回 -1。
 func advance_time(rt: RuleRuntime, delta: int, now: int) -> int:
@@ -102,7 +131,7 @@ func advance_time(rt: RuleRuntime, delta: int, now: int) -> int:
 	if index < 0:
 		return -1
 	var old_time := int(_items[index][T])
-	var new_time := maxi(old_time - delta, now)
+	var new_time := maxi(old_time - delta, maxi(now, mini(old_time, _wait)) if _waits(rt) else now)
 	if new_time != old_time:
 		_items[index][T] = new_time
 		if new_time < old_time:

@@ -837,6 +837,14 @@ func echo_preview(spec: CombatantSpec) -> Dictionary:
 	return ValleyEcho.preview(hooks.preview_spec(), spec, _rng_for(node, "battle"))
 
 
+## HOUR-BOSS-03：对手是少掉的一小时时，照此刻的背包数每件武器头两圈各出手几次（[method MissingHour.preview]）。别的对手 = 空
+func hour_preview(spec: CombatantSpec) -> Dictionary:
+	var node := pending_battle_node()
+	if node == null or spec == null or spec.trick != MissingHour.ID or not hooks.has(&"preview_spec"):
+		return {}
+	return MissingHour.preview(hooks.preview_spec(), pending_battle_spec(), _rng_for(node, "battle"))
+
+
 ## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
 func pending_battle_board() -> GridInventory:
 	return EnemyKit.board_of(hooks.enemy_content(pending_battle.get("content", {})), items, true, true) if not pending_battle.is_empty() and items != null else null     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘

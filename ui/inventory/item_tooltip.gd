@@ -318,6 +318,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	if inst.def.id == CountdownModule.SPARE_HOUR:
+		lines.append(UiText.t("tip.spare_hour") % CountdownModule.SPARE_CLOCK)     # HOUR-BOSS-03
 	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
 	lines.append_array(Boots.tip_lines(inst, board))
 	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""

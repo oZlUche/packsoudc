@@ -587,6 +587,15 @@ func board_actions(uid: int) -> Array:
 			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
 	if ground_exit_notice == "":
 		out.append_array(_guild_actions(inst))
+	if inst.def.id == CountdownModule.SPARE_HOUR and _run.board.has_item(inst.uid) and ground_exit_notice == "":     # HOUR-BOSS-03
+		var clock := CountdownModule.of(_run)
+		var not_now := clock.spare_hour_why() if clock != null else "spare_hour.no_clock"
+		if not_now == "" and inst.is_locked_by_player():
+			not_now = "act.locked"
+		var hour_act := ItemActions.make(CountdownModule.SPARE_HOUR, UiText.t("act.spare_hour") % CountdownModule.SPARE_CLOCK, func():
+			if clock.use_spare_hour(inst):
+				_said(UiText.t("spare_hour.done") % CountdownModule.SPARE_CLOCK))
+		out.append(ItemActions.disable(hour_act, UiText.t(not_now)) if not_now != "" else hour_act)
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	var late := Stagger.action(_run.board, inst, StaggerModule.level_of(_run))     # STAGGER-01

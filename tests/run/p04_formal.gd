@@ -58,6 +58,7 @@ const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"or
 
 static func hold_later_enemies(enemies: EnemyDatabase) -> void:
 	enemies._enemies.erase(&"archivist")     # RUINS-BOSS-03：不在池里，正式开局另掷
+	enemies._enemies.erase(&"missing_hour")     # HOUR-BOSS-03：同上
 	for id in enemies._pools:
 		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
 		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))
