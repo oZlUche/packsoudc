@@ -30,7 +30,7 @@ static func _route(view: MapView, pen: MapPen, pos: Dictionary, rect: Rect2) -> 
 		var pts := PackedVector2Array()
 		for q in view.trail_step_points(pen.route[i - 1], pen.route[i], pos, rect):
 			pts.append(view.to_screen(q))
-		pts = view._trim(pts, MapView.NODE_RADIUS + 3.0, MapView.NODE_RADIUS + 3.0)
+		pts = MapView._trim(pts, MapView.NODE_RADIUS + 3.0, MapView.NODE_RADIUS + 3.0)
 		if pts.size() < 2:
 			continue
 		if i <= dash:
@@ -38,10 +38,10 @@ static func _route(view: MapView, pen: MapPen, pos: Dictionary, rect: Rect2) -> 
 			view.draw_polyline(pts, INK, WIDTH, true)
 			continue
 		var d := 0.0
-		var total := view._length(pts)
+		var total := MapView._length(pts)
 		while d < total:
-			var a := view._point_at(pts, d)
-			var b := view._point_at(pts, minf(d + DASH, total))
+			var a := MapView._point_at(pts, d)
+			var b := MapView._point_at(pts, minf(d + DASH, total))
 			view.draw_line(a, b, RIM, WIDTH + 3.0, true)
 			view.draw_line(a, b, INK, WIDTH, true)
 			d += DASH + GAP

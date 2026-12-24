@@ -47,6 +47,7 @@ static func run_clock(t: TestCase) -> void:
 	var steps := 0
 	var seen := {}
 	var keys := MAPS.keys()
+	@warning_ignore("integer_division")
 	for turn in ROUTES / (PER_RUN * keys.size()):
 		for chapter: String in keys:
 			var sky: StringName = MAPS[chapter][turn % MAPS[chapter].size()]
