@@ -398,10 +398,10 @@ func set_view(mode: StringName) -> void:
 
 ## 星轨线路的开关：跟查看方式那排签同一副样子，按下 = 开着
 func _star_key(run: RunState, id: String, text: String) -> StoneChip:
-	var key := StoneChip.make(text, _flip_star.bind(run, id)) as StoneChip
-	key.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
-	key.set_pressed_no_signal(not run.star_core.disabled.has(id))
-	return key
+	var chip := StoneChip.make(text, _flip_star.bind(run, id)) as StoneChip
+	chip.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+	chip.set_pressed_no_signal(not run.star_core.disabled.has(id))
+	return chip
 
 
 func _flip_star(run: RunState, id: String) -> void:
@@ -418,10 +418,10 @@ func _refresh_gods(run: RunState) -> void:
 		var order := String(row[0])
 		if _god_keys.any(func(k: StoneChip) -> bool: return k.name == "God" + order):
 			continue
-		var key := _star_key(run, order, StarGods.god_name(run, order))
-		key.name = "God" + order
-		views.add_child(key)
-		_god_keys.append(key)
+		var chip := _star_key(run, order, StarGods.god_name(run, order))
+		chip.name = "God" + order
+		views.add_child(chip)
+		_god_keys.append(chip)
 
 
 ## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
