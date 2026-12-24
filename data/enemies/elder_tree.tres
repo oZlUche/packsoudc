@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_kogh1"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_4f6ia"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_qqusj"]
+
+[sub_resource type="Resource" id="Resource_p80c5"]
+script = ExtResource("2_4f6ia")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_qqusj")
+id = &"elder_tree"
+display_name = "合抱老树"
+display_names = {
+"en": "Elder Tree"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1.71,
+"max_hp": 258
+}
+signature = Array[StringName]([&"elder_tree_bough"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_p80c5")
+board = Vector2i(5, 4)
+species = &"beast"
+bagless = true
+loot_chance = {
+"heartwood": 1,
+"living_band": 0.5
+}
+signature_only = true

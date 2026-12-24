@@ -53,6 +53,11 @@ func _init() -> void:
 		_ends[side] = b
 
 
+## 两头的圆钮（left / right）
+func end_key(side: StringName) -> Control:
+	return _ends.get(side, null)
+
+
 func title() -> String:
 	return "顶端栏"
 

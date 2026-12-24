@@ -41,6 +41,8 @@ func altar_available(run: RunState, _node: MapNode) -> String:
 	var rules: GDScript = load(Rules)
 	if mode == CLAIM:
 		return rules.claim_why(SpecialtyModule.of(run))
+	if AltarModule.of(run).aided_by_other(rules.BOOK):
+		return UiText.t("altar.aided")
 	if _options.is_empty():
 		return UiText.t("perk.bless_none")
 	return "" if rules.has_next(run, run.travel.current_id) else UiText.t("spec.pilgrim_last")

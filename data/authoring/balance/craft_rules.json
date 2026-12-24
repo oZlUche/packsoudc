@@ -22,7 +22,7 @@
     "smith_antler_pike": "新地图材料专属（GEAR-02）",
     "smith_antler_guard": "新地图材料专属（GEAR-02）",
     "smith_frost_wand": "新地图材料专属（GEAR-02）",
-    "smith_ember_box": "新地图材料专属（GEAR-02）"},
+    "smith_ember_box": "新地图材料专属（GEAR-02）", "smith_pruning_knife": "章节特产材料（缠根林海的根结）"},
   "real_only": {"smith_mage_staff": [{"slot": "gem"}], "smith_magus_staff": [{"slot": "gem"}], "smith_mithril_sword": [{"slot": "gem"}], "smith_grand_magus_staff": [{"slot": "gem"}]},
   "tiers": {
     "0": {"on": true, "gate": "none", "recipes": ["smith_shortsword"]},

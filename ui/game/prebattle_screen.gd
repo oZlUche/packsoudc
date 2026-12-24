@@ -820,6 +820,11 @@ func _refresh() -> void:
 	if bv is InventoryView:
 		(bv as InventoryView).doom_uid = EarthHeavenPerk.jade_uid(flow.run)     # 玉石俱焚：这一场会消耗哪件，拖动跟着变
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
+	var snared := snare_uid(flow.run, spec, player_spec)
+	if bv is InventoryView:
+		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
+	if snared > 0:
+		spec.snare_aim = Names.of_item(flow.run.board.get_item(snared))
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
 		if spec.mimic:     # ELITE-01：玩家一换位，它手里那把跟着换
@@ -861,6 +866,14 @@ static func crown_hint(run: RunState, spec: CombatantSpec) -> String:
 	if run == null or spec == null or not spec.frost_crown:
 		return ""
 	return FrostCrown.intel(run.hooks.cold_level())
+
+
+## MAP06-D：对手是合抱老树时，第一下会缠玩家的哪把（uid；别的敌人、没得缠 = -1）
+static func snare_uid(run: RunState, foe: CombatantSpec, me: CombatantSpec) -> int:
+	if run == null or foe == null or not foe.snares:
+		return -1
+	var uid := BranchSnare.target_of(run.board, me)
+	return uid if uid > 0 else -1
 
 
 static func colossus_hint(run: RunState, spec: CombatantSpec) -> String:

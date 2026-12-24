@@ -316,6 +316,21 @@ func _build() -> void:
 	_guard_ground_exit()
 
 
+#region MAP06-B 根须
+const RootNote := preload("res://ui/game/root_note.gd")
+## 点根须弹的小牌（这一章没有根须是 null）
+var root_note: RootNote = null
+
+
+## 只有地图背包接：[param pull] = `func(at: Vector2i)`，(−1, −1) 是全部拔掉
+func enable_roots(pull: Callable) -> void:
+	if root_note == null and _run != null:
+		root_note = RootNote.attach(_run, board_view)
+		if root_note != null:
+			root_note.chosen.connect(pull)
+#endregion
+
+
 #region P07-1U 地图背包拖盾预览
 ## 只有地图背包入口开（[method MapScreen.toggle_bag]）；别的屏不开，拖拽照旧
 func enable_earth_drag() -> void:
@@ -523,6 +538,13 @@ func board_actions(uid: int) -> Array:
 		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
 		food_act.reason = UiText.t("food.eat_tip") % FoodModule.steps_of(inst.def)
 		out.append(food_act)
+	if GardenModule.can_eat_dish(_run, inst):     # GARDENER-02：野炊料理、直接服用药材
+		out.append(ItemActions.make(&"eat_dish", UiText.t("garden.eat"), func(): eat_dish(inst)))
+	if GardenModule.can_take(_run, inst):
+		var take_act := ItemActions.make(&"take", UiText.t("garden.take"), func(): take(inst))
+		var ill := GardenModule.ailment(_run)
+		take_act.reason = UiText.t("garden.herb_heal") if ill == &"" else UiText.t("garden.take_tip_cure") % Names.of(_run.buff_defs[ill])
+		out.append(take_act)
 	if Roast.can_roast(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉（MOD-07：本趟关了烤制就不出）
 		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
 		if Roast.raw_on_board(_run) > 1:
@@ -707,9 +729,32 @@ func eat_food(inst: ItemInstance) -> bool:
 	var mods: Array = []
 	for s in got["stats"]:
 		mods.append(StatModifier.make(s, StatModifier.Mode.ADD, float(got["stats"][s])))
-	_hint_text(UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)])
+	var ate := UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)]
+	_hint_text(ate + (UiText.t("gardener.back") if int(got.get("back", 0)) > 0 else ""))
 	if board_view != null:
 		board_view.queue_redraw()
+	return true
+
+
+## GARDENER-02：吃下一份野炊料理
+func eat_dish(inst: ItemInstance) -> bool:
+	var got := GardenModule.of(_run).eat_dish(inst)
+	if got.is_empty():
+		return false
+	_hint_text(UiText.t("garden.ate") % [got["name"], int(got["steps"])])
+	board_view.queue_redraw()
+	return true
+
+
+## GARDENER-02【药食同源】：服用一件药材作物
+func take(inst: ItemInstance) -> bool:
+	var got := GardenModule.of(_run).take(inst)
+	if not got["ok"]:
+		return false
+	var cured: StringName = got["cured"]
+	var name_ := Names.of(inst.def)
+	_hint_text(UiText.t("garden.took") % [name_, UiText.t("garden.herb_heal")] if cured == &"" else UiText.t("garden.took_cure") % [name_, Names.of(_run.buff_defs[cured])])
+	board_view.queue_redraw()
 	return true
 
 

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_6003j"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_d2mwv"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_wsjyh"]
+
+[sub_resource type="Resource" id="Resource_cy8jr"]
+script = ExtResource("2_d2mwv")
+common_tags = Array[StringName]([&"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_wsjyh")
+id = &"resin_tapper"
+display_name = "割胶人"
+display_names = {
+"en": "Resin Tapper"
+}
+strength = 1
+schools = Array[StringName]([&"rapid"])
+base_stats = {
+"block": 1,
+"max_hp": 180
+}
+signature = Array[StringName]([&"tapping_knife"])
+item_tags = Array[StringName]([&"rapid", &"remedy", &"food", &"material"])
+loadout = SubResource("Resource_cy8jr")
+trick = &"resin_coat"

@@ -18,6 +18,7 @@ const WHY_MERCHANT := "merchant"
 const WHY_WEAPON := "weapon"
 const WHY_BAG := "bag"
 const WHY_COMMISSION := "commission"
+const WHY_RUN_ONLY := "run_only"     # GARDENER-02
 const WHY_BORROWED := "borrowed"
 const WHY_KEPT := "kept"
 const WHY_FUEL := "fuel"
@@ -69,6 +70,8 @@ func install(run: RunState) -> void:
 		run.walking.connect(_on_walking)
 	if not run.arrived.is_connected(_on_arrived):
 		run.arrived.connect(_on_arrived)
+	if run.hooks != null:
+		run.hooks.register(&"cold_level", func() -> int: return 0 if paused else level)     # MAP05-D 战前敌情按它写
 	if run.events != null and not run.events.revealed.is_connected(_on_revealed):
 		run.events.revealed.connect(_on_revealed)
 
@@ -247,7 +250,7 @@ func why_not(inst: ItemInstance) -> String:
 	if _run._merchant_owns(inst.uid):
 		return WHY_MERCHANT
 	if inst.def.is_commission():
-		return WHY_COMMISSION
+		return WHY_RUN_ONLY if inst.def.is_run_only() else WHY_COMMISSION
 	if inst.is_issued() or inst.state.has("role_loan"):
 		return WHY_BORROWED
 	if inst.def.tags.has(&"weapon"):

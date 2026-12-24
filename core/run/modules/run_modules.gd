@@ -27,6 +27,7 @@ static func standard(switches: Dictionary = {}, only: StringName = &"") -> Array
 		FoodModule,
 		KitModule,     # KIT-01：隔热餐套、封蜡秤
 		FieldBagModule,     # BAG-FIELD-01：实验匣、折页图囊、行愿袋、对开货囊
+		GardenModule,     # GARDENER-02：园丁的田地、种子、野炊
 		PackBagModule,     # BAG-PACK-02：炼金背囊、无底袋、探险日志袋、救援背囊
 	]:
 		if (only == &"" or only == script.ID) and switches.get(String(script.ID), true):

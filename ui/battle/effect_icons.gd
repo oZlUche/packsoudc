@@ -81,9 +81,10 @@ static func is_guard_art(chip_id: String, stacks: int, guard: int) -> bool:
 	return guard > 0 and name != "" and _load(name + "_guard") != null
 
 
-## 还没有自己图的状态先借一张意思相近的（ELITE-02 抱炉人的火盆、TRINKET-01 蜡烛头和慢沙）
+## 还没有自己图的状态先借一张意思相近的（ELITE-02 抱炉人的火盆、TRINKET-01 蜡烛头和慢沙、MAP06-C 树胶）
 const BORROWED := {"brazier_stoked": "axis_fire_damage_pos", "brazier_damp": "axis_fire_damage_neg", "brazier_out": "chill",
-	"candle_light": "axis_damage_dealt_pos", "slow_sand": "axis_attack_speed_pos"}
+	"candle_light": "axis_damage_dealt_pos", "slow_sand": "axis_attack_speed_pos",
+	"resin": "axis_block_pos"}
 
 
 ## 格子 id → 文件名（不带扩展名）；被动条目空

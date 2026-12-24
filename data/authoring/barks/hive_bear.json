@@ -1,0 +1,61 @@
+{
+  "id": "hive_bear",
+  "lines": [
+    {
+      "key": "open",
+      "text": "吼————！嗡嗡嗡",
+      "texts": {
+        "en": "ROOOAR! Bzzz"
+      }
+    },
+    {
+      "key": "status",
+      "text": "呼噜……哼！",
+      "texts": {
+        "en": "Hrrmf... huff!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嗷！！",
+      "texts": {
+        "en": "GRAAH!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼……呼……吼！",
+      "texts": {
+        "en": "Huff... huff... ROAR!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "呜……嗡……",
+      "texts": {
+        "en": "Mrrr... bzz..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "吼吼！",
+      "texts": {
+        "en": "Rawr-rawr!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "吼————",
+      "texts": {
+        "en": "ROOOAR—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "呜…………",
+      "texts": {
+        "en": "Mrrrh......"
+      }
+    }
+  ]
+}

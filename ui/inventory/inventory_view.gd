@@ -17,6 +17,15 @@ signal cell_px_changed
 signal item_picked(view: InventoryView, uid: int)
 ## BAG-FIELD-01：点了包右上角的记号
 signal bag_mark_pressed(view: InventoryView, uid: int)
+## MAP06-B：点了一格根须；点到别处发 (−1, −1)。没人接的屏上，点根须就是点它底下的包
+signal root_pressed(cell: Vector2i)
+
+## 根须长到几步算老（画深色），点中的那一片描边
+var root_old := 6
+var root_picked: Array[Vector2i] = []:
+	set(v):
+		root_picked = v
+		queue_redraw()
 
 ## 087（作者定）：格子放大
 const CELL := 60.0
@@ -120,6 +129,9 @@ var dim_filter: Callable = Callable()
 ## 只改画法，不动道具、不改规则。持有方设
 const VIEW_NORMAL := &""
 const VIEW_LINKS := &"links"
+## GARDENER-03：手上那件试着放下去时用的编号；围住的道具描边的颜色
+const HELD_UID := -3
+const FENCED := Color("f0dca0")
 const VIEW_EROSION := &"erosion"
 var view_mode: StringName = VIEW_NORMAL:
 	set(v):
@@ -148,6 +160,13 @@ var doom_uid := -1:
 			doom_uid = v
 			queue_redraw()
 const DOOM_COLOR := Color("e0574f")
+## MAP06-D 合抱老树：第一下会缠住的那把武器（-1 = 没有）：描绿框、贴「枝条」牌
+var snare_uid := -1:
+	set(v):
+		if snare_uid != v:
+			snare_uid = v
+			queue_redraw()
+const SNARE_COLOR := Color("7fae4a")
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
 	set(v):
@@ -300,6 +319,52 @@ static func idle_tone(def: ItemDef, rarity: int = -1) -> Color:
 	if def == null or def.is_bag:
 		return Color(0, 0, 0, 0)
 	return Color(footprint_color(def, rarity), FOOTPRINT_IDLE_FILL)
+
+
+## MAP06-E：点过【留着】的格子，扎一道红绳
+var root_kept: Array[Vector2i] = []:
+	set(v):
+		root_kept = v
+		queue_redraw()
+const ROOT_TIE := Color("c8452f")
+const ROOT_YOUNG := Color("9aa860")
+const ROOT_OLD := Color("4b2f1c")
+const ROOT_BED := Color(0.13, 0.1, 0.06, 0.42)
+
+
+## MAP06-B：根须。一格里几根弯的，和旁边那格的根须连上；新的浅绿，老的深褐更粗
+func _draw_roots() -> void:
+	for c in inventory.root_cells():
+		var old := inventory.root_age(c) >= root_old
+		var col := ROOT_OLD if old else ROOT_YOUNG
+		var w := cell_px * (0.11 if old else 0.075)
+		var o := cell_origin_px(c)
+		var mid := o + Vector2.ONE * cell_px * 0.5
+		draw_rect(Rect2(o, Vector2.ONE * cell_px).grow(-1.0), ROOT_BED, true)
+		var bend := 1.0 if (c.x + c.y) % 2 == 0 else -1.0
+		for i in 4:
+			var d: Vector2 = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT][i]
+			var joined := inventory.root_age(c + Vector2i(d)) >= 0
+			_draw_root_arm(mid, d, cell_px * (0.5 if joined else 0.36), bend, col, w if joined else w * 0.7)
+		for i in 4:
+			var d := Vector2.RIGHT.rotated(PI * 0.25 + PI * 0.5 * i)
+			_draw_root_arm(mid, d, cell_px * 0.42, -bend, col.darkened(0.12), w * 0.5)
+		draw_circle(mid, w * 0.85, col)
+		if root_kept.has(c):
+			draw_arc(mid, cell_px * 0.17, 0.0, TAU, 20, ROOT_TIE, cell_px * 0.07, true)
+			for k: float in [-1.0, 1.0]:
+				draw_line(mid + Vector2(0, cell_px * 0.17), mid + Vector2(k * cell_px * 0.13, cell_px * 0.36), ROOT_TIE, cell_px * 0.06, true)
+	for c in root_picked:
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if root_picked.has(c + d):
+				continue
+			var a := cell_origin_px(c) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
+			draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, COLOR_AWARD, 3.0)
+
+
+func _draw_root_arm(from: Vector2, dir: Vector2, length: float, bend: float, col: Color, w: float) -> void:
+	var side := dir.orthogonal() * bend * length * 0.22
+	draw_polyline(PackedVector2Array([from, from + dir * length * 0.35 + side, from + dir * length * 0.7 - side * 0.5, from + dir * length]), col, w, true)
 
 
 ## 299：平时的淡底：每件道具（不含包）逐格铺 [constant FOOTPRINT_IDLE_FILL] 的稀有度色
@@ -627,7 +692,7 @@ func uid_at_cell(c: Vector2i, whole_bag := false) -> int:
 	if whole_bag and not select_mode and bag != GridInventory.EMPTY_UID:
 		return bag
 	var uid := inventory.cell_uid(c)
-	return uid if uid != GridInventory.EMPTY_UID else bag
+	return uid if uid > GridInventory.EMPTY_UID else bag     # 根须也不是道具：算它底下的包
 
 
 ## 274：鼠标停在哪个包上（按着 Ctrl 时描它的边）
@@ -677,6 +742,12 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var c := cell_at_local(mb.position)
+			if mb.button_index == MOUSE_BUTTON_LEFT and not root_pressed.get_connections().is_empty():
+				var on_root := inventory.root_age(c) >= 0 and not InputKeys.held_with(mb, InputKeys.WHOLE_BAG)
+				root_pressed.emit(c if on_root else Vector2i(-1, -1))
+				if on_root:
+					accept_event()
+					return
 			var uid := uid_at_cell(c, InputKeys.held_with(mb, InputKeys.WHOLE_BAG))
 			if box_select and mb.button_index == MOUSE_BUTTON_LEFT and not mb.double_click and box_starts_at(c, InputKeys.held_with(mb, InputKeys.BOX_SELECT)):
 				box_press(mb.position)     # 402 第 80 条：按住 Shift 从包的空处起拖也是框选
@@ -741,6 +812,7 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	_draw_roots()
 	if idle_tint:
 		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
@@ -781,7 +853,10 @@ func _draw() -> void:
 			tint = Color.WHITE
 			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
 		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
-		if ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
+		if GardenerSeeds.is_seed(item):     # GARDENER-02
+			ItemPainter.draw_item(self, cells, anchor, cell_px, body, edge)
+			ItemPainter.draw_seed(self, item, anchor, cell_px, tint)
+		elif ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
 			if earth_stones.has(item.uid):
 				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, EarthHeaven.STONE, tint, ItemPainter.variant_of(item))     # 419：基石
 			elif earth_roles.has(item.uid):
@@ -835,6 +910,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	_draw_garden()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
 	if _preview_on:
@@ -941,14 +1017,19 @@ func _draw_pickup_fuse() -> void:
 		draw_texture_rect(tex, Rect2(Vector2(box.end.x - side - 2.0, box.position.y + 2.0), Vector2.ONE * side), false, Color(1, 1, 1, PICKUP_FUSE_ALPHA))
 
 
-## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」
+## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
-	var it := inventory.get_item(doom_uid) if inventory != null and doom_uid >= 0 else null
+	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
+	_draw_fate(snare_uid, SNARE_COLOR, "snare.mark")
+
+
+func _draw_fate(uid: int, color: Color, key: String) -> void:
+	var it := inventory.get_item(uid) if inventory != null and uid >= 0 else null
 	if it == null:
 		return
 	var box := item_rect(it.uid)
-	draw_rect(box.grow(-2.0), DOOM_COLOR, false, 3.0)
-	ItemPainter.draw_badge(self, UiText.t("pre.jade_mark"), box)
+	draw_rect(box.grow(-2.0), color, false, 3.0)
+	ItemPainter.draw_badge(self, UiText.t(key), box)
 
 
 ## BAG-PACK-01：镜面背囊、裂隙双袋指定的格子各画一枚小菱形：空心 = 没连上，实心 = 现在算作相邻
@@ -961,6 +1042,74 @@ func _draw_pack_marks() -> void:
 			draw_colored_polygon(pts, UiPalette.GOOD)
 		pts.append(pts[0])
 		draw_polyline(pts, UiPalette.GOOD if m["on"] else Color(1, 1, 1, 0.55), 1.5, true)
+
+
+## GARDENER-03：手上这件要是能放，就按放下去之后的摆法算；没在拖就是现在的摆法
+func garden_marks() -> Dictionary:
+	if inventory == null or not inventory.garden.is_valid():
+		return {}
+	if not _preview_on or not _preview_valid or _held == null or _preview_costly or inventory.acts_as_bag(_held):
+		return _garden_cells(inventory)
+	var trial := inventory.layout_copy()
+	var held := ItemInstance.new()
+	held.uid = HELD_UID
+	held.def = _held
+	trial.place(held, _preview_origin, _held_rot)
+	return _garden_cells(trial)
+
+
+## `clusters` 每一丛占的格、`exempt` 每件不计负重的占的格
+static func _garden_cells(board: GridInventory) -> Dictionary:
+	var seen := board.garden_view()
+	var out := {"clusters": [], "exempt": []}
+	for cluster: Array in seen.get("clusters", []):
+		var cells := {}
+		for uid: int in cluster:
+			for c in board.get_item(uid).cells():
+				cells[board.get_item(uid).origin + c] = true
+		(out["clusters"] as Array).append(cells)
+	for uid: int in seen.get("exempt", {}):
+		var cells := {}
+		for c in board.get_item(uid).cells():
+			cells[board.get_item(uid).origin + c] = true
+		(out["exempt"] as Array).append(cells)
+	return out
+
+
+## 连根：一丛作物外沿描一圈绿线；篱笆：不计负重的那几件描虚线，角上画一个划掉的秤砣
+func _draw_garden() -> void:
+	var marks := garden_marks()
+	for cells: Dictionary in marks.get("clusters", []):
+		_draw_rim(cells, UiPalette.GOOD, 0.0)
+	var icon := UiTheme.art_cached("tip/weight")
+	for cells: Dictionary in marks.get("exempt", []):
+		_draw_rim(cells, FENCED, cell_px * 0.16)
+		var corner: Vector2i = cells.keys()[0]
+		for c: Vector2i in cells:
+			if c.y < corner.y or (c.y == corner.y and c.x < corner.x):
+				corner = c
+		var side := clampf(cell_px * 0.34, 12.0, 22.0)
+		var box := Rect2(cell_origin_px(corner) + Vector2(3, 3), Vector2(side, side))
+		if icon != null:
+			draw_circle(box.get_center(), side * 0.62, Color(0, 0, 0, 0.6))
+			draw_texture_rect(icon, box, false, FENCED)
+		draw_line(box.position + Vector2(0, side), box.position + Vector2(side, 0), UiPalette.GOOD, 2.0, true)
+
+
+## 沿 [param cells] 的外沿往里收一点描一圈；[param dash] > 0 画虚线
+func _draw_rim(cells: Dictionary, color: Color, dash: float) -> void:
+	for c: Vector2i in cells:
+		var o := cell_origin_px(c)
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if cells.has(c + d):
+				continue
+			var shift := -Vector2(d) * 2.0
+			var a := o + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px + shift
+			var b := a + Vector2(absi(d.y), absi(d.x)) * cell_px
+			if dash > 0.0:
+				draw_dashed_line(a, b, color, 2.0, dash)
+			else:
+				draw_line(a, b, color, 2.5)
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）
