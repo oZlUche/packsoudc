@@ -1,0 +1,9 @@
+图：event_wood_post
+图：event_wood_post-after
+event_wood_post：选 1，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 3]，地上 ["口粮"]
+图：event_wood_ribbons
+图：event_wood_ribbons-after
+event_wood_ribbons：选 2，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 3]，地上 ["亚麻布卷", "亚麻布卷"]
+图：event_wood_ring
+图：event_wood_ring-after
+event_wood_ring：选 1，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 2]，地上 []

@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_campfire",
+  "display_name": "野炊",
+  "display_names": {
+    "en": "Campfire Cooking"
+  },
+  "tags": [
+    "card_gardener_campfire"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "event_wood_ring_wake",
+  "title": "蘑菇圈",
+  "titles": {
+    "en": "The Mushroom Ring"
+  },
+  "text": "草一根一根立了起来。有东西从圈外往里看。",
+  "texts": {
+    "en": "Blade by blade, the grass stands up. Something is looking in from outside the ring."
+  },
+  "options": [
+    {
+      "label": "转过身去（立刻打一场）",
+      "labels": {
+        "en": "Turn around (fight right now)"
+      },
+      "outcomes": [
+        {
+          "type": "start_battle"
+        },
+        {
+          "type": "say",
+          "text": "它也踩进了圈里。",
+          "texts": {
+            "en": "It steps into the ring too."
+          }
+        }
+      ]
+    }
+  ]
+}

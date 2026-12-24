@@ -818,7 +818,7 @@ func _replaceable_bag(inv: GridInventory, origin: Vector2i) -> int:
 			elif victim != owner_:
 				return GridInventory.EMPTY_UID     # 压着两个包：不替换
 		var item := inv.cell_uid(p)
-		if item != GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
+		if item > GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
 			pressed.append(item)
 	if victim == GridInventory.EMPTY_UID:
 		return GridInventory.EMPTY_UID
@@ -1510,10 +1510,13 @@ func _draw() -> void:
 	)
 	if not ItemPainter.draw_art(self, _inst.def, _rot, anchor, cell, Color(1, 1, 1, 0.85) * ItemPainter.runs_tint(_inst), Transform2D.IDENTITY, ItemPainter.variant_of(_inst)):     # 201：有图画图
 		ItemPainter.draw_item(self, cells, anchor, cell, body, edge)
-		ItemPainter.draw_label(
-			self, cells, anchor, cell,
-			Names.of_item(_inst), font, 11 if is_bag else 13, Color("f2f4f8")
-		)
+		if GardenerSeeds.is_seed(_inst):     # GARDENER-02
+			ItemPainter.draw_seed(self, _inst, anchor, cell, Color(1, 1, 1, 0.85))
+		else:
+			ItemPainter.draw_label(
+				self, cells, anchor, cell,
+				Names.of_item(_inst), font, 11 if is_bag else 13, Color("f2f4f8")
+			)
 	InventoryView.draw_footprint(self, _inst.def, cells, anchor, cell, is_bag or InventoryView.footprint_hollow(_inst.def), _inst.rarity())     # 239：手里那件也逐格描
 	if not is_bag and not (view_at(mouse) is InventoryView):
 		_draw_held_markers(anchor, cell)

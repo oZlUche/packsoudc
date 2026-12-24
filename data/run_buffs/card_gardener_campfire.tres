@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_y65gx"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_q0uoy"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vn6vv"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_sskrp"]
+
+[resource]
+script = ExtResource("4_sskrp")
+id = &"card_gardener_campfire"
+display_name = "野炊"
+display_names = {
+"en": "Campfire Cooking"
+}
+tags = Array[StringName]([&"card_gardener_campfire"])

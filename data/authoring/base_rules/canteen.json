@@ -227,6 +227,11 @@
       "flat": 1,
       "satiety": 0
     },
+    "wild_honey": {
+      "category": "fruit",
+      "flat": 6,
+      "satiety": 0
+    },
     "wild_scallion": {
       "category": "veg",
       "flat": 0.1,

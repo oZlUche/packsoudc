@@ -1,0 +1,25 @@
+{
+  "id": "late_book",
+  "display_name": "迟到登记",
+  "display_names": {
+    "en": "Marked Late"
+  },
+  "description": "下一场战斗，敌人先有 {gain_armor_amount} 护甲",
+  "descriptions": {
+    "en": "In the next battle, the enemy starts with {gain_armor_amount} Armor"
+  },
+  "one_battle": true,
+  "rules": [
+    {
+      "trigger": "@on_battle_start",
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "gain_armor",
+          "amount": 20.0,
+          "target": "OPPONENT"
+        }
+      ]
+    }
+  ]
+}

@@ -339,6 +339,7 @@ func open(_payload: Dictionary) -> void:
 	_restore_last()
 	_pick_wanted()
 	_restore_specialty()
+	joint_service = JointServices.last(flow.meta.commissions)     # JOINT-02
 	_sync_bars()
 	_refresh()
 	show_page(0)
@@ -440,8 +441,15 @@ func _build_character_page() -> Control:
 	_spec_picker = SpecialtyPicker.new()     # FACTION-01：阵营专精
 	_spec_picker.custom_minimum_size.x = SPEC_W
 	_spec_picker.picked.connect(choose_specialty)
-	var spec_paper := _bar_paper(_spec_picker)
-	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 44, 20, 28, 24)     # 左边的毛边要让开一点
+	_joint_picker = JointPicker.new()     # JOINT-02：同一条的第二页
+	_joint_picker.custom_minimum_size.x = SPEC_W
+	_joint_picker.picked.connect(choose_joint)
+	_joint_tabs = _hbox(8)
+	var spec_box := _vbox(14)
+	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
+		spec_box.add_child(c)
+	var spec_paper := _bar_paper(spec_box)
+	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
 	_add_bar(BAR_SPECIALTY, spec_paper)
 	return _bar_col
 
@@ -1176,9 +1184,15 @@ func specialty_hidden(faction: StringName) -> bool:
 	return eff != null and c != null and eff.hidden(_spec_ctx(c))
 
 
+## 问专精的那几样（[SpecialtyEffect] 的 `ctx`）
 func _spec_ctx(c: ChapterDef) -> Dictionary:
 	return {"graph": preview_graph(c, scale_id), "rules": ContentPaths.load_asset("node_rules", String(c.node_rules)) if c.node_rules != &"" else null,
-		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta}
+		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta, "chapter": c, "enemies": flow.enemies, "scale": scale_id}
+
+
+func specialty_picks(faction: StringName) -> Array[StringName]:
+	var eff := Specialties.effect_of(faction)
+	return eff.picks_in(_spec_ctx(chapter())) if eff != null and chapter() != null else [] as Array[StringName]
 
 
 ## 出发前再问一遍：选完以后又换了图、把口粮拿走了、箱子放不下
@@ -1254,12 +1268,67 @@ func _fill_specialty() -> void:
 		if reserved() != null:
 			parts.append(Names.of(reserved().def))
 		text = " · ".join(parts)
+	var joints := flow.joint_open(chapter())     # JOINT-02
+	if joints:
+		text += "　　%s%s%s" % [UiText.t("joint.title"), UiText.t("tip.colon"), JointServices.name_of(joint_now()) if joint_now() != &"" else UiText.t("joint.none")]
 	var t := UiTheme.make_label(UiText.t("spec.title") + UiText.t("tip.colon") + text, 22, UiTheme.INK)
 	t.name = "HeadText"
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.add_child(t)
 	if bar(BAR_SPECIALTY).open:
-		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden)
+		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden, specialty_picks)
+		_fill_joint(joints)
+#endregion
+
+
+#region JOINT-02 联合服务
+var _joint_picker: JointPicker = null
+var _joint_tabs: HBoxContainer = null
+## 现在翻在第二页（联合服务）
+var joint_page := false
+var joint_service: StringName = &""
+
+
+## 真正会带的那一种：选过、这一章能选、图上用得着
+func joint_now() -> StringName:
+	return joint_service if joint_service != &"" and joint_why(joint_service) == "" else &""
+
+
+func joint_why(service: StringName) -> String:
+	var c := chapter()
+	if c == null or not flow.joint_open(c) or JointServices.tier(flow.meta.commissions, service) == 0:
+		return UiText.t("joint.no_use")
+	var g := preview_graph(c, scale_id)
+	return UiText.t("joint.no_use") if JointServices.hidden(service, g) else JointServices.why(service, g, flow.faith_defs.get(Pantheon.choice(flow.meta)), bool(Pantheon.access(flow.meta)["bless"]))
+
+
+func choose_joint(service: StringName) -> bool:
+	if service != &"" and joint_why(service) != "":
+		return false
+	joint_service = service
+	_refresh()
+	_sync_bar_heads()
+	return true
+
+
+func show_joint_page(on: bool) -> void:
+	joint_page = on
+	_fill_specialty()
+
+
+func _fill_joint(joints: bool) -> void:
+	UiTheme.clear_children(_joint_tabs)
+	_joint_tabs.visible = joints
+	_joint_picker.visible = joints and joint_page
+	_spec_picker.visible = not _joint_picker.visible
+	if not joints:
+		return
+	for second: bool in [false, true]:
+		var tab := StoneChip.make(UiText.t("joint.title" if second else "spec.title"), func(): show_joint_page(second))
+		tab.name = "Tab_joint" if second else "Tab_spec"
+		tab.set_pressed_no_signal(second == joint_page)
+		_joint_tabs.add_child(tab)
+	_joint_picker.show_choice(flow.meta.commissions, joint_now(), preview_graph(chapter(), scale_id), joint_why)
 #endregion
 
 
@@ -2465,7 +2534,7 @@ func encumbrance_state() -> Dictionary:
 	for e in ch.run_effects():     # 256：角色被动也算（马库斯「操练」武器减重）
 		e.modify(ctx)
 	var cap := ctx.carry_capacity_of(ch.weight_capacity)     # 149：科技按百分比
-	var w := ItemWeight.total_scaled(board, ctx.weight_pct)
+	var w := maxi(0, ItemWeight.total_scaled(board, ctx.weight_pct) - HaulRelief.total(board))     # TECH-TUNE-01：配重扣、运输架、肩带，和局里同一个数
 	return {"weight": w, "cap": cap, "level": rules.level_of(w, cap), "rules": rules}
 
 
@@ -2571,7 +2640,7 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 				_reserve_uid = uid
 				_sync_bar_heads())
 			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
-		if flow.meta.fold_level > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01：没研究就没有这颗
+		if tune_levels().values().max() > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01 / TECH-TUNE-01：一项都没研究就没有这颗
 			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
 			if _preset_uids.has(uid):
 				ItemActions.disable(fold, UiText.t("fold.why_loan"))
@@ -2583,11 +2652,16 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 	return out
 
 
-## TECH-FOLD-01：开折角那一块（没研究、不是能折的包 = 开不了）
+## 改包的三项各研究到几级
+func tune_levels() -> Dictionary:
+	return {BagTune.FOLD: flow.meta.fold_level, BagTune.BALLAST: flow.meta.ballast_level, BagTune.LINING: flow.meta.lining_level}
+
+
+## TECH-FOLD-01：开改包那一块（没研究、不是能折的包 = 开不了）
 func open_fold(uid: int) -> BagFoldBox:
 	if _fold_box != null or board == null or _preset_uids.has(uid):
 		return null
-	_fold_box = BagFoldBox.open(self, board, uid, flow.meta.fold_level, font, _refresh)
+	_fold_box = BagFoldBox.open(self, board, uid, tune_levels(), font, _refresh)
 	if _fold_box != null:
 		_fold_box.closed.connect(func(): _fold_box = null)
 	return _fold_box
@@ -2920,6 +2994,7 @@ func _go_now() -> bool:
 	var layout := _star_layout(sources)
 	if keep != null:
 		keep.state.erase(ItemInstance.RESERVED_KEY)
+	flow.joint = joint_now()     # JOINT-02
 	flow.specialty = {"faction": String(spec_faction), "pick": String(spec_pick)} if _spec_effect() != null else {}
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())

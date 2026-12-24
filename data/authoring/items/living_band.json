@@ -1,0 +1,27 @@
+{
+  "id": "living_band",
+  "display_name": "活根环",
+  "display_names": {
+    "en": "Living Root Ring"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "tags": [
+    "trinket",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "max_hp": 15
+    }
+  }
+}

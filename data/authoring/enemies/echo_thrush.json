@@ -1,0 +1,33 @@
+{
+  "id": "echo_thrush",
+  "display_name": "学舌鸫",
+  "display_names": {
+    "en": "Mimic Thrush"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 135
+  },
+  "signature": [
+    "thrush_beak"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true,
+  "trick": "echo_guard"
+}

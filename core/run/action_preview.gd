@@ -97,6 +97,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var step_start := total
 			var bill := travel.quote(intent, paid, places, seen)
 			paid = bill.paid
+			if bill.spared and intents.size() == 1:
+				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了
 			places = bill.new_places
 			total += int(bill.actions)
 			var step_end := total
@@ -161,7 +163,7 @@ static func load_room(run: RunState) -> Array:
 	var cap := run.carry_capacity() if enc != null else 0
 	if enc == null or cap <= 0:
 		return [0, 0]
-	var w := run.carry_weight()
+	var w := run.road_weight()
 	var now := enc.travel_mult_of(enc.level_of(w, cap))
 	for i in enc.levels.size():
 		var lv := enc.levels[i]

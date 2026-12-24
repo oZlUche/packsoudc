@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_l72ct"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_cn53v"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_u3sxx"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_jl7et"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_xqote"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_c64dj"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_1dmwj"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_3tdih"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_jteka"]
+
+[sub_resource type="Resource" id="Resource_s34bu"]
+script = ExtResource("4_jl7et")
+base_stats = {
+"max_hp": 15
+}
+
+[sub_resource type="Resource" id="Resource_trxya"]
+script = ExtResource("9_jteka")
+
+[resource]
+script = ExtResource("8_3tdih")
+id = &"living_band"
+display_name = "活根环"
+display_names = {
+"en": "Living Root Ring"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_trxya")
+rarity = 3
+weight = 1
+tags = Array[StringName]([&"trinket", &"nature", &"no_random_source"])
+material = "wood"
+combat = SubResource("Resource_s34bu")
