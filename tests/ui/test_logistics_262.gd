@@ -55,7 +55,7 @@ static func frame_logistics_tab(t: TestCase, root: Window) -> void:
 	t.eq(s._tab_btns.keys(), ["expedition", "warehouse", "tech", "commissions", "logistics", "shelf"], "出征（264）/ 仓库 / 科技（342 B1）/ 委托（336）/ 后勤 / 书架")
 	t.eq((s._tab_btns["logistics"] as Button).text, UiText.t("meta.tab_logistics"), "页签写「后勤」")
 	var subs: Dictionary = s.sub_tab_buttons()
-	t.eq(subs.keys(), ["market", "smithy"], "268：两颗分页小键：集市 / 铁匠铺")
+	t.eq(subs.keys(), ["market", "smithy", "puzzles"], "268：分页小键：集市 / 铁匠铺；PUZZLE-01：小题册")
 	t.check(not (subs["market"] as Button).is_visible_in_tree(), "在出征页：小键收着")
 	s.toggle_tab("logistics")
 	t.check(s.tab() == "logistics" and s.sub_tab() == "market", "第一次进后勤：集市")

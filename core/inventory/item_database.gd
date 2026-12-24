@@ -50,6 +50,19 @@ func set_run_hidden(p_ids: Array) -> void:
 		_run_hidden[StringName(String(id))] = true
 
 
+## SET-01：这一刻某几件更容易出现（id → 机会乘几）：身上带着一套旧行头里的一件时，同一套的另外几件。
+## [RunState] 按背包设，回营地清空。只动同一档里怎么分，不动那一档的总机会
+var _favored: Dictionary = {}
+
+
+func set_favored(p_mults: Dictionary) -> void:
+	_favored = p_mults
+
+
+func favor_of(id: StringName) -> float:
+	return float(_favored.get(id, 1.0))
+
+
 ## 091：带解锁要求的道具（不管解没解锁）
 func gated_ids() -> Array:
 	return ids_where(func(d: ItemDef) -> bool: return d.requires_unlock != &"")

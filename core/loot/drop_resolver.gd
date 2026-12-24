@@ -318,7 +318,7 @@ static func _pick_weighted(cands: Array[StringName], ctx: LootContext, items: It
 		if ctx != null:
 			for tag in items.get_def(id).tags:
 				w += float(ctx.category_bias.get(tag, 0)) / 100.0
-		weights.append(maxf(0.0, w))
+		weights.append(maxf(0.0, w) * items.favor_of(id))
 	var i := MapRng.pick_index(weights, rng)
 	return cands[i if i >= 0 else rng.randi_range(0, cands.size() - 1)]
 
