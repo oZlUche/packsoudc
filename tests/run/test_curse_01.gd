@@ -1,7 +1,7 @@
 ## CURSE-01（docs/plans/2026-12-24-cursed-things.md）：六件有毛病的东西 —— 毛病发作、伺候好两种都测；只从四处来，一局不重样
 extends RefCounted
 
-const Market := preload("res://tests/run/test_empty_market.gd")
+const FairTest := preload("res://tests/run/test_empty_market.gd")
 const MarketBase := preload("res://tests/run/test_p00_baseline.gd")
 const U1 := preload("res://tests/battle/test_unique_01.gd")
 const T := preload("res://tests/run/test_transform_01.gd")
@@ -167,6 +167,7 @@ static func run_box(t: TestCase) -> void:
 	run.cursed.erase("hungry")
 	var full := _hp(run)
 	run.cursed["hungry"] = true
+	@warning_ignore("integer_division")
 	t.eq(_hp(run), full * 90 / 100, "饿着：下一场生命少一成")
 	_fought(run)
 	t.check(run.cursed.get("hungry", false), "还是没得吃：接着饿")
@@ -279,13 +280,13 @@ static func run_sources(t: TestCase) -> void:
 		t.eq(once.size(), given.size(), "一局不重样")
 		run.dispose()
 	t.check(int(got.get(&"core", 0)) >= 8 and int(got.get(&"core", 0)) <= 34, "首领 60 局出 %s 次" % got.get(&"core", 0))
-	var run := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName])
-	run.board.clear()
+	var late := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName])
+	late.board.clear()
 	var bag := ItemInstance.create(c.items.get_def(&"bag_leather"))
-	run.board.place(bag, Vector2i(0, 0))
-	run.board.place(ItemInstance.create(c.items.get_def(Cursed.PAGE)), Vector2i(0, 0))
-	t.check(not CursedRun._left(run).has(Cursed.PAGE), "身上有的不再出")
-	run.dispose()
+	late.board.place(bag, Vector2i(0, 0))
+	late.board.place(ItemInstance.create(c.items.get_def(Cursed.PAGE)), Vector2i(0, 0))
+	t.check(not CursedRun._left(late).has(Cursed.PAGE), "身上有的不再出")
+	late.dispose()
 
 
 static func run_delivered(t: TestCase) -> void:
@@ -322,10 +323,10 @@ static func run_delivered(t: TestCase) -> void:
 		if chest > 0:
 			break
 	t.check(chest > 0, "四十局里开到过一只")
-	var f := Market._flow(MarketBase._content())
+	var f := FairTest._flow(MarketBase._content())
 	var fairs := 0
 	for s in 8:
-		var r := Market._begin(f, s + 1)
+		var r := FairTest._begin(f, s + 1)
 		var given: Array = (r.cursed.get("given", {}) as Dictionary).values()
 		var shown := 0
 		for id in r.map.node_ids():
