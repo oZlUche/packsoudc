@@ -294,6 +294,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/enemies/ice_reflection.json": ["clear_ice"],     # FORD-BOSS-03
+	# EVENT-MORE-03：对岸的人招手，带着绳子才多一座冰桥（查身上有没有，不给）
+	"res://data/authoring/events/event_ford_other_side.json": ["tarred_rope"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
 	"res://data/authoring/events/event_wood_ring.json": ["glowcap"],
