@@ -2113,6 +2113,48 @@
       "max": 1,
       "role_text": "兽栏外的宠物计重减少一半。"
     },
+    "card_tamer_guard": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 0,
+      "role_text": "开战时，每只宠物给你六点护甲。可以重复选择。"
+    },
+    "card_tamer_gnaw": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 3,
+      "role_text": "宠物每自主出手四次，自己的下一次直接伤害加百分之四十。最多三次。"
+    },
+    "card_tamer_trail": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 2,
+      "role_text": "带着两只以上宠物时，每张图头两步不花倒计时。最多两次。"
+    },
+    "card_tamer_share": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 3,
+      "role_text": "在休息点休息后，下一场开战时每只宠物给你八点护甲。最多三次。"
+    },
+    "card_tamer_romp": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 2,
+      "role_text": "打赢一场以后，下一场宠物首次出手提前零点五秒，最早为开战时。最多两次。"
+    },
+    "card_tamer_swap": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 3,
+      "role_text": "开战十秒时，出手最少的宠物立刻出手一次。一样少时取靠上靠左的。最多三次。"
+    },
     "card_tamer_lead": {
       "kind": "explore",
       "character": "tamer",

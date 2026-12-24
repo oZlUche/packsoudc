@@ -1,0 +1,10 @@
+{
+  "id": "card_tamer_guard",
+  "display_name": "护主",
+  "display_names": {
+    "en": "Guard the Master"
+  },
+  "tags": [
+    "card_tamer_guard"
+  ]
+}

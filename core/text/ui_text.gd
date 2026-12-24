@@ -3283,6 +3283,13 @@ const TEXT := {
 	"loot.tame": {"zh": "带走%s", "en": "Take the %s"},     # ROLE-TAMER-01
 	"loot.tame_tip": {"zh": "放弃这一场的全部战利品，带走这只幼崽", "en": "Give up all spoils from this fight and take the cub"},
 	# TAMER-02：驯兽师的牌在选牌页写现在的收益
+	"log.tamer_swap": {"zh": "%s的%s换岗，立刻出手一次", "en": "%s: %s takes over and strikes at once"},
+	"tamer.now_no_pet": {"zh": "现在没带宠物，没有作用。", "en": "No pets with you now: no effect."},
+	"tamer.now_guard": {"zh": "现在有 %d 只宠物，开战 %d 点护甲。", "en": "Pets now: %d. +%d Armor at battle start."},
+	"tamer.now_share": {"zh": "现在有 %d 只宠物，休息后的下一场多 %d 点护甲。", "en": "Pets now: %d. +%d Armor in the fight after a rest."},
+	"tamer.now_trail": {"zh": "这张图还能免 %d 步。", "en": "Free steps left on this map: %d."},
+	"tamer.now_trail_off": {"zh": "现在不到两只宠物，没有作用。", "en": "Fewer than two pets now: no effect."},
+	"tamer.now_strikers": {"zh": "现在自己会出手的宠物：%d 只。", "en": "Pets that strike on their own now: %d."},
 	"tamer.now_litter": {"zh": "现在互相占住的宠物：%d 只。", "en": "Pets pairing each other now: %d."},
 	"tamer.now_whistle": {"zh": "现在提前 %.1f 秒。", "en": "Now %.1f s earlier."},
 	"tamer.now_fed": {"zh": "本趟已带走 %d 只，现在加 %d%%。", "en": "Cubs taken this run: %d, now +%d%%."},
@@ -3347,6 +3354,7 @@ const TEXT := {
 	"fx.deal_true": {"zh": "其中 %s 点真实伤害", "en": "%s of it as true damage"},
 	"fx.deal_pure": {"zh": "造成 %s 点真实伤害", "en": "deal %s true damage"},
 	"fx.prime_next": {"zh": "这件的下一次伤害 +%s（不叠加）", "en": "this item's next hit deals +%s damage (does not stack)"},
+	"fx.learn_hit": {"zh": "自己改成重复它上一次直接伤害的 %d%%", "en": "this pet instead repeats %d%% of its last direct damage"},
 	"fx.hasten_item": {"zh": "这件的下一次出手提前 %s 秒", "en": "this item's next use comes %ss sooner"},
 	"fx.fire_ammo": {"zh": "射出装填的箭，加上它的伤害、施加它的效果；两捆按顺时针轮流射；没箭时造成%s伤害", "en": "shoot the loaded Arrows, adding their damage and effect; two bundles take turns clockwise; with no Arrows, deal %s damage"},
 	"fx.deal_pct": {"zh": "造成 %s的%s伤害", "en": "deal %s as %s damage"},     # amount incl. a percent part, type name

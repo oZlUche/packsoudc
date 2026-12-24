@@ -102,7 +102,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
 		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
-		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak",     # MAP06-C
+		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak", "res://data/authoring/enemies/echo_thrush.json: pet_echo_chick",     # MAP06-C
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
 		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
 		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
@@ -136,7 +136,7 @@ static func _expected_no_random() -> Array[String]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
 	out.append_array(["display_case", "vip_pass", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
-		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling"])
+		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling", "pet_echo_chick", "pet_rope_ratling"])
 	# 沙漏人偶身上的弦臂
 	out.append("winding_arm")
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
