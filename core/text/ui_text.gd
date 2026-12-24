@@ -1343,7 +1343,7 @@ const TEXT := {
 	"tip.glove_on": {"zh": "现在戴在%s上", "en": "Now on %s"},
 	"tip.glove_no_pet": {"zh": "没有挨着宠物", "en": "No pet touching it"},
 	"tip.glove_pet": {"zh": "会叫%s出手", "en": "Will call %s"},
-	"tip.felt_boots": {"zh": "每张图头 %d 次超重多付的行动点，各少 1 点", "en": "The first %d overloaded moves on each map cost 1 less"},
+	"tip.felt_boots": {"zh": "每张图头 %d 次超重多花的倒计时，各少 1", "en": "The first %d overloaded moves on each map cost 1 less"},
 	"tip.nailed_boots": {"zh": "走进战斗点的那一场，开战多 %d 点护甲；在船骸和山径翻倍", "en": "Fights at battle spots start with +%d armor; doubled in the hulk and on the ridge"},
 	"tip.soft_soles": {"zh": "每张图一次，从普通战斗点旁边走过去，不打。敌人和那里的东西都留在原处", "en": "Once per map, walk past an ordinary battle spot without fighting. The enemy and its loot stay"},
 	"tip.boots_rule": {"zh": "碰到背包最下一排才算穿着，只算靠左的那双", "en": "Worn only while touching the pack's bottom row; only the leftmost pair counts"},
