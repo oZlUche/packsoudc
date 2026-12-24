@@ -120,7 +120,7 @@ func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
 		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
-		refund += RoleRun.of(_run).steps_refunded(_run)
+		refund += RoleRun.of(_run).steps_refunded(_run) + TrophyModule.clock(_run)     # TROPHY-01：搬大件另给的
 	return maxi(0, spent_at(total) - refund)
 
 
@@ -155,6 +155,7 @@ func closes_between(left_now: int, left_after: int) -> int:
 	if closing < 0:
 		return -1
 	var at := PaidExtracts.closes_at(_run.map.get_node(closing))
+	at += TrophyModule.clock(_run) if at >= 0 else 0
 	return closing if at >= 0 and left_now > at and left_after <= at else -1
 
 
@@ -163,7 +164,7 @@ func extract_closed(node: MapNode) -> bool:
 	if paused:
 		return false
 	var at := PaidExtracts.closes_at(node)
-	return has_countdown() and at >= 0 and left() <= at
+	return has_countdown() and at >= 0 and left() <= at + TrophyModule.clock(_run)     # 多给的钟不会让关了的点再开
 #endregion
 
 

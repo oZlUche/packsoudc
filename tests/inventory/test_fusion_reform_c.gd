@@ -41,7 +41,8 @@ static func run_no_random_source(t: TestCase) -> void:
 	for id in db.all_ids():
 		var d := db.get_def(id)
 		if d.has_tag(&"run_only") and d.is_no_random_source():     # SCAV-MAKE-01：临时拼装的七件底子，只在一趟里现做，图鉴也不列
-			made.append(String(id))
+			if not TrophyModule.is_trophy(d):     # TROPHY-01 的七件也只在一趟里有，自己的测试数
+				made.append(String(id))
 		elif d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
 	# QA-Entrust-Coverage：对照独立写下的清单双向求差，不只数总数（换掉一件、漏标一件总数仍可能对上）

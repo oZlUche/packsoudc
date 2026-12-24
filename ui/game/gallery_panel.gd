@@ -9,6 +9,7 @@ const Gallery := preload("res://core/meta/gallery.gd")
 const Floor := preload("res://ui/game/gallery_floor.gd")
 const Pick := preload("res://ui/game/statue_pick.gd")
 const Sheet := preload("res://ui/game/gallery_sheet.gd")
+const Picture := preload("res://ui/widgets/seven_carriers.gd")
 const INK := Color("2e2219")
 const CELL := 78.0
 const SHELF_TILE := 74.0
@@ -127,8 +128,8 @@ func _fill_shelf() -> void:
 	if not maps.has(map_filter):
 		map_filter = ""
 	_filters.add_child(_drop("MapFilter", [""] + maps, map_filter, func(k: String) -> String: return UiText.t("gallery.all_maps") if k == "" else map_name(k), func(k: String) -> void: map_filter = k))
-	_filters.add_child(_drop("KindFilter", ["", Gallery.ENEMY, Gallery.ITEM], kind_filter,
-		func(k: String) -> String: return UiText.t({"": "gallery.all_kinds", Gallery.ENEMY: "gallery.enemies", Gallery.ITEM: "gallery.items"}[k]), func(k: String) -> void: kind_filter = k))
+	_filters.add_child(_drop("KindFilter", ["", Gallery.ENEMY, Gallery.ITEM] + ([Gallery.TROPHY] if not flow.meta.trophies.is_empty() else []), kind_filter,
+		func(k: String) -> String: return UiText.t({"": "gallery.all_kinds", Gallery.ENEMY: "gallery.enemies", Gallery.ITEM: "gallery.items", Gallery.TROPHY: "gallery.trophies"}[k]), func(k: String) -> void: kind_filter = k))
 	for s in shelved():
 		_shelf.add_child(_tile(s))
 	if flow.meta.gallery.statues.is_empty():
@@ -213,6 +214,8 @@ func plate_rows(s: Dictionary) -> Array:
 	var who := flow.character_of(StringName(String(s["char"])))
 	if who != null:
 		out.append(["gallery.char", Names.of(who)])
+	if s["kind"] == Gallery.TROPHY:     # TROPHY-01
+		out.append(["gallery.brought", UiText.t("gallery.brought_v") % Trophies.count(flow.meta, StringName(String(s["ref"])))])
 	if s.has("dmg"):
 		out.append(["gallery.dmg", str(int(s["dmg"]))])
 	if s.has("sec"):
@@ -230,6 +233,10 @@ func _fill_plate() -> void:
 	if s.is_empty():
 		_plate.add_child(_title(UiText.t("gallery.title")))
 		_plate.add_child(UiTheme.make_wrapped(UiText.t("gallery.hint"), 18, INK, PLATE_W))
+		if Trophies.all_home(flow.meta):
+			var picture := Picture.new()     # TROPHY-01：七件都带回过
+			picture.name = "SevenCarriers"
+			_plate.add_child(picture)
 		return
 	var head := UiTheme.make_wrapped(Floor.title(s), 24, UiPalette.rarity_color(int(s.get("rarity", 0)), UiTheme.TONE_LIGHT) if s["kind"] == Gallery.ITEM else INK, PLATE_W)
 	head.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
@@ -245,6 +252,8 @@ func _fill_plate() -> void:
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(v)
 		_plate.add_child(line)
+	if s["ref"] == String(TrophyModule.SLAB):
+		_plate.add_child(UiTheme.make_wrapped(UiText.pick(Trophies.SLAB_LINE), 17, LedgerView.INK_DIM, PLATE_W))
 	var keys := UiTheme.hflow(8)
 	_plate.add_child(keys)
 	if has_fight(s):

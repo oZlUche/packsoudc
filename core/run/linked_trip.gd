@@ -73,6 +73,7 @@ const MODULES := {
 	&"bell": ["used"],
 	&"joint": ["service", "tier", "used", "kept", "scouted", "want"],
 	&"rule_run": &"trip",
+	&"trophy": &"map",
 	&"guild": ["open", "baited", "released", "dress"],
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
 }
@@ -81,8 +82,11 @@ const MODULES := {
 #region 能不能接着走
 ## 这一趟打完这张图能不能接着走（只看这一趟；有没有别的图可去看 [method GameFlow.link_targets]）
 static func allowed(run: RunState) -> bool:
-	if run == null or run.phase != RunState.Phase.ON_MAP or not run.link.is_empty() or not run.boss_cleared or run.core_negotiated or not run.ways_out:
-		return false
+	return run != null and run.phase == RunState.Phase.ON_MAP and run.link.is_empty() and run.boss_cleared and not run.core_negotiated and run.ways_out and formal_map(run)
+
+
+## 正式的主图：教学、演练、固定地图不算
+static func formal_map(run: RunState) -> bool:
 	if run.chapter == null or run.chapter.main_role == &"" or run.chapter.profile != &"" or Feats.is_tutorial(run.chapter) or run.module_inputs.has(Mod06Run.INPUT):
 		return false
 	# 固定地图没有规模；选了正式规模之外的（比小图还小的试验局）也不行

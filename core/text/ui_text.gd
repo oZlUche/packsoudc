@@ -668,6 +668,8 @@ const TEXT := {
 	"rule.give_up": {"zh": "放弃规矩", "en": "Give up the rule"},
 	"rule.keep": {"zh": "接着守", "en": "Keep going"},
 	"rule.give_up_text": {"zh": "放弃以后马上解除，这趟不留刻痕，别的照旧", "en": "The rule lifts at once and leaves no mark. Nothing else changes"},
+	"trophy.home": {"zh": "「%s」搬回来了，+%d 金", "en": "%s brought home. +%d Gold"},     # TROPHY-01
+	"trophy.placed": {"zh": "陈列室里给它留了一块地方", "en": "It has a place in the Gallery"},
 	"rule.fee_goods": {"zh": "散货 %d 件", "en": "%d loose goods"},
 	"rule.wall": {"zh": "规矩", "en": "Rules"},
 	"rule.mark": {"zh": "%s · %s · %d 步", "en": "%s · %s · %d steps"},
@@ -2177,6 +2179,9 @@ const TEXT := {
 	"gallery.full": {"zh": "地台上没有放得下它的空位", "en": "No free spot on the floor fits it"},
 	"gallery.no_turn": {"zh": "这里转不开", "en": "There's no room to turn it here"},
 	"gallery.enemies": {"zh": "敌人", "en": "Enemies"},
+	"gallery.trophies": {"zh": "大件", "en": "Trophies"},     # TROPHY-01
+	"gallery.brought": {"zh": "带回", "en": "Brought home"},
+	"gallery.brought_v": {"zh": "%d 次", "en": "×%d"},
 	"gallery.items": {"zh": "道具", "en": "Items"},
 	"gallery.cabinet": {"zh": "底座柜", "en": "Cabinet"},
 	"gallery.all_maps": {"zh": "全部地图", "en": "All maps"},
@@ -2702,6 +2707,7 @@ const TEXT := {
 	"fire.why_gone": {"zh": "这件东西不在手上", "en": "You don't have that item"},
 	"act.to_fire": {"zh": "放进火堆", "en": "Put in the fire"},
 	"act.to_home": {"zh": "先送回营", "en": "Send home first"},     # LINK-01
+	"act.put_down": {"zh": "放回地上", "en": "Put it back"},     # TROPHY-01
 	"act.to_cart": {"zh": "放进车斗", "en": "Put in the cart"},     # HIDDEN-04
 	"preview.erosion": {"zh": "侵蚀：", "en": "Erosion: "},
 	"preview.maybe": {"zh": "侵蚀（可能）：", "en": "Erosion (chance): "},

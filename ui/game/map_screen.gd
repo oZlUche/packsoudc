@@ -260,6 +260,18 @@ var _rule_page: Control = null
 
 
 ## 技能钮上面那颗，写着守哪一条；放弃了就收起。排在「问路」和联合服务的左边
+func _sync_trophy() -> void:
+	var m := TrophyModule.of(_run)
+	if m != null and not m.notice.is_connected(_on_trophy):
+		m.notice.connect(_on_trophy)
+
+
+func _on_trophy(text: String) -> void:
+	_note("　" + text)
+	_hud_host.notice(text, true)
+	_refresh_hud()
+
+
 func _sync_rule() -> void:
 	var rule := RuleRunModule.rule_of(_run)
 	if rule == &"":
@@ -601,6 +613,7 @@ func _sync_station() -> void:
 	_sync_sketch()
 	_sync_joint()
 	_sync_rule()
+	_sync_trophy()
 	_sync_case()
 	_sync_waymark()
 	if _view != null:
