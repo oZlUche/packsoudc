@@ -497,7 +497,7 @@ static func start(
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
 	Weather.light_altar(s)     # WEATHER-02：旧阵回光
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
-	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin)     # 154：宝箱的稀有度与皮肤生成时就定
+	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
 	# 局外 buff 在开局那一刻定下来：体力上限、开局钱按它们改（一局里的规则见 buff_context）
 	s.buff_defs = p_buff_defs
@@ -720,8 +720,8 @@ func _arrived_again(id: int) -> void:
 	if events != null and map.has_node(id) and NodeEvents.effective_type(map.get_node(id)) == &"shop":
 		events.reopen_shop(map.get_node(id))
 		return
-	# 404：精英打赢后留下没开的宝箱 —— 回来再给看开锁画面
-	if events != null and map.has_node(id) and ChestPlacer.is_elite(map.get_node(id)):
+	# 404：精英打赢后留下没开的宝箱、CHEST-01 没撬的夹层 —— 回来再给看开锁画面
+	if events != null and map.has_node(id) and ChestPlacer.stays(map.get_node(id)):
 		events.offer_chest(map.get_node(id))
 
 
@@ -2323,6 +2323,12 @@ func _read_faith_access(raw: Variant) -> void:
 	faith_converted = bool(fa.get("converted", false))
 
 
+## CHEST-01：这一章的宝箱会不会换成特别的 —— 教学图、固定地图不换
+static func tempers_chests(p_chapter: ChapterDef) -> bool:
+	return p_chapter != null and p_chapter.profile == &"" and not p_chapter.skip_setup \
+		and p_chapter.map_source != null and p_chapter.map_source.mode == MapSource.Mode.RANDOM
+
+
 func _wire_events() -> void:
 	events = NodeEvents.new(map)
 	travel.moved.connect(func(intent: MoveIntent, _first: bool): LockedStore.arrived(self,locked_store,intent))
@@ -2344,6 +2350,7 @@ func _wire_events() -> void:
 	events.vitality = vitality
 	events.rules = node_rules
 	events.chest_skin = chapter.chest_skin if chapter != null else &"ruins"     # 154
+	events.chest_tempers = tempers_chests(chapter)
 	events.pool = pool
 	events.enemies = enemies
 	events.items = items

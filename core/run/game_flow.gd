@@ -3657,6 +3657,27 @@ func open_chest(node: MapNode = null) -> bool:
 	return true
 
 
+## CHEST-01：用一件布缠住箱子上的铃
+func muffle_chest(node: MapNode) -> bool:
+	return run != null and ChestTemper.muffle(run, node)
+
+
+## CHEST-01：花行动钟撬开夹层，接着给看里面两件
+func pry_chest(node: MapNode) -> bool:
+	if run == null or run.is_over() or not ChestTemper.pry(run, node):
+		return false
+	_flush()
+	return true
+
+
+## CHEST-01：把 [param uids] 放上秤盘；够重就开，放上去的留在里面
+func pay_scale(node: MapNode, uids: Array[int]) -> bool:
+	if run == null or run.is_over() or not ChestTemper.pay(run, node, uids):
+		return false
+	_flush()
+	return true
+
+
 ## COLLECTOR-03 收藏家【私人商店】：地图上、战前准备屏上叫随行商人（战斗中没有入口）。空串 = 开了，否则是原因
 func open_private_shop() -> String:
 	if run == null or screen not in [Screen.MAP, Screen.PREBATTLE]:
@@ -4843,6 +4864,8 @@ func close_search() -> bool:
 	run.drop_seen_haul(run.events.current_search.haul_box)     # 作者 2026-10-16：左边亮过的直接掉到地上
 	if not run.events.pause_search():
 		return false
+	if screen == Screen.CHEST:
+		return true     # CHEST-01：会话一收就露出夹层了，别再往下翻
 	_flush()
 	return true
 
