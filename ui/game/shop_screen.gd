@@ -33,11 +33,15 @@ var _services_btn: Button = null
 const Invest := preload("res://core/run/roles/collector_invest.gd")
 var _invest_btn: Button = null
 var _quote_btn: Button = null
+## ENVOY-02：代订的货在这儿取
+var _collect_btn: Button = null
 var _order_btn: Button = null
 var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
 var _pouch: CoinPouch = null
 var _his_pouch: CoinPouch = null
+## TRADE-01：这家店想要什么（只有行商有）
+var _wants: Label = null
 var _inv: InventoryPanelScript
 ## 282：店主
 var npc: NpcBadge = null
@@ -105,6 +109,14 @@ func open(payload: Dictionary) -> void:
 	bottom.add_child(lsec)
 	_his_pouch = CoinPouch.new()
 	lsec.add_child(_bottom_hold(_his_pouch))
+	if _session != null and _session.market != null:     # TRADE-01：这家店想要什么
+		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6) as PanelContainer
+		slip.name = "Wants"
+		slip.size_flags_vertical = Control.SIZE_SHRINK_END
+		slip.tooltip_text = _session.market.tip()
+		_wants = UiTheme.label(Label.new(), 15, UiPalette.FG)
+		slip.add_child(_wants)
+		lsec.add_child(slip)
 	_scale = ShopScale.new()
 	bottom.add_child(_scale)
 	_deal_btn = ScrollKey.make(UiText.t("shop.deal"), deal)
@@ -136,6 +148,13 @@ func open(payload: Dictionary) -> void:
 		_quote_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_quote_btn)
 	_add_joint_key(rsec)
+	var order := AdvanceOrderModule.of(flow.run) if flow != null and flow.run != null else null
+	if order != null and order.can_collect():     # ENVOY-02 代订
+		_collect_btn = ScrollKey.make(UiText.t("order.collect") % order.left, collect_order)
+		_collect_btn.name = "CollectKey"
+		_collect_btn.tooltip_text = UiText.t("order.tip") % Names.of(order.goods.def)
+		_collect_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_collect_btn)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -312,6 +331,33 @@ func _joint_traded(inst: ItemInstance) -> void:
 		_joint_gift.queue_free()
 		_joint_gift = null)
 #endregion
+
+
+## ENVOY-02 代订：付定金，这件从货架上取下来留着
+func book(uid: int) -> String:
+	var order := AdvanceOrderModule.of(flow.run)
+	var said := order.book(uid) if order != null else ""
+	if said != "":
+		say(said)
+		flow.save()
+	return said
+
+
+## 补余款取货，落在地上
+func collect_order() -> String:
+	var order := AdvanceOrderModule.of(flow.run)
+	if order == null or not order.can_collect():
+		return ""
+	var short := order.left - flow.run.wallet.balance
+	if short > 0:
+		say(UiText.t("shop.gap_short") + CoinShort.coin(short))
+		return ""
+	var said := order.collect()
+	if said != "":
+		_collect_btn.visible = false
+		say(said)
+		flow.save()
+	return said
 
 
 ## 251：第一次在局内卖东西说一次（记在局外的 coach_seen，每个存档位一次）
@@ -670,7 +716,7 @@ func _queue_sync() -> void:
 
 func _flush_sync() -> void:
 	_sync_queued = false
-	if _session != null and _session.active:
+	if _session != null and _session.active and flow.run != null:
 		_session.sync()
 
 
@@ -694,7 +740,12 @@ func _merchant_actions(uid: int) -> Array:
 		return []
 	var a := ItemActions.make(&"take", UiText.t("shop.take"), func(): take(uid))
 	a.coin = _session.tag_price(inst)
-	return [a]
+	var order := AdvanceOrderModule.of(flow.run) if flow != null else null
+	if order == null or not order.offered(inst):
+		return [a]
+	var b := ItemActions.make(&"order", UiText.t("order.key") % AdvanceOrderModule.deposit_of(a.coin), func(): book(uid))
+	var why := order.why(inst)
+	return [a, b if why == "" else ItemActions.disable(b, why)]
 
 
 ## 自己那边「双击做的那件事」：你的东西「放上桌 ◎收购价」（不能上桌的灰着写原因），拿过来没成交的「收回」
@@ -704,7 +755,7 @@ func _offer_action(inst: ItemInstance) -> ItemActions.Action:
 	var a := ItemActions.make(&"offer", UiText.t("shop.offer"), func(): offer(inst.uid))
 	if _session == null:
 		return a
-	a.coin = _session.sell_price_of(inst.def, inst)
+	a.coin = _session.offer_price_of(inst)
 	var why := _session.refuse_reason(inst)
 	if why != "":
 		a.coin = -1
@@ -865,6 +916,8 @@ func _refresh() -> void:
 		_refresh_btn.disabled = _session.refresh_reason() != ""
 	_pouch.amount = flow.run.wallet.balance - _session.my_coins
 	_his_pouch.amount = _session.purse - _session.his_coins
+	if _wants != null:
+		_wants.text = _session.market.text()
 	for i in _belt_btns.size():
 		var tile := _belt_btns[i] as BeltTile
 		tile.sold = _session.belt_sold.has(i)

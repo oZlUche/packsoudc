@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_fa2ao"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_coo52"]
+
+[sub_resource type="Resource" id="Resource_fg7kt"]
+script = ExtResource("2_coo52")
+goal = &"visit_nodes"
+count = 4
+params = {
+"one_run": true,
+"per": "glade"
+}
+where = &"carry"
+text = "一局里走过缠根林海四块不同的空地，再成功撤离（入口那块也算；小图一共只有四块）"
+texts = {
+"en": "In one run, walk through four different glades of the Tangled Wood, then extract (the entrance glade counts; the small map has only four)"
+}
+
+[resource]
+script = ExtResource("1_fa2ao")
+id = &"cartographers_glades"
+display_name = "每块空地画一笔"
+display_names = {
+"en": "A Stroke for Every Glade"
+}
+faction = &"cartographers"
+order = 6
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"cartographers_redraw"])
+chapters = Array[StringName]([&"tangled_wood"])
+stages = Array[ExtResource("2_coo52")]([SubResource("Resource_fg7kt")])
+funds = 60
+quote = "林子里转一圈，每块空地替我画一笔。画歪了也成。"
+quotes = {
+"en": "Take a turn through the wood and give me one stroke per glade. Crooked is fine."
+}
+client = "协会绘图员"
+clients = {
+"en": "Society draughtsman"
+}

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Amps := preload("res://tests/run/amp_support.gd")
 const Setup := preload("res://tests/ui/test_setup_180.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const Roles := preload("res://tests/ui/test_three_roles.gd")
@@ -81,12 +82,12 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var axes := ItemInstance.create(copy.items.get_def(&"berserker_twin_axes"))
 	t.check(copy.board.try_add(axes), "放入四格双斧")
 	var spec := copy.compile_player(true)
-	t.check(spec.brutus_last, "破釜沉舟进入战斗")
+	t.check(BrutusBattle.of(spec).last, "破釜沉舟进入战斗")
 	var found := false
 	for item in copy.board.items():
 		if item.def.id == &"berserker_twin_axes":
 			found = true
-			t.eq(spec.brutus_weight.get(item.uid, 0), ItemWeight.of_in(item, copy.board), "四格武器实际重量")
+			t.eq(Amps.by_item(spec, &"brutus_weight").get(item.uid, 0), 2 * ItemWeight.of_in(item, copy.board), "四格武器实际重量")
 	t.check(found, "双斧进入编译")
 	var saved := LevelModule.of(copy)
 	saved.convert_faith(&"", &"sun")
@@ -95,7 +96,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.eq(int(saved.god_state.get("brutus_breath", 0)), 1, "恢复无信不重发也不清空")
 	saved.paused = true
 	var muted := copy.compile_player(true)
-	t.check(muted.brutus_weight.is_empty() and not muted.brutus_last, "暂停两项伤害增益")
+	t.check(Amps.by_item(muted, &"brutus_weight").is_empty() and not BrutusBattle.of(muted).last, "暂停两项伤害增益")
 	saved.paused = false
 	t.eq(int(saved.god_state.get("brutus_breath", 0)), 1, "多次预览不扣")
 	copy.hooks.before_battle(spec, copy.compile_player(true), &"battle")

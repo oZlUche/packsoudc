@@ -1,0 +1,14 @@
+{
+  "id": "wood_heart",
+  "display_name": "林子深处",
+  "display_names": {
+    "en": "Heart of the Wood"
+  },
+  "description": "在缠根林海击败核心首领。",
+  "descriptions": {
+    "en": "Defeat the core boss in the Tangled Wood."
+  },
+  "order": 17,
+  "kind": "core_kill",
+  "target": "tangled_wood"
+}
