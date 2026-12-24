@@ -4,7 +4,7 @@ class_name TechModeModule
 extends RunModule
 
 const ID := &"tech_modes"
-## 走不到的猎手距离是无穷大，存不进 JSON
+## 走不到的猎手距离是 INF，存不进 JSON
 const FAR := 9999.0
 
 ## 状态那几行变了
