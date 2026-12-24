@@ -102,6 +102,8 @@ var briefing_seen: Array[StringName] = []
 var flags: Dictionary = {}
 ## LETTER-01：守夜人的信（[WatchLetters]）—— {"came": 来过几封, "said": [每封选了哪种回法]}；没来过是空的
 var letters: Dictionary = {}
+## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
+var puzzles: Dictionary = {}
 ## TRACE-01：六张主图各修了多少（[MendedPlaces]）
 var mended: Dictionary = {}
 ## FELL-01：每张主图上回倒下的那一次（[FellMark]）；空字典 = 看过了或撤离过
@@ -1332,6 +1334,8 @@ func to_dict() -> Dictionary:
 		out["fell"] = fell.duplicate(true)     # FELL-01
 	if not letters.is_empty():
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
+	if not puzzles.is_empty():
+		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
 	if library_learned:
@@ -1628,6 +1632,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.mended = MendedPlaces.from_save(d.get("mended", null))     # TRACE-01
 	m.fell = FellMark.from_save(d.get("fell", null))     # FELL-01
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
+	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
