@@ -10,7 +10,7 @@
     {"id": "odd_shop_weigh", "target": "goods", "text": "买轻的贵货，卖沉的便宜货。", "texts": {"en": "Buy light and precious. Sell heavy and cheap."}},
     {"id": "odd_shop_slab", "target": "bag", "text": "先在背包里腾出一整块空位。", "texts": {"en": "Clear one whole square in your pack first."}},
     {"id": "odd_shop_guess", "target": "goods", "text": "每件只能报一次，先看他的脸色。", "texts": {"en": "One offer per item. Read his face first."}},
-    {"id": "pawn_board", "target": "pawn", "text": "缺钱就押一件，离开前都能赎。", "texts": {"en": "Short on gold? Pawn an item and redeem it before you leave."}},
+    {"id": "pawn_board", "target": "pawn", "text": "缺钱就押一件，离开前都能赎。", "texts": {"en": "Short on coins? Pawn an item and redeem it before you leave."}},
     {"id": "spot_shelf", "target": "goods", "text": "照影子认东西，挑最想要的。", "texts": {"en": "Tell items by their shadows and take the best."}},
     {"id": "spot_dry_well", "target": "rope", "text": "够本就收手，绳子断了全没。", "texts": {"en": "Stop while you're ahead. If the rope snaps, it's all gone."}},
     {"id": "spot_den", "target": "goods", "text": "先拿最想要的，再贪它会醒。", "texts": {"en": "Take the best first. Get greedy and it wakes."}},
@@ -20,6 +20,7 @@
     {"id": "elite_origins", "target": "intel", "text": "照它的弱处换换摆法，再开打。", "texts": {"en": "Rearrange your pack around its weakness, then fight."}},
     {"id": "instruments", "target": "item", "text": "摆进背包就会自己响，不用耐力。", "texts": {"en": "It plays by itself in your pack and costs no Stamina."}},
     {"id": "star_lines", "target": "item", "text": "上排从左往右读，放盾和药试试。", "texts": {"en": "The top row reads left to right. Try a shield and a remedy."}},
+    {"id": "star_formed", "target": "item", "text": "连成星轨了。空心星就是下一枚的位置。", "texts": {"en": "You made a star line. A hollow star marks the next piece."}},
     {"id": "stacking", "target": "board", "text": "拖一件到另一件上，按提示叠起来。", "texts": {"en": "Drag one item over another and follow the prompt to stack."}},
     {"id": "strapping", "target": "item", "text": "右键这只包，把跨着的长件系上。", "texts": {"en": "Right-click this bag to strap a long item that spans two bags."}},
     {"id": "staggering", "target": "item", "text": "右键这件，让它第一次晚点出手。", "texts": {"en": "Right-click this to delay its first strike."}},
@@ -31,10 +32,10 @@
     {"id": "terrain", "target": "terrain_line", "text": "淡色的格子有讲究，先挪挪东西再打。", "texts": {"en": "The tinted cells matter. Move things around before you fight."}},
     {"id": "throwing", "target": "item", "text": "扔出去以后，它的格子就空出来了。", "texts": {"en": "Once thrown, it leaves its cells empty."}},
     {"id": "changing", "target": "item", "text": "它会变样，停上去看还差多少。", "texts": {"en": "This one changes. Hover to see how far along it is."}},
-    {"id": "bee_slope", "target": "fire", "text": "火气高了会蜇人，放回一块就降。", "texts": {"en": "High temper means stings. Put a comb back to calm them."}},
+    {"id": "bee_slope", "target": "fire", "text": "火气高了会蜇人，放回一块就降。", "texts": {"en": "Angry bees sting. Put a comb back."}},
     {"id": "front_stall", "target": "notes", "text": "先看下次谁来，再照他想要的摆。", "texts": {"en": "See who comes next, then lay out what they want."}},
     {"id": "home_tidy", "target": "home_go", "text": "一次全收好，离开前还能退回。", "texts": {"en": "Sort it all at once. You can undo until you leave."}},
-    {"id": "layout_book", "target": "book_key", "text": "摆顺手了就记一页，下回照着摆。", "texts": {"en": "Like this layout? Record it and pack it again next time."}},
+    {"id": "layout_book", "target": "book_key", "text": "摆顺手了就记一页，下回照着摆。", "texts": {"en": "Record this layout for next time."}},
     {"id": "loose_ends", "target": "loose", "text": "点一行，就去管它的地方。", "texts": {"en": "Click a line to go where it's settled."}}
   ]
 }

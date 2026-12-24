@@ -12,7 +12,7 @@ extends RefCounted
 ## 环节 → 点的类型
 const KINDS := {
 	"event": &"event", "battle": &"battle", "elite": &"elite", "search": &"search", "shop": &"shop",
-	"chest": &"chest", "rest": &"rest", "extract": &"extract",
+	"chest": &"chest", "rest": &"rest", "extract": &"extract", "core": &"core",
 }
 const DEFAULTS := {
 	"kind": "event",
@@ -98,9 +98,9 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 	if id != &"":
 		if kind == "event" and not f.event_defs.has(id):
 			return "没有事件 %s" % id
-		if kind in ["battle", "elite"] and f.enemies.enemy(id) == null:
+		if kind in ["battle", "elite", "core"] and f.enemies.enemy(id) == null:
 			return "没有敌人 %s" % id
-		if kind not in ["event", "battle", "elite"]:
+		if kind not in ["event", "battle", "elite", "core"]:
 			return "%s 不用写 id" % kind
 	if String(s["spot"]) != "" and (kind != "search" or String(s["spot"]) not in PuzzleSpot.ALL):
 		return "搜索点没有 %s 这一种" % s["spot"]
@@ -366,6 +366,9 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			return {"screen": "摆桶", "caught": RainBuckets.LEAKS}
 		GameFlow.Screen.SPOT:
 			return _play_spot(f)
+		GameFlow.Screen.BOSS_LEAVE:
+			f.leave_after_boss()
+			return {"screen": "撤离还是留下"}
 		GameFlow.Screen.RANSOM:
 			f.refuse_ransom()
 			return {"screen": "求饶", "accepted": false}

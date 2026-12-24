@@ -56,6 +56,8 @@ var _names := [UiText.t("battle.side_mine"), UiText.t("battle.side_enemy")]
 var _panels: Array[CombatantPanel] = []
 ## 103 第 7 条：双方棋盘（只读展示）与盖在上面的冷却遮罩；没给棋盘的一方不画
 var _boards: Array[InventoryView] = []
+## STAR-READ-01：开战就给了护甲的那几条星轨（石座、负重前行）上的东西，一开场亮一下。[method play] 之前给
+var opening_stars: Array[int] = []
 var _overlays: Array[CooldownOverlay] = []
 var _board_slots: Array[Control] = []
 ## 棋盘在回放里的缩放。157 补充一（作者定：去掉文字播报、放大棋盘）：0.5 → 1.0，格子和战前准备一样 60 像素
@@ -773,6 +775,8 @@ func _apply(e: BattleEvent) -> void:
 	match e.name:
 		BattleEvent.BATTLE_START:
 			_sfx(&"battle.start")     # 206 补一：开场号角
+			for uid in opening_stars:
+				_overlays[0].flash(uid, StatMath.to_float(e.time), STAR_FLASH)
 		BattleEvent.RESOURCE_CHANGED, BattleEvent.RESOURCE_MAX:
 			if e.side >= 0 and e.side < _panels.size():
 				var key := String(e.get_name(&"key"))
@@ -1162,6 +1166,7 @@ func _build() -> void:
 		col.add_child(slot)
 		var board := InventoryView.new()
 		board.label_font = label_font
+		board.hides_stars = true
 		board.scale = Vector2.ONE * BOARD_SCALE
 		slot.add_child(board)
 		if bronze:
