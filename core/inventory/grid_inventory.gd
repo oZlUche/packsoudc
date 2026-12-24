@@ -668,7 +668,7 @@ func bags() -> Array:
 
 
 ## GARDENER-04：把一个空格子记到 [param bag_uid] 这只包名下（包在原地长了一格，形状由调用方改好）
-func cover(c: Vector2i, bag_uid: int) -> void:
+func cover_cell(c: Vector2i, bag_uid: int) -> void:
 	_bag_owner[_idx(c)] = bag_uid
 	touch()
 
