@@ -12,7 +12,7 @@
     {
       "label": "地该种。（垦户社声望 +{take_side_gain}，猎盟声望 −{take_side_lose}）",
       "labels": {
-        "en": "Land is for planting. (Growers Standing +{take_side_gain}, League Standing −{take_side_lose})"
+        "en": "Land is for planting. (Standing: Growers +{take_side_gain}, League −{take_side_lose})"
       },
       "outcomes": [
         {
@@ -25,7 +25,7 @@
     {
       "label": "给它们留着。（猎盟声望 +{take_side_gain}，垦户社声望 −{take_side_lose}）",
       "labels": {
-        "en": "Leave it to them. (League Standing +{take_side_gain}, Growers Standing −{take_side_lose})"
+        "en": "Leave it to them. (Standing: League +{take_side_gain}, Growers −{take_side_lose})"
       },
       "outcomes": [
         {

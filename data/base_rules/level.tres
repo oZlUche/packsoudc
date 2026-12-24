@@ -239,7 +239,7 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "每次走到一个地点后，可以从相邻的、去过的地点取回最多 3 件地面物品。升级成旧路识物后，不限距离和件数。",
-"role_text_en": "After walking to a place, take up to 3 ground items from neighbouring places you've visited. Its upgrade, Familiar Roads, lifts both limits."
+"role_text_en": "After walking to a place, take up to 3 ground items from neighboring places you've visited. Its upgrade, Familiar Roads, lifts both limits."
 },
 "card_brutus_home": {
 "character": "brutus",
@@ -1161,7 +1161,7 @@ cards = {
 "max": 0,
 "qual": false,
 "role_text": "需要守纪。范围里的每面盾，每挨着一面同样在范围里的盾，自身格挡 +10%，每选一次再加 10%。同一面只算一次。",
-"role_text_en": "Needs Discipline. Each shield in range gains +10% block for every other shield in range it touches, 10% more per pick. Each neighbour counts once."
+"role_text_en": "Needs Discipline. Each shield in range gains +10% block for every other shield in range it touches, 10% more per pick. Each neighbor counts once."
 },
 "card_mechanist_amplify": {
 "after": "card_mechanist_train",

@@ -26,6 +26,13 @@ static func attach(b: Button, on: bool, side: float, art: String, tip: String, n
 		if b.icon != null:
 			x = b.size.x - side - 10.0
 		m.position = Vector2(x, (b.size.y - side) * 0.5)
+		if b.icon != null:
+			var sep := float(b.get_theme_constant("h_separation"))
+			var box := b.get_theme_stylebox("normal")
+			var left := (box.get_margin(SIDE_LEFT) if box != null else 0.0) + b.icon.get_width() + sep
+			var text_end := (left + b.size.x - (box.get_margin(SIDE_RIGHT) if box != null else 0.0) + tw) * 0.5
+			if text_end > x:     # LANG-HOUR-01：英文「Commissions」满一整条键，图放在字后面会盖住末尾的字母，挪到右下角
+				m.position = b.size - Vector2(side, side) * 0.7
 		m.size = Vector2(side, side)
 	var hook := StringName("ready_mark_hooked_" + node_name)
 	if not b.has_meta(hook):

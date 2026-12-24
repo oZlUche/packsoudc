@@ -653,7 +653,7 @@ func hover_tick(delta: float, mouse: Vector2) -> void:
 static func ribbon_text(p_level: LevelModule, cid: StringName) -> String:
 	var r := p_level.rules()
 	if r.card(cid).has("character"):
-		return UiText.pick({"zh":"专属质变" if r.is_qual(cid) else "角色专属", "en":"Mutation" if r.is_qual(cid) else "Character"})
+		return UiText.pick({"zh":"专属质变" if r.is_qual(cid) else "角色专属", "en":"Transformation" if r.is_qual(cid) else "Character"})
 	if r.is_qual(cid):
 		return UiText.t("level.kind_qual")
 	var g := r.god_of(cid)
