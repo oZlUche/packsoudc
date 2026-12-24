@@ -308,6 +308,15 @@ func _make_pawn() -> Control:
 	return box
 
 
+func first_things() -> Array:
+	var out: Array = []
+	if _odd != null:
+		out.append([StringName("odd_shop_" + String(_session.odd)), FirstMetNote.rect_of.bind(_inv.board_view if _session.odd == OddShop.SLAB else _view)])
+	if _pawn_view != null:
+		out.append([CodexMet.PAWN, FirstMetNote.rect_of.bind(_pawn_view)])
+	return out
+
+
 func pawn_view() -> InventoryView:
 	return _pawn_view
 

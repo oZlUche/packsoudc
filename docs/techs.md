@@ -25,14 +25,18 @@
 | staffcraft | 法杖工艺 | Staffcraft | 机制 | 2 | 0 | 1 | smithy |  | 学会打造法杖。等级越高，能打造的法杖越好。 | Learn to craft staves. Higher levels unlock better staves. | tech_recipes | {"tech": "staffcraft"} |  |  |
 | shop_refresh | 换货 | Restock | 机制 | 1 | 0 | 1 | bargain |  | 每家商店都可以付费换一次货。 | Pay to restock each shop once per run. | tech_run_buff | {"effect": "shop_refresh"} | 每家商店可付钱换货 {shop_refresh_times} 次 |  |
 | level_remove | 禁用 | Ban | 机制 | 3 | 0 | 0 |  |  | 升级选牌时可禁用一张牌，本局不再出现。有其他牌可选时会立即补位。禁用后仍可照常选牌。 | Ban a card for the rest of the run when you level up. Another takes its place if available. You still get to pick a card. | tech_run_buff | {"effect": "level_removals"} | 升级选牌可禁用 {level_removals_times} 次 | {"hold": {"effect":"tech_run_buff","en":"Hold","from":2.0,"levels":{"2":{"times":3.0}},"name":"暂缓","params":{"effect":"level_defers"},"template":"升级选牌可暂缓 {level_defers_times} 次"}} |
-| bag_fold | 折角背架 | Folding Pack Frame | 机制 | 3 | 0 | 1 |  | hauling: 2；turn_bag | 整理背包时，能把普通矩形包的角格挪到外边，给奇形的东西让位。格数不变，随时能折回来。 | While arranging your pack, move corner cells of a plain rectangular bag to its outside to fit odd shapes. The bag keeps its size, and you can unfold it any time. | tech_bag_fold |  |  |  |
-| bag_ballast | 配重扣 | Counterweight Buckles | 机制 | 3 | 0 | 2 |  | hauling: 2 | 普通矩形包里两件普通材料贴着相对的两边时，合起来减重。 | Two ordinary materials against opposite edges of a plain rectangular bag weigh less together. | tech_bag_tune | {"kind": "ballast"} |  |  |
+| bag_fold | 折角背架 | Folding Pack Frame | 机制 | 3 | 0 | 2 |  | hauling: 2；turn_bag | 整理背包时，能把普通矩形包的角格挪到外边，给奇形的东西让位。格数不变，随时能折回来。 | While arranging your pack, move corner cells of a plain rectangular bag to its outside to fit odd shapes. The bag keeps its size, and you can unfold it any time. | tech_bag_fold |  |  |  |
+| bag_ballast | 配重扣 | Counterweight Buckles | 机制 | 3 | 0 | 3 |  | hauling: 2 | 普通矩形包里两件普通材料贴着相对的两边时，合起来减重。 | Two ordinary materials against opposite edges of a plain rectangular bag weigh less together. | tech_bag_tune | {"kind": "ballast"} |  |  |
 | bag_lining | 转向衬板 | Turning Liner | 机制 | 2 | 0 | 2 | smithy |  | 给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。 | Fit a liner under one item in a bag to turn its arrows without turning the item. | tech_bag_tune | {"kind": "lining"} |  |  |
 | pattern_lab | 拆样制模 | Pattern Workshop | 机制 | 2 | 0 | 3 | smithy | smithy: 2 | 给一张配方把料先留出来；缺一份普通辅料时，还能拿两份差不多的抵上。 | Set aside materials for a recipe, and stand in for a missing common material with two similar ones. | tech_rule | {"rule": "pattern_lab"} |  |  |
 | waymark | 路标拓印 | Waymark Rubbings | 机制 | 0 | 0 | 1 | scouting |  | 在岔路上留个标记，回来时就知道离开以后哪里变了。 | Leave a mark at a fork and learn what changed when you return. | tech_rule | {"rule": "waymark"} |  |  |
-| bag_strap | 穿带工艺 | Strapwork | 机制 | 3 | 0 | 3 |  | warehouse: 2 | 一件东西跨在两只包上时，能指定算进其中一只，吃它的加成。 | An item lying across two bags can count as inside one of them and gain its bonuses. | tech_bag_tune | {"kind": "strap"} |  |  |
+| bag_strap | 穿带工艺 | Strapwork | 机制 | 3 | 0 | 4 |  | warehouse: 2 | 一件东西跨在两只包上时，能指定算进其中一只，吃它的加成。 | An item lying across two bags can count as inside one of them and gain its bonuses. | tech_bag_tune | {"kind": "strap"} |  |  |
 | stagger | 错峰装填 | Staggered Start | 机制 | 1 | 0 | 1 | shop_refresh |  | 让几件兵器的第一下错开，免得挤在同一刻抢耐力。 | Space out opening strikes so your weapons don't drain stamina all at once. | tech_rule | {"rule": "stagger"} |  |  |
-| board_stack | 叠放工艺 | Overlap Packing | 机制 | 3 | 0 | 4 |  | board_cols\|board_rows: 1 | 同一只普通包里的两件东西能共用格子。压在上面的照常，垫在下面的按露出来的格数打折。 | Two items in one plain bag can share cells. The one on top works in full; the one below works by the share of its cells left showing. | tech_board_stack |  |  |  |
+| board_stack | 叠放工艺 | Overlap Packing | 机制 | 3 | 0 | 5 |  | board_cols\|board_rows: 1 | 同一只普通包里的两件东西能共用格子。压在上面的照常，垫在下面的按露出来的格数打折。 | Two items in one plain bag can share cells. The one on top works in full; the one below works by the share of its cells left showing. | tech_board_stack |  |  |  |
+| false_bottom | 夹层 | False Bottom | 机制 | 0 | 0 | 5 |  | warehouse: 2 | 给一只包藏一行夹层，撤离失败时里面的东西也带得回来，这一趟那只包的加成全都不生效。 | Hide a false bottom in one bag. What's inside comes home even if you don't, but the bag loses its bonuses for the run. | tech_rule | {"rule": "false_bottom"} |  |  |
+| rehearsal | 预演 | Rehearsal | 机制 | 0 | 0 | 2 | scouting |  | 遇到看得见敌情的对手，能用现在的摆法先算一遍。 | When you have intel on a foe, work out how a fight with your current layout would go. | tech_rule | {"rule": "rehearsal"} |  |  |
+| quick_release | 活结 | Slipknot | 机制 | 3 | 0 | 0 | level_remove |  | 战斗开始前能把一件东西放在地上，打完原样回到原来的格子。 | Set an item on the ground before a fight. It goes back to its exact spot afterward. | tech_rule | {"rule": "quick_release"} |  |  |
+| spare_handles | 换柄 | Spare Handles | 机制 | 2 | 0 | 4 | smithy | smithy: 2 | 局内休息点能把一件长条形的武器折短一格，下次休息能装回去。 | Shorten a long weapon by one cell at a rest stop, and refit it at the next. | tech_rule | {"rule": "spare_handles"} |  |  |
 
 ## 等级
 
@@ -102,3 +106,11 @@
 | board_stack | 2 | 0 | 2 |  |  |
 | board_stack | 3 | 0 | 3 |  |  |
 | board_stack | 4 | 0 | 4 |  |  |
+| false_bottom | 1 | 0 | 1 |  |  |
+| false_bottom | 2 | 0 | 2 |  |  |
+| rehearsal | 1 | 0 | 1 |  |  |
+| rehearsal | 2 | 0 | 2 |  |  |
+| quick_release | 1 | 0 | 1 |  |  |
+| quick_release | 2 | 0 | 2 |  |  |
+| spare_handles | 1 | 0 | 1 |  |  |
+| spare_handles | 2 | 0 | 2 |  |  |

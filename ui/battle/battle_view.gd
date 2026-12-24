@@ -182,6 +182,7 @@ func play(result: BattleResult, names: Array = []) -> void:
 		for uid in raw:
 			secs[uid] = StatMath.to_float(int(raw[uid]))
 		_overlays[i].reset(secs)
+		_overlays[i].missing_from = MissingHour.seen_in(result.log) if i == 1 else -1     # HOUR-BOSS-03
 		_overlays[i].now = 0.0
 	_line_next = 0
 	if _ticker != null:
@@ -885,6 +886,14 @@ func _apply(e: BattleEvent) -> void:
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
 				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
+				if e.payload.has("gap"):     # HOUR-BOSS-03：到点的等这一段过完
+					for i in _overlays.size():
+						var late: Dictionary = e.payload["late"][i]
+						for uid in late:
+							_overlays[i].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(int(late[uid])))
+				if e.payload.has("listed") and e.side >= 0 and e.side < _overlays.size():     # RUINS-BOSS-03
+					_overlays[e.side].listed[e.get_int(&"round")] = e.payload["listed"]
+					_overlays[e.side].queue_redraw()
 				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
 					var lit: Array = e.payload["lamp"]
 					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))

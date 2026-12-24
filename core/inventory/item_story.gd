@@ -23,6 +23,7 @@ const ARMOR := "armor"
 const EXTRACTED := "extracted"
 const ENTRUSTED := "entrusted"
 const SACRIFICED := "sacrificed"
+const TUCKED := "tucked"     # TECH-NEW-01：夹层带回来的
 const BACK: Array[String] = [EXTRACTED, ENTRUSTED, SACRIFICED]
 
 

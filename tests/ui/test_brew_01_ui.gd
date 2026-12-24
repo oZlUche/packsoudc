@@ -27,7 +27,9 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	var brew = panel.brew
 	var b := flow.meta.canteen.barrel
 	t.check(not brew.visible and panel._pot_box.visible, "先看见锅")
+	game.base().close_guide()
 	panel._brew_btn.pressed.emit()
+	t.not_null(game.base().find_child("FirstMetNote", true, false), "HINT-01：头一回换到酿桶，旁边说一句")
 	t.check(brew.visible and not panel._pot_box.visible and not panel._side.visible and panel.store_view.is_visible_in_tree(), "换到酿桶，食材仓库还在")
 	t.check(brew._go.disabled and brew._book.get_child_count() == 8, "空桶封不上；八条都只有提示")
 	t.check(brew._book.get_child(5) is Label and (brew._book.get_child(5) as Label).text.contains(UiText.t("brew.hint_frost_cider")), "四角都很冷")

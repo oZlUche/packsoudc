@@ -1,0 +1,33 @@
+{
+  "id": "candle_keeper",
+  "display_name": "秉烛的",
+  "display_names": {
+    "en": "Candle Keeper"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 210,
+    "block": 2
+  },
+  "signature": [
+    "candle_snuffer"
+  ],
+  "item_tags": [
+    "burst"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    4
+  ],
+  "bagless": true,
+  "signature_only": true,
+  "trick": "candle_guard"
+}

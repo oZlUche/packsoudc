@@ -17,6 +17,7 @@ static func frame_rewards(t: TestCase, root: Window) -> void:
 
 static func _trip(t: TestCase, game, chapter: StringName, value: int) -> void:
 	var f: GameFlow = game.flow
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(f.enemies)     # RUINS-BOSS-03：看的是守卫和导师那套核心奖励
 	f.meta.core_clears.append(chapter)
 	var s = game.base()
 	for i in s._chapters.size():

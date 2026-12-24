@@ -1,0 +1,50 @@
+{
+  "id": "event_ruins_mirror_hall",
+  "title": "走廊尽头",
+  "titles": {
+    "en": "The End of the Hall"
+  },
+  "text": "走廊两边都是镜子。你走一步，里面的人也走一步，只有最后一个慢了半拍。",
+  "texts": {
+    "en": "Mirrors line both sides of the hall. When you take a step, so do the people in the glass. Only the last one is half a beat late."
+  },
+  "options": [
+    {
+      "label": "「跟着慢的那个走。」（直接到相邻的一个没去过的点）",
+      "labels": {
+        "en": "\"Follow the slow one.\" (To an adjacent unvisited point)"
+      },
+      "outcomes": [
+        {
+          "type": "teleport",
+          "max_steps": 1,
+          "action_cost": 0
+        }
+      ]
+    },
+    {
+      "label": "「把镜子转过去。」（{item:silver_ingot} ×{give_item_count}）",
+      "labels": {
+        "en": "\"Turn the mirror around.\" ({item:silver_ingot} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "silver_ingot"
+        }
+      ]
+    },
+    {
+      "label": "「对他点点头。」（战败以前，生命头一次低于 {old_low}% 时回 {old_heal} 点）",
+      "labels": {
+        "en": "\"Nod to him.\" (Once, below {old_low}% HP: heal {old_heal}; lost on defeat)"
+      },
+      "outcomes": [
+        {
+          "type": "grant_map_buff",
+          "buff": "mirror_nod"
+        }
+      ]
+    }
+  ]
+}
