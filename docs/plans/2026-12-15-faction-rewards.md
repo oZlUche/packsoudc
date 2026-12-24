@@ -6,23 +6,16 @@
 > |---|---|---|---|---|
 > | [NOTE-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#note-01) | 第三节左列，已登场六方各一条 | fix-02 | `collab/note-01-r1` | 已入 main #3051 |
 > | [NOTE-02](../collaboration/推进/发布/2026-12-23-内容第十九批.md#note-02) | 第三节右列前六行 | fix-06 | `collab/note-02-r1` | 已指定，待开工 |
-> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已交，待合入（claude-4，2026-12-24） |
-> | [NOTE-02](../collaboration/推进/发布/2026-12-23-内容第十九批.md#note-02) | 第三节右列前六行 | fix-06 | `collab/note-02-r1` | 已交付，等合并 |
-> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
-> | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 使团的 75、100 和两种纸条 | claude-1 | `collab/envoy-02-r1` | 已指定，待开工 |
-> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
-> | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 使团的 75、100 和两种纸条 | claude-1 | `collab/envoy-02-r1` | 已交，待合入（claude-1，2026-12-24） |
-> | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 使团的 75、100 和两种纸条 | claude-1 | `collab/envoy-02-r1` | 已交 #3207 |
+> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已入 main #3204 |
+> | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 使团的 75、100 和两种纸条 | claude-1 | `collab/envoy-02-r1` | 已入 main #3207 |
 > | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已入 main #3155 |
 > | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已入 main #3144 |
 > | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 已入 main #3136 |
 > | [FACTION-04](../collaboration/推进/发布/2026-12-23-内容第十五批.md#faction-04) | 地图协会、灰灯互助会的 50、75、100 | claude-1 | `collab/faction-04-r1` | 已入 main #3153 |
 > | [GIFT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#gift-01) | 第二节回礼表 | fix-05 | `collab/gift-01-r1` | 已入 main #3154 |
 > | [FACTION-05](../collaboration/推进/发布/2026-12-23-内容第十六批.md#faction-05) | 分段回收、对照试验、静思、复诵 | fix-01 | `collab/faction-05-r1` | 已入 main #3169 |
-> | [GUILD-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#guild-01) | 猎盟的追迹者、辨迹 | claude-4 | `collab/guild-01-r1` | 已交，待合入（claude-4，2026-12-23） |
-> | [ENVOY-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#envoy-01) | 使团的行商执照、沿途报价 | claude-1 | `collab/envoy-01-r1` | 已交，待合入（claude-1，2026-12-23） |
 > | [GUILD-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#guild-01) | 猎盟的追迹者、辨迹 | claude-4 | `collab/guild-01-r1` | 已入 main #3191 |
-> | [ENVOY-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#envoy-01) | 使团的行商执照、沿途报价 | claude-1 | `collab/envoy-01-r1` | 已交 #3194 |
+> | [ENVOY-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#envoy-01) | 使团的行商执照、沿途报价 | claude-1 | `collab/envoy-01-r1` | 已入 main #3194 |
 >
 > 未接：第一节里的双页经册。巡礼记归[陈列室](2026-12-23-gallery.md)。
 
