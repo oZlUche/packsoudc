@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_xmi3o"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_u0ay0"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_ngsei"]
+
+[sub_resource type="Resource" id="Resource_wweoy"]
+script = ExtResource("2_u0ay0")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_ngsei")
+id = &"missing_hour"
+display_name = "少掉的一小时"
+display_names = {
+"en": "The Missing Hour"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1.143,
+"max_hp": 360
+}
+signature = Array[StringName]([&"handless_dial"])
+item_tags = Array[StringName]([&"clockwork"])
+loadout = SubResource("Resource_wweoy")
+board = Vector2i(5, 4)
+species = &"construct"
+bagless = true
+immune_buffs = Array[StringName]([&"fungal_blood", &"scorched_blood"])
+loot_filler = Array[StringName]([&"brass_gear"])
+loot_chance = {
+"spare_hour": 0.5
+}
+signature_only = true
+trick = &"missing_hour"

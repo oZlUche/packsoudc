@@ -85,6 +85,8 @@ var sacrifice_items: Array[ItemInstance] = []
 var homed_items: Array[ItemInstance] = []
 ## P06-2：战败时消耗掉的那只牺牲匣的定义 id（没有 &""）；空匣也消耗
 var box_used: StringName = &""
+## TECH-NEW-01：[member sacrifice_items] 里有几件是夹层带回来的（不是牺牲匣）
+var tucked := 0
 ## P06-3 r2：这一局没保住的实物（destinations 里 target 为 lost 的，按结算顺序）；[P06MapParcels] 再分入包 / 不可保留 / 暂缓
 var lost_items: Array[ItemInstance] = []
 ## P06-3 r2：这次包裹怎么变（[method P06MapParcels.plan]）；不参与为空
@@ -240,6 +242,10 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	var boxed := {}
 	for uid in P06Protection.boxed(state.board):
 		boxed[uid] = true
+	var hidden := {}
+	if not extracted:
+		for inst in FalseBottom.inside(state.board):     # TECH-NEW-01：夹层里的，没撤离成也带得回来
+			hidden[inst.uid] = true
 	var all_home := extracted and r.reason == SideAreaDef.HOME     # AREA-01：灯灭了，放在地上的也一起回营地
 	for inst: ItemInstance in actual:
 		if inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
@@ -255,10 +261,15 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 			target = "carried"
 		elif boxed.has(inst.uid) and MetaState.keeps(inst.def):
 			target = "sacrificed"     # P06-2：战败时完整在生效的匣里
+		elif hidden.has(inst.uid) and MetaState.keeps(inst.def):
+			target = "sacrificed"
 		elif box != null and inst == box:
 			target = "box_used"     # P06-2：匣子消耗（空匣也一样）
 		var record: Dictionary = state.item_sources.get(str(inst.uid), {"source": "found"}).duplicate(true)
 		record["target"] = target
+		if hidden.has(inst.uid) and target == "sacrificed" and not boxed.has(inst.uid):
+			record["by"] = FalseBottom.KEY
+			r.tucked += 1
 		r.destinations[inst.uid] = record
 	for inst: ItemInstance in actual:
 		match String(r.destinations.get(inst.uid, {}).get("target", "")):

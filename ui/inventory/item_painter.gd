@@ -114,10 +114,14 @@ static func art_of(def: ItemDef, cell_px: float = ART_CELL, variant: StringName 
 	if Relics.is_piece(def):
 		return RelicArt.of(def.id)
 	var id := art_id_of(def)
+	if def != null and def.id == SpareHandle.ITEM and id == &"":
+		return _stick_art()     # TECH-NEW-01：还没有图，先画一根
 	if def == null or def.shape == null or id == &"":
 		return null
 	var file := variant_file(def, variant)
 	var path := ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png"
+	if def.has_meta(SpareHandle.META):
+		return _handled_art(def, path)     # TECH-NEW-01
 	return _folded_art(def, path) if def.has_meta(BagFold.META) else _cached(path)
 
 
@@ -135,6 +139,51 @@ static func _flipped_art(def: ItemDef, cell_px: float, variant: StringName) -> T
 		img.flip_x()
 		_art[key] = ImageTexture.create_from_image(img)
 	return _art[key]
+
+
+## TECH-NEW-01：折短的去掉柄那头一格，装了柄的在后面接一根木柄
+static func _handled_art(def: ItemDef, path: String) -> Texture2D:
+	var key := "%s|handle%d" % [path, def.shape.cell_count()]
+	if not _art.has(key):
+		var tex := _cached(path)
+		var src := tex.get_image() if tex != null else null
+		if src != null:
+			if src.is_compressed():
+				src.decompress()
+			src.convert(Image.FORMAT_RGBA8)
+			var was := SpareHandle.plain(def).shape.size_rotated(0)
+			var now := def.shape.size_rotated(0)
+			@warning_ignore("integer_division")
+			var px := src.get_width() / was.x
+			var img := Image.create_empty(now.x * px, now.y * px, false, Image.FORMAT_RGBA8)
+			img.blit_rect(src, Rect2i(Vector2i.ZERO, now * px), Vector2i.ZERO)
+			if now > was:
+				_paint_stick(img, Rect2i((now - Vector2i.ONE) * px, Vector2i(px, px)), now.x > was.x, true)
+			tex = ImageTexture.create_from_image(img)
+		_art[key] = tex
+	return _art[key]
+
+
+## 单独一截柄（还没有图时现画一根）
+static func _stick_art() -> Texture2D:
+	if not _art.has("spare_handle|stick"):
+		var img := Image.create_empty(96, 96, false, Image.FORMAT_RGBA8)
+		_paint_stick(img, Rect2i(0, 0, 96, 96), false, false)
+		_art["spare_handle|stick"] = ImageTexture.create_from_image(img)
+	return _art["spare_handle|stick"]
+
+
+## 在 [param cell] 这一格里画一根木柄：描边、柄身、两道箍；[param joined] = 靠武器那头顶到格边
+static func _paint_stick(img: Image, cell: Rect2i, flat: bool, joined: bool) -> void:
+	var u := float(cell.size.x) / 48.0
+	var from := -3.0 if joined else 5.0
+	for bar: Array in [[from, 43.0, 6.0, Color("2e2219")], [from + 2.0, 41.0, 4.0, Color("8a5a34")], [from + 2.0, 41.0, 1.0, Color("a87446")], [30.0, 32.0, 4.0, Color("2e2219")], [36.0, 38.0, 4.0, Color("2e2219")]]:
+		var at := Vector2(float(bar[0]), 24.0 - float(bar[2]))
+		var size := Vector2(float(bar[1]) - at.x, float(bar[2]) * 2.0)
+		if not flat:
+			at = Vector2(at.y, at.x)
+			size = Vector2(size.y, size.x)
+		img.fill_rect(Rect2i(cell.position + Vector2i(at * u), Vector2i(size * u)), bar[3])
 
 
 ## TECH-FOLD-01：折过角的包 —— 从原图去掉挪走的角，在新位置缝上一块（一种折法拼一次，之后查表）

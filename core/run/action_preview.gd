@@ -92,6 +92,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 		debt.assign(bell.parts)
 	var cold := {}
 	var cold_cost := 0
+	var socks := OldMapEvents.sock_steps(run)
 	var cover := run.vitality.cover if run.vitality != null else 0     # TECH-TREE-02：余粮先抵
 	total += wait_cost
 	for i in path.size():
@@ -134,9 +135,12 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				bands += 1
 				next_at += maxi(1, field.mechanic.interval_actions)
 			stops.append(to)
+			var up: bool = wait_cost == 0 and OldMapEvents.row_of(run.map, to) > OldMapEvents.row_of(run.map, travel.current_id if i == 0 else path[i - 1])
+			var dry := up and socks > 0     # EVENT-MORE-03：借来的袜子
+			socks -= int(up)
 			for id in stops:
 				var node := run.map.get_node(id)
-				if node == null or bands < 0 or node.erosion_band > bands:
+				if node == null or bands < 0 or node.erosion_band > bands or dry:
 					continue
 				var hit := _erosion_at(run, field, bands - node.erosion_band, bands >= field.max_band, balance, vit_left)
 				var saved := mini(cover, int(hit[VITALITY]))

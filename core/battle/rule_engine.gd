@@ -146,7 +146,8 @@ static func _settle(
 		return false
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
 	var tracked := owner.role != null and owner.role.tracks(rc)     # 478
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or tracked else {}
+	var starred := owner.stars != null and owner.stars.counts(rc)     # STAR-LINES-01
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or tracked or starred else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	var stamina_paid := 0
@@ -160,6 +161,8 @@ static func _settle(
 
 	if tracked:
 		owner.role.launching(rc, stamina_paid)
+	if starred:
+		owner.stars.launching(rc, stamina_paid)
 
 	# 物品出手。连带触发靠监听这条事件，不需要任何特例。
 	# 108：**听自己出手的规则不算再出手一次** —— 附加规则（毒箭挂给弓的、日神附魔）以宿主身份跑、听的就是宿主的出手；
@@ -187,6 +190,8 @@ static func _settle(
 		_echo(ctx, owner, rc, rule.effects)
 	if tracked:
 		owner.role.launched(rc)
+	if starred:
+		owner.stars.launched(rc)
 	_again(ctx, owner, rt, rc)
 	return true
 

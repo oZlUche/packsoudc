@@ -28,6 +28,8 @@ var drive_mult := 1.0
 var clasp_mult := 1.0
 ## HULK-BOSS-03 泡过水的谱子：这一下耐力不够，减半付、减半打（[method RuleBreakers.thins]）
 var thin := false
+## STAR-LINES-01：星轨【接力】追加的这一下，道具自己的伤害 ×几
+var main_mult := 1.0
 var call_done: bool = false
 ## WEAPON-01：这一次的伤害打中了没有。写在伤害后面的效果据此决定跟不跟
 var landed := false
@@ -66,7 +68,14 @@ func item_stat(key: StringName, fallback: int = 0) -> int:
 		value = roundi(value * RuleBreakers.THIN_PCT / 100.0)
 	if clasp_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
 		return roundi(value * clasp_mult)
+	if main_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * main_mult)
 	return value
+
+
+## RUINS-BOSS-03：这条规则给出的 [param value]（定点）按来源道具被压低几成；邻居挂过来的规则认给它的那件
+func dull(value: int) -> int:
+	return owner.dull(runtime.giver if runtime.giver != 0 else runtime.source_uid, value)
 
 
 ## 117：取随机数并记进内部日志（[method BattleContext.roll]）。战斗里的掷骰都走它

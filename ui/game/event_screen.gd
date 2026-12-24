@@ -506,6 +506,8 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## 090：Esc —— 开着背包就关背包；结果页就「继续」；等着选的事件不接（必须选）
 func escape() -> bool:
+	if _close_book():
+		return true
 	if _escape_shade != null:
 		close_escape_bag()
 		return true
