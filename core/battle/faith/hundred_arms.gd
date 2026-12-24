@@ -207,7 +207,7 @@ func _hit(ctx: RuleContext, st: Dictionary, foe: CombatantRuntime, i: int, hit: 
 	var crit := DealDamage.roll_crit(ctx)
 	if crit and not me.crit_plain:
 		raw = StatMath.mul(raw, maxi(0, ctx.item_stat(BattleStats.CRIT_DAMAGE, BattleStats.default_base(BattleStats.CRIT_DAMAGE))))
-	raw = preload("res://core/battle/guide_battle.gd").damage(me, raw)
+	raw = DamageAmp.swing(me, raw)
 	var p := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, me.side, 0, DamagePacket.Route.ATTACK)
 	p.crit = crit
 	p.ignore_block_flat = StatMath.from_float(float(hit["cut"]))

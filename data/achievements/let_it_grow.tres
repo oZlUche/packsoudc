@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_q6x7d"]
+
+[resource]
+script = ExtResource("1_q6x7d")
+id = &"let_it_grow"
+display_name = "由它长"
+display_names = {
+"en": "Let It Grow"
+}
+description = "在缠根林海从头到尾没拔过根须，成功撤离。"
+descriptions = {
+"en": "Extract from the Tangled Wood without ever pulling a root."
+}
+order = 19
+kind = &"feat"
+target = &"roots_kept"

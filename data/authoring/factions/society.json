@@ -43,6 +43,12 @@
       "value": "society_alchemy"
     },
     {
+      "id": "array_bench",
+      "rep": 50,
+      "kind": "open",
+      "effect": "array_bench"
+    },
+    {
       "id": "alchemy_loss_75",
       "rep": 75,
       "kind": "boost",

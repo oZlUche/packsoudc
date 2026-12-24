@@ -18,10 +18,10 @@ static func run_order(t: TestCase) -> void:
 	t.begin("燃命、破釜沉舟、咬牙坚持、余烬顺序")
 	var spec := Fury._make_spec(300)
 	spec.baseline.set_base(BattleStats.REGEN_STAMINA, 8 * StatMath.ONE)
-	spec.brutus_grit = 2
-	spec.brutus_burn = true
-	spec.brutus_last = true
-	spec.brutus_ember = 2
+	BrutusBattle.of(spec).grit = 2
+	BrutusBattle.of(spec).burn = true
+	BrutusBattle.of(spec).last = true
+	BrutusBattle.of(spec).ember = 2
 	var actor := Fury._make_actor(spec, 0, 1)
 	var foe := Fury._make_actor(Fury._make_spec(300), 0, 0)
 	var ctx := BattleContext.create(foe, actor, RandomNumberGenerator.new())
@@ -30,4 +30,4 @@ static func run_order(t: TestCase) -> void:
 	t.eq(actor.resources.current(BattleStats.RES_HP), 150 * StatMath.ONE, "120后补30")
 	t.eq(actor.stat(BattleStats.REGEN_STAMINA), StatMath.from_float(8.8), "回耐8.8")
 	t.eq(actor.resources.current(BattleStats.RES_ARMOR), 33 * StatMath.ONE, "余烬按330")
-	t.eq(actor.brutus_last_factor, StatMath.from_float(1.3), "破釜按120/300")
+	t.eq(BrutusBattle.of(actor).last_amp.bonus, StatMath.from_float(0.3), "破釜按120/300")

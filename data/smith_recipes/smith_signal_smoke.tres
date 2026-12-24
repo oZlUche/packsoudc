@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_tewxm"]
+
+[resource]
+script = ExtResource("1_tewxm")
+id = &"smith_signal_smoke"
+output = &"signal_smoke"
+material_slots = Array[Dictionary]([{
+"count": 1,
+"material": "wood"
+}, {
+"count": 1,
+"material": "cloth"
+}])
+funds = 25
+group = "trinket"

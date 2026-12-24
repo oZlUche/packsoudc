@@ -104,6 +104,8 @@ var service_options: Callable = Callable()
 var picker: Callable = Callable()
 ## EXTRACT-01：这家店开张时会不会有信号烟
 var smoke_slot := false
+## TRADE-01：行商的行情（[MerchantMarket]）；null = 没有，一律照平常价收
+var market: MerchantMarket = null
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -240,6 +242,8 @@ func refuse_reason(inst: ItemInstance) -> String:
 		return UiText.t(ItemActions.no_sale(inst.def))
 	if P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不卖
 		return P07ExpeditionBags.refuse(inst)
+	if FungusBag.is_host(inst):     # GARDENER-04：被寄生的包撤离后才复原，这一趟不卖
+		return UiText.t("fungus.no_sale")
 	if inst.is_issued():     # QA-Entrust-Gift：本局配发的也不
 		return UiText.t("act.issued")
 	if inst.def.id == &"scrap_launcher" or inst.is_locked_by_player() or inst.is_pinned():
@@ -262,12 +266,32 @@ func sync() -> void:
 		if not board.has_item(uid):
 			var home := _find_home(uid)
 			taken[uid] = int(resale.get(uid, goods_price(home) if home != null else price_of(_owned[uid][2])))
-	for inst in board.items():
-		var it := inst as ItemInstance
-		if not _owned.has(it.uid):
-			given[it.uid] = sell_price_of(it.def, it)
+	for it in _offered():
+		given[it.uid] = sell_price_of(it.def, it)
+	if market != null:
+		given = market.quote(_offered())
 	settle()
 	table_changed.emit()
+
+
+## 你放上他棋盘的东西
+func _offered() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for v in board.items():
+		if not _owned.has((v as ItemInstance).uid):
+			out.append(v as ItemInstance)
+	return out
+
+
+## 这件再放上桌，右盘重多少（没有行情 = 平常的收购价）
+func offer_price_of(inst: ItemInstance) -> int:
+	if market == null or board.has_item(inst.uid):
+		return int(given.get(inst.uid, sell_price_of(inst.def, inst)))
+	var all := market.quote(_offered() + ([inst] as Array[ItemInstance]))
+	var n := 0
+	for uid in all:
+		n += int(all[uid])
+	return n - goods_right()
 
 
 ## 457：自动补差价 —— 你拿的货重：你的钱放上右盘（钱袋不够就全放上）；你给的东西重：商人的钱放上左盘（同理）；另一方始终是 0。
@@ -393,6 +417,8 @@ func deal() -> bool:
 	purse += paid - change
 	if change > 0:
 		wallet.earn(change, &"shop_sell")
+	if market != null:
+		market.settle(taken.keys().map(func(uid: int) -> ItemInstance: return _find_home(uid)), _offered())
 	var got: Array = []
 	var gave: Array = []
 	for uid in taken:
@@ -477,6 +503,25 @@ func _to_player(inst: ItemInstance) -> void:
 	if home_board == null or not home_board.try_add(inst, true):
 		if home_ground != null:
 			home_ground.admit(inst)
+
+
+## ENVOY-02 代订：把一件现货从货架上取下来留着，定金 [param paid] 进商人的钱袋。桌上得是空的；做不成返回 null
+func set_aside(uid: int, paid: int) -> ItemInstance:
+	if not active or not table_empty() or not board.has_item(uid) or not _owned.has(uid):
+		return null
+	var inst := board.remove(uid)
+	purse += paid
+	_commit_owned()
+	_persist()
+	table_changed.emit()
+	return inst
+
+
+## 补的余款进这家的钱袋
+func receive(paid: int) -> void:
+	purse += paid
+	_persist()
+	table_changed.emit()
 
 
 func leave() -> void:
