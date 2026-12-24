@@ -897,6 +897,9 @@ func _refresh() -> void:
 	var bv: Variant = _inv.get("board_view") if _inv != null and flow.run != null else null
 	if bv is InventoryView:
 		(bv as InventoryView).doom_uid = EarthHeavenPerk.jade_uid(flow.run)     # 玉石俱焚：这一场会消耗哪件，拖动跟着变
+	if bv is InventoryView:
+		var food := Cursed.meal(flow.run.board)     # CURSE-01：饿匣子打完这一场吃哪件
+		(bv as InventoryView).meal_uid = food.uid if food != null else -1
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	var snared := snare_uid(flow.run, spec, player_spec)
 	if bv is InventoryView:

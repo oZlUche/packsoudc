@@ -156,6 +156,8 @@ var field_rest_used := false
 var ballast_spent := false
 ## GLOVE-01：这一图靴子用过几次（[BootsRun]）：{"felt": 毡靴少付过几次, "soft": 软底鞋走过去了}
 var boots: Dictionary = {}
+## CURSE-01：六件有毛病的东西这一局的账（[CursedRun]）
+var cursed: Dictionary = {}
 ## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
 var hourglass_station_invalid_save := false
 var station_destination := false
@@ -1549,6 +1551,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
 	if boot_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
+	CursedRun.sync_heart(self)     # CURSE-01
+	CursedRun.feed_weapons(self, input)
 	if int(fair.get("sugar", 0)) > 0:     # FAIR-01：卖糖的
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(CampFair.SUGAR_STAMINA)))
 	var warmth := GateCallers.warmth(self)     # GATE-01：唱曲的住了一晚
@@ -1605,6 +1609,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 		SkillHundredPerk.graft(self, spec)     # SKILL-HUNDRED-01【百器成招】：包里的东西轮流出招
 	ItemChangeRun.read_books(self, spec)     # TRANSFORM-01
+	CursedRun.finish(self, spec)     # CURSE-01
 	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
 	RoleRun.of(self).compile(self, spec)     # 478
 	star_core.put_lines(self, spec)     # STAR-LINES-01
@@ -2551,6 +2556,7 @@ func _wire_events() -> void:
 	hooks.register(&"rest_extra", func(node: MapNode) -> int: return MendedPlaces.rest_extra(self, node))     # TRACE-01
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
+	hooks.register(&"cursed", func(node: MapNode, source: StringName) -> StringName: return CursedRun.at(self, node, source))     # CURSE-01
 	hooks.register(&"red_drop", func(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 		RedSources.roll_drop(content, self, events._rng_for(node, "red_drop"), rolled)
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
@@ -2703,6 +2709,8 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
 	stepped.connect(func(_id: int, _why: StringName): settle_changes())
+	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): CursedRun.on_battle(self, r))     # CURSE-01
+	travel.moved.connect(func(_i: MoveIntent, _first: bool): CursedRun.on_moved(self))
 	board.changed.connect(_favor_outfits)     # SET-01
 	_favor_outfits()
 	_encumbrance_level = encumbrance_level()
@@ -3098,6 +3106,8 @@ func to_dict() -> Dictionary:
 		out["ballast_spent"] = true     # TECH-TUNE-01：没用过不写键
 	if not boots.is_empty():
 		out["boots"] = boots.duplicate()     # GLOVE-01
+	if not cursed.is_empty():
+		out["cursed"] = cursed.duplicate(true)     # CURSE-01
 	if not guests.is_empty():
 		out["guests"] = guests.map(func(id: StringName) -> String: return String(id))     # EVENT-MORE-02
 	if not rep_moves.is_empty():
@@ -3378,6 +3388,7 @@ static func from_dict(
 	var field_rest_raw: Variant = d.get("field_rest_used", null)
 	s.ballast_spent = d.get("ballast_spent") is bool and d.ballast_spent     # TECH-TUNE-01
 	s.boots = BootsRun.from_save(d.get("boots", {}))     # GLOVE-01
+	s.cursed = CursedRun.from_save(d.get("cursed", {}))     # CURSE-01
 	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))

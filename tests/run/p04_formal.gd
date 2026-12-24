@@ -28,6 +28,7 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4",
 	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows",
 	&"hide_drum", &"bone_flute", &"hand_bell", &"reed_pipe", &"horn_lute",
+	&"jealous_blade", &"hungry_box", &"wandering_ring", &"heavy_heart", &"upside_lamp", &"last_page",     # CURSE-01
 	&"rusty_sword", &"closed_bud", &"cracked_shield", &"heavy_sack", &"stray_pup", &"blank_book",     # TRANSFORM-01
 	&"mourner_spade", &"mourner_coat", &"mourner_bell", &"juggler_knives", &"juggler_ball", &"juggler_shoes", &"wellkeeper_hook", &"wellkeeper_bucket", &"wellkeeper_rope"]     # SET-01
 

@@ -1090,10 +1090,16 @@ func mark_dead() -> bool:
 		if ctx != null:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": "undying", "uid": 0, "until": undying_until, "seconds": StatMath.to_float(undying_sec)})
 		return false
-	if RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
+	if _last_chance():
 		return false
 	dead = true
 	return true
+
+
+## 角色和神明的保命都用完了，最后靠道具：先【最后一页】，再【借命灯】
+func _last_chance() -> bool:
+	var ctx: BattleContext = _ctx_ref.get_ref() if _ctx_ref != null else null
+	return Cursed.save(self, ctx) or RuleBreakers.borrow(self, ctx)
 
 
 ## 血到 0 就倒下并发 DIED（087：倒下是终局）。伤害管线、以血为代价的资源效果、上限变动三处都走这里，
@@ -1114,7 +1120,7 @@ func settle_undying(now: int) -> bool:
 	if undying_until < 0 or now < undying_until:
 		return false
 	undying_until = -1
-	if resources.current(BattleStats.RES_HP) > 0 or RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
+	if resources.current(BattleStats.RES_HP) > 0 or _last_chance():
 		return false
 	dead = true
 	return true

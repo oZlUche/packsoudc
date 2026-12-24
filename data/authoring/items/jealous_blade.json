@@ -1,0 +1,46 @@
+{
+  "id": "jealous_blade",
+  "display_name": "吃醋的剑",
+  "display_names": {
+    "en": "Jealous Blade"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 4,
+  "weight": 6,
+  "tags": [
+    "weapon",
+    "melee",
+    "rapid",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 42.0
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": "@cooldown_1s",
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 8.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

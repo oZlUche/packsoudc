@@ -4236,6 +4236,11 @@ func _maybe_changed() -> void:
 	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree():
 		return
 	var row: Dictionary = _run.change_news.pop_front()
+	if row.has("text"):     # CURSE-01：只说一句，不弹窗
+		_say(row["text"])
+		_hud_host.notice(row["text"], false)
+		_maybe_changed.call_deferred()
+		return
 	if row["inst"] != null:
 		_gift_popup = _gift_page([row["inst"]] as Array[ItemInstance], close_gifts, UiText.t("change.title"), "%s → %s" % [Names.of(row["was"]), Names.of((row["inst"] as ItemInstance).def)])
 	else:

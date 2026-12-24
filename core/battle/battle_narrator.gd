@@ -233,6 +233,8 @@ class _Narration:
 						_alone(i, e, _who(e.side) + " " + broke)
 				elif effect == ArrowTrick.EFFECT:     # ARROW-01
 					_alone(i, e, _who(e.side) + " " + ArrowTrick.message(e, _item(e.side, e.get_int(&"uid"), -1)))
+				elif effect == String(Cursed.PAGE):     # CURSE-01
+					_alone(i, e, _who(e.side) + " " + Cursed.message(e))
 				elif Gloves.IDS.has(StringName(effect)):     # GLOVE-01
 					_alone(i, e, _who(e.side) + " " + Gloves.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == Outfits.EFFECT_DODGE or effect == Outfits.EFFECT_FIRE:     # SET-01

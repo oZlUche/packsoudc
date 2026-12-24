@@ -122,6 +122,21 @@ static func _draw(first: Array[ItemDef], pool: Array[ItemDef], rule: LanternRule
 
 
 ## 和开张时同一个摆法：大件先放
+## CURSE-01：把 [param def] 换上这一摊，顶掉放得下它的那一件里最靠后的。摆不下返回 false
+static func swap_in(node: MapNode, def: ItemDef, rule: LanternRule, items: ItemDatabase) -> bool:
+	var ids: Array = node.content.get(ShopSession.FIXED_KEY, [])
+	for i in range(ids.size() - 1, -1, -1):
+		var next := ids.duplicate()
+		next[i] = String(def.id)
+		var defs: Array[ItemDef] = []
+		for id: String in next:
+			defs.append(items.get_def(StringName(id)))
+		if _fits(defs, rule.table):
+			node.content[ShopSession.FIXED_KEY] = next
+			return true
+	return false
+
+
 static func _fits(defs: Array[ItemDef], table: Vector2i) -> bool:
 	var order := defs.duplicate()
 	order.sort_custom(func(a: ItemDef, b: ItemDef) -> bool: return a.cell_count() > b.cell_count())

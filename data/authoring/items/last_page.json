@@ -1,0 +1,21 @@
+{
+  "id": "last_page",
+  "display_name": "最后一页",
+  "display_names": {
+    "en": "The Last Page"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "weight": 0,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

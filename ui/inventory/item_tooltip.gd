@@ -333,6 +333,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if boot_line != "":
 		lines.append(boot_line)
 	lines.append_array(ItemChange.tip_lines(inst, board))     # TRANSFORM-01
+	lines.append_array(Cursed.tip_lines(inst, board))     # CURSE-01
 	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
