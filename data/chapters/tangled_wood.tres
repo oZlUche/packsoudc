@@ -155,6 +155,7 @@ economy_rules = &"standard"
 order = 8
 requires_unlock = &"prologue2_done"
 local_items = Array[StringName]([&"wild_honey"])
+local_hunter = &"snare_setter"
 main_role = &"stage"
 main_successor = &"stranded_hulk"
 boss_ticket = &"ticket_elite"

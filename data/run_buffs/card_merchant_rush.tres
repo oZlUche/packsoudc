@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_thit6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_3ckcl"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_iug7b"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_77k4w"]
+
+[resource]
+script = ExtResource("4_77k4w")
+id = &"card_merchant_rush"
+display_name = "急件"
+display_names = {
+"en": "Rush Order"
+}
+tags = Array[StringName]([&"card_merchant_rush"])

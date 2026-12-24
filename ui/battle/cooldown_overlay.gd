@@ -26,6 +26,11 @@ var flashes: int = 0
 var steps: Dictionary = {}
 ## uid → 几秒掉的（回放时刻）
 var fallen: Dictionary = {}
+## MAP07-D：背包最下面被淹了几行（[TideRise]）
+var water: int = 0:
+	set(v):
+		water = v
+		queue_redraw()
 var now: float = 0.0:
 	set(v):
 		now = v
@@ -43,6 +48,7 @@ func reset(initial: Dictionary) -> void:
 	_flash.clear()
 	steps.clear()
 	fallen.clear()
+	water = 0
 	for uid in initial:
 		var ready_ := float(initial[uid])
 		cycles[int(uid)] = [0.0, ready_, ready_]
@@ -118,6 +124,8 @@ func _draw() -> void:
 	if view == null or view.inventory == null:
 		return
 	var cell := InventoryView.CELL
+	if water > 0:
+		FoeZone.draw_water(self, view.inventory, 1, water, cell)
 	for uid in _flash:
 		if not flashing(int(uid)):
 			continue

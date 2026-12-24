@@ -85,7 +85,7 @@ static func moved(c: Variant, pool: EnemyPool, snap: Dictionary, hp: float, n: i
 		var won := 0
 		for i in mini(n, 4):
 			won += 1 if fight(c, pool, snap, b, &"ice_reflection", i, hp).winner == 0 else 0
-		if won * 100 / mini(n, 4) > top:
+		if won * 100.0 / mini(n, 4) > top:
 			var all := 0
 			for i in n:
 				all += 1 if fight(c, pool, snap, b, &"ice_reflection", i, hp).winner == 0 else 0

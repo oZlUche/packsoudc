@@ -9,7 +9,6 @@
 class_name BattleNarrator
 extends RefCounted
 
-const Garden := preload("res://core/battle/garden_battle.gd")
 ## 472：行的类型（回放簿的筛选键）。damage 出手 / 效果打的伤害，status 施加或获得状态，dot 状态跳伤，fade 状态消失，
 ## reaction 反应，heal 治疗，down 倒下，mech 其余机制（信仰机制、加时、轴……），report 末行战报
 const KINDS: Array[String] = ["damage", "status", "dot", "fade", "reaction", "heal", "down", "mech", "report"]
@@ -205,13 +204,8 @@ class _Narration:
 					var els: Array = e.payload.get("elements", [])
 					var c := _dmg(StringName(String(els[0]))) if not els.is_empty() else "crit"
 					_react = _alone(i, e, UiText.t("log.reaction") % [_who(e.side), _paint(label, c)])
-				elif effect == "brutus_burn":
-					var burn := UiText.pick({"zh":"%s发动【燃命】，消耗一心，生命回到40%%", "en":"%s spent 1 heart on Burn for Life and returned to 40%% HP."}) % _who(e.side)
-					if e.get_int(&"grit_pct") > 0:
-						burn += UiText.pick({"zh":"，咬牙坚持使生命上限和每秒回耐 +%d%%", "en":" Grit raises max HP and stamina regen by %d%%."}) % e.get_int(&"grit_pct")
-					if e.get_int(&"ember_armor") > 0:
-						burn += UiText.pick({"zh":"，余烬获得 %s 护甲", "en":" Embers granted %s armor."}) % StatMath.to_float(e.get_int(&"ember_armor"))
-					_alone(i, e, burn)
+				elif RoleBattle.TOLD.has(effect):     # 角色自己的事件，句子在角色的文件里
+					_alone(i, e, load(RoleBattle.TOLD[effect]).told(e, _who(e.side), _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif effect == RaiseOwnBlock.EFFECT:
@@ -234,13 +228,13 @@ class _Narration:
 					var broke := RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else "")
 					if broke != "":
 						_alone(i, e, _who(e.side) + " " + broke)
+				elif effect == ArrowTrick.EFFECT:     # ARROW-01
+					_alone(i, e, _who(e.side) + " " + ArrowTrick.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == WeaponHabits.EFFECT:     # WEAPON-01：点名的是对手还是自己的武器，看是推迟还是推动
 					var habit_target := 1 - e.side if String(e.payload.get("phase", "")) == WeaponHabits.DELAY else e.side
 					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
 				elif effect == FlaskToss.EFFECT:     # FLASK-01
 					_alone(i, e, _who(e.side) + " " + FlaskToss.message(e, _item(e.side, e.get_int(&"uid"), -1), _who(1 - e.side), Glossary.status_name(e.get_name(&"buff"))))
-				elif effect == Garden.EFFECT:     # GARDENER-03
-					_alone(i, e, _who(e.side) + " " + Garden.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))

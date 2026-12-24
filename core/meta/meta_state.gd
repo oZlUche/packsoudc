@@ -117,6 +117,8 @@ var fold_level: int = 0
 ## TECH-TUNE-01：配重扣、转向衬板几级；同上
 var ballast_level: int = 0
 var lining_level: int = 0
+## STRAP-01：穿带工艺几级；同上
+var strap_level: int = 0
 ## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
 var deeds: Dictionary = {}
 ## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
@@ -138,6 +140,7 @@ var ice_road_learned := false     # HIDDEN-03：走过冰下的路
 var bunkhouse_learned := false     # HIDDEN-04：进过老班房
 var cloud_learned := false     # HIDDEN-05：进过云上驿站
 var root_house_learned := false     # HIDDEN-06：进过根下人家
+var rolling_hold_learned := false     # HIDDEN-07：进过晃货舱
 var core_journal: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
@@ -1315,6 +1318,8 @@ func to_dict() -> Dictionary:
 		out["cloud_learned"] = true
 	if root_house_learned:
 		out["root_house_learned"] = true
+	if rolling_hold_learned:
+		out["rolling_hold_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1473,6 +1478,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.bunkhouse_learned = d.get("bunkhouse_learned") is bool and d.bunkhouse_learned
 	m.cloud_learned = d.get("cloud_learned") is bool and d.cloud_learned
 	m.root_house_learned = d.get("root_house_learned") is bool and d.root_house_learned
+	m.rolling_hold_learned = d.get("rolling_hold_learned") is bool and d.rolling_hold_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))

@@ -3,7 +3,7 @@
 ## 展柜里的展品按材质计件（每件一种材质，多格算一件，同名分别计、一摞按件数），每条组合独立核对，同一件可供多条共用：
 ## 凑够最低数就亮，每条至多一份。扣掉最低数后，强化栏的材质每多一件强化一次，各材质各计到两次。
 ## 【开幕献礼】开放 01–06，【展品图录】每级按顺序再开六条（07–12、13–18、19–24）。开战前按柜内物品锁定（[method compile]），
-## 战斗里由 `core/battle/exhibit_battle.gd` 全自动结算。
+## 战斗里由 [CollectorBattle] 全自动结算。
 extends RefCounted
 
 const Showcase_ := preload("res://core/inventory/showcase.gd")
@@ -233,7 +233,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		return
 	var v := values(lit(_have(run), tier))
 	if not v.is_empty():
-		spec.exhibit = v
+		CollectorBattle.arm(spec, v)
 
 
 ## 棋盘上有没有柜外武器（不是展品的武器）

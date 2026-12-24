@@ -90,11 +90,11 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"marcus":
 		var spec := r.compile_player()
 		for key in keys:
-			t.eq(spec.marcus_team.get(key, 0), 1, "出战带入 %s" % key)
+			t.eq(MarcusBattle.of(spec).team.get(key, 0), 1, "出战带入 %s" % key)
 		var a := CombatantRuntime.from_spec(spec, 0)
 		var b := CombatantRuntime.from_spec(spec, 1)
-		a.marcus_team["rotation"] = 0
-		t.eq(b.marcus_team.rotation, 1, "运行时互不污染")
+		MarcusBattle.of(a).team["rotation"] = 0
+		t.eq(MarcusBattle.of(b).team.rotation, 1, "运行时互不污染")
 	else:
 		t.check(r.travel.entering.is_connected(r._role_arrival), "读档恢复抵达接线")
 	if id == &"scavenger":

@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_hug",
+  "display_name": "贴身货",
+  "display_names": {
+    "en": "Held Close"
+  },
+  "tags": [
+    "card_merchant_hug"
+  ]
+}

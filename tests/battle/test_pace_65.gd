@@ -17,10 +17,10 @@ static func run_combined(t: TestCase) -> void:
 		var spec := BattleCompiler.compile(row.board, inp)
 		var uid: int = row.uids[1]
 		spec.item_of(row.uids[0]).stats.ensure(BattleStats.DAMAGE).base = 10 * U
-		spec.gear_period[uid] = 1.0
-		spec.gear_drives[uid] = [row.uids[0]]
-		spec.gear_preload = true
-		spec.gear_cards = {"charge": 1, "relay": 1, "shift": int(shift), "timing": 0, "pressure": 0, "resonance": 0, "pawl": 0, "repeat": 0}
+		MechanistBattle.of(spec).periods[uid] = 1.0
+		MechanistBattle.of(spec).drives[uid] = [row.uids[0]]
+		MechanistBattle.of(spec).preload_first = true
+		MechanistBattle.of(spec).cards = {"charge": 1, "relay": 1, "shift": int(shift), "timing": 0, "pressure": 0, "resonance": 0, "pawl": 0, "repeat": 0}
 		var foe := BattleCompiler.compile(A._row([]).board, inp)
 		# 只比较计划倍率，排除默认暴击加成。
 		spec.item_of(row.uids[0]).stats.ensure(BattleStats.CRIT_CHANCE).base = 0

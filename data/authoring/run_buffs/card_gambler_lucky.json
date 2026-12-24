@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_lucky",
+  "display_name": "手气正好",
+  "display_names": {
+    "en": "Hot Hand"
+  },
+  "tags": [
+    "card_gambler_lucky"
+  ]
+}

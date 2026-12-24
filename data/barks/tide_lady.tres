@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_mraat"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_36j1n"]
+
+[sub_resource type="Resource" id="Resource_mwaal"]
+script = ExtResource("1_mraat")
+key = &"open"
+text = "水要来了，你的鞋会湿的。"
+texts = {
+"en": "The water's coming. Your shoes will get wet."
+}
+
+[sub_resource type="Resource" id="Resource_giqfw"]
+script = ExtResource("1_mraat")
+key = &"status"
+text = "一点小浪。"
+texts = {
+"en": "Just a ripple."
+}
+
+[sub_resource type="Resource" id="Resource_758ma"]
+script = ExtResource("1_mraat")
+key = &"reaction"
+text = "别搅浑我的水！"
+texts = {
+"en": "Don't muddy my water!"
+}
+
+[sub_resource type="Resource" id="Resource_uoevj"]
+script = ExtResource("1_mraat")
+key = &"hp_half"
+text = "还没退潮呢……"
+texts = {
+"en": "It isn't ebb tide yet..."
+}
+
+[sub_resource type="Resource" id="Resource_mn1og"]
+script = ExtResource("1_mraat")
+key = &"hp_low"
+text = "水……怎么往回流了……"
+texts = {
+"en": "Why is it... flowing back..."
+}
+
+[sub_resource type="Resource" id="Resource_nlo3f"]
+script = ExtResource("1_mraat")
+key = &"foe_low"
+text = "再深一点。"
+texts = {
+"en": "A little deeper."
+}
+
+[sub_resource type="Resource" id="Resource_s15aa"]
+script = ExtResource("1_mraat")
+key = &"win"
+text = "满潮了。"
+texts = {
+"en": "High tide."
+}
+
+[sub_resource type="Resource" id="Resource_6t72f"]
+script = ExtResource("1_mraat")
+key = &"lose"
+text = "退潮了……"
+texts = {
+"en": "The tide's gone out..."
+}
+
+[resource]
+script = ExtResource("2_36j1n")
+id = &"tide_lady"
+lines = Array[ExtResource("1_mraat")]([SubResource("Resource_mwaal"), SubResource("Resource_giqfw"), SubResource("Resource_758ma"), SubResource("Resource_uoevj"), SubResource("Resource_mn1og"), SubResource("Resource_nlo3f"), SubResource("Resource_s15aa"), SubResource("Resource_6t72f")])

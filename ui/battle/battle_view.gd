@@ -857,6 +857,8 @@ func _apply(e: BattleEvent) -> void:
 						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(BranchSnare.HOLD))
 				return
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
+				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
 						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来

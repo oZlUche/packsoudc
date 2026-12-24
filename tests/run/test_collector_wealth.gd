@@ -3,7 +3,6 @@
 extends RefCounted
 
 const W := preload("res://core/run/roles/collector_wealth.gd")
-const XB := preload("res://core/battle/exhibit_battle.gd")
 const Cat := preload("res://tests/run/test_collector_catalog.gd")
 const PS := preload("res://core/run/roles/private_shop.gd")
 const Support := preload("res://tests/run/flow_support.gd")
@@ -54,12 +53,12 @@ static func run_example(t: TestCase) -> void:
 	t.eq(_nums(rs, 25), [18, 137, 230], "投 25%：230 真实")
 	rs.collector_throw = 25
 	var spec := rs.compile_player()
-	t.eq(spec.exhibit.get("wealth", {}), {"armor": 18, "physical": 137, "stake": 230}, "写进战斗的就是这三个数")
+	t.eq(CollectorBattle.lit(spec).get("wealth", {}), {"armor": 18, "physical": 137, "stake": 230}, "写进战斗的就是这三个数")
 	t.eq(rs.wallet.balance, 920, "编译不扣钱")
 	var foe := Cat._foe(1000.0)
 	rs.hooks.before_battle(spec, foe, &"battle")
 	t.eq([rs.wallet.balance, W.spent(rs), rs.collector_throw], [690, 2310, 0], "开打：扣 230 剩 690，S 变 2310，选档清掉")
-	t.eq(int(rs.compile_player().exhibit["wealth"]["stake"]), 0, "下一场默认不投")
+	t.eq(int(CollectorBattle.lit(rs.compile_player())["wealth"]["stake"]), 0, "下一场默认不投")
 	rs.wallet.balance = 760
 	rs.exhibit.erase(W.LEDGER)
 	_take(rs, {W.WEALTH: 1, W.POMP: 1, W.THROW: 2})
@@ -133,7 +132,7 @@ static func run_save_and_faith(t: TestCase) -> void:
 	rs.wallet.balance = 0
 	rs.collector_throw = 50
 	var spec := rs.compile_player()
-	t.check(not spec.exhibit.has("wealth"), "一分钱没有：不写进战斗")
+	t.check(not CollectorBattle.lit(spec).has("wealth"), "一分钱没有：不写进战斗")
 	rs.hooks.before_battle(spec, Cat._foe(10.0), &"battle")
 	t.eq(rs.wallet.balance, 0, "也不扣钱")
 	rs.wallet.balance = 1000

@@ -178,6 +178,9 @@ func pick_game(g: String) -> void:
 	for k in _game_keys:
 		(_game_keys[k] as Button).set_pressed_no_signal(k == game)
 	_what.text = UiText.t("bet.%s_what" % game)
+	var eye := T.More.eye(run) if game == T.SEARCH else {}
+	if not eye.is_empty():
+		_what.text += "\n" + UiText.t("bet.eye") % T.More.card_name(int(eye["out"]))
 	UiTheme.clear_children(_sides)
 	_side_keys.clear()
 	var base := T.line10(run)
@@ -320,7 +323,8 @@ func _refresh() -> void:
 		else:
 			for q in T.quotes(run, side, stake, raw):
 				_quote_row("bet.net_advanced" if q["advanced"] else "bet.net_plain", q)
-		_rows.add_row(UiText.t("bet.loss"), UiText.t("bet.loss_hearts" if kind == T.HEART else "bet.net_value") % stake)
+		var refund := T.More.refund_of(run, stake) if kind == T.COIN else 0
+		_rows.add_row(UiText.t("bet.loss"), UiText.t("bet.loss_back") % [stake, refund] if refund > 0 else UiText.t("bet.loss_hearts" if kind == T.HEART else "bet.net_value") % stake)
 	var notes: Array[String] = []
 	if kind == T.ITEM and _pick_say != "":
 		notes.append(_pick_say)
@@ -340,8 +344,8 @@ func _refresh() -> void:
 			notes.append(UiText.t("bet.heart_more") % UiText.t("tip.list_sep").join(more))
 	if most(kind) <= 0:
 		notes.append(UiText.t("bet.empty"))
-	elif T.Cards.counting(run) and stake > 0 and not T.Cards.enough(run, kind, stake, picks.map(func(uid: int) -> Array: return [uid, run.board.get_item(uid).rarity()])):
-		notes.append(UiText.t("bet.small"))
+	elif stake > 0 and (T.Cards.counting(run) or T.More.counting(run)) and not T.Cards.enough(run, kind, stake, picks.map(func(uid: int) -> Array: return [uid, run.board.get_item(uid).rarity()])):
+		notes.append(UiText.t("bet.small" if T.Cards.counting(run) else "bet.small_common"))
 	if game == T.FIGHT and side == T.LOSE:
 		notes.append(UiText.t("bet.lose_note"))
 	if game == T.SEARCH:
@@ -420,6 +424,8 @@ static func result_line(run: RunState) -> String:
 	var was := UiText.t("bet.was_" + String(r.get("fought", T.TIED)))
 	if String(r["game"]) == T.SEARCH:
 		was = UiText.t("bet.was_swapped" if bool(r.get("used", false)) else "bet.was_count") % int(r.get("count", 0))
+		if r.has("eye"):
+			was = UiText.t("bet.eye_open") % [T.More.card_name(T.More.opened(r)), int(r.get("count", 0))]
 	if status == T.VOID:
 		was = UiText.t("bet.was_void")
 	elif String(r["game"]) == T.ROAD:
@@ -438,6 +444,8 @@ static func result_line(run: RunState) -> String:
 			got = UiText.t("bet.lost_hearts") % int(r.get("hearts", 0))
 	elif n > 0:
 		got = UiText.t("bet." + status) % (int(r["back"]) - n if status == T.WON else n)
+	if int(r.get("refund", 0)) > 0:
+		got += UiText.t("bet.refund") % int(r["refund"])
 	if int(r.get("bonus", 0)) > 0:
 		got += UiText.t("bet.bonus") % int(r["bonus"])
 	return UiText.t("bet.result") % [was, got]

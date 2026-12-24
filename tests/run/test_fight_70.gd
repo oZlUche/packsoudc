@@ -20,11 +20,9 @@ static func run_card(t: TestCase) -> void:
 	var ctx_no_target := BattleContext.create(atk_no_target, def_no_target, RandomNumberGenerator.new())
 	def_no_target.resources.change(BattleStats.RES_HP, -def_no_target.resources.current(BattleStats.RES_HP), &"fixture")
 	def_no_target.settle_death(ctx_no_target)
-	ScrapFire.next_due(ctx_no_target)
+	atk_no_target.role.next_due(ctx_no_target, atk_no_target)
 	ctx_no_target.now = 3 * StatMath.ONE
-	ScrapFire.resolve_due(ctx_no_target, func(victim, source_side, damage):
-		DamageResolver.deal(ctx_no_target, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, &"scrap_test")
-	)
+	atk_no_target.role.resolve_due(ctx_no_target, atk_no_target)
 	var expected_no_target: Array[int] = []
 	t.eq(atk_no_target.fired, expected_no_target, "无目标不消耗")
 
@@ -56,5 +54,6 @@ static func _spec(max_hp: int, launcher: Dictionary = {}) -> CombatantSpec:
 	s.max_hp = max_hp
 	s.baseline = StatSet.new()
 	s.baseline.set_base(BattleStats.MAX_ARMOR, 0)
-	s.launcher = launcher
+	if not launcher.is_empty():
+		ScavengerBattle.of(s).launcher = launcher
 	return s

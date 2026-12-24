@@ -37,9 +37,12 @@ static func run_no_random_source(t: TestCase) -> void:
 	var db := ItemDatabase.new()
 	db.load_dir()
 	var ids: Array[String] = []
+	var made: Array[String] = []
 	for id in db.all_ids():
 		var d := db.get_def(id)
-		if d.is_no_random_source() and not d.is_blessed():
+		if d.has_tag(&"run_only") and d.is_no_random_source():     # SCAV-MAKE-01：临时拼装的七件底子，只在一趟里现做，图鉴也不列
+			made.append(String(id))
+		elif d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
 	# QA-Entrust-Coverage：对照独立写下的清单双向求差，不只数总数（换掉一件、漏标一件总数仍可能对上）
 	var expected := _expected_no_random()
@@ -48,6 +51,9 @@ static func run_no_random_source(t: TestCase) -> void:
 	var pool := db.ids()
 	var codex := db.ids(true)
 	t.eq(_pool_leaks(ids, pool, codex), [] as Array[String], "生成池里没有、图鉴照列")
+	made.sort()
+	t.eq(made, ["makeshift_blade", "makeshift_bow", "makeshift_buckler", "makeshift_charm", "makeshift_cleaver", "makeshift_relic", "makeshift_vest"] as Array[String], "只在一趟里现做的七件")
+	t.check(made.all(func(id: String) -> bool: return not pool.has(StringName(id)) and not codex.has(StringName(id))), "现做的七件生成池和图鉴都没有")
 	# 负例：检查本身要能抓到错
 	var swapped := ids.duplicate()
 	swapped.erase("messenger_pack")
@@ -89,8 +95,11 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/enemies/elder_tree.json: elder_tree_bough", "res://data/authoring/enemies/hive_bear.json: hive_bear_claw",     # MAP06-D
+		"res://data/authoring/enemies/anchor_warden.json: ship_anchor", "res://data/authoring/enemies/tide_lady.json: tide_whip",     # MAP07-D
+		"res://data/authoring/enemies/nest_robber.json: long_hook", "res://data/authoring/enemies/moss_armor.json: stone_fist", "res://data/authoring/enemies/stowaway.json: short_knife",     # ELITE-04
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
+		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
 		"res://data/authoring/enemies/door_jammer.json: door_bar",
 		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs", "res://data/authoring/enemies/sled_hound.json: lead_fangs",
@@ -102,9 +111,9 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
 		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
-		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak",     # MAP06-C
+		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak", "res://data/authoring/enemies/echo_thrush.json: pet_echo_chick",     # MAP06-C
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
-		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
+		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/rope_rat.json: pet_rope_ratling", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
 		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
 		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
@@ -136,7 +145,7 @@ static func _expected_no_random() -> Array[String]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
 	out.append_array(["display_case", "vip_pass", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
-		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling"])
+		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling", "pet_echo_chick", "pet_rope_ratling"])
 	# 沙漏人偶身上的弦臂
 	out.append("winding_arm")
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
@@ -157,6 +166,9 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	# 缠根林海首领身上的
 	out.append_array(["elder_tree_bough", "hive_bear_claw"])
+	# 搁浅船骸首领身上的
+	out.append_array(["ship_anchor", "tide_whip"])
+	out.append_array(["long_hook", "stone_fist", "short_knife"])     # ELITE-04
 	# 司拍、拉车人、母鹫身上的
 	out.append_array(["beat_hammer", "short_pick", "matriarch_talon"])
 	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
@@ -181,6 +193,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append("signal_smoke")
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
+	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件
@@ -231,6 +244,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/commissions/legion_make_port.json": ["ship_nail"],
 	"res://data/authoring/enemies/ballast_hand.json": ["ship_nail"],
 	"res://data/authoring/enemies/rope_rat.json": ["tarred_rope"],
+	"res://data/authoring/enemies/anchor_warden.json": ["figurehead"],     # 两名首领都掉船首像
+	"res://data/authoring/enemies/tide_lady.json": ["figurehead"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
 	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring", "late_clasp"],
