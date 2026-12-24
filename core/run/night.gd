@@ -1,7 +1,8 @@
 ## NIGHT-01 夜里出发（设计稿 docs/plans/2026-12-24-night.md）：打赢过首领的主图可以夜里走。看得近，有些事只有夜里才有。
 ##
 ## - 这一趟的账是 [member RunState.night]，白天为空：{"lifts" 提过几次稀有度, "dim" 灯还要暗几步, "dark" 这一步灯暗着,
-##   "rest" 猎手 uid → 追了几步, "dawn" 天亮了}。跟着存档走，白天不写键。
+##   "rest" 猎手 uid → 追了几步, "dawn" 天亮了，
+##   "snuffs" 吹灭过几次灯, "out" 灯还要灭几步, "black" 这一步灯灭着, "rush" 下一场对手开头出手快, "more" 精英多给过几次}。跟着存档走，白天不写键。
 ## - 「能看见几步」归 [method Weather.sight]，和起雾、侦察一处算；这里只说提灯照得多远（[method light]）。
 ## - 提灯是借来的（[constant ItemInstance.LOAN_KEY] 加 [constant ItemInstance.ISSUED_KEY]），不能卖，结算时收回。
 ## - 打赢首领天就亮，除了少掉的那点倒计时，全都变回白天。
@@ -22,8 +23,15 @@ const EDGE := 10.0
 const FOE_HP := 1.15
 const XP := 20
 ## 搜索点头一件高一档，每图最多几次；提完不超过这一档
-const LIFTS := 4
+const LIFTS := 6
 const LIFT_CAP := 4
+## 打赢精英多一件，每图最多几次；这一件最低什么稀有度
+const MORE := 2
+const MORE_RARITY := 2
+## 熄灯搜一搜（NIGHT-02）：每图最多几次；离开以后灯再灭几步；这段路上第一场战斗，对手带着 [constant RUSH] 这份一局 buff
+const SNUFFS := 3
+const OUT_STEPS := 2
+const RUSH := &"night_rush"
 ## 开着的商店多摆几件史诗；休息多回几点体力
 const EPICS := 1
 const REST := 1
@@ -43,6 +51,9 @@ const MARKET_EVENT := &"event_night_market"
 const SHUT := "night_shut"
 const STALLS := "night_stalls"
 const LIFTED := "night_lift"
+const MORE_KEY := "night_more"
+## 这个点等着灭灯多翻出来的那一件
+const SNUFFED := "night_snuff"
 const SMALL := &"small"
 
 
@@ -63,7 +74,7 @@ static func clock(limit: int, night: bool) -> int:
 
 ## 出发页、图例上那几行：先好后坏
 static func tip() -> String:
-	return "\n".join([UiText.t("night.title"), UiText.t("night.good") % [LIFTS, EPICS, XP, REST], UiText.t("night.bad") % [roundi((FOE_HP - 1.0) * 100.0), CLOCK_CUT], UiText.t("night.lamp")])
+	return "\n".join([UiText.t("night.title"), UiText.t("night.good") % [LIFTS, MORE, EPICS, XP, REST], UiText.t("night.bad") % [roundi((FOE_HP - 1.0) * 100.0), CLOCK_CUT], UiText.t("night.lamp")])
 #endregion
 
 
@@ -83,7 +94,7 @@ static func now(run: RunState) -> bool:
 
 
 static func fresh() -> Dictionary:
-	return {"lifts": 0, "dim": 0, "dark": false, "rest": {}, "dawn": false}
+	return {"lifts": 0, "dim": 0, "dark": false, "rest": {}, "dawn": false, "snuffs": 0, "out": 0, "black": false, "rush": false, "more": 0}
 
 
 static func save(run: RunState) -> Dictionary:
@@ -97,10 +108,10 @@ static func read(run: RunState, raw: Variant) -> void:
 		return
 	var d := raw as Dictionary
 	run.night = fresh()
-	run.night["lifts"] = int(d.get("lifts", 0))
-	run.night["dim"] = int(d.get("dim", 0))
-	run.night["dark"] = bool(d.get("dark", false))
-	run.night["dawn"] = bool(d.get("dawn", false))
+	for key: String in ["lifts", "dim", "snuffs", "out", "more"]:
+		run.night[key] = int(d.get(key, 0))
+	for key: String in ["dark", "dawn", "black", "rush"]:
+		run.night[key] = bool(d.get(key, false))
 	var rest: Variant = d.get("rest", {})
 	for uid in (rest if rest is Dictionary else {}):
 		run.night["rest"][String(uid)] = int(rest[uid])
@@ -109,7 +120,7 @@ static func read(run: RunState, raw: Variant) -> void:
 
 
 static func modify(run: RunState, ctx: RunContext) -> void:
-	if chosen(run):
+	if chosen(run) and not bool(run.night["black"]):
 		var edge := edges(run.board)
 		if not edge.is_empty():
 			ctx.amps.append(DamageAmp.for_items(LAMP, edge))
@@ -130,6 +141,7 @@ static func break_dawn(run: RunState) -> void:
 	if not dark(run):
 		return
 	run.night["dawn"] = true
+	_relight(run)
 	run.events.battle_hp_mult = 1.0
 	for id in run.map.node_ids():
 		var node := run.map.get_node(id)
@@ -176,9 +188,9 @@ static func open_sides(board: GridInventory) -> int:
 	return n
 
 
-## 灯照得见几步（起雾、侦察另算，见 [method Weather.sight]）；灯不在背包里是 0
+## 灯照得见几步（起雾、侦察另算，见 [method Weather.sight]）；灯不在背包里、灭着是 0
 static func light(run: RunState) -> int:
-	return open_sides(run.board) - (1 if bool(run.night["dark"]) else 0)
+	return 0 if black(run) else open_sides(run.board) - (1 if bool(run.night["dark"]) else 0)
 
 
 ## 紧挨提灯的武器：uid → 多打百分之几
@@ -194,20 +206,36 @@ static func lamp_line(run: RunState, inst: ItemInstance) -> String:
 	if not chosen(run) or inst == null or inst.def.id != LAMP:
 		return ""
 	var line := UiText.t("night.lamp")
+	if black(run):
+		return line + "\n" + UiText.t("night.lamp_out")
 	return line + "\n" + UiText.t("night.lamp_now") % Weather.sight(run) if now(run) and run.board.has_item(inst.uid) else line
 
 
-## 又走了一步（在看清周围之前）：灯暗着的步数少一步
+## 灯灭着：只看得见相邻的点
+static func black(run: RunState) -> bool:
+	return dark(run) and bool(run.night["black"])
+
+
+## 又走了一步（在看清周围之前）：灯暗着、灭着的步数各少一步，所以两样一起时取长的
 static func stepped(run: RunState) -> void:
 	if not chosen(run):
 		return
 	var dim := int(run.night["dim"])
 	run.night["dark"] = dim > 0
 	run.night["dim"] = maxi(0, dim - 1)
+	var out := int(run.night["out"])
+	if bool(run.night["black"]) and out == 0:
+		_relight(run)
+	run.night["out"] = maxi(0, out - 1)
 
 
-## 打完一场：蛾子扑过灯，接下来几步照得近
+static func _relight(run: RunState) -> void:
+	run.night.merge({"black": false, "rush": false, "out": 0}, true)
+
+
+## 打完一场：黑着的那一场算用掉了；蛾子扑过灯，接下来几步照得近
 static func fought(run: RunState, result: BattleResult) -> void:
+	run.night["rush"] = false
 	if not dark(run) or not LampDim.hit(result):
 		return
 	run.night["dim"] = DIM_STEPS
@@ -215,7 +243,78 @@ static func fought(run: RunState, result: BattleResult) -> void:
 #endregion
 
 
+#region 熄灯搜一搜
+## 现在能不能吹灭灯：天黑着、灯在背包里、站在还能搜的搜索点上、这个点没有等着的那一件、次数没用完
+static func can_snuff(run: RunState) -> bool:
+	if not now(run) or int(run.night["snuffs"]) >= SNUFFS or lamp_on(run.board) == null or not run.map.has_node(run.travel.current_id):
+		return false
+	var node := run.map.get_node(run.travel.current_id)
+	if NodeEvents.effective_type(node) != &"search" or node.content.has(SNUFFED) or not run.events.pending_battle.is_empty():
+		return false
+	var s := run.events.current_search
+	if s != null:
+		return s.node == node and s.kind == SearchSession.KIND_SEARCH and not s.detached and s.can_search()
+	return int(run.events.pending.get("node", -1)) == node.id and String(run.events.pending.get("type", "")) == "search" and not run.events.pending.has("encounter")
+
+
+static func snuff(run: RunState) -> bool:
+	if not can_snuff(run):
+		return false
+	run.map.get_node(run.travel.current_id).content[SNUFFED] = true
+	run.night.merge({"snuffs": int(run.night["snuffs"]) + 1, "out": OUT_STEPS, "black": true, "rush": true}, true)
+	run.night_told.emit("night.snuffed")
+	return true
+
+
+## 吹灭以前就写明白会怎样
+static func snuff_tip(run: RunState) -> String:
+	return UiText.t("night.snuff_tip") % [OUT_STEPS, SNUFFS - int(run.night["snuffs"])]
+
+
+## 灭着灯搜到了东西：多一件，和头一件同一档，随机数另起一条
+static func grope(run: RunState, s: SearchSession, got: Array[StringName]) -> void:
+	if not now(run) or got.is_empty() or not s.node.content.has(SNUFFED):
+		return
+	s.node.content.erase(SNUFFED)
+	var first := s.items.get_def(got[0])
+	var more := _pick(s, first.rarity, [], "%d:night_snuff:%d" % [s.node.content_seed, int(run.night["snuffs"])]) if first != null else &""
+	if more != &"":
+		got.append(more)
+
+
+## 这一场照哪份敌人内容打：黑着走的第一场，对手开头出手快。返回副本，节点上的不动
+static func rush(run: RunState, content: Dictionary) -> Dictionary:
+	if not dark(run) or not bool(run.night["rush"]) or not EnemyKit.has_enemy(content):
+		return content
+	var out := content.duplicate(true)
+	out[EnemyKit.TRAITS_KEY] = [String(RUSH)]
+	return out
+#endregion
+
+
 #region 路上
+## 打赢精英多的那一件：先从它身上还没掉的里抽，没有够格的再从精英多给的那张表里抽。一个点只给一次，重算还是同一件
+static func elite_more(run: RunState, node: MapNode, content: Dictionary, dropped: Array, rule: DropRule, rng: RandomNumberGenerator) -> StringName:
+	if not dark(run) or (int(run.night["more"]) >= MORE and not node.content.has(MORE_KEY)):
+		return &""
+	var good := func(id: StringName) -> bool:
+		var d := run.items.get_def(id)
+		return DropResolver.is_droppable(d) and d.rarity >= MORE_RARITY and not d.is_unique() and not d.is_bag
+	var left := DropResolver.carried_ids(content).filter(good)
+	for id: StringName in dropped:
+		left.erase(id)
+	if left.is_empty() and rule != null:
+		for r in rule.bounty_rarities(&"elite"):
+			if r >= MORE_RARITY:
+				left.append_array(DropResolver.bounty_candidates(rule, run.items, r).filter(good))
+	if left.is_empty():
+		return &""
+	if not node.content.has(MORE_KEY):
+		node.content[MORE_KEY] = true
+		run.night["more"] = int(run.night["more"]) + 1
+	return left[rng.randi_range(0, left.size() - 1)]
+
+
 ## 猎手追人时每 [constant CHASE_BEAT] 步停一步；没在追就从头数。真 = 这一步停下
 static func hunter_rests(run: RunState, h: Hunter, chasing: bool) -> bool:
 	if not now(run):
@@ -237,18 +336,24 @@ static func lift(run: RunState, s: SearchSession, got: Array[StringName]) -> voi
 	var old := s.items.get_def(got[0])
 	if old == null or old.is_unique() or old.is_bag or old.rarity >= LIFT_CAP:
 		return
-	var kind := s.only_tags if SearchSession.in_kind(old, s.only_tags) else []
+	var better := _pick(s, old.rarity + 1, s.only_tags if SearchSession.in_kind(old, s.only_tags) else [], "%d:night_lift" % s.node.content_seed)
+	if better != &"":
+		got[0] = better
+		run.night["lifts"] = int(run.night["lifts"]) + 1
+
+
+## 照这个点的权重抽一件指定稀有度的；[param kind] 非空 = 只要这一类。没有够格的 = 空
+static func _pick(s: SearchSession, rarity: int, kind: Array, seed_text: String) -> StringName:
 	var pool: Array[StringName] = []
 	for id in SearchSession.candidates(s.rules, s.items):
 		var d := s.items.get_def(id)
-		if d.rarity == old.rarity + 1 and not d.is_unique() and not d.is_bag and (kind.is_empty() or SearchSession.in_kind(d, kind)):
+		if d.rarity == rarity and not d.is_unique() and not d.is_bag and (kind.is_empty() or SearchSession.in_kind(d, kind)):
 			pool.append(id)
 	if pool.is_empty():
-		return
+		return &""
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:night_lift" % s.node.content_seed)
-	got[0] = SearchSession._pick(pool, SearchSession.item_weights(pool, s.rules, s.items, s.depth, s.node.danger, s.produce), rng)
-	run.night["lifts"] = int(run.night["lifts"]) + 1
+	rng.seed = hash(seed_text)
+	return SearchSession._pick(pool, SearchSession.item_weights(pool, s.rules, s.items, s.depth, s.node.danger, s.produce), rng)
 
 
 ## 地图上看得清的店和夜市挂的牌子：点 → 字

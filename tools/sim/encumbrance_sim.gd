@@ -1,12 +1,14 @@
 ## 负重统计模拟（只读游戏代码，不改规则）：用真实的 GameFlow / RunState 跑自由模式多局，
 ## 一个「不看负重、只看价值」的机器人逐点搜刮，记下每局撤离前的负重 / 上限。
 ##
-##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量] [夜里] [起始局] [真打]
+##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量] [夜里] [起始局] [真打] [熄灯]
 ##
 ## 269 校准：[难度] 写难度 id（用 , 分开，如 normal,ascension_1,ascension_3；空 = 不挑难度），[血量] 写 0 = 正常血量（会打输），
 ## 默认 10000（必赢）。每局记下结算的 outcome / score / score_parts
 ##
 ## NIGHT-01：[夜里] 写 1 = 夜里出发（看不见的点当成「不知道是什么」，也会去）；[起始局] = 从第几局的种子开始，好分几个进程跑；[真打] 写 1 = 战斗照实打（会输），不按赢了收尾
+##
+## NIGHT-02：没看见的点只当成「不知道是什么」：按离得多远去碰，出口、侵蚀也只认看见的；[熄灯] 写 1 = 头几个搜索点都吹灭灯再搜（一趟最多 [constant Night.SNUFFS] 次）
 ##
 ## 机器人：
 ## - 路线：从出生点起，每次去最近的没去过的「有东西」的点（搜索 / 战斗 / 精英 / 宝箱 / 事件 / 随机），
@@ -37,6 +39,7 @@ var destroyed := 0
 var difficulty: DifficultyDef = null
 var night := false
 var real_fights := false
+var snuffing := false
 
 
 func _init() -> void:
@@ -53,6 +56,7 @@ func _main() -> void:
 	hp = float(args[5]) if args.size() > 5 else 10000.0
 	night = args.size() > 6 and int(args[6]) == 1
 	real_fights = args.size() > 8 and int(args[8]) == 1
+	snuffing = args.size() > 9 and int(args[9]) == 1
 	var first := int(args[7]) if args.size() > 7 else 0
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters",
 		"hunter_defs", "difficulties", "meta_rules"])
@@ -178,6 +182,8 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	snap["char"] = String(ch.id)
 	snap["seed"] = p_seed
 	snap["steps"] = steps
+	if night:
+		snap["night"] = {"lifts": run.night["lifts"], "more": run.night["more"], "snuffs": run.night["snuffs"]}
 	snap["why"] = why if not run.is_over() else "over:%d" % run.phase
 	snap["left"] = CountdownModule.of(run).left() if CountdownModule.of(run) != null else -1
 	snap["extracted"] = extracted
@@ -255,7 +261,7 @@ func _nearest_target(run: RunState, visited: Dictionary) -> int:
 		var node := run.map.get_node(id)
 		if node == null or not (INTERESTING.has(NodeEvents.effective_type(node)) or Weather.hidden(run, id)):
 			continue
-		if run.travel.erosion != null and run.travel.erosion.is_eroded(node):
+		if not Weather.hidden(run, id) and run.travel.erosion != null and run.travel.erosion.is_eroded(node):
 			continue     # 320 F：被侵蚀的点不去搜
 		var d := int(dist[id]) * 100 + rng.randi_range(0, 99)
 		if d < best_d:
@@ -267,7 +273,7 @@ func _nearest_target(run: RunState, visited: Dictionary) -> int:
 ## 320 F：走到相邻点 [param id] 的代价：离目标几步 + 侵蚀层数 × 2
 func _cost(run: RunState, id: int, dist: Dictionary) -> int:
 	var depth := run.travel.erosion.depth_of(run.map.get_node(id)) if run.travel.erosion != null else 0
-	return int(dist[id]) + depth * 2
+	return int(dist[id]) + (0 if Weather.hidden(run, id) else depth * 2)
 
 
 func _nearest_extract(run: RunState) -> Dictionary:
@@ -349,6 +355,8 @@ func _settle_one(f: GameFlow) -> void:
 					last_snap = _snapshot(run)
 				pick = 0 if want_extract else (1 if def.options.size() > 1 else 0)
 			elif sid.begins_with("search_") or ok.is_empty():
+				if snuffing and Night.can_snuff(run):
+					Night.snuff(run)
 				pick = 0 if (ok.is_empty() or ok.has(0)) else ok[0]
 			else:
 				pick = ok[rng.randi_range(0, ok.size() - 1)]

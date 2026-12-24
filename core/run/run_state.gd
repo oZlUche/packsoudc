@@ -2380,7 +2380,9 @@ func _reveal_intel(at: int = -1) -> void:
 ## NIGHT-01：搜索点翻到的头一件高一档
 func _night_search(s: SearchSession) -> void:
 	if s != null and s.kind == SearchSession.KIND_SEARCH and not s.detached:
-		s.lift = func(got: Array[StringName], from: SearchSession) -> void: Night.lift(self, from, got)
+		s.lift = func(got: Array[StringName], from: SearchSession) -> void:
+			Night.lift(self, from, got)
+			Night.grope(self, from, got)
 
 
 ## NIGHT-01：背包里挪了东西，提灯照得远近变了
@@ -2542,6 +2544,8 @@ func _wire_events() -> void:
 	hooks.register(&"rest_extra", func(node: MapNode) -> int: return MendedPlaces.rest_extra(self, node))     # TRACE-01
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
+	hooks.register(&"night_more", func(node: MapNode, content: Dictionary, dropped: Array) -> StringName:     # NIGHT-02
+		return Night.elite_more(self, node, content, dropped, events.drop_rule, events._rng_for(node, "night_more")))
 	hooks.register(&"red_drop", func(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 		RedSources.roll_drop(content, self, events._rng_for(node, "red_drop"), rolled)
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
@@ -2668,7 +2672,7 @@ func _wire_events() -> void:
 	hooks.register(&"catalog_plan", catalog_plan)     # RUINS-BOSS-03
 	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
-	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
+	hooks.register(&"enemy_content", func(content: Dictionary) -> Dictionary: return Night.rush(self, fought_content(content)))     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
 	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
