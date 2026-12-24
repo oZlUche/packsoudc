@@ -25,7 +25,6 @@ const FONT := 18
 const COL_COUNT := 156.0
 const COL_SELL := 80.0
 const COL_X := 40.0
-const STEP := Vector2(40, 40)
 const TAG_W := 170.0
 const RARITY_W := 150.0
 const FILTER_H := 40.0
@@ -333,9 +332,7 @@ func _sync_rows(now: Dictionary, risky: Array[ItemInstance]) -> void:
 class PickRow extends HBoxContainer:
 	var panel: Object = null
 	var id: StringName = &""
-	var minus: Button = null
-	var plus: Button = null
-	var count: LineEdit = null
+	var step: CountStepper = null
 	var title: Label = null
 	var sell: Label = null
 	var icon: ForgeDrawer.MatIcon = null
@@ -354,42 +351,16 @@ class PickRow extends HBoxContainer:
 		title = panel._cell("", FONT, StoneKit.TEXT, 0.0)
 		title.mouse_filter = Control.MOUSE_FILTER_PASS
 		add_child(title)
-		var box := UiTheme.hbox(4)
-		box.custom_minimum_size.x = COL_COUNT
-		add_child(box)
-		minus = _step("−", -1)
-		box.add_child(minus)
-		count = LineEdit.new()
-		count.name = "Count"
-		count.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		count.max_length = 4
-		count.custom_minimum_size = Vector2(64, STEP.y)
-		count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		count.text_changed.connect(func(text: String):     # 打了数当场算；删空了等打完
-			if text.is_valid_int():
-				panel.set_count(id, maxi(0, text.to_int())))
-		count.focus_exited.connect(func(): panel.refresh())
-		count.gui_input.connect(func(e: InputEvent):
-			if e is InputEventMouseButton and e.pressed and count.has_focus() and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-				_by(1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
-				count.accept_event())
-		box.add_child(count)
-		plus = _step("+", 1)
-		box.add_child(plus)
+		step = CountStepper.new()
+		step.custom_minimum_size.x = COL_COUNT
+		step.wanted.connect(func(n: int): panel.set_count(id, n))
+		add_child(step)
 		sell = panel._cell("", FONT, StoneKit.GOLD, COL_SELL)
 		add_child(sell)
-		var x := UiTheme.make_stone_button("×", func(): panel.set_count(id, 0), false, Vector2(COL_X, STEP.y), 20)
+		var x := UiTheme.make_stone_button("×", func(): panel.set_count(id, 0), false, Vector2(COL_X, CountStepper.STEP.y), 20)
 		x.name = "Drop"
 		x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		add_child(x)
-
-	func _step(text: String, by: int) -> Button:
-		var b := UiTheme.make_stone_button(text, func(): _by(by), false, STEP, 20)
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		return b
-
-	func _by(k: int) -> void:
-		panel.set_count(id, maxi(0, (panel.picked().get(id, []) as Array).size() + k))
 
 	func show_items(items: Array, more: int, risky: bool) -> void:
 		var first := items[0] as ItemInstance
@@ -398,10 +369,7 @@ class PickRow extends HBoxContainer:
 		title.text = Names.of(first.def)
 		title.add_theme_color_override("font_color", LOSS_RED if risky else StoneKit.TEXT)
 		title.tooltip_text = panel.where_text(items, risky)
-		if not (count.has_focus() and (count.text == "" or count.text.to_int() == items.size())):
-			count.text = str(items.size())
-			count.caret_column = count.text.length()
-		plus.disabled = more == 0
+		step.show_count(items.size(), more > 0)
 		sell.text = str(int(panel.flow.alchemy_preview(items.map(func(it: ItemInstance) -> int: return it.uid))["funds"]))
 
 

@@ -66,6 +66,11 @@ func run() -> void:
 		["market", func(): _screen.show_tab("market")],
 		["alchemy", _show_alchemy],
 		["alchemy_precious", func(): _screen.alchemy_panel().press_go()],
+		["canteen", _show_canteen],
+		["canteen_roast", func(): _screen.canteen_panel().open_roast()],
+		["canteen_brew", func():
+			_screen.canteen_panel().roast_sheet.close()
+			_screen.canteen_panel().show_brew(true)],
 		["nursery", _show_nursery],
 		["nursery_gear", func():
 			_screen.nursery_panel().show_plot(1)
@@ -150,6 +155,27 @@ func _show_alchemy() -> void:
 	_screen.shelf().set_filter(&"material", -1)
 	_screen.alchemy_panel().one_click()
 	_screen.shelf().toggle_select(core.uid)
+
+
+## 食堂：食材仓库放些食材，锅里照一份缺料的配方
+func _show_canteen() -> void:
+	var m := _flow.meta
+	m.commissions.grants["canteen"] = true
+	m.commissions.rep["greylamp"] = 100
+	_screen._refresh()
+	var give := func(ids: Array) -> void:
+		for id: StringName in ids:
+			m.canteen.store.try_add(ItemInstance.create(_flow.items.get_def(id)), true)
+	give.call([&"big_pumpkin", &"mountain_pear", &"mint_bundle", &"fragrant_root", &"game_meat"])
+	_screen.show_tab("canteen")
+	var p = _screen.canteen_panel()
+	for it: ItemInstance in m.canteen.store.items():
+		InventoryService.transfer_auto(m.canteen.store, it.uid, m.canteen.pot)
+	p.save_menu("林地炖锅")
+	for it: ItemInstance in m.canteen.pot.items().slice(3):
+		m.canteen.pot.remove(it.uid)
+	give.call([&"turnip", &"honey_pomelo", &"long_scallion", &"black_bean", &"game_meat", &"game_meat", &"mountain_yam", &"wild_berry"])
+	p.refresh()
 
 
 ## 两片地：种上几样、过两局，手里再有几件种苗
