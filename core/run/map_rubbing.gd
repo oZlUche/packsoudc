@@ -54,7 +54,10 @@ static func take(run: RunState) -> Dictionary:
 		n.erase("content_seed")
 		if (n["content"] as Dictionary).is_empty():
 			n.erase("content")
-	return {"chapter": String(run.chapter.id), "scale": String(run.map_scale), "difficulty": String(run.difficulty_id), "walked": walked, "map": d}
+	var rub := {"chapter": String(run.chapter.id), "scale": String(run.map_scale), "difficulty": String(run.difficulty_id), "walked": walked, "map": d}
+	if run.difficulty_id == Pact.ID and run.difficulty != null:
+		rub["pact"] = run.difficulty.pact.duplicate()     # 466：契约难度都叫 pact，同不同看选择
+	return rub
 
 
 ## 那一局生成时的图：第一份、第二份底图各试一次，对得上的那张
@@ -124,11 +127,22 @@ static func why(rub: Dictionary, scale: StringName, difficulty: DifficultyDef, s
 		return UiText.t("rub.none")
 	if String(rub["scale"]) != String(scale):
 		return UiText.t("rub.scale")
-	if String(rub["difficulty"]) != (String(difficulty.id) if difficulty != null else ""):
+	if not _same_difficulty(rub, difficulty):
 		return UiText.t("rub.difficulty")
 	if specialty == FACTION:
 		return UiText.t("rub.surveyor")
 	return ""
+
+
+## 466：契约难度要铜板选择一样才算同一难度；老拓本记的进阶 N 按对应的选择比
+static func _same_difficulty(rub: Dictionary, difficulty: DifficultyDef) -> bool:
+	var was := String(rub["difficulty"])
+	if difficulty == null or difficulty.id != Pact.ID:
+		return was == (String(difficulty.id) if difficulty != null else "")
+	var sel := Pact.clean(rub.get("pact", {}))
+	if was.begins_with("ascension_"):
+		sel = Pact.legacy(int(was.trim_prefix("ascension_")))
+	return sel == Pact.clean(difficulty.pact)
 
 
 ## 用掉：从册子里撕下来

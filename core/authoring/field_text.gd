@@ -73,7 +73,7 @@ const LABELS := {
 	"extract_fee": "撤离费", "reward_base": "打赢基础进账", "warehouse_size": "仓库大小", "first_kit": "第一套",
 	# 角色 / 敌人 / 猎手 / 信仰
 	"board_size": "棋盘尺寸", "starting_bags": "初始包", "vitality_max": "体力上限", "carry_max_items": "最多带几件", "carry_rarity_cap": "带入稀有度上限", "skills": "技能", "flaw": "短板", "fixed_items": "随身之物", "board_mask": "棋盘缺格", "FixedItem.origin": "摆在哪（左上角）", "FixedItem.rot": "朝向",
-	"bags": "包", "board": "棋盘", "signature": "招牌道具", "signature_by_strength": "按档位的招牌", "combos": "相邻组合", "builds": "套路", "carry_mult": "携带倍率", "traits": "自带本事", "element_body": "元素之躯", "element_body_taken": "元素之躯倍率", "build_chance": "套路概率", "bad_build_mult": "坏套路权重倍率", "quality": "好坏", "loose": "不成组", "schools": "流派", "item_tags": "道具标签", "item_count": "道具件数",
+	"bags": "包", "board": "棋盘", "signature": "招牌道具", "signature_by_strength": "按档位的招牌", "combos": "相邻组合", "builds": "套路", "carry_mult": "携带倍率", "main_damage": "主武器伤害倍率", "traits": "自带本事", "element_body": "元素之躯", "element_body_taken": "元素之躯倍率", "build_chance": "套路概率", "bad_build_mult": "坏套路权重倍率", "quality": "好坏", "loose": "不成组", "schools": "流派", "item_tags": "道具标签", "item_count": "道具件数",
 	"strength": "档位", "strength_rule": "档位规则", "loadout": "装备", "behavior": "行动逻辑", "visibility": "可见性", "loss_options": "战败结果档", "loss_pick": "选档方式", "HunterLossOption.weight": "权重", "LossPickFixed.index": "第几档（从 0 数）", "loss_type": "战败类型",
 	"god": "神", "camp": "阵营", "thresholds": "阈值", "deeds": "行为", "single_faith": "只认一位神", "grants": "给的解锁", "level": "档",
 	"mechanics": "机制", "warn_lead_actions": "预警提前量", "first_at_action": "第一次在第几步", "interval_actions": "间隔步数",
@@ -134,11 +134,12 @@ const TYPE_LABELS := {
 	"damage": "造成 / 受到伤害", "vitality_lost": "失去体力", "item_cycle": "道具成功循环", "heal": "战斗内回血", "item_triggered": "触发某类道具", "enter_node": "进入空白节点",
 	"item_acquired": "获得道具", "distinct_items_fired": "不同名字的道具出手", "first_place": "每局首次置入一种道具",
 	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "ammo_to_refill": "包里有没满的箭", "refill_ammo": "削箭补回一部分", "open_altar": "打开神坛", "errand_deal": "和赶羊的、收拾的人说好的事", "open_forge": "打开铸炉", "open_hands": "摆开小板子", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "open_stall": "逛夜市的摊子", "stall": "第几个摊子", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "hasten_item": "下一次出手提前", "gain_armor": "获得护甲", "fire_enchant": "火焰附魔", "shelf_ready": "公灶有留着的饭", "shelf_eat": "吃公灶留的饭", "rescue_ready": "有封好的口粮能给伤员", "rescue_give": "把口粮给伤员换路",
-	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下", "answer_hit": "过一会儿再打一下", "throw_status": "扔出去的状态", "strip_armor": "打掉护甲", "throw_out": "扔出去", "throw_ready": "有东西可扔",     # WEAPON-01
+	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "sip_remedy": "挨着的药剂起一次作用", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下", "answer_hit": "过一会儿再打一下", "throw_status": "扔出去的状态", "strip_armor": "打掉护甲", "throw_out": "扔出去", "throw_ready": "有东西可扔",     # WEAPON-01
 	"learn_hit": "学伙伴的伤害", "echo_peck": "造成伤害或学到的伤害",     # TAMER-03
 	"time_left": "倒计时够花", "mend_place": "交材料修东西", "fell_pick": "看过上回倒下的地方", "pick": "选了哪一项",
 	"take_side": "两方争一件事，帮一边（一辈子一次）", "against": "另一方是谁", "gain": "帮的声望加几", "lose": "另一方声望减几",     # DISPUTE-01
 	"old_map_turn": "老图上才有的那件事", "what": "哪一件", "old_event_share": "老图事件出现的机会",     # EVENT-MORE-03
+	"sky_turn": "夜里、天候里才有的那件事", "open_buckets": "摆桶接雨", "sky_event_share": "夜里、天候事件出现的机会",     # NIGHT-EVENT-01
 	"later_promise": "撤离时才知道结果的事", "stake": "押几金", "prize": "赢了营地得几金", "later_share": "撤离时才知道结果的事出现的机会",     # LATER-01
 	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
 	"give_pick_item": "几件里挑的一件", "slot": "第几件（0 起）", "even_kept": "锁着的也交", "any_of": "任意一样就行", "needs_flag": "立过这面旗标才列出",     # CHAIN-02
@@ -188,7 +189,7 @@ const ENUM_LABELS := {
 	"cheer": "挨着的武器下一次加伤", "delay": "推迟几秒", "delay_every": "同一件隔几秒", "hits": "一箭几下", "hit_percent": "每下几成伤害", "keep": "收回来的机会",     # ARROW-01
 	"grant_link": "只记下点亮了谁，给自己的规则用", "least": "最低减到几",     # SHIELD-01
 	"grant_early": "点亮的邻居每场头 8 秒急速加百分之几",     # MINE-BOSS-03
-	"grant_push": "命中后点亮的邻居提前几秒出手", "hurry_on_foe": "对手武器每出手一次缩短几秒冷却", "step_percents": "一轮每下的伤害百分数", "wear": "每命中一次伤害减几点", "wear_floor": "减到几点为止",     # WEAPON-01
+	"grant_push": "命中后点亮的邻居提前几秒出手", "hurry_on_foe": "对手武器每出手一次缩短几秒冷却", "hurry_on_hit": "自己每命中一次缩短几秒冷却", "most": "最多几份", "step_percents": "一轮每下的伤害百分数", "wear": "每命中一次伤害减几点", "wear_floor": "减到几点为止",     # WEAPON-01
 	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
 	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",
 	"EnchantDef.rate": "时机稀有度", "EnchantDef.tier": "效果稀有度", "EnchantDef.magnitude": "数值", "ModifyDamage.cancel": "完全取消这一次",

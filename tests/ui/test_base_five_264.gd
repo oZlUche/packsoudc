@@ -98,12 +98,8 @@ static func frame_last_and_supplies(t: TestCase, root: Window) -> void:
 	var opts: Array[Dictionary] = chapter.map_source.scale_options() if chapter.map_source != null else [] as Array[Dictionary]
 	if not opts.is_empty():
 		f.meta.set_flag(&"last_scale", 1)
-	var hard: DifficultyDef = null
-	for d in f.difficulties:
-		if d.level > 0 and (hard == null or d.level < hard.level):
-			hard = d
-	if hard != null:
-		f.meta.set_flag(&"last_difficulty", hard.level)
+	f.meta.last_pact = Pact.legacy(1)     # 466：上回铜板的选择
+	var hard := Pact.compose(f.meta.last_pact)
 	f.meta.belt_grants = {&"smoke_bomb": 2}
 	var buff := load(ContentPaths.asset_file("run_buffs", "tech_pack_1")) as RunBuffDef
 	if buff != null:
@@ -118,8 +114,8 @@ static func frame_last_and_supplies(t: TestCase, root: Window) -> void:
 	t.check(lines.size() > 1 and lines[1].begins_with(Names.of(chapter)), "第二行：地图（%s）" % [lines[1] if lines.size() > 1 else ""])
 	if not opts.is_empty():
 		t.check(lines[1].ends_with(String(opts[0]["display_name"])), "· 规模")
-	if hard != null:
-		t.check(lines.size() > 2 and lines[2].begins_with(Names.of(hard)), "第三行：难度（%s）" % [lines[2] if lines.size() > 2 else ""])
+	if hard.points > 0:
+		t.check(lines.size() > 2 and lines[2].begins_with(Names.of(hard)) and lines[2].contains(str(hard.points)), "第三行：难度点数（%s）" % [lines[2] if lines.size() > 2 else ""])
 	t.check(board.find_children("*", "", true, false).filter(func(n): return n is BeltGrantSlot).is_empty(), "383：出征页不再列随身技能圆槽")
 	t.eq(Bare.audit(screen._pages["expedition"], "expedition"), [] as Array[String], "没有裸字")
 	screen.free()

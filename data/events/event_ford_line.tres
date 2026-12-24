@@ -12,15 +12,16 @@
 
 [sub_resource type="Resource" id="Resource_gcsiq"]
 script = ExtResource("3_7vgp8")
-actions = 2
 
 [sub_resource type="Resource" id="Resource_evkt5"]
 script = ExtResource("4_eo3r8")
 item = &"smoked_fish"
+count = 2
 
 [sub_resource type="Resource" id="Resource_n7e6g"]
 script = ExtResource("4_eo3r8")
 item = &"snow_down"
+count = 2
 
 [sub_resource type="Resource" id="Resource_3hy2t"]
 script = ExtResource("5_c6u5t")

@@ -177,7 +177,7 @@ static func frame_not_rented(t: TestCase, root: Window) -> void:
 		for k in ["run_id", "started", "started_at"]:
 			d.erase(k)
 		(d.get("battle_receipt", {}) as Dictionary).erase("run_key")
-		texts.append(JSON.stringify(d))
+		texts.append(JSON.stringify(d).replace(run.run_id, "ID"))
 		t.eq(got[0].flow.meta.funds, 500, "没扣钱")
 		S._close(got[0])
 	t.eq(texts[0], texts[1], "一样")

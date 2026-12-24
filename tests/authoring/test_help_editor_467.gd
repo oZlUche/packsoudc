@@ -25,7 +25,7 @@ static func run_inline_images(t: TestCase) -> void:
 	t.eq(HelpPageDef.image_path("altar_camp", "en"), "res://assets/help/shots/en/altar_camp.png", "英文有自己的图")
 	t.eq(HelpPageDef.image_path("zz_none", "en"), "res://assets/help/shots/zh/zz_none.png", "英文没有就用中文的")
 	var report := ImportReport.new()
-	ContentImporter.import_help_page({"id": "zz_x", "display_name": "x", "category": "flow", "text": "a\n{img:zz_none}"}, ContentImporter.Context.new(), report)
+	ContentImporter.import_help_page({"id": "zz_x", "display_name": "x", "category": "map", "text": "a\n{img:zz_none}"}, ContentImporter.Context.new(), report)
 	t.check(not report.ok() and report.to_text().contains("zz_none"), "导入器：插的图不在要报错")
 	t.eq(StandaloneEditor.missing_glyphs("abc 护甲"), "", "字集里有的字不报")
 	t.eq(StandaloneEditor.missing_glyphs("𠀀𠀀"), "𠀀", "字集里没有的字列出来（去重）")
@@ -172,7 +172,7 @@ static func frame_format_bar(t: TestCase, root: Window) -> void:
 	var ctx := ContentImporter.Context.new()
 	for h in help:
 		ctx.register_help_page(h)
-	ctx.register_help_page(ContentImporter.import_help_page({"id": "zz_l", "display_name": "x", "category": "flow", "text": "{link:zz_none}"}, ctx, rep))
+	ctx.register_help_page(ContentImporter.import_help_page({"id": "zz_l", "display_name": "x", "category": "map", "text": "{link:zz_none}"}, ctx, rep))
 	ContentImporter.validate_help_pages(ctx, rep)
 	t.check(rep.to_text().contains("zz_none"), "导入器：链到不存在的页报错")
 	bar.queue_free()

@@ -5,6 +5,8 @@ extends ColorRect
 
 signal chosen(rows: Array)
 signal closed()
+## 按了【撤回】：退回点上一页以前的摆法
+signal undone()
 
 const Book := preload("res://core/meta/layout_book.gd")
 const WIDTH := 560.0
@@ -18,14 +20,17 @@ var who: CharacterDef = null
 ## 每一页那颗键写什么：备战页「照着摆」，局内「看影子」
 var use_text := ""
 var add_key: ScrollKey = null
+var steps := -1
 var _renaming := -1
 var _scroll: ScrollContainer = null
 var _list: VBoxContainer = null
 var _note: Label = null
 
 
-static func open(host: Control, p_flow: GameFlow, p_board: GridInventory, p_who: CharacterDef, p_use: String) -> LayoutBookSheet:
+## [param p_undo] = 还能退几步；负数是这里不动真东西（局内只看影子），没有【撤回】
+static func open(host: Control, p_flow: GameFlow, p_board: GridInventory, p_who: CharacterDef, p_use: String, p_undo: int = -1) -> LayoutBookSheet:
 	var s := LayoutBookSheet.new()
+	s.steps = p_undo
 	s.flow = p_flow
 	s.board = p_board
 	s.who = p_who
@@ -65,6 +70,13 @@ func _build() -> void:
 	add_key = ScrollKey.primary("", add)
 	add_key.name = "Add"
 	keys.add_child(add_key)
+	if steps >= 0:
+		var back := ScrollKey.make(UiText.t("board.undo"), func() -> void:
+			close()
+			undone.emit())
+		back.name = "Undo"
+		back.disabled = steps == 0
+		keys.add_child(back)
 	var shut := ScrollKey.make(UiText.t("book.close"), close)
 	shut.name = "Close"
 	keys.add_child(shut)

@@ -152,6 +152,8 @@ const EVENT_OUTCOMES := {
 	&"fell_pick": "res://core/run/events/outcomes/fell_pick.gd",     # FELL-01
 	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
 	&"old_map_turn": "res://core/run/events/outcomes/old_map_turn.gd",     # EVENT-MORE-03
+	&"sky_turn": "res://core/run/events/outcomes/sky_turn.gd",     # NIGHT-EVENT-01
+	&"open_buckets": "res://core/run/events/outcomes/open_buckets.gd",     # NIGHT-EVENT-01
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击

@@ -61,6 +61,12 @@ static func run_come_and_go(t: TestCase) -> void:
 	t.check(seen.values().min() > 80, "机会差不多：%s" % str(seen))
 
 
+## 大地之神那份记着这一局的号，两局本来就不同
+static func _no_id(v: Variant, of: Dictionary) -> Variant:
+	var id := String(of.get("run_id", ""))
+	return str(v).replace(id, "ID") if v is Dictionary and id != "" else v
+
+
 static func run_skipped(t: TestCase) -> void:
 	t.begin("FAIR-01 · 不去：出发就散，钱、仓库、下一趟都和没来过一样")
 	var plain := _flow("skip0")
@@ -76,7 +82,7 @@ static func run_skipped(t: TestCase) -> void:
 	for pair: Array in [[f.meta.to_dict(), plain.meta.to_dict(), "局外"], [f.run.to_dict(), plain.run.to_dict(), "局里"]]:
 		for key: String in pair[1]:
 			if not key in ["fair", "run_id", "departed_run", "session", "history", "battle_receipt"]:
-				t.eq(pair[0].get(key), pair[1][key], "%s的 %s 一样" % [pair[2], key])
+				t.eq(_no_id(pair[0].get(key), pair[0]), _no_id(pair[1][key], pair[1]), "%s的 %s 一样" % [pair[2], key])
 	_bye(plain)
 	t.eq(CampFair.why_not(f.meta, "tale"), UiText.t("fair.gone"), "散了就做不成")
 	_bye(f)

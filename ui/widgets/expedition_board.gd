@@ -195,7 +195,7 @@ func _fill_last(col: VBoxContainer) -> void:
 		_last_lines.append(where)
 	var diff := _last_difficulty()
 	if diff != null:
-		var text := Names.of(diff)     # 难度名自己带级（「进阶一」）
+		var text := Names.of(diff)     # 466：契约难度的名字自己带点数（「难度 14 点」）
 		bits.append(text)
 		_last_lines.append(text)
 	if not bits.is_empty():
@@ -228,12 +228,9 @@ func _last_scale(c: ChapterDef) -> String:
 	return String(opts[at]["display_name"]) if at >= 0 and at < opts.size() else ""
 
 
+## 466：上回出发时的铜板选择拼成的难度（0 点 = normal，名字照旧；有点数写「难度 N 点」）
 func _last_difficulty() -> DifficultyDef:
-	var level := flow.meta.flag(&"last_difficulty")
-	for d in flow.difficulties:
-		if d.level == level:
-			return d
-	return null
+	return Pact.compose(flow.meta.last_pact)
 
 
 func _line(text: String) -> Label:

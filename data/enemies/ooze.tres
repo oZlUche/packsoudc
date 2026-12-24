@@ -20,8 +20,9 @@ display_names = {
 strength = 2
 schools = Array[StringName]([&"poison"])
 base_stats = {
-"max_hp": 195
+"max_hp": 110
 }
+damage_scale = 0.57
 signature = Array[StringName]([&"ooze_sludge", &"ooze_sludge", &"ooze_sludge"])
 item_tags = Array[StringName]([&"poison"])
 loadout = SubResource("Resource_wuw8k")

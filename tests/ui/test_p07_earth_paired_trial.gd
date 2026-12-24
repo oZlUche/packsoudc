@@ -67,7 +67,9 @@ static func frame_paired_flow(t: TestCase, root: Window) -> void:
 		seed(4242)
 		var r0 := randi()
 		seed(4242)
-		t.check(p.find_child("EarthTrial", true, false) == null, "%s：开关默认关，万神院没有试摆入口" % lang)
+		f.settings.earth_trial = false
+		p.refresh()
+		t.check(p.find_child("EarthTrial", true, false) == null, "%s：开关关着，万神院没有试摆入口" % lang)
 		f.settings.earth_trial = true
 		p.refresh()
 		var entry := p.find_child("EarthTrial", true, false) as Button

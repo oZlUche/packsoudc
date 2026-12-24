@@ -9,8 +9,9 @@
     "beast_part"
   ],
   "base_stats": {
-    "max_hp": 158
+    "max_hp": 165
   },
+  "damage_scale": 1.05,
   "signature": [
     "ram_hoof",
     "ram_hoof",

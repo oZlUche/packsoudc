@@ -49,14 +49,11 @@
       ]
     },
     {
-      "label": "拿走桌上的吃的（倒计时 −{pass_time_actions}，{item:ration} ×{give_item_count}）",
+      "label": "拿走桌上的吃的（{item:ration} ×{give_item_count}）",
       "labels": {
-        "en": "Take the food on the table (Countdown −{pass_time_actions}, {item:ration} ×{give_item_count})"
+        "en": "Take the food on the table ({item:ration} ×{give_item_count})"
       },
       "outcomes": [
-        {
-          "type": "pass_time"
-        },
         {
           "type": "give_item",
           "item": "ration"

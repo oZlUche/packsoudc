@@ -10,8 +10,9 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 160
+    "max_hp": 120
   },
+  "damage_scale": 0.74,
   "signature": [
     "round_shield"
   ],

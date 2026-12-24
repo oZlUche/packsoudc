@@ -127,6 +127,8 @@ static func settle_one(f: GameFlow) -> void:
 			f.leave_trophy()     # TROPHY-01：首领留下的大件不搬
 		GameFlow.Screen.LINK:
 			f.link_home()     # LINK-01：打赢核心以后回营
+		GameFlow.Screen.SIDE_PICK:
+			parting(f)     # AREA-EVEN-01
 		GameFlow.Screen.EVENT:
 			if f.run.events.pending_event() != null:
 				f.choose_event(0)
@@ -161,3 +163,16 @@ static func skip_opening_pick(map: Node, run: RunState) -> void:
 		lv.offer_qual = false
 	if map != null and map.get("_level_pick") != null:
 		map.call("_drop_level_pick")
+
+
+## 小型区域离开前的三选一（AREA-EVEN-01）：挑第一件，回营地。返回挑到的
+static func parting(f: GameFlow) -> ItemInstance:
+	var got := f.side_pick_take(0)
+	f.side_pick_go()
+	return got
+
+
+## 同上，只有一局、没有 [GameFlow] 走屏的时候
+static func parting_run(r: RunState) -> void:
+	SidePick.take(r, 0)
+	r.leave_early(SideAreaDef.HOME)

@@ -21,8 +21,9 @@ strength = 1
 schools = Array[StringName]([&"beast_part"])
 base_stats = {
 "block": 2,
-"max_hp": 190
+"max_hp": 210
 }
+damage_scale = 1.1
 signature = Array[StringName]([&"stump_foot"])
 item_tags = Array[StringName]([&"beast_part"])
 loadout = SubResource("Resource_ieww8")

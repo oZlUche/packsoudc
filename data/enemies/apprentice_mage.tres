@@ -30,8 +30,9 @@ display_names = {
 strength = 2
 schools = Array[StringName]([&"magic"])
 base_stats = {
-"max_hp": 110
+"max_hp": 130
 }
+damage_scale = 1.2
 signature = Array[StringName]([&"magic_staff"])
 item_tags = Array[StringName]([&"magic", &"crystal", &"staff", &"remedy"])
 builds = Array[ExtResource("1_thrvu")]([SubResource("Resource_khy0y"), SubResource("Resource_f5x6b")])

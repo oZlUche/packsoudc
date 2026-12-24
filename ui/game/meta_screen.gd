@@ -325,6 +325,10 @@ func open(payload: Dictionary) -> void:
 	_letter_key.name = "LetterKey"
 	_letter_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	link_row.add_child(_letter_key)
+	_talk_key = UiTheme.make_stone_button(UiText.t("sign.talk"), show_sign_talk, false, Vector2.ZERO, 18)     # SIGN-01：两个人在聊那块牌子
+	_talk_key.name = "SignTalkKey"
+	_talk_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	link_row.add_child(_talk_key)
 	_fair_key = UiTheme.make_stone_button(UiText.t("fair.key"), func(): show_tab("fair"), false, Vector2.ZERO, 18)     # FAIR-01
 	_fair_key.name = "FairKey"
 	_fair_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1695,7 +1699,12 @@ func tour() -> CoachOverlay:
 func tour_rect(id: StringName) -> Rect2:
 	var c: Control = null
 	match String(id):
-		"warehouse_page": c = _wh_page
+		"warehouse_page":     # FIRST-HOUR-01：只框到【一键置入】那一排，底下的空白留给纸条，不然纸条压住带回来的东西
+			if _wh_page == null or _wh == null or not _wh_page.is_visible_in_tree():
+				return Rect2()
+			var r: Rect2 = _wh_page.get_global_rect()
+			var keys: Rect2 = _wh.store_key().get_global_rect()
+			return Rect2(r.position, Vector2(r.size.x, keys.end.y + 8.0 - r.position.y)) if _wh.store_key().is_visible_in_tree() else r
 		_:
 			if String(id).begins_with("tab_"):
 				c = _tab_btns.get(String(id).trim_prefix("tab_"))
@@ -1902,9 +1911,9 @@ func _build_dev_drawer(m: MetaState) -> void:
 		if not any_meta:
 			right.add_child(_label("（没有局外 buff 的内容）", 12, UiPalette.DIM))
 	# 局外解锁（069，占位开关）：难度定义里要求的解锁 id 各一个开关；085：章节通关给的解锁也列（关掉 = 教程重新顶上）
-	var unlock_ids: Array[StringName] = []
+	var unlock_ids: Array[StringName] = [Pact.UNLOCK]     # 466：旧进阶逐档的解锁不再读，只留铜板这一个
 	for d in flow.difficulties:
-		if d.requires_unlock != &"" and not unlock_ids.has(d.requires_unlock):
+		if d.requires_unlock != &"" and not String(d.requires_unlock).begins_with("ascension_") and not unlock_ids.has(d.requires_unlock):
 			unlock_ids.append(d.requires_unlock)
 	for c in flow.chapters:
 		if c.grants_unlock != &"" and not unlock_ids.has(c.grants_unlock):
@@ -1913,6 +1922,8 @@ func _build_dev_drawer(m: MetaState) -> void:
 		right.add_child(_label("开发：局外解锁开关", 15, UiPalette.DIM))
 		for uid in unlock_ids:
 			var names: Array[String] = []
+			if uid == Pact.UNLOCK:
+				names.append("难度加点")
 			for d in flow.difficulties:
 				if d.requires_unlock == uid:
 					names.append("难度：" + d.display_name)
@@ -3132,6 +3143,9 @@ func escape() -> bool:
 	if caller_sheet() != null:     # GATE-01：合上，人还在
 		close_caller()
 		return true
+	if _talk_sheet != null:     # SIGN-01
+		close_sign_talk()
+		return true
 	if _letter_sheet != null:     # LETTER-01：合上，信留着
 		close_letter()
 		return true
@@ -3433,6 +3447,8 @@ const LETTER_W := 620.0
 func _sync_letter() -> void:
 	if _letter_key == null:
 		return
+	_talk_key.visible = RoadSigns.talk_waiting(flow.meta) != ""
+	RedDot.attach(_talk_key, 1 if _talk_key.visible else 0)
 	var due := WatchLetters.waiting(flow.meta) >= 0
 	_letter_key.visible = due
 	RedDot.attach(_letter_key, 1 if due else 0)
@@ -3441,6 +3457,41 @@ func _sync_letter() -> void:
 		dot.keep_in = true
 		dot._place()
 	_flower.visible = WatchLetters.bloomed(flow.meta)
+
+
+## SIGN-01：看见过对方牌子的两个角色，回营多说的那一句，每对一次
+var _talk_key: Button = null
+var _talk_sheet: Control = null
+
+
+func show_sign_talk() -> void:
+	if _talk_sheet != null:
+		return
+	var says := flow.hear_sign_talk()
+	_sync_letter()
+	if says.is_empty():
+		return
+	_talk_sheet = _shade(0.72, true)
+	_talk_sheet.name = "SignTalk"
+	_talk_sheet.z_index = 10
+	var panel := _modal_panel(UiText.t("sign.talk"), 24)
+	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_sign_talk))
+	_talk_sheet.get_child(0).add_child(panel)
+	var col := _vbox(18)
+	panel.content.add_child(col)
+	for s: Array in says:
+		var one := _vbox(4)
+		one.add_child(_label(s[0], 17, StoneKit.BRASS))
+		one.add_child(UiTheme.make_wrapped(s[1], 20, StoneKit.TEXT, LETTER_W))
+		col.add_child(one)
+	ModalFocus.open(_talk_sheet)
+
+
+func close_sign_talk() -> void:
+	if _talk_sheet != null:
+		ModalFocus.close(_talk_sheet)
+		_talk_sheet.queue_free()
+		_talk_sheet = null
 
 
 ## 打开等着回的那封：信写在纸上，下面两种回法；合上不回也行，信留着

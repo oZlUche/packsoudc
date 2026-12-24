@@ -155,13 +155,13 @@ static func run_replay(t: TestCase) -> void:
 
 
 static func run_wins(t: TestCase) -> void:
-	t.begin("ELITE-03 · 三套行装各打 60 场（3 档，生命 200）：至少两套能赢；同样三把武器，多带小件的明显难打、但还赢得了")
+	t.begin("ELITE-03 · 三套行装各打 60 场（3 档，生命 200，听冰的 250）：至少两套能赢；同样三把武器，多带小件的明显难打、但还赢得了")
 	var c := E1._c()
 	var got := {}
 	for id: StringName in KITS:
 		got[id] = {}
 		for kit: String in KITS[id]:
-			var me := E1._me(_kit(t, c, KITS[id][kit]))
+			var me := E1._me(_kit(t, c, KITS[id][kit]), 250.0 if id == ICE else E1.HP)     # FOE-EVEN-01：听冰的加强了，身子跟着厚
 			var w := 0
 			for i in FIGHTS:
 				var foe := EnemyKit.spec_of(Trio._build(c, id, 3, i)["content"], c.enemies, c.pool, c.items)

@@ -382,8 +382,8 @@ func _new_def() -> Resource:
 	var def_ := HelpPageDef.new()
 	def_.id = &"new_page"
 	def_.display_name = "新的一页"
-	def_.category = &"flow"
-	def_.order = _pages_in("flow").size()
+	def_.category = &"map"
+	def_.order = _pages_in("map").size()
 	def_.text = "正文"
 	return def_
 
@@ -440,7 +440,7 @@ func _list_entries() -> Array:
 	var by_cat := {}
 	for id in _ids:
 		var d := _page_data(id)
-		var cat := String(d.get("category", "flow"))
+		var cat := String(d.get("category", "map"))
 		if not by_cat.has(cat):
 			by_cat[cat] = []
 		(by_cat[cat] as Array).append([int(d.get("order", 0)), id, d])
@@ -675,7 +675,7 @@ func _pages_in(cat: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in ContentPaths.ids_in(ContentPaths.dirs_of(KIND)[0]):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(_file_of(id)))
-		if parsed is Dictionary and String(parsed.get("category", "flow")) == cat:
+		if parsed is Dictionary and String(parsed.get("category", "map")) == cat:
 			out.append(parsed)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var oa := int(a.get("order", 0))

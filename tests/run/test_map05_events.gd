@@ -93,7 +93,7 @@ static func run_ferry(t: TestCase) -> void:
 static func run_hearth(t: TestCase) -> void:
 	t.begin("MAP05-F · 灶：交最不值钱的一件木材料，体力 +1；别的材料、木头武器、锁住的不算；没木料、体力满灰掉写原因")
 	var c := E._content(CHAPTER)
-	M4._try(t, c, IDS[1], 1, 0, 1, {&"ration": 1})
+	M4._try(t, c, IDS[1], 1, 0, 0, {&"ration": 1})
 	M4._try(t, c, IDS[1], 2, 0, 0, {})
 	var s: RunState = M4._at(c, IDS[1])
 	if s == null:
@@ -130,9 +130,9 @@ static func run_hearth(t: TestCase) -> void:
 
 
 static func run_line(t: TestCase) -> void:
-	t.begin("MAP05-F · 钓线：慢慢收倒计时 −2、熏鱼 ×1、布料 ×1；一把扯一半 +20、一半体力 −1；割断什么都不动")
+	t.begin("MAP05-F · 钓线：慢慢收倒计时 −1、熏鱼 ×2、布料 ×2；一把扯一半 +20、一半体力 −1；割断什么都不动")
 	var c := E._content(CHAPTER)
-	M4._try(t, c, IDS[2], 0, 0, 2, {&"smoked_fish": 1, DOWN: 1})
+	M4._try(t, c, IDS[2], 0, 0, 1, {&"smoked_fish": 2, DOWN: 2})
 	M4._try(t, c, IDS[2], 2, 0, 0, {})
 	var s: RunState = M4._at(c, IDS[2])
 	_labels(t, s, 0, ["2", "1"])

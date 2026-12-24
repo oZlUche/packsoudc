@@ -105,9 +105,11 @@ static func _escape(r: RunState, prefix: Array, exits: Array, blocked: Array) ->
 		var paid := r.travel.paid_steps
 		var places := r.travel.new_places
 		var cuts := 0
+		var stars := 0
 		var seen := {}
 		for i in range(1,path.size()):
-			var bill := r.travel.quote(MapNavigator.resolve_step(r.map,path[i-1],path[i]),paid,places,seen,at,cuts)
+			var bill := r.travel.quote(MapNavigator.resolve_step(r.map,path[i-1],path[i]),paid,places,seen,at,cuts,stars)
+			stars = int(bill.stars)
 			cuts += int(bill.cut)
 			at += int(bill.actions)
 			# 为首次到访的普通遭遇预留一行动，不从玩家实际余额扣除。

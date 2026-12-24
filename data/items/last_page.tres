@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_3pawu"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ta3dq"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_ykjxs"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_80efa"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_46gvm"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_ykujg"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_3f4mj"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_8u03a"]
+
+[sub_resource type="Resource" id="Resource_jwgfc"]
+script = ExtResource("7_3f4mj")
+
+[resource]
+script = ExtResource("6_ykujg")
+id = &"last_page"
+display_name = "最后一页"
+display_names = {
+"en": "The Last Page"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_jwgfc")
+rarity = 4
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "cloth"

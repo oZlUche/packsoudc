@@ -53,7 +53,7 @@ func _main() -> void:
 	quit(0)
 
 
-func _outfit(f: GameFlow) -> void:
+func _prepare(f: GameFlow) -> void:
 	if _have.is_empty():
 		return
 	f.tech_defs.assign(_techs)

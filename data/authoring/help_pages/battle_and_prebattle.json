@@ -4,7 +4,9 @@
   "display_names": {
     "en": "Battle and Pre-battle"
   },
-  "order": 2,
+  "category": "combat",
+  "group": "combat_rule",
+  "order": 1,
   "text": "战斗点、事件和搜索遭遇都可能引发战斗。先在战前准备中查看右侧对手的装备和属性，再整理左侧的棋盘。放在{zone:地上}的道具不参战，战后仍在原处。即使没有能出手的道具，也可以点【开战】。\n\n战斗播放时，时间轴随战况记录每次伤害和倒下的时刻。拖动时间轴查看细节，也可以暂停、调整倍速或跳过。\n\n打赢后可领取战利品。普通战斗失利会损失体力，输给精英损失更多，输掉核心战斗则直接战败。战斗点用过后不能再挑战。搜索遭遇中，打输不失去体力，打赢可继续搜索。",
   "texts": {
     "en": "Battles can start at battle nodes, during events or while searching. In Pre-battle, inspect your opponent's gear and stats on the right, then arrange your Board on the left. Items on the {zone:地上} stay there and take no part in combat. You can select Fight even without an item that can attack.\n\nDuring Battle Playback, the timeline records each hit and fall as the fight unfolds. Drag it to inspect a moment, pause the action, adjust the speed or skip to the end.\n\nWin to claim loot. Losing a normal battle costs Vitality. Elites cost more, and losing at the Core ends your run in defeat. You can't retry a spent battle node. In a search encounter, a loss costs no Vitality and a win lets you keep searching."
@@ -12,6 +14,8 @@
   "related": [
     "auto_battle",
     "vitality",
-    "extraction_and_defeat"
+    "extraction_and_defeat",
+    "terrain",
+    "fight_recap"
   ]
 }

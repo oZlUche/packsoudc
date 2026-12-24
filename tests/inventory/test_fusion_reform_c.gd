@@ -244,6 +244,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
+	out.append_array(["jealous_blade", "hungry_box", "wandering_ring", "heavy_heart", "upside_lamp", "last_page"])     # CURSE-01
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	out.append("snow_broom")     # FOE-NEW-01 扫雪的
@@ -253,6 +254,8 @@ static func _expected_no_random() -> Array[String]:
 	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
 	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
 	out.append_array(["moth_dust"])     # NIGHT-01 蛾子身上的粉
+	# FUSE-01：八件只能合出来
+	out.append_array(["bell_hammer", "anchor_shield", "lamp_hook", "sand_glass_blade", "rain_boots", "echo_gloves", "sap_blade", "twin_mirror"])
 	return out
 
 
@@ -284,7 +287,8 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 ## 角色文件另查（只许借件点名），这里跳过
 ## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
 ## CODEX-01：百科页的 `see_items` 只是「在这儿能看到哪些道具」的链接，不发东西
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls", "help_pages"]
+## 466：首领第三级（守卫核心）在 pact_options 点名联动道具
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "pact_options", "characters", "market_stalls", "help_pages"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
 ## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）

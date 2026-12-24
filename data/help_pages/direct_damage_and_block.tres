@@ -10,7 +10,8 @@ display_names = {
 "en": "Direct Damage, Block and Aegis"
 }
 category = &"combat"
-order = 1
+group = &"combat_rule"
+order = 2
 text = "{b}什么算直接伤害？{/b}
 
 只有攻击算直接伤害，包括武器附魔追加的攻击。持续伤害、元素反应和反伤等效果都不算。未特别注明的「受伤时」和「造成伤害后」通常只响应攻击。

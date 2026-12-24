@@ -12,7 +12,7 @@
 
 [sub_resource type="Resource" id="Resource_r36ba"]
 script = ExtResource("3_l5jh2")
-actions = 3
+actions = 2
 
 [sub_resource type="Resource" id="Resource_rg2nh"]
 script = ExtResource("4_5jqig")
@@ -24,7 +24,7 @@ faction = &"envoy"
 
 [sub_resource type="Resource" id="Resource_pdioq"]
 script = ExtResource("7_q8hkj")
-actions = 3
+actions = 2
 
 [sub_resource type="Resource" id="Resource_y1ic7"]
 script = ExtResource("1_s6hqk")
@@ -43,6 +43,7 @@ amount = -1
 [sub_resource type="Resource" id="Resource_xsmao"]
 script = ExtResource("8_jscqe")
 item = &"copper_ingot"
+count = 2
 
 [sub_resource type="Resource" id="Resource_72iq8"]
 script = ExtResource("1_s6hqk")

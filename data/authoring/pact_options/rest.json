@@ -1,0 +1,19 @@
+{
+  "id": "rest",
+  "display_name": "休整稀少",
+  "display_names": {
+    "en": "Scarce Rest"
+  },
+  "order": 5,
+  "ranks": [
+    {
+      "text": "休息点只留一半",
+      "texts": {
+        "en": "Only half the rest points remain"
+      },
+      "fields": {
+        "rest_keep_percent": 50
+      }
+    }
+  ]
+}

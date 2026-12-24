@@ -9,7 +9,7 @@ const Chain := preload("res://core/run/event_chain.gd")
 const Hands := preload("res://core/run/hands_table.gd")
 const Stop := preload("res://core/run/caravan_stop.gd")
 ## 没做进来的两样：行先留着
-const WAITING := ["curses", "camp_fair"]
+const WAITING := ["curses"]
 const FRESH := {"runs": 0, "at": 0, "lit": []}
 const SEEDS := 10
 
@@ -53,6 +53,7 @@ static func _on_map(r: RunState) -> Dictionary:
 		var event := StringName(String(n.content.get("event", "")))
 		mark.call("search_spots", n.content.has(PuzzleSpot.KEY))
 		mark.call("elite_origins", n.content.has(EliteOrigin.KEY))
+		mark.call("terrain", n.content.has(Terrain.KEY))
 		mark.call("odd_chests", ChestTemper.of(n) != &"")
 		mark.call("odd_shops", n.content.has(OddShop.KEY))
 		mark.call("caravan", n.content.has("caravan_until"))
@@ -69,7 +70,7 @@ static func run_table(t: TestCase) -> void:
 	var f := NodeTrial.new_flow(SLOT)
 	var seen := {}
 	var code := ""
-	for path in ["res://core/meta", "res://core/run", "res://core/run/modules", "res://ui/game", "res://ui/widgets"]:
+	for path in ["res://core/meta", "res://core/run", "res://core/run/modules", "res://core/run/hunters", "res://ui/game", "res://ui/widgets"]:
 		for file in DirAccess.get_files_at(path):
 			if file.ends_with(".gd"):
 				code += FileAccess.get_file_as_string(path + "/" + file)

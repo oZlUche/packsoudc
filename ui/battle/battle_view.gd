@@ -814,6 +814,7 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("steps") and e.side < _overlays.size():
 					_overlays[e.side].note_step(e.get_int(&"uid"), e.get_int(&"next"), e.get_int(&"steps"))     # 175：法杖轮读到第几颗
 		BattleEvent.EFFECT_RESOLVED:
+			_light_sign(e)
 			if e.get_name(&"effect") == Terrain.EFFECT and e.payload.has("moved"):     # TERRAIN-01：地板转了一下
 				var moved: Dictionary = e.payload["moved"]
 				for uid: Variant in moved:
@@ -837,7 +838,11 @@ func _apply(e: BattleEvent) -> void:
 			if e.get_name(&"effect") == Gloves.FALCON and e.side >= 0 and e.side < _overlays.size():     # GLOVE-01：手套上转着歇的那几秒
 				_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
 				return
-			if e.get_name(&"effect") in [RuleBreakers.CLASP, RuleBreakers.TURNED, RuleBreakers.FLAME]:     # UNIQUE-02
+			if e.get_name(&"effect") == Cursed.PAGE:     # CURSE-01
+				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
+					_panels[e.side].popup_text(UiText.t("pop.last_page"), Color.PALE_GREEN, _popup_scale())
+				return
+			if e.get_name(&"effect") in [RuleBreakers.CLASP, RuleBreakers.TURNED, RuleBreakers.TWIN, RuleBreakers.FLAME]:     # UNIQUE-02
 				if e.payload.has("ready_at") and e.payload.has("uid") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
 				var word := RuleBreakers.popup(e)
@@ -966,6 +971,16 @@ func _apply(e: BattleEvent) -> void:
 
 
 ## 157：出手那件的格子亮一下（跳转时不亮）
+## FOE-READ-01：对手的机关发动，和战前同一个图标在它那件东西上亮一下
+func _light_sign(e: BattleEvent) -> void:
+	var row := FoeSigns.shown(e)
+	if row.is_empty() or _suppress_popups or _overlays.size() < 2:
+		return
+	var uid := FoeSigns.holder(_overlays[1].view.inventory, row[1])
+	if uid >= 0:
+		_overlays[1].show_sign(uid, row[0], row[2], StatMath.to_float(e.time))
+
+
 func _flash(e: BattleEvent) -> void:
 	if _suppress_popups or e.side < 0 or e.side >= _overlays.size():
 		return
@@ -1158,6 +1173,7 @@ func _build() -> void:
 		_board_slots.append(slot)
 		_boards.append(board)
 		_overlays.append(o)
+	FoeSignLayer.warm()
 
 	# 272 战记：棋盘下方、控制条上方一栏深底卷栏（铜面板定高 [constant LOG_HEIGHT]；开发工具里撑满剩下的高）
 	_log_box = PanelContainer.new()

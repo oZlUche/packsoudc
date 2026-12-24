@@ -53,10 +53,10 @@ static func run_distribution(t: TestCase) -> void:
 static func run_options(t: TestCase) -> void:
 	t.begin("MAP06-F · 每个选项走一遍：写的和实得一致")
 	var c := E._content(CH)
-	EM._pick(t, c, &"event_wood_post", 0, 0, 0, 2, {&"ration": 1}, ["2", "1"])
-	EM._pick(t, c, &"event_wood_post", 1, 25, -1, 0, {&"rope_coil": 1}, ["1", "25"])
-	EM._pick(t, c, &"event_wood_ribbons", 1, 0, 0, 2, {&"linen_bolt": 2}, ["2"])
-	EM._pick(t, c, &"event_wood_ring", 1, 0, 0, 1, {&"glowcap": 1}, ["1"])
+	EM._pick(t, c, &"event_wood_post", 0, 0, 1, 2, {&"ration": 1}, ["2", "体力 +1", "×1"])
+	EM._pick(t, c, &"event_wood_post", 1, 35, -1, 0, {&"rope_coil": 1}, ["1", "35"])
+	EM._pick(t, c, &"event_wood_ribbons", 1, 0, 0, 2, {&"linen_bolt": 4}, ["2", "4"])
+	EM._pick(t, c, &"event_wood_ring", 1, 0, 0, 0, {&"glowcap": 1}, ["1"])
 	M4._try(t, c, &"event_wood_ring_gift", 0, 0, 0, {}, 1)
 	t.eq((M4._out(c.events[&"event_wood_ring_gift"], 0, GiveRandomItem) as GiveRandomItem).rarity_floor, 2, "保底稀有")
 	EM._fights(t, c, &"event_wood_ring_wake", 0)
@@ -102,12 +102,14 @@ static func run_locked(t: TestCase) -> void:
 	low.vitality.spend(low.vitality.current - 1, &"test")
 	EM._grey(t, low, 1, "体力 1")
 	low.dispose()
-	for row in [[&"event_wood_post", 0, 2], [&"event_wood_ribbons", 1, 2], [&"event_wood_ring", 0, 1], [&"event_wood_ring", 1, 1]]:
+	for row in [[&"event_wood_post", 0, 2], [&"event_wood_ribbons", 1, 2], [&"event_wood_ring", 0, 1]]:
 		var s: RunState = M4._at(c, row[0])
 		var cd := CountdownModule.of(s)
 		t.check(cd != null and cd.has_countdown(), "这张图有倒计时")
 		s.travel.clock.total += cd.left() - int(row[2])
 		t.eq(cd.left(), int(row[2]), "只剩 %d" % row[2])
+		if row[0] == &"event_wood_ring":
+			t.check(bool(s.events.option_state(1)["ok"]), "贴着边摘不花倒计时，剩 1 也能选")
 		EM._grey(t, s, row[1], "%s[%d] 时间不够" % [row[0], int(row[1]) + 1])
 		s.travel.clock.total -= 1
 		t.check(bool(s.events.option_state(row[1])["ok"]), "%s[%d] 多一点就能选" % [row[0], int(row[1]) + 1])

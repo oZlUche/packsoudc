@@ -122,11 +122,11 @@ static func _pick_chapter(setup, id: StringName) -> void:
 
 
 static func _key(setup, i: int) -> Button:
-	return setup._map_list.find_child("Sluice_%d" % (i + 1), true, false)
+	return setup._extras.find_child("Sluice_%d" % (i + 1), true, false)
 
 
 static func frame_entry(t: TestCase, root: Window) -> void:
-	t.begin("SLUICE-01 · 入口：74 没有，75 有；不能开的图、钱不够灰着并说明；换图换规模作废；重进不换")
+	t.begin("SLUICE-01 · 入口：74 没有，75 有；不能开的图、钱不够不列；换图换规模作废；重进不换")
 	var game = _game(root, 74)
 	var flow: GameFlow = game.flow
 	var setup = _at_map(game, &"sunken_mine")
@@ -152,17 +152,18 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 	setup.choose_scale(&"small")
 	setup.choose_scale(&"medium")
 	_pick_chapter(setup, &"free_mode")
-	t.check(_key(setup, 0).disabled and setup.sluice_note(0) == UiText.t("sluice.no_map"), "废墟不能开，说明原因")
+	t.check(_key(setup, 0) == null and setup.sluice_note(0) == UiText.t("sluice.no_map"), "废墟不能开，不列")     # DEPART-TIDY-01：选不了的不列
 	flow.meta.funds = 29
 	_pick_chapter(setup, &"clockwork_hourglass")
-	t.check(_key(setup, 0).disabled and setup.sluice_note(0) == UiText.t("sluice.poor") % 30, "29 金：钱不够")
+	t.check(_key(setup, 0) == null and setup.sluice_note(0) == UiText.t("sluice.poor") % 30, "29 金：钱不够，不列")
 	flow.meta.funds = 30
 	setup._refresh()
-	t.check(not _key(setup, 0).disabled, "30 金：刚好")
+	t.check(_key(setup, 0) != null, "30 金：刚好")
 	setup.choose_sluice(0)
 	flow.meta.funds = 29
 	setup._refresh()
 	t.check(setup.can_depart() != "" and not setup.depart(), "选好以后钱没了：出发不了")
+	t.check(_key(setup, 0) != null and _key(setup, -1) != null, "那一道还列着，能退回不开")
 	setup.cancel()
 	t.eq(flow.meta.funds, 29, "取消不扣")
 	# 指定的种子会盖过固定的那份，这里不指定
@@ -180,16 +181,16 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 
 
 static func frame_second_map(t: TestCase, root: Window) -> void:
-	t.begin("SLUICE-01 · 和底图二不能同一趟：选了底图二闸就关上、灰着说明；换回来能开")
+	t.begin("SLUICE-01 · 和底图二不能同一趟：选了底图二闸就关上、不列；换回来能开")
 	var game = _game(root, 100)
 	var setup = _at_map(game, &"clockwork_hourglass")
 	setup.choose_sluice(0)
 	t.check(not setup.sluice_gate().is_empty(), "底图一开着闸")
 	setup.choose_atlas(true)
 	t.check(setup.sluice_gate().is_empty() and setup._preview.gate.is_empty() and setup.sluice_price() == 0, "闸关上，不收钱")
-	t.check(_key(setup, 0).disabled and setup.sluice_note(0) == UiText.t("sluice.no_second"), "灰着，说明原因")
+	t.check(_key(setup, 0) == null and setup.sluice_note(0) == UiText.t("sluice.no_second"), "不列了")
 	setup.choose_atlas(false)
-	t.check(not _key(setup, 0).disabled, "换回底图一能开")
+	t.check(_key(setup, 0) != null, "换回底图一能开")
 	F._close(game)
 
 
@@ -264,7 +265,7 @@ static func frame_fail(t: TestCase, root: Window) -> void:
 
 
 static func frame_rubbing(t: TestCase, root: Window) -> void:
-	t.begin("SLUICE-01、RUBBING-01 · 用拓本的这一趟开不了闸，写原因；不用拓本又能开")
+	t.begin("SLUICE-01、RUBBING-01 · 用拓本的这一趟开不了闸，不列；不用拓本又能开")
 	var game = _game(root, 100)
 	var flow: GameFlow = game.flow
 	var setup = _at_map(game, &"sunken_mine")
@@ -276,7 +277,7 @@ static func frame_rubbing(t: TestCase, root: Window) -> void:
 	t.check(not setup.sluice_gate().is_empty(), "先开了第一道")
 	setup.choose_rubbing(true)
 	t.check(setup.rub_now() and setup.sluice_gate().is_empty() and setup.sluice_price() == 0, "改用拓本：闸作废，不收钱")
-	t.check(_key(setup, 0).disabled and setup.sluice_note(0) == UiText.t("sluice.no_rub"), "灰着，写原因")
+	t.check(_key(setup, 0) == null and setup.sluice_note(0) == UiText.t("sluice.no_rub"), "不列了")
 	setup.choose_rubbing(false)
-	t.check(not _key(setup, 0).disabled, "不用拓本又能开")
+	t.check(_key(setup, 0) != null, "不用拓本又能开")
 	game.free()

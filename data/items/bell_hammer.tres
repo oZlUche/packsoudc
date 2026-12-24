@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_gvrjl"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_uc6mx"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_yaexs"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_ng6xq"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_kpb1u"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_jqeml"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_c1e4l"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_68tuq"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_c841l"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="10_smmyp"]
+[ext_resource type="Script" path="res://core/battle/costs/charge_cost.gd" id="11_wiu2m"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="12_p2flm"]
+[ext_resource type="Script" path="res://core/battle/effects/stagger_weapons.gd" id="13_bkbht"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="14_8p4ta"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_resource_below.gd" id="15_ei6sa"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="16_a1kk8"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="17_yorgd"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="18_p8blj"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="19_6ndc8"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="20_qs6ry"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="21_awq22"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="22_jd4rd"]
+
+[sub_resource type="Resource" id="Resource_oxv7b"]
+script = ExtResource("4_ng6xq")
+
+[sub_resource type="Resource" id="Resource_t2u0e"]
+script = ExtResource("6_jqeml")
+amount = 22.0
+
+[sub_resource type="Resource" id="Resource_2pqdk"]
+script = ExtResource("8_68tuq")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_q60ju"]
+script = ExtResource("9_c841l")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_h5bce"]
+script = ExtResource("3_yaexs")
+trigger = SubResource("Resource_q60ju")
+cadence = SubResource("Resource_oxv7b")
+costs = Array[ExtResource("5_kpb1u")]([SubResource("Resource_t2u0e")])
+effects = Array[ExtResource("7_c1e4l")]([SubResource("Resource_2pqdk")])
+
+[sub_resource type="Resource" id="Resource_h4yo4"]
+script = ExtResource("10_smmyp")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_3r3ie"]
+script = ExtResource("11_wiu2m")
+n = 4
+
+[sub_resource type="Resource" id="Resource_uukyj"]
+script = ExtResource("12_p2flm")
+max_uses = 2
+
+[sub_resource type="Resource" id="Resource_720qw"]
+script = ExtResource("13_bkbht")
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_5msh7"]
+script = ExtResource("14_8p4ta")
+direction = 1
+own_only = true
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_akari"]
+script = ExtResource("3_yaexs")
+trigger = SubResource("Resource_5msh7")
+cadence = SubResource("Resource_h4yo4")
+costs = Array[ExtResource("5_kpb1u")]([SubResource("Resource_3r3ie"), SubResource("Resource_uukyj")])
+effects = Array[ExtResource("7_c1e4l")]([SubResource("Resource_720qw")])
+
+[sub_resource type="Resource" id="Resource_xouct"]
+script = ExtResource("10_smmyp")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_kjgg4"]
+script = ExtResource("12_p2flm")
+metadata/part_ref = &"uses_1"
+
+[sub_resource type="Resource" id="Resource_6yhay"]
+script = ExtResource("13_bkbht")
+seconds = 2.5
+
+[sub_resource type="Resource" id="Resource_188ux"]
+script = ExtResource("15_ei6sa")
+resource_key = &"armor"
+percent = 0
+
+[sub_resource type="Resource" id="Resource_28p7h"]
+script = ExtResource("3_yaexs")
+trigger = SubResource("Resource_188ux")
+cadence = SubResource("Resource_xouct")
+costs = Array[ExtResource("5_kpb1u")]([SubResource("Resource_kjgg4")])
+effects = Array[ExtResource("7_c1e4l")]([SubResource("Resource_6yhay")])
+
+[sub_resource type="Resource" id="Resource_gf1ar"]
+script = ExtResource("16_a1kk8")
+base_stats = {
+"damage": 30
+}
+rules = Array[ExtResource("3_yaexs")]([SubResource("Resource_h5bce"), SubResource("Resource_akari"), SubResource("Resource_28p7h")])
+
+[sub_resource type="Resource" id="Resource_m2ndj"]
+script = ExtResource("21_awq22")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("20_qs6ry")
+id = &"bell_hammer"
+display_name = "报时锤"
+display_names = {
+"en": "Hour-Striker"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_m2ndj")
+rarity = 3
+value = 78
+weight = 6
+tags = Array[StringName]([&"weapon", &"melee", &"burst", &"two_hand", &"clockwork", &"no_random_source"])
+material = "metal"
+combat = SubResource("Resource_gf1ar")
