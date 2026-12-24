@@ -9,7 +9,7 @@ extends RefCounted
 const CHANCE := 30
 const STAY := 0.6
 ## 中段：离出发点的步数占最远那个点的几成
-const NEAR := 0.3
+const NEAR := 0.25
 const FAR := 0.7
 const KEY := "wagon"
 const REASON := &"wagon"

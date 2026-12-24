@@ -30,7 +30,7 @@ var _push: Button = null
 func open(_payload: Dictionary) -> void:
 	_cart = flow.run.cart
 	var panel := _centered_panel(Vector2.ZERO)
-	_frame_title(UiText.pick({"zh": "矿车", "en": "Mine Cart"}))
+	_frame_title(_title())
 	var row := _hbox(24)
 	panel.add_child(row)
 
@@ -40,11 +40,9 @@ func open(_payload: Dictionary) -> void:
 	_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(_view)
 	BoardFrame.wrap(_view)
-	var where := _wrapped(BunkhouseBox.cart_text(Bunkhouse.cart_target(flow.run)), 16, UiPalette.FG, 300)
-	where.name = "Where"
-	left.add_child(where)
+	_add_notes(left)
 	var keys := _hbox(8)
-	_push = ScrollKey.primary(UiText.pick({"zh": "推下去", "en": "Push it down"}), push)
+	_push = ScrollKey.primary(_push_text(), push)
 	_push.name = "Push"
 	keys.add_child(_push)
 	var back := ScrollKey.make(UiText.t("fire.close"), to_map)
@@ -62,6 +60,23 @@ func open(_payload: Dictionary) -> void:
 	_drag.drag_finished.connect(_on_drag_finished)
 	_cart.bed.changed.connect(_refresh)
 	_refresh()
+
+
+#region 货车的车厢（[code]wagon_screen.gd[/code]）换掉的几处
+func _title() -> String:
+	return UiText.pick({"zh": "矿车", "en": "Mine Cart"})
+
+
+func _push_text() -> String:
+	return UiText.pick({"zh": "推下去", "en": "Push it down"})
+
+
+## 车斗下面那几行字
+func _add_notes(left: Container) -> void:
+	var where := _wrapped(BunkhouseBox.cart_text(Bunkhouse.cart_target(flow.run)), 16, UiPalette.FG, 300)
+	where.name = "Where"
+	left.add_child(where)
+#endregion
 
 
 #region 公开动作

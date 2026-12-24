@@ -453,6 +453,8 @@ func _sync_station() -> void:
 			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
 			if house_tag != "":
 				tags[int(_run.root_house.node)] = house_tag
+		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
+			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -629,6 +631,94 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	var line := UiText.t("chill.warmer") % Names.of(inst.def)
 	_note("　" + line)
 	_hud_host.notice(line, true)
+
+
+#region EXTRACT-01 顺路的货车、信号烟
+var _wagon_button: Button = null
+var _smoke_button: Button = null
+var _smoke_note := -1
+
+
+func _ways_out_key(key_name: String, act: Callable, top: float) -> Button:
+	var b := _button("", act, 20)
+	b.name = key_name
+	add_child(b)
+	b.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	b.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	b.offset_top = top
+	b.offset_bottom = top + 54
+	b.hide()
+	return b
+
+
+## 站在货车旁亮出「搭车」；带着信号烟、点得着时亮出「点信号烟」，点着以后换成「接着等」
+func _sync_ways_out() -> void:
+	var free := _map_available() and _coach == null
+	var ride := free and RoadWagon.can_board(_run)
+	if ride and _wagon_button == null:
+		_wagon_button = _ways_out_key("WagonKey", open_wagon, -130)
+		_wagon_button.text = WaysOutText.tx("ride")
+	if _wagon_button != null:
+		_wagon_button.visible = ride
+	var lit := SignalSmoke.burning(_run)
+	var p := SignalSmoke.preview(_run) if free and not lit else {}
+	var show_smoke: bool = free and (SignalSmoke.can_wait(_run) if lit else p["shown"])
+	if show_smoke and _smoke_button == null:
+		_smoke_button = _ways_out_key("SmokeKey", smoke_act, -190)
+	if _smoke_button != null:
+		_smoke_button.visible = show_smoke
+		if show_smoke:
+			_smoke_button.text = WaysOutText.wait_key(_run) if lit else WaysOutText.light_key(p)
+			_smoke_button.disabled = not flow.writable() or (not lit and p["why"] != "")
+	if not _run.smoke.is_empty():
+		var left := int(_run.smoke["left"])
+		if left == -1 and _smoke_note >= 0:     # 刚刚作废
+			say(WaysOutText.tx("void"))
+			_note("　" + WaysOutText.tx("void"))
+		_smoke_note = left
+
+
+func open_wagon() -> bool:
+	return _map_available() and flow.open_wagon()
+
+
+## 点烟先问一声（写明等多久、走开就作废）；已经点着就接着等
+func smoke_act() -> bool:
+	if not _map_available():
+		return false
+	if SignalSmoke.burning(_run):
+		flow.wait_smoke()
+		if is_inside_tree() and not _run.is_over():
+			_after_move()
+		return true
+	var p := SignalSmoke.preview(_run)
+	if not p["shown"] or p["why"] != "":
+		return false
+	_confirm = _shade(0.7, true)
+	_confirm.name = "SmokeAsk"
+	var panel := _modal_panel(WaysOutText.tx("smoke"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(12)
+	panel.content.add_child(col)
+	col.add_child(_wrapped(WaysOutText.smoke_ask(_run, p), 16, UiPalette.FG, 420))
+	var keys := _hbox(8)
+	col.add_child(keys)
+	var go := ScrollKey.primary(WaysOutText.tx("light"), light_smoke)
+	go.name = "Light"
+	keys.add_child(go)
+	keys.add_child(ScrollKey.make(WaysOutText.tx("no"), cancel_extract))
+	return true
+
+
+func light_smoke() -> bool:
+	cancel_extract()
+	if not flow.light_smoke():
+		return false
+	_smoke_note = int(_run.smoke["left"])
+	if is_inside_tree() and not _run.is_over():
+		_after_move()
+	return true
+#endregion
 
 
 #region HIDDEN-04 老班房
@@ -1195,6 +1285,8 @@ func _process(_delta: float) -> void:
 		_sync_cloud()
 	if _run != null and not _run.root_house.is_empty():
 		_sync_house()
+	if _run != null:
+		_sync_ways_out()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -2779,6 +2871,8 @@ func node_tip_text(id: int) -> String:
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
 	if library == "":
 		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
+	if library == "" and RoadWagon.visible_to_player(_run) and int(_run.wagon.node) == id:
+		library = WaysOutText.wagon_tip(_run)     # EXTRACT-01
 	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library != "":

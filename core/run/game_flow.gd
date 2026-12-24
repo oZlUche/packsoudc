@@ -1136,9 +1136,11 @@ func backfill_difficulty_unlocks() -> Array[StringName]:
 	if meta == null:
 		return out
 	var won := {}
-	for row in meta.history + [meta.best_run]:
-		if String((row as Dictionary).get("outcome", "")) == "extracted" and not bool((row as Dictionary).get("negotiated", false)) and not bool((row as Dictionary).get("wagon", false)):
-			won[String((row as Dictionary).get("difficulty", ""))] = true
+	for row: Dictionary in meta.history + [meta.best_run]:
+		if String(row.get("outcome", "")) != "extracted" or bool(row.get("negotiated", false)) or bool(row.get("wagon", false)) \
+				or String(row.get("reason", "")) in ["negotiated", String(RoadWagon.REASON)]:     # 谈判过关、搭货车走的不推进难度（对局记录写 reason，最佳一局写记号）
+			continue
+		won[String(row.get("difficulty", ""))] = true
 	for d in difficulties:
 		if d.grants_unlock != &"" and won.has(String(d.id)) and meta.grant_unlock(d.grants_unlock):
 			out.append(d.grants_unlock)
