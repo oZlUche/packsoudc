@@ -155,8 +155,8 @@ static func run_note(t: TestCase) -> void:
 				it.stats.ensure(BattleStats.CRIT_CHANCE).base = 0
 		return U._fight(spec, U._dummy(), 60.0)
 	var with := [["greatsword", Vector2i(1, 0)], ["drowned_note", Vector2i(5, 0)]]
-	var hits := func(r: BattleResult) -> Array:
-		return r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1).map(func(e: BattleEvent) -> int: return e.get_int(&"amount"))
+	var hits := func(fought: BattleResult) -> Array:
+		return fought.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1).map(func(e: BattleEvent) -> int: return e.get_int(&"amount"))
 	var r: BattleResult = fight.call(with, 18.0, 0.0)     # 一下 12：第一下付得起，第二下剩 6，付一半，第三下没有了
 	var got: Array = hits.call(r)
 	t.eq(got.size(), 2, "两下以后耐力空了")
