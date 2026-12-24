@@ -300,7 +300,7 @@ func _enemy_name(content: Dictionary) -> String:
 	var def := flow.enemies.enemy(StringName(String(content.get("enemy", "")))) if not content.is_empty() else null
 	if def == null:
 		return UiText.t("screen.enemy")
-	return EnemyRank.prefix(def, _enemy_metal(content)) + EnemyKit.title_of(content, def)     # 360 A10 title, 365 age prefix
+	return EnemyKit.title_of(content, def, EnemyRank.prefix(def, _enemy_metal(content)))     # 360 A10 title, 365 age prefix
 
 
 ## 365: this fight's rank (difficulty level + node type; a guard flag in the content is always gold)
@@ -322,7 +322,7 @@ func _enemy_plate(content: Dictionary) -> Nameplate:
 		return blank
 	var metal := _enemy_metal(content)
 	var art := Nameplate.enemy_layers(id, metal)
-	var plate := Nameplate.new().setup(EnemyRank.prefix(def, metal) + EnemyKit.title_of(content, def), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
+	var plate := Nameplate.new().setup(EnemyKit.title_of(content, def, EnemyRank.prefix(def, metal)), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
 	plate.portrait_slot.set_mirrored(true)     # author 2026-11-21: the opponent stands on the right, so it faces left
 	if def.element_body != &"":     # 426: the body icon (white, tinted by element) sits in the badge slot, hover explains the trait
 		plate.set_badge(Nameplate.body_icon(def.element_body), StatsStrip.element_body_line(def.element_body, def.element_body_taken),

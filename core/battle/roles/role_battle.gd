@@ -39,3 +39,8 @@ func paid(_rc: RuleContext, _key: StringName, _paid: int) -> void:
 ## 挨了一下、扣完血（还没判死）：[param hp_before] 扣之前的生命，[param to_hp] 该落到生命上的量
 func hurt(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket, _hp_before: int, _to_hp: int) -> void:
 	pass
+
+
+## 生命归零、要倒下了：返回真 = 这一次不倒（自己把生命补回 1 点以上）。排在别的免死前面
+func saves(_ctx: BattleContext, _me: CombatantRuntime) -> bool:
+	return false

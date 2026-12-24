@@ -62,6 +62,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["trick"] = String(spec.trick)
 		out["trick_value"] = spec.trick_value
 		out["trick_uids"] = spec.trick_uids.duplicate()
+	if spec.role is EliteOriginBattle:     # ELITE-MOD-01
+		out["origin"] = String((spec.role as EliteOriginBattle).id)
 	if spec.snatcher:     # RIDGE-BOSS-02
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
@@ -129,6 +131,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.snares = bool(d.get("snares", false))
 	spec.snare_target = int(d.get("snare_target", 0))
 	spec.hive_sting = int(d.get("hive_sting", 0))
+	if d.has("origin"):
+		spec.role = EliteOriginBattle.make(StringName(String(d["origin"])))
 	spec.trick = StringName(String(d.get("trick", "")))
 	spec.trick_value = int(d.get("trick_value", 0))
 	for u in d.get("trick_uids", []):

@@ -24,6 +24,7 @@ const DEFAULTS := {
 	"vitality": -1,      # 体力；-1 = 满
 	"strength": -1,      # 敌人强度；-1 = 按章节算
 	"finds": "",         # 搜索点每次搜出什么：一次一段用 / 隔开，一次几件用 , 隔开；空 = 随机
+	"origin": "",        # 精英的来头（[constant EliteOrigin.ALL]）；空 = 没有
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
 	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
@@ -100,6 +101,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有章节 %s" % s["chapter"]
 	if String(s["character"]) != "" and f.character_of(StringName(String(s["character"]))) == null:
 		return "没有角色 %s" % s["character"]
+	if String(s["origin"]) != "" and (kind != "elite" or not EliteOrigin.ALL.has(StringName(String(s["origin"])))):
+		return "没有 %s 这种来头，来头也只给精英" % s["origin"]
 	if String(s["difficulty"]) != "" and f.difficulty_of(StringName(String(s["difficulty"]))) == null:
 		return "没有难度 %s" % s["difficulty"]
 	if String(s["faith"]) != "" and not f.faith_defs.has(StringName(String(s["faith"]))):
@@ -209,6 +212,8 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	node.type = KINDS[String(s["kind"])]     # 开局挂的那些隐藏内容可能改过它
 	if String(s["kind"]) == "event" and String(s["id"]) != "":
 		node.content["event"] = String(s["id"])
+	if String(s["origin"]) != "":
+		node.content[EliteOrigin.KEY] = String(s["origin"])
 	if String(s["kind"]) == "chest":
 		ChestPlacer.roll_one(node, run.events.chest_rules(), run.events.chest_skin)
 		if int(s["rarity"]) >= 0:

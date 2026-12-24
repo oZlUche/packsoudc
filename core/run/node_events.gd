@@ -286,7 +286,7 @@ func retype(node: MapNode, type: StringName) -> void:
 	# old pre-084 bag keys; before, spoils / build / wild stayed and a new enemy without spoils dropped the old beast's
 	for key in EnemyPlacer.CONTENT_KEYS:
 		node.content.erase(key)
-	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, "bags", "bag"]:
+	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, EliteOrigin.KEY, "bags", "bag"]:
 		node.content.erase(key)
 	if type in [&"battle", &"elite"]:
 		var built := _enemy_for(node, type, _rng_for(node, "retype"))
@@ -1320,6 +1320,8 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 	if node != null:
 		_guard_spent(content, rolled)     # 360 A12
 	_bless_rolled(node, rolled)
+	if node != null and type == &"elite":     # ELITE-MOD-01：有来头的多掉一两件，随机数另起一条
+		(rolled["treasure"] as Array).append_array(EliteOrigin.extra_drops(content, rolled["dropped"], drop_rule, items, _rng_for(node, "elite_origin")))
 	if not faith_enabled:
 		_strip_faith(rolled)
 	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落

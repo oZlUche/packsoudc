@@ -22,6 +22,8 @@ var _finds_row: Control
 var _temper_row: Control
 var _rarity_row: Control
 var _strength_row: Control
+var _origin_row: Control
+var _origin_btn: OptionButton
 
 
 func _ready() -> void:
@@ -124,6 +126,8 @@ func _build_settings() -> Control:
 	col.add_child(_number("体力", "vitality", "满"))
 	_strength_row = _number("敌人强度", "strength", "按章节")
 	col.add_child(_strength_row)
+	_origin_row = _pair("来头", _origin_pick())
+	col.add_child(_origin_row)
 	_finds_row = _pair("搜出", _line("finds", "一次一段用 / 隔开"))
 	col.add_child(_finds_row)
 	_temper_row = _pair("箱子", _temper_pick())
@@ -190,6 +194,15 @@ func _temper_pick() -> OptionButton:
 	return pick
 
 
+func _origin_pick() -> OptionButton:
+	_origin_btn = OptionButton.new()
+	_origin_btn.add_item("没有来头")
+	for id in EliteOrigin.ALL:
+		_origin_btn.add_item(EliteOrigin.short_name(id))
+	_origin_btn.item_selected.connect(func(i: int) -> void: spec["origin"] = "" if i == 0 else String(EliteOrigin.ALL[i - 1]))
+	return _origin_btn
+
+
 func _line(key: String, tip: String) -> LineEdit:
 	var edit := LineEdit.new()
 	edit.placeholder_text = tip
@@ -221,6 +234,10 @@ func _pick_kind(kind: String, id: String) -> void:
 	_temper_row.visible = kind == "chest"
 	_rarity_row.visible = kind == "chest"
 	_strength_row.visible = kind in ["battle", "elite"]
+	_origin_row.visible = kind == "elite"
+	if kind != "elite":
+		spec["origin"] = ""     # 来头只给精英
+		_origin_btn.select(0)
 	_status.text = ""
 	_filter.text = ""
 	_fill_list()
