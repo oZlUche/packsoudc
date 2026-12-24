@@ -53,6 +53,7 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages, say: Callable = Callable()
 	var row3 := UiTheme.hbox(8)
 	col.add_child(row3)
 	sell_btn = UiTheme.make_stone_button(UiText.t("sell.go"), press_sell, true, Vector2(0, SELL_H), FONT + 2)
+	KeyWalk.risky(sell_btn)
 	sell_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row3.add_child(sell_btn)
 	RightCancel.bind(sell_btn, disarm)     # 409 第 2 条：等第二下时右键 = 立刻回弹

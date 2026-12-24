@@ -21,6 +21,9 @@
 class_name DragLayer
 extends Control
 
+## 场景里的都在这一组（KEYS-01 找手上拿着东西的那层）
+const GROUP := &"drag_layers"
+
 ## TECH-FOLD-01：拖着一只普通矩形包时转了一下
 signal plain_bag_turned
 signal drag_started(uid: int)
@@ -151,6 +154,7 @@ var stacking := false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	# 空闲时不能挡住下面的容器接收点击
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 50     # 128：残影画在地上（导演那一层盖在各屏上面）的东西之上

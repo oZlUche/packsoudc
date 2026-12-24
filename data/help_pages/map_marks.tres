@@ -23,7 +23,7 @@ Hold {key:D} and drag from your character, or click locations one by one, to dra
 
 The stretch you've walked is erased as you go. All marks are gone when you leave the map."
 }
-related = Array[String](["map_and_steps", "countdown_and_closing", "keys"])
+related = Array[String](["map_and_steps", "countdown_and_closing", "keys", "road_signs"])
 where = "任何一张图上。"
 wheres = {
 "en": "On any map."

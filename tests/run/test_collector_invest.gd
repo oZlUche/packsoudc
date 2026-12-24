@@ -172,7 +172,7 @@ static func run_shop(t: TestCase) -> void:
 
 
 static func run_dividend(t: TestCase) -> void:
-	t.begin("COLLECTOR-06 · 分红：每到一处按实投千分比给钱，余量结转；叫店、读档不多领；不进账本；奉神暂停")
+	t.begin("COLLECTOR-06 · 分红：头一次到一处按实投千分比给钱，回头不给，余量结转；叫店、读档不多领；不进账本；奉神暂停")
 	var got := Cat._begin(t, [])
 	var rs := got[2] as RunState
 	if rs == null:
@@ -182,20 +182,21 @@ static func run_dividend(t: TestCase) -> void:
 	rs.exhibit[I.KEY] = {"level": 2, "paid": 2000}
 	rs.wallet.balance = 0
 	rs.exhibit.erase(W.LEDGER)
-	t.eq(I.pay_dividend(rs, ONE_STOP), 4, "实投 2000、分红Ⅱ：一处 4 金")
-	rs.exhibit[I.KEY] = {"level": 1, "paid": 500}
+	t.eq(I.pay_dividend(rs, ONE_STOP), 18, "实投 2000、分红Ⅱ：一处 18 金")
+	t.eq(I.pay_dividend(rs, [1, 2] as Array[int]), 0, "到过的地方不给")
+	rs.exhibit[I.KEY] = {"level": 1, "paid": 250}
 	_take(rs, {I.DIVIDEND: 1})
 	var paid: Array[int] = []
 	for _i in 4:
 		paid.append(I.pay_dividend(rs, ONE_STOP))
-	t.eq(paid, [0, 1, 0, 1] as Array[int], "实投 500、分红Ⅰ：每处 0.5，两处凑 1")
+	t.eq(paid, [1, 2, 1, 2] as Array[int], "实投 250、分红Ⅰ：每处 1.5，两处凑 3")
 	I.pay_dividend(rs, ONE_STOP)
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(rs.to_dict())), rs.chapter, content.items, content.enemies)
 	if back != null:
 		t.eq(back.wallet.balance, rs.wallet.balance, "读档不多给")
-		t.eq(I.pay_dividend(back, ONE_STOP), 1, "半金余量跟着存档，下一处凑满")
-	t.eq(I.pay_dividend(rs, [0, 0, 0] as Array[int]), 2, "一次经过三处：0.5 + 1.5 = 2")
-	t.eq([W.spent(rs), I.paid(rs)], [0, 500], "分红不冲消费，也不增加本金")
+		t.eq(I.pay_dividend(back, ONE_STOP), 2, "半金余量跟着存档，下一处凑满")
+	t.eq(I.pay_dividend(rs, [0, 0, 0] as Array[int]), 5, "一次经过三处：0.5 + 4.5 = 5")
+	t.eq([W.spent(rs), I.paid(rs)], [0, 250], "分红不冲消费，也不增加本金")
 	rs.selected_faith = &"brute"
 	t.eq(I.pay_dividend(rs, [0, 0, 0, 0, 0] as Array[int]), 0, "奉神：停发")
 	Support.cleanup(Cat.PREFIX)
@@ -260,13 +261,13 @@ static func run_walk(t: TestCase) -> void:
 	t.check(rs.travel.step_to(to), "走一步")
 	@warning_ignore("integer_division")
 	t.eq(int(gains.get(&"exhibit", 0)), v * 4 * 130 / 10000, "展柜 %d：门庭若市Ⅲ" % v)
-	t.eq(int(gains.get(I.DIVIDEND_REASON, 0)), 45, "满级分红一处 45")
-	t.check(rs.wallet.balance >= bal + 45, "到账")
+	t.eq(int(gains.get(I.DIVIDEND_REASON, 0)), 180, "满级分红一处 180")
+	t.check(rs.wallet.balance >= bal + 180, "到账")
 	Support.cleanup(Cat.PREFIX)
 
 
 static func run_revisit(t: TestCase) -> void:
-	t.begin("COLLECTOR-06 · 同一个点每多到一次减半：来回走 400 处最多约四处的收入；预览和真走一致；次数跟着存档")
+	t.begin("COLLECTOR-06 · 同一个点每多到一次减半，分红只给头一次：来回走 400 处最多约四处的收入；预览和真走一致；次数跟着存档")
 	var got := Cat._begin(t, [&"golden_horn"])
 	var rs := got[2] as RunState
 	if rs == null:
@@ -277,29 +278,29 @@ static func run_revisit(t: TestCase) -> void:
 	var a := X.appraise(rs.board, X.show_bonus(rs))
 	t.eq(int(a["value"]), 1000, "柜里 1000")
 	var one := X.forecast(rs, [7] as Array[int], a)
-	t.eq([one["gold"], one["xp"], one["dividend"]], [40, 4, 45], "第一次：40 金、4 经验、分红 45")
+	t.eq([one["gold"], one["xp"], one["dividend"]], [40, 4, 180], "第一次：40 金、4 经验、分红 180")
 	var back_forth: Array[int] = []
 	for i in 400:
 		back_forth.append(7 + i % 2)
 	var many := X.forecast(rs, back_forth, a)
-	t.check(int(many["gold"]) >= 158 and int(many["gold"]) <= 160 and int(many["dividend"]) <= 180 and int(many["xp"]) <= 16, "来回 400 处：巡展 %d、分红 %d、经验 %d" % [many["gold"], many["dividend"], many["xp"]])
+	t.check(int(many["gold"]) >= 158 and int(many["gold"]) <= 160 and int(many["dividend"]) == 360 and int(many["xp"]) <= 16, "来回 400 处：巡展 %d、分红 %d、经验 %d" % [many["gold"], many["dividend"], many["xp"]])
 	t.eq(rs.exhibit.get(X.VISITS, {}), {}, "只算不记")
 	# 真走：去、回、再去
 	var home := rs.travel.current_id
 	var to: int = rs.travel.available_moves()[0]
 	var preview := ActionPreview.of(rs, [to] as Array[int])
-	t.eq([preview[ActionPreview.SHOW_GOLD], preview[ActionPreview.SHOW_XP]], [85, 4], "地图上写这一处的最终数")
-	t.check(ActionPreview.lines(preview).contains("巡展：+85 金"), "浮窗写出来")
+	t.eq([preview[ActionPreview.SHOW_GOLD], preview[ActionPreview.SHOW_XP]], [220, 4], "地图上写这一处的最终数")
+	t.check(ActionPreview.lines(preview).contains("巡展：+220 金"), "浮窗写出来")
 	var sum := [0]
 	rs.wallet.changed.connect(func(_b: int, d: int, why: StringName) -> void: sum[0] += d if why in [&"exhibit", I.DIVIDEND_REASON] else 0)
 	t.check(rs.travel.step_to(to), "去")
-	t.eq(sum[0], 85, "到手和预览一样")
+	t.eq(sum[0], 220, "到手和预览一样")
 	var visits: Dictionary = rs.exhibit[X.VISITS]["n"]
 	t.eq(int(visits.get(str(to), 0)), 1, "记了一次")
 	var saved := RunState.from_dict(JSON.parse_string(JSON.stringify(rs.to_dict())), rs.chapter, content.items, content.enemies)
 	if saved != null:
 		var again := X.forecast(saved, [to] as Array[int], a)
-		t.eq([again["gold"], again["dividend"]], [20, 22], "读档后再来：减半")
+		t.eq([again["gold"], again["dividend"]], [20, 0], "读档后再来：巡展减半，分红不再给")
 	t.eq(X.forecast(rs, [home] as Array[int], a)["gold"], 40, "出生点第一次回来是全额")
 	rs.exhibit[X.VISITS]["map"] = "别的图"
 	t.eq(X.forecast(rs, [to] as Array[int], a)["gold"], 40, "换了图：清零")

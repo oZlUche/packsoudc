@@ -197,7 +197,7 @@ static func map_key(run: RunState) -> String:
 
 
 ## 依次到 [param stops] 这几个点会拿到多少（不改任何状态；真走与地图上的预览同一套数）。[param a] 是展柜估值。
-## 同一个点每多到一次，巡展金币、经验和分红都减半：来回走刷不出钱，偶尔回头不受多少影响
+## 同一个点每多到一次，巡展金币和经验都减半，分红只给头一次：来回走刷不出钱，偶尔回头不受多少影响
 static func forecast(run: RunState, stops: Array[int], a: Dictionary) -> Dictionary:
 	var visits := _visits(run)
 	var out := {"gold": 0, "xp": 0, "gold_rem": int(run.exhibit.get("gold_rem", 0)), "xp_rem": int(run.exhibit.get("xp_rem", 0)), "halves": [] as Array[int], "visits": visits}

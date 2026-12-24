@@ -20,7 +20,7 @@ texts = {
 
 Some return after a moment. Some are gone for the rest of the battle. Afterwards everything is back in place. Nothing is lost."
 }
-related = Array[String](["auto_battle", "stamina_and_cooldown", "staggering"])
+related = Array[String](["auto_battle", "stamina_and_cooldown", "staggering", "paper_charms"])
 see_items = Array[StringName]([&"returning_blade", &"fish_spear", &"sling_stones", &"juggling_axes", &"last_resort"])
 where = "搜索和商店里都可能有。"
 wheres = {

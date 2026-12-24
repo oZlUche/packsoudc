@@ -10,7 +10,7 @@ display_names = {
 "en": "Unusual Chests"
 }
 group = &"map_place"
-order = 21
+order = 23
 text = "三种开法不同的宝箱。
 
 {b}拴铃箱{/b}：一开就响，会引来猎手或敌人。先用布缠住铃就没事。

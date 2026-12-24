@@ -52,6 +52,14 @@ func layout() -> Array:
 	return out
 
 
+## KEYS-01：收获的每一件一处
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for pair in layout():
+		out.append(pair[1])
+	return out
+
+
 func uid_at_local(p: Vector2) -> int:
 	for pair in layout():
 		if (pair[1] as Rect2).has_point(p):

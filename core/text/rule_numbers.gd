@@ -70,6 +70,18 @@ static func of(key: String) -> Variant:
 			return BeeRule.new().stir
 		"bee_burst":
 			return BeeRule.new().burst
+		"line_belts":
+			return LineBoard.BELTS
+		"line_turns":
+			return LineBoard.TURNS
+		"line_uses":
+			return LineTable.USES
+		"line_cost":
+			return LineTable.ACTIONS
+		"sign_cells":
+			return RoadSigns.WIDTH
+		"sign_keep":
+			return RoadSigns.KEEP
 		"brew_cells":
 			return BrewBarrel.MIN_CELLS
 		"brew_bottles":

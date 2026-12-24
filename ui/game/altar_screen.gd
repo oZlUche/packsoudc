@@ -54,6 +54,7 @@ func open(payload: Dictionary) -> void:
 	# 226 批三：预览行并进「献祭」按钮第二行；「把祭品拖上台来」空态不写（preview_text 仍读得到）
 	var buttons := _hbox(8)
 	_offer_btn = ScrollKey.primary(UiText.t("altar.offer"), offer, true)     # 乙 石刻：主键压蜡封，预览是第二行小字
+	KeyWalk.risky(_offer_btn)
 	_offer_btn.disabled = true
 	_offer_btn.tooltip_text = UiText.t("altar.intro") + ((UiText.t("altar.offerings") % def.offerings_summary()) if def != null and not def.offerings.is_empty() else "")
 	buttons.add_child(_offer_btn)

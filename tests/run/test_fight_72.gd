@@ -12,7 +12,7 @@ static func run_card(t: TestCase) -> void:
 	var b: CombatantRuntime = data[2]
 	var ok: bool = GearEffect.fire(ctx, a, 1001, 'gear', 1.0)
 	t.eq(ok, true, 'gear fire succeeds')
-	_assert_close(t, StatMath.to_float(a.stat(BattleStats.HASTE)), 1.08, 'gear haste +8%')
+	_assert_close(t, StatMath.to_float(a.stat(BattleStats.HASTE)), 1.05, 'gear haste +5%')
 	var hb := a.find_buff(StringName('gear_material_haste'))
 	t.eq(hb != null, true, 'gear buff exists')
 	t.eq(hb.expires_at, StatMath.from_float(1.0), 'gear duration 1s')
@@ -32,14 +32,14 @@ static func run_card(t: TestCase) -> void:
 	a = data[1]
 	ok = GearEffect.fire(ctx, a, 1002, 'metal', 1.0)
 	t.eq(ok, true, 'metal fire succeeds')
-	_assert_close(t, StatMath.to_float(a.stat(BattleStats.DAMAGE)), 1.08, 'metal damage +8%')
+	_assert_close(t, StatMath.to_float(a.stat(BattleStats.DAMAGE)), 1.05, 'metal damage +5%')
 
 	data = _make_ctx(100, 100)
 	ctx = data[0]
 	a = data[1]
 	ok = GearEffect.fire(ctx, a, 1003, 'herb', 1.0)
 	t.eq(ok, true, 'herb fire succeeds')
-	_assert_close(t, StatMath.to_float(a.stat(BattleStats.REGEN_HP)), 0.8, 'herb regen 0.8% max hp per sec')
+	_assert_close(t, StatMath.to_float(a.stat(BattleStats.REGEN_HP)), 0.5, 'herb regen 0.5% max hp per sec')
 	var hrb := a.find_buff(StringName('gear_material_herb_regen'))
 	t.eq(hrb != null, true, 'herb buff exists')
 	t.eq(hrb.expires_at, StatMath.from_float(2.0), 'herb duration 2s')
@@ -55,7 +55,7 @@ static func run_card(t: TestCase) -> void:
 	ctx = data[0]
 	a = data[1]
 	b = data[2]
-	ok = GearEffect.fire(ctx, a, 2001, 'poison', 0.7)
+	ok = GearEffect.fire(ctx, a, 2001, 'poison', 1.12)
 	t.eq(ok, true, 'poison fire succeeds')
 	var pb := b.find_buff(PoisonDef.id)
 	t.eq(pb != null, true, 'poison buff exists')
@@ -63,7 +63,7 @@ static func run_card(t: TestCase) -> void:
 	var state: Dictionary = MechanistBattle.of(a).material
 	_assert_close(t, float(state['poison:2001']), 0.12, 'poison remainder 0.12')
 
-	ok = GearEffect.fire(ctx, a, 2001, 'poison', 0.7)
+	ok = GearEffect.fire(ctx, a, 2001, 'poison', 1.12)
 	t.eq(ok, true, 'poison second fire succeeds')
 	pb = b.find_buff(PoisonDef.id)
 	t.eq(pb.stacks, 2, 'poison 2 stacks after second accumulation')
@@ -73,10 +73,10 @@ static func run_card(t: TestCase) -> void:
 	ctx = data[0]
 	a = data[1]
 	b = data[2]
-	ok = GearEffect.fire(ctx, a, 2101, 'poison', 0.4)
+	ok = GearEffect.fire(ctx, a, 2101, 'poison', 0.64)
 	t.eq(ok, true, 'fractional poison fire succeeds even below one stack')
 	t.eq(b.find_buff(PoisonDef.id), null, 'no whole poison stack yet')
-	ok = GearEffect.fire(ctx, a, 2101, 'poison', 0.4)
+	ok = GearEffect.fire(ctx, a, 2101, 'poison', 0.64)
 	pb = b.find_buff(PoisonDef.id)
 	t.eq(pb != null, true, 'poison buff appears after reaching whole stack')
 	t.eq(pb.stacks, 1, 'boundary poison one stack')
@@ -87,7 +87,7 @@ static func run_card(t: TestCase) -> void:
 	ctx = data[0]
 	a = data[1]
 	b = data[2]
-	ok = GearEffect.fire(ctx, a, 2201, 'fire', 0.63)
+	ok = GearEffect.fire(ctx, a, 2201, 'fire', 1.008)
 	t.eq(ok, true, 'fire material succeeds')
 	var sb := b.find_buff(ScorchDef.id)
 	t.eq(sb != null, true, 'scorch buff exists')
@@ -98,7 +98,7 @@ static func run_card(t: TestCase) -> void:
 	a = data[1]
 	b = data[2]
 	b.dead = true
-	ok = GearEffect.fire(ctx, a, 2301, 'poison', 1.0)
+	ok = GearEffect.fire(ctx, a, 2301, 'poison', 1.6)
 	t.eq(ok, false, 'poison does not apply to dead enemy')
 
 	data = _make_ctx(100, 100)
@@ -156,22 +156,22 @@ static func run_boundaries(t: TestCase) -> void:
 	var a: CombatantRuntime = data[1]
 	var b: CombatantRuntime = data[2]
 	a.dead = true
-	t.check(not GearEffect.fire(ctx, a, 7, "poison", 1.0), "阵亡来源不可施毒")
+	t.check(not GearEffect.fire(ctx, a, 7, "poison", 1.6), "阵亡来源不可施毒")
 	t.eq(b.stacks_of(&"poison"), 0, "阵亡来源无层数")
 	a.dead = false
 	for i in 10:
-		GearEffect.fire(ctx, a, 8, "fire", 0.0625)
+		GearEffect.fire(ctx, a, 8, "fire", 0.1)
 	t.eq(b.stacks_of(&"scorch"), 1, "十次0.1层恰好一层")
 
 	data = _make_ctx_with_b_immune(100, 100, [PoisonDef.id])
 	ctx = data[0]
 	a = data[1]
 	b = data[2]
-	var ok: bool = GearEffect.fire(ctx, a, 9, "poison", 0.7)
+	var ok: bool = GearEffect.fire(ctx, a, 9, "poison", 1.12)
 	t.eq(ok, false, "免疫下整层施毒被拦截")
 	t.eq(b.stacks_of(&"poison"), 0, "免疫下不产生毒层")
 	_assert_close(t, float(MechanistBattle.of(a).material['poison:9']), 0.12, "免疫只保留未满小数")
-	ok = GearEffect.fire(ctx, a, 9, "poison", 0.7)
+	ok = GearEffect.fire(ctx, a, 9, "poison", 1.12)
 	t.eq(ok, false, "免疫再次拦截整层")
 	_assert_close(t, float(MechanistBattle.of(a).material['poison:9']), 0.24, "免疫不积攒整层只推进小数")
 
@@ -179,10 +179,10 @@ static func run_boundaries(t: TestCase) -> void:
 	ctx = data[0]
 	a = data[1]
 	b = data[2]
-	GearEffect.fire(ctx, a, 10, "fire", 0.4)
-	GearEffect.fire(ctx, a, 10, "poison", 0.4)
+	GearEffect.fire(ctx, a, 10, "fire", 0.64)
+	GearEffect.fire(ctx, a, 10, "poison", 0.64)
 	t.eq(b.stacks_of(&"scorch"), 0, "同uid火未满层不产生")
 	t.eq(b.stacks_of(&"poison"), 0, "同uid毒未满层不产生")
-	GearEffect.fire(ctx, a, 10, "fire", 0.225)
+	GearEffect.fire(ctx, a, 10, "fire", 0.36)
 	t.eq(b.stacks_of(&"scorch"), 1, "同uid火满层后独立生效")
 	t.eq(b.stacks_of(&"poison"), 0, "毒火独立不受影响")

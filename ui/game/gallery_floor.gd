@@ -99,6 +99,54 @@ func is_dragging() -> bool:
 	return _dragging
 
 
+## KEYS-01：键盘、手柄拿起 [param c] 格上的那座，铭牌一起翻到它
+func lift(c: Vector2i) -> void:
+	var px := (Vector2(c) + Vector2.ONE * 0.5) * cell
+	var s := _statue_px(px)
+	picked.emit(int(s.get("id", 0)))
+	if not s.is_empty():
+		grab(s, px, px - Vector2(float(s["at"][0]), float(s["at"][1])) * cell)
+		_dragging = true
+		z_index = 5
+
+
+class Hand extends BoardHand:
+	var b: Control
+
+	func _init(p_board: Control) -> void:
+		b = p_board
+
+	func size() -> Vector2i:
+		return Gallery.SIZE
+
+	func rect(c: Vector2i) -> Rect2:
+		return Rect2(Vector2(c) * b.cell, Vector2.ONE * b.cell)
+
+	func holding() -> bool:
+		return b.is_dragging()
+
+	func pick(c: Vector2i) -> void:
+		b.lift(c)
+
+	func hover(c: Vector2i) -> void:
+		b.drag_to(rect(c).get_center())
+
+	func put(c: Vector2i) -> void:
+		hover(c)
+		b.drop()
+
+	func quick(c: Vector2i) -> void:
+		var s: Dictionary = b._statue_px(rect(c).get_center())
+		if not s.is_empty():
+			b.shelved.emit(int(s["id"]))
+
+	func turn(step: int) -> void:
+		b.turn(step)
+
+	func cancel() -> void:
+		b.cancel()
+
+
 ## 现在松手会落在哪一格（左上角）
 func target() -> Vector2i:
 	return Vector2i(((_drag_at - _drag_grab) / cell).round())

@@ -10,7 +10,7 @@ display_names = {
 "en": "Bee Slope"
 }
 group = &"map_place"
-order = 25
+order = 27
 text = "坡上一排蜂箱，想开哪只开哪只。箱里 {rule:bee_box}，东西压在蜂脾底下，露全了才拿得走。
 
 拿起蜂脾，放到 {rule:bee_lid} 的箱盖上，蜂就多一点火气；放回箱里又降下来。火气到 {rule:bee_stir} 开始蜇人，到 {rule:bee_burst} 全飞出来，这一箱剩下的就没了。已经装包的都留着。

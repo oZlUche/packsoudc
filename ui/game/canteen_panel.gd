@@ -242,6 +242,7 @@ func _board(box: VBoxContainer, grid: GridInventory, head: String, view_name: St
 	BoardFrame.wrap(v, "", true)     # 所有棋盘都画外框和格线（石刻：深框）
 	if drag != null:
 		drag.register_view(v)
+	KeyWalk.home(v, 1)
 	return v
 
 
@@ -381,6 +382,7 @@ func _fill_wares() -> void:
 		var why := Cookware.why_not_buy(flow.meta, id)
 		if why != Cookware.WHY_MAX:
 			var buy := UiTheme.make_stone_button(UiText.t("ware.price") % Cookware.price(id), func(): ware_act(&"buy", id), true, WARE_KEY, 15)
+			KeyWalk.risky(buy)
 			buy.name = "Buy"
 			buy.size_flags_horizontal = Control.SIZE_FILL
 			buy.disabled = why != ""

@@ -428,8 +428,8 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "主动件的间隔超过 0.6 秒后，每多 1.4 秒，带动的从动件主属性翻倍。有换挡时按两拍合起来算。因为耐力不够多等的时间不算。",
-      "role_text_en": "Past 0.6s, every 1.4s more in a driving item's interval doubles the main stat of what it drives. With Shift, both beats count together. Time spent waiting for stamina doesn't."
+      "role_text": "主动件的间隔超过 0.6 秒后，每多 1.5 秒，带动的从动件主属性翻倍。有换挡时按两拍合起来算。因为耐力不够多等的时间不算。",
+      "role_text_en": "Past 0.6s, every 1.5s more in a driving item's interval doubles the main stat of what it drives. With Shift, both beats count together. Time spent waiting for stamina doesn't."
     },
     "card_mechanist_relay": {
       "kind": "explore",
@@ -1715,8 +1715,8 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "从动件被带动之外，也会按自己的节奏出手。",
-      "role_text_en": "Driven items also act at their own pace, besides being driven."
+      "role_text": "从动件被带动之外，也会按自己的节奏出手，自己出手时耐力消耗 −70%。",
+      "role_text_en": "Driven items also act at their own pace, besides being driven. Acting on their own costs 70% less stamina."
     },
     "card_mechanist_preload": {
       "kind": "explore",
@@ -1852,16 +1852,16 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "武器出手时，棋盘上每有一件同元素的其他东西，耐力消耗 −2.4%，每级再减 2.4%。最多算五件。",
-      "role_text_en": "When a weapon strikes, each other item of the same element cuts its stamina cost by 2.4%, 2.4% more per level. Counts up to five."
+      "role_text": "武器出手时，棋盘上每有一件同元素的其他东西，耐力消耗 −6%，每级再减 6%。最多算五件。",
+      "role_text_en": "When a weapon strikes, each other item of the same element cuts its stamina cost by 6%, 6% more per level. Counts up to five."
     },
     "card_astrologer_colors": {
       "kind": "explore",
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "开战时，棋盘上每有一种元素，获得生命上限 1.2% 的护甲，每级再加 1.2%。",
-      "role_text_en": "At battle start, each different element on the board gives armor worth 1.2% of max health, 1.2% more per level."
+      "role_text": "开战时，棋盘上每有一种元素，获得生命上限 3% 的护甲，每级再加 3%。",
+      "role_text_en": "At battle start, each different element on the board gives armor worth 3% of max health, 3% more per level."
     },
     "card_astrologer_borrow": {
       "kind": "explore",
@@ -2087,8 +2087,8 @@
       "qual": false,
       "max": 3,
       "weight": 0.85,
-      "role_text": "开战时，获得相当于身上金币 1.2% 的【护甲】，每级再加 1.2%，不扣钱。",
-      "role_text_en": "At battle start, gain armor equal to 1.2% of your gold, 1.2% more per level. The gold isn't spent."
+      "role_text": "开战时，获得相当于身上金币 3% 的【护甲】，每级再加 3%，不扣钱。",
+      "role_text_en": "At battle start, gain armor equal to 3% of your gold, 3% more per level. The gold isn't spent."
     },
     "card_collector_worth": {
       "kind": "explore",
@@ -2115,8 +2115,8 @@
       "max": 3,
       "weight": 0.7,
       "after": "card_collector_invest",
-      "role_text": "每到一处，得到累计投资额 0.1% 的金币，每级再加 0.1%。",
-      "role_text_en": "Each place you reach pays 0.1% of all you've invested, 0.1% more per level."
+      "role_text": "头一次走到一处，得到累计投资额 0.6% 的金币，每级再加 0.3%。",
+      "role_text_en": "The first time you reach a place, it pays 0.6% of all you've invested, 0.3% more per level."
     },
     "card_collector_order": {
       "kind": "explore",
@@ -2299,8 +2299,8 @@
       "character": "tamer",
       "qual": false,
       "max": 3,
-      "role_text": "所有宠物首次出手提前 0.48 秒，最早在开战时。最多选三次。",
-      "role_text_en": "All pets make their first strike 0.48s sooner, no earlier than battle start. Up to three picks."
+      "role_text": "所有宠物首次出手提前 0.6 秒，最早在开战时。最多选三次。",
+      "role_text_en": "All pets make their first strike 0.6s sooner, no earlier than battle start. Up to three picks."
     },
     "card_tamer_fed": {
       "kind": "explore",
@@ -2540,8 +2540,8 @@
       "character": "gambler",
       "qual": false,
       "max": 2,
-      "role_text": "押之前现钱不到 30 金，赌输退回押金的 20%。最多选两次。",
-      "role_text_en": "If you had under 30 gold before betting, a loss refunds 20% of the stake. Up to two picks."
+      "role_text": "押之前现钱不到 60 金，赌输退回押金的 50%，选两次退 75%。",
+      "role_text_en": "If you had under 60 gold before betting, a loss refunds 50% of the stake, or 75% with two picks."
     },
     "card_gambler_eye": {
       "kind": "explore",
@@ -2638,8 +2638,8 @@
       "character": "merchant",
       "qual": false,
       "max": 0,
-      "role_text": "手上有运输单时，耐力回复 +2.4。可以重复选。",
-      "role_text_en": "With an order in hand, stamina regen +2.4. Can be picked again."
+      "role_text": "手上有运输单时，耐力回复 +2。可以重复选。",
+      "role_text_en": "With an order in hand, stamina regen +2. Can be picked again."
     },
     "card_merchant_keep": {
       "kind": "explore",
@@ -2791,8 +2791,8 @@
       "qual": false,
       "max": 3,
       "weight": 0.85,
-      "role_text": "包里每有一种能直接吃的水果，每场第一次花耐力的武器出手，耐力消耗依次 −6%、−12%、−18%。最多算三种。",
-      "role_text_en": "Each kind of fruit you can eat raw in your pack cuts the stamina cost of your first paid weapon strike each battle by 6%, 12%, then 18%. Counts up to three kinds."
+      "role_text": "包里每有一种能直接吃的水果，每场第一次武器出手伤害依次 +10%、+20%、+30%，第一次花耐力的武器出手少耗 6%、12%、18%。最多算三种。",
+      "role_text_en": "Each kind of fruit you can eat raw in your pack makes your first weapon strike each battle deal 10%, 20%, then 30% more damage, and cuts the stamina cost of your first paid weapon strike by 6%, 12%, then 18%. Counts up to three kinds."
     },
     "card_gardener_thorn": {
       "kind": "explore",

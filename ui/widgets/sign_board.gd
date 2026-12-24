@@ -120,6 +120,15 @@ func _tile_at(at: Vector2) -> String:
 	return ""
 
 
+## KEYS-01：每块木片一处
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if live:
+		for id: String in RoadSigns.TILES:
+			out.append(tile_rect(id))
+	return out
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not live:
 		return

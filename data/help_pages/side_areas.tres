@@ -10,7 +10,7 @@ display_names = {
 "en": "Side Areas"
 }
 group = &"map_place"
-order = 24
+order = 26
 text = "没有首领的小地方，每处有自己的玩法。去那里不算主图出征，也不影响难度。
 
 去过一次，要再完成 {rule:side_wait} 次主图出征才会又开。"

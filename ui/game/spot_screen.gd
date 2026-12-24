@@ -169,6 +169,7 @@ func _build_shelf(col: Container) -> void:
 		cell.clicked.connect(take.bind(i))
 		grid.add_child(cell)
 	BoardCursor.on(grid, BoardHand.RowHand.new(grid.get_children, func(i: int, _twice: bool) -> void: (grid.get_child(i) as SpotCell).tap(), null, 3), [] as Array[BoardCursor])
+	KeyWalk.home(grid, 1)
 	if not _over():
 		_line(col, "Left", UiText.pick(T["left"]) % PuzzleSpot.takes_left(node, flow.run.events.spot_extra()))
 	_keys(col)
@@ -198,6 +199,7 @@ func _build_den(col: Container) -> void:
 			found = taller
 			found.try_add(inst)
 	_found_view = _board(row, found, "Nest")
+	KeyWalk.home(_found_view, 1)
 	_tip = HoverTip.new()
 	add_child(_tip)
 	_tip.watch(_found_view)

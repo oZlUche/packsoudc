@@ -6,7 +6,7 @@ const B211 := preload("res://tests/enemies/test_builds_211.gd")
 const C148 := preload("res://tests/run/test_crystal_148.gd")
 
 const MAGES := [[&"apprentice_mage", "魔法学徒", "Apprentice Mage", 2, 130], [&"adept_mage", "熟练的魔法师", "Adept Mage", 3, 115],
-	[&"magus", "魔导师", "Magus", 3, 115], [&"grand_magus", "大魔导师", "Grand Magus", 3, 250]]
+	[&"magus", "魔导师", "Magus", 3, 115], [&"grand_magus", "大魔导师", "Grand Magus", 3, 300]]
 
 
 static func _tier_of(id: StringName) -> String:

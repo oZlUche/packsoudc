@@ -10,7 +10,7 @@ extends RefCounted
 
 const RoleRules := preload("res://core/run/role_rules.gd")
 const LITTER_PCT := 10
-const WHISTLE_SEC := 0.48
+const WHISTLE_SEC := 0.6
 const WHISTLE_MAX := 3
 const FED_PCT := 4
 const LONE_PCT := 200     # ×3 = +200%

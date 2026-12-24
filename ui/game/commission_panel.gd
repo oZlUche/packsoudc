@@ -112,6 +112,7 @@ func setup(p_flow: GameFlow) -> void:
 		var b := UiTheme.make_stone_button(UiText.t(pair[1]), func(): show_sub(key), false, KEY_SIZE, KEY_FONT)
 		b.toggle_mode = true
 		b.name = "Sub_" + key
+		KeyWalk.aside(b)
 		_sub_btns[key] = b
 		var tag := _pinned(b, "pin_empty")
 		_sub_pins[key] = tag.pin

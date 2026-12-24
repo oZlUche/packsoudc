@@ -58,6 +58,7 @@ func _build_hive(col: Container) -> void:
 	_drag.label_font = font
 	_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_items_view = _board(row, "", _hive.items, "Items")
+	KeyWalk.home(_items_view, 1)
 	_combs_view = InventoryView.make(_hive.combs, font)
 	_combs_view.name = "Combs"
 	_combs_view.over_other = true

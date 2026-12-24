@@ -10,7 +10,7 @@ display_names = {
 "en": "The Undelivered Letter"
 }
 group = &"map_place"
-order = 26
+order = 28
 text = "沉根矿井
 
 冰封渡口

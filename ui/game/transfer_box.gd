@@ -285,6 +285,7 @@ func _preview(col: VBoxContainer, target: ItemInstance) -> void:
 	if reviewing:
 		keys.add_child(no)
 		var ok := UiTheme.make_stone_button(UiText.t("transfer.confirm") % Names.of_item(src), func(): confirm(), true)
+		KeyWalk.risky(ok)
 		ok.disabled = why != ""
 		_buttons["confirm"] = ok
 		keys.add_child(ok)

@@ -161,6 +161,14 @@ func chips_rect() -> Rect2:
 	return r
 
 
+## KEYS-01：每枚图标一处，停上去出说明
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for c in _chips:
+		out.append(c[0])
+	return out
+
+
 ## 这个位置（面板内坐标）压着哪个 buff 的图标；没有空串
 func chip_at(local: Vector2) -> String:
 	for c in _chips:

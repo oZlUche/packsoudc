@@ -47,6 +47,16 @@ func _covered() -> Array[Dictionary]:
 	return lumps.filter(func(l: Dictionary) -> bool: return not open.has(l["def"]))
 
 
+## KEYS-01：圈能放的每一处，框就是那只圈
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if live:
+		for y in CampFair.GROUND.y - CampFair.RING.y + 1:
+			for x in CampFair.GROUND.x - CampFair.RING.x + 1:
+				out.append(Rect2(Vector2(x, y) * view.cell_px, Vector2(CampFair.RING) * view.cell_px))
+	return out
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not live:
 		return

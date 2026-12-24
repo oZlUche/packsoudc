@@ -36,6 +36,7 @@ func open(payload: Dictionary) -> void:
 	col.add_child(row)
 	_ground_view = _board(row, ground, "Ground")
 	_rack_view = _board(row, rack, "Rack")
+	KeyWalk.home(_rack_view, 1)
 	_drops = Drops.new()
 	_drops.name = "Drops"
 	_drops.view = _ground_view

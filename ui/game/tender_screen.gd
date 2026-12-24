@@ -32,6 +32,7 @@ func open(_payload: Dictionary) -> void:
 	left.add_child(_why)
 	var keys := _hbox(8)
 	_go_key = ScrollKey.primary(UiText.t("errand.swap" if h.alive else "errand.take"), deal)
+	KeyWalk.risky(_go_key)
 	_go_key.name = "Deal"
 	keys.add_child(_go_key)
 	keys.add_child(ScrollKey.make(UiText.t("fire.close"), leave))

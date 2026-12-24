@@ -61,8 +61,8 @@ static func _play(t: TestCase, game: Variant, id: StringName, grit := false) -> 
 				lv.gain(lv.rules().cost_at(lv.level()), &"test")
 			if lv._next_is_qual() == special:
 				break
-			if not lv.offer().is_empty():
-				lv.pick(0)
+			if not lv.offer().is_empty():     # 凑次数的随手拿一张，别拿到要测的那几张
+				lv.pick(maxi(0, lv.offer().find_custom(func(c: StringName) -> bool: return not keys.any(func(k: String) -> bool: return c == StringName("card_%s_%s" % [id, k])))))
 		preload("res://tests/ui/test_roles_63.gd")._take(t, game, lv, card)
 	if grit:
 		var cap := r.vitality.maximum

@@ -5,7 +5,7 @@
     "en": "Forge"
   },
   "group": "map_place",
-  "order": 23,
+  "order": 25,
   "text": "休息点的铸炉能把三件道具熔成一枚{b}铸牌{/b}。放入道具即可预览结果。确认铸造会消耗全部三件道具。每座铸炉只能用一次，不消耗休息机会。\n\n【时机】决定何时触发、多久一次。【效果】决定攻防和效果档次。【数值】决定强度，稀有度提供基础值，材质和用途影响倍率。试着交换槽位，比较预览。\n\n铸牌占一格，可以带回仓库。拖到{b}武器{/b}上会消耗铸牌，赋予永久附魔。再次附魔会覆盖旧效果。",
   "texts": {
     "en": "At a rest spot, place three items in the Forge to preview a {b}Forge Token{/b}. Forging consumes all three items. Each Forge works once and leaves your rest available.\n\nTiming controls when and how often the effect triggers. Effect determines its tier and whether it helps attack or defense. Value sets its strength using Rarity as a base and material and use as multipliers. Swap slots to compare results.\n\nA token fits in one cell and can go into the Warehouse. Drag it onto a {b}weapon{/b} to consume it and enchant the weapon permanently. A new enchantment replaces the old one."

@@ -36,6 +36,16 @@ func _aim_at(at: Vector2i) -> void:
 		queue_redraw()
 
 
+## KEYS-01：砍得下去的每一处 2×2
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for y in RootHouse.SIZE.y - RootHouse.CUT.y + 1:
+		for x in RootHouse.SIZE.x - RootHouse.CUT.x + 1:
+			if RootHouse.can_cut(run, Vector2i(x, y)):
+				out.append(Rect2(Vector2(x, y) * CELL_SIDE, Vector2(RootHouse.CUT) * CELL_SIDE))
+	return out
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var at := box_at((event as InputEventMouseMotion).position)

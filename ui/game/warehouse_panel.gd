@@ -139,6 +139,7 @@ func _build() -> void:
 		_same_worth.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		buttons.add_child(_same_worth)
 	_store_btn = _small_button(UiText.t("wh.store_all"), store_all)
+	KeyWalk.home(_store_btn, 3)
 	_home_btn = _small_button(UiText.t("home.key"), home_asked.emit)     # RETURN-01
 	_home_btn.name = "HomeKey"
 	_home_btn.tooltip_text = UiText.t("home.key_tip")

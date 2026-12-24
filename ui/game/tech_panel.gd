@@ -142,6 +142,7 @@ func _build() -> void:
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(keys)
 	_action = UiTheme.make_stone_button("", func(): upgrade(_selected), true)     # 乙 石刻：升级 = 主档木牌
+	KeyWalk.risky(_action)
 	_action.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	keys.add_child(_action)
 	_track = UiTheme.make_stone_button("", func(): track(_selected), false, Vector2.ZERO, 16)     # 319 D：追踪 = 次档木牌

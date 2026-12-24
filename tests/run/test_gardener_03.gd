@@ -428,7 +428,8 @@ static func run_compile(t: TestCase) -> void:
 	t.eq(spec.first_cost_pct, 6, "配菜一种")
 	for lv in [2, 3]:
 		_take(rs, "sides", lv)
-		t.eq(rs.compile_player(true).first_cost_pct, GardenerCards.SIDES_PCT[lv], "配菜%d" % lv)
+		spec = rs.compile_player(true)
+		t.eq([spec.first_cost_pct, spec.amps[-1].bonus], [GardenerCards.SIDES_PCT[lv], StatMath.from_float(GardenerCards.SIDES_HIT[lv] / 100.0)], "配菜%d：少耗，第一次出手更疼" % lv)
 	t.eq(GardenerCards.tip_lines(knife, rs.board), ["[color=@grant]嫁接：%s治疗[/color]" % Names.of(rs.items.get_def(&"mountain_pear"))], "武器提示写着第一击")
 	rs.board.remove(rs.board.cell_uid(Vector2i(1, 0)))
 	_add(t, rs, &"black_bean", Vector2i(2, 1))

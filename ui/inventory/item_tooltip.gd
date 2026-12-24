@@ -491,7 +491,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 					fight_rule_index = own_rules.find(rule)
 					fight_values.merge(fs)
 					fight = fight_rows(fight_values)
-					if not (fs["applies"] as Array).is_empty():
+					if not own_gives.is_empty():
 						gives_used = true
 					if rule.cadence is CycleCadence and (compiled == null or compiled.loaded.is_empty()):
 						lines.append(slot_marks(def) + cycle_slots(def, rule, use_stats))     # 417：空槽画成一排空孔
@@ -515,6 +515,16 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 				lines.append(UiText.t("tip.opening") % opening)     # 279：开局免费出手
 				continue
 			var line := Glossary.rule_text(with_damage_numbers(rule, use_stats), true)     # 142：耐力下面单写
+			if weapon and not fight_values.is_empty() and _fires_itself(rule):     # 作者 12-24：武器自己出手给的状态进「战斗」；别的句子也不写 [出手时]
+				var gives := _given_only(rule)
+				if not gives.is_empty():
+					var all: Array = (fight_values.get("gives", []) as Array) + gives
+					fight_values["gives"] = all
+					fight = fight_rows(fight_values)
+					continue
+				line = line.trim_prefix("[%s] " % UiText.t("trig.self_fired"))
+				if UiText.lang != "zh":
+					line = line.left(1).to_upper() + line.substr(1)
 			var st := _stamina_of(rule, use_stats)
 			if st > 0.0:
 				line += UiText.t("tip.costs_stamina") % _num(st)
@@ -542,7 +552,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 				continue
 			if StringName(String(a["origin"])) == ElementApply.ORIGIN:     # 175 补充五：自己的「造成伤害后施加」；补 5.4：已并进武器句就不再写
 				if not gives_used:
-					lines.append(applies_line(ar))
+					lines.append(EffectRows.mark(applies_line(ar)))
 				continue
 			if loaded.has(StringName(String(a["origin"]))):
 				continue
@@ -800,12 +810,8 @@ static func faith_title_of(def: ItemDef, status: Dictionary) -> String:
 static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Dictionary], mult: float, own_applies: Array) -> Dictionary:
 	if rule == null:
 		return {}
-	var out := {"true": 0.0, "free": false, "power": mult, "applies": [], "lines": [] as Array[String], "damage": 0.0, "type": DamageTypes.PHYSICAL}
-	var applies: Array = []
-	for a in own_applies:
-		var ea := a as ElementApply
-		if ea != null and ea.buff != null:
-			applies.append([ea.buff, ea.stacks])
+	var out := {"true": 0.0, "free": false, "power": mult, "gives": [] as Array[String], "lines": [] as Array[String], "damage": 0.0, "type": DamageTypes.PHYSICAL}
+	var on_hit := applies_phrases(own_applies)     # 打中才给的
 	var st := _stamina_of(rule, stats)
 	if rule.cadence is CycleCadence:
 		var p := (rule.cadence as CycleCadence).periods(stats)
@@ -829,7 +835,7 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 			out["dps"] = (total / float(loaded.size()) * shots) / maxf(0.01, round_s)
 			out["damage"] = 0.0
 			out["lines"].append(_cycle_head(rule, stats, loaded, mult))
-		out["applies"] = applies
+		out["gives"] = on_hit
 		return out
 	if not (rule.cadence is CooldownCadence) or not (rule.trigger is OnSchedule):
 		return {}
@@ -849,37 +855,22 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	if dmg <= 0.0:
 		return {}
 	var strikes := strikes_of(rule)     # 双持：一次出手打几下
+	# 作者 12-24：给自己的和给对手的状态都进「战斗」，写明谁、获得还是失去，不写 [出手时]；双持一次出手给几份就写几份的总数
 	var applied := {}
-	var counts := {}
+	var totals := {}
 	for e in rule.effects:
-		if e is ApplyStatus and (e as ApplyStatus).buff != null:
-			counts[(e as ApplyStatus).buff.id] = int(counts.get((e as ApplyStatus).buff.id, 0)) + 1
-		elif e is ShiftAxis:
-			var k := (e as ShiftAxis).describe()
-			counts[k] = int(counts.get(k, 0)) + 1
+		var key := _given_key(e)
+		if key != "":
+			totals[key] = int(totals.get(key, 0)) + _given_stacks(e)
 	var others: Array[String] = []
-	var once: Array[String] = []     # 双持：一轮只出一次的（并进「出手时」）
 	for e in rule.effects:
-		var phrase := ""
-		var key: Variant = null
 		if e is ApplyStatus and (e as ApplyStatus).buff != null:
-			key = (e as ApplyStatus).buff.id
-			var each := strikes < 2 or int(counts[key]) >= strikes
-			if (e as ApplyStatus).target != CombatEffect.Target.SELF and each:
-				if not applied.has(key):
-					applies.push_front([(e as ApplyStatus).buff, (e as ApplyStatus).stacks])
-				applied[key] = true
-				continue
-			applied[key] = true
-			phrase = apply_phrase(e as ApplyStatus)
-		elif e is ShiftAxis:
-			phrase = (e as ShiftAxis).describe()
-			key = phrase
-		if phrase == "":
+			applied[(e as ApplyStatus).buff.id] = true
+		var key := _given_key(e)
+		if key == "" or not totals.has(key):
 			continue
-		var bucket := once if strikes >= 2 and int(counts[key]) < strikes else others
-		if not bucket.has(phrase):
-			bucket.append(phrase)
+		others.append(_given_phrase(e, int(totals[key])))
+		totals.erase(key)
 	var extras: Array[String] = []
 	var buffs := {}
 	Glossary.buffs_in_rules([rule], buffs)
@@ -894,18 +885,13 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	out["period"] = period
 	out["stamina"] = st
 	out["dps"] = dmg / maxf(0.01, period)
-	out["applies"] = applies
-	# 455（作者 2026-12-10）：双持一轮只出一次的不另写「每轮还」—— 每下都有的已在「每次」那格，剩下的本来就是每次出手一次，并进「出手时」
-	for p in once:
-		if not others.has(p):
-			others.append(p)
 	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
 		out["lines"].append(EffectRows.mark(habit))
 	var nth := _hit_note(rule)
 	if nth != "":
 		out["lines"].append(nth)
-	if not others.is_empty():
-		out["lines"].append(EffectRows.mark(UiText.t("tip.f_on_hit") % UiText.t("tip.sep").join(others)))
+	others.append_array(on_hit)
+	out["gives"] = others
 	if not extras.is_empty():
 		out["lines"].append(UiText.t("tip.f_with") % bracketed(extras))
 	return out
@@ -931,11 +917,11 @@ static func _cycle_head(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 
 
 ## 417：小节的行首（图标 + 名字）
-static func _fight_key(icon_path: String, key: String, said: String = "") -> String:
+static func _fight_key(icon_path: String, key: String) -> String:
 	var img := ""
 	if ResourceLoader.exists(icon_path):
 		img = "[img=%s]%s[/img] " % ["20x20", icon_path]
-	return img + (said if said != "" else UiText.t(key))
+	return img + UiText.t(key)
 
 
 ## 417：小节的右列（金色粗体数 + 小号单位）
@@ -944,14 +930,6 @@ static func _fight_val(num: String, unit: String = "", color: String = "@val") -
 	if unit != "":
 		v += " [font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, unit]
 	return v
-
-
-## 417：状态的小图标（标签图优先：红底的流血；没有就用效果图）
-static func _status_icon(buff: BuffDef) -> String:
-	for path in ["res://assets/ui/tags/%s.png" % buff.id, "res://assets/ui/effects/%s.png" % buff.id]:
-		if ResourceLoader.exists(path):
-			return path
-	return ""
 
 
 ## 每秒伤害在标题区展示；固定时，战斗表另列发生变化的基础值与加成。
@@ -984,10 +962,13 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	var power := float(fs.get("power", 1.0))
 	if not is_equal_approx(power, 1.0) or not is_equal_approx(float(base.get("power", power)), power):
 		rows.append([_fight_key(FIGHT_ICONS["power"], "tip.power"), _fight_val("×" + _num(power, 2)) + _split_value(power, float(base.get("power", power)), 2)])
-	for a in fs.get("applies", []):
-		var bd := (a as Array)[0] as BuffDef
-		var gets := EffectSays.gain(CombatEffect.Target.OPPONENT, EffectSays.named(bd.sentence_text(), EffectSays.is_bare(bd)))
-		rows.append([_fight_key(_status_icon(bd), "", gets.left(1).to_upper() + gets.substr(1)), _fight_val("×%d" % maxi(1, int((a as Array)[1])))])
+	for one in fs.get("gives", []):
+		var said := String(one).left(1).to_upper() + String(one).substr(1)     # 英文行首大写
+		var cut := said.rfind("×")
+		if cut < 0 or not said.substr(cut + 1).is_valid_int():     # 没有层数、后面还有补充的整句写
+			rows.append([EffectRows.with_icons(said), ""])
+			continue
+		rows.append([EffectRows.with_icons(said.left(cut).strip_edges(false, true)), _fight_val(said.substr(cut))])
 	if fs.has("crit_chance"):
 		rows.append([_fight_key("res://assets/ui/effects/axis_crit_chance_pos.png", "axis.what_crit_chance"), _fight_val(_num(float(fs.crit_chance)) + "%")])
 	if fs.has("crit"):
@@ -1346,6 +1327,42 @@ static func bracketed(names: Array[String]) -> String:
 	return UiText.t("tip.bracket_sep").join(out)
 
 
+## 这条规则的时机是不是「这件武器自己出手时」
+static func _fires_itself(rule: AbilityRule) -> bool:
+	return rule.trigger is OnItemFired and rule.trigger.describe() == UiText.t("trig.self_fired")
+
+
+## 没有条件、冷却和次数，效果全是给状态的规则 → 那几句；带着别的返回空（整句照写）
+static func _given_only(rule: AbilityRule) -> Array[String]:
+	var out: Array[String] = []
+	if not rule.costs.is_empty() or rule.cadence != null:
+		return out
+	for e in rule.effects:
+		if _given_key(e) == "" or not _given_phrase(e, _given_stacks(e)).right(1).is_valid_int():
+			return [] as Array[String]
+		out.append(_given_phrase(e, _given_stacks(e)))
+	return out
+
+
+## 一条效果给的是哪种状态 / 轴（同一种给同一方的合成一句）；不是给状态的返回空
+static func _given_key(e: CombatEffect) -> String:
+	if e is ApplyStatus and (e as ApplyStatus).buff != null:
+		return "%s:%d:%s" % [(e as ApplyStatus).buff.id, (e as ApplyStatus).target, (e as ApplyStatus).per_stack]
+	return (e as ShiftAxis).describe() if e is ShiftAxis else ""
+
+
+static func _given_stacks(e: CombatEffect) -> int:
+	return maxi(1, (e as ApplyStatus).stacks) if e is ApplyStatus else (e as ShiftAxis).delta
+
+
+static func _given_phrase(e: CombatEffect, total: int) -> String:
+	if e is ApplyStatus:
+		return EffectSays.gain((e as ApplyStatus).target, _status_words((e as ApplyStatus).buff, total))
+	var sum := (e as ShiftAxis).duplicate() as ShiftAxis
+	sum.delta = total
+	return sum.describe()
+
+
 ## 175 补充五：「对手获得灼伤×2」/「自身获得【血怒】×1」
 static func apply_phrase(e: ApplyStatus) -> String:
 	return EffectSays.gain(e.target, _status_words(e.buff, e.stacks))
@@ -1590,7 +1607,7 @@ static func canteen_line(def: ItemDef) -> String:
 	var rows: Array = []
 	if OrganTraits.is_organ(def):     # 395：器官下锅给特性（好处在前）
 		for r in OrganTraits.rows(def.eat_trait):
-			rows.append([String(r[0]), "[b][color=%s]%s[/color][/b]" % [POT_GOOD if bool(r[2]) else POT_BAD, String(r[1])]])
+			rows.append([EffectRows.with_icons(String(r[0])), "[b][color=%s]%s[/color][/b]" % [POT_GOOD if bool(r[2]) else POT_BAD, String(r[1])]])
 	else:
 		var e := Canteen.entry_of(def)
 		if e.is_empty():
@@ -1603,7 +1620,7 @@ static func canteen_line(def: ItemDef) -> String:
 			var v := float(e.get("flat", e.get("pct", 0.0)))
 			name = "[%s] " % UiText.t("trig.battle_start") + EffectSays.gain(CombatEffect.Target.SELF, UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP if e.has("flat") else StatAxes.REGEN_HP_PCT, 1))
 			amount = "×" + Canteen.num(v)
-			rows.append([name + "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount], ""])     # 一整句放左栏（右栏窄，「×5」会折行）
+			rows.append([EffectRows.with_icons(name) + "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount], ""])     # 一整句放左栏（右栏窄，「×5」会折行）
 			name = ""
 		var ch := Canteen.viewer     # 355：对当前角色实际加多少，玩家不用自己算固定值和百分比哪个划算
 		# 11-27：只有百分比才要折算；固定值对谁都一样，再写一遍带角色名的同数会被看成「直接吃的效果」（食材局里不能吃）

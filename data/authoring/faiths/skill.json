@@ -12,7 +12,7 @@
   "descriptions": {
     "en": "One of the gods honored by the Empire, patron of smithing, combat techniques and every craft. Dwarves, thieves and artisans worship this god."
   },
-  "core_line": "连击：每攻击一次，自身获得【连击】×1，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零",
+  "core_line": "连击：每攻击一次，使自身获得【连击】×1，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零",
   "core_lines": {
     "en": "Combo: each attack, you gain Combo ×1; +1% Haste per stack; an attack that fails for lack of Stamina resets it"
   },

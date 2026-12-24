@@ -122,12 +122,14 @@ func _init(p_level: LevelModule) -> void:
 	add_child(_keys)
 	_reroll = _key(reroll)
 	_reroll.name = "Reroll"
+	KeyWalk.risky(_reroll)
 	_keys.add_child(_reroll)
 	_remove = _key(toggle_remove)
 	_remove.name = "Remove"
 	_keys.add_child(_remove)
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
+	KeyWalk.risky(_skip)
 	_keys.add_child(_skip)
 	_folder = _key(toggle_folder)
 	_folder.name = "Folder"
@@ -605,6 +607,7 @@ func _tile_need() -> float:
 func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var btn := Button.new()
 	btn.name = "Card%d" % i
+	KeyWalk.home(btn, 1)
 	btn.custom_minimum_size = Vector2(CARD_W, CARD_H)
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE

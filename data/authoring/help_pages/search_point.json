@@ -5,7 +5,7 @@
     "en": "Search Spots"
   },
   "group": "map_place",
-  "order": 16,
+  "order": 17,
   "text": "到达搜索点后，选【搜索】。道具会逐件显现。看清一件就能拖进包里，也可以先放到{zone:地上}。每个地点的搜索次数有限。\n\n继续搜索可能引来敌人。遭遇敌人的那次搜索没有收获，直接进入战前准备。打赢后可领取战利品，若还有次数就能继续搜。打输不失去体力，但这里不能再搜。之前找到的东西仍能带走。\n\n在废墟里走得越远、搜得越多，遭遇的敌人可能越强。",
   "texts": {
     "en": "Select Search when you arrive. As each find appears, drag it into your bag or leave it on the {zone:地上}. Each spot allows a limited number of searches.\n\nFurther searches can draw enemies. An encounter takes you to Pre-battle instead of yielding items. Win to claim loot and keep searching if you have searches left. A loss costs no Vitality but ends your search here. You can still take earlier finds.\n\nMore steps and searches can bring tougher opponents."

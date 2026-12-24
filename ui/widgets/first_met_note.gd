@@ -86,6 +86,8 @@ static func board_things(p_flow: GameFlow, board: GridInventory, view: Inventory
 			met[CodexMet.THROW] = it.uid
 		if not met.has(CodexMet.CHANGE) and ItemChange.TABLE.has(it.def.id):
 			met[CodexMet.CHANGE] = it.uid
+		if not met.has(CodexMet.CHARM) and Charms.is_charm(it.def):
+			met[CodexMet.CHARM] = it.uid
 		if weapon == null and Stagger.action(board, it, level) != null:
 			weapon = it
 	if ring != null:

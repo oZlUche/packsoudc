@@ -147,6 +147,7 @@ func _right(col: VBoxContainer, inst: ItemInstance, p: Dictionary) -> void:
 	_line(area, UiText.t("fill.warn"), SMALL, UiTheme.INK_WARN_DEFAULT)
 	var keys := UiTheme.hbox(10)
 	var ok := UiTheme.make_stone_button(UiText.t("fill.confirm"), func(): confirm(), true)
+	KeyWalk.risky(ok)
 	ok.disabled = String(p["why"]) != ""
 	_buttons["confirm"] = ok
 	keys.add_child(ok)

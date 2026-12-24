@@ -95,6 +95,7 @@ func _head() -> Control:
 	for pair in [["OpenOne", "vault.open_one", 1], ["OpenTen", "vault.open_ten", Vault.BATCH]]:
 		var times: int = pair[2]
 		var b := UiTheme.make_stone_button(UiText.t(pair[1]), open_times.bind(times), true, Vector2(150, 48), 20)
+		KeyWalk.risky(b)
 		b.name = pair[0]
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var no := v.why_not(flow.items, times)
@@ -114,6 +115,7 @@ static func closing_box(v: Vault, on_choose: Callable, ink: Color, width: float)
 	for pair in [[Vault.PATH_VAULT, "vault.keep", UiText.t("vault.keep_gain") % [int(kept["chances"]), int(kept["left"])]],
 			[Vault.PATH_AUCTION, "vault.sell", UiText.t("vault.sell_gain") % int(c["auction"])]]:
 		var b := UiTheme.make_stone_button(UiText.t(pair[1]), on_choose.bind(String(pair[0])), true, Vector2(width, 44), 20)
+		KeyWalk.risky(b)
 		b.name = "Path_" + String(pair[0])
 		col.add_child(b)
 		var gain := UiTheme.make_wrapped(pair[2], 17, ink, width)
@@ -148,6 +150,7 @@ func _row(at: int) -> Control:
 		lot.add_child(col)
 		col.add_child(UiTheme.make_wrapped(Names.of(def), 18, UiPalette.rarity_color(def.rarity, UiTheme.TONE_LIGHT), LOT_W - ICON - 10.0))
 		var b := UiTheme.make_stone_button(UiText.t("vault.pick"), pick.bind(at, k), true, Vector2(110, 38), 17)
+		KeyWalk.risky(b)
 		b.name = "Pick"
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(b)
@@ -213,6 +216,7 @@ func _seek_paper() -> Control:
 	note.name = "SeekLine"
 	col.add_child(note)
 	var b := UiTheme.make_stone_button(UiText.t("vault.seek_go"), seek, true, Vector2(150, 48), 20)
+	KeyWalk.risky(b)
 	b.name = "SeekGo"
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var why := v.why_not_seek(flow.items, kind, sub)
@@ -224,6 +228,7 @@ func _seek_paper() -> Control:
 
 static func _tab(p_name: String, text: String, on: bool, handler: Callable) -> Button:
 	var b := UiTheme.make_stone_button(text, handler, true, Vector2(104, 40), 18)
+	KeyWalk.risky(b)
 	b.name = p_name
 	b.toggle_mode = true
 	b.set_pressed_no_signal(on)

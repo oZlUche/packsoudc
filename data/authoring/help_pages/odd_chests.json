@@ -5,7 +5,7 @@
     "en": "Unusual Chests"
   },
   "group": "map_place",
-  "order": 21,
+  "order": 23,
   "text": "三种开法不同的宝箱。\n\n{b}拴铃箱{/b}：一开就响，会引来猎手或敌人。先用布缠住铃就没事。\n{b}夹层箱{/b}：拿走上层，再花 {rule:pry} 点倒计时，能撬开底下一层。\n{b}秤盘箱{/b}：不用开锁，放够重量就开。放上去的东西拿不回来。",
   "texts": {
     "en": "Three chests that open in their own ways.\n\n{b}Belled Chest{/b}: opening it rings the bell and draws a Hunter or a fight. Wrap the bell in cloth first to keep it quiet.\n{b}False-Bottom Chest{/b}: take the top layer, then spend {rule:pry} Countdown to pry open the one below.\n{b}Scale Chest{/b}: no lock. Put enough weight on the scale and it opens. You don't get those items back."

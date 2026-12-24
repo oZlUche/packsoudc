@@ -26,7 +26,7 @@ const OF_MAP := {
 }
 const CHANCE := 30
 
-const PASS_SEC := 4
+const PASS_SEC := 2
 const WATER_COST := 20
 const WATER_SLOW := 10
 const STONES := 3
@@ -37,7 +37,7 @@ const WIND_SPEED := 15
 const TURN_SEC := 6
 const TURN_CUT := 0.5
 const MOSS_SEC := 3
-const MOSS_HEAL := 4
+const MOSS_HEAL := 2
 
 
 static func of(content: Dictionary) -> Dictionary:

@@ -10,7 +10,7 @@ display_names = {
 "en": "Loose Ends"
 }
 group = &"map_start"
-order = 27
+order = 29
 text = "出发页上的一张纸，写着还没做完的事和下一步，最多 {rule:ends_most} 行。这趟就能做的在前，等时间的在后。
 
 点一行，就跳到去得了的那张图，或者营地里管它的那一页。不想看的可以收起来，在【看全部】里放回。

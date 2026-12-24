@@ -11,7 +11,7 @@ const WEIGH_MAX := 8
 const SAMPLE_COINS := 4
 const RUSH_COINS := 12
 const HUG_HASTE := 10
-const FED_REGEN := 2.4
+const FED_REGEN := 2
 const KEEP_RARITY := 2
 ## 这一趟卖过的东西（道具 id），记在 [member LevelModule.god_state]，改信也留着
 const SOLD_KEY := "merchant_sold"
@@ -82,7 +82,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 				item.stats.ensure(BattleStats.HASTE).add_percent(HUG_HASTE * hug)
 	var fed := rank(run, "fed")
 	if fed > 0 and not MerchantRoute.open_orders(run).is_empty():
-		spec.baseline.ensure(BattleStats.REGEN_STAMINA).base += StatMath.from_float(FED_REGEN * fed)
+		spec.baseline.ensure(BattleStats.REGEN_STAMINA).base += FED_REGEN * fed * StatMath.ONE
 #endregion
 
 

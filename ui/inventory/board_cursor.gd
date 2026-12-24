@@ -15,6 +15,8 @@ var hand: BoardHand = null
 ## 这一屏上挨着的几块，走到边上往里接
 var peers: Array[BoardCursor] = []
 var cell := Vector2i.ZERO
+## 拿着东西走出了边：停在外面那一格，确认 = 扔到地上（那里许扔才走得出去）
+var out := Vector2i.ZERO
 
 
 ## 给 [param p_board] 配上。[param near] 是这一屏共用的那份名单
@@ -59,6 +61,8 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.device == KeyWalk.DEVICE or (KeyWalk.on and event is InputEventMouse):
+		return     # KEYS-01 替玩家挪的鼠标；真动了鼠标它先收起来
 	if event is InputEventKey or event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
 		by_keys = true
 	elif event is InputEventMouseButton or (event is InputEventMouseMotion and (event as InputEventMouseMotion).relative != Vector2.ZERO):
@@ -93,12 +97,17 @@ func show_at() -> void:
 			hand.untip()
 		return
 	cell = cell.clamp(Vector2i.ZERO, hand.size() - Vector2i.ONE)
+	if not hand.holding():
+		out = Vector2i.ZERO
 	var r := hand.rect(cell)
+	r.position += Vector2(out) * r.size * 1.5
 	position = r.position
 	size = r.size
 	queue_redraw()
 	_scroll_to()
-	if hand.holding():
+	if out != Vector2i.ZERO:
+		hand.hover_out(r.get_center())
+	elif hand.holding():
 		hand.hover(cell)
 	else:
 		hand.tip(cell)
@@ -179,7 +188,9 @@ func act(event: InputEvent) -> bool:
 ## 拿起来，或者放下。放下后还停在这一格
 func press() -> void:
 	hand.untip()
-	if hand.holding():
+	if out != Vector2i.ZERO:
+		hand.throw(position + size * 0.5)
+	elif hand.holding():
 		hand.put(cell)
 	else:
 		hand.pick(cell)
@@ -197,6 +208,11 @@ func _quick() -> void:
 
 
 func walk(way: Vector2i) -> bool:
+	if out != Vector2i.ZERO:
+		if way == -out:
+			out = Vector2i.ZERO
+			show_at()
+		return true
 	var to := cell + way
 	if Rect2i(Vector2i.ZERO, hand.size()).has_point(to) and hand.rect(to).has_area():
 		cell = to
@@ -215,6 +231,11 @@ func walk(way: Vector2i) -> bool:
 			best = p
 	if best != null:
 		best.enter(here)
+		return true
+	if hand.holding() and hand.can_throw():
+		out = way
+		show_at()
+	if not hand.holding() and KeyWalk.leave_board(board, way):
 		return true
 	return hand.holding()     # 手上拿着东西不离开棋盘；空手就照常走到旁边的键
 

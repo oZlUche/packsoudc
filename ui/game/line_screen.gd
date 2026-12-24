@@ -67,6 +67,10 @@ func over() -> bool:
 	return LineTable.uses_left(_table.node) <= 0
 
 
+func first_things() -> Array:
+	return [] if over() else [[CodexMet.LINE, FirstMetNote.rect_of.bind(line)]]
+
+
 func _add_notes(left: Container) -> void:
 	line = LineView.new()
 	line.name = "Line"
@@ -262,6 +266,14 @@ class LineView extends Control:
 		for p: Dictionary in roll.get("passed", []):
 			_shown[p["at"]] = p["loads"]
 		queue_redraw()
+
+	## KEYS-01：按格走；看详细（右键）= 收回来
+	func key_spots() -> Array[Rect2]:
+		var out: Array[Rect2] = []
+		for y in LineBoard.SIZE.y:
+			for x in LineBoard.SIZE.x:
+				out.append(Rect2(Vector2(x, y) * PX, Vector2.ONE * PX))
+		return out
 
 	func _gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton

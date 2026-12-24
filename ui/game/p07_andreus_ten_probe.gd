@@ -123,6 +123,8 @@ func choose(target: int, n: int) -> Dictionary:
 	line.visible = true
 	(row["ok"] as Button).disabled = String(q["why"]) != ""
 	_pick[target] = n
+	if not (row["ok"] as Button).disabled:
+		KeyWalk.turn_to(row["ok"])     # KEYS-01：选了点数，框自己到「确认」；写档没成退回来的也停在这儿，按一下就是重试
 	return q
 
 

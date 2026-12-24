@@ -32,8 +32,11 @@ const BEE := &"bee_slope"
 const STALL := &"front_stall"
 const HOME := &"home_tidy"
 const BOOK := &"layout_book"
+const LINE := &"moving_line"
+const CHARM := &"paper_charms"
+const SIGN := &"road_signs"
 const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER, BREW, RULE, RELIC, CARGO, TROPHY,
-	TERRAIN, THROW, CHANGE, BEE, STALL, HOME, BOOK]
+	TERRAIN, THROW, CHANGE, BEE, STALL, HOME, BOOK, LINE, CHARM, SIGN]
 ## 和分批表（[Pace]）里的编号不同名的
 const PACE_IDS := {RULE: "rule_run"}
 ## 研究了那一项就算
@@ -79,6 +82,10 @@ static func has(id: StringName, meta: MetaState, run: RunState, chapters: Array)
 			return meta.extractions >= HomeTidy.NEED
 		BOOK:
 			return LayoutBook.unlocked(meta)
+		CHARM:
+			return Charms.IDS.any(meta.codex_lit)
+		SIGN:
+			return not meta.signs.is_empty() or meta.coach_seen.has("met_" + String(SIGN))     # 看见过立牌子的键
 	return TECHS.has(id) and int(meta.tech_levels.get(String(TECHS[id]), 0)) > 0
 
 
@@ -123,9 +130,13 @@ static func in_run(run: RunState) -> Array[StringName]:
 			out.append(THROW)
 		if box != null and not out.has(CHANGE) and box.items().any(func(i: ItemInstance) -> bool: return i.def != null and ItemChange.TABLE.has(i.def.id)):
 			out.append(CHANGE)
+		if box != null and not out.has(CHARM) and box.items().any(func(i: ItemInstance) -> bool: return Charms.is_charm(i.def)):
+			out.append(CHARM)
+	if not RoadSigns.spots(run).is_empty() or RoadSigns.why_put(run) == "":
+		out.append(SIGN)
 	for node in _known(run):
 		var here := {
-			PAWN: NodeEvents.effective_type(node) == &"shop", ODD_SHOP: OddShop.of(node) != &"", SPOT: not PuzzleSpot.state(node).is_empty(),
+			PAWN: NodeEvents.effective_type(node) == &"shop", ODD_SHOP: OddShop.of(node) != &"", SPOT: not PuzzleSpot.state(node).is_empty() and PuzzleSpot.kind_of(node) != PuzzleSpot.LINE, LINE: PuzzleSpot.kind_of(node) == PuzzleSpot.LINE,
 			CHEST: ChestTemper.of(node) != &"", ELITE: EliteOrigin.of(node.content) != &"",
 			TERRAIN: not Terrain.of(node.content).is_empty(),
 		}
