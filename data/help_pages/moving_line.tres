@@ -10,7 +10,7 @@ display_names = {
 "en": "The Line That Never Stopped"
 }
 group = &"map_place"
-order = 18
+order = 19
 text = "一条还在动的传送带。手里有 {rule:line_belts} 块带子和 {rule:line_turns} 块转角，铺一条从左到右的路，让一件东西照你要的次序经过机器，出来就变了样。
 
 {img:codex_line}

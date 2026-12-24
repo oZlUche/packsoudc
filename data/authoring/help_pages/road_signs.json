@@ -5,7 +5,7 @@
     "en": "Road Signs"
   },
   "group": "map_way",
-  "order": 14,
+  "order": 15,
   "text": "用一份木料，在清掉的地点立一块牌子，留给下一个来的人。从木片里挑几块拼成一句，最多占 {rule:sign_cells} 格。每趟只能立一块。\n\n下次再来同一张图，不管是谁，牌子都立在差不多深的地方，地图上看得见。大多数木片会帮一个忙，帮过就褪色，那句话还在。\n\n每张图最多留 {rule:sign_keep} 块，再立就换掉其中一块。",
   "texts": {
     "en": "Use one piece of wood to plant a sign at a cleared location, for whoever comes next. Pick wooden tiles to make a message, up to {rule:sign_cells} cells. You can plant one per run.\n\nNext time anyone visits the same map, the sign stands about as deep in, and shows on the map. Most tiles do you one favor and then fade, but the words stay.\n\nEach map keeps up to {rule:sign_keep} signs. After that, a new one replaces one of them."
