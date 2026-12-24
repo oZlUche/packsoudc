@@ -117,7 +117,5 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 34,
-  "hull_rule": {
-    "type": "HullRule"
-  }
+  "hull_rule": {}
 }
