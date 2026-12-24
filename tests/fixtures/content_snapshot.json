@@ -1181,6 +1181,7 @@
     "sour_failure": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "sour_wheat": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "sour_wheat_nature": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
+    "spare_handle": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "spare_mainspring": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},
     "spare_mainspring_spent": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},
     "spider_leg_meat": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
