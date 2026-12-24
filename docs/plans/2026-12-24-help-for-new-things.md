@@ -6,10 +6,9 @@
 > |---|---|---|---|---|
 > | [CODEX-01](../collaboration/推进/发布/2026-12-24-内容第三十批.md#codex-01) | 图鉴补页 | fix-06 | `collab/codex-01-r1` | 已入 main #3318 |
 > | [HINT-01](../collaboration/推进/发布/2026-12-24-内容第三十批.md#hint-01) | 第一次遇到时的一句话 | fix-06 | `collab/hint-01-r1` | 已入 main #3326 |
-> | [NOTE-04](../collaboration/推进/发布/2026-12-24-内容第三十批.md#note-04) | 六张新委托 | fix-06 | `collab/note-04-r1` | 已指定，待开工 |
+> | [NOTE-04](../collaboration/推进/发布/2026-12-24-内容第三十批.md#note-04) | 六张新委托 | fix-06 | `collab/note-04-r1` | 已入 main #3329 |
 > | [CODEX-01](../collaboration/推进/发布/2026-12-24-内容第三十批.md#codex-01) | 图鉴补页 | fix-06 | `collab/codex-01-r1` | 已指定，待开工 |
 > | [HINT-01](../collaboration/推进/发布/2026-12-24-内容第三十批.md#hint-01) | 第一次遇到时的一句话 | fix-06 | `collab/hint-01-r1` | 已指定，待开工 |
-> | [NOTE-04](../collaboration/推进/发布/2026-12-24-内容第三十批.md#note-04) | 六张新委托 | fix-06 | `collab/note-04-r1` | 已交（2026-12-24） |
 >
 > 全稿都已接手。
 
