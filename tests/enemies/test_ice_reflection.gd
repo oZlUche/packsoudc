@@ -262,6 +262,8 @@ static func run_in_run(t: TestCase) -> void:
 	t.check(r.boss_cleared, "打掉了首领")
 	t.eq(f.meta.twin_layout.get("layout"), layout, "记下这一场的摆法")
 	t.eq(f.encyclopedia().has_page(String(TwinPage.PAGE)), true, "百科多一页")
+	f.show_encyclopedia(String(TwinPage.PAGE))
+	t.eq(f.screen, GameFlow.Screen.ENCYCLOPEDIA, "翻得到那一页")
 	t.eq(TwinPage.record(f.meta, BOSS, r.compile_player(true)), false, "只记第一次")
 	var back := MetaState.from_dict(JSON.parse_string(JSON.stringify(f.meta.to_dict())), r.items, f.meta.rules)
 	var page := TwinPage.board_of(back, r.items)

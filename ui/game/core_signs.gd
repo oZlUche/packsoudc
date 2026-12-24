@@ -238,7 +238,7 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			}
 		"ice_reflection":     # FORD-BOSS-03
 			return {
-				"zh": "冰下的人：背着你的包，左右翻过来，威力打 %d%%；每 %d 秒从边上掉一列" % [IceFall.PCT, StatMath.to_int(IceFall.EVERY)],
+				"zh": "冰下的人：背着你的包，左右翻过来，威力只有 %d%%；每 %d 秒从边上掉一列" % [IceFall.PCT, StatMath.to_int(IceFall.EVERY)],
 				"en": "The One Under the Ice: carries your pack flipped, at %d%% power; loses an outer column every %ds" % [IceFall.PCT, StatMath.to_int(IceFall.EVERY)],
 			}
 		"elder_tree":     # MAP06-D

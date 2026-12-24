@@ -146,6 +146,7 @@ func _fill_shots(id: String) -> void:
 		var pack := InventoryView.make(TwinPage.board_of(flow.meta, flow.items), get_theme_default_font())
 		pack.name = "Pack"
 		_shots.add_child(pack)
+		BoardFrame.wrap(pack)     # 227
 		_shots.visible = true
 		return
 	var def := flow.help_page(StringName(id)) if flow != null else null
