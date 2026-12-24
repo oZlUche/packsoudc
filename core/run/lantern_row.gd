@@ -52,20 +52,20 @@ static func lay(map: MapGraph, rule: LanternRule, items: ItemDatabase, exclude: 
 	if special != null:
 		used[special.id] = true
 	if centre != null:
-		var top := pool(items, exclude, ANY, rule.centre_rarity, rule.centre_rarity).filter(func(d: ItemDef) -> bool: return d.cell_count() <= rule.goods_cells - rule.goods + 1)
+		var top := stockable(items, exclude, ANY, rule.centre_rarity, rule.centre_rarity).filter(func(d: ItemDef) -> bool: return d.cell_count() <= rule.goods_cells - rule.goods + 1)
 		var best: Array[ItemDef] = []
 		if not top.is_empty():
 			best.append(top[rng.randi_range(0, top.size() - 1)])
-		_stock(centre, ANY, rule, best, pool(items, exclude, ANY, rule.rarity_to, rule.rarity_to), rng, used)
+		_stock(centre, ANY, rule, best, stockable(items, exclude, ANY, rule.rarity_to, rule.rarity_to), rng, used)
 	for i in ring.size():
 		var first: Array[ItemDef] = []
 		if i == special_at:
 			first.append(special)
-		_stock(ring[i], int(kinds[i]), rule, first, pool(items, exclude, int(kinds[i]), rule.rarity_from, rule.rarity_to), rng, used)
+		_stock(ring[i], int(kinds[i]), rule, first, stockable(items, exclude, int(kinds[i]), rule.rarity_from, rule.rarity_to), rng, used)
 
 
 ## 能上架的：随机来源里有的、不是包和金银、没有 [param exclude] 里的标签
-static func pool(items: ItemDatabase, exclude: Array[StringName], kind: int, from: int, to: int) -> Array[ItemDef]:
+static func stockable(items: ItemDatabase, exclude: Array[StringName], kind: int, from: int, to: int) -> Array[ItemDef]:
 	var out: Array[ItemDef] = []
 	for id in items.ids():
 		var d := items.get_def(id)

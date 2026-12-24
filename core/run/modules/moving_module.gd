@@ -176,7 +176,7 @@ func offer(at: int) -> Array[ItemDef]:
 		return out
 	var rarity := rule.pick_rarity[at]
 	var exclude: Array[StringName] = _run.economy.shop_exclude_tags if _run.economy != null else [] as Array[StringName]
-	var pool := LanternRow.pool(_run.items, exclude, LanternRow.ANY, rarity, rarity)
+	var pool := LanternRow.stockable(_run.items, exclude, LanternRow.ANY, rarity, rarity)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:moving_pick:%d" % [_run.run_seed, at])
 	while out.size() < rule.pick_choices and not pool.is_empty():

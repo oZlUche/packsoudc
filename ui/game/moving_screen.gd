@@ -6,6 +6,8 @@ extends GameScreen
 const NOTE_W := 250.0
 const DONE := Color("2f6b2a")
 const TEXT_W := 640.0
+## 结账页的纸条放宽，一条一行，整页矮下来不顶到日晷
+const TALLY_NOTE_W := 380.0
 
 var _mod: MovingModule = null
 var _floor_view: InventoryView = null
@@ -89,10 +91,10 @@ func _build_note(row: Container) -> void:
 
 
 ## 纸条上的几条；停上去看怎么算做到
-func _note_lines() -> Container:
+func _note_lines(width: float = NOTE_W - 32.0) -> Container:
 	var lines := _vbox(8)
 	for id in _mod.notes:
-		var l := _wrapped("", 16, UiTheme.INK, NOTE_W - 32.0)
+		var l := _wrapped("", 16, UiTheme.INK, width)
 		l.name = "Line_" + id
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		l.tooltip_text = HouseNotes.how(id)
@@ -134,7 +136,7 @@ func _build_tally() -> void:
 	_page.add_child(col)
 	var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 20, 12, 20, 12) as PanelContainer
 	slip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	slip.add_child(_note_lines())
+	slip.add_child(_note_lines(TALLY_NOTE_W))
 	col.add_child(slip)
 	_paint_note()
 	if not _mod.loaded_enough():
