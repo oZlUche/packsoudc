@@ -1,0 +1,36 @@
+{
+  "id": "archivist",
+  "display_name": "编目的人",
+  "display_names": {
+    "en": "The Archivist"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 250,
+    "block": 1.143
+  },
+  "signature": [
+    "ledger_ruler"
+  ],
+  "item_tags": [
+    "imperial"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "bagless": true,
+  "loot_chance": {
+    "index_book": 0.5
+  },
+  "signature_only": true,
+  "trick": "bag_catalog"
+}

@@ -58,6 +58,16 @@ func fresh() -> RoleBattle:
 	return r
 
 
+## 【整队】【接力】和星轨上的同一手
+func own_line(id: String) -> int:
+	match id:
+		"ABCDA":
+			return 25 if team.get("formation", false) else 0
+		"ADCBA":
+			return 100 if team.get("relay", false) else 0
+	return 0
+
+
 #region 齐步
 ## 只从新建战斗单位读取首拍候选，不开战、不模拟支付。返回出手先后的 uid（不够两件 = 空）
 static func opening_preview(spec: CombatantSpec) -> Array[int]:

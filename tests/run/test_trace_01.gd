@@ -25,7 +25,8 @@ static func _finish(meta: MetaState, id: StringName) -> void:
 
 static func _begin(f: GameFlow, chapter: StringName, p_seed: int = 7) -> RunState:
 	var c := f.chapter_of(chapter).duplicate() as ChapterDef     # 和出征页一样：先挑好出生点再出发，地图事件在落位之后放
-	c.later_share = 0.0     # LATER-01 也会占一个事件点，这里只看 TRACE-01 那一处
+	c.old_event_share = 0.0     # EVENT-MORE-03 也顶普通事件，两样一起抽就分不清是谁改的点
+	c.later_share = 0.0     # LATER-01 同上
 	var run := f.begin(c, null, p_seed, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(p_seed, &"").entry_ids[0])
 	if run != null and run.phase == RunState.Phase.PICK_SPAWN:
 		f.pick_spawn(run.map.entry_ids[0])

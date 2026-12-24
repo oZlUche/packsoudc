@@ -28,6 +28,10 @@ var _flash_sec: Dictionary = {}
 var flashes: int = 0
 ## 175：轮读的法杖 uid → 下一下读第几颗（1 起），格子左上角标罗马数字（第一下出手之前不标）
 var steps: Dictionary = {}
+## HOUR-BOSS-03：棋盘右边画他的钟面，从第几秒起少掉（负数 = 不画）
+var missing_from := -1
+## RUINS-BOSS-03：登记过的几件，第几次 → [uid…]
+var listed: Dictionary = {}
 ## uid → 几秒掉的（回放时刻）
 var fallen: Dictionary = {}
 ## MAP07-D：背包最下面被淹了几行（[TideRise]）
@@ -58,6 +62,7 @@ func reset(initial: Dictionary) -> void:
 	steps.clear()
 	fallen.clear()
 	water = 0
+	listed.clear()
 	lamp = Rect2i()
 	for uid in initial:
 		var ready_ := float(initial[uid])
@@ -154,6 +159,11 @@ func _draw() -> void:
 	if view == null or view.inventory == null:
 		return
 	var cell := InventoryView.CELL
+	if missing_from >= 0:
+		var r := cell * 1.4
+		MissingDial.paint(self, Vector2(view.inventory.size.x * cell + r + cell * 0.9, r + cell * 0.2), r, missing_from, now)
+	for i: int in listed:
+		FoeZone.draw_listed(self, view.inventory, listed[i], i, cell)
 	if water > 0:
 		FoeZone.draw_water(self, view.inventory, 1, water, cell)
 	if lamp.has_area():

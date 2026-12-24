@@ -121,6 +121,8 @@ const SHARED := &"shared"
 
 ## HANDS-01：普通事件里换成要动手摆的四则的份额（[HandsTable]），每则一局至多一次；0 = 不换
 @export var hands_share: float = 0.0
+## EVENT-MORE-03：这张老图自己的那则事件这一局露不露面的机会（[OldMapEvents]）；0 = 不出
+@export var old_event_share: float = 0.0
 
 ## LATER-01：这一局有一则普通事件换成撤离时才知道结果的那三则之一的机会（[LaterEvents]）；0 = 不换
 @export var later_share: float = 0.0

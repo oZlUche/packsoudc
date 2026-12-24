@@ -10,7 +10,7 @@ extends CombatEffect
 func apply(ctx: RuleContext) -> void:
 	if ctx.owner == null or amount <= 0.0:
 		return
-	ctx.owner.set_aegis_layer(StringName("fx_%d" % ctx.source_uid()), StatMath.from_float(amount))
+	ctx.owner.set_aegis_layer(StringName("fx_%d" % ctx.source_uid()), ctx.dull(StatMath.from_float(amount)))
 
 
 func describe() -> String:

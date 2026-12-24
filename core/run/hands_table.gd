@@ -19,9 +19,12 @@ const SCALE_SLACK := 1
 const SCALE_COINS := 60
 const HOLES := 3
 const HOLE_COINS := 45
-## 桥：掉下去的那件有这么重，对岸给史诗；轻一些的，几件稀有里挑一件
-const BRIDGE_HEAVY := 5
+## 桥：对岸的箱子里几件挑一件，每件值掉下去那件的几倍；凑不满就放宽；一件也没有就给钱。掉的不到底价按底价算
 const PRIZES := 3
+const PRIZE_RANGES := [Vector2(1.2, 1.6), Vector2(1.0, 2.0)]
+const PRIZE_CAP := 3
+const PRIZE_COINS := 1.4
+const PRIZE_FLOOR := 60
 ## 一桌：管到这么多人，材料多回一份
 const GUESTS_BONUS := 2
 const GUESTS := 4
@@ -41,8 +44,8 @@ var kind: StringName = &""
 var node: MapNode = null
 ## 窗上的三个洞，各是一串格子
 var holes: Array = []
-## 桥对岸那几件稀有（编号），挑一件
-var prizes: Array[StringName] = []
+## 桥：掉哪一样、值多少 → 箱子里那几件，算过的记着
+var _boxes := {}
 
 
 #region 投放
@@ -108,23 +111,43 @@ static func open(run: RunState) -> HandsTable:
 		return null
 	var t := bare(here)
 	t._board_up(run)
-	if k == BRIDGE:
-		t.prizes = t._draw_prizes(run)
 	return t
 
 
-## 照搜索的抽法出三件不重样的稀有。只看这个点，读档、收起再开都是同样三件
-func _draw_prizes(run: RunState) -> Array[StringName]:
+## 桥对岸的箱子：掉 [param falls]（没有东西会掉 = null）时能挑的那几件，按这个点的正常掉落抽。
+## 只看这个点和掉的是什么，来回换、收起再开都是同样几件。返回 {`items` 编号, `coins` 一件都没有时给的钱}
+func box(falls: ItemInstance, rules: SearchRules, items: ItemDatabase, depth: float) -> Dictionary:
+	if falls == null:
+		return {"items": [] as Array[StringName], "coins": PRIZE_FLOOR}
+	var worth := maxi(PRIZE_FLOOR, ItemValue.of_instance(falls))
+	var key := "%s:%d" % [falls.def.id, worth]
+	if _boxes.has(key):
+		return _boxes[key]
+	var rng := _rng(node, "bridge:" + key)
+	var pool := SearchSession.candidates(rules, items, PRIZE_CAP)
+	pool.erase(falls.def.id)
+	var weights := SearchSession.item_weights(pool, rules, items, depth, node.danger, node.produce)
 	var out: Array[StringName] = []
-	var rng := _rng(node, "bridge")
-	var depth := run.events._depth_of(node)
-	for i in 40:
-		if out.size() >= PRIZES:
-			break
-		for id in SearchSession.draw_items(run.node_rules.search, run.items, depth, node.danger, rng, 2, [2] as Array[int], node.produce):
-			if run.items.get_def(id).rarity == 2 and not out.has(id) and out.size() < PRIZES:
-				out.append(id)
-	return out
+	for span: Vector2 in PRIZE_RANGES:
+		var left: Array[int] = []
+		for i in pool.size():
+			var v := ItemValue.of(items.get_def(pool[i]))
+			if weights[i] > 0.0 and v >= worth * span.x and v <= worth * span.y and not out.has(pool[i]):
+				left.append(i)
+		while out.size() < PRIZES and not left.is_empty():
+			var at := rng.rand_weighted(PackedFloat32Array(left.map(func(i: int) -> float: return weights[i])))
+			out.append(pool[left.pop_at(at)])
+	_boxes[key] = {"items": out, "coins": roundi(worth * PRIZE_COINS) if out.is_empty() else 0}
+	return _boxes[key]
+
+
+## 现在这样摆，箱子里是什么；桥没连上返回空
+func box_now() -> Dictionary:
+	var got := judge()
+	if not got["joined"]:
+		return {}
+	var doomed: Array = got["doomed"]
+	return box(null if doomed.is_empty() else doomed[0], _run.node_rules.search, _run.items, _run.events._depth_of(node))
 
 
 ## 只有板子，不接背包（检查脚本用）
@@ -202,7 +225,7 @@ func _blank() -> GridInventory:
 #region 摆成什么样了
 ## 现在这样算什么，只看不动：
 ## `ok` 能不能收工；`doomed` 收工以后会没的那几件；另外按哪一则带自己的数 ——
-## 桥 `joined` 连没连上、`light` 有没有踩上去会翻的、`epic` 掉的那件够不够重；天平 `weight` / `want` / `off`；窗 `filled` 每个洞堵上没有；一桌 `fed` 上右下左四个人各有没有吃的
+## 桥 `joined` 连没连上、`light` 有没有踩上去会翻的；天平 `weight` / `want` / `off`；窗 `filled` 每个洞堵上没有；一桌 `fed` 上右下左四个人各有没有吃的
 func judge() -> Dictionary:
 	match kind:
 		BRIDGE:
@@ -256,8 +279,7 @@ func _judge_bridge() -> Dictionary:
 		var wa := ItemWeight.of_in(a, bed)
 		var wb := ItemWeight.of_in(b, bed)
 		return wa < wb if wa != wb else a.uid < b.uid)
-	return {"ok": not road.is_empty() and not light, "doomed": loose.slice(0, 1), "joined": not road.is_empty(), "light": light,
-		"epic": not loose.is_empty() and ItemWeight.of_in(loose[0], bed) >= BRIDGE_HEAVY}
+	return {"ok": not road.is_empty() and not light, "doomed": loose.slice(0, 1), "joined": not road.is_empty(), "light": light}
 
 
 func _judge_window() -> Dictionary:
@@ -308,20 +330,22 @@ static func _serve(at: int, reach: Array, plates: Dictionary, fed: Array[bool]) 
 
 
 #region 收工
-## 把该给的、该没的写进 [param ctx]。[param picks]：窗 = 哪几个洞要体力（别的要钱），桥 = 挑第几件稀有（不写 = 头一件）。没摆成返回 false，什么也不动
+## 把该给的、该没的写进 [param ctx]。[param picks]：窗 = 哪几个洞要体力（别的要钱），桥 = 挑箱子里第几件（不写 = 头一件）。没摆成返回 false，什么也不动
 func pay(ctx: EventContext, picks: Array = []) -> bool:
 	var got := judge()
 	if not bool(got["ok"]):
 		return false
+	var prize := box_now() if kind == BRIDGE else {}
 	for inst: ItemInstance in (got["doomed"] as Array).duplicate():
 		if bed.remove(inst.uid) != null:
 			ctx.items_lost.append(Names.of(inst.def))
 	match kind:
 		BRIDGE:
-			if got["epic"] or prizes.is_empty():
-				_give_item(ctx, 3 if got["epic"] else 2)
+			var some: Array[StringName] = prize["items"]
+			if some.is_empty():
+				_give_coins(ctx, prize["coins"])
 			else:
-				ctx.items_given.append(prizes[clampi(int(picks[0]) if not picks.is_empty() else 0, 0, prizes.size() - 1)])
+				ctx.items_given.append(some[clampi(int(picks[0]) if not picks.is_empty() else 0, 0, some.size() - 1)])
 		SCALE:
 			_give_coins(ctx, SCALE_COINS)
 			if int(got["off"]) == 0:

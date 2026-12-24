@@ -24,6 +24,7 @@ static func _flow(c: TestSupport.Content) -> GameFlow:
 	f.help_pages = GameFlow.load_help_pages()
 	Support.pass_tutorials(f)
 	f.settings.reveal_names = false
+	f.meta.commissions.gated = true
 	return f
 
 
@@ -133,6 +134,11 @@ static func run_met(t: TestCase) -> void:
 	t.check(book.hidden("linked_trip") and book.hidden("side_areas") and book.hidden("night"), "没打赢过首领")
 	f.meta.core_clears.assign([&"free_mode", &"frozen_ford"])
 	t.check(not book.hidden("linked_trip") and not book.hidden("side_areas") and not book.hidden("night"), "打赢过：出发页上有了")
+	f.meta.commissions.gated = true
+	f.meta.commissions.grants.erase("canteen")
+	t.check(book.hidden("brewing"), "食堂没开")
+	f.meta.commissions.grants["canteen"] = true
+	t.check(not book.hidden("brewing"), "食堂开了，桶就在那里")
 	t.eq(f.meta.flag(&"met:instruments"), 0, "路上不改局外")
 	r.force_extract()
 	f._show_result()

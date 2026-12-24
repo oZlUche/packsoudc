@@ -16,6 +16,8 @@ const PEG_ROOM := 20.0
 const H_GAP := 28.0
 ## 深度之间（画线的地方）
 const V_GAP := 46.0
+## 整棵树最高多少（羊皮内框）：层数多了就把层间距收紧到刚好装下（TECH-NEW-01）
+const FIT_H := 556.0
 const MARGIN := 6.0
 ## 列头签那一行（签高 + 到最上一层节点的距离）
 const HEADER_H := HeaderTag.HEIGHT + 14.0
@@ -203,6 +205,7 @@ func _place() -> void:
 		var w := n * NODE_SIZE.x + (n - 1) * H_GAP
 		_col_mid[c] = x + w * 0.5
 		x += w + H_GAP
+	var v_gap := V_GAP if max_depth == 0 else minf(V_GAP, floorf((FIT_H - MARGIN * 2 - HEADER_H - (max_depth + 1) * NODE_SIZE.y) / max_depth))
 	for key in slots:
 		var at: Vector2i = key
 		var list: Array = slots[at]
@@ -210,10 +213,10 @@ func _place() -> void:
 		var col_w := n * NODE_SIZE.x + (n - 1) * H_GAP
 		var row_w := list.size() * NODE_SIZE.x + (list.size() - 1) * H_GAP
 		var start: float = col_x[at.x] + (col_w - row_w) / 2.0
-		var y := MARGIN + HEADER_H + (max_depth - at.y) * (NODE_SIZE.y + V_GAP)     # 深度 0 在最下面
+		var y := MARGIN + HEADER_H + (max_depth - at.y) * (NODE_SIZE.y + v_gap)     # 深度 0 在最下面
 		for i in list.size():
 			_rects[(list[i] as TechDef).id] = Rect2(Vector2(start + i * (NODE_SIZE.x + H_GAP), y), NODE_SIZE)
-	custom_minimum_size = Vector2(x - H_GAP + MARGIN, MARGIN * 2 + HEADER_H + (max_depth + 1) * NODE_SIZE.y + max_depth * V_GAP)
+	custom_minimum_size = Vector2(x - H_GAP + MARGIN, MARGIN * 2 + HEADER_H + (max_depth + 1) * NODE_SIZE.y + max_depth * v_gap)
 #endregion
 
 

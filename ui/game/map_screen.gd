@@ -735,6 +735,7 @@ func _sync_station() -> void:
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		tags.merge(FellMark.marks(_run))     # FELL-01
 		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
+		signs.merge(OldMapEvents.signs(_run))     # EVENT-MORE-03 矿井：最深一层指过了
 		for id: int in signs:
 			if not tags.has(id):
 				tags[id] = signs[id]
@@ -1050,6 +1051,8 @@ func _sync_ways_out() -> void:
 	if show_smoke and _smoke_button == null:
 		_smoke_button = _ways_out_key("SmokeKey", smoke_act)
 	if _smoke_button != null:
+		if show_smoke and not _smoke_button.visible:
+			_maybe_hint.call_deferred()     # HINT-01
 		_smoke_button.visible = show_smoke
 		if show_smoke:
 			_smoke_button.text = WaysOutText.wait_key(_run) if lit else WaysOutText.light_key(p)
@@ -1060,6 +1063,32 @@ func _sync_ways_out() -> void:
 			say(WaysOutText.tx("void"))
 			_note("　" + WaysOutText.tx("void"))
 		_smoke_note = left
+
+
+## HINT-01：站到哪个点时说过一句了（一个点最多一句）
+var _hinted_at := -1
+
+
+func _maybe_hint() -> void:
+	if _run == null or _coach != null or _hinted_at == _run.travel.current_id or not _map_available():
+		return
+	if hint_first(_view.node_rects) != null:
+		_hinted_at = _run.travel.current_id
+
+
+func first_things() -> Array:
+	var out: Array = []
+	if RoadWagon.visible_to_player(_run):
+		out.append([CodexMet.WAYS_OUT, _view.node_rect.bind(int(_run.wagon.node))])
+	if _smoke_button != null and _smoke_button.visible:
+		out.append([&"smoke", FirstMetNote.rect_of.bind(_smoke_button)])
+	if SideAreas.is_side(_run.chapter):
+		out.append([CodexMet.SIDE, _view.node_rect.bind(_run.travel.current_id)])
+	if Night.dark(_run):
+		out.append([CodexMet.NIGHT, _hud_host.rect_of.bind(&"bag_end")])
+	if _run.weather != &"":
+		out.append([CodexMet.WEATHER, _hud_host.rect_of.bind(&"legend")])
+	return out
 
 
 func open_wagon() -> bool:
@@ -2295,6 +2324,8 @@ func can_reopen() -> bool:
 ## 090（作者定）：Esc —— 开着什么就关什么（暂停菜单里的设置 → 暂停菜单 → 撤离确认 → 背包）；
 ## 什么都没开着就呼出暂停菜单。地图上的 Esc 总有事做
 func escape() -> bool:
+	if _close_book():
+		return true
 	if _pause_settings != null:
 		return _pause_settings.escape()
 	if _coach != null:
@@ -2819,6 +2850,7 @@ func _adopt() -> void:
 		_refresh_hud()
 		_refresh_skills())     # 挑完出生点技能才能用：按钮跟着阶段亮
 	if countdown != null:
+		countdown.given.connect(_refresh_hud)     # HOUR-BOSS-03
 		countdown.notice.connect(func(text: String):
 			_note("[color=#d9534f]　" + text + "[/color]")     # 092
 			_hud_host.notice(text, true))     # 186：撤离点关了
@@ -2975,6 +3007,7 @@ func _after_move() -> void:
 	_refresh_stay()     # P07-L1-16
 	_refresh_probe()     # P07-L1-18
 	_maybe_bet.call_deferred()
+	_maybe_hint.call_deferred()     # HINT-01
 
 
 ## P07-L1-16：脱身后还站在固定战点上 =「已脱身 · 敌人仍在」+「再次挑战」；走开了、又等着开打了就收掉

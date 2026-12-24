@@ -596,11 +596,28 @@ func board_actions(uid: int) -> Array:
 			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
 	if ground_exit_notice == "":
 		out.append_array(_guild_actions(inst))
+	if inst.def.id == CountdownModule.SPARE_HOUR and _run.board.has_item(inst.uid) and ground_exit_notice == "":     # HOUR-BOSS-03
+		var clock := CountdownModule.of(_run)
+		var not_now := clock.spare_hour_why() if clock != null else "spare_hour.no_clock"
+		if not_now == "" and inst.is_locked_by_player():
+			not_now = "act.locked"
+		var hour_act := ItemActions.make(CountdownModule.SPARE_HOUR, UiText.t("act.spare_hour") % CountdownModule.SPARE_CLOCK, func():
+			if clock.use_spare_hour(inst):
+				_said(UiText.t("spare_hour.done") % CountdownModule.SPARE_CLOCK))
+		out.append(ItemActions.disable(hour_act, UiText.t(not_now)) if not_now != "" else hour_act)
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	var late := Stagger.action(_run.board, inst, StaggerModule.level_of(_run))     # STAGGER-01
 	if late != null:
 		out.append(late)
+	var knacks := KnackModule.of(_run)     # TECH-NEW-01
+	var aside := knacks.action(inst) if knacks != null and _run.board.has_item(inst.uid) else null
+	if aside != null:
+		out.append(aside)
+	out.append_array(SpareHandle.actions(_run, inst, func(said: String) -> void:
+		if said != "":
+			_hint_text(said)
+		board_view.queue_redraw()))
 	if extra_actions.is_valid():
 		out.append_array(extra_actions.call(inst))
 	return out
@@ -1063,6 +1080,7 @@ func _refresh_readout() -> void:
 		strip.set_width(strip_width())
 		var spec := _run.compile_player()
 		board_view.first_marks = Stagger.marks(spec)     # STAGGER-01
+		board_view.aside_uid = KnackModule.of(_run).aside_uid() if KnackModule.of(_run) != null else GridInventory.EMPTY_UID     # TECH-NEW-01
 		strip.refresh(spec, _run)     # 129：超重那张的档名变色由数值栏管
 		if guard_note != null:
 			guard_note.show_spec(spec, _run.items)     # P07-L1-20

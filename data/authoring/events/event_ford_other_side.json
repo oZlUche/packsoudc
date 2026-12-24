@@ -1,0 +1,80 @@
+{
+  "id": "event_ford_other_side",
+  "title": "对岸的人招手",
+  "titles": {
+    "en": "Someone Waving Across the Ice"
+  },
+  "text": "对岸有个人在招手，你招一下，他也招一下。冰不厚。",
+  "texts": {
+    "en": "Someone is waving from the far bank. You wave, and they wave back. The ice isn't thick."
+  },
+  "options": [
+    {
+      "label": "「喊他过来。」（一件史诗，寒意升一级）",
+      "labels": {
+        "en": "\"Call them over.\" (One Epic item; Chill rises one level)"
+      },
+      "outcomes": [
+        {
+          "type": "give_random_item",
+          "rarity_cap": 3,
+          "rarity_floor": 3
+        },
+        {
+          "type": "old_map_turn",
+          "what": "chill"
+        },
+        {
+          "type": "say",
+          "text": "他走到一半停住了，把一包东西放在冰上，回去了。",
+          "texts": {
+            "en": "They stop halfway, set a bundle down on the ice, and go back."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「扔绳子过去。」（要带着绳子，不会用掉；多一座能走的冰桥）",
+      "labels": {
+        "en": "\"Throw them a rope.\" (You keep the rope; adds an ice bridge)"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "any_of": [
+            "rope_coil",
+            "tarred_rope"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "old_map_turn",
+          "what": "bridge"
+        },
+        {
+          "type": "say",
+          "text": "绳子绷紧了。",
+          "texts": {
+            "en": "The rope pulls taut."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「不理他。」",
+      "labels": {
+        "en": "\"Ignore them.\""
+      },
+      "outcomes": [
+        {
+          "type": "say",
+          "text": "他一直招到你看不见。",
+          "texts": {
+            "en": "They keep waving until you're out of sight."
+          }
+        }
+      ]
+    }
+  ]
+}

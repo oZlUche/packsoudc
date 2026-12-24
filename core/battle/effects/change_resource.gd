@@ -38,6 +38,8 @@ func apply(ctx: RuleContext) -> void:
 		var hit := maxi(0, ctx.event.get_int(&"amount"))
 		var part := StatMath.mul(hit, StatMath.from_percent(clampi(percent_of_damage, 0, 100)))
 		value += -part if amount < 0.0 else part
+	if value > 0:
+		value = ctx.dull(value)     # RUINS-BOSS-03
 	if value == 0:
 		return
 

@@ -38,6 +38,12 @@ static func of(key: String) -> Variant:
 			return Instruments.WINDOW_SEC
 		"stagger_step":
 			return Stagger.STEP_SEC
+		"brew_cells":
+			return BrewBarrel.MIN_CELLS
+		"brew_bottles":
+			return BrewBarrel.BOTTLES
+		"brew_carry":
+			return Brews.CARRY
 	return null
 
 

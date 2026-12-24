@@ -18,6 +18,7 @@ static func _prepare(t: TestCase, root: Window, seed_: int, difficulty_index: in
 	var game = Setup._game(root, "q115_guardian")
 	var f: GameFlow = game.flow as GameFlow
 	preload("res://tests/run/p04_formal.gd").hold_later(f.items)     # 固定种子：后来才进随机池的道具先拿掉
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(f.enemies)     # RUINS-BOSS-03
 	if clear:
 		f.meta.core_clears.append(&"free_mode")
 	if difficulty_index > 0:
