@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [HIDDEN-06](../collaboration/推进/发布/2026-12-23-内容第十九批.md#hidden-06) | 全稿 | claude-3 | `collab/hidden-06-r1` | 已接手，开工 |
+> | [HIDDEN-06](../collaboration/推进/发布/2026-12-23-内容第十九批.md#hidden-06) | 全稿 | claude-3 | `collab/hidden-06-r1` | 已交，等整合 |
 >
 > 全稿都已接手。
 
