@@ -1,0 +1,31 @@
+{
+  "id": "event_page_hulk",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「没有路了，前面是水。我把最后一块路标立在船头，朝着来的方向。」",
+  "texts": {
+    "en": "\"There is no more road, only water. I set the last signpost at the bow, facing the way I came.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "event_page_hulk"
+        }
+      ]
+    },
+    {
+      "label": "放回原处",
+      "labels": {
+        "en": "Put it back"
+      }
+    }
+  ]
+}

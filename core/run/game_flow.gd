@@ -2825,8 +2825,14 @@ func dev_set_tech_level(id: StringName, level: int) -> int:
 	return lv
 
 
-## PAGES-01：五页日志凑齐后第一次回营 —— 在营地上叠一则短事件，合上书页送出挎包（只一次）。返回弹了没有
+## PAGES-01：五页日志凑齐后第一次回营 —— 在营地上叠一则短事件，合上书页送出挎包（只一次）。返回弹了没有。
+## PAGES-02：后两页凑齐同样弹一则，合上以后挎包变好
 func _pages_home() -> bool:
+	if LogPages.mend_due(meta) and (run == null or run.is_over()) and event_defs.has(LogPages.LATER_HOME_EVENT):
+		show_briefing(event_defs[LogPages.LATER_HOME_EVENT], func():
+			LogPages.mend(meta)
+			save_meta())
+		return true
 	var def: EventDef = event_defs.get(LogPages.HOME_EVENT, null)
 	if def == null or (run != null and not run.is_over()) or not LogPages.home_due(meta) or items == null or items.get_def(LogPages.SATCHEL) == null:
 		return false

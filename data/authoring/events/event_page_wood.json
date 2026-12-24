@@ -1,0 +1,31 @@
+{
+  "id": "event_page_wood",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「我又出来了。营地很好，太好了，睡不着。路标被树吃进去了一半，剩下的半个字还认得：『回』。」",
+  "texts": {
+    "en": "\"I'm out again. The camp is good. Too good; I couldn't sleep. The trees have swallowed half the signpost, but I can still make out what's left of the word: 'back'.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "event_page_wood"
+        }
+      ]
+    },
+    {
+      "label": "放回原处",
+      "labels": {
+        "en": "Put it back"
+      }
+    }
+  ]
+}
