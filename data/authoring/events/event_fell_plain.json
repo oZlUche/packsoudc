@@ -1,0 +1,54 @@
+{
+  "id": "event_fell_plain",
+  "title": "上回倒下的地方",
+  "titles": {
+    "en": "Where You Fell"
+  },
+  "text": "路边插着一根木棍，上面绑着你的{fell_token}。\n\n{fell_line}",
+  "texts": {
+    "en": "A stick stands by the road with your {fell_token} tied to it.\n\n{fell_line}"
+  },
+  "options": [
+    {
+      "label": "「记住了。」（这一局对普通敌人伤害 +{fell_plain_pct}%）",
+      "labels": {
+        "en": "\"I'll remember.\" (Damage to normal enemies +{fell_plain_pct}% this run)"
+      },
+      "outcomes": [
+        {
+          "type": "fell_pick",
+          "pick": "plain"
+        }
+      ]
+    },
+    {
+      "label": "把棍子拔了（体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "Pull the stick out (Vitality +{restore_vitality_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "fell_pick"
+        }
+      ]
+    },
+    {
+      "label": "坐一会儿（倒计时 −{pass_time_actions}，下一次升级多 {fell_cards} 张可选的牌）",
+      "labels": {
+        "en": "Sit a while (Countdown −{pass_time_actions}, +{fell_cards} card at next level-up)"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "fell_pick",
+          "pick": "card"
+        }
+      ]
+    }
+  ]
+}

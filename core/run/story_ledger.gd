@@ -102,6 +102,11 @@ static func settle(run: RunState, r: RunResult) -> void:
 		_write(run, inst, map, "")
 
 
+## LINK-01：接着走之前送回营的一件，照带出写
+static func sent_home(run: RunState, inst: ItemInstance) -> void:
+	_write(run, inst, String(run.chapter.id), ItemStory.EXTRACTED)
+
+
 static func _write(run: RunState, inst: ItemInstance, map: String, back: String) -> void:
 	if not ItemStory.tracks(inst.def):
 		return

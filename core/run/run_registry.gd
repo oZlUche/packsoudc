@@ -114,6 +114,7 @@ const EVENT_OUTCOMES := {
 	&"start_battle": "res://core/run/events/outcomes/start_battle.gd",
 	&"open_search": "res://core/run/events/outcomes/open_search.gd",
 	&"open_shop": "res://core/run/events/outcomes/open_shop.gd",
+	&"open_stall": "res://core/run/events/outcomes/open_stall.gd",     # NIGHT-01
 	&"next_event": "res://core/run/events/outcomes/next_event.gd",
 	&"mark_next_event": "res://core/run/events/outcomes/mark_next_event.gd",     # CHAIN-01
 	&"say": "res://core/run/events/outcomes/say.gd",
@@ -145,6 +146,7 @@ const EVENT_OUTCOMES := {
 	&"refill_ammo": "res://core/run/events/outcomes/refill_ammo.gd",     # 453：休息点削箭
 	&"change_reputation": "res://core/run/events/outcomes/change_reputation.gd",     # EVENT-MORE-02
 	&"take_side": "res://core/run/events/outcomes/take_side.gd",     # DISPUTE-01
+	&"fell_pick": "res://core/run/events/outcomes/fell_pick.gd",     # FELL-01
 	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
 }
 
@@ -249,6 +251,7 @@ const TECH_EFFECTS := {
 	&"tech_recipes": "res://core/meta/techs/tech_recipes.gd",     # 252
 	&"tech_board_size": "res://core/meta/techs/tech_board_size.gd",     # 432
 	&"tech_bag_fold": "res://core/meta/techs/tech_bag_fold.gd",     # TECH-FOLD-01
+	&"tech_board_stack": "res://core/meta/techs/tech_board_stack.gd",     # STACK-01
 	&"tech_bag_tune": "res://core/meta/techs/tech_bag_tune.gd",     # TECH-TUNE-01
 	&"tech_run_mode": "res://core/meta/techs/tech_run_mode.gd",     # TECH-TREE-02
 	&"tech_rule": "res://core/meta/techs/tech_rule.gd",     # TECH-LAB-01

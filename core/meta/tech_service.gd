@@ -107,10 +107,19 @@ static func prereqs_met(meta: MetaState, def: TechDef) -> bool:
 static func gates_left(meta: MetaState, def: TechDef) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in def.needs:
-		if level(meta, StringName(String(id))) < int(def.needs[id]):
-			out.append({"tech": StringName(String(id)), "level": int(def.needs[id])})
+		var any := gate_techs(String(id))
+		if any.all(func(one: StringName) -> bool: return level(meta, one) < int(def.needs[id])):
+			out.append({"tech": any[0], "level": int(def.needs[id])} if any.size() == 1 else {"tech": any[0], "any": any, "level": int(def.needs[id])})
 	if def.deed != &"" and (meta == null or not meta.deeds.has(String(def.deed))):
 		out.append({"deed": def.deed})
+	return out
+
+
+## 条件里写的是哪几项科技（`a|b` = 有一样就行）
+static func gate_techs(id: String) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for one in id.split("|"):
+		out.append(StringName(one))
 	return out
 
 

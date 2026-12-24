@@ -311,6 +311,22 @@ static func on_run(meta: MetaState, run: RunState, result: RunResult) -> void:
 			_owe(meta, id)
 
 
+## LINK-01：接着走下一张图之前，先把第一张图上办成的算进去（只认写明了哪张图的那几段，别的等整趟结算）
+static func on_leg(meta: MetaState, run: RunState, first: Dictionary) -> void:
+	for npc: StringName in STAGES:
+		var st := stage(meta, npc)
+		if st.is_empty() or not heard(meta, npc) or String(st.get("chapter", "")) != String(first["chapter"]):
+			continue
+		var n := 0
+		if st["need"] == CHEST:
+			n = int(first.get(CHESTS, 0))
+		elif st["need"] == CARRY and (_carries(run, st["id"]) or first["sent"].any(func(d: Dictionary) -> bool: return String(d.get("def", "")) == String(st["id"]))):
+			n = 1
+			meta.codex[String(st["id"])] = maxi(1, meta.codex_count(st["id"]))
+		if n > 0:
+			meta.regulars[String(npc)]["n"] = int(_row(meta, npc).get("n", 0)) + n
+
+
 static func _carries(run: RunState, id: StringName) -> bool:
 	return run.board != null and run.board.items().any(func(i: ItemInstance) -> bool: return i.def.id == id)
 
