@@ -4,12 +4,17 @@ const N := 200
 func _init() -> void:
 	var f := NodeTrial.new_flow("user://probe_chest")
 	var per: Array[float] = []
-	for id in f.items.all_ids() if f.items.has_method("all_ids") else []:
+	for id in f.items.all_ids():
 		var d: ItemDef = f.items.get_def(id)
 		if d.weight > 0 and d.rarity <= 1 and ItemValue.of(d) > 0:
 			per.append(float(ItemValue.of(d)) / d.weight)
 	per.sort()
-	print("每点重量的价值 普通/精良：中位 ", per[per.size() / 2] if per.size() > 0 else -1, " 下四分位 ", per[per.size() / 4] if per.size() > 0 else -1)
+	@warning_ignore("integer_division")
+	print("每点重量的价值 普通/精良：中位 %.1f 下四分位 %.1f" % [per[per.size() / 2], per[per.size() / 4]])
+	@warning_ignore("integer_division")
+	var mid := N / 2
+	@warning_ignore("integer_division")
+	var high := N * 9 / 10
 	for r in 5:
 		var line := "档 %d" % r
 		for k in ["", "scale_chest"]:
@@ -29,7 +34,7 @@ func _init() -> void:
 			vals.sort()
 			var sum := 0
 			for v in vals: sum += v
-			line += " | %s 均 %d 中位 %d 九成 %d 最高 %d 件 %.1f" % ["秤盘" if k != "" else "普通", sum / vals.size(), vals[N / 2], vals[N * 9 / 10], vals[-1], n / float(N)]
+			line += " | %s 均 %d 中位 %d 九成 %d 最高 %d 件 %.1f" % ["秤盘" if k != "" else "普通", roundi(float(sum) / N), vals[mid], vals[high], vals[-1], n / float(N)]
 		print(line)
 	NodeTrial.leave(f)
 	NodeTrial.remove_saves(f)
