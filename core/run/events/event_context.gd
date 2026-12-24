@@ -37,6 +37,8 @@ var difficulty_level: int = 0
 var open_search: bool = false
 ## 456：资源点上选了搜哪一种（[OpenSearch] 写）
 var search_kind: String = ""
+## TECH-TREE-02：先看两份再搜，看完回到哪个事件（[LookTwoStep] 写）
+var look_two: StringName = &""
 var open_shop: bool = false
 var start_battle: bool = false
 var next_event: StringName = &""

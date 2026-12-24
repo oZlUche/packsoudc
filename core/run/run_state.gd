@@ -1292,6 +1292,8 @@ func install_modules() -> void:
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
+	if TechModeModule.wanted(self):
+		install_module(TechModeModule.new())     # TECH-TREE-02：科技换了选法才装；听风要猎手先装好
 	_sync_hunter_prompt()
 	if travel != null and _intel_at != travel.current_id:
 		_reveal_intel()     # MOD-276：读回的档没记过脚下这一圈（旧档、旧代码到站没查询就存了）按脚下补；开局还没站上出生点不动
@@ -1945,6 +1947,14 @@ func _search_extras(n: MapNode, s: SearchSession) -> void:
 ## COLLECTOR-04 收买情报：在 [param node] 上头一次翻到的会是哪几件。只看不动
 func peek_search(node: MapNode) -> Array[StringName]:
 	return events.peek_search(node, func(s: SearchSession): _search_extras(node, s))
+
+
+## TECH-TREE-02 定搜：[param node] 副本上的一个会话，和真开搜索时一样按角色调权重
+func look_session(node: MapNode) -> SearchSession:
+	return events.copy_session(node, func(s: SearchSession):
+		_search_extras(node, s)
+		if character_id in [&"scavenger", &"astrologer"]:     # 同 LevelModule._on_search_opened
+			s.sample_owner = weakref(self))
 
 
 ## P04：一次普通搜索刚翻出来的实物。宝箱、发掘不算普通搜索（[member SearchSession.kind]）

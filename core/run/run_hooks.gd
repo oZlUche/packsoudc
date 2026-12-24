@@ -68,6 +68,8 @@ const NAMES := {
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
 	&"owe_refusal": "BellModule：这个点上的这几点时间为什么不能先欠着（空串 = 能，BELL-01）",
 	&"owe_time": "BellModule：先欠着这几点时间，返回成没成（BELL-01）",
+	&"look_left": "TechModeModule：定搜这一局还剩几次（TECH-TREE-02）",
+	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -187,6 +189,15 @@ func owe_refusal(node: MapNode, actions: int) -> String:
 
 func owe_time(node: MapNode, actions: int) -> bool:
 	return has(&"owe_time") and bool(_at(&"owe_time").call(node, actions))
+
+
+## TECH-TREE-02：没人接 = 没有定搜
+func look_left() -> int:
+	return int(_at(&"look_left").call()) if has(&"look_left") else 0
+
+
+func look_two(node: MapNode) -> bool:
+	return has(&"look_two") and bool(_at(&"look_two").call(node))
 
 
 func level_prayers_left(node: MapNode) -> int:

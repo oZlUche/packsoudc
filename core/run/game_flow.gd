@@ -3231,6 +3231,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[BellModule.ID] = {"on": true}     # BELL-01
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
+	if meta != null and not meta.tech_run_modes.is_empty():
+		inputs[TechModeModule.ID] = meta.tech_run_modes.duplicate()     # TECH-TREE-02
 	if joint_id == JointServices.IMPRINT:
 		if ImprintSample.want(meta) != &"":     # 三档带了缺件清单才有局内那一半
 			inputs[JointModule.ID] = {"service": String(joint_id), "tier": ImprintSample.tier(meta), "want": String(ImprintSample.want(meta))}
@@ -5337,6 +5339,8 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	if not camp_rest.is_empty() and node != null and not run.is_over():
 		_back_to_camp(node, def)     # 196：营地里歇完不跳屏 —— 营地重开，篝火熄、冒一行体力
 	save_meta()     # 091：选项可能立了局外旗标（set_flag）
+	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
+		save()     # TECH-TREE-02：看过两份就存，读档不退次数
 	_flush()
 	if ask and run != null and screen == Screen.MAP:
 		tutorial_ask.emit()     # 240：书页合上回到地图，紧接着问要不要教程
