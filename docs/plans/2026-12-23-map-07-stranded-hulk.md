@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [MAP07-A](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-a) | 章节、地图、船身倾斜和背包滑动 | claude-1 | `claude/project-thread-jxumuu` | 已交 #3220 |
-> | [MAP07-B](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-b) | 三种普通敌人 | claude-4 | `collab/map07-b-r1` | 已交 |
+> | [MAP07-B](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-b) | 三种普通敌人 | claude-4 | `collab/map07-b-r1` | 已交 #3241 |
 > | [MAP07-D](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-d) | 两名首领 | claude-3 | `collab/map07-d-r1` | 已指定，待开工 |
 > | [MAP07-E](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-e) | 材料、道具和背包 | claude-2 | `collab/map07-e-r1` | 已指定，待开工 |
 > | [MAP07-F](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-f) | 三则事件 | fix-01 | `collab/map07-f-r1` | 已指定，待开工 |
