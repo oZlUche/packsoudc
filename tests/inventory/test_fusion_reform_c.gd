@@ -40,7 +40,7 @@ static func run_no_random_source(t: TestCase) -> void:
 	var made: Array[String] = []
 	for id in db.all_ids():
 		var d := db.get_def(id)
-		if d.has_tag(&"run_only"):     # SCAV-MAKE-01：临时拼装的七件底子，只在一趟里现做，图鉴也不列
+		if d.has_tag(&"run_only") and d.is_no_random_source():     # SCAV-MAKE-01：临时拼装的七件底子，只在一趟里现做，图鉴也不列
 			made.append(String(id))
 		elif d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))

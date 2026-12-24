@@ -1657,7 +1657,7 @@ func _spot_search(node: MapNode, sr: SearchRules, ids: Array[StringName], well_l
 	current_search = session
 	search_opened.emit(node, session)
 	session.search()
-	session.traveler_options.clear()
+	session.choices.clear()
 	var got := session.haul_box
 	if well_layer > 0:
 		session.haul_box = GridInventory.new(got.size, 0, false)
