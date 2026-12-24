@@ -1880,6 +1880,8 @@ func resolve(run_seed: int) -> MapGraph      # 失败返回 null，原因在 las
 - **点里写明的优先**：`content.enemy` 点了名，`EnemyPlacer` 就不从敌池抽；没写明的照旧按局的种子随机。
 - **测试要特定局面时用固定地图**：画好存到 `tests/fixtures/maps/`（存放位置选「只给测试」），
   用 `TestSupport.on_map(章节, 图名)` 开局，不要一个个种子去碰。
+- **只试一个点用试用台**（477，`core/run/node_trial.gd`）：开三个点的小地图，人直接站到要试的点上。界面 `ui/trial/`、
+  命令行 `tools/trial.gd`、测试代码共用这一份。
 - `MapLayout` 的环形实现是最朴素的一版（角度 = 槽位 / 槽位数）。「径向边永远垂直于切线」
   要靠求解每个点的角度（5.9），仍是 M3-6 的事。
 
