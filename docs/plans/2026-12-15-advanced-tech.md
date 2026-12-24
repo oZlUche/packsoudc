@@ -11,6 +11,8 @@
 > | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3264 |
 > | [STAGGER-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#stagger-01) | 错峰装填 | fix-02 | `collab/stagger-01-r1` | 已指定，待开工 |
 > | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `collab/strap-01-r1` | 已指定，待开工 |
+> | [STACK-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#stack-01) | 叠放工艺四级 | claude-3 | `collab/stack-01-r1` | 已指定，待开工 |
+> | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3264 |
 > | [STAGGER-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#stagger-01) | 错峰装填 | fix-02 | `collab/stagger-01-r1` | 待合并（#3262） |
 >
 > 全稿都已接手。

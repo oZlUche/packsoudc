@@ -1496,7 +1496,8 @@ func _collect_overhead(marks: Dictionary, item: ItemInstance) -> void:
 
 func _grant_lit(item: ItemInstance) -> Array[int]:
 	var p := GrowthProfile.adjacency_of(item)
-	return BattleCompiler._lit_neighbors(inventory, item, p.grant_cells, p.grant_filter, p.grant_filter_all) if p.grant_need != "" else [] as Array[int]
+	var none: Array[int] = []
+	return none if p.grant_need == "" else BattleCompiler._lit_neighbors(inventory, item, p.grant_cells, p.grant_filter, p.grant_filter_all)
 
 
 ## 193 补充二（作者 2026-10-18 21:39 定 40）：格位图标的边长 —— 40，格子小了按格宽的 0.67 缩（格 60 时正好 40）

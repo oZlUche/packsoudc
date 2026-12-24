@@ -1,0 +1,10 @@
+{
+  "id": "smith_hand_bell",
+  "output": "hand_bell",
+  "inputs": {
+    "copper_ingot": 2,
+    "silver_ore": 1
+  },
+  "funds": 70,
+  "group": "trinket"
+}

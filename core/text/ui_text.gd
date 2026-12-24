@@ -3590,6 +3590,16 @@ const TEXT := {
 	"fx.deal": {"zh": "造成 %s%s伤害", "en": "deal %s %s damage"},     # amount, type name
 	"fx.deal_true": {"zh": "其中 %s 点真实伤害", "en": "%s of it as true damage"},
 	"fx.deal_pure": {"zh": "造成 %s 点真实伤害", "en": "deal %s true damage"},
+	# INSTR-01 乐器
+	"fx.ring_cheer": {"zh": "相邻的近战武器下一次直接伤害 +%d%%", "en": "adjacent melee weapons deal +%d%% on their next direct hit"},
+	"fx.ring_delay": {"zh": "对手最快就绪的武器推迟 %s 秒，同一件每 %s 秒最多一次", "en": "delay the foe's soonest-ready weapon by %ss, at most once every %ss per weapon"},
+	"fx.ring_purge": {"zh": "移除你层数最多的一种减益 %d 层", "en": "remove %d stacks of your highest debuff"},
+	"fx.ring_hurry": {"zh": "相邻武器的剩余冷却缩短 %d%%", "en": "cut adjacent weapons' remaining cooldown by %d%%"},
+	"tip.ring_pair": {"zh": "和另一种乐器相隔 %s 秒内响起时，两件这一次的效果都加倍", "en": "When a different instrument sounds within %ss, both effects are doubled for that ring"},
+	"log.ring_pair": {"zh": "%s和%s合上了", "en": "%s and %s ring together"},
+	"log.ring_cheer": {"zh": "%s：相邻的近战武器下一次直接伤害 +%d%%", "en": "%s: adjacent melee weapons deal +%d%% on their next direct hit"},
+	"log.ring_delay": {"zh": "%s震得%s慢了 %s 秒", "en": "%s rattles %s, delaying it %ss"},
+	"log.ring_hurry": {"zh": "%s催得%s提前 %s 秒", "en": "%s hurries %s by %ss"},
 	# ARROW-01 四种箭
 	"fx.arrow_cheer": {"zh": "命中后，挨着弓的武器下一次直接伤害 +%d%%", "en": "on hit, weapons touching the bow deal +%d%% on their next direct hit"},
 	"fx.arrow_delay": {"zh": "命中后，对手最快就绪的武器推迟 %s 秒，同一件每 %s 秒最多一次", "en": "on hit, delay the foe's soonest-ready weapon by %ss, at most once every %ss per weapon"},
