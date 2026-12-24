@@ -39,7 +39,7 @@ static func run_encyclopedia(t: TestCase) -> void:
 	seen[&"fire_poison"] = true
 	var lit := book.render("reaction:fire_poison")
 	lit = TextTemplate.strip_bbcode(lit)
-	t.check(lit.contains("效果：") and lit.contains("造成 3 点火焰伤害（× 反应层数）") and lit.contains("对手获得灼伤×1（× 反应层数的一半）"), "引发过：说明与效果，随 N 变的标出来（%s）" % lit)
+	t.check(lit.contains("效果：") and lit.contains("造成 3 点火焰伤害（× 反应层数）") and lit.contains("使对手获得灼伤×1（× 反应层数的一半）"), "引发过：说明与效果，随 N 变的标出来（%s）" % lit)
 	t.check(not Names.description_of(ReactionResolver.by_id(&"fire_poison")).contains("3"), "说明里不写 M 的数（170）")
 	var toc_has := false
 	for cat in book.toc():

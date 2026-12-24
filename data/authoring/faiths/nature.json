@@ -12,7 +12,7 @@
   "descriptions": {
     "en": "Closely bound to life, this god has followers across the Empire. The many rites held in their honor speak to their influence."
   },
-  "core_line": "枯萎 / 新生：对手每失去 1 点生命，对手获得枯萎×1；你每恢复 1 点生命，自身获得新生×1，持续伤害、持续恢复也算",
+  "core_line": "枯萎 / 新生：对手每失去 1 点生命，使对手获得枯萎×1；你每恢复 1 点生命，使自身获得新生×1，持续伤害、持续恢复也算",
   "core_lines": {
     "en": "Wither / Rebirth: for each point of Health the opponent loses, it gains Wither ×1; for each point you restore, you gain Rebirth ×1; damage and healing over time count"
   },

@@ -105,7 +105,7 @@ static func run_glossary(t: TestCase) -> void:
 	poison = Glossary.strip_bbcode(poison)
 	t.check(poison.contains("减益") and poison.contains("每秒受到 1 点毒素伤害") and not poison.contains("永续"), "中毒的词条按定义：减益、合计（185：不写不限层 / 永续）：%s" % poison)
 	var pf_text := Glossary.strip_bbcode(String(pf["text"]))
-	t.check(pf_text.contains("对手获得中毒×1") and not pf_text.contains("附带【中毒】"), "417：战斗小节写「对手获得中毒×1」（%s）" % pf_text)
+	t.check(pf_text.contains("使对手获得中毒×1") and not pf_text.contains("附带【中毒】"), "417：战斗小节写「使对手获得中毒×1」（%s）" % pf_text)
 	# Glossary 本身
 	t.eq(Glossary.mod_text(StatModifier.make(&"damage", StatModifier.Mode.ADD, 10.0)), "伤害 +10", "加算")
 	var pct := StatModifier.make(&"damage", StatModifier.Mode.MULT, 10.0)
