@@ -129,6 +129,9 @@ var dim_filter: Callable = Callable()
 ## 只改画法，不动道具、不改规则。持有方设
 const VIEW_NORMAL := &""
 const VIEW_LINKS := &"links"
+## GARDENER-03：手上那件试着放下去时用的编号；围住的道具描边的颜色
+const HELD_UID := -3
+const FENCED := Color("f0dca0")
 const VIEW_EROSION := &"erosion"
 var view_mode: StringName = VIEW_NORMAL:
 	set(v):
@@ -850,7 +853,10 @@ func _draw() -> void:
 			tint = Color.WHITE
 			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
 		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
-		if ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
+		if GardenerSeeds.is_seed(item):     # GARDENER-02
+			ItemPainter.draw_item(self, cells, anchor, cell_px, body, edge)
+			ItemPainter.draw_seed(self, item, anchor, cell_px, tint)
+		elif ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
 			if earth_stones.has(item.uid):
 				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, EarthHeaven.STONE, tint, ItemPainter.variant_of(item))     # 419：基石
 			elif earth_roles.has(item.uid):
@@ -904,6 +910,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	_draw_garden()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
 	if _preview_on:
@@ -1035,6 +1042,74 @@ func _draw_pack_marks() -> void:
 			draw_colored_polygon(pts, UiPalette.GOOD)
 		pts.append(pts[0])
 		draw_polyline(pts, UiPalette.GOOD if m["on"] else Color(1, 1, 1, 0.55), 1.5, true)
+
+
+## GARDENER-03：手上这件要是能放，就按放下去之后的摆法算；没在拖就是现在的摆法
+func garden_marks() -> Dictionary:
+	if inventory == null or not inventory.garden.is_valid():
+		return {}
+	if not _preview_on or not _preview_valid or _held == null or _preview_costly or inventory.acts_as_bag(_held):
+		return _garden_cells(inventory)
+	var trial := inventory.layout_copy()
+	var held := ItemInstance.new()
+	held.uid = HELD_UID
+	held.def = _held
+	trial.place(held, _preview_origin, _held_rot)
+	return _garden_cells(trial)
+
+
+## `clusters` 每一丛占的格、`exempt` 每件不计负重的占的格
+static func _garden_cells(board: GridInventory) -> Dictionary:
+	var seen := board.garden_view()
+	var out := {"clusters": [], "exempt": []}
+	for cluster: Array in seen.get("clusters", []):
+		var cells := {}
+		for uid: int in cluster:
+			for c in board.get_item(uid).cells():
+				cells[board.get_item(uid).origin + c] = true
+		(out["clusters"] as Array).append(cells)
+	for uid: int in seen.get("exempt", {}):
+		var cells := {}
+		for c in board.get_item(uid).cells():
+			cells[board.get_item(uid).origin + c] = true
+		(out["exempt"] as Array).append(cells)
+	return out
+
+
+## 连根：一丛作物外沿描一圈绿线；篱笆：不计负重的那几件描虚线，角上画一个划掉的秤砣
+func _draw_garden() -> void:
+	var marks := garden_marks()
+	for cells: Dictionary in marks.get("clusters", []):
+		_draw_rim(cells, UiPalette.GOOD, 0.0)
+	var icon := UiTheme.art_cached("tip/weight")
+	for cells: Dictionary in marks.get("exempt", []):
+		_draw_rim(cells, FENCED, cell_px * 0.16)
+		var corner: Vector2i = cells.keys()[0]
+		for c: Vector2i in cells:
+			if c.y < corner.y or (c.y == corner.y and c.x < corner.x):
+				corner = c
+		var side := clampf(cell_px * 0.34, 12.0, 22.0)
+		var box := Rect2(cell_origin_px(corner) + Vector2(3, 3), Vector2(side, side))
+		if icon != null:
+			draw_circle(box.get_center(), side * 0.62, Color(0, 0, 0, 0.6))
+			draw_texture_rect(icon, box, false, FENCED)
+		draw_line(box.position + Vector2(0, side), box.position + Vector2(side, 0), UiPalette.GOOD, 2.0, true)
+
+
+## 沿 [param cells] 的外沿往里收一点描一圈；[param dash] > 0 画虚线
+func _draw_rim(cells: Dictionary, color: Color, dash: float) -> void:
+	for c: Vector2i in cells:
+		var o := cell_origin_px(c)
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if cells.has(c + d):
+				continue
+			var shift := -Vector2(d) * 2.0
+			var a := o + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px + shift
+			var b := a + Vector2(absi(d.y), absi(d.x)) * cell_px
+			if dash > 0.0:
+				draw_dashed_line(a, b, color, 2.0, dash)
+			else:
+				draw_line(a, b, color, 2.5)
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）

@@ -166,11 +166,11 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
 	# ELITE-02：两名精英身上的
 	out.append_array(["toll_ruler", "brazier_hook"])
-	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	# MAP06-E 缠根林海：三种材料、修枝刀、活根环
 	out.append_array(["root_knot", "wild_honey", "heartwood", "pruning_knife", "living_band"])
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
+	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	return out
@@ -224,6 +224,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
+	"res://data/authoring/events/event_wood_ring.json": ["glowcap"],
+	"res://data/authoring/events/event_ford_sled.json": ["slowburn_wood", "snow_down"],
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
 	# MAP06-E：野蜂蜜是缠根林海的特产；两名首领身上的三样
 	"res://data/authoring/chapters/tangled_wood.json": ["wild_honey"],

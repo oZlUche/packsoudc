@@ -53,3 +53,22 @@ static func point(m: SpecialtyModule, hint: Dictionary) -> void:
 		m.run().events.reveal(m.run().map.get_node(int(hint["to"])))
 	hint.erase("hidden")
 	m.add_hint(hint)
+
+
+## 这条路指的是什么：「休息点」「石甲蟹的踪迹」
+static func name_of(hint: Dictionary) -> String:
+	var kind := UiText.t("spec.kind_%s" % hint["kind"])
+	var def := ContentPaths.load_asset("enemies", String(hint["enemy"])) as EnemyDef if hint.has("enemy") else null
+	return kind % Names.of(def) if def != null else kind
+
+
+## 追迹者标在地图上的点：点 id → 一句（去过的不标）
+static func marks(m: SpecialtyModule) -> Dictionary:
+	var out := {}
+	if m == null or m.paused or m.run() == null or m.run().map == null:
+		return out
+	for h in m.hints:
+		var id := int(h.get("to", -1))
+		if h.has("enemy") and m.run().map.has_node(id) and not m.run().map.get_node(id).is_visited():
+			out[id] = name_of(h)
+	return out

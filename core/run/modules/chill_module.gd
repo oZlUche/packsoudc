@@ -18,6 +18,7 @@ const WHY_MERCHANT := "merchant"
 const WHY_WEAPON := "weapon"
 const WHY_BAG := "bag"
 const WHY_COMMISSION := "commission"
+const WHY_RUN_ONLY := "run_only"     # GARDENER-02
 const WHY_BORROWED := "borrowed"
 const WHY_KEPT := "kept"
 const WHY_FUEL := "fuel"
@@ -249,7 +250,7 @@ func why_not(inst: ItemInstance) -> String:
 	if _run._merchant_owns(inst.uid):
 		return WHY_MERCHANT
 	if inst.def.is_commission():
-		return WHY_COMMISSION
+		return WHY_RUN_ONLY if inst.def.is_run_only() else WHY_COMMISSION
 	if inst.is_issued() or inst.state.has("role_loan"):
 		return WHY_BORROWED
 	if inst.def.tags.has(&"weapon"):

@@ -31,6 +31,9 @@ var item_loaded: Dictionary = {}
 var item_power: Dictionary = {}
 ## P04-4（Q66/67）：驱动 uid → 被调用 uid（[member CompiledItem.calls]）
 var item_calls: Dictionary = {}
+## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
+var item_push: Dictionary = {}
+var hurries := false
 var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
@@ -43,6 +46,9 @@ var launcher: Dictionary = {}
 ## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
 var exhibit: Dictionary = {}
 var exhibit_state: Dictionary = {}
+## GARDENER-03：园丁的嫁接、荆棘、疏枝与这一场的计数（[code]core/battle/garden_battle.gd[/code]）
+var garden: Dictionary = {}
+var garden_state: Dictionary = {}
 var fired: Array[int] = []
 var brutus_recover := false
 var brutus_harden := false
@@ -57,6 +63,7 @@ var brutus_last := false
 var brutus_last_factor := 0  # 0 未越线；否则锁定定点独立倍率
 var unload_fp := 0
 var ration_pct := 0
+var first_cost_pct := 0     # GARDENER-02、GARDENER-03：用过一次就清零
 var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
@@ -81,6 +88,7 @@ var pet_early: Dictionary = {}
 ## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
 var tamer_lead: Dictionary = {}
 var breakers: Dictionary = {}     # UNIQUE-01（[member CombatantSpec.breakers]）
+var shuttle: Dictionary = {}     # BAG-PACK-03（[member CombatantSpec.shuttle]）
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
 var stopped_uids: Dictionary = {}
 ## 247：装载格上站着还在供给的东西的件（uid → true；[member CombatantSpec.loads] 的宿主）—— [member AbilityRule.free_when_loaded] 查它
@@ -175,6 +183,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.toss = spec.toss.duplicate(true)
 	rt.launcher = spec.launcher.duplicate(true)
 	rt.exhibit = spec.exhibit.duplicate(true)
+	rt.garden = spec.garden.duplicate(true)
 	rt.brutus_recover = spec.brutus_recover
 	rt.brutus_harden = spec.brutus_harden
 	rt.brutus_burn = spec.brutus_burn
@@ -182,6 +191,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.brutus_last = spec.brutus_last
 	rt.unload_fp = spec.unload_fp
 	rt.ration_pct = spec.ration_pct
+	rt.first_cost_pct = spec.first_cost_pct
 	rt.glimmer_pct = spec.glimmer_pct
 	rt.hold_rank = spec.hold_rank
 	rt.steady_uids = spec.steady_uids.duplicate()
@@ -199,6 +209,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.pet_early = spec.pet_early.duplicate()
 	rt.tamer_lead = spec.tamer_lead.duplicate(true)
 	rt.breakers = spec.breakers.duplicate(true)
+	rt.shuttle = spec.shuttle.duplicate()
 
 	# 把各物品的属性并成一份单位级属性表。
 	# 物品级的乘区已在编译期结算完毕，这里只汇总终值，不再二次相乘。
@@ -219,6 +230,11 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_calls[it.source_uid] = it.calls     # P04-4
 		if it.stopped:
 			rt.stopped_uids[it.source_uid] = true
+		if not it.push.is_empty():
+			rt.item_push[it.source_uid] = it.push
+		for r in it.rules:
+			var cd := r.cadence as CooldownCadence if r != null else null
+			rt.hurries = rt.hurries or (cd != null and cd.hurry_on_foe > 0.0)
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
 			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk, "ranged": it.stats.total_of(BattleStats.BLOCK_RANGED)})

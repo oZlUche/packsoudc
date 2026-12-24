@@ -1,0 +1,21 @@
+{
+  "id": "shuttle_case",
+  "display_name": "穿梭匣",
+  "display_names": {
+    "en": "Shuttle Case"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "material": "wood",
+  "is_bag": true,
+  "pack": {
+    "kind": "shuttle"
+  }
+}

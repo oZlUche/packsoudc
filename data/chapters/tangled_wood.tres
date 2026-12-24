@@ -143,6 +143,13 @@ drop_rule = &"standard"
 carry_rule = &"standard"
 encumbrance_rules = &"standard"
 node_rules = &"standard"
+chapter_events = {
+"event": {
+"event_wood_post": 1,
+"event_wood_ribbons": 1,
+"event_wood_ring": 1
+}
+}
 economy_rules = &"standard"
 order = 8
 requires_unlock = &"prologue2_done"

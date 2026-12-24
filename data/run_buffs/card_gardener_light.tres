@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_t8ma4"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qksu3"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_76qro"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_s7162"]
+
+[resource]
+script = ExtResource("4_s7162")
+id = &"card_gardener_light"
+display_name = "轻装采收"
+display_names = {
+"en": "Light Harvest"
+}
+tags = Array[StringName]([&"card_gardener_light"])
