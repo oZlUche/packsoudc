@@ -1,4 +1,4 @@
-## 大地六项试验各有各的开关（[constant GameSettings.EARTH_SWITCHES]）：都默认关；只开一项时只有那一项出现，另外五项都不出现；
+## 大地六项试验各有各的开关（[constant GameSettings.EARTH_SWITCHES]）：LIVE-EARTH-01 起都默认开；只开一项时只有那一项出现，另外五项都不出现；
 ## 出发时定的三项改了只管下一趟；拆开之前的设置文件和存档照旧读。真实路线用 1E / 1U 那条（安德烈乌斯奉大地、种子 38）
 extends RefCounted
 
@@ -22,9 +22,9 @@ static func _on(s: GameSettings) -> Array:
 
 
 static func run_settings(t: TestCase) -> void:
-	t.begin("大地六项开关 · 设置：都默认关；各存各的；拆开之前的文件照旧读；「六项一起」读写都对")
+	t.begin("大地六项开关 · 设置：都默认开；各存各的；放行之前的文件读进来也是开；「六项一起」读写都对")
 	var s := GameSettings.new()
-	t.eq([_on(s), s.earth_trial], [[], false], "都默认关")
+	t.eq([_on(s), s.earth_trial], [GameSettings.EARTH_SWITCHES, true], "都默认开")
 	for k in GameSettings.EARTH_SWITCHES:
 		_only(s, k)
 		var back := GameSettings.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
@@ -35,15 +35,18 @@ static func run_settings(t: TestCase) -> void:
 	s.earth_trial = false
 	t.eq(_on(s), [], "六项一起关")
 	var old := GameSettings.new().to_dict()
+	old.erase(GameSettings.EARTH_LIVE)
+	for k in GameSettings.EARTH_SWITCHES:
+		old[k] = false
+	t.eq(_on(GameSettings.from_dict(old)), GameSettings.EARTH_SWITCHES, "放行之前的文件，六项都写着关：读进来都开")
 	for k in GameSettings.EARTH_SWITCHES:
 		old.erase(k)
-	t.eq(_on(GameSettings.from_dict(old)), [], "旧文件没有这几个键：都关")
+	t.eq(_on(GameSettings.from_dict(old)), GameSettings.EARTH_SWITCHES, "更早的文件没有这几个键：都开")
 	old["earth_trial"] = false
-	t.eq(_on(GameSettings.from_dict(old)), [], "旧文件那一个关着：都关")
-	old["earth_trial"] = true
-	t.eq(_on(GameSettings.from_dict(old)), GameSettings.EARTH_SWITCHES, "旧文件那一个开着：六项都开")
-	old["earth_share"] = false
-	t.eq(_on(GameSettings.from_dict(old)), [], "有新键就只看新键")
+	t.eq(_on(GameSettings.from_dict(old)), GameSettings.EARTH_SWITCHES, "更早的文件那一个关着：都开")
+	var off := GameSettings.from_dict(old)
+	off.earth_share = false
+	t.eq(_on(GameSettings.from_dict(off.to_dict())).has("earth_share"), false, "放行以后自己关掉的：再读还是关着")
 
 
 static func run_tools(t: TestCase) -> void:

@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [LIVE-EARTH-01](发布/2026-12-23-内容第二批.md#live-earth-01) | 把已接通的大地玩法转为正式 | claude-4 | `collab/live-earth-01-r1` | 已指定，待开工 |
+> | [LIVE-EARTH-01](发布/2026-12-23-内容第二批.md#live-earth-01) | 把已接通的大地玩法转为正式 | claude-4 | `collab/live-earth-01-r1` | 已开工 |
 
 **续单说明**　[#1397](https://github.com/oZlUche/packsoudc/pull/1397) 已交试摆候选，原单不重领。二线在 P06-5A 后从 [P07-1A](发布/P07-1A.md) 开始，按[发布区](发布/README.md)单独做双盾分担、自然领悟和可操作演示。下文保留原试摆边界。
 
