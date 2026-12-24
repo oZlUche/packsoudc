@@ -206,7 +206,7 @@ static func run_return_pack(t: TestCase) -> void:
 	s.travel.step_to(to)
 	t.check(s.travel.walked.has(MapTravel.seg_key(here, to)), "走过的路段记下了")
 	var back := MoveIntent.step(to, here, 1)
-	t.eq([s.travel.cost_of(back), HaulRelief.backs_left(s)], [0, 2], "头两步回头路不花")
+	t.eq([s.travel.cost_of(back), s.return_backs_left()], [0, 2], "头两步回头路不花")
 	s.map.layout_meta[HaulRelief.BACKS_KEY] = 2     # 免的两步用掉了
 	t.eq(s.travel.cost_of(back), half, "走回头路：袋内按一半")
 	var lit := -1
@@ -245,7 +245,7 @@ static func run_free_backs(t: TestCase) -> void:
 	var here := s.travel.current_id
 	var to: int = s.travel.available_moves()[0]
 	s.travel.step_to(to)
-	t.eq([HaulRelief.backs_left(s), s.travel.cost_of(MoveIntent.step(to, here, 1))], [0, 1], "空包：不免")
+	t.eq([s.return_backs_left(), s.travel.cost_of(MoveIntent.step(to, here, 1))], [0, 1], "空包：不免")
 	_put(s.board, db, &"iron_ore", Vector2i(0, 0))
 	s.refresh_encumbrance()
 	t.eq(ItemTooltip.haul_lines(bag, s.board).size(), 2, "悬浮窗两句规则")
@@ -261,13 +261,13 @@ static func run_free_backs(t: TestCase) -> void:
 		spent.append(int(ActionPreview.of(s, [id] as Array[int])[ActionPreview.ACTIONS]))
 		s.travel.apply(MoveIntent.step(s.travel.current_id, id, 1))
 		spent.append(s.travel.last_cost)
-		left.append(HaulRelief.backs_left(s))
+		left.append(s.return_backs_left())
 	t.eq([spent, left], [[0, 0, 0, 0], [1, 0]], "预览和真走都是 0，剩 1、剩 0")
 	var re := RunState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), s.chapter, s.items, s.enemies, s.sets)
 	if re != null:
 		re.character = s.character
 		re.refresh_encumbrance()
-		t.eq([HaulRelief.backs_left(re), re.travel.cost_of(MoveIntent.step(to, here, 1))], [0, 1], "存读后不会重新数")
+		t.eq([re.return_backs_left(), re.travel.cost_of(MoveIntent.step(to, here, 1))], [0, 1], "存读后不会重新数")
 		re.dispose()
 	s.travel.apply(MoveIntent.step(to, here, 1))
 	t.eq(s.travel.last_cost, 1, "第三步照付")

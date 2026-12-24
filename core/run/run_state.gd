@@ -1892,7 +1892,7 @@ func refresh_encumbrance() -> void:
 		travel.spare_spent = _spend_spare
 		travel.load_cuts = _load_cuts     # GLOVE-01
 		travel.cut_spent = _spend_cut
-		travel.backs_given = func() -> int: return HaulRelief.backs_left(self)     # BAG-EVEN-02
+		travel.backs_given = return_backs_left     # BAG-EVEN-02
 		travel.back_spent = func() -> void: map.layout_meta[HaulRelief.BACKS_KEY] = int(map.layout_meta.get(HaulRelief.BACKS_KEY, 0)) + 1
 		travel.star_step = func(intent: MoveIntent, mult: int, stars: int) -> Dictionary: return StarRoad.step(self, intent, mult, stars)     # STAR-LINES-02
 		travel.star_taken = func(intent: MoveIntent, used: bool) -> void: StarRoad.stepped(self, intent, used)
@@ -3929,3 +3929,8 @@ static func _cut_signals(o: Object) -> void:
 		for c in o.get_signal_connection_list(sig["name"]):
 			o.disconnect(sig["name"], c["callable"])
 #endregion
+
+
+## BAG-EVEN-02：折返包这张图还有几步回头路不花行动点
+func return_backs_left() -> int:
+	return HaulRelief.backs_left(board, int(map.layout_meta.get(HaulRelief.BACKS_KEY, 0))) if map != null else 0
