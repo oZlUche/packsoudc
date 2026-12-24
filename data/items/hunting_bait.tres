@@ -28,3 +28,4 @@ rarity = 1
 value = 12
 weight = 2
 tags = Array[StringName]([&"trinket", &"nature", &"no_random_source"])
+material = "flesh"
