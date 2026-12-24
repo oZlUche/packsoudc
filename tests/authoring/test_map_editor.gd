@@ -73,6 +73,14 @@ static func frame_editing(t: TestCase, root: Window) -> void:
 	t.eq(g.edges.size(), before + 1, "多了一条路")
 	t.check(not ed.toggle_edge(b, a), "有路 → 断开（不分方向）")
 	t.eq(g.edges.size(), before, "路数回到原样")
+	ed.portal_mode = true
+	t.check(ed.toggle_edge(a, b), "传送模式：连上传送路")
+	ed.portal_mode = false
+	t.check(ed.toggle_edge(a, b) and g.edge_between(a, b).is_portal(), "普通模式再点：传送路还在")
+	ed.portal_mode = true
+	t.check(not ed.toggle_edge(a, b), "传送模式再点：断开")
+	ed.portal_mode = false
+	t.eq(g.edges.size(), before, "路数又回到原样")
 
 	# --- 在空位上加点 ---
 	var slots: Array = MapLayout.for_graph(g).free_slots(g, Rect2(0, 0, 800, 800))

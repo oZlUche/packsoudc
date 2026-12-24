@@ -443,6 +443,15 @@ static func frame_ransom_screen(t: TestCase, root: Window) -> void:
 	t.check(scr.scale_widget().tilt_degrees() > 0.0, "左重：左盘低")
 	scr.set_coins(0)
 	t.check(scr.pay_button().disabled == (worth < price), "金币拿回来：按刀够不够")
+	var stepper: StoneStepper = scr._coins
+	for i in price:
+		if not stepper.plus.disabled:
+			stepper.plus.pressed.emit()
+	t.eq([scr.weight(), stepper.plus.disabled], [maxi(price, worth), true], "一直按加号：最后一下只补差的，正好够价就停")
+	t.check(scr.take_back(knife.uid), "刀拿回来")
+	scr.set_coins(price)
+	t.check(scr.offer(knife.uid), "钱够了再放刀")
+	t.eq(scr.coins, maxi(0, price - worth), "多出来的金币退回")
 	# 不求饶：刀回包里
 	var v := run.vitality.current
 	scr.refuse()
