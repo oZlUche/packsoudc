@@ -93,7 +93,7 @@ static func run_matches(t: TestCase) -> void:
 		t.eq(b, a, "%s" % def.id)
 		lit += int(not b.is_empty())
 		table.append("| %s | %s | %s |" % [def.display_name, "、".join(b), "一致" if a == b else "不一致"])
-	t.check(lit > PICKS / 2, "多数有用处（%d）" % lit)
+	t.check(lit * 2 > PICKS, "多数有用处（%d）" % lit)
 	var file := OS.get_environment("USE_01_TABLE")
 	if file != "":
 		FileAccess.open(file, FileAccess.WRITE).store_string("\n".join(table) + "\n")
