@@ -65,9 +65,9 @@ static func run_ring(t: TestCase) -> void:
 		if inside != null and outside != null:
 			_near(t, _haste(spec, inside.uid) - _haste(spec, outside.uid), 0.3, 0.001, "正中那件多 30%")
 			t.check(board.remove(inside.uid) != null and board.cell_uid(Vector2i(2, 2)) == GridInventory.EMPTY_UID, "拿得出来")
-	var board := U1._board()
-	U1._put(board, db, &"ring_shield", Vector2i(1, 1))
-	t.check(U1._put(board, db, &"shortsword", Vector2i(2, 2)) == null, "占一格以上的放不进正中")
+	var full := U1._board()
+	U1._put(full, db, &"ring_shield", Vector2i(1, 1))
+	t.check(U1._put(full, db, &"shortsword", Vector2i(2, 2)) == null, "占一格以上的放不进正中")
 
 
 static func run_ring_bags(t: TestCase) -> void:

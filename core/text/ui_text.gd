@@ -2837,7 +2837,7 @@ const TEXT := {
 	"place.top_row": {"zh": "占着棋盘最上一行时", "en": "On the top row"},
 	"fx.heal_missing": {"zh": "恢复已损生命的 %d%%", "en": "restore %d%% of lost health"},
 	"fx.raise_block": {"zh": "这面盾的【格挡】+%s", "en": "this shield gains +%s Block"},
-	"fx.wear_block": {"zh": "这面盾的【格挡】−%s，最低 %s", "en": "this shield loses %s Block, down to %s"},
+	"fx.wear_block": {"zh": "这面盾的【格挡】−%s（最低 %s）", "en": "this shield loses %s Block (min %s)"},
 	"fx.push_neighbors": {"zh": "挨着的武器下一次出手提前 %s 秒", "en": "adjacent weapons strike %ss sooner next time"},
 	"fx.stack_bonus": {"zh": "对手每有 1 层%s，伤害 +%s", "en": "Each %s stack on the opponent adds %s damage"},
 	"fx.stack_bonus_max": {"zh": "，最多 +%s", "en": " (up to +%s)"},
