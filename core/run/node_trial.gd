@@ -25,6 +25,7 @@ const DEFAULTS := {
 	"strength": -1,      # 敌人强度；-1 = 按章节算
 	"finds": "",         # 搜索点每次搜出什么：一次一段用 / 隔开，一次几件用 , 隔开；空 = 随机
 	"origin": "",        # 精英的来头（[constant EliteOrigin.ALL]）；空 = 没有
+	"terrain": "",       # 战场地形（[constant Terrain.ALL]）；空 = 平地
 	"spot": "",          # 搜索点换成哪一种：shelf / dry_well / den；空 = 普通搜索
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
@@ -52,6 +53,7 @@ static func new_flow(prefix: String) -> GameFlow:
 	var rules := GameFlow.load_meta_rules()
 	var f := GameFlow.new(items, enemies, sets, GameFlow.new_meta(rules))
 	f.meta_rules = rules
+	f.meta.pace = {}     # PACE-01：试用台里什么都开着
 	f.buff_defs = RunBuffs.load_all()
 	f.event_defs = EventPlacer.load_all()
 	f.chapters = GameFlow.load_chapters()
@@ -108,6 +110,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有角色 %s" % s["character"]
 	if String(s["origin"]) != "" and (kind != "elite" or not EliteOrigin.ALL.has(StringName(String(s["origin"])))):
 		return "没有 %s 这种来头，来头也只给精英" % s["origin"]
+	if String(s["terrain"]) != "" and (kind not in ["battle", "elite"] or not Terrain.ALL.has(StringName(String(s["terrain"])))):
+		return "没有 %s 这种地形，地形也只给普通和精英战斗" % s["terrain"]
 	if String(s["difficulty"]) != "" and f.difficulty_of(StringName(String(s["difficulty"]))) == null:
 		return "没有难度 %s" % s["difficulty"]
 	if String(s["faith"]) != "" and not f.faith_defs.has(StringName(String(s["faith"]))):
@@ -229,6 +233,8 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 		node.content["event"] = String(s["id"])
 	if String(s["origin"]) != "":
 		node.content[EliteOrigin.KEY] = String(s["origin"])
+	if String(s["terrain"]) != "":
+		node.content[Terrain.KEY] = Terrain.make(StringName(String(s["terrain"])), int(s["seed"]))
 	if String(s["kind"]) == "chest":
 		ChestPlacer.roll_one(node, run.events.chest_rules(), run.events.chest_skin)
 		if int(s["rarity"]) >= 0:

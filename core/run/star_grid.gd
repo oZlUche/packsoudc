@@ -4,6 +4,8 @@ const Matcher := preload("res://core/inventory/star_match.gd")
 const Items := preload("res://core/inventory/star_items.gd")
 
 const SIZES := {"ruler": Vector2i(4, 2), "cross": Vector2i(3, 3), "fork": Vector2i(4, 4)}
+## 第一条线读完以后拐下去的那一格，只给五枚的线用（STAR-TUNE-01）
+const TURNS := {"ruler": Vector2i(3, 1)}
 
 
 ## 这个型号的几条线，每条是按顺序的本地格；不认识的型号 = 空
@@ -18,6 +20,8 @@ static func lanes_of(model: String) -> Array:
 	return []
 
 
+## 每条线 {text, uids}。拐弯那格有东西时多一项 turn = [uid, 字母]；
+## 有武器是看轻重才认出来的，多一项 before = 照旧认法读出来的 {text, uids}
 static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dictionary, sealed: Dictionary, recolor: Dictionary = {}) -> Array:
 	if grid == null or bag_uid <= 0:
 		return []
@@ -50,11 +54,14 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 				return []
 	var out: Array = []
 	for lane: Array in lanes:
-		var text: String = ""
-		var uids: Array[int] = []
-		for local: Vector2i in lane:
+		var line := {"text": "", "uids": [] as Array[int]}
+		var before := {"text": "", "uids": [] as Array[int]}
+		var turn: Array[Vector2i] = []
+		if out.is_empty() and TURNS.has(model):
+			turn.append(TURNS[model])
+		for local: Vector2i in lane + turn:
 			var uid: int = grid.cell_uid(origin + bag.def.shape.transform_point(local, rot))
-			if uid <= 0 or uid == bag_uid or sealed.has(uid) or uids.has(uid):
+			if uid <= 0 or uid == bag_uid or sealed.has(uid) or line["uids"].has(uid) or before["uids"].has(uid):
 				continue
 			if grid.bag_of(uid) != bag_uid:
 				continue
@@ -62,16 +69,34 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 			if item == null or item.def == null:
 				continue
 			var letter: String = Items.letter_of(item.def, item.rotation, elements)
+			var old: String = Items.letter_of(item.def, item.rotation, elements, false)
 			if recolor.has(uid) and int(recolor[uid][0]) == out.size():
 				letter = String(recolor[uid][1])
+				old = letter
 			if item.def.id == RuleBreakers.BLANK and item == RuleBreakers.blank(grid):
 				letter = Matcher.ANY     # UNIQUE-02 空白铭牌
-			if letter.is_empty():
+				old = letter
+			if turn.has(local):
+				if not letter.is_empty():
+					line["turn"] = [uid, letter]
 				continue
-			text += letter
-			uids.append(uid)
-		out.append({"text": text, "uids": uids})
+			for row: Array in [[line, letter], [before, old]]:
+				if row[1] != "":
+					row[0]["text"] += row[1]
+					row[0]["uids"].append(uid)
+		if before["text"] != line["text"]:
+			line["before"] = before
+		out.append(line)
 	return out
+
+
+## 拐弯那一小段在棋盘上的两格：[从哪格, 到哪格, 往哪边鼓]；这个型号不拐 = 空
+static func turn_of(bag: ItemInstance, model: String) -> Array[Vector2i]:
+	if bag == null or not TURNS.has(model):
+		return []
+	var lane: Array = lanes_of(model)[0]
+	var at := [lane[-2], lane[-1], TURNS[model]].map(func(c: Vector2i) -> Vector2i: return bag.origin + bag.def.shape.transform_point(c, bag.rotation))
+	return [at[1], at[2], at[1] - at[0]]
 
 
 static func _line(start: Vector2i, step: Vector2i, n: int) -> Array[Vector2i]:

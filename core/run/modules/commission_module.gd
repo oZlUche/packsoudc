@@ -64,7 +64,9 @@ func install(run: RunState) -> void:
 	if _wired != run:
 		_wired = run
 		if run.events != null:
-			run.events.battle_finished.connect(func(n: MapNode, _r: BattleResult, won: bool): on_battle(n, won, run.events.last_battle))
+			run.events.battle_finished.connect(func(n: MapNode, r: BattleResult, won: bool):
+				on_rings(r)
+				on_battle(n, won, run.events.last_battle))
 		if run.travel != null:
 			run.travel.moved.connect(func(i: MoveIntent, _first: bool): on_visit(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 		if run.events != null:
@@ -316,9 +318,10 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 		if String(p.get("enemy", "")) != "" and String(p.get("enemy", "")) != enemy:
 			continue
 		if String(p.get("per", "")) == "chapter":     # COMM-01：每张图只记一次，跨几局也是
-			var map_key := Commissions.MAP_KEY % _run.chapter.id
-			if not _has_row(d.id, s, map_key) and not _maps_before(d.id, s).has(String(_run.chapter.id)):
-				out.append(_add(d, s, map_key, "self", false))
+			out.append_array(_add_once(d, s, String(_run.chapter.id)))
+			continue
+		if String(p.get("per", "")) == "origin":     # NOTE-04：没有来头的不算，同一种来头跨几局也只记一次
+			out.append_array(_add_once(d, s, String(EliteOrigin.of(content))))
 			continue
 		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
@@ -327,6 +330,21 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 			out.append(_add(pair[0] as CommissionDef, int(pair[1]), "den", "self", false, HUNT))
 	if String(tracks.at(node.id).get("kind", "")) == String(CommissionTracks.BEAST):
 		refresh_marks()     # GUILD-02：标着的那头打掉了，换一头
+	return out
+
+
+## NOTE-04：这一场里自己的两件乐器合上够次数 —— 各记一次，胜负都算
+func on_rings(result: BattleResult) -> Array:
+	var out: Array = []
+	var open := waiting(&"ring_pairs") if not paused and result != null else []
+	if open.is_empty():
+		return out
+	var pairs := Instruments.pairs(result, 0)
+	for pair in open:
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		if pairs >= maxi(1, int(d.stages[s].params.get("times", 1))) and not _has_row(d.id, s, _key("rings")):
+			out.append(_add(d, s, "rings", "self"))
 	return out
 
 
@@ -503,6 +521,10 @@ func on_visit(node: MapNode) -> Array:
 			if hull == null or not hull.on_low(node):
 				continue
 			key = "low:%d" % hull.low()
+		elif String(d.stages[s].params.get("per", "")) == "chapter":     # NOTE-04：`side` = 只认小型区域，每处只记一次，跨几局也是
+			if not bool(d.stages[s].params.get("side", false)) or SideAreas.is_side(_run.chapter):
+				out.append_array(_add_once(d, s, String(_run.chapter.id)))
+			continue
 		var want := String(d.stages[s].params.get("type", ""))
 		if want != "" and String(NodeEvents.effective_type(node)) != want and String(node.type) != want:
 			continue
@@ -572,7 +594,15 @@ func leave() -> Array:
 #endregion
 
 
-## COMM-01：「每张图一次」的那一步，出征前已经记过哪几张图
+## 「每张图一次」「每种来头一次」（[constant Commissions.ONCE_KEYS]）：[param what] 以前几局和这一局都没记过才记；空的不记
+func _add_once(d: CommissionDef, stage: int, what: String) -> Array:
+	var key := String(Commissions.ONCE_KEYS[String(d.stages[stage].params["per"])]) % what
+	if what == "" or _has_row(d.id, stage, key) or _maps_before(d.id, stage).has(what):
+		return []
+	return [_add(d, stage, key, "self", false)]
+
+
+## 出征前这一步已经记过哪几个（图、来头，[method Commissions.maps_done]）
 func _maps_before(cid: StringName, stage: int) -> Array:
 	for t in tracked:
 		if StringName(String(t["id"])) == cid and int(t["stage"]) == stage:
@@ -636,6 +666,8 @@ func on_home(carried: Array) -> Array:
 		var s := int(pair[1])
 		var p := d.stages[s].params
 		var per_item := String(p.get("per", "")) == "item"
+		if bool(p.get("night", false)) and _run.night.is_empty():     # NOTE-04：夜里出发的才算
+			continue
 		for raw in carried:
 			var inst := raw as ItemInstance
 			if inst == null or inst.def == null or not carry_match(p, inst.def):
@@ -651,12 +683,15 @@ func on_home(carried: Array) -> Array:
 
 ## LINK-01：离开第一张图 —— 当场算数的和送回营的先并进局外；要整趟带回去的、「同一局」没凑够的留到最后。
 ## 一份委托前面的留着，后面的也留着（并的时候按步走）。返回 {"credit": [...], "hold": [...]}
-func split_leg(sent: Array) -> Dictionary:
+## [param big] = 首领的大件也送回去了（NOTE-04）
+func split_leg(sent: Array, big: bool = false) -> Dictionary:
 	var out := {"credit": [], "hold": []}
 	if paused:
 		return out
 	var from := rows.size()
 	on_home(sent)
+	if big:
+		on_trophy()
 	var held := {}
 	for i in rows.size():
 		var row := rows[i]
@@ -673,6 +708,11 @@ func split_leg(sent: Array) -> Dictionary:
 		else:
 			out["credit"].append(row.duplicate())
 	return out
+
+
+## NOTE-04：首领留下的大件带回营地了。撤离时由 [method GameFlow._merge_commissions] 调，先送回营的由 [method split_leg] 调
+func on_trophy() -> Array:
+	return [] if paused or _run == null else _once(&"trophy_home", "trophy")
 
 
 ## NOTE-01：成功撤离时带出的东西 —— 带着的「带出几种」各按自己的条件记：同一种只记一次（`per` = "item" 时按件记）。

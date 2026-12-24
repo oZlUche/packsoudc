@@ -309,11 +309,12 @@ func _on_buff_unhovered() -> void:
 
 ## 103 第 7 条：把一方的棋盘交给回放（只读展示）。uid 和日志里的一致（就是编译它的那张，[member CombatantSpec.board]）。
 ## 冷却遮罩盖在上面，跟着回放时刻（含倍速）转
-func set_board(side: int, board: GridInventory) -> void:
+func set_board(side: int, board: GridInventory, terrain := {}) -> void:
 	if side < 0 or side >= _board_slots.size() or board == null:
 		return
 	var view := _boards[side]
 	view.inventory = board
+	view.terrain = terrain
 	_board_slots[side].custom_minimum_size = view.custom_minimum_size * board_scale()
 	view.scale = Vector2.ONE * board_scale()
 	_board_slots[side].visible = true
@@ -813,6 +814,11 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("steps") and e.side < _overlays.size():
 					_overlays[e.side].note_step(e.get_int(&"uid"), e.get_int(&"next"), e.get_int(&"steps"))     # 175：法杖轮读到第几颗
 		BattleEvent.EFFECT_RESOLVED:
+			if e.get_name(&"effect") == Terrain.EFFECT and e.payload.has("moved"):     # TERRAIN-01：地板转了一下
+				var moved: Dictionary = e.payload["moved"]
+				for uid: Variant in moved:
+					_overlays[e.side].hurry_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(int(moved[uid])))
+				return
 			if e.get_name(&"effect") == &"marcus_relay_rotation":
 				if e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].shorten_cycle(
@@ -904,6 +910,9 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
 					var lit: Array = e.payload["lamp"]
 					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
+				if e.payload.has("flood") and e.side >= 0 and e.side < _overlays.size():     # HULK-BOSS-03
+					var wet: Array = e.payload["flood"]
+					_overlays[e.side].flood = Rect2i(int(wet[0]), int(wet[1]), int(wet[2]), int(wet[3]))
 				if e.payload.has("phase") and e.payload.has("weapon") and not _suppress_popups and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].flash(e.get_int(&"weapon"), StatMath.to_float(e.time), ECHO_FLASH)     # RIDGE-BOSS-03：回声用的是哪件
 				for uid in e.payload.get("stopped", []):
@@ -920,6 +929,14 @@ func _apply(e: BattleEvent) -> void:
 					_overlays[e.side].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))
 					if not _suppress_popups:
 						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))
+				return
+			if String(e.payload.get("effect", "")) == Throws.EFFECT:     # THROW-01：扔出去的那几格空着，冷却停到回来
+				if e.payload.get("phase") == Throws.OUT and e.side >= 0 and e.side < _overlays.size():
+					var gone_at := StatMath.to_float(e.time)
+					var flight := StatMath.to_float(e.get_int(&"fp")) if e.get_int(&"fp") >= 0 else -1.0
+					if flight > 0.0:
+						_overlays[e.side].delay_cycle(e.get_int(&"target"), gone_at, flight)
+					_overlays[e.side].leave(e.get_int(&"target"), gone_at, gone_at + flight if flight >= 0.0 else -1.0)
 				return
 			if e.get_name(&"effect") == BeatClash.EFFECT:     # ELITE-01：停下的那一方，每把武器的冷却往后推
 				var loser := e.get_int(&"loser", -1)

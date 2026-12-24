@@ -57,6 +57,8 @@ const ARRIVES_CORE := &"core_clear"
 const KEY_FMT := "%s|%d|%s"
 ## COMM-01：「每张图一次」（`params.per` = "chapter"）的那一处
 const MAP_KEY := "map:%s"
+## 跨几局也不重复记的步骤：`params.per` → 去重键（COMM-01 每张图一次；NOTE-04 每种来头的精英一次）
+const ONCE_KEYS := {"chapter": MAP_KEY, "origin": "origin:%s"}
 
 ## 目标种类 → 允许的完成地点（[member CommissionStage.where]）。按批次加，每种对应一个真实事件（报告 335 第三节）
 const GOALS := {
@@ -97,6 +99,9 @@ const GOALS := {
 	&"verify": [CommissionStage.FIELD],     # ENVOY-01：到标出来的点，拿证词和现场比，点出对不上的那一处
 	&"testify": [CommissionStage.CARRY],     # ENVOY-01：在标出来的点取实物（`params.relic`）或拓印（`params.rubbing`），带出哪一样都算
 	&"sell_found": [CommissionStage.FIELD],     # ENVOY-01：在店里卖出本局捡的货，一件记一次
+	&"brew_open": [CommissionStage.CAMP],     # NOTE-04：开出一桶酿成了的酒（没到时候的、酸了的不算）
+	&"trophy_home": [CommissionStage.CARRY],     # NOTE-04：带回一件首领留下的大件（[Trophies]），先送回营也算
+	&"ring_pairs": [CommissionStage.FIELD],     # NOTE-04：一场战斗里两件乐器合上 `params.times` 次，胜负都算
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
 const CAMP_GOALS: Array[StringName] = [&"camp_report", &"hand_in"]
@@ -611,6 +616,8 @@ static func why_not(book: CommissionBook, d: CommissionDef, pick: StringName = &
 	var st := book.state_of(d.id)
 	if st == CommissionBook.TAKEN or st == CommissionBook.READY:
 		return WHY_TAKEN
+	if book.unopened.has(String(d.id)):
+		return WHY_HIDDEN     # PACE-01
 	if NoticeBoard.is_note(d.id) and not book.pins.has(String(d.id)):     # 342 B2：纸条只能从栏上接
 		return WHY_HIDDEN
 	if book.is_done(d.id) and d.tier != CommissionDef.TEMPLATE:
@@ -948,13 +955,13 @@ static func current_stage(book: CommissionBook, id: StringName) -> int:
 	return int(book.entry(id).get("stage", 0)) if book.state_of(id) == CommissionBook.TAKEN else -1
 
 
-## COMM-01：「每张图一次」的那一步，已经在哪几张图记过（现在不是这种步骤 = 空）
+## COMM-01：「每张图一次」「每种来头一次」（[constant ONCE_KEYS]）的那一步，已经记过哪几个（现在不是这种步骤 = 空）
 static func maps_done(book: CommissionBook, d: CommissionDef) -> Array[String]:
 	var out: Array[String] = []
 	var s := current_stage(book, d.id) if book != null and d != null else -1
-	if s < 0 or s >= d.stages.size() or String(d.stages[s].params.get("per", "")) != "chapter":
+	if s < 0 or s >= d.stages.size() or not ONCE_KEYS.has(String(d.stages[s].params.get("per", ""))):
 		return out
-	var head := KEY_FMT % [d.id, s, MAP_KEY % ""]
+	var head := KEY_FMT % [d.id, s, String(ONCE_KEYS[String(d.stages[s].params["per"])]) % ""]
 	for k in book.entry(d.id).get("keys", []):
 		if String(k).begins_with(head):
 			out.append(String(k).trim_prefix(head))

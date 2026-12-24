@@ -38,7 +38,7 @@ static func applies(chapter: ChapterDef) -> bool:
 
 ## 营地里有没有「立个规矩」：打赢过任意一张主图的核心
 static func open_for(meta: MetaState) -> bool:
-	return meta != null and not meta.core_clears.is_empty()
+	return meta != null and not meta.core_clears.is_empty() and Pace.open(meta, "rule_run")
 
 
 func id() -> StringName:
@@ -55,11 +55,11 @@ func install(run: RunState) -> void:
 	_run = run
 	if _fresh:
 		var want := StringName(String(run.module_input(ID).get("rule", "")))
-		rule = want if BoardVow.ALL.has(want) else &""
+		rule = want if BoardVow.valid(want) else &""
 		_fresh = false
 		if rule != &"" and run.board != null:
 			for it: ItemInstance in run.board.items():
-				if rule == BoardVow.ONE_BAG and it.def.is_bag:
+				if BoardVow.holds(rule, BoardVow.ONE_BAG) and it.def.is_bag:
 					BoardVow.mark_sole(it)
 	_apply(rule != &"" and run.board != null and run.board.vow == null)
 
@@ -76,13 +76,15 @@ func _apply(mark: bool) -> void:
 		if mark:
 			for it: ItemInstance in _run.board.items():
 				_run.board.vow.note_placed(it)
-	if rule == BoardVow.NO_MONEY and _run.wallet != null:
+	if BoardVow.holds(rule, BoardVow.NO_MONEY) and _run.wallet != null:
 		_run.wallet.sink = _to_goods
 		_run.hooks.register(&"fee_in_goods", _fee_in_goods)
 
 
-## 能重新摆的地方：休息点、商店
+## 能重新摆的地方：休息点、商店。这周的路（DAILY-01）那一身是配好的，迈出第一步之前也能摆
 func _calm() -> bool:
+	if _run != null and _run.map.layout_meta.has(RoadTrip.KEY) and _run.travel.clock.total == 0:
+		return true
 	var n := _run.current_node() if _run != null else null
 	return n != null and n.type in [&"rest", &"shop"]
 
@@ -106,7 +108,7 @@ func _to_goods(amount: int) -> void:
 
 ## 付费的撤离点：钱包空着也走得掉，拿等价的散货抵，地上的先交。返回几件；0 = 不够
 func _fee_in_goods(fee: int, pay: bool) -> int:
-	if rule != BoardVow.NO_MONEY or paused or _run == null:
+	if not BoardVow.holds(rule, BoardVow.NO_MONEY) or paused or _run == null:
 		return 0
 	var need := ceili(fee / float(GOODS_VALUE))
 	var have: Array = (_run.storage.items() + _run.board.items()).filter(func(it: ItemInstance) -> bool: return it.def.id == GOODS and not it.is_locked_by_player())
@@ -125,7 +127,7 @@ func give_up() -> bool:
 	var board := _run.board
 	if board != null:
 		board.begin_batch()
-		if rule == BoardVow.ONE_BAG:
+		if BoardVow.holds(rule, BoardVow.ONE_BAG):
 			for it: ItemInstance in board.items():
 				if it.def.is_bag and not board.acts_as_bag(it.def):
 					board.remove(it.uid)
@@ -155,7 +157,7 @@ func to_dict() -> Dictionary:
 
 func restore(d: Dictionary) -> void:
 	var was := StringName(String(d.get("rule", "")))
-	rule = was if BoardVow.ALL.has(was) else &""
+	rule = was if BoardVow.valid(was) else &""
 	purse = clampi(int(d.get("purse", 0)), 0, GOODS_VALUE - 1)
 	_fresh = false
 

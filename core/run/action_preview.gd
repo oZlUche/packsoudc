@@ -35,6 +35,7 @@ const SHOW_XP := "show_xp"
 const BELL := "bell"     # BELL-01：其中有几点是还校钟欠的
 const LOAD_ROOM := "load_room"     # 再重几就到下一档走路倍数（离得远 / 没有下一档 = 0）
 const LOAD_NEXT := "load_next"     # 下一档走一步乘几
+const GOAT := "goat"     # LATER-01：走完羊离家近了几步（负 = 远了）
 ## §4.3：负重离下一档走路倍数只差上限的这么多成以内才在地图上提（平时留在背包里）
 const LOAD_NEAR := 0.1
 
@@ -131,7 +132,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				cover -= spared
 				cold_cost += int(cold["vitality"]) - spared
 		if field != null and field.mechanic != null:
-			while bands < field.max_band and run.module_actions(&"erosion", total) >= next_at:
+			while bands < field.max_band and field.counted(total) >= next_at:
 				bands += 1
 				next_at += maxi(1, field.mechanic.interval_actions)
 			stops.append(to)
@@ -170,6 +171,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	out[LOAD_ROOM] = room[0]
 	out[LOAD_NEXT] = room[1]
 	if wait_cost == 0:
+		out[GOAT] = LaterEvents.forecast(run, intents)
 		RoleRun.of(run).step_forecast(run, intents, out)     # 478
 	return out
 
@@ -292,6 +294,9 @@ static func lines(p: Dictionary) -> String:
 	var burned: Array = p.get(BURNED, [])
 	if not burned.is_empty():
 		out.append("{c:warn}%s{/c}" % (UiText.t("preview.warmer") % UiText.t("preview.sep").join(burned)))
+	var goat := int(p.get(GOAT, 0))
+	if goat != 0:
+		out.append(("{c:good}%s{/c}" if goat > 0 else "{c:warn}%s{/c}") % (UiText.t("preview.goat_near" if goat > 0 else "preview.goat_far") % absi(goat)))
 	var hunters: Array = p[HUNTERS]
 	if not hunters.is_empty():
 		out.append("{c:danger}%s{/c}%s" % [UiText.t("preview.hunter"), UiText.t("preview.sep").join(hunters)])

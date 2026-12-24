@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_14j5i"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_jpd1w"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_gbhmb"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_u4i3h"]
+
+[sub_resource type="Resource" id="Resource_bbnjk"]
+script = ExtResource("1_14j5i")
+label = "收起来"
+labels = {
+"en": "Keep it"
+}
+
+[resource]
+script = ExtResource("4_u4i3h")
+id = &"event_page_well"
+title = "巡路员的日志"
+titles = {
+"en": "The Warden's Log"
+}
+text = "「井底能听见上面的人说话。有人在喊一个名字，喊了很久。快到顶的时候才听出来，是我的。」"
+texts = {
+"en": "\"From the bottom of the well you can hear people talking up above. Someone was calling a name, over and over. I was nearly at the top before I made it out. It was mine.\""
+}
+options = Array[ExtResource("1_14j5i")]([SubResource("Resource_bbnjk")])

@@ -107,14 +107,21 @@ var fallen: Dictionary = {}
 var trick: FoeTrick = null
 ## MAP07-D：急速被压低的道具：uid → 百分之几（[TideRise] 泡在水里的武器）
 var slowed: Dictionary = {}
+## HULK-BOSS-03：耐力消耗被减掉的道具：uid → 百分之几（[HullChoir] 泡在水里的）
+var eased: Dictionary = {}
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
 var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
 ## RUINS-BOSS-03：被登记的道具 uid → 效果少百分之几（[method dull]）；登记之后给别人的加成少多少
 var dulled: Dictionary = {}
 var catalog_plan: Array[Dictionary] = []
+## TERRAIN-01：脚下的地形；[member terrain_beats] = 地板转了几次、厚苔回了几口
+var terrain: Dictionary = {}
+var terrain_beats := 0
 var away_uid := 0
 var away_until := 0
+## THROW-01：扔出去还没回来的；没带会扔的 = 空
+var throws: Throws = null
 ## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
 var beat: BeatClash = null
 var carts: OreCarts = null
@@ -247,7 +254,10 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.snatcher:
 		rt.snatcher = FeatherSnatch.new()
 	rt.snatch_plan = spec.snatch_plan
+	if spec.throws != null:
+		rt.throws = Throws.attach(rt, spec.throws)
 	rt.catalog_plan = spec.catalog_plan
+	rt.terrain = spec.terrain
 	rt.trick = FoeTrick.from_spec(spec, p_side)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
@@ -281,6 +291,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	for late in closing:
 		rt._register(late)
 
+	if rt.throws != null:
+		rt.throws.add_sleepers(rt)
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
 	if spec.role != null:

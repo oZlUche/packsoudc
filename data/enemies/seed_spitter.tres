@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_4876q"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_88x2q"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_d5mie"]
+
+[sub_resource type="Resource" id="Resource_cwjls"]
+script = ExtResource("2_88x2q")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_d5mie")
+id = &"seed_spitter"
+display_name = "吐籽的花"
+display_names = {
+"en": "Seed Spitter"
+}
+strength = 1
+schools = Array[StringName]([&"poison"])
+base_stats = {
+"max_hp": 125
+}
+signature = Array[StringName]([&"spore_sac", &"spore_sac"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_cwjls")
+board = Vector2i(4, 3)
+species = &"beast"
+bagless = true
+loot_chance = {
+"dried_herbs": 0.5
+}
+trick = &"seed_spit"

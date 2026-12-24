@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RewardPool" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/reward_pool_entry.gd" id="1_mp5a6"]
+[ext_resource type="Script" path="res://core/run/events/reward_pool.gd" id="2_cop7i"]
+
+[sub_resource type="Resource" id="Resource_lehvs"]
+script = ExtResource("1_mp5a6")
+item = &"studded_leather"
+
+[sub_resource type="Resource" id="Resource_saypu"]
+script = ExtResource("1_mp5a6")
+item = &"chain_mail"
+
+[sub_resource type="Resource" id="Resource_k6qmc"]
+script = ExtResource("1_mp5a6")
+item = &"bone_harness"
+
+[sub_resource type="Resource" id="Resource_1h40x"]
+script = ExtResource("1_mp5a6")
+item = &"glazed_scale"
+
+[sub_resource type="Resource" id="Resource_bn45o"]
+script = ExtResource("1_mp5a6")
+item = &"mourner_coat"
+
+[resource]
+script = ExtResource("2_cop7i")
+id = &"umbrella_coat"
+display_name = "檐下那人的外套"
+entries = Array[ExtResource("1_mp5a6")]([SubResource("Resource_lehvs"), SubResource("Resource_saypu"), SubResource("Resource_k6qmc"), SubResource("Resource_1h40x"), SubResource("Resource_bn45o")])

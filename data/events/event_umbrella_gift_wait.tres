@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_cy3jr"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ntswa"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pick_item.gd" id="3_yuyga"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_ynves"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_yikc7"]
+
+[sub_resource type="Resource" id="Resource_i4ji2"]
+script = ExtResource("3_yuyga")
+key = &"umbrella"
+
+[sub_resource type="Resource" id="Resource_mmwqo"]
+script = ExtResource("1_cy3jr")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_ntswa")]([SubResource("Resource_i4ji2")])
+
+[sub_resource type="Resource" id="Resource_baony"]
+script = ExtResource("3_yuyga")
+slot = 1
+key = &"umbrella"
+
+[sub_resource type="Resource" id="Resource_eb8l2"]
+script = ExtResource("1_cy3jr")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_ntswa")]([SubResource("Resource_baony")])
+
+[sub_resource type="Resource" id="Resource_n1bhs"]
+script = ExtResource("3_yuyga")
+slot = 2
+key = &"umbrella"
+
+[sub_resource type="Resource" id="Resource_fxlop"]
+script = ExtResource("1_cy3jr")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_ntswa")]([SubResource("Resource_n1bhs")])
+
+[resource]
+script = ExtResource("5_yikc7")
+id = &"event_umbrella_gift_wait"
+title = "还伞"
+titles = {
+"en": "Returning the Umbrella"
+}
+text = "雨停了。
+
+「你还真还啊。」"
+texts = {
+"en": "The rain stopped.
+
+\"You really brought it back.\""
+}
+options = Array[ExtResource("1_cy3jr")]([SubResource("Resource_mmwqo"), SubResource("Resource_eb8l2"), SubResource("Resource_fxlop")])

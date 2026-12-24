@@ -28,7 +28,7 @@ static func offer(run: RunState) -> void:
 		# 只接受自然生成的普通敌群，附带任务或脚本元数据的节点一律跳过。
 		var plain := true
 		for key in n.content:
-			if key not in ["enemy", "strength", "board", "items", "wild", "build", "stamina_mult", "hp_mult"]:
+			if key not in ["enemy", "strength", "board", "items", "wild", "build", "stamina_mult", "hp_mult", Terrain.KEY]:
 				plain = false
 				break
 		if plain:
