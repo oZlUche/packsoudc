@@ -1804,6 +1804,66 @@ func puzzles_listed() -> bool:
 	return profile != SliceProfile.SLICE and meta != null and items != null
 
 
+#region 营地大集（FAIR-01）
+## 大集开着没有。试玩切片没有
+func fair_open() -> bool:
+	return profile != SliceProfile.SLICE and items != null and CampFair.is_open(meta)
+
+
+## 在大集上做一件事（[CampFair] 的一个方法，返回空串 = 成了），当场存盘；存不上整份退回去
+func fair_step(step: Callable) -> String:
+	if not fair_open():
+		return UiText.t("fair.gone")
+	var keep := {"fair": meta.fair.duplicate(true), "funds": meta.funds, "tickets": meta.tickets.duplicate(), "codex": meta.codex.duplicate(),
+		"met": meta.lore.items.duplicate(), "known": meta.lore.recipes.duplicate(), "pending": meta.reward_pending.duplicate(), "portraits": meta.gallery.portraits.duplicate(true)}
+	var ware := _fair_spots(meta.warehouse.items(), true)
+	var store := _fair_spots(meta.canteen.store.items(), false) if meta.canteen.store != null else {}
+	var bags := meta.rack.items().map(func(i: ItemInstance) -> int: return i.uid)
+	var why := String(step.call())
+	if why == "" and not save_meta():
+		meta.fair = keep["fair"]
+		meta.funds = keep["funds"]
+		meta.tickets = keep["tickets"]
+		meta.codex = keep["codex"]
+		meta.lore.items = keep["met"]
+		meta.lore.recipes = keep["known"]
+		meta.reward_pending = keep["pending"]
+		meta.gallery.portraits = keep["portraits"]
+		_fair_back(meta.warehouse, ware)
+		if meta.canteen.store != null:
+			_fair_back(meta.canteen.store, store)
+		for inst: ItemInstance in meta.rack.items():
+			if not bags.has(inst.uid):
+				meta.rack.remove(inst.uid)
+		why = UiText.t("fair.unsaved")
+	meta.changed.emit()
+	return why
+
+
+func _fair_spots(list: Array, paged: bool) -> Dictionary:
+	var out := {}
+	for inst: ItemInstance in list:
+		out[inst.uid] = [inst, inst.origin, inst.rotation, meta.warehouse.page_of(inst.uid) if paged else 0, inst.state.duplicate(true), inst.placed_seq]
+	return out
+
+
+func _fair_back(from: ItemContainer, spots: Dictionary) -> void:
+	for inst: ItemInstance in from.items():
+		if not spots.has(inst.uid):
+			from.remove(inst.uid)
+	for uid: int in spots:
+		var row: Array = spots[uid]
+		(row[0] as ItemInstance).state = row[4]
+		if from.has_item(uid):
+			continue
+		if from is Warehouse:
+			(from as Warehouse).place(row[0], row[1], row[2], row[3])
+		else:
+			(from as GridInventory).place(row[0], row[1], row[2])
+		(row[0] as ItemInstance).placed_seq = row[5]
+#endregion
+
+
 ## 小题最近一场的回放放哪；没有存档位就不留
 func puzzle_dir() -> String:
 	return "%s/%d/puzzle" % [slots.root, slot] if slots != null else ""
@@ -3561,6 +3621,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if not rub.is_empty():
 		MapRubbing.spend(meta, chapter)     # RUBBING-01
 	meta.commissions.perks.erase(MapRubbing.OFFER)
+	CampFair.close(meta)     # FAIR-01：出发就散
+	if _long_trip(chapter):
+		state.fair = CampFair.take_input(meta)     # 糖和铜钱记在这一趟上
 	var warehouse := meta.warehouse
 	var pages := {}
 	for inst in taken:

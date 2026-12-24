@@ -24,6 +24,7 @@ var selected := 0
 var map_filter := ""
 var kind_filter := ""
 var turn_mode := false
+var portrait_mode := false     # FAIR-01：墙上看画像
 var _shelf: HFlowContainer
 var _filters: HBoxContainer
 var _plate: VBoxContainer
@@ -310,16 +311,22 @@ func _fill_wall() -> void:
 	_wall.add_child(head)
 	head.add_child(_title(UiText.t("gallery.wall")))
 	turn_mode = turn_mode and turns_open()
+	portrait_mode = portrait_mode and not flow.meta.gallery.portraits.is_empty()
+	var modes: Array = [["Bags", "gallery.bags"]]
 	if turns_open():
-		for on: bool in [false, true]:
-			var b := UiTheme.make_stone_button(UiText.t("gallery.turns" if on else "gallery.bags"), func() -> void:
-				turn_mode = on
-				_fill_wall.call_deferred(), true, Vector2(96, 36), 16)
-			b.name = "Turns" if on else "Bags"
-			b.toggle_mode = true
-			b.set_pressed_no_signal(turn_mode == on)
-			head.add_child(b)
-	var rows := Gallery.wall(flow.meta.history)
+		modes.append(["Turns", "gallery.turns"])
+	if not flow.meta.gallery.portraits.is_empty():
+		modes.append(["Portraits", "gallery.portraits"])     # FAIR-01
+	for m: Array in modes if modes.size() > 1 else []:
+		var b := UiTheme.make_stone_button(UiText.t(m[1]), func() -> void:
+			turn_mode = m[0] == "Turns"
+			portrait_mode = m[0] == "Portraits"
+			_fill_wall.call_deferred(), true, Vector2(96, 36), 16)
+		b.name = m[0]
+		b.toggle_mode = true
+		b.set_pressed_no_signal(m[0] == ("Turns" if turn_mode else "Portraits" if portrait_mode else "Bags"))
+		head.add_child(b)
+	var rows := _portrait_rows() if portrait_mode else Gallery.wall(flow.meta.history)
 	if turn_mode:
 		rows = rows.filter(func(r: Dictionary) -> bool: return r.has("turn"))
 	if rows.is_empty():
@@ -350,7 +357,18 @@ func _fill_wall() -> void:
 		g.add_child(b)
 
 
+## 画像（大集上画的，新的在前）排成和出征墙一样的行
+func _portrait_rows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p: Dictionary in flow.meta.gallery.portraits:
+		out.push_front({"depart": p["pack"], "character": p["who"], "portrait": true})
+	return out.slice(0, Gallery.WALL)
+
+
 func _where(r: Dictionary) -> String:
+	if r.has("portrait"):
+		var sitter := flow.character_of(StringName(String(r["character"])))
+		return Names.of(sitter) if sitter != null else String(r["character"])
 	var parts: Array[String] = [map_name(String(r.get("chapter", "")))]
 	var diff := flow.difficulty_of(StringName(String(r.get("difficulty", ""))))
 	if diff != null:
