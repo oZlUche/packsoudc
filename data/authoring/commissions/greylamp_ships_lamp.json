@@ -1,0 +1,42 @@
+{
+  "id": "greylamp_ships_lamp",
+  "display_name": "还亮着的舷灯",
+  "display_names": {
+    "en": "The Lamp Still Burning"
+  },
+  "faction": "greylamp",
+  "order": 8,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "greylamp_check_scale"
+  ],
+  "chapters": [
+    "stranded_hulk"
+  ],
+  "stages": [
+    {
+      "goal": "leave_item",
+      "params": {
+        "id": "ale",
+        "type": "rest"
+      },
+      "text": "带一份麦酒进搁浅船骸，在休息点留下",
+      "texts": {
+        "en": "Take an Ale into the Stranded Hulk and leave it at a rest point"
+      }
+    }
+  ],
+  "funds": 40,
+  "items": {
+    "bandage": 2
+  },
+  "quote": "夜里那船上还有盏灯亮着。不管是谁点的，替我请他喝一杯。",
+  "quotes": {
+    "en": "A lamp still burns on that ship at night. Whoever lights it, stand them a drink from me."
+  },
+  "client": "灰灯的老会员",
+  "clients": {
+    "en": "Old Grey Lamp member"
+  }
+}

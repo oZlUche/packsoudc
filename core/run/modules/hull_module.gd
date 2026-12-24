@@ -139,3 +139,18 @@ static func compile_into(input: CompileInput, home: GridInventory, slid: GridInv
 		var mods: Array = input.item_mods.get(inst.uid, [])
 		mods.append(StatModifier.make(&"damage", StatModifier.Mode.ADD, gain))
 		input.item_mods[inst.uid] = mods
+
+
+## COMM-03：这个点现在在低的那一舷（放平、船中都不是）
+func on_low(node: MapNode) -> bool:
+	return node != null and low() != BoardSlide.FLAT and signi(int(node.layout.get("side", 0))) == low()
+
+
+## COMM-03：最近一场开战那一刻船往哪边歪、哪几件滑了几格（uid → 格数）。成就看，不进存档：一场打完就用掉
+var fought_low := BoardSlide.FLAT
+var fought_moved := {}
+
+
+func note_fight() -> void:
+	fought_low = low()
+	fought_moved = BoardSlide.moved(_run.board, fought_low, rule.slide_limit)
