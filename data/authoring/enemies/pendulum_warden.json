@@ -28,10 +28,11 @@
     "single_faith": false
   },
   "board": [
-    6,
+    7,
     5
   ],
   "species": "construct",
+  "main_damage": 0.878,
   "bagless": true,
   "immune_buffs": [
     "bleed",

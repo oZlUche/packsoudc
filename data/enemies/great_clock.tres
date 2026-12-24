@@ -31,3 +31,4 @@ species = &"construct"
 bagless = true
 immune_buffs = Array[StringName]([&"bleed", &"poison", &"fungal_blood", &"scorched_blood"])
 loot_filler = Array[StringName]([&"brass_gear"])
+main_damage = 0.878
