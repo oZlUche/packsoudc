@@ -1,0 +1,15 @@
+{
+  "id": "wine_warmth",
+  "display_name": "果酒暖意",
+  "display_names": {
+    "en": "Wine Warmth"
+  },
+  "stackable": false,
+  "duration_sec": 12.0,
+  "mods": [
+    {
+      "stat": "regen_stamina",
+      "amount": 2.0
+    }
+  ]
+}

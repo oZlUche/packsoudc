@@ -1,0 +1,14 @@
+{
+  "id": "brew",
+  "display_name": "酒水",
+  "display_names": {
+    "en": "Brew"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "tip": false,
+  "category": "internal",
+  "internal": true
+}

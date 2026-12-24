@@ -1201,6 +1201,8 @@ func uid_count(uid: int) -> int:
 		lists.append(canteen.store.items())
 	if canteen != null and canteen.pot != null:
 		lists.append(canteen.pot.items())
+	if canteen != null:
+		lists.append(canteen.barrel.grid.items())     # BREW-01
 	for arr in lists:
 		for raw in arr:
 			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
@@ -1588,7 +1590,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	if items != null:
 		m._pocket_placed()
 	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
-	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares:
+	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares + m.canteen.barrel.grid.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	for g in m.nursery.fields:
 		for inst in g.items():

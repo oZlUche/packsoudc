@@ -837,6 +837,11 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		amount = role.healing(self, amount)
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
 	var more := role.heal_more(self) if actual > 0 and role != null else 0     # 478
+	if actual > 0:     # BREW-01
+		var boost := 0
+		for b in buffs:
+			boost = maxi(boost, b.def.heal_boost)
+		more += StatMath.mul(actual, StatMath.from_percent(boost))
 	if more > 0:
 		actual += resources.change(BattleStats.RES_HP, more, reason)
 	if ctx != null and actual > 0 and role != null:

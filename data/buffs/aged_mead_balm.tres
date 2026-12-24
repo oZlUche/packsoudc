@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="1_wqg0w"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_dsprs"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="3_py0n3"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_iwhxs"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="5_e5xyq"]
+
+[resource]
+script = ExtResource("5_e5xyq")
+id = &"aged_mead_balm"
+display_name = "陈酿蜂蜜滋养"
+display_names = {
+"en": "Aged Honey Balm"
+}
+stackable = false
+heal_boost = 35

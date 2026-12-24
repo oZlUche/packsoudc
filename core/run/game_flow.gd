@@ -2744,6 +2744,44 @@ func cookware(act: StringName, id: StringName, uid: int = 0) -> String:
 	return why
 
 
+## BREW-01：酿桶（[BrewBarrel]）——【放进】(uid)、【拿出】(uid)、照方子摆（种类）、封、开。做了就存档，存不上整份退回去。
+## 返回 {"why": 原因（空 = 成了）, "got": 开出来的那几瓶 [method BrewBarrel.yields]}
+func brew(act: StringName, arg: Variant = null) -> Dictionary:
+	if not canteen_open() or camp_why("canteen.edit") != "":
+		return {"why": BrewBarrel.WHY_LOCKED, "got": {}}
+	var b := meta.canteen.barrel
+	var before := b.snapshot(meta)
+	var why := BrewBarrel.WHY_EMPTY
+	var got := {}
+	match act:
+		&"put": why = b.put(meta, int(arg))
+		&"take": why = b.take(meta, int(arg))
+		&"relay": why = b.relay(meta, StringName(String(arg)))
+		&"seal": why = b.seal(meta)
+		&"open":
+			got = b.open(meta)
+			if not got.is_empty():
+				why = ""
+				_hand_out_brew(got)
+	if why == "" and not save_meta():
+		b.restore(meta, before)
+		why = BrewBarrel.WHY_SAVE
+		got = {}
+	meta.changed.emit()
+	return {"why": why, "got": got}
+
+
+func _hand_out_brew(got: Dictionary) -> void:
+	var def := items.get_def(got["id"])
+	for k in int(got["count"]):
+		var inst := ItemInstance.create(def, 0)
+		inst.uid = meta.allocate_uid()
+		if not meta.stash_item(inst):
+			meta.reward_pending.append(inst)
+	if got["id"] != BrewBarrel.EARLY:
+		meta.light_codex(def)
+
+
 ## FACTION-04：锅里这一锅存进公灶。成了就存档
 func shelf_put() -> bool:
 	if not canteen_open() or not HearthShelf.put(meta):
@@ -3555,6 +3593,8 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 			if st.has(ItemInstance.PLEDGED_KEY) or (String(st.get(ItemInstance.ISSUED_KEY, "")) == LoanCase.EXHIBIT \
 					and (ExhibitHall.is_out(meta) or StringName(String(row.get("id", ""))) != ExhibitHall.borrowed(meta))):
 				return "借展厅：押着的不能带，展品和借的对不上"
+	if items != null and Brews.count(layout.map(func(row: Variant) -> ItemDef: return items.get_def(StringName(String(row.get("id", "")))) if row is Dictionary else null)) > Brews.CARRY:
+		return "酒水一趟最多带 %d 瓶" % Brews.CARRY     # BREW-01
 	var racks := RackRental.count_in(layout)     # RACK-01：一趟一只，声望到了才租得到
 	if racks > 1 or (racks > 0 and not rack_rental_open(chapter)):
 		return "租不了背架"

@@ -488,6 +488,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
 	if toss != "":
 		lines.append(toss)
+	if Brews.is_brew(def):     # BREW-01
+		lines.append("[color=@grant]%s[/color]" % UiText.t("brew.drinks"))
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if LivingBand.held(inst):     # MAP06-E 活根环

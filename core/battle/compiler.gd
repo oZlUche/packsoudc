@@ -239,6 +239,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	Brews.compile_into(spec)     # BREW-01
 	if board != null:
 		FlaskToss.compile_into(spec, board)     # FLASK-01
 	if board != null and board.requires_bag:
