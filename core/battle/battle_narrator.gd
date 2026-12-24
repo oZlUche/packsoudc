@@ -216,6 +216,8 @@ class _Narration:
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif effect == RaiseOwnBlock.EFFECT:
 					_alone(i, e, UiText.t("log.raise_block") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1), str(StatMath.to_int(e.get_int(&"amount")))])
+				elif effect == WearOwnBlock.EFFECT:
+					_alone(i, e, UiText.t("log.wear_block") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1), str(StatMath.to_int(e.get_int(&"amount")))])
 				elif effect == MotherRevive.EFFECT:
 					_alone(i, e, _who(e.side) + " " + MotherRevive.message(e))
 				elif effect == ColossusWeigh.EFFECT:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_hu482"]
+
+[resource]
+script = ExtResource("1_hu482")
+id = &"smith_oilskin_umbrella"
+output = &"oilskin_umbrella"
+inputs = {
+"linen_bolt": 2,
+"pine_resin": 1
+}
+funds = 70
+group = "shield"
+level = 2
