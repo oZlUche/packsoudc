@@ -122,6 +122,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["roast_meat_0", "roast_meat_1", "roast_meat_2", "roast_meat_3", "roast_meat_4"])
 	# P06-1 信使背囊
 	out.append("messenger_pack")
+	out.append("hunting_bait")     # GUILD-02：只在猎饵屋买
 	# P06-2 牺牲匣
 	out.append("sacrifice_box")
 	# 三角色的 10 件（main #3019 等）：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1
