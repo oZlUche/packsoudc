@@ -48,7 +48,7 @@ static func run_links(t: TestCase) -> void:
 		node.type = &"core"
 		var spec := BattleCompiler.compile(row.board, inp)
 		var enemy := CombatantRuntime.from_spec(spec, 1)
-		preload("res://core/run/role_rules.gd").before_battle(r, spec)
+		RoleRun.of(r).compile(r, spec)
 		var ctx := BattleContext.create(CombatantRuntime.from_spec(spec, 0), enemy, RandomNumberGenerator.new())
 		ctx.overtime = OvertimeRules.or_default(null)
 		var wait: int = ctx.initial_cooldowns(0)[row.uids[0]]
@@ -112,7 +112,7 @@ static func run_core(t: TestCase) -> void:
 		t.eq(r.map.layout_meta.star_guide, state, "预览不消费首攻")
 		var spec := BattleCompiler.compile(row.board, inp)
 		var enemy := BattleCompiler.compile(row.board, inp)
-		preload("res://core/run/role_rules.gd").before_battle(r, spec)
+		RoleRun.of(r).compile(r, spec)
 		r.hooks.before_battle(spec, enemy, kind)
 		var foe := CombatantRuntime.from_spec(enemy, 1)
 		var ctx := BattleContext.create(CombatantRuntime.from_spec(spec, 0), foe, RandomNumberGenerator.new())

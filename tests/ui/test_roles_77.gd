@@ -49,14 +49,14 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var lv := LevelModule.of(r)
 	if id == &"mechanist":
 		S.skip_opening_pick(game.base(), r)
-		t.check(not lv.can_evolve(), "未到5级")
+		t.check(not MechanistCase.can_evolve(lv), "未到5级")
 		for i in 12:
 			if lv.pending() == 0:
 				lv.gain(lv.rules().cost_at(lv.level()), &"test")
-			if lv.can_evolve():
+			if MechanistCase.can_evolve(lv):
 				break
 			lv.pick(0)
-		var box := LevelModule.GearRole.bag(r, &"gear_case")
+		var box := MechanistCase.Roles.bag(r, &"gear_case")
 		var uid := box.uid
 		var before := lv.pending()
 		var options := lv.offer()
@@ -76,7 +76,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		t.eq(lv.pending(), before - 1, "只扣普通位一次")
 		t.eq(box.def.rarity, 3, "升紫")
 		t.eq(r.items.get_def(&"gear_case").rarity, 2, "共享模板仍蓝")
-		t.check(not lv.evolve(-1), "不重复取")
+		t.check(not MechanistCase.evolve(lv, -1), "不重复取")
 		if not f.save_and_quit() or not f.continue_run():
 			t.check(false, "正式续玩")
 			return
@@ -85,7 +85,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		t.eq(box.def.rarity, 3, "原匣续玩紫")
 		t.eq(box.def.shape.cell_count(), 8, "主动区纵扩")
 		var spec := r.compile_player()
-		t.check(not spec.gear_period.is_empty(), "正式驱动")
+		t.check(not MechanistBattle.of(spec).periods.is_empty(), "正式驱动")
 		var fight := preload("res://tests/run/test_fight_70.gd")
 		var result := fight._run(spec, fight._spec(1000 * StatMath.ONE), 6.0)
 		t.check(result.duration > 0, "原匣战斗")

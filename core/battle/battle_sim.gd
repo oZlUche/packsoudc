@@ -126,9 +126,6 @@ static func _next_instant(ctx: BattleContext) -> int:
 			best = elite_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
-		var clutch := RuleEngine.next_clutch(owner, ctx.now)
-		if clutch >= 0 and (best < 0 or clutch < best):
-			best = clutch
 		var expiry: int = owner.next_expiry()
 		if expiry >= 0 and (best < 0 or expiry < best):
 			best = expiry
@@ -226,8 +223,7 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 	var steps := 0
 	while steps < MAX_STEPS_PER_INSTANT:
 		for actor: CombatantRuntime in ctx.sides:
-			if not actor.gear_pending.is_empty() and _both_alive(ctx):
-				RuleEngine.resume_clutch(ctx, actor)
+			if actor.role != null and _both_alive(ctx) and actor.role.interject(ctx, actor):     # 478
 				ctx.drain()
 		if not _both_alive(ctx):
 			break

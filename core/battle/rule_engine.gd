@@ -49,8 +49,6 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	LateClasp.after_settle(ctx, owner, rt, fired)
 	if fired and rt.buff == null and owner.role != null:
 		owner.role.acted(rc)     # 478
-	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
-		_drive(rc, owner.gear_drives[rt.source_uid])
 	if fired and rt.buff == null and owner.shuttle.has(rt.source_uid):
 		ShuttleCase.pull(rc)     # BAG-PACK-03
 	if owner.trick != null:
@@ -144,17 +142,14 @@ static func _settle(
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": short.trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
 		_emit_skipped(ctx, owner, rt, rc, short)
 		return false
-	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
 	var tracked := owner.role != null and owner.role.tracks(rc)     # 478
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or tracked else {}
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or tracked else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	var stamina_paid := 0
 	if before.has("stamina"):
 		stamina_paid = maxi(0, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
-	if recycle > 0:
-		rc.drive_paid = stamina_paid
 	if track_payment:
 		rc.paid_positive = _spent(before, _resources_of(owner)).values().any(func(v): return v > 0)
 	if ctx.trace != null:
@@ -314,157 +309,11 @@ static func call_uid(driver: RuleContext, callee: int) -> bool:
 	return _call_target(driver, callee, 1.0, true)
 
 
-## 只有自主动作发起一轮，复动不参与计拍。顺序由机关匣局部坐标决定。
-static func _drive(driver: RuleContext, targets: Array) -> void:
-	if targets.is_empty():
-		return
-	var owner := driver.owner
-	var cards := owner.gear_cards
-	var state := driver.state()
-	var shift := int(cards.get("shift", 0))
-	if shift > 0:
-		state["half"] = not state.get("half", false)
-		if state.half:
-			state["half_period"] = state.get(CooldownCadence.PLAN_PREV, 0.0)
-			_apply_escape(driver, cards, state)
-			return
-	var turn := int(state.get("rounds", 0)) + 1
-	state["rounds"] = turn
-	var success: Array[int] = []
-	var multipliers := {}
-	var paid := 0
-	var charge_factor := _charge_multiplier(driver, cards, shift, turn)
-	for uid in targets:
-		if owner.gear_pending.has(uid):
-			continue
-		var factor := 1.6 if shift > 0 else 1.0
-		factor *= charge_factor
-		if not owner.gear_used.has(uid):
-			factor *= 1.0 + 0.15 * int(cards.get("pressure", 0))
-		if not success.is_empty():
-			factor *= 1.0 + 0.08 * int(cards.get("resonance", 0))
-		elif turn % 3 == 0:
-			factor *= 1.0 + 0.20 * int(cards.get("pawl", 0))
-		var idx := driver.battle.calls.size()
-		if _call_target(driver, uid, factor):
-			var record := driver.battle.calls[idx]
-			paid += int(record.spent.get(String(BattleStats.RES_STAMINA), 0))
-			success.append(uid)
-			multipliers[uid] = factor
-			owner.gear_used[uid] = true
-	if cards.has("network"):
-		var boosted := charge_factor * (1.6 if shift > 0 else 1.0)
-		preload("res://core/battle/gear_train.gd").send(cards, success, boosted, func(uid: int, power: float) -> bool:
-			return _call_target(driver, uid, power, false, false, true))
-	var complete := success.size() == targets.size()
-	if int(cards.get("timing", 0)) > 0:
-		state["streak"] = int(state.get("streak", 0)) + 1 if complete else 0
-		state["cost"] = int(state.get("cost", 0)) + paid if complete else 0
-		if state.streak == 3:
-			owner.resources.change(BattleStats.RES_STAMINA, roundi(state.cost * 0.25), &"gear_timing")
-			state.streak = 0
-			state.cost = 0
-	if int(cards.get("relay", 0)) > 0 and complete and driver.kind == RuleEngine.KIND_AUTO:
-		_apply_relay(driver, state)
-	if not success.is_empty() and int(cards.get("repeat", 0)) > 0 and driver.roll("gear_repeat", 1, 100) <= int(cards.get("repeat", 0)) * 10:
-		for uid in success:
-			_call_target(driver, uid, multipliers[uid])
-	if driver.drive_short and driver.drive_paid > 0:
-		var refund := roundi(driver.drive_paid * 0.25 * int(cards.get("recycle", 0)))
-		if refund > 0:
-			owner.resources.change(BattleStats.RES_STAMINA, refund, &"gear_recycle")
-
-
-## 蓄力：按发出本轮的来源计划间隔放大左件。换挡取实际排程两拍之和，预紧首拍仍按完整冷却。
-static func _charge_multiplier(driver: RuleContext, cards: Dictionary, shift: int, _turn: int) -> float:
-	if int(cards.get("charge", 0)) <= 0 or driver.kind != RuleEngine.KIND_AUTO:
-		return 1.0
-	if not (driver.runtime.rule.cadence is CooldownCadence):
-		return 1.0
-	var state := driver.state()
-	var t_seconds := float(state.get(CooldownCadence.PLAN_PREV, 0.0))
-	if shift > 0:
-		t_seconds += float(state.get("half_period", 0.0))
-	if t_seconds <= 0.0:
-		return 1.0
-	return pow(2.0, maxf(0.0, t_seconds - 0.6) / 1.2)
-
-
-## 接续：仅在完整成功轮后把该来源下一次自主间隔缩短 10%。只改下一拍，不累乘。
-static func _apply_relay(driver: RuleContext, state: Dictionary) -> void:
-	if not (driver.runtime.rule.cadence is CooldownCadence):
-		return
-	var next := int(state.get(CooldownCadence.READY_AT, -1))
-	var now := driver.battle.now
-	if next <= now:
-		return
-	state[CooldownCadence.READY_AT] = now + maxi(1, roundi(float(next - now) * 0.9))
-	state[CooldownCadence.PLAN_CUR] = StatMath.to_float(int(state[CooldownCadence.READY_AT]) - now)
-
-
-## 擒纵：每个定时来源前 N 次成功换挡跳拍后，把下一次自主等待缩短 25%。
-## 只改就绪时刻，不改计划间隔 —— 蓄力仍按原定两拍计算。
-static func _apply_escape(driver: RuleContext, cards: Dictionary, state: Dictionary) -> void:
-	if driver.kind != KIND_AUTO or not (driver.runtime.rule.cadence is CooldownCadence):
-		return
-	var layers := clampi(int(cards.get("escape", 0)), 0, 3)
-	if layers <= 0:
-		return
-	var used := int(state.get(&"escape_jumps", 0))
-	if used >= layers:
-		return
-	var next := int(state.get(CooldownCadence.READY_AT, -1))
-	var now := driver.battle.now
-	if next <= now:
-		return
-	state[&"escape_jumps"] = used + 1
-	state[CooldownCadence.READY_AT] = now + maxi(1, roundi(float(next - now) * 0.75))
-
-
-## 按首次挂起顺序结算。同一调用不重复积攒次数或触发驱动。
-static func resume_clutch(ctx: BattleContext, owner: CombatantRuntime) -> void:
-	for uid in owner.gear_pending.keys():
-		if owner.dead or owner.gear_pending.is_empty():
-			return
-		var row: Dictionary = owner.gear_pending[uid]
-		if owner.resources.current(BattleStats.RES_STAMINA) < int(row.need):
-			continue
-		owner.gear_pending.erase(uid)
-		var source := _own_rule(owner, row.source)
-		if source == null:
-			continue
-		var driver := RuleContext.create(ctx, owner, source)
-		driver.fire_seq = row.parent
-		driver.root = row.root
-		if _call_target(driver, uid, row.factor, false, true):
-			owner.gear_used[uid] = true
-
-
-static func next_clutch(owner: CombatantRuntime, now: int) -> int:
-	if owner.gear_pending.is_empty() or owner.dead:
-		return -1
-	var key := BattleStats.RES_STAMINA
-	var rate := StatMath.mul(owner.stat(BattleStats.regen_of_resource(key), 0), owner.regen_kept(key))
-	var best := -1
-	for row in owner.gear_pending.values():
-		var need := int(row.need)
-		var gap := need - owner.resources.current(key)
-		if gap <= 0:
-			return now
-		if rate <= 0 or need > owner.resources.maximum(key):
-			continue
-		var due := now + ceili(float(gap) * StatMath.ONE / rate)
-		if best < 0 or due < best:
-			best = due
-	return best
-
-
-static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false, resumed := false, outer := false) -> bool:
+## 带动 [param callee] 一次，伤害 ×[param factor]。[param linked] = 道具自带的调用（同一下只调一次）；[param resumed] = 上次没付起、现在补上（不再算一次「轮到」）
+static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false, resumed := false) -> bool:
 	var ctx := driver.battle
 	var owner := driver.owner
-	var rec := {"at": ctx.now, "side": owner.side, "driver": driver.source_uid(), "callee": callee,
-		"parent": driver.fire_seq if driver.fire_seq >= 0 else driver.parent, "root": driver.root, "kind": String(driver.kind), "ok": false, "seed": ctx.seed_value()}
-	# P04-5 返修（A8）：附魔类不发自己的出手事件（fire_seq 为 -1），父事件记触发它的那一条（宿主那一下），父链才接得上
+	var rec := _call_rec(driver, callee)
 	var rt: RuleRuntime = null
 	if driver.call_done:
 		rec["reason"] = "already_called"     # 同一下带两个调用效果：只调第一次
@@ -474,12 +323,6 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 		rec["reason"] = "no_callee"
 	elif owner.dead:
 		rec["reason"] = "dead"
-	elif not linked and owner.gear_cards.get("materials", {}).has(callee):
-		var kind: String = owner.gear_cards.materials[callee]
-		rec["material"] = kind
-		rec["spent"] = {}
-		rec["ok"] = preload("res://core/battle/gear_material_effect.gd").fire(ctx, owner, callee, kind, factor)
-		return _record_call(ctx, owner, rec)
 	else:
 		rt = _own_rule(owner, callee)
 		if rt == null:
@@ -492,7 +335,6 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	if linked:
 		driver.call_done = true
 	var rc := RuleContext.create(ctx, owner, rt)
-	rc.outer_drive = outer
 	rc.drive_mult = factor
 	rc.kind = KIND_CALL
 	rc.parent = driver.fire_seq
@@ -511,19 +353,8 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	rec["opportunity"] = _state_delta(state0, state1)
 	var short := unpaid(all_costs, rc)
 	if short != null:
-		if not outer and not linked and not resumed and short is ResourceCost and short.resource_key == BattleStats.RES_STAMINA:
-			driver.drive_short = true
-			if int(owner.gear_cards.get("clutch", 0)) > 0:
-				var rest: Array = []
-				var need := 0
-				for cost in all_costs:
-					if cost is ResourceCost and cost.resource_key == BattleStats.RES_STAMINA:
-						need += cost.need(rc)
-					else:
-						rest.append(cost)
-				if unpaid(rest, rc) == null and need > owner.resources.current(BattleStats.RES_STAMINA):
-					owner.gear_pending[callee] = {"need": need, "source": driver.source_uid(),
-						"factor": factor, "parent": driver.fire_seq, "root": driver.root}
+		if owner.role != null and not linked:
+			owner.role.call_refused(driver, rc, all_costs, short)     # 478
 		rec["reason"] = "cost"
 		rec["cost"] = short.trace_info(rc)
 		rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
@@ -562,6 +393,13 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	if tracked:
 		owner.role.after_effects(rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
 	return true
+
+
+## 一次调用的记录，先按没成写。P04-5 返修（A8）：附魔类不发自己的出手事件（fire_seq 为 -1），父事件记触发它的那一条（宿主那一下），父链才接得上
+static func _call_rec(driver: RuleContext, callee: int) -> Dictionary:
+	var ctx := driver.battle
+	return {"at": ctx.now, "side": driver.owner.side, "driver": driver.source_uid(), "callee": callee,
+		"parent": driver.fire_seq if driver.fire_seq >= 0 else driver.parent, "root": driver.root, "kind": String(driver.kind), "ok": false, "seed": ctx.seed_value()}
 
 
 ## 规则状态里整数项的变化（充能 +1、次数 +1、充能清零 −3…）；没变的不写

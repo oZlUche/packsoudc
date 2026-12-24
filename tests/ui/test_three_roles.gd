@@ -226,7 +226,7 @@ static func _check_pool(t: TestCase, r: RunState, lv: LevelModule) -> void:
 			lv.taken["card_mechanist_shift"] = 1
 		t.check(lv.eligible(cid), "满足条件可选 %s" % cid)
 		lv.taken[String(cid)] = maxi(1, int(row.max))
-		if cid in LevelModule.EXPANSIONS:
+		if cid in MechanistCase.EXPANSIONS:
 			t.check(lv.eligible(cid), "尚有空间允许复选 %s" % cid)
 		else:
 			t.check(not lv.eligible(cid), "满级退出 %s" % cid)

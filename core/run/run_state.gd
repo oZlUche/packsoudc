@@ -1380,7 +1380,7 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 		SkillHundredPerk.graft(self, spec)     # SKILL-HUNDRED-01【百器成招】：包里的东西轮流出招
 	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
-	preload("res://core/run/role_rules.gd").before_battle(self, spec)
+	RoleRun.of(self).compile(self, spec)     # 478
 	if not preview:
 		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）

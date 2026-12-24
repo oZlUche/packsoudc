@@ -6,7 +6,6 @@ extends RefCounted
 const H := preload("res://tests/battle/test_effect_system.gd")
 const P := preload("res://tests/battle/test_damage_pipeline.gd")
 const G := preload("res://core/run/faith/p07_marcus_guard.gd")
-const RoleRules := preload("res://core/run/role_rules.gd")
 const ONE := 10_000
 
 
@@ -290,12 +289,12 @@ static func run_role_rules(t: TestCase) -> void:
 	var run := _run_with({"card_marcus_discipline": 1, "card_marcus_line": 1})
 	run.board = g
 	var spec := BattleCompiler.compile_board(g)
-	RoleRules.before_battle(run, spec)
+	RoleRun.of(run).compile(run, spec)
 	t.eq([MarcusBattle.heads_of(spec).has(a), MarcusBattle.of(spec).line], [true, true], "马库斯：守纪阵首、守住阵线都接上")
 	var other := _run_with({"card_marcus_discipline": 1, "card_marcus_line": 1}, &"brutus")
 	other.board = g
 	var spec2 := BattleCompiler.compile_board(g)
-	RoleRules.before_battle(other, spec2)
+	RoleRun.of(other).compile(other, spec2)
 	t.eq([MarcusBattle.heads_of(spec2).is_empty(), spec2.role is MarcusBattle], [true, false], "布鲁图斯：不接")
 	var enemy := BattleCompiler.compile_board(g)
 	var rt := CombatantRuntime.from_spec(enemy, 1)
@@ -336,7 +335,7 @@ static func run_save(t: TestCase) -> void:
 	var got: Array = []
 	for r in [run, run2]:
 		var spec := BattleCompiler.compile_board(g)
-		RoleRules.before_battle(r, spec)
+		RoleRun.of(r).compile(r, spec)
 		spec.block_rule = P07MarcusGuardRun.rule_for(P07MarcusGuardRun.shields_of(spec), MarcusBattle.heads_of(spec))
 		var rt := CombatantRuntime.from_spec(spec, 0)
 		got.append([rt.stat(BattleStats.BLOCK), MarcusBattle.of(rt).stored])

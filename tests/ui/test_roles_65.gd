@@ -72,7 +72,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		var card := StringName("card_%s_%s" % [id, key])
 		t.eq(lv.count_of(card), 1, "续玩保留 %s" % card)
 		if gear:
-			t.eq(spec.gear_cards.get(key), 1, "出战带入 %s" % card)
+			t.eq(MechanistBattle.of(spec).cards.get(key), 1, "出战带入 %s" % card)
 			t.check(not lv.eligible(card), "质变不可重复")
 	if id == &"marcus":
 		t.eq(MarcusBattle.of(spec).hold, 1, "坚守传入")

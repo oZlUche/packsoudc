@@ -76,7 +76,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"mechanist":
 		var spec := copy.compile_player()
 		for key in keys:
-			t.eq(spec.gear_cards.get(key, 0), 1, "层数进入驱动 %s" % key)
+			t.eq(MechanistBattle.of(spec).cards.get(key, 0), 1, "层数进入驱动 %s" % key)
 	else:
 		_sequence(t, copy, game)
 	copy.dispose()

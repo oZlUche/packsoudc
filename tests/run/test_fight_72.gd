@@ -60,7 +60,7 @@ static func run_card(t: TestCase) -> void:
 	var pb := b.find_buff(PoisonDef.id)
 	t.eq(pb != null, true, 'poison buff exists')
 	t.eq(pb.stacks, 1, 'poison 1 whole stack after first accumulation')
-	var state: Dictionary = a.gear_material_state
+	var state: Dictionary = MechanistBattle.of(a).material
 	_assert_close(t, float(state['poison:2001']), 0.26, 'poison remainder 0.26')
 
 	ok = GearEffect.fire(ctx, a, 2001, 'poison', 0.63)
@@ -80,7 +80,7 @@ static func run_card(t: TestCase) -> void:
 	pb = b.find_buff(PoisonDef.id)
 	t.eq(pb != null, true, 'poison buff appears after reaching whole stack')
 	t.eq(pb.stacks, 1, 'boundary poison one stack')
-	state = a.gear_material_state
+	state = MechanistBattle.of(a).material
 	_assert_close(t, float(state['poison:2101']), 0.6, 'boundary poison remainder')
 
 	data = _make_ctx(100, 100)
@@ -143,12 +143,6 @@ static func _make_spec(max_hp: int, immune_buffs: Array = []) -> CombatantSpec:
 	spec.baseline.set_base(BattleStats.REGEN_HP, 0)
 	spec.items = []
 	spec.loads = {}
-	spec.gear_cards = {}
-	spec.gear_drives = {}
-	spec.gear_period = {}
-	spec.gear_bonus = {}
-	spec.gear_preload = false
-	spec.gear_discount = 0
 	spec.axes = {}
 	spec.set_rules = []
 	spec.immune_buffs.assign(immune_buffs)
@@ -176,10 +170,10 @@ static func run_boundaries(t: TestCase) -> void:
 	var ok: bool = GearEffect.fire(ctx, a, 9, "poison", 0.63)
 	t.eq(ok, false, "免疫下整层施毒被拦截")
 	t.eq(b.stacks_of(&"poison"), 0, "免疫下不产生毒层")
-	_assert_close(t, float(a.gear_material_state['poison:9']), 0.26, "免疫只保留未满小数")
+	_assert_close(t, float(MechanistBattle.of(a).material['poison:9']), 0.26, "免疫只保留未满小数")
 	ok = GearEffect.fire(ctx, a, 9, "poison", 0.63)
 	t.eq(ok, false, "免疫再次拦截整层")
-	_assert_close(t, float(a.gear_material_state['poison:9']), 0.52, "免疫不积攒整层只推进小数")
+	_assert_close(t, float(MechanistBattle.of(a).material['poison:9']), 0.52, "免疫不积攒整层只推进小数")
 
 	data = _make_ctx(100, 100)
 	ctx = data[0]

@@ -2983,7 +2983,7 @@ func _refresh_role_actions() -> void:
 		if _has_guide() and not _run.travel.is_holding():
 			_role_button(UiText.t("role.route"), _route_menu, _guide_tip).disabled = _guide_rows.is_empty()
 	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
-		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
+		_role_button(UiText.t("role.train"), func() -> void: _note(MechanistRun.train_hint(_run)), MechanistRun.train_hint(_run))
 	elif _run.character_id == &"scavenger":
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
 	elif _run.character_id == &"collector":

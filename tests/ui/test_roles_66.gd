@@ -74,8 +74,8 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	match id:
 		&"mechanist":
 			var spec := copy.compile_player()
-			t.eq(spec.gear_cards.escape, 1, "擒纵传入")
-			t.eq(spec.gear_cards.shift, 1, "前置保留")
+			t.eq(MechanistBattle.of(spec).cards.escape, 1, "擒纵传入")
+			t.eq(MechanistBattle.of(spec).cards.shift, 1, "前置保留")
 		&"astrologer":
 			_route(t, copy)
 		&"brutus":

@@ -52,6 +52,16 @@ func first_wait(_rc: RuleContext, wait: int) -> int:
 	return wait
 
 
+## 冷却型的规则这一轮的基础时长 [param wait]（定点秒，急速还没算）：返回改过的
+func period(_rc: RuleContext, wait: int) -> int:
+	return wait
+
+
+## 出手了，下一轮要等 [param _wait]（寒冷也算完了）
+func recharging(_rc: RuleContext, _wait: int) -> void:
+	pass
+
+
 ## 自发的规则要排进时间轮了，时刻也可以在这里改：返回 规则 → 顶替的先后号，同一刻谁先出手按它排（空 = 照原来）
 func line_up(_ctx: BattleContext, _me: CombatantRuntime) -> Dictionary:
 	return {}
@@ -69,6 +79,11 @@ func next_due(_ctx: BattleContext, _me: CombatantRuntime) -> int:
 
 func resolve_due(_ctx: BattleContext, _me: CombatantRuntime) -> void:
 	pass
+
+
+## 同一刻里每弹出一条自发规则之前都问一次：做了事返回 true
+func interject(_ctx: BattleContext, _me: CombatantRuntime) -> bool:
+	return false
 
 
 ## 要回这么多生命：返回改过的量
@@ -117,6 +132,16 @@ func after_effects(_rc: RuleContext, _stamina: int) -> void:
 
 ## 这一下的效果全放完了（再响一次的也算完）
 func launched(_rc: RuleContext) -> void:
+	pass
+
+
+## 被带动的那一下打 [param hit] 点（定点，倍数已经乘了）：返回改过的
+func call_damage(_rc: RuleContext, hit: float) -> float:
+	return hit
+
+
+## 角色自己发起的带动没成：[param _short] 这一笔付不起；[param _rc] 是被带动的那一下，[param _costs] 是它全部的消耗
+func call_refused(_driver: RuleContext, _rc: RuleContext, _costs: Array, _short: Cost) -> void:
 	pass
 
 

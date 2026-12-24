@@ -43,15 +43,6 @@ var role: RoleBattle = null
 var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
 var first_cost_pct := 0
-var gear_material_state: Dictionary = {}
-var gear_cards := {}
-var gear_used := {}
-var gear_pending := {}  # 从动件 UID → 原驱动快照，不持有战场引用
-var gear_drives: Dictionary = {}
-var gear_period: Dictionary = {}
-var gear_bonus: Dictionary = {}
-var gear_preload := false
-var gear_discount := 0
 var breakers: Dictionary = {}     # UNIQUE-01（[member CombatantSpec.breakers]）
 var shuttle: Dictionary = {}     # BAG-PACK-03（[member CombatantSpec.shuttle]）
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
@@ -141,12 +132,6 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.amps = spec.amps.duplicate()
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
 	rt.first_cost_pct = spec.first_cost_pct
-	rt.gear_cards = spec.gear_cards
-	rt.gear_drives = spec.gear_drives
-	rt.gear_period = spec.gear_period
-	rt.gear_bonus = spec.gear_bonus
-	rt.gear_preload = spec.gear_preload
-	rt.gear_discount = spec.gear_discount
 	rt.breakers = spec.breakers.duplicate(true)
 	rt.shuttle = spec.shuttle.duplicate()
 
