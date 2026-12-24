@@ -115,6 +115,7 @@
   "node_rules": "standard",
   "spot_share": 0.2,
   "hands_share": 0.2,
+  "line_share": 0.15,
   "old_event_share": 0.35,
   "later_share": 0.3,
   "chapter_events": {

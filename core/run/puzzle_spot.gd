@@ -11,6 +11,10 @@ const SHELF := "shelf"
 const WELL := "dry_well"
 const DEN := "den"
 const KINDS: Array[String] = [SHELF, WELL, DEN]
+## LINE-01 流水线：同一套打开、收起和站着再开，投放另算（[method LineTable.place]），规则在 [LineBoard]
+const LINE := "line"
+## 试用台里能挑的
+const ALL: Array[String] = [SHELF, WELL, DEN, LINE]
 
 ## 架子：露几件、拿几件、其中几件最普通的材料
 const SHELF_SHOWN := 6
@@ -26,6 +30,8 @@ const WAKE: Array[float] = [0.0, 0.20, 0.45, 0.75]
 ## 动手：拿第几件 / 往下放一层
 const TAKE := &"take"
 const LOWER := &"lower"
+## 流水线：拉一次杆
+const PULL := &"pull"
 ## 收获照「搜完」交出去时的理由（[signal NodeEvents.search_closed]）：东西都看见过了，直接落地
 const REASON := &"spot"
 
@@ -128,6 +134,8 @@ static func can_act(node: MapNode, act: StringName, arg: int, extra: int) -> boo
 				and not taken(node).has(arg) and takes_left(node, extra) > 0
 		WELL:
 			return act == LOWER and layer(node) < LAYERS
+		LINE:
+			return act == PULL
 	return false
 #endregion
 

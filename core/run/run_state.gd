@@ -165,6 +165,8 @@ var hourglass_station_invalid_save := false
 var station_destination := false
 ## 本局实战记录，局终去重后才写入图鉴。
 var core_encounter: Dictionary = {}
+## LINE-01：这一局回炉看出来的词条线索（[AffixClues]），结算时并进营地
+var affix_clues: Array[String] = []
 var core_reward := {}
 var core_reward_box: GridInventory
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
@@ -3229,6 +3231,8 @@ func to_dict() -> Dictionary:
 		out.core_reward.pending = pending_loot != null and pending_loot == core_reward_box
 	if not core_encounter.is_empty():
 		out["core_encounter"] = core_encounter.duplicate()
+	if not affix_clues.is_empty():
+		out["affix_clues"] = affix_clues.duplicate()
 	if p06_parcel:
 		out["p06_parcel"] = true     # P06-3 r2
 	P06ParcelTrip.to_save(self, out)     # P06-4 r2
@@ -3367,6 +3371,8 @@ static func from_dict(
 	var record := CoreEncounter.clean(d.get("core_encounter"))
 	if not record.is_empty() and p_chapter != null and record.chapter == String(p_chapter.id):
 		s.core_encounter = record
+	for clue in d.get("affix_clues", []):
+		s.affix_clues.append(String(clue))
 	if d.has("hourglass_station"):
 		var hourglass_station_raw: Variant = d.get("hourglass_station")
 		if hourglass_station_raw is Array and (hourglass_station_raw as Array).size() == 3:

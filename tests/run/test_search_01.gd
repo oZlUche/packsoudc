@@ -82,6 +82,9 @@ static func run_place(t: TestCase) -> void:
 		var chapter := f.chapter_of(id)
 		t.check(absf(chapter.spot_share - 0.2) <= 0.001, "%s：两成" % id)
 		f.meta.grant_unlock(StringName("main:%s" % id))
+		if chapter.line_share > 0.0:     # LINE-01 另抽一回，这里只比搜索点小棋盘
+			chapter = chapter.duplicate() as ChapterDef
+			chapter.line_share = 0.0
 		var plain := chapter.duplicate() as ChapterDef
 		plain.spot_share = 0.0
 		for s in range(1, 7):

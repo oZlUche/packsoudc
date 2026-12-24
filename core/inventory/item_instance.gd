@@ -449,6 +449,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	if inst.state.has(FungusBag.KEY):     # GARDENER-04：菌袋长出来的格子
 		FungusBag.restore(inst)
+	LineMarks.normalize(inst)     # LINE-01
 	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
 	LivingBand.restore(inst)     # MAP06-E：长开的活根环
 	BoardVow.restore(inst)     # RULE-RUN-01：哪只是「那一只包」

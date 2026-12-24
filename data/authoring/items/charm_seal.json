@@ -1,0 +1,21 @@
+{
+  "id": "charm_seal",
+  "display_name": "封字符",
+  "display_names": {
+    "en": "Seal Slip"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "tags": [
+    "charm",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

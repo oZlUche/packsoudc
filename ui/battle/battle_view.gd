@@ -856,6 +856,13 @@ func _apply(e: BattleEvent) -> void:
 						Instruments.HURRY:
 							_overlays[rung].hurry_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
 				return
+			if String(e.payload.get("effect", "")) == Charms.EFFECT:     # CHARM-01：贴上的那件亮一下；静字符的那件冷却往后挪
+				if e.side >= 0 and e.side < _overlays.size():
+					if not _suppress_popups:
+						_overlays[e.side].flash(e.get_int(&"uid"), StatMath.to_float(e.time), STAR_FLASH)
+					if e.get_int(&"fp") > 0:
+						_overlays[e.side].delay_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+				return
 			if String(e.payload.get("effect", "")) == FlaskToss.EFFECT:     # FLASK-01：扔中了没用，飘在对手那边
 				var fizzled := FlaskToss.popup(e)
 				if fizzled != "" and not _suppress_popups and e.side >= 0 and 1 - e.side < _panels.size():

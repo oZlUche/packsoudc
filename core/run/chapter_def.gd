@@ -124,6 +124,9 @@ const SHARED := &"shared"
 ## EVENT-MORE-03：这张老图自己的那则事件这一局露不露面的机会（[OldMapEvents]）；0 = 不出
 @export var old_event_share: float = 0.0
 
+## LINE-01：普通搜索点里换成流水线的份额（[LineTable]），一局至多一处；0 = 不换
+@export var line_share: float = 0.0
+
 ## LATER-01：这一局有一则普通事件换成撤离时才知道结果的那三则之一的机会（[LaterEvents]）；0 = 不换
 @export var later_share: float = 0.0
 

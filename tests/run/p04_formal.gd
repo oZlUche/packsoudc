@@ -42,7 +42,8 @@ static func hold_later(items: ItemDatabase) -> void:
 
 
 ## 后来才加进这一章的事件：固定种子的路线用这份章节，路上抽到的事件和以前一样（作用同 [constant LATER]）
-const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor"]
+const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor",
+	&"charm_haste", &"charm_double", &"charm_silence", &"charm_borrow", &"charm_guard", &"charm_seal", &"charm_blank"]
 
 
 static func route_chapter(chapter: ChapterDef) -> ChapterDef:
@@ -53,6 +54,7 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 			(by_type[type] as Dictionary).erase(id)
 	copy.chapter_events = by_type
 	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
+	copy.line_share = 0.0     # LINE-01
 	copy.hands_share = 0.0     # HANDS-01：同上，要动手摆的四则
 	copy.old_event_share = 0.0     # EVENT-MORE-03
 	copy.later_share = 0.0     # LATER-01：同上
@@ -94,6 +96,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	for i in flow.chapters.size():     # SEARCH-01：同 [method route_chapter]，三种搜索点不进固定路线
 		var plain := flow.chapters[i].duplicate() as ChapterDef
 		plain.spot_share = 0.0
+		plain.line_share = 0.0
 		plain.hands_share = 0.0
 		plain.old_event_share = 0.0     # EVENT-MORE-03
 		plain.later_share = 0.0

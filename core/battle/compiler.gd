@@ -108,6 +108,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	BuildLayers.apply_solo_bags(board, fighters, stats)
 	OddBags.apply(board, fighters, stats)     # BAG-PACK-04：分水袋、套娃袋
 	HandleShape.apply(board, fighters, stats)     # TECH-NEW-01：折短、加长
+	LineMarks.apply(board, fighters, stats)     # LINE-01：冲过孔的
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---
 	for uid in fighters:
@@ -265,6 +266,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
 	BoardStack.compile_into(spec, board)     # STACK-01：被压着的按露出来的面积折减，放在加成都算完之后
+	if board != null and not inp.wild:
+		Charms.compile_into(spec, board)     # CHARM-01
 
 	# --- 8. 整单位 ---
 	for mod in inp.baseline_mods:     # 基线修饰（食物护甲、`stat_mod(baseline)`）

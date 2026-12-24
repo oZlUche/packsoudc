@@ -85,7 +85,9 @@ static func run_no_random_source(t: TestCase) -> void:
 
 ## 只从对应敌人来的：PET-01 四种野兽各掉自己的幼崽、HOUR-ENEMY-01 上弦人偶的弦臂、MAP03-B 山径三种敌人、MAP04 矿井首领与事件（只许这几处点名；菌盖另有食堂的味道表）
 static func _own_drops() -> Array[String]:
-	return ["res://data/authoring/events/event_later_sealed_box.json: sealed_box",     # LATER-01：封好的盒子只从那一则事件来
+	return ["res://data/authoring/reward_pools/paper_charms.json: charm_haste", "res://data/authoring/reward_pools/paper_charms.json: charm_double", "res://data/authoring/reward_pools/paper_charms.json: charm_silence", "res://data/authoring/reward_pools/paper_charms.json: charm_borrow", "res://data/authoring/reward_pools/paper_charms.json: charm_guard", "res://data/authoring/reward_pools/paper_charms.json: charm_blank", "res://data/authoring/reward_pools/ridge_offerings.json: charm_guard",     # CHARM-01 祭坛、神龛
+		"res://data/authoring/enemies/shieldbearer.json: charm_guard",     # 盾兵的一套配装也叫这个编号，不是纸符
+		"res://data/authoring/events/event_later_sealed_box.json: sealed_box",     # LATER-01：封好的盒子只从那一则事件来
 		"res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
 		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
 		"res://data/authoring/enemies/winding_doll.json: winding_arm",
@@ -235,6 +237,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["root_knot", "wild_honey", "heartwood", "pruning_knife", "living_band"])
 	# EXTRACT-01：信号烟只在商店另掷一次、铁匠铺打
 	out.append("signal_smoke")
+	out.append_array(["charm_haste", "charm_double", "charm_silence", "charm_borrow", "charm_guard", "charm_seal", "charm_blank"])     # CHARM-01：搜索点、商店、祭坛另掷
 	out.append_array(["foreman_pick", "foreman_lamp"])     # MINE-BOSS-03
 	out.append_array(["ring_axe", "bark_hands", "ringed_stump"])     # WOOD-BOSS-03
 	out.append_array(["choir_voices", "drowned_note"])     # HULK-BOSS-03

@@ -8,11 +8,13 @@ const NAMES := {
 	PuzzleSpot.SHELF: {"zh": "倒了的架子", "en": "Toppled Shelf"},
 	PuzzleSpot.WELL: {"zh": "枯井", "en": "Dry Well"},
 	PuzzleSpot.DEN: {"zh": "睡着的兽窝", "en": "Sleeping Den"},
+	PuzzleSpot.LINE: {"zh": "没停下来的流水线", "en": "The Line That Never Stopped"},     # 自己一屏（[LineScreen]），这里只有名字和说明
 }
 const HINTS := {
 	PuzzleSpot.SHELF: {"zh": "看影子挑东西。每拿一件：倒计时 −1", "en": "Pick by silhouette. Each item: Countdown −1"},
 	PuzzleSpot.WELL: {"zh": "一共四层，越深越好，绳子也越容易断。每放一层：倒计时 −1", "en": "Four layers. Deeper is better, but the rope is likelier to snap. Each layer: Countdown −1"},
 	PuzzleSpot.DEN: {"zh": "东西都看得见，野兽睡在上面。每拿一件：倒计时 −1", "en": "Everything is in plain sight, with a beast asleep on it. Each item: Countdown −1"},
+	PuzzleSpot.LINE: {"zh": "铺一条路，让东西经过机器，出来就变了样。最多用三次，每次：倒计时 −2", "en": "Lay a path through the machines and your item comes out changed. Up to 3 uses. Each use: Countdown −2"},
 }
 const T := {
 	"left": {"zh": "还能拿 %d 件", "en": "%d more to take"},

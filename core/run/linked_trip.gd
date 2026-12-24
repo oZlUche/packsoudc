@@ -28,7 +28,7 @@ const TRIP: Array[String] = ["version", "run_id", "departed", "character", "reso
 	"lore", "buffs", "battle_scale", "mod07", "mod08", "mod09", "mod09_ledger", "mod175_order", "gallery", "pawn", "gardener", "escape_bag",
 	"temp_issued", "earth_events", "earth_trial", "marcus_guard", "earth_tools", "earth_pref", "earth_avoid", "hunt_run", "sun_run",
 	"brute_delay_run", "nature_graft_run", "skill_yield_run", "battle_receipt", "build_sample", "ballast_spent", "guests", "rep_moves", "ways_out",
-	"p06_parcel", "loot_commits", "found_ids", "found_marks", "item_story", "faithless_run", "star_core", "p06_bags", "odd_shops", "fair", "later", "unopened"]
+	"p06_parcel", "loot_commits", "found_ids", "found_marks", "item_story", "faithless_run", "star_core", "p06_bags", "odd_shops", "fair", "later", "unopened", "affix_clues"]
 ## 这张图的：用新图开局时的
 const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "intel_seen", "intel_at", "hunters", "erosion", "phase", "end_reason",
 	"map", "travel", "storage", "rng", "events", "pending_loot", "boss_cleared", "searched_nodes", "module_switches", "module_manifest",
