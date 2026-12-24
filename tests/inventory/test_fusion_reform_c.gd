@@ -145,6 +145,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append("wardens_satchel")
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# DISH-01 六道地方菜：只能自己合
+	out.append_array(["ash_yam", "spring_toffee", "cliff_wing", "lamp_soup", "ferry_eel", "berry_mead"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	# 缠根林海首领身上的

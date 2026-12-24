@@ -1,0 +1,18 @@
+{
+  "id": "lamp_soup",
+  "display_name": "菌灯汤",
+  "display_names": {
+    "en": "Lampcap Soup"
+  },
+  "inputs": [
+    "glowcap",
+    "wild_scallion"
+  ],
+  "output": "lamp_soup",
+  "adjacent": true,
+  "learned_at": "sunken_mine",
+  "note": "把夜光菌盖拖到野葱上。",
+  "notes": {
+    "en": "Drag Glowcap onto Wild Scallion."
+  }
+}
