@@ -72,6 +72,8 @@ var smoke := {}
 ## 这一局有没有这两种离开的办法。开局时由 [GameFlow] 打开
 var ways_out := false
 var _new_departure := false
+## LINK-01：接着走的第二张图（[LinkedTrip]）；空 = 平常的一局
+var link: Dictionary = {}
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
 var run_id: String = ""
@@ -459,6 +461,8 @@ static func start(
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
+	s.link = p_module_inputs.get(LinkedTrip.INPUT, {})     # LINK-01：要在敌人、宝箱定下来之前
+	s.module_inputs.erase(LinkedTrip.INPUT)
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._read_guests(p_module_inputs.get(GUEST_INPUT))
 	s._resolve_rules()
@@ -511,7 +515,7 @@ static func start(
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
 	Weather.light_altar(s)     # WEATHER-02：旧阵回光
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
-	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter))     # 154：宝箱的稀有度与皮肤生成时就定
+	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter), LinkedTrip.ring(s))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
 	# 局外 buff 在开局那一刻定下来：体力上限、开局钱按它们改（一局里的规则见 buff_context）
 	s.buff_defs = p_buff_defs
@@ -2305,9 +2309,9 @@ func look_around() -> void:
 
 ## 320 A1：这一局普通敌人的生命倍率（有档案的章不吃）
 func enemy_hp_mult() -> float:
-	if difficulty == null or (chapter != null and chapter.profile != &""):
+	if chapter != null and chapter.profile != &"":
 		return 1.0
-	return difficulty.enemy_hp_mult()
+	return (difficulty.enemy_hp_mult() if difficulty != null else 1.0) * LinkedTrip.hp_mult(self)
 
 
 ## 454：这一局敌人的耐力倍率（有档案的章不吃）
@@ -2418,6 +2422,8 @@ func _wire_events() -> void:
 	events.boss_ticket = chapter.boss_ticket if chapter != null else &""     # 285
 	events.map_drops = chapter.map_drops if chapter != null else {}     # UNIQUE-01
 	events.difficulty_def = difficulty
+	events.link_ring = LinkedTrip.ring(self)     # LINK-01
+	events.link_depth = LinkedTrip.deeper(self)
 	events.enemy_hp_mult = enemy_hp_mult()
 	events.enemy_stamina_mult = enemy_stamina_mult()     # 454
 	events.boss_hp_mult = boss_hp_mult()     # 360 A6
@@ -3035,6 +3041,7 @@ func to_dict() -> Dictionary:
 		out["item_story"] = item_story.duplicate(true)     # ITEM-STORY-01：没有不写键
 	if core_negotiated:
 		out["core_negotiated"] = true     # ROLE-MERCHANT-01
+	LinkedTrip.to_save(self, out)
 	if not faithless_run.is_empty():
 		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
 	if star_core.borrowed_uid > 0 or not star_core.learned.is_empty():
@@ -3138,6 +3145,7 @@ static func from_dict(
 		return null
 	var s := RunState.new()
 	s.run_seed = int(d.get("seed", 0))
+	s.link = LinkedTrip.read(d.get("link"))     # LINK-01：敌人生命、掉落深度都看它，先读
 	s.run_id = String(d.get("run_id", ""))
 	if s.run_id == "":
 		s.run_id = ExperimentManifest.new_id("run")     # 老存档没有：读档这一刻起有，之前的记录照旧没有
@@ -3534,6 +3542,7 @@ static func from_dict(
 	if d.has("smoke"):
 		s.smoke = SignalSmoke.read(s, d.smoke)
 	s.ways_out = d.get("ways_out") is bool and d.ways_out
+	LinkedTrip.resume(s)
 	s.events.smoke_shop = s.ways_out
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s

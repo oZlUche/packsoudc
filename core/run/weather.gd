@@ -78,7 +78,13 @@ static func after_run(meta: MetaState, run: RunState, visited: int, open: Array[
 	for c in open:
 		# 别的图天候不变；还没定过的（刚开放的、旧存档的）趁这时定第一次
 		if applies(c) and (c.id == run.chapter.id or not meta.weather.has(String(c.id))):
-			meta.weather[String(c.id)] = String(roll(c.id, run.run_seed, run.run_id, run.weather if c.id == run.chapter.id else &"", has_herds(enemies.pool(c.enemy_pool) if enemies != null else null, enemies)))
+			_turn(meta, c, run.run_seed, run.run_id, run.weather if c.id == run.chapter.id else &"", enemies)
+		elif LinkedTrip.second(run) and String(c.id) == String(run.link["first"]["chapter"]):     # LINK-01：走过的两张图都换天候，在最后回营时
+			_turn(meta, c, int(run.link["first"]["seed"]), run.run_id, StringName(String(run.link["first"]["weather"])), enemies)
+
+
+static func _turn(meta: MetaState, c: ChapterDef, run_seed: int, run_id: String, last: StringName, enemies: EnemyDatabase) -> void:
+	meta.weather[String(c.id)] = String(roll(c.id, run_seed, run_id, last, has_herds(enemies.pool(c.enemy_pool) if enemies != null else null, enemies)))
 
 
 ## 掷一次：一半晴天，另一半等概率。刚过去的那种 [param last] 不接着来，没有野兽的图没有兽群

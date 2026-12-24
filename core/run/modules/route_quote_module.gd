@@ -4,6 +4,7 @@ class_name RouteQuoteModule
 extends RunModule
 
 const ID := &"route_quote"
+const DONE := -2     # LINK-01：第一张图已经进过头一家店
 
 ## 问过了（地图上要标出来）
 signal updated()
@@ -36,14 +37,14 @@ func install(run: RunState) -> void:
 
 
 func _on_shop_opened(at: MapNode, session: ShopSession) -> void:
-	if first < 0 and not paused and at != null and session != null and not session.private:
+	if first == -1 and not paused and at != null and session != null and not session.private:
 		first = at.id
 
 
 ## 现在能不能问：开着的正是头一家店，还没问过，前面还有别的店
 func can_ask() -> bool:
 	var shop := _run.events.current_shop if _run != null and _run.events != null else null
-	return not paused and node < 0 and shop != null and shop.node != null and not shop.private and shop.node.id == first and next_shop() != null
+	return not paused and node == -1 and shop != null and shop.node != null and not shop.private and shop.node.id == first and next_shop() != null
 
 
 ## 最近的一家还没去过的别的店

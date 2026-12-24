@@ -83,6 +83,13 @@ func install(run: RunState) -> void:
 				tracked.append(_track_of(raw))
 
 
+## LINK-01：第一张图并进局外以后，照最新的进度重新带上
+func track(list: Array) -> void:
+	tracked.clear()
+	for raw: Dictionary in list:
+		tracked.append(_track_of(raw))
+
+
 ## 带进来的一份。`maps` = 之前几局已经记过的图（只有「每张图一次」的那一步写，COMM-01）
 static func _track_of(raw: Dictionary) -> Dictionary:
 	var out := {"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "pick": String(raw.get("pick", "")), "done": int(raw.get("done", 0))}
@@ -206,7 +213,7 @@ func _inspect_targets(node: MapNode) -> Array:
 	for pair in waiting(&"inspect_extracts"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/node:%d" % [_run.run_id, node.id]) and _kind_ok(d.stages[s], node):
+		if not _has_row(d.id, s, _key("node:%d" % node.id)) and _kind_ok(d.stages[s], node):
 			out.append(pair)
 	return out
 
@@ -313,7 +320,7 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 			if not _has_row(d.id, s, map_key) and not _maps_before(d.id, s).has(String(_run.chapter.id)):
 				out.append(_add(d, s, map_key, "self", false))
 			continue
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
 	for pair in _den_waiting(node):     # GUILD-01：打下了那头母兽
 		if enemy == String(CommissionTracks.prey(_run).id):
@@ -411,7 +418,7 @@ func _look_around(node: MapNode) -> void:
 		for pair in waiting(&"near_beast"):
 			var d := pair[0] as CommissionDef
 			var key := "near:%d" % node.id
-			if not _has_row(d.id, int(pair[1]), "%s/%s" % [_run.run_id, key]):
+			if not _has_row(d.id, int(pair[1]), _key(key)):
 				_add(d, int(pair[1]), key, "self")
 		if bool(seen["full"]):
 			for pair in waiting(&"watch_beast"):
@@ -499,7 +506,7 @@ func on_visit(node: MapNode) -> Array:
 		var kind := String(d.stages[s].params.get("search_kind", ""))     # 342 B3：材料点（矿点、林地……）
 		if kind != "" and not ResourceNodes.offers(node, kind):     # 456：能搜这一种的资源点就算
 			continue
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
 	out.append_array(_on_visit_kind(node))     # NOTE-01
 	ways()     # NOTE-02：还没指定撤离点的在这时定下来
@@ -577,7 +584,7 @@ func on_fire(node: MapNode) -> Array:
 	for pair in waiting(&"light_fire"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
 	return out
 
@@ -592,7 +599,7 @@ func _on_visit_kind(node: MapNode) -> Array:
 	for pair in waiting(&"visit_kinds"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
 	return out
 
@@ -609,20 +616,16 @@ func on_altar_seen(node: MapNode) -> Array:
 	for pair in waiting(&"altar_visit"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
 	return out
 
 
-## NOTE-01：成功撤离时带出的东西 —— 带着的「带出几种」各按自己的条件记：同一种只记一次（`per` = "item" 时按件记）。
-## 撤离结算前由 [method GameFlow._merge_commissions] 调；没撤离不调（这一步是带回的）
-func on_extract(carried: Array) -> Array:
-	if paused:
-		return []
+## 真到了营地的几件 [param carried]：「带出几种」各记一次。撤离时是带出的全部，接着走（LINK-01）时是先送回去的
+func on_home(carried: Array) -> Array:
 	var out: Array = []
-	if _run == null:
+	if paused or _run == null:
 		return out
-	_bring_proof()     # GUILD-01
 	for pair in waiting(&"carry_kinds"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
@@ -636,8 +639,47 @@ func on_extract(carried: Array) -> Array:
 				var key := "carry:%s" % (("%d:%d" % [inst.uid, n]) if per_item else String(inst.def.id))
 				if progress(d.id, s) >= maxi(1, d.stages[s].count):
 					break
-				if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+				if not _has_row(d.id, s, _key(key)):
 					out.append(_add(d, s, key, "self"))
+	return out
+
+
+## LINK-01：离开第一张图 —— 当场算数的和送回营的先并进局外；要整趟带回去的、「同一局」没凑够的留到最后。
+## 一份委托前面的留着，后面的也留着（并的时候按步走）。返回 {"credit": [...], "hold": [...]}
+func split_leg(sent: Array) -> Dictionary:
+	var out := {"credit": [], "hold": []}
+	if paused:
+		return out
+	var from := rows.size()
+	on_home(sent)
+	var held := {}
+	for i in rows.size():
+		var row := rows[i]
+		var cid := StringName(String(row["id"]))
+		var d := Commissions.def(cid)
+		var at := int(row["stage"])
+		if d == null or at < 0 or at >= d.stages.size():
+			continue
+		var st := d.stages[at]
+		var short := bool(st.params.get("one_run", false)) and progress_here(cid, at) < maxi(1, st.count)
+		if held.has(cid) or short or (st.where == CommissionStage.CARRY and i < from):
+			held[cid] = true
+			out["hold"].append(row.duplicate())
+		else:
+			out["credit"].append(row.duplicate())
+	return out
+
+
+## NOTE-01：成功撤离时带出的东西 —— 带着的「带出几种」各按自己的条件记：同一种只记一次（`per` = "item" 时按件记）。
+## 撤离结算前由 [method GameFlow._merge_commissions] 调；没撤离不调（这一步是带回的）
+func on_extract(carried: Array) -> Array:
+	if paused:
+		return []
+	var out: Array = []
+	if _run == null:
+		return out
+	_bring_proof()     # GUILD-01
+	out.append_array(on_home(carried))
 	out.append_array(on_trip(null, carried))     # JOINT-01
 	out.append_array(_on_leave())     # NOTE-02
 	return out
@@ -655,7 +697,7 @@ func on_trip(altar: MapNode, carried: Array = [], shop: MapNode = null, here: Ma
 		var s := int(pair[1])
 		var parts: Array = d.stages[s].params.get("parts", [])
 		for i in parts.size():
-			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and (_part_done(parts[i], altar) or trip.done(_run, parts[i], d.stages[s].params, shop, here, carried)):
+			if not _has_row(d.id, s, _key("part:%d" % i)) and (_part_done(parts[i], altar) or trip.done(_run, parts[i], d.stages[s].params, shop, here, carried)):
 				out.append(_add(d, s, "part:%d" % i, "self"))
 	return out
 
@@ -734,7 +776,7 @@ func _once(goal: StringName, key: String) -> Array:
 	var out: Array = []
 	for pair in waiting(goal):
 		var d := pair[0] as CommissionDef
-		if not _has_row(d.id, int(pair[1]), "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, int(pair[1]), _key(key)):
 			out.append(_add(d, int(pair[1]), key, "self"))
 	return out
 
@@ -962,7 +1004,7 @@ func on_sold(item: ItemInstance) -> void:
 	for pair in waiting(&"sell_found"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/sold:%d" % [_run.run_id, item.uid]):
+		if not _has_row(d.id, s, _key("sold:%d" % item.uid)):
 			_add(d, s, "sold:%d" % item.uid, "self")
 #endregion
 
@@ -978,7 +1020,7 @@ func on_offer(node: MapNode) -> Array:
 	for pair in waiting(&"altar_offer"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
 	return out
 
@@ -994,7 +1036,7 @@ func on_faith_level(level: int) -> Array:
 	for pair in waiting(&"faith_levels"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+		if not _has_row(d.id, s, _key(key)):
 			out.append(_add(d, s, key, "self"))
 	return out
 
@@ -1009,7 +1051,7 @@ func on_faith_run() -> Array:
 	for pair in waiting(&"faith_runs"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, "run"]):
+		if not _has_row(d.id, s, _key("run")):
 			out.append(_add(d, s, "run", "self"))
 	return out
 
@@ -1028,7 +1070,7 @@ func _talk_targets(node: MapNode) -> Array:
 	for pair in waiting(&"envoy_talk"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, "talk"]):
+		if not _has_row(d.id, s, _key("talk")):
 			out.append(pair)
 	return out
 
@@ -1043,10 +1085,19 @@ func talk(node: MapNode) -> Array:
 	return out
 
 
+## 按点记的几类去重键：接着走的第二张图点号从头排（LINK-01），另起一份；按件、按整趟记的照旧
+const NODE_KEYS: Array[String] = ["node", "battle", "track", "near", "watch", "left", "fire", "altar_seen", "altar"]
+
+
+func _key(key: String) -> String:
+	var again := LinkedTrip.second(_run) and NODE_KEYS.has(key.get_slice(":", 0))
+	return "%s%s/%s" % [_run.run_id, "#2" if again else "", key]
+
+
 ## 去重键带上这一局的 id：uid 每局从 1 重来，别的局的同号不是同一件
 ## （[param here] 假 = 不带：跨几局也只记一次的，COMM-01；[param choice] = 这一步玩家选的，GUILD-01）
 func _add(d: CommissionDef, stage: int, key: String, via: String, here: bool = true, choice: StringName = &"") -> Dictionary:
-	var row := {"id": String(d.id), "stage": stage, "key": "%s/%s" % [_run.run_id, key] if here else key, "via": via}
+	var row := {"id": String(d.id), "stage": stage, "key": _key(key) if here else key, "via": via}
 	if choice != &"":
 		row["choice"] = String(choice)
 	rows.append(row)

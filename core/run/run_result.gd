@@ -112,6 +112,8 @@ var exhibit_delivered: Array = []
 var exhibit_total: int = 0
 var exhibit_auction: int = 0
 var collector_cut: int = 0
+## LINK-01：接着走的一趟，第一张图的账（[method LinkedTrip.record]）；平常的一局空。上面的步数、点数、场数都是两张图合计
+var first: Dictionary = {}
 
 
 ## 结束了的一局才算得出账；没结束返回 null
@@ -182,6 +184,13 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		r.discoveries = maxi(0, state.travel.arrivals.size() - 1)
 		r.exploration = state.travel.exploration
 	r.visited = arrived_count(state)
+	if LinkedTrip.second(state):
+		r.first = state.link["first"]
+		r.steps += int(r.first["steps"])
+		r.distance += int(r.first["distance"])
+		r.discoveries += int(r.first["discoveries"])
+		r.exploration += int(r.first["exploration"])
+		r.visited += int(r.first["visited"])
 	r.battles_won = int(state.tally.get("battles_won", 0))
 	r.battles_lost = int(state.tally.get("battles_lost", 0))
 	r.elite_won = int(state.tally.get("elite_won", 0))
@@ -316,7 +325,7 @@ func compute_score(lit: int = 0, rules: ScoreRules = null) -> int:
 		rules = ScoreRules.load_rules()
 	var loot := 0
 	if rules.loot_counts:     # 319：按本局新得的算（带进带出、买来带出不得分）
-		loot = safe_net + (loot_net if is_extracted() else 0)
+		loot = safe_net + int(first.get("sent_net", 0)) + (loot_net if is_extracted() else 0)
 	var normal := maxi(0, battles_won - elite_won - boss_won)
 	var battle := normal * rules.kill_points("normal") + elite_won * rules.kill_points("elite") + boss_won * rules.kill_points("boss")
 	var explore := visited * rules.explore_points("visited") + searches * rules.explore_points("search") \
@@ -364,6 +373,8 @@ func to_dict() -> Dictionary:
 		"faith": faith_top, "score": score, "score_parts": score_parts.duplicate(),
 		"score_v": ScoreRules.load_rules().version, "insight": insight, "run_id": run_id,     # 319
 	}
+	if not first.is_empty():
+		d["first"] = {"chapter": first["chapter"], "sent": (first["sent"] as Array).size(), "sent_value": first["sent_value"]}     # LINK-01
 	if faith_converted:
 		d["converted"] = true
 	if run_level > 1:

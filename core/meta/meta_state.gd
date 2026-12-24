@@ -206,6 +206,8 @@ var skill_share: Dictionary = {}
 ## 测试报告 12-02 P1：最近一次出发成功的局（[member RunState.run_id]）。出发时先写局内档、再写这个，
 ## 出发时写的局内档（[member RunState.departed]）run_id 对不上就是出发没写完：那一局作废，局外照旧（扣款、拿走的道具都没落盘）
 var departed_run: String = ""
+## LINK-01：哪一局的第一张图已经记过账（接着走那一刻记，读档补记时认它，不重复给）
+var linked_run: String = ""
 ## 新档还没出发过（[method GameFlow.new_meta] 写上）；空 = 老档没有出发记录；只有局内也没有出发标记才能继续
 const NO_RUN := "-"
 ## 319：存档迁移做过的事（版本、退了什么），一版一条，只记不用
@@ -521,7 +523,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		while settled_runs.size() > SETTLED_MAX:
 			settled_runs.remove_at(0)
 	runs += 1
-	battles_won += result.battles_won
+	battles_won += result.battles_won     # 接着走的两张图合在一起
 	if result.boss_cleared:
 		boss_kills += 1
 	Feats.absorb(self, result)     # ACH-01
@@ -629,7 +631,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		board = back3 if back3.item_count() > 0 else null
 	# 269（作者 10-31 定 A）：总分 = （战利 + 战绩 + 探索）× 难度，图鉴新点亮这时才知道 —— 补算一次，撤离 / 战败各加一次；
 	# 「最佳一局」按总分挑（老的 best_run 没记分就按价值比，等新局超过）
-	result.compute_score(int(got["lit"]))
+	result.compute_score(int(got["lit"]) + int(result.first.get("lit", 0)))     # LINK-01：送回营那一刻点亮的也算这一趟的
 	score += result.score
 	got["score"] = result.score
 	# 319：见识按最终总分的阶梯发（达到即领、每档一点；成功失败同一张表）
@@ -733,6 +735,19 @@ func light_codex(def: ItemDef) -> void:
 ## 一件东西要不要留进局外（[method keeps]；225：包架收的包也留）；留的换成局外号段的 uid。返回要不要留
 ## QA-Entrust-Overflow：结算时哪都放不下的实物记进 [member reward_pending]（原身份、数量、附魔都跟着实例走），
 ## 腾出地方后 [method store_pending] 放进仓库一次。返回 true（记下了）
+## LINK-01：接着走之前送回营的几件 —— 点亮图鉴、进仓库（包进包架），放不下的临时加页、再不行进待入库。返回新点亮几件
+func receive_home(list: Array[ItemInstance]) -> int:
+	var got := {"lit": 0}
+	for inst in list:
+		_record_codex(inst, got)
+		if pocket(inst) or not _adopt(inst):
+			continue
+		if not (BagRack.holds(inst.def) and rack.insert(inst)) and not warehouse.try_add(inst, true) and warehouse.rescue(inst) < 0:
+			_park(inst, got)
+	changed.emit()
+	return int(got["lit"])
+
+
 func _park(inst: ItemInstance, got: Dictionary) -> bool:
 	reward_pending.append(inst)
 	got["pending"] = int(got.get("pending", 0)) + 1
@@ -1269,6 +1284,7 @@ func to_dict() -> Dictionary:
 		"skill_share": skill_share.duplicate(),     # P07-L1-12
 		"expedition_bags": expedition_bags.duplicate(true),     # P07-L1-19
 		"departed_run": departed_run,
+		"linked_run": linked_run,
 		"migration_log": migration_log.duplicate(true),
 		"tracked_tech": String(tracked_tech),     # 319 D
 		"tutorial_ledger": tutorial_ledger.duplicate(true),     # 统一教程 B
@@ -1529,6 +1545,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.market_order = StringName(String(d.get("market_order", "")))
 	m.market_refreshes = maxi(0, int(d.get("market_refreshes", 0)))
 	m.departed_run = String(d.get("departed_run", ""))
+	m.linked_run = String(d.get("linked_run", ""))
 	m.old_pack_claimed = d.get("old_pack_claimed", false) is bool and bool(d.get("old_pack_claimed", false))     # P06-2A：只认 true
 	for id in d.get("settled_runs", []):     # 319
 		m.settled_runs.append(String(id))

@@ -71,7 +71,7 @@ func why_not(inst: ItemInstance) -> String:
 		return WHY_BAG
 	if inst.is_pinned() or inst.is_locked_by_player() or (_run.board.has_item(inst.uid) and _run.board.keeps(inst.uid)):
 		return WHY_KEPT
-	if not bool(GridInventory.new(Bunkhouse.CART_SIZE, 0, false).find_first_fit(inst.def, true)["found"]):
+	if not bool(GridInventory.new(bed.size, 0, false).find_first_fit(inst.def, true)["found"]):
 		return WHY_SIZE
 	return ""
 

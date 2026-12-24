@@ -147,7 +147,7 @@ func _when_met(key: String) -> bool:
 
 #region 经验值与等级
 func level() -> int:
-	return rules().level_of(xp)
+	return rules().level_of(LinkedTrip.level_xp(_run, xp))
 
 
 ## 这一级已经攒了几点、升下一级一共要几点；满级 [总, 0]
@@ -156,7 +156,9 @@ func progress() -> Vector2i:
 	var lv := level()
 	if lv >= r.level_cap:
 		return Vector2i(int(xp), 0)
-	return Vector2i(int(xp + 0.0001) - r.total_for(lv), r.cost_at(lv))
+	var into := LinkedTrip.level_xp(_run, xp) - r.total_for(lv)
+	var more := LinkedTrip.XP_MULT if LinkedTrip.second(_run) else 1.0
+	return Vector2i(int(into * more + 0.0001), roundi(r.cost_at(lv) * more))
 
 
 ## 难度系数（这一局的难度档）；377：万神院三档起，奉着神的时候再乘 1 + [member RunState.faith_xp_bonus]（无信者不加）
