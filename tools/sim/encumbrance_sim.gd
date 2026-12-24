@@ -104,6 +104,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	if run.travel.current_id < 0:
 		var entries: Array = run.map.entry_ids
 		f.pick_spawn(entries[rng.randi_range(0, entries.size() - 1)])
+		_begun(f)
 		_settle(f)
 	var visited := {}
 	var steps := 0
@@ -122,6 +123,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	run.item_destroyed.connect(func(_inst: ItemInstance, _why: StringName): destroyed += 1)
 	while not run.is_over() and guard < 400:
 		guard += 1
+		_stepped(f)
 		visited[run.travel.current_id] = true
 		var cap := run.carry_capacity()
 		var ratio := float(run.carry_weight()) / float(cap) if cap > 0 else 0.0
@@ -136,7 +138,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 		@warning_ignore("integer_division")
 		var ext_cost := int(ext["dist"]) * mult * (100 + pct) / 100 + 1 if not ext.is_empty() else 999
 		var target := -1
-		var low := run.vitality != null and run.vitality.current <= 2     # 320 F：体力见底就撤（侵蚀扣体力）
+		var low := run.vitality != null and run.vitality.current <= mini(2, run.vitality.maximum - 2)     # 320 F：体力见底就撤（侵蚀扣体力）
 		if not ext.is_empty() and (want_extract or low or left <= ext_cost + 2 * mult):
 			want_extract = true
 			target = int(ext["id"])
@@ -186,6 +188,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	snap["nodes"] = nodes_by_type
 	snap["hunter"] = _hunter_stats(run)
 	snap["destroyed"] = destroyed
+	_ended(f, run, snap)
 	snap["reason"] = String(f.result.reason) if f.result != null else ""
 	if f.result != null:     # 269：结算的分（absorb 里算过，含图鉴新点亮）
 		snap["outcome"] = String(f.result.outcome)
@@ -193,6 +196,19 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 		snap["score_parts"] = f.result.score_parts
 	FS.cleanup("encsim")
 	return snap
+
+
+## ROLE-EVEN-01：给 role_haul.gd 留的三处：站上出生点、每走一步之前、收场
+func _begun(_f: GameFlow) -> void:
+	pass
+
+
+func _stepped(_f: GameFlow) -> void:
+	pass
+
+
+func _ended(_f: GameFlow, _r: RunState, _snap: Dictionary) -> void:
+	pass
 
 
 ## 320 E：接战次数、连着两步被拦几次、猎手原有移动 / 追击多走的步数
