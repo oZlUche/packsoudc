@@ -2,7 +2,7 @@
 ## 同一批敌人、同一批种子成对比，所以差值比胜率本身稳得多。
 ## godot --headless --path . --script res://tools/sim/food_even.gd -- <late|tight|start> <几名敌人> <输出.json> [只量这几样，逗号隔开 | -] [改法.json]
 ## tight = 后期的装备和生命，耐力一点没长（110、每秒回 8）：耐力紧的时候
-## 要量的写法：道具 id（按吃下去算），或者 属性:量（max_hp:30、max_stamina:120、stamina_pct:10、regen_pct:10、haste:3、regen_hp:3、regen_hp_pct:2）；中间用加号连起来就是一起吃
+## 要量的写法：道具 id（按吃下去算），或者 属性:量（max_hp:30、max_stamina:120、max_armor:20、stamina_pct:10、hp_pct:10、armor_pct:10、regen_pct:10、haste:3、regen_hp:3、regen_hp_pct:2）；中间用加号连起来就是一起吃
 ## 改法 = {道具 id: {"stats": {…}, "axes": {…}}}，整份替换，不写进数据
 extends SceneTree
 
@@ -114,7 +114,9 @@ func _eat(c: TestSupport.Content, input: CompileInput, base: CombatantBaseline, 
 		match key:
 			"stamina_pct": base.base_stats["max_stamina"] = float(base.base_stats["max_stamina"]) * (1.0 + v / 100.0)
 			"regen_pct": base.base_stats["regen_stamina"] = float(base.base_stats["regen_stamina"]) * (1.0 + v / 100.0)
-			"max_hp", "max_stamina", "regen_stamina": base.base_stats[key] = float(base.base_stats.get(key, 0.0)) + v
+			"hp_pct": base.base_stats["max_hp"] = float(base.base_stats["max_hp"]) * (1.0 + v / 100.0)
+			"armor_pct": input.mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.MULT, v))
+			"max_hp", "max_stamina", "regen_stamina", "max_armor": base.base_stats[key] = float(base.base_stats.get(key, 0.0)) + v
 			_: input.shift_axis(StringName(key), int(v))
 		return
 	var def := c.items.get_def(StringName(part))
