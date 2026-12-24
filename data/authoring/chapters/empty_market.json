@@ -8,6 +8,16 @@
     "mode": "PRESET",
     "preset_path": "res://data/maps/empty_market.json"
   },
+  "enemy_pool": "standard_ruins",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "node_rules": "standard",
+  "economy_rules": "standard",
+  "order": 50,
+  "requires_unlock": "prologue2_done",
+  "auto_spawn": true,
+  "intro_event": "lantern_street",
+  "opening_qual_pick": false,
   "side_area": {
     "requires_core": "frozen_ford"
   },
@@ -23,17 +33,7 @@
       5
     ]
   },
-  "enemy_pool": "standard_ruins",
-  "drop_rule": "standard",
-  "carry_rule": "standard",
-  "node_rules": "standard",
-  "economy_rules": "standard",
-  "order": 50,
-  "requires_unlock": "prologue2_done",
-  "auto_spawn": true,
-  "closing_extract": false,
-  "opening_qual_pick": false,
   "step_limit": 10,
-  "map_skin": "imperial_camp",
-  "intro_event": "lantern_street"
+  "closing_extract": false,
+  "map_skin": "imperial_camp"
 }
