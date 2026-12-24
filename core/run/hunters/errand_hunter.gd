@@ -146,7 +146,7 @@ static func _sheep_waits(run: RunState, node_id: int) -> bool:
 
 
 ## 停在 [param node_id] 的那一位，悬浮窗里多说一句
-static func tip(run: RunState, h: Hunter) -> String:
+static func tip(h: Hunter) -> String:
 	if h.local == SHEPHERD:
 		return UiText.t("errand.squeeze") % SQUEEZE
 	var names: Array[String] = []

@@ -2898,7 +2898,7 @@ func _hunter_tip(id: int) -> String:
 			lines.append("[color=#8a8a8a]chase %d / %d · %d%%[/color]" % [h.chased, h.moved, h.chase])
 	var other := ErrandHunter.of(_run)
 	if other != null and other.node_id == id:
-		lines.append("%s%s%s" % [ErrandHunter.title(_run, other), UiText.t("tip.colon"), ErrandHunter.tip(_run, other)])
+		lines.append("%s%s%s" % [ErrandHunter.title(_run, other), UiText.t("tip.colon"), ErrandHunter.tip(other)])
 	return "\n".join(lines)
 
 

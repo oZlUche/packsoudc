@@ -80,17 +80,17 @@ static func run_share(t: TestCase) -> void:
 	var many := 0
 	var changed: Array = []
 	for run_seed in range(1, SEEDS + 1):
-		var s := _start(run_seed)
-		var there := s.hunters.hunters.filter(func(h: Hunter) -> bool: return h.is_errand())
+		var state := _start(run_seed)
+		var there := state.hunters.hunters.filter(func(h: Hunter) -> bool: return h.is_errand())
 		many = maxi(many, there.size())
 		if not there.is_empty():
 			got[there[0].local] = int(got.get(there[0].local, 0)) + 1
 		elif run_seed <= 40:
 			var plain := _start(run_seed, &"free_mode", true)
-			if JSON.stringify(plain.hunters.to_dict()) != JSON.stringify(s.hunters.to_dict()):
+			if JSON.stringify(plain.hunters.to_dict()) != JSON.stringify(state.hunters.to_dict()):
 				changed.append(run_seed)
 			plain.dispose()
-		s.dispose()
+		state.dispose()
 	t.eq([many, changed], [1, []], "一局最多一名；没抽到就不变")
 	for who in ErrandHunter.WHO:
 		t.check(absf(float(got.get(who, 0)) / SEEDS - 1.0 / 12.0) < 0.05, "%s %d / %d" % [who, got.get(who, 0), SEEDS])
@@ -147,16 +147,16 @@ static func run_sheep(t: TestCase) -> void:
 	t.begin("HUNTER-04 · 第四只羊：放在没去过的普通搜索点，走得到、回得来；还给他 60 金，猎手绕着羊群走")
 	var found := 0
 	for run_seed in range(1, 41):
-		var s := _with(ErrandHunter.SHEPHERD, run_seed)
-		_meet(s)
-		var from := s.travel.current_id
-		if _choose(s, "errand.find"):
+		var state := _with(ErrandHunter.SHEPHERD, run_seed)
+		_meet(state)
+		var from := state.travel.current_id
+		if _choose(state, "errand.find"):
 			found += 1
-			var h := _one(s)
-			var at := int(h.errand["sheep"])
-			var steps := s.hunters.metric.steps(from, at) + s.hunters.metric.steps(at, h.node_id)
-			t.check(steps < 1 << 20 and s.map.get_node(at).type == &"search" and not s.map.get_node(at).is_visited() and ErrandHunter.labels(s).has(at), "种子 %d：%d 步来回" % [run_seed, steps])
-		s.dispose()
+			var him := _one(state)
+			var at := int(him.errand["sheep"])
+			var steps := state.hunters.metric.steps(from, at) + state.hunters.metric.steps(at, him.node_id)
+			t.check(steps < 1 << 20 and state.map.get_node(at).type == &"search" and not state.map.get_node(at).is_visited() and ErrandHunter.labels(state).has(at), "种子 %d：%d 步来回" % [run_seed, steps])
+		state.dispose()
 	t.check(found >= 30, "40 局里 %d 局有得找" % found)
 	var s := _with(ErrandHunter.SHEPHERD)
 	var h := _one(s)
@@ -306,17 +306,17 @@ static func run_fights(t: TestCase) -> void:
 	s = _with(ErrandHunter.TENDER)
 	s.player_baseline = CombatantBaseline.with_hp(90000)
 	var h := _one(s)
-	var load: Array = []
+	var on_cart: Array = []
 	for id in [&"round_shield", &"leather_armor", &"bandage"]:
-		load.append(ItemInstance.create(s.items.get_def(id), 0))
-		h.cart.try_add(load[-1])
+		on_cart.append(ItemInstance.create(s.items.get_def(id), 0))
+		h.cart.try_add(on_cart[-1])
 	var content := s.hunters.build_content(h, s.current_node())
 	var worn := EnemyKit.entries_of(content).map(func(e: Variant) -> String: return str(e))
 	t.check(worn.any(func(e: String) -> bool: return e.contains("round_shield")) and worn.any(func(e: String) -> bool: return e.contains("leather_armor")), "%s" % [worn])
 	_meet(s)
 	t.check(_choose(s, "errand.fight"), "打")
 	var got := _names(s.pending_loot.items())
-	t.check(_names(load).all(func(n: String) -> bool: return got.has(n)), "车上的都在：%s" % [got])
+	t.check(_names(on_cart).all(func(n: String) -> bool: return got.has(n)), "车上的都在：%s" % [got])
 	t.eq([h.alive, int(s.tally.get(ErrandHunter.NO_PARCEL, 0)), s.hunters.last_fought], [false, 1, &"grave_tender"], "记下了，说的是他自己的话")
 	s.dispose()
 

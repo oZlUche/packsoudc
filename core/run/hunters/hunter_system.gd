@@ -19,7 +19,9 @@ signal hurried(h: Hunter)
 ## CHEST-01：听见铃响，往那个点去了
 signal heard(h: Hunter)
 ## HUNTER-04：不追人的猎手那儿有事要说一声（文案键）；翻他的板车
+@warning_ignore("unused_signal")     # 由 ErrandHunter 发
 signal told(key: String)
+@warning_ignore("unused_signal")     # 同上
 signal cart_opened()
 ## HUNTER-04：背着的羊把这件往外拱了一格
 signal nudged(inst: ItemInstance)
