@@ -40,11 +40,11 @@ static func run_boards(t: TestCase) -> void:
 			b.laid[at] = way[at]
 		var got := b.roll(LineBoard.Load.new(), null)
 		for kind in b.machines.values():
-			kinds[kind] = true
+			kinds[kind] = int(kinds.get(kind, 0)) + 1
 		t.check(b.machines.size() in [2, 3] and got["ok"] and (got["passed"] as Array).size() >= 2 and b.left(LineBoard.BELT) >= 0 and b.left(LineBoard.TURN) >= 0,
 			"第 %d 块：%s" % [s, got["passed"]])
 		t.eq(LineBoard.from_dict(JSON.parse_string(JSON.stringify(b.to_dict()))).to_dict(), b.to_dict(), "存一遍一样")
-	t.eq(kinds.size(), 6, "六种机器都出")
+	t.check(kinds.size() == 6 and kinds.values().min() >= 10, "六种机器都常见：%s" % kinds)
 
 
 static func run_machines(t: TestCase) -> void:

@@ -21,7 +21,7 @@ const TURN := "turn"
 const DIRS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 ## 每块板子至少有一条路让一件东西经过这么多台
 const MUST_PASS := 2
-const TRIES := 200
+const TRIES := 4000
 ## 压机：矿石变锭，木头变板，草变绳
 const PRESSED := {
 	&"copper_ore": &"copper_ingot", &"iron_ore": &"steel_ingot", &"silver_ore": &"silver_ingot",
@@ -62,14 +62,16 @@ static func build(p_seed: int) -> LineBoard:
 	rng.seed = hash("line_board:%d" % p_seed)
 	var b := LineBoard.new()
 	b.seed_value = p_seed
+	var kinds: Array[String] = [PRESS]     # 只有压机让东西更值钱，每块都有一台
+	var rest := MACHINES.duplicate()
+	rest.erase(PRESS)
+	for k in rng.randi_range(1, 2):
+		kinds.append(rest.pop_at(rng.randi_range(0, rest.size() - 1)))     # 先定有哪几台，再找摆得下的位置：难摆的不会被挤掉
 	for i in TRIES:
 		b.machines.clear()
 		b.entry = rng.randi_range(0, SIZE.y - 1)
 		b.hue = rng.randi_range(0, LineMarks.HUES.size() - 1)
-		var kinds := MACHINES.duplicate()
-		kinds.erase(PRESS)
-		for k in rng.randi_range(2, 3):
-			var kind: String = PRESS if k == 0 else kinds.pop_at(rng.randi_range(0, kinds.size() - 1))     # 只有压机让东西更值钱，每块都有一台
+		for kind in kinds:
 			var at := Vector2i(rng.randi_range(0, SIZE.x - 1), rng.randi_range(0, SIZE.y - 1))
 			while b.machines.has(at):
 				at = Vector2i(rng.randi_range(0, SIZE.x - 1), rng.randi_range(0, SIZE.y - 1))
@@ -80,9 +82,9 @@ static func build(p_seed: int) -> LineBoard:
 	return b
 
 
-## 分拣得有地方分：上下两边都在板子里
+## 分拣得两半都出得去：正对着进口、靠右两列，上下都在板子里（转角一边一块，带子够）
 func sound() -> bool:
-	return machines.keys().all(func(c: Vector2i) -> bool: return machines[c] != SORT or (c.y > 0 and c.y < SIZE.y - 1))
+	return machines.keys().all(func(c: Vector2i) -> bool: return machines[c] != SORT or (c.y == entry and c.x >= SIZE.x - 2 and c.y > 0 and c.y < SIZE.y - 1))
 
 
 ## 一条能让一件东西经过压机、连它至少 [param want] 台的摆法（格子 → 部件）；没有返回空。只读，不动 [member laid]
