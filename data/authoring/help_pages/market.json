@@ -13,6 +13,7 @@
   "related": [
     "warehouse",
     "tech_tree",
-    "shop"
+    "shop",
+    "front_stall"
   ]
 }

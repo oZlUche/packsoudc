@@ -1,0 +1,22 @@
+{
+  "id": "hungry_box",
+  "display_name": "饿匣子",
+  "display_names": {
+    "en": "Hungry Box"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "weight": 5,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "wood"
+}

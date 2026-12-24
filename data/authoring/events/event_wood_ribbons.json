@@ -67,7 +67,7 @@
         {
           "type": "give_item",
           "item": "linen_bolt",
-          "count": 2
+          "count": 4
         },
         {
           "type": "say",

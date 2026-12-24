@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_23ow6"]
+
+[resource]
+script = ExtResource("1_23ow6")
+id = &"fuse_sand_glass_blade"
+inputs = Array[StringName]([&"slow_sand", &"pendulum_blade"])
+output = &"sand_glass_blade"
+adjacent = true

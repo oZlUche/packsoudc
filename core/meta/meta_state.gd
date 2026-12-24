@@ -20,7 +20,8 @@ extends RefCounted
 ## 342 B2：v6 委托声望改五档（旧值折算），老档的铁匠铺、科技、集市一直开着
 ## 342 B3：v7 苗圃；354：v8 万物之尘与「打造过的配方」（[method MetaMigrations._v7_to_v8]）
 ## P01：v10 继承旧地图入口并单独记录核心首胜。
-const SAVE_VERSION := 10
+## 466：v11 进阶阶梯换成契约铜板（ascension_N → pact_open、last_difficulty → last_pact、撤离过的最高点数 pact_best）
+const SAVE_VERSION := 11
 ## 319：记住最近结算过的几局（[member settled_runs]），重复结算不再发东西
 const SETTLED_MAX := 64
 ## 262（作者 14:19）：集市、铁匠铺默认就有 —— 没点科技也是 1 级，科技每点一级铺子再升一级
@@ -104,6 +105,8 @@ var flags: Dictionary = {}
 var letters: Dictionary = {}
 ## FAIR-01：营地大集（[CampFair]）。没来过、没撤离过是空的，不写键
 var fair: Dictionary = {}
+## AGAIN-01：四处各自最近一次怎么做的、做过几次（[SameAgain]）；没做过是空的，不写键
+var same: Dictionary = {}
 ## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
 var puzzles: Dictionary = {}
 ## ENDS-01：出征页【手头的事】上收起了哪几行（[LooseEnds]）；没收起过不写键
@@ -114,6 +117,9 @@ var cargo: Dictionary = {}
 var relics: Dictionary = {}
 ## GATE-01：营地门口的来客（[GateCallers]）；还没正式出征过 = 空、不写存档
 var callers: Dictionary = {}
+## SIGN-01（[RoadSigns]）：图 → 立着的牌子；一对角色 → 营地里那句话说过没有
+var signs: Dictionary = {}
+var sign_talks: Dictionary = {}
 ## TRACE-01：六张主图各修了多少（[MendedPlaces]）
 var mended: Dictionary = {}
 ## FELL-01：每张主图上回倒下的那一次（[FellMark]）；空字典 = 看过了或撤离过
@@ -171,6 +177,8 @@ var rule_marks: Dictionary = {}
 ## TROPHY-01：带回过的大件 id → 几次（[Trophies]）
 var trophies: Dictionary = {}
 var core_clues := {}
+## LINE-01：词条线索，词条编号 → 还有几条（[AffixClues]）
+var affix_clues := {}
 var market_wishes: Dictionary = {}
 var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
@@ -192,6 +200,10 @@ var best_value: int = 0
 var best_run: Dictionary = {}
 ## 264 §2.4：上回出征的角色（开局屏出发时和 last_map / last_scale / last_difficulty 旗标一起写）；没出发过 = 空。出征页「上回出征」木牌读它
 var last_character: StringName = &""
+## 466 契约难度：上回出发时铜板上的选择（`{选项 id: 级数}`，[method Pact.clean] 过的）；开局屏读它摆铜板，出发时写回
+var last_pact: Dictionary = {}
+## 466：撤离过的最高契约点数（没在契约下撤离过 = 0）。告示栏按它定最低难度门槛
+var pact_best: int = 0
 ## 377：万神院里为下一局选的神（空 = 以人为本）；出征时照它定这一局的神（[Pantheon]）
 var pantheon_choice: StringName = &""
 ## 377：这份存档奉过的神（出征时选过的；老档迁移按以前的记录补）。奉过的神在万神院里不论档位都能选
@@ -220,6 +232,8 @@ var pace_off := false
 var tidy_sort: int = 0
 ## RETURN-01：【收拾】每一类上回选的做法（[HomeTidy]，类 → 做法；放仓库不记）
 var home_ways: Dictionary = {}
+## CAMP-TIDY-01：后勤三处各停在哪一页、红点看过几样（[CampPages]）
+var camp_pages: Dictionary = {}
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
@@ -757,6 +771,8 @@ static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
 		row["wagon"] = true     # EXTRACT-01：搭货车走的不补难度解锁
 	if result.core_negotiated:
 		row["negotiated"] = true     # ROLE-MERCHANT-01：谈判过关的这一局不补难度解锁
+	if result.difficulty_points >= 0:
+		row["pact_points"] = result.difficulty_points     # 466
 	return row
 
 
@@ -1316,6 +1332,7 @@ func to_dict() -> Dictionary:
 		"best_value": best_value,
 		"best_run": best_run.duplicate(true),
 		"last_character": String(last_character),
+		"last_pact": last_pact.duplicate(), "pact_best": pact_best,     # 466
 		"last_carry": last_carry.duplicate(true), "last_carry_funds": last_carry_funds,     # 277
 		"tidy_sort": tidy_sort,     # 430
 		"history": history.duplicate(true),
@@ -1378,10 +1395,16 @@ func to_dict() -> Dictionary:
 		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
 	if not fell.is_empty():
 		out["fell"] = fell.duplicate(true)     # FELL-01
+	if not signs.is_empty():
+		out["signs"] = signs.duplicate(true)     # SIGN-01
+	if not sign_talks.is_empty():
+		out["sign_talks"] = sign_talks.duplicate()
 	if not letters.is_empty():
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not fair.is_empty():
 		out["fair"] = fair.duplicate(true)     # FAIR-01：同上
+	if not same.is_empty():
+		out["same"] = same.duplicate(true)     # AGAIN-01：同上
 	if not puzzles.is_empty():
 		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
 	if not cargo.is_empty():
@@ -1392,6 +1415,8 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.duplicate(true)     # RELIC-01
 	if not callers.is_empty():
 		out["callers"] = callers.duplicate(true)     # GATE-01
+	if not camp_pages.is_empty():
+		out["camp_pages"] = camp_pages.duplicate(true)     # CAMP-TIDY-01
 	if not home_ways.is_empty():
 		out["home_ways"] = home_ways.duplicate()     # RETURN-01：都放仓库就不写
 	if not bench_carry.is_empty():
@@ -1428,6 +1453,8 @@ func to_dict() -> Dictionary:
 		out["rolling_hold_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
+	if not affix_clues.is_empty():
+		out["affix_clues"] = affix_clues.duplicate()
 	if not core_journal.is_empty():
 		out["core_journal"] = core_journal.duplicate(true)
 	if not rule_marks.is_empty():
@@ -1599,6 +1626,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.root_house_learned = d.get("root_house_learned") is bool and d.root_house_learned
 	m.rolling_hold_learned = d.get("rolling_hold_learned") is bool and d.rolling_hold_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
+	m.affix_clues = AffixClues.from_save(d.get("affix_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.rule_marks = RuleMarks.from_save(d.get("rule_marks"))
 	m.trophies = Trophies.from_save(d.get("trophies"))
@@ -1628,6 +1656,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			report.refund((inst as ItemInstance).def.id, value, "warehouse")
 	m.best_run = MapGraph.normalize(d.get("best_run", {})) if d.get("best_run", {}) is Dictionary else {}
 	m.last_character = StringName(String(d.get("last_character", "")))
+	m.last_pact = Pact.clean(d.get("last_pact", {}))     # 466
+	m.pact_best = maxi(0, int(d.get("pact_best", 0)))
 	m.pantheon_choice = StringName(String(d.get("pantheon_choice", "")))     # 377
 	m.visiting = StringName(String(d.get("visiting", "")))     # 396 第十节
 	for e in d.get("last_carry", []):     # 277
@@ -1641,6 +1671,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.roads = SameRoad.read(d.get("roads"))
 	m.pace = Pace.from_save(d.get("pace"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
+	m.camp_pages = CampPages.from_save(d.get("camp_pages"))     # CAMP-TIDY-01
 	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
@@ -1705,8 +1736,11 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.mended = MendedPlaces.from_save(d.get("mended", null))     # TRACE-01
 	m.fell = FellMark.from_save(d.get("fell", null))     # FELL-01
+	m.signs = RoadSigns.from_save(d.get("signs", null))     # SIGN-01
+	m.sign_talks = RoadSigns.talks_from_save(d.get("sign_talks", null))
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.fair = CampFair.from_save(d.get("fair"))     # FAIR-01
+	m.same = SameAgain.from_save(d.get("same"))     # AGAIN-01
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
 	m.ends_off = LooseEnds.from_save(d.get("ends_off"))     # ENDS-01

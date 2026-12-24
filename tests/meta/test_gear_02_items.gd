@@ -67,11 +67,11 @@ static func run_pike(t: TestCase) -> void:
 
 
 static func run_guard(t: TestCase) -> void:
-	t.begin("GEAR-02 · 鹿角护手：左右相邻的近战武器急速 +8%；上下、隔一格、远程和盾都不算")
+	t.begin("GEAR-02 · 鹿角护手：左右相邻的近战武器急速 +6%；上下、隔一格、远程和盾都不算")
 	var db := T110._db()
 	var at := Vector2i(3, 3)     # 占 (3,3) (4,3) (3,4)
 	for row: Array in [
-		[&"shortsword", Vector2i(2, 2), 1.08, "左边"], [&"shortsword", Vector2i(5, 1), 1.08, "右边"], [&"shortsword", Vector2i(4, 4), 1.08, "缺角那格（下排的右边）"],
+		[&"shortsword", Vector2i(2, 2), 1.06, "左边"], [&"shortsword", Vector2i(5, 1), 1.06, "右边"], [&"shortsword", Vector2i(4, 4), 1.06, "缺角那格（下排的右边）"],
 		[&"shortsword", Vector2i(3, 0), 1.0, "上边"], [&"shortsword", Vector2i(3, 5), 1.0, "下边"], [&"shortsword", Vector2i(1, 2), 1.0, "隔一格"], [&"shortbow", Vector2i(5, 3), 1.0, "右边的弓"]]:
 		var spec := _spec(db, [[GUARD, at], [row[0], row[1]]])
 		var hasted := _item(spec, 1).stats.total_of(BattleStats.HASTE, StatMath.ONE)

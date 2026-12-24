@@ -20,6 +20,8 @@ var uid := -1
 var slot := -1
 ## FACTION-05：这次报价用不用【对照试验】
 var twin := false
+## LINE-01：这次报价用哪条词条线索（空 = 不用）
+var clue := ""
 ## 正显示的报价指纹（[method AffixRefresh.plan]）
 var quote := ""
 var _body: VBoxContainer = null
@@ -56,6 +58,7 @@ func pick_item(p_uid: int) -> void:
 	uid = -1 if uid == p_uid else p_uid
 	slot = -1
 	twin = false
+	clue = ""
 	quote = ""
 	rebuild()
 
@@ -64,25 +67,35 @@ func pick_item(p_uid: int) -> void:
 func pick_slot(i: int) -> void:
 	slot = i
 	twin = false
+	clue = ""
 	rebuild()
 
 
 ## 【对照试验】开 / 关：只换报价，不抽取
 func set_twin(on: bool) -> void:
 	twin = on
+	clue = ""
+	rebuild()
+
+
+## 用哪条词条线索；再点一次不用
+func set_clue(id: String) -> void:
+	clue = "" if clue == id else id
+	twin = false
 	rebuild()
 
 
 func cancel() -> void:
 	slot = -1
 	twin = false
+	clue = ""
 	quote = ""
 	rebuild()
 
 
 ## 【付费刷新】：交给 [method GameFlow.refresh_affix]（带着玩家看到的报价）。返回空串 = 付了
 func confirm() -> String:
-	var why := flow.refresh_affix(uid, slot, quote, twin)
+	var why := flow.refresh_affix(uid, slot, quote, twin, clue)
 	if why != "":
 		said.emit(why)
 	rebuild()
@@ -97,6 +110,7 @@ func choose(take_new: bool, alt := false) -> String:
 	if why == "":
 		slot = -1
 		twin = false
+		clue = ""
 		quote = ""
 	rebuild()
 	return why
@@ -171,7 +185,7 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	if slot < 0 or slot >= rolls.size():
 		return
 	_body = right
-	var p := AffixRefresh.plan(meta, uid, slot, flow.items, ItemAffixes.rules(), twin)
+	var p := AffixRefresh.plan(meta, uid, slot, flow.items, ItemAffixes.rules(), twin, clue)
 	quote = String(p["key"])
 	# 确认区：费用、余额、（首次）锁位 / 留旧也收费的提示，然后才是【付费刷新】—— 先看到限制再看到付款键（QA-Refresh-Warn）
 	var area := UiTheme.vbox(6)
@@ -186,6 +200,16 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 		tw.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		_buttons["twin"] = tw
 		_body.add_child(tw)
+	if AffixRefresh.drawable(p["cands"]) >= 2:
+		for id in AffixClues.usable(meta, p["cands"]):     # LINE-01
+			var known := AffixRefresh.line_text(inst.def, String(data.get("src", "")), id, int((p["values"] as Dictionary)[id]))
+			var ck := UiTheme.make_stone_button(UiText.t("refresh.clue") % known, set_clue.bind(id))
+			ck.toggle_mode = true
+			ck.set_pressed_no_signal(clue == id)
+			ck.tooltip_text = UiText.t("refresh.clue_tip") % AffixClues.left(meta, id)
+			ck.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			_buttons["clue_" + id] = ck
+			_body.add_child(ck)
 	var f: Dictionary = p["fee"]
 	if not f.is_empty():
 		_line(UiText.t("refresh.fee") % [int(f["funds"]), int(f["dust"])], FONT)

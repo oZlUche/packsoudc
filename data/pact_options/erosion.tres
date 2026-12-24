@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_y6fs6"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_yjvgg"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_uwax3"]
+[ext_resource type="Script" path="res://core/run/erosion/erosion_effect.gd" id="4_xxsa7"]
+[ext_resource type="Script" path="res://core/run/erosion/effects/erode_spend_vitality.gd" id="5_3oi3h"]
+[ext_resource type="Script" path="res://core/run/erosion/effects/erode_drain_money.gd" id="6_50t4f"]
+[ext_resource type="Script" path="res://core/run/mechanics/erosion_mechanic.gd" id="7_ldth2"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="8_q6x14"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="9_52vxh"]
+
+[sub_resource type="Resource" id="Resource_w5hwi"]
+script = ExtResource("5_3oi3h")
+per_depth = 1
+
+[sub_resource type="Resource" id="Resource_20ivk"]
+script = ExtResource("6_50t4f")
+amount = 10
+enabled = false
+only_total = true
+
+[sub_resource type="Resource" id="Resource_6h8dm"]
+script = ExtResource("7_ldth2")
+effects = Array[ExtResource("4_xxsa7")]([SubResource("Resource_w5hwi"), SubResource("Resource_20ivk")])
+
+[sub_resource type="Resource" id="Resource_fmktx"]
+script = ExtResource("8_q6x14")
+mechanics = Array[ExtResource("3_uwax3")]([SubResource("Resource_6h8dm")])
+
+[sub_resource type="Resource" id="Resource_w72j4"]
+script = ExtResource("1_y6fs6")
+text = "越深侵蚀越重：在侵蚀区每走一步扣体力，越深扣得越多"
+texts = {
+"en": "Deeper erosion hurts more: each step in eroded ground costs vitality"
+}
+fields = SubResource("Resource_fmktx")
+
+[sub_resource type="Resource" id="Resource_jekr1"]
+script = ExtResource("8_q6x14")
+countdown_percent = 10
+
+[sub_resource type="Resource" id="Resource_6iomf"]
+script = ExtResource("1_y6fs6")
+text = "侵蚀蔓延更快（倒计时多扣 {countdown_percent}%）"
+texts = {
+"en": "Erosion spreads faster (countdown +{countdown_percent}%)"
+}
+fields = SubResource("Resource_jekr1")
+
+[sub_resource type="Resource" id="Resource_vgpxm"]
+script = ExtResource("5_3oi3h")
+from_depth = 2
+
+[sub_resource type="Resource" id="Resource_xq2qq"]
+script = ExtResource("7_ldth2")
+effects = Array[ExtResource("4_xxsa7")]([SubResource("Resource_vgpxm")])
+
+[sub_resource type="Resource" id="Resource_h27t0"]
+script = ExtResource("8_q6x14")
+mechanics = Array[ExtResource("3_uwax3")]([SubResource("Resource_xq2qq")])
+
+[sub_resource type="Resource" id="Resource_164jt"]
+script = ExtResource("1_y6fs6")
+points = 2
+text = "侵蚀到第二层起，每次再多扣一点体力"
+texts = {
+"en": "From erosion depth two, each tick costs one more vitality"
+}
+fields = SubResource("Resource_h27t0")
+
+[resource]
+script = ExtResource("9_52vxh")
+id = &"erosion"
+display_name = "侵蚀"
+display_names = {
+"en": "Erosion"
+}
+order = 4
+ranks = Array[ExtResource("1_y6fs6")]([SubResource("Resource_w72j4"), SubResource("Resource_6iomf"), SubResource("Resource_164jt")])

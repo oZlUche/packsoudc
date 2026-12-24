@@ -133,6 +133,7 @@
   },
   "spot_share": 0.2,
   "hands_share": 0.2,
+  "sky_event_share": 0.45,
   "later_share": 0.3,
   "step_limit": 34
 }

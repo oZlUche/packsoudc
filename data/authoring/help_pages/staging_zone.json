@@ -4,7 +4,8 @@
   "display_names": {
     "en": "Ground"
   },
-  "order": 3,
+  "group": "map_way",
+  "order": 4,
   "text": "把道具拖出棋盘，松手就能放到{zone:地上}。地上的道具可以重叠，不占格子，不参战，也不提供邻接或套装加成。\n\n每个地点都有自己的地面。在同一地点打开背包、战利品、战前准备或搜索界面，都能找到之前放下的道具。离开后，道具仍留在原地。地图会标出存放道具的地点。\n\n撤离前记得装包。地上的东西不会送回仓库，也不会折成金币。",
   "texts": {
     "en": "Drag an item off the Board to leave it on the {zone:地上}. Items there can overlap and take up no cells. They don't fight or count toward adjacency or set bonuses.\n\nEach location has its own Ground. You see the same items in your Pack, Loot, Pre-battle and Search screens at that location. Leave and they'll wait there. Check the map for places where you left items.\n\nPack up before extracting. Items left on the Ground won't go to the Warehouse or earn you coins."

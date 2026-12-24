@@ -23,7 +23,7 @@ static func frame_navigation(t: TestCase, root: Window) -> void:
 		screen.toggle_tab(group)
 		t.eq(screen._expanded_group, group, "label reopens collapsed active group")
 	screen.show_tab("warehouse")
-	t.eq(screen._expanded_group, "", "switching primary closes old group")
+	t.eq(screen._expanded_group, "logistics", "CAMP-TIDY-01: pages without a group show the three camp places")
 	t.check(screen.navigation_width() >= screen._nav_content.get_combined_minimum_size().x, "budget uses real navigation minimum")
 	screen.show_tab("expedition")
 	screen.toggle_system_menu()

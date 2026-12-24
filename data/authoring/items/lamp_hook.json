@@ -1,0 +1,86 @@
+{
+  "id": "lamp_hook",
+  "display_name": "灯钩",
+  "display_names": {
+    "en": "Lamp Hook"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "value": 120,
+  "weight": 5,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 18
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  },
+  "placement_bonuses": [
+    {
+      "when": "above_clear",
+      "mods": [
+        {
+          "stat": "max_armor",
+          "amount": 12.0
+        }
+      ],
+      "rules": [
+        {
+          "trigger": "@on_schedule",
+          "cadence": {
+            "type": "cooldown",
+            "seconds": 3.0
+          },
+          "effects": [
+            {
+              "type": "remove_status",
+              "buff_id": "poison"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "when": "each_above",
+      "mods": [
+        {
+          "mode": "MULT",
+          "amount": 8.0
+        }
+      ],
+      "most": 3
+    }
+  ]
+}

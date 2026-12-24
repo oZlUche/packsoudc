@@ -165,6 +165,8 @@ static func depart(run: RunState) -> bool:
 	var to := exit_node(run)
 	run.bunkhouse.at = OUTSIDE
 	run.bunkhouse.done = true
+	if run.bunkhouse.taken != "":
+		SidePick.offer(run, &"bunkhouse")     # 推车那边已经多带走一车
 	if to >= 0:
 		run.relocate(MoveIntent.teleport(run.travel.current_id, to, 0))
 	return true

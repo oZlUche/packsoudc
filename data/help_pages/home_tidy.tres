@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_tnt16"]
+
+[resource]
+script = ExtResource("1_tnt16")
+id = &"home_tidy"
+display_name = "回营收拾"
+display_names = {
+"en": "Sorting Out"
+}
+category = &"meta"
+order = 2
+text = "带回来的东西按类分成几摞，每摞选一样做法：放仓库、卖掉、炼成尘或者送食堂，点一次一起做完。价钱和一件件做的一样，做法会记住。
+
+锁住的、收藏的、任务和科技要用的、头一次见的、传说以上的，单独留着，只放仓库。
+
+离开这一页以前可以全部退回。"
+texts = {
+"en": "What you bring back is split into piles by kind. Pick what to do with each: store, sell, dissolve or send to the canteen. Then do it all in one click. Prices are the same as doing it by hand, and your choices are remembered.
+
+Locked items, favorites, things needed for jobs or tech, first finds, and legendary or better are set aside and only stored.
+
+You can undo everything until you leave the page."
+}
+related = Array[String](["settlement_and_warehouse", "warehouse", "tidy"])
+where = "撤离结算以后，和营地的仓库页。成功撤离几次以后才有。"
+wheres = {
+"en": "After an extraction and on the warehouse page, once you've had several successful extractions."
+}
+met = &"home_tidy"

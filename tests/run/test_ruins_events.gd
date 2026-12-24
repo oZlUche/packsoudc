@@ -128,16 +128,16 @@ static func run_well(t: TestCase) -> void:
 
 
 static func run_toll(t: TestCase) -> void:
-	t.begin("RUINS-EVENT-01 · 两张马扎：15 金买药；交出最不值钱的一件食物换药品和轻便材料，选项写出交哪件；钱不够 / 没食物置灰写原因；掀碗当场打一场")
+	t.begin("RUINS-EVENT-01 · 两张马扎：10 金买药；交出最不值钱的一件食物换药品和轻便材料，选项写出交哪件；钱不够 / 没食物置灰写原因；掀碗当场打一场")
 	var c := E._content()
 	var s: RunState = _at(c, &"event_ruin_toll")
 	if s == null:
 		t.check(false, "开得出事件")
 		return
 	s.wallet.spend(s.wallet.balance, &"test")
-	s.wallet.earn(14, &"test")
+	s.wallet.earn(9, &"test")
 	var st: Dictionary = s.events.option_state(0)
-	t.check(not bool(st["ok"]) and String(st["why"]) != "", "14 金：买药置灰写原因")
+	t.check(not bool(st["ok"]) and String(st["why"]) != "", "9 金：买药置灰写原因")
 	var sf: Dictionary = s.events.option_state(1)
 	t.check(not bool(sf["ok"]), "没食物：换置灰")
 	t.check(String(sf["why"]).contains(Glossary.tag_name(&"food")), "原因写出食物：%s" % sf["why"])
@@ -145,7 +145,7 @@ static func run_toll(t: TestCase) -> void:
 	s.wallet.earn(1, &"test")
 	var med := EventRewards.frozen(s.events.pending_node(), &"medicine")
 	t.check(s.events.choose(0), "买药")
-	t.eq(s.wallet.balance, 0, "扣 15")
+	t.eq(s.wallet.balance, 0, "扣 10")
 	t.check(_ground(s).has(String(med[0])), "药落地")
 	s.dispose()
 	# 拿吃的换：两件食物，交出便宜的那件
@@ -191,7 +191,7 @@ static func run_toll(t: TestCase) -> void:
 
 
 static func run_armor(t: TestCase) -> void:
-	t.begin("RUINS-EVENT-01 · 坐着的铠甲：拆肩甲倒计时 −2、金属材料 ×2；扳开手各五成接金属旧物或当场打一场，按这个点的随机数定，读档重来一样")
+	t.begin("RUINS-EVENT-01 · 坐着的铠甲：拆肩甲倒计时 −2、金属材料 ×4；扳开手各五成接金属旧物或当场打一场，按这个点的随机数定，读档重来一样")
 	var c := E._content()
 	var def: EventDef = c.events[&"event_ruin_armor"]
 	var nr := (def.options[1] as EventOption).outcomes[0] as NextEventRandom
@@ -199,12 +199,12 @@ static func run_armor(t: TestCase) -> void:
 	t.check(_label(_at(c, &"event_ruin_armor"), 1).contains("五成"), "概率写在选项上")
 	var s: RunState = _at(c, &"event_ruin_armor")
 	var metal := EventRewards.frozen(s.events.pending_node(), &"metal_salvage")
-	t.eq(metal.size(), 2, "金属材料冻结两件")
+	t.eq(metal.size(), 4, "金属材料冻结四件")
 	var clock: int = s.travel.clock.total
 	var g: Array = _ground(s)
 	t.check(s.events.choose(0), "拆肩甲")
 	t.eq(s.travel.clock.total, clock + 2, "倒计时 −2")
-	t.eq(_ground(s).size(), g.size() + 2, "两件落地")
+	t.eq(_ground(s).size(), g.size() + 4, "四件落地")
 	s.dispose()
 	var tally := {&"event_ruin_armor_grip": 0, &"event_ruin_armor_wake": 0}
 	for k in 30:
@@ -244,8 +244,8 @@ static func run_labels(t: TestCase) -> void:
 	var c := E._content()
 	var want := {
 		&"event_ruin_well": [["1"], ["1"], []],
-		&"event_ruin_toll": [["15", "1"], [], [], ["1", "25"], []],
-		&"event_ruin_armor": [["2"], [], ["1", "25"], []],
+		&"event_ruin_toll": [["10", "1"], [], [], ["1", "25"], []],
+		&"event_ruin_armor": [["2", "4"], [], ["1", "25"], []],
 	}
 	for eid in IDS:
 		var s: RunState = _at(c, eid)

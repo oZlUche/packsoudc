@@ -9,7 +9,7 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 100,
+    "max_hp": 130,
     "block": 1
   },
   "signature": [
@@ -22,6 +22,14 @@
     "armor",
     "shield"
   ],
+  "signature_by_strength": {
+    "1": [
+      "club"
+    ],
+    "2": [
+      "longsword"
+    ]
+  },
   "loadout": {
     "common_tags": [
       "armor",

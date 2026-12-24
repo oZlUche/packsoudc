@@ -8,19 +8,23 @@ extends Resource
 const WEAPONS := "weapons"
 const ARCANE := "arcane"
 const SELF := "self"
+const ROW := "row"
 const MATERIAL := "material"
 const EMPTY_SIDE := "empty_side"
 const KIND := "kind"
+const TWIN := "twin"
 
-## weapons：每一把武器、法杖；arcane：法杖，和现在带元素的武器；self：只给这件自己（耐力回复这类归到角色身上的属性）
-@export_enum("weapons", "arcane", "self") var who: String = WEAPONS
+## weapons：每一把武器、法杖；arcane：法杖，和现在带元素的武器；self：只给这件自己（耐力回复这类归到角色身上的属性）；
+## row：和这件有一格在同一行的武器（STAR-SMALL-01 纸风车）
+@export_enum("weapons", "arcane", "self", "row") var who: String = WEAPONS
 ## 空 = 一份；material：棋盘上每有一种不同的材质一份（包不算）；empty_side：上下左右每空一格一份（能放东西却没放的，棋盘外不算）；
-## kind：棋盘上每有一类不同的东西一份（武器、盾甲、饰物、宠物、其余，[method BagCatalog.kinds_of]）
+## kind：棋盘上每有一类不同的东西一份（武器、盾甲、饰物、宠物、其余，[method BagCatalog.kinds_of]）；twin：上下左右挨着另一件同名的就给一份，挨几件都是一份（STAR-SMALL-01 界石）
 @export var per: String = ""
 @export var mods: Array[StatModifier] = []
 
 
-func fits(item: CompiledItem, giver: int = 0) -> bool:
+## [param board] 只有 row 要看
+func fits(item: CompiledItem, giver: int = 0, board: GridInventory = null) -> bool:
 	if item == null:
 		return false
 	if who == SELF:
@@ -28,7 +32,18 @@ func fits(item: CompiledItem, giver: int = 0) -> bool:
 	var staff := item.tags.has(&"staff")
 	if not staff and not item.tags.has(&"weapon"):
 		return false
+	if who == ROW:
+		return _shares_row(board, item.source_uid, giver)
 	return who == WEAPONS or staff or not ReactionResolver.elements_of_item(item).is_empty()
+
+
+static func _shares_row(board: GridInventory, a: int, b: int) -> bool:
+	if board == null or not board.has_item(a) or not board.has_item(b):
+		return false
+	var rows := {}
+	for c in board.get_item(b).cells():
+		rows[board.get_item(b).origin.y + c.y] = true
+	return board.get_item(a).cells().any(func(c: Vector2i) -> bool: return rows.has(board.get_item(a).origin.y + c.y))
 
 
 ## 按 [param board] 现在的摆法是几份
@@ -40,6 +55,8 @@ func times(board: GridInventory, uid: int) -> int:
 		return 0
 	if per == KIND:
 		return BagCatalog.kinds_of(board).size()
+	if per == TWIN:
+		return int(RuleBreakers.touching(board, inst).any(func(u: int) -> bool: return board.get_item(u).def.id == inst.def.id))
 	var seen := {}
 	if per == MATERIAL:
 		for raw in board.items():
@@ -67,4 +84,6 @@ func describe(board: GridInventory = null, uid: int = 0) -> String:
 	var total: Array[StatModifier] = []
 	for m in mods:
 		total.append(StatModifier.make(m.stat, m.mode, m.amount * n))
+	if per == TWIN:
+		return line + UiText.t("aura.now_twin" if n > 0 else "aura.no_twin")
 	return line + UiText.t("aura.now_" + per) % [n, Glossary.mods_text(total)]

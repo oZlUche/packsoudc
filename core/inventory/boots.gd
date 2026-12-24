@@ -4,15 +4,20 @@
 ## - 毡靴：每图头几次超重多付的行动点各少 1
 ## - 钉靴：走进战斗点的那一场，开战多一截护甲；在船骸和山径翻倍
 ## - 软底鞋：每图一次，走过一个普通战斗点不打；敌人和东西都留在原处
+## - 踩水靴：毡靴那条照旧；遇到水、雷云、寒意，每图头两次不算。手里那把伞的格挡和庇护不用穿着也在
 class_name Boots
 extends RefCounted
 
 const FELT := &"felt_boots"
 const NAILED := &"nailed_boots"
 const SOFT := &"soft_soles"
-const IDS: Array[StringName] = [FELT, NAILED, SOFT]
+const RAIN := &"rain_boots"     # FUSE-01：毡靴那条照旧，再加一条自己的
+const IDS: Array[StringName] = [FELT, NAILED, SOFT, RAIN]
 
 const FELT_USES := 2
+const RAIN_USES := 2
+## 矿井的水、山径的雷云都是侵蚀，只有这两章的算
+const RAIN_CHAPTERS: Array[StringName] = [&"sunken_mine", &"thunder_ridge"]
 const NAILED_ARMOR := 24
 const NAILED_MULT := 2
 const NAILED_CHAPTERS: Array[StringName] = [&"stranded_hulk", &"thunder_ridge"]
@@ -66,10 +71,15 @@ static func _left_on(it: ItemInstance, row: int) -> int:
 	return x
 
 
-## 背包里没起作用的靴子（没穿上、或者已经穿着另一双）：图标要变淡
+## 毡靴那条现在算不算
+static func felt_on(board: GridInventory) -> bool:
+	return wearing(board, FELT) or wearing(board, RAIN)
+
+
+## 背包里没起作用的靴子（没穿上、或者已经穿着另一双）：图标要变淡。打架时有用的不淡
 static func idle(board: ItemContainer, inst: ItemInstance) -> bool:
 	var grid := board as GridInventory
-	return inst != null and is_boots(inst.def) and grid != null and grid.requires_bag and grid.has_item(inst.uid) and worn(grid) != inst
+	return inst != null and is_boots(inst.def) and inst.def.combat == null and grid != null and grid.requires_bag and grid.has_item(inst.uid) and worn(grid) != inst
 #endregion
 
 
@@ -85,6 +95,9 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 			out.append(UiText.t("tip.nailed_boots") % NAILED_ARMOR)
 		SOFT:
 			out.append(UiText.t("tip.soft_soles"))
+		RAIN:
+			out.append(UiText.t("tip.felt_boots") % FELT_USES)
+			out.append(UiText.t("tip.rain_boots") % RAIN_USES)
 	out.append("[color=@dim]%s[/color]" % UiText.t("tip.boots_rule"))
 	var grid := board as GridInventory
 	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid):

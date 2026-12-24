@@ -243,10 +243,10 @@ func _shop_pick() -> OptionButton:
 func _spots() -> Control:
 	var pick := OptionButton.new()
 	pick.add_item("普通搜索")
-	for kind in PuzzleSpot.KINDS:
+	for kind in PuzzleSpot.ALL:
 		pick.add_item(SpotScreen.title_of(kind))
-	pick.select(PuzzleSpot.KINDS.find(String(spec["spot"])) + 1)
-	pick.item_selected.connect(func(i: int) -> void: spec["spot"] = PuzzleSpot.KINDS[i - 1] if i > 0 else "")
+	pick.select(PuzzleSpot.ALL.find(String(spec["spot"])) + 1)
+	pick.item_selected.connect(func(i: int) -> void: spec["spot"] = PuzzleSpot.ALL[i - 1] if i > 0 else "")
 	return pick
 
 

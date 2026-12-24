@@ -44,8 +44,7 @@
         {
           "type": "teleport",
           "target": "FARTHEST",
-          "min_steps": 2,
-          "action_cost": 2
+          "min_steps": 2
         },
         {
           "type": "spend_vitality"

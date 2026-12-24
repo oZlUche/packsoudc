@@ -58,6 +58,7 @@ static func single_state(it: ItemInstance) -> Dictionary:
 	var state := it.state.duplicate(true)
 	state.erase(KEY)
 	state.erase(FoldedGoods.KEY)
+	state.erase(FoldedGoods.BALED)
 	state.erase(ItemInstance.STACK_KEY)
 	return state
 

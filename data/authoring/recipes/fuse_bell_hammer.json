@@ -1,0 +1,9 @@
+{
+  "id": "fuse_bell_hammer",
+  "inputs": [
+    "beat_hammer",
+    "cracked_bell"
+  ],
+  "output": "bell_hammer",
+  "adjacent": true
+}

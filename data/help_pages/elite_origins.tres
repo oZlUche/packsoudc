@@ -10,6 +10,7 @@ display_names = {
 "en": "Elite Origins"
 }
 category = &"combat"
+group = &"combat_foe"
 order = 11
 text = "有些精英带着一种来头，写在名字前面。它们更难对付，打赢多得 {rule:origin_xp}% 经验，掉的东西也更多。
 

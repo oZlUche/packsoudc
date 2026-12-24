@@ -33,7 +33,7 @@ const WHY_NOT_LISTED := "not_listed"
 const WHY_LEFT := "left"
 
 ## 遗失行囊不挑的：金银、消耗品（食物、药、弹药、补给、食材）
-const NOT_EQUIPMENT: Array[StringName] = [&"food", &"remedy", &"ammo", &"supply", &"ingredient", &"seed"]
+const NOT_EQUIPMENT: Array[StringName] = [&"food", &"remedy", &"charm", &"ammo", &"supply", &"ingredient", &"seed"]
 
 
 ## [param outcome] = &"extracted" / &"defeated"。[param sim]（都可省）：

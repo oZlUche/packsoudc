@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_xyo2a"]
+
+[resource]
+script = ExtResource("1_xyo2a")
+id = &"changing"
+display_name = "会变样的东西"
+display_names = {
+"en": "Things That Change"
+}
+category = &"bag"
+order = 14
+text = "捡到时很普通，照它说的去用，做满了就变成另一件。做到多少写在它的说明里，跨局留着，丢了就没了。
+
+变大了放不下时，它先等着，等你腾出旁边的格子。"
+texts = {
+"en": "Plain when you find it. Use it the way its tooltip says and, once done, it turns into something else. Progress is shown in the tooltip and kept between runs. Lose the item and it's gone.
+
+If it would grow and there is no room, it waits until you clear the cells beside it."
+}
+related = Array[String](["bags", "item_actions"])
+see_items = Array[StringName]([&"rusty_sword", &"closed_bud", &"cracked_shield", &"heavy_sack", &"stray_pup", &"blank_book"])
+where = "搜索时可能捡到。"
+wheres = {
+"en": "You may find them while searching."
+}
+met = &"changing"

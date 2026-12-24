@@ -28,6 +28,8 @@ static func _begin(f: GameFlow, chapter: StringName, share: float, p_seed: int =
 	NodeTrial.leave(f)
 	var c := f.chapter_of(chapter)
 	var was := c.old_event_share
+	var sky := c.sky_event_share
+	c.sky_event_share = 0.0     # NIGHT-EVENT-01 也顶普通事件
 	var hands := c.hands_share
 	var later := c.later_share
 	c.hands_share = 0.0     # HANDS-01 先占普通事件点，这里只看老图这一则
@@ -35,6 +37,7 @@ static func _begin(f: GameFlow, chapter: StringName, share: float, p_seed: int =
 	c.old_event_share = share
 	var run := f.begin(c, f.loadout_of(&"standard"), p_seed, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(p_seed, &"").entry_ids[0])
 	c.old_event_share = was
+	c.sky_event_share = sky
 	c.hands_share = hands
 	c.later_share = later
 	var lv := LevelModule.of(run)
@@ -216,7 +219,7 @@ static func run_later(t: TestCase) -> void:
 	t.eq(int(name_["spent"]), int(plain["spent"]) - 1, "输了少扣一点（平时 %d）" % plain["spent"])
 	t.check(not _has(name_["run"], O.NAME), "只管一次")
 	t.eq(O.spare_loss(name_["run"], 2), 2, "用掉以后照原数扣")
-	var win := _fight(f, O.NAME, "bag_leather,shortsword,knife,round_shield", "ember_wisp", 1)
+	var win := _fight(f, O.NAME, "bag_leather,shortsword,shortsword,round_shield", "ember_wisp", 0)
 	t.check(win["won"] and _has(win["run"], O.NAME), "赢了不算用掉")
 	for id: StringName in [&"flame_wolf", &"clockwork_sentry", &"arc_coil"]:
 		var foe := CombatantSpec.new()
@@ -230,7 +233,7 @@ static func run_later(t: TestCase) -> void:
 
 
 static func run_hourglass(t: TestCase) -> void:
-	t.begin("EVENT-MORE-03 · 多出来的一颗螺丝：钟多三点、齿轮两个、花两点挑一件稀有零件；读档还是那三件")
+	t.begin("EVENT-MORE-03 · 多出来的一颗螺丝：钟多三点、齿轮两个、花一点也得齿轮两个再挑一件稀有零件；读档还是那三件")
 	var f := _flow()
 	var run := _begin(f, HOURGLASS, 1.0)
 	var limit := CountdownModule.of(run).limit()
@@ -248,7 +251,8 @@ static func run_hourglass(t: TestCase) -> void:
 	_stand(run)
 	var clock := run.travel.clock.total
 	_try(t, f, 2)
-	t.eq(run.travel.clock.total - clock, 2, "花两点")
+	t.eq(run.travel.clock.total - clock, 1, "花一点")
+	t.eq(_count(run, &"brass_gear"), 2, "再拆一遍也有齿轮 ×2")
 	t.eq(run.events.pending_event().id, &"event_hourglass_spare_pick", "接着挑")
 	var look := func(r: RunState) -> Array: return range(3).map(func(i: int) -> String: return M4._label(r, i))
 	var three: Array = look.call(run)

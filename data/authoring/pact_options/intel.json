@@ -1,0 +1,29 @@
+{
+  "id": "intel",
+  "display_name": "敌情不明",
+  "display_names": {
+    "en": "Fog of War"
+  },
+  "order": 7,
+  "ranks": [
+    {
+      "points": 2,
+      "text": "只看得见 {intel_range} 步以内的敌人具体是谁",
+      "texts": {
+        "en": "Only enemies within {intel_range} steps are revealed"
+      },
+      "fields": {
+        "intel_range": 2
+      }
+    },
+    {
+      "text": "缩到 {intel_range} 步",
+      "texts": {
+        "en": "Shrinks to {intel_range} step"
+      },
+      "fields": {
+        "intel_range": 1
+      }
+    }
+  ]
+}

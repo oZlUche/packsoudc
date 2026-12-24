@@ -90,12 +90,12 @@ static func _grey(t: TestCase, s: RunState, i: int, what: String) -> void:
 
 
 static func run_hourglass(t: TestCase) -> void:
-	t.begin("EVENT-MORE-01 · 沙漏：敲齐 −3 换主发条；按住打一场；签名 −1 换 20；撕页给布，下一场敌人先有 20 护甲、打完就没")
+	t.begin("EVENT-MORE-01 · 沙漏：敲齐 −2 换主发条 ×3；按住打一场；签名 −1 换 45；撕页给布和 15 金，下一场敌人先有 20 护甲、打完就没")
 	var c := E._content("clockwork_hourglass")
-	_pick(t, c, &"event_clock_choir", 0, 0, 0, 3, {&"mainspring": 1}, ["3", "1"])
-	_pick(t, c, &"event_clock_ledger", 0, 20, 0, 1, {}, ["1", "20"])
+	_pick(t, c, &"event_clock_choir", 0, 0, 0, 2, {&"mainspring": 3}, ["2", "3"])
+	_pick(t, c, &"event_clock_ledger", 0, 45, 0, 1, {}, ["1", "45"])
 	_fights(t, c, &"event_clock_choir", 1)
-	_pick(t, c, &"event_clock_ledger", 1, 0, 0, 0, {&"linen_bolt": 1}, ["1", "二十"])
+	_pick(t, c, &"event_clock_ledger", 1, 15, 0, 0, {&"linen_bolt": 1}, ["1", "二十"])
 	var s: RunState = M4._at(c, &"event_clock_ledger")
 	s.buff_defs = RunBuffs.load_all()
 	t.check(s.events.choose(1), "撕走")
@@ -135,13 +135,13 @@ static func _fights(t: TestCase, c: TestSupport.Content, eid: StringName, i: int
 
 
 static func run_mine(t: TestCase) -> void:
-	t.begin("EVENT-MORE-01 · 矿井：饭盒一半 +1 一半 −1；口粮换铜锭 ×2，没口粮置灰；拉铃 +1 再打；割绳 −1 换麻绳")
+	t.begin("EVENT-MORE-01 · 矿井：饭盒一半 +1 一半 −1；口粮换铜锭 ×2，没口粮置灰；拉铃 +1 再打；割绳换麻绳、不花倒计时")
 	var c := E._content("sunken_mine")
 	var roll := M4._out(c.events[&"event_mine_lunch"], 0, NextEventRandom) as NextEventRandom
 	t.eq(roll.events.values().map(func(x: Variant) -> int: return int(x)), [1, 1], "两种结果各占一半")
 	_pick(t, c, &"event_mine_lunch_good", 0, 0, 1, 0, {}, ["1"])
 	_pick(t, c, &"event_mine_lunch_bad", 0, 0, -1, 0, {}, ["1"])
-	_pick(t, c, &"event_mine_bell", 1, 0, 0, 1, {&"rope_coil": 1}, ["1"])
+	_pick(t, c, &"event_mine_bell", 1, 0, 0, 0, {&"rope_coil": 1}, ["1"])
 	var s: RunState = M4._at(c, &"event_mine_lunch")
 	for inst in s.storage.items().duplicate():
 		s.storage.remove((inst as ItemInstance).uid)
