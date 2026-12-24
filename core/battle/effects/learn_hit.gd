@@ -22,9 +22,9 @@ func apply(ctx: RuleContext) -> void:
 
 ## 那件道具打在对手身上的最近一次直接伤害（扣格挡、护甲之前的数）
 static func _last_hit(ctx: RuleContext, uid: int) -> int:
-	var log := ctx.battle.log
-	for i in range(log.size() - 1, -1, -1):
-		var e := log[i] as BattleEvent
+	var past := ctx.battle.log
+	for i in range(past.size() - 1, -1, -1):
+		var e := past[i] as BattleEvent
 		if e.name == BattleEvent.DAMAGE and e.side != ctx.owner.side and e.get_int(&"source_side") == ctx.owner.side \
 				and e.get_int(&"uid") == uid and bool(e.payload.get("direct", false)):
 			return e.get_int(&"raw")

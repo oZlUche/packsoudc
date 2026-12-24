@@ -163,8 +163,8 @@ static func run_swap(t: TestCase) -> void:
 		return
 	var rs: RunState = got[1]
 	var lay := Base._lay(rs, [[&"pet_swift_chick", Vector2i(0, 0)], [&"pet_ram_lamb", Vector2i(3, 3)], [&"pet_vulture_chick", Vector2i(7, 0)]])
-	var swaps := func(res: BattleResult) -> Array:
-		return res.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("effect", "")) == TamerBattle.SWAP_EFFECT) \
+	var swaps := func(r: BattleResult) -> Array:
+		return r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("effect", "")) == TamerBattle.SWAP_EFFECT) \
 			.map(func(e: BattleEvent) -> Array: return [e.time, e.get_int(&"uid")])
 	Base._cards(rs, {&"card_tamer_swap": 1})
 	var res := Base._fight(rs)
@@ -275,8 +275,8 @@ static func run_ratling(t: TestCase) -> void:
 	Base._cards(rs, {})
 	var def := rs.items.get_def(&"pet_rope_ratling")
 	t.check(def.has_tag(&"pet") and def.description == "" and def.shape.cells.size() == 2, "宠物、2 格、说明留空")
-	var back := func(res: BattleResult, uid: int) -> int:
-		return res.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.EFFECT_RESOLVED and e.get_int(&"uid") == uid and String(e.payload.get("key", "")) == "stamina").size()
+	var back := func(r: BattleResult, uid: int) -> int:
+		return r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.EFFECT_RESOLVED and e.get_int(&"uid") == uid and String(e.payload.get("key", "")) == "stamina").size()
 	var lay := Base._lay(rs, [[&"pet_rope_ratling", Vector2i(0, 0)], [&"pet_echo_chick", Vector2i(2, 0)]])
 	var res := _calm(rs, 10.0, true)
 	t.eq(_hits(res, lay[0].uid), [3 * StatMath.ONE, 3 * StatMath.ONE, 3 * StatMath.ONE, 3 * StatMath.ONE, 3 * StatMath.ONE, 3 * StatMath.ONE, 3 * StatMath.ONE], "10 秒咬 7 口，各 3 点")
