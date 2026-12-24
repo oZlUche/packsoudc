@@ -39,8 +39,14 @@ func _on_shop_closed(_node: MapNode) -> void:
 	try_home()
 
 
-func try_home() -> void:
+func out_of_time() -> bool:
 	var cd := CountdownModule.of(_run) if _run != null else null
-	if paused or cd == null or not cd.has_countdown() or cd.left() > 0 or not StillLoft.idle(_run):
+	return not paused and cd != null and cd.has_countdown() and cd.left() <= 0
+
+
+func try_home() -> void:
+	if not out_of_time() or not StillLoft.idle(_run):
 		return
+	if MovingModule.of(_run) != null:
+		return     # AREA-02：搬家屏收起来才结账，结完账才走
 	_run.leave_early(SideAreaDef.HOME)
