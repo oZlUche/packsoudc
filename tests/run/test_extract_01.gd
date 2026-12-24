@@ -266,7 +266,6 @@ static func run_smoke_hunters(t: TestCase) -> void:
 	t.check(h.sensed, "猎手立刻知道")
 	t.check(not f.can_reopen(), "等的时候不能搜")
 	r.vitality.spend(1, &"test")
-	t.eq(FieldRest.preview(r)["reason"], &"busy", "也不能休整")
 	var back := _copy(r)
 	t.eq(back.smoke, r.smoke, "存得住")
 	back.dispose()

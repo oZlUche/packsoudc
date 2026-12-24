@@ -66,7 +66,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	r.vitality.restore(r.vitality.maximum, &"test")
 	t.eq(r.vitality.spend(1, &"test"), 1, "先耗一心")
 	t.eq(r.vitality.restore(3, &"rest"), 1, "只算实际恢复")
-	t.eq(r.vitality.restore(1, &"field_rest"), 0, "满心无额外奖励")
+	t.eq(r.vitality.restore(1, &"rest"), 0, "满心无额外奖励")
 	t.eq(int(lv.god_state.get("brutus_breath", 0)), 1, "实得一心")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
