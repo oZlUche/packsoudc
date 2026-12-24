@@ -23,11 +23,11 @@ static func note(meta: MetaState, event: StringName, i: int, detail: Dictionary)
 	if not marks(event):
 		return
 	row["last"] = i
-	var got := {}
+	var facts := {}
 	for key in FACTS:
 		if detail.has(key):
-			got[key] = detail[key]
-	(row.get_or_add("got", {}) as Dictionary)[str(i)] = got.duplicate(true)
+			facts[key] = detail[key]
+	(row.get_or_add("got", {}) as Dictionary)[str(i)] = facts.duplicate(true)
 
 
 static func note_chest(meta: MetaState) -> void:

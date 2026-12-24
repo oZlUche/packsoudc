@@ -14,7 +14,7 @@
       "effects": [
         {
           "type": "apply_status",
-          "target": "self",
+          "target": "SELF",
           "buff": "night_rush"
         }
       ]
