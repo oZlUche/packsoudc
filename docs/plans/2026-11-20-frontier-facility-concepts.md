@@ -1,5 +1,19 @@
 # 边境营地还能长出什么设施
 
+> **已接手 · Claude**　2026-12-23，设计派单线程发卡。已接部分请勿再领、再拆或另写实现，改动先找持有人。[标注规则](../collaboration/推进/多线程接单方案.md#claim-mark)
+>
+> | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
+> |---|---|---|---|---|
+> | [RACK-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rack-01) | 驮具作坊 | claude-2 | `collab/rack-01-r1` | 已指定，待开工 |
+> | [BENCH-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#bench-01) | 遗物试验台 | fix-02 | `collab/bench-01-r1` | 已指定，待开工 |
+> | [RUBBING-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rubbing-01) | 旧地图册 | fix-04 | `collab/rubbing-01-r1` | 已指定，待开工 |
+> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎饵屋 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
+> | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 遗物借展厅 | claude-1 | `collab/envoy-02-r1` | 已指定，待开工 |
+> | [SLUICE-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#sluice-01) | 水闸所 | claude-4 | `collab/sluice-01-r1` | 已指定，待开工 |
+> | [BELL-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#bell-01) | 校钟室 | fix-01 | `collab/bell-01-r1` | 已指定，待开工 |
+>
+> 全部已接。定稿见[五处营地设施](2026-12-23-camp-facilities.md)、[水闸所和校钟室](2026-12-23-camp-facilities-2.md)，苗圃和食堂早已实装。
+
 讨论候选。沿用[阵营声望大纲](2026-11-20-faction-reputation.md)的五档门槛和任务奖励。新增组织与剧情名均为提议。选择设施的标准是玩家即使这局一张委托都没接，也愿意使用它。
 
 ## 首选组合：一块地和一张餐桌
