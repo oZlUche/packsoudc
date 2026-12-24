@@ -223,6 +223,8 @@ static func run_adjacency_grant(t: TestCase) -> void:
 			changed = true     # 108：只挂规则不加属性（毒箭）也算真的给到了
 		if near["pushed"] and not far["pushed"]:
 			changed = true     # WEAPON-01：赶车鞭只推动邻居
+		if int(near["early"]) > int(far["early"]):
+			changed = true     # MINE-BOSS-03：监工的灯只让邻居开战头几秒更快
 		t.check(changed,
 			"%s 的增益格 %s：邻居站上去属性没有任何变化" % [item.id, cell])
 
@@ -347,5 +349,6 @@ static func _compile_pair(item: ItemDef, neighbor: ItemDef, at: Vector2i) -> Dic
 	var my_item := spec.item_of(me.uid)
 	return {"own_attached": my_item.attached.size() if my_item != null else 0, "self": mine if mine != null else StatSet.new(), "neighbor": theirs,
 		"pushed": my_item != null and (my_item.push.get("uids", []) as Array).has(other.uid),     # WEAPON-01：命中后推动它
+		"early": their_item.early if their_item != null else 0,     # MINE-BOSS-03：头几秒的急速
 		"attached": their_item.attached.size() if their_item != null else 0}     # 108：增益格挂的规则
 #endregion
