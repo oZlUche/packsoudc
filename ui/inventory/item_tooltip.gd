@@ -47,6 +47,8 @@ static var kit_probe: Callable = Callable()
 static var hundred_probe: Callable = Callable()
 ## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么 [[名称, 数值]…], "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
 static var flesh_probe: Callable = Callable()
+## PAGES-02：包每第几次走到新地方免一步（ItemDef → int，挎包变好后比表里早一次）；没接上照表里的写
+static var new_place_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -130,7 +132,7 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 	if def.bag_entrust_uses > 0:
 		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
 	if def.bag_new_place_every > 0:
-		out.append(UiText.t("tip.bag_new_place") % def.bag_new_place_every)     # PAGES-01
+		out.append(UiText.t("tip.bag_new_place") % (int(new_place_probe.call(def)) if new_place_probe.is_valid() else def.bag_new_place_every))     # PAGES-01
 	if def.bag_sacrifice:
 		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
 	if def.bag_homing:
@@ -297,6 +299,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
 	if PackBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(PackBags.rule_line(inst.def)))     # BAG-PACK-02
+	if TradeKits.kind_of(inst.def) != "":
+		lines.append(EffectRows.mark(TradeKits.rule_line(inst.def)))     # KIT-03
+	if TradeKits.grafted(inst):
+		lines.append(EffectRows.mark(UiText.t("trade.grafted") % TradeKits.GRAFT_CUT))
 	lines.append_array(PackRules.tip_lines(inst, board).map(EffectRows.mark))     # BAG-PACK-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
@@ -1488,6 +1494,8 @@ static func eat_rows(def: ItemDef) -> Array:
 				rows.append([name, value_cell(("+" if v >= 0.0 else "") + num)])
 		for a in def.eat_axes:     # 酒水、食物的回复：吃下后开战带的轴
 			rows.append(axis_row(StringName(String(a)), int(def.eat_axes[a])))
+	for row in DishRoad.rows(def):     # DISH-01
+		rows.append([row[0], value_cell(row[1])])
 	rows.append([UiText.t("tip.eat_satiety_name"), value_cell(str(FoodModule.steps_of(def)))])
 	return rows
 

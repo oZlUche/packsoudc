@@ -55,6 +55,9 @@ var depth: float = 0.0
 var price_mult: float = 1.0
 ## 07A06：拾荒者「按捆卖」等级（0 = 没有；1/2/3 = 同一摞至少两件整批卖价 +10%/+20%/+30%）
 var bundle_rank: int = 0
+## WEATHER-01 赶集：货架多摆几件；收你的东西贵几成（1 = 平常价）
+var more_stock: int = 0
+var sell_mult: float = 1.0
 ## 209：章节的包池（开张时可能摆一个包）；null = 不卖包
 var bag_pool: BagPool = null
 ## 160 补一：往腰带里放（`func(id, count) -> int`，[NodeEvents] 接 `belt_grant` hook）；没接 = 随身格上不了桌
@@ -118,8 +121,9 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable()
+	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0
 ) -> void:
+	more_stock = p_more
 	picker = p_picker
 	bag_pool = p_bag_pool
 	node = p_node
@@ -171,6 +175,11 @@ static func price_of_value(def: ItemDef, v: int, p_rules: EconomyRules, p_mult: 
 ## 246 补充二：给了 [param inst] 且它碎了，单件定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
+	var plain := _plain_sell_price(def, inst)
+	return plain if sell_mult == 1.0 else floori(plain * sell_mult + 0.000001)
+
+
+func _plain_sell_price(def: ItemDef, inst: ItemInstance) -> int:
 	if def != null and SCRAP_TO_INTACT.has(String(def.id)):
 		return _sell_price_of_scrap(def, inst)
 	var base := sell_price_for(def, inst, rules)
@@ -309,13 +318,13 @@ func sync() -> void:
 		if not board.has_item(uid):
 			var home := _find_home(uid)
 			taken[uid] = int(resale.get(uid, goods_price(home) if home != null else price_of(_owned[uid][2])))
-	first_uid = _pick_first()
-	if first_uid >= 0:
-		taken[first_uid] = first_price(_find_home(first_uid))
 	for it in _offered():
 		given[it.uid] = sell_price_of(it.def, it)
 	if market != null:
 		given = market.quote(_offered())
+	first_uid = _pick_first()
+	if first_uid >= 0:
+		taken[first_uid] = first_price(_find_home(first_uid))
 	settle()
 	table_changed.emit()
 
@@ -565,6 +574,22 @@ func set_aside(uid: int, paid: int) -> ItemInstance:
 	return inst
 
 
+## JOINT-05 晶货鉴样：[param uid] 从货架上换走（0 = 货架上没有），[param mine] 摆到它的位置，差价 [param paid] 进钱袋。桌上得是空的。返回换走的那件
+func barter(uid: int, mine: ItemInstance, paid: int) -> ItemInstance:
+	var got := board.get_item(uid)
+	if got != null:
+		board.remove(uid)
+		got.state.erase(SOLD_IN_KEY)
+	mine.state[SOLD_IN_KEY] = true
+	if got == null or not board.place(mine, got.origin, got.rotation):
+		board.try_add(mine, true)     # 摆不下就收进里屋
+	purse += paid
+	_commit_owned()
+	_persist()
+	table_changed.emit()
+	return got
+
+
 ## 补的余款进这家的钱袋
 func receive(paid: int) -> void:
 	purse += paid
@@ -698,7 +723,7 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 		picks = fixed_stock(node.content, items)     # 313：节点写死的货架，不抽、不加包和金银
 	else:
 		var cands := candidates(rules, items)
-		var want := rules.shop_stock
+		var want := rules.shop_stock + more_stock
 		if held != null:
 			cands.erase(held.id)
 			want -= 1

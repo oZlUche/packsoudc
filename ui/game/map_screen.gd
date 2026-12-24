@@ -14,6 +14,7 @@ const PrivateServices := preload("res://core/run/roles/private_services.gd")
 ## 227：悬浮窗里敌人棋盘的格子（正常 60，框又占两边各 40 —— 缩一档放得进纸签）
 ## §4.2 行动预览里金币图的边长（浮窗正文字号上下）
 const HudBar := preload("res://ui/hud/widgets/hud_bar.gd")
+const StatusSlate := preload("res://ui/hud/widgets/status_slate_widget.gd")
 const PREVIEW_COIN_PX := 16
 const SettingsScreenScript := preload("res://ui/game/settings_screen.gd")
 const EncyclopediaScreenScript := preload("res://ui/game/encyclopedia_screen.gd")
@@ -739,6 +740,12 @@ func _on_chilled(level: int, was: int, vitality: int) -> void:
 		_hud_host.notice(UiText.t("chill.note_vitality") % vitality, true)
 	if level != was:
 		_note("　" + UiText.t("chill.note_up" if level > was else "chill.note_down") % level)
+
+
+## WEATHER-02 暖冬
+func _on_ice_broke(_a: int, _b: int) -> void:
+	_note("　" + UiText.t("weather.ice_broke"))
+	_hud_host.notice(UiText.t("weather.ice_broke"), true)
 
 
 ## MAP05-E：手炉自动添火，说清烧了什么
@@ -1767,6 +1774,10 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % int(close.player))
 	else:
 		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
+	var comm := CommissionModule.of(_run)
+	if comm != null:
+		for w in comm.ways():     # NOTE-02：是不是指定的那一处
+			ledger.add_row(UiText.t("commission.way"), StatusSlate.way_text(self, w))
 	var left := _run.storage.item_count()
 	if left > 0:
 		var left_value := 0
@@ -2232,6 +2243,7 @@ func _adopt() -> void:
 	_sync_station()
 	_init_field_rest()
 	_run.travel.moved.connect(_on_moved)
+	_run.ice_broke.connect(_on_ice_broke)
 	_run.travel.waited.connect(func(actions: int):
 		_note("　原地等待：%s −%d" % [Glossary.COUNTDOWN_WORD, actions])
 		_after_move())
@@ -2278,6 +2290,10 @@ func _adopt() -> void:
 	if comm != null:
 		comm.marked.connect(_refresh_kit_marks)
 		comm.said.connect(say)
+	if JointModule.of(_run) != null:
+		JointModule.of(_run).noticed.connect(func(text: String):     # JOINT-05：见到缺件
+			say(text)
+			_hud_host.notice(text, false))
 	var spec := SpecialtyModule.of(_run)     # FACTION-01
 	if spec != null:
 		spec.updated.connect(func():
@@ -3047,6 +3063,7 @@ func _refresh_kit_marks() -> void:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+	_view.fogged = Weather.hidden_ids(_run)     # WEATHER-01
 
 
 ## GUILD-02：饵把一场战斗引过来了，两个点换了样子

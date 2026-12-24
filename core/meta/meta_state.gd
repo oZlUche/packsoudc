@@ -72,6 +72,8 @@ var chapter_extractions: Dictionary = {}
 var boss_kills: int = 0
 ## P01：按章实证首胜与待确认的开图提示。旧档可以有入口而没有首胜。
 var core_clears: Array[StringName] = []
+## WEATHER-01：每张主图下一趟的天候 {图: 种类}，空串 = 晴天，没记 = 还没定过（也是晴天）
+var weather: Dictionary = {}
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
@@ -166,6 +168,8 @@ var last_carry: Array = []
 var last_carry_funds: int = 0
 ## BENCH-01 试阵台存下的那一套：{character, rows: [{uid, id, origin, rot}]}，先包后物；出征页【试阵台那套】读它。空 = 没存过，不写键
 var bench_carry: Dictionary = {}
+## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
+var last_trip: Dictionary = {}
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
@@ -740,6 +744,7 @@ func _adopt(inst: ItemInstance) -> bool:
 	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
 	if inst.prep_for() != prep:
 		inst.state.erase(ItemInstance.PREP_KEY)     # TECH-LAB-01：那张已经打好、换掉了
+	inst.state.erase(TradeKits.TOUCHED)     # KIT-03：「换过」只管这一局；接穗标记留到种下
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有
@@ -1238,6 +1243,7 @@ func to_dict() -> Dictionary:
 		"coach_done": coach_done.duplicate(),     # 统一教程 C
 		"briefing_seen": _names_of(briefing_seen),     # 218 补充一
 		"flags": flags.duplicate(),
+		"weather": weather.duplicate(),     # WEATHER-01：只加带默认值的字段，不升版
 		"tech_levels": tech_levels.duplicate(),
 		"tech_deposits": tech_deposits.duplicate(true),
 		"market_stock": market_stock.duplicate(true),     # 251
@@ -1330,6 +1336,8 @@ func to_dict() -> Dictionary:
 		out["bag_tunes"] = tunes     # TECH-TUNE-01：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
+	if not last_trip.is_empty():
+		out["last_trip"] = last_trip.duplicate(true)     # STEWARD-01：同上
 	P06MapParcels.to_save(self, out)     # P06-3 r2
 	return out
 
@@ -1424,6 +1432,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:
 		for k in d.get(key, {}):
 			(m.get(key) as Dictionary)[String(k)] = int((d[key] as Dictionary)[k])
+	for k in d["weather"] if d.get("weather") is Dictionary else {}:
+		m.weather[String(k)] = String(d["weather"][k])     # WEATHER-01
 	for key in ["score", "runs", "extractions", "deaths", "best_value", "boss_kills", "battles_won", "market_seed",
 			"insight", "insight_earned", "insight_spent"]:
 		m.set(key, int(d.get(key, 0)))
@@ -1485,6 +1495,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
+	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))

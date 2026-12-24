@@ -1,0 +1,125 @@
+{
+	"edges": [
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 1,
+			"kind": "",
+			"layout": {},
+			"to": 2
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 2,
+			"kind": "",
+			"layout": {},
+			"to": 3
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 2,
+			"kind": "",
+			"layout": {},
+			"to": 4
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 1,
+			"kind": "",
+			"layout": {},
+			"to": 5
+		}
+	],
+	"entry_ids": [
+		1
+	],
+	"goal_ids": [
+		3,
+		4
+	],
+	"layout_kind": "line",
+	"layout_meta": {},
+	"nodes": [
+		{
+			"content": {},
+			"content_seed": 77000001,
+			"danger": 0,
+			"erosion_band": 0,
+			"id": 1,
+			"layout": {
+				"col": 0,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 0,
+			"type": "spawn",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 77000002,
+			"danger": 0,
+			"erosion_band": 1,
+			"id": 2,
+			"layout": {
+				"col": 1,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 1,
+			"type": "rest",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 77000003,
+			"danger": 0,
+			"erosion_band": 2,
+			"id": 3,
+			"layout": {
+				"col": 2,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 2,
+			"type": "extract",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 77000004,
+			"danger": 0,
+			"erosion_band": 2,
+			"id": 4,
+			"layout": {
+				"col": 2,
+				"row": 2
+			},
+			"state": 0,
+			"tier": 2,
+			"type": "extract",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 77000005,
+			"danger": 0,
+			"erosion_band": 0,
+			"id": 5,
+			"layout": {
+				"col": 0,
+				"row": 2
+			},
+			"state": 0,
+			"tier": 0,
+			"type": "rest",
+			"zone": 0
+		}
+	],
+	"routes": [],
+	"version": 1,
+	"zones": []
+}

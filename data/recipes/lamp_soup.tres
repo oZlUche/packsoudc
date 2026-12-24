@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_k7rp4"]
+
+[resource]
+script = ExtResource("1_k7rp4")
+id = &"lamp_soup"
+display_name = "菌灯汤"
+display_names = {
+"en": "Lampcap Soup"
+}
+inputs = Array[StringName]([&"glowcap", &"wild_scallion"])
+output = &"lamp_soup"
+adjacent = true
+learned_at = &"sunken_mine"
+note = "把夜光菌盖拖到野葱上。"
+notes = {
+"en": "Drag Glowcap onto Wild Scallion."
+}

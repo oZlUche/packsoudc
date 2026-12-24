@@ -199,7 +199,7 @@ func sync_commissions() -> bool:
 func board_refresh() -> bool:
 	if not ask("commission.board")["ok"] or not flow.commissions_visible():
 		return false
-	NoticeBoard.refresh(flow.meta)
+	NoticeBoard.refresh(flow.meta, flow.items)
 	return true
 
 

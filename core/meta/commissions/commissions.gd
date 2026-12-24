@@ -31,7 +31,11 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"route_quote",     # ENVOY-01
 	&"exhibit_hall", &"advance_order", &"tariff_pact",     # ENVOY-02
 	&"pick_still", &"pick_late", &"twin_trial",     # FACTION-05
-	&"array_bench"]     # BENCH-01
+	&"array_bench",     # BENCH-01
+	&"rack_rental",     # RACK-01
+	&"bell_room",     # BELL-01
+	&"sluice",     # SLUICE-01
+	&"map_rubbing"]     # RUBBING-01
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
 const INQUIRY_REP := 10
 const FINALE_REP := 25
@@ -80,6 +84,12 @@ const GOALS := {
 	&"watch_beast": [CommissionStage.FIELD],     # GUILD-02：在同一头标着的野兽旁边看两处不同的点（放归的也算）
 	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
 	&"leave_item": [CommissionStage.FIELD],     # COMM-02：在某一类点（`params.type`）留下一件（`params.id`）
+	&"carry_parcel": [CommissionStage.CARRY],     # NOTE-02：借来的货捆带出去、带回来（[SecondNotes]）
+	&"rest_exit": [CommissionStage.CARRY],     # NOTE-02：到过休息点，再从指定的撤离点离开
+	&"donate_meal": [CommissionStage.FIELD],     # NOTE-02：在休息点留下一份自带的普通餐食，救护交付也算
+	&"sow_change": [CommissionStage.CAMP],     # NOTE-02：同一块地换种另一种作物
+	&"compare_quotes": [CommissionStage.CAMP],     # NOTE-02：同一张配方看过真料、补料两种报价
+	&"use_aid": [CommissionStage.FIELD],     # NOTE-02：升级选牌时重选或跳过一次
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 	&"compare": [CommissionStage.CAMP],     # ENVOY-01：并排看两份材料，点出对不上的那一处（[CaseFile]）
 	&"verify": [CommissionStage.FIELD],     # ENVOY-01：到标出来的点，拿证词和现场比，点出对不上的那一处

@@ -576,8 +576,16 @@ func skip() -> bool:
 	_consume(offer_qual)     # 跳过献祭换来的 / 改信重选的那一次：这次就算用掉了
 	offer_ids.clear()
 	offer_qual = false
+	_tell_aid()
 	level_changed.emit()
 	return true
+
+
+## NOTE-02：重选、跳过了一次 —— 带着的「记下选择」记上
+func _tell_aid() -> void:
+	var mod := CommissionModule.of(_run)
+	if mod != null:
+		mod.on_aid()
 
 
 ## P07-L1-16：这一次普通选牌拿的是角色牌（「留一手」等，由 [P07EncounterActions] 记账、发效果）—— 这一级照样算选过，
@@ -613,6 +621,7 @@ func reroll() -> bool:
 	if held != "":
 		tools.after_reroll(self, held, held_at)
 	StillPick.on_reroll(self)     # FACTION-05
+	_tell_aid()
 	level_changed.emit()
 	return true
 
