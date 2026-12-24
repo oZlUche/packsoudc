@@ -23,7 +23,7 @@ var rules: Array[AbilityRule] = []
 ## 而且这样战斗层完全不需要认识 [GridInventory]。
 var linked_uids: Array[int] = []
 
-## FLASK-01：屏幕上方挨着的参战道具 uid（只有听上方出手的瓶罐才记，[method FlaskToss.compile_into]）
+## FLASK-01：指着的参战道具 uid（只有跟着别人出手的瓶罐才记，[method FlaskToss.compile_into]）
 var above: Array[int] = []
 
 ## 108（作者定）：**附加规则**的来源 —— 别人挂到我身上的规则（邻居的增益规则、信仰附魔），与 [member rules] 的下标对齐；

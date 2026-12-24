@@ -33,7 +33,7 @@ static func run_catalog(t: TestCase) -> void:
 
 
 static func run_plan(t: TestCase) -> void:
-	t.begin("CHARM-01 · 贴给正下方：空着不烧；两张压同一件只贴靠左的；纸符底下是纸符不贴")
+	t.begin("CHARM-01 · 贴给指着的那件（没转时朝下）：空着不烧；转了贴另一边；两张压同一件只贴靠左的；纸符底下是纸符不贴")
 	var db := U1._db()
 	var empty := _spec(db, [[&"charm_haste", Vector2i(0, 0)], [SWORD, Vector2i(1, 0)]])
 	t.eq([Charms.burnt(empty), empty.breakers.has(Charms.KEY)], [[] as Array[int], false], "正下方是空的：不贴、不烧")
@@ -42,6 +42,9 @@ static func run_plan(t: TestCase) -> void:
 	t.eq(two.breakers[Charms.KEY]["on"], {H._uid(two, &"warhammer"): "charm_haste"}, "贴的是快字")
 	var pile := _spec(db, [[&"charm_guard", Vector2i(0, 0)], [&"charm_haste", Vector2i(0, 1)], [SWORD, Vector2i(0, 2)]])
 	t.eq(Charms.burnt(pile), [H._uid(pile, &"charm_haste")] as Array[int], "上面那张底下是纸符：不贴")
+	for rot in 4:
+		var side := _spec(db, [[&"charm_haste", Vector2i(1, 1), rot], [SWORD, Vector2i(2, 1)]])
+		t.eq(Charms.burnt(side).size(), int(rot == 3), "剑在右边，转 %d 下" % rot)
 
 
 static func run_words(t: TestCase) -> void:
