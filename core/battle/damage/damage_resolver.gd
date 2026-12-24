@@ -92,6 +92,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		packet.cancelled = true     # ELITE-04 偷渡客躲在箱子里
 	if victim.trick != null and not packet.cancelled and not pure and packet.source_side != victim.side and victim.trick.shrug(ctx, packet):
 		packet.cancelled = true     # RUINS-FOE-01 数数的人
+	if not packet.cancelled and not pure and Outfits.dodges(ctx, packet):
+		packet.cancelled = true     # SET-01 身上的【闪避】
 
 	if packet.cancelled:
 		packet.final = 0
@@ -99,6 +101,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		if ctx.trace != null:
 			_trace(ctx, packet, raw_in, hp_before, taken_factor)
 		_notify(ctx, packet, td)
+		if packet.dodged:
+			Outfits.dodged(ctx, victim)     # SET-01
 		return 0
 
 	# 478：确认打得中才乘的那几条（稳手、破釜沉舟）
@@ -281,6 +285,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		hitter.trick.landed(ctx, packet)     # HUNTER-02
 	if victim.role != null:
 		victim.role.aftermath(ctx, victim, victim, packet)     # 478
+	if packet.block > 0:
+		Outfits.blocked(ctx, victim)     # SET-01
 	if other != null and other.role != null:
 		other.role.aftermath(ctx, other, victim, packet)
 	if victim.stars != null:

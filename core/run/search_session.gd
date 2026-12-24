@@ -107,6 +107,8 @@ func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: 
 var extra_searches: int = 0
 ## WEATHER-01 下雨：这一次翻到带这些标签的，头一件多得一份（空 = 没这回事）
 var echo_tags: Array[StringName] = []
+## NIGHT-01：翻到的头一件换成高一档的 `func(got, 这个会话)`；没接 = 没这回事
+var lift: Callable = Callable()
 ## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
 var fewer_searches: int = 0
 ## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
@@ -168,6 +170,8 @@ func search() -> Dictionary:
 		got = drawn["got"]
 		normal_drew = bool(drawn["drew"])
 		var crng: RandomNumberGenerator = drawn["crng"]
+		if normal_drew and lift.is_valid():
+			lift.call(got, self)
 		if normal_drew:
 			_echo(got)
 			if gift != &"":     # DISPUTE-01 药圃：一处多给一回
@@ -239,7 +243,7 @@ func _raise(got: Array[StringName]) -> void:
 			return up.rarity == d.rarity + 1 and (not same_kind or SearchSession.in_kind(up, only_tags)))
 		var weights: Array[float] = []
 		for id in ids:
-			weights.append(SearchSession.weight_mult(items.get_def(id), produce))
+			weights.append(SearchSession.weight_mult(items.get_def(id), produce) * items.favor_of(id))
 		var k := MapRng.pick_index(weights, roll)
 		if k >= 0:
 			got[i] = ids[k]
@@ -514,7 +518,7 @@ static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: 
 	var tier_sum := {}
 	for id in ids:
 		var d := p_items.get_def(id)
-		var m := 1.0 if p_flat.has(id) or p_tier.has(id) else weight_mult(d, p_produce)
+		var m := 1.0 if p_flat.has(id) or p_tier.has(id) else weight_mult(d, p_produce) * p_items.favor_of(id)
 		out.append(m)
 		var t := int(p_tier.get(id, d.rarity))
 		tier_sum[t] = float(tier_sum.get(t, 0.0)) + m

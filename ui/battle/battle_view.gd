@@ -836,6 +836,18 @@ func _apply(e: BattleEvent) -> void:
 				if word != "" and not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(word, Color.PALE_GREEN, _popup_scale())
 				return
+			if String(e.payload.get("effect", "")) == Instruments.EFFECT:     # INSTR-01：合上时亮一条线；推迟、提前的那把冷却跟着挪
+				var rung := Instruments.target_side(e)
+				if e.payload.has("target") and rung >= 0 and rung < _overlays.size():
+					match String(e.payload.get("phase", "")):
+						Instruments.PAIR:
+							if not _suppress_popups:
+								_overlays[rung].link(e.get_int(&"uid"), e.get_int(&"target"), StatMath.to_float(e.time))
+						Instruments.DELAY:
+							_overlays[rung].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+						Instruments.HURRY:
+							_overlays[rung].hurry_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+				return
 			if String(e.payload.get("effect", "")) == FlaskToss.EFFECT:     # FLASK-01：扔中了没用，飘在对手那边
 				var fizzled := FlaskToss.popup(e)
 				if fizzled != "" and not _suppress_popups and e.side >= 0 and 1 - e.side < _panels.size():
@@ -872,8 +884,14 @@ func _apply(e: BattleEvent) -> void:
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
 				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
+				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
+					var lit: Array = e.payload["lamp"]
+					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
+						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来
+							_overlays[e.side].fall(int(uid), StatMath.to_float(e.time))
+							continue
 						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
 						if not _suppress_popups:
 							_overlays[e.side].flash(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))

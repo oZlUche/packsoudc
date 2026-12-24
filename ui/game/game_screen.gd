@@ -309,6 +309,8 @@ func _take_to_player(from: ItemContainer, uid: int) -> String:
 
 ## 对手叫什么（战前准备、战斗回放共用）：从这一场的敌人内容（点里的，或搜索遭遇现造的）查定义；查不到就「敌人」。档位是内部数，不写
 func _enemy_name(content: Dictionary) -> String:
+	if content.has("puzzle"):
+		return UiText.t("puzzle.dummy")     # PUZZLE-01
 	var def := flow.enemies.enemy(StringName(String(content.get("enemy", "")))) if not content.is_empty() else null
 	if def == null:
 		return UiText.t("screen.enemy")
@@ -329,7 +331,7 @@ func _enemy_plate(content: Dictionary) -> Nameplate:
 	var id := StringName(String(content.get("enemy", ""))) if not content.is_empty() else &""
 	var def := flow.enemies.enemy(id) if id != &"" else null
 	if def == null:
-		var blank := Nameplate.new().setup(UiText.t("screen.enemy"), "", null, Nameplate.COMPACT_PORTRAIT)
+		var blank := Nameplate.new().setup(_enemy_name(content), "", null, Nameplate.COMPACT_PORTRAIT)
 		blank.portrait_slot.set_mirrored(true)
 		return blank
 	var metal := _enemy_metal(content)
@@ -477,10 +479,10 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 
 
 ## 「获得」弹窗（作者 12-05）：直接给的东西一件一行，写明已经放在地上。返回整张遮罩（已经加进本屏）
-func _gift_page(items: Array[ItemInstance], on_ok: Callable) -> Control:
+func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "", said: String = "") -> Control:
 	var page := _shade(0.6, true)
 	page.name = "GiftPopup"
-	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	var panel := _modal_panel(title if title != "" else UiText.t("card_gift.title"), 20)
 	panel.custom_minimum_size.x = 360
 	page.get_child(0).add_child(panel)
 	var col := _vbox(10)
@@ -498,7 +500,7 @@ func _gift_page(items: Array[ItemInstance], on_ok: Callable) -> Control:
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(name_l)
 		col.add_child(row)
-	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	var note := _label(said if said != "" else UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(note)
 	var ok := _button(UiText.t("arrive.ok"), on_ok, 14)

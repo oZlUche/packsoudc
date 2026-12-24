@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_7v4cg"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_1ggtr"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/fell_pick.gd" id="3_wabmy"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_qjvan"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="5_pqcsc"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="6_b02pg"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_lxixv"]
+
+[sub_resource type="Resource" id="Resource_v8idq"]
+script = ExtResource("3_wabmy")
+pick = &"foe"
+
+[sub_resource type="Resource" id="Resource_nhyws"]
+script = ExtResource("1_7v4cg")
+label = "「记住了。」（这一局对{fell_foe}伤害 +{fell_foe_pct}%）"
+labels = {
+"en": "\"I'll remember.\" (Damage to {fell_foe} +{fell_foe_pct}% this run)"
+}
+outcomes = Array[ExtResource("2_1ggtr")]([SubResource("Resource_v8idq")])
+
+[sub_resource type="Resource" id="Resource_vfgkm"]
+script = ExtResource("5_pqcsc")
+
+[sub_resource type="Resource" id="Resource_hteo0"]
+script = ExtResource("3_wabmy")
+
+[sub_resource type="Resource" id="Resource_3jkai"]
+script = ExtResource("1_7v4cg")
+label = "把棍子拔了（体力 +{restore_vitality_amount}）"
+labels = {
+"en": "Pull the stick out (Vitality +{restore_vitality_amount})"
+}
+outcomes = Array[ExtResource("2_1ggtr")]([SubResource("Resource_vfgkm"), SubResource("Resource_hteo0")])
+
+[sub_resource type="Resource" id="Resource_0g6ul"]
+script = ExtResource("6_b02pg")
+
+[sub_resource type="Resource" id="Resource_gdses"]
+script = ExtResource("3_wabmy")
+pick = &"card"
+
+[sub_resource type="Resource" id="Resource_0kr71"]
+script = ExtResource("1_7v4cg")
+label = "坐一会儿（倒计时 −{pass_time_actions}，下一次升级多 {fell_cards} 张可选的牌）"
+labels = {
+"en": "Sit a while (Countdown −{pass_time_actions}, +{fell_cards} card at next level-up)"
+}
+outcomes = Array[ExtResource("2_1ggtr")]([SubResource("Resource_0g6ul"), SubResource("Resource_gdses")])
+
+[resource]
+script = ExtResource("7_lxixv")
+id = &"event_fell_foe"
+title = "上回倒下的地方"
+titles = {
+"en": "Where You Fell"
+}
+text = "路边插着一根木棍，上面绑着你的{fell_token}。
+
+{fell_line}"
+texts = {
+"en": "A stick stands by the road with your {fell_token} tied to it.
+
+{fell_line}"
+}
+options = Array[ExtResource("1_7v4cg")]([SubResource("Resource_nhyws"), SubResource("Resource_3jkai"), SubResource("Resource_0kr71")])

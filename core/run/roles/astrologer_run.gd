@@ -222,3 +222,8 @@ static func _offer_traveler(session: SearchSession) -> void:
 static func _weights(session: SearchSession, pool: Array[StringName]) -> Array[float]:
 	return SearchSession.item_weights(pool, session.rules, session.items, session.depth, session.node.danger, session.produce, session.extra_ids)
 #endregion
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"star_astrolabe"

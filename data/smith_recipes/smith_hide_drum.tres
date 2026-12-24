@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_ednkf"]
+
+[resource]
+script = ExtResource("1_ednkf")
+id = &"smith_hide_drum"
+output = &"hide_drum"
+inputs = {
+"seasoned_timber": 1,
+"tanned_leather": 2
+}
+funds = 40
+group = "trinket"

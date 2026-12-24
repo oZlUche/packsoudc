@@ -1,0 +1,36 @@
+{
+  "id": "stray_pup",
+  "display_name": "跟着你的小狗",
+  "display_names": {
+    "en": "Stray Pup"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "pet"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 3
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4
+        },
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

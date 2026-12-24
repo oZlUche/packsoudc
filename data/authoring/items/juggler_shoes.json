@@ -1,0 +1,20 @@
+{
+  "id": "juggler_shoes",
+  "display_name": "杂耍艺人的鞋",
+  "display_names": {
+    "en": "Juggler's Shoes"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth"
+}

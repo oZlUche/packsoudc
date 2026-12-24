@@ -38,6 +38,7 @@ static func run_house(t: TestCase) -> void:
 	var other := low.map.to_dict()
 	low.fail(&"time_out")
 	f._settle_run()
+	f.meta.fell[String(low.chapter.id)] = {}     # FELL-01：上面那趟倒下会在下一趟图上留一处记号，这里只比猎饵屋
 	f.meta.commissions.rep["hunters"] = 50
 	t.eq([f.buy_bait(), f.meta.funds], ["", 70], "50：买了，扣 30")
 	t.eq([f.buy_bait(), f.meta.funds], [UiText.t("bait.own"), 70], "有一份：不再卖，不扣钱")

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_uf0e4"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_eplbi"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_4yyak"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_amtix"]
+
+[sub_resource type="Resource" id="Resource_1hm02"]
+script = ExtResource("1_uf0e4")
+label = "进门"
+labels = {
+"en": "Go in"
+}
+
+[resource]
+script = ExtResource("4_amtix")
+id = &"moving_door"
+title = "帮人搬家"
+titles = {
+"en": "Moving Day"
+}
+text = "她把钥匙挂在脖子上，看了看车，又看了看房子。"
+texts = {
+"en": "She hangs the key around her neck, looks at the cart, then at the house."
+}
+options = Array[ExtResource("1_uf0e4")]([SubResource("Resource_1hm02")])

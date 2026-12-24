@@ -2483,8 +2483,10 @@ static func validate_techs(ctx: Context, report: ImportReport) -> void:
 			elif (ctx.techs[d.requires[i]] as TechDef).tree != d.tree:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 在另一棵树上（两棵树互不做前置）" % d.requires[i])     # 319
 		for id in d.needs:     # TECH-FOLD-01：条件里的科技得有、级数够
-			var other := ctx.techs.get(StringName(String(id)), null) as TechDef
-			if other == null or other.max_level() < int(d.needs[id]):
+			for one in TechService.gate_techs(String(id)):
+				var other := ctx.techs.get(one, null) as TechDef
+				if other != null and other.max_level() >= int(d.needs[id]):
+					continue
 				report.error("techs/%s.needs.%s" % [d.id, id], "没有这项科技，或者它没有 %d 级" % int(d.needs[id]))
 	var loop := TechService.cycle_members(defs)
 	if not loop.is_empty():
@@ -2716,6 +2718,9 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(at, "空的后果")
 			elif o is GrantBelt:
 				check_belt_ref((o as GrantBelt).skill, at, ctx, report)
+			elif o is GivePickItem:     # CHAIN-02
+				if (o as GivePickItem).slot < 0 or (o as GivePickItem).key == &"":
+					report.error(at, "几件里挑一件：要有 key，第几件从 0 数")
 			elif o is GivePoolItem:
 				var gp := o as GivePoolItem
 				if gp.count < 1:
@@ -2724,6 +2729,9 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 					report.error(at, "找不到奖励池 '%s'" % gp.pool)
 			elif o is ChangeMoney and (o as ChangeMoney).reward_key != &"" and not _event_has_reward(def, (o as ChangeMoney).reward_key):
 				report.error(at, "按奖励定价的钱：这个事件里没有 key 为 '%s' 的池奖励" % (o as ChangeMoney).reward_key)
+			elif o is LoseItem and (o as LoseItem).even_kept:
+				if (o as LoseItem).pick != LoseItem.Pick.BY_ID or not ctx.items.is_empty() and not ctx.items.has((o as LoseItem).item):
+					report.error(at, "连锁着的也交，只能指定一件认得的道具")     # CHAIN-02
 			elif o is LoseItem and not _option_checks_takeable(opt, o as LoseItem):
 				report.error(at, "失去道具前得有一条 takeable 的 has_item 挡着（锁定、独一的拿不走，条件和扣除要看同一批）")
 			elif o is ChangeReputation:     # EVENT-MORE-02
@@ -3584,7 +3592,7 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 
 	if def.adjacency != null:
 		var ap := def.adjacency
-		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty() and ap.grant_push <= 0.0 and not ap.grant_link:
+		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty() and ap.grant_push <= 0.0 and ap.grant_early <= 0.0 and not ap.grant_link:
 			report.warn("adjacency.grant", "标了增益格却没有加成也没有附加规则，不会点亮任何东西")
 		if not ap.grant_rules.is_empty() and ap.grant_cells.is_empty():
 			report.warn("adjacency.grant_rules", "写了附加规则却没有增益格，挂不到任何邻居身上")

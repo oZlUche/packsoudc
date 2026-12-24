@@ -110,6 +110,7 @@ func _before(ctx: RuleContext, st: Dictionary) -> void:
 		if bool(res.get("dodged", false)):
 			p.cancel()
 			if not bool(res.get("replay", false)):
+				p.dodged = true     # SET-01
 				_lean(me)
 				_note(ctx, res)
 				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_DODGE,

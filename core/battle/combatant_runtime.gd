@@ -35,6 +35,8 @@ var item_power: Dictionary = {}
 var item_calls: Dictionary = {}
 ## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
 var item_push: Dictionary = {}
+## MINE-BOSS-03：uid → 开战头几秒急速加几成（[member CompiledItem.early]）
+var item_early: Dictionary[int, int] = {}
 ## STAGGER-01：uid → 第一次往后挪多少（[member CompiledItem.late]）
 var item_late: Dictionary = {}
 var hurries := false
@@ -59,6 +61,10 @@ var loaded_holders: Dictionary = {}
 var item_primed: Dictionary = {}
 ## ARROW-01：这一方的武器上次被钩绳箭推迟的时刻（uid → 定点）
 var hooked_at: Dictionary = {}
+## INSTR-01：上次被手铃推迟的时刻（uid → 定点）；带着的乐器（uid → 名字）；刚响过的（[Instruments]）
+var rung_at: Dictionary = {}
+var instruments: Dictionary = {}
+var rings: Array = []
 ## ARROW-01：这一场已经掷过「收回来」的箭（uid → true）
 var arrow_rolled: Dictionary = {}
 
@@ -93,6 +99,8 @@ var clock_vent: ClockVent = null
 var thunder: ThunderFall = null
 ## 被停住的道具：uid → 停到几时（[ItemHold]）
 var held: Dictionary = {}
+## FORD-BOSS-03：掉下去、这一场再也不动的几件（uid → true，[IceFall]）；它们挂在邻居身上的规则也停
+var fallen: Dictionary = {}
 ## HUNTER-02：自带的一手本事（没有 = null）
 var trick: FoeTrick = null
 ## MAP07-D：急速被压低的道具：uid → 百分之几（[TideRise] 泡在水里的武器）
@@ -143,6 +151,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.resources = ResourcePool.new()
 	rt.amps = spec.amps.duplicate()
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
+	rt.amps.append_array(Outfits.amps(spec.breakers))     # SET-01
 	rt.first_cost_pct = spec.first_cost_pct
 	rt.breakers = spec.breakers.duplicate(true)
 	rt.shuttle = spec.shuttle.duplicate()
@@ -160,6 +169,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_above[it.source_uid] = it.above
 		if not it.tags.is_empty():
 			rt.item_tags[it.source_uid] = it.tags
+			if it.tags.has(Instruments.TAG):
+				rt.instruments[it.source_uid] = it.def_id
 		if not it.loaded.is_empty():
 			rt.item_loaded[it.source_uid] = it.loaded
 		if it.power_mult != StatMath.ONE:
@@ -170,6 +181,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.stopped_uids[it.source_uid] = true
 		if not it.push.is_empty():
 			rt.item_push[it.source_uid] = it.push
+		if it.early > 0:
+			rt.item_early[it.source_uid] = it.early
 		if it.late > 0:
 			rt.item_late[it.source_uid] = it.late
 		for r in it.rules:
@@ -845,6 +858,11 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		amount = role.healing(self, amount)
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
 	var more := role.heal_more(self) if actual > 0 and role != null else 0     # 478
+	if actual > 0:     # BREW-01
+		var boost := 0
+		for b in buffs:
+			boost = maxi(boost, b.def.heal_boost)
+		more += StatMath.mul(actual, StatMath.from_percent(boost))
 	if more > 0:
 		actual += resources.change(BattleStats.RES_HP, more, reason)
 	if actual > 0 and stars != null:

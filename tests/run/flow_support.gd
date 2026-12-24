@@ -123,6 +123,8 @@ static func settle_one(f: GameFlow) -> void:
 			f.run.events.current_shop.leave()
 		GameFlow.Screen.RANSOM:
 			f.refuse_ransom()     # 256：天平上不答复就一直停着
+		GameFlow.Screen.LINK:
+			f.link_home()     # LINK-01：打赢核心以后回营
 		GameFlow.Screen.EVENT:
 			if f.run.events.pending_event() != null:
 				f.choose_event(0)

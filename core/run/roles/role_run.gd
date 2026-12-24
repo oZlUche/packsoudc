@@ -77,6 +77,11 @@ func talked_about(_extracted: bool) -> String:
 	return ""
 
 
+## 上回倒下的地方插着的棍子上绑的是什么（FELL-01）；没有自己的就是一卷绳
+func fell_token() -> StringName:
+	return &"rope_coil"
+
+
 ## 成功撤离的结算单：钱已经填好，带回的东西还没点
 func closing(_run: RunState, _result: RunResult) -> void:
 	pass
