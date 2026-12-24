@@ -13,6 +13,6 @@ descriptions = {
 "en": ""
 }
 preset = true
-items = Array[StringName]([&"longsword", &"round_shield", &"leather_armor", &"bandage", &"salve", &"ration"])
+items = Array[StringName]([&"longsword", &"round_shield", &"leather_armor", &"bandage", &"salve", &"knife"])
 tier = &"advanced"
 ticket = &"ticket_standard"

@@ -13,5 +13,5 @@ descriptions = {
 "en": ""
 }
 preset = true
-items = Array[StringName]([&"shortbow", &"arrows", &"knife", &"salve", &"ration"])
+items = Array[StringName]([&"shortbow", &"arrows", &"shortsword", &"salve", &"leather_armor"])
 tier = &"paid"
