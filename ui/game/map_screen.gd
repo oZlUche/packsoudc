@@ -85,6 +85,8 @@ var _reveal_tween: Tween = null
 var _floating: Array[Control] = []
 ## 277 第 3 条：连走还剩的点（第一个是下一步）；空 = 没在连走
 var _walk: Array[int] = []
+## 第几次动身：上一次留下的计时到点时对不上号，就不替这一次催步（MOD-553）
+var _walk_no := 0
 ## 277 第 3 条：连走两步之间等多久（棋子跳完落地；动画关着不等）
 const WALK_PAUSE_SEC := 0.05
 ## P04「试试留空」：这次开的搜索会话是不是新版废墟的普通搜索（是 = 会话本身，结算时看要不要给入口卡）
@@ -742,6 +744,10 @@ func _sync_station() -> void:
 		for id: int in signs:
 			if not tags.has(id):
 				tags[id] = signs[id]
+		var roads := RoadSigns.labels(_run)     # SIGN-01：「小心」照见的，牌子自己
+		roads.merge(RoadSignText.tags(_run))
+		for id: int in roads:
+			tags[id] = roads[id] if not tags.has(id) else "%s · %s" % [tags[id], roads[id]]
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -753,6 +759,7 @@ func _sync_station() -> void:
 		_sync_merchant()
 		_note_chest_coins()
 	_view.mended = MendedPlaces.look(_run)
+	_view.road_signs = RoadSigns.spots(_run)
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
@@ -1699,6 +1706,7 @@ func _process(_delta: float) -> void:
 		_sync_bunkhouse()
 	if _run != null and not _run.cloud.is_empty():
 		_sync_cloud()
+	_sync_sign()
 	if _run != null and not _run.root_house.is_empty():
 		_sync_house()
 	if _run != null and not _run.rolling_hold.is_empty():
@@ -1757,6 +1765,93 @@ func _show_sign() -> void:
 
 func _trade_ready() -> bool:
 	return _map_available() and CaravanStop.can_trade(_run.events, _run.current_node())
+
+
+#region SIGN-01 立一块牌子（[RoadSigns]）
+var _sign_key: Button = null
+var _sign_shade: Control = null
+var _sign_box: RoadSignBox = null
+
+
+## 能立就亮出键；刚走到一块牌子跟前就打开看
+func _sync_sign() -> void:
+	if _run == null or not _map_available() or _coach != null:
+		if _sign_key != null:
+			_sign_key.hide()
+		return
+	var can := RoadSigns.why_put(_run) == ""
+	var gather := RoadSigns.can_gather(_run)
+	if _sign_key == null and (can or gather):
+		_sign_key = ScrollKey.make("", func(): _sign_act())
+		_sign_key.name = "RoadSign"
+		add_child(_sign_key)
+		_sign_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)     # 随身格和那一排角色、委托的键上面
+		_sign_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_sign_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_sign_key.offset_right = -12
+		_sign_key.offset_bottom = -192
+	if _sign_key != null:
+		_sign_key.visible = can or gather
+		if _sign_key.visible:
+			var text := RoadSignBox.gather_text(_run) if gather else UiText.t("sign.key")
+			if _sign_key.text != text:
+				_sign_key.text = text
+				_sign_key.tooltip_text = RoadSignText.use(RoadSigns.REST) if gather else UiText.t("sign.key_tip")
+	var row := RoadSigns.take_say(_run)
+	if not row.is_empty():
+		_sign_window(UiText.t("sign.title")).read(_run, row)
+
+
+func _sign_act() -> void:
+	if RoadSigns.can_gather(_run):
+		gather_at_sign()
+	else:
+		open_sign()
+
+
+func open_sign() -> bool:
+	if not _map_available() or RoadSigns.why_put(_run) != "":
+		return false
+	_sign_window(UiText.t("sign.key")).plant(_run, RoadSigns.of(flow.meta, _run.chapter.id))
+	return true
+
+
+func _sign_window(title: String) -> RoadSignBox:
+	_confirm = _shade(0.7, true)
+	_sign_shade = _confirm
+	var panel := _modal_panel(title, 22)
+	_confirm.get_child(0).add_child(panel)
+	_sign_box = RoadSignBox.make()
+	panel.content.add_child(_sign_box)
+	_sign_box.closed.connect(cancel_extract)
+	_sign_box.gathered.connect(gather_at_sign)
+	_sign_box.planted.connect(plant_sign)
+	return _sign_box
+
+
+func sign_box() -> RoadSignBox:
+	return _sign_box if _confirm != null and _confirm == _sign_shade else null
+
+
+func plant_sign(tiles: Array, swap: int = 0) -> bool:
+	if not flow.plant_sign(tiles, swap):
+		return false
+	if sign_box() != null:
+		cancel_extract()
+	say(UiText.t("sign.planted"))
+	_after_move()
+	return true
+
+
+func gather_at_sign() -> bool:
+	if sign_box() != null:
+		cancel_extract()
+	var n := flow.gather_at_sign()
+	if n > 0:
+		say(UiText.t("sign.gathered") % n)
+		_after_move()
+	return n > 0
+#endregion
 
 
 ## COMM-02：站在委托要的点上，把那一件留下
@@ -2027,6 +2122,7 @@ func walk_path(to_id: int) -> Array[int]:
 ## 277 第 3 条：沿 [method walk_path] 一步一步走过去，每步照常走 [method step]（扣步数、推猎手 / 侵蚀、存档）；
 ## 走完一步不在地图上了（有事弹出来）、走不动了就停。返回动没动身
 func walk_to(to_id: int) -> bool:
+	_walk_no += 1
 	_walk = walk_path(to_id)
 	if _walk.is_empty():
 		return false
@@ -2075,6 +2171,11 @@ func stop_walk() -> bool:
 	return true
 
 
+func _walk_on(no: int) -> void:
+	if no == _walk_no:
+		_walk_next()
+
+
 func _walk_next() -> void:
 	if _walk.is_empty() or _run == null or not is_inside_tree():
 		_walk.clear()
@@ -2089,7 +2190,7 @@ func _walk_next() -> void:
 	if _walk.is_empty():
 		return
 	if _animate_moves():
-		get_tree().create_timer(_view.settle_left() + WALK_PAUSE_SEC).timeout.connect(_walk_next)     # 作者 12-05：一步的时长按路长定，等这一步站定再走下一步
+		get_tree().create_timer(_view.settle_left() + WALK_PAUSE_SEC).timeout.connect(_walk_on.bind(_walk_no))     # 作者 12-05：一步的时长按路长定，等这一步站定再走下一步
 	else:
 		_walk_next()
 
@@ -4269,6 +4370,11 @@ func _maybe_changed() -> void:
 	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree():
 		return
 	var row: Dictionary = _run.change_news.pop_front()
+	if row.has("text"):     # CURSE-01：只说一句，不弹窗
+		_say(row["text"])
+		_hud_host.notice(row["text"], false)
+		_maybe_changed.call_deferred()
+		return
 	if row["inst"] != null:
 		_gift_popup = _gift_page([row["inst"]] as Array[ItemInstance], close_gifts, UiText.t("change.title"), "%s → %s" % [Names.of(row["was"]), Names.of((row["inst"] as ItemInstance).def)])
 	else:

@@ -354,16 +354,17 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 		for key in it.stats.keys():
 			if SCALED.has(StringName(key)):
 				it.stats.ensure(StringName(key)).cut(part.x, part.y)
-		it.rules = _cut_rules(it.rules, float(part.x) / part.y)
+		it.rules = scale_rules(it.rules, float(part.x) / part.y)
 
 
-static func _cut_rules(rules: Array[AbilityRule], share: float) -> Array[AbilityRule]:
+## 规则里写死的伤害、护甲、回复 ×[param share]（改副本）。[param damage_only] = 只动伤害
+static func scale_rules(rules: Array[AbilityRule], share: float, damage_only := false) -> Array[AbilityRule]:
 	var out: Array[AbilityRule] = []
 	for r in rules:
 		var copy := r.duplicate(false) as AbilityRule
 		var fx: Array[CombatEffect] = []
 		for e in r.effects:
-			if scales(e) and float(e.get("amount")) > 0.0:
+			if scales(e) and float(e.get("amount")) > 0.0 and (not damage_only or e is DealDamage):
 				e = e.duplicate(false) as CombatEffect
 				e.set("amount", float(e.get("amount")) * share)
 			fx.append(e)

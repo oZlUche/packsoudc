@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_ufo5m"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_s1d3j"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_p6cmy"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="4_4wtwp"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="5_q47x3"]
+
+[sub_resource type="Resource" id="Resource_34xj8"]
+script = ExtResource("4_4wtwp")
+intel_range = 2
+
+[sub_resource type="Resource" id="Resource_eipp3"]
+script = ExtResource("1_ufo5m")
+points = 2
+text = "只看得见 {intel_range} 步以内的敌人具体是谁"
+texts = {
+"en": "Only enemies within {intel_range} steps are revealed"
+}
+fields = SubResource("Resource_34xj8")
+
+[sub_resource type="Resource" id="Resource_501tc"]
+script = ExtResource("4_4wtwp")
+intel_range = 1
+
+[sub_resource type="Resource" id="Resource_272g5"]
+script = ExtResource("1_ufo5m")
+text = "缩到 {intel_range} 步"
+texts = {
+"en": "Shrinks to {intel_range} step"
+}
+fields = SubResource("Resource_501tc")
+
+[resource]
+script = ExtResource("5_q47x3")
+id = &"intel"
+display_name = "敌情不明"
+display_names = {
+"en": "Fog of War"
+}
+order = 7
+ranks = Array[ExtResource("1_ufo5m")]([SubResource("Resource_eipp3"), SubResource("Resource_272g5")])

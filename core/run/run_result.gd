@@ -105,6 +105,8 @@ var score: int = 0
 var score_parts: Dictionary = {}
 ## 269：难度档（[member DifficultyDef.level]，普通 0）—— 难度系数按它
 var difficulty_level: int = 0
+## 466：契约难度的总点数（不是契约局 = -1，计分按 [member difficulty_level] 查表）
+var difficulty_points: int = -1
 ## 319：战利分用的「本局新得」价值（[method ItemValue.net_in]：带进来的、买来的扣掉本金）—— 棋盘上带出的 / 保险箱里的。
 ## [member value] / [member safe_value] 照旧是背出去的全价（账单、军功碑看它）
 var loot_net: int = 0
@@ -186,6 +188,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.character_id = state.character_id
 	r.difficulty_id = state.difficulty_id
 	r.difficulty_level = state.difficulty.level if state.difficulty != null else 0
+	r.difficulty_points = state.difficulty.points if state.difficulty != null and state.difficulty.id == Pact.ID else -1
 	r.ended_at = int(Time.get_unix_time_from_system())
 	r.steps = state.travel.clock.total if state.travel != null and state.travel.clock != null else 0
 	if state.travel != null:
@@ -345,10 +348,11 @@ func compute_score(lit: int = 0, rules: ScoreRules = null) -> int:
 	if is_extracted():
 		explore += rules.extract_bonus
 	var growth := rules.growth_points(run_level)     # 372：等级算进点数，战败也保留
-	score_parts = {"loot": loot, "battle": battle, "explore": explore, "mult": MapGraph.normalize(rules.mult(difficulty_level))}     # 1.0 存成 1：存读往返逐字节相同
+	var mult := Pact.score_mult(difficulty_points) if difficulty_points >= 0 else rules.mult(difficulty_level)     # 466：契约局按点数插值
+	score_parts = {"loot": loot, "battle": battle, "explore": explore, "mult": MapGraph.normalize(mult)}     # 1.0 存成 1：存读往返逐字节相同
 	if growth > 0:
 		score_parts["growth"] = growth     # 没升过级的局字节不变
-	score = rules.total(loot, battle, explore, difficulty_level, growth)
+	score = floori(float(loot + battle + explore + growth) * mult + 0.0001) if difficulty_points >= 0 else rules.total(loot, battle, explore, difficulty_level, growth)
 	return score
 
 
@@ -391,6 +395,8 @@ func to_dict() -> Dictionary:
 		d["converted"] = true
 	if run_level > 1:
 		d["level"] = run_level     # 372
+	if difficulty_points >= 0:
+		d["pact_points"] = difficulty_points     # 466：老局字节不变
 	if not sacrifice_items.is_empty() or box_used != &"":
 		d["sacrificed"] = sacrifice_items.size()     # P06-2：没有不写键
 	if parcel_done in [P06MapParcels.DONE_CREATED, P06MapParcels.DONE_REPLACED]:

@@ -43,9 +43,9 @@ static func own_lines(run: RunState) -> Array:
 
 
 ## 自己星轨仪上每条线对上谁。拿了渎神就跟着换名冷却走，借成神牌的那条不再算普通的
-static func own_hits(run: RunState) -> Array:
+static func own_hits(run: RunState, commit: bool = false) -> Array:
 	var core := run.star_core
-	return core.name_lines(own_lines(run), rows(run) + core.plain_rows(), core.own if has(run) else core.Distance.new(), false, run.board)
+	return core.name_lines(own_lines(run), rows(run) + core.plain_rows(), core.own if has(run) else core.Distance.new(), commit, run.board)
 
 
 ## 每条线现在是谁（配方 id，空 = 没有）。[param commit] = 真的要用了（动身、开战），记名、记冷却

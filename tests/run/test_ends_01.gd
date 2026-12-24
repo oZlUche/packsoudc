@@ -88,6 +88,25 @@ static func run_letter(t: TestCase) -> void:
 	_done(f)
 
 
+static func run_umbrella(t: TestCase) -> void:
+	t.begin("ENDS-01 · 借来的伞：借了才写；伞或扣子在手里提醒带上；丢了只写名字；还了划线，没借成就下来")
+	var f := _flow()
+	var B := BorrowedUmbrella
+	var umbrella := _give(f, B.LENT_UMBRELLA)
+	t.eq(_look(f, "umbrella"), [], "没借过，不写")
+	f.meta.set_flag(B.LENT, 1)
+	t.eq(_look(f, "umbrella").slice(1), ["带着它去别的图", &"", ""], "下一段在哪不说")
+	f.meta.warehouse.remove(umbrella.uid)
+	t.eq([_look(f, "umbrella")[1], _of(f, "umbrella")["when"]], ["", L.OPEN], "丢了")
+	t.eq(_ids(L.open_rows(f, [B.LENT_UMBRELLA])), ["umbrella"], "摆在出征棋盘上")
+	_give(f, B.BUTTON)
+	t.eq(_of(f, "umbrella")["art"], {"item": B.BUTTON}, "给了孩子，手里是扣子")
+	L.depart(f)
+	f.meta.set_flag(B.RETURNED, 1)
+	_struck(t, f, "umbrella")
+	_done(f)
+
+
 static func run_cargo(t: TestCase) -> void:
 	t.begin("ENDS-01 · 捎的货：接了就写；送到了划线；不带了、弄丢了直接下来")
 	var f := _flow()

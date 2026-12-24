@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4w1r7"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2over"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_n6k3f"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_w5xqr"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_0u2ia"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_pblct"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="7_vukiq"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_malmj"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_njngr"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_frr8j"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_w66ih"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_4a0vn"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_wc151"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_xbyge"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_3k8ft"]
+
+[sub_resource type="Resource" id="Resource_imsdm"]
+script = ExtResource("4_w5xqr")
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_i311e"]
+script = ExtResource("7_vukiq")
+amount = 12.0
+
+[sub_resource type="Resource" id="Resource_j7bys"]
+script = ExtResource("8_malmj")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_rl1j0"]
+script = ExtResource("3_n6k3f")
+trigger = SubResource("Resource_j7bys")
+cadence = SubResource("Resource_imsdm")
+effects = Array[ExtResource("6_pblct")]([SubResource("Resource_i311e")])
+
+[sub_resource type="Resource" id="Resource_3ya7s"]
+script = ExtResource("9_njngr")
+rules = Array[ExtResource("3_n6k3f")]([SubResource("Resource_rl1j0")])
+
+[sub_resource type="Resource" id="Resource_nenbn"]
+script = ExtResource("14_xbyge")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("13_wc151")
+id = &"upside_lamp"
+display_name = "倒着点的灯"
+display_names = {
+"en": "Upside-Down Lamp"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_nenbn")
+rarity = 4
+weight = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "metal"
+combat = SubResource("Resource_3ya7s")

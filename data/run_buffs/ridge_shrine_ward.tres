@@ -35,7 +35,7 @@ display_name = "神龛庇佑"
 display_names = {
 "en": "Shrine's Shelter"
 }
-description = "本局受到的【雷电】伤害 {modify_damage_percent|signed}%"
+description = "本局受到的雷电伤害 {modify_damage_percent|signed}%"
 descriptions = {
 "en": "Lightning damage taken {modify_damage_percent|signed}% for this run"
 }

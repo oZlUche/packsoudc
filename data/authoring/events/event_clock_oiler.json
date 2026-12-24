@@ -20,13 +20,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "mechanism_parts"
+          "pool": "mechanism_parts",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "轴心松开，你取出{reward_name}，支架缓缓伏了下去。",
+          "text": "轴心松开，你取出{reward_names}，支架缓缓伏了下去。",
           "texts": {
-            "en": "The axle comes loose. You take the {reward_name}, and the bracket slowly sags."
+            "en": "The axle comes loose. You take the {reward_names}, and the bracket slowly sags."
           }
         }
       ]
@@ -42,13 +43,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "mechanism_fasteners"
+          "pool": "mechanism_fasteners",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "你取下{reward_name}，余下的零件随支架沉进油泥。",
+          "text": "你取下{reward_names}，余下的零件随支架沉进油泥。",
           "texts": {
-            "en": "You take the {reward_name}; the remaining parts sink into the sludge with the bracket."
+            "en": "You take the {reward_names}; the remaining parts sink into the sludge with the bracket."
           }
         }
       ]

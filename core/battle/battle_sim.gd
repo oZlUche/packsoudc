@@ -56,6 +56,8 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "开战", "state": ctx.snapshot()})
 		ctx.trace.next_snapshot = ctx.now + BattleTrace.SNAPSHOT_EVERY
 
+	for rt in ctx.sides:
+		Charms.hold(ctx, rt)     # CHARM-01：静字符、封字符
 	ctx.emit(BattleEvent.BATTLE_START, -1, {})
 	ctx.drain()
 	for rt in ctx.sides:     # MAP04-C：巨像开战称包，战记先写这一笔
@@ -63,6 +65,7 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 		if weighed.colossus_load >= 0:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, weighed.side, {"effect": String(ColossusWeigh.EFFECT), "levels": weighed.colossus_load, "armor": ColossusWeigh.bonus(weighed.colossus_load)})
 		RuleBreakers.opening(ctx, weighed)     # UNIQUE-01 逆秤
+		Charms.announce(ctx, weighed)     # CHARM-01
 	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):
@@ -115,6 +118,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 		var role_due := (one as CombatantRuntime).role.next_due(ctx, one) if (one as CombatantRuntime).role != null else -1
 		if role_due >= 0 and (best < 0 or role_due < best):
 			best = role_due
+		var star_due := (one as CombatantRuntime).stars.next_due() if (one as CombatantRuntime).stars != null else -1     # STAR-SMALL-01 细流
+		if star_due >= 0 and (best < 0 or star_due < best):
+			best = star_due
 	var back_due := WeaponHabits.next_due(ctx)     # WEAPON-01
 	if back_due >= 0 and (best < 0 or back_due < best):
 		best = back_due
@@ -195,6 +201,8 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		for one in ctx.sides:
 			if (one as CombatantRuntime).role != null:
 				(one as CombatantRuntime).role.resolve_due(ctx, one)
+			if (one as CombatantRuntime).stars != null:
+				(one as CombatantRuntime).stars.resolve_due(ctx, one)     # STAR-SMALL-01 细流
 		ctx.drain()
 
 	if _both_alive(ctx):

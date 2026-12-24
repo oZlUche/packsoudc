@@ -57,7 +57,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	return super(scale, ch, loadout, p_seed)
 
 
-func _begin(f: GameFlow) -> void:
+func _prepare(f: GameFlow) -> void:
 	FS.pass_tutorials(f)
 	f.meta.grant_unlock(StringName("main:" + String(c.chapter.id)))
 	f.meta.core_clears.append(c.chapter.id)     # 规矩要打赢过一次首领才立得了；没有规矩的那一趟也一样

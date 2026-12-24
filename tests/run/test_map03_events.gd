@@ -114,7 +114,7 @@ static func run_shrine_offer(t: TestCase) -> void:
 
 
 static func run_shrine_take(t: TestCase) -> void:
-	t.begin("MAP03-E · 神龛：拿走供品耗 3 个行动点，给冻结的那件自然材料，落在地上")
+	t.begin("MAP03-E · 神龛：拿走供品耗 2 个行动点，给冻结的两件自然材料，落在地上")
 	var c := E._content()
 	var s := _at(c, &"event_ridge_shrine")
 	if s == null:
@@ -123,17 +123,17 @@ static func run_shrine_take(t: TestCase) -> void:
 	var def: EventDef = c.events[&"event_ridge_shrine"]
 	var n := s.events.pending_node()
 	var want := EventRewards.frozen(n, &"ridge_offerings")
-	t.eq(want.size(), 1, "挂起时冻结一件")
+	t.eq(want.size(), 2, "挂起时冻结两件")
 	var got := _detail(s)
 	var clock := s.travel.clock.total
 	var on_ground := s.storage.items().size()
 	t.check(s.events.choose(2), "拿走")
-	t.eq(s.travel.clock.total, clock + int((def.options[2].outcomes[0] as PassTime).actions), "耗了定义里的 3")
-	t.eq(int((def.options[2].outcomes[0] as PassTime).actions), 3, "定义写的是 3")
-	t.eq((got[0] as Dictionary).get("items", []), [String(want[0])] if not want.is_empty() else [], "给的是冻结的那件")
+	t.eq(s.travel.clock.total, clock + int((def.options[2].outcomes[0] as PassTime).actions), "耗了定义里的 2")
+	t.eq(int((def.options[2].outcomes[0] as PassTime).actions), 2, "定义写的是 2")
+	t.eq((got[0] as Dictionary).get("items", []), want.map(func(id: StringName) -> String: return String(id)), "给的是冻结的那两件")
 	var gift: ItemDef = c.items.get_def(want[0]) if not want.is_empty() else null
 	t.check(gift != null and gift.has_tag(&"nature") and gift.has_tag(&"material"), "是自然材料")
-	t.eq(s.storage.items().size(), on_ground + 1, "落在地上")
+	t.eq(s.storage.items().size(), on_ground + 2, "落在地上")
 
 
 static func run_cornice_safe(t: TestCase) -> void:

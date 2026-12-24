@@ -124,6 +124,10 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	tough.base_stats = tough.base_stats.duplicate()
 	tough.base_stats["max_hp"] = 10000.0
 	run.player_baseline = tough
+	for id in run.map.node_ids():     # FOE-EVEN-01 把对手的生命压下来了：对手也抬一倍，不然没到黑夜就打完
+		var n := run.map.get_node(id)
+		if id != SHORT_NODE and EnemyKit.has_enemy(n.content):
+			n.content[EnemyKit.HP_MULT] = float(n.content.get(EnemyKit.HP_MULT, 1.0)) * 2.0
 	var clue := {}
 	var fought := 0
 	var result: BattleResult = null

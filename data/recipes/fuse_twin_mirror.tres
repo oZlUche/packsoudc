@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_471qa"]
+
+[resource]
+script = ExtResource("1_471qa")
+id = &"fuse_twin_mirror"
+inputs = Array[StringName]([&"mirror_shield", &"turned_mirror"])
+output = &"twin_mirror"
+adjacent = true

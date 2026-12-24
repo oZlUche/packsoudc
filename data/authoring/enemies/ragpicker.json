@@ -8,8 +8,9 @@
     "bleed"
   ],
   "base_stats": {
-    "max_hp": 85
+    "max_hp": 80
   },
+  "damage_scale": 0.93,
   "item_tags": [
     "material",
     "component",

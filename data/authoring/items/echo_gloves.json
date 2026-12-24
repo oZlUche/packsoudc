@@ -1,0 +1,23 @@
+{
+  "id": "echo_gloves",
+  "display_name": "左右手",
+  "display_names": {
+    "en": "Left and Right"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "10"
+  ],
+  "rarity": 4,
+  "value": 135,
+  "weight": 2,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "leather"
+}

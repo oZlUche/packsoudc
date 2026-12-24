@@ -30,8 +30,9 @@ display_names = {
 strength = 3
 schools = Array[StringName]([&"burst", &"bleed"])
 base_stats = {
-"max_hp": 195
+"max_hp": 110
 }
+damage_scale = 0.57
 signature = Array[StringName]([&"executioner_axe"])
 item_tags = Array[StringName]([&"heavy", &"armor", &"remedy"])
 loadout = SubResource("Resource_87qry")

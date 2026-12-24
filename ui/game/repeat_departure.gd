@@ -74,20 +74,21 @@ func _choose_scale() -> void:
 			notes.append(UiText.t("again.swapped") % [UiText.t("again.no_scale"), String(o["display_name"])])
 
 
+## 466：上回是契约难度就摆回那份铜板选择；老记录里的进阶 N 摆成对应的选择
 func _choose_difficulty() -> void:
 	var want := StringName(String(trip.get("difficulty", "")))
-	var ladder := flow.available_difficulties()
-	if want == &"" or ladder.is_empty():
+	if want == &"":
 		return
-	var at := ladder.find(flow.difficulty_of(want))
-	if at >= 0:
-		setup.choose_difficulty(at)
-		return
-	var recent := ladder.find(flow.difficulty_of(_recent("difficulty", func(id: StringName) -> bool: return ladder.has(flow.difficulty_of(id)))))
-	setup.choose_difficulty(maxi(0, recent))
 	var def := flow.difficulty_of(want)
-	var why := UiText.t("again.no_difficulty") if def == null else UiText.t("again.difficulty_shut") % Names.of(def)
-	notes.append(UiText.t("again.swapped") % [why, Names.of(setup.difficulty())])
+	var sel := Pact.clean(flow.meta.last_pact) if want == Pact.ID else Pact.legacy(def.level if def != null else 0)
+	setup.set_pact(sel)
+	var why := ""
+	if want != Pact.ID and def == null:
+		why = UiText.t("again.no_difficulty")
+	elif setup.pact_selection != sel:
+		why = UiText.t("again.difficulty_shut") % Names.of(Pact.compose(sel))
+	if why != "":
+		notes.append(UiText.t("again.swapped") % [why, Names.of(setup.difficulty())])
 
 
 func _choose_character() -> void:

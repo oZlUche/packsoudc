@@ -9,9 +9,10 @@
     "ice"
   ],
   "base_stats": {
-    "max_hp": 230,
+    "max_hp": 215,
     "block": 3
   },
+  "damage_scale": 0.93,
   "signature": [
     "condenser_tube",
     "condenser_tube",

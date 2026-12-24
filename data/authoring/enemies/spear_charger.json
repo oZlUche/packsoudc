@@ -9,10 +9,11 @@
     "polearm"
   ],
   "base_stats": {
-    "max_hp": 120,
+    "max_hp": 90,
     "max_stamina": 36,
     "regen_stamina": 4
   },
+  "damage_scale": 0.74,
   "signature": [
     "short_spear"
   ],

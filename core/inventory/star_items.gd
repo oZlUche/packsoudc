@@ -8,7 +8,8 @@ const ELEMENTS := {
 	&"salve": "B",
 	&"steam_vent": "C",
 	&"knife": "D",
-	&"shortsword": "D"
+	&"shortsword": "D",
+	&"boundary_stone": "A", &"sinker_stone": "A", &"paper_whirl": "D"     # STAR-SMALL-01
 }
 ## KIT-02：普通魔晶石在星轨上的属性（火晶算火、冰晶算水、雷晶算风）
 const CRYSTALS := {

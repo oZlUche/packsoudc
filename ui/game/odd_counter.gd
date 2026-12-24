@@ -5,6 +5,9 @@ extends VBoxContainer
 const CELL := 48.0
 const GOODS_BOX := 104.0
 const STEP := 5
+## 按住 − / +：等这么久开始连着加，之后每隔这么久一下（SPOT-EVEN-01：一件上百的货，一下一下点要二十来下）
+const HOLD_WAIT := 0.35
+const HOLD_EVERY := 0.05
 
 var screen = null
 var session: ShopSession = null
@@ -12,6 +15,9 @@ var _keys: Array[Button] = []
 var _bids: Array[LineEdit] = []
 var _cells: Array[Control] = []
 var _slip: Label = null
+var _hold: Timer = null
+var _held := []     # 正按着的 [第几件, 加多少]
+var _ran := false     # 这一按已经连着加过，松手那一下不再算
 
 
 func setup(p_screen, p_session: ShopSession, frame: String) -> void:
@@ -19,6 +25,9 @@ func setup(p_screen, p_session: ShopSession, frame: String) -> void:
 	session = p_session
 	name = "OddCounter"
 	UiTheme.spacing(self, 10)
+	_hold = Timer.new()
+	_hold.timeout.connect(_on_hold)
+	add_child(_hold)
 	var row := UiTheme.hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in session.offers.size():
@@ -93,7 +102,11 @@ func _add_guess(cell: Control, i: int) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size.x = 24
 		UiTheme.on_paper(b, 20)
-		b.pressed.connect(nudge.bind(i, step))
+		b.button_down.connect(hold.bind(i, step))
+		b.button_up.connect(_hold.stop)
+		b.pressed.connect(func() -> void:
+			if not _ran:
+				nudge(i, step))
 		row.add_child(b)
 	row.add_child(paper)
 	row.move_child(paper, 1)
@@ -135,6 +148,19 @@ func bid_box(i: int) -> LineEdit:
 func nudge(i: int, step: int) -> void:
 	if _bids[i].editable:
 		_bids[i].text = str(clampi(int(_bids[i].text) + step, 0, 9999))
+
+
+## 按住了
+func hold(i: int, step: int) -> void:
+	_held = [i, step]
+	_ran = false
+	_hold.start(HOLD_WAIT)
+
+
+func _on_hold() -> void:
+	_ran = true
+	nudge(_held[0], _held[1])
+	_hold.start(HOLD_EVERY)
 
 
 func refresh() -> void:

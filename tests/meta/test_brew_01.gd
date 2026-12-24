@@ -122,7 +122,7 @@ static func run_relay(t: TestCase) -> void:
 	var f := _flow()
 	var b := f.meta.canteen.barrel
 	_lay(f, MIX[&"smoked_stout"])
-	var layout := b._layout()
+	var layout := b.layout()
 	f.brew(&"seal")
 	_trips(f, 4)
 	f.brew(&"open")
@@ -131,8 +131,8 @@ static func run_relay(t: TestCase) -> void:
 	T355.give(f, V, 1)
 	T355.give(f, W, 1)
 	_lay(f, [F, V])
-	t.eq([f.brew(&"relay", &"smoked_stout")["why"], b._layout().size()], ["", 5], "桶里那根葱也用上")
-	t.eq(b._layout().all(func(c: Dictionary) -> bool: return layout.has(c)), true, "照原样")
+	t.eq([f.brew(&"relay", &"smoked_stout")["why"], b.layout().size()], ["", 5], "桶里那根葱也用上")
+	t.eq(b.layout().all(func(c: Dictionary) -> bool: return layout.has(c)), true, "照原样")
 	t.eq([_have(f, F), _have(f, W), _have(f, M)], [1, 0, 0], "野莓退回仓库，木棍从主仓库拿走")
 	var stick: ItemInstance = b.grid.items().filter(func(it: ItemInstance) -> bool: return it.def.id == W)[0]
 	t.eq([f.brew(&"take", stick.uid)["why"], _have(f, W)], ["", 1], "拿出来回主仓库")

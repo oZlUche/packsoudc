@@ -20,8 +20,9 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"beast_part"])
 base_stats = {
-"max_hp": 135
+"max_hp": 160
 }
+damage_scale = 1.2
 signature = Array[StringName]([&"thrush_beak"])
 item_tags = Array[StringName]([&"beast_part"])
 loadout = SubResource("Resource_e6qv5")

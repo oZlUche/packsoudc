@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_xul8x"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_a1pnk"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="3_vgblt"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/sky_turn.gd" id="4_7x4h8"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_bvs3e"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="6_g6jg5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="7_skrpf"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_mp83t"]
+
+[sub_resource type="Resource" id="Resource_4jv3j"]
+script = ExtResource("3_vgblt")
+
+[sub_resource type="Resource" id="Resource_nicpa"]
+script = ExtResource("4_7x4h8")
+what = &"clock"
+
+[sub_resource type="Resource" id="Resource_rt4qi"]
+script = ExtResource("1_xul8x")
+label = "「那就好。」（体力 +{restore_vitality_amount}，倒计时 +{sky_clock}）"
+labels = {
+"en": "\"Good.\" (Vitality +{restore_vitality_amount}; Countdown +{sky_clock})"
+}
+outcomes = Array[ExtResource("2_a1pnk")]([SubResource("Resource_4jv3j"), SubResource("Resource_nicpa")])
+
+[sub_resource type="Resource" id="Resource_hrg1u"]
+script = ExtResource("6_g6jg5")
+buff = &"easy_day"
+
+[sub_resource type="Resource" id="Resource_8vua2"]
+script = ExtResource("7_skrpf")
+text = "他把帽子拿开想了想。"
+texts = {
+"en": "They lift the hat and think about it."
+}
+
+[sub_resource type="Resource" id="Resource_ajvdx"]
+script = ExtResource("1_xul8x")
+label = "「真的没有？」（下一场战斗的对手生命 −{sky_foe}%）"
+labels = {
+"en": "\"Nothing at all?\" (Your next enemy has {sky_foe}% less HP)"
+}
+outcomes = Array[ExtResource("2_a1pnk")]([SubResource("Resource_hrg1u"), SubResource("Resource_8vua2")])
+
+[resource]
+script = ExtResource("8_mp83t")
+id = &"event_clear_nothing"
+title = "天气真好"
+titles = {
+"en": "Such Nice Weather"
+}
+text = "有人躺在草地上，帽子盖着脸。「今天什么事都没有。」"
+texts = {
+"en": "Someone is lying on the grass with a hat over their face. \"Nothing's happening today.\""
+}
+options = Array[ExtResource("1_xul8x")]([SubResource("Resource_rt4qi"), SubResource("Resource_ajvdx")])

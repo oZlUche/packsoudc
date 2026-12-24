@@ -9,8 +9,9 @@
     "fire"
   ],
   "base_stats": {
-    "max_hp": 245
+    "max_hp": 140
   },
+  "damage_scale": 0.57,
   "signature": [
     "molten_scale",
     "molten_scale",

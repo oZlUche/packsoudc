@@ -17,13 +17,15 @@
       "requires": [
         {
           "type": "can_afford",
-          "reward_key": "med"
+          "reward_key": "med",
+          "reward_price_mult": 0.6
         }
       ],
       "outcomes": [
         {
           "type": "change_money",
-          "reward_key": "med"
+          "reward_key": "med",
+          "reward_price_mult": 0.6
         },
         {
           "type": "give_pool_item",
