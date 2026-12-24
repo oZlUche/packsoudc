@@ -18,14 +18,20 @@ const ALL: Array[String] = [SHELF, WELL, DEN, LINE]
 
 ## 架子：露几件、拿几件、其中几件最普通的材料
 const SHELF_SHOWN := 6
-const SHELF_TAKES := 3
-const SHELF_PLAIN := 2
-## 枯井：几层、往第几层放时绳子断的概率（第一层不断）、桶多大
+const SHELF_TAKES := 4
+const SHELF_PLAIN := 1
+## 架子上最好的那件、其余几件，窝里的几件，下限比这个点平常的高几档；最多保到 [constant TOP]
+const SHELF_BEST := 3
+const SHELF_UP := 1
+const DEN_UP := 1
+const TOP := 4
+## 枯井：第一层就高几档，往后每层再高一档。几层、往第几层放时绳子断的概率（第一层不断）、桶多大
 const LAYERS := 4
-const ROPE: Array[float] = [0.0, 0.10, 0.25, 0.45]
-const BUCKET := Vector2i(2, 3)
+const ROPE: Array[float] = [0.0, 0.07, 0.18, 0.32]
+const WELL_UP := 1
+const BUCKET := Vector2i(3, 4)
 ## 兽窝：第几次伸手惊醒它的概率
-const WAKE: Array[float] = [0.0, 0.20, 0.45, 0.75]
+const WAKE: Array[float] = [0.0, 0.20, 0.45, 0.75, 0.90]
 
 ## 动手：拿第几件 / 往下放一层
 const TAKE := &"take"
@@ -149,26 +155,26 @@ static func items_of(kind: String, rules: SearchRules, items: ItemDatabase, dept
 	var out: Array[StringName] = []
 	if kind == DEN:
 		for i in WAKE.size():
-			out.append_array(_draw(one, items, depth, node, usual, rng))
+			out.append_array(_draw(one, items, depth, node, usual + DEN_UP, rng))
 		return out
-	out.append_array(_draw(one, items, depth, node, usual + 1, rng))
+	out.append_array(_draw(one, items, depth, node, usual + SHELF_BEST, rng))
 	var plain := plain_materials(rules, items)
 	for i in SHELF_PLAIN if not plain.is_empty() else 0:
 		out.append(plain[rng.randi_range(0, plain.size() - 1)])
 	while out.size() < SHELF_SHOWN:
-		out.append_array(_draw(one, items, depth, node, usual, rng))
+		out.append_array(_draw(one, items, depth, node, usual + SHELF_UP, rng))
 	return MapRng.shuffled(out, rng)
 
 
 static func _draw(rules: SearchRules, items: ItemDatabase, depth: float, node: MapNode, at_least: int, rng: RandomNumberGenerator) -> Array[StringName]:
-	return SearchSession.draw_items(rules, items, depth, node.danger, rng, -1, [mini(at_least, 5)] as Array[int], node.produce)
+	return SearchSession.draw_items(rules, items, depth, node.danger, rng, -1, [mini(at_least, TOP)] as Array[int], node.produce)
 
 
 static func plain_materials(rules: SearchRules, items: ItemDatabase) -> Array[StringName]:
 	return SearchSession.candidates(rules, items, 0).filter(func(id: StringName) -> bool: return SearchSession.is_material(items.get_def(id)))
 
 
-## 枯井第 [param n] 层（从 1 数）的搜索规则：每深一层，稀有度的权重整体往上挪一档
+## 枯井第 [param n] 层（从 1 数）的搜索规则：从高 [constant WELL_UP] 档起，每深一层，稀有度的权重整体再往上挪一档
 static func layer_rules(base: SearchRules, n: int) -> SearchRules:
 	var out := base.duplicate() as SearchRules
 	var last := base.rarity_weights.size() - 1
@@ -176,7 +182,7 @@ static func layer_rules(base: SearchRules, n: int) -> SearchRules:
 	moved.resize(last + 1)
 	moved.fill(0.0)
 	for r in last + 1:
-		moved[mini(last, r + n - 1)] += base.rarity_weights[r]
+		moved[mini(last, r + n - 1 + WELL_UP)] += base.rarity_weights[r]
 	out.rarity_weights = moved
 	return out
 
@@ -185,7 +191,7 @@ static func layer_rules(base: SearchRules, n: int) -> SearchRules:
 static func layer_floors(floors: Array[int], n: int) -> Array[int]:
 	var out: Array[int] = []
 	for f in floors:
-		out.append(mini(5, f + n - 1))
+		out.append(mini(TOP, f + n - 1 + WELL_UP))
 	return out
 
 
