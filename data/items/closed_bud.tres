@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ow53u"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ksne4"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_h5dxu"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_4ogfh"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_nveyb"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_wfwq6"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="7_xpbx6"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_s6grm"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_0re0w"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_ot78p"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_wfqau"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_slqwj"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_k6ob7"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_4glft"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_nxwju"]
+
+[sub_resource type="Resource" id="Resource_wiy8q"]
+script = ExtResource("4_4ogfh")
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_yghsc"]
+script = ExtResource("7_xpbx6")
+amount = 2.0
+
+[sub_resource type="Resource" id="Resource_p6nko"]
+script = ExtResource("8_s6grm")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_kvjjd"]
+script = ExtResource("3_h5dxu")
+trigger = SubResource("Resource_p6nko")
+cadence = SubResource("Resource_wiy8q")
+effects = Array[ExtResource("6_wfwq6")]([SubResource("Resource_yghsc")])
+
+[sub_resource type="Resource" id="Resource_bko7b"]
+script = ExtResource("9_0re0w")
+rules = Array[ExtResource("3_h5dxu")]([SubResource("Resource_kvjjd")])
+
+[sub_resource type="Resource" id="Resource_r0vj0"]
+script = ExtResource("14_4glft")
+
+[resource]
+script = ExtResource("13_k6ob7")
+id = &"closed_bud"
+display_name = "没开的花苞"
+display_names = {
+"en": "Closed Bud"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_r0vj0")
+rarity = 1
+tags = Array[StringName]([&"trinket"])
+material = "herb"
+combat = SubResource("Resource_bko7b")

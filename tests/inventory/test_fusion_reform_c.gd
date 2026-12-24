@@ -121,6 +121,7 @@ static func _own_drops() -> Array[String]:
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
 static func _expected_no_random() -> Array[String]:
 	var out: Array[String] = []
+	out.append_array(["bare_sword", "open_flower", "mended_shield", "grown_dog", "full_book"])     # TRANSFORM-01：只由没变样的那件变来
 	# 局内限定与材料打造
 	out.append_array(["imperial_sword", "flame_fang", "frost_fang",
 		"flame_berserker_twin_axes", "flame_bonesteel_broadsword", "flame_bonesteel_spear", "flame_composite_bow",

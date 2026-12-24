@@ -33,7 +33,7 @@ static func _box_count(run: RunState) -> int:
 
 static func run_route_search(t: TestCase) -> void:
 	t.begin("4B 接线 · 路线一：自然走到落点，「暂不开启」不动；搜尽再开，普通搜索与包裹独立；对照先开再搜，搜索次数照旧")
-	var c = NodeScreens._content()
+	var c = NodeScreens._route_content()     # 固定种子的路线
 	for order in ["search_first", "open_first"]:
 		var f := Trip._flow(c)
 		var parcel := Trip._seed_parcel(t, f, c)

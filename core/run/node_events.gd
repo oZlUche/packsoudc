@@ -1150,6 +1150,8 @@ var node_fight := false
 var fight_node: MapNode = null
 ## FELL-01：正在开战的对手是谁（同上，只在那一刻有值）
 var fight_enemy: StringName = &""
+## TRANSFORM-01：正在开战的对手 id（同上，只在编译我方的那一刻有值）
+var fight_foe := ""
 
 
 func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
@@ -1160,8 +1162,10 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
 	node_fight = from_node
+	fight_foe = String(content.get("enemy", ""))
 	var me: CombatantSpec = hooks.battle_player_spec()
 	node_fight = false
+	fight_foe = ""
 	fight_enemy = StringName(String(content.get("enemy", "")))     # FELL-01
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
 	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件

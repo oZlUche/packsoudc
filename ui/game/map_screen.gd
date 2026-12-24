@@ -1730,6 +1730,7 @@ func _after_open() -> void:
 	if flow.rules_card_pending():
 		show_rules(true)     # 091：第一次进这一章：本图规则卡
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
+	_maybe_changed.call_deferred()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：读档回来还欠着的那次搜索
 	_maybe_coach.call_deferred()     # 166：开场没有事件压着就直接放
 
@@ -2482,6 +2483,7 @@ func _adopt() -> void:
 			_hud_host.notice(UiText.t("still.back") % (Names.of(bd) if bd != null else String(cid)), false))
 		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
 		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
+	_run.item_changed.connect(func(): _maybe_changed.call_deferred())     # TRANSFORM-01
 	var belt := _run.modules.get(BeltModule.ID) as BeltModule
 	if belt != null:
 		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
@@ -2808,6 +2810,7 @@ func _after_move() -> void:
 	_refresh_skills()     # ROLE-ACTIONS-01：取货额度、星路进度跟着每一步变（原来只有占星师跟着刷）
 	_refresh_parcel_clue()
 	_maybe_level_pick()     # 372：走进更深一环升了级
+	_maybe_changed.call_deferred()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
 	_refresh_stay()     # P07-L1-16
 	_refresh_probe()     # P07-L1-18
@@ -3631,6 +3634,7 @@ func _build() -> void:
 		if s != GameFlow.Screen.MAP and _tip != null:
 			_tip.hide_tip()     # 193 §3.2：换屏（进点开事件屏……）那一刻收掉浮窗，不等鼠标事件
 		if s == GameFlow.Screen.MAP:
+			_maybe_changed.call_deferred()
 			_maybe_dig.call_deferred()     # 作者 12-05：走进点时弹的选牌里拿了【发掘】，那一刻是点的界面；回到地图再开
 			_maybe_bet.call_deferred()
 			_maybe_coach.call_deferred())
@@ -3990,6 +3994,7 @@ func _drop_level_pick() -> void:
 	_level_pick = null
 	_level_pick_panel = null
 	_refresh_hud()
+	_maybe_changed.call_deferred()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
 	_maybe_bet.call_deferred()
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
@@ -4021,7 +4026,21 @@ func close_gifts() -> void:
 	if _gift_popup != null:
 		_gift_popup.queue_free()
 		_gift_popup = null
+		_maybe_changed.call_deferred()
 		_maybe_bet.call_deferred()
+
+
+## TRANSFORM-01：东西变样了、口袋开了。地图空下来（没有别的窗压着）才弹，一次一条
+func _maybe_changed() -> void:
+	if _run.change_news.is_empty() or _gift_popup != null or not _gift_queue.is_empty() or _level_pick != null or _coach != null or _rules != null or _ask != null or _pause != null or _confirm != null or _bag != null or revealing():
+		return
+	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree():
+		return
+	var row: Dictionary = _run.change_news.pop_front()
+	if row["inst"] != null:
+		_gift_popup = _gift_page([row["inst"]] as Array[ItemInstance], close_gifts, UiText.t("change.title"), "%s → %s" % [Names.of(row["was"]), Names.of((row["inst"] as ItemInstance).def)])
+	else:
+		_gift_popup = _gift_page(row["gifts"], close_gifts)
 
 
 func gift_popup() -> Control:
