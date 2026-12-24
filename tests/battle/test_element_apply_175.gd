@@ -80,7 +80,7 @@ static func run_rule_shape(t: TestCase) -> void:
 	lone.applies = [_ea("chill", 2)] as Array[ElementApply]
 	var item2 := H._compiled(9, "y", {}, [])
 	BattleCompiler._attach(item2, ElementApply.rule_of(lone.applies), ElementApply.ORIGIN)
-	t.eq(ItemTooltip.applies_line(item2.rules[0]), "命中后对手获得寒冷×2", "没有武器句：单写「命中后对手获得寒冷×2」")
+	t.eq(ItemTooltip.applies_line(item2.rules[0]), "[攻击命中时] 对手获得寒冷×2", "没有武器句：单写「命中后对手获得寒冷×2」")
 
 
 static func run_elements_of_item(t: TestCase) -> void:

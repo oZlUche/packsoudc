@@ -5,6 +5,7 @@ extends RefCounted
 static func run(t) -> void:
 	_test_mark(t)
 	_test_says(t)
+	_test_fight(t)
 	_test_prose(t)
 	_test_layout(t)
 	_test_items(t)
@@ -32,6 +33,16 @@ static func _test_says(t) -> void:
 	t.eq(_rows("[出手时] 自身获得【回春】×1"), ["[出手时] 自身获得【回春】|×1"], "层数在右列")
 	t.eq(Array(EffectRows.mark_tail("[出手时] 若对手流血至少 3 层，自身获得【血怒】×1，对手失去【加速】×2").replace(EffectRows.SEP, "|").split("\n")),
 		["[出手时] 若对手流血至少 3 层", "　自身获得【血怒】|×1", "　对手失去【加速】|×2"], "条件自己一行，效果一项一行")
+
+
+## 作者 12-24：武器出手给的状态进「战斗」，给自己给对手一样写，不写 [出手时]；获得、失去图标不同
+static func _test_fight(t) -> void:
+	for row in [[&"bloodsipper_scimitar", "自身获得【回春】"], [&"scimitar", "对手获得流血"], [&"bengshan", "对手获得【减速】"]]:
+		var tip := _tip(row[0])
+		var fight := String(tip["fight"])
+		t.check(TextTemplate.strip_bbcode(fight).contains(row[1]) and fight.contains("says_gain.png"), "%s：「%s」在战斗栏，带获得图标" % row)
+		t.check(not TextTemplate.strip_bbcode(String(tip["body"])).contains("[出手时]"), "%s：不写 [出手时]" % row[0])
+	t.check(EffectRows.with_icons("[每 2 秒] 自身失去流血").contains("says_lose.png"), "失去用另一个图标")
 
 
 static func _test_prose(t) -> void:

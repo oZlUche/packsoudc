@@ -136,11 +136,24 @@ static func _starts_effect(clause: String) -> bool:
 	return false
 
 
+## 每个「自身获得 / 对手失去…」前面放获得或失去的小图标（作者 12-24），一眼分清是加还是去；图右边自带空隙，不往句子里加空格
+static func with_icons(text: String) -> String:
+	var out := text
+	for verb in ["gain", "restore", "lose"]:
+		var img := "[img=%dx%d]res://assets/ui/effects/says_%s.png[/img]" % [int(ICON_WIDTH) + 5, int(ICON_WIDTH), "lose" if verb == "lose" else "gain"]
+		for who in ["self", "opp", "both"]:
+			var head := UiText.t("says.%s_%s" % [verb, who]).trim_suffix("%s")
+			for said in [head] if UiText.lang == "zh" else [head, head.left(1).to_upper() + head.substr(1)]:
+				out = out.replace(said, img + said)
+	return out
+
+
 ## 正文各行排成 BBCode：连续的「名称 数值」行进表，其余照旧一行一段
 static func layout(lines: Array[String]) -> String:
 	var out: Array[String] = []
 	var rows: Array = []
-	for line in "\n".join(lines).split("\n"):
+	for raw in "\n".join(lines).split("\n"):
+		var line := with_icons(raw)
 		if line.contains(SEP):
 			var cells := line.split(SEP)
 			var row := [cells[0], cells[1] if cells[1].begins_with("[b]") else "[b]%s[/b]" % cells[1]]
