@@ -154,8 +154,6 @@ var magus_lamp_invalid_save := false
 ## 仅供选出生点时校验战前最终配装，随即丢弃。
 var guardian_original := {}
 var guardian_reserve_reason := ""
-## Q44：本章原地休整已用。新局 false；老档没有这个字段 = true（旧局不补送次数）。
-var field_rest_used := false
 ## TECH-TUNE-01：配重扣这一趟抵过一次超重移动了
 var ballast_spent := false
 ## GLOVE-01：这一图靴子用过几次（[BootsRun]）：{"felt": 毡靴少付过几次, "soft": 软底鞋走过去了}
@@ -3133,7 +3131,6 @@ func to_dict() -> Dictionary:
 		"character": String(character_id),
 		"map_scale": String(map_scale),
 		"resource_pick": resource_pick,
-		"field_rest_used": field_rest_used,
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
@@ -3539,11 +3536,9 @@ static func from_dict(
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
-	var field_rest_raw: Variant = d.get("field_rest_used", null)
 	s.ballast_spent = d.get("ballast_spent") is bool and d.ballast_spent     # TECH-TUNE-01
 	s.boots = BootsRun.from_save(d.get("boots", {}))     # GLOVE-01
 	s.cursed = CursedRun.from_save(d.get("cursed", {}))     # CURSE-01
-	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))

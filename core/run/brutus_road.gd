@@ -59,7 +59,7 @@ static func consume(run: RunState) -> void:
 static func restored(run: RunState, delta: int, reason: StringName) -> void:
 	if run == null or delta <= 0:
 		return
-	if reason != &"rest" and reason != &"field_rest":
+	if reason != &"rest":
 		return
 	if not _breath_active(run):
 		return
