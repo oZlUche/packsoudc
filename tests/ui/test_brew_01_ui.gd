@@ -36,9 +36,9 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	(brew._shelf.get_node("snow_down/Put") as Button).pressed.emit()
 	brew.refresh()
 	t.eq([b.grid.item_count(), T._have(flow, T.S)], [1, 3], "点【放进】")
-	brew.view.item_context.emit(brew.view, b.grid.items()[0].uid)
+	brew.view.item_double_clicked.emit(brew.view, b.grid.items()[0].uid)
 	brew.refresh()
-	t.eq([b.grid.item_count(), T._have(flow, T.S)], [0, 4], "右键拿出来")
+	t.eq([b.grid.item_count(), T._have(flow, T.S)], [0, 4], "双击拿出来")
 	var leaf: ItemInstance = flow.meta.canteen.store.items()[0]
 	t.check(InventoryService.move(flow.meta.canteen.store, leaf.uid, b.grid, Vector2i(1, 1)), "从食材仓库拖进来")
 	t.eq(flow.meta.uid_count(leaf.uid), 1, "只有一件")
