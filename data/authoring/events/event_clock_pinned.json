@@ -65,6 +65,35 @@
       ]
     },
     {
+      "label": "让整台机器倒转半圈（倒计时 −{pass_time_actions}，{item:brass_gear} ×{give_item_count}）",
+      "labels": {
+        "en": "Reverse the machine (Countdown −{pass_time_actions}, {item:brass_gear} ×{give_item_count})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "mechanist"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "brass_gear"
+        },
+        {
+          "type": "say",
+          "text": "学徒掉下来，先去看机器有没有坏。你也是。",
+          "texts": {
+            "en": "The apprentice drops free and checks the machine for damage first. So do you."
+          }
+        }
+      ]
+    },
+    {
       "label": "帮他把表递近一点，离开",
       "labels": {
         "en": "Hand him the watch a little closer, then leave"

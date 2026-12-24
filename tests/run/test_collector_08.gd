@@ -282,13 +282,13 @@ static func run_bounty_shop(t: TestCase) -> void:
 	t.check(String(s.buy_service.call(PS.BOUNTY)) != "", "雇满了不卖")
 	t.eq(bal - rs.wallet.balance, 240, "没多扣")
 	s.leave()
-	t.eq(rs.compile_player().exhibit.get("bounty", {}), {"n": 3}, "写进下一战")
+	t.eq(CollectorBattle.lit(rs.compile_player()).get("bounty", {}), {"n": 3}, "写进下一战")
 	rs.compile_player()
 	t.eq(bal - rs.wallet.balance, 240, "反复编译不再扣钱")
 	t.eq(int((rs.to_dict()["exhibit"] as Dictionary)["bounty"]), 3, "跟着存档")
 	rs.selected_faith = &"brute"
 	t.check(not (ids.call() as Array).has(PS.BOUNTY), "改信：不再卖")
-	t.eq(rs.compile_player().exhibit.get("bounty", {}), {"n": 3}, "已经付过钱的照样来")
+	t.eq(CollectorBattle.lit(rs.compile_player()).get("bounty", {}), {"n": 3}, "已经付过钱的照样来")
 	rs.selected_faith = &""
 	rs.events.battle_finished.emit(rs.current_node(), BattleResult.new(), true)
 	t.eq([PS.shooters(rs), bal - rs.wallet.balance], [0, 240], "打完就走，不退钱")
@@ -318,5 +318,5 @@ static func run_catalog_levels(t: TestCase) -> void:
 	if row.size() > 0:
 		t.check(bool(row[0]["needs_weapon"]), "空手：缺少柜外武器")
 	t.check(preload("res://ui/game/inventory_panel.gd").combo_text(rs).contains("缺少柜外武器"), "列表写明")
-	t.check(rs.compile_player().exhibit.has("clockwork"), "写进战斗")
+	t.check(CollectorBattle.lit(rs.compile_player()).has("clockwork"), "写进战斗")
 	Support.cleanup(Base.PREFIX)

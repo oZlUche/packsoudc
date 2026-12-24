@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_is7jb"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_uyb0w"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_unsnx"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_k5mj3"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_1ce88"]
+[ext_resource type="Script" path="res://core/battle/effects/arrow_trick.gd" id="6_xn6bm"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="7_71crp"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_lbmjr"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_1msqq"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_4r0mi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_jkjvw"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_ettd4"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_p7cd2"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_nryh6"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_q78hq"]
+[ext_resource type="Script" path="res://core/inventory/wear_profile.gd" id="16_vd43r"]
+
+[sub_resource type="Resource" id="Resource_g3s7o"]
+script = ExtResource("1_is7jb")
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_j78vr"]
+script = ExtResource("3_unsnx")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_pqg5u"]
+script = ExtResource("6_xn6bm")
+hits = 2
+hit_percent = 60
+
+[sub_resource type="Resource" id="Resource_a8yen"]
+script = ExtResource("7_71crp")
+direction = 1
+own_only = true
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_ppomr"]
+script = ExtResource("2_uyb0w")
+trigger = SubResource("Resource_a8yen")
+cadence = SubResource("Resource_j78vr")
+effects = Array[ExtResource("5_1ce88")]([SubResource("Resource_pqg5u")])
+
+[sub_resource type="Resource" id="Resource_ir1hj"]
+script = ExtResource("8_lbmjr")
+feed_mods = Array[ExtResource("1_is7jb")]([SubResource("Resource_g3s7o")])
+feed_rules = Array[ExtResource("2_uyb0w")]([SubResource("Resource_ppomr")])
+feed_filter = Array[StringName]([&"ranged"])
+
+[sub_resource type="Resource" id="Resource_qopka"]
+script = ExtResource("14_nryh6")
+
+[sub_resource type="Resource" id="Resource_a4wmd"]
+script = ExtResource("16_vd43r")
+max_charges = 20
+charge_band = 7
+prefixes = Array[String](["将尽的", "半捆", "满捆"])
+prefixes_by_lang = {
+"en": ["Last of the ", "Half ", "Full "]
+}
+vanish_when_empty = true
+
+[resource]
+script = ExtResource("13_p7cd2")
+id = &"gravel_arrows"
+display_name = "碎石箭"
+display_names = {
+"en": "Gravel Arrows"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_qopka")
+rarity = 1
+tags = Array[StringName]([&"ammo", &"nature"])
+material = "stone"
+adjacency = SubResource("Resource_ir1hj")
+wear = SubResource("Resource_a4wmd")

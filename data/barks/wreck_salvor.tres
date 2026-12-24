@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_f37pk"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_cjnio"]
+
+[sub_resource type="Resource" id="Resource_cnx54"]
+script = ExtResource("1_f37pk")
+key = &"open"
+text = "包这么空，是等我来装？"
+texts = {
+"en": "Such an empty pack. Saving room for me?"
+}
+
+[sub_resource type="Resource" id="Resource_3ueec"]
+script = ExtResource("1_f37pk")
+key = &"status"
+text = "海水泡过的，不怕这个。"
+texts = {
+"en": "I've soaked in worse."
+}
+
+[sub_resource type="Resource" id="Resource_i2r32"]
+script = ExtResource("1_f37pk")
+key = &"reaction"
+text = "船又响了？"
+texts = {
+"en": "Was that the ship?"
+}
+
+[sub_resource type="Resource" id="Resource_dfnwn"]
+script = ExtResource("1_f37pk")
+key = &"armor_break"
+text = "破了就破了，底下还有。"
+texts = {
+"en": "Let it break. There's more below."
+}
+
+[sub_resource type="Resource" id="Resource_v68df"]
+script = ExtResource("1_f37pk")
+key = &"hp_half"
+text = "你比船板硬。"
+texts = {
+"en": "You're tougher than deck planks."
+}
+
+[sub_resource type="Resource" id="Resource_6327c"]
+script = ExtResource("1_f37pk")
+key = &"hp_low"
+text = "别把我留在底舱……"
+texts = {
+"en": "Don't leave me in the hold..."
+}
+
+[sub_resource type="Resource" id="Resource_oba3y"]
+script = ExtResource("1_f37pk")
+key = &"foe_low"
+text = "你快沉了。"
+texts = {
+"en": "You're going under."
+}
+
+[sub_resource type="Resource" id="Resource_i1dfx"]
+script = ExtResource("1_f37pk")
+key = &"win"
+text = "捞着了。"
+texts = {
+"en": "Got a good haul."
+}
+
+[sub_resource type="Resource" id="Resource_mkfrv"]
+script = ExtResource("1_f37pk")
+key = &"lose"
+text = "让别人来捞我吧……"
+texts = {
+"en": "Someone else can fish me out..."
+}
+
+[resource]
+script = ExtResource("2_cjnio")
+id = &"wreck_salvor"
+lines = Array[ExtResource("1_f37pk")]([SubResource("Resource_cnx54"), SubResource("Resource_3ueec"), SubResource("Resource_i2r32"), SubResource("Resource_dfnwn"), SubResource("Resource_v68df"), SubResource("Resource_6327c"), SubResource("Resource_oba3y"), SubResource("Resource_i1dfx"), SubResource("Resource_mkfrv")])

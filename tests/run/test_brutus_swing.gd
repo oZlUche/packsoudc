@@ -33,7 +33,7 @@ static func _setup(auto: bool, layers: int, stamina_points: int, cell_count: int
 	var weapon_uid := _add_weapon(run, cell_count)
 	var spec := _make_spec(200)
 	spec.baseline.set_base(BattleStats.MAX_STAMINA, stamina_points * StatMath.ONE)
-	preload("res://core/run/role_rules.gd").before_battle(run, spec)
+	RoleRun.of(run).compile(run, spec)
 	var rt := CombatantRuntime.from_spec(spec, 0)
 	if use_exert:
 		rt.stamina_from_hp = true

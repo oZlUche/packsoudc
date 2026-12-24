@@ -3,6 +3,7 @@ extends RefCounted
 const RoleRules := preload('res://core/run/role_rules.gd')
 const ScavengerBlue := preload('res://core/run/scavenger_blue.gd')
 
+const Bundle := preload('res://core/run/scavenger_bundle.gd')
 const RED_QUALITY := 5
 const MAX_POLISH_RANK := 2
 
@@ -35,7 +36,7 @@ static func preview(run: RunState, slots: Array, blueprint: String) -> Dictionar
 		var owner: ItemInstance = owner_var as ItemInstance
 		if owner == null or owner.def == null:
 			return {}
-		total_weight += float(owner.def.weight)
+		total_weight += float(ItemWeight.of_in(Bundle.single(owner, int(row['uid'])), null))
 	if q_values.size() != 3:
 		return {}
 	if polish_rank > 0:

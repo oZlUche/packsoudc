@@ -82,9 +82,7 @@ static func _make_temp_def(p_id: StringName, p_duration: float, p_mods: Array[St
 	return def
 
 static func _state(owner: CombatantRuntime) -> Dictionary:
-	if not (owner.gear_material_state is Dictionary):
-		owner.gear_material_state = {}
-	return owner.gear_material_state
+	return MechanistBattle.of(owner).material
 
 static func _stack_key(kind: String, uid: int) -> String:
 	return '%s:%d' % [kind, int(uid)]

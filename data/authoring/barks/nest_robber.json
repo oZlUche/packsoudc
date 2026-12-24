@@ -1,0 +1,68 @@
+{
+  "id": "nest_robber",
+  "lines": [
+    {
+      "key": "open",
+      "text": "下来得正好，帮我扶梯子。",
+      "texts": {
+        "en": "Good timing. Hold the ladder."
+      }
+    },
+    {
+      "key": "status",
+      "text": "比蜂蜇轻多了。",
+      "texts": {
+        "en": "Bees sting worse than that."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "别烧着树！",
+      "texts": {
+        "en": "Mind the tree!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "衣裳刮破了，常有的事。",
+      "texts": {
+        "en": "Torn coat. Happens every climb."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "我从更高的地方摔下来过。",
+      "texts": {
+        "en": "I have fallen from higher than this."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "脚……踩空了……",
+      "texts": {
+        "en": "Lost... my footing..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你倒是再吃一口啊。",
+      "texts": {
+        "en": "Go on, have another bite."
+      }
+    },
+    {
+      "key": "win",
+      "text": "蛋没碎，今天不亏。",
+      "texts": {
+        "en": "No eggs broken. A good day."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "窝……给它们放回去……",
+      "texts": {
+        "en": "Put the nest... back for them..."
+      }
+    }
+  ]
+}

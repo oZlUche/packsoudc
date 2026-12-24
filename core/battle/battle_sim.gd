@@ -13,10 +13,6 @@
 class_name BattleSim
 extends RefCounted
 
-## COLLECTOR-02：展柜组合的定时部分（铁壁、连弩台、攻城锤、回春香）
-const Exhibit = preload("res://core/battle/exhibit_battle.gd")
-const Garden = preload("res://core/battle/garden_battle.gd")
-
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
 const DEFAULT_TIME_LIMIT := 600.0
@@ -70,7 +66,8 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):
-			preload("res://core/battle/guide_battle.gd").opening(ctx, side)
+			if (side as CombatantRuntime).role != null:
+				(side as CombatantRuntime).role.entered(ctx, side)     # 478
 			ctx.drain()
 
 	while _both_alive(ctx) and ctx.now < limit:
@@ -118,26 +115,17 @@ static func _next_instant(ctx: BattleContext) -> int:
 		var role_due := (one as CombatantRuntime).role.next_due(ctx, one) if (one as CombatantRuntime).role != null else -1
 		if role_due >= 0 and (best < 0 or role_due < best):
 			best = role_due
-	var scrap_due := ScrapFire.next_due(ctx)
-	if scrap_due >= 0 and (best < 0 or scrap_due < best):
-		best = scrap_due
-	var exhibit_due := Exhibit.next_due(ctx)
-	if exhibit_due >= 0 and (best < 0 or exhibit_due < best):
-		best = exhibit_due
 	var back_due := WeaponHabits.next_due(ctx)     # WEAPON-01
 	if back_due >= 0 and (best < 0 or back_due < best):
 		best = back_due
 	var thunder_due := ThunderFall.next_due(ctx)
 	if thunder_due >= 0 and (best < 0 or thunder_due < best):
 		best = thunder_due
-	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), FoeTrick.next_due(ctx), BranchSnare.next_due(ctx), HiveSwarm.next_due(ctx), Garden.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02、MAP06-D、GARDENER-03
+	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), FoeTrick.next_due(ctx), BranchSnare.next_due(ctx), HiveSwarm.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02、MAP06-D
 		if elite_due >= 0 and (best < 0 or elite_due < best):
 			best = elite_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
-		var clutch := RuleEngine.next_clutch(owner, ctx.now)
-		if clutch >= 0 and (best < 0 or clutch < best):
-			best = clutch
 		var expiry: int = owner.next_expiry()
 		if expiry >= 0 and (best < 0 or expiry < best):
 			best = expiry
@@ -210,20 +198,6 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		ctx.drain()
 
 	if _both_alive(ctx):
-		Exhibit.resolve_due(ctx)     # COLLECTOR-02
-		ctx.drain()
-
-	if _both_alive(ctx):
-		Garden.resolve_due(ctx)     # GARDENER-03 药材的毒
-
-	if _both_alive(ctx):
-		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
-			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, &"scrap_launcher")
-			ctx.drain()
-		)
-		ctx.drain()
-
-	if _both_alive(ctx):
 		WeaponHabits.resolve_due(ctx)     # WEAPON-01：飞回来的先于这一刻的出手
 
 	# 落雷先于出手：正好这一刻到点的那件也被劈住
@@ -249,8 +223,7 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 	var steps := 0
 	while steps < MAX_STEPS_PER_INSTANT:
 		for actor: CombatantRuntime in ctx.sides:
-			if not actor.gear_pending.is_empty() and _both_alive(ctx):
-				RuleEngine.resume_clutch(ctx, actor)
+			if actor.role != null and _both_alive(ctx) and actor.role.interject(ctx, actor):     # 478
 				ctx.drain()
 		if not _both_alive(ctx):
 			break
