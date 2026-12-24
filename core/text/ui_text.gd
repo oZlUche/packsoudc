@@ -3178,6 +3178,14 @@ const TEXT := {
 	"setup.ground_count": {"zh": "地上　%d 件", "en": "Ground · %d items"},
 	"setup.ground_count_one": {"zh": "地上　%d 件", "en": "Ground · %d item"},
 	# ui/game/result_screen.gd
+	"settle.insight": {"zh": "见识和委托", "en": "Insight and jobs"},     # SETTLE-01：账单旁边的小图标
+	"settle.later": {"zh": "后来怎么样了", "en": "What came of it"},
+	"settle.loss": {"zh": "输在哪", "en": "What went wrong"},
+	"settle.trophy": {"zh": "搬回来的大件", "en": "The big haul"},
+	"settle.mark": {"zh": "守住的规矩", "en": "Rule kept"},
+	"settle.closing": {"zh": "闭展", "en": "Closing the show"},
+	"settle.same": {"zh": "照这样收拾", "en": "Sort as usual"},
+	"settle.copy": {"zh": "抄成绩", "en": "Copy result"},
 	"result.none": {"zh": "没有可结算的一局", "en": "No run to show results for"},
 	"result.extracted": {"zh": "撤离成功", "en": "Extracted"},
 	"result.defeat": {"zh": "战败", "en": "Defeat"},
