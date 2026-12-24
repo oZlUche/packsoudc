@@ -55,6 +55,9 @@ var depth: float = 0.0
 var price_mult: float = 1.0
 ## 07A06：拾荒者「按捆卖」等级（0 = 没有；1/2/3 = 同一摞至少两件整批卖价 +10%/+20%/+30%）
 var bundle_rank: int = 0
+## WEATHER-01 赶集：货架多摆几件；收你的东西贵几成（1 = 平常价）
+var more_stock: int = 0
+var sell_mult: float = 1.0
 ## 209：章节的包池（开张时可能摆一个包）；null = 不卖包
 var bag_pool: BagPool = null
 ## 160 补一：往腰带里放（`func(id, count) -> int`，[NodeEvents] 接 `belt_grant` hook）；没接 = 随身格上不了桌
@@ -111,8 +114,9 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable()
+	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0
 ) -> void:
+	more_stock = p_more
 	picker = p_picker
 	bag_pool = p_bag_pool
 	node = p_node
@@ -163,6 +167,11 @@ static func price_of_value(def: ItemDef, v: int, p_rules: EconomyRules, p_mult: 
 ## 246 补充二：给了 [param inst] 且它碎了，单件定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
+	var plain := _plain_sell_price(def, inst)
+	return plain if sell_mult == 1.0 else floori(plain * sell_mult + 0.000001)
+
+
+func _plain_sell_price(def: ItemDef, inst: ItemInstance) -> int:
 	if def != null and SCRAP_TO_INTACT.has(String(def.id)):
 		return _sell_price_of_scrap(def, inst)
 	var base := sell_price_for(def, inst, rules)
@@ -626,12 +635,12 @@ func _fill(into: GridInventory, seed_key: String, first: bool) -> int:
 	else:
 		var cands := candidates(rules, items)
 		if picker.is_valid():
-			picks = picker.call(cands, rng, rules.shop_stock)
+			picks = picker.call(cands, rng, rules.shop_stock + more_stock)
 			cands.clear()
 		var weights: Array[float] = []
 		for id in cands:
 			weights.append(rules.shop_rarity_weight(items.get_def(id).rarity, depth))
-		for _n in rules.shop_stock:
+		for _n in rules.shop_stock + more_stock:
 			if cands.is_empty():
 				break
 			var k := _weighted(rng, weights)

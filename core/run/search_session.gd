@@ -100,6 +100,8 @@ func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: 
 
 ## buff 给的额外次数（[RunContext.extra_searches]），开会话时由 NodeEvents 设
 var extra_searches: int = 0
+## WEATHER-01 下雨：这一次翻到带这些标签的，头一件多得一份（空 = 没这回事）
+var echo_tags: Array[StringName] = []
 ## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
 var fewer_searches: int = 0
 
@@ -155,6 +157,8 @@ func search() -> Dictionary:
 		got = drawn["got"]
 		normal_drew = bool(drawn["drew"])
 		var crng: RandomNumberGenerator = drawn["crng"]
+		if normal_drew:
+			_echo(got)
 		if not detached:
 			keep_tip(got)
 		found.append_array(got)
@@ -243,6 +247,15 @@ func search() -> Dictionary:
 		_end(&"encounter")
 	# 搜满了不在这里结束：屏还要把最后一次的收获亮出来给玩家拖，玩家按「离开」才算走（084）
 	return result
+
+
+## WEATHER-01 下雨：[param got] 里头一件对得上标签的再添一份。不掷随机数
+func _echo(got: Array[StringName]) -> void:
+	for id in got:
+		var d := items.get_def(id)
+		if d != null and not d.is_unique() and echo_tags.any(func(t: StringName) -> bool: return d.tags.has(t)):
+			got.append(id)
+			return
 
 
 ## 第 [param k] 次搜（没遇敌）翻到哪几件：{got, drew（是不是照规则抽的）, crng（魔晶石那一条随机数，剧本给的 = null）}。

@@ -16,6 +16,12 @@ var vitality_max_mult: int = 0
 var carry_capacity_mult: int = 0
 ## 每个搜索点多搜几次
 var extra_searches: int = 0
+## WEATHER-01 天候（[method Weather.modify]）：搜到带这些标签的多得一件；局内商店多几件货、买价卖价再乘几；打赢野兽多给一份兽材
+var search_echo: Array[StringName] = []
+var fair_stock: int = 0
+var fair_buy: float = 1.0
+var fair_sell: float = 1.0
+var herd_spoils := false
 ## 商店买价的倍数（1 = 原价；0.9 = 九折）。319：只管买，卖给商人不吃
 var shop_price_mult: float = 1.0
 ## 07A06：拾荒者「按捆卖」等级（0 = 没有；1/2/3 = 同一摞至少两件整批卖价 +10%/+20%/+30%）

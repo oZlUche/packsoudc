@@ -114,6 +114,7 @@ func _build_settings() -> Control:
 	col.add_child(_choice("角色", "character", _flow.characters, "这一章的第一个"))
 	col.add_child(_choice("难度", "difficulty", _flow.difficulties, "不加"))
 	col.add_child(_choice("信仰", "faith", _flow.faith_defs.values(), "没有"))
+	col.add_child(_weather_choice())
 	_items = _line("items", "标准行装")
 	_items.tooltip_text = "道具名字或 id，几件用 , 隔开"
 	col.add_child(_pair("带什么", _items))
@@ -134,6 +135,16 @@ func _build_settings() -> Control:
 	_status = UiTheme.make_wrapped("", 13, UiPalette.HP, SIDE_WIDTH + 30)
 	col.add_child(_status)
 	return panel
+
+
+func _weather_choice() -> Control:
+	var pick := OptionButton.new()
+	pick.add_item("晴天")
+	for kind in Weather.ALL:
+		pick.add_item(Weather.title(kind))
+	pick.select(Weather.ALL.find(StringName(String(spec["weather"]))) + 1)
+	pick.item_selected.connect(func(i: int) -> void: spec["weather"] = String(Weather.ALL[i - 1]) if i > 0 else "")
+	return _pair("天候", pick)
 
 
 func _pair(text: String, control: Control) -> Control:
