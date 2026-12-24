@@ -7,6 +7,8 @@
 ##
 ## - 穿梭匣 `shuttle`（BAG-PACK-03）：3×2，左边一列那件由右边的武器带着出手，规则在 [ShuttleCase]
 ##
+## - 棋盘布袋、井口袋、分水袋、套娃袋（BAG-PACK-04）：规则在 [OddBags]
+##
 ## 连上的只满足「相邻」：本来就挨着的不连，指定方向的标记格照旧要真的占住，也不从连上的那件再往下传。同一种包里一件东西只连一次
 class_name PackRules
 extends RefCounted
@@ -16,8 +18,9 @@ const RIFT := "rift"
 const PATCH := "patch"
 const GREED := "greed"
 const SHUTTLE := "shuttle"
-const KINDS: Array[String] = [MIRROR, RIFT, PATCH, GREED, SHUTTLE]
-const FIELDS := {MIRROR: ["pairs", "active"], RIFT: ["cells"], PATCH: ["steps"], GREED: ["per", "armor", "cap"], SHUTTLE: []}
+const KINDS: Array[String] = [MIRROR, RIFT, PATCH, GREED, SHUTTLE, OddBags.CHECKER, OddBags.WELL, OddBags.TIDE, OddBags.NESTING]
+const FIELDS := {MIRROR: ["pairs", "active"], RIFT: ["cells"], PATCH: ["steps"], GREED: ["per", "armor", "cap"], SHUTTLE: [],
+	OddBags.CHECKER: ["cut"], OddBags.WELL: ["hole", "sides"], OddBags.TIDE: ["line", "fast", "save"], OddBags.NESTING: ["damage"]}
 
 const DIRS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 ## 军功牌的授予位是指定的位置，连线不替它搭
@@ -268,6 +271,8 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.pack_shuttle_now") % [UiText.t("tip.sep").join((pair["right"] as Array).map(func(u: int) -> String: return Names.of_item(g.get_item(u)))), Names.of_item(left)]))
 				else:
 					out.append("[color=@dim]%s[/color]" % UiText.t("tip.pack_shuttle_none" if left == null else "tip.pack_shuttle_idle"))
+	if inst != null and OddBags.kind_of(inst.def) != "":
+		out.append_array(OddBags.tip_lines(inst, g, laid))
 	if laid and (kind == MIRROR or kind == RIFT):
 		for row in links(g):
 			if g.bag_at(row["from"]) == inst.uid or g.bag_at(row["to"]) == inst.uid:

@@ -51,7 +51,7 @@ static func wanted(run: RunState) -> bool:
 
 ## 这张图的首领打倒以后有没有大件。教学、固定地图、小型区域、谈判过关的没有
 static func for_run(run: RunState) -> StringName:
-	if run == null or run.phase != RunState.Phase.ON_MAP or not run.boss_cleared or run.core_negotiated or not run.ways_out or run.difficulty == null \
+	if run == null or run.phase != RunState.Phase.ON_MAP or not run.boss_cleared or run.core_negotiated or not run.ways_out or not Pace.on(run, "trophies") or run.difficulty == null \
 			or not LinkedTrip.formal_map(run):
 		return &""
 	var id_: StringName = OF_MAP.get(run.chapter.id, &"")

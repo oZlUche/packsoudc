@@ -24,6 +24,10 @@ const KITS := {
 }
 
 
+## 船往哪边歪（只有船底的合唱认）：-1 左低、0 放平、1 右低
+var low := 0
+
+
 func _init() -> void:
 	_go.call_deferred()
 
@@ -34,6 +38,7 @@ func _go() -> void:
 	var boss := StringName(args[0])
 	var fights := int(args[1]) if args.size() > 1 else 60
 	var more: Array = ["oil_lamp"] if args.has("light") else []
+	low = -1 if args.has("left") else (1 if args.has("right") else 0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var foes: Array[Dictionary] = []
@@ -96,6 +101,8 @@ func _rate(c: TestSupport.Content, board: GridInventory, foes: Array[Dictionary]
 		var foe := EnemyKit.spec_of(foes[i], c.enemies, c.pool, c.items)
 		if foe.trick == &"lamp_sweep":
 			LampSweep.aim(foe, board, me)
+		elif foe.trick == &"hull_choir":
+			HullChoir.aim(foe, board, me, low)
 		var r := BattleSim.run(me, foe, Trio._rng(["fight", i]))
 		time += StatMath.to_float(r.duration)
 		if worth:

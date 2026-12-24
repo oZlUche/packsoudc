@@ -84,7 +84,7 @@ static func is_guard_art(chip_id: String, stacks: int, guard: int) -> bool:
 ## 还没有自己图的状态先借一张意思相近的（ELITE-02 抱炉人的火盆、TRINKET-01 蜡烛头和慢沙、MAP06-C 树胶、BREW-01 酒水）
 const BORROWED := {"brazier_stoked": "axis_fire_damage_pos", "brazier_damp": "axis_fire_damage_neg", "brazier_out": "chill",
 	"candle_light": "axis_damage_dealt_pos", "slow_sand": "axis_attack_speed_pos", "night_rush": "axis_attack_speed_pos",
-	"resin": "axis_block_pos", "mailed_guard": "axis_block_pos",
+	"resin": "axis_block_pos", "barnacle": "axis_block_pos", "mailed_guard": "axis_block_pos",
 	"caltrops": "bleed", "lime_blind": "axis_damage_dealt_neg",
 	"wine_warmth": "axis_attack_speed_pos", "aged_wine_warmth": "axis_attack_speed_pos", "mead_balm": "axis_regen_hp_pos", "aged_mead_balm": "axis_regen_hp_pos", "stout_haze": "axis_attack_speed_neg",
 	"cider_numb": "axis_attack_speed_neg", "aged_cider_numb": "axis_attack_speed_neg"}     # BREW-01

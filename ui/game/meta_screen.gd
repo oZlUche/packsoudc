@@ -17,10 +17,12 @@ const MarketPanelScript := preload("res://ui/game/market_panel.gd")     # 251
 const SmithyPanelScript := preload("res://ui/game/smithy_panel.gd")     # 251
 const CommissionPanelScript := preload("res://ui/game/commission_panel.gd")     # 336
 const NurseryPanelScript := preload("res://ui/game/nursery_panel.gd")     # 342 B3
+const StallPanelScript := preload("res://ui/game/stall_panel.gd")     # STALL-01
 const AlchemyPanelScript := preload("res://ui/game/alchemy_panel.gd")     # 354
 const CanteenPanelScript := preload("res://ui/game/canteen_panel.gd")     # 355
 const VaultPanelScript := preload("res://ui/game/vault_panel.gd")     # VAULT-01
 const BenchPanelScript := preload("res://ui/game/array_bench_panel.gd")     # BENCH-01
+const FairPanelScript := preload("res://ui/game/fair_panel.gd")     # FAIR-01
 const PuzzlePanelScript := preload("res://ui/game/puzzle_panel.gd")     # PUZZLE-01
 const GalleryPanelScript := preload("res://ui/game/gallery_panel.gd")     # GALLERY-01
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")     # 377
@@ -50,7 +52,7 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 ## 262（待定 1 选 A 左列折叠）：「后勤」选中时页签底下滑出缩进的小键（268：出售页删了，只剩集市 / 铁匠铺两颗）（分页名、字）；三页本身一个像素不动。
 ## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
 const SUB_TABS := {
-	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"], ["gallery", "gallery.title"], ["bench", "bench.title"], ["puzzles", "puzzle.title"]],
+	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"], ["gallery", "gallery.title"], ["bench", "bench.title"], ["puzzles", "puzzle.title"], ["fair", "fair.title"], ["stall", "stall.title"]],
 	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_cargo", "commission.sub_cargo"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
 	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
@@ -67,7 +69,7 @@ const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
 ## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
-const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
+const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles", "fair"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
 const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "home/scene_expedition", "nursery": "nursery/scene"}     # 271：出征页也有自己的场景图（UI替换美术 出图）
@@ -309,6 +311,10 @@ func open(payload: Dictionary) -> void:
 	_letter_key.name = "LetterKey"
 	_letter_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	link_row.add_child(_letter_key)
+	_fair_key = UiTheme.make_stone_button(UiText.t("fair.key"), func(): show_tab("fair"), false, Vector2.ZERO, 18)     # FAIR-01
+	_fair_key.name = "FairKey"
+	_fair_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	link_row.add_child(_fair_key)
 	_flower = preload("res://ui/widgets/window_flower.gd").new()     # LETTER-01：六封都回完，信的位置换成这盆花
 	link_row.add_child(_flower)
 	_caller_key = preload("res://ui/widgets/caller_figure.gd").new()     # GATE-01：门口站着的那位，点了才说话
@@ -329,6 +335,7 @@ func open(payload: Dictionary) -> void:
 	_wh = WarehousePanelScript.new()
 	_wh.sell_one = sell
 	_wh.setup(flow, font, _shelf, _drag)
+	_wh.home_asked.connect(open_home_tidy.bind(_wh))     # RETURN-01
 	_wh.changed.connect(_refresh)
 	wh_col.add_child(_wh)
 	_rack_col.add_child(_wh.rack_box())     # 268 补充二：包架独立出来，贴右边仓库棋盘左边
@@ -367,6 +374,7 @@ func open(payload: Dictionary) -> void:
 		_commissions.choice_requested.connect(func(id: StringName): show_choice(id))     # GUILD-01
 		_commissions.case_requested.connect(func(id: StringName): show_case(id))     # ENVOY-01
 		_commissions.exhibit_requested.connect(func(): show_exhibit())     # ENVOY-02
+		_commissions.road_requested.connect(func(kind: StringName): RoadSheet.open(self, flow, kind))     # DAILY-01
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
 			_sync_comm_sub()
@@ -427,6 +435,44 @@ func open(payload: Dictionary) -> void:
 	layout()
 	_maybe_tour()
 	_maybe_pantheon_arrival()
+	_light_news()
+
+
+#region 新露面的亮一下（PACE-01）
+const NEWS_TINT := Color(1.4, 1.25, 1.0)
+const NEWS_BEATS := 3
+const NEWS_BEAT := 0.45
+## 这次回来亮的是哪几颗键（测试看它）
+var news_keys: Array[Control] = []
+
+
+## 走完一趟回来，新露面的在自己的键上亮几下；两样在同一颗键上就一前一后
+func _light_news() -> void:
+	var waits := {}
+	for row in flow.pace_news():
+		var key := _news_key(row)
+		if key == null:
+			continue
+		news_keys.append(key)
+		var tw := key.create_tween()
+		tw.tween_interval(float(waits.get(key, 0.3)))
+		waits[key] = float(waits.get(key, 0.3)) + NEWS_BEATS * NEWS_BEAT * 2 + 0.6
+		for i in NEWS_BEATS:
+			tw.tween_property(key, "self_modulate", NEWS_TINT, NEWS_BEAT)
+			tw.tween_property(key, "self_modulate", Color.WHITE, NEWS_BEAT)
+
+
+## 门口的来客亮他自己；子页收着的亮它上面那颗
+func _news_key(row: Dictionary) -> Control:
+	var where: String = row["camp"]
+	if row["id"] == "callers" and _caller_key != null and _expedition != null and _expedition.is_visible_in_tree():
+		return _caller_key
+	for group: String in ["logistics", "commissions"]:
+		var subs := sub_tab_buttons(group)
+		if subs.has(where):
+			return subs[where] if _expanded_group == group else _tab_btns.get(group)
+	return _tab_btns.get(where)
+#endregion
 
 
 #region 三列与仓库的大小（164）
@@ -583,6 +629,41 @@ func puzzle_panel():
 	return _puzzles
 
 
+func _build_fair_page() -> void:     # FAIR-01：营地大集
+	var fr_page := _cloth()
+	_fair = FairPanelScript.new()
+	_fair.setup(flow, font)
+	_fair.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	_fair.gifted.connect(func(defs: Array):
+		var row := _hbox(8)
+		for def: ItemDef in defs:
+			row.add_child(_gift_icon(def))
+		var last: ItemDef = defs[-1]
+		_camp_gift_page(row, _label(UiText.t("fair.and").join(defs.map(func(d: ItemDef) -> String: return Names.of(d))), 18, UiPalette.rarity_color(last.rarity) if defs.size() == 1 else UiPalette.FG), UiText.t("letters.stored"))
+		_refresh())
+	fr_page.add_child(_fair)
+	_pages["fair"] = fr_page
+
+
+func fair_panel():
+	return _fair
+
+
+## 出征页上那枚「逛大集」：大集开着就露。来的那一次说一句，以后不再提
+func _sync_fair() -> void:
+	if _fair_key == null:
+		return
+	_fair_key.visible = flow.fair_open()
+	if _fair_key.visible and not bool(flow.meta.fair.get("told", false)):
+		flow.meta.fair["told"] = true
+		flow.save_meta()
+		say(UiText.t("fair.here"))
+
+
 func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与锅两块盘，整屏那一层拖拽
 	var ct_page := _cloth()
 	_canteen = CanteenPanelScript.new()
@@ -592,8 +673,33 @@ func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与
 	_pages["canteen"] = ct_page
 
 
+func _build_stall_page() -> void:     # STALL-01：门口的小摊（右边照常露仓库）
+	var sl_page := _cloth()
+	_stall = StallPanelScript.new()
+	_stall.setup(flow, _drag, font)
+	_stall.changed.connect(_refresh)
+	_stall.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	sl_page.add_child(_stall)
+	_pages["stall"] = sl_page
+
+
+func stall_panel():
+	return _stall
+
+
+## 出征一趟回来，小摊卖了东西就说一句
+func _tell_stall() -> void:
+	if flow.stall_sold.x > 0:
+		say(UiText.t("stall.sold") % [flow.stall_sold.x, flow.stall_sold.y])
+	flow.stall_sold = Vector2i.ZERO
+
+
 ## 测试 v7.55：后勤里苗圃 / 炼金 / 食堂的小键和页 —— 建屏时没开、营地里刚开的，这里补上（键按 [constant SUB_TABS] 的顺序插）
-const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles"]
+const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles", "fair", "stall"]
 
 
 func _sync_sub_pages() -> void:
@@ -621,6 +727,10 @@ func _sync_sub_pages() -> void:
 					_build_bench_page()
 				"puzzles":
 					_build_puzzle_page()
+				"fair":
+					_build_fair_page()
+				"stall":
+					_build_stall_page()
 			(_pages[key] as Control).visible = false
 
 
@@ -697,6 +807,7 @@ var _camp_gift_popup: Control = null
 var _letters_page: Control = null
 var _yard_page: Control = null
 var _letter_key: Button = null
+var _fair_key: Button = null
 var _flower: Control = null
 var _letter_sheet: Control = null
 const OLD_PACK_PAD := Vector2i(36, 22)
@@ -1573,6 +1684,8 @@ func layout() -> void:
 func middle_need() -> float:
 	if _tab == "logistics" and _sub == "nursery":
 		return 350.0     # 4格农田 + 框/内边距；按钮和纸条在窄列纵排
+	if _tab == "logistics" and _sub == "stall":
+		return 470.0     # 5 格桌子 / 一行客人 + 内边距
 	if _wh == null or flow.meta.board == null:
 		return maxf(WH_NARROW, _wh_page.get_combined_minimum_size().x) if _tab == "warehouse" and _wh_page != null else WH_NARROW
 	return 50.0 + _wh.rack_room() + 2.0 * _wh.BOARD_FRAME_PAD + BOARD_CELL_MIN * float(maxi(CharacterDef.BOARD_MAX_W, flow.meta.board.size.x))
@@ -1700,6 +1813,8 @@ func _refresh_shelf_title() -> void:
 func _on_shelf_double_clicked(view: ContainerView, uid: int) -> void:
 	if page() == "warehouse":
 		_wh.quick_move(view, uid)
+	elif page() == "stall" and _stall != null:
+		_stall.put(uid)     # STALL-01
 #endregion
 
 
@@ -1930,6 +2045,7 @@ func _build_smithy(root: Control) -> Control:
 var _commissions = null
 ## 342 B3：苗圃页（垦户社没来 = null）
 var _nursery = null
+var _stall = null
 ## 354：炼金页（协会没到 50 声望 = null）
 var _alchemy = null
 var _canteen = null
@@ -1938,6 +2054,7 @@ var _vault = null
 var _gallery = null
 var _bench = null
 var _puzzles = null
+var _fair = null
 
 
 func nursery_panel():
@@ -2012,7 +2129,7 @@ func _build_sub_tabs(left: VBoxContainer, tab_key: String) -> void:
 	var btns := sub_tab_buttons(tab_key)
 	for pair in SUB_TABS[tab_key]:
 		var key: String = pair[0]
-		if tab_key == "logistics" and not _sub_listed(key):
+		if tab_key == "logistics" and not _sub_listed(key) or key == "commission_cargo" and not Pace.open(flow.meta, "cargo"):
 			continue
 		var b := _sub_btn(key, pair[1])
 		btns[key] = b
@@ -2045,6 +2162,10 @@ func _sub_listed(key: String) -> bool:
 			return flow.bench_listed()     # BENCH-01：协会到 50 声望前不列
 		"puzzles":
 			return flow.puzzles_listed()     # PUZZLE-01
+		"fair":
+			return flow.fair_open()     # FAIR-01：只在大集那一趟
+		"stall":
+			return flow.stall_open()     # STALL-01：成功撤离 5 次才有桌子
 	return true
 
 
@@ -2811,6 +2932,10 @@ func show_tab(p_name: String) -> void:
 		_bench.resync()     # BENCH-01：别的页动过仓库，按现在有的重摆
 	if shown == "puzzles" and _puzzles != null:
 		_puzzles.resync()
+	if shown == "fair" and _fair != null:
+		_fair.resync()
+	if shown == "stall" and _stall != null:
+		_stall.resync()     # STALL-01：锁、收藏、食材仓库可能变过
 	if _right != null:
 		_right.visible = not (NO_SHELF_TABS.has(shown) or FULL_TABS.has(shown))     # 262：后勤的集市 / 铁匠铺收起
 	for key in _tab_btns:
@@ -2881,6 +3006,9 @@ func escape() -> bool:
 		return _sys_settings.escape()
 	if _sys_menu != null:
 		toggle_system_menu()
+		return true
+	if home_sheet() != null:     # RETURN-01
+		close_home_tidy()
 		return true
 	if caller_sheet() != null:     # GATE-01：合上，人还在
 		close_caller()
@@ -3067,6 +3195,10 @@ func _show_camp_gift() -> void:
 	if inst == null and flow.cat_left != null:     # GATE-01
 		_gifts_page([flow.cat_left] as Array[ItemDef], UiText.t("gate.cat"))
 		flow.cat_left = null
+		return
+	if inst == null and flow.road_gift != null:     # DAILY-01
+		_gifts_page([flow.road_gift] as Array[ItemDef], UiText.t("road.name_week"))
+		flow.road_gift = null
 		return
 	if inst == null or inst.def == null:
 		return
@@ -3265,10 +3397,12 @@ func _refresh() -> void:
 	if _tab_btns.has("warehouse"):
 		(_tab_btns["warehouse"] as Button).tooltip_text = pending_text()     # 226 批二：那句提示挪进页签的悬浮窗
 	_sync_sub_pages()     # 测试 v7.55
+	_tell_stall()     # STALL-01
 	_sync_ripe_mark()     # 342 B3（苗圃页也一起刷：熟了【收获】跟着亮）
 	_sync_gift_dot()     # 389 第七节
 	_sync_temple_dot()     # 396
 	_sync_letter()     # LETTER-01
+	_sync_fair()     # FAIR-01
 	_sync_caller()     # GATE-01
 	if _alchemy != null:
 		_alchemy.refresh()     # 354

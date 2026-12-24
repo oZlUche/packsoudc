@@ -68,7 +68,7 @@ static func offer(host: Control, p_flow: GameFlow, p_things: Array, p_avoid: Cal
 	return note
 
 
-## 一块棋盘上的几样：研究好了的摆法、乐器、星轨仪。[param camp] = 营地里整备（改包只在那里）
+## 一块棋盘上的几样：旧物碎块、研究好了的摆法、乐器、星轨仪。[param camp] = 营地里整备（改包只在那里）
 static func board_things(p_flow: GameFlow, board: GridInventory, view: InventoryView, camp: bool) -> Array:
 	var out: Array = []
 	if p_flow == null or p_flow.meta == null or board == null or view == null:
@@ -77,6 +77,8 @@ static func board_things(p_flow: GameFlow, board: GridInventory, view: Inventory
 	var weapon: ItemInstance = null
 	var level := TechService.level(p_flow.meta, Stagger.TECH)
 	for it: ItemInstance in board.items():
+		if Relics.is_piece(it.def) and out.is_empty():
+			out.append([CodexMet.RELIC, item_rect.bind(view, it.uid)])
 		if ring == null and it.def.has_tag(Instruments.TAG):
 			ring = it
 		if weapon == null and Stagger.action(board, it, level) != null:
@@ -183,11 +185,22 @@ func place() -> void:
 ## 这一屏上要点、要看的：键、棋盘、属性签、字
 func _in_the_way() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for kind in ["BaseButton", "InventoryView", "StatsStrip", "Label", "RichTextLabel"]:
+	for kind in ["BaseButton", "InventoryView", "StatsStrip", "FoldBar", "Label", "RichTextLabel"]:
 		for c: Control in get_parent().find_children("*", kind, true, false):
 			if c.is_visible_in_tree() and not is_ancestor_of(c):
-				out.append(c.get_global_rect())
+				out.append(_shown(c))
 	return out
+
+
+## 真看得见的那一块：收起来的横条、滚动框会裁掉一部分
+static func _shown(c: Control) -> Rect2:
+	var r := c.get_global_rect()
+	var up := c.get_parent() as Control
+	while up != null and r.has_area():
+		if up.clip_contents:
+			r = r.intersection(up.get_global_rect())
+		up = up.get_parent() as Control
+	return r
 
 
 func _gui_input(event: InputEvent) -> void:

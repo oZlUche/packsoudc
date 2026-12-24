@@ -36,8 +36,11 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 		kit.assign(preset.items)
 	var techs: Array[StringName] = []
 	techs.assign(cfg.get("techs", []))
-	var s := RunState.start(ch, int(cfg.get("seed", 1)), ctx["items"], ctx["enemies"], ctx["sets"], kit, ctx["buffs"], techs, who, [],
-		diff, ctx["hunters"], StringName(String(cfg.get("scale", ""))))
+	var layout: Array = cfg.get("layout", [])     # DAILY-01：摆好了的一身，这时不发预设
+	if not layout.is_empty():
+		kit.clear()
+	var s := RunState.start(ch, int(cfg.get("seed", 1)), ctx["items"], ctx["enemies"], ctx["sets"], kit, ctx["buffs"], techs, who, layout,
+		diff, ctx["hunters"], StringName(String(cfg.get("scale", ""))), cfg.get("inputs", {}))
 	var row := {"seed": int(cfg.get("seed", 1)), "strategy": String(cfg.get("strategy", "explore")), "difficulty": String(cfg.get("difficulty", "normal")),
 		"techs": "full" if not techs.is_empty() else "none"}
 	if s == null:
@@ -45,7 +48,7 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 		return row
 	s.event_defs = ctx["events"]
 	if s.travel.current_id < 0 and not s.map.entry_ids.is_empty():
-		s.pick_spawn(s.map.entry_ids[0])
+		s.pick_spawn(SameRoad.spawn(s.map, int(row["seed"])) if not layout.is_empty() else s.map.entry_ids[0])
 	var stat := {"actions": 0, "bounty": 0, "refresh": 0}
 	_settle(s, stat)
 	var strategy := String(row["strategy"])

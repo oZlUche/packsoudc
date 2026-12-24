@@ -25,7 +25,7 @@ static func plain(def: ItemDef) -> ItemDef:
 
 
 static func bag_ok(bag: ItemInstance) -> bool:
-	return bag != null and has_bonus(plain(bag.def)) and BagStrap.bag_ok(bag) and String(bag.def.haul.get("kind", "rack")) == "rack" and BagTune.kind_of(bag) == ""
+	return bag != null and has_bonus(plain(bag.def)) and OddBags.kind_of(plain(bag.def)) != OddBags.WELL and BagStrap.bag_ok(bag) and String(bag.def.haul.get("kind", "rack")) == "rack" and BagTune.kind_of(bag) == ""
 
 
 ## 照现在的朝向，从上往下每一行：没转时的格子

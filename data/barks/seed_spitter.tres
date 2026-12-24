@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ow2no"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_nfqtt"]
+
+[sub_resource type="Resource" id="Resource_xhhs0"]
+script = ExtResource("1_ow2no")
+key = &"open"
+text = "噗。"
+texts = {
+"en": "Pfft."
+}
+
+[sub_resource type="Resource" id="Resource_he608"]
+script = ExtResource("1_ow2no")
+key = &"open"
+text = "沙沙，噗。"
+texts = {
+"en": "Rustle... pfft."
+}
+
+[sub_resource type="Resource" id="Resource_dahm2"]
+script = ExtResource("1_ow2no")
+key = &"reaction"
+text = "沙！"
+texts = {
+"en": "Rustle!"
+}
+
+[sub_resource type="Resource" id="Resource_vy4ya"]
+script = ExtResource("1_ow2no")
+key = &"hp_half"
+text = "沙沙沙！"
+texts = {
+"en": "Rustle rustle!"
+}
+
+[sub_resource type="Resource" id="Resource_psko3"]
+script = ExtResource("1_ow2no")
+key = &"hp_low"
+text = "沙……"
+texts = {
+"en": "Rustle..."
+}
+
+[sub_resource type="Resource" id="Resource_u0mai"]
+script = ExtResource("1_ow2no")
+key = &"foe_low"
+text = "噗噗噗！"
+texts = {
+"en": "Pft-pft-pft!"
+}
+
+[sub_resource type="Resource" id="Resource_12fgf"]
+script = ExtResource("1_ow2no")
+key = &"foe_low"
+text = "噗——"
+texts = {
+"en": "Pffft."
+}
+
+[sub_resource type="Resource" id="Resource_ytbbk"]
+script = ExtResource("1_ow2no")
+key = &"win"
+text = "沙沙，沙沙。"
+texts = {
+"en": "Rustle, rustle."
+}
+
+[sub_resource type="Resource" id="Resource_fbf4o"]
+script = ExtResource("1_ow2no")
+key = &"lose"
+text = "…………"
+texts = {
+"en": "..."
+}
+
+[resource]
+script = ExtResource("2_nfqtt")
+id = &"seed_spitter"
+lines = Array[ExtResource("1_ow2no")]([SubResource("Resource_xhhs0"), SubResource("Resource_he608"), SubResource("Resource_dahm2"), SubResource("Resource_vy4ya"), SubResource("Resource_psko3"), SubResource("Resource_u0mai"), SubResource("Resource_12fgf"), SubResource("Resource_ytbbk"), SubResource("Resource_fbf4o")])

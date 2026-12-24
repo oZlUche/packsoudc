@@ -159,6 +159,7 @@
   "spot_share": 0.2,
   "hands_share": 0.2,
   "old_event_share": 0.35,
+  "later_share": 0.3,
   "chapter_events": {
     "event": {
       "event_wood_post": 1,

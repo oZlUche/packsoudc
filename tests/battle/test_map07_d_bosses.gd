@@ -40,6 +40,8 @@ static func _aim(foe: CombatantSpec, board: GridInventory, me: CombatantSpec, tr
 	if trick == &"anchor_drop":
 		foe.trick_value = AnchorDrop.column_of(board, low)
 		foe.trick_uids = AnchorDrop.weapons_on(board, me, foe.trick_value)
+	elif trick == &"hull_choir":     # HULK-BOSS-03
+		HullChoir.aim(foe, board, me, low)
 	else:
 		var wet := TideRise.reach(board, me)
 		foe.trick_uids.assign(wet.keys())
@@ -296,10 +298,11 @@ static func run_marked_is_hit(t: TestCase) -> void:
 
 
 static func run_choice(t: TestCase) -> void:
-	t.begin("MAP07-D · 正式开局：两名首领都会出，迹象各说各的，读档不换；打掉任意一名都计入核心胜利")
+	t.begin("MAP07-D · 正式开局：三名首领机会一样，迹象各说各的，读档不换；打掉任意一名都计入核心胜利")
 	var c := Base._content()
 	var seen := {}
-	for s in 30:
+	var says := {ANCHOR: ["铁链", "司锚人"], TIDE: ["水印", "涨潮夫人"], HullChoir.BOSS: ["船底下唱歌", "船底的合唱"]}
+	for s in 60:
 		var f := S.flow(c, Hull.PREFIX)
 		f.chapters = GameFlow.load_chapters()
 		f.skip_prologue()
@@ -311,12 +314,11 @@ static func run_choice(t: TestCase) -> void:
 		S.settle(f)
 		var boss := HulkCore.boss_of(r)
 		if not seen.has(boss):
-			var warden := boss == ANCHOR
 			var core := HulkCore.core_node(r)
 			if gear.intel_range <= 0:
 				t.eq(r.sign_enemy, String(boss), "迹象记的是这一名")
-				t.check(Signs.message(r, core, 1).contains("铁链" if warden else "水印"), "%s 的迹象" % boss)
-				t.check(Signs.message(r, core, 2).contains("司锚人" if warden else "涨潮夫人"), "第二条写名字")
+				t.check(Signs.message(r, core, 1).contains(says[boss][0]), "%s 的迹象" % boss)
+				t.check(Signs.message(r, core, 2).contains(says[boss][1]), "第二条写名字")
 			t.check(f.save() and f.continue_run() and HulkCore.boss_of(f.run) == boss, "读档不换首领")
 			r = f.run
 			core = HulkCore.core_node(r)
@@ -326,7 +328,7 @@ static func run_choice(t: TestCase) -> void:
 			t.check(f.meta.core_clears.has(HulkCore.CHAPTER), "%s：首杀计入核心胜利" % boss)
 		seen[boss] = int(seen.get(boss, 0)) + 1
 		f.run.dispose()
-	t.eq(seen.size(), 2, "两名都出现（%s）" % [seen])
+	t.eq(seen.size(), 3, "三名都出现（%s）" % [seen])
 	for k in seen:
-		t.check(k in HulkCore.BOSSES and int(seen[k]) >= 7, "%s 出现 %d / 30" % [k, seen[k]])
+		t.check(k in HulkCore.BOSSES and int(seen[k]) >= 10, "%s 出现 %d / 60" % [k, seen[k]])
 	S.cleanup(Hull.PREFIX)

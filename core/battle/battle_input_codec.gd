@@ -56,6 +56,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["mother_revive"] = true
 	if not spec.breakers.is_empty():     # UNIQUE-01：没带的局字节不变
 		out["breakers"] = spec.breakers.duplicate(true)
+	if spec.throws != null:     # THROW-01：同上
+		out["throws"] = spec.throws.data()
 	if not spec.shuttle.is_empty():     # BAG-PACK-03：同上
 		out["shuttle"] = spec.shuttle.duplicate()
 	if spec.colossus:
@@ -78,6 +80,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
 		out["snatch_plan"] = spec.snatch_plan.duplicate(true)
+	if not spec.terrain.is_empty():     # TERRAIN-01
+		out["terrain"] = spec.terrain.duplicate(true)
 	if not spec.catalog_plan.is_empty():     # RUINS-BOSS-03
 		out["catalog_plan"] = spec.catalog_plan.duplicate(true)
 	if spec.role != null:
@@ -124,6 +128,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.magus_short = d.magus
 	spec.mother_revive = bool(d.get("mother_revive", false))
 	spec.breakers = (d.get("breakers", {}) as Dictionary).duplicate(true)
+	if d.has("throws"):
+		spec.throws = ThrowPlan.from_data(d["throws"])
 	var shuttle: Dictionary = d.get("shuttle", {})
 	for k in shuttle:
 		spec.shuttle[int(k)] = int(shuttle[k])
@@ -145,10 +151,13 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.trick_uids.append(int(u))
 	for u in d.get("trick_rows", []):
 		spec.trick_rows.append(int(u))
-	for b: Array in d.get("trick_blocks", []):
-		spec.trick_blocks.append(b.slice(0, 5).map(func(n: Variant) -> int: return int(n)) + [(b[5] as Array).map(func(n: Variant) -> int: return int(n))])
+	for b: Array in d.get("trick_blocks", []):     # 最后一格是 uid，前面是数
+		spec.trick_blocks.append(b.slice(0, -1).map(func(n: Variant) -> int: return int(n)) + [(b[-1] as Array).map(func(n: Variant) -> int: return int(n))])
 	spec.snatcher = bool(d.get("snatcher", false))
 	spec.snatch_plan = (d.get("snatch_plan", {}) as Dictionary).duplicate(true)
+	spec.terrain = (d.get("terrain", {}) as Dictionary).duplicate(true)
+	if spec.terrain.has("uids"):
+		spec.terrain["uids"] = (spec.terrain["uids"] as Array).map(func(u: Variant) -> int: return int(u))
 	for one: Dictionary in d.get("catalog_plan", []):
 		spec.catalog_plan.append(one.duplicate(true))
 	spec.beat = bool(d.get("beat", false))

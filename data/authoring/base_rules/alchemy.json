@@ -12,7 +12,9 @@
   ],
   "refuse_ids": [
     "wet_letter",
-    "named_envelope"
+    "named_envelope",
+    "lent_umbrella",
+    "child_button"
   ],
   "no_dust_tags": [
     "crystal"

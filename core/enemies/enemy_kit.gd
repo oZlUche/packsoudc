@@ -139,6 +139,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	inp.element_body = def.element_body     # 426
 	inp.element_body_taken = def.element_body_taken
 	inp.only_damage_type = StringName(String(content.get(JimiePath.ONLY_KEY, "")))     # 281：寂灭的试炼
+	inp.terrain = Terrain.of(content)     # TERRAIN-01
 	var board := board_of(content, items, true, preview)
 	inp.faith = FaithState.assembled_tag(board) if not twin else &""     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
 	var spec := BattleCompiler.compile(board, inp)

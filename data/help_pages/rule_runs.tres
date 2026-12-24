@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_h86ms"]
+
+[resource]
+script = ExtResource("1_h86ms")
+id = &"rule_runs"
+display_name = "立个规矩"
+display_names = {
+"en": "Set a Rule"
+}
+category = &"map"
+order = 21
+text = "打赢过任意一张主图的首领后，出发页多一栏「立个规矩」。五条里选一条，进图后做不到的事就做不了。
+
+守到底并成功撤离，陈列室的墙上多一道刻痕，不给金币和道具。半路随时可以放弃，别的照旧。"
+texts = {
+"en": "Once you've beaten any main map's boss, the expedition page offers \"Set a rule\". Pick one of the five, and whatever it forbids can't be done on the map.
+
+Keep it to the end and extract, and the gallery wall gains a mark. It pays no Gold or items. You can give up the rule at any time and nothing else changes."
+}
+related = Array[String](["linked_trip", "characters"])
+where = "出征页，去主图的时候。"
+wheres = {
+"en": "On the expedition page, when heading for a main map."
+}
+met = &"rule_runs"

@@ -28,6 +28,8 @@ var root_picked: Array[Vector2i] = []:
 		queue_redraw()
 
 ## 087（作者定）：格子放大
+const StarGrid := preload("res://core/run/star_grid.gd")
+const StarItems := preload("res://core/inventory/star_items.gd")
 const CELL := 60.0
 
 const COLOR_BG := Color("1b1e24")
@@ -154,6 +156,8 @@ var view_mode: StringName = VIEW_NORMAL:
 		queue_redraw()
 ## 268：快速出售的勾选模式 —— 左键单击发 [signal item_picked]、不抓（不拖）、双击不发；勾了的（[member selected]，uid → true）左下角画金勾
 var select_mode := false
+## AREA-04：叠在另一块棋盘上面的那块 —— 只有压着东西的格子接鼠标，空格让给下面那块
+var over_other := false
 var _hover_cell := Vector2i(-1, -1)     # 274：鼠标停的格（出了棋盘 = -1）
 const BAG_OUTLINE_WIDTH := 3.0
 var selected: Dictionary = {}
@@ -189,6 +193,12 @@ var foe_counts: Dictionary = {}:
 	set(v):
 		if foe_counts != v:
 			foe_counts = v
+			queue_redraw()
+## TERRAIN-01：这一场的地形（[TerrainMark]）；空 = 平地
+var terrain: Dictionary = {}:
+	set(v):
+		if terrain != v:
+			terrain = v
 			queue_redraw()
 ## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
 var foe_zone: StringName = &"":
@@ -760,6 +770,10 @@ func _input(event: InputEvent) -> void:
 		queue_redraw()
 
 
+func _has_point(p: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).has_point(p) and (not over_other or uid_at_cell(cell_at_local(p)) != GridInventory.EMPTY_UID)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if inventory == null:
 		return
@@ -862,7 +876,10 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	OddBagMarks.under(self)     # BAG-PACK-04
 	_draw_roots()
+	if not terrain.is_empty():
+		TerrainMark.draw_floor(self, terrain)
 	if idle_tint:
 		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
@@ -970,7 +987,9 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	OddBagMarks.over(self)     # BAG-PACK-04
 	_draw_straps()
+	_draw_star_turns()
 	_draw_garden()
 	_draw_fungus()
 	_draw_ghosts()
@@ -1015,6 +1034,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if not terrain.is_empty():
+		TerrainMark.draw_edge(self, terrain)
 	if not foe_counts.is_empty() and inventory != null:
 		FoeZone.draw_counts(self, foe_counts)
 	if foe_zone != &"" and inventory != null:
@@ -1087,6 +1108,25 @@ func _draw_bottom() -> void:
 	var bag := FalseBottom.bag_on(inventory)
 	if bag != null:
 		_draw_rim(FalseBottom.cells_of(bag), Color("e8c67a"), cell_px * 0.16)
+
+
+## STAR-TUNE-01：星轨盘上排读完，拐到正下方那一格的一小段弯线（五枚的线才用得到）
+func _draw_star_turns() -> void:
+	for raw in inventory.bags():
+		var bag := raw as ItemInstance
+		if not bag.is_pinned() or not StarItems.READERS.has(bag.def.id):
+			continue
+		var turn := StarGrid.turn_of(bag, "ruler")
+		var half := Vector2.ONE * cell_px * 0.5
+		var out := Vector2(turn[2])
+		var a := cell_origin_px(turn[0]) + half + out * cell_px * 0.3
+		var b := cell_origin_px(turn[1]) + half + out * cell_px * 0.3
+		var points := PackedVector2Array()
+		for i in 13:
+			points.append(a.bezier_interpolate(a + out * cell_px * 0.22, b + out * cell_px * 0.22, b, i / 12.0))
+		draw_polyline(points, Color("2a1a10"), cell_px * 0.09, true)
+		draw_polyline(points, Color("e8c67a"), cell_px * 0.045, true)
+		draw_circle(b, cell_px * 0.055, Color("e8c67a"), true, -1, true)
 
 
 func _draw_bag_marks() -> void:

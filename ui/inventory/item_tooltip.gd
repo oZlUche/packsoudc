@@ -205,6 +205,8 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_cut") % int(frame["cuts"][inst.uid])))
 	if HaulRelief.held(board as GridInventory, inst):
 		out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_held"))
+	if OddBags.hung(board, inst):     # BAG-PACK-04
+		out.append("[color=@dim]%s[/color]" % UiText.t("tip.odd_well_loose" if OddBags.loose(board).has(inst) else "tip.odd_well_hung"))
 	var cuts := HaulRelief.cuts(board)
 	var given := 0
 	for v: Dictionary in cuts.values():
@@ -327,6 +329,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append(UiText.t("tip.spare_hour") % CountdownModule.SPARE_CLOCK)     # HOUR-BOSS-03
 	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
 	lines.append_array(Outfits.tip_lines(inst, board))     # SET-01
+	lines.append_array(BorrowedUmbrella.tip_lines(inst))     # CHAIN-03
+	lines.append_array(LaterEvents.tip_lines(inst))     # LATER-01
 	lines.append_array(Boots.tip_lines(inst, board))
 	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
 	if boot_line != "":

@@ -234,7 +234,7 @@ static func _lifts(t: TestCase, c: TestSupport.Content) -> void:
 		Night.lift(rs, s, again)
 		t.eq(again[0], pool[0], "同一个点只一次")
 	t.check(spots.size() > Night.LIFTS, "点够多（%d）" % spots.size())
-	t.eq([ups, rs.night["lifts"]], [Night.LIFTS, Night.LIFTS], "一共六次")
+	t.eq([ups, rs.night["lifts"]], [Night.LIFTS, Night.LIFTS], "一共这么多次")
 	var before := _start(c, 7, &"", false)
 	before.pick_spawn(before.map.entry_ids[0])
 	rs.night["lifts"] = 0

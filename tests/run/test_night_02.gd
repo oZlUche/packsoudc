@@ -44,7 +44,7 @@ static func run_elite(t: TestCase) -> void:
 			for x: Variant in plain:
 				extra.erase(x)
 			t.check(extra.size() == 1 and c.items.get_def(extra[0]).rarity >= Night.MORE_RARITY, "多一件稀有以上 %s" % str(extra))
-	t.eq([gains, rs.night["more"]], [Night.MORE, Night.MORE], "一共两次")
+	t.eq([gains, rs.night["more"]], [Night.MORE, Night.MORE], "一共这么多次")
 	rs.night["more"] = 0
 	Night.break_dawn(rs)
 	var after := rs.map.get_node(elites.back())

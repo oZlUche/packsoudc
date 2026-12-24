@@ -302,7 +302,7 @@ static func run_in_run(t: TestCase) -> void:
 		fees.sort()
 		t.eq(fees, [false, true], "%s 一处免费一处付费" % sid)
 		t.check((foes.get("core", {}) as Dictionary).size() == 1 and WoodCore.boss_of(r) in WoodCore.BOSSES, "%s 首领是两名之一（MAP06-D）" % sid)
-		t.check((foes.get("battle", {}) as Dictionary).keys().all(func(e: String) -> bool: return e in ["tusk_boar", "pit_viper", "stump_walker", "echo_thrush", "resin_tapper"]),
+		t.check((foes.get("battle", {}) as Dictionary).keys().all(func(e: String) -> bool: return e in ["tusk_boar", "pit_viper", "stump_walker", "echo_thrush", "seed_spitter", "shed_skin", "resin_tapper"]),
 			"%s 战点没有精英点的敌人 %s" % [sid, foes])
 		var back := MapGraph.from_dict(JSON.parse_string(JSON.stringify(r.map.to_dict())))
 		t.eq(GladeMapGenerator.ring_of(back.layout_meta["glades"]), GladeMapGenerator.ring_of(r.map.layout_meta["glades"]), "%s 存档往返" % sid)

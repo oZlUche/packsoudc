@@ -1,0 +1,34 @@
+{
+  "id": "snow_sweeper",
+  "display_name": "扫雪的",
+  "display_names": {
+    "en": "Snow Sweeper"
+  },
+  "strength": 1,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 170,
+    "block": 1
+  },
+  "signature": [
+    "snow_broom"
+  ],
+  "item_tags": [
+    "burst",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  },
+  "loot_chance": {
+    "seasoned_timber": 0.5
+  },
+  "trick": "snow_sweep"
+}

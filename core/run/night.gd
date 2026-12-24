@@ -60,7 +60,7 @@ const SMALL := &"small"
 #region 出发页
 ## 这张图能不能选夜里走：看天候的主图里，打赢过首领的
 static func open(meta: MetaState, chapter: ChapterDef) -> bool:
-	return meta != null and Weather.applies(chapter) and meta.core_clears.has(chapter.id)
+	return meta != null and Weather.applies(chapter) and meta.core_clears.has(chapter.id) and Pace.open(meta, "night")
 
 
 ## 选了这个规模还能不能夜里走（小型没有夜里）

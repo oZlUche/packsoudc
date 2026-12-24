@@ -215,6 +215,8 @@ func handle(node: MapNode) -> void:
 		return
 	if hooks.well_arrive(node):     # AREA-03
 		return
+	if hooks.bee_arrive(node):     # AREA-04
+		return
 	var type := reveal(node) if node.type == &"random" else effective_type(node)     # 改过类型的（神坛改造、【扎营】）按改过的算
 	if PuzzleSpot.waiting(node):
 		offer_spot(node)
@@ -319,7 +321,7 @@ func retype(node: MapNode, type: StringName) -> void:
 	node.content.erase(PuzzleSpot.KEY)
 	for key in EnemyPlacer.CONTENT_KEYS:
 		node.content.erase(key)
-	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, EliteOrigin.KEY, "bags", "bag"]:
+	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, EliteOrigin.KEY, Terrain.KEY, "bags", "bag"]:
 		node.content.erase(key)
 	if type in [&"battle", &"elite"]:
 		var built := _enemy_for(node, type, _rng_for(node, "retype"))
@@ -1184,6 +1186,11 @@ func loss_cost_for(type: StringName, content: Dictionary, loss_cost: int = LOSS_
 
 
 ## GLOVE-01：眼前（或正在编的）这一场是不是走进战斗点的那一场 —— 搜索遭遇、伏击、猎手的不算
+## TERRAIN-01：战前和开战那一刻脚下的地形；不在打 = 空
+func terrain_now() -> Dictionary:
+	return fight_terrain if not fight_terrain.is_empty() else Terrain.of(pending_battle.get("content", {}))
+
+
 func at_battle_node() -> bool:
 	return node_fight or (not pending_battle.is_empty() and String(pending_battle.get("kind", "node")) == "node")
 
@@ -1195,6 +1202,8 @@ var fight_node: MapNode = null
 var fight_enemy: StringName = &""
 ## TRANSFORM-01：正在开战的对手 id（同上，只在编译我方的那一刻有值）
 var fight_foe := ""
+## TERRAIN-01：正在开战的这一场在什么地形上（同上，到开战钩子跑完为止）
+var fight_terrain: Dictionary = {}
 
 
 func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
@@ -1206,6 +1215,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
 	node_fight = from_node
 	fight_foe = String(content.get("enemy", ""))
+	fight_terrain = Terrain.of(content)
 	var me: CombatantSpec = hooks.battle_player_spec()
 	node_fight = false
 	fight_foe = ""
@@ -1222,6 +1232,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	hooks.fight_stake(me, loss_cost_for(type, content, loss_cost))
 	fight_node = null
 	fight_enemy = &""
+	fight_terrain = {}
 	var limit := rules.battle_time_limit if rules != null else BattleSim.DEFAULT_TIME_LIMIT
 	var rng := _rng_for(node, "battle")
 	var rng_seed := rng.seed
@@ -1235,7 +1246,11 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		_write_trace(trace, result, node, fought, me, enemy, limit, rng_seed)
 	if diag != null:
 		diag.expected = BattleDiagPack.summary(result)
+		diag.learn(me, enemy)
 		BattleDiagnostics.write(diag, BattleDiagnostics.stem_of(diag.meta))
+	for fighter: CombatantSpec in [me, enemy]:
+		if fighter.throws != null:
+			fighter.throws.close()     # THROW-01
 	var won := result.winner == 0
 	if not race_cargo.is_empty():
 		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
@@ -2072,6 +2087,8 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 		_visited(node)
 		return
 	var private := depth >= 0.0
+	if not private and not caravan and OddShop.of(node) == &"":
+		hooks.shop_open(node)     # FAIR-01
 	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
 	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
 		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private, ctx.shop_remedy and not private and not caravan, 0 if private else ctx.epic_stock)
