@@ -192,6 +192,7 @@ static func seed_picks(meta: MetaState, crop: StringName) -> Array[ItemInstance]
 			var it := inst as ItemInstance
 			if it.def != null and it.def.id == StringName(id) and not it.is_locked_by_player():
 				got.append(it)
+		got.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return TradeKits.grafted(a) and not TradeKits.grafted(b))     # KIT-03：标过的先种
 		if got.size() < int(need[id]):
 			return [] as Array[ItemInstance]
 		out.append_array(got.slice(0, int(need[id])))
@@ -256,7 +257,8 @@ static func plant_dropped(meta: MetaState) -> Array[StringName]:
 					push_error("Nursery: 退不回仓库的种苗 %s" % String(it.def.id))
 				continue
 			var crop := crop_for_seed(it.def)
-			n.growth[it.uid] = {"crop": String(crop), "left": int(CROPS[crop]["runs"])}
+			n.growth[it.uid] = _start(crop, TradeKits.grafted(it))
+			it.state.erase(TradeKits.GRAFTED)
 			n.seq += 1
 			out.append(crop)
 	if not out.is_empty():
@@ -310,19 +312,29 @@ static func sow(meta: MetaState, i: int, crop: StringName, items: ItemDatabase =
 	var def := _product(crop, items)
 	var g := meta.nursery.field(i)
 	var where := spot(g, def, at, rot)
+	var grafted := false
 	if NurseryPerks.seed_for(meta.nursery, crop):     # FACTION-03：先用留着的种
 		meta.nursery.perks.erase(NurseryPerks.SEED)
 	else:
 		for it in seed_picks(meta, crop):
+			grafted = grafted or TradeKits.grafted(it)
 			_take(meta, it.uid)
 	var inst := ItemInstance.create(def, int(where["rotation"]))
 	inst.uid = meta.allocate_uid()
 	g.place(inst, where["origin"], int(where["rotation"]))
 	var n := meta.nursery
-	n.growth[inst.uid] = {"crop": String(crop), "left": int(CROPS[crop]["runs"])}
+	n.growth[inst.uid] = _start(crop, grafted)
 	n.seq += 1
 	meta.changed.emit()
 	return ""
+
+
+## 刚种下的一株还差几局。KIT-03：接穗剪标过、真带回来的那件少等 [constant TradeKits.GRAFT_CUT] 局，最少还要等 1 局
+static func _start(crop: StringName, grafted: bool) -> Dictionary:
+	var runs := int(CROPS[crop]["runs"])
+	if not grafted:
+		return {"crop": String(crop), "left": runs}
+	return {"crop": String(crop), "left": maxi(1, runs - TradeKits.GRAFT_CUT), TradeKits.GRAFTED: true}
 
 
 ## 一局正式探索结算完：每株还没熟的近一格。同一局（[param run_id]）只推进一次。返回这回推进了没有
@@ -566,6 +578,8 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 					n.growth[it.uid][NurseryPerks.FAST] = true
 				if bool((e as Dictionary).get(FieldGear.HELPED, false)):
 					n.growth[it.uid][FieldGear.HELPED] = true
+				if bool((e as Dictionary).get(TradeKits.GRAFTED, false)):
+					n.growth[it.uid][TradeKits.GRAFTED] = true
 	var raw: Array = src.get("plots", []) if src.get("plots", null) is Array else []
 	while n.fields.size() < mini(raw.size(), MAX_PLOTS):
 		n.fields.append(_field(n.fields.size()))

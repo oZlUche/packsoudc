@@ -665,6 +665,9 @@ func expel_player() -> void:
 	run.travel.current_id = to
 	hist.append(to)
 	player_expelled.emit(to)
+	var bell := BellModule.of(run)
+	if bell != null:
+		bell.settle(false)     # BELL-01：败退当场结清
 #endregion
 
 
