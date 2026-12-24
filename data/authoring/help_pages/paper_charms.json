@@ -1,0 +1,24 @@
+{
+  "id": "paper_charms",
+  "display_name": "纸符",
+  "display_names": {
+    "en": "Paper Slips"
+  },
+  "category": "combat",
+  "group": "combat_play",
+  "order": 17,
+  "text": "贴给一件东西用的纸条。开战时，它贴到指着的那一件上，只管这一场，然后烧掉。\n\n{img:codex_charm}\n\n没转时指着下面，转了跟着变。指着空处就不贴，留到下一场。\n\n一件东西一场只贴一张，靠左的先贴。",
+  "texts": {
+    "en": "A slip of paper for one item. When battle starts it sticks to the item it points at, works for that battle, then burns up.\n\n{img:codex_charm}\n\nIt points down until you rotate it. If it points at nothing, it stays for the next battle.\n\nEach item takes one slip per battle. The leftmost slip goes first."
+  },
+  "related": [
+    "drag_and_rotate",
+    "throwing",
+    "crafting"
+  ],
+  "where": "搜索点和局内商店里，常常一次两张。营地的铁匠铺也能写几种。",
+  "wheres": {
+    "en": "At search spots and shops during a run, often two at a time. The camp smithy can make a few kinds."
+  },
+  "met": "paper_charms"
+}

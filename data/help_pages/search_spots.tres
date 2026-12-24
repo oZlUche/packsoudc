@@ -23,7 +23,7 @@ texts = {
 {b}Dry Well{/b}: {rule:well_layers} layers. Deeper is better, but the rope is likelier to snap and take the bucket with it.
 {b}Sleeping Den{/b}: everything is in plain sight. The more you take, the likelier the beast wakes."
 }
-related = Array[String](["search_point", "odd_chests"])
+related = Array[String](["search_point", "odd_chests", "moving_line"])
 where = "主图里的搜索点，有一部分会换成这三种。"
 wheres = {
 "en": "Some search spots on main maps are one of these three."
