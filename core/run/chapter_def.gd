@@ -119,6 +119,9 @@ const SHARED := &"shared"
 ## SEARCH-01：普通搜索点里换成架子、枯井、兽窝的份额（[PuzzleSpot]）；0 = 不换
 @export var spot_share: float = 0.0
 
+## EVENT-MORE-03：这张老图自己的那则事件这一局露不露面的机会（[OldMapEvents]）；0 = 不出
+@export var old_event_share: float = 0.0
+
 @export_group("一局的模块（101）")
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。
 ## 难度开的机制是另一层（[member DifficultyDef.mechanics]），两层叠加。加一种玩法 = 一个子类 + 注册表一行 + 这里一条

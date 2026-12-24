@@ -1,0 +1,75 @@
+{
+  "id": "event_wood_borrowed_path",
+  "title": "借过",
+  "titles": {
+    "en": "Passing Through"
+  },
+  "text": "一条很小的路，路口立着树枝编的门，只到你膝盖高。门上挂着铃。",
+  "texts": {
+    "en": "A very small path. A gate of woven twigs stands across it, only as high as your knee. A bell hangs from the gate."
+  },
+  "options": [
+    {
+      "label": "「敲一下铃。」（收掉 {old_roots} 格根须；没有根须就得{item:dried_herbs} ×{old_roots}）",
+      "labels": {
+        "en": "\"Ring the bell.\" (Clears {old_roots} root cells; with no roots, get {item:dried_herbs} ×{old_roots})"
+      },
+      "outcomes": [
+        {
+          "type": "old_map_turn",
+          "what": "trim"
+        },
+        {
+          "type": "say",
+          "text": "门开了。",
+          "texts": {
+            "en": "The gate opens."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「跨过去。」（直接到下一块空地，背包里长 {old_roots} 格根须）",
+      "labels": {
+        "en": "\"Step over it.\" (Go straight to the next clearing; {old_roots} root cells grow in your pack)"
+      },
+      "outcomes": [
+        {
+          "type": "old_map_turn",
+          "what": "glade"
+        },
+        {
+          "type": "old_map_turn",
+          "what": "sprout"
+        }
+      ]
+    },
+    {
+      "label": "「把门修一修。」（倒计时 −{pass_time_actions}，这一局根须长得慢一半）",
+      "labels": {
+        "en": "\"Mend the gate.\" (Countdown −{pass_time_actions}; roots grow half as fast this run)"
+      },
+      "requires": [
+        {
+          "type": "time_left"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "grant_map_buff",
+          "buff": "mended_gate"
+        },
+        {
+          "type": "say",
+          "text": "走的时候，铃响了两下。",
+          "texts": {
+            "en": "As you leave, the bell rings twice."
+          }
+        }
+      ]
+    }
+  ]
+}

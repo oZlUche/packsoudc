@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_8ktfp"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_qfiuj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="3_an5ku"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/old_map_turn.gd" id="4_l4i0c"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_ggul3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="6_minxn"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="7_1ykse"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="8_xl3b2"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_61pr7"]
+
+[sub_resource type="Resource" id="Resource_ldoa3"]
+script = ExtResource("3_an5ku")
+buff = &"borrowed_socks"
+
+[sub_resource type="Resource" id="Resource_jfck2"]
+script = ExtResource("4_l4i0c")
+what = &"read"
+
+[sub_resource type="Resource" id="Resource_c4cp3"]
+script = ExtResource("1_8ktfp")
+label = "「借一双。」（往上走的 {old_socks} 步，不受雷云影响）"
+labels = {
+"en": "\"Borrow a pair.\" (Storm clouds don't affect you for your next {old_socks} steps up)"
+}
+outcomes = Array[ExtResource("2_qfiuj")]([SubResource("Resource_ldoa3"), SubResource("Resource_jfck2")])
+
+[sub_resource type="Resource" id="Resource_ld3qv"]
+script = ExtResource("6_minxn")
+pick = 2
+tags = Array[StringName]([&"material", &"wood"])
+
+[sub_resource type="Resource" id="Resource_arssp"]
+script = ExtResource("7_1ykse")
+
+[sub_resource type="Resource" id="Resource_vol6u"]
+script = ExtResource("4_l4i0c")
+what = &"warm"
+
+[sub_resource type="Resource" id="Resource_t28r7"]
+script = ExtResource("4_l4i0c")
+what = &"read"
+
+[sub_resource type="Resource" id="Resource_jeuch"]
+script = ExtResource("8_xl3b2")
+takeable = true
+tags = Array[StringName]([&"material", &"wood"])
+
+[sub_resource type="Resource" id="Resource_4a4u6"]
+script = ExtResource("1_8ktfp")
+label = "「添点柴。」（交出：{lose_name}，体力 +{restore_vitality_amount}，下次再来这里一定还在）"
+labels = {
+"en": "\"Feed the stove.\" (Give up: {lose_name}; Vitality +{restore_vitality_amount}; the hut will be here next time)"
+}
+requires = Array[ExtResource("5_ggul3")]([SubResource("Resource_jeuch")])
+outcomes = Array[ExtResource("2_qfiuj")]([SubResource("Resource_ld3qv"), SubResource("Resource_arssp"), SubResource("Resource_vol6u"), SubResource("Resource_t28r7")])
+
+[sub_resource type="Resource" id="Resource_c3m0g"]
+script = ExtResource("4_l4i0c")
+what = &"read"
+
+[sub_resource type="Resource" id="Resource_nn6km"]
+script = ExtResource("4_l4i0c")
+what = &"write"
+
+[sub_resource type="Resource" id="Resource_ng2og"]
+script = ExtResource("1_8ktfp")
+label = "「在纸上加一句。」"
+labels = {
+"en": "\"Add a line to the note.\""
+}
+outcomes = Array[ExtResource("2_qfiuj")]([SubResource("Resource_c3m0g"), SubResource("Resource_nn6km")])
+
+[resource]
+script = ExtResource("9_61pr7")
+id = &"event_ridge_last_hut"
+title = "最后一间屋"
+titles = {
+"en": "The Last Hut"
+}
+text = "屋里的炉子还热，桌上压着一张纸：「上去的，借双袜子。下来的，不用还。」{old_reply}"
+texts = {
+"en": "The stove inside is still warm. There's a note held down on the table: \"Going up? Borrow some socks. Coming down? Keep them.\"{old_reply}"
+}
+options = Array[ExtResource("1_8ktfp")]([SubResource("Resource_c4cp3"), SubResource("Resource_4a4u6"), SubResource("Resource_ng2og")])

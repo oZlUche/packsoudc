@@ -49,6 +49,7 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 			(by_type[type] as Dictionary).erase(id)
 	copy.chapter_events = by_type
 	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
+	copy.old_event_share = 0.0     # EVENT-MORE-03
 	return copy
 
 
@@ -81,6 +82,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	for i in flow.chapters.size():     # SEARCH-01：同 [method route_chapter]，三种搜索点不进固定路线
 		var plain := flow.chapters[i].duplicate() as ChapterDef
 		plain.spot_share = 0.0
+		plain.old_event_share = 0.0     # EVENT-MORE-03
 		flow.chapters[i] = plain
 	if not keep:
 		flow.skip_remaining_tutorials()

@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_y2rmr"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_f5csp"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_random_item.gd" id="3_7lgqr"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/old_map_turn.gd" id="4_f1tui"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_r5685"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_s5m6w"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_qqlx6"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_6sawn"]
+
+[sub_resource type="Resource" id="Resource_63yai"]
+script = ExtResource("3_7lgqr")
+rarity_cap = 3
+rarity_floor = 3
+
+[sub_resource type="Resource" id="Resource_uth0c"]
+script = ExtResource("4_f1tui")
+what = &"chill"
+
+[sub_resource type="Resource" id="Resource_d1n4a"]
+script = ExtResource("5_r5685")
+text = "他走到一半停住了，把一包东西放在冰上，回去了。"
+texts = {
+"en": "They stop halfway, set a bundle down on the ice, and go back."
+}
+
+[sub_resource type="Resource" id="Resource_4qey3"]
+script = ExtResource("1_y2rmr")
+label = "「喊他过来。」（一件史诗，寒意升一级）"
+labels = {
+"en": "\"Call them over.\" (One Epic item; Chill rises one level)"
+}
+outcomes = Array[ExtResource("2_f5csp")]([SubResource("Resource_63yai"), SubResource("Resource_uth0c"), SubResource("Resource_d1n4a")])
+
+[sub_resource type="Resource" id="Resource_hntoo"]
+script = ExtResource("4_f1tui")
+what = &"bridge"
+
+[sub_resource type="Resource" id="Resource_fypx1"]
+script = ExtResource("5_r5685")
+text = "绳子绷紧了。"
+texts = {
+"en": "The rope pulls taut."
+}
+
+[sub_resource type="Resource" id="Resource_10n4v"]
+script = ExtResource("7_qqlx6")
+any_of = Array[StringName]([&"rope_coil", &"tarred_rope"])
+
+[sub_resource type="Resource" id="Resource_t5l7f"]
+script = ExtResource("1_y2rmr")
+label = "「扔绳子过去。」（要带着绳子，不会用掉；多一座能走的冰桥）"
+labels = {
+"en": "\"Throw them a rope.\" (Needs a rope, which you keep; adds an ice bridge you can cross)"
+}
+requires = Array[ExtResource("6_s5m6w")]([SubResource("Resource_10n4v")])
+outcomes = Array[ExtResource("2_f5csp")]([SubResource("Resource_hntoo"), SubResource("Resource_fypx1")])
+
+[sub_resource type="Resource" id="Resource_3vugf"]
+script = ExtResource("5_r5685")
+text = "他一直招到你看不见。"
+texts = {
+"en": "They keep waving until you're out of sight."
+}
+
+[sub_resource type="Resource" id="Resource_30d3n"]
+script = ExtResource("1_y2rmr")
+label = "「不理他。」"
+labels = {
+"en": "\"Ignore them.\""
+}
+outcomes = Array[ExtResource("2_f5csp")]([SubResource("Resource_3vugf")])
+
+[resource]
+script = ExtResource("8_6sawn")
+id = &"event_ford_other_side"
+title = "对岸的人招手"
+titles = {
+"en": "Someone Waving Across the Ice"
+}
+text = "对岸有个人在招手，你招一下，他也招一下。冰不厚。"
+texts = {
+"en": "Someone is waving from the far bank. You wave, and they wave back. The ice isn't thick."
+}
+options = Array[ExtResource("1_y2rmr")]([SubResource("Resource_4qey3"), SubResource("Resource_t5l7f"), SubResource("Resource_30d3n")])

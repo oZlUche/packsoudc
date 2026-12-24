@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_p87qx"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_mhxa7"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/teleport.gd" id="3_re2yr"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_4jg4t"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="5_wn3qh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="6_gkhfm"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_y2bi8"]
+
+[sub_resource type="Resource" id="Resource_lioyh"]
+script = ExtResource("3_re2yr")
+max_steps = 1
+action_cost = 0
+
+[sub_resource type="Resource" id="Resource_jxefn"]
+script = ExtResource("1_p87qx")
+label = "「跟着慢的那个走。」（直接到相邻的一个没去过的点）"
+labels = {
+"en": "\"Follow the slow one.\" (Go straight to an adjacent point you haven't visited)"
+}
+outcomes = Array[ExtResource("2_mhxa7")]([SubResource("Resource_lioyh")])
+
+[sub_resource type="Resource" id="Resource_urufv"]
+script = ExtResource("5_wn3qh")
+item = &"silver_ingot"
+
+[sub_resource type="Resource" id="Resource_w3x3p"]
+script = ExtResource("1_p87qx")
+label = "「把镜子转过去。」（{item:silver_ingot} ×{give_item_count}）"
+labels = {
+"en": "\"Turn the mirror around.\" ({item:silver_ingot} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_mhxa7")]([SubResource("Resource_urufv")])
+
+[sub_resource type="Resource" id="Resource_itjdk"]
+script = ExtResource("6_gkhfm")
+buff = &"mirror_nod"
+
+[sub_resource type="Resource" id="Resource_yeh2m"]
+script = ExtResource("1_p87qx")
+label = "「对他点点头。」（战败以前，生命头一次低于 {old_low}% 时回 {old_heal} 点）"
+labels = {
+"en": "\"Nod to him.\" (Before your next defeat, the first time your HP falls below {old_low}%, heal {old_heal})"
+}
+outcomes = Array[ExtResource("2_mhxa7")]([SubResource("Resource_itjdk")])
+
+[resource]
+script = ExtResource("7_y2bi8")
+id = &"event_ruins_mirror_hall"
+title = "走廊尽头"
+titles = {
+"en": "The End of the Hall"
+}
+text = "走廊两边都是镜子。你走一步，里面的人也走一步，只有最后一个慢了半拍。"
+texts = {
+"en": "Mirrors line both sides of the hall. When you take a step, so do the people in the glass. Only the last one is half a beat late."
+}
+options = Array[ExtResource("1_p87qx")]([SubResource("Resource_jxefn"), SubResource("Resource_w3x3p"), SubResource("Resource_yeh2m")])

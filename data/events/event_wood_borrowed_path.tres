@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_qu1n1"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_aok0u"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/old_map_turn.gd" id="3_aoplm"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_eu33y"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_8y2v8"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="6_l2chl"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="7_q1cei"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="8_r5bf7"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_mj3ce"]
+
+[sub_resource type="Resource" id="Resource_e1ey0"]
+script = ExtResource("3_aoplm")
+what = &"trim"
+
+[sub_resource type="Resource" id="Resource_14too"]
+script = ExtResource("4_eu33y")
+text = "门开了。"
+texts = {
+"en": "The gate opens."
+}
+
+[sub_resource type="Resource" id="Resource_44wb4"]
+script = ExtResource("1_qu1n1")
+label = "「敲一下铃。」（收掉 {old_roots} 格根须；没有根须就得{item:dried_herbs} ×{old_roots}）"
+labels = {
+"en": "\"Ring the bell.\" (Clears {old_roots} root cells; with no roots, get {item:dried_herbs} ×{old_roots})"
+}
+outcomes = Array[ExtResource("2_aok0u")]([SubResource("Resource_e1ey0"), SubResource("Resource_14too")])
+
+[sub_resource type="Resource" id="Resource_f2mhd"]
+script = ExtResource("3_aoplm")
+what = &"glade"
+
+[sub_resource type="Resource" id="Resource_kc0hd"]
+script = ExtResource("3_aoplm")
+what = &"sprout"
+
+[sub_resource type="Resource" id="Resource_16wr2"]
+script = ExtResource("1_qu1n1")
+label = "「跨过去。」（直接到下一块空地，背包里长 {old_roots} 格根须）"
+labels = {
+"en": "\"Step over it.\" (Go straight to the next clearing; {old_roots} root cells grow in your pack)"
+}
+outcomes = Array[ExtResource("2_aok0u")]([SubResource("Resource_f2mhd"), SubResource("Resource_kc0hd")])
+
+[sub_resource type="Resource" id="Resource_ef5es"]
+script = ExtResource("6_l2chl")
+
+[sub_resource type="Resource" id="Resource_4ao43"]
+script = ExtResource("7_q1cei")
+buff = &"mended_gate"
+
+[sub_resource type="Resource" id="Resource_oqdwy"]
+script = ExtResource("4_eu33y")
+text = "走的时候，铃响了两下。"
+texts = {
+"en": "As you leave, the bell rings twice."
+}
+
+[sub_resource type="Resource" id="Resource_2d3jb"]
+script = ExtResource("8_r5bf7")
+
+[sub_resource type="Resource" id="Resource_dm2l0"]
+script = ExtResource("1_qu1n1")
+label = "「把门修一修。」（倒计时 −{pass_time_actions}，这一局根须长得慢一半）"
+labels = {
+"en": "\"Mend the gate.\" (Countdown −{pass_time_actions}; roots grow half as fast this run)"
+}
+requires = Array[ExtResource("5_8y2v8")]([SubResource("Resource_2d3jb")])
+outcomes = Array[ExtResource("2_aok0u")]([SubResource("Resource_ef5es"), SubResource("Resource_4ao43"), SubResource("Resource_oqdwy")])
+
+[resource]
+script = ExtResource("9_mj3ce")
+id = &"event_wood_borrowed_path"
+title = "借过"
+titles = {
+"en": "Passing Through"
+}
+text = "一条很小的路，路口立着树枝编的门，只到你膝盖高。门上挂着铃。"
+texts = {
+"en": "A very small path. A gate of woven twigs stands across it, only as high as your knee. A bell hangs from the gate."
+}
+options = Array[ExtResource("1_qu1n1")]([SubResource("Resource_44wb4"), SubResource("Resource_16wr2"), SubResource("Resource_dm2l0")])

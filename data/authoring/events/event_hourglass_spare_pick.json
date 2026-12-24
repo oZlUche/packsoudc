@@ -1,0 +1,66 @@
+{
+  "id": "event_hourglass_spare_pick",
+  "title": "多出来的一颗螺丝",
+  "titles": {
+    "en": "One Screw Left Over"
+  },
+  "text": "零件摊了一地。",
+  "texts": {
+    "en": "Parts lie spread across the floor."
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "key": "spare_part",
+          "rarity": 2,
+          "tags": [
+            "component",
+            "clockwork"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "key": "spare_part",
+          "rarity": 2,
+          "slot": 1,
+          "tags": [
+            "component",
+            "clockwork"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "key": "spare_part",
+          "rarity": 2,
+          "slot": 2,
+          "tags": [
+            "component",
+            "clockwork"
+          ]
+        }
+      ]
+    }
+  ]
+}

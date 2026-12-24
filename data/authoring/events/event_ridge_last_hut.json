@@ -1,0 +1,82 @@
+{
+  "id": "event_ridge_last_hut",
+  "title": "最后一间屋",
+  "titles": {
+    "en": "The Last Hut"
+  },
+  "text": "屋里的炉子还热，桌上压着一张纸：「上去的，借双袜子。下来的，不用还。」{old_reply}",
+  "texts": {
+    "en": "The stove inside is still warm. There's a note held down on the table: \"Going up? Borrow some socks. Coming down? Keep them.\"{old_reply}"
+  },
+  "options": [
+    {
+      "label": "「借一双。」（往上走的 {old_socks} 步，不受雷云影响）",
+      "labels": {
+        "en": "\"Borrow a pair.\" (Storm clouds don't affect you for your next {old_socks} steps up)"
+      },
+      "outcomes": [
+        {
+          "type": "grant_map_buff",
+          "buff": "borrowed_socks"
+        },
+        {
+          "type": "old_map_turn",
+          "what": "read"
+        }
+      ]
+    },
+    {
+      "label": "「添点柴。」（交出：{lose_name}，体力 +{restore_vitality_amount}，下次再来这里一定还在）",
+      "labels": {
+        "en": "\"Feed the stove.\" (Give up: {lose_name}; Vitality +{restore_vitality_amount}; the hut will be here next time)"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "takeable": true,
+          "tags": [
+            "material",
+            "wood"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "LEAST_VALUABLE",
+          "tags": [
+            "material",
+            "wood"
+          ]
+        },
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "old_map_turn",
+          "what": "warm"
+        },
+        {
+          "type": "old_map_turn",
+          "what": "read"
+        }
+      ]
+    },
+    {
+      "label": "「在纸上加一句。」",
+      "labels": {
+        "en": "\"Add a line to the note.\""
+      },
+      "outcomes": [
+        {
+          "type": "old_map_turn",
+          "what": "read"
+        },
+        {
+          "type": "old_map_turn",
+          "what": "write"
+        }
+      ]
+    }
+  ]
+}
