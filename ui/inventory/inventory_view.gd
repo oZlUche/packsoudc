@@ -259,6 +259,13 @@ const FUSE_ART := "bag/fuse_badge"
 const FUSE_SIDE := 0.66
 const FUSE_MIN := 32.0
 const FUSE_HOT_SCALE := 1.12
+## GARDENER-04：停在菌灵悬浮窗里写着某一件的那一行时，把给它的那一件描一圈（uid；-1 = 不画）
+const SPORE_HOT_COLOR := Color("f4d47c")
+var spore_hot := -1:
+	set(v):
+		if spore_hot != v:
+			spore_hot = v
+			queue_redraw()
 
 
 ## 314：在 [param box]（那件的外框，本地像素）正中画一枚小锤
@@ -1006,6 +1013,7 @@ func _draw() -> void:
 	_draw_star_turns()
 	_draw_garden()
 	_draw_fungus()
+	_draw_spore_hot()
 	_draw_ghosts()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
@@ -1303,6 +1311,19 @@ func _draw_fungus() -> void:
 					if inventory.bag_at(cell + d) == int(p["uid"]):
 						var a := cell_origin_px(cell) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
 						draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, Color(COLOR_BAD, 1.0), 4.0)
+
+
+## GARDENER-04：给菌灵某种效果的那一件描一圈（[member spore_hot]）
+func _draw_spore_hot() -> void:
+	if select_mode or inventory == null or spore_hot < 0:
+		return
+	var it := inventory.get_item(spore_hot)
+	if it == null:
+		return
+	var cells: Dictionary = {}
+	for c in it.cells():
+		cells[it.origin + c] = true
+	_draw_rim(cells, SPORE_HOT_COLOR, 0.0)
 
 
 #region BOOK-01 摆法册的影子

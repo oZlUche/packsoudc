@@ -1517,7 +1517,8 @@ cards = {
 "qual": false,
 "role_text": "随机学会两张没学过的蓝图：双手武器、远程武器、护甲、特殊装备。",
 "role_text_en": "Learn two random blueprints you don't have: two-handed weapon, ranged weapon, armor, special gear.",
-"weight": 0.8
+"weight": 0.8,
+"weight_after": 0.6
 },
 "card_scavenger_bundle": {
 "character": "scavenger",

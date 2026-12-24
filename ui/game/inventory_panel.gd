@@ -303,6 +303,7 @@ func _build() -> void:
 	add_child(tip)
 	tip.watch(board_view)
 	tip.quiet_on(self, _quiet_check)
+	tip.meta_hovered.connect(_on_tip_meta_hovered)
 	strip.tip = tip
 	if guard_note != null:
 		guard_note.tip = tip
@@ -316,6 +317,13 @@ func _build() -> void:
 		board_view.fungus_plans = func() -> Array[Dictionary]: return GardenerFungus.plans(_run)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
+
+
+## GARDENER-04：悬浮窗里停到 / 离开写着 `spore:<uid>` 的那一行 → 棋盘上亮出 / 灭掉给这个效果的那一件
+func _on_tip_meta_hovered(meta: String) -> void:
+	if board_view == null:
+		return
+	board_view.spore_hot = int(meta.trim_prefix("spore:")) if meta.begins_with("spore:") else -1
 
 
 #region MAP06-B 根须
