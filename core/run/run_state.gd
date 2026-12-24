@@ -667,6 +667,7 @@ func pick_spawn(id: int) -> bool:
 		guardian_original = {}
 		Sides.look_across(self)     # DISPUTE-01：最后看，前面占了的点已经定了
 		_new_departure = false
+	EventChain.settle(self)     # CHAIN-02
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
 
@@ -1151,6 +1152,7 @@ func buff_context() -> RunContext:
 		food.modify(ctx)
 	RoleRun.of(self).modify(self, ctx)     # 478
 	Weather.modify(self, ctx)     # WEATHER-01
+	ctx.rest_bonus += UndeliveredLetter.rest_bonus(self)     # CHAIN-02
 	Sides.modify(self, ctx)     # DISPUTE-01
 	Night.modify(self, ctx)     # NIGHT-01
 	return ctx

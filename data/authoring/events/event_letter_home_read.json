@@ -1,0 +1,137 @@
+{
+  "id": "event_letter_home_read",
+  "title": "窗口有灯",
+  "titles": {
+    "en": "A Light in the Window"
+  },
+  "text": "灯还亮着。你知道该怎么回他了。树根中间有间屋子，窗口亮着灯。门没锁。桌上摆着两副碗筷，有一副落了灰。",
+  "texts": {
+    "en": "The light is still on. You know what to answer him now. There is a house among the roots, with a light in the window. The door is not locked. Two places are set at the table, and one has gathered dust."
+  },
+  "options": [
+    {
+      "label": "把信放在落灰的那副碗旁边（三件史诗里挑一件）",
+      "labels": {
+        "en": "Lay the letter by the dusty bowl (choose one of three Epic items)"
+      },
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "wet_letter",
+          "even_kept": true
+        },
+        {
+          "type": "lose_item",
+          "item": "named_envelope",
+          "even_kept": true
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_home"
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_kept"
+        },
+        {
+          "type": "next_event",
+          "event": "event_letter_gift"
+        }
+      ]
+    },
+    {
+      "label": "把灯添满油（以后每趟林海，头一个休息点多回一点体力）",
+      "labels": {
+        "en": "Fill the lamp (every later run in the Tangled Wood, the first rest site restores one more Vitality)"
+      },
+      "hint_when_hidden": "身上要有灯或者火油",
+      "hints_when_hidden": {
+        "en": "You need a lamp or lamp oil"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "any_of": [
+            "oil_lamp",
+            "silver_oil_lamp",
+            "miners_lamp",
+            "gilded_palace_lamp",
+            "borrowed_flame",
+            "fire_jar"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "wet_letter",
+          "even_kept": true
+        },
+        {
+          "type": "lose_item",
+          "item": "named_envelope",
+          "even_kept": true
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_home"
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_lit"
+        },
+        {
+          "type": "say",
+          "text": "灯亮了一整夜。你知道，因为你在外面坐了一整夜。",
+          "texts": {
+            "en": "The light burned all night. You know, because you sat outside all night."
+          }
+        }
+      ]
+    },
+    {
+      "label": "坐下来，等一会儿（倒计时 −{pass_time_actions}，上面两样都给）",
+      "labels": {
+        "en": "Sit down and wait a while (Countdown −{pass_time_actions}, both of the above)"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 3
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "wet_letter",
+          "even_kept": true
+        },
+        {
+          "type": "lose_item",
+          "item": "named_envelope",
+          "even_kept": true
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_home"
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_kept"
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_lit"
+        },
+        {
+          "type": "pass_time",
+          "actions": 3
+        },
+        {
+          "type": "next_event",
+          "event": "event_letter_gift_wait"
+        }
+      ]
+    }
+  ]
+}

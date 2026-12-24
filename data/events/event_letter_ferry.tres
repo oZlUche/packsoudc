@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_na6uy"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_y6nls"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_dnw36"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_jk0tu"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="5_uy0kq"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="6_nnkk1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="7_ouq11"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="8_4sgqh"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="9_ngrc5"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="10_6vn0g"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="11_tbxnv"]
+[ext_resource type="Script" path="res://core/run/events/conditions/can_afford.gd" id="12_4hagn"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="13_equi1"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="14_7pnnt"]
+
+[sub_resource type="Resource" id="Resource_65pge"]
+script = ExtResource("3_dnw36")
+item = &"wet_letter"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_l2vo7"]
+script = ExtResource("4_jk0tu")
+item = &"named_envelope"
+
+[sub_resource type="Resource" id="Resource_mk5kr"]
+script = ExtResource("5_uy0kq")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_kk4sb"]
+script = ExtResource("6_nnkk1")
+flag = &"letter_ferry"
+
+[sub_resource type="Resource" id="Resource_kddf1"]
+script = ExtResource("7_ouq11")
+text = "信进去了，掉出来另一封，写着你的名字。里面是空的。"
+texts = {
+"en": "The letter goes in and another drops out, with your name on it. It is empty."
+}
+
+[sub_resource type="Resource" id="Resource_53gkp"]
+script = ExtResource("9_ngrc5")
+item = &"wet_letter"
+
+[sub_resource type="Resource" id="Resource_r8bh3"]
+script = ExtResource("10_6vn0g")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_rcndv"]
+script = ExtResource("1_na6uy")
+label = "把冰敲开（倒计时 −{pass_time_actions}）"
+labels = {
+"en": "Break the ice (Countdown −{pass_time_actions})"
+}
+requires = Array[ExtResource("8_4sgqh")]([SubResource("Resource_53gkp"), SubResource("Resource_r8bh3")])
+outcomes = Array[ExtResource("2_y6nls")]([SubResource("Resource_65pge"), SubResource("Resource_l2vo7"), SubResource("Resource_mk5kr"), SubResource("Resource_kk4sb"), SubResource("Resource_kddf1")])
+
+[sub_resource type="Resource" id="Resource_g15qs"]
+script = ExtResource("11_tbxnv")
+amount = -20
+
+[sub_resource type="Resource" id="Resource_h53k3"]
+script = ExtResource("6_nnkk1")
+flag = &"letter_ferry"
+
+[sub_resource type="Resource" id="Resource_mu7s6"]
+script = ExtResource("7_ouq11")
+text = "店里的人看了看信：「这个字不是渡口的渡。是『渡叶』，那是个人名，在林子里。」信还在你手上。"
+texts = {
+"en": "The shopkeeper looks the letter over. \"That's not the ford down by the ice. It's 'Fordleaf', a person's name, somewhere in the woods.\" The letter is still in your hand."
+}
+
+[sub_resource type="Resource" id="Resource_mr6w5"]
+script = ExtResource("12_4hagn")
+amount = 20
+
+[sub_resource type="Resource" id="Resource_xyemu"]
+script = ExtResource("1_na6uy")
+label = "找人问问（{change_money_amount|abs} 金）"
+labels = {
+"en": "Ask someone ({change_money_amount|abs} gold)"
+}
+requires = Array[ExtResource("8_4sgqh")]([SubResource("Resource_mr6w5")])
+outcomes = Array[ExtResource("2_y6nls")]([SubResource("Resource_g15qs"), SubResource("Resource_h53k3"), SubResource("Resource_mu7s6")])
+
+[sub_resource type="Resource" id="Resource_ao4yb"]
+script = ExtResource("3_dnw36")
+item = &"wet_letter"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_rnnqt"]
+script = ExtResource("6_nnkk1")
+flag = &"letter_ferry"
+
+[sub_resource type="Resource" id="Resource_r5ohi"]
+script = ExtResource("6_nnkk1")
+flag = &"letter_closed"
+
+[sub_resource type="Resource" id="Resource_w1k8v"]
+script = ExtResource("13_equi1")
+pool = &"light_salvage"
+count = 3
+
+[sub_resource type="Resource" id="Resource_gmxi2"]
+script = ExtResource("1_na6uy")
+label = "不送了（材料 ×{give_pool_item_count}）"
+labels = {
+"en": "Give up on it (materials ×{give_pool_item_count})"
+}
+outcomes = Array[ExtResource("2_y6nls")]([SubResource("Resource_ao4yb"), SubResource("Resource_rnnqt"), SubResource("Resource_r5ohi"), SubResource("Resource_w1k8v")])
+
+[resource]
+script = ExtResource("14_7pnnt")
+id = &"event_letter_ferry"
+title = "渡口的邮筒"
+titles = {
+"en": "The Mailbox at the Ford"
+}
+text = "冰边立着一个邮筒，漆掉光了。投信口冻住了，旁边挂着一块木牌：「不收这边的信。」"
+texts = {
+"en": "A mailbox stands at the edge of the ice, its paint all gone. The slot is frozen shut. A wooden sign hangs beside it: \"No letters taken from this side.\""
+}
+options = Array[ExtResource("1_na6uy")]([SubResource("Resource_rcndv"), SubResource("Resource_xyemu"), SubResource("Resource_gmxi2")])
