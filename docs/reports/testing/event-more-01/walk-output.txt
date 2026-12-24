@@ -1,0 +1,19 @@
+图：event_clock_choir
+图：event_clock_choir-after
+event_clock_choir：选 1，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 4]，地上 ["主发条"]
+图：event_clock_ledger
+图：event_clock_ledger-after
+event_clock_ledger：选 2，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 1]，地上 ["亚麻布卷"]
+图：ledger-slate
+图：event_mine_lunch
+图：event_mine_lunch-after
+event_mine_lunch：选 1，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 1]，地上 []
+图：event_mine_bell
+图：event_mine_bell-after
+event_mine_bell：选 2，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 2]，地上 ["麻绳卷"]
+图：event_ford_sled
+图：event_ford_sled-after
+event_ford_sled：选 1，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 3]，地上 ["细毛皮"]
+图：event_ford_mark
+图：event_ford_mark-after
+event_ford_mark：选 2，钱 / 体力 / 倒计时 [0, 5, 0] → [0, 5, 1]，地上 []

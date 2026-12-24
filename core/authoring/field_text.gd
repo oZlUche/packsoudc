@@ -44,7 +44,7 @@ const LABELS := {
 	"elements": "两种元素", "scaling": "随反应量变的数",     # 175
 	"is_debuff": "是减益", "refresh_on_restack": "再叠刷新时长", "on_apply": "施加时", "on_expire": "到期时", "mods": "属性加成", "consume": "消耗掉",
 	"grant_cells": "增益格", "receive_cells": "受益格", "grant_mods": "给邻居的加成", "grant_rules": "给邻居挂的规则", "receive_mods": "邻居给的加成", "grant_filter": "只给", "receive_filter": "只收",
-	"uses": "次数", "max_uses": "最多次数", "hp_fraction": "生命比例", "rest_recharge": "休息点补几次", "fuel": "靠什么长", "honor_by_type": "各类战斗记几点军功", "honor_default": "别的战斗记几点", "ransom": "求饶", "show_prebattle": "战前屏给键", "direction": "方向", "source": "来源", "weapon_tag": "武器标签", "min_amount": "最少量",
+	"uses": "次数", "one_battle": "只管下一场", "max_uses": "最多次数", "hp_fraction": "生命比例", "rest_recharge": "休息点补几次", "fuel": "靠什么长", "honor_by_type": "各类战斗记几点军功", "honor_default": "别的战斗记几点", "ransom": "求饶", "show_prebattle": "战前屏给键", "direction": "方向", "source": "来源", "weapon_tag": "武器标签", "min_amount": "最少量",
 	"speed": "速度", "cells": "格", "pieces": "件", "tiers": "档位", "count_mode": "计数方式", "common_tags": "通用标签",
 	# 事件
 	"options": "选项", "requires": "条件", "outcomes": "后果", "hide_when_locked": "条件不满足时隐藏", "event": "事件", "node_type": "点的类型", "node_types": "点的类型",
@@ -86,6 +86,8 @@ const LABELS := {
 	"bag_escape": "能扔掉脱身", "bag_solo": "独占时每个空格的加成", "build_sample": "P04 构筑小样（新局生成词条）",
 	"chill_rule": "寒意与火堆规则", "steps_per_level": "几步升一级", "max_level": "最高几级", "vitality_cost": "满级后每次扣几点体力", "stacks_per_level": "每级开战带几层【寒冷】",
 	"fire_size": "火堆几格大", "cells_per_level": "每占几格降一级", "fire_cost": "点一次火花几点行动钟", "fuel_materials": "能烧的材质", "fuel_items": "点名能烧的道具", "fixed_fuel": "每件固定降几级",     # MAP05-B
+	"root_rule": "根须规则", "steps_per_root": "每走几步长一格", "old_after": "长出来几步后变老", "cells_per_knot": "一片里几格老根换一块", "knot_item": "老根换成什么",
+	"pull_cost": "拔一片花几点行动钟", "root_weight": "每格根须多重", "root_haste": "每格让挨着的武器急速变多少（%）", "root_spares": "不受影响的武器材质",     # MAP06-B
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 
@@ -96,7 +98,7 @@ const TYPE_LABELS := {
 	"on_status_applied": "某状态被施加时", "status_condition": "状态条件", "convert_status": "转化状态",     # 130
 	"on_status_removed": "某状态掉光时", "on_overtime": "加时开始时", "resource_condition": "资源条件", "axis_condition": "标准轴条件", "axis_cost": "消耗轴层数",
 	"convert_damage_type": "改伤害类型",     # 132
-	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高",     # 411 / GEAR-01
+	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高", "heal_missing": "恢复一部分已损生命",     # 411 / GEAR-01
 	"always": "每次都行", "cooldown": "冷却", "every_nth_fire": "每出手 N 次（只数主动出手）",
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
@@ -122,6 +124,8 @@ const TYPE_LABELS := {
 	"damage": "造成 / 受到伤害", "vitality_lost": "失去体力", "item_cycle": "道具成功循环", "heal": "战斗内回血", "item_triggered": "触发某类道具", "enter_node": "进入空白节点",
 	"item_acquired": "获得道具", "distinct_items_fired": "不同名字的道具出手", "first_place": "每局首次置入一种道具",
 	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "ammo_to_refill": "包里有没满的箭", "refill_ammo": "削箭补回一部分", "open_altar": "打开神坛", "open_forge": "打开铸炉", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "hasten_item": "下一次出手提前", "gain_armor": "获得护甲", "fire_enchant": "火焰附魔", "shelf_ready": "公灶有留着的饭", "shelf_eat": "吃公灶留的饭", "rescue_ready": "有封好的口粮能给伤员", "rescue_give": "把口粮给伤员换路",
+	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下",     # WEAPON-01
+	"time_left": "倒计时够花",
 	"stat_mod": "属性修饰（信仰级）", "enchant_weapons": "武器火焰附魔", "food_armor": "按食物给护甲", "food_double": "食物效果翻倍",
 	"altar_sacrifice_hp": "神坛：献祭生命上限", "altar_pray_fire": "神坛：祈祷火焰", "altar_food_vitality": "献祭食物回体力", "altar_train_board": "神坛：锻炼（棋盘 +1 行）",
 	"altar_reshape_node": "神坛：改造此点", "smite": "秒杀（耗体力）", "extra_drop_by_node": "按点类型必掉额外一件", "gift_on_enter": "踩上点给对应道具", "overtime_regen": "加时阶段回春", "on_axis_at_least": "标准轴到 N 层时", "shift_axis": "改标准轴层数", "axis_boost": "开战带几层标准轴", "undying": "血归零后坚持几秒", "altar_bless": "神坛：祈求赐福", "bless_item": "赐福一件", "mechanic": "战斗机制真发生了几次", "skill_momentum": "技巧：巧劲", "hunt_dismantle": "狩猎：拆解", "earth_heaven": "大地：天地", "brute_rage": "蛮神：怒气", "sun_cycle": "日神：烈日", "nature_regrowth": "自然：生息", "nature_cycle": "自然：枯萎与新生",
@@ -135,7 +139,7 @@ const TYPE_LABELS := {
 	"starting_belt": "开局发随身技能", "tech_belt_grant": "开局发随身技能（科技）", "grant_belt": "给随身技能",     # 160 补一
 	"tech_run_buff": "每级给一条局外 buff", "tech_safe_size": "托付格子扩格",     # 118
 	"tech_board_size": "角色背包扩格",     # 432
-	"tech_bag_fold": "给背包折角",     # TECH-FOLD-01
+	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板",     # TECH-FOLD-01 / TECH-TUNE-01
 	"tech_facility": "基地铺子（集市 / 铁匠铺）",     # 251
 	"tech_recipes": "解锁铁匠铺配方",     # 252
 }
@@ -160,6 +164,7 @@ const ENUM_LABELS := {
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
 	"grant_need": "增益格要凑成一对（same_tempo 间隔相近 / same_name 同名）", "weapons_only": "只作用于武器", "weapon_auras": "给自己武器的加成",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",
+	"grant_push": "命中后点亮的邻居提前几秒出手", "hurry_on_foe": "对手武器每出手一次缩短几秒冷却", "step_percents": "一轮每下的伤害百分数", "wear": "每命中一次伤害减几点", "wear_floor": "减到几点为止",     # WEAPON-01
 	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
 	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",
 	"EnchantDef.rate": "时机稀有度", "EnchantDef.tier": "效果稀有度", "EnchantDef.magnitude": "数值", "ModifyDamage.cancel": "完全取消这一次",

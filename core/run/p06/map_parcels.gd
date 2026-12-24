@@ -166,6 +166,7 @@ static func entry_of(run_id: String, inst: ItemInstance) -> Dictionary:
 	copy.def = inst.def
 	copy.state = inst.state.duplicate(true)
 	GrowthProfile.on_leave(copy)
+	LivingBand.shrink(copy)
 	copy.set_benched(false)
 	copy.state.erase(ItemInstance.STONE_KEY)
 	copy.state.erase(TempLayers.MARK_KEY)

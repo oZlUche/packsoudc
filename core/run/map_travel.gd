@@ -62,6 +62,9 @@ var free_step_every: int = 0
 var step_mult: Callable = Callable()
 ## BELL-01：`func(intent: MoveIntent) -> int`，这一步顺带还几点欠着的时间（[BellModule] 设）。不算这一步自己的花费（[member last_cost]）
 var debt_due: Callable = Callable()
+## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
+var step_spare: Callable = Callable()
+var spare_spent: Callable = Callable()
 ## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
 var walked: Dictionary = {}
 ## 136：上一次免费之后付过行动点的步数（走一步 / 传送都算；原地等待不算）。跟着存档
@@ -145,6 +148,8 @@ func apply(intent: MoveIntent) -> bool:
 	if road_provider.is_valid():
 		road = road_provider.call(intent, not arrivals.has(intent.to_id), start_total, start_total + last_cost)
 	clock.spend(last_cost, intent.kind)
+	if bill.spared and spare_spent.is_valid():
+		spare_spent.call()
 	var end_total := clock.total if clock != null else 0
 	if debt_due.is_valid():
 		clock.spend(int(debt_due.call(intent)), &"bell")     # BELL-01：早于侵蚀推进，返还（赴约等）不看它
@@ -251,13 +256,16 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 	var gift := fresh and had + 1 >= new_place_every
 	var now := 0 if gift else had + int(fresh)
 	if gift:     # 这一步由挎包免，不动「熟门熟路」的计数，两样不会挤在同一步上
-		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": now}
+		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": false}
 	var free := next_step_free(paid)
 	var mult := action_cost_mult
 	if step_mult.is_valid():
 		mult = int(step_mult.call(intent))
+	var spared: bool = not free and mult > 1 and step_spare.is_valid() and step_spare.call(intent)
+	if spared:
+		mult = 1
 	return {"actions": 0 if free else intent.action_cost * maxi(1, mult),
-		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now}
+		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": spared}
 
 
 ## BAG-HAUL-01：路段的键（不分方向）

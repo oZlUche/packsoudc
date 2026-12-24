@@ -199,7 +199,7 @@ static func run_all_off_trip(t: TestCase) -> void:
 	t.eq(view.version, M.VERSION, "接口版本")
 	t.check(view.on.values().all(func(v): return not v), "接口里 16 项全关")
 	# KIT-01 的餐套、封蜡秤和有用途的背包只是道具效果，不在 16 项开关里，一直挂着
-	t.check(s.modules.values().all(func(m: RunModule) -> bool: return m is KitModule or m is FieldBagModule or m is PackBagModule) and s.hunters == null, "没有模块实例")
+	t.check(s.modules.values().all(func(m: RunModule) -> bool: return m is KitModule or m is FieldBagModule or m is PackBagModule or m is GardenModule) and s.hunters == null, "没有模块实例")
 	t.check(f.pick_spawn(s.map.entry_ids[0]), "选落点")
 	S.settle(f)
 	var target := -1

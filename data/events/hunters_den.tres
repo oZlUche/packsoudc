@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_ujlbi"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_tsfru"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/commission_act.gd" id="3_7feon"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_5j7vk"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/start_battle.gd" id="5_jbn7u"]
+[ext_resource type="Script" path="res://core/run/events/conditions/commission_ready.gd" id="6_yy6dy"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_8rnvs"]
+
+[sub_resource type="Resource" id="Resource_yggny"]
+script = ExtResource("3_7feon")
+action = &"spare"
+
+[sub_resource type="Resource" id="Resource_evmgb"]
+script = ExtResource("1_ujlbi")
+label = "放它走，拓下足迹"
+labels = {
+"en": "Let her go and take her prints"
+}
+outcomes = Array[ExtResource("2_tsfru")]([SubResource("Resource_yggny")])
+
+[sub_resource type="Resource" id="Resource_5fgv1"]
+script = ExtResource("3_7feon")
+action = &"hunt"
+
+[sub_resource type="Resource" id="Resource_dpqnp"]
+script = ExtResource("5_jbn7u")
+
+[sub_resource type="Resource" id="Resource_qhrt0"]
+script = ExtResource("6_yy6dy")
+action = &"hunt"
+
+[sub_resource type="Resource" id="Resource_ht3nw"]
+script = ExtResource("1_ujlbi")
+label = "打猎，把肉带给营地"
+labels = {
+"en": "Hunt her to feed the camp"
+}
+requires = Array[ExtResource("4_5j7vk")]([SubResource("Resource_qhrt0")])
+outcomes = Array[ExtResource("2_tsfru")]([SubResource("Resource_5fgv1"), SubResource("Resource_dpqnp")])
+
+[resource]
+script = ExtResource("7_8rnvs")
+id = &"hunters_den"
+title = "带崽的母兽"
+titles = {
+"en": "The Mother Beast"
+}
+text = "母兽挡在石缝前，两只幼崽缩在它身后。它盯着你，没有扑上来。"
+texts = {
+"en": "She stands before a cleft in the rock, two young pressed behind her. She watches you and does not leap."
+}
+options = Array[ExtResource("1_ujlbi")]([SubResource("Resource_evmgb"), SubResource("Resource_ht3nw")])

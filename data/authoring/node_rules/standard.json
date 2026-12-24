@@ -203,7 +203,16 @@
     "event_ruin_armor": 1,
     "event_ford_ferry": 1,
     "event_ford_hearth": 1,
-    "event_ford_line": 1
+    "event_ford_line": 1,
+    "event_clock_choir": 1,
+    "event_clock_ledger": 1,
+    "event_mine_lunch": 1,
+    "event_mine_bell": 1,
+    "event_ford_sled": 1,
+    "event_ford_mark": 1,
+    "event_wood_post": 1,
+    "event_wood_ribbons": 1,
+    "event_wood_ring": 1
   },
   "search_kinds": {
     "mine": {

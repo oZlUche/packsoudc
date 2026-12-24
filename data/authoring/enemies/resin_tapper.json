@@ -1,0 +1,34 @@
+{
+  "id": "resin_tapper",
+  "display_name": "割胶人",
+  "display_names": {
+    "en": "Resin Tapper"
+  },
+  "strength": 1,
+  "schools": [
+    "rapid"
+  ],
+  "base_stats": {
+    "max_hp": 180,
+    "block": 1
+  },
+  "signature": [
+    "tapping_knife"
+  ],
+  "item_tags": [
+    "rapid",
+    "remedy",
+    "food",
+    "material"
+  ],
+  "loadout": {
+    "common_tags": [
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  },
+  "trick": "resin_coat"
+}

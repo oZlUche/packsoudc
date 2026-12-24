@@ -128,7 +128,9 @@ chapter_events = {
 "event": {
 "event_ford_ferry": 1,
 "event_ford_hearth": 1,
-"event_ford_line": 1
+"event_ford_line": 1,
+"event_ford_mark": 1,
+"event_ford_sled": 1
 }
 }
 economy_rules = &"standard"
@@ -137,6 +139,7 @@ requires_unlock = &"prologue2_done"
 local_items = Array[StringName]([&"slowburn_wood", &"snow_down"])
 local_hunter = &"sled_hound"
 main_role = &"stage"
+main_successor = &"tangled_wood"
 boss_ticket = &"ticket_elite"
 map_drops = {
 "borrowed_flame": {

@@ -373,7 +373,13 @@ func prism_map() -> Dictionary:
 func folder_open(level: LevelModule) -> bool:
 	var tier := tier_of(FOLDER)
 	return level != null and FOLDER_TIERS.has(tier) and not folder_done and folder_rolls < int(FOLDER_TIERS[tier]) \
-		and level.rerolls_left() > 0 and level.plain_offer() and plain_of(level).size() > 1
+		and level.rerolls_left() > 0 and level.plain_offer() and plain_of(level).size() > 1 and not _altar_taken()
+
+
+## JOINT-03：站着的这座神坛用过别的赐福办法了
+func _altar_taken() -> bool:
+	var altar := AltarModule.of(_run)
+	return altar != null and altar.aided_by_other(FOLDER)
 
 
 ## 眼下这批里的普通牌（不含角色专属）
@@ -404,6 +410,8 @@ func after_reroll(level: LevelModule, held: String, old_at: int) -> void:
 	if held == "":
 		return
 	folder_rolls += 1
+	if AltarModule.of(_run) != null:
+		AltarModule.of(_run).aid(FOLDER)
 	var ids := level.offer_ids
 	var at := ids.find(held)
 	if at < 0:
@@ -461,6 +469,8 @@ func tip_line(inst: ItemInstance) -> String:
 		FOLDER:
 			if _rerolls() <= 0:
 				return UiText.t("kit.folder_no_reroll")
+			if _altar_taken():
+				return UiText.t("altar.aided")
 			if folder_done:
 				return UiText.t("kit.used_up")
 	if prism_uid != 0 and inst.uid == prism_uid:

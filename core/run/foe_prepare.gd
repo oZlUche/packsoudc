@@ -13,6 +13,8 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			foe.trick_value = cold.opening_stacks() if cold != null else 0
 		&"cargo_weight":
 			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
+		&"root_drink":     # MAP06-C
+			foe.trick_value = run.hooks.root_cells()
 		&"coin_grab":
 			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
 		&"cage_song":
