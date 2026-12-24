@@ -839,6 +839,9 @@ func _refresh() -> void:
 	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	if _colossus_note.text == "":
 		_colossus_note.text = StatsStrip.elite_intel(spec)
+	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
+	if origin != "":
+		_colossus_note.text = origin + ("\n" + _colossus_note.text if _colossus_note.text != "" else "")
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	if _toss_btn != null:

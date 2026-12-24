@@ -88,6 +88,10 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		var p_floor := SearchSession.floor_for(node, run.node_rules.search if run != null and run.node_rules != null else null, run.difficulty if run != null else null)
 		if not p_floor.is_empty():
 			text += "\n" + TextTemplate.render(UiText.t("node.search_floor_line"), {"search_floor_count": p_floor.size(), "search_floor_text": SearchSession.floor_text(p_floor)})
+	if node != null and node.type == &"elite" and not node.is_visited() and EnemyKit.has_enemy(node.content):
+		var origin := EliteOrigin.intel(node.content)     # ELITE-MOD-01
+		if origin != "":
+			text += "\n" + origin
 	return _countdown_line(run, node, _guard_line(run, node, text))
 
 

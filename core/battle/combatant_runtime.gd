@@ -1031,6 +1031,8 @@ func mark_dead() -> bool:
 		return false
 	if holding_on():
 		return false     # 坚持期里血再归零：还没到时候
+	if role != null and role.saves(_ctx_ref.get_ref() if _ctx_ref != null else null, self):
+		return false
 	if undying_sec > 0 and not undying_used:
 		undying_used = true
 		var ctx: BattleContext = _ctx_ref.get_ref() if _ctx_ref != null else null

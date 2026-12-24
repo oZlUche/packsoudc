@@ -244,6 +244,8 @@ class _Narration:
 					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(FoeTrick.EFFECT):
 					_alone(i, e, FoeTrick.message(e, func(uid: int) -> String: return _item(e.side, uid, -1)))
+				elif effect == String(EliteOriginBattle.EFFECT):     # ELITE-MOD-01
+					_alone(i, e, _who(e.side) + " " + EliteOriginBattle.message(e))
 				elif effect == String(FeatherSnatch.EFFECT):
 					_alone(i, e, FeatherSnatch.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(BeatClash.EFFECT):
