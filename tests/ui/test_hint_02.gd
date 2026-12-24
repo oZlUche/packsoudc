@@ -79,6 +79,7 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	s.show_page(1)
 	s.close_guide()
 	game.flow.meta.core_clears.append(s.chapter().id)
+	game.flow.meta.pace = {}
 	s.show_page(2)
 	t.check(s._extras.row_ids().has(&"rule") and _due(s, CodexMet.RULE), "有了：准备说")
 	t.eq(s._extras.head.is_visible_in_tree(), true, "指着【这趟另外】")     # DEPART-TIDY-01

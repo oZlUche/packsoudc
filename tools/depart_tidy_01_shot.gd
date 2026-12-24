@@ -28,6 +28,7 @@ func _go() -> void:
 	UiTheme.set_text_size(StringName(a[2]))
 	for id in ["base_tour", "god_pick", "level_pick"]:
 		flow.meta.coach_seen.append(id)
+	flow.meta.pace = {}
 	for c in flow.chapters:
 		flow.meta.core_clears.append(c.id)
 	for d in flow.difficulties:

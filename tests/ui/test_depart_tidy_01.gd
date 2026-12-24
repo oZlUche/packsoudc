@@ -7,6 +7,7 @@ const Sl := preload("res://tests/meta/test_sluice_01.gd")
 
 static func _open(root: Window) -> Array:
 	var game = Sl._game(root, 100)
+	game.flow.meta.pace = {}     # 老存档：新去处都露过面
 	for c in game.flow.chapters:
 		game.flow.meta.core_clears.append(c.id)
 	var setup = Sl._at_map(game, &"clockwork_hourglass")
