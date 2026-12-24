@@ -21,6 +21,8 @@ const SUB_FONT := 15
 ## 统一教程 D（方案 §8.1 / §8.2）：教程还没全通时点了「跳过剩余教程」（基地弹确认页，[method MetaScreen.show_skip_tutorial]）
 signal skip_asked()
 signal supply_requested()
+## STEWARD-01【照上回再来】：背包没清由 [MetaScreen] 先带去清
+signal again_asked()
 
 var flow: GameFlow = null
 var quick_btn: Button
@@ -51,7 +53,7 @@ func setup(p_flow: GameFlow) -> ExpeditionBoard:
 		_col(last_plate).add_child(_supply_slot)
 		refresh_supply_entry()
 		if _can_repeat():
-			quick_btn = UiTheme.make_stone_button(UiText.pick({"zh":"再来一局", "en":"Play again"}), _quick, false, Vector2(260, 68), 24)
+			quick_btn = UiTheme.make_stone_button(UiText.t("again.key"), _quick, false, Vector2(260, 68), 24)
 			add_child(quick_btn)
 		if flow.legacy_tutorial() != null:
 			_fill_try(_col(last_plate))
@@ -106,8 +108,7 @@ func _open_carry_supply() -> void:
 
 func _quick() -> void:
 	if is_inside_tree() and flow.screen == GameFlow.Screen.META and not quick_btn.disabled and _can_repeat():
-		quick_btn.disabled = true
-		flow.new_run(true)
+		again_asked.emit()
 
 
 ## 浅石框：左上一枚浅石小签，下面一块深石板卡；返回框，[method _col] 取卡里那一列

@@ -49,6 +49,18 @@ func _start(service: StringName) -> Array:
 
 func _go() -> void:
 	await process_frame
+	var full := {}
+	for f in ["legion", "cartographers", "growers", "greylamp", "society", "pantheon", "hunters", "envoy"]:
+		full[f] = 100
+	var all = F._game(root, full)
+	UiText.lang = "en" if OS.get_cmdline_user_args().has("en") else "zh"
+	all.flow.meta.commissions.grants["canteen"] = true
+	var page = F._setup(all)
+	page.show_page(0)
+	page.open_bar(page.BAR_SPECIALTY)
+	page.show_joint_page(true)
+	await _shot("twelve")
+	F._close(all)
 	var got: Array = await _start(J.ECOLOGY)
 	var map = got[0].base()
 	map.use_joint()
@@ -80,6 +92,8 @@ func _go() -> void:
 	for id in [&"turnip", &"cabbage", &"cabbage"]:
 		J2._give(got[0].flow, got[1], id)
 	var shop = T._shop(got[0], 2)
+	for i in 5:
+		await process_frame
 	shop.use_joint()
 	T._press(shop.joint_panel(), "Crop_turnip")
 	T._press(shop.joint_panel(), "Crop_cabbage")
@@ -94,8 +108,10 @@ func _go() -> void:
 	got = await _start(J.ORDER)
 	var run: RunState = got[1]
 	shop = T._shop(got[0], 2)
+	for i in 5:
+		await process_frame
 	shop.use_joint()
-	var listed := JointTrade.listed(run, 3)
+	var listed := JointMarket.listed(run, 3)
 	T._press(shop.joint_panel(), "Goods_%s" % listed[0])
 	T._press(shop.joint_panel(), "Goods_%s" % listed[1])
 	await _shot("order-ask")
@@ -115,7 +131,7 @@ func _go() -> void:
 	await _shot("order-map")
 	shop = T._shop(got[0], 3)
 	for inst: ItemInstance in run.events.current_shop.board.items():
-		if inst.state.has(JointTrade.ORDER_KEY):
+		if inst.state.has(JointMarket.ORDER_KEY):
 			print("货架：", Names.of(inst.def), " ", run.events.current_shop.tag_price(inst))
 	await _shot("order-shelf")
 	T._done(got[0])

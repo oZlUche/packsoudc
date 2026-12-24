@@ -147,7 +147,6 @@ func open(payload: Dictionary) -> void:
 		_quote_btn.tooltip_text = UiText.t("quote.tip")
 		_quote_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_quote_btn)
-	_add_joint_key(rsec)
 	var order := AdvanceOrderModule.of(flow.run) if flow != null and flow.run != null else null
 	if order != null and order.can_collect():     # ENVOY-02 代订
 		_collect_btn = ScrollKey.make(UiText.t("order.collect") % order.left, collect_order)
@@ -155,6 +154,7 @@ func open(payload: Dictionary) -> void:
 		_collect_btn.tooltip_text = UiText.t("order.tip") % Names.of(order.goods.def)
 		_collect_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_collect_btn)
+	_add_joint_key(rsec)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -259,80 +259,6 @@ func ask_quote() -> String:
 	return said
 
 
-#region JOINT-04 店里的联合服务
-var _joint_key: Button = null
-var _joint_panel: JointPanel = null
-var _joint_gift: Control = null
-
-
-## 这一趟带的是种苗集市或回程配货、还能用时在
-func _add_joint_key(row: Control) -> void:
-	var mod := JointModule.of(flow.run) if flow != null and flow.run != null else null
-	if mod == null or _session == null or _session.private or not mod.alive() or not mod.service in [JointServices.SEEDS, JointServices.ORDER]:
-		return
-	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
-	_joint_key.name = "JointKey"
-	_joint_key.size_flags_vertical = Control.SIZE_SHRINK_END
-	row.add_child(_joint_key)
-	flow.run.board.changed.connect(_joint_moved)
-	_sync_joint()
-
-
-## 背包动过了，挑好的作物可能已经不在
-func _joint_moved() -> void:
-	if JointModule.of(flow.run).service == JointServices.SEEDS:
-		_close_joint()
-	_sync_joint()
-
-
-func _sync_joint() -> void:
-	var mod := JointModule.of(flow.run)
-	var why := "" if mod.can_lock() else mod.why_not()
-	_joint_key.visible = mod.alive()
-	_joint_key.disabled = why != ""
-	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
-
-
-## 翻开小纸片（再点合上）
-func use_joint() -> void:
-	if _joint_panel != null:
-		_close_joint()
-		return
-	var mod := JointModule.of(flow.run)
-	if not mod.can_lock() and mod.why_not() != "":
-		return
-	_joint_panel = JointPanel.new(mod)
-	_joint_panel.done.connect(_joint_done)
-	_joint_panel.traded.connect(_joint_traded)
-	add_child(_joint_panel)
-	_joint_panel.pin(24, 150)
-
-
-func joint_panel() -> JointPanel:
-	return _joint_panel
-
-
-func _close_joint() -> void:
-	if _joint_panel != null:
-		_joint_panel.queue_free()
-		_joint_panel = null
-
-
-func _joint_done(said: String) -> void:
-	_close_joint()
-	_sync_joint()
-	if said != "":
-		say(said)
-	flow.save()
-
-
-func _joint_traded(inst: ItemInstance) -> void:
-	_joint_gift = _gift_page([inst], func():
-		_joint_gift.queue_free()
-		_joint_gift = null)
-#endregion
-
-
 ## ENVOY-02 代订：付定金，这件从货架上取下来留着
 func book(uid: int) -> String:
 	var order := AdvanceOrderModule.of(flow.run)
@@ -358,6 +284,87 @@ func collect_order() -> String:
 		say(said)
 		flow.save()
 	return said
+
+
+#region JOINT-04、JOINT-05 店里用的联合服务
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+var _joint_gift: Control = null
+
+
+## 这一趟带的是晶货鉴样、种苗集市或回程配货，还能用时在；随行商人那儿没有
+func _add_joint_key(row: Control) -> void:
+	var mod := JointModule.of(flow.run) if flow != null and flow.run != null else null
+	if mod == null or not mod.alive() or not mod.service in [JointServices.ASSAY, JointServices.SEEDS, JointServices.ORDER] or _session == null or _session.private:
+		return
+	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
+	_joint_key.name = "JointKey"
+	_joint_key.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(_joint_key)
+	_session.table_changed.connect(_sync_joint)
+	flow.run.board.changed.connect(_sync_joint)
+	_sync_joint()
+
+
+func _sync_joint() -> void:
+	if _joint_key == null or _session == null or not _session.active:
+		return
+	_close_joint()     # 桌上、背包动过了，报价可能变了
+	var mod := JointModule.of(flow.run)
+	var why := "" if mod.can_lock() else mod.why_not()
+	_joint_key.visible = mod.alive()
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
+
+
+## 翻开小纸片（再点合上）
+func use_joint() -> void:
+	if _joint_panel != null:
+		_close_joint()
+		return
+	var mod := JointModule.of(flow.run)
+	if not mod.can_lock() and mod.why_not() != "":
+		return
+	_joint_panel = JointPanel.new(mod)
+	_joint_panel.done.connect(_joint_done)
+	_joint_panel.traded.connect(_joint_traded)
+	add_child(_joint_panel)
+	_joint_panel.resized.connect(_place_joint)
+	_place_joint()
+
+
+## 盖在货架上，右边不压背包（英文长，就往左让）
+func _place_joint() -> void:
+	if _joint_panel == null:
+		return
+	var at := _view.global_position - Vector2(24, 28)
+	at.x = maxf(0.0, minf(at.x, _inv.board_view.global_position.x - 28.0 - _joint_panel.size.x))
+	_joint_panel.global_position = at
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func _close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+
+
+func _joint_done(said: String) -> void:
+	_close_joint()
+	_sync_joint()
+	if said != "":
+		say(said)
+	flow.save()
+
+
+func _joint_traded(inst: ItemInstance) -> void:
+	_joint_gift = _gift_page([inst], func():
+		_joint_gift.queue_free()
+		_joint_gift = null)
+#endregion
 
 
 ## 251：第一次在局内卖东西说一次（记在局外的 coach_seen，每个存档位一次）
@@ -480,6 +487,9 @@ func to_map() -> bool:
 
 ## 090：Esc = 离开
 func escape() -> bool:
+	if _joint_panel != null:
+		_close_joint()     # JOINT-05
+		return true
 	return to_map()
 
 
@@ -677,6 +687,15 @@ func pending(uid: int) -> bool:
 	return _session != null and (_session.taken.has(uid) or _session.given.has(uid))
 
 
+## TECH-TREE-01：这件上面压哪张小签（打折的头一件、换货时留下的那件；没有空串）
+func badge_of(uid: int) -> String:
+	if _session == null:
+		return ""
+	if uid == _session.first_uid:
+		return UiText.t("shop.first")
+	return UiText.t("shop.held") if uid == _session.held_uid and _session.board.has_item(uid) else ""
+
+
 ## 226 批一：最新一句告示（测试看）
 func line_text() -> String:
 	return notice_layer().current_text()
@@ -739,13 +758,16 @@ func _merchant_actions(uid: int) -> Array:
 	if inst == null:
 		return []
 	var a := ItemActions.make(&"take", UiText.t("shop.take"), func(): take(uid))
-	a.coin = _session.tag_price(inst)
+	a.coin = _session.price_if_taken(inst)
+	var out := [a]
+	if _session.can_hold(uid) or _session.held_uid == uid:     # TECH-TREE-01：换货时留一件
+		out.append(ItemActions.make(&"hold", UiText.t("shop.unhold" if _session.held_uid == uid else "shop.hold"), func(): _session.toggle_hold(uid)))
 	var order := AdvanceOrderModule.of(flow.run) if flow != null else null
-	if order == null or not order.offered(inst):
-		return [a]
-	var b := ItemActions.make(&"order", UiText.t("order.key") % AdvanceOrderModule.deposit_of(a.coin), func(): book(uid))
-	var why := order.why(inst)
-	return [a, b if why == "" else ItemActions.disable(b, why)]
+	if order != null and order.offered(inst):     # ENVOY-02
+		var b := ItemActions.make(&"order", UiText.t("order.key") % AdvanceOrderModule.deposit_of(_session.tag_price(inst)), func(): book(uid))
+		var why := order.why(inst)
+		out.append(b if why == "" else ItemActions.disable(b, why))
+	return out
 
 
 ## 自己那边「双击做的那件事」：你的东西「放上桌 ◎收购价」（不能上桌的灰着写原因），拿过来没成交的「收回」
@@ -808,6 +830,9 @@ class PendingMarks extends Control:
 			return
 		for v in view.container().items():
 			var inst := v as ItemInstance
+			var badge: String = screen.badge_of(inst.uid)
+			if badge != "":
+				_draw_badge(view.item_rect(inst.uid), badge)
 			if not screen.pending(inst.uid):
 				continue
 			var r: Rect2 = view.item_rect(inst.uid)
@@ -818,6 +843,15 @@ class PendingMarks extends Control:
 			var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
 			for i in 4:
 				draw_dashed_line(pts[i], pts[i + 1], PENDING_GOLD, PENDING_DASH, 9.0)
+
+	## 左上角一张小签
+	func _draw_badge(r: Rect2, text: String) -> void:
+		var f := UiPalette.cjk_font_bold()
+		var fs := 15
+		var box := Rect2(r.position + Vector2(2, 2), f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs) + Vector2(10, 2))
+		draw_rect(box, Color("2a1d0c"))
+		draw_rect(box, PENDING_GOLD, false, 1.0)
+		draw_string(f, box.position + Vector2(5, f.get_ascent(fs) + 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PENDING_GOLD)
 
 
 ## 160 补一：「随身」那几格：每种一格（图标，没图写名字头一个字），格下挂价签；点一下放上桌 / 撤下，卖掉的变灰

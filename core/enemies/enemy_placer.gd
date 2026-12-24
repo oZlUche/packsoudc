@@ -224,8 +224,11 @@ static func build_content(
 	var groups: Array = [] if build != null and build.loose else auto_groups(order, items, rng, def)
 	# 209：抽来的包摆不下招牌或唯一的武器，或者塞满了还不够件数，就重抽一套包（最多 [constant BAG_ROLLS] 次，取差得最少的那套）
 	var school_pool := school_items(def.schools, items, cap, def, wcap, no_true)
+	var common := common_items(def.schools, rule, items, cap, def, wcap, no_true)
+	if rule.school_share <= 0.0 and rule.min_school <= 0 and not common.is_empty():
+		school_pool.clear()     # 配装写明一件流派道具都不抽的，补件时也不补，免得多出一把武器
 	var general := school_pool.duplicate()
-	general.append_array(common_items(def.schools, rule, items, cap, def, wcap, no_true))
+	general.append_array(common)
 	var board: GridInventory
 	var placed: Array = []
 	var got := {}
@@ -824,7 +827,9 @@ static func choose_items(
 	elif not school_pool.is_empty():
 		_draw(picks, school_pool, rest, rule.allow_repeat, rng)
 	if rule.single_faith:
-		var faith := _unify_faith(picks, fixed, items, rng, school_pool, common_pool, def.schools)
+		# 配装写明一件流派道具都不抽的（school_share 0），换信仰时也不从流派池里补，免得换出一把多余的武器
+		var swap: Array[StringName] = school_pool if n_school > 0 else ([] as Array[StringName])
+		var faith := _unify_faith(picks, fixed, items, rng, swap, common_pool, def.schools)
 		school_pool = _same_faith(school_pool, faith, items)
 		common_pool = _same_faith(common_pool, faith, items)
 	if build == null or not build.is_bad():

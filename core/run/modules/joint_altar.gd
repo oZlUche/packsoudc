@@ -11,20 +11,16 @@ const CRYSTALS := {&"fire_crystal_low": &"fire", &"ice_crystal_low": &"ice", &"l
 
 
 ## 能交出去的：没锁、不是借的、没押着、不是没付钱的
-static func _free(run: RunState, inst: ItemInstance) -> bool:
+static func is_free(run: RunState, inst: ItemInstance) -> bool:
 	return not inst.is_locked_by_player() and not inst.is_pinned() and not inst.is_reserved() and not inst.is_staked() \
 		and not LoanCase.is_loan(inst) and not ShopSession.blocks(run, inst.uid)
-
-
-static func can_give(run: RunState, inst: ItemInstance) -> bool:
-	return _free(run, inst)
 
 
 #region 晶石献仪
 static func crystals(run: RunState) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
 	for inst: ItemInstance in run.board.items():
-		if CRYSTALS.has(inst.def.id) and _free(run, inst):
+		if CRYSTALS.has(inst.def.id) and is_free(run, inst):
 			out.append(inst)
 	return out
 
@@ -120,7 +116,7 @@ static func rite(run: RunState, tier: int, crystal_uid: int, target: int) -> Str
 static func foods(run: RunState) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
 	for inst: ItemInstance in run.board.items():
-		if inst.def.has_tag(FoodModule.TAG) and inst.def.rarity <= 0 and not inst.def.has_faith() and not inst.def.is_blessed() and _free(run, inst):
+		if inst.def.has_tag(FoodModule.TAG) and inst.def.rarity <= 0 and not inst.def.has_faith() and not inst.def.is_blessed() and is_free(run, inst):
 			out.append(inst)
 	return out
 

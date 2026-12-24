@@ -17,11 +17,18 @@ static func mark(graph: MapGraph, rules: EconomyRules) -> Array[int]:
 	extracts.sort_custom(func(a: int, b: int) -> bool:
 		var ta := graph.get_node(a).tier
 		var tb := graph.get_node(b).tier
+		if ta == tb and is_ladder(graph.get_node(a)) != is_ladder(graph.get_node(b)):
+			return is_ladder(graph.get_node(b))     # MAP07-A：同一层两处，绳梯是免费的那处
 		return ta > tb if ta != tb else a < b)
 	for i in mini(rules.paid_extracts, extracts.size()):
 		graph.get_node(extracts[i]).content["fee"] = rules.extract_fee
 		out.append(extracts[i])
 	return out
+
+
+## MAP07-A：这处撤离点是船舷边的绳梯（生成器写的）
+static func is_ladder(node: MapNode) -> bool:
+	return node != null and bool(node.layout.get("ladder", false))
 
 
 ## 这个点收多少。0 = 免费

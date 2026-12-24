@@ -7,8 +7,8 @@
 > | [JOINT-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-01) | 第二节，五张联合委托 | fix-01 | `collab/joint-01-r1` | 已入 main #3162 |
 > | [JOINT-02](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-02) | 第一节，驿路图、一锅两吃、避难小径 | claude-1 | `collab/joint-02-r1` | 已交 #3165 |
 > | [JOINT-03](../collaboration/推进/发布/2026-12-23-内容第十七批.md#joint-03) | 第一节，晶石献仪、灯下施食 | claude-1 | `collab/joint-03-r1` | 已交 #3184 |
-> | [JOINT-04](../collaboration/推进/发布/2026-12-23-内容第十九批.md#joint-04) | 第一节，生态分布图、兽径护田、种苗集市、回程配货 | fix-06 | `collab/joint-04-r1` | 已交付，等合并 |
-> | [JOINT-05](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#joint-05) | 第一节，刻印试样、晶货鉴样、腺体分离 | claude-1 | `claude/project-thread-jxumuu` | 已接手，开工中（claude-1，2026-12-24） |
+> | [JOINT-04](../collaboration/推进/发布/2026-12-23-内容第十九批.md#joint-04) | 第一节，生态分布图、兽径护田、种苗集市、回程配货 | fix-06 | `collab/joint-04-r1` | 已交 #3228 |
+> | [JOINT-05](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#joint-05) | 第一节，刻印试样、晶货鉴样、腺体分离 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3220 |
 > | [NOTE-03](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#note-03) | 第二节，其余七张联合委托 | fix-02 | `collab/note-03-r1` | 已指定，待开工 |
 >
 > 两节都已接完。

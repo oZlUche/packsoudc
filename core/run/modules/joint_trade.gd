@@ -1,140 +1,184 @@
-## JOINT-04（docs/plans/2026-12-15-joint-rewards.md 第一节）：两种在店里用的联合服务，给 [JointModule] 用的规则。随行商人不算一家店。
+## JOINT-05（docs/plans/2026-12-15-joint-rewards.md 第一节）：拿一件换一件的两种联合服务，给 [JointModule] 用的规则。
 ##
-## - 种苗集市：两件相同的普通作物换一件别的普通作物，只换苗圃现在种得了的，不会比交出去的两件加起来更值钱；
-##   二档给两种挑，三档给三种，两件不同的也收。
-## - 回程配货：问前面最近那家店有没有某种普通工料。单子和哪几样有货按那家店的种子定，有货就真的摆在那家店里；
-##   二档能付一成定金锁一件，三档能问两种。
+## - 晶货鉴样：在店里拿自己的一枚基础晶石换货架上另一种元素的，补差价，不找零；二档能看另一家见过的店要补多少；
+##   三档店里没有时可以订一枚，加收目标原价的两成（向上取整），当场拿到。
+## - 腺体分离：在休息点把本局得到的一件腺体换成同档的另一种，一档一种、二档两种可挑；三档可以改为留着原件，标出一处可能有另一种的战斗点。
+##
+## 换来的那件待在原件的位置，不占新格子
 class_name JointTrade
 extends RefCounted
 
-const GIVE := 2     # 种苗集市收几件
-const LISTED := 4     # 回程配货的单子上几种
-const STOCKED := 3     # 其中几种有货
-const DEPOSIT := 0.1
-## 送到店里的那件带这个记号，值 = 还差多少钱
-const ORDER_KEY := "joint_order"
+const GLANDS: Array[StringName] = [&"fire_gland", &"frost_gland", &"viper_gland"]
+const ORDER_PCT := 20
 
 
-static func shop(run: RunState) -> ShopSession:
-	var s := run.events.current_shop if run != null and run.events != null else null
-	return s if s != null and s.node != null and not s.private else null
+#region 晶货鉴样
+static func shop_of(run: RunState) -> ShopSession:
+	var shop := run.events.current_shop if run != null and run.events != null else null
+	return shop if shop != null and shop.active and shop.node != null and not shop.private else null
 
 
-static func _shuffled(ids: Array[StringName], key: String) -> Array[StringName]:
-	Ids.sort(ids)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(key)
-	var out: Array[StringName] = []
-	while not ids.is_empty():
-		out.append(ids.pop_at(rng.randi_range(0, ids.size() - 1)))
+## 拿 [param mine] 换挂价 [param tag]、本身值 [param worth] 的一枚要补多少。
+## 店里价、转手卖的价、带回去的价，哪样差得多就按哪样补：换来换去不赚钱
+static func gap(shop: ShopSession, mine: ItemInstance, tag: int, worth: int, resale: int) -> int:
+	return maxi(0, maxi(tag - shop.goods_price(mine), maxi(worth - ItemValue.of_instance(mine), resale - shop.sell_price_of(mine.def, mine))))
+
+
+## 货架上能换的基础晶石，一种元素只留最便宜的一枚：{道具 id: ItemInstance}
+static func on_shelf(shop: ShopSession) -> Dictionary:
+	var out := {}
+	for inst: ItemInstance in shop.board.items():
+		if JointAltar.CRYSTALS.has(inst.def.id) and shop.is_merchants(inst.uid) and not inst.is_broken() \
+				and (not out.has(inst.def.id) or shop.tag_price(inst) < shop.tag_price(out[inst.def.id])):
+			out[inst.def.id] = inst
 	return out
 
 
-static func _plain(def: ItemDef) -> bool:
-	return def != null and def.rarity == 0 and not (def.is_bag or def.is_unique() or def.is_blessed() or def.is_commission() or def.is_ticket() or def.is_token() \
-		or def.is_sealed() or def.is_signature() or def.is_keepsake()) and not def.has_tag(&"no_random_source")
+## 这家店的报价，记下来给下一家比：{道具 id: [挂价, 本身值多少, 卖价]}
+static func quotes(shop: ShopSession) -> Dictionary:
+	var out := {}
+	var shelf := on_shelf(shop)
+	for id: StringName in shelf:
+		out[String(id)] = [shop.tag_price(shelf[id]), ItemValue.of_instance(shelf[id]), shop.sell_price_of(shelf[id].def, shelf[id])]
+	return out
 
 
-#region 种苗集市
-static func is_crop(def: ItemDef) -> bool:
-	return _plain(def) and def.has_tag(Nursery.PLANTABLE)
+## 在这家店拿 [param mine] 能换的：[{"id", "uid": 货架上那枚（0 = 要订）, "pay": 一共付多少, "extra": 里头的加价}]
+static func offers(run: RunState, mine: ItemInstance, tier: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var shop := shop_of(run)
+	if shop == null or mine == null:
+		return out
+	var shelf := on_shelf(shop)
+	for id: StringName in JointAltar.CRYSTALS:
+		var def := run.items.get_def(id)
+		if id == mine.def.id or def == null or def.rarity != mine.def.rarity:
+			continue
+		if shelf.has(id):
+			var inst: ItemInstance = shelf[id]
+			out.append({"id": id, "uid": inst.uid, "pay": gap(shop, mine, shop.tag_price(inst), ItemValue.of_instance(inst), shop.sell_price_of(def, inst)), "extra": 0})
+		elif tier >= 3 and run.items.ids().has(id):
+			var extra := ceili(ShopSession.price_for(def, shop.rules) * ORDER_PCT / 100.0)
+			out.append({"id": id, "uid": 0, "pay": gap(shop, mine, shop.price_of(def), ItemValue.of(def), shop.sell_price_of(def)) + extra, "extra": extra})
+	return out
 
 
-## 背包里交得出去的普通作物
-static func crops(run: RunState) -> Array[ItemInstance]:
+## 另一家的报价 [param seen]（[method quotes]）按 [param mine] 算成要补多少：{道具 id: 补多少}
+static func compare(run: RunState, mine: ItemInstance, seen: Dictionary) -> Dictionary:
+	var out := {}
+	var shop := shop_of(run)
+	for id: String in seen:
+		if shop != null and mine != null and id != String(mine.def.id):
+			out[StringName(id)] = gap(shop, mine, int(seen[id][0]), int(seen[id][1]), int(seen[id][2]))
+	return out
+
+
+static func assay_why(run: RunState, tier: int) -> String:
+	var shop := shop_of(run)
+	if shop == null:
+		return UiText.t("joint.at_shop")
+	if not shop.table_empty():
+		return UiText.t("shop.refresh_table")
+	var mine := JointAltar.crystals(run)
+	if mine.is_empty():
+		return UiText.t("joint.need_crystal")
+	return "" if mine.any(func(c: ItemInstance) -> bool: return not offers(run, c, tier).is_empty()) else UiText.t("joint.no_stock")
+
+
+## 换。返回说给玩家的一句，空 = 没成
+static func assay(run: RunState, tier: int, crystal_uid: int, want: StringName) -> String:
+	var mine := run.board.get_item(crystal_uid)
+	if assay_why(run, tier) != "" or not JointAltar.crystals(run).has(mine):
+		return ""
+	for row in offers(run, mine, tier):
+		if row["id"] != want or not run.wallet.can_afford(int(row["pay"])):
+			continue
+		if int(row["pay"]) > 0 and not run.wallet.spend(int(row["pay"]), &"shop"):
+			return ""
+		var at := [mine.origin, mine.rotation]
+		run.board.begin_batch()
+		run.board.remove(mine.uid)
+		var got := shop_of(run).barter(int(row["uid"]), mine, int(row["pay"]))
+		if got == null:
+			got = ItemInstance.create(run.items.get_def(want))
+		if mine.has_basis() or int(row["pay"]) > 0:
+			got.set_basis(mini(ItemValue.of_instance(got), mine.basis() + int(row["pay"])))     # 319：带进来的本金和补的钱不算战利分
+		run.board.place(got, at[0], at[1])     # 三种晶石一个形状，原位一定放得下
+		run.board.end_batch()
+		run.record_source(got, "shop")
+		run.refresh_encumbrance()
+		return UiText.t("joint.swapped") % [Names.of(mine.def), Names.of(got.def)]
+	return ""
+#endregion
+
+
+#region 腺体分离
+## 背包里本局得到的腺体
+static func glands(run: RunState) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
 	for inst: ItemInstance in run.board.items():
-		if is_crop(inst.def) and JointAltar.can_give(run, inst):
+		if GLANDS.has(inst.def.id) and JointAltar.is_free(run, inst) \
+				and KitModule.SEAL_FROM.has(String((run.item_sources.get(str(inst.uid), {}) as Dictionary).get("source", ""))):
 			out.append(inst)
 	return out
 
 
-static func fits(tier: int, given: Array[ItemInstance]) -> bool:
-	return given.size() == GIVE and (tier >= 3 or given[0].def.id == given[1].def.id)
-
-
-## 交这两件能换的；店和种子定顺序，换着交也翻不出新的一批
-static func swaps(run: RunState, tier: int, given: Array[ItemInstance]) -> Array[StringName]:
+## 同档、已开放、不比它贵的另外几种，次序按这一局的种子定死：换个休息点、读档再看都一样
+static func others(run: RunState, gland: ItemInstance) -> Array[StringName]:
+	var open := run.items.ids()
+	var pool: Array[StringName] = GLANDS.filter(func(id: StringName) -> bool:
+		var def := run.items.get_def(id)
+		return id != gland.def.id and open.has(id) and def.rarity == gland.def.rarity and ItemValue.of(def) <= ItemValue.of_instance(gland))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:gland_split:%s" % [run.run_seed, gland.def.id])
 	var out: Array[StringName] = []
-	if shop(run) == null or not fits(tier, given):
-		return out
-	var worth := ItemValue.of_instance(given[0]) + ItemValue.of_instance(given[1])
-	var pool: Array[StringName] = []
-	for id in run.items.ids():
-		if is_crop(run.items.get_def(id)) and Nursery.why_not_seed(run.meta, run.items.get_def(id)) == "":
-			pool.append(id)
-	for id in _shuffled(pool, "%d:joint_seeds:%d" % [run.run_seed, shop(run).node.id]):
-		if out.size() < tier and not given.any(func(i: ItemInstance) -> bool: return i.def.id == id) and ItemValue.of(run.items.get_def(id)) <= worth:
-			out.append(id)
+	while not pool.is_empty():
+		out.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
 	return out
 
 
-static func seeds_why(run: RunState, tier: int) -> String:
-	if shop(run) == null:
-		return UiText.t("joint.at_shop")
-	var mine := crops(run)
-	for i in mine.size():
-		for k in range(i + 1, mine.size()):
-			var two: Array[ItemInstance] = [mine[i], mine[k]]
-			if not swaps(run, tier, two).is_empty():
-				return ""
-	return UiText.t("joint.need_crops" if tier < 3 else "joint.need_crops_any")
+## 能换成哪几种
+static func splits(run: RunState, gland: ItemInstance, tier: int) -> Array[StringName]:
+	return others(run, gland).slice(0, 1 if tier < 2 else 2)
 
 
-## 换：交两件，新的一件落在地上（跟别的直接给的东西一样，由界面弹窗说）。没成 = null
-static func swap(run: RunState, tier: int, uids: Array[int], want: StringName) -> ItemInstance:
-	var given: Array[ItemInstance] = []
-	given.assign(crops(run).filter(func(i: ItemInstance) -> bool: return uids.has(i.uid)))
-	if not swaps(run, tier, given).has(want):
-		return null
-	for inst: ItemInstance in given:
-		run.board.remove(inst.uid)
-	var fresh := ItemInstance.create(run.items.get_def(want), 0)
-	run.storage.insert(fresh)
-	run.refresh_encumbrance()
-	return fresh
-#endregion
-
-
-#region 回程配货
-static func is_goods(def: ItemDef) -> bool:
-	return _plain(def) and def.has_tag(&"material") and not def.has_tag(&"ingredient") and not def.has_tag(Nursery.PLANTABLE)
-
-
-## 前面最近的一家没去过的别的店（-1 = 没有）
-static func next_shop(run: RunState) -> int:
+## 最近一个还没去过、野兽身上可能有 [param want] 的普通战斗点（-1 = 没有）
+static func lair(run: RunState, want: StringName) -> int:
 	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
 	var best := -1
-	for id in run.map.node_ids():
+	for id: int in dist:
 		var n := run.map.get_node(id)
-		if n.type == &"shop" and not n.is_visited() and id != run.travel.current_id and dist.has(id) and (best < 0 or int(dist[id]) < int(dist[best])):
+		if n.type != &"battle" or n.is_visited() or id == run.travel.current_id:
+			continue
+		var foe := run.enemies.enemy(StringName(String(n.content.get("enemy", ""))))
+		if foe == null or foe.species != &"beast" or not foe.signature.has(want):
+			continue
+		if best < 0 or int(dist[id]) < int(dist[best]) or (dist[id] == dist[best] and id < best):
 			best = id
 	return best
 
 
-## 能问哪几种；前 [constant STOCKED] 种有货的次序另抽，单子上看不出来
-static func listed(run: RunState, at: int) -> Array[StringName]:
-	var pool: Array[StringName] = []
-	for id in run.items.ids():
-		if is_goods(run.items.get_def(id)):
-			pool.append(id)
-	return _shuffled(pool, "%d:joint_order:%d" % [run.run_seed, at]).slice(0, LISTED)
+static func split_why(run: RunState, tier: int) -> String:
+	if glands(run).is_empty():
+		return UiText.t("joint.need_gland")
+	return "" if glands(run).any(func(g: ItemInstance) -> bool: return not splits(run, g, tier).is_empty()) else UiText.t("joint.no_split")
 
 
-static func in_stock(run: RunState, at: int, id: StringName) -> bool:
-	return _shuffled(listed(run, at), "%d:joint_stock:%d" % [run.run_seed, at]).slice(0, STOCKED).has(id)
-
-
-static func price(run: RunState, id: StringName) -> int:
-	return shop(run).price_of(run.items.get_def(id)) if shop(run) != null else 0
-
-
-static func deposit(p: int) -> int:
-	return ceili(p * DEPOSIT)
-
-
-static func order_why(run: RunState) -> String:
-	if shop(run) == null:
-		return UiText.t("joint.at_shop")
-	return UiText.t("joint.no_next_shop") if next_shop(run) < 0 else ""
+## 换成 [param want]，待在原位
+static func split(run: RunState, tier: int, uid: int, want: StringName) -> String:
+	var gland := run.board.get_item(uid)
+	if not glands(run).has(gland) or not splits(run, gland, tier).has(want):
+		return ""
+	var fresh := ItemInstance.create(run.items.get_def(want))
+	run.board.begin_batch()
+	run.board.remove(uid)
+	var ok := run.board.place(fresh, gland.origin, gland.rotation) or run.board.try_add(fresh, true)
+	if not ok:
+		run.board.place(gland, gland.origin, gland.rotation)
+	run.board.end_batch()
+	if not ok:
+		return ""
+	run.record_source(fresh, String((run.item_sources[str(uid)] as Dictionary)["source"]))     # 还算本局得来的
+	run.refresh_encumbrance()
+	return UiText.t("joint.swapped") % [Names.of(gland.def), Names.of(fresh.def)]
 #endregion

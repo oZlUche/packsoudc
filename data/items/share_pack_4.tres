@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_b88ow"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_tgtgl"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_rky6e"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_n0o3m"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_d8idx"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_fp6vg"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_wtdvl"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_x1rpf"]
+
+[sub_resource type="Resource" id="Resource_84ilm"]
+script = ExtResource("7_wtdvl")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("6_fp6vg")
+id = &"share_pack_4"
+display_name = "分猎包"
+display_names = {
+"en": "Share Pack"
+}
+description = ""
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_84ilm")
+rarity = 4
+value = 0
+weight = 0
+stackable = false
+tags = Array[StringName]([])
+material = "leather"
+keepsake_abilities = Array[StringName]([])
+is_bag = true
+bag_accept_tags = Array[StringName]([])
+bag_mods = Array[ExtResource("2_tgtgl")]([])
+bag_target_tags = Array[StringName]([])
+bag_amount_mult = 1.0
+bag_give_mult = 1.0
+bag_extra_uses = 0
+bag_entrust_uses = 0
+bag_sacrifice = false
+bag_homing = false
+bag_wear_free = false
+bag_wear_save_chance = 0.0
+bag_value_mult = 1.0
+bag_solo = {}
+bag_weight_mult = 1.0
+needs_clear_above = false
+needs_fuel_above = false
+bag_new_place_every = 0
+bag_exhibit = false
+haul = {}
+bag_escape = false
+pack = {}
+set_id = &""
+effects = Array[ExtResource("3_rky6e")]([])
+faith_bonuses = Array[ExtResource("4_n0o3m")]([])
+blessed_of = &""
+dormant_keeps_combat = true
+requires_unlock = &""
+placement_bonuses = Array[ExtResource("5_d8idx")]([])
+weapon_auras = Array[ExtResource("8_x1rpf")]([])
+applies = Array[ExtResource("1_b88ow")]([])
+eat_trait = {}
+eat_steps = 0
+eat_axes = {}
+wild_applies = Array[ExtResource("1_b88ow")]([])
+crystal_family = &""
+primary_stat = &""

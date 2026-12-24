@@ -210,14 +210,14 @@ static func frame_seeds(t: TestCase, root: Window) -> void:
 			_press(panel, "Crop_turnip")
 		t.eq(panel.chosen.size(), 2, "凑满两件")
 		var given: Array[ItemInstance] = []
-		given.assign(JointTrade.crops(run).filter(func(i: ItemInstance) -> bool: return panel.chosen.has(i.uid)))
-		var choices := JointTrade.swaps(run, tier, given)
+		given.assign(JointMarket.crops(run).filter(func(i: ItemInstance) -> bool: return panel.chosen.has(i.uid)))
+		var choices := JointMarket.swaps(run, tier, given)
 		t.eq(choices.size(), tier, "%d 种候选" % tier)
 		var worth := ItemValue.of_instance(given[0]) + ItemValue.of_instance(given[1])
 		for id in choices:
 			var def := run.items.get_def(id)
 			t.check(def.rarity == 0 and def.has_tag(Nursery.PLANTABLE) and id != &"cabbage" and ItemValue.of(def) <= worth, "%s：同档、能种、不是交出去的、不更值钱" % id)
-		t.check(choices == JointTrade.swaps(run, tier, given), "再翻一次还是这几种")
+		t.check(choices == JointMarket.swaps(run, tier, given), "再翻一次还是这几种")
 		_press(panel, "Seed_%s" % choices[-1])
 		t.check(_press(panel, "Swap"), "换")
 		t.check(run.storage.items().any(func(i: ItemInstance) -> bool: return i.def.id == choices[-1]), "落在地上")
@@ -237,10 +237,10 @@ static func frame_order(t: TestCase, root: Window) -> void:
 		var mod: JointModule = got[2]
 		run.wallet.earn(500, &"test")
 		var shop = _shop(game, 2)
-		var listed := JointTrade.listed(run, 3)
-		var yes := listed.filter(func(id: StringName) -> bool: return JointTrade.in_stock(run, 3, id))
-		var no := listed.filter(func(id: StringName) -> bool: return not JointTrade.in_stock(run, 3, id))
-		t.eq([listed.size(), yes.size()], [JointTrade.LISTED, JointTrade.STOCKED], "单子四种，三种有货")
+		var listed := JointMarket.listed(run, 3)
+		var yes := listed.filter(func(id: StringName) -> bool: return JointMarket.in_stock(run, 3, id))
+		var no := listed.filter(func(id: StringName) -> bool: return not JointMarket.in_stock(run, 3, id))
+		t.eq([listed.size(), yes.size()], [JointMarket.LISTED, JointMarket.STOCKED], "单子四种，三种有货")
 		shop.use_joint()
 		var panel: JointPanel = shop.joint_panel()
 		t.check(_press(panel, "Goods_%s" % no[0]) and _press(panel, "Goods_%s" % yes[0]), "挑")
@@ -262,7 +262,7 @@ static func frame_order(t: TestCase, root: Window) -> void:
 		t.check(mod.tags().get(3, "").contains(mod.item_name(yes[0])), "地图上写着那家店有什么")
 		shop = _shop(game, 3)
 		var s := run.events.current_shop
-		var mine := s.board.items().filter(func(i: ItemInstance) -> bool: return i.state.has(JointTrade.ORDER_KEY))
+		var mine := s.board.items().filter(func(i: ItemInstance) -> bool: return i.state.has(JointMarket.ORDER_KEY))
 		t.eq(mine.size(), 1, "真的在货架上")
 		var it: ItemInstance = mine[0]
 		t.eq([it.def.id, s.tag_price(it)], [yes[0], due], "就是问的那件，补的是余额")
@@ -278,7 +278,7 @@ static func frame_order(t: TestCase, root: Window) -> void:
 		t.check(shop.take(it.uid), "拿")
 		t.check(shop.deal(), "成交")
 		t.eq(before - run.wallet.balance, due, "付的是余额")
-		t.check(run.holder_of(it.uid) != null and not it.state.has(JointTrade.ORDER_KEY), "归你，记号摘掉")
+		t.check(run.holder_of(it.uid) != null and not it.state.has(JointMarket.ORDER_KEY), "归你，记号摘掉")
 		_done(game)
 
 
@@ -290,7 +290,7 @@ static func frame_order_lost(t: TestCase, root: Window) -> void:
 	var mod: JointModule = got[2]
 	run.wallet.earn(100, &"test")
 	_shop(game, 2)
-	var yes := JointTrade.listed(run, 3).filter(func(id: StringName) -> bool: return JointTrade.in_stock(run, 3, id))
+	var yes := JointMarket.listed(run, 3).filter(func(id: StringName) -> bool: return JointMarket.in_stock(run, 3, id))
 	t.check(mod.ask([yes[0], yes[1]] as Array[StringName]) and mod.lock(yes[0]), "问两种，锁一件")
 	t.check(not mod.lock(yes[1]), "只能锁一件")
 	var left := run.wallet.balance
@@ -299,7 +299,7 @@ static func frame_order_lost(t: TestCase, root: Window) -> void:
 	t.check(not mod.can_lock() and not mod.alive(), "离店")
 	t.eq(run.wallet.balance, left, "定金不退")
 	run.travel.current_id = 3
-	t.eq(JointTrade.order_why(run), UiText.t("joint.at_shop"), "只在店里用")
+	t.eq(JointMarket.order_why(run), UiText.t("joint.at_shop"), "只在店里用")
 	_done(game)
 
 

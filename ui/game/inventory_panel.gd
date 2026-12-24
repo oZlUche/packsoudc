@@ -309,7 +309,7 @@ func _build() -> void:
 	board_view.item_double_clicked.connect(quick_move)
 	var field := FieldBagModule.of(_run)
 	var packs := PackBagModule.of(_run)
-	if (field != null or packs != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
+	if (field != null or packs != null or TradeKitModule.of(_run) != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
 		board_view.bag_marks = _bag_marks
 		board_view.bag_mark_pressed.connect(tip.pin_actions)
 	if _run != null and _run.character_id == GardenerForage.CHARACTER:     # GARDENER-04
@@ -582,7 +582,7 @@ func board_actions(uid: int) -> Array:
 ## 有事可办的包（BAG-FIELD-01、BAG-PACK-02）：右上角亮记号
 func _bag_marks() -> Array:
 	var out: Array = []
-	for m in [FieldBagModule.of(_run), PackBagModule.of(_run)]:
+	for m in [FieldBagModule.of(_run), PackBagModule.of(_run), TradeKitModule.of(_run)]:
 		if m != null:
 			out.append_array(m.ready_uids())
 	return out
@@ -595,6 +595,8 @@ func field_actions(inst: ItemInstance) -> Array:
 		return out
 	var packs := PackBagModule.of(_run)
 	var owner_: RunModule = FieldBagModule.of(_run)
+	if TradeKits.kind_of(inst.def) != "":
+		return trade_actions(inst)
 	if FoldedGoods.held(inst) and packs != null and not packs.paused:
 		var act := ItemActions.make(&"unfold", UiText.t("pack.unfold"), func():
 			packs.unfold(inst)
@@ -613,6 +615,22 @@ func field_actions(inst: ItemInstance) -> Array:
 			board_view.queue_redraw()))
 	if out.is_empty():
 		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), owner_.tip_line(inst)))
+	return out
+
+
+## KIT-03：接穗剪、育苗匣 —— 先列换成什么，挑了再确认；办不了一颗灰的，写差什么。分猎包在战利品屏上用，这里只说摆没摆对
+func trade_actions(inst: ItemInstance) -> Array:
+	var out: Array = []
+	var trade := TradeKitModule.of(_run)
+	if trade == null or trade.paused or not _run.board.has_item(inst.uid) or TradeKits.kind_of(inst.def) == TradeKits.HUNT:
+		return out
+	for c: Dictionary in trade.choices(inst):
+		var act := ItemActions.make(StringName("trade_%d" % out.size()), String(c["label"]), func():
+			(c["run"] as Callable).call()
+			board_view.queue_redraw())
+		out.append(ItemActions.disable(act, String(c["why"])) if String(c.get("why", "")) != "" else act)
+	if out.is_empty():
+		out.append(ItemActions.disable(ItemActions.make(&"trade", UiText.t("field.act"), Callable()), trade.tip_line(inst)))
 	return out
 
 
@@ -723,6 +741,16 @@ func eat(inst: ItemInstance) -> bool:
 
 ## 458：吃下一件食物，提示加了什么、持续几步
 func eat_food(inst: ItemInstance) -> bool:
+	var fm := FoodModule.of(_run)
+	var old := fm.dish() if fm != null and FoodModule.can_eat(_run, inst) else {}
+	if old.is_empty():
+		return _eat_now(inst)
+	NoticeModal.open(self, UiText.t("dish.swap_title"), UiText.t("dish.swap_body") % [Names.of(fm.def_of(old)), int(old["left"])], [     # DISH-01：换掉之前问一声
+		[UiText.t("dish.swap_no"), Callable()], [UiText.t("dish.swap_yes"), _eat_now.bind(inst), true]])
+	return false
+
+
+func _eat_now(inst: ItemInstance) -> bool:
 	var fm := FoodModule.of(_run)
 	var food_name := Names.of(inst.def)
 	var got := fm.eat(inst) if fm != null else {}
@@ -1143,6 +1171,8 @@ func _patch_select(bag: ItemInstance) -> void:
 	_patch_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if bag == null:
 		for box: ItemInstance in _run.board.bags():
+			if RackRental.is_rack(box):
+				continue     # RACK-01：租来的背架不打补丁
 			for offset in box.cells():
 				_patch_cell(box.origin + offset, "◇", _patch_select.bind(box))
 		return
