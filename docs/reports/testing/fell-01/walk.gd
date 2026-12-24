@@ -31,7 +31,7 @@ func begin(game, id: StringName, s: int = 7) -> RunState:
 	var run := flow.begin(c, null, s, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(s, &"").entry_ids[0])
 	await process_frame
 	var map = game.base()
-	map._drop_level_pick() if map.has_method("_drop_level_pick") else null
+	map._drop_level_pick()
 	while LevelModule.of(run).pending() > 0:
 		LevelModule.of(run).pick(0)     # 开局那次先选掉
 	await process_frame
@@ -74,7 +74,7 @@ func go() -> void:
 	await shot("3-remember")
 	flow.resume()
 	await shot("4-back-on-map")
-	flow.meta.fell["sunken_mine"] = {"why": "time_out", "char": "collector", "depth": 0.6}
+	flow.meta.fell["sunken_mine"] = {"why": "time_out", "char": "collector", "depth": 60}
 	run = await begin(game, &"sunken_mine")
 	look(game, run)
 	await shot("5-mine-map")
@@ -89,7 +89,7 @@ func go() -> void:
 	LevelModule.of(run).gain(60, &"test")
 	game.base().show_level_pick()
 	await shot("8-one-more-card")
-	flow.meta.fell["thunder_ridge"] = {"why": "boss_lost", "char": "marcus", "depth": 0.5, "fight": {"enemy": "warden", "type": "core", "sec": 38, "how": "time"}}
+	flow.meta.fell["thunder_ridge"] = {"why": "boss_lost", "char": "marcus", "depth": 50, "fight": {"enemy": "warden", "type": "core", "sec": 38, "how": "time"}}
 	run = await begin(game, &"thunder_ridge")
 	look(game, run)
 	await shot("9-ridge-map")

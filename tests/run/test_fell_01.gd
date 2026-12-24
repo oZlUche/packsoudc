@@ -66,7 +66,7 @@ static func run_no_fall(t: TestCase) -> void:
 		var f := _flow()
 		var plain := _begin(f, at).map.to_dict()
 		t.check(not JSON.stringify(plain).contains(FellMark.KEY + "\""), "%s：一个字也不多" % at)
-		f.meta.fell[String(at)] = {"why": "time_out", "char": "marcus", "depth": 0.5}
+		f.meta.fell[String(at)] = {"why": "time_out", "char": "marcus", "depth": 50}
 		var run := _begin(f, at)
 		var spots := _marked(run)
 		t.eq(spots.size(), 1, "%s：正好一处" % at)
@@ -88,7 +88,7 @@ static func run_fight(t: TestCase) -> void:
 		var f := _flow()
 		var run := _begin(f)
 		var got: Array = []
-		run.events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool) -> void: got.append([r, won]))
+		run.events.battle_finished.connect(func(_n: MapNode, res: BattleResult, won: bool) -> void: got.append([res, won]))
 		_lose(run, type, 2)
 		t.check(got.size() == 1 and not got[0][1] and run.is_over(), "%s：输了，这一局结束" % type)
 		if not run.is_over():
@@ -113,11 +113,12 @@ static func run_fight(t: TestCase) -> void:
 			t.eq(String(fight.get("by", "")), String(foe.item_of(hit.get_int(&"uid")).def_id), "用什么")
 		if not used:
 			t.eq(int(fight.get("left", 0)), 2, "还剩两份药")
-		t.eq(float(row["depth"]), depth, "多深")
+		t.eq(int(row["depth"]), roundi(depth * 100.0), "多深")
 		var line := FellMark.line(row, f.enemies, f.items)
 		t.check(line.contains(Names.of(f.enemies.enemy(StringName(fight["enemy"])))) and line.contains(str(fight["sec"])), line)
 		var back := MetaState.from_dict(JSON.parse_string(JSON.stringify(f.meta.to_dict())), f.items)
 		t.eq(FellMark.line(back.fell[String(CH)], f.enemies, f.items), line, "局外档存读：同一句")
+		t.eq(JSON.stringify(back.fell), JSON.stringify(f.meta.fell), "逐字节相同")
 		var next := _begin(f, CH, 8)
 		var node := _stand(next)
 		var ctx := TextTemplate.context_for(next, node)
@@ -169,7 +170,7 @@ static func run_options(t: TestCase) -> void:
 	var f := _flow()
 	var probe := _begin(f)
 	var foe := String(A1._node(probe, &"battle").content["enemy"])
-	f.meta.fell[String(CH)] = {"why": "boss_lost", "char": "gambler", "depth": 0.4, "fight": {"enemy": foe, "type": "battle", "sec": 14, "how": "hit"}}
+	f.meta.fell[String(CH)] = {"why": "boss_lost", "char": "gambler", "depth": 40, "fight": {"enemy": foe, "type": "battle", "sec": 14, "how": "hit"}}
 	var keep: Dictionary = f.meta.fell.duplicate(true)
 	var run := _begin(f)
 	var node := _stand(run)

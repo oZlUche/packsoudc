@@ -96,7 +96,7 @@ static func after_run(meta: MetaState, run: RunState, result: RunResult) -> void
 		return
 	var row := {"why": String(run.end_reason), "char": String(run.character_id)}
 	if run.map != null and run.travel != null and run.map.has_node(run.travel.current_id):
-		row["depth"] = float(EnemyPlacer.depths_of(run.map)[run.travel.current_id])
+		row["depth"] = roundi(float(EnemyPlacer.depths_of(run.map)[run.travel.current_id]) * 100.0)     # 存整数：读回来逐字节不变
 	var lost: Dictionary = run.gallery.get("lost", {})
 	if not lost.is_empty() and (FIGHT_ENDS.has(run.end_reason) or run.end_reason == &"vitality_depleted" and bool(lost.get("paid", false))):
 		row["fight"] = lost.duplicate()
@@ -142,7 +142,7 @@ static func place(run: RunState, meta: MetaState) -> int:
 	if row.is_empty():
 		return -1
 	var depths := EnemyPlacer.depths_of(run.map)
-	var want := float(row.get("depth", 0.5))
+	var want := float(row.get("depth", 50)) / 100.0
 	var reach := MapGenerator.reachable_from(run.map, [run.travel.current_id] as Array[int]) if run.map.has_node(run.travel.current_id) \
 		else MapGenerator.reachable_from(run.map, run.map.entry_ids)
 	var best := INF
