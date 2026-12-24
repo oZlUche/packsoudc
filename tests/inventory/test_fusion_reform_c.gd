@@ -176,6 +176,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["toll_ruler", "brazier_hook"])
 	# MAP06-E 缠根林海：三种材料、修枝刀、活根环
 	out.append_array(["root_knot", "wild_honey", "heartwood", "pruning_knife", "living_band"])
+	# EXTRACT-01：信号烟只在商店另掷一次、铁匠铺打
+	out.append("signal_smoke")
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
