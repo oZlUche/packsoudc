@@ -1,0 +1,31 @@
+{
+  "id": "well_bag_master",
+  "display_name": "精工井口袋",
+  "display_names": {
+    "en": "Master Well-Mouth Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111111",
+    "111111",
+    "111111",
+    "111111"
+  ],
+  "rarity": 4,
+  "value": 4000,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "well",
+    "hole": [
+      2,
+      1,
+      2,
+      2
+    ],
+    "sides": 3
+  }
+}

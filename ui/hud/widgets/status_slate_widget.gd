@@ -104,6 +104,8 @@ func watch() -> Array[Signal]:
 	var joint := JointModule.of(run)     # JOINT-02
 	if joint != null:
 		out.append(joint.updated)
+	if run != null:
+		out.append(run.later_changed)     # LATER-01
 	return out
 
 
@@ -116,6 +118,9 @@ func status_rows() -> Array[Dictionary]:
 	var bet := GamblerPanel.hand_line(run)     # 赌徒：桌上押着的这一手
 	if bet != "":
 		out.append({"name": UiText.t("bet.on_table"), "side": bet, "def": null})
+	var later := LaterEvents.row(run)     # LATER-01：答应了什么
+	if not later.is_empty():
+		out.append(later)
 	var spec := SpecialtyModule.of(run)     # FACTION-01：指过的路、封存的口粮
 	if spec != null:
 		for h in spec.hints:

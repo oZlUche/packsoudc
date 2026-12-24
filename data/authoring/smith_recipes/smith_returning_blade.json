@@ -1,0 +1,10 @@
+{
+  "id": "smith_returning_blade",
+  "output": "returning_blade",
+  "inputs": {
+    "hardwood_plank": 2,
+    "rope_coil": 1
+  },
+  "funds": 60,
+  "group": "blade"
+}

@@ -28,7 +28,8 @@ static func add(board: GridInventory, ids: Array[StringName], items: ItemDatabas
 	for id in ids:
 		var def := items.get_def(id) if items != null else null
 		if def != null:
-			pending.append(ItemInstance.create(def, 0))
+			for _n in maxi(1, def.bundle):     # THROW-01：三件一组
+				pending.append(ItemInstance.create(def, 0))
 	while true:
 		var left: Array[ItemInstance] = []
 		current.begin_batch()

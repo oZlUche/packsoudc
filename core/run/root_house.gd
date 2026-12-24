@@ -25,7 +25,7 @@ const REASON := &"root_house"
 #region 开洞
 ## 拔完一片之后问一次，[param old] = 这一片有几格老根。返回 open 露出洞口 / hint 只给一句提示 / 空
 static func pulled(run: RunState, old: int) -> StringName:
-	if run == null or run.is_over() or not run.root_house.is_empty() or old < HINT_OLD:
+	if run == null or run.is_over() or not run.root_house.is_empty() or old < HINT_OLD or not Pace.on(run, "hidden_places"):
 		return &""
 	var n := run.current_node()
 	if old < OPEN_OLD or n == null or n.type == &"core" or NodeEvents.effective_type(n) == &"extract":

@@ -253,6 +253,52 @@
     {
       "bag": "seedling_case_4",
       "weight": 0.165
+    },
+    {
+      "bag": "checker_bag"
+    },
+    {
+      "bag": "checker_bag_fine",
+      "weight": 0.4
+    },
+    {
+      "bag": "checker_bag_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "well_bag"
+    },
+    {
+      "bag": "well_bag_wide",
+      "weight": 0.4
+    },
+    {
+      "bag": "well_bag_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "tide_line_bag",
+      "weight": 0.4
+    },
+    {
+      "bag": "tide_line_bag_wide",
+      "weight": 0.15
+    },
+    {
+      "bag": "tide_line_bag_master",
+      "weight": 0.1
+    },
+    {
+      "bag": "nesting_bag",
+      "weight": 0.4
+    },
+    {
+      "bag": "nesting_bag_wide",
+      "weight": 0.15
+    },
+    {
+      "bag": "nesting_bag_master",
+      "weight": 0.1
     }
   ]
 }

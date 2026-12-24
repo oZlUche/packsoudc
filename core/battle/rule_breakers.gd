@@ -11,6 +11,8 @@
 ## - 反面镜：每 4 秒一次，对手给你的下一个减益改由对手得到（[method turn]）
 ## - 借命灯：每场一次，生命归零后再打 5 秒（[method borrow]）
 ##
+## HULK-BOSS-03 泡过水的谱子：武器自己到点、耐力不够，耗耐改成一半照样出手，伤害也减半（[method thins]）；断弦、竭力付得起时先走它们
+##
 ## 摆法在编译那一刻读成 [member CombatantSpec.breakers]，战斗里不回看背包
 class_name RuleBreakers
 extends RefCounted
@@ -23,7 +25,8 @@ const BLANK := &"blank_tag"
 const CLASP := &"late_clasp"
 const TURNED := &"turned_mirror"
 const FLAME := &"borrowed_flame"
-const IDS: Array[StringName] = [STRING, MIRROR, RING, SCALE, BLANK, CLASP, TURNED, FLAME]
+const NOTE := &"drowned_note"
+const IDS: Array[StringName] = [STRING, MIRROR, RING, SCALE, BLANK, CLASP, TURNED, FLAME, NOTE]
 
 ## [member CombatantSpec.breakers] 的键
 const SNAPPED := "snapped"     # {武器 uid: true}
@@ -33,6 +36,10 @@ const CLASPED := "clasped"     # {武器 uid: true}
 const TURN := "turn_at"        # 反面镜下一次就绪的时刻
 const BORROW := "borrow"       # 借命灯这一场还没用
 
+const NOTED := "noted"         # 带着泡过水的谱子
+
+## 泡过水的谱子：耗耐和伤害各剩百分之几
+const THIN_PCT := 50
 const TURN_EVERY := 4 * StatMath.ONE
 const BORROW_FOR := 5 * StatMath.ONE
 
@@ -227,6 +234,8 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 			spec.breakers[pair[1]] = on
 	if active(board, TURNED) != null:
 		spec.breakers[TURN] = 0
+	if active(board, NOTE) != null:
+		spec.breakers[NOTED] = true
 	if active(board, FLAME) != null:
 		spec.breakers[BORROW] = true
 	var center := center_uid(board)
@@ -269,6 +278,19 @@ static func blood_enough(ctx: RuleContext, gap: int) -> bool:
 
 static func note_blood(ctx: RuleContext, gap: int) -> void:
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": String(STRING), "uid": ctx.source_uid(), "fp": gap})
+
+
+## 泡过水的谱子：武器自己到点的这一下付不起耐力，减半就付得起吗；付得起就把这一下改成减半的，返回真
+static func thins(ctx: RuleContext, costs: Array, short: Cost) -> bool:
+	if not ctx.owner.breakers.has(NOTED) or ctx.kind != RuleEngine.KIND_AUTO or ctx.runtime.buff != null \
+			or not (short is ResourceCost and (short as ResourceCost).resource_key == BattleStats.RES_STAMINA) or not ctx.owner.tags_of(ctx.source_uid()).has(&"weapon"):
+		return false
+	ctx.thin = true
+	if RuleEngine.unpaid(costs, ctx) != null:
+		ctx.thin = false
+		return false
+	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": String(NOTE), "uid": ctx.source_uid()})
+	return true
 
 
 ## 空心环：环心那件开战、到点、受触发的那一下要再结算一次吗
@@ -343,6 +365,8 @@ static func message(e: BattleEvent, item: String) -> String:
 			return UiText.t("log.snapped_string") % [item, maxi(1, roundi(StatMath.to_float(e.get_int(&"fp"))))]
 		RING:
 			return UiText.t("log.hollow_ring") % item
+		NOTE:
+			return UiText.t("log.drowned_note") % item
 		SCALE:
 			return UiText.t("log.false_scale") % e.get_int(&"percent")
 		CLASP:
