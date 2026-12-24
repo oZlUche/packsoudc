@@ -40,6 +40,8 @@ var search_kind: String = ""
 ## TECH-TREE-02：先看两份再搜，看完回到哪个事件（[LookTwoStep] 写）
 var look_two: StringName = &""
 var open_shop: bool = false
+## NIGHT-01 夜市：逛第几个摊子（-1 = 不逛；[OpenStall] 写）
+var open_stall: int = -1
 var start_battle: bool = false
 var next_event: StringName = &""
 ## 猎手（071）：迎战 / 逃跑
@@ -53,6 +55,8 @@ var flee_encounter: bool = false
 var revisit: bool = false
 ## 8-3：这个点照它的类型照常发生（休息就回体力、商店就开店……）
 var proceed: bool = false
+## FELL-01：前面那一段说完了，这个点当作刚走上来，从头照常
+var start_over: bool = false
 ## 093：打开神坛
 var open_altar: bool = false
 ## 194：打开铸炉
@@ -63,6 +67,8 @@ var open_safe: bool = false
 var extract: bool = false
 ## 281：寂灭的献祭说完了 —— 当场结算回基地
 var jimie_ascend: bool = false
+## MAP07-F：开的这一场打赢另给一件，至少这个稀有度（-1 = 没有）
+var battle_prize: int = -1
 ## 8-3：这个点从此算这种类型（空 = 不改）
 var new_type: StringName = &""
 ## 8-3：传送到哪个点（-1 = 不传）、花几点

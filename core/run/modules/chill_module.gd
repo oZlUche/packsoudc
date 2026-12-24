@@ -174,12 +174,13 @@ func _on_walking(intent: MoveIntent) -> void:
 ## DISH-01 摆渡鳗：还有几步寒意不涨
 func _calm() -> int:
 	var food := FoodModule.of(_run)
-	return food.road_left(DishRoad.CHILL) if food != null else 0
+	return (food.road_left(DishRoad.CHILL) if food != null else 0) + MendedPlaces.calm_left(_run)     # TRACE-01：灯塔亮着的头几步
 
 
 func _use_calm(n: int) -> void:
+	n = MendedPlaces.use_calm(_run, n)
 	var food := FoodModule.of(_run)
-	if food != null:
+	if food != null and n > 0:
 		food.use_road(DishRoad.CHILL, n)
 
 

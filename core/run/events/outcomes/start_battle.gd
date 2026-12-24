@@ -2,10 +2,14 @@
 class_name StartBattle
 extends EventOutcome
 
+## MAP07-F：打赢后，战利品里另加一件搜索物，至少这个稀有度（-1 = 不加）；打输没有
+@export var prize_rarity: int = -1
+
 
 func apply(ctx: EventContext) -> void:
 	ctx.start_battle = true
+	ctx.battle_prize = maxi(ctx.battle_prize, prize_rarity)
 
 
 func describe() -> String:
-	return "开战"
+	return "开战" + ("，打赢另给一件（稀有度 ≥ %d）" % prize_rarity if prize_rarity >= 0 else "")

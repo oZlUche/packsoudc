@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_qki3p"]
+
+[resource]
+script = ExtResource("1_qki3p")
+id = &"mended_all"
+display_name = "都修好了"
+display_names = {
+"en": "All Mended"
+}
+description = "把主图上坏掉的 {amount} 处都修好。"
+descriptions = {
+"en": "Mend all {amount} broken places on the main maps."
+}
+order = 32
+kind = &"mended"
+amount = 6

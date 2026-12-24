@@ -140,6 +140,35 @@ static func loose_candidates(rules: MarketRules, items: ItemDatabase) -> Array[S
 static func restock(meta: MetaState, rules: MarketRules, items: ItemDatabase, pool: BagPool = null) -> void:
 	if meta == null:
 		return
+	var extra := meta.market_stock.filter(Regulars.is_extra)
+	meta.market_stock = meta.market_stock.filter(func(e: Dictionary) -> bool: return not Regulars.is_extra(e))
+	_restock_base(meta, rules, items, pool)
+	if _add_extra(meta, rules, items, extra):
+		meta.changed.emit()
+
+
+## NPC-01：店主那三段办完后，原来的几格上完货再多摆一件（自己的随机数，别的格逐种子不变）；锁着的照留
+static func _add_extra(meta: MetaState, rules: MarketRules, items: ItemDatabase, old: Array) -> bool:
+	if not Regulars.has_perk(meta, NpcDef.SHOPKEEPER) or rules == null or items == null or level(meta) <= 0:
+		return false
+	if not old.is_empty() and bool(old[0].get("locked", false)) and not bool(old[0].get("sold", false)):
+		meta.market_stock.append(old[0])
+		return true
+	var kind := Regulars.extra_kind(meta)
+	var cands: Array[StringName] = []
+	for id in loose_candidates(rules, items):
+		if (kind == &"" or items.get_def(id).has_tag(kind)) and not meta.market_stock.any(func(e: Dictionary) -> bool: return e["id"] == String(id)):
+			cands.append(id)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("market_extra:%d" % meta.market_seed)
+	var id := _draw(cands, rules, items, rng)
+	if id == &"":
+		return false
+	meta.market_stock.append({"id": String(id), "sold": false, "locked": false, "regular": true})
+	return true
+
+
+static func _restock_base(meta: MetaState, rules: MarketRules, items: ItemDatabase, pool: BagPool) -> void:
 	var old := meta.market_stock
 	meta.market_stock = []
 	var lv := level(meta)

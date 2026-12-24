@@ -117,6 +117,7 @@ func sync(run: RunState, session: ShopSession) -> Dictionary:
 			cash.erase(uid)
 			_spots.erase(uid)
 			out["redeemed"].append(inst)
+			run.tally[String(Feats.PAWN_BACK)] = 1     # ACH-02
 			out["paid"] += price
 			continue
 		out["why"] = short_text(run, uid)

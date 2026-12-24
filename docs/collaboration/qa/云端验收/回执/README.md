@@ -70,3 +70,5 @@
 - [Desktop-MARCUS-03-6c561bf2d](Desktop-MARCUS-03-6c561bf2d.md) · 授勋五牌与同名换件
 - [Desktop-GAMBLER-04-fa847db10](Desktop-GAMBLER-04-fa847db10.md) · 赌徒八牌与千手收益
 - [Desktop-GARDENER-02-bfc042108](Desktop-GARDENER-02-bfc042108.md) · 园丁七牌与随行苗圃
+- [Desktop-MERCHANT-02-a3e967f41](Desktop-MERCHANT-02-a3e967f41.md) · 行商八牌与拆包反序交付
+- [Desktop-SCAV-MOVE-01-53ecc3bbb](Desktop-SCAV-MOVE-01-53ecc3bbb.md) · 拾荒者

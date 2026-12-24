@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_5shp2"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_dv5s1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_tlrgt"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="4_cshk1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_fxnw1"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_c2lsl"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/start_battle.gd" id="7_qn31o"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_jekbw"]
+
+[sub_resource type="Resource" id="Resource_tkg86"]
+script = ExtResource("3_tlrgt")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_5vq2l"]
+script = ExtResource("4_cshk1")
+amount = 45
+
+[sub_resource type="Resource" id="Resource_0voa6"]
+script = ExtResource("5_fxnw1")
+text = "抽屉弹开了，里面是船员的工钱。"
+texts = {
+"en": "A drawer springs open. Inside are the crew's wages."
+}
+
+[sub_resource type="Resource" id="Resource_i7ek0"]
+script = ExtResource("1_5shp2")
+label = "写上「已到港」（倒计时 −{pass_time_actions}，+{change_money_amount}）"
+labels = {
+"en": "Write \"Arrived in port\" (Countdown −{pass_time_actions}, +{change_money_amount})"
+}
+outcomes = Array[ExtResource("2_dv5s1")]([SubResource("Resource_tkg86"), SubResource("Resource_5vq2l"), SubResource("Resource_0voa6")])
+
+[sub_resource type="Resource" id="Resource_qqam8"]
+script = ExtResource("7_qn31o")
+prize_rarity = 2
+
+[sub_resource type="Resource" id="Resource_w2p3k"]
+script = ExtResource("5_fxnw1")
+text = "笔停了。有人从甲板上走过来。"
+texts = {
+"en": "The pen stops. Someone is coming along the deck."
+}
+
+[sub_resource type="Resource" id="Resource_a3ay2"]
+script = ExtResource("1_5shp2")
+label = "撕走海图（打一场，赢了多得一件稀有以上）"
+labels = {
+"en": "Take the chart (fight; win an extra Rare+ item)"
+}
+outcomes = Array[ExtResource("2_dv5s1")]([SubResource("Resource_qqam8"), SubResource("Resource_w2p3k")])
+
+[sub_resource type="Resource" id="Resource_ushiy"]
+script = ExtResource("1_5shp2")
+label = "合上"
+labels = {
+"en": "Close it"
+}
+
+[resource]
+script = ExtResource("8_jekbw")
+id = &"event_hulk_log"
+title = "还在写的航海日志"
+titles = {
+"en": "The Log Still Being Kept"
+}
+text = "「第四千零六日，风平浪静，照原航线前进。」墨水没干。窗外是沙滩。"
+texts = {
+"en": "\"Day four thousand and six. Fair weather, holding course.\" The ink is wet. Outside the window is a beach."
+}
+options = Array[ExtResource("1_5shp2")]([SubResource("Resource_i7ek0"), SubResource("Resource_a3ay2"), SubResource("Resource_ushiy")])

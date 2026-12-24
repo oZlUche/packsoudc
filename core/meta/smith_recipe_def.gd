@@ -94,6 +94,21 @@ static func slot_fits(slot: Dictionary, def: ItemDef) -> bool:
 	return def.tags.has(&"material") and def.material == material
 
 
+## NIGHT-01：[param def] 自己写着能当哪一类材料用（[member ItemDef.stands_for]），[param wanted] 正是那一类的一种，就不看稀有度、材质，都能顶
+static func stands_in(wanted: ItemDef, def: ItemDef) -> bool:
+	return wanted != null and def != null and def.stands_for != &"" and wanted.id != def.id and wanted.tags.has(&"material") \
+		and wanted.tags.has(def.stands_for) and not wanted.is_unique()
+
+
+## 同上，材料格：这一格收的材质是不是那一类
+static func stands_in_slot(slot: Dictionary, def: ItemDef) -> bool:
+	return def != null and STAND_INS.get(def.stands_for, []).has(String(slot.get("material", "")))
+
+
+## 能当的那一类 → 材料格收的是哪几种材质
+const STAND_INS := {&"plant": ["wood", "herb"]}
+
+
 ## 279 第二批：魔晶石那一格的键前缀（后面跟元素家族）
 const CRYSTAL_PREFIX := "crystal:"
 

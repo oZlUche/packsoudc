@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_l7vx8"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_jmdhq"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_i5muu"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_oaqsy"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="5_34vqa"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="6_osfjv"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_hcd3f"]
+[ext_resource type="Script" path="res://core/battle/effects/ring_instrument.gd" id="8_81h4t"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_tc7y0"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_jngvs"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_s0u6c"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_shhv2"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_c7lpj"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_pwfp1"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_vyilf"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_7njq8"]
+
+[sub_resource type="Resource" id="Resource_rto3c"]
+script = ExtResource("3_i5muu")
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(2, 1), Vector2i(-1, 2), Vector2i(2, 2), Vector2i(0, 3), Vector2i(1, 3)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_link = true
+
+[sub_resource type="Resource" id="Resource_dinr4"]
+script = ExtResource("5_34vqa")
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_64biy"]
+script = ExtResource("8_81h4t")
+hurry = 50
+
+[sub_resource type="Resource" id="Resource_fcpq5"]
+script = ExtResource("9_tc7y0")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_mwql1"]
+script = ExtResource("2_jmdhq")
+trigger = SubResource("Resource_fcpq5")
+cadence = SubResource("Resource_dinr4")
+effects = Array[ExtResource("7_hcd3f")]([SubResource("Resource_64biy")])
+
+[sub_resource type="Resource" id="Resource_so3rf"]
+script = ExtResource("10_jngvs")
+rules = Array[ExtResource("2_jmdhq")]([SubResource("Resource_mwql1")])
+
+[sub_resource type="Resource" id="Resource_j0f5r"]
+script = ExtResource("15_vyilf")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
+
+[resource]
+script = ExtResource("14_pwfp1")
+id = &"horn_lute"
+display_name = "角琴"
+display_names = {
+"en": "Horn Lute"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_j0f5r")
+rarity = 3
+weight = 5
+tags = Array[StringName]([&"trinket", &"instrument"])
+material = "wood"
+combat = SubResource("Resource_so3rf")
+adjacency = SubResource("Resource_rto3c")

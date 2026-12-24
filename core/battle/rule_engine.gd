@@ -187,7 +187,15 @@ static func _settle(
 		_echo(ctx, owner, rc, rule.effects)
 	if tracked:
 		owner.role.launched(rc)
+	_again(ctx, owner, rt, rc)
 	return true
+
+
+## GLOVE-01 左手的手套：掷中了，同一件不耗耐再出一次
+static func _again(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext) -> void:
+	var more := Gloves.again(rc)
+	if more != null:
+		_settle(ctx, owner, rt, more, null)
 
 
 ## P04-4：发出手事件，带上发动类型、父事件、根事件，记进 [member BattleContext.event_meta]。自主那一下自己就是根
@@ -207,6 +215,7 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 	rc.fire_seq = seq
 	WeaponHabits.on_fired(ctx, owner, rt)     # WEAPON-01 拦路长枪
 	WeaponHabits.on_strike(ctx, owner, rt)
+	Gloves.on_fired(owner, rc)     # GLOVE-01 铁手套
 	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
 		rc.opponent().mirror.register(rc)
 
@@ -394,6 +403,7 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	_apply_effects(ctx, rc, rt.rule.effects)
 	if tracked:
 		owner.role.after_effects(rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
+	_again(ctx, owner, rt, rc)
 	return true
 
 

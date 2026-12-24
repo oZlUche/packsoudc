@@ -231,7 +231,7 @@ static func run_unlock(t: TestCase) -> void:
 				f.resume()
 				break
 		t.check(f.meta.core_clears.has(MINE), "记下矿井首胜")
-		t.eq(f.meta.pending_maps, [FORD], "提示新地图一次")
+		t.eq(f.meta.pending_maps, [FORD, &"moving_day"], "提示新地图一次（AREA-02：连同小型区域）")
 		t.check(_ids(f).has(FORD), "矿井首胜后能选渡口")
 		r.dispose()
 	var old := _fresh(c)

@@ -124,7 +124,7 @@ static func run_text(t: TestCase) -> void:
 					t.check(line != "" and not line.contains("{"), "%s[%d] %s" % [eid, i + 1, line])
 		for ch in f.chapters:
 			var c: ChapterDef = ch
-			if c.node_rules != &"standard":
+			if c.node_rules != &"standard" or c.side_area != null:     # AREA-01：小型区域没有事件点
 				continue
 			var rules := (ContentPaths.load_asset("node_rules", "standard") as NodeRules).with_chapter_events(c.chapter_events)
 			t.eq((rules.events_by_type["event"] as Dictionary).has(String(eid)), (WHERE[eid] as Array).has(String(c.id)), "%s 在不在 %s" % [eid, c.id])

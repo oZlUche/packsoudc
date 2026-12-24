@@ -134,6 +134,14 @@ const SHARED := &"shared"
 ## MAP07-A：船身怎么歪；没写 = 这一章的地不会歪
 @export var hull_rule: HullRule = null
 
+@export_group("小型区域（AREA-01）")
+## 这一章是小型区域：入口条件、隔几趟再开、推不推进主图。空 = 主图或教程
+@export var side_area: SideAreaDef = null
+## 没有人的集市的数。空 = 没有摊子
+@export var lantern_rule: LanternRule = null
+## 帮人搬家的数。空 = 没有板车（AREA-02）
+@export var moving_rule: MovingRule = null
+
 @export_group("全局倒计时与保险箱（092，作者定）")
 ## 全局倒计时：这一局一共能花多少行动点（每走一步 -1，边的 action_cost 大于 1 就多扣）；归零 = 行动失败（战败结算，只有保险箱里的带得出）。0 = 这一章没有倒计时。
 ## 倒计时和地图规模正相关：环形配置的每个规模（`scales[].step_limit`）写了就用它的，这里是兜底

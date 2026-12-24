@@ -41,6 +41,7 @@
 |---|---|---|
 | `event_beside_spawn` | 出生点旁边就是事件点 | hour_events、events_303、ruins_events |
 | `ridge_three_foes` | 三种山径敌人各一个 | map03_ridge_enemies |
+| `ridge_one_way` | 同一张山径，路全是单向往上的（绳梯用） | trace_01 |
 | `one_search` | 一个搜索点 | p04_flow |
 
 改动前后同时各跑一遍（四核并行）的耗时：

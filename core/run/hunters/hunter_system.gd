@@ -238,6 +238,8 @@ func on_player_step() -> void:
 		if SignalSmoke.burning(run) or TrophyModule.hunted(run):
 			_close_in(h)
 			continue
+		if Night.hunter_rests(run, h, senses_player(h)):
+			continue     # NIGHT-01
 		_move(h)
 		if not fresh:
 			_chase(h)

@@ -19,12 +19,13 @@ const HURRIED := &"habit_hurried"
 
 
 ## 一条规则是不是按冷却自己出手的
-static func _on_cooldown(rt: RuleRuntime) -> bool:
+static func on_cooldown(rt: RuleRuntime) -> bool:
 	return rt.buff == null and rt.rule != null and rt.rule.trigger is OnSchedule and rt.rule.cadence is CooldownCadence
 
 
 ## 赶车鞭：打中之后，点亮的那几把下一次出手提前。推动不算出手，不会引出别的跟随；被停住的那件最早推到放开那一刻
 static func after_hit(ctx: RuleContext) -> void:
+	Gloves.on_hit(ctx)     # GLOVE-01 架鹰手套
 	push(ctx, int((ctx.owner.item_push.get(ctx.source_uid(), {}) as Dictionary).get("delta", 0)))
 
 
@@ -35,12 +36,19 @@ static func push(ctx: RuleContext, delta: int) -> void:
 	if lit.is_empty() or delta <= 0:
 		return
 	for uid: int in lit["uids"]:
-		var moved := 0
-		for rt: RuleRuntime in owner.rules:
-			if rt.source_uid == uid and _on_cooldown(rt) and not owner.stopped_uids.has(uid):
-				moved = maxi(moved, _advance(ctx.battle, rt, delta, int(owner.held.get(uid, 0))))
+		var moved := hasten(ctx, uid, delta)
 		if moved > 0:
 			_note(ctx.battle, owner.side, PUSH, ctx.source_uid(), {"target": uid, "fp": moved})
+
+
+## 自己的 [param uid] 下一次出手提前 [param delta]，返回实际提前了多少（角琴也走这里）
+static func hasten(ctx: RuleContext, uid: int, delta: int) -> int:
+	var owner := ctx.owner
+	var moved := 0
+	for rt: RuleRuntime in owner.rules:
+		if rt.source_uid == uid and on_cooldown(rt) and not owner.stopped_uids.has(uid):
+			moved = maxi(moved, _advance(ctx.battle, rt, delta, int(owner.held.get(uid, 0))))
+	return moved
 
 
 ## 把这条规则排定的下一次提前 [param delta]，最早 [param floor_at] 或此刻。返回实际提前了多少（定点）
@@ -61,15 +69,7 @@ static func delay_fastest(ctx: RuleContext, delta: int, every: int = 0) -> void:
 	var foe := ctx.opponent()
 	if foe == null or foe.dead or delta <= 0:
 		return
-	var best: RuleRuntime = null
-	var at := 0
-	for rt: RuleRuntime in foe.rules:
-		if not _on_cooldown(rt) or foe.stopped_uids.has(rt.source_uid) or not strikes(foe, rt) or not rt.state.has(CooldownCadence.READY_AT):
-			continue
-		var t := int(rt.state[CooldownCadence.READY_AT])
-		if best == null or t < at or (t == at and rt.order < best.order):
-			best = rt
-			at = t
+	var best := soonest(foe)
 	if best == null:
 		return
 	if every > 0:
@@ -78,6 +78,20 @@ static func delay_fastest(ctx: RuleContext, delta: int, every: int = 0) -> void:
 		foe.hooked_at[best.source_uid] = ctx.battle.now
 	ctx.battle.schedule.delay_item(foe.side, best.source_uid, delta)
 	_note(ctx.battle, ctx.owner.side, DELAY, ctx.source_uid(), {"target": best.source_uid, "fp": delta})
+
+
+## [param foe] 最快就绪的那把武器的规则；没有 = null
+static func soonest(foe: CombatantRuntime) -> RuleRuntime:
+	var best: RuleRuntime = null
+	var at := 0
+	for rt: RuleRuntime in foe.rules:
+		if not on_cooldown(rt) or foe.stopped_uids.has(rt.source_uid) or not strikes(foe, rt) or not rt.state.has(CooldownCadence.READY_AT):
+			continue
+		var t := int(rt.state[CooldownCadence.READY_AT])
+		if best == null or t < at or (t == at and rt.order < best.order):
+			best = rt
+			at = t
+	return best
 
 
 ## 这条规则出手算不算「武器出手」：带武器标签的道具，或者魔兽身上的器官，而且这一下会打人
@@ -96,7 +110,7 @@ static func on_strike(ctx: BattleContext, shooter: CombatantRuntime, fired: Rule
 	if other == null or other.dead or not other.hurries or not strikes(shooter, fired):
 		return
 	for rt: RuleRuntime in other.rules:
-		if not _on_cooldown(rt) or other.stopped_uids.has(rt.source_uid):
+		if not on_cooldown(rt) or other.stopped_uids.has(rt.source_uid):
 			continue
 		var step := StatMath.from_float((rt.rule.cadence as CooldownCadence).hurry_on_foe)
 		if step > 0:

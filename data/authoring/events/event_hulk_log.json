@@ -1,0 +1,61 @@
+{
+  "id": "event_hulk_log",
+  "title": "还在写的航海日志",
+  "titles": {
+    "en": "The Log Still Being Kept"
+  },
+  "text": "「第四千零六日，风平浪静，照原航线前进。」墨水没干。窗外是沙滩。",
+  "texts": {
+    "en": "\"Day four thousand and six. Fair weather, holding course.\" The ink is wet. Outside the window is a beach."
+  },
+  "options": [
+    {
+      "label": "写上「已到港」（倒计时 −{pass_time_actions}，+{change_money_amount}）",
+      "labels": {
+        "en": "Write \"Arrived in port\" (Countdown −{pass_time_actions}, +{change_money_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "change_money",
+          "amount": 45
+        },
+        {
+          "type": "say",
+          "text": "抽屉弹开了，里面是船员的工钱。",
+          "texts": {
+            "en": "A drawer springs open. Inside are the crew's wages."
+          }
+        }
+      ]
+    },
+    {
+      "label": "撕走海图（打一场，赢了多得一件稀有以上）",
+      "labels": {
+        "en": "Take the chart (fight; win an extra Rare+ item)"
+      },
+      "outcomes": [
+        {
+          "type": "start_battle",
+          "prize_rarity": 2
+        },
+        {
+          "type": "say",
+          "text": "笔停了。有人从甲板上走过来。",
+          "texts": {
+            "en": "The pen stops. Someone is coming along the deck."
+          }
+        }
+      ]
+    },
+    {
+      "label": "合上",
+      "labels": {
+        "en": "Close it"
+      }
+    }
+  ]
+}

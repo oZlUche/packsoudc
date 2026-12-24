@@ -817,12 +817,27 @@ func _apply(e: BattleEvent) -> void:
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
 				return
+			if e.get_name(&"effect") == Gloves.FALCON and e.side >= 0 and e.side < _overlays.size():     # GLOVE-01：手套上转着歇的那几秒
+				_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
+				return
 			if e.get_name(&"effect") in [RuleBreakers.CLASP, RuleBreakers.TURNED, RuleBreakers.FLAME]:     # UNIQUE-02
 				if e.payload.has("ready_at") and e.payload.has("uid") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
 				var word := RuleBreakers.popup(e)
 				if word != "" and not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(word, Color.PALE_GREEN, _popup_scale())
+				return
+			if String(e.payload.get("effect", "")) == Instruments.EFFECT:     # INSTR-01：合上时亮一条线；推迟、提前的那把冷却跟着挪
+				var rung := Instruments.target_side(e)
+				if e.payload.has("target") and rung >= 0 and rung < _overlays.size():
+					match String(e.payload.get("phase", "")):
+						Instruments.PAIR:
+							if not _suppress_popups:
+								_overlays[rung].link(e.get_int(&"uid"), e.get_int(&"target"), StatMath.to_float(e.time))
+						Instruments.DELAY:
+							_overlays[rung].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+						Instruments.HURRY:
+							_overlays[rung].hurry_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
 				return
 			if String(e.payload.get("effect", "")) == FlaskToss.EFFECT:     # FLASK-01：扔中了没用，飘在对手那边
 				var fizzled := FlaskToss.popup(e)
