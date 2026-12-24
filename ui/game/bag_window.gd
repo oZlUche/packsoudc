@@ -298,6 +298,16 @@ func hold_note(c: Control) -> void:
 	_layout()
 
 
+## MAP07-A：船身切换摆在棋盘框上沿的右头，和查看方式同一排
+var _hull_keys: Control = null
+
+
+func hold_hull(c: Control) -> void:
+	_hull_keys = c
+	_canvas.add_child(c)
+	_layout()
+
+
 func _layout() -> void:
 	if panel == null:
 		return
@@ -349,6 +359,9 @@ func _layout() -> void:
 	if views != null:
 		views.reset_size()
 		views.position = Vector2(frame.position.x + VIEWS_INSET, frame.position.y - views.size.y + VIEWS_OVERLAP)
+	if _hull_keys != null:
+		_hull_keys.reset_size()
+		_hull_keys.position = Vector2(frame.position.x + frame.size.x - VIEWS_INSET - _hull_keys.size.x, frame.position.y - _hull_keys.size.y + VIEWS_OVERLAP)
 	var ms: Dictionary = _spec["minimize"]
 	var at: Array = ms.get("topleft_rel_window", [918, 13])
 	close_button.position = _vec(at) + Vector2(want.x - _vec(_spec["window_size"]).x, 0.0)     # 贴着窗右上（含神恩栏）
@@ -380,6 +393,8 @@ func set_view(mode: StringName) -> void:
 	if panel == null or panel.board_view == null:
 		return
 	panel.board_view.view_mode = mode
+	if panel.hull_view != null:
+		panel.hull_view.refresh()     # MAP07-A：滑过以后的那层跟着换查看方式
 	for m in _view_btns:
 		(_view_btns[m] as Button).set_pressed_no_signal(m == mode)
 

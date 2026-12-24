@@ -25,6 +25,9 @@ var chase: int = 0
 var moved: int = 0
 var chased: int = 0
 
+## CHEST-01：听见哪个点的铃响，正往那边走；-1 = 没有
+var heard: int = -1
+
 ## ESCAPE-BAG-01：扔逃生袋引开，还有几次不走
 var stalled: int = 0
 
@@ -35,6 +38,8 @@ func to_dict() -> Dictionary:
 		"chase": chase, "moved": moved, "chased": chased, "local": String(local)}
 	if stalled > 0:
 		out["stalled"] = stalled
+	if heard >= 0:
+		out["heard"] = heard
 	return out
 
 
@@ -56,4 +61,5 @@ static func from_dict(d: Dictionary) -> Hunter:
 	h.moved = int(d.get("moved", 0))
 	h.chased = int(d.get("chased", 0))
 	h.stalled = int(d.get("stalled", 0))
+	h.heard = int(d.get("heard", -1))
 	return h

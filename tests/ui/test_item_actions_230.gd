@@ -215,7 +215,8 @@ static func frame_shop_buttons(t: TestCase, _root: Window) -> void:
 	var want := ["offer", "lock"]
 	if mine.def.combat != null and not mine.is_pinned():
 		want.append("bench")
-	t.eq(acts.map(func(a: ItemActions.Action) -> String: return String(a.id)), want, "放上秤、锁定、（不参战）")
+	want.append("pawn")     # PAWN-01：身上的东西都能押，排在最后
+	t.eq(acts.map(func(a: ItemActions.Action) -> String: return String(a.id)), want, "放上秤、锁定、（不参战）、押")
 	var by_id := {}
 	for a in acts:
 		by_id[String((a as ItemActions.Action).id)] = a

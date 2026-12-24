@@ -12,18 +12,23 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			var cold := ChillModule.of(run)
 			foe.trick_value = cold.opening_stacks() if cold != null else 0
 		&"cargo_weight":
-			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
+			foe.trick_value = CargoWeight.percent_of(material_count(run.battle_board()))
 		&"root_drink":     # MAP06-C
 			foe.trick_value = run.hooks.root_cells()
+		&"ballast_load":     # MAP07-B
+			var board := run.battle_board()
+			var top := heaviest(board)
+			foe.trick_value = ItemWeight.of_in(top, board) if top != null else 0
+			foe.trick_names.assign([Names.of_item(top)] if top != null else [])
 		&"coin_grab":
 			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
 		&"cage_song":
-			foe.trick_names = noisy_names(run.board, run.compile_player(true))
+			foe.trick_names = noisy_names(run.battle_board(), run.compile_player(true))
 		&"rope_cut":
-			foe.trick_uids = bottom_uids(run.board, run.compile_player(true))
+			foe.trick_uids = bottom_uids(run.battle_board(), run.compile_player(true))
 			foe.trick_names.clear()
 			for uid in foe.trick_uids:
-				foe.trick_names.append(Names.of_item(run.board.get_item(uid)))
+				foe.trick_names.append(Names.of_item(run.battle_board().get_item(uid)))
 
 
 const SNATCHED := &"snatched"
@@ -37,6 +42,19 @@ static func settle_coins(wallet: Wallet, foe: CombatantSpec, result: BattleResul
 		wallet.earn(CoinGrab.TIP, SNATCHED)
 	else:
 		wallet.spend(mini(wallet.balance, CoinGrab.total_of(result)), SNATCHED)
+
+
+## 背包里最重的一件（包和搬货器具不算；一样重取先放进来的）；没有带重量的东西返回 null
+static func heaviest(board: GridInventory) -> ItemInstance:
+	var best: ItemInstance = null
+	var most := 0
+	for raw in (board.items() if board != null else []):
+		var item := raw as ItemInstance
+		var w := ItemWeight.of_in(item, board)
+		if w > most or (w == most and best != null and item.uid < best.uid):
+			best = item
+			most = w
+	return best
 
 
 ## 身上几件材料：背包里标着材料的，一件算一件（包不算）

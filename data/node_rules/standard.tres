@@ -39,7 +39,9 @@ events_by_type = {
 "event_altar": 1,
 "event_ambush": 1,
 "event_cache": 1,
+"event_envoy_toast": 1,
 "event_field_stretcher": 1,
+"event_guild_fire": 1,
 "event_herbalist": 1,
 "event_marked_reward": 1,
 "event_refugee_weaver": 1,
@@ -68,12 +70,16 @@ event_max_per_map = {
 "event_clock_vendor": 1,
 "event_clock_windup": 1,
 "event_cracked_foundry": 1,
+"event_envoy_seal": 1,
+"event_envoy_toast": 1,
 "event_field_stretcher": 1,
 "event_ford_ferry": 1,
 "event_ford_hearth": 1,
 "event_ford_line": 1,
 "event_ford_mark": 1,
 "event_ford_sled": 1,
+"event_guild_drying": 1,
+"event_guild_fire": 1,
 "event_herbalist": 1,
 "event_mine_bell": 1,
 "event_mine_collapse": 1,
@@ -95,6 +101,12 @@ event_max_per_map = {
 "event_wood_post": 1,
 "event_wood_ribbons": 1,
 "event_wood_ring": 1
+}
+event_factions = {
+"event_envoy_seal": "envoy",
+"event_envoy_toast": "envoy",
+"event_guild_drying": "hunters",
+"event_guild_fire": "hunters"
 }
 search_kinds = {
 "grove": {
