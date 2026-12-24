@@ -1800,6 +1800,8 @@ func refresh_encumbrance() -> void:
 		travel.spare_spent = _spend_spare
 		travel.load_cuts = _load_cuts     # GLOVE-01
 		travel.cut_spent = _spend_cut
+		travel.star_step = func(intent: MoveIntent, mult: int, stars: int) -> Dictionary: return StarRoad.step(self, intent, mult, stars)     # STAR-LINES-02
+		travel.star_taken = func(intent: MoveIntent, used: bool) -> void: StarRoad.stepped(self, intent, used)
 		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
@@ -1839,10 +1841,13 @@ func _step_mult(intent: MoveIntent) -> int:
 	var base := travel.action_cost_mult if travel != null else 1
 	if encumbrance == null or travel == null or not travel.walks_back(intent):
 		return base
-	var half := HaulRelief.return_half(board, haul_frame()["cuts"])
-	if half <= 0:
-		return base
-	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, road_weight() - half), carry_capacity()))
+	return encumbrance.travel_mult_of(encumbrance.level_of(step_weight(intent), carry_capacity()))
+
+
+## 这一步算超重用的重量：走回头路时折返包里的只算一半
+func step_weight(intent: MoveIntent) -> int:
+	var half := HaulRelief.return_half(board, haul_frame()["cuts"]) if travel.walks_back(intent) else 0
+	return maxi(0, road_weight() - half)
 #endregion
 
 
@@ -2080,6 +2085,7 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 	var session := events.current_search if events != null else null
 	if session == null or session.kind != SearchSession.KIND_SEARCH:
 		return
+	StarRoad.found(self, session)     # STAR-LINES-02
 	for inst in session.last_new:
 		record_source(inst, "search")
 		note_found(inst)
@@ -2544,6 +2550,7 @@ func _wire_events() -> void:
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
 	hooks.register(&"water_searches", func(node: MapNode) -> int: return Weather.water_searches(self, node))
+	hooks.register(&"search_sooner", func(node: MapNode) -> int: return StarRoad.sooner(self, node))
 	hooks.register(&"has_buff_tag", has_buff_tag)
 	hooks.register(&"move_rep", move_rep)
 	hooks.register(&"take_side", func(side: StringName, other: StringName, gain: int, lose: int) -> Dictionary: return Sides.take(events.meta, side, other, gain, lose, items))
@@ -2611,6 +2618,7 @@ func _wire_events() -> void:
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
 			RoleRun.of(self).search_opened(self, s)     # 478
+			StarRoad.open(self, s)     # STAR-LINES-02
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 			_search_extras(n, s)
 		if s == null or not s.detached:

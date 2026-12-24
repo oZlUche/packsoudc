@@ -7,7 +7,7 @@ extends RefCounted
 static func put(run: RunState, spec: CombatantSpec, hits: Array) -> void:
 	for hit: Dictionary in hits:
 		var id := String(hit.get("id", ""))
-		if not StarLines.IDS.has(id):
+		if not StarLines.IDS.has(id) or StarGods.has(run) and StarGods.ORDERS.has(id):     # 拿了渎神，那几种次序借的是神牌
 			continue
 		if spec.stars == null:
 			spec.stars = StarLines.new()
@@ -77,6 +77,6 @@ static func laid_out(run: RunState) -> Array[String]:
 		for line: Dictionary in read:
 			var hit := core.match_line(line, core.plain_rows(all) + StarGods.rows(run), run.board)
 			var id := String(hit.get("id", ""))
-			if StarLines.Numbers.IDS.has(id) and not out.has(id):
+			if StarLines.Numbers.IDS.has(id) and not out.has(id) and not (StarGods.has(run) and StarGods.ORDERS.has(id)):
 				out.append(id)
 	return out

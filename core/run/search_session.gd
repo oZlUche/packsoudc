@@ -109,6 +109,11 @@ var extra_searches: int = 0
 var echo_tags: Array[StringName] = []
 ## NIGHT-01：翻到的头一件换成高一档的 `func(got, 这个会话)`；没接 = 没这回事
 var lift: Callable = Callable()
+## STAR-LINES-02 星轨：照规则抽完就比一比换掉谁、最后再添几件，都是 `func(got, 这个会话)`（[method StarRoad.open]）；没接 = 没这回事
+var star_swap: Callable = Callable()
+var star_more: Callable = Callable()
+## 这一次留下来要轻几步的：[[道具 id, 轻百分之几]…]，实物摆进收获箱以后由 [method StarRoad.found] 认领
+var star_light: Array[Array] = []
 ## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
 var fewer_searches: int = 0
 ## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
@@ -172,12 +177,16 @@ func search() -> Dictionary:
 		var crng: RandomNumberGenerator = drawn["crng"]
 		if normal_drew and lift.is_valid():
 			lift.call(got, self)
+		if normal_drew and star_swap.is_valid() and not bool(drawn.get("chosen", false)):
+			star_swap.call(got, self)
 		if normal_drew:
 			_echo(got)
 			if gift != &"":     # DISPUTE-01 药圃：一处多给一回
 				got.append(gift)
 				gift = &""
 				node.content[Sides.GIVEN] = true
+			if star_more.is_valid():
+				star_more.call(got, self)
 		if not detached:
 			keep_tip(got)
 			var hidden := Relics.take_from(node)     # RELIC-01：藏在这里的碎块，头一次搜就翻出来
@@ -275,7 +284,7 @@ func _draw_ids(k: int) -> Dictionary:
 		if not got.is_empty():
 			var look_rng := RandomNumberGenerator.new()
 			look_rng.seed = hash([node.content_seed, "look_crystal"])
-			return {"got": got, "drew": true, "crng": look_rng}
+			return {"got": got, "drew": true, "crng": look_rng, "chosen": true}
 	# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
 	var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
 	var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
@@ -296,6 +305,18 @@ func _draw_ids(k: int) -> Dictionary:
 	var crng := RandomNumberGenerator.new()
 	crng.seed = hash([rng.state, searches_done, "crystal"])
 	return {"got": CrystalRoll.reroll_ids(got, items, crng), "drew": drew, "crng": crng}
+
+
+## STAR-LINES-02：照这个点的规则另抽 [param n] 件，随机数用 [param roll]，不动会话自己的。独一的跳过；抽不满就少给
+func draw_more(n: int, roll: RandomNumberGenerator) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for _i in n * 4:
+		if out.size() >= n:
+			break
+		var one := draw_items(rules, items, depth, node.danger if node != null else 0, roll, -1, [], produce, only_tags, other_share, extra_ids, extra_tier, sample_owner.get_ref() if sample_owner != null else null)
+		if not one.is_empty() and not _is_unique(one[0]):
+			out.append(one[0])
+	return CrystalRoll.reroll_ids(out, items, roll)
 
 
 #region COLLECTOR-04 收买情报

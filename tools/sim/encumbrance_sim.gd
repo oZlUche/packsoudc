@@ -1,12 +1,14 @@
 ## 负重统计模拟（只读游戏代码，不改规则）：用真实的 GameFlow / RunState 跑自由模式多局，
 ## 一个「不看负重、只看价值」的机器人逐点搜刮，记下每局撤离前的负重 / 上限。
 ##
-##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量] [夜里] [起始局] [真打]
+##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量] [夜里] [起始局] [真打] [星轨]
 ##
 ## 269 校准：[难度] 写难度 id（用 , 分开，如 normal,ascension_1,ascension_3；空 = 不挑难度），[血量] 写 0 = 正常血量（会打输），
 ## 默认 10000（必赢）。每局记下结算的 outcome / score / score_parts
 ##
 ## NIGHT-01：[夜里] 写 1 = 夜里出发（看不见的点当成「不知道是什么」，也会去）；[起始局] = 从第几局的种子开始，好分几个进程跑；[真打] 写 1 = 战斗照实打（会输），不按赢了收尾
+##
+## STAR-LINES-02：[星轨] 写次序（如 BACDB），就当整局都摆着那条走图的星轨；每局多记 value（带的东西一共值多少，包不算）和星轨用了几次
 ##
 ## 机器人：
 ## - 路线：从出生点起，每次去最近的没去过的「有东西」的点（搜索 / 战斗 / 精英 / 宝箱 / 事件 / 随机），
@@ -54,6 +56,8 @@ func _main() -> void:
 	night = args.size() > 6 and int(args[6]) == 1
 	real_fights = args.size() > 8 and int(args[8]) == 1
 	var first := int(args[7]) if args.size() > 7 else 0
+	if args.size() > 9 and String(args[9]) != "":
+		StarRoad.forced = {String(args[9]): {}}
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters",
 		"hunter_defs", "difficulties", "meta_rules"])
 	out_file = FileAccess.open(out_path, FileAccess.WRITE)
@@ -238,7 +242,10 @@ func _snapshot(run: RunState) -> Dictionary:
 				break
 		by_tag[k] = int(by_tag.get(k, 0)) + w
 	var cap := run.carry_capacity()
-	return {"weight": run.carry_weight(), "capacity": cap, "ratio": float(run.carry_weight()) / float(cap) if cap > 0 else 0.0,
+	var value := 0
+	for inst: ItemInstance in run.board.items():
+		value += 0 if inst.def.is_bag else ItemValue.of(inst.def)
+	return {"value": value, "star_used": run.map.layout_meta.get(StarRoad.USED, {}), "weight": run.carry_weight(), "capacity": cap, "ratio": float(run.carry_weight()) / float(cap) if cap > 0 else 0.0,
 		"level": run.encumbrance_level(), "weapons": weapons, "defense": defense, "precious": precious, "bags": bags,
 		"usable_cells": run.board.usable_cell_count(), "free_cells": run.board.free_cell_count(),
 		"by_kind": by_tag, "items": items}

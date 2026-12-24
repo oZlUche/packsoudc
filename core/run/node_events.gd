@@ -467,7 +467,16 @@ func option_time(i: int) -> int:
 		for o in (def.options[i] as EventOption).outcomes:
 			if o is PassTime:
 				n += maxi(0, (o as PassTime).actions)
-	return n
+	return _sooner(pending_node(), n) if n > 1 and _searches(def.options[i] as EventOption) else n
+
+
+static func _searches(option: EventOption) -> bool:
+	return option.outcomes.any(func(o: Variant) -> bool: return o is OpenSearch)
+
+
+## STAR-LINES-02：搜索花 [param n] 点，星轨替它省几点，最少还花 1 点
+func _sooner(node: MapNode, n: int) -> int:
+	return maxi(1, n - hooks.search_sooner(node)) if n > 1 else n
 
 
 ## BELL-01：第 i 项的时间为什么不能先欠着（空串 = 能）
@@ -492,12 +501,14 @@ func option_params(i: int) -> Dictionary:
 			out["mend_deal"] = MendedPlaces.deal_text(ctx)
 	if searches_free(def.options[i] as EventOption):
 		out["pass_time_actions"] = 0     # DISH-01：选项上写的就是这次真花的
+	elif _searches(def.options[i] as EventOption) and hooks.search_sooner(node) > 0:
+		out["pass_time_actions"] = option_time(i)     # STAR-LINES-02
 	return out
 
 
 ## DISH-01：选这个会搜索，而且这一次不花时间
 func searches_free(option: EventOption) -> bool:
-	return option.outcomes.any(func(o: Variant) -> bool: return o is OpenSearch) and hooks.free_search()
+	return _searches(option) and hooks.free_search()
 
 
 ## 玩家选了第 i 个选项：条件过了就依次执行后果，然后按旗子往下走（接下一个事件 / 开搜索 / 开店 / 开战 / 点用过）。
@@ -545,6 +556,8 @@ func choose(i: int, owe: bool = false) -> bool:
 		type_changed.emit(node, type)
 	if ctx.open_search and ctx.wait_actions > 0 and hooks.free_search(true):
 		ctx.wait_actions = 0     # DISH-01 发条糖
+	elif ctx.open_search:
+		ctx.wait_actions = _sooner(node, ctx.wait_actions)
 	if owe and ctx.wait_actions > 0 and hooks.owe_time(node, ctx.wait_actions):     # BELL-01：钟不走，侵蚀和猎手也不动
 		ctx.owed_actions = ctx.wait_actions
 		ctx.wait_actions = 0
