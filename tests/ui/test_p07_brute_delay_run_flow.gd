@@ -235,4 +235,21 @@ static func frame_pantheon(t: TestCase, root: Window) -> void:
 		box.answer(true)
 	t.check(P07BruteDelayRun.active(run), "选用：本趟有效")
 	map.close_level_pick()
+	_pick_after_box_gone(t, map, LevelModule.of(run))
 	R._free(g)
+
+
+## 清单第 12 条：选牌框下附的那块先没了，再选牌 —— 不留抓着已释放节点的回调；还在时照旧跟着收，只收一次
+static func _pick_after_box_gone(t: TestCase, map: Object, lv: LevelModule) -> void:
+	var before := lv.picked.get_connections().size()
+	var gone := Control.new()
+	map._close_on_pick(lv, gone)
+	t.eq(lv.picked.get_connections().size(), before + 1, "接上了")
+	gone.free()
+	t.eq(lv.picked.get_connections().size(), before, "那块先没了：跟着断开")
+	var box := Control.new()
+	map.add_child(box)
+	map._close_on_pick(lv, box)
+	lv.picked.emit(&"")
+	t.check(box.is_queued_for_deletion(), "选完牌：那块跟着收")
+	t.eq(box.get_incoming_connections().filter(func(c: Dictionary) -> bool: return (c["signal"] as Signal).get_name() == &"picked").size(), 0, "只收一次")
