@@ -56,8 +56,8 @@ static func run_words(t: TestCase) -> void:
 
 	var quiet := _spec(db, [[&"charm_silence", Vector2i(0, 0)], [SWORD, Vector2i(0, 1)]])
 	var hush := U1._fight(quiet, U1._dummy(), 12.0)
-	t.eq(H._fires(hush, quiet, SWORD)[0], snappedf(6.0 + fires[0], 0.01), "静字符：停 6 秒，冷却顺延")
-	t.eq(H._hits(hush)[0][1], roundi(H._hits(base)[0][1] * 1.6), "静字符：伤害 +60%")
+	t.eq(H._fires(hush, quiet, SWORD)[0], snappedf(5.0 + fires[0], 0.01), "静字符：停 5 秒，冷却顺延")
+	t.eq(H._hits(hush)[0][1], roundi(H._hits(base)[0][1] * 1.7), "静字符：伤害 +70%")
 
 	var guard := _spec(db, [[&"charm_guard", Vector2i(0, 0)], [SWORD, Vector2i(0, 1)]])
 	var g := U1._fight(guard, U1._dummy(), 12.0)
@@ -126,7 +126,7 @@ static func run_calls(t: TestCase) -> void:
 	t.eq(got[[&"", false]], [10, 10], "没贴：10 秒叫 10 次，打 10 下")
 	t.eq(got[[&"charm_double", false]], [10, 13], "重字符贴在被叫的那件上：多 3 下")
 	t.eq(got[[&"charm_double", true]], [10, 10], "贴在叫人的那件上：同一下只叫一次，不会越叫越多")
-	t.eq(got[[&"charm_silence", false]][0], 5, "静字符：前 6 秒叫不动")
+	t.eq(got[[&"charm_silence", false]][0], 6, "静字符：前 5 秒叫不动")
 	t.eq(got[[&"charm_seal", false]], [0, 0], "封字符：整场叫不动")
 	t.eq(got[[&"charm_seal", true]], [0, 0], "叫人的那件被封：没人叫")
 
@@ -187,17 +187,21 @@ static func run_sources(t: TestCase) -> void:
 
 
 static func run_smithy(t: TestCase) -> void:
-	t.begin("CHARM-01 · 营地写符：只写得出三张优良的，一次两张；任何一族的魔晶石都行；经济检查通过")
+	t.begin("CHARM-01 · 营地写符：只写得出三张优良的，一次两张；碎晶两份加亚麻布卷一份；经济检查通过")
 	var db := U1._db()
 	var made := SmithRecipeDef.load_all().filter(func(r: SmithRecipeDef) -> bool: return r.group == SmithRecipeDef.CHARM)
 	t.eq(made.map(func(r: SmithRecipeDef) -> String: return String(r.output)), ["charm_guard", "charm_haste", "charm_silence"], "三张")
 	for r: SmithRecipeDef in made:
-		t.eq([r.output_count, r.inputs, db.get_def(r.output).rarity], [2, {"linen_bolt": 1}, 1], String(r.id))
-		var slot := r.slots()[0]
-		t.eq([&"fire_crystal_low", &"ice_crystal", &"quartz_cluster", &"linen_bolt"].map(func(id: StringName) -> bool: return SmithRecipeDef.slot_fits(slot, db.get_def(id))), [true, true, true, false], "哪一族都行")
-		t.eq(r.material_name(String(slot["material"]), db), UiText.t("smithy.any_crystal"), "写作任意魔晶石")
+		t.eq([r.output_count, r.inputs, db.get_def(r.output).rarity], [2, {"crystal_shards": 2, "linen_bolt": 1}, 1], String(r.id))
 	var rep := EconomyCheck.run(EconomyCheck.from_disk(db))
-	t.check(not str(rep.get("errors", [])).contains("charm"), "经济检查没有报纸符")
+	t.check(rep["ok"], "经济检查通过：%s" % rep["path"])
+	var mine := 0.0
+	for part: String in ["fixed", "loose"]:
+		for lp: Dictionary in rep[part]["loops"]:
+			if String(lp["text"]).contains("charm_"):
+				mine = maxf(mine, float(lp["ratio"]))
+	print("CHARM-01 写符最高回收 ", mine)
+	t.check(mine <= 0.9, "写了卖、写了炼都回不了本（%.2f）" % mine)
 
 
 ## 20 秒里打出去的伤害 + 挣到的护甲

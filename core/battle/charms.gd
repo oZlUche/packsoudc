@@ -24,8 +24,8 @@ const EFFECT := "charm"
 
 const HASTE_PCT := 30.0
 const TWICE := 3
-const QUIET_SEC := 6
-const QUIET_PCT := 60.0
+const QUIET_SEC := 5
+const QUIET_PCT := 70.0
 const BORROW_MAX := 3
 const GUARD_ARMOR := 5.0
 const SEAL_PCT := 35
@@ -187,7 +187,7 @@ static func _on(owner: CombatantRuntime) -> Dictionary:
 	return (owner.breakers.get(KEY, {}) as Dictionary).get("on", {})
 
 
-## 开战之前：静字符的那件停 6 秒，封字符的那件整场不动（连开战时的那一下也没有）
+## 开战之前：静字符的那件停 5 秒，封字符的那件整场不动（连开战时的那一下也没有）
 static func hold(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	var on := _on(owner)
 	for uid: int in on:

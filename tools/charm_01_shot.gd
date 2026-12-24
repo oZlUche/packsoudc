@@ -25,7 +25,7 @@ func _go() -> void:
 	await _shot("battle", 130)
 	Camp.open_up(f)
 	f.meta.funds = 3000
-	for id: StringName in [&"fire_crystal_low", &"linen_bolt", &"ice_crystal"]:
+	for id: StringName in [&"crystal_shards", &"linen_bolt", &"crystal_shards"]:
 		f.meta.warehouse.admit(ItemInstance.create(f.items.get_def(id), 0))
 	f.run = null
 	f.show_meta("smithy")

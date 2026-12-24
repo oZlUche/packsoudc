@@ -7,11 +7,8 @@ script = ExtResource("1_v45na")
 id = &"smith_charm_guard"
 output = &"charm_guard"
 inputs = {
+"crystal_shards": 2,
 "linen_bolt": 1
 }
-material_slots = Array[Dictionary]([{
-"count": 1,
-"material": "crystal:any"
-}])
 output_count = 2
 group = "charm"

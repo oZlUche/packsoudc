@@ -90,7 +90,7 @@ static func slot_fits(slot: Dictionary, def: ItemDef) -> bool:
 		return false
 	var material := String(slot.get("material", ""))
 	if is_crystal_key(material):
-		return def.tags.has(&"crystal") and (material == ANY_CRYSTAL or String(def.crystal_family) == material.substr(CRYSTAL_PREFIX.length()))
+		return def.tags.has(&"crystal") and String(def.crystal_family) == material.substr(CRYSTAL_PREFIX.length())
 	return def.tags.has(&"material") and def.material == material
 
 
@@ -111,8 +111,6 @@ const STAND_INS := {&"plant": ["wood", "herb"]}
 
 ## 279 第二批：魔晶石那一格的键前缀（后面跟元素家族）
 const CRYSTAL_PREFIX := "crystal:"
-## CHARM-01：哪一族都行
-const ANY_CRYSTAL := "crystal:any"
 ## CHARM-01：写符这一类的产物是纸符
 const CHARM := "charm"
 
@@ -129,8 +127,6 @@ static func is_crystal_key(material: String) -> bool:
 
 ## 279：那一格写给人看的名字 —— 材质类用材质名（「骨」），魔晶石用那一族够档里最便宜那颗的名字
 func material_name(material: String, items: ItemDatabase) -> String:
-	if material == ANY_CRYSTAL:
-		return UiText.t("smithy.any_crystal")
 	if is_crystal_key(material):
 		var d := material_sample(material, items)
 		return Names.of(d) if d != null else material

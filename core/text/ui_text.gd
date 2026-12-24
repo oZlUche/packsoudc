@@ -4020,7 +4020,7 @@ const TEXT := {
 	# CHARM-01 七张纸符
 	"tip.charm_haste": {"zh": "贴上的那件这一场急速 +30%", "en": "The item it sticks to gains 30% Haste this battle"},
 	"tip.charm_double": {"zh": "贴上的那件这一场头 3 次发动各结算两次", "en": "The item it sticks to resolves its first 3 activations twice this battle"},
-	"tip.charm_silence": {"zh": "贴上的那件前 6 秒不动，之后伤害 +60%", "en": "The item it sticks to does nothing for 6s, then deals 60% more damage"},
+	"tip.charm_silence": {"zh": "贴上的那件前 5 秒不动，之后伤害 +70%", "en": "The item it sticks to does nothing for 5s, then deals 70% more damage"},
 	"tip.charm_borrow": {"zh": "贴上的那件这一场的伤害算成你身上伤害最高的那件武器的，冷却不变，最多翻三倍", "en": "The item it sticks to uses the damage of your hardest-hitting weapon this battle, up to triple its own; its cooldown stays the same"},
 	"tip.charm_guard": {"zh": "贴上的那件这一场每次发动给 5 点护甲", "en": "The item it sticks to grants 5 Armor on each activation this battle"},
 	"tip.charm_seal": {"zh": "贴上的那件整场不动，紧挨着它的东西效果 +35%", "en": "The item it sticks to does nothing this battle; items touching it have 35% stronger effects"},
@@ -4039,13 +4039,12 @@ const TEXT := {
 	"charm.word_seal": {"zh": "封", "en": "Seal"},
 	"log.charm_haste": {"zh": "%s贴上快字符，急速 +30%%", "en": "%s: Swift Slip, +30%% Haste"},
 	"log.charm_double": {"zh": "%s贴上重字符，头 3 次发动各结算两次", "en": "%s: Twice Slip, first 3 activations resolve twice"},
-	"log.charm_silence": {"zh": "%s贴上静字符，6 秒后才动，伤害 +60%%", "en": "%s: Hush Slip, holds for 6s, +60%% damage"},
+	"log.charm_silence": {"zh": "%s贴上静字符，5 秒后才动，伤害 +70%%", "en": "%s: Hush Slip, holds for 5s, +70%% damage"},
 	"log.charm_borrow": {"zh": "%s贴上借字符，借来最高的伤害", "en": "%s: Borrow Slip, borrows the highest damage"},
 	"log.charm_guard": {"zh": "%s贴上守字符，每次发动给 5 点护甲", "en": "%s: Guard Slip, 5 Armor on each activation"},
 	"log.charm_seal": {"zh": "%s贴上封字符，这一场不动，紧挨着的东西效果 +35%%", "en": "%s: Seal Slip, does nothing; items touching it are 35%% stronger"},
 	"log.charm_twice": {"zh": "%s借重字符再结算一次", "en": "%s resolves again through the Twice Slip"},
 	"smithy.group_charm": {"zh": "写符", "en": "Charms"},
-	"smithy.any_crystal": {"zh": "任意魔晶石", "en": "Any magic crystal"},
 	# ARROW-01 四种箭
 	"fx.arrow_cheer": {"zh": "命中后，挨着弓的武器下一次直接伤害 +%d%%", "en": "on hit, weapons touching the bow deal +%d%% on their next direct hit"},
 	"fx.arrow_delay": {"zh": "命中后，对手最快就绪的武器推迟 %s 秒，同一件每 %s 秒最多一次", "en": "on hit, delay the foe's soonest-ready weapon by %ss, at most once every %ss per weapon"},
