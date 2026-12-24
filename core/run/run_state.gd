@@ -657,6 +657,8 @@ func pick_spawn(id: int) -> bool:
 	if bool(map.layout_meta.get("two_sided", false)):
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
 	travel.start_at(id)
+	if _new_departure:
+		FirstFights.settle(self, id)     # FIRST-FIGHTS-01：看见敌情之前
 	MendedPlaces.settle(self)     # TRACE-01：桥从选的这个出生点附近架
 	_reveal_intel()     # MOD-276：站上出生点就是落位。要在下面这些开局挂点之前：灾变前夜只挑看得见敌情的点
 	if _new_departure and not SideAreas.advances(chapter):
