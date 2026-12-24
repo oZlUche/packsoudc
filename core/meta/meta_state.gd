@@ -729,6 +729,7 @@ func _adopt(inst: ItemInstance) -> bool:
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
 	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
 	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
+	inst.state.erase(TradeKits.TOUCHED)     # KIT-03：「换过」只管这一局；接穗标记留到种下
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有

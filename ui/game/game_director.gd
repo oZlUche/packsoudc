@@ -381,6 +381,9 @@ func _on_run_changed(state: RunState) -> void:
 			line = GardenerFungus.tip(state, inst)
 		if line == "" and kits != null:
 			line = kits.tip_line(inst)
+		var trade := TradeKitModule.of(state)     # KIT-03
+		if line == "" and trade != null:
+			line = trade.tip_line(inst)
 		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
 		var more := spec.tip(inst) if spec != null else ""
 		return "\n".join([line, more]).strip_edges() if more != "" else line

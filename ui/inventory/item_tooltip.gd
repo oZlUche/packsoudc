@@ -286,6 +286,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
 	if PackBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(PackBags.rule_line(inst.def)))     # BAG-PACK-02
+	if TradeKits.kind_of(inst.def) != "":
+		lines.append(EffectRows.mark(TradeKits.rule_line(inst.def)))     # KIT-03
+	if TradeKits.grafted(inst):
+		lines.append(EffectRows.mark(UiText.t("trade.grafted") % TradeKits.GRAFT_CUT))
 	lines.append_array(PackRules.tip_lines(inst, board).map(EffectRows.mark))     # BAG-PACK-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])

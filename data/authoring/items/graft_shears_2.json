@@ -1,0 +1,23 @@
+{
+  "id": "graft_shears_2",
+  "display_name": "接穗剪",
+  "display_names": {
+    "en": "Graft Shears"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "value": 38,
+  "tags": [
+    "trinket",
+    "part"
+  ],
+  "material": "metal"
+}
