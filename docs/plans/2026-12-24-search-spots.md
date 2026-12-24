@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [SEARCH-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#search-01) | 书架、枯井、兽窝 | claude-3 | `collab/search-01-r1` | 已指定，待开工 |
+> | [SEARCH-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#search-01) | 书架、枯井、兽窝 | claude-1 | `claude/project-thread-jxumuu` | 已接手，开工中（2026-12-24） |
 >
 > 全稿都已接手。
 
