@@ -141,6 +141,8 @@ const PUT_BACK_PX := 4.0
 const SNAP_BACK_CELLS := 0.5
 ## 非空表示正在拖一个带内容物的包，内容为 detach_bag 的载荷
 var _payload: Dictionary = {}
+## MOD-668：手上这件是被顶出来的 —— 顶它的那一下怎么退回去（[method _swap_point]）；空 = 不是
+var _swap: Dictionary = {}
 ## 402：整组拖（框选了两件以上、按在其中一件上）：`[{inst, origin, rot, off}]`，off = 这件落点 − 领头那件（[member _inst]）落点。
 ## 空 = 单件。整组只进格子（全都放得进空位才放，不顶替）或整组到地上；别处一律整组弹回
 var _group: Array = []
@@ -625,9 +627,27 @@ func ghost_cell(global_pos: Vector2) -> float:
 ## 测试里被驱动 —— 否则这整块只能靠手工拖拽验证。
 ## 157：画完预览按「这里能不能放」切光标（可放 / 不可放）
 func update_preview(global_pos: Vector2) -> void:
+	_seen_at = _views_at()
 	_update_preview(global_pos)
 	if is_dragging():
 		UiCursor.set_drag(true, drop_ok_at(global_pos))
+
+
+## MOD-665：上次算落点时各块视图停在哪
+var _seen_at: Array[Vector2] = []
+
+
+func _views_at() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for v in _views:
+		out.append(v.global_position if is_instance_valid(v) and v.is_inside_tree() else Vector2.INF)
+	return out
+
+
+## MOD-665：拿着东西滚动，鼠标没动、底下的格子却挪了 —— 照新位置重算落点
+func _process(_delta: float) -> void:
+	if is_dragging() and _views_at() != _seen_at:
+		update_preview(pointer())
 
 
 ## 157：在这里松手算不算放下了（不是弹回原处）：棋盘外看会不会到地上（249：也看 [member drop_filter] 许不许），格子看预览是不是绿 / 黄的
@@ -1054,6 +1074,7 @@ func drop_at(global_pos: Vector2) -> bool:
 	# 而上手的前提是当前这一次已经彻底结束
 	var pending: Array = []
 	var home: ItemContainer = null
+	var swap_point := {}     # MOD-668：顶替之前的样子
 
 	# 314：松手在能合的那件上（地上光标下 / 格子里正好压着它）：先放回原处，再交给持有方开确认窗
 	var ground := target as GroundLayer if target is GroundLayer else (_ground_view() if target == null else null)
@@ -1163,6 +1184,7 @@ func drop_at(global_pos: Vector2) -> bool:
 		if not _payload.is_empty():
 			dropped = _drop_bag(grid_view.inventory, at)
 			if not dropped and grid_view.inventory.requires_bag:
+				swap_point = _swap_point(grid_view.inventory)
 				var swap := _drop_replacing_bag(grid_view.inventory, at)     # 087：包替换包
 				dropped = swap["ok"]
 				pending = swap["victims"]
@@ -1173,12 +1195,14 @@ func drop_at(global_pos: Vector2) -> bool:
 			dropped = bool(enchant_drop.call(inst, grid_view.inventory, _enchant_target(grid_view.inventory, at).uid))
 			back_home = false
 		elif grid_view.inventory.acts_as_bag(inst.def):
+			swap_point = _swap_point(grid_view.inventory)
 			var swap2 := _drop_replacing_bag(grid_view.inventory, at)     # 087：空包替换包
 			dropped = swap2["ok"]
 			pending = swap2["victims"]
 		else:
 			# 「顶成功但一件没顶到」不可能发生（放不进空位才会走到这儿），
 			# 但成败不能靠数组空不空来推断 —— 那是把不变式当接口用。
+			swap_point = _swap_point(grid_view.inventory)
 			var outcome := _drop_displacing(grid_view.inventory, inst, at)
 			dropped = outcome["ok"]
 			pending = outcome["victims"]
@@ -1208,6 +1232,8 @@ func drop_at(global_pos: Vector2) -> bool:
 
 	if not pending.is_empty():
 		_settle_displaced(pending, home, global_pos)
+		if is_dragging():
+			_swap = swap_point
 	return dropped
 
 
@@ -1560,7 +1586,53 @@ func _restore() -> void:
 		return
 	if stash != null and stash.admit(_inst):
 		return
+	if _undo_swap():
+		return
 	push_error("DragLayer: uid %d 放不回源容器，物品已丢失" % _inst.uid)
+
+
+## MOD-668：手上这件放到 [param target] 要顶替时，先记下此刻的样子，退回时用。手上的（连同包里的）记在一个临时的容器里
+func _swap_point(target: ItemContainer) -> Dictionary:
+	var held := ItemStash.new()
+	var boxes: Array = [target, held]
+	for c: ItemContainer in [_source, stash]:
+		if c != null and not boxes.has(c):
+			boxes.append(c)
+	var kept := []
+	for inst: ItemInstance in [_inst] + _payload_items():
+		kept.append([inst, inst.origin, inst.container_id])
+		held.insert(inst)
+	var undo := BoardUndo.of_items(func() -> Array: return [boxes])
+	for row: Array in kept:
+		held.remove((row[0] as ItemInstance).uid)
+		row[0].origin = row[1]
+		row[0].container_id = row[2]
+	return {"undo": undo, "held": held, "inst": _inst, "payload": _payload, "source": _source, "origin": _src_origin, "rot": _src_rot,
+		"index": _src_index, "spot": _src_spot, "tilt": _src_tilt, "before": _swap}
+
+
+## MOD-668：被顶出来的这件哪儿都放不下 —— 整个交换退回：它回原位，顶它的那件也回拿起前的地方。
+## 顶它的那件自己也是被顶出来的，就接着往回退
+func _undo_swap() -> bool:
+	if _swap.is_empty():
+		return false
+	var held: ItemStash = _swap["held"]
+	held.insert(_inst)
+	if not (_swap["undo"] as BoardUndo).rewind():
+		held.remove(_inst.uid)
+		return false
+	held.clear()
+	_inst = _swap["inst"]
+	_payload = _swap["payload"]
+	_source = _swap["source"]
+	_src_origin = _swap["origin"]
+	_src_rot = _swap["rot"]
+	_src_index = _swap["index"]
+	_src_spot = _swap["spot"]
+	_src_tilt = _swap["tilt"]
+	_swap = _swap["before"]
+	_restore()
+	return true
 
 
 ## 402：整组放回各自原位（拿起后那几格一直空着，必然放得回；万一放不回，自动找空位，再不行进地上）
@@ -1596,6 +1668,7 @@ func _end_drag() -> void:
 	_src_tilt = 0.0
 	_src_px = null
 	_payload = {}
+	_swap = {}
 	set_process_input(false)
 	UiCursor.set_drag(false)     # 157：光标还原
 	_show_footprints(false)

@@ -924,6 +924,7 @@ func continue_run() -> bool:
 		state.dispose()
 		state = null
 	if state != null:
+		_run_guard = save_path if report.prev_used else ""
 		_restore_mod06(state)
 		_adopt(state)
 		if road != null:
@@ -2084,6 +2085,21 @@ var stall_sold := Vector2i.ZERO
 
 func stall_open() -> bool:
 	return profile != SliceProfile.SLICE and MetaState.FrontStall.open(meta)
+
+
+## AGAIN-01：小摊照上回摆，缺的空着；存不上原样放回去
+func stall_again() -> bool:
+	if not AgainDesk.open(self, SameAgain.STALL):
+		return false
+	var before := BrewBarrel.spots_of(meta, meta.stall.grid)
+	var pending := meta.reward_pending.duplicate()
+	meta.stall.lay_out(meta, AgainDesk.cells(self, SameAgain.STALL))
+	var saved := save_meta()
+	if not saved:
+		BrewBarrel.spots_back(meta, meta.stall.grid, before)
+		meta.reward_pending.assign(pending)
+	meta.changed.emit()
+	return saved
 #endregion
 
 
@@ -4304,7 +4320,18 @@ func has_save() -> bool:
 func save() -> bool:
 	if run != null and run.events != null and run.events.current_shop != null:
 		run.events.current_shop.cancel_table()     # 290：桌上没成交的东西各回各家再存（不然拿着没付钱的货就存进档了）
-	return run != null and not run.is_over() and writable() and RunSave.write(run, save_path) == OK
+	return run != null and not run.is_over() and writable() and _write_run()
+
+
+## MOD-502：这个路径上的一局是从 `.prev` 读进来的 —— 新的一份落盘并读回核对成功之前不轮换，同 [member prev_guard]
+var _run_guard := ""
+
+
+func _write_run() -> bool:
+	var ok := RunSave.write(run, save_path, _run_guard == save_path) == OK
+	if ok:
+		_run_guard = ""
+	return ok
 
 
 ## 存档回主菜单（随时可以离开：开着的店 / 搜索视为离开）
@@ -4466,6 +4493,7 @@ func open_chest(node: MapNode = null) -> bool:
 	var target := node if node != null else run.current_node()
 	if not run.events.open_chest(target):
 		return false
+	SeenEvents.note_chest(meta)     # SEEN-01
 	_flush()
 	return true
 
@@ -4761,11 +4789,13 @@ func steal(v: Dictionary) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07TheftSettlement.X_OFF}
 	var node := P07EncounterActions.pending_fixed(run)
+	var snap := _theft_snap()
 	var res := P07TheftSettlement.steal(run, v)
 	if bool(res.get("ok", false)) and not bool(res.get("empty", false)):
 		P07AndreusTen.acted(run, node)     # P07-L1-18：偷过就不能再探
-	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
-		save()
+	if (bool(res.get("ok", false)) or bool(res.get("empty", false))) and not save() and not bool(res.get("replay", false)):
+		_theft_restore(snap)     # QA-Action-Ledger：没写成档 = 这一手没发生（掷骰由这次接敌的种子定，再按结果不变）
+		return {"ok": false, "why": P07TheftSettlement.X_SAVE, "hit": false, "empty": false, "replay": false}
 	if not bool(res.get("replay", false)) and (bool(res.get("empty", false)) or (bool(res.get("ok", false)) and not bool(res.get("hit", false)))):
 		_go(Screen.PREBATTLE, _prebattle_payload())     # 查空 / 失手被抓：这一页重排（偷取灰掉；被抓只剩开战）
 	return res
@@ -4776,6 +4806,7 @@ func steal(v: Dictionary) -> Dictionary:
 func steal_pick(key: String) -> ItemInstance:
 	if run == null:
 		return null
+	var snap := _theft_snap()
 	var inst := P07TheftSettlement.pick(run, key)
 	if inst == null:
 		return null
@@ -4786,9 +4817,33 @@ func steal_pick(key: String) -> ItemInstance:
 		guard += 1
 		box = GridInventory.new(box.size + Vector2i(1, 1), 0, false)
 	run._offer_loot(box, false)     # 锁定时已编号、上过词条：不再上一次
-	save()
+	if not save():
+		_theft_restore(snap)     # QA-Action-Ledger：没写成档 = 没拿，候选还在，可以再选
+		return null
 	_flush()
 	return inst
+
+
+## QA-Action-Ledger：偷取和选物会改到的局内状态 —— [method _ten_snap] 那几样，加上偷取原池、技能次数、待取的战利品、
+## 物品来源和排着的屏。写档没成功时按它放回
+func _theft_snap() -> Dictionary:
+	return _ten_snap().merged({"theft": run.theft_settlement.duplicate(true), "loot": run.pending_loot,
+		"commits": run.loot_commits, "sources": run.item_sources.duplicate(true), "queue": _queue.duplicate(),
+		"uses": run.skills.uses_left.duplicate(true) if run.skills != null else {},
+		"spent": run.skills.spent.duplicate(true) if run.skills != null else {}})
+
+
+func _theft_restore(snap: Dictionary) -> void:
+	_ten_restore(snap)
+	run.theft_settlement = (snap["theft"] as Dictionary).duplicate(true)
+	run.pending_loot = snap["loot"]
+	run.loot_commits = int(snap["commits"])
+	run.item_sources = (snap["sources"] as Dictionary).duplicate(true)
+	_queue.assign(snap["queue"])
+	if run.skills != null:
+		run.skills.uses_left = (snap["uses"] as Dictionary).duplicate(true)
+		run.skills.spent = (snap["spent"] as Dictionary).duplicate(true)
+		run.skills.changed.emit()
 
 
 ## P07-L1-18：战前屏「趁乱脱身」那一键的样子（[method P07AndreusTen.chaos_view]；不给 = shown 为 false）
@@ -6039,8 +6094,8 @@ func hide_overlay() -> bool:
 		return true
 	if run.events.pending_event() != null or not run.events.pending_battle.is_empty() or not run.events.pending_ransom.is_empty():
 		return false     # 256：天平上收不起来（关窗 = 不求饶，[method refuse_ransom]）
-	if screen == Screen.LOOT and run.has_held_after_hunter():
-		# 134：猎手战的战利品收起来了，这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
+	if screen in [Screen.LOOT, Screen.CHEST] and run.has_held_after_hunter():
+		# 134：猎手战的战利品收起来了（HUNTER-BAG-01：他背的那只箱子没开就收起也一样），这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
 		run.poke_hunters()
 		if not _queue.is_empty() or run.events.pending_event() != null or not run.events.pending_battle.is_empty():
 			_flush()
@@ -6791,6 +6846,10 @@ func ignite_fire() -> bool:
 #endregion
 
 
+## SEEN-01：刚选的那一项的结果
+var _choice_detail: Dictionary = {}
+
+
 ## 事件屏上选了第 i 项（063）。选不了返回 false 留在原地；选了按后果往下走
 func choose_event(i: int, owe: bool = false) -> bool:
 	if run != null and bool(run.events.pending.get("search_stage", false)):
@@ -6803,10 +6862,13 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	_camp_choice = def != null and def.scene == EventDef.SCENE_REST_CAMP
 	_camp_extra = 0
 	camp_rest = {}
+	_choice_detail = {}
 	var ok := run.events.choose(i, owe)
 	_camp_choice = false
 	if not ok:
 		return false
+	if def != null:
+		SeenEvents.note(meta, def.id, i, _choice_detail)     # SEEN-01：下面 save_meta 一起存
 	if not camp_rest.is_empty() and node != null and not run.is_over():
 		_back_to_camp(node, def)     # 196：营地里歇完不跳屏 —— 营地重开，篝火熄、冒一行体力
 	MendedPlaces.settle(run)     # TRACE-01：刚修好的桥、路牌当场就有
@@ -6837,10 +6899,11 @@ func take_loot(uid: int) -> bool:
 	if run == null:
 		return false
 	var held := _loot_uids()
+	var stolen := P07TheftSettlement.tidying(run) != ""
 	var ok := run.take_loot(uid)
 	seen_loot.erase(uid)
 	if run.pending_loot == null:
-		_after_loot(held)
+		_after_loot(held, stolen)
 	return ok
 
 
@@ -6848,25 +6911,30 @@ func take_all_loot() -> int:
 	if run == null:
 		return 0
 	var held := _loot_uids()
+	var stolen := P07TheftSettlement.tidying(run) != ""
 	var n := run.take_all_loot()
-	_after_loot(held)
+	_after_loot(held, stolen)
 	return n
 
 
 func discard_loot() -> void:
 	if run == null:
 		return
+	var stolen := P07TheftSettlement.tidying(run) != ""
 	P07TheftSettlement.dropped(run)     # P07-L1-17：偷到的那件正在整理：不要了（不回池、不退次数）
 	var held := _loot_uids()
 	run.discard_loot()
-	_after_loot(held)
+	_after_loot(held, stolen)
 
 
 ## 这一份待拾取处理完了（拿完 / 全拿 / 不要了）：忘掉它里面「亮过」的，往下走
-func _after_loot(held: Array[int]) -> void:
+## [param stolen] = 这一份是偷来、正在整理的那件
+func _after_loot(held: Array[int], stolen: bool) -> void:
 	_forget_seen(held)
 	if run.pending_loot == null:
 		P07TheftSettlement.after_loot(run)     # P07-L1-17：偷到的那件收完了：回到战前屏（同一敌人）
+		if stolen:
+			save()     # QA-Action-Ledger：收完就落盘，不然读最近的档又回到没收
 	_flush()
 
 
@@ -7166,6 +7234,7 @@ func _adopt(state: RunState) -> void:
 			_push(entry))
 	ev.option_chosen.connect(func(_n: MapNode, option: EventOption): _chosen_option = option)
 	ev.event_resolved.connect(func(node: MapNode, outcome: StringName, detail: Dictionary):
+		_choice_detail = detail     # SEEN-01
 		# 196：营地里只回了体力、扣了倒计时（扎营）不弹结果页 —— 营地里冒一行字说回了几点
 		if _camp_choice and detail.keys().all(func(k): return k in ["restored", "waited", "xp"]):
 			_camp_extra += int(detail.get("restored", 0))
@@ -7280,6 +7349,10 @@ func _flush() -> void:
 	if run != null and run.events.pending_event() != null:
 		# 队列空了还有一个等着选的事件（接着放的、或读档回来的）
 		_go(Screen.EVENT, {"node": run.events.pending_node(), "def": run.events.pending_event()})
+		return
+	if run != null and run.pending_loot != null and P07TheftSettlement.tidying(run) != "":
+		# QA-Action-Ledger：偷到的那件还没收（读档回来的）：先收，收完才回战前屏
+		_go(Screen.LOOT, {"container": run.pending_loot})
 		return
 	if run != null and not run.events.pending_battle.is_empty():
 		# 084：等着开打的一场（读档回来的）：停在战前准备屏

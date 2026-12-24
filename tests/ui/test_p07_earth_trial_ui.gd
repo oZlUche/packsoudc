@@ -74,6 +74,7 @@ static func frame_trial_flow(t: TestCase, root: Window) -> void:
 			back.pressed.emit()
 		t.check(w.is_queued_for_deletion() or not w.is_inside_tree(), "%s：返回关窗" % lang)
 		t.check(p.is_inside_tree() and p.find_child("EarthTrial", true, false) != null, "%s：万神院页还在、入口还在" % lang)
+		_close(w)
 		p.queue_free()
 		W178._cleanup()
 	UiText.lang = keep_lang
@@ -116,7 +117,7 @@ static func frame_trial_fit(t: TestCase, root: Window) -> void:
 				t.check(frame.encloses((k as Control).get_global_rect()), "%s：「%s」在窗口里 %s ⊂ %s" % [tag, (k as Button).text, (k as Control).get_global_rect(), frame])
 			t.check(frame.encloses((w._report.get_parent() as Control).get_global_rect()), "%s：右栏在窗口里" % tag)
 			w.hide()     # 同一帧里连开六扇：不先收起，下一扇独占时引擎报错
-			w.queue_free()
+			_close(w)     # 独占窗口不能同时有两扇：下一组开窗前这一扇先出树
 			p.queue_free()
 			W178._cleanup()
 	UiText.lang = keep_lang
@@ -139,3 +140,12 @@ static func _fit(t: TestCase, keys: Array, tag: String) -> void:
 		var fnt := key.get_theme_font("font")
 		var w := fnt.get_string_size(key.text, HORIZONTAL_ALIGNMENT_LEFT, -1, key.get_theme_font_size("font_size")).x
 		t.check(key.size.x > 0.0 and w <= key.size.x + 0.5, "%s「%s」：字宽 %.0f ≤ 键宽 %.0f" % [tag, key.text, w, key.size.x])
+
+
+## 当场关掉试摆窗，不等帧末
+static func _close(w: Window) -> void:
+	if not is_instance_valid(w):
+		return
+	if w.get_parent() != null:
+		w.get_parent().remove_child(w)
+	w.free()

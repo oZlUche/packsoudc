@@ -79,7 +79,7 @@ const TEXT := {
 	"earth_trial.gap_ground": {"zh": "再往里挪 %d 格就离开边界", "en": "Move %d cell inward to leave the edge"},
 	"earth_trial.gap_pillar": {"zh": "离最中间那一圈还差 %d 格", "en": "%d cell(s) short of the innermost ring"},
 	"earth_trial.gap_dome": {"zh": "已经碰到最中间那一圈", "en": "Already touching the innermost ring"},
-	"earth_trial.armor": {"zh": "【%s】开战护甲", "en": "[%s] armour at battle start"},
+	"earth_trial.armor": {"zh": "【%s】开战护甲", "en": "[%s] armor at battle start"},
 	"earth_trial.boons": {"zh": "【%s】开战随机增益次数", "en": "[%s] random boons at battle start"},
 	"earth_trial.stacks": {"zh": "（每次 %d 层，开战才抽种类）", "en": "(%d stacks each, kind drawn at battle start)"},
 	"earth_trial.sky": {"zh": "【%s】开战真实伤害", "en": "[%s] true damage at battle start"},
@@ -187,6 +187,7 @@ const TEXT := {
 	"notice.pinned": {"zh": "它是你的随身之物，拿不下来", "en": "It's part of your kit and won't come off"},     # 255：按住随身之物
 	"notice.pin_stays": {"zh": "%s不能离开棋盘", "en": "%s can't leave your board"},     # 256：可以挪的随身之物往外放
 	"notice.pin_bag": {"zh": "包上压着随身之物，先把它挪开", "en": "Your kit item sits on this bag: move it off first"},     # 256
+	"notice.more": {"zh": "还有 %d 件", "en": "%d more"},     # NOTICE-01：排不下的合成一条，点开看
 	"notice.busy": {"zh": "先把眼前的事做完", "en": "Finish what's in front of you first"},
 	"notice.not_extract": {"zh": "这里不是撤离点", "en": "This isn't an extraction point"},
 	"notice.extract_closed": {"zh": "这个撤离点已经关闭了", "en": "This extraction point has closed"},
@@ -572,7 +573,7 @@ const TEXT := {
 	"commission.left": {"zh": "还剩 %d 局", "en": "%d runs left"},
 	"commission.hand": {"zh": "手头 %d / %d", "en": "In hand %d / %d"},
 	"commission.pick_for": {"zh": "照配方：%s", "en": "Recipe: %s"},
-	"commission.facility_how": {"zh": "办成《%s》开放", "en": "Opens once %s is done"},
+	"commission.facility_how": {"zh": "办成《%s》开放", "en": "Opens after \"%s\""},
 	"commission.opened": {"zh": "%s开放了", "en": "%s is now open"},
 	"commission.rep": {"zh": "声望 %d", "en": "Standing %d"},
 	"commission.rep_next": {"zh": "声望 %d，下一个节点还差 %d", "en": "Standing %d, %d to the next milestone"},
@@ -1328,9 +1329,9 @@ const TEXT := {
 	"map.rules_title": {"zh": "本图规则　%s", "en": "Map rules · %s"},
 	"map.rules_ok": {"zh": "知道了（Esc）", "en": "Got it (Esc)"},
 	"tut_ask.title": {"zh": "要带你走一遍吗？", "en": "Want a walkthrough?"},     # 240：开场一问
-	"tut_ask.body": {"zh": "序章两张图手把手教你搜、打、撤，每段打完回基地整理。老手可以跳过：每段的固定奖励（金币和道具）照样补进仓库。", "en": "The two prologue runs teach you to search, fight and get out, with a stop at the base after each. If you know the drill, skip them: each run's fixed reward (coins and items) still goes into your storeroom."},
+	"tut_ask.body": {"zh": "序章两张图手把手教你搜、打、撤，每段打完回基地整理。老手可以跳过：每段的固定奖励（金币和道具）照样补进仓库。", "en": "The two prologue runs teach you to search, fight and get out, with a stop at camp after each. If you know the drill, skip them: each run's fixed reward (coins and items) still goes into your Warehouse."},
 	"tut_ask.yes": {"zh": "开始教程", "en": "Start tutorial"},
-	"tut_ask.no": {"zh": "跳过并领取奖励", "en": "Skip and claim rewards"},
+	"tut_ask.no": {"zh": "跳过并领取奖励", "en": "Skip, claim rewards"},
 	"map.hunter_loss": {"zh": "　输了会怎样 —— %s", "en": " · If you lose: %s"},
 	"map.bag": {"zh": "状态", "en": "Status"},
 	"map.bag_hint": {"zh": "整理棋盘上的东西、看人物属性和这一局拿的牌", "en": "Arrange your Board, check your stats and this run's cards"},
@@ -1436,12 +1437,16 @@ const TEXT := {
 	"extra.sluice": {"zh": "开闸：%d 号，花 %d 金", "en": "Sluice: No. %d, %d gold"},
 	"night.title": {"zh": "夜里走", "en": "Leave at night"},
 	"night.day": {"zh": "天亮走", "en": "Leave at dawn"},
-	"night.good": {"zh": "搜索点翻到的头一件高一档，最多 %d 次。开着的商店多摆 %d 件史诗。普通战斗经验 +%d%%，休息多回 %d 点体力。有的东西只有夜里才有", "en": "The first find at a search spot is one rarity higher, up to %d times. Open shops stock %d more epic item. Ordinary fights give +%d%% XP and rests restore %d more vitality. Some things only come out at night"},
+	"night.good": {"zh": "搜索点翻到的头一件高一档，最多 %d 次。打赢精英多一件，最多 %d 次。开着的商店多摆 %d 件史诗。普通战斗经验 +%d%%，休息多回 %d 点体力。有的东西只有夜里才有", "en": "The first find at a search spot is one rarity higher, up to %d times. Beating an elite gives one more item, up to %d times. Open shops stock %d more epic item. Ordinary fights give +%d%% XP and rests restore %d more vitality. Some things only come out at night"},
 	"night.bad": {"zh": "看不远，一半的商店关门，普通战斗的敌人生命 +%d%%，倒计时少 %d", "en": "You can't see far, half the shops are shut, ordinary foes have +%d%% HP, and the countdown is %d shorter"},
 	"night.lamp": {"zh": "提灯四边每空一格，多看 1 步远。紧挨着它的武器伤害 +10%", "en": "Each empty cell beside the lantern lets you see 1 step further. Weapons touching it deal +10% damage"},
 	"night.lamp_now": {"zh": "现在看得见 %d 步远", "en": "You can see %d step(s) out now"},
 	"night.dawn": {"zh": "天亮了。", "en": "Dawn breaks."},
 	"night.dimmed": {"zh": "提灯被扑暗了，接下来 2 步少看 1 步远。", "en": "The lantern dims. You see 1 step less for the next 2 steps."},
+	"night.snuff": {"zh": "熄灯搜一搜", "en": "Search in the dark"},
+	"night.snuff_tip": {"zh": "这里多搜到一件，和头一件同一档。接下来 %d 步灯灭着：只看得见相邻的点，第一场战斗对手开头 2 秒出手快一倍。还能熄 %d 次", "en": "Find one more item here, same rarity as the first. The lantern stays out for the next %d steps: you only see the nearest spots, and your first foe attacks twice as fast for 2 seconds. %d left"},
+	"night.snuffed": {"zh": "灯灭了。", "en": "The lantern is out."},
+	"night.lamp_out": {"zh": "灯灭着", "en": "The lantern is out"},
 	"night.shut": {"zh": "店关着门，天亮才开。", "en": "The shop is shut until dawn."},
 	"night.shut_mark": {"zh": "关门", "en": "Shut"},
 	"night.market_mark": {"zh": "夜市", "en": "Night market"},
@@ -2241,7 +2246,7 @@ const TEXT := {
 	"level.qual_of": {"zh": "第 %d 级：选一张质变牌", "en": "Level %d: pick a Transformation"},
 	"level.qual_faithless": {"zh": "无信者：这一次改为多选一张通用牌", "en": "Faithless: pick one more general card instead"},
 	"level.qual_none": {"zh": "没有能选的质变牌：这一次改为多选一张通用牌", "en": "No Transformation available: pick one more general card instead"},
-	"level.kind_qual": {"zh": "质变", "en": "Transform"},
+	"level.kind_qual": {"zh": "质变", "en": "Transformation"},
 	"level.upgrade": {"zh": "升级", "en": "Upgrade"},
 	"favor.title": {"zh": "神恩", "en": "Favor"},
 	"favor.quals": {"zh": "质变 %d", "en": "Transformations %d"},
@@ -2378,7 +2383,9 @@ const TEXT := {
 	"meter.effect": {"zh": "技能效果", "en": "Effects"},
 	"meter.empty": {"zh": "还没有造成伤害", "en": "No damage yet"},
 	"meter.fx_other": {"zh": "其他效果", "en": "Other effects"},
-	"meter.silent": {"zh": "不造成伤害的反应", "en": "Reactions without damage"},
+	"meter.star": {"zh": "星轨带来的", "en": "From star lines"},     # STAR-READ-01
+	"meter.star_heal": {"zh": "恢复 %s", "en": "%s healed"},
+	"meter.silent": {"zh": "不造成伤害的反应", "en": "Other reactions"},
 	"meter.type_armor": {"zh": "护甲", "en": "Armor"},
 	"meter.type_heal_cut": {"zh": "阻止的恢复", "en": "Healing denied"},
 	"meter.times": {"zh": "%s ×%d", "en": "%s ×%d"},
@@ -3063,7 +3070,7 @@ const TEXT := {
 	"guide.role_brutus": {"zh": "生命和体力高，棋盘宽，能背更多东西。", "en": "High Health and Vitality, a wide board and room for a heavier load."},
 	"guide.role_marcus": {"zh": "武器更轻，出手消耗的耐力也更少，擅长持久战。", "en": "His weapons weigh less and use less Stamina, so he can keep fighting longer."},
 	"guide.material": {"zh": "发现【%s】。%s。右键可查看合成教程；拾取后把两件拖到一起。", "en": "Found %s. %s. Right-click for the crafting guide. After pickup, drag the two together."},
-	"setup.preset_hint": {"zh": "预设任选一套，点一下就换上棋盘；再点「不带预设」换回", "en": "Pick any one preset and it goes straight onto the board; pick \"No preset\" to switch back"},
+	"setup.preset_hint": {"zh": "预设任选一套，点一下就换上棋盘；再点「不带预设」换回", "en": "Click a preset to pack it. \"No preset\" puts it back."},
 	"setup.preset_missed": {"zh": "预设里放不下：%s（包太满；拿掉几件再选）", "en": "Didn't fit from the preset: %s (bags too full; take a few things out and pick again)"},
 	"setup.preset_ticket": {"zh": "×1", "en": "×1"},
 	"setup.preset_ticket_tip": {"zh": "要【%s】×1（核心首领掉落）", "en": "Needs %s ×1 (dropped by core bosses)"},
@@ -3157,7 +3164,7 @@ const TEXT := {
 	"setup.no_map_source": {"zh": "没有地图来源", "en": "no map source"},
 	"setup.boss_tip": {"zh": "地图首领", "en": "Map boss"},
 	"setup.boss_tip_leave": {"zh": "击败后可以撤离", "en": "Beat it and you can extract"},
-	"setup.pick_spawn_flag": {"zh": "先在地图上点一面旗，选出生点", "en": "Click a flag to choose a start"},     # 出生点悬浮窗 §2
+	"setup.pick_spawn_flag": {"zh": "先在地图上点一面旗，选出生点", "en": "Pick a starting flag"},     # 出生点悬浮窗 §2
 	"setup.character": {"zh": "角色", "en": "Character"},
 	"setup.stat_hp": {"zh": "生命", "en": "Health"},
 	"setup.stat_stamina": {"zh": "耐力", "en": "Stamina"},
@@ -3207,7 +3214,7 @@ const TEXT := {
 	"result.tutorial_pending": {"zh": "仓库放不下 %d 件，先记着，腾出地方就放进去", "en": "%d won't fit in the warehouse yet. They go in once there is room."},
 	"result.store_title": {"zh": "置入仓库", "en": "Into the Warehouse"},     # 228：第二页标题木牌
 	# —— 224：结算第一页的账单 ——
-	"ledger.visited": {"zh": "走过的点", "en": "Nodes visited"},
+	"ledger.visited": {"zh": "走过的点", "en": "Places visited"},
 	"ledger.steps": {"zh": "走了多少步", "en": "Steps taken"},
 	"ledger.defeated": {"zh": "击败的敌人", "en": "Enemies defeated"},
 	"ledger.elite": {"zh": "击败的精英", "en": "Elites defeated"},
@@ -3935,7 +3942,7 @@ const TEXT := {
 	"gcard.god_earth_refine": {"zh": "使【大地结晶】的价值和重量+{n}", "en": "Earth Crystals gain +{n} value and +{n} weight"},
 	"perk.nature_near": {"zh": "亲近自然：下一场临时生命上限 +%.0f（共 %.0f）", "en": "Close to Nature: +%.0f temporary Max Health next battle (%.0f total)"},
 	"perk.nature_talk": {"zh": "交谈", "en": "Talk"},
-	"perk.earth_heaven": {"zh": "天地：边缘贴近棋盘边界的道具成为【大地】，非【大地】道具中贴近棋盘中央的道具成为【穹顶】", "en": "Heaven and Earth: items whose edge touches the Board's border become Earth; of the rest, items near the Board's centre become Dome"},
+	"perk.earth_heaven": {"zh": "天地：边缘贴近棋盘边界的道具成为【大地】，非【大地】道具中贴近棋盘中央的道具成为【穹顶】", "en": "Heaven and Earth: items whose edge touches the Board's border become Earth; of the rest, items near the Board's center become Dome"},
 	"perk.earth_toil": {"zh": "苦劳：得到 %d 金钱", "en": "Toil: gained %d Gold"},
 	"perk.earth_train_hp": {"zh": "锻炼：生命上限 +%s", "en": "Tempering: max Health +%s"},
 	"perk.earth_train_stamina": {"zh": "锻炼：耐力上限 +%s", "en": "Tempering: max Stamina +%s"},
@@ -4013,7 +4020,7 @@ const TEXT := {
 	"hunter.loss_vitality": {"zh": "输了体力 -%d", "en": "Vitality -%d"},
 	"hunter.loss_vanish": {"zh": "输了它消失", "en": "it vanishes"},
 	# —— 221 F5a：shop ——
-	"shop.sell_hint": {"zh": "这里只收%s；带回基地能卖%s", "en": "Only %s here; take it back to base to get %s"},
+	"shop.sell_hint": {"zh": "这里只收%s；带回基地能卖%s", "en": "Only %s here; take it back to camp to get %s"},
 	"shop.leave": {"zh": "离开", "en": "Leave"},
 	"shop.leave_tip": {"zh": "离开；桌上没成交的各回各家（Esc）", "en": "Leave; anything on the table that wasn't traded goes back where it came from (Esc)"},
 	"shop.deal": {"zh": "成交", "en": "Deal"},     # 290 天秤座
@@ -4879,7 +4886,6 @@ const TEXT := {
 	"kit.prism_lane": {"zh": "晶石要放在星轨的线上", "en": "Put the crystal on a star line"},
 	"kit.prism_on": {"zh": "在这条线上当作%s", "en": "Counts as %s on this line"},
 	"kit.prism_away": {"zh": "分光没生效，还是%s", "en": "Not split, still %s"},
-	"tip.star": {"zh": "星轨属性：%s", "en": "Chart element: %s"},     # STAR-ELEM-01
 	"kit.star_A": {"zh": "地", "en": "earth"},
 	"kit.star_B": {"zh": "水", "en": "water"},
 	"kit.star_C": {"zh": "火", "en": "fire"},
@@ -5017,7 +5023,7 @@ const TEXT := {
 	"transfer.same": {"zh": "不能拿同一件给自己转移", "en": "An item can't give to itself"},
 	"transfer.source_bad": {"zh": "来源不能用：%s", "en": "Source can't be used: %s"},
 	"transfer.rarity": {"zh": "两件稀有度不同", "en": "The two items differ in rarity"},
-	"transfer.category": {"zh": "两件不是同一品类（盾、甲、武器分开）", "en": "The two items aren't the same kind (shields, armour and weapons are separate)"},
+	"transfer.category": {"zh": "两件不是同一品类（盾、甲、武器分开）", "en": "The two items aren't the same kind (shields, armor and weapons are separate)"},
 	"transfer.stat": {"zh": "两件的词条主属性不同", "en": "The two items' affixes boost different stats"},
 	"transfer.special": {"zh": "这一条是限定词条，不能转移", "en": "That's a restricted affix and can't be transferred"},
 	"transfer.bad_value": {"zh": "这一条的数值不合规则，不能转移", "en": "That affix's value doesn't match the rules, so it can't be transferred"},
@@ -5123,10 +5129,10 @@ const TEXT := {
 	"meta.tutorial_skip": {"zh": "跳过剩余教程", "en": "Skip the rest"},
 	"meta.tutorial_try": {"zh": "体验统一教程", "en": "Try the tutorial"},     # 统一教程 F：切片老档
 	"skip_tut.title": {"zh": "跳过剩余教程？", "en": "Skip the rest of the tutorial?"},
-	"skip_tut.body": {"zh": "没打的几段都算通了，每段的固定奖励补进仓库，你留在基地。局里随机掉的东西不补。", "en": "The runs you haven't played count as done. Their fixed rewards go into your storeroom and you stay at the base. Random loot from those runs isn't included."},
+	"skip_tut.body": {"zh": "没打的几段都算通了，每段的固定奖励补进仓库，你留在基地。局里随机掉的东西不补。", "en": "The runs you haven't played count as done. Their fixed rewards go into your Warehouse and you stay at camp. Random loot from those runs isn't included."},
 	"skip_tut.yes": {"zh": "跳过", "en": "Skip"},
 	"skip_tut.no": {"zh": "接着学", "en": "Keep learning"},
-	"skip_tut.in_run": {"zh": "这一局身上的东西不会带出来，直接回基地。", "en": "Nothing you carry in this run comes out with you. You go straight to base."},
+	"skip_tut.in_run": {"zh": "这一局身上的东西不会带出来，直接回基地。", "en": "Nothing you carry in this run comes out with you. You go straight to camp."},
 	"meta.none_yet": {"zh": "尚无", "en": "None yet"},
 	"meta.sub_codex": {"zh": "图鉴", "en": "Collection"},
 	"meta.sub_records": {"zh": "对局记录", "en": "Run records"},
@@ -5169,7 +5175,7 @@ const TEXT := {
 	"records.detail_where": {"zh": "章节", "en": "Map"},
 	"records.detail_who": {"zh": "角色", "en": "Character"},
 	"records.detail_walk": {"zh": "行程", "en": "Travel"},
-	"records.detail_walk_v": {"zh": "%d 步 · 到过 %d 个点", "en": "%d steps · %d nodes visited"},
+	"records.detail_walk_v": {"zh": "%d 步 · 到过 %d 个点", "en": "%d steps · %d places visited"},
 	"records.detail_work": {"zh": "搜索与制作", "en": "Searches and crafts"},
 	"records.detail_work_v": {"zh": "搜索 %d 次 · 制作 %d 次", "en": "%d searches · %d crafts"},
 	"records.detail_out": {"zh": "带出", "en": "Brought out"},
@@ -5264,6 +5270,9 @@ const TEXT := {
 	"settings.reveal_names": {"zh": "名字全显", "en": "Show all names"},
 	"settings.reveal_names_state": {"zh": "名字全显：%s", "en": "Show all names: %s"},
 	"settings.reveal_names_desc": {"zh": "百科里图鉴没点亮的道具名本来遮成「？」（配方行、相关道具、反应表都遮）。勾上之后一律显示真名 —— 剧透，自己把握。", "en": "Items you haven't discovered yet show as \"?\" in the encyclopedia (recipe lines, related items, reaction table). Turn this on to always show the real names - spoilers, your call."},
+	"settings.seen_slow_state": {"zh": "见过的也慢慢来：%s", "en": "Take it slow every time: %s"},     # SEEN-01
+	"settings.seen_slow_desc": {"zh": "关着时，见过两次的事件不再翻页，见过三次的箱子开得快。", "en": "When off, events you've seen twice skip the page turn, and chests open faster after the third."},
+	"event.last_time": {"zh": "上回：%s", "en": "Last time: %s"},
 	"settings.first_hints": {"zh": "第一次遇到时的提示", "en": "First-time tips"},     # HINT-01
 	"settings.first_hints_state": {"zh": "第一次遇到时的提示：%s", "en": "First-time tips: %s"},
 	"settings.first_hints_desc": {"zh": "头一次遇到新东西时，旁边说一句现在能做什么。每样只说一次。", "en": "The first time you meet something new, a short tip shows what you can do. Each tip appears once."},
@@ -5834,6 +5843,11 @@ const TEXT := {
 	"spec.dir_5": {"zh": "西北", "en": "northwest"},
 	"spec.dir_6": {"zh": "北", "en": "north"},
 	"spec.dir_7": {"zh": "东北", "en": "northeast"},
+	"tip.story_chest": {"zh": "%s，宝箱里找到", "en": "%s, found in a chest"},     # ITEM-STORY-01
+	"tip.story_dig": {"zh": "%s，发掘所得", "en": "%s, dug up"},
+	"tip.story_event": {"zh": "%s，事件中得到", "en": "%s, gained in an event"},
+	"level.own_passive": {"zh": "常驻", "en": "Passive"},     # QA-Faithless-Scout
+	"level.own_active": {"zh": "主动", "en": "Active"},
 }
 
 

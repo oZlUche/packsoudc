@@ -38,6 +38,7 @@ var _export_btn: Control = null
 var _reveal_names_btn: Button = null
 ## HINT-01
 var _first_hints_btn: Button = null
+var _seen_btn: Button = null
 ## 117：开发区的「战斗日志」开关（导出包里整块不画）
 var _trace_btn: Button = null
 ## 150 补 2：调试模式开关
@@ -119,6 +120,9 @@ func open(_payload: Dictionary) -> void:
 	_first_hints_btn = StoneChip.toggle(UiText.t("settings.first_hints"), _flip.bind(&"first_hints"))
 	_first_hints_btn.tooltip_text = UiText.t("settings.first_hints_desc")
 	col.add_child(_first_hints_btn)
+	_seen_btn = StoneChip.toggle("", _flip.bind(&"seen_slow"))     # SEEN-01
+	_seen_btn.tooltip_text = UiText.t("settings.seen_slow_desc")
+	col.add_child(_seen_btn)
 	var cursor_row := _hbox(8)
 	cursor_row.add_child(HeaderTag.new(UiText.t("settings.cursor")))     # 226：「光标」上段头签
 	for skin in UiCursor.SKINS:
@@ -481,6 +485,9 @@ func _refresh() -> void:
 	if _unlock_all_btn != null:
 		_unlock_all_btn.set_pressed_no_signal(flow.settings.unlock_all)
 		_unlock_all_btn.text = UiText.t("settings.unlock_all_state") % (UiText.t("settings.unlock_all_on") if flow.settings.unlock_all else UiText.t("settings.off"))
+	if _seen_btn != null:
+		_seen_btn.set_pressed_no_signal(flow.settings.seen_slow)
+		_seen_btn.text = UiText.t("settings.seen_slow_state") % (UiText.t("settings.on") if flow.settings.seen_slow else UiText.t("settings.off"))
 	if _first_hints_btn != null:
 		_first_hints_btn.set_pressed_no_signal(flow.settings.first_hints)
 		_first_hints_btn.text = UiText.t("settings.first_hints_state") % (UiText.t("settings.on") if flow.settings.first_hints else UiText.t("settings.off"))

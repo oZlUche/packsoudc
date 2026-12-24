@@ -1344,6 +1344,8 @@ static func import_level_rules(data: Dictionary, ctx: Context, report: ImportRep
 				report.error(at + ".excludes", "互斥的牌 '%s' 不在池里" % x)
 		if float(r.get("weight", 1.0)) < 0.0:
 			report.error(at + ".weight", "不能是负数")
+		if float(r.get("weight_after", 0.0)) < 0.0:
+			report.error(at + ".weight_after", "不能是负数")
 		var req := String(r.get("requires", ""))
 		if req != "" and not [String(LevelRules.REQ_WEAPON), String(LevelRules.REQ_ELEMENT)].has(req) and not ctx.tags.is_empty() and not ctx.tags.has(StringName(req)):
 			report.error(at + ".requires", "认不得的出牌条件 '%s'（weapon / element / 一个标签）" % req)
@@ -3380,6 +3382,8 @@ static func _validate_enemy_pool(pool: EnemyPool, ctx: Context, report: ImportRe
 			continue
 		if e.weight <= 0.0:
 			report.error(at + ".weight", "权重应为正")
+		if e.hunter_hp <= 0.0:
+			report.error(at + ".hunter_hp", "倍数应为正")
 		for nt in e.node_types:
 			if not pool.combat_types.has(nt):
 				report.error(at + ".node_types", "'%s' 不在池的 combat_types 里，永远不会出现" % nt)

@@ -54,9 +54,25 @@ static func _past_normals(panel: LevelPickPanel) -> int:
 
 static func _own(panel: LevelPickPanel) -> Array[String]:
 	var out: Array[String] = []
-	for c in panel.find_children("Own_*", "Button", true, false):
-		out.append(String(c.name).trim_prefix("Own_"))
+	for i in panel._pages.get_child_count():
+		panel._select_page(i)
+		var here := panel.find_children("Own_*", "Button", true, false)
+		if here.size() > 4:
+			return ["一页超过四张"]
+		for c in here:
+			out.append(String(c.name).trim_prefix("Own_"))
+	panel._select_page(0)
 	return out
+
+
+## 翻到有这张专属牌的那一页，返回它的键；没有 = null
+static func _own_key(panel: LevelPickPanel, cid: String) -> Button:
+	for i in panel._pages.get_child_count():
+		panel._select_page(i)
+		var key := panel.find_child("Own_" + cid, true, false) as Button
+		if key != null:
+			return key
+	return null
 
 
 static func _note(panel: LevelPickPanel) -> String:
@@ -92,7 +108,7 @@ static func frame_slot(t: TestCase, root: Window) -> void:
 	t.eq(_own(panel), P07AndreusTen.LIVE.filter(func(c: String) -> bool: return not P07AndreusTen.AFTER.has(c)), "十张专属牌都摆出来")
 	t.eq(panel.offered().size(), lv.rules().choices, "原通用回退照摆")
 	t.check(_note(panel).contains(P07FaithlessRun.tx("note_slot")), "提示改成：选一张专属牌，或照原样选一张通用牌")
-	var own_card := panel.find_child("Own_01P2", true, false) as Button
+	var own_card := _own_key(panel, "01P2")
 	t.check(own_card != null and (own_card.find_child("Title", true, false) as Label).text == P07FaithlessRun.card_name("01P2"), "牌名：谈判")
 	var left := lv.pending()
 	own_card.pressed.emit()
@@ -146,7 +162,7 @@ static func _to_ransom(g: Node, cards: Array, price: int = 0) -> Node:
 		if not map.level_pick_open():
 			map.show_level_pick()
 		_past_normals(map.level_pick_panel())
-		var key = map.level_pick_panel().find_child("Own_" + String(cid), true, false) if map.level_pick_panel() != null else null
+		var key = _own_key(map.level_pick_panel(), String(cid)) if map.level_pick_panel() != null else null
 		if key != null:
 			key.pressed.emit()
 		at += 6

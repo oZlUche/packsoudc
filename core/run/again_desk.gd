@@ -1,4 +1,4 @@
-## AGAIN-01【照上回】：四处各自的报价和动手。记了什么在 [SameAgain]，这里算「照上回做一遍要什么、差几份、多少钱」，再照报价做。
+## AGAIN-01【照上回】：五处各自的报价和动手。记了什么在 [SameAgain]，这里算「照上回做一遍要什么、差几份、多少钱」，再照报价做。
 ## 报价带指纹（"key"）：交回来的和现在算的对不上（价钱、料、仓库变了）就一样不动，让玩家再看一眼。
 ## 铁匠铺和集市的报价在局外进度的副本里从头做一遍，所以料、钱、仓库放不放得下都和手动做一样
 class_name AgainDesk
@@ -14,9 +14,11 @@ static func _stay(flow: GameFlow) -> int:
 
 ## 出不出【照上回】
 static func open(flow: GameFlow, place: StringName) -> bool:
-	if flow.meta == null or not SameAgain.ready(flow.meta.same, place, _stay(flow)) or flow.camp_why(EDITS[place]) != "":
+	if flow.meta == null or not SameAgain.ready(flow.meta.same, place, _stay(flow)) or EDITS.has(place) and flow.camp_why(EDITS[place]) != "":
 		return false
 	match place:
+		SameAgain.STALL:
+			return flow.stall_open()
 		SameAgain.BREW:
 			return flow.canteen_open()
 		SameAgain.POT:
@@ -28,7 +30,7 @@ static func open(flow: GameFlow, place: StringName) -> bool:
 	return flow.facility_open(Market.ID)
 
 
-## 酿桶、锅上回的摆法
+## 酿桶、锅、小摊上回的摆法
 static func cells(flow: GameFlow, place: StringName) -> Array:
 	return flow.meta.canteen.last.get("cells", []) if place == SameAgain.POT else SameAgain.seen(flow.meta.same, place).get("cells", [])
 
@@ -70,14 +72,18 @@ static func _plan_cells(flow: GameFlow, place: StringName, out: Dictionary) -> v
 	for cell: Dictionary in cells(flow, place):
 		if not Cookware.SPECS.has(StringName(String(cell["id"]))):
 			want[StringName(String(cell["id"]))] = int(want.get(StringName(String(cell["id"])), 0)) + 1
-	var got: Dictionary = c.coverage(cells(flow, place)) if place == SameAgain.POT else c.barrel.supply_cells(flow.meta, cells(flow, place))
+	var got := {}
+	match place:
+		SameAgain.POT: got = c.coverage(cells(flow, place))
+		SameAgain.STALL: got = flow.meta.stall.supply(flow.meta, cells(flow, place))
+		_: got = c.barrel.supply_cells(flow.meta, cells(flow, place))
 	var lack := {}
 	for cell: Dictionary in got["gaps"]:
 		lack[StringName(String(cell["id"]))] = int(lack.get(StringName(String(cell["id"])), 0)) + 1
 	for id: StringName in want:
 		var miss := int(lack.get(id, 0))
 		_row(out, id, want[id], miss)
-		if miss > 0 and stall_of(flow, id) != null:
+		if miss > 0 and place != SameAgain.STALL and stall_of(flow, id) != null:     # 小摊不补：当天买的客人不要
 			out["fill"][id] = miss
 	if place == SameAgain.BREW and c.barrel.is_sealed():
 		out["why"] = UiText.t("brew.why_%s" % BrewBarrel.WHY_SEALED)

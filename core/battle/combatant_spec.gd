@@ -116,6 +116,8 @@ var breakers: Dictionary = {}
 var throws: ThrowPlan = null
 ## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid
 var shuttle: Dictionary = {}
+## 穿梭匣里自己不再出手的左件 uid（右边没有武器的也在内）。只给每秒伤害的估算用，结算不读
+var shuttled: Array[int] = []
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []
@@ -267,7 +269,28 @@ func stats_with_opening(it: CompiledItem) -> StatSet:
 
 ## 一件道具的预估 DPS（算上开战 buff）
 func estimated_dps_of(it: CompiledItem) -> float:
-	return it.estimated_dps(stats_with_opening(it))
+	var dps := it.estimated_dps(stats_with_opening(it))
+	return dps * _shuttle_pace(it) if dps > 0.0 and shuttled.has(it.source_uid) else dps
+
+
+## 穿梭匣左件的出手频率是它自己出手时的几成：等右边哪把武器出手时它正好冷却完。右边没有武器 = 0
+func _shuttle_pace(left: CompiledItem) -> float:
+	var own := _self_hz(left)
+	var pulls := 0.0
+	for it in items:
+		if int(shuttle.get(it.source_uid, 0)) == left.source_uid:
+			pulls += _self_hz(it)
+	return pulls / (own * ceilf(pulls / own - 0.001)) if own > 0.0 and pulls > 0.0 else 0.0
+
+
+## 一件东西一秒自己出手几次（几条规则取最快的）
+func _self_hz(it: CompiledItem) -> float:
+	var best := 0.0
+	var stats := stats_with_opening(it)
+	for r in it.rules:
+		if r != null and r.cadence != null and r.trigger != null and r.trigger.is_self_driven():
+			best = maxf(best, r.estimated_hz(stats))
+	return best
 
 
 func rough_dps() -> float:

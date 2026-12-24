@@ -15,7 +15,8 @@ static func exists(path: String = DEFAULT_PATH) -> bool:
 	return AtomicFile.exists(path)
 
 
-static func write(state: RunState, path: String = DEFAULT_PATH) -> Error:
+## [param keep_prev]：这一局是从 `.prev` 读进来的 —— 不轮换，写完读回核对，对得上才算写成（同 [method MetaSave.write]）
+static func write(state: RunState, path: String = DEFAULT_PATH, keep_prev: bool = false) -> Error:
 	if state == null:
 		return ERR_INVALID_PARAMETER
 	# 直接写入也不能把尚未成交的桌面当成已提交。GameFlow.save 会先撤桌。
@@ -24,9 +25,19 @@ static func write(state: RunState, path: String = DEFAULT_PATH) -> Error:
 		if not state.events.current_shop.table_empty():
 			return ERR_BUSY
 	PerfMark.begin()
-	var err := AtomicFile.write(path, to_text(state))
+	var text := to_text(state)
+	var err := AtomicFile.write(path, text, keep_prev)
 	PerfMark.end(PerfMark.SAVE)
+	if err == OK and keep_prev and not _verified(path, text):
+		push_warning("RunSave: %s 读回核对不上，.prev 继续留着" % path)
+		return ERR_FILE_CORRUPT
 	return err
+
+
+static func _verified(path: String, text: String) -> bool:
+	if not MetaSave.verified(path, text):
+		return false
+	return map_fault(JSON.parse_string(text)) == ""
 
 
 static func to_text(state: RunState) -> String:
@@ -76,11 +87,49 @@ static func from_text(text: String, items: ItemDatabase, enemies: EnemyDatabase,
 		push_warning("RunSave: 找不到章节 '%s'" % d.get("chapter", ""))
 		_salvage(d, items, report)
 		return null
+	var fault := map_fault(d)
+	if fault != "":
+		push_warning("RunSave: 地图不完整（%s）—— 不拿它续玩，也不打捞" % fault)     # MOD-502
+		return null
 	if report != null:
 		report.stamp_saved = String(d.get("content_stamp", ""))
 		report.stamp_now = ContentPaths.content_stamp()
 	SaveReconcile.run(d, items, report)     # 173：删掉 / 改名的道具在这里对账，折的钱进钱包
 	return RunState.from_dict(d, chapter, items, enemies, sets, report, current_switches)
+
+
+## MOD-502：地图读回来会不会少点、少路，或人站的地方不在图上。会就说是哪一处，完好是空串。
+## 要在 [method RunState.from_dict] 之前问：那边遇到坏的点只会跳过，缺了一角的图一存盘就把好的那份顶掉了
+static func map_fault(d: Dictionary) -> String:
+	var map: Variant = d.get("map", {})
+	if not (map is Dictionary) or not (map.get("nodes", []) is Array) or not (map.get("edges", []) is Array):
+		return "map"
+	var ids := {}
+	for raw: Variant in map.get("nodes", []):
+		if not (raw is Dictionary) or not _is_number(raw.get("id", 0)):
+			return "node"
+		var id := int(raw.get("id", 0))
+		if ids.has(id):
+			return "node %d twice" % id
+		ids[id] = true
+		var produce: Variant = raw.get("produce", {})
+		if produce is Dictionary and not produce.values().all(_is_number):
+			return "node %d produce" % id
+	for raw: Variant in map.get("edges", []):
+		if not (raw is Dictionary) or not _is_number(raw.get("from")) or not _is_number(raw.get("to")):
+			return "edge"
+		if not ids.has(int(raw["from"])) or not ids.has(int(raw["to"])):
+			return "edge %d-%d" % [int(raw["from"]), int(raw["to"])]
+	if int(d.get("phase", RunState.Phase.PICK_SPAWN)) == RunState.Phase.PICK_SPAWN:
+		return ""     # 还没选出生点，本来就没有位置
+	var travel: Variant = d.get("travel", {})
+	if not (travel is Dictionary) or not _is_number(travel.get("current")) or not ids.has(int(travel["current"])):
+		return "current"
+	return ""
+
+
+static func _is_number(v: Variant) -> bool:
+	return (v is float or v is int) and is_finite(float(v))
 
 
 ## 待定 2 A：这一局要作废了 —— 对账后把棋盘、地上、保险箱的道具字典捞进报告（退役的折钱记进 salvage_funds，进局外）
