@@ -68,6 +68,8 @@ var teleport_to: int = -1
 var teleport_cost: int = 0
 ## 8-3：原地耗掉几个行动点（侵蚀照推进）
 var wait_actions: int = 0
+## BELL-01：这一次先欠着的时间（没欠 = 0）
+var owed_actions: int = 0
 
 ## 后果做了什么（给结果页与日志）
 var items_given: Array[StringName] = []
@@ -157,6 +159,8 @@ func detail() -> Dictionary:
 		d["buffs_removed"] = buffs_removed.duplicate()
 	if wait_actions > 0:
 		d["waited"] = wait_actions
+	if owed_actions > 0:
+		d["owed"] = owed_actions
 	if new_type != &"":
 		d["type_changed"] = String(new_type)
 	if teleport_to >= 0:

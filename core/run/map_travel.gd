@@ -60,6 +60,8 @@ var action_cost_mult: int = 1
 var free_step_every: int = 0
 ## BAG-HAUL-01：按这一步改走路倍数（折返包走回头路）。无效时用 [member action_cost_mult]。[RunState] 写
 var step_mult: Callable = Callable()
+## BELL-01：`func(intent: MoveIntent) -> int`，这一步顺带还几点欠着的时间（[BellModule] 设）。不算这一步自己的花费（[member last_cost]）
+var debt_due: Callable = Callable()
 ## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
 var walked: Dictionary = {}
 ## 136：上一次免费之后付过行动点的步数（走一步 / 传送都算；原地等待不算）。跟着存档
@@ -144,6 +146,8 @@ func apply(intent: MoveIntent) -> bool:
 		road = road_provider.call(intent, not arrivals.has(intent.to_id), start_total, start_total + last_cost)
 	clock.spend(last_cost, intent.kind)
 	var end_total := clock.total if clock != null else 0
+	if debt_due.is_valid():
+		clock.spend(int(debt_due.call(intent)), &"bell")     # BELL-01：早于侵蚀推进，返还（赴约等）不看它
 
 	# 3. 侵蚀推进 —— 必须在惩罚结算之前
 	if erosion != null:

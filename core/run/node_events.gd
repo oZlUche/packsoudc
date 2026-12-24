@@ -418,6 +418,22 @@ func option_state(i: int) -> Dictionary:
 	return {"ok": why == "", "why": why}
 
 
+## BELL-01：选第 i 项要在原地花几点时间。会免掉这份时间的效果在这里减，校钟和界面都问它
+func option_time(i: int) -> int:
+	var def := pending_event()
+	var n := 0
+	if def != null and i >= 0 and i < def.options.size():
+		for o in (def.options[i] as EventOption).outcomes:
+			if o is PassTime:
+				n += maxi(0, (o as PassTime).actions)
+	return n
+
+
+## BELL-01：第 i 项的时间为什么不能先欠着（空串 = 能）
+func owe_refusal(i: int) -> String:
+	return hooks.owe_refusal(pending_node(), option_time(i)) if int(pending.get("hunter", -1)) < 0 else UiText.t("bell.no")
+
+
 ## 303：第 i 个选项文字里要看一局才知道的占位符 —— `{lose_name}`（会被拿走的那一件，[method LoseItem.preview]）
 func option_params(i: int) -> Dictionary:
 	var def := pending_event()
@@ -435,15 +451,15 @@ func option_params(i: int) -> Dictionary:
 
 
 ## 玩家选了第 i 个选项：条件过了就依次执行后果，然后按旗子往下走（接下一个事件 / 开搜索 / 开店 / 开战 / 点用过）。
-## 返回 false = 没有待选的事件、选项不存在、条件没过
-func choose(i: int) -> bool:
+## [param owe] = 用校钟把这一项的时间先欠着（BELL-01）。返回 false = 没有待选的事件、选项不存在、条件没过、欠不了
+func choose(i: int, owe: bool = false) -> bool:
 	var def := pending_event()
 	var node := pending_node()
 	if def == null or node == null or i < 0 or i >= def.options.size():
 		return false
 	var option := def.options[i] as EventOption
 	var ctx := _event_ctx(node)
-	if option.locked_reason(ctx) != "":
+	if option.locked_reason(ctx) != "" or (owe and owe_refusal(i) != ""):
 		return false
 	var type := StringName(String(pending.get("type", String(node.type))))
 	var hunter_uid := int(pending.get("hunter", -1))
@@ -477,6 +493,9 @@ func choose(i: int) -> bool:
 		node.content["resolved_type"] = String(ctx.new_type)
 		type = ctx.new_type
 		type_changed.emit(node, type)
+	if owe and hooks.owe_time(node, ctx.wait_actions):     # BELL-01：钟不走，侵蚀和猎手也不动
+		ctx.owed_actions = ctx.wait_actions
+		ctx.wait_actions = 0
 	event_resolved.emit(node, StringName(option.label_for()), ctx.detail())
 	# 8-3：原地耗时：计数、侵蚀推进、站的这个点照结算 —— 可能把体力耗光，所以在判战败之前
 	if ctx.wait_actions > 0 and travel != null:
