@@ -1,0 +1,124 @@
+{
+  "id": "event_later_bet_on_you",
+  "title": "有人押你",
+  "titles": {
+    "en": "Someone's Betting on You"
+  },
+  "text": "两个人蹲在路边下注。「他出不去。」「我赌他出得去。」他们抬头看你。",
+  "texts": {
+    "en": "Two people crouch by the road, laying bets. \"No way out for that one.\" \"I say there is.\" They look up at you."
+  },
+  "options": [
+    {
+      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）",
+      "labels": {
+        "en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "amount": 30
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -30
+        },
+        {
+          "type": "later_promise",
+          "what": "bet",
+          "stake": 30
+        }
+      ]
+    },
+    {
+      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）",
+      "labels": {
+        "en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "amount": 60
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -60
+        },
+        {
+          "type": "later_promise",
+          "what": "bet",
+          "stake": 60
+        }
+      ]
+    },
+    {
+      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）",
+      "labels": {
+        "en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "amount": 100
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -100
+        },
+        {
+          "type": "later_promise",
+          "what": "bet",
+          "stake": 100
+        }
+      ]
+    },
+    {
+      "label": "「我押出不去。」（−{change_money_amount|abs}；战败时营地得 {later_promise_prize} 金）",
+      "labels": {
+        "en": "\"I bet I won't.\" (−{change_money_amount|abs}; if defeated, camp gets {later_promise_prize})"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "amount": 30
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -30
+        },
+        {
+          "type": "later_promise",
+          "what": "against",
+          "stake": 30,
+          "prize": 60
+        }
+      ]
+    },
+    {
+      "label": "「你们很闲。」（体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "\"You two have time to spare.\" (Vitality +{restore_vitality_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "say",
+          "text": "「是啊。」",
+          "texts": {
+            "en": "\"We do.\""
+          }
+        }
+      ]
+    }
+  ]
+}

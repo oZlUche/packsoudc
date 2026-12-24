@@ -44,7 +44,7 @@ static func plan(board: GridInventory, me: CombatantSpec) -> Array[Array]:
 				var column := i if row % 2 == 0 else columns - 1 - i
 				var box := Rect2i(frame.position + Vector2i(column, row) * side_len, Vector2i(side_len, side_len)).intersection(frame)
 				if covered_in(board, box) > 0:
-					out.append([side_len, box.position.x, box.position.y, box.size.x, box.size.y, _touching(board, me, box)])
+					out.append([side_len, box.position.x, box.position.y, box.size.x, box.size.y, touching(board, me, box)])
 	return out
 
 
@@ -86,7 +86,7 @@ static func dimmed(board: GridInventory, me: CombatantSpec) -> Array[int]:
 
 
 ## 不带类型：战斗包存进去再读出来要一模一样
-static func _touching(board: GridInventory, me: CombatantSpec, box: Rect2i) -> Array:
+static func touching(board: GridInventory, me: CombatantSpec, box: Rect2i) -> Array:
 	var out := []
 	for it in me.items:
 		if it.is_active() and board.has_item(it.source_uid):

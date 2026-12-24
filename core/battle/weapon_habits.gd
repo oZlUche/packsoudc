@@ -234,7 +234,7 @@ static func lines(rule: AbilityRule, stats: StatSet) -> Array[String]:
 			out.append((e as CycleDamage).habit_line(stats))
 		elif e is WearDamage:
 			out.append((e as WearDamage).habit_line())
-		elif e is DelayFoeWeapon or e is ReturnHit:
+		elif e is DelayFoeWeapon or e is ReturnHit or e is ThrowOut:
 			out.append((e as CombatEffect).describe())
 	var cd := rule.cadence as CooldownCadence
 	if cd != null and cd.hurry_on_foe > 0.0:

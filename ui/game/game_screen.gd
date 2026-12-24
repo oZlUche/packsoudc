@@ -181,6 +181,9 @@ func refresh() -> void:
 ## 叠层：搜索 / 商店 / 战利品收起回地图（最小化），事件屏关背包、结果页继续；底屏：地图关对话框 / 背包，开局 / 基地 / 设置 / 读取存档回主菜单。
 ## 默认不接（战前准备与等着选的事件必须处理，主菜单没有可回的）
 func escape() -> bool:
+	if home_sheet() != null:     # RETURN-01
+		close_home_tidy()
+		return true
 	return false
 
 
@@ -504,6 +507,39 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 	var frame := OverlayFrame.new(margin)
 	frame.set_title(title)
 	return frame
+
+
+#region RETURN-01【收拾】（结算第二页、基地「仓库」页共用）
+var _home_sheet: Control = null
+
+
+func open_home_tidy(wh: Control) -> Control:
+	if home_sheet() != null:
+		return _home_sheet
+	_home_sheet = _shade(0.72, true)
+	_home_sheet.name = "HomeTidyPage"
+	_home_sheet.z_index = 10
+	var body = preload("res://ui/game/home_tidy_sheet.gd").new()
+	var panel := _modal_panel(UiText.t("home.title"), 24)
+	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_home_tidy))
+	_home_sheet.get_child(0).add_child(panel)
+	panel.content.add_child(body)
+	body.setup(flow)
+	body.changed.connect(func() -> void: wh.emit_signal("changed"))
+	ModalFocus.open(_home_sheet)
+	return _home_sheet
+
+
+func home_sheet() -> Control:
+	return _home_sheet if _home_sheet != null and is_instance_valid(_home_sheet) and not _home_sheet.is_queued_for_deletion() else null
+
+
+func close_home_tidy() -> void:
+	if home_sheet() != null:
+		ModalFocus.close(_home_sheet)
+		_home_sheet.queue_free()
+	_home_sheet = null
+#endregion
 
 
 ## 「获得」弹窗（作者 12-05）：直接给的东西一件一行，写明已经放在地上。返回整张遮罩（已经加进本屏）

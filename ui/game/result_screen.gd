@@ -105,6 +105,8 @@ func ledger() -> LedgerView:
 
 ## 277 第 1 条：确认键 = 这一步的「继续」
 func confirm_key(_space: bool) -> bool:
+	if home_sheet() != null:     # RETURN-01：单子开着，不替他点「继续」
+		return false
 	if recap != null:
 		return true     # LOSS-01：正开着【看看这一场】
 	if _continue == null or _continue.disabled or not _continue.is_visible_in_tree():
@@ -470,6 +472,7 @@ func _add_insight(page: Control) -> void:
 	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
 		_side.add_child(sheet)
+	_add_later()
 	_add_mark()
 	_add_trophy()
 	_add_closing()
@@ -486,6 +489,16 @@ func _add_mark() -> void:
 	var box := side_box(PanelContainer.new())
 	box.name = "RuleMark"
 	box.add_child(UiTheme.make_wrapped(UiText.t("rule.kept") % BoardVow.name_of(flow.last_mark), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(box)
+
+
+## LATER-01：撤离时才知道结果的那件事
+func _add_later() -> void:
+	if _r == null or _r.later == "":
+		return
+	var box := side_box(PanelContainer.new())
+	box.name = "LaterLine"
+	box.add_child(UiTheme.make_wrapped(_r.later, 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
 	_side.add_child(box)
 
 
@@ -833,6 +846,7 @@ func _add_warehouse(col: VBoxContainer) -> void:
 	_wh.art_buttons = true
 	_wh.board_cell = BOARD_CELL
 	_wh.setup(flow, font)
+	_wh.home_asked.connect(open_home_tidy.bind(_wh))     # RETURN-01
 	_wh.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_wh)
 	if _area != null:     # 量石板内容区（锚在屏上，不随内容变）；量滚动区会被仓库撑宽、越放越大

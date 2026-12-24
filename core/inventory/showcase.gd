@@ -29,12 +29,14 @@ static func exhibits(board: ItemContainer) -> Dictionary:
 	return out
 
 
-## 这一件是不是这一场不参战的：展品，或整件在护送夹袋里（只看它碰到的包，逐件查用这个）
+## 这一件是不是这一场不参战的：展品、整件在护送夹袋里、悬在井口袋洞里（只看它碰到的包，逐件查用这个）
 static func shown(board: ItemContainer, inst: ItemInstance) -> bool:
 	var grid := board as GridInventory
 	if grid == null or inst == null or inst.def == null or grid.acts_as_bag(inst.def) or not grid.has_item(inst.uid):
 		return false
 	if HaulRelief.held(grid, inst):     # BAG-PACK-03：护送夹袋里的也这样停用（不算展品，不进 [method exhibits]）
+		return true
+	if OddBags.hung(grid, inst):     # BAG-PACK-04：悬在井口袋洞里的
 		return true
 	for b in grid.bags_touching(inst.uid):
 		var bag := grid.get_item(b)

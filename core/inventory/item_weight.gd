@@ -131,7 +131,7 @@ static func of_in(inst: ItemInstance, c: ItemContainer) -> int:
 	if inst.state.has(WEIGHT_MULT_KEY):
 		w = roundi(w * float(inst.state[WEIGHT_MULT_KEY]))     # 大地之神【宝石化】：这一件的重量翻倍
 	var bag := bag_def_of(inst, c)
-	return w if bag == null or bag.bag_weight_mult == 1.0 else roundi(float(w) * bag.bag_weight_mult)
+	return OddBags.weight_in(c, inst, w if bag == null or bag.bag_weight_mult == 1.0 else roundi(float(w) * bag.bag_weight_mult))     # BAG-PACK-04：棋盘布袋
 
 
 ## 209：这一件整件装在哪个包里（棋盘模式的 [GridInventory]，[method GridInventory.bag_of]）；不在包里 / 不是棋盘返回 null

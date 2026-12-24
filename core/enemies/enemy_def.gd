@@ -65,6 +65,10 @@ func signature_at(p_strength: int) -> Array[StringName]:
 
 ## 这件道具这个身份能不能背（不看流派、稀有度）：没列身份标签 = 都能
 func allows_item(def: ItemDef) -> bool:
+	if def != null and def.combat != null:
+		var throwing := ThrowOut.of_rules(def.combat.rules)
+		if throwing != null and throwing.what == ThrowOut.BESIDE:
+			return false     # THROW-01：敌人包里没有石料，投石索给了也扔不出东西
 	return item_tags.is_empty() or (def != null and def.has_any_tag(item_tags))
 
 ## 165（作者定）：**身份固定的相邻组合** —— 每组是几件道具 id（`[["longbow", "arrows"]]`）。挑出来的道具里这几件都在时一定摆成一组、

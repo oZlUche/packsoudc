@@ -1,0 +1,24 @@
+{
+  "id": "checker_bag_fine",
+  "display_name": "细格棋盘布袋",
+  "display_names": {
+    "en": "Fine Checkerboard Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111",
+    "1111",
+    "1111"
+  ],
+  "rarity": 3,
+  "material": "cloth",
+  "is_bag": true,
+  "pack": {
+    "kind": "checker",
+    "cut": 55
+  }
+}

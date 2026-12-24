@@ -58,6 +58,10 @@ var seed: int = 0
 var adjacency_without := 0
 ## TERRAIN-01：这一场的地形（[method Terrain.of]）；空 = 平地
 var terrain: Dictionary = {}
+## THROW-01：只有 [ThrowPlan] 拿掉扔出去的那几件重编时填：正在重编；不在的各有几件（定义 id → 几件）；原样编译时按件随机挑中的那几件（照用，不重挑）
+var replanning := false
+var thrown_ids: Dictionary = {}
+var picked: Dictionary = {}
 
 ## P07-1E：本趟接受了「分担防护」试用时由一局那边填进来的换算函数
 ## （board, fighters, dormant, grants）→ grants；空的就是没试用。战斗这边不认识一局的类，所以只拿一个函数

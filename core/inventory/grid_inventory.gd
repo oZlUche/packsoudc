@@ -203,7 +203,7 @@ func free_cell_count() -> int:
 	for y in size.y:
 		for x in size.x:
 			var c := Vector2i(x, y)
-			if is_covered(c) and _occ[_idx(c)] == EMPTY_UID:
+			if is_covered(c) and _occ[_idx(c)] == EMPTY_UID and not _in_hole(c):
 				n += 1
 	return n
 
@@ -213,9 +213,14 @@ func usable_cell_count() -> int:
 	var n := 0
 	for y in size.y:
 		for x in size.x:
-			if is_covered(Vector2i(x, y)):
+			if is_covered(Vector2i(x, y)) and not _in_hole(Vector2i(x, y)):
 				n += 1
 	return n
+
+
+## BAG-PACK-04：这一格是井口袋的洞
+func _in_hole(c: Vector2i) -> bool:
+	return requires_bag and OddBags.in_hole(get_item(bag_at(c)), c)
 
 
 func _idx(c: Vector2i) -> int:
@@ -373,7 +378,7 @@ func _cells_free(cells: Array[Vector2i], origin: Vector2i, ignore_uid: int) -> b
 
 ## 这件东西落在这些格子上时，**每一个**被它碰到的包都得接受它 ——
 ## 只收药水的药水带，哪怕只被一把步枪压住一格，也不该收。
-func _touched_bags_accept(cells: Array[Vector2i], origin: Vector2i, def: ItemDef) -> bool:
+func _touched_bags_accept(cells: Array[Vector2i], origin: Vector2i, def: ItemDef, ignore_uid: int = EMPTY_UID) -> bool:
 	if not requires_bag:
 		return true
 	var seen := {}
@@ -385,6 +390,12 @@ func _touched_bags_accept(cells: Array[Vector2i], origin: Vector2i, def: ItemDef
 		var bag_inst: ItemInstance = _items.get(owner, null)
 		if bag_inst != null and not _bag_accepts(bag_inst.def, def):
 			return false
+		if bag_inst != null and not OddBags.kind_of(bag_inst.def).is_empty():     # BAG-PACK-04：井口袋的洞
+			var at: Array[Vector2i] = []
+			for p in cells:
+				at.append(origin + p)
+			if not OddBags.cells_ok(self, bag_inst, at, ignore_uid):
+				return false
 	return true
 
 
@@ -407,7 +418,11 @@ func can_place_bag(cells: Array[Vector2i], origin: Vector2i, ignore_uid: int = E
 func can_place_def(def: ItemDef, origin: Vector2i, rot: int, ignore_uid: int = EMPTY_UID) -> bool:
 	if acts_as_bag(def):
 		return accepts(def) and can_place_bag(def.cells_rotated(rot), origin, ignore_uid)
-	return terrain_allows(def, origin, rot) and _cells_free(def.cells_rotated(rot), origin, ignore_uid)
+	return terrain_allows(def, origin, rot, ignore_uid) and _cells_free(def.cells_rotated(rot), origin, ignore_uid)
+
+
+## BAG-PACK-04：正在把原来悬在洞里的东西原样摆回去（读档、跟着包搬、放回原处）—— 撑着它的可能还没摆，先不查四边
+var rehanging := false
 
 
 ## 不超过这么多格的棋盘才能用一个整数记占格（[method open_mask]）
@@ -428,7 +443,7 @@ func open_mask(def: ItemDef) -> int:
 		if not takes.has(owner):
 			var bag_inst: ItemInstance = _items.get(owner, null)
 			takes[owner] = bag_inst == null or not requires_bag or _bag_accepts(bag_inst.def, def)
-		if takes[owner]:
+		if takes[owner] and not (owner != EMPTY_UID and OddBags.in_hole(_items.get(owner), Vector2i(i % size.x, floori(float(i) / size.x)))):     # BAG-PACK-04：洞不拿来自动装
 			out |= 1 << i
 	return out
 
@@ -444,6 +459,12 @@ func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 		return _pin_fits(inst.def.cells_rotated(rot), origin, inst.uid, not inst.is_anchored(), inst.def)
 	if can_place_def(inst.def, origin, rot, inst.uid):
 		return true
+	if requires_bag and not rehanging and not _items.has(inst.uid) and inst.origin == origin and inst.rotation == rot:     # BAG-PACK-04：放回它刚才悬着的地方
+		rehanging = true
+		var back := can_place_def(inst.def, origin, rot, inst.uid)
+		rehanging = false
+		if back:
+			return true
 	if stack_quota <= 0 or acts_as_bag(inst.def):
 		return false
 	if stack_mode and can_stack(inst, origin, rot):
@@ -474,13 +495,13 @@ func _pin_fits(cells: Array[Vector2i], origin: Vector2i, ignore_uid: int, on_bag
 ##
 ## 表现层用它把落点分成三档：地形不允许（红）、允许且空着（绿）、
 ## 允许但压着别人（黄，会顶掉）。
-func terrain_allows(def: ItemDef, origin: Vector2i, rot: int) -> bool:
+func terrain_allows(def: ItemDef, origin: Vector2i, rot: int, ignore_uid: int = EMPTY_UID) -> bool:
 	if def == null or not accepts(def) or acts_as_bag(def):
 		return false
 	var cells := def.cells_rotated(rot)
 	if not _terrain_ok(cells, origin):
 		return false
-	return _touched_bags_accept(cells, origin, def)
+	return _touched_bags_accept(cells, origin, def, ignore_uid)
 
 
 ## 这个落点会顶掉哪些普通物品，uid 升序去重。
@@ -1023,6 +1044,8 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 				ok = false
 			elif not covered.has(p) and _bag_owner[_idx(p)] == EMPTY_UID:
 				ok = false        # 原来那半边的依托没了
+			elif covered.has(p) and OddBags.is_hole(bag.def, origin, rot, p):
+				ok = false        # BAG-PACK-04：那几格现在是洞
 			elif _occ[_idx(p)] != EMPTY_UID or taken.has(p):
 				ok = false
 			if not ok:
@@ -1069,7 +1092,10 @@ func attach_bag_shedding(payload: Dictionary, origin: Vector2i, rot: int) -> Dic
 	for i in contents.size():
 		var inst: ItemInstance = contents[i]
 		var g := to_global(bag, locals[i], inst, origin, rot)
-		if not place(inst, g["origin"], int(g["rot"])):
+		rehanging = true
+		var done := place(inst, g["origin"], int(g["rot"]))
+		rehanging = false
+		if not done:
 			failed = true
 			break
 		placed_.append(inst)
@@ -1140,7 +1166,7 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 	# 格 p 换包之后归哪个包（EMPTY_UID = 没包）
 	var owner_after := func(p: Vector2i) -> int:
 		if cover.has(p):
-			return bag.uid
+			return EMPTY_UID if OddBags.is_hole(bag.def, origin, rot, p) else bag.uid     # BAG-PACK-04：洞接不住旧东西
 		var o := _bag_owner[_idx(p)]
 		return EMPTY_UID if gone.has(o) else o
 	var occupied_after := func(p: Vector2i) -> bool:
@@ -1267,7 +1293,7 @@ func find_first_fit(def: ItemDef, allow_rotate: bool = true, ignore_uid: int = E
 		for x in size.x:
 			var origin := Vector2i(x, y)
 			for rot in rot_count:
-				if can_place_def(def, origin, rot, ignore_uid):
+				if can_place_def(def, origin, rot, ignore_uid) and (acts_as_bag(def) or not _in_hole(origin + def.cells_rotated(rot)[0])):     # BAG-PACK-04：洞里悬着的不参战，只由玩家自己放
 					return {"found": true, "origin": origin, "rotation": rot}
 	return miss
 
