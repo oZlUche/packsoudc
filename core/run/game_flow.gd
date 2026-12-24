@@ -3799,6 +3799,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		Relics.place(state, meta)     # RELIC-01：这张图的一块碎块
 		if SideAreas.advances(chapter):
 			GateCallers.depart(state, meta)     # GATE-01：上一位来客写给这一趟的
+		BorrowedUmbrella.place(state, meta)     # CHAIN-03
 		EventChain.place(state)     # CHAIN-01
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 		HandsTable.place(state)     # HANDS-01：前面占了的点不动
@@ -6254,7 +6255,10 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	if not camp_rest.is_empty() and node != null and not run.is_over():
 		_back_to_camp(node, def)     # 196：营地里歇完不跳屏 —— 营地重开，篝火熄、冒一行体力
 	MendedPlaces.settle(run)     # TRACE-01：刚修好的桥、路牌当场就有
+	var umbrella := def != null and BorrowedUmbrella.note(run, meta, def.id)     # CHAIN-03
 	save_meta()     # 091：选项可能立了局外旗标（set_flag）
+	if umbrella:
+		save()     # CHAIN-03：选完就存，读档不能重来
 	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
 		save()     # TECH-TREE-02：看过两份就存，读档不退次数
 	if def != null and (Sides.ABOUT.has(def.id) or OldMapEvents.BY_MAP.values().has(def.id) or def.id == OldMapEvents.PICK):

@@ -123,6 +123,13 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
 		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/rope_rat.json: pet_rope_ratling", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
 		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
+		"res://data/authoring/events/event_umbrella_lend.json: lent_umbrella",
+		"res://data/authoring/events/event_umbrella_other.json: lent_umbrella",
+		"res://data/authoring/events/event_umbrella_other.json: child_button",
+		"res://data/authoring/events/event_umbrella_return.json: lent_umbrella",
+		"res://data/authoring/events/event_umbrella_return_button.json: child_button",
+		"res://data/authoring/events/event_umbrella_return_button.json: kept_umbrella",
+		"res://data/authoring/base_rules/alchemy.json: lent_umbrella", "res://data/authoring/base_rules/alchemy.json: child_button",     # CHAIN-03
 		"res://data/authoring/events/event_letter_ferry.json: named_envelope",     # CHAIN-02：信物只从这几段事件来；灯只看带没带，不发
 		"res://data/authoring/events/event_letter_ferry.json: wet_letter",
 		"res://data/authoring/events/event_letter_found.json: wet_letter",
@@ -183,6 +190,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append("wardens_satchel")
 	# CHAIN-02：没送到的信，只从那三段事件来
 	out.append_array(["wet_letter", "named_envelope"])
+	out.append_array(["lent_umbrella", "kept_umbrella", "child_button"])     # CHAIN-03：只从借伞的那几段来
 	# RACK-01：出征时租的三种背架
 	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
