@@ -43,6 +43,9 @@ var _foot: HBoxContainer = null
 var _notices: VBoxContainer = null
 ## 226 批四：垫在提示下面的便条
 var _note_paper: PanelContainer = null
+## YARD-01：右下角门前的院子；没有存档 = null
+const YardCorner := preload("res://ui/game/yard_corner.gd")
+var yard: YardCorner = null
 
 
 func open(_payload: Dictionary) -> void:
@@ -102,6 +105,15 @@ func open(_payload: Dictionary) -> void:
 	for link in links:
 		_foot.add_child(link)
 
+	yard = null
+	if flow.yard_open():
+		yard = YardCorner.new()
+		area.add_child(yard)
+		yard.setup(flow)
+		yard.minimum_size_changed.connect(_layout, CONNECT_DEFERRED)
+		if brighten:     # 跟着画一起亮起来
+			yard.modulate.a = 0.0
+			create_tween().tween_property(yard, "modulate:a", 1.0, MenuBackdrop.BRIGHTEN)
 	# 098：这个存档位读不回来、已备份的那一句；173：读档时对账 / 挪位 / 打捞过 —— 右下角，没有不占位。
 	# 226 批四：写在一张便条上（浅底墨字，`PANEL_SUMMARY_NOTE`）
 	_note_paper = UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_SUMMARY_NOTE)
@@ -162,7 +174,12 @@ func _layout() -> void:
 	_column.reset_size()
 	_column.position = Vector2((LEFT - UiTheme.MENU_LINE_INDENT) * c, h - (BOTTOM + _column.size.y) * c)
 	_note_paper.reset_size()
-	_note_paper.position = Vector2(w - NOTICE_MARGIN * c - _note_paper.size.x, h - NOTICE_MARGIN * c - _note_paper.size.y)
+	var low := h - NOTICE_MARGIN * c
+	if yard != null:     # 提示便条让到院子上面
+		yard.fit(c)
+		yard.position = Vector2(w - NOTICE_MARGIN * c - yard.size.x, low - yard.size.y)
+		low = yard.position.y - 12.0 * c
+	_note_paper.position = Vector2(w - NOTICE_MARGIN * c - _note_paper.size.x, low - _note_paper.size.y)
 
 
 ## 切到下一种界面语言：写进设置并存盘，然后把菜单原地重建（按钮文字立刻换）

@@ -2075,6 +2075,28 @@ const TEXT := {
 	"loss_ledger.box": {"zh": "匣子消耗", "en": "Box used up"},
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
 	"pages.title": {"zh": "巡路员的日志", "en": "The Warden's Log"},     # PAGES-01
+	"yard.title": {"zh": "门前的院子", "en": "Front Yard"},     # YARD-01
+	"yard.shed": {"zh": "棚子", "en": "Shed"},
+	"yard.barrel": {"zh": "木桶", "en": "Barrel"},
+	"yard.bench": {"zh": "长凳", "en": "Bench"},
+	"yard.line": {"zh": "晾衣绳", "en": "Clothesline"},
+	"yard.lamp": {"zh": "灯柱", "en": "Lamp Post"},
+	"yard.garden": {"zh": "小菜地", "en": "Vegetable Patch"},
+	"yard.mill": {"zh": "石磨", "en": "Millstone"},
+	"yard.scarecrow": {"zh": "稻草人", "en": "Scarecrow"},
+	"yard.well": {"zh": "水井", "en": "Well"},
+	"yard.kennel": {"zh": "狗窝", "en": "Kennel"},
+	"yard.flag": {"zh": "旗杆", "en": "Flagpole"},
+	"yard.cart": {"zh": "没有轮子的车", "en": "Cart Without Wheels"},
+	"yard.tree": {"zh": "一棵树", "en": "A Tree"},
+	"yard.see_reader": {"zh": "晚上，有人坐在灯下的长凳上看书。", "en": "At night, someone sat on the bench under the lamp, reading."},
+	"yard.see_bird": {"zh": "一只鸟停在晾衣绳上，衣服掉了一件。", "en": "A bird landed on the clothesline. A shirt fell off."},
+	"yard.see_dog": {"zh": "狗趴在菜地里，菜少了一棵。", "en": "The dog lay down in the vegetable patch. One cabbage is missing."},
+	"yard.see_water": {"zh": "木桶满了，水溢出来一圈。", "en": "The barrel filled up and spilled a ring of water."},
+	"yard.see_flour": {"zh": "有人搬面粉去车那边，撒了一路。", "en": "Someone carried flour to the cart and left a trail all the way."},
+	"yard.see_sitting": {"zh": "稻草人坐到了长凳上。", "en": "The scarecrow was sitting on the bench."},
+	"yard.see_wind": {"zh": "起风了，旗子展开了。", "en": "The wind picked up and the flag unfurled."},
+	"yard.see_sweep": {"zh": "院子空着，有人来扫了扫地。", "en": "The yard was empty. Someone came by to sweep it."},
 	"letters.title": {"zh": "守夜人的信", "en": "The Night Watch's Letters"},     # LETTER-01
 	"letters.key": {"zh": "拆信", "en": "Open Letter"},
 	"letters.to": {"zh": "致：营地里还醒着的那位", "en": "To whoever is still awake at camp"},

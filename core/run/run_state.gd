@@ -3558,6 +3558,7 @@ func _tally_search(n: MapNode) -> void:
 	if n != null and not searched_nodes.has(n.id):
 		searched_nodes[n.id] = true
 		tally["searches"] = int(tally.get("searches", 0)) + 1
+		tally[Feats.mark_key(MetaState.Yard.SPOT_GROUP, StringName(MetaState.Yard.spot_kind(n)))] = 1     # YARD-01
 
 
 #region 放掉（236）
