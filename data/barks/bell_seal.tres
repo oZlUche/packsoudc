@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_gbnuo"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_uviji"]
+
+[sub_resource type="Resource" id="Resource_pgftk"]
+script = ExtResource("1_gbnuo")
+key = &"open"
+text = "叮。"
+texts = {
+"en": "Ding."
+}
+
+[sub_resource type="Resource" id="Resource_16qwq"]
+script = ExtResource("1_gbnuo")
+key = &"open"
+text = "叮叮，呜！"
+texts = {
+"en": "Ding-ding, aroo!"
+}
+
+[sub_resource type="Resource" id="Resource_e83bh"]
+script = ExtResource("1_gbnuo")
+key = &"reaction"
+text = "呜呜！"
+texts = {
+"en": "Aroo!"
+}
+
+[sub_resource type="Resource" id="Resource_uj601"]
+script = ExtResource("1_gbnuo")
+key = &"hp_half"
+text = "叮……咕噜。"
+texts = {
+"en": "Ding... glub."
+}
+
+[sub_resource type="Resource" id="Resource_sm11c"]
+script = ExtResource("1_gbnuo")
+key = &"hp_low"
+text = "呜……"
+texts = {
+"en": "Aroo..."
+}
+
+[sub_resource type="Resource" id="Resource_kxexd"]
+script = ExtResource("1_gbnuo")
+key = &"foe_low"
+text = "叮！叮！叮！"
+texts = {
+"en": "Ding! Ding! Ding!"
+}
+
+[sub_resource type="Resource" id="Resource_1kajs"]
+script = ExtResource("1_gbnuo")
+key = &"foe_low"
+text = "呜——叮！"
+texts = {
+"en": "Aroooo, ding!"
+}
+
+[sub_resource type="Resource" id="Resource_fprbj"]
+script = ExtResource("1_gbnuo")
+key = &"win"
+text = "叮，叮，叮。"
+texts = {
+"en": "Ding, ding, ding."
+}
+
+[sub_resource type="Resource" id="Resource_fwegg"]
+script = ExtResource("1_gbnuo")
+key = &"lose"
+text = "…………"
+texts = {
+"en": "..."
+}
+
+[resource]
+script = ExtResource("2_uviji")
+id = &"bell_seal"
+lines = Array[ExtResource("1_gbnuo")]([SubResource("Resource_pgftk"), SubResource("Resource_16qwq"), SubResource("Resource_e83bh"), SubResource("Resource_uj601"), SubResource("Resource_sm11c"), SubResource("Resource_kxexd"), SubResource("Resource_1kajs"), SubResource("Resource_fprbj"), SubResource("Resource_fwegg")])

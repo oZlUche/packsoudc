@@ -1,0 +1,24 @@
+{
+  "id": "nesting_bag_master",
+  "display_name": "精工套娃袋",
+  "display_names": {
+    "en": "Master Nesting Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111",
+    "1111",
+    "1111"
+  ],
+  "rarity": 4,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "nesting",
+    "damage": 15
+  }
+}

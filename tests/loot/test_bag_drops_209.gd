@@ -25,7 +25,7 @@ static func run_pool(t: TestCase) -> void:
 	t.not_null(pool, "standard 包池在")
 	if pool == null:
 		return
-	t.eq(pool.entries.size(), 66, "六十六个包（刻符布袋；BAG-HAUL-01 三档运输架与折返包；BAG-FIELD-01 四种三档；BAG-PACK-01、BAG-PACK-02 各四种三档；BAG-PACK-03 两只；ESCAPE-BAG-01 三档；KIT-03 分猎包、育苗匣各三档）")
+	t.eq(pool.entries.size(), 78, "七十八个包（刻符布袋；BAG-HAUL-01 三档运输架与折返包；BAG-FIELD-01 四种三档；BAG-PACK-01、BAG-PACK-02 各四种三档；BAG-PACK-03 两只；BAG-PACK-04 四种三档；ESCAPE-BAG-01 三档；KIT-03 分猎包、育苗匣各三档）")
 	for e in pool.entries:
 		t.check(c.items.get_def(e.bag) != null and c.items.get_def(e.bag).is_bag and e.weight > 0.0, "%s 是包、权重 > 0" % e.bag)
 	t.eq(c.chapter.bag_pool, &"standard", "第一章用 standard")
@@ -50,7 +50,10 @@ static func run_roll_bags(t: TestCase) -> void:
 		var room := 0
 		for b in bags:
 			room += c.items.get_def(b).cell_count()
-		t.check(bags.size() >= 1 and bags.size() <= pool.max_bags, "第 %d 次：1～%d 个包（%s）" % [i, pool.max_bags, bags])
+		var draws := 0.0
+		for b in bags:
+			draws += 1.0 / PackRules.copies(c.items.get_def(b))     # 裂隙双袋一次给两只，算抽了一次
+		t.check(bags.size() >= 1 and roundi(draws) <= pool.max_bags, "第 %d 次：1～%d 个包（%s）" % [i, pool.max_bags, bags])
 		var stopped_early := bags.size() < pool.max_bags and room < 13
 		t.check(room >= 13 or bags.size() == pool.max_bags or stopped_early, "第 %d 次：容量 %d" % [i, room])
 	t.eq(DropResolver.roll_bags(_rolled([]), {}, pool, -1, c.items, rng), [] as Array[StringName], "一件没掉：不掉包")

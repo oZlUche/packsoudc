@@ -28,14 +28,14 @@ const TRIP: Array[String] = ["version", "run_id", "departed", "character", "reso
 	"lore", "buffs", "battle_scale", "mod07", "mod08", "mod09", "mod09_ledger", "mod175_order", "gallery", "pawn", "gardener", "escape_bag",
 	"temp_issued", "earth_events", "earth_trial", "marcus_guard", "earth_tools", "earth_pref", "earth_avoid", "hunt_run", "sun_run",
 	"brute_delay_run", "nature_graft_run", "skill_yield_run", "battle_receipt", "build_sample", "ballast_spent", "guests", "rep_moves", "ways_out",
-	"p06_parcel", "loot_commits", "found_ids", "found_marks", "item_story", "faithless_run", "star_core", "p06_bags", "odd_shops", "fair", "unopened"]
+	"p06_parcel", "loot_commits", "found_ids", "found_marks", "item_story", "faithless_run", "star_core", "p06_bags", "odd_shops", "fair", "later", "unopened"]
 ## 这张图的：用新图开局时的
 const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "intel_seen", "intel_at", "hunters", "erosion", "phase", "end_reason",
 	"map", "travel", "storage", "rng", "events", "pending_loot", "boss_cleared", "searched_nodes", "module_switches", "module_manifest",
 	"paused_modules", "module_skipped", "held_hunter", "mod06", "ground_kept", "weather", "library", "library_destination", "loft", "ice_road",
 	"bunkhouse", "cart", "root_house", "rolling_hold", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
-	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain", "sides", "boots", "night"]
+	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain", "sides", "boots", "night", "pen"]
 ## 记在旧图 [member MapGraph.layout_meta] 里、却是整趟的几样：翻出过的碎块、镜子用过没有、来客写给这一趟的
 const ON_MAP: Array[String] = [Relics.PLACED, Relics.MIRROR_USED, GateCallers.IN_RUN]
 ## 两边都有份的：[method _mix] 里各写各的
@@ -82,6 +82,7 @@ const MODULES := {
 	&"lantern": &"map",
 	&"moving": &"map",
 	&"well": &"map",
+	&"bees": &"map",
 	&"side_area": &"map",
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
 	&"cargo": &"trip",     # CARGO-01：送到了的记着；没送到的在新图另定一个收货点，见 [method _mix_modules]

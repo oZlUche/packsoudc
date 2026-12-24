@@ -121,12 +121,14 @@ static func resolve_due(ctx: BattleContext) -> void:
 func _grab(ctx: BattleContext, victim: CombatantRuntime) -> void:
 	due += EVERY
 	carried = int(victim.snatch_plan.get("uid", 0))
+	if victim.throws != null and victim.throws.is_out(carried):
+		carried = 0     # THROW-01：正飞着，抓了个空
 	back_at = ctx.now + AWAY
 	if carried != 0:
 		victim.away_uid = carried
 		victim.away_until = back_at
 		ctx.schedule.delay_item(victim.side, carried, AWAY, true)
-		_take_out(victim)
+		Throws.aside(victim, _take_out.bind(victim))
 	ctx.emit(BattleEvent.EFFECT_RESOLVED, victim.side, {"effect": String(EFFECT), "phase": "grab", "target": carried})
 
 
@@ -134,7 +136,7 @@ func _give_back(ctx: BattleContext, victim: CombatantRuntime) -> void:
 	back_at = 0
 	if carried == 0:
 		return
-	_put_back(victim)
+	Throws.aside(victim, _put_back.bind(victim))
 	victim.away_uid = 0
 	ctx.emit(BattleEvent.EFFECT_RESOLVED, victim.side, {"effect": String(EFFECT), "phase": "back", "target": carried})
 	carried = 0
@@ -163,8 +165,7 @@ func _take_out(v: CombatantRuntime) -> void:
 		if now_ == was:
 			continue
 		for key: StringName in was.keys():
-			if key == BattleStats.BLOCK or key == BattleStats.AEGIS or String(key).begins_with(BattleStats.MAX_PREFIX) \
-					or BattleStats.default_base(key) != 0 or BattleStats.ITEM_ONLY.has(key):
+			if not sums(key):
 				continue
 			var delta := (now_.total_of(key) if now_ != null else 0) - was.total_of(key)
 			if delta != 0:
@@ -193,6 +194,12 @@ func _relayer(layers: Array[Dictionary], items: Dictionary, key: StringName) -> 
 		else:
 			layers.remove_at(i)
 	layers.sort_custom(_higher)
+
+
+## 逐件加进单位级合计、又跟着东西来去的属性：格挡和庇护按层算，上限不动，乘法单位元的不相加
+static func sums(key: StringName) -> bool:
+	return key != BattleStats.BLOCK and key != BattleStats.BLOCK_RANGED and key != BattleStats.AEGIS and not String(key).begins_with(BattleStats.MAX_PREFIX) \
+		and BattleStats.default_base(key) == 0 and not BattleStats.ITEM_ONLY.has(key)
 
 
 static func _higher(a: Dictionary, b: Dictionary) -> bool:

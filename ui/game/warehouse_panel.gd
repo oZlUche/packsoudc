@@ -16,6 +16,8 @@
 extends MarginContainer
 
 signal changed()
+## RETURN-01：按了【收拾】（由所在的屏弹单子，[method GameScreen.open_home_tidy]）
+signal home_asked()
 
 ## 两块格子之间的空隙
 const ROW_GAP := 20.0
@@ -45,6 +47,7 @@ var _board_scroll: ScrollContainer = null
 var _last_said := ""
 var _store_btn: Button
 var _tidy_btn: Button
+var _home_btn: Button
 ## 430：整理旁的三枚排法键
 var _sort_bar: TidySortBar = null
 ## 224 / 228：结算屏第二页 —— 仓库连同分页签右对齐、分页签换开局那款木签、「一键置入」「整理」木牌拉到 180 × 67，按钮行间隔 14；在 [method setup] 之前设
@@ -125,6 +128,10 @@ func _build() -> void:
 	col.add_child(buttons)
 	_store_btn = _small_button(UiText.t("wh.store_all"), store_all)
 	buttons.add_child(_store_btn)
+	_home_btn = _small_button(UiText.t("home.key"), home_asked.emit)     # RETURN-01
+	_home_btn.name = "HomeKey"
+	_home_btn.tooltip_text = UiText.t("home.key_tip")
+	buttons.add_child(_home_btn)
 	_tidy_btn = _small_button(UiText.t("wh.tidy"), tidy)
 	buttons.add_child(_tidy_btn)
 	_sort_bar = TidySortBar.build(_sort_button, _meta.tidy_sort)     # 430
@@ -459,6 +466,7 @@ func _refresh() -> void:
 		_rebuild_board_view()
 	var pending := _meta.has_pending_board()
 	_store_btn.disabled = not pending
+	_home_btn.visible = HomeTidy.ready(_meta) or not _flow.home_done.is_empty()     # RETURN-01：做完了留着，离开前还能退回
 	_store_btn.visible = _meta.board != null     # 178：没有带回来的背包就不摆「一键置入」（基地「仓库」页只剩整理）
 	_tidy_btn.disabled = _meta.warehouse == null or _meta.warehouse.item_count() <= 1     # 302：按整个仓库
 	if _sort_bar != null:

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_q5bgb"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_malis"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_dscll"]
+
+[sub_resource type="Resource" id="Resource_nu3eq"]
+script = ExtResource("2_malis")
+common_tags = Array[StringName]([&"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_dscll")
+id = &"snow_sweeper"
+display_name = "扫雪的"
+display_names = {
+"en": "Snow Sweeper"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1,
+"max_hp": 170
+}
+signature = Array[StringName]([&"snow_broom"])
+item_tags = Array[StringName]([&"burst", &"food"])
+loadout = SubResource("Resource_nu3eq")
+loot_chance = {
+"seasoned_timber": 0.5
+}
+trick = &"snow_sweep"

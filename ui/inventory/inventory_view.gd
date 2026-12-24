@@ -156,6 +156,8 @@ var view_mode: StringName = VIEW_NORMAL:
 		queue_redraw()
 ## 268：快速出售的勾选模式 —— 左键单击发 [signal item_picked]、不抓（不拖）、双击不发；勾了的（[member selected]，uid → true）左下角画金勾
 var select_mode := false
+## AREA-04：叠在另一块棋盘上面的那块 —— 只有压着东西的格子接鼠标，空格让给下面那块
+var over_other := false
 var _hover_cell := Vector2i(-1, -1)     # 274：鼠标停的格（出了棋盘 = -1）
 const BAG_OUTLINE_WIDTH := 3.0
 var selected: Dictionary = {}
@@ -768,6 +770,10 @@ func _input(event: InputEvent) -> void:
 		queue_redraw()
 
 
+func _has_point(p: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).has_point(p) and (not over_other or uid_at_cell(cell_at_local(p)) != GridInventory.EMPTY_UID)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if inventory == null:
 		return
@@ -870,6 +876,7 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	OddBagMarks.under(self)     # BAG-PACK-04
 	_draw_roots()
 	if not terrain.is_empty():
 		TerrainMark.draw_floor(self, terrain)
@@ -980,6 +987,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	OddBagMarks.over(self)     # BAG-PACK-04
 	_draw_straps()
 	_draw_star_turns()
 	_draw_garden()

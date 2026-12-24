@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_48p2b"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_dro22"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_aphal"]
+
+[sub_resource type="Resource" id="Resource_h0ybn"]
+script = ExtResource("2_dro22")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_aphal")
+id = &"shed_skin"
+display_name = "蜕皮的"
+display_names = {
+"en": "Skin Shedder"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"max_hp": 130
+}
+signature = Array[StringName]([&"beast_fang", &"beast_fang"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_h0ybn")
+board = Vector2i(4, 3)
+species = &"beast"
+bagless = true
+loot_filler = Array[StringName]([&"meat_scrap"])
+loot_chance = {
+"beast_hide": 0.5
+}
+trick = &"skin_shed"

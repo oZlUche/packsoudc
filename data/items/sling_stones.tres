@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_sxpic"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_yq4gq"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_uovyy"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_ybyag"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_wfnm7"]
+[ext_resource type="Script" path="res://core/battle/costs/throw_ready.gd" id="6_7febd"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="7_dmgwx"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="8_ptcx3"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="9_cmvof"]
+[ext_resource type="Script" path="res://core/battle/effects/throw_out.gd" id="10_1sekc"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="11_mlas5"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="12_1uorr"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="13_llajr"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="14_2e1tc"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="15_4rp2v"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="16_cfyut"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="17_rs0mj"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="18_v0e17"]
+
+[sub_resource type="Resource" id="Resource_jthk4"]
+script = ExtResource("4_ybyag")
+seconds = 1.6
+
+[sub_resource type="Resource" id="Resource_qmhwb"]
+script = ExtResource("6_7febd")
+
+[sub_resource type="Resource" id="Resource_05adl"]
+script = ExtResource("7_dmgwx")
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_jm53c"]
+script = ExtResource("9_cmvof")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_1ktou"]
+script = ExtResource("10_1sekc")
+what = "beside"
+per_weight = 6.0
+
+[sub_resource type="Resource" id="Resource_1snxp"]
+script = ExtResource("11_mlas5")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_6up8s"]
+script = ExtResource("3_uovyy")
+trigger = SubResource("Resource_1snxp")
+cadence = SubResource("Resource_jthk4")
+costs = Array[ExtResource("5_wfnm7")]([SubResource("Resource_qmhwb"), SubResource("Resource_05adl")])
+effects = Array[ExtResource("8_ptcx3")]([SubResource("Resource_jm53c"), SubResource("Resource_1ktou")])
+
+[sub_resource type="Resource" id="Resource_84jej"]
+script = ExtResource("12_1uorr")
+rules = Array[ExtResource("3_uovyy")]([SubResource("Resource_6up8s")])
+
+[sub_resource type="Resource" id="Resource_6rt6c"]
+script = ExtResource("17_rs0mj")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("16_cfyut")
+id = &"sling_stones"
+display_name = "投石索"
+display_names = {
+"en": "Stone Sling"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_6rt6c")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"weapon", &"ranged"])
+material = "cloth"
+combat = SubResource("Resource_84jej")
