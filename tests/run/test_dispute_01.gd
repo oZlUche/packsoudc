@@ -396,6 +396,7 @@ static func run_codex(t: TestCase) -> void:
 	t.begin("DISPUTE-01 · 图鉴里选过的一则一句，走开的不写；中英文都有，也搜得到")
 	var f := _flow()
 	f.help_pages = GameFlow.load_help_pages()
+	var keep := UiText.lang     # 别的套件按中文写断言，看完要还原
 	for lang in ["", "en"]:
 		UiText.lang = lang
 		f.meta.sides = {}
@@ -409,7 +410,7 @@ static func run_codex(t: TestCase) -> void:
 				t.check(Sides.lines(f.meta) == [line] and not line.begins_with("side."), "%s" % line)
 				t.check(TextTemplate.strip_bbcode(f.encyclopedia().render("commissions")).contains(line), "页上有这一句")
 				t.check(f.encyclopedia().search(line).has("commissions"), "搜得到")
-	UiText.lang = ""
+	UiText.lang = keep
 	f.meta.sides = {"event_side_medicine": "legion"}
 	t.eq(Sides.lines(f.meta), ["你让车过去了。"], "原话")
 	for event: StringName in ALL:

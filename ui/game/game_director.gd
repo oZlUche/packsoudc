@@ -382,7 +382,12 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
 	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
-	ItemTooltip.star_probe = Callable() if state == null else func() -> GridInventory: return state.board
+	var stars := StarHint.watching(state) if state != null else null     # STAR-READ-01
+	if state != null and not state.board.changed.is_connected(_on_star_board_changed):
+		state.board.changed.connect(_on_star_board_changed)
+	InventoryView.star_probe = Callable() if state == null else func() -> StarHint: return stars
+	ItemTooltip.star_probe = Callable() if state == null else func() -> GridInventory: return state.board if StarHint.learned(state) else null
+	ItemTooltip.star_page_probe = Callable() if state == null else _tooltip_star_page.bind(state)
 	ItemTooltip.boots_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return BootsRun.tip_line(state, inst)     # GLOVE-01
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
@@ -408,6 +413,24 @@ func _on_run_changed(state: RunState) -> void:
 		return "\n".join([line, more]).strip_edges() if more != "" else line
 	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
 	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+## 背包动过，地上和打开的箱子里哪几件补得上也跟着变
+func _on_star_board_changed() -> void:
+	if GroundLayer.current() != null:
+		GroundLayer.current().queue_redraw()
+	get_tree().call_group(InventoryView.GROUP, "queue_redraw")
+
+
+func _tooltip_star_page(run: RunState) -> Array:
+	if not StarHint.learned(run):
+		return []
+	var page := StarHint.page(run)
+	page[0] = (page[0] as Array).map(func(hit: Dictionary) -> Dictionary:
+		var id := String(hit["id"])
+		var god := StarGods.has(run) and StarGods.ORDERS.has(id)
+		return {"id": id, "name": StarGods.god_name(run, id) if god else StarLines.name_of(id), "text": "" if god else StarLines.describe(id, hit["extra"])})
+	return page
 
 
 func _tooltip_new_place(def: ItemDef) -> int:
@@ -656,6 +679,8 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 		var tw: Tween = null
 		if prev != null:
 			_overlay.call("intro_from", prev)
+		elif bool(turn.get("quick", false)):
+			pass     # SEEN-01：见过的，直接就是新的一页
 		elif not turn.is_empty() and _overlay.has_method("book_rect"):
 			_turn_page(turn)
 		else:
@@ -719,7 +744,15 @@ func _intro_pair(screen: int) -> bool:
 func _page_turn_snapshot(screen: int, payload: Dictionary) -> Dictionary:
 	if screen != GameFlow.Screen.EVENT or _overlay == null or _overlay.screen != GameFlow.Screen.EVENT \
 			or not _overlay.has_method("book_rect") or bool(payload.get("restore", false)) \
-			or not UiMotion.enabled(flow.settings) or DisplayServer.get_name() == "headless":
+			or not UiMotion.enabled(flow.settings):
+		return {}
+	var def := payload.get("def") as EventDef
+	var result := def == null     # 结果页跟着刚选完的那则走
+	if result:
+		def = _overlay.get("_def") as EventDef
+	if def != null and SeenEvents.quick(flow.meta, def.id, flow.settings.seen_slow, result):
+		return {"quick": true}
+	if DisplayServer.get_name() == "headless":
 		return {}
 	var book: Rect2 = _overlay.call("book_rect")
 	var img := get_viewport().get_texture().get_image() if book.has_area() else null

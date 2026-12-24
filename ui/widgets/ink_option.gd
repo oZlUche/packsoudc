@@ -12,6 +12,9 @@ const RULE_GAP := 4.0
 
 ## 圈里写的字（"1"…"9"）；空 = 画小菱形
 var mark := ""
+## SEEN-01：上回选的是这一条，右边画一个小脚印
+var stepped := false
+const STEP_W := 30.0
 
 
 static func make(p_text: String, handler: Callable, p_mark: String = "") -> InkOption:
@@ -54,10 +57,25 @@ func _draw() -> void:
 	else:
 		var r := 5.0
 		draw_colored_polygon(PackedVector2Array([mid + Vector2(0, -r), mid + Vector2(r, 0), mid + Vector2(0, r), mid + Vector2(-r, 0)]), col)
+	if stepped:
+		_step(Vector2(size.x - STEP_W * 0.5, mid.y), Color(col, col.a * 0.75))
 	var x0 := float(UiTheme.INK_OPTION_INDENT)
 	var y := size.y - RULE_GAP
 	var line_col := col if lit() else Color(col, 0.35 if not disabled else 0.2)
 	_rule(Vector2(x0, y), Vector2(size.x - 6.0, y), line_col, 2.0 if lit() else 1.2)
+
+
+## 一只斜着的脚印：前掌、后跟、五个趾头
+func _step(at: Vector2, col: Color) -> void:
+	draw_set_transform(at, 0.35, Vector2.ONE * 1.35)
+	for part: Array in [[Vector2(0, -2), Vector2(4.2, 5.0)], [Vector2(0.6, 7), Vector2(3.0, 3.6)]]:
+		var pts := PackedVector2Array()
+		for i in 16:
+			pts.append(part[0] + (part[1] as Vector2) * Vector2.from_angle(TAU * i / 16.0))
+		draw_colored_polygon(pts, col)
+	for i in 5:
+		draw_circle(Vector2(-4.4 + 2.1 * i, -8.0 - [0.4, 1.4, 1.6, 1.0, -0.4][i]), [1.5, 1.25, 1.15, 1.05, 0.95][i], col, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## 一道手绘墨线：沿线轻轻起伏（按条目的位置取相位，几条线不一样），宽度变了只是多画几段，不拉伸

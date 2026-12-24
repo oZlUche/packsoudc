@@ -36,9 +36,15 @@
         ],
         "effects": [
           {
+            "type": "deal_damage",
+            "damage_type": "fire",
+            "amount": 24.0,
+            "damage_stat": ""
+          },
+          {
             "type": "throw_status",
             "buff": "scorch",
-            "stacks": 8
+            "stacks": 2
           }
         ]
       }

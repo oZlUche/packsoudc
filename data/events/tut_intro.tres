@@ -27,8 +27,8 @@ text = "军团把{char}送到了废墟边缘，约好三天后来接。
 texts = {
 "en": "The Legion left {char} at the edge of the ruins. They'll be back in three days.
 
-Nobody lingers here. With luck, you'll turn up something worth keeping. Make too much noise and the locals will turn up instead. Whatever you bring out is yours.
+Nobody lingers here. With luck, you'll find something worth keeping. Make noise and the locals find you. What you bring out is yours.
 
-The little pawn on the map is you. Click a neighboring location to move there and see what happens. Start with the search spot ahead."
+The little pawn is you. Click a neighboring location to go there. Start with the search spot ahead."
 }
 options = Array[ExtResource("1_dsyc1")]([SubResource("Resource_7airh")])

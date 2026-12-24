@@ -88,7 +88,8 @@ func open(payload: Dictionary) -> void:
 
 	_boss = _session == null and flow.run != null and flow.run.boss_cleared and flow.run.boss_way_out()
 	var chest := _session != null and not _session.detached and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
-	_kind = frame_kind_of(_session != null, chest, ChestPlacer.rarity_of(_session.node) if chest else 0, _boss)
+	var foe := _session.foe_chest if _session != null else -1     # HUNTER-BAG-01：猎手留下的
+	_kind = frame_kind_of(_session != null, chest or foe >= 0, foe if foe >= 0 else (ChestPlacer.rarity_of(_session.node) if chest else 0), _boss)
 	_loot_frame = _nine(_kind)
 	_stage.add_child(_loot_frame)
 	_player_frame = _nine("player")
@@ -96,6 +97,7 @@ func open(payload: Dictionary) -> void:
 
 	_loot = LootView.new()
 	_loot.label_font = font
+	_loot.marks_stars = true
 	_loot.inventory = _container
 	if _boss and _container != null and _container == flow.run.pending_loot and _container == flow.run.core_reward_box:
 		_loot.show_core_reward(flow.run, _loot_frame)

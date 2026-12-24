@@ -111,6 +111,8 @@ var same: Dictionary = {}
 var puzzles: Dictionary = {}
 ## ENDS-01：出征页【手头的事】上收起了哪几行（[LooseEnds]）；没收起过不写键
 var ends_off: Array[String] = []
+## SEEN-01：每则事件见过几次、上回选了什么（[SeenEvents]）；没见过不写键
+var event_seen: Dictionary = {}
 ## CARGO-01：接了的那件难带的货（[Cargo]）—— {"id", "chapter": 送到哪张图}；没接是空的
 var cargo: Dictionary = {}
 ## RELIC-01：旧物的碎块、桌上拼到哪、拼好了哪几件（[Relics]）；空 = 不写存档
@@ -1411,6 +1413,8 @@ func to_dict() -> Dictionary:
 		out["cargo"] = cargo.duplicate()     # CARGO-01
 	if not ends_off.is_empty():
 		out["ends_off"] = ends_off.duplicate()     # ENDS-01
+	if not event_seen.is_empty():
+		out["event_seen"] = event_seen.duplicate(true)     # SEEN-01
 	if not relics.is_empty():
 		out["relics"] = relics.duplicate(true)     # RELIC-01
 	if not callers.is_empty():
@@ -1744,6 +1748,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
 	m.ends_off = LooseEnds.from_save(d.get("ends_off"))     # ENDS-01
+	m.event_seen = SeenEvents.from_save(d.get("event_seen"))     # SEEN-01
 	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
 	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始

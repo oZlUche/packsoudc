@@ -856,7 +856,12 @@ func _weighted(left: Array[String], rng: RandomNumberGenerator) -> int:
 
 
 func _weight_now(cid: StringName) -> float:
-	return maxf(0.0, rules().weight_of(cid)) * SkillHundredPerk.weight_mult(cid, _run)
+	var r := rules()
+	var w := r.weight_of(cid)
+	var row := r.card(cid)
+	if count_of(cid) > 0 and row.has("weight_after"):
+		w = float(row["weight_after"])
+	return maxf(0.0, w) * SkillHundredPerk.weight_mult(cid, _run)
 
 
 ## 神的牌给了一件道具（[NatureGifts]）：发 [signal gifted]，界面说一声

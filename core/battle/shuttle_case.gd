@@ -50,6 +50,7 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 		if left == 0:
 			continue
 		spec.item_of(left).stopped = true
+		spec.shuttled.append(left)
 		for uid: int in pair["right"]:
 			spec.shuttle[uid] = left
 

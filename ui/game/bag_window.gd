@@ -467,6 +467,9 @@ func _refresh_gods(run: RunState) -> void:
 ## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
 func _refresh_views(run: RunState) -> void:
 	_refresh_gods(run)
+	if demo_flow != null and is_visible_in_tree() and FirstMetNote.due(demo_flow, StarHint.FORMED):     # STAR-READ-01
+		FirstMetNote.offer(get_parent() as Control, demo_flow, FirstMetNote.board_things(demo_flow, run.board, panel.board_view, false).filter(
+			func(x: Array) -> bool: return x[0] == StarHint.FORMED))
 	var b: Button = _view_btns.get(InventoryView.VIEW_EROSION)
 	if b == null:
 		return

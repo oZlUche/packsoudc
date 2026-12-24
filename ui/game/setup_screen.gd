@@ -445,7 +445,7 @@ func _build_character_page() -> Control:
 	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
 		spec_box.add_child(c)
 	var spec_paper := _bar_paper(spec_box)
-	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
+	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 56, 24)     # 两边的毛边都让开
 	_add_bar(BAR_SPECIALTY, spec_paper)
 	return _bar_col
 
@@ -981,6 +981,7 @@ func _build_map_page() -> Control:
 	middle.add_child(_preview)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
+	_preview.end_hovered.connect(_on_end_hovered)
 	_preview.place_pressed.connect(peek_place)
 	_peek_line = _label("", 20, Color("4a3a28"))
 	_peek_line.name = "PeekLine"
@@ -1365,7 +1366,7 @@ func _sync_faith() -> void:
 
 
 #region FACTION-01 阵营专精
-const SPEC_W := 1230.0     # FACTION-02：六方都到了也只排两行
+const SPEC_W := SpecialtyPicker.WIDTH
 var _spec_picker: SpecialtyPicker = null
 ## 这一趟选的（空 = 不带）与它再挑的那一种
 var spec_faction: StringName = &""
@@ -1981,7 +1982,7 @@ func _hand_meal() -> void:
 
 ## 左栏小悬浮窗（[method _show_side_tip]）：建一次，挂在屏上（top_level）
 func _build_side_tip() -> void:
-	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
+	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 20, 14, 20, 14)
 	_bias_tip.name = "BiasTip"
 	_bias_tip.top_level = true
 	_bias_tip.z_index = 20
@@ -2070,7 +2071,7 @@ func show_preset_hint() -> void:
 		_preset_hint_box.top_level = true
 		_preset_hint_box.z_index = 20
 		_preset_hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
+		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 20, 14, 20, 14)
 		paper.name = "Paper"
 		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		paper.position = Vector2(0, PRESET_HINT_ARROW)
@@ -2955,7 +2956,10 @@ func _rebuild_presets() -> void:
 	for k in _preset_btns.size():
 		_preset_btns[k].pressed.connect(choose_preset.bind(k - 1))     # 第 0 个是「不带」
 		var tag := _preset_btns[k] as PresetTag
-		tag.focus_entered.connect(func(): _show_side_tip(tag, tag.tooltip_text))
+		tag.focus_entered.connect(func():     # 作者 12-24：鼠标点选只有悬浮窗；纸条只给键盘切过来的（它们没有悬停）
+			if tag.has_focus(true):
+				_show_side_tip(tag, tag.tooltip_text))
+		tag.mouse_entered.connect(hide_bias_tip)
 		tag.focus_exited.connect(hide_bias_tip)
 		_preset_box.add_child(tag)
 	var rows := mini(_preset_btns.size(), PRESET_ROWS)
@@ -3087,19 +3091,45 @@ func _apply_preset() -> void:
 	var def := preset()
 	if def == null or board == null:
 		return
-	var missed: Array[String] = []
+	var kit: Array[ItemInstance] = []
 	for id in def.items:
 		var idef := flow.items.get_def(id)
-		if idef == null:
-			continue
-		var inst := ItemInstance.create(idef, 0)
-		inst.uid = flow.meta.allocate_uid()
-		if board.try_add(inst, true):
-			_preset_uids[inst.uid] = true
+		if idef != null:
+			var inst := ItemInstance.create(idef, 0)
+			inst.uid = flow.meta.allocate_uid()
+			kit.append(inst)
+	var left := KitLayout.lay(board, kit)     # START-01
+	while not left.is_empty() and _lay_rack_bag():     # 包不够就从包架再拿一只，整套重摆
+		for inst in kit:
+			if board.has_item(inst.uid):
+				board.remove(inst.uid)
+		left = KitLayout.lay(board, kit)
+	var missed: Array[String] = []
+	for inst in kit:
+		if left.has(inst):
+			missed.append(Names.of(inst.def))
 		else:
-			missed.append(Names.of(idef))
+			_preset_uids[inst.uid] = true
 	if not missed.is_empty():
 		warn(UiText.t("setup.preset_missed") % UiText.t("setup.list_sep").join(missed))
+
+
+## START-01：包架里格子最多的那只普通包摆上棋盘；没有、摆不下返回 false
+func _lay_rack_bag() -> bool:
+	if not _loans_off.is_empty() or loans_on(character()):
+		return false
+	var rack := flow.meta.rack
+	var ids := rack.kinds().filter(func(id: StringName) -> bool: return flow.items.get_def(id) != null and flow.items.get_def(id).bag_accept_tags.is_empty())
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return flow.items.get_def(a).cell_count() > flow.items.get_def(b).cell_count())
+	for id: StringName in ids:
+		var bag := rack.first_of(id)
+		if bag == null or not board.find_first_fit(bag.def)["found"]:
+			continue
+		rack.remove(bag.uid)
+		if board.try_add(bag, true):
+			return true
+		flow.meta.put_bag(bag)
+	return false
 
 
 ## 096：棋盘上预设套的实例
@@ -3812,6 +3842,18 @@ func _on_entry_hovered(id: int) -> void:
 	_show_hint(id)
 
 
+## 停到首领图标上：说这是地图首领、击败后可以撤离（这张图的规则真是这样才写后一句）
+func _on_end_hovered(index: int) -> void:
+	if index < 0 or _page != PAGE_MAP or _spawn_tip == null:
+		close_hint()
+		return
+	var c := chapter()
+	var rules := ContentPaths.load_asset("node_rules", String(c.node_rules)) as NodeRules if c != null and c.node_rules != &"" else null
+	var leaves := rules == null or rules.boss_extracts
+	var at := _preview.get_global_transform() * _preview.end_points()[index]
+	_spawn_tip.show_for(index, UiText.t("setup.boss_tip"), "", UiText.t("setup.boss_tip_leave") if leaves else "", at, MapPreview.end_mark_size * 0.5 + 10.0, get_global_rect())
+
+
 func close_hint() -> void:
 	if _spawn_tip != null:
 		_spawn_tip.close()
@@ -4123,6 +4165,10 @@ func _rebuild_card() -> void:
 		var row := _entry_row(icon, String(e["name"]), String(e["text"]), "", false)
 		rows.add_child(row)
 		_skill_names.append(row.get_meta(&"name_label"))
+		if not e.has("skill"):
+			var strip := _kit_strip(ch)     # START-01
+			if strip != null:
+				(row.get_child(1) as Control).add_child(strip)
 	for f in ch.fixed_items:
 		var def := flow.items.get_def(f.id) if f != null else null
 		if def != null:
@@ -4192,6 +4238,25 @@ func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron
 	return row
 
 
+## START-01：手法下面画出开局就用得上它的那几件 —— 借来的头一只包和放在它里面的东西；一件都没有就不画
+func _kit_strip(ch: CharacterDef) -> Control:
+	if ch.loan_kit.is_empty():
+		return null
+	var row := _hbox(6)
+	row.name = "KitStrip"
+	var home: Dictionary = ch.loan_kit[0]
+	var bag := flow.items.get_def(StringName(home["id"]))
+	for entry in ch.loan_kit:
+		var def := flow.items.get_def(StringName(entry["id"]))
+		if def == null or bag == null or (def != bag and (def.is_bag or not bag.cells_rotated(0).has(Vector2i(entry["x"] - home["x"], entry["y"] - home["y"])))):
+			continue
+		var icon := EntryIcon.pinned(def)
+		icon.tooltip_text = Names.of(def)
+		icon.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.add_child(icon)
+	return row
+
+
 ## 255：右栏 —— 只画形状的棋盘（缺格 + 随身之物，不画包），居中；下面题字、图例、首次赠包小签
 func _build_preview(ch: CharacterDef) -> void:
 	_grooves[2].custom_minimum_size.x = right_width()
@@ -4234,7 +4299,7 @@ func _build_preview(ch: CharacterDef) -> void:
 		_gift_tag = GiftTag.make(gift, right_width() - 2.0 * RIGHT_PAD)
 		_gift_tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_preview_host.add_child(_gift_tag)
-	while _grooves[2].get_combined_minimum_size().y > body_room() and _preview_view.cell_px > PREVIEW_MIN_CELL:
+	while _grooves[2].get_combined_minimum_size().y > minf(PREVIEW_H, body_room()) and _preview_view.cell_px > PREVIEW_MIN_CELL:
 		_preview_view.cell_px -= 4.0     # 383：第一屏条数多了，只看的棋盘格子缩一点（不缩字）
 
 
@@ -4454,6 +4519,7 @@ func _refresh() -> void:
 	if _why != null:
 		_why.text = why if _page == PAGE_MAP else ""     # 同一时间只写第一条
 		_why.visible = _why.text != ""
+		TextFit.shrink_label(_why, _why.custom_minimum_size.x - 36.0, UiTheme.sz(16), 14)     # LANG-HOUR-01：键的右沿在纸外，字居中也要让开纸边
 	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
 	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）
