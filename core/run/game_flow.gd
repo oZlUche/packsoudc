@@ -1319,16 +1319,12 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 
 
 func _character_available(character: CharacterDef) -> bool:
-	if character.id == MerchantRoute.CHARACTER:
-		return MerchantRoute.unlocked(meta)     # ROLE-MERCHANT-01：废墟首次成功撤离后
 	if character.id == &"collector":
 		return collector_unlocked()
-	if character.id == GamblerTable.CHARACTER:
-		return meta.chapter_extractions_of(&"free_mode") > 0     # 从废墟成功撤离过一次
 	if character.id == TamerTame.CHARACTER:
 		return TamerTame.unlocked(meta, enemies)     # ROLE-TAMER-01：累计打赢三种不同的野兽（旧存档按图鉴补算）
 	if character.id != &"gardener":
-		return true
+		return RoleRun.by_id(character.id).unlocked(self)     # 478
 	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
 	return facility_open(&"nursery") and meta.nursery.seq > 0
 
