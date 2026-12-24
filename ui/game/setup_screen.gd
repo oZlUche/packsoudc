@@ -779,7 +779,7 @@ func _build_cash_box(parent: Container) -> void:
 func cash_cap() -> int:
 	if flow == null or flow.meta == null:
 		return 0
-	return maxi(0, flow.meta.funds - flow.preset_price(preset()) - rack_fee())
+	return maxi(0, flow.meta.funds - flow.preset_price(preset()) - rack_fee() - sluice_price())
 
 
 ## 改带入的现金：夹在 0 和仓库余额之间，改完刷读数
@@ -2127,6 +2127,8 @@ func _rebuild_map_list() -> void:
 			continue
 		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
 			_map_list.add_child(_atlas_row())
+		if Sluice.has(flow.meta):
+			_map_list.add_child(_sluice_row())
 		var opts := scale_options_of(c)
 		if opts.is_empty():
 			continue
@@ -2215,12 +2217,111 @@ func _atlas_row() -> Control:
 		var key := StoneChip.make(UiText.t("atlas.second" if second else "atlas.first"), func(): choose_atlas(second))
 		key.name = "Atlas_%d" % (i + 1)
 		key.set_pressed_no_signal(second == second_map)
-		key.mouse_entered.connect(func(): _show_side_tip(row, atlas_note(second)))
-		key.focus_entered.connect(func(): _show_side_tip(row, atlas_note(second)))
+		var note := func() -> void: _show_side_tip(row, atlas_note(second) + ("\n" + UiText.t("atlas.no_sluice") if second and Sluice.fits(chapter()) else ""))
+		key.mouse_entered.connect(note)
+		key.focus_entered.connect(note)
 		key.mouse_exited.connect(hide_bias_tip)
 		key.focus_exited.connect(hide_bias_tip)
 		row.add_child(key)
 	return row
+#endregion
+
+
+#region SLUICE-01 水闸所
+## 挑的是哪道闸（-1 = 不开），以及是给哪张图挑的：换图、换规模、换底图就作废
+var _sluice := -1
+var _sluice_key := ""
+var _sluice_cache := {}
+var _sluice_keys: Array[Button] = []
+
+
+## 现在这张图的两道闸
+func sluice_gates() -> Array[Dictionary]:
+	var c := chapter()
+	if not Sluice.has(flow.meta) or not Sluice.fits(c) or second_map:
+		return [] as Array[Dictionary]
+	var key := _graph_key(c, scale_id)
+	if not _sluice_cache.has(key):
+		_sluice_cache[key] = Sluice.gates(base_graph(c, scale_id))
+	return _sluice_cache[key]
+
+
+## 挑中的那道；没挑 = 空
+func sluice_gate() -> Dictionary:
+	if _sluice < 0 or _sluice_key != _graph_key(chapter(), scale_id):
+		return {}
+	var all := sluice_gates()
+	return all[_sluice] if _sluice < all.size() else {}
+
+
+func sluice_price() -> int:
+	return Sluice.PRICE if not sluice_gate().is_empty() else 0
+
+
+## 挑了闸，之后钱不够付了（换了收费预设）
+func sluice_poor() -> bool:
+	return sluice_price() > 0 and flow.meta.funds < flow.preset_price(preset()) + rack_fee() + Sluice.PRICE
+
+
+## 开第 [param i] 道（-1 = 不开）。只是选上，出发才付钱
+func choose_sluice(i: int) -> void:
+	_sluice = i if sluice_why(i) == "" else -1
+	_sluice_key = _graph_key(chapter(), scale_id)
+	_sync_preview()
+	_refresh_cash()
+	_refresh()
+
+
+## 第 [param i] 道现在开不了的原因（空 = 能开）
+func sluice_why(i: int) -> String:
+	if i < 0:
+		return ""
+	if not Sluice.fits(chapter()):
+		return UiText.t("sluice.no_map")
+	if second_map:
+		return UiText.t("sluice.no_second")
+	if i >= sluice_gates().size():
+		return UiText.t("sluice.no_gate")
+	if flow.meta.funds < flow.preset_price(preset()) + Sluice.PRICE:
+		return UiText.t("sluice.poor") % Sluice.PRICE
+	return ""
+
+
+func sluice_note(i: int) -> String:
+	if i < 0:
+		return UiText.t("sluice.tip_none")
+	var why := sluice_why(i)
+	return why if why != "" else UiText.t("sluice.tip")
+
+
+func _sluice_row() -> Control:
+	var row := _hbox(8)
+	row.name = "SluiceRow"
+	row.add_child(_label(UiText.t("sluice.title"), 16, UiPalette.FG))
+	row.add_child(CoinLabel.make(Sluice.PRICE, 20))
+	_sluice_keys.clear()
+	for i in range(-1, Sluice.COUNT):
+		var key := StoneChip.make(UiText.t("sluice.none") if i < 0 else UiText.t("sluice.gate") % (i + 1), func() -> void: choose_sluice(i))
+		key.name = "Sluice_%d" % (i + 1)
+		var note := func() -> void: _show_side_tip(row, sluice_note(i))
+		key.mouse_entered.connect(note)
+		key.focus_entered.connect(note)
+		key.mouse_exited.connect(hide_bias_tip)
+		key.focus_exited.connect(hide_bias_tip)
+		row.add_child(key)
+		_sluice_keys.append(key)
+	_sync_sluice_row()
+	return row
+
+
+func _sync_sluice_row() -> void:
+	var on := _sluice if not sluice_gate().is_empty() else -1
+	for i in _sluice_keys.size():
+		var key := _sluice_keys[i]
+		if is_instance_valid(key):
+			key.disabled = sluice_why(i - 1) != ""
+			key.set_pressed_no_signal(i - 1 == on)
+			key.queue_redraw()
 #endregion
 
 
@@ -2243,8 +2344,20 @@ func ring_levels(c: ChapterDef, sid: StringName) -> int:
 	return LatticeMapLayout.rows_of(g) if lay is LatticeMapLayout else 0
 
 
-## 182：这一章这一档按现在的种子生成的那张图（缓存；生成不出 null）。入口印记、环数都从它来
+## 182：这一章这一档按现在的种子生成的那张图。入口印记、环数都从它来。挑了闸就是改过路的那一份
 func preview_graph(c: ChapterDef, sid: StringName) -> MapGraph:
+	var g := base_graph(c, sid)
+	var gate := sluice_gate() if c == chapter() and sid == scale_id else {}
+	if g == null or gate.is_empty():
+		return g
+	var key := "%s|s%d" % [_graph_key(c, sid), _sluice]
+	if not _graph_cache.has(key):
+		_graph_cache[key] = Sluice.opened(g, gate)
+	return _graph_cache[key]
+
+
+## 没开闸的原图（缓存；生成不出 null）
+func base_graph(c: ChapterDef, sid: StringName) -> MapGraph:
 	if c == null or c.map_source == null:
 		return null
 	var key := _graph_key(c, sid)
@@ -2268,7 +2381,9 @@ func _sync_preview() -> void:
 		return
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
+	_sync_sluice_row()
 	if key == _preview_key and _preview.levels > 0:
+		_preview.reroute(preview_graph(c, scale_id), sluice_gate())
 		return     # 同一张图（换难度、回到这一页）：不重新化开，挑好的出生点留着
 	_preview_key = key
 	_preview.show_graph(c.map_skin, preview_graph(c, scale_id), scale_id, animate)     # 213：同心环、格阵都按图本身
@@ -2276,6 +2391,7 @@ func _sync_preview() -> void:
 	_forget_spawn()
 	var g := preview_graph(c, scale_id)
 	_preview.set_entries(g if not c.auto_spawn else null)
+	_preview.reroute(g, sluice_gate())
 
 
 func preview() -> MapPreview:
@@ -2285,8 +2401,8 @@ func preview() -> MapPreview:
 ## 180：种子进第三页随机取；调试台指定了下一局的种子就用它
 func _reroll_seed() -> void:
 	run_seed = flow.next_run_seed if flow != null and flow.next_run_seed >= 0 else randi() % 1000000
-	if flow != null and flow.next_run_seed < 0 and AtlasPerks.has(flow.meta, AtlasPerks.SECOND):
-		if AtlasPerks.pin_seed(flow.meta, run_seed):     # FACTION-04：两份底图定下来就不再换，回来一次才有新的
+	if flow != null and flow.next_run_seed < 0 and (AtlasPerks.has(flow.meta, AtlasPerks.SECOND) or Sluice.has(flow.meta)):
+		if AtlasPerks.pin_seed(flow.meta, run_seed):     # FACTION-04、SLUICE-01：底图和闸定下来就不再换，回来一次才有新的
 			flow.save_meta()
 		run_seed = AtlasPerks.pinned_seed(flow.meta)
 	_sync_preview()
@@ -2982,6 +3098,8 @@ func can_depart() -> String:
 		return UiText.t("setup.preset_poor")     # 285：收费预设出发这一刻付钱
 	if not flow.preset_ticket_ok(preset()):     # 285：高级预设出发这一刻扣券（选的时候有，之后没了也拦）
 		return UiText.t("setup.preset_no_ticket") % Names.of(flow.items.get_def(preset().ticket))
+	if sluice_poor():
+		return UiText.t("sluice.poor") % Sluice.PRICE
 	if _spec_block() != "":
 		return _spec_block()     # FACTION-01
 	if _exhibit_wanted() != &"" and _exhibit() == null:
@@ -3165,6 +3283,7 @@ func _go_now() -> bool:
 	flow.map_reveal = reveal_payload()
 	flow.second_map = second_map
 	var last_trip := flow.meta.last_trip
+	flow.sluice = sluice_gate()
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
@@ -3871,10 +3990,11 @@ func _refresh() -> void:
 	if _summary != null:
 		_summary.text = summary_text()
 	_sync_summary_preset()
+	_sync_sluice_row()
 	if _preset_box != null and _presets_signature(_preset_list()) != _preset_sig:
 		_rebuild_presets.call_deferred()     # 285：仓库变了，高级预设缺几件跟着变（挂牌可能正在发信号，晚一拍重做）
 	if _enter_btn != null:
-		_enter_btn.disabled = (_page == 0 and ch == null) or (_page == PAGE_MAP and (needs_spawn() or preset_poor()))     # 182：没挑出生点「出发」灰着；285：收费预设付不起
+		_enter_btn.disabled = (_page == 0 and ch == null) or (_page == PAGE_MAP and (needs_spawn() or preset_poor() or sluice_poor()))     # 182：没挑出生点「出发」灰着；285：收费预设付不起
 	var why := can_depart()
 	if _preview != null:
 		_preview.beckon = _page == PAGE_MAP and needs_spawn()     # 还没挑：旗都描淡金光

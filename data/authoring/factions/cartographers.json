@@ -49,6 +49,12 @@
       "effect": "road_sketch"
     },
     {
+      "id": "sluice",
+      "rep": 75,
+      "kind": "open",
+      "effect": "sluice"
+    },
+    {
       "id": "second_map",
       "rep": 100,
       "kind": "open",
