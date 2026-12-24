@@ -60,6 +60,7 @@ const NAMES := {
 	&"level_prayers_left": "LevelModule：这座神坛还能祷告几次（372）",
 	&"level_gain": "LevelModule：事件直接给经验值，返回实际加了几点（372）",
 	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
+	&"free_search": "FoodModule：这次搜索免不免时间（DISH-01 发条糖；true = 当场用掉）",
 	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
 	&"owe_refusal": "BellModule：这个点上的这几点时间为什么不能先欠着（空串 = 能，BELL-01）",
@@ -212,6 +213,11 @@ func cold_level() -> int:
 ## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
 func root_cells() -> int:
 	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
+
+
+## DISH-01：这次搜索免不免时间。[param commit] = 真的用掉一次；没人接 = 不免
+func free_search(commit: bool = false) -> bool:
+	return bool(_at(&"free_search").call(commit)) if has(&"free_search") else false
 
 
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0

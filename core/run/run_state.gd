@@ -1074,6 +1074,9 @@ func buff_context() -> RunContext:
 	var meal := MealModule.of(self)     # 355：灰灯食堂的那一锅（饱腹没了就不加）
 	if meal != null:
 		meal.modify(ctx)
+	var food := FoodModule.of(self)     # DISH-01：地方菜的负重、眼力、休息
+	if food != null:
+		food.modify(ctx)
 	# 马库斯「行军」：所有信仰；装备（weapon、shield、armor）每层减 5%，五层封顶，乘在原操练之后。
 	if character_id == &"marcus":
 		var lv := LevelModule.of(self)
@@ -2187,6 +2190,11 @@ func _reveal_intel(at: int = -1) -> void:
 	for id in dist:
 		if int(dist[id]) <= reach:
 			intel_seen[int(id)] = true
+
+
+## DISH-01：看得远了，站着的这个点再看一圈
+func look_around() -> void:
+	_reveal_intel()
 
 
 ## 320 A1：这一局普通敌人的生命倍率（有档案的章不吃）

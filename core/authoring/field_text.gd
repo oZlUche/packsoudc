@@ -161,7 +161,8 @@ const ENUM_LABELS := {
 	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲", "trinket": "饰物", "output_count": "一次出几件（只给冶炼）",     # 251 补充一：铁匠铺配方的大类
 	# 468：独立道具编辑器里还显示成英文字段名的
 	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_new_place_every": "每第几次到新地方免一步", "bag_exhibit": "展示柜（里面的东西停用）",
-	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
+	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数", "eat_road": "饱腹期间的走图效果", "learned_at": "从哪一章撤离学会",
+	"rest_vitality": "第一次休息多回体力", "free_search": "免时间的搜索次数", "carry_pct": "负重百分比", "scout": "看得见的距离", "chill_calm": "头几步寒意不涨", "root_calm": "头几步根须不长",
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
 	"grant_need": "增益格要凑成一对（same_tempo 间隔相近 / same_name 同名）", "weapons_only": "只作用于武器", "weapon_auras": "给自己武器的加成",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",

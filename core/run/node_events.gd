@@ -447,7 +447,14 @@ func option_params(i: int) -> Dictionary:
 			var inst := (o as LoseItem).preview(ctx)
 			# 303 复测：一件都拿不走时选项是灰的，也别露出占位符
 			out["lose_name"] = TextTemplate.render("{item:%s}" % inst.def.id, {"_items": items}) if inst != null else UiText.t("event.lose_none")
+	if searches_free(def.options[i] as EventOption):
+		out["pass_time_actions"] = 0     # DISH-01：选项上写的就是这次真花的
 	return out
+
+
+## DISH-01：选这个会搜索，而且这一次不花时间
+func searches_free(option: EventOption) -> bool:
+	return option.outcomes.any(func(o: Variant) -> bool: return o is OpenSearch) and hooks.free_search()
 
 
 ## 玩家选了第 i 个选项：条件过了就依次执行后果，然后按旗子往下走（接下一个事件 / 开搜索 / 开店 / 开战 / 点用过）。
@@ -493,7 +500,9 @@ func choose(i: int, owe: bool = false) -> bool:
 		node.content["resolved_type"] = String(ctx.new_type)
 		type = ctx.new_type
 		type_changed.emit(node, type)
-	if owe and hooks.owe_time(node, ctx.wait_actions):     # BELL-01：钟不走，侵蚀和猎手也不动
+	if ctx.open_search and ctx.wait_actions > 0 and hooks.free_search(true):
+		ctx.wait_actions = 0     # DISH-01 发条糖
+	if owe and ctx.wait_actions > 0 and hooks.owe_time(node, ctx.wait_actions):     # BELL-01：钟不走，侵蚀和猎手也不动
 		ctx.owed_actions = ctx.wait_actions
 		ctx.wait_actions = 0
 	event_resolved.emit(node, StringName(option.label_for()), ctx.detail())

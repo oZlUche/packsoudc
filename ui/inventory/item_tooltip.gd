@@ -1481,6 +1481,8 @@ static func eat_rows(def: ItemDef) -> Array:
 				rows.append([name, value_cell(("+" if v >= 0.0 else "") + num)])
 		for a in def.eat_axes:     # 酒水、食物的回复：吃下后开战带的轴
 			rows.append(axis_row(StringName(String(a)), int(def.eat_axes[a])))
+	for row in DishRoad.rows(def):     # DISH-01
+		rows.append([row[0], value_cell(row[1])])
 	rows.append([UiText.t("tip.eat_satiety_name"), value_cell(str(FoodModule.steps_of(def)))])
 	return rows
 
