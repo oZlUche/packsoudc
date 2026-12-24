@@ -195,7 +195,7 @@ static func _wing(t: TestCase) -> void:
 	FoodModule.of(rs).paused = true
 	t.eq(rs.carry_capacity(), cap, "进食关了就不算")
 	FoodModule.of(rs).paused = false
-	for i in 9:
+	for i in rs.items.get_def(&"cliff_wing").eat_steps + FoodModule.SPREAD:
 		FoodModule.of(rs).tick()
 	t.eq(rs.carry_capacity(), cap, "到期回去")
 	NodeTrial.leave(f)

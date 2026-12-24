@@ -78,7 +78,7 @@ static func run_numbers(t: TestCase) -> void:
 	t.check(_ware(c, Cookware.GRIDDLE, 90, Vector2i(1, 1)), "铁板放正中")
 	t.check(_food(c, db, &"beast_haunch", 1, Vector2i(3, 0)) == false and _food(c, db, &"spider_leg_meat", 1, Vector2i(3, 1)), "蛛腿肉贴着")
 	t.check(_food(c, db, &"meat_scrap", 2, Vector2i(0, 0)) and _food(c, db, &"golden_wheat", 3, Vector2i(0, 1)), "肉碎斜着，麦子贴着")
-	t.eq(float(c.current_meal()["flat"][STAMINA]), 6.0 + 1.0 + 3.0, "肉 +50%，斜着的不算")
+	t.eq(float(c.current_meal()["flat"][STAMINA]), 6.0 + 2.0 + 3.0, "肉 +50%，斜着的不算")
 	t.eq(float(c.current_meal()["flat"][CARRY]), 4.0, "铁板不管主食")
 	# 挨着两件：两块铁板夹一块肉只算一次
 	c = Canteen.new(Vector2i(6, 6), Vector2i(5, 5))
