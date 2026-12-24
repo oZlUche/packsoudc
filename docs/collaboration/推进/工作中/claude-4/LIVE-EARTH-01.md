@@ -32,7 +32,7 @@
 
 写死「默认关」的四个旧套件和一个演练脚本，改成自己先拨开关再验，断言没有删。
 
-截图：[默认就有入口](LIVE-EARTH-01-evidence/万神院-默认就有入口.jpg)、[勾选可读](LIVE-EARTH-01-evidence/免费试摆-勾选可读.jpg)、[再借一面盾](LIVE-EARTH-01-evidence/再借一面盾.jpg)。
+截图：[刚打开](LIVE-EARTH-01-evidence/免费试摆-刚打开.jpg)、[勾选可读](LIVE-EARTH-01-evidence/免费试摆-勾选可读.jpg)、[再借一面盾](LIVE-EARTH-01-evidence/再借一面盾.jpg)。
 
 ## 没做的
 
