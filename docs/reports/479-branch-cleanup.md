@@ -36,7 +36,7 @@
 | `claude/project-thread-7jz5o0` | 远征页背景的一版重绘 | 作者定 |
 | `design/tooltip-warm-ivory-nameplates` | 六档浮窗边框与铭牌的暖色版（提交也在 #1163 里） | 作者定 |
 | `claude/project-thread-9bp4s4` | 合成升级对比提示，做到一半 | 作者定 |
-| `codex/cloud-38-pro-r1` | 机关沙漏校时开场相位的接入稿 | 作者定 |
+| `codex/cloud-38-pro-r1` | 机关沙漏校时开场相位的接入稿 | 内容已随 #2844 进 main，第二轮删 |
 | `codex/q73-hunter-pack` | 商队供货首稿，标明禁止合入 | 可删 |
 | `codex/cloud-91-collector-codex`、`codex/cloud-91-gambler-flash` | 收藏家巡展、赌徒金币注的首稿 | 可删，main 已有后来做的版本 |
 | `claude/project-thread-6qj6pz`、`claude/sweet-ptolemy-b1fbad` | 10 月初「所有信仰同时累积信力」的两版 | 可删，信仰已重做 |
