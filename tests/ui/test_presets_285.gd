@@ -242,6 +242,58 @@ static func run_boss_ticket(t: TestCase) -> void:
 	t.check(won.is_empty(), "普通战斗不给")
 
 
+## 作者 12-24：配装页把预设的一件换出来，它的原位被占、别处也摆不下，再往摆不下的地方一放 —— 以前那件直接没了
+static func frame_swapped_out_not_lost(t: TestCase, root: Window) -> void:
+	t.begin("配装页 · 换出预设的一件，放到摆不下的地方：一件不少，整个交换退回")
+	var game := Setup._game(root, PREFIX)
+	var flow: GameFlow = game.flow
+	flow.new_run()
+	var setup = game.base()
+	_free_mode(setup)
+	setup.show_page(1)
+	var defs := flow.presets(setup.chapter())
+	for k in defs.size():
+		if not flow.preset_ticket_ok(defs[k]) or defs[k].tier != LoadoutDef.TIER_FREE:
+			continue
+		setup.choose_preset(k)
+		var dot := flow.items.get_def(&"salve")
+		t.eq(dot.shape.cells.size(), 1, "拿 1×1 的去顶")
+		while true:     # 剩下的空格塞满
+			var filler := ItemInstance.create(dot)
+			filler.uid = flow.meta.allocate_uid()
+			if not setup.board.try_add(filler, true):
+				break
+		var comer := ItemInstance.create(dot)
+		comer.uid = flow.meta.allocate_uid()
+		t.check(flow.meta.warehouse.admit(comer), "仓库里有一件")
+		var victims: Array = setup.preset_items().filter(func(i: ItemInstance) -> bool: return not setup.board.acts_as_bag(i.def) and i.def.shape.cells.size() > 1)
+		t.check(not victims.is_empty(), "预设里有大件")
+		for victim: ItemInstance in victims:
+			var before := _seats(setup.board) + _seats(flow.meta.warehouse)
+			var drag: DragLayer = setup._drag
+			setup._warehouse_pages.show_item(comer.uid)
+			setup._warehouse_view.global_position = Vector2(3000, 0)     # 容器还没排版，别叠在一处
+			setup._board_view.global_position = Vector2(0, 3000)
+			drag._on_grab_requested(setup._warehouse_view, comer.uid, setup._warehouse_view.cell_origin_px(comer.origin) + Vector2(4, 4))
+			t.check(drag.is_dragging(), "从仓库拿起")
+			var cell: Vector2i = victim.origin + victim.def.cells_rotated(victim.rotation)[0]
+			var at: Vector2 = setup._board_view.get_global_transform() * (setup._board_view.cell_origin_px(cell) + Vector2.ONE * setup._board_view.cell_px * 0.5)
+			drag.drop_at(at)
+			t.eq(drag._inst, victim, "%s 被顶出来，拿在手上" % victim.def.id)
+			drag.drop_at(Vector2(-500, -500))
+			t.check(not drag.is_dragging(), "手空了")
+			t.check(setup.board.has_item(victim.uid), "%s 还在棋盘上" % victim.def.id)
+			t.eq(_seats(setup.board) + _seats(flow.meta.warehouse), before, "各回原处")
+	game.queue_free()
+	Support.cleanup(PREFIX)
+
+
+static func _seats(box: ItemContainer) -> Array:
+	var out := box.items().map(func(i: ItemInstance) -> Array: return [i.uid, i.origin, i.rotation])
+	out.sort()
+	return out
+
+
 static func _free_mode(setup) -> void:
 	for gi in setup._chapters.size():
 		if setup._chapters[gi].id == &"free_mode":
