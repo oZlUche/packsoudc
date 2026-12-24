@@ -16,6 +16,9 @@
 class_name HoverTip
 extends Control
 
+## GARDENER-04：鼠标停到 / 离开窗里一个 meta 链接（`spore:<uid>` 等；空 = 离开）
+signal meta_hovered(meta: String)
+
 const MAX_WIDTH := 360.0     # 170 定稿：字大一号后 340 放不下武器那一行
 ## 185：只写文字的主窗按内容收窄，下限这么宽（道具窗固定 [constant MAX_WIDTH]）
 const MIN_WIDTH := 220.0
@@ -341,10 +344,20 @@ class TipWindow extends PanelContainer:
 		var r := UiTheme.rich_block(width, UiTheme.RICH_SMALL_SIZE + 1)     # 悬浮窗整体比小字大一号（作者 10-21）
 		r.mouse_filter = Control.MOUSE_FILTER_PASS     # 关键词要收得到鼠标（meta 悬停），点击照样往上传给窗
 		r.meta_underlined = false     # 下划线由 BBCode 自己写（[u]），url 不再额外画
-		r.meta_hover_started.connect(func(meta): hover(String(meta)))
-		r.meta_hover_ended.connect(func(_meta): hover(""))
+		r.meta_hover_started.connect(func(meta):
+			hover(String(meta))
+			_meta_hover(String(meta)))
+		r.meta_hover_ended.connect(func(_meta):
+			hover("")
+			_meta_hover(""))
 		r.meta_clicked.connect(_meta_clicked)
 		return r
+
+	## GARDENER-04：停在 / 离开一个 meta 链接，通知外面的悬浮窗（棋盘要亮 / 灭相关的那一件）
+	func _meta_hover(meta: String) -> void:
+		var tip := get_parent() as HoverTip
+		if tip != null:
+			tip.meta_hovered.emit(meta)
 
 	func _meta_clicked(meta: Variant) -> void:
 		var link := String(meta)
@@ -1344,6 +1357,7 @@ func follow(global_at: Vector2) -> void:
 
 ## 整串收掉
 func hide_tip() -> void:
+	meta_hovered.emit("")     # GARDENER-04：收窗不一定收到 meta_hover_ended，这里也通知一声熄灭
 	_close_from(1)
 	_panel.visible = false
 	_panel.reset_state()
