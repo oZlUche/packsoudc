@@ -702,8 +702,9 @@ func toggle_book() -> void:
 		_board_view.show_ghosts([], flow.items)
 		_sync_book()
 		return
-	book_sheet = LayoutBookSheet.open(self, flow, board, character(), UiText.t("book.use"))
+	book_sheet = LayoutBookSheet.open(self, flow, board, character(), UiText.t("book.use"), _laid.size())
 	book_sheet.chosen.connect(use_layout)
+	book_sheet.undone.connect(undo_layout)
 	book_sheet.closed.connect(func() -> void:
 		book_sheet = null
 		_sync_book())
@@ -720,6 +721,9 @@ func use_layout(rows: Array) -> void:
 	_hold_refresh += 1
 	_lift_loan()
 	_clear_preset()
+	_laid.append({"board": board, "at": BoardUndo.of_items(_book_rooms), "ghosts": _board_view.ghost_rows.duplicate()})
+	if _laid.size() > BoardUndo.DEPTH:
+		_laid.pop_front()
 	var mine := {}
 	for inst: ItemInstance in board.items():
 		if LayoutBook.keeps(inst) and not _pending.has(inst.uid):
@@ -739,6 +743,38 @@ func use_layout(rows: Array) -> void:
 		lines.append(UiText.t("book.stuck") % sep.join(got["stuck"].map(func(i: ItemInstance) -> String: return Names.of_item(i))))
 	if not lines.is_empty():
 		warn("\n".join(lines))
+
+
+## 每照一页摆以前记一份（角色的初始配置不算，它自己会重新摆上）
+var _laid: Array[Dictionary] = []
+
+
+func _book_rooms() -> Array:
+	return [[board, flow.meta.rack] + flow.meta.warehouse.pages]
+
+
+## 退回照那一页摆以前的样子。东西已经不全、换了角色就退不回去
+func undo_layout() -> bool:
+	if _laid.is_empty():
+		return false
+	var one: Dictionary = _laid.pop_back()
+	if one["board"] != board:
+		_laid.clear()
+		return false
+	_hold_refresh += 1
+	_lift_loan()
+	_clear_preset()
+	var ok := (one["at"] as BoardUndo).rewind()
+	_apply_preset()
+	ensure_bag()
+	_apply_supply()
+	_hold_refresh -= 1
+	_board_view.show_ghosts(one["ghosts"], flow.items)
+	_refresh()
+	if not ok:
+		_laid.clear()
+		warn(UiText.t("board.undo_gone"))
+	return ok
 
 
 func _missing_text(m: Dictionary) -> String:

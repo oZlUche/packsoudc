@@ -50,6 +50,7 @@ func open(_payload: Dictionary) -> void:
 		return target != _module.pit or _module.why_not(inst) == ""
 	_drag.drag_finished.connect(_on_drag_finished)
 	_module.pit.changed.connect(_refresh)
+	_board_hands([_view, _inv.board_view], func() -> Array: return [[_module.pit, flow.run.board, flow.run.storage]], keys, 1)
 	_refresh()
 
 

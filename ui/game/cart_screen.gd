@@ -57,6 +57,7 @@ func open(_payload: Dictionary) -> void:
 		return target != _cart.bed or _cart.why_not(inst) == ""
 	_drag.drag_finished.connect(_on_drag_finished)
 	_cart.bed.changed.connect(_refresh)
+	_board_hands([_view, _inv.board_view], func() -> Array: return [[_cart.bed, flow.run.board, flow.run.storage]], keys, 1)
 	_refresh()
 
 

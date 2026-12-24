@@ -14,6 +14,7 @@ var _floor_view: InventoryView = null
 var _cart_view: InventoryView = null
 var _note_rows: Dictionary = {}
 var _load: Label = null
+var _keys: Container = null
 var _page: Container = null
 
 
@@ -52,6 +53,8 @@ func _build_load() -> void:
 	_mod.cart.changed.connect(_refresh)
 	_drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void: _heard())
 	_on_cart = _mod.cart.item_count()
+	_board_hands([_floor_view, _cart_view], func() -> Array: return [[_mod.cart] if _mod.ground() == null else [_mod.ground(), _mod.cart]], _keys, 0)
+	hands.undone.connect(_heard)
 	_refresh()
 
 
@@ -78,16 +81,18 @@ func _build_note(row: Container) -> void:
 	_load = _wrapped("", 14, UiPalette.FG, NOTE_W)
 	_load.name = "Load"
 	col.add_child(_load)
+	_keys = _vbox(8)
+	col.add_child(_keys)
 	var go := ScrollKey.primary(UiText.t("moving.depart" if _mod.at_door() else "moving.back"), depart if _mod.at_door() else leave)
 	go.name = "Go"
 	if _mod.at_door():
 		var back := ScrollKey.make(UiText.t("moving.back"), leave)
 		back.name = "Back"
 		back.tooltip_text = UiText.t("moving.back_tip")
-		col.add_child(back)
+		_keys.add_child(back)
 	else:
 		go.tooltip_text = UiText.t("moving.back_tip")
-	col.add_child(go)
+	_keys.add_child(go)
 
 
 ## 纸条上的几条；停上去看怎么算做到

@@ -104,6 +104,7 @@ static func fed_pct(run: RunState) -> int:
 ## 编译我方之后：饿着的少一成生命，用过的最后一页不再算
 static func finish(run: RunState, spec: CombatantSpec) -> void:
 	if run.cursed.get("hungry", false):
+		@warning_ignore("integer_division")     # 定点数，舍掉的不到万分之一
 		spec.max_hp = spec.max_hp * (100 - Cursed.HUNGER_PCT) / 100
 	if run.cursed.get("page", false):
 		spec.breakers.erase(Cursed.SAVE)

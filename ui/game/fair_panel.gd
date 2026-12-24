@@ -397,6 +397,7 @@ func _show_lift() -> void:
 		if board == null or not board.has_item(inst.uid):
 			pile.try_add(inst, true)
 	_board_view(row, pile, PILE_CELL, "Pile")
+	BoardCursor.on_grids(_views, drag)     # 每挪一下都算步数，没有【撤回】
 	if st.is_empty():
 		return
 	var now := _talk(UiText.t("fair.lift_now") % [CampFair.lift_weight(board), CampFair.LIFT_WEIGHT, CampFair.lift_gaps(board), CampFair.LIFT_MOVES - CampFair.lift_moves(flow.meta)])

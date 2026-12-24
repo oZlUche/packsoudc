@@ -54,11 +54,21 @@ func _build_down() -> void:
 		view.item_double_clicked.connect(func(v: ContainerView, uid: int) -> void: swap((v as InventoryView).inventory, uid))
 	_mod.pail.changed.connect(_refresh)
 	_mod.ground.changed.connect(_refresh)
-	_build_keys(col)
+	_board_hands([_ground_view, _sack_view, _pail_view], _boxes, _build_keys(col), 0)
 	_refresh()
 
 
-func _build_keys(col: Container) -> void:
+## 能互相搬的几块；放桶下去、上去以后换一页，前面的就退不回去了
+func _boxes() -> Array:
+	var out: Array[ItemContainer] = [_mod.sack]
+	if _mod.depth() > 0:
+		out.append(_mod.ground)
+	if _mod.pail_here():
+		out.append(_mod.pail)
+	return [out]
+
+
+func _build_keys(col: Container) -> Container:
 	_line(col, "Clock", UiText.t("well.clock") % CountdownModule.of(flow.run).left())
 	var keys := _hbox(16)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -74,6 +84,7 @@ func _build_keys(col: Container) -> void:
 		down_key.name = "Down"
 		down_key.tooltip_text = UiText.t("well.down_tip") + last
 		keys.add_child(down_key)
+	return keys
 
 
 func _key(row: Container, node_name: String, text: String, act: Callable, tip: String) -> BaseButton:
