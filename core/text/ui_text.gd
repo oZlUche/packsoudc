@@ -1373,6 +1373,8 @@ const TEXT := {
 	"tip.adj_push": {"zh": "命中后，挨着的%s下一次出手提前 %s 秒", "en": "On hit, adjacent %s strike %ss sooner"},
 	"fx.cycle_damage": {"zh": "%d 下一轮，依次 %s%%", "en": "cycling %d hits at %s%%"},
 	"fx.delay_foe_weapon": {"zh": "命中后，对手最快就绪的武器推迟 %s 秒", "en": "On hit, delay the foe's soonest weapon by %ss"},
+	"log.habit_answer": {"zh": "号声应了%s一下", "en": "The horn answers %s"},
+	"fx.answer_hit": {"zh": "命中 %s 秒后再打一下，伤害 %d%%", "en": "%ss after a hit, strikes again for %d%% of it"},
 	"fx.return_hit": {"zh": "命中 %s 秒后飞回来再打一下，伤害 %d%%", "en": "Returns %ss after hitting for %d%% damage"},
 	"log.hollow_ring": {"zh": "【空心环】：%s再结算一次", "en": "Hollow Ring: %s resolves again"},
 	"log.false_scale": {"zh": "【逆秤】：超重，直接伤害 +%d%%", "en": "False Scale: overloaded, +%d%% direct damage"},
@@ -1595,6 +1597,9 @@ const TEXT := {
 	"trick.roots": {"zh": "吸根：开战时，你背包里每有一格根须，它得 %d 点【护甲】。现在 %d 格，得 %d 点", "en": "Drinks roots: at battle start it gains %d Armor for every root cell in your bag. Now: %d cells, %d Armor"},     # MAP06-C
 	"trick.roots_hit": {"zh": "%d 格根须的水都被吸走了，【护甲】+%d", "en": "It drinks %d root cells dry: +%d Armor"},
 	"trick.echo": {"zh": "学舌：连着两下来自同一把武器时，后一下伤害减 %d%%。换着武器打就不减", "en": "Mimicry: when two hits in a row come from the same weapon, the second deals %d%% less. Alternate weapons to avoid it"},
+	"trick.valley": {"zh": "回声：你每件武器打中他，%d 秒后还你一下，伤害 %d%%。同一把连着打中，只还后一下。回声到的前后半秒里，你有另一把同名的武器出手，这一下就弹回给他。他的生命一半以后改成 %d 秒", "en": "Echo: each weapon hit on him comes back at you after %d s for %d%% damage. Hits in a row from one weapon echo only once. If another weapon of the same name strikes within half a second of the echo, it bounces back at him. Below half health the wait is %d s"},     # RIDGE-BOSS-03
+	"trick.valley_back": {"zh": "回声用%s还了一下", "en": "The echo answers with %s"},
+	"trick.valley_met": {"zh": "%s的回声被抵掉，弹了回去", "en": "The echo of %s is met and bounces back"},
 	"trick.echo_hit": {"zh": "这一下它学过了，伤害减 %d%%", "en": "It has heard that one before: %d%% less damage"},
 	"trick.resin": {"zh": "刷胶：每 %d 秒往身上刷一层树胶，【格挡】+1，不设上限。挨到一下 %d 点以上的直接伤害（按格挡前算），或者累计挨满 %d 下武器攻击，树胶全部震掉", "en": "Resin coat: brushes on a layer every %d s, +1 Block each, with no limit. One direct hit of %d or more before Block, or %d weapon hits in total, knocks it all off"},
 	"trick.resin_mark": {"zh": "震胶还差", "en": "Resin hits left"},
@@ -1872,6 +1877,7 @@ const TEXT := {
 	"meter.times": {"zh": "%s ×%d", "en": "%s ×%d"},
 	"meter.fx.thunder": {"zh": "落雷", "en": "Thunderfall"},
 	"meter.fx.ice_crack": {"zh": "冰裂", "en": "Cracking ice"},
+	"meter.fx.valley_echo": {"zh": "回声", "en": "Echo"},
 	"meter.fx.hive_swarm": {"zh": "蜂群", "en": "Bee swarm"},
 	"meter.fx.ore_cart": {"zh": "矿车", "en": "Ore cart"},
 	"meter.fx.ReflectDamage": {"zh": "反伤", "en": "Reflect"},

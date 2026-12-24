@@ -50,6 +50,7 @@ const NAMES := {
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
+	&"preview_spec": "RunState：只读编译一遍玩家（RIDGE-BOSS-03 战前那条线）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
 	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
@@ -275,6 +276,10 @@ func prepare_foe(foe: CombatantSpec) -> void:
 
 
 ## RIDGE-BOSS-02：没人接 = 空
+func preview_spec() -> CombatantSpec:
+	return _at(&"preview_spec").call() as CombatantSpec if has(&"preview_spec") else null
+
+
 func snatch_aim() -> String:
 	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
 

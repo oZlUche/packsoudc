@@ -12,6 +12,7 @@ const SMASH := "smash"
 const WORN := "worn"
 const RETURN := "return"
 const HURRY := "hurry"
+const ANSWER := "answer"     # RIDGE-BOSS-03：会答话的号
 const LATER := "later"     # SCAV-MAKE-01：余下的那一份晚一点才到
 ## 规则状态里：这次冷却已经被对手的出手缩短了多少（定点）
 const HURRIED := &"habit_hurried"
@@ -124,6 +125,16 @@ static func send_back(ctx: RuleContext, delay: int, percent: int, phase: String 
 	ctx.battle.flying_back.append({"due": ctx.battle.now + delay, "ctx": back, "mult": StatMath.from_percent(percent), "phase": phase})
 
 
+## 会答话的号：过 [param delay] 再打一下，量是现成的（[param amount]），照常过对手的格挡、护甲
+static func answer(ctx: RuleContext, delay: int, amount: int, type: StringName) -> void:
+	if amount <= 0:
+		return
+	var later := RuleContext.create(ctx.battle, ctx.owner, ctx.runtime)
+	later.fire_seq = ctx.fire_seq
+	later.root = ctx.root
+	ctx.battle.flying_back.append({"due": ctx.battle.now + delay, "ctx": later, "amount": amount, "type": type, "phase": ANSWER})
+
+
 static func next_due(ctx: BattleContext) -> int:
 	var best := -1
 	for row in ctx.flying_back:
@@ -143,6 +154,11 @@ static func resolve_due(ctx: BattleContext) -> void:
 		var foe := rc.opponent()
 		if not rc.owner.is_alive() or foe == null or not foe.is_alive():
 			return
+		if row.has("amount"):
+			_note(ctx, rc.owner.side, ANSWER, rc.source_uid(), {})
+			DamageResolver.deal(ctx, foe, int(row["amount"]), row["type"], rc.owner.side, rc.source_uid(), DamagePacket.Route.ATTACK)
+			ctx.drain()
+			continue
 		var hit: DealDamage = null
 		for e in rc.runtime.rule.effects:
 			if e is DealDamage:
@@ -185,6 +201,8 @@ static func message(e: BattleEvent, item: String, target: String) -> String:
 			return UiText.t("log.habit_worn") % [item, TextTemplate.num(StatMath.to_float(e.get_int(&"fp")))]
 		RETURN:
 			return UiText.t("log.habit_return") % item
+		ANSWER:
+			return UiText.t("log.habit_answer") % item
 		LATER:
 			return UiText.t("log.habit_later") % item
 		HURRY:
