@@ -23,13 +23,13 @@ const EDGE := 10.0
 const FOE_HP := 1.15
 const XP := 20
 ## 搜索点头一件高一档，每图最多几次；提完不超过这一档
-const LIFTS := 6
+const LIFTS := 9
 const LIFT_CAP := 4
 ## 打赢精英多一件，每图最多几次；这一件最低什么稀有度
-const MORE := 2
+const MORE := 3
 const MORE_RARITY := 2
 ## 熄灯搜一搜（NIGHT-02）：每图最多几次；离开以后灯再灭几步；这段路上第一场战斗，对手带着 [constant RUSH] 这份一局 buff
-const SNUFFS := 3
+const SNUFFS := 4
 const OUT_STEPS := 2
 const RUSH := &"night_rush"
 ## 开着的商店多摆几件史诗；休息多回几点体力
