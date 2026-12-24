@@ -158,6 +158,7 @@ static func _herds(t: TestCase, c: TestSupport.Content) -> void:
 		rest_same = rest_same and x.content["strength"] == y.content["strength"]
 	t.eq(beasts[1], mini(total, beasts[0] + ceili(total * 0.5)), "%d 个普通战斗里野兽 %d → %d" % [total, beasts[0], beasts[1]])
 	t.check(rest_same, "别的点和强度都没动")
+	var odd: Array = []
 	for id in b.map.node_ids():
 		var n := b.map.get_node(id)
 		if n.type != &"battle":
@@ -166,8 +167,8 @@ static func _herds(t: TestCase, c: TestSupport.Content) -> void:
 		var without := a.events.won_rolled(n, &"battle", n.content)["treasure"] as Array
 		var beast := c.enemies.enemy(StringName(String(n.content["enemy"]))).species == &"beast"
 		if with.size() - without.size() != int(beast) or (beast and not c.items.get_def(with[-1]).tags.has(&"beast_part")):
-			t.check(false, "%d 号点 %s：%s / %s" % [id, n.content["enemy"], with, without])
-	t.check(true, "野兽多一份兽材，人不多")
+			odd.append("%d 号点 %s：%s / %s" % [id, n.content["enemy"], with, without])
+	t.eq(odd, [], "野兽多一份兽材，人不多")
 	a.dispose()
 	b.dispose()
 
