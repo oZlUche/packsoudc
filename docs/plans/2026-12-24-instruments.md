@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [STAGGER-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#stagger-01) | 错峰装填 | fix-02 | `collab/stagger-01-r1` | 待合并（#3262） |
-> | [INSTR-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#instr-01) | 五件乐器 | fix-02 | `collab/instr-01-r1` | 已指定，待开工 |
+> | [INSTR-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#instr-01) | 五件乐器 | fix-02 | `collab/instr-01-r1` | 开发中 |
 >
 > 全稿都已接手。
 
