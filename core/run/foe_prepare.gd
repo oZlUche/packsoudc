@@ -12,18 +12,18 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			var cold := ChillModule.of(run)
 			foe.trick_value = cold.opening_stacks() if cold != null else 0
 		&"cargo_weight":
-			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
+			foe.trick_value = CargoWeight.percent_of(material_count(run.battle_board()))
 		&"root_drink":     # MAP06-C
 			foe.trick_value = run.hooks.root_cells()
 		&"coin_grab":
 			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
 		&"cage_song":
-			foe.trick_names = noisy_names(run.board, run.compile_player(true))
+			foe.trick_names = noisy_names(run.battle_board(), run.compile_player(true))
 		&"rope_cut":
-			foe.trick_uids = bottom_uids(run.board, run.compile_player(true))
+			foe.trick_uids = bottom_uids(run.battle_board(), run.compile_player(true))
 			foe.trick_names.clear()
 			for uid in foe.trick_uids:
-				foe.trick_names.append(Names.of_item(run.board.get_item(uid)))
+				foe.trick_names.append(Names.of_item(run.battle_board().get_item(uid)))
 
 
 const SNATCHED := &"snatched"

@@ -331,6 +331,18 @@ func enable_roots(pull: Callable) -> void:
 #endregion
 
 
+#region MAP07-A 看歪过去的样子
+## 三种船身的切换和滑过以后的那一层（这一章的地不会歪是 null）
+var hull_view: HullView = null
+
+
+## 地图背包和战前准备接：[param low] = 打开时先看哪一种（−1 左倾、0 放平、1 右倾）
+func enable_hull(low: int) -> void:
+	if hull_view == null and HullModule.of(_run) != null:
+		hull_view = HullView.attach(self, _run, low)
+#endregion
+
+
 #region P07-1U 地图背包拖盾预览
 ## 只有地图背包入口开（[method MapScreen.toggle_bag]）；别的屏不开，拖拽照旧
 func enable_earth_drag() -> void:
