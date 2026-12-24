@@ -2,7 +2,7 @@
 ##
 ##     godot --headless --path . --script res://tools/sim/hunter_even.gd -- move <图> [局数=30] [看得见的距离]
 ##     godot --headless --path . --script res://tools/sim/hunter_even.gd -- fight <猎手,猎手…> [每套打几场=2] [四档生命各乘几，如 1.3,1.3,1.2,1]
-##     godot --headless --path . --script res://tools/sim/hunter_even.gd -- loot [局数=30] [掉落率倍数]
+##     godot --headless --path . --script res://tools/sim/hunter_even.gd -- loot [局数=30] [掉落率倍数] [0 = 猎手不背箱子]
 extends CliTool
 
 const Kits := preload("res://tools/sim/boss_kits.gd")
@@ -13,6 +13,8 @@ const MIDDLE: Array[int] = [2, 7, 15, 25]
 ## 要看背包才知道的本事，按平常带的量算：材料几件、开战几层【寒冷】
 const MATERIALS := 5
 const COLD := 4
+## 单件最多按这么多算：偶尔一件传说会盖过整张表
+const CAP := 2000
 const LOCAL := {"spring_tender": "clockwork_hourglass", "sled_hound": "frozen_ford", "wreck_salvor": "stranded_hulk", "rope_cutter": "thunder_ridge",
 	"body_hauler": "sunken_mine", "snare_setter": "tangled_wood"}
 
@@ -20,6 +22,7 @@ var c: TestSupport.Content
 var diff: DifficultyDef
 var defs: Dictionary
 var pool: EnemyPool
+var with_chest := true
 var boost: Array[float] = [1.0, 1.0, 1.0, 1.0]
 
 
@@ -39,6 +42,7 @@ func run() -> void:
 		"loot":
 			if args.size() > 2:
 				(defs[&"hunter_1"] as HunterDef).drop_mult = float(args[2])
+			with_chest = args.size() <= 3 or args[3] != "0"
 			_loot(int(args[1]) if args.size() > 1 else 30)
 	finish(0)
 
@@ -195,7 +199,11 @@ func _rate(id: String, k: int, hp: float, players: Array, each: int) -> Array:
 			rng.seed = hash("%d:%d:%d" % [k, p, i])
 			var tier := pool.clamp_strength((defs[&"hunter_1"] as HunterDef).strength_for_bracket(k))
 			var content: Dictionary = EnemyPlacer.build_content(c.enemies.enemy(StringName(id)), pool, c.items, tier, rng)["content"]
-			EnemyKit.stamp_hp(content, hp * boost[k])
+			var own := 1.0
+			for e: EnemyPoolEntry in pool.entries:
+				if String(e.enemy) == id:
+					own = e.hunter_hp
+			EnemyKit.stamp_hp(content, hp * boost[k] * own)
 			var foe := EnemyKit.spec_of(content, c.enemies, pool, c.items)
 			var me: CombatantSpec = players[p][0]
 			_prepare(foe, players[p][1], me)
@@ -244,6 +252,7 @@ func _loot(runs: int) -> void:
 				if rs.events._gets_elite_chest(node, &"elite", ctx):
 					extra = [DropResolver.rarity_guarantee(DropResolver.elite_rarity_of(rs.events.drop_rule, ctx), rs.events.drop_rule, c.items,
 						DropResolver.carried_ids(node.content), rs.events._rng_for(node, "elite_chest")), rs.events.bounty_drop(node, &"elite")]
+					extra.append_array(_in_chest(rs, node, "elite:%d" % id))
 				_add(elite, tier, _worth(rs, node, node.content, got, extra))
 			var at := rs.map.get_node(rs.map.node_ids()[i % rs.map.node_ids().size()])
 			for e: String in _everyone(map):
@@ -254,6 +263,10 @@ func _loot(runs: int) -> void:
 					var ctx := rs.events._loot_ctx()
 					ctx.drop_mult *= (defs[&"hunter_1"] as HunterDef).drop_mult
 					var extra: Array = [ErrandHunter.WOOL, ErrandHunter.WOOL, ErrandHunter.WOOL] if e == "toll_shepherd" else []
+					var r := rs.events.foe_chest_rarity(tier, ctx) if e != "grave_tender" and with_chest else -1
+					if r >= 0:
+						extra.append(DropResolver.rarity_guarantee(r, rs.events.drop_rule, c.items, DropResolver.carried_ids(content), rng))
+						extra.append_array(_in_chest(rs, at, "%s:%d" % [e, tier]))
 					if not hunter.has(e):
 						hunter[e] = {}
 					_add(hunter[e], tier, _worth(rs, at, content, rs.events.won_rolled(at, HunterSystem.TYPE, content, ctx), extra))
@@ -262,6 +275,15 @@ func _loot(runs: int) -> void:
 	for e: String in hunter:
 		print("| %s | %s |" % [Names.of(c.enemies.enemy(StringName(e))), " | ".join(range(4).map(func(t: int) -> String:
 			return "%.0f（×%.2f）" % [_mean(hunter[e], t), _mean(hunter[e], t) / maxf(1.0, _mean(elite, t))]))])
+
+
+## 精英、猎手的箱子里随机的那一两件
+func _in_chest(rs: RunState, node: MapNode, tag: String) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%s" % [rs.run_seed, tag])
+	var cr := rs.events.chest_rules()
+	var n := rng.randi_range(cr.elite_random_items.x, cr.elite_random_items.y)
+	return SearchSession.draw_items(rs.events._chest_search_rules(n, cr.elite_include_treasure), c.items, rs.events._loot_depth(node), node.danger, rng, -1, [] as Array[int], node.produce)
 
 
 func _everyone(map: String) -> Array:
@@ -276,7 +298,7 @@ func _worth(rs: RunState, node: MapNode, content: Dictionary, rolled: Dictionary
 	for id: Variant in Array(rolled["dropped"]) + Array(rolled["treasure"]) + extra:
 		var def := c.items.get_def(StringName(id)) if StringName(id) != &"" else null
 		if def != null:
-			sum += ItemValue.of(def)
+			sum += mini(ItemValue.of(def), CAP)
 	return sum
 
 

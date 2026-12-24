@@ -15,7 +15,7 @@ against = &"greylamp"
 script = ExtResource("1_bpdtv")
 label = "让车过去。（后勤部队声望 +{take_side_gain}，灰灯声望 −{take_side_lose}）"
 labels = {
-"en": "Let the cart through. (Corps Standing +{take_side_gain}, Grey Lamp Standing −{take_side_lose})"
+"en": "Let it through. (Standing: Corps +{take_side_gain}, Grey Lamp −{take_side_lose})"
 }
 outcomes = Array[ExtResource("2_js74x")]([SubResource("Resource_hnyu4")])
 
@@ -28,7 +28,7 @@ against = &"legion"
 script = ExtResource("1_bpdtv")
 label = "把药留下。（灰灯声望 +{take_side_gain}，后勤部队声望 −{take_side_lose}）"
 labels = {
-"en": "Keep the medicine here. (Grey Lamp Standing +{take_side_gain}, Corps Standing −{take_side_lose})"
+"en": "Keep the medicine. (Standing: Grey Lamp +{take_side_gain}, Corps −{take_side_lose})"
 }
 outcomes = Array[ExtResource("2_js74x")]([SubResource("Resource_klf3g")])
 

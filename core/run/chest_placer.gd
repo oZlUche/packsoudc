@@ -8,6 +8,8 @@ extends RefCounted
 
 ## 节点内容里的键
 const KEY := "chest"
+## HUNTER-BAG-01：打赢猎手留下的那一只。和点自己的宝箱（地图上本来就有的、精英留下的）分开放，两只都在时先开它
+const FOE_KEY := "foe_chest"
 
 
 ## 给图上全部宝箱点定稀有度与皮肤（[param rules] 为空用默认），返回定过的点的 id
@@ -40,10 +42,32 @@ static func roll_one(node: MapNode, rules: ChestRules, skin: StringName, tempers
 
 ## 这个点的宝箱：{rarity, skin, opened}；不是宝箱或还没定返回空字典
 static func chest_of(node: MapNode) -> Dictionary:
+	return foe_of(node) if has_foe(node) else own_of(node)
+
+
+## 点自己的那一只，不看猎手留下的
+static func own_of(node: MapNode) -> Dictionary:
 	if node == null:
 		return {}
 	var c = node.content.get(KEY, null)
 	return c if c is Dictionary else {}
+
+
+## 猎手留下、还没开的那一只（开了就从点上抹掉）
+static func foe_of(node: MapNode) -> Dictionary:
+	if node == null:
+		return {}
+	var c = node.content.get(FOE_KEY, null)
+	return c if c is Dictionary else {}
+
+
+static func has_foe(node: MapNode) -> bool:
+	return not foe_of(node).is_empty()
+
+
+static func place_foe(node: MapNode, rarity: int, skin: StringName, prize: StringName, seed_: int) -> void:
+	if node != null:
+		node.content[FOE_KEY] = {"rarity": clampi(rarity, 0, 5), "skin": String(skin if skin != &"" else &"ruins"), "prize": String(prize), "seed": seed_}
 
 
 static func rarity_of(node: MapNode) -> int:
@@ -70,27 +94,27 @@ static func place_elite(node: MapNode, rarity: int, skin: StringName, prize: Str
 
 ## 404：这是精英打赢后留下的宝箱
 static func is_elite(node: MapNode) -> bool:
-	return bool(chest_of(node).get("elite", false))
+	return bool(own_of(node).get("elite", false))
 
 
 ## 404：精英宝箱里必出的那一件
 static func prize_of(node: MapNode) -> StringName:
-	return StringName(String(chest_of(node).get("prize", "")))
+	return StringName(String(own_of(node).get("prize", "")))
 
 
 ## 413：精英宝箱里多给的那一件（稀有及以上）
 static func bonus_of(node: MapNode) -> StringName:
-	return StringName(String(chest_of(node).get("bonus", "")))
+	return StringName(String(own_of(node).get("bonus", "")))
 
 
-## 走开再回来还能接着开的：精英留下的、夹层没撬的
+## 走开再回来还能接着开的：精英、猎手留下的，夹层没撬的
 static func stays(node: MapNode) -> bool:
-	return is_elite(node) or ChestTemper.lower_waiting(node)
+	return has_foe(node) or is_elite(node) or ChestTemper.lower_waiting(node)
 
 
 ## 这个点上有没开锁的宝箱：宝箱点还没用过，或者精英打赢后留下的（点已经用过也算，回来还能开）
 static func waiting(node: MapNode) -> bool:
-	if ChestTemper.lower_waiting(node):
+	if has_foe(node) or ChestTemper.lower_waiting(node):
 		return true     # CHEST-01：上层拿完了，夹层还没撬
 	if node == null or is_opened(node):
 		return false

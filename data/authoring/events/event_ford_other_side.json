@@ -10,15 +10,15 @@
   },
   "options": [
     {
-      "label": "「喊他过来。」（一件史诗，寒意升一级）",
+      "label": "「喊他过来。」（一件稀有，寒意升一级）",
       "labels": {
-        "en": "\"Call them over.\" (One Epic item; Chill rises one level)"
+        "en": "\"Call them over.\" (One Rare item; Chill rises one level)"
       },
       "outcomes": [
         {
           "type": "give_random_item",
-          "rarity_cap": 3,
-          "rarity_floor": 3
+          "rarity_cap": 2,
+          "rarity_floor": 2
         },
         {
           "type": "old_map_turn",

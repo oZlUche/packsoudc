@@ -180,6 +180,27 @@ static func run_case_battle(t: TestCase) -> void:
 		t.check(hits[i] - hits[i - 1] >= 0.599, "两把一起带也不快过 0.6 秒")
 
 
+static func run_case_estimate(t: TestCase) -> void:
+	t.begin("BAG-PACK-03 · 每秒伤害的估算：左件按被带动的次数算，和真打的次数对得上；右边没有武器 = 0")
+	var db := _db()
+	for right: StringName in [&"ratchet_hammer", &"knife"]:
+		var g := _grid()
+		_put(g, db, CASE, Vector2i(0, 0))
+		var left := _put(g, db, &"knife", Vector2i(0, 0))
+		var driver := _put(g, db, right, Vector2i(1, 0))
+		var alone := _grid()
+		_put(alone, db, &"bag_leather", Vector2i(0, 0))
+		var free := _put(alone, db, &"knife", Vector2i(0, 0))
+		var full := BattleCompiler.compile(alone, CompileInput.new())
+		var spec := BattleCompiler.compile(g, CompileInput.new())
+		var share := spec.estimated_dps_of(spec.item_of(left.uid)) / full.estimated_dps_of(full.item_of(free.uid))
+		var fought := float(_times(_fight(g, 36.0), left.uid).size()) / _times(_fight(alone, 36.0), free.uid).size()
+		t.check(absf(share - fought) < 0.06, "右边 %s：估算是自己出手的 %.2f，真打 %.2f" % [right, share, fought])
+		g.remove(driver.uid)
+		var idle := BattleCompiler.compile(g, CompileInput.new())
+		t.eq(idle.estimated_dps_of(idle.item_of(left.uid)), 0.0, "右边空着：0")
+
+
 static func run_case_cost(t: TestCase) -> void:
 	t.begin("BAG-PACK-03 · 左件照付自己的消耗，付不起就不出；右边没武器左件沉默；横跨的两边都不算")
 	var db := _db()

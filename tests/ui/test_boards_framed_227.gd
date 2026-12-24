@@ -217,8 +217,12 @@ static func frame_notice_cap_tent(t: TestCase, root: Window) -> void:
 		screen.say("一")
 		screen.warn("二")
 		NoticeLayer.post(screen.overlay_frame().content, "三")
-		t.eq(screen.notice_layer().lines().size(), int(row[1]), "%s：连说三句挂着 %d 卷" % [row[0], row[1]])
+		t.eq(screen.notice_layer().lines().size(), 1, "%s：连说三句，一次一张" % row[0])
 		t.eq(screen.notice_layer().lines() + screen.notice_layer().pending(), ["一", "二", "三"] as Array[String], "11-30 逐条：一句不丢，按先后排队")
+		screen.notice_layer().clear()
+		screen.tell("要你知道的 " + row[0])
+		screen.say("回话")
+		t.eq(screen.notice_layer().lines().size(), int(row[1]), "%s：两种一共挂 %d 行" % [row[0], row[1]])
 		screen.free()
 	Support.cleanup(PREFIX + "n")
 

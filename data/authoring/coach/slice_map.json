@@ -2,6 +2,6 @@
   "id": "slice_map",
   "steps": [
     {"target": "countdown", "text": "日晷显示剩余的倒计时。每走一步就少一格，归零时这一趟就算失败。", "texts": {"en": "The sundial shows your Countdown. Each step costs one notch. Reach zero and the run ends in defeat."}},
-    {"target": "vitality", "text": "战斗失利可能损失体力。趁体力耗尽前撤离吧。按 [key=map_fit] 看全图，两个撤离点都免费。", "texts": {"en": "Losing a fight can cost Vitality. Extract before it runs out. Press [key=map_fit] to see the whole map. Both exits are free."}}
+    {"target": "vitality", "text": "战斗失利可能损失体力。趁体力耗尽前撤离吧。按 [key=map_fit] 看全图，两个撤离点都免费。", "texts": {"en": "Losing a fight can cost Vitality. Extract before it runs out. Press [key=map_fit] to see the whole map. Both extraction points are free."}}
   ]
 }

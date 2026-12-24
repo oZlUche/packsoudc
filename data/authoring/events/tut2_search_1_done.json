@@ -6,7 +6,7 @@
   },
   "text": "又翻出一件{item:plate_cuirass}。放进包里，开战时就有一大截护甲替你扛重击。可要是碰上出刀快的对手，再厚的甲也经不起一刀刀地磨。\n\n前面是岔路口。{c:warn}把鼠标停在两个战斗点上，看看各自的对手{/c}，再决定走哪边、带盾还是带甲。\n\n留在{zone:地上}的那件可以回来拿，撤离时却带不走。",
   "texts": {
-    "en": "The {item:plate_cuirass} absorbs heavy hits, but fast attacks wear it down.\n\n{c:warn}Hover over both battle nodes to check your foes.{/c} Choose a path and pack the shield or the cuirass.\n\nYou can return for gear on the {zone:地上} before extraction."
+    "en": "The {item:plate_cuirass} absorbs heavy hits, but fast attacks wear it down.\n\n{c:warn}Hover over both battles to check your foes.{/c} Choose a path and pack the shield or the cuirass.\n\nYou can return for gear on the {zone:地上} before extraction."
   },
   "options": [
     {

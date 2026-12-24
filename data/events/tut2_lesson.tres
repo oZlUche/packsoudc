@@ -29,6 +29,6 @@ texts = {
 
 Block stops quick cuts. Armor absorbs heavy blows. Poison slips past Armor, and a good sword beats an antidote. Scout first, then choose what to craft, what to carry and which way to go.
 
-You have {vitality} Vitality left. Losing a normal battle here costs {loss_cost}. The exit is just ahead."
+You have {vitality} Vitality left. Losing a normal battle here costs {loss_cost}. The extraction point is just ahead."
 }
 options = Array[ExtResource("1_dh7ir")]([SubResource("Resource_5p82p")])

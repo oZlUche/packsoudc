@@ -63,12 +63,27 @@ func _tile(key: String) -> Button:
 	return btn
 
 
-## 拿 [param key]（一次：第二下不发）
+## 拿 [param key]（一次：第二下不发）。没拿成（写档失败，流程已放回原样）就还能再选
 func take(key: String) -> void:
 	if _sent or not key in offer:
 		return
 	_sent = true
 	taken.emit(key)
+	if run != null and P07TheftSettlement.tidying(run) == "":
+		_sent = false
+		_say_save_failed()
+
+
+## 和战前屏动作区同一句、同一种便条
+func _say_save_failed() -> void:
+	if has_node(^"SaveNoteBox"):
+		return
+	var box := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 12, 18, 12, 8)
+	UiTheme.apply_tone(box, UiTheme.PANEL_SUMMARY_NOTE)
+	box.name = "SaveNoteBox"
+	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(UiTheme.make_label(P07AndreusTen.tx(P07AndreusTen.X_SAVE), 13, UiTheme.INK_WARN))
+	add_child(box)
 
 
 func tiles() -> Array[Button]:
