@@ -1373,6 +1373,18 @@ const TEXT := {
 	"log.graft_veg": {"zh": "%s的嫁接给了 %s 护甲", "en": "%s's graft gives %s armor"},
 	"log.graft_fruit": {"zh": "%s的嫁接恢复 %s 生命", "en": "%s's graft heals %s"},
 	"log.graft_herb": {"zh": "%s的嫁接存下 %s 毒素伤害", "en": "%s's graft stores %s poison damage"},
+	# SET-01 三套旧行头
+	"tip.outfit_dodge": {"zh": "【闪避】+%d%%", "en": "Dodge +%d%%"},
+	"tip.outfit_head": {"zh": "凑齐%s，照图摆一种", "en": "Gather %s and lay them out one of two ways"},
+	"tip.outfit_mourner_1": {"zh": "三件排成一条，锹在中间：对手生命低于一半时，锹的伤害变成 %d 倍", "en": "All three in a line, spade in the middle: the spade deals %dx damage to a foe below half health"},
+	"tip.outfit_mourner_2": {"zh": "铃在外套正上方，锹贴着外套：第一次低于一半生命时，补 %d 点护甲", "en": "Bell right above the coat, spade touching the coat: the first time you fall below half health, gain %d armor"},
+	"tip.outfit_juggler_1": {"zh": "三件两两挨着：飞刀每第 %d 次出手，连扔 %d 把", "en": "Every piece touching the other two: every %d throws, the knives throw %d at once"},
+	"tip.outfit_juggler_2": {"zh": "三件谁也不挨谁：每次闪避成功，飞刀马上出手一次", "en": "No two pieces touching: each time you dodge, the knives strike at once"},
+	"tip.outfit_wellkeeper_1": {"zh": "一列里从上到下是钩、绳、桶：每格挡 %d 次，钩马上出手一次", "en": "Hook, rope and bucket top to bottom in one column: every %d blocks, the hook strikes at once"},
+	"tip.outfit_wellkeeper_2": {"zh": "桶在最下一排，绳和钩都不碰它：【格挡】再 +%d，钩慢 %d%%", "en": "Bucket on the bottom row, rope and hook not touching it: Block +%d, the hook is %d%% slower"},
+	"log.outfit_dodge": {"zh": "【闪避】闪过这一下", "en": "dodges the attack"},
+	"log.outfit_dodged": {"zh": "闪避之后，%s马上出手", "en": "dodged, and %s strikes at once"},
+	"log.outfit_block": {"zh": "格挡够了，%s马上出手", "en": "blocked enough, and %s strikes at once"},
 	# GLOVE-01 手套、靴子
 	"tip.rope_gloves": {"zh": "戴着它的武器耗耐 −%d%%", "en": "The gloved weapon costs %d%% less stamina"},
 	"tip.falconer_glove": {"zh": "戴着它的武器每命中 %d 次，挨着手套的宠物马上出手一次，每 %d 秒最多一次", "en": "Every %d hits by the gloved weapon, a pet touching the glove strikes at once (at most once per %ds)"},

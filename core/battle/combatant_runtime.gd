@@ -149,6 +149,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.resources = ResourcePool.new()
 	rt.amps = spec.amps.duplicate()
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
+	rt.amps.append_array(Outfits.amps(spec.breakers))     # SET-01
 	rt.first_cost_pct = spec.first_cost_pct
 	rt.breakers = spec.breakers.duplicate(true)
 	rt.shuttle = spec.shuttle.duplicate()

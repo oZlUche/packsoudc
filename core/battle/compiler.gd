@@ -252,6 +252,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
 		Gloves.compile_into(spec, board)     # GLOVE-01
 		ItemChange.compile_into(spec, board)     # TRANSFORM-01
+		Outfits.compile_into(spec, board)     # SET-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	# --- 7. 按件（105 3.2）---

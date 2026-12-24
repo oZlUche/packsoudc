@@ -757,6 +757,7 @@ func show_slots() -> void:
 func _reset_run() -> void:
 	if items != null:
 		items.set_local([])     # HOUR-ITEM-01
+		items.set_favored({})     # SET-01
 	_drop_run(null)
 	run = null
 	result = null
@@ -4883,6 +4884,7 @@ func meta_buffs() -> Array[StringName]:
 func finish_result() -> void:
 	if items != null:
 		items.set_local([])     # HOUR-ITEM-01：回营地，章节特产退出随机来源
+		items.set_favored({})     # SET-01
 	meta.drop_empty_board()     # 作者 2026-10-13：结算屏里搬空的棋盘留着显示，离开时才丢
 	save_meta()
 	_go(Screen.META, {"result": result})

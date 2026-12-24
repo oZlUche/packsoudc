@@ -2641,6 +2641,8 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
 	stepped.connect(func(_id: int, _why: StringName): settle_changes())
+	board.changed.connect(_favor_outfits)     # SET-01
+	_favor_outfits()
 	_encumbrance_level = encumbrance_level()
 	refresh_encumbrance()
 
@@ -2709,6 +2711,12 @@ func _watch_changes() -> void:
 func settle_changes() -> void:
 	if ItemChangeRun.settle(self):
 		item_changed.emit()
+
+
+## SET-01：身上有一套旧行头里的一件，同一套的另外几件更容易出现
+func _favor_outfits() -> void:
+	if items != null:
+		items.set_favored(Outfits.wanted(board))
 
 
 func _placed(inst: ItemInstance) -> void:
