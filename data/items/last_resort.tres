@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_fagvt"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2qe7x"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_sblvy"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_yqiil"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_gxrms"]
+[ext_resource type="Script" path="res://core/battle/costs/throw_ready.gd" id="6_xhcv2"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="7_qtdmn"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="8_akopr"]
+[ext_resource type="Script" path="res://core/battle/effects/throw_out.gd" id="9_mi0vo"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_resource_below.gd" id="10_6o6fg"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_hdlxx"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_cy8yt"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_khlrc"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="14_3sm34"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="15_jn1te"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="16_pstou"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="17_ajhva"]
+
+[sub_resource type="Resource" id="Resource_flroe"]
+script = ExtResource("4_yqiil")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_x2d1y"]
+script = ExtResource("6_xhcv2")
+
+[sub_resource type="Resource" id="Resource_7hkqt"]
+script = ExtResource("7_qtdmn")
+
+[sub_resource type="Resource" id="Resource_y5yut"]
+script = ExtResource("9_mi0vo")
+what = "idle"
+per_weight = 8.0
+
+[sub_resource type="Resource" id="Resource_1nghu"]
+script = ExtResource("10_6o6fg")
+
+[sub_resource type="Resource" id="Resource_1cvx4"]
+script = ExtResource("3_sblvy")
+trigger = SubResource("Resource_1nghu")
+cadence = SubResource("Resource_flroe")
+costs = Array[ExtResource("5_gxrms")]([SubResource("Resource_x2d1y"), SubResource("Resource_7hkqt")])
+effects = Array[ExtResource("8_akopr")]([SubResource("Resource_y5yut")])
+
+[sub_resource type="Resource" id="Resource_do8i6"]
+script = ExtResource("11_hdlxx")
+rules = Array[ExtResource("3_sblvy")]([SubResource("Resource_1cvx4")])
+
+[sub_resource type="Resource" id="Resource_ha3lm"]
+script = ExtResource("16_pstou")
+
+[resource]
+script = ExtResource("15_jn1te")
+id = &"last_resort"
+display_name = "扔包"
+display_names = {
+"en": "Last Resort"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ha3lm")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "cloth"
+combat = SubResource("Resource_do8i6")

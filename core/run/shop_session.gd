@@ -897,7 +897,8 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 			if cands.is_empty():
 				break
 			var k := _weighted(rng, weights)
-			picks.append(items.get_def(cands[k]))
+			for _m in maxi(1, items.get_def(cands[k]).bundle):     # THROW-01：三件一组一起上架
+				picks.append(items.get_def(cands[k]))
 			cands.remove_at(k)
 			weights.remove_at(k)
 		if first:     # 319：刷新只换普通货，包和金银那一格不重抽

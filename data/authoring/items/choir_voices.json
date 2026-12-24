@@ -1,0 +1,49 @@
+{
+  "id": "choir_voices",
+  "display_name": "五个声音",
+  "display_names": {
+    "en": "Five Voices"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "011"
+  ],
+  "rarity": 3,
+  "weight": 2,
+  "tags": [
+    "weapon",
+    "ranged",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 24
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 2.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "damage_type": "ice"
+          }
+        ]
+      }
+    ]
+  }
+}

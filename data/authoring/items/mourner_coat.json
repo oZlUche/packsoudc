@@ -21,7 +21,7 @@
   "material": "cloth",
   "combat": {
     "base_stats": {
-      "max_armor": 165
+      "max_armor": 155
     }
   }
 }

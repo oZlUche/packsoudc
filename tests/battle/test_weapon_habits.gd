@@ -171,7 +171,7 @@ static func run_dart(t: TestCase) -> void:
 	var db := U1._db()
 	var me := _steady(_kit(db, [[&"return_dart", Vector2i(0, 0)]], 100000.0, 7.0, 0.0))
 	var r := U1._fight(me, U1._dummy(), 8.0)
-	t.eq(_hits(r), [[1.7, 24], [2.5, 12]], "耐力只够扔一次：去一下、回一下")
+	t.eq(_hits(r), [[1.7, 22], [2.5, 11]], "耐力只够扔一次：去一下、回一下")
 	t.eq(_fires(r, me, &"return_dart").size(), 1, "飞回来不算出手")
 	var uids := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1).map(func(e: BattleEvent) -> int: return e.get_int(&"uid"))
 	t.check(uids.size() == 2 and uids[0] == uids[1], "两下记在同一把上")

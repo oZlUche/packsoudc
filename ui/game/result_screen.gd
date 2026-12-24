@@ -105,6 +105,10 @@ func ledger() -> LedgerView:
 
 ## 277 第 1 条：确认键 = 这一步的「继续」
 func confirm_key(_space: bool) -> bool:
+	if home_sheet() != null:     # RETURN-01：单子开着，不替他点「继续」
+		return false
+	if recap != null:
+		return true     # LOSS-01：正开着【看看这一场】
 	if _continue == null or _continue.disabled or not _continue.is_visible_in_tree():
 		return false
 	_continue.pressed.emit()
@@ -126,7 +130,10 @@ func _build() -> void:
 	_backdrop()
 	if _r != null and not (_has_store_step() and _step == 2):
 		_slab_screen(SLAB_EDGE, 1.0)     # 157 补充三：内容在一整块石板上；作者 2026-12-03：板铺满整屏，四周不露底色
-		_build_summary()
+		if flow.road != null:
+			_build_road()
+		else:
+			_build_summary()
 		return
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -153,6 +160,42 @@ func _build() -> void:
 	_add_warehouse(col)
 	_add_proceed(outer)
 	_black_hole()
+
+
+#region DAILY-01 今天的路、这周的路的结算
+const ROAD_AT := Vector2(150, 190)
+const ROAD_BOARD := Vector2(760, 620)
+const ROAD_SIDE_AT := Vector2(970, 230)
+
+
+## 只有一页：左边最后的背包，右边分是怎么来的、能复制的那一行；头一次撤离的钱写在下面，那件稀有回营再弹
+func _build_road() -> void:
+	var row := flow.road.row
+	var page := _titled_page(_r.is_extracted())
+	var stand := CenterContainer.new()
+	stand.add_child(RoadSheet.board_view(SameRoad.board_of(row, flow.items), ROAD_BOARD))
+	page.add_child(_place(stand, ROAD_AT, ROAD_BOARD))
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 24, 20, 24, 20)
+	paper.name = "RoadScore"
+	page.add_child(_place(paper, ROAD_SIDE_AT, Vector2(RoadSheet.SIDE_W + 48.0, 0)))
+	var col := _vbox(14)
+	paper.add_child(col)
+	col.add_child(UiTheme.make_wrapped(UiText.t("road.name_" + String(row["kind"])) + "　" + String(row["key"]), 22, LedgerView.INK_LABEL, RoadSheet.SIDE_W))
+	col.add_child(RoadSheet.score_rows(row))
+	if bool(row.get("best", false)):
+		col.add_child(UiTheme.make_label(UiText.t("road.new_best"), 18, LedgerView.INK_TOTAL))
+	if row.has("gold"):
+		var prize := _hbox(10)
+		prize.name = "RoadPrize"
+		prize.add_child(UiTheme.make_label(UiText.t("road.prize"), 18, LedgerView.INK_LABEL))
+		prize.add_child(CoinLabel.make(int(row["gold"]), 20, LedgerView.INK_LABEL))
+		col.add_child(prize)
+	if _r.is_extracted():
+		col.add_child(RoadSheet.copy_button(flow, row["kind"], row["key"], row))
+	_continue = _continue_button(proceed)
+	page.add_child(_place(_continue, CONTINUE_AT, CONTINUE_SIZE))
+	_add_recap(page)
+#endregion
 
 
 ## 有没有第 2 步（置入仓库）：撤离了才有。224 补充二（作者 17:23）：战败永远没有第二页 —— 保险箱带出的直接进了仓库
@@ -232,23 +275,7 @@ static func _fit_plank(box: Control, title: Label, n: NinePatchRect, rect: Array
 func _build_summary() -> void:
 	var r := _r
 	var extracted := r.is_extracted()
-	var page := Control.new()
-	page.name = "Page1"
-	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(page)
-	UiTheme.set_tone(page, UiTheme.TONE_LIGHT)     # 石板是浅底：标题墨字
-	# 作者 16:32「去掉所有界面里的裸露文字」：标题刻进标题牌（半透明，直接画在石板上），副标题（章节 · 结局）删掉
-	if r.dawn:
-		page.add_child(_place(DawnSun.new(), DAWN_AT, DawnSun.SIZE))     # NIGHT-01：夜里打赢了首领，标题牌后面升起太阳
-	var plate := UiTheme.picture(UiTheme.art_cached(TITLE_PLATE_ART), TextureRect.STRETCH_SCALE)     # 补充二：图是 2 倍分辨率，按牌的 1x 大小缩着画
-	plate.name = "TitlePlate"
-	page.add_child(_place(plate, TITLE_PLATE_AT + TITLE_PLATE_ORIGIN, TITLE_PLATE_SIZE - TITLE_PLATE_ORIGIN * 2.0))
-	var title := UiTheme.make_title_label(UiText.t("result.extracted") if extracted else UiText.t("result.defeat"), TITLE_SIZE)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	title.set_meta(&"exempt_bare_text", "TitlePlate")     # 226 守门：字摆在同位置那块标题牌图上
-	page.add_child(_place(title, TITLE_PLATE_AT, TITLE_PLATE_SIZE))
+	var page := _titled_page(extracted)
 	# 104：信力节奏的量尺（数值都是占位，作者打几局对着这一行调表）
 	# 作者 10-26：单独的「导出信力 CSV」删了 —— 每局的信力记录随对局记录写进 calibration/runs_faith/，跟「导出平衡数据」一起打包
 	if r.faith_pace != "" and faith_pace_shown(flow.settings):     # 301：开发包里、设置开了才摆
@@ -274,6 +301,29 @@ func _build_summary() -> void:
 		_side.visible = _ledger.is_revealed()
 	if not extracted:
 		_add_detail(page)
+		_add_recap(page)
+
+
+## 石板上的一页：标题牌（撤离 / 战败），夜里打赢了首领的上面升起太阳
+func _titled_page(extracted: bool) -> Control:
+	var page := Control.new()
+	page.name = "Page1"
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(page)
+	UiTheme.set_tone(page, UiTheme.TONE_LIGHT)     # 石板是浅底：标题墨字
+	# 作者 16:32「去掉所有界面里的裸露文字」：标题刻进标题牌（半透明，直接画在石板上），副标题（章节 · 结局）删掉
+	if _r.dawn:
+		page.add_child(_place(DawnSun.new(), DAWN_AT, DawnSun.SIZE))     # NIGHT-01：夜里打赢了首领，标题牌后面升起太阳
+	var plate := UiTheme.picture(UiTheme.art_cached(TITLE_PLATE_ART), TextureRect.STRETCH_SCALE)     # 补充二：图是 2 倍分辨率，按牌的 1x 大小缩着画
+	plate.name = "TitlePlate"
+	page.add_child(_place(plate, TITLE_PLATE_AT + TITLE_PLATE_ORIGIN, TITLE_PLATE_SIZE - TITLE_PLATE_ORIGIN * 2.0))
+	var title := UiTheme.make_title_label(UiText.t("result.extracted") if extracted else UiText.t("result.defeat"), TITLE_SIZE)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.set_meta(&"exempt_bare_text", "TitlePlate")     # 226 守门：字摆在同位置那块标题牌图上
+	page.add_child(_place(title, TITLE_PLATE_AT, TITLE_PLATE_SIZE))
+	return page
 
 
 ## P06-3 r2（沿用 3B 的展示）：战败页「逐件去向」—— 继续钮右边一枚小石键，按下账单换成一块可滚动的明细（[P06ParcelLedger] 分组），再按收起。
@@ -282,6 +332,29 @@ const DETAIL_TOGGLE_AT := Vector2(950, 839)
 const DETAIL_TOGGLE_SIZE := Vector2(180, 67)
 const DETAIL_TOGGLE_ART := "result/btn_small_stone"
 const DETAIL_PAD := 18
+## LOSS-01：倒在一场战斗上的，继续钮左边一枚【看看这一场】
+const RECAP_AT := Vector2(470, 839)
+var recap_key: Button = null
+
+
+func _add_recap(page: Control) -> void:
+	recap_key = null
+	var path := flow.lost_fight() if flow != null and not _r.is_extracted() else ""
+	if path == "":
+		return
+	recap_key = UiTheme.make_art_text_button(UiText.t("recap.title"), open_recap.bind(path), DETAIL_TOGGLE_ART,
+		DETAIL_TOGGLE_SIZE, DETAIL_TOGGLE_SIZE / 2.0, 20 if UiText.lang == "en" else 24, CONTINUE_BLEED)
+	recap_key.name = "RecapKey"
+	page.add_child(_place(recap_key, RECAP_AT, DETAIL_TOGGLE_SIZE))
+
+
+func escape() -> bool:
+	if recap == null:
+		return super.escape()
+	recap.close()
+	return true
+
+
 const DETAIL_ROW_PX := 22
 const DETAIL_HEAD_PX := 26
 var _detail_toggle: Button = null
@@ -399,6 +472,7 @@ func _add_insight(page: Control) -> void:
 	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
 		_side.add_child(sheet)
+	_add_later()
 	_add_mark()
 	_add_trophy()
 	_add_closing()
@@ -415,6 +489,16 @@ func _add_mark() -> void:
 	var box := side_box(PanelContainer.new())
 	box.name = "RuleMark"
 	box.add_child(UiTheme.make_wrapped(UiText.t("rule.kept") % BoardVow.name_of(flow.last_mark), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(box)
+
+
+## LATER-01：撤离时才知道结果的那件事
+func _add_later() -> void:
+	if _r == null or _r.later == "":
+		return
+	var box := side_box(PanelContainer.new())
+	box.name = "LaterLine"
+	box.add_child(UiTheme.make_wrapped(_r.later, 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
 	_side.add_child(box)
 
 
@@ -762,6 +846,7 @@ func _add_warehouse(col: VBoxContainer) -> void:
 	_wh.art_buttons = true
 	_wh.board_cell = BOARD_CELL
 	_wh.setup(flow, font)
+	_wh.home_asked.connect(open_home_tidy.bind(_wh))     # RETURN-01
 	_wh.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_wh)
 	if _area != null:     # 量石板内容区（锚在屏上，不随内容变）；量滚动区会被仓库撑宽、越放越大
