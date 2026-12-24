@@ -2,28 +2,27 @@
 
 > **⚠ 所有线程、agent、测试与验收必读（作者 2026-12-23）**
 > 测一个环节就直接进那个环节，**不要跑完整游戏，也不要逐个种子开局去碰局面**。地图制作器、固定地图和单环节工具怎么用，见 **[单环节测试工具](单环节测试工具.md)**。
+>
+> **测不测，看改动在哪一层（作者 2026-12-24）**　文档、显示、内容三层不跑测试套件，功能层只跑自己的套件，底层才跑相关套件，全量由整合线程跑。下文和它不同的，以[改动分层](../../../AGENTS.md#test-tiers)为准。
 
-> **交件前自查（2026-12-24 起，每张代码卡都跑）**　除了自己的相关测试，再跑这六套：
+> **交件前自查（2026-12-24 起，按层级来）**　先定[改动在哪一层](../../../AGENTS.md#test-tiers)，PR 里写一行「属于哪层，跑了什么」。
 >
-> | 测试 | 常犯的错 |
-> |---|---|
-> | `tests/test_role_boundaries.gd` | 公共代码里问了现在是哪个角色。角色的代码写进角色模块 |
-> | `tests/ui/test_boards_framed_227.gd` | 新棋盘没有边框和格线 |
-> | `tests/run/test_link_01.gd` | 加了新存档键，没在 `core/run/linked_trip.gd` 里归类 |
-> | `tests/ui/test_theme.gd` | 界面直接写了 `add_theme_`。改用 `UiTheme` 的 `spacing`、`gaps`、`margins`、`icon_width`、`on_paper` |
-> | `tests/test_layering.gd` | 下层代码引用了上层。`core/inventory` 不能认识 `core/run`，`core` 不能认识 `ui` |
-> | `tests/content/test_wording_455.gd` | 用词不统一，例如「命中」写成了「打中」 |
+> - 文档层：不跑。显示层：看一眼那一屏。
+> - 内容层：`tools/check_content.gd`，试用台试一次。手写或改过事件、敌人的 JSON，先用 `tools/normalize_content.gd` 过一遍。
+> - 功能层：这个功能自己的套件。底层：相关套件。
 >
-> 碰到下面这些，再加跑对应的一套：
+> 下面这些错常犯，写的时候对照着避开。**功能层和底层**的卡，只有碰到了左边那件事，才加跑右边那一套：
 >
-> | 这张卡做了 | 加跑 |
-> |---|---|
-> | 新道具有增益格 | `tests/inventory/test_item_contracts.gd` |
-> | 新增独一道具 | `tests/inventory/test_sealed_items.gd` |
-> | 新武器 | `tests/authoring/test_power_estimate_151.gd` |
-> | 新状态，要有图，或者借一张现有的图 | `tests/ui/test_effect_icons_175.gd` |
+> | 这张卡做了 | 要守的规矩 | 加跑 |
+> |---|---|---|
+> | 公共代码里碰到角色 | 不问现在是哪个角色，角色的代码写进角色模块 | `tests/test_role_boundaries.gd` |
+> | 新的 `core` 脚本或依赖 | 下层不认识上层：`core/inventory` 不认识 `core/run`，`core` 不认识 `ui` | `tests/test_layering.gd` |
+> | 新存档键 | 在 `core/run/linked_trip.gd` 里归类 | `tests/run/test_link_01.gd` |
+> | 新棋盘 | 有边框和格线 | `tests/ui/test_boards_framed_227.gd` |
+> | 新界面脚本 | 不直接写 `add_theme_`，用 `UiTheme` 的 `spacing`、`gaps`、`margins`、`icon_width`、`on_paper` | `tests/ui/test_theme.gd` |
+> | 新的增益格机制 | — | `tests/inventory/test_item_contracts.gd` |
 >
-> 手写或改过事件、敌人的 JSON，交件前用 `tools/normalize_content.gd` 过一遍，把它改出来的一起提交。
+> 显示层和内容层也守这些规矩，但是不为它跑套件。用词照[用词标准](../../reports/455-description-wording-standard.md)，例如写「命中」。独一道具、新武器、新状态图标漏登记的，每日巡检会报，谁加的谁补。
 >
 > 更新日志由整合线程统一写，各线不要改。
 
