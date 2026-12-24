@@ -31,7 +31,8 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"route_quote",     # ENVOY-01
 	&"exhibit_hall", &"advance_order", &"tariff_pact",     # ENVOY-02
 	&"pick_still", &"pick_late", &"twin_trial",     # FACTION-05
-	&"array_bench"]     # BENCH-01
+	&"array_bench",     # BENCH-01
+	&"rack_rental"]     # RACK-01
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
 const INQUIRY_REP := 10
 const FINALE_REP := 25

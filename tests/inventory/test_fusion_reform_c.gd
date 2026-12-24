@@ -144,6 +144,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append("merchant_crate")
 	# PAGES-01：五页日志凑齐才送
 	out.append("wardens_satchel")
+	# RACK-01：出征时租的三种背架
+	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# 冰封渡口首领身上的
