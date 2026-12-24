@@ -87,7 +87,7 @@ static func run_paced(t: TestCase) -> void:
 	var ids := func() -> Array: return f.visible_help_pages().map(func(h: HelpPageDef) -> StringName: return h.id)
 	var all: int = ids.call().size()
 	f.meta.pace = {"runs": 0, "at": 0, "lit": []}
-	t.check(not ids.call().has(&"weather") and not ids.call().has(&"rule_runs") and ids.call().has(&"terrain") and ids.call().has(&"armor"), "没轮到的不列，别的照常")
+	t.check(not ids.call().has(&"weather") and not ids.call().has(&"rule_runs") and not ids.call().has(&"terrain") and ids.call().has(&"armor"), "没轮到的不列，别的照常")
 	t.check(not f.encyclopedia().has_page("weather"), "目录、搜索里都没有")
 	f.settings.reveal_names = true
 	t.check(ids.call().has(&"weather") and ids.call().has(&"rule_runs"), "名字全显")
