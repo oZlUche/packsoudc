@@ -145,7 +145,7 @@ static func _core(r: RunState) -> MapNode:
 
 
 static func run_boss_numbers(t: TestCase) -> void:
-	t.begin("MAP04-C 首领数值（正常难度核心点）：母体生命约 1296、格挡约 3；巨像生命约 1272、格挡约 5；天生武器伤害 29 / 70")
+	t.begin("MAP04-C 首领数值（正常难度核心点）：母体生命约 1668、格挡约 3；巨像生命约 1524、格挡约 5；天生武器伤害 36 / 81")
 	var c := Base._content()
 	for want: StringName in MineCore.BOSSES:
 		var got := _with_boss(t, c, want)
@@ -157,11 +157,11 @@ static func run_boss_numbers(t: TestCase) -> void:
 		var hp := StatMath.to_float(spec.max_hp)
 		var block := StatMath.to_float(rt.stat(BattleStats.BLOCK))
 		if want == &"mycelium_mother":
-			t.check(absf(hp - 1296.0) <= 31.0, "母体生命 %s" % hp)
+			t.check(absf(hp - 1668.0) <= 31.0, "母体生命 %s" % hp)
 			t.check(absf(block - 3.0) <= 0.5, "母体格挡 %s" % block)
 			t.check(spec.mother_revive, "母体带复苏")
 		elif want == &"counterweight_colossus":
-			t.check(absf(hp - 1272.0) <= 26.0, "巨像生命 %s" % hp)
+			t.check(absf(hp - 1524.0) <= 26.0, "巨像生命 %s" % hp)
 			t.check(absf(block - 5.0) <= 0.5, "巨像格挡 %s" % block)
 			t.check(spec.colossus, "巨像会称包")
 		r.dispose()

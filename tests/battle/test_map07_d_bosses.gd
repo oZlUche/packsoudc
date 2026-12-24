@@ -185,9 +185,9 @@ static func run_tide_back(t: TestCase) -> void:
 
 
 static func run_numbers(t: TestCase) -> void:
-	t.begin("MAP07-D · 首领数值：司锚人生命 1968、格挡 4、铁锚 67.2 / 3.2 秒；涨潮夫人生命 1896、格挡 1、水鞭 48 / 2 秒冰")
+	t.begin("MAP07-D · 首领数值：司锚人生命 2376、格挡 4、铁锚 83.2 / 3.2 秒；涨潮夫人生命 2172、格挡 1、水鞭 56 / 2 秒冰")
 	var c := _c()
-	for row: Array in [[ANCHOR, 1968.0, 4.0, 67.2, 3.2, &"anchor_drop"], [TIDE, 1896.0, 1.0, 48.0, 2.0, &"tide_rise"]]:
+	for row: Array in [[ANCHOR, 2376.0, 4.0, 83.2, 3.2, &"anchor_drop"], [TIDE, 2172.0, 1.0, 56.0, 2.0, &"tide_rise"]]:
 		var spec := Bosses._foe(c, row[0], TIER, 0)
 		t.check(absf(StatMath.to_float(spec.max_hp) - row[1]) <= 6.0, "%s 生命 %s" % [row[0], StatMath.to_float(spec.max_hp)])
 		t.check(absf(StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK)) - row[2]) <= 0.1, "%s 格挡 %s" % [row[0], StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK))])

@@ -5,18 +5,18 @@ const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
 ## 首领 → [核心点的生命, 主武器一下的伤害]
 const NUMBERS := {
 	&"core_guardian": [840.0, 38.0],
-	&"great_clock": [732.0, 36.0],
-	&"pendulum_foreman": [600.0, 36.0],
-	&"thunder_sovereign": [1520.0, 40.0],     # 身上那件锁甲带 20 点生命
-	&"storm_matriarch": [1404.0, 17.0],
-	&"mycelium_mother": [1296.0, 29.0],
-	&"counterweight_colossus": [1272.0, 70.0],
-	&"white_elk": [1488.0, 83.0],
-	&"frost_crown": [1680.0, 53.0],
-	&"elder_tree": [1896.0, 62.0],
-	&"hive_bear": [1380.0, 60.0],
-	&"anchor_warden": [1968.0, 67.2],
-	&"tide_lady": [1896.0, 48.0],
+	&"great_clock": [900.0, 36.0],
+	&"pendulum_foreman": [864.0, 36.0],
+	&"thunder_sovereign": [2204.0, 40.0],     # 身上那件锁甲带 20 点生命
+	&"storm_matriarch": [1968.0, 17.0],
+	&"mycelium_mother": [1668.0, 36.0],
+	&"counterweight_colossus": [1524.0, 81.0],
+	&"white_elk": [1680.0, 95.0],
+	&"frost_crown": [2184.0, 68.0],
+	&"elder_tree": [2160.0, 70.0],
+	&"hive_bear": [1728.0, 74.0],
+	&"anchor_warden": [2376.0, 83.2],
+	&"tide_lady": [2172.0, 56.0],
 }
 const TIER := 3
 

@@ -20,8 +20,8 @@ display_names = {
 strength = 3
 schools = Array[StringName]([&"burst", &"fire"])
 base_stats = {
-"block": 2.5,
-"max_hp": 250
+"block": 3.3,
+"max_hp": 360
 }
 signature = Array[StringName]([&"pendulum_blade", &"pendulum_blade", &"pendulum_blade", &"steam_vent", &"brass_plating", &"brass_plating", &"brass_plating", &"mainspring", &"mainspring"])
 item_tags = Array[StringName]([&"clockwork"])

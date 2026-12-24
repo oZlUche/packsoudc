@@ -21,7 +21,7 @@ strength = 3
 schools = Array[StringName]([&"crystal"])
 base_stats = {
 "block": 2.29,
-"max_hp": 700
+"max_hp": 910
 }
 signature = Array[StringName]([&"crown_icicle"])
 item_tags = Array[StringName]([&"crystal"])

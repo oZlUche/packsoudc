@@ -10,8 +10,8 @@
     "fire"
   ],
   "base_stats": {
-    "max_hp": 250,
-    "block": 2.5
+    "max_hp": 360,
+    "block": 3.3
   },
   "signature": [
     "pendulum_blade",

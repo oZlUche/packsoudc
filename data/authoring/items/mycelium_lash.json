@@ -21,7 +21,7 @@
   "material": "herb",
   "wild": {
     "base_stats": {
-      "damage": 29
+      "damage": 36
     },
     "rules": [
       {
