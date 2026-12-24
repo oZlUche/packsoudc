@@ -8,10 +8,9 @@
     "clockwork"
   ],
   "base_stats": {
-    "max_hp": 110,
+    "max_hp": 100,
     "block": 1
   },
-  "damage_scale": 1.11,
   "signature": [
     "winding_arm"
   ],

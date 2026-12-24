@@ -22,9 +22,9 @@ strength = 1
 schools = Array[StringName]([&"polearm"])
 base_stats = {
 "block": 3,
-"max_hp": 215
+"max_hp": 195
 }
-damage_scale = 1.23
+damage_scale = 1.1
 signature = Array[StringName]([&"rimed_spear"])
 item_tags = Array[StringName]([&"polearm", &"remedy", &"food"])
 loadout = SubResource("Resource_nxn8b")

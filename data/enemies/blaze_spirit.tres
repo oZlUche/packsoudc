@@ -20,9 +20,8 @@ display_names = {
 strength = 2
 schools = Array[StringName]([&"crystal"])
 base_stats = {
-"max_hp": 165
+"max_hp": 170
 }
-damage_scale = 0.96
 signature = Array[StringName]([&"fire_crystal", &"fire_crystal", &"fire_crystal_low"])
 item_tags = Array[StringName]([&"crystal"])
 loadout = SubResource("Resource_cb37o")

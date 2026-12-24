@@ -9,10 +9,9 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 220,
+    "max_hp": 235,
     "block": 2
   },
-  "damage_scale": 0.93,
   "signature": [
     "mine_mattock"
   ],

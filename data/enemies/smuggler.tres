@@ -20,9 +20,8 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"rapid"])
 base_stats = {
-"max_hp": 115
+"max_hp": 125
 }
-damage_scale = 0.93
 signature = Array[StringName]([&"knife"])
 item_tags = Array[StringName]([&"rapid", &"melee", &"treasure", &"remedy"])
 builds = Array[ExtResource("1_f1y25")]([SubResource("Resource_gg5ql")])

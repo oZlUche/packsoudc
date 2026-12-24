@@ -13,8 +13,7 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"rapid"])
 base_stats = {
-"max_hp": 100
+"max_hp": 110
 }
-damage_scale = 0.93
 signature = Array[StringName]([&"knife"])
 item_tags = Array[StringName]([&"part", &"rapid", &"remedy", &"clockwork"])

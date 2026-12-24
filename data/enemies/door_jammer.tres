@@ -21,9 +21,9 @@ strength = 1
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 2,
-"max_hp": 190
+"max_hp": 175
 }
-damage_scale = 1.2
+damage_scale = 1.1
 signature = Array[StringName]([&"door_bar"])
 item_tags = Array[StringName]([&"burst", &"remedy", &"armor", &"food", &"shield"])
 signature_by_strength = {

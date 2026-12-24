@@ -9,10 +9,9 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 180,
+    "max_hp": 210,
     "block": 2
   },
-  "damage_scale": 0.86,
   "signature": [
     "longsword",
     "knife"
