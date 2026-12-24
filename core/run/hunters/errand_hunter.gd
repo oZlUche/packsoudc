@@ -484,6 +484,10 @@ static func spoils(run: RunState, h: Hunter, corpse: GridInventory) -> void:
 		for i in FLEECE:
 			got.append(ItemInstance.create(run.items.get_def(WOOL), 0))
 	else:
+		for id in armed_with(h):     # 他穿着的就是车上那几件：战利品里掷出来的同名那件不另算
+			var worn := corpse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == id)
+			if not worn.is_empty():
+				corpse.remove(worn[0].uid)
 		got = MineCart.unpack(h.cart)
 	for inst: ItemInstance in got:
 		while not corpse.try_add(inst):
