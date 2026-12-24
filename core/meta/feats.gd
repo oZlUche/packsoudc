@@ -11,8 +11,9 @@ const LIGHT_ELITE := &"light_elite"       # 开战时背包里只有一件，打
 const BURNED_WORTH := &"burned_worth"     # 火堆里烧掉过的单件最高估价（几金算「烧得起」写在成就的 amount 里）
 const ROOT_CLUSTER := &"root_cluster"     # COMM-02：一次拔掉的一片根须最多几格
 const ROOTS_KEPT := &"roots_kept"     # COMM-02：长根须的图里从头到尾没拔过，成功撤离
+const HOLD_CRATES := &"hold_crates"     # HIDDEN-07：在晃货舱里拿到几只箱子
 ## 能写进成就 target 的几件（记的都是最高一次的数）
-const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT]
+const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, HOLD_CRATES]
 ## 局内计数里记打赢的核心：前缀 + 敌人 id
 const CORE_TALLY := "core_won:"
 const MERCHANT := &"merchant"
@@ -54,6 +55,11 @@ static func on_burned(run: RunState, fuel: Array) -> void:
 ## 拔掉了一片 [param cells] 格的根须：手拔、修枝刀自动收、休息点拔光都算；撤离时自动换掉的不算
 static func on_pulled(run: RunState, cells: int) -> void:
 	run.tally[String(ROOT_CLUSTER)] = maxi(cells, int(run.tally.get(String(ROOT_CLUSTER), 0)))
+
+
+## 晃货舱里现在一共拿到 [param crates] 只
+static func on_crates(run: RunState, crates: int) -> void:
+	run.tally[String(HOLD_CRATES)] = maxi(crates, int(run.tally.get(String(HOLD_CRATES), 0)))
 #endregion
 
 
@@ -64,7 +70,7 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	if run == null or run.chapter == null or is_tutorial(run.chapter):
 		return out
 	var did := {}
-	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER]:
+	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, HOLD_CRATES]:
 		if int(run.tally.get(String(id), 0)) > 0:
 			did[String(id)] = int(run.tally[String(id)])
 	if extracted:

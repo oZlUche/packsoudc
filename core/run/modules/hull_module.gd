@@ -38,6 +38,8 @@ func install(run: RunState) -> void:
 	_run = run
 	if run.travel != null:
 		run.travel.step_extra = _step_extra
+	if run.travel != null and not run.travel.waited.is_connected(_on_waited):
+		run.travel.waited.connect(_on_waited)
 	if run.hooks != null:
 		run.hooks.register(&"extract_out_of_reach", out_of_reach)
 	if run.events != null and not run.events.search_opened.is_connected(_on_search):
@@ -90,6 +92,12 @@ func _step_extra(intent: MoveIntent, total: int) -> int:
 	return rule.climb_cost if signi(int(to.layout["col"]) - int(from.layout["col"])) == -low_side else 0
 
 
+## HIDDEN-07：待在一个点上时船从歪变平（走路那一步不算，走的时候人已经不在那里了）
+func _on_waited(actions: int) -> void:
+	if not paused:
+		RollingHold.ticked(_run, self, _total() - actions, _total())
+
+
 ## 绳梯在左舷：船往右歪时左舷翘起来，够不着
 func out_of_reach(node: MapNode) -> bool:
 	return not paused and PaidExtracts.is_ladder(node) and low() == -signi(int(node.layout.get("side", 0)))
@@ -107,6 +115,7 @@ func search_delta(node: MapNode) -> int:
 func _on_search(node: MapNode, session: SearchSession) -> void:
 	if session == null or session.detached or session.kind != SearchSession.KIND_SEARCH or _run.map.get_node(node.id) != node:
 		return
+	RollingHold.searched(_run, node, low())
 	var delta := search_delta(node)
 	node.content[KEY] = delta     # 放平时开搜也记：之后船歪了不变
 	if delta > 0:
