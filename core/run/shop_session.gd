@@ -239,6 +239,8 @@ func refuse_reason(inst: ItemInstance) -> String:
 		return UiText.t(ItemActions.no_sale(inst.def))
 	if P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不卖
 		return P07ExpeditionBags.refuse(inst)
+	if FungusBag.is_host(inst):     # GARDENER-04：被寄生的包撤离后才复原，这一趟不卖
+		return UiText.t("fungus.no_sale")
 	if inst.is_issued():     # QA-Entrust-Gift：本局配发的也不
 		return UiText.t("act.issued")
 	if inst.def.id == &"scrap_launcher" or inst.is_locked_by_player() or inst.is_pinned():

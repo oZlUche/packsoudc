@@ -2091,6 +2091,10 @@ func _adopt() -> void:
 		garden.garden_changed.connect(_on_garden)
 		garden.matured.connect(func(crops: Array[ItemInstance]):
 			say(UiText.t("garden.matured") % UiText.t("tip.list_sep").join(crops.map(func(i: ItemInstance) -> String: return Names.of(i.def)))))
+		garden.spread.connect(func(events: Array[Dictionary]):     # GARDENER-04
+			for e in events:
+				var host := e["host"] as ItemInstance
+				say(UiText.t("fungus.grew") % Names.of_item(e["bag"]) if host == null else UiText.t("fungus.infected") % [Names.of_item(host), FungusBag.host_weight(host)]))
 		garden.carried.connect(func(crop: StringName): say(UiText.t("garden.carried") % Names.of(_run.items.get_def(crop))))
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
