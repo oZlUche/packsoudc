@@ -53,13 +53,13 @@ func go() -> void:
 		flow.meta.grant_unlock(StringName("main:%s" % id))
 	flow.meta.chapter_extractions["sunken_mine"] = 1
 	var run: RunState = await begin(game, &"sunken_mine")
-	T._stand(flow, run)
+	T._stand(run)
 	T._give(run, &"copper_ingot", 2)
 	flow._go(GameFlow.Screen.EVENT, {"node": run.events.pending_node(), "def": run.events.pending_event()})
 	await shot("1-broken")
 	flow.choose_event(0)
 	await shot("2-handed-in")
-	T._stand(flow, run)
+	T._stand(run)
 	T._give(run, &"hardwood_plank", 2)
 	flow._go(GameFlow.Screen.EVENT, {"node": run.events.pending_node(), "def": run.events.pending_event()})
 	await shot("3-last")
@@ -68,7 +68,7 @@ func go() -> void:
 	await shot("4-mended")
 	flow.meta.chapter_extractions["tangled_wood"] = 1     # 最长的一行：几种木料加一只铁钉桶
 	run = await begin(game, &"tangled_wood")
-	T._stand(flow, run)
+	T._stand(run)
 	for id: StringName in [&"hardwood_plank", &"slowburn_wood", &"hardwood_plank"]:
 		T._give(run, id, 1)
 	flow._go(GameFlow.Screen.EVENT, {"node": run.events.pending_node(), "def": run.events.pending_event()})
