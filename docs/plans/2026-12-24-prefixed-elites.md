@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ELITE-MOD-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#elite-mod-01) | 六种来头 | fix-05 | `collab/elite-mod-01-r1` | 已指定，待开工 |
+> | [ELITE-MOD-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#elite-mod-01) | 六种来头 | fix-05 | `collab/elite-mod-01-r1` | 已接手，在做 |
 >
 > 全稿都已接手。
 
