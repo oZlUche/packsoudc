@@ -102,6 +102,8 @@ var briefing_seen: Array[StringName] = []
 var flags: Dictionary = {}
 ## LETTER-01：守夜人的信（[WatchLetters]）—— {"came": 来过几封, "said": [每封选了哪种回法]}；没来过是空的
 var letters: Dictionary = {}
+## FAIR-01：营地大集（[CampFair]）。没来过、没撤离过是空的，不写键
+var fair: Dictionary = {}
 ## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
 var puzzles: Dictionary = {}
 ## CARGO-01：接了的那件难带的货（[Cargo]）—— {"id", "chapter": 送到哪张图}；没接是空的
@@ -574,6 +576,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		for id in result.extracted_found:     # P05-3 紫档：只收认证过的
 			extracted_defs[String(id)] = true
 		extractions += 1
+		CampFair.keep_pack(self, result)     # FAIR-01：画像要的，得在换编号、收包之前
 		if result.chapter_id != &"":
 			chapter_extractions[String(result.chapter_id)] = chapter_extractions_of(result.chapter_id) + 1
 		# 图鉴：每件各计一次（包也算），第一次带出算点亮
@@ -628,6 +631,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	for tid in result.tickets:     # 作者 11-28 选 B：局内掉的券不论胜负都进券夹
 		add_ticket(StringName(String(tid)), int(result.tickets[tid]))
 	WatchLetters.after_run(self, result.run_id)     # LETTER-01：胜负都算一次出征
+	CampFair.after_run(self, result.run_id)     # FAIR-01：同上
 	if result.star_funds > 0:     # 作者 11-26 日神【众星】：不论胜负
 		funds += result.star_funds
 		got["funds"] = int(got.get("funds", 0)) + result.star_funds
@@ -1362,6 +1366,8 @@ func to_dict() -> Dictionary:
 		out["sign_talks"] = sign_talks.duplicate()
 	if not letters.is_empty():
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
+	if not fair.is_empty():
+		out["fair"] = fair.duplicate(true)     # FAIR-01：同上
 	if not puzzles.is_empty():
 		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
 	if not cargo.is_empty():
@@ -1677,6 +1683,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.signs = RoadSigns.from_save(d.get("signs", null))     # SIGN-01
 	m.sign_talks = RoadSigns.talks_from_save(d.get("sign_talks", null))
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
+	m.fair = CampFair.from_save(d.get("fair"))     # FAIR-01
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
 	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01

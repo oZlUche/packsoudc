@@ -256,6 +256,8 @@ static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: S
 
 func to_dict() -> Dictionary:
 	var out := {"carry_value": carry_value}
+	if not last_step.is_empty():
+		out["last_step"] = last_step.duplicate()
 	if hour_used:     # HOUR-BOSS-03：没用过就不多字段
 		out["hour_used"] = true
 		out["hour_clock"] = hour_clock

@@ -31,7 +31,7 @@ static func spec_of(run: RunState, hunter_uid: int) -> CombatantSpec:
 ## 遇到他、还没开打时那一段：是谁、这一场的实际数（不是本地人 = 空）
 static func intel(run: RunState, hunter_uid: int) -> String:
 	var spec := spec_of(run, hunter_uid)
-	if spec == null:
+	if spec == null or run.hunters.by_uid(hunter_uid).is_errand():
 		return ""
 	return UiText.t("hunter.local") % [Names.of(run.enemies.enemy(run.hunters.by_uid(hunter_uid).local)), FoeTrick.intel(spec)]
 

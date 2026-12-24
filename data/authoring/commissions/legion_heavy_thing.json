@@ -1,0 +1,33 @@
+{
+  "id": "legion_heavy_thing",
+  "display_name": "抬回来再说",
+  "display_names": {
+    "en": "Haul It Back First"
+  },
+  "faction": "legion",
+  "order": 9,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "legion_permit"
+  ],
+  "stages": [
+    {
+      "goal": "trophy_home",
+      "where": "carry",
+      "text": "带回一件首领留下的大件",
+      "texts": {
+        "en": "Bring back one of the huge things a boss leaves behind"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "放哪儿、有什么用，先别问。抬回来再说。",
+  "quotes": {
+    "en": "Don't ask where it goes or what it's for. Haul it back first."
+  },
+  "client": "军需员",
+  "clients": {
+    "en": "Quartermaster"
+  }
+}

@@ -78,6 +78,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
 		out["snatch_plan"] = spec.snatch_plan.duplicate(true)
+	if not spec.terrain.is_empty():     # TERRAIN-01
+		out["terrain"] = spec.terrain.duplicate(true)
 	if not spec.catalog_plan.is_empty():     # RUINS-BOSS-03
 		out["catalog_plan"] = spec.catalog_plan.duplicate(true)
 	if spec.role != null:
@@ -149,6 +151,9 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.trick_blocks.append(b.slice(0, 5).map(func(n: Variant) -> int: return int(n)) + [(b[5] as Array).map(func(n: Variant) -> int: return int(n))])
 	spec.snatcher = bool(d.get("snatcher", false))
 	spec.snatch_plan = (d.get("snatch_plan", {}) as Dictionary).duplicate(true)
+	spec.terrain = (d.get("terrain", {}) as Dictionary).duplicate(true)
+	if spec.terrain.has("uids"):
+		spec.terrain["uids"] = (spec.terrain["uids"] as Array).map(func(u: Variant) -> int: return int(u))
 	for one: Dictionary in d.get("catalog_plan", []):
 		spec.catalog_plan.append(one.duplicate(true))
 	spec.beat = bool(d.get("beat", false))

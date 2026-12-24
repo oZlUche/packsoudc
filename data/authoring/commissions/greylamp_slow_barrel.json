@@ -1,0 +1,32 @@
+{
+  "id": "greylamp_slow_barrel",
+  "display_name": "急不得",
+  "display_names": {
+    "en": "No Hurrying It"
+  },
+  "faction": "greylamp",
+  "order": 9,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "greylamp_check_scale"
+  ],
+  "stages": [
+    {
+      "goal": "brew_open",
+      "where": "camp",
+      "text": "在食堂酿成一桶酒",
+      "texts": {
+        "en": "Brew a barrel of drink at the Canteen"
+      }
+    }
+  ],
+  "quote": "桶封上就别去敲。敲了也不会快。",
+  "quotes": {
+    "en": "Once it's sealed, stop knocking on it. It won't go any faster."
+  },
+  "client": "灰灯的老会员",
+  "clients": {
+    "en": "Old Grey Lamp member"
+  }
+}

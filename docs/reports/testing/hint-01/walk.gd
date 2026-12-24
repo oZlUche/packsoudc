@@ -9,6 +9,7 @@ const SPECS := [
 	{"kind": "elite", "origin": "stubborn"},
 	{"run": "weather"}, {"run": "night"}, {"run": "wagon"}, {"run": "smoke"}, {"run": "side"}, {"run": "bag"}, {"run": "link"},
 	{"camp": "board_stack"}, {"camp": "bag_strap"}, {"camp": "stagger"},
+	{"run": "trophy"}, {"run": "relic"}, {"camp": "rule"}, {"camp": "cargo"},
 ]
 ## 只看第几张到第几张（环境变量 FROM、TO），分两份一起跑
 var _from := int(OS.get_environment("FROM"))
@@ -42,6 +43,21 @@ func _start(spec: Dictionary) -> void:
 	var nav := root.get_node_or_null("DevNav")
 	if nav != null:
 		nav.set("visible", false)
+	if spec.get("camp", "") == "rule":
+		flow.meta.core_clears.append(&"free_mode")
+		var kit = Star._kit_page(_game)
+		kit.close_guide()
+		kit.show_page(0)
+		kit.close_guide()
+		kit.show_page(0)
+		return
+	if spec.get("camp", "") == "cargo":
+		preload("res://tests/ui/test_cargo_01_ui.gd")._open(flow)
+		flow._go(GameFlow.Screen.META)
+		_game.base().show_tab("commissions")
+		_game.base().close_guide()
+		_game.base().commission_panel().show_sub("cargo")
+		return
 	if spec.has("camp"):
 		flow.meta.tech_levels[spec["camp"]] = 1
 		flow.meta.set({"board_stack": "stack_level", "bag_strap": "strap_level"}.get(spec["camp"], "stack_level"), 1 if spec["camp"] != "stagger" else 0)
@@ -72,7 +88,7 @@ func _on_map(flow: GameFlow, what: String) -> void:
 	flow.meta.core_clears.append(&"sunken_mine")
 	flow.next_weather = &"fog" if what == "weather" else &""
 	flow.next_night = what == "night"
-	var run := flow.begin(flow.chapter_of(&"moving_day" if what == "side" else &"free_mode"), null, 5, [] as Array[int], null, [], null, &"small")
+	var run := flow.begin(flow.chapter_of(&"moving_day" if what == "side" else &"free_mode"), null, 5, [] as Array[int], null, [], flow.difficulties[0] if what == "trophy" else null, &"small")
 	run.ways_out = true
 	flow.pick_spawn(run.map.entry_ids[0])
 	S.settle(flow)
@@ -87,6 +103,14 @@ func _on_map(flow: GameFlow, what: String) -> void:
 			run.board.try_add(ItemInstance.create(flow.items.get_def(SignalSmoke.ITEM)), true)
 		"bag":
 			run.board.try_add(ItemInstance.create(flow.items.get_def(&"hand_bell")), true)
+			_game.base().toggle_bag()
+		"trophy":
+			run.boss_cleared = true
+			run.tally["boss_won"] = 1
+			flow._flush()
+		"relic":
+			S.activate(run, &"war_pack")
+			run.board.try_add(ItemInstance.create(flow.items.get_def(&"relic_plate_1")), true)
 			_game.base().toggle_bag()
 		"link":
 			L._win(flow)

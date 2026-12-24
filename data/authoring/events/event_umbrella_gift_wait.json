@@ -1,0 +1,51 @@
+{
+  "id": "event_umbrella_gift_wait",
+  "title": "还伞",
+  "titles": {
+    "en": "Returning the Umbrella"
+  },
+  "text": "雨停了。\n\n「你还真还啊。」",
+  "texts": {
+    "en": "The rain stopped.\n\n\"You really brought it back.\""
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "key": "umbrella"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 1,
+          "key": "umbrella"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 2,
+          "key": "umbrella"
+        }
+      ]
+    }
+  ]
+}
