@@ -1,0 +1,43 @@
+{
+  "id": "lead_bob",
+  "display_name": "铅坠",
+  "display_names": {
+    "en": "Lead Bob"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 6,
+  "tags": [
+    "trinket",
+    "heavy"
+  ],
+  "material": "metal",
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_mods": [
+      {
+        "mode": "MULT",
+        "amount": 35
+      },
+      {
+        "stat": "haste",
+        "mode": "MULT",
+        "amount": -8
+      }
+    ]
+  }
+}

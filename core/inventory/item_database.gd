@@ -18,6 +18,7 @@ var _local: Dictionary = {}
 ## 091：设一批锁着的道具 id（[method ids] 不再给它们）
 func set_locked(p_ids: Array) -> void:
 	_locked.clear()
+	_ids_kept.clear()
 	for id in p_ids:
 		_locked[StringName(String(id))] = true
 
@@ -25,6 +26,7 @@ func set_locked(p_ids: Array) -> void:
 ## HOUR-ITEM-01：设这一局的章节特产（盖掉上一份；空 = 清掉）
 func set_local(p_ids: Array) -> void:
 	_local.clear()
+	_ids_kept.clear()
 	for id in p_ids:
 		_local[StringName(String(id))] = true
 
@@ -43,6 +45,7 @@ var _run_hidden: Dictionary = {}
 
 func set_run_hidden(p_ids: Array) -> void:
 	_run_hidden.clear()
+	_ids_kept.clear()
 	for id in p_ids:
 		_run_hidden[StringName(String(id))] = true
 
@@ -84,6 +87,7 @@ func register(def: ItemDef) -> bool:
 		push_warning("ItemDatabase: id 重复 '%s'，保留先登记的那条" % def.id)
 		return false
 	_defs[def.id] = def
+	_ids_kept.clear()
 	return true
 
 
@@ -108,7 +112,22 @@ func has_def(id: StringName) -> bool:
 ## 能用的道具：**封存的不在里面**（[constant ItemDef.SEALED]）。搜索、掉落、商店、敌人装备、图鉴、编辑器都从这里拿候选 ——
 ## 封存只在这一处拦，别处不必各查一遍。要全部（导出、存档校对）用 [method all_ids]。
 ## 091：锁着的（成就还没解锁）也不给；图鉴要连锁着的一起列，传 [param include_locked]（279：只能锻造的也一样）
+##
+## 结果记着，登记、清空、换锁时重算 —— 开一局要给每个敌人各问几遍，每遍都把全部道具过一次太慢。给出去的是副本，调用方可以随便改
 func ids(include_locked: bool = false) -> Array:
+	if _ids_of != _defs.size():
+		_ids_kept.clear()
+		_ids_of = _defs.size()
+	if not _ids_kept.has(include_locked):
+		_ids_kept[include_locked] = _ids_now(include_locked)
+	return (_ids_kept[include_locked] as Array).duplicate()
+
+
+var _ids_kept: Dictionary = {}     # include_locked → 上次算的
+var _ids_of: int = 0     # 上次算的时候有几件
+
+
+func _ids_now(include_locked: bool) -> Array:
 	var out: Array = []
 	for id in _defs:
 		var d := _defs[id] as ItemDef
@@ -160,3 +179,4 @@ func size() -> int:
 
 func clear() -> void:
 	_defs.clear()
+	_ids_kept.clear()

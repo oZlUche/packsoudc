@@ -5,7 +5,7 @@ extends RefCounted
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
 const Bosses := preload("res://tests/enemies/test_map03_ridge_bosses.gd")
 const Hunt := preload("res://tests/run/test_ridge_hunter_01.gd")
-const LOCALS := {&"thunder_ridge": &"rope_cutter", &"clockwork_hourglass": &"spring_tender", &"sunken_mine": &"body_hauler"}
+const LOCALS := {&"thunder_ridge": &"rope_cutter", &"clockwork_hourglass": &"spring_tender", &"sunken_mine": &"body_hauler", &"frozen_ford": &"sled_hound"}
 const SEEDS := 200
 const FIGHTS := 60
 
@@ -202,6 +202,16 @@ static func run_intel_is_real(t: TestCase) -> void:
 	mine.hunters.fight(mine.current_node(), h.uid, null)
 	t.eq((mine.events.last_battle["enemy"] as CombatantSpec).trick_value, 4, "打的就是这个数")
 	mine.dispose()
+
+	var ford := _met(&"frozen_ford", true)
+	h = _hunter(ford, true)
+	var cold := ChillModule.of(ford)
+	t.check(LocalHunter.intel(ford, h.uid).contains("现在开战有 0 层"), LocalHunter.intel(ford, h.uid))
+	cold.level = 2
+	t.check(LocalHunter.intel(ford, h.uid).contains("现在开战有 %d 层" % cold.opening_stacks()), LocalHunter.intel(ford, h.uid))
+	ford.hunters.fight(ford.current_node(), h.uid, null)
+	t.eq((ford.events.last_battle["enemy"] as CombatantSpec).trick_value, cold.opening_stacks(), "打的就是这几层")
+	ford.dispose()
 
 	var ridge := _met(&"thunder_ridge", true)
 	h = _hunter(ridge, true)

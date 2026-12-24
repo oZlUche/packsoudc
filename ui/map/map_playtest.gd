@@ -6,6 +6,7 @@ class_name MapPlaytest
 extends RefCounted
 
 const EDITOR := "res://ui/map_editor/map_editor.tscn"
+const BENCH := "res://ui/trial/trial_bench.tscn"
 const GAME := "res://ui/game/game.tscn"
 const MAP_PATH := "user://map_playtest.json"
 ## 试玩用自己的一份存档，不碰玩家的
@@ -19,6 +20,17 @@ static var chapter: String = ""
 static var draft: Dictionary = {}
 ## 正在试玩：开发期导航的「返回」回制作器，不回启动选择器
 static var playing := false
+## 「返回」回哪个工具：制作器，或 477 的试用台
+static var back := EDITOR
+## 477：试用台挑的那个环节（[NodeTrial] 的字典）；空 = 试玩的是制作器的图
+static var spec: Dictionary = {}
+
+
+## 477：下一次进游戏直接站到这个环节上
+static func request(p_spec: Dictionary) -> void:
+	spec = p_spec
+	chapter = String(p_spec["chapter"])
+	back = BENCH
 
 
 ## 拿走试玩请求（拿过就没了）

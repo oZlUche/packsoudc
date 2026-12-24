@@ -87,6 +87,12 @@
       ]
     },
     {
+      "id": "pick_still",
+      "rep": 60,
+      "kind": "open",
+      "effect": "pick_still"
+    },
+    {
       "id": "aids_70",
       "rep": 70,
       "kind": "boost",
@@ -113,6 +119,12 @@
       ]
     },
     {
+      "id": "pick_late",
+      "rep": 90,
+      "kind": "open",
+      "effect": "pick_late"
+    },
+    {
       "id": "temple_rite_100",
       "rep": 100,
       "kind": "open",
@@ -134,7 +146,78 @@
       "value": "pantheon_temple_150"
     }
   ],
+  "gift_every": 25,
   "note_rep": 3,
+  "gift_rows": [
+    {
+      "id": "pilgrim_food",
+      "name": "行脚供食",
+      "names": {
+        "en": "Pilgrim's Fare"
+      },
+      "weights": [
+        40,
+        30,
+        25
+      ],
+      "items": {
+        "ration": 6,
+        "dried_fruit": 6
+      }
+    },
+    {
+      "id": "herb_offering",
+      "name": "香草供盘",
+      "names": {
+        "en": "Herb Offering"
+      },
+      "weights": [
+        35,
+        30,
+        25
+      ],
+      "items": {
+        "fragrant_root": 5,
+        "mint_bundle": 4,
+        "honey_jar": 3
+      }
+    },
+    {
+      "id": "shared_meal",
+      "name": "祭后分餐",
+      "names": {
+        "en": "Shared Meal"
+      },
+      "weights": [
+        25,
+        30,
+        30
+      ],
+      "pick": 2,
+      "from": [
+        "vegetable_soup",
+        "smoked_fish",
+        "roast_meat_0"
+      ],
+      "each": 6
+    },
+    {
+      "id": "vow_feast",
+      "name": "还愿宴",
+      "names": {
+        "en": "Vow Feast"
+      },
+      "weights": [
+        0,
+        10,
+        20
+      ],
+      "items": {
+        "meat_stew": 4,
+        "candied_fruit": 4
+      }
+    }
+  ],
   "temples": [
     {
       "god": "brute",

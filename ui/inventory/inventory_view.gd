@@ -557,9 +557,9 @@ func cell_at_local(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / cell_px), floori(p.y / cell_px))
 
 
-## 全局像素坐标 → 格坐标。
+## 全局像素坐标 → 格坐标。按完整变换换算（棋盘在缩放的面板里也对，QA-Trial-Viewport P2）；不缩放时等于减去 global_position
 func cell_at_global(p: Vector2) -> Vector2i:
-	return cell_at_local(p - global_position)
+	return cell_at_local(get_global_transform().affine_inverse() * p)
 
 
 ## 作者 10-26：一件占的格子的外框（本控件内像素）—— 悬浮窗贴着它摆；不在这块棋盘上 = 空
@@ -1281,7 +1281,14 @@ func _collect_markers(
 		var lit := _marker_lit(item, cell, filter, filter_all)
 		if kind == "load":
 			lit = lit and int(loads.get(inventory.cell_uid(cell), -2)) == item.uid
+		if kind == "grant" and lit and not GrowthProfile.adjacency_of(item).grant_met(inventory, _grant_lit(item)):
+			lit = false     # TRINKET-01：两头没凑成一对，两格都不亮
 		marks[cell].append([kind, lit])
+
+
+func _grant_lit(item: ItemInstance) -> Array[int]:
+	var p := GrowthProfile.adjacency_of(item)
+	return BattleCompiler._lit_neighbors(inventory, item, p.grant_cells, p.grant_filter, p.grant_filter_all) if p.grant_need != "" else [] as Array[int]
 
 
 ## 193 补充二（作者 2026-10-18 21:39 定 40）：格位图标的边长 —— 40，格子小了按格宽的 0.67 缩（格 60 时正好 40）

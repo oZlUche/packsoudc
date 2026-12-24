@@ -91,8 +91,11 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/elder_tree.json: elder_tree_bough", "res://data/authoring/enemies/hive_bear.json: hive_bear_claw",     # MAP06-D
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
-		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs",
+		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
+		"res://data/authoring/enemies/door_jammer.json: door_bar",
+		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs", "res://data/authoring/enemies/sled_hound.json: lead_fangs",
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
+		"res://data/authoring/enemies/cage_carrier.json: mine_mattock", "res://data/authoring/enemies/ice_listener.json: ice_pick",     # ELITE-03
 		"res://data/authoring/enemies/toll_keeper.json: toll_ruler", "res://data/authoring/enemies/brazier_bearer.json: brazier_hook",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
@@ -146,6 +149,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["elder_tree_bough", "hive_bear_claw"])
 	# 司拍、拉车人、母鹫身上的
 	out.append_array(["beat_hammer", "short_pick", "matriarch_talon"])
+	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
 	# MAP04-D：矿灯只从铁匠铺来
@@ -160,7 +164,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
 	# ELITE-02：两名精英身上的
 	out.append_array(["toll_ruler", "brazier_hook"])
-	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs"])     # HUNTER-02 本地猎手的武器
+	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
+	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	return out
@@ -209,6 +214,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down", "borrowed_flame"],
 	# MAP05-E：首领各掉一件
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
+	# GIFT-01：万神院「祭后分餐」里的烤肉块（设计点名）
+	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],

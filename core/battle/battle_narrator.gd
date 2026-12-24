@@ -190,10 +190,11 @@ class _Narration:
 				if not _skip.has(i) and String(e.get_name(&"key")) == "hp" and String(e.get_name(&"reason")) == "heal" and e.get_int(&"delta") > 0:
 					_heal(i, e)
 			BattleEvent.STATUS_STACKED:
-				_stacked(i, e)
+				if not FoeTrick.is_mark(e.get_name(&"buff")):     # RUINS-FOE-01：标记只画在状态栏，战记写那一手自己的一行
+					_stacked(i, e)
 			BattleEvent.STATUS_UNSTACKED:
 				_track(e)
-				if e.get_int(&"stacks") <= 0 and e.side >= 0:
+				if e.get_int(&"stacks") <= 0 and e.side >= 0 and not FoeTrick.is_mark(e.get_name(&"buff")):
 					_alone(i, e, UiText.t("log.fade") % [_who(e.side), _buff(e.get_name(&"buff"))])
 			BattleEvent.EFFECT_RESOLVED:
 				var effect := String(e.payload.get("effect", ""))
@@ -233,6 +234,8 @@ class _Narration:
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))
+				elif effect == StaggerWeapons.EFFECT:     # TRINKET-01
+					_alone(i, e, UiText.t("log.stagger_weapons") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1), _who(e.get_int(&"target_side")), TextTemplate.num(StatMath.to_float(e.get_int(&"amount")))])
 				elif effect == String(ThunderFall.EFFECT):
 					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(FoeTrick.EFFECT):

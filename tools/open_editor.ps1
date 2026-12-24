@@ -5,11 +5,11 @@
 #   -Legacy (or an editor without a web app yet): the old Godot window editor.
 # Closing the editor window always stops the hidden Godot (author 12-07): the page says bye when it closes,
 # this script waits for the window and then says bye / stops it, and the backend quits by itself without heartbeats.
-# Usage: tools\open_editor.ps1 -Editor codex|items|events|maps [-Godot C:\path\Godot.exe] [-Legacy]
+# Usage: tools\open_editor.ps1 -Editor codex|items|events|maps|trial [-Godot C:\path\Godot.exe] [-Legacy]
 # The double-click launchers in the project root call this (hidden window).
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('codex', 'items', 'events', 'maps')][string]$Editor,
+    [Parameter(Mandatory = $true)][ValidateSet('codex', 'items', 'events', 'maps', 'trial')][string]$Editor,
     [string]$Godot = $env:GODOT,
     [switch]$Legacy
 )
@@ -20,6 +20,7 @@ $scenes = @{
     'items' = 'res://ui/editor/content_editor.tscn'
     'events' = 'res://ui/event_editor/event_editor.tscn'
     'maps' = 'res://ui/map_editor/map_editor.tscn'
+    'trial' = 'res://ui/trial/trial_bench.tscn'
 }
 # Editors that already have the standalone (web) version
 $webPages = @{ 'codex' = 'codex.html'; 'events' = 'events.html'; 'items' = 'items.html' }
