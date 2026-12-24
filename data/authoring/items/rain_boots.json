@@ -1,0 +1,29 @@
+{
+  "id": "rain_boots",
+  "display_name": "踩水靴",
+  "display_names": {
+    "en": "Rain Boots"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 114,
+  "weight": 4,
+  "tags": [
+    "shield",
+    "no_random_source"
+  ],
+  "material": "cloth",
+  "combat": {
+    "base_stats": {
+      "block": 2,
+      "aegis": 4
+    }
+  }
+}

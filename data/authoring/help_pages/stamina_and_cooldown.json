@@ -5,7 +5,8 @@
     "en": "Stamina and Cooldown"
   },
   "category": "combat",
-  "order": 4,
+  "group": "combat_rule",
+  "order": 5,
   "text": "战斗开始时，道具从完整的冷却周期开始计时。冷却结束时，如果耐力不够，道具就会跳过这次出手，重新开始冷却。\n\n耐力随时间自动恢复。多把武器共用耐力，出手快的武器可能让其他武器错过出手机会。每层灵巧都会在当前消耗的基础上再降低一些耐力消耗。\n\n蓄力次数不够、用完本场次数或未通过概率判定时，也会跳过本次出手，照常重新冷却。",
   "texts": {
     "en": "Items start each battle with a full cooldown. If you lack Stamina when an item's cooldown ends, it skips that activation and starts a fresh cooldown.\n\nStamina recovers steadily. Weapons share the same supply, so a fast weapon can leave others short. Each stack of Nimble reduces the remaining Stamina cost a little further.\n\nA missed chance roll, insufficient charges or a battle use limit can also cause an item to skip an activation. Its cooldown still restarts."

@@ -231,8 +231,14 @@ class _Narration:
 					var broke := RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else "")
 					if broke != "":
 						_alone(i, e, _who(e.side) + " " + broke)
+				elif effect == Charms.EFFECT:     # CHARM-01
+					_alone(i, e, _who(e.side) + " " + Charms.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == ArrowTrick.EFFECT:     # ARROW-01
 					_alone(i, e, _who(e.side) + " " + ArrowTrick.message(e, _item(e.side, e.get_int(&"uid"), -1)))
+				elif effect == SipRemedy.EFFECT:     # FUSE-01
+					_alone(i, e, _who(e.side) + " " + UiText.t("log.sip_remedy") % [_item(e.side, e.get_int(&"uid"), -1), _item(e.side, e.get_int(&"target"), -1)])
+				elif effect == String(Cursed.PAGE):     # CURSE-01
+					_alone(i, e, _who(e.side) + " " + Cursed.message(e))
 				elif Gloves.IDS.has(StringName(effect)):     # GLOVE-01
 					_alone(i, e, _who(e.side) + " " + Gloves.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == Outfits.EFFECT_DODGE or effect == Outfits.EFFECT_FIRE:     # SET-01
@@ -549,7 +555,7 @@ class _Narration:
 	## 一行自成一组
 	func _alone(i: int, e: BattleEvent, body: String) -> Dictionary:
 		var g := {"side": e.side, "uid": 0, "step": -1, "id": -1, "lines": 0}
-		_put(i, e, g, body)
+		_put(i, e, g, FoeSigns.log_mark(e) + body)     # FOE-READ-01
 		return g
 
 	func _put(i: int, e: BattleEvent, g: Dictionary, body: String) -> void:

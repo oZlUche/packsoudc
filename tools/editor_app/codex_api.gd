@@ -49,7 +49,8 @@ func _reply(d: Dictionary) -> Dictionary:
 func meta() -> Dictionary:
 	var cats: Array = []
 	for c in HelpPageDef.CATEGORIES:
-		cats.append({"id": c, "name": String(HelpPageDef.CATEGORY_NAMES[c]["zh"])})
+		cats.append({"id": c, "name": String(HelpPageDef.CATEGORY_NAMES[c]["zh"]),
+			"groups": (HelpPageDef.GROUPS.get(c, []) as Array).map(func(g: String) -> Dictionary: return {"id": g, "name": HelpPageDef.GROUP_NAMES[g]["zh"]})})
 	var tc := UiPalette.text_colors()
 	var styles := {}
 	for n in TextTemplate.STYLE_NAMES:
@@ -157,7 +158,7 @@ func _write_page(data: Dictionary) -> void:
 func _pages_in(cat: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for p in pages():
-		if String((p as Dictionary).get("category", "flow")) == cat:
+		if String((p as Dictionary).get("category", "map")) == cat:
 			out.append(p)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var oa := int(a.get("order", 0))

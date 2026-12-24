@@ -1,8 +1,18 @@
 class_name SupplyRace
 extends RefCounted
 
+## 466：废墟进阶三的事件；契约局里「猎手」至少 1 级就能出现，旧的进阶三存档照旧
+static func eligible(r: RunState) -> bool:
+	if r.difficulty_id == &"ascension_3":
+		return true
+	if r.difficulty_id != Pact.ID:
+		return false
+	var d := r.difficulty if r.difficulty != null else r.difficulty_from_snapshot()     # 读档时定义还没接上，看规则快照
+	return d != null and int(d.pact.get("hunter", 0)) >= 1
+
+
 static func offer(r: RunState) -> Dictionary:
-	if r.chapter == null or r.chapter.id != &"free_mode" or r.difficulty == null or r.difficulty.id != &"ascension_3":
+	if r.chapter == null or r.chapter.id != &"free_mode" or r.difficulty == null or not eligible(r):
 		return {}
 	if not r.library.is_empty() or r.hunters == null or r.hunters.has_spawned:
 		return {}
@@ -422,7 +432,7 @@ static func add_to(box: GridInventory, db: ItemDatabase, s: Dictionary) -> void:
 
 
 static func read(r: RunState, d: Dictionary) -> Dictionary:
-	if not d.supply is Dictionary or d.has("library") or r.difficulty_id != &"ascension_3" or r.chapter == null or r.chapter.id != &"free_mode":
+	if not d.supply is Dictionary or d.has("library") or not eligible(r) or r.chapter == null or r.chapter.id != &"free_mode":
 		return {}
 	var s: Dictionary = d.supply.duplicate(true)
 	if JSON.stringify(JSON.parse_string(JSON.stringify(s))).sha256_text() != d.get("supply_check",""):

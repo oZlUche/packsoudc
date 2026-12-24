@@ -9,9 +9,10 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 210,
+    "max_hp": 240,
     "block": 2
   },
+  "damage_scale": 1.15,
   "signature": [
     "candle_snuffer"
   ],

@@ -1,0 +1,9 @@
+{
+  "id": "fuse_anchor_shield",
+  "inputs": [
+    "belaying_pin",
+    "crab_shield"
+  ],
+  "output": "anchor_shield",
+  "adjacent": true
+}

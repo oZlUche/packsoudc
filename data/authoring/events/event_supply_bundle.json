@@ -20,13 +20,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "food_supply"
+          "pool": "food_supply",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "你剥去受潮的外层，取出了{reward_name}。四周的滴水声没有停过。",
+          "text": "你剥去受潮的外层，取出了{reward_names}。四周的滴水声没有停过。",
           "texts": {
-            "en": "You peel away the damp outer layer and take out the {reward_name}. The dripping around you never stops."
+            "en": "You peel away the damp outer layer and take out the {reward_names}. The dripping around you never stops."
           }
         }
       ]

@@ -20,7 +20,7 @@
         },
         {
           "type": "change_money",
-          "amount": 20
+          "amount": 45
         },
         {
           "type": "say",
@@ -32,14 +32,18 @@
       ]
     },
     {
-      "label": "撕走空白页（{item:linen_bolt} ×{give_item_count}，下一场敌人先有二十点护甲）",
+      "label": "撕走空白页（{item:linen_bolt} ×{give_item_count}，+{change_money_amount}，下一场敌人先有二十点护甲）",
       "labels": {
-        "en": "Tear out the blank page ({item:linen_bolt} ×{give_item_count}; the next enemy starts with twenty Armor)"
+        "en": "Tear out the blank page ({item:linen_bolt} ×{give_item_count}, +{change_money_amount}; the next enemy starts with twenty Armor)"
       },
       "outcomes": [
         {
           "type": "give_item",
           "item": "linen_bolt"
+        },
+        {
+          "type": "change_money",
+          "amount": 15
         },
         {
           "type": "grant_map_buff",

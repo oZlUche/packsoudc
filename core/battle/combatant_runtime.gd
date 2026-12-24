@@ -42,6 +42,8 @@ var item_early: Dictionary[int, int] = {}
 ## STAGGER-01：uid → 第一次往后挪多少（[member CompiledItem.late]）
 var item_late: Dictionary = {}
 var hurries := false
+## FUSE-01：身上有没有「自己命中就缩短冷却」的规则（[member CooldownCadence.hurry_on_hit]）
+var hurries_self := false
 ## 独立伤害增幅器（[member CombatantSpec.amps]，场上还可以再加）；「只用一次」用掉的：[编号, uid] → true
 var amps: Array[DamageAmp] = []
 var amps_used: Dictionary = {}
@@ -201,6 +203,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		for r in it.rules:
 			var cd := r.cadence as CooldownCadence if r != null else null
 			rt.hurries = rt.hurries or (cd != null and cd.hurry_on_foe > 0.0)
+			rt.hurries_self = rt.hurries_self or (cd != null and cd.hurry_on_hit > 0.0)
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
 			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk, "ranged": it.stats.total_of(BattleStats.BLOCK_RANGED)})
@@ -1096,10 +1099,16 @@ func mark_dead() -> bool:
 		if ctx != null:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": "undying", "uid": 0, "until": undying_until, "seconds": StatMath.to_float(undying_sec)})
 		return false
-	if RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
+	if _last_chance():
 		return false
 	dead = true
 	return true
+
+
+## 角色和神明的保命都用完了，最后靠道具：先【最后一页】，再【借命灯】
+func _last_chance() -> bool:
+	var ctx: BattleContext = _ctx_ref.get_ref() if _ctx_ref != null else null
+	return Cursed.save(self, ctx) or RuleBreakers.borrow(self, ctx)
 
 
 ## 血到 0 就倒下并发 DIED（087：倒下是终局）。伤害管线、以血为代价的资源效果、上限变动三处都走这里，
@@ -1120,7 +1129,7 @@ func settle_undying(now: int) -> bool:
 	if undying_until < 0 or now < undying_until:
 		return false
 	undying_until = -1
-	if resources.current(BattleStats.RES_HP) > 0 or RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
+	if resources.current(BattleStats.RES_HP) > 0 or _last_chance():
 		return false
 	dead = true
 	return true

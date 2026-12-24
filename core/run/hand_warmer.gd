@@ -39,5 +39,7 @@ static func spare(run: RunState, nth: int, commit: bool) -> bool:
 		return false
 	var fuel := fuel_of(run)
 	if not commit:
-		return nth < fuel.size()
+		return nth < BootsRun.rain_left(run) + fuel.size()
+	if BootsRun.spend_rain(run):     # FUSE-01：踩水靴先抵，烧的留到后面
+		return true
 	return not fuel.is_empty() and run.destroy_item(fuel[0], run.board, REASON)

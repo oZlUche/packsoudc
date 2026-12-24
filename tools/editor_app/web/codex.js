@@ -102,7 +102,7 @@ function sortedKeys() {
   const cats = S.meta.categories.map((c) => c.id);
   return keys.sort((a, b) => {
     const pa = page(a), pb = page(b);
-    const ca = cats.indexOf(pa.category || "flow"), cb = cats.indexOf(pb.category || "flow");
+    const ca = cats.indexOf(pa.category || "map"), cb = cats.indexOf(pb.category || "map");
     if (ca !== cb) return ca - cb;
     if (isNew(a) !== isNew(b)) return isNew(a) ? 1 : -1;
     return (pa.order || 0) - (pb.order || 0) || String(pa.id).localeCompare(String(pb.id));
@@ -116,7 +116,7 @@ function renderTree() {
   for (const key of sortedKeys()) {
     const p = page(key);
     if (q && !(titleOf(p) + " " + titleOf(p, "en") + " " + p.id).toLowerCase().includes(q)) continue;
-    (groups.get(p.category || "flow") || groups.get("flow")).push(key);
+    (groups.get(p.category || "map") || groups.get("map")).push(key);
   }
   const out = [];
   for (const c of S.meta.categories) {
@@ -315,8 +315,11 @@ function renderProps() {
   const props = $("props");
   const field = (label, ctl) => h("div", { class: "field" }, h("label", {}, label), h("div", { class: "ctl" }, ctl));
   const input = (value, onInput, attrs = {}) => { const el = h("input", { value: value ?? "", ...attrs }); el.addEventListener("input", () => onInput(el.value)); return el; };
-  const cat = h("select", {}, ...S.meta.categories.map((c) => h("option", { value: c.id, selected: (p.category || "flow") === c.id }, c.name)));
-  cat.addEventListener("change", () => edit(S.cur, (q) => { q.category = cat.value; }));
+  const cat = h("select", {}, ...S.meta.categories.map((c) => h("option", { value: c.id, selected: (p.category || "map") === c.id }, c.name)));
+  cat.addEventListener("change", () => { edit(S.cur, (q) => { q.category = cat.value; delete q.group; }); renderProps(); });
+  const groups = S.meta.categories.find((c) => c.id === (p.category || "map"))?.groups || [];
+  const group = h("select", {}, h("option", { value: "", selected: !p.group }, "不进小组"), ...groups.map((g) => h("option", { value: g.id, selected: p.group === g.id }, g.name)));
+  group.addEventListener("change", () => edit(S.cur, (q) => { if (group.value) q.group = group.value; else delete q.group; }));
   const faith = h("input", { type: "checkbox", id: "needsFaith", checked: !!p.needs_faith });
   faith.addEventListener("change", () => edit(S.cur, (q) => { q.needs_faith = faith.checked; }));
   const up = h("button", { class: "btn small", type: "button", title: "在这一类里往前挪一位（马上保存）", html: ICONS.up, onclick: () => movePage(-1) });
@@ -331,6 +334,7 @@ function renderProps() {
     field("中文标题", input(p.display_name, (v) => { edit(S.cur, (q) => { q.display_name = v; }); if (S.lang === "zh") $("title").value = v; })),
     field("英文标题", input(p.display_names?.en, (v) => { edit(S.cur, (q) => setLangField(q, "title", "en", v)); if (S.lang === "en") $("title").value = v; }, { placeholder: "空着 = 用中文" })),
     field("分类", cat),
+    ...(groups.length ? [field("小组", group)] : []),
     field("位置", h("span", { style: { flex: 1 } }, `这一类的第 ${(p.order || 0) + 1} 页`), up, down),
     field("", h("label", { style: { display: "flex", gap: "8px", alignItems: "center" } }, faith, "奉神之后才列出")),
     h("h3", {}, "相关"),
@@ -404,8 +408,8 @@ function newPage() {
   let id = "new_page", n = 1;
   const taken = new Set([...Object.keys(S.saved), ...Object.values(S.drafts).map((p) => p.id)]);
   while (taken.has(id)) id = `new_page_${++n}`;
-  const catPages = Object.values(S.saved).filter((p) => (p.category || "flow") === (cur?.category || "flow"));
-  S.drafts[key] = { id, display_name: "新的一页", category: cur?.category || "flow", order: catPages.length, text: "" };
+  const catPages = Object.values(S.saved).filter((p) => (p.category || "map") === (cur?.category || "map"));
+  S.drafts[key] = { id, display_name: "新的一页", category: cur?.category || "map", order: catPages.length, text: "" };
   open(key);
   changed();
   $("title").focus();

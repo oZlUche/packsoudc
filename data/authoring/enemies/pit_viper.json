@@ -9,8 +9,9 @@
     "poison"
   ],
   "base_stats": {
-    "max_hp": 105
+    "max_hp": 110
   },
+  "damage_scale": 1.07,
   "signature": [
     "viper_gland",
     "beast_fang",

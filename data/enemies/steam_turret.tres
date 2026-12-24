@@ -21,9 +21,10 @@ strength = 1
 schools = Array[StringName]([&"fire"])
 base_stats = {
 "block": 3,
-"max_hp": 120,
+"max_hp": 100,
 "regen_stamina": 12
 }
+damage_scale = 0.83
 signature = Array[StringName]([&"steam_vent", &"steam_vent", &"brass_plating"])
 item_tags = Array[StringName]([&"clockwork"])
 loadout = SubResource("Resource_ixao4")

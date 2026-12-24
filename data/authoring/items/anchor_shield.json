@@ -1,0 +1,62 @@
+{
+  "id": "anchor_shield",
+  "display_name": "锚盾",
+  "display_names": {
+    "en": "Anchor Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 108,
+  "weight": 10,
+  "tags": [
+    "shield",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "slide_damage": 4.0,
+  "slide_damage_max": 8.0,
+  "combat": {
+    "base_stats": {
+      "block": 5,
+      "damage": 10
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.4
+        },
+        "effects": [
+          "@deal_damage"
+        ]
+      },
+      {
+        "trigger": {
+          "type": "on_resource_below",
+          "resource_key": "armor",
+          "percent": 0
+        },
+        "cadence": "@always",
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "raise_own_block",
+            "amount": 3.0
+          }
+        ]
+      }
+    ]
+  }
+}

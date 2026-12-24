@@ -51,7 +51,7 @@ func _go() -> void:
 	if part == "camp":
 		await process_frame
 		await process_frame
-		setup._show_side_tip(setup._map_list.find_child("AtlasRow", true, false), setup.atlas_note(false))
+		setup._show_side_tip(setup._extras, setup.atlas_note(false))
 		await _shot("atlas")
 	if part == "legend":
 		setup._show_hint(setup._preview.entry_ids()[0])

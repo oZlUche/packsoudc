@@ -511,11 +511,14 @@ func ware_gaps() -> Array[Dictionary]:
 
 
 func _gaps(want_ware: bool) -> Array[Dictionary]:
+	return gaps_of(menus[active].get("cells", []), want_ware) if active >= 0 and active < menus.size() else [] as Array[Dictionary]
+
+
+## 摆法 [param cells] 里锅里现在对不上的那几格；[param want_ware] = 只看锅具，否则只看食材
+func gaps_of(cells: Array, want_ware: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if active < 0 or active >= menus.size():
-		return out
 	var used := {}
-	for c in menus[active].get("cells", []):
+	for c in cells:
 		if Cookware.SPECS.has(StringName(String(c.get("id", "")))) != want_ware:
 			continue
 		var uid := _match(c)

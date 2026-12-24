@@ -30,8 +30,9 @@ strength = 2
 schools = Array[StringName]([&"rapid"])
 base_stats = {
 "block": 2,
-"max_hp": 175
+"max_hp": 140
 }
+damage_scale = 0.8
 signature = Array[StringName]([&"round_shield"])
 item_tags = Array[StringName]([&"imperial", &"shield", &"armor", &"melee", &"rapid"])
 builds = Array[ExtResource("1_0uox2")]([SubResource("Resource_5ef77"), SubResource("Resource_loyly")])

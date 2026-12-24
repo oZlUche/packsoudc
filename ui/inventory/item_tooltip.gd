@@ -328,6 +328,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.def.id == CountdownModule.SPARE_HOUR:
 		lines.append(UiText.t("tip.spare_hour") % CountdownModule.SPARE_CLOCK)     # HOUR-BOSS-03
 	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
+	lines.append_array(TwoInOne.tip_lines(inst, board))     # FUSE-01
 	lines.append_array(Outfits.tip_lines(inst, board))     # SET-01
 	lines.append_array(BorrowedUmbrella.tip_lines(inst))     # CHAIN-03
 	lines.append_array(LaterEvents.tip_lines(inst))     # LATER-01
@@ -336,6 +337,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if boot_line != "":
 		lines.append(boot_line)
 	lines.append_array(ItemChange.tip_lines(inst, board))     # TRANSFORM-01
+	lines.append_array(Cursed.tip_lines(inst, board))     # CURSE-01
 	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
@@ -374,7 +376,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@dim]%s[/color]" % UiText.t("tip.wild"))
 	var spec := spec_for(inst, board)
 	var compiled: CompiledItem = spec.item_of(inst.uid) if spec != null else null
-	if compiled == null and spec != null and not spec.items.is_empty() and (board == null or not board.has_item(inst.uid)):
+	if compiled == null and spec != null and not spec.items.is_empty() and (board == null or not board.has_item(inst.uid) or Cursed.quiet(board, inst)):
 		compiled = spec.items[0]     # 单独编的那块棋盘上只有它的副本
 	var use_stats: StatSet = spec.stats_with_opening(compiled) if compiled != null else null
 	var weapon := def.tags.has(&"weapon") or wild     # 212：魔兽身上的器官就是它的武器
@@ -528,6 +530,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
 	if toss != "":
 		lines.append(toss)
+	lines.append_array(Charms.tip_lines(inst, board as GridInventory if not wild else null))     # CHARM-01
 	if def.has_tag(Instruments.TAG):     # INSTR-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.ring_pair") % TextTemplate.num(Instruments.WINDOW_SEC)))
 	if Brews.is_brew(def):     # BREW-01
@@ -547,6 +550,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % made)
 	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
+	for row: Array in LineMarks.tip_rows(inst):     # LINE-01：染过、冲过，各带一个小图标
+		lines.append("%s [color=@grant]%s[/color]" % [icon("weight") if row[0] == "weight" else "[img=20]%s[/img]" % PUNCH_ICON, row[1]])
 	if SpareHandle.tip_line(inst) != "":     # TECH-NEW-01
 		lines.append("[color=@grant]%s[/color]" % SpareHandle.tip_line(inst))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
@@ -1238,6 +1243,7 @@ static func item_def(id: StringName) -> ItemDef:
 
 
 ## 279 补充二：品质标记（一档一个）
+const PUNCH_ICON := "res://assets/ui/effects/axis_attack_speed_pos.png"
 const QUALITY_BADGE := "res://assets/ui/tip/quality_badge_2x.png"
 
 
@@ -1749,6 +1755,8 @@ static func origin_name(origin: StringName, board: GridInventory = null) -> Stri
 			var item := inst as ItemInstance
 			if item.def != null and item.def.id == origin:
 				return Names.of(item.def)
+	if Charms.IDS.has(origin):     # CHARM-01：空白符抄来的字
+		return Names.of(item_def(origin))
 	return String(origin)
 
 
@@ -1777,7 +1785,7 @@ static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 	var wild := is_wild_on(inst, board)
 	if inst == null or inst.def == null or BattleCompiler.profile_of(inst.def, wild) == null:
 		return null
-	if board != null and board.has_item(inst.uid):
+	if board != null and board.has_item(inst.uid) and not Cursed.quiet(board, inst):     # CURSE-01：不出手的，照单独摆着时写
 		if player_spec_probe.is_valid():
 			var player := player_spec_probe.call(board) as CombatantSpec
 			if player != null:
@@ -1785,7 +1793,11 @@ static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 		var inp := CompileInput.new()
 		inp.wild = wild
 		inp.faith = FaithState.board_tag(board)     # 信仰重构 A：玩家棋盘读记着的选择，敌人棋盘读组装结果
-		return BattleCompiler.compile(board, inp)
+		var spec := BattleCompiler.compile(board, inp)
+		EnemyKit.scale_damage(spec, {}, float(board.get_meta(EnemyKit.HIT_META, 1.0)))     # FOE-EVEN-01
+		if board.has_meta(EnemyKit.FOE_META):
+			EnemyKit.scale_main_damage(spec, board.get_meta(EnemyKit.FOE_META))
+		return spec
 	return _solo_spec(inst, wild)
 
 

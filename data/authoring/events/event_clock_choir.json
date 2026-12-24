@@ -17,11 +17,12 @@
       "outcomes": [
         {
           "type": "pass_time",
-          "actions": 3
+          "actions": 2
         },
         {
           "type": "give_item",
-          "item": "mainspring"
+          "item": "mainspring",
+          "count": 3
         },
         {
           "type": "say",

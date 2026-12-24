@@ -72,6 +72,7 @@ const NAMES := {
 	&"errand_deal": "HunterSystem：和不追人的猎手说好一件事，返回结果页上的一句（HUNTER-04）",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
 	&"red_hold": "RunState：核心 BOSS 开战前掷红武劣化版持有（281，[RedSources]）",
+	&"cursed": "RunState：首领、精英、最深一层的宝箱会不会多出一件有毛病的东西（CURSE-01）",
 	&"red_drop": "RunState：打赢了掷持有的劣化版掉不掉（281）",
 	&"won_corpse": "RunState：打赢了交出的尸体（P07-L1-17：偷过的敌人给锁定的原批次去掉偷走的）",
 	&"commission_can": "CommissionModule：这个撤离点能不能查验 / 交信（336）",
@@ -91,6 +92,8 @@ const NAMES := {
 	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
 	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
 	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
+	&"sky_refusal": "SkyEvents：夜里、天候里的这件事现在做不做得成，空串 = 能（NIGHT-EVENT-01）",
+	&"sky_turn": "SkyEvents：做夜里、天候里的这件事（NIGHT-EVENT-01）",
 	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"later_promise": "LaterEvents：答应一件撤离时才知道结果的事（LATER-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
@@ -281,6 +284,15 @@ func old_map_turn(what: StringName, ctx: EventContext) -> void:
 		_at(&"old_map_turn").call(what, ctx)
 
 
+func sky_refusal(what: StringName) -> String:
+	return String(_at(&"sky_refusal").call(what)) if has(&"sky_refusal") else ""
+
+
+func sky_turn(what: StringName, ctx: EventContext) -> void:
+	if has(&"sky_turn"):
+		_at(&"sky_turn").call(what, ctx)
+
+
 ## EVENT-MORE-03：这一次打输实际扣几点；真扣才问，问一次就用掉。没人接 = 原数
 func spare_loss(cost: int) -> int:
 	return int(_at(&"spare_loss").call(cost)) if has(&"spare_loss") else cost
@@ -368,6 +380,10 @@ func red_hold(node: MapNode, type: StringName, content: Dictionary) -> void:
 
 
 ## 281：打赢了掷持有的劣化版，掉了放进 [param rolled] 的 dropped。没人接 = 不掉
+func cursed(node: MapNode, source: StringName) -> StringName:
+	return _at(&"cursed").call(node, source) if has(&"cursed") else &""
+
+
 func red_drop(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 	if has(&"red_drop"):
 		_at(&"red_drop").call(node, content, rolled)

@@ -16,7 +16,7 @@
 
 [sub_resource type="Resource" id="Resource_7ifx8"]
 script = ExtResource("3_orw8m")
-amount = -15
+amount = -10
 
 [sub_resource type="Resource" id="Resource_yghup"]
 script = ExtResource("4_se03u")
@@ -31,7 +31,6 @@ texts = {
 
 [sub_resource type="Resource" id="Resource_j0ko6"]
 script = ExtResource("7_gfn3i")
-amount = 15
 
 [sub_resource type="Resource" id="Resource_axegf"]
 script = ExtResource("1_uyt3f")

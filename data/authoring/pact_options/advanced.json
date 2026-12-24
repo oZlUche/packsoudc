@@ -1,0 +1,28 @@
+{
+  "id": "advanced",
+  "display_name": "强种混入",
+  "display_names": {
+    "en": "Stronger Breeds"
+  },
+  "order": 3,
+  "ranks": [
+    {
+      "text": "普通战斗点里 {advanced_percent}% 换成更强的一种敌人（前两场不换）",
+      "texts": {
+        "en": "{advanced_percent}% of normal battles use a stronger enemy kind (not the first two)"
+      },
+      "fields": {
+        "advanced_percent": 15
+      }
+    },
+    {
+      "text": "换成更强敌人的份额再加 {advanced_percent}%",
+      "texts": {
+        "en": "Share raised by another {advanced_percent}%"
+      },
+      "fields": {
+        "advanced_percent": 15
+      }
+    }
+  ]
+}

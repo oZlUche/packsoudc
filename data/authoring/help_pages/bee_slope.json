@@ -1,0 +1,22 @@
+{
+  "id": "bee_slope",
+  "display_name": "蜂坡",
+  "display_names": {
+    "en": "Bee Slope"
+  },
+  "group": "map_place",
+  "order": 25,
+  "text": "坡上一排蜂箱，想开哪只开哪只。箱里 {rule:bee_box}，东西压在蜂脾底下，露全了才拿得走。\n\n拿起蜂脾，放到 {rule:bee_lid} 的箱盖上，蜂就多一点火气；放回箱里又降下来。火气到 {rule:bee_stir} 开始蜇人，到 {rule:bee_burst} 全飞出来，这一箱剩下的就没了。已经装包的都留着。\n\n离开时箱里还压着的蜂脾越多，火气降得越多。冒烟的罐子也能压一压。",
+  "texts": {
+    "en": "A row of hives on a slope. Open any you like. Each is {rule:bee_box}, with things under the combs. An item must be fully uncovered before you can take it.\n\nLift a comb onto the {rule:bee_lid} lid and the bees get angrier. Put it back and they calm down. They start stinging at {rule:bee_stir}. At {rule:bee_burst} they all fly out and the rest of that hive is lost. What's in your pack stays.\n\nThe more combs you leave in a hive, the calmer they get when you move on. The smoker helps too."
+  },
+  "related": [
+    "side_areas",
+    "vitality"
+  ],
+  "where": "出发页。打赢某张主图的首领以后才会出现。",
+  "wheres": {
+    "en": "On the departure page, after you beat the boss of a certain main map."
+  },
+  "met": "bee_slope"
+}

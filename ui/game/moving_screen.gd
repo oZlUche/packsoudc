@@ -14,6 +14,7 @@ var _floor_view: InventoryView = null
 var _cart_view: InventoryView = null
 var _note_rows: Dictionary = {}
 var _load: Label = null
+var _keys: Container = null
 var _page: Container = null
 
 
@@ -52,6 +53,8 @@ func _build_load() -> void:
 	_mod.cart.changed.connect(_refresh)
 	_drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void: _heard())
 	_on_cart = _mod.cart.item_count()
+	_board_hands([_floor_view, _cart_view], func() -> Array: return [[_mod.cart] if _mod.ground() == null else [_mod.ground(), _mod.cart]], _keys, 0)
+	hands.undone.connect(_heard)
 	_refresh()
 
 
@@ -78,16 +81,18 @@ func _build_note(row: Container) -> void:
 	_load = _wrapped("", 14, UiPalette.FG, NOTE_W)
 	_load.name = "Load"
 	col.add_child(_load)
+	_keys = _vbox(8)
+	col.add_child(_keys)
 	var go := ScrollKey.primary(UiText.t("moving.depart" if _mod.at_door() else "moving.back"), depart if _mod.at_door() else leave)
 	go.name = "Go"
 	if _mod.at_door():
 		var back := ScrollKey.make(UiText.t("moving.back"), leave)
 		back.name = "Back"
 		back.tooltip_text = UiText.t("moving.back_tip")
-		col.add_child(back)
+		_keys.add_child(back)
 	else:
 		go.tooltip_text = UiText.t("moving.back_tip")
-	col.add_child(go)
+	_keys.add_child(go)
 
 
 ## 纸条上的几条；停上去看怎么算做到
@@ -153,6 +158,7 @@ func _build_tally() -> void:
 		var ids := _mod.offer(_mod.picked).map(func(d: ItemDef) -> StringName: return d.id)
 		var row := StillLoftBox.drawer_row(flow.run, ids, "", true, func(_act: StringName, i: int) -> void: pick(i))
 		col.add_child(row)
+		_drawer_tips(row, ids)
 	elif not _mod.gifted:
 		_line(col, "Ask", UiText.t("moving.gift"))
 		_build_gifts(col)
@@ -205,14 +211,19 @@ func _next() -> void:
 	_build_tally()
 
 
-## 弹「获得」，确认了再往下
+## 挑到手的先记着，都挑完了一次弹「获得」（AREA-EVEN-01：不用每件都确认一遍）
+var _got: Array[ItemInstance] = []
+
+
 func _show_got(items: Array[ItemInstance]) -> void:
-	if items.is_empty():
+	_got.append_array(items)
+	if _got.is_empty() or not _mod.settled():
 		_next()
 		return
 	var page: Array[Control] = [null]
-	page[0] = _gift_page(items, func() -> void:
+	page[0] = _gift_page(_got, func() -> void:
 		page[0].queue_free()
+		_got.clear()
 		_next())
 #endregion
 

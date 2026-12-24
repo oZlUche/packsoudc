@@ -9,8 +9,8 @@ display_name = "怪店"
 display_names = {
 "en": "Odd Shops"
 }
-category = &"map"
-order = 18
+group = &"map_place"
+order = 20
 text = "有些商店不照平常的规矩做买卖。
 
 {b}论斤的{/b}：买和卖都只看重量。

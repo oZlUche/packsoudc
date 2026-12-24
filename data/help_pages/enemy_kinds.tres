@@ -10,7 +10,8 @@ display_names = {
 "en": "Three Kinds of Enemies"
 }
 category = &"combat"
-order = 8
+group = &"combat_foe"
+order = 10
 text = "{b}人{/b}和你一样把道具装在包里。打赢后可以搜到对方的包和装备。
 
 {b}机关{/b}天生带格挡，免疫中毒和流血，打赢后能找到零件。{b}魔兽{/b}靠牙齿、腺体和兽皮等器官作战。两者都不背包，也不会掉包。

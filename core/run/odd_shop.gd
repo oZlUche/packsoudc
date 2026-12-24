@@ -18,7 +18,7 @@ const CHANCE := 0.25
 ## 板和猜价的店里，收东西的那块棋盘
 const DROP_SIZE := Vector2i(8, 2)
 
-const WEIGH_STOCK := 6
+const WEIGH_STOCK := 8
 const WEIGH_PRICE := 14
 const WEIGH_PAYS := 5
 const WEIGH_LIMIT := 20
@@ -39,7 +39,7 @@ const SLAB_JUNK := 24
 
 const GUESSES := 4
 const FLOOR_LOW := 0.6
-const FLOOR_HIGH := 0.9
+const FLOOR_HIGH := 0.86
 const FACES := 4
 
 ## 猜价的货不写它值多少（悬浮窗上那个数换成问号）；买到手就摘掉

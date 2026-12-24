@@ -154,6 +154,7 @@ func _says(text: String) -> bool:
 func _press(keys: Dictionary, k: Variant) -> void:
 	var b: Button = keys.get(k, null)
 	if b != null and not b.disabled:
+		b.grab_focus()     # QA-Brute-Delay: as by keyboard, the ring shows on the chip
 		b.pressed.emit()
 	else:
 		_expect("key %s on screen" % str(k), false)
@@ -213,14 +214,14 @@ func _do(step: String) -> void:
 			_expect("the 2 s hit shows the 4 held back", String(_w.table_rows()[0][2]).contains(W.tx("c_wait") % "4"))
 			_expect("split, in at 3 s, as-is rage faded at 5 s before the 6 s hit", _says(W.tx("l_split") % ["1.0", "4", "5.0", "4", "3.0"])
 				and _says(W.tx("l_enter") % ["3.0", "4", "7.0"]) and _says(W.tx("l_plain") % ["5.0", "6.0"]))
-			_expect("found at 6 s, +0.8; same gains, strikes and draws", _says(W.tx("v_found") % ["6.0", "0.8"]) and _same_fight())
+			_expect("found at 6 s, +0.8; same gains, strikes and draws", _says(W.tx("v_found") % ["6.0", W.really({"lost": _fp(0.8)})]) and _same_fight())
 			_expect("sum: 0.8 less held back, 0.8 more once in, even", _says(W.tx("sum") % ["0.8", "0.8", W.tx("n_even")]))
 		"a1_slow":
 			_press(_w.rhythm_keys, P.RHYTHM_SLOW)
 			_expect("slow: the weapon strikes every 2.6 s", _w.list_text().contains("2.6") and _w.result.is_empty())
 			_fight()
 			_expect("2.6, 5.2 s: 8, 0 → 4, 4; found at 5.2 s", _stacks("base") == [8, 0, 0] and _stacks("held") == [4, 4, 0]
-				and _says(W.tx("v_found") % ["5.2", "0.8"]))
+				and _says(W.tx("v_found") % ["5.2", W.really({"lost": _fp(0.8)})]))
 		"a1_early":
 			_press(_w.rhythm_keys, P.RHYTHM_FAST)
 			_press(_w.length_keys, P.LENGTH_EARLY)
@@ -234,7 +235,7 @@ func _do(step: String) -> void:
 			_expect("a new sample: fast, full again", _w.rhythm == P.RHYTHM_FAST and _w.length == P.LENGTH_FULL)
 			_fight()
 			_expect("5 stacks: 3 at once, 2 held; 5, 5, 0 → 3, 5, 2", _says(W.tx("l_split") % ["1.0", "3", "5.0", "2", "3.0"])
-				and _stacks("base").slice(0, 3) == [5, 5, 0] and _stacks("held").slice(0, 3) == [3, 5, 2] and _says(W.tx("v_found") % ["6.0", "0.4"]))
+				and _stacks("base").slice(0, 3) == [5, 5, 0] and _stacks("held").slice(0, 3) == [3, 5, 2] and _says(W.tx("v_found") % ["6.0", W.really({"lost": _fp(0.4)})]))
 		"a1_odd_early":
 			_press(_w.length_keys, P.LENGTH_EARLY)
 			_fight()
@@ -278,7 +279,7 @@ func _do(step: String) -> void:
 			_press(_w.scene_keys, "a2_edge")
 			_fight()
 			_expect("hits right at the entry and the ends see the stacks before: 0,8,8,8,8,0,0,0 → 0,4,4,8,8,4,4,0",
-				_stacks("base") == [0, 8, 8, 8, 8, 0, 0, 0] and _stacks("held") == [0, 4, 4, 8, 8, 4, 4, 0] and _says(W.tx("v_found") % ["6.0", W.num(int(_acc()["found"]["delta"]))]))
+				_stacks("base") == [0, 8, 8, 8, 8, 0, 0, 0] and _stacks("held") == [0, 4, 4, 8, 8, 4, 4, 0] and _says(W.tx("v_found") % ["6.0", W.really(_acc()["found"])]))
 		"a2_dead":
 			_press(_w.scene_keys, "a2_dead")
 			_fight()
@@ -358,9 +359,10 @@ func _lines_text(r: Dictionary) -> String:
 			E.A_HELD_END:
 				parts.append("%ss 暂存散" % t)
 			E.A_FOUND:
-				parts.append("%ss 发现 %s 落 %s" % [_s(int(p["at"])), _signed(int(p["delta"])), _n(int(p["amount"]))])
+				parts.append("%ss 发现 %s 实多 血 %s 甲 %s 落 %s" % [_s(int(p["at"])), _signed(int(p["delta"])), _n(int(p.get("lost", 0))),
+					_n(int(p.get("shield", 0))), _n(int(p["amount"]))])
 			E.A_NO_EFFECT:
-				parts.append("%ss 没打进（%s）" % [_s(int(p["at"])), String(p["why"])])
+				parts.append("%ss 不算 %s（%s）" % [_s(int(p["at"])), _signed(int(p.get("delta", 0))), String(p["why"])])
 			E.A_LAPSE:
 				parts.append("%ss 作废 %d（%s）" % [t, int(p["later"]), String(p["why"])])
 			E.A_END:

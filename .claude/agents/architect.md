@@ -16,7 +16,7 @@ tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch
 
 ## 先读这些
 
-- `docs/必读/` —— 四份都要读完，和别处冲突时以它为准。
+- `docs/必读/` —— 每一份都要读完，和别处冲突时以它为准。
 
 - `docs/architecture.md` —— 唯一的设计正本。`docs/changelog.md` —— 版本号与**变更记录**表。先看变更记录，
   它按时间倒序记着每一次决策**以及为什么**，比正文更快让你进入状态。

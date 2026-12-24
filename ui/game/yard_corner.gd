@@ -11,6 +11,8 @@ var flow: GameFlow = null
 var board: Board = null
 var shed: PanelContainer = null
 var key: Button = null
+var undo_key: Button = null
+var undo: BoardUndo = null
 ## 门口那把旧椅子：四页日志齐了才在，坐过就归院子（PAGES-03）
 var chair: Control = null
 var _chips: HFlowContainer = null
@@ -42,6 +44,17 @@ func setup(p_flow: GameFlow) -> void:
 				sit())
 		gate.add_child(chair)
 	gate.add_child(key)
+	undo = BoardUndo.new(func() -> Dictionary: return {"rows": flow.meta.yard.rows()}, func(to: Dictionary) -> bool: return flow.yard_lay(to["rows"]))
+	undo_key = UiTheme.make_menu_link(UiText.t("board.undo"), back)
+	undo_key.name = "Undo"
+	undo_key.visible = false
+	gate.add_child(undo_key)
+	gate.move_child(undo_key, key.get_index())
+	undo.changed.connect(func() -> void: undo_key.visible = undo.steps() > 0)
+	var hand := Board.Hand.new(board, back)
+	var near: Array[BoardCursor] = []
+	BoardCursor.on(board, hand, near)
+	BoardCursor.on(_chips, BoardHand.RowHand.new(_chips.get_children, func(i: int, twice: bool) -> void: _take_chip(i, twice), hand), near)
 	board.moved.connect(func(id: int, at: Vector2i, rot: int) -> void: _done(flow.yard_put(id, at, rot)))
 	board.shelved.connect(func(id: int) -> void: _done(flow.yard_put(id, Vector2i(-1, -1))))
 	board.happened.connect(func(id: String) -> void:
@@ -79,7 +92,29 @@ func sit() -> void:
 	_fill()
 
 
+## 退一步；手上拿着就只放回原处
+func back() -> void:
+	if board.is_dragging():
+		board.cancel()
+		return
+	if undo.steps() > 0:
+		_done(undo.undo())
+
+
+## 键盘、手柄从棚子里拿：拿在手上走进院子；双击自己找地方
+func _take_chip(i: int, twice: bool) -> void:
+	var id := int(_chips.get_child(i).get_meta("piece"))
+	var p: Dictionary = board.yard.piece(id)
+	if twice:
+		put(p)
+		return
+	p["rot"] = 0
+	board.grab(p, Vector2.ZERO, Vector2.ONE * board.cell * 0.5)
+	board.lift()
+
+
 func _done(ok: bool) -> void:
+	undo.note()
 	board.refresh(flow.meta.yard)
 	if not ok:     # 做不成：闪一下
 		board.modulate = Color(1.0, 0.6, 0.55)

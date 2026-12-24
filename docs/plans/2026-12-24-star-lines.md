@@ -6,7 +6,8 @@
 > |---|---|---|---|---|
 > | [STAR-LINES-01](../collaboration/推进/发布/2026-12-24-内容第二十八批.md#star-lines-01) | 九条星轨接进正式战斗 | fix-01 | `collab/star-lines-01-r1` | 已入 main #3322 |
 > | [STAR-TUNE-01](#star-tune-01) | 九条星轨加强，重武器和轻武器也算元素 | fix-01 | `collab/star-tune-01-r1` | 已入 main #3334 |
-> | [STAR-SMALL-01](#star-small-01) | 三件一格的地、风道具，细流换一种给法 | fix-01 | `collab/star-small-01-r1` | 已交 #3352，待合 |
+> | [STAR-SMALL-01](#star-small-01) | 三件一格的地、风道具，细流换一种给法 | fix-01 | `collab/star-small-01-r1` | 已入 main #3352 |
+> | [STAR-TUNE-01](#star-tune-01) | 九条星轨加强，重武器和轻武器也算元素 | fix-01 | `collab/star-tune-01-r1` | 已交 #3334，待合 |
 >
 > 全稿都已接手。
 

@@ -160,7 +160,7 @@ static func run_pool_events(t: TestCase) -> void:
 	var n := int(f["next"])
 	s.step_to(n)
 	var want := EventRewards.frozen(s.map.get_node(n), &"food_supply")
-	t.eq(want.size(), 1, "挂起时冻结了一件食物")
+	t.eq(want.size(), 3, "挂起时冻结了三件食物")
 	var back := RunState.from_dict(s.to_dict(), c.chapter, c.items, c.enemies, c.sets)
 	t.eq(EventRewards.frozen(back.map.get_node(n), &"food_supply"), want, "读档后还是它")
 	var got: Array = []
@@ -168,7 +168,7 @@ static func run_pool_events(t: TestCase) -> void:
 	var clock := s.travel.clock.total
 	s.events.choose(0)
 	t.eq(s.travel.clock.total, clock + 1, "耗了 1")
-	t.eq((got[0] as Dictionary).get("items", []), [String(want[0])] if not want.is_empty() else [], "给的是冻结的那件")
+	t.eq((got[0] as Dictionary).get("items", []), want.map(func(id) -> String: return String(id)), "给的是冻结的那几件")
 	t.check(String(((got[0] as Dictionary).get("log", [""]) as Array)[0]).contains("{item:%s}" % want[0]) if not want.is_empty() else false, "结果那句写出了它")
 	var f3 := _run_with(c, &"event_stuck_cart")
 	var s3: RunState = f3["run"]

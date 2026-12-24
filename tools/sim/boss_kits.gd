@@ -38,11 +38,11 @@ func _go() -> void:
 	var boss := StringName(args[0])
 	var fights := int(args[1]) if args.size() > 1 else 60
 	var more: Array = ["oil_lamp"] if args.has("light") else []
+	low = -1 if args.has("left") else (1 if args.has("right") else 0)
 	for a in args:
 		if a.begins_with("with:"):
 			more.append_array(Array(a.trim_prefix("with:").split("+", false)))
 	var worth := args.has("worth")
-	low = -1 if args.has("left") else (1 if args.has("right") else 0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var foes: Array[Dictionary] = []

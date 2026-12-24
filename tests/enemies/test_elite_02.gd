@@ -130,13 +130,14 @@ static func run_brazier(t: TestCase) -> void:
 	var calm := BattleSim.run(_icy(1.0, 0), _bearer(c), Trio._rng(1), 45.0)
 	t.eq(_stoked(calm), [5.0, 10.0, 15.0, 20.0, 25.0, 30.0], "六次就停")
 	var hits := _hooks(calm)
-	t.eq([hits[0][1], hits[-1][1]], [16, 40], "从 16 涨到 40")
+	var own := floori(16.0 * c.enemies.enemy(BEARER).damage_scale)     # FOE-EVEN-01
+	t.eq([hits[0][1], hits[-1][1]], [own, own + 24], "从 %d 起，六次一共涨 24" % own)
 	var doused := BattleSim.run(_icy(6.0, 3), _bearer(c), Trio._rng(1), 30.0)
 	var when := _stoked(doused)
 	t.eq(when[0], 5.0, "第一次照常")
 	t.check(when.size() > 1 and not when.any(func(x: float) -> bool: return x >= 8.0 and x < 13.0), "第 8 秒火灭，到第 13 秒没有添火：%s" % str(when))
 	var dark := _hooks(doused).filter(func(h: Array) -> bool: return h[0] > 8.0 and h[0] < 13.0)
-	t.check(not dark.is_empty() and dark.all(func(h: Array) -> bool: return h[1] == 20), "灭着时停在 20，不退也不涨：%s" % str(dark))
+	t.check(not dark.is_empty() and dark.all(func(h: Array) -> bool: return h[1] == own + 4), "灭着时停在涨了一次的数，不退也不涨：%s" % str(dark))
 	t.eq(_stoked(BattleSim.run(_icy(6.0, 2), _bearer(c), Trio._rng(1), 30.0)), [5.0, 10.0, 15.0, 20.0, 25.0, 30.0], "只受 2 次：不灭")
 	var cold := _icy(1.0, 0)
 	var give := ApplyStatus.new()
@@ -173,7 +174,7 @@ static func run_loadout(t: TestCase) -> void:
 
 
 static func _wins(t: TestCase, c: TestSupport.Content, id: StringName, kit: Array, coins := COINS) -> int:
-	var me := Elite._me(Elite._board(t, c, kit))
+	var me := Elite._me(Elite._board(t, c, kit), 330.0)     # FOE-EVEN-01：走完一张主图的身子
 	var w := 0
 	for i in FIGHTS:
 		w += 1 if BattleSim.run(me, _foe(c, id, i, coins), Trio._rng(["fight", i])).winner == 0 else 0

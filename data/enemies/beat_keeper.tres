@@ -23,6 +23,7 @@ base_stats = {
 "block": 3,
 "max_hp": 240
 }
+damage_scale = 0.78
 signature = Array[StringName]([&"beat_hammer", &"brass_plating"])
 item_tags = Array[StringName]([&"clockwork"])
 loadout = SubResource("Resource_ptdmv")

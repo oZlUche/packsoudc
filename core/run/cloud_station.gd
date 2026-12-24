@@ -229,7 +229,10 @@ static func climb(run: RunState) -> bool:
 		return false
 	var to := plank_node(run)
 	run.vitality.spend(PLANK_COST, &"cloud_plank")
-	return _go(run, to, 0)
+	if not _go(run, to, 0):
+		return false
+	SidePick.offer(run, &"cloud")     # 栈道跳过一层，少搜一个点；吊篮那边多搜一个点
+	return true
 
 
 static func _go(run: RunState, to: int, cost: int) -> bool:

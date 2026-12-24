@@ -34,64 +34,51 @@ requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_i01s6")])
 outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_152a1"), SubResource("Resource_0ibnf")])
 
 [sub_resource type="Resource" id="Resource_2oipm"]
-script = ExtResource("3_owyxh")
-
-[sub_resource type="Resource" id="Resource_n3ukh"]
 script = ExtResource("7_jg44f")
 item = &"glowcap"
 
-[sub_resource type="Resource" id="Resource_numi5"]
+[sub_resource type="Resource" id="Resource_n3ukh"]
 script = ExtResource("8_2d41h")
 text = "摘下来的还亮着。圈上缺了一块，像是在等谁补上。"
 texts = {
 "en": "The one you pick still glows. The ring has a gap in it now, as if waiting for someone to fill it."
 }
 
-[sub_resource type="Resource" id="Resource_cyreh"]
-script = ExtResource("6_jkxli")
-
-[sub_resource type="Resource" id="Resource_g6f2a"]
+[sub_resource type="Resource" id="Resource_numi5"]
 script = ExtResource("1_pnulr")
-label = "贴着边摘几朵（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）"
+label = "贴着边摘几朵（{item:glowcap} ×{give_item_count}）"
 labels = {
-"en": "Pick a few along the edge (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
+"en": "Pick a few along the edge ({item:glowcap} ×{give_item_count})"
 }
-requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_cyreh")])
-outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_2oipm"), SubResource("Resource_n3ukh"), SubResource("Resource_numi5")])
+outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_2oipm"), SubResource("Resource_n3ukh")])
 
-[sub_resource type="Resource" id="Resource_j8oi4"]
-script = ExtResource("3_owyxh")
-
-[sub_resource type="Resource" id="Resource_bfxom"]
+[sub_resource type="Resource" id="Resource_cyreh"]
 script = ExtResource("7_jg44f")
 item = &"glowcap"
 count = 2
 
-[sub_resource type="Resource" id="Resource_dudi5"]
+[sub_resource type="Resource" id="Resource_g6f2a"]
 script = ExtResource("8_2d41h")
 text = "圈子让开一个缺口，正好一人宽。"
 texts = {
 "en": "The ring opens a gap, just wide enough for one person."
 }
 
-[sub_resource type="Resource" id="Resource_3kyov"]
+[sub_resource type="Resource" id="Resource_j8oi4"]
 script = ExtResource("9_48yg8")
 character = &"gardener"
 
-[sub_resource type="Resource" id="Resource_f84sf"]
-script = ExtResource("6_jkxli")
-
-[sub_resource type="Resource" id="Resource_p3xl1"]
+[sub_resource type="Resource" id="Resource_bfxom"]
 script = ExtResource("1_pnulr")
-label = "蹲下来问问它们（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）"
+label = "蹲下来问问它们（{item:glowcap} ×{give_item_count}）"
 labels = {
-"en": "Crouch and ask (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
+"en": "Crouch and ask ({item:glowcap} ×{give_item_count})"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_3kyov"), SubResource("Resource_f84sf")])
-outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_j8oi4"), SubResource("Resource_bfxom"), SubResource("Resource_dudi5")])
+requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_j8oi4")])
+outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_cyreh"), SubResource("Resource_g6f2a")])
 
-[sub_resource type="Resource" id="Resource_6jdjx"]
+[sub_resource type="Resource" id="Resource_dudi5"]
 script = ExtResource("1_pnulr")
 label = "绕过去"
 labels = {
@@ -109,4 +96,4 @@ text = "圆得像用绳子量过。圈里的草是倒伏的，朝着同一个方
 texts = {
 "en": "Round as if measured with a cord. The grass inside lies flat, all of it pointing the same way."
 }
-options = Array[ExtResource("1_pnulr")]([SubResource("Resource_ycfp1"), SubResource("Resource_g6f2a"), SubResource("Resource_p3xl1"), SubResource("Resource_6jdjx")])
+options = Array[ExtResource("1_pnulr")]([SubResource("Resource_ycfp1"), SubResource("Resource_numi5"), SubResource("Resource_bfxom"), SubResource("Resource_dudi5")])

@@ -55,6 +55,8 @@ signal chest_shown(node: MapNode)
 signal spot_shown(node: MapNode, what: StringName)
 ## HANDS-01：该摆开小板子了（[HandsTable]）
 signal hands_opened(node: MapNode)
+## NIGHT-EVENT-01：摆桶接雨
+signal buckets_opened(node: MapNode)
 ## SEARCH-01：兽窝打赢了，剩下的几件归玩家
 signal spot_cleared(node: MapNode, ids: Array[StringName])
 signal event_resolved(node: MapNode, outcome: StringName, detail: Dictionary)
@@ -629,6 +631,10 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		node.content["revisit_event"] = true
 		hands_opened.emit(node)
 		return true
+	if ctx.open_buckets:     # NIGHT-EVENT-01：同上
+		node.content["revisit_event"] = true
+		buckets_opened.emit(node)
+		return true
 	if ctx.open_stall >= 0:
 		_open_stall(node, ctx.open_stall)
 		return true
@@ -700,9 +706,26 @@ func finish_hands(table: HandsTable, picks: Array = []) -> bool:
 	return true
 
 
+## NIGHT-EVENT-01：桶摆好了，收工。全接住了接着挑一件。没接够返回 false，什么也不动
+func finish_buckets(node: MapNode, floor_board: GridInventory) -> bool:
+	if over or node == null or travel == null or node.id != travel.current_id or RainBuckets.caught(node, floor_board) < RainBuckets.ENOUGH:
+		return false
+	var ctx := _event_ctx(node)
+	var coins := ChangeMoney.new()
+	coins.amount = RainBuckets.COINS
+	coins.apply(ctx)
+	node.content.erase("revisit_event")
+	event_resolved.emit(node, StringName(def_by_id(SkyEvents.RAIN).title_for()), ctx.detail())
+	if RainBuckets.caught(node, floor_board) == RainBuckets.LEAKS:
+		set_pending(node, def_by_id(RainBuckets.PICK), &"event")
+	else:
+		_visited(node)
+	return true
+
+
 ## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
 const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
-	"open_altar", "open_forge", "start_over", "open_hands"]
+	"open_altar", "open_forge", "start_over", "open_hands", "open_buckets"]
 
 
 func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:
@@ -887,7 +910,15 @@ func hour_preview(spec: CombatantSpec) -> Dictionary:
 
 ## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
 func pending_battle_board() -> GridInventory:
-	return EnemyKit.board_of(hooks.enemy_content(pending_battle.get("content", {})), items, true, true) if not pending_battle.is_empty() and items != null else null     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
+	if pending_battle.is_empty() or items == null:
+		return null
+	var content := hooks.enemy_content(pending_battle.get("content", {}))
+	var out := EnemyKit.board_of(content, items, true, true)     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
+	var def := enemies.enemy(StringName(String(content.get("enemy", "")))) if enemies != null else null
+	out.set_meta(EnemyKit.HIT_META, EnemyKit.own_hit(def, content) * float(content.get(EnemyKit.DMG_MULT, 1.0)))
+	if def != null:
+		out.set_meta(EnemyKit.FOE_META, def)
+	return out
 
 
 ## 玩家在战前准备屏按了「开战」：真打，然后按 kind 收尾。没有等着的一场返回 false
@@ -1480,6 +1511,9 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 		_strip_faith(rolled)
 	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落
 		(rolled["treasure"] as Array).append_array(map_drop_ids(node, type))
+	var odd := hooks.cursed(node, type) if node != null else &""     # CURSE-01
+	if odd != &"":
+		(rolled["treasure"] as Array).append(odd)
 	var prize := _event_prize(node, content)
 	if prize != &"":
 		(rolled["treasure"] as Array).append(prize)
@@ -1672,17 +1706,21 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		search_shown.emit(node, session)
 
 
+## 关掉这一次的搜索屏以后是哪一屏；null = 关了就走
+func after_search(session: SearchSession) -> EventDef:
+	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
+		return null
+	return _search_event(session.node, session, "done" if session.is_exhausted() else "again")
+
+
 ## 玩家关闭了搜索屏（084）：回到事件屏 —— 搜满了是 done 事件，没搜满是 again 事件（再搜 / 走）。
 ## 没配事件就直接离开（收获交出去）。没有开着的会话返回 false
 func pause_search() -> bool:
 	var session := current_search
 	if session == null or not session.active:
 		return false
-	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
-		session.leave()     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
-		return true
-	var def := _search_event(session.node, session, "done" if session.is_exhausted() else "again")
-	if def == null:
+	var def := after_search(session)
+	if def == null:     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
 		session.leave()
 		return true
 	set_pending(session.node, def, &"search", {"search_stage": true})
@@ -1734,7 +1772,7 @@ func offer_spot(node: MapNode) -> bool:
 func _spot_fill(node: MapNode) -> void:
 	var kind := PuzzleSpot.kind_of(node)
 	var s := PuzzleSpot.state(node)
-	if kind == PuzzleSpot.WELL or s.has("items"):
+	if kind in [PuzzleSpot.WELL, PuzzleSpot.LINE] or s.has("items"):
 		return
 	var rng := _rng_for(node, "spot_items")
 	var ids := PuzzleSpot.items_of(kind, rules.search, items, _loot_depth(node), node, SearchSession.floor_for(node, rules.search, difficulty_def), rng)
@@ -1759,7 +1797,9 @@ func spot_act(node: MapNode, act: StringName, arg := 0) -> bool:
 	_spot_fill(node)
 	PuzzleSpot.state(node)["next"] = arg
 	var ctx := _event_ctx(node)
-	ctx.wait_actions = SPOT_ACTIONS
+	ctx.wait_actions = SPOT_ACTIONS if act != PuzzleSpot.PULL else LineTable.ACTIONS
+	if act == PuzzleSpot.PULL and LineTable.use(node):
+		end_spot(node)     # 用满了先收掉：等的时候被赶走，回来也不会当没搜过的点
 	ctx.open_search = true
 	return _wait_then(node, &"search", ctx)
 
@@ -1776,6 +1816,9 @@ func _spot_go(node: MapNode) -> void:
 	s.erase("next")
 	if PuzzleSpot.kind_of(node) == PuzzleSpot.WELL:
 		_well_lower(node, s)
+		return
+	if PuzzleSpot.kind_of(node) == PuzzleSpot.LINE:
+		spot_shown.emit(node, &"ran")
 		return
 	var wakes := PuzzleSpot.kind_of(node) == PuzzleSpot.DEN and spot_goes_wrong(node)
 	(s["taken"] as Array).append(arg)
@@ -1943,6 +1986,9 @@ func open_chest(node: MapNode) -> bool:
 		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
 			if items.get_def(id) != null:
 				fixed.append(id)
+	var odd := hooks.cursed(node, CursedRun.DEEP_CHEST) if not elite else &""     # CURSE-01：最深一层才有
+	if odd != &"":
+		fixed.append(odd)
 	if temper == ChestTemper.TWIN:     # 夹层里是什么这时就定，读档、走开再回来都一样
 		var low := _chest_search_rules(cr.lower_items, cr.include_treasure)
 		var row: Array[int] = []

@@ -59,7 +59,7 @@ static func frame_logistics_tab(t: TestCase, root: Window) -> void:
 	t.check(not (subs["market"] as Button).is_visible_in_tree(), "在出征页：小键收着")
 	s.toggle_tab("logistics")
 	t.check(s.tab() == "logistics" and s.sub_tab() == "market", "第一次进后勤：集市")
-	t.check(subs.values().all(func(b: Button) -> bool: return b.is_visible_in_tree()), "选中后勤：小键露出来")
+	t.check(s._place_btns.values().all(func(b: Button) -> bool: return b.is_visible_in_tree()), "选中后勤：三处的小键露着（CAMP-TIDY-01：页收进图标排）")
 	t.check((subs["market"] as Button).button_pressed and not (subs["smithy"] as Button).button_pressed, "集市那颗按下")
 	t.check((s._pages["market"] as Control).visible and not (s._pages["smithy"] as Control).visible, "中列是集市")
 	t.check(not s._right.visible, "集市：右列仓库收起")
@@ -93,7 +93,7 @@ static func frame_logistics_tab(t: TestCase, root: Window) -> void:
 				var room: float = 1000.0 - 2.0 * sc.MARGIN
 				t.check(col.get_combined_minimum_size().y <= room, "%s %s：左列（后勤展开）%.0f 高放得进 %.0f" % [lang, tier, col.get_combined_minimum_size().y, room])
 				var sub_w := 0.0
-				for b in (sc.sub_tab_buttons() as Dictionary).values():
+				for b in (sc._place_btns as Dictionary).values():
 					sub_w = maxf(sub_w, (b as Button).get_combined_minimum_size().x + sc.SUB_TAB_INDENT)
 				t.check(sub_w <= sc.LEFT_W, "%s %s：分页小键 %.0f 宽放得进左列 %.0f" % [lang, tier, sub_w, sc.LEFT_W])
 				sc.free())

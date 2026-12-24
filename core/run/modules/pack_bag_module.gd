@@ -158,7 +158,7 @@ func tip_line(inst: ItemInstance) -> String:
 	if _run == null or paused or inst == null or not _run.board.has_item(inst.uid):
 		return ""
 	if FoldedGoods.held(inst):
-		return UiText.t("pack.folded")
+		return UiText.t("line.baled" if FoldedGoods.baled(inst) else "pack.folded")
 	match PackBags.kind_of(inst.def):
 		"":
 			return ""
@@ -255,7 +255,7 @@ func brew(bag: ItemInstance, a: int, b: int) -> bool:
 ## 袋里折着的那一组；没有 = null
 func parcel(bag: ItemInstance) -> ItemInstance:
 	for uid in _run.board.contents_of(bag.uid):
-		if FoldedGoods.held(_run.board.get_item(uid)):
+		if FoldedGoods.held(_run.board.get_item(uid)) and not FoldedGoods.baled(_run.board.get_item(uid)):
 			return _run.board.get_item(uid)
 	return null
 
@@ -263,7 +263,7 @@ func parcel(bag: ItemInstance) -> ItemInstance:
 ## 棋盘上随便哪儿折着的（一趟同时只能折一组）
 func _any_parcel() -> ItemInstance:
 	for raw in _run.board.items():
-		if FoldedGoods.held(raw as ItemInstance):
+		if FoldedGoods.held(raw as ItemInstance) and not FoldedGoods.baled(raw as ItemInstance):
 			return raw as ItemInstance
 	return null
 
