@@ -91,6 +91,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/elder_tree.json: elder_tree_bough", "res://data/authoring/enemies/hive_bear.json: hive_bear_claw",     # MAP06-D
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
+		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
 		"res://data/authoring/enemies/door_jammer.json: door_bar",
 		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs", "res://data/authoring/enemies/sled_hound.json: lead_fangs",
@@ -180,6 +181,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append("signal_smoke")
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
+	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件

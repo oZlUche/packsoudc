@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_kmwlt"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_va8h6"]
+
+[sub_resource type="Resource" id="Resource_7xtud"]
+script = ExtResource("1_kmwlt")
+key = &"open"
+text = "别动，越动越紧。"
+texts = {
+"en": "Hold still. It only gets tighter."
+}
+
+[sub_resource type="Resource" id="Resource_jsgt2"]
+script = ExtResource("1_kmwlt")
+key = &"status"
+text = "这点苦头我吃惯了。"
+texts = {
+"en": "I've had worse in these woods."
+}
+
+[sub_resource type="Resource" id="Resource_f6s28"]
+script = ExtResource("1_kmwlt")
+key = &"reaction"
+text = "林子里谁在放炮？"
+texts = {
+"en": "Who's making that racket?"
+}
+
+[sub_resource type="Resource" id="Resource_nkay4"]
+script = ExtResource("1_kmwlt")
+key = &"armor_break"
+text = "皮子破了，再剥一张。"
+texts = {
+"en": "Hide's torn. I'll skin another."
+}
+
+[sub_resource type="Resource" id="Resource_81cn2"]
+script = ExtResource("1_kmwlt")
+key = &"hp_half"
+text = "你倒是会挣。"
+texts = {
+"en": "You do know how to struggle."
+}
+
+[sub_resource type="Resource" id="Resource_eqbme"]
+script = ExtResource("1_kmwlt")
+key = &"hp_low"
+text = "套子……还在就行。"
+texts = {
+"en": "As long as the snare holds..."
+}
+
+[sub_resource type="Resource" id="Resource_waask"]
+script = ExtResource("1_kmwlt")
+key = &"foe_low"
+text = "差不多该收绳了。"
+texts = {
+"en": "About time to reel it in."
+}
+
+[sub_resource type="Resource" id="Resource_8333e"]
+script = ExtResource("1_kmwlt")
+key = &"win"
+text = "今天这一只够沉。"
+texts = {
+"en": "Heavy catch today."
+}
+
+[sub_resource type="Resource" id="Resource_hrvtd"]
+script = ExtResource("1_kmwlt")
+key = &"lose"
+text = "绳子松了……"
+texts = {
+"en": "The knot slipped..."
+}
+
+[resource]
+script = ExtResource("2_va8h6")
+id = &"snare_setter"
+lines = Array[ExtResource("1_kmwlt")]([SubResource("Resource_7xtud"), SubResource("Resource_jsgt2"), SubResource("Resource_f6s28"), SubResource("Resource_nkay4"), SubResource("Resource_81cn2"), SubResource("Resource_eqbme"), SubResource("Resource_waask"), SubResource("Resource_8333e"), SubResource("Resource_hrvtd")])

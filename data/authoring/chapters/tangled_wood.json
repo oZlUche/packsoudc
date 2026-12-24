@@ -4,6 +4,7 @@
   "display_names": {
     "en": "Tangled Wood"
   },
+  "local_hunter": "snare_setter",
   "map_source": {
     "generator_id": "glade",
     "generator_config": {

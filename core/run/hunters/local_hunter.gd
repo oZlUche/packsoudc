@@ -14,15 +14,29 @@ static func pick(run: RunState, uid: int) -> StringName:
 	return who if posmod(hash("%d:local_hunter:%d" % [run.run_seed, uid]), 100) < PERCENT else &""
 
 
-## 遇到他、还没开打时那一段：是谁、这一场的实际数（不是本地人 = 空）
-static func intel(run: RunState, hunter_uid: int) -> String:
+## 这只本地猎手此刻的本事和实际数（不是本地人 = null）
+static func spec_of(run: RunState, hunter_uid: int) -> CombatantSpec:
 	if run == null or run.hunters == null or run.enemies == null:
-		return ""
+		return null
 	var h := run.hunters.by_uid(hunter_uid)
 	var def: EnemyDef = run.enemies.enemy(h.local) if h != null and h.local != &"" else null
 	if def == null:
-		return ""
+		return null
 	var spec := CombatantSpec.new()
 	spec.trick = def.trick
 	FoePrepare.apply(run, spec)
-	return UiText.t("hunter.local") % [Names.of(def), FoeTrick.intel(spec)]
+	return spec
+
+
+## 遇到他、还没开打时那一段：是谁、这一场的实际数（不是本地人 = 空）
+static func intel(run: RunState, hunter_uid: int) -> String:
+	var spec := spec_of(run, hunter_uid)
+	if spec == null:
+		return ""
+	return UiText.t("hunter.local") % [Names.of(run.enemies.enemy(run.hunters.by_uid(hunter_uid).local)), FoeTrick.intel(spec)]
+
+
+## 会被下套子的套住的那把（uid；不是他、没得套 = -1）
+static func snared(run: RunState, hunter_uid: int) -> int:
+	var spec := spec_of(run, hunter_uid)
+	return spec.trick_uids[0] if spec != null and spec.trick == &"loop_snare" and not spec.trick_uids.is_empty() else -1
