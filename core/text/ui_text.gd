@@ -4222,7 +4222,7 @@ const TEXT := {
 	"stack.why_third": {"zh": "最多叠两层", "en": "Two layers at most"},
 	"stack.why_many": {"zh": "一件东西上要压两件，只能都是一格的", "en": "Only one-cell items can share the same item below"},
 	"stack.why_bag": {"zh": "两件得在同一只没改过的普通包里", "en": "Both must be in the same plain, unmodified bag"},
-	"stack.why_shut": {"zh": "船晃得厉害，这里叠不住", "en": "The ship sways too much to stack here"},
+	"stack.why_shut": {"zh": "船一直在晃，这里叠不住", "en": "The ship sways too much to stack here"},
 	"stack.why_spot": {"zh": "这里放不下", "en": "It does not fit here"},
 	"tech.deed_turn_bag": {"zh": "需要先在整理背包时把一只普通包转个方向", "en": "First rotate a plain bag while arranging your pack"},
 	"fold.level_1": {"zh": "把一个角格挪到同一长边的外侧", "en": "Move one corner cell to the outside of its own long side"},

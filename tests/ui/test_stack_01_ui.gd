@@ -103,12 +103,13 @@ static func frame_flow(t: TestCase, root: Window) -> void:
 	Support.cleanup("stack01")
 
 
-## 仓库里给一把匕首一面圆盾，在开局棋盘上找一处叠好；返回 [匕首, 盾]
-static func stack_pair(flow: GameFlow, board: GridInventory) -> Array[ItemInstance]:
+## 仓库里给一把匕首一面圆盾，在棋盘上找一处叠好（[param camp] = 用局外的编号）；返回 [匕首, 盾]
+static func stack_pair(flow: GameFlow, board: GridInventory, camp := true) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
 	for id in [&"knife", &"round_shield"]:
 		var it := ItemInstance.create(flow.items.get_def(id))
-		it.uid = flow.meta.allocate_uid()
+		if camp:
+			it.uid = flow.meta.allocate_uid()
 		out.append(it)
 	for y in board.size.y:
 		for x in board.size.x:

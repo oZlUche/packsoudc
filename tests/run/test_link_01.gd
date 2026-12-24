@@ -336,3 +336,28 @@ static func run_old(t: TestCase) -> void:
 	var r := RunState.from_dict(d, f.run.chapter, f.items, f.enemies, f.sets)
 	t.eq([r.link, r.enemy_hp_mult(), r.events.link_ring, LinkedTrip.level_xp(r, 100.0)], [{}, f.run.enemy_hp_mult(), 0, LinkedTrip.level_xp(f.run, 100.0)], "照旧")
 	Support.cleanup(PREFIX)
+
+
+static func run_stacked(t: TestCase) -> void:
+	t.begin("LINK-01 + STACK-01 · 叠着的带到下一张图还叠着，额度跟着；到了船骸不能新叠，存读后也一样")
+	var c := _content()
+	var Rules := preload("res://tests/inventory/test_stack_01.gd")
+	var pair := []
+	var f := _linked(t, c, [], func(g: GameFlow) -> void:
+		var b := g.run.board
+		b.stack_quota = 2
+		for x: ItemInstance in b.items():
+			if not b.acts_as_bag(x.def) and not x.is_pinned():
+				b.remove(x.uid)
+		pair.append_array(preload("res://tests/ui/test_stack_01_ui.gd").stack_pair(g, b, false)))
+	t.eq(pair.size(), 2, "叠上一对")
+	var r := f.run
+	t.eq([r.board.shared_count(), r.board.stack_quota, r.board.stack_shut], [1, 2, false], "到了下一张图还叠着")
+	for it: ItemInstance in r.board.items():
+		if not r.board.shared_cells(it.uid).is_empty():
+			t.eq(Rules._nums(r.board, it)[1], 3.75, "圆盾还是 3.75")
+	var hulk := f.chapter_of(&"stranded_hulk")
+	r.chapter = r.chapter.duplicate()
+	r.chapter.hull_rule = hulk.hull_rule
+	r.install_modules()
+	t.check(r.board.stack_shut, "会歪的船上不能新叠")
