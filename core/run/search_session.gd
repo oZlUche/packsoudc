@@ -230,6 +230,12 @@ func _draw_ids(k: int) -> Dictionary:
 	var got := _scripted_finds(k)
 	if not got.is_empty():
 		return {"got": got, "drew": false, "crng": null}
+	if not detached and kind == KIND_SEARCH:     # TECH-TREE-02：定搜挑好的那一份，不走主随机数
+		got = LookTwo.take(node, items)
+		if not got.is_empty():
+			var look_rng := RandomNumberGenerator.new()
+			look_rng.seed = hash([node.content_seed, "look_crystal"])
+			return {"got": got, "drew": true, "crng": look_rng}
 	# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
 	var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
 	var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
@@ -268,6 +274,21 @@ func peek() -> Array[StringName]:
 		got.assign(_draw_ids(searches_done)["got"])
 		return got
 	return [] as Array[StringName]
+
+
+## TECH-TREE-02 定搜：照这个点的规则抽一份，不出独一的。只给节点副本上的临时会话用
+func draw_look() -> Array[StringName]:
+	var got: Array[StringName] = []
+	for _i in 20:
+		got.assign(_draw_ids(searches_done)["got"])
+		if not got.any(_is_unique):
+			return got
+	got.assign(got.filter(func(id: StringName) -> bool: return not _is_unique(id)))
+	return got
+
+
+func _is_unique(id: StringName) -> bool:
+	return items.get_def(id).is_unique()
 
 
 ## 打听过的那一件必须真的在：抽到的里没有（中途加了牌、换了随机数的走法），就放回它原来的那一位。只管头一次翻到东西的搜索

@@ -1,0 +1,58 @@
+{
+  "id": "event_guild_drying",
+  "title": "晾皮子的架子",
+  "titles": {
+    "en": "The Drying Rack"
+  },
+  "text": "几张兽皮绷在树枝中间，还没干透。架子旁插着一根木签，刻着猎盟的记号和一行小字：「帮忙翻个面，工钱在石头底下。」",
+  "texts": {
+    "en": "A few hides are stretched between branches, not quite dry. A wooden marker stands beside the rack, carved with the League's sign and a line of small print: “Turn them over, would you? Your pay is under the stone.”"
+  },
+  "options": [
+    {
+      "label": "挨张翻过来（倒计时 −{pass_time_actions}，+{change_money_amount}）",
+      "labels": {
+        "en": "Turn every hide (Countdown −{pass_time_actions}, +{change_money_amount})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "change_money",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "label": "卷走一张（猎盟声望 −{change_reputation_amount|abs}，{item:beast_hide} ×{give_item_count}）",
+      "labels": {
+        "en": "Roll one up (League standing −{change_reputation_amount|abs}, {item:beast_hide} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "change_reputation",
+          "faction": "hunters",
+          "amount": -1
+        },
+        {
+          "type": "give_item",
+          "item": "beast_hide"
+        }
+      ]
+    },
+    {
+      "label": "不动它",
+      "labels": {
+        "en": "Leave it alone"
+      }
+    }
+  ]
+}

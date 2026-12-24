@@ -1232,6 +1232,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	var caravan := caravan_label(n)
 	if caravan != "":
 		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if ChestTemper.seen(graph, n, current_id) and ChestPlacer.waiting(n):     # CHEST-01：走到隔壁就看得出是哪种箱子
+		_tag_queue.append([UiText.t("chest." + String(ChestTemper.of(n))), p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if not hourglass_station.is_empty() and int(hourglass_station.get("id", -1)) == n.id:
 		var station_used := bool(hourglass_station.get("used", false))
 		var station_text := String(hourglass_station.get("label", ""))
@@ -1319,14 +1321,15 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	# 092：倒计时过半关闭的撤离点 —— 关了画红叉 + 「已关闭」，没关写着「倒计时剩 n 时关闭」（193 补充一：n 是关闭时倒计时的读数）
 	if not closing.is_empty() and int(closing.get("id", -1)) == n.id:
 		var closed := bool(closing.get("closed", false))
-		var text := UiText.t("map.extract_closed") if closed else UiText.t("map.extract_closes_at") % int(closing.get("at", 0))
-		var col := UiPalette.HP if closed else UiPalette.STAMINA
+		var away := bool(closing.get("away", false)) and not closed     # MAP07-A：船歪着，绳梯够不着
+		var text := UiText.t("map.extract_closed") if closed else UiText.t("hull.ladder_mark") if away else UiText.t("map.extract_closes_at") % int(closing.get("at", 0))
+		var col := UiPalette.HP if closed or away else UiPalette.STAMINA
 		if closed:
 			var d := NODE_RADIUS * 0.8
 			draw_line(p + Vector2(-d, -d), p + Vector2(d, d), col, 3.0, true)
 			draw_line(p + Vector2(-d, d), p + Vector2(d, -d), col, 3.0, true)
 		# 226 批三：纸签（原来是纯色块）；浅纸上琥珀太淡，字压深
-		_tag_queue.append([text, p + Vector2(0.0, NODE_RADIUS + 6.0 + TAG_H * 0.5), col.darkened(0.2 if closed else 0.5)])
+		_tag_queue.append([text, p + Vector2(0.0, NODE_RADIUS + 6.0 + TAG_H * 0.5), col.darkened(0.2 if closed or away else 0.5)])
 
 
 ## 底图是浅纸时，按深底配的前景 / 暗色字换成字色模板的浅版（169）

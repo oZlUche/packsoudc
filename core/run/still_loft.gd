@@ -71,8 +71,13 @@ static func _quiet(run: RunState) -> bool:
 	return run != null and not run.loft.is_empty() and settled(run)
 
 
-## 地图上空着：没有事件、战斗、搜刮、战利品等着（冰下的路也问它）
+## 地图上空着，也没有在等信号烟（冰下的路也问它）
 static func settled(run: RunState) -> bool:
+	return idle(run) and not SignalSmoke.burning(run)
+
+
+## 地图上空着：没有事件、战斗、搜刮、战利品等着
+static func idle(run: RunState) -> bool:
 	if run.phase != RunState.Phase.ON_MAP or run.travel == null or run.travel.is_holding():
 		return false
 	var ev := run.events

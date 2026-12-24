@@ -255,6 +255,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		other.role.landed(ctx, other, victim, packet, hp_before_land, hp_landed)
 	if victim.hive != null:
 		victim.hive.after_land(ctx, victim, packet)     # MAP06-D
+	if victim.trick != null and amount > 0:
+		victim.trick.hurt(ctx, victim, amount)     # MAP07-B 灯水母
 
 	if packet.is_attack() and packet.source_side >= 0 and packet.source_side != victim.side:     # 478
 		var by := _side_of(ctx, packet.source_side)

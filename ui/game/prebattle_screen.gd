@@ -154,6 +154,9 @@ func open(payload: Dictionary) -> void:
 		if line != null:
 			UiTheme.label(line, 12, UiTheme.INK)     # 铜底上灰字看不清
 	BoardFrame.around(_inv.board_view, PLAYER_FRAME)
+	var hull := HullModule.of(flow.run)
+	if hull != null:
+		_inv.enable_hull(hull.low())     # MAP07-A：先看这一场真会用的那种
 	_inv.hold_nine()     # 255 补充一：面板按九格定宽，窄的棋盘居中
 	_right.add_child(_strip_gap())
 	_player_strip = _inv.detach_strip()
@@ -823,6 +826,8 @@ func _refresh() -> void:
 	var snared := snare_uid(flow.run, spec, player_spec)
 	if bv is InventoryView:
 		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
+	if _inv != null and _inv.hull_view != null:
+		_inv.hull_view.refresh()
 	if snared > 0:
 		spec.snare_aim = Names.of_item(flow.run.board.get_item(snared))
 	if spec != null:
@@ -872,7 +877,7 @@ static func crown_hint(run: RunState, spec: CombatantSpec) -> String:
 static func snare_uid(run: RunState, foe: CombatantSpec, me: CombatantSpec) -> int:
 	if run == null or foe == null or not foe.snares:
 		return -1
-	var uid := BranchSnare.target_of(run.board, me)
+	var uid := BranchSnare.target_of(run.battle_board(), me)
 	return uid if uid > 0 else -1
 
 

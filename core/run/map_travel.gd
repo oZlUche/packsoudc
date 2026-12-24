@@ -64,6 +64,8 @@ var free_step_every: int = 0
 var step_mult: Callable = Callable()
 ## BELL-01：`func(intent: MoveIntent) -> int`，这一步顺带还几点欠着的时间（[BellModule] 设）。不算这一步自己的花费（[member last_cost]）
 var debt_due: Callable = Callable()
+## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total) -> int`，total = 迈这一步时的行动钟）。免费的一步连它也免。[HullModule] 写
+var step_extra: Callable = Callable()
 ## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
 var step_spare: Callable = Callable()
 var spare_spent: Callable = Callable()
@@ -249,10 +251,20 @@ func cost_of(intent: MoveIntent) -> int:
 	return int(quote(intent, paid_steps).actions) if intent != null else 0
 
 
+## 这一步不管船身时花几点（找路时的下界用）
+func least_cost_of(intent: MoveIntent) -> int:
+	var extra := step_extra
+	step_extra = Callable()
+	var out := cost_of(intent)
+	step_extra = extra
+	return out
+
+
 ## 一段实际路线算一条边（含直达传送），不按耗时或两点直线间隔计。
 ## 免费步影响时间，不影响移动。探索行为只计步行首次落地，传送只发现终点。
 ## PAGES-01：连着算几步的预览要自己带上 [param places]（走到过几处新地方）与 [param seen]（预览里已经到过的点）；不给就按现在的
-func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}) -> Dictionary:
+## MAP07-A：[param at] = 迈这一步时的行动钟（连着算几步的预览要给），不给就是现在
+func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1) -> Dictionary:
 	var had := new_places if places < 0 else places
 	var fresh := new_place_every > 0 and intent.kind == MoveIntent.STEP and not arrivals.has(intent.to_id) and not seen.has(intent.to_id)
 	var gift := fresh and had + 1 >= new_place_every
@@ -268,7 +280,10 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 	var spared: bool = not free and mult > 1 and step_spare.is_valid() and step_spare.call(intent)
 	if spared:
 		mult = 1
-	return {"actions": 0 if free else intent.action_cost * maxi(1, mult),
+	var more := 0
+	if step_extra.is_valid() and not free:
+		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0)))
+	return {"actions": 0 if free else intent.action_cost * maxi(1, mult) + more,
 		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": spared}
 
 

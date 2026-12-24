@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_2ugal"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_rule.gd" id="2_retfd"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_8crys"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_fxtm0"]
+
+[sub_resource type="Resource" id="Resource_wtx36"]
+script = ExtResource("2_retfd")
+rule = "pattern_lab"
+
+[sub_resource type="Resource" id="Resource_smc62"]
+script = ExtResource("4_fxtm0")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_c44pi"]
+script = ExtResource("4_fxtm0")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_sn4fe"]
+script = ExtResource("4_fxtm0")
+insight = 3
+
+[resource]
+script = ExtResource("3_8crys")
+id = &"pattern_lab"
+display_name = "拆样制模"
+display_names = {
+"en": "Pattern Workshop"
+}
+requires = Array[StringName]([&"smithy"])
+column = 2
+lift = 3
+description = "给一张配方把料先留出来；缺一份普通辅料时，还能拿两份差不多的抵上。"
+descriptions = {
+"en": "Set aside materials for a recipe, and stand in for a missing common material with two similar ones."
+}
+tree = &"mechanism"
+needs = {
+"smithy": 2
+}
+effect = SubResource("Resource_wtx36")
+tiers = Array[ExtResource("4_fxtm0")]([SubResource("Resource_smc62"), SubResource("Resource_c44pi"), SubResource("Resource_sn4fe")])

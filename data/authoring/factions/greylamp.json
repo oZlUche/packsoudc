@@ -63,6 +63,12 @@
       ]
     },
     {
+      "id": "cookware",
+      "rep": 50,
+      "kind": "open",
+      "effect": "cookware"
+    },
+    {
       "id": "spare_meal",
       "rep": 75,
       "kind": "open",

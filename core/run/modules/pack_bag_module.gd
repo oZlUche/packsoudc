@@ -440,7 +440,7 @@ func _costs() -> Dictionary:
 			var intent := MapNavigator.resolve_step(_run.map, at, next)
 			if intent == null or done.has(next):
 				continue
-			var bill := travel.quote(intent, int(best[at]["paid"]))
+			var bill := travel.quote(intent, int(best[at]["paid"]), -1, {}, travel.clock.total + int(best[at]["cost"]))
 			var sum := int(best[at]["cost"]) + int(bill["actions"])
 			if not best.has(next) or sum < int(best[next]["cost"]):
 				best[next] = {"cost": sum, "paid": int(bill["paid"])}

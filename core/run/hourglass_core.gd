@@ -25,7 +25,11 @@ static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
 			if chosen.enemy == "pendulum_foreman":
 				chosen["pendulum_cut"] = PendulumPhase.reduction(gear.level)
 			elif chosen.enemy == "great_clock" and gear.level == 0:
-				chosen["clock_vent_active"] = true
+				var variant := FoeVariant.roll(run, chosen)     # FOE-VARIANT-01：同一场最多一种变体
+				if variant != &"":
+					chosen[FoeVariant.KEY] = String(variant)
+				else:
+					chosen["clock_vent_active"] = true
 			n.content = chosen
 			run.core_reward = CoreRewards.selected(run, n)
 			if gear != null and gear.intel_range <= 0:

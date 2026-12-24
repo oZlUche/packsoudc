@@ -57,4 +57,4 @@ func on_search(m: SpecialtyModule, node: MapNode, session: SearchSession) -> voi
 	if not m.data.has("paid"):
 		m.data["paid"] = node.id
 	if int(m.data["paid"]) == node.id:
-		session.fewer_searches = FEWER
+		session.fewer_searches += FEWER
