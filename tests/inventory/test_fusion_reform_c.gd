@@ -85,7 +85,8 @@ static func run_no_random_source(t: TestCase) -> void:
 
 ## 只从对应敌人来的：PET-01 四种野兽各掉自己的幼崽、HOUR-ENEMY-01 上弦人偶的弦臂、MAP03-B 山径三种敌人、MAP04 矿井首领与事件（只许这几处点名；菌盖另有食堂的味道表）
 static func _own_drops() -> Array[String]:
-	return ["res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
+	return ["res://data/authoring/events/event_later_sealed_box.json: sealed_box",     # LATER-01：封好的盒子只从那一则事件来
+		"res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
 		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
 		"res://data/authoring/enemies/winding_doll.json: winding_arm",
 		"res://data/authoring/enemies/crag_ram.json: pet_ram_lamb", "res://data/authoring/enemies/squall_swift.json: pet_swift_chick", "res://data/authoring/enemies/shell_crab.json: pet_crab_hatchling",
@@ -94,6 +95,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
 		"res://data/authoring/enemies/lamp_foreman.json: foreman_pick",     # MINE-BOSS-03
 		"res://data/authoring/enemies/ring_counter.json: ring_axe", "res://data/authoring/enemies/ring_counter.json: bark_hands",     # WOOD-BOSS-03
+		"res://data/authoring/enemies/drowned_choir.json: choir_voices",     # HULK-BOSS-03
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
@@ -130,6 +132,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/events/event_umbrella_return_button.json: child_button",
 		"res://data/authoring/events/event_umbrella_return_button.json: kept_umbrella",
 		"res://data/authoring/base_rules/alchemy.json: lent_umbrella", "res://data/authoring/base_rules/alchemy.json: child_button",     # CHAIN-03
+		"res://data/authoring/enemies/snow_sweeper.json: snow_broom",     # FOE-NEW-01
 		"res://data/authoring/events/event_letter_ferry.json: named_envelope",     # CHAIN-02：信物只从这几段事件来；灯只看带没带，不发
 		"res://data/authoring/events/event_letter_ferry.json: wet_letter",
 		"res://data/authoring/events/event_letter_found.json: wet_letter",
@@ -198,6 +201,8 @@ static func _expected_no_random() -> Array[String]:
 	# BREW-01 酿桶里酿出来的七种酒水和陈酿
 	for kind in BrewBarrel.KINDS:
 		out.append_array([String(kind), String(BrewBarrel.aged_id(kind))])
+	# LATER-01：封好的盒子和里面的糖，只从那一则事件来
+	out.append_array(["sealed_box", "box_candy"])
 	# DISH-01 六道地方菜：只能自己合
 	out.append_array(["ash_yam", "spring_toffee", "cliff_wing", "lamp_soup", "ferry_eel", "berry_mead"])
 	# 冰封渡口首领身上的
@@ -232,11 +237,13 @@ static func _expected_no_random() -> Array[String]:
 	out.append("signal_smoke")
 	out.append_array(["foreman_pick", "foreman_lamp"])     # MINE-BOSS-03
 	out.append_array(["ring_axe", "bark_hands", "ringed_stump"])     # WOOD-BOSS-03
+	out.append_array(["choir_voices", "drowned_note"])     # HULK-BOSS-03
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
+	out.append("snow_broom")     # FOE-NEW-01 扫雪的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	out.append("loose_goods")     # RULE-RUN-01「身上没钱」换来的散货
@@ -294,7 +301,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/commissions/legion_make_port.json": ["ship_nail"],
 	"res://data/authoring/enemies/ballast_hand.json": ["ship_nail"],
 	"res://data/authoring/enemies/rope_rat.json": ["tarred_rope"],
-	"res://data/authoring/enemies/anchor_warden.json": ["figurehead"],     # 两名首领都掉船首像
+	"res://data/authoring/enemies/anchor_warden.json": ["figurehead"],     # 三名首领都掉船首像
+	"res://data/authoring/enemies/barnacle_pack.json": ["ship_nail", "tarred_rope"],     # FOE-NEW-01
 	"res://data/authoring/enemies/tide_lady.json": ["figurehead"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
@@ -303,6 +311,7 @@ const _ALLOWED_FILES := {
 	# MAP05-E：首领各掉一件
 	"res://data/authoring/enemies/lamp_foreman.json": ["foreman_lamp"],     # MINE-BOSS-03
 	"res://data/authoring/enemies/ring_counter.json": ["ringed_stump"],     # WOOD-BOSS-03
+	"res://data/authoring/enemies/drowned_choir.json": ["drowned_note", "figurehead"],     # HULK-BOSS-03
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
 	# GIFT-01：万神院「祭后分餐」里的烤肉块（设计点名）
 	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
@@ -317,6 +326,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
 	# MAP06-E：野蜂蜜是缠根林海的特产；两名首领身上的三样
 	"res://data/authoring/chapters/tangled_wood.json": ["wild_honey"],
+	"res://data/authoring/chapters/bee_slope.json": ["hive_bear_claw"],     # AREA-04
 	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
 	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
 	# MAP07-E：船钉是船骸的特产，油缆在低舷翻出来

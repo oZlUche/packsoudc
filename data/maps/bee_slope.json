@@ -1,0 +1,257 @@
+{
+ "version": 1,
+ "layout_kind": "line",
+ "layout_meta": {},
+ "nodes": [
+  {
+   "id": 0,
+   "type": "spawn",
+   "danger": 0,
+   "zone": 0,
+   "tier": 0,
+   "erosion_band": 0,
+   "content_seed": 400,
+   "content": {
+    "resolved_type": "extract"
+   },
+   "state": 0,
+   "layout": {
+    "col": 1,
+    "row": 3
+   }
+  },
+  {
+   "id": 1,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 401,
+   "content": {
+    "bee_hive": 1
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 2
+   }
+  },
+  {
+   "id": 2,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 402,
+   "content": {
+    "bee_hive": 2
+   },
+   "state": 0,
+   "layout": {
+    "col": 1,
+    "row": 2
+   }
+  },
+  {
+   "id": 3,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 403,
+   "content": {
+    "bee_hive": 3
+   },
+   "state": 0,
+   "layout": {
+    "col": 2,
+    "row": 2
+   }
+  },
+  {
+   "id": 4,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 404,
+   "content": {
+    "bee_hive": 4
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 1
+   }
+  },
+  {
+   "id": 5,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 405,
+   "content": {
+    "bee_hive": 5
+   },
+   "state": 0,
+   "layout": {
+    "col": 1,
+    "row": 1
+   }
+  },
+  {
+   "id": 6,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 406,
+   "content": {
+    "bee_hive": 6
+   },
+   "state": 0,
+   "layout": {
+    "col": 2,
+    "row": 1
+   }
+  },
+  {
+   "id": 7,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 407,
+   "content": {
+    "bee_hive": 7
+   },
+   "state": 0,
+   "layout": {
+    "col": 1,
+    "row": 0
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": 0,
+   "to": 1,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 0,
+   "to": 2,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 0,
+   "to": 3,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 1,
+   "to": 2,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 1,
+   "to": 4,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 2,
+   "to": 5,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 3,
+   "to": 6,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 4,
+   "to": 5,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 5,
+   "to": 6,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 4,
+   "to": 7,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 5,
+   "to": 7,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 6,
+   "to": 7,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  }
+ ],
+ "entry_ids": [
+  0
+ ],
+ "goal_ids": [
+  0
+ ],
+ "zones": [],
+ "routes": []
+}

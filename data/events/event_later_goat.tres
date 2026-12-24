@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_dqvbi"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_4tex7"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/later_promise.gd" id="3_a64kp"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_pnks2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="5_p4e4x"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_78sd5"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_4es1a"]
+
+[sub_resource type="Resource" id="Resource_ddo5a"]
+script = ExtResource("3_a64kp")
+what = &"goat"
+
+[sub_resource type="Resource" id="Resource_p4ov8"]
+script = ExtResource("1_dqvbi")
+label = "「行。」（岔口走最左边，羊离家近一步；最右边，远一步）"
+labels = {
+"en": "\"Sure.\" (Leftmost road brings it closer; rightmost, farther)"
+}
+outcomes = Array[ExtResource("2_4tex7")]([SubResource("Resource_ddo5a")])
+
+[sub_resource type="Resource" id="Resource_fhsmw"]
+script = ExtResource("5_p4e4x")
+amount = 20
+
+[sub_resource type="Resource" id="Resource_e53fr"]
+script = ExtResource("6_78sd5")
+text = "「那也行。」"
+texts = {
+"en": "\"That's fine too.\""
+}
+
+[sub_resource type="Resource" id="Resource_d3470"]
+script = ExtResource("1_dqvbi")
+label = "「我不往那边走。」（+{change_money_amount}）"
+labels = {
+"en": "\"I'm not going that way.\" (+{change_money_amount})"
+}
+outcomes = Array[ExtResource("2_4tex7")]([SubResource("Resource_fhsmw"), SubResource("Resource_e53fr")])
+
+[resource]
+script = ExtResource("7_4es1a")
+id = &"event_later_goat"
+title = "帮我看着点"
+titles = {
+"en": "Keep an Eye Out"
+}
+text = "「我去找点水。你要是路过岔口，看见一只羊，别让它往右走。」"
+texts = {
+"en": "\"I'm off to find some water. If you come to a fork and see a goat, don't let it go right.\""
+}
+options = Array[ExtResource("1_dqvbi")]([SubResource("Resource_p4ov8"), SubResource("Resource_d3470")])

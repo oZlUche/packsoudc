@@ -19,4 +19,6 @@ static func holds(owner: CombatantRuntime, rt: RuleRuntime, now: int) -> bool:
 		return true     # 掉到冰下的（[IceFall]）
 	if owner.away_uid != 0 and now < owner.away_until and (rt.source_uid == owner.away_uid or rt.giver == owner.away_uid):
 		return true     # 被抓走的那件，和它挂在邻居身上的规则（[FeatherSnatch]）
+	if owner.throws != null and owner.throws.holds(rt):
+		return true     # 扔出去还没回来的（[Throws]）
 	return not owner.held.is_empty() and now < int(owner.held.get(rt.source_uid, 0))

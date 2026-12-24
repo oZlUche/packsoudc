@@ -20,7 +20,7 @@
   "material": "cloth",
   "combat": {
     "base_stats": {
-      "max_armor": 98,
+      "max_armor": 80,
       "regen_stamina": 3
     }
   }

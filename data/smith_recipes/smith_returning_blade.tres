@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_0kttx"]
+
+[resource]
+script = ExtResource("1_0kttx")
+id = &"smith_returning_blade"
+output = &"returning_blade"
+inputs = {
+"hardwood_plank": 2,
+"rope_coil": 1
+}
+funds = 60
+group = "blade"

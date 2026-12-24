@@ -22,6 +22,7 @@ const NO_LISTENER_OK := {
 	&"god_state_changed": "作者 11-27：众星的星辰数；顶端栏读数（stars_widget）从 HudWidget.watch() 交出去，由 HudWidget 统一 connect",
 	&"progressed": "336：委托模块的进度；局内小牌（commissions_widget）从 HudWidget.watch() 交出去，由 HudWidget 统一 connect，源码里没有字面的 progressed.connect(",
 	&"level_changed": "372：等级模块的读数；经验值管（level_widget）从 HudWidget.watch() 交出去，由 HudWidget 统一 connect",
+	&"later_changed": "LATER-01：后来怎么样了的提示；局内小纸（status_slate_widget）从 HudWidget.watch() 交出去，由 HudWidget 统一 connect",
 	&"worn": "148：棋盘上的耐久变化走 board.changed 刷新（晶石名字前缀、悬浮窗都读实例）；这条留给测试与将来的「碎了」提示",
 }
 

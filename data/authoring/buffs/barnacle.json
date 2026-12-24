@@ -1,0 +1,13 @@
+{
+  "id": "barnacle",
+  "display_name": "藤壶",
+  "display_names": {
+    "en": "Barnacle"
+  },
+  "axes": [
+    {
+      "axis": "block",
+      "stacks": 3
+    }
+  ]
+}

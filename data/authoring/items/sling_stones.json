@@ -1,0 +1,50 @@
+{
+  "id": "sling_stones",
+  "display_name": "投石索",
+  "display_names": {
+    "en": "Stone Sling"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "weapon",
+    "ranged"
+  ],
+  "material": "cloth",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.6
+        },
+        "costs": [
+          {
+            "type": "throw_ready"
+          },
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          "@deal_damage",
+          {
+            "type": "throw_out",
+            "what": "beside",
+            "per_weight": 6.0
+          }
+        ]
+      }
+    ]
+  }
+}

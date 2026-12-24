@@ -1,0 +1,10 @@
+{
+  "id": "smith_sling_stones",
+  "output": "sling_stones",
+  "inputs": {
+    "rope_coil": 2,
+    "tanned_leather": 1
+  },
+  "funds": 30,
+  "group": "bow"
+}
