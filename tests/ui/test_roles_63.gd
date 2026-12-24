@@ -103,7 +103,7 @@ static func _take(t: TestCase, game: Variant, lv: LevelModule, card: StringName)
 	t.check(lv.eligible(card), "候选资格 %s" % card)
 	# 仅推进抽牌随机序号，不注入牌或持有记录。
 	for i in 300:
-		var slot := lv.offer().find(card)
+		var slot := S.offer_slot(lv, card)
 		if slot >= 0:
 			var panel := LevelPickPanel.new(lv)
 			game.add_child(panel)

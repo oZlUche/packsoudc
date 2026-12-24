@@ -69,8 +69,7 @@ static func give_now(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: i
 func describe() -> String:
 	if buff == null:
 		return UiText.t("fx.apply_unknown")
-	# 175 补 5.4（作者定）：「施加 N 层灼伤」—— 层数总写出来
-	var line := UiText.t("fx.apply" if target != Target.SELF else "fx.gain") % [maxi(1, stacks), Names.of(buff)]
+	var line := EffectSays.gain(target, EffectSays.status(buff, stacks))
 	return UiText.t("fx.per_stack") % line if per_stack else line     # 288
 
 

@@ -61,15 +61,12 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	for key in keys:
 		var cid := StringName("card_%s_%s" % [id, key])
 		lv.gain(lv.rules().cost_at(lv.level()), &"test")
-		var offers := lv.offer()
-		var slot := offers.find(cid)
+		var slot := S.offer_slot(lv, cid)
 		t.check(slot >= 0, "正式候选 %s" % cid)
 		if slot < 0:
 			return
 		var panel := LevelPickPanel.new(lv)
 		game.add_child(panel)
-		var specific := offers.filter(func(c): return lv.rules().card(c).has("character"))
-		panel._select_page(1 + floori(specific.find(cid) / 4.0))
 		panel.choose(slot)
 		panel.free()
 		t.eq(lv.count_of(cid), 1, "实际选牌 %s" % cid)

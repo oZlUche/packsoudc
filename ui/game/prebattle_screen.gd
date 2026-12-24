@@ -86,8 +86,6 @@ var _chaos_view: Dictionary = {}
 var _ten_feint_btn: Button = null     # P07-L1-18 A2
 var _ten_rush_btn: Button = null
 var _ten_note: P07AndreusTenNote = null
-## 对手棋盘到这么多行，棋盘下面就放不下「前 4 秒」那一行了
-const TALL_ENEMY := 6
 var _ten_peek: P07AndreusTenPeek = null     # ANDREUS-02
 var _four: P07FourSecondPanel = null     # P07-L1-22 A2
 var _save_note: Label = null     # QA-Action-Ledger ten-write
@@ -421,7 +419,8 @@ func open(payload: Dictionary) -> void:
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(buttons)
-	var mirror := Control.new()
+	var mirror := VBoxContainer.new()
+	mirror.alignment = BoxContainer.ALIGNMENT_END
 	mirror.custom_minimum_size = Vector2(RETREAT_W, 0)
 	mirror.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(mirror)
@@ -440,17 +439,11 @@ func open(payload: Dictionary) -> void:
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
 		_four.foe_item = func(uid: int) -> ItemInstance: return _enemy_view.inventory.get_item(uid)     # SMALL-READ-01
-		# 放进对手那列，不把整块面板撑高：平时在棋盘下面、属性签上面（两排属性签仍在一条线上）；对手棋盘高的时候挪到名牌右边，只留开关
-		if _enemy_view.inventory.size.y >= TALL_ENEMY:
-			_four.make_compact()
-			var head := _hbox(12)
-			_left.add_child(head)
-			_left.move_child(head, _enemy_plate_node.get_index())
-			_enemy_plate_node.reparent(head, false)
-			head.add_child(_four)
-		else:
-			_left.add_child(_four)
-			_left.move_child(_four, _enemy_strip.get_index() - 1)
+		# 作者 12-24：不贴着名牌。固定在右下角，和左下角的「退回」对称；对手棋盘多高都在这里。左边垫一样宽，战旗仍居中
+		_four.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_four.size_flags_vertical = Control.SIZE_SHRINK_END
+		mirror.add_child(_four)
+		corner.custom_minimum_size.x = maxf(RETREAT_W, _four.get_combined_minimum_size().x)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
 	if flow.run.wallet != null:

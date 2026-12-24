@@ -48,7 +48,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	S.skip_opening_pick(game.base(), r)
 	var lv := LevelModule.of(r)
 	lv.gain(lv.rules().cost_at(1) + 10, &"test")
-	var slot := lv.offer().find(&"card_marcus_armor")
+	var slot := S.offer_slot(lv, &"card_marcus_armor")
 	print("offer ", lv.offer())
 	t.check(slot >= 0, "升级出现披坚")
 	if slot < 0:
@@ -56,7 +56,6 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var before := _armor(r)
 	var panel := LevelPickPanel.new(lv)
 	game.add_child(panel)
-	panel._select_page(1)
 	panel.choose(slot)
 	panel.free()
 	t.eq(lv.count_of(&"card_marcus_armor"), 1, "正式领取")
