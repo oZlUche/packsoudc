@@ -3746,6 +3746,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		EventChain.place(state)     # CHAIN-01
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 		HandsTable.place(state)     # HANDS-01：前面占了的点不动
+		LaterEvents.place(state)     # LATER-01
 		FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选

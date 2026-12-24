@@ -100,6 +100,8 @@ const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
 
 func open(payload: Dictionary) -> void:
 	_run = flow.run
+	if _run != null:
+		_run.map_spots = map_spots     # LATER-01
 	if _run.sign_node >= 0:
 		tree_exiting.connect(_dismiss_sign)
 	_build()
@@ -2242,6 +2244,7 @@ func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 func toggle_bag() -> void:
 	if _bag != null:
 		_close_bag()
+		_maybe_changed.call_deferred()     # LATER-01：在背包里打开了盒子，收起背包再弹
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
 	var panel := bag_panel() as InventoryPanelScript
@@ -3983,6 +3986,12 @@ func _say(text: String) -> void:
 	_status.text = CoinShort.strip(text)     # 作者 2026-10-12：开发提示行在调试台里（「金币不够」记号去掉）
 
 
+## 每个点画在哪（LATER-01 按它分左右）
+func map_spots() -> Dictionary:
+	var view := map_view()
+	return view.positions() if view != null else {}
+
+
 func map_view() -> MapView:
 	return _view
 
@@ -4197,7 +4206,7 @@ func _maybe_changed() -> void:
 	if row["inst"] != null:
 		_gift_popup = _gift_page([row["inst"]] as Array[ItemInstance], close_gifts, UiText.t("change.title"), "%s → %s" % [Names.of(row["was"]), Names.of((row["inst"] as ItemInstance).def)])
 	else:
-		_gift_popup = _gift_page(row["gifts"], close_gifts)
+		_gift_popup = _gift_page(row["gifts"], close_gifts, row.get("title", ""), row.get("said", ""))
 
 
 func gift_popup() -> Control:

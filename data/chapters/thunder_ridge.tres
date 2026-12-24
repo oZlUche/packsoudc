@@ -123,5 +123,6 @@ rules = Array[String](["那边是一座只能往上爬的山。登上一层就�
 departure_event = &"briefing_legion"
 spot_share = 0.2
 hands_share = 0.2
+later_share = 0.3
 step_limit = 30
 map_skin = &"thunder_ridge"

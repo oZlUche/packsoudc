@@ -123,6 +123,7 @@
   "node_rules": "standard",
   "spot_share": 0.2,
   "hands_share": 0.2,
+  "later_share": 0.3,
   "chapter_events": {
     "event": {
       "event_clock_oiler": 1,

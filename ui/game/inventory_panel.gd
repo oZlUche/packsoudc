@@ -552,6 +552,10 @@ func board_actions(uid: int) -> Array:
 		var flip_act := ItemActions.make(&"flip", UiText.t("relic.flip"), func(): Relics.flip(_run, inst))
 		flip_act.reason = UiText.t("relic.flip_tip")
 		out.append(flip_act if flip_why == "" else ItemActions.disable(flip_act, UiText.t("relic.flip_room")))
+	if ground_exit_notice == "" and LaterEvents.can_open(_run, inst):     # LATER-01
+		var open_act := ItemActions.make(&"open_box", UiText.t("later.open"), func(): LaterEvents.open_box(_run, inst))
+		open_act.reason = UiText.t("later.open_tip")
+		out.append(open_act)
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）

@@ -136,6 +136,7 @@ rules = Array[String](["那边是口横着的沙漏，从左边或右边进，�
 departure_event = &"briefing_legion"
 spot_share = 0.2
 hands_share = 0.2
+later_share = 0.3
 step_limit = 40
 chest_skin = &"clockwork"
 map_skin = &"clockwork"

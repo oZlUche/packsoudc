@@ -164,5 +164,6 @@ rules = Array[String](["林子里的空地绕成一圈，挨着的两块之间�
 departure_event = &"briefing_legion"
 spot_share = 0.2
 hands_share = 0.2
+later_share = 0.3
 root_rule = SubResource("Resource_5u0oj")
 step_limit = 34

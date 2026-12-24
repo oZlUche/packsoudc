@@ -58,6 +58,9 @@ var extracted_found: Array[String] = []
 var balance: int = 0
 ## 作者 11-26 日神【众星】：星辰换的钱，不论胜负都进局外（不算在 [member balance] 里）
 var star_funds: int = 0
+## LATER-01：撤离时才知道结果的那件事，结算页写的一行；战败时直接进营地钱袋的几金
+var later: String = ""
+var camp_coins: int = 0
 ## 作者 11-28（确认台 152 选 B）：这一局掉的券（道具 id → 张数），不论胜负都进局外的券夹
 var tickets: Dictionary = {}
 ## 背出去的：撤离时棋盘上的全部（含包）。战败为空
@@ -128,6 +131,7 @@ static func settle(state: RunState) -> RunResult:
 	if state == null or not state.is_over():
 		return null
 	var r := _count(state, state.phase == RunState.Phase.EXTRACTED)
+	LaterEvents.settle(state, r)     # LATER-01：估分不算它
 	StoryLedger.settle(state, r)     # ITEM-STORY-01：真结算才写，估分（[method estimate]）不动身上的东西
 	if r.outcome == &"extracted":
 		r.extracted_found = certify(state, r)

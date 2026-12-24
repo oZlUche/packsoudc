@@ -83,6 +83,7 @@ const NAMES := {
 	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
 	&"chain_can": "RunState：附近有没有走得到的点能标后一段事件（CHAIN-01）",
 	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
+	&"later_promise": "LaterEvents：答应一件撤离时才知道结果的事（LATER-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -255,6 +256,11 @@ func root_cells() -> int:
 ## CHAIN-01：没人接 = 标不了
 func chain_can(event: StringName, within: int) -> bool:
 	return has(&"chain_can") and bool(_at(&"chain_can").call(event, within))
+
+
+func later_promise(o: LaterPromise, ctx: EventContext) -> void:
+	if has(&"later_promise"):
+		_at(&"later_promise").call(o, ctx)
 
 
 func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:

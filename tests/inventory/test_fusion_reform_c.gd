@@ -184,6 +184,8 @@ static func _expected_no_random() -> Array[String]:
 	# BREW-01 酿桶里酿出来的七种酒水和陈酿
 	for kind in BrewBarrel.KINDS:
 		out.append_array([String(kind), String(BrewBarrel.aged_id(kind))])
+	# LATER-01：封好的盒子和里面的糖，只从那一则事件来
+	out.append_array(["sealed_box", "box_candy"])
 	# DISH-01 六道地方菜：只能自己合
 	out.append_array(["ash_yam", "spring_toffee", "cliff_wing", "lamp_soup", "ferry_eel", "berry_mead"])
 	# 冰封渡口首领身上的
