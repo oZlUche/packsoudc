@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [FORD-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第二十七批.md#ford-boss-03) | 渡口第三位首领 | claude-4 | `collab/ford-boss-03-r1` | 已指定，待开工 |
+> | [FORD-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第二十七批.md#ford-boss-03) | 渡口第三位首领 | claude-4 | `collab/ford-boss-03-r1` | 已入 main #3298 |
 >
 > 全稿都已接手。
 

@@ -98,6 +98,8 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	for side in ctx.sides:
 		if (side as CombatantRuntime).role != null:
 			(side as CombatantRuntime).role.opening(ctx, side)     # 478
+		if (side as CombatantRuntime).trick != null:
+			(side as CombatantRuntime).trick.opening(ctx, side)     # MINE-BOSS-03
 
 	for side in ctx.sides:
 		if not (side as CombatantRuntime).shuttle.is_empty():

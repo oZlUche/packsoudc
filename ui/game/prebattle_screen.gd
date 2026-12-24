@@ -854,13 +854,14 @@ func _refresh() -> void:
 		(bv as InventoryView).snare_key = "trick.loop_mark" if spec != null and spec.trick == &"loop_snare" else "snare.mark"
 		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
 		(bv as InventoryView).foe_zone = spec.trick if spec != null else &""     # MAP07-D：司锚人砸哪列、水淹哪几行
+		(bv as InventoryView).foe_swing = LampSweep.swing_of(spec) if spec != null and spec.trick == &"lamp_sweep" else 0     # MINE-BOSS-03
 	if _inv != null and _inv.hull_view != null:
 		_inv.hull_view.refresh()
 	if snared > 0 and spec.snares:
 		spec.snare_aim = Names.of_item(flow.run.board.get_item(snared))
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
-		if spec.mimic:     # ELITE-01：玩家一换位，它手里那把跟着换
+		if spec.mimic or spec.trick == IceTwin.TRICK:     # ELITE-01：玩家一换位，它手里那把跟着换；FORD-BOSS-03：整块棋盘跟着翻
 			_enemy_view.set_inventory(flow.run.events.pending_battle_board())
 	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	if _colossus_note.text == "":

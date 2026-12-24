@@ -33,10 +33,10 @@ static func stage(run: RunState, node: MapNode) -> int:
 		if enemy != "great_clock" and enemy != "pendulum_foreman":
 			return 0
 	elif chapter_id == &"sunken_mine":     # MAP04-C
-		if enemy != "mycelium_mother" and enemy != "counterweight_colossus":
+		if StringName(enemy) not in MineCore.BOSSES:
 			return 0
 	elif chapter_id == &"frozen_ford":     # MAP05-D
-		if enemy != "white_elk" and enemy != "frost_crown":
+		if StringName(enemy) not in FordCore.BOSSES:
 			return 0
 	elif chapter_id == WoodCore.CHAPTER:     # MAP06-D
 		if StringName(enemy) not in WoodCore.BOSSES:
@@ -111,10 +111,14 @@ static func _clue(key: String, pick := 0) -> Dictionary:
 			return {"zh": "发了芽的矿车", "en": "Mine carts sprouting fungus"}
 		"counterweight_colossus":
 			return {"zh": "地上成排的砝码印", "en": "Rows of weight prints on the floor"}
+		"lamp_foreman":     # MINE-BOSS-03
+			return {"zh": "墙上的粉笔线，之字形，一直往下", "en": "Chalk lines zigzagging down the wall"}
 		"white_elk":     # MAP05-D
 			return {"zh": "雪地上成对的深蹄印", "en": "Paired deep hoofprints in the snow"}
 		"frost_crown":
 			return {"zh": "沿路的火盆全灭了", "en": "Every brazier along the way is out"}
+		"ice_reflection":     # FORD-BOSS-03
+			return {"zh": "冰下面有灯，和你手里这盏晃得一样。你停下，它晚了一点才停", "en": "There is a lamp under the ice, swaying just like yours. You stop. It stops a moment late"}
 		"elder_tree":     # MAP06-D
 			return {"zh": "小路两边的树都往一个方向歪", "en": "The trees along the path all lean one way"}
 		"hive_bear":
@@ -224,6 +228,13 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 				"zh": "秤砣巨像：开战称你的包，每超重一档多 %d 护甲，最多两档" % ColossusWeigh.PER_LEVEL,
 				"en": "Counterweight Colossus: weighs your pack at the start, +%d armor per overload step, up to two" % ColossusWeigh.PER_LEVEL,
 			}
+		"lamp_foreman":     # MINE-BOSS-03
+			if spec.trick != &"lamp_sweep":
+				return {}
+			return {
+				"zh": "提灯的监工：灯每 %d 秒照亮你背包的一块，没照到的东西急速 −%d%%；整件贴着你自己的灯的一直亮" % [StatMath.to_int(LampSweep.STAY), LampSweep.SLOW],
+				"en": "Lamp Foreman: every %ds his light moves to another patch of your bag; items outside it lose %d%% Haste, except those fully beside a lamp of your own" % [StatMath.to_int(LampSweep.STAY), LampSweep.SLOW],
+			}
 		"white_elk":     # MAP05-D
 			if spec.elk_antler < 0:
 				return {}
@@ -237,6 +248,11 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "霜冠：每 7 秒吹冷风给你 %d 层【寒冷】，护甲变成你身上【寒冷】层数 × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
 				"en": "Frost Crown: every 7s its wind gives you %d Chill, and its armor becomes your Chill × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
+			}
+		"ice_reflection":     # FORD-BOSS-03
+			return {
+				"zh": "冰下的人：背着你的包，左右翻过来，威力只有 %d%%；每 %d 秒从边上掉一列" % [IceFall.PCT, StatMath.to_int(IceFall.EVERY)],
+				"en": "The One Under the Ice: carries your pack flipped, at %d%% power; loses an outer column every %ds" % [IceFall.PCT, StatMath.to_int(IceFall.EVERY)],
 			}
 		"elder_tree":     # MAP06-D
 			if not spec.snares:

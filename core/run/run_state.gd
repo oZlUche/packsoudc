@@ -667,6 +667,7 @@ func pick_spawn(id: int) -> bool:
 		guardian_original = {}
 		Sides.look_across(self)     # DISPUTE-01：最后看，前面占了的点已经定了
 		_new_departure = false
+	EventChain.settle(self)     # CHAIN-02
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
 
@@ -1151,6 +1152,7 @@ func buff_context() -> RunContext:
 		food.modify(ctx)
 	RoleRun.of(self).modify(self, ctx)     # 478
 	Weather.modify(self, ctx)     # WEATHER-01
+	ctx.rest_bonus += UndeliveredLetter.rest_bonus(self)     # CHAIN-02
 	Sides.modify(self, ctx)     # DISPUTE-01
 	Night.modify(self, ctx)     # NIGHT-01
 	return ctx
@@ -1448,6 +1450,8 @@ func snatch_plan() -> Dictionary:
 
 ## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
 func fought_content(content: Dictionary) -> Dictionary:
+	if String(content.get("enemy", "")) == String(IceTwin.ENEMY):     # FORD-BOSS-03：照着此刻的背包翻一面
+		return IceTwin.learn(content, battle_board())
 	return TollKeeper.charge(MimicWeapon.learn(content, battle_board(), FaithTags.tag_of(active_faith_id())), wallet.balance)     # ELITE-02：收路钱的按现钱算护甲
 
 
@@ -2643,6 +2647,8 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
 	stepped.connect(func(_id: int, _why: StringName): settle_changes())
+	board.changed.connect(_favor_outfits)     # SET-01
+	_favor_outfits()
 	_encumbrance_level = encumbrance_level()
 	refresh_encumbrance()
 
@@ -2711,6 +2717,12 @@ func _watch_changes() -> void:
 func settle_changes() -> void:
 	if ItemChangeRun.settle(self):
 		item_changed.emit()
+
+
+## SET-01：身上有一套旧行头里的一件，同一套的另外几件更容易出现
+func _favor_outfits() -> void:
+	if items != null:
+		items.set_favored(Outfits.wanted(board))
 
 
 func _placed(inst: ItemInstance) -> void:
