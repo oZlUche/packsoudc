@@ -155,6 +155,8 @@ func _says(text: String) -> bool:
 func _press(keys: Dictionary, k: Variant) -> void:
 	var b: Button = keys.get(k, null)
 	if b != null and not b.disabled:
+		if b.focus_mode != Control.FOCUS_NONE:
+			b.grab_focus()     # QA-Nature-Graft: the chip held shows its ring in the shots
 		b.pressed.emit()
 	else:
 		_expect("key %s on screen" % str(k), false)
@@ -299,8 +301,10 @@ func _do(step: String) -> void:
 			_press(_w.scene_keys, "a2_immune")
 			_expect("the immunity said", _has("f_immune"))
 			_fight()
-			_expect("5 given, none landed: not found", _says(W.tx("l_not_taken") % ["1.0", W.wither(), "5"]) and _verdict("v_not_taken", [W.wither()])
-				and P.lines(_w.result["graft"], E.A_FOUND).is_empty())
+			var im := P.line(_w.result["graft"], E.A_SKIP)
+			_expect("QA-Nature-Graft: immune, so nothing given, the 10 stay: not found", String(im.get("why", "")) == C.G_IMMUNE
+				and _says(W.tx("l_immune") % ["1.0", "10", W.wither(), "10", W.renewal()]) and _verdict("v_immune", [W.wither(), W.renewal()])
+				and P.lines(_w.result["graft"], E.A_GRAFT).is_empty() and P.lines(_w.result["graft"], E.A_FOUND).is_empty())
 		"restart":
 			_w.restart_key.pressed.emit()
 			_expect("start over: same sample, nothing fought, the choice to give", _w.result.is_empty() and _w.scene == "a2_immune" and _w.choice == W.GRAFT and _has("e_none"))
