@@ -30,6 +30,9 @@ func _trip(kit: LoadoutDef, who: StringName, seed_: int, scale: StringName) -> D
 	var f := FS.flow(c, "linksim%d" % OS.get_process_id(), 0.0)
 	f.chapters = GameFlow.load_chapters()
 	FS.pass_tutorials(f)
+	f.meta.pace = {}     # 老存档：接着走这些早就露面了
+	for x: ChapterDef in f.chapters:
+		f.meta.grant_unlock(StringName("main:" + String(x.id)))
 	var ch: CharacterDef = c.characters.filter(func(x: CharacterDef) -> bool: return x.id == who)[0]
 	var out := {"who": String(who), "seed": seed_}
 	var start := 0
@@ -39,7 +42,7 @@ func _trip(kit: LoadoutDef, who: StringName, seed_: int, scale: StringName) -> D
 	start = _value(f.run.board)
 	_walk(f)
 	if f.screen != GameFlow.Screen.LINK:
-		out["stop"] = "leg1 screen %d phase %d" % [f.screen, f.run.phase if f.run != null else -1]
+		out["stop"] = "leg1 screen %d phase %d %s" % [f.screen, f.run.phase if f.run != null else -1, f.result.reason if f.result != null else &""]
 		return out
 	var r := f.run
 	out["start"] = start
@@ -53,7 +56,9 @@ func _trip(kit: LoadoutDef, who: StringName, seed_: int, scale: StringName) -> D
 		if (r.cart as HomeBed).why_not(it) == "":
 			InventoryService.transfer_auto(r.board, it.uid, r.cart.bed)
 	out["sent"] = _value(r.cart.bed)
-	var to: ChapterDef = f.link_targets()[0]
+	var ways := f.link_targets()
+	@warning_ignore("integer_division")
+	var to: ChapterDef = ways[(seed_ - 1000) / 7919 % ways.size()]     # 六张轮着来
 	out["to"] = String(to.id)
 	var why := f.take_link(to)
 	if why != "":
@@ -139,12 +144,12 @@ func _walk(f: GameFlow) -> void:
 		_went["steps"] = guard
 		_went["board"] = _value(r.board)
 		var core := _core(r)
-		var dist := MapNavigator.distance_map(r.map, core.id)
+		var dist := _steps_to(r.map, core.id)
 		var left := CountdownModule.of(r).left()
 		var to := _nearest_target(r, visited)
-		if to < 0 or left <= int(dist.get(r.travel.current_id, 99)) * maxi(1, r.travel.action_cost_mult) + 4:
+		if to < 0 or left <= int(dist.get(r.travel.current_id, 99)) * maxi(1, r.travel.action_cost_mult) + 6:
 			to = core.id
-		var way := MapNavigator.distance_map(r.map, to)
+		var way := _steps_to(r.map, to)
 		var best := -1
 		for nb in r.travel.available_moves():
 			if way.has(nb) and (best < 0 or _cost(r, nb, way) < _cost(r, best, way)):
@@ -160,6 +165,9 @@ func _calm(f: GameFlow) -> void:
 			return
 		var lv := LevelModule.of(f.run)
 		if lv != null and lv.pending() > 0 and lv.pick(0) != &"":
+			continue
+		if f.screen == GameFlow.Screen.TROPHY:     # 首领的大件不拖
+			f.leave_trophy()
 			continue
 		if not GameFlow.is_overlay(f.screen):
 			return
