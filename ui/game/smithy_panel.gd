@@ -803,7 +803,7 @@ func forge(id: StringName, picks: Dictionary = {}) -> String:
 	if std and why != "":
 		rebuild()     # U2 / U3：报价过期、存盘失败撤回后，卷轴照仓库现状重新报价
 	var name_ := (Names.of(def) if def != null else String(id)) + (r.count_text() if r != null else "")     # MAP04-D：炼一次出两块
-	NoticeLayer.post(self, UiText.t("smithy.forged") % name_ if why == "" else UiText.t("smithy.cant") % [name_, why])
+	NoticeLayer.post(self, UiText.t("smithy.forged_bag" if BagRack.holds(def) else "smithy.forged") % name_ if why == "" else UiText.t("smithy.cant") % [name_, why])
 	if why == "":
 		var cell_ := _cells.get(id, null) as RecipeCell
 		if cell_ != null:

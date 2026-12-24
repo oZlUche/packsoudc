@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_e383e"]
+
+[resource]
+script = ExtResource("1_e383e")
+id = &"abandon_ship"
+display_name = "弃船"
+display_names = {
+"en": "Abandon Ship"
+}
+description = "在搁浅船骸击败核心首领。"
+descriptions = {
+"en": "Defeat the core boss in the Stranded Hulk."
+}
+order = 21
+kind = &"core_kill"
+target = &"stranded_hulk"

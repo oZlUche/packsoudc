@@ -113,6 +113,7 @@
   "carry_rule": "standard",
   "encumbrance_rules": "standard",
   "node_rules": "standard",
+  "spot_share": 0.2,
   "chapter_events": {
     "event": {
       "event_mine_scale": 1,

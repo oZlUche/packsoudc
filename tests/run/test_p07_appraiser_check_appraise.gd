@@ -232,7 +232,7 @@ static func run_eight(t: TestCase) -> void:
 
 
 static func run_old(t: TestCase) -> void:
-	# the original weights are the game's own: the first roll of a fresh broadsword picks numeric 40 of 65
+	# the original weights are the game's own: the first roll of a fresh broadsword picks numeric 40 of 100 (AFFIX-01 added link 25 and price 10)
 	var def := R.def_of("bone_broadsword")
 	var numeric := 0
 	var n := 2000
@@ -242,7 +242,7 @@ static func run_old(t: TestCase) -> void:
 			continue
 		if R.cat_of(String(got["rolls"][0]["id"])) == "numeric":
 			numeric += 1
-	t.check(absf(float(numeric) / n - 40.0 / 65.0) < 0.03, "the game's own roll: numeric first %d of %d" % [numeric, n])
+	t.check(absf(float(numeric) / n - 40.0 / 100.0) < 0.03, "the game's own roll: numeric first %d of %d" % [numeric, n])
 	var p := P.open([])
 	var plain: Array = p.appraise_look(p.uid_of("sw_c"), 0)["rows"]
 	t.check(is_equal_approx(_p(plain, "flat"), 40.0 / 65.0), "the appraisal without cards uses the same weights")

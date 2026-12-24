@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_mjttp"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_kfwhp"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_ocg5b"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_wfo52"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="5_7tl5x"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="6_avswk"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="7_xx0hd"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="8_jl3se"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="9_3pit3"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="10_0w2k7"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="11_1v2kd"]
+
+[sub_resource type="Resource" id="Resource_crneb"]
+script = ExtResource("1_mjttp")
+stat = &"haste"
+mode = 1
+amount = 30.0
+
+[sub_resource type="Resource" id="Resource_jcae4"]
+script = ExtResource("3_ocg5b")
+grant_cells = Array[Vector2i]([Vector2i(1, 1)])
+grant_mods = Array[ExtResource("1_mjttp")]([SubResource("Resource_crneb")])
+
+[sub_resource type="Resource" id="Resource_htxc2"]
+script = ExtResource("5_7tl5x")
+base_stats = {
+"block": 8
+}
+
+[sub_resource type="Resource" id="Resource_xci0q"]
+script = ExtResource("10_0w2k7")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)])
+
+[resource]
+script = ExtResource("9_3pit3")
+id = &"ring_shield"
+display_name = "回字盾"
+display_names = {
+"en": "Ring Shield"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_xci0q")
+rarity = 3
+weight = 7
+tags = Array[StringName]([&"shield"])
+material = "metal"
+combat = SubResource("Resource_htxc2")
+adjacency = SubResource("Resource_jcae4")

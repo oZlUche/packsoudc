@@ -23,6 +23,8 @@ var item_base: Dictionary = {}
 
 ## uid -> 与它连结的物品 uid 列表（增益／受益格）。[OnItemFired] 的 LINKED 来源查它。
 var item_links: Dictionary = {}
+## FLASK-01：瓶罐 uid → 上方挨着的 uid（[member CompiledItem.above]）
+var item_above: Dictionary = {}
 ## 132：uid → 道具标签（`on_item_fired.source_tags`）
 var item_tags: Dictionary = {}
 ## 175：uid → 这把法杖顺时针装着的晶石（[member CompiledItem.loaded]），[FireLoaded] 按轮次取
@@ -195,6 +197,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.item_base[it.source_uid] = it.stats
 		if not it.linked_uids.is_empty():
 			rt.item_links[it.source_uid] = it.linked_uids
+		if not it.above.is_empty():
+			rt.item_above[it.source_uid] = it.above
 		if not it.tags.is_empty():
 			rt.item_tags[it.source_uid] = it.tags
 		if not it.loaded.is_empty():

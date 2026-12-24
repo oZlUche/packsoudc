@@ -53,6 +53,8 @@ static func apply_affixes(board: GridInventory, fighters: Array[int], stats: Dic
 					var need := int(((r.get("candidates", {}) as Dictionary).get(String(ItemAffixes.ROOM), {}) as Dictionary).get("min_free", 2))
 					if room_ok(board, uid, need):
 						StatModifier.make(key, StatModifier.Mode.ADD, value).apply_to(stats[uid], 1)
+				_:
+					AffixKinds.apply(board, inst, id, value, key, fighters, stats[uid])     # AFFIX-01
 
 
 ## 贴边：至少一格离边界 0 圈（[method EarthHeaven.depths]）

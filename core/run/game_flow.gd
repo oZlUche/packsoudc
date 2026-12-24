@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -218,7 +218,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT]
 
 
 #region 底屏之间
@@ -3475,7 +3475,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	if not tutorial_chapters().has(chapter):
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
-		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志先放，剩下的里再挑
+		EventChain.place(state)     # CHAIN-01
+		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
@@ -3802,10 +3803,29 @@ func pry_chest(node: MapNode) -> bool:
 	return true
 
 
+## SEARCH-01：在架子、枯井、兽窝上动一次手（拿第 [param arg] 件 / 往下放一层），花一次搜索的时间。做完存档，读档不能反悔
+func spot_act(act: StringName, arg := 0) -> bool:
+	if run == null or screen != Screen.SPOT or run.is_over() or not run.events.spot_act(run.current_node(), act, arg):
+		return false
+	save()
+	_flush()
+	return true
+
+
 ## CHEST-01：把 [param uids] 放上秤盘；够重就开，放上去的留在里面
 func pay_scale(node: MapNode, uids: Array[int]) -> bool:
 	if run == null or run.is_over() or not ChestTemper.pay(run, node, uids):
 		return false
+	_flush()
+	return true
+
+
+## SEARCH-01：把枯井的桶提上来，桶里的落到脚下
+func well_raise() -> bool:
+	if run == null or screen != Screen.SPOT or run.is_over() or not run.events.well_raise(run.current_node()):
+		return false
+	save()
+	_go(Screen.MAP)
 	_flush()
 	return true
 
@@ -5025,7 +5045,7 @@ func start_battle() -> bool:
 func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
-	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON]:
+	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT]:
 		_go(Screen.MAP)     # MAP05-B / HIDDEN-04：不留着藏起来的那一屏，没点着、没推走的已经退回背包
 		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
@@ -5040,7 +5060,7 @@ func hide_overlay() -> bool:
 		if not _queue.is_empty() or run.events.pending_event() != null or not run.events.pending_battle.is_empty():
 			_flush()
 			return true
-	if screen == Screen.LOOT and _queue.any(func(e: Dictionary) -> bool: return int(e["screen"]) == Screen.CHEST and not _skippable(e)):
+	if screen == Screen.LOOT and _queue.any(func(e: Dictionary) -> bool: return int(e["screen"]) in [Screen.CHEST, Screen.SPOT] and not _skippable(e)):
 		# 404 补（作者 12-04）：精英战利品没拿完就收起，后面排着的精英宝箱照样接着弹（剩下的战利品留在这个点上，回来能再开）
 		_flush()
 		return true
@@ -5102,6 +5122,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.LOOT, "container": run.parcel_box}     # P06-4 r2：开过的遗失包裹，回来接着拿（4B 判 RESTORE 才给）
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
+	if PuzzleSpot.waiting(here):
+		return {"screen": Screen.SPOT, "node": here}     # SEARCH-01：没拿完的架子、枯井、兽窝，站着随时能再开
 	var altar := AltarModule.of(run)
 	if here != null and altar != null and altar.is_open():
 		return {"screen": Screen.ALTAR, "node": here}     # 093：神坛还开着（这一次没用过）
@@ -5831,6 +5853,8 @@ func _adopt(state: RunState) -> void:
 		_push({"screen": Screen.FORGE, "node": node}))     # 194：休息点的「铸炉」选项
 	ev.chest_shown.connect(func(node: MapNode):
 		_push({"screen": Screen.CHEST, "node": node}))     # 154：踩上没开锁的宝箱
+	ev.spot_shown.connect(func(node: MapNode, what: StringName):
+		_push({"screen": Screen.SPOT, "node": node, "what": what}))     # SEARCH-01
 	ev.event_pending.connect(func(node: MapNode, def: EventDef):
 		var entry := {"screen": Screen.EVENT, "node": node, "def": def}
 		# 084：战利品已经排在队尾时来的事件（「搜索点被余波摧毁」）说的是刚发生的事：先说，再看战利品（东西还在）。
@@ -6017,6 +6041,9 @@ func _skippable(entry: Dictionary) -> bool:
 			var chest_node: MapNode = entry.get("node", null)
 			# 404：精英宝箱排在战利品后面 —— 回放收起来就走开了的，到了别的点不再弹那个点的宝箱（回去还能开）
 			return not ChestPlacer.waiting(chest_node) or run.travel == null or run.travel.current_id != chest_node.id
+		Screen.SPOT:
+			var spot_node: MapNode = entry.get("node", null)
+			return run.travel == null or spot_node == null or run.travel.current_id != spot_node.id or not run.events.pending_battle.is_empty()
 		Screen.FORGE:
 			var forge_node: MapNode = entry.get("node", null)
 			return forge_node == null or not NodeEvents.hearth_open(forge_node)

@@ -1475,7 +1475,7 @@ func joint_why(service: StringName) -> String:
 	if ImprintSample.used(flow.meta):
 		return UiText.t("joint.spent_bench")
 	var g := preview_graph(c, scale_id)
-	return UiText.t("joint.no_use") if JointServices.hidden(service, g) else JointServices.why(service, g, flow.faith_defs.get(Pantheon.choice(flow.meta)), bool(Pantheon.access(flow.meta)["bless"]))
+	return UiText.t("joint.no_use") if JointServices.hidden(service, g, _spec_ctx(c)) else JointServices.why(service, g, flow.faith_defs.get(Pantheon.choice(flow.meta)), bool(Pantheon.access(flow.meta)["bless"]))
 
 
 func choose_joint(service: StringName) -> bool:
@@ -1504,7 +1504,7 @@ func _fill_joint(joints: bool) -> void:
 		tab.name = "Tab_joint" if second else "Tab_spec"
 		tab.set_pressed_no_signal(second == joint_page)
 		_joint_tabs.add_child(tab)
-	_joint_picker.show_choice(flow.meta.commissions, joint_now(), preview_graph(chapter(), scale_id), joint_why)
+	_joint_picker.show_choice(flow.meta.commissions, joint_now(), preview_graph(chapter(), scale_id), joint_why, _spec_ctx(chapter()))
 #endregion
 
 

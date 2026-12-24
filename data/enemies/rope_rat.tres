@@ -29,5 +29,8 @@ loadout = SubResource("Resource_b56sl")
 board = Vector2i(4, 3)
 species = &"beast"
 bagless = true
+loot_chance = {
+"tarred_rope": 0.5
+}
 signature_only = true
 trick = &"stamina_gnaw"
