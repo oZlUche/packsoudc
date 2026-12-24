@@ -76,6 +76,7 @@ const MODULES := {
 	&"joint": ["service", "tier", "used", "kept", "scouted", "want"],
 	&"guild": ["open", "baited", "released", "dress"],
 	&"stagger": &"trip",
+	&"knacks": ["levels"],     # TECH-NEW-01：几级是整趟的，用了几次按图算
 	&"lantern": &"map",
 	&"moving": &"map",
 	&"side_area": &"map",

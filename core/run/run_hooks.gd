@@ -50,6 +50,7 @@ const NAMES := {
 	&"fight_stake": "RunState：开打前告诉角色这一场打输要失去几点体力（478）",
 	&"fight_settled": "RunState：打完了，角色在战斗里欠下的现在付（478：燃命）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
+	&"fight_span": "KnackModule：等着的那一场开打了（true）、打完了（false）（TECH-NEW-01 活结）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"water_searches": "天候（WEATHER-02）：水退了时这个搜索点多搜或少搜几次",
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
@@ -266,6 +267,12 @@ func free_search(commit: bool = false) -> bool:
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0
 func load_level() -> int:
 	return int(_at(&"load_level").call()) if has(&"load_level") else 0
+
+
+## TECH-NEW-01：等着的那一场开打了、打完了
+func fight_span(on: bool) -> void:
+	if has(&"fight_span"):
+		_at(&"fight_span").call(on)
 
 
 ## ELITE-01：这一场照哪份敌人内容打。没人接 = 原样

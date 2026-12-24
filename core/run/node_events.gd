@@ -844,8 +844,10 @@ func start_pending_battle() -> bool:
 	var content: Dictionary = pending_battle.get("content", {})
 	var kind := String(pending_battle.get("kind", "node"))
 	var loss_cost := int(pending_battle.get("loss_cost", LOSS_DEFAULT))
+	hooks.fight_span(true)
 	pending_battle = {}
 	var won := _fight(node, type, content, null, loss_cost, kind == "node")
+	hooks.fight_span(false)
 	_after_battle(node, kind, won)
 	return true
 #endregion

@@ -135,6 +135,13 @@ func fight_started(run: RunState, me: CombatantSpec, type: StringName) -> void:
 		AstrologerChart.sequence_spend(run, "orion")
 	if role.libra:
 		AstrologerChart.sequence_spend(run, "libra")
+
+
+## 只有真正进入指引目标的核心战才有额外首攻
+func rehearse(run: RunState, me: CombatantSpec, type: StringName, _loss_cost: int) -> void:
+	var guide: Dictionary = run.map.layout_meta.get("star_guide", {})
+	if me.role is AstrologerBattle and not (type == &"core" and int(guide.get("target", -1)) == run.travel.current_id and not guide.get("opening_used", false)):
+		(me.role as AstrologerBattle).guide_strike = 0
 #endregion
 
 

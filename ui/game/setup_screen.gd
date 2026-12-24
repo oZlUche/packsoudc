@@ -3175,6 +3175,10 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			elif BagFoldBox.pages(inst, tune_levels()).is_empty():
 				ItemActions.disable(fold, UiText.t("fold.why_" + (BagFold.bag_why(inst) if BagFold.bag_why(inst) != "" else BagFold.X_BAG)))
 			out.append(fold)
+		if not _preset_uids.has(uid):
+			var bottom := FalseBottom.action(board, inst, TechService.level(flow.meta, FalseBottom.TECH), save)     # TECH-NEW-01
+			if bottom != null:
+				out.append(bottom)
 		var late := Stagger.action(board, inst, TechService.level(flow.meta, Stagger.TECH))     # STAGGER-01
 		if late != null:
 			out.append(late)

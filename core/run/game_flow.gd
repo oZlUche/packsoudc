@@ -3502,6 +3502,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[WaymarkModule.ID] = {"level": TechService.level(meta, WaymarkModule.TECH)}     # TECH-LAB-01
 	if TechService.level(meta, Stagger.TECH) > 0 and not tutorial_chapters().has(chapter):
 		inputs[StaggerModule.ID] = {"level": TechService.level(meta, Stagger.TECH)}     # STAGGER-01
+	if not tutorial_chapters().has(chapter) and not KnackModule.input_of(meta).is_empty():
+		inputs[KnackModule.ID] = KnackModule.input_of(meta)     # TECH-NEW-01
 	var guild := GuildPerks.input_of(meta)
 	if not guild.is_empty() and _long_trip(chapter):
 		inputs[GuildModule.ID] = guild     # GUILD-02

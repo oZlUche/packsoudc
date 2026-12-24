@@ -120,6 +120,13 @@ const GROUND_WAREHOUSE := {
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
 ## STAGGER-01：调过第一次的那几件，下沿写它第几秒动（uid → 字）
+## TECH-NEW-01【活结】：这一场先放地上的那件（没有 = −1）
+var aside_uid := -1:
+	set(v):
+		if v != aside_uid:
+			aside_uid = v
+			queue_redraw()
+
 var first_marks: Dictionary = {}:
 	set(v):
 		if v != first_marks:
@@ -863,7 +870,8 @@ func _draw() -> void:
 		var anchor := cell_origin_px(item.origin)
 		var dormant := show_adjacency and FaithState.is_inert(item.def, active_faith)     # 信仰重构 B：派生赐福版基础层还在，不压灰
 		# 2026-10-22（作者）：标了「不参战」的也压灰、写小字 —— 不然看不出这一场为什么没算它
-		var benched := item.is_benched()
+		var aside := item.uid == aside_uid
+		var benched := item.is_benched() or aside
 		dormant = dormant or Boots.idle(inventory, item)     # GLOVE-01：没穿上的靴子变淡
 		var muted := dim_filter.is_valid() and not bool(dim_filter.call(item))
 		if view_mode == VIEW_EROSION:
@@ -884,13 +892,13 @@ func _draw() -> void:
 			text_color = COLOR_TEXT.darkened(0.35)
 		# 201：有图就画图、不写名字（170：名字在悬浮窗）；休眠 / 不参战的压到 55 % 灰；不参战再写一行小字（作者 10-26：休眠只压灰，不写「休眠」）
 		var tint := FILTERED_ART if muted else (DORMANT_ART if (dormant or benched) else Color.WHITE)
-		var note := UiText.t("inv.staked") if item.is_staked() else ("" if FoldedGoods.held(item) else status_note(dormant, benched))
+		var note := UiText.t("inv.staked") if item.is_staked() else ("" if FoldedGoods.held(item) else (UiText.t("knack.aside_note") if aside else status_note(dormant, benched)))
 		var note_color := COLOR_TEXT
 		if view_mode == VIEW_EROSION and erosion_note(item) != "":
 			note = erosion_note(item)     # §6 侵蚀：最要紧的那条（快毁了的侵蚀红字）
 			tint = Color.WHITE
 			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
-		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
+		var erosion_plate := aside or (view_mode == VIEW_EROSION and erosion_note(item) != "")     # 【活结】「放地上」也垫一块牌
 		if GardenerSeeds.is_seed(item):     # GARDENER-02
 			ItemPainter.draw_item(self, cells, anchor, cell_px, body, edge)
 			ItemPainter.draw_seed(self, item, anchor, cell_px, tint)
@@ -997,6 +1005,7 @@ func _draw() -> void:
 	if foe_zone != &"" and inventory != null:
 		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
+	_draw_bottom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
 	_draw_bag_marks()
@@ -1056,6 +1065,13 @@ func _draw_straps() -> void:
 			var w := side * cell_px * 0.13
 			var h := dir * cell_px * 0.09
 			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
+
+
+## TECH-NEW-01：夹层那一行，一圈铜线脚
+func _draw_bottom() -> void:
+	var bag := FalseBottom.bag_on(inventory)
+	if bag != null:
+		_draw_rim(FalseBottom.cells_of(bag), Color("e8c67a"), cell_px * 0.16)
 
 
 func _draw_bag_marks() -> void:
