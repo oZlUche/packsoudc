@@ -49,9 +49,9 @@
         },
         {
           "type": "say",
-          "text": "翻过檐口时背包一歪，有东西滑了出去，落在你脚边的雪里。",
+          "text": "翻过檐口时背包一歪，有东西滑了出去，落在你脚边的雪里。旁边的冰壳里冻着一只旧钱袋，你敲开冰，把里面的钱收好。",
           "texts": {
-            "en": "As you haul yourself over, your pack tilts and something slides out, landing in the snow at your feet."
+            "en": "As you haul yourself over, your pack tilts and something slides out, landing in the snow at your feet. An old purse is frozen into the ice beside it. You crack it free and pocket the coins."
           }
         }
       ]
