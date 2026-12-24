@@ -42,7 +42,7 @@ var _seen := {}     # 上一次看到的能走到的东西
 var _past: Array[Dictionary] = []     # 走过的，弹窗关了回到原来那颗
 var _repeat := 0.0
 var _way := Vector2.ZERO     # 手柄推着的方向
-var _fresh := 0     # 刚进一屏的这几下里，东西还在陆续摆出来：玩家没动过就重新挑默认的那颗
+var _fresh := 0     # 刚进一屏的这几下里，东西还在一样样摆出来：玩家没动过就重新挑默认的那颗
 var _wish: WeakRef = null     # [method turn_to]
 var _new_in := 0     # 看详细之后几帧里新冒出来的窗，走进去
 
@@ -54,7 +54,19 @@ static func install(tree: SceneTree) -> void:
 	_now = KeyWalk.new()
 	_now.name = "KeyWalk"
 	_now.process_mode = Node.PROCESS_MODE_ALWAYS
-	tree.root.add_child.call_deferred(_now)
+	_join.call_deferred(tree)
+
+
+static func _join(tree: SceneTree) -> void:
+	if is_instance_valid(_now) and _now.get_parent() == null:
+		tree.root.add_child(_now)
+
+
+## 拆下来（测试：上一个套件开过整个游戏，别管到下一个套件的键）
+static func uninstall() -> void:
+	if is_instance_valid(_now):
+		_now.free()
+	_now = null
 
 
 ## 这一屏打开时先停在 [param c] 上；一屏标了几处，停在 [param rank] 最大的
@@ -118,7 +130,7 @@ func _exit_tree() -> void:
 		_set_on(false)
 
 
-## 弹出来的窗自己收键：每扇挂一只耳朵
+## 弹出来的窗自己收键：每扇挂一个听键的
 func _on_node_added(n: Node) -> void:
 	if n is Window and (n as Window).theme_type_variation != &"TooltipPanel" and n != get_tree().root:
 		var ear := Ear.new()
@@ -355,7 +367,7 @@ func _process(delta: float) -> void:
 			var focus := _focus()
 			if _on_board(focus):
 				(focus.get_node("Cursor") as BoardCursor).walk(Vector2i(_way))
-			elif target is Range and _way.y == 0.0:
+			elif is_instance_valid(target) and target is Range and _way.y == 0.0:
 				_nudge(target as Range, _way.x)
 			else:
 				step(_way)
