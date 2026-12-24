@@ -20,6 +20,7 @@ static func frame_repeat_last(t: TestCase, root: Window) -> void:
 	flow.meta.funds = 30
 	var ration := flow.items.get_def(&"ration")
 	var inst := ItemInstance.create(ration)
+	inst.uid = flow.meta.allocate_uid()
 	t.check(flow.meta.warehouse.try_add(inst), "仓库里一份口粮")
 	flow.meta.last_carry = [{"id": "ration", "origin": [0, 0], "rot": 0}, {"id": "no_such_item", "origin": [1, 0], "rot": 0}]
 	flow.meta.last_carry_funds = 50
