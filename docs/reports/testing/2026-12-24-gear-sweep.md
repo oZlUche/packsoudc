@@ -2,7 +2,7 @@
 
 2026-12-24 · fix-05 · 分支 `collab/sweep-01-r1` · 设计：[新装备强弱普查](../../plans/2026-12-24-gear-sweep.md)
 
-量了 12-20 以后加的 134 件（另有 33 件打起来不起作用，没量），对照 65 件老装备。动了 11 件：压 9 件，抬 2 件。抬的两件里，雷殿锤够了，回字盾还没到。
+量了 12-20 以后加的 134 件（另有 34 件打起来不起作用，没量），对照 65 件老装备。动了 11 件：压 9 件，抬 2 件。抬的两件里，雷殿锤够了，回字盾还没到。
 
 最要紧的一条在后面：**敌人随身带的 10 件武器没有动**，其中 7 件太强、3 件太弱，要先定怎么处理。
 
@@ -28,8 +28,8 @@ python3 tools/sim/gear_sweep.py --raw <同一个目录> --only thunder_maul,wax_
 | 装备 | 改了什么 | 为什么 |
 |---|---|---|
 | 树皮背心 `bark_vest` | 护甲 88 → 71 | 一套不落都比同档强，白捡一条回护甲。已经压满两成，还是比皮甲略好 |
-| 絮棉袄 `quilted_coat` | 护甲 98 → 80 | 回耐力是它的机关，不动；护甲不该也比皮甲厚 |
-| 送葬人的外套 `mourner_coat` | 护甲 165 → 155 | 重 4 就有锁子甲重 18 的护甲。一套丧服凑齐的好处没动，只压衣服本身 |
+| 絮棉袄 `quilted_coat` | 护甲 98 → 80 | 护甲和皮甲差不多，只重一半，还多回耐力。回耐力是它的机关，不动，压护甲 |
+| 送葬人的外套 `mourner_coat` | 护甲 165 → 155 | 重 4，护甲却比重 18 的锁子甲还厚。一套丧服凑齐的好处没动，只压衣服本身 |
 | 蜡烛头 `candle_stub` | 武器伤害 +20% → +17% | 随便往哪一塞就生效，十二套都划算 |
 | 火油罐 `fire_jar` | 灼烧 10 层 → 8 层 | 一格顶两格的止血敷料，能用上的十套全都强 |
 | 蟹钳剪 `pincer_shears` | 伤害 20 → 19 | 不折算也过了同档的线，第三下无视格挡不动 |
@@ -59,6 +59,8 @@ python3 tools/sim/gear_sweep.py --raw <同一个目录> --only thunder_maul,wax_
 
 - 树皮背心和火油罐压满了两成，还是偏强；回字盾加满了还是偏弱。这张卡一次最多改两成，没有再动。
 - 折算后仍有好几件十套以上比对照强。按「压到九套以内」的字面，只有絮棉袄做到了；别的占格少、又轻，再压两成也还在十套以上，我改成压到不折算时不超过同档。
+
+- 试阵台小题里两道用到了改过的东西，跟着改了题面里的生命：`hold_3` 自己 40 → 49，`odd_1` 木桩 238 → 206。二十道都重新验过。
 
 ## 没动，要定
 
@@ -122,6 +124,7 @@ python3 tools/sim/gear_sweep.py --raw <同一个目录> --only thunder_maul,wax_
 - 十二套里没有带伙伴的、带乐器的、全身一套的、吃负重的。靠这些的装备要另开构筑才量得准。
 - 只看单件换进去，没有看两件新装备互相配。
 - 搜到的快慢、价钱没有看。
+- 读数是分支上量的，之后又并过一次 main，没有重量。
 
 ## 改前的大表
 
@@ -570,4 +573,4 @@ python3 tools/sim/gear_sweep.py --raw <同一个目录> --only thunder_maul,wax_
 
 ## 打起来不起作用的，没量
 
-空白的册子 `blank_book`、毡靴 `felt_boots`、写满的册子 `full_book`、接穗剪 `graft_shears_2`、接穗剪 `graft_shears_3`、接穗剪 `graft_shears_4`、解不开的口袋 `heavy_sack`、猎饵 `hunting_bait`、隔热餐套 `insulated_sleeve_2`、隔热餐套 `insulated_sleeve_3`、隔热餐套 `insulated_sleeve_4`、钉靴 `nailed_boots`、抄经夹 `scripture_folder_2`、抄经夹 `scripture_folder_3`、抄经夹 `scripture_folder_4`、封蜡秤 `seal_scale_2`、封蜡秤 `seal_scale_3`、封蜡秤 `seal_scale_4`、信号烟 `signal_smoke`、活扣肩带 `slip_strap`、加厚肩带 `slip_strap_padded`、双扣肩带 `slip_strap_twin`、软底鞋 `soft_soles`、分光镜 `split_prism_2`、分光镜 `split_prism_3`、分光镜 `split_prism_4`、测距轮 `survey_wheel_2`、测距轮 `survey_wheel_3`、测距轮 `survey_wheel_4`、足印拓板 `track_plate_2`、足印拓板 `track_plate_3`、足印拓板 `track_plate_4`、贵宾通行证 `vip_pass`
+空白的册子 `blank_book`、毡靴 `felt_boots`、写满的册子 `full_book`、接穗剪 `graft_shears_2`、接穗剪 `graft_shears_3`、接穗剪 `graft_shears_4`、解不开的口袋 `heavy_sack`、猎饵 `hunting_bait`、隔热餐套 `insulated_sleeve_2`、隔热餐套 `insulated_sleeve_3`、隔热餐套 `insulated_sleeve_4`、钉靴 `nailed_boots`、抄经夹 `scripture_folder_2`、抄经夹 `scripture_folder_3`、抄经夹 `scripture_folder_4`、封蜡秤 `seal_scale_2`、封蜡秤 `seal_scale_3`、封蜡秤 `seal_scale_4`、信号烟 `signal_smoke`、活扣肩带 `slip_strap`、加厚肩带 `slip_strap_padded`、双扣肩带 `slip_strap_twin`、软底鞋 `soft_soles`、多出来的一小时 `spare_hour`、分光镜 `split_prism_2`、分光镜 `split_prism_3`、分光镜 `split_prism_4`、测距轮 `survey_wheel_2`、测距轮 `survey_wheel_3`、测距轮 `survey_wheel_4`、足印拓板 `track_plate_2`、足印拓板 `track_plate_3`、足印拓板 `track_plate_4`、贵宾通行证 `vip_pass`
