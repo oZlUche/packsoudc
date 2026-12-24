@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [MAP-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#map-even-01) | 七张主图的收获和危险对齐 | claude-3 | `claude/project-thread-3zv1xb` | 已交 PR #3411 |
+> | [MAP-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#map-even-01) | 七张主图的收获和危险对齐 | claude-3 | `claude/project-thread-3zv1xb` | 已入 main #3411 |
 > | [FOE-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#foe-even-01) | 同一张图的普通和精英敌人对齐 | claude-3 | `claude/project-thread-3zv1xb` | 已入 main #3381 |
 > | [AREA-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#area-even-01) | 小型区域和隐藏区给得差不多 | claude-4 | `collab/area-even-01-r1` | 已入 main #3353 |
 >

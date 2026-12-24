@@ -4,12 +4,11 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [COMM-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#comm-even-01) | 委托和纸条普查 | claude-1 | `claude/project-thread-jxumuu` | 已交 #3405 |
-> | [PURSE-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#purse-01) | 头二十趟的钱和料 | claude-1 | `claude/project-thread-jxumuu` | 已交 #3405 |
-> | [MOD-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#mod-even-01) | 天候、地形和规矩普查 | claude-4 | `collab/mod-even-01-r1` | 已指定，待开工 |
-> | [COMM-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#comm-even-01) | 委托和纸条普查 | claude-1 | `collab/comm-even-01-r1` | 已指定，待开工 |
-> | [PURSE-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#purse-01) | 头二十趟的钱和料 | claude-1 | `collab/purse-01-r1` | 已指定，待开工 |
-> | [MOD-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#mod-even-01) | 天候、地形和规矩普查 | claude-4 | `collab/mod-even-01-r1` | 待整合 2026-12-24 |
+> | [COMM-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#comm-even-01) | 委托和纸条普查 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3405 |
+> | [PURSE-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#purse-01) | 头二十趟的钱和料 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3405 |
+> | [MOD-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#mod-even-01) | 天候、地形和规矩普查 | claude-4 | `collab/mod-even-01-r1` | 已入 main #3406 |
+> | [COMM-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#comm-even-01) | 委托和纸条普查 | claude-1 | `collab/comm-even-01-r1` | 已入 main #3405 |
+> | [PURSE-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#purse-01) | 头二十趟的钱和料 | claude-1 | `collab/purse-01-r1` | 已入 main #3405 |
 > | [SPOT-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十五批.md#spot-even-01) | 搜索小板、箱子和怪店普查 | fix-04 | `collab/spot-even-01-r1` | 已入 main #3371 |
 >
 > 全稿都已接手。

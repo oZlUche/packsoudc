@@ -5,10 +5,9 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [START-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#start-01) | 十一名角色的开局普查 | fix-01 | `collab/start-01-r1` | 已入 main #3393 |
-> | [AILMENT-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#ailment-01) | 流血、中毒和元素几条路普查 | fix-04 | `collab/ailment-01-r1` | 已指定，待开工 |
+> | [AILMENT-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#ailment-01) | 流血、中毒和元素几条路普查 | fix-04 | `collab/ailment-01-r1` | 已入 main #3388 |
 > | [STAR-READ-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#star-read-01) | 星轨看得懂 | fix-01 | `collab/star-read-01-r1` | 已入 main #3399 |
 > | [START-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#start-01) | 十一名角色的开局普查 | fix-01 | `collab/start-01-r1` | 已指定，待开工 |
-> | [AILMENT-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#ailment-01) | 流血、中毒和元素几条路普查 | fix-04 | `collab/ailment-01-r1` | 已交付 #3388 |
 > | [STAR-READ-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#star-read-01) | 星轨看得懂 | fix-01 | `collab/star-read-01-r1` | 已指定，待开工 |
 > | [BAG-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#bag-even-01) | 背包普查 | fix-05 | `collab/bag-even-01-r1` | 已指定，待开工 |
 >
