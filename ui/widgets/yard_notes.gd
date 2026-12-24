@@ -11,4 +11,3 @@ func refresh() -> void:
 	UiTheme.clear_children(_list)
 	for id: String in _flow.meta.yard.seen:
 		_list.add_child(_line(UiText.t("yard.see_" + id), HORIZONTAL_ALIGNMENT_LEFT))
-		_list.add_child(HSeparator.new())

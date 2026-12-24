@@ -2124,7 +2124,7 @@ const TEXT := {
 	"yard.well": {"zh": "水井", "en": "Well"},
 	"yard.kennel": {"zh": "狗窝", "en": "Kennel"},
 	"yard.flag": {"zh": "旗杆", "en": "Flagpole"},
-	"yard.cart": {"zh": "没有轮子的车", "en": "Cart Without Wheels"},
+	"yard.cart": {"zh": "没有轮子的车", "en": "Wheelless Cart"},
 	"yard.tree": {"zh": "一棵树", "en": "A Tree"},
 	"yard.see_reader": {"zh": "晚上，有人坐在灯下的长凳上看书。", "en": "At night, someone sat on the bench under the lamp, reading."},
 	"yard.see_bird": {"zh": "一只鸟停在晾衣绳上，衣服掉了一件。", "en": "A bird landed on the clothesline. A shirt fell off."},
