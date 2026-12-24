@@ -1,0 +1,18 @@
+{
+  "id": "ferry_eel",
+  "display_name": "摆渡鳗",
+  "display_names": {
+    "en": "Ferryman's Eel"
+  },
+  "inputs": [
+    "eel_cut",
+    "sour_wheat"
+  ],
+  "output": "ferry_eel",
+  "adjacent": true,
+  "learned_at": "frozen_ford",
+  "note": "把鳗段拖到酸麦上。",
+  "notes": {
+    "en": "Drag Eel Cut onto Sour Wheat."
+  }
+}

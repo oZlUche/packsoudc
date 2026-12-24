@@ -1120,7 +1120,10 @@ func check_achievements() -> Array[AchievementDef]:
 			ach.defs = achievement_defs.filter(func(d: AchievementDef) -> bool: return d != null and not Mod09Keys.CODEX_KINDS.has(d.kind))     # 图鉴关：要图鉴事实的成就暂停
 		got = ach.check()
 		ach.defs = achievement_defs
-	if not backfill_difficulty_unlocks().is_empty() and got.is_empty():
+	var dishes := DishRoad.learn(meta, recipes)     # DISH-01：撤离过的图各教一道菜，老存档在这里补上
+	for r in dishes:
+		_notes.append(UiText.t("dish.learned") % Names.of(r))
+	if (not backfill_difficulty_unlocks().is_empty() or not dishes.is_empty()) and got.is_empty():
 		save_meta()
 	if not got.is_empty():
 		_notes.append_array(achievements.notes)
@@ -2881,6 +2884,7 @@ func encyclopedia() -> Encyclopedia:
 		_encyclopedia_lang = UiText.lang
 		_encyclopedia_faith = faith
 	_encyclopedia.lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.codex_lit(id)
+	_encyclopedia.learned = knows_recipe     # DISH-01
 	_encyclopedia.reaction_lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.reaction_seen(id)     # 175
 	return _encyclopedia
 

@@ -685,6 +685,16 @@ func eat(inst: ItemInstance) -> bool:
 ## 458：吃下一件食物，提示加了什么、持续几步
 func eat_food(inst: ItemInstance) -> bool:
 	var fm := FoodModule.of(_run)
+	var old := fm.dish() if fm != null and FoodModule.can_eat(_run, inst) else {}
+	if old.is_empty():
+		return _eat_now(inst)
+	NoticeModal.open(self, UiText.t("dish.swap_title"), UiText.t("dish.swap_body") % [Names.of(fm.def_of(old)), int(old["left"])], [     # DISH-01：换掉之前问一声
+		[UiText.t("dish.swap_no"), Callable()], [UiText.t("dish.swap_yes"), _eat_now.bind(inst), true]])
+	return false
+
+
+func _eat_now(inst: ItemInstance) -> bool:
+	var fm := FoodModule.of(_run)
 	var food_name := Names.of(inst.def)
 	var got := fm.eat(inst) if fm != null else {}
 	if got.is_empty():
