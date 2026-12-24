@@ -1574,7 +1574,7 @@ const TEXT := {
 	"tip.haul_rack": {"zh": "%s时：中列 %d 件材料各减重 %d", "en": "When %s: %d material in the middle column weighs %d less"},
 	"tip.haul_strap": {"zh": "同包贴着它的 %d 件材料各减重 %d", "en": "%d material touching it in the same bag weighs %d less"},
 	"tip.haul_return": {"zh": "走回实际走过的路时，包里的东西按一半重量算", "en": "On roads you have already walked, items inside count half weight"},
-	"tip.haul_backs": {"zh": "里面放着东西时，每张图头 %d 步回头路不花行动点", "en": "With something inside, your first %d steps back on each map cost no action"},
+	"tip.haul_backs": {"zh": "里面放着东西时，每张图头 %d 步回头路不走行动钟", "en": "With something inside, your first %d steps back on each map cost no Countdown"},
 	"tip.haul_backs_left": {"zh": "这张图还能免 %d 步", "en": "%d free steps left on this map"},
 	"hud.backs_left": {"zh": "还能免 %d 步回头路", "en": "%d free steps back"},
 	"tip.haul_escort": {"zh": "整件在里面的东西不参战，也没有相邻和被动效果", "en": "Items fully inside sit out battles and give no adjacency or passive effects"},
