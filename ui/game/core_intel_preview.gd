@@ -17,6 +17,7 @@ static func describe(run: RunState, node: MapNode) -> String:
 	if spec.snares:     # MAP06-D：同上
 		var snared := BranchSnare.target_of(run.battle_board(), run.compile_player(true))
 		spec.snare_aim = Names.of_item(run.board.get_item(snared)) if snared > 0 else ""
+	run.hooks.prepare_foe(spec)     # MAP07-D：司锚人砸哪一列、哪几把会泡水，按此刻的背包现算
 	var lines: Array[String] = []
 	const Signs := preload("res://ui/game/core_signs.gd")
 	var stage := Signs.stage(run, node)
@@ -30,7 +31,7 @@ static func describe(run: RunState, node: MapNode) -> String:
 	var pendulum := pendulum_rule(spec)
 	if pendulum != "":
 		lines.append(pendulum)
-	for ridge: String in [ThunderFall.intel(spec), FeatherSnatch.intel(spec), BranchSnare.intel(spec), HiveSwarm.intel(spec)]:
+	for ridge: String in [ThunderFall.intel(spec), FeatherSnatch.intel(spec), BranchSnare.intel(spec), HiveSwarm.intel(spec), FoeTrick.intel(spec)]:
 		if ridge != "":
 			lines.append(ridge)
 	if run.chapter.id == &"free_mode" and node.content.get("enemy") == "grand_magus":

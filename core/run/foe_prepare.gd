@@ -24,6 +24,24 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			foe.trick_names.clear()
 			for uid in foe.trick_uids:
 				foe.trick_names.append(Names.of_item(run.battle_board().get_item(uid)))
+		&"anchor_drop":     # MAP07-D：船歪了以后，占格最多的那一列
+			var hull := HullModule.of(run)
+			var board := run.battle_board()
+			foe.trick_value = AnchorDrop.column_of(board, hull.low() if hull != null else BoardSlide.FLAT)
+			foe.trick_uids = AnchorDrop.weapons_on(board, run.compile_player(true), foe.trick_value)
+			foe.trick_names.clear()
+			for uid in foe.trick_uids:
+				foe.trick_names.append(Names.of_item(board.get_item(uid)))
+		&"tide_rise":
+			var wet := TideRise.reach(run.battle_board(), run.compile_player(true))
+			var order: Array = wet.keys()
+			order.sort_custom(func(a: int, b: int) -> bool: return wet[a] < wet[b] or (wet[a] == wet[b] and a < b))
+			foe.trick_uids.assign(order)
+			foe.trick_rows.clear()
+			foe.trick_names.clear()
+			for uid: int in order:
+				foe.trick_rows.append(int(wet[uid]))
+				foe.trick_names.append(Names.of_item(run.battle_board().get_item(uid)))
 
 
 const SNATCHED := &"snatched"

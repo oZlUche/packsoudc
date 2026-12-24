@@ -31,7 +31,13 @@
       ]
     },
     {
-      "enemy": "cave_bear",
+      "enemy": "anchor_warden",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "tide_lady",
       "node_types": [
         "core"
       ]

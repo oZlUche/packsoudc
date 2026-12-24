@@ -167,6 +167,17 @@ var snare_uid := -1:
 			snare_uid = v
 			queue_redraw()
 const SNARE_COLOR := Color("7fae4a")
+## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
+var foe_zone: StringName = &"":
+	set(v):
+		if foe_zone != v:
+			foe_zone = v
+			queue_redraw()
+var foe_low := BoardSlide.FLAT:
+	set(v):
+		if foe_low != v:
+			foe_low = v
+			queue_redraw()
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
 	set(v):
@@ -955,6 +966,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if foe_zone != &"" and inventory != null:
+		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402

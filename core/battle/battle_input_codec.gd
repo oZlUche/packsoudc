@@ -62,6 +62,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["trick"] = String(spec.trick)
 		out["trick_value"] = spec.trick_value
 		out["trick_uids"] = spec.trick_uids.duplicate()
+		if not spec.trick_rows.is_empty():
+			out["trick_rows"] = spec.trick_rows.duplicate()     # MAP07-D
 	if spec.snatcher:     # RIDGE-BOSS-02
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
@@ -133,6 +135,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.trick_value = int(d.get("trick_value", 0))
 	for u in d.get("trick_uids", []):
 		spec.trick_uids.append(int(u))
+	for u in d.get("trick_rows", []):
+		spec.trick_rows.append(int(u))
 	spec.snatcher = bool(d.get("snatcher", false))
 	spec.snatch_plan = (d.get("snatch_plan", {}) as Dictionary).duplicate(true)
 	spec.beat = bool(d.get("beat", false))

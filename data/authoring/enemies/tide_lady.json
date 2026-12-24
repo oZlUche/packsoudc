@@ -1,0 +1,33 @@
+{
+  "id": "tide_lady",
+  "display_name": "涨潮夫人",
+  "display_names": {
+    "en": "Lady of the Tide"
+  },
+  "strength": 3,
+  "schools": [
+    "crystal"
+  ],
+  "base_stats": {
+    "max_hp": 241.67,
+    "block": 0.571
+  },
+  "signature": [
+    "tide_whip"
+  ],
+  "item_tags": [
+    "magic"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "bagless": true,
+  "signature_only": true,
+  "trick": "tide_rise"
+}
