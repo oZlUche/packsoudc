@@ -36,7 +36,7 @@ const LABELS := {
 	"absolute_min": "至少点数", "absolute_max": "至多点数", "negate": "取反", "percent_of": "按生命比例", "percent_of_target": "比例按谁的生命",
 	"per_target_stack": "乘目标身上的层数", "stack_bonus_of": "按对手身上这个状态的层数加伤", "stack_bonus": "每层加几点", "stack_bonus_max": "最多算几层", "last": "排在己方别的开战规则后面", "percent_of_damage": "按这一下伤害的百分比", "all_debuffs": "清光全部减益", "all_buffs": "清光全部增益",     # 132
 	"axis": "标准轴", "axes": "每层带的标准轴", "BuffAxis.stacks": "每层带几层",     # 152
-	"element": "元素印", "heal_cut": "截走治疗（%）", "heal_echo": "恢复时叠的状态", "heal_echo_per_point": "每点叠几层",     # 175
+	"element": "元素印", "heal_cut": "截走治疗（%）", "heal_boost": "有效治疗多几成（%）", "any_debuff": "任意一种减益", "heal_echo": "恢复时叠的状态", "heal_echo_per_point": "每点叠几层",     # 175
 	"heal_cut_tags": "只截这些标签道具的治疗", "regen_cut": "每秒回复少几成（%）", "regen_cut_below": "低于上限百分之几才生效",     # 255
 	"seconds_per_stack": "每层持续几秒（按层计时）", "decay_halve_on": "层数减半的时机", "per_stack_percent": "每层百分之几", "damage_taken_by_type": "受到某类伤害每层加成（%）",
 	"pure": "真实伤害", "overflow_to": "满了溢出到", "guard": "保底层数",     # 175 补充四
@@ -136,6 +136,7 @@ const TYPE_LABELS := {
 	"time_left": "倒计时够花", "mend_place": "交材料修东西", "fell_pick": "看过上回倒下的地方", "pick": "选了哪一项",
 	"take_side": "两方争一件事，帮一边（一辈子一次）", "against": "另一方是谁", "gain": "帮的声望加几", "lose": "另一方声望减几",     # DISPUTE-01
 	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
+	"give_pick_item": "几件里挑的一件", "slot": "第几件（0 起）", "even_kept": "锁着的也交", "any_of": "任意一样就行", "needs_flag": "立过这面旗标才列出",     # CHAIN-02
 	"character_is": "角色是谁", "character": "角色", "win_money": "碰运气赢钱",     # EVENT-ROLE-01
 	"change_reputation": "一方的声望加减（一局各一次）", "event_factions": "这一方到了营地才有的事件",     # EVENT-MORE-02
 	"stat_mod": "属性修饰（信仰级）", "enchant_weapons": "武器火焰附魔", "food_armor": "按食物给护甲", "food_double": "食物效果翻倍",

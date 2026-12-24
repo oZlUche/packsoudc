@@ -12,6 +12,8 @@ const FLASH := Color(1.0, 0.95, 0.7, 0.4)
 const FLASH_SEC := 0.15
 const LINK_SEC := 0.6
 const LINK_W := 4.0
+## FORD-BOSS-03：掉到冰下的那几件
+const FALLEN := Color(0.05, 0.1, 0.16, 0.8)
 
 var view: InventoryView = null
 ## uid → [这一轮开始（秒）, 就绪（秒）, 周期]
@@ -26,6 +28,8 @@ var _flash_sec: Dictionary = {}
 var flashes: int = 0
 ## 175：轮读的法杖 uid → 下一下读第几颗（1 起），格子左上角标罗马数字（第一下出手之前不标）
 var steps: Dictionary = {}
+## uid → 几秒掉的（回放时刻）
+var fallen: Dictionary = {}
 ## MAP07-D：背包最下面被淹了几行（[TideRise]）
 var water: int = 0:
 	set(v):
@@ -52,6 +56,7 @@ func reset(initial: Dictionary) -> void:
 	cycles.clear()
 	_flash.clear()
 	steps.clear()
+	fallen.clear()
 	water = 0
 	lamp = Rect2i()
 	for uid in initial:
@@ -79,6 +84,16 @@ func shorten_cycle(uid: int, previous_ready: float, ready_at: float) -> void:
 	var start := float(current[0])
 	cycles[uid] = [start, ready_at, ready_at - start]
 	queue_redraw()
+
+
+## FORD-BOSS-03：这件从 [param at] 起掉到冰下，整件盖暗，不再画冷却
+func fall(uid: int, at: float) -> void:
+	fallen[uid] = at
+	queue_redraw()
+
+
+func is_fallen(uid: int) -> bool:
+	return fallen.has(uid) and now >= float(fallen[uid])
 
 
 ## 落雷：正在走的那条冷却往后推 [param by] 秒
@@ -150,9 +165,14 @@ func _draw() -> void:
 		if lit != null:
 			for c in lit.cells():
 				draw_rect(Rect2(Vector2(lit.origin + c) * cell, Vector2(cell, cell)), FLASH)
+	for uid: int in fallen:
+		var gone := view.inventory.get_item(uid)
+		if gone != null and is_fallen(uid):
+			for c in gone.cells():
+				draw_rect(Rect2(Vector2(gone.origin + c) * cell, Vector2(cell, cell)), FALLEN)
 	for uid in cycles:
 		var p := progress_of(uid)
-		if p >= 1.0:
+		if p >= 1.0 or is_fallen(int(uid)):
 			continue
 		var item := view.inventory.get_item(int(uid))
 		if item == null:

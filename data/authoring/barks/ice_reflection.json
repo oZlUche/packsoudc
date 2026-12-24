@@ -1,0 +1,54 @@
+{
+  "id": "ice_reflection",
+  "lines": [
+    {
+      "key": "open",
+      "text": "……你也停下了。",
+      "texts": {
+        "en": "...You stopped too."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "冰上也有一下。",
+      "texts": {
+        "en": "The ice took one too."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "你那边冷吗。",
+      "texts": {
+        "en": "Is it cold on your side?"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "别凿了，会漏的。",
+      "texts": {
+        "en": "Stop chipping. It will leak."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "慢一点，我跟不上。",
+      "texts": {
+        "en": "Slower. I can't keep up."
+      }
+    },
+    {
+      "key": "win",
+      "text": "现在换我在上面。",
+      "texts": {
+        "en": "Now I'm the one above."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "灯……先灭的是我这盏。",
+      "texts": {
+        "en": "The lamp... mine went out first."
+      }
+    }
+  ]
+}

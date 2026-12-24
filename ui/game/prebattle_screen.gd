@@ -856,7 +856,7 @@ func _refresh() -> void:
 		spec.snare_aim = Names.of_item(flow.run.board.get_item(snared))
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
-		if spec.mimic:     # ELITE-01：玩家一换位，它手里那把跟着换
+		if spec.mimic or spec.trick == IceTwin.TRICK:     # ELITE-01：玩家一换位，它手里那把跟着换；FORD-BOSS-03：整块棋盘跟着翻
 			_enemy_view.set_inventory(flow.run.events.pending_battle_board())
 	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	if _colossus_note.text == "":

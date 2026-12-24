@@ -450,6 +450,8 @@ static func buff_effect_lines(def: BuffDef, stacks: int = 1) -> Array[String]:
 		heal.append(UiText.t("gloss.heal_cut_tags") % [UiText.t("gloss.tag_or").join(tag_names), def.heal_cut])
 	elif def.heal_cut > 0:
 		heal.append(UiText.t("gloss.heal_half") if def.heal_cut == 50 else UiText.t("gloss.heal_zero") if def.heal_cut >= 100 else UiText.t("gloss.heal_cut") % def.heal_cut)
+	if def.heal_boost > 0:     # BREW-01
+		heal.append(UiText.t("gloss.heal_boost") % def.heal_boost)
 	for k in def.regen_cut.keys():     # 255
 		var res := resource_name(StringName(String(k)))
 		var cut := int(def.regen_cut[k])

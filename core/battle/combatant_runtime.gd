@@ -97,6 +97,8 @@ var clock_vent: ClockVent = null
 var thunder: ThunderFall = null
 ## 被停住的道具：uid → 停到几时（[ItemHold]）
 var held: Dictionary = {}
+## FORD-BOSS-03：掉下去、这一场再也不动的几件（uid → true，[IceFall]）；它们挂在邻居身上的规则也停
+var fallen: Dictionary = {}
 ## HUNTER-02：自带的一手本事（没有 = null）
 var trick: FoeTrick = null
 ## MAP07-D：急速被压低的道具：uid → 百分之几（[TideRise] 泡在水里的武器）
@@ -147,6 +149,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.resources = ResourcePool.new()
 	rt.amps = spec.amps.duplicate()
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
+	rt.amps.append_array(Outfits.amps(spec.breakers))     # SET-01
 	rt.first_cost_pct = spec.first_cost_pct
 	rt.breakers = spec.breakers.duplicate(true)
 	rt.shuttle = spec.shuttle.duplicate()
@@ -851,6 +854,11 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		amount = role.healing(self, amount)
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
 	var more := role.heal_more(self) if actual > 0 and role != null else 0     # 478
+	if actual > 0:     # BREW-01
+		var boost := 0
+		for b in buffs:
+			boost = maxi(boost, b.def.heal_boost)
+		more += StatMath.mul(actual, StatMath.from_percent(boost))
 	if more > 0:
 		actual += resources.change(BattleStats.RES_HP, more, reason)
 	if ctx != null and actual > 0 and role != null:

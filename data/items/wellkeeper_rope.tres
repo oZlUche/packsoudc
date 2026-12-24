@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_vj18a"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_0idyi"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_oalw6"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ap6o8"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_lke30"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_iopaj"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_x8c1i"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_wgkrx"]
+
+[sub_resource type="Resource" id="Resource_ksb2f"]
+script = ExtResource("7_x8c1i")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[sub_resource type="Resource" id="Resource_ot7v4"]
+script = ExtResource("2_0idyi")
+stat = &"stamina_cost"
+mode = 1
+amount = -6.0
+
+[sub_resource type="Resource" id="Resource_yrrh2"]
+script = ExtResource("8_wgkrx")
+mods = Array[ExtResource("2_0idyi")]([SubResource("Resource_ot7v4")])
+
+[resource]
+script = ExtResource("6_iopaj")
+id = &"wellkeeper_rope"
+display_name = "守井人的绳"
+display_names = {
+"en": "Wellkeeper's Rope"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ksb2f")
+rarity = 2
+weight = 2
+tags = Array[StringName]([&"trinket"])
+material = "cloth"
+weapon_auras = Array[ExtResource("8_wgkrx")]([SubResource("Resource_yrrh2")])

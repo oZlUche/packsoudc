@@ -879,6 +879,9 @@ func _apply(e: BattleEvent) -> void:
 					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
+						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来
+							_overlays[e.side].fall(int(uid), StatMath.to_float(e.time))
+							continue
 						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
 						if not _suppress_popups:
 							_overlays[e.side].flash(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
