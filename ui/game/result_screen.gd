@@ -933,6 +933,10 @@ func _add_safe(page: Control) -> void:
 func _add_proceed(outer: VBoxContainer) -> void:
 	_continue = _continue_button(proceed, STORE_CONTINUE_ART)     # 228：琥珀木牌
 	KeyWalk.home(_continue)
+	if _wh != null:
+		_wh.store_key().pressed.connect(func() -> void:
+			if _wh.store_key().disabled:
+				KeyWalk.turn_to(_continue))     # 都收好了：下一下是继续
 	var row: HBoxContainer = _wh.button_row() if _wh != null else null
 	if row == null:
 		outer.add_child(_continue)

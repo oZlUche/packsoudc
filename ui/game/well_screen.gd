@@ -76,6 +76,7 @@ func _build_keys(col: Container) -> Container:
 	var last := "\n" + UiText.t("well.last_tip") % _mod.rule.keep_cells if CountdownModule.of(flow.run).left() <= 1 else ""
 	if _mod.depth() > 0:
 		_all = _key(keys, "TakeAll", "loot.take_all", take_all, UiText.t("well.take_all_tip"))
+		KeyWalk.home(_all, 3)     # 往下走剩的就没了：先停在拿东西上，拿空了才轮到往下
 		_key(keys, "Up", "well.up", up, UiText.t("well.up_tip"))
 		_ring = _key(keys, "Ring", UiText.t("well.ring") % _mod.rings_left(), ring, UiText.t("well.ring_tip") % [_mod.rule.ring_time, _mod.rings_left()])
 		_key(keys, "Wait", "well.wait", wait, UiText.t("well.wait_tip") + last)
@@ -246,6 +247,8 @@ func take_all() -> bool:
 	if _mod.take_all() == 0:
 		say(UiText.t("well.no_room") % Names.of_item(_mod.ground.items()[0]))
 		return false
+	if _mod.ground.item_count() == 0:
+		KeyWalk.turn_to(find_child("Down", true, false) as Control)
 	return true
 
 

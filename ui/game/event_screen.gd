@@ -103,6 +103,9 @@ func _open_options() -> void:
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
 		sort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(sort)
+		if not _option_btns.is_empty() and (_option_btns[0] as Button).disabled:
+			var open_ones := _option_btns.filter(func(b: Button) -> bool: return not b.disabled)
+			KeyWalk.turn_to(sort if open_ones.is_empty() or _def.options[0].hint_when_hidden != "" else open_ones[0])     # 头一条灰着：别停在它上面
 		if EscapeBag.offered(flow.run) and flow.run.events.pending_event() == _def:     # ESCAPE-BAG-01：猎手撞上来、被缠上时
 			var toss := InkOption.make(EscapeBag.tx("key"), open_escape_bag)
 			toss.name = "EscapeBagKey"

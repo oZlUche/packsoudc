@@ -175,6 +175,7 @@ func _fill(side_key: String, a: ItemDef, b: ItemDef, out: ItemDef, known: bool, 
 	cancel_key = _key(UiText.t("fuse.cancel"), Color(0, 0, 0, 0), BROWN, BROWN)
 	cancel_key.pressed.connect(close)
 	keys.add_child(cancel_key)
+	KeyWalk.home(go_key if go_key != null and loss == "" else cancel_key)     # 会丢东西的先停在取消上
 	col.add_child(keys)
 
 

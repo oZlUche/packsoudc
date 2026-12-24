@@ -7,7 +7,7 @@ extends RefCounted
 ## KEYS-01：手柄上的键
 const PAD := {InputKeys.CONFIRM: "A", InputKeys.CANCEL: "B", InputKeys.ROTATE_CCW: "LB", InputKeys.ROTATE_CW: "RB", InputKeys.DETAIL: "View"}
 ## 写在字尾括号里的键盘键 → 手柄键；空 = 手柄上没有这颗，整个括号不写
-const PAD_MARKS := {"（Esc）": "（B）", " (Esc)": " (B)", "（Enter）": "（A）", " (Enter)": " (A)", "（B）": "", " (B)": ""}
+const PAD_MARKS := {"（Esc）": "（B）", " (Esc)": " (B)", "（Enter）": "（A）", " (Enter)": " (A)", "（B）": "", " (B)": "", "（按 B 打开背包）": "", " (press B to open your pack)": ""}
 const _KEPT := &"key_marks"
 const _RX := "\\[key=([a-z_]+)\\]"
 

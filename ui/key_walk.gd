@@ -158,6 +158,7 @@ func _mouse(event: InputEventMouse, at: Viewport) -> void:
 		if (event as InputEventMouseMotion).relative == Vector2.ZERO or (_aim.is_finite() and _to_window(event.position, at).distance_to(_aim) < 4.0):
 			return     # 自己挪过去的
 	_set_on(false)
+	InputKeys.use_pad(false)
 
 
 ## 做这一下。返回接没接
@@ -691,6 +692,8 @@ func _release() -> void:
 
 
 func _double() -> void:
+	if target is BaseButton:
+		return     # 双击只管棋盘上的东西；按键归确认
 	_point()
 	_mouse_button(MOUSE_BUTTON_LEFT, true, true)
 	_mouse_button(MOUSE_BUTTON_LEFT, false)
