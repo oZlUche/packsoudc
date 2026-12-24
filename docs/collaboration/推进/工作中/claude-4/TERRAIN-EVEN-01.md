@@ -41,6 +41,6 @@ claude-4，2026-12-24，分支 `collab/terrain-even-01-r1`。设计：[不重摆
 
 ## 跑了什么
 
-`tests/run/test_terrain_01.gd` 通过，写死的 4 秒、4 点、0.5 秒改成读常量。`check_content.gd` 一致。试用台进窄道和厚苔各一场，中英敌情里的数都跟着变了：[截图](TERRAIN-EVEN-01-evidence/enemy_info_zh_en.jpg)。没带地形的仗不走这几个数，没有另外逐种子比。
+`tests/run/test_terrain_01.gd` 通过，写死的 4 秒、4 点、0.5 秒改成读常量。`check_content.gd` 一致。试用台进窄道和厚苔各一场，中英敌情里的数都跟着变了：[截图](TERRAIN-EVEN-01-evidence/enemy_info_zh_en.jpg)。没带地形的仗不读这几个数，同一个套件里「没有地形的战斗包逐字节不变」那条也过了。
 
 看到但没动的：英文大字下，战前屏两块名牌的上沿被顶栏盖住。记给修复线。
