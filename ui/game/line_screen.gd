@@ -67,6 +67,10 @@ func over() -> bool:
 	return LineTable.uses_left(_table.node) <= 0
 
 
+func first_things() -> Array:
+	return [] if over() else [[CodexMet.LINE, FirstMetNote.rect_of.bind(line)]]
+
+
 func _add_notes(left: Container) -> void:
 	line = LineView.new()
 	line.name = "Line"

@@ -36,6 +36,9 @@
     {"id": "front_stall", "target": "notes", "text": "先看下次谁来，再照他想要的摆。", "texts": {"en": "See who comes next, then lay out what they want."}},
     {"id": "home_tidy", "target": "home_go", "text": "一次全收好，离开前还能退回。", "texts": {"en": "Sort it all at once. You can undo until you leave."}},
     {"id": "layout_book", "target": "book_key", "text": "摆顺手了就记一页，下回照着摆。", "texts": {"en": "Record this layout for next time."}},
+    {"id": "moving_line", "target": "line", "text": "先把路铺到右边，再放东西进去拉杆。", "texts": {"en": "Lay a path to the right side, then feed an item and pull the lever."}},
+    {"id": "paper_charms", "target": "item", "text": "摆在哪件东西正上方，开战就贴给哪件。", "texts": {"en": "Place it right above an item to stick to it when battle starts."}},
+    {"id": "road_signs", "target": "sign_key", "text": "立块牌子，下次来这张图还看得到。", "texts": {"en": "Plant a sign. It will still be here next time."}},
     {"id": "loose_ends", "target": "loose", "text": "点一行，就去管它的地方。", "texts": {"en": "Click a line to go where it's settled."}}
   ]
 }

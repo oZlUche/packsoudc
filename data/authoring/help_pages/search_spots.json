@@ -12,7 +12,8 @@
   },
   "related": [
     "search_point",
-    "odd_chests"
+    "odd_chests",
+    "moving_line"
   ],
   "where": "主图里的搜索点，有一部分会换成这三种。",
   "wheres": {

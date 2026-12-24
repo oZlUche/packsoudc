@@ -1096,6 +1096,8 @@ func first_things() -> Array:
 		out.append([CodexMet.NIGHT, _hud_host.rect_of.bind(&"bag_end")])
 	if _run.weather != &"":
 		out.append([CodexMet.WEATHER, _hud_host.rect_of.bind(&"legend")])
+	if _sign_key != null and _sign_key.visible and RoadSigns.why_put(_run) == "":
+		out.append([CodexMet.SIGN, FirstMetNote.rect_of.bind(_sign_key)])
 	return out
 
 
