@@ -1,5 +1,6 @@
 ## PURSE-01：科技「筋骨」每级多赢几场 —— 同一段木桩打同一串普通敌人，只把自己的生命乘上 1 / 1.1 / 1.2 / 1.3；
-## 后两个数是「扛重」替你省掉的：吃力（耐力回复 −10%）、超重（−25%）时的胜率
+## 最后几个数是「扛重」替你省掉的：吃力（耐力回复 −10%）、超重（−25%）时的胜率，
+## 再加「背得轻」给的耐力回复 +5% / +10% / +15% / +20%（TRAVEL-LIGHT-01）
 ##   godot --headless --path . --script res://tools/sim/purse_hp.gd -- <每个木桩几场> <第几行，0～3>
 extends SceneTree
 
@@ -35,7 +36,7 @@ func _main() -> void:
 			specs[i].max_hp = roundi(float(own[i]) * m)
 		var cell := BalanceMatrix.cell(specs, pool, enemies, items, node, row[1], int(args[0]) * specs.size(), 1)
 		out.append("%.1f%%" % (float(cell["rate"]) * 100.0))
-	for cut: float in [0.1, 0.25]:
+	for cut: float in [0.1, 0.25, -0.05, -0.1, -0.15, -0.2]:
 		var slow: Array[CombatantSpec] = []
 		for key in dummies:
 			if int((dummies[key].get("steps", [0, 0]) as Array)[0]) == int(row[0]):

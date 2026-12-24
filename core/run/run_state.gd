@@ -1559,6 +1559,11 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 		var enc := encumbrance.combat_mods(encumbrance_level(), baseline)
 		if scale_on:     # UNIQUE-01【逆秤】
 			enc["baseline"] = RuleBreakers.keep_regen(enc["baseline"])
+		if light_regen() > 0:     # TRAVEL-LIGHT-01：没过负重线
+			var light := StatModifier.new()
+			light.stat = BattleStats.REGEN_STAMINA
+			light.amount = baseline.value_of(light.stat, BattleStats.default_value(light.stat)) * light_regen() / 100.0
+			(enc["baseline"] as Array[StatModifier]).append(light)
 		input.mods.append_array(enc["items"])
 		input.baseline_mods.append_array(enc["baseline"])
 	# 105：按件随机挑选的种子。一局之内只随步数变，所以拖动预估挑的和真打挑的是同一批
@@ -1792,6 +1797,11 @@ func encumbrance_level() -> int:
 	if encumbrance == null:
 		return 0
 	return encumbrance.level_of(carry_weight(), carry_capacity())
+
+
+## TRAVEL-LIGHT-01：没过负重线时耐力回复多百分之几；过了线、这一章不算负重、没学扛重 = 0
+func light_regen() -> int:
+	return buff_context().light_regen if encumbrance != null and carry_capacity() > 0 and encumbrance_level() == 0 else 0
 
 
 ## 「负重 23 / 28　吃力」；这一章不算负重返回空
