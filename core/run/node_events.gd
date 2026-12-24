@@ -385,7 +385,7 @@ func _event_for(node: MapNode, type: StringName) -> EventDef:
 ## 把一个事件挂起等玩家选、发 [signal event_pending]。[member pending] 的形状只在这里定：{"node", "event", "type"} + [param extra]
 ## （搜索循环的 `search_stage` / `search_encounter` / `encounter`、猎手的 `hunter`，跟着存档走）。持有方（开场事件、猎手）也走这里
 func set_pending(node: MapNode, def: EventDef, type: StringName, extra: Dictionary = {}) -> void:
-	def = resource_variant(node, def)     # 456
+	def = LookTwo.variant(self, node, resource_variant(node, def))     # 456 / TECH-TREE-02
 	pending = {"node": node.id, "event": String(def.id), "type": String(type)}
 	pending.merge(extra)
 	EventRewards.freeze_all(_event_ctx(node), def)     # 事件方案 2026-11-11：池奖励这时就抽好、冻结，预览和结算读同一份
@@ -401,6 +401,8 @@ func def_by_id(id: StringName) -> EventDef:
 	var def: EventDef = event_defs.get(id, null)
 	if def == null and not extra_defs.has(id) and String(id).contains(RESOURCE_SUFFIX):
 		_resource_def(id)     # 456：资源点拆过选项的那份，读档回来按 id 现合成
+	elif def == null and not extra_defs.has(id) and String(id).contains(LookTwo.SUFFIX):
+		LookTwo.build(self, id)     # TECH-TREE-02：同上
 	return def if def != null else extra_defs.get(id, null)
 
 
@@ -501,6 +503,11 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		if current_search != null:
 			_finish_search(node, current_search, &"slipped")
 		_visited(node)
+		return true
+	# TECH-TREE-02：看两份不花时间，看完回到同一屏挑
+	if ctx.look_two != &"":
+		hooks.look_two(node)
+		set_pending(node, def_by_id(ctx.look_two), type, {"search_stage": true} if search_stage else {})
 		return true
 	# 084：搜索循环里的「离开 / 搜完了」：没选再搜就是走，会话结束、收获交出去（_close_search 标用过）
 	if search_stage and not ctx.open_search and current_search != null and current_search.active:
@@ -1411,11 +1418,15 @@ func _search_session(node: MapNode) -> SearchSession:
 func peek_search(node: MapNode, prepare: Callable = Callable()) -> Array[StringName]:
 	if node == null or rules == null or rules.search == null or items == null:
 		return [] as Array[StringName]
-	var copy := MapNode.from_dict(node.to_dict().duplicate(true))
-	var session := _search_session(copy)
+	return copy_session(node, prepare).peek()
+
+
+## [param node] 的副本上的一个会话：怎么抽都不动原来的点
+func copy_session(node: MapNode, prepare: Callable = Callable()) -> SearchSession:
+	var session := _search_session(MapNode.from_dict(node.to_dict().duplicate(true)))
 	if prepare.is_valid():
 		prepare.call(session)
-	return session.peek()
+	return session
 
 
 ## 开搜索。[param auto] = 事件屏上选了「搜索」（084）：第一次开会话，然后**搜一次**；没遭遇就给看搜索屏，遭遇了会话自己结束、走 _close_search。
@@ -1738,7 +1749,7 @@ func resource_variant(node: MapNode, def: EventDef) -> EventDef:
 	if def == null or String(def.id).contains(RESOURCE_SUFFIX) or not ResourceNodes.is_resource(node):
 		return def
 	var kinds := ResourceNodes.kinds_of(node)
-	if not resource_pick or kinds.size() < 2 or not _has_plain_search(def):
+	if not resource_pick or kinds.size() < 2 or not has_plain_search(def):
 		return def
 	var id := StringName(String(def.id) + RESOURCE_SUFFIX + ",".join(kinds))
 	var made := def_by_id(id)
@@ -1759,7 +1770,7 @@ func _pick_kind(node: MapNode, chosen: String) -> void:
 	node.content[ResourceNodes.PICK] = String(kinds[rng.randi_range(0, kinds.size() - 1)])
 
 
-func _has_plain_search(def: EventDef) -> bool:
+func has_plain_search(def: EventDef) -> bool:
 	for opt in def.options:
 		for o in (opt as EventOption).outcomes:
 			if o is OpenSearch and (o as OpenSearch).kind == "":
@@ -1808,6 +1819,10 @@ static func _kind_label(original: String, lang: String, kind: String) -> String:
 	var kind_name := String(NodeText.KIND_LABELS.get(StringName(key), kind))
 	if name_row is Dictionary:
 		kind_name = String((name_row as Dictionary).get(lang, (name_row as Dictionary).get("zh", kind_name)))
+	return search_label(original, lang, kind_name)
+
+
+static func search_label(original: String, lang: String, kind_name: String) -> String:
 	var tpl_row: Dictionary = UiText.TEXT["node.search_kind_option"]
 	var tpl := String(tpl_row.get(lang, tpl_row["zh"]))
 	var cut := original.find("（")

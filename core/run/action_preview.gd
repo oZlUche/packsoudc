@@ -86,6 +86,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var chill := ChillModule.of(run)
 	var cold := {}
 	var cold_cost := 0
+	var cover := run.vitality.cover if run.vitality != null else 0     # TECH-TREE-02：余粮先抵
 	total += wait_cost
 	for i in path.size():
 		var to := path[i]
@@ -112,7 +113,9 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			stops.append_array(intent.passes_through)
 			if chill != null:
 				cold = chill.forecast(intent, cold)
-				cold_cost += int(cold["vitality"])
+				var spared := mini(cover, int(cold["vitality"]))
+				cover -= spared
+				cold_cost += int(cold["vitality"]) - spared
 		if field != null and field.mechanic != null:
 			while bands < field.max_band and run.module_actions(&"erosion", total) >= next_at:
 				bands += 1
@@ -123,6 +126,9 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				if node == null or bands < 0 or node.erosion_band > bands:
 					continue
 				var hit := _erosion_at(run, field, bands - node.erosion_band, bands >= field.max_band, balance, vit_left)
+				var saved := mini(cover, int(hit[VITALITY]))
+				cover -= saved
+				hit[VITALITY] = int(hit[VITALITY]) - saved
 				for k in [VITALITY, VITALITY_MAYBE, MONEY, MONEY_MAYBE]:
 					out[k] = int(out[k]) + int(hit[k])
 				balance -= int(hit[MONEY])

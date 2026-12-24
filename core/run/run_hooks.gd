@@ -57,6 +57,8 @@ const NAMES := {
 	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
 	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
+	&"look_left": "TechModeModule：定搜这一局还剩几次（TECH-TREE-02）",
+	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -168,6 +170,15 @@ func shelf_ready(node: MapNode, slot: int) -> bool:
 
 func shelf_eat(node: MapNode, slot: int) -> bool:
 	return has(&"shelf_eat") and bool(_at(&"shelf_eat").call(node, slot))
+
+
+## TECH-TREE-02：没人接 = 没有定搜
+func look_left() -> int:
+	return int(_at(&"look_left").call()) if has(&"look_left") else 0
+
+
+func look_two(node: MapNode) -> bool:
+	return has(&"look_two") and bool(_at(&"look_two").call(node))
 
 
 func level_prayers_left(node: MapNode) -> int:
