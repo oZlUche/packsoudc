@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ww44k"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_457jb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_6yt6n"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_26jh2"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_sy2k7"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_flfaj"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_xi0k3"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_l2oi1"]
+
+[sub_resource type="Resource" id="Resource_4yqho"]
+script = ExtResource("7_xi0k3")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+
+[resource]
+script = ExtResource("6_flfaj")
+id = &"relic_mirror_1"
+display_name = "镜子碎块一"
+display_names = {
+"en": "Mirror Shard 1"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_4yqho")
+weight = 2
+tags = Array[StringName]([&"valuable", &"unique"])
+material = "gem"

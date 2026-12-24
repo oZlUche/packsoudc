@@ -13,7 +13,9 @@
   "related": [
     "drag_and_rotate",
     "grant_receive_slots",
-    "warehouse"
+    "warehouse",
+    "stacking",
+    "strapping"
   ],
   "see_items": [
     "bag_small",

@@ -1,0 +1,23 @@
+{
+  "id": "trophy_anchor",
+  "display_name": "锚",
+  "display_names": {
+    "en": "Anchor"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "010",
+    "111",
+    "010"
+  ],
+  "rarity": 3,
+  "weight": 28,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "metal"
+}

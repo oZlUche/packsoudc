@@ -1,0 +1,21 @@
+{
+  "id": "relic_clock_4",
+  "display_name": "旧钟碎块四",
+  "display_names": {
+    "en": "Clock Shard 4"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "011",
+    "110"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "unique"
+  ],
+  "material": "metal"
+}

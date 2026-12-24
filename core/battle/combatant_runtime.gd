@@ -27,6 +27,8 @@ var item_links: Dictionary = {}
 var item_above: Dictionary = {}
 ## 132：uid → 道具标签（`on_item_fired.source_tags`）
 var item_tags: Dictionary = {}
+## RIDGE-BOSS-03：uid → 道具 id（喊山的人认「同名」的武器）
+var item_defs: Dictionary = {}
 ## 175：uid → 这把法杖顺时针装着的晶石（[member CompiledItem.loaded]），[FireLoaded] 按轮次取
 var item_loaded: Dictionary = {}
 ## 273：uid → 威力系数（定点，[member CompiledItem.power_mult]；只记不是 1 的）
@@ -169,6 +171,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_above[it.source_uid] = it.above
 		if not it.tags.is_empty():
 			rt.item_tags[it.source_uid] = it.tags
+			rt.item_defs[it.source_uid] = it.def_id
 			if it.tags.has(Instruments.TAG):
 				rt.instruments[it.source_uid] = it.def_id
 		if not it.loaded.is_empty():
@@ -639,6 +642,11 @@ func links_of(uid: int) -> Array[int]:
 ## 132：某件物品的标签（没有 = 空）
 func tags_of(uid: int) -> Array[StringName]:
 	return item_tags.get(uid, [] as Array[StringName])
+
+
+## 某件物品是哪种道具（不认得 = 空）
+func def_id_of(uid: int) -> StringName:
+	return item_defs.get(uid, &"")
 
 
 ## 175：某把法杖装着的晶石（顺时针；没有 = 空 → 木棍）

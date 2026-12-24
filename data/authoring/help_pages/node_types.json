@@ -15,7 +15,8 @@
     "rest_point",
     "safe_box",
     "search_point",
-    "extraction_and_defeat"
+    "extraction_and_defeat",
+    "odd_chests"
   ],
   "see_items": [
     "spyglass"

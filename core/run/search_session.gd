@@ -180,6 +180,10 @@ func search() -> Dictionary:
 				node.content[Sides.GIVEN] = true
 		if not detached:
 			keep_tip(got)
+			var hidden := Relics.take_from(node)     # RELIC-01：藏在这里的碎块，头一次搜就翻出来
+			if hidden != &"" and items.get_def(hidden) != null:
+				got.append(hidden)
+			got.append_array(GateCallers.take_kit(node, items))     # GATE-01
 		found.append_array(got)
 		var before := {}
 		for inst in haul_box.items():

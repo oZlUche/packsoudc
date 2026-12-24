@@ -27,4 +27,4 @@ Shops pay thirty percent of an ordinary item’s value. At camp you get half. Yo
 
 Shops don’t restock automatically. Restock lets you pay to refresh each shop once. Haggling lowers buying prices only."
 }
-related = Array[String](["quick_place", "node_types"])
+related = Array[String](["quick_place", "node_types", "pawn_board", "odd_shops"])

@@ -20,6 +20,8 @@ const ABOUT := {
 	STONE: {"chapter": &"frozen_ford", "sides": [&"cartographers", &"envoy"]},
 }
 
+const EVEN := 2
+
 ## 废墟：药品卖几折；休息点多给的
 const REMEDY := &"remedy"
 const REMEDY_PRICE := 0.8
@@ -73,6 +75,12 @@ static func take(meta: MetaState, side: StringName, other: StringName, gain: int
 ## 争 [param side] 和 [param other] 的那一则，记下的是不是帮了 [param side]
 static func picked(meta: MetaState, side: StringName, other: StringName) -> bool:
 	return meta != null and side != &"" and String(meta.sides.get(String(event_of(side, other)), "")) == String(side)
+
+
+## ACH-02「两头不得罪」：遇到过几则。都遇到过、但是没帮哪一方的不到 [constant EVEN] 则，就停在差一则
+static func even(meta: MetaState) -> int:
+	var away := meta.sides.values().count("") if meta != null else 0
+	return 0 if meta == null else mini(meta.sides.size(), ABOUT.size() if away >= EVEN else ABOUT.size() - 1)
 
 
 ## 存档里的记录：认识的事件、认识的一方才收
