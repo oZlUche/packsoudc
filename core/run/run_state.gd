@@ -2495,6 +2495,7 @@ func _wire_events() -> void:
 			if won:
 				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
+			FellMark.note_battle(self, r, won)     # FELL-01
 		RoleRun.of(self).fight_finished(self, r, won)     # 478
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
@@ -2611,6 +2612,7 @@ func _wire_events() -> void:
 		P07AndreusTen.ambush_restore(self, raid)
 		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟
 		P07AndreusTen.dodge_before(self, me, type)     # P07-L1-18 A2：安德烈乌斯的【闪避】（假退、躲藏、先手准备、普通升级五张）
+		FellMark.before_battle(self, me, events.fight_enemy, type)     # FELL-01
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
 	faith_power.setup(self)
@@ -2657,6 +2659,7 @@ func _wire_faith_power() -> void:
 		var n := map.get_node(i.to_id) if map != null and map.has_node(i.to_id) else null
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
 	vitality.spent_actual.connect(func(delta: int, reason: StringName): RoleRun.of(self).vitality_spent(self, delta, reason))
+	vitality.spent_actual.connect(func(_delta: int, reason: StringName): FellMark.note_spent(self, reason))     # FELL-01
 	vitality.changed.connect(func(_c: int, _m: int, delta: int, _r: StringName):
 		if delta > 0:
 			RoleRun.of(self).vitality_restored(self, delta, _r)

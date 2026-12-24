@@ -3478,6 +3478,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
 		EventChain.place(state)     # CHAIN-01
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
+		FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
@@ -4821,6 +4822,7 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			return
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
+		FellMark.after_run(meta, run, result)     # FELL-01：同一次落盘
 		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true

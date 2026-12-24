@@ -2126,6 +2126,17 @@ const TEXT := {
 	"mend.light": {"zh": "灯塔", "en": "Lighthouse"},
 	"mend.light_tip": {"zh": "头 6 步寒意不涨。", "en": "Chill doesn't rise for the first 6 steps."},
 	"mend.sign": {"zh": "路牌", "en": "Signpost"},
+	"fell.mark": {"zh": "上回倒下的地方", "en": "Where you fell"},     # FELL-01
+	"fell.hit_by": {"zh": "第 %d 秒，被%s的%s打倒了。", "en": "%d s in, struck down by %s (%s)."},
+	"fell.hit": {"zh": "第 %d 秒，被%s打倒了。", "en": "%d s in, struck down by %s."},
+	"fell.fell": {"zh": "第 %d 秒，和%s交手时倒下了。", "en": "%d s in, you went down fighting %s."},
+	"fell.time": {"zh": "和%s打到最后，没能赢下来。", "en": "You fought %s to the end and could not win."},
+	"fell.left": {"zh": "那时背包里还有 %d 份药没用上。", "en": " Remedies still unused in your pack: %d."},
+	"fell.late": {"zh": "没赶上。", "en": "You ran out of time."},
+	"fell.spent": {"zh": "体力用完了，没走出去。", "en": "Your Vitality ran out before you got away."},
+	"fell.unknown": {"zh": "上回到这儿为止。", "en": "This is as far as you got."},
+	"fell.note": {"zh": "记住了", "en": "Remembered"},
+	"fell.note_desc": {"zh": "这一场造成的伤害 +%d%%", "en": "Damage dealt in this fight +%d%%"},
 	"mend.sign_tip": {"zh": "开局就看得见每个「？」点是什么。", "en": "Every \"?\" point is known from the start."},
 	"gallery.wall_empty": {"zh": "下一次出征回来，这里会挂上出发时的背包。", "en": "After your next run, the pack you left with will hang here."},
 	"vault.title": {"zh": "收藏家宝库", "en": "Collector's Vault"},     # VAULT-01
