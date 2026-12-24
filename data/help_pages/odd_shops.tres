@@ -10,7 +10,7 @@ display_names = {
 "en": "Odd Shops"
 }
 category = &"map"
-order = 17
+order = 18
 text = "有些商店不照平常的规矩做买卖。
 
 {b}论斤的{/b}：买和卖都只看重量。

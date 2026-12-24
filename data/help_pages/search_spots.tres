@@ -10,7 +10,7 @@ display_names = {
 "en": "Unusual Search Spots"
 }
 category = &"map"
-order = 18
+order = 19
 text = "三种拿法不同的搜索点。每动一次手，和搜索一次一样花时间。
 
 {b}倒了的架子{/b}：露出 {rule:shelf_shown} 个影子，看形状挑 {rule:shelf_takes} 件。

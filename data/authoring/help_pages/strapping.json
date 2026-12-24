@@ -10,13 +10,13 @@
   "texts": {
     "en": "An item lying across two bags normally counts for neither. Strap it, and it counts as fully inside one of them and gains that bag's bonuses.\n\n{img:codex_strap}\n\nLifting either bag loosens the strap."
   },
+  "related": [
+    "bags",
+    "stacking"
+  ],
   "where": "科技里研究了这一项以后，改包的时候。",
   "wheres": {
     "en": "When modifying a bag, once you research this in Tech."
   },
-  "met": "strapping",
-  "related": [
-    "bags",
-    "stacking"
-  ]
+  "met": "strapping"
 }

@@ -10,16 +10,16 @@
   "texts": {
     "en": "The top row of the star chart is a line, read from left to right. Each item on it counts as an element: shields and armor are earth, remedies are water, and weapons or trinkets with fire, ice or lightning are fire, water and wind.\n\n{img:codex_star}\n\nThis one reads earth, water, earth. When the elements come in the right order, you gain a bonus at the start of battle. Empty cells are skipped."
   },
-  "where": "占星师每趟都带着星轨仪。",
-  "wheres": {
-    "en": "The Astrologer brings a star chart on every run."
-  },
-  "met": "star_lines",
   "related": [
     "characters",
     "grant_receive_slots"
   ],
   "see_items": [
     "star_ruler"
-  ]
+  ],
+  "where": "占星师每趟都带着星轨仪。",
+  "wheres": {
+    "en": "The Astrologer brings a star chart on every run."
+  },
+  "met": "star_lines"
 }

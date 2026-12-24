@@ -10,14 +10,14 @@
   "texts": {
     "en": "Some elites have an origin, shown before their name. They are harder to beat, but give {rule:origin_xp}% more XP and drop more loot.\n\nEvery origin has a weak side. Check the enemy intel before you fight."
   },
-  "where": "主图里的精英点。",
-  "wheres": {
-    "en": "At elite nodes on main maps."
-  },
-  "met": "elite_origins",
   "related": [
     "enemy_kinds",
     "battle_and_prebattle",
     "node_types"
-  ]
+  ],
+  "where": "主图里的精英点。",
+  "wheres": {
+    "en": "At elite nodes on main maps."
+  },
+  "met": "elite_origins"
 }
