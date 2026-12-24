@@ -1,0 +1,32 @@
+{
+  "id": "wellkeeper_rope",
+  "display_name": "守井人的绳",
+  "display_names": {
+    "en": "Wellkeeper's Rope"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 2,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth",
+  "weapon_auras": [
+    {
+      "mods": [
+        {
+          "stat": "stamina_cost",
+          "mode": "MULT",
+          "amount": -6
+        }
+      ]
+    }
+  ]
+}

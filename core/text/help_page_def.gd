@@ -39,6 +39,8 @@ const CATEGORY_NAMES := {
 @export var wheres: Dictionary = {}
 ## CODEX-01：这一页讲的东西玩家遇到过才给看正文，之前只有名字和 [member where]。[constant CodexMet.ALL] 之一；空 = 一直能看
 @export var met: StringName = &""
+## CHAIN-02：立过这面局外旗标才列出（空 = 一直在）
+@export var needs_flag: StringName = &""
 ## 377：页头的截图（名字；图在 [constant SHOT_DIR]`<语言>/<名字>.png`，中英各一套，`tools/help_shots.gd` 出）
 @export var shots: Array[String] = []
 

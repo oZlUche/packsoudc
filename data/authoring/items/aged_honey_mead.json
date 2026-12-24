@@ -1,0 +1,51 @@
+{
+  "id": "aged_honey_mead",
+  "display_name": "陈酿蜂蜜酒",
+  "display_names": {
+    "en": "Aged Honey Wine"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 8,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "apply_status",
+            "target": "SELF",
+            "buff": "aged_mead_balm"
+          }
+        ]
+      },
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5.0
+        },
+        "effects": [
+          {
+            "type": "change_resource",
+            "amount": 8.0
+          }
+        ]
+      }
+    ]
+  }
+}

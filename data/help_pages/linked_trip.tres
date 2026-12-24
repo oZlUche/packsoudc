@@ -10,7 +10,7 @@ display_names = {
 "en": "Keep Going"
 }
 category = &"map"
-order = 13
+order = 14
 text = "打赢主图的首领后，可以不回营，带着身上的东西直接进下一张主图。一趟最多走两张。第二张的敌人生命多 {rule:trip_hp}%，东西也更好。
 
 第二张图输了，身上的东西照样会丢。舍不得的先摆进 {rule:trip_box} 的格子送回营。"

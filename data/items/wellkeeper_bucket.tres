@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_0y76j"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_pet6p"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_xowya"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_okobp"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_6deqm"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_45vwb"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_6mq4q"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_lfp5x"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_0p2pe"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_gp6lr"]
+
+[sub_resource type="Resource" id="Resource_6gwg7"]
+script = ExtResource("4_okobp")
+base_stats = {
+"block": 7
+}
+
+[sub_resource type="Resource" id="Resource_b156c"]
+script = ExtResource("9_0p2pe")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("8_lfp5x")
+id = &"wellkeeper_bucket"
+display_name = "守井人的桶"
+display_names = {
+"en": "Wellkeeper's Bucket"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_b156c")
+rarity = 2
+weight = 6
+tags = Array[StringName]([&"shield"])
+material = "wood"
+combat = SubResource("Resource_6gwg7")

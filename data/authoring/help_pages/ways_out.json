@@ -5,7 +5,7 @@
     "en": "Wagon and Signal Smoke"
   },
   "category": "map",
-  "order": 15,
+  "order": 16,
   "text": "撤离点以外的两种离开办法，都算成功撤离。\n\n{b}货车{/b}不收钱，但只带得走摆进 {rule:wagon_bed} 车厢的东西。停到时候就开走。\n\n{b}信号烟{/b}能把东西全带走。点着后在原地等 {rule:smoke_wait} 点倒计时，没有猎手的图等 {rule:smoke_quiet} 点。猎手会朝你走来，中途走开就作废。",
   "texts": {
     "en": "Two ways to extract without an exit.\n\n{b}The wagon{/b} is free, but you only keep what fits in its {rule:wagon_bed} bed. It leaves when its time is up.\n\n{b}Signal Smoke{/b} saves everything you carry. Light it and wait in place for {rule:smoke_wait} Countdown, or {rule:smoke_quiet} on maps without Hunters. Hunters will head for you, and leaving voids it."

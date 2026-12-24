@@ -298,14 +298,15 @@ static func run_quote(t: TestCase) -> void:
 	t.check(said != "" and not q.can_ask(), "问到了：%s" % said)
 	t.eq([JSON.stringify(target.to_dict()), ItemInstance._next_uid], [before, uid], "那家店、道具编号都没动")
 	t.eq(q.marks(), {target.id: RouteQuoteModule.kind_name(q.kind)}, "标在图上")
-	var back := RunSave.from_text(RunSave.to_text(s), f.items, f.enemies, f.sets)
-	t.eq(RouteQuoteModule.of(back).to_dict(), q.to_dict(), "存读后一样")
-	back.dispose()
 	var real := _open(s, target.id)
 	var count := {}
 	for it: ItemInstance in real.board.items():
 		count[GridTidy.kind_of(it.def)] = int(count.get(GridTidy.kind_of(it.def), 0)) + 1
 	t.eq(int(count.get(q.kind, 0)), int(count.values().max()), "真店里这一类最多")
+	# 放在比货之后：读档、丢掉那一份会动共用道具表里这一局隐藏的那几件
+	var back := RunSave.from_text(RunSave.to_text(s), f.items, f.enemies, f.sets)
+	t.eq(RouteQuoteModule.of(back).to_dict(), q.to_dict(), "存读后一样")
+	back.dispose()
 	q.node = -1
 	t.check(not q.can_ask(), "第二家店问不了")
 	Support.cleanup(PREFIX)

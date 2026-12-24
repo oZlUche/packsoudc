@@ -5,7 +5,7 @@
     "en": "Unusual Search Spots"
   },
   "category": "map",
-  "order": 18,
+  "order": 19,
   "text": "三种拿法不同的搜索点。每动一次手，和搜索一次一样花时间。\n\n{b}倒了的架子{/b}：露出 {rule:shelf_shown} 个影子，看形状挑 {rule:shelf_takes} 件。\n{b}枯井{/b}：一共 {rule:well_layers} 层，越深越好，绳子也越容易断。断了，桶里的全没了。\n{b}睡着的兽窝{/b}：东西都看得见。拿得越多，越容易惊醒它。",
   "texts": {
     "en": "Three search spots with their own ways to take things. Each move takes as long as one search.\n\n{b}Toppled Shelf{/b}: {rule:shelf_shown} silhouettes. Judge by shape and take {rule:shelf_takes}.\n{b}Dry Well{/b}: {rule:well_layers} layers. Deeper is better, but the rope is likelier to snap and take the bucket with it.\n{b}Sleeping Den{/b}: everything is in plain sight. The more you take, the likelier the beast wakes."

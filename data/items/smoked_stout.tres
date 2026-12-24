@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_dgjvw"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_547ic"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_q0hbq"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_fnxyh"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_lb2qk"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_8piqc"]
+[ext_resource type="Script" path="res://core/battle/effects/gain_armor.gd" id="7_18ibg"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_43psb"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="9_uvy7m"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="10_d36nh"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="11_ry626"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="12_0pxix"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="13_wqs85"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="14_hkud0"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="15_7lb0v"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="16_jxd2p"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="17_frr8v"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="18_lnsfp"]
+
+[sub_resource type="Resource" id="Resource_vtew0"]
+script = ExtResource("4_fnxyh")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_kg22r"]
+script = ExtResource("7_18ibg")
+amount = 60.0
+
+[sub_resource type="Resource" id="Resource_esyur"]
+script = ExtResource("2_547ic")
+stat = &"haste"
+mode = 1
+amount = -10.0
+
+[sub_resource type="Resource" id="Resource_3nsve"]
+script = ExtResource("9_uvy7m")
+id = &"stout_haze"
+display_name = "酒意"
+display_names = {
+"en": "Stout Haze"
+}
+is_debuff = true
+stackable = false
+duration_sec = 5.0
+mods = Array[ExtResource("2_547ic")]([SubResource("Resource_esyur")])
+
+[sub_resource type="Resource" id="Resource_hwa8j"]
+script = ExtResource("10_d36nh")
+target = 1
+buff = SubResource("Resource_3nsve")
+
+[sub_resource type="Resource" id="Resource_xb5de"]
+script = ExtResource("11_ry626")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_5wl4g"]
+script = ExtResource("3_q0hbq")
+trigger = SubResource("Resource_xb5de")
+cadence = SubResource("Resource_vtew0")
+effects = Array[ExtResource("6_8piqc")]([SubResource("Resource_kg22r"), SubResource("Resource_hwa8j")])
+
+[sub_resource type="Resource" id="Resource_eil7f"]
+script = ExtResource("12_0pxix")
+rules = Array[ExtResource("3_q0hbq")]([SubResource("Resource_5wl4g")])
+
+[sub_resource type="Resource" id="Resource_8xn5u"]
+script = ExtResource("17_frr8v")
+
+[resource]
+script = ExtResource("16_jxd2p")
+id = &"smoked_stout"
+display_name = "烟熏黑酒"
+display_names = {
+"en": "Smoked Stout"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_8xn5u")
+rarity = 2
+value = 8
+tags = Array[StringName]([&"remedy", &"crafted", &"no_random_source", &"brew"])
+material = "clay"
+combat = SubResource("Resource_eil7f")

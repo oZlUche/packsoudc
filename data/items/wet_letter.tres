@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4vun0"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_umgo1"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_cirja"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ujy8p"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_ks76a"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_lnc4k"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_pt50q"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_or7bl"]
+
+[sub_resource type="Resource" id="Resource_07sbn"]
+script = ExtResource("7_pt50q")
+
+[resource]
+script = ExtResource("6_lnc4k")
+id = &"wet_letter"
+display_name = "湿了的信"
+display_names = {
+"en": "Wet Letter"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_07sbn")
+tags = Array[StringName]([&"valuable", &"unique", &"no_random_source"])
+material = "cloth"
