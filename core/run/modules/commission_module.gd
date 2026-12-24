@@ -31,6 +31,8 @@ var tracked: Array[Dictionary] = []
 var rows: Array[Dictionary] = []
 ## GUILD-01：委托自己标的点（足迹、歇脚处、母兽）
 var tracks := CommissionTracks.new(self)
+## NOTE-03：猎盟、使团的联合委托多记的两样
+var trip := JointTrip.new()
 ## 接过信号的那一局（install 会调两次，信号只接一次）
 var _wired: RunState = null
 
@@ -61,6 +63,7 @@ func install(run: RunState) -> void:
 			run.travel.moved.connect(func(i: MoveIntent, _first: bool): on_visit(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 		if run.events != null:
 			run.events.altar_opened.connect(on_altar_seen)     # NOTE-01：神坛开着就算看过
+			run.events.shop_opened.connect(_on_shop)     # NOTE-03
 		if run.travel != null:     # GUILD-01：踩上去就算（在这个点自己的事之前）；走完一步再看要不要补标
 			run.travel.entering.connect(func(i: MoveIntent, _fresh: bool, _first: bool): on_enter(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 			run.travel.moved.connect(func(_i: MoveIntent, _first: bool): refresh_marks())
@@ -459,7 +462,9 @@ func on_visit(node: MapNode) -> Array:
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))
 	out.append_array(_on_visit_kind(node))     # NOTE-01
-	out.append_array(on_trip(null))     # JOINT-01
+	if not waiting(&"one_trip").is_empty():
+		trip.on_visit(_run, node)     # NOTE-03
+	out.append_array(on_trip(null, [], null, node))     # JOINT-01
 	return out
 
 
@@ -553,7 +558,8 @@ func on_extract(carried: Array) -> Array:
 
 #region JOINT-01 联合委托：同一局里做齐几样
 ## 走到一个点、开了神坛（[param altar]）、带着 [param carried] 撤离时各问一次：每一样做成了记一次，先后不限
-func on_trip(altar: MapNode, carried: Array = []) -> Array:
+## NOTE-03：[param shop] = 刚打开的店，[param here] = 刚走到的点
+func on_trip(altar: MapNode, carried: Array = [], shop: MapNode = null, here: MapNode = null) -> Array:
 	var out: Array = []
 	if paused or _run == null:
 		return out
@@ -562,7 +568,7 @@ func on_trip(altar: MapNode, carried: Array = []) -> Array:
 		var s := int(pair[1])
 		var parts: Array = d.stages[s].params.get("parts", [])
 		for i in parts.size():
-			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and _part_done(parts[i], altar, carried):
+			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and (_part_done(parts[i], altar, carried) or trip.done(_run, parts[i], d.stages[s].params, shop, here, carried)):
 				out.append(_add(d, s, "part:%d" % i, "self"))
 	return out
 
@@ -572,9 +578,18 @@ func _part_done(part: Dictionary, altar: MapNode, carried: Array) -> bool:
 		return _count_kind(String(part["visit"]), _run.travel.arrivals.keys()) >= int(part.get("count", 1))
 	if part.has("altar"):
 		return altar != null and _holds(part.get("hold", []))
-	if part.has("carry"):
-		return carried.any(func(it: ItemInstance) -> bool: return it != null and carry_match(part["carry"], it.def))
 	return false
+
+
+## NOTE-03：打开一家店（随行商人不算店）；成交一次再问一遍
+func _on_shop(node: MapNode, session: ShopSession) -> void:
+	if node == null or session == null or session.private or _run.board == null:
+		return
+	session.dealt.connect(func(_got: Array, _gave: Array, _paid: int, _change: int) -> void: on_trip(null))
+	if paused or waiting(&"one_trip").is_empty():
+		return
+	trip.on_shop(_run, node)
+	on_trip(null, [], node)
 
 
 func _count_kind(kind: String, ids: Array) -> int:
@@ -597,6 +612,8 @@ func trip_lacking(cid: StringName) -> bool:
 	for part: Dictionary in d.stages[s].params.get("parts", []):
 		var kind := "rest" if part.has("altar") else String(part.get("visit", ""))
 		if kind != "" and _count_kind(kind, _run.map.node_ids()) < int(part.get("count", 1)):
+			return true
+		if JointTrip.lacking(_run, part):
 			return true
 	return false
 #endregion
@@ -745,6 +762,9 @@ func to_dict() -> Dictionary:
 	var out := {"tracked": tracked.duplicate(true), "rows": rows.duplicate(true)}
 	if not tracks.is_empty():
 		out["tracks"] = tracks.to_dict()
+	var more := trip.to_dict()
+	if not more.is_empty():
+		out["trip"] = more
 	return out
 
 
@@ -760,5 +780,6 @@ func restore(d: Dictionary) -> void:
 			if raw.has("choice"):
 				row["choice"] = String(raw["choice"])
 			rows.append(row)
+	trip.restore(d.get("trip", {}) if d.get("trip", null) is Dictionary else {})
 	if d.get("tracks", null) is Dictionary:
 		tracks.restore(d["tracks"])
