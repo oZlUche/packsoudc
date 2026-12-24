@@ -1190,6 +1190,13 @@ func backfill_difficulty_unlocks() -> Array[StringName]:
 	return out
 
 
+## 466：走通一张图，记下最高契约点数；0 点不记
+func _bank_pact(points: int) -> void:
+	if points > 0:
+		meta.grant_unlock(Pact.UNLOCK)
+		meta.pact_best = maxi(meta.pact_best, points)
+
+
 ## 466：一局的难度折成契约点数：契约局看记下的点数，旧进阶 N 按对应选择算，普通 0
 static func pact_points_of(difficulty_id: String, points: int) -> int:
 	if points >= 0:
@@ -5534,10 +5541,7 @@ func _settle_run() -> void:
 			tutorial_got = TutorialRewards.since(meta, held)
 		# 241 → 466：撤离记下最高契约点数（旧进阶局按对应选择折算），铜板不再逐档发解锁。ROLE-MERCHANT-01 / EXTRACT-01：谈判过关、搭货车走的不推进难度
 		if result.is_extracted() and not result.core_negotiated and result.reason != RoadWagon.REASON and run != null and run.difficulty != null:
-			var pts := pact_points_of(String(run.difficulty.id), result.difficulty_points)
-			if pts > 0:
-				meta.grant_unlock(Pact.UNLOCK)
-				meta.pact_best = maxi(meta.pact_best, pts)
+			_bank_pact(pact_points_of(String(run.difficulty.id), result.difficulty_points))
 		check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
 		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）
@@ -6439,8 +6443,8 @@ func _commit_leg() -> void:
 			_clear_core(chapter)
 		if chapter.grants_unlock != &"":
 			meta.grant_unlock(chapter.grants_unlock)
-	if run.difficulty != null and run.difficulty.grants_unlock != &"":
-		meta.grant_unlock(run.difficulty.grants_unlock)
+	if run.difficulty != null:     # 466：第一张图走通了就记最高点数，第二张输了不收回
+		_bank_pact(pact_points_of(String(run.difficulty.id), run.difficulty.points if run.difficulty.id == Pact.ID else -1))
 	first["lit"] = meta.receive_home(LinkedTrip.sent_items(first, items))
 	if first.has("trophy"):
 		first["trophy_gold"] = Trophies.bring(meta, StringName(String(first["trophy"])), run, items).get("gold", 0)
