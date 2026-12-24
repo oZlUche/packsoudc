@@ -154,6 +154,7 @@ departure_event = &"briefing_legion"
 spot_share = 0.2
 hands_share = 0.2
 old_event_share = 0.35
+sky_event_share = 0.45
 chill_rule = SubResource("Resource_1ffcf")
 step_limit = 34
 map_skin = &"frozen_ford"

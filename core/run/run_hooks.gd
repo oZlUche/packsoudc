@@ -89,6 +89,8 @@ const NAMES := {
 	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
 	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
 	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
+	&"sky_refusal": "SkyEvents：夜里、天候里的这件事现在做不做得成，空串 = 能（NIGHT-EVENT-01）",
+	&"sky_turn": "SkyEvents：做夜里、天候里的这件事（NIGHT-EVENT-01）",
 	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
@@ -271,6 +273,15 @@ func old_map_refusal(what: StringName) -> String:
 func old_map_turn(what: StringName, ctx: EventContext) -> void:
 	if has(&"old_map_turn"):
 		_at(&"old_map_turn").call(what, ctx)
+
+
+func sky_refusal(what: StringName) -> String:
+	return String(_at(&"sky_refusal").call(what)) if has(&"sky_refusal") else ""
+
+
+func sky_turn(what: StringName, ctx: EventContext) -> void:
+	if has(&"sky_turn"):
+		_at(&"sky_turn").call(what, ctx)
 
 
 ## EVENT-MORE-03：这一次打输实际扣几点；真扣才问，问一次就用掉。没人接 = 原数

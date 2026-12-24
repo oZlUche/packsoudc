@@ -353,6 +353,10 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			var table := f.run.cart as HandsTable
 			f.hide_overlay()
 			return {"screen": "动手摆", "id": String(table.kind), "size": table.bed.size}
+		GameFlow.Screen.BUCKETS:     # 照备好的那种摆法全接住
+			var wet: MapNode = f.last_payload.get("node")
+			f.finish_buckets(RainBuckets.solved(wet))
+			return {"screen": "摆桶", "caught": RainBuckets.LEAKS}
 		GameFlow.Screen.SPOT:
 			return _play_spot(f)
 		GameFlow.Screen.RANSOM:

@@ -1,0 +1,48 @@
+{
+  "id": "event_rain_bucket",
+  "title": "接雨的",
+  "titles": {
+    "en": "Catching the Rain"
+  },
+  "text": "屋顶漏了七处，他只有四只桶。",
+  "texts": {
+    "en": "The roof leaks in seven places, and he only has four buckets."
+  },
+  "options": [
+    {
+      "label": "「我帮你摆。」（接住五处以上得 {sky_coins} 金，七处全接住再挑一件稀有）",
+      "labels": {
+        "en": "\"I'll help you place them.\" (Five or more leaks: {sky_coins} gold. All seven: also pick a Rare item)"
+      },
+      "outcomes": [
+        {
+          "type": "open_buckets"
+        }
+      ]
+    },
+    {
+      "label": "「给你一只。」（交出{sky_jar}，得 {sky_remedies} 件同一稀有度的治疗药）",
+      "labels": {
+        "en": "\"Take one of mine.\" (Give {sky_jar}; get {sky_remedies} healing remedies of the same rarity)"
+      },
+      "outcomes": [
+        {
+          "type": "sky_turn",
+          "what": "jar"
+        }
+      ]
+    },
+    {
+      "label": "「把屋顶补上。」（交出{sky_patch}，这里能再休息一次）",
+      "labels": {
+        "en": "\"Let's patch the roof.\" (Give {sky_patch}; you can rest here once)"
+      },
+      "outcomes": [
+        {
+          "type": "sky_turn",
+          "what": "roof"
+        }
+      ]
+    }
+  ]
+}

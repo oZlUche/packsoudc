@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_uv0dp"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_d0yes"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="3_v73qb"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/sky_turn.gd" id="4_s0ga6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_47o1d"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_f8qpj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="7_3gy4c"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="8_h03d0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="9_esp43"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="10_1qxq6"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_ic1l0"]
+
+[sub_resource type="Resource" id="Resource_g7v3w"]
+script = ExtResource("3_v73qb")
+buff = &"high_lamp"
+
+[sub_resource type="Resource" id="Resource_nplif"]
+script = ExtResource("4_s0ga6")
+what = &"look"
+
+[sub_resource type="Resource" id="Resource_usi3t"]
+script = ExtResource("5_47o1d")
+text = "那边也举高了。"
+texts = {
+"en": "The other one goes up too."
+}
+
+[sub_resource type="Resource" id="Resource_uw0xs"]
+script = ExtResource("1_uv0dp")
+label = "「把灯举高。」（接下来 {sky_lamp_steps} 步，提灯多看见 {sky_lamp} 步）"
+labels = {
+"en": "\"Raise the lamp.\" (Your lantern reaches {sky_lamp} steps farther for the next {sky_lamp_steps} steps)"
+}
+outcomes = Array[ExtResource("2_d0yes")]([SubResource("Resource_g7v3w"), SubResource("Resource_nplif"), SubResource("Resource_usi3t")])
+
+[sub_resource type="Resource" id="Resource_odx1b"]
+script = ExtResource("7_3gy4c")
+item = &"oil_lamp"
+
+[sub_resource type="Resource" id="Resource_5fxkf"]
+script = ExtResource("5_47o1d")
+text = "等你再打开，那边的灯在你脚边，里面还有半盏油。"
+texts = {
+"en": "When you uncover yours, the other lamp is at your feet, still half full of oil."
+}
+
+[sub_resource type="Resource" id="Resource_xg1kh"]
+script = ExtResource("1_uv0dp")
+label = "「把灯遮住。」（一盏{item:oil_lamp}）"
+labels = {
+"en": "\"Cover the lamp.\" (One {item:oil_lamp})"
+}
+outcomes = Array[ExtResource("2_d0yes")]([SubResource("Resource_odx1b"), SubResource("Resource_5fxkf")])
+
+[sub_resource type="Resource" id="Resource_sg6a7"]
+script = ExtResource("8_h03d0")
+
+[sub_resource type="Resource" id="Resource_lyvpg"]
+script = ExtResource("9_esp43")
+event = &"event_night_other_pick"
+
+[sub_resource type="Resource" id="Resource_l4qiy"]
+script = ExtResource("10_1qxq6")
+
+[sub_resource type="Resource" id="Resource_jsq85"]
+script = ExtResource("1_uv0dp")
+label = "「走过去。」（倒计时 −{pass_time_actions}，三件稀有里挑一件）"
+labels = {
+"en": "\"Walk over.\" (Countdown −{pass_time_actions}; pick one of three Rare items)"
+}
+requires = Array[ExtResource("6_f8qpj")]([SubResource("Resource_l4qiy")])
+outcomes = Array[ExtResource("2_d0yes")]([SubResource("Resource_sg6a7"), SubResource("Resource_lyvpg")])
+
+[resource]
+script = ExtResource("11_ic1l0")
+id = &"event_night_other_lamp"
+title = "另一盏灯"
+titles = {
+"en": "Another Lamp"
+}
+text = "远处也有一盏灯。你停，它也停。"
+texts = {
+"en": "There's another lamp in the distance. When you stop, it stops too."
+}
+options = Array[ExtResource("1_uv0dp")]([SubResource("Resource_uw0xs"), SubResource("Resource_xg1kh"), SubResource("Resource_jsq85")])

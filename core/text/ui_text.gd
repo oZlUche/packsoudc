@@ -2699,6 +2699,10 @@ const TEXT := {
 	"mend.light": {"zh": "灯塔", "en": "Lighthouse"},
 	"mend.light_tip": {"zh": "头 6 步寒意不涨。", "en": "Chill doesn't rise for the first 6 steps."},
 	"mend.sign": {"zh": "路牌", "en": "Signpost"},
+	"sky.no_jar": {"zh": "没有能装水的罐子", "en": "You have nothing that holds water"},     # NIGHT-EVENT-01
+	"sky.no_patch": {"zh": "没有木板或布", "en": "You have no planks or cloth"},
+	"sky.jar": {"zh": "一只能装水的罐、瓶、坛", "en": "a pot, vase or jar"},
+	"sky.patch": {"zh": "木板或布", "en": "planks or cloth"},
 	"old_event.no_gap": {"zh": "没有能架桥的地方了", "en": "There's nowhere left for a bridge"},     # EVENT-MORE-03
 	"old_event.all_known": {"zh": "没有看不出来的点了", "en": "There are no unknown points left"},
 	"old_event.too_cold": {"zh": "再冷就撑不住了", "en": "You couldn't survive getting any colder"},

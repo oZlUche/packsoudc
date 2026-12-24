@@ -114,6 +114,7 @@
   "spot_share": 0.2,
   "hands_share": 0.2,
   "old_event_share": 0.35,
+  "sky_event_share": 0.45,
   "chapter_events": {
     "event": {
       "event_ridge_shrine": 1,

@@ -1,0 +1,74 @@
+{
+  "id": "event_night_count_stars",
+  "title": "数星星的人",
+  "titles": {
+    "en": "The Star Counter"
+  },
+  "text": "「一共是……你一说话我就忘了。」",
+  "texts": {
+    "en": "\"That makes... You spoke, and now I've lost count.\""
+  },
+  "options": [
+    {
+      "label": "「我没说话。」（这一局首领以前所有点的类型都看得见）",
+      "labels": {
+        "en": "\"I didn't say anything.\" (You can see every location type before the boss this run)"
+      },
+      "outcomes": [
+        {
+          "type": "sky_turn",
+          "what": "stars"
+        },
+        {
+          "type": "say",
+          "text": "他从头数起。",
+          "texts": {
+            "en": "He starts over from one."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「少了一颗。」（一件晶石，优良到史诗）",
+      "labels": {
+        "en": "\"There's one missing.\" (One crystal, Uncommon to Epic)"
+      },
+      "outcomes": [
+        {
+          "type": "give_pool_item",
+          "pool": "fallen_stars",
+          "key": "star"
+        },
+        {
+          "type": "say",
+          "text": "他看了你一眼，把一颗递过来：{reward_name}。",
+          "texts": {
+            "en": "He looks at you, then hands one over: {reward_name}."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「一起数。」（倒计时 −{pass_time_actions}，经验 +{sky_xp}）",
+      "labels": {
+        "en": "\"Let's count together.\" (Countdown −{pass_time_actions}; XP +{sky_xp})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "sky_turn",
+          "what": "xp"
+        }
+      ]
+    }
+  ]
+}

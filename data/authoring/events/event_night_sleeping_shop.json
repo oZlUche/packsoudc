@@ -1,0 +1,62 @@
+{
+  "id": "event_night_sleeping_shop",
+  "title": "打烊了",
+  "titles": {
+    "en": "Closed for the Night"
+  },
+  "text": "门板上着，里面的人在打呼噜。门缝下面塞着一张价目单。",
+  "texts": {
+    "en": "The shutters are up, and someone is snoring inside. A price list is tucked under the door."
+  },
+  "options": [
+    {
+      "label": "「把钱从门缝塞进去。」（三件史诗，可以买一件，便宜一成）",
+      "labels": {
+        "en": "\"Slide the money under the door.\" (Three Epic items; you may buy one at {sky_list}% off)"
+      },
+      "outcomes": [
+        {
+          "type": "next_event",
+          "event": "event_night_price_list"
+        }
+      ]
+    },
+    {
+      "label": "「敲门。」（下一次白天来这张图，头一家店便宜 {sky_shop}%）",
+      "labels": {
+        "en": "\"Knock.\" (Next time you come here by day, the first shop is {sky_shop}% cheaper)"
+      },
+      "outcomes": [
+        {
+          "type": "sky_turn",
+          "what": "knock"
+        },
+        {
+          "type": "say",
+          "text": "「白天来！」",
+          "texts": {
+            "en": "\"Come back in the daytime!\""
+          }
+        }
+      ]
+    },
+    {
+      "label": "「替他把门板扶正。」（体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "\"Straighten the shutters for him.\" (Vitality +{restore_vitality_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "say",
+          "text": "他翻了个身。",
+          "texts": {
+            "en": "He rolls over."
+          }
+        }
+      ]
+    }
+  ]
+}

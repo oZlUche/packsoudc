@@ -123,6 +123,8 @@ const SHARED := &"shared"
 @export var hands_share: float = 0.0
 ## EVENT-MORE-03：这张老图自己的那则事件这一局露不露面的机会（[OldMapEvents]）；0 = 不出
 @export var old_event_share: float = 0.0
+## NIGHT-EVENT-01：夜里、天候里的事件这一局露不露面的机会（[SkyEvents]）；0 = 不出
+@export var sky_event_share: float = 0.0
 
 @export_group("一局的模块（101）")
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。

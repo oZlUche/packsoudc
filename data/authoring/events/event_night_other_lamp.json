@@ -1,0 +1,76 @@
+{
+  "id": "event_night_other_lamp",
+  "title": "另一盏灯",
+  "titles": {
+    "en": "Another Lamp"
+  },
+  "text": "远处也有一盏灯。你停，它也停。",
+  "texts": {
+    "en": "There's another lamp in the distance. When you stop, it stops too."
+  },
+  "options": [
+    {
+      "label": "「把灯举高。」（接下来 {sky_lamp_steps} 步，提灯多看见 {sky_lamp} 步）",
+      "labels": {
+        "en": "\"Raise the lamp.\" (Your lantern reaches {sky_lamp} steps farther for the next {sky_lamp_steps} steps)"
+      },
+      "outcomes": [
+        {
+          "type": "grant_map_buff",
+          "buff": "high_lamp"
+        },
+        {
+          "type": "sky_turn",
+          "what": "look"
+        },
+        {
+          "type": "say",
+          "text": "那边也举高了。",
+          "texts": {
+            "en": "The other one goes up too."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「把灯遮住。」（一盏{item:oil_lamp}）",
+      "labels": {
+        "en": "\"Cover the lamp.\" (One {item:oil_lamp})"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "oil_lamp"
+        },
+        {
+          "type": "say",
+          "text": "等你再打开，那边的灯在你脚边，里面还有半盏油。",
+          "texts": {
+            "en": "When you uncover yours, the other lamp is at your feet, still half full of oil."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「走过去。」（倒计时 −{pass_time_actions}，三件稀有里挑一件）",
+      "labels": {
+        "en": "\"Walk over.\" (Countdown −{pass_time_actions}; pick one of three Rare items)"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 1
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "next_event",
+          "event": "event_night_other_pick"
+        }
+      ]
+    }
+  ]
+}

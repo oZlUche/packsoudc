@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_rt28i"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_6pe5c"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="3_q6ocu"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_eol22"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_0wlvn"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/sky_turn.gd" id="6_sc17x"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_y3j1x"]
+
+[sub_resource type="Resource" id="Resource_4ldry"]
+script = ExtResource("3_q6ocu")
+buff = &"counted_steps"
+
+[sub_resource type="Resource" id="Resource_vuq6w"]
+script = ExtResource("1_rt28i")
+label = "「照着走。」（往后 {sky_steps} 步不花倒计时）"
+labels = {
+"en": "\"Follow the count.\" (Your next {sky_steps} steps don't use up the Countdown)"
+}
+outcomes = Array[ExtResource("2_6pe5c")]([SubResource("Resource_4ldry")])
+
+[sub_resource type="Resource" id="Resource_31fg7"]
+script = ExtResource("3_q6ocu")
+buff = &"eighth_step"
+
+[sub_resource type="Resource" id="Resource_nswxe"]
+script = ExtResource("5_0wlvn")
+text = "「第八步。」"
+texts = {
+"en": "\"Step eight.\""
+}
+
+[sub_resource type="Resource" id="Resource_41kv5"]
+script = ExtResource("1_rt28i")
+label = "「你在哪？」（下一场战斗，对手头三秒命中不了你）"
+labels = {
+"en": "\"Where are you?\" (In the next battle, enemy attacks miss you for the first three seconds)"
+}
+outcomes = Array[ExtResource("2_6pe5c")]([SubResource("Resource_31fg7"), SubResource("Resource_nswxe")])
+
+[sub_resource type="Resource" id="Resource_6o6n1"]
+script = ExtResource("6_sc17x")
+what = &"thin"
+
+[sub_resource type="Resource" id="Resource_5fhea"]
+script = ExtResource("5_0wlvn")
+text = "雾薄了一点。"
+texts = {
+"en": "The fog thins a little."
+}
+
+[sub_resource type="Resource" id="Resource_h6c7n"]
+script = ExtResource("1_rt28i")
+label = "「我自己看。」（这一局多看见 {sky_fog} 步）"
+labels = {
+"en": "\"I'll look for myself.\" (You see {sky_fog} step farther this run)"
+}
+outcomes = Array[ExtResource("2_6pe5c")]([SubResource("Resource_6o6n1"), SubResource("Resource_5fhea")])
+
+[resource]
+script = ExtResource("7_y3j1x")
+id = &"event_fog_voice"
+title = "雾里有人报数"
+titles = {
+"en": "Someone Counting in the Fog"
+}
+text = "「七步，左边是坑。」声音就在旁边，看不见人。"
+texts = {
+"en": "\"Seven steps, pit on the left.\" The voice is right beside you, but you can't see anyone."
+}
+options = Array[ExtResource("1_rt28i")]([SubResource("Resource_vuq6w"), SubResource("Resource_41kv5"), SubResource("Resource_h6c7n")])
