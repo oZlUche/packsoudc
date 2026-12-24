@@ -121,7 +121,12 @@ func first_things() -> Array:
 
 ## 有没见过的就在旁边说一句
 func hint_first(avoid: Callable = Callable()) -> FirstMetNote:
-	return FirstMetNote.offer(self, flow, first_things(), avoid) if _guide == null else null
+	return FirstMetNote.offer(self, flow, first_things(), avoid)
+
+
+## 首次操作的纸签开着吗
+func guiding() -> bool:
+	return _guide != null
 
 
 func close_guide() -> void:

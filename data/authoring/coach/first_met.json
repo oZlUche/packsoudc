@@ -22,6 +22,7 @@
     {"id": "star_lines", "target": "item", "text": "上排从左往右读，放盾和药试试。", "texts": {"en": "The top row reads left to right. Try a shield and a remedy."}},
     {"id": "stacking", "target": "board", "text": "拖一件到另一件上，按提示叠起来。", "texts": {"en": "Drag one item over another and follow the prompt to stack."}},
     {"id": "strapping", "target": "item", "text": "右键这只包，把跨着的长件系上。", "texts": {"en": "Right-click this bag to strap a long item that spans two bags."}},
-    {"id": "staggering", "target": "item", "text": "右键这件，让它第一次晚点出手。", "texts": {"en": "Right-click this to delay its first strike."}}
+    {"id": "staggering", "target": "item", "text": "右键这件，让它第一次晚点出手。", "texts": {"en": "Right-click this to delay its first strike."}},
+    {"id": "brewing", "target": "book", "text": "照这些提示摆，封好再去出征。", "texts": {"en": "Lay it out by these clues, seal it, then set out."}}
   ]
 }

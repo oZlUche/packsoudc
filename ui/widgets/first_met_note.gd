@@ -53,7 +53,7 @@ static func due(p_flow: GameFlow, p_id: StringName) -> bool:
 ## 在 [param host] 上说 [param p_things] 里第一样没说过的。都说过、这一屏正挂着一句时返回 null
 static func offer(host: Control, p_flow: GameFlow, p_things: Array, p_avoid: Callable = Callable()) -> FirstMetNote:
 	var fresh := p_things.filter(func(x: Array) -> bool: return due(p_flow, x[0]))
-	if fresh.is_empty():
+	if fresh.is_empty() or (host is GameScreen and (host as GameScreen).guiding()):
 		return null
 	if is_instance_valid(_current) and not _current.is_queued_for_deletion():
 		if _current.get_parent() == host:
