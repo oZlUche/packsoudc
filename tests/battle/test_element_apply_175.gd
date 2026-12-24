@@ -70,7 +70,7 @@ static func run_rule_shape(t: TestCase) -> void:
 		t.check(item.rules[int(item.attached[0]["rule_index"])].trigger is OnDamage, "挂上的是 on_damage 那条")
 	t.eq(ReactionResolver.elements_of_item(item), [&"fire"] as Array[StringName], "它带火（因为施加灼伤）")
 	var text := Glossary.strip_bbcode(ItemTooltip.describe(inst, g))
-	t.check(text.contains("火焰") and text.contains("对手获得灼伤×1") and not text.contains("打中后"), "417：战斗小节写火焰伤害与「对手获得灼伤×1」（%s）" % text)
+	t.check(text.contains("火焰") and text.contains("使对手获得灼伤×1") and not text.contains("打中后"), "417：战斗小节写火焰伤害与「使对手获得灼伤×1」（%s）" % text)
 	t.check(not text.contains("附加：") and not text.contains("火焰攻击"), "不写成「附加 ← …」，也不合成「火焰攻击」")
 	var body := String(ItemTooltip.describe_full(inst, g)["fight"])     # 417：伤害与施加进「战斗」小节
 	t.check(body.contains("[color=@dmg_fire]") and not body.contains("[url=term:fire]"), "伤害数用伤害类型色、不是关键词（%s）" % body)
@@ -80,7 +80,7 @@ static func run_rule_shape(t: TestCase) -> void:
 	lone.applies = [_ea("chill", 2)] as Array[ElementApply]
 	var item2 := H._compiled(9, "y", {}, [])
 	BattleCompiler._attach(item2, ElementApply.rule_of(lone.applies), ElementApply.ORIGIN)
-	t.eq(ItemTooltip.applies_line(item2.rules[0]), "命中后对手获得寒冷×2", "没有武器句：单写「命中后对手获得寒冷×2」")
+	t.eq(ItemTooltip.applies_line(item2.rules[0]), "[攻击命中时] 使对手获得寒冷×2", "没有武器句：单写「命中后使对手获得寒冷×2」")
 
 
 static func run_elements_of_item(t: TestCase) -> void:
@@ -187,8 +187,8 @@ static func run_staff_cycle(t: TestCase) -> void:
 	t.eq(ReactionResolver.elements_of_item(a_spec.item_of(alone["staff"].uid)), [] as Array[StringName], "木棍不带元素")
 
 	var text := Glossary.strip_bbcode(ItemTooltip.describe(b["staff"], b["board"]))
-	var ice_at := text.find("点冰霜伤害，对手获得寒冷×1")
-	t.check(ice_at >= 0 and text.find("点火焰伤害，对手获得灼伤×1") > ice_at, "补 5.4：每颗一句两段（作者 2026-10-16：每颗一行，顺时针）（%s）" % text)
+	var ice_at := text.find("点冰霜伤害，使对手获得寒冷×1")
+	t.check(ice_at >= 0 and text.find("点火焰伤害，使对手获得灼伤×1") > ice_at, "补 5.4：每颗一句两段（作者 2026-10-16：每颗一行，顺时针）（%s）" % text)
 
 
 static func run_forge_and_enchant(t: TestCase) -> void:

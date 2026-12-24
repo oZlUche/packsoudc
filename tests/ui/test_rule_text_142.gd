@@ -14,12 +14,12 @@ static func run_six_items(t: TestCase) -> void:
 	t.begin("142 · 六件流血 / 中毒道具：谁施加、施加给谁、几层、方向、条件都写出来")
 	var c := TestSupport.load_content()
 	var want := {
-		&"bloodhound_sigil": "[你给对手施加流血时] 自身获得【强攻】×1",
-		&"bloodlust_bracer": "[你给对手施加流血时] 自身获得【加速】×1",
-		&"festering_blade": "[每 1.4 秒] 造成物理伤害，对手获得流血×1",
-		&"bloodletter": "[每 1.1 秒] 造成物理伤害，对手获得流血×1 / [出手时] 若对手流血至少 6 层，对手每层流血造成 4 点物理伤害",
+		&"bloodhound_sigil": "[你给对手施加流血时] 使自身获得【强攻】×1",
+		&"bloodlust_bracer": "[你给对手施加流血时] 使自身获得【加速】×1",
+		&"festering_blade": "[每 1.4 秒] 造成物理伤害，使对手获得流血×1",
+		&"bloodletter": "[每 1.1 秒] 造成物理伤害，使对手获得流血×1 / [出手时] 若对手流血至少 6 层，对手每层流血造成 4 点物理伤害",
 		&"wound_salt": "[造成物理伤害前] 若对手有流血，伤害 +20%",
-		&"viper_gland": "[你给对手施加中毒时] 对手获得【剧毒】×1",
+		&"viper_gland": "[你给对手施加中毒时] 使对手获得【剧毒】×1",
 	}
 	for id in want:
 		var def := c.items.get_def(id)
