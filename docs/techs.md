@@ -105,7 +105,7 @@
 | board_stack | 1 | 0 | 1 |  |  |
 | board_stack | 2 | 0 | 2 |  |  |
 | board_stack | 3 | 0 | 3 |  |  |
-| board_stack | 4 | 0 | 4 |  |  |
+| board_stack | 4 | 0 | 3 |  |  |
 | false_bottom | 1 | 0 | 1 |  |  |
 | false_bottom | 2 | 0 | 2 |  |  |
 | rehearsal | 1 | 0 | 1 |  |  |

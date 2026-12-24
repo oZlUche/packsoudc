@@ -90,8 +90,14 @@ func _main() -> void:
 	quit(0)
 
 
+## 出发前给这一局的局外进度动手脚，子类用（PURSE-01）
+func _outfit(_f: GameFlow) -> void:
+	pass
+
+
 func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: int) -> Dictionary:
 	var f := FS.flow(c, "encsim", hp)
+	_outfit(f)
 	f.settings.battle_trace = false     # 每场写三份日志会越跑越慢
 	if difficulty != null and difficulty.requires_unlock != &"":
 		f.meta.grant_unlock(difficulty.requires_unlock)

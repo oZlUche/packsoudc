@@ -1,5 +1,5 @@
 ## COMM-EVEN-01：一趟出征平均遇得到什么 —— 各种点、各种仗、翻出来的每一种东西。委托和纸条要几趟办得成，照这份算：
-##   godot --headless --path . --script res://tools/sim/commission_sim.gd -- <每张图几局> <输出 jsonl> [章节，逗号隔开] [从第几局起]
+##   godot --headless --path . --script res://tools/sim/commission_sim.gd -- <每张图几局> <输出 jsonl> [章节，逗号隔开] [从第几局起] [带着哪些科技，如 hauling=3,board_rows=2]
 ## 机器人和 [code]encumbrance_sim.gd[/code] 一样走；仗当打赢了，不看输赢。每局一行，
 ## 接着用 [code]tools/sim/commission_table.gd[/code] 出大表
 extends "res://tools/sim/encumbrance_sim.gd"
@@ -11,6 +11,9 @@ var _fought := {}
 ## 资源点按那一种分开记：{矿点…: {"n": 搜过几个, "items": {道具: 件数}}}；"" = 别处来的
 var _by := {}
 var _searched := {}
+## PURSE-01：这批局带着哪些科技 {id: 级}
+var _have := {}
+var _techs: Array = []
 
 
 func _main() -> void:
@@ -19,6 +22,10 @@ func _main() -> void:
 	var from := int(args[3]) if args.size() > 3 else 0
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters", "hunter_defs", "difficulties", "meta_rules"])
 	difficulty = c.difficulties[0]
+	if args.size() > 4:
+		_techs = ContentPaths.load_typed(ContentPaths.TECHS, TechDef)
+		for part in String(args[4]).split(",", false):
+			_have[part.get_slice("=", 0)] = int(part.get_slice("=", 1))
 	out_file = FileAccess.open(String(args[1]), FileAccess.WRITE)
 	var kit: LoadoutDef = c.loadouts.filter(func(l: LoadoutDef) -> bool: return l.id == &"standard")[0]
 	var who: Array = c.characters.filter(func(x: CharacterDef) -> bool: return x.id in [&"marcus", &"brutus", &"andreus"])
@@ -37,12 +44,27 @@ func _main() -> void:
 			_run_now = null
 			var rec := _one_run(StringName(String(ch.map_source.scale_options()[0]["id"])), who[i % who.size()], kit, seed_)
 			var row := {"chapter": String(ch.id), "seed": seed_, "steps": rec.get("steps", 0), "out": rec.get("extracted", false), "why": "%s %s" % [rec.get("error", rec.get("why", "")), rec.get("reason", "")], "nodes": rec.get("nodes", {}),
-				"seen": _seen, "home": (rec.get("items", []) as Array).map(func(x: Array) -> String: return x[0]), "foes": _foes, "by": _by, "map": _census()}
+				"seen": _seen, "home": (rec.get("items", []) as Array).map(func(x: Array) -> String: return x[0]), "worth": _worth(rec.get("items", [])), "coins": _run_now.wallet.balance if _run_now != null and _run_now.wallet != null else 0,
+				"load": [_run_now.carry_weight(), _run_now.carry_capacity()] if _run_now != null else [], "insight": ScoreRules.load_rules().insight_for(int(rec.get("score", 0))), "foes": _foes, "by": _by, "map": _census()}
 			out_file.store_line(JSON.stringify(row))
 			out_file.flush()
 			print("[sim] ", ch.id, " ", i, " ", row["steps"], " ", row["nodes"])
 	out_file.close()
 	quit(0)
+
+
+func _outfit(f: GameFlow) -> void:
+	if _have.is_empty():
+		return
+	f.tech_defs.assign(_techs)
+	f.meta.tech_levels = _have.duplicate()
+	f.derive_techs()
+
+
+## 带回家的每件在集市卖多少，和 [code]home[/code] 一一对应（PURSE-01）
+func _worth(got: Array) -> Array:
+	return got.map(func(x: Array) -> int:
+		return MetaState.sell_price_of(ItemInstance.create(c.items.get_def(StringName(String(x[0]))))))
 
 
 func _settle_one(f: GameFlow) -> void:
