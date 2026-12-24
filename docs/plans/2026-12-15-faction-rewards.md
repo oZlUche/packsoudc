@@ -7,6 +7,8 @@
 > | [NOTE-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#note-01) | 第三节左列，已登场六方各一条 | fix-02 | `collab/note-01-r1` | 已入 main #3051 |
 > | [NOTE-02](../collaboration/推进/发布/2026-12-23-内容第十九批.md#note-02) | 第三节右列前六行 | fix-06 | `collab/note-02-r1` | 已指定，待开工 |
 > | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已交，待合入（claude-4，2026-12-24） |
+> | [NOTE-02](../collaboration/推进/发布/2026-12-23-内容第十九批.md#note-02) | 第三节右列前六行 | fix-06 | `collab/note-02-r1` | 已交付，等合并 |
+> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
 > | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 使团的 75、100 和两种纸条 | claude-1 | `collab/envoy-02-r1` | 已指定，待开工 |
 > | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
 > | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 使团的 75、100 和两种纸条 | claude-1 | `collab/envoy-02-r1` | 已交，待合入（claude-1，2026-12-24） |
