@@ -72,7 +72,7 @@ static func def_of(id: String, note: Dictionary) -> CommissionDef:
 	st.params = (note.get("params", {}) as Dictionary).duplicate(true) if note.get("params", null) is Dictionary else {}
 	st.where = (Commissions.GOALS.get(st.goal, [CommissionStage.FIELD]) as Array)[0]
 	st.text = Names.pick(note.get("texts", {}) if note.get("texts", null) is Dictionary else {}, String(note.get("text", ""))).replace("{n}", str(st.count))
-	st.text += _gate_text(st.params)
+	st.text += _gate_text(st.params) + JointNotes.tried_text(st.params)
 	d.stages = [st] as Array[CommissionStage]
 	return d
 
