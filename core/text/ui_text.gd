@@ -569,6 +569,13 @@ const TEXT := {
 	"perk.said_kept": {"zh": "留下 1 件%s作种", "en": "Kept 1 %s for seed"},
 	"perk.said_swap": {"zh": "换回 1 件%s", "en": "Traded 1 for %s"},
 	"deal.share": {"zh": "拼单 −%d", "en": "Shared −%d"},
+	"smelt.key": {"zh": "现炼 %d 块 +%d", "en": "Smelt %d +%d"},     # TECH-TREE-03
+	"smelt.tip": {"zh": "差的秘银锭这一次一起炼好：用 %d 块银锭、%d 金", "en": "Smelts the missing mithril as part of this craft: %d silver ingots, %d gold"},
+	"compare.key": {"zh": "并排", "en": "Compare"},
+	"compare.tip": {"zh": "再点一件成品，和这件放在一起看共用的料和占格", "en": "Click another item to compare shared materials and size"},
+	"compare.cells": {"zh": "占 %d 格", "en": "%d cells"},
+	"compare.enough": {"zh": "仓库里的料够两件都打", "en": "You have the materials for both"},
+	"compare.short": {"zh": "仓库里的料不够两件都打", "en": "Not enough materials for both"},
 	"deal.share_tip": {"zh": "这一笔工钱省 %d 金。每次出征回来只有一次", "en": "Cuts this fee by %d gold. Once per expedition"},
 	"deal.cart": {"zh": "改运输", "en": "Haul instead"},
 	"deal.cart_tip": {"zh": "改成带出 2 件材料，不用上交。每轮告示一次", "en": "Bring back 2 materials instead and keep them. Once per board refresh"},
@@ -813,6 +820,8 @@ const TEXT := {
 	"tip.pack_greed_hunter": {"zh": "加满时，最近的猎手会提前走一步，每张图一次", "en": "At the cap, the nearest hunter takes one step early, once per map"},
 	"hunter.greed": {"zh": "钱袋太响：猎手下一步会多走一步", "en": "Your purse is loud: the hunter will take an extra step next turn"},
 	"shop.gap_pair": {"zh": "裂隙双袋要两只一起", "en": "Rift Bags trade as a pair"},
+	"tip.frame_given": {"zh": "驮架：这只包里的材料减重 %d", "en": "Pack rig: materials in this bag weigh %d less"},     # TECH-TREE-03
+	"tip.frame_cut": {"zh": "驮架：减重 %d", "en": "Pack rig: %d less weight"},
 	"tip.haul_cut": {"zh": "%s：减重 %d", "en": "%s: %d less weight"},
 	"tip.snapped_string": {"zh": "贴着它的武器耐力不够时照样出手，差多少耐力就扣多少生命；生命不够付时等耐力", "en": "Weapons touching it act even without enough Stamina, paying the missing amount in HP; if HP can't cover it, they wait"},
 	"tip.bridge_mirror": {"zh": "贴着它的道具彼此都算相邻；指定方向的格子不算", "en": "Items touching it all count as adjacent to each other; fixed-direction slots don't"},
@@ -1140,6 +1149,11 @@ const TEXT := {
 	"level.skip": {"zh": "跳过 %d", "en": "Skip %d"},     # 396
 	"level.skip_tip": {"zh": "这次不选", "en": "Pass on this pick"},
 	"level.remove": {"zh": "禁用 %d", "en": "Ban %d"},
+	"level.defer": {"zh": "暂缓 %d", "en": "Hold %d"},     # TECH-TREE-03
+	"level.defer_tip": {"zh": "选一张牌，随后 %d 次选牌不出现，之后会回来。有其他牌可选时，立即补上空位。每张牌只能暂缓一次。", "en": "Choose a card to keep away for your next %d picks. Another takes its place if available. Each card can be held once."},
+	"level.defer_again": {"zh": "「%s」已经暂缓过", "en": "\"%s\" was already held"},
+	"level.defer_repick": {"zh": "改信补选时不能暂缓", "en": "You can't hold cards while repicking for a new faith"},
+	"level.defer_only": {"zh": "没有别的牌可选", "en": "No other cards to offer"},
 	"level.remove_tip": {"zh": "选一张牌，本局不再出现。有其他牌可选时，立即补上空位。", "en": "Choose a card to ban for this run. Another takes its place if available."},
 	"level.none_left": {"zh": "次数用完了（局外科技可以加）", "en": "None left (camp techs add more)"},
 	"level.kind_stat": {"zh": "属性", "en": "Stats"},
@@ -2929,6 +2943,8 @@ const TEXT := {
 	"bonus.scout": {"zh": "侦察 %.0f", "en": "Scouting %.0f"},
 	"bonus.shop_price": {"zh": "商店买价 ×%.2f", "en": "Shop buying prices ×%.2f"},
 	"bonus.level_rerolls": {"zh": "升级选牌可重选 %d 次", "en": "Level-up rerolls: %d"},     # 372
+	"bonus.level_defers": {"zh": "升级选牌可暂缓 %d 次：那张牌随后 %d 次选牌不出现", "en": "Level-up holds: %d. A held card stays away for your next %d picks"},     # TECH-TREE-03
+	"bonus.haul_frame": {"zh": "负重上限 +%d%%，一只包里的普通材料减重一半，最多减基础负重的 %d%%", "en": "Load limit +%d%%. Common materials in one bag weigh half, up to %d%% of your base limit"},
 	"bonus.level_removals": {"zh": "升级选牌可禁用 %d 次", "en": "Level-up bans: %d"},     # 372
 	"bonus.shop_first": {"zh": "每家商店头一件货 ×%.2f，之后原价", "en": "First good at each shop ×%.2f, then full price"},
 	"bonus.keep_small": {"zh": "战败时身上前 %d 金保住 %d%%，超出的保住 %d%%", "en": "If you die: first %d coins keep %d%%, the rest %d%%"},

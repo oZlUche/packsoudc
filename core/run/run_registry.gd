@@ -15,6 +15,8 @@ const RUN_EFFECTS := {
 	&"god_card": "res://core/run/effects/god_card.gd",     # 388
 	&"level_rerolls": "res://core/run/effects/level_rerolls.gd",     # 372
 	&"level_removals": "res://core/run/effects/level_removals.gd",     # 372
+	&"level_defers": "res://core/run/effects/level_defers.gd",     # TECH-TREE-03【暂缓】
+	&"haul_frame": "res://core/run/effects/haul_frame_bonus.gd",     # TECH-TREE-03【驮架】
 	&"keep_on_death": "res://core/run/effects/keep_on_death.gd",
 	&"extra_searches": "res://core/run/effects/extra_searches.gd",
 	&"shop_price_mult": "res://core/run/effects/shop_price_mult.gd",

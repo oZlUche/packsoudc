@@ -2465,7 +2465,8 @@ func encumbrance_state() -> Dictionary:
 	for e in ch.run_effects():     # 256：角色被动也算（马库斯「操练」武器减重）
 		e.modify(ctx)
 	var cap := ctx.carry_capacity_of(ch.weight_capacity)     # 149：科技按百分比
-	var w := ItemWeight.total_scaled(board, ctx.weight_pct)
+	var frame := HaulFrame.plan(board, floori(ch.weight_capacity * ctx.haul_frame_cap / 100.0), ctx.weight_pct)     # TECH-TREE-03【驮架】
+	var w := maxi(0, ItemWeight.total_scaled(board, ctx.weight_pct) - HaulRelief.total(board) - int(frame["total"]))
 	return {"weight": w, "cap": cap, "level": rules.level_of(w, cap), "rules": rules}
 
 

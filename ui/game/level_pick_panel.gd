@@ -206,7 +206,7 @@ func rebuild() -> void:
 	if train_hint != "":
 		notes.append(train_hint)
 	if removing:
-		notes.append(UiText.t("level.remove_tip"))
+		notes.append(UiText.t("level.defer_tip") % LevelDefer.ROUNDS if level.defers() else UiText.t("level.remove_tip"))
 	if folding:
 		notes.append(UiText.t("kit.folder_tip"))
 	if stilling:
@@ -292,9 +292,10 @@ func rebuild() -> void:
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
 	_reroll.tooltip_text = UiText.t("level.reroll_tip") if level.rerolls_left() > 0 else UiText.t("level.none_left")
 	_remove.visible = level.removals_total() > 0     # 434：没点科技【禁用】就不摆
-	_remove.text = UiText.t("level.remove") % level.removals_left()
+	var hold := level.defers()     # TECH-TREE-03：科技换成了【暂缓】
+	_remove.text = UiText.t("level.defer" if hold else "level.remove") % level.removals_left()
 	_remove.disabled = level.removals_left() <= 0 or seed_pick
-	_remove.tooltip_text = UiText.t("level.remove_tip") if level.removals_left() > 0 else UiText.t("level.none_left")
+	_remove.tooltip_text = (UiText.t("level.defer_tip") % LevelDefer.ROUNDS if hold else UiText.t("level.remove_tip")) if level.removals_left() > 0 else UiText.t("level.none_left")
 	_remove.modulate = Color(1.0, 0.86, 0.7) if removing else Color.WHITE     # 等着点一张：键染暖色
 	_skip.visible = level.skips_total() > 0
 	_skip.text = UiText.t("level.skip") % level.skips_left()
@@ -874,7 +875,12 @@ func choose(i: int) -> void:
 		return
 	if removing:
 		removing = false
-		level.remove(i)
+		if level.defers():
+			var why := level.defer_card(i)
+			if why != "":
+				NoticeLayer.post(self, why)
+		else:
+			level.remove(i)
 	elif i >= 0 and i < level.offer().size() and level.offer()[i] in LevelModule.EXPANSIONS:
 		_expand_options(i, level.offer()[i])
 		return

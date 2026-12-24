@@ -1527,7 +1527,15 @@ func carry_weight() -> int:
 	elif character_id == &"collector" and board != null:
 		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
+	discount += int(haul_frame()["total"])     # TECH-TREE-03【驮架】
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
+
+
+## TECH-TREE-03【驮架】现在减了哪只包里的哪几件（[method HaulFrame.plan]）；没有这一项全是 0
+func haul_frame() -> Dictionary:
+	var ctx := buff_context()
+	var base := character.weight_capacity if character != null else 0
+	return HaulFrame.plan(board, floori(base * ctx.haul_frame_cap / 100.0), ctx.weight_pct)
 
 
 ## 负重上限 = 角色的 ×（1 + 科技的百分比）+ 加算（[method RunContext.carry_capacity_of]，149）。0 = 不算负重（没角色、角色没配）
