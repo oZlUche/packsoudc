@@ -16,6 +16,10 @@ const SWING_PCT := 8
 const WEIGHT_PCT := 2
 
 
+func card_art() -> String:
+	return "level/card_vitality"
+
+
 #region 开战
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := BrutusBattle.of(spec)

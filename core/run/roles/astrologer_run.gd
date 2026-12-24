@@ -16,6 +16,16 @@ const WARD_STAR_SHARE := 0.05
 const LIBRA_ARMOR := 0.15
 
 
+func card_art() -> String:
+	return "level/card_element_echo"
+
+
+func kit_skill() -> Dictionary:
+	return {"active": true,
+		"name": {"zh":"改星 · 星轨仪", "en":"Rechart · Star Chart"},
+		"text": {"zh":"每章可改写两处附近未访地点。经尺上排左起连放两件治疗品，首疗额外恢复三点。", "en":"Rechart two nearby unvisited stops per chapter. Two remedies at the top left of the chart add three to the first heal."}}
+
+
 #region 开战
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := AstrologerBattle.of(spec)

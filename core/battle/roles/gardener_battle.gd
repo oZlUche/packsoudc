@@ -185,5 +185,10 @@ func opening(ctx: BattleContext, me: CombatantRuntime) -> void:
 
 
 ## 战记一行；[param item] = 出手的武器
+## 战记里【嫁接】那一行
+static func told(e: BattleEvent, who: String, item: String) -> String:
+	return who + " " + message(e, item)
+
+
 static func message(e: BattleEvent, item: String) -> String:
 	return UiText.t("log.graft_%s" % e.get_name(&"group")) % [item, TextTemplate.num(snappedf(StatMath.to_float(e.get_int(&"fp")), 0.1))]

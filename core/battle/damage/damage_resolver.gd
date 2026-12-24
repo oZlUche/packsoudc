@@ -354,7 +354,7 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		"block": packet.block,
 		"aegis": packet.aegis,     # 411
 		"amount": -packet.applied,
-		"provokes": td.provokes and packet.origin != "brutus_toss",
+		"provokes": td.provokes and not packet.quiet,
 		"source_side": packet.source_side,
 		"uid": packet.source_uid,
 		"crit": packet.crit,     # 104

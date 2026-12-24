@@ -4,6 +4,10 @@ class_name GardenerRun
 extends RoleRun
 
 
+func card_art() -> String:
+	return "level/card_next_search"
+
+
 ## 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁
 func unlocked(flow: GameFlow) -> bool:
 	return flow.facility_open(&"nursery") and flow.meta.nursery.seq > 0

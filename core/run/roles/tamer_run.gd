@@ -3,6 +3,16 @@ class_name TamerRun
 extends RoleRun
 
 
+func card_art() -> String:
+	return "level/card_weapon_haste"
+
+
+func kit_skill() -> Dictionary:
+	return {"active": false,
+		"name": {"zh":"驯服 · 兽栏", "en":"Tame · Kennel"},
+		"text": {"zh":"打赢普通或精英野兽后，可以放弃这一场的战利品，带走它的幼崽。兽栏只放宠物，栏里的宠物不计重。", "en":"After beating a normal or elite beast, give up that fight's spoils to take its cub. The kennel holds pets only, and pets inside weigh nothing."}}
+
+
 ## 累计打赢三种不同的野兽（旧存档按图鉴补算）
 func unlocked(flow: GameFlow) -> bool:
 	return TamerTame.unlocked(flow.meta, flow.enemies)

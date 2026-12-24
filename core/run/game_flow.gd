@@ -5681,12 +5681,8 @@ static func load_loadouts() -> Array[LoadoutDef]:
 static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
-	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector", &"tamer", &"merchant"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
-		if extra.find(a.id) == extra.find(b.id):
-			return String(a.id) < String(b.id)
-		return extra.find(a.id) < extra.find(b.id))
+		return a.order < b.order if a.order != b.order else String(a.id) < String(b.id))
 	return out
 
 

@@ -68,7 +68,7 @@ func resolve_due(ctx: BattleContext, me: CombatantRuntime) -> void:
 
 ## 07B02 护身弹：敌方直接攻击命中、扣护甲前，消耗下一件材料抵挡至多原单发伤害，按实际抵挡量反击
 func shield(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket, amount: int) -> int:
-	if amount <= 0 or packet.origin == "brutus_toss" or not packet.is_attack() or packet.pure or packet.def().pure \
+	if amount <= 0 or packet.quiet or not packet.is_attack() or packet.pure or packet.def().pure \
 			or packet.source_side < 0 or packet.source_side == me.side or String(launcher.get("mode", "")) != "guard":
 		return amount
 	var entry := _entry()

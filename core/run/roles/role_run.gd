@@ -36,6 +36,16 @@ static func by_id(id: StringName) -> RoleRun:
 	return _made[id]
 
 
+## 自己的牌没有单独的图时用哪一张（美术目录里的名字）；空 = 没有
+func card_art() -> String:
+	return ""
+
+
+## 选角色屏上写的随身家伙：{"active": 是不是主动, "name", "text"}（两样都是 zh / en 一对）。空 = 没有要写的
+func kit_skill() -> Dictionary:
+	return {}
+
+
 #region 一局的头尾
 ## 选人页能不能选
 func unlocked(_flow: GameFlow) -> bool:

@@ -12,6 +12,10 @@ const MARCH_PCT := 5
 const MARCH_MOST := 5
 
 
+func card_art() -> String:
+	return "level/card_vitality"
+
+
 func installed(run: RunState) -> void:
 	run.install_module(MarcusVeteranModule.new())
 

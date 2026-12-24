@@ -22,6 +22,16 @@ const SALVAGE := {
 static var _splitting := false
 
 
+func card_art() -> String:
+	return "level/card_next_search"
+
+
+func kit_skill() -> Dictionary:
+	return {"active": true,
+		"name": {"zh":"拆分 · 打捆", "en":"Salvage · Bundle"},
+		"text": {"zh":"在地图上拆分装备，零件落在脚下。同种白绿材料可拖叠打捆，只省格子。破袋里放材料更易搜到同种。", "en":"Salvage gear on the map. Parts drop here. Stack matching white or green materials to save space. A sample in the rag bag boosts matching finds."}}
+
+
 func installed(run: RunState) -> void:
 	var held: WeakRef = weakref(run)     # 棋盘归这一局管，不能反过来再抓着它
 	var check := func() -> void: _check_stitches(held.get_ref())

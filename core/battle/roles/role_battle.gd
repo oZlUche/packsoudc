@@ -11,6 +11,11 @@ const CODED: Array[String] = [
 	"res://core/battle/roles/tamer_battle.gd",
 	"res://core/battle/roles/gardener_battle.gd",
 ]
+## 要在战记里单写一行的事件（`effect` 的值）→ 写这一行的角色文件：[code]static func told(e, who, item) -> String[/code]
+const TOLD: Dictionary[String, String] = {
+	"brutus_burn": "res://core/battle/roles/brutus_battle.gd",
+	"garden_graft": "res://core/battle/roles/gardener_battle.gd",
+}
 
 
 ## 从诊断包里认出是哪个角色的一份；没有 = null

@@ -5,6 +5,16 @@ extends RoleRun
 const Roles := preload("res://core/run/role_rules.gd")
 
 
+func card_art() -> String:
+	return "level/card_weapon_haste"
+
+
+func kit_skill() -> Dictionary:
+	return {"active": false,
+		"name": {"zh":"随身机关匣", "en":"Gear Case"},
+		"text": {"zh":"匣内右侧武器出手会带动左侧武器，分别消耗耐力。左侧武器默认不自行出手。", "en":"Right-side attacks drive the left column. Each pays its own stamina. The left column starts with automatic attacks off."}}
+
+
 #region 选牌
 func card_useful(run: RunState, card_id: StringName) -> bool:
 	if card_id in MechanistCase.EXPANSIONS:
