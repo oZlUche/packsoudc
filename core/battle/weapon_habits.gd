@@ -23,6 +23,7 @@ static func _on_cooldown(rt: RuleRuntime) -> bool:
 
 ## 赶车鞭：打中之后，点亮的那几把下一次出手提前。推动不算出手，不会引出别的跟随；被停住的那件最早推到放开那一刻
 static func after_hit(ctx: RuleContext) -> void:
+	Gloves.on_hit(ctx)     # GLOVE-01 架鹰手套
 	push(ctx, int((ctx.owner.item_push.get(ctx.source_uid(), {}) as Dictionary).get("delta", 0)))
 
 

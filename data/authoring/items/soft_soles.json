@@ -1,0 +1,20 @@
+{
+  "id": "soft_soles",
+  "display_name": "软底鞋",
+  "display_names": {
+    "en": "Soft Soles"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "leather"
+}

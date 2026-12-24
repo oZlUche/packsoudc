@@ -837,6 +837,7 @@ func _draw() -> void:
 		var dormant := show_adjacency and FaithState.is_inert(item.def, active_faith)     # 信仰重构 B：派生赐福版基础层还在，不压灰
 		# 2026-10-22（作者）：标了「不参战」的也压灰、写小字 —— 不然看不出这一场为什么没算它
 		var benched := item.is_benched()
+		dormant = dormant or Boots.idle(inventory, item)     # GLOVE-01：没穿上的靴子变淡
 		var muted := dim_filter.is_valid() and not bool(dim_filter.call(item))
 		if view_mode == VIEW_EROSION:
 			muted = muted or erosion_note(item) == ""     # §6 侵蚀：没被侵蚀的压灰

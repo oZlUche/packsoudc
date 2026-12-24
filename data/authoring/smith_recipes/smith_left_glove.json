@@ -1,0 +1,10 @@
+{
+  "id": "smith_left_glove",
+  "output": "left_glove",
+  "inputs": {
+    "silk_bolt": 1,
+    "tanned_leather": 1
+  },
+  "funds": 150,
+  "group": "trinket"
+}

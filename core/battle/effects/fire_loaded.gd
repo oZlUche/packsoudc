@@ -15,7 +15,8 @@ func apply(ctx: RuleContext) -> void:
 	var entry := current(ctx)
 	var mult := ctx.owner.power_of(ctx.source_uid())     # 273：杖的威力系数，整下乘
 	if entry.is_empty():
-		deal(ctx, damage_type, 0, mult)
+		if deal(ctx, damage_type, 0, mult):
+			Gloves.on_hit(ctx)     # GLOVE-01
 		return
 	var landed := deal(ctx, StringName(entry.get("type", damage_type)), int(entry.get("damage", 0)), mult)
 	if int(entry.get("true", 0)) > 0:
@@ -23,6 +24,8 @@ func apply(ctx: RuleContext) -> void:
 	# 175 补充五：这颗晶石的元素是**施加**的，不是伤害类型顺带的 —— 打中了才给对手叠它的那几层（[member CompiledItem.loaded] 的 applies）
 	var app: Dictionary = entry.get("applies", {})
 	var buff := ReactionResolver.mark_buff(StringName(String(app.get("buff", ""))))
+	if landed:
+		Gloves.on_hit(ctx)     # GLOVE-01
 	if landed and buff != null:
 		var foe := ctx.opponent()
 		if foe != null and not foe.dead:
