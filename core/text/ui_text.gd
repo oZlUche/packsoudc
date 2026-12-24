@@ -1053,6 +1053,19 @@ const TEXT := {
 	"role.route_none": {"zh": "现在没有可选的路线", "en": "No route to pick right now"},
 	"role.train": {"zh": "传动", "en": "Gears"},
 	"role.salvage": {"zh": "拆分", "en": "Salvage"},
+	"move.open": {"zh": "%s（第 %d 行第 %d 列）· 取词条", "en": "%s (row %d, column %d) · Take affix"},     # SCAV-MOVE-01
+	"move.title": {"zh": "拆东补西 · 取%s的词条", "en": "Take an affix from %s"},
+	"move.cost": {"zh": "这件和它的零件都不要了。移过去的词条管到离场。", "en": "You give up this item and its parts. The moved affix lasts until you leave."},
+	"move.target": {"zh": "%s（第 %d 行第 %d 列）", "en": "%s (row %d, column %d)"},
+	"move.replace": {"zh": "上次移来的那条会先拿掉", "en": "The affix moved here earlier is removed first"},
+	"move.free": {"zh": "放进空位：%s", "en": "Into the empty slot: %s"},
+	"move.cover": {"zh": "%s 换成 %s", "en": "Replace %s with %s"},
+	"move.numbers": {"zh": "　%s %d → %d", "en": "  %s %d → %d"},
+	"move.keep": {"zh": "有 %d%% 会留下一件零件", "en": "%d%% chance to keep one part"},
+	"move.done": {"zh": "词条移到了%s上", "en": "Affix moved to %s"},
+	"move.kept": {"zh": "，脚下留了一件%s", "en": ". A %s was left at your feet"},
+	"move.fail": {"zh": "现在移不了", "en": "Can't be moved right now"},
+	"move.unsaved": {"zh": "本次操作尚未保存，请重试保存", "en": "This hasn't been saved yet. Try saving again"},
 	"role.private_shop": {"zh": "私人商店", "en": "Private Shop"},     # COLLECTOR-03
 	"role.private_shop_tip": {"zh": "叫随行商人来做买卖，不花钱", "en": "Call your travelling merchant to trade. Free"},
 	"shop.invest": {"zh": "投资", "en": "Invest"},     # COLLECTOR-06

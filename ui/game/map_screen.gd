@@ -4385,7 +4385,7 @@ func _role_menu() -> void:
 	var col := _vbox(8)
 	panel.content.add_child(col)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(430, 280)
+	scroll.custom_minimum_size = Vector2(600 if ScavengerRun.open(_run) else 430, 280)
 	col.add_child(scroll)
 	var list := _vbox(6)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4416,15 +4416,62 @@ func _role_menu() -> void:
 					parts.append(Names.of(_run.items.get_def(id)))
 				var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
 				list.add_child(_button(caption, _role_apply.bind(false, it.uid, 0), 14))
-				if RoleRules.rank(_run, "transfer") > 0:
-					for target: ItemInstance in _run.board.items():
-						for option in ScavengerRun.transfer_options(_run, it, target):
-							var old := String(option.covered.get("text", "空槽"))
-							var tip := "拆东补西预览 · %s %s：%s → %s，保留零件概率 %d%%" % [Names.of(target.def), target.origin, old, option.gain.text, option.chance]
-							list.add_child(_label(tip, 14, UiPalette.DIM))
+		for it in ScavengerRun.sources(_run):     # SCAV-MOVE-01
+			list.add_child(_button(UiText.t("move.open") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1], _move_menu.bind(it.uid), 18, UiTheme.TIER_PLAIN))
 	if list.get_child_count() == (0 if star else 1):
 		list.add_child(_label("没有可改的地点或次数已用完" if star else "背包内没有可拆分的自有物品", 14, UiPalette.DIM))
 	col.add_child(_button("取消", cancel_extract, 14))
+
+
+## SCAV-MOVE-01【拆东补西】：放弃这件，选一条词条移到哪件的哪一位。每行写着盖住什么、数值从多少到多少，点了就移
+func _move_menu(uid: int) -> void:
+	cancel_extract()
+	var source := _run.board.get_item(uid)
+	if source == null or not _map_available():
+		return
+	_confirm = _shade(0.7, true)
+	var panel := _modal_panel(UiText.t("move.title") % Names.of_item(source), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	col.add_child(_label(UiText.t("move.cost"), 14, UiPalette.DIM))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(640, 300)
+	col.add_child(scroll)
+	var list := _vbox(6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var keep := ""
+	for target: ItemInstance in _run.board.items():
+		var rows := ScavengerRun.options(_run, source, target)
+		if rows.is_empty():
+			continue
+		var had := MovedAffix.of(target)
+		list.add_child(_label(UiText.t("move.target") % [Names.of_item(target), target.origin.y + 1, target.origin.x + 1], 16, UiPalette.FG))
+		if not had.is_empty():
+			list.add_child(_label(UiText.t("move.replace"), 14, UiPalette.DIM))
+		for row in rows:
+			list.add_child(_button(ScavengerRun.option_text(_run, target, row), _move_apply.bind(uid, target.uid, int(row["source_index"]), int(row["target_index"])), 18, UiTheme.TIER_PLAIN))
+			if int(row["chance"]) > 0:
+				keep = UiText.t("move.keep") % int(row["chance"])
+	if keep != "":
+		col.add_child(_label(keep, 14, UiPalette.DIM))
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
+
+
+func _move_apply(source: int, target: int, source_index: int, target_index: int) -> void:
+	cancel_extract()
+	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
+		return
+	var got := ScavengerRun.take(_run, source, target, source_index, target_index)
+	if not got["ok"]:
+		_say(UiText.t("move.fail"))
+		return
+	var part: ItemInstance = got["part"]
+	_say(UiText.t("move.done") % Names.of_item(_run.board.get_item(target)) + (UiText.t("move.kept") % Names.of_item(part) if part != null else ""))
+	if not flow.save():
+		_say(UiText.t("move.unsaved"))
+	refresh()
 
 
 func _star_confirm(id: int, quote: Array) -> void:

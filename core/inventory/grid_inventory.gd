@@ -1381,6 +1381,7 @@ func layout_copy() -> GridInventory:
 	grid.garden = garden
 	if has_meta(FaithState.SELECTED_META):
 		grid.set_meta(FaithState.SELECTED_META, get_meta(FaithState.SELECTED_META))
+	MovedAffix.suspend(grid, has_meta(MovedAffix.OFF_META))     # SCAV-MOVE-01
 	for inst: ItemInstance in items():
 		grid._items[inst.uid] = inst.layout_copy()
 	return grid

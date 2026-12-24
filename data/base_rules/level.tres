@@ -1323,6 +1323,14 @@ cards = {
 "qual": false,
 "role_text": "单发伤害或护身弹抵挡上限提高15%／30%／45%。"
 },
+"card_scavenger_retain": {
+"after": "card_scavenger_transfer",
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "取词条时有25%、50%或75%概率留下一件纯零件。"
+},
 "card_scavenger_return": {
 "character": "scavenger",
 "kind": "explore",
@@ -1368,6 +1376,13 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "已开放堆叠的物品覆盖补丁格时上限增加1／2／3。移出时超额落地。"
+},
+"card_scavenger_transfer": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "拆装备时可放弃全部产物，把它的一条普通词条临时移到另一件同类装备上，占空位或盖住一条。每件只留一条，离场复原。"
 },
 "card_stamina_flat": {
 "kind": "stat"
