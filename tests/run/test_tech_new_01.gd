@@ -286,7 +286,7 @@ static func run_false_bottom(t: TestCase) -> void:
 	var rack := BagRack.new()
 	run.board.remove(second.uid)
 	rack.insert(second)
-	t.eq([FalseBottom.is_on(second), second.def.bag_mods.size()], [false, 1], "放回包架就拆掉")
+	t.eq([FalseBottom.is_on(second), second.def.bag_mods.size()], [false, run.items.get_def(&"fanny_pack").bag_mods.size()], "放回包架就拆掉")
 	_close(f)
 
 	t.begin("每一只能装的包：装上以后身上一条加成都不剩，拆掉原样")
