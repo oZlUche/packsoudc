@@ -10,6 +10,8 @@ extends RefCounted
 var outcome: StringName = &""       # &"extracted" / &"defeated"
 var reason: StringName = &""        # RunState.end_reason：extract / vitality_depleted / boss_lost
 var run_seed: int = 0
+## PAWN-01：打倒首领直接离开时押台上还有几件没赎（那时没有撤离确认框，结算页说一次）；别的走法、战败都是 0
+var pawn_lost := 0
 ## 319：这一局的 [member RunState.run_id] —— 局外按它认「这一局结算过没有」（空 = 不查重：测试造的局）
 var run_id: String = ""
 var chapter_id: StringName = &""
@@ -164,6 +166,8 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	var r := RunResult.new()
 	r.outcome = &"extracted" if extracted else &"defeated"
 	r.reason = state.end_reason
+	if extracted and r.reason in [&"boss", &"negotiated"]:
+		r.pawn_lost = PawnBoard.left(state)
 	r.run_seed = state.run_seed
 	r.run_id = state.run_id
 	r.chapter_id = state.chapter.id if state.chapter != null else &""

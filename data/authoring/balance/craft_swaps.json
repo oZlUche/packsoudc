@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "TECH-LAB-01 拆样制模Ⅱ、Ⅲ：两份替代真料抵配方里的一份普通辅料。只收同档、同材质的普通辅料；指定的材料格、宝石、兽材、特产和 forge_ 专属不收。两份替代料合起来不能比那一份便宜（导入和测试都查）",
+  "field_notes": {
+    "swaps": "配方 id → {配方点名的材料 id: 替代它的材料 id}"
+  },
+  "swaps": {
+    "smith_antler_pike": {"hardwood_plank": "ironwood_branch"},
+    "smith_bloodletter": {"steel_ingot": "silver_ingot"},
+    "smith_crab_shield": {"rope_coil": "linen_bolt"},
+    "smith_festering_blade": {"steel_ingot": "silver_ingot"},
+    "smith_leather_armor": {"tanned_leather": "beast_hide"},
+    "smith_longbow": {"ironwood_branch": "hardwood_plank", "rope_coil": "linen_bolt"},
+    "smith_longsword": {"tanned_leather": "beast_hide"},
+    "smith_mage_staff": {"silver_ingot": "steel_ingot", "wooden_stick": "oak_log"},
+    "smith_magic_staff": {"wooden_stick": "oak_log"},
+    "smith_magus_staff": {"ironwood_branch": "hardwood_plank"},
+    "smith_plate_cuirass": {"steel_ingot": "silver_ingot", "tanned_leather": "beast_hide"},
+    "smith_ram_horn_bow": {"seasoned_timber": "straight_ash_branch"},
+    "smith_shortbow": {"ironwood_branch": "hardwood_plank", "rope_coil": "linen_bolt"},
+    "smith_shortsword": {"hardwood_plank": "ironwood_branch"},
+    "smith_warhammer": {"oak_log": "wooden_stick"}
+  }
+}

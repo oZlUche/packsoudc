@@ -1,5 +1,5 @@
-## MAP07 截图：出征页的船骸预览、局内的甲板地图。
-##   xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --resolution 1600x1000 --script res://tools/map07_shot.gd -- <目录> zh|en setup|map small|medium|large
+## MAP07 截图：出征页的船骸预览、局内的甲板地图、背包页和战前准备的船身切换。
+##   xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --resolution 1600x1000 --script res://tools/map07_shot.gd -- <目录> zh|en setup|map|bag|prebattle small|medium|large
 extends SceneTree
 
 const T180 := preload("res://tests/ui/test_setup_180.gd")
@@ -23,6 +23,14 @@ func _shot(name: String, frames := 40) -> void:
 		for c in root.find_children("*", "CoachOverlay", true, false) + root.find_children("FirstUseGuide*", "", true, false):
 			c.queue_free()
 	root.get_texture().get_image().save_png("%s/%s_%s.png" % [_dir, name, _lang])
+
+
+func _pack(rs: RunState) -> void:
+	rs.board.clear()
+	for x in [0, 3]:
+		rs.board.place(ItemInstance.create(rs.items.get_def(&"bag_leather")), Vector2i(x, 0), 0)
+	for row in [[&"shortsword", 2, 0], [&"round_shield", 4, 0], [&"salve", 1, 1]]:
+		rs.board.place(ItemInstance.create(rs.items.get_def(row[0])), Vector2i(row[1], row[2]), 0)
 
 
 func _go(part: String, scale: StringName) -> void:
@@ -54,6 +62,25 @@ func _go(part: String, scale: StringName) -> void:
 				if b.is_visible_in_tree() and b.text.contains("Esc"):
 					b.pressed.emit()
 					break
+		for i in 200:
+			if game.overlay() == null:
+				break
+			game.overlay().queue_free()
+			await process_frame
+		if part != "map":
+			_pack(rs)
+			rs.travel.clock.total = 1
+		if part == "bag":
+			game.base().toggle_bag()
+			await _shot("bag_flat")
+			game.base().bag_panel().hull_view.show_low(BoardSlide.LEFT)
+		elif part == "prebattle":
+			for id: int in rs.map.node_ids():
+				var n := rs.map.get_node(id)
+				if n.type == &"battle" and n.content.has("enemy"):
+					rs.events.pending_battle = {"node": id, "content": n.content, "type": "battle", "kind": "node"}
+					break
+			f._go(GameFlow.Screen.PREBATTLE, f._prebattle_payload())
 	await _shot("%s_%s" % [part, scale])
 	S.cleanup(PREFIX)
 	quit()

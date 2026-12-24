@@ -110,8 +110,7 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 		for n in input.notes:
 			if n is PassiveNote:
 				out.append(n as PassiveNote)
-	if run.character_id == &"gambler":
-		out.append_array(preload("res://core/run/roles/gambler_cards.gd").notes(run))
+	out.append_array(RoleRun.of(run).battle_notes(run))     # 478
 	# --- 129：负重减益（层数 = 级数）。说清楚为什么出手慢了、耐力少了 ---
 	var enc_level := run.encumbrance_level()
 	if run.encumbrance != null and enc_level > 0:

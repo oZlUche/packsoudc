@@ -69,7 +69,7 @@ static func run_layout(t: TestCase) -> void:
 		{"id": "commissions", "anchor": "top_left", "offset": [16, 16]}]}, gone)
 	t.check(kept != null and gone.is_empty(), "旧布局带着删掉的读数：读得进来、不报错（%s）" % "；".join(gone))
 	if kept != null:
-		t.eq(kept.entries.size(), 9, "删掉的四件不进布局（旧布局里没有的状态石板、饱腹读数、等级格、经验值条、星辰、本局回放、角色操作、寒意补上，所以是九件）")
+		t.eq(kept.entries.size(), 10, "删掉的四件不进布局（旧布局里没有的状态石板、饱腹读数、等级格、经验值条、星辰、本局回放、角色操作、寒意、船身补上，所以是十件）")
 		t.check(not kept.entry_of(&"status_slate").is_empty(), "11-27：状态石板自动补进旧布局")
 		t.eq(String(kept.entry_of(&"wallet").get("anchor", "")), "left", "别的摆法照用")
 	var old := HudLayout.from_dict({"widgets": [{"id": "wallet", "anchor": "left"}, {"id": "replays_button", "anchor": "bar_right"}]})

@@ -88,6 +88,7 @@ const LABELS := {
 	"fire_size": "火堆几格大", "cells_per_level": "每占几格降一级", "fire_cost": "点一次火花几点行动钟", "fuel_materials": "能烧的材质", "fuel_items": "点名能烧的道具", "fixed_fuel": "每件固定降几级",     # MAP05-B
 	"root_rule": "根须规则", "steps_per_root": "每走几步长一格", "old_after": "长出来几步后变老", "cells_per_knot": "一片里几格老根换一块", "knot_item": "老根换成什么",
 	"pull_cost": "拔一片花几点行动钟", "root_weight": "每格根须多重", "root_haste": "每格让挨着的武器急速变多少（%）", "root_spares": "不受影响的武器材质",     # MAP06-B
+	"hull_rule": "船身规则", "period": "每几点行动钟换一次", "climb_cost": "往高处走多花几点", "search_shift": "低舷多搜、高舷少搜几次", "slide_limit": "开战最多滑几格",     # MAP07-A
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 
@@ -127,6 +128,7 @@ const TYPE_LABELS := {
 	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "ammo_to_refill": "包里有没满的箭", "refill_ammo": "削箭补回一部分", "open_altar": "打开神坛", "open_forge": "打开铸炉", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "hasten_item": "下一次出手提前", "gain_armor": "获得护甲", "fire_enchant": "火焰附魔", "shelf_ready": "公灶有留着的饭", "shelf_eat": "吃公灶留的饭", "rescue_ready": "有封好的口粮能给伤员", "rescue_give": "把口粮给伤员换路",
 	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下",     # WEAPON-01
 	"time_left": "倒计时够花",
+	"change_reputation": "一方的声望加减（一局各一次）", "event_factions": "这一方到了营地才有的事件",     # EVENT-MORE-02
 	"stat_mod": "属性修饰（信仰级）", "enchant_weapons": "武器火焰附魔", "food_armor": "按食物给护甲", "food_double": "食物效果翻倍",
 	"altar_sacrifice_hp": "神坛：献祭生命上限", "altar_pray_fire": "神坛：祈祷火焰", "altar_food_vitality": "献祭食物回体力", "altar_train_board": "神坛：锻炼（棋盘 +1 行）",
 	"altar_reshape_node": "神坛：改造此点", "smite": "秒杀（耗体力）", "extra_drop_by_node": "按点类型必掉额外一件", "gift_on_enter": "踩上点给对应道具", "overtime_regen": "加时阶段回春", "on_axis_at_least": "标准轴到 N 层时", "shift_axis": "改标准轴层数", "axis_boost": "开战带几层标准轴", "undying": "血归零后坚持几秒", "altar_bless": "神坛：祈求赐福", "bless_item": "赐福一件", "mechanic": "战斗机制真发生了几次", "skill_momentum": "技巧：巧劲", "hunt_dismantle": "狩猎：拆解", "earth_heaven": "大地：天地", "brute_rage": "蛮神：怒气", "sun_cycle": "日神：烈日", "nature_regrowth": "自然：生息", "nature_cycle": "自然：枯萎与新生",
@@ -141,6 +143,7 @@ const TYPE_LABELS := {
 	"tech_run_buff": "每级给一条局外 buff", "tech_safe_size": "托付格子扩格",     # 118
 	"tech_board_size": "角色背包扩格",     # 432
 	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板", "tech_run_mode": "这一局的探索规则",     # TECH-FOLD-01 / TECH-TUNE-01
+	"tech_rule": "规则写在代码里，说明照级数取",     # TECH-LAB-01
 	"tech_facility": "基地铺子（集市 / 铁匠铺）",     # 251
 	"tech_recipes": "解锁铁匠铺配方",     # 252
 }

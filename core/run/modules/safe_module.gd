@@ -77,7 +77,7 @@ func entrust_at(node: MapNode) -> bool:
 	if _run == null or node == null or NodeEvents.effective_type(node) != &"extract" or PaidExtracts.fee_of(node) > 0:
 		return false
 	var cd := CountdownModule.of(_run)
-	return (cd == null or not cd.extract_closed(node)) and is_open()
+	return (cd == null or not cd.extract_closed(node)) and not _run.hooks.extract_out_of_reach(node) and is_open()
 
 
 ## 还能开（装了、没锁）

@@ -43,6 +43,12 @@
       }
     },
     {
+      "id": "field_gear",
+      "rep": 25,
+      "kind": "open",
+      "effect": "field_gear"
+    },
+    {
       "id": "plot_2",
       "rep": 50,
       "kind": "open",

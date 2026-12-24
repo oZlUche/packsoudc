@@ -37,6 +37,8 @@ var difficulty_level: int = 0
 var open_search: bool = false
 ## 456：资源点上选了搜哪一种（[OpenSearch] 写）
 var search_kind: String = ""
+## TECH-TREE-02：先看两份再搜，看完回到哪个事件（[LookTwoStep] 写）
+var look_two: StringName = &""
 var open_shop: bool = false
 var start_battle: bool = false
 var next_event: StringName = &""
@@ -85,6 +87,8 @@ var restored: int = 0
 var xp_gained: int = 0
 var spent: int = 0
 var money: int = 0
+## EVENT-MORE-02：声望真的动了多少，`{阵营 id: 加减}`
+var reputation: Dictionary = {}
 var buffs_granted: Array[String] = []
 var buffs_removed: Array[String] = []
 @warning_ignore("shadowed_global_identifier")
@@ -154,6 +158,8 @@ func detail() -> Dictionary:
 		d["spent"] = spent
 	if money != 0:
 		d["money"] = money
+	if not reputation.is_empty():
+		d["rep"] = reputation.duplicate()
 	if not buffs_granted.is_empty():
 		d["buffs"] = buffs_granted.duplicate()
 	if not buffs_removed.is_empty():

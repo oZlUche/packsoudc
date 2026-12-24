@@ -17,7 +17,6 @@ const PINNED := ["recharted", "outcome", "fixed", "resolved_type", "locked", "qu
 ## 完整剥取能换成的三类
 const HIDES: Array[StringName] = [&"beast_hide", &"fine_fur"]
 const TEETH: Array[StringName] = [&"beast_fang", &"beast_claw", &"beast_tusk_root", &"blood_tusk", &"bonesplit_claw"]
-const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const Hunters := preload("res://core/run/specialties/hunters.gd")
 
 ## 地图上的点换过了
@@ -120,11 +119,8 @@ func _fixed() -> Dictionary:
 	for at: int in (stored.nodes if stored != null else {}):
 		if not stored.stored_at(at).is_empty():
 			out[at] = true
-	for order: Dictionary in MerchantRoute.open_orders(_run):
-		out[int(order.get("to", -1))] = true
-	if GamblerTable.active(_run):
-		out[int(GamblerTable.hand(_run).get("target", -1))] = true
-		out[int(GamblerTable.road(_run).get("id", -1))] = true
+	for at in RoleRun.of(_run).held_nodes(_run):
+		out[at] = true
 	return out
 
 
