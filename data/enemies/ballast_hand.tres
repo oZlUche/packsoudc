@@ -27,4 +27,7 @@ base_stats = {
 signature = Array[StringName]([&"ballast_hook"])
 item_tags = Array[StringName]([&"burst", &"remedy", &"food", &"material"])
 loadout = SubResource("Resource_6x6nj")
+loot_chance = {
+"ship_nail": 0.5
+}
 trick = &"ballast_load"

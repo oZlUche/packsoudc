@@ -199,7 +199,7 @@ static func intel_nodes(run: RunState) -> Array[int]:
 	var near := MapGenerator.reachable_from(run.map, [run.travel.current_id])
 	for id in run.map.node_ids():
 		var node := run.map.get_node(id)
-		if not near.has(id) or node.is_visited() or NodeEvents.effective_type(node) != &"search" or ResourceNodes.kinds_of(node).size() > 1 \
+		if not near.has(id) or node.is_visited() or NodeEvents.effective_type(node) != &"search" or ResourceNodes.kinds_of(node).size() > 1 or PuzzleSpot.on(node) \
 				or node.content.has(SearchSession.TIP_KEY):
 			continue
 		if not _tip_for(run, node).is_empty():

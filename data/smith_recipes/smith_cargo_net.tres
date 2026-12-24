@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_olx8k"]
+
+[resource]
+script = ExtResource("1_olx8k")
+id = &"smith_cargo_net"
+output = &"cargo_net"
+inputs = {
+"rope_coil": 1,
+"tarred_rope": 2
+}
+funds = 90
+group = "trinket"
+needs_brought = Array[StringName]([&"tarred_rope"])

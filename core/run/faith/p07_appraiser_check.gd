@@ -93,8 +93,14 @@ static func name_of(id: String) -> String:
 	return d.display_name if d != null else id
 
 
+## 这套练习只摆最早的四种词条（AFFIX-01 的八条不进来）
 static func table() -> Dictionary:
-	return ItemAffixes.rules().get("candidates", {})
+	var all: Dictionary = ItemAffixes.rules().get("candidates", {})
+	var out := {}
+	for id in all:
+		if not AffixKinds.ALL.has(StringName(String(id))):
+			out[id] = all[id]
+	return out
 
 
 static func cat_of(aid: String) -> String:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_p58q3"]
+
+[resource]
+script = ExtResource("1_p58q3")
+id = &"smith_spring_buckler"
+output = &"spring_buckler"
+inputs = {
+"mainspring": 1,
+"steel_ingot": 1
+}
+funds = 80
+group = "shield"
+level = 2

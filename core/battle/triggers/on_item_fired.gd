@@ -8,6 +8,7 @@ extends Trigger
 enum Source {
 	ANY,     ## 符合 same_side 的任何物品
 	LINKED,  ## 只听通过增益／受益格与本物品连结的物品
+	ABOVE,   ## FLASK-01：只听屏幕上方挨着的那件（[FlaskToss]），不跟着道具转
 }
 
 @export var same_side: bool = true
@@ -70,6 +71,8 @@ func matches(ctx: RuleContext, event: BattleEvent) -> bool:
 			return false  # 规则来自 buff 或套装，没有邻居可言
 		if not ctx.owner.links_of(mine).has(uid):
 			return false
+	if source == Source.ABOVE and not (from_own_side and ctx.owner.item_above.get(ctx.source_uid(), []).has(uid)):
+		return false
 	if not source_tags.is_empty():
 		var shooter := ctx.side_of(from_own_side)
 		if shooter == null:
@@ -95,6 +98,8 @@ func describe() -> String:
 	var what := UiText.t("trig.item") if source_tags.is_empty() else _tag_names()
 	if source == Source.LINKED:
 		return UiText.t("trig.linked_fired") % what
+	if source == Source.ABOVE:
+		return UiText.t("trig.above_fired") % what
 	return UiText.t("trig.own_fired" if include_self else "trig.other_fired") % what
 
 
