@@ -56,7 +56,6 @@ var pan: GridInventory = null
 var picked: Array[int] = []     # 放上秤盘的，背包里的编号
 var _pan_view: InventoryView = null
 var _bag_view: InventoryView = null
-var _weight: Label = null
 var _pan_uids := {}     # 秤盘上的预览编号 → 背包里的编号
 const PAN_SIZE := Vector2i(6, 5)
 ## 背景图（作者 2026-10-17）：原图大小、宝箱落地线（原图像素，0 = 没写，居中排）、深浅
@@ -240,10 +239,18 @@ func _build_strip() -> void:
 		lower_view.label_font = font
 		lower_view.inventory = _fit(box)
 		lower_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.offset_top = -40.0 - lower_view.get_combined_minimum_size().y
+		row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)     # 箱子右边：底下那点地方摆不下两件的轮廓
+		row.anchor_left = 0.5
+		row.offset_left = PLACEHOLDER_SIZE.x * 0.5
+		row.offset_right = 0.0
+		row.alignment = BoxContainer.ALIGNMENT_BEGIN
+		row.offset_top = 40.0
+		row.offset_bottom = 280.0
+		lower_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lower_view)
 		act_key = ScrollKey.primary(UiText.t("chest.pry"), pry, true)
 		act_key.sub = UiText.t("chest.pry_cost") % flow.run.events.chest_rules().pry_cost
+		act_key.custom_minimum_size.y = 64.0
 	if act_key != null:
 		act_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(act_key)
@@ -291,9 +298,6 @@ func _build_scale() -> void:
 	var left := _vbox(10)
 	row.add_child(left)
 	pan = GridInventory.new(PAN_SIZE, 0, false)
-	_weight = _label("", 26, UiPalette.FG)
-	_weight.name = "Weight"
-	left.add_child(_weight)
 	_pan_view = InventoryView.make(pan, font)
 	_pan_view.select_mode = true
 	_pan_view.item_picked.connect(func(_v: InventoryView, uid: int) -> void: put_on(int(_pan_uids.get(uid, -1))))
@@ -351,8 +355,7 @@ func _sync_scale() -> void:
 	_fill_pan()
 	var need := ChestTemper.needs(node, flow.run.events.chest_rules())
 	var now := ChestTemper.total(flow.run, picked)
-	_weight.text = UiText.t("chest.scale_weight") % [now, need]
-	_weight.add_theme_color_override("font_color", UiPalette.GOOD if now >= need else UiPalette.FG)
+	_overlay_frame.set_title(UiText.t("chest.scale_weight") % [now, need])
 	act_key.disabled = now < need
 	_bag_view.selected = {}
 	for uid in picked:
