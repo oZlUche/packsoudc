@@ -1579,15 +1579,27 @@ static func canteen_line(def: ItemDef) -> String:
 		var ch := Canteen.viewer     # 355：对当前角色实际加多少，玩家不用自己算固定值和百分比哪个划算
 		# 11-27：只有百分比才要折算；固定值对谁都一样，再写一遍带角色名的同数会被看成「直接吃的效果」（食材局里不能吃）
 		if ch != null and e.has("pct") and stat != BattleStats.REGEN_HP and not (stat == Canteen.CARRY and ch.weight_capacity <= 0):
-			name += "　[font_size=%d][color=%s]%s[/color][/font_size] [font_size=%d][b][color=%s]+%s[/color][/b][/font_size]" % [FOOT_SIZE, POT_WHO, Names.of(ch), FOOT_SIZE + 1, POT_WHO_VAL, Canteen.num(Canteen.gain_for(ch, meal, stat))]
+			name += _pot_gain(ch, Canteen.gain_for(ch, meal, stat))
 		if name != "":
 			rows.append([name, "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount]])
+		for more in Canteen.adds_of(def).slice(1):     # MEAL-WORTH-01：肉的生命上限、菜的护甲
+			var much := "+" + Canteen.num(float(more["flat"])) if more.has("flat") else "+%s%%" % Canteen.num(float(more["pct"]))
+			var label := UiText.t("canteen.stat_" + String(more["stat"]))
+			if ch != null and more.has("pct") and more["stat"] == BattleStats.MAX_HP:     # 护甲看穿什么，角色自己没有，不折算
+				label += _pot_gain(ch, roundf(Canteen.gain_for(ch, meal, BattleStats.MAX_HP)))
+			rows.append([label, "[b][color=%s]%s[/color][/b]" % [POT_VAL, much]])
 	var sat := int(Canteen.entry_of(def).get("satiety", 0))
 	if sat > 0:
 		rows.append([UiText.t("canteen.satiety_name"), "[b][color=%s]+%d[/color][/b]" % [POT_VAL, sat]])
 	if rows.is_empty():
 		return ""
-	return Glossary.columns(rows, Glossary.two_widths(rows))
+	var widths := Glossary.two_widths(rows)     # 右栏是粗体，比按字估的宽一点：「+10.2%」会把 % 折下去
+	return Glossary.columns(rows, [widths[0] - 20, widths[1] + 20] as Array[int])
+
+
+## 「下锅」里属性名后面挂的「安德烈乌斯 +18.7」
+static func _pot_gain(ch: CharacterDef, gain: float) -> String:
+	return "　[font_size=%d][color=%s]%s[/color][/font_size] [font_size=%d][b][color=%s]+%s[/color][/b][/font_size]" % [FOOT_SIZE, POT_WHO, Names.of(ch), FOOT_SIZE + 1, POT_WHO_VAL, Canteen.num(gain)]
 
 
 ## 作者 12-11 / 12-12：能直接吃的道具写两行 ——「可食用：耐力上限 +80，耐力回复 +4」+「饱腹度 6」。

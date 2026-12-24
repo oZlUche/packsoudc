@@ -2,7 +2,8 @@
 ## 同一批敌人、同一批种子成对比，所以差值比胜率本身稳得多。
 ## godot --headless --path . --script res://tools/sim/food_even.gd -- <late|tight|start> <几名敌人> <输出.json> [只量这几样，逗号隔开 | -] [改法.json]
 ## tight = 后期的装备和生命，耐力一点没长（110、每秒回 8）：耐力紧的时候
-## 要量的写法：道具 id（按吃下去算），或者 属性:量（max_hp:30、max_stamina:120、stamina_pct:10、regen_pct:10、haste:3、regen_hp:3、regen_hp_pct:2）；中间用加号连起来就是一起吃
+## 要量的写法：道具 id（按吃下去算），或者 属性:量（max_hp:30、max_stamina:120、max_armor:20、stamina_pct:10、hp_pct:10、armor_pct:10、regen_pct:10、haste:3、regen_hp:3、regen_hp_pct:2）；中间用加号连起来就是一起吃
+## 一锅写成 pot:道具*份数&道具*份数，照食堂的算法合计
 ## 改法 = {道具 id: {"stats": {…}, "axes": {…}}}，整份替换，不写进数据
 extends SceneTree
 
@@ -108,13 +109,18 @@ func _run(c: TestSupport.Content, boards: Dictionary, body: Dictionary, foes: Ar
 
 ## 照 [FoodModule]、[MealModule] 的算式加进这一场
 func _eat(c: TestSupport.Content, input: CompileInput, base: CombatantBaseline, part: String, change: Dictionary) -> void:
+	if part.begins_with("pot:"):
+		_pot(c, input, base, part.trim_prefix("pot:"))
+		return
 	if part.contains(":"):
 		var key := part.get_slice(":", 0)
 		var v := float(part.get_slice(":", 1))
 		match key:
 			"stamina_pct": base.base_stats["max_stamina"] = float(base.base_stats["max_stamina"]) * (1.0 + v / 100.0)
 			"regen_pct": base.base_stats["regen_stamina"] = float(base.base_stats["regen_stamina"]) * (1.0 + v / 100.0)
-			"max_hp", "max_stamina", "regen_stamina": base.base_stats[key] = float(base.base_stats.get(key, 0.0)) + v
+			"hp_pct": base.base_stats["max_hp"] = float(base.base_stats["max_hp"]) * (1.0 + v / 100.0)
+			"armor_pct": input.mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.MULT, v))
+			"max_hp", "max_stamina", "regen_stamina", "max_armor": base.base_stats[key] = float(base.base_stats.get(key, 0.0)) + v
 			_: input.shift_axis(StringName(key), int(v))
 		return
 	var def := c.items.get_def(StringName(part))
@@ -132,3 +138,21 @@ func _eat(c: TestSupport.Content, input: CompileInput, base: CombatantBaseline, 
 		input.baseline_mods.append(StatModifier.make(StringName(String(s)), StatModifier.Mode.ADD, float(stats[s])))
 	for x in axes:
 		input.shift_axis(StringName(String(x)), int(axes[x]))
+
+
+## 一锅：合计走 [method Canteen.meal_of]，加法照 [method MealModule.modify] 和 [method RunState.compile_player]
+func _pot(c: TestSupport.Content, input: CompileInput, base: CombatantBaseline, text: String) -> void:
+	var items: Array = []
+	for one in text.split("&"):
+		for i in int(one.get_slice("*", 1)):
+			items.append(ItemInstance.create(c.items.get_def(StringName(one.get_slice("*", 0)))))
+	var meal := Canteen.meal_of(items)
+	var flat: Dictionary = meal["flat"]
+	var pct: Dictionary = meal["pct"]
+	for stat in [BattleStats.MAX_STAMINA, BattleStats.REGEN_STAMINA, BattleStats.MAX_HP, BattleStats.MAX_ARMOR]:
+		var k := String(stat)
+		base.base_stats[k] = float(base.base_stats.get(k, 0.0)) * (1.0 + float(pct.get(k, 0.0)) / 100.0) + float(flat.get(k, 0.0))
+	if pct.has(String(BattleStats.MAX_ARMOR)):
+		input.mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.MULT, float(pct[String(BattleStats.MAX_ARMOR)])))
+	input.shift_axis(StatAxes.REGEN_HP, roundi(float(flat.get(String(BattleStats.REGEN_HP), 0.0))))
+	input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(float(pct.get(String(BattleStats.REGEN_HP), 0.0))))

@@ -2737,6 +2737,8 @@ const TEXT := {
 	"canteen.line": {"zh": "%s %s", "en": "%s %s"},
 	"canteen.stat_carry": {"zh": "负重上限", "en": "Max Load"},
 	"canteen.stat_max_stamina": {"zh": "耐力上限", "en": "Max Stamina"},
+	"canteen.stat_max_hp": {"zh": "生命上限", "en": "Max Health"},     # MEAL-WORTH-01
+	"canteen.stat_max_armor": {"zh": "护甲", "en": "Armor"},
 	"canteen.stat_regen_stamina": {"zh": "耐力回复", "en": "Stamina Regen"},
 	"canteen.stat_regen_hp": {"zh": "生命回复", "en": "Health per second in battle"},
 	"canteen.satiety": {"zh": "饱腹 %d", "en": "Satiety %d"},

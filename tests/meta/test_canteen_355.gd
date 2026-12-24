@@ -205,7 +205,8 @@ static func run_viewer(t: TestCase) -> void:
 	t.eq(Canteen.final_lines(ch, meal), [
 		UiText.t("canteen.final") % [UiText.t("canteen.stat_carry"), "20", "23"],
 		UiText.t("canteen.final") % [UiText.t("canteen.stat_max_stamina"), "80", "84"],
-	] as Array[String], "终值两行：负重 20 → 23、耐力上限 80 → 84")
+		UiText.t("canteen.final") % [UiText.t("canteen.stat_max_hp"), "200", "206"],
+	] as Array[String], "终值三行：负重 20 → 23、耐力上限 80 → 84、生命上限 200 → 206（MEAL-WORTH-01）")
 	Canteen.viewer = ch
 	var wing_tip := Glossary.strip_bbcode(ItemTooltip.canteen_line(db.get_def(&"fowl_wing")))
 	t.check(wing_tip.contains(UiText.t("canteen.stat_max_stamina")) and wing_tip.contains("+2%") and wing_tip.contains(Names.of(ch) + " +1.6"), "下锅小节（作者 11-27，71）：耐力上限 +2%%，名字后挂「试吃 +1.6」（%s）" % wing_tip)
@@ -219,7 +220,7 @@ static func run_viewer(t: TestCase) -> void:
 	t.check(not Glossary.strip_bbcode(String(full.get("body", ""))).contains(UiText.t("canteen.stat_max_stamina")), "正文里不再重复写下锅那行")
 	ch.weight_capacity = 0
 	t.check(not ItemTooltip.canteen_line(db.get_def(&"sour_wheat")).contains(Names.of(ch)), "没有负重的角色：主食不写对角色加多少")
-	t.eq(Canteen.final_lines(ch, meal).size(), 1, "终值只列耐力上限")
+	t.eq(Canteen.final_lines(ch, meal).size(), 2, "终值只列耐力上限和生命上限")
 	Canteen.viewer = null
 
 
@@ -398,6 +399,39 @@ static func run_module(t: TestCase) -> void:
 	t.eq(MealModule.new().to_dict(), {}, "没吃饭：不存")
 
 
+## 旧存档的那锅没有生命、护甲两个键，照原数
+static func run_second(t: TestCase) -> void:
+	t.begin("MEAL-WORTH-01 · 肉多加生命上限、菜多加护甲，照自己那一样的倍数；自己那一样不减；旧存档的锅不变")
+	var db := T110._db()
+	var also := Canteen.load_rules().also
+	var meat := float((also["meat"] as Dictionary)["flat"])
+	var meat_pct := float((also["meat"] as Dictionary)["pct"])
+	var veg := float((also["veg"] as Dictionary)["flat"])
+	var veg_pct := float((also["veg"] as Dictionary)["pct"])
+	var pot := [_inst(db, &"meat_scrap", 1), _inst(db, &"fowl_wing", 2), _inst(db, &"wild_scallion", 3), _inst(db, &"mint_bundle", 4)]
+	var meal := Canteen.meal_of(pot)
+	t.eq([meal["flat"]["max_stamina"], meal["pct"]["max_stamina"], meal["flat"]["regen_stamina"], meal["pct"]["regen_stamina"]], [2.0, 2.0, 0.2, 2.5], "耐力那份一点不减")
+	t.eq([meal["flat"]["max_hp"], meal["pct"]["max_hp"]], [2.0 * meat, 2.0 * meat_pct], "肉：固定的加固定数，百分比的加百分比")
+	t.check(is_equal_approx(meal["flat"]["max_armor"], 0.2 * veg) and is_equal_approx(meal["pct"]["max_armor"], 2.5 * veg_pct), "菜：护甲也是")
+	for id in [&"honeydew", &"sour_wheat"]:
+		t.eq(Canteen.adds_of(db.get_def(id)).size(), 1, "%s：还是只加一样" % id)
+	var mod := MealModule.new()
+	mod.meal = meal
+	mod.satiety = 1
+	var ctx := RunContext.new()
+	mod.modify(ctx)
+	t.check(is_equal_approx(float(ctx.stat_bonus[BattleStats.MAX_HP]), 2.0 * meat) and is_equal_approx(float(ctx.stat_bonus[BattleStats.MAX_ARMOR]), 0.2 * veg) and is_equal_approx(mod.armor_pct(), 2.5 * veg_pct), "吃着：都加上")
+	mod.step()
+	ctx = RunContext.new()
+	mod.modify(ctx)
+	t.check(not ctx.stat_bonus.has(BattleStats.MAX_HP) and not ctx.stat_bonus.has(BattleStats.MAX_ARMOR) and mod.armor_pct() == 0.0, "吃完：都没了")
+	var old := MealModule.new()
+	old.restore({"meal": {"flat": {"max_stamina": 12.0, "regen_stamina": 0.6}, "pct": {}, "satiety": 5, "count": 3, "ids": {"meat_scrap": 6}}, "satiety": 4, "carry_grace": false, "warned": false})
+	ctx = RunContext.new()
+	old.modify(ctx)
+	t.check(float(ctx.stat_bonus[BattleStats.MAX_STAMINA]) == 12.0 and not ctx.stat_bonus.has(BattleStats.MAX_HP) and not ctx.stat_bonus.has(BattleStats.MAX_ARMOR) and old.armor_pct() == 0.0, "旧存档里正吃着的那锅：照旧数")
+
+
 static func run_regen(t: TestCase) -> void:
 	t.begin("355 · 战斗中回血：水果那份按秒加上，不被燃血这类打折，不进属性表")
 	var spec := CombatantSpec.new()
@@ -462,6 +496,25 @@ static func run_flow(t: TestCase) -> void:
 		Support.settle(f)
 		if not run.is_over():
 			t.eq(mod.satiety, 10, "走到新节点：11 → 10")
+	# MEAL-WORTH-01：进战斗的那份角色，生命和护甲都带上了
+	for it in run.board.items():
+		run.board.remove(it.uid)
+	for b in run.board.bags():
+		run.board.remove(b.uid)
+	run.board.place(_inst(c.items, &"bag_small", f.meta.allocate_uid()), Vector2i.ZERO)
+	mod.satiety = 5
+	t.check(run.board.place(_inst(c.items, &"bark_vest", f.meta.allocate_uid()), Vector2i.ZERO), "穿上一件护甲")
+	var body := func() -> Array:
+		var rt := CombatantRuntime.from_spec(run.compile_player(), 0)
+		return [StatMath.to_float(rt.stat(BattleStats.MAX_HP)), StatMath.to_float(rt.stat(BattleStats.MAX_ARMOR))]
+	mod.meal = {"flat": {}, "pct": {}, "satiety": 11, "count": 1, "ids": {}}
+	var plain: Array = body.call()
+	mod.meal = {"flat": {"max_hp": 30.0, "max_armor": 40.0}, "pct": {}, "satiety": 11, "count": 1, "ids": {}}
+	var flat: Array = body.call()
+	mod.meal = {"flat": {}, "pct": {"max_hp": 10.0, "max_armor": 100.0}, "satiety": 11, "count": 1, "ids": {}}
+	var pct: Array = body.call()
+	t.check(plain[1] > 0.0 and is_equal_approx(flat[0] - plain[0], 30.0) and is_equal_approx(flat[1] - plain[1], 40.0), "固定的：生命 +30、护甲 +40（%s → %s）" % [plain, flat])
+	t.check(pct[0] > plain[0] and is_equal_approx(pct[1], plain[1] * 2.0), "百分比的：护甲按身上穿的翻倍（%s → %s）" % [plain, pct])
 	Support.cleanup(PREFIX)
 
 
