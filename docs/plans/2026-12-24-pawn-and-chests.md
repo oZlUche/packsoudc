@@ -6,6 +6,8 @@
 > |---|---|---|---|---|
 > | [PAWN-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#pawn-01) | 店里的押台 | fix-05 | `collab/pawn-01-r1` | 已指定，待开工 |
 > | [CHEST-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#chest-01) | 三种箱子 | claude-4 | `collab/chest-01-r1` | 已交 #3233 |
+> | [PAWN-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#pawn-01) | 店里的押台 | fix-05 | `collab/pawn-01-r1` | 已交 #3237 |
+> | [CHEST-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#chest-01) | 三种箱子 | claude-4 | `collab/chest-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
 
