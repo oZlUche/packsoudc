@@ -71,6 +71,8 @@ func _ready() -> void:
 		_pick_generator(first)
 		use_generator(first)
 	MapPlaytest.playing = false
+	MapPlaytest.back = MapPlaytest.EDITOR
+	MapPlaytest.spec = {}
 	if MapPlaytest.draft.is_empty():
 		new_board(BOARD_DEFAULT)
 		_dirty = false
@@ -1058,7 +1060,7 @@ func _build() -> void:
 
 
 func _build_side() -> Control:
-	var panel := _panel(SIDE_WIDTH)
+	var panel := ToolStyle.panel(SIDE_WIDTH)
 	var outer: VBoxContainer = panel.get_child(0)
 	outer.add_child(UiTheme.make_label("地图制作器", 18, UiPalette.FG))
 	var history := HBoxContainer.new()
@@ -1202,7 +1204,7 @@ func _build_brushes() -> Control:
 
 
 func _build_info() -> Control:
-	var panel := _panel(INFO_WIDTH)
+	var panel := ToolStyle.panel(INFO_WIDTH)
 	var col: VBoxContainer = panel.get_child(0)
 	# 右上角是 DevNav 的「← 主界面」按钮，让出一行
 	var spacer := Control.new()
@@ -1440,47 +1442,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _say(text: String, is_error: bool) -> void:
 	_status.text = text
 	_status.add_theme_color_override("font_color", UiPalette.HP if is_error else UiPalette.DIM)
-
-
-## 两边栏的样式：按键和下拉有底有边，没勾的框也看得见（游戏主题的这几样是给浅色羊皮纸配的）
-func _panel_theme() -> Theme:
-	var t := Theme.new()
-	var looks := {"normal": [UiPalette.LINE.darkened(0.35), UiPalette.LINE], "hover": [UiPalette.LINE, UiPalette.DIM],
-		"pressed": [UiPalette.LINE.lightened(0.1), UiPalette.FG], "hover_pressed": [UiPalette.LINE.lightened(0.1), UiPalette.FG],
-		"disabled": [UiPalette.PANEL, UiPalette.LINE.darkened(0.35)]}
-	for state: String in looks:
-		var box := StyleBoxFlat.new()
-		box.bg_color = looks[state][0]
-		box.border_color = looks[state][1]
-		box.set_border_width_all(1)
-		box.set_corner_radius_all(3)
-		box.content_margin_left = 8
-		box.content_margin_right = 8
-		box.content_margin_top = 3
-		box.content_margin_bottom = 3
-		t.set_stylebox(state, "Button", box)
-		t.set_stylebox(state, "OptionButton", box)
-		t.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
-	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
-	img.fill(UiPalette.DIM)
-	img.fill_rect(Rect2i(1, 1, 14, 14), UiPalette.BG)
-	t.set_constant("icon_max_width", "Button", 18)
-	t.set_icon("unchecked", "CheckBox", ImageTexture.create_from_image(img))
-	return t
-
-
-func _panel(width: int) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = width
-	panel.theme = _panel_theme()
-	var style := StyleBoxFlat.new()
-	style.bg_color = UiPalette.PANEL
-	style.set_content_margin_all(12)
-	panel.add_theme_stylebox_override("panel", style)
-	var col := VBoxContainer.new()
-	UiTheme.spacing(col, 8)
-	panel.add_child(col)
-	return panel
 
 
 ## 编辑器的输入框 / 下拉 / 按钮用 13 号（字体在主题里）

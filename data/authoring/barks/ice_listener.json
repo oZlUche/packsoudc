@@ -1,0 +1,68 @@
+{
+  "id": "ice_listener",
+  "lines": [
+    {
+      "key": "open",
+      "text": "别踩那么重。",
+      "texts": {
+        "en": "Do not step so hard."
+      }
+    },
+    {
+      "key": "status",
+      "text": "冰还没响，不急。",
+      "texts": {
+        "en": "The ice is quiet. No hurry."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这一声不对。",
+      "texts": {
+        "en": "That sound is wrong."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "衣服裂了，冰没裂。",
+      "texts": {
+        "en": "My coat is split. The ice is not."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "听，下面在动。",
+      "texts": {
+        "en": "Listen. It is moving below."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "快了……就快裂了……",
+      "texts": {
+        "en": "Soon... it will crack soon..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你脚下那块最薄。",
+      "texts": {
+        "en": "The thinnest part is under you."
+      }
+    },
+    {
+      "key": "win",
+      "text": "我说过，别踩那么重。",
+      "texts": {
+        "en": "I told you not to step so hard."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "原来……是我这边先响……",
+      "texts": {
+        "en": "So... it was my side that cracked first..."
+      }
+    }
+  ]
+}

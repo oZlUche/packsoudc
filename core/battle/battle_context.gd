@@ -309,6 +309,8 @@ var echoing: int = 0
 var flying_back: Array[Dictionary] = []
 ## UNIQUE-02：正在把一次减益照给对手（> 0）；这一次不再被对面的【反面镜】照回来
 var turning: int = 0
+## ELITE-03 听冰人：同一下冰裂两边都倒，算哪一方赢（-1 = 照旧比）
+var tie_to: int = -1
 
 
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。

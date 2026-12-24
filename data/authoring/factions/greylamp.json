@@ -115,6 +115,74 @@
       ]
     }
   ],
+  "gift_rows": [
+    {
+      "id": "soup_basket",
+      "name": "热汤篮",
+      "names": {
+        "en": "Hot Soup Basket"
+      },
+      "weights": [
+        45,
+        30,
+        20
+      ],
+      "items": {
+        "vegetable_soup": 6,
+        "ration": 6
+      }
+    },
+    {
+      "id": "stew_pack",
+      "name": "炖菜包",
+      "names": {
+        "en": "Stew Pack"
+      },
+      "weights": [
+        30,
+        30,
+        25
+      ],
+      "items": {
+        "game_meat": 6,
+        "mountain_yam": 4,
+        "long_scallion": 4
+      }
+    },
+    {
+      "id": "night_meal",
+      "name": "夜班餐",
+      "names": {
+        "en": "Night Shift Meal"
+      },
+      "weights": [
+        20,
+        30,
+        35
+      ],
+      "items": {
+        "salted_meat": 6,
+        "dried_fruit": 6
+      }
+    },
+    {
+      "id": "feast_table",
+      "name": "节庆桌",
+      "names": {
+        "en": "Feast Table"
+      },
+      "weights": [
+        5,
+        10,
+        20
+      ],
+      "items": {
+        "honey_jar": 3,
+        "jade_yam": 3,
+        "prime_game_meat": 3
+      }
+    }
+  ],
   "facilities": {
     "market": "greylamp_check_scale"
   },

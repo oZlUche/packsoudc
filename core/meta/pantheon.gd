@@ -35,6 +35,9 @@ const GOAL_VISIT := &"temple_visit"
 const EFFECT_PICK_AIDS := &"pick_aids"
 ## 396 第五节：节点效果「每局一次在神坛改信」
 const EFFECT_CONVERT := &"convert"
+## FACTION-05：节点效果【静思】【复诵】（[StillPick]）
+const EFFECT_STILL := &"pick_still"
+const EFFECT_LATE := &"pick_late"
 
 
 static func faction() -> FactionDef:
@@ -237,6 +240,7 @@ static func access(meta: MetaState, ready: Array[StringName] = []) -> Dictionary
 	return {"enabled": on, "bless": on and has_service(meta, SERVICE_BLESS), "xp_bonus": xp,
 		"opening_extra": on and has_service(meta, SERVICE_OPENING), "rerolls": aids[0], "skips": aids[1],
 		"convert": on and has_service(meta, EFFECT_CONVERT),
+		"still": on and has_service(meta, EFFECT_STILL), "late": on and has_service(meta, EFFECT_LATE),
 		"temples": (meta.temples.filter(func(g: StringName) -> bool: return god_open(meta, g, ready)).map(func(g: StringName) -> String: return String(g))) if on else []}
 
 

@@ -19,6 +19,7 @@ static func frame_path(t: TestCase, root: Window) -> void:
 		f.slots = SaveSlots.new("user://" + prefix)
 		f.slot = 1
 		f.settings.battle_trace = false
+		f.meta.reactions_seen = [&"fire_ice"] as Array[StringName]     # 「第一次出反应」的讲解会停住回放，这里当它看过了
 		_trip(t, game, skip, samples)
 		game.free()
 		S.cleanup(prefix)

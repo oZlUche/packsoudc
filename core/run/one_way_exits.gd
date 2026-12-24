@@ -25,7 +25,7 @@ static func cut_off(run: RunState, to_id: int) -> Dictionary:
 			boss = true
 		if not _usable_extract(run, n):
 			continue
-		var f := PaidExtracts.fee_of(n)
+		var f := run.events.extract_fee(n) if run.events != null else PaidExtracts.fee_of(n)
 		if f > 0 and (fee < 0 or f < fee):
 			fee = f
 	var balance := run.wallet.balance if run.wallet != null else 0

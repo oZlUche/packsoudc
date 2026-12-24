@@ -1,0 +1,208 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+STEP 1/21 start
+   ok  opens on the trial; marked as practice; goal folded; nothing picked, changed or walked
+   ok  facts: chapter 1, 2 left, at 0, planning; Hold Fast held; the route with its types
+   ok  battle points: 1 and 6 open; 11 too far, 14 hunter, 17 commission, 19 needs Far Reach
+   ok  nothing picked: the free look explained; focus on point 1; undo and hint off
+   ok  main window (1600, 900), seen as (1777.0, 1000.0); the window ([P: (298, 130), S: (1180, 740)]) sits inside what is seen
+STEP 2/21 try
+   ok  the goal opens; no fight yet
+STEP 3/21 look_one
+     No fight yet: the first fight counts when it is met
+     1 · Battle · 1 edge(s)
+     May become: Event 2/7 (29%), Search spot 2/7 (29%), Chest 1/7 (14%), Rest area 1/7 (14%), Shop 1/7 (14%)
+     Out of the table: Battle (its own type)
+     A confirm spends one (left this chapter 2 → 1) and reveals at once
+   ok  1 picked: may become 5 types out of 7, battle out as its own type; a confirm would spend 2 → 1
+STEP 4/21 look_six
+   ok  6 picked: 4 types out of 6; rest out (next to 9, a rest)
+STEP 5/21 refused
+   ok  14: refused on top (a hunter stands there); the pick stays on 6
+   ok  11: refused (more than three edges away)
+   ok  5 (no key: asked for by hand): open by the rules, but this trial changes only 1 and 6; said so
+STEP 6/21 undo
+   ok  undo: the pick goes, nothing spent
+   ok  hint 1 before walking: walk the route to know the first fight
+STEP 7/21 change_six
+   ok  keyboard: accept on 6 picks it; focus stays on it through the refresh; the hint goes
+     No fight yet: the first fight counts when it is met
+     No point picked. Looking costs nothing; a confirm spends one use and reveals at once
+     6: Battle → Search spot. Uses left this chapter: 1
+     Record
+     2 · 6 revealed: Search spot
+     3 · 6: Battle → Search spot, 1 left
+   ok  6 changed: battle → search, 1 left; the old type and what it became said
+STEP 8/21 walk_early
+   ok  planning over: walking keys; changing is off
+     Still too early: the first fight was at 1, not 11
+     6: Battle → Search spot. Uses left this chapter: 1
+     Against the original (same seed, no change, the whole route)
+     Original: first fight at 1, 2 use(s) left, 16 shield (record line 3)
+     This run: first fight at 1, 1 use(s) left, 8 shield (record line 5)
+     Cost: 1 use(s) spent, first-fight shield 16 → 8
+     Changed this run: 6 Battle→Search spot
+     Later fight: 11, 1 use(s) left, 4 shield (+4 a use left)
+     Record
+     2 · 6 revealed: Search spot
+     3 · 6: Battle → Search spot, 1 left
+     4 · 0 → 1
+     5 · fight at 1 (first): 1 left, 8 shield
+     6 · 1 → 5
+     7 · 5 → 10
+     8 · 10 → 11
+     9 · fight at 11: 1 left, 4 shield
+   ok  the first fight came at 1: still too early (Hold Fast 8 there)
+   ok  against the original: 1 / 2 left / 16 then 1 / 1 left / 8; 11 a later fight with 4
+STEP 9/21 hints
+   ok  hint 1: where the first fight was; the shield (8, enough)
+     Hint 1/2: The first fight came at 1, before 11
+     Hint 1/2: The first fight had 8 shield, 8 is enough
+     Hint 2/2: Hold Fast: the chapter's first fight gets +8 shield a use left, later fights +4 a use left
+   ok  hint 2: the rule (+8 a use left at the first fight, +4 later); no third; no point to change named
+STEP 10/21 retry
+   ok  retry: the start again (2 left, planning, nothing changed, no result or hint); the goal stays open
+STEP 11/21 change_one
+     No fight yet: the first fight counts when it is met
+     No point picked. Looking costs nothing; a confirm spends one use and reveals at once
+     1: Battle → Rest area. Uses left this chapter: 1
+     Record
+     2 · 1 revealed: Rest area
+     3 · 1: Battle → Rest area, 1 left
+   ok  1 changed: battle → rest, 1 left
+STEP 12/21 callback_twice
+   ok  the same confirm again: the same answer, nothing spent or drawn again
+STEP 13/21 close_reopen
+   ok  [Back] closes; the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  reopened on the kept trial: 1 stays changed to rest, 1 left; the pick on 6 is not kept
+   ok  1 again: refused (changed this chapter), no draw again
+STEP 14/21 walk_met
+   ok  step to 1, back to 0, to 1 again: the changed 1 is arrived at once; no fight
+     Met: 11 was the chapter's first fight, with 8 shield
+     1: Battle → Rest area. Uses left this chapter: 1
+     Against the original (same seed, no change, the whole route)
+     Original: first fight at 1, 2 use(s) left, 16 shield (record line 3)
+     This run: first fight at 11, 1 use(s) left, 8 shield (record line 11)
+     Cost: 1 use(s) spent, first-fight shield 16 → 8
+     Changed this run: 1 Battle→Rest area
+     Record
+     4 · 0 → 1
+     5 · reached changed 1
+     6 · 1 → 0
+     7 · 0 → 1
+     8 · 1 → 5
+     9 · 5 → 10
+     10 · 10 → 11
+     11 · fight at 11 (first): 1 left, 8 shield
+   ok  met: 11 the first fight with 8
+   ok  against the original: first fight 1 → 11, one use spent, shield 16 → 8
+STEP 15/21 both_short
+     No fight yet: the first fight counts when it is met
+     No point picked. Looking costs nothing; a confirm spends one use and reveals at once
+     1: Battle → Rest area. Uses left this chapter: 1
+     Record
+     2 · 1 revealed: Rest area
+     3 · 1: Battle → Rest area, 1 left
+     No fight yet: the first fight counts when it is met
+     No point picked. Looking costs nothing; a confirm spends one use and reveals at once
+     6: Battle → Search spot. Uses left this chapter: 0
+     Record
+     2 · 1 revealed: Rest area
+     3 · 1: Battle → Rest area, 1 left
+     4 · 6 revealed: Search spot
+     5 · 6: Battle → Search spot, 0 left
+     Short of shield: 11 was the first fight with 0 shield, 8 short
+     6: Battle → Search spot. Uses left this chapter: 0
+     Against the original (same seed, no change, the whole route)
+     Original: first fight at 1, 2 use(s) left, 16 shield (record line 3)
+     This run: first fight at 11, 0 use(s) left, 0 shield (record line 11)
+     Cost: 2 use(s) spent, first-fight shield 16 → 0
+     Changed this run: 1 Battle→Rest area, 6 Battle→Search spot
+     Record
+     4 · 6 revealed: Search spot
+     5 · 6: Battle → Search spot, 0 left
+     6 · 0 → 1
+     7 · reached changed 1
+     8 · 1 → 5
+     9 · 5 → 10
+     10 · 10 → 11
+     11 · fight at 11 (first): 0 left, 0 shield
+   ok  both changed: 11 the first fight with 0, 8 short
+   ok  hint 1: 11 is the first fight; 0 of 8, 8 short
+STEP 16/21 other_seed
+     No fight yet: the first fight counts when it is met
+     No point picked. Looking costs nothing; a confirm spends one use and reveals at once
+     1: Battle → Shop. Uses left this chapter: 1
+     Record
+     2 · 1 revealed: Shop
+     3 · 1: Battle → Shop, 1 left
+   ok  another seed: 1 drew shop (the trial drew rest); the note says so
+     Met: 11 was the chapter's first fight, with 8 shield
+     1: Battle → Shop. Uses left this chapter: 1
+     Against the original (same seed, no change, the whole route)
+     Original: first fight at 1, 2 use(s) left, 16 shield (record line 3)
+     This run: first fight at 11, 1 use(s) left, 8 shield (record line 9)
+     Cost: 1 use(s) spent, first-fight shield 16 → 8
+     Changed this run: 1 Battle→Shop
+     Record
+     2 · 1 revealed: Shop
+     3 · 1: Battle → Shop, 1 left
+     4 · 0 → 1
+     5 · reached changed 1
+     6 · 1 → 5
+     7 · 5 → 10
+     8 · 10 → 11
+     9 · fight at 11 (first): 1 left, 8 shield
+   ok  met the same way
+STEP 17/21 two_results
+   ok  boundary: Two Readings held; no goal
+     Practice only, no goal · No fight yet: the first fight counts when it is met
+     No point picked. Looking costs nothing; a confirm spends one use and reveals at once
+     1 (was Battle) revealed: Rest area or Shop, pick one. Uses left this chapter: 1
+     Record
+     2 · 1 revealed: Rest area, Shop
+   ok  two revealed, one use spent; pick one
+   ok  planning can't end while the pair waits
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  reopened: the same two wait
+   ok  the second taken with the keyboard: 1 is shop now
+     Practice only, no goal · Met: 11 was the chapter's first fight, with 8 shield
+     1: Battle → Shop. Uses left this chapter: 1
+     Against the original (same seed, no change, the whole route)
+     Original: first fight at 1, 2 use(s) left, 16 shield (record line 3)
+     This run: first fight at 11, 1 use(s) left, 8 shield (record line 9)
+     Cost: 1 use(s) spent, first-fight shield 16 → 8
+     Changed this run: 1 Battle→Shop
+     Record
+     2 · 1 revealed: Rest area, Shop
+     3 · 1: Battle → Shop, 1 left
+     4 · 0 → 1
+     5 · reached changed 1
+     6 · 1 → 5
+     7 · 5 → 10
+     8 · 10 → 11
+     9 · fight at 11 (first): 1 left, 8 shield
+   ok  practice only: the verdict shown without a goal
+STEP 18/21 battle_only
+   ok  only the old type left: refused, no use spent
+STEP 19/21 special_only
+   ok  special points only: refused, no use spent
+STEP 20/21 build_fail
+     Not possible: it could not be made this time
+     Practice only, no goal · No fight yet: the first fight counts when it is met
+     10 · Chest · 3 edge(s)
+     May become: Battle 3/8 (38%), Event 2/8 (25%), Search spot 2/8 (25%), Shop 1/8 (13%)
+     Out of the table: Rest area (danger zone), Chest (its own type)
+     A confirm spends one (left this chapter 2 → 1) and reveals at once
+     10 did not change this time; no use spent
+     Record
+     2 · 10 unchanged
+   ok  10 drawn into a battle that can't be made: refused, said, no use spent, 10 still a chest
+STEP 21/21 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 21 steps · 0 mismatches

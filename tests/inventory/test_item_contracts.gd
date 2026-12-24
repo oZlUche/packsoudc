@@ -201,6 +201,11 @@ static func run_adjacency_grant(t: TestCase) -> void:
 		for tag in item.adjacency.grant_filter_all:     # GEAR-02：还要全都带上的那几个标签
 			if not neighbor.tags.has(tag):
 				neighbor.tags.append(tag)
+		if item.adjacency.grant_need == AdjacencyProfile.SAME_TEMPO:     # TRINKET-01：得是会自己出手的
+			var beat := AbilityRule.new()
+			beat.trigger = OnSchedule.new()
+			beat.cadence = CooldownCadence.new()
+			neighbor.combat.rules = [beat] as Array[AbilityRule]
 		var cell: Vector2i = item.adjacency.grant_cells[0]
 
 		var near := _compile_pair(item, neighbor, CENTER + cell)
@@ -328,6 +333,10 @@ static func _compile_pair(item: ItemDef, neighbor: ItemDef, at: Vector2i) -> Dic
 	var other := ItemInstance.create(neighbor)
 	if not board.place(other, at, 0):
 		return {}
+	if item.adjacency.grant_need != "":     # TRINKET-01：要凑成一对的，另外几格也站上同一件
+		for cell in item.adjacency.grant_cells.slice(1):
+			if not board.place(ItemInstance.create(neighbor), CENTER + cell, 0):
+				return {}
 
 	var spec := BattleCompiler.compile_board(board, _generous_baseline(item))
 	var mine := spec.stats_of(me.uid)

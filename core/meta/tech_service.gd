@@ -100,7 +100,18 @@ static func prereqs_met(meta: MetaState, def: TechDef) -> bool:
 	for req in def.requires:
 		if level(meta, req) < 1:
 			return false
-	return true
+	return gates_left(meta, def).is_empty()
+
+
+## TECH-FOLD-01：还差的条件（[member TechDef.needs]、[member TechDef.deed]）：[code]{"tech": id, "level": n}[/code] 或 [code]{"deed": id}[/code]
+static func gates_left(meta: MetaState, def: TechDef) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id in def.needs:
+		if level(meta, StringName(String(id))) < int(def.needs[id]):
+			out.append({"tech": StringName(String(id)), "level": int(def.needs[id])})
+	if def.deed != &"" and (meta == null or not meta.deeds.has(String(def.deed))):
+		out.append({"deed": def.deed})
+	return out
 
 
 ## 还没点亮的前置（按 [param defs] 查定义；查不到的 id 跳过）
