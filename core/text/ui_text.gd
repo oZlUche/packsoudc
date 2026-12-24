@@ -2048,7 +2048,7 @@ const TEXT := {
 	"mend.light": {"zh": "灯塔", "en": "Lighthouse"},
 	"mend.light_tip": {"zh": "头 6 步寒意不涨。", "en": "Chill doesn't rise for the first 6 steps."},
 	"mend.sign": {"zh": "路牌", "en": "Signpost"},
-	"mend.sign_tip": {"zh": "开局就看得见每个「？」点和事件点是什么。", "en": "Every \"?\" and event point is known from the start."},
+	"mend.sign_tip": {"zh": "开局就看得见每个「？」点是什么。", "en": "Every \"?\" point is known from the start."},
 	"gallery.wall_empty": {"zh": "下一次出征回来，这里会挂上出发时的背包。", "en": "After your next run, the pack you left with will hang here."},
 	"vault.title": {"zh": "收藏家宝库", "en": "Collector's Vault"},     # VAULT-01
 	"vault.progress": {"zh": "累计 %d / %d", "en": "Collected %d / %d"},

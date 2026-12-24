@@ -575,7 +575,7 @@ func _sync_station() -> void:
 				tags[int(_run.root_house.node)] = house_tag
 		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
 			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
-		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」和事件点写着是什么
+		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
 		for id: int in signs:
 			if not tags.has(id):
 				tags[id] = signs[id]

@@ -12,6 +12,7 @@ static func frame_ladder(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = game.flow
 	flow.meta.grant_unlock(&"main:thunder_ridge")
 	T1._finish(flow.meta, &"thunder_ridge")
+	flow.meta.mark_rules_seen(&"thunder_ridge")
 	var run := flow.begin(TestSupport.on_map(flow.chapter_of(&"thunder_ridge"), "ridge_one_way"), null, 1)
 	var map = game.base()
 	if run.phase == RunState.Phase.PICK_SPAWN:

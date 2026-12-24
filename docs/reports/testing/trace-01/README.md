@@ -12,7 +12,7 @@
 | 7、8-thunder_ridge | 山径：上了一层，顶栏露出「放绳梯」；放下以后脚下三条路都能往回走 |
 | 9-sunken_mine | 矿井：最深的那处休息点旁边画着井架 |
 | 10-frozen_ford | 渡口：出生点旁边的灯塔 |
-| 11-tangled_wood | 林海：「？」点和事件点下面写着是什么 |
+| 11-tangled_wood | 林海：「？」点下面写着是哪一类 |
 | 12-plaque | 陈列室的木牌（英文那张侧栏仍是中文，是走查脚本先搭好界面再换语言，不是游戏问题） |
 
 自测：`tests/run/test_trace_01.gd`、`tests/ui/test_trace_01_ui.gd`。山径用固定地图 `ridge_one_way`，其余用各主图的固定种子。

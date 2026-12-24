@@ -245,26 +245,22 @@ static func run_bridge(t: TestCase) -> void:
 
 
 static func run_sign(t: TestCase) -> void:
-	t.begin("TRACE-01 林海：开局每个「？」点写着是哪一类、事件点写着叫什么，走到真是它；走过的不再写")
+	t.begin("TRACE-01 林海：开局每个「？」点写着是哪一类，走到真是它；走过的不再写")
 	var plain := _begin(_flow(), &"tangled_wood")
 	t.eq(MendedPlaces.signs(plain), {}, "没修好：不写")
 	var f := _flow([&"tangled_wood"])
 	var random := 0
-	var events := 0
 	for s in [7, 8, 9]:
 		var run := _begin(f, &"tangled_wood", s)
 		var signs := MendedPlaces.signs(run)
 		for id in run.map.node_ids():
 			var n := run.map.get_node(id)
-			if n.is_visited() or not n.type in [&"random", &"event"]:
+			if n.is_visited() or n.type != &"random":
 				t.check(not signs.has(id), "别的点不写")
-			elif n.type == &"event":
-				events += 1
-				t.eq(signs[id], run.events.def_by_id(StringName(String(n.content["event"]))).title, "写着事件的名字")
 			else:
 				random += 1
 				t.eq(signs[id], NodeText.label_of(run.events.reveal(n)), "揭开真是它")
-	t.check(random > 0 and events > 0, "两种都验到了（%d、%d）" % [random, events])
+	t.check(random > 0, "验到了")
 	FS.cleanup(PREFIX)
 
 

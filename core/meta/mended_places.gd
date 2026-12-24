@@ -285,7 +285,7 @@ static func settle(run: RunState) -> void:
 			run.events.peek(run.map.get_node(id))
 
 
-## 路牌：还没走到的「？」点写着是哪一类，事件点写着叫什么。`{点号: 一句}`
+## 路牌：还没走到的「？」点写着是哪一类。`{点号: 一句}`
 static func signs(run: RunState) -> Dictionary:
 	var out := {}
 	if not on(run, &"tangled_wood") or run.events == null:
@@ -296,10 +296,6 @@ static func signs(run: RunState) -> Dictionary:
 			continue
 		if node.type == &"random" and node.content.has(NodeEvents.PEEKED):
 			out[id] = NodeText.label_of(StringName(String(node.content[NodeEvents.PEEKED])))
-		elif node.type == &"event":
-			var def := run.events.def_by_id(StringName(String(node.content.get("event", ""))))
-			if def != null:
-				out[id] = def.title_for()
 	return out
 
 
