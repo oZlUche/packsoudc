@@ -97,6 +97,7 @@ func open(payload: Dictionary) -> void:
 	if _lantern == null and _session != null and flow != null and flow.run != null and Pace.on(flow.run, "pawn_board"):
 		pcol.add_child(_make_pawn())
 	_view = InventoryView.make(_session.board if _session != null else GridInventory.new(ShopSession.BOARD_SIZE, 0, false), font)
+	KeyWalk.home(_view)
 	_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_view.item_double_clicked.connect(func(_v: ContainerView, uid: int): _double_merchant(uid))
 	_view.actions_for = _merchant_actions

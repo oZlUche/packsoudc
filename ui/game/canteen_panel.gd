@@ -367,6 +367,7 @@ func _fill_wares() -> void:
 		var why := Cookware.why_not_buy(flow.meta, id)
 		if why != Cookware.WHY_MAX:
 			var buy := UiTheme.make_stone_button(UiText.t("ware.price") % Cookware.price(id), func(): ware_act(&"buy", id), true, WARE_KEY, 15)
+			KeyWalk.risky(buy)
 			buy.name = "Buy"
 			buy.size_flags_horizontal = Control.SIZE_FILL
 			buy.disabled = why != ""

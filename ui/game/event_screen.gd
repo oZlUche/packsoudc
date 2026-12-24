@@ -333,6 +333,8 @@ func intro_heading() -> String:
 ## 一个选项：整行宽、左对齐。433（作者 12-05 选 C1）：羊皮纸上的墨线条目（[InkOption]），[param mark] 是圈里的编号（空 = 小菱形）
 func _option_button(text: String, handler: Callable, mark: String = "") -> Button:
 	var b := InkOption.make(text, handler, mark)
+	if mark == "1":
+		KeyWalk.home(b, 1)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return b

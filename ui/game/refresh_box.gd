@@ -196,6 +196,7 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 		_line(String(p["why"]), SMALL, UiTheme.INK_CRIMSON)
 	var keys := UiTheme.hbox(10)
 	var ok := UiTheme.make_stone_button(UiText.t("refresh.confirm"), func(): confirm(), true)
+	KeyWalk.risky(ok)
 	ok.disabled = String(p["why"]) != ""
 	_buttons["confirm"] = ok
 	keys.add_child(ok)

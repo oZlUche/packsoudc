@@ -289,6 +289,7 @@ func _fill_plate() -> void:
 
 func _key(p_name: String, text: String, on: Callable) -> Button:
 	var b := UiTheme.make_stone_button(UiText.t(text), on, true, Vector2(100, 40), 17)
+	KeyWalk.risky(b)
 	b.name = p_name
 	return b
 

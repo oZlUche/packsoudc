@@ -172,6 +172,8 @@ func _build_pieces() -> void:
 		piece_.hovered_changed.connect(_on_piece_hovered.bind(piece_))
 		piece_.pressed.connect(func(): click(p))
 		_pieces[p] = piece_
+		if p == &"fire":
+			KeyWalk.home(piece_)
 		_scene.add_child(piece_)
 	_scene.fire_lit = _pieces.has(&"fire") and (_pieces[&"fire"] as CampPiece).enabled
 	_scene.fire_spot = (_pieces[&"fire"] as CampPiece).spot if _pieces.has(&"fire") else Vector2.ZERO

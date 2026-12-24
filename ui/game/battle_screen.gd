@@ -273,6 +273,7 @@ func _on_finished() -> void:
 	HudHost.release_in(get_tree())     # 231 补充二：回放看完（或跳到底）顶栏才变，和「继续」旗同一刻
 	if _next == null and _next_slot != null:
 		_next = IconButton.make_art(CONTINUE_ART, continue_art(_won), UiText.t("battle.continue"), "", proceed)
+		KeyWalk.home(_next)
 		_next.hit_rect = FLAG_HIT     # 旗：挂绳与旗尾点不着
 		_next_slot.add_child(_next)
 		_center_slot()

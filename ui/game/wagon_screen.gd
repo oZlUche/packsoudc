@@ -59,6 +59,7 @@ func push() -> bool:
 	var keys := _hbox(8)
 	col.add_child(keys)
 	var yes := ScrollKey.primary(WaysOutText.tx("lose_go"), go)
+	KeyWalk.risky(yes)
 	yes.name = "Go"
 	keys.add_child(yes)
 	keys.add_child(ScrollKey.make(WaysOutText.tx("back"), close_ask))

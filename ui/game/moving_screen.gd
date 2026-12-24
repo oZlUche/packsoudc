@@ -36,6 +36,7 @@ func _build_load() -> void:
 		_floor_view = _board(row, "moving.room", _mod.ground(), "Room")
 	_build_note(row)
 	_cart_view = _board(row, "moving.cart", _mod.cart, "Cart")
+	KeyWalk.home(_cart_view, 1)
 	_drag = DragLayer.new()
 	_drag.label_font = font
 	_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

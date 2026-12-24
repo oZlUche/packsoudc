@@ -193,6 +193,7 @@ func _build_road() -> void:
 	if _r.is_extracted():
 		col.add_child(RoadSheet.copy_button(flow, row["kind"], row["key"], row))
 	_continue = _continue_button(proceed)
+	KeyWalk.home(_continue)
 	page.add_child(_place(_continue, CONTINUE_AT, CONTINUE_SIZE))
 	_add_recap(page)
 #endregion
@@ -290,6 +291,7 @@ func _build_summary() -> void:
 		_add_safe(page)
 	_add_insight(page)
 	_continue = _continue_button(to_step.bind(2) if _has_store_step() else proceed)
+	KeyWalk.home(_continue)
 	page.add_child(_place(_continue, CONTINUE_AT, CONTINUE_SIZE))
 	_continue.disabled = not _ledger.is_revealed()
 	_ledger.revealed.connect(func():
@@ -888,6 +890,7 @@ func _add_safe(page: Control) -> void:
 ## 「继续」（[method proceed]）：224 起放进仓库面板按钮行的右端（作者 16:32：序章之间那句「下面直接进…」也删了）
 func _add_proceed(outer: VBoxContainer) -> void:
 	_continue = _continue_button(proceed, STORE_CONTINUE_ART)     # 228：琥珀木牌
+	KeyWalk.home(_continue)
 	var row: HBoxContainer = _wh.button_row() if _wh != null else null
 	if row == null:
 		outer.add_child(_continue)

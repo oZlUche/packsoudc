@@ -59,6 +59,7 @@ func _ready() -> void:
 	_check_class_cache()
 
 	_button = Button.new()
+	_button.set_meta(&"key_skip", true)     # KEYS-01：开发用的键，按键走不到
 	_button.add_theme_font_override("font", _cjk_font())
 	_button.add_theme_font_size_override("font_size", 12)
 	_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)

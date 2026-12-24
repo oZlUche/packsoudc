@@ -44,6 +44,7 @@ func open(_payload: Dictionary) -> void:
 	row.add_child(right)
 	right.add_child(_label(UiText.t("entrust_remote.pick"), 14, UiPalette.DIM))
 	_board_view = InventoryView.make(flow.run.board, font, true)
+	KeyWalk.home(_board_view, 1)
 	_board_view.select_mode = true     # 单击 = 选，不拿起、不拖
 	_board_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_board_view.item_picked.connect(func(_v: InventoryView, uid: int): pick(uid))

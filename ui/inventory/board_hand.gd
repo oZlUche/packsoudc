@@ -29,6 +29,20 @@ func put(c: Vector2i) -> void:
 	hover(c)
 
 
+## 能不能扔到棋盘外面的地上
+func can_throw() -> bool:
+	return false
+
+
+## 拿着走到棋盘外面的一点（棋盘坐标）
+func hover_out(_at: Vector2) -> void:
+	pass
+
+
+func throw(_at: Vector2) -> void:
+	pass
+
+
 ## 双击做的那件事
 func quick(_c: Vector2i) -> void:
 	pass
@@ -97,6 +111,15 @@ class GridHand extends BoardHand:
 
 	func put(c: Vector2i) -> void:
 		drag.drop_at(at(c))
+
+	func can_throw() -> bool:
+		return drag != null and drag.drop_outside_to_stash and drag.stash != null
+
+	func hover_out(p: Vector2) -> void:
+		drag.point_at(view.get_global_transform() * p)
+
+	func throw(p: Vector2) -> void:
+		drag.drop_at(view.get_global_transform() * p)
 
 	func quick(c: Vector2i) -> void:
 		var uid := view.uid_at_cell(c)

@@ -201,6 +201,7 @@ func open(payload: Dictionary) -> void:
 	var flag := IconButton.make_art(FIGHT_ART, "fight" if UiText.lang == "zh" else "fight_en", UiText.t("pre.fight"), "", start_battle)
 	flag.hit_rect = FIGHT_HIT
 	_start_btn = flag
+	KeyWalk.home(_start_btn)
 	buttons.add_child(_start_btn)
 	_why_note = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 12, 18, 12, 8)     # 上边给图钉留地方（同熔炉的便条）
 	UiTheme.apply_tone(_why_note, UiTheme.PANEL_SUMMARY_NOTE)

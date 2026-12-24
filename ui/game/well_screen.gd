@@ -164,6 +164,7 @@ func _build_keep() -> void:
 			view.select_mode = true
 			view.item_picked.connect(func(_v: InventoryView, uid: int) -> void: pick(uid))
 	var go := ScrollKey.primary(UiText.t("well.keep_go"), confirm)
+	KeyWalk.risky(go)
 	go.name = "Hold"
 	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(go)

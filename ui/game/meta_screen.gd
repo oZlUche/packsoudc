@@ -838,6 +838,7 @@ func show_old_pack() -> void:
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(keys)
 	var yes := ScrollKey.primary(UiText.t("old_pack.yes"), confirm_old_pack)
+	KeyWalk.risky(yes)
 	yes.name = "OldPackYes"
 	keys.add_child(yes)
 	var no := ScrollKey.make(UiText.t("old_pack.no"), close_old_pack)
