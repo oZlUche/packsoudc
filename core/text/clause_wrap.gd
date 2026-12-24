@@ -30,7 +30,7 @@ static func wrap(text: String, width: float, measure: Callable) -> String:
 static func _clauses(par: String) -> Array:
 	if _atom_re == null:
 		_atom_re = RegEx.create_from_string(
-			"【[^】]*】"
+			"【[^】]*】| ?×\\d+"
 			+ "|(?:[\\x{3400}-\\x{9fff}] )?[+\\-−×*]?\\d+(?:\\.\\d+)?(?:%| ?(?:" + UNITS + "))?"
 			+ "|[A-Za-z][A-Za-z'’\\-]*"
 			+ "|\\s+"
@@ -61,9 +61,10 @@ static func _clauses(par: String) -> Array:
 			paren += 1
 		elif CLOSE_PAREN.contains(a):
 			paren = maxi(paren - 1, 0)
-		if NO_LINE_START.contains(a) and not phrase.is_empty():
+		var tail := NO_LINE_START.contains(a) or a.strip_edges().begins_with("×")     # 「【灼伤】×2」的层数跟着名字
+		if tail and not phrase.is_empty():
 			phrase[phrase.size() - 1] += a     # 标点和前一块连成一块，不落到下一行开头
-		elif NO_LINE_START.contains(a) and not clause.is_empty():
+		elif tail and not clause.is_empty():
 			var prev: Array = clause.back()
 			prev[prev.size() - 1] += a
 		else:
