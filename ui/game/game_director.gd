@@ -426,6 +426,8 @@ var _held_token := 0
 func _on_screen_changed(screen: int, payload: Dictionary) -> void:
 	_held_screen = []
 	_held_token += 1
+	if screen == GameFlow.Screen.EVENT and QuickSteps.pass_brief(flow, payload):
+		return     # CLICKS-01：只有【离开】可选的那两屏，说一句就过
 	if GameFlow.is_overlay(screen) and _overlay == null and _base != null and _base.has_method("arrival_busy") and bool(_base.call("arrival_busy")):
 		_hold_screen(screen, payload)
 		return

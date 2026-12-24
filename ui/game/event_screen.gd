@@ -186,6 +186,7 @@ func _open_result(payload: Dictionary) -> void:
 		_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(_drag)
 		_drag.register_view(_harvest)
+		col.add_child(_option_button(UiText.t("event.take_on"), take_on))     # CLICKS-01
 	col.add_child(_option_button(UiText.t("menu.continue"), proceed))
 	# 441（作者 12-05）：有收获不再自动打开背包 —— 东西在收获行（地上），双击进包、想摆位置再自己开背包
 
@@ -200,6 +201,23 @@ func _harvest_to_bag(uid: int) -> bool:
 	if InventoryService.transfer_auto(run.storage, uid, run.board):
 		return true
 	return _ground_to_bag(uid)
+
+
+## CLICKS-01：收获都进包再继续；放不下的留在地上，说一句
+func take_on() -> void:
+	var run := flow.run
+	var got := 0
+	var left := 0
+	for uid in _harvest_uids(_payload.get("detail", {})):
+		if InventoryService.transfer_auto(run.storage, uid, run.board):
+			got += 1
+		else:
+			left += 1
+	if got > 0:
+		AudioHub.play(&"loot.take_all")
+	if left > 0:
+		NoticeLayer.post(self, UiText.t("loot.took_partial") % [got, left])
+	proceed()
 
 
 ## 157：这次给的东西里还在地上的那几件（[RunState] 收到地上时把 uid 记进了 detail）
