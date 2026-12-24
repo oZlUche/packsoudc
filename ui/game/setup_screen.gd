@@ -981,6 +981,7 @@ func _build_map_page() -> Control:
 	middle.add_child(_preview)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
+	_preview.end_hovered.connect(_on_end_hovered)
 	_preview.place_pressed.connect(peek_place)
 	_peek_line = _label("", 20, Color("4a3a28"))
 	_peek_line.name = "PeekLine"
@@ -3810,6 +3811,18 @@ func _on_entry_hovered(id: int) -> void:
 		close_hint()
 		return
 	_show_hint(id)
+
+
+## 停到首领图标上：说这是地图首领、击败后可以撤离（这张图的规则真是这样才写后一句）
+func _on_end_hovered(index: int) -> void:
+	if index < 0 or _page != PAGE_MAP or _spawn_tip == null:
+		close_hint()
+		return
+	var c := chapter()
+	var rules := ContentPaths.load_asset("node_rules", String(c.node_rules)) as NodeRules if c != null and c.node_rules != &"" else null
+	var leaves := rules == null or rules.boss_extracts
+	var at := _preview.get_global_transform() * _preview.end_points()[index]
+	_spawn_tip.show_for(index, UiText.t("setup.boss_tip"), "", UiText.t("setup.boss_tip_leave") if leaves else "", at, MapPreview.end_mark_size * 0.5 + 10.0, get_global_rect())
 
 
 func close_hint() -> void:
