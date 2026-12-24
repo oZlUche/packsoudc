@@ -8,7 +8,7 @@
 > | [MAP07-B](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-b) | 三种普通敌人 | claude-4 | `collab/map07-b-r1` | 已入 main #3241 |
 > | [MAP07-D](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-d) | 两名首领 | claude-3 | `collab/map07-d-r1` | 已接手，已写完，待开 PR |
 > | [MAP07-E](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-e) | 材料、道具和背包 | fix-05 | `collab/map07-e-r1` | 已交 #3244 |
-> | [MAP07-F](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-f) | 三则事件 | fix-01 | `collab/map07-f-r1` | 已指定，待开工 |
+> | [MAP07-F](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#map07-f) | 三则事件 | fix-01 | `collab/map07-f-r1` | 已认领，开发中 |
 >
 > 全稿都已接手。
 
