@@ -427,6 +427,7 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		var meal := notes.spare_meal() if notes != null else null
 		ctx.merge(FellMark.words(run))     # FELL-01
 		ctx.merge(OldMapEvents.words(run))     # EVENT-MORE-03
+		ctx.merge(SkyEvents.words(run))     # NIGHT-EVENT-01
 		ctx["note_meal"] = Names.of(meal.def) if meal != null else ""
 		ctx["rest_restore"] = (run.node_rules.rest_restore + run.hooks.run_context().rest_bonus + MendedPlaces.rest_extra(run, node)) if run.node_rules != null else 0
 		# 248：被缠上了逃跑的成功率（百分数，节点规则的 flee.chance + 逃跑加成）

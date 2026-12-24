@@ -2620,6 +2620,8 @@ func _wire_events() -> void:
 	hooks.register(&"chain_mark", func(e: StringName, within: int, label: String, labels: Dictionary) -> bool: return EventChain.mark(self, e, within, label, labels))
 	hooks.register(&"old_map_refusal", func(what: StringName) -> String: return OldMapEvents.refusal(self, what))     # EVENT-MORE-03
 	hooks.register(&"old_map_turn", func(what: StringName, ctx: EventContext) -> void: OldMapEvents.turn(self, what, ctx))
+	hooks.register(&"sky_refusal", func(what: StringName) -> String: return SkyEvents.refusal(self, what))     # NIGHT-EVENT-01
+	hooks.register(&"sky_turn", func(what: StringName, ctx: EventContext) -> void: SkyEvents.turn(self, what, ctx))
 	hooks.register(&"spare_loss", func(cost: int) -> int: return OldMapEvents.spare_loss(self, cost))
 	hooks.register(&"later_promise", func(o: LaterPromise, ctx: EventContext) -> void:     # LATER-01
 		if o.what == &"open":
@@ -2724,6 +2726,7 @@ func _wire_events() -> void:
 	if weather == Weather.MILD:
 		travel.entering.connect(_melt_ice)     # WEATHER-02：被猎手拦在路上的不算走过
 	wire_free_steps()
+	travel.steps_given = func() -> int: return SkyEvents.steps_given(self)     # NIGHT-EVENT-01
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool):
 		Night.stepped(self)
@@ -2746,8 +2749,10 @@ func _wire_events() -> void:
 	hooks.register(&"catalog_plan", catalog_plan)     # RUINS-BOSS-03
 	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
-	hooks.register(&"shop_open", func(node: MapNode) -> void: CampFair.on_shop(self, node))     # FAIR-01
-	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
+	hooks.register(&"shop_open", func(node: MapNode) -> void:
+		CampFair.on_shop(self, node)     # FAIR-01
+		SkyEvents.on_shop(self, node))     # NIGHT-EVENT-01
+	hooks.register(&"enemy_content", func(content: Dictionary) -> Dictionary: return SkyEvents.soften(self, fought_content(content)))     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
 	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:

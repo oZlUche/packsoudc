@@ -1,0 +1,15 @@
+{
+  "id": "high_lamp",
+  "display_name": "举高的灯",
+  "display_names": {
+    "en": "Raised Lamp"
+  },
+  "description": "提灯照得更远",
+  "descriptions": {
+    "en": "Your lantern reaches farther"
+  },
+  "duration_steps": 3,
+  "tags": [
+    "on_foot"
+  ]
+}

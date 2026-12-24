@@ -360,6 +360,10 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			var line := (f.run.cart as LineTable).board.to_dict()
 			f.hide_overlay()
 			return {"screen": "流水线", "board": line}
+		GameFlow.Screen.BUCKETS:     # 照备好的那种摆法全接住
+			var wet: MapNode = f.last_payload.get("node")
+			f.finish_buckets(RainBuckets.solved(wet))
+			return {"screen": "摆桶", "caught": RainBuckets.LEAKS}
 		GameFlow.Screen.SPOT:
 			return _play_spot(f)
 		GameFlow.Screen.RANSOM:

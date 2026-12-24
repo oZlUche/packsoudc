@@ -55,6 +55,8 @@ signal chest_shown(node: MapNode)
 signal spot_shown(node: MapNode, what: StringName)
 ## HANDS-01：该摆开小板子了（[HandsTable]）
 signal hands_opened(node: MapNode)
+## NIGHT-EVENT-01：摆桶接雨
+signal buckets_opened(node: MapNode)
 ## SEARCH-01：兽窝打赢了，剩下的几件归玩家
 signal spot_cleared(node: MapNode, ids: Array[StringName])
 signal event_resolved(node: MapNode, outcome: StringName, detail: Dictionary)
@@ -629,6 +631,10 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		node.content["revisit_event"] = true
 		hands_opened.emit(node)
 		return true
+	if ctx.open_buckets:     # NIGHT-EVENT-01：同上
+		node.content["revisit_event"] = true
+		buckets_opened.emit(node)
+		return true
 	if ctx.open_stall >= 0:
 		_open_stall(node, ctx.open_stall)
 		return true
@@ -700,9 +706,26 @@ func finish_hands(table: HandsTable, picks: Array = []) -> bool:
 	return true
 
 
+## NIGHT-EVENT-01：桶摆好了，收工。全接住了接着挑一件。没接够返回 false，什么也不动
+func finish_buckets(node: MapNode, floor_board: GridInventory) -> bool:
+	if over or node == null or travel == null or node.id != travel.current_id or RainBuckets.caught(node, floor_board) < RainBuckets.ENOUGH:
+		return false
+	var ctx := _event_ctx(node)
+	var coins := ChangeMoney.new()
+	coins.amount = RainBuckets.COINS
+	coins.apply(ctx)
+	node.content.erase("revisit_event")
+	event_resolved.emit(node, StringName(def_by_id(SkyEvents.RAIN).title_for()), ctx.detail())
+	if RainBuckets.caught(node, floor_board) == RainBuckets.LEAKS:
+		set_pending(node, def_by_id(RainBuckets.PICK), &"event")
+	else:
+		_visited(node)
+	return true
+
+
 ## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
 const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
-	"open_altar", "open_forge", "start_over", "open_hands"]
+	"open_altar", "open_forge", "start_over", "open_hands", "open_buckets"]
 
 
 func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:

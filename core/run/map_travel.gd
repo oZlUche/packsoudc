@@ -81,6 +81,8 @@ var load_cuts: Callable = Callable()
 var cut_spent: Callable = Callable()
 ## WEATHER-02（上升风）：这一步是不是登高一层、不花时间（`func(intent) -> bool`）。[RunState] 设
 var climb_free: Callable = Callable()
+## NIGHT-EVENT-01：还有几步不花行动钟：`() -> int`。连着算几步的预览自己减掉前面走过的
+var steps_given: Callable = Callable()
 ## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
 var walked: Dictionary = {}
 ## 136：上一次免费之后付过行动点的步数（走一步 / 传送都算；原地等待不算）。跟着存档
@@ -281,13 +283,15 @@ func least_cost_of(intent: MoveIntent) -> int:
 ## 免费步影响时间，不影响移动。探索行为只计步行首次落地，传送只发现终点。
 ## PAGES-01：连着算几步的预览要自己带上 [param places]（走到过几处新地方）与 [param seen]（预览里已经到过的点）；不给就按现在的
 ## GLOVE-01：[param cuts] = 预览里已经少付过几次（毡靴）；账单里的 `cut` = 这一步少付的
+## NIGHT-EVENT-01：[param gone] = 预览里这一步之前已经走了几步
 ## STAR-LINES-02：[param stars] = 前几步星轨的账（账单里的 `stars` 接着往下传），`star_cut` = 这一步星轨少花的
 ## MAP07-A：[param at] = 迈这一步时的行动钟（连着算几步的预览要给），不给就是现在
-func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0, stars: int = 0) -> Dictionary:
+func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0, stars: int = 0, gone: int = 0) -> Dictionary:
 	var had := new_places if places < 0 else places
 	var fresh := new_place_every > 0 and intent.kind == MoveIntent.STEP and not arrivals.has(intent.to_id) and not seen.has(intent.to_id)
 	var gift := fresh and had + 1 >= new_place_every
-	if climb_free.is_valid() and climb_free.call(intent):     # 天候免的这一步不用掉别的免费步，新地方照数
+	var led := intent.kind == MoveIntent.STEP and steps_given.is_valid() and int(steps_given.call()) > gone
+	if led or (climb_free.is_valid() and climb_free.call(intent)):     # 天候免的这一步不用掉别的免费步，新地方照数
 		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": had + int(fresh), "spared": false, "cut": 0, "star_used": false, "star_cut": 0, "stars": stars + StarRoad.STEP}
 	var now := 0 if gift else had + int(fresh)
 	if gift:     # 这一步由挎包免，不动「熟门熟路」的计数，两样不会挤在同一步上
@@ -366,7 +370,7 @@ func new_places_left() -> int:
 
 ## 有没有会让某一步不花行动点的东西（找路估下界时用）
 func may_step_free() -> bool:
-	return free_step_every > 0 or new_place_every > 0 or climb_free.is_valid()
+	return free_step_every > 0 or new_place_every > 0 or climb_free.is_valid() or (steps_given.is_valid() and int(steps_given.call()) > 0)
 
 
 ## 是否满足「赴约」：付费徒步首访自己改过的节点。refund 按 CountdownModule 提供的前后实差。

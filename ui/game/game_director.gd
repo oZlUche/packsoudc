@@ -35,6 +35,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.WAGON: "res://ui/game/wagon_screen.gd",     # EXTRACT-01：货车的车厢（叠层）
 	GameFlow.Screen.SPOT: "res://ui/game/spot_screen.gd",     # SEARCH-01：架子、枯井、兽窝（叠层）
 	GameFlow.Screen.LINE: "res://ui/game/line_screen.gd",     # LINE-01：流水线（叠层）
+	GameFlow.Screen.BUCKETS: "res://ui/game/buckets_screen.gd",     # NIGHT-EVENT-01：摆桶接雨（叠层）
 	GameFlow.Screen.HANDS: "res://ui/game/hands_screen.gd",     # HANDS-01：事件里动手摆的小板子（叠层）
 	GameFlow.Screen.LINK: "res://ui/game/link_screen.gd",     # LINK-01：回营还是接着走（叠层）
 	GameFlow.Screen.TROPHY: "res://ui/game/trophy_screen.gd",     # TROPHY-01：首领留下的大件，搬不搬（叠层）
@@ -88,7 +89,7 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON, GameFlow.Screen.SPOT, GameFlow.Screen.TENDER, GameFlow.Screen.LINK, GameFlow.Screen.HANDS, GameFlow.Screen.LINE, GameFlow.Screen.TROPHY, GameFlow.Screen.SIDE_PICK,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON, GameFlow.Screen.SPOT, GameFlow.Screen.TENDER, GameFlow.Screen.LINK, GameFlow.Screen.HANDS, GameFlow.Screen.LINE, GameFlow.Screen.BUCKETS, GameFlow.Screen.TROPHY, GameFlow.Screen.SIDE_PICK,
 ]
 
 

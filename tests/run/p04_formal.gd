@@ -58,6 +58,7 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 	copy.line_share = 0.0     # LINE-01
 	copy.hands_share = 0.0     # HANDS-01：同上，要动手摆的四则
 	copy.old_event_share = 0.0     # EVENT-MORE-03
+	copy.sky_event_share = 0.0     # NIGHT-EVENT-01
 	copy.later_share = 0.0     # LATER-01：同上
 	return copy
 
@@ -100,6 +101,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 		plain.line_share = 0.0
 		plain.hands_share = 0.0
 		plain.old_event_share = 0.0     # EVENT-MORE-03
+		plain.sky_event_share = 0.0     # NIGHT-EVENT-01
 		plain.later_share = 0.0
 		flow.chapters[i] = plain
 	if not keep:

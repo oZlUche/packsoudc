@@ -28,6 +28,8 @@ static func _begin(f: GameFlow, chapter: StringName, share: float, p_seed: int =
 	NodeTrial.leave(f)
 	var c := f.chapter_of(chapter)
 	var was := c.old_event_share
+	var sky := c.sky_event_share
+	c.sky_event_share = 0.0     # NIGHT-EVENT-01 也顶普通事件
 	var hands := c.hands_share
 	var later := c.later_share
 	c.hands_share = 0.0     # HANDS-01 先占普通事件点，这里只看老图这一则
@@ -35,6 +37,7 @@ static func _begin(f: GameFlow, chapter: StringName, share: float, p_seed: int =
 	c.old_event_share = share
 	var run := f.begin(c, f.loadout_of(&"standard"), p_seed, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(p_seed, &"").entry_ids[0])
 	c.old_event_share = was
+	c.sky_event_share = sky
 	c.hands_share = hands
 	c.later_share = later
 	var lv := LevelModule.of(run)

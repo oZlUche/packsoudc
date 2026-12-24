@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER, BEES, SIDE_PICK, LINE }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER, BEES, SIDE_PICK, LINE, BUCKETS }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -232,7 +232,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.LINE, Screen.BEES, Screen.SIDE_PICK, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.LINE, Screen.BEES, Screen.SIDE_PICK, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY, Screen.BUCKETS]
 
 
 #region 底屏之间
@@ -4078,6 +4078,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		OldMapEvents.place(state, meta)     # EVENT-MORE-03
 		LaterEvents.place(state)     # LATER-01
 		RoadSigns.place(state, meta)     # SIGN-01：立在旁边，不占这个点
+		SkyEvents.place(state, meta)     # NIGHT-EVENT-01：排在别的事件后面，它们都不动
 		if Pace.on(state, "fell_mark"):
 			FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
 		if Pace.on(state, "belt_line"):
@@ -6029,7 +6030,7 @@ func hide_overlay() -> bool:
 			return false     # 搬还是不搬，选了才走
 		_go(Screen.MAP)     # 走回来看一眼的可以收起
 		return true
-	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.HANDS, Screen.TENDER, Screen.LINE]:
+	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.HANDS, Screen.TENDER, Screen.LINE, Screen.BUCKETS]:
 		_go(Screen.MAP)     # MAP05-B / HIDDEN-04：不留着藏起来的那一屏，没点着、没推走的已经退回背包
 		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
@@ -6432,6 +6433,26 @@ func pull_line() -> String:
 	return ""
 
 
+## NIGHT-EVENT-01：桶摆好了，收工：给东西、存档、接着走。存不进去整笔退回。返回空串 = 成了，否则是原因
+func finish_buckets(floor_board: GridInventory) -> String:
+	if run == null or screen != Screen.BUCKETS:
+		return "busy"
+	if not writable():
+		return "readonly"
+	var before := run.to_dict().duplicate(true)
+	if not run.events.finish_buckets(last_payload.get("node", null), floor_board):
+		return "busy"
+	if not save():
+		_queue.clear()
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return "save_failed"
+	_flush()
+	return ""
+
+
 #region EXTRACT-01 另外两种离开的办法
 ## 打开货车的车厢挑要带的（叠层）。没收拾完就收起的退回原处（[method close_cart]）
 func open_wagon() -> bool:
@@ -6795,7 +6816,7 @@ func choose_event(i: int, owe: bool = false) -> bool:
 		save()     # CHAIN-03：选完就存，读档不能重来
 	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
 		save()     # TECH-TREE-02：看过两份就存，读档不退次数
-	if def != null and (Sides.ABOUT.has(def.id) or OldMapEvents.BY_MAP.values().has(def.id) or def.id == OldMapEvents.PICK):
+	if def != null and (Sides.ABOUT.has(def.id) or OldMapEvents.BY_MAP.values().has(def.id) or def.id == OldMapEvents.PICK or SkyEvents.ALL.has(def.id)):
 		save()     # DISPUTE-01、EVENT-MORE-03：选完就存，读档不能重来
 	_flush()
 	if ask and run != null and screen == Screen.MAP:
@@ -7129,6 +7150,8 @@ func _adopt(state: RunState) -> void:
 				_push({"screen": Screen.TENDER, "node": state.current_node()}))
 	ev.hands_opened.connect(func(node: MapNode):
 		_push({"screen": Screen.HANDS, "node": node}))     # HANDS-01
+	ev.buckets_opened.connect(func(node: MapNode):
+		_push({"screen": Screen.BUCKETS, "node": node}))     # NIGHT-EVENT-01
 	ev.event_pending.connect(func(node: MapNode, def: EventDef):
 		if Sides.meet(ev.meta, def.id):
 			save_meta()     # DISPUTE-01：一摆到面前就算遇到过
@@ -7353,6 +7376,9 @@ func _skippable(entry: Dictionary) -> bool:
 		Screen.HANDS:
 			var hands_node: MapNode = entry.get("node", null)
 			return run.travel == null or hands_node == null or run.travel.current_id != hands_node.id or HandsTable.kind_at(hands_node) == &""
+		Screen.BUCKETS:
+			var wet_node: MapNode = entry.get("node", null)
+			return run.travel == null or wet_node == null or run.travel.current_id != wet_node.id
 		Screen.FORGE:
 			var forge_node: MapNode = entry.get("node", null)
 			return forge_node == null or not NodeEvents.hearth_open(forge_node)

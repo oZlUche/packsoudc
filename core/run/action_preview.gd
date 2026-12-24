@@ -108,7 +108,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var dest_node := run.map.get_node(to)
 			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
 			var step_start := total
-			var bill := travel.quote(intent, paid, places, seen, total, cuts, stars)
+			var bill := travel.quote(intent, paid, places, seen, total, cuts, stars, i)
 			stars = int(bill.stars)
 			star_cut += int(bill.star_cut)
 			cuts += int(bill.cut)

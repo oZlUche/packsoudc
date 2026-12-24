@@ -123,6 +123,8 @@ const SHARED := &"shared"
 @export var hands_share: float = 0.0
 ## EVENT-MORE-03：这张老图自己的那则事件这一局露不露面的机会（[OldMapEvents]）；0 = 不出
 @export var old_event_share: float = 0.0
+## NIGHT-EVENT-01：夜里、天候里的事件这一局露不露面的机会（[SkyEvents]）；0 = 不出
+@export var sky_event_share: float = 0.0
 
 ## LINE-01：普通搜索点里换成流水线的份额（[LineTable]），一局至多一处；0 = 不换
 @export var line_share: float = 0.0
