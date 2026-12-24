@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ddjh5"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_ge72b"]
+
+[sub_resource type="Resource" id="Resource_l74s5"]
+script = ExtResource("1_ddjh5")
+key = &"open"
+text = "喂————！"
+texts = {
+"en": "Hallooo!"
+}
+
+[sub_resource type="Resource" id="Resource_w6k5f"]
+script = ExtResource("1_ddjh5")
+key = &"status"
+text = "……你听见了吗？"
+texts = {
+"en": "...Did you hear that?"
+}
+
+[sub_resource type="Resource" id="Resource_juloq"]
+script = ExtResource("1_ddjh5")
+key = &"reaction"
+text = "它学得真快。"
+texts = {
+"en": "It learns so quickly."
+}
+
+[sub_resource type="Resource" id="Resource_ahwfx"]
+script = ExtResource("1_ddjh5")
+key = &"armor_break"
+text = "响一点，再响一点。"
+texts = {
+"en": "Louder. A little louder."
+}
+
+[sub_resource type="Resource" id="Resource_ppg70"]
+script = ExtResource("1_ddjh5")
+key = &"hp_half"
+text = "山靠过来了。"
+texts = {
+"en": "The mountain leans closer."
+}
+
+[sub_resource type="Resource" id="Resource_lcuag"]
+script = ExtResource("1_ddjh5")
+key = &"hp_low"
+text = "它……还在答我……"
+texts = {
+"en": "It... still answers me..."
+}
+
+[sub_resource type="Resource" id="Resource_j2imu"]
+script = ExtResource("1_ddjh5")
+key = &"foe_low"
+text = "你的声音小了。"
+texts = {
+"en": "Your voice is getting small."
+}
+
+[sub_resource type="Resource" id="Resource_ye7la"]
+script = ExtResource("1_ddjh5")
+key = &"win"
+text = "……听，是你。"
+texts = {
+"en": "...Listen. That is you."
+}
+
+[sub_resource type="Resource" id="Resource_buiuw"]
+script = ExtResource("1_ddjh5")
+key = &"lose"
+text = "别再喊了……它会记住的……"
+texts = {
+"en": "Stop calling... it remembers..."
+}
+
+[resource]
+script = ExtResource("2_ge72b")
+id = &"echo_herald"
+lines = Array[ExtResource("1_ddjh5")]([SubResource("Resource_l74s5"), SubResource("Resource_w6k5f"), SubResource("Resource_juloq"), SubResource("Resource_ahwfx"), SubResource("Resource_ppg70"), SubResource("Resource_lcuag"), SubResource("Resource_j2imu"), SubResource("Resource_ye7la"), SubResource("Resource_buiuw")])

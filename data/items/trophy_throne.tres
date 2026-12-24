@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_snddn"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_yfcyp"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_2c81c"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_avc73"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_evfo5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_adlio"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_8x07m"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_qq86n"]
+
+[sub_resource type="Resource" id="Resource_8qagf"]
+script = ExtResource("7_8x07m")
+cells = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)])
+
+[resource]
+script = ExtResource("6_adlio")
+id = &"trophy_throne"
+display_name = "半张王座"
+display_names = {
+"en": "Half a Throne"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_8qagf")
+rarity = 3
+weight = 24
+tags = Array[StringName]([&"run_only", &"no_random_source"])
+material = "stone"

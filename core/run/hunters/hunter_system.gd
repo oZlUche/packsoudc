@@ -235,7 +235,7 @@ func on_player_step() -> void:
 		if h.stalled > 0:
 			h.stalled -= 1     # ESCAPE-BAG-01：扔包引开了，这一次不走
 			continue
-		if SignalSmoke.burning(run):
+		if SignalSmoke.burning(run) or TrophyModule.hunted(run):
 			_close_in(h)
 			continue
 		if Night.hunter_rests(run, h, senses_player(h)):
@@ -472,7 +472,7 @@ func greed_hint(h: Hunter) -> String:
 
 func _update_sense() -> void:
 	for h in alive():
-		var now := senses_player(h) or SignalSmoke.burning(run)
+		var now := senses_player(h) or SignalSmoke.burning(run) or TrophyModule.hunted(run)
 		if now and not h.sensed:
 			sensed.emit(h)
 		h.sensed = now

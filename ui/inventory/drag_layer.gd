@@ -57,6 +57,8 @@ static func refused_notice(inv: ItemContainer, uid: int) -> String:
 		return UiText.t("notice.staked") % Names.of(inst.def)
 	if FoldedGoods.held(inst):
 		return UiText.t("pack.folded_stays")
+	if inst != null and inv is GridInventory and (inv as GridInventory).vow_keeps(uid) and not (inv as GridInventory).holds(uid):
+		return (inv as GridInventory).vow.refusal(inv, inst)     # RULE-RUN-01
 	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_staked(uid):
 		return UiText.t("notice.staked_bag")
 	if inst != null and inst.is_pinned() and not inst.is_anchored():
@@ -833,9 +835,25 @@ static func _uids_of(items: Array[ItemInstance]) -> Array[int]:
 	return out
 
 
+## 立着规矩的那块作战棋盘
+static func _home_board(c: ItemContainer) -> bool:
+	return c is GridInventory and (c as GridInventory).vow != null
+
+
+## 松手没放成，是不是规矩拦的；是就说一句。拿着「拿了就是拿了」的往外放、定了的往别处挪、同名的第二件往里放
+func _vow_says(target: ContainerView, inst: ItemInstance) -> String:
+	var to: ItemContainer = target.container() if target != null else stash
+	if to is GridInventory and (to as GridInventory).vow != null:
+		var why := (to as GridInventory).vow.refusal(to, inst)
+		return why if not BoardVow.is_kept(inst) else ""
+	return UiText.t("rule.stop_no_drop") % Names.of(inst.def) if to != null and to != _source and not to.transit and BoardVow.is_kept(inst) else ""
+
+
 func _drop_allowed(target: ItemContainer) -> bool:
 	if _inst != null and _inst.is_pinned() and target != _source:
 		return false     # 256：可以挪的随身之物只在自己的棋盘上挪
+	if _inst != null and target != _source and not _home_board(target) and not target.transit and BoardVow.is_kept(_inst):
+		return false     # RULE-RUN-01：拿了就是拿了
 	return not drop_filter.is_valid() or _inst == null or bool(drop_filter.call(_inst, target))
 
 
@@ -1003,6 +1021,7 @@ func drop_at(global_pos: Vector2) -> bool:
 	var target := drop_view_at(global_pos)
 	# 256：可以挪的随身之物往棋盘外放 —— 弹回原处之后借 [signal grab_refused] 让宿主说一句「不能离开棋盘」
 	var pin_out := inst.is_pinned() and (target == null or target.container() != _source)
+	var vow_says := _vow_says(target, inst)
 
 	# 顶替留到本次拖拽收尾之后再处理：被顶出来的那一件要接着上手，
 	# 而上手的前提是当前这一次已经彻底结束
@@ -1157,6 +1176,8 @@ func drop_at(global_pos: Vector2) -> bool:
 		drop_refused.emit(inst.uid)
 	if pin_out and not dropped:
 		grab_refused.emit(inst.uid)
+	elif vow_says != "" and not dropped:
+		fuse_refused.emit(vow_says)     # RULE-RUN-01
 
 	if not pending.is_empty():
 		_settle_displaced(pending, home, global_pos)
@@ -1405,8 +1426,10 @@ func _displaceable(inv: GridInventory, origin: Vector2i) -> Array[int]:
 	var victims := inv.displaced_by(_inst.def, origin, _rot, _inst.uid)
 	if victims.size() >= 2 and (stash == null or not displace_to_stash):
 		return none
-	if inv.any_locked(victims):
+	if inv.any_locked(victims) or victims.any(inv.vow_keeps):
 		return none     # 207：扎了根的顶不动
+	if inv.vow != null and not inv.vow.may_place(inv, _inst, origin, _rot):
+		return none
 	for v in victims:
 		var vi := inv.get_item(v)
 		if vi != null and vi.is_pinned():
@@ -1501,7 +1524,7 @@ func _restore() -> void:
 			push_error("DragLayer: 包 uid %d 连内容物放不回源容器，已丢失" % _inst.uid)
 		return
 	_inst.container_id = (_source as GridInventory).id     # 099：原样放回不算重新置入（取消拖拽不切信仰、不记信力）
-	if (_source as GridInventory).place(_inst, _src_origin, _src_rot):
+	if (_source as GridInventory).place(_inst, _src_origin, _src_rot) or (_source as GridInventory).put_back(_inst, _src_origin, _src_rot):     # AREA-03：压着湿格子的也回得去
 		return
 	# 原位没了（顶替之后取消，多半如此）。依次退而求其次，
 	# 每一级都比上一级更不合玩家心意，但都好过物品凭空消失。
@@ -1520,7 +1543,7 @@ func _restore_group() -> void:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
 		it.container_id = grid.id
-		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])):
+		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])) or grid.put_back(it, e["origin"] as Vector2i, int(e["rot"])):
 			continue
 		push_warning("DragLayer: uid %d 无法放回原位，改为自动装填" % it.uid)
 		if not grid.admit(it) and not (stash != null and stash.admit(it)):

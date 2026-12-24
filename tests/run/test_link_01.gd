@@ -37,6 +37,7 @@ static func _win(f: GameFlow) -> void:
 	f.run.tally["boss_won"] = 1
 	f.run.tally["battles_won"] = int(f.run.tally.get("battles_won", 0)) + 1
 	f._flush()
+	f.leave_trophy()     # TROPHY-01 的大件这里不搬
 
 
 static func _rows(r: RunState) -> Array:
@@ -296,8 +297,10 @@ static func run_once(t: TestCase) -> void:
 	_win(f)
 	t.eq([f.screen, f.result.reason], [GameFlow.Screen.RESULT, &"boss"], "第二张图打赢直接回营，不再问")
 	var b := f.meta.to_dict()
+	t.check((b["feats"] as Dictionary).erase("second_map"), "记下「还没走够」（ACH-02），别的一次成绩不变")
 	var moved := []
 	var apart := []
+	t.check((b["flags"] as Dictionary).erase("met:linked_trip"), "百科记住走过第二张图（CODEX-01），别的旗标一样")
 	for k in b:
 		if JSON.stringify(a.get(k)) != JSON.stringify(start.get(k)):
 			moved.append(k)

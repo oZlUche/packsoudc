@@ -1,0 +1,23 @@
+{
+  "id": "trophy_ring",
+  "display_name": "一整圈树桩",
+  "display_names": {
+    "en": "Ring of Stumps"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "101",
+    "111"
+  ],
+  "rarity": 3,
+  "weight": 16,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "wood"
+}

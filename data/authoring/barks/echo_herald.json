@@ -1,0 +1,68 @@
+{
+  "id": "echo_herald",
+  "lines": [
+    {
+      "key": "open",
+      "text": "喂————！",
+      "texts": {
+        "en": "Hallooo!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "……你听见了吗？",
+      "texts": {
+        "en": "...Did you hear that?"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "它学得真快。",
+      "texts": {
+        "en": "It learns so quickly."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "响一点，再响一点。",
+      "texts": {
+        "en": "Louder. A little louder."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "山靠过来了。",
+      "texts": {
+        "en": "The mountain leans closer."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "它……还在答我……",
+      "texts": {
+        "en": "It... still answers me..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的声音小了。",
+      "texts": {
+        "en": "Your voice is getting small."
+      }
+    },
+    {
+      "key": "win",
+      "text": "……听，是你。",
+      "texts": {
+        "en": "...Listen. That is you."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "别再喊了……它会记住的……",
+      "texts": {
+        "en": "Stop calling... it remembers..."
+      }
+    }
+  ]
+}

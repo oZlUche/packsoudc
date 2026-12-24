@@ -401,11 +401,44 @@ func _add_insight(page: Control) -> void:
 	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
 		_side.add_child(sheet)
+	_add_mark()
+	_add_trophy()
 	_add_closing()
 	_add_statue()
 	var reward := tutorial_reward_panel(flow.last_tutorial_reward, flow.items)
 	if reward != null:
 		_side.add_child(reward)
+
+
+## RULE-RUN-01：守住了规矩，写一句
+func _add_mark() -> void:
+	if _r == null or _r != flow.result or flow.last_mark == &"":
+		return
+	var box := side_box(PanelContainer.new())
+	box.name = "RuleMark"
+	box.add_child(UiTheme.make_wrapped(UiText.t("rule.kept") % BoardVow.name_of(flow.last_mark), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(box)
+
+
+## TROPHY-01：搬回来的大件
+func _add_trophy() -> void:
+	if _r == null or _r != flow.result:
+		return
+	var rows: Array[String] = []
+	if _r.first.has("trophy"):     # 接着走之前先送回营的
+		rows.append(_trophy_text(String(_r.first["trophy"]), int(_r.first.get("trophy_gold", 0))))
+	if not flow.last_trophy.is_empty():
+		rows.append(_trophy_text(String(flow.last_trophy["id"]), int(flow.last_trophy["gold"])))
+	if rows.is_empty():
+		return
+	var box := side_box(PanelContainer.new())
+	box.name = "TrophyHome"
+	box.add_child(UiTheme.make_wrapped("\n".join(rows), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(box)
+
+
+func _trophy_text(id: String, gold: int) -> String:
+	return UiText.t("trophy.home") % [Names.of(flow.items.get_def(StringName(id))), gold] + ("\n" + UiText.t("trophy.placed") if gold == Trophies.FIRST else "")
 
 
 const StatuePick := preload("res://ui/game/statue_pick.gd")

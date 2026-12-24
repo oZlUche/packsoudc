@@ -53,6 +53,8 @@ signal forge_opened(node: MapNode)
 signal chest_shown(node: MapNode)
 ## SEARCH-01：该给玩家看架子 / 枯井 / 兽窝了。[param what] 是刚发生的事：&"" 刚来、&"got" 拿到了、&"lowered" 放下去一层、&"broke" 绳子断了、&"won" 兽窝打赢了
 signal spot_shown(node: MapNode, what: StringName)
+## HANDS-01：该摆开小板子了（[HandsTable]）
+signal hands_opened(node: MapNode)
 ## SEARCH-01：兽窝打赢了，剩下的几件归玩家
 signal spot_cleared(node: MapNode, ids: Array[StringName])
 signal event_resolved(node: MapNode, outcome: StringName, detail: Dictionary)
@@ -207,6 +209,8 @@ func handle(node: MapNode) -> void:
 	if node == null:
 		return
 	if hooks.moving_arrive(node):     # AREA-02
+		return
+	if hooks.well_arrive(node):     # AREA-03
 		return
 	var type := reveal(node) if node.type == &"random" else effective_type(node)     # 改过类型的（神坛改造、【扎营】）按改过的算
 	if PuzzleSpot.waiting(node):
@@ -602,6 +606,11 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		node.content["revisit_event"] = true
 		safe_opened.emit(node)
 		return true
+	# HANDS-01：摆小板子，没摆成不算用过
+	if ctx.open_hands:
+		node.content["revisit_event"] = true
+		hands_opened.emit(node)
+		return true
 	if ctx.open_stall >= 0:
 		_open_stall(node, ctx.open_stall)
 		return true
@@ -660,9 +669,22 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 	return true
 
 
+## HANDS-01：[param table] 摆成了，收工。[param picks] 见 [method HandsTable.pay]。没摆成返回 false，什么也不动
+func finish_hands(table: HandsTable, picks: Array = []) -> bool:
+	if over or table == null or travel == null or table.node.id != travel.current_id:
+		return false
+	var ctx := _event_ctx(table.node)
+	if not table.pay(ctx, picks):
+		return false
+	var def := def_by_id(table.kind)
+	event_resolved.emit(table.node, StringName(def.title_for() if def != null else ""), ctx.detail())
+	_visited(table.node)
+	return true
+
+
 ## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
 const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
-	"open_altar", "open_forge", "start_over"]
+	"open_altar", "open_forge", "start_over", "open_hands"]
 
 
 func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:
@@ -827,6 +849,14 @@ func pending_battle_spec() -> CombatantSpec:
 	if spec != null and spec.snatcher:
 		spec.snatch_aim = hooks.snatch_aim()     # RIDGE-BOSS-02
 	return spec
+
+
+## RIDGE-BOSS-03：对手是喊山的人时，照此刻的背包打头十秒，抄下出手和回声（[method ValleyEcho.preview]）；种子和真打那一场同一个。别的对手 = 空
+func echo_preview(spec: CombatantSpec) -> Dictionary:
+	var node := pending_battle_node()
+	if node == null or spec == null or spec.trick != &"valley_echo" or not hooks.has(&"preview_spec"):
+		return {}
+	return ValleyEcho.preview(hooks.preview_spec(), spec, _rng_for(node, "battle"))
 
 
 ## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
@@ -2096,7 +2126,7 @@ func pay_extract_fee(node: MapNode) -> bool:
 	var fee := extract_fee(node)
 	if fee <= 0:
 		return true
-	return wallet != null and wallet.spend(fee, &"extract")
+	return wallet != null and (wallet.spend(fee, &"extract") or hooks.fee_in_goods(fee, true) > 0)
 
 
 func _close_search(node: MapNode, session: SearchSession, reason: StringName) -> void:
