@@ -312,11 +312,12 @@ func ask_rule() -> void:
 	panel.content.add_child(col)
 	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, SKIP_PAPER_PAD.x, SKIP_PAPER_PAD.y, SKIP_PAPER_PAD.x, SKIP_PAPER_PAD.y)
 	col.add_child(paper)
-	paper.add_child(UiTheme.rich_block(420, 16, BoardVow.text_of(rule) + "\n\n" + UiText.t("rule.give_up_text")))
+	paper.add_child(UiTheme.rich_block(420, 16, BoardVow.text_of(rule) + ("\n\n" + UiText.t("rule.give_up_text") if flow.road == null else "")))
 	var keys := _hbox(24)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(keys)
-	keys.add_child(ScrollKey.make(UiText.t("rule.give_up"), give_up_rule))
+	if flow.road == null:     # DAILY-01：这周的路上大家守的都一样，不能放弃
+		keys.add_child(ScrollKey.make(UiText.t("rule.give_up"), give_up_rule))
 	keys.add_child(ScrollKey.primary(UiText.t("rule.keep"), close_rule))
 
 

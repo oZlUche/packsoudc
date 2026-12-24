@@ -373,6 +373,7 @@ func open(payload: Dictionary) -> void:
 		_commissions.choice_requested.connect(func(id: StringName): show_choice(id))     # GUILD-01
 		_commissions.case_requested.connect(func(id: StringName): show_case(id))     # ENVOY-01
 		_commissions.exhibit_requested.connect(func(): show_exhibit())     # ENVOY-02
+		_commissions.road_requested.connect(func(kind: StringName): RoadSheet.open(self, flow, kind))     # DAILY-01
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
 			_sync_comm_sub()
@@ -3119,6 +3120,10 @@ func _show_camp_gift() -> void:
 	if inst == null and flow.cat_left != null:     # GATE-01
 		_gifts_page([flow.cat_left] as Array[ItemDef], UiText.t("gate.cat"))
 		flow.cat_left = null
+		return
+	if inst == null and flow.road_gift != null:     # DAILY-01
+		_gifts_page([flow.road_gift] as Array[ItemDef], UiText.t("road.name_week"))
+		flow.road_gift = null
 		return
 	if inst == null or inst.def == null:
 		return
