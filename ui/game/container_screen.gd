@@ -155,7 +155,7 @@ func open(payload: Dictionary) -> void:
 	_loot.reveal_finished.connect(_refresh)
 	if _session != null:
 		_session.searched.connect(_on_searched)
-		_show_traveler()
+		_show_choices()
 		_session.haul_changed.connect(func(box: GridInventory):
 			_container = box
 			_loot.inventory = box
@@ -534,31 +534,31 @@ func swap_row() -> HBoxContainer:
 #endregion
 
 
-func _show_traveler() -> void:
-	if _session.traveler_options.is_empty() or _stage.has_node("TravelerChoice"):
+func _show_choices() -> void:
+	if _session.choices.is_empty() or _stage.has_node("SearchChoice"):
 		return
 	var row := HBoxContainer.new()
-	row.name = "TravelerChoice"
+	row.name = "SearchChoice"
 	_stage.add_child(row)
 	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	row.z_index = 10
-	for id in _session.traveler_options:
+	for id in _session.choices:
 		var button := Button.new()
-		button.text = "旅人座 · " + Names.of(_session.items.get_def(id))
-		button.pressed.connect(_take_traveler.bind(id, row))
+		button.text = _session.choice_from + " · " + Names.of(_session.items.get_def(id))
+		button.pressed.connect(_take_choice.bind(id, row))
 		row.add_child(button)
 
 
-func _take_traveler(id: StringName, row: HBoxContainer) -> void:
-	if _session.take_traveler(id):
+func _take_choice(id: StringName, row: HBoxContainer) -> void:
+	if _session.take_choice(id):
 		row.queue_free()
 		_loot.start_reveal()
 		_refresh()
 
 
 func _on_searched(_found: Array[StringName], met: Dictionary) -> void:
-	_show_traveler()
+	_show_choices()
 	if met.is_empty():
 		_loot.start_reveal()
 	_refresh()

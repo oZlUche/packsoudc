@@ -57,6 +57,11 @@ func line_up(_ctx: BattleContext, _me: CombatantRuntime) -> Dictionary:
 	return {}
 
 
+## 开战的事件都发完了，第一下还没打
+func entered(_ctx: BattleContext, _me: CombatantRuntime) -> void:
+	pass
+
+
 ## 下一次自己到点的时刻（−1 = 没有）；到点时结算
 func next_due(_ctx: BattleContext, _me: CombatantRuntime) -> int:
 	return -1
@@ -71,9 +76,19 @@ func healing(_me: CombatantRuntime, amount: int) -> int:
 	return amount
 
 
+## 真的回上生命了，另外再多回几点（定点）
+func heal_more(_me: CombatantRuntime) -> int:
+	return 0
+
+
 ## 真的回上了 [param actual] 点生命
 func healed(_ctx: BattleContext, _me: CombatantRuntime, _actual: int) -> void:
 	pass
+
+
+## 这一下要付 [param amount] 点（定点）资源 [param key]：返回改过的量。看付不付得起也走这里，不许改状态
+func price(_rc: RuleContext, _key: StringName, amount: int) -> int:
+	return amount
 
 
 ## 刚付了 [param paid] 点（定点）资源 [param key]
@@ -102,6 +117,11 @@ func after_effects(_rc: RuleContext, _stamina: int) -> void:
 
 ## 这一下的效果全放完了（再响一次的也算完）
 func launched(_rc: RuleContext) -> void:
+	pass
+
+
+## 自己的一件自主出手成了，下一次还没排（状态的规则不算）
+func acted(_rc: RuleContext) -> void:
 	pass
 
 

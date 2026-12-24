@@ -104,17 +104,16 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 
 
 static func _appointment(t: TestCase, r: RunState) -> void:
-	const Rules := preload("res://core/run/role_rules.gd")
 	var cd := CountdownModule.of(r)
 	t.check(cd != null and cd.has_countdown(), "有倒计时")
 	if cd == null:
 		return
-	for dest in Rules.targets(r):
+	for dest in AstrologerChart.targets(r):
 		if dest not in r.travel.available_moves():
 			continue
 		var path: Array[int] = [dest]
 		var orig := ActionPreview.of(r, path)
-		if orig.get(ActionPreview.COUNTDOWN, 0) <= 0 or not Rules.rechart(r, dest, 0):
+		if orig.get(ActionPreview.COUNTDOWN, 0) <= 0 or not AstrologerChart.rechart(r, dest, 0):
 			continue
 		var adjusted := ActionPreview.of(r, path)
 		t.eq(adjusted[ActionPreview.COUNTDOWN], 0, "赴约预览只退倒计时")

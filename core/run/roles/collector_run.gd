@@ -52,7 +52,7 @@ func compile(run: RunState, spec: CombatantSpec) -> void:
 
 
 ## 【一掷千金】：锁定之后才扣钱
-func fight_started(run: RunState, me: CombatantSpec) -> void:
+func fight_started(run: RunState, me: CombatantSpec, _type: StringName) -> void:
 	Wealth.pay(run, me)
 
 
@@ -71,7 +71,7 @@ func set_out(run: RunState) -> void:
 	Exhibit.lock(run)
 
 
-func arrived(run: RunState, intent: MoveIntent, _fresh: bool) -> void:
+func arrived(run: RunState, intent: MoveIntent, _fresh: bool, _first_visit: bool) -> void:
 	Exhibit.arrive(run, intent)
 
 

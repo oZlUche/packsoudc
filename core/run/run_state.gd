@@ -706,19 +706,7 @@ func _arrived_again(id: int) -> void:
 
 func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 	EscapeBag.entered(self, intent, fresh)
-	RoleRun.of(self).arrived(self, intent, fresh)
-	if character_id == &"astrologer":
-		if first_visit:
-			preload("res://core/run/role_rules.gd").route_arrive(self, intent)
-		preload("res://core/run/star_visits.gd").arrive(self, intent, first_visit)
-		if map.layout_meta.has("star_guide") and active_faith_id() == &"":
-			var progress := preload("res://core/run/star_guide.gd").arrive(map.layout_meta.star_guide, intent)
-			if int(progress.get("milestone", 0)) > 0 and preload("res://core/run/role_rules.gd").rank(self, "guide") > 0:
-				# entering 先于节点地面还原，给原物预留位置。
-				var ns := NodeStorageModule.of(self)
-				var waiting := ns.stored_at(intent.to_id).size() if ns != null else 0
-				if storage != null and storage.room_for(waiting + 1):
-					preload("res://core/run/guide_rewards.gd").award(self, progress)
+	RoleRun.of(self).arrived(self, intent, fresh, first_visit)
 
 
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
@@ -864,8 +852,8 @@ func _won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
 ## 头一回踩上一个点：先发「到了」（按点暂存的东西回到地上），再结等着的合成（产物放不下就到地上），
 ## 再让那个点的事发生 —— 顺序不能反，不然合成的产物没地方去、事件给的东西看不见
 func _on_arrive(node: MapNode) -> void:
-	if node != null and node.content.get("recharted", false) and not node.content.get("route_free", false) and preload("res://core/run/role_rules.gd").rank(self, "ward") > 0:
-		map.layout_meta["ward_due"] = true
+	if node != null:
+		RoleRun.of(self).node_opened(self, node)     # 478
 	if sign_node >= 0 and sign_done < 0 and node != null and node.id not in map.entry_ids and node.type not in [&"core", &"extract"]:
 		_sign_arrival = node.id
 	if node != null:
@@ -2351,22 +2339,7 @@ func _wire_events() -> void:
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）
 		_bag_count_at_battle = Feats.bag_count(self)
-		map.layout_meta.erase("ward_due")
-		RoleRun.of(self).fight_started(self, me)
-		if character_id == &"astrologer":
-			preload("res://core/run/star_visits.gd").consume(self)
-			# 编译也用于预览。只有真正进入指引目标的核心战才消费额外首攻。
-			var guide: Dictionary = map.layout_meta.get("star_guide", {})
-			const Opening := preload("res://core/run/guide_rewards.gd").KEY_CORE_OPENING_ARMOR_PCT
-			if me.baseline != null and me.baseline.total_of(Opening) > 0:
-				if type == &"core" and int(guide.get("target", -1)) == travel.current_id and not guide.get("opening_used", false):
-					guide.opening_used = true
-				else:
-					me.baseline.ensure(Opening).base = 0
-			if me.orion:
-				preload("res://core/run/role_rules.gd").sequence_spend(self, "orion")
-			if me.libra:
-				preload("res://core/run/role_rules.gd").sequence_spend(self, "libra")
+		RoleRun.of(self).fight_started(self, me, type)
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		P07AndreusTen.ambush_restore(self, raid)
 		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟

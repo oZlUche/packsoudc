@@ -60,7 +60,6 @@ static func run_links(t: TestCase) -> void:
 
 static func run_milestones(t: TestCase) -> void:
 	t.begin("归航里程 · 预置距奖励一步，正式移动与存读")
-	const Rules := preload("res://core/run/role_rules.gd")
 	const Guide := preload("res://core/run/star_guide.gd")
 	for stars in [2, 3, 6]:
 		var r := Ledger.Preview._run(Ledger.Base._content(), 5)
@@ -68,7 +67,7 @@ static func run_milestones(t: TestCase) -> void:
 		r.character_id = &"astrologer"
 		LevelModule.of(r).taken["card_astrologer_guide"] = 1
 		var state := {}
-		t.check(Guide.select_route(state, Rules.guide_plan(r, &"extract")), "实图归航")
+		t.check(Guide.select_route(state, AstrologerChart.guide_plan(r, &"extract")), "实图归航")
 		state.stars = stars - 1
 		r.map.layout_meta.star_guide = state
 		r.travel.arrival_gate = func(_intent, _first): return true

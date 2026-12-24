@@ -47,14 +47,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	LateClasp.after_commit(ctx, rt, rc)
 	var fired := _settle(ctx, owner, rt, rc, null)
 	LateClasp.after_settle(ctx, owner, rt, fired)
-	if fired and owner.orion and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon"):
-		owner.orion = false
-		if owner.is_alive() and rc.opponent() != null and rc.opponent().is_alive() and owner.owns_rule(rt):
-			var bonus := RuleContext.create(ctx, owner, rt)
-			bonus.kind = KIND_EXTRA
-			bonus.root = rc.root
-			bonus.parent = rc.fire_seq
-			_settle(ctx, owner, rt, bonus, null)
+	if fired and rt.buff == null and owner.role != null:
+		owner.role.acted(rc)     # 478
 	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
 		_drive(rc, owner.gear_drives[rt.source_uid])
 	if fired and rt.buff == null and owner.shuttle.has(rt.source_uid):

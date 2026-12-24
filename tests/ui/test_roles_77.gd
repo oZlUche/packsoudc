@@ -121,7 +121,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 			var session := SearchSession.new(node, r.node_rules.search, r.items, rng)
 			session.sample_owner = weakref(r)
 			session.search()
-			t.eq(session.traveler_options.size(), 2 if i < 2 else 0, "旅人分两次")
-			if session.traveler_options.size() == 2:
-				t.check(session.take_traveler(session.traveler_options[0]), "选择奖励")
+			t.eq(session.choices.size(), 2 if i < 2 else 0, "旅人分两次")
+			if session.choices.size() == 2:
+				t.check(session.take_choice(session.choices[0]), "选择奖励")
 	Roles._extract(t, game, f)

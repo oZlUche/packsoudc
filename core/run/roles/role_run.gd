@@ -14,6 +14,7 @@ const ALL := {
 	&"gardener": "res://core/run/roles/gardener_run.gd",
 	&"collector": "res://core/run/roles/collector_run.gd",
 	&"scavenger": "res://core/run/roles/scavenger_run.gd",
+	&"astrologer": "res://core/run/roles/astrologer_run.gd",
 	&"marcus": "res://core/run/roles/marcus_run.gd",
 }
 
@@ -104,8 +105,8 @@ func compile(_run: RunState, _spec: CombatantSpec) -> void:
 	pass
 
 
-## 真的要开打了：只管用一次的在这里用掉
-func fight_started(_run: RunState, _me: CombatantSpec) -> void:
+## 真的要开打了（[param _type] = 这一场的类型）：只管用一次的在这里用掉
+func fight_started(_run: RunState, _me: CombatantSpec, _type: StringName) -> void:
 	pass
 
 
@@ -183,6 +184,21 @@ func moved(_run: RunState, _intent: MoveIntent, _entered: bool) -> void:
 	pass
 
 
+## 头一回站上 [param _intent] 的终点（选牌模块停用时不叫）
+func first_step(_run: RunState, _intent: MoveIntent) -> void:
+	pass
+
+
+## 头一回踩上的点马上要发生它的事
+func node_opened(_run: RunState, _node: MapNode) -> void:
+	pass
+
+
+## 头几个指定的点走到不花倒计时（[method MapTravel._appointment_refund_data]）
+func appointments(_run: RunState) -> int:
+	return 0
+
+
 ## 正在用着、不能被别的效果挪走的点
 func held_nodes(_run: RunState) -> Array[int]:
 	return []
@@ -195,6 +211,16 @@ func search_opened(_run: RunState, _session: SearchSession) -> void:
 ## 搜索时哪样东西更容易翻到：直接改 [param weights]；[param ordinary] = 普通搜索（不是只找某一类）
 func tilt_search(_run: RunState, _ids: Array[StringName], _weights: Array[float], _ordinary: bool) -> void:
 	pass
+
+
+## 普通搜索点随机翻到了 [param _got]：返回另外多翻到的几件；也可以往 [member SearchSession.choices] 摆几件任选其一
+func search_drew(_run: RunState, _session: SearchSession, _got: Array[StringName]) -> Array[StringName]:
+	return []
+
+
+## 玩家从任选其一里挑了 [param _id]：把机会用掉；false = 已经没有机会了
+func search_choice_taken(_run: RunState, _id: StringName) -> bool:
+	return false
 
 
 ## 平安搜完一次、收获还没亮出来：可以往 [param result] 和 [param session] 里添东西。只有在 [method search_opened] 里登记过才叫
@@ -216,7 +242,8 @@ func flee_hunter(_run: RunState, _uid: int, _how: StringName) -> int:
 	return -1
 
 
-func arrived(_run: RunState, _intent: MoveIntent, _fresh: bool) -> void:
+## 走进一个点、它的事还没发生：[param _fresh] = 这一步是新走的，[param _first_visit] = 头一回来
+func arrived(_run: RunState, _intent: MoveIntent, _fresh: bool, _first_visit: bool) -> void:
 	pass
 
 

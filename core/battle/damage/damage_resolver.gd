@@ -276,11 +276,6 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		other.role.aftermath(ctx, other, victim, packet)
 	if packet.mirror_before > 0:
 		victim.mirror._note(ctx,victim.side,"hit",packet)
-	if victim.libra and packet.applied < 0 and victim.resources.current(BattleStats.RES_HP) > 0:
-		victim.libra = false
-		var missing := victim.resources.maximum(BattleStats.RES_HP) - victim.resources.current(BattleStats.RES_HP)
-		if missing > 0:
-			victim.heal(ctx, roundi(missing * 0.2))
 	victim.settle_death(ctx)
 	return -packet.applied
 

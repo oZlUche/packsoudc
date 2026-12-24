@@ -34,8 +34,6 @@ var item_calls: Dictionary = {}
 ## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
 var item_push: Dictionary = {}
 var hurries := false
-var star_discount := {}
-var stream_heal := 0
 ## 独立伤害增幅器（[member CombatantSpec.amps]，场上还可以再加）；「只用一次」用掉的：[编号, uid] → true
 var amps: Array[DamageAmp] = []
 var amps_used: Dictionary = {}
@@ -45,9 +43,6 @@ var role: RoleBattle = null
 var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
 var first_cost_pct := 0
-var glimmer_pct := 0
-var orion := false
-var libra := false
 var gear_material_state: Dictionary = {}
 var gear_cards := {}
 var gear_used := {}
@@ -143,14 +138,9 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.side = p_side
 	rt.base = spec.baseline.clone() if spec.baseline != null else StatSet.new()
 	rt.resources = ResourcePool.new()
-	rt.star_discount = spec.star_discount
-	rt.stream_heal = spec.stream_heal
 	rt.amps = spec.amps.duplicate()
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
 	rt.first_cost_pct = spec.first_cost_pct
-	rt.glimmer_pct = spec.glimmer_pct
-	rt.orion = spec.orion
-	rt.libra = spec.libra
 	rt.gear_cards = spec.gear_cards
 	rt.gear_drives = spec.gear_drives
 	rt.gear_period = spec.gear_period
@@ -272,7 +262,6 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
-	rt.amps.append_array(preload("res://core/battle/guide_battle.gd").amps(rt.base))
 	if spec.role != null:
 		rt.role = spec.role.fresh()
 		rt.role.started(rt)
@@ -849,10 +838,9 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 	if role != null:
 		amount = role.healing(self, amount)
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
-	if actual > 0 and stream_heal > 0:
-		var extra := stream_heal
-		stream_heal = 0
-		actual += resources.change(BattleStats.RES_HP, extra, reason)
+	var more := role.heal_more(self) if actual > 0 and role != null else 0     # 478
+	if more > 0:
+		actual += resources.change(BattleStats.RES_HP, more, reason)
 	if ctx != null and actual > 0 and role != null:
 		role.healed(ctx, self, actual)
 	if ctx != null and actual > 0:

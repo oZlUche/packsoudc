@@ -1139,7 +1139,7 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 	if paused or _run == null or _run.map == null or not _run.map.has_node(intent.to_id):
 		return
 	if _first:
-		preload("res://core/run/role_rules.gd").first_step(_run, intent)
+		RoleRun.of(_run).first_step(_run, intent)     # 478
 	var tier := _run.map.get_node(intent.to_id).tier
 	if tier > depth_reached:
 		var rings := tier - maxi(0, depth_reached)

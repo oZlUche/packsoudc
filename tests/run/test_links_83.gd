@@ -1,6 +1,5 @@
 extends RefCounted
 
-const Rules := preload("res://core/run/role_rules.gd")
 const Ledger := preload("res://tests/run/test_p02_ledger.gd")
 
 
@@ -36,11 +35,11 @@ static func run_salvage(t: TestCase) -> void:
 static func run_order(t: TestCase) -> void:
 	t.begin("避忌 · 拒绝不可达的候选顺序")
 	var pool := ["rest", "shop", "search", "event", "chest"]
-	var row := Rules.Redraw.start(pool, 2)
+	var row := AstrologerChart.Redraw.start(pool, 2)
 	row.cards.reverse()
-	t.check(not Rules.Redraw.valid(pool, row, 2), "未刷新不能颠倒")
-	t.check(Rules.Redraw.replace_one(pool, row, 0).is_empty(), "错序不能继续刷新")
-	row = Rules.Redraw.start(pool, 2)
+	t.check(not AstrologerChart.Redraw.valid(pool, row, 2), "未刷新不能颠倒")
+	t.check(AstrologerChart.Redraw.replace_one(pool, row, 0).is_empty(), "错序不能继续刷新")
+	row = AstrologerChart.Redraw.start(pool, 2)
 	row.cursor = 4
 	row.left = 1
-	t.check(not Rules.Redraw.valid(pool, row, 2), "刷新后应当出现最新类型")
+	t.check(not AstrologerChart.Redraw.valid(pool, row, 2), "刷新后应当出现最新类型")

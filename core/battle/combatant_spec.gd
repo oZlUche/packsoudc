@@ -92,19 +92,14 @@ var axes: Dictionary = {}
 var baseline: StatSet = null
 ## 按 source_uid 升序，顺序稳定
 var items: Array[CompiledItem] = []
-var star_discount := {}
-var stream_heal := 0
 ## 独立伤害增幅器（报告 478）：角色牌、道具给的独立加成都放这里，[DamageAmp] 在伤害管线里一次读完
 var amps: Array[DamageAmp] = []
 ## 角色专属的战斗部分（报告 478）；没有 = null
 var role: RoleBattle = null
 ## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
 var first_cost_pct := 0
-var glimmer_pct := 0
-var orion := false
 ## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）
 var hundred: HundredArms = null
-var libra := false
 var gear_cards := {}
 var gear_drives: Dictionary = {}
 var gear_period: Dictionary = {}

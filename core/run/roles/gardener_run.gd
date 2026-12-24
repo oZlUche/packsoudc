@@ -32,7 +32,7 @@ func compile(run: RunState, spec: CombatantSpec) -> void:
 
 
 ## 【细嚼慢咽】的护甲用掉了
-func fight_started(run: RunState, _me: CombatantSpec) -> void:
+func fight_started(run: RunState, _me: CombatantSpec, _type: StringName) -> void:
 	GardenerCards.consume(run)
 
 

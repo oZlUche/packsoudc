@@ -66,7 +66,8 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):
-			preload("res://core/battle/guide_battle.gd").opening(ctx, side)
+			if (side as CombatantRuntime).role != null:
+				(side as CombatantRuntime).role.entered(ctx, side)     # 478
 			ctx.drain()
 
 	while _both_alive(ctx) and ctx.now < limit:

@@ -2,7 +2,6 @@ extends RefCounted
 
 const Setup := preload("res://tests/ui/test_setup_180.gd")
 const S := preload("res://tests/run/flow_support.gd")
-const Rules := preload("res://core/run/role_rules.gd")
 
 
 static func frame_roles(t: TestCase, root: Window) -> void:
@@ -91,22 +90,22 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		actor.resources.change(BattleStats.RES_HP, -20 * StatMath.ONE, &"fixture")
 		t.eq(actor.heal(null, StatMath.ONE), 4 * StatMath.ONE, "细流")
 		t.eq(actor.heal(null, StatMath.ONE), StatMath.ONE, "每战一次")
-		var ids := Rules.targets(r)
+		var ids := AstrologerChart.targets(r)
 		t.check(not ids.is_empty(), "改星目标")
 		if not ids.is_empty():
-			var before := Rules.stars(r)
-			t.check(Rules.rechart(r, ids[0], 0), "改星")
-			t.eq(Rules.stars(r), before - 1, "扣次数")
-			t.check(not Rules.rechart(r, ids[0], 0), "不能重复")
+			var before := AstrologerChart.stars(r)
+			t.check(AstrologerChart.rechart(r, ids[0], 0), "改星")
+			t.eq(AstrologerChart.stars(r), before - 1, "扣次数")
+			t.check(not AstrologerChart.rechart(r, ids[0], 0), "不能重复")
 			lv.taken["card_astrologer_fulfill"] = 1
 			lv.taken["card_astrologer_colors"] = 1
 			lv.taken["card_astrologer_glow"] = 1
 			t.not_null(r.compile_player(), "同辉与四色编译")
 			for i in 7:
-				Rules.first_step(r, MoveIntent.step(5, ids[0], 1))
-			t.eq(Rules.stars(r), before - 1, "七站未满")
-			Rules.first_step(r, MoveIntent.step(5, ids[0], 1))
-			t.eq(Rules.stars(r), before, "应验恢复")
+				AstrologerChart.first_step(r, MoveIntent.step(5, ids[0], 1))
+			t.eq(AstrologerChart.stars(r), before - 1, "七站未满")
+			AstrologerChart.first_step(r, MoveIntent.step(5, ids[0], 1))
+			t.eq(AstrologerChart.stars(r), before, "应验恢复")
 			for key in ["fulfill", "colors", "glow"]:
 				lv.taken.erase("card_astrologer_" + key)
 	else:
@@ -127,7 +126,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		t.eq(recovered.board.items().filter(func(it): return it.is_pinned()).size(), loans.size(), "读档不补发")
 		t.eq(LevelModule.of(recovered).offer(), lv.offer(), "读档不重抽")
 		if id == &"astrologer":
-			t.eq(Rules.stars(recovered), Rules.stars(r), "次数保留")
+			t.eq(AstrologerChart.stars(recovered), AstrologerChart.stars(r), "次数保留")
 		if id == &"scavenger":
 			t.eq(RunResult.estimate(recovered).carried.size(), 2, "整摞带回拆成两件")
 		recovered.dispose()

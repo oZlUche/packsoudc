@@ -26,9 +26,8 @@ func _amount_fp(ctx: RuleContext) -> int:
 		v = StatMath.mul(v, ctx.owner.item_cost_factor(ctx.runtime.source_uid))     # 256：写死的耐力消耗也吃打折与灵巧轴
 	if ctx.kind == RuleEngine.KIND_CALL and not ctx.outer_drive and resource_key == BattleStats.RES_STAMINA:
 		v = roundi(v * (100 - ctx.owner.gear_discount) / 100.0 * pow(0.9, int(ctx.owner.gear_cards.get("energy", 0))))
-	if ctx.kind == RuleEngine.KIND_AUTO and resource_key == BattleStats.RES_STAMINA and not ctx.owner.star_discount.is_empty():
-		var discount := int(ctx.owner.star_discount.get(ctx.source_uid(), 0))
-		v = roundi(v * (100 - discount) / 100.0)
+	if ctx.owner.role != null:
+		v = ctx.owner.role.price(ctx, resource_key, v)     # 478
 	if _first_cut(ctx):
 		v = roundi(v * (100 - ctx.owner.first_cost_pct) / 100.0)
 	return _numbed(ctx, v)

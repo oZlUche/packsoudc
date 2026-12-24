@@ -143,7 +143,6 @@ static func _make_spec(max_hp: int, immune_buffs: Array = []) -> CombatantSpec:
 	spec.baseline.set_base(BattleStats.REGEN_HP, 0)
 	spec.items = []
 	spec.loads = {}
-	spec.star_discount = {}
 	spec.gear_cards = {}
 	spec.gear_drives = {}
 	spec.gear_period = {}

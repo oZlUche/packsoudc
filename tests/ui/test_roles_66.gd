@@ -158,9 +158,8 @@ static func _trade(t: TestCase, game: Variant, f: GameFlow) -> void:
 
 
 static func _route(t: TestCase, r: RunState) -> void:
-	const Rules := preload("res://core/run/role_rules.gd")
 	r.map.layout_meta["stars_used"] = 2
-	t.eq(Rules.stars(r), 0, "用完常规机会")
+	t.eq(AstrologerChart.stars(r), 0, "用完常规机会")
 	for i in 2:
 		var n := MapNode.new()
 		n.id = 999999 + i
@@ -168,16 +167,16 @@ static func _route(t: TestCase, r: RunState) -> void:
 		r.map.nodes[n.id] = n
 		r.travel.entering.emit(MoveIntent.step(0, n.id, 1), true, true)
 		r.map.nodes.erase(n.id)
-		t.eq(Rules.route_free(r), i == 1, "同类配对")
+		t.eq(AstrologerChart.route_free(r), i == 1, "同类配对")
 	var resumed := preload("res://tests/run/test_p02_ledger.gd")._reload(r)
-	var targets := Rules.targets(resumed)
+	var targets := AstrologerChart.targets(resumed)
 	t.check(not targets.is_empty(), "零常规次数可改星")
 	if not targets.is_empty():
 		var dest := targets[0]
-		t.check(not Rules.rechart(resumed, dest, -1), "非法选项不兑现")
-		t.check(Rules.route_free(resumed), "免费保留")
-		t.check(Rules.rechart(resumed, dest, 0), "改星成功")
-		t.check(not Rules.route_free(resumed), "消耗一次")
+		t.check(not AstrologerChart.rechart(resumed, dest, -1), "非法选项不兑现")
+		t.check(AstrologerChart.route_free(resumed), "免费保留")
+		t.check(AstrologerChart.rechart(resumed, dest, 0), "改星成功")
+		t.check(not AstrologerChart.route_free(resumed), "消耗一次")
 		t.eq(resumed.map.layout_meta.stars_used, 2, "不占常规")
 		t.check(resumed.map.get_node(dest).content.get("route_free", false), "免费标记")
 	resumed.dispose()
