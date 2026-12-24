@@ -157,6 +157,7 @@ static func frame_tip(t: TestCase, root: Window) -> void:
 	t.begin("USE-01 · 悬浮窗：图标行 0.05 秒内出来；固定后展开；每种用处点一次都到得了；不在营地不展开；三档字号都放得下")
 	var f := _camp()
 	UseRows.source = f.item_uses
+	f.meta.warehouse.set_page_count(8)
 	for id in f.items.ids(true):     # 仓库塞得满满的
 		f.meta.warehouse.admit(ItemInstance.create(f.items.get_def(StringName(String(id))), 0))
 	print("USE-01 仓库里 %d 件" % f.meta.warehouse.items().size())

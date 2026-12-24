@@ -54,13 +54,10 @@ func expand() -> void:
 	UiTheme.clear_children(self)
 	for row: Dictionary in got["rows"]:
 		add_child(_row(row))
-	var tail: Array[String] = []
-	if int(got["rest"]) > 0:
-		tail.append(UiText.t("uses.rest") % int(got["rest"]))
-	if bool(got["more"]):
-		tail.append(UiText.t("uses.more"))
-	if not tail.is_empty():
-		var l := UiTheme.make_label(UiText.t("tip.list_sep").join(tail), FONT, INK)
+	var rest := int(got["rest"])
+	var key := ("uses.rest_more" if got["more"] else "uses.rest") if rest > 0 else ("uses.more" if got["more"] else "")
+	if key != "":
+		var l := UiTheme.make_label(UiText.t(key) % rest if rest > 0 else UiText.t(key), FONT, INK)
 		l.name = "Tail"
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(l)

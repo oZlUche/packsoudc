@@ -5307,7 +5307,8 @@ const TEXT := {
 	"uses.any_brew": {"zh": "入桶", "en": "Brew it"},
 	"uses.any_alchemy": {"zh": "炼成尘", "en": "Melt it to dust"},
 	"uses.rest": {"zh": "另有 %d 条", "en": "%d more"},
-	"uses.more": {"zh": "还有别的用处", "en": "has other uses too"},
+	"uses.rest_more": {"zh": "另有 %d 条，还有别的用处", "en": "%d more, and other uses"},
+	"uses.more": {"zh": "还有别的用处", "en": "Has other uses too"},
 	"meta.filter_now": {"zh": "眼下用得到", "en": "Needed now"},
 	"tip.pin_moves": {"zh": "随身：棋盘上能挪，丢不掉", "en": "Kit: moves around your board, can't be dropped"},     # 256：军功牌
 	"meta.sell_skipped": {"zh": "（跳过 %d 件锁定的）", "en": " (skipped %d locked)"},
