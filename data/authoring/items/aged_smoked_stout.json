@@ -1,0 +1,42 @@
+{
+  "id": "aged_smoked_stout",
+  "display_name": "陈酿烟熏黑酒",
+  "display_names": {
+    "en": "Aged Smoked Stout"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 8,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "gain_armor",
+            "amount": 56.0
+          },
+          {
+            "type": "apply_status",
+            "target": "SELF",
+            "buff": "stout_haze"
+          }
+        ]
+      }
+    ]
+  }
+}

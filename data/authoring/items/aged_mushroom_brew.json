@@ -1,0 +1,49 @@
+{
+  "id": "aged_mushroom_brew",
+  "display_name": "陈酿菌子酒",
+  "display_names": {
+    "en": "Aged Mushroom Brew"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 8,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_status_applied",
+          "buff_id": "poison",
+          "on_self": true,
+          "by_self": false
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "uses",
+            "max_uses": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "remove_status",
+            "buff_id": "poison",
+            "stacks": 0
+          }
+        ]
+      }
+    ]
+  }
+}

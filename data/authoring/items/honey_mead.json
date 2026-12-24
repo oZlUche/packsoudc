@@ -1,0 +1,38 @@
+{
+  "id": "honey_mead",
+  "display_name": "蜂蜜酒",
+  "display_names": {
+    "en": "Honey Wine"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "value": 8,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "apply_status",
+            "target": "SELF",
+            "buff": "mead_balm"
+          }
+        ]
+      }
+    ]
+  }
+}

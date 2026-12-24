@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_6mkuk"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_iuuv6"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ghsk8"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_56qpg"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_i85wt"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_p0tsw"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_sgpbs"]
+[ext_resource type="Script" path="res://core/battle/effects/remove_status.gd" id="8_3mxiw"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_status_applied.gd" id="9_nmomw"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_3txxc"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_mffip"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_pcj10"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_jox76"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_0fgby"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_e36u2"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_2yeab"]
+
+[sub_resource type="Resource" id="Resource_ihnj3"]
+script = ExtResource("4_56qpg")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_h5mu1"]
+script = ExtResource("6_p0tsw")
+metadata/part_ref = &"uses_1"
+
+[sub_resource type="Resource" id="Resource_akky1"]
+script = ExtResource("8_3mxiw")
+buff_id = &"poison"
+stacks = 0
+
+[sub_resource type="Resource" id="Resource_hontj"]
+script = ExtResource("9_nmomw")
+buff_id = &"poison"
+on_self = true
+by_self = false
+
+[sub_resource type="Resource" id="Resource_2pk2j"]
+script = ExtResource("3_ghsk8")
+trigger = SubResource("Resource_hontj")
+cadence = SubResource("Resource_ihnj3")
+costs = Array[ExtResource("5_i85wt")]([SubResource("Resource_h5mu1")])
+effects = Array[ExtResource("7_sgpbs")]([SubResource("Resource_akky1")])
+
+[sub_resource type="Resource" id="Resource_22f1i"]
+script = ExtResource("10_3txxc")
+rules = Array[ExtResource("3_ghsk8")]([SubResource("Resource_2pk2j")])
+
+[sub_resource type="Resource" id="Resource_uj0og"]
+script = ExtResource("15_e36u2")
+
+[resource]
+script = ExtResource("14_0fgby")
+id = &"mushroom_brew"
+display_name = "菌子酒"
+display_names = {
+"en": "Mushroom Brew"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_uj0og")
+rarity = 2
+value = 8
+tags = Array[StringName]([&"remedy", &"crafted", &"no_random_source", &"brew"])
+material = "clay"
+combat = SubResource("Resource_22f1i")

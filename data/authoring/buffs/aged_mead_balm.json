@@ -1,0 +1,9 @@
+{
+  "id": "aged_mead_balm",
+  "display_name": "陈酿蜂蜜滋养",
+  "display_names": {
+    "en": "Aged Honey Balm"
+  },
+  "stackable": false,
+  "heal_boost": 35
+}
