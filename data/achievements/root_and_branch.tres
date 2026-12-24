@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_bow0n"]
+
+[resource]
+script = ExtResource("1_bow0n")
+id = &"root_and_branch"
+display_name = "斩草除根"
+display_names = {
+"en": "Root and Branch"
+}
+description = "一次拔掉一片至少 {amount} 格的根须。"
+descriptions = {
+"en": "Pull out a root cluster of at least {amount} cells in one go."
+}
+order = 18
+kind = &"feat"
+amount = 7
+target = &"root_cluster"

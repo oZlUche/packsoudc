@@ -3,7 +3,7 @@
 ## - 断弦：贴着它的武器自主出手而耐力不足，差的部分改扣生命（[ResourceCost]）
 ## - 搭桥镜：贴着它的道具彼此都算相邻（[method BattleCompiler._lit_neighbors]）
 ## - 空心环：正中那一格里的道具，每次发动结算两次（[method RuleEngine._settle]）
-## - 逆秤：超重不减耐力回复；开战负重每超出额定 10%，自己的直接伤害 +3%（[DamageResolver]）
+## - 逆秤：超重不减耐力回复；开战负重每超出额定 10%，自己的直接伤害 +3%（[DamageAmp]）
 ##
 ## UNIQUE-02（docs/plans/2026-12-23-rule-breakers-2.md）再来四件：
 ## - 空白铭牌：摆法条件数材质时它算任何一种（[method stands_in]、星轨 `star_match.gd`、展柜组合 `collector_catalog.gd`），一条里只顶一件
@@ -317,6 +317,14 @@ static func settle_borrowed(ctx: BattleContext, who: CombatantRuntime, winner: i
 	who.resources.change(BattleStats.RES_HP, StatMath.ONE, BattleEvent.REASON_REGEN)
 	ctx.emit(BattleEvent.EFFECT_RESOLVED, who.side, {"effect": String(FLAME), "phase": "won"})
 	return true
+
+
+## 逆秤：超重多少，自己的直接伤害就多加多少
+static func amps(state: Dictionary) -> Array[DamageAmp]:
+	var out: Array[DamageAmp] = []
+	if int(state.get(HEAVY, 0)) > 0:
+		out.append(DamageAmp.make(SCALE, int(state[HEAVY])))
+	return out
 
 
 ## 逆秤：开战写一行

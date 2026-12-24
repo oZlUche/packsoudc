@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Amps := preload("res://tests/run/amp_support.gd")
 const Setup := preload("res://tests/ui/test_setup_180.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const Roles := preload("res://tests/ui/test_three_roles.gd")
@@ -77,10 +78,10 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		t.eq(spec.hold_rank, 1, "坚守传入")
 		var sword := ItemInstance.create(r.items.get_def(&"knife"))
 		t.check(r.board.place(sword, Vector2i(3, 0)), "军功牌上侧摆刀")
-		t.eq(r.compile_player().steady_uids.get(sword.uid), 1, "贴牌带入首击")
+		t.eq(Amps.by_item(r.compile_player(), &"marcus_steady").get(sword.uid), 10, "贴牌带入首击")
 		r.board.remove(sword.uid)
 		t.check(r.board.place(sword, Vector2i(0, 0)), "移出军功牌")
-		t.check(not r.compile_player().steady_uids.has(sword.uid), "移远取消")
+		t.check(not Amps.by_item(r.compile_player(), &"marcus_steady").has(sword.uid), "移远取消")
 		r.board.remove(sword.uid)
 	if id == &"brutus":
 		var rank_key := "card_brutus_reserve"
@@ -88,7 +89,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		var base_armor := r.compile_player().baseline.total_of(BattleStats.MAX_ARMOR)
 		lv.taken[rank_key] = 1
 		t.eq(spec.baseline.total_of(BattleStats.MAX_ARMOR) - base_armor, roundi(spec.max_hp * 0.005 * r.vitality.current), "当前心数护甲")
-		t.eq(spec.unload_fp, StatMath.from_float(mini(r.carry_weight(), r.carry_capacity()) * 0.2), "实物负重带入")
+		t.eq(BrutusBattle.of(spec).unload_fp, StatMath.from_float(mini(r.carry_weight(), r.carry_capacity()) * 0.2), "实物负重带入")
 	print("roles65 ", id, " ", keys)
 	if gear:
 		var ctx := BattleContext.create(CombatantRuntime.from_spec(spec, 0), CombatantRuntime.from_spec(r.compile_player(), 1), RandomNumberGenerator.new())

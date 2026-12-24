@@ -51,31 +51,31 @@ static func _test_compile(t: TestCase) -> void:
 	var spec := _spec()
 	BR.compile(_make_run(8, 40, 100, 0, 0), spec)
 	t.eq(_armor(spec), 0, "两项都未选：护甲 0")
-	t.eq(spec.unload_fp, 0, "两项都未选：卸肩 0")
+	t.eq(BrutusBattle.of(spec).unload_fp, 0, "两项都未选：卸肩 0")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 40, 100, 1, 0), spec)
 	t.eq(_armor(spec), 12 * StatMath.ONE, "8 心、300 生命、留有余力 1 层：12 甲")
-	t.eq(spec.unload_fp, 0, "只选留有余力：卸肩 0")
+	t.eq(BrutusBattle.of(spec).unload_fp, 0, "只选留有余力：卸肩 0")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 40, 100, 0, 1), spec)
 	t.eq(_armor(spec), 0, "只选卸肩：护甲 0")
-	t.eq(spec.unload_fp, 8 * StatMath.ONE, "40 重、卸肩 1 层：回 8 耐力")
+	t.eq(BrutusBattle.of(spec).unload_fp, 8 * StatMath.ONE, "40 重、卸肩 1 层：回 8 耐力")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 40, 100, 1, 1), spec)
 	t.eq(_armor(spec), 12 * StatMath.ONE, "两项同选：留有余力仍为 12 甲")
-	t.eq(spec.unload_fp, 8 * StatMath.ONE, "两项同选：卸肩仍为 8")
+	t.eq(BrutusBattle.of(spec).unload_fp, 8 * StatMath.ONE, "两项同选：卸肩仍为 8")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 40, 100, 7, 7), spec)
 	t.eq(_armor(spec), 60 * StatMath.ONE, "留有余力封顶 5 层：60 甲")
-	t.eq(spec.unload_fp, 40 * StatMath.ONE, "卸肩封顶 5 层：40 重回 40")
+	t.eq(BrutusBattle.of(spec).unload_fp, 40 * StatMath.ONE, "卸肩封顶 5 层：40 重回 40")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 120, 40, 0, 1), spec)
-	t.eq(spec.unload_fp, 8 * StatMath.ONE, "负重超过额定按额定 40 计：回 8")
+	t.eq(BrutusBattle.of(spec).unload_fp, 8 * StatMath.ONE, "负重超过额定按额定 40 计：回 8")
 
 	spec = _spec()
 	BR.compile(_make_run(0, 40, 40, 1, 0), spec)
@@ -83,7 +83,7 @@ static func _test_compile(t: TestCase) -> void:
 
 	spec = _spec()
 	BR.compile(_make_run(8, 0, 40, 0, 1), spec)
-	t.eq(spec.unload_fp, 0, "0 重：卸肩回 0")
+	t.eq(BrutusBattle.of(spec).unload_fp, 0, "0 重：卸肩回 0")
 
 
 static func _test_runtime(t: TestCase) -> void:
@@ -92,12 +92,12 @@ static func _test_runtime(t: TestCase) -> void:
 	var ctx := A._ctx(r["board"])
 	var me := ctx.sides[0] as CombatantRuntime
 	A._put(ctx, BattleStats.RES_STAMINA, 20.0)
-	me.unload_fp = 8 * StatMath.ONE
+	BrutusBattle.of(me).unload_fp = 8 * StatMath.ONE
 	A._run(ctx, 1.05)
 	t.eq(A._cur(ctx), 18, "20 − 10 + 8 = 18")
-	t.eq(me.unload_fp, 0, "首件实付后消耗卸肩")
+	t.eq(BrutusBattle.of(me).unload_fp, 0, "首件实付后消耗卸肩")
 	var second := A._ctx(A._row([_weapon(10.0)]).board)
-	second.sides[0].unload_fp = 8 * StatMath.ONE
+	BrutusBattle.of(second.sides[0]).unload_fp = 8 * StatMath.ONE
 	A._run(second, 2.05)
 	t.eq(A._cur(second), 8, "第二次自主实付不再回复：18 − 10 = 8")
 
@@ -111,10 +111,10 @@ static func _test_runtime(t: TestCase) -> void:
 	var ctx1 := A._ctx(r1["board"])
 	var me1 := ctx1.sides[0] as CombatantRuntime
 	A._put(ctx1, BattleStats.RES_STAMINA, 20.0)
-	me1.unload_fp = 8 * StatMath.ONE
+	BrutusBattle.of(me1).unload_fp = 8 * StatMath.ONE
 	A._run(ctx1, 1.05)
 	t.eq(A._cur(ctx1), 10, "调用出手实付不触发卸肩")
-	t.eq(me1.unload_fp, 8 * StatMath.ONE, "非自主不消耗卸肩")
+	t.eq(BrutusBattle.of(me1).unload_fp, 8 * StatMath.ONE, "非自主不消耗卸肩")
 
 	var nw := _weapon(10.0)
 	nw.tags.clear()
@@ -122,50 +122,50 @@ static func _test_runtime(t: TestCase) -> void:
 	var ctx2 := A._ctx(r2["board"])
 	var me2 := ctx2.sides[0] as CombatantRuntime
 	A._put(ctx2, BattleStats.RES_STAMINA, 20.0)
-	me2.unload_fp = 8 * StatMath.ONE
+	BrutusBattle.of(me2).unload_fp = 8 * StatMath.ONE
 	A._run(ctx2, 1.05)
 	t.eq(A._cur(ctx2), 10, "非武器自主实付不触发卸肩")
-	t.eq(me2.unload_fp, 8 * StatMath.ONE, "非武器不消耗卸肩")
+	t.eq(BrutusBattle.of(me2).unload_fp, 8 * StatMath.ONE, "非武器不消耗卸肩")
 
 	var r3 := A._row([_weapon(0.0)])
 	var ctx3 := A._ctx(r3["board"])
 	var me3 := ctx3.sides[0] as CombatantRuntime
 	A._put(ctx3, BattleStats.RES_STAMINA, 20.0)
-	me3.unload_fp = 8 * StatMath.ONE
+	BrutusBattle.of(me3).unload_fp = 8 * StatMath.ONE
 	A._run(ctx3, 1.05)
 	t.eq(A._cur(ctx3), 20, "零实付不回复")
-	t.eq(me3.unload_fp, 8 * StatMath.ONE, "零实付不消耗")
+	t.eq(BrutusBattle.of(me3).unload_fp, 8 * StatMath.ONE, "零实付不消耗")
 
 	var r4 := A._row([_weapon(1.0)])
 	var ctx4 := A._ctx(r4["board"])
 	var me4 := ctx4.sides[0] as CombatantRuntime
 	A._put(ctx4, BattleStats.RES_STAMINA, 19.0)
-	me4.unload_fp = 8 * StatMath.ONE
+	BrutusBattle.of(me4).unload_fp = 8 * StatMath.ONE
 	A._run(ctx4, 1.05)
 	t.eq(A._cur(ctx4), 20, "回复不溢出：19 − 1 + 8 封顶 20")
-	t.eq(me4.unload_fp, 0, "即使溢出也消耗一次")
+	t.eq(BrutusBattle.of(me4).unload_fp, 0, "即使溢出也消耗一次")
 
 	var r5 := A._row([_weapon(4.0)])
 	var ctx5 := A._ctx(r5["board"])
 	var me5 := ctx5.sides[0] as CombatantRuntime
 	var uid5: int = r5["uids"][0]
 	A._put(ctx5, BattleStats.RES_STAMINA, 10.0)
-	me5.ration_pct = 10
-	me5.brutus_swing[uid5] = 50
-	me5.unload_fp = 2 * StatMath.ONE
+	BrutusBattle.of(me5).ration_pct = 10
+	BrutusBattle.of(me5).swing[uid5] = 50
+	BrutusBattle.of(me5).unload_fp = 2 * StatMath.ONE
 	A._run(ctx5, 1.05)
 	t.eq(A._cur(ctx5), 12, "口粮 2 + 抡圆 2 + 卸肩 2 独立叠加：10 − 4 + 6 = 12")
-	t.eq(me5.ration_pct, 0, "口粮仍只返一次")
-	t.eq(me5.unload_fp, 0, "卸肩仍只返一次")
+	t.eq(BrutusBattle.of(me5).ration_pct, 0, "口粮仍只返一次")
+	t.eq(BrutusBattle.of(me5).unload_fp, 0, "卸肩仍只返一次")
 
 	var r6 := A._row([_weapon(10.0), _weapon(10.0)])
 	var ctx6 := A._ctx(r6["board"])
 	var me6 := ctx6.sides[0] as CombatantRuntime
 	A._put(ctx6, BattleStats.RES_STAMINA, 20.0)
-	me6.unload_fp = 8 * StatMath.ONE
+	BrutusBattle.of(me6).unload_fp = 8 * StatMath.ONE
 	A._run(ctx6, 1.05)
 	t.eq(A._cur(ctx6), 8, "两件同时自主：只在首件实付后回一次，20 − 10 + 8 − 10 = 8")
-	t.eq(me6.unload_fp, 0, "两件也只消耗一次")
+	t.eq(BrutusBattle.of(me6).unload_fp, 0, "两件也只消耗一次")
 
 
 static func run_card(t: TestCase) -> void:
