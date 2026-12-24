@@ -48,6 +48,11 @@ func own_line(_id: String) -> int:
 	return 0
 
 
+## STAR-TUNE-01：星轨那一份更强，自己这一手这场不用
+func yield_line(_id: String) -> void:
+	pass
+
+
 ## 单位建好、属性算完之后
 func started(_me: CombatantRuntime) -> void:
 	pass
