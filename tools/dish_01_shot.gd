@@ -37,17 +37,21 @@ func tick(_delta: float) -> bool:
 			_game = Setup._game(root, PREFIX, false)
 			print("开局：", Card.prepare(TestCase.new(), _game, &"marcus"))
 		2:
+			_game.base().toggle_bag()
+		3:
 			for c in root.find_children("*", "CoachOverlay", true, false):
 				c.queue_free()
-			var run: RunState = _game.flow.run
-			FoodModule.of(run).serve(run.items.get_def(&"spring_toffee"))
-			var food := ItemInstance.create(run.items.get_def(&"cliff_wing"))
-			run.board.try_add(food)
+			var rs: RunState = _game.flow.run
+			FoodModule.of(rs).serve(rs.items.get_def(&"spring_toffee"))
+			var food := ItemInstance.create(rs.items.get_def(&"cliff_wing"))
+			if not rs.board.try_add(food):
+				rs.board.remove((rs.board.items()[0] as ItemInstance).uid)
+				rs.board.try_add(food)
 			for n in root.find_children("*", "", true, false):
 				if n.has_method("eat_food"):
 					n.eat_food(food)
 					break
-		3:
+		4:
 			var path := "%s/swap-%s.png" % [_out, _lang]
 			root.get_texture().get_image().save_png(path)
 			print("saved ", path)
