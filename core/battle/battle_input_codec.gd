@@ -25,6 +25,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 			row["stopped"] = true
 		if not it.push.is_empty():     # WEAPON-01：没有的包字节不变
 			row["push"] = it.push.duplicate(true)
+		if it.early > 0:     # MINE-BOSS-03：同上
+			row["early"] = it.early
 		if it.late != 0:     # STAGGER-01：没调过的包字节不变
 			row["late"] = it.late
 		if not it.above.is_empty():     # FLASK-01：同上
@@ -68,6 +70,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["trick_uids"] = spec.trick_uids.duplicate()
 		if not spec.trick_rows.is_empty():
 			out["trick_rows"] = spec.trick_rows.duplicate()     # MAP07-D
+		if not spec.trick_blocks.is_empty():
+			out["trick_blocks"] = spec.trick_blocks.duplicate(true)     # MINE-BOSS-03
 	if spec.role is EliteOriginBattle:     # ELITE-MOD-01
 		out["origin"] = String((spec.role as EliteOriginBattle).id)
 	if spec.snatcher:     # RIDGE-BOSS-02
@@ -137,6 +141,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.trick_uids.append(int(u))
 	for u in d.get("trick_rows", []):
 		spec.trick_rows.append(int(u))
+	for b: Array in d.get("trick_blocks", []):
+		spec.trick_blocks.append(b.slice(0, 5).map(func(n: Variant) -> int: return int(n)) + [(b[5] as Array).map(func(n: Variant) -> int: return int(n))])
 	spec.snatcher = bool(d.get("snatcher", false))
 	spec.snatch_plan = (d.get("snatch_plan", {}) as Dictionary).duplicate(true)
 	for one: Dictionary in d.get("catalog_plan", []):
@@ -174,6 +180,7 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		it.calls = int(row.get("calls", 0))     # P04-4（MOD-290）：老诊断包没有 = 不调用、不停手（不猜丢掉的关系）
 		it.stopped = bool(row.get("stopped", false))
 		it.push = (row.get("push", {}) as Dictionary).duplicate(true)
+		it.early = int(row.get("early", 0))
 		it.late = int(row.get("late", 0))
 		for u in row.get("above", []):
 			it.above.append(int(u))

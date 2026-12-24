@@ -1,0 +1,110 @@
+{
+  "id": "event_letter_ferry",
+  "title": "渡口的邮筒",
+  "titles": {
+    "en": "The Mailbox at the Ford"
+  },
+  "text": "冰边立着一个邮筒，漆掉光了。投信口冻住了，旁边挂着一块木牌：「不收这边的信。」",
+  "texts": {
+    "en": "A mailbox stands at the edge of the ice, its paint all gone. The slot is frozen shut. A wooden sign hangs beside it: \"No letters taken from this side.\""
+  },
+  "options": [
+    {
+      "label": "把冰敲开（倒计时 −{pass_time_actions}）",
+      "labels": {
+        "en": "Break the ice (Countdown −{pass_time_actions})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "wet_letter"
+        },
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "wet_letter",
+          "even_kept": true
+        },
+        {
+          "type": "give_item",
+          "item": "named_envelope"
+        },
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_ferry"
+        },
+        {
+          "type": "say",
+          "text": "信进去了，掉出来另一封，写着你的名字。里面是空的。",
+          "texts": {
+            "en": "The letter goes in and another drops out, with your name on it. It is empty."
+          }
+        }
+      ]
+    },
+    {
+      "label": "找人问问（{change_money_amount|abs} 金）",
+      "labels": {
+        "en": "Ask someone ({change_money_amount|abs} gold)"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "amount": 20
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -20
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_ferry"
+        },
+        {
+          "type": "say",
+          "text": "店里的人看了看信：「这个字不是渡口的渡。是『渡叶』，那是个人名，在林子里。」信还在你手上。",
+          "texts": {
+            "en": "The shopkeeper looks the letter over. \"That's not the ford down by the ice. It's 'Fordleaf', a person's name, somewhere in the woods.\" The letter is still in your hand."
+          }
+        }
+      ]
+    },
+    {
+      "label": "不送了（材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Give up on it (materials ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "wet_letter",
+          "even_kept": true
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_ferry"
+        },
+        {
+          "type": "set_flag",
+          "flag": "letter_closed"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "light_salvage",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

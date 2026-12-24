@@ -92,6 +92,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
+		"res://data/authoring/enemies/lamp_foreman.json: foreman_pick",     # MINE-BOSS-03
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
@@ -119,6 +120,19 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
 		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/rope_rat.json: pet_rope_ratling", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
 		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
+		"res://data/authoring/events/event_letter_ferry.json: named_envelope",     # CHAIN-02：信物只从这几段事件来；灯只看带没带，不发
+		"res://data/authoring/events/event_letter_ferry.json: wet_letter",
+		"res://data/authoring/events/event_letter_found.json: wet_letter",
+		"res://data/authoring/events/event_letter_home.json: borrowed_flame",
+		"res://data/authoring/events/event_letter_home.json: miners_lamp",
+		"res://data/authoring/events/event_letter_home.json: named_envelope",
+		"res://data/authoring/events/event_letter_home.json: wet_letter",
+		"res://data/authoring/events/event_letter_home_read.json: borrowed_flame",
+		"res://data/authoring/events/event_letter_home_read.json: miners_lamp",
+		"res://data/authoring/events/event_letter_home_read.json: named_envelope",
+		"res://data/authoring/events/event_letter_home_read.json: wet_letter",
+		"res://data/authoring/base_rules/alchemy.json: wet_letter",
+		"res://data/authoring/base_rules/alchemy.json: named_envelope",
 		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
@@ -163,10 +177,15 @@ static func _expected_no_random() -> Array[String]:
 	out.append("unfinished_blade")
 	# PAGES-01：五页日志凑齐才送
 	out.append("wardens_satchel")
+	# CHAIN-02：没送到的信，只从那三段事件来
+	out.append_array(["wet_letter", "named_envelope"])
 	# RACK-01：出征时租的三种背架
 	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# BREW-01 酿桶里酿出来的七种酒水和陈酿
+	for kind in BrewBarrel.KINDS:
+		out.append_array([String(kind), String(BrewBarrel.aged_id(kind))])
 	# DISH-01 六道地方菜：只能自己合
 	out.append_array(["ash_yam", "spring_toffee", "cliff_wing", "lamp_soup", "ferry_eel", "berry_mead"])
 	# 冰封渡口首领身上的
@@ -181,6 +200,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
+	out.append("clear_ice")     # FORD-BOSS-03
 	# MAP04-D：矿灯只从铁匠铺来
 	out.append("miners_lamp")
 	# UNIQUE-01 四件打破规则的专属道具
@@ -197,6 +217,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["root_knot", "wild_honey", "heartwood", "pruning_knife", "living_band"])
 	# EXTRACT-01：信号烟只在商店另掷一次、铁匠铺打
 	out.append("signal_smoke")
+	out.append_array(["foreman_pick", "foreman_lamp"])     # MINE-BOSS-03
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
@@ -243,6 +264,8 @@ const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulti
 ## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
 const _ALLOWED_FILES := {
+	# PUZZLE-01：小题册里摆的都是现造的样品，拿不走；做完第三组送一件棘轮扣，只送一次
+	"res://data/authoring/puzzles/bench_puzzles.json": ["escapement", "flywheel", "hollow_ring", "pet_ram_lamb", "pet_swift_chick", "pet_tusk_piglet", "pet_viper_hatchling", "ratchet_clasp", "snapped_string", "tally_stick"],
 	# COMM-01：矿井两份委托点名要根银矿（交货，不是来源）
 	"res://data/authoring/commissions/legion_mine_haul.json": ["rootsilver_ore"],
 	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
@@ -259,10 +282,12 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring", "late_clasp"],
 	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down", "borrowed_flame"],
 	# MAP05-E：首领各掉一件
+	"res://data/authoring/enemies/lamp_foreman.json": ["foreman_lamp"],     # MINE-BOSS-03
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
 	# GIFT-01：万神院「祭后分餐」里的烤肉块（设计点名）
 	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
+	"res://data/authoring/enemies/ice_reflection.json": ["clear_ice"],     # FORD-BOSS-03
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
 	"res://data/authoring/events/event_wood_ring.json": ["glowcap"],

@@ -12,6 +12,8 @@ const FLASH := Color(1.0, 0.95, 0.7, 0.4)
 const FLASH_SEC := 0.15
 const LINK_SEC := 0.6
 const LINK_W := 4.0
+## FORD-BOSS-03：掉到冰下的那几件
+const FALLEN := Color(0.05, 0.1, 0.16, 0.8)
 
 var view: InventoryView = null
 ## uid → [这一轮开始（秒）, 就绪（秒）, 周期]
@@ -30,10 +32,17 @@ var steps: Dictionary = {}
 var missing_from := -1
 ## RUINS-BOSS-03：登记过的几件，第几次 → [uid…]
 var listed: Dictionary = {}
+## uid → 几秒掉的（回放时刻）
+var fallen: Dictionary = {}
 ## MAP07-D：背包最下面被淹了几行（[TideRise]）
 var water: int = 0:
 	set(v):
 		water = v
+		queue_redraw()
+## MINE-BOSS-03：监工的灯照着哪一块（[LampSweep]）；空 = 没有灯
+var lamp := Rect2i():
+	set(v):
+		lamp = v
 		queue_redraw()
 var now: float = 0.0:
 	set(v):
@@ -51,8 +60,10 @@ func reset(initial: Dictionary) -> void:
 	cycles.clear()
 	_flash.clear()
 	steps.clear()
+	fallen.clear()
 	water = 0
 	listed.clear()
+	lamp = Rect2i()
 	for uid in initial:
 		var ready_ := float(initial[uid])
 		cycles[int(uid)] = [0.0, ready_, ready_]
@@ -78,6 +89,16 @@ func shorten_cycle(uid: int, previous_ready: float, ready_at: float) -> void:
 	var start := float(current[0])
 	cycles[uid] = [start, ready_at, ready_at - start]
 	queue_redraw()
+
+
+## FORD-BOSS-03：这件从 [param at] 起掉到冰下，整件盖暗，不再画冷却
+func fall(uid: int, at: float) -> void:
+	fallen[uid] = at
+	queue_redraw()
+
+
+func is_fallen(uid: int) -> bool:
+	return fallen.has(uid) and now >= float(fallen[uid])
 
 
 ## 落雷：正在走的那条冷却往后推 [param by] 秒
@@ -145,6 +166,8 @@ func _draw() -> void:
 		FoeZone.draw_listed(self, view.inventory, listed[i], i, cell)
 	if water > 0:
 		FoeZone.draw_water(self, view.inventory, 1, water, cell)
+	if lamp.has_area():
+		FoeZone.draw_dark(self, view.inventory, lamp, cell)
 	for uid in _flash:
 		if not flashing(int(uid)):
 			continue
@@ -152,9 +175,14 @@ func _draw() -> void:
 		if lit != null:
 			for c in lit.cells():
 				draw_rect(Rect2(Vector2(lit.origin + c) * cell, Vector2(cell, cell)), FLASH)
+	for uid: int in fallen:
+		var gone := view.inventory.get_item(uid)
+		if gone != null and is_fallen(uid):
+			for c in gone.cells():
+				draw_rect(Rect2(Vector2(gone.origin + c) * cell, Vector2(cell, cell)), FALLEN)
 	for uid in cycles:
 		var p := progress_of(uid)
-		if p >= 1.0:
+		if p >= 1.0 or is_fallen(int(uid)):
 			continue
 		var item := view.inventory.get_item(int(uid))
 		if item == null:
