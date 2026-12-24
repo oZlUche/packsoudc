@@ -61,6 +61,9 @@ var taken: Dictionary = {}
 var removed: Array[String] = []
 ## TECH-TREE-03【暂缓】过的牌：id → 还要避开几次（[LevelDefer]）
 var deferred: Dictionary = {}
+## HANDS-01：下一次选牌多一张 —— 等着 / 已经算进眼前这一批
+enum Wider { NONE, WAITING, SHOWN }
+var wider := Wider.NONE
 ## 现在摆着的三张（空 = 没在选，或者还没抽）
 var offer_ids: Array[String] = []
 ## 388：摆着的这一批是不是质变位的
@@ -282,6 +285,8 @@ func convert_faith(old_god: StringName, _new_god: StringName, notify: bool = tru
 
 ## 选完（或跳过）这一批：记到它占的那一格上
 func _consume(qual: bool) -> void:
+	if wider == Wider.SHOWN:
+		wider = Wider.NONE
 	if KitModule.of(_run) != null:
 		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
 	FellMark.cards_used(_run)     # FELL-01
@@ -378,7 +383,15 @@ func _choices_for(qual: bool) -> int:
 	var n := rules().choices
 	if qual and _slot_index() == 0 and rules().qual_opening and _run != null and _run.opening_extra_choice:
 		n += 1
+	if wider != Wider.NONE:
+		wider = Wider.SHOWN
+		n += 1
 	return n + FellMark.extra_cards(_run)
+
+
+## HANDS-01：下一次选牌多摆一张（已经摆着的那一次不算）。连着几次只算一次
+func widen_next() -> void:
+	wider = Wider.WAITING
 
 
 ## 434：这一局一共能【重选】几次（作者 12-05：只由万神院开放，科技那条删了；0 = 没开，界面不摆这个键）
@@ -1168,6 +1181,8 @@ func to_dict() -> Dictionary:
 		out["still_used"] = true
 	if not deferred.is_empty():     # TECH-TREE-03
 		out["deferred"] = deferred.duplicate()
+	if wider != Wider.NONE:     # HANDS-01
+		out["wider"] = int(wider)
 	return out
 
 
@@ -1175,6 +1190,7 @@ func restore(d: Dictionary) -> void:
 	xp = maxf(0.0, float(d.get("xp", 0.0)))
 	picks_done = maxi(0, int(d.get("picks_done", 0)))
 	qual_done = maxi(0, int(d.get("qual_done", 0)))
+	wider = clampi(int(d.get("wider", 0)), 0, Wider.SHOWN) as Wider
 	god_state = (d.get("god_state", {}) as Dictionary).duplicate(true) if d.get("god_state", {}) is Dictionary else {}
 	if not d.has("qual_done"):     # 388 之前的档：无信者逢 5 级多选的那几次记在 picks_done 里，挪成用掉的质变位
 		var bonus := maxi(int(d.get("bonus_picks", 0)), (d.get("bonus_levels", []) as Array).size())

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_7vydm"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_cmj25"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_p33ap"]
+
+[sub_resource type="Resource" id="Resource_vyy8o"]
+script = ExtResource("2_cmj25")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_p33ap")
+id = &"echo_herald"
+display_name = "喊山的人"
+display_names = {
+"en": "Mountain Caller"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1.143,
+"max_hp": 200
+}
+signature = Array[StringName]([&"herald_horn"])
+item_tags = Array[StringName]([&"ranged"])
+loadout = SubResource("Resource_vyy8o")
+board = Vector2i(5, 4)
+bagless = true
+loot_chance = {
+"answering_horn": 0.5,
+"storm_core": 1
+}
+signature_only = true
+trick = &"valley_echo"

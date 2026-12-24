@@ -1,0 +1,14 @@
+{
+  "id": "second_map",
+  "display_name": "还没走够",
+  "display_names": {
+    "en": "Not Done Walking"
+  },
+  "description": "打赢首领后接着走，把下一张图的首领也打赢。",
+  "descriptions": {
+    "en": "After beating a boss, press on and beat the next map's boss too."
+  },
+  "order": 35,
+  "kind": "feat",
+  "target": "second_map"
+}

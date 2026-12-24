@@ -86,7 +86,8 @@ const BORROWED := {"brazier_stoked": "axis_fire_damage_pos", "brazier_damp": "ax
 	"candle_light": "axis_damage_dealt_pos", "slow_sand": "axis_attack_speed_pos",
 	"resin": "axis_block_pos", "mailed_guard": "axis_block_pos",
 	"caltrops": "bleed", "lime_blind": "axis_damage_dealt_neg",
-	"wine_warmth": "axis_attack_speed_pos", "aged_wine_warmth": "axis_attack_speed_pos", "mead_balm": "axis_regen_hp_pos", "aged_mead_balm": "axis_regen_hp_pos", "stout_haze": "axis_attack_speed_neg"}     # BREW-01
+	"wine_warmth": "axis_attack_speed_pos", "aged_wine_warmth": "axis_attack_speed_pos", "mead_balm": "axis_regen_hp_pos", "aged_mead_balm": "axis_regen_hp_pos", "stout_haze": "axis_attack_speed_neg",
+	"cider_numb": "axis_attack_speed_neg", "aged_cider_numb": "axis_attack_speed_neg"}     # BREW-01
 
 
 ## 格子 id → 文件名（不带扩展名）；被动条目空

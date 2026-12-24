@@ -149,7 +149,10 @@ func mark_run_in() -> void:
 ## 回了基地：带进去过的算一次完整进出
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
+	FalseBottom.drop(self)     # TECH-NEW-01：夹层、换柄只管一趟
+	HandleShape.drop(self)
 	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
+	BoardVow.wipe(self)     # RULE-RUN-01：规矩只管这一趟
 	for k in ["merit_keep", "merit_seen", "merit_queue"]:     # MARCUS-03：留勋、补发队列只在这一趟（键见 MarcusAward）
 		state.erase(k)
 	# MOD-471：只有会记次数的法杖、且带入标记确是布尔真才算一次；标记不管什么值都在收尾时摘掉
@@ -205,6 +208,15 @@ const PLEDGED_KEY := "pledged"
 ## 押着的和借来的展品：谁也解不开锁
 func is_bonded() -> bool:
 	return state.has(PLEDGED_KEY) or String(state.get(ISSUED_KEY, "")) == LoanCase.EXHIBIT
+
+
+## CARGO-01 一整块玻璃：出发以后不能转方向，记着出发时朝哪边
+const KEEP_ROT_KEY := "keep_rot"
+
+
+## 只能朝哪边放；随便转 = -1
+func kept_rotation() -> int:
+	return posmod(int(state[KEEP_ROT_KEY]), 4) if state.has(KEEP_ROT_KEY) else -1
 
 
 func is_staked() -> bool:
@@ -427,7 +439,10 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(BagFold.KEY):     # TECH-FOLD-01：折过角的包先折好，补丁再贴
 		BagFold.restore(inst)
 	BagTune.normalize(inst)     # TECH-TUNE-01
+	Relics.restore(inst)     # RELIC-01：左右翻过来的
 	Stagger.normalize(inst)     # STAGGER-01
+	FalseBottom.restore(inst)     # TECH-NEW-01：装了夹层的包
+	HandleShape.restore(inst)     # TECH-NEW-01：折短、加长的武器
 	if inst.state.has("scav_patch_cells") and found.is_bag:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
@@ -436,6 +451,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		FungusBag.restore(inst)
 	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
 	LivingBand.restore(inst)     # MAP06-E：长开的活根环
+	BoardVow.restore(inst)     # RULE-RUN-01：哪只是「那一只包」
 	if inst.state.has("case_dims") and found.bag_exhibit:
 		preload("res://core/inventory/case_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):

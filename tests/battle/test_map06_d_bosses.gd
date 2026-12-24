@@ -279,29 +279,30 @@ static func _facing(t: TestCase, boss: StringName) -> GameFlow:
 
 
 static func run_choice(t: TestCase) -> void:
-	t.begin("MAP06-D · 正式开局：两名首领大约各半，数值照设计；迹象各说各的；读档不换")
+	t.begin("MAP06-D · 正式开局：三名首领机会一样，数值照设计；迹象各说各的；读档不换")
 	var c := Base._content()
 	var seen := {}
-	for s in 40:
+	var says := {&"elder_tree": ["往一个方向歪", "合抱老树", 2160.0], &"hive_bear": ["嗡嗡声", "驮蜂巢的熊", 1728.0], &"ring_counter": ["树桩", "数年轮的樵夫", 750.0]}
+	for s in 60:
 		var f := _start(t, c, 100 + s)
 		if f == null:
 			continue
 		var boss := WoodCore.boss_of(f.run)
 		if not seen.has(boss):
-			var tree := boss == BranchSnare.BOSS
+			var want: Array = says[boss]
 			var core := WoodCore.core_node(f.run)
 			t.eq(f.run.sign_enemy, String(boss), "迹象记的是这一名")
-			t.check(Signs.message(f.run, core, 1).contains("往一个方向歪" if tree else "嗡嗡声"), "%s 的迹象" % boss)
-			t.check(Signs.message(f.run, core, 2).contains("合抱老树" if tree else "驮蜂巢的熊"), "第二条写名字")
+			t.check(Signs.message(f.run, core, 1).contains(want[0]), "%s 的迹象" % boss)
+			t.check(Signs.message(f.run, core, 2).contains(want[1]), "第二条写名字")
 			var spec := EnemyKit.spec_of(core.content, f.run.enemies, f.run.pool, f.run.items, true)
-			t.check(absf(StatMath.to_float(spec.max_hp) - (2160.0 if tree else 1728.0)) <= 30.0, "%s 生命 %s" % [boss, StatMath.to_float(spec.max_hp)])
+			t.check(absf(StatMath.to_float(spec.max_hp) - float(want[2])) <= 30.0, "%s 生命 %s" % [boss, StatMath.to_float(spec.max_hp)])
 			t.check(f.save() and f.continue_run() and WoodCore.boss_of(f.run) == boss, "读档不换首领")
 			t.eq(f.run.sign_enemy, String(boss), "读档后迹象还在")
 		seen[boss] = int(seen.get(boss, 0)) + 1
 		f.run.dispose()
-	t.eq(seen.size(), 2, "两名都出现（%s）" % [seen])
+	t.eq(seen.size(), 3, "三名都出现（%s）" % [seen])
 	for k in seen:
-		t.check(int(seen[k]) >= 10, "%s 出现 %d / 40" % [k, seen[k]])
+		t.check(int(seen[k]) >= 10, "%s 出现 %d / 60" % [k, seen[k]])
 	S.cleanup(Wood.SLOT)
 
 

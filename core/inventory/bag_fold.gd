@@ -281,6 +281,20 @@ static func set_moves(bag: ItemInstance, raw: Variant) -> bool:
 	return true
 
 
+## BOOK-01：不在棋盘上的包改成这种折法（[param raw] 同存档那份，空 = 折回原样）。成不成先问 [method can_remake]
+static func remake(bag: ItemInstance, raw: Array) -> void:
+	_install(bag, _parse(raw))
+
+
+static func can_remake(bag: ItemInstance, raw: Array, level: int) -> bool:
+	return bag_why(bag) == "" and shape_why(size_of(bag), _parse(raw), level) == ""
+
+
+## 存档那份折法收拾干净：全是整数；读不懂 = 空
+static func clean(raw: Variant) -> Array:
+	return _parse(raw).map(func(m: Array) -> Array: return [m[0].x, m[0].y, m[1].x, m[1].y])
+
+
 static func _parse(raw: Variant) -> Array:
 	var out: Array = []
 	if not (raw is Array):

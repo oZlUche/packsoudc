@@ -1,0 +1,25 @@
+{
+  "id": "trophy_pendulum",
+  "display_name": "大钟的摆",
+  "display_names": {
+    "en": "Great Pendulum"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 18,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "metal"
+}

@@ -20,6 +20,8 @@ signal gathered(items: Array[ItemInstance])
 const KNIFE := &"pruning_knife"
 
 var rule: RootRule = null
+## TROPHY-01：这张图本来不长根须，只有搬着的大件会让它长
+var only_grown := false
 ## 离上次长攒了几步
 var steps: int = 0
 ## 该长几次了（长不出来的也算），挑格子的种子用它
@@ -83,18 +85,29 @@ func _on_walking(intent: MoveIntent) -> void:
 		food.use_road(DishRoad.ROOTS, intent.passes_through.size() + 1)
 	for i in intent.passes_through.size() + 1:
 		_run.board.age_roots(1)
-		if i < calm:
+		if i < calm or only_grown:
 			continue
 		steps += 1
 		if steps < maxi(1, rule.steps_per_root):
 			continue
 		steps = 0
+		if OldMapEvents.root_waits(_run, turns):     # EVENT-MORE-03：门修好了，隔一次长一次
+			turns += 1
+			continue
 		var c := _grow()
 		if c.x >= 0:
 			out.append(c)
 	if not out.is_empty():
 		grown.emit(out)
 	_gather()
+
+
+## TROPHY-01：另外长一格。长出来了返回 true
+func grow_one() -> bool:
+	var c := _grow()
+	if c.x >= 0:
+		grown.emit([c] as Array[Vector2i])
+	return c.x >= 0
 
 
 ## 长一格；没有空格返回 (−1, −1)，这一次就算过去了
@@ -119,6 +132,30 @@ func _grow() -> Vector2i:
 	var at := pool[rng.randi_range(0, pool.size() - 1)]
 	board.add_root(at)
 	return at
+
+
+## EVENT-MORE-03：当场长 [param n] 格，返回真长了几格
+func sprout(n: int) -> int:
+	var out: Array[Vector2i] = []
+	for i in n:
+		var c := _grow()
+		if c.x >= 0:
+			out.append(c)
+	if not out.is_empty():
+		grown.emit(out)
+	return out.size()
+
+
+## EVENT-MORE-03：白收掉 [param n] 格，先收新长的（老的留着还能换材料）。返回真收了几格
+func trim(n: int) -> int:
+	var cells := _run.board.root_cells()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var x := _run.board.root_age(a)
+		var y := _run.board.root_age(b)
+		return x < y if x != y else (a.y < b.y or (a.y == b.y and a.x < b.x)))
+	cells = cells.slice(0, n)
+	_run.board.remove_roots(cells)
+	return cells.size()
 
 
 func _on_ground_changed() -> void:

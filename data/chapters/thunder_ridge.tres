@@ -122,5 +122,7 @@ map_drops = {
 rules = Array[String](["那边是一座只能往上爬的山。登上一层就回不了头，同一层可以来回走。", "雷云从山脚一层层往上升。半山有一处免费的撤离点，过了它往上只剩山顶下面那处要付钱的。", "山上多是野兽和雷电化成的东西，山顶那位会劈人身上的金属。"])
 departure_event = &"briefing_legion"
 spot_share = 0.2
+hands_share = 0.2
+old_event_share = 0.35
 step_limit = 30
 map_skin = &"thunder_ridge"

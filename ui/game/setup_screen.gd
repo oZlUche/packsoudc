@@ -167,6 +167,7 @@ const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
 const BAR_SPECIALTY := &"specialty"     # FACTION-01
+const BAR_RULE := &"rule"     # RULE-RUN-01
 const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
@@ -450,6 +451,11 @@ func _build_character_page() -> Control:
 	var spec_paper := _bar_paper(spec_box)
 	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
 	_add_bar(BAR_SPECIALTY, spec_paper)
+	_rule_picker = RulePicker.new()     # RULE-RUN-01
+	_rule_picker.picked.connect(choose_rule)
+	var rule_paper := _bar_paper(_rule_picker)
+	UiTheme.panel_margins(rule_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 52, 24)
+	_add_bar(BAR_RULE, rule_paper)
 	return _bar_col
 
 
@@ -504,6 +510,10 @@ func _build_kit_page() -> Control:
 	left.add_child(loan_row)
 	_star_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	loan_row.add_child(_star_button)
+	_book_key = UiTheme.make_stone_button(UiText.t("book.title"), toggle_book, false, Vector2(112, 34), 15)     # BOOK-01
+	_book_key.name = "BookKey"
+	_book_key.toggle_mode = true
+	loan_row.add_child(_book_key)
 	_rent_row = RackRentRow.new().setup(flow.items)     # RACK-01：驮具作坊
 	_rent_row.picked.connect(rent_rack)
 	loan_row.add_child(_rent_row)
@@ -685,6 +695,66 @@ func lay_bench() -> int:
 	if missed > 0:
 		warn(UiText.t("setup.repeat_missed") % missed)
 	return missed
+
+
+#region 摆法册（BOOK-01）
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var _book_key: Button = null
+var book_sheet: LayoutBookSheet = null
+
+
+## 影子开着 = 收起；没开 = 翻开册子
+func toggle_book() -> void:
+	if book_sheet != null or board == null:
+		return
+	if not _board_view.ghost_rows.is_empty():
+		_board_view.show_ghosts([], flow.items)
+		_sync_book()
+		return
+	book_sheet = LayoutBookSheet.open(self, flow, board, character(), UiText.t("book.use"))
+	book_sheet.chosen.connect(use_layout)
+	book_sheet.closed.connect(func() -> void:
+		book_sheet = null
+		_sync_book())
+
+
+func _sync_book() -> void:
+	if _book_key != null:
+		_book_key.visible = board != null and flow.book_open()
+		_book_key.set_pressed_no_signal(_board_view != null and not _board_view.ghost_rows.is_empty())
+
+
+## 照一页摆：包里原来的先放回仓库，仓库里有的摆上，缺的留影子并说明
+func use_layout(rows: Array) -> void:
+	_hold_refresh += 1
+	_lift_loan()
+	_clear_preset()
+	var mine := {}
+	for inst: ItemInstance in board.items():
+		if LayoutBook.keeps(inst) and not _pending.has(inst.uid):
+			mine[inst.uid] = true
+	var got := LayoutBook.lay(flow.meta, board, rows, mine, character(), chapter() != null and chapter().allow_carry_in, tune_levels())
+	_apply_preset()
+	ensure_bag()
+	_apply_supply()
+	_hold_refresh -= 1
+	_board_view.show_ghosts(got["missing"].map(func(m: Dictionary) -> Dictionary: return m["row"]), flow.items)
+	_refresh()
+	var lines: Array[String] = []
+	var sep := UiText.t("setup.list_sep")
+	if not got["missing"].is_empty():
+		lines.append(UiText.t("book.missing") % sep.join(got["missing"].map(_missing_text)))
+	if not got["stuck"].is_empty():
+		lines.append(UiText.t("book.stuck") % sep.join(got["stuck"].map(func(i: ItemInstance) -> String: return Names.of_item(i))))
+	if not lines.is_empty():
+		warn("\n".join(lines))
+
+
+func _missing_text(m: Dictionary) -> String:
+	var def := flow.items.get_def(StringName(m["row"]["id"]))
+	var why := UiText.t("book.barred" if m["why"] == LayoutBook.BARRED else "again.why_" + String(m["why"]))
+	return UiText.t("book.missing_one") % [Names.of(def) if def != null else UiText.t("again.unknown"), why]
+#endregion
 
 
 ## 277 第 2 条：出发时记下这回从仓库带的（照上回带读）
@@ -877,6 +947,13 @@ func _build_map_page() -> Control:
 	row.add_child(_preview)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
+	_preview.place_pressed.connect(peek_place)
+	_peek_line = _label("", 20, Color("4a3a28"))
+	_peek_line.name = "PeekLine"
+	_peek_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_peek_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview.add_child(_peek_line)
+	_peek_line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_spawn_tip = SpawnTip.new()
 	add_child(_spawn_tip)
 
@@ -927,6 +1004,8 @@ func bar_shown(id: StringName) -> bool:
 			return flow.pantheon_listed()
 		BAR_SPECIALTY:
 			return flow.specialty_open(chapter())
+		BAR_RULE:
+			return _chapters.any(flow.rule_open)     # 地图在最后一页才挑：有一张能立就给选，挑了不能立的那趟不算
 	return true
 
 
@@ -958,6 +1037,9 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
+		BAR_RULE:
+			if on:
+				_fill_rule()
 		BAR_SPECIALTY:
 			if on:
 				_fill_specialty()
@@ -1005,6 +1087,8 @@ func _sync_bar_heads() -> void:
 		_fill_faith_head()
 	if bar(BAR_SPECIALTY).visible:
 		_fill_specialty()
+	if bar(BAR_RULE).visible:
+		_fill_rule()
 
 
 func _clear_head(id: StringName) -> HBoxContainer:
@@ -1059,7 +1143,7 @@ func meal_effect() -> Dictionary:
 	match meal_state():
 		Canteen.PLAN_MENU_SHORT, Canteen.PLAN_EMPTY:
 			return {}
-	return _meal.get("meal", {})
+	return flow.plate_meal(_meal.get("meal", {}))     # RELIC-01
 
 
 ## 离开第一屏前要不要弹「食物还没确认」
@@ -1270,7 +1354,7 @@ func _spec_block() -> String:
 func _loan_box() -> ItemInstance:
 	if board != null:
 		for inst: ItemInstance in board.items():
-			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst) and not Regulars.is_loan(inst):
+			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst) and not Cargo.is_cargo(inst) and not Regulars.is_loan(inst):
 				return inst
 	return null
 
@@ -1328,6 +1412,35 @@ func _sync_parcel() -> void:
 	else:
 		board.try_add(LoanCase.make(flow.items.get_def(SecondNotes.PARCEL), flow.meta.allocate_uid()), true)
 	_hold_refresh -= 1
+
+
+## CARGO-01：接了的货送去这张图就摆上棋盘；摆不下说一句要腾多大，腾出来再摆上
+func _sync_cargo() -> void:
+	if board == null:
+		return
+	var on: ItemInstance = null
+	for inst: ItemInstance in board.items():
+		if Cargo.is_cargo(inst):
+			on = inst
+	var want := flow.cargo_for(chapter())
+	if want == &"":
+		_cargo_short = false
+	if (on.def.id if on != null else &"") == want:
+		return
+	var def := flow.items.get_def(want)
+	_hold_refresh += 1
+	if on != null:
+		board.remove(on.uid)
+	var short := def != null and not board.try_add(Cargo.make(def, flow.meta.allocate_uid()), true)
+	_hold_refresh -= 1
+	if short and not _cargo_short:
+		var box := def.shape.size_rotated(0)
+		warn(UiText.t("cargo.no_room") % [Names.of(def), box.x, box.y])
+	_cargo_short = short
+
+
+## 这件货摆不下，已经说过了
+var _cargo_short := false
 
 
 ## NPC-01：这一趟不带的借件（双击拿下来的）；换张图、重新进出征页又摆上
@@ -1491,6 +1604,38 @@ func _fill_specialty() -> void:
 	if bar(BAR_SPECIALTY).open:
 		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden, specialty_picks)
 		_fill_joint(joints)
+#endregion
+
+
+#region RULE-RUN-01 立个规矩
+var _rule_picker: RulePicker = null
+## 选了哪一条（空 = 不立）；每次出发重新选
+var rule_pick: StringName = &""
+
+
+## 真会立的那一条：这张图没有这一项就不算
+func rule_now() -> StringName:
+	return rule_pick if flow.rule_open(chapter()) else &""
+
+
+func rule_why(rule: StringName) -> String:
+	return BoardVow.start_why(rule, board.items()) if board != null else ""
+
+
+func choose_rule(rule: StringName) -> void:
+	rule_pick = rule
+	_refresh()
+	_sync_bar_heads()
+
+
+func _fill_rule() -> void:
+	var s := _clear_head(BAR_RULE)
+	var t := UiTheme.make_label(UiText.t("rule.title") + UiText.t("tip.colon") + (BoardVow.name_of(rule_pick) if rule_pick != &"" else UiText.t("rule.none")), 22, UiTheme.INK)
+	t.name = "HeadText"
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.add_child(t)
+	if bar(BAR_RULE).open:
+		_rule_picker.show_choice(rule_pick, rule_why)
 #endregion
 
 
@@ -1905,6 +2050,7 @@ func show_page(i: int) -> void:
 	if _page == 1:
 		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
 			say_once(&"guide_stash_seen", UiText.t("guide.stash"), "warehouse")
+		FirstMetNote.offer(self, flow, FirstMetNote.board_things(flow, board, _board_view, true))     # HINT-01
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])
@@ -1967,7 +2113,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null or repeat_sheet != null:
+	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null or repeat_sheet != null or book_sheet != null:
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
 	var focused := get_viewport().gui_get_focus_owner()
 	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
@@ -2546,6 +2692,7 @@ func _sync_preview() -> void:
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
 	_sync_sluice_row()
+	_sync_peek.call_deferred()
 	if key == _preview_key and _preview.levels > 0:
 		_preview.reroute(preview_graph(c, scale_id), sluice_gate())
 		return     # 同一张图（换难度、回到这一页）：不重新化开，挑好的出生点留着
@@ -2558,6 +2705,27 @@ func _sync_preview() -> void:
 	_preview.reroute(g, sluice_gate())
 
 
+## RELIC-01【画错的地图】：这张图还能看一个点，还是已经看过了
+var _peek_line: Label = null
+
+
+func _sync_peek() -> void:
+	var c := chapter()
+	if _preview == null or c == null:
+		return
+	var on := Relics.has(flow.meta, Relics.MAP) and not _preview.places.is_empty()
+	_preview.peeked = Relics.peeked(flow.meta, _graph_key(c, scale_id)) if on else -1
+	_preview.peeking = on and _preview.peeked < 0
+	_peek_line.visible = on
+	if on:
+		_peek_line.text = UiText.t("relic.peek") if _preview.peeking else UiText.t("relic.peeked") % NodeText.label_of(preview_graph(c, scale_id).get_node(_preview.peeked).type)
+
+
+func peek_place(id: int) -> void:
+	if _preview.places.has(id) and flow.relic_peek(_graph_key(chapter(), scale_id), id):
+		_sync_peek()
+
+
 func preview() -> MapPreview:
 	return _preview
 
@@ -2565,7 +2733,7 @@ func preview() -> MapPreview:
 ## 180：种子进第三页随机取；调试台指定了下一局的种子就用它
 func _reroll_seed() -> void:
 	run_seed = flow.next_run_seed if flow != null and flow.next_run_seed >= 0 else randi() % 1000000
-	if flow != null and flow.next_run_seed < 0 and (AtlasPerks.has(flow.meta, AtlasPerks.SECOND) or Sluice.has(flow.meta)):
+	if flow != null and flow.next_run_seed < 0 and (AtlasPerks.has(flow.meta, AtlasPerks.SECOND) or Sluice.has(flow.meta) or Relics.has(flow.meta, Relics.MAP)):
 		if AtlasPerks.pin_seed(flow.meta, run_seed):     # FACTION-04、SLUICE-01：底图和闸定下来就不再换，回来一次才有新的
 			flow.save_meta()
 		run_seed = AtlasPerks.pinned_seed(flow.meta)
@@ -3117,6 +3285,10 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			elif BagFoldBox.pages(inst, tune_levels()).is_empty():
 				ItemActions.disable(fold, UiText.t("fold.why_" + (BagFold.bag_why(inst) if BagFold.bag_why(inst) != "" else BagFold.X_BAG)))
 			out.append(fold)
+		if not _preset_uids.has(uid):
+			var bottom := FalseBottom.action(board, inst, TechService.level(flow.meta, FalseBottom.TECH), save)     # TECH-NEW-01
+			if bottom != null:
+				out.append(bottom)
 		var late := Stagger.action(board, inst, TechService.level(flow.meta, Stagger.TECH))     # STAGGER-01
 		if late != null:
 			out.append(late)
@@ -3293,6 +3465,8 @@ func can_depart() -> String:
 		return UiText.t("sluice.poor") % Sluice.PRICE
 	if _spec_block() != "":
 		return _spec_block()     # FACTION-01
+	if rule_now() != &"" and rule_why(rule_now()) != "":
+		return BoardVow.name_of(rule_pick) + UiText.t("tip.colon") + rule_why(rule_pick)     # RULE-RUN-01
 	if _exhibit_wanted() != &"" and _exhibit() == null:
 		return UiText.t("exhibit.no_room")     # ENVOY-02
 	var defs: Array = []
@@ -3497,6 +3671,7 @@ func _go_now() -> bool:
 	if keep != null:
 		keep.state.erase(ItemInstance.RESERVED_KEY)
 	flow.joint = joint_now()     # JOINT-02
+	flow.vow = rule_now()     # RULE-RUN-01
 	flow.specialty = {"faction": String(spec_faction), "pick": String(spec_pick)} if _spec_effect() != null else {}
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
@@ -3644,6 +3819,9 @@ func cancel() -> void:
 
 ## 090：Esc = 第一页回基地（同「返回」按钮）。161：第二、三页的 Esc = 回上一页
 func escape() -> bool:
+	if book_sheet != null:
+		book_sheet.close()
+		return true
 	if repeat_sheet != null:     # STEWARD-01：关掉差额单，留在出发页
 		repeat_sheet.close()
 		return true
@@ -3791,6 +3969,7 @@ func _rebuild_board() -> void:
 		_board_host.add_child(_loans_box)
 	_drag.register_view(_board_view)
 	_board_view.actions_for = item_actions.bind(_board_view)     # 230：右键 = 钉住悬浮窗，信物奉为主信仰改成按钮
+	_board_view.follow_drag(_drag)     # BOOK-01
 	_board_view.item_double_clicked.connect(quick_move)     # 109：每次重建棋盘视图都要重新接
 	board.changed.connect(_refresh)
 	_apply_preset()     # 096：挑着的预设套跟着角色换过来
@@ -4156,12 +4335,14 @@ func _refresh() -> void:
 	if _star_button != null:
 		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0)
 		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
+	_sync_book()
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	_sync_rack()
 	_sync_loan()
 	_sync_exhibit()
 	_sync_parcel()
+	_sync_cargo()
 	_sync_regulars()
 	var c := chapter()
 	var ch := character()

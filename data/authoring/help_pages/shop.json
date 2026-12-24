@@ -12,6 +12,8 @@
   },
   "related": [
     "quick_place",
-    "node_types"
+    "node_types",
+    "pawn_board",
+    "odd_shops"
   ]
 }

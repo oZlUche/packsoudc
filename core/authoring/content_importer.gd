@@ -2564,6 +2564,11 @@ static func import_help_page(data: Dictionary, ctx: Context, report: ImportRepor
 	check_text_refs(def.text, "text", ctx, report)
 	for lang in def.texts:
 		check_text_refs(String(def.texts[lang]), "texts.%s" % lang, ctx, report)
+	check_text_refs(def.where, "where", ctx, report)
+	if def.met != &"" and not CodexMet.ALL.has(def.met):
+		report.error("met", "不认识 %s（只认 %s）" % [def.met, ", ".join(CodexMet.ALL)])
+	if def.met != &"" and def.where == "":
+		report.error("where", "没遇到过时只给看「在哪遇到」，不能空着")
 	for i in def.shots.size():     # 377：截图中英各一套（tools/help_shots.gd 出）
 		for lang in ["zh", "en"]:
 			if not ResourceLoader.exists(def.shot_paths(lang)[i]) or not def.shot_paths(lang)[i].contains("/%s/" % lang):

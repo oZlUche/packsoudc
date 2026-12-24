@@ -1,0 +1,23 @@
+{
+  "id": "trophy_throne",
+  "display_name": "半张王座",
+  "display_names": {
+    "en": "Half a Throne"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "011",
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "weight": 24,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "stone"
+}

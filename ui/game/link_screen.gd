@@ -12,6 +12,8 @@ const TEXT := {
 	"go": {"zh": "接着走", "en": "Keep going"},
 	"home": {"zh": "回营", "en": "Return to camp"},
 	"home_tip": {"zh": "带着身上的东西成功撤离，摆在左边的也一起带回", "en": "Extract with everything you carry, including items on the left"},
+	"big": {"zh": "把「%s」先送回营，占满这块", "en": "Send \"%s\" home. It takes up all the space."},
+	"big_off": {"zh": "不送「%s」了", "en": "Leave \"%s\" behind"},
 	"save_failed": {"zh": "保存失败，还没出发，东西都在", "en": "Save failed. You haven't left and still have everything."},
 	"busy": {"zh": "现在走不了", "en": "You can't leave now"},
 }
@@ -32,6 +34,7 @@ const NOT_SENT := {
 const OTHERS := 0.55
 
 var _to: ChapterDef = null
+var _big: Button = null
 var _maps: Dictionary = {}
 
 
@@ -58,8 +61,17 @@ func _back_key() -> Button:
 	return home
 
 
+func first_things() -> Array:
+	return [[CodexMet.LINKED, FirstMetNote.rect_of.bind(find_child("Home", true, false))]]
+
+
 func _add_notes(left: Container) -> void:
 	left.add_child(_wrapped(tx("bed"), 16, UiPalette.FG, 420))
+	if _bed().big_id() != &"":     # TROPHY-01：没搬的大件可以占满这块送回去
+		_big = UiTheme.make_stone_button("", toggle_big, true)
+		_big.name = "BigKey"
+		_big.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		left.add_child(_big)
 	left.add_child(_wrapped(tx("where"), 18, UiPalette.FG, 420))
 	var group := ButtonGroup.new()
 	var grid := GridContainer.new()
@@ -81,7 +93,23 @@ func _add_notes(left: Container) -> void:
 		choose(list[0])
 
 
+func _bed() -> HomeBed:
+	return _cart as HomeBed
+
+
 #region 公开动作
+func toggle_big() -> void:
+	_bed().toggle_big()
+	_refresh()
+
+
+func take_back(uid: int) -> bool:
+	if _bed().big != null and _bed().big.uid == uid:
+		toggle_big()
+		return true
+	return super(uid)
+
+
 func choose(c: ChapterDef) -> void:
 	_to = c
 	for id: StringName in _maps:
@@ -111,6 +139,14 @@ func escape() -> bool:
 #endregion
 
 
+## 大件只能整个送，拖不进背包
+func open(payload: Dictionary) -> void:
+	super(payload)
+	var rest := _drag.drop_filter
+	_drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
+		return (inst != _bed().big or target == _cart.bed) and bool(rest.call(inst, target))
+
+
 func _why(key: String, inst: ItemInstance) -> String:
 	if key == "":
 		return ""
@@ -119,5 +155,7 @@ func _why(key: String, inst: ItemInstance) -> String:
 
 
 func _refresh() -> void:
+	if _big != null:
+		_big.text = tx("big_off" if _bed().big != null else "big") % Names.of(flow.items.get_def(_bed().big_id()))
 	if _push != null:
 		_push.disabled = _to == null

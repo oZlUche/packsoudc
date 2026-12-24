@@ -1,0 +1,22 @@
+{
+  "id": "relic_clock_3",
+  "display_name": "旧钟碎块三",
+  "display_names": {
+    "en": "Clock Shard 3"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "01",
+    "01",
+    "11"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "unique"
+  ],
+  "material": "metal"
+}

@@ -33,6 +33,8 @@ var _why: Label
 var _marcus_opening: Label
 ## MAP04-C：秤砣巨像的称包敌情（现在超重几档、它会多多少护甲），放下东西立刻跟着变
 var _colossus_note: Label
+var _echo_line: EchoLine     # RIDGE-BOSS-03
+var _missing_dial: MissingDial     # HOUR-BOSS-03
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在旗旁边的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
@@ -52,6 +54,10 @@ const AMBUSH_ART := "battle/ambush_key"
 ## 图里不带字：字由代码写在 json 的 `text_rect` 里（中英文同一张图）。退不了的场合不建
 var _retreat_btn: IconButton = null
 var _release_btn: Button = null
+## TECH-NEW-01【预演】
+var _rehearse_btn: Button = null
+var _rehearsal: Label = null
+var _rehearsal_box: PanelContainer = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
 ## P07-L1-16：「逃跑 N%」键（用「退回」的石键图）、建页时的样子（确认时原样交回）、共享次数那一行
@@ -133,6 +139,14 @@ func open(payload: Dictionary) -> void:
 	_colossus_note.name = "ColossusWeigh"
 	_colossus_note.visible = false
 	_left.add_child(_colossus_note)
+	_echo_line = EchoLine.new()
+	_echo_line.name = "EchoLine"
+	_echo_line.visible = false
+	_left.add_child(_echo_line)
+	_missing_dial = MissingDial.new()
+	_missing_dial.name = "MissingDial"
+	_missing_dial.visible = false
+	_left.add_child(_missing_dial)
 
 	_lane = PrebattleLane.new()
 	_lane.center_on = _overlay_frame
@@ -333,6 +347,18 @@ func open(payload: Dictionary) -> void:
 		_wealth.name = "CollectorWealth"
 		stake_box.add_child(_wealth)
 		buttons.add_child(stake_box)
+	if KnackModule.level_of(flow.run, KnackModule.REHEARSE) > 0:     # TECH-NEW-01【预演】：算过的写在键上面
+		var box := _vbox(4)
+		_rehearsal = _wrapped("", 13, UiTheme.INK, WHY_W)
+		_rehearsal.name = "RehearsalRows"
+		_rehearsal_box = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 12, 18, 12, 8)
+		UiTheme.apply_tone(_rehearsal_box, UiTheme.PANEL_SUMMARY_NOTE)
+		_rehearsal_box.add_child(_rehearsal)
+		box.add_child(_rehearsal_box)
+		_rehearse_btn = UiTheme.make_stone_button("", rehearse, false, Vector2(100, 36), 16)     # 和旁边【偷袭】【退回】同一种平石键
+		_rehearse_btn.name = "RehearseKey"
+		box.add_child(_rehearse_btn)
+		buttons.add_child(box)
 	var guild := GuildModule.of(flow.run)
 	if guild != null and guild.can_release():     # GUILD-02：纸条标着的野兽，能放它走
 		_release_btn = _button(UiText.t("guild.release"), func(): flow.release_beast(), 14)
@@ -443,6 +469,31 @@ func outro(on: bool, sec: float = 0.2) -> Rect2:
 
 
 #region 公开动作
+## TECH-NEW-01【预演】：照现在的摆法先算一遍，结果写在键上面；次数随档存下
+func rehearse() -> bool:
+	if Rehearsal.run_it(flow.run).is_empty():
+		return false
+	flow.save()
+	_refresh_rehearsal()
+	return true
+
+
+func _refresh_rehearsal() -> void:
+	if _rehearse_btn == null:
+		return
+	var why := Rehearsal.why_not(flow.run)
+	_rehearse_btn.text = UiText.t("knack.rehearse") % KnackModule.of(flow.run).left(KnackModule.REHEARSE)
+	_rehearse_btn.disabled = why != ""
+	_rehearse_btn.tooltip_text = UiText.t(why if why not in ["", "no"] else "knack.rehearse_tip")
+	var rows := Rehearsal.rows(flow.run)
+	var lines := PackedStringArray()
+	for i in rows.size():
+		var said := Rehearsal.text_of(rows[i])
+		lines.append(said if rows.size() == 1 else UiText.t("knack.rehearse_nth") % [i + 1, said])
+	_rehearsal.text = "\n".join(lines)
+	_rehearsal_box.visible = not rows.is_empty()
+
+
 ## 按「开战」。没有待打的仗返回 false。222（作者定）：棋盘上一件会出手的都没有也能开战，照常打、照常按打输结算
 func start_battle() -> bool:
 	if can_start() != "":
@@ -861,11 +912,16 @@ func _refresh() -> void:
 	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	if _colossus_note.text == "":
 		_colossus_note.text = StatsStrip.elite_intel(spec)
+	_echo_line.show_line(flow.run.events.echo_preview(spec) if flow.run != null else {}, flow.run.battle_board() if flow.run != null else null)
+	_missing_dial.show_from(MissingHour.start_of(spec.trick_value) if spec != null and spec.trick == MissingHour.ID else -1)
+	if bv is InventoryView:
+		(bv as InventoryView).foe_counts = flow.run.events.hour_preview(spec) if flow.run != null else {}
 	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
 	if origin != "":
 		_colossus_note.text = origin + ("\n" + _colossus_note.text if _colossus_note.text != "" else "")
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
+	_refresh_rehearsal()
 	if _toss_btn != null:
 		_toss_btn.visible = EscapeBag.offered(flow.run)
 	if _past_btn != null:
@@ -917,7 +973,7 @@ static func snare_uid(run: RunState, foe: CombatantSpec, me: CombatantSpec) -> i
 static func colossus_hint(run: RunState, spec: CombatantSpec) -> String:
 	if run == null or spec == null or not spec.colossus:
 		return ""
-	var level := run.encumbrance_level()
+	var level := run.fight_load_level()
 	var total := StatMath.to_int(CombatantRuntime.from_spec(spec, 1).resources.maximum(BattleStats.resource_of_max(BattleStats.MAX_ARMOR)))
 	return ColossusWeigh.intel(total - ColossusWeigh.bonus(level), level)
 
@@ -1216,6 +1272,13 @@ func lane() -> PrebattleLane:
 
 
 #region 218 补充一：战前屏教程
+## HINT-01
+func first_things() -> Array:
+	if CoachOverlay.due(flow, coach_id()) or flow.run == null or EliteOrigin.of(flow.run.events.pending_battle.get("content", {})) == &"":
+		return []
+	return [[CodexMet.ELITE, FirstMetNote.rect_of.bind(_colossus_note)]]
+
+
 func coach_id() -> StringName:
 	return flow.run.chapter.coach_for(&"prebattle") if flow.run != null and flow.run.chapter != null else &""
 

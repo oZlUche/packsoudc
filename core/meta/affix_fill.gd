@@ -267,3 +267,28 @@ static func submit(meta: MetaState, uid: int, quote: String, db: ItemDatabase = 
 	meta.changed.emit()
 	return {"why": "", "roll": roll.duplicate(), "at": (data["rolls"] as Array).size() - 1}
 #endregion
+
+
+#region GATE-01：白送一条（学徒）。不收费、不走加工计数，资格和候选跟付费的一样
+static func can_gift(inst: ItemInstance, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> bool:
+	if not listed(inst, r) or inst.legacy_quality() or AffixRefresh.held(inst) or ItemValue.damaged(inst) or inst.is_broken():
+		return false
+	var data := ItemAffixes.of(inst)
+	if inst.state.has(ItemAffixes.KEY) and (not ItemAffixes.malformed(inst.state[ItemAffixes.KEY]).is_empty() or not _lock_ok(data)):
+		return false
+	return (data.get("rolls", []) as Array).size() < ItemAffixes.process_cap(inst.def, r) and ItemAffixes.stat_for(inst.def, src_of(inst), r) != &"" \
+		and not candidates(inst.def, data, db, r).is_empty()
+
+
+static func gift(inst: ItemInstance, seed_value: int, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> bool:
+	if not can_gift(inst, db, r):
+		return false
+	var src := src_of(inst)
+	var id := AffixRefresh.draw(candidates(inst.def, ItemAffixes.of(inst), db, r), seed_value, r)
+	if id == &"":
+		return false
+	if not inst.state.has(ItemAffixes.KEY):
+		inst.state[ItemAffixes.KEY] = {"v": ItemAffixes.RULES_VERSION, "src": src, "slots": 0, "rolls": []}
+	(ItemAffixes.of(inst)["rolls"] as Array).append({"id": String(id), "value": ItemAffixes.value_of(id, inst.def, r, ItemAffixes.stat_for(inst.def, src, r)), "src": AffixRefresh.ROLL_SRC})
+	return true
+#endregion

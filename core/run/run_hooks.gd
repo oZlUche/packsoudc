@@ -25,6 +25,7 @@ const NAMES := {
 	&"bracket": "HunterSystem / RunState：现在第几段位",
 	&"unique_owned": "RunState：这件独一的道具本局或局外已经有了吗（305）",
 	&"exit_cut": "RunState：下一次付费撤离少付多少（逃生者的背袋换来的）",
+	&"fee_in_goods": "RuleRunModule：守着「身上没钱」时，撤离费拿几件散货抵（第二个参数真 = 当场交掉）；0 = 抵不了",
 	&"request_extract": "RunState：从这个撤离点撤离（付不起返回 false）",
 	&"jimie_ascend": "RunState：281 寂灭的献祭说完了，当场结算回基地",
 	&"relocate": "RunState：把人挪到别处（清地上、给猎手一个回合）",
@@ -34,6 +35,7 @@ const NAMES := {
 	&"lantern_arrive": "LanternModule：踩上、回到一个没有人的摊子（或那儿的遇敌打完了）；返回这个点归不归它（AREA-01）",
 	&"moving_arrive": "MovingModule：走进老房子的一间屋；返回这个点归不归它（AREA-02）",
 	&"moving_leave": "MovingModule：要离开老房子了，还有账没结就先结账、返回 true（AREA-02）",
+	&"well_arrive": "WellModule：到了井口或井下一层；返回这个点归不归它（AREA-03）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"rest_extra": "MendedPlaces：这个休息点多回几点体力（TRACE-01）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
@@ -50,14 +52,17 @@ const NAMES := {
 	&"fight_stake": "RunState：开打前告诉角色这一场打输要失去几点体力（478）",
 	&"fight_settled": "RunState：打完了，角色在战斗里欠下的现在付（478：燃命）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
+	&"fight_span": "KnackModule：等着的那一场开打了（true）、打完了（false）（TECH-NEW-01 活结）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"water_searches": "天候（WEATHER-02）：水退了时这个搜索点多搜或少搜几次",
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
+	&"preview_spec": "RunState：只读编译一遍玩家（RIDGE-BOSS-03 战前那条线）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
 	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
+	&"catalog_plan": "RunState：几类东西被登记以后各少给多少加成（RUINS-BOSS-03 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"hunter_hear": "HunterSystem：这个点有响动，最近的猎手过来；返回有没有猎手（CHEST-01）",
@@ -80,6 +85,9 @@ const NAMES := {
 	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
 	&"chain_can": "RunState：附近有没有走得到的点能标后一段事件（CHAIN-01）",
 	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
+	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
+	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
+	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -254,6 +262,20 @@ func chain_can(event: StringName, within: int) -> bool:
 	return has(&"chain_can") and bool(_at(&"chain_can").call(event, within))
 
 
+func old_map_refusal(what: StringName) -> String:
+	return String(_at(&"old_map_refusal").call(what)) if has(&"old_map_refusal") else ""
+
+
+func old_map_turn(what: StringName, ctx: EventContext) -> void:
+	if has(&"old_map_turn"):
+		_at(&"old_map_turn").call(what, ctx)
+
+
+## EVENT-MORE-03：这一次打输实际扣几点；真扣才问，问一次就用掉。没人接 = 原数
+func spare_loss(cost: int) -> int:
+	return int(_at(&"spare_loss").call(cost)) if has(&"spare_loss") else cost
+
+
 func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:
 	return has(&"chain_mark") and bool(_at(&"chain_mark").call(event, within, label, labels))
 
@@ -268,6 +290,12 @@ func load_level() -> int:
 	return int(_at(&"load_level").call()) if has(&"load_level") else 0
 
 
+## TECH-NEW-01：等着的那一场开打了、打完了
+func fight_span(on: bool) -> void:
+	if has(&"fight_span"):
+		_at(&"fight_span").call(on)
+
+
 ## ELITE-01：这一场照哪份敌人内容打。没人接 = 原样
 func enemy_content(content: Dictionary) -> Dictionary:
 	return _at(&"enemy_content").call(content) as Dictionary if has(&"enemy_content") else content
@@ -280,6 +308,10 @@ func prepare_foe(foe: CombatantSpec) -> void:
 
 
 ## RIDGE-BOSS-02：没人接 = 空
+func preview_spec() -> CombatantSpec:
+	return _at(&"preview_spec").call() as CombatantSpec if has(&"preview_spec") else null
+
+
 func snatch_aim() -> String:
 	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
 
@@ -291,6 +323,10 @@ func snare_target(me: CombatantSpec) -> int:
 
 func snatch_plan() -> Dictionary:
 	return _at(&"snatch_plan").call() as Dictionary if has(&"snatch_plan") else {}
+
+
+func catalog_plan() -> Array[Dictionary]:
+	return _at(&"catalog_plan").call() as Array[Dictionary] if has(&"catalog_plan") else [] as Array[Dictionary]
 
 
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
@@ -354,6 +390,10 @@ func exit_cut() -> int:
 	return int(_at(&"exit_cut").call()) if has(&"exit_cut") else 0
 
 
+func fee_in_goods(fee: int, pay := false) -> int:
+	return int(_at(&"fee_in_goods").call(fee, pay)) if has(&"fee_in_goods") else 0
+
+
 func extract_out_of_reach(node: MapNode) -> bool:
 	return bool(_at(&"extract_out_of_reach").call(node)) if has(&"extract_out_of_reach") else false
 
@@ -371,6 +411,11 @@ func moving_arrive(node: MapNode) -> bool:
 ## AREA-02：离开老房子之前先结账。返回 true = 账还没结完，这一下先不走
 func moving_leave() -> bool:
 	return bool(_at(&"moving_leave").call()) if has(&"moving_leave") else false
+
+
+## AREA-03：井口、井下的一层由它开，返回 true
+func well_arrive(node: MapNode) -> bool:
+	return bool(_at(&"well_arrive").call(node)) if has(&"well_arrive") else false
 
 
 func extract_closed(node: MapNode) -> bool:
