@@ -69,3 +69,8 @@ func ate(run: RunState) -> int:
 ## 【饭后赶路】
 func steps_refunded(run: RunState) -> int:
 	return GardenerCards.refund(run)
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"thorn_seed"

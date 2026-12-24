@@ -1,0 +1,36 @@
+{
+  "id": "closed_bud",
+  "display_name": "没开的花苞",
+  "display_names": {
+    "en": "Closed Bud"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "herb",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5.0
+        },
+        "effects": [
+          {
+            "type": "change_resource",
+            "amount": 2.0
+          }
+        ]
+      }
+    ]
+  }
+}

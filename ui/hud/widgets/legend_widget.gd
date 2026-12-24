@@ -233,6 +233,11 @@ func refresh() -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.tooltip_text = UiText.t("mend.%s_tip" % look["key"])
 		(row.get_child(0) as _Mark).mended = String(look["key"])
+	if Night.dark(run):     # NIGHT-01
+		_add_row(&"", UiText.t("night.title"), "", false)
+		var row := _rows.get_child(-1) as Control
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = Night.tip()
 	var produce := produce_lines()
 	if not produce.is_empty():
 		_add_row(&"", UiText.t("hud.produce"), "", false)

@@ -1,0 +1,20 @@
+{
+  "id": "named_envelope",
+  "display_name": "写着你名字的信封",
+  "display_names": {
+    "en": "Envelope with Your Name"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "valuable",
+    "unique",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

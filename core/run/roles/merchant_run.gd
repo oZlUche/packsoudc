@@ -100,3 +100,8 @@ func kept_on_convert(god_state: Dictionary) -> Dictionary:
 ## 见 [method RoleRun.talked_about]
 func talked_about(extracted: bool) -> String:
 	return "merchant_out" if extracted else ""
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"wool_cloth"

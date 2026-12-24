@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_b5o8p"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_j7q1p"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_wnmfv"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_h5rba"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_g2e0n"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_t6tnb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_r6b4j"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_8xmsq"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="9_3xeh8"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="10_jvkp0"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="11_mne2m"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="12_5ekwh"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="13_f0px7"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="14_b6tpy"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="15_daxgx"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="16_pv154"]
+
+[sub_resource type="Resource" id="Resource_vo7sj"]
+script = ExtResource("7_r6b4j")
+
+[sub_resource type="Resource" id="Resource_n0mg6"]
+script = ExtResource("10_jvkp0")
+seconds = 0.6
+
+[sub_resource type="Resource" id="Resource_4f8tl"]
+script = ExtResource("12_5ekwh")
+amount = 2.0
+
+[sub_resource type="Resource" id="Resource_5y1fg"]
+script = ExtResource("14_b6tpy")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_01qmb"]
+script = ExtResource("15_daxgx")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_y3gwf"]
+script = ExtResource("9_3xeh8")
+trigger = SubResource("Resource_01qmb")
+cadence = SubResource("Resource_n0mg6")
+costs = Array[ExtResource("11_mne2m")]([SubResource("Resource_4f8tl")])
+effects = Array[ExtResource("13_f0px7")]([SubResource("Resource_5y1fg")])
+
+[sub_resource type="Resource" id="Resource_vdl7f"]
+script = ExtResource("16_pv154")
+base_stats = {
+"crit_chance": 0.05,
+"damage": 6
+}
+rules = Array[ExtResource("9_3xeh8")]([SubResource("Resource_y3gwf")])
+
+[resource]
+script = ExtResource("6_t6tnb")
+id = &"moth_dust"
+display_name = "蛾粉"
+display_names = {
+"en": "Moth Dust"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_vo7sj")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"material", &"nature", &"plant", &"no_random_source"])
+material = "herb"
+stands_for = &"plant"
+wild = SubResource("Resource_vdl7f")

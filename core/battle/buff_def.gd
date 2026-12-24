@@ -123,6 +123,8 @@ func duration_text() -> String:
 @export var element: StringName = &""
 ## 175：挂着它时，目标**每次恢复生命**先被截走这么多（百分比，0..100）。燃血 100 = 治疗无效
 @export var heal_cut: int = 0
+## BREW-01：有效治疗多回百分之几（按真的回上的算，满血时没有）。截走治疗的先算；身上几个只取最高
+@export var heal_boost: int = 0
 ## 255：[member heal_cut] 只截这些标签的道具给的治疗（马库斯「不懂药」= `remedy`）；空 = 什么治疗都截（含每秒回血）
 @export var heal_cut_tags: Array[StringName] = []
 ## 255：挂着它时，这些资源的**每秒回复**少几成（`{"stamina": 50}`，百分比；布鲁图斯「耐力回复慢」）

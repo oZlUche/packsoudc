@@ -43,7 +43,7 @@ static func run_content(t: TestCase) -> void:
 	for eid in c.events:
 		for opt in (c.events[eid] as EventDef).options:
 			for o in (opt as EventOption).outcomes:
-				if o is GivePoolItem:
+				if o is GivePoolItem and not o is GivePickItem:     # 挑一件的不走奖励池
 					t.check(pools.has((o as GivePoolItem).pool), "%s 引用的池 %s 在" % [eid, (o as GivePoolItem).pool])
 
 

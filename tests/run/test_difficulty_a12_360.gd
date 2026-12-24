@@ -117,7 +117,7 @@ static func _stacked(e: BattleEvent) -> bool:
 
 static func run_reinforce_battle(t: TestCase) -> void:
 	t.begin("360 A12 · 增援在战斗里：发条半血给一次限时护盾，号角半血回一截血，兽王之契开场给对手上属性")
-	var c = NodeScreens._content()
+	var c = NodeScreens._route_content()     # 固定种子的首领背包：后来才进随机池的道具先拿掉
 	var pool: EnemyPool = load(ContentPaths.asset_file("enemy_pools", "standard_ruins"))
 	var base := EnemyKit.spec_of({"enemy": "core_guardian", "strength": 3}, c.enemies, pool, c.items)
 	var with := EnemyKit.spec_of({"enemy": "core_guardian", "strength": 3, EnemyKit.REINFORCE_KEY: {"buff": "guard_horn"}}, c.enemies, pool, c.items)

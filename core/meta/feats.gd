@@ -142,13 +142,23 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	if not marks.is_empty():
 		out["marks"] = marks
 	if run.boss_cleared and run.chapter.main_role != &"":
-		var core: Array[String] = []
-		for key in run.tally:
-			var enemy := String(key).trim_prefix(CORE_TALLY)
-			if String(key).begins_with(CORE_TALLY) and enemy != "":
-				core.append(enemy)
-		out["core"] = core     # 老的局内存档没记是谁：空列表，只算打赢过这张图的核心
+		out["core"] = cores_won(run)     # 老的局内存档没记是谁：空列表，只算打赢过这张图的核心
 	return out
+
+
+## 这张图上打赢了哪几名核心
+static func cores_won(run: RunState) -> Array[String]:
+	var out: Array[String] = []
+	for key in run.tally:
+		var enemy := String(key).trim_prefix(CORE_TALLY)
+		if String(key).begins_with(CORE_TALLY) and enemy != "":
+			out.append(enemy)
+	return out
+
+
+## LINK-01：接着走的那一刻，第一张图打赢的核心先记下
+static func absorb_leg(meta: MetaState, chapter: String, cores: Array) -> void:
+	_add_kill(meta, chapter, cores)
 
 
 static func absorb(meta: MetaState, result: RunResult) -> void:

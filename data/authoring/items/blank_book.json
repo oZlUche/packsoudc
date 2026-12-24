@@ -1,0 +1,20 @@
+{
+  "id": "blank_book",
+  "display_name": "空白的册子",
+  "display_names": {
+    "en": "Blank Book"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth"
+}

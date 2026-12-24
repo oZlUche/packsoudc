@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_rksvd"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_d12wo"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_vbrqi"]
+
+[sub_resource type="Resource" id="Resource_dw7rt"]
+script = ExtResource("2_d12wo")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_vbrqi")
+id = &"lamp_foreman"
+display_name = "提灯的监工"
+display_names = {
+"en": "Lamp Foreman"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1.714,
+"max_hp": 268
+}
+signature = Array[StringName]([&"foreman_pick"])
+item_tags = Array[StringName]([&"heavy"])
+loadout = SubResource("Resource_dw7rt")
+board = Vector2i(5, 4)
+bagless = true
+loot_chance = {
+"foreman_lamp": 1
+}
+signature_only = true
+trick = &"lamp_sweep"
