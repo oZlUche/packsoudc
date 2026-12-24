@@ -116,6 +116,10 @@ var picker: Callable = Callable()
 var smoke_slot := false
 ## TRADE-01：行商的行情（[MerchantMarket]）；null = 没有，一律照平常价收
 var market: MerchantMarket = null
+## SHOP-KIND-01：这家是哪种怪店（空 = 普通商店）；一板一板的、猜价的摆出来的货；论斤的已经收了多重
+var odd: StringName = &""
+var offers: Array[Dictionary] = []
+var weighed := 0
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -136,9 +140,16 @@ func _init(
 	depth = p_depth
 	price_mult = maxf(0.0, p_price_mult)
 	stall_active = p_stall
+	odd = OddShop.of(node)
+	if odd != &"":     # SHOP-KIND-01：不砍价，不多摆，也没有信号烟
+		price_mult = 1.0
+		more_stock = 0
+		smoke_slot = false
 	var saved: Dictionary = node.content.get("shop", {}) if node != null else {}
 	if int(saved.get("v", 0)) >= SAVE_VERSION and saved.get("board", null) is Dictionary and items != null:
-		board = GridInventory.from_dict(saved["board"], items, BOARD_SIZE)
+		board = GridInventory.from_dict(saved["board"], items, _board_size())
+		offers = OddShop.read(saved.get("offers", []), items)
+		weighed = int(saved.get("weighed", 0))
 		purse = int(saved.get("purse", 0))
 		refreshed = int(saved.get("refreshed", 0))
 		first_used = bool(saved.get("first_used", false))
@@ -155,8 +166,15 @@ func _init(
 	_persist()
 
 
+## SHOP-KIND-01：板和猜价的货另外摆，棋盘只用来收你的东西
+func _board_size() -> Vector2i:
+	return OddShop.DROP_SIZE if odd in [OddShop.SLAB, OddShop.GUESS] else BOARD_SIZE
+
+
 #region 价钱
 func price_of(def: ItemDef) -> int:
+	if odd == OddShop.WEIGH and def != null:
+		return OddShop.weigh_price(def)
 	if def != null and SCRAP_TO_INTACT.has(String(def.id)):
 		return _scrap_price(def)
 	return price_for(def, rules, price_mult)
@@ -178,6 +196,8 @@ static func price_of_value(def: ItemDef, v: int, p_rules: EconomyRules, p_mult: 
 ## 246 补充二：给了 [param inst] 且它碎了，单件定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
+	if odd == OddShop.WEIGH and def != null:
+		return OddShop.WEIGH_PAYS * (OddShop.weight(inst) if inst != null else maxi(1, ItemWeight.of(def)))
 	var plain := _plain_sell_price(def, inst)
 	return plain if sell_mult == 1.0 else floori(plain * sell_mult + 0.000001)
 
@@ -214,6 +234,8 @@ func tag_price(inst: ItemInstance) -> int:
 ## 商人卖一件（一摞）货的价：一件的定价 × 件数（Codex 74fd078e8：你卖给他的一摞，离店再来他也按整摞要价，不能按一件的钱买回整摞）。
 ## 碎了的（卖给他的碎魔晶石）单件定价和收的时候一样只打一次折（Codex 1dedd42dc：破损只结算一次）
 func goods_price(inst: ItemInstance) -> int:
+	if odd == OddShop.WEIGH:
+		return OddShop.WEIGH_PRICE * OddShop.weight(inst)
 	var p := price_of_value(inst.def, ItemValue.unit_of(inst), rules, price_mult)
 	if ItemValue.damaged(inst):
 		p = maxi(1, roundi(float(p) * inst.def.wear.broken_value_ratio))
@@ -301,6 +323,8 @@ func refuse_reason(inst: ItemInstance) -> String:
 		return UiText.t("fungus.no_sale")
 	if inst.is_issued():     # QA-Entrust-Gift：本局配发的也不
 		return UiText.t("act.issued")
+	if odd == OddShop.WEIGH and _weight_with(inst) > OddShop.WEIGH_LIMIT:
+		return UiText.t("oddshop.full") % OddShop.WEIGH_LIMIT
 	if inst.def.id == &"scrap_launcher" or inst.is_locked_by_player() or inst.is_pinned():
 		return UiText.t("item.locked_no") % Names.of(inst.def)
 	if home_board != null and home_board.has_item(inst.uid):
@@ -310,6 +334,23 @@ func refuse_reason(inst: ItemInstance) -> String:
 			return UiText.t("notice.rooted")     # 207：扎了根的（随身之物上面已经拦过）
 	return ""
 #endregion
+
+
+## 论斤的：算上这一件，他一共收了多重
+func _weight_with(inst: ItemInstance) -> int:
+	var n := weighed + (0 if board.has_item(inst.uid) else OddShop.weight(inst))
+	for it in _offered():
+		n += OddShop.weight(it)
+	return n
+
+
+## SHOP-KIND-01：一块板、一件猜价的货出了手（没卖成的 [param got] 空）
+func sold_offer(got: Array, paid: int) -> void:
+	purse += paid
+	_persist()
+	if not got.is_empty():
+		dealt.emit(got, [], paid, 0)
+	table_changed.emit()
 
 
 #region 桌上
@@ -486,6 +527,8 @@ func deal() -> bool:
 		if inst != null:
 			got.append(inst)
 			inst.state.erase(SOLD_IN_KEY)
+			if resale.has(uid) and odd == OddShop.WEIGH:
+				weighed = maxi(0, weighed - OddShop.weight(inst))
 		_owned.erase(uid)
 		resale.erase(uid)
 	for uid in given:
@@ -494,6 +537,8 @@ func deal() -> bool:
 			gave.append(inst)
 			inst.state[SOLD_IN_KEY] = true
 			resale[uid] = int(given[uid])
+			if odd == OddShop.WEIGH:
+				weighed += OddShop.weight(inst)
 	taken.clear()
 	given.clear()
 	my_coins = 0
@@ -732,8 +777,11 @@ func restock_free(seed_key: String) -> bool:
 #region 开张
 ## 一次摆满：候选按稀有度 × 深度权重不重复抽 [member EconomyRules.shop_stock] 件，再按概率加一个包、一件金银；大件先放，放不下的丢
 func _stock() -> void:
-	board = GridInventory.new(BOARD_SIZE, 0, false)
+	board = GridInventory.new(_board_size(), 0, false)
 	if rules == null or items == null:
+		return
+	if odd in [OddShop.SLAB, OddShop.GUESS]:
+		offers = OddShop.stock(self, odd)
 		return
 	_fill(board, "%d:shop" % (node.content_seed if node != null else 0), true)
 
@@ -751,6 +799,8 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 	var gold: ItemDef = null
 	if first and node != null and node.content.has(FIXED_KEY):
 		picks = fixed_stock(node.content, items)     # 313：节点写死的货架，不抽、不加包和金银
+	elif odd == OddShop.WEIGH:     # SHOP-KIND-01：按重量挑的货，也不加包和金银
+		picks = OddShop.weigh_picks(rules, items, depth, rng, OddShop.WEIGH_STOCK - (0 if held == null else 1), held)
 	else:
 		var cands := candidates(rules, items)
 		var want := rules.shop_stock + more_stock
@@ -904,7 +954,7 @@ func _roll_bullion(seed_: int) -> ItemDef:
 ## 160 补一：「随身」那一排：按权重不重复抽 1 ～ belt_picks 种（同一家店永远同一排，卖掉的记在 [member belt_sold]）
 func _roll_belt() -> void:
 	belt_offers = []
-	if rules == null or rules.belt_stock.is_empty():
+	if odd != &"" or rules == null or rules.belt_stock.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:shop_belt:0" % (node.content_seed if node != null else 0))
@@ -1234,6 +1284,10 @@ func _persist() -> void:
 		node.content["shop"] = {"v": SAVE_VERSION, "board": board.to_dict(), "purse": purse, "belt_sold": belt_sold.duplicate()}
 		if refreshed > 0:
 			node.content["shop"]["refreshed"] = refreshed     # 319：没刷过不写键（老档逐字节不变）
+		if not offers.is_empty():
+			node.content["shop"]["offers"] = OddShop.save(offers)     # SHOP-KIND-01：同上
+		if weighed > 0:
+			node.content["shop"]["weighed"] = weighed
 		if first_used:
 			node.content["shop"]["first_used"] = true     # TECH-TREE-01：同上
 		if stall_active:

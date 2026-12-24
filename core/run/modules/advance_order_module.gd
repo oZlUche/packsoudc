@@ -61,7 +61,7 @@ func why(inst: ItemInstance) -> String:
 ## 普通现货：不是包、金银，不是你刚卖给他的
 func offered(inst: ItemInstance) -> bool:
 	var shop := _shop()
-	return shop != null and from < 0 and inst != null and shop.board.get_item(inst.uid) == inst and shop.is_merchants(inst.uid) \
+	return shop != null and shop.odd == &"" and from < 0 and inst != null and shop.board.get_item(inst.uid) == inst and shop.is_merchants(inst.uid) \
 		and not inst.def.is_bag and not inst.def.is_bullion() and not inst.state.has(ShopSession.SOLD_IN_KEY)
 
 

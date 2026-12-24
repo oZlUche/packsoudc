@@ -20,6 +20,7 @@ var _status: Label
 var _items: LineEdit
 var _finds_row: Control
 var _temper_row: Control
+var _shop_row: Control
 var _rarity_row: Control
 var _spot_row: Control
 var _strength_row: Control
@@ -129,6 +130,8 @@ func _build_settings() -> Control:
 	col.add_child(_finds_row)
 	_temper_row = _pair("箱子", _temper_pick())
 	col.add_child(_temper_row)
+	_shop_row = _pair("商店", _shop_pick())
+	col.add_child(_shop_row)
 	_rarity_row = _number("稀有度", "rarity", "按规则")
 	col.add_child(_rarity_row)
 	_spot_row = _pair("哪一种", _spots())
@@ -193,6 +196,16 @@ func _temper_pick() -> OptionButton:
 	return pick
 
 
+## SHOP-KIND-01：普通商店还是哪种怪店
+func _shop_pick() -> OptionButton:
+	var pick := OptionButton.new()
+	pick.add_item("普通商店")
+	for t in OddShop.ALL:
+		pick.add_item(OddShop.name_of(t))
+	pick.item_selected.connect(func(i: int) -> void: spec["shop"] = "" if i == 0 else String(OddShop.ALL[i - 1]))
+	return pick
+
+
 ## 普通搜索点，还是架子、枯井、兽窝
 func _spots() -> Control:
 	var pick := OptionButton.new()
@@ -233,6 +246,7 @@ func _pick_kind(kind: String, id: String) -> void:
 	_hint.visible = not listed
 	_finds_row.visible = kind == "search"
 	_temper_row.visible = kind == "chest"
+	_shop_row.visible = kind == "shop"
 	_rarity_row.visible = kind == "chest"
 	_spot_row.visible = kind == "search"
 	_strength_row.visible = kind in ["battle", "elite"]

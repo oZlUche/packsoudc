@@ -10,6 +10,7 @@
 extends GameScreen
 
 const ServicePages := preload("res://ui/game/service_pages.gd")
+const OddCounter := preload("res://ui/game/odd_counter.gd")     # SHOP-KIND-01
 
 ## 作者 2026-10-29（选 A 木货匣）：商店的棋盘（商人棋盘、随身格）用 board 的 `shop` 框
 const SHOP_BOARD := "shop"
@@ -22,6 +23,8 @@ var _session: ShopSession = null
 var _view: InventoryView = null
 ## 160 补一：「随身」那几格（第 i 个 = [member ShopSession.belt_offers] 第 i 格）
 var _belt_row: HBoxContainer = null
+## SHOP-KIND-01：怪店的柜面（普通商店 = null）
+var _odd: OddCounter = null
 var _belt_btns: Array[Control] = []
 var _scale: ShopScale = null
 var _deal_btn: Button = null
@@ -62,7 +65,7 @@ func open(payload: Dictionary) -> void:
 	var panel := _centered_panel(Vector2(0, 0), 16, OverlayFrame.SKIN_TENT)     # 233（作者 21:42 选乙）：集市帐篷
 	var col := _vbox(0)
 	panel.add_child(col)
-	_frame_title(UiText.t("node.label.shop"))     # 157：标题在框的标题条上
+	_frame_title(OddShop.name_of(_session.odd) if _session != null and _session.odd != &"" else UiText.t("node.label.shop"))     # 157：标题在框的标题条上
 	_close_corner(UiText.t("shop.leave_tip"), leave)     # 作者 12-05：右上角 ×，右下角的「离开」删了
 	var row := _hbox(24)
 	col.add_child(row)
@@ -75,6 +78,8 @@ func open(payload: Dictionary) -> void:
 	if flow != null and flow.run != null:
 		npc = NpcBadge.make(NpcDef.SHOPKEEPER, flow.meta, flow.run.items, flow.run)
 		npc.greet_on_enter = true     # 300 §2.2：进店问候一句
+		if _session != null and _session.odd != &"":
+			npc.greet_text = UiText.t("oddshop.%s_say" % _session.odd)
 		npc.greet_quiet = func() -> Array: return [_view, _inv.board_view if _inv != null else null]     # 指针进了哪块棋盘就收
 		npc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # UI设计 11-07：随身格比头像宽时别把头像拉成横椭圆
 		pcol.add_child(npc)
@@ -87,10 +92,17 @@ func open(payload: Dictionary) -> void:
 	_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_view.item_double_clicked.connect(func(_v: ContainerView, uid: int): _double_merchant(uid))
 	_view.actions_for = _merchant_actions
-	left.add_child(_view)
+	var shelf := _vbox(12)
+	left.add_child(shelf)
+	shelf.add_child(_view)
 	BoardFrame.wrap(_view, SHOP_BOARD)
 	# 右：自己的背包（棋盘 + 地上），和商人的棋盘共用一层拖拽；双击自己的东西 = 放上他的棋盘
 	_inv = _mount_bag(row, _view, _session.board if _session != null else null)
+	if _session != null and _session.odd != &"":
+		_odd = OddCounter.new()
+		_odd.setup(self, _session, SHOP_BOARD)
+		shelf.add_child(_odd)
+		shelf.move_child(_odd, 0)
 	_drag.drop_outside_to_stash = false     # 店里放到外面 = 放回原处
 	_drag.drop_filter = _allow_drop
 	_inv.fuse_filter = _allow_craft     # 审查 A1：没成交的货不能拿去合成（会被消耗掉、结不了账）
@@ -225,7 +237,7 @@ var _visit_hint_up := false
 
 ## 说了返回真
 func _first_visit_hint() -> bool:
-	if _session == null or flow == null or flow.meta == null or flow.meta.coach_seen.has(VISIT_HINT_SEEN):
+	if _session == null or not _session.offers.is_empty() or flow == null or flow.meta == null or flow.meta.coach_seen.has(VISIT_HINT_SEEN):
 		return false
 	flow.meta.coach_seen.append(VISIT_HINT_SEEN)
 	notice_layer().push(UiText.t("shop.first_visit"), false, notice_cap(), notice_beside(), notice_top(), VISIT_HINT_SEC)
@@ -634,6 +646,10 @@ func drag_layer() -> DragLayer:
 
 func merchant_view() -> InventoryView:
 	return _view
+
+
+func odd_counter() -> OddCounter:
+	return _odd
 
 
 func scale_widget() -> ShopScale:
@@ -1095,6 +1111,8 @@ func _refresh() -> void:
 		_short_said = short
 		if short != &"" and npc != null:
 			npc.remark(NpcLine.SHORT_MINE if short == &"mine" else NpcLine.SHORT_HIS)
+	if _odd != null:
+		_odd.refresh()
 	if _refresh_btn != null:
 		_refresh_btn.disabled = _session.refresh_reason() != ""
 	_pouch.amount = flow.run.wallet.balance - _session.my_coins

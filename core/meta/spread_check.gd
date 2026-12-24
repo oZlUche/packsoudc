@@ -25,6 +25,8 @@ const BUY_LOOSE := "散货摊"
 const BUY_RUN := "局内商店"
 const BUY_BAG := "包位"
 const BUY_SHELF := "货架"
+const BUY_WEIGH := "论斤"
+const BUY_GUESS := "猜价"
 const BUY_BACK := "离店再来买回"
 const SELL_BASE := "基地出售"
 const SELL_RUN := "局内商人"
@@ -226,6 +228,13 @@ static func _buys(inp: Inputs) -> Dictionary:
 			var d := inp.items.get_def(StringName(String(id)))
 			out["%s/%s/%s" % [BUY_RUN, er.id, id]] = {"def": d, "channel": "%s·%s" % [BUY_RUN, er.id], "price": ShopSession.price_for(d, er, inp.shop_mult),
 				"repeatable": false, "supply": "局内每家店 %d 件（另有包、金银各一格），换货 %d 金币，买价按最大折扣 ×%.3f" % [er.shop_stock, er.shop_refresh_price, inp.shop_mult]}
+		# SHOP-KIND-01 三种怪店：论斤的按重量，另两种按能谈到的最低价（猜价的底价下限也低过整板的七折）
+		for wd in OddShop.weigh_pool(er, inp.items):
+			out["%s/%s/%s/%s" % [BUY_RUN, BUY_WEIGH, er.id, wd.id]] = {"def": wd, "channel": "%s·%s·%s" % [BUY_RUN, BUY_WEIGH, er.id], "price": OddShop.weigh_price(wd),
+				"repeatable": false, "supply": "论斤的店每家 %d 件，换货 %d 金币" % [OddShop.WEIGH_STOCK, er.shop_refresh_price]}
+		for gd in OddShop.plain(er, inp.items):
+			out["%s/%s/%s/%s" % [BUY_RUN, BUY_GUESS, er.id, gd.id]] = {"def": gd, "channel": "%s·%s·%s" % [BUY_RUN, BUY_GUESS, er.id],
+				"price": maxi(1, ceili(ShopSession.price_for(gd, er) * OddShop.FLOOR_LOW - 0.000001)), "repeatable": false, "supply": "猜价的店每家 %d 件，不换货" % OddShop.GUESSES}
 		if inp.bag_pool != null and er.shop_bag_slot_chance > 0.0:
 			for be in inp.bag_pool.candidates(inp.items):
 				var bd := inp.items.get_def((be as BagPoolEntry).bag)

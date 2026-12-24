@@ -625,6 +625,8 @@ func pick_spawn(id: int) -> bool:
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
 		PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
+		if ways_out:
+			OddShop.place(self)     # SHOP-KIND-01：最后掷，避开前面占了的商店
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
