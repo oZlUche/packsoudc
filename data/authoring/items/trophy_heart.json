@@ -1,0 +1,22 @@
+{
+  "id": "trophy_heart",
+  "display_name": "还在跳的根",
+  "display_names": {
+    "en": "Beating Root"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "weight": 14,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "wood"
+}

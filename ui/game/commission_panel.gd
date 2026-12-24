@@ -58,7 +58,7 @@ const RECEIPTS_SHOWN := 6
 const ROW_H := 168.0
 const GIFT_KEY := Vector2(100, 56)
 ## 342 B2：三个子页（键、字表键）
-const SUBS := [["story", "commission.sub_story"], ["regular", "commission.sub_regular"], ["reputation", "commission.sub_reputation"]]
+const SUBS := [["story", "commission.sub_story"], ["regular", "commission.sub_regular"], ["cargo", "commission.sub_cargo"], ["reputation", "commission.sub_reputation"]]
 ## 设施 → 字表键
 const FACILITY_TEXT := {&"smithy": "smithy.title", &"tech": "meta.tab_tech", &"market": "market.title", &"bias": "bias.title", &"nursery": "nursery.title", &"alchemy": "alchemy.title", &"canteen": "canteen.title"}
 
@@ -265,6 +265,8 @@ func rebuild() -> void:
 	match _sub:
 		"regular":
 			_build_regular()
+		"cargo":
+			_build_cargo()
 		"reputation":
 			_build_reputation()
 		_:
@@ -424,6 +426,59 @@ func shown(d: CommissionDef) -> bool:
 		return true
 	var why := Commissions.why_not(book, d)
 	return why == "" or why == Commissions.WHY_PICK
+
+
+#region CARGO-01 捎货
+## 这一趟能捎的那件：谁托的、什么脾气、送到哪张图、给什么
+func _build_cargo() -> void:
+	var got := flow.cargo_offer()
+	var def := flow.items.get_def(StringName(String(got["id"]))) if not got.is_empty() else null
+	var chapter := flow.chapter_of(StringName(String(got["chapter"]))) if not got.is_empty() else null
+	if def == null or chapter == null:
+		_cards.add_child(UiTheme.make_label(UiText.t("cargo.none"), 16, LIGHT))
+		return
+	var on := Cargo.taken(flow.meta)
+	var fid := Cargo.faction_of(def.id)
+	var p := _paper()
+	p.name = "Cargo"
+	tint(p, Status.TAKEN if on else Status.OPEN)
+	var col := UiTheme.vbox(8)
+	p.add_child(col)
+	var top := UiTheme.hbox(8)
+	top.add_child(emblem(fid, 40))
+	var title := UiTheme.make_label(Names.of(def), 22, INK)
+	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
+	top.add_child(title)
+	col.add_child(top)
+	_row(col, "commission.client", Names.of(Commissions.faction(fid)))
+	_row(col, "cargo.where", Names.of(chapter))
+	_row(col, "cargo.temper", Cargo.temper_of(def.id))
+	var box := def.shape.size_rotated(0)
+	col.add_child(UiTheme.make_label(UiText.t("cargo.size") % [box.x, box.y, def.weight], 16, INK))
+	var reward := UiTheme.hbox(10)
+	reward.add_child(UiTheme.make_label(UiText.t("commission.reward") + "：", 16, INK))
+	reward.add_child(CoinLabel.make(Cargo.PAY, 16, INK))
+	reward.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Cargo.REP, 16, INK))
+	reward.add_child(UiTheme.make_label(UiText.t("cargo.reward_pick"), 16, INK))
+	col.add_child(reward)
+	var keys := UiTheme.hbox(10)
+	col.add_child(keys)
+	if on:
+		var go := ScrollKey.make(UiText.t("commission.go"), func():
+			flow.wanted_chapter = chapter.id
+			facility_requested.emit(&"expedition"))
+		go.name = "CargoGo"
+		keys.add_child(go)
+		var drop := ScrollKey.make(UiText.t("cargo.drop"), func(): _do(flow.drop_cargo()))
+		drop.name = "CargoDrop"
+		keys.add_child(drop)
+	else:
+		var take_ := ScrollKey.make(UiText.t("commission.take"), func(): _do(flow.take_cargo()))
+		take_.name = "CargoTake"
+		keys.add_child(take_)
+	var pin := "pin_" + String(fid)
+	_cards.add_child(_pinned(p, pin if UiTheme.art(ART + pin) != null else "pin_empty"))
+#endregion
 
 
 ## 报告 350 常规页（作者 2026-11-21 选 C 托盘）：上面告示栏 6 个钉位排两行三列（空钉位只留钉孔）；

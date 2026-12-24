@@ -1,0 +1,22 @@
+{
+  "id": "relic_plate_3",
+  "display_name": "大盘碎块三",
+  "display_names": {
+    "en": "Platter Shard 3"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "10",
+    "10",
+    "11"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "unique"
+  ],
+  "material": "clay"
+}

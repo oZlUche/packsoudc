@@ -70,7 +70,7 @@ static func run_open(t: TestCase) -> void:
 	t.eq(f.result.outcome, &"extracted", "算成功撤离")
 	t.eq(f.meta.runs, 1, "算一次出征")
 	t.eq([f.meta.core_clears.size(), f.meta.unlocks.has(&"main:tangled_wood")], [1, false], "不推进主图")
-	t.check(f.result.feats.is_empty(), "不算主图上的成就")
+	t.eq(f.result.feats, {"did": {"quiet_market": 1}}, "不算主图上的成就，只记没直接拿过东西（ACH-02）")
 	var main := f.chapter_of(&"free_mode")
 	var seen := []
 	for i in 3:

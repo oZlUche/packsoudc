@@ -53,7 +53,7 @@ static func run_pages(t: TestCase) -> void:
 		t.check(book.has_page("buff:" + String(bid)), "buff %s 有一页" % bid)
 	var ctx := {"_items": db}
 	for id in book.ids():
-		var shown := Glossary.strip_bbcode(book.render(id, ctx))
+		var shown := Glossary.strip_bbcode(HelpPageDef.expand_images(book.render(id, ctx), 600))
 		t.check(not shown.contains("{") and not shown.contains("}"), "%s 渲染后没有漏换的记号" % id)
 		t.check(String(book.page(id)["title"]) != "", "%s 有标题" % id)
 	# 目录：机制页的分类在前、词条在最后；同名的属性 / 时机不重复开页

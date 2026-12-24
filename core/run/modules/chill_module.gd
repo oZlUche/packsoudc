@@ -62,6 +62,7 @@ func install(run: RunState) -> void:
 	_run = run
 	if pit == null:
 		pit = GridInventory.new(rule.fire_size, PIT_ID, false)
+		pit.transit = true
 		var left: Variant = _saved.get("pit", null)
 		if left is Dictionary:
 			_return_saved(left as Dictionary)
@@ -288,7 +289,7 @@ func why_not(inst: ItemInstance) -> String:
 		return WHY_BAG
 	if not rule.burns(inst.def):
 		return WHY_FUEL
-	if inst.is_pinned() or inst.is_locked_by_player() or (_run.board.has_item(inst.uid) and _run.board.keeps(inst.uid)):
+	if inst.is_pinned() or inst.is_locked_by_player() or (_run.board.has_item(inst.uid) and _run.board.holds(inst.uid)):
 		return WHY_KEPT
 	return ""
 
