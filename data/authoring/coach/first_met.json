@@ -1,0 +1,27 @@
+{
+  "id": "first_met",
+  "steps": [
+    {"id": "ways_out", "target": "wagon", "text": "货车只拉得走 {rule:wagon_bed}，先挑要紧的。", "texts": {"en": "The wagon only takes {rule:wagon_bed}. Pick what matters most."}},
+    {"id": "smoke", "target": "smoke_key", "text": "点着后守在原地，走开就白点了。", "texts": {"en": "Once it's lit, stay put. Walk away and it's wasted."}},
+    {"id": "side_areas", "target": "here", "text": "这里没有首领，拿够了就撤离。", "texts": {"en": "No boss here. Extract once you have enough."}},
+    {"id": "night", "target": "bag", "text": "提灯四边空出来，能看得更远。", "texts": {"en": "Keep the cells around your lantern empty to see further."}},
+    {"id": "weather", "target": "legend", "text": "在图例里看看今天的天候。", "texts": {"en": "Check today's weather in the legend."}},
+    {"id": "linked_trip", "target": "home_key", "text": "不想冒险就回营，东西都带得走。", "texts": {"en": "Don't want to risk it? Go home and keep everything."}},
+    {"id": "odd_shop_weigh", "target": "goods", "text": "买轻的贵货，卖沉的便宜货。", "texts": {"en": "Buy light and precious. Sell heavy and cheap."}},
+    {"id": "odd_shop_slab", "target": "bag", "text": "先在背包里腾出一整块空位。", "texts": {"en": "Clear one whole square in your pack first."}},
+    {"id": "odd_shop_guess", "target": "goods", "text": "每件只能报一次，先看他的脸色。", "texts": {"en": "One offer per item. Read his face first."}},
+    {"id": "pawn_board", "target": "pawn", "text": "缺钱就押一件，离开前都能赎。", "texts": {"en": "Short on gold? Pawn an item and redeem it before you leave."}},
+    {"id": "spot_shelf", "target": "goods", "text": "照影子认东西，挑最想要的。", "texts": {"en": "Tell items by their shadows and take the best."}},
+    {"id": "spot_dry_well", "target": "rope", "text": "够本就收手，绳子断了全没。", "texts": {"en": "Stop while you're ahead. If the rope snaps, it's all gone."}},
+    {"id": "spot_den", "target": "goods", "text": "先拿最想要的，再贪它会醒。", "texts": {"en": "Take the best first. Get greedy and it wakes."}},
+    {"id": "chest_bell", "target": "cloth_key", "text": "先用布缠住铃，再开就不响。", "texts": {"en": "Wrap the bell in cloth first and it stays quiet."}},
+    {"id": "chest_twin", "target": "chest", "text": "拿完上层别急着走，底下还有。", "texts": {"en": "Don't leave after the top layer. There's more below."}},
+    {"id": "chest_scale", "target": "scale", "text": "挑用不上的放，放了拿不回来。", "texts": {"en": "Use things you can spare. You won't get them back."}},
+    {"id": "elite_origins", "target": "intel", "text": "照它的弱处换换摆法，再开打。", "texts": {"en": "Rearrange your pack around its weakness, then fight."}},
+    {"id": "instruments", "target": "item", "text": "摆进背包就会自己响，不用耐力。", "texts": {"en": "It plays by itself in your pack and costs no Stamina."}},
+    {"id": "star_lines", "target": "item", "text": "上排从左往右读，放盾和药试试。", "texts": {"en": "The top row reads left to right. Try a shield and a remedy."}},
+    {"id": "stacking", "target": "board", "text": "拖一件到另一件上，按提示叠起来。", "texts": {"en": "Drag one item over another and follow the prompt to stack."}},
+    {"id": "strapping", "target": "item", "text": "右键这只包，把跨着的长件系上。", "texts": {"en": "Right-click this bag to strap a long item that spans two bags."}},
+    {"id": "staggering", "target": "item", "text": "右键这件，让它第一次晚点出手。", "texts": {"en": "Right-click this to delay its first strike."}}
+  ]
+}

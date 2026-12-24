@@ -1905,6 +1905,8 @@ func show_page(i: int) -> void:
 	if _page == 1:
 		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
 			say_once(&"guide_stash_seen", UiText.t("guide.stash"), "warehouse")
+		if _guide == null:
+			FirstMetNote.offer(self, flow, FirstMetNote.board_things(flow, board, _board_view, true))     # HINT-01
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])

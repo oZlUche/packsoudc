@@ -641,6 +641,7 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 		_overlay.z_index = OVERLAY_Z
 		add_child(_overlay)
 		_overlay.open(payload)
+		_overlay.hint_first()     # HINT-01
 		var tw: Tween = null
 		if prev != null:
 			_overlay.call("intro_from", prev)

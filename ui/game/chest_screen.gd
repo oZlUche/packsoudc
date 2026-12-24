@@ -215,6 +215,17 @@ func leave() -> bool:
 
 
 #region CHEST-01 特别的箱子
+func first_things() -> Array:
+	match temper:
+		ChestTemper.BELL:
+			return [[&"chest_bell", FirstMetNote.rect_of.bind(act_key)]]
+		ChestTemper.SCALE:
+			return [[&"chest_scale", FirstMetNote.rect_of.bind(_pan_view)]]
+		&"":
+			return []
+	return [] if lower_open else [[&"chest_twin", FirstMetNote.rect_of.bind(view)]]
+
+
 ## 箱子底下那一条：拴着铃的 = 缠铃的键；有夹层的上层拿完了 = 两件的轮廓和撬开键
 func _build_strip() -> void:
 	var row := _hbox(16)

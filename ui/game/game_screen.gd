@@ -86,6 +86,8 @@ var _guide: PanelContainer = null
 func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 	if flow.meta == null or flow.meta.flag(flag) != 0 or not is_visible_in_tree():
 		return
+	if FirstMetNote.showing() or (flow.settings != null and not flow.settings.first_hints):     # HINT-01：同时最多一句；关了就不说
+		return
 	close_guide()
 	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 8, 16, 8)
 	_guide = paper
@@ -110,6 +112,16 @@ func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 		keys.add_child(ScrollKey.short(UiText.t("guide.read"), HoverTip.open_codex.bind(help_page)))
 	keys.add_child(ScrollKey.short(UiText.t("coach.ok"), close_guide))
 	flow.meta.set_flag(flag, 1)
+
+
+## HINT-01：这一屏上可能头一回见到的东西，要紧的在前（[member FirstMetNote.things]）
+func first_things() -> Array:
+	return []
+
+
+## 有没见过的就在旁边说一句
+func hint_first(avoid: Callable = Callable()) -> FirstMetNote:
+	return FirstMetNote.offer(self, flow, first_things(), avoid) if _guide == null else null
 
 
 func close_guide() -> void:
@@ -235,6 +247,8 @@ func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Call
 	_bag.add_child(win)
 	_bag_panel = win.setup_bag(run, font, toggle_bag, drag, hint_sink)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程
+	if not CoachOverlay.due(flow, BagWindow.coach_id(flow)):
+		FirstMetNote.offer(_bag, flow, FirstMetNote.board_things(flow, run.board, win.panel.board_view, false))     # HINT-01
 
 
 ## 收起背包浮窗

@@ -58,6 +58,10 @@ func _back_key() -> Button:
 	return home
 
 
+func first_things() -> Array:
+	return [[CodexMet.LINKED, FirstMetNote.rect_of.bind(find_child("Home", true, false))]]
+
+
 func _add_notes(left: Container) -> void:
 	left.add_child(_wrapped(tx("bed"), 16, UiPalette.FG, 420))
 	left.add_child(_wrapped(tx("where"), 18, UiPalette.FG, 420))

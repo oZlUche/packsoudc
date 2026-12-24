@@ -1,0 +1,202 @@
+## HINT-01：第一次遇到一样新东西时，旁边的一句话。点一下就没，每个存档只出一次（记在 [member MetaState.coach_seen]）。
+##
+## 句子是 `data/authoring/coach/first_met.json`，写法同教程（[method CoachOverlay.load_steps]），多一个 `id`；指着哪里由那一屏给。
+## 不压暗、不暂停、不抢焦点。同一时刻最多一句，没轮到的等下一次遇到。设置里能关掉（[member GameSettings.first_hints]）
+class_name FirstMetNote
+extends PanelContainer
+
+const FILE := &"first_met"
+const SEEN := "met_"
+const FONT_SIZE := 18
+const MAX_WIDTH := 380.0
+const GAP := 10.0
+const EDGE := 8.0
+## 指不着目标时最多等几帧（那一屏还在排版，或者东西已经不在了）
+const PATIENCE := 30
+
+static var _current: FirstMetNote = null
+
+var flow: GameFlow = null
+## 这一屏有哪几样，要紧的在前：[[id, func() -> Rect2（全局坐标，空 = 现在指不着）], …]
+var things: Array = []
+## 除了这一屏的键、棋盘和字，还有哪里尽量别压住：func() -> Array[Rect2]
+var avoid: Callable = Callable()
+## 现在说的是哪一样（空 = 还没开口）
+var id: StringName = &""
+var _target: Callable = Callable()
+var _waited := 0
+## 上一回摆的时候目标在哪（没挪就不重摆）
+var _at := Rect2()
+
+
+## 正挂着一句吗
+static func showing() -> bool:
+	return is_instance_valid(_current) and not _current.is_queued_for_deletion() and _current.id != &""
+
+
+static func lines() -> Dictionary:
+	var out := {}
+	for step: Dictionary in CoachOverlay.load_steps(FILE):
+		out[StringName(String(step.get("id", "")))] = step
+	return out
+
+
+static func text_of(step: Dictionary) -> String:
+	return TextTemplate.strip_bbcode(TextTemplate.render(UiText.pick({"zh": step.get("text", ""), "en": (step.get("texts", {}) as Dictionary).get("en", "")})))
+
+
+static func due(p_flow: GameFlow, p_id: StringName) -> bool:
+	return p_flow != null and p_flow.meta != null and (p_flow.settings == null or p_flow.settings.first_hints) \
+		and not p_flow.meta.coach_seen.has(SEEN + String(p_id))
+
+
+## 在 [param host] 上说 [param p_things] 里第一样没说过的。都说过、这一屏正挂着一句时返回 null
+static func offer(host: Control, p_flow: GameFlow, p_things: Array, p_avoid: Callable = Callable()) -> FirstMetNote:
+	var fresh := p_things.filter(func(x: Array) -> bool: return due(p_flow, x[0]))
+	if fresh.is_empty():
+		return null
+	if is_instance_valid(_current) and not _current.is_queued_for_deletion():
+		if _current.get_parent() == host:
+			return null
+		_current.close()     # 上一屏那句已经被盖住了
+	var note := FirstMetNote.new()
+	note.flow = p_flow
+	note.things = fresh
+	note.avoid = p_avoid
+	_current = note
+	host.add_child(note)
+	return note
+
+
+## 一块棋盘上的几样：研究好了的摆法、乐器、星轨仪。[param camp] = 营地里整备（改包只在那里）
+static func board_things(p_flow: GameFlow, board: GridInventory, view: InventoryView, camp: bool) -> Array:
+	var out: Array = []
+	if p_flow == null or p_flow.meta == null or board == null or view == null:
+		return out
+	var ring: ItemInstance = null
+	var weapon: ItemInstance = null
+	var level := TechService.level(p_flow.meta, Stagger.TECH)
+	for it: ItemInstance in board.items():
+		if ring == null and it.def.has_tag(Instruments.TAG):
+			ring = it
+		if weapon == null and Stagger.action(board, it, level) != null:
+			weapon = it
+	if ring != null:
+		out.append([CodexMet.INSTRUMENT, item_rect.bind(view, ring.uid)])
+	for bag: ItemInstance in board.bags():
+		if CodexMet.StarItems.READERS.has(bag.def.id):
+			out.append([CodexMet.STAR, item_rect.bind(view, bag.uid)])
+			break
+	if p_flow.meta.stack_level > 0 and not board.stack_shut and board.items().size() > 1:
+		out.append([CodexMet.STACK, rect_of.bind(view)])
+	if camp and p_flow.meta.strap_level > 0:
+		for bag: ItemInstance in board.bags():
+			if BagStrap.bag_ok(bag):
+				out.append([CodexMet.STRAP, item_rect.bind(view, bag.uid)])
+				break
+	if weapon != null:
+		out.append([CodexMet.STAGGER, item_rect.bind(view, weapon.uid)])
+	return out
+
+
+static func rect_of(c: Variant) -> Rect2:
+	return (c as Control).get_global_rect() if is_instance_valid(c) and (c as Control).is_visible_in_tree() else Rect2()
+
+
+static func item_rect(view: Variant, uid: int) -> Rect2:
+	if rect_of(view) == Rect2():
+		return Rect2()
+	var r := (view as InventoryView).item_rect(uid)
+	return (view as InventoryView).get_global_transform() * r if r.has_area() else Rect2()
+
+
+func _init() -> void:
+	name = "FirstMetNote"
+	theme_type_variation = UiTheme.PANEL_PARCHMENT
+	visible = false
+	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 14, 6, 14, 6)
+
+
+func _process(_delta: float) -> void:
+	if id == &"":
+		_waited += 1
+		if _waited > 1 and speak():
+			_waited = 0
+		elif _waited >= PATIENCE:
+			close()
+		return
+	place()
+	_waited = 0 if visible else _waited + 1
+	if _waited >= PATIENCE:     # 说的那样东西不在眼前了
+		close()
+
+
+## 挑一样指得着的，开口并记下
+func speak() -> bool:
+	for thing: Array in things:
+		if not (thing[1] as Callable).is_valid() or not ((thing[1] as Callable).call() as Rect2).has_area():
+			continue
+		var step: Dictionary = lines().get(thing[0], {})
+		if step.is_empty():
+			continue
+		id = thing[0]
+		_target = thing[1]
+		var text := text_of(step)
+		var line := UiTheme.make_label(text, FONT_SIZE, UiTheme.INK)
+		if line.get_minimum_size().x > MAX_WIDTH:
+			line = UiTheme.make_wrapped(text, FONT_SIZE, UiTheme.INK, MAX_WIDTH)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(line)
+		flow.meta.coach_seen.append(SEEN + String(id))
+		flow.save_meta()
+		reset_size()
+		place()
+		return true
+	return false
+
+
+## 贴着目标摆：右、左、上、下里挑压住东西最少的一边。目标不见了就先藏起来
+func place() -> void:
+	var at: Rect2 = _target.call() if _target.is_valid() else Rect2()
+	visible = at.has_area()
+	if not visible or at == _at:
+		return
+	_at = at
+	var keep: Array[Rect2] = [at]
+	keep.append_array(_in_the_way())
+	if avoid.is_valid():
+		keep.append_array(avoid.call())
+	var room := get_viewport_rect().grow(-EDGE)
+	var mid := at.get_center() - size * 0.5
+	var best := INF
+	for p: Vector2 in [Vector2(at.end.x + GAP, mid.y), Vector2(at.position.x - GAP - size.x, mid.y),
+			Vector2(mid.x, at.position.y - GAP - size.y), Vector2(mid.x, at.end.y + GAP)]:
+		var r := Rect2(p.clamp(room.position, (room.end - size).max(room.position)), size)
+		var covered := 0.0
+		for k in keep:
+			covered += r.intersection(k).get_area()
+		if covered < best:
+			best = covered
+			global_position = r.position
+
+
+## 这一屏上要点、要看的：键、棋盘、属性签、字
+func _in_the_way() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for kind in ["BaseButton", "InventoryView", "StatsStrip", "Label", "RichTextLabel"]:
+		for c: Control in get_parent().find_children("*", kind, true, false):
+			if c.is_visible_in_tree() and not is_ancestor_of(c):
+				out.append(c.get_global_rect())
+	return out
+
+
+func _gui_input(event: InputEvent) -> void:
+	var b := event as InputEventMouseButton
+	if b != null and b.pressed:
+		accept_event()
+		close()
+
+
+func close() -> void:
+	hide()
+	queue_free()
