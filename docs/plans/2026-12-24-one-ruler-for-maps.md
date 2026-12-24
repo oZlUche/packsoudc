@@ -8,7 +8,7 @@
 > | [FOE-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#foe-even-01) | 同一张图的普通和精英敌人对齐 | claude-3（从 claude-4 匀来） | `claude/project-thread-3zv1xb` | 已开工 |
 > | [MAP-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#map-even-01) | 七张主图的收获和危险对齐 | claude-3 | `collab/map-even-01-r1` | 已指定，待开工 |
 > | [FOE-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#foe-even-01) | 同一张图的普通和精英敌人对齐 | claude-3 | `collab/foe-even-01-r1` | 已指定，待开工 |
-> | [AREA-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#area-even-01) | 小型区域和隐藏区给得差不多 | claude-4 | `collab/area-even-01-r1` | 已指定，待开工 |
+> | [AREA-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#area-even-01) | 小型区域和隐藏区给得差不多 | claude-4 | `collab/area-even-01-r1` | 已开工 |
 >
 > 全稿都已接手。
 

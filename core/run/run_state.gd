@@ -55,6 +55,8 @@ var library_destination := -1
 var library_enabled := false
 var library_learned := false
 var loft_learned := false
+## AREA-EVEN-01：离开前摆出来的三选一（[SidePick]）
+var side_pick := {}
 ## HIDDEN-03 冰下的路（[IceRoad]）；这一局没有为空
 var ice_road := {}
 ## 以前走过冰下的路：开局就认得入口。开局时由 [GameFlow] 传进来
@@ -932,6 +934,7 @@ func finish_library_visit() -> bool:
 		return false
 	library.stage = 4
 	_offer_loot(box)
+	SidePick.offer(self, &"library")
 	return true
 
 
@@ -1062,6 +1065,8 @@ func try_extract() -> bool:
 		return false     # MAP07-A：船往右歪，绳梯够不着
 	if hooks.moving_leave():
 		return false     # AREA-02：先结账
+	if SidePick.holds_home(self):
+		return false     # AREA-EVEN-01：先挑一件
 	if not events.pay_extract_fee(node):
 		return false
 	_abandon_sessions()
@@ -1093,7 +1098,7 @@ func leave_by_bag(exit_id: int) -> bool:
 
 ## EXTRACT-01：搭货车、等到信号烟 —— 人不在撤离点上，不收钱，照撤离结算。[param why] 进结算与战绩
 func leave_early(why: StringName) -> bool:
-	if phase != Phase.ON_MAP:
+	if phase != Phase.ON_MAP or (why == SideAreaDef.HOME and SidePick.holds_home(self)):
 		return false
 	_abandon_sessions()
 	_set_phase(Phase.EXTRACTED, why)
@@ -3154,6 +3159,8 @@ func to_dict() -> Dictionary:
 		out["cart"] = cart.bed.to_dict()
 	if not root_house.is_empty():
 		out["root_house"] = root_house.duplicate(true)
+	if not side_pick.is_empty():
+		out["side_pick"] = side_pick.duplicate(true)
 	if not rolling_hold.is_empty():
 		out["rolling_hold"] = rolling_hold.duplicate(true)
 	if not cloud.is_empty():
@@ -3715,6 +3722,8 @@ static func from_dict(
 		s.root_house = RootHouse.read(s, d.root_house)
 	if d.has("rolling_hold"):
 		s.rolling_hold = RollingHold.read(s, d.rolling_hold)
+	if d.has("side_pick"):
+		s.side_pick = SidePick.read(s, d.side_pick)
 	if d.has("cloud"):
 		s.cloud = CloudStation.read(s, d.cloud)
 	if d.has("wagon"):
