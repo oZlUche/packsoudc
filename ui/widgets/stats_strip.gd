@@ -216,6 +216,8 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	for id in spec.immune_buffs:
 		var b: BuffDef = lib.get(id, null)
 		out.append(UiText.t("strip.special_immune") % (Names.of(b) if b != null and b.display_name != "" else String(id)))
+	for id in spec.halved_buffs:     # AILMENT-01
+		out.append(UiText.t("strip.special_halved") % Names.of(lib.get(id)))
 	for p in spec.passives:
 		var n := p as PassiveNote
 		var line := n.name

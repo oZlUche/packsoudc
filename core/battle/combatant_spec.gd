@@ -75,6 +75,8 @@ var guardian_reserve: int = 0
 var guardian_reserve_due: int = -1
 ## 210：免疫的状态 id —— [method CombatantRuntime.apply_buff] 直接不叠（机关不流血不中毒）
 var immune_buffs: Array[StringName] = []
+## AILMENT-01：只吃一半的状态 id —— [method CombatantRuntime.halve]
+var halved_buffs: Array[StringName] = []
 ## 281：只受这一种伤害（[DamageResolver] 第 3 步之后判）；空 = 不限
 var only_damage_type: StringName = &""
 ## 426：元素之躯 —— 这一种元素（`fire` / `ice` / `lightning`）的伤害免疫，另外两种元素的伤害乘 [member element_body_taken]

@@ -30,5 +30,6 @@ loadout = SubResource("Resource_ixao4")
 board = Vector2i(4, 3)
 species = &"construct"
 bagless = true
-immune_buffs = Array[StringName]([&"bleed", &"poison", &"fungal_blood", &"scorched_blood"])
+immune_buffs = Array[StringName]([&"fungal_blood", &"scorched_blood"])
+halved_buffs = Array[StringName]([&"bleed", &"poison"])
 loot_filler = Array[StringName]([&"brass_gear"])

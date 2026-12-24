@@ -136,6 +136,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	var twin := def.id == IceTwin.ENEMY     # FORD-BOSS-03：手里是玩家那几件，用平常那一面；它不奉神
 	inp.wild = def.is_wild() and not twin     # 212：魔兽 / 机关用道具的 wild 面
 	inp.immune_buffs = def.immune_buffs     # 210
+	inp.halved_buffs = def.halved_buffs     # AILMENT-01
 	inp.element_body = def.element_body     # 426
 	inp.element_body_taken = def.element_body_taken
 	inp.only_damage_type = StringName(String(content.get(JimiePath.ONLY_KEY, "")))     # 281：寂灭的试炼
