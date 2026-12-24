@@ -2084,6 +2084,8 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 		_visited(node)
 		return
 	var private := depth >= 0.0
+	if not private and not caravan and OddShop.of(node) == &"":
+		hooks.shop_open(node)     # FAIR-01
 	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
 	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
 		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private, ctx.shop_remedy and not private and not caravan, 0 if private else ctx.epic_stock)

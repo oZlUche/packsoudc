@@ -7,6 +7,9 @@
 ##
 ## PAGES-02 后两页（docs/plans/2026-12-23-log-pages-2.md）：收到挎包以后才有，办法同上（[constant LATER]、[constant LATER_CHANCE]）；
 ## 两页都有了，回营弹 [constant LATER_HOME_EVENT]，立 [constant MENDED]：这个存档的挎包从此早一次（[method every_of]），重做的也是
+##
+## PAGES-03 小型区域里的四页（docs/plans/2026-12-24-log-pages-3.md）：前七页都有了以后，去一趟就捡到那里的一页（[method settle]，胜负都算），
+## 走完当场给看。四页都有了，营地门口多一把椅子（[method chair_out]），坐过（[constant CHAIR]）才进院子
 class_name LogPages
 extends RefCounted
 
@@ -23,6 +26,17 @@ const LATER := {
 	&"tangled_wood": &"event_page_wood",
 	&"stranded_hulk": &"event_page_hulk",
 }
+## 小型区域里的。那一章还没做进来就捡不到，图鉴也不列
+const SIDE := {
+	&"empty_market": &"event_page_market",
+	&"moving_day": &"event_page_moving",
+	&"old_well": &"event_page_well",
+	&"bee_slope": &"event_page_bees",
+}
+## 小型区域那几页的旗标：捡到了还没看、看过了
+const UNREAD := 1
+const READ := 2
+const CHAIR := &"wardens_chair"
 const CHANCE := 0.25
 ## 设计要「只差这两页时正常玩五趟左右凑齐」：两页各等 1 / 0.4 = 2.5 趟
 const LATER_CHANCE := 0.4
@@ -40,7 +54,7 @@ static func found(meta: MetaState, chapter_id: StringName) -> bool:
 
 ## 这张图那一页的事件 id；没有返回空
 static func page_of(chapter_id: StringName) -> StringName:
-	return PAGES.get(chapter_id, LATER.get(chapter_id, &""))
+	return PAGES.get(chapter_id, LATER.get(chapter_id, SIDE.get(chapter_id, &"")))
 
 
 ## 后两页开了没有：挎包送过
@@ -50,11 +64,37 @@ static func later_open(meta: MetaState) -> bool:
 
 ## 图鉴里写哪几张图，按日子排
 static func listed(meta: MetaState) -> Array:
-	return PAGES.keys() + LATER.keys() if later_open(meta) else PAGES.keys()
+	var out := PAGES.keys() + LATER.keys() if later_open(meta) else PAGES.keys()
+	return out + SIDE.keys() if SIDE.keys().any(func(id: StringName) -> bool: return found(meta, id)) else out
 
 
 static func complete(meta: MetaState) -> bool:
-	return PAGES.keys().all(func(id: StringName) -> bool: return found(meta, id))
+	return _all(meta, PAGES)
+
+
+static func _all(meta: MetaState, pages: Dictionary) -> bool:
+	return pages.keys().all(func(id: StringName) -> bool: return found(meta, id))
+
+
+## 一趟结束（胜负都算，一步没走的不算）：前七页齐了，去的又是小型区域，就捡到那里的一页。返回捡到没有
+static func settle(meta: MetaState, chapter: ChapterDef, steps: int) -> bool:
+	if meta == null or chapter == null or steps <= 0 or not SIDE.has(chapter.id) or found(meta, chapter.id) or not (complete(meta) and _all(meta, LATER)):
+		return false
+	meta.set_flag(SIDE[chapter.id], UNREAD)
+	return true
+
+
+## 捡到了还没看的那一页（事件 id），没有返回空
+static func unread(meta: MetaState) -> StringName:
+	for page: StringName in SIDE.values():
+		if meta != null and meta.flag(page) == UNREAD:
+			return page
+	return &""
+
+
+## 门口那把椅子还在不在：四页都有了，还没坐过
+static func chair_out(meta: MetaState) -> bool:
+	return meta != null and meta.flag(CHAIR) == 0 and _all(meta, SIDE)
 
 
 ## 新开的一局：这一页还没收过就掷一次，掷中顶掉一则普通事件。返回放在哪个点，没放返回 -1。
@@ -63,7 +103,7 @@ static func place(state: RunState, meta: MetaState) -> int:
 	if state == null or state.map == null or state.chapter == null or state.node_rules == null or meta == null:
 		return -1
 	var chapter := state.chapter.id
-	if not listed(meta).has(chapter) or found(meta, chapter):
+	if SIDE.has(chapter) or not listed(meta).has(chapter) or found(meta, chapter):
 		return -1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("log_page:%s:%d" % [chapter, state.run_seed])
@@ -89,7 +129,7 @@ static func home_due(meta: MetaState) -> bool:
 
 ## 该不该弹后两页的回营那一则
 static func mend_due(meta: MetaState) -> bool:
-	return later_open(meta) and meta.flag(MENDED) == 0 and LATER.keys().all(func(id: StringName) -> bool: return found(meta, id))
+	return later_open(meta) and meta.flag(MENDED) == 0 and _all(meta, LATER)
 
 
 ## 挎包变好（只一次）。返回变没变

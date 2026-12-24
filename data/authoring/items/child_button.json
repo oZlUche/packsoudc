@@ -1,0 +1,20 @@
+{
+  "id": "child_button",
+  "display_name": "一颗扣子",
+  "display_names": {
+    "en": "A Button"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "valuable",
+    "unique",
+    "no_random_source"
+  ],
+  "material": "bone"
+}

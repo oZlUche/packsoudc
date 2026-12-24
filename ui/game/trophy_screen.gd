@@ -64,6 +64,11 @@ func _climbed() -> bool:
 	return HunterSystem.has_one_way_roads(flow.run.map)
 
 
+## HINT-01
+func first_things() -> Array:
+	return [[CodexMet.TROPHY, FirstMetNote.rect_of.bind(_view)]] if _module().stage == TrophyModule.OFFERED else []
+
+
 #region 公开动作
 func push() -> bool:
 	return flow.haul_trophy()

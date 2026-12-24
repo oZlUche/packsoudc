@@ -732,6 +732,7 @@ func _sync_station() -> void:
 		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
 			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
+		tags.merge(ErrandHunter.labels(_run))     # HUNTER-04
 		tags.merge(FellMark.marks(_run))     # FELL-01
 		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
 		signs.merge(OldMapEvents.signs(_run))     # EVENT-MORE-03 矿井：最深一层指过了
@@ -2759,6 +2760,8 @@ func _adopt() -> void:
 			_hud_host.notice(UiText.t("notice.hunter_sensed"), true))
 		_run.retained_hunters.hurried.connect(func(_h: Hunter): _hud_host.notice(UiText.t("hunter.greed"), true))     # BAG-PACK-01
 		_run.retained_hunters.heard.connect(func(_h: Hunter): _hud_host.notice(UiText.t("chest.heard"), true))     # CHEST-01
+		_run.retained_hunters.told.connect(func(key: String): _hud_host.notice(UiText.t(key), true))     # HUNTER-04
+		_run.retained_hunters.nudged.connect(func(inst: ItemInstance): _hud_host.notice(UiText.t("errand.nudged") % Names.of_item(inst)))
 		_run.retained_hunters.changed.connect(_refresh_hunter_marks)
 		_run.retained_hunters.player_expelled.connect(func(to: int):
 			_note("[color=#d9534f]　被赶回了点 %d[/color]" % to)
@@ -2926,6 +2929,9 @@ func _hunter_tip(id: int) -> String:
 			lines.append("[color=#d9534f]%s[/color]" % rush)
 		if debug_mode() and _run.hunters.chase_percent() > 0:     # 320 A10 开发诊断：追击多走 / 原有移动
 			lines.append("[color=#8a8a8a]chase %d / %d · %d%%[/color]" % [h.chased, h.moved, h.chase])
+	var other := ErrandHunter.of(_run)
+	if other != null and other.node_id == id:
+		lines.append("%s%s%s" % [ErrandHunter.title(_run, other), UiText.t("tip.colon"), ErrandHunter.tip(other)])
 	return "\n".join(lines)
 
 
@@ -2938,6 +2944,9 @@ func _refresh_hunter_marks() -> void:
 		for h in _run.hunters.visible_hunters():
 			var def: HunterDef = _run.hunters.def_of(h)
 			marks.append({"node": h.node_id, "label": Names.of(def) if def != null else "?"})
+		var other := ErrandHunter.of(_run)     # HUNTER-04
+		if other != null:
+			marks.append({"node": other.node_id, "label": ErrandHunter.title(_run, other)})
 	_view.hunters = marks
 
 

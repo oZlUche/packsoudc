@@ -207,7 +207,8 @@ class _Narration:
 				elif RoleBattle.TOLD.has(effect):     # 角色自己的事件，句子在角色的文件里
 					_alone(i, e, load(RoleBattle.TOLD[effect]).told(e, _who(e.side), _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == StarLines.EFFECT:     # STAR-LINES-01
-					_alone(i, e, StarLines.told(e, _who(e.side), func(uid: int) -> String: return _item(e.side, uid, -1)))
+					if not e.payload.has("quiet"):
+						_alone(i, e, StarLines.told(e, _who(e.side), func(uid: int) -> String: return _item(e.side, uid, -1)))
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif effect == RaiseOwnBlock.EFFECT:

@@ -34,7 +34,7 @@ static func run_order(t: TestCase) -> void:
 	for row: Array in [
 		[&"flame_fang", "C", "火武器"], [&"frost_wand", "B", "冰武器"], [&"thunder_maul", "D", "没有标签、自己打雷电伤害的武器"],
 		[&"ember_box", "C", "火饰物"], [&"kite_shield", "A", "盾"], [&"leather_armor", "A", "护甲"],
-		[&"antidote_kit", "B", "药品"], [&"jimie", "", "三种都带的武器"], [&"broadsword", "", "普通武器"],
+		[&"antidote_kit", "B", "药品"], [&"jimie", "", "三种都带的武器"], [&"shortbow", "", "不轻不重的普通武器"],
 		[&"fire_gland", "", "带火标签的素材"], [&"ration", "", "口粮"], [&"bag_leather", "", "包"],
 	]:
 		var def := db.get_def(row[0])
@@ -71,10 +71,10 @@ static func run_lines(t: TestCase) -> void:
 			continue
 		old_lines += 1
 		broken += int((Matcher.resolve([line], core.recipes)[0] as Dictionary).is_empty())
-		fewer += int(core._hit(line, core.recipes, g).is_empty())
+		fewer += int(core.match_line(line, core.recipes, g).is_empty())
 	t.check(old_lines > 20 and broken > 0, "抽得到旧线（%d 条），也抽得到中间夹了新认得的道具的（%d 条）" % [old_lines, broken])
 	t.eq(fewer, 0, "一条都没少")
-	var plain := ItemInstance.create(db.get_def(&"broadsword"))
+	var plain := ItemInstance.create(db.get_def(&"shortbow"))
 	plain.state[Forge.KEY] = {"slot": "x", "buff": "scorch"}
 	t.eq(Items.letter_of(plain.def), "", "附魔写在这一件上，定义没变：不算")
 
@@ -116,7 +116,7 @@ static func run_tip(t: TestCase) -> void:
 	var saved := ItemTooltip.star_probe
 	ItemTooltip.star_probe = Callable()
 	var fang := ItemInstance.create(r.items.get_def(&"flame_fang"))
-	var sword := ItemInstance.create(r.items.get_def(&"broadsword"))
+	var sword := ItemInstance.create(r.items.get_def(&"shortbow"))
 	var said := UiText.t("tip.star") % UiText.t("kit.star_C")
 	t.check(not said in String(ItemTooltip.describe_full(fang)["body"]), "没有盘：不写")
 	t.check(said in String(ItemTooltip.describe_full(fang, r.board)["body"]), "自己棋盘上：写")

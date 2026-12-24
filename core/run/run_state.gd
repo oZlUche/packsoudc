@@ -344,6 +344,8 @@ var pawn: PawnBoard = null
 var event_chain: Dictionary = {}
 ## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
 var gardener: Dictionary = {}
+## FAIR-01：从营地大集带来的 {"sugar": 还能甜几场, "coin": 头一家店贵 1 / 便宜 -1}（[CampFair]）。空的不写键
+var fair: Dictionary = {}
 ## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
 var gallery: Dictionary = {}
 const GalleryLog := preload("res://core/meta/gallery_log.gd")
@@ -534,7 +536,7 @@ static func start(
 	EnemyPlacer.arrange_map(s.map, p_items)     # 165：预设图里没写位置的敌人道具（与相邻组）在这里摆一次、记进内容
 	if s.pool != null:
 		EliteOrigin.roll_map(s)     # ELITE-MOD-01：点上是谁都定了、配装也摆好了再抽
-		Terrain.roll_map(s)     # TERRAIN-01
+		TerrainRoll.roll_map(s)     # TERRAIN-01
 	if not (p_difficulty != null and p_difficulty.no_paid_extract and p_chapter.profile == &""):
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
 	if p_difficulty != null and p_chapter.profile == &"":
@@ -936,6 +938,8 @@ func _won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
 	var guild := GuildModule.of(self)
 	if guild != null:
 		guild.on_loot(node, out)     # GUILD-02：完整剥取
+	if hunters != null:
+		hunters.on_loot(out)     # HUNTER-04
 	return out
 
 
@@ -1545,6 +1549,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
 	if boot_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
+	if int(fair.get("sugar", 0)) > 0:     # FAIR-01：卖糖的
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(CampFair.SUGAR_STAMINA)))
 	var warmth := GateCallers.warmth(self)     # GATE-01：唱曲的住了一晚
 	if warmth > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(warmth)))
@@ -2571,6 +2577,7 @@ func _wire_events() -> void:
 		RoleRun.of(self).fight_finished(self, r, won)     # 478
 		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
 			_tally_battle(won)
+			CampFair.on_battle(self)     # FAIR-01：吃了糖的又打完一场
 			if won:
 				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
@@ -2671,6 +2678,7 @@ func _wire_events() -> void:
 	hooks.register(&"catalog_plan", catalog_plan)     # RUINS-BOSS-03
 	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
+	hooks.register(&"shop_open", func(node: MapNode) -> void: CampFair.on_shop(self, node))     # FAIR-01
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
 	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))
@@ -3037,6 +3045,8 @@ func to_dict() -> Dictionary:
 		out["night"] = Night.save(self)     # NIGHT-01：白天不写键
 	if not gallery.is_empty():
 		out["gallery"] = gallery.duplicate(true)
+	if not fair.is_empty():
+		out["fair"] = fair.duplicate()     # FAIR-01
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
 	if PawnBoard.left(self) > 0:
@@ -3614,6 +3624,7 @@ static func from_dict(
 	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
 	s.event_chain = EventChain.from_save(d.get("event_chain", null))     # CHAIN-01
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
+	s.fair = MapGraph.normalize(d["fair"]) if d.get("fair", null) is Dictionary else {}     # FAIR-01
 	s.gardener = GardenerCards.read(d.get("gardener", {}))
 	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01
 	for f: Dictionary in s.gallery.get("fights", []):     # 秒数是小数：整秒读回来别变成整数
