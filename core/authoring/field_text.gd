@@ -88,7 +88,7 @@ const LABELS := {
 	"fire_size": "火堆几格大", "cells_per_level": "每占几格降一级", "fire_cost": "点一次火花几点行动钟", "fuel_materials": "能烧的材质", "fuel_items": "点名能烧的道具", "fixed_fuel": "每件固定降几级",     # MAP05-B
 	"root_rule": "根须规则", "steps_per_root": "每走几步长一格", "old_after": "长出来几步后变老", "cells_per_knot": "一片里几格老根换一块", "knot_item": "老根换成什么",
 	"pull_cost": "拔一片花几点行动钟", "root_weight": "每格根须多重", "root_haste": "每格让挨着的武器急速变多少（%）", "root_spares": "不受影响的武器材质",     # MAP06-B
-	"hull_rule": "船身规则", "period": "每几点行动钟换一次", "climb_cost": "往高处走多花几点", "search_shift": "低舷多搜、高舷少搜几次", "slide_limit": "开战最多滑几格",     # MAP07-A
+	"hull_rule": "船身规则", "period": "每几点行动钟换一次", "climb_cost": "往高处走多花几点", "search_shift": "低舷多搜、高舷少搜几次", "slide_limit": "开战最多滑几格", "low_find": "低舷头一次搜多翻出哪件", "low_find_chance": "翻出的机会", "slide_hold": "船歪时拴住什么", "slide_damage": "每滑一格加多少伤害", "slide_damage_max": "滑动加伤上限",     # MAP07-A
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 

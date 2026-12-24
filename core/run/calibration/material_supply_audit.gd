@@ -41,6 +41,8 @@ static func external_sources(items: ItemDatabase, enemies: EnemyDatabase, chapte
 			continue
 		if ch.root_rule != null:     # MAP06-E：背包里的老根换来的
 			_add(out, ch.root_rule.knot_item, "roots", String(ch_id), 1.0)
+		if ch.hull_rule != null and ch.hull_rule.low_find != &"":     # MAP07-E：低舷搜出来的油缆
+			_add(out, ch.hull_rule.low_find, "search", String(ch_id), ch.hull_rule.low_find_chance)
 		var kinds := {}
 		var carried := {}
 		var s0: RunState = null

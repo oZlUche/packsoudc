@@ -1,0 +1,49 @@
+{
+  "id": "belaying_pin",
+  "display_name": "系缆棒",
+  "display_names": {
+    "en": "Belaying Pin"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 3,
+  "tags": [
+    "weapon",
+    "melee",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "slide_damage": 4.0,
+  "slide_damage_max": 8.0,
+  "combat": {
+    "base_stats": {
+      "damage": 11
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 4.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

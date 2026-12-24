@@ -3392,6 +3392,9 @@ const TEXT := {
 	"tip.adj_and_sep": {"zh": "", "en": " "},     # joins tags that must all match
 	"tip.adj_or_sep": {"zh": "、", "en": " or "},     # joins tags where any one matches
 	"tip.adj_added": {"zh": "附加：%s", "en": "Adds: %s"},
+	"tip.slide_beside": {"zh": "船歪着开战时，它和挨着它的东西不滑", "en": "When a tilted ship slides your pack, this and anything touching its sides stay put"},     # MAP07-E
+	"tip.slide_inside": {"zh": "船歪着开战时，里面的东西不滑，外面的也滑不进来", "en": "When a tilted ship slides your pack, items inside stay put and nothing slides in"},
+	"tip.slide_damage": {"zh": "船歪着开战时，每滑过 1 格，这一场伤害 +%d，最多 +%d", "en": "When a tilted ship slides your pack, +%d damage this fight per cell slid, up to +%d"},
 	"tip.clear_above": {"zh": "头顶一格空着才亮", "en": "Lit only while the cell above is empty"},     # MAP04-D 矿灯
 	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
 	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
@@ -3551,6 +3554,7 @@ const TEXT := {
 	"smithy.no_recipe": {"zh": "没有这张配方", "en": "No such recipe"},
 	"npc.more": {"zh": "……", "en": "…"},     # 282：纸条右下角「下一句」；台词空着时纸条上也只写它
 	"npc.given": {"zh": "「%s」进了仓库", "en": "\"%s\" is now in the warehouse"},
+	"smithy.forged_bag": {"zh": "打好了「%s」，进了包架", "en": "Forged \"%s\", now on the bag rack"},     # MAP07-E
 	"smithy.forged": {"zh": "打好了「%s」，进了仓库", "en": "Forged \"%s\", now in the warehouse"},
 	"smithy.cant": {"zh": "「%s」打不了：%s", "en": "Can't forge \"%s\": %s"},
 	"smithy.level_line": {"zh": "能打%s及以下的配方", "en": "Forges recipes up to %s"},

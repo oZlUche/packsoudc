@@ -1434,8 +1434,10 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 	var home := board
 	board = battle_board()
 	_board_is_slid = true
+	_home_board = home
 	var spec := _compile_on_board(preview, star_commit, away)
 	_board_is_slid = false
+	_home_board = null
 	board = home
 	return spec
 
@@ -1451,6 +1453,7 @@ func battle_board(low: int = NOW) -> GridInventory:
 
 const NOW := 9
 var _board_is_slid := false
+var _home_board: GridInventory = null
 
 
 func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> CombatantSpec:
@@ -1512,6 +1515,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var chill := ChillModule.of(self)
 	if chill != null:
 		chill.apply(input)     # MAP05-B：寒意每级开战带几层【寒冷】
+	if HullModule.of(self) != null and _home_board != null:
+		HullModule.compile_into(input, _home_board, board)     # MAP07-E：系缆棒
 	var roots := RootModule.of(self)
 	if roots != null:
 		roots.compile_into(input)     # MAP06-B：挨着武器的根须拖慢它

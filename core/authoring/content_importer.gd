@@ -960,8 +960,8 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 		elif def.group == SmithRecipeDef.SMELT:
 			if not out.tags.has(&"material"):
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
-		elif not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
-			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件：%s 不是" % def.output)
+		elif not out.is_bag and not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
+			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 包：%s 不是" % def.output)
 	if def.output_count < 1:     # MAP04-D
 		report.error("output_count", "一次至少出 1 件")
 	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
