@@ -333,6 +333,7 @@ func _offer_row(id: StringName) -> Control:
 	view.cell_px = OFFER_CELL
 	view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(view)
+	BoardFrame.wrap(view, "plain_dark").size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if watch.is_valid():
 		watch.call(view)
 	var key := _pick_key(Names.of(def), id)
