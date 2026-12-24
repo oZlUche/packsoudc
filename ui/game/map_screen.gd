@@ -615,6 +615,15 @@ func _explain_chill() -> void:
 			_guide.offset_top = notice_top()     # 让开顶端栏的日晷
 
 
+## MAP07-A：头一回进会歪的图，地图空下来时说一句，局外记住
+func _explain_hull() -> void:
+	var hull := HullModule.of(_run)
+	if hull != null and flow.meta != null and flow.meta.flag(&"guide_hull") == 0 and _coach == null and _map_available():
+		say_once(&"guide_hull", UiText.t("hull.first") % hull.rule.period)
+		if _guide != null:
+			_guide.offset_top = notice_top()
+
+
 func _on_chilled(level: int, was: int, vitality: int) -> void:
 	if vitality > 0:
 		_note("[color=#d9534f]　%s[/color]" % (UiText.t("chill.note_vitality") % vitality))
@@ -1212,6 +1221,7 @@ func _process(_delta: float) -> void:
 		_sync_field_rest()
 	_explain_chill()
 	_explain_roots()
+	_explain_hull()
 
 
 func _dismiss_sign() -> void:
@@ -1581,6 +1591,9 @@ func extract() -> bool:
 	if _countdown_closed(node):
 		say(UiText.t("notice.extract_closed"))
 		return false
+	if _run.hooks.extract_out_of_reach(node):
+		say(UiText.t("hull.ladder_out"))     # MAP07-A
+		return false
 	_open_confirm(node)
 	return true
 
@@ -1762,6 +1775,7 @@ func toggle_bag() -> void:
 			flow.open_remote_entrust()
 	if panel != null:
 		panel.enable_roots(pull_roots)     # MAP06-B
+		panel.enable_hull(BoardSlide.FLAT)     # MAP07-A
 		if _roots_new:
 			_roots_new = false
 			_mark_roots()
@@ -2965,7 +2979,7 @@ func _refresh_countdown() -> void:
 		_view.closing = {}
 		return
 	var node := _run.map.get_node(closing)
-	_view.closing = {"id": closing, "closed": cd.extract_closed(node), "left": cd.left() - PaidExtracts.closes_at(node), "at": PaidExtracts.closes_at(node)}
+	_view.closing = {"id": closing, "closed": cd.extract_closed(node), "left": cd.left() - PaidExtracts.closes_at(node), "at": PaidExtracts.closes_at(node), "away": _run.hooks.extract_out_of_reach(node)}
 
 
 ## 这个撤离点被倒计时关掉了没（没装倒计时模块 = 不会关）

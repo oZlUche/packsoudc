@@ -1350,6 +1350,20 @@ func _reset_cells() -> void:
 #endregion
 
 
+## MAP07-A：把一件普通物品平移 [param by]，朝向不变；落不下就不动。只给 [method layout_copy] 出来的副本用，不发 changed
+func shift(uid: int, by: Vector2i) -> bool:
+	var inst: ItemInstance = _items.get(uid, null)
+	if inst == null or acts_as_bag(inst.def) or not can_place_item(inst, inst.origin + by, inst.rotation):
+		return false
+	var cells := inst.cells()
+	for c in cells:
+		_occ[_idx(inst.origin + c)] = EMPTY_UID
+	inst.origin += by
+	for c in cells:
+		_occ[_idx(inst.origin + c)] = uid
+	return true
+
+
 ## 试摆只复制实例和格表，不分配新 UID，也不触发 placed 或 changed。
 func layout_copy() -> GridInventory:
 	var grid := GridInventory.new(size, id, requires_bag)

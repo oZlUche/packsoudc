@@ -100,7 +100,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var dest_node := run.map.get_node(to)
 			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
 			var step_start := total
-			var bill := travel.quote(intent, paid, places, seen)
+			var bill := travel.quote(intent, paid, places, seen, total)
 			paid = bill.paid
 			if bill.spared and intents.size() == 1:
 				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了

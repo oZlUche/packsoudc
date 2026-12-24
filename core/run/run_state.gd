@@ -988,6 +988,8 @@ func try_extract() -> bool:
 	var cd := CountdownModule.of(self)
 	if cd != null and cd.extract_closed(node):
 		return false     # 092：倒计时过半关掉的撤离点
+	if hooks.extract_out_of_reach(node):
+		return false     # MAP07-A：船往右歪，绳梯够不着
 	if not events.pay_extract_fee(node):
 		return false
 	_abandon_sessions()
@@ -1007,7 +1009,7 @@ func extract_after_boss() -> bool:
 ## ESCAPE-BAG-01：扔掉逃生袋直接离章 —— 人不在撤离点上，付 [param exit_id] 那个撤离点的原价，照撤离结算。付不起 / 已经关了返回 false
 func leave_by_bag(exit_id: int) -> bool:
 	var node := map.get_node(exit_id) if map != null and map.has_node(exit_id) else null
-	if phase != Phase.ON_MAP or not OneWayExits._usable_extract(self, node):
+	if phase != Phase.ON_MAP or not OneWayExits._usable_extract(self, node) or hooks.extract_out_of_reach(node):
 		return false
 	var fee := PaidExtracts.fee_of(node)
 	if fee > 0 and not wallet.spend(fee, &"extract"):
@@ -1269,6 +1271,8 @@ func install_modules() -> void:
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
 	if chapter != null and chapter.root_rule != null:
 		install_module(RootModule.make(Weather.root_rule(self, chapter.root_rule)))     # MAP06-B：写了根须规则的章节才有
+	if chapter != null and chapter.hull_rule != null:
+		install_module(HullModule.make(chapter.hull_rule))     # MAP07-A：写了船身规则的章节才有
 	if SpecialtyModule.wanted(self):
 		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if ShelfModule.wanted(self):
@@ -1362,21 +1366,45 @@ func compile_player(preview := false) -> CombatantSpec:
 
 ## RIDGE-BOSS-02：母鹫第一次会抓走哪一件的名字（没得抓 = 空）
 func snatch_aim() -> String:
-	var item := FeatherSnatch.target_of(board)
+	var item := FeatherSnatch.target_of(battle_board())
 	return Names.of_item(item) if item != null else ""
 
 
 ## 抓走它之后别的东西差多少（[method FeatherSnatch.plan]；编译都走只读那条，不动这一局）
 func snatch_plan() -> Dictionary:
-	return FeatherSnatch.plan(board, func(away: int) -> CombatantSpec: return _compile_player(true, false, away))
+	return FeatherSnatch.plan(battle_board(), func(away: int) -> CombatantSpec: return _compile_player(true, false, away))
 
 
 ## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
 func fought_content(content: Dictionary) -> Dictionary:
-	return TollKeeper.charge(MimicWeapon.learn(content, board, FaithTags.tag_of(active_faith_id())), wallet.balance)     # ELITE-02：收路钱的按现钱算护甲
+	return TollKeeper.charge(MimicWeapon.learn(content, battle_board(), FaithTags.tag_of(active_faith_id())), wallet.balance)     # ELITE-02：收路钱的按现钱算护甲
 
 
+## MAP07-A：编译期间按滑过以后的摆法读背包（[method battle_board]），编译完换回原来那块。没有船身的章节两块是同一块
 func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSpec:
+	var home := board
+	board = battle_board()
+	_board_is_slid = true
+	var spec := _compile_on_board(preview, star_commit, away)
+	_board_is_slid = false
+	board = home
+	return spec
+
+
+## MAP07-A：这一刻开战时用的摆法 —— 船歪着时东西滑到低的一边（[BoardSlide]），战前敌情、战前准备和开战都问它。
+## [param low] 不给 = 现在的船身；给了 = 看那一种（−1 左倾、0 放平、1 右倾）。船不会歪的章节就是背包本身。只读
+func battle_board(low: int = NOW) -> GridInventory:
+	var hull := HullModule.of(self)
+	if hull == null or _board_is_slid:
+		return board
+	return BoardSlide.board_of(board, hull.low() if low == NOW else low, hull.rule.slide_limit)
+
+
+const NOW := 9
+var _board_is_slid := false
+
+
+func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> CombatantSpec:
 	var active := active_buff_defs()
 	var sets_on := item_on(Mod08ItemKeys.SETS)     # MOD-10：套装关 = 不给套装修饰与规则（套装统计照旧）
 	# 三元式里的 [] as Array[T] 只给空表定型，整个式子仍是无类型 Array：关套装 / 无 tracker 时赋值报错（QA-Entrust-Coverage#qa-2050）
@@ -2455,7 +2483,7 @@ func _wire_events() -> void:
 	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
-	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(board, me))     # MAP06-D：合抱老树
+	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
 	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))

@@ -30,6 +30,7 @@ const NAMES := {
 	&"relocate": "RunState：把人挪到别处（清地上、给猎手一个回合）",
 	&"safe_open": "SafeModule：保险箱还能开吗",
 	&"entrust_open": "SafeModule：站在这个撤离点上能不能托付（287：免费、出口没关、托付没关）",
+	&"extract_out_of_reach": "HullModule：船歪着，这处绳梯现在够不着（MAP07-A）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
@@ -315,6 +316,10 @@ func entrust_open(node: MapNode) -> bool:
 ## 反馈 11-21：[param node] 这个撤离点关了没。没装倒计时模块 = 不会关
 func exit_cut() -> int:
 	return int(_at(&"exit_cut").call()) if has(&"exit_cut") else 0
+
+
+func extract_out_of_reach(node: MapNode) -> bool:
+	return bool(_at(&"extract_out_of_reach").call(node)) if has(&"extract_out_of_reach") else false
 
 
 func extract_closed(node: MapNode) -> bool:

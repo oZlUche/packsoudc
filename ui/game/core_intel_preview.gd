@@ -15,7 +15,7 @@ static func describe(run: RunState, node: MapNode) -> String:
 	if spec.snatcher:
 		spec.snatch_aim = run.snatch_aim()     # RIDGE-BOSS-02：按此刻的背包现算
 	if spec.snares:     # MAP06-D：同上
-		var snared := BranchSnare.target_of(run.board, run.compile_player(true))
+		var snared := BranchSnare.target_of(run.battle_board(), run.compile_player(true))
 		spec.snare_aim = Names.of_item(run.board.get_item(snared)) if snared > 0 else ""
 	var lines: Array[String] = []
 	const Signs := preload("res://ui/game/core_signs.gd")
