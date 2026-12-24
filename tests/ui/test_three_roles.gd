@@ -88,8 +88,8 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	elif id == &"astrologer":
 		var actor := CombatantRuntime.from_spec(r.compile_player(), 0)
 		actor.resources.change(BattleStats.RES_HP, -20 * StatMath.ONE, &"fixture")
-		t.eq(actor.heal(null, StatMath.ONE), 4 * StatMath.ONE, "细流")
-		t.eq(actor.heal(null, StatMath.ONE), StatMath.ONE, "每战一次")
+		t.eq(actor.heal(null, StatMath.ONE), 5 * StatMath.ONE, "细流：多回 4（STAR-TUNE-01）")
+		t.eq(actor.heal(null, StatMath.ONE), StatMath.ONE, "一秒里只多回一次")
 		var ids := AstrologerChart.targets(r)
 		t.check(not ids.is_empty(), "改星目标")
 		if not ids.is_empty():
