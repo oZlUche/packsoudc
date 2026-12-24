@@ -1881,6 +1881,8 @@ func _step_mult(intent: MoveIntent) -> int:
 	var base := travel.action_cost_mult if travel != null else 1
 	if encumbrance == null or travel == null or not travel.walks_back(intent):
 		return base
+	if HaulRelief.return_half(board, haul_frame()["cuts"]) <= 0:
+		return base
 	return encumbrance.travel_mult_of(encumbrance.level_of(step_weight(intent), carry_capacity()))
 
 

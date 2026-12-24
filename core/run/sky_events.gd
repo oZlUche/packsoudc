@@ -130,7 +130,7 @@ static func turn(run: RunState, what: StringName, ctx: EventContext) -> void:
 static func spare(run: RunState, ids: Array[StringName]) -> ItemInstance:
 	var best: ItemInstance = null
 	for from: ItemContainer in [run.board, run.storage]:
-		for inst: ItemInstance in from.items():
+		for inst: ItemInstance in (from.items() if from != null else []):
 			if ids.has(inst.def.id) and EventContext.takeable(inst) and (best == null or ItemValue.of(inst.def) < ItemValue.of(best.def)):
 				best = inst
 	return best

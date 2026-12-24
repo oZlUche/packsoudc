@@ -38,6 +38,8 @@ static func run_content(t: TestCase) -> void:
 	made[Regulars.BLADE] = true     # NPC-01：布伦努斯借的，带回来还他
 	for id in ItemChange.TABLE:     # TRANSFORM-01：带在身上变来的
 		made[ItemChange.TABLE[id]["to"]] = true
+	for id: StringName in Cursed.IDS:     # CURSE-01：正式开局另掷，不走随机池
+		made[id] = true
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:
