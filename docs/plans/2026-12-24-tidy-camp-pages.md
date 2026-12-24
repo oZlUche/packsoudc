@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [CAMP-TIDY-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#camp-tidy-01) | 后勤十页收成三处 | claude-1 | `collab/camp-tidy-01-r1` | 已指定，待开工 |
-> | [DEPART-TIDY-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#depart-tidy-01) | 出发页的选项收成一栏 | fix-05 | `collab/depart-tidy-01-r1` | 已指定，待开工 |
+> | [DEPART-TIDY-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#depart-tidy-01) | 出发页的选项收成一栏 | fix-05 | `collab/depart-tidy-01-r1` | 已接手，在做 |
 >
 > 全稿都已接手。
 
