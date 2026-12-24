@@ -193,6 +193,7 @@ func _build_road() -> void:
 		prize.add_child(CoinLabel.make(int(row["gold"]), 20, LedgerView.INK_LABEL))
 		col.add_child(prize)
 	_continue = _continue_button(proceed)
+	KeyWalk.home(_continue)
 	page.add_child(_corner(_continue))
 	_side = SettleRow.new()
 	page.add_child(_place(_side, ROAD_KEYS_AT, Vector2(INSIGHT_W, 0)))
@@ -309,6 +310,7 @@ func _build_summary() -> void:
 		_add_safe(page)
 	_add_insight(page)
 	_continue = _continue_button(to_step.bind(2) if _has_store_step() else proceed)
+	KeyWalk.home(_continue)
 	page.add_child(_corner(_continue))
 	_continue.disabled = not _ledger.is_revealed()
 	_ledger.revealed.connect(func():
@@ -930,6 +932,11 @@ func _add_safe(page: Control) -> void:
 ## 「继续」（[method proceed]）：224 起放进仓库面板按钮行的右端（作者 16:32：序章之间那句「下面直接进…」也删了）
 func _add_proceed(outer: VBoxContainer) -> void:
 	_continue = _continue_button(proceed, STORE_CONTINUE_ART)     # 228：琥珀木牌
+	KeyWalk.home(_continue)
+	if _wh != null:
+		_wh.store_key().pressed.connect(func() -> void:
+			if _wh.store_key().disabled:
+				KeyWalk.turn_to(_continue))     # 都收好了：下一下是继续
 	var row: HBoxContainer = _wh.button_row() if _wh != null else null
 	if row == null:
 		outer.add_child(_continue)

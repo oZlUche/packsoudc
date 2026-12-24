@@ -28,10 +28,15 @@ const MAP_FIT := &"map_fit"
 const MAP_PEN := &"map_pen"
 ## STACK-01：拖着时选「叠放」，默认 R
 const STACK := &"stack"
+## KEYS-01：看详细（等于右键），默认 I，手柄 View
+const DETAIL := &"detail"
 ## 玩家能改的动作
-const ACTIONS: Array[StringName] = [CONFIRM, CANCEL, TOGGLE_FULLSCREEN, ROTATE_CCW, ROTATE_CW, HIDE_TIP, WHOLE_BAG, BOX_SELECT, MAP_FIT, MAP_PEN, STACK]
+const ACTIONS: Array[StringName] = [CONFIRM, CANCEL, TOGGLE_FULLSCREEN, ROTATE_CCW, ROTATE_CW, HIDE_TIP, WHOLE_BAG, BOX_SELECT, MAP_FIT, MAP_PEN, STACK, DETAIL]
 ## 284 §3.5：代码里登记默认键的动作（动作 → 键码）
-const CODE_DEFAULTS := {ROTATE_CCW: [KEY_Q], ROTATE_CW: [KEY_E], HIDE_TIP: [KEY_ALT], WHOLE_BAG: [KEY_CTRL, KEY_META], BOX_SELECT: [KEY_SHIFT], MAP_FIT: [KEY_F], MAP_PEN: [KEY_D], STACK: [KEY_R]}
+const CODE_DEFAULTS := {ROTATE_CCW: [KEY_Q], ROTATE_CW: [KEY_E], HIDE_TIP: [KEY_ALT], WHOLE_BAG: [KEY_CTRL, KEY_META], BOX_SELECT: [KEY_SHIFT], MAP_FIT: [KEY_F], MAP_PEN: [KEY_D], STACK: [KEY_R], DETAIL: [KEY_I]}
+
+## KEYS-01：最近用的是手柄（屏上的键标照它写）
+static var pad := false
 
 
 ## 284 §3.5：[constant CODE_DEFAULTS] 里的动作没登记就按默认键登记（可以反复叫）
@@ -119,3 +124,12 @@ static func apply(settings: GameSettings) -> void:
 		for e in events:
 			InputMap.action_add_event(name, e)
 
+
+## 换了设备：屏上的键标跟着换
+static func use_pad(v: bool) -> void:
+	if pad == v:
+		return
+	pad = v
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		KeyNames.relabel(tree.root)

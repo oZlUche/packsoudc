@@ -485,6 +485,7 @@ func _gear_slip(id: StringName) -> Control:
 	var why := FieldGear.why_not_buy(flow.meta, id)
 	if why != FieldGear.WHY_MAX:
 		var buy := UiTheme.make_stone_button(UiText.t("gear.price") % FieldGear.price(id), func(): gear_act(&"buy", id), true, Vector2(74, 34), 16)
+		KeyWalk.risky(buy)
 		buy.name = "Buy_" + String(id)
 		buy.disabled = why != ""
 		buy.tooltip_text = UiText.t("nursery.why_" + why) if why != "" else ""

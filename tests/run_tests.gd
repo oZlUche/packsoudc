@@ -103,6 +103,7 @@ func _invoke(suite: Script, method: String, frame: bool) -> void:
 ## 跑一个方法，返回结算要用的起点（断言数、跳过数、未覆盖数、起始时刻）
 func _start(suite: Script, method: String, frame: bool) -> Dictionary:
 	ItemFavorites.attach(null)
+	KeyWalk.uninstall()
 	var label := "%s::%s" % [suite.resource_path, method]
 	_case.begin(label)
 	var at := {"suite": suite, "method": method, "label": label, "before": _case.checks, "skipped": _case.skips.size(),

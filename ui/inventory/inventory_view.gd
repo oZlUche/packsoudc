@@ -1751,3 +1751,13 @@ func _cell_lit(self_uid: int, cell: Vector2i, filter: Array[StringName], filter_
 ## 道具上压的那行小字：不参战写「不参战」；作者 10-26：休眠的只压灰，不写字
 static func status_note(_dormant: bool, benched: bool) -> String:
 	return UiText.t("inv.benched") if benched else ""
+
+
+## KEYS-01：没配按格走光标的棋盘，键盘、手柄走得到的 = 每一格
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if inventory != null:
+		for y in inventory.size.y:
+			for x in inventory.size.x:
+				out.append(Rect2(cell_origin_px(Vector2i(x, y)), Vector2.ONE * cell_px))
+	return out

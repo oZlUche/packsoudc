@@ -8,6 +8,7 @@ const LANE := 62.0
 const GAP := 8.0
 const FOOT := 26.0
 const LEFT := 44.0
+const KEY_STEPS := 24
 const RIGHT := 76.0
 const INK: Array[Color] = [Color("3f7fc4"), Color("c2452f")]
 const BACK := Color(0.10, 0.08, 0.06, 0.82)
@@ -47,6 +48,15 @@ func time_at(x: float) -> int:
 
 func x_of(t: int) -> float:
 	return LEFT + _width() * (float(t) / float(recap.duration) if recap.duration > 0 else 0.0)
+
+
+## KEYS-01：时间轴切成一段一段走，确认 = 停在那一刻
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var step := _width() / KEY_STEPS
+	for i in KEY_STEPS:
+		out.append(Rect2(LEFT + step * i, 0.0, step, size.y))
+	return out
 
 
 func _gui_input(event: InputEvent) -> void:

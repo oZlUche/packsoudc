@@ -110,12 +110,14 @@ func _init(p_level: LevelModule) -> void:
 	add_child(_keys)
 	_reroll = _key(reroll)
 	_reroll.name = "Reroll"
+	KeyWalk.risky(_reroll)
 	_keys.add_child(_reroll)
 	_remove = _key(toggle_remove)
 	_remove.name = "Remove"
 	_keys.add_child(_remove)
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
+	KeyWalk.risky(_skip)
 	_keys.add_child(_skip)
 	_folder = _key(toggle_folder)
 	_folder.name = "Folder"
@@ -272,6 +274,7 @@ func rebuild() -> void:
 		var tab := _key(_select_page.bind(i))
 		tab.text = labels[i]
 		tab.disabled = _page == i
+		KeyWalk.aside(tab)
 		_pages.add_child(tab)
 	if not pages.is_empty():
 		for i in pages[_page]:
@@ -441,6 +444,14 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 	return btn
 
 
+## KEYS-01：翻页键 = 换一页牌
+func key_page(by: int) -> bool:
+	if not _pages.visible or _page + by < 0 or _page + by >= _pages.get_child_count():
+		return false
+	_select_page(_page + by)
+	return true
+
+
 func _open_advance() -> void:
 	if _advance_dirs.size() < 2:
 		return
@@ -458,6 +469,7 @@ func _close_advance() -> void:
 func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var btn := Button.new()
 	btn.name = "Card%d" % i
+	KeyWalk.home(btn, 1)
 	btn.custom_minimum_size = Vector2(CARD_W, CARD_H)
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE

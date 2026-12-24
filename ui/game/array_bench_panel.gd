@@ -209,6 +209,7 @@ func _rebuild() -> void:
 		_hosts[i].add_child(v)
 		BoardFrame.wrap(v, "", true)
 		drag.register_view(v)
+		KeyWalk.home(v, 1)
 		v.item_double_clicked.connect(quick_move)
 		if not board.changed.is_connected(_on_changed):     # JOINT-05：借还试样时棋盘还是那一块
 			board.changed.connect(_on_changed)

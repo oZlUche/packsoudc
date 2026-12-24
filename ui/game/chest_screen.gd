@@ -113,6 +113,7 @@ func open(payload: Dictionary) -> void:
 	view.screen = self
 	view.custom_minimum_size = _closed_tex.get_size() * ART_SCALE if _closed_tex != null else PLACEHOLDER_SIZE
 	center.add_child(view)
+	KeyWalk.home(view)
 
 	if temper == ChestTemper.SCALE:
 		_center.visible = false

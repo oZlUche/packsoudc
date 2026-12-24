@@ -110,6 +110,7 @@ func open(payload: Dictionary) -> void:
 	_stage.add_child(_loot_box)
 	# 090：长说明在悬浮提示里，按钮上只写动作（棋盘美术：字画在火漆签上）
 	_take_btn = IconButton.make_art(BRONZE_DIR, "take_all", UiText.t("loot.take_all"), UiText.t("loot.take_all_tip"), take_all)
+	KeyWalk.home(_take_btn)
 	var take_label: Dictionary = ((BoardFrame.layout().get("loot_screen", {}) as Dictionary).get("take_all", {}) as Dictionary).get("label", {})
 	_take_btn.art_label = UiText.t("loot.take_all")     # 铜面板那张图上不带字（英文界面也就不用另出图）
 	_take_btn.art_label_center = _v2(take_label.get("center_in_image", [185, 51]))
@@ -399,6 +400,8 @@ func take_all() -> void:
 		if not ground.has_item(uid):
 			ground.landing_from.erase(uid)
 	_refresh()
+	if _container.item_count() == 0:
+		KeyWalk.turn_to(_close_btn if _close_btn != null else _minimize_btn)
 
 
 ## §9.1：上一次「全部拾取」的结果 `{"board": 进了背包几件, "storage": 放不下落在地上几件}`（测试读）

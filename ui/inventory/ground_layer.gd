@@ -1570,3 +1570,13 @@ func _draw() -> void:
 			InventoryView.draw_fuse_mark(self, Rect2(at, Vector2(inst.def.shape.size_rotated(rot)) * InventoryView.CELL), InventoryView.CELL, inst.uid == fuse_hot)     # 314
 		if landing or tilt != 0.0:
 			draw_set_transform(Vector2.ZERO)
+
+
+## KEYS-01：键盘、手柄走得到的 = 地上每一件
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if stash != null:
+		for one in stash.items():
+			if (one as ItemInstance).def != null:
+				out.append(item_rect((one as ItemInstance).uid))
+	return out

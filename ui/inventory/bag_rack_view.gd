@@ -92,6 +92,14 @@ func slot_rect(i: int) -> Rect2:
 
 
 ## 按下的那一格是哪种包：那种（TECH-FOLD-01：同一个折法）的第一只的 uid；空格 / 格外 -1（悬浮窗也问它）
+## KEYS-01：架上的每只包一处
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in rack.slots().size() if rack != null else 0:
+		out.append(slot_rect(i))
+	return out
+
+
 func uid_at_local(p: Vector2) -> int:
 	if rack == null:
 		return -1

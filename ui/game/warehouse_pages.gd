@@ -146,6 +146,16 @@ func fit(width: float, height: float) -> float:
 	return view.cell_px
 
 
+## KEYS-01：按键翻页，锁着的跳过
+func key_page(by: int) -> bool:
+	var i := _current + by
+	while i >= 0 and i < warehouse.page_count():
+		if show_page(i):
+			return true
+		i += by
+	return false
+
+
 ## 切到第 [param i] 页。没解锁 / 越界返回 false
 func show_page(i: int) -> bool:
 	if i < 0 or is_locked(i):

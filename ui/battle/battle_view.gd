@@ -1238,6 +1238,7 @@ func _build() -> void:
 	_speed_btn = IconButton.make_art(ART_DIR, "", "", "", cycle_speed)
 	bar.add_child(_speed_btn)
 	_skip_btn = IconButton.make_art(ART_DIR, "skip", UiText.t("battle.skip"), UiText.t("battle.skip_tip"), skip_to_end)
+	KeyWalk.home(_skip_btn, 1)
 	bar.add_child(_skip_btn)
 	_log_btn = IconButton.make_art(ART_DIR, _log_art(), UiText.t("battle.log"), UiText.t("battle.log_tip"), toggle_log)     # 272：卷轴定稿（作者 11-04 选 A），开着是摊开的手卷、收起是扎好的一卷
 	bar.add_child(_log_btn)

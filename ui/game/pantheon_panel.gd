@@ -300,6 +300,7 @@ func _unlock_bar() -> Control:
 		tb.name = "EarthTrial"
 		row.add_child(tb)
 	var b := UiTheme.make_stone_button(UiText.t("pantheon.unlock"), confirm, true, Vector2(200, 64), 22)
+	KeyWalk.risky(b)
 	b.name = "Unlock"
 	b.disabled = selected == &"" or not flow.can_visit(selected)
 	b.tooltip_text = "" if not b.disabled or selected != &"" else (UiText.t("pantheon.pick_temple") if n > 0 else UiText.t("pantheon.no_chance"))

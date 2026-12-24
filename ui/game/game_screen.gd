@@ -263,6 +263,7 @@ func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Call
 	win.demo_flow = flow     # P04：「试试留空」重看要记账号
 	_bag.add_child(win)
 	_bag_panel = win.setup_bag(run, font, toggle_bag, drag, hint_sink)
+	KeyWalk.home(win.panel.board_view, 1)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程
 	if not CoachOverlay.due(flow, BagWindow.coach_id(flow)):
 		FirstMetNote.offer(_bag, flow, FirstMetNote.board_things(flow, run.board, win.panel.board_view, false))     # HINT-01
@@ -313,6 +314,7 @@ func _mount_bag(row: Control, other: ContainerView, quick_target: ItemContainer 
 			BoardFrame.brown(inv.board_view)     # 作者 10-27：局内玩家棋盘统一棕底
 		inv.hold_nine()     # 255 补充一：面板按九格定宽（搜刮屏自己摆框、自己留位）
 	inv.quick_target = quick_target
+	KeyWalk.home(inv.board_view, 1)
 	row.add_child(inv)
 	_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_drag)
@@ -589,7 +591,7 @@ func open_home_tidy(wh: Control) -> Control:
 	_home_sheet.z_index = 10
 	var body = preload("res://ui/game/home_tidy_sheet.gd").new()
 	var panel := _modal_panel(UiText.t("home.title"), 24)
-	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_home_tidy))
+	panel.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_home_tidy)))
 	_home_sheet.get_child(0).add_child(panel)
 	panel.content.add_child(body)
 	body.setup(flow)
@@ -692,7 +694,7 @@ func skip_tutorial_page(on_yes: Callable, on_no: Callable, in_run: bool = false)
 	var keys := _hbox(24)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(keys)
-	keys.add_child(ScrollKey.primary(UiText.t("skip_tut.yes"), on_yes))
+	keys.add_child(KeyWalk.risky(ScrollKey.primary(UiText.t("skip_tut.yes"), on_yes)))
 	keys.add_child(ScrollKey.make(UiText.t("skip_tut.no"), on_no))
 	return page
 

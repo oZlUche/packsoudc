@@ -214,6 +214,7 @@ func _build() -> void:
 	auto_btn.tooltip_text = UiText.t("alchemy.auto_tip")
 	row.add_child(auto_btn)
 	go_btn = UiTheme.make_stone_button(UiText.t("alchemy.go"), press_go, true, Vector2(140, 52), 20)
+	KeyWalk.risky(go_btn)
 	go_btn.name = "AlchemyGo"
 	RightCancel.bind(go_btn, disarm)     # 409 第 2 条：等第二下时右键 = 立刻回弹
 	row.add_child(go_btn)

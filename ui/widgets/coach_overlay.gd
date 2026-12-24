@@ -142,6 +142,7 @@ func _init() -> void:
 	keys.add_child(_back)
 	_ok = UiTheme.flat_key(UiText.t("coach.ok"), KEY_FILL, KEY_FILL, KEY_HOVER, KEY_INK, KEY_SIZE, 15)
 	_ok.pressed.connect(acknowledge)
+	KeyWalk.home(_ok)
 	keys.add_child(_ok)
 	_paper.mouse_filter = Control.MOUSE_FILTER_PASS     # 纸上的键要点得着（阴影照样吞别处的点）
 	resized.connect(_layout)

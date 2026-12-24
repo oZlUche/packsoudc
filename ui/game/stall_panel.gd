@@ -67,6 +67,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, font: Font) -> void:
 	grid().changed.connect(_on_changed)
 	if drag != null:
 		drag.register_view(view)
+		KeyWalk.home(view, 1)
 		var prev := drag.drop_filter
 		drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
 			if target == grid():

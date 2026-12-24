@@ -263,6 +263,14 @@ class LineView extends Control:
 			_shown[p["at"]] = p["loads"]
 		queue_redraw()
 
+	## KEYS-01：按格走；看详细（右键）= 收回来
+	func key_spots() -> Array[Rect2]:
+		var out: Array[Rect2] = []
+		for y in LineBoard.SIZE.y:
+			for x in LineBoard.SIZE.x:
+				out.append(Rect2(Vector2(x, y) * PX, Vector2.ONE * PX))
+		return out
+
 	func _gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb != null and mb.pressed and LineBoard.inside(cell_at(mb.position)):

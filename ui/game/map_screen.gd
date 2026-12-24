@@ -3164,7 +3164,7 @@ func open_oneway_warn(to_id: int) -> void:
 	col.add_child(body)
 	var buttons := _hbox(8)
 	buttons.add_child(_button(UiText.t("map.oneway_go"), func(): oneway_go(to_id), 14))
-	buttons.add_child(_button(UiText.t("map.oneway_stay"), cancel_extract, 14, UiPalette.Tier.MINOR))
+	buttons.add_child(KeyWalk.home(_button(UiText.t("map.oneway_stay"), cancel_extract, 14, UiPalette.Tier.MINOR)))
 	col.add_child(buttons)
 
 
@@ -3303,7 +3303,7 @@ func open_ground_warn(to_id: int) -> void:
 	col.add_child(never)
 	var buttons := _hbox(8)
 	buttons.add_child(_button(UiText.t("map.ground_go"), func(): ground_go(to_id, never.button_pressed), 14))
-	buttons.add_child(_button(UiText.t("map.ground_stay"), cancel_extract, 14, UiPalette.Tier.MINOR))
+	buttons.add_child(KeyWalk.home(_button(UiText.t("map.ground_stay"), cancel_extract, 14, UiPalette.Tier.MINOR)))
 	col.add_child(buttons)
 
 

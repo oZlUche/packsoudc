@@ -138,6 +138,14 @@ func flashed() -> String:
 	return _last_flash
 
 
+## KEYS-01：每只圆槽一处（鼠标双击 = 用，键盘 Shift + 确认、手柄 X）
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in slot_count():
+		out.append(Rect2(slot_center(i), Vector2.ZERO).grow(SLOT * 0.5))
+	return out
+
+
 func _gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed or not mb.double_click:

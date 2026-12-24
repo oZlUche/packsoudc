@@ -31,6 +31,9 @@ signal hop_done
 ## 作者 11-30：棋子站定了（跳完、落地那一下也弹完；没有落地动画就跟着 [signal hop_done]）
 signal settled
 
+## KEYS-01：按键走到一个点上时框多大（半边，像素）
+const KEY_HALF := 26.0
+
 const NODE_RADIUS := 21.0     # 155：13 → 16，图标放大（作者：图案再大一点），外圈与命中都跟着它；作者 2026-11-22：地图整体放大，16 → 21
 const SLOT_RADIUS := 5.0
 const EDGE_PICK := 6.0
@@ -840,6 +843,24 @@ func point_at(id: int) -> void:
 		focus(id)
 	node_hovered.emit(id)
 	queue_redraw()
+
+
+## KEYS-01：键盘、手柄走得到的 = 每个点
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var pos := positions()
+	for id: int in pos:
+		out.append(Rect2(to_screen(pos[id]), Vector2.ZERO).grow(KEY_HALF))
+	return out
+
+
+func key_show(i: int) -> void:
+	focus(positions().keys()[i])
+
+
+## 一打开停在自己脚下
+func key_home() -> int:
+	return maxi(0, positions().keys().find(current_id))
 
 
 ## [param from] 往 [param dir] 那边最近的点；那边没有就是它自己
