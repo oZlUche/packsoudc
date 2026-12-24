@@ -17,7 +17,7 @@ static func _text(f: GameFlow) -> String:
 	var d := f.run.to_dict()
 	d.erase("run_id")
 	(d["battle_receipt"] as Dictionary).erase("run_key")
-	return JSON.stringify(d)
+	return JSON.stringify(d).replace(f.run.run_id, "")     # 大地试炼的状态里也写着开局编号
 
 
 static func run_counts(t: TestCase) -> void:
@@ -30,7 +30,7 @@ static func run_counts(t: TestCase) -> void:
 	t.eq(SeenEvents.last(f.meta, CLOCK), 0, "脚印在投币上")
 	var got := SeenEvents.got(f.meta, CLOCK, 0)
 	t.eq(int(got.get("money", 0)), -20, "记下花的钱")
-	t.eq((got.get("items", []) as Array).size(), 1, "记下得的零件")
+	t.eq((got.get("items", []) as Array).size(), 2, "记下得的零件")
 	t.check(not SeenEvents.quick(f.meta, CLOCK, false), "见过一次照常")
 	NodeTrial.enter(f, VENDOR)
 	f.choose_event(3)

@@ -11,7 +11,7 @@ extends HudWidget
 
 const ICON := 28.0
 ## SMALL-READ-01：字号（按设置放大）；一列最高这么高，再多就两列，还放不下只留图标
-const FONT_SIZE := 20
+const FONT_SIZE := UiTheme.HUD_LEGEND_SIZE
 const COLUMN_H := 440.0
 const ICON_COLUMNS := 4
 const ROW_GAP := 4.0
@@ -51,9 +51,8 @@ func _init() -> void:
 	add_child(body)
 	_title = Label.new()
 	_title.name = "Title"
-	_title.theme_type_variation = UiTheme.LABEL_HUD
+	_title.theme_type_variation = UiTheme.LABEL_HUD_LEGEND
 	_title.text = UiText.t("hud.legend")
-	_title.add_theme_font_size_override("font_size", UiTheme.sz(FONT_SIZE))
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_title)
@@ -299,9 +298,8 @@ func _add_row(type: StringName, p_text: String, art_name: String, with_mark: boo
 		mark.art_name = art_name
 		row.add_child(mark)
 	var name_ := Label.new()
-	name_.theme_type_variation = UiTheme.LABEL_HUD
+	name_.theme_type_variation = UiTheme.LABEL_HUD_LEGEND
 	name_.text = p_text
-	name_.add_theme_font_size_override("font_size", UiTheme.sz(FONT_SIZE))
 	name_.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(name_)
 	_list.append(row)

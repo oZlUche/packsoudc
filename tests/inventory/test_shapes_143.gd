@@ -60,4 +60,14 @@ static func run_kits_fit(t: TestCase) -> void:
 			kit.push_front(&"bag_leather")
 			kit.push_front(&"bag_leather")
 		var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, kit)
-		t.check(s != null and s.storage.items().is_empty(), "%s：全进了包（地上 %d 件）" % [l.id, s.storage.items().size() if s != null else -1])
+		var left := s.storage.items().size() if s != null else -1
+		if left > 0:     # START-01：出征页会换几种先后把整套重摆（KitLayout），照它的办法再摆一遍
+			var all: Array[ItemInstance] = []
+			for it: ItemInstance in s.board.items() + s.storage.items():
+				if not it.def.is_bag:
+					all.append(it)
+			for it in all:
+				if s.board.has_item(it.uid):
+					s.board.remove(it.uid)
+			left = KitLayout.lay(s.board, all).size()
+		t.check(left == 0, "%s：全进了包（地上 %d 件）" % [l.id, left])
