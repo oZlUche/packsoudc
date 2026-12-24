@@ -262,6 +262,10 @@ func rebuild() -> void:
 		if specific.size() > 4:
 			label += " %d" % (1 + floori(start / 4.0))
 		labels.append(label)
+	var own_cards: Array[String] = P07FaithlessRun.shown(level.run_state()) if own else ([] as Array[String])
+	for start in range(0, own_cards.size(), 4):     # 无信者的专属牌：和别的角色一样四张一页，一行摆不下
+		pages.append(own_cards.slice(start, start + 4))
+		labels.append(UiText.pick({"zh":"角色专属", "en":"Character"}) + (" %d" % (1 + floori(start / 4.0)) if own_cards.size() > 4 else ""))
 	_page = clampi(_page, 0, maxi(0, pages.size() - 1))
 	_pages.visible = pages.size() > 1
 	for i in pages.size():
@@ -271,7 +275,9 @@ func rebuild() -> void:
 		_pages.add_child(tab)
 	if not pages.is_empty():
 		for i in pages[_page]:
-			if i == _advance_entry:
+			if i is String:
+				_cards.add_child(P07FaithlessRunCards.make(i, choose_own.bind(i)))
+			elif i == _advance_entry:
 				_cards.add_child(_advance_card(i, ids))
 			else:
 				_cards.add_child(_card(i, ids[i]))
@@ -283,8 +289,6 @@ func rebuild() -> void:
 		button.text = "机关匣进化\n%s\n待选 %d" % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
 		button.pressed.connect(_evolve_menu)
 		_cards.add_child(button)
-	if own:
-		P07FaithlessRunCards.add_to(self, _cards)
 	if role_box != null:
 		role_box.refresh()
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
@@ -649,7 +653,7 @@ func hover_tick(delta: float, mouse: Vector2) -> void:
 static func ribbon_text(p_level: LevelModule, cid: StringName) -> String:
 	var r := p_level.rules()
 	if r.card(cid).has("character"):
-		return UiText.pick({"zh":"专属质变" if r.is_qual(cid) else "角色专属", "en":"Mutation" if r.is_qual(cid) else "Character"})
+		return UiText.pick({"zh":"专属质变" if r.is_qual(cid) else "角色专属", "en":"Transformation" if r.is_qual(cid) else "Character"})
 	if r.is_qual(cid):
 		return UiText.t("level.kind_qual")
 	var g := r.god_of(cid)

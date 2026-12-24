@@ -108,6 +108,7 @@ static func _seen(t: TestCase, c: TestSupport.Content) -> void:
 		if rs.map.get_node(id).type in [&"core", &"extract"]:
 			t.check(not Weather.hidden(rs, id), "首领、撤离点看得见")
 	rs.night["dim"] = 2
+	rs.night.merge({"snuffs": 2, "out": 1, "black": true, "rush": true, "more": 1}, true)
 	rs.night["lifts"] = 3
 	rs.night["rest"] = {"4": 2}
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(rs.to_dict())), c.chapter, c.items, c.enemies, c.sets)
@@ -214,7 +215,7 @@ static func _epics(board: GridInventory) -> int:
 
 
 static func _lifts(t: TestCase, c: TestSupport.Content) -> void:
-	t.begin("NIGHT-01 · 搜索点头一件正好高一档，每图最多 4 次；同一个点只一次")
+	t.begin("NIGHT-01 · 搜索点头一件正好高一档，每图最多 6 次；同一个点只一次")
 	var rs := _start(c)
 	rs.pick_spawn(rs.map.entry_ids[0])
 	var spots: Array[MapNode] = []
@@ -233,7 +234,7 @@ static func _lifts(t: TestCase, c: TestSupport.Content) -> void:
 		Night.lift(rs, s, again)
 		t.eq(again[0], pool[0], "同一个点只一次")
 	t.check(spots.size() > Night.LIFTS, "点够多（%d）" % spots.size())
-	t.eq([ups, rs.night["lifts"]], [Night.LIFTS, Night.LIFTS], "一共四次")
+	t.eq([ups, rs.night["lifts"]], [Night.LIFTS, Night.LIFTS], "一共这么多次")
 	var before := _start(c, 7, &"", false)
 	before.pick_spawn(before.map.entry_ids[0])
 	rs.night["lifts"] = 0

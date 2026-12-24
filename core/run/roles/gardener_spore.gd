@@ -152,14 +152,24 @@ static func _rule(when: Trigger, beat: Cadence, shot: SporeShot) -> AbilityRule:
 	return r
 
 
+## 悬浮窗里来自哪一件的那段包成链接，停上去棋盘上亮出它
+static func _spore_link(uid: int, item_name: String) -> String:
+	return "[url=spore:%d]%s[/url]" % [uid, item_name]
+
+
 ## 悬浮窗：面积、伤害、间隔一行，攻击方式一行，附加效果每条写明是谁给的
 static func lines(run: RunState, bag: ItemInstance) -> PackedStringArray:
 	var row := read(run, bag)
 	var out := PackedStringArray([UiText.t("spore.power") % [row["cells"], TextTemplate.num(row["damage"]), TextTemplate.num(row["period"])]])
 	var how := UiText.t("spore.mode_" + String(row["mode"]))
 	var crops: Array = row["crops"]
-	out.append(how if crops.is_empty() else UiText.t("spore.from") % [how, Names.of_item(run.board.get_item(crops[0]))])
+	if crops.is_empty():
+		out.append(how)
+	else:
+		var crop_uid := int(crops[0])
+		out.append(UiText.t("spore.from") % [how, _spore_link(crop_uid, Names.of_item(run.board.get_item(crop_uid)))])
 	for e: Dictionary in row["extras"]:
 		var what := UiText.t("spore." + String(e["key"]))
-		out.append(UiText.t("spore.from") % [what if String(e["key"]) == "seed" else what % int(e["value"]), Names.of_item(run.board.get_item(int(e["uid"])))])
+		var uid := int(e["uid"])
+		out.append(UiText.t("spore.from") % [what if String(e["key"]) == "seed" else what % int(e["value"]), _spore_link(uid, Names.of_item(run.board.get_item(uid)))])
 	return out

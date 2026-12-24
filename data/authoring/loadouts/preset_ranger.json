@@ -11,9 +11,9 @@
   "items": [
     "shortbow",
     "arrows",
-    "knife",
+    "shortsword",
     "salve",
-    "ration"
+    "leather_armor"
   ],
   "tier": "paid"
 }

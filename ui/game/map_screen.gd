@@ -254,7 +254,6 @@ func ask_way() -> String:
 	var said := mod.ask() if mod != null and not walking() else ""
 	if said != "":
 		say(said)
-		_hud_host.notice(said, false)
 		flow.save()
 	return said
 #endregion
@@ -408,7 +407,6 @@ func _joint_done(said: String) -> void:
 		_view.focus(_run.travel.current_id)     # 没标：转回脚下
 	if said != "":
 		say(said)
-		_hud_host.notice(said, false)
 		flow.save()
 
 
@@ -477,7 +475,7 @@ func use_case() -> void:
 				_case_panel.wrong()
 			else:
 				close_case()
-				_hud_host.notice(UiText.t("case.found"), false)
+				say(UiText.t("case.found"))
 				_sync_station())
 		add_child(_case_panel)
 		_case_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -580,8 +578,8 @@ func _way_name(mark: Dictionary) -> String:
 ## 回到标记的岔口：说一句那条路上哪些点变了
 func _on_waymark_back(mark: Dictionary, rows: Array[Dictionary]) -> void:
 	var said := UiText.t("waymark.back") % [_way_name(mark), WaymarkModule.text_of(rows)]
-	say(said)
-	_hud_host.notice(said, false)
+	_say(said)
+	_hud_host.notice(said)
 
 
 ## 【比回程】：两条各要付什么、哪条省；用掉两处标记
@@ -995,7 +993,7 @@ func _explain_hull() -> void:
 func _on_chilled(level: int, was: int, vitality: int) -> void:
 	if vitality > 0:
 		_note("[color=#d9534f]　%s[/color]" % (UiText.t("chill.note_vitality") % vitality))
-		_hud_host.notice(UiText.t("chill.note_vitality") % vitality, true)
+		_hud_host.notice(UiText.t("chill.note_vitality") % vitality)
 	if level != was:
 		_note("　" + UiText.t("chill.note_up" if level > was else "chill.note_down") % level)
 
@@ -1019,7 +1017,7 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 		return
 	var line := UiText.t("chill.warmer") % Names.of(inst.def)
 	_note("　" + line)
-	_hud_host.notice(line, true)
+	_hud_host.notice(line)
 
 
 #region EXTRACT-01 顺路的货车、信号烟
@@ -1471,7 +1469,7 @@ func _show_field_rest_result(res: Dictionary) -> void:
 			total += maxi(0, int(loss_map[key]))
 		if total > 0:
 			var loss_line: String = UiText.pick({"zh": "环境损耗：体力 −%d", "en": "Environmental loss: Vitality -%d"}) % total
-			_hud_host.notice(loss_line, true)
+			_hud_host.notice(loss_line)
 			_note("　" + loss_line)
 
 
@@ -2142,9 +2140,8 @@ func arrival_busy() -> bool:
 		return true
 	var lv := LevelModule.of(_run) if _run != null else null
 	if _level_pick == null and lv != null and _arrive_pending >= 0 and lv.pending() > _arrive_pending:
-		_arrive_pending = -1     # 只弹这一步升出来的那次；收起了就不再拦
 		_maybe_level_pick(true)
-		_arrival_pick = _level_pick
+		_arrive_pending = -1     # 只弹这一步升出来的那次；收起了就不再拦
 	return _level_pick != null and _level_pick == _arrival_pick     # 早先就开着的选牌（开局那次）不拦：照旧叠在它上面
 
 
@@ -2359,11 +2356,11 @@ func _say_commissions(got: Array, plain: String) -> void:
 		var d := Commissions.def(StringName(String(row["id"])))
 		var cname := Names.of(d)
 		if bool(row.get("finished", false)):
-			_hud_host.notice(UiText.t("notice.commission_done") % cname)
+			say(UiText.t("notice.commission_done") % cname)
 		elif String(row.get("goal", "")) == "deliver_letter":
-			_hud_host.notice(UiText.t("notice.delivered") % cname)
+			say(UiText.t("notice.delivered") % cname)
 		elif plain != "":
-			_hud_host.notice(plain)
+			say(plain)
 
 
 ## 193 §3.2：叠层（背包、撤离确认、暂停、规则卡）一打开就收掉浮窗 —— 叠层盖住了源，不一定还有鼠标事件来收
@@ -2483,7 +2480,7 @@ func toggle_pause() -> void:
 		_pause.queue_free()
 		_pause = null
 		return
-	notice_layer().clear()     # 地图那一屏的告示不压在暂停窗上（UI替换美术 10-22）
+	notice_layer().clear_replies()     # 地图那一屏的告示不压在暂停窗上（UI替换美术 10-22）；要你知道的等窗关了接着说
 	_pause = _shade(0.72, true)
 	var panel := _modal_panel(UiText.t("map.pause_title"), 28)
 	_pause.get_child(0).add_child(panel)
@@ -2506,49 +2503,6 @@ func toggle_pause() -> void:
 
 func pause_open() -> bool:
 	return _pause != null
-
-
-#region 局内界面布局方案 §10：最近记录（暂停菜单里翻；新的在前，要紧的朱红；钱照样画金币）
-var _recent: Control = null
-## 最近记录那张纸的宽
-const RECENT_W := 560
-const RECENT_H := 420
-
-
-func show_recent() -> void:
-	if _recent != null:
-		return
-	_recent = _shade(0.72, true)
-	var panel := _modal_panel(UiText.t("map.recent_title"), 28)
-	_recent.get_child(0).add_child(panel)
-	var col := _vbox(12)
-	panel.content.add_child(col)
-	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, RULES_PAPER_PAD.x, RULES_PAPER_PAD.y, RULES_PAPER_PAD.x, RULES_PAPER_PAD.y)
-	paper.name = "RecentPaper"
-	col.add_child(paper)
-	var scroll := UiTheme.vscroll()
-	scroll.custom_minimum_size = Vector2(RECENT_W, RECENT_H)
-	paper.add_child(scroll)
-	var lines := _vbox(8)
-	scroll.add_child(lines)
-	for h in NoticeLayer.history():
-		var text := CoinLabel.inline_bbcode(CoinShort.strip(String(h["text"])) if CoinShort.has(String(h["text"])) else String(h["text"]), PREVIEW_COIN_PX)
-		lines.add_child(UiTheme.rich_block(RECENT_W - 24, 15, ("[color=%sdanger]%s[/color]" % [TextTemplate.STYLE_PREFIX, text]) if bool(h["urgent"]) else text))
-	var ok := ScrollKey.primary(UiText.t("map.rules_ok"), close_recent)
-	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(ok)
-
-
-func close_recent() -> void:
-	if _recent == null:
-		return
-	_recent.queue_free()
-	_recent = null
-
-
-func recent_open() -> bool:
-	return _recent != null
-#endregion
 
 
 #region 统一教程 F（方案 §8.2）：局内暂停菜单的「跳过剩余教程」—— 和基地出征页同一张确认页；确认走开场一问【不需要】那条路
@@ -2646,7 +2600,6 @@ const REPLAY_LATER := {&"battle": "战斗", &"bag": "背包", &"prebattle": "战
 
 
 ## 226 批四：规则纸的内边距（左右让开纸的毛边）
-const RULES_PAPER_PAD := Vector2i(36, 22)
 
 
 ## 091：「本图规则」卡：章节写的 ≤ 3 条，一页；[param first] = 第一次进这一章弹的（关掉时记住看过了）
@@ -2778,7 +2731,7 @@ func _adopt() -> void:
 	if belt != null:
 		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
 			if sid == EarthHeavenPerk.WALK_SKILL:
-				_hud_host.notice(UiText.t("map.earth_walk_pick") % EarthHeavenPerk.WALK_RANGE, false)
+				say(UiText.t("map.earth_walk_pick") % EarthHeavenPerk.WALK_RANGE)
 			_after_move())
 	var problems: Array[String] = []
 	_hud_host.debug = debug_mode()     # 150 补 2
@@ -2807,20 +2760,14 @@ func _adopt() -> void:
 	var comm := CommissionModule.of(_run)     # GUILD-01：标着的足迹、歇脚处；走到了说一句看见什么
 	if comm != null:
 		comm.marked.connect(_refresh_kit_marks)
-		comm.said.connect(say)
+		comm.said.connect(func(text: String): _hud_host.notice(text))
 	if CargoModule.of(_run) != null:     # CARGO-01
 		CargoModule.of(_run).changed_state.connect(func() -> void: _sync_station.call_deferred())
-		CargoModule.of(_run).said.connect(func(text: String):
-			say(text)
-			_hud_host.notice(text, false))
+		CargoModule.of(_run).said.connect(func(text: String): _hud_host.notice(text))
 	if PackBagModule.of(_run) != null:     # BAG-PACK-04：井口袋掉了东西
-		PackBagModule.of(_run).said.connect(func(text: String):
-			say(text)
-			_hud_host.notice(text, false))
+		PackBagModule.of(_run).said.connect(func(text: String): _hud_host.tell(text))
 	if JointModule.of(_run) != null:
-		JointModule.of(_run).noticed.connect(func(text: String):     # JOINT-05：见到缺件
-			say(text)
-			_hud_host.notice(text, false))
+		JointModule.of(_run).noticed.connect(func(text: String): _hud_host.notice(text))     # JOINT-05：见到缺件
 	var spec := SpecialtyModule.of(_run)     # FACTION-01
 	if spec != null:
 		spec.updated.connect(func():
@@ -2830,12 +2777,12 @@ func _adopt() -> void:
 	if garden != null:
 		garden.garden_changed.connect(_on_garden)
 		garden.matured.connect(func(crops: Array[ItemInstance]):
-			say(UiText.t("garden.matured") % UiText.t("tip.list_sep").join(crops.map(func(i: ItemInstance) -> String: return Names.of(i.def)))))
+			_hud_host.notice(UiText.t("garden.matured") % UiText.t("tip.list_sep").join(crops.map(func(i: ItemInstance) -> String: return Names.of(i.def)))))
 		garden.spread.connect(func(events: Array[Dictionary]):     # GARDENER-04
 			for e in events:
 				var host := e["host"] as ItemInstance
-				say(UiText.t("fungus.grew") % Names.of_item(e["bag"]) if host == null else UiText.t("fungus.infected") % [Names.of_item(host), FungusBag.host_weight(host)]))
-		garden.carried.connect(func(crop: StringName): say(UiText.t("garden.carried") % Names.of(_run.items.get_def(crop))))
+				_hud_host.notice(UiText.t("fungus.grew") % Names.of_item(e["bag"]) if host == null else UiText.t("fungus.infected") % [Names.of_item(host), FungusBag.host_weight(host)]))
+		garden.carried.connect(func(crop: StringName): _hud_host.notice(UiText.t("garden.carried") % Names.of(_run.items.get_def(crop))))
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
 		_refresh_skills()
@@ -2898,7 +2845,7 @@ func _adopt() -> void:
 			_refresh_erosion_view())
 		field.advanced.connect(func(bands: int):
 			_note("[color=#d9534f]　侵蚀推进：最外 %d 档已被侵蚀[/color]" % (bands + 1))
-			_hud_host.notice(UiText.t("notice.erosion_advanced"), true)
+			_hud_host.notice(UiText.t("notice.erosion_advanced"))
 			_refresh_erosion_view()
 			_refresh_hud())
 		field.applied.connect(func(node: MapNode, detail: Dictionary):
@@ -2992,6 +2939,9 @@ func _animate_moves() -> bool:
 	return GameDirector.fades_allowed and flow.settings != null and flow.settings.ui_fades
 
 
+var _count_told := 0
+
+
 func _on_moved(intent: MoveIntent, first_visit: bool) -> void:
 	_view.current_id = intent.to_id
 	_view.animate_moves = _animate_moves()
@@ -3006,7 +2956,12 @@ func _on_moved(intent: MoveIntent, first_visit: bool) -> void:
 	var cd := CountdownModule.of(_run)
 	if cd != null and cd.has_countdown() and cd.left() > 0 and cd.left() <= 5:
 		_note("[color=#d9534f]　%s只剩 %d！[/color]" % [Glossary.COUNTDOWN_WORD, cd.left()])
-		warn(UiText.t("notice.countdown") % cd.left())
+		var mark := 2 if cd.left() <= 2 else 5     # NOTICE-01：剩 5 步、剩 2 步各说一次，中间的看日晷
+		if mark != _count_told:
+			_count_told = mark
+			_hud_host.notice(UiText.t("notice.countdown") % cd.left(), true)
+	else:
+		_count_told = 0
 	_after_move()
 
 
@@ -3938,6 +3893,8 @@ func _build() -> void:
 	_view.zoom_changed.connect(_remember_zoom)
 	_view.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseMotion and _tip != null:
+			if not _tip.is_showing() and _view.hovered() >= 0:
+				_update_tooltip(_view.hovered())     # MOD-654：背包、暂停盖过之后收掉了，鼠标还在这个点上就再摆出来
 			_tip.follow(get_global_mouse_position()))     # 084：浮窗跟着鼠标走，和道具悬浮窗一样
 	# 226 批二：地图底边那两行（「→ 节点名　倒计时 −N」、敌人摘要）删了 —— 墨路签写步数，节点的事在悬浮窗里
 	_tip = HoverTip.new()
@@ -4169,7 +4126,7 @@ func _tell_route(spec: SpecialtyModule) -> void:
 		return
 	_routes_told = spec.hints.size()
 	var h: Dictionary = spec.hints[-1]
-	say(UiText.t("spec.hint_say") % [SpecialtyRoute.name_of(h), SpecialtyBearing.text(self, h), int(h["steps"])])
+	_hud_host.notice(UiText.t("spec.hint_say") % [SpecialtyRoute.name_of(h), SpecialtyBearing.text(self, h), int(h["steps"])])
 
 
 var _routes_told := 0     # 这一屏说过几条
@@ -4231,6 +4188,9 @@ func _maybe_level_pick(arriving: bool = false) -> void:
 	if not is_visible_in_tree():
 		return
 	show_level_pick()
+	if _arrive_pending >= 0 and lv.pending() > _arrive_pending:
+		_arrive_pending = -1
+		_arrival_pick = _level_pick     # MOD-576：关掉动画时这里比 [method arrival_busy] 先弹，也要认成进点的那块，事件才等它
 
 
 ## 打开选牌（经验值管点一下也走这里）。不欠选牌返回 false
@@ -4257,44 +4217,32 @@ func show_level_pick() -> bool:
 	if trial != "":
 		var box := EarthTrialBox.new(flow, trial)
 		panel.add_child(box)     # 选牌面板本身是竖排：排在三张牌和下面那排键之后
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(box):
-				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
+		_close_on_pick(lv, box)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
 	var hunt := flow.hunt_run_offer()     # P07-L1-03：奉狩猎、见过第一档线索后，普通选牌附一块可跳过的「分标」试用
 	if hunt != "":
 		var hbox := P07HuntRunBox.new(flow, hunt)
 		panel.add_child(hbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(hbox):
-				hbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, hbox)
 	var sun := flow.sun_run_offer()     # P07-L1-05：奉日神、见过昼夜线索（或开着偏好）后，普通选牌附一块可跳过的「借明」
 	if sun != "":
 		var sbox := P07SunRunBox.new(flow, sun)
 		panel.add_child(sbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(sbox):
-				sbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, sbox)
 	var brute := flow.brute_delay_run_offer()     # P07-L1-10：奉蛮神、见过怒气线索后，普通选牌附一块可跳过的「压怒」
 	if brute != "":
 		var bbox := P07BruteDelayRunBox.new(flow, brute)
 		panel.add_child(bbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(bbox):
-				bbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, bbox)
 	var graft := flow.nature_graft_run_offer()     # P07-L1-11：奉自然、见过治疗线索后，普通选牌附一块可跳过的「接枝」
 	if graft != "":
 		var gbox := P07NatureGraftRunBox.new(flow, graft)
 		panel.add_child(gbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(gbox):
-				gbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, gbox)
 	var yld := flow.skill_yield_run_offer()     # P07-L1-12：奉技巧、见过两件武器的连击线索后，普通选牌附一块可跳过的「让手」
 	if yld != "":
 		var ybox := P07SkillYieldRunBox.new(flow, yld)
 		panel.add_child(ybox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(ybox):
-				ybox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, ybox)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -4312,6 +4260,11 @@ func _show_level_coach() -> void:
 	_coach = CoachOverlay.run_steps(self, LEVEL_COACH, steps, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
 	if _coach != null:
 		_coach.closed.connect(func(): _coach = null)
+
+
+## 选牌框下附的那块（[param box]）选完牌跟着收。接的是它自己的 queue_free：它先没了（跳过、关掉选牌框）引擎就自己断开，不留抓着已释放节点的回调
+static func _close_on_pick(lv: LevelModule, box: Node) -> void:
+	lv.picked.connect(box.queue_free.unbind(1), CONNECT_ONE_SHOT)
 
 
 func close_level_pick() -> void:
@@ -4398,7 +4351,7 @@ func _on_card_picked(cid: StringName) -> void:
 	var b := _run.items.get_def(StringName(String(m.get("to", ""))))
 	var text := UiText.t("notice.miracle_none") if a == null or b == null else UiText.t("notice.miracle") % [Names.of(a), Names.of(b)]
 	_say(text)
-	_hud_host.notice(text, false)
+	_hud_host.tell(text)
 
 
 ## 大地之神【发掘】欠着搜索：地图上空下来（没有选牌窗、讲解、弹窗压着）就开搜索屏
@@ -4750,7 +4703,7 @@ func _maybe_offer_demo(why: StringName) -> void:
 		return
 	if not EmptySlotDemo.should_offer(flow.meta, _run, true, why):
 		return
-	_demo_offer = EmptySlotOffer.new().setup(_run, flow, func(text: String): _hud_host.notice(text))
+	_demo_offer = EmptySlotOffer.new().setup(_run, flow, say)
 	add_child(_demo_offer)
 	_demo_offer.resolved.connect(func(_tried: bool): _demo_offer = null)
 	_demo_offer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
@@ -4788,7 +4741,7 @@ func replay_coach(kind: StringName) -> void:
 ## 2026-10-17：拒绝的原因是内部说明（点号、规则），玩家只看一句（186：提示行，按 [param code] 选话）；原文只进开发提示行
 func _on_refused(_intent: MoveIntent, why: String, code: StringName) -> void:
 	_say("走不了：" + why)
-	_hud_host.notice(UiText.t("notice.not_adjacent" if code == MapTravel.NOT_ADJACENT else "notice.cannot_move"))
+	super.say(UiText.t("notice.not_adjacent" if code == MapTravel.NOT_ADJACENT else "notice.cannot_move"))
 
 
 const RoleRules = preload("res://core/run/role_rules.gd")

@@ -21,7 +21,7 @@
   "material": "wood",
   "combat": {
     "base_stats": {
-      "max_armor": 71
+      "max_armor": 42
     },
     "rules": [
       {

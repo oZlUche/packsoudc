@@ -243,8 +243,8 @@ static func frame_shop_buttons(t: TestCase, _root: Window) -> void:
 	t.eq(run.wallet.balance, before + price, "进了 %d" % price)
 	t.check(not run.board.has_item(mine.uid), "从棋盘上拿走")
 	var notes: Array = []
-	for line in screen.notice_layer()._lines:
-		notes.append((line["scroll"] as NoticeScroll).text)
+	for s in screen.notice_layer().scrolls():
+		notes.append(s.text)
 	t.check(notes.size() == 1 and String(notes[0]).begins_with(UiText.t("shop.dealt") % Names.of(mine.def)), "成交告示写物品名（%s）" % [notes])
 	t.check(notes.size() == 1 and String(notes[0]).ends_with(UiText.t("shop.sell_hint") % [UiText.tenths(0.3), UiText.tenths(0.5)]), "第一次卖：比例提示接在后面")
 	screen.free()

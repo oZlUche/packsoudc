@@ -92,6 +92,43 @@ static func run_sources(t: TestCase) -> void:
 	Support.cleanup(PREFIX + "_a")
 
 
+static func run_given(t: TestCase) -> void:
+	t.begin("ITEM-STORY-01 宝箱、发掘、事件给的装备：各走真实入口，存读后撤离都写得出在哪里得到")
+	var c = NodeScreens._content()
+	var f := Support.flow(c, PREFIX + "_g")
+	var run := _begin(f, c)
+	var want := {}
+	for pair in [[SearchSession.KIND_CHEST, "宝箱里找到"], [SearchSession.KIND_DIG, "发掘所得"]]:
+		var node := MapNode.new()
+		node.id = 960 + want.size()
+		node.type = &"search"
+		run.events._open_search(node)
+		var ss := run.events.current_search
+		ss.kind = pair[0]
+		ss.fixed_finds = [&"knife"] as Array[StringName]
+		ss.encounter_builder = Callable()
+		ss.search()
+		for inst: ItemInstance in ss.haul().items():
+			if inst.def.id == &"knife":
+				want[inst] = pair[1]
+				ss.haul().remove(inst.uid)
+		ss.leave()
+	var detail := {"items": ["knife", "bandage"]}
+	run.events.event_resolved.emit(run.current_node(), &"", detail)
+	want[run.storage.get_item(int(detail["item_uids"][0]))] = "事件中得到"
+	t.eq(want.size(), 3, "三把刀")
+	t.check(not run.item_story.has(str(int(detail["item_uids"][1]))), "绷带不记")
+	t.eq(RunSave.from_text(RunSave.to_text(run), run.items, run.enemies, run.sets).item_story, run.item_story, "存读一致")
+	for inst: ItemInstance in want:
+		run.storage.remove(inst.uid)
+		t.check(run.board.try_add(inst, true), "收进包里")
+	t.check(run.force_extract(), "撤离")
+	f._settle_run()
+	for inst: ItemInstance in want:
+		t.eq(ItemTooltip.story_lines(inst), ["%s，%s" % [Names.of(run.chapter), want[inst]], "经撤离入库"] as Array[String], want[inst])
+	Support.cleanup(PREFIX + "_g")
+
+
 static func run_real_paths(t: TestCase) -> void:
 	t.begin("ITEM-STORY-01 真实入口：尸体上的掉落、局内商店成交、卖掉再买回算新的一件")
 	var c = NodeScreens._content()

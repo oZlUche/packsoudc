@@ -11,6 +11,7 @@ const F := preload("res://core/run/p07/p07_four_second.gd")
 ## 展开后四行那一格的高（不随字号放大：大字时滚动）
 const ROWS_H := 132
 const ROW_W := 520.0
+const FIRST_PX := 34.0
 
 var run: RunState = null
 var node: MapNode = null
@@ -27,6 +28,14 @@ var _key: String = ""
 var _dirty: bool = false
 var _toggle: Button = null
 var _summary: Label = null
+## SMALL-READ-01：先出手的那件画出来，旁边只写几秒；整句在悬浮说明里
+var _first: TextureRect = null
+var _said := ""
+## 对手棋盘上的哪一件：`func(uid: int) -> ItemInstance`（战前屏接）
+var foe_item := Callable():
+	set(value):
+		foe_item = value
+		_render()
 ## 只留开关（见 [method make_compact]）
 var compact := false
 var _scroll: ScrollContainer = null
@@ -60,7 +69,16 @@ func _init(p_run: RunState, p_node: MapNode, drag: DragLayer = null) -> void:
 	_toggle.focus_mode = Control.FOCUS_ALL
 	_toggle.gui_input.connect(_key_in)
 	head.add_child(_toggle)
-	_summary = UiTheme.make_label("", 14, UiTheme.INK)
+	_first = TextureRect.new()
+	_first.name = "FourFirst"
+	_first.custom_minimum_size = Vector2(FIRST_PX, FIRST_PX)
+	_first.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_first.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_first.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_first.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.add_child(_first)
+	_summary = UiTheme.make_label("", 20, UiTheme.INK)
+	_summary.mouse_filter = Control.MOUSE_FILTER_PASS
 	_summary.name = "FourSummary"
 	_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(_summary)
@@ -173,7 +191,14 @@ func refresh() -> void:
 func _render() -> void:
 	_toggle.text = "%s %s" % [F.tx("head"), "▼" if expanded else "▶"]
 	var rows: Dictionary = now.get("rows", {})
-	_summary.text = lines()[0] if rows.has(F.FOE_FIRST) else F.tx(F.U_NO_FOE)
+	_said = lines()[0] if rows.has(F.FOE_FIRST) else F.tx(F.U_NO_FOE)
+	var first: Dictionary = rows.get(F.FOE_FIRST, {})
+	var it: ItemInstance = foe_item.call(int(first.get("uid", 0))) if foe_item.is_valid() and String(first.get("state", "")) == F.SEEN else null
+	_first.texture = ItemPainter.art_of(it.def) if it != null else null
+	_first.visible = _first.texture != null and not compact
+	_summary.text = F.tx("at") % F.secs(int(first["t"])) if _first.texture != null else _said
+	_first.tooltip_text = _said
+	_summary.tooltip_text = _said
 	_pop.visible = expanded
 	if expanded:
 		_host_pop()
@@ -199,6 +224,7 @@ func _render() -> void:
 ## 只留开关、不写那句摘要，四行往下展开（对手棋盘高、挪到名牌旁边时用）
 func make_compact() -> void:
 	compact = true
+	_first.visible = false
 	_summary.visible = false
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -231,7 +257,7 @@ func lines() -> Array[String]:
 
 
 func summary() -> String:
-	return _summary.text
+	return _said
 
 
 func toggle_button() -> Button:

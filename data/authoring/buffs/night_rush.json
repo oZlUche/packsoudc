@@ -1,0 +1,15 @@
+{
+  "id": "night_rush",
+  "display_name": "趁黑",
+  "display_names": {
+    "en": "In the Dark"
+  },
+  "stackable": false,
+  "duration_sec": 2.0,
+  "axes": [
+    {
+      "axis": "attack_speed",
+      "stacks": 33
+    }
+  ]
+}

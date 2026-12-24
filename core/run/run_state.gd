@@ -2445,7 +2445,9 @@ func _reveal_intel(at: int = -1) -> void:
 ## NIGHT-01：搜索点翻到的头一件高一档
 func _night_search(s: SearchSession) -> void:
 	if s != null and s.kind == SearchSession.KIND_SEARCH and not s.detached:
-		s.lift = func(got: Array[StringName], from: SearchSession) -> void: Night.lift(self, from, got)
+		s.lift = func(got: Array[StringName], from: SearchSession) -> void:
+			Night.lift(self, from, got)
+			Night.grope(self, from, got)
 
 
 ## NIGHT-01：背包里挪了东西，提灯照得远近变了
@@ -2615,6 +2617,8 @@ func _wire_events() -> void:
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
 	hooks.register(&"cursed", func(node: MapNode, source: StringName) -> StringName: return CursedRun.at(self, node, source))     # CURSE-01
+	hooks.register(&"night_more", func(node: MapNode, content: Dictionary, dropped: Array) -> StringName:     # NIGHT-02
+		return Night.elite_more(self, node, content, dropped, events.drop_rule, events._rng_for(node, "night_more")))
 	hooks.register(&"red_drop", func(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 		RedSources.roll_drop(content, self, events._rng_for(node, "red_drop"), rolled)
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
@@ -2684,6 +2688,7 @@ func _wire_events() -> void:
 			RoleRun.of(self).search_opened(self, s)     # 478
 			StarRoad.open(self, s)     # STAR-LINES-02
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
+			s.searched.connect(func(_got: Array[StringName], _met: Dictionary): StoryLedger.note_haul(self, events.current_search))     # ITEM-STORY-01
 			_search_extras(n, s)
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
@@ -2713,6 +2718,7 @@ func _wire_events() -> void:
 			if UniqueItems.can_give(d, meta, self):     # 281：独一的已经有了就不再给
 				var inst := ItemInstance.create(d, 0)
 				if storage.admit(inst):
+					StoryLedger.note_from(self, inst, ItemStory.EVENT)     # ITEM-STORY-01
 					uids.append(inst.uid)
 		if not uids.is_empty():
 			detail["item_uids"] = uids)
@@ -2756,7 +2762,7 @@ func _wire_events() -> void:
 	hooks.register(&"shop_open", func(node: MapNode) -> void:
 		CampFair.on_shop(self, node)     # FAIR-01
 		SkyEvents.on_shop(self, node))     # NIGHT-EVENT-01
-	hooks.register(&"enemy_content", func(content: Dictionary) -> Dictionary: return SkyEvents.soften(self, fought_content(content)))     # ELITE-01：仿剑客学最左上那把
+	hooks.register(&"enemy_content", func(content: Dictionary) -> Dictionary: return SkyEvents.soften(self, Night.rush(self, fought_content(content))))     # NIGHT-02；ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
 	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
