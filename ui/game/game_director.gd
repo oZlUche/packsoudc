@@ -39,6 +39,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.HANDS: "res://ui/game/hands_screen.gd",     # HANDS-01：事件里动手摆的小板子（叠层）
 	GameFlow.Screen.LINK: "res://ui/game/link_screen.gd",     # LINK-01：回营还是接着走（叠层）
 	GameFlow.Screen.TROPHY: "res://ui/game/trophy_screen.gd",     # TROPHY-01：首领留下的大件，搬不搬（叠层）
+	GameFlow.Screen.BOSS_LEAVE: "res://ui/game/boss_leave_screen.gd",     # BOSS-STAY-01：打赢首领，撤离还是暂不撤离（叠层）
 	GameFlow.Screen.MOVING: "res://ui/game/moving_screen.gd",     # AREA-02：板车（叠层）
 	GameFlow.Screen.SIDE_PICK: "res://ui/game/side_pick_screen.gd",     # AREA-EVEN-01：离开前挑一件（叠层）
 	GameFlow.Screen.TENDER: "res://ui/game/tender_screen.gd",     # HUNTER-04：收拾的人的板车（叠层）
