@@ -17,12 +17,12 @@
       "outcomes": [
         {
           "type": "give_pick_item",
-          "key": "spare_part",
           "rarity": 2,
           "tags": [
             "component",
             "clockwork"
-          ]
+          ],
+          "key": "spare_part"
         }
       ]
     },
@@ -34,13 +34,13 @@
       "outcomes": [
         {
           "type": "give_pick_item",
-          "key": "spare_part",
           "rarity": 2,
           "slot": 1,
           "tags": [
             "component",
             "clockwork"
-          ]
+          ],
+          "key": "spare_part"
         }
       ]
     },
@@ -52,13 +52,13 @@
       "outcomes": [
         {
           "type": "give_pick_item",
-          "key": "spare_part",
           "rarity": 2,
           "slot": 2,
           "tags": [
             "component",
             "clockwork"
-          ]
+          ],
+          "key": "spare_part"
         }
       ]
     }

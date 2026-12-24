@@ -27,18 +27,18 @@
     5,
     4
   ],
-  "bagless": true,
-  "loot_chance": {
-    "spare_hour": 0.5
-  },
-  "signature_only": true,
-  "trick": "missing_hour",
   "species": "construct",
+  "bagless": true,
   "immune_buffs": [
     "fungal_blood",
     "scorched_blood"
   ],
   "loot_filler": [
     "brass_gear"
-  ]
+  ],
+  "loot_chance": {
+    "spare_hour": 0.5
+  },
+  "signature_only": true,
+  "trick": "missing_hour"
 }
