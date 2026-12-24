@@ -46,7 +46,7 @@ static func found(run: RunState) -> bool:
 
 ## 待在一个点上、行动钟从 [param from] 走到 [param to]：中间有一下是从歪变平，门就开在这里
 static func ticked(run: RunState, hull: HullModule, from: int, to: int) -> void:
-	if found(run) or run.is_over():
+	if found(run) or run.is_over() or not Pace.on(run, "hidden_places"):
 		return
 	var n := run.current_node()
 	if n == null or n.type == &"core" or n.id in run.map.goal_ids:
@@ -60,7 +60,7 @@ static func ticked(run: RunState, hull: HullModule, from: int, to: int) -> void:
 
 ## 在最底层歪着的时候开始搜索：欠一句提示，每局一次
 static func searched(run: RunState, node: MapNode, low: int) -> void:
-	if found(run) or low == BoardSlide.FLAT or node == null or int(node.layout.get("row", -1)) != int(run.map.layout_meta.get("rows", 0)) - 1:
+	if found(run) or not Pace.on(run, "hidden_places") or low == BoardSlide.FLAT or node == null or int(node.layout.get("row", -1)) != int(run.map.layout_meta.get("rows", 0)) - 1:
 		return
 	if run.rolling_hold.is_empty():
 		_state(run).hint = DUE

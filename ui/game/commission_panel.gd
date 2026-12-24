@@ -104,6 +104,8 @@ func setup(p_flow: GameFlow) -> void:
 	inner.add_child(subs)
 	for pair in SUBS:
 		var key: String = pair[0]
+		if key == "cargo" and not Pace.open(flow.meta, "cargo"):
+			continue     # PACE-01
 		var b := UiTheme.make_stone_button(UiText.t(pair[1]), func(): show_sub(key), false, KEY_SIZE, KEY_FONT)
 		b.toggle_mode = true
 		b.name = "Sub_" + key

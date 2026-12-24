@@ -212,6 +212,10 @@ var layout_book := LayoutBook.new()
 var last_trip: Dictionary = {}
 ## DAILY-01：今天的路、这周的路最近几次最好的分，和领过的头一次（[SameRoad]）
 var roads: Dictionary = {}
+## PACE-01：新东西分批露面走到第几趟（[Pace]）；空 = 不分批（老存档）
+var pace: Dictionary = {}
+## 【全部解锁】开着，分批先不算（[method GameFlow._sync_pace] 给，不进存档）
+var pace_off := false
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
 ## RETURN-01：【收拾】每一类上回选的做法（[HomeTidy]，类 → 做法；放仓库不记）
@@ -1458,6 +1462,8 @@ func to_dict() -> Dictionary:
 		out["roads"] = roads.duplicate(true)     # DAILY-01：走成过才写
 	if not last_trip.is_empty():
 		out["last_trip"] = last_trip.duplicate(true)     # STEWARD-01：同上
+	if not pace.is_empty():
+		out["pace"] = pace.duplicate(true)     # PACE-01：老存档没有这个键 = 全开着
 	P06MapParcels.to_save(self, out)     # P06-3 r2
 	return out
 
@@ -1627,6 +1633,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.layout_book = LayoutBook.from_dict(d.get("layout_book"))     # BOOK-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
 	m.roads = SameRoad.read(d.get("roads"))
+	m.pace = Pace.from_save(d.get("pace"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01
 	for id in d.get("coach_seen", []):
