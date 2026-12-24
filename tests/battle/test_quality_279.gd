@@ -13,7 +13,7 @@ static func _db() -> ItemDatabase:
 
 
 static func _compiled(db: ItemDatabase, id: StringName, q: int) -> CompiledItem:
-	var board := GridInventory.new(Vector2i(4, 4), 0, false)
+	var board := GridInventory.new(Vector2i(8, 8), 0, false)
 	var inst := ItemInstance.create(db.get_def(id), 0)
 	inst.set_quality(q)
 	board.place(inst, Vector2i.ZERO, 0)

@@ -114,7 +114,7 @@ static func run_rules(t: TestCase) -> void:
 	b.remove(pill.uid)
 	var axe := _put(c, b, &"broadsword", Vector2i(6, 0))
 	t.eq([axe != null, _why(c, b, &"salve", Vector2i(6, 0))], [true, BoardStack.X_LOWER], "有特殊能力的只能放上面")
-	var far := _put(c, b, &"greatsword", Vector2i(8, 0))
+	var far := _put(c, b, &"twin_blades", Vector2i(8, 0))
 	t.check(far != null and _why(c, b, &"shortsword", Vector2i(5, 3), 1) == BoardStack.X_NONE, "没压着东西")
 	var edge := _put(c, b, &"iron_spear", Vector2i(5, 3), 1)
 	t.eq([edge != null, _why(c, b, &"salve", Vector2i(6, 3))], [true, BoardStack.X_BAG], "下面那件跨着两只包：不行")

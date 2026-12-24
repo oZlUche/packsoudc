@@ -13,6 +13,6 @@ descriptions = {
 "en": ""
 }
 preset = true
-items = Array[StringName]([&"steel_greatsword", &"steel_stiletto", &"leather_armor", &"salve", &"salve"])
+items = Array[StringName]([&"bone_great_club", &"steel_stiletto", &"leather_armor", &"salve", &"salve"])
 tier = &"advanced"
 ticket = &"ticket_elite"

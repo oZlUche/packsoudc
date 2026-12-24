@@ -16,6 +16,13 @@
   "signature": [
     "stone_maul"
   ],
+  "item_tags": [
+    "shield",
+    "heavy",
+    "burst",
+    "remedy",
+    "food"
+  ],
   "signature_by_strength": {
     "0": [
       "round_shield"
@@ -24,13 +31,6 @@
       "tower_shield"
     ]
   },
-  "item_tags": [
-    "shield",
-    "heavy",
-    "burst",
-    "remedy",
-    "food"
-  ],
   "loadout": {
     "common_tags": [
       "remedy",

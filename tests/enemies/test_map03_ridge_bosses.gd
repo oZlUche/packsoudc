@@ -15,11 +15,11 @@ const FIGHTS := 60
 const HP := 450.0
 const TIER := 3
 ## 同样三件东西，只换谁在最上面
-const SHIELD_TOP := [["steel_round_shield", Vector2i(0, 0)], ["siege_hammer", Vector2i(0, 2)], ["steel_broadsword", Vector2i(4, 2)]]
-const WEAPON_TOP := [["siege_hammer", Vector2i(0, 0)], ["steel_broadsword", Vector2i(4, 1)], ["steel_round_shield", Vector2i(5, 4)]]
+const SHIELD_TOP := [["steel_round_shield", Vector2i(0, 0)], ["stone_flail", Vector2i(0, 2)], ["steel_broadsword", Vector2i(4, 2)]]
+const WEAPON_TOP := [["stone_flail", Vector2i(0, 0)], ["steel_broadsword", Vector2i(4, 1)], ["steel_round_shield", Vector2i(5, 4)]]
 const BONE := [["bone_greatsword", Vector2i(0, 0)], ["bone_broadsword", Vector2i(4, 1)], ["leather_armor", Vector2i(5, 3)]]
 const WOOD := [["hardwood_spear", Vector2i(0, 0)], ["ironwood_broadsword", Vector2i(4, 1)], ["leather_armor", Vector2i(5, 3)]]
-const BURST := [["warhammer", Vector2i(0, 0)], ["siege_hammer", Vector2i(3, 2)], ["knife", Vector2i(7, 0)]]
+const BURST := [["warhammer", Vector2i(0, 0)], ["granite_maul", Vector2i(3, 2)], ["knife", Vector2i(7, 0)]]
 const LIGHT := [["steel_stiletto", Vector2i(0, 0)], ["steel_twin_blades", Vector2i(3, 0)], ["quenched_dagger", Vector2i(7, 0)]]
 
 

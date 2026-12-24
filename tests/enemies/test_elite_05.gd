@@ -15,9 +15,9 @@ const ARMS := {CANDLE: ["candle_snuffer"], TWINS: ["doll_saber", "doll_saber"], 
 const FIGHTS := 40
 ## 每名：[打得轻松的, 打得费劲的]
 const KITS := {
-	CANDLE: [2, ["siege_hammer", "round_shield", "salve"], ["knife", "knife", "knife", "knife"]],
-	TWINS: [3, ["steel_broadsword", "steel_broadsword"], ["siege_hammer", "knife"]],
-	ROPE: [3, ["siege_hammer", "round_shield", "salve"], ["siege_hammer", "knife"]],
+	CANDLE: [2, ["granite_maul", "round_shield", "salve"], ["knife", "knife", "knife", "knife"]],
+	TWINS: [3, ["steel_broadsword", "steel_broadsword"], ["granite_maul", "knife"]],
+	ROPE: [3, ["granite_maul", "round_shield", "salve"], ["warhammer", "knife"]],
 }
 
 
@@ -63,7 +63,7 @@ static func run_candles(t: TestCase) -> void:
 	var foe := Locals._foe(c, CANDLE)
 	var uid := Locals._weapon(foe, &"candle_snuffer")
 	foe.max_hp = StatMath.from_float(90000.0)
-	var r := BattleSim.run(E1._me(E3._kit(t, c, ["siege_hammer", "warhammer"]), 90000.0, 9000.0), foe, Trio._rng(1), 30.0)
+	var r := BattleSim.run(E1._me(E3._kit(t, c, ["granite_maul", "warhammer"]), 90000.0, 9000.0), foe, Trio._rng(1), 30.0)
 	var notes := Locals._notes(r)
 	t.eq(notes.map(func(e: BattleEvent) -> int: return e.get_int(&"left")), [2, 1, 0], "一场吹三回")
 	var dark := StatMath.to_float(notes[-1].time)
@@ -103,7 +103,7 @@ static func run_twins(t: TestCase) -> void:
 	t.eq([_hit(ctx, 10.0), _hit(ctx, 10.0), trick.hp[1]], [10.0, 10.0, StatMath.from_float(60.0)], "之后都打右边")
 	t.eq(_hit(ctx, 500.0), 60.0, "右边也倒")
 	t.check(not him.is_alive(), "两个都倒才算赢")
-	for kit: Array in [["siege_hammer", "knife"], ["steel_twin_blades", "poison_vial"]]:
+	for kit: Array in [["granite_maul", "knife"], ["steel_twin_blades", "poison_vial"]]:
 		var r := BattleSim.run(E1._me(E3._kit(t, c, kit), 90000.0, 9000.0), EnemyKit.spec_of(Trio._build(c, TWINS, 3, 0)["content"], c.enemies, c.pool, c.items), Trio._rng(2), 120.0)
 		var left := {}
 		for e in r.log:

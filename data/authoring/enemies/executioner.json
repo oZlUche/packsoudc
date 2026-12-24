@@ -13,7 +13,11 @@
     "max_hp": 110
   },
   "damage_scale": 0.57,
-  "signature": [],
+  "item_tags": [
+    "heavy",
+    "armor",
+    "remedy"
+  ],
   "signature_by_strength": {
     "0": [
       "collapse_pick"
@@ -22,11 +26,6 @@
       "executioner_axe"
     ]
   },
-  "item_tags": [
-    "heavy",
-    "armor",
-    "remedy"
-  ],
   "loadout": {
     "common_tags": [
       "armor",

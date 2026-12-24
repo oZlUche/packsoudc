@@ -258,7 +258,7 @@ static func run_in_run(t: TestCase) -> void:
 	var r := f.run
 	t.eq(RidgeCore.boss_of(r), BOSS, "这一局是母鹫")
 	r.player_baseline = CombatantBaseline.with_hp(100000)
-	for id: StringName in [&"war_pack", &"bone_greatsword", &"link_pin"]:
+	for id: StringName in [&"war_pack", &"bone_twin_axes", &"link_pin"]:
 		S.activate(r, id)
 	var core := _core(r)
 	var preview := Preview.describe(r, core)

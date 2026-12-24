@@ -245,13 +245,15 @@ static func run_swap(t: TestCase) -> void:
 	s.travel.current_id = h.node_id
 	var his := ItemInstance.create(s.items.get_def(&"bandage"), 0)
 	h.cart.try_add(his)
-	var mine: ItemInstance = s.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"warhammer")[0]
+	s.board.remove(s.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"warhammer")[0].uid)
+	var mine := ItemInstance.create(s.items.get_def(&"round_shield"), 0)     # 战锤太长，上不了他的车
+	t.check(s.board.try_add(mine), "背包里有一面圆盾")
 	var wrong: Array = []
 	for a: StringName in [&"round_shield", &"bandage", &"warhammer", &"knife", &"steel_broadsword", &"leather_armor", &"salve"]:
 		for b: StringName in [&"round_shield", &"bandage", &"warhammer", &"knife", &"steel_broadsword", &"leather_armor", &"salve"]:
 			var x := ItemInstance.create(s.items.get_def(a), 0)
 			var y := ItemInstance.create(s.items.get_def(b), 0)
-			if (ErrandHunter.swap_why(s, h, x, y) == "") != (ErrandHunter.worth(s, y) * 100 >= ErrandHunter.worth(s, x) * 80):
+			if (ErrandHunter.swap_why(s, h, x, y) != "cheap") != (ErrandHunter.worth(s, y) * 100 >= ErrandHunter.worth(s, x) * 80):
 				wrong.append([a, b])
 	t.eq(wrong, [], "够八成就换，不够就不换")
 	t.check(ErrandHunter.cart_here(s) == h and ErrandHunter.swap(s, h, his.uid, mine.uid), "换成了")

@@ -178,7 +178,7 @@ static func _route_run() -> RunState:
 	var run := H._hunt_run(ROUTE_SEED)
 	if run == null:
 		return null
-	var board := GridInventory.new(Vector2i(7, 7), RunState.BOARD_ID, false)
+	var board := GridInventory.new(Vector2i(9, 7), RunState.BOARD_ID, false)
 	for iid in ROUTE_KIT:
 		board.try_add(ItemInstance.create(run.items.get_def(iid)))
 	run.board = board

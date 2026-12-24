@@ -141,8 +141,8 @@ static func run_flywheel(t: TestCase) -> void:
 	var right := 0
 	var wrong := 0
 	for s in FIGHTS:
-		right += _damage_dealt(_fight(c, [[&"siege_hammer", Vector2i(0, 0)], [&"flywheel", Vector2i(2, 0)]], [], s, 30.0, Vector2i(4, 5)))
-		wrong += _damage_dealt(_fight(c, [[&"siege_hammer", Vector2i(0, 0)], [&"flywheel", Vector2i(2, 3)]], [], s, 30.0, Vector2i(4, 5)))
+		right += _damage_dealt(_fight(c, [[&"siege_hammer", Vector2i(0, 0)], [&"flywheel", Vector2i(3, 0)]], [], s, 30.0, Vector2i(5, 6)))
+		wrong += _damage_dealt(_fight(c, [[&"siege_hammer", Vector2i(0, 0)], [&"flywheel", Vector2i(3, 3)]], [], s, 30.0, Vector2i(5, 6)))
 	t.check(right > wrong * 1.05, "贴对打出 %d > 贴错 %d（100 场）" % [right, wrong])
 
 
@@ -189,12 +189,12 @@ static func run_replay(t: TestCase) -> void:
 	var c := TestSupport.content()
 	var cases := [
 		[[[&"quenched_dagger", Vector2i(1, 1)], [&"escapement", Vector2i(1, 0)], [&"relief_valve", Vector2i(1, 3)]], [[&"flame_fang", Vector2i(0, 0)]]],
-		[[[&"siege_hammer", Vector2i(0, 0)], [&"flywheel", Vector2i(2, 0)]], [[&"warhammer", Vector2i(0, 0)]]],
+		[[[&"siege_hammer", Vector2i(0, 0)], [&"flywheel", Vector2i(3, 0)]], [[&"warhammer", Vector2i(0, 0)]]],
 		[[[&"round_shield", Vector2i(0, 1)], [&"kite_shield", Vector2i(3, 1)], [&"ratchet_clasp", Vector2i(2, 2)]], [[&"warhammer", Vector2i(0, 0)]]],
 	]
 	for i in cases.size():
-		var a := _fight(c, cases[i][0], cases[i][1], 11, 20.0, Vector2i(5, 5))
-		var b := _fight(c, cases[i][0], cases[i][1], 11, 20.0, Vector2i(5, 5))
+		var a := _fight(c, cases[i][0], cases[i][1], 11, 20.0, Vector2i(5, 6))
+		var b := _fight(c, cases[i][0], cases[i][1], 11, 20.0, Vector2i(5, 6))
 		t.eq(_no_uid(JSON.stringify(a.final)), _no_uid(JSON.stringify(b.final)), "第 %d 组终局一样（实例编号不算）" % i)
 		t.eq(a.log.size(), b.log.size(), "第 %d 组日志一样长" % i)
 

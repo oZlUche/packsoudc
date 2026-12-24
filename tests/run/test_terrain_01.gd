@@ -130,12 +130,12 @@ static func run_cells(t: TestCase) -> void:
 static func run_once(t: TestCase) -> void:
 	t.begin("TERRAIN-01 · 一件东西占几格受影响的格子都只算一次；叠在上面的照样算")
 	var c := Elite._c()
-	var tall := _board(c, [["hardwood_spear", 0, 0]])
+	var tall := _board(c, [["longsword", 0, 0]])
 	var spear: ItemInstance = tall.items()[0]
 	var on := Terrain.cells(tall, Terrain.make(Terrain.PASS))
-	t.check(spear.cells().filter(func(p: Vector2i) -> bool: return on.has(spear.origin + p)).size() > 1, "长矛压着最左那列好几格")
+	t.check(spear.cells().filter(func(p: Vector2i) -> bool: return on.has(spear.origin + p)).size() > 1, "长剑压着最左那列好几格")
 	t.eq(Terrain.standing(tall, on).size(), 1, "只算一件")
-	var low := _board(c, [["hardwood_spear", 0, 5 - (spear.cells().size())]])
+	var low := _board(c, [["longsword", 0, 5 - (spear.cells().size())]])
 	var plain := _spec(low, &"").item_of(_uids(low)[0])
 	var wet := _spec(low, Terrain.WATER).item_of(_uids(low)[0])
 	_near(t, _cost(wet) / _cost(plain), 0.8, 0.001, "压着两行，也只省一次")
@@ -219,7 +219,7 @@ static func run_gravel(t: TestCase) -> void:
 static func run_wind(t: TestCase) -> void:
 	t.begin("TERRAIN-01 · 顺风口：最上面一行轻武器快一成五；重的、不在那一行的、不是武器的都不动")
 	var c := Elite._c()
-	var b := _board(c, [["knife", 0, 0], ["steel_greatsword", 1, 0], ["knife", 5, 3]])
+	var b := _board(c, [["knife", 0, 0], ["granite_maul", 1, 0], ["knife", 5, 3]])
 	var ids := _uids(b)
 	t.check(ItemWeight.of(b.get_item(ids[0]).def) <= Terrain.WIND_WEIGHT and ItemWeight.of(b.get_item(ids[1]).def) > Terrain.WIND_WEIGHT, "一轻一重")
 	var plain := _spec(b, &"")
@@ -236,7 +236,7 @@ static func run_wind(t: TestCase) -> void:
 static func run_gear(t: TestCase) -> void:
 	t.begin("TERRAIN-01 · 会转的地板：每 6 秒，正中四格上的武器少等一会儿，双方都是；不推别的")
 	var c := Elite._c()
-	var b := _board(c, [["steel_greatsword", 2, 0], ["knife", 5, 0]])
+	var b := _board(c, [["granite_maul", 2, 0], ["knife", 5, 0]])
 	var ids := _uids(b)
 	t.eq(_spec(b, Terrain.GEAR).terrain["uids"], [ids[0]], "只有正中那把")
 	var r := _duel(b, Terrain.GEAR, 20.0)
@@ -266,7 +266,7 @@ static func run_moss(t: TestCase) -> void:
 static func run_codec(t: TestCase) -> void:
 	t.begin("TERRAIN-01 · 诊断包编了再解，重打一遍一样；平地的包里没有这一项")
 	var c := Elite._c()
-	var b := _board(c, [["knife", 0, 0], ["steel_greatsword", 2, 0], ["knife", 5, 3]])
+	var b := _board(c, [["knife", 0, 0], ["granite_maul", 2, 0], ["knife", 5, 3]])
 	for id in Terrain.ALL:
 		var rules: Array[AbilityRule] = []
 		var one := _spec(b, id)

@@ -204,7 +204,7 @@ static func run_wins(t: TestCase) -> void:
 			for bag: String in BAGS:
 				if won.has(bag):
 					continue
-				var board := GridInventory.new(Vector2i(8, 6))
+				var board := GridInventory.new(Vector2i(10, 7))
 				for id: StringName in BAGS[bag]:
 					t.check(board.try_add(ItemInstance.create(r.items.get_def(id))), "%s 放得下" % id)
 				var inp := CompileInput.of((load("res://data/characters/brutus.tres") as CharacterDef).baseline())

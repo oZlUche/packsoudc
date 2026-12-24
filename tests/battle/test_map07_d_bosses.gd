@@ -76,7 +76,7 @@ static func run_column(t: TestCase) -> void:
 	var pair := Bosses._board(t, c, [["knife", Vector2i(1, 0)], ["knife", Vector2i(6, 0)]])
 	t.eq([AnchorDrop.column_of(pair, -1), AnchorDrop.column_of(pair, 0), AnchorDrop.column_of(pair, 1)], [1, 1, 6], "两列一样多：左倾砸左、放平砸左、右倾砸右")
 	t.eq([AnchorDrop.column_of(Bosses._board(t, c, []), 0), AnchorDrop.column_of(null, 0)], [-1, -1], "空背包不砸")
-	var wide := Bosses._board(t, c, [["greatsword", Vector2i(2, 0)], ["steel_round_shield", Vector2i(3, 4)]])
+	var wide := Bosses._board(t, c, [["greatsword", Vector2i(2, 0)], ["steel_round_shield", Vector2i(4, 2)]])
 	var sword := _uid(wide, &"greatsword")
 	var me := _me(wide)
 	for x in wide.size.x:
@@ -201,7 +201,7 @@ static func run_numbers(t: TestCase) -> void:
 
 ## 摆法不同的几套包（同一批武器的两种摆法算一套）
 const KITS := {
-	"双手剑加盾": [["greatsword", Vector2i(3, 0)], ["steel_round_shield", Vector2i(0, 0)], ["leather_armor", Vector2i(5, 3)]],
+	"双手剑加盾": [["greatsword", Vector2i(2, 0)], ["steel_round_shield", Vector2i(0, 0)], ["leather_armor", Vector2i(5, 3)]],
 	"三把匕首": [["steel_stiletto", Vector2i(0, 0)], ["steel_twin_blades", Vector2i(3, 0)], ["quenched_dagger", Vector2i(7, 0)]],
 	"火法杖": [["mage_staff", Vector2i(2, 2)], ["fire_crystal", Vector2i(0, 2)], ["fire_crystal", Vector2i(3, 2)], ["fire_crystal", Vector2i(0, 3)], ["leather_armor", Vector2i(5, 5)]],
 	"斧剑加盾": [["steel_axe", Vector2i(0, 0)], ["steel_broadsword", Vector2i(7, 0)], ["steel_round_shield", Vector2i(3, 0)]],

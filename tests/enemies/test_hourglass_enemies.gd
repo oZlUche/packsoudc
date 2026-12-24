@@ -8,7 +8,7 @@ const FIGHTS := 40     # 验收跑的是 100 场（自测报告），套件里�
 const KITS := {
 	"双匕首": [&"quenched_dagger", &"quenched_dagger", &"leather_armor", &"salve"],
 	"重锤": [&"warhammer", &"leather_armor", &"salve"],
-	"流血": [&"bloodletter", &"leather_armor", &"salve"],
+	"流血": [&"bonefang_dagger", &"leather_armor", &"salve"],
 }
 
 

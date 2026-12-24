@@ -9,11 +9,11 @@ const BOW := &"shortbow"
 const NEW: Array[StringName] = [&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows"]
 
 
-## 短弓占 (3,1)(4,1)(3,2)(3,3)(4,3)，箭在 (4,2)
+## 短弓占 (3,1) 到 (4,3)，箭在右边 (5,2)
 static func _with(db: ItemDatabase, arrow: StringName, more: Array = []) -> CombatantSpec:
 	var rows: Array = [[BOW, Vector2i(3, 1)]]
 	if arrow != &"":
-		rows.append([arrow, Vector2i(4, 2)])
+		rows.append([arrow, Vector2i(5, 2)])
 	return H._steady(H._kit(db, rows + more))
 
 
@@ -98,7 +98,7 @@ static func run_hook(t: TestCase) -> void:
 	t.check(float(slowed[0]) > float(base[0]), "第一下来得晚：%s 对 %s" % [slowed[0], base[0]])
 	t.check(slowed.size() >= base.size() - 2, "没有被锁住：%d 对 %d" % [slowed.size(), base.size()])
 	# 两把弓都装：限制跟着被钩的那件走，不翻倍
-	var two := H._steady(H._kit(db, [[BOW, Vector2i(0, 0)], [&"hook_arrows", Vector2i(1, 1)], [BOW, Vector2i(3, 0)], [&"hook_arrows", Vector2i(4, 1)]]))
+	var two := H._steady(H._kit(db, [[BOW, Vector2i(0, 0)], [&"hook_arrows", Vector2i(2, 1)], [BOW, Vector2i(4, 0)], [&"hook_arrows", Vector2i(6, 1)]]))
 	var both := H._phase(U1._fight(two, foe, 12.0), WeaponHabits.DELAY).map(func(e: BattleEvent) -> float: return H._sec(e.time))
 	for i in range(1, both.size()):
 		t.check(both[i] - both[i - 1] >= 3.0, "两把弓也隔 3 秒：%s" % [both])
@@ -164,9 +164,9 @@ static func run_wear(t: TestCase) -> void:
 		return
 	var board := U1._board()
 	U1._put(board, c.items, BOW, Vector2i(0, 0))
-	var thread := U1._put(board, c.items, &"threaded_arrows", Vector2i(1, 1))
-	U1._put(board, c.items, BOW, Vector2i(3, 0))
-	var wood := U1._put(board, c.items, &"arrows", Vector2i(4, 1))
+	var thread := U1._put(board, c.items, &"threaded_arrows", Vector2i(2, 1))
+	U1._put(board, c.items, BOW, Vector2i(4, 0))
+	var wood := U1._put(board, c.items, &"arrows", Vector2i(6, 1))
 	s.board = board
 	var node := CS._battle_node(s)
 	var settle := func(side: int) -> void:

@@ -90,7 +90,7 @@ static func run_bell(t: TestCase) -> void:
 	var one := U1._fight(H._kit(db, [[&"hand_bell", Vector2i(0, 0)]]), foe, 12.0)
 	t.eq(_notes(one, Instruments.DELAY).map(func(e: BattleEvent) -> int: return e.get_int(&"fp")), [StatMath.from_float(0.2), StatMath.from_float(0.2), StatMath.from_float(0.2)], "4、8、12 秒各 0.2 秒")
 	var free := H._fires(U1._fight(U1._dummy(), foe, 30.0), foe, &"longsword", 1).size()
-	var many: Array = [[&"casting_net", Vector2i(0, 0)], [&"shortbow", Vector2i(3, 0)], [&"hook_arrows", Vector2i(4, 1)], [&"bone_flute", Vector2i(7, 0)]]
+	var many: Array = [[&"casting_net", Vector2i(0, 0)], [&"shortbow", Vector2i(3, 0)], [&"hook_arrows", Vector2i(5, 1)], [&"bone_flute", Vector2i(7, 0)]]
 	for x in 8:
 		for y in [4, 5]:
 			many.append([&"hand_bell", Vector2i(x, y)])
@@ -110,7 +110,7 @@ static func run_reed(t: TestCase) -> void:
 	t.begin("INSTR-01 · 芦管：去掉自己层数最多的减益 2 层")
 	var db := U1._db()
 	var spec := H._kit(db, [[&"reed_pipe", Vector2i(0, 0)]])
-	var foe := H._kit(db, [[&"shortbow", Vector2i(0, 0)], [&"poison_arrows", Vector2i(1, 1)]])
+	var foe := H._kit(db, [[&"shortbow", Vector2i(0, 0)], [&"poison_arrows", Vector2i(2, 1)]])
 	var r := U1._fight(spec, foe, 11.0)
 	var gone: Array = r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.STATUS_UNSTACKED and e.side == 0 and String(e.payload.get("reason", "")) == "removed")
 	t.eq(gone.map(func(e: BattleEvent) -> Array: return [H._sec(e.time), String(e.payload["buff"]), e.get_int(&"delta")]), [[5.0, "poison", -2], [10.0, "poison", -2]], "5、10 秒各去 2 层中毒")
@@ -120,12 +120,12 @@ static func run_reed(t: TestCase) -> void:
 static func run_lute(t: TestCase) -> void:
 	t.begin("INSTR-01 · 角琴：每 6 秒，挨着的武器剩余等待缩短 50%")
 	var db := U1._db()
-	var spec := H._kit(db, [[&"horn_lute", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)], [&"longsword", Vector2i(6, 0)]])
+	var spec := H._kit(db, [[&"horn_lute", Vector2i(0, 0)], [&"greatsword", Vector2i(1, 0)], [&"longsword", Vector2i(6, 0)]])
 	_late(spec, &"greatsword", 1.5)     # 大剑 2 秒一下，挪开免得正好同一刻
 	var r := U1._fight(spec, U1._dummy(), 6.0)
 	var rows := _notes(r, Instruments.HURRY)
 	t.eq(rows.map(func(e: BattleEvent) -> int: return e.get_int(&"target")), [H._uid(spec, &"greatsword")], "只有挨着的那把")
-	var alone := _late(H._kit(db, [[&"greatsword", Vector2i(2, 0)]]), &"greatsword", 1.5)
+	var alone := _late(H._kit(db, [[&"greatsword", Vector2i(1, 0)]]), &"greatsword", 1.5)
 	var a := H._fires(U1._fight(alone, U1._dummy(), 14.0), alone, &"greatsword")
 	var b := H._fires(U1._fight(spec, U1._dummy(), 14.0), spec, &"greatsword")
 	var next: float = a.filter(func(s: float) -> bool: return s > 6.0)[0]
@@ -157,16 +157,16 @@ static func run_double(t: TestCase) -> void:
 	t.begin("INSTR-01 · 合上时每一种都是两份：鼓 +30%、芦管 4 层、角琴让那把马上出手")
 	var db := U1._db()
 	# 皮鼓 6 秒那次和骨笛合上
-	var spec := H._steady(H._kit(db, [[&"hide_drum", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)], [&"bone_flute", Vector2i(6, 0)]]))
+	var spec := H._steady(H._kit(db, [[&"hide_drum", Vector2i(0, 0)], [&"greatsword", Vector2i(1, 0)], [&"bone_flute", Vector2i(6, 0)]]))
 	_late(spec, &"greatsword", 0.5)
-	var alone := H._steady(H._kit(db, [[&"greatsword", Vector2i(2, 0)]]))
+	var alone := H._steady(H._kit(db, [[&"greatsword", Vector2i(1, 0)]]))
 	var base: float = _dealt(U1._fight(alone, U1._dummy(), 9.0), alone, &"greatsword")[0][1]
 	var r := U1._fight(spec, U1._dummy(), 9.0)
 	t.eq(_times(_notes(r, Instruments.PAIR)), [6.0], "骨笛和皮鼓第 6 秒合上")
 	var after: Array = _dealt(r, spec, &"greatsword").filter(func(h: Array) -> bool: return float(h[0]) > 6.0)
 	t.check(absf(float(after[0][1]) - base * 1.3) < 0.01, "合上之后那一下 +30%%：%s 对 %s" % [after[0][1], base])
 	# 芦管 5 秒、手铃推到 5 秒
-	var foe := H._kit(db, [[&"shortbow", Vector2i(0, 0)], [&"poison_arrows", Vector2i(1, 1)]])
+	var foe := H._kit(db, [[&"shortbow", Vector2i(0, 0)], [&"poison_arrows", Vector2i(2, 1)]])
 	for late: float in [0.9, 1.0, 1.1]:
 		var reed := _late(H._kit(db, [[&"reed_pipe", Vector2i(0, 0)], [&"hand_bell", Vector2i(1, 0)]]), &"hand_bell", late)
 		var n := 0
@@ -178,7 +178,7 @@ static func run_double(t: TestCase) -> void:
 		t.eq(n, mini(4, had), "手铃 %.1f 秒：去 4 层（当时有 %d 层）" % [4.0 + late, had])
 	# 角琴 6 秒，手铃推到前后各一次
 	for late: float in [1.9, 2.1]:
-		var lute := _late(H._kit(db, [[&"horn_lute", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)], [&"hand_bell", Vector2i(6, 0)]]), &"hand_bell", late)
+		var lute := _late(H._kit(db, [[&"horn_lute", Vector2i(0, 0)], [&"greatsword", Vector2i(1, 0)], [&"hand_bell", Vector2i(6, 0)]]), &"hand_bell", late)
 		_late(lute, &"greatsword", 1.5)
 		var ring := maxf(6.0, 4.0 + late)
 		var hit := H._fires(U1._fight(lute, foe, 7.0), lute, &"greatsword").filter(func(x: float) -> bool: return x > 5.6)
@@ -250,7 +250,7 @@ static func run_markers(t: TestCase) -> void:
 	var db := U1._db()
 	var board := U1._board()
 	var drum := U1._put(board, db, &"hide_drum", Vector2i(0, 0))
-	U1._put(board, db, &"greatsword", Vector2i(2, 0))
+	U1._put(board, db, &"greatsword", Vector2i(1, 0))
 	var view := InventoryView.new()
 	view.inventory = board
 	var lit: Array = view._grant_lit(drum)

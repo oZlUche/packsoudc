@@ -86,16 +86,16 @@ static func run_table(t: TestCase) -> void:
 	var res := _fight(_spec(run, set_[0], 8.0), _foe(4.0), 6.0)
 	t.eq(_marks(res, HundredArms.HIT), [0.6, 1.2, 1.8, 2.4], "四招的时刻")
 	t.eq(_stamina(res), [6, 4, 2, 0], "每招付 2 点")
-	t.eq(_hits(res), [0, 5, 4, 0], "实伤")
+	t.eq(_hits(res), [0, 5, 4, 2], "实伤")
 	t.eq(_marks(res, HundredArms.MISS), [5.4], "5.4 秒纱布就绪，没耐力，只断一次")
 	t.eq(_marks(res, &"skill_reset"), [5.4], "连击跟着清一次")
 	var turn := _board(run, ["steel_round_shield", "brass_gear", "ale", "bandage"])
-	t.eq(_hits(_fight(_spec(run, turn[0], 8.0), _foe(4.0), 3.0)), [4, 1, 3, 0], "换顺序后的实伤")
+	t.eq(_hits(_fight(_spec(run, turn[0], 8.0), _foe(4.0), 3.0)), [4, 1, 5, 0], "换顺序后的实伤")
 	for one in [set_, turn]:
 		var sum := 0
 		for n in _hits(_fight(_spec(run, one[0], 8.0), _foe(0.0), 3.0)):
 			sum += int(n)
-		t.eq(sum, 21, "没有格挡：两套首轮都是 21")
+		t.eq(sum, 23, "没有格挡：两套首轮都是 23")
 	run.dispose()
 
 
@@ -103,7 +103,7 @@ static func run_raw(t: TestCase) -> void:
 	t.begin("百器 · 招式威力表与动作细节")
 	var run := _run()
 	var want := {"riposte_buckler": ["shield", 5], "steel_round_shield": ["shield", 7], "kite_shield": ["shield", 8], "leather_armor": ["armor", 6],
-		"chain_mail": ["armor", 7], "knife": ["weapon", 4], "shortsword": ["weapon", 6], "bandage": ["remedy", 3], "salve": ["remedy", 4], "ale": ["food", 4],
+		"chain_mail": ["armor", 7], "knife": ["weapon", 4], "shortsword": ["weapon", 6], "bandage": ["remedy", 3], "salve": ["remedy", 4], "ale": ["food", 6],
 		"field_rations": ["food", 5], "brass_gear": ["component", 4], "steam_vent": ["component", 5], "poison_vial": ["material", 3], "whetstone": ["material", 4]}
 	for id in want:
 		var def := run.items.get_def(StringName(String(id)))
@@ -132,7 +132,7 @@ static func run_details(t: TestCase) -> void:
 	HundredArms.break_forms(st)
 	t.check(not bool(e.strike(st, 3, 0)["finish"]), "断连后重新凑")
 	var run := _run()
-	var jars := _board(run, ["ale", "clay_bowls"])
+	var jars := _board(run, ["mead", "clay_bowls"])
 	t.eq(_hits(_fight(_spec(run, jars[0], 100.0), _foe(4.0), 1.3)), [0, 2], "上一招被挡完：陶碗 4 + 2 - 4")
 	var vials := _board(run, ["poison_vial", "poison_vial", "poison_vial"])
 	var spec := _spec(run, vials[0], 100.0)

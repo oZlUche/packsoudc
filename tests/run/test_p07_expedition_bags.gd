@@ -117,17 +117,17 @@ static func run_unload(t: TestCase) -> void:
 	var meta := MetaState.new()
 	var off: Array = []
 	var b := _board(c, meta, ch, off)
-	var ale := _put(c, meta, b, &"ale", Vector2i(5, 1))
+	var ale := _put(c, meta, b, &"salve", Vector2i(5, 1))
 	var before := RunState.layout_of(b)
 	var p := P07ExpeditionBags.step(b, ch, meta, c.items, off, "preview", ["C"])
-	t.eq([bool(p["ok"]), (p["note"].get("moves", []) as Array).size(), (p["note"].get("stuck", []) as Array).size()], [true, 1, 0], "预览：麦酒要挪一处")
+	t.eq([bool(p["ok"]), (p["note"].get("moves", []) as Array).size(), (p["note"].get("stuck", []) as Array).size()], [true, 1, 0], "预览：药膏要挪一处")
 	t.eq(RunState.layout_of(b), before, "预览不动棋盘")
 	var r := P07ExpeditionBags.step(b, ch, meta, c.items, off, "unload", ["C"])
 	t.check(bool(r["ok"]), "确认卸下")
 	t.eq([P07ExpeditionBags.loan_on(b, "C"), off.size()], [null, 1], "借包 C 下来了，留在这一页")
-	t.check(b.get_item(ale.uid) != null and ale.origin != Vector2i(5, 1), "麦酒挪到 %s" % ale.origin)
+	t.check(b.get_item(ale.uid) != null and ale.origin != Vector2i(5, 1), "药膏挪到 %s" % ale.origin)
 	t.eq(meta.rack.item_count(), 0, "没进包架")
-	t.eq(int(P07ExpeditionBags.room(b, ch, meta, c.items, off)["free"]), 12, "可用 17 − 4 − 麦酒 1 = 12")
+	t.eq(int(P07ExpeditionBags.room(b, ch, meta, c.items, off)["free"]), 12, "可用 17 − 4 − 药膏 1 = 12")
 	var back := P07ExpeditionBags.step(b, ch, meta, c.items, off, "put_back", ["C"])
 	t.check(bool(back["ok"]) and P07ExpeditionBags.loan_on(b, "C") != null and off.is_empty(), "放回推荐位")
 	# 塞满再卸：放不下就整步拒绝
@@ -136,7 +136,7 @@ static func run_unload(t: TestCase) -> void:
 	var full := _board(c, g, ch, off2)
 	for y in full.size.y:
 		for x in full.size.x:
-			_put(c, g, full, &"ale", Vector2i(x, y))
+			_put(c, g, full, &"salve", Vector2i(x, y))
 	var snap := RunState.layout_of(full)
 	var pv := P07ExpeditionBags.step(full, ch, g, c.items, off2, "preview", ["B"])
 	t.eq([bool(pv["ok"]), (pv["note"]["stuck"] as Array).size() > 0], [false, true], "塞满：预览列出放不下的")

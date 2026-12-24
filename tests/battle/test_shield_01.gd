@@ -130,13 +130,13 @@ static func run_spikes(t: TestCase) -> void:
 static func run_spring(t: TestCase) -> void:
 	t.begin("SHIELD-01 · 弹簧圆盾：每格挡 4 次，挨着的武器提前 0.4 秒；隔一格、不是武器不动；命中不推")
 	var db := U1._db()
-	var spring := [&"spring_buckler", Vector2i(2, 2)]
+	var spring := [&"spring_buckler", Vector2i(2, 1)]
 	var run := func(rows: Array) -> Array:
 		var spec := WH._kit(db, rows)
 		var r := U1._fight(spec, _foe(db), 20.0)
 		return [WH._phase(r, WeaponHabits.PUSH), WH._fires(r, spec, &"granite_maul").size(), r, spec]
-	var near: Array = run.call([spring, [&"granite_maul", Vector2i(4, 2)]])
-	var far: Array = run.call([spring, [&"granite_maul", Vector2i(5, 2)]])
+	var near: Array = run.call([spring, [&"granite_maul", Vector2i(4, 1)]])
+	var far: Array = run.call([spring, [&"granite_maul", Vector2i(5, 1)]])
 	var blocked := _blocks(near[2]).filter(func(n: float) -> bool: return n > 0.0).size()
 	t.check(not (near[0] as Array).is_empty() and (near[0] as Array).size() <= blocked >> 2, "格挡 %d 次，推了 %d 次" % [blocked, (near[0] as Array).size()])
 	t.check((near[0] as Array).all(func(e: BattleEvent) -> bool: return e.get_int(&"fp") <= StatMath.from_float(0.4)), "每次最多 0.4 秒")

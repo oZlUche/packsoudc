@@ -139,10 +139,10 @@ static func run_spring(t: TestCase) -> void:
 static func run_rope(t: TestCase) -> void:
 	t.begin("HUNTER-02 · 割绳人：第 3 秒停最下面有东西的那一行 5 秒，只割一次；上面的照打；空背包、只有包都不出错")
 	var c := _c()
-	var board := Bosses._board(t, c, [["knife", Vector2i(0, 0)], ["knife", Vector2i(3, 3)], ["club", Vector2i(5, 2)]])
+	var board := Bosses._board(t, c, [["knife", Vector2i(0, 0)], ["knife", Vector2i(3, 5)], ["club", Vector2i(5, 2)]])
 	var me := Bosses._compile(board, 90000.0)
 	var low := FoePrepare.bottom_uids(board, me)
-	t.eq(low.map(func(u: int) -> Vector2i: return board.get_item(u).origin), [Vector2i(3, 3), Vector2i(5, 2)], "占到最下一行的两件，从左到右")
+	t.eq(low.map(func(u: int) -> Vector2i: return board.get_item(u).origin), [Vector2i(3, 5), Vector2i(5, 2)], "占到最下一行的两件，从左到右")
 	var foe := _foe(c, &"rope_cutter")
 	foe.trick_uids = low
 	var r := BattleSim.run(me, foe, Trio._rng(1), 20.0)

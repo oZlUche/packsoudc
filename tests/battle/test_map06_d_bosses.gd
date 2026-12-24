@@ -224,8 +224,8 @@ static func run_numbers(t: TestCase) -> void:
 		t.eq([BranchSnare.intel(spec) != "", HiveSwarm.intel(spec) != ""], [spec.snares, spec.hive_sting > 0], "敌情")
 
 
-const SWORD := [["greatsword", Vector2i(3, 2)], ["steel_round_shield", Vector2i(0, 0)], ["leather_armor", Vector2i(5, 5)], ["link_pin", Vector2i(0, 6)]]
-const SWORD_PACKED := [["greatsword", Vector2i(0, 0)], ["steel_round_shield", Vector2i(2, 0)], ["leather_armor", Vector2i(0, 3)], ["link_pin", Vector2i(2, 2)]]
+const SWORD := [["steel_twin_axes", Vector2i(3, 2)], ["steel_round_shield", Vector2i(0, 0)], ["leather_armor", Vector2i(5, 5)], ["link_pin", Vector2i(0, 6)]]
+const SWORD_PACKED := [["steel_twin_axes", Vector2i(0, 0)], ["steel_round_shield", Vector2i(2, 0)], ["leather_armor", Vector2i(0, 3)], ["link_pin", Vector2i(2, 2)]]
 const DAGGERS := [["steel_stiletto", Vector2i(0, 0)], ["steel_twin_blades", Vector2i(3, 0)], ["quenched_dagger", Vector2i(7, 0)]]
 const FIRE := [["mage_staff", Vector2i(2, 2)], ["fire_crystal", Vector2i(0, 2)], ["fire_crystal", Vector2i(3, 2)], ["fire_crystal", Vector2i(0, 3)], ["leather_armor", Vector2i(5, 5)]]
 
@@ -238,7 +238,7 @@ static func _wins(c: TestSupport.Content, board: GridInventory, boss: StringName
 
 
 static func run_two_kits(t: TestCase) -> void:
-	t.begin("MAP06-D · 每名首领两套不同的包打得赢；同一把双手剑，塞紧和散放对老树差得远")
+	t.begin("MAP06-D · 每名首领两套不同的包打得赢；同一把钢双斧，塞紧和散放对老树差得远")
 	var c := _c()
 	var tight := _wins(c, Bosses._board(t, c, SWORD_PACKED), BranchSnare.BOSS)
 	var loose := _wins(c, Bosses._board(t, c, SWORD), BranchSnare.BOSS)
