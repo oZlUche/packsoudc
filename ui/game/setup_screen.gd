@@ -2033,6 +2033,7 @@ func choose_chapter(i: int) -> void:
 	if chapter_index != i:
 		_quick_note.hide()
 	chapter_index = clampi(i, 0, _chapters.size() - 1)
+	_sync_stack()
 	GameDirector.warm_backdrop(chapter())     # 203：挑了这张图，底图先在后台读着
 	# 083：这一章能选的角色、能不能从仓库带东西，都跟着章节变。
 	# 161：章节在第三页才挑 —— 已经挑好的角色这一章也能用就留着（棋盘上带的东西不动），不能用才换回第一个
@@ -3001,6 +3002,9 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			ItemActions.disable(quick, UiText.t("act.on_loan"))
 			return out
 		out.append(ItemActions.lock(inst, from, save))
+		var swap := ItemActions.swap_layers(board, uid, _refresh)
+		if swap != null:
+			out.append(swap)
 		var eff := _spec_effect()
 		if eff != null and eff.reserves() and carried().has(inst) and eff.can_reserve(inst):     # FACTION-01：随行救护封存哪一份
 			var keep := ItemActions.make(&"reserve", UiText.t("act.reserve"), func():
@@ -3017,6 +3021,14 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
+
+
+## STACK-01：这块棋盘能共用几格、挑的这张图让不让新叠
+func _sync_stack() -> void:
+	if board == null:
+		return
+	board.stack_quota = BoardStack.quota_for(flow.meta.stack_level)
+	board.stack_shut = chapter() != null and chapter().hull_rule != null
 
 
 ## 改包的三项各研究到几级
@@ -3606,6 +3618,7 @@ func _rebuild_board() -> void:
 	if not loans and flow.meta.grant_starting_bags(ch, flow.items) > 0:
 		_gifted[ch.id] = true     # 255：这一回是第一次选他 —— 右栏的「首次赠包」小签亮着
 	board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：科技加宽 / 加高背架
+	_sync_stack()
 	board.select_faith(&"")     # 信仰重构 A：开局默认不奉神；记上空选择，界面读的是选择而不是组装结果
 	ch.shape_board(board, flow.items, flow.meta.allocate_uid, false)     # 255：缺格挖掉、随身之物先钉上（包绕开它们）
 	if loans:

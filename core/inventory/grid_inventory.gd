@@ -52,6 +52,8 @@ var _under: Dictionary = {}
 var stack_quota: int = 0
 ## STACK-01：玩家正选着「叠放」：落在别的东西上时先试叠上去。只在界面拖动时开，不存
 var stack_mode := false
+## STACK-01：这张图不能新叠（船骸会歪），已经叠着的不动。不存，装船身模块时设
+var stack_shut := false
 ## 置入序号的计数（8-4）：道具从别的容器进来时 +1 并盖到它身上（[member ItemInstance.placed_seq]）；同容器内挪位置不盖。跟着存档走
 ## 082：一件道具从别的容器置入了本容器（信力的「置入道具」听它；同容器内挪位置不发）
 signal placed(inst: ItemInstance)

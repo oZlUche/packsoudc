@@ -49,7 +49,7 @@ static func run_table(t: TestCase) -> void:
 	var sword := _put(c, b, &"shortsword", Vector2i(0, 0), 1)
 	var shield := _put(c, b, &"round_shield", Vector2i(3, 0))
 	var cost: float = _nums(b, sword)[3]
-	var weight := ItemWeight.of(sword.def) + ItemWeight.of(shield.def)
+	var weight := ItemWeight.total(b)
 	t.eq([_nums(b, sword)[0], _nums(b, shield)[1], b.shared_count()], [8.0, 5.0, 0], "分放")
 	b.remove(sword.uid)
 	b.remove(shield.uid)
@@ -60,7 +60,7 @@ static func run_table(t: TestCase) -> void:
 	t.eq([b.cell_uid(Vector2i(2, 0)), b.under_uid(Vector2i(2, 0))], [sword.uid, shield.uid], "共用格对外是上面那件")
 	t.check(BoardStack.swap(b, shield.uid), "换层")
 	t.eq([_nums(b, sword)[0], _nums(b, shield)[1], b.shared_count()], [5.33, 5.0, 1], "盾在上，剑露出 2/3")
-	t.eq([_nums(b, sword)[3], ItemWeight.of(sword.def) + ItemWeight.of(shield.def), ItemValue.of(sword.def)], [cost, weight, ItemValue.of(c.items.get_def(&"shortsword"))], "耐力、重量、卖价不变")
+	t.eq([_nums(b, sword)[3], ItemWeight.total(b), ItemValue.of(sword.def)], [cost, weight, ItemValue.of(c.items.get_def(&"shortsword"))], "耐力、重量、卖价不变")
 	t.check(BoardStack.swap(b, sword.uid), "再换回来")
 	t.eq([_nums(b, sword)[0], _nums(b, shield)[1]], [8.0, 3.75], "从原值重算，不连着打折")
 	t.check(_put(c, b, &"knife", Vector2i(0, 1), 1) != null, "省出来的两格横放一把匕首")
@@ -82,11 +82,11 @@ static func run_areas(t: TestCase) -> void:
 		t.check(absf(_nums(b, low)[1] - 5.0 * row[2]) < 0.02, "%s 遮 %d 格剩 %s（%s）" % [row[0], row[1], row[2], _nums(b, low)[1]])
 		if row[1] == BoardStack.cap_of(def.cell_count()) and def.cell_count() > row[1]:
 			t.eq(_why(c, b, &"salve", Vector2i(row[1], 0)), BoardStack.X_CAP, "再遮一格不行")
-	var b := _board(c, 4)
-	var hole := _put(c, b, &"plate_cuirass", Vector2i(0, 0))
-	t.eq(_why(c, b, &"salve", Vector2i(1, 2)), BoardStack.X_NONE, "落在空洞里：照普通摆放")
-	t.check(_put(c, b, &"salve", Vector2i(1, 2)) != null and b.shared_count() == 0, "不扣额度")
-	t.eq(BoardStack.shown(b, hole.uid), Vector2i(8, 8), "没被遮")
+	var far := _board(c, 4)
+	var hole := _put(c, far, &"plate_cuirass", Vector2i(0, 0))
+	t.eq(_why(c, far, &"salve", Vector2i(1, 2)), BoardStack.X_NONE, "落在空洞里：照普通摆放")
+	t.check(_put(c, far, &"salve", Vector2i(1, 2)) != null and far.shared_count() == 0, "不扣额度")
+	t.eq(BoardStack.shown(far, hole.uid), Vector2i(8, 8), "没被遮")
 
 
 static func run_rules(t: TestCase) -> void:
@@ -154,8 +154,11 @@ static func run_moves(t: TestCase) -> void:
 	shield = _put(c, b, &"round_shield", Vector2i(2, 0))
 	sword = _put(c, b, &"shortsword", Vector2i(0, 0), 1, true)
 	b.remove(shield.uid)
-	t.check(not sword.state.has(BoardStack.KEY), "真拿走了，记号擦掉")
-	t.check(not b.place(shield, Vector2i(2, 0)), "以后再放就是普通摆放")
+	t.check(b.can_place_item(shield, Vector2i(2, 0), 0), "放回原处算叠着")
+	b.place(shield, Vector2i(3, 0))
+	t.check(not sword.state.has(BoardStack.KEY), "放到别处就散了")
+	b.remove(shield.uid)
+	t.check(not b.place(shield, Vector2i(2, 0)), "散了以后就是普通摆放")
 	b.place(shield, Vector2i(3, 0))
 	b.remove(sword.uid)
 	_move(b, sword, Vector2i(1, 0), 1, true)
@@ -208,3 +211,70 @@ static func run_edges(t: TestCase) -> void:
 	var free := _put(c, b, &"knife", Vector2i(1, 2))
 	t.eq(BoardSlide.moved(b, BoardSlide.RIGHT, 2).keys(), [free.uid], "只有没叠的那把滑")
 	t.eq([sword.origin, shield.origin], [Vector2i(0, 0), Vector2i(2, 0)], "叠着的没动")
+
+
+static func run_tech(t: TestCase) -> void:
+	t.begin("STACK-01 · 研究：1/2/3/4 见识；加宽背架、加高背架有一样就行；等级推算出额度")
+	var defs := GameFlow.load_techs()
+	var def := TechService.find(defs, &"board_stack")
+	t.eq(def.tiers.map(func(x: TechTier) -> int: return x.insight), [1, 2, 3, 4], "价钱")
+	for id in ["board_cols", "board_rows"]:
+		var m := MetaState.new(GameFlow.load_meta_rules())
+		m.insight = 10
+		t.eq(TechService.gates_left(m, def), [{"tech": &"board_cols", "any": [&"board_cols", &"board_rows"] as Array[StringName], "level": 1}] as Array[Dictionary], "两样都没有")
+		t.check(not TechService.upgrade(m, def), "升不了")
+		m.tech_levels[id] = 1
+		for lv in [1, 2, 3, 4]:
+			t.check(TechService.upgrade(m, def), "有%s，升到 %d" % [id, lv])
+			t.eq([m.stack_level, BoardStack.quota_for(m.stack_level)], [lv, lv], "%d 级共用 %d 格" % [lv, lv])
+		t.eq([m.insight, TechService.upgrade(m, def), m.to_dict().has("stack_level")], [0, false, false], "共 10 点，四级到头，不入档")
+
+
+static func run_layout(t: TestCase) -> void:
+	t.begin("STACK-01 · 出征的摆法、照上回再来：叠着的还叠着；没研究就分开落地，东西不丢")
+	var c := _content()
+	var b := _board(c, 2)
+	var sword := _put(c, b, &"shortsword", Vector2i(0, 0), 1)
+	var shield := _put(c, b, &"round_shield", Vector2i(3, 1))
+	b.remove(sword.uid)
+	t.check(_move(b, sword, Vector2i(2, 2), 0, true) or _move(b, sword, Vector2i(1, 1), 1, true), "号小的叠在上面")
+	var rows := RunState.layout_of(b)
+	t.eq([rows[-1]["id"], rows[-1].get("top"), rows[-1].has("state")], ["shortsword", true, false], "叠在上面的最后摆，不带旧号")
+	var db := ItemDatabase.new()
+	for id in [&"shortsword", &"round_shield"]:
+		db.register(c.items.get_def(id))
+	db.register((b.bags()[0] as ItemInstance).def)
+	for level in [2, 0]:
+		var to := GridInventory.new(Vector2i(12, 8), RunState.BOARD_ID, true)
+		to.stack_quota = level
+		var ground := ItemStash.new(9, 0)
+		RunState.place_layout(to, JSON.parse_string(JSON.stringify(rows)), db, ground)
+		t.eq([to.shared_count(), to.item_count() + ground.item_count(), to.stack_mode], [1 if level > 0 else 0, 3, false], "额度 %d" % level)
+	var trip := RepeatTrip.row_of(sword)
+	t.eq([trip.get("top"), trip.has("mark"), RepeatTrip.clean_row(JSON.parse_string(JSON.stringify(trip))).get("top")], [true, false, true], "照上回再来那一行")
+	t.eq(RepeatTrip.row_of(shield).has("top"), false, "下面那件和平常一样")
+
+
+static func run_neighbours(t: TestCase) -> void:
+	t.begin("STACK-01 · 和折角、配重、衬板一只包只能选一样；会歪的船上不能新叠，叠着的能放回去")
+	var c := _content()
+	var b := GridInventory.new(Vector2i(8, 8), RunState.BOARD_ID, true)
+	b.stack_quota = 2
+	var bag := ItemInstance.create(c.items.get_def(&"sack"))
+	b.place(bag, Vector2i(2, 2))
+	var low := _put(c, b, &"iron_ore", Vector2i(2, 2))
+	var corner := BagFold.size_of(bag) - Vector2i.ONE
+	var moves := []
+	for to in BagFold.targets(BagFold.size_of(bag), corner, 3):
+		moves = [[corner, to]]
+	t.check(BagFold.check(b, bag, moves, 3)["why"] != BagFold.X_STACK, "没叠：照常")
+	var top := _put(c, b, &"salve", Vector2i(2, 2), 0, true)
+	t.eq([BagFold.check(b, bag, moves, 3)["why"], BagTune.set_ballast(b, bag, 1, false)["why"], BagTune.lining_why(b, bag, low, 1, 1)], [BagFold.X_STACK, BagFold.X_STACK, BagFold.X_STACK], "叠着：都不行")
+	t.check(BagFoldBox.why_text({"ok": false, "why": BagFold.X_STACK}) != "", "说得出原因")
+	b.stack_shut = true
+	b.remove(top.uid)
+	t.check(_move(b, top, Vector2i(2, 2), 0, true), "原来那对拿起来能放回去")
+	b.remove(top.uid)
+	t.eq(_why(c, b, &"salve", Vector2i(2, 2)), BoardStack.X_SHUT, "别的不能新叠")
+	for key in [BoardStack.X_LEVEL, BoardStack.X_QUOTA, BoardStack.X_LOWER, BoardStack.X_SMALL, BoardStack.X_CAP, BoardStack.X_WHOLE, BoardStack.X_THIRD, BoardStack.X_MANY, BoardStack.X_BAG, BoardStack.X_SHUT, BoardStack.X_SPOT]:
+		t.check(not UiText.t("stack.why_" + key).begins_with("stack."), "%s 有文案" % key)

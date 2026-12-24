@@ -30,6 +30,7 @@
 | bag_lining | 转向衬板 | Turning Liner | 机制 | 2 | 0 | 2 | smithy |  | 给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。 | Fit a liner under one item in a bag to turn its arrows without turning the item. | tech_bag_tune | {"kind": "lining"} |  |  |
 | pattern_lab | 拆样制模 | Pattern Workshop | 机制 | 2 | 0 | 3 | smithy | smithy: 2 | 给一张配方把料先留出来；缺一份普通辅料时，还能拿两份差不多的抵上。 | Set aside materials for a recipe, and stand in for a missing common material with two similar ones. | tech_rule | {"rule": "pattern_lab"} |  |  |
 | waymark | 路标拓印 | Waymark Rubbings | 机制 | 0 | 0 | 1 | scouting |  | 在岔路上留个标记，回来时就知道离开以后哪里变了。 | Leave a mark at a fork and learn what changed when you return. | tech_rule | {"rule": "waymark"} |  |  |
+| board_stack | 叠放工艺 | Overlap Packing | 机制 | 3 | 0 | 3 |  | board_cols\|board_rows: 1 | 同一只普通包里的两件东西能共用格子。压在上面的照常，垫在下面的按露出来的格数打折。 | Two items in one plain bag can share cells. The one on top works in full; the one below works by the share of its cells left showing. | tech_board_stack |  |  |  |
 
 ## 等级
 
@@ -89,3 +90,7 @@
 | waymark | 1 | 0 | 1 |  |  |
 | waymark | 2 | 0 | 2 |  |  |
 | waymark | 3 | 0 | 2 |  |  |
+| board_stack | 1 | 0 | 1 |  |  |
+| board_stack | 2 | 0 | 2 |  |  |
+| board_stack | 3 | 0 | 3 |  |  |
+| board_stack | 4 | 0 | 4 |  |  |

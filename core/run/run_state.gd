@@ -545,6 +545,7 @@ static func start(
 	# 原来那条水源（`EconomyRules.starting_balance` / `CharacterDef.starting_funds` / `starting_funds_bonus`）256 删了
 	s.wallet = Wallet.new(maxi(0, p_carry_funds))
 	s.board = GridInventory.new(board_size, BOARD_ID, true)
+	s.board.stack_quota = BoardStack.quota_for(int((p_module_inputs.get(BOARD_INPUT, {}) as Dictionary).get("stack", 0)))
 	if p_character != null:
 		p_character.shape_board(s.board, p_items)     # 255：缺格与随身之物在开局屏的摆盘之前（它们不进 layout_of）
 	s.storage = ItemStash.new(STORAGE_ID, 0)
@@ -1301,6 +1302,8 @@ func install_modules() -> void:
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
 	if chapter != null and chapter.root_rule != null:
 		install_module(RootModule.make(Weather.root_rule(self, chapter.root_rule)))     # MAP06-B：写了根须规则的章节才有
+	if board != null:
+		board.stack_shut = chapter != null and chapter.hull_rule != null     # STACK-01：会歪的船上不能新叠
 	if chapter != null and chapter.hull_rule != null:
 		install_module(HullModule.make(chapter.hull_rule))     # MAP07-A：写了船身规则的章节才有
 	if SpecialtyModule.wanted(self):
@@ -2116,10 +2119,12 @@ static func layout_of(board_: GridInventory, supply: Dictionary = {}, departure:
 	for inst in board_.items():
 		if not (inst as ItemInstance).is_pinned():     # 255：随身之物由角色在开局时自己钉（[method CharacterDef.shape_board]）
 			rows.append(inst)
-	# 包先摆（普通物品要落在包里），其余按 uid 顺序，稳定
+	# 包先摆（普通物品要落在包里），叠在别人上面的最后，其余按 uid 顺序，稳定
 	rows.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		if a.def.is_bag != b.def.is_bag:
 			return a.def.is_bag
+		if a.state.has(BoardStack.KEY) != b.state.has(BoardStack.KEY):
+			return b.state.has(BoardStack.KEY)
 		return a.uid < b.uid)
 	for inst in rows:
 		var it := inst as ItemInstance
@@ -2132,6 +2137,8 @@ static func layout_of(board_: GridInventory, supply: Dictionary = {}, departure:
 		var st := it.state.duplicate(true)
 		st.erase(ItemInstance.BASIS_KEY)     # 319：本金是一局里的账，开局时重记
 		st.erase(TempLayers.MARK_KEY)     # P04：临时赐福层不进快照
+		if st.erase(BoardStack.KEY):
+			row["top"] = true     # STACK-01：摆回时号会换，只记「叠在上面」
 		if not st.is_empty():
 			row["state"] = st     # 148：魔晶石剩几次跟着带进来
 		out.append(row)
@@ -2157,7 +2164,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			inst.state = (saved_state as Dictionary).duplicate(true)
 			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 			BagTune.normalize(inst)
-		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
+		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
 			if d.id == &"bag_star_ruler" and inst.state.get("star_loan") == true and board_.has_item(inst.uid):

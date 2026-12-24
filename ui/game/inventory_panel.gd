@@ -536,6 +536,9 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
+	var swap := ItemActions.swap_layers(_run.board, uid)
+	if swap != null:
+		out.append(swap)
 	if _patch_enabled() and _run.board.acts_as_bag(inst.def):
 		out.append(ItemActions.make(&"sew", "缝补", _patch_select.bind(inst)))
 	if ground_exit_notice == "" and inst.state.has(Bundle.KEY) and Bundle.limit(_run, inst) > 0:

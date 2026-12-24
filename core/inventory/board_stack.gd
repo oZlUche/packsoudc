@@ -22,6 +22,7 @@ const X_WHOLE := "whole"       ## 多格的上层得留至少一格在外面
 const X_THIRD := "third"       ## 最多两层，也不能同时参加两组
 const X_MANY := "many"         ## 两件一起压只许都是单格
 const X_BAG := "bag"           ## 得在同一只普通包里
+const X_SHUT := "shut"         ## 这张图不能新叠（船身会歪）
 const X_SPOT := "spot"         ## 地形放不下、压着两件以上、压着不能动的
 
 ## 能按面积折减的属性。物品基础值里有别的，就不能垫底
@@ -217,6 +218,8 @@ static func why(board: GridInventory, inst: ItemInstance, origin: Vector2i, rot:
 	low_out.append(low)
 	if board.stack_quota <= 0:
 		return X_LEVEL
+	if board.stack_shut and int(inst.state.get(KEY, 0)) != low.uid:     # 原来就压着它的照样能放回去、挪一挪
+		return X_SHUT
 	var mine := lower_of(board, low.uid)
 	if (mine != null and mine != inst) or uppers_of(board, inst.uid).any(func(u: ItemInstance) -> bool: return u != low):
 		return X_THIRD
@@ -230,6 +233,29 @@ static func why(board: GridInventory, inst: ItemInstance, origin: Vector2i, rot:
 	if from != null and from != low:
 		held -= _hides(board, from, inst)
 	return group_why(board, low, _at(low.def, low.origin, low.rotation), uppers, board.stack_quota - held)
+
+
+## 摆一件；[param top] = 记着它叠在别人上面，先照叠放摆
+static func put(board: GridInventory, inst: ItemInstance, origin: Vector2i, rot: int, top: bool) -> bool:
+	if not top:
+		return board.place(inst, origin, rot)
+	var was := board.stack_mode
+	var shut := board.stack_shut
+	board.stack_mode = true
+	board.stack_shut = false
+	var ok := board.place(inst, origin, rot)
+	board.stack_mode = was
+	board.stack_shut = shut
+	return ok
+
+
+## 叠上去之后：[下面那件露出几格, 全盘共用几格]。先用 [method why] 问过
+static func after(board: GridInventory, inst: ItemInstance, origin: Vector2i, rot: int, low: ItemInstance) -> Array[int]:
+	var here := 0
+	var under := _at(low.def, low.origin, low.rotation)
+	for c in _at(inst.def, origin, rot):
+		here += 1 if under.has(c) else 0
+	return [low.def.cell_count() - board.shared_cells(low.uid).size() - here, board.shared_count() + here]
 
 
 static func _hides(board: GridInventory, low: ItemInstance, up: ItemInstance) -> int:
@@ -299,11 +325,11 @@ static func _pair(board: GridInventory, uid: int) -> Array[ItemInstance]:
 	return [low, ups[0]] as Array[ItemInstance] if ups.size() == 1 else [] as Array[ItemInstance]
 
 
-## 摆法变完之后对一遍：已经不压着了的，记号擦掉
+## 摆法变完之后对一遍：已经不压着了的，记号擦掉。下面那件暂时不在这块棋盘上的留着，放回原处还是它垫着
 static func sync(c: ItemContainer) -> void:
 	var g := c as GridInventory
 	for it: ItemInstance in c.items():
-		if it.state.has(KEY) and (g == null or lower_of(g, it.uid) == null):
+		if it.state.has(KEY) and (g == null or g.stack_quota <= 0 or (lower_of(g, it.uid) == null and g.has_item(int(it.state[KEY])))):
 			it.state.erase(KEY)
 
 

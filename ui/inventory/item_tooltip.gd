@@ -188,6 +188,9 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_escort_now") % Names.of_item(guarded[0])))
 	if board == null or not board.has_item(inst.uid):
 		return out
+	var part := BoardStack.shown(board as GridInventory, inst.uid)
+	if part.x < part.y:     # STACK-01
+		out.append("[color=@dim]%s[/color]" % UiText.t("stack.under") % [part.x, part.y])
 	var frame: Dictionary = frame_probe.call() if frame_probe.is_valid() else {}
 	if int(frame.get("total", 0)) > 0 and int(frame["bag"]) == inst.uid:
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_given") % int(frame["total"])))
