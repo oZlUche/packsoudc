@@ -104,7 +104,7 @@ static func run_half(t: TestCase) -> void:
 
 
 static func run_meet(t: TestCase) -> void:
-	t.begin("RIDGE-BOSS-03 · 同名的武器在前后半秒里出手（要另一把）：抵掉、四成弹回给他；差一点点就不算；一次出手抵一下；别的武器不算")
+	t.begin("RIDGE-BOSS-03 · 同名的武器在前后半秒里出手（要另一把，3 秒一次）：抵掉、四成弹回给他；差一点点就不算；一次出手抵一下；别的武器不算")
 	var c := _c()
 	var twin := [["knife", Vector2i(0, 0)], ["knife", Vector2i(1, 0)], ["longsword", Vector2i(4, 0)]]
 	for row: Array in [[3.5, true], [3.49, false]]:     # 回声 4.0 到：早的一侧
@@ -140,6 +140,16 @@ static func run_meet(t: TestCase) -> void:
 	other.now = 4 * SEC
 	other.sides[1].trick.item_fired(other, 0, v[2], true)
 	t.eq(_walk(other, 9.0), [[4.0, v[0], "back"]], "长剑抵不了匕首的")
+	var fast := _still(t, c, twin)
+	v = _uids(fast)
+	for i in 5:
+		_hit(fast, v[i % 2], 1.0 + i)
+	var seen := []
+	for i in 6:     # 4、5、6、7、8 秒各到一下，每次都正好有另一把出手
+		seen.append_array(_walk(fast, 3.99 + i))
+		fast.sides[1].trick.item_fired(fast, 0, v[(i + 1) % 2], true)
+	seen.append_array(_walk(fast, 12.0))
+	t.eq(seen.map(func(x: Array) -> String: return x[2]), ["met", "back", "back", "met", "back"], "同一种武器 3 秒里只抵一下 %s" % str(seen))
 	var own := _still(t, c, twin)
 	v = _uids(own)
 	_hit(own, v[0], 1.0)

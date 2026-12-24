@@ -3,12 +3,12 @@
 class_name EchoLine
 extends Control
 
-const SIZE := Vector2(330, 78)
-const PAD := 14.0
-const TOP := 20.0
-const LOW := 58.0
-const ICON := 20.0
-const DOT := 2.5
+const SIZE := Vector2(460, 112)
+const PAD := 20.0
+const TOP := 26.0
+const LOW := 84.0
+const ICON := 32.0
+const DOT := 3.5
 const MET := Color(0.95, 0.78, 0.32)
 const ECHO_ALPHA := 0.6
 

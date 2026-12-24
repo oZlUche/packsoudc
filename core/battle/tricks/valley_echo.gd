@@ -1,7 +1,7 @@
 ## 喊山的人（RIDGE-BOSS-03，设计稿 docs/plans/2026-12-24-echoing-herald.md）：你每件武器打中他，过 [constant WAIT] 回声还你 [constant SHARE]%，
 ## 他的生命一半以后改成 [constant WAIT_LOW]。按打中的先后一件一件还，同一把武器连着打中只记后一次。
 ##
-## 回声还来的前后 [constant NEAR] 里，你有另一把同名的武器出手，就抵掉这一下，反弹给他；一次出手抵一下。同一把自己抵不了自己的。
+## 回声还来的前后 [constant NEAR] 里，你有另一把同名的武器出手，就抵掉这一下，反弹给他；一次出手抵一下，同一种武器每 [constant MEET_EVERY] 最多抵一下，同一把自己抵不了自己的。
 ## 刚好在到点之后才出手的那一侧这样做：到点时有同名的武器排在 [constant NEAR] 以内，先等它；等不到（被停住、付不起耐力）再落下来。
 ## 任意 [constant NEAR] 里最多还 [constant CROWD] 下，多的往后排。
 ##
@@ -145,7 +145,7 @@ static func _share(row: Dictionary) -> int:
 
 
 func describe(_spec: CombatantSpec) -> String:
-	return UiText.t("trick.valley") % [StatMath.to_int(WAIT), SHARE, StatMath.to_int(WAIT_LOW)]
+	return UiText.t("trick.valley") % [StatMath.to_int(WAIT), SHARE, StatMath.to_int(MEET_EVERY), StatMath.to_int(WAIT_LOW)]
 
 
 func line(e: BattleEvent, item: Callable) -> String:
