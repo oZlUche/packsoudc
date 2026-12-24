@@ -64,6 +64,10 @@ var _skip: Button
 ## KIT-02 抄经夹：点了「夹住」键、等玩家点一张
 var _folder: Button
 var folding := false
+## FACTION-05【静思】：点了键、等玩家点一张；复诵（改成隔一次）/ 放弃 那颗键
+var _still: Button
+var stilling := false
+var _late: Button
 var _note: Label
 ## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
 var tip: HoverTip = null
@@ -116,6 +120,12 @@ func _init(p_level: LevelModule) -> void:
 	_folder = _key(toggle_folder)
 	_folder.name = "Folder"
 	_keys.add_child(_folder)
+	_still = _key(toggle_still)
+	_still.name = "Still"
+	_keys.add_child(_still)
+	_late = _key(toggle_late)
+	_late.name = "StillLate"
+	_keys.add_child(_late)
 	_advance_back = _key(_close_advance)
 	_advance_back.name = "AdvanceBack"
 	_keys.add_child(_advance_back)
@@ -199,6 +209,10 @@ func rebuild() -> void:
 		notes.append(UiText.t("level.remove_tip"))
 	if folding:
 		notes.append(UiText.t("kit.folder_tip"))
+	if stilling:
+		notes.append(UiText.t("still.tip"))
+	if StillPick.can_drop(level):
+		notes.append(UiText.t("still.wait") % _card_name(StringName(StillPick.card(level))))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
 	var avoid := P07EarthAvoid.note(level)     # P07-L1-01：这一批按本趟暂避判过：避开 / 本批暂不避开 / 本批原本就不可选
@@ -220,6 +234,8 @@ func rebuild() -> void:
 		_remove.visible = false
 		_skip.visible = false
 		_folder.visible = false
+		_still.visible = false
+		_late.visible = false
 		_advance_back.text = UiText.pick({"zh":"返回", "en":"Back"})
 		_advance_back.disabled = false
 		_advance_back.visible = true
@@ -290,7 +306,17 @@ func rebuild() -> void:
 	_folder.tooltip_text = UiText.t("kit.folder_tip")
 	_folder.modulate = Color(1.0, 0.86, 0.7) if folding else Color.WHITE
 	_advance_back.visible = false
-	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
+	_still.visible = _page == 0 and StillPick.open(level)     # FACTION-05：没有【跳过】就不摆
+	stilling = stilling and _still.visible
+	_still.text = UiText.t("still.key")
+	_still.tooltip_text = UiText.t("still.tip")
+	_still.modulate = Color(1.0, 0.86, 0.7) if stilling or StillPick.marking(level) else Color.WHITE
+	var dropping := StillPick.can_drop(level)
+	_late.visible = _page == 0 and (dropping or StillPick.late_open(level))
+	_late.text = UiText.t("still.drop" if dropping else "still.late")
+	_late.tooltip_text = UiText.t("still.drop_tip" if dropping else "still.late_tip")
+	_late.modulate = Color(1.0, 0.86, 0.7) if not dropping and bool(level.still.get(StillPick.LATE, false)) else Color.WHITE
+	_keys.visible = _reroll.visible or _remove.visible or _skip.visible or _still.visible or _late.visible
 	_refresh_layout()
 
 
@@ -499,6 +525,8 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
 	if _tools() != null and _tools().kept(level) == String(cid):
 		layer_text = UiText.t("kit.folder_held")
+	if StillPick.marking(level) and StillPick.card(level) == String(cid):
+		layer_text = UiText.t("still.held_late" if bool(level.still.get(StillPick.LATE, false)) else "still.held")
 	var layer := UiTheme.make_label(layer_text, 13, LAYER_INK)
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -667,7 +695,7 @@ func _icon_of(cid: StringName) -> Texture2D:
 static func role_icon(role: String) -> Texture2D:
 	if role == "gambler":
 		return UiTheme.art_cached("cost_money")     # 赌徒的牌还没有自己的图：先用钱币
-	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search", "merchant": "card_next_search"}.get(role, ""))
+	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search", "merchant": "card_next_search", "gardener": "card_next_search"}.get(role, ""))
 	return UiTheme.art_cached("level/" + icon) if icon != "" else null
 
 
@@ -774,6 +802,41 @@ func _expand_options(i: int, cid: StringName) -> void:
 	_cards.add_child(back)
 
 
+## GARDENER-02【复种】：两种方式各一颗键，选了整趟不变
+func _resow_ways(i: int) -> void:
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	_keys.hide()
+	_pages.hide()
+	_title.text = UiText.t("garden.pick_way")
+	_note.text = ""
+	for way in [GardenerField.STAY, GardenerField.CARRY_ON]:
+		var column := UiTheme.vbox(10)
+		column.custom_minimum_size.x = 300
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		_cards.add_child(column)
+		var button := UiTheme.make_button(UiText.t("garden." + way), _pick_way.bind(i, int(way == GardenerField.CARRY_ON)), UiPalette.Tier.SECONDARY, 18)
+		button.name = "Resow_" + String(way)
+		column.add_child(button)
+		var word := UiTheme.make_wrapped(UiText.t("garden.%s_tip" % way), 16, UiTheme.INK, 300)
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(word)
+	var back := UiTheme.make_button(UiText.t("role.cancel"), rebuild, UiPalette.Tier.MINOR, 14)
+	back.name = "Back"
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_cards.add_child(back)
+
+
+func _pick_way(i: int, direction: int) -> void:
+	if i >= level.offer().size() or level.offer()[i] != GardenModule.RESOW_CARD:
+		rebuild()
+		return
+	level.pick(i, direction)
+	_keys.show()
+	_after()
+
+
 func _preview(column: VBoxContainer, cid: StringName, tall: bool, plan: Dictionary) -> void:
 	var run := level.run_state()
 	var board := run.board
@@ -838,11 +901,20 @@ func choose(i: int) -> void:
 			_tools().keep(level, String(level.offer()[i]))
 		rebuild()
 		return
+	if stilling:
+		stilling = false
+		if i >= 0 and i < level.offer().size():
+			StillPick.mark(level, String(level.offer()[i]))
+		rebuild()
+		return
 	if removing:
 		removing = false
 		level.remove(i)
 	elif i >= 0 and i < level.offer().size() and level.offer()[i] in LevelModule.EXPANSIONS:
 		_expand_options(i, level.offer()[i])
+		return
+	elif i >= 0 and i < level.offer().size() and level.offer()[i] == GardenModule.RESOW_CARD and GardenModule.of(level.run_state()).resow == "":
+		_resow_ways(i)     # GARDENER-02：头一次拿【复种】先选方式
 		return
 	else:
 		P07EncounterActions.note_generic(level, i)     # P07-L1-16：开着角色牌的这一次记下选了哪张普通牌
@@ -891,6 +963,7 @@ func toggle_remove() -> void:
 		return
 	removing = not removing
 	folding = false
+	stilling = false
 	rebuild()
 
 
@@ -900,7 +973,34 @@ func toggle_folder() -> void:
 		return
 	folding = not folding
 	removing = false
+	stilling = false
 	rebuild()
+
+
+## FACTION-05【静思】：先点这个键、再点一张牌留着；再点同一张 = 松开，退回跳过
+func toggle_still() -> void:
+	if level == null or layout_open() or not StillPick.open(level):
+		return
+	stilling = not stilling
+	removing = false
+	folding = false
+	rebuild()
+
+
+## 【复诵】：存着的那张改成隔一次再出现；等的那一次里这颗键是【放弃静思】
+func toggle_late() -> void:
+	if level == null or layout_open():
+		return
+	if StillPick.can_drop(level):
+		StillPick.drop(level)
+	else:
+		StillPick.set_late(level, not bool(level.still.get(StillPick.LATE, false)))
+	rebuild()
+
+
+func _card_name(cid: StringName) -> String:
+	var def: RunBuffDef = level.run_state().buff_defs.get(cid, null) if level.run_state() != null else null
+	return Names.of(def) if def != null else String(cid)
 
 
 func _tools() -> KitTools:

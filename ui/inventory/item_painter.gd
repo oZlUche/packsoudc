@@ -113,7 +113,75 @@ static func art_of(def: ItemDef, cell_px: float = ART_CELL, variant: StringName 
 	if def == null or def.shape == null or id == &"":
 		return null
 	var file := variant_file(def, variant)
-	return _cached(ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png")
+	var path := ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png"
+	return _folded_art(def, path) if def.has_meta(BagFold.META) else _cached(path)
+
+
+## TECH-FOLD-01：折过角的包 —— 从原图去掉挪走的角，在新位置缝上一块（一种折法拼一次，之后查表）
+static func _folded_art(def: ItemDef, path: String) -> Texture2D:
+	var fold: Dictionary = def.get_meta(BagFold.META)
+	var key := "%s|%s" % [path, fold["moves"]]
+	if _art.has(key):
+		return _art[key]
+	var tex := _cached(path)
+	var src := tex.get_image() if tex != null else null
+	if src != null:
+		if src.is_compressed():
+			src.decompress()
+		src.convert(Image.FORMAT_RGBA8)
+		var size: Vector2i = fold["size"]
+		@warning_ignore("integer_division")
+		var px := src.get_width() / size.x
+		var off := ItemShape.min_of(def.shape.cells)
+		var img := Image.create_empty(def.shape.size_rotated(0).x * px, def.shape.size_rotated(0).y * px, false, Image.FORMAT_RGBA8)
+		var added: Array = (fold["moves"] as Array).map(func(m: Array) -> Vector2i: return m[1])
+		for c in def.shape.cells:
+			if not added.has(c):
+				img.blit_rect(src, Rect2i(c * px, Vector2i(px, px)), (c - off) * px)
+		for c: Vector2i in added:
+			_fold_flap(img, src, size, px, c, off)
+		tex = ImageTexture.create_from_image(img)
+	_art[key] = tex
+	return tex
+
+
+## 缝上去的那一块：外沿和两侧用原图这条边两头的角各半格，靠包的那头压进包里一截，盖住两边的留空，看着是连着的一只
+static func _fold_flap(img: Image, src: Image, size: Vector2i, px: int, c: Vector2i, off: Vector2i) -> void:
+	var up_down := c.y < 0 or c.y >= size.y
+	var near := c.y < 0 or c.x < 0                      # 在上边 / 左边
+	var depth := size.y if up_down else size.x          # 往包里那个方向有几格
+	var width := size.x if up_down else size.y
+	@warning_ignore("integer_division")
+	var half := px / 2
+	@warning_ignore("integer_division")
+	var into := px / 4
+	var real := px + into if depth > 1 else half         # 只有一格厚的包：外半格是原图，里面接着拉长
+	var piece := Image.create_empty(px, px + into, false, Image.FORMAT_RGBA8)
+	for side in 2:
+		var u := 0 if side == 0 and up_down else width * px - half     # 左右两边都照下角：上沿常有带扣、扎口
+		var v := 0 if near else depth * px - real
+		var take := Rect2i(u, v, half, real) if up_down else Rect2i(v, u, real, half)
+		var strip := src.get_region(take)
+		if not up_down:
+			strip.rotate_90(COUNTERCLOCKWISE)
+			strip.flip_y()                                 # 转置：深度方向统一朝下
+			if side == 0:
+				strip.flip_x()
+		if not near:
+			strip.flip_y()
+		piece.blit_rect(strip, Rect2i(0, 0, half, real), Vector2i(side * half, 0))
+	if real < px + into:
+		var row := piece.get_region(Rect2i(0, real - 1, px, 1))
+		row.resize(px, px + into - real, Image.INTERPOLATE_NEAREST)
+		piece.blit_rect(row, Rect2i(0, 0, px, row.get_height()), Vector2i(0, real))
+	var at := (c - off) * px
+	if not near:
+		piece.flip_y()
+		at -= Vector2i(0, into) if up_down else Vector2i(into, 0)
+	if not up_down:
+		piece.flip_y()
+		piece.rotate_90(CLOCKWISE)
+	img.blend_rect(piece, Rect2i(Vector2i.ZERO, piece.get_size()), at)
 
 
 static func _cached(path: String) -> Texture2D:
@@ -511,6 +579,30 @@ static func draw_stack(canvas: CanvasItem, inst: ItemInstance, rot: int, anchor:
 	var best := corner_cell(inst.def.shape, rot, true, true)
 	var slot := Rect2(anchor + Vector2(best) * cell, Vector2.ONE * cell)
 	draw_badge(canvas, "×%d" % inst.stack_count(), slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
+
+
+## GARDENER-02：种子没有自己的图，画它原来那件作物缩在一格里
+static func seed_art(inst: ItemInstance, cell_px: float = ART_CELL) -> Texture2D:
+	return icon_by_id(GardenerSeeds.crop_of(inst), cell_px)
+
+
+static func icon_by_id(id: StringName, cell_px: float = ART_CELL) -> Texture2D:
+	return _cached(ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + String(id) + ".png") if art_ids().has(id) else null
+
+
+## 种子：作物的小图，右下角还差几步；熟了描一圈亮边
+static func draw_seed(canvas: CanvasItem, inst: ItemInstance, anchor: Vector2, cell: float, modulate: Color = Color.WHITE) -> void:
+	var slot := Rect2(anchor, Vector2.ONE * cell)
+	var tex := seed_art(inst, cell)
+	if tex != null:
+		var size := tex.get_size()
+		size *= cell * 0.72 / maxf(size.x, size.y)
+		canvas.draw_texture_rect(tex, Rect2(slot.get_center() - size * 0.5, size), false, modulate)
+	var left := GardenerSeeds.left_of(inst)
+	if left > 0:
+		draw_badge(canvas, str(left), slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
+	else:
+		canvas.draw_rect(slot.grow(-2.0), Color(UiPalette.GOOD, modulate.a), false, 3.0)
 
 
 ## 包架的数字牌（浅石小牌，墨字）贴在 [param slot] 右下角。[param must_fit] 真且牌比格子宽：不画、返回 false

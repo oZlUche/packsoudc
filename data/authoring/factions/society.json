@@ -19,6 +19,23 @@
       "effect": "finale"
     },
     {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "标本研究",
+        "names": {
+          "en": "Specimen Study"
+        },
+        "text": "借一只占 {cells} 格的封盒。途中得到的火焰、冰霜或闪电晶石能封进 {count} 枚，带出去后留着它，或换成另一系的晶石。",
+        "texts": {
+          "en": "Borrow a {cells}-cell case. Seal {count} lesser fire, frost or lightning crystal found on the run, then extract to keep it or swap its element."
+        }
+      }
+    },
+    {
       "id": "alchemy",
       "rep": 50,
       "kind": "open",
@@ -26,11 +43,30 @@
       "value": "society_alchemy"
     },
     {
+      "id": "array_bench",
+      "rep": 50,
+      "kind": "open",
+      "effect": "array_bench"
+    },
+    {
+      "id": "alchemy_loss_75",
+      "rep": 75,
+      "kind": "boost",
+      "effect": "alchemy_loss",
+      "value": 0.33
+    },
+    {
       "id": "alchemy_loss",
       "rep": 100,
       "kind": "boost",
       "effect": "alchemy_loss",
       "value": 0.25
+    },
+    {
+      "id": "twin_trial",
+      "rep": 100,
+      "kind": "open",
+      "effect": "twin_trial"
     }
   ],
   "gift_every": 25,
@@ -62,6 +98,87 @@
         3,
         0
       ]
+    }
+  ],
+  "gift_rows": [
+    {
+      "id": "element_sample",
+      "name": "元素标本",
+      "names": {
+        "en": "Element Sample"
+      },
+      "weights": [
+        60,
+        50,
+        40
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal_low",
+        "ice_crystal_low",
+        "lightning_crystal_low"
+      ]
+    },
+    {
+      "id": "lab_leftovers",
+      "name": "实验室余料",
+      "names": {
+        "en": "Lab Leftovers"
+      },
+      "weights": [
+        30,
+        30,
+        25
+      ],
+      "items": {
+        "flint": 2
+      },
+      "pick": 1,
+      "from": [
+        "fire_crystal_low",
+        "ice_crystal_low",
+        "lightning_crystal_low"
+      ],
+      "each": 2
+    },
+    {
+      "id": "stable_crystal",
+      "name": "稳定晶体",
+      "names": {
+        "en": "Stable Crystal"
+      },
+      "weights": [
+        10,
+        18,
+        30
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal",
+        "ice_crystal",
+        "lightning_crystal",
+        "quartz_cluster",
+        "raw_amber"
+      ]
+    },
+    {
+      "id": "kept_specimen",
+      "name": "保管样本",
+      "names": {
+        "en": "Kept Specimen"
+      },
+      "weights": [
+        0,
+        2,
+        5
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal_high",
+        "ice_crystal_high",
+        "lightning_crystal_high"
+      ],
+      "extracted": true
     }
   ],
   "facilities": {

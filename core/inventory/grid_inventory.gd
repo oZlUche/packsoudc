@@ -16,6 +16,8 @@ class_name GridInventory
 extends ItemContainer
 
 const EMPTY_UID := 0
+## MAP06-B：[member _occ] 里根须占着的格。它不是道具（[method get_item] 是 null），只是「有东西、放不下、顶不走」
+const ROOT_UID := -1
 ## 120：读档时放不下的东西最多临时加几行来放（比最高的道具还高就够）
 const RESCUE_ROWS := 8
 ## [method room_for] 试放用的号段（局内外真号远到不了）
@@ -48,6 +50,10 @@ var _blocked: PackedByteArray = PackedByteArray()
 ## 082：一件道具从别的容器置入了本容器（信力的「置入道具」听它；同容器内挪位置不发）
 signal placed(inst: ItemInstance)
 var place_seq: int = 0
+## MAP06-B：根须（格 → 长出来以后走了几步）。怎么长、怎么拔由 [RootModule] 定，这里只管占格子、跟着包走、进存档
+var _roots: Dictionary = {}
+## 刚摘下的那只包上原来的根须：原位原朝向放回（取消拖拽）就还在，放到别处就没了
+var _pulled: Dictionary = {}
 
 
 func _init(p_size: Vector2i = Vector2i(8, 6), p_id: int = 0, p_requires_bag: bool = false) -> void:
@@ -55,6 +61,25 @@ func _init(p_size: Vector2i = Vector2i(8, 6), p_id: int = 0, p_requires_bag: boo
 	size = p_size
 	requires_bag = p_requires_bag
 	_reset_cells()
+
+
+#region 园丁的摆法（GARDENER-03）
+## 开局时由园丁接上（[code]core/run/roles/gardener_cards.gd[/code]），收这块棋盘、交回哪些作物连成一丛、哪几件围住了；别的角色空着
+var garden: Callable = Callable()
+
+
+func garden_view() -> Dictionary:
+	return garden.call(self) if garden.is_valid() else {}
+
+
+## 摆法的指纹：格子归谁、哪几件不参战。摆法没变就一样
+func layout_key() -> int:
+	var off: Array[int] = []
+	for inst: ItemInstance in items():
+		if inst.is_benched():
+			off.append(inst.uid)
+	return hash([size, _occ, _bag_owner, off])
+#endregion
 
 
 #region 格子查询
@@ -149,6 +174,81 @@ func _idx(c: Vector2i) -> int:
 ## 这件定义在本容器里记在哪张占用表：作为包生效的记 [member _bag_owner]，其余记 [member _occ]（包装数组按引用传，改的就是原表）
 func _table_for(def: ItemDef) -> PackedInt32Array:
 	return _bag_owner if acts_as_bag(def) else _occ
+#endregion
+
+
+#region 根须（MAP06-B）
+func root_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	out.assign(_roots.keys())
+	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	return out
+
+
+## 这一格的根须长出来以后走了几步；没有根须返回 −1
+func root_age(c: Vector2i) -> int:
+	return int(_roots.get(c, -1))
+
+
+## 只长在包盖着的空格上
+func add_root(c: Vector2i, age: int = 0) -> bool:
+	if not is_covered(c) or bag_at(c) == EMPTY_UID or _occ[_idx(c)] != EMPTY_UID:
+		return false
+	_roots[c] = maxi(0, age)
+	_occ[_idx(c)] = ROOT_UID
+	_notify_changed()
+	return true
+
+
+func remove_roots(cells: Array[Vector2i]) -> void:
+	for c in cells:
+		if _roots.erase(c):
+			_occ[_idx(c)] = EMPTY_UID
+	_pulled = {}
+	_notify_changed()
+
+
+## 都老了 [param steps] 步
+func age_roots(steps: int = 1) -> void:
+	_pulled = {}
+	if _roots.is_empty():
+		return
+	for c in _roots:
+		_roots[c] = int(_roots[c]) + steps
+	_notify_changed()
+
+
+## 摘下的包已经另有去处（落地了）：再放回原位也没有根须
+func forget_pulled() -> void:
+	_pulled = {}
+
+
+func _lift_roots(bag: ItemInstance) -> void:
+	var taken := {}
+	for c in bag.cells():
+		var p := bag.origin + c
+		if _roots.has(p):
+			taken[p] = _roots[p]
+			_roots.erase(p)
+			_occ[_idx(p)] = EMPTY_UID
+	_pulled = {"uid": bag.uid, "origin": bag.origin, "rotation": bag.rotation, "roots": taken} if not taken.is_empty() else {}
+
+
+func _lay_roots(bag: ItemInstance) -> void:
+	var was := _pulled
+	_pulled = {}
+	if int(was.get("uid", EMPTY_UID)) != bag.uid or was["origin"] != bag.origin or int(was["rotation"]) != bag.rotation:
+		return
+	for p: Vector2i in was["roots"]:
+		if bag_at(p) == bag.uid and _occ[_idx(p)] == EMPTY_UID:
+			_roots[p] = was["roots"][p]
+			_occ[_idx(p)] = ROOT_UID
+
+
+## 照抄另一块同样大小的棋盘的根须（编译、试摆用的副本）
+func copy_roots(from: GridInventory) -> void:
+	for c in from.root_cells():
+		add_root(c, from.root_age(c))
 #endregion
 
 
@@ -257,6 +357,29 @@ func can_place_def(def: ItemDef, origin: Vector2i, rot: int, ignore_uid: int = E
 	if acts_as_bag(def):
 		return accepts(def) and can_place_bag(def.cells_rotated(rot), origin, ignore_uid)
 	return terrain_allows(def, origin, rot) and _cells_free(def.cells_rotated(rot), origin, ignore_uid)
+
+
+## 不超过这么多格的棋盘才能用一个整数记占格（[method open_mask]）
+const MASK_CELLS := 62
+
+
+## 普通物品 [param def] 现在能占的格，记成一个整数：第 y 行第 x 列是第 y × 宽 + x 位。
+## 一件东西落得下 = 它占的格全在里面，和 [method can_place_def] 同一套规则（准入、包、禁用格、空着），一次算完整盘
+func open_mask(def: ItemDef) -> int:
+	if def == null or not accepts(def) or acts_as_bag(def):
+		return 0
+	var out := 0
+	var takes := {EMPTY_UID: not requires_bag or loose_cells}     # 包的 uid（没有包 = EMPTY_UID）→ 收不收
+	for i in _occ.size():
+		if _blocked[i] != 0 or _occ[i] != EMPTY_UID:
+			continue
+		var owner := _bag_owner[i]
+		if not takes.has(owner):
+			var bag_inst: ItemInstance = _items.get(owner, null)
+			takes[owner] = bag_inst == null or not requires_bag or _bag_accepts(bag_inst.def, def)
+		if takes[owner]:
+			out |= 1 << i
+	return out
 
 
 func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
@@ -427,6 +550,8 @@ func place(inst: ItemInstance, origin: Vector2i, rot: int = 0) -> bool:
 	inst.rotation = rot
 	inst.container_id = id
 	_items[inst.uid] = inst
+	if not _pulled.is_empty() and acts_as_bag(inst.def):
+		_lay_roots(inst)
 	_notify_changed()
 	if arrived:
 		placed.emit(inst)
@@ -444,6 +569,8 @@ func remove(uid: int) -> ItemInstance:
 		push_warning("GridInventory.remove: uid %d 是非空的包，请改用 detach_bag" % uid)
 		return null
 
+	if acts_as_bag(inst.def):
+		_lift_roots(inst)
 	var table := _table_for(inst.def)
 	for c in inst.def.cells_rotated(inst.rotation):
 		var i := _idx(inst.origin + c)
@@ -487,6 +614,8 @@ func clear() -> void:
 	_items.clear()
 	_occ.fill(EMPTY_UID)
 	_bag_owner.fill(EMPTY_UID)
+	_roots.clear()
+	_pulled = {}
 	_notify_changed()
 	end_batch()
 #endregion
@@ -498,6 +627,8 @@ func clear() -> void:
 ## 255：随身之物（[method ItemInstance.is_pinned]）不看开关，永远动不了。
 ## 256：可以挪的随身之物（军功牌）不锁 —— 它离不开棋盘由 [method keeps] 管；压着它的包锁住（包一走它就跟着离开棋盘）
 func is_locked(uid: int) -> bool:
+	if uid == ROOT_UID:
+		return true     # MAP06-B：根须顶不走，只能拔
 	var inst: ItemInstance = _items.get(uid, null)
 	if lock_all and inst != null:
 		return true     # 苗圃：种下的拿不出来
@@ -642,6 +773,12 @@ func bags() -> Array:
 		if acts_as_bag(inst.def):
 			out.append(inst)
 	return out
+
+
+## GARDENER-04：把一个空格子记到 [param bag_uid] 这只包名下（包在原地长了一格，形状由调用方改好）
+func cover_cell(c: Vector2i, bag_uid: int) -> void:
+	_bag_owner[_idx(c)] = bag_uid
+	touch()
 
 
 ## 连同内容物一起摘下一个包，返回可交给 [method attach_bag] 的载荷。失败返回空字典，容器不变。
@@ -869,7 +1006,7 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 		var o := _bag_owner[i]
 		if o != EMPTY_UID and not gone.has(o):
 			return failed     # 压着别的包
-		if _occ[i] != EMPTY_UID and not gone.has(_occ[i]):
+		if _occ[i] != EMPTY_UID and not gone.has(_occ[i]) and not (_occ[i] == ROOT_UID and gone.has(o)):
 			return failed     # 压着不归旧包的东西（随身之物、别的包里的）
 		cover[p] = true
 
@@ -884,6 +1021,8 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 		if taken.has(p):
 			return true
 		var u := _occ[_idx(p)]
+		if u == ROOT_UID:
+			return not gone.has(_bag_owner[_idx(p)])     # MAP06-B：旧包上的根须跟着旧包一起没了
 		return u != EMPTY_UID and not gone.has(u)
 
 	if not payload.is_empty():
@@ -1088,6 +1227,8 @@ func to_dict() -> Dictionary:
 	}
 	if loose_cells:
 		out["loose_cells"] = true     # 12-10：开着才写（别的容器字节不变）
+	if not _roots.is_empty():
+		out["roots"] = root_cells().map(func(c: Vector2i) -> Array: return [c.x, c.y, _roots[c]])     # MAP06-B：有根须才写
 	# 147：有标签准入才写（老存档与别的容器字节不变）
 	if not only_tags.is_empty():
 		out["only_tags"] = Array(only_tags).map(func(t): return String(t))
@@ -1150,6 +1291,9 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 			"GridInventory.from_dict: uid %d 无法放回 %s，已丢弃（存档与当前定义不一致？）"
 			% [inst.uid, inst.origin]
 		)
+	for r in d.get("roots", []):
+		if r is Array and (r as Array).size() == 3:
+			inv.add_root(Vector2i(int(r[0]), int(r[1])), int(r[2]))     # MAP06-B：东西摆好之后，被占了的格子就不长
 	# 120：尺寸是算出来的（比存档里的小了）—— 原位放不下的找空位，再不行就加行
 	for inst in homeless:
 		if inv.try_add(inst):
@@ -1172,6 +1316,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 		(inst as ItemInstance).placed_seq = int(saved_seq.get((inst as ItemInstance).uid, 0))
 		top = maxi(top, (inst as ItemInstance).placed_seq)
 	inv.place_seq = maxi(int(d.get("place_seq", 0)), top)
+	BagTune.sync(inv)     # TECH-TUNE-01
 	return inv
 
 
@@ -1200,6 +1345,7 @@ func _reset_cells() -> void:
 	_bag_owner.fill(EMPTY_UID)
 	_blocked.resize(total)
 	_blocked.fill(0)
+	_roots.clear()
 	_items.clear()
 #endregion
 
@@ -1216,7 +1362,9 @@ func layout_copy() -> GridInventory:
 	grid._blocked = _blocked.duplicate()
 	grid._occ = _occ.duplicate()
 	grid._bag_owner = _bag_owner.duplicate()
+	grid._roots = _roots.duplicate()
 	grid.place_seq = place_seq
+	grid.garden = garden
 	if has_meta(FaithState.SELECTED_META):
 		grid.set_meta(FaithState.SELECTED_META, get_meta(FaithState.SELECTED_META))
 	for inst: ItemInstance in items():

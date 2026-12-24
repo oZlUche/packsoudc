@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_ox4yi"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_r8mxm"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vw4di"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_j7lra"]
+
+[resource]
+script = ExtResource("4_j7lra")
+id = &"card_gardener_fence"
+display_name = "篱笆"
+display_names = {
+"en": "Hedge"
+}
+tags = Array[StringName]([&"card_gardener_fence"])

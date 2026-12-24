@@ -17,6 +17,8 @@ const KIND_CALL := &"call"
 const KIND_COPY := &"copy"
 #endregion
 
+const Garden := preload("res://core/battle/garden_battle.gd")
+
 
 ## 把一条事件派发给双方的所有规则。
 ##
@@ -32,6 +34,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_AUTO
+	if LateClasp.hold(ctx, owner, rt, rc):
+		return false     # UNIQUE-02：攒着，到第 4 秒再打
 
 	if not rule.cadence.can_fire(rc, ctx.now):
 		# 理论上不该发生（是按就绪时刻弹出的）。保险起见也要重新入堆，
@@ -41,8 +45,10 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence"})
 		return false
 	rule.cadence.commit(rc, ctx.now)
+	LateClasp.after_commit(ctx, rt, rc)
 	var relay_followers := []
 	var fired := _settle(ctx, owner, rt, rc, null, relay_followers)
+	LateClasp.after_settle(ctx, owner, rt, fired)
 	if fired and owner.orion and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon"):
 		owner.orion = false
 		if owner.is_alive() and rc.opponent() != null and rc.opponent().is_alive() and owner.owns_rule(rt):
@@ -53,9 +59,13 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_settle(ctx, owner, rt, bonus, null)
 	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
 		_drive(rc, owner.gear_drives[rt.source_uid])
+	if fired and rt.buff == null and owner.shuttle.has(rt.source_uid):
+		ShuttleCase.pull(rc)     # BAG-PACK-03
 	if owner.trick != null:
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
 	_reschedule(ctx, owner, rt, rc)
+	if fired and rt.buff == null and not owner.exhibit.is_empty():
+		preload("res://core/battle/exhibit_battle.gd").on_fire(ctx, owner, rt.source_uid)     # COLLECTOR-08 发条盒
 	if fired and rt.buff == null and not owner.tamer_lead.is_empty() and int(owner.tamer_lead.get("uid", 0)) == rt.source_uid:
 		preload("res://core/battle/tamer_lead.gd").advance(ctx, owner)     # TAMER-02【头狼】
 	if not relay_followers.is_empty():
@@ -99,6 +109,8 @@ static func evaluate(
 
 	if ItemHold.holds(owner, rt, ctx.now):
 		return false     # 被停住的那件（落雷、司拍），这段时间不会被带动
+	if LateClasp.holds(owner, rt, ctx.now, event):
+		return false     # UNIQUE-02
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.event = event
 	# P04-4：听宿主自己出手的是附魔类，别的都是连带；父事件就是触发它的这条
@@ -147,7 +159,8 @@ static func _settle(
 		return false
 	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto else {}
+	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto or graft else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	var stamina_paid := 0
@@ -182,7 +195,11 @@ static func _settle(
 			_note_loop(ctx, owner, rt, rc)
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
+	if graft:
+		Garden.begin(owner, rc)
 	_apply_effects(ctx, rc, rule.effects)
+	if graft:
+		Garden.finish(ctx, owner, rc, stamina_paid)
 	if RuleBreakers.echoes(rc):
 		_echo(ctx, owner, rc, rule.effects)
 	if team_auto and relay_request.has("relay_uid"):
@@ -202,7 +219,12 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 		payload["parent"] = rc.parent
 	ctx.event_meta[seq] = {"parent": rc.parent, "root": rc.root, "name": String(BattleEvent.ITEM_FIRED), "kind": String(rc.kind), "uid": rt.source_uid, "side": owner.side}
 	ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
+	for side: CombatantRuntime in ctx.sides:     # ELITE-03 提鸟笼的、听冰人
+		if side.trick != null:
+			side.trick.item_fired(ctx, owner.side, rt.source_uid, owner.tags_of(rt.source_uid).has(&"weapon"))
 	rc.fire_seq = seq
+	WeaponHabits.on_fired(ctx, owner, rt)     # WEAPON-01 拦路长枪
+	WeaponHabits.on_strike(ctx, owner, rt)
 	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
 		rc.opponent().mirror.register(rc)
 
@@ -276,7 +298,7 @@ static func _spent(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## 388 蛮神【以血还血】：这条（武器的）规则立即放一次 —— 不付消耗、不动它的冷却（排定的下一次照旧），照常发出手事件。返回放了没有
 static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime) -> bool:
-	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ItemHold.holds(owner, rt, ctx.now):
+	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ItemHold.holds(owner, rt, ctx.now) or LateClasp.holds(owner, rt, ctx.now):
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_EXTRA     # P04-4：额外行动。照旧不付消耗、不动冷却、不进 292 的连带串（行为不变，只多记来源）
@@ -318,6 +340,11 @@ static func _run_marcus_relay(ctx: BattleContext, owner: CombatantRuntime, rc: R
 ## 只有自主发动能驱动 —— 连带、附魔、额外、调用、复制来的都不行（调用不能递归）。成功和拒绝都记进 [member BattleContext.calls]
 static func call_linked(driver: RuleContext) -> bool:
 	var callee := int(driver.owner.item_calls.get(driver.source_uid(), 0))
+	return _call_target(driver, callee, 1.0, true)
+
+
+## BAG-PACK-03 穿梭匣：和 [method call_linked] 同一条路，只是调用谁由匣子定、冷却已经由它走过
+static func call_uid(driver: RuleContext, callee: int) -> bool:
 	return _call_target(driver, callee, 1.0, true)
 
 
@@ -491,6 +518,9 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 		rt = _own_rule(owner, callee)
 		if rt == null:
 			rec["reason"] = "no_rule"
+		elif LateClasp.holds(owner, rt, ctx.now):
+			rec["reason"] = "held"     # UNIQUE-02
+			rt = null
 	if rt == null:
 		return _record_call(ctx, owner, rec)
 	if linked:
@@ -559,7 +589,12 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	rec["ok"] = true
 	rec["fire"] = rc.fire_seq
 	_record_call(ctx, owner, rec)
+	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
+	if graft:
+		Garden.begin(owner, rc)
 	_apply_effects(ctx, rc, rt.rule.effects)
+	if graft:
+		Garden.finish(ctx, owner, rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
 	return true
 
 

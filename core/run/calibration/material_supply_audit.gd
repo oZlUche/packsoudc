@@ -16,7 +16,7 @@ class_name MaterialSupplyAudit
 extends RefCounted
 
 ## 有章节特产（[member ChapterDef.local_items]）又被配方用到的图也要扫，不然特产看着像没来源（MAP04-D 矿井的根银矿、菌索，MAP05-E 渡口的慢燃木，GEAR-01 山径飓燕的燕喙）
-const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"sunken_mine", &"frozen_ford", &"thunder_ridge"]
+const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"sunken_mine", &"frozen_ford", &"tangled_wood", &"thunder_ridge"]
 ## 数敌人携带、材料节点用的种子
 const SEEDS := 6
 ## 奖励池按最深、最难算候选上限（min_depth 另记）
@@ -39,6 +39,8 @@ static func external_sources(items: ItemDatabase, enemies: EnemyDatabase, chapte
 		var ch := ContentPaths.load_asset("chapters", String(ch_id)) as ChapterDef
 		if ch == null:
 			continue
+		if ch.root_rule != null:     # MAP06-E：背包里的老根换来的
+			_add(out, ch.root_rule.knot_item, "roots", String(ch_id), 1.0)
 		var kinds := {}
 		var carried := {}
 		var s0: RunState = null

@@ -61,6 +61,8 @@ const LESSER := &"lesser"
 const TICKET := &"ticket"
 ## 336：委托物（任务信这类）—— 只从委托里发：不能卖、不能献祭、不受赐福、不参与合成、不进随机来源，不带回仓库（[method is_commission]）
 const COMMISSION := &"commission"
+## GARDENER-02：只在这一趟有用的（园丁的种子、野炊料理）—— 和委托物一样不卖、不托付、不带回，[method is_commission] 一并算
+const RUN_ONLY := &"run_only"
 ## 244 补充一 / 250：贵重品（类别：金银、工艺摆件……）—— 值钱是它的本分，基地回收按面值全额（[method is_valuable]）
 const VALUABLE := &"valuable"
 ## 250：魔晶石（类别）—— 244 起按面值回收，类别恰好一个后不再另带贵重品，[method is_valuable] 照算它
@@ -132,7 +134,12 @@ func is_ticket() -> bool:
 
 ## 336：委托物（[constant COMMISSION]）
 func is_commission() -> bool:
-	return tags.has(COMMISSION)
+	return tags.has(COMMISSION) or is_run_only()
+
+
+## GARDENER-02：只在这一趟有用（[constant RUN_ONLY]）
+func is_run_only() -> bool:
+	return tags.has(RUN_ONLY)
 
 
 func is_lesser() -> bool:
@@ -154,7 +161,7 @@ func is_blessed() -> bool:
 func has_effect() -> bool:
 	if combat != null and (not combat.base_stats.is_empty() or not combat.rules.is_empty()):
 		return true
-	if adjacency != null or is_bag:
+	if adjacency != null or is_bag or not weapon_auras.is_empty():
 		return true
 	if not effects.is_empty() or not bag_mods.is_empty() or not faith_bonuses.is_empty() or growth != null:
 		return true
@@ -215,12 +222,17 @@ func faith_tag() -> StringName:
 @export var needs_clear_above: bool = false
 ## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
 @export var needs_fuel_above: bool = false
+## PAGES-01 巡路员的挎包：仅 is_bag 为真时有效。带在棋盘上时，每第几次步行走到没去过的地方，那一步不花行动点（[MapTravel]）。0 = 没有
+@export var bag_new_place_every: int = 0
 ## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
 @export var bag_exhibit: bool = false
 ## BAG-HAUL-01 搬货器具（[HaulRelief]）。空 = 不是。`kind`：`rack` 运输架（包，3 列：两侧列材料重量差 ≤ `tolerance` 时，
 ## 中列 `count` 件材料各减 `cut`）、`strap` 活扣肩带（非包：同包贴边的 `count` 件材料各减 `cut`）、`return` 折返包（包：走回头路时
 ## 袋内重量按一半算这一步的超重）。同一件只取减得最多的那个，最低 0
 @export var haul: Dictionary = {}
+## ESCAPE-BAG-01 逃生者的背袋：仅 is_bag 为真时有效。能连里面的东西一起扔掉换一次脱身（[EscapeBag]）
+@export var bag_escape: bool = false
+
 ## BAG-PACK-01 改变摆法的包（[PackRules]）：仅 is_bag 为真时有效。空 = 不是。`kind` 是 `mirror` / `rift` / `patch` / `greed`，其余字段见 [constant PackRules.FIELDS]
 @export var pack: Dictionary = {}
 
@@ -263,6 +275,8 @@ func bag_targets(item: ItemDef) -> bool:
 
 ## GEAR-01：摆法条件 —— 在整块棋盘上摆成某个样子才有的加成（右边空着、占着最上一行），见 [PlacementBonus]
 @export var placement_bonuses: Array[PlacementBonus] = []
+## ARMOR-01：给自己这一边每一把合条件的武器的加成，见 [WeaponAura]
+@export var weapon_auras: Array[WeaponAura] = []
 
 ## 175 补充五：「造成伤害后施加」的简写 —— `[{"buff": "scorch", "stacks": 1}]`：这件道具每打中一下，给对手叠这几层。
 ## 编译时拼成一条 on_damage 规则挂上（[method ElementApply.rule_of]，来源 `applies`）。【造成伤害】和【施加元素】是两件事，

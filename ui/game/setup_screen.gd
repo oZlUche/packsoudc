@@ -166,6 +166,7 @@ const WHY_COLOR := Color("6d4a1c")
 const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
+const BAR_SPECIALTY := &"specialty"     # FACTION-01
 const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
@@ -337,7 +338,10 @@ func open(_payload: Dictionary) -> void:
 	_build_nav()
 	_restore_last()
 	_pick_wanted()
+	_restore_specialty()
+	joint_service = JointServices.last(flow.meta.commissions)     # JOINT-02
 	_sync_bars()
+	_refresh()
 	show_page(0)
 	if _payload.get("quick_depart", false):
 		_payload.erase("quick_depart")
@@ -434,6 +438,19 @@ func _build_character_page() -> Control:
 	_faith_box = _vbox(10)
 	_faith_box.name = "FaithBlock"
 	_add_bar(BAR_FAITH, _faith_box)
+	_spec_picker = SpecialtyPicker.new()     # FACTION-01：阵营专精
+	_spec_picker.custom_minimum_size.x = SPEC_W
+	_spec_picker.picked.connect(choose_specialty)
+	_joint_picker = JointPicker.new()     # JOINT-02：同一条的第二页
+	_joint_picker.custom_minimum_size.x = SPEC_W
+	_joint_picker.picked.connect(choose_joint)
+	_joint_tabs = _hbox(8)
+	var spec_box := _vbox(14)
+	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
+		spec_box.add_child(c)
+	var spec_paper := _bar_paper(spec_box)
+	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
+	_add_bar(BAR_SPECIALTY, spec_paper)
 	return _bar_col
 
 
@@ -522,6 +539,7 @@ func _build_kit_page() -> Control:
 
 	_drag = DragLayer.new()
 	_drag.label_font = font
+	_drag.plain_bag_turned.connect(flow.note_deed.bind(&"turn_bag"))     # TECH-FOLD-01
 	_drag.grab_refused.connect(func(uid: int): warn(DragLayer.refused_notice(board, uid)))     # 255：随身之物拿不下来
 	# 163：仓库分页 —— 左边竖排页签，拖着东西停在页签上切页
 	_warehouse_scroll = ScrollContainer.new()
@@ -550,6 +568,11 @@ func _build_kit_page() -> Control:
 	_repeat_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_repeat_btn.disabled = flow.meta.last_carry.is_empty() and flow.meta.last_carry_funds <= 0
 	key_row.add_child(_repeat_btn)
+	if not flow.meta.bench_carry.is_empty():     # BENCH-01：试阵台存过才有
+		var bench_btn := UiTheme.make_home_button(UiText.t("setup.bench_carry"), lay_bench, false, Vector2(REPEAT_W, TIDY_SIZE.y), 18)
+		bench_btn.name = "BenchCarryButton"
+		bench_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		key_row.add_child(bench_btn)
 	_sort_bar = TidySortBar.build(func(text: String, handler: Callable) -> Button:
 		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_W, SORT_H), 16), flow.meta.tidy_sort)     # 430
 	_sort_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -603,6 +626,7 @@ func choose_sort(mode: int) -> void:
 func repeat_last() -> int:
 	if board == null:
 		return 0
+	_lift_loan()
 	var used := {}
 	var placed := 0
 	var missed := 0
@@ -635,6 +659,27 @@ func repeat_last() -> int:
 	if missed > 0:
 		warn(UiText.t("setup.repeat_missed") % missed)
 	return placed
+
+
+## BENCH-01：照试阵台存下的那一套摆 —— 换成那个角色（选不了就用现在这个），带着的先放回去，包和东西按原位摆。返回少了几件
+func lay_bench() -> int:
+	if board == null or flow.meta.bench_carry.is_empty():
+		return 0
+	var who := _characters.find(flow.character_of(StringName(String(flow.meta.bench_carry["character"]))))
+	choose_character(who if who >= 0 else character_index)
+	_hold_refresh += 1
+	_return_bags()
+	var from := [flow.meta.rack, flow.meta.warehouse]
+	var bag_rows: Array = (flow.meta.bench_carry["rows"] as Array).filter(func(r: Dictionary) -> bool: return BagRack.holds(flow.items.get_def(StringName(r["id"]))))
+	var missed := GameFlow.ArrayBench.lay_rows(bag_rows, from, board)
+	if ensure_bag():
+		missed = maxi(0, missed - 1)
+	missed += GameFlow.ArrayBench.lay_rows((flow.meta.bench_carry["rows"] as Array).filter(func(r: Dictionary) -> bool: return not bag_rows.has(r)), from, board)
+	_hold_refresh -= 1
+	_refresh()
+	if missed > 0:
+		warn(UiText.t("setup.repeat_missed") % missed)
+	return missed
 
 
 ## 277 第 2 条：出发时记下这回从仓库带的（照上回带读）
@@ -853,6 +898,8 @@ func bar_shown(id: StringName) -> bool:
 			return flow.canteen_open()
 		BAR_FAITH:
 			return flow.pantheon_listed()
+		BAR_SPECIALTY:
+			return flow.specialty_open(chapter())
 	return true
 
 
@@ -884,6 +931,9 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
+		BAR_SPECIALTY:
+			if on:
+				_fill_specialty()
 	_fit_bars_beside_nav.call_deferred()
 
 
@@ -904,13 +954,14 @@ func _fit_bars_beside_nav() -> void:
 		y += h + BAR_GAP
 
 
-## 三条的显隐与头上的大致信息
+## 各条的显隐与头上的大致信息
 func _sync_bars() -> void:
 	for id in _bars:
 		var b := _bars[id] as FoldBar
 		b.visible = bar_shown(id)
 		if not b.visible:
 			b.set_open(false)
+		b.set_head_h(_head_h())
 	_sync_bar_heads()
 	_fit_bars_beside_nav.call_deferred()
 
@@ -925,6 +976,8 @@ func _sync_bar_heads() -> void:
 			_sync_meal()
 	if bar(BAR_FAITH).visible:
 		_fill_faith_head()
+	if bar(BAR_SPECIALTY).visible:
+		_fill_specialty()
 
 
 func _clear_head(id: StringName) -> HBoxContainer:
@@ -1103,6 +1156,237 @@ func _sync_faith() -> void:
 		_faith_box.add_child(_faith_panel)
 	else:
 		_faith_panel.refresh()
+
+
+#region FACTION-01 阵营专精
+const SPEC_W := 1230.0     # FACTION-02：六方都到了也只排两行
+var _spec_picker: SpecialtyPicker = null
+## 这一趟选的（空 = 不带）与它再挑的那一种
+var spec_faction: StringName = &""
+var spec_pick: StringName = &""
+## 封存哪一份口粮（棋盘上的 uid；没点过就取第一份能封的）
+var _reserve_uid := -1
+
+
+func _spec_effect() -> SpecialtyEffect:
+	return Specialties.effect_of(spec_faction) if spec_faction != &"" and flow.specialty_open(chapter()) else null
+
+
+## 沿用上一局带的（只认永久开放的：试用要自己点）
+func _restore_specialty() -> void:
+	var last := flow.meta.commissions.last_specialty
+	var f := Commissions.faction(StringName(String(last.get("faction", ""))))
+	if f != null and Specialties.status(flow.meta.commissions, f) == Specialties.OPEN:
+		spec_faction = f.id
+		spec_pick = StringName(String(last.get("pick", "")))
+
+
+## 选这一趟带哪一项（空 = 不带）。回营随时换，不花钱；试用要确认出征才算用掉
+func choose_specialty(faction: StringName, pick: StringName = &"") -> bool:
+	if faction != &"":
+		var f := Commissions.faction(faction)
+		if f == null or not flow.specialty_open(chapter()) or not Specialties.usable(flow.meta.commissions, f) or specialty_why(faction, pick) != "":
+			return false
+	spec_faction = faction
+	spec_pick = pick
+	_refresh()
+	_sync_bar_heads()
+	return true
+
+
+## 这一项现在做不成的原因（空串 = 行）
+func specialty_why(faction: StringName, pick: StringName) -> String:
+	var eff := Specialties.effect_of(faction)
+	var c := chapter()
+	if eff == null or c == null:
+		return ""
+	return eff.why(_spec_ctx(c), pick)
+
+
+## 这一项在这张图上根本用不着（FACTION-02：没有神坛的图不列巡礼）
+func specialty_hidden(faction: StringName) -> bool:
+	var eff := Specialties.effect_of(faction)
+	var c := chapter()
+	return eff != null and c != null and eff.hidden(_spec_ctx(c))
+
+
+## 问专精的那几样（[SpecialtyEffect] 的 `ctx`）
+func _spec_ctx(c: ChapterDef) -> Dictionary:
+	return {"graph": preview_graph(c, scale_id), "rules": ContentPaths.load_asset("node_rules", String(c.node_rules)) if c.node_rules != &"" else null,
+		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta,
+		"chapter": c, "enemies": flow.enemies, "scale": scale_id}
+
+
+func specialty_picks(faction: StringName) -> Array[StringName]:
+	var eff := Specialties.effect_of(faction)
+	return eff.picks_in(_spec_ctx(chapter())) if eff != null and chapter() != null else [] as Array[StringName]
+
+
+## 出发前再问一遍：选完以后又换了图、把口粮拿走了、箱子放不下
+func _spec_block() -> String:
+	var eff := _spec_effect()
+	if eff == null or board == null:
+		return ""
+	if eff.loan() != &"" and _loan_box() == null:
+		return UiText.t("spec.no_room")
+	if eff.reserves() and reserved() == null:
+		return UiText.t("spec.no_ration")
+	return specialty_why(spec_faction, spec_pick)
+
+
+func _loan_box() -> ItemInstance:
+	if board != null:
+		for inst: ItemInstance in board.items():
+			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst):
+				return inst
+	return null
+
+
+## ENVOY-02：棋盘上那件展品（没借、摆不下 = null）
+func _exhibit() -> ItemInstance:
+	if board != null:
+		for inst: ItemInstance in board.items():
+			if LoanCase.is_exhibit(inst):
+				return inst
+	return null
+
+
+## 借了展品又能自带东西的图：摆上棋盘；退掉了、换到不能带的图就收走
+func _sync_exhibit() -> void:
+	if board == null:
+		return
+	var on := _exhibit()
+	var want := _exhibit_wanted()
+	if (on.def.id if on != null else &"") == want:
+		return
+	_hold_refresh += 1
+	if on != null:
+		board.remove(on.uid)
+	if want != &"":
+		board.try_add(ExhibitHall.make(flow.meta, flow.items), true)
+	_hold_refresh -= 1
+
+
+func _exhibit_wanted() -> StringName:
+	return ExhibitHall.borrowed(flow.meta) if chapter() != null and chapter().allow_carry_in and not ExhibitHall.is_out(flow.meta) else &""
+
+
+## 要封存的那一份（没有 = null）
+func reserved() -> ItemInstance:
+	var eff := _spec_effect()
+	if eff == null or not eff.reserves():
+		return null
+	var first: ItemInstance = null
+	for inst in carried():
+		if eff.can_reserve(inst):
+			if inst.uid == _reserve_uid:
+				return inst
+			if first == null:
+				first = inst
+	return first
+
+
+## 照上回带之前先让开位子，摆完 [method _refresh] 再放回来
+func _lift_loan() -> void:
+	var box := _loan_box()
+	for inst: ItemInstance in [box, _exhibit()]:
+		if inst != null:
+			_hold_refresh += 1
+			board.remove(inst.uid)
+			_hold_refresh -= 1
+
+
+## 借来的箱子跟着选择走：选了就摆上棋盘，换掉就收走
+func _sync_loan() -> void:
+	if board == null:
+		return
+	var eff := _spec_effect()
+	var want := eff.loan() if eff != null else &""
+	var box := _loan_box()
+	if (box.def.id if box != null else &"") == want:
+		return
+	_hold_refresh += 1
+	if box != null:
+		board.remove(box.uid)
+	var def := flow.items.get_def(want) if want != &"" else null
+	if def != null:
+		board.try_add(LoanCase.make(def, flow.meta.allocate_uid()), true)
+	_hold_refresh -= 1
+
+
+func _fill_specialty() -> void:
+	var s := _clear_head(BAR_SPECIALTY)
+	var f := Commissions.faction(spec_faction) if _spec_effect() != null else null
+	var text := UiText.t("spec.none")
+	if f != null:
+		var parts: PackedStringArray = [Specialties.name_of(f)]
+		if spec_pick != &"":
+			parts.append(_spec_effect().pick_label(spec_pick))
+		if reserved() != null:
+			parts.append(Names.of(reserved().def))
+		text = " · ".join(parts)
+	var joints := flow.joint_open(chapter())     # JOINT-02
+	if joints:
+		text += "　　%s%s%s" % [UiText.t("joint.title"), UiText.t("tip.colon"), JointServices.name_of(joint_now()) if joint_now() != &"" else UiText.t("joint.none")]
+	var t := UiTheme.make_label(UiText.t("spec.title") + UiText.t("tip.colon") + text, 22, UiTheme.INK)
+	t.name = "HeadText"
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.add_child(t)
+	if bar(BAR_SPECIALTY).open:
+		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden, specialty_picks)
+		_fill_joint(joints)
+#endregion
+
+
+#region JOINT-02 联合服务
+var _joint_picker: JointPicker = null
+var _joint_tabs: HBoxContainer = null
+## 现在翻在第二页（联合服务）
+var joint_page := false
+var joint_service: StringName = &""
+
+
+## 真正会带的那一种：选过、这一章能选、图上用得着
+func joint_now() -> StringName:
+	return joint_service if joint_service != &"" and joint_why(joint_service) == "" else &""
+
+
+func joint_why(service: StringName) -> String:
+	var c := chapter()
+	if c == null or not flow.joint_open(c) or JointServices.tier(flow.meta.commissions, service) == 0:
+		return UiText.t("joint.no_use")
+	var g := preview_graph(c, scale_id)
+	return UiText.t("joint.no_use") if JointServices.hidden(service, g) else JointServices.why(service, g, flow.faith_defs.get(Pantheon.choice(flow.meta)), bool(Pantheon.access(flow.meta)["bless"]))
+
+
+func choose_joint(service: StringName) -> bool:
+	if service != &"" and joint_why(service) != "":
+		return false
+	joint_service = service
+	_refresh()
+	_sync_bar_heads()
+	return true
+
+
+func show_joint_page(on: bool) -> void:
+	joint_page = on
+	_fill_specialty()
+
+
+func _fill_joint(joints: bool) -> void:
+	UiTheme.clear_children(_joint_tabs)
+	_joint_tabs.visible = joints
+	_joint_picker.visible = joints and joint_page
+	_spec_picker.visible = not _joint_picker.visible
+	if not joints:
+		return
+	for second: bool in [false, true]:
+		var tab := StoneChip.make(UiText.t("joint.title" if second else "spec.title"), func(): show_joint_page(second))
+		tab.name = "Tab_joint" if second else "Tab_spec"
+		tab.set_pressed_no_signal(second == joint_page)
+		_joint_tabs.add_child(tab)
+	_joint_picker.show_choice(flow.meta.commissions, joint_now(), preview_graph(chapter(), scale_id), joint_why)
+#endregion
 
 
 ## 选这一局奉谁（空 = 无信者）；万神院没到不认
@@ -1517,7 +1801,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _god_book != null or _god_coach != null or _notice_up():
+	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null:
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
 	var focused := get_viewport().gui_get_focus_owner()
 	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
@@ -1570,7 +1854,7 @@ func on_ground_page() -> bool:
 func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	if inst == null:
 		return false
-	if inst.is_pinned() and target != board:
+	if (inst.is_pinned() or LoanCase.is_loan(inst)) and target != board:
 		return false
 	if target == stash:
 		return _pending.has(inst.uid)
@@ -1722,6 +2006,8 @@ func _rebuild_map_list() -> void:
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
+		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
+			_map_list.add_child(_atlas_row())
 		var opts := scale_options_of(c)
 		if opts.is_empty():
 			continue
@@ -1767,6 +2053,58 @@ func scale_options() -> Array:
 	return _scale_btns.keys()
 
 
+#region FACTION-04 第二份底图
+var second_map := false
+
+
+## 几类点各几个，写成一行
+static func kinds_line(kinds: Dictionary) -> String:
+	var bits: Array[String] = []
+	for k in kinds:
+		bits.append(UiText.t("legend.count") % [NodeText.label_of(StringName(String(k))), int(kinds[k])])
+	return UiText.t("tip.list_sep").join(bits)
+
+
+func choose_atlas(second: bool) -> void:
+	second_map = second and AtlasPerks.can_choose(flow.meta, chapter())
+	_sync_preview()
+	_rebuild_map_list()
+	_refresh()
+
+
+## 这份底图一共有哪些点（随机点只写未知）
+func atlas_note(second: bool) -> String:
+	var was := second_map
+	second_map = second
+	var g := preview_graph(chapter(), scale_id)
+	second_map = was
+	var kinds := {}
+	for id in g.node_ids() if g != null else []:
+		var node := g.get_node(id)
+		if node.type == &"junction" or g.entry_ids.has(id):
+			continue
+		var kind := &"resource" if ResourceNodes.is_resource(node) else node.type
+		kinds[kind] = int(kinds.get(kind, 0)) + 1
+	return kinds_line(kinds)
+
+
+func _atlas_row() -> Control:
+	var row := _hbox(8)
+	row.name = "AtlasRow"
+	for i in 2:
+		var second := i == 1
+		var key := StoneChip.make(UiText.t("atlas.second" if second else "atlas.first"), func(): choose_atlas(second))
+		key.name = "Atlas_%d" % (i + 1)
+		key.set_pressed_no_signal(second == second_map)
+		key.mouse_entered.connect(func(): _show_side_tip(row, atlas_note(second)))
+		key.focus_entered.connect(func(): _show_side_tip(row, atlas_note(second)))
+		key.mouse_exited.connect(hide_bias_tip)
+		key.focus_exited.connect(hide_bias_tip)
+		row.add_child(key)
+	return row
+#endregion
+
+
 ## 180：第三页的图：开局屏能列的章里去掉教程章（序章只出现一次，不进列表）
 func map_chapters() -> Array[ChapterDef]:
 	var out: Array[ChapterDef] = []
@@ -1792,12 +2130,12 @@ func preview_graph(c: ChapterDef, sid: StringName) -> MapGraph:
 		return null
 	var key := _graph_key(c, sid)
 	if not _graph_cache.has(key):
-		_graph_cache[key] = c.map_source.resolve(run_seed, sid)
+		_graph_cache[key] = c.map_source.resolve(AtlasPerks.seed_of(run_seed, second_map and AtlasPerks.can_choose(flow.meta, c)), sid)
 	return _graph_cache[key]
 
 
 func _graph_key(c: ChapterDef, sid: StringName) -> String:
-	return "%s|%s|%d" % [c.id, sid, run_seed]
+	return "%s|%s|%d%s" % [c.id, sid, run_seed, "|2" if second_map else ""]
 
 
 ## 180：预览跟着现在挑的图与规模（只在第三页算：别的页不生成）
@@ -1828,6 +2166,10 @@ func preview() -> MapPreview:
 ## 180：种子进第三页随机取；调试台指定了下一局的种子就用它
 func _reroll_seed() -> void:
 	run_seed = flow.next_run_seed if flow != null and flow.next_run_seed >= 0 else randi() % 1000000
+	if flow != null and flow.next_run_seed < 0 and AtlasPerks.has(flow.meta, AtlasPerks.SECOND):
+		if AtlasPerks.pin_seed(flow.meta, run_seed):     # FACTION-04：两份底图定下来就不再换，回来一次才有新的
+			flow.save_meta()
+		run_seed = AtlasPerks.pinned_seed(flow.meta)
 	_sync_preview()
 
 
@@ -2249,7 +2591,7 @@ func encumbrance_state() -> Dictionary:
 	for e in ch.run_effects():     # 256：角色被动也算（马库斯「操练」武器减重）
 		e.modify(ctx)
 	var cap := ctx.carry_capacity_of(ch.weight_capacity)     # 149：科技按百分比
-	var w := ItemWeight.total_scaled(board, ctx.weight_pct)
+	var w := maxi(0, ItemWeight.total_scaled(board, ctx.weight_pct) - HaulRelief.total(board))     # TECH-TUNE-01：配重扣、运输架、肩带，和局里同一个数
 	return {"weight": w, "cap": cap, "level": rules.level_of(w, cap), "rules": rules}
 
 
@@ -2264,7 +2606,7 @@ func carry_in(uid: int) -> bool:
 	var from: ItemContainer = stash
 	if flow.meta.warehouse.get_item(uid) != null:
 		from = flow.meta.warehouse
-	if from == null or from.get_item(uid) == null:
+	if from == null or from.get_item(uid) == null or AffixRefresh.held(from.get_item(uid)):     # ENVOY-02：刷新待选的、押在借展厅的都带不了
 		return false
 	var ok := InventoryService.transfer_auto(from, uid, board)
 	_refresh()
@@ -2294,7 +2636,9 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 	elif from == board:
 		if inst.state.has("role_loan"):
 			return return_loan(uid)
-		if _preset_uids.has(uid):
+		if LoanCase.is_loan(inst):     # FACTION-01：不带了就在「阵营专精」里换
+			why = UiText.t("act.on_loan")
+		elif _preset_uids.has(uid):
 			why = UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays")
 		elif BagRack.holds(inst.def):     # 225：包 → 包架（空包才行）
 			ok = rack_bag(uid)
@@ -2343,10 +2687,41 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		quick.label = UiText.t("act.to_rack" if BagRack.holds(inst.def) else "act.to_warehouse")
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
+		if LoanCase.is_loan(inst):
+			ItemActions.disable(quick, UiText.t("act.on_loan"))
+			return out
 		out.append(ItemActions.lock(inst, from, save))
+		var eff := _spec_effect()
+		if eff != null and eff.reserves() and carried().has(inst) and eff.can_reserve(inst):     # FACTION-01：随行救护封存哪一份
+			var keep := ItemActions.make(&"reserve", UiText.t("act.reserve"), func():
+				_reserve_uid = uid
+				_sync_bar_heads())
+			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
+		if tune_levels().values().max() > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01 / TECH-TUNE-01：一项都没研究就没有这颗
+			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
+			if _preset_uids.has(uid):
+				ItemActions.disable(fold, UiText.t("fold.why_loan"))
+			elif BagFold.bag_why(inst) != "":
+				ItemActions.disable(fold, UiText.t("fold.why_" + BagFold.bag_why(inst)))
+			out.append(fold)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
+
+
+## 改包的三项各研究到几级
+func tune_levels() -> Dictionary:
+	return {BagTune.FOLD: flow.meta.fold_level, BagTune.BALLAST: flow.meta.ballast_level, BagTune.LINING: flow.meta.lining_level}
+
+
+## TECH-FOLD-01：开改包那一块（没研究、不是能折的包 = 开不了）
+func open_fold(uid: int) -> BagFoldBox:
+	if _fold_box != null or board == null or _preset_uids.has(uid):
+		return null
+	_fold_box = BagFoldBox.open(self, board, uid, tune_levels(), font, _refresh)
+	if _fold_box != null:
+		_fold_box.closed.connect(func(): _fold_box = null)
+	return _fold_box
 
 
 ## 230：仓库里卖一件（悬浮窗「出售」）
@@ -2413,7 +2788,7 @@ func carry_out(uid: int) -> bool:
 	if board == null:
 		return false
 	var inst := board.get_item(uid)
-	if inst == null or inst.is_pinned() or not MetaState.keeps(inst.def) or _preset_uids.has(uid):
+	if inst == null or inst.is_pinned() or not MetaState.keeps(inst.def) or _preset_uids.has(uid) or LoanCase.is_loan(inst):
 		return false     # 096：预设套的不进仓库
 	var ok := InventoryService.transfer_auto(board, uid, flow.meta.warehouse)
 	if ok and _warehouse_pages != null:
@@ -2458,7 +2833,7 @@ func carried() -> Array[ItemInstance]:
 	if board == null:
 		return out
 	for inst in board.items():
-		if MetaState.keeps((inst as ItemInstance).def) and not _preset_uids.has((inst as ItemInstance).uid) and not (inst as ItemInstance).is_pinned():
+		if MetaState.keeps((inst as ItemInstance).def) and not _preset_uids.has((inst as ItemInstance).uid) and not (inst as ItemInstance).is_pinned() and not LoanCase.is_loan(inst):
 			out.append(inst)
 	return out
 
@@ -2483,6 +2858,10 @@ func can_depart() -> String:
 		return UiText.t("setup.preset_poor")     # 285：收费预设出发这一刻付钱
 	if not flow.preset_ticket_ok(preset()):     # 285：高级预设出发这一刻扣券（选的时候有，之后没了也拦）
 		return UiText.t("setup.preset_no_ticket") % Names.of(flow.items.get_def(preset().ticket))
+	if _spec_block() != "":
+		return _spec_block()     # FACTION-01
+	if _exhibit_wanted() != &"" and _exhibit() == null:
+		return UiText.t("exhibit.no_room")     # ENVOY-02
 	var defs: Array = []
 	for inst in carried():
 		defs.append(inst.def)
@@ -2603,6 +2982,7 @@ func _prepare_quick() -> void:
 	if preset() != null or carry_funds != 0 or not carried().is_empty() or (not chapter().allow_carry_in and not m.last_carry.is_empty()):
 		_review(1, UiText.pick({"zh":"请核对本次配装与携带限制", "en":"Check loadout and carry restrictions"}))
 		return
+	_lift_loan()
 	var plan := Quick.match_cargo(m, board, character())
 	if plan.error != "":
 		_review(1, plan.error)
@@ -2621,6 +3001,7 @@ func _prepare_quick() -> void:
 	if not ok:
 		_review(1, UiText.pick({"zh":"仓库或摆放发生变化，请核对", "en":"Check changed storage or layout"}))
 		return
+	_refresh()     # FACTION-01：借来的箱子排在带的东西后面
 	_quick_start = true
 	var meal := meal_head_text() if bar_shown(BAR_MEAL) else UiText.pick({"zh":"无餐食","en":"No meal"})
 	_quick_note.text = UiText.pick({"zh":"仓库同款 %d 件（价值 %d）%s\n现金 0 · 无预设费用或用券 · %s", "en":"Storage matches ×%d (value %d) %s\nCash 0 · No preset fees or tickets · %s"}) % [names.size(), value, ", ".join(names), meal]
@@ -2652,20 +3033,32 @@ func _go_now() -> bool:
 	var c := chapter()
 	var ch := _departure_character()
 	flow.map_reveal = reveal_payload()
+	flow.second_map = second_map
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
 	var sources := {}
 	for item: ItemInstance in board.items():
-		if _preset_uids.has(item.uid):
+		if LoanCase.is_loan(item):
+			sources[item.uid] = "loan"     # FACTION-01
+		elif _preset_uids.has(item.uid):
 			sources[item.uid] = "preset"
 		elif _pending.has(item.uid):
 			sources[item.uid] = "return"
 		else:
 			sources[item.uid] = "warehouse" if MetaState.keeps(item.def) else "character"
-	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, _star_layout(sources), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
+	var keep := reserved()     # FACTION-01：封存只写进带出去的那一份，仓库里的不动
+	if keep != null:
+		keep.state[ItemInstance.RESERVED_KEY] = true
+	var layout := _star_layout(sources)
+	if keep != null:
+		keep.state.erase(ItemInstance.RESERVED_KEY)
+	flow.joint = joint_now()     # JOINT-02
+	flow.specialty = {"faction": String(spec_faction), "pick": String(spec_pick)} if _spec_effect() != null else {}
+	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
+	flow.second_map = false
 	if run == null:
 		_starting = false
 		if _quick_start:
@@ -2675,6 +3068,9 @@ func _go_now() -> bool:
 			flow.meal_mode = before[3]
 			flow.meal_menu = before[4]
 			show_page(1)
+		if flow.specialty_why != "":
+			warn(flow.specialty_why)
+			return false
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
 		return false
 	flow.next_run_seed = -1     # 180：调试台指定的种子只管一局
@@ -2741,7 +3137,10 @@ func spawn_tip_text(id: int) -> Dictionary:
 	var g := preview_graph(chapter(), scale_id)
 	var type: StringName = g.get_node(id).type if g != null and g.has_node(id) else &"spawn"
 	var route := _route_text(g, id)
-	var title := "%s·%s" % [NodeText.label_of(type), route["name"]] if not route.is_empty() else NodeText.label_of(type)
+	var near := AtlasPerks.near(g, id) if AtlasPerks.has(flow.meta, AtlasPerks.LEGEND) else {}     # FACTION-04 地貌图例
+	if not near.is_empty():
+		route["text"] = (String(route.get("text", "")) + "\n" + UiText.t("legend.near") % kinds_line(near)).strip_edges()
+	var title := "%s·%s" % [NodeText.label_of(type), route["name"]] if route.has("name") else NodeText.label_of(type)
 	return {"title": title, "bias": "", "route": String(route.get("text", ""))}     # 作者 11-28：出生点不再带偏向（倾向在地图列表下面挑）
 
 
@@ -2800,6 +3199,9 @@ func escape() -> bool:
 	if _notice_up():     # 383：弹着的窗先关（「食物还没确认」= 留下）
 		meal_notice.close()
 		meal_notice = null
+		return true
+	if _fold_box != null:     # TECH-FOLD-01
+		_fold_box.close()
 		return true
 	if _god_book != null:     # 377：选神前翻开的那页先合上
 		close_god_book()
@@ -3025,15 +3427,21 @@ func _rebuild_card() -> void:
 	_build_preview(ch)
 
 
+func _bars_shown() -> int:
+	return _bars.keys().filter(func(id: StringName) -> bool: return bar_shown(id)).size()
+
+
+## 木牌头的高：四条都在时收矮
+func _head_h() -> float:
+	return FoldBar.HEAD_H if _bars_shown() < 4 else FoldBar.HEAD_H_TIGHT
+
+
 ## 383：第一屏角色那条展开后三栏能有多高 —— 设计高减页边、标题、右下按钮的位置、各条木牌头与间距；放得下就照原来的 [constant CARD_H]
 func body_room() -> float:
 	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
 	var title_h: float = _title.get_parent().get_combined_minimum_size().y if _title != null and _title.get_parent() != null else 0.0
-	var bars := 0
-	for id in [BAR_CHARACTER, BAR_MEAL, BAR_FAITH]:
-		if bar_shown(id):
-			bars += 1
-	return design_h - PAGE_MARGIN - NAV_ROOM - title_h - PAGE_SEP - bars * FoldBar.HEAD_H - (bars - 1) * BAR_GAP - FoldBar.BODY_GAP
+	var bars := _bars_shown()
+	return design_h - PAGE_MARGIN - NAV_ROOM - title_h - PAGE_SEP - bars * _head_h() - (bars - 1) * BAR_GAP - FoldBar.BODY_GAP
 
 
 ## 角色卡（中栏）定高：原来的 [constant CARD_H]，第一屏条数多了按 [method body_room] 收
@@ -3293,6 +3701,8 @@ func _refresh() -> void:
 		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
+	_sync_loan()
+	_sync_exhibit()
 	var c := chapter()
 	var ch := character()
 	if _loans_box != null and is_instance_valid(_loans_box):
@@ -3335,6 +3745,7 @@ func _refresh() -> void:
 
 
 var _star_button: Button
+var _fold_box: BagFoldBox = null
 var _star_offer := Vector2i(-1, -1)
 
 

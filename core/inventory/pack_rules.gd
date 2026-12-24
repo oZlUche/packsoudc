@@ -5,6 +5,8 @@
 ## - 百纳袋 `patch`：整件在包里的东西凑齐几个主类，开战护甲加多少；`steps` 每档 [几类, 护甲]，只取最高的一档
 ## - 贪婪之囊 `greed`：开战时每有 `per` 金币加 `armor` 点护甲，至多 `cap`。到上限时最近的猎手提前走一步（[HunterSystem]，一张图一次）
 ##
+## - 穿梭匣 `shuttle`（BAG-PACK-03）：3×2，左边一列那件由右边的武器带着出手，规则在 [ShuttleCase]
+##
 ## 连上的只满足「相邻」：本来就挨着的不连，指定方向的标记格照旧要真的占住，也不从连上的那件再往下传。同一种包里一件东西只连一次
 class_name PackRules
 extends RefCounted
@@ -13,8 +15,9 @@ const MIRROR := "mirror"
 const RIFT := "rift"
 const PATCH := "patch"
 const GREED := "greed"
-const KINDS: Array[String] = [MIRROR, RIFT, PATCH, GREED]
-const FIELDS := {MIRROR: ["pairs", "active"], RIFT: ["cells"], PATCH: ["steps"], GREED: ["per", "armor", "cap"]}
+const SHUTTLE := "shuttle"
+const KINDS: Array[String] = [MIRROR, RIFT, PATCH, GREED, SHUTTLE]
+const FIELDS := {MIRROR: ["pairs", "active"], RIFT: ["cells"], PATCH: ["steps"], GREED: ["per", "armor", "cap"], SHUTTLE: []}
 
 const DIRS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 ## 军功牌的授予位是指定的位置，连线不替它搭
@@ -99,7 +102,7 @@ static func _cells(rows: Array) -> Array[Vector2i]:
 static func _join(board: GridInventory, out: Array[Dictionary], used: Dictionary, bag: int, from: Vector2i, to: Vector2i) -> bool:
 	var a := board.cell_uid(from)
 	var b := board.cell_uid(to)
-	if a == GridInventory.EMPTY_UID or b == GridInventory.EMPTY_UID or a == b or used.has(a) or used.has(b) or _touch(board, a, b):
+	if a <= GridInventory.EMPTY_UID or b <= GridInventory.EMPTY_UID or a == b or used.has(a) or used.has(b) or _touch(board, a, b):
 		return false
 	used[a] = true
 	used[b] = true
@@ -155,6 +158,10 @@ static func marks(board: ItemContainer) -> Array[Dictionary]:
 	for bag in bags(g, RIFT):
 		for c in bag.absolute_cells(_cells(bag.def.pack.get("cells", []))):
 			out.append({"cell": c, "on": on.has(c)})
+	for bag in bags(g, SHUTTLE):     # 左边那一列；接上了才实心
+		var pair := ShuttleCase.pairing(g, bag, ShuttleCase.self_acting)
+		for c in bag.absolute_cells([Vector2i(0, 0), Vector2i(0, 1)] as Array[Vector2i]):
+			out.append({"cell": c, "on": int(pair["left"]) != 0 and not (pair["right"] as Array).is_empty() and g.cell_uid(c) == int(pair["left"])})
 	return out
 #endregion
 
@@ -251,6 +258,16 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 		GREED:
 			out.append(UiText.t("tip.pack_greed") % [int(p.get("per", 0)), int(p.get("armor", 0)), int(p.get("cap", 0))])
 			out.append(UiText.t("tip.pack_greed_hunter"))
+		SHUTTLE:
+			out.append(UiText.t("tip.pack_shuttle"))
+			out.append(UiText.t("tip.pack_shuttle_silent"))
+			if laid:
+				var pair := ShuttleCase.pairing(g, inst, ShuttleCase.self_acting)
+				var left := g.get_item(int(pair["left"]))
+				if left != null and not (pair["right"] as Array).is_empty():
+					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.pack_shuttle_now") % [UiText.t("tip.sep").join((pair["right"] as Array).map(func(u: int) -> String: return Names.of_item(g.get_item(u)))), Names.of_item(left)]))
+				else:
+					out.append("[color=@dim]%s[/color]" % UiText.t("tip.pack_shuttle_none" if left == null else "tip.pack_shuttle_idle"))
 	if laid and (kind == MIRROR or kind == RIFT):
 		for row in links(g):
 			if g.bag_at(row["from"]) == inst.uid or g.bag_at(row["to"]) == inst.uid:

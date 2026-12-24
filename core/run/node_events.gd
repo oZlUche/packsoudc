@@ -223,7 +223,7 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_event(node)
 			_visited(node)
 		&"extract":
-			extract_reached.emit(node, PaidExtracts.fee_of(node))
+			extract_reached.emit(node, extract_fee(node))
 			_visited(node)
 		&"chest":
 			_arrive_chest(node)
@@ -337,6 +337,14 @@ func peek(node: MapNode, lock: bool = true) -> StringName:
 
 
 ## 随机点变成什么。记进内容里（`resolved_type`），是战斗就现造敌人
+## FACTION-01：这个随机点现在揭开会是什么（只看不揭，和 [method reveal] 同一次抽法）
+func peek_random(node: MapNode) -> StringName:
+	var already := String(node.content.get("resolved_type", ""))
+	if already != "" or rules == null:
+		return StringName(already)
+	return rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node))
+
+
 func reveal(node: MapNode) -> StringName:
 	var already := String(node.content.get("resolved_type", ""))
 	if already != "":
@@ -512,7 +520,7 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		var closed := hooks.extract_closed(node)
 		if not closed:
 			node.content["revisit_event"] = true
-		var why := UiText.t("notice.extract_closed") if closed else UiText.t("node.extract_unaffordable") % CoinShort.coin(PaidExtracts.fee_of(node))
+		var why := UiText.t("notice.extract_closed") if closed else UiText.t("node.extract_unaffordable") % CoinShort.coin(extract_fee(node))
 		event_resolved.emit(node, StringName(UiText.t("node.short.extract")), {"log": [why]})
 		return true
 	# 287：撤离点上选了「托付」：开托付屏，点不算用过（关了站着点 / 走开回来都再弹撤离）
@@ -823,6 +831,34 @@ func retreat_pending_battle() -> bool:
 	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
 
 
+## ESCAPE-BAG-01：扔掉逃生袋退出地图上这一场 —— 敌人留在原地、点不算用过，人退到 [param to]，不花时间（猎手照样得一个回合）
+func slip_back(to: int) -> bool:
+	var node := pending_battle_node()
+	if node == null or graph == null or not graph.has_node(to):
+		return false
+	pending_battle = {}
+	battle_retreated.emit(node)
+	var intent := MoveIntent.teleport(node.id, to, 0)
+	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
+
+
+## ESCAPE-BAG-01：等着选的这个事件是被缠上的一场（搜索遭遇、伏击：选项里有「逃跑」）吗
+func can_slip_event() -> bool:
+	var def := pending_event()
+	return def != null and pending_node() != null and int(pending.get("hunter", -1)) < 0 \
+		and def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is FleeEncounter))
+
+
+## ESCAPE-BAG-01：扔掉逃生袋脱身 —— 和「逃跑」掷成了同一条路（点算用过、没有战利品，搜索已经到手的照交），不掷、不扣体力
+func slip_event() -> bool:
+	if not can_slip_event():
+		return false
+	var node := pending_node()
+	var type := StringName(String(pending.get("type", String(node.type))))
+	pending = {}
+	return _after_option(node, type, _event_ctx(node), true, false, {})
+
+
 ## P07-L1-16：脱身后还站在固定战点上，主动「再次挑战」—— 同一个敌人（点的内容不变）再等着开打一次，发 [signal battle_pending]。
 ## 不算进点（不重发到达、不走一步）。点用过了、不是普通 / 精英战点、人不在这个点上、已经有等着的一场返回 false
 func rechallenge(node: MapNode) -> bool:
@@ -1019,9 +1055,10 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
 	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件
 		me.snatch_plan = hooks.snatch_plan()
+	if enemy.snares:     # MAP06-D：枝条缠哪把，和战前标的同一个函数
+		me.snare_target = hooks.snare_target(me)
 	hooks.before_battle(me, enemy, type)
-	if me.brutus_burn:
-		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))
+	hooks.fight_stake(me, loss_cost_for(type, content, loss_cost))
 	fight_node = null
 	var limit := rules.battle_time_limit if rules != null else BattleSim.DEFAULT_TIME_LIMIT
 	var rng := _rng_for(node, "battle")
@@ -1031,9 +1068,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	var overtime := rules.overtime if rules != null else null
 	var diag: BattleDiagPack = _diag_capture(me, enemy, rng, limit, overtime, node, fought, type) if BattleDiagnostics.on() else null
 	var result := BattleSim.run(me, enemy, rng, limit, overtime, trace)
-	if result.brutus_paid:
-		if not preload("res://core/run/brutus_payment.gd").settle(result, vitality):
-			push_error("燃命未能按战前资格支付体力")
+	hooks.fight_settled(result)
 	if trace != null:
 		_write_trace(trace, result, node, fought, me, enemy, limit, rng_seed)
 	if diag != null:
@@ -1046,8 +1081,13 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": fought, "type": String(type),
 		"battle_id": battle_id_of(rng_seed), "before": before, "rng_seed": rng_seed}
 	battle_finished.emit(node, result, won)
+	FoePrepare.settle_coins(wallet, enemy, result, won)     # RUINS-FOE-01
 	if won:
 		_settle_won(node, type, content, loot_ctx, from_node)
+		if result.borrowed and vitality != null:     # UNIQUE-02【借命灯】：赢是赢了，欠的一点体力现在还
+			vitality.spend(1, RuleBreakers.FLAME)
+			if vitality.is_depleted():
+				_defeat(&"vitality_depleted")
 	else:
 		var cost := loss_cost_for(type, content, loss_cost)
 		if cost == LOSS_DEATH:
@@ -1618,7 +1658,9 @@ func reopen_shop(node: MapNode) -> void:
 
 ## 这个撤离点收多少
 func extract_fee(node: MapNode) -> int:
-	return PaidExtracts.fee_of(node)
+	var fee := PaidExtracts.fee_of(node)
+	var cut := hooks.exit_cut() if fee > 0 else 0
+	return maxi(1, fee - cut) if cut > 0 else fee     # ESCAPE-BAG-01：扔逃生袋换来的少付，最低付 1
 
 
 ## 付撤离费。免费的直接 true；付不起 false、一分不动。撤离动作本身是 M6 的事，它先调这个

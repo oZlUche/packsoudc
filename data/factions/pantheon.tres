@@ -37,6 +37,22 @@ nodes = Array[Dictionary]([{
 "rep": 25,
 "value": "pantheon_temple_25"
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "巡礼",
+"names": {
+"en": "Pilgrimage"
+},
+"text": "带一本占 {cells} 格的巡礼册。第一座神坛的赐福能留到下一座再领。神坛还不能赐福时，改为指出最近的神坛在哪边。",
+"texts": {
+"en": "Carry a {cells}-cell pilgrim book. Save the blessing of your first altar for the next one. If altars cannot bless yet, it points to the nearest altar instead."
+},
+"trial": 10
+}
+}, {
 "effect": "pick_aids",
 "id": "reroll",
 "kind": "open",
@@ -60,6 +76,11 @@ nodes = Array[Dictionary]([{
 "rep": 60,
 "value": [0, 1]
 }, {
+"effect": "pick_still",
+"id": "pick_still",
+"kind": "open",
+"rep": 60
+}, {
 "effect": "pick_aids",
 "id": "aids_70",
 "kind": "boost",
@@ -76,6 +97,11 @@ nodes = Array[Dictionary]([{
 "kind": "boost",
 "rep": 90,
 "value": [2, 2]
+}, {
+"effect": "pick_late",
+"id": "pick_late",
+"kind": "open",
+"rep": 90
 }, {
 "effect": "commission",
 "id": "temple_rite_100",
@@ -95,7 +121,53 @@ nodes = Array[Dictionary]([{
 "rep": 150,
 "value": "pantheon_temple_150"
 }])
+gift_every = 25
 note_rep = 3
+gift_rows = Array[Dictionary]([{
+"id": "pilgrim_food",
+"items": {
+"dried_fruit": 6,
+"ration": 6
+},
+"name": "行脚供食",
+"names": {
+"en": "Pilgrim's Fare"
+},
+"weights": [40, 30, 25]
+}, {
+"id": "herb_offering",
+"items": {
+"fragrant_root": 5,
+"honey_jar": 3,
+"mint_bundle": 4
+},
+"name": "香草供盘",
+"names": {
+"en": "Herb Offering"
+},
+"weights": [35, 30, 25]
+}, {
+"each": 6,
+"from": ["vegetable_soup", "smoked_fish", "roast_meat_0"],
+"id": "shared_meal",
+"name": "祭后分餐",
+"names": {
+"en": "Shared Meal"
+},
+"pick": 2,
+"weights": [25, 30, 30]
+}, {
+"id": "vow_feast",
+"items": {
+"candied_fruit": 4,
+"meat_stew": 4
+},
+"name": "还愿宴",
+"names": {
+"en": "Vow Feast"
+},
+"weights": [0, 10, 20]
+}])
 temples = Array[Dictionary]([{
 "blurb": "热衷战斗、牺牲与鲜血之神",
 "blurbs": {

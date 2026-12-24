@@ -37,6 +37,7 @@ func install(run: RunState) -> void:
 	pause_changed()
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
+	run.hooks.register(&"time_enough", time_enough)     # MAP06-F：花时间的事件选项看它灰掉
 	run.hooks.register(&"extract_closed", extract_closed)     # 反馈 11-21：撤离点事件的「撤离」看它灰掉
 
 
@@ -46,17 +47,17 @@ func _setup_appointment() -> void:
 	if travel == null:
 		return
 	travel.road_provider = road_quote
+	travel.road_taken = func(ticket: Dictionary) -> void: RoleRun.of(_run).step_taken(_run, ticket)
 	travel.appointment_rank_provider = Callable(self, "appointment_rank")
 	travel.appointment_delta_provider = Callable(self, "spent_delta")
 	travel.settlement_hook = Callable(self, "evaluate_status")
 
 
 func road_quote(intent: MoveIntent, fresh: bool, start: int, end: int, preview: Variant = null) -> Dictionary:
-	if paused or _run == null or _run.character_id != &"brutus" or not has_countdown():
+	if paused or _run == null or not has_countdown():
 		return {}
-	var state: Dictionary = _run.map.layout_meta.get("brutus_refund", {}) if preview == null else preview
-	return preload("res://core/run/brutus_refund.gd").quote(state, intent, fresh, spent_delta(start, end),
-		_run.carry_weight(), _run.carry_capacity(), RoleRules.rank(_run, "light") > 0, RoleRules.rank(_run, "home") > 0)
+	var role := RoleRun.of(_run)
+	return role.step_quote(_run, self, intent, fresh, start, end, role.step_state(_run) if preview == null else preview)
 
 
 ## 当前赴约层数（0..3）。仅占星师、有倒计时且未暂停时可用。
@@ -88,6 +89,13 @@ func left() -> int:
 	return maxi(0, limit() - spent())
 
 
+## MAP06-F：再花 [param actions] 点还有剩的吗。没有倒计时、倒计时停着时总是够
+func time_enough(actions: int) -> bool:
+	if paused or not has_countdown():
+		return true
+	return limit() - net_spent_at(_run.travel.clock.total + actions) > 0
+
+
 ## 320 A7：倒计时已经扣了几步 = 累计行动点 ×（1 + 这一档多扣的几成），向下取整。
 ## 按累计算而不是每步进位：基础 1 点走 10 次扣 11，不是 20。行动点只增不减，所以余数不用另存，读档照样对
 func spent() -> int:
@@ -112,9 +120,8 @@ func spent_delta(from_total: int, to_total: int) -> int:
 func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
-		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
-		if _run.map != null and _run.character_id == &"brutus":
-			refund += int(_run.map.layout_meta.get("brutus_refund", {}).get("refunded", 0))
+		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run) + GardenerCards.refund(_run)     # HIDDEN-02：夹层里拨回来的；GARDENER-03【饭后赶路】
+		refund += RoleRun.of(_run).steps_refunded(_run)
 	return maxi(0, spent_at(total) - refund)
 
 

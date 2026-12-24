@@ -24,12 +24,16 @@ const BANDS := {
 	&"defeat_enemies": [[1, 2], [3, 4], [5, 6]],
 	&"hand_in": [[1, 2], [3, 5], [6, 8]],
 	&"visit_nodes": [[1, 1], [2, 2], [3, 4]],
+	&"visit_tracks": [[1, 1], [2, 2], [3, 3]],     # GUILD-01：到访足迹点
+	&"near_beast": [[1, 1], [2, 2], [3, 3]],     # GUILD-02：野兽旁边的点
+	&"watch_beast": [[1, 1], [1, 1], [2, 2]],     # GUILD-02：观察几头野兽
 	&"altar_offer": [[1, 1], [2, 2], [3, 3]],     # 377：万神院
 	&"faith_levels": [[3, 4], [5, 7], [8, 10]],
 	&"carry_kinds": [[1, 1], [2, 2], [3, 3]],     # NOTE-01：带出几种 / 晶石计件
 	&"visit_kinds": [[2, 2], [3, 3], [4, 4]],     # NOTE-01：到访几种
 	&"nursery_harvest": [[1, 1], [2, 2], [3, 3]],     # NOTE-01：苗圃收获几次
 	&"altar_visit": [[1, 1], [1, 1], [2, 2]],     # NOTE-01：到访几座神坛
+	&"sell_found": [[1, 2], [3, 4], [5, 6]],     # ENVOY-01：卖出几件本局捡的
 }
 ## NOTE-01：每方贴纸条时先试新模板（模板里 `"fresh": true` 的）的机会；其余照旧从老模板里抽
 const FRESH_CHANCE := 0.3
@@ -55,10 +59,13 @@ static func def_of(id: String, note: Dictionary) -> CommissionDef:
 	d.min_rep = 0
 	var f := Commissions.faction(d.faction)
 	d.reputation = maxi(1, f.note_rep) if f != null else 1
+	if JointNotes.is_joint(note):     # JOINT-01
+		d.partner = StringName(String(note["partner"]))
+		d.reputation = JointNotes.REP
 	d.funds = int(note.get("funds", 0))
 	var band := clampi(int(note.get("band", 0)), 0, 2)
 	var nm := Names.pick(note.get("names", {}) if note.get("names", null) is Dictionary else {}, String(note.get("name", "")))
-	d.display_name = UiText.t("commission.band_%d" % band) + " · " + nm
+	d.display_name = nm if d.partner != &"" else UiText.t("commission.band_%d" % band) + " · " + nm
 	var st := CommissionStage.new()
 	st.goal = StringName(String(note.get("goal", "")))
 	st.count = maxi(1, int(note.get("count", 1)))
@@ -118,6 +125,7 @@ static func first_fill(meta: MetaState) -> int:
 static func refresh(meta: MetaState) -> Dictionary:
 	var out := {"expired": 0, "posted": 0}
 	var book := meta.commissions
+	var since := book.note_seq
 	for nid in book.notes.keys():     # 上一局以前办成的纸条清掉（这一局办成的留给结算屏写名字）
 		var done_run := int((book.notes[nid] as Dictionary).get("done_run", -1))
 		if done_run >= 0 and done_run < meta.runs:
@@ -144,6 +152,7 @@ static func refresh(meta: MetaState) -> Dictionary:
 	while posted(book).size() < FLOOR and book.pins.has("") and _post(book, rng, null, open_a):
 		out["posted"] = int(out["posted"]) + 1
 	out["posted"] = int(out["posted"]) + _floor_each(book, rng, open_a)
+	JointNotes.offer(meta, since)     # JOINT-01：有机会把没接的换一张
 	return out
 
 
@@ -151,7 +160,7 @@ static func refresh(meta: MetaState) -> Dictionary:
 static func _floor_each(book: CommissionBook, rng: RandomNumberGenerator, open_a: int = 0) -> int:
 	var n := 0
 	for f in open_factions(book):
-		var mine := posted(book).filter(func(nid: String) -> bool: return _faction_of(book, nid) == String(f.id))
+		var mine := posted(book).filter(func(nid: String) -> bool: return JointNotes.belongs(book.notes.get(nid, {}), String(f.id)))
 		if not mine.is_empty():
 			continue
 		if not book.pins.has(""):
@@ -174,11 +183,15 @@ static func _spare_pin(book: CommissionBook) -> int:
 	var count := {}
 	for nid in posted(book):
 		count[_faction_of(book, nid)] = int(count.get(_faction_of(book, nid), 0)) + 1
+		var partner := String((book.notes.get(nid, {}) as Dictionary).get("partner", ""))
+		if partner != "":
+			count[partner] = int(count.get(partner, 0)) + 1
 	var best := -1
 	var best_left := 1 << 30
 	for i in book.pins.size():
 		var nid := String(book.pins[i])
-		if nid == "" or book.state_of(StringName(nid)) != "" or int(count.get(_faction_of(book, nid), 0)) < 2:
+		if nid == "" or book.state_of(StringName(nid)) != "" or int(count.get(_faction_of(book, nid), 0)) < 2 \
+				or JointNotes.is_joint(book.notes.get(nid, {})):
 			continue
 		var left := int((book.notes.get(nid, {}) as Dictionary).get("left", LIFE))
 		if left < best_left:
@@ -231,7 +244,7 @@ static func _post_from(book: CommissionBook, rng: RandomNumberGenerator, f: Fact
 		if not BANDS.has(goal):
 			continue
 		var band := rng.randi_range(0, 2)
-		var span: Array = BANDS[goal][band]
+		var span: Array = tpl.get("bands", BANDS[goal])[band]     # ENVOY-01：模板可以自己写三档
 		var count := rng.randi_range(int(span[0]), int(span[1]))
 		var params := (tpl.get("params", {}) as Dictionary).duplicate(true)
 		count += apply_step(goal, params, _roll_step(step_of(book, f), rng), int(tpl.get("cap", 0)), open_a)     # 449

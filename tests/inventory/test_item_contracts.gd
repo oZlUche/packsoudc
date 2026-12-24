@@ -201,6 +201,11 @@ static func run_adjacency_grant(t: TestCase) -> void:
 		for tag in item.adjacency.grant_filter_all:     # GEAR-02：还要全都带上的那几个标签
 			if not neighbor.tags.has(tag):
 				neighbor.tags.append(tag)
+		if item.adjacency.grant_need == AdjacencyProfile.SAME_TEMPO:     # TRINKET-01：得是会自己出手的
+			var beat := AbilityRule.new()
+			beat.trigger = OnSchedule.new()
+			beat.cadence = CooldownCadence.new()
+			neighbor.combat.rules = [beat] as Array[AbilityRule]
 		var cell: Vector2i = item.adjacency.grant_cells[0]
 
 		var near := _compile_pair(item, neighbor, CENTER + cell)
@@ -216,6 +221,8 @@ static func run_adjacency_grant(t: TestCase) -> void:
 				changed = true
 		if int(near["attached"]) > int(far["attached"]):
 			changed = true     # 108：只挂规则不加属性（毒箭）也算真的给到了
+		if near["pushed"] and not far["pushed"]:
+			changed = true     # WEAPON-01：赶车鞭只推动邻居
 		t.check(changed,
 			"%s 的增益格 %s：邻居站上去属性没有任何变化" % [item.id, cell])
 
@@ -326,6 +333,10 @@ static func _compile_pair(item: ItemDef, neighbor: ItemDef, at: Vector2i) -> Dic
 	var other := ItemInstance.create(neighbor)
 	if not board.place(other, at, 0):
 		return {}
+	if item.adjacency.grant_need != "":     # TRINKET-01：要凑成一对的，另外几格也站上同一件
+		for cell in item.adjacency.grant_cells.slice(1):
+			if not board.place(ItemInstance.create(neighbor), CENTER + cell, 0):
+				return {}
 
 	var spec := BattleCompiler.compile_board(board, _generous_baseline(item))
 	var mine := spec.stats_of(me.uid)
@@ -335,5 +346,6 @@ static func _compile_pair(item: ItemDef, neighbor: ItemDef, at: Vector2i) -> Dic
 	var their_item := spec.item_of(other.uid)
 	var my_item := spec.item_of(me.uid)
 	return {"own_attached": my_item.attached.size() if my_item != null else 0, "self": mine if mine != null else StatSet.new(), "neighbor": theirs,
+		"pushed": my_item != null and (my_item.push.get("uids", []) as Array).has(other.uid),     # WEAPON-01：命中后推动它
 		"attached": their_item.attached.size() if their_item != null else 0}     # 108：增益格挂的规则
 #endregion

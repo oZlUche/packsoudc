@@ -1,0 +1,79 @@
+{
+  "id": "event_wood_post",
+  "title": "树洞邮筒",
+  "titles": {
+    "en": "The Hollow-Tree Postbox"
+  },
+  "text": "树洞里塞着信，最上面那封的墨还没干。收信人写的是「下一位」。",
+  "texts": {
+    "en": "The hollow is stuffed with letters. The ink on the top one is still wet. It is addressed to \"whoever is next\"."
+  },
+  "options": [
+    {
+      "label": "拆开看完，再写一封（倒计时 −{pass_time_actions}，{item:ration} ×{give_item_count}）",
+      "labels": {
+        "en": "Read it, then write one back (Countdown −{pass_time_actions}, {item:ration} ×{give_item_count})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_item",
+          "item": "ration"
+        },
+        {
+          "type": "say",
+          "text": "信纸里包着一份口粮。你写好自己的那封，也写给「下一位」。",
+          "texts": {
+            "en": "A ration is wrapped in the pages. You write a letter of your own, to whoever is next."
+          }
+        }
+      ]
+    },
+    {
+      "label": "掏空树洞（体力 −{spend_vitality_amount}，+{change_money_amount}，{item:rope_coil} ×{give_item_count}）",
+      "labels": {
+        "en": "Empty the hollow (Vitality −{spend_vitality_amount}, +{change_money_amount}, {item:rope_coil} ×{give_item_count})"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "change_money",
+          "amount": 25
+        },
+        {
+          "type": "give_item",
+          "item": "rope_coil"
+        },
+        {
+          "type": "say",
+          "text": "树洞比胳膊深，木刺也多。底下压着几枚钱和一卷绳。",
+          "texts": {
+            "en": "The hollow is deeper than your arm, and full of splinters. At the bottom lie some coins and a coil of rope."
+          }
+        }
+      ]
+    },
+    {
+      "label": "把信塞回去",
+      "labels": {
+        "en": "Put the letter back"
+      }
+    }
+  ]
+}

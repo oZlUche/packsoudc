@@ -5,10 +5,32 @@
 [ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_0k7ul"]
 
 [sub_resource type="Resource" id="Resource_uyq3q"]
+script = ExtResource("1_to4f4")
+id = &"tusked"
+strength = Vector2i(1, 1)
+items = Array[StringName]([&"beast_hide", &"beast_fang", &"beast_fang"])
+note = "第一档：皮厚一层，多两颗兽牙"
+
+[sub_resource type="Resource" id="Resource_v4q2w"]
+script = ExtResource("1_to4f4")
+id = &"pack"
+strength = Vector2i(2, 2)
+items = Array[StringName]([&"sled_fangs", &"sled_fangs"])
+note = "第二档：三副犬牙，咬得密"
+
+[sub_resource type="Resource" id="Resource_lckno"]
+script = ExtResource("1_to4f4")
+id = &"lead"
+strength = Vector2i(3, 3)
+items = Array[StringName]([&"sled_fangs", &"lead_fangs", &"lead_fangs", &"beast_hide"])
+note = "最高一档：头犬，下口重，穿得过厚甲"
+
+[sub_resource type="Resource" id="Resource_pj1au"]
 script = ExtResource("2_ib6a7")
 common_tags = Array[StringName]([&"armor", &"remedy"])
 school_share = 0.0
 min_school = 0
+build_chance = 1.0
 
 [resource]
 script = ExtResource("3_0k7ul")
@@ -20,11 +42,12 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"beast_part"])
 base_stats = {
-"max_hp": 135
+"max_hp": 145
 }
 signature = Array[StringName]([&"sled_fangs"])
 item_tags = Array[StringName]([&"beast_part"])
-loadout = SubResource("Resource_uyq3q")
+loadout = SubResource("Resource_pj1au")
+builds = Array[ExtResource("1_to4f4")]([SubResource("Resource_uyq3q"), SubResource("Resource_v4q2w"), SubResource("Resource_lckno")])
 species = &"beast"
 bagless = true
 loot_filler = Array[StringName]([&"meat_scrap", &"game_meat"])

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_qw7rq"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4flsu"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_iu3vh"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_4y6nr"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_lglmm"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_pewlr"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_g8wah"]
+
+[sub_resource type="Resource" id="Resource_ex818"]
+script = ExtResource("7_g8wah")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("6_pewlr")
+id = &"escape_pack"
+display_name = "逃生者的背袋"
+display_names = {
+"en": "Escapee's Pack"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ex818")
+rarity = 2
+material = "cloth"
+is_bag = true
+bag_escape = true

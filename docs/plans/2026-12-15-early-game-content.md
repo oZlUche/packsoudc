@@ -6,8 +6,8 @@
 > |---|---|---|---|---|
 > | [BAG-HAUL-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#bag-haul-01) | 折返包 | fix-04 | `collab/bag-haul-01-r1` | 已入 main #3042 |
 > | [ITEM-STORY-01](../collaboration/推进/发布/2026-12-23-内容第十批.md#item-story-01) | 盾背上的三道刻痕 | fix-06 | `collab/item-story-01-r1` | 已接手（12-23 20:02 UTC），已交 PR |
-> | [BAG-PACK-03](../collaboration/推进/发布/2026-12-23-内容第十六批.md#bag-pack-03) | 护送夹袋、穿梭匣 | fix-04 | `collab/bag-pack-03-r1` | 已指定，待开工 |
-> | [FOE-VARIANT-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#foe-variant-01) | 守门人的两手、错齿大钟 | fix-04 | `collab/foe-variant-01-r1` | 已认领，开发中 |
+> | [BAG-PACK-03](../collaboration/推进/发布/2026-12-23-内容第十六批.md#bag-pack-03) | 护送夹袋、穿梭匣 | fix-04 | `collab/bag-pack-03-r1` | 已入 main #3167并 |
+> | [FOE-VARIANT-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#foe-variant-01) | 守门人的两手、错齿大钟 | fix-04 | `collab/foe-variant-01-r1` | 已交 PR #3175 |
 >
 > 未接：其余部分。勘探卷袋已定不供货。
 

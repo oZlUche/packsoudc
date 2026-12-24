@@ -92,6 +92,11 @@ func _open_options() -> void:
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
 		sort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(sort)
+		if EscapeBag.offered(flow.run) and flow.run.events.pending_event() == _def:     # ESCAPE-BAG-01：猎手撞上来、被缠上时
+			var toss := InkOption.make(EscapeBag.tx("key"), open_escape_bag)
+			toss.name = "EscapeBagKey"
+			toss.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			col.add_child(toss)
 
 
 func _open_result(payload: Dictionary) -> void:
@@ -236,6 +241,7 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	col.custom_minimum_size = tr_.size
 	page.add_child(col)
 	var head := _frame_title(title)
+	_fit_title(head, tr_.size.x)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
 	col.add_child(head)
 	var under := Control.new()     # 花饰线在图里：正文从 title_h + 22 起
@@ -254,6 +260,20 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	options.name = "Options"
 	col.add_child(options)
 	return options
+
+
+## MAP06-F：标题比书页宽就先去掉末尾那段括号（结果页拿选项文字当标题，得失下面都逐行写了）；还宽就缩字号，不许伸出书外
+const TITLE_MIN_SIZE := 16
+
+func _fit_title(head: Label, width: float) -> void:
+	var face := head.get_theme_font(&"font")
+	var fs := head.get_theme_font_size(&"font_size")
+	if face.get_string_size(head.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width:
+		return
+	var cut := maxi(head.text.rfind("（"), head.text.rfind(" ("))
+	if cut > 0 and (head.text.ends_with("）") or head.text.ends_with(")")):
+		head.text = head.text.left(cut)
+	TextFit.shrink_label(head, width, fs, TITLE_MIN_SIZE)
 
 
 ## 433（作者 12-09）：翻页用 —— 书的纸面（`page_rect`）与书脊（`spine_x`）从面板坐标换到全局坐标（面板 = 框的左上角）；没有框返回空
@@ -333,6 +353,23 @@ func choose(i: int) -> bool:
 	if pend != _def:
 		flow.resume()
 	return false
+
+
+## ESCAPE-BAG-01：「抛包脱身」的确认框
+var _escape_shade: ColorRect = null
+
+
+func open_escape_bag() -> bool:
+	if _escape_shade != null or _bag != null or _bet != null or not EscapeBag.offered(flow.run):
+		return false
+	_escape_shade = escape_bag_modal(close_escape_bag)
+	return true
+
+
+func close_escape_bag() -> void:
+	if _escape_shade != null:
+		_escape_shade.queue_free()
+		_escape_shade = null
 
 
 static func _searches(opt: EventOption) -> bool:
@@ -440,6 +477,9 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## 090：Esc —— 开着背包就关背包；结果页就「继续」；等着选的事件不接（必须选）
 func escape() -> bool:
+	if _escape_shade != null:
+		close_escape_bag()
+		return true
 	if _bet != null:
 		close_bet()
 		return true
@@ -454,6 +494,7 @@ func escape() -> bool:
 
 func _rebuild() -> void:
 	_bet = null
+	_escape_shade = null
 	_option_btns.clear()
 	_reopen(_payload)
 
@@ -462,7 +503,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _bet != null:
+	if _bet != null or _escape_shade != null:
 		return
 	if _bag == null and is_options_page() and key.keycode >= KEY_1 and key.keycode <= KEY_9:
 		var i := int(key.keycode - KEY_1)     # 277 第 1 条：数字键按选项序（同营地）；灰着的不选

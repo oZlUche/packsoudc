@@ -415,6 +415,9 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		# 112：输一场普通战斗扣几点体力（节点规则的 loss_cost.battle）
 		ctx["loss_cost"] = int(run.node_rules.loss_cost.get("battle", 1)) if run.node_rules != null else 1
 		# 193：休息点照类型发生回几点体力（节点规则的 rest_restore + 局内效果的 rest_bonus）；扎营这类选项的总数见 [method rest_total]
+		var shelf := ShelfModule.of(run)     # FACTION-04：公灶留的两份饭叫什么
+		for i in 2:
+			ctx["shelf_%d" % (i + 1)] = shelf.title(i) if shelf != null else ""
 		ctx["rest_restore"] = (run.node_rules.rest_restore + run.hooks.run_context().rest_bonus) if run.node_rules != null else 0
 		# 248：被缠上了逃跑的成功率（百分数，节点规则的 flee.chance + 逃跑加成）
 		ctx["flee_chance"] = int(roundf(run.events.flee_chance() * 100.0)) if run.events != null else 50
@@ -423,7 +426,7 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		var type := NodeEvents.effective_type(node)
 		ctx["node_type"] = NodeText.label_of(type)
 		ctx["node_danger"] = node.danger
-		ctx["extract_fee"] = PaidExtracts.fee_of(node) if NodeEvents.effective_type(node) == &"extract" else 0
+		ctx["extract_fee"] = (run.events.extract_fee(node) if run != null and run.events != null else PaidExtracts.fee_of(node)) if NodeEvents.effective_type(node) == &"extract" else 0
 		# 336 修（游戏测试 v6.58）：撤离费那一行 —— 钱画金币图（`[coin=N]`，事件屏换成图），免费的点整行不写
 		ctx["extract_fee_line"] = UiText.t("event.extract_fee_line") % int(ctx["extract_fee"]) if int(ctx["extract_fee"]) > 0 else ""
 		var content: Dictionary = node.content

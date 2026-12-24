@@ -24,23 +24,29 @@ const NAMES := {
 	&"has_map_buff": "BuffModule：有这个地图 buff 吗",
 	&"bracket": "HunterSystem / RunState：现在第几段位",
 	&"unique_owned": "RunState：这件独一的道具本局或局外已经有了吗（305）",
+	&"exit_cut": "RunState：下一次付费撤离少付多少（逃生者的背袋换来的）",
 	&"request_extract": "RunState：从这个撤离点撤离（付不起返回 false）",
 	&"jimie_ascend": "RunState：281 寂灭的献祭说完了，当场结算回基地",
 	&"relocate": "RunState：把人挪到别处（清地上、给猎手一个回合）",
 	&"safe_open": "SafeModule：保险箱还能开吗",
 	&"entrust_open": "SafeModule：站在这个撤离点上能不能托付（287：免费、出口没关、托付没关）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
+	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
 	&"belt_grant": "BeltModule：往腰带里放几个随身技能（160 补一：事件发的；返回放进了几个）",
 	&"has_faith": "RunState：现在奉着一位神（联系正常）",
 	&"active_faith_id": "RunState：激活信仰的 id（空 = 没激活）",
 	&"bless_substitute": "AltarModule：战利品 / 搜索里把道具换成赐福过的",
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
+	&"fight_stake": "RunState：开打前告诉角色这一场打输要失去几点体力（478）",
+	&"fight_settled": "RunState：打完了，角色在战斗里欠下的现在付（478：燃命）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
+	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
+	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
@@ -53,6 +59,10 @@ const NAMES := {
 	&"level_pray": "LevelModule：在这座神坛前祷告一次，返回加了几点经验值（372）",
 	&"level_prayers_left": "LevelModule：这座神坛还能祷告几次（372）",
 	&"level_gain": "LevelModule：事件直接给经验值，返回实际加了几点（372）",
+	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
+	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
+	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
+	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
 var _fns: Dictionary = {}
@@ -149,6 +159,22 @@ func level_gain(amount: int) -> int:
 	return int(_at(&"level_gain").call(amount)) if has(&"level_gain") else 0
 
 
+func rescue_ready(node: MapNode, kind: StringName) -> bool:
+	return has(&"rescue_ready") and bool(_at(&"rescue_ready").call(node, kind))
+
+
+func rescue_give(node: MapNode, kind: StringName) -> bool:
+	return has(&"rescue_give") and bool(_at(&"rescue_give").call(node, kind))
+
+
+func shelf_ready(node: MapNode, slot: int) -> bool:
+	return has(&"shelf_ready") and bool(_at(&"shelf_ready").call(node, slot))
+
+
+func shelf_eat(node: MapNode, slot: int) -> bool:
+	return has(&"shelf_eat") and bool(_at(&"shelf_eat").call(node, slot))
+
+
 func level_prayers_left(node: MapNode) -> int:
 	return int(_at(&"level_prayers_left").call(node)) if has(&"level_prayers_left") else 0
 
@@ -173,6 +199,11 @@ func cold_level() -> int:
 	return int(_at(&"cold_level").call()) if has(&"cold_level") else 0
 
 
+## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
+func root_cells() -> int:
+	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
+
+
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0
 func load_level() -> int:
 	return int(_at(&"load_level").call()) if has(&"load_level") else 0
@@ -194,6 +225,11 @@ func snatch_aim() -> String:
 	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
 
 
+## MAP06-D：合抱老树的枝条会缠玩家（[param me] = 开战那份编译）的哪把武器；没人接 = 0
+func snare_target(me: CombatantSpec) -> int:
+	return int(_at(&"snare_target").call(me)) if has(&"snare_target") else 0
+
+
 func snatch_plan() -> Dictionary:
 	return _at(&"snatch_plan").call() as Dictionary if has(&"snatch_plan") else {}
 
@@ -201,6 +237,18 @@ func snatch_plan() -> Dictionary:
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 	if has(&"before_battle"):
 		_at(&"before_battle").call(me, enemy, type)
+
+
+
+## 478：没人接 = 没有角色专属的事
+func fight_stake(me: CombatantSpec, loss_cost: int) -> void:
+	if has(&"fight_stake"):
+		_at(&"fight_stake").call(me, loss_cost)
+
+
+func fight_settled(result: BattleResult) -> void:
+	if has(&"fight_settled"):
+		_at(&"fight_settled").call(result)
 
 
 ## 281：开战前（战前准备屏之前）掷红武劣化版持有，改的是 [param content] 本身。没人接 = 不掷
@@ -243,8 +291,17 @@ func entrust_open(node: MapNode) -> bool:
 
 
 ## 反馈 11-21：[param node] 这个撤离点关了没。没装倒计时模块 = 不会关
+func exit_cut() -> int:
+	return int(_at(&"exit_cut").call()) if has(&"exit_cut") else 0
+
+
 func extract_closed(node: MapNode) -> bool:
 	return bool(_at(&"extract_closed").call(node)) if has(&"extract_closed") else false
+
+
+## MAP06-F：再花几点倒计时还有剩的吗。没人接（没有倒计时）= 够
+func time_enough(actions: int) -> bool:
+	return bool(_at(&"time_enough").call(actions)) if has(&"time_enough") else true
 
 
 ## 147：用腰带里的一个（160 补一：按随身技能 id）。空串 = 用了

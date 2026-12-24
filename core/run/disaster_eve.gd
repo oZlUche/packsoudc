@@ -41,8 +41,6 @@ static func offer(run: RunState) -> void:
 
 
 static func register(run: RunState, candidates: Array[int], materials: Array[StringName]) -> void:
-	if candidates.is_empty() or materials.is_empty():
-		return
 	for id: int in run.map.node_ids():
 		var node: MapNode = run.map.get_node(id)
 		if node.content.has("eve"):
@@ -66,6 +64,10 @@ static func register(run: RunState, candidates: Array[int], materials: Array[Str
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash("eve:offer:%d" % run.run_seed)
 	if rng.randi_range(0, 99) >= 12:
+		return
+	if ShrineFire.take_over(run, target, exits):     # SCENE-01：同一次机会里换成神坛失火
+		return
+	if candidates.is_empty() or materials.is_empty():
 		return
 	var choice: Dictionary = CaravanStop.choose(run.travel, candidates, exits, rng.randi())
 	if choice.is_empty():

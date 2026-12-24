@@ -21,6 +21,8 @@ var ended_at: int = 0
 ## 261：地图规模（对局记录的详情写）；信力最高的那位神与到达的信力 {id, power}（没信仰空）
 var scale_id: StringName = &""
 var faith_top: Dictionary = {}
+## GIFT-01：这一局改信过（万神院回礼的落款看它，[method FactionGifts.signature]）
+var faith_converted := false
 ## 372：这一局到了第几级、拿了哪些牌 [{id, count}]（结算页列出来；「成长」分按等级算）
 var run_level: int = 1
 var cards: Array[Dictionary] = []
@@ -124,6 +126,7 @@ static func settle(state: RunState) -> RunResult:
 	if r.outcome == &"extracted":
 		r.extracted_found = certify(state, r)
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
+	GardenerFungus.revert_all(state, [r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # GARDENER-04：清单定好了再还原
 	r.compute_score()
 	return r
 
@@ -196,6 +199,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.core_negotiated = state.core_negotiated
 	r.feats = Feats.of_run(state, extracted)
 	r.scale_id = state.scale_id()
+	r.faith_converted = state.faith_converted
 	var lv := LevelModule.of(state)
 	if lv != null:
 		r.run_level = lv.level()
@@ -275,6 +279,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 			if not item.def.is_bullion():     # 244：金银是花钱买的，不算搜刮成绩（钱照样回仓库）
 				r.value += ItemValue.of_in(item, state.board)     # 209：百宝囊里的按倍率
 				r.loot_net += ItemValue.net_in(item, state.board)     # 319：扣掉本金
+		_redeem_loans(state, r)
 	if safe != null and safe.inventory != null:
 		r.safe_size = safe.inventory.size
 		for inst in safe.inventory.items():
@@ -287,6 +292,18 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.safe_net += ItemValue.net_in(item, null)     # 319
 			r.safe_layout.append({"def": item.def, "origin": item.origin, "rotation": item.rotation})
 	return r
+
+
+## FACTION-01：阵营专精借来的箱子本体回收；还在棋盘上的，封着的东西兑成实物带回（来源账照原编号接）
+static func _redeem_loans(state: RunState, r: RunResult) -> void:
+	for box: ItemInstance in state.board.items():
+		for unit in SpecialtyModule.redeem(state, box):
+			var source: Dictionary = state.item_sources.get(str(unit.uid), {"source": "found"}).duplicate(true)
+			source["target"] = "carried"
+			r.destinations[unit.uid] = source
+			r.carried.append(unit)
+			r.value += ItemValue.of_in(unit, null) * unit.stack_count()
+			r.loot_net += ItemValue.net_in(unit, null)
 
 
 ## 269：按 [ScoreRules] 算总分与三项；[param lit] = 图鉴新点亮几件（[method MetaState.absorb] 记完再调一次，账单拿同一个数）
@@ -343,6 +360,8 @@ func to_dict() -> Dictionary:
 		"faith": faith_top, "score": score, "score_parts": score_parts.duplicate(),
 		"score_v": ScoreRules.load_rules().version, "insight": insight, "run_id": run_id,     # 319
 	}
+	if faith_converted:
+		d["converted"] = true
 	if run_level > 1:
 		d["level"] = run_level     # 372
 	if not sacrifice_items.is_empty() or box_used != &"":

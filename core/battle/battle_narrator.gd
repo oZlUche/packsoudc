@@ -9,6 +9,7 @@
 class_name BattleNarrator
 extends RefCounted
 
+const Garden := preload("res://core/battle/garden_battle.gd")
 ## 472：行的类型（回放簿的筛选键）。damage 出手 / 效果打的伤害，status 施加或获得状态，dot 状态跳伤，fade 状态消失，
 ## reaction 反应，heal 治疗，down 倒下，mech 其余机制（信仰机制、加时、轴……），report 末行战报
 const KINDS: Array[String] = ["damage", "status", "dot", "fade", "reaction", "heal", "down", "mech", "report"]
@@ -190,10 +191,11 @@ class _Narration:
 				if not _skip.has(i) and String(e.get_name(&"key")) == "hp" and String(e.get_name(&"reason")) == "heal" and e.get_int(&"delta") > 0:
 					_heal(i, e)
 			BattleEvent.STATUS_STACKED:
-				_stacked(i, e)
+				if not FoeTrick.is_mark(e.get_name(&"buff")):     # RUINS-FOE-01：标记只画在状态栏，战记写那一手自己的一行
+					_stacked(i, e)
 			BattleEvent.STATUS_UNSTACKED:
 				_track(e)
-				if e.get_int(&"stacks") <= 0 and e.side >= 0:
+				if e.get_int(&"stacks") <= 0 and e.side >= 0 and not FoeTrick.is_mark(e.get_name(&"buff")):
 					_alone(i, e, UiText.t("log.fade") % [_who(e.side), _buff(e.get_name(&"buff"))])
 			BattleEvent.EFFECT_RESOLVED:
 				var effect := String(e.payload.get("effect", ""))
@@ -222,11 +224,24 @@ class _Narration:
 					_alone(i, e, _who(e.side) + " " + ElkAntler.message(e))
 				elif effect == FrostCrown.EFFECT:
 					_alone(i, e, _who(e.side) + " " + FrostCrown.message(e))
+				elif effect == String(BranchSnare.EFFECT):     # MAP06-D
+					_alone(i, e, BranchSnare.message(_item(e.side, e.get_int(&"target"), -1)))
+				elif effect == String(HiveSwarm.EFFECT):
+					_alone(i, e, HiveSwarm.message(e))
 				elif RuleBreakers.IDS.has(StringName(effect)):     # UNIQUE-01
-					_alone(i, e, _who(e.side) + " " + RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else ""))
+					var broke := RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else "")
+					if broke != "":
+						_alone(i, e, _who(e.side) + " " + broke)
+				elif effect == WeaponHabits.EFFECT:     # WEAPON-01：点名的是对手还是自己的武器，看是推迟还是推动
+					var habit_target := 1 - e.side if String(e.payload.get("phase", "")) == WeaponHabits.DELAY else e.side
+					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
+				elif effect == Garden.EFFECT:     # GARDENER-03
+					_alone(i, e, _who(e.side) + " " + Garden.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))
+				elif effect == StaggerWeapons.EFFECT:     # TRINKET-01
+					_alone(i, e, UiText.t("log.stagger_weapons") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1), _who(e.get_int(&"target_side")), TextTemplate.num(StatMath.to_float(e.get_int(&"amount")))])
 				elif effect == String(ThunderFall.EFFECT):
 					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(FoeTrick.EFFECT):

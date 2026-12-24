@@ -188,7 +188,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			social.append(uid)
 	var attach_pending: Dictionary = {}     # uid -> [[rule, origin], ...]（108：邻居给我挂的规则，第 6 步打包时挂上）
 	var fed: Dictionary = {}     # 148：这一场真的供给了的（魔晶石点亮了法杖）uid -> true，耐久按它扣
-	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith, inp.adjacency_without)
+	var pushes := {}     # WEAPON-01：uid → 它命中后推动的邻居
+	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith, inp.adjacency_without, pushes)
 	var fed_list: Array[int] = []
 	for f in fed:
 		fed_list.append(int(f))
@@ -229,13 +230,19 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			linked.append(other)
 		linked.sort()  # 顺序稳定，编译结果才可复现
 		item.linked_uids = linked
+		if pushes.has(uid):
+			(pushes[uid] as Array).sort()
+			item.push = {"uids": pushes[uid], "delta": StatMath.from_float(GrowthProfile.adjacency_of(board.get_item(uid)).grant_push)}     # WEAPON-01
 		item.loaded = cycle_order(board, uid, spec.loads)
 		if not item.loaded.is_empty():
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	if board != null and board.requires_bag:
+		ShuttleCase.compile_into(spec, board)     # BAG-PACK-03
 	if not inp.wild:
 		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
+		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
@@ -320,6 +327,19 @@ static func profile_of(def: ItemDef, wild: bool) -> CombatProfile:
 	if def == null:
 		return null
 	return def.wild if wild and def.wild != null else def.combat
+
+
+## ARMOR-01：[WeaponAura] —— 每件带着它的道具（休眠的不算）给自己这一边合条件的武器各加一份
+static func _apply_weapon_auras(spec: CombatantSpec, board: GridInventory, dormant: Dictionary) -> void:
+	for giver in spec.items:
+		var inst := board.get_item(giver.source_uid)
+		if inst == null or dormant.has(giver.source_uid):
+			continue
+		for aura in inst.def.weapon_auras:
+			for item in spec.items:
+				if aura != null and aura.fits(item, giver.source_uid):
+					for mod in aura.mods:
+						mod.apply_to(item.stats, aura.times(board, giver.source_uid))
 
 
 ## 第 7 步：按件修饰。逐条按下标顺序 —— 随机挑选的种子里带着下标，所以两条都挑 3 把时挑的不是同一批
@@ -496,7 +516,7 @@ static func extra_uses_rules(rules: Array[AbilityRule], extra: int) -> Array[Abi
 ## [param without] 那件当不在（RIDGE-BOSS-02；它自己已不在 [param fighters] 里）
 static func _apply_adjacency(
 	board: GridInventory, fighters: Array[int], stats: Dictionary, links: Dictionary,
-	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?", without := 0
+	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?", without := 0, pushes: Dictionary = {}
 ) -> Dictionary:
 	for uid in fighters:
 		var holder := board.get_item(uid)
@@ -512,11 +532,15 @@ static func _apply_adjacency(
 			)
 			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
 				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
+			if not profile.grant_met(board, receivers):     # TRINKET-01：两头得凑成一对才给
+				receivers = [] as Array[int]
 			receivers.erase(without)     # 名额不让给别人：它只走开几秒
 			for other in receivers:
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
 				_link(links, uid, other)
+				if profile.grant_push > 0.0:
+					(pushes.get_or_add(uid, []) as Array).append(other)     # WEAPON-01
 				for mod in profile.grant_mods:
 					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多
 				for r in profile.grant_rules:     # 108：规则等第 6 步宿主打包好再挂（holder 按 uid 升序，挂的顺序稳定）
@@ -755,7 +779,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(board, other_inst, filter)) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":

@@ -54,7 +54,9 @@ const PERCENT_OF := [&"max_hp", &"current_hp", &"missing_hp"]
 
 
 func apply(ctx: RuleContext) -> void:
-	deal(ctx, damage_type, primed(ctx))
+	ctx.landed = deal(ctx, damage_type, primed(ctx))
+	if ctx.landed:
+		WeaponHabits.after_hit(ctx)     # WEAPON-01 赶车鞭
 
 
 ## 279：从属性取伤害的那一下吃掉这件攒着的「下一下 +N」（[PrimeNextHit]）；固定值 / 真实伤害那段不吃
@@ -105,10 +107,8 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 			dmg *= victim.stacks_of(per_target_stack)
 		if dmg <= 0:
 			continue
-		if ctx.marcus_bonus > 0 and not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
-			dmg += roundi(dmg * ctx.marcus_bonus / 100.0)
 		if not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
-			dmg = preload("res://core/battle/guide_battle.gd").damage(ctx.owner, dmg)
+			dmg = DamageAmp.swing(ctx.owner, dmg, ctx.amps)     # 478：出手那一刻的独立加成
 		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure

@@ -57,6 +57,11 @@ const COMBAT_EFFECTS := {
 	&"change_resource": "res://core/battle/effects/change_resource.gd",
 	# TAMER-02：这件的下一次出手提前；角色获得【护甲】
 	&"hasten_item": "res://core/battle/effects/hasten_item.gd",
+	# WEAPON-01：几下一轮、越用越钝、推迟对手最快的武器、飞回来再打一下
+	&"cycle_damage": "res://core/battle/effects/cycle_damage.gd",
+	&"wear_damage": "res://core/battle/effects/wear_damage.gd",
+	&"delay_foe_weapon": "res://core/battle/effects/delay_foe_weapon.gd",
+	&"return_hit": "res://core/battle/effects/return_hit.gd",
 	&"gain_armor": "res://core/battle/effects/gain_armor.gd",
 	&"apply_status": "res://core/battle/effects/apply_status.gd",
 	&"remove_status": "res://core/battle/effects/remove_status.gd",
@@ -76,9 +81,12 @@ const COMBAT_EFFECTS := {
 	&"fire_loaded": "res://core/battle/effects/fire_loaded.gd",
 	# 175 补充四：给目标身上的状态加保底层数（凝毒 / 冻疮）
 	&"guard_status": "res://core/battle/effects/guard_status.gd",
+	# TRINKET-01：对手的武器各停几秒
+	&"stagger_weapons": "res://core/battle/effects/stagger_weapons.gd",
 	# 411：给自己【庇护】（固定值、不叠层）
 	&"grant_aegis": "res://core/battle/effects/grant_aegis.gd",
 	# GEAR-01：这面盾自己的格挡加几点
+	&"heal_missing": "res://core/battle/effects/heal_missing.gd",     # GARDENER-02
 	&"raise_own_block": "res://core/battle/effects/raise_own_block.gd",
 }
 

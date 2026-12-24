@@ -102,7 +102,8 @@ static func can_cart(meta: MetaState, id: StringName) -> bool:
 		return false
 	var book := meta.commissions
 	var note: Dictionary = book.notes.get(String(id), {})
-	if String(note.get("faction", "")) != String(FACTION) or bool(note.get("cart", false)) or note.has("done_run"):
+	if String(note.get("faction", "")) != String(FACTION) or bool(note.get("cart", false)) or note.has("done_run") \
+			or JointNotes.is_joint(note):     # JOINT-01：两方合贴的不改
 		return false
 	var st := book.state_of(id)
 	return st == "" or (st == CommissionBook.TAKEN and int(book.entry(id).get("progress", 0)) == 0)

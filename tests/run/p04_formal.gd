@@ -16,8 +16,12 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling",
 	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
 	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve",
+	&"drover_whip", &"casting_net", &"stone_flail", &"glazed_knife", &"return_dart", &"toll_pike",
 	&"mirror_pack", &"mirror_pack_fine", &"mirror_pack_master", &"rift_bag", &"rift_bag_long", &"rift_bag_master",
-	&"patch_bag", &"patch_bag_fine", &"patch_bag_master", &"greed_pouch", &"greed_pouch_thick", &"greed_pouch_master"]
+	&"patch_bag", &"patch_bag_fine", &"patch_bag_master", &"greed_pouch", &"greed_pouch_thick", &"greed_pouch_master",
+	&"escort_pouch", &"shuttle_case",
+	&"quilted_coat", &"bark_vest", &"bone_harness", &"glazed_scale", &"runecloth_robe", &"stone_mantle", &"wicker_shield", &"mirror_shield",
+	&"tuning_fork", &"lead_bob", &"blank_clasp", &"candle_stub", &"slow_sand", &"twin_knot", &"cracked_bell", &"counting_rods"]
 
 
 static func hold_later(items: ItemDatabase) -> void:
@@ -40,7 +44,8 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 
 
 ## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
-const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler"]
+const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler",
+	&"coin_snatcher", &"tally_man", &"door_jammer"]     # RUINS-FOE-01
 
 
 static func hold_later_enemies(enemies: EnemyDatabase) -> void:

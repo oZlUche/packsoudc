@@ -369,7 +369,7 @@ static func _blue_sum(ids: Array[StringName], w: Array[float], db: ItemDatabase,
 ## Q-P04-1 答复 2：普通搜索蓝档仅额外放行两只包，1∶1，档位总概率不变；宝箱、发掘、旧局、共享包池都不变
 static func run_search_bags(t: TestCase) -> void:
 	t.begin("P04 · Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包，等权，档总概率不变")
-	var c := Base._content()
+	var c := Base._route_content()
 	var bags := ItemAffixes.search_bags()
 	t.eq(bags, [&"lone_king_pack", &"studded_satchel"] as Array[StringName], "放行名单")
 	for id in bags:

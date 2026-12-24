@@ -1,0 +1,7 @@
+taste absent first=["honeydew"] graft= counted=true eat= xp=0
+taste third first=["cabbage", "mint_bundle"] graft= counted=true eat= xp=0
+taste valid first=["honeydew"] graft=no graft counted=true eat= xp=3
+taste gift first=[] graft= counted=true eat= xp=0
+taste shop first=[] graft= counted=true eat= xp=0
+next  eat= xp=3
+failures=0

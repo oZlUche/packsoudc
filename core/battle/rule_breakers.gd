@@ -3,7 +3,13 @@
 ## - 断弦：贴着它的武器自主出手而耐力不足，差的部分改扣生命（[ResourceCost]）
 ## - 搭桥镜：贴着它的道具彼此都算相邻（[method BattleCompiler._lit_neighbors]）
 ## - 空心环：正中那一格里的道具，每次发动结算两次（[method RuleEngine._settle]）
-## - 逆秤：超重不减耐力回复；开战负重每超出额定 10%，自己的直接伤害 +3%（[DamageResolver]）
+## - 逆秤：超重不减耐力回复；开战负重每超出额定 10%，自己的直接伤害 +3%（[DamageAmp]）
+##
+## UNIQUE-02（docs/plans/2026-12-23-rule-breakers-2.md）再来四件：
+## - 空白铭牌：摆法条件数材质时它算任何一种（[method stands_in]、星轨 `star_match.gd`、展柜组合 `collector_catalog.gd`），一条里只顶一件
+## - 迟到扣：贴着它的武器前 4 秒不出手，到点一口气打完（[LateClasp]）
+## - 反面镜：每 4 秒一次，对手给你的下一个减益改由对手得到（[method turn]）
+## - 借命灯：每场一次，生命归零后再打 5 秒（[method borrow]）
 ##
 ## 摆法在编译那一刻读成 [member CombatantSpec.breakers]，战斗里不回看背包
 class_name RuleBreakers
@@ -13,12 +19,22 @@ const STRING := &"snapped_string"
 const MIRROR := &"bridge_mirror"
 const RING := &"hollow_ring"
 const SCALE := &"false_scale"
-const IDS: Array[StringName] = [STRING, MIRROR, RING, SCALE]
+const BLANK := &"blank_tag"
+const CLASP := &"late_clasp"
+const TURNED := &"turned_mirror"
+const FLAME := &"borrowed_flame"
+const IDS: Array[StringName] = [STRING, MIRROR, RING, SCALE, BLANK, CLASP, TURNED, FLAME]
 
 ## [member CombatantSpec.breakers] 的键
 const SNAPPED := "snapped"     # {武器 uid: true}
 const HOLLOW := "hollow"       # 环心那件的 uid
 const HEAVY := "heavy_pct"     # 直接伤害加百分之几
+const CLASPED := "clasped"     # {武器 uid: true}
+const TURN := "turn_at"        # 反面镜下一次就绪的时刻
+const BORROW := "borrow"       # 借命灯这一场还没用
+
+const TURN_EVERY := 4 * StatMath.ONE
+const BORROW_FOR := 5 * StatMath.ONE
 
 const HEAVY_STEP_PCT := 3
 const RING_CENTER := Vector2i(1, 1)
@@ -58,14 +74,23 @@ static func _around(board: GridInventory, mine: Dictionary, self_uid: int) -> Ar
 	for c: Vector2i in mine:
 		for d in DIRS:
 			var uid := board.cell_uid(c + d) if not mine.has(c + d) else GridInventory.EMPTY_UID
-			if uid != GridInventory.EMPTY_UID and uid != self_uid and not out.has(uid):
+			if uid > GridInventory.EMPTY_UID and uid != self_uid and not out.has(uid):
 				out.append(uid)
 	out.sort()
 	return out
 
 
-## 因为搭桥镜而和 [param uid] 算相邻的道具；它没贴着镜子就是空。镜子自己不传
+## 和 [param uid] 算相邻、其实没有挨着的道具：搭桥镜连上的，加上园丁【连根】贴着同一丛作物的
 static func peers(board: GridInventory, uid: int) -> Array[int]:
+	var out := mirror_peers(board, uid)
+	for other: int in (board.garden_view().get("peers", {}) as Dictionary).get(uid, []):
+		if not out.has(other):
+			out.append(other)
+	return out
+
+
+## 因为搭桥镜而和 [param uid] 算相邻的道具；它没贴着镜子就是空。镜子自己不传
+static func mirror_peers(board: GridInventory, uid: int) -> Array[int]:
 	var mirror := active(board, MIRROR)
 	if mirror == null or mirror.uid == uid:
 		return [] as Array[int]
@@ -98,25 +123,36 @@ static func bridged(board: GridInventory, holder: ItemInstance, marker_cells: Ar
 	return peers(board, holder.uid)
 
 
-## 界面高亮：搭桥镜新连上的 `[[给 / 收的一方 uid, 对方 uid, "grant" / "receive"]]`；本来就挨着的不列。
-## [param held] 给了 = 正拿着这件往 [param origin] 放（还没落下）：拿着镜子看它会搭起哪些，拿着别的看镜子会替它连上哪些，手上那件记 -1
+## 界面高亮：搭桥镜、园丁【连根】新连上的 `[[给 / 收的一方 uid, 对方 uid, "grant" / "receive"]]`；本来就挨着的不列。
+## [param held] 给了 = 正拿着这件往 [param origin] 放（还没落下）：拿着镜子看它会搭起哪些，拿着别的看镜子和那一丛会替它连上哪些，手上那件记 -1
 static func bridge_links(board: GridInventory, held: ItemDef = null, rot: int = 0, origin: Vector2i = Vector2i.ZERO) -> Array:
 	var out: Array = []
 	if board == null:
 		return out
-	var group: Array[int] = []
-	if held != null and held.id == MIRROR and active(board, MIRROR) == null:
-		group = _around(board, _cells_of(held, rot, origin), -1)
-	else:
-		var mirror := active(board, MIRROR)
-		if mirror == null:
-			return out
-		group = touching(board, mirror)
+	var cells := _cells_of(held, rot, origin) if held != null else {}
+	var mirror := active(board, MIRROR)
+	if held != null and held.id == MIRROR and mirror == null:
+		_group_links(out, board, _around(board, cells, -1), held, rot, origin, false)
+	elif mirror != null:
+		var group := touching(board, mirror)
+		if held == null or _around(board, cells, -1).has(mirror.uid):
+			if held != null:
+				group.append(-1)
+			_group_links(out, board, group, held, rot, origin, held != null and held.id != MIRROR)
+	var garden := board.garden_view()
+	for i in (garden.get("clusters", []) as Array).size():     # GARDENER-03【连根】
+		var group: Array[int] = []
+		group.assign(garden["touch"][i])
 		if held != null:
-			var cells := _cells_of(held, rot, origin)
-			if not _around(board, cells, -1).has(mirror.uid):
-				return out
+			if not _around(board, cells, -1).any(func(u: int) -> bool: return (garden["clusters"][i] as Array).has(u)):
+				continue
 			group.append(-1)
+		_group_links(out, board, group, held, rot, origin, held != null)
+	return out
+
+
+## 这一组两两算相邻，新连上了哪些。[param held_only] = 只要和手上那件有关的
+static func _group_links(out: Array, board: GridInventory, group: Array[int], held: ItemDef, rot: int, origin: Vector2i, held_only: bool) -> void:
 	for a in group:
 		var inst := board.get_item(a) if a != -1 else null
 		var def := inst.def if inst != null else held
@@ -124,16 +160,15 @@ static func bridge_links(board: GridInventory, held: ItemDef = null, rot: int = 
 		if prof == null:
 			continue
 		var near := touching(board, inst) if inst != null else _around(board, _cells_of(held, rot, origin), -1)
-		var turn := inst.rotation if inst != null else rot
+		var facing := inst.rotation if inst != null else rot
 		for b in group:
-			if a == b or near.has(b) or (held != null and held.id != MIRROR and a != -1 and b != -1):
+			if a == b or near.has(b) or (held_only and a != -1 and b != -1):
 				continue
 			var other := board.get_item(b).def if b != -1 else held
-			if prof.has_grant() and is_all_round(def, turn, prof.grant_cells) and prof.grant_accepts(other):
+			if prof.has_grant() and is_all_round(def, facing, prof.grant_cells) and prof.grant_accepts(other) and not out.has([a, b, "grant"]):
 				out.append([a, b, "grant"])
-			if prof.has_receive() and is_all_round(def, turn, prof.receive_cells) and AdjacencyProfile.accepts(prof.receive_filter, other):
+			if prof.has_receive() and is_all_round(def, facing, prof.receive_cells) and (AdjacencyProfile.accepts(prof.receive_filter, other) or (b != -1 and stands_in(board, board.get_item(b), prof.receive_filter))) and not out.has([a, b, "receive"]):
 				out.append([a, b, "receive"])
-	return out
 
 
 ## 环心那件的 uid；空着、没有环 = 0
@@ -147,7 +182,12 @@ static func center_uid(board: GridInventory) -> int:
 
 ## 断弦管着的武器
 static func strung(board: GridInventory) -> Array[int]:
-	var cord := active(board, STRING)
+	return _weapons_at(board, STRING)
+
+
+## 贴着 [param id] 的武器（搭桥镜连上的也算）
+static func _weapons_at(board: GridInventory, id: StringName) -> Array[int]:
+	var cord := active(board, id)
 	var out: Array[int] = []
 	if cord == null:
 		return out
@@ -156,6 +196,21 @@ static func strung(board: GridInventory) -> Array[int]:
 			out.append(uid)
 	out.sort()
 	return out
+
+
+## 棋盘上起作用的那枚空白铭牌（展柜里的也算；多带的按它自己的材质算）
+static func blank(board: GridInventory) -> ItemInstance:
+	var best: ItemInstance = null
+	if board != null:
+		for it: ItemInstance in board.items():
+			if it.def != null and it.def.id == BLANK and not it.is_benched() and (best == null or it.uid < best.uid):
+				best = it
+	return best
+
+
+## [param inst] 是空白铭牌、而且这个条件数的是材质：算对得上
+static func stands_in(board: GridInventory, inst: ItemInstance, filter: Array[StringName]) -> bool:
+	return inst.def != null and inst.def.id == BLANK and filter.any(func(m: StringName) -> bool: return ItemMaterials.IDS.has(m)) and inst == blank(board)
 #endregion
 
 
@@ -163,12 +218,17 @@ static func strung(board: GridInventory) -> Array[int]:
 static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 	if board == null:
 		return
-	var on := {}
-	for uid in strung(board):
-		if spec.item_of(uid) != null:
-			on[uid] = true
-	if not on.is_empty():
-		spec.breakers[SNAPPED] = on
+	for pair: Array in [[STRING, SNAPPED], [CLASP, CLASPED]]:
+		var on := {}
+		for uid in _weapons_at(board, pair[0]):
+			if spec.item_of(uid) != null:
+				on[uid] = true
+		if not on.is_empty():
+			spec.breakers[pair[1]] = on
+	if active(board, TURNED) != null:
+		spec.breakers[TURN] = 0
+	if active(board, FLAME) != null:
+		spec.breakers[BORROW] = true
 	var center := center_uid(board)
 	if center != 0 and spec.item_of(center) != null:
 		spec.breakers[HOLLOW] = center
@@ -217,6 +277,56 @@ static func echoes(ctx: RuleContext) -> bool:
 	return uid != 0 and uid == ctx.source_uid() and ctx.runtime.buff == null and ctx.kind in [RuleEngine.KIND_AUTO, RuleEngine.KIND_CHAIN]
 
 
+## 反面镜：轴的这个方向对挨的人是坏事吗（只有【易伤】是正的坏，别的都是负的坏）
+static func harms(axis: StringName, delta: int) -> bool:
+	return delta > 0 if axis == StatAxes.DAMAGE_TAKEN else delta < 0
+
+
+## 反面镜这一下管吗：别人给的、镜子就绪、不是刚被对面照过来的
+static func turns(ctx: RuleContext, who: CombatantRuntime) -> bool:
+	return who.breakers.has(TURN) and ctx.owner != null and ctx.owner.side != who.side and ctx.battle.turning == 0 and not who.dead \
+		and ctx.battle.now >= int(who.breakers[TURN])
+
+
+## 反面镜：这一次用掉，[param give] 把整份交给对手（对手免疫也算用掉）
+static func turn(ctx: RuleContext, who: CombatantRuntime, give: Callable) -> void:
+	var battle := ctx.battle
+	who.breakers[TURN] = battle.now + TURN_EVERY
+	battle.emit(BattleEvent.EFFECT_RESOLVED, who.side, {"effect": String(TURNED), "ready_at": who.breakers[TURN]})
+	battle.turning += 1
+	give.call(RuleContext.create(battle, who, RuleRuntime.create(null, 0, null, who.side)), battle.opponent_of(who))
+	battle.turning -= 1
+
+
+## 借命灯：生命归零、别的保命都用完了，还能不能再撑一会儿。能就开始计时，生命停在零
+static func borrow(who: CombatantRuntime, ctx: BattleContext) -> bool:
+	if ctx == null or not bool(who.breakers.get(BORROW, false)):
+		return false
+	who.breakers[BORROW] = false
+	who.borrowed_until = ctx.now + BORROW_FOR
+	who.resources.frozen[BattleStats.RES_HP] = true
+	ctx.emit(BattleEvent.EFFECT_RESOLVED, who.side, {"effect": String(FLAME), "phase": "lit", "until": who.borrowed_until})
+	return true
+
+
+## 借命灯：打完了还在借 —— 赢了就留 1 点生命。返回是不是靠它赢的
+static func settle_borrowed(ctx: BattleContext, who: CombatantRuntime, winner: int) -> bool:
+	if who.borrowed_until < 0 or who.dead or winner != who.side:
+		return false
+	who.resources.frozen.erase(BattleStats.RES_HP)
+	who.resources.change(BattleStats.RES_HP, StatMath.ONE, BattleEvent.REASON_REGEN)
+	ctx.emit(BattleEvent.EFFECT_RESOLVED, who.side, {"effect": String(FLAME), "phase": "won"})
+	return true
+
+
+## 逆秤：超重多少，自己的直接伤害就多加多少
+static func amps(state: Dictionary) -> Array[DamageAmp]:
+	var out: Array[DamageAmp] = []
+	if int(state.get(HEAVY, 0)) > 0:
+		out.append(DamageAmp.make(SCALE, int(state[HEAVY])))
+	return out
+
+
 ## 逆秤：开战写一行
 static func opening(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	var pct := int(owner.breakers.get(HEAVY, 0))
@@ -235,7 +345,31 @@ static func message(e: BattleEvent, item: String) -> String:
 			return UiText.t("log.hollow_ring") % item
 		SCALE:
 			return UiText.t("log.false_scale") % e.get_int(&"percent")
+		CLASP:
+			match String(e.payload.get("phase", "")):
+				"burst":
+					return UiText.t("log.late_clasp") % [item, e.get_int(&"count")]
+				"lost":
+					return UiText.t("log.late_clasp_lost") % [item, e.get_int(&"count")]
+		TURNED:
+			return UiText.t("log.turned_mirror")
+		FLAME:
+			return UiText.t("log.borrowed_%s" % e.payload.get("phase", "lit"))
 	return ""
+
+
+## 回放里头顶飘的字：件的名字；没什么可飘的 = 空
+static func popup(e: BattleEvent) -> String:
+	match String(e.payload.get("phase", "")):
+		"save", "won":
+			return ""
+		"burst":
+			return UiText.t("pop.late_clasp") % e.get_int(&"count")
+		"lost":
+			return UiText.t("pop.late_clasp_lost")
+		"lit":
+			return UiText.t("pop.borrowed_flame")
+	return UiText.t("pop.turned_mirror") if e.get_name(&"effect") == TURNED else ""
 
 
 ## 悬浮窗：规则一行；摆在棋盘上时再写现在管着谁，同名的第二件写明不起作用
@@ -243,21 +377,22 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var out: Array[String] = []
 	if inst == null or inst.def == null or not IDS.has(inst.def.id):
 		return out
-	out.append(UiText.t("tip.%s" % inst.def.id))
+	var rule := UiText.t("tip.%s" % inst.def.id)
+	out.append(rule % LateClasp.EACH_PCT if inst.def.id == CLASP else rule)
 	if inst.def.id == SCALE:
 		out.append(UiText.t("tip.false_scale_heavy") % HEAVY_STEP_PCT)
 	var grid := board as GridInventory
 	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid):
 		return out
-	var on := active(grid, inst.def.id)
+	var on := active(grid, inst.def.id) if inst.def.id != BLANK else blank(grid)
 	if on != inst:
 		if on != null:
 			out.append("[color=@dim]%s[/color]" % UiText.t("tip.breaker_spare"))
 		return out
 	var who: Array[int] = []
 	match inst.def.id:
-		STRING:
-			who = strung(grid)
+		STRING, CLASP:
+			who = _weapons_at(grid, inst.def.id)
 		RING:
 			who = [center_uid(grid)] as Array[int]
 		MIRROR:

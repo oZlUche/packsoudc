@@ -51,7 +51,7 @@ func install(run: RunState) -> void:
 
 ## 这件能不能吃（棋盘上、带饱食时长、有战斗属性）
 static func can_eat(run: RunState, inst: ItemInstance) -> bool:
-	if of(run) == null or inst == null or inst.is_staked() or not is_edible(inst.def) or run.board == null:
+	if of(run) == null or inst == null or inst.is_staked() or inst.is_reserved() or not is_edible(inst.def) or run.board == null:
 		return false
 	if ShopSession.blocks(run, inst.uid):     # QA-Shop-Eat：没付钱的不能吃
 		return false
@@ -102,13 +102,15 @@ func eat(inst: ItemInstance) -> Dictionary:
 			entry["steps"] = steps
 			entry["sleeve"] = extra
 	_run.board.remove(inst.uid)
+	GardenerSeeds.save_from(_run, def)     # GARDENER-02【留种】：生吃一件完整作物
 	entries.append(entry)
+	var back := GardenerCards.on_eat(_run)     # GARDENER-03
 	food_changed.emit()
 	_run.refresh_encumbrance()
-	return {"steps": steps, "stats": stats_of(entry)}
+	return {"steps": steps, "stats": stats_of(entry), "back": back}
 
 
-## BAG-PACK-02：当场端来的一份（没进过背包）：直接挂饱食
+## BAG-PACK-02、JOINT-02：当场端来的一份（没进过背包）：直接挂饱食
 func serve(def: ItemDef) -> Dictionary:
 	if not is_edible(def):
 		return {}
@@ -116,9 +118,17 @@ func serve(def: ItemDef) -> Dictionary:
 	var steps := roll_steps(def, hash("%d:food:%d" % [_run.run_seed, eaten_total]))
 	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": 1.0, "fruit": is_fruit(def)}
 	entries.append(entry)
+	GardenerCards.on_eat(_run)     # GARDENER-03
 	food_changed.emit()
 	_run.refresh_encumbrance()
 	return {"steps": steps, "stats": stats_of(entry)}
+
+
+## 第 [param i] 份饱食多管几步（JOINT-03 灯下施食）
+func extend(i: int, steps: int) -> void:
+	entries[i]["left"] = int(entries[i]["left"]) + steps
+	entries[i]["steps"] = int(entries[i]["steps"]) + steps
+	food_changed.emit()
 
 
 ## 这次吃给几步：eat_steps ± SPREAD，至少 1
@@ -311,4 +321,6 @@ func restore(d: Dictionary) -> void:
 		if e is Dictionary:
 			var ed := e as Dictionary
 			entries.append({"id": String(ed.get("id", "")), "left": int(ed.get("left", 1)), "steps": int(ed.get("steps", 1)), "mult": float(ed.get("mult", 1.0)), "fruit": bool(ed.get("fruit", false))})
+			if int(ed.get("sleeve", 0)) > 0:
+				entries[-1]["sleeve"] = int(ed["sleeve"])     # JOINT-03：读档后也认得隔热餐套多给过
 	eaten_total = int(d.get("eaten", 0))

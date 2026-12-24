@@ -67,36 +67,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	if striker != null and striker.trick != null and packet.raw > 0:
 		striker.trick.strike(ctx, packet)
 
-	# 布鲁图斯困兽之力：自身生命不高于一半时对敌直接伤害 +8% 每层
-	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
-		var fury_attacker := _side_of(ctx, packet.source_side)
-		if fury_attacker != null and fury_attacker.brutus_fury > 0:
-			var hp := fury_attacker.resources.current(BattleStats.RES_HP)
-			var max_hp := fury_attacker.resources.maximum(BattleStats.RES_HP)
-			if max_hp > 0 and hp * 2 <= max_hp:
-				var fury_factor := StatMath.ONE + fury_attacker.brutus_fury * 800
-				packet.raw = maxi(0, StatMath.mul(packet.raw, fury_factor))
-
-	# 布鲁图斯压舱：按开战时记录的来源武器实际重量，每点令其直接伤害 +2%
-	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side and packet.source_uid != 0:
-		var ballast_attacker := _side_of(ctx, packet.source_side)
-		if ballast_attacker != null:
-			var weight := int(ballast_attacker.brutus_weight.get(packet.source_uid, 0))
-			if weight > 0:
-				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(2 * weight)))
-
-	# GAMBLER-04 连胜：武器的直接伤害按开战时的连胜数提高
-	if packet.direct and not pure and packet.raw > 0 and packet.source_side >= 0 and packet.source_side != victim.side and packet.source_uid != 0:
-		var streak_attacker := _side_of(ctx, packet.source_side)
-		var streak := int(streak_attacker.streak_pct.get(packet.source_uid, 0)) if streak_attacker != null else 0
-		if streak > 0:
-			packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(streak)))
-	# UNIQUE-01【逆秤】：开战时超重多少，自己的直接伤害就加多少
-	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
-		var scale_attacker := _side_of(ctx, packet.source_side)
-		var heavy := int(scale_attacker.breakers.get(RuleBreakers.HEAVY, 0)) if scale_attacker != null else 0
-		if heavy > 0:
-			packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(heavy)))
+	# 478：独立伤害增幅器（困兽之力、压舱、狩猎旗、连胜、逆秤……），全在 [member CombatantRuntime.amps] 里
+	DamageAmp.apply(DamageAmp.At.STRIKE, _side_of(ctx, packet.source_side), packet)
 
 	var gated := victim.only_damage_type != &""     # 281：只受一种伤害的（寂灭的试炼）
 
@@ -116,6 +88,9 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		packet.cancelled = true
 		packet.element_immune = true
 
+	if victim.trick != null and not packet.cancelled and not pure and packet.source_side != victim.side and victim.trick.shrug(ctx, packet):
+		packet.cancelled = true     # RUINS-FOE-01 数数的人
+
 	if packet.cancelled:
 		packet.final = 0
 		packet.applied = 0
@@ -124,20 +99,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		_notify(ctx, packet, td)
 		return 0
 
-	# 稳手：贴牌武器本战首次有效直接攻击包 +10% × 层数；取消、非直接、纯伤不触发也不消耗
-	if not pure and packet.raw > 0 and packet.route == DamagePacket.Route.ATTACK and packet.source_side >= 0 and packet.source_side != victim.side and packet.source_uid != 0:
-		var steady_attacker := _side_of(ctx, packet.source_side)
-		if steady_attacker != null and not steady_attacker.steady_uids.is_empty():
-			var steady_layers := int(steady_attacker.steady_uids.get(packet.source_uid, 0))
-			if steady_layers > 0:
-				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(10 * steady_layers)))
-				steady_attacker.steady_uids[packet.source_uid] = 0
-
-	# 布鲁图斯破釜沉舟：越线时锁定的独立倍率，在常规直接增伤之后乘一次
-	if packet.direct and not pure and packet.raw > 0 and packet.source_side >= 0 and packet.source_side != victim.side:
-		var last_attacker := _side_of(ctx, packet.source_side)
-		if last_attacker != null and last_attacker.brutus_last and last_attacker.brutus_last_factor > 0:
-			packet.raw = maxi(0, StatMath.mul(packet.raw, last_attacker.brutus_last_factor))
+	# 478：确认打得中才乘的那几条（稳手、破釜沉舟）
+	DamageAmp.apply(DamageAmp.At.CONFIRMED, _side_of(ctx, packet.source_side), packet)
 
 	# --- 3. 计算受伤量 ---
 	var amount := packet.pending()
@@ -172,6 +135,10 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		amount = victim.mirror.resolve(ctx,packet,amount,pure)
 	if packet.inverted:
 		amount = -amount
+	# MAP06-C：敌人自带的本事挨打时改这一下（学舌鸫、割胶人），排在格挡前
+	if amount > 0 and packet.is_attack() and victim.trick != null and packet.source_side >= 0 and packet.source_side != victim.side:
+		var after := victim.trick.struck(ctx, packet, amount)
+		amount = amount if pure else after
 	# 格挡只动伤害，不动治疗。106 第八节（作者定）：**只减直接伤害**（武器造成的），
 	# buff 造成的灼烧 / 中毒 / 流血不吃格挡 —— 按来源判，不再按伤害类型的护甲列。
 	# 格挡为负（破绽）时倒贴：10 点打成 13（作者定），所以负值不走 min。
@@ -180,6 +147,12 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	# 两个都有时取较高的一个（131. A），一样高算格挡（「被格挡后」的触发认得到）。无视格挡的效果对庇护同样有效
 	if amount > 0 and packet.is_attack() and not pure:
 		var block := victim.stat(BattleStats.BLOCK, 0) if packet.type == DamageTypes.PHYSICAL else 0
+		if packet.type == DamageTypes.PHYSICAL and packet.source_uid != 0:     # ARMOR-01（藤牌）：远程武器打来的，盾另加「对远程」
+			var shooter := _side_of(ctx, packet.source_side)
+			if shooter != null and shooter.tags_of(packet.source_uid).has(BattleStats.RANGED_TAG):
+				var vs := victim.block_vs_ranged()
+				block += int(vs.get("extra", 0))
+				packet.block_by = int(vs.get("uid", 0))
 		var aegis := victim.aegis_value() if AEGIS_TYPES.has(packet.type) else 0
 		var use_aegis := aegis > maxi(0, block)
 		var cut := aegis if use_aegis else block
@@ -212,6 +185,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		# 426：元素之躯 —— 另外两种元素自己一个乘区，排在易伤轴、按类型的易伤之后，和它们相乘；乘完才扣护甲
 		if element_body_hits(victim, packet.type):
 			amount = maxi(0, StatMath.mul(amount, victim.element_body_factor))
+		if victim.trick != null:
+			amount = maxi(0, victim.trick.suffer(ctx, amount))     # RUINS-FOE-01 堵门的
 	packet.final = amount
 	if not victim.exhibit.is_empty():
 		amount = preload("res://core/battle/exhibit_battle.gd").guard(victim, packet, amount)     # COLLECTOR-02 替身衣
@@ -274,54 +249,20 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 			BattleStats.RES_HP, -to_hp, BattleEvent.REASON_DAMAGE
 		)
 		# 093（蛮神 4 级）：坚持期里血停在 0，扣不动 —— 但受到的伤害**照记**（作者定），事件里的 amount 是真实伤害
-		if victim.undying_active() and -packet.applied < to_hp:
+		if victim.holding_on() and -packet.applied < to_hp:
 			packet.applied = -to_hp
 	elif amount < 0:
 		packet.applied = victim.heal(ctx, -amount)     # 175：反转成的治疗也走治疗入口
 
-	# 布鲁图斯燃命：每战首次致命伤时免死，并把生命置为上限 40%。先尊重原有免死（undying），
-	# 只有这笔伤害在本步之后仍会死才触发。破釜沉舟稍后会读取救回后的生命。
-	var brutus_burn_triggered := false
-	if to_hp > 0 and victim.brutus_burn and not victim.brutus_paid and victim.resources.current(BattleStats.RES_HP) <= 0 and not victim.undying_active() and not (victim.undying_sec > 0 and not victim.undying_used):
-		victim.brutus_paid = true
-		brutus_burn_triggered = true
-		var burn_max_hp := victim.resources.maximum(BattleStats.RES_HP)
-		var burn_hp := StatMath.mul(burn_max_hp, StatMath.from_percent(40))
-		if burn_hp > 0:
-			victim.resources.change(BattleStats.RES_HP, burn_hp, BattleEvent.REASON_REGEN)
-		_note_brutus_last(victim, hp_before_land, victim.resources.current(BattleStats.RES_HP))
-		if victim.brutus_grit > 0:
-			preload("res://core/battle/brutus_grit_effect.gd").apply(victim, 5 * victim.brutus_grit)
-			burn_max_hp = victim.resources.maximum(BattleStats.RES_HP)
-			burn_hp = victim.resources.current(BattleStats.RES_HP)
-		var ember_armor := 0
-		if victim.brutus_ember > 0:
-			ember_armor = StatMath.mul(burn_max_hp, StatMath.from_percent(5 * victim.brutus_ember))
-			_expand_resource(victim, BattleStats.RES_ARMOR, ember_armor, &"brutus_ember")
-		# 回放需要明确的触发时刻事件：不能只有一条 regen 记录（参考 undying 的 EFFECT_RESOLVED）。
-		ctx.emit(BattleEvent.EFFECT_RESOLVED, victim.side, {
-			"effect": "brutus_burn",
-			"grit_pct": 5 * victim.brutus_grit,
-			"uid": 0,
-			"hp": burn_hp,
-			"ember_armor": ember_armor,
-			"ember_level": victim.brutus_ember,
-		})
-
-	# 非致命伤先记录破釜沉舟，再进入受伤后效果
-	if not brutus_burn_triggered:
-		_note_brutus_last(victim, hp_before_land, victim.resources.current(BattleStats.RES_HP))
-
-	if victim.brutus_harden:
-		preload("res://core/battle/brutus_harden.gd").on_damage(ctx, victim, packet, hp_before_land, to_hp, brutus_burn_triggered)
-
-	# 布鲁图斯破甲回生：每战首次护甲被敌方伤害从正数打空且仍存活，把本次实际损失护甲转为生命回复。
-	# 燃命触发的那一击不再触发本技能；治疗按已损失生命截断。
-	if not brutus_burn_triggered and victim.brutus_recover and not victim.brutus_recovered and packet.absorbed > 0 and victim.resources.current(BattleStats.RES_ARMOR) == 0 and victim.is_alive() and packet.source_side >= 0 and packet.source_side != victim.side:
-		victim.brutus_recovered = true
-		victim.heal(ctx, packet.absorbed)
+	if victim.role != null:
+		victim.role.hurt(ctx, victim, packet, hp_before_land, to_hp)     # 478：角色专属的受伤反应
 
 	preload("res://core/battle/exhibit_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # COLLECTOR-02 碎晶炮、封瓮、猎宴、留声机、磨牙罐
+	if victim.hive != null:
+		victim.hive.after_land(ctx, victim, packet)     # MAP06-D
+
+	if not victim.garden.is_empty() or packet.source_side >= 0 and not _side_of(ctx, packet.source_side).garden.is_empty():
+		preload("res://core/battle/garden_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # GARDENER-03 嫁接、荆棘
 
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:
@@ -344,7 +285,7 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 
 
 ## 让资源可以临时突破上限：先走普通池子，容量不够时再放到需要的量，扩容自动给到的部分不再重复给。
-static func _expand_resource(victim: CombatantRuntime, key: StringName, amount: int, reason: StringName) -> void:
+static func expand_resource(victim: CombatantRuntime, key: StringName, amount: int, reason: StringName) -> void:
 	if amount <= 0 or victim == null:
 		return
 	var resources := victim.resources
@@ -361,21 +302,6 @@ static func _expand_resource(victim: CombatantRuntime, key: StringName, amount: 
 	var after := resources.current(key)
 	if after < want:
 		resources.change(key, want - after, reason)
-
-
-## 破釜沉舟：首次由半血以上跌破半血（含恰好半血）时锁定倍率；治疗不撤销。
-static func _note_brutus_last(victim: CombatantRuntime, hp_before: int, hp_after: int) -> void:
-	if victim == null or not victim.brutus_last or victim.brutus_last_factor > 0:
-		return
-	if hp_after >= hp_before:
-		return
-	var max_hp := victim.resources.maximum(BattleStats.RES_HP)
-	if max_hp <= 0:
-		return
-	if hp_before * 2 > max_hp and hp_after * 2 <= max_hp:
-		var missing := clampi(max_hp - hp_after, 0, max_hp)
-		@warning_ignore("integer_division")
-		victim.brutus_last_factor = StatMath.ONE + (missing * StatMath.ONE) / (max_hp * 2)
 
 
 ## 坚守：每包按实际格挡量恢复一次耐力；庇护、无格挡、破绽不返，且不超过耐力上限。
@@ -473,7 +399,7 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 	if packet.origin != "":
 		payload["origin"] = packet.origin     # 435：伤害统计按它分到状态 / 神牌 / 其他效果
 	if packet.block > 0 and not packet.victim.block_layers.is_empty():
-		payload[BLOCK_UID] = packet.victim.block_uid()     # P04-4（A9）：实际减掉这几点的是哪面盾（生效的最高那层；0 天生 / −1 临时）；P07-L1-20 协防胜出记主盾，只记一次
+		payload[BLOCK_UID] = packet.block_by if packet.block_by != 0 else packet.victim.block_uid()     # P04-4（A9）：实际减掉这几点的是哪面盾（生效的最高那层；0 天生 / −1 临时）；P07-L1-20 协防胜出记主盾，只记一次
 	if is_counter(ctx):
 		payload[COUNTER] = true     # P04-4（A9）：这一下是「挨打后」连带出手打的（反击）
 	if packet.element_immune:

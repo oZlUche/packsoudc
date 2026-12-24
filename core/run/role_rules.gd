@@ -44,42 +44,17 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			MarcusAward.compile(run, spec)     # MARCUS-03：旗手、论功行赏留勋、纵横战阵、各尽其才、军械保养
 			MarcusShieldArray.apply(run.board, spec, {"discipline": rank(run, "discipline"), "rearguard": rank(run, "rearguard"),
 				"cover": rank(run, "cover"), "line": rank(run, "line"), "array": rank(run, "array"), "wall": rank(run, "wall")})     # MARCUS-02 盾阵
-	if run.character_id == &"brutus":
-		preload("res://core/run/brutus_road.gd").compile(run, spec)
-		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += preload("res://core/run/brutus_road.gd").load_armor(run)
-		var lv := LevelModule.of(run)
-		if lv != null and not lv.paused:
-			var layers := lv.count_of(&"card_brutus_mend")
-			if layers > 0:
-				spec.brutus_mend = layers
-			var fury_layers := lv.count_of(&"card_brutus_fury")
-			if fury_layers > 0:
-				spec.brutus_fury = fury_layers
-			var swing_layers := lv.count_of(&"card_brutus_swing")
-			if rank(run, "toss") > 0:
-				spec.toss = preload("res://core/run/brutus_road.gd").toss_spec(run, rank(run, "double_toss"))
-			spec.brutus_grit = rank(run, "grit")
-			if spec.brutus_grit > 0 and run.map != null:
-				spec.brutus_grit_open = preload("res://core/run/brutus_grit_road.gd").pending(run.map.layout_meta)
-			spec.brutus_last = rank(run, "last") > 0
-			spec.brutus_recover = rank(run, "recover") > 0
-			spec.brutus_harden = rank(run, "harden") > 0
-			spec.brutus_burn = rank(run, "burn") > 0 and run.vitality != null and run.vitality.current >= 2
-			spec.brutus_ember = rank(run, "ember") if spec.brutus_burn else 0
-			var heavy := rank(run, "weight") > 0
-			if (swing_layers > 0 or heavy) and run.board != null:
-				for it: ItemInstance in run.board.items():
-					if it.def.has_tag(&"weapon") and it.def.cell_count() >= 4:
-						if heavy:
-							spec.brutus_weight[it.uid] = ItemWeight.of_in(it, run.board)
-						if swing_layers > 0:
-							spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
+	RoleRun.of(run).compile(run, spec)     # 478：搬进角色基类的都从这里走
 	if run.character_id == &"collector":
 		preload("res://core/run/roles/collector_catalog.gd").compile(run, spec)     # COLLECTOR-02 展柜组合
 		preload("res://core/run/roles/private_shop.gd").compile(run, spec)     # COLLECTOR-03 雇来的护卫
 		preload("res://core/run/roles/collector_wealth.gd").compile(run, spec)     # COLLECTOR-05 持金流
+	if run.character_id == GardenerCards.CHARACTER:
+		GardenerCards.compile(run, spec)     # GARDENER-03
 	if run.character_id == &"tamer":
 		TamerCards.compile(run, spec)     # TAMER-02：驯兽师八张牌
+	if run.character_id == &"gardener" and GardenModule.of(run) != null:
+		GardenModule.of(run).finish(spec)     # GARDENER-02：料理的回血和特别搭配
 	if run.character_id == &"gambler":
 		preload("res://core/run/roles/gambler_cards.gd").compile(run, spec)
 	if run.character_id == MerchantRoute.CHARACTER:
@@ -508,6 +483,8 @@ static func samples(run: RunState) -> Dictionary:
 
 
 static func adjust(run: RunState, ids: Array[StringName], weights: Array[float], ordinary: bool) -> void:
+	if run != null and run.character_id == GardenerCards.CHARACTER and ordinary:
+		GardenerCards.adjust(run, ids, weights)     # GARDENER-03【辨草】
 	if run == null or run.character_id != &"scavenger" or ids.is_empty():
 		return
 	var match_ids := samples(run)
@@ -647,8 +624,10 @@ static func _marcus_opening_directions(board: GridInventory, spec: CombatantSpec
 	return result
 
 
+## 稳手：贴着军功牌的武器，第一次打中 +10% × 层数
 static func _mark_adjacent(board: GridInventory, spec: CombatantSpec, layers: int) -> void:
 	var border := {}
+	var steady := {}
 	for badge: ItemInstance in board.items():
 		if badge.def.id == &"legion_phalera":
 			for cell in badge.cells():
@@ -658,8 +637,12 @@ static func _mark_adjacent(board: GridInventory, spec: CombatantSpec, layers: in
 		if it.def.has_tag(&"weapon") and spec.item_of(it.uid) != null:
 			for cell in it.cells():
 				if border.has(it.origin + cell):
-					spec.steady_uids[it.uid] = layers
+					steady[it.uid] = 10 * layers
 					break
+	if not steady.is_empty():
+		var amp := DamageAmp.for_items(&"marcus_steady", steady, DamageAmp.At.CONFIRMED)
+		amp.once = true
+		spec.amps.append(amp)
 
 
 ## 用同一传动器预览全员成功时的拓扑，不模拟耐力、蓄力与换挡。

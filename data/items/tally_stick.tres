@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4k6n8"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_87b0e"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_34t71"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_hn1go"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_dra35"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_xtstk"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_756np"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_kt0y8"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_upabj"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_x3hni"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_ulhof"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_k4be5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_80x63"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_ew0dv"]
+
+[sub_resource type="Resource" id="Resource_ako64"]
+script = ExtResource("4_hn1go")
+seconds = 1.8
+
+[sub_resource type="Resource" id="Resource_lh5bk"]
+script = ExtResource("6_xtstk")
+amount = 7.0
+
+[sub_resource type="Resource" id="Resource_5qa8t"]
+script = ExtResource("8_kt0y8")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_mqdjs"]
+script = ExtResource("9_upabj")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_hyr33"]
+script = ExtResource("3_34t71")
+trigger = SubResource("Resource_mqdjs")
+cadence = SubResource("Resource_ako64")
+costs = Array[ExtResource("5_dra35")]([SubResource("Resource_lh5bk")])
+effects = Array[ExtResource("7_756np")]([SubResource("Resource_5qa8t")])
+
+[sub_resource type="Resource" id="Resource_wo8u7"]
+script = ExtResource("10_x3hni")
+base_stats = {
+"crit_chance": 0.15,
+"damage": 12
+}
+rules = Array[ExtResource("3_34t71")]([SubResource("Resource_hyr33")])
+
+[sub_resource type="Resource" id="Resource_y23b7"]
+script = ExtResource("14_ew0dv")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("13_80x63")
+id = &"tally_stick"
+display_name = "计数木棍"
+display_names = {
+"en": "Tally Stick"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_y23b7")
+tags = Array[StringName]([&"weapon", &"melee", &"burst", &"one_hand", &"no_random_source"])
+material = "wood"
+combat = SubResource("Resource_wo8u7")

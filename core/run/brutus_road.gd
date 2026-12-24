@@ -25,9 +25,10 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 			spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.1 * breath)
 	if run.map == null:
 		return
+	var me := BrutusBattle.of(spec)
 	var meta := run.map.layout_meta
 	if meta.get("ration_ready", false):
-		spec.ration_pct = 5 * mini(5, Roles.rank(run, "ration"))
+		me.ration_pct = 5 * mini(5, Roles.rank(run, "ration"))
 	if meta.get("return_guard", false):
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * Roles.rank(run, "return_guard"))
 	var reserve_rank := clampi(Roles.rank(run, "reserve"), 0, 5)
@@ -40,7 +41,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		var capacity := maxi(0, run.carry_capacity())
 		var weight := clampi(run.carry_weight(), 0, capacity)
 		if weight > 0:
-			spec.unload_fp += roundi(float(weight * StatMath.ONE) * 0.2 * unload_rank)
+			me.unload_fp += roundi(float(weight * StatMath.ONE) * 0.2 * unload_rank)
 
 
 static func consume(run: RunState) -> void:
@@ -185,9 +186,9 @@ static func _weight_factor(def: ItemDef, rules: Array, extra_pct: int) -> float:
 	return (100.0 + float(additive)) / 100.0 * multiplier
 
 
-## 76：开战前把棋盘上的货按重量排成抛掷清单（战斗里由 [code]core/battle/brutus_toss.gd[/code] 按这份清单结算；101 第 5 刀：读一局的这一半住在 core/run）
+## 76：开战前把棋盘上的货按重量排成抛掷清单（战斗里由 [BrutusBattle] 按这份清单结算；101 第 5 刀：读一局的这一半住在 core/run）
 static func toss_spec(run: RunState, layers: int) -> Dictionary:
-	var out := {"layers": clampi(layers, 0, preload("res://core/battle/brutus_toss.gd").MAX_CHAIN_LEVEL), "items": []}
+	var out := {"layers": clampi(layers, 0, BrutusBattle.TOSS_CHAIN_MAX), "items": []}
 	if run == null:
 		return out
 	var board = run.board

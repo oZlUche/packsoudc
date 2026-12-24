@@ -40,6 +40,8 @@ func install(run: RunState) -> void:
 	run.hooks.register(&"has_map_buff", has)
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
+	if run.events != null and not run.events.battle_finished.is_connected(_on_battle):
+		run.events.battle_finished.connect(_on_battle)
 
 
 ## 给一个地图 buff（事件的后果）。不认识的 id、局外的 buff 给不了；已经有的刷新时限
@@ -126,3 +128,10 @@ func restore(d: Dictionary) -> void:
 
 func _on_stepped(_node_id: int, _reason: StringName) -> void:
 	tick()
+
+
+## 只管一场的（[member RunBuffDef.one_battle]）：打完就没
+func _on_battle(_node: MapNode, _r: BattleResult, _won: bool) -> void:
+	for def in defs():
+		if (def as RunBuffDef).one_battle:
+			remove((def as RunBuffDef).id)

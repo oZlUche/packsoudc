@@ -4,10 +4,11 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TECH-FOLD-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#tech-fold-01) | 折角背架 | claude-2 | `collab/tech-fold-01-r1` | 已指定，待开工 |
-> | [TECH-TUNE-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#tech-tune-01) | 配重扣、转向衬板 | claude-2 | `collab/tech-tune-01-r1` | 已指定，待开工 |
+> | [TECH-FOLD-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#tech-fold-01) | 折角背架 | claude-2 | `collab/tech-fold-01-r1` | 已交（12-23 开工） |
+> | [TECH-TUNE-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#tech-tune-01) | 配重扣、转向衬板 | claude-2 | `collab/tech-tune-01-r1` | 已交（12-23 开工） |
+> | [TECH-LAB-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#tech-lab-01) | 拆样制模、路标拓印 | fix-02 | `collab/tech-lab-01-r1` | 已指定，待开工 |
 >
-> 未接：叠放工艺和其余四项研究。
+> 未接：叠放工艺、穿带、错峰装填。
 
 2026-12-15 · 远期文字方案，未实装。叠放按本次确认的面积与全盘额度规则修订，取消组合反应、额外增益和战中自动换层。衔接[原科技](2026-12-15-tech-revision.md)、[阵营器具](2026-12-15-faction-kits.md)、[联合奖励](2026-12-15-joint-rewards.md)与[远期验收](2026-12-15-future-pack-layers.md)。
 

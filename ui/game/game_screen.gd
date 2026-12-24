@@ -197,6 +197,19 @@ func _ground_to_bag(uid: int) -> bool:
 	return true
 
 
+## ESCAPE-BAG-01：事件屏、战前屏共用的「抛包」确认框；扔成了 [method GameFlow.throw_bag] 自己换屏，[param on_close] 收框
+func escape_bag_modal(on_close: Callable) -> ColorRect:
+	var shade := _shade(0.7, true)
+	shade.name = "EscapeBag"
+	var panel := _modal_panel(EscapeBag.tx("title"), 20)
+	shade.get_child(0).add_child(panel)
+	var box := EscapeBagBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(on_close)
+	box.thrown.connect(func(_line: String) -> void: on_close.call())
+	return shade
+
+
 ## 背包整理面板叠在这一屏上，再按一次收起：有背包浮窗的屏各自写（开、收时各屏另有自己的事），开走 [method _open_bag]、收走 [method _close_bag]
 func toggle_bag() -> void:
 	pass
@@ -217,6 +230,9 @@ func _close_bag() -> void:
 	_bag.hide()     # 134：先藏起来 —— 这一帧里它的拖拽层就不再算「接地上的面板」
 	_bag.queue_free()
 	_bag = null
+	var garden := GardenModule.of(flow.run)     # GARDENER-02：腾出了地方，熟了的种子再试一次
+	if garden != null:
+		garden.tidy()
 
 
 func bag_open() -> bool:
@@ -461,12 +477,12 @@ func _gift_page(items: Array[ItemInstance], on_ok: Callable) -> Control:
 		var row := _hbox(12)
 		row.name = "Gift"
 		var icon := TextureRect.new()
-		icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+		icon.texture = ItemPainter.seed_art(inst, 56.0) if GardenerSeeds.is_seed(inst) else ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
 		icon.custom_minimum_size = Vector2(56, 56)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(icon)
-		var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
+		var name_l := _label(Names.of_item(inst), 18, UiPalette.rarity_color(inst.def.rarity))
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(name_l)
 		col.add_child(row)

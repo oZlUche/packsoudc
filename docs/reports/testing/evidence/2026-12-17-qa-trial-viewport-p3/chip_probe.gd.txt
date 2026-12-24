@@ -1,0 +1,23 @@
+extends SceneTree
+func _initialize():
+	call_deferred("run")
+func run():
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	root.size=Vector2i(900,850)
+	var host=Control.new()
+	root.add_child(host)
+	for tier in [&"small",&"medium",&"large"]:
+		UiTheme.set_text_size(tier)
+		UiTheme.refresh()
+		var row=HBoxContainer.new()
+		host.add_child(row)
+		for s in ["探 1","探 2","探 3","窗口","全屏","探 10"]:
+			row.add_child(StoneChip.make(s,func():pass))
+		for i in 5: await process_frame
+		for b in row.get_children():
+			var space=b.size.x-b.get_theme_stylebox("normal").get_margin(SIDE_LEFT)-StoneChip.PAD_X
+			var r=UiPalette.cjk_font().get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,b._font_size()).x
+			var bo=UiPalette.cjk_font_bold().get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,b._font_size()).x
+			print("%s %s w=%s inner=%s regular=%s bold=%s %s" % [tier,b.text,b.size.x,space,r,bo,"OK" if space>=maxf(r,bo) else "CUT"])
+		row.queue_free()
+	quit()

@@ -38,6 +38,9 @@ static func stage(run: RunState, node: MapNode) -> int:
 	elif chapter_id == &"frozen_ford":     # MAP05-D
 		if enemy != "white_elk" and enemy != "frost_crown":
 			return 0
+	elif chapter_id == WoodCore.CHAPTER:     # MAP06-D
+		if StringName(enemy) not in WoodCore.BOSSES:
+			return 0
 	elif chapter_id == RidgeCore.CHAPTER:     # RIDGE-BOSS-02
 		if StringName(enemy) not in RidgeCore.BOSSES:
 			return 0
@@ -105,6 +108,10 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "雪地上成对的深蹄印", "en": "Paired deep hoofprints in the snow"}
 		"frost_crown":
 			return {"zh": "沿路的火盆全灭了", "en": "Every brazier along the way is out"}
+		"elder_tree":     # MAP06-D
+			return {"zh": "小路两边的树都往一个方向歪", "en": "The trees along the path all lean one way"}
+		"hive_bear":
+			return {"zh": "一路上听得见嗡嗡声", "en": "A buzzing follows you along the way"}
 		"thunder_sovereign":     # RIDGE-BOSS-02
 			return {"zh": "岩壁上成排的焦痕", "en": "Rows of scorch marks on the cliff"}
 		"storm_matriarch":
@@ -219,6 +226,20 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "霜冠：每 7 秒吹冷风给你 %d 层【寒冷】，护甲变成你身上【寒冷】层数 × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
 				"en": "Frost Crown: every 7s its wind gives you %d Chill, and its armor becomes your Chill × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
+			}
+		"elder_tree":     # MAP06-D
+			if not spec.snares:
+				return {}
+			return {
+				"zh": "合抱老树：每 %d 秒缠住你四周空格最多的武器 %d 秒" % [StatMath.to_int(BranchSnare.EVERY), StatMath.to_int(BranchSnare.HOLD)],
+				"en": "Elder Tree: every %ds it snares your weapon with the most empty cells around it for %ds" % [StatMath.to_int(BranchSnare.EVERY), StatMath.to_int(BranchSnare.HOLD)],
+			}
+		"hive_bear":
+			if spec.hive_sting <= 0:
+				return {}
+			return {
+				"zh": "驮蜂巢的熊：生命每掉一成放出一群蜂，每群每秒叮你 %s 点；火能赶走蜂" % HiveSwarm.sting_text(spec),
+				"en": "Hive Bear: every 10%% HP lost lets out a swarm stinging you for %s a second; fire drives them off" % HiveSwarm.sting_text(spec),
 			}
 		"thunder_sovereign":     # RIDGE-BOSS-02
 			if ThunderFall.intel(spec) == "":

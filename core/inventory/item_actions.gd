@@ -6,6 +6,11 @@
 class_name ItemActions
 extends RefCounted
 
+
+## 委托物、只在本趟有用的：不能卖的那一句（字表键）
+static func no_sale(def: ItemDef) -> String:
+	return "act.run_only" if def.is_run_only() else "act.commission"
+
 ## 一颗按钮
 class Action extends RefCounted:
 	var id: StringName = &""
@@ -46,6 +51,8 @@ static func disable(a: Action, why: String) -> Action:
 ## 锁定 / 解锁这一件。[param after] 锁完叫（存档、刷新）
 static func lock(inst: ItemInstance, container: ItemContainer, after: Callable = Callable()) -> Action:
 	var on := inst.is_locked_by_player()
+	if inst.is_bonded():     # ENVOY-02
+		return disable(make(&"lock", UiText.t("act.unlock"), Callable(), false, &"lock"), UiText.t("exhibit.pledged" if inst.state.has(ItemInstance.PLEDGED_KEY) else "act.on_loan"))
 	return make(&"lock", UiText.t("act.unlock" if on else "act.lock"), func():
 		inst.set_locked(not on)
 		_touched(container, after), false, &"lock")
@@ -53,8 +60,8 @@ static func lock(inst: ItemInstance, container: ItemContainer, after: Callable =
 
 ## 锁定同类 ×n / 解锁同类 ×n：[param container] 里同一个 id 的每一件（230 待定 4：同类 = 同 id）。全锁着时是「解锁同类」
 static func lock_same(inst: ItemInstance, container: ItemContainer, after: Callable = Callable()) -> Action:
-	var same := same_kind(inst, container)
-	var all_on := same.all(func(i: ItemInstance) -> bool: return i.is_locked_by_player())
+	var same := same_kind(inst, container).filter(func(i: ItemInstance) -> bool: return not i.is_bonded())
+	var all_on := not same.is_empty() and same.all(func(i: ItemInstance) -> bool: return i.is_locked_by_player())
 	return make(&"lock_same", UiText.t("act.unlock_same" if all_on else "act.lock_same") % same.size(), func():
 		for i in same:
 			(i as ItemInstance).set_locked(not all_on)
@@ -79,7 +86,7 @@ static func sell(inst: ItemInstance, price: int, do_sell: Callable) -> Action:
 	if inst.def != null and inst.def.is_ticket():     # 285：券不可出售
 		return disable(a, UiText.t("act.ticket"))
 	if inst.def != null and inst.def.is_commission():     # 336：委托物不可出售
-		return disable(a, UiText.t("act.commission"))
+		return disable(a, UiText.t(no_sale(inst.def)))
 	if inst.is_loan():     # P07-L1-19：借包本体不卖
 		return disable(a, UiText.t("act.loan"))
 	if inst.is_locked_by_player():
@@ -105,7 +112,7 @@ static func sell_same(inst: ItemInstance, container: ItemContainer, price_of: Ca
 		return disable(a, UiText.t("act.fav_no_bulk"))
 	if inst.def != null and (inst.def.is_ticket() or inst.def.is_unique() or inst.def.is_commission()):     # 285 测试 11-07：券（和独一的）成批也卖不了 —— 键灰着，不挂价钱
 		a.coin = -1
-		return disable(a, UiText.t("act.ticket") if inst.def.is_ticket() else (UiText.t("act.commission") if inst.def.is_commission() else UiText.t("act.unique")))
+		return disable(a, UiText.t("act.ticket") if inst.def.is_ticket() else (UiText.t(no_sale(inst.def)) if inst.def.is_commission() else UiText.t("act.unique")))
 	return disable(a, UiText.t("act.locked")) if same.is_empty() else a
 
 
@@ -121,6 +128,9 @@ static func pinned_guard(inst: ItemInstance, actions: Array) -> Array:
 		for a in actions:
 			if (a as Action).id != &"unfold":
 				disable(a as Action, UiText.t("pack.folded_stays"))
+	elif inst != null and inst.is_reserved():     # FACTION-01
+		for a in actions:
+			disable(a as Action, UiText.t("act.reserved"))
 	return actions
 
 

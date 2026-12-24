@@ -1,0 +1,32 @@
+{
+  "id": "event_ford_mark_safe",
+  "title": "冰面上的木桩",
+  "titles": {
+    "en": "Stakes on the Ice"
+  },
+  "text": "冰在脚下响了一路，没有裂。中间冻着一只钱袋。",
+  "texts": {
+    "en": "The ice groans the whole way but holds. A purse is frozen into the middle."
+  },
+  "options": [
+    {
+      "label": "凿出来（+{change_money_amount}）",
+      "labels": {
+        "en": "Chip it out (+{change_money_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": 40
+        },
+        {
+          "type": "say",
+          "text": "你没有再回头走那条直线。",
+          "texts": {
+            "en": "You do not take the straight line back."
+          }
+        }
+      ]
+    }
+  ]
+}

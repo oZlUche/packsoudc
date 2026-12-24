@@ -89,10 +89,6 @@ static func opening(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	GuideBattle.opening(ctx, owner)
 
 
-static func damage(owner: CombatantRuntime, amount: int) -> int:
-	return GuideBattle.damage(owner, amount)
-
-
 static func _issued_has(state: Dictionary, milestone: int) -> bool:
 	var issued: Dictionary = state.get("sg_material_issued", {})
 	return issued.has(milestone) or issued.has(str(milestone))

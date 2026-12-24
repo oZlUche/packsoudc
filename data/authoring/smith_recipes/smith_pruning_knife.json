@@ -1,0 +1,13 @@
+{
+  "id": "smith_pruning_knife",
+  "output": "pruning_knife",
+  "inputs": {
+    "copper_ingot": 1,
+    "root_knot": 2
+  },
+  "funds": 60,
+  "group": "blade",
+  "needs_brought": [
+    "root_knot"
+  ]
+}

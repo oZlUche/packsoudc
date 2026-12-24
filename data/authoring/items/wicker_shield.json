@@ -1,0 +1,28 @@
+{
+  "id": "wicker_shield",
+  "display_name": "藤牌",
+  "display_names": {
+    "en": "Wicker Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 2,
+  "tags": [
+    "shield",
+    "nature"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "block": 4,
+      "block_ranged": 4
+    }
+  }
+}

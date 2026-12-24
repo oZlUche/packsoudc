@@ -51,6 +51,7 @@ const AMBUSH_ART := "battle/ambush_key"
 ## 248：「退回」（作者 2026-10-24 14:44 选丙「回头脚印」：平的白灰石键，左头两只脚印，四态 `battle/retreat_key*`）。
 ## 图里不带字：字由代码写在 json 的 `text_rect` 里（中英文同一张图）。退不了的场合不建
 var _retreat_btn: IconButton = null
+var _release_btn: Button = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
 ## P07-L1-16：「逃跑 N%」键（用「退回」的石键图）、建页时的样子（确认时原样交回）、共享次数那一行
@@ -145,6 +146,8 @@ func open(payload: Dictionary) -> void:
 	_right.add_child(_player_plate_node)
 	_inv = InventoryPanelScript.new()
 	_inv.setup(flow.run, font)
+	if flow.meta != null:
+		_inv.vault = flow.meta.vault     # VAULT-01：没有撤离确认的决战前也看得到
 	_inv.ground_exit_notice = UiText.t("pre.no_drop")     # 249：开战前不丢东西（「不参战」照旧）
 	_right.add_child(_inv)
 	for line in [_inv.exhibit_line, _inv.combo_list]:
@@ -240,12 +243,18 @@ func open(payload: Dictionary) -> void:
 			buttons.add_child(_detour_btn)
 		var pass_why := MerchantRoute.pass_reason(flow.run)
 		if pass_why == "" or pass_why in [MerchantRoute.X_PROFIT, MerchantRoute.X_FUNDS]:
-			_pass_btn = _button(MerchantRoute.tx("pass") % MerchantRoute.PASS_PRICE, func(): pass_core(), 14)
+			_pass_btn = _button(MerchantRoute.tx("pass") % MerchantRoute.pass_price(flow.run), func(): pass_core(), 14)
 			_pass_btn.name = "MerchantPass"
 			_pass_btn.disabled = pass_why != ""
-			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.PASS_PROFIT) + "\n" + \
-				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why) if pass_why != "" else "")
+			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.pass_profit(flow.run)) + "\n" + \
+				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why, flow.run) if pass_why != "" else "")
 			buttons.add_child(_pass_btn)
+	# ESCAPE-BAG-01：扔逃生袋退出这一场（首领不给）；战前整理会改包里的东西，露不露每次刷新再问
+	_toss_btn = _button(EscapeBag.tx("key"), func(): open_escape_bag(), 14)
+	_toss_btn.name = "EscapeBagKey"
+	_toss_btn.tooltip_text = EscapeBag.tx("key_tip")
+	_toss_btn.visible = EscapeBag.offered(flow.run)
+	buttons.add_child(_toss_btn)
 	# P07-L1-17：偷取 —— 普通固定战点、安德烈乌斯：从敌人身上拿一件（打赢后不再掉）
 	_steal_view = flow.steal_view()
 	if bool(_steal_view.get("shown", false)):
@@ -315,6 +324,12 @@ func open(payload: Dictionary) -> void:
 		_wealth.name = "CollectorWealth"
 		stake_box.add_child(_wealth)
 		buttons.add_child(stake_box)
+	var guild := GuildModule.of(flow.run)
+	if guild != null and guild.can_release():     # GUILD-02：纸条标着的野兽，能放它走
+		_release_btn = _button(UiText.t("guild.release"), func(): flow.release_beast(), 14)
+		_release_btn.name = "ReleaseKey"
+		_release_btn.tooltip_text = UiText.t("guild.release_tip")
+		buttons.add_child(_release_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -454,6 +469,8 @@ func smite(option: StringName) -> bool:
 
 ## 277 第 1 条：确认键 = 「开战」（灰着不接）
 func confirm_key(_space: bool) -> bool:
+	if _toss_shade != null:
+		return false
 	if _start_btn == null or _start_btn.disabled or not _start_btn.is_visible_in_tree():
 		return false
 	return start_battle()
@@ -601,6 +618,31 @@ func private_shop_button() -> Button:
 	return _shop_btn
 
 
+## ESCAPE-BAG-01：「抛包脱身」键与它的确认框
+var _toss_btn: Button = null
+var _toss_shade: ColorRect = null
+
+
+func open_escape_bag() -> bool:
+	if _toss_shade != null or not EscapeBag.offered(flow.run):
+		return false
+	_toss_shade = escape_bag_modal(close_escape_bag)
+	return true
+
+
+func escape() -> bool:
+	if _toss_shade == null:
+		return super()
+	close_escape_bag()
+	return true
+
+
+func close_escape_bag() -> void:
+	if _toss_shade != null:
+		_toss_shade.queue_free()
+		_toss_shade = null
+
+
 ## 136：按「溜走」。返回空串 = 溜了
 ## ROLE-MERCHANT-01：行商的「绕行」「谈判过关」键（没有 = null）
 var _detour_btn: Button = null
@@ -643,7 +685,7 @@ func detour() -> String:
 ## ROLE-MERCHANT-01：按「谈判过关」。返回空串 = 过了
 func pass_core() -> String:
 	if _pass_btn == null or _pass_btn.disabled:
-		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run))
+		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run), flow.run)
 	_pass_btn.disabled = true
 	var why := flow.merchant_pass()
 	if why != "":
@@ -778,6 +820,11 @@ func _refresh() -> void:
 	if bv is InventoryView:
 		(bv as InventoryView).doom_uid = EarthHeavenPerk.jade_uid(flow.run)     # 玉石俱焚：这一场会消耗哪件，拖动跟着变
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
+	var snared := snare_uid(flow.run, spec, player_spec)
+	if bv is InventoryView:
+		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
+	if snared > 0:
+		spec.snare_aim = Names.of_item(flow.run.board.get_item(snared))
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
 		if spec.mimic:     # ELITE-01：玩家一换位，它手里那把跟着换
@@ -787,6 +834,8 @@ func _refresh() -> void:
 		_colossus_note.text = StatsStrip.elite_intel(spec)
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
+	if _toss_btn != null:
+		_toss_btn.visible = EscapeBag.offered(flow.run)
 	var why := can_start()
 	_start_btn.disabled = why != ""
 	if _lane != null:
@@ -817,6 +866,14 @@ static func crown_hint(run: RunState, spec: CombatantSpec) -> String:
 	if run == null or spec == null or not spec.frost_crown:
 		return ""
 	return FrostCrown.intel(run.hooks.cold_level())
+
+
+## MAP06-D：对手是合抱老树时，第一下会缠玩家的哪把（uid；别的敌人、没得缠 = -1）
+static func snare_uid(run: RunState, foe: CombatantSpec, me: CombatantSpec) -> int:
+	if run == null or foe == null or not foe.snares:
+		return -1
+	var uid := BranchSnare.target_of(run.board, me)
+	return uid if uid > 0 else -1
 
 
 static func colossus_hint(run: RunState, spec: CombatantSpec) -> String:

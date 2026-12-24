@@ -21,6 +21,8 @@
 class_name DragLayer
 extends Control
 
+## TECH-FOLD-01：拖着一只普通矩形包时转了一下
+signal plain_bag_turned
 signal drag_started(uid: int)
 signal drag_finished(uid: int, dropped: bool)
 ## P07-1U：单件从容器里拿起、还没拿走的那一刻（东西还在源容器里）。只是通知，不改拿起流程
@@ -387,6 +389,8 @@ func rotate_dragged(step: int = 1) -> void:
 	_grab_cell.x = clampi(_grab_cell.x, 0, maxi(0, box.x - 1))
 	_grab_cell.y = clampi(_grab_cell.y, 0, maxi(0, box.y - 1))
 	AudioHub.play(&"bag.rotate")     # 206
+	if BagFold.bag_why(_inst) == "":
+		plain_bag_turned.emit()     # TECH-FOLD-01
 	# 测试里本控件不在场景树内，取不到鼠标；那时由调用方自行刷新预览
 	if is_inside_tree():
 		update_preview(get_global_mouse_position())
@@ -814,7 +818,7 @@ func _replaceable_bag(inv: GridInventory, origin: Vector2i) -> int:
 			elif victim != owner_:
 				return GridInventory.EMPTY_UID     # 压着两个包：不替换
 		var item := inv.cell_uid(p)
-		if item != GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
+		if item > GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
 			pressed.append(item)
 	if victim == GridInventory.EMPTY_UID:
 		return GridInventory.EMPTY_UID
@@ -1506,10 +1510,13 @@ func _draw() -> void:
 	)
 	if not ItemPainter.draw_art(self, _inst.def, _rot, anchor, cell, Color(1, 1, 1, 0.85) * ItemPainter.runs_tint(_inst), Transform2D.IDENTITY, ItemPainter.variant_of(_inst)):     # 201：有图画图
 		ItemPainter.draw_item(self, cells, anchor, cell, body, edge)
-		ItemPainter.draw_label(
-			self, cells, anchor, cell,
-			Names.of_item(_inst), font, 11 if is_bag else 13, Color("f2f4f8")
-		)
+		if GardenerSeeds.is_seed(_inst):     # GARDENER-02
+			ItemPainter.draw_seed(self, _inst, anchor, cell, Color(1, 1, 1, 0.85))
+		else:
+			ItemPainter.draw_label(
+				self, cells, anchor, cell,
+				Names.of_item(_inst), font, 11 if is_bag else 13, Color("f2f4f8")
+			)
 	InventoryView.draw_footprint(self, _inst.def, cells, anchor, cell, is_bag or InventoryView.footprint_hollow(_inst.def), _inst.rarity())     # 239：手里那件也逐格描
 	if not is_bag and not (view_at(mouse) is InventoryView):
 		_draw_held_markers(anchor, cell)

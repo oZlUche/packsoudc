@@ -293,7 +293,7 @@ static func view(board: GridInventory, pin_uid: int, points: int, at: Vector2i =
 	var hits := {}
 	for c in cells:
 		var o := copy.cell_uid(c)
-		if o != GridInventory.EMPTY_UID and o != pin_uid:
+		if o > GridInventory.EMPTY_UID and o != pin_uid:
 			hits[o] = int(hits.get(o, 0)) + 1
 	var lit: Array = []
 	for uid in lit_ids:

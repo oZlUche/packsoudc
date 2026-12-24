@@ -1,0 +1,98 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+STEP 1/28 start
+   ok  opens on the trial, goal folded, 2/3 after the ambush, the upgrade offers keep one back
+   ok  focus on the first card
+STEP 2/28 try
+   ok  the goal is shown
+   ok  before the second foe: no verdict yet
+STEP 3/28 keyboard_keep
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+STEP 4/28 rest_cancel
+   ok  cancelled: nothing back, the rest still open
+STEP 5/28 rest
+   ok  rested: 4/4, the second foe
+   ok  free escape and slip greyed for now
+STEP 6/28 steal_one
+   ok  hand 1: 3/4, take it
+STEP 7/28 busy
+   ok  another hand before taking: refused, nothing spent
+STEP 8/28 take_one
+   ok  taken: in hand, tidy next
+STEP 9/28 resend
+   ok  the same confirm again: nothing charged again
+STEP 10/28 tidy_one
+   ok  tidied: hand 2 open, free escape closed
+STEP 11/28 steal_two
+   ok  hand 2: 2/4
+STEP 12/28 take_two
+STEP 13/28 tidy_two
+   ok  both in hand: not left yet
+     还没离开：要付费溜走
+     每一步（本次消耗 · 余量/上限）
+     1. 偷袭开战 · 扣 1 · 2/3
+     2. 胜利 · 扣 0 · 2/3
+     3. 选留一手 · 扣 0 · 3/4
+     4. 休息 · 扣 0 · 4/4
+     5. 遇到第二个敌人 · 扣 0 · 4/4
+     6. 偷取第 1 手 · 扣 1 · 3/4
+     7. 取物 银块 · 扣 0 · 3/4
+     8. 整理回页 · 扣 0 · 3/4
+     9. 偷取第 2 手 · 扣 1 · 2/4
+     10. 取物 墓碑碎块 · 扣 0 · 2/4
+     11. 整理回页 · 扣 0 · 2/4
+STEP 14/28 hint_one
+   ok  hint 1: the key condition
+STEP 15/28 hint_two
+   ok  hint 2: keep vs rest; no more hints
+STEP 16/28 slip
+     达成：两件都在身上，溜走后还剩机会
+     每一步（本次消耗 · 余量/上限）
+     1. 偷袭开战 · 扣 1 · 2/3
+     2. 胜利 · 扣 0 · 2/3
+     3. 选留一手 · 扣 0 · 3/4
+     4. 休息 · 扣 0 · 4/4
+     5. 遇到第二个敌人 · 扣 0 · 4/4
+     6. 偷取第 1 手 · 扣 1 · 3/4
+     7. 取物 银块 · 扣 0 · 3/4
+     8. 整理回页 · 扣 0 · 3/4
+     9. 偷取第 2 手 · 扣 1 · 2/4
+     10. 取物 墓碑碎块 · 扣 0 · 2/4
+     11. 整理回页 · 扣 0 · 2/4
+     12. 付费溜走 · 扣 1 · 1/4
+     对照：同一首战，其他牌并休息
+     原样：到第二敌前 3/3 · 取完两件 1/3 · 溜走后 0/3
+     这次：到第二敌前 4/4 · 取完两件 2/4 · 溜走后 1/4
+   ok  slipped away: 1/4, met, the comparison shows 0/3
+STEP 17/28 again
+   ok  the same foe again: free escape open, nothing left to take
+STEP 18/28 free
+   ok  free escape: 1/4 still, still met
+STEP 19/28 trip
+   ok  a new trip: 3/3
+STEP 20/28 retry
+   ok  retry: the same first fight, 2/3, no refusal or hint
+STEP 21/28 order
+   ok  order swapped: the first hand takes the shard
+   ok  order swapped: met as well
+STEP 22/28 other_rest
+   ok  another card and the rest: 0/3, one short
+STEP 23/28 miss
+   ok  the second hand misses: charged, first thing kept, only the fight
+STEP 24/28 empty
+   ok  an empty pool: nothing spent, stealing greyed
+STEP 25/28 plain
+   ok  a free first fight: 3/3, keep one back not offered
+   ok  a rest at full: nothing back, nothing kept
+STEP 26/28 close
+   ok  closed: the opener has its focus back
+STEP 27/28 reopen
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  reopened: a fresh start, nothing from before
+STEP 28/28 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches

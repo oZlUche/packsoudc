@@ -21,6 +21,8 @@ enum Scope { META, MAP }
 @export var scope: Scope = Scope.MAP
 ## 地图 buff 走几步失效，0 = 整局；局外的忽略（作者：做成字段）
 @export var duration_steps: int = 0
+## EVENT-MORE-01：地图 buff 只管接下来的一场战斗，打完就没（输赢都算）
+@export var one_battle: bool = false
 ## 标记：事件选项的条件查它
 @export var tags: Array[StringName] = []
 ## 战斗属性（编译时并入，和套装同一条路）

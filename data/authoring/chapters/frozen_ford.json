@@ -132,6 +132,7 @@
       ]
     }
   },
+  "local_hunter": "sled_hound",
   "enemy_pool": "frozen_ford",
   "drop_rule": "standard",
   "carry_rule": "standard",
@@ -141,13 +142,16 @@
     "event": {
       "event_ford_ferry": 1,
       "event_ford_hearth": 1,
-      "event_ford_line": 1
+      "event_ford_line": 1,
+      "event_ford_sled": 1,
+      "event_ford_mark": 1
     }
   },
   "economy_rules": "standard",
   "order": 7,
   "requires_unlock": "prologue2_done",
   "main_role": "stage",
+  "main_successor": "tangled_wood",
   "boss_ticket": "ticket_elite",
   "rules": [
     "一条冻住的大河，两岸都能走，中间只有几处冰桥能过河。首领在最上头，两岸都到得了。",
@@ -173,6 +177,12 @@
     "fixed_fuel": {
       "pine_resin": 2,
       "slowburn_wood": 2
+    }
+  },
+  "map_drops": {
+    "borrowed_flame": {
+      "elite": 0.08,
+      "core": 0.3
     }
   }
 }

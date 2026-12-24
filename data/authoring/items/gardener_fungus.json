@@ -1,0 +1,20 @@
+{
+  "id": "gardener_fungus",
+  "display_name": "共生菌袋",
+  "display_names": {
+    "en": "Mycelium Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "is_bag": true,
+  "tags": [
+    "run_only",
+    "nature"
+  ]
+}

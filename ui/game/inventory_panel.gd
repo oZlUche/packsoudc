@@ -229,11 +229,17 @@ func _build() -> void:
 		exhibit_box = VBoxContainer.new()
 		exhibit_box.name = "ExhibitBox"
 		left.add_child(exhibit_box)
+		var under := Control.new()     # 棋盘的框比棋盘低出一截，读数让开它
+		under.custom_minimum_size.y = STRIP_GAP - 16.0
+		under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		exhibit_box.add_child(under)
 		exhibit_box.add_child(exhibit_line)
 		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
 		combo_list.name = "ComboList"
 		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
+		combo_list.max_lines_visible = COMBO_LINES
+		combo_list.mouse_filter = Control.MOUSE_FILTER_PASS
 		exhibit_box.add_child(combo_list)
 		case_bar = CaseSizeBar.new()
 		exhibit_box.add_child(case_bar)
@@ -247,7 +253,7 @@ func _build() -> void:
 		_exhibit_refresh()
 	# 216：耐力 / DPS / 负重三张火漆签（原耐力行、负重行）；各自停上去看细节
 	_strip_box = MarginContainer.new()
-	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8)     # 竖排本身隔 8
+	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8 if exhibit_line == null else 0)     # 竖排本身隔 8；有展柜读数时框已经让开了
 	_strip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(_strip_box)
 	strip = StatsStrip.new()
@@ -306,8 +312,25 @@ func _build() -> void:
 	if (field != null or packs != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
 		board_view.bag_marks = _bag_marks
 		board_view.bag_mark_pressed.connect(tip.pin_actions)
+	if _run != null and _run.character_id == GardenerForage.CHARACTER:     # GARDENER-04
+		board_view.fungus_plans = func() -> Array[Dictionary]: return GardenerFungus.plans(_run)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
+
+
+#region MAP06-B 根须
+const RootNote := preload("res://ui/game/root_note.gd")
+## 点根须弹的小牌（这一章没有根须是 null）
+var root_note: RootNote = null
+
+
+## 只有地图背包接：[param pull] = `func(at: Vector2i)`，(−1, −1) 是全部拔掉
+func enable_roots(pull: Callable) -> void:
+	if root_note == null and _run != null:
+		root_note = RootNote.attach(_run, board_view)
+		if root_note != null:
+			root_note.chosen.connect(pull)
+#endregion
 
 
 #region P07-1U 地图背包拖盾预览
@@ -450,6 +473,8 @@ func detach_exhibit(width: float) -> VBoxContainer:
 	exhibit_box.get_parent().remove_child(exhibit_box)
 	for c in [exhibit_line, combo_list, case_bar]:
 		(c as Control).custom_minimum_size.x = width
+	combo_list.max_lines_visible = -1
+	_exhibit_refresh()
 	return exhibit_box
 
 
@@ -515,6 +540,13 @@ func board_actions(uid: int) -> Array:
 		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
 		food_act.reason = UiText.t("food.eat_tip") % FoodModule.steps_of(inst.def)
 		out.append(food_act)
+	if GardenModule.can_eat_dish(_run, inst):     # GARDENER-02：野炊料理、直接服用药材
+		out.append(ItemActions.make(&"eat_dish", UiText.t("garden.eat"), func(): eat_dish(inst)))
+	if GardenModule.can_take(_run, inst):
+		var take_act := ItemActions.make(&"take", UiText.t("garden.take"), func(): take(inst))
+		var ill := GardenModule.ailment(_run)
+		take_act.reason = UiText.t("garden.herb_heal") if ill == &"" else UiText.t("garden.take_tip_cure") % Names.of(_run.buff_defs[ill])
+		out.append(take_act)
 	if Roast.can_roast(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉（MOD-07：本趟关了烤制就不出）
 		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
 		if Roast.raw_on_board(_run) > 1:
@@ -529,6 +561,17 @@ func board_actions(uid: int) -> Array:
 	out.append_array(field_actions(inst))
 	if kits != null and not kits.paused:
 		out.append_array(_tool_actions(kits.tools, inst))
+	var spec := SpecialtyModule.of(_run)     # FACTION-01：随队工匠压货捆……（各方专精自己给）
+	if spec != null and ground_exit_notice == "":
+		for row in spec.actions(inst):
+			var spec_act := ItemActions.make(row["id"], row["label"], func():
+				var said := String((row["run"] as Callable).call())
+				if said != "":
+					_hint_text(said)
+				board_view.queue_redraw())
+			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
+	if ground_exit_notice == "":
+		out.append_array(_guild_actions(inst))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
@@ -596,6 +639,41 @@ func _tool_actions(tools: KitTools, inst: ItemInstance) -> Array:
 	return out
 
 
+## GUILD-02：猎饵一个能丢的方向一颗按钮，写明引来哪种野兽、它现在在哪边；兽材「改剥成……」
+func _guild_actions(inst: ItemInstance) -> Array:
+	var out := []
+	var guild := GuildModule.of(_run)
+	if not _run.board.has_item(inst.uid):
+		return out
+	if inst.def.id == GuildModule.BAIT:
+		var why := guild.bait_why() if guild != null else UiText.t("bait.closed")
+		if why != "":
+			return [ItemActions.disable(ItemActions.make(&"bait", UiText.t("bait.act"), func(): pass), why)]
+		var options := guild.bait_options()
+		var ids: Array[int] = []
+		for o in options:
+			for end: String in ["to", "from"]:
+				if not ids.has(int(o[end])):
+					ids.append(int(o[end]))
+		var dirs := _directions(ids)
+		for o in options:
+			var to := int(o["to"])
+			var act := ItemActions.make(StringName("bait_%d" % to), UiText.t("bait.to") % [dirs.get(to, "?"), GuildModule.name_of(String(o["enemy"])), dirs.get(int(o["from"]), "?")],
+				func(): _said(guild.lay(inst, to)))
+			out.append(ItemActions.disable(act, UiText.t("act.locked")) if inst.is_locked_by_player() else act)
+	if guild != null:
+		for row in guild.actions(inst):
+			var act := ItemActions.make(row["id"], row["label"], func(): _said(String((row["run"] as Callable).call())))
+			out.append(ItemActions.disable(act, row["why"]) if String(row["why"]) != "" else act)
+	return out
+
+
+func _said(text: String) -> void:
+	if text != "":
+		_hint_text(text)
+	board_view.queue_redraw()
+
+
 ## 用成了：背包重画（地图上的标记听 [signal KitTools.marked]）
 func _tool_done(ok: bool) -> void:
 	if ok:
@@ -653,9 +731,32 @@ func eat_food(inst: ItemInstance) -> bool:
 	var mods: Array = []
 	for s in got["stats"]:
 		mods.append(StatModifier.make(s, StatModifier.Mode.ADD, float(got["stats"][s])))
-	_hint_text(UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)])
+	var ate := UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)]
+	_hint_text(ate + (UiText.t("gardener.back") if int(got.get("back", 0)) > 0 else ""))
 	if board_view != null:
 		board_view.queue_redraw()
+	return true
+
+
+## GARDENER-02：吃下一份野炊料理
+func eat_dish(inst: ItemInstance) -> bool:
+	var got := GardenModule.of(_run).eat_dish(inst)
+	if got.is_empty():
+		return false
+	_hint_text(UiText.t("garden.ate") % [got["name"], int(got["steps"])])
+	board_view.queue_redraw()
+	return true
+
+
+## GARDENER-02【药食同源】：服用一件药材作物
+func take(inst: ItemInstance) -> bool:
+	var got := GardenModule.of(_run).take(inst)
+	if not got["ok"]:
+		return false
+	var cured: StringName = got["cured"]
+	var name_ := Names.of(inst.def)
+	_hint_text(UiText.t("garden.took") % [name_, UiText.t("garden.herb_heal")] if cured == &"" else UiText.t("garden.took_cure") % [name_, Names.of(_run.buff_defs[cured])])
+	board_view.queue_redraw()
 	return true
 
 
@@ -929,6 +1030,11 @@ const CaseSizeBar := preload("res://ui/game/case_size_bar.gd")
 ## COLLECTOR-07 调展示柜大小的那一条
 var case_bar: CaseSizeBar
 const Curation := preload("res://core/run/roles/collector_curation.gd")
+## VAULT-01：营地宝库现在累计的零头（宿主给；null = 不预览）
+var vault: MetaState.CollectorVault = null:
+	set(v):
+		vault = v
+		_exhibit_refresh()
 
 
 func _exhibit_refresh() -> void:
@@ -944,17 +1050,24 @@ func _exhibit_refresh() -> void:
 	var w := Curation.case_weight(_run, _run.buff_context().weight_pct)
 	if w.x != w.y:     # COLLECTOR-07【轻装布展】
 		text += " · " + UiText.pick({"zh": "展品负重 %d → %d", "en": "Exhibit weight %d → %d"}) % [w.x, w.y]
+	if vault != null:
+		var total := int(Exhibit.close_out(_run.board, 0)["total"])
+		var kept := vault.preview(total)
+		text += "\n" + UiText.t("vault.stock") % [total, int(kept["chances"]), int(kept["left"])]
 	exhibit_line.text = text
 	if case_bar != null:
 		case_bar.refresh()
 	if combo_list != null:
 		combo_list.text = combo_text(_run)
 		combo_list.visible = combo_list.text != ""
+		combo_list.tooltip_text = combo_list.text if combo_list.max_lines_visible > 0 else ""
 
 
 const Catalog := preload("res://core/run/roles/collector_catalog.gd")
 ## COLLECTOR-02 展柜旁的组合列表：只列已亮的和差一件就亮的（其余收起来），拖动、放下时跟着变
 var combo_list: Label
+## COLLECTOR-08：图录开满能亮二十几条。棋盘下面最多写几行，其余停上去看；背包窗里挪到右边空处，全写（[method detach_exhibit]）
+const COMBO_LINES := 3
 
 
 static func combo_text(run: RunState) -> String:

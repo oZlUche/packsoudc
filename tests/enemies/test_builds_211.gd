@@ -240,6 +240,7 @@ static func run_content(t: TestCase) -> void:
 static func run_stamina(t: TestCase) -> void:
 	t.begin("211 · 两把战锤真的喘不过气：10 秒里耐力不够跳过 ≥ 2 次")
 	var c := _content()
+	preload("res://tests/run/p04_formal.gd").hold_later(c.items)     # 固定种子：后来才进随机池的道具先拿掉
 	var zerk := _forced(c.enemies.enemy(&"berserker"), c.pool, &"twin_hammers")
 	var content: Dictionary = _build(zerk, c, 1, 21)["content"]
 	var spec := EnemyKit.spec_of(content, c.enemies, c.pool, c.items)

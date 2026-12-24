@@ -70,6 +70,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var seen := travel.arrivals.duplicate()
 	var total := travel.clock.total if travel.clock != null else 0
 	var paid := travel.paid_steps
+	var places := travel.new_places
 	var field: ErosionField = travel.erosion
 	var bands := field.eroded_bands if field != null else -1
 	var next_at := field.next_at_action if field != null else 0
@@ -80,7 +81,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var start_total := total
 	var cd := CountdownModule.of(run)
 	var appointment_used := travel.appointment_used
-	var road: Dictionary = travel.graph.layout_meta.get("brutus_refund", {}).duplicate(true)
+	var road: Dictionary = RoleRun.of(run).step_state(run)
 	var arrival_refund := 0
 	var chill := ChillModule.of(run)
 	var cold := {}
@@ -94,14 +95,17 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var dest_node := run.map.get_node(to)
 			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
 			var step_start := total
-			var bill := travel.quote(intent, paid)
+			var bill := travel.quote(intent, paid, places, seen)
 			paid = bill.paid
+			if bill.spared and intents.size() == 1:
+				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了
+			places = bill.new_places
 			total += int(bill.actions)
 			var step_end := total
-			if cd != null and run.character_id == &"brutus":
+			if cd != null:
 				var ticket := cd.road_quote(intent, not seen.has(to), step_start, step_end, road)
-				if not ticket.is_empty() and preload("res://core/run/brutus_refund.gd").commit(road, ticket):
-					arrival_refund += int(ticket.refund)
+				if not ticket.is_empty():
+					arrival_refund += maxi(0, RoleRun.of(run).step_commit(road, ticket))
 			if cd != null and cd.has_countdown() and dest_node != null and intent.kind == MoveIntent.STEP and first_visit and dest_node.content != null and dest_node.content.get("recharted", false) == true and int(bill.actions) > 0 and appointment_used < cd.appointment_rank():
 				arrival_refund += int(cd.spent_delta(step_start, step_end))
 				appointment_used += 1
@@ -159,7 +163,7 @@ static func load_room(run: RunState) -> Array:
 	var cap := run.carry_capacity() if enc != null else 0
 	if enc == null or cap <= 0:
 		return [0, 0]
-	var w := run.carry_weight()
+	var w := run.road_weight()
 	var now := enc.travel_mult_of(enc.level_of(w, cap))
 	for i in enc.levels.size():
 		var lv := enc.levels[i]

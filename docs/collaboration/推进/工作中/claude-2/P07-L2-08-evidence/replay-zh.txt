@@ -1,0 +1,139 @@
+STEP 1/32 start
+     第 1 章 · 本章找到 0/3 次 · 站在 0 号 · 时间 0
+   ok  the sample map, chapter 1, no find yet, at the start
+   ok  the pool reads standard.json and leaves treasure out
+   ok  five slots, none taken; eight cards and the generic fallback; four classes for Picky
+STEP 2/32 first_visits
+     第 1 章 · 本章找到 0/3 次 · 站在 4 号 · 时间 2
+     走到 4 号，花 1 时间。
+   ok  two first visits: nothing looked over
+   ok  1 has a gold ring now (a walk back looks it over)
+STEP 3/32 back_1
+     第 1 章 · 本章找到 1/3 次 · 站在 1 号 · 时间 3
+     走到 1 号，花 1 时间。获得了木棍，已落在地上。
+   ok  back at 1: found 1, it lies on 1's ground, the bag stays empty
+   ok  the note says what was found and that it lies on the ground
+   ok  a pick-up key for each
+STEP 4/32 pick_1
+     第 1 章 · 本章找到 1/3 次 · 站在 1 号 · 时间 3
+     捡起木棍。
+   ok  picked up: in the bag, a put-down key
+STEP 5/32 put_1
+     第 1 章 · 本章找到 1/3 次 · 站在 1 号 · 时间 3
+     放下木棍。
+   ok  put back on the ground where you stand
+STEP 6/32 empty
+     第 1 章 · 本章找到 0/3 次 · 站在 1 号 · 时间 3
+     走到 1 号，花 1 时间。1 号已经没什么可捡的了。
+   ok  empty pool: 1 is looked over and there is nothing; no find used
+   ok  1 counts as looked over
+STEP 7/32 crowded
+     第 1 章 · 本章找到 1/3 次 · 站在 4 号 · 时间 3
+     走到 4 号，花 1 时间。获得了纱布、纱布，已落在地上。还有 1 件等地上腾出地方。
+   ok  crowded: three found at 4, two land, one waits
+STEP 8/32 crowded_pick
+     第 1 章 · 本章找到 1/3 次 · 站在 4 号 · 时间 3
+     捡起纱布。等着的 1 件落在地上了。
+   ok  one picked up: the waiting one lands
+STEP 9/32 trip_a
+     第 1 章 · 本章找到 0/3 次 · 站在 0 号 · 时间 0
+     30 级拿了【翻口袋】。
+   ok  five slots: Look Again, Swap the Lot, Mark the Way, Break It Down, Turn Out Pockets
+   ok  all five slots taken; the pockets switch shows
+STEP 10/32 a_first
+     第 1 章 · 本章找到 0/3 次 · 站在 4 号 · 时间 6
+     走到 4 号，花 1 时间。
+   ok  six first visits, time 6, fights at 2 and 8
+STEP 11/32 a_swap_view
+     第 1 章 · 本章找到 1/3 次 · 站在 5 号 · 时间 7
+     走到 5 号，花 1 时间。
+   ok  back at 5: found, it waits before landing; keep or swap, both shown
+STEP 12/32 a_swap
+     第 1 章 · 本章找到 1/3 次 · 站在 5 号 · 时间 7
+     获得了麻绳卷，已落在地上。
+   ok  swapped: one rope_coil lands on 5
+   ok  the swapped ones are traced as gone
+STEP 13/32 a_pick
+     第 1 章 · 本章找到 1/3 次 · 站在 5 号 · 时间 7
+     捡起麻绳卷。
+   ok  carried: Break It Down lightens it
+STEP 14/32 a_pass_9
+     第 1 章 · 本章找到 1/3 次 · 站在 9 号 · 时间 8
+     走到 9 号，花 1 时间。9 号这次没找到什么。
+   ok  nothing at 9: Look Again offered
+   ok  left it: one miss for Mark the Way
+STEP 15/32 a_again_4
+     第 1 章 · 本章找到 1/3 次 · 站在 4 号 · 时间 10
+     走到 4 号，花 1 时间。4 号这次没找到什么。
+   ok  5 is looked over already; nothing at 4 first
+     第 1 章 · 本章找到 2/3 次 · 站在 4 号 · 时间 11
+   ok  looked again: 1 more time, found; it waits for keep or swap
+STEP 16/32 a_again_miss_2
+     第 1 章 · 本章找到 2/3 次 · 站在 2 号 · 时间 14
+     再找一遍也没找到。【记路】记下一份。
+   ok  nothing at 2, nothing on the second look; Mark the Way stores one
+STEP 17/32 a_redeem_1
+     第 1 章 · 本章找到 3/3 次 · 站在 1 号 · 时间 15
+     获得了木棍、陶碗一摞，已落在地上。
+   ok  back at 1: the third find, with Mark the Way's white material
+STEP 18/32 a_full
+     第 1 章 · 本章找到 3/3 次 · 站在 1 号 · 时间 15
+     不行：本章已找到三次
+   ok  three finds: the pockets cannot be turned out
+   ok  every node reached says why a walk back does not look
+STEP 19/32 a_ledger
+   ok  the account and the trace are on the right
+STEP 20/32 a_chapter_2
+     第 2 章 · 本章找到 0/3 次 · 站在 0 号 · 时间 0
+     第 2 章：另一张图。
+   ok  chapter 2: another map; what lay on the ground stays behind (3)
+STEP 21/32 a_pocket_2
+     第 2 章 · 本章找到 1/3 次 · 站在 2 号 · 时间 5
+     走到 2 号，花 1 时间。【翻口袋】：多花 1 时间。
+   ok  pockets turned out before 2: 1 more time, found
+STEP 22/32 trip_b
+     第 1 章 · 本章找到 0/3 次 · 站在 0 号 · 时间 0
+     30 级拿了通用。
+   ok  Picky (ingredients), Old Ground, Split One and two generic
+   ok  reduced motion on
+STEP 23/32 b_first
+     第 1 章 · 本章找到 0/3 次 · 站在 0 号 · 时间 5
+     走到 0 号，花 1 时间。
+   ok  first visits; the fight at 2 has no shield yet
+STEP 24/32 b_walk
+     第 1 章 · 本章找到 1/3 次 · 站在 4 号 · 时间 6
+     走到 4 号，花 1 时间。【旧地】：之后的战斗开场盾 2。获得了大头菜、禽翅，已落在地上。
+   ok  a walk to 5 stops at 4 where something landed; 5 still ahead
+   ok  reduced motion: placed, not dropped
+   ok  Old Ground: one return, +2
+STEP 25/32 b_walk_on
+     第 1 章 · 本章找到 2/3 次 · 站在 5 号 · 时间 7
+     走到 5 号，花 1 时间。【旧地】：之后的战斗开场盾 4。
+   ok  on to 5: found, a green may be split
+STEP 26/32 b_split
+     第 1 章 · 本章找到 2/3 次 · 站在 5 号 · 时间 7
+     获得了野莓、大块兽肉、野葱，已落在地上。
+   ok  split: the green for two whites of its class, sold together for no more
+STEP 27/32 b_encounter
+     第 1 章 · 本章找到 2/3 次 · 站在 2 号 · 时间 8
+     走到 2 号，花 1 时间。【旧地】：之后的战斗开场盾 6。
+   ok  an encounter at 2 first: nothing on the ground yet, nothing said about a find
+STEP 28/32 b_encounter_end
+     第 1 章 · 本章找到 3/3 次 · 站在 2 号 · 时间 8
+     遭遇结束。获得了铜矿石、陶罐，已落在地上。
+   ok  over: the same items land on 2
+STEP 29/32 b_fight_8
+     第 1 章 · 本章找到 3/3 次 · 站在 8 号 · 时间 11
+     连走 1 → 4 → 8，花 3 时间。【旧地】：之后的战斗开场盾 8。这里要打一场，开场盾 8。
+   ok  a walk to 8: the fight there has Old Ground's shield 8
+STEP 30/32 b_ledger
+   ok  the account and the trace are on the right
+STEP 31/32 restart
+     第 1 章 · 本章找到 0/3 次 · 站在 0 号 · 时间 0
+   ok  back to no cards, chapter 1
+STEP 32/32 close_window
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 32 steps · 0 mismatches

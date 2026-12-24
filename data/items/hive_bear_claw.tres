@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_8gdus"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_6anhn"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_wwd5j"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_yh6sc"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_wmm3v"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_jpsdp"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_xnulv"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="8_f4ms4"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="9_lrfec"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="10_lucpi"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="11_prllx"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="12_5qgna"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="13_fal3j"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="14_r5udk"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="15_u4bna"]
+
+[sub_resource type="Resource" id="Resource_5x21n"]
+script = ExtResource("7_xnulv")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_k8cgh"]
+script = ExtResource("9_lrfec")
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_d02ye"]
+script = ExtResource("11_prllx")
+amount = 7.0
+
+[sub_resource type="Resource" id="Resource_uqgi3"]
+script = ExtResource("13_fal3j")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_qo2g1"]
+script = ExtResource("14_r5udk")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_hcdtu"]
+script = ExtResource("8_f4ms4")
+trigger = SubResource("Resource_qo2g1")
+cadence = SubResource("Resource_k8cgh")
+costs = Array[ExtResource("10_lucpi")]([SubResource("Resource_d02ye")])
+effects = Array[ExtResource("12_5qgna")]([SubResource("Resource_uqgi3")])
+
+[sub_resource type="Resource" id="Resource_e16xa"]
+script = ExtResource("15_u4bna")
+base_stats = {
+"damage": 30
+}
+rules = Array[ExtResource("8_f4ms4")]([SubResource("Resource_hcdtu")])
+
+[resource]
+script = ExtResource("6_jpsdp")
+id = &"hive_bear_claw"
+display_name = "蜂熊掌"
+display_names = {
+"en": "Hive Bear Claw"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_5x21n")
+rarity = 3
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
+material = "bone"
+wild = SubResource("Resource_e16xa")

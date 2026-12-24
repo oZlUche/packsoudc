@@ -17,6 +17,12 @@ signal reported(got: Dictionary)
 signal gift_requested(faction_id: StringName)
 ## 作者 2026-11-27：点【交货】—— 营地页弹交货窗，玩家自己挑交哪几件（[method report] 带 uids）
 signal hand_in_requested(id: StringName)
+## GUILD-01：营地里挑一样（比对伤痕、选猎物）—— 营地页弹窗
+signal choice_requested(id: StringName)
+## ENVOY-01：营地里核对两份材料 —— 营地页弹窗
+signal case_requested(id: StringName)
+## ENVOY-02：点了借展厅
+signal exhibit_requested()
 ## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
 signal sub_changed(key: String)
 
@@ -154,7 +160,21 @@ static func _pic(name_: String, sz: Vector2) -> TextureRect:
 static func emblem(faction_id: StringName, side: float) -> TextureRect:
 	var r := _pic("emblem_" + String(faction_id), Vector2(side, side))
 	r.name = "Emblem"
+	r.visible = r.texture != null     # 纹章还没画（北境猎盟）：不占位置
 	return r
+
+
+## 纸条上的纹章；JOINT-01：联合的两方并排，一样大
+static func _emblems(row: Container, d: CommissionDef, side: float) -> void:
+	row.add_child(emblem(d.faction, side))
+	if d.partner != &"":
+		var other := emblem(d.partner, side)
+		other.name = "Emblem2"
+		row.add_child(other)
+
+
+static func rep_text(d: CommissionDef) -> String:
+	return UiText.t("commission.reward_rep" if d.partner == &"" else "commission.reward_both") % Commissions.reputation_of(d)
 
 
 ## 钉在纸条上沿正中：钉子盖住纸边（纸条名字照旧，测试按它找）
@@ -278,7 +298,8 @@ func _facilities() -> PanelContainer:
 		facs.sort()
 		for fac in facs:
 			rows.append([f, StringName(String(fac))])
-	if rows.is_empty():
+	var bait := GuildPerks.has(flow.meta, GuildPerks.HOUSE)
+	if rows.is_empty() and not bait:
 		return null
 	var p := _paper()
 	p.name = "Facilities"
@@ -304,7 +325,28 @@ func _facilities() -> PanelContainer:
 			var b := ScrollKey.make(UiText.t("commission.go_story"), func(): show_story(fid))
 			b.name = "Story_" + String(key)
 			row.add_child(b)
+	if bait:     # GUILD-02：猎饵屋没有自己的页，在这一行里买
+		var row := UiTheme.hbox(8)
+		row.name = "BaitHouse"
+		col.add_child(row)
+		row.add_child(emblem(GuildPerks.FACTION, 28))
+		var name_ := UiTheme.make_label(UiText.t("bait.house"), 16, INK)
+		name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_)
+		var why := GuildPerks.buy_why(flow.meta, flow.items)
+		var b := ScrollKey.make(UiText.t("bait.buy") % GuildPerks.PRICE, func(): buy_bait())
+		b.name = "BuyBait"
+		b.disabled = why != ""
+		b.tooltip_text = why
+		row.add_child(b)
 	return p
+
+
+## 买一份猎饵；返回没买成的原因
+func buy_bait() -> String:
+	var why := flow.buy_bait()
+	_do(why == "")
+	return why
 
 
 ## 剧情卡露不露：接着的、办成过的、现在就能接的（要先选配方的那种）才露；还够不着的不露
@@ -422,7 +464,7 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	var col := UiTheme.vbox(4)
 	p.add_child(col)
 	var top := UiTheme.hbox(8)
-	top.add_child(emblem(d.faction, 32))
+	_emblems(top, d, 32)
 	var title := UiTheme.make_label(Names.of(d), 18, INK)
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	top.add_child(title)
@@ -443,13 +485,18 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	col.add_child(row)
 	if d.funds > 0:
 		row.add_child(CoinLabel.make(d.funds, 16, INK))
-	row.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Commissions.reputation_of(d), 16, INK))
+	row.add_child(UiTheme.make_label(rep_text(d), 16, INK))
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(fill)
 	_add_action(row, d)
-	if not Commissions.is_ready(book, d.id):
+	if JointNotes.can_swap(book, d.id):     # JOINT-01：换了还能再放弃，两个键不并排摆
+		var sb := ScrollKey.make(UiText.t("commission.swap"), func(): _do(flow.swap_commission(d.id)))
+		sb.name = "Swap_" + String(d.id)
+		sb.tooltip_text = UiText.t("commission.swap_tip")
+		row.add_child(sb)
+	elif not Commissions.is_ready(book, d.id):
 		var ab := ScrollKey.make(UiText.t("commission.abandon"), func(): _do(flow.abandon_commission(d.id)))
 		ab.name = "Abandon_" + String(d.id)
 		row.add_child(ab)
@@ -520,6 +567,7 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	row.add_child(_gap(Vector2(8, 0)))
 	var em := emblem(f.id, 72)
 	em.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	em.visible = true     # 各方的名字、刻度要对齐：没有纹章也留着这一格
 	row.add_child(em)
 	var left := UiTheme.vbox(4)
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -539,6 +587,11 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	var scale_ := RepScale.make(flow.meta.commissions, f, flow.faith_defs)
 	scale_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(scale_)
+	if f.id == ExhibitHall.FACTION and ExhibitHall.open(flow.meta):
+		var hall := UiTheme.make_stone_button(UiText.t("exhibit.key"), func(): exhibit_requested.emit(), false, GIFT_KEY, 18)
+		hall.name = "ExhibitKey"
+		hall.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(hall)
 	var gk := gift_key(f)
 	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐
@@ -585,16 +638,17 @@ func _row(col: VBoxContainer, label_key: String, text: String, w: float = CARD_W
 static func where_text(d: CommissionDef) -> String:
 	var parts: PackedStringArray = []
 	for s in d.stages:
-		var t := UiText.t("commission.where_" + String(s.where))
+		var t := UiText.t("commission.where_" + (String(s.where) if d.report.is_empty() else "report"))     # 有回营报告的，路上记完还得回营答
 		if not parts.has(t):
 			parts.append(t)
 	return ("；" if UiText.lang == "zh" else ". ").join(parts)
 
 
-static func task_text(d: CommissionDef) -> String:
+## [param pick] = 前面挑定的那一样（GUILD-01：猎物）
+static func task_text(d: CommissionDef, pick: String = "") -> String:
 	var parts: PackedStringArray = []
-	for s in d.stages:
-		parts.append(Names.pick(s.texts, s.text))
+	for i in d.stages.size():
+		parts.append(Commissions.stage_text(d, i, pick))
 	return ("；" if UiText.lang == "zh" else ". ").join(parts)
 
 
@@ -607,12 +661,14 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	var col := UiTheme.vbox(6)
 	p.add_child(col)
 	var top := UiTheme.hbox(8)
-	top.add_child(emblem(d.faction, 40))
-	var title := UiTheme.make_wrapped(Names.of(d), 20, INK, w - 2.0 * PAD_X - 48.0)
+	_emblems(top, d, 40)
+	var title := UiTheme.make_wrapped(Names.of(d), 20, INK, w - 2.0 * PAD_X - (48.0 if d.partner == &"" else 96.0))
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	top.add_child(title)
 	col.add_child(top)
-	var quote := Names.pick(d.quotes, d.quote)
+	var quote := d.reply(String(book.entry(d.id).get("pick", ""))) if book.state_of(d.id) == CommissionBook.READY else ""     # GUILD-01：办成了的写回话
+	if quote == "":
+		quote = Names.pick(d.quotes, d.quote)
 	if quote != "":
 		col.add_child(UiTheme.make_wrapped("「%s」" % quote, 16, INK_DIM, w - 2.0 * PAD_X))
 	var note := NoticeBoard.is_note(d.id)     # 报告 350 C：栏上的纸条只写做什么、金币和声望
@@ -620,14 +676,14 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		col.add_child(UiTheme.make_wrapped(task_text(d), 16, INK, w - 2.0 * PAD_X))
 	else:
 		_row(col, "commission.client", Names.pick(d.clients, d.client), w)
-		_row(col, "commission.task", task_text(d), w)
+		_row(col, "commission.task", task_text(d, String(book.entry(d.id).get("pick", ""))), w)
 		_row(col, "commission.where", where_text(d), w)
 	var reward := UiTheme.hbox(10)
 	if not note:
 		reward.add_child(UiTheme.make_label(UiText.t("commission.reward") + "：", 16, INK))
 	if d.funds > 0:
 		reward.add_child(CoinLabel.make(d.funds, 16, INK))
-	reward.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Commissions.reputation_of(d), 16, INK))
+	reward.add_child(UiTheme.make_label(rep_text(d), 16, INK))
 	col.add_child(reward)
 	var st := book.state_of(d.id)
 	if st == CommissionBook.TAKEN and Commissions.needs_pick(d):     # 作者 2026-11-21 选 A：接下以后写明照哪张配方、现在还差什么
@@ -650,7 +706,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		CommissionBook.TAKEN:
 			var s := Commissions.current_stage(book, d.id)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
+			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or d.stages[s].goal == &"compare" or not Commissions.choice_of(book, d).is_empty() or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
 				keys.add_child(UiTheme.make_label("%s　%s" % [UiText.t("commission.state_taken"), UiText.t("commission.progress") % [int(book.entry(d.id).get("progress", 0)), need]], 16, INK))
 			_add_action(keys, d)
 			if not Commissions.is_story(d):     # 342 B2：剧情常驻，不暂缓、不放弃；纸条全带进局，不暂缓
@@ -682,7 +738,8 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 					if left <= 1:
 						lrow.modulate = RED
 					keys.add_child(lrow)
-	return _pinned(p, "pin_" + String(d.faction))
+	var pin := "pin_" + String(d.faction) if d.partner == &"" else "pin_gold"
+	return _pinned(p, pin if UiTheme.art(ART + pin) != null else "pin_empty")
 
 
 ## 作者 2026-12-03：卡的三种状态 —— 能【完成】的、接着在办的、栏上没接的；纸色分开，排序也按这个
@@ -727,6 +784,12 @@ func _finish_now(d: CommissionDef) -> bool:
 ## 打造、种地这类在营地别处做的：【前往】那一页。在局里做的没有键，办成了才出【完成】
 func _add_action(row: Container, d: CommissionDef) -> void:
 	var book := flow.meta.commissions
+	var choice := Commissions.choice_of(book, d)
+	if not choice.is_empty():     # GUILD-01：有标准答案的叫【比对】，随你挑的叫【挑选】
+		var cb := ScrollKey.make(UiText.t("commission.compare" if Commissions.is_judged(choice) else "commission.choose"), func(): choice_requested.emit(d.id))
+		cb.name = "Choose_" + String(d.id)
+		row.add_child(cb)
+		return
 	if _finish_now(d):
 		var fb := ScrollKey.make(UiText.t("commission.finish"), func(): finish(d.id))
 		fb.name = "Finish_" + String(d.id)
@@ -740,6 +803,10 @@ func _add_action(row: Container, d: CommissionDef) -> void:
 		var rb := ScrollKey.make(UiText.t("commission.hand_over"), func(): hand_in_requested.emit(d.id))
 		rb.name = "Report_" + String(d.id)
 		row.add_child(rb)
+	elif goal == &"compare":     # ENVOY-01
+		var sb := ScrollKey.make(UiText.t("commission.compare"), func(): case_requested.emit(d.id))
+		sb.name = "Compare_" + String(d.id)
+		row.add_child(sb)
 	elif GO_TO.has(goal):
 		var dest: StringName = GO_TO[goal]
 		var gb := ScrollKey.make(UiText.t("commission.go"), func(): facility_requested.emit(dest))
@@ -849,6 +916,26 @@ func report(id: StringName, uids: Array = []) -> Dictionary:
 	return got
 
 
+## GUILD-01：营地里挑了 [param pick]。返回 [method GameFlow.choose_commission] 的结果
+func choose(id: StringName, pick: String) -> Dictionary:
+	var got := flow.choose_commission(id, pick)
+	if bool(got.get("ok", false)):
+		changed.emit()
+		reported.emit(got)
+	rebuild()
+	return got
+
+
+## ENVOY-01：营地里核对，点第 [param line] 处。返回 [method GameFlow.compare_commission] 的结果（点错不刷新）
+func compare(id: StringName, line: int) -> Dictionary:
+	var got := flow.compare_commission(id, line)
+	if bool(got.get("ok", false)):
+		changed.emit()
+		reported.emit(got)
+		rebuild()
+	return got
+
+
 ## 测试 / 键用：选一张配方
 func set_pick(id: StringName, recipe: StringName) -> void:
 	_picks[id] = String(recipe)
@@ -866,7 +953,7 @@ func _receipts() -> PanelContainer:
 	var rows: Array = []
 	for r in flow.meta.commissions.receipts:
 		var d := Commissions.def(StringName(String(r.get("id", ""))))
-		if d != null and d.faction == _faction:
+		if d != null and (d.faction == _faction or d.partner == _faction):
 			rows.append(receipt_text(r))
 		if rows.size() >= RECEIPTS_SHOWN:
 			break
@@ -886,4 +973,6 @@ func _receipts() -> PanelContainer:
 
 static func receipt_text(r: Dictionary) -> String:
 	var d := Commissions.def(StringName(String(r.get("id", ""))))
-	return UiText.t("commission.rcpt_" + String(r.get("kind", "done"))) % (Names.of(d) if d != null else String(r.get("name", "")))
+	var line := UiText.t("commission.rcpt_" + String(r.get("kind", "done"))) % (Names.of(d) if d != null else String(r.get("name", "")))
+	var reply := d.reply(String(r.get("pick", ""))) if d != null and String(r.get("kind", "done")) == "done" else ""     # GUILD-01：回话留在回执里
+	return line if reply == "" else "%s　「%s」" % [line, reply]

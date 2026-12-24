@@ -11,6 +11,12 @@ var colossus_load: int = -1
 ## MAP05-D：白角鹿王顶角的编号（[ElkAntler]；-1 = 没有）；霜冠的冷风（[FrostCrown]）
 var elk_antler: int = -1
 var frost_crown := false
+## MAP06-D：合抱老树会不会伸枝条（[BranchSnare]），战前敌情写会缠哪把（只给人看）；挨缠的一方缠哪把（uid；0 = 没得缠）
+var snares := false
+var snare_aim := ""
+var snare_target: int = 0
+## MAP06-D：驮蜂巢的熊，一群蜂一下多少（定点；0 = 没有蜂，[HiveSwarm]）
+var hive_sting: int = 0
 var magus_short := false
 
 ## MAP03-C 落雷（[ThunderFall]）：这一方落雷一下多少（定点；0 = 不会）
@@ -88,27 +94,19 @@ var baseline: StatSet = null
 var items: Array[CompiledItem] = []
 var star_discount := {}
 var stream_heal := 0
-var brutus_mend := 0
-var brutus_weight: Dictionary = {}
-var toss: Dictionary = {}
+## 独立伤害增幅器（报告 478）：角色牌、道具给的独立加成都放这里，[DamageAmp] 在伤害管线里一次读完
+var amps: Array[DamageAmp] = []
+## 角色专属的战斗部分（报告 478）；没有 = null
+var role: RoleBattle = null
 var launcher: Dictionary = {}
 ## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
 var exhibit: Dictionary = {}
-var brutus_recover := false
-var brutus_harden := false
-var brutus_burn := false
-var brutus_ember := 0
-var brutus_grit := 0
-var brutus_grit_open := 0
-var brutus_last := false
-var brutus_fury := 0
-var streak_pct := {}  # 武器 uid → 赌徒连胜给的直接伤害百分点
-var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
-var unload_fp := 0
-var ration_pct := 0
+## GARDENER-03：园丁这一场的嫁接、荆棘、疏枝（[code]core/battle/garden_battle.gd[/code]）
+var garden: Dictionary = {}
+## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
+var first_cost_pct := 0
 var glimmer_pct := 0
 var hold_rank := 0
-var steady_uids := {}
 var marcus_team := {}
 ## MARCUS-02【守纪】：贴着军功牌的盾 uid → true（拿了守纪才有；协防读它把副盾改成 80%、加 120% 保底）
 var marcus_discipline := {}
@@ -131,6 +129,8 @@ var pet_early: Dictionary = {}
 var tamer_lead: Dictionary = {}
 ## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
 var breakers: Dictionary = {}
+## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid
+var shuttle: Dictionary = {}
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []

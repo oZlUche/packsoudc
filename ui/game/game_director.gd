@@ -176,6 +176,11 @@ func _ready() -> void:
 
 ## 476：试玩制作器手上的那张图。规则、敌人、事件借 [param chapter_id] 那一章，教程当作已通，带一套标准行装
 func _begin_trial(chapter_id: String) -> void:
+	if not MapPlaytest.spec.is_empty():
+		var why := NodeTrial.enter(flow, MapPlaytest.spec)     # 477：试用台挑的一个环节
+		if why != "":
+			push_error("试用开不了：%s" % why)
+		return
 	var chapter := ContentPaths.load_asset("chapters", chapter_id) as ChapterDef
 	if chapter == null:
 		return
@@ -370,7 +375,15 @@ func _on_run_changed(state: RunState) -> void:
 		var packs := PackBagModule.of(state)
 		if line == "" and packs != null:
 			line = packs.tip_line(inst)
-		return line if line != "" else (kits.tip_line(inst) if kits != null else "")
+		if GardenerSeeds.is_seed(inst):     # GARDENER-02
+			line = GardenerSeeds.tip_line(state, inst)
+		if FungusBag.is_fungus(inst):     # GARDENER-04
+			line = GardenerFungus.tip(state, inst)
+		if line == "" and kits != null:
+			line = kits.tip_line(inst)
+		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
+		var more := spec.tip(inst) if spec != null else ""
+		return "\n".join([line, more]).strip_edges() if more != "" else line
 	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
 	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
 
@@ -561,7 +574,7 @@ func close_codex() -> void:
 
 
 ## 472：本局回放簿（同百科：一层盖在最上面，叉 / Esc 关）；[param path] = 选中哪一场（空 = 最近一场）
-func open_replays(path: String = "") -> void:
+func open_replays(path: String = "", dir: String = "") -> void:
 	close_replays()
 	_replays = ReplayBookScreen.new()
 	_replays.screen = -1
@@ -570,7 +583,7 @@ func open_replays(path: String = "") -> void:
 	_replays.back = close_replays
 	_replays.z_index = CODEX_Z - 1     # 词条小窗里点开的百科压在它上面
 	add_child(_replays)
-	_replays.open({"path": path})
+	_replays.open({"path": path, "dir": dir})
 
 
 func close_replays() -> void:
