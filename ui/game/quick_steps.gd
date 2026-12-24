@@ -12,7 +12,7 @@ const AGAIN := &"search_again"
 ## 这一屏不用弹：说一句、替玩家按【离开】。返回替他按了没有
 static func pass_brief(flow: GameFlow, payload: Dictionary) -> bool:
 	var def := payload.get("def", null) as EventDef
-	if def == null or flow.run == null or flow.meta == null or flow.run.events.pending_event() != def or not BRIEF.has(def.id):
+	if def == null or flow.run == null or flow.run.events == null or flow.meta == null or flow.run.events.pending_event() != def or not BRIEF.has(def.id):
 		return false
 	var flag := StringName("brief_" + String(def.id))
 	if flow.meta.flag(flag) == 0:
