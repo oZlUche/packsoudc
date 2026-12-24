@@ -274,6 +274,9 @@ const _ALLOWED_FILES := {
 	# COMM-01：矿井两份委托点名要根银矿（交货，不是来源）
 	"res://data/authoring/commissions/legion_mine_haul.json": ["rootsilver_ore"],
 	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
+	# NOTE-04：两份委托点名要自己酿的酒、夜里的蛾粉（带回来，不是来源）
+	"res://data/authoring/commissions/greylamp_brew_road.json": ["aged_berry_wine", "aged_frost_cider", "aged_herb_bitters", "aged_honey_mead", "aged_mushroom_brew", "aged_smoked_stout", "berry_wine", "frost_cider", "herb_bitters", "honey_mead", "mushroom_brew", "smoked_stout"],
+	"res://data/authoring/commissions/growers_night_moths.json": ["moth_dust"],
 	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
 	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror", "blank_tag"],
 	# COMM-03 船骸委托点名要船钉（交货）；MAP07-B/E：缆鼠掉油缆、压舱工掉船钉（设计点名）

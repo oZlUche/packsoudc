@@ -1,0 +1,36 @@
+{
+  "id": "hunters_named_elites",
+  "display_name": "叫得出名字的",
+  "display_names": {
+    "en": "The Ones with Names"
+  },
+  "faction": "hunters",
+  "order": 6,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "hunters_missing_toe"
+  ],
+  "stages": [
+    {
+      "goal": "defeat_enemies",
+      "count": 3,
+      "params": {
+        "per": "origin"
+      },
+      "text": "打赢三种不同来头的精英",
+      "texts": {
+        "en": "Defeat elites with three different epithets"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "能让人给它起个名，总有缘故。去会会。",
+  "quotes": {
+    "en": "Nobody names a thing without a reason. Go and meet a few."
+  },
+  "client": "猎盟领队",
+  "clients": {
+    "en": "League huntmaster"
+  }
+}
