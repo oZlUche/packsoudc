@@ -40,6 +40,7 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 		for id in LATER_EVENTS:
 			(by_type[type] as Dictionary).erase(id)
 	copy.chapter_events = by_type
+	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
 	return copy
 
 

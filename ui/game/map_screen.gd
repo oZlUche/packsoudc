@@ -371,6 +371,7 @@ func _sync_station() -> void:
 			var cloud_tag := CloudStationBox.label(_run, int(_run.cloud.node))
 			if cloud_tag != "":
 				tags[int(_run.cloud.node)] = cloud_tag
+		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -2579,6 +2580,8 @@ func node_tip_text(id: int) -> String:
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
 	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
+	if library == "":
+		library = SpotScreen.label(_run, id, true)     # SEARCH-01
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报

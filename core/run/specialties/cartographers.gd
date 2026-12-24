@@ -20,7 +20,7 @@ func pick_label(p: StringName) -> String:
 
 ## 普通搜索点：不是资源点、没写死次数
 static func is_plain_search(node: MapNode) -> bool:
-	return node != null and NodeEvents.effective_type(node) == &"search" and not ResourceNodes.is_resource(node) and not node.content.has("search_max")
+	return node != null and NodeEvents.effective_type(node) == &"search" and not ResourceNodes.is_resource(node) and not node.content.has("search_max") and not PuzzleSpot.on(node)
 
 
 static func deductible(graph: MapGraph, rules: NodeRules) -> bool:

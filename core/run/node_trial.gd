@@ -24,6 +24,7 @@ const DEFAULTS := {
 	"vitality": -1,      # 体力；-1 = 满
 	"strength": -1,      # 敌人强度；-1 = 按章节算
 	"finds": "",         # 搜索点每次搜出什么：一次一段用 / 隔开，一次几件用 , 隔开；空 = 随机
+	"spot": "",          # 搜索点换成哪一种：shelf / dry_well / den；空 = 普通搜索
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
 	"hunters": false,    # 猎手会不会来
@@ -93,6 +94,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 			return "没有敌人 %s" % id
 		if kind not in ["event", "battle", "elite"]:
 			return "%s 不用写 id" % kind
+	if String(s["spot"]) != "" and (kind != "search" or String(s["spot"]) not in PuzzleSpot.KINDS):
+		return "搜索点没有 %s 这一种" % s["spot"]
 	if f.chapter_of(StringName(String(s["chapter"]))) == null:
 		return "没有章节 %s" % s["chapter"]
 	if String(s["character"]) != "" and f.character_of(StringName(String(s["character"]))) == null:
@@ -153,6 +156,8 @@ static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 		at["event" if String(s["kind"]) == "event" else "enemy"] = String(s["id"])
 	if int(s["strength"]) >= 0:
 		at["strength"] = int(s["strength"])
+	if String(s["spot"]) != "":
+		PuzzleSpot.put(g.get_node(TARGET), String(s["spot"]))
 	if String(s["finds"]) != "":
 		var finds := []
 		for one in String(s["finds"]).split("/"):
@@ -308,12 +313,39 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			return {"screen": "商店", "goods": goods}
 		GameFlow.Screen.CHEST:
 			return {"screen": "宝箱", "opened": f.open_chest(f.last_payload.get("node"))}
+		GameFlow.Screen.SPOT:
+			return _play_spot(f)
 		GameFlow.Screen.RANSOM:
 			f.refuse_ransom()
 			return {"screen": "求饶", "accepted": false}
 	var name_: String = GameFlow.Screen.keys()[f.screen]
 	f.resume()
 	return {"screen": name_}
+
+
+## 架子、兽窝：有什么拿什么。枯井：能放进桶的都放，放到第二层提上来
+static func _play_spot(f: GameFlow) -> Dictionary:
+	var node: MapNode = f.last_payload.get("node")
+	var row := {"screen": "特殊搜索点", "kind": String(PuzzleSpot.state(node).get("kind", "")), "state": PuzzleSpot.state(node).duplicate(true)}
+	if not PuzzleSpot.waiting(node):
+		f.resume()
+		return row
+	if PuzzleSpot.kind_of(node) == PuzzleSpot.WELL:
+		if PuzzleSpot.layer(node) > 0:
+			var found := PuzzleSpot.box(node, "found", f.items)
+			var bucket := PuzzleSpot.box(node, "bucket", f.items)
+			InventoryService.transfer_all(found, bucket)
+			PuzzleSpot.keep_boxes(node, found, bucket)
+		if PuzzleSpot.layer(node) >= 2:
+			f.well_raise()
+		else:
+			f.spot_act(PuzzleSpot.LOWER)
+		return row
+	for i in (PuzzleSpot.state(node)["items"] as Array).size():
+		if f.spot_act(PuzzleSpot.TAKE, i):
+			return row
+	row["stuck"] = true
+	return row
 
 
 ## 正等着选的事件有哪些选项：`[{label, locked}]`，locked 空串 = 能选

@@ -116,6 +116,9 @@ const SHARED := &"shared"
 ## 388（架构设计初值）：进入对局时先选一张质变牌；教程章节关掉（升级选牌的讲解挂在第一次升级上，开局先弹会抢在前面）
 @export var opening_qual_pick: bool = true
 
+## SEARCH-01：普通搜索点里换成架子、枯井、兽窝的份额（[PuzzleSpot]）；0 = 不换
+@export var spot_share: float = 0.0
+
 @export_group("一局的模块（101）")
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。
 ## 难度开的机制是另一层（[member DifficultyDef.mechanics]），两层叠加。加一种玩法 = 一个子类 + 注册表一行 + 这里一条
