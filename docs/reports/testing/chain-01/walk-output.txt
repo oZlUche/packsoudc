@@ -1,0 +1,20 @@
+图：1-rope
+标在 { "node": 4, "event": "event_donkey_found", "label": "蹄印", "labels": { "en": "Hoofprints" } }
+图：2-followed
+图：3-map
+图：4-found
+标在 { "node": 6, "event": "event_donkey_home", "label": "货袋上的地址", "labels": { "en": "The address on the bags" } }
+图：5-map
+图：6-home
+金币 +45
+图：7-paid
+图：1-rope
+标在 { "node": 4, "event": "event_donkey_found", "label": "蹄印", "labels": { "en": "Hoofprints" } }
+图：2-followed
+图：3-map
+图：4-found
+标在 { "node": 6, "event": "event_donkey_home", "label": "货袋上的地址", "labels": { "en": "The address on the bags" } }
+图：5-map
+图：6-home
+金币 +45
+图：7-paid

@@ -1,0 +1,170 @@
+{
+	"edges": [
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 1,
+			"kind": "",
+			"layout": {},
+			"to": 2
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 2,
+			"kind": "",
+			"layout": {},
+			"to": 3
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 3,
+			"kind": "",
+			"layout": {},
+			"to": 4
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 4,
+			"kind": "",
+			"layout": {},
+			"to": 5
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 5,
+			"kind": "",
+			"layout": {},
+			"to": 6
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 6,
+			"kind": "",
+			"layout": {},
+			"to": 7
+		}
+	],
+	"entry_ids": [
+		1
+	],
+	"goal_ids": [
+		7
+	],
+	"layout_kind": "line",
+	"layout_meta": {},
+	"nodes": [
+		{
+			"content": {},
+			"content_seed": 1301643246,
+			"danger": 0,
+			"erosion_band": 0,
+			"id": 1,
+			"layout": {
+				"col": 0,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 0,
+			"type": "spawn",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1301643247,
+			"danger": 0,
+			"erosion_band": 1,
+			"id": 2,
+			"layout": {
+				"col": 1,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 1,
+			"type": "event",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1301643248,
+			"danger": 0,
+			"erosion_band": 2,
+			"id": 3,
+			"layout": {
+				"col": 2,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 2,
+			"type": "search",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1301643249,
+			"danger": 0,
+			"erosion_band": 3,
+			"id": 4,
+			"layout": {
+				"col": 3,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 3,
+			"type": "event",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1301643250,
+			"danger": 0,
+			"erosion_band": 4,
+			"id": 5,
+			"layout": {
+				"col": 4,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 4,
+			"type": "event",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1301643251,
+			"danger": 0,
+			"erosion_band": 5,
+			"id": 6,
+			"layout": {
+				"col": 5,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 5,
+			"type": "event",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1301643252,
+			"danger": 0,
+			"erosion_band": 6,
+			"id": 7,
+			"layout": {
+				"col": 6,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 6,
+			"type": "extract",
+			"zone": 0
+		}
+	],
+	"routes": [],
+	"version": 1,
+	"zones": []
+}

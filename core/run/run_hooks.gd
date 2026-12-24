@@ -62,6 +62,8 @@ const NAMES := {
 	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
 	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
+	&"chain_can": "RunState：附近有没有走得到的点能标后一段事件（CHAIN-01）",
+	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -202,6 +204,15 @@ func cold_level() -> int:
 ## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
 func root_cells() -> int:
 	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
+
+
+## CHAIN-01：没人接 = 标不了
+func chain_can(event: StringName, within: int) -> bool:
+	return has(&"chain_can") and bool(_at(&"chain_can").call(event, within))
+
+
+func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:
+	return has(&"chain_mark") and bool(_at(&"chain_mark").call(event, within, label, labels))
 
 
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0

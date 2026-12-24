@@ -308,6 +308,8 @@ var theft_settlement: Dictionary = {}
 var andreus_ten: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
 var exhibit: Dictionary = {}
+## CHAIN-01：地图上标着的后一段事件（[EventChain]）；没有是空的
+var event_chain: Dictionary = {}
 ## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
 var gardener: Dictionary = {}
 ## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
@@ -2308,6 +2310,8 @@ func _wire_events() -> void:
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
 	hooks.register(&"bracket", func() -> int: return hunters.bracket() if hunters != null else -1)
 	hooks.register(&"relocate", relocate)
+	hooks.register(&"chain_can", func(e: StringName, within: int) -> bool: return EventChain.can_mark(self, e, within))     # CHAIN-01
+	hooks.register(&"chain_mark", func(e: StringName, within: int, label: String, labels: Dictionary) -> bool: return EventChain.mark(self, e, within, label, labels))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2344,6 +2348,9 @@ func _wire_events() -> void:
 	events.battle_pending.connect(func(n: MapNode, _t: StringName, _c: Dictionary): P07EncounterActions.on_pending(self, n))     # P07-L1-16
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07EncounterActions.on_battle(self, n))
 	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
+	leaving.connect(func(_id: int): EventChain.sync(self))     # CHAIN-01
+	stepped.connect(func(_id: int, _why: StringName): EventChain.sync(self))
+	arrived.connect(func(id: int, first: bool): EventChain.on_arrived(self, id, first))
 	stepped.connect(func(id: int, why: StringName): P07AndreusTen.on_stepped(self, id, why))     # P07-L1-18：暗记看首次走到的点
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
 	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return _won_corpse(n, corpse))     # P07-L1-17
@@ -2779,6 +2786,8 @@ func to_dict() -> Dictionary:
 		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
+	if not event_chain.is_empty():
+		out["event_chain"] = event_chain.duplicate(true)     # CHAIN-01
 	if not gardener.is_empty():
 		out["gardener"] = gardener.duplicate(true)
 	if not escape.is_empty():
@@ -3316,6 +3325,7 @@ static func from_dict(
 	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
+	s.event_chain = EventChain.from_save(d.get("event_chain", null))     # CHAIN-01
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.gardener = GardenerCards.read(d.get("gardener", {}))
 	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01

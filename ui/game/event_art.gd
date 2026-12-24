@@ -35,6 +35,7 @@ const KEYS := {
 	&"event_wood_ring_gift": &"wood_ring", &"event_wood_ring_wake": &"wood_ring",     # MAP06-F：走进圈里的两种结果与蘑菇圈同一张
 	&"event_page_ruins": &"log_page", &"event_page_hourglass": &"log_page", &"event_page_ridge": &"log_page",
 	&"event_page_mine": &"log_page", &"event_page_ford": &"log_page",     # PAGES-01：五页日志共用一张
+	&"event_donkey_home_fed": &"donkey_home",     # CHAIN-01：喂过的和没喂的同一张
 	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }
 
