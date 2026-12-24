@@ -101,13 +101,6 @@ var role: RoleBattle = null
 ## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
 var first_cost_pct := 0
 var glimmer_pct := 0
-var hold_rank := 0
-var marcus_team := {}
-## MARCUS-02【守纪】：贴着军功牌的盾 uid → true（拿了守纪才有；协防读它把副盾改成 80%、加 120% 保底）
-var marcus_discipline := {}
-## MARCUS-02【守住阵线】：这一方格挡储反攻（[code]core/battle/marcus_line.gd[/code]）
-var marcus_line := false
-var marcus_opening_directions := {}
 var orion := false
 ## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）
 var hundred: HundredArms = null

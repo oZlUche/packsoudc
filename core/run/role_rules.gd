@@ -20,30 +20,6 @@ static func bag(run: RunState, id: StringName) -> ItemInstance:
 
 
 static func before_battle(run: RunState, spec: CombatantSpec) -> void:
-	if run.character_id == &"marcus":
-		var lv := LevelModule.of(run)
-		if lv != null and not lv.paused:
-			spec.hold_rank = rank(run, "hold")
-			var steady := rank(run, "steady")
-			if steady > 0 and run.board != null:
-				_mark_adjacent(run.board, spec, steady)
-			if rank(run, "opening") > 0:
-				spec.marcus_opening_directions = _marcus_opening_directions(run.board, spec)
-			var fit := rank(run, "fit")
-			var combined := rank(run, "combined")
-			var rotation := rank(run, "rotation")
-			var formation := rank(run, "formation") > 0
-			var relay := rank(run, "relay") > 0
-			if fit + combined + rotation > 0 or formation or relay:
-				spec.marcus_team = {"fit": fit, "combined": combined, "rotation": rotation,
-					"formation": formation, "relay": relay,
-					"rotation_relay": rank(run, "relay_rotation") if relay else 0}
-			var layers := lv.count_of(&"card_marcus_armor")
-			if layers > 0:
-				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
-			MarcusAward.compile(run, spec)     # MARCUS-03：旗手、论功行赏留勋、纵横战阵、各尽其才、军械保养
-			MarcusShieldArray.apply(run.board, spec, {"discipline": rank(run, "discipline"), "rearguard": rank(run, "rearguard"),
-				"cover": rank(run, "cover"), "line": rank(run, "line"), "array": rank(run, "array"), "wall": rank(run, "wall")})     # MARCUS-02 盾阵
 	RoleRun.of(run).compile(run, spec)     # 478：搬进角色基类的都从这里走
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
@@ -434,49 +410,6 @@ static func rechart(run: RunState, id: int, index: int) -> bool:
 	elif not run.map.layout_meta.erase("star_credit"):
 		run.map.layout_meta["stars_used"] = int(run.map.layout_meta.get("stars_used", 0)) + 1
 	return true
-
-
-## Snapshot compass position of each valid weapon bordering the medal.
-static func _marcus_opening_directions(board: GridInventory, spec: CombatantSpec) -> Dictionary:
-	var directions := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-	var border := {}
-	for badge: ItemInstance in board.items():
-		if badge.def.id == &"legion_phalera":
-			for cell in badge.cells():
-				for i in directions.size():
-					var neighbor: Vector2i = badge.origin + cell + directions[i]
-					border[neighbor] = mini(int(border.get(neighbor, 4)), i)
-	var result := {}
-	for item: ItemInstance in board.items():
-		if not item.def.has_tag(&"weapon") or spec.item_of(item.uid) == null:
-			continue
-		var first := 4
-		for cell in item.cells():
-			first = mini(first, int(border.get(item.origin + cell, 4)))
-		if first < 4:
-			result[item.uid] = first
-	return result
-
-
-## 稳手：贴着军功牌的武器，第一次打中 +10% × 层数
-static func _mark_adjacent(board: GridInventory, spec: CombatantSpec, layers: int) -> void:
-	var border := {}
-	var steady := {}
-	for badge: ItemInstance in board.items():
-		if badge.def.id == &"legion_phalera":
-			for cell in badge.cells():
-				for direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-					border[badge.origin + cell + direction] = true
-	for it: ItemInstance in board.items():
-		if it.def.has_tag(&"weapon") and spec.item_of(it.uid) != null:
-			for cell in it.cells():
-				if border.has(it.origin + cell):
-					steady[it.uid] = 10 * layers
-					break
-	if not steady.is_empty():
-		var amp := DamageAmp.for_items(&"marcus_steady", steady, DamageAmp.At.CONFIRMED)
-		amp.once = true
-		spec.amps.append(amp)
 
 
 ## 用同一传动器预览全员成功时的拓扑，不模拟耐力、蓄力与换挡。

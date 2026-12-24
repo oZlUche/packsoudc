@@ -1057,21 +1057,6 @@ func buff_context() -> RunContext:
 	var meal := MealModule.of(self)     # 355：灰灯食堂的那一锅（饱腹没了就不加）
 	if meal != null:
 		meal.modify(ctx)
-	# 马库斯「行军」：所有信仰；装备（weapon、shield、armor）每层减 5%，五层封顶，乘在原操练之后。
-	if character_id == &"marcus":
-		var lv := LevelModule.of(self)
-		if lv != null and not lv.paused:
-			var veteran := MarcusVeteranModule.of(self)
-			if veteran != null and active_faith_id() == &"" and lv.count_of(&"card_marcus_veteran") > 0:
-				var hp := BattleStats.MAX_HP
-				ctx.stat_mult[hp] = float(ctx.stat_mult.get(hp, 0.0)) + veteran.total_pct()
-			var layers := mini(5, lv.count_of(&"card_marcus_march"))
-			if layers > 0:
-				ctx.weight_pct.append({
-					"tags": [&"weapon", &"shield", &"armor"],
-					"percent": -5 * layers,
-					"multiply": true,
-				})
 	RoleRun.of(self).modify(self, ctx)     # 478
 	return ctx
 
@@ -1220,8 +1205,6 @@ func install_modules() -> void:
 	var body: Array = chapter.modules if chapter != null and not chapter.modules.is_empty() else RunModules.standard(filters)
 	for m in body:
 		install_module(m as RunModule)
-	if character_id == &"marcus":
-		install_module(MarcusVeteranModule.new())
 	RoleRun.of(self).installed(self)     # 478
 	if chapter != null and chapter.chill_rule != null:
 		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有

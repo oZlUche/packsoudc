@@ -52,6 +52,11 @@ func first_wait(_rc: RuleContext, wait: int) -> int:
 	return wait
 
 
+## 自发的规则要排进时间轮了，时刻也可以在这里改：返回 规则 → 顶替的先后号，同一刻谁先出手按它排（空 = 照原来）
+func line_up(_ctx: BattleContext, _me: CombatantRuntime) -> Dictionary:
+	return {}
+
+
 ## 下一次自己到点的时刻（−1 = 没有）；到点时结算
 func next_due(_ctx: BattleContext, _me: CombatantRuntime) -> int:
 	return -1
@@ -76,9 +81,14 @@ func paid(_rc: RuleContext, _key: StringName, _paid: int) -> void:
 	pass
 
 
-## 这一下出手要不要盯着：要的话效果前后各叫一次 [method before_effects]、[method after_effects]
+## 这一下出手要不要盯着：要的话按先后叫 [method launching]、[method before_effects]、[method after_effects]、[method launched]
 func tracks(_rc: RuleContext) -> bool:
 	return false
+
+
+## 消耗付完了，还没报「出手」；[param stamina] = 这一下实际付的耐力
+func launching(_rc: RuleContext, _stamina: int) -> void:
+	pass
 
 
 func before_effects(_rc: RuleContext) -> void:
@@ -87,6 +97,11 @@ func before_effects(_rc: RuleContext) -> void:
 
 ## [param stamina] = 这一下实际付的耐力
 func after_effects(_rc: RuleContext, _stamina: int) -> void:
+	pass
+
+
+## 这一下的效果全放完了（再响一次的也算完）
+func launched(_rc: RuleContext) -> void:
 	pass
 
 
@@ -118,4 +133,9 @@ func struck(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket) -
 
 ## 挨了一下、扣完血（还没判死）：[param hp_before] 扣之前的生命，[param to_hp] 该落到生命上的量
 func hurt(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket, _hp_before: int, _to_hp: int) -> void:
+	pass
+
+
+## 场上有人挨了一下，事件都发完了（还没判死）：什么伤害都算。先叫挨打的一方，再叫另一方
+func aftermath(_ctx: BattleContext, _me: CombatantRuntime, _victim: CombatantRuntime, _packet: DamagePacket) -> void:
 	pass

@@ -6,7 +6,6 @@ extends RefCounted
 const H := preload("res://tests/battle/test_effect_system.gd")
 const P := preload("res://tests/battle/test_damage_pipeline.gd")
 const G := preload("res://core/run/faith/p07_marcus_guard.gd")
-const Line := preload("res://core/battle/marcus_line.gd")
 const RoleRules := preload("res://core/run/role_rules.gd")
 const ONE := 10_000
 
@@ -38,7 +37,7 @@ static func _put(c: TestSupport.Content, g: GridInventory, id: StringName, at: V
 static func _marcus(g: GridInventory, ranks: Dictionary) -> Array:
 	var spec := BattleCompiler.compile_board(g)
 	MarcusShieldArray.apply(g, spec, ranks)
-	spec.block_rule = P07MarcusGuardRun.rule_for(P07MarcusGuardRun.shields_of(spec), spec.marcus_discipline)
+	spec.block_rule = P07MarcusGuardRun.rule_for(P07MarcusGuardRun.shields_of(spec), MarcusBattle.heads_of(spec))
 	return [spec, CombatantRuntime.from_spec(spec, 0).stat_int(BattleStats.BLOCK)]
 
 
@@ -205,22 +204,22 @@ static func _gun(amount: float) -> CombatantSpec:
 static func run_line(t: TestCase) -> void:
 	t.begin("MARCUS-02 · 守住阵线：每次实际格挡储 40%，储到有效格挡 200% 自动释放一次普通物理；不耗耐、这一下不再储；庇护不储")
 	var defender := H._spec(100.0, [H._compiled(2, "round_shield", {"block": 5.0})])
-	defender.marcus_line = true
+	MarcusBattle.of(defender).line = true
 	var ctx := H._battle(_gun(10.0), defender)
 	P._start(ctx)
 	var me := ctx.sides[1]
 	H._advance_to(ctx, 1.5)
-	t.eq(StatMath.to_float(me.line_store), 2.0, "第一下挡 5：储 2")
+	t.eq(StatMath.to_float(MarcusBattle.of(me).stored), 2.0, "第一下挡 5：储 2")
 	H._advance_to(ctx, 4.5)
-	t.eq(StatMath.to_float(me.line_store), 8.0, "四下：储 8（还没到 10）")
+	t.eq(StatMath.to_float(MarcusBattle.of(me).stored), 8.0, "四下：储 8（还没到 10）")
 	var foe_hp := ctx.sides[0].resources.current(BattleStats.RES_HP)
 	H._advance_to(ctx, 5.5)
-	t.eq(me.line_store, 0, "第五下储到 10：释放并清空")
+	t.eq(MarcusBattle.of(me).stored, 0, "第五下储到 10：释放并清空")
 	var released := 0
 	var count := 0
 	for e in ctx.log:
 		var ev := e as BattleEvent
-		if ev.name == BattleEvent.DAMAGE and String(ev.payload.get("origin", "")) == Line.ORIGIN:
+		if ev.name == BattleEvent.DAMAGE and String(ev.payload.get("origin", "")) == MarcusBattle.LINE_ORIGIN:
 			released = StatMath.to_int(int(ev.payload.get("amount", 0)))
 			count += 1
 	t.eq([count, released], [1, 10], "放出一次 10 点")
@@ -229,13 +228,13 @@ static func run_line(t: TestCase) -> void:
 	var ctx2 := H._battle(_gun(10.0), plain)
 	P._start(ctx2)
 	H._advance_to(ctx2, 4.5)
-	t.eq(ctx2.sides[1].line_store, 0, "没拿牌：不储")
+	t.eq(MarcusBattle.of(ctx2.sides[1]).stored, 0, "没拿牌：不储")
 	var aeg := H._spec(100.0, [H._compiled(2, "charm", {"aegis": 5.0})])
-	aeg.marcus_line = true
+	MarcusBattle.of(aeg).line = true
 	var ctx3 := H._battle(_gun(10.0), aeg)
 	P._start(ctx3)
 	H._advance_to(ctx3, 2.5)
-	t.eq(ctx3.sides[1].line_store, 0, "庇护挡下的不储")
+	t.eq(MarcusBattle.of(ctx3.sides[1]).stored, 0, "庇护挡下的不储")
 
 
 ## 自己每秒出手一次、对手每秒打 10；打到 [param until] 秒，返回 [释放次数, 剩余储备]
@@ -245,16 +244,16 @@ static func _early(tags: Array[StringName], until: float) -> Array:
 	var sword := H._compiled(3, "sword", {}, [H._rule(OnSchedule.new(), cd, [P._hit(1.0)])])
 	sword.tags = tags
 	var me_spec := H._spec(100.0, [H._compiled(2, "round_shield", {"block": 5.0}), sword])
-	me_spec.marcus_line = true
+	MarcusBattle.of(me_spec).line = true
 	var ctx := H._battle(me_spec, P._attacker(10.0))
 	P._start(ctx)
 	H._advance_to(ctx, until)
 	var count := 0
 	for e in ctx.log:
 		var ev := e as BattleEvent
-		if ev.name == BattleEvent.DAMAGE and String(ev.payload.get("origin", "")) == Line.ORIGIN:
+		if ev.name == BattleEvent.DAMAGE and String(ev.payload.get("origin", "")) == MarcusBattle.LINE_ORIGIN:
 			count += 1
-	return [count, StatMath.to_float(ctx.sides[0].line_store)]
+	return [count, StatMath.to_float(MarcusBattle.of(ctx.sides[0]).stored)]
 
 
 static func run_line_early(t: TestCase) -> void:
@@ -265,10 +264,10 @@ static func run_line_early(t: TestCase) -> void:
 	t.eq(_early(weapon, 2.5), [1, 2.0], "2 秒那一剑命中：放掉 2；同一秒再挨一下又储 2")
 	t.eq(_early(none, 2.5), [0, 4.0], "同样的出手但不是武器：不放，继续储到 4")
 	var ctx := H._battle(H._spec(100.0, []), H._spec(100.0, []))
-	ctx.sides[0].line_on = true
-	ctx.sides[0].line_store = 3 * ONE
+	MarcusBattle.of(ctx.sides[0]).line = true
+	MarcusBattle.of(ctx.sides[0]).stored = 3 * ONE
 	DamageResolver.deal(ctx, ctx.sides[1], ONE, DamageTypes.PHYSICAL, 0, 3, DamagePacket.Route.ATTACK)
-	t.eq(ctx.sides[0].line_store, 3 * ONE, "没有标自主的攻击（接力的额外发动等）：不放")
+	t.eq(MarcusBattle.of(ctx.sides[0]).stored, 3 * ONE, "没有标自主的攻击（接力的额外发动等）：不放")
 
 
 static func _run_with(cards: Dictionary, character: StringName = &"marcus") -> RunState:
@@ -292,12 +291,12 @@ static func run_role_rules(t: TestCase) -> void:
 	run.board = g
 	var spec := BattleCompiler.compile_board(g)
 	RoleRules.before_battle(run, spec)
-	t.eq([spec.marcus_discipline.has(a), spec.marcus_line], [true, true], "马库斯：守纪阵首、守住阵线都接上")
+	t.eq([MarcusBattle.heads_of(spec).has(a), MarcusBattle.of(spec).line], [true, true], "马库斯：守纪阵首、守住阵线都接上")
 	var other := _run_with({"card_marcus_discipline": 1, "card_marcus_line": 1}, &"brutus")
 	other.board = g
 	var spec2 := BattleCompiler.compile_board(g)
 	RoleRules.before_battle(other, spec2)
-	t.eq([spec2.marcus_discipline.is_empty(), spec2.marcus_line], [true, false], "布鲁图斯：不接")
+	t.eq([MarcusBattle.heads_of(spec2).is_empty(), spec2.role is MarcusBattle], [true, false], "布鲁图斯：不接")
 	var enemy := BattleCompiler.compile_board(g)
 	var rt := CombatantRuntime.from_spec(enemy, 1)
 	t.eq([rt.block_rule.is_valid(), rt.stat_int(BattleStats.BLOCK)], [false, 5], "敌方双盾：原规则 5")
@@ -338,9 +337,9 @@ static func run_save(t: TestCase) -> void:
 	for r in [run, run2]:
 		var spec := BattleCompiler.compile_board(g)
 		RoleRules.before_battle(r, spec)
-		spec.block_rule = P07MarcusGuardRun.rule_for(P07MarcusGuardRun.shields_of(spec), spec.marcus_discipline)
+		spec.block_rule = P07MarcusGuardRun.rule_for(P07MarcusGuardRun.shields_of(spec), MarcusBattle.heads_of(spec))
 		var rt := CombatantRuntime.from_spec(spec, 0)
-		got.append([rt.stat(BattleStats.BLOCK), rt.line_store])
+		got.append([rt.stat(BattleStats.BLOCK), MarcusBattle.of(rt).stored])
 	t.eq(got[1], got[0], "读回后格挡一样（%s）" % [got[0]])
 
 
@@ -356,7 +355,7 @@ static func _kit(c: TestSupport.Content, shields: int, ranks: Dictionary, honor 
 	var spec := BattleCompiler.compile_board(g)
 	spec.max_hp = StatMath.from_float(L.PLAYER_HP)
 	MarcusShieldArray.apply(g, spec, ranks)
-	spec.block_rule = P07MarcusGuardRun.rule_for(P07MarcusGuardRun.shields_of(spec), spec.marcus_discipline)
+	spec.block_rule = P07MarcusGuardRun.rule_for(P07MarcusGuardRun.shields_of(spec), MarcusBattle.heads_of(spec))
 	return spec
 
 

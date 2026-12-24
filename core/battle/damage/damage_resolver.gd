@@ -270,8 +270,10 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	var hitter := _side_of(ctx, packet.source_side) if packet.is_attack() and packet.source_side != victim.side else null
 	if hitter != null and hitter.trick != null:
 		hitter.trick.landed(ctx, packet)     # HUNTER-02
-	_recover_hold(victim, packet)
-	preload("res://core/battle/marcus_line.gd").after_damage(ctx, victim, packet)     # MARCUS-02【守住阵线】
+	if victim.role != null:
+		victim.role.aftermath(ctx, victim, victim, packet)     # 478
+	if other != null and other.role != null:
+		other.role.aftermath(ctx, other, victim, packet)
 	if packet.mirror_before > 0:
 		victim.mirror._note(ctx,victim.side,"hit",packet)
 	if victim.libra and packet.applied < 0 and victim.resources.current(BattleStats.RES_HP) > 0:
@@ -304,23 +306,6 @@ static func expand_resource(victim: CombatantRuntime, key: StringName, amount: i
 
 
 ## 坚守：每包按实际格挡量恢复一次耐力；庇护、无格挡、破绽不返，且不超过耐力上限。
-static func _recover_hold(victim: CombatantRuntime, packet: DamagePacket) -> void:
-	if victim == null or packet == null or victim.hold_rank <= 0:
-		return
-	if packet.block <= 0 or packet.aegis > 0:
-		return
-	if not victim.resources.has(BattleStats.RES_STAMINA):
-		return
-	var gain := StatMath.mul(packet.block, StatMath.from_percent(10 * victim.hold_rank))
-	if gain <= 0:
-		return
-	var cur := victim.resources.current(BattleStats.RES_STAMINA)
-	var max_v := victim.resources.maximum(BattleStats.RES_STAMINA)
-	gain = mini(gain, maxi(0, max_v - cur))
-	if gain > 0:
-		victim.resources.change(BattleStats.RES_STAMINA, gain, &"hold_guard")
-
-
 ## 出手的那一方（source_side 没填 / 不在场则 null）。自伤、环境伤害都没有攻方
 static func _side_of(ctx: BattleContext, side: int) -> CombatantRuntime:
 	if ctx == null or side < 0 or side >= ctx.sides.size():

@@ -14,6 +14,7 @@ const ALL := {
 	&"gardener": "res://core/run/roles/gardener_run.gd",
 	&"collector": "res://core/run/roles/collector_run.gd",
 	&"scavenger": "res://core/run/roles/scavenger_run.gd",
+	&"marcus": "res://core/run/roles/marcus_run.gd",
 }
 
 static var _made: Dictionary = {}
@@ -120,6 +121,11 @@ func fight_settled(_run: RunState, _result: BattleResult) -> void:
 
 ## 分出胜负了
 func fight_finished(_run: RunState, _result: BattleResult, _won: bool) -> void:
+	pass
+
+
+## 打赢一场、军功也加完了（搜刮和选牌之前）；[param stage_before] = 加之前军功牌的阶
+func honor_added(_run: RunState, _stage_before: int) -> void:
 	pass
 
 

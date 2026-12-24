@@ -39,14 +39,13 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	if not rule.cadence.can_fire(rc, ctx.now):
 		# 理论上不该发生（是按就绪时刻弹出的）。保险起见也要重新入堆，
 		# 否则这条规则会永远消失
-		_reschedule(ctx, owner, rt, rc)
+		_reschedule(ctx, rt, rc)
 		if ctx.trace != null:
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence"})
 		return false
 	rule.cadence.commit(rc, ctx.now)
 	LateClasp.after_commit(ctx, rt, rc)
-	var relay_followers := []
-	var fired := _settle(ctx, owner, rt, rc, null, relay_followers)
+	var fired := _settle(ctx, owner, rt, rc, null)
 	LateClasp.after_settle(ctx, owner, rt, fired)
 	if fired and owner.orion and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon"):
 		owner.orion = false
@@ -62,11 +61,9 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 		ShuttleCase.pull(rc)     # BAG-PACK-03
 	if owner.trick != null:
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
-	_reschedule(ctx, owner, rt, rc)
+	_reschedule(ctx, rt, rc)
 	if fired and rt.buff == null and owner.role != null:
 		owner.role.fired(rc)     # 478
-	if not relay_followers.is_empty():
-		_advance_marcus_relay(ctx, owner, rc.opponent(), relay_followers)
 	# 175 补充四：流血这类「每次结算后减半」的状态 —— 自己的周期规则跳完一次就减半（扣层那条不算）
 	if fired and rt.buff != null and rt.buff.def.decay_halve_on == BuffDef.HALVE_TICK and rt.rule != rt.buff.def.decay_rule():
 		@warning_ignore("integer_division")
@@ -137,7 +134,7 @@ static func evaluate(
 ## 消耗这一层内部原子：全过才逐个扣，不允许半付款；但与上面的频率刻意不原子（冷却已经清零），见 [method evaluate]
 static func _settle(
 	ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext,
-	event: BattleEvent, relay_followers: Array = []
+	event: BattleEvent
 ) -> bool:
 	var rule := rt.rule
 	var all_costs := rule.effective_costs()
@@ -147,7 +144,6 @@ static func _settle(
 		all_costs = _conditions_only(all_costs)     # 247：装着晶石的法杖不耗耐力
 	for cost in all_costs:
 		(cost as Cost).on_attempt(rc)
-	var team_auto := not owner.marcus_team.is_empty() and rc.kind == KIND_AUTO and event == null and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon")
 	var short := unpaid(all_costs, rc)
 	if short != null:
 		if ctx.trace != null:
@@ -157,13 +153,12 @@ static func _settle(
 	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
 	var tracked := owner.role != null and owner.role.tracks(rc)     # 478
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto or tracked else {}
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or tracked else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	var stamina_paid := 0
 	if before.has("stamina"):
 		stamina_paid = maxi(0, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
-	var relay_request := {}
 	if recycle > 0:
 		rc.drive_paid = stamina_paid
 	if track_payment:
@@ -172,8 +167,8 @@ static func _settle(
 		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc)),
 			"kind": String(rc.kind), "parent": rc.parent, "spent": _spent(before, _resources_of(owner))})
 
-	if team_auto:
-		relay_request = preload("res://core/battle/marcus_team.gd").fire(owner, rc, rt.source_uid, stamina_paid, rt)
+	if tracked:
+		owner.role.launching(rc, stamina_paid)
 
 	# 物品出手。连带触发靠监听这条事件，不需要任何特例。
 	# 108：**听自己出手的规则不算再出手一次** —— 附加规则（毒箭挂给弓的、日神附魔）以宿主身份跑、听的就是宿主的出手；
@@ -199,9 +194,8 @@ static func _settle(
 		owner.role.after_effects(rc, stamina_paid)
 	if RuleBreakers.echoes(rc):
 		_echo(ctx, owner, rc, rule.effects)
-	if team_auto and relay_request.has("relay_uid"):
-		_run_marcus_relay(ctx, owner, rc, relay_request)
-		relay_followers.append_array(relay_request.get("relay_followers", []))
+	if tracked:
+		owner.role.launched(rc)
 	return true
 
 
@@ -311,25 +305,6 @@ static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRunti
 		_emit_fired(ctx, owner, rt, rc, payload)
 	_apply_effects(ctx, rc, rt.rule.effects)
 	return true
-
-
-## 02P7 接力：把 marcus_team 选出的那个来源作为额外行动立即结算一次。
-## 只免耐力、照付其他当前消耗；不动该来源自己的冷却或排程。
-static func _run_marcus_relay(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, request: Dictionary) -> void:
-	if owner.dead or not owner.is_alive():
-		return
-	var foe: CombatantRuntime = rc.opponent()
-	if foe == null or foe.dead or not foe.is_alive():
-		return
-	var rt := request.get("relay_rt") as RuleRuntime
-	var relay_uid := int(request.get("relay_uid", 0))
-	if rt == null or rt.source_uid != relay_uid or rt.rule == null or not rt.rule.is_valid() or not owner.owns_rule(rt):
-		return
-	var extra := RuleContext.create(ctx, owner, rt)
-	extra.kind = KIND_EXTRA
-	extra.parent = rc.fire_seq
-	extra.root = rc.root
-	_settle(ctx, owner, rt, extra, null)
 
 
 ## P04-4（Q66/67）：[param driver] 这一下（自主）调用它的被调用物一次。左侧只忽略自己的冷却（不查不动），
@@ -720,41 +695,11 @@ static func ready_at_of(rt: RuleRuntime, rc: RuleContext) -> int:
 ## 出手（或尝试出手）之后重新排队。
 ##
 ## 时刻必须严格大于当前时刻，否则同刻会被反复弹出，推进器再也走不动。
-static func _reschedule(
-	ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext
-) -> void:
+static func _reschedule(ctx: BattleContext, rt: RuleRuntime, rc: RuleContext) -> void:
 	var t: int = rt.rule.cadence.next_time(rc, ctx.now)
 	if t == Cadence.NEVER:
 		return
 	var scheduled := maxi(t, ctx.now + 1)
-	if int(owner.marcus_team.get("rotation_relay", 0)) > 0 and rt.rule.cadence is CooldownCadence:
+	if rt.rule.cadence is CooldownCadence:
 		rt.state[CooldownCadence.LAST_FULL] = scheduled - ctx.now
 	ctx.schedule.push(scheduled, rt)
-
-
-## 轮番上阵只推进已在队列中的第二、第三条实际自主规则。
-static func _advance_marcus_relay(
-	ctx: BattleContext, owner: CombatantRuntime, opponent: CombatantRuntime, followers: Array
-) -> void:
-	if not owner.is_alive() or opponent == null or not opponent.is_alive():
-		return
-	var rank := clampi(int(owner.marcus_team.get("rotation_relay", 0)), 0, 5)
-	var rate := StatMath.from_float(0.15 * rank)
-	for value in followers:
-		var candidate := value as RuleRuntime
-		if candidate == null or not owner.owns_rule(candidate) or owner.stopped_uids.has(candidate.source_uid):
-			continue
-		if candidate.rule == null or not candidate.rule.is_valid() or not candidate.rule.cadence is CooldownCadence:
-			continue
-		var delta := StatMath.mul(int(candidate.state.get(CooldownCadence.LAST_FULL, 0)), rate)
-		if delta <= 0:
-			continue
-		var previous := int(candidate.state.get(CooldownCadence.READY_AT, -1))
-		var ready := ctx.schedule.advance_time(candidate, delta, ctx.now)
-		if ready < 0 or ready == previous:
-			continue
-		candidate.state[CooldownCadence.READY_AT] = ready
-		ctx.log.append(BattleEvent.make(BattleEvent.EFFECT_RESOLVED, ctx.now, owner.side, {
-			"effect": &"marcus_relay_rotation", "uid": candidate.source_uid,
-			"previous_ready": previous, "ready_at": ready,
-		}))

@@ -137,66 +137,11 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	return ctx
 
 
-func _opening_team(owner: CombatantRuntime) -> Array:
-	var directions := owner.marcus_opening_directions
-	var by_weapon := {}
-	if directions.size() > 1:
-		for rule_rt: RuleRuntime in owner.rules:
-			var uid := rule_rt.source_uid
-			if not directions.has(uid) or owner.stopped_uids.has(uid) or rule_rt.buff != null:
-				continue
-			if rule_rt.rule == null or not rule_rt.rule.is_valid() or not rule_rt.rule.trigger.is_self_driven():
-				continue
-			var cadence := rule_rt.rule.cadence as CooldownCadence
-			if cadence == null:
-				continue
-			var at := cadence.next_time(RuleContext.create(self, owner, rule_rt), now)
-			if at == Cadence.NEVER:
-				continue
-			if not by_weapon.has(uid) or at < int(by_weapon[uid].at):
-				by_weapon[uid] = {"at": at, "rule": rule_rt}
-
-	var team: Array = by_weapon.values()
-	team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var da := int(directions[a.rule.source_uid])
-		var db := int(directions[b.rule.source_uid])
-		return da < db or (da == db and a.rule.order < b.rule.order)
-	)
-	return team
-
-
-## 只从新建战斗单位读取首拍候选，不开战、不模拟支付。
-static func marcus_opening_preview(spec: CombatantSpec) -> Array[int]:
-	var result: Array[int] = []
-	if spec == null or spec.marcus_opening_directions.size() < 2:
-		return result
-	var ctx := BattleContext.new()
-	var owner := CombatantRuntime.from_spec(spec, 0)
-	var team := ctx._opening_team(owner)
-	if team.size() > 1:
-		for pick: Dictionary in team:
-			result.append(int(pick.rule.source_uid))
-	return result
-
-
 func _schedule_opening(owner: CombatantRuntime) -> void:
-	var team := _opening_team(owner)
-	var opening_orders := {}
-	if team.size() > 1:
-		var earliest := int(team[0].at)
-		var orders: Array[int] = []
-		for pick: Dictionary in team:
-			earliest = mini(earliest, int(pick.at))
-			orders.append(pick.rule.order)
-		orders.sort()
-		for i in team.size():
-			var rule_rt: RuleRuntime = team[i].rule
-			rule_rt.state[CooldownCadence.READY_AT] = earliest
-			opening_orders[rule_rt] = orders[i]
-
+	var orders := owner.role.line_up(self, owner) if owner.role != null else {}     # 478
 	for rule_rt: RuleRuntime in owner.rules:
 		var original_order := rule_rt.order
-		rule_rt.order = int(opening_orders.get(rule_rt, original_order))
+		rule_rt.order = int(orders.get(rule_rt, original_order))
 		schedule_rule(owner, rule_rt)
 		rule_rt.order = original_order
 

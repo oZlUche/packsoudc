@@ -46,12 +46,6 @@ var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
 var first_cost_pct := 0
 var glimmer_pct := 0
-var hold_rank := 0
-var marcus_team := {}
-## MARCUS-02【守住阵线】：开着没有、这一场储下的反攻（定点）
-var line_on := false
-var line_store := 0
-var marcus_opening_directions := {}
 var orion := false
 var libra := false
 var gear_material_state: Dictionary = {}
@@ -155,10 +149,6 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
 	rt.first_cost_pct = spec.first_cost_pct
 	rt.glimmer_pct = spec.glimmer_pct
-	rt.hold_rank = spec.hold_rank
-	rt.marcus_team = spec.marcus_team.duplicate(true)
-	rt.line_on = spec.marcus_line     # MARCUS-02
-	rt.marcus_opening_directions = spec.marcus_opening_directions.duplicate()
 	rt.orion = spec.orion
 	rt.libra = spec.libra
 	rt.gear_cards = spec.gear_cards

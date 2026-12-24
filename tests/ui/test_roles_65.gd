@@ -75,7 +75,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 			t.eq(spec.gear_cards.get(key), 1, "出战带入 %s" % card)
 			t.check(not lv.eligible(card), "质变不可重复")
 	if id == &"marcus":
-		t.eq(spec.hold_rank, 1, "坚守传入")
+		t.eq(MarcusBattle.of(spec).hold, 1, "坚守传入")
 		var sword := ItemInstance.create(r.items.get_def(&"knife"))
 		t.check(r.board.place(sword, Vector2i(3, 0)), "军功牌上侧摆刀")
 		t.eq(Amps.by_item(r.compile_player(), &"marcus_steady").get(sword.uid), 10, "贴牌带入首击")
