@@ -40,7 +40,8 @@ static func hold_later(items: ItemDatabase) -> void:
 
 
 ## 后来才加进这一章的事件：固定种子的路线用这份章节，路上抽到的事件和以前一样（作用同 [constant LATER]）
-const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor"]
+const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor",
+	&"charm_haste", &"charm_double", &"charm_silence", &"charm_borrow", &"charm_guard", &"charm_seal", &"charm_blank"]
 
 
 static func route_chapter(chapter: ChapterDef) -> ChapterDef:

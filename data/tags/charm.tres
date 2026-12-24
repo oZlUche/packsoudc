@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TagDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/tag_def.gd" id="1_32583"]
+
+[resource]
+script = ExtResource("1_32583")
+id = &"charm"
+display_name = "纸符"
+display_names = {
+"en": "Paper Charm"
+}
+description = "开战时贴给正下方那件东西，然后烧掉。"
+descriptions = {
+"en": "At battle start, sticks to the item directly below it, then burns up."
+}
+tip = false
+category = "kind"

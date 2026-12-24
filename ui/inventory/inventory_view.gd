@@ -972,6 +972,8 @@ func _draw() -> void:
 		_draw_adjacency()
 	_draw_pack_marks()
 	OddBagMarks.over(self)     # BAG-PACK-04
+	if show_adjacency:
+		CharmMarks.over(self)     # CHARM-01
 	_draw_straps()
 	_draw_garden()
 	_draw_fungus()

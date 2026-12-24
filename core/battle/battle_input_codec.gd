@@ -124,6 +124,7 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.magus_short = d.magus
 	spec.mother_revive = bool(d.get("mother_revive", false))
 	spec.breakers = (d.get("breakers", {}) as Dictionary).duplicate(true)
+	Charms.restore(spec.breakers)     # CHARM-01
 	var shuttle: Dictionary = d.get("shuttle", {})
 	for k in shuttle:
 		spec.shuttle[int(k)] = int(shuttle[k])

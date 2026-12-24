@@ -526,6 +526,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
 	if toss != "":
 		lines.append(toss)
+	lines.append_array(Charms.tip_lines(inst, board as GridInventory if not wild else null))     # CHARM-01
 	if def.has_tag(Instruments.TAG):     # INSTR-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.ring_pair") % TextTemplate.num(Instruments.WINDOW_SEC)))
 	if Brews.is_brew(def):     # BREW-01
@@ -1750,6 +1751,8 @@ static func origin_name(origin: StringName, board: GridInventory = null) -> Stri
 			var item := inst as ItemInstance
 			if item.def != null and item.def.id == origin:
 				return Names.of(item.def)
+	if Charms.IDS.has(origin):     # CHARM-01：空白符抄来的字
+		return Names.of(item_def(origin))
 	return String(origin)
 
 

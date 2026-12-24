@@ -26,8 +26,13 @@ deep_mult = 2.0
 hard_mult = 1.2
 min_depth = 0.3
 
+[sub_resource type="Resource" id="Resource_b2uqt"]
+script = ExtResource("1_kqju7")
+item = &"charm_guard"
+weight = 2.0
+
 [resource]
 script = ExtResource("2_hepl4")
 id = &"ridge_offerings"
 display_name = "山径供品"
-entries = Array[ExtResource("1_kqju7")]([SubResource("Resource_6v6o8"), SubResource("Resource_u41jp"), SubResource("Resource_ng7se"), SubResource("Resource_axbtk")])
+entries = Array[ExtResource("1_kqju7")]([SubResource("Resource_6v6o8"), SubResource("Resource_u41jp"), SubResource("Resource_ng7se"), SubResource("Resource_axbtk"), SubResource("Resource_b2uqt")])

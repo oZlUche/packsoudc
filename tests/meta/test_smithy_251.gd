@@ -35,13 +35,13 @@ static func run_content(t: TestCase) -> void:
 	t.check(def.effect is TechFacility and (def.effect as TechFacility).facility == Smithy.ID, "tech_facility(smithy)")
 	var db := T110._db()
 	var all := SmithRecipeDef.load_all()
-	t.eq(all.size(), 80, "INSTR-01 五件乐器；14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉；GEAR-01 新地图七件；GEAR-02 渡口五件；MAP06-E 修枝刀；EXTRACT-01 信号烟；MAP07-E 系缆棒、货网；SHIELD-01 五面盾；FLASK-01 瓶罐四样；ARROW-01 四种箭；GLOVE-01 手套靴子七件")
+	t.eq(all.size(), 83, "INSTR-01 五件乐器；14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉；GEAR-01 新地图七件；GEAR-02 渡口五件；MAP06-E 修枝刀；EXTRACT-01 信号烟；MAP07-E 系缆棒、货网；SHIELD-01 五面盾；FLASK-01 瓶罐四样；ARROW-01 四种箭；GLOVE-01 手套靴子七件")
 	var ok := true
 	for r in all:
 		var o := db.get_def(r.output)
-		var kinds := [&"material"] if r.group == SmithRecipeDef.SMELT else [&"weapon", &"armor", &"shield", &"gear_plug", &"component", &"trinket", &"ammo"]     # MAP04-D：矿灯是饰物；ARROW-01：箭是弹药
+		var kinds := [&"material"] if r.group == SmithRecipeDef.SMELT else [&"weapon", &"armor", &"shield", &"gear_plug", &"component", &"trinket", &"ammo", &"charm"]     # MAP04-D：矿灯是饰物；ARROW-01：箭是弹药
 		ok = ok and o != null and (o.is_bag or kinds.any(func(tag): return o.tags.has(tag)))     # MAP07-E：货网是包
-		ok = ok and r.level >= 1 and r.level <= 3 and r.funds > 0 and not (r.inputs.is_empty() and r.slots().is_empty())
+		ok = ok and r.level >= 1 and r.level <= 3 and (r.funds > 0 or r.group == SmithRecipeDef.CHARM) and not (r.inputs.is_empty() and r.slots().is_empty())
 		for k in r.inputs:
 			ok = ok and db.get_def(StringName(String(k))) != null and int(r.inputs[k]) >= 1
 	t.check(ok, "产物都是装备（冶炼的是素材）、素材都在、级 1 ～ 3")
@@ -143,6 +143,7 @@ static func run_groups(t: TestCase) -> void:
 	t.eq(by["smelt"], ["copper_ingot", "mithril_ingot", "silver_ingot", "silver_ingot"], "252：冶炼两张；346 加铜锭；MAP04-D 根银矿也炼银锭")
 	t.eq(by["shield"], ["antler_guard", "crab_shield", "oilskin_umbrella", "ring_shield", "round_shield", "spiked_board", "spring_buckler", "wax_shield"], "盾")
 	t.eq(by["armor"], ["down_vest", "leather_armor", "plate_cuirass"], "护甲（10-31 棉甲删了）")
+	t.eq(by["charm"], ["charm_guard", "charm_haste", "charm_silence"], "CHARM-01 写符")
 	t.eq(by["trinket"], ["acid_vial", "bone_flute", "caltrops", "cargo_net", "ember_box", "falconer_glove", "felt_boots", "fire_jar", "hand_bell", "hand_warmer", "hide_drum", "horn_lute", "left_glove", "lime_pouch", "mailed_fists", "miners_lamp", "nailed_boots", "reed_pipe", "rope_gloves", "signal_smoke", "soft_soles", "spore_sachet"], "饰物十七张：GLOVE-01 手套靴子七件、EXTRACT-01 信号烟、MAP07-E 货网、MAP04-D 矿灯、MAP05-E 手炉、GEAR-01 孢子香囊、GEAR-02 炭盒、FLASK-01 瓶罐四样")
 	for g in SmithRecipeDef.GROUPS:
 		t.check(UiText.t("smithy.group_" + g) != "smithy.group_" + g, "%s 有名字" % g)

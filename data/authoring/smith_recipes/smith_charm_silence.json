@@ -1,0 +1,15 @@
+{
+  "id": "smith_charm_silence",
+  "output": "charm_silence",
+  "inputs": {
+    "linen_bolt": 1
+  },
+  "material_slots": [
+    {
+      "material": "crystal:any",
+      "count": 1
+    }
+  ],
+  "output_count": 2,
+  "group": "charm"
+}

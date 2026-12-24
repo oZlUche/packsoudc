@@ -27,7 +27,7 @@ const WEIGHT_MULT_KEY := "weight_mult"
 
 
 static func of(def: ItemDef) -> int:
-	if def == null or def.is_bag or not def.haul.is_empty():     # BAG-HAUL-01：搬货器具同包，不算重
+	if def == null or def.is_bag or not def.haul.is_empty() or Charms.is_charm(def):     # BAG-HAUL-01：搬货器具同包，不算重；CHARM-01：纸符也没有分量
 		return 0
 	if def.weight > 0:
 		return def.weight

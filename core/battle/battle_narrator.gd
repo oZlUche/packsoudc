@@ -230,6 +230,8 @@ class _Narration:
 					var broke := RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else "")
 					if broke != "":
 						_alone(i, e, _who(e.side) + " " + broke)
+				elif effect == Charms.EFFECT:     # CHARM-01
+					_alone(i, e, _who(e.side) + " " + Charms.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == ArrowTrick.EFFECT:     # ARROW-01
 					_alone(i, e, _who(e.side) + " " + ArrowTrick.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif Gloves.IDS.has(StringName(effect)):     # GLOVE-01

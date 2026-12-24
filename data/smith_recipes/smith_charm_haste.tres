@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_o6nfr"]
+
+[resource]
+script = ExtResource("1_o6nfr")
+id = &"smith_charm_haste"
+output = &"charm_haste"
+inputs = {
+"linen_bolt": 1
+}
+material_slots = Array[Dictionary]([{
+"count": 1,
+"material": "crystal:any"
+}])
+output_count = 2
+group = "charm"

@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [CHARM-01](../collaboration/推进/发布/2026-12-24-内容第二十八批.md#charm-01) | 七张纸符 | claude-1 | `collab/charm-01-r1` | 已指定，待开工 |
+> | [CHARM-01](../collaboration/推进/发布/2026-12-24-内容第二十八批.md#charm-01) | 七张纸符 | claude-1 | `claude/project-thread-jxumuu` | 做完，等前面的 PR 合并后开 PR |
 >
 > 全稿都已接手。
 

@@ -188,6 +188,8 @@ static func _settle(
 		owner.role.after_effects(rc, stamina_paid)
 	if RuleBreakers.echoes(rc):
 		_echo(ctx, owner, rc, rule.effects)
+	if Charms.doubles(rc):
+		_echo(ctx, owner, rc, rule.effects, {"effect": Charms.EFFECT, "phase": "twice"})     # CHARM-01 重字符
 	if tracked:
 		owner.role.launched(rc)
 	if starred:
@@ -239,11 +241,11 @@ static func _apply_effects(ctx: BattleContext, rc: RuleContext, effects: Array) 
 
 
 ## UNIQUE-01【空心环】：环心那件这一下再结算一次。不再付消耗、不发出手事件；这一次引出的事件只进战记，规则听不到，所以不会连锁
-static func _echo(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, effects: Array) -> void:
+static func _echo(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, effects: Array, note := {"effect": String(RuleBreakers.RING)}) -> void:
 	if not owner.is_alive() or rc.opponent() == null or not rc.opponent().is_alive():
 		return
 	ctx.echoing += 1
-	ctx.emit(BattleEvent.EFFECT_RESOLVED, owner.side, {"effect": String(RuleBreakers.RING), "uid": rc.source_uid()})
+	ctx.emit(BattleEvent.EFFECT_RESOLVED, owner.side, note.merged({"uid": rc.source_uid()}))
 	_apply_effects(ctx, rc, effects)
 	ctx.echoing -= 1
 
@@ -346,6 +348,9 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 		elif LateClasp.holds(owner, rt, ctx.now):
 			rec["reason"] = "held"     # UNIQUE-02
 			rt = null
+		elif Charms.holds(owner, callee, ctx.now):
+			rec["reason"] = "held"     # CHARM-01
+			rt = null
 	if rt == null:
 		return _record_call(ctx, owner, rec)
 	if linked:
@@ -406,6 +411,8 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	if tracked:
 		owner.role.before_effects(rc)
 	_apply_effects(ctx, rc, rt.rule.effects)
+	if Charms.doubles(rc):
+		_echo(ctx, owner, rc, rt.rule.effects, {"effect": Charms.EFFECT, "phase": "twice"})     # CHARM-01 重字符
 	if tracked:
 		owner.role.after_effects(rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
 	_again(ctx, owner, rt, rc)
