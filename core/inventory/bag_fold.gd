@@ -42,7 +42,7 @@ static func plain_def(def: ItemDef) -> bool:
 
 ## 这只包现在能不能折（空 = 能）
 static func bag_why(bag: ItemInstance) -> String:
-	if bag == null or not plain_def(bag.def) or size_of(bag) == Vector2i.ZERO or bag.state.has(PATCH_KEY):
+	if bag == null or not plain_def(bag.def) or size_of(bag) == Vector2i.ZERO or bag.state.has(PATCH_KEY) or FungusBag.is_fungus(bag):
 		return X_BAG
 	if bag.is_loan() or bag.state.has("role_loan") or bag.is_issued():
 		return X_LOAN

@@ -1,0 +1,48 @@
+{
+  "id": "envoy_on_site",
+  "display_name": "原处作证",
+  "display_names": {
+    "en": "Testimony on Site"
+  },
+  "faction": "envoy",
+  "order": 3,
+  "tier": "inquiry",
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "envoy_two_seals"
+  ],
+  "stages": [
+    {
+      "goal": "testify",
+      "where": "carry",
+      "params": {
+        "relic": "envoy_shield",
+        "rubbing": "envoy_rubbing"
+      },
+      "text": "到地图标出的遗骸处，取走旧盾或拓下盾背的字，带回营地",
+      "texts": {
+        "en": "At the marked remains, take the old shield or a rubbing of its back, and bring it to camp"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "盾还压在遗骸底下。搬走它，或者拓一份，都作数。",
+  "quotes": {
+    "en": "The shield still lies under the remains. Carry it off or take a rubbing. Either will do."
+  },
+  "replies": {
+    "relic": {
+      "zh": "盾摆在桌上，那块鹿皮也在。两家都没话说了。",
+      "en": "The shield is on the table, deerskin and all. Neither clan has a word to say."
+    },
+    "rubbing": {
+      "zh": "字拓得很清楚，盾也留在了原处。只可惜看不到那块皮。",
+      "en": "The letters came out clear, and the shield stays where it lay. A pity we can't see the patch."
+    }
+  },
+  "client": "使团书记",
+  "clients": {
+    "en": "Envoy clerk"
+  }
+}

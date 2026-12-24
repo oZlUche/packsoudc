@@ -119,7 +119,7 @@ func why_not(items: ItemDatabase, times: int = 1) -> String:
 
 
 ## 不放回地抽 [param n] 件
-static func _draw(items: ItemDatabase, ids: Array[StringName], n: int, rng: RandomNumberGenerator) -> Array:
+static func draw(items: ItemDatabase, ids: Array[StringName], n: int, rng: RandomNumberGenerator) -> Array:
 	var left := ids.duplicate()
 	var ws: Array[float] = []
 	for id in left:
@@ -145,8 +145,8 @@ func open(items: ItemDatabase, times: int = 1) -> bool:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("collector_vault:%d:%d" % [seed_value, opened])
 		var hit := rng.randi_range(1, 100) <= RED_PERCENT or dry >= PITY
-		var row := _draw(items, red, 1, rng) if hit else []
-		row.append_array(_draw(items, gold, PICKS - row.size(), rng))
+		var row := draw(items, red, 1, rng) if hit else []
+		row.append_array(draw(items, gold, PICKS - row.size(), rng))
 		rows.append(row)
 		dry = 0 if hit else dry + 1
 		opened += 1
@@ -200,7 +200,7 @@ func seek(items: ItemDatabase, kind: String, sub: StringName = &"") -> bool:
 		return false
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("collector_seek:%d:%d" % [seed_value, sought])
-	rows.append(_draw(items, seek_pool(items, kind, sub), PICKS, rng))
+	rows.append(draw(items, seek_pool(items, kind, sub), PICKS, rng))
 	sought += 1
 	chances -= SEEK_COST
 	return true

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Amps := preload("res://tests/run/amp_support.gd")
 const FuryTest = preload("res://tests/run/test_brutus_fury.gd")
 
 static func run_card(t: TestCase) -> void:
@@ -7,9 +8,9 @@ static func run_card(t: TestCase) -> void:
 
 	# 压舱：只按开战时来源武器 uid → 实际重量；快照后改 spec 不影响运行时
 	var spec := FuryTest._make_spec(1000)
-	spec.brutus_weight = {101: 4, 202: 5}
+	spec.amps = Amps.ballast({101: 4, 202: 5})
 	var attacker := FuryTest._make_actor(spec, 0, 0)
-	spec.brutus_weight[101] = 99
+	spec.amps.clear()
 	var defender := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 1)
 	var ctx := _ctx(attacker, defender)
 	t.eq(DamageResolver.deal(ctx, defender, 100 * StatMath.ONE, DamageTypes.PHYSICAL, 0, 101, DamagePacket.Route.ATTACK, &"ballast"), 108 * StatMath.ONE, "压舱按开战快照重量+8%")
@@ -30,7 +31,7 @@ static func run_card(t: TestCase) -> void:
 
 	# 首次越线含恰好半血；锁 1.25 后继续掉血、治疗回满都不改
 	var last_spec := FuryTest._make_spec(1000)
-	last_spec.brutus_last = true
+	BrutusBattle.of(last_spec).last = true
 	var last_actor := FuryTest._make_actor(last_spec, 0, 1)
 	var foe := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var last_ctx := _ctx(foe, last_actor)
@@ -49,7 +50,7 @@ static func run_card(t: TestCase) -> void:
 
 	# 持续伤害可以造成首次越线，但持续伤害本身不吃破釜沉舟
 	var dot_spec := FuryTest._make_spec(1000)
-	dot_spec.brutus_last = true
+	BrutusBattle.of(dot_spec).last = true
 	var dot_last := FuryTest._make_actor(dot_spec, 0, 1)
 	var dot_foe := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var dot_ctx := _ctx(dot_foe, dot_last)
@@ -59,7 +60,7 @@ static func run_card(t: TestCase) -> void:
 
 	# 单次重创到20%生命：锁1.4；自主直接伤害生效，持续/固定/反伤不生效
 	var heavy_spec := FuryTest._make_spec(1000)
-	heavy_spec.brutus_last = true
+	BrutusBattle.of(heavy_spec).last = true
 	var heavy := FuryTest._make_actor(heavy_spec, 0, 1)
 	var target := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var heavy_ctx := _ctx(target, heavy)
@@ -74,8 +75,8 @@ static func run_card(t: TestCase) -> void:
 
 	# 压舱与破釜沉舟叠加；破釜沉舟允许武器 uid 0，压舱只认对应武器 uid
 	var stack_spec := FuryTest._make_spec(1000)
-	stack_spec.brutus_weight = {101: 4, 202: 5}
-	stack_spec.brutus_last = true
+	stack_spec.amps = Amps.ballast({101: 4, 202: 5})
+	BrutusBattle.of(stack_spec).last = true
 	var stack_actor := FuryTest._make_actor(stack_spec, 0, 1)
 	var stack_target := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var stack_ctx := _ctx(stack_target, stack_actor)

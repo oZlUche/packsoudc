@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_kykuw"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_upfwh"]
+
+[sub_resource type="Resource" id="Resource_gpve5"]
+script = ExtResource("2_upfwh")
+goal = &"testify"
+params = {
+"relic": "envoy_shield",
+"rubbing": "envoy_rubbing"
+}
+where = &"carry"
+text = "到地图标出的遗骸处，取走旧盾或拓下盾背的字，带回营地"
+texts = {
+"en": "At the marked remains, take the old shield or a rubbing of its back, and bring it to camp"
+}
+
+[resource]
+script = ExtResource("1_kykuw")
+id = &"envoy_on_site"
+display_name = "原处作证"
+display_names = {
+"en": "Testimony on Site"
+}
+faction = &"envoy"
+order = 3
+tier = &"inquiry"
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"envoy_two_seals"])
+stages = Array[ExtResource("2_upfwh")]([SubResource("Resource_gpve5")])
+funds = 60
+quote = "盾还压在遗骸底下。搬走它，或者拓一份，都作数。"
+quotes = {
+"en": "The shield still lies under the remains. Carry it off or take a rubbing. Either will do."
+}
+client = "使团书记"
+clients = {
+"en": "Envoy clerk"
+}
+replies = {
+"relic": {
+"en": "The shield is on the table, deerskin and all. Neither clan has a word to say.",
+"zh": "盾摆在桌上，那块鹿皮也在。两家都没话说了。"
+},
+"rubbing": {
+"en": "The letters came out clear, and the shield stays where it lay. A pity we can't see the patch.",
+"zh": "字拓得很清楚，盾也留在了原处。只可惜看不到那块皮。"
+}
+}

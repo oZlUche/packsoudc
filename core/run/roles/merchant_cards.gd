@@ -48,7 +48,7 @@ static func useful(run: RunState, card_id: StringName) -> bool:
 	var key := String(card_id).trim_prefix("card_merchant_")
 	if not ORDER_CARDS.has(key) and not HAUL_CARDS.has(key):
 		return true
-	if run == null or run.chapter == null or run.chapter.id != MerchantRoute.CHAPTER:
+	if MerchantRoute.tier(run).is_empty():
 		return false
 	var opened: Array = MerchantRoute.state(run).get("orders", [])
 	if opened.size() < MerchantRoute.MAX_ORDERS:
@@ -131,7 +131,8 @@ static func now_text(run: RunState, card_id: StringName) -> String:
 		"card_merchant_haggle":
 			return tx("now_haggle") % [MerchantRoute.done_count(run), haggle_pct(run)]
 		"card_merchant_ramp":
-			var last := int((orders[-1] as Dictionary).get("pay", MerchantRoute.PAY)) if not orders.is_empty() else MerchantRoute.PAY - RAMP
+			var pay := int(MerchantRoute.tier(run).get("pay", MerchantRoute.LOW.pay))
+			var last := int((orders[-1] as Dictionary).get("pay", pay)) if not orders.is_empty() else pay - RAMP
 			return tx("now_ramp") % (last + RAMP)
 		"card_merchant_porter":
 			return tx("now_porter") % carried(run)
