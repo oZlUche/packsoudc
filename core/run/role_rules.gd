@@ -159,6 +159,8 @@ static func _chart(run: RunState, spec: CombatantSpec) -> void:
 			line += "A"
 		else:
 			line += "-"
+	for borrowed in StarColumns.tail(run, chart.uid).slice(2):     # ASTRO-MORE-01 借星：线尾多读盘外一件
+		line += borrowed
 	if line.begins_with("BB"):
 		spec.stream_heal = (3 + 2 * (line.count("B") - 2)) * StatMath.ONE
 	elif line.begins_with("AA"):

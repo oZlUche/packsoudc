@@ -134,4 +134,5 @@ func compile_run(input: CompileInput, run: RunState, commit: bool) -> void:
 			sealed[item.uid] = true
 	var kits := KitModule.of(run)
 	recolor = kits.tools.prism_map() if kits != null and not kits.paused else {}     # KIT-02 分光镜
+	tail = StarColumns.tail(run, active_uid)     # ASTRO-MORE-01 借星
 	compile_into(input, run, commit, 0.0)

@@ -7,6 +7,7 @@ class_name RoleRun
 extends RefCounted
 
 const ALL := {
+	&"astrologer": "res://core/run/roles/astrologer_run.gd",
 	&"brutus": "res://core/run/roles/brutus_run.gd",
 	&"gambler": "res://core/run/roles/gambler_run.gd",
 	&"merchant": "res://core/run/roles/merchant_run.gd",

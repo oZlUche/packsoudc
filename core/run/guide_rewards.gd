@@ -32,7 +32,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 			haste_pct += 15.0
 		if stars >= 6:
 			haste_pct += 15.0
-		spec.baseline.ensure(KEY_CORE_HASTE_PCT).base = int(haste_pct)
+		spec.baseline.ensure(KEY_CORE_HASTE_PCT).base += int(haste_pct)     # 借星的风先加过了
 		if bool(state.get("arrived", false)) and not state.get("opening_used", false):
 			spec.baseline.ensure(KEY_CORE_OPENING_ARMOR_PCT).base = 10
 
