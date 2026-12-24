@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [LINK-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#link-01) | 连续远征，先做两张图 | claude-3 | `collab/link-01-r1` | 已交 [#3278](https://github.com/oZlUche/packsoudc/pull/3278) |
+> | [LINK-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#link-01) | 连续远征，先做两张图 | claude-3 | `collab/link-01-r1` | 已入 main #3278 |
 >
 > 全稿都已接手。
 
