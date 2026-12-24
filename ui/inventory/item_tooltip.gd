@@ -460,6 +460,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
 		var hot := Fuel.hot(board, inst)
 		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
+	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
+	if toss != "":
+		lines.append(toss)
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if LivingBand.held(inst):     # MAP06-E 活根环

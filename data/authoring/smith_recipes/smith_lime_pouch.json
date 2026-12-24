@@ -1,0 +1,10 @@
+{
+  "id": "smith_lime_pouch",
+  "output": "lime_pouch",
+  "inputs": {
+    "linen_bolt": 1,
+    "raw_salt": 1
+  },
+  "funds": 30,
+  "group": "trinket"
+}

@@ -979,6 +979,15 @@ const TEXT := {
 	"tip.breaker_now": {"zh": "现在：%s", "en": "Now: %s"},
 	"tip.breaker_spare": {"zh": "背包里已有一件在起作用", "en": "Another one in the pack is already in effect"},
 	"log.snapped_string": {"zh": "%s靠【断弦】出手，付了 %d 点生命", "en": "%s acted through Snapped String, paying %d HP"},
+	# FLASK-01 瓶罐
+	"trig.above_fired": {"zh": "上方挨着的%s出手时", "en": "When the %s directly above activates"},
+	"fx.strip_armor": {"zh": "打掉对手现有护甲的 %d%%，至少 %s 点", "en": "strip %d%% of the foe's current armor, at least %s"},
+	"tip.flask_with": {"zh": "跟着%s扔出去", "en": "Thrown along with %s"},
+	"tip.flask_idle": {"zh": "上方没有武器，不会扔出去", "en": "No weapon above; it will not be thrown"},
+	"log.flask_void": {"zh": "%s无效，%s免疫%s", "en": "%s has no effect: %s is immune to %s"},
+	"log.flask_no_armor": {"zh": "%s无效，%s没有护甲", "en": "%s has no effect: %s has no armor"},
+	"log.flask_strip": {"zh": "%s打掉%s %s 点护甲", "en": "%s strips %s of %s armor"},
+	"battle.flask_void": {"zh": "无效", "en": "No effect"},
 	# WEAPON-01 出手习惯
 	"log.habit_push": {"zh": "%s抽得%s提前 %s 秒", "en": "%s speeds %s up by %ss"},
 	"log.habit_delay": {"zh": "%s缠住%s，推迟 %s 秒", "en": "%s tangles %s, delaying it %ss"},

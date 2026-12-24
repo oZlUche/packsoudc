@@ -1,0 +1,32 @@
+{
+  "id": "lime_blind",
+  "display_name": "蒙眼",
+  "display_names": {
+    "en": "Limed Eyes"
+  },
+  "is_debuff": true,
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_before_damage",
+        "direction": "DEALT",
+        "route_filter": "ATTACK"
+      },
+      "cadence": {
+        "type": "always"
+      },
+      "costs": [
+        {
+          "type": "status_stack",
+          "buff_id": "lime_blind"
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_damage",
+          "percent": -50
+        }
+      ]
+    }
+  ]
+}

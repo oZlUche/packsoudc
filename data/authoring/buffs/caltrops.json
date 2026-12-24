@@ -1,0 +1,33 @@
+{
+  "id": "caltrops",
+  "display_name": "扎脚",
+  "display_names": {
+    "en": "Spiked"
+  },
+  "is_debuff": true,
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_item_fired",
+        "include_self": true
+      },
+      "cadence": {
+        "type": "always"
+      },
+      "costs": [
+        {
+          "type": "status_stack",
+          "buff_id": "caltrops"
+        }
+      ],
+      "effects": [
+        {
+          "type": "deal_damage",
+          "target": "SELF",
+          "amount": 3.0,
+          "damage_stat": ""
+        }
+      ]
+    }
+  ]
+}
