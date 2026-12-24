@@ -107,6 +107,13 @@
       "node_types": [
         "elite"
       ]
+    },
+    {
+      "enemy": "rope_walker",
+      "share": 0.2,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

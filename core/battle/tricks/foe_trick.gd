@@ -32,6 +32,9 @@ const ALL := {
 	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
 	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
 	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
+	&"candle_guard": "res://core/battle/tricks/candle_guard.gd",     # ELITE-05
+	&"twin_dolls": "res://core/battle/tricks/twin_dolls.gd",
+	&"rope_walk": "res://core/battle/tricks/rope_walk.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"

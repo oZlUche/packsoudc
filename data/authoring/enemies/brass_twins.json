@@ -1,0 +1,44 @@
+{
+  "id": "brass_twins",
+  "display_name": "一对铜偶",
+  "display_names": {
+    "en": "Brass Twins"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 220,
+    "block": 2
+  },
+  "signature": [
+    "doll_saber",
+    "doll_saber"
+  ],
+  "item_tags": [
+    "clockwork"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "construct",
+  "immune_buffs": [
+    "bleed",
+    "poison",
+    "fungal_blood",
+    "scorched_blood"
+  ],
+  "loot_filler": [
+    "brass_gear"
+  ],
+  "bagless": true,
+  "signature_only": true,
+  "trick": "twin_dolls"
+}
