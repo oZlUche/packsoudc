@@ -241,7 +241,7 @@ static func run_talk(t: TestCase) -> void:
 	for lang in ["zh", "en"]:
 		UiText.lang = lang
 		for a: String in ids:
-			t.check(RoadSignText.REPLIES.has(a) and RoadSignText.who(a) != UiText.t("sign.someone"), "%s 会回话" % a)
+			t.check(SignLines.REPLIES.has(a) and RoadSignText.who(a) != UiText.t("sign.someone"), "%s 会回话" % a)
 			for b: String in ids:
 				if a < b:
 					var two := RoadSignText.talk(RoadSigns.pair_of(b, a))

@@ -100,7 +100,7 @@ static func frame_map(t: TestCase, root: Window) -> void:
 	t.check(box != null, "弹出来看")
 	if box != null:
 		var said := "\n".join(Setup._texts(box))
-		t.check(said.contains("2026-12-20") and said.contains(RoadSignText.who("andreus")) and said.contains(RoadSignText.REPLIES["marcus"]["zh"]), said)
+		t.check(said.contains("2026-12-20") and said.contains(RoadSignText.who("andreus")) and said.contains(SignLines.REPLIES["marcus"]["zh"]), said)
 		(box.find_child("Ok", true, false) as Button).pressed.emit()
 	screen._sync_sign()
 	t.check(screen.sign_box() == null, "只弹一次")
@@ -114,7 +114,7 @@ static func frame_map(t: TestCase, root: Window) -> void:
 	camp._sync_letter()
 	t.check(camp._talk_key.visible, "营地里有人在聊")
 	camp.show_sign_talk()
-	t.check("\n".join(Setup._texts(camp._talk_sheet)).contains(RoadSignText.TALKS["andreus+marcus"][1]["zh"]), "说的是那一句")
+	t.check("\n".join(Setup._texts(camp._talk_sheet)).contains(SignLines.TALKS["andreus+marcus"][1]["zh"]), "说的是那一句")
 	camp.close_sign_talk()
 	t.check(not camp._talk_key.visible, "只说一次")
 	game.queue_free()
