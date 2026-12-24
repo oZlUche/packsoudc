@@ -11,6 +11,8 @@ const ALL := {
 	&"rope_cut": "res://core/battle/tricks/rope_cut.gd",
 	&"cargo_weight": "res://core/battle/tricks/cargo_weight.gd",
 	&"cold_bite": "res://core/battle/tricks/cold_bite.gd",
+	&"two_hands": "res://core/battle/tricks/two_hands.gd",     # FOE-VARIANT-01
+	&"split_teeth": "res://core/battle/tricks/split_teeth.gd",
 	&"root_drink": "res://core/battle/tricks/root_drink.gd",     # MAP06-C
 	&"echo_guard": "res://core/battle/tricks/echo_guard.gd",
 	&"resin_coat": "res://core/battle/tricks/resin_coat.gd",
@@ -123,6 +125,11 @@ func suffer(_ctx: BattleContext, amount: int) -> int:
 
 ## 自己的规则这一次的冷却
 func period(_rc: RuleContext, base: int) -> int:
+	return base
+
+
+## 开战时那一轮冷却走多久（只问一次）
+func first(_rc: RuleContext, base: int) -> int:
 	return base
 
 
