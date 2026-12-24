@@ -261,3 +261,22 @@ static func frame_fail(t: TestCase, root: Window) -> void:
 	var run := flow.begin(_chapter(&"free_mode"), null, 5)
 	t.check(run != null and not run.module_inputs.has(Sluice.INPUT) and flow.meta.funds == 100, "废墟：当没开")
 	F._close(game)
+
+
+static func frame_rubbing(t: TestCase, root: Window) -> void:
+	t.begin("SLUICE-01、RUBBING-01 · 用拓本的这一趟开不了闸，写原因；不用拓本又能开")
+	var game = _game(root, 100)
+	var flow: GameFlow = game.flow
+	var setup = _at_map(game, &"sunken_mine")
+	var d: DifficultyDef = setup.difficulty()
+	flow.meta.commissions.perks[MapRubbing.BOOK] = {"sunken_mine": {"chapter": "sunken_mine", "scale": String(setup.scale_id),
+		"difficulty": String(d.id) if d != null else "", "walked": [], "map": setup.base_graph(setup.chapter(), setup.scale_id).to_dict()}}
+	setup._rebuild_map_list()
+	setup.choose_sluice(0)
+	t.check(not setup.sluice_gate().is_empty(), "先开了第一道")
+	setup.choose_rubbing(true)
+	t.check(setup.rub_now() and setup.sluice_gate().is_empty() and setup.sluice_price() == 0, "改用拓本：闸作废，不收钱")
+	t.check(_key(setup, 0).disabled and setup.sluice_note(0) == UiText.t("sluice.no_rub"), "灰着，写原因")
+	setup.choose_rubbing(false)
+	t.check(not _key(setup, 0).disabled, "不用拓本又能开")
+	game.free()
