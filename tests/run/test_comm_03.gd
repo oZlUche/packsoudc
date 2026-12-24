@@ -188,3 +188,18 @@ static func run_achieve(t: TestCase) -> void:
 		t.eq(mine, row[2], str(row[0]))
 		t.check(f.check_achievements().is_empty(), "只记一次")
 	S.cleanup(C1.SLOT)
+
+
+static func run_card(t: TestCase) -> void:
+	t.begin("COMM-03 · 委托卡的报酬写明给几卷纱布；不给东西的没有这一项")
+	var f := _camp()
+	var p: Control = load("res://ui/game/commission_panel.gd").new()
+	p.setup(f)
+	var want := UiText.t("gift.item") % [Names.of(f.items.get_def(&"bandage")), 2]
+	for id in ALL:
+		var card: Control = p._card(Commissions.def(id))
+		var said := card.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == want)
+		t.eq(said, id == LAMP, "%s" % id)
+		card.free()
+	p.free()
+	S.cleanup(C1.SLOT)
