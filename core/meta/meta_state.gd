@@ -80,6 +80,8 @@ var battles_won: int = 0
 var core_kills: Dictionary = {}
 var extracted_faces: Array[StringName] = []
 var feats: Dictionary = {}
+## DISPUTE-01（[Sides]）：遇到过的「两边都有道理」：事件 id → 帮了哪一方（空串 = 没帮谁）
+var sides: Dictionary = {}
 ## 091：看过「本图规则」卡的章节 id（第一次进图弹，之后不弹）
 var seen_rules: Array[StringName] = []
 ## 166：看过的界面教程（[CoachOverlay] 的步骤 id，序章是 `prologue_map`）—— 每个存档位放一次，调试台里能重放
@@ -1303,6 +1305,8 @@ func to_dict() -> Dictionary:
 		out["extracted_faces"] = _names_of(extracted_faces)
 	if not feats.is_empty():
 		out["feats"] = feats.duplicate()
+	if not sides.is_empty():
+		out["sides"] = sides.duplicate()     # DISPUTE-01
 	if ice_road_learned:
 		out["ice_road_learned"] = true
 	if bunkhouse_learned:
@@ -1476,6 +1480,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		Feats._add_face(m, String(id))
 	for id in d.get("feats", {}):
 		m.feats[String(id)] = int(d["feats"][id])
+	m.sides = Sides.read(d.get("sides"))
 	var wishes: Variant = d.get("market_wishes", {})
 	if wishes is Dictionary:
 		for key in wishes:

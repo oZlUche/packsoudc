@@ -238,6 +238,8 @@ var map_positions: Dictionary = {}
 var guests: Array[StringName] = []
 ## 这一局事件动过的声望，`{"阵营 id:+" / "阵营 id:-": 动了多少}`：同一方加一次、减一次为止
 var rep_moves: Dictionary = {}
+## DISPUTE-01：开局那一刻遇到过的「两边都有道理」和帮了谁（[member MetaState.sides] 的抄本，整局不变）
+var sides: Dictionary = {}
 ## 信仰定义（8-4）：持有方给，名字与说明用；激活规则见 [FaithState]
 var faith_defs: Dictionary = {}
 ## 信仰重构 A：玩家**显式选择**的信仰 id（空 = 不奉神）。只有 [method select_faith] 改它；拾取、移动、整理、交易、合成都不改。
@@ -461,6 +463,7 @@ static func start(
 	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._read_guests(p_module_inputs.get(GUEST_INPUT))
+	s.sides = Sides.read(p_module_inputs.get(Sides.INPUT))
 	s._resolve_rules()
 	if p_module_inputs.has(MapRubbing.INPUT):
 		s.map = MapRubbing.build(p_module_inputs[MapRubbing.INPUT], p_chapter.map_source, p_seed)     # RUBBING-01：照拓本铺
@@ -510,6 +513,7 @@ static func start(
 	if p_difficulty != null and p_chapter.profile == &"":
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
 	Weather.light_altar(s)     # WEATHER-02：旧阵回光
+	Sides.shape_map(s)     # DISPUTE-01：矿井最深一层的资源点
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
 	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
@@ -623,6 +627,7 @@ func pick_spawn(id: int) -> bool:
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
 		guardian_original = {}
+		Sides.look_across(self)     # DISPUTE-01：最后看，前面占了的点已经定了
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
@@ -1143,6 +1148,7 @@ func buff_context() -> RunContext:
 			ctx.weight_pct.append(cage)
 	RoleRun.of(self).modify(self, ctx)     # 478
 	Weather.modify(self, ctx)     # WEATHER-01
+	Sides.modify(self, ctx)     # DISPUTE-01
 	return ctx
 
 
@@ -2188,6 +2194,7 @@ func _resolve_rules() -> void:
 	if node_rules != null:
 		node_rules = node_rules.with_chapter_events(chapter.chapter_events)     # 303：地图专属事件并进来（副本，不动共用的那份）
 		node_rules = node_rules.without_absent(guests)     # EVENT-MORE-02
+		node_rules = node_rules.without_events(sides)     # DISPUTE-01：遇到过的不再出
 	economy = _rule_asset("economy_rules", chapter.economy_rules) as EconomyRules
 
 
@@ -2443,6 +2450,8 @@ func _wire_events() -> void:
 	hooks.register(&"water_searches", func(node: MapNode) -> int: return Weather.water_searches(self, node))
 	hooks.register(&"has_buff_tag", has_buff_tag)
 	hooks.register(&"move_rep", move_rep)
+	hooks.register(&"take_side", func(side: StringName, other: StringName, gain: int, lose: int) -> Dictionary: return Sides.take(events.meta, side, other, gain, lose, items))
+	hooks.register(&"side_search", func(session: SearchSession) -> void: Sides.search(self, session))
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
 	hooks.register(&"red_drop", func(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
@@ -2489,6 +2498,7 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
 	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return _won_corpse(n, corpse))     # P07-L1-17
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
+	events.rested.connect(func(n: MapNode, _got: int): Sides.rested(self, n))     # DISPUTE-01
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
@@ -2972,6 +2982,8 @@ func to_dict() -> Dictionary:
 		out["guests"] = guests.map(func(id: StringName) -> String: return String(id))     # EVENT-MORE-02
 	if not rep_moves.is_empty():
 		out["rep_moves"] = rep_moves.duplicate()
+	if not sides.is_empty():
+		out["sides"] = sides.duplicate()     # DISPUTE-01
 	if not loft.is_empty():
 		out["loft"] = loft.duplicate(true)
 	if not ice_road.is_empty():
@@ -3260,6 +3272,7 @@ static func from_dict(
 	s.enemies = p_enemies
 	s.sets = p_sets
 	s._read_guests(d.get("guests"))     # EVENT-MORE-02
+	s.sides = Sides.read(d.get("sides"))
 	if d.get("rep_moves") is Dictionary:
 		for key in d.rep_moves:
 			s.rep_moves[String(key)] = int(d.rep_moves[key])

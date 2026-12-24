@@ -114,6 +114,9 @@ var service_options: Callable = Callable()
 var picker: Callable = Callable()
 ## EXTRACT-01：这家店开张时会不会有信号烟
 var smoke_slot := false
+## DISPUTE-01：这家店总有一件药品打折（[constant Sides.REMEDY_PRICE]），[member deal_uid] 是哪一件（-1 = 没有，进存档）
+var remedy_deal := false
+var deal_uid: int = -1
 ## TRADE-01：行商的行情（[MerchantMarket]）；null = 没有，一律照平常价收
 var market: MerchantMarket = null
 
@@ -123,11 +126,12 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0, p_smoke: bool = false
+	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0, p_smoke: bool = false, p_remedy: bool = false
 ) -> void:
 	more_stock = p_more
 	picker = p_picker
 	smoke_slot = p_smoke
+	remedy_deal = p_remedy
 	bag_pool = p_bag_pool
 	node = p_node
 	rules = p_rules
@@ -142,12 +146,14 @@ func _init(
 		purse = int(saved.get("purse", 0))
 		refreshed = int(saved.get("refreshed", 0))
 		first_used = bool(saved.get("first_used", false))
+		deal_uid = int(saved.get("deal", -1))
 		for i in saved.get("belt_sold", []):
 			belt_sold.append(int(i))
 		_roll_belt()
 	else:
 		purse = rules.purse_at(depth) if rules != null else 0
 		_stock()
+		_mark_deal()
 		_roll_belt()
 	if stall_active:
 		_setup_stall()
@@ -217,6 +223,8 @@ func goods_price(inst: ItemInstance) -> int:
 	var p := price_of_value(inst.def, ItemValue.unit_of(inst), rules, price_mult)
 	if ItemValue.damaged(inst):
 		p = maxi(1, roundi(float(p) * inst.def.wear.broken_value_ratio))
+	if inst.uid == deal_uid:     # DISPUTE-01
+		p = maxi(1, roundi(float(p) * Sides.REMEDY_PRICE))
 	return p * inst.stack_count()
 
 
@@ -230,6 +238,8 @@ func first_price(inst: ItemInstance) -> int:
 	if ItemValue.damaged(inst):
 		one = maxi(1, roundi(float(one) * inst.def.wear.broken_value_ratio))
 		cut = maxi(1, roundi(float(cut) * inst.def.wear.broken_value_ratio))
+	if inst.uid == deal_uid:     # DISPUTE-01：两种折不叠，取便宜的
+		return mini(full, cut)
 	return full - maxi(0, one - cut)
 
 
@@ -695,7 +705,39 @@ func _swap_goods(seed_key: String, price: int) -> bool:
 		board.end_batch()
 		return false
 	board.end_batch()
+	_mark_deal()
 	return true
+
+
+## DISPUTE-01：货架上挑一件药品打折；一件都没有就补一件（摆不下让最小的一件普通货）
+func _mark_deal() -> void:
+	if not remedy_deal or items == null or rules == null:
+		return
+	deal_uid = _find_remedy()
+	if deal_uid >= 0:
+		return
+	var ids: Array[StringName] = candidates(rules, items).filter(func(id: StringName) -> bool: return items.get_def(id).tags.has(Sides.REMEDY))
+	if ids.is_empty():
+		return
+	var roll := RandomNumberGenerator.new()
+	roll.seed = hash("%d:shop_remedy:%d" % [node.content_seed if node != null else 0, refreshed])
+	var weights: Array[float] = []
+	for id in ids:
+		weights.append(rules.shop_rarity_weight(items.get_def(id).rarity, depth))
+	var inst := ItemInstance.create(items.get_def(ids[_weighted(roll, weights)]), 0)
+	inst.set_basis(ItemValue.of_instance(inst))
+	if not board.try_add(inst):
+		_make_room_for(inst.def)
+	deal_uid = _find_remedy()
+
+
+func _find_remedy() -> int:
+	var best: ItemInstance = null
+	for v in board.items():
+		var inst := v as ItemInstance
+		if _is_goods(inst) and inst.def.tags.has(Sides.REMEDY) and (best == null or inst.uid < best.uid):
+			best = inst
+	return best.uid if best != null else -1
 
 
 ## COLLECTOR-03：随行商人跟着换了一张图 —— 免费换一批普通货，钱袋、你卖给他的、刷新记录都不动
@@ -1218,5 +1260,7 @@ func _persist() -> void:
 			node.content["shop"]["refreshed"] = refreshed     # 319：没刷过不写键（老档逐字节不变）
 		if first_used:
 			node.content["shop"]["first_used"] = true     # TECH-TREE-01：同上
+		if deal_uid >= 0:
+			node.content["shop"]["deal"] = deal_uid     # DISPUTE-01：同上
 		if stall_active:
 			node.content["stall"] = _stall_save()

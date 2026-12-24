@@ -1269,6 +1269,8 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	if eligible:
 		reward.spent = true
 	var rolled := won_rolled(node, type, content, ctx, reward if eligible else {})
+	if hooks.run_context().beast_spoils and Weather.herd_drop(content, enemies, items) != &"":
+		counted.emit(Sides.BEAST_TALLY, 1)     # DISPUTE-01：一局只算头两场
 	var decision: Dictionary = rolled.get(CORE_DECISION, {})
 	rolled.erase(CORE_DECISION)
 	var bonus := bounty_drop(node, type)
@@ -1327,6 +1329,10 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 	var spoil := Weather.herd_drop(content, enemies, items) if hooks.run_context().herd_spoils else &""     # WEATHER-01 兽群过境
 	if spoil != &"":
 		(rolled["treasure"] as Array).append(spoil)
+	if hooks.run_context().beast_spoils:     # DISPUTE-01 给它们留着
+		var more := Weather.herd_drop(content, enemies, items)
+		if more != &"":
+			(rolled["treasure"] as Array).append(more)
 	var decision := {}
 	if eligible:
 		var level := difficulty_def.level if difficulty_def != null else 0
@@ -1432,6 +1438,7 @@ func _search_session(node: MapNode) -> SearchSession:
 	session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 	session.produce = node.produce     # 267 B
 	_apply_kind(session, node)     # 267 C
+	hooks.side_search(session)     # DISPUTE-01
 	# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
 	var wr: WeakRef = weakref(session)
 	var sr := rules.search
@@ -1741,7 +1748,7 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 	var private := depth >= 0.0
 	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
 	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
-		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private)
+		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private, ctx.shop_remedy and not private and not caravan)
 	session.sell_mult = 1.0 if private else ctx.fair_sell
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
 	session.first_mult = hooks.run_context().shop_first_mult     # TECH-TREE-01【大单】

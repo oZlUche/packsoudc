@@ -106,6 +106,9 @@ var echo_tags: Array[StringName] = []
 var fewer_searches: int = 0
 ## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
 var water_searches: int = 0
+## DISPUTE-01（[method Sides.search]）：头一次搜到东西时多给的一件（空 = 没有）；抽到的每一件换成高一档的
+var gift: StringName = &""
+var raise_tier := false
 
 
 ## 一共能搜几次：规则的上限 + buff 给的；节点内容里的 `search_max` 覆盖规则（083 序章的教程点）
@@ -162,6 +165,10 @@ func search() -> Dictionary:
 		var crng: RandomNumberGenerator = drawn["crng"]
 		if normal_drew:
 			_echo(got)
+			if gift != &"":     # DISPUTE-01 药圃：一处多给一回
+				got.append(gift)
+				gift = &""
+				node.content[Sides.GIVEN] = true
 		if not detached:
 			keep_tip(got)
 		found.append_array(got)
@@ -252,6 +259,27 @@ func search() -> Dictionary:
 	return result
 
 
+## DISPUTE-01：每一件换成高一档的同类（资源点还是那一种）。那一档抽不到就不换；随机数另起一条，不挪主随机数
+func _raise(got: Array[StringName]) -> void:
+	var roll := RandomNumberGenerator.new()
+	roll.seed = hash([rng.state, searches_done, "side_raise"])
+	var pool := SearchSession.candidates(rules, items)
+	for i in got.size():
+		var d := items.get_def(got[i])
+		if d == null or d.is_bag or rules.rarity_weight(d.rarity + 1, depth, node.danger if node != null else 0) <= 0.0:
+			continue
+		var same_kind := not only_tags.is_empty() and SearchSession.in_kind(d, only_tags)
+		var ids: Array[StringName] = pool.filter(func(id: StringName) -> bool:
+			var up := items.get_def(id)
+			return up.rarity == d.rarity + 1 and (not same_kind or SearchSession.in_kind(up, only_tags)))
+		var weights: Array[float] = []
+		for id in ids:
+			weights.append(SearchSession.weight_mult(items.get_def(id), produce))
+		var k := MapRng.pick_index(weights, roll)
+		if k >= 0:
+			got[i] = ids[k]
+
+
 ## WEATHER-01 下雨：[param got] 里头一件对得上标签的再添一份。不掷随机数
 func _echo(got: Array[StringName]) -> void:
 	for id in got:
@@ -277,6 +305,8 @@ func _draw_ids(k: int) -> Dictionary:
 	var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
 	var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
 	got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier, sample_owner.get_ref() if sample_owner != null else null)
+	if raise_tier:
+		_raise(got)
 	var drew := not got.is_empty()
 	if bonus_items > 0 and not only_tags.is_empty():
 		var extra := _bonus_draw(bonus_items)

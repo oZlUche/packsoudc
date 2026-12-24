@@ -119,7 +119,8 @@
       "event_mine_collapse": 1,
       "event_mine_gallery": 1,
       "event_mine_lunch": 1,
-      "event_mine_bell": 1
+      "event_mine_bell": 1,
+      "event_side_pump": 1
     }
   },
   "economy_rules": "standard",
