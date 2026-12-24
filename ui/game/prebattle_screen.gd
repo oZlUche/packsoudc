@@ -1186,7 +1186,11 @@ func steal_try() -> Dictionary:
 	_steal_btn.disabled = true     # 一页只按一次（结果出来前不再发）
 	var res := flow.steal(_steal_view)
 	if bool(res.get("ok", false)) and bool(res.get("hit", false)):
+		_save_box.visible = false
 		open_steal_pick(res["offer"])
+	elif String(res.get("why", "")) == P07TheftSettlement.X_SAVE:
+		_steal_btn.disabled = false     # 没写成档、已放回原样：同趁乱脱身，原样可再按
+		_say_save_failed(_steal_btn)
 	elif not bool(res.get("ok", false)) and not bool(res.get("empty", false)):
 		_steal_btn.disabled = false
 		_steal_btn.tooltip_text = P07TheftSettlement.tx("no")
