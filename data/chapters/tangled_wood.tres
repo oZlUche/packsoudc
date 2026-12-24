@@ -11,9 +11,9 @@
 [sub_resource type="Resource" id="Resource_6ff05"]
 script = ExtResource("1_oreo3")
 type_weights = {
-"battle": 3,
+"battle": 3.6,
 "chest": 1,
-"elite": 1,
+"elite": 1.73,
 "event": 2,
 "random": 2,
 "search": 3
@@ -81,9 +81,9 @@ biases = {
 "chest": 1
 },
 "weights": {
-"battle": 1.5,
+"battle": 1.8,
 "chest": 2,
-"elite": 0.5,
+"elite": 0.87,
 "event": 1.5,
 "random": 1,
 "search": 4
@@ -97,8 +97,8 @@ biases = {
 "plant": 1.6
 },
 "weights": {
-"battle": 1.5,
-"elite": 0.5,
+"battle": 1.8,
+"elite": 0.87,
 "event": 2,
 "random": 2,
 "search": 3
@@ -112,8 +112,8 @@ biases = {
 "battle": 1
 },
 "weights": {
-"battle": 6,
-"elite": 2,
+"battle": 7.2,
+"elite": 3.46,
 "event": 1,
 "random": 1,
 "search": 1
@@ -167,5 +167,6 @@ hands_share = 0.2
 old_event_share = 0.35
 sky_event_share = 1.0
 later_share = 0.3
+loot_depth = 0.1
 root_rule = SubResource("Resource_5u0oj")
 step_limit = 34

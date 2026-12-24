@@ -20,11 +20,11 @@ fixed_fuel = {
 script = ExtResource("2_tn1k1")
 type_weights = {
 "battle": 3,
-"chest": 1,
-"elite": 1,
+"chest": 1.44,
+"elite": 1.2,
 "event": 2,
 "random": 2,
-"search": 3
+"search": 3.6
 }
 quota = {
 "elite": [0, 2],
@@ -76,19 +76,19 @@ danger_by_row = Array[int]([0, 0, 1, 1, 2, 2, 2, 2])
 rules = SubResource("Resource_lqr6m")
 left_weights = {
 "battle": 4,
-"chest": 0.5,
-"elite": 1,
+"chest": 0.72,
+"elite": 1.2,
 "event": 2,
 "random": 2,
-"search": 2
+"search": 2.4
 }
 right_weights = {
 "battle": 2,
-"chest": 2,
-"elite": 1,
+"chest": 2.88,
+"elite": 1.2,
 "event": 2,
 "random": 2,
-"search": 4
+"search": 4.8
 }
 scales = Array[ExtResource("3_232kk")]([SubResource("Resource_rt34g"), SubResource("Resource_rs86f"), SubResource("Resource_d77yu")])
 left_produce = {
@@ -156,6 +156,7 @@ hands_share = 0.2
 old_event_share = 0.35
 sky_event_share = 0.45
 later_share = 0.3
+loot_depth = 0.8
 chill_rule = SubResource("Resource_1ffcf")
 step_limit = 34
 map_skin = &"frozen_ford"

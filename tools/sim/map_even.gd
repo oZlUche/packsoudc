@@ -1,5 +1,5 @@
 ## MAP-EVEN-01：七张主图各带十二套构筑走完整局，量五样：撤离几成、净带出价值（只算撤离的，扣掉带进去的）、用掉几成行动钟、
-## 打了几场、倒在哪种点上。普通难度、中图、白天、没有天候；机器人是 [InsightBench] 的 explore，不找首领。
+## 打了几场、倒在哪种点上。普通难度、中图、白天、没有天候；机器人是 [InsightBench] 的 careful（留得住回头路才走），不找首领。
 ## 包固定拼满整块棋盘，免得比的是谁的包大。一局一行写进 JSON，配对比较靠同一张种子表。
 ## godot --headless --path . --script res://tools/sim/map_even.gd -- <主图 id，逗号隔开或 all> <每套几局> <输出.json>
 extends CliTool
@@ -9,6 +9,8 @@ const MAPS := ["free_mode", "clockwork_hourglass", "thunder_ridge", "sunken_mine
 ## 安德烈乌斯的 7×6 正好铺满
 const BAGS := [["war_pack", Vector2i(0, 0)], ["bag_leather", Vector2i(4, 0)], ["war_pack", Vector2i(0, 3)], ["bag_leather", Vector2i(4, 3)]]
 const WHO := "andreus"
+## 出门带的钱：够付一次撤离费，还剩一点应付路上收钱的（玩家可以卖东西，机器人不会）
+const FUNDS := 120
 
 
 func run() -> void:
@@ -29,12 +31,13 @@ func run() -> void:
 		kits[kit] = RunState.layout_of(board)
 	var out: Array[Dictionary] = []
 	print("| 图 | 撤离 | 净带出 | 行动钟 | 打赢 | 精英 | 搜索 | 倒在 |\n|---|---:|---:|---:|---:|---:|---:|---|")
+	## 每套装备走自己的一批种子：同一张图换装备走出来差不多，全用一批等于只量了几张图
 	for map: String in maps:
 		var rows: Array[Dictionary] = []
 		for kit: String in kits:
 			for i in runs:
 				var row := InsightBench.play(ctx, {"chapter": map, "character": WHO, "preset": "", "layout": kits[kit], "scale": "medium",
-					"seed": 1000 + i, "strategy": "explore", "skip_core": true})
+					"seed": 1000 + kits.keys().find(kit) * 1000 + i, "funds": FUNDS, "strategy": "careful", "skip_core": true})
 				row.merge({"map": map, "kit": kit})
 				rows.append(row)
 		out.append_array(rows)
