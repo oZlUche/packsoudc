@@ -5612,6 +5612,8 @@ func _commit_leg() -> void:
 	meta.boss_kills += 1
 	meta.chapter_extractions[String(first["chapter"])] = meta.chapter_extractions_of(StringName(String(first["chapter"]))) + 1
 	Feats.absorb_leg(meta, String(first["chapter"]), first["cores"])
+	if formal_run():
+		Regulars.on_leg(meta, run, first)     # NPC-01
 	_learn_places(first["learned"])
 	_learn_core(first["core_encounter"], String(first["clue"]))
 	if chapter != null:
