@@ -41,8 +41,7 @@ static func frame_expedition_page(t: TestCase, root: Window) -> void:
 	var card := board.last_plate.find_child("Card", true, false) as PanelContainer
 	t.check(card != null and (card.get_theme_stylebox("panel") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_STONE_SLATE), "里面一块深石板卡")
 	# 264 §三：集市 / 铁匠铺换整屏背景，别的页回基地底图；这两页不垫粗布
-	var exp_bg := "home/scene_expedition" if UiTheme.art("home/scene_expedition") != null else UiTheme.ART_HOME_BG
-	t.eq(screen.backdrop_name(), exp_bg, "271：出征页铺自己的场景图（图在时；缺图回基地底图）：%s" % exp_bg)
+	t.eq(screen.backdrop_name(), "market/scene", "总览铺营地场景图")
 	for pair in [["market", "market/scene"], ["smithy", "smithy/scene"], ["warehouse", UiTheme.ART_HOME_BG]]:
 		screen.show_tab(pair[0])
 		t.eq(screen.backdrop_name(), pair[1], "%s 页的背景" % pair[0])

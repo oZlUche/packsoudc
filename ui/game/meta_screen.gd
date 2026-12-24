@@ -41,7 +41,7 @@ const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
-const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "home/scene_expedition", "nursery": "nursery/scene"}     # 271：出征页也有自己的场景图（UI替换美术 出图）
+const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "market/scene", "nursery": "nursery/scene"}     # 作者 12-24：总览换成 PR 904 重绘的营地，和集市同一张
 const SCENE_FADE := 0.25
 
 var _wh = null

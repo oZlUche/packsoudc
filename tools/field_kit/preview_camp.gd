@@ -61,6 +61,7 @@ func run() -> void:
 			_flow.store_all()
 			_screen._refresh()],
 		["warehouse_sell", func(): _screen.set_sell_mode(true)],
+		["market", func(): _screen.show_tab("market")],
 		["nursery", func(): _screen.show_tab("nursery")],
 		["smithy", func(): _screen.show_tab("smithy")],
 		["smithy_open", func(): _screen.smithy_panel().open_recipe(SHOWN)],
