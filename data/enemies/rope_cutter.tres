@@ -26,7 +26,8 @@ base_stats = {
 signature = Array[StringName]([&"strap_cutter"])
 item_tags = Array[StringName]([&"rapid", &"remedy", &"armor", &"food", &"shield"])
 signature_by_strength = {
-"2": ["round_shield"]
+"1": ["shortsword"],
+"2": ["round_shield", "shortsword"]
 }
 loadout = SubResource("Resource_2xm7f")
 trick = &"rope_cut"

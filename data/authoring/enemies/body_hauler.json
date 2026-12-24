@@ -22,6 +22,14 @@
     "armor",
     "shield"
   ],
+  "signature_by_strength": {
+    "1": [
+      "club"
+    ],
+    "2": [
+      "longsword"
+    ]
+  },
   "loadout": {
     "common_tags": [
       "armor",

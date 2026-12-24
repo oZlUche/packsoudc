@@ -9,7 +9,7 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 95
+    "max_hp": 100
   },
   "signature": [
     "snare_sickle"
@@ -22,8 +22,15 @@
     "shield"
   ],
   "signature_by_strength": {
+    "0": [
+      "knife"
+    ],
+    "1": [
+      "shortsword"
+    ],
     "2": [
-      "round_shield"
+      "round_shield",
+      "shortsword"
     ]
   },
   "loadout": {

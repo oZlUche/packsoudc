@@ -20,12 +20,14 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"rapid"])
 base_stats = {
-"max_hp": 95
+"max_hp": 100
 }
 signature = Array[StringName]([&"snare_sickle"])
 item_tags = Array[StringName]([&"rapid", &"remedy", &"armor", &"food", &"shield"])
 signature_by_strength = {
-"2": ["round_shield"]
+"0": ["knife"],
+"1": ["shortsword"],
+"2": ["round_shield", "shortsword"]
 }
 loadout = SubResource("Resource_1dgwn")
 trick = &"loop_snare"
