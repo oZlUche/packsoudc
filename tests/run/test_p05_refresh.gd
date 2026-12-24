@@ -3,6 +3,7 @@
 ## 不拿 [AffixRefresh] 的报价函数生成自己的预期
 extends RefCounted
 
+const SIMPLE := ["flat", "pct"]     # 其余十条都占复杂位（AFFIX-01）
 const S := preload("res://tests/run/flow_support.gd")
 const P00 := preload("res://tests/run/test_p00_baseline.gd")
 const SLOT := "p05_refresh"
@@ -56,23 +57,36 @@ static func _hand_cands(pool: Array, ids: Array, slot: int, cap: int) -> Array:
 			continue
 		if (id == "edge" and others.has("room")) or (id == "room" and others.has("edge")):
 			continue
-		var complex := others.filter(func(x: Variant) -> bool: return String(x) == "edge" or String(x) == "room").size()
-		if (id == "edge" or id == "room") and complex + 1 > cap:
+		var complex := others.filter(func(x: Variant) -> bool: return not SIMPLE.has(String(x))).size()
+		if not SIMPLE.has(id) and complex + 1 > cap:
 			continue
 		out.append(id)
 	return out
 
 
-## 手算概率：数值类（flat、pct）权重 40，空间类（edge、room）25，类内等分
+## [类别权重, 类内权重]，照设计稿抄（docs/plans/2026-12-15-p05-p07-synergies.md 第二节）：数值、空间、联动、代价
+const CATS := [[40.0, {"flat": 1.0, "pct": 1.0}], [25.0, {"edge": 1.0, "room": 1.0}],
+	[25.0, {"grip": 12.0, "abreast": 10.0, "physic": 8.0, "counter": 10.0, "seam": 6.0}], [10.0, {"laden": 8.0, "bulky": 6.0, "thin": 6.0}]]
+
+
+## 手算概率：先在有候选的类别里按类别权重，再按类内权重
 static func _hand_odds(cands: Array) -> Dictionary:
-	var num := cands.filter(func(x: Variant) -> bool: return String(x) == "flat" or String(x) == "pct")
-	var space := cands.filter(func(x: Variant) -> bool: return String(x) == "edge" or String(x) == "room")
-	var total := (40.0 if not num.is_empty() else 0.0) + (25.0 if not space.is_empty() else 0.0)
+	var ids := cands.map(func(x: Variant) -> String: return String(x))
+	var live: Array = []
+	var total := 0.0
+	for row in CATS:
+		var mine := ids.filter(func(x: String) -> bool: return (row[1] as Dictionary).has(x))
+		if not mine.is_empty():
+			live.append([row, mine])
+			total += float(row[0])
 	var out := {}
-	for id in num:
-		out[String(id)] = 40.0 / total / num.size()
-	for id in space:
-		out[String(id)] = 25.0 / total / space.size()
+	for pair in live:
+		var inside: Dictionary = pair[0][1]
+		var sum := 0.0
+		for id in pair[1]:
+			sum += float(inside[id])
+		for id in pair[1]:
+			out[id] = float(pair[0][0]) / total * float(inside[id]) / sum
 	return out
 
 
@@ -137,7 +151,7 @@ static func run_samples(t: TestCase) -> void:
 			for b in n:
 				if mask & (1 << b):
 					ids.append(String(pool[b]))
-			var complex := ids.filter(func(x: Variant) -> bool: return x == "edge" or x == "room").size()
+			var complex := ids.filter(func(x: Variant) -> bool: return not SIMPLE.has(String(x))).size()
 			if ids.size() > cap_slots or complex > cap or (ids.has("edge") and ids.has("room")):
 				continue
 			var inst := ItemInstance.create(def, 0)
@@ -170,20 +184,21 @@ static func run_samples(t: TestCase) -> void:
 		counts["empty"], counts["single"], counts["multi"]])
 	t.eq([missing, extra], [[], []], "应测与实测 ID 双向差集为空（%d 件）" % expect.size())
 	t.eq(bad, [] as Array[String], "每件每组合每一位：候选、概率、费用、能否提交都和手算一样")
-	t.eq([counts["empty"], counts["single"], counts["multi"]], [264, 602, 1213], "分类计数同只读样本（924413a0e 是 1011，之后三角色的新装备多出 7 项，狭缝盾 7 项，雷殿重锤一项 4、多项 14，冰封渡口与精英身上的武器多项 8，母鹫利爪一项 4、多项 10，GEAR-01 七件多出 4 / 18 / 47 项，GEAR-02 五件多出 10 / 14 / 27 项，ELITE-02 两件多出 8 / 20 项，雪橇犬牙和头犬牙多出 4 / 6 / 14 项，矿锄和冰镐多出 8 / 20 项，割胶刀多项 4，MAP06-E 修枝刀一项 4、多项 10，MAP07-B 船骸敌人的武器多项 4，MAP07-E 系缆棒一项 4、多项 10）")
+	t.eq([counts["empty"], counts["single"], counts["multi"]], [660, 1108, 2675], "分类计数同只读样本（四条词缀时是 264 / 598 / 1199，AFFIX-01 加八条后组合变多；此前：924413a0e 是 1011，之后三角色的新装备多出 7 项，狭缝盾 7 项，雷殿重锤一项 4、多项 14，冰封渡口与精英身上的武器多项 8，母鹫利爪一项 4、多项 10，GEAR-01 七件多出 4 / 18 / 47 项，GEAR-02 五件多出 10 / 14 / 27 项，ELITE-02 两件多出 8 / 20 项，雪橇犬牙和头犬牙多出 4 / 6 / 14 项，矿锄和冰镐多出 8 / 20 项，割胶刀多项 4，MAP06-E 修枝刀一项 4、多项 10；MAP07-B 船骸敌人的武器、MAP07-E 系缆棒按新词条数）")
 	# 简报里的代表样本（手抄）
 	var staff := _staff(items, ["flat", "pct", "edge"])
 	meta.warehouse.try_add(staff, true)
-	for row in [[0, []], [1, []], [2, ["room"]]]:
+	for row in [[0, []], [1, []], [2, ["room", "grip", "counter", "laden"]]]:
 		t.eq(_ids(AffixRefresh.plan(meta, staff.uid, int(row[0]), items)["cands"]), row[1], "大魔导杖 flat、pct、edge 刷第 %d 位 → %s" % [int(row[0]) + 1, row[1]])
 	var two := _staff(items, ["flat", "pct"])
 	meta.warehouse.try_add(two, true)
 	var p2 := AffixRefresh.plan(meta, two.uid, 0, items)
-	t.eq([_ids(p2["cands"]), snappedf(float((p2["odds"] as Dictionary)[&"edge"]), 0.001)], [["edge", "room"], 0.5], "只有 flat、pct 的大魔导杖刷 flat → 两种空间条各半（不整件禁用）")
+	t.eq([_ids(p2["cands"]), snappedf(float((p2["odds"] as Dictionary)[&"edge"]), 0.001)], [["edge", "room", "grip", "counter", "laden"], snappedf(25.0 / 60.0 / 2.0, 0.001)], "只有 flat、pct 的大魔导杖刷 flat → 空间 25 / 60 两条平分，另有联动、代价条（不整件禁用）")
 
 
 static func run_b7(t: TestCase) -> void:
 	t.begin("P05-4 · B7：取消、空池、付费、保护、重复请求、留旧、旧号重放、换位拒绝、同位再付费、换新、换编号保锁、少一金少一尘、旧报价、制作随机流不受影响")
+	ItemAffixes.set_rules_for_test(TestSupport.p04_affix_rules())     # 这里要「只剩一种结果」的位子
 	var c := _content()
 	var items := c.items
 	var staff := _staff(items, ["flat", "pct", "edge"])
@@ -279,6 +294,7 @@ static func run_b7(t: TestCase) -> void:
 	t.eq(AffixRefresh.lock_of(disk.warehouse.get_item(u)), 2, "存读后锁位还在")
 	t.eq([disk.process_ops, disk.craft_ops], [2, 0], "操作号落盘 2，制作次数 0")
 	S.cleanup(SLOT)
+	ItemAffixes.set_rules_for_test({})
 
 
 ## 大魔导杖单件放在 8×6 不要包的棋盘左上角（贴边）编译出的伤害

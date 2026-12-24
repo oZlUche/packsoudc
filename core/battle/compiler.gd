@@ -208,6 +208,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		var profile := profile_of(def, inp.wild)
 		if profile != null:
 			item.rules = quality_rules(profile.rules, board.get_item(uid).quality_power())     # 279 补充二：有品质的改副本；P05-2：新品质不改
+			item.rules = AffixKinds.shift_cost(item.rules, AffixKinds.cost_shift(board, board.get_item(uid), fighters))     # AFFIX-01：配重、坠铁
 			var in_bag := bag_fx_of(board, uid)
 			if in_bag != null:
 				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多

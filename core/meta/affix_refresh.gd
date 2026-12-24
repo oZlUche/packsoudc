@@ -111,8 +111,11 @@ static func odds(cands: Array[StringName], r: Dictionary = ItemAffixes.rules()) 
 	var out := {}
 	for cat in by_cat:
 		var share := 0.0 if total <= 0.0 else maxf(0.0, float(weights.get(cat, 0))) / total
+		var sum := 0.0
 		for id in by_cat[cat]:
-			out[id] = share / float((by_cat[cat] as Array).size())
+			sum += ItemAffixes.weight_in(id, r)
+		for id in by_cat[cat]:
+			out[id] = share * ItemAffixes.weight_in(id, r) / sum if sum > 0.0 else 0.0
 	return out
 
 
@@ -157,8 +160,7 @@ static func draw(cands: Array[StringName], seed_value: int, r: Dictionary = Item
 		if pick < 0.0:
 			chosen = String(cat)
 			break
-	var in_cat: Array = by_cat[chosen]
-	return StringName(String(in_cat[rng.randi_range(0, in_cat.size() - 1)]))
+	return ItemAffixes.pick_in(by_cat[chosen], rng, r)
 #endregion
 
 
@@ -176,6 +178,8 @@ static func line_text(def: ItemDef, src: String, id: String, value: int, r: Dict
 			return UiText.t("build.edge") % [word, value]
 		ItemAffixes.ROOM:
 			return UiText.t("build.room") % [word, value]
+	if AffixKinds.ALL.has(StringName(id)):
+		return AffixKinds.text(StringName(id), def, value, word, r)
 	return id
 
 
@@ -186,7 +190,7 @@ static func need_text(id: String, r: Dictionary = ItemAffixes.rules()) -> String
 			return UiText.t("build.edge_need")
 		ItemAffixes.ROOM:
 			return UiText.t("build.room_need") % int(((r.get("candidates", {}) as Dictionary).get(String(ItemAffixes.ROOM), {}) as Dictionary).get("min_free", 2))
-	return ""
+	return AffixKinds.need(StringName(id))
 #endregion
 
 

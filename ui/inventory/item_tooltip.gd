@@ -373,7 +373,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append(EffectRows.pair(UiText.t("tip.power"), "×%s" % str(profile.power_mult)))     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
 		# 279 补充二：有品质的件，句子读编译副本里改过数的那几条（编译时第 6 步按定义的先后放在最前面）
 		var own_rules: Array = profile.rules
-		if compiled != null and inst.quality_power() > 0 and compiled.rules.size() >= profile.rules.size():
+		if compiled != null and (inst.quality_power() > 0 or AffixKinds.moves_cost(inst)) and compiled.rules.size() >= profile.rules.size():
 			own_rules = compiled.rules.slice(0, profile.rules.size())
 		for r in own_rules:
 			var rule := r as AbilityRule
