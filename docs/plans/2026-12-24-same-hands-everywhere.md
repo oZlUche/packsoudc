@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [BOARD-SAME-01](../collaboration/推进/发布/2026-12-24-内容第三十四批.md#board-same-01) | 各处小棋盘用同一套手法 | fix-02 | `collab/board-same-01-r1` | 已指定，待开工 |
-> | [CLICKS-01](../collaboration/推进/发布/2026-12-24-内容第三十四批.md#clicks-01) | 走一趟少点几下 | fix-04 | `collab/clicks-01-r1` | 已指定，待开工 |
+> | [CLICKS-01](../collaboration/推进/发布/2026-12-24-内容第三十四批.md#clicks-01) | 走一趟少点几下 | fix-04 | `collab/clicks-01-r1` | 已交付，#3356 |
 >
 > 全稿都已接手。
 

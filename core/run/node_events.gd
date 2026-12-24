@@ -1675,17 +1675,21 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		search_shown.emit(node, session)
 
 
+## 关掉这一次的搜索屏以后是哪一屏；null = 关了就走
+func after_search(session: SearchSession) -> EventDef:
+	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
+		return null
+	return _search_event(session.node, session, "done" if session.is_exhausted() else "again")
+
+
 ## 玩家关闭了搜索屏（084）：回到事件屏 —— 搜满了是 done 事件，没搜满是 again 事件（再搜 / 走）。
 ## 没配事件就直接离开（收获交出去）。没有开着的会话返回 false
 func pause_search() -> bool:
 	var session := current_search
 	if session == null or not session.active:
 		return false
-	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
-		session.leave()     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
-		return true
-	var def := _search_event(session.node, session, "done" if session.is_exhausted() else "again")
-	if def == null:
+	var def := after_search(session)
+	if def == null:     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
 		session.leave()
 		return true
 	set_pending(session.node, def, &"search", {"search_stage": true})
