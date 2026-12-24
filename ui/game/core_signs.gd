@@ -293,7 +293,7 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			if spec.trick != &"valley_echo":
 				return {}
 			return {
-				"zh": "喊山的人：你的武器打中他，%d 秒后还你 %d%%；那时另一把同名的武器正好出手就弹回去" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
+				"zh": "喊山的人：你的武器命中他，%d 秒后还你 %d%%；那时另一把同名的武器正好出手就弹回去" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
 				"en": "Mountain Caller: your weapon hits echo back after %ds for %d%%; strike with another weapon of the same name right then to bounce it" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
 			}
 		"storm_matriarch":
