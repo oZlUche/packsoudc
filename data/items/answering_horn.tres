@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_ipupr"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_gfcib"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="3_7etgl"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_6jnfb"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_1kwfl"]
+[ext_resource type="Script" path="res://core/battle/effects/answer_hit.gd" id="6_u0lj2"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="7_cqbsy"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_3l8ii"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_1qdwa"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_h6tvi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_wg02k"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_8gwgb"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_vp6ra"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_4ajw4"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_ylmen"]
+
+[sub_resource type="Resource" id="Resource_o3o4v"]
+script = ExtResource("3_7etgl")
+seconds = 6.0
+use_haste = false
+warm = true
+
+[sub_resource type="Resource" id="Resource_3d4kc"]
+script = ExtResource("6_u0lj2")
+
+[sub_resource type="Resource" id="Resource_ydac6"]
+script = ExtResource("7_cqbsy")
+metadata/part_ref = &"on_item_fired"
+
+[sub_resource type="Resource" id="Resource_u8kxj"]
+script = ExtResource("2_gfcib")
+trigger = SubResource("Resource_ydac6")
+cadence = SubResource("Resource_o3o4v")
+effects = Array[ExtResource("5_1kwfl")]([SubResource("Resource_3d4kc")])
+
+[sub_resource type="Resource" id="Resource_3v8ca"]
+script = ExtResource("8_3l8ii")
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(1, 1), Vector2i(0, 2)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_rules = Array[ExtResource("2_gfcib")]([SubResource("Resource_u8kxj")])
+
+[sub_resource type="Resource" id="Resource_bw1gs"]
+script = ExtResource("14_4ajw4")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("13_vp6ra")
+id = &"answering_horn"
+display_name = "会答话的号"
+display_names = {
+"en": "Answering Horn"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_bw1gs")
+rarity = 4
+weight = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "metal"
+adjacency = SubResource("Resource_3v8ca")

@@ -119,6 +119,9 @@ const SHARED := &"shared"
 ## SEARCH-01：普通搜索点里换成架子、枯井、兽窝的份额（[PuzzleSpot]）；0 = 不换
 @export var spot_share: float = 0.0
 
+## HANDS-01：普通事件里换成要动手摆的四则的份额（[HandsTable]），每则一局至多一次；0 = 不换
+@export var hands_share: float = 0.0
+
 @export_group("一局的模块（101）")
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。
 ## 难度开的机制是另一层（[member DifficultyDef.mechanics]），两层叠加。加一种玩法 = 一个子类 + 注册表一行 + 这里一条
@@ -141,6 +144,8 @@ const SHARED := &"shared"
 @export var lantern_rule: LanternRule = null
 ## 帮人搬家的数。空 = 没有板车（AREA-02）
 @export var moving_rule: MovingRule = null
+## 一口旧井的数。空 = 没有井（AREA-03）
+@export var well_rule: WellRule = null
 
 @export_group("全局倒计时与保险箱（092，作者定）")
 ## 全局倒计时：这一局一共能花多少行动点（每走一步 -1，边的 action_cost 大于 1 就多扣）；归零 = 行动失败（战败结算，只有保险箱里的带得出）。0 = 这一章没有倒计时。

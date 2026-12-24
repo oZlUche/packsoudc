@@ -134,6 +134,7 @@ const EVENT_OUTCOMES := {
 	&"gain_xp": "res://core/run/events/outcomes/gain_xp.gd",     # 372
 	&"altar_pray": "res://core/run/events/outcomes/altar_pray.gd",     # 372
 	&"open_forge": "res://core/run/events/outcomes/open_forge.gd",     # 194
+	&"open_hands": "res://core/run/events/outcomes/open_hands.gd",     # HANDS-01
 	&"rescue_give": "res://core/run/events/outcomes/rescue_give.gd",     # FACTION-01
 	&"shelf_eat": "res://core/run/events/outcomes/shelf_eat.gd",     # FACTION-04
 	&"open_safe": "res://core/run/events/outcomes/open_safe.gd",     # 287

@@ -25,6 +25,7 @@ const NAMES := {
 	&"bracket": "HunterSystem / RunState：现在第几段位",
 	&"unique_owned": "RunState：这件独一的道具本局或局外已经有了吗（305）",
 	&"exit_cut": "RunState：下一次付费撤离少付多少（逃生者的背袋换来的）",
+	&"fee_in_goods": "RuleRunModule：守着「身上没钱」时，撤离费拿几件散货抵（第二个参数真 = 当场交掉）；0 = 抵不了",
 	&"request_extract": "RunState：从这个撤离点撤离（付不起返回 false）",
 	&"jimie_ascend": "RunState：281 寂灭的献祭说完了，当场结算回基地",
 	&"relocate": "RunState：把人挪到别处（清地上、给猎手一个回合）",
@@ -34,6 +35,7 @@ const NAMES := {
 	&"lantern_arrive": "LanternModule：踩上、回到一个没有人的摊子（或那儿的遇敌打完了）；返回这个点归不归它（AREA-01）",
 	&"moving_arrive": "MovingModule：走进老房子的一间屋；返回这个点归不归它（AREA-02）",
 	&"moving_leave": "MovingModule：要离开老房子了，还有账没结就先结账、返回 true（AREA-02）",
+	&"well_arrive": "WellModule：到了井口或井下一层；返回这个点归不归它（AREA-03）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"rest_extra": "MendedPlaces：这个休息点多回几点体力（TRACE-01）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
@@ -55,6 +57,7 @@ const NAMES := {
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
+	&"preview_spec": "RunState：只读编译一遍玩家（RIDGE-BOSS-03 战前那条线）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
 	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
@@ -281,6 +284,10 @@ func prepare_foe(foe: CombatantSpec) -> void:
 
 
 ## RIDGE-BOSS-02：没人接 = 空
+func preview_spec() -> CombatantSpec:
+	return _at(&"preview_spec").call() as CombatantSpec if has(&"preview_spec") else null
+
+
 func snatch_aim() -> String:
 	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
 
@@ -355,6 +362,10 @@ func exit_cut() -> int:
 	return int(_at(&"exit_cut").call()) if has(&"exit_cut") else 0
 
 
+func fee_in_goods(fee: int, pay := false) -> int:
+	return int(_at(&"fee_in_goods").call(fee, pay)) if has(&"fee_in_goods") else 0
+
+
 func extract_out_of_reach(node: MapNode) -> bool:
 	return bool(_at(&"extract_out_of_reach").call(node)) if has(&"extract_out_of_reach") else false
 
@@ -372,6 +383,11 @@ func moving_arrive(node: MapNode) -> bool:
 ## AREA-02：离开老房子之前先结账。返回 true = 账还没结完，这一下先不走
 func moving_leave() -> bool:
 	return bool(_at(&"moving_leave").call()) if has(&"moving_leave") else false
+
+
+## AREA-03：井口、井下的一层由它开，返回 true
+func well_arrive(node: MapNode) -> bool:
+	return bool(_at(&"well_arrive").call(node)) if has(&"well_arrive") else false
 
 
 func extract_closed(node: MapNode) -> bool:

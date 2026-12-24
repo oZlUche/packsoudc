@@ -70,6 +70,8 @@ var step_extra: Callable = Callable()
 var crowd: Callable = Callable()
 ## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
 var step_spare: Callable = Callable()
+## CARGO-01（庙里的钟）：超重多花的里面免几点（`func(多花几点, 付过几步) -> int`）。[CargoModule] 写
+var step_waive: Callable = Callable()
 var spare_spent: Callable = Callable()
 ## GLOVE-01（毡靴）：超重多付的行动点还能少付几次（`func() -> int`，每次少 1）；真少付了一次叫 [member cut_spent]。[RunState] 写
 var load_cuts: Callable = Callable()
@@ -299,6 +301,8 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 	var cut := 0
 	if not free and mult > 1 and intent.action_cost > 0 and load_cuts.is_valid() and int(load_cuts.call()) > cuts:
 		cut = 1
+	if step_waive.is_valid() and not free and intent.action_cost * (mult - 1) > cut:     # CARGO-01：靴子免掉的那一点先算
+		more -= int(step_waive.call(intent.action_cost * (mult - 1) - cut, paid))
 	return {"actions": 0 if free else intent.action_cost * maxi(1, mult) - cut + more,
 		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": spared, "cut": cut}
 

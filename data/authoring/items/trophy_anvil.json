@@ -1,0 +1,22 @@
+{
+  "id": "trophy_anvil",
+  "display_name": "雷打过的砧",
+  "display_names": {
+    "en": "Struck Anvil"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "weight": 30,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "metal"
+}

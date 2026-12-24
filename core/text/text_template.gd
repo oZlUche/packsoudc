@@ -173,6 +173,11 @@ static func _typed(token: String, ctx: Dictionary) -> Variant:
 			if lv == null:
 				return null
 			return _paint(str(lv), String(TYPED_STYLES["item_stat"]))
+		"rule":     # CODEX-01：规则常量里的数（[RuleNumbers]）
+			var num_of: Variant = RuleNumbers.of(arg)
+			if num_of == null:
+				return null
+			return _paint(num(num_of) if num_of is float else str(num_of), String(TYPED_STYLES["item_stat"]))
 		"faith_deed", "faith_offer", "faith_perk":
 			var n: Variant = _faith_stat(kind, arg, ctx)
 			if n == null:
@@ -440,6 +445,8 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 			ways = notes.ways()
 		if not ways.is_empty():
 			ctx["extract_way_line"] = UiText.t("event.way_other" if int(ways[0]["to"]) != node.id else "event.way_here" if ways[0]["rested"] else "event.way_no_rest")
+		if HandsTable.kind_at(node) == HandsTable.SCALE:
+			ctx["hands_weight"] = HandsTable.weight_words(node)     # HANDS-01
 		var content: Dictionary = node.content
 		if EnemyKit.has_enemy(content):
 			_enemy_into(ctx, content, run)

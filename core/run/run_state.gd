@@ -1050,7 +1050,7 @@ func try_extract() -> bool:
 
 ## 087（作者定）：BOSS 倒下之后直接撤离结算 —— 不看站在哪、不付费。没打倒 BOSS / 已经结束返回 false
 func extract_after_boss() -> bool:
-	if not (boss_cleared or core_negotiated) or is_over():
+	if not (boss_cleared or core_negotiated) or is_over() or TrophyModule.hauling(self):
 		return false
 	_abandon_sessions()
 	_set_phase(Phase.EXTRACTED, &"negotiated" if core_negotiated and not boss_cleared else &"boss")
@@ -1156,6 +1156,7 @@ func buff_context() -> RunContext:
 	Weather.modify(self, ctx)     # WEATHER-01
 	ctx.rest_bonus += UndeliveredLetter.rest_bonus(self)     # CHAIN-02
 	Sides.modify(self, ctx)     # DISPUTE-01
+	GateCallers.modify(self, ctx)     # GATE-01
 	Night.modify(self, ctx)     # NIGHT-01
 	return ctx
 
@@ -1318,6 +1319,8 @@ func install_modules() -> void:
 		install_module(LanternModule.make(chapter.lantern_rule))     # AREA-01
 	if chapter != null and chapter.moving_rule != null:
 		install_module(MovingModule.make(chapter.moving_rule))     # AREA-02
+	if chapter != null and chapter.well_rule != null:
+		install_module(WellModule.make(chapter.well_rule))     # AREA-03
 	if SideAreas.is_side(chapter):
 		install_module(SideAreaModule.new())     # AREA-01：排在摊子后面，遇敌先掷完才看钟
 	if SpecialtyModule.wanted(self):
@@ -1340,9 +1343,15 @@ func install_modules() -> void:
 		install_module(JointModule.new())     # JOINT-02：选了联合服务才装
 	if GuildModule.wanted(self):
 		install_module(GuildModule.new())     # GUILD-02：北境猎盟 50 声望才装
+	if CargoModule.wanted(self):
+		install_module(CargoModule.new())     # CARGO-01：带了难带的货才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
+	if RuleRunModule.wanted(self):
+		install_module(RuleRunModule.new())     # RULE-RUN-01：立了规矩才装
+	if TrophyModule.wanted(self):
+		install_module(TrophyModule.new())     # TROPHY-01：打赢首领、见过大件以后才有
 	if TechModeModule.wanted(self):
 		install_module(TechModeModule.new())     # TECH-TREE-02：科技换了选法才装；听风要猎手先装好
 	_sync_hunter_prompt()
@@ -1513,6 +1522,9 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
 	if boot_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
+	var warmth := GateCallers.warmth(self)     # GATE-01：唱曲的住了一晚
+	if warmth > 0:
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(warmth)))
 	var altar := AltarModule.of(self)     # 093：信仰级效果往编译器的入参里放东西（顺序 = 文件里的顺序）
 	if altar != null:
 		var bonus := altar.axes()     # 祈祷攒的轴层数（105）
@@ -1547,6 +1559,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var roots := RootModule.of(self)
 	if roots != null:
 		roots.compile_into(input)     # MAP06-B：挨着武器的根须拖慢它
+	TrophyModule.compile_into(input, self)     # TROPHY-01：挨着雷打过的砧的金属
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)
@@ -2178,6 +2191,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			inst.state = (saved_state as Dictionary).duplicate(true)
 			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 			BagTune.normalize(inst)
+			Relics.restore(inst)     # RELIC-01：翻过来的那件
 		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
@@ -2619,6 +2633,7 @@ func _wire_events() -> void:
 	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
+	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
@@ -3660,6 +3675,7 @@ func _tally_search(n: MapNode) -> void:
 	if n != null and not searched_nodes.has(n.id):
 		searched_nodes[n.id] = true
 		tally["searches"] = int(tally.get("searches", 0)) + 1
+		tally[Feats.mark_key(MetaState.Yard.SPOT_GROUP, StringName(MetaState.Yard.spot_kind(n)))] = 1     # YARD-01
 
 
 #region 放掉（236）

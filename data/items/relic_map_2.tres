@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_o8u6p"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_o6fs2"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_g3o17"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_nfoid"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_x5ry5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_yslin"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_2ffca"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_1x1fp"]
+
+[sub_resource type="Resource" id="Resource_vhewf"]
+script = ExtResource("7_2ffca")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 2)])
+
+[resource]
+script = ExtResource("6_yslin")
+id = &"relic_map_2"
+display_name = "地图碎块二"
+display_names = {
+"en": "Map Shard 2"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_vhewf")
+weight = 2
+tags = Array[StringName]([&"valuable", &"unique"])
+material = "cloth"

@@ -26,4 +26,4 @@ texts = {
 
 {b}Marcus{/b} recovers Stamina fastest. Drill cuts weapon weight and Stamina costs by a fifth. Wins earn Honor for his Phalera, especially against elites and the Core. As it rises from Bronze to Laurel, it reaches more weapons, boosting damage and speed while lowering Stamina costs. You can move the Phalera but can't discard it."
 }
-related = Array[String](["vitality", "battle_and_prebattle", "hunters", "rest_point"])
+related = Array[String](["vitality", "battle_and_prebattle", "hunters", "rest_point", "star_lines"])
