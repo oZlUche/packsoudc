@@ -37,6 +37,7 @@ func hurt(ctx: BattleContext, owner: CombatantRuntime) -> void:
 static func mark_def() -> BuffDef:
 	if _mark == null:
 		_mark = make_mark(MARK, "trick.moss_mark", "trick.moss_mark_note")
+		_mark.stackable = false
 		_mark.description = _mark.description % [StatMath.to_int(EVERY), StatMath.to_int(BACK)]
 		_mark.descriptions = {"en": UiText.TEXT["trick.moss_mark_note"]["en"] % [StatMath.to_int(EVERY), StatMath.to_int(BACK)]}
 	return _mark

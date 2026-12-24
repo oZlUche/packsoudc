@@ -181,7 +181,10 @@ static func is_mark(buff: StringName) -> bool:
 
 static func show_mark(ctx: BattleContext, owner: CombatantRuntime, def: BuffDef) -> void:
 	var added := owner.apply_buff(def, 1, ctx.now)
-	ctx.emit(BattleEvent.STATUS_STACKED, owner.side, {"buff": String(def.id), "delta": added, "stacks": owner.stacks_of(def.id)})
+	var payload := {"buff": String(def.id), "delta": added, "stacks": owner.stacks_of(def.id)}
+	if def.duration_sec > 0.0:
+		payload.merge(owner.find_buff(def.id).timer_payload())     # 有时限的标记，头上跟着倒数
+	ctx.emit(BattleEvent.STATUS_STACKED, owner.side, payload)
 
 
 static func hide_mark(ctx: BattleContext, owner: CombatantRuntime, mark: StringName) -> void:

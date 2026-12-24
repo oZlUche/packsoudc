@@ -145,6 +145,9 @@ static func run_stow(t: TestCase) -> void:
 			t.check(not inside.call(x), "他在 %.2f 秒没躲着" % x)
 	t.check(missed > 0 and hit > 0 and dots > 0, "空 %d 中 %d 毒 %d" % [missed, hit, dots])
 	t.check(paid > 0, "打空的也付耐力")
+	for e in r.log:
+		if e.name == BattleEvent.STATUS_STACKED and e.get_name(&"buff") == CrateHide.MARK:
+			t.eq(e.get_int(&"expires_at"), e.time + CrateHide.HIDE, "战斗画面拿得到倒数")
 	var ctx := _pair(E1._me(E3._kit(t, c, ["knife"])), foe)
 	ctx.now = CrateHide.EVERY
 	FoeTrick.resolve_due(ctx)
@@ -155,6 +158,19 @@ static func run_stow(t: TestCase) -> void:
 	t.check(him.trick.dodges(ctx, pure), "真实伤害的一下也问这里")
 	t.eq(him.resources.current(BattleStats.RES_HP), full, "没掉血")
 	t.eq(him.find_buff(CrateHide.MARK).expires_at - ctx.now, CrateHide.HIDE, "头上倒数 1.5 秒")
+
+
+static func run_armed(t: TestCase) -> void:
+	t.begin("ELITE-04 顺带 · 敌人不背护送夹袋：里面的东西不参战，唯一的武器放进去就整场不出手")
+	var c := E1._c()
+	for id: StringName in [NEST, STOW, &"cage_carrier"]:
+		var idle: Array = []
+		for i in 60:
+			var content: Dictionary = Trio._build(c, id, 3, i)["content"]
+			var spec := EnemyKit.spec_of(content, c.enemies, c.pool, c.items)
+			if Trio._ids(content).has("escort_pouch") or not spec.items.any(func(it: CompiledItem) -> bool: return it.is_active() and it.tags.has(&"weapon")):
+				idle.append(i)
+		t.eq(idle, [], "%s 都拿得出武器" % id)
 
 
 static func run_replay(t: TestCase) -> void:

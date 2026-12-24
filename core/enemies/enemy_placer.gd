@@ -367,7 +367,10 @@ static func roll_enemy_bags(
 		return out
 	var cands: Array[BagPoolEntry] = []
 	for e in bag_pool.candidates(items, rarity_cap):
-		if _bag_takes_any(items.get_def(e.bag), picks, items) and not PackRules.is_paired(items.get_def(e.bag)):     # BAG-PACK-01：成对的敌人不背
+		var bag := items.get_def(e.bag)
+		if HaulRelief.kind_of(bag) == HaulRelief.ESCORT:     # 护送夹袋里的东西不参战，敌人背了会把自己的武器收起来
+			continue
+		if _bag_takes_any(bag, picks, items) and not PackRules.is_paired(bag):     # BAG-PACK-01：成对的敌人不背
 			cands.append(e)
 	if cands.is_empty():
 		return out
