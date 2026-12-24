@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [EVENT-MORE-02](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#event-more-02) | 四则路上的事件 | fix-04 | `collab/event-more-02-r1` | 已交 PR #3227 |
+> | [EVENT-MORE-02](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#event-more-02) | 四则路上的事件 | fix-04 | `collab/event-more-02-r1` | 已入 main #3227 |
 >
 > 全稿都已接手。
 
