@@ -52,6 +52,15 @@ def name(cid):
     return json.load(open(p, encoding="utf-8"))["display_name"] if os.path.exists(p) else cid
 
 
+def who(role):
+    return json.load(open(os.path.join(ROOT, "data/authoring/characters", role + ".json"), encoding="utf-8"))["display_name"]
+
+
+def mid(v):
+    """加过场的格子取中间那个：两边都打不死时（疗伤多的装备）偶尔一格会蹦得很远"""
+    return st.median(v) if len(v) > 3 else st.mean(v)
+
+
 def fights(folder):
     """角色 → 牌 → 装备 → [各等级、各底牌的差（百分点）]；普通牌取同一格的中间那张"""
     out = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(list)))
@@ -71,7 +80,7 @@ def table(a):
     deck = cards()
     sets = [fights(f) for f in a.folders]
     for role in sets[0]:
-        print(f"\n### {role}\n")
+        print(f"\n### {who(role)}\n")
         names = list(sets[0][role][""])
         head = [f"{b}{t}" for b in names for t in (["前", "后"] if len(sets) > 1 else [""])]
         print("| 牌 | 质变 | " + " | ".join(head) + " |\n|---|---|" + "---:|" * len(head))
@@ -80,17 +89,18 @@ def table(a):
             for b in names:
                 for s in sets:
                     v = s[role][cid][b] if cid in s[role] else []
-                    vals.append(f"{st.mean(v):+.1f}" if v else "—")
+                    vals.append(f"{mid(v):+.1f}" if v else "没改" if s is not sets[0] else "—")
             print(f"| {name(cid) if cid else '（普通牌，中间那张）'} | {'是' if cid and deck[cid].get('qual') else ''} | " + " | ".join(vals) + " |")
-    walk = [hauls(f) for f in a.folders]
+    walk = [h for h in map(hauls, a.folders) if h] or [{}]
     print("\n### 走一趟带出多少\n\n| 角色 | 牌 | " + " | ".join(["价值", "误差", "经验"] * len(walk)) + " |\n|---|---|" + "---:|" * (3 * len(walk)))
     for role, cid in walk[0]:
-        cols = [("%+.1f%% | ±%.1f | %+.1f" % w[role, cid]) if (role, cid) in w else "— | — | —" for w in walk]
-        print(f"| {role} | {name(cid)} | " + " | ".join(cols) + " |")
+        cols = [("%+.1f%% | ±%.1f | %+.1f" % w[role, cid]) if (role, cid) in w else "没改 | | " for w in walk]
+        print(f"| {who(role)} | {name(cid)} | " + " | ".join(cols) + " |")
     print("\n### 整个人\n\n| 角色 | " + " | ".join(["胜率", "带出价值"] * len(sets)) + " |\n|---|" + "---:|" * (2 * len(sets)))
     whole = [people(f) for f in a.folders]
     for role in whole[0]:
-        print(f"| {role} | " + " | ".join(f"{w[role][0]:.0f}% | {w[role][1]:.0f}" for w in whole if role in w) + " |")
+        cells = [f"{w[role][0]:.0f}% | " + (f"{w[role][1]:.0f}" if w[role][1] else "没量") if role in w else "没改 | " for w in whole]
+        print(f"| {who(role)} | " + " | ".join(cells) + " |")
 
 
 def hauls(folder):
