@@ -39,6 +39,7 @@ const TEXT := {
 	"last": {"zh": "上一场：%s", "en": "Last fight: %s"},
 	"last_found": {"zh": "%d 层新生转给对手，对手接住 %d 层枯萎。", "en": "%d Renewal stacks went to the foe, who took %d Wither stacks."},
 	"last_not_taken": {"zh": "%d 层新生转出，对手没有接住。", "en": "%d Renewal stacks went out, the foe took none."},
+	"last_immune": {"zh": "对手不受枯萎，新生照常留下。", "en": "The foe is immune to Wither. Your Renewal stayed."},
 	"last_none": {"zh": "没有一次治疗带来 2 层以上新生。", "en": "No heal brought 2 or more Renewal stacks."},
 	"known": {"zh": "已发现【接枝】", "en": "Discovered [Graft]"},
 	"join": {"zh": "奉自然时在选牌处给出", "en": "Offer it at level picks with Nature"},
@@ -239,7 +240,7 @@ static func last_line(run: RunState) -> String:
 	if l.is_empty():
 		return ""
 	if int(l["move"]) <= 0:
-		return tx("last") % tx("last_none")
+		return tx("last") % tx("last_immune" if String(l.get("why", "")) == P07NatureGraft.E_IMMUNE else "last_none")
 	if bool(l["found"]):
 		return tx("last") % (tx("last_found") % [int(l["move"]), int(l["landed"])])
 	return tx("last") % (tx("last_not_taken") % int(l["move"]))

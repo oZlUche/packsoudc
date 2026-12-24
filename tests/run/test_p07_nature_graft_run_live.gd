@@ -50,7 +50,7 @@ static func run_account(t: TestCase) -> void:
 		[10, 5, 5, int(g.get("landed", -1)), true], "挨 20 回 10：10 层，自留 5、转 5、对手接住 %d 层 → 发现" % int(g.get("landed", -1)))
 	t.check(int(twice["landed"]) > 0, "对手确实接住了正层数")
 	var im := Run.account(_result("a2_immune", P.MODE_GRAFT))
-	t.eq([im.get("move"), im.get("landed"), im.get("found"), im.get("why")], [5, 0, false, C.E_NOT_TAKEN], "对手免疫枯萎：转出 5、落 0、不记发现")
+	t.eq([im.get("move"), im.get("landed"), im.get("found"), im.get("why")], [0, 0, false, C.E_IMMUNE], "对手免疫枯萎：不转、不记发现")
 	var none := Run.account(_result("a2_no_target", P.MODE_GRAFT))
 	t.eq([none.get("move"), none.get("found")], [0, false], "没有对象：不转、不记")
 	var one := Run.account(_result("a1_one", P.MODE_GRAFT))
@@ -86,17 +86,18 @@ static func run_receive(t: TestCase) -> void:
 
 
 static func run_text(t: TestCase) -> void:
-	t.begin("P07-L1-11 · A2 战记：转出、没接住、没有对象写一句；开场、收尾、只一层不写；真实一场里写出转出那句")
+	t.begin("P07-L1-11 · A2 战记：转出、没接住、没有对象、对手不受枯萎写一句；开场、收尾、只一层不写；真实一场里写出转出那句")
 	var old := UiText.lang
 	UiText.lang = "zh"
 	var said := [Text.log_text({"effect": C.KEY, "act": "graft", "n": 10, "keep": 5, "move": 5}),
-		Text.log_text({"effect": C.KEY, "act": "not_taken", "move": 5}), Text.log_text({"effect": C.KEY, "act": "skip", "why": "no_target"})]
+		Text.log_text({"effect": C.KEY, "act": "not_taken", "move": 5}), Text.log_text({"effect": C.KEY, "act": "skip", "why": "no_target"}),
+		Text.log_text({"effect": C.KEY, "act": "skip", "why": "immune"})]
 	var quiet := [Text.log_text({"effect": C.KEY, "act": "open"}), Text.log_text({"effect": C.KEY, "act": "end", "why": "found"}),
 		Text.log_text({"effect": C.KEY, "act": "skip", "why": "one_stack"}), Text.log_text({"effect": C.KEY, "act": "found", "move": 5, "landed": 5})]
 	var lines: Array = []
 	for l in BattleNarrator.lines(_result("a2_twice", P.MODE_GRAFT), ["a", "b"], [{}, {}]):
 		lines.append(BattleNarrator.plain(l))
 	UiText.lang = old
-	t.eq(said, ["接枝：本笔新生 10 层，自留 5 层，5 层转给对手化作枯萎。", "对手没有接住转去的 5 层枯萎。", "接枝没有对象：新生照常留下。"], "三句")
+	t.eq(said, ["接枝：本笔新生 10 层，自留 5 层，5 层转给对手化作枯萎。", "对手没有接住转去的 5 层枯萎。", "接枝没有对象：新生照常留下。", "对手不受枯萎，接枝没有转出。"], "四句")
 	t.eq(quiet, ["", "", "", ""], "其余不写")
 	t.check(lines.any(func(x: String) -> bool: return x.ends_with(said[0])), "真实一场的战记里写出转出那句")
