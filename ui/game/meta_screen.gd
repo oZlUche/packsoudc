@@ -3091,9 +3091,11 @@ func follow_use(kind: StringName, id: StringName) -> void:
 		ItemUses.SMITHY, ItemUses.CHARM:
 			show_tab("smithy")
 			_smithy.jump_to(id)
+			get_tree().create_timer(0.1).timeout.connect(func() -> void: KeyWalk.turn_to(_smithy.cell(id)))     # 刚翻过来时格子还要重摆一次
 		ItemUses.TECH:
 			show_tab("tech")
 			tech_panel().select(id)
+			KeyWalk.turn_to(tech_panel().node(id))
 		ItemUses.CANTEEN, ItemUses.BREW:
 			show_tab("canteen")
 			if page() == "canteen":
