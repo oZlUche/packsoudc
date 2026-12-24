@@ -300,7 +300,6 @@ const LOCKED_ALPHA := 0.6
 const PAGE_ART: Array[String] = [UiTheme.ART_SETUP_BG, UiTheme.ART_SETUP_KIT_BG, UiTheme.ART_SETUP_MAP_BG]
 
 
-const Quick := preload("res://ui/game/quick_departure.gd")
 var _quick_note := Label.new()
 var _quick_start := false
 var _starting := false
@@ -665,6 +664,28 @@ func _record_carry() -> void:
 		out.append({"id": String(inst.def.id), "origin": [inst.origin.x, inst.origin.y], "rot": inst.rotation})
 	flow.meta.last_carry = out
 	flow.meta.last_carry_funds = carry_funds
+	_record_trip()
+
+
+## STEWARD-01：这一趟怎么出的门（【照上回再来】读）
+func _record_trip() -> void:
+	var ch := character()
+	var c := chapter()
+	var d := difficulty()
+	var trip := {"character": String(ch.id) if ch != null else "", "chapter": String(c.id) if c != null else "", "scale": String(scale_id),
+		"difficulty": String(d.id) if d != null else "", "carry": carried().map(RepeatTrip.row_of)}
+	if bar_shown(BAR_FAITH):
+		trip["faith"] = String(flow.faith_choice())
+	if preset() != null:
+		trip["preset"] = String(preset().id)
+	if _loans_box == null and board != null:
+		var own := board.items().filter(func(it: ItemInstance) -> bool: return RepeatTrip.own_bag(it) and not _preset_uids.has(it.uid))
+		trip["bags"] = own.map(RepeatTrip.row_of)
+	if _spec_effect() != null and Specialties.status(flow.meta.commissions, Commissions.faction(spec_faction)) != Specialties.OPEN:
+		trip["trial"] = String(spec_faction)
+	if _star_loan() != null:
+		trip["star"] = true
+	flow.meta.last_trip = trip
 
 
 ## 2026-10-22（作者定）：带入现金 —— 这一局带多少钱由玩家定，上限是仓库余额，不带就是 0。
@@ -1744,7 +1765,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null:
+	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null or repeat_sheet != null:
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
 	var focused := get_viewport().gui_get_focus_owner()
 	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
@@ -2890,64 +2911,70 @@ func _review(at_page: int, why: String) -> void:
 	warn(why)
 
 
-func _matches_last() -> bool:
-	var m := flow.meta
-	var c := chapter()
-	var ch := character()
-	if c == null or ch == null or m.history.is_empty() or lock_reason(ch) != "":
-		return false
-	var row: Dictionary = m.history[0]
-	for key in ["character", "chapter", "scale", "difficulty"]:
-		if not (row.get(key) is String or row.get(key) is StringName):
-			return false
-	var opts := scale_options_of(c)
-	var index := m.flag(FLAG_LAST_SCALE) - 1
-	if not opts.is_empty() and (index < 0 or index >= opts.size() or opts[index].id != scale_id):
-		return false
-	var d := difficulty()
-	return ch.id == m.last_character and row.character == ch.id and row.chapter == c.id and m.flag(FLAG_LAST_MAP) == c.order + 1 \
-		and row.scale == scale_id and row.difficulty == (d.id if d != null else &"") and m.flag(FLAG_LAST_DIFFICULTY) == (d.level if d != null else 0)
+#region STEWARD-01 照上回再来
+const Repeat := preload("res://ui/game/repeat_departure.gd")
+var _repeat: Repeat = null
+var repeat_sheet: RepeatSheet = null
 
 
+## 照上回挑好、摆好，停在出发前；有出入先弹差额单
 func _prepare_quick() -> void:
-	var m := flow.meta
-	if not _matches_last():
-		_review(0, UiText.pick({"zh":"上回角色、地图、规模或难度已变化，请重新选择", "en":"Review changed character, map, size or difficulty"}))
+	if not _pending.is_empty() or (stash != null and stash.item_count() > 0) or not flow.meta.reward_pending.is_empty():
+		_review(1, UiText.t("again.clear_first"))
 		return
-	if meal_unconfirmed():
-		_review(0, UiText.pick({"zh":"请先确认本次餐食", "en":"Confirm this meal first"}))
-		return
-	if not _pending.is_empty() or (stash != null and stash.item_count() > 0) or not m.reward_pending.is_empty():
-		_review(1, UiText.pick({"zh":"请先处理地上或待入库的物品", "en":"Review ground or unstored items first"}))
-		return
-	if preset() != null or carry_funds != 0 or not carried().is_empty() or (not chapter().allow_carry_in and not m.last_carry.is_empty()):
-		_review(1, UiText.pick({"zh":"请核对本次配装与携带限制", "en":"Check loadout and carry restrictions"}))
-		return
-	_lift_loan()
-	var plan := Quick.match_cargo(m, board, character())
-	if plan.error != "":
-		_review(1, plan.error)
-		return
-	var names := PackedStringArray()
-	var value := 0
-	for row in plan.rows:
-		names.append(Names.of(row.item.def))
-		value += ItemValue.of(row.item.def)
-	if CountdownModule.over_for(chapter(), scale_id, value) > 0:
-		_review(1, UiText.pick({"zh":"携带超出预算，请调整", "en":"Over budget. Review loadout"}))
-		return
+	_repeat = Repeat.new(self)
 	_hold_refresh += 1
-	var ok := Quick.stage(m, board, plan.rows)
-	_hold_refresh -= 1
-	if not ok:
-		_review(1, UiText.pick({"zh":"仓库或摆放发生变化，请核对", "en":"Check changed storage or layout"}))
+	_repeat.choose_where()
+	if character() == null:
+		_hold_refresh -= 1
+		_review(0, UiText.t("setup.no_character"))
 		return
-	_refresh()     # FACTION-01：借来的箱子排在带的东西后面
-	_quick_start = true
-	var meal := meal_head_text() if bar_shown(BAR_MEAL) else UiText.pick({"zh":"无餐食","en":"No meal"})
-	_quick_note.text = UiText.pick({"zh":"仓库同款 %d 件（价值 %d）%s\n现金 0 · 无预设费用或用券 · %s", "en":"Storage matches ×%d (value %d) %s\nCash 0 · No preset fees or tickets · %s"}) % [names.size(), value, ", ".join(names), meal]
-	_quick_note.show()
-	show_page(PAGE_MAP)
+	_repeat.lay()
+	if meal_unconfirmed():
+		_hold_refresh -= 1
+		_refresh()
+		_review(0, UiText.pick({"zh":"请先确认本次餐食", "en":"Confirm this meal first"}))
+	else:
+		_quick_start = true
+		show_page(PAGE_MAP)
+		_pick_any_spawn()
+		_hold_refresh -= 1
+		_refresh()     # 出生点挑好了才刷新，不弹「先点一面旗」。FACTION-01：借来的箱子排在带的东西后面
+		_sync_quick_note()
+	if not _repeat.same():
+		repeat_sheet = RepeatSheet.open(self, _repeat)
+		repeat_sheet.tidy_asked.connect(_tidy_first)
+		repeat_sheet.closed.connect(_on_sheet_closed)
+
+
+## 出生点先替玩家挑一个（跟着种子走，不总是同一面旗），照样能换
+func _pick_any_spawn() -> void:
+	if needs_spawn():
+		var ids := _preview.entry_ids()
+		pick_spawn(ids[run_seed % ids.size()])
+
+
+func _sync_quick_note() -> void:
+	var text := _repeat.summary(meal_head_text() if not meal_effect().is_empty() else "")
+	var late := CountdownModule.penalty_for(chapter(), scale_id, carry_value())
+	if late > 0:
+		text = (text + "\n" + UiText.t("again.over") % late).strip_edges()
+	_quick_note.text = text
+	_quick_note.visible = text != ""
+
+
+func _on_sheet_closed() -> void:
+	repeat_sheet = null
+	if _page == PAGE_MAP:
+		_sync_quick_note()
+
+
+## 差额单【回去整理】：带上的都放回去，回营地的仓库页
+func _tidy_first() -> void:
+	repeat_sheet.close()
+	_restore_pending()
+	flow.show_meta("warehouse")
+#endregion
 
 
 ## 出发。开不了（生成不出图、超上限）返回 false，留在这一屏说明原因。
@@ -2975,6 +3002,7 @@ func _go_now() -> bool:
 	var ch := _departure_character()
 	flow.map_reveal = reveal_payload()
 	flow.second_map = second_map
+	var last_trip := flow.meta.last_trip
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
@@ -3002,6 +3030,7 @@ func _go_now() -> bool:
 	flow.second_map = false
 	if run == null:
 		_starting = false
+		flow.meta.last_trip = last_trip
 		if _quick_start:
 			flow.meta.last_carry = before[0]
 			flow.meta.last_carry_funds = before[1]
@@ -3137,6 +3166,9 @@ func cancel() -> void:
 
 ## 090：Esc = 第一页回基地（同「返回」按钮）。161：第二、三页的 Esc = 回上一页
 func escape() -> bool:
+	if repeat_sheet != null:     # STEWARD-01：关掉差额单，留在出发页
+		repeat_sheet.close()
+		return true
 	if _notice_up():     # 383：弹着的窗先关（「食物还没确认」= 留下）
 		meal_notice.close()
 		meal_notice = null

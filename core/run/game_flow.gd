@@ -2857,10 +2857,11 @@ func toggle_unlock(id: StringName) -> bool:
 	return on
 
 
-func show_meta() -> void:
+## [param tab]：直接翻到营地哪一页（空 = 照常）
+func show_meta(tab: String = "") -> void:
 	if meta != null and meta.store_pending() > 0:     # 统一教程 B：放不下的教程奖励，腾出地方了就放进去
 		save_meta()
-	_go(Screen.META)
+	_go(Screen.META, {"tab": tab} if tab != "" else {})
 	_pages_home()
 
 
