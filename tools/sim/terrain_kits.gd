@@ -1,13 +1,24 @@
 ## TERRAIN-01：十二套构筑在一种战场地形上各赢几成 —— 平地 / 有地形不重摆 / 照着地形重摆一次；敌人从那张图的普通和精英里轮着来。
 ## 重摆 = 随机摆 10 种，各打 [constant TRY] 场挑最好的；另用一批敌人结算，挑和量不是同一批。
+## 结算时把调平的生命再上下各挪一点（[constant NEAR]），每一仗打四遍：只打调平那一档，平地正卡在「刚好打赢」的线上，出手慢 1% 都像低了 10 个百分点。
 ## 敌人的生命先按「这一套在平地上刚好打得赢」逐个调过，每一仗都势均力敌：胜负本来就定了的仗量不出地形的分量。
 ## godot --headless --path . --script res://tools/sim/terrain_kits.gd -- <章节> <地形> <每格几场> [强度档 3] [生命 330]
 extends SceneTree
 
 const Kits := preload("res://tools/sim/boss_kits.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
+## 十二套里有一套在平地上调不平（剩不到 [constant ENOUGH] 个对手），就从这里依次换一套上来
+const SPARE := {
+	"换·战斧皮甲": ["battle_axe", "leather_armor", "knife"],
+	"换·弯刀圆盾": ["scimitar", "round_shield", "leather_armor"],
+	"换·阔剑锁甲": ["steel_broadsword", "chain_mail", "salve"],
+	"换·短矛匕首": ["short_spear", "steel_stiletto", "studded_leather"],
+	"换·两把匕首": ["steel_stiletto", "quenched_dagger", "studded_leather", "salve"],
+}
+const ENOUGH := 5
 const LAYOUTS := 10
 const TRY := 8
+const NEAR: Array[float] = [0.9, 0.95, 1.05, 1.1]
 
 var _c: TestSupport.Content
 var _body := CombatantBaseline.new()
@@ -34,10 +45,18 @@ func _go() -> void:
 	for i in fights + TRY:
 		all.append(Trio._build(_c, pool[i % pool.size()], tier, i)["content"])
 	var sum := [0.0, 0.0, 0.0]
-	for kit: String in Kits.KITS:
-		var ids: Array = Kits.KITS[kit]
+	var kits := Kits.KITS.merged(SPARE)
+	var counted := 0
+	for kit: String in kits:
+		if counted == Kits.KITS.size():
+			break
+		var ids: Array = kits[kit]
 		var plain := _lay(ids, null)
 		var even := _even(plain, all)
+		if even.size() < TRY + ENOUGH:
+			print("%s 只调平 %d 个，换一套" % [kit, even.size()])
+			continue
+		counted += 1
 		var tried := even.slice(0, TRY)
 		var foes := even.slice(TRY)
 		var boards: Array[GridInventory] = [plain]
@@ -46,11 +65,19 @@ func _go() -> void:
 			var b := _lay(ids, rng)
 			if b != null:
 				boards.append(b)
-		var got := [_rate(plain, foes, &""), _rate(plain, foes, id), _rate(_best(boards, tried, id), foes, id)]
+		var best := _best(boards, tried, id)
+		var got := [0.0, 0.0, 0.0]
+		for near in NEAR:
+			var some: Array[Dictionary] = []
+			for one in foes:
+				some.append(one.merged({EnemyKit.HP_MULT: float(one[EnemyKit.HP_MULT]) * near}, true))
+			got[0] += _rate(plain, some, &"") / NEAR.size()
+			got[1] += _rate(plain, some, id) / NEAR.size()
+			got[2] += _rate(best, some, id) / NEAR.size()
 		for i in 3:
-			sum[i] += got[i] / Kits.KITS.size()
+			sum[i] += got[i]
 		print("%s %d | %d%% | %d%% | %d%%" % ([kit, foes.size()] + got.map(func(v: float) -> int: return roundi(v * 100))))
-	print("AVG %s %s | %.1f | %.1f | %.1f" % ([a[0], id] + sum.map(func(v: float) -> float: return v * 100)))
+	print("AVG %s %s %d 套 | %.1f | %.1f | %.1f" % ([a[0], id, counted] + sum.map(func(v: float) -> float: return v * 100 / maxi(1, counted))))
 	quit()
 
 

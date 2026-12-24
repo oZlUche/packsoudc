@@ -149,17 +149,17 @@ static func _duel(board: GridInventory, id: StringName, sec := 20.0) -> BattleRe
 
 
 static func run_pass(t: TestCase) -> void:
-	t.begin("TERRAIN-01 · 窄道：两边那两列的武器前 4 秒不出手，双方都是；中间的照常；别的道具不管")
+	t.begin("TERRAIN-01 · 窄道：两边那两列的武器头几秒不出手，双方都是；中间的照常；别的道具不管")
 	var c := Elite._c()
 	var b := _board(c, [["knife", 0, 0], ["knife", 3, 0]])
 	var ids := _uids(b)
 	var plain := _duel(b, &"")
 	var r := _duel(b, Terrain.PASS)
 	for side in 2:
-		t.check(float(_fires(plain, side, ids[0])[0]) < 4.0, "平地上早就出手了")
-		_near(t, _fires(r, side, ids[0])[0], 4.0, 0.001, "第 %d 方靠边的那把第一次出手" % side)
+		t.check(float(_fires(plain, side, ids[0])[0]) < Terrain.PASS_SEC, "平地上早就出手了")
+		_near(t, _fires(r, side, ids[0])[0], float(Terrain.PASS_SEC), 0.001, "第 %d 方靠边的那把第一次出手" % side)
 		t.eq(_fires(r, side, ids[1])[0], _fires(plain, side, ids[1])[0], "中间那把没变")
-		_near(t, r.initial.cooldowns[side][ids[0]], 4.0 * StatMath.ONE if r.initial.cooldowns[side][ids[0]] is int else 4.0, 0.001, "回放开场的冷却就画到 4 秒")
+		_near(t, r.initial.cooldowns[side][ids[0]], float(Terrain.PASS_SEC * StatMath.ONE) if r.initial.cooldowns[side][ids[0]] is int else float(Terrain.PASS_SEC), 0.001, "回放开场的冷却就画到那一秒")
 	var heap := ScheduleHeap.new()
 	var rule := RuleRuntime.create(null, 9, null, 0)
 	heap.push(StatMath.ONE, rule)
@@ -234,7 +234,7 @@ static func run_wind(t: TestCase) -> void:
 
 
 static func run_gear(t: TestCase) -> void:
-	t.begin("TERRAIN-01 · 会转的地板：每 6 秒，正中四格上的武器少等 0.5 秒，双方都是；不推别的")
+	t.begin("TERRAIN-01 · 会转的地板：每 6 秒，正中四格上的武器少等一会儿，双方都是；不推别的")
 	var c := Elite._c()
 	var b := _board(c, [["steel_greatsword", 2, 0], ["knife", 5, 0]])
 	var ids := _uids(b)
@@ -245,12 +245,12 @@ static func run_gear(t: TestCase) -> void:
 		t.check(turns.size() >= 2, "第 %d 方转了 %d 次" % [side, turns.size()])
 		for e: BattleEvent in turns:
 			var moved: Dictionary = e.payload["moved"]
-			t.check(e.time % (6 * StatMath.ONE) == 0 and moved.keys() == [ids[0]] and int(moved[ids[0]]) <= roundi(0.5 * StatMath.ONE), "%s 秒：%s" % [_sec(e.time), str(moved)])
+			t.check(e.time % (6 * StatMath.ONE) == 0 and moved.keys() == [ids[0]] and int(moved[ids[0]]) <= roundi(Terrain.TURN_CUT * StatMath.ONE), "%s 秒：%s" % [_sec(e.time), str(moved)])
 	t.check("\n".join(Elite._text(r)).contains("转了一下"), "战记里写着")
 
 
 static func run_moss(t: TestCase) -> void:
-	t.begin("TERRAIN-01 · 厚苔：左下四格没有武器，每 3 秒回 4 点生命；放了武器就没有，放别的不碍事")
+	t.begin("TERRAIN-01 · 厚苔：左下四格没有武器，每 3 秒回几点生命；放了武器就没有，放别的不碍事")
 	var c := Elite._c()
 	var clear := _board(c, [["knife", 4, 0], ["rope_coil", 0, 3]])
 	var r := _duel(clear, Terrain.MOSS, 20.0)
@@ -258,7 +258,7 @@ static func run_moss(t: TestCase) -> void:
 		var heals := _notes(r, Terrain.MOSS, side)
 		t.check(heals.size() >= 4, "第 %d 方回了 %d 口" % [side, heals.size()])
 		for e: BattleEvent in heals:
-			t.check(e.time % (3 * StatMath.ONE) == 0 and e.get_int(&"amount") <= 4 * StatMath.ONE, "%s 秒回了 %s" % [_sec(e.time), _sec(e.get_int(&"amount"))])
+			t.check(e.time % (3 * StatMath.ONE) == 0 and e.get_int(&"amount") <= Terrain.MOSS_HEAL * StatMath.ONE, "%s 秒回了 %s" % [_sec(e.time), _sec(e.get_int(&"amount"))])
 	t.check("\n".join(Elite._text(r)).contains("厚苔"), "战记里写着")
 	t.eq(_notes(_duel(_board(c, [["knife", 0, 3]]), Terrain.MOSS), Terrain.MOSS, 0).size(), 0, "压着武器：不回")
 
