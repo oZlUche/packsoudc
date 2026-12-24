@@ -8,6 +8,7 @@ const CLOTH := Color("7a5a3a")
 const SEAM := Color("3d2a18")
 
 var view: InventoryView = null
+var frame: BoardFrame = null     # 摆进页面的是它
 ## [method CampFair.lumps]
 var lumps: Array[Dictionary] = []
 var rings: Array = []
@@ -37,6 +38,7 @@ static func make(meta: MetaState, items: ItemDatabase, font: Font, cell: float) 
 	me.view.add_child(me)
 	me.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	me.mouse_filter = Control.MOUSE_FILTER_PASS     # 翻开的照样有悬浮窗
+	me.frame = BoardFrame.wrap(me.view, "", true)
 	return me
 
 

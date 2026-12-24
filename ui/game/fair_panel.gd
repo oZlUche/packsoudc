@@ -355,8 +355,7 @@ func _show_rings() -> void:
 	ground = Ground.make(flow.meta, flow.items, font, GROUND_CELL)
 	ground.live = CampFair.rings_paid(flow.meta) and not _done()
 	ground.laid.connect(func(at: Vector2i) -> void: lay.call_deferred(at))
-	_body.add_child(ground.view)
-	BoardFrame.wrap(ground.view, "", true)
+	_body.add_child(ground.frame)
 	if _done():
 		_body.add_child(_talk(UiText.t("fair.rings_got") % (_res()["got"] as Array).size(), StoneKit.GOLD))
 	elif ground.live:
