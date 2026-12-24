@@ -230,7 +230,7 @@ static func run_later(t: TestCase) -> void:
 
 
 static func run_hourglass(t: TestCase) -> void:
-	t.begin("EVENT-MORE-03 · 多出来的一颗螺丝：钟多三点、齿轮两个、花两点挑一件稀有零件；读档还是那三件")
+	t.begin("EVENT-MORE-03 · 多出来的一颗螺丝：钟多三点、齿轮两个、花一点也得齿轮两个再挑一件稀有零件；读档还是那三件")
 	var f := _flow()
 	var run := _begin(f, HOURGLASS, 1.0)
 	var limit := CountdownModule.of(run).limit()
@@ -248,7 +248,8 @@ static func run_hourglass(t: TestCase) -> void:
 	_stand(run)
 	var clock := run.travel.clock.total
 	_try(t, f, 2)
-	t.eq(run.travel.clock.total - clock, 2, "花两点")
+	t.eq(run.travel.clock.total - clock, 1, "花一点")
+	t.eq(_count(run, &"brass_gear"), 2, "再拆一遍也有齿轮 ×2")
 	t.eq(run.events.pending_event().id, &"event_hourglass_spare_pick", "接着挑")
 	var look := func(r: RunState) -> Array: return range(3).map(func(i: int) -> String: return M4._label(r, i))
 	var three: Array = look.call(run)

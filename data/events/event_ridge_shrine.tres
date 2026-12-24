@@ -77,17 +77,18 @@ outcomes = Array[ExtResource("2_o4hqa")]([SubResource("Resource_hdarq"), SubReso
 
 [sub_resource type="Resource" id="Resource_tbm8a"]
 script = ExtResource("8_ocr1w")
-actions = 3
+actions = 2
 
 [sub_resource type="Resource" id="Resource_ne7ol"]
 script = ExtResource("9_btie3")
 pool = &"ridge_offerings"
+count = 2
 
 [sub_resource type="Resource" id="Resource_foetv"]
 script = ExtResource("5_28r0u")
-text = "你拿起{reward_name}。钟声一直响到你走远。"
+text = "你拿起{reward_names}。钟声一直响到你走远。"
 texts = {
-"en": "You pick up the {reward_name}. The bell keeps ringing until you are far away."
+"en": "You pick up the {reward_names}. The bell keeps ringing until you are far away."
 }
 
 [sub_resource type="Resource" id="Resource_r2454"]

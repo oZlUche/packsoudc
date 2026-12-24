@@ -57,7 +57,7 @@ static func run_content(t: TestCase) -> void:
 
 
 static func run_whole(t: TestCase) -> void:
-	t.begin("CHAIN-01 · 一路走完：标出来的点都走得到、在三步以内，喂不喂口粮差 15 金，读档还在同一段")
+	t.begin("CHAIN-01 · 一路走完：标出来的点都走得到、在三步以内，喂不喂口粮差 10 金，读档还在同一段")
 	for fed in [false, true]:
 		var s := _at(&"event_donkey_rope")
 		var c: TestSupport.Content = E._content()
@@ -83,7 +83,7 @@ static func run_whole(t: TestCase) -> void:
 		t.eq(s.events.pending_event().id, &"event_donkey_home_fed" if fed else &"event_donkey_home", "第三段")
 		var gold := s.wallet.balance
 		t.check(s.events.choose(0), "卸货")
-		t.eq(s.wallet.balance - gold, 60 if fed else 45, "报酬")
+		t.eq(s.wallet.balance - gold, 60 if fed else 50, "报酬")
 		t.eq([s.event_chain, EventPlacer.used_counts(s.map).get("event_donkey_rope", 0)], [{}, 1], "到此为止，不会再来一回")
 		s.dispose()
 
