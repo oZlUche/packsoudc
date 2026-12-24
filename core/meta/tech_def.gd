@@ -39,6 +39,8 @@ const TREES: Array[StringName] = [TREE_STAT, TREE_MECHANISM]
 @export var effect: TechEffect = null
 ## 各级要什么：下标 0 = 升到第 1 级；有几项就有几级
 @export var tiers: Array[TechTier] = []
+## TECH-TREE-02：另外几种选法，任选其一顶替 [member effect]；默认都是标准的
+@export var alts: Array[TechAlt] = []
 
 
 ## 一共几级

@@ -42,6 +42,12 @@
       "effect": "share_order"
     },
     {
+      "id": "rack_rental",
+      "rep": 50,
+      "kind": "open",
+      "effect": "rack_rental"
+    },
+    {
       "id": "return_cart",
       "rep": 75,
       "kind": "open",

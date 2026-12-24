@@ -1,0 +1,38 @@
+   at: _initialize_instance_extensions (drivers/vulkan/rendering_context_driver_vulkan.cpp:494)
+   at: initialize (drivers/vulkan/rendering_context_driver_vulkan.cpp:915)
+     at: DisplayServerX11 (platform/linuxbsd/x11/display_server_x11.cpp:7124)
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+     at: initialize (servers/audio/audio_server.cpp:258)
+图：board
+图：setup-parcel
+货捆在包里：true，路标：[{ "name": "短单 · 返程路标", "from": 1, "to": 4, "steps": 2, "rested": false }]
+图：map-way
+图：rest-option
+留下餐食，还有：["皮革包", "借来的货捆"]
+图：rest-left
+图：extract
+撤离：true
+图：result
+  短单 · 原封送达：ready
+  短单 · 返程路标：ready
+  短单 · 留给晚到的人：ready
+【完成】声望 legion 60 → 63
+【完成】声望 cartographers 60 → 63
+【完成】声望 greylamp 60 → 63
+接 note_4：
+接 note_5：
+接 note_6：
+图：swap
+换：true
+  短单 · 换季：taken
+  短单 · 两种办法：taken
+  常规单 · 问路：taken
+图：smithy
+  短单 · 换季：taken
+  短单 · 两种办法：ready
+  常规单 · 问路：taken
+货捆在包里：true，路标：[]
+留下餐食，还有：["粗麻袋", "借来的货捆", "果干"]
+撤离：true
+图：result-lost

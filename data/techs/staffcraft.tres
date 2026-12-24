@@ -1,27 +1,28 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_recipes.gd" id="1_6gle2"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_fb0a7"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_3kb7p"]
-
-[sub_resource type="Resource" id="Resource_iu68j"]
-script = ExtResource("1_6gle2")
-tech = &"staffcraft"
-
-[sub_resource type="Resource" id="Resource_im0xb"]
-script = ExtResource("3_3kb7p")
-insight = 1
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_fb0a7"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_recipes.gd" id="2_3kb7p"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_iu68j"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_im0xb"]
 
 [sub_resource type="Resource" id="Resource_iqxew"]
-script = ExtResource("3_3kb7p")
-insight = 2
+script = ExtResource("2_3kb7p")
+tech = &"staffcraft"
 
 [sub_resource type="Resource" id="Resource_kh4ay"]
-script = ExtResource("3_3kb7p")
+script = ExtResource("4_im0xb")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_ey8rg"]
+script = ExtResource("4_im0xb")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_1kh7c"]
+script = ExtResource("4_im0xb")
 insight = 3
 
 [resource]
-script = ExtResource("2_fb0a7")
+script = ExtResource("3_iu68j")
 id = &"staffcraft"
 display_name = "法杖工艺"
 display_names = {
@@ -35,5 +36,5 @@ descriptions = {
 "en": "Learn to craft staves. Higher levels unlock better staves."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_iu68j")
-tiers = Array[ExtResource("3_3kb7p")]([SubResource("Resource_im0xb"), SubResource("Resource_iqxew"), SubResource("Resource_kh4ay")])
+effect = SubResource("Resource_iqxew")
+tiers = Array[ExtResource("4_im0xb")]([SubResource("Resource_kh4ay"), SubResource("Resource_ey8rg"), SubResource("Resource_1kh7c")])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_piiq3"]
+
+[resource]
+script = ExtResource("1_piiq3")
+id = &"spring_toffee"
+display_name = "发条糖"
+display_names = {
+"en": "Spring Toffee"
+}
+inputs = Array[StringName]([&"honey_jar", &"sour_wheat"])
+output = &"spring_toffee"
+adjacent = true
+learned_at = &"clockwork_hourglass"
+note = "把蜂蜜罐拖到酸麦上。"
+notes = {
+"en": "Drag Honey Jar onto Sour Wheat."
+}
