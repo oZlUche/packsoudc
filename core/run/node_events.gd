@@ -1692,7 +1692,7 @@ func offer_spot(node: MapNode) -> bool:
 func _spot_fill(node: MapNode) -> void:
 	var kind := PuzzleSpot.kind_of(node)
 	var s := PuzzleSpot.state(node)
-	if kind == PuzzleSpot.WELL or s.has("items"):
+	if kind in [PuzzleSpot.WELL, PuzzleSpot.LINE] or s.has("items"):
 		return
 	var rng := _rng_for(node, "spot_items")
 	var ids := PuzzleSpot.items_of(kind, rules.search, items, _loot_depth(node), node, SearchSession.floor_for(node, rules.search, difficulty_def), rng)
@@ -1717,7 +1717,9 @@ func spot_act(node: MapNode, act: StringName, arg := 0) -> bool:
 	_spot_fill(node)
 	PuzzleSpot.state(node)["next"] = arg
 	var ctx := _event_ctx(node)
-	ctx.wait_actions = SPOT_ACTIONS
+	ctx.wait_actions = SPOT_ACTIONS if act != PuzzleSpot.PULL else LineTable.ACTIONS
+	if act == PuzzleSpot.PULL and LineTable.use(node):
+		end_spot(node)     # 用满了先收掉：等的时候被赶走，回来也不会当没搜过的点
 	ctx.open_search = true
 	return _wait_then(node, &"search", ctx)
 
@@ -1734,6 +1736,9 @@ func _spot_go(node: MapNode) -> void:
 	s.erase("next")
 	if PuzzleSpot.kind_of(node) == PuzzleSpot.WELL:
 		_well_lower(node, s)
+		return
+	if PuzzleSpot.kind_of(node) == PuzzleSpot.LINE:
+		spot_shown.emit(node, &"ran")
 		return
 	var wakes := PuzzleSpot.kind_of(node) == PuzzleSpot.DEN and spot_goes_wrong(node)
 	(s["taken"] as Array).append(arg)

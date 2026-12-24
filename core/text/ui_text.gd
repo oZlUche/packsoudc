@@ -1073,6 +1073,9 @@ const TEXT := {
 	"handle.done_back": {"zh": "%s装回去了", "en": "%s is whole again"},
 	"handle.done_fit": {"zh": "%s装上了柄", "en": "%s has a longer handle"},
 	"handle.done_off": {"zh": "%s的柄卸下来了", "en": "The handle is off %s"},
+	"line.tip_dye": {"zh": "染过色：重量 −%d", "en": "Dyed: Weight −%d"},     # LINE-01
+	"line.tip_punch": {"zh": "冲过孔：伤害 %d%%，攻击速度 +%d%%", "en": "Punched: %d%% damage, +%d%% attack speed"},
+	"line.baled": {"zh": "打成了一捆，轻三成，离开这张图时自己拆开", "en": "Baled together, 30% lighter. It comes apart when you leave the map"},
 	"handle.tip_cut": {"zh": "折短了一格：伤害 −15%", "en": "Shortened: −15% damage"},
 	"handle.tip_add": {"zh": "多装了一截柄：伤害 +10%", "en": "Longer handle: +10% damage"},
 	"stagger.late": {"zh": "第一次晚 %s 秒", "en": "First strike +%ss"},
@@ -4451,6 +4454,9 @@ const TEXT := {
 	"refresh.twin": {"zh": "对照试验", "en": "Twin trial"},     # FACTION-05
 	"refresh.twin_tip": {"zh": "抽两条不同的候选，三选一，费用 150%。每次出征回来一次", "en": "Draw 2 different candidates and keep one of three, for 150% of the cost. Once per expedition"},
 	"refresh.twin_off": {"zh": "现在做不了对照试验", "en": "No twin trial available now"},
+	"refresh.clue": {"zh": "线索：%s", "en": "Clue: %s"},     # LINE-01
+	"refresh.clue_tip": {"zh": "抽出来的之外，还能直接挑线索上的这一条。用掉一条线索，还有 %d 条", "en": "Besides the affix you draw, you can also pick this one. Uses 1 clue (%d left)"},
+	"refresh.clue_off": {"zh": "这条线索现在用不上", "en": "You can't use that clue here"},
 	"refresh.new_a": {"zh": "新词条一", "en": "New affix 1"},
 	"refresh.new_b": {"zh": "新词条二", "en": "New affix 2"},
 	"refresh.take_a": {"zh": "换用第一条", "en": "Take the first"},

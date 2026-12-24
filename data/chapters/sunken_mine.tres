@@ -126,5 +126,6 @@ rules = Array[String](["一口往下挖的老矿。入口最宽，越往里越�
 departure_event = &"briefing_legion"
 spot_share = 0.2
 hands_share = 0.2
+line_share = 0.15
 step_limit = 38
 map_skin = &"sunken_mine"

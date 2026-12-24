@@ -543,6 +543,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % made)
 	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
+	for row: Array in LineMarks.tip_rows(inst):     # LINE-01：染过、冲过，各带一个小图标
+		lines.append("%s [color=@grant]%s[/color]" % [icon("weight") if row[0] == "weight" else "[img=20]%s[/img]" % PUNCH_ICON, row[1]])
 	if SpareHandle.tip_line(inst) != "":     # TECH-NEW-01
 		lines.append("[color=@grant]%s[/color]" % SpareHandle.tip_line(inst))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
@@ -1234,6 +1236,7 @@ static func item_def(id: StringName) -> ItemDef:
 
 
 ## 279 补充二：品质标记（一档一个）
+const PUNCH_ICON := "res://assets/ui/effects/axis_attack_speed_pos.png"
 const QUALITY_BADGE := "res://assets/ui/tip/quality_badge_2x.png"
 
 

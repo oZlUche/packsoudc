@@ -100,7 +100,7 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 			return "没有敌人 %s" % id
 		if kind not in ["event", "battle", "elite"]:
 			return "%s 不用写 id" % kind
-	if String(s["spot"]) != "" and (kind != "search" or String(s["spot"]) not in PuzzleSpot.KINDS):
+	if String(s["spot"]) != "" and (kind != "search" or String(s["spot"]) not in PuzzleSpot.ALL):
 		return "搜索点没有 %s 这一种" % s["spot"]
 	if f.chapter_of(StringName(String(s["chapter"]))) == null:
 		return "没有章节 %s" % s["chapter"]
@@ -172,7 +172,9 @@ static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 		at["strength"] = int(s["strength"])
 	if String(s["shop"]) != "":
 		at[OddShop.KEY] = String(s["shop"])
-	if String(s["spot"]) != "":
+	if String(s["spot"]) == PuzzleSpot.LINE:
+		LineTable.put(g.get_node(TARGET), int(s["seed"]))
+	elif String(s["spot"]) != "":
 		PuzzleSpot.put(g.get_node(TARGET), String(s["spot"]))
 	if String(s["finds"]) != "":
 		var finds := []
@@ -348,6 +350,10 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			var table := f.run.cart as HandsTable
 			f.hide_overlay()
 			return {"screen": "动手摆", "id": String(table.kind), "size": table.bed.size}
+		GameFlow.Screen.LINE:     # 同上：铺路、放料要自己动手
+			var line := (f.run.cart as LineTable).board.to_dict()
+			f.hide_overlay()
+			return {"screen": "流水线", "board": line}
 		GameFlow.Screen.SPOT:
 			return _play_spot(f)
 		GameFlow.Screen.RANSOM:

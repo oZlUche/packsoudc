@@ -167,6 +167,8 @@ var rule_marks: Dictionary = {}
 ## TROPHY-01：带回过的大件 id → 几次（[Trophies]）
 var trophies: Dictionary = {}
 var core_clues := {}
+## LINE-01：词条线索，词条编号 → 还有几条（[AffixClues]）
+var affix_clues := {}
 var market_wishes: Dictionary = {}
 var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
@@ -1398,6 +1400,8 @@ func to_dict() -> Dictionary:
 		out["rolling_hold_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
+	if not affix_clues.is_empty():
+		out["affix_clues"] = affix_clues.duplicate()
 	if not core_journal.is_empty():
 		out["core_journal"] = core_journal.duplicate(true)
 	if not rule_marks.is_empty():
@@ -1565,6 +1569,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.root_house_learned = d.get("root_house_learned") is bool and d.root_house_learned
 	m.rolling_hold_learned = d.get("rolling_hold_learned") is bool and d.rolling_hold_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
+	m.affix_clues = AffixClues.from_save(d.get("affix_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.rule_marks = RuleMarks.from_save(d.get("rule_marks"))
 	m.trophies = Trophies.from_save(d.get("trophies"))
