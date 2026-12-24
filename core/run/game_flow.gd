@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER, BEES }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -226,7 +226,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.BEES, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY]
 
 
 #region 底屏之间
@@ -3661,6 +3661,14 @@ func save_settings() -> bool:
 ## 两条路都在开局那一刻存 meta：带进去的从仓库拿走（按 uid 带入时保留来源和实物状态），撤离了回来，死了就是真没了。
 ## 生成不出图返回 null，停在开局屏
 ## AREA-01：集市的对手从已经开放的主图里抽，稀罕货是那几张图的特产
+func bee_input(who: CharacterDef) -> Dictionary:
+	var later := characters.filter(func(c: CharacterDef) -> bool: return not _character_available(c))
+	if later.is_empty() and who != null and not characters.is_empty():
+		var at := characters.find(who)
+		later = [characters[(at + 1) % characters.size()]]
+	return {"thanked": meta != null and meta.flag(BeeModule.THANKED) > 0, "signed": Names.of(later[0]) if not later.is_empty() else ""}
+
+
 func lantern_input() -> Dictionary:
 	var pools: Array[String] = []
 	var rare: Array[String] = []
@@ -3763,6 +3771,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[Sides.INPUT] = meta.sides.duplicate()     # DISPUTE-01：遇到过的、帮过谁
 	if chapter.lantern_rule != null:
 		inputs[LanternModule.ID] = lantern_input()     # AREA-01
+	if chapter.bee_rule != null:
+		inputs[BeeModule.ID] = bee_input(character)     # AREA-04
 	if meta != null and meta.stack_level > 0:
 		inputs[RunState.BOARD_INPUT]["stack"] = meta.stack_level     # STACK-01
 	if second_map and AtlasPerks.can_choose(meta, chapter):
@@ -5322,6 +5332,8 @@ func _settle_run() -> void:
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
 		SideAreas.after_run(meta, run.chapter if run != null else null, result.steps)     # AREA-01
 		LogPages.settle(meta, run.chapter if run != null else null, result.steps)     # PAGES-03
+		if BeeModule.of(run) != null and result.steps > 0:
+			meta.set_flag(BeeModule.THANKED, int(BeeModule.of(run).thanked))     # AREA-04
 		if formal_run():
 			Regulars.on_run(meta, run, result)     # NPC-01
 		FellMark.after_run(meta, run, result)     # FELL-01：同一次落盘
@@ -5609,6 +5621,37 @@ func well_go() -> bool:
 #endregion
 
 
+#region 蜂坡（AREA-04，规则在 [BeeModule]）
+func _bees() -> BeeModule:
+	return BeeModule.of(run) if screen == Screen.BEES else null
+
+
+## 收起来看地图；没盖的箱还能再打开
+func bee_close() -> bool:
+	if _bees() == null or _bees().stage != BeeModule.Stage.SLOPE:
+		return false
+	_bees().close()
+	_flush()
+	return true
+
+
+## 盖上这一箱
+func bee_shut() -> bool:
+	if _bees() == null or not _bees().shut():
+		return false
+	_flush()
+	return true
+
+
+## 下坡，回营地
+func bee_go() -> bool:
+	if _bees() == null or not _bees().go_home():
+		return false
+	_flush()
+	return true
+#endregion
+
+
 ## 叠层看完了（战斗回放、事件、休息）：看下一个，没有就回地图
 func resume() -> void:
 	_flush()
@@ -5742,6 +5785,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.MOVING, "node": here}     # AREA-02：脚下这间屋，或者门口的板车
 	if WellModule.of(run) != null:
 		return {"screen": Screen.WELL, "node": here}     # AREA-03
+	if BeeModule.of(run) != null:
+		return {"screen": Screen.BEES, "node": here} if BeeModule.of(run).can_show() else {}     # AREA-04
 	var exit_here := here != null and NodeEvents.effective_type(here) == &"extract"
 	var exit_closed := exit_here and run.hooks.extract_closed(here)     # 反馈 11-21：关了的撤离点不再弹（地图屏说已关闭）
 	if here != null and bool(here.content.get("revisit_event", false)) and not exit_closed:
@@ -6878,6 +6923,10 @@ func _flush() -> void:
 	if WellModule.of(run) != null and WellModule.of(run).open():
 		save()
 		_go(Screen.WELL, {"node": run.current_node()})     # AREA-03
+		return
+	if BeeModule.of(run) != null and BeeModule.of(run).open():
+		save()
+		_go(Screen.BEES, {"node": run.current_node()})     # AREA-04
 		return
 	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
 	IceRoad.notice(run)     # HIDDEN-03

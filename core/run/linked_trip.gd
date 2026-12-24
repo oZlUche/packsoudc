@@ -82,6 +82,7 @@ const MODULES := {
 	&"lantern": &"map",
 	&"moving": &"map",
 	&"well": &"map",
+	&"bees": &"map",
 	&"side_area": &"map",
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
 	&"cargo": &"trip",     # CARGO-01：送到了的记着；没送到的在新图另定一个收货点，见 [method _mix_modules]

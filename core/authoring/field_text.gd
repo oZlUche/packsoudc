@@ -94,6 +94,7 @@ const LABELS := {
 	"centre_rarity": "中间那摊必有的一档", "chance_each": "每直接拿一件遇敌加几（%）", "chance_max": "遇敌最高（%）", "foe_hp_percent": "对手生命多几成（%）",
 	"moving_rule": "帮人搬家", "cart": "板车几列几行", "floor_size": "屋里地面几列几行", "per_room": "一间屋几件家当", "notes": "纸条写几条", "load_min": "至少装几格纸条才算",
 	"pick_rarity": "第几条挑哪一档", "pick_choices": "每次几件里挑", "row_coins": "装满一排几金", "coins_max": "装满排最多几金",     # AREA-02
+	"bee_rule": "蜂坡", "hives": "每箱压着什么", "over_best": "最值钱那件压几块蜂脾", "box": "箱子几列几行", "lid": "箱盖几列几行", "combs": "一箱几块蜂脾", "stir": "火气几点起会蜇", "angry": "火气几点起次次蜇", "burst": "火气几点全飞出来", "sting": "刚起火时挨蜇的概率", "lift": "拿一块加几点火气", "last_lift": "最后一箱拿一块加几点", "smoke": "烟能用几次", "smoke_thanked": "道过谢的能用几次", "smoke_calm": "一次烟压几点", "gentle": "带着它头一块不加火气", "thanks": "门口多的那件",     # AREA-04
 	"well_rule": "一口旧井", "sack": "布袋几列几行", "pail": "吊桶几列几行", "per_level": "一层几件", "item_side": "一件最长几格", "level_rarity": "每层哪一档", "bottom_rarity": "最底下必有的一档",
 	"wet_from": "第几层起渗水", "dark_from": "第几层起没有光", "bell_pulls": "能拉几次铃", "ring_time": "桶几点钟下来", "keep_cells": "钟走完留几格",     # AREA-03
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
