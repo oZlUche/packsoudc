@@ -2602,7 +2602,8 @@ func _wire_faith_power() -> void:
 	events.search_opened.connect(func(_n: MapNode, session: SearchSession):
 		if session != null:
 			session.searched.connect(func(_found: Array[StringName], _enc: Dictionary): faith_power.credit(&"explore", {})))
-	events.option_chosen.connect(func(_n: MapNode, option: EventOption):
+	events.option_chosen.connect(func(n: MapNode, option: EventOption):
+		Feats.on_choice(self, n)     # ACH-02
 		var tags: Array = []
 		for t in option.tags:
 			tags.append(String(t))

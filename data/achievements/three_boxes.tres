@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_y7hfv"]
+
+[resource]
+script = ExtResource("1_y7hfv")
+id = &"three_boxes"
+display_name = "听、摸、称"
+display_names = {
+"en": "Listen, Feel, Weigh"
+}
+description = "拴铃箱、夹层箱、秤盘箱各打开过一次。"
+descriptions = {
+"en": "Open a Belled Chest, a False-Bottom Chest and a Scale Chest, once each."
+}
+order = 31
+kind = &"marks"
+amount = 3
+target = &"chests"

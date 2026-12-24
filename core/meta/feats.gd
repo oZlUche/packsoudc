@@ -14,11 +14,26 @@ const ROOTS_KEPT := &"roots_kept"     # COMM-02：长根须的图里从头到尾
 const STEADY_DECK := &"steady_deck"     # COMM-03：船歪着打赢核心首领，背包里一件都没滑
 const PIN_FINISH := &"pin_finish"     # COMM-03：最后一击是滑过的系缆棒打的，记它滑了几格
 const HOLD_CRATES := &"hold_crates"     # HIDDEN-07：在晃货舱里拿到几只箱子
+const LAST_CART := &"last_cart"     # ACH-02：坐顺路的货车撤离
+const SMOKE_SEEN := &"smoke_seen"     # ACH-02：等到接应撤离
+const PAWN_BACK := &"pawn_back"     # ACH-02：押出去的东西同一局赎了回来
+const THIRD_DONKEY := &"third_donkey"     # ACH-02：掉队的驴走完第三段
 ## 能写进成就 target 的几件（记的都是最高一次的数）
-const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, STEADY_DECK, PIN_FINISH, HOLD_CRATES]
+const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, STEADY_DECK, PIN_FINISH, HOLD_CRATES,
+	LAST_CART, SMOKE_SEEN, PAWN_BACK, THIRD_DONKEY]
 ## 局内计数里记打赢的核心：前缀 + 敌人 id
 const CORE_TALLY := "core_won:"
 const MERCHANT := &"merchant"
+## ACH-02：跨局攒「不同的几样」的三组，记在 [member MetaState.feat_marks]；局内先记成 tally 的 `mark:<组>:<哪样>`
+const WEATHERS := &"weathers"     # 哪几种天候下撤离过
+const DISHES := &"dishes"     # 吃过哪几道地方菜
+const CHESTS := &"chests"     # 打开过哪几种特别的箱子
+const SETS: Array[StringName] = [WEATHERS, DISHES, CHESTS]
+## 撤离的由头 → 算哪件
+const BY_REASON := {RoadWagon.REASON: LAST_CART, SignalSmoke.REASON: SMOKE_SEEN}
+const MARK_TALLY := "mark:"
+## 驴的最后一段：喂过、没喂过各一则。它们只由前两段接出来，走到这里就是三段都走了
+const DONKEY_LAST: Array[StringName] = [&"event_donkey_home", &"event_donkey_home_fed"]
 
 
 #region 局内记
@@ -76,20 +91,46 @@ static func on_pulled(run: RunState, cells: int) -> void:
 ## 晃货舱里现在一共拿到 [param crates] 只
 static func on_crates(run: RunState, crates: int) -> void:
 	run.tally[String(HOLD_CRATES)] = maxi(crates, int(run.tally.get(String(HOLD_CRATES), 0)))
+
+
+## 跨局的一组里添一样（组见 [constant SETS]）：局内计数的键
+static func mark_key(group: StringName, what: StringName) -> String:
+	return "%s%s:%s" % [MARK_TALLY, group, what]
+
+
+## 吃下一份：地方菜才记
+static func on_ate(run: RunState, def: ItemDef) -> void:
+	if DishRoad.is_dish(def):
+		run.tally[mark_key(DISHES, def.id)] = 1
+
+
+## 在 [param node] 的事件里选了一项
+static func on_choice(run: RunState, node: MapNode) -> void:
+	if node != null and DONKEY_LAST.has(StringName(String(node.content.get("event", "")))):
+		run.tally[String(THIRD_DONKEY)] = 1
 #endregion
 
 
 #region 结算
-## 这一局有哪些：{core: [敌人 id], face: 角色 id, did: {事 id: 数}}，没有的不写键
+## 这一局有哪些：{core: [敌人 id], face: 角色 id, did: {事 id: 数}, marks: {组: [哪样]}}，没有的不写键
 static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	var out := {}
 	if run == null or run.chapter == null or is_tutorial(run.chapter) or not SideAreas.advances(run.chapter):
 		return out
 	var did := {}
-	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH, HOLD_CRATES]:
+	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH, HOLD_CRATES, PAWN_BACK, THIRD_DONKEY]:
 		if int(run.tally.get(String(id), 0)) > 0:
 			did[String(id)] = int(run.tally[String(id)])
+	var marks := {}
+	for key in run.tally:
+		if String(key).begins_with(MARK_TALLY):
+			var part := String(key).trim_prefix(MARK_TALLY).split(":")
+			marks[part[0]] = marks.get(part[0], []) + [part[1]]
 	if extracted:
+		if run.weather != &"":
+			marks[String(WEATHERS)] = [String(run.weather)]
+		if BY_REASON.has(run.end_reason):
+			did[String(BY_REASON[run.end_reason])] = 1
 		if bag_count(run) == 0:
 			did[String(EMPTY_HANDED)] = 1
 		if run.module(RootModule.ID) != null and not run.tally.has(String(ROOT_CLUSTER)):
@@ -98,6 +139,8 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 			out["face"] = String(run.character_id)
 	if not did.is_empty():
 		out["did"] = did
+	if not marks.is_empty():
+		out["marks"] = marks
 	if run.boss_cleared and run.chapter.main_role != &"":
 		var core: Array[String] = []
 		for key in run.tally:
@@ -115,6 +158,13 @@ static func absorb(meta: MetaState, result: RunResult) -> void:
 		_add_face(meta, String(result.feats["face"]))
 	for id in result.feats.get("did", {}):
 		meta.feats[id] = maxi(int(result.feats["did"][id]), int(meta.feats.get(id, 0)))
+	var marks: Dictionary = result.feats.get("marks", {})
+	for group in marks:
+		var list: Array = meta.feat_marks.get(group, [])
+		for what in marks[group]:
+			if not list.has(what):
+				list.append(what)
+		meta.feat_marks[group] = list
 #endregion
 
 
@@ -142,6 +192,9 @@ static func backfill(meta: MetaState, chapters: Array[ChapterDef], enemies: Enem
 			_add_kill(meta, at, [])
 		if at != "" and not teach.has(at) and String(row.get("outcome", "")) == "extracted":
 			_add_face(meta, String(row.get("character", "")))
+			var way: StringName = BY_REASON.get(StringName(String(row.get("reason", ""))), &"")
+			if way != &"":
+				meta.feats[String(way)] = 1     # ACH-02：搭货车、等接应的，对局记录里写着
 	if not merchant:
 		for id in meta.core_clears:
 			if main.has(String(id)):
@@ -193,7 +246,7 @@ static func _add_face(meta: MetaState, id: String) -> void:
 		meta.extracted_faces.append(StringName(id))
 
 
-## 读档：只收认得的形状
+## 读档：只收认得的形状（ACH-02 的 [member MetaState.feat_marks] 同一个形状）
 static func clean_kills(raw: Variant) -> Dictionary:
 	var out := {}
 	if raw is Dictionary:
