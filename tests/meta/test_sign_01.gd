@@ -275,3 +275,64 @@ static func run_where(t: TestCase) -> void:
 	t.eq(rows[0]["used"], ["food"], "用过的褪色")
 	t.eq(rows[1]["tiles"], [["me", 0]], "新立的")
 	FS.cleanup(PREFIX)
+
+
+static func run_side(t: TestCase) -> void:
+	t.begin("SIGN-01 · 三张小型区域：立不了，以前立的也不站出来")
+	var f := _flow()
+	var seen := 0
+	for c in f.chapters:
+		if not SideAreas.is_side(c):
+			continue
+		seen += 1
+		f.meta.core_clears.append(c.side_area.requires_core)
+		f.meta.signs[String(c.id)] = [_row([["food", 0]])]
+		var run := f.begin(c, null, 7)
+		t.not_null(run, "%s 开得了" % c.id)
+		if run != null:
+			if run.phase == RunState.Phase.PICK_SPAWN:
+				f.pick_spawn(run.map.entry_ids[0])
+			t.eq(RoadSigns.standing(run), [], "%s：没有牌子" % c.id)
+			run.current_node().state = MapNode.State.VISITED
+			run.storage.admit(ItemInstance.create(run.items.get_def(&"hardwood_plank")))
+			t.eq(RoadSigns.why_put(run), RoadSigns.WHY_SPOT, "%s：立不了" % c.id)
+			for id in run.map.node_ids():
+				run.travel.current_id = id
+				run.map.get_node(id).state = MapNode.State.VISITED
+				t.eq(RoadSigns.why_put(run), RoadSigns.WHY_SPOT, "%s 点 %d" % [c.id, id])
+	t.eq(seen, 3, "三张都看了")
+	FS.cleanup(PREFIX)
+
+
+static func run_reload(t: TestCase) -> void:
+	t.begin("SIGN-01 · 半路读档：看过的不再弹，免的那一步还在，立过了还是立过了；局外只在结束时记一次")
+	var f := _flow()
+	f.meta.signs = {String(CH): [_row([["onward", 0], ["food", 2]], "andreus")]}
+	var run := _begin(f, CH, 7, &"marcus")
+	_clear_spot(run)
+	t.check(f.plant_sign([["care", 2]]), "立好了，当场存盘")
+	run.vitality.current = 1
+	_reach(run)
+	RoadSigns.take_say(run)
+	f.save()
+	f._flush()
+	t.eq(f.meta.signs[String(CH)][0]["used"], [], "局外还没记")
+	var g := FS.flow(TestSupport.load_content("free_mode", ["events", "loadouts", "characters"]), PREFIX, 10000.0, null, true)
+	g.chapters = f.chapters
+	g.meta = MetaSave.read(f.items, FS.paths(PREFIX)["meta"], f.meta_rules, f.tech_defs)
+	g.meta.signs = f.meta.signs.duplicate(true)
+	t.check(g.continue_run(), "接着玩")
+	var back := g.run
+	t.eq(RoadSigns.why_put(back), RoadSigns.WHY_DONE, "立过了")
+	t.check(RoadSigns.take_say(back).is_empty(), "不再弹")
+	t.eq(back.vitality.current, 2, "体力只回一次")
+	var here := back.travel.current_id
+	RoadSigns.arrive(back, here)
+	t.eq(back.vitality.current, 2, "再到也不回")
+	t.eq(back.travel.cost_of(MapNavigator.resolve_step(back.map, here, back.travel.available_moves()[0])), 0, "头一步还是免的")
+	_end(g)
+	var rows: Array = g.meta.signs[String(CH)]
+	t.eq(rows.size(), 2, "两块")
+	t.eq(rows[0]["used"], ["food"], "「有吃的」褪了，「往前走」没用过")
+	t.eq(rows[1]["tiles"], [["care", 2]], "新的一块")
+	FS.cleanup(PREFIX)
