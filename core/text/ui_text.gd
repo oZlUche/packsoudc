@@ -4235,7 +4235,7 @@ const TEXT := {
 	"meta.new_run": {"zh": "开始探索", "en": "Set out"},     # 264：出征页的主档木牌（原左下「再来一局」）
 	"meta.tab_expedition": {"zh": "出征", "en": "Expedition"},
 	"meta.last_expedition": {"zh": "上回出征", "en": "Last expedition"},
-	"book.title": {"zh": "摆法册", "en": "Layout Book"},     # BOOK-01
+	"book.title": {"zh": "摆法册", "en": "Layouts"},     # BOOK-01
 	"book.add": {"zh": "记下现在的摆法 %d/%d", "en": "Record this layout %d/%d"},
 	"book.close": {"zh": "合上", "en": "Close"},
 	"book.won": {"zh": "上次赢的", "en": "Last win"},

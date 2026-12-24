@@ -233,3 +233,21 @@ static func run_loans(t: TestCase) -> void:
 	m.warehouse.try_add(LoanCase.make(db.get_def(&"longsword"), m.allocate_uid()), true)
 	got = _lay(m, b, [{"id": "longsword", "origin": [4, 0], "rot": 0}])
 	t.eq(_ids(got["missing"]), ["longsword"], "借来的不拿来顶")
+
+
+static func run_won(t: TestCase) -> void:
+	t.begin("BOOK-01 · 打赢首领自动记一页「上次赢的」；普通战斗、没研究仓库都不记")
+	for kind: String in ["core", "battle", "locked"]:
+		var f := NodeTrial.new_flow("book1_" + kind)
+		if kind != "locked":
+			f.meta.tech_levels["warehouse"] = 1
+		else:
+			f.meta.tech_levels.erase("warehouse")
+		t.eq(NodeTrial.enter(f, {"kind": "battle", "id": "raider", "items": "shortsword,knife"}), "", "进得去")
+		f.run.player_baseline = CombatantBaseline.with_hp(100000.0)
+		f.run.events.pending_battle["type"] = "battle" if kind == "battle" else "core"
+		var rows := Book.rows_of(f.run.board)
+		t.check(rows.size() >= 3, "包、短剑、小刀都在")
+		t.check(f.start_battle(), "开打")
+		t.eq(f.meta.layout_book.won.get("rows", []), rows if kind == "core" else [], kind)
+		NodeTrial.remove_saves(f)

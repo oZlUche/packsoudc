@@ -102,7 +102,7 @@ func _row(i: int, title: String, rows: Array) -> Control:
 		edit.text_submitted.connect(func(t: String) -> void: rename(i, t))
 		edit.focus_exited.connect(func() -> void: rename(i, edit.text))
 		strip.add_child(edit)
-		(func() -> void: if edit.is_inside_tree(): edit.grab_focus()).call_deferred()
+		edit.tree_entered.connect(edit.grab_focus, CONNECT_DEFERRED)
 		return strip
 	var line := UiTheme.hbox(8)
 	strip.add_child(line)
