@@ -1,11 +1,12 @@
 extends RefCounted
-## ACH-02 第二批成就里功能已经在的十一项：达成、差一步、同一条只记一次、教学局不计、存读不丢、旧存档能补的补上。
+## ACH-02 第二批成就里功能已经在的十二项：达成、差一步、同一条只记一次、教学局不计、存读不丢、旧存档能补的补上。
 
 const S := preload("res://tests/run/flow_support.gd")
 const A1 := preload("res://tests/run/test_achievements_ach01.gd")
+const Link := preload("res://tests/run/test_link_01.gd")
 const Street := preload("res://tests/run/test_empty_market.gd")
 const PREFIX := "ach02"
-const NINE: Array[StringName] = [&"quiet_market", &"both_sides", &"all_weathers", &"local_table", &"last_cart", &"smoke_seen", &"pawn_back", &"six_letters",
+const NINE: Array[StringName] = [&"second_map", &"quiet_market", &"both_sides", &"all_weathers", &"local_table", &"last_cart", &"smoke_seen", &"pawn_back", &"six_letters",
 	&"third_donkey", &"three_boxes", &"mended_all"]
 
 
@@ -22,6 +23,7 @@ static func run(t: TestCase) -> void:
 	_mended(t, c)
 	_quiet(t, c)
 	_sides(t, c)
+	_second(t)
 	_backfill(t, c)
 	S.cleanup(PREFIX)
 
@@ -59,7 +61,7 @@ static func _resaved(t: TestCase, f: GameFlow) -> void:
 
 
 static func _data(t: TestCase) -> void:
-	t.begin("ACH-02 · 十一份数据：都在、都不给东西、有英文、新存档一项都不算；还没有的功能不登记")
+	t.begin("ACH-02 · 十二份数据：都在、都不给东西、有英文、新存档一项都不算")
 	var by := {}
 	for d in GameFlow.load_achievements():
 		by[d.id] = d
@@ -264,6 +266,23 @@ static func _sides(t: TestCase, c: TestSupport.Content) -> void:
 		var f := _flow(c, meta)
 		f.check_achievements()
 		t.eq(_fresh(f, []), row[3], "遇到 %d 则、帮过 %d 则" % [row[0], row[1]])
+
+
+static func _second(t: TestCase) -> void:
+	t.begin("ACH-02 · 还没走够：接着走，两张图的首领都打赢；只打赢一张、谈判过关、第一张图打赢就回营都不算")
+	var c := Link._content()
+	for row: Array in [["win", [&"second_map"]], ["lose", []], ["talk", []]]:
+		var f: GameFlow = Link._linked(t, c)
+		t.check(LinkedTrip.second(f.run), "走到第二张图")
+		f.achievement_defs = GameFlow.load_achievements()
+		f.run.boss_cleared = row[0] != "lose"
+		f.run.core_negotiated = row[0] == "talk"
+		t.eq(_end(f, row[0] != "lose", &"boss"), row[1], row[0])
+	var one := Link._flow(t, c)
+	one.achievement_defs = GameFlow.load_achievements()
+	one.run.boss_cleared = true
+	t.eq(_end(one, true, &"boss"), [], "只走一张图")
+	Link.Support.cleanup(Link.PREFIX)
 
 
 static func _backfill(t: TestCase, c: TestSupport.Content) -> void:

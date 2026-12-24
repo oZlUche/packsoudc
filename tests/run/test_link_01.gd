@@ -297,6 +297,7 @@ static func run_once(t: TestCase) -> void:
 	_win(f)
 	t.eq([f.screen, f.result.reason], [GameFlow.Screen.RESULT, &"boss"], "第二张图打赢直接回营，不再问")
 	var b := f.meta.to_dict()
+	t.check((b["feats"] as Dictionary).erase("second_map"), "记下「还没走够」（ACH-02），别的一次成绩不变")
 	var moved := []
 	var apart := []
 	for k in b:
