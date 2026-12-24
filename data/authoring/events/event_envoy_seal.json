@@ -12,7 +12,7 @@
     {
       "label": "沿车辙追上去还给他们（倒计时 −{pass_time_actions}，+{change_money_amount}，使团声望 +{change_reputation_amount|abs}）",
       "labels": {
-        "en": "Follow the wheel tracks and return it (Countdown −{pass_time_actions}, +{change_money_amount}, Envoys' standing +{change_reputation_amount|abs})"
+        "en": "Go return it (Countdown −{pass_time_actions}, +{change_money_amount}, Envoy standing +{change_reputation_amount|abs})"
       },
       "requires": [
         {
@@ -31,15 +31,14 @@
         },
         {
           "type": "change_reputation",
-          "faction": "envoy",
-          "amount": 1
+          "faction": "envoy"
         }
       ]
     },
     {
       "label": "砸扁了当铜卖（使团声望 −{change_reputation_amount|abs}，{item:copper_ingot} ×{give_item_count}）",
       "labels": {
-        "en": "Flatten it for the copper (Envoys' standing −{change_reputation_amount|abs}, {item:copper_ingot} ×{give_item_count})"
+        "en": "Flatten it (Envoy standing −{change_reputation_amount|abs}, {item:copper_ingot} ×{give_item_count})"
       },
       "outcomes": [
         {

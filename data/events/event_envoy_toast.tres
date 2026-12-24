@@ -25,7 +25,7 @@ script = ExtResource("6_6ugii")
 script = ExtResource("1_wm8gp")
 label = "坐下，跟着举杯（体力 −{spend_vitality_amount}，随机一件，稀有以上）"
 labels = {
-"en": "Sit down and raise a cup (Vitality −{spend_vitality_amount}, one random item, Rare or better)"
+"en": "Raise a cup (Vitality −{spend_vitality_amount}, a random item, Rare or better)"
 }
 requires = Array[ExtResource("5_nddw3")]([SubResource("Resource_d8kji")])
 outcomes = Array[ExtResource("2_bhm5n")]([SubResource("Resource_8br63"), SubResource("Resource_ydume")])

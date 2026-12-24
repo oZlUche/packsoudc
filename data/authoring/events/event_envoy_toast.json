@@ -12,18 +12,16 @@
     {
       "label": "坐下，跟着举杯（体力 −{spend_vitality_amount}，随机一件，稀有以上）",
       "labels": {
-        "en": "Sit down and raise a cup (Vitality −{spend_vitality_amount}, one random item, Rare or better)"
+        "en": "Raise a cup (Vitality −{spend_vitality_amount}, a random item, Rare or better)"
       },
       "requires": [
         {
-          "type": "vitality_at_least",
-          "amount": 2
+          "type": "vitality_at_least"
         }
       ],
       "outcomes": [
         {
-          "type": "spend_vitality",
-          "amount": 1
+          "type": "spend_vitality"
         },
         {
           "type": "give_random_item",

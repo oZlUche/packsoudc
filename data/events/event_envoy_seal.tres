@@ -30,7 +30,7 @@ actions = 3
 script = ExtResource("1_s6hqk")
 label = "沿车辙追上去还给他们（倒计时 −{pass_time_actions}，+{change_money_amount}，使团声望 +{change_reputation_amount|abs}）"
 labels = {
-"en": "Follow the wheel tracks and return it (Countdown −{pass_time_actions}, +{change_money_amount}, Envoys' standing +{change_reputation_amount|abs})"
+"en": "Go return it (Countdown −{pass_time_actions}, +{change_money_amount}, Envoy standing +{change_reputation_amount|abs})"
 }
 requires = Array[ExtResource("6_j4i7f")]([SubResource("Resource_pdioq")])
 outcomes = Array[ExtResource("2_8mu7j")]([SubResource("Resource_r36ba"), SubResource("Resource_rg2nh"), SubResource("Resource_ygj7u")])
@@ -48,7 +48,7 @@ item = &"copper_ingot"
 script = ExtResource("1_s6hqk")
 label = "砸扁了当铜卖（使团声望 −{change_reputation_amount|abs}，{item:copper_ingot} ×{give_item_count}）"
 labels = {
-"en": "Flatten it for the copper (Envoys' standing −{change_reputation_amount|abs}, {item:copper_ingot} ×{give_item_count})"
+"en": "Flatten it (Envoy standing −{change_reputation_amount|abs}, {item:copper_ingot} ×{give_item_count})"
 }
 outcomes = Array[ExtResource("2_8mu7j")]([SubResource("Resource_mfydl"), SubResource("Resource_xsmao")])
 

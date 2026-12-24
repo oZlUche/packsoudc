@@ -220,6 +220,12 @@
     "event_envoy_seal": 1,
     "event_envoy_toast": 1
   },
+  "event_factions": {
+    "event_guild_drying": "hunters",
+    "event_guild_fire": "hunters",
+    "event_envoy_seal": "envoy",
+    "event_envoy_toast": "envoy"
+  },
   "search_kinds": {
     "mine": {
       "tags": [
@@ -265,11 +271,5 @@
         }
       ]
     }
-  },
-  "event_factions": {
-    "event_guild_drying": "hunters",
-    "event_guild_fire": "hunters",
-    "event_envoy_seal": "envoy",
-    "event_envoy_toast": "envoy"
   }
 }

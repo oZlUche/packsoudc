@@ -31,7 +31,7 @@ takeable = true
 script = ExtResource("1_q44sv")
 label = "给他麦酒（{item:ale} −{lose_item_count}，体力 +{restore_vitality_amount}，猎盟声望 +{change_reputation_amount|abs}）"
 labels = {
-"en": "Hand over the ale ({item:ale} −{lose_item_count}, Vitality +{restore_vitality_amount}, Hunters' League standing +{change_reputation_amount|abs})"
+"en": "Pour the ale ({item:ale} −{lose_item_count}, Vitality +{restore_vitality_amount}, League standing +{change_reputation_amount|abs})"
 }
 requires = Array[ExtResource("6_d1d2o")]([SubResource("Resource_bokuw")])
 outcomes = Array[ExtResource("2_2nyg5")]([SubResource("Resource_0me8r"), SubResource("Resource_3wm07"), SubResource("Resource_04lsc")])

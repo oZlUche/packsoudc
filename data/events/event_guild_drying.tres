@@ -44,7 +44,7 @@ item = &"beast_hide"
 script = ExtResource("1_yueyr")
 label = "卷走一张（猎盟声望 −{change_reputation_amount|abs}，{item:beast_hide} ×{give_item_count}）"
 labels = {
-"en": "Roll one up and take it (Hunters' League standing −{change_reputation_amount|abs}, {item:beast_hide} ×{give_item_count})"
+"en": "Roll one up (League standing −{change_reputation_amount|abs}, {item:beast_hide} ×{give_item_count})"
 }
 outcomes = Array[ExtResource("2_4sjsc")]([SubResource("Resource_kl6dx"), SubResource("Resource_l5vi1")])
 

@@ -12,7 +12,7 @@
     {
       "label": "给他麦酒（{item:ale} −{lose_item_count}，体力 +{restore_vitality_amount}，猎盟声望 +{change_reputation_amount|abs}）",
       "labels": {
-        "en": "Hand over the ale ({item:ale} −{lose_item_count}, Vitality +{restore_vitality_amount}, Hunters' League standing +{change_reputation_amount|abs})"
+        "en": "Pour the ale ({item:ale} −{lose_item_count}, Vitality +{restore_vitality_amount}, League standing +{change_reputation_amount|abs})"
       },
       "requires": [
         {
@@ -27,13 +27,11 @@
           "item": "ale"
         },
         {
-          "type": "restore_vitality",
-          "amount": 1
+          "type": "restore_vitality"
         },
         {
           "type": "change_reputation",
-          "faction": "hunters",
-          "amount": 1
+          "faction": "hunters"
         }
       ]
     },
@@ -54,8 +52,7 @@
           "actions": 2
         },
         {
-          "type": "restore_vitality",
-          "amount": 1
+          "type": "restore_vitality"
         }
       ]
     },

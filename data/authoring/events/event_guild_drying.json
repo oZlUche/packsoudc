@@ -34,7 +34,7 @@
     {
       "label": "卷走一张（猎盟声望 −{change_reputation_amount|abs}，{item:beast_hide} ×{give_item_count}）",
       "labels": {
-        "en": "Roll one up and take it (Hunters' League standing −{change_reputation_amount|abs}, {item:beast_hide} ×{give_item_count})"
+        "en": "Roll one up (League standing −{change_reputation_amount|abs}, {item:beast_hide} ×{give_item_count})"
       },
       "outcomes": [
         {
