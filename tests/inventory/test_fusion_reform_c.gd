@@ -89,6 +89,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/enemies/elder_tree.json: elder_tree_bough", "res://data/authoring/enemies/hive_bear.json: hive_bear_claw",     # MAP06-D
+		"res://data/authoring/enemies/anchor_warden.json: ship_anchor", "res://data/authoring/enemies/tide_lady.json: tide_whip",     # MAP07-D
+		"res://data/authoring/enemies/nest_robber.json: long_hook", "res://data/authoring/enemies/moss_armor.json: stone_fist", "res://data/authoring/enemies/stowaway.json: short_knife",     # ELITE-04
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
@@ -157,6 +159,9 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	# 缠根林海首领身上的
 	out.append_array(["elder_tree_bough", "hive_bear_claw"])
+	# 搁浅船骸首领身上的
+	out.append_array(["ship_anchor", "tide_whip"])
+	out.append_array(["long_hook", "stone_fist", "short_knife"])     # ELITE-04
 	# 司拍、拉车人、母鹫身上的
 	out.append_array(["beat_hammer", "short_pick", "matriarch_talon"])
 	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器

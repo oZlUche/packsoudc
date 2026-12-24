@@ -1,0 +1,61 @@
+{
+  "id": "tide_lady",
+  "lines": [
+    {
+      "key": "open",
+      "text": "水要来了，你的鞋会湿的。",
+      "texts": {
+        "en": "The water's coming. Your shoes will get wet."
+      }
+    },
+    {
+      "key": "status",
+      "text": "一点小浪。",
+      "texts": {
+        "en": "Just a ripple."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "别搅浑我的水！",
+      "texts": {
+        "en": "Don't muddy my water!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还没退潮呢……",
+      "texts": {
+        "en": "It isn't ebb tide yet..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "水……怎么往回流了……",
+      "texts": {
+        "en": "Why is it... flowing back..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "再深一点。",
+      "texts": {
+        "en": "A little deeper."
+      }
+    },
+    {
+      "key": "win",
+      "text": "满潮了。",
+      "texts": {
+        "en": "High tide."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "退潮了……",
+      "texts": {
+        "en": "The tide's gone out..."
+      }
+    }
+  ]
+}

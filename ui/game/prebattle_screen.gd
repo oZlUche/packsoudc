@@ -826,6 +826,7 @@ func _refresh() -> void:
 	var snared := snare_uid(flow.run, spec, player_spec)
 	if bv is InventoryView:
 		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
+		(bv as InventoryView).foe_zone = spec.trick if spec != null else &""     # MAP07-D：司锚人砸哪列、水淹哪几行
 	if _inv != null and _inv.hull_view != null:
 		_inv.hull_view.refresh()
 	if snared > 0:

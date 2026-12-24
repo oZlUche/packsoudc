@@ -29,6 +29,8 @@ var trick: StringName = &""
 var trick_value := 0
 var trick_uids: Array[int] = []
 var trick_names: Array[String] = []
+## MAP07-D 涨潮夫人：和 [member trick_uids] 一一对应，水涨到第几行碰到它（[TideRise]）
+var trick_rows: Array[int] = []
 
 ## RIDGE-BOSS-02 俯冲（[FeatherSnatch]）：这一方会不会抓东西；战前敌情写第一次抓哪件（只给人看）
 var snatcher := false

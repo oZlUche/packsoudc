@@ -71,6 +71,20 @@
         "battle",
         "elite"
       ]
+    },
+    {
+      "enemy": "nest_robber",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "moss_armor",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

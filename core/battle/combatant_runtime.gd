@@ -117,6 +117,8 @@ var thunder: ThunderFall = null
 var held: Dictionary = {}
 ## HUNTER-02：自带的一手本事（没有 = null）
 var trick: FoeTrick = null
+## MAP07-D：急速被压低的道具：uid → 百分之几（[TideRise] 泡在水里的武器）
+var slowed: Dictionary = {}
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
 var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
@@ -369,6 +371,9 @@ func _rebuild() -> void:
 				if buff.def.weapons_only and not SkillMomentum.is_weapon(self, uid):
 					continue     # TRINKET-01
 				(mod as StatModifier).apply_to(_merged_items[uid], buff.stacks)
+	for uid: int in slowed:
+		if _merged_items.has(uid):
+			StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, -float(slowed[uid])).apply_to(_merged_items[uid])
 	if not block_layers.is_empty():     # 153：生效的那层（最高），轴的修正在 _apply_axes 里加上去
 		_merged.ensure(BattleStats.BLOCK).base = block_effective_layer()
 	_apply_axes()
@@ -1029,6 +1034,10 @@ func _on_resource_changed(key: StringName, delta: int, reason: StringName) -> vo
 		"key": String(key), "delta": delta, "reason": String(reason),
 		"current": resources.current(key), "max": resources.maximum(key),
 	})
+	if key == BattleStats.RES_HP and delta > 0 and (reason == BattleEvent.REASON_HEAL or reason == BattleEvent.REASON_REGEN):
+		var foe := ctx.opponent_of(self)
+		if foe != null and foe.trick != null:
+			foe.trick.foe_healed(ctx, delta, reason == BattleEvent.REASON_HEAL)     # ELITE-04 掏鸟窝的
 	# 103（衰竭）：生命上限掉到把当前血压成 0 也是倒下。走 mark_dead，所以蛮神的不死照常进坚持期
 	if key == BattleStats.RES_HP and reason == BattleEvent.REASON_MAX_CHANGED:
 		settle_death(ctx)
