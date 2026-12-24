@@ -4,13 +4,14 @@
   "display_names": {
     "en": "Hauling (Tech)"
   },
-  "description": "负重上限 {carry_capacity_bonus_percent|signed}%",
+  "description": "负重上限 {carry_capacity_bonus_percent|signed}%；背得轻时耐力回复 {carry_capacity_bonus_light|signed}%",
   "scope": "META",
   "effects": [
     {
       "type": "carry_capacity_bonus",
       "amount": 0,
-      "percent": 15
+      "percent": 15,
+      "light": 3
     }
   ]
 }

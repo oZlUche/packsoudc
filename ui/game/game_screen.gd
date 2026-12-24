@@ -524,6 +524,27 @@ func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 	return shade
 
 
+## 叠层压暗底下的地图：从顶端栏下沿开始压，栏里的读数照样亮着；栏那一条另铺一块透明的挡住鼠标（栏上的键在叠层开着时按不到）。
+## 界面本身画在栏之上，日晷伸下来的部分会被面板挡住（作者 12-24）
+func _shade_below_bar(alpha: float) -> void:
+	var shade := _shade(alpha)
+	var guard := Control.new()
+	guard.name = "BarGuard"
+	guard.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	guard.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(guard)
+	_fit_shade(shade, guard)
+	var host := get_tree().get_first_node_in_group(HudHost.GROUP) as HudHost if is_inside_tree() else null
+	if host != null:
+		host.arranged.connect(_fit_shade.bind(shade, guard))     # 栏高跟着内容变；方法 Callable：屏先释放时自己作废
+
+
+func _fit_shade(shade: Control, guard: Control) -> void:
+	var top := HudHost.strip_height_in(get_tree()) if is_inside_tree() else 0.0
+	shade.offset_top = top
+	guard.offset_bottom = top
+
+
 ## 作者 2026-10-13（地图上的规则卡、暂停、撤离确认没了底，透出地图）：底屏自己弹的小窗也是一块完整石板（[OverlayFrame]），
 ## 不再用凹槽（PanelDark 157 补充三起是板里的分区，自己没有不透明的底）。标题写进标题条；各屏往 [member OverlayFrame.content] 里加
 func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
@@ -701,7 +722,7 @@ func skip_tutorial_page(on_yes: Callable, on_no: Callable, in_run: bool = false)
 ## 返回框的内容区，各屏往里加东西
 ## [param skin]：[constant OverlayFrame.SKIN_SLAB] / 铜 / 书 / 帐篷（233）
 func _centered_panel(min_size: Vector2, margin: int = 16, skin: StringName = OverlayFrame.SKIN_SLAB) -> Container:
-	_shade(OVERLAY_SHADE)     # 157 补充三：地图压暗透出来，石板浮在上面
+	_shade_below_bar(OVERLAY_SHADE)     # 157 补充三：地图压暗透出来，石板浮在上面
 	var center := _full_center()
 	center.offset_top = HudHost.bar_height_in(get_tree()) if is_inside_tree() else 0.0     # 复测 v3.79：面板在顶端栏下面居中，不压住红心和金币
 	add_child(center)

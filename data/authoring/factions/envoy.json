@@ -122,7 +122,7 @@
     },
     {
       "goal": "sell_found",
-      "u": 12,
+      "u": 7,
       "name": "路上所得",
       "names": {
         "en": "Finds for Sale"
@@ -136,20 +136,33 @@
       "goal": "hand_in",
       "params": {
         "ids": [
-          "clay_figure",
-          "stone_figurine",
-          "wooden_idol"
+          "clay_bowls",
+          "clay_pot"
         ]
       },
-      "u": 50,
-      "name": "收小像",
+      "u": 24,
+      "name": "收陶器",
       "names": {
-        "en": "Figures Wanted"
+        "en": "Pottery Wanted"
       },
-      "text": "交 {n} 件陶俑、石雕小像或木雕神像",
+      "text": "交 {n} 件陶碗或陶罐",
       "texts": {
-        "en": "Hand in clay figures, stone figurines or wooden idols: {n}"
-      }
+        "en": "Hand in {n} clay bowls or clay pots"
+      },
+      "bands": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
     }
   ],
   "gift_rows": [
@@ -164,7 +177,7 @@
         35,
         25
       ],
-      "funds": 30
+      "funds": 45
     },
     {
       "id": "post_supplies",
@@ -178,9 +191,9 @@
         25
       ],
       "items": {
-        "ration": 1,
-        "linen_bolt": 1,
-        "seasoned_timber": 1
+        "ration": 2,
+        "linen_bolt": 2,
+        "seasoned_timber": 2
       }
     },
     {

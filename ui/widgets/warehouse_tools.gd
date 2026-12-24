@@ -11,7 +11,7 @@ extends VBoxContainer
 signal sell_mode_toggled(on: bool)
 
 const WIDTH := 228.0
-const FILTER_H := 150.0
+const FILTER_H := 192.0
 const FONT := 16
 const CLEAR_SIZE := Vector2(96, 36)
 ## 268：【快速出售】
@@ -28,6 +28,8 @@ var rarity_pick: OptionButton = null
 var clear_btn: Button = null
 ## 265：「只看收藏」（按下 = 只看）
 var fav_btn: Button = null
+## USE-01：「眼下用得到」（按下 = 只看追踪的科技、接下的委托、摆法册里要的）
+var now_btn: Button = null
 var filter_plate: PanelContainer = null
 ## 268：快速出售（按下态 = 出售模式开着）
 var quick_btn: Button = null
@@ -54,6 +56,10 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
 	rarity_pick.item_selected.connect(func(i: int): set_filter(shelf.filter_tag, int(RARITIES[i][1])))
 	UiTheme.dress_wood_option(rarity_pick, FONT)
 	fcol.add_child(rarity_pick)
+	now_btn = UiTheme.make_stone_button(UiText.t("meta.filter_now"), func(): set_now(now_btn.button_pressed), false, Vector2(0, CLEAR_SIZE.y), FONT)
+	now_btn.name = "FilterNow"
+	now_btn.toggle_mode = true
+	fcol.add_child(now_btn)
 	var keys := UiTheme.hbox(8)
 	fcol.add_child(keys)
 	fav_btn = UiTheme.make_stone_button(UiText.t("meta.filter_fav"), func(): set_filter(shelf.filter_tag, shelf.filter_rarity, fav_btn.button_pressed), false, Vector2(0, CLEAR_SIZE.y), FONT)
@@ -103,7 +109,14 @@ func set_filter(tag: StringName, rarity_max: int, fav_only: bool = shelf.filter_
 
 
 func clear() -> void:
+	shelf.filter_now = Callable()
 	set_filter(&"", -1, false)
+
+
+## USE-01：按下 / 放开【眼下用得到】
+func set_now(on: bool) -> void:
+	shelf.filter_now = ItemUses.now_filter(meta, flow.tech_defs) if on else Callable()
+	set_filter(shelf.filter_tag, shelf.filter_rarity)
 
 
 ## 仓库变了：标签下拉重建（按大类分组，组间一条分隔，同出售页）
@@ -111,6 +124,9 @@ func refresh() -> void:
 	if meta == null:
 		return
 	var tags := meta.sell_tags()
+	if shelf.filter_now.is_valid():
+		shelf.filter_now = ItemUses.now_filter(meta, flow.tech_defs)     # USE-01：交了、接了、换了追踪的，重挑一遍
+		shelf.set_filter(shelf.filter_tag, shelf.filter_rarity)
 	if shelf.filter_tag != &"" and not tags.has(shelf.filter_tag):
 		shelf.set_filter(&"", shelf.filter_rarity)
 	elif shelf.filter_fav:
@@ -199,6 +215,7 @@ static func sync_picks(p_shelf: WarehousePages, tags: OptionButton, rarities: Op
 func _sync_picks() -> void:
 	sync_picks(shelf, tag_pick, rarity_pick)
 	fav_btn.set_pressed_no_signal(shelf.filter_fav)
+	now_btn.set_pressed_no_signal(shelf.filter_now.is_valid())
 
 
 func _refresh_clear() -> void:

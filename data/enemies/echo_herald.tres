@@ -21,7 +21,7 @@ strength = 3
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 1.143,
-"max_hp": 200
+"max_hp": 455
 }
 signature = Array[StringName]([&"herald_horn"])
 item_tags = Array[StringName]([&"ranged"])
@@ -33,4 +33,5 @@ loot_chance = {
 "storm_core": 1
 }
 signature_only = true
+main_damage = 1.65
 trick = &"valley_echo"

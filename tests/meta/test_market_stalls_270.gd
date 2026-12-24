@@ -46,7 +46,7 @@ static func run_catalogue(t: TestCase) -> void:
 				var d := db.get_def(id)
 				if not Market._sellable(rules, d) or st.excluded_ids.has(d.id):
 					continue
-				if st.staple_ids.has(d.id) or (d.rarity <= rules.rarity_cap_at(lv) and (st.extra_ids.has(d.id) or d.tags.any(func(tg: StringName) -> bool: return st.tags.has(tg)))):     # 常备货不看上限
+				if st.is_staple(d.id, lv) or (d.rarity <= rules.rarity_cap_at(lv) and (st.extra_ids.has(d.id) or d.tags.any(func(tg: StringName) -> bool: return st.tags.has(tg)))):     # 常备货不看上限
 					want.append(id)
 			var head := got.slice(0, want.size())
 			head.sort()

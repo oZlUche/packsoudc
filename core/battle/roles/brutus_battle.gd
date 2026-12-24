@@ -127,15 +127,15 @@ static func _would_die(me: CombatantRuntime) -> bool:
 	return me.resources.current(BattleStats.RES_HP) <= 0 and not me.holding_on() and not (me.undying_sec > 0 and not me.undying_used)
 
 
-## 燃命：每场第一次致命伤免死，生命回到上限的 40%
+## 燃命：每场第一次致命伤免死，生命回到上限的 32%
 func _burn(ctx: BattleContext, me: CombatantRuntime, hp_before: int) -> void:
 	spent_life = true
-	var hp := StatMath.mul(me.resources.maximum(BattleStats.RES_HP), StatMath.from_percent(40))
+	var hp := StatMath.mul(me.resources.maximum(BattleStats.RES_HP), StatMath.from_percent(32))
 	if hp > 0:
 		me.resources.change(BattleStats.RES_HP, hp, BattleEvent.REASON_REGEN)
 	_note_last(me, hp_before)
 	if grit > 0:
-		add_grit(me, 5 * grit)
+		add_grit(me, 4 * grit)
 		hp = me.resources.current(BattleStats.RES_HP)
 	var armor := 0
 	if ember > 0:
@@ -143,13 +143,13 @@ func _burn(ctx: BattleContext, me: CombatantRuntime, hp_before: int) -> void:
 		DamageResolver.expand_resource(me, BattleStats.RES_ARMOR, armor, &"brutus_ember")
 	# 回放要有触发那一刻的事件，不能只有一条回血
 	ctx.emit(BattleEvent.EFFECT_RESOLVED, me.side, {
-		"effect": EFFECT_BURN, "grit_pct": 5 * grit, "uid": 0, "hp": hp, "ember_armor": armor, "ember_level": ember,
+		"effect": EFFECT_BURN, "grit_pct": 4 * grit, "uid": 0, "hp": hp, "ember_armor": armor, "ember_level": ember,
 	})
 
 
 ## 战记里【燃命】那一行
 static func told(e: BattleEvent, who: String, _item: String) -> String:
-	var line := UiText.pick({"zh":"%s发动【燃命】，消耗一心，生命回到40%%", "en":"%s spent 1 heart on Burn for Life and returned to 40%% HP."}) % who
+	var line := UiText.pick({"zh":"%s发动【燃命】，消耗一心，生命回到32%%", "en":"%s spent 1 heart on Burn for Life and returned to 32%% HP."}) % who
 	if e.get_int(&"grit_pct") > 0:
 		line += UiText.pick({"zh":"，咬牙坚持使生命上限和每秒回耐 +%d%%", "en":" Grit raises max HP and stamina regen by %d%%."}) % e.get_int(&"grit_pct")
 	if e.get_int(&"ember_armor") > 0:
@@ -167,7 +167,7 @@ func _note_last(me: CombatantRuntime, hp_before: int) -> void:
 		return
 	last_amp = DamageAmp.make(&"brutus_last", 0.0, DamageAmp.When.ALWAYS, DamageAmp.At.CONFIRMED)
 	@warning_ignore("integer_division")
-	last_amp.bonus = clampi(most - hp, 0, most) * StatMath.ONE / (most * 2)
+	last_amp.bonus = clampi(most - hp, 0, most) * StatMath.ONE * 2 / (most * 5)
 	me.amps.append(last_amp)
 
 

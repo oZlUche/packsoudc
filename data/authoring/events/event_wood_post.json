@@ -16,27 +16,26 @@
       },
       "requires": [
         {
-          "type": "time_left",
-          "actions": 2
+          "type": "time_left"
         }
       ],
       "outcomes": [
         {
-          "type": "pass_time",
-          "actions": 2
+          "type": "pass_time"
         },
         {
           "type": "restore_vitality"
         },
         {
           "type": "give_item",
-          "item": "ration"
+          "item": "ration",
+          "count": 5
         },
         {
           "type": "say",
-          "text": "信纸里包着一份口粮。你写好自己的那封，也写给「下一位」。",
+          "text": "信纸里包着五份口粮。你写好自己的那封，也写给「下一位」。",
           "texts": {
-            "en": "A ration is wrapped in the pages. You write a letter of your own, to whoever is next."
+            "en": "Five rations are wrapped in the pages. You write a letter of your own, to whoever is next."
           }
         }
       ]
@@ -57,7 +56,7 @@
         },
         {
           "type": "change_money",
-          "amount": 35
+          "amount": 60
         },
         {
           "type": "give_item",

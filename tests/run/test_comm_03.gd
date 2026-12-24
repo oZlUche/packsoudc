@@ -45,9 +45,9 @@ static func run_defs(t: TestCase) -> void:
 
 
 static func run_port(t: TestCase) -> void:
-	t.begin("COMM-03 · 到港：带回三枚记三枚，再带一枚办成；别的图带回来的不算")
+	t.begin("COMM-03 · 到港：带回两枚记两枚，再带一枚办成；别的图带回来的不算")
 	var f := _camp()
-	for step in [[&"tangled_wood", 4, CommissionBook.TAKEN, 0], [HULK, 3, CommissionBook.TAKEN, 3], [HULK, 1, CommissionBook.READY, 3]]:
+	for step in [[&"tangled_wood", 4, CommissionBook.TAKEN, 0], [HULK, 2, CommissionBook.TAKEN, 2], [HULK, 1, CommissionBook.READY, 2]]:
 		var r := C1._run(f, step[0], 5)
 		t.not_null(r, "开得了局")
 		if r == null:

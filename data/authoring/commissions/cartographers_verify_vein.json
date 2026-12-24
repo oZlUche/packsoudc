@@ -17,14 +17,15 @@
       "params": {
         "search_kind": "mine"
       },
-      "text": "到访一处能采矿的地点",
+      "text": "到访一处能搜矿石的资源点",
       "texts": {
-        "en": "Visit a site where you can mine ore"
+        "en": "Visit a resource node that can be searched for ore"
       }
     }
   ],
   "client": "协会绘图员",
   "clients": {
     "en": "Society draughtsman"
-  }
+  },
+  "funds": 15
 }

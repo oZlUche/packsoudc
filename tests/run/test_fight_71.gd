@@ -73,14 +73,14 @@ static func _test_recover(t: TestCase) -> void:
 	t.eq(BrutusBattle.of(victim5).recovered, false, "破甲回生：死亡不触发")
 
 static func _test_burn(t: TestCase) -> void:
-	# 正：致命伤触发，生命置为上限40%
+	# 正：致命伤触发，生命置为上限32%
 	var spec := FuryTest._make_spec(1000)
 	BrutusBattle.of(spec).burn = true
 	var victim := FuryTest._make_actor(spec, 900, 1) # hp 100
 	var foe := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var ctx := _ctx(foe, victim)
 	DamageResolver.deal(ctx, victim, 200 * StatMath.ONE, DamageTypes.PHYSICAL, foe.side, 0, DamagePacket.Route.ATTACK, &"burn")
-	t.eq(victim.resources.current(BattleStats.RES_HP), 400 * StatMath.ONE, "燃命：生命置为上限40%")
+	t.eq(victim.resources.current(BattleStats.RES_HP), 320 * StatMath.ONE, "燃命：生命置为上限32%")
 	t.eq(BrutusBattle.of(victim).spent_life, true, "燃命：已支付")
 	t.eq(victim.dead, false, "燃命：免除死亡")
 
@@ -101,7 +101,7 @@ static func _test_burn(t: TestCase) -> void:
 	var foe3 := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var ctx3 := _ctx(foe3, victim3)
 	DamageResolver.deal(ctx3, victim3, 200 * StatMath.ONE, DamageTypes.PHYSICAL, foe3.side, 0, DamagePacket.Route.ATTACK, &"burn3a")
-	t.eq(victim3.resources.current(BattleStats.RES_HP), 400 * StatMath.ONE, "燃命：第一次救回")
+	t.eq(victim3.resources.current(BattleStats.RES_HP), 320 * StatMath.ONE, "燃命：第一次救回")
 	t.eq(BrutusBattle.of(victim3).spent_life, true, "燃命：第一次支付")
 	victim3.resources.change(BattleStats.RES_HP, -300 * StatMath.ONE, &"fixture") # hp 100
 	DamageResolver.deal(ctx3, victim3, 200 * StatMath.ONE, DamageTypes.PHYSICAL, foe3.side, 0, DamagePacket.Route.ATTACK, &"burn3b")
@@ -130,7 +130,7 @@ static func _test_ember(t: TestCase) -> void:
 	var foe := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var ctx := _ctx(foe, victim)
 	DamageResolver.deal(ctx, victim, 200 * StatMath.ONE, DamageTypes.PHYSICAL, foe.side, 0, DamagePacket.Route.ATTACK, &"ember")
-	t.eq(victim.resources.current(BattleStats.RES_HP), 400 * StatMath.ONE, "余烬：燃命后生命")
+	t.eq(victim.resources.current(BattleStats.RES_HP), 320 * StatMath.ONE, "余烬：燃命后生命")
 	t.eq(victim.resources.current(BattleStats.RES_ARMOR), 150 * StatMath.ONE, "余烬：3级提供15%最大生命护甲")
 	t.eq(BrutusBattle.of(victim).spent_life, true, "余烬：燃命已支付")
 
@@ -155,7 +155,7 @@ static func _test_ember_existing(t: TestCase) -> void:
 	var p := DamagePacket.create(DamageTypes.PHYSICAL, 200 * StatMath.ONE, victim, foe.side, 0, DamagePacket.Route.ATTACK)
 	p.penetration = true
 	DamageResolver.resolve(ctx, p)
-	t.eq(victim.resources.current(BattleStats.RES_HP), 400 * StatMath.ONE, "余烬：穿透致死仍触发燃命")
+	t.eq(victim.resources.current(BattleStats.RES_HP), 320 * StatMath.ONE, "余烬：穿透致死仍触发燃命")
 	t.eq(victim.resources.current(BattleStats.RES_ARMOR), 200 * StatMath.ONE, "余烬：保留已有甲并足额增加15%最大生命")
 
 static func _test_combined(t: TestCase) -> void:
@@ -168,7 +168,7 @@ static func _test_combined(t: TestCase) -> void:
 	var foe := FuryTest._make_actor(FuryTest._make_spec(1000), 0, 0)
 	var ctx := _ctx(foe, victim)
 	DamageResolver.deal(ctx, victim, 200 * StatMath.ONE, DamageTypes.PHYSICAL, foe.side, 0, DamagePacket.Route.ATTACK, &"combined")
-	t.eq(victim.resources.current(BattleStats.RES_HP), 400 * StatMath.ONE, "组合：燃命救回，生命为40%")
+	t.eq(victim.resources.current(BattleStats.RES_HP), 320 * StatMath.ONE, "组合：燃命救回，生命为32%")
 	t.eq(BrutusBattle.of(victim).spent_life, true, "组合：燃命已支付")
 	t.eq(victim.resources.current(BattleStats.RES_ARMOR), 100 * StatMath.ONE, "组合：余烬2级提供10%护甲")
 	t.eq(BrutusBattle.of(victim).recovered, false, "组合：燃命那一击不触发破甲回生")

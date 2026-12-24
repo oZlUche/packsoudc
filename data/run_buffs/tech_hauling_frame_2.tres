@@ -8,6 +8,7 @@
 
 [sub_resource type="Resource" id="Resource_wcidn"]
 script = ExtResource("2_4cb17")
+light = 3
 
 [resource]
 script = ExtResource("5_jt3mu")
@@ -16,6 +17,6 @@ display_name = "驮架（科技）"
 display_names = {
 "en": "Pack Rig (Tech)"
 }
-description = "负重上限 +{haul_frame_percent}%，一只包里的普通材料减重一半，最多减基础负重的 {haul_frame_cap}%"
+description = "负重上限 +{haul_frame_percent}%，一只包里的普通材料减重一半，最多减基础负重的 {haul_frame_cap}%；背得轻时耐力回复 +{haul_frame_light}%"
 scope = 0
 effects = Array[ExtResource("1_p1s2p")]([SubResource("Resource_wcidn")])

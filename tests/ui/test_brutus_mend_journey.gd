@@ -48,7 +48,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	S.skip_opening_pick(game.base(), r)
 	var lv := LevelModule.of(r)
 	lv.gain(lv.rules().cost_at(1) + 10, &"test")
-	var slot := lv.offer().find(&"card_brutus_mend")
+	var slot := S.offer_slot(lv, &"card_brutus_mend")
 	print("offer ", lv.offer())
 	t.check(slot >= 0, "升级出现养伤")
 	if slot < 0:
@@ -56,7 +56,6 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	_check_heal(t, r, 10)
 	var panel := LevelPickPanel.new(lv)
 	game.add_child(panel)
-	panel._select_page(1)
 	panel.choose(slot)
 	panel.free()
 	t.eq(lv.count_of(&"card_brutus_mend"), 1, "正式领取")

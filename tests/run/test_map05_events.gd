@@ -130,12 +130,12 @@ static func run_hearth(t: TestCase) -> void:
 
 
 static func run_line(t: TestCase) -> void:
-	t.begin("MAP05-F · 钓线：慢慢收倒计时 −1、熏鱼 ×2、布料 ×2；一把扯一半 +20、一半体力 −1；割断什么都不动")
+	t.begin("MAP05-F · 钓线：慢慢收倒计时 −1、熏鱼 ×3、雪绒 ×3；一把扯一半 +100、一半体力 −1；割断什么都不动")
 	var c := E._content(CHAPTER)
-	M4._try(t, c, IDS[2], 0, 0, 1, {&"smoked_fish": 2, DOWN: 2})
+	M4._try(t, c, IDS[2], 0, 0, 1, {&"smoked_fish": 3, DOWN: 3})
 	M4._try(t, c, IDS[2], 2, 0, 0, {})
 	var s: RunState = M4._at(c, IDS[2])
-	_labels(t, s, 0, ["2", "1"])
+	_labels(t, s, 0, ["3", "1"])
 	_labels(t, s, 1, [])
 	var roll := M4._out(c.events[IDS[2]], 1, NextEventRandom) as NextEventRandom
 	t.eq(roll.events.values().map(func(x: Variant) -> int: return int(x)), [1, 1], "两种结果各占一半")
@@ -143,12 +143,12 @@ static func run_line(t: TestCase) -> void:
 	var st: Dictionary = s.events.option_state(1)
 	t.check(not bool(st["ok"]) and String(st["why"]) != "", "体力 1：扯灰掉并写原因")
 	s.dispose()
-	for pair in [[SUBS[0], 20, 0], [SUBS[1], 0, 1]]:
+	for pair in [[SUBS[0], 100, 0], [SUBS[1], 0, 1]]:
 		var r: RunState = M4._at(c, pair[0])
 		if r == null:
 			t.check(false, "开得出 %s" % pair[0])
 			continue
-		_labels(t, r, 0, ["20" if pair[1] > 0 else "1"])
+		_labels(t, r, 0, ["100" if pair[1] > 0 else "1"])
 		var gold: int = r.wallet.balance
 		var v: int = r.vitality.current
 		t.check(r.events.choose(0), "%s 收下" % pair[0])

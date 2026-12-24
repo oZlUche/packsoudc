@@ -28,5 +28,6 @@
   "client": "灰灯的药师",
   "clients": {
     "en": "Greylamp apothecary"
-  }
+  },
+  "funds": 15
 }

@@ -31,10 +31,12 @@
   "species": "construct",
   "bagless": true,
   "immune_buffs": [
-    "bleed",
-    "poison",
     "fungal_blood",
     "scorched_blood"
+  ],
+  "halved_buffs": [
+    "bleed",
+    "poison"
   ],
   "loot_filler": [
     "brass_gear"

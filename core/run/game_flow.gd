@@ -220,8 +220,6 @@ var _camp_choice: bool = false
 var _camp_extra: int = 0
 ## 游戏测试 v4.31：刚选的那个选项 —— 结果页标题是它的文字，`{flee_chance}` 这类占位符要按它自己的参数填（和选项按钮同一套）
 var _chosen_option: EventOption = null
-## Q44：最近一次原地休整的结算结果（实收体力、环境损耗、倒计时变化、关闭出口）。
-var last_field_rest: Dictionary = {}
 
 
 func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets: SetDatabase = null, p_meta: MetaState = null) -> void:
@@ -2515,6 +2513,15 @@ func _facility_base(facility: StringName) -> bool:
 	return meta.commissions.grants.has(String(facility))
 
 
+## USE-01：一种道具在营地里哪里用得到（悬浮窗的图标行、展开的那一列）；没有局外 = null
+func item_uses() -> ItemUses:
+	if meta == null or items == null:
+		return null
+	var on := commissions_visible()
+	return ItemUses.new(meta, tech_defs, smith_recipes, items, {"smithy": facility_open(Smithy.ID), "tech": facility_open(&"tech"),
+		"canteen": canteen_open(), "alchemy": alchemy_open(), "commissions": on})
+
+
 ## 377：这份存档有没有信仰（万神院到了营地；试玩切片没有）。测试直接建、没走过迁移的老式局外照旧有
 func faith_open() -> bool:
 	if meta == null or profile == SliceProfile.SLICE:
@@ -3354,9 +3361,6 @@ func compare_here(line: int) -> Dictionary:
 #region CARGO-01 捎货
 ## 上一局的货怎么了（[method Cargo.settle]）
 var last_cargo: Dictionary = {}
-## ENDS-01：上次出发时手头的事（[LooseEnds]）和那是哪个存档的，出征页据此划掉做完的。只在内存里
-var ends_last: Array[Dictionary] = []
-var ends_save := ""
 
 
 static func is_cargo_row(row: Variant) -> bool:
@@ -5661,6 +5665,8 @@ func _settle_run() -> void:
 		if Pace.on(run, "relics"):
 			Relics.after_run(meta, run)     # RELIC-01
 		last_cargo = Cargo.settle(meta, run, result.is_extracted(), items)     # CARGO-01
+		if last_cargo.get("end", "") == "delivered":
+			LooseEnds.won(meta, "cargo:%s" % last_cargo["id"])     # ENDS-01
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():
@@ -6770,39 +6776,6 @@ func use_magus_lamp() -> bool:
 	return true
 
 
-## Q44：原地休整的当前预览。界面按它显示倒计时变化、时间耗尽与将关闭的出口。
-func field_rest_preview() -> Dictionary:
-	return FieldRest.preview(run) if run != null else {"visible": false, "enabled": false, "reason": &"not_on_map"}
-
-
-## Q44：原地休整的正式入口。只在地图空下来时能提交；成功后立刻存档，再走既有挂起事件 / 猎手 / 超时结果流程。
-func field_rest() -> bool:
-	last_field_rest = {}
-	if run == null or screen != Screen.MAP or not _queue.is_empty():
-		last_field_rest = {"ok": false, "reason": &"busy"}
-		return false
-	if not writable():
-		last_field_rest = {"ok": false, "reason": &"readonly"}
-		return false
-	var before := run.to_dict().duplicate(true)
-	last_field_rest = FieldRest.rest(run)
-	if not bool(last_field_rest.get("ok", false)):
-		return false
-	# 终局由既有结算消费，save() 对终局必定返回 false。
-	if run.is_over():
-		_flush()
-		return true
-	if not save():
-		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
-		if restored != null:
-			_adopt(restored)
-			_go(Screen.MAP)
-		last_field_rest = {"ok": false, "reason": &"save_failed"}
-		return false
-	_flush()
-	return true
-
-
 #region MAP06-B 根须
 ## 上一次拔根的结果（[method RootModule.pull] 那份账；没拔成 reason 非空）
 var last_roots: Dictionary = {}
@@ -7126,7 +7099,6 @@ func _adopt(state: RunState) -> void:
 	run = state
 	result = null
 	_settled = false
-	last_field_rest = {}
 	_queue.clear()
 	state.buff_defs = buff_defs      # 读档回来的只有 id，定义表在这里
 	if not buff_defs.is_empty():

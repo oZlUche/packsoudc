@@ -54,24 +54,20 @@ static func _past_normals(panel: LevelPickPanel) -> int:
 
 static func _own(panel: LevelPickPanel) -> Array[String]:
 	var out: Array[String] = []
-	for i in panel._pages.get_child_count():
-		panel._select_page(i)
-		var here := panel.find_children("Own_*", "Button", true, false)
-		if here.size() > 4:
-			return ["一页超过四张"]
-		for c in here:
-			out.append(String(c.name).trim_prefix("Own_"))
-	panel._select_page(0)
+	for c in panel.find_children("Own_*", "Button", true, false):
+		out.append(String(c.name).trim_prefix("Own_"))
 	return out
 
 
-## 翻到有这张专属牌的那一页，返回它的键；没有 = null
+## 这张专属牌的键；没抽到它就换个种子（一次只随机摆三张），这一位给不了 = null
 static func _own_key(panel: LevelPickPanel, cid: String) -> Button:
-	for i in panel._pages.get_child_count():
-		panel._select_page(i)
+	var run := panel.level.run_state()
+	for _i in 200:
 		var key := panel.find_child("Own_" + cid, true, false) as Button
-		if key != null:
+		if key != null or not P07FaithlessRun.open_cards(run).has(cid):
 			return key
+		run.run_seed += 1
+		panel.rebuild()
 	return null
 
 
@@ -105,9 +101,7 @@ static func frame_slot(t: TestCase, root: Window) -> void:
 	if panel == null:
 		_free(g)
 		return
-	t.eq(_own(panel), P07AndreusTen.LIVE.filter(func(c: String) -> bool: return not P07AndreusTen.AFTER.has(c)), "十张专属牌都摆出来")
-	t.eq(panel.offered().size(), lv.rules().choices, "原通用回退照摆")
-	t.check(_note(panel).contains(P07FaithlessRun.tx("note_slot")), "提示改成：选一张专属牌，或照原样选一张通用牌")
+	t.eq([_own(panel).size(), panel._cards.get_child_count()], [3, 3], "随机摆三张专属牌，没有别的")
 	var own_card := _own_key(panel, "01P2")
 	t.check(own_card != null and (own_card.find_child("Title", true, false) as Label).text == P07FaithlessRun.card_name("01P2"), "牌名：谈判")
 	var left := lv.pending()
@@ -121,7 +115,7 @@ static func frame_slot(t: TestCase, root: Window) -> void:
 	panel = map.level_pick_panel()
 	_past_normals(panel)
 	panel = map.level_pick_panel()
-	t.eq(_own(panel), P07AndreusTen.LIVE.filter(func(c: String) -> bool: return c != "01P2" and not P07AndreusTen.AFTER.has(c)), "12 级：拿走谈判后剩九张")
+	t.check(_own(panel).size() == 3 and not _own(panel).has("01P2"), "12 级：再随机三张，拿走的谈判不出")
 	panel.choose(0)
 	t.eq(P07FaithlessRun.slots(run).map(func(r): return [int(r["level"]), String(r["took"]) == "01P2", bool(r["card"])]),
 		[[6, true, true], [12, false, false]], "12 级选通用牌：记一笔，不补发")

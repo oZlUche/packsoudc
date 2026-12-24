@@ -41,7 +41,7 @@ const FAIR_SELL := 1.15
 ## 兽群过境：普通战斗里换成野兽的占几成
 const HERD_SHARE := 0.5
 ## 钟走慢了：行动钟总数多几成、每家店少几件货
-const SLOW_TIME := 0.15
+const SLOW_TIME := 0.10
 const SLOW_STOCK := -2
 ## 水退了：有搜索点的最深一层多搜几次、最浅一层少搜几次（最少一次）
 const WATER_SEARCHES := 1
@@ -125,7 +125,7 @@ static func good(kind: StringName) -> String:
 		FOG:
 			return UiText.t("weather.fog_good") % FOG_SEARCHES
 		FAIR:
-			return UiText.t("weather.fair_good") % [FAIR_STOCK, roundi((FAIR_SELL - 1.0) * 100.0)]
+			return UiText.t("weather.fair_good") % FAIR_STOCK
 		SLOW:
 			return UiText.t("weather.slow_bells_good") % roundi(SLOW_TIME * 100.0)
 		LOW_WATER:
@@ -212,14 +212,14 @@ static func light_altar(run: RunState) -> void:
 	spot.content.erase(ChestPlacer.KEY)
 
 
-## 上升风：半山那个免费撤离点早关一层 —— 倒计时按层数平分，多留出一层的份
+## 上升风：半山那个免费撤离点早关一点 —— 倒计时按层数平分，多留出一层的四分之一（早关一整层时，带出的只剩晴天的一半）
 static func close_early(run: RunState, closing: int, limit: int) -> void:
 	var rows := int(run.map.layout_meta.get("rows", 0)) if run != null and run.map != null else 0
 	if run == null or run.weather != UPDRAFT or closing < 0 or rows <= 0:
 		return
 	var at := run.map.get_node(closing)
 	@warning_ignore("integer_division")
-	at.content["closes_at"] = mini(limit - 1, PaidExtracts.closes_at(at) + limit / rows)
+	at.content["closes_at"] = mini(limit - 1, PaidExtracts.closes_at(at) + limit / rows / 4)
 
 
 ## 上升风：登上高一层的那一步不花时间

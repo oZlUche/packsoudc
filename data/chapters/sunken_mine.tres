@@ -10,12 +10,12 @@
 [sub_resource type="Resource" id="Resource_7gab5"]
 script = ExtResource("1_82xvp")
 type_weights = {
-"battle": 3,
+"battle": 3.6,
 "chest": 1,
-"elite": 1,
+"elite": 1.44,
 "event": 2,
 "random": 2,
-"search": 3
+"search": 3.6
 }
 quota = {
 "elite": [0, 2],
@@ -130,5 +130,6 @@ old_event_share = 0.35
 sky_event_share = 0.6
 line_share = 0.15
 later_share = 0.3
+loot_depth = 0.3
 step_limit = 38
 map_skin = &"sunken_mine"

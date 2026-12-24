@@ -136,11 +136,16 @@ func modify(ctx: RunContext) -> void:
 		ctx.carry_capacity_mult += roundi(_pct(Canteen.CARRY))
 	if not is_fed():
 		return
-	for stat in [BattleStats.MAX_STAMINA, BattleStats.REGEN_STAMINA]:
+	for stat in [BattleStats.MAX_STAMINA, BattleStats.REGEN_STAMINA, BattleStats.MAX_HP, BattleStats.MAX_ARMOR]:     # 护甲的百分比见 [method armor_pct]
 		if _flat(stat) != 0.0:
 			ctx.stat_bonus[stat] = float(ctx.stat_bonus.get(stat, 0.0)) + _flat(stat)
 		if _pct(stat) != 0.0:
 			ctx.stat_mult[stat] = float(ctx.stat_mult.get(stat, 0.0)) + _pct(stat)
+
+
+## MEAL-WORTH-01：身上每件护甲多百分之几（角色自己没有护甲，乘在基线上等于没加）
+func armor_pct() -> float:
+	return _pct(BattleStats.MAX_ARMOR) if is_fed() else 0.0
 
 
 ## 战斗中每秒回血：[固定值（每秒几点）, 百分数（每秒回生命上限的百分之几）]。饿了 = 都是 0

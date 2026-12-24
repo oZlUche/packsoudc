@@ -1,4 +1,4 @@
-## SLUICE-01 水闸所（docs/plans/2026-12-23-camp-facilities-2.md 第一节，地图协会 75 声望）：出发前花 40 金开一道闸，
+## SLUICE-01 水闸所（docs/plans/2026-12-23-camp-facilities-2.md 第一节，地图协会 75 声望）：出发前花 30 金开一道闸，
 ## 图上多一条近路、淹掉一条旧路。
 ##
 ## 只在地图生成好以后改路，点和内容都不动。一道闸 = `{"open": [a, b], "flood": [c, d]}`（点号，小的在前）。
@@ -7,7 +7,7 @@ class_name Sluice
 extends RefCounted
 
 const EFFECT := &"sluice"
-const PRICE := 40
+const PRICE := 30
 ## 能开闸的图。废墟一圈一圈、山径只能往上、渡口隔着冰河，都不改
 const CHAPTERS: Array[StringName] = [&"clockwork_hourglass", &"sunken_mine", &"tangled_wood"]
 ## 这一局开了哪道闸（[member RunState.module_inputs]）

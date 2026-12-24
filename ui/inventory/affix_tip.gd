@@ -45,7 +45,8 @@ static func section(inst: ItemInstance, rows: Array, enchant: String, marks: Arr
 	if not table.is_empty():
 		blocks.append(_table(table))
 	if enchant != "":
-		blocks.append("%s [color=@grant]%s[/color]" % [ItemTooltip.icon("enchant"), enchant])
+		var line := "%s [color=@grant]%s[/color]" % [ItemTooltip.icon("enchant"), enchant]
+		blocks.append(EffectRows.layout([EffectRows.mark(line)] as Array[String]))
 	table = []
 	for mark: Array in marks:
 		var icon := ItemTooltip.icon("weight") if mark[0] == "weight" else "[img=20x20]%s[/img]" % ItemTooltip.PUNCH_ICON

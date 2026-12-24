@@ -37,6 +37,10 @@ static func run_wrap_rules(t: TestCase) -> void:
 	t.check(" ".join(narrow).contains("【拳头】"), "【术语】不拆")
 	for l in narrow:
 		t.check(_mono(l) <= 110.0, "每行不超宽：%s" % l)
+	for said in ["对手获得【灼伤】×2", "自身获得新生×12", "you gain Combo ×3"]:     # 作者 12-24 的写法：层数不离开名字
+		for wide in range(40, 200, 10):
+			for l in ClauseWrap.wrap(said, float(wide), m).split("\n"):
+				t.check(not l.begins_with("×"), "层数不落行首（宽 %d）：%s" % [wide, l])
 	var own := ClauseWrap.wrap("第一句\n第二句，很短", 300.0, m).split("\n")
 	t.eq(Array(own), ["第一句", "第二句，很短"], "文案里写的换行照断")
 	t.eq(ClauseWrap.wrap("生命 +10", 300.0, m), "生命 +10", "一行放得下不动")

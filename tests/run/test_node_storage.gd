@@ -172,6 +172,31 @@ static func run_left_behind_line(t: TestCase) -> void:
 	t.check(GameSettings.new().get("storage_warn_mode") == null, "提醒档位的设置字段删了")
 
 
+static func run_worth_of_stack(t: TestCase) -> void:
+	t.begin("MOD-554 / 564 · 值多少按手上这一摞算：三枚结晶 15，射空的箭 1；带回那一行和结算一样，不回营的不算")
+	var c := _content()
+	var crystals := ItemInstance.create(c.items.get_def(&"earth_crystal"))
+	crystals.set_stack(3)
+	var arrows := ItemInstance.create(c.items.get_def(&"arrows"))
+	arrows.spend_charge(arrows.charges())
+	t.eq(StorageWarning.worth([crystals]), 15, "三枚结晶")
+	t.eq(StorageWarning.worth([arrows]), 1, "射空的箭")
+	t.check(StorageWarning.describe([crystals, arrows]).begins_with("2 件，值 16 币"), "一摞算一件（%s）" % StorageWarning.describe([crystals, arrows]))
+	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [&"bag_leather", &"bag_leather"] as Array[StringName])
+	for inst: ItemInstance in s.board.items():
+		if not inst.def.is_bag:
+			s.board.remove(inst.uid)
+	var before := RunResult.bringing(s).size()
+	for inst: ItemInstance in [crystals, arrows]:
+		t.check(s.board.try_add(inst, true), "放进 %s" % inst.def.id)
+	var letter := ItemInstance.create(c.items.get_def(&"commission_letter"))
+	var bar := ItemInstance.create(c.items.get_def(&"silver_bar"))
+	t.check(s.board.try_add(letter, true) and s.board.try_add(bar, true), "放进委托的信和银条")
+	var bringing := RunResult.bringing(s)
+	t.eq(bringing.size(), before + 3, "委托的信不算，银条算")
+	t.eq(StorageWarning.worth(bringing, s.board), RunResult.estimate(s).value + ItemValue.of_instance(bar) * int(bar.def.is_bullion()), "和结算一样，只多金银那份")
+
+
 static func run_settings_round_trip(t: TestCase) -> void:
 	t.begin("设置 · 默认值、往返、坏值回默认、文件读写")
 

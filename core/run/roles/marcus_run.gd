@@ -6,7 +6,7 @@ extends RoleRun
 const Roles := preload("res://core/run/role_rules.gd")
 
 ## 【军械】每层：护甲加生命上限的几分之几
-const ARMOR_PER_LAYER := 0.03
+const ARMOR_PER_LAYER := 0.036
 ## 【行军】每层装备轻百分之几，最多几层
 const MARCH_PCT := 5
 const MARCH_MOST := 5
@@ -102,7 +102,7 @@ static func _directions(board: GridInventory, spec: CombatantSpec) -> Dictionary
 	return result
 
 
-## 【稳手】：贴着军功牌的武器，第一次打中 +10% × 层数
+## 【稳手】：贴着军功牌的武器，第一次打中 +12% × 层数
 static func _steady(board: GridInventory, spec: CombatantSpec, layers: int) -> void:
 	var border := {}
 	var steady := {}
@@ -115,7 +115,7 @@ static func _steady(board: GridInventory, spec: CombatantSpec, layers: int) -> v
 		if it.def.has_tag(&"weapon") and spec.item_of(it.uid) != null:
 			for cell in it.cells():
 				if border.has(it.origin + cell):
-					steady[it.uid] = 10 * layers
+					steady[it.uid] = 12 * layers
 					break
 	if not steady.is_empty():
 		var amp := DamageAmp.for_items(&"marcus_steady", steady, DamageAmp.At.CONFIRMED)

@@ -5,19 +5,24 @@
 ## - rush：出生点直接去最近能用的撤离点（出生即撤的下限）；
 ## - tier1：一路清最近的点，估计撤离能到第一档（[member ScoreRules.insight_ladder] 第一档）就去撤离；
 ## - explore：一路清最近的点，体力剩三分之一或走满步数才去撤离（认真探索）；
-## - explore_all：同 explore，但不看体力（挑战到底，会更常战败）。
+## - explore_all：同 explore，但不看体力（挑战到底，会更常战败）；
+## - careful：同 explore，但会看钟（MAP-EVEN-01）：去一个点之前先算从那里还赶不赶得到一个开着、付得起的撤离点，赶不到就不去；
+##   一个都去不了了就撤；包满了拿便宜的换值钱的。单向路、会关的出口、分叉多的图只有这样走才量得准。
 ##
 ## 机器人很笨：事件选第一个能选的、搜到搜不了、待拾取全拿（棋盘放不下的丢掉、地上的往棋盘上装）、不买东西、不合成、不求饶。
 ## 所以分数是「同样笨的玩家」之间的比较，不是真实玩家的分数；用来比档位门槛、比科技开没开，不用来定绝对值
 class_name InsightBench
 extends RefCounted
 
-const STRATEGIES := ["rush", "tier1", "explore", "explore_all"]
+const STRATEGIES := ["rush", "tier1", "explore", "explore_all", "careful"]
 ## 一局最多走几步（防止机器人卡死在图上）
 const MAX_STEPS := 120
 const MAX_ACTIONS := 80
 ## explore：体力剩这么多（比例）就去撤离
 const LOW_VITALITY := 0.34
+## careful：到了一个点，搜查和事件大约要花的行动钟，算回头路时先留出来；回头路每走一步另留几成（路上还会撞上事）
+const STAY := 4
+const ROAD_SPARE := 0.4
 
 ## 机制树满树的局外 buff（每个节点最高级那份）
 const FULL_MECH := [&"tech_pack_3", &"tech_thorough_search_2", &"tech_scouting_1", &"tech_bargain_1", &"tech_shop_refresh_1"]     # 413：精英 / 首领奖励两条删了
@@ -47,11 +52,16 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 		row["outcome"] = "start_failed"
 		return row
 	s.event_defs = ctx["events"]
+	if int(cfg.get("funds", 0)) > 0:     # MAP-EVEN-01：身上带着够付一次撤离费的钱
+		s.wallet.earn(int(cfg["funds"]), &"bench")
 	if s.travel.current_id < 0 and not s.map.entry_ids.is_empty():
 		s.pick_spawn(SameRoad.spawn(s.map, int(row["seed"])) if not layout.is_empty() else s.map.entry_ids[0])
 	if bool(cfg.get("skip_core", false)):     # MAP-EVEN-01：首领另外量，机器人不找他
 		_skip[s.get_instance_id()] = s.map.node_ids().filter(func(id: int) -> bool: return s.map.get_node(id).type == &"core")
-	var stat := {"actions": 0, "bounty": 0, "refresh": 0}
+	var stat := {"actions": 0, "bounty": 0, "refresh": 0, "fought": [], "pass_exits": String(cfg.get("strategy", "")) == "careful",
+		"picky": String(cfg.get("strategy", "")) == "careful"}
+	s.events.battle_finished.connect(func(node: MapNode, _r: BattleResult, won: bool) -> void:
+		(stat["fought"] as Array).append([String(node.content.get("enemy", "")), int(node.content.get("strength", 0)), won]))
 	_settle(s, stat)
 	var strategy := String(row["strategy"])
 	var rules := ScoreRules.load_rules()
@@ -62,7 +72,7 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 		guard += 1
 		if not leaving and _should_leave(s, strategy, rules):
 			leaving = true
-		var target := _nearest_exit(s) if leaving else _nearest_unvisited(s)
+		var target := _exit_for(s, strategy) if leaving else _next_for(s, strategy)
 		if target < 0:
 			if leaving:
 				break     # 撤不了（都关了 / 付不起）：只能等结束
@@ -72,8 +82,13 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 			if not leaving:     # 站着的这个点内容没用完（出生点、没歇的休息点）：不算目标
 				_skip[s.get_instance_id()] = _skip.get(s.get_instance_id(), []) + [target]
 				continue
+			stat["pass_exits"] = false
 			if s.try_extract():
 				break
+			if strategy == "careful" and s.hooks.extract_out_of_reach(s.current_node()) and _step_aside(s):     # 绳梯够不着：挪一步等船摆回来
+				steps += 1
+				_settle(s, stat)
+				continue
 			_closed_exits[s.get_instance_id()] = _closed_exits.get(s.get_instance_id(), []) + [target]
 			continue
 		var path := _path(s, s.travel.current_id, target)
@@ -95,7 +110,7 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 	var cd := CountdownModule.of(s)
 	var here := s.map.get_node(s.travel.current_id)
 	row.merge({"loot_net": r.loot_net, "clock": float(cd.spent()) / cd.limit() if cd != null and cd.has_countdown() else 0.0,
-		"reason": String(r.reason), "at": String(here.type) if here != null else "", "lost": r.battles_lost})
+		"reason": String(r.reason), "at": String(here.type) if here != null else "", "lost": r.battles_lost, "fought": stat["fought"]})
 	_closed_exits.erase(s.get_instance_id())
 	_skip.erase(s.get_instance_id())
 	s.dispose()
@@ -126,13 +141,85 @@ static func _should_leave(s: RunState, strategy: String, rules: ScoreRules) -> b
 			return true
 		"tier1":
 			return RunResult.estimate(s).compute_score(_distinct_ids(s), rules) >= rules.insight_ladder[0] or _low(s)
-		"explore":
+		"explore", "careful":
 			return _low(s)
 	return false
 
 
 static func _low(s: RunState) -> bool:
 	return s.vitality != null and float(s.vitality.current) <= float(s.vitality.maximum) * LOW_VITALITY
+
+
+static func _next_for(s: RunState, strategy: String) -> int:
+	return _nearest_unvisited(s) if strategy != "careful" else _safe_unvisited(s)
+
+
+static func _exit_for(s: RunState, strategy: String) -> int:
+	if strategy == "careful":
+		var home := _way_home(s, s.travel.current_id, _left(s))
+		if home >= 0:
+			return home
+	return _nearest_exit(s)
+
+
+static func _left(s: RunState) -> int:
+	var cd := CountdownModule.of(s)
+	return cd.left() if cd != null and cd.has_countdown() and not cd.paused else 1 << 20
+
+
+## 沿着这条路走要几点行动钟
+static func _clock_of(s: RunState, from: int, path: Array[int]) -> int:
+	var sum := 0
+	for id in path:
+		sum += MapNavigator.edge_for_step(s.map, from, id).action_cost
+		from = id
+	return sum
+
+
+## 站在 [param from]、钟还剩 [param rest] 时，最近的一个赶得到的撤离点（到的时候还开着、付得起）；没有 -1。
+## [param spare]：路上每步另留多少
+static func _way_home(s: RunState, from: int, rest: int, spare := 0.0) -> int:
+	var cd := CountdownModule.of(s)
+	var closed: Array = _closed_exits.get(s.get_instance_id(), [])
+	var best := -1
+	var best_cost := 0
+	for id in s.map.node_ids():
+		var n := s.map.get_node(id)
+		if NodeEvents.effective_type(n) != &"extract" or closed.has(id) or s.events.extract_fee(n) > s.wallet.balance:
+			continue
+		var path := _path(s, from, id)
+		if path.is_empty() and id != from:
+			continue
+		var cost := _clock_of(s, from, path)
+		cost += ceili(cost * spare)
+		if rest - cost <= 0 or (cd != null and cd.closed_at(n, rest - cost)) or (best >= 0 and cost >= best_cost):
+			continue
+		best = id
+		best_cost = cost
+	return best
+
+
+## 从近到远第一个「去了还回得来」的没去过的点；没有 -1
+static func _safe_unvisited(s: RunState) -> int:
+	var here := s.travel.current_id
+	var skip: Array = _skip.get(s.get_instance_id(), [])
+	var dist := MapNavigator.distance_map(s.map, here)
+	var near := s.map.node_ids().filter(func(id: int) -> bool:
+		var n := s.map.get_node(id)
+		return not n.is_visited() and n.type != &"extract" and not skip.has(id) and dist.has(id))
+	near.sort_custom(func(a: int, b: int) -> bool: return a < b if int(dist[a]) == int(dist[b]) else int(dist[a]) < int(dist[b]))
+	for id: int in near:
+		var path := _path(s, here, id)
+		if (not path.is_empty() or id == here) and _way_home(s, id, _left(s) - _clock_of(s, here, path) - STAY, ROAD_SPARE) >= 0:
+			return id
+	return -1
+
+
+static func _step_aside(s: RunState) -> bool:
+	for id in s.map.neighbors(s.travel.current_id):
+		if s.map.get_node(id).is_visited() and s.step_to(id):
+			return true
+	return false
 
 
 ## 最近的没去过的点（撤离点除外）；没有了返回 -1
@@ -182,8 +269,9 @@ static func _settle(s: RunState, stat: Dictionary) -> void:
 				ev.pause_search()
 		elif ev.pending_event() != null:
 			var picked := -1
+			var passing := bool(stat.get("pass_exits", false)) and NodeEvents.effective_type(s.current_node()) == &"extract"     # 只是路过撤离点，不撤
 			for i in ev.pending_event().options.size():
-				if bool(ev.option_state(i)["ok"]):
+				if not (passing and i == 0) and bool(ev.option_state(i)["ok"]):
 					picked = i
 					break
 			if picked < 0 or not ev.choose(picked):
@@ -204,8 +292,33 @@ static func _settle(s: RunState, stat: Dictionary) -> void:
 		else:
 			for inst in s.storage.items().duplicate():
 				s.equip((inst as ItemInstance).uid)
+			if bool(stat.get("picky", false)):
+				_swap_up(s)
 			return
 		stat["actions"] = int(stat["actions"]) + 1
+
+
+## careful：包满了，拿路上捡的便宜货换地上更值钱的（带进来的装备不动）
+static func _swap_up(s: RunState) -> void:
+	var worth := func(inst: ItemInstance) -> int: return ItemValue.net_in(inst, s.board)
+	var ground: Array = s.storage.items().duplicate()
+	ground.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return worth.call(a) > worth.call(b))
+	for inst: ItemInstance in ground:
+		var cheap: Array = s.board.items().filter(func(x: ItemInstance) -> bool: return not x.def.is_bag and not x.has_basis())
+		cheap.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return worth.call(a) < worth.call(b))
+		var room: int = worth.call(inst)
+		var out: Array[int] = []
+		var fits := false
+		for x: ItemInstance in cheap:
+			room -= worth.call(x)
+			if room <= 0 or not InventoryService.transfer_auto(s.board, x.uid, s.storage):
+				break
+			out.append(x.uid)
+			fits = s.equip(inst.uid)
+			if fits:
+				break
+		for uid in out:     # 没换成就放回去；换成了也把还塞得下的塞回去
+			s.equip(uid)
 
 
 ## 从 [param from] 到 [param to] 的路：走过的点代价 1，没打过的战斗点（普通 / 精英 / BOSS）代价 10 —— 撤离路上能绕就绕

@@ -84,7 +84,7 @@ static func run_distribution(t: TestCase) -> void:
 
 
 static func run_well(t: TestCase) -> void:
-	t.begin("RUINS-EVENT-01 · 深洞边的桶：摇上来倒计时 −1、食物补给 ×1；下去体力 −1、倒计时 −1、金属旧物和药品各一；体力 1 时下去置灰")
+	t.begin("RUINS-EVENT-01 · 深洞边的桶：摇上来倒计时 −1、食物补给 ×4；下去体力 −1、倒计时 −1、金属旧物三件和药品一件；体力 1 时下去置灰")
 	var c := E._content()
 	var s: RunState = _at(c, &"event_ruin_well")
 	if s == null:
@@ -95,14 +95,14 @@ static func run_well(t: TestCase) -> void:
 	var g: Array = _ground(s)
 	t.check(s.events.choose(0), "摇上来")
 	t.eq(s.travel.clock.total, clock + 1, "倒计时 −1")
-	t.eq(_ground(s).size(), g.size() + 1, "一件落地")
+	t.eq(_ground(s).size(), g.size() + 4, "四件落地")
 	t.check(_ground(s).has(String(food[0])), "是冻结的食物补给")
 	s.dispose()
 	var s2: RunState = _at(c, &"event_ruin_well")
 	var n := s2.events.pending_node()
 	var curio := EventRewards.frozen(n, &"curio")
 	var med := EventRewards.frozen(n, &"medicine")
-	t.eq(curio.size(), 1, "金属旧物冻结一件")
+	t.eq(curio.size(), 3, "金属旧物冻结三件")
 	t.eq(med.size(), 1, "药品冻结一件")
 	var v: int = s2.vitality.current
 	var c2: int = s2.travel.clock.total
@@ -112,7 +112,7 @@ static func run_well(t: TestCase) -> void:
 	t.eq(s2.travel.clock.total, c2 + 1, "倒计时 −1")
 	var items: Array = (got[0] as Dictionary).get("items", [])
 	items.sort()
-	var want := [String(curio[0]), String(med[0])]
+	var want := (curio + med).map(func(id: StringName) -> String: return String(id))
 	want.sort()
 	t.eq(items, want, "得到冻结的金属旧物和药品")
 	s2.dispose()
@@ -243,7 +243,7 @@ static func run_labels(t: TestCase) -> void:
 	t.begin("RUINS-EVENT-01 · 选项照事件屏的拼法拼出来：占位符都填上，写出得失的数（中英文）")
 	var c := E._content()
 	var want := {
-		&"event_ruin_well": [["1"], ["1"], []],
+		&"event_ruin_well": [["1", "4"], ["1"], []],
 		&"event_ruin_toll": [["10", "1"], [], [], ["1", "25"], []],
 		&"event_ruin_armor": [["2", "4"], [], ["1", "25"], []],
 	}

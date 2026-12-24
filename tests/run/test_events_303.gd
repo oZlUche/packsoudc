@@ -96,7 +96,7 @@ static func run_cap_on_reveal(t: TestCase) -> void:
 
 
 static func run_stretcher(t: TestCase) -> void:
-	t.begin("303 · E04 担架：满体力时两个恢复选项灰掉写原因；坐下耗时 2 回 1；付钱扣定义里的钱回 1、不耗时；钱不够灰掉")
+	t.begin("303 · E04 担架：满体力时两个恢复选项灰掉写原因；坐下耗时 1 回 1；付钱扣定义里的钱回 1、不耗时；钱不够灰掉")
 	var c := _content()
 	var def: EventDef = c.events[&"event_field_stretcher"]
 	var pay := -int((def.options[1].outcomes[0] as ChangeMoney).amount)
@@ -160,7 +160,7 @@ static func run_pool_events(t: TestCase) -> void:
 	var n := int(f["next"])
 	s.step_to(n)
 	var want := EventRewards.frozen(s.map.get_node(n), &"food_supply")
-	t.eq(want.size(), 3, "挂起时冻结了三件食物")
+	t.eq(want.size(), 4, "挂起时冻结了四件食物")
 	var back := RunState.from_dict(s.to_dict(), c.chapter, c.items, c.enemies, c.sets)
 	t.eq(EventRewards.frozen(back.map.get_node(n), &"food_supply"), want, "读档后还是它")
 	var got: Array = []

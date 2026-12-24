@@ -50,9 +50,9 @@ static func _test_escape_levels(t: TestCase) -> void:
 	t.begin('擒纵：前 1/2/3 次换挡跳拍分别缩短下一拍且不累计')
 	var expected: Array = [
 		[3.6, 7.2, 10.8],
-		[3.15, 6.75, 10.35],
-		[3.15, 6.3, 9.9],
-		[3.15, 6.3, 9.45],
+		[3.06, 6.66, 10.26],
+		[3.06, 6.12, 9.72],
+		[3.06, 6.12, 9.18],
 	]
 	for esc in range(4):
 		var ctx: BattleContext = _ctx(1, esc, false, false)['ctx']
@@ -76,7 +76,7 @@ static func _test_escape_with_preload(t: TestCase) -> void:
 	_assert_times(t, plain, [2.7, 6.3], '预紧无擒纵')
 	var esc: BattleContext = _ctx(1, 1, true, false)['ctx']
 	BattleSim.run_context(esc, 6.5)
-	_assert_times(t, esc, [2.25, 5.85], '预紧擒纵1')
+	_assert_times(t, esc, [2.16, 5.76], '预紧擒纵1')
 
 
 static func _test_escape_with_relay(t: TestCase) -> void:
@@ -86,7 +86,7 @@ static func _test_escape_with_relay(t: TestCase) -> void:
 	_assert_times(t, plain, [3.6, 7.02], '接续无擒纵')
 	var esc: BattleContext = _ctx(1, 1, false, true)['ctx']
 	BattleSim.run_context(esc, 7.1)
-	_assert_times(t, esc, [3.15, 6.57], '接续擒纵1')
+	_assert_times(t, esc, [3.06, 6.48], '接续擒纵1')
 
 
 static func _test_escape_charge_plan(t: TestCase) -> void:
@@ -96,9 +96,9 @@ static func _test_escape_charge_plan(t: TestCase) -> void:
 	t.eq(ctx.calls.size(), 2, '蓄力两次调用')
 	if ctx.calls.size() != 2:
 		return
-	t.eq(ctx.calls[0].at, StatMath.from_float(3.15), '擒纵后首次调用')
-	t.eq(ctx.calls[1].at, StatMath.from_float(6.75), '第二次调用')
+	t.eq(ctx.calls[0].at, StatMath.from_float(3.06), '擒纵后首次调用')
+	t.eq(ctx.calls[1].at, StatMath.from_float(6.66), '第二次调用')
 	var base: int = 16 * U
-	var one: int = roundi(float(base) * pow(2.0, (3.6 - 0.6) / 1.2))
+	var one: int = roundi(float(base) * pow(2.0, (3.6 - 0.6) / 1.4))
 	var expected_damage: int = 4 * U + 2 * one
 	t.eq(1000 * U - ctx.sides[1].resources.current(BattleStats.RES_HP), expected_damage, '原定两拍蓄力实伤')

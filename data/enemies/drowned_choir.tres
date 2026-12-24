@@ -21,7 +21,7 @@ strength = 3
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 0.571,
-"max_hp": 266.67
+"max_hp": 1010
 }
 signature = Array[StringName]([&"choir_voices"])
 item_tags = Array[StringName]([&"magic"])
@@ -33,4 +33,5 @@ loot_chance = {
 "figurehead": 1
 }
 signature_only = true
+main_damage = 1.5
 trick = &"hull_choir"

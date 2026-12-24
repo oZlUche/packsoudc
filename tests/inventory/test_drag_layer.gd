@@ -591,3 +591,34 @@ static func run_bag_swap_with_locked_items(t: TestCase) -> void:
 	for v in [view, view_s]:
 		v.free()
 	drag.free()
+
+
+static func frame_side_items(t: TestCase, root: Window) -> void:
+	t.begin("ItemSide · 一格的纸符拿在手里能转，放下指着另一边；从地上拿起回到没转的朝向；存读后朝向还在")
+	ItemInstance.reset_uid_counter()
+	var stash := ItemStash.new(2, 0)
+	var ground := GroundLayer.new()
+	ground.stash = stash
+	ground.size = Vector2(400, 300)
+	root.add_child(ground)
+	var board := GridInventory.new(Vector2i(3, 3), 1, false)
+	var view := _view(board, Vector2(600, 0))
+	root.add_child(view)
+	var drag := DragLayer.new()
+	root.add_child(drag)
+	drag.register_view(ground)
+	drag.register_view(view)
+	ground.attach(drag)
+	var slip := ItemInstance.create(_def("slip", ["1"], ["charm"]))
+	stash.admit(slip)
+	slip.rotation = 2
+	ground.grab_requested.emit(ground, slip.uid, Vector2(10, 10))
+	t.check(drag.drop_at(_center(view, Vector2i(1, 1))), "从地上放进棋盘")
+	t.eq([slip.rotation, ItemSide.of(slip)], [0, [Vector2i(1, 2)] as Array[Vector2i]], "朝下")
+	view.grab_requested.emit(view, slip.uid, _grab(Vector2i(1, 1)))
+	drag.rotate_dragged()
+	t.check(drag.drop_at(_center(view, Vector2i(1, 1))), "转一下放回同一格")
+	t.eq([slip.rotation, ItemSide.of(slip)], [1, [Vector2i(0, 1)] as Array[Vector2i]], "朝左")
+	t.eq(int(slip.to_dict()["rot"]), 1, "朝向写进存档")
+	for v: Node in [drag, view, ground]:
+		v.queue_free()

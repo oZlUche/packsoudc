@@ -124,7 +124,7 @@ func drive(driver: RuleContext, targets: Array) -> void:
 		var factor := 1.6 if shift > 0 else 1.0
 		factor *= charge
 		if not used.has(uid):
-			factor *= 1.0 + 0.15 * int(cards.get("pressure", 0))
+			factor *= 1.0 + 0.18 * int(cards.get("pressure", 0))
 		if not success.is_empty():
 			factor *= 1.0 + 0.08 * int(cards.get("resonance", 0))
 		elif turn % 3 == 0:
@@ -189,7 +189,7 @@ func charge_factor(driver: RuleContext, shift: int) -> float:
 	var seconds := float(state.get(PLAN_PREV, 0.0))
 	if shift > 0:
 		seconds += float(state.get("half_period", 0.0))
-	return pow(2.0, maxf(0.0, seconds - 0.6) / 1.2) if seconds > 0.0 else 1.0
+	return pow(2.0, maxf(0.0, seconds - 0.6) / 1.4) if seconds > 0.0 else 1.0
 
 
 ## 接续：仅在完整成功轮后把该来源下一次自主间隔缩短 10%。只改下一拍，不累乘。
@@ -198,11 +198,11 @@ func _relay(driver: RuleContext, state: Dictionary) -> void:
 		state[PLAN_CUR] = StatMath.to_float(int(state[CooldownCadence.READY_AT]) - driver.battle.now)
 
 
-## 擒纵：每个定时来源前 N 次成功换挡跳拍后，把下一次自主等待缩短 25%。
+## 擒纵：每个定时来源前 N 次成功换挡跳拍后，把下一次自主等待缩短 30%。
 ## 只改就绪时刻，不改计划间隔，所以蓄力仍按原定两拍计算。
 func _escape(driver: RuleContext, state: Dictionary) -> void:
 	var jumps := int(state.get(&"escape_jumps", 0))
-	if driver.kind == RuleEngine.KIND_AUTO and jumps < clampi(int(cards.get("escape", 0)), 0, 3) and _hasten(driver, state, 0.75):
+	if driver.kind == RuleEngine.KIND_AUTO and jumps < clampi(int(cards.get("escape", 0)), 0, 3) and _hasten(driver, state, 0.7):
 		state[&"escape_jumps"] = jumps + 1
 
 

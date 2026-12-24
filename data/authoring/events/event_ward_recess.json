@@ -17,13 +17,14 @@
       "outcomes": [
         {
           "type": "give_pool_item",
-          "pool": "workshop_supplies"
+          "pool": "workshop_supplies",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "你抹去细灰，收起{reward_name}，它还能用在下一次加工上。",
+          "text": "你抹去细灰，收起{reward_names}，它还能用在下一次加工上。",
           "texts": {
-            "en": "You wipe off the fine dust and keep the {reward_name}. It'll still serve for the next job."
+            "en": "You wipe off the fine dust and keep the {reward_names}. It'll still serve for the next job."
           }
         }
       ]
@@ -39,13 +40,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "metal_curios"
+          "pool": "metal_curios",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "你清开碎石，把{reward_name}放到脚边，余物滑入了更深的缝隙。",
+          "text": "你清开碎石，把{reward_names}放到脚边，余物滑入了更深的缝隙。",
           "texts": {
-            "en": "You clear the rubble and set the {reward_name} at your feet; the rest slides into a deeper crack."
+            "en": "You clear the rubble and set the {reward_names} at your feet; the rest slides into a deeper crack."
           }
         }
       ]

@@ -23,9 +23,9 @@
         "per": "glade",
         "one_run": true
       },
-      "text": "一局里走过缠根林海四块不同的空地，再成功撤离（入口那块也算；小图一共只有四块）",
+      "text": "同一局走过缠根林海四块空地，再成功撤离。入口那块也算",
       "texts": {
-        "en": "In one run, walk through four different glades of the Tangled Wood, then extract (the entrance glade counts; the small map has only four)"
+        "en": "In one run, walk through four glades of the Tangled Wood, then extract. The entrance glade counts"
       }
     }
   ],

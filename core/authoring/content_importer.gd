@@ -1077,6 +1077,9 @@ static func import_market_stall(data: Dictionary, ctx: Context, report: ImportRe
 	for id in def.staple_ids:
 		if not ctx.items.is_empty() and not ctx.items.has(id):
 			report.error("staple_ids", "找不到道具 '%s'" % id)
+	for id: String in def.staple_from:
+		if not ctx.items.is_empty() and not ctx.items.has(StringName(id)):
+			report.error("staple_from", "找不到道具 '%s'" % id)
 	return def
 
 
@@ -1420,6 +1423,11 @@ static func import_canteen_rules(data: Dictionary, ctx: Context, report: ImportR
 				report.error(at, "找不到道具 '%s'" % key)
 			elif not def.tags.has(Canteen.TAG):
 				report.error(at, "'%s' 没有「食材」标签" % key)
+	for kind in rules.also:     # MEAL-WORTH-01
+		var more: Variant = rules.also[kind]
+		if not CanteenRules.CATEGORIES.has(StringName(String(kind))) or not (more is Dictionary) or not Canteen.STATS.has(StringName(String((more as Dictionary).get("stat", "")))) \
+				or float((more as Dictionary).get("flat", 0)) <= 0.0 or float((more as Dictionary).get("pct", 0)) <= 0.0:
+			report.error("also.%s" % kind, "得写明 stat、flat、pct，倍数是正数")
 	for id in ctx.items:
 		var d := ctx.items[id] as ItemDef
 		if d != null and d.tags.has(Canteen.TAG) and not rules.entries.has(String(id)):
@@ -3185,7 +3193,10 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 		report.error("element_body", "元素之躯 '%s' 不认识（%s）" % [def.element_body, " / ".join(PackedStringArray(EnemyDef.ELEMENT_BODIES))])     # 426
 	if def.element_body_taken < 1.0:
 		report.warn("element_body_taken", "元素之躯的倍率小于 1：另外两种元素反而打得少")
-	for b in def.immune_buffs:     # 210
+	for b in def.halved_buffs:     # AILMENT-01
+		if def.immune_buffs.has(b):
+			report.error("halved_buffs", "状态 '%s' 已经免疫，不用再减半" % b)
+	for b in def.immune_buffs + def.halved_buffs:     # 210
 		if not ctx.buffs.is_empty() and not ctx.buffs.has(b):
 			report.error("immune_buffs", "找不到状态 '%s'" % b)
 	for b in def.traits:     # HOUR-ENEMY-01

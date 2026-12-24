@@ -402,7 +402,10 @@ static func run_refusals(t: TestCase) -> void:
 	t.eq(JSON.stringify(s.practice_level().to_dict()), sig, "被拒绝时局状态没动")
 	t.eq(s.trip.batches.size(), 1, "被拒绝时不记批次")
 	var lv := s.practice_level()
-	while lv.rerolls_left() > 0:
+	t.check(not lv.reroll(), "开局那一批全摆出来了：没有可换的")
+	s.choose_card(0)
+	s.next_batch()
+	for i in TOOL.REROLLS:
 		s.reroll_batch()
 	sig = JSON.stringify(lv.to_dict())
 	t.eq(s.reroll_batch()["reason"], PLAN.X_NO_REROLLS, "重选用完：拒绝")

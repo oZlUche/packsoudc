@@ -11,11 +11,11 @@
       "type": "GladeMapConfig",
       "rules": {
         "type_weights": {
-          "battle": 3,
+          "battle": 3.6,
           "search": 3,
           "event": 2,
           "random": 2,
-          "elite": 1,
+          "elite": 1.73,
           "chest": 1
         },
         "quota": {
@@ -56,11 +56,11 @@
       "biases": {
         "hunt": {
           "weights": {
-            "battle": 6,
+            "battle": 7.2,
             "search": 1,
             "event": 1,
             "random": 1,
-            "elite": 2
+            "elite": 3.46
           },
           "produce": {
             "beast_part": 1.6
@@ -71,11 +71,11 @@
         },
         "herb": {
           "weights": {
-            "battle": 1.5,
+            "battle": 1.8,
             "search": 3,
             "event": 2,
             "random": 2,
-            "elite": 0.5
+            "elite": 0.87
           },
           "produce": {
             "plant": 1.6
@@ -86,11 +86,11 @@
         },
         "camp": {
           "weights": {
-            "battle": 1.5,
+            "battle": 1.8,
             "search": 4,
             "event": 1.5,
             "random": 1,
-            "elite": 0.5,
+            "elite": 0.87,
             "chest": 2
           },
           "produce": {
@@ -176,6 +176,20 @@
   "main_role": "stage",
   "main_successor": "stranded_hulk",
   "boss_ticket": "ticket_elite",
+  "map_drops": {
+    "envenomed_gauntlet": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "poison_arrows": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "steel_stiletto": {
+      "elite": 0.08,
+      "core": 0.15
+    }
+  },
   "rules": [
     "林子里的空地绕成一圈，挨着的两块之间只有一条小路，去哪块都有两个方向。首领在最远的那块。",
     "空地有三种：猎场战斗多，药圃草木多，旧营宝箱和搜索点多。没走进小路就看得见。",
@@ -194,5 +208,6 @@
       "herb",
       "leather"
     ]
-  }
+  },
+  "loot_depth": 0.1
 }

@@ -266,10 +266,14 @@ static func run_cards(t: TestCase) -> void:
 	st["done"] = {T.FIGHT: 2, T.SEARCH: 1}
 	t.check(lv.eligible(Items.RAISE) and not lv.eligible(Items.HIGH), "三手两种玩法：出加注")
 	var n: int = lv._choices_for(false)
-	for i in 2:
+	var seen := 0
+	for i in 40:     # 没选的不会消失，之后照样能抽到
+		lv.draws += 1
 		var drawn := lv._draw(n, [] as Array[String])
-		var plain := drawn.filter(func(id: String) -> bool: return not id.begins_with("card_gambler_"))
-		t.eq([plain.size(), drawn.count(String(Items.RAISE))], [n, 1], "普通候选不少，另加一张加注（第 %d 次升级）" % (i + 1))
+		seen += drawn.count(String(Items.RAISE))
+		if drawn.size() != n:
+			t.check(false, "一共 %d 张，加注也占一张：%s" % [n, drawn])
+	t.check(seen > 0 and seen < 40, "加注在同一池里随机出（40 次出了 %d 次）" % seen)
 	t.eq(flow.place_bet(T.FIGHT, T.WIN, 24), "", "先押着一手")
 	lv.taken[String(Items.RAISE)] = 1
 	t.eq(int(T.hand(rs)["stake"]), 24, "桌上这一手不变")

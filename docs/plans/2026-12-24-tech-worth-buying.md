@@ -4,8 +4,8 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TECH-PAY-01](../collaboration/推进/发布/2026-12-24-内容第三十八批.md#tech-pay-01) | 卡人的材料 | claude-1 | `collab/tech-pay-01-r1` | 已指定，待开工 |
-> | [TRAVEL-LIGHT-01](../collaboration/推进/发布/2026-12-24-内容第三十八批.md#travel-light-01) | 扛重和配重扣 | claude-1 | `collab/travel-light-01-r1` | 已指定，待开工 |
+> | [TECH-PAY-01](../collaboration/推进/发布/2026-12-24-内容第三十八批.md#tech-pay-01) | 卡人的材料 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3405 |
+> | [TRAVEL-LIGHT-01](../collaboration/推进/发布/2026-12-24-内容第三十八批.md#travel-light-01) | 扛重和配重扣 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3405 |
 >
 > 全稿都已接手。
 

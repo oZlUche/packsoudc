@@ -225,6 +225,13 @@ func group_open(g: String) -> bool:
 	return true
 
 
+## USE-01：从别处翻到这一张：开着就留着，不当成「再点收起」，也不当成挑来对照的第二张
+func jump_to(id: StringName) -> void:
+	_compare_from = &""
+	if _open != id:
+		open_recipe(id)
+
+
 ## 点一格：弹出这张的打造界面；同一格再点收起
 func open_recipe(id: StringName) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)

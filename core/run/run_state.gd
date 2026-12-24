@@ -154,8 +154,6 @@ var magus_lamp_invalid_save := false
 ## 仅供选出生点时校验战前最终配装，随即丢弃。
 var guardian_original := {}
 var guardian_reserve_reason := ""
-## Q44：本章原地休整已用。新局 false；老档没有这个字段 = true（旧局不补送次数）。
-var field_rest_used := false
 ## TECH-TUNE-01：配重扣这一趟抵过一次超重移动了
 var ballast_spent := false
 ## GLOVE-01：这一图靴子用过几次（[BootsRun]）：{"felt": 毡靴少付过几次, "soft": 软底鞋走过去了}
@@ -660,6 +658,8 @@ func pick_spawn(id: int) -> bool:
 	if bool(map.layout_meta.get("two_sided", false)):
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
 	travel.start_at(id)
+	if _new_departure:
+		FirstFights.settle(self, id)     # FIRST-FIGHTS-01：看见敌情之前
 	MendedPlaces.settle(self)     # TRACE-01：桥从选的这个出生点附近架
 	_reveal_intel()     # MOD-276：站上出生点就是落位。要在下面这些开局挂点之前：灾变前夜只挑看得见敌情的点
 	if _new_departure and not SideAreas.advances(chapter):
@@ -1613,6 +1613,11 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 		var enc := encumbrance.combat_mods(battle_load_level(), baseline)
 		if scale_on:     # UNIQUE-01【逆秤】
 			enc["baseline"] = RuleBreakers.keep_regen(enc["baseline"])
+		if light_regen() > 0:     # TRAVEL-LIGHT-01：没过负重线
+			var light := StatModifier.new()
+			light.stat = BattleStats.REGEN_STAMINA
+			light.amount = baseline.value_of(light.stat, BattleStats.default_value(light.stat)) * light_regen() / 100.0
+			(enc["baseline"] as Array[StatModifier]).append(light)
 		input.mods.append_array(enc["items"])
 		input.baseline_mods.append_array(enc["baseline"])
 	# 105：按件随机挑选的种子。一局之内只随步数变，所以拖动预估挑的和真打挑的是同一批
@@ -1652,6 +1657,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var meal := MealModule.of(self)
 	if meal != null:
 		fruit_hp += meal.regen_hp()
+		if meal.armor_pct() > 0.0:     # MEAL-WORTH-01
+			input.mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.MULT, meal.armor_pct()))
 	if food != null:
 		fruit_hp += food.regen_hp()
 	if roundi(fruit_hp.x) > 0:
@@ -1850,6 +1857,11 @@ func encumbrance_level() -> int:
 	if encumbrance == null:
 		return 0
 	return encumbrance.level_of(carry_weight(), carry_capacity())
+
+
+## TRAVEL-LIGHT-01：没过负重线时耐力回复多百分之几；过了线、这一章不算负重、没学扛重 = 0
+func light_regen() -> int:
+	return buff_context().light_regen if encumbrance != null and carry_capacity() > 0 and encumbrance_level() == 0 else 0
 
 
 ## 「负重 23 / 28　吃力」；这一章不算负重返回空
@@ -2629,6 +2641,7 @@ func _wire_events() -> void:
 	events.difficulty_def = difficulty
 	events.link_ring = LinkedTrip.ring(self)     # LINK-01
 	events.link_depth = LinkedTrip.deeper(self)
+	events.map_depth = chapter.loot_depth if chapter != null else 0.0
 	events.enemy_hp_mult = enemy_hp_mult()
 	events.enemy_stamina_mult = enemy_stamina_mult()     # 454
 	events.battle_hp_mult = Night.foe_hp(self)     # NIGHT-01
@@ -3120,7 +3133,6 @@ func to_dict() -> Dictionary:
 		"character": String(character_id),
 		"map_scale": String(map_scale),
 		"resource_pick": resource_pick,
-		"field_rest_used": field_rest_used,
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
@@ -3526,11 +3538,9 @@ static func from_dict(
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
-	var field_rest_raw: Variant = d.get("field_rest_used", null)
 	s.ballast_spent = d.get("ballast_spent") is bool and d.ballast_spent     # TECH-TUNE-01
 	s.boots = BootsRun.from_save(d.get("boots", {}))     # GLOVE-01
 	s.cursed = CursedRun.from_save(d.get("cursed", {}))     # CURSE-01
-	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))

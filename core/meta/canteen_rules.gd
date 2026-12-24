@@ -26,6 +26,9 @@ const CATEGORIES: Array[StringName] = [STAPLE, MEAT, VEG, FRUIT]
 @export var warn_at: int = 1
 ## 食材表：道具 id → {"category": 四类之一, "flat": 固定值, "pct": 百分数, "satiety": 饱腹值}。flat 与 pct 一件只写一样
 @export var entries: Dictionary = {}
+## MEAL-WORTH-01：这一类除了自己那一样，再多加什么：类别 → {"stat": 属性, "flat": 固定那条的倍数, "pct": 百分比那条的倍数}。
+## 多加的数 = 食材自己给的数 × 倍数，不逐件写
+@export var also: Dictionary = {}
 
 
 func pot_size() -> Vector2i:

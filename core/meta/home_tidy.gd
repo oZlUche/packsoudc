@@ -91,16 +91,8 @@ static func _needed(meta: MetaState, tech_defs: Array) -> Dictionary:
 		var va := ItemValue.of_instance(a)
 		var vb := ItemValue.of_instance(b)
 		return va < vb if va != vb else a.uid < b.uid)
-	var short: Dictionary = TechTarget.shortfall(meta, TechService.find(tech_defs, meta.tracked_tech)).get("items", {})
-	for id: String in short:
-		_take(out, pool, int(short[id]), func(d: ItemDef) -> bool: return String(d.id) == id)
-	for id in meta.commissions.taken():
-		var d := Commissions.def(id)
-		var st := Commissions.current_stage(meta.commissions, id)
-		if d == null or st < 0 or st >= d.stages.size() or d.stages[st].goal != &"hand_in":
-			continue
-		var left := Commissions.hand_in_need(meta, d, st) - Commissions.hand_in_choices(meta, d, st).size()
-		_take(out, pool, left, func(def: ItemDef) -> bool: return Commissions.hand_in_fits(d.stages[st], def))
+	for w in ItemUses.wanted(meta, tech_defs):
+		_take(out, pool, int(w["left"]), w["fits"])
 	return out
 
 

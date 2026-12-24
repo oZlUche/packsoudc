@@ -10,7 +10,7 @@ extends RefCounted
 
 const FACTION := &"cartographers"
 const EFFECT := &"map_rubbing"
-const COST := 60
+const COST := 45
 ## 开局输入（[member RunState.module_inputs]）：这一局用的拓本
 const INPUT := &"map_rubbing"
 const BOOK := "rubbings"

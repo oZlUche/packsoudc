@@ -380,6 +380,8 @@ func has_qual_pool() -> bool:
 
 ## 这一次摆几张：质变位的开局那一次，万神院五档多一张（[member RunState.opening_extra_choice]）
 func _choices_for(qual: bool) -> int:
+	if qual and opening_spread():
+		return rules().cards.size()     # 有几张摆几张
 	var n := rules().choices
 	if qual and _slot_index() == 0 and rules().qual_opening and _run != null and _run.opening_extra_choice:
 		n += 1
@@ -387,6 +389,11 @@ func _choices_for(qual: bool) -> int:
 		wider = Wider.SHOWN
 		n += 1
 	return n + FellMark.extra_cards(_run)
+
+
+## 作者 12-24：开局那一次，能出的质变牌（奉的神的，或角色专属的）全摆出来任选。后面几个质变位、改信重选只抽几张；没有质变牌可出的照旧
+func opening_spread() -> bool:
+	return rules().qual_opening and _slot_index() == 0 and sacrifice_due() == 0 and _repick_mode() == "" and has_qual_pool()
 
 
 ## HANDS-01：下一次选牌多摆一张（已经摆着的那一次不算）。连着几次只算一次
@@ -551,7 +558,7 @@ func reroll() -> bool:
 	if paused:
 		return false
 	var cards := offer()
-	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
+	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self) or (offer_qual and opening_spread()):
 		return false
 	var shun := P07EarthAvoid.exclude(self, true)     # P07-L1-01：同一状态再判一次，仅这一次重选有效
 	var tools := KitModule.of(_run).tools if KitModule.of(_run) != null else null     # KIT-02 抄经夹：夹着的那张留下，照扣次数
@@ -559,8 +566,7 @@ func reroll() -> bool:
 	var held_at := offer_ids.find(held)
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
-	var n := offer_ids.filter(func(oid: String) -> bool: return not rules().card(StringName(oid)).has("character")).size()
-	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE, false, shun)
+	offer_ids = _draw(offer_ids.size(), avoid, offer_qual, _repick_mode() == REPICK_BASE, false, shun)
 	if held != "":
 		tools.after_reroll(self, held, held_at)
 	StillPick.on_reroll(self)     # FACTION-05
@@ -587,12 +593,11 @@ func defer_card(i: int) -> String:
 	var keep: Array[String] = offer_ids.duplicate()
 	keep.remove_at(i)
 	var fill: Array[String] = []
-	if not rules().card(StringName(gone)).has("character"):
-		var before := draws
-		fill = _draw(1, keep, offer_qual, false, true)
-		if fill.is_empty() or keep.has(fill[0]) or fill[0] == gone:
-			fill.clear()
-			draws = before
+	var before := draws
+	fill = _draw(1, keep, offer_qual, false, true)
+	if fill.is_empty() or keep.has(fill[0]) or fill[0] == gone:
+		fill.clear()
+		draws = before
 	if keep.is_empty() and fill.is_empty():
 		deferred.erase(gone)
 		return UiText.t("level.defer_only")
@@ -617,12 +622,6 @@ func remove(i: int) -> bool:
 	var gone := offer_ids[i]
 	removed.append(gone)
 	StillPick.on_removed(self, gone)     # FACTION-05
-	if rules().card(StringName(gone)).has("character"):
-		offer_ids.remove_at(i)
-		if offer_ids.is_empty():
-			offer_ids = _draw(_choices_for(offer_qual), [], offer_qual)
-		level_changed.emit()
-		return true
 	var keep: Array[String] = offer_ids.duplicate()
 	keep.remove_at(i)
 	var fill := _draw(1, keep, offer_qual, _repick_mode() == REPICK_BASE, true)
@@ -754,7 +753,7 @@ func _requires_met(req: StringName) -> bool:
 
 ## 抽 [param n] 张不重样的（不抽 [param avoid] 里的；能出的不够就有几张给几张，避开的也拿来补）。
 ## [param qual] 质变位：奉的神有质变牌就只从它的质变牌里抽，否则当普通选牌（只出通用牌）。
-## 普通选牌奉神时通用牌 + 这位神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22）。
+## 普通选牌：通用牌 + 角色专属牌（作者 12-24）+ 奉的神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22），专属牌同样保底一张。
 ## P07-L1-01：[param shun] 是仅这一次有效的排除项（本趟暂避），先从池里滤掉再按原权重抽；不写 [member removed]，不存档
 func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false, filling: bool = false, shun: Array[String] = []) -> Array[String]:
 	var r := rules()
@@ -775,12 +774,9 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	for cid in r.card_ids():
 		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)) or away.has(String(cid)):
 			continue
-		if r.card(cid).has("character"):
-			if not generic_only and not god_only:
-				role.append(String(cid))
-			continue
+		var mine := r.card(cid).has("character")
 		var godly := r.god_of(cid) != &""
-		if generic_only and godly:
+		if generic_only and (godly or mine) or god_only and mine and not qual:
 			continue
 		if avoid.has(String(cid)):
 			spare.append(String(cid))
@@ -788,6 +784,8 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 			pool.append(String(cid))
 			if godly:
 				gods.append(String(cid))
+			if mine:
+				role.append(String(cid))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:level_cards:%d" % [_run.run_seed if _run != null else 0, draws])
 	draws += 1
@@ -802,11 +800,26 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 		var left_gods: Array[String] = gods.filter(func(c: String) -> bool: return not out.has(c))
 		if not left_gods.is_empty():
 			out[out.size() - 1] = left_gods[_weighted(left_gods, rng)]
+	if not use_quals and not generic_only:
+		_ensure_role(out, role, gods, avoid if filling else ([] as Array[String]), rng)
 	if not use_quals and not generic_only and not out.is_empty():
 		_ensure_guaranteed(out, pool, rng)
-	if not filling:
-		out.append_array(role)
 	return out
+
+
+## 作者 12-24：角色专属牌每次至少一张，不顶掉唯一的那张神的牌。[param shown] 补位时还摆着的那几张：里面有专属牌就不用再保
+func _ensure_role(out: Array[String], role: Array[String], gods: Array[String], shown: Array[String], rng: RandomNumberGenerator) -> void:
+	var r := rules()
+	var is_mine := func(c: String) -> bool: return r.card(StringName(c)).has("character")
+	if role.is_empty() or out.is_empty() or out.any(is_mine) or shown.any(is_mine):
+		return
+	var godly := out.filter(func(c: String) -> bool: return gods.has(c))
+	var at := out.size() - 1
+	if godly.size() == 1 and out[at] == godly[0]:
+		if out.size() == 1:
+			return
+		at -= 1
+	out[at] = role[_weighted(role, rng)]
 
 
 ## 作者 11-26：拿了某张牌（[code]guaranteed_by[/code]，如徒手大师）以后，每次普通选牌至少有一张这类牌（换掉最后一张；这类牌本身是神的牌，神的保底不受影响）

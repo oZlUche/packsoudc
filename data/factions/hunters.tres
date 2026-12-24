@@ -141,7 +141,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in beast materials: {n}"
 },
-"u": 10
+"u": 11
 }, {
 "goal": "visit_tracks",
 "name": "认路标",
@@ -152,7 +152,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Check marked tracks: {n}"
 },
-"u": 15
+"u": 11
 }, {
 "fresh": true,
 "goal": "near_beast",
@@ -164,7 +164,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Visit spots next to marked beasts: {n}"
 },
-"u": 15
+"u": 11
 }, {
 "fresh": true,
 "goal": "watch_beast",
@@ -176,5 +176,5 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Observe marked beasts from two spots beside each, no fight needed: {n}"
 },
-"u": 25
+"u": 18
 }])

@@ -158,7 +158,7 @@ static func _pop_and_fire(ctx: BattleContext) -> bool:
 	return RuleEngine.fire_scheduled(ctx, me, rt)
 
 static func run_scheduled_advance_rank2(t: TestCase) -> void:
-	t.begin("轮番上阵 · 实际排程推进：第二下 2s、第三下 4s，rank 2 各自提前 0.6/1.2 秒")
+	t.begin("轮番上阵 · 实际排程推进：第二下 2s、第三下 4s，rank 2 各自提前 0.72/1.44 秒")
 	var a := _weapon(&"rot_a", [], 99.0, 0.0)
 	var b := _weapon(&"rot_b", [], 2.0, 0.0)
 	var c := _weapon(&"rot_c", [], 4.0, 0.0)
@@ -172,10 +172,10 @@ static func run_scheduled_advance_rank2(t: TestCase) -> void:
 	t.check(_fire(ctx, uc), "C 成功")
 	var b_rt := _runtime_for(ctx, ub, 0)
 	var c_rt := _runtime_for(ctx, uc, 0)
-	t.eq(_heap_time_for(ctx, b_rt), StatMath.from_float(1.4), "B 堆时间 2s 被 rank2 提前 0.6s")
-	t.eq(_heap_time_for(ctx, c_rt), StatMath.from_float(2.8), "C 堆时间 4s 被 rank2 提前 1.2s")
-	t.eq(int(b_rt.state[CooldownCadence.READY_AT]), StatMath.from_float(1.4), "B READY_AT 同步提前")
-	t.eq(int(c_rt.state[CooldownCadence.READY_AT]), StatMath.from_float(2.8), "C READY_AT 同步提前")
+	t.eq(_heap_time_for(ctx, b_rt), StatMath.from_float(1.28), "B 堆时间 2s 被 rank2 提前 0.72s")
+	t.eq(_heap_time_for(ctx, c_rt), StatMath.from_float(2.56), "C 堆时间 4s 被 rank2 提前 1.44s")
+	t.eq(int(b_rt.state[CooldownCadence.READY_AT]), StatMath.from_float(1.28), "B READY_AT 同步提前")
+	t.eq(int(c_rt.state[CooldownCadence.READY_AT]), StatMath.from_float(2.56), "C READY_AT 同步提前")
 
 static func run_no_duplicate(t: TestCase) -> void:
 	t.begin("轮番上阵 · 推进不产生重复排程")
@@ -250,8 +250,8 @@ static func run_two_rules_same_uid(t: TestCase) -> void:
 	t.check(_fire(ctx, uy), "Y 成功")
 	var a_second_now := _runtime_for(ctx, ua, 1)
 	var y_rt := _runtime_for(ctx, uy, 0)
-	t.eq(_heap_time_for(ctx, a_second_now), StatMath.from_float(1.4), "A 第二条 2s 提前 0.6s")
-	t.eq(_heap_time_for(ctx, y_rt), StatMath.from_float(2.8), "Y 4s 提前 1.2s")
+	t.eq(_heap_time_for(ctx, a_second_now), StatMath.from_float(1.28), "A 第二条 2s 提前 0.72s")
+	t.eq(_heap_time_for(ctx, y_rt), StatMath.from_float(2.56), "Y 4s 提前 1.44s")
 
 static func run_excluded_no_rank(t: TestCase) -> void:
 	t.begin("轮番上阵 · 无 rotation_relay 时只保留 relay extra，不做推进")
@@ -290,7 +290,7 @@ static func run_stopped_candidate(t: TestCase) -> void:
 	var b_rt := _runtime_for(ctx, ub, 0)
 	var c_rt := _runtime_for(ctx, uc, 0)
 	t.eq(_heap_time_for(ctx, b_rt), StatMath.from_float(2.0), "B 保持 2s（停止不推进）")
-	t.eq(_heap_time_for(ctx, c_rt), StatMath.from_float(2.8), "C 正常推进 1.2s")
+	t.eq(_heap_time_for(ctx, c_rt), StatMath.from_float(2.56), "C 正常推进 1.44s")
 
 static func run_unscheduled_third_does_not_suppress_second(t: TestCase) -> void:
 	t.begin("轮番上阵 · 第三下未重新排定不抑制第二下已推进")
@@ -308,7 +308,7 @@ static func run_unscheduled_third_does_not_suppress_second(t: TestCase) -> void:
 	c_rt.rule.cadence = Always.new()
 	t.check(_fire(ctx, uc), "C 成功但无下一次")
 	var b_rt := _runtime_for(ctx, ub, 0)
-	t.eq(_heap_time_for(ctx, b_rt), StatMath.from_float(1.4), "B 仍提前 0.6s")
+	t.eq(_heap_time_for(ctx, b_rt), StatMath.from_float(1.28), "B 仍提前 0.72s")
 	t.eq(_heap_count_for(ctx, b_rt), 1, "B 只有一条排程")
 
 static func run_actual_pop_no_duplicate(t: TestCase) -> void:
@@ -332,8 +332,8 @@ static func run_actual_pop_no_duplicate(t: TestCase) -> void:
 	t.check(_pop_and_fire(ctx), "pop C")
 	t.eq(_heap_count_for(ctx, b_rt), 1, "B 只有一条排程")
 	t.eq(_heap_count_for(ctx, c_rt), 1, "C 只有一条排程")
-	t.eq(_heap_time_for(ctx, b_rt), StatMath.from_float(1.4), "B 时间正确")
-	t.eq(_heap_time_for(ctx, c_rt), StatMath.from_float(2.8), "C 时间正确")
+	t.eq(_heap_time_for(ctx, b_rt), StatMath.from_float(1.28), "B 时间正确")
+	t.eq(_heap_time_for(ctx, c_rt), StatMath.from_float(2.56), "C 时间正确")
 
 
 static func run_cycle_step_snapshot(t: TestCase) -> void:
@@ -353,7 +353,7 @@ static func run_cycle_step_snapshot(t: TestCase) -> void:
 	var rt := _runtime_for(ctx, uids[1], 0)
 	t.eq(_heap_time_for(ctx, rt), StatMath.from_float(0.6), "当前排程为单拍而非整轮")
 	t.check(_fire(ctx, uids[2]), "第三件成功")
-	t.eq(_heap_time_for(ctx, rt), StatMath.from_float(0.42), "仅推进单拍冷却的30%")
+	t.eq(_heap_time_for(ctx, rt), StatMath.from_float(0.384), "仅推进单拍冷却的36%")
 
 
 static func run_advances_when_extra_cannot_pay(t: TestCase) -> void:
@@ -368,5 +368,5 @@ static func run_advances_when_extra_cannot_pay(t: TestCase) -> void:
 	t.check(_fire(ctx, uids[1]), "第二件成功")
 	t.check(_fire(ctx, uids[2]), "第三件成功")
 	t.eq(_extra_count(ctx), 0, "第一件无次数，额外出手不能支付")
-	t.eq(_heap_time_for(ctx, _runtime_for(ctx, uids[1], 0)), StatMath.from_float(1.4), "第二件仍推进")
-	t.eq(_heap_time_for(ctx, _runtime_for(ctx, uids[2], 0)), StatMath.from_float(2.8), "第三件仍推进")
+	t.eq(_heap_time_for(ctx, _runtime_for(ctx, uids[1], 0)), StatMath.from_float(1.28), "第二件仍推进")
+	t.eq(_heap_time_for(ctx, _runtime_for(ctx, uids[2], 0)), StatMath.from_float(2.56), "第三件仍推进")

@@ -271,9 +271,9 @@ static func run_tiers(t: TestCase) -> void:
 	t.eq(altar.actions().any(func(p: FaithPerk) -> bool: return p is AltarBlessPerk), has_bless_perk, "75 点以上：有就列")
 	lv.gain((float(lv.rules().total_for(3)) + 0.01) / lv.mult(), LevelModule.SRC_BATTLE)     # 396【跳过】：欠两次普通选牌（开局那次质变也欠着）
 	var owed := lv.pending()
-	var n0 := lv.offer().size()
+	t.eq(lv.offer().size() > lv.rules().choices, true, "开局那一次全摆出来")
 	t.check(lv.skip(), "跳过这一次")
-	t.eq([lv.pending(), lv.skips_left(), lv.offer().size()], [owed - 1, 3, n0], "少欠一次、跳过剩 3、下一批照常几张（作者 11-26：跳过没有补偿）")
+	t.eq([lv.pending(), lv.skips_left(), lv.offer().size()], [owed - 1, 3, lv.rules().choices], "少欠一次、跳过剩 3、下一批照常三张（作者 11-26：跳过没有补偿）")
 	if s.phase == RunState.Phase.PICK_SPAWN:
 		f.pick_spawn(s.map.entry_ids[0])
 	# 396【改信】：每局一次，只改成解锁了的另一位神；不占神坛的机会（作者 2026-11-30 删了信物，不再换信物）
@@ -646,8 +646,7 @@ static func frame_first_level_pick(t: TestCase, root: Window) -> void:
 	map._show_level_coach()
 	var coach: CoachOverlay = map.coach()
 	var panel: LevelPickPanel = map.level_pick_panel()
-	var paged: bool = panel != null and panel.coach_shown(&"pages")     # FIRST-HOUR-01：有角色专属那几页才讲
-	t.check(coach != null and coach.steps.size() == (3 if paged else 2), "教练层：三张牌、（有的话）角色专属页、重选（434：没摆的【禁用】键不讲）")
+	t.check(coach != null and coach.steps.size() == 2, "教练层：三张牌、重选（434：没摆的【禁用】键不讲）")
 	t.check(panel != null and panel.coach_rect(&"nothing") == Rect2(), "不认得的目标给空矩形")
 	t.check(panel != null and panel.coach_rect(&"remove") == Rect2() and panel.coach_rect(&"reroll") != Rect2(), "没摆的键给空矩形")
 	if coach != null:

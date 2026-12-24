@@ -37,6 +37,7 @@ static func _events(run: RunState) -> Dictionary:
 static func run_place(t: TestCase) -> void:
 	t.begin("PAGES-02 没收到挎包：两页不出现；收到后约四成的局有，只顶掉一则普通事件，别的点不变；收过不再出现")
 	var f := _flow()
+	f.meta.set_flag(BorrowedUmbrella.CLOSED)     # 借伞那一则也挑普通事件点：日志占了它要的点，它就换一个，和这里要看的无关
 	for chapter: StringName in LogPages.LATER:
 		var page := String(LogPages.page_of(chapter))
 		var n := 24

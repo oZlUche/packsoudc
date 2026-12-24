@@ -18,7 +18,7 @@
     "no_random_source"
   ],
   "material": "herb",
-  "eat_steps": 6,
+  "eat_steps": 10,
   "eat_axes": {
     "regen_stamina": 4
   },

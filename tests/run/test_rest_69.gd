@@ -43,7 +43,7 @@ static func run_card(t: TestCase) -> void:
 	var v := _attach(run, 5, 2)
 	t.eq(v.restore(2, &"rest"), 2, "rest 按实际恢复累计")
 	t.eq(_breath(run), 2, "实际恢复 2 颗应记录 2")
-	t.eq(v.restore(1, &"field_rest"), 1, "field_rest 按实际恢复累计")
+	t.eq(v.restore(1, &"rest"), 1, "rest 按实际恢复累计")
 	t.eq(_breath(run), 3, "连续恢复应累计为 3")
 
 	var spec1 := _new_spec()
@@ -75,8 +75,8 @@ static func run_card(t: TestCase) -> void:
 	var src_v := _attach(src_run, 5, 1)
 	t.eq(src_v.restore(2, &"battle_reward"), 2, "其他来源确实恢复体力")
 	t.eq(_breath(src_run), 0, "其他恢复来源不累计喘息")
-	t.eq(src_v.restore(1, &"field_rest"), 1, "field_rest 仍正常恢复")
-	t.eq(_breath(src_run), 1, "field_rest 应累计 1")
+	t.eq(src_v.restore(1, &"rest"), 1, "rest 仍正常恢复")
+	t.eq(_breath(src_run), 1, "rest 应累计 1")
 	BrutusRoad.restored(src_run, 0, &"rest")
 	BrutusRoad.restored(src_run, -1, &"rest")
 	BrutusRoad.restored(src_run, 2, &"other")
@@ -91,7 +91,7 @@ static func run_card(t: TestCase) -> void:
 		t.eq(pause_v.restore(1, &"rest"), 1, "暂停期间体力仍实际恢复")
 		t.eq(_breath(pause_run), 1, "暂停期间不积累且保留原记录")
 		lv_pause.paused = false
-		t.eq(pause_v.restore(1, &"field_rest"), 1, "解除暂停后继续实际恢复")
+		t.eq(pause_v.restore(1, &"rest"), 1, "解除暂停后继续实际恢复")
 		t.eq(_breath(pause_run), 2, "解除暂停后继续累计")
 
 	var fresh_run := _new_run()

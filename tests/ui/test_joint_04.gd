@@ -56,14 +56,14 @@ static func _press(panel: Node, id: String) -> bool:
 
 
 static func frame_listed(t: TestCase, root: Window) -> void:
-	t.begin("JOINT-04 · 出征页：没登场不列；双方到 50 才列；图上没有野兽、没有两家店时不列")
+	t.begin("JOINT-04 · 出征页：没登场不列；双方到 35 才列；图上没有野兽、没有两家店时不列")
 	var game = F._game(root, {"legion": 100, "cartographers": 100, "growers": 100})
 	var setup = F._setup(game)
 	for s in FOUR:
 		t.eq(J.tier(game.flow.meta.commissions, s), 0, "猎盟、使团没来：没有 %s" % s)
 		t.check(not setup.choose_joint(s), "也选不上")
 	F._close(game)
-	game = _game(root, 50)
+	game = _game(root, 35)
 	setup = F._setup(game)
 	setup.open_bar(setup.BAR_SPECIALTY)
 	setup.show_joint_page(true)
@@ -88,7 +88,7 @@ static func frame_listed(t: TestCase, root: Window) -> void:
 static func frame_ecology(t: TestCase, root: Window) -> void:
 	for tier in [1, 2, 3]:
 		t.begin("JOINT-04 · 生态分布图走一趟（%d 档）" % tier)
-		var got := _go(t, root, [50, 75, 100][tier - 1], J.ECOLOGY)
+		var got := _go(t, root, [35, 55, 75][tier - 1], J.ECOLOGY)
 		var game = got[0]
 		var run: RunState = got[1]
 		var mod: JointModule = got[2]
@@ -125,7 +125,7 @@ static func frame_ecology_pick(t: TestCase, root: Window) -> void:
 static func frame_trail(t: TestCase, root: Window) -> void:
 	for tier in [1, 2, 3]:
 		t.begin("JOINT-04 · 兽径护田走一趟（%d 档）" % tier)
-		var got := _go(t, root, [50, 75, 100][tier - 1], J.TRAIL)
+		var got := _go(t, root, [35, 55, 75][tier - 1], J.TRAIL)
 		var game = got[0]
 		var run: RunState = got[1]
 		var mod: JointModule = got[2]
@@ -157,7 +157,7 @@ static func frame_trail(t: TestCase, root: Window) -> void:
 		_same_after_load(t, game, run)
 		F._close(game)
 	t.begin("JOINT-04 · 兽径护田：旁边都看得清时用不了；没有野兽就说没看到")
-	var got2 := _go(t, root, 50, J.TRAIL)
+	var got2 := _go(t, root, 35, J.TRAIL)
 	var run2: RunState = got2[1]
 	var mod2: JointModule = got2[2]
 	J2._give(got2[0].flow, run2, &"turnip")
@@ -190,7 +190,7 @@ static func _done(game) -> void:
 static func frame_seeds(t: TestCase, root: Window) -> void:
 	for tier in [1, 2, 3]:
 		t.begin("JOINT-04 · 种苗集市走一趟（%d 档）" % tier)
-		var got := _go(t, root, [50, 75, 100][tier - 1], J.SEEDS)
+		var got := _go(t, root, [35, 55, 75][tier - 1], J.SEEDS)
 		var game = got[0]
 		var run: RunState = got[1]
 		var mod: JointModule = got[2]
@@ -231,7 +231,7 @@ static func frame_seeds(t: TestCase, root: Window) -> void:
 static func frame_order(t: TestCase, root: Window) -> void:
 	for tier in [1, 2, 3]:
 		t.begin("JOINT-04 · 回程配货走一趟（%d 档）" % tier)
-		var got := _go(t, root, [50, 75, 100][tier - 1], J.ORDER)
+		var got := _go(t, root, [35, 55, 75][tier - 1], J.ORDER)
 		var game = got[0]
 		var run: RunState = got[1]
 		var mod: JointModule = got[2]

@@ -1,5 +1,6 @@
 ## 作者 11-27：顶端栏的读数要即时 —— 选牌加了体力上限（【耐行】只加空容器）左上角的心当场多一颗；
-## 进点拿到的经验当场灌进经验值条：进点开着叠层（战前、搜索……）时顶端栏这一条抬到叠层上面，不被压暗盖住；鼠标仍归叠层
+## 进点拿到的经验当场灌进经验值条：叠层从顶端栏这一条的下沿开始压暗，栏里的读数照样亮；鼠标仍归叠层。
+## 作者 12-24：打开的界面一律画在顶栏之上，日晷会被面板挡住（不再把栏抬到叠层上面）
 extends RefCounted
 
 const CS := preload("res://tests/run/test_character_skills.gd")
@@ -40,8 +41,8 @@ static func frame_readings_follow_model(t: TestCase, root: Window) -> void:
 	host.free()
 
 
-static func frame_bar_above_overlay(t: TestCase, root: Window) -> void:
-	t.begin("11-27 · 进点开着叠层：顶端栏、栏里的读数、经验值条抬到叠层上面；鼠标仍归叠层；回到地图放回去")
+static func frame_bar_below_overlay(t: TestCase, root: Window) -> void:
+	t.begin("12-24 · 进点开着叠层：叠层画在顶端栏之上，压暗从栏这一条的下沿开始；鼠标仍归叠层")
 	var c := GF._content()
 	var kit := GF._loadout(c, &"standard")
 	var found := GF._seed_with(c, &"search", kit.items)
@@ -65,20 +66,15 @@ static func frame_bar_above_overlay(t: TestCase, root: Window) -> void:
 		map.pick_spawn(int(found["entry"]))
 	Support.skip_opening_pick(map, flow.run)
 	var host: HudHost = map._hud_host
-	var up := GameDirector.OVERLAY_Z + 1
-	for id in [&"hud_bar", &"vitality", &"xp_bar"]:
-		var w := host.widget(id)
-		if w != null:
-			t.eq(w.z_index, 0, "地图上没叠层：%s 不抬" % id)
 	t.check(map.step(int(found["next"])), "走进搜索点")
 	t.check(game.overlay() != null, "开着叠层")
 	for id in [&"hud_bar", &"vitality", &"wallet", &"xp_bar"]:
 		var w := host.widget(id)
 		if w != null:
-			t.eq(w.z_index, up, "叠层开着：%s 抬到叠层上面" % id)
-	var below := host.widget(&"status_slate")
-	if below != null:
-		t.eq(below.z_index, 0, "栏外的读数（状态石板）不抬")
+			t.check(w.z_index < game.overlay().z_index, "%s 画在叠层底下" % id)
+	var strip := HudHost.strip_height_in(root.get_tree())
+	var shade := game.overlay().get_child(0) as ColorRect
+	t.check(strip >= host.bar_height() and strip > 0.0 and shade != null and is_equal_approx(shade.get_global_rect().position.y, strip), "压暗从栏这一条的下沿开始（%.0f）" % strip)
 	var vit := host.widget(&"vitality")
 	var pos: Vector2 = vit.get_global_rect().get_center()
 	var ev := InputEventMouseMotion.new()
@@ -96,7 +92,6 @@ static func frame_bar_above_overlay(t: TestCase, root: Window) -> void:
 	t.check(leave >= 0 and flow.choose_event(leave), "选「离开」回地图")
 	GF._settle_overlays(flow)
 	t.check(game.overlay() == null, "回到地图（屏 %d，叠层 %s）" % [flow.screen, game.overlay()])
-	t.eq(host.widget(&"hud_bar").z_index, 0, "回到地图：放回去")
 	game.flow.to_main_menu()
 	game.queue_free()
 	Support.cleanup(PREFIX)

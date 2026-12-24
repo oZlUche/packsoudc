@@ -49,7 +49,7 @@ static func mark(text: String) -> String:
 		if i + 1 < hits.size():     # 这个数和下一个数之间要有分句符，断在它后面
 			to = _clause_end(masked, hits[i].get_end(), hits[i + 1].get_start())
 			if to < 0:
-				return text
+				return mark_tail(text)
 		var name := text.substr(from, hits[i].get_start() - from).strip_edges(false, true)
 		var value := text.substr(hits[i].get_start(), to - hits[i].get_start())
 		if i + 1 < hits.size():
@@ -76,8 +76,64 @@ static func mark(text: String) -> String:
 			continue
 		var cells := row.split(SEP)
 		if Glossary.strip_bbcode(cells[0]).strip_edges() == "" or not _fits(cells[0], cells[1]):
-			return text
+			return mark_tail(text)
 	return "\n".join(out)
+
+
+## 整句拆不成两列（条件里带数，如「若对手流血至少 3 层」）时，至少把句尾的效果一项一行拆出来：条件自己一行，
+## 下面缩进写「自身获得【血怒】 ×2」。句尾不是效果的原样返回
+static func mark_tail(text: String) -> String:
+	if text.contains("\n"):
+		return text
+	var masked := _mask(text)
+	var cuts: Array[int] = []     # 从后往前，每个效果分句从哪开始
+	var to := text.length()
+	while true:
+		var from := 0
+		for sep in ["，", ", ", "；", "; "]:
+			var at := masked.rfind(sep, to - sep.length() - 1)
+			if at >= 0:
+				from = maxi(from, at + sep.length())
+		var when := text.rfind("] ", to - 3)     # 时机方括号后面直接跟着效果：从方括号后面拆（中间的「[/url] 」不算）
+		while when >= from:
+			if _starts_effect(_bare(text.substr(when + 2, to - when - 2))):
+				from = when + 2
+				break
+			when = text.rfind("] ", when - 1) if when > 0 else -1
+		var hits := _number.search_all(masked.substr(from, to - from))
+		var clause := _bare(text.substr(from, to - from))
+		if from == 0 or hits.size() != 1 or not _starts_effect(clause):
+			break
+		cuts.push_front(from)
+		to = from
+		for sep in ["，", ", ", "；", "; "]:
+			if masked.substr(0, to).ends_with(sep):
+				to -= sep.length()
+				break
+	if cuts.is_empty():
+		return text
+	var out: Array[String] = [text.left(cuts[0])]
+	for i in cuts.size():
+		var end := cuts[i + 1] if i + 1 < cuts.size() else text.length()
+		var clause := text.substr(cuts[i], end - cuts[i])
+		var hit := _number.search(_mask(clause))
+		var value := clause.substr(hit.get_start())
+		out.append("　" + clause.left(hit.get_start()).strip_edges(false, true) + SEP + value.rstrip("，；,; "))
+	out[0] = out[0].strip_edges(false, true).rstrip("，；,;")
+	return "\n".join(_balance(out))
+
+
+static func _bare(text: String) -> String:
+	return Glossary.strip_bbcode(text).strip_edges()
+
+
+## 这一分句是不是 [EffectSays] 写的那种（「自身获得…」「对手失去…」）
+static func _starts_effect(clause: String) -> bool:
+	for verb in ["gain", "lose", "restore"]:
+		for who in ["self", "opp", "both"]:
+			if clause.to_lower().begins_with(UiText.t("says.%s_%s" % [verb, who]).trim_suffix("%s")):
+				return true
+	return false
 
 
 ## 正文各行排成 BBCode：连续的「名称 数值」行进表，其余照旧一行一段

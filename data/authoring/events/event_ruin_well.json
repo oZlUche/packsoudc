@@ -20,21 +20,22 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "food_supply"
+          "pool": "food_supply",
+          "count": 4
         },
         {
           "type": "say",
-          "text": "桶里装着{reward_name}，用油布包得好好的。",
+          "text": "桶里装着{reward_names}，用油布包得好好的。",
           "texts": {
-            "en": "The bucket holds the {reward_name}, wrapped snugly in oilcloth."
+            "en": "The bucket holds the {reward_names}, wrapped snugly in oilcloth."
           }
         }
       ]
     },
     {
-      "label": "顺着绳子下去（体力 −{spend_vitality_amount}，倒计时 −{pass_time_actions}，金属旧物和药品各一件）",
+      "label": "顺着绳子下去（体力 −{spend_vitality_amount}，倒计时 −{pass_time_actions}，金属旧物三件、药品一件）",
       "labels": {
-        "en": "Climb down the rope (Vitality −{spend_vitality_amount}, Countdown −{pass_time_actions}, a metal curio and a medicine)"
+        "en": "Climb down (Vitality −{spend_vitality_amount}, Countdown −{pass_time_actions}, three curios, a medicine)"
       },
       "requires": [
         {
@@ -51,7 +52,8 @@
         {
           "type": "give_pool_item",
           "pool": "metal_curios",
-          "key": "curio"
+          "key": "curio",
+          "count": 3
         },
         {
           "type": "give_pool_item",

@@ -7,8 +7,7 @@ const TEXT := {
 	"title": {"zh": "接着走？", "en": "Keep going?"},
 	"bed": {"zh": "先送回营，后面输了也不丢", "en": "Sent home first. Safe even if you lose later."},
 	"where": {"zh": "接着走去", "en": "Go on to"},
-	"rule": {"zh": "敌人生命 +25%，找到的东西更好，升级要的经验多一半。出发回 1 点体力，走完这张就回营。",
-		"en": "Enemies have 25% more Health, loot is better, and leveling takes half again as much XP. You recover 1 Vitality now and return to camp after this map."},
+	"rule": {"zh": "东西更好，回 1 点体力\n敌人生命 +25%，升级慢", "en": "Better loot, recover 1 Vitality\nEnemies +25% Health, slower leveling"},
 	"go": {"zh": "接着走", "en": "Keep going"},
 	"home": {"zh": "回营", "en": "Return to camp"},
 	"stay": {"zh": "暂不撤离", "en": "Stay for now"},     # BOSS-STAY-01

@@ -140,13 +140,16 @@ static func run_pool(t: TestCase) -> void:
 
 
 static func run_opening_extra(t: TestCase) -> void:
-	t.begin("388 · 万神院五档：开局那次质变选牌多一张（四选一，初值）；只在开局那一次；开关跟着信仰开关进局、进存档")
+	t.begin("388 · 奉神开局那次质变全摆出来任选（作者 12-24），后面的质变位照旧三张；万神院五档的开关进存档")
 	var keep := _swap_rules()
 	var run := _start(21, &"brute")
 	var lv := LevelModule.of(run)
 	run.opening_extra_choice = true
 	lv.register_when(&"t_cond", func(_run: RunState) -> bool: return true)
-	t.eq(lv.offer().size(), 4, "开局四张")
+	var all := lv.rules().card_ids().filter(func(c: StringName) -> bool: return lv.rules().is_qual(c) and lv.eligible(c))
+	t.eq(lv.offer().size(), all.size(), "开局全摆出来")
+	run.faith_rerolls = 1
+	t.check(not lv.reroll() and lv.rerolls_left() == 1, "全摆着：没有可换的，不扣重选")
 	lv.pick(0)
 	t.check(run.to_dict()["faith_access"].get("opening_extra", false), "存档里有这个开关")
 	lv.gain(float(lv.rules().total_for(6)), LevelModule.SRC_BATTLE)

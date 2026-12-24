@@ -197,16 +197,16 @@ static func run_collapse(t: TestCase) -> void:
 
 
 static func run_gallery(t: TestCase) -> void:
-	t.begin("MAP04-E · 菌廊：摘倒计时 −1、夜光菌盖 ×6；割倒计时 −2、菌丝绳 ×4；屏气走过什么都不动；选项写出得失")
+	t.begin("MAP04-E · 菌廊：摘倒计时 −1、夜光菌盖和菌丝绳各 ×4；割倒计时 −2、菌丝绳 ×8；屏气走过什么都不动；选项写出得失")
 	var c := E._content("sunken_mine")
-	_try(t, c, &"event_mine_gallery", 0, 0, 1, {&"glowcap": 6})
-	_try(t, c, &"event_mine_gallery", 1, 0, 2, {&"mycelium_cord": 4})
+	_try(t, c, &"event_mine_gallery", 0, 0, 1, {&"glowcap": 4, &"mycelium_cord": 4})
+	_try(t, c, &"event_mine_gallery", 1, 0, 2, {&"mycelium_cord": 8})
 	_try(t, c, &"event_mine_gallery", 2, 0, 0, {})
 	var s: RunState = _at(c, &"event_mine_gallery")
 	for lang in ["", "en"]:
 		for i in 2:
 			var text := _label(s, i, lang)
-			t.check(not text.contains("{") and text.contains(["6", "4"][i]), "菌廊[%d]（%s）：%s" % [i + 1, lang, text])
+			t.check(not text.contains("{") and text.contains(["4", "8"][i]), "菌廊[%d]（%s）：%s" % [i + 1, lang, text])
 	t.check(_label(s, 1).contains("−2"), "割写出倒计时 2")
 	for i in 3:
 		t.check(bool(s.events.option_state(i)["ok"]), "三项都能选")
