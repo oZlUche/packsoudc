@@ -268,7 +268,8 @@ static func run_cards(t: TestCase) -> void:
 	var n: int = lv._choices_for(false)
 	for i in 2:
 		var drawn := lv._draw(n, [] as Array[String])
-		t.eq([drawn.size(), drawn.count(String(Items.RAISE))], [n + 1, 1], "普通候选不少，另加一张加注（第 %d 次升级）" % (i + 1))
+		var plain := drawn.filter(func(id: String) -> bool: return not id.begins_with("card_gambler_"))
+		t.eq([plain.size(), drawn.count(String(Items.RAISE))], [n, 1], "普通候选不少，另加一张加注（第 %d 次升级）" % (i + 1))
 	t.eq(flow.place_bet(T.FIGHT, T.WIN, 24), "", "先押着一手")
 	lv.taken[String(Items.RAISE)] = 1
 	t.eq(int(T.hand(rs)["stake"]), 24, "桌上这一手不变")

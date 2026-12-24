@@ -1,9 +1,10 @@
-## 赌徒在一局里的专属部分（报告 478）：赌桌的规则在 [GamblerTable]，八张牌在 [code]gambler_cards.gd[/code]，这里只管什么时候叫它们
+## 赌徒在一局里的专属部分（报告 478）：赌桌的规则在 [GamblerTable]，无信者的八张牌在 [code]gambler_cards.gd[/code]，谁都能选的六张在 [code]gambler_more.gd[/code]，这里只管什么时候叫它们
 class_name GamblerRun
 extends RoleRun
 
 const Table := preload("res://core/run/roles/gambler_table.gd")
 const Cards := preload("res://core/run/roles/gambler_cards.gd")
+const More := preload("res://core/run/roles/gambler_more.gd")
 
 
 func card_art() -> String:
@@ -19,16 +20,25 @@ func ending(run: RunState, extracted: bool) -> void:
 	Table.close(run, extracted)
 
 
+func card_useful(run: RunState, card_id: StringName) -> bool:
+	return More.useful(run, card_id)
+
+
 func card_taken(run: RunState, card_id: StringName) -> void:
 	Cards.on_pick(run, card_id)
 
 
 func card_note(run: RunState, card_id: StringName) -> String:
-	return Cards.now_line(run, card_id)
+	return Cards.now_line(run, card_id) + More.now_line(run, card_id)
 
 
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	Cards.compile(run, spec)
+	More.compile(run, spec)
+
+
+func fight_started(run: RunState, _me: CombatantSpec) -> void:
+	More.on_fight(run)
 
 
 func fight_finished(run: RunState, result: BattleResult, _won: bool) -> void:
@@ -36,7 +46,7 @@ func fight_finished(run: RunState, result: BattleResult, _won: bool) -> void:
 
 
 func battle_notes(run: RunState) -> Array[PassiveNote]:
-	return Cards.notes(run)
+	return Cards.notes(run) + More.notes(run)
 
 
 func moved(run: RunState, intent: MoveIntent, entered: bool) -> void:
@@ -49,6 +59,7 @@ func held_nodes(run: RunState) -> Array[int]:
 
 
 func search_opened(run: RunState, session: SearchSession) -> void:
+	More.on_chest(run, session)
 	var ws: WeakRef = weakref(session)
 	session.searched.connect(func(got: Array[StringName], met: Dictionary): Table.on_search(run, ws.get_ref() as SearchSession, got, met))
 
@@ -59,3 +70,7 @@ func vitality_spent(run: RunState, delta: int, reason: StringName) -> void:
 
 func faith_changed(run: RunState) -> void:
 	Cards.on_faith(run)
+
+
+func kept_on_convert(god_state: Dictionary) -> Dictionary:
+	return More.kept(god_state)
