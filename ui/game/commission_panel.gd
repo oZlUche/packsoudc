@@ -17,6 +17,8 @@ signal reported(got: Dictionary)
 signal gift_requested(faction_id: StringName)
 ## 作者 2026-11-27：点【交货】—— 营地页弹交货窗，玩家自己挑交哪几件（[method report] 带 uids）
 signal hand_in_requested(id: StringName)
+## GUILD-01：营地里挑一样（比对伤痕、选猎物）—— 营地页弹窗
+signal choice_requested(id: StringName)
 ## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
 signal sub_changed(key: String)
 
@@ -154,6 +156,7 @@ static func _pic(name_: String, sz: Vector2) -> TextureRect:
 static func emblem(faction_id: StringName, side: float) -> TextureRect:
 	var r := _pic("emblem_" + String(faction_id), Vector2(side, side))
 	r.name = "Emblem"
+	r.visible = r.texture != null     # 纹章还没画（北境猎盟）：不占位置
 	return r
 
 
@@ -538,6 +541,7 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	row.add_child(_gap(Vector2(8, 0)))
 	var em := emblem(f.id, 72)
 	em.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	em.visible = true     # 各方的名字、刻度要对齐：没有纹章也留着这一格
 	row.add_child(em)
 	var left := UiTheme.vbox(4)
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -603,16 +607,17 @@ func _row(col: VBoxContainer, label_key: String, text: String, w: float = CARD_W
 static func where_text(d: CommissionDef) -> String:
 	var parts: PackedStringArray = []
 	for s in d.stages:
-		var t := UiText.t("commission.where_" + String(s.where))
+		var t := UiText.t("commission.where_" + (String(s.where) if d.report.is_empty() else "report"))     # 有回营报告的，路上记完还得回营答
 		if not parts.has(t):
 			parts.append(t)
 	return ("；" if UiText.lang == "zh" else ". ").join(parts)
 
 
-static func task_text(d: CommissionDef) -> String:
+## [param pick] = 前面挑定的那一样（GUILD-01：猎物）
+static func task_text(d: CommissionDef, pick: String = "") -> String:
 	var parts: PackedStringArray = []
-	for s in d.stages:
-		parts.append(Names.pick(s.texts, s.text))
+	for i in d.stages.size():
+		parts.append(Commissions.stage_text(d, i, pick))
 	return ("；" if UiText.lang == "zh" else ". ").join(parts)
 
 
@@ -630,7 +635,9 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	top.add_child(title)
 	col.add_child(top)
-	var quote := Names.pick(d.quotes, d.quote)
+	var quote := d.reply(String(book.entry(d.id).get("pick", ""))) if book.state_of(d.id) == CommissionBook.READY else ""     # GUILD-01：办成了的写回话
+	if quote == "":
+		quote = Names.pick(d.quotes, d.quote)
 	if quote != "":
 		col.add_child(UiTheme.make_wrapped("「%s」" % quote, 16, INK_DIM, w - 2.0 * PAD_X))
 	var note := NoticeBoard.is_note(d.id)     # 报告 350 C：栏上的纸条只写做什么、金币和声望
@@ -638,7 +645,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		col.add_child(UiTheme.make_wrapped(task_text(d), 16, INK, w - 2.0 * PAD_X))
 	else:
 		_row(col, "commission.client", Names.pick(d.clients, d.client), w)
-		_row(col, "commission.task", task_text(d), w)
+		_row(col, "commission.task", task_text(d, String(book.entry(d.id).get("pick", ""))), w)
 		_row(col, "commission.where", where_text(d), w)
 	var reward := UiTheme.hbox(10)
 	if not note:
@@ -668,7 +675,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		CommissionBook.TAKEN:
 			var s := Commissions.current_stage(book, d.id)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
+			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or not Commissions.choice_of(book, d).is_empty() or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
 				keys.add_child(UiTheme.make_label("%s　%s" % [UiText.t("commission.state_taken"), UiText.t("commission.progress") % [int(book.entry(d.id).get("progress", 0)), need]], 16, INK))
 			_add_action(keys, d)
 			if not Commissions.is_story(d):     # 342 B2：剧情常驻，不暂缓、不放弃；纸条全带进局，不暂缓
@@ -700,7 +707,8 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 					if left <= 1:
 						lrow.modulate = RED
 					keys.add_child(lrow)
-	return _pinned(p, "pin_" + String(d.faction) if d.partner == &"" else "pin_gold")
+	var pin := "pin_" + String(d.faction) if d.partner == &"" else "pin_gold"
+	return _pinned(p, pin if UiTheme.art(ART + pin) != null else "pin_empty")
 
 
 ## 作者 2026-12-03：卡的三种状态 —— 能【完成】的、接着在办的、栏上没接的；纸色分开，排序也按这个
@@ -745,6 +753,12 @@ func _finish_now(d: CommissionDef) -> bool:
 ## 打造、种地这类在营地别处做的：【前往】那一页。在局里做的没有键，办成了才出【完成】
 func _add_action(row: Container, d: CommissionDef) -> void:
 	var book := flow.meta.commissions
+	var choice := Commissions.choice_of(book, d)
+	if not choice.is_empty():     # GUILD-01：有标准答案的叫【比对】，随你挑的叫【挑选】
+		var cb := ScrollKey.make(UiText.t("commission.compare" if Commissions.is_judged(choice) else "commission.choose"), func(): choice_requested.emit(d.id))
+		cb.name = "Choose_" + String(d.id)
+		row.add_child(cb)
+		return
 	if _finish_now(d):
 		var fb := ScrollKey.make(UiText.t("commission.finish"), func(): finish(d.id))
 		fb.name = "Finish_" + String(d.id)
@@ -867,6 +881,16 @@ func report(id: StringName, uids: Array = []) -> Dictionary:
 	return got
 
 
+## GUILD-01：营地里挑了 [param pick]。返回 [method GameFlow.choose_commission] 的结果
+func choose(id: StringName, pick: String) -> Dictionary:
+	var got := flow.choose_commission(id, pick)
+	if bool(got.get("ok", false)):
+		changed.emit()
+		reported.emit(got)
+	rebuild()
+	return got
+
+
 ## 测试 / 键用：选一张配方
 func set_pick(id: StringName, recipe: StringName) -> void:
 	_picks[id] = String(recipe)
@@ -904,4 +928,6 @@ func _receipts() -> PanelContainer:
 
 static func receipt_text(r: Dictionary) -> String:
 	var d := Commissions.def(StringName(String(r.get("id", ""))))
-	return UiText.t("commission.rcpt_" + String(r.get("kind", "done"))) % (Names.of(d) if d != null else String(r.get("name", "")))
+	var line := UiText.t("commission.rcpt_" + String(r.get("kind", "done"))) % (Names.of(d) if d != null else String(r.get("name", "")))
+	var reply := d.reply(String(r.get("pick", ""))) if d != null and String(r.get("kind", "done")) == "done" else ""     # GUILD-01：回话留在回执里
+	return line if reply == "" else "%s　「%s」" % [line, reply]

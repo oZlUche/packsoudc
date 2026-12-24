@@ -205,6 +205,13 @@ static func run_hunt(t: TestCase) -> void:
 			t.check(trade.hunt_swap(haul, int(o["uid"]), o["to"]), "换了")
 			var it := haul.get_item(int(o["uid"]))
 			t.check(it.def.id == o["to"] and it.def.rarity == old.rarity and haul.item_count() == was, "同档、件数不变")
+			var spec := SpecialtyModule.new()
+			spec.install(run)
+			spec.data = {"swap": {str(it.uid): ["antler"]}}
+			t.check((preload("res://core/run/specialties/hunters.gd").new() as SpecialtyEffect).actions(spec, it).is_empty(), "追迹者不再换这一件")
+			it.state.erase(TradeKits.TOUCHED)
+			t.check(not (preload("res://core/run/specialties/hunters.gd").new() as SpecialtyEffect).actions(spec, it).is_empty(), "没换过的照旧能换")
+			it.state[TradeKits.TOUCHED] = true
 			t.check(TradeKits.touched(it) and trade.hunt_offers(haul).is_empty(), "同一份不再换")
 		t.check(trade.hunt_offers(_hunt(run, &"battle", &"flame_wolf")).is_empty(), "次数用完")
 		_done(run)

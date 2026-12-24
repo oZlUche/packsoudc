@@ -28,6 +28,8 @@ var stat_bonus: Dictionary = {}
 ## 105：特殊操作攒的**标准轴层数**（轴 → 累计层数；日神祈祷攒的「炽烈」）。
 ## 开战时由 [method RunState.compile_player] 填进 [member CompileInput.axes]，种在系统层（常驻，净化洗不掉）
 var axis_bonus: Dictionary = {}
+## JOINT-03：这座神坛上用过哪一种从外面带来的赐福办法（点号 → 名字）。同一座只能用一种：晶石献仪、行愿袋、抄经夹、巡礼
+var aided: Dictionary = {}
 
 
 ## 这一局的神坛模块（没装返回 null）
@@ -220,6 +222,23 @@ func convert_faith(god: StringName) -> String:
 	return line
 
 
+## JOINT-03：人站在神坛旁（用没用过都算；没打开过的不算）
+static func at_altar(run: RunState) -> bool:
+	var m := of(run)
+	return m != null and not m.paused and run.travel != null and (m.node == run.travel.current_id or m.used.has(run.travel.current_id))
+
+
+## 记上：这座神坛用了 [param what]（不在神坛旁不记）
+func aid(what: StringName) -> void:
+	if at_altar(_run):
+		aided[_run.travel.current_id] = String(what)
+
+
+## 这座神坛已经用了别的一种
+func aided_by_other(what: StringName) -> bool:
+	return at_altar(_run) and aided.get(_run.travel.current_id, String(what)) != String(what)
+
+
 ## 这个神坛这一次机会用掉了（休息那一份不受影响：休息点两份都用完才变灰，见 [method NodeEvents.settle_rest]）
 func _use() -> void:
 	if node < 0:
@@ -294,8 +313,11 @@ func axes() -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"rituals": rituals.duplicate(), "stat_bonus": stat_bonus.duplicate(),
+	var out := {"rituals": rituals.duplicate(), "stat_bonus": stat_bonus.duplicate(),
 		"axis_bonus": axis_bonus.duplicate(), "used": used.keys()}
+	if not aided.is_empty():
+		out["aided"] = aided.duplicate()
+	return out
 
 
 func restore(d: Dictionary) -> void:
@@ -304,6 +326,9 @@ func restore(d: Dictionary) -> void:
 	axis_bonus = (d.get("axis_bonus", {}) as Dictionary).duplicate() if d.get("axis_bonus", {}) is Dictionary else {}
 	for k in d.get("used", []):
 		used[int(k)] = true
+	aided.clear()
+	for k in d.get("aided", {}):
+		aided[int(k)] = String(d["aided"][k])
 
 
 func _on_altar_opened(n: MapNode) -> void:

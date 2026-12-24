@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_a744k"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_nyrwh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="3_qxef4"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/start_battle.gd" id="4_u0fl2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_otgdx"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_emel3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="7_u011g"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="8_3xaob"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_cvulp"]
+
+[sub_resource type="Resource" id="Resource_fof3f"]
+script = ExtResource("3_qxef4")
+
+[sub_resource type="Resource" id="Resource_k7586"]
+script = ExtResource("4_u0fl2")
+
+[sub_resource type="Resource" id="Resource_eni6b"]
+script = ExtResource("5_otgdx")
+text = "你靠着井壁歇了口气。罐笼到了，里面确实有人。"
+texts = {
+"en": "You catch your breath against the wall. The cage arrives. There is indeed someone aboard."
+}
+
+[sub_resource type="Resource" id="Resource_kjtro"]
+script = ExtResource("1_a744k")
+label = "拉三下（体力 +{restore_vitality_amount}，然后立刻打一场）"
+labels = {
+"en": "Ring three times (Vitality +{restore_vitality_amount}, then fight right now)"
+}
+outcomes = Array[ExtResource("2_nyrwh")]([SubResource("Resource_fof3f"), SubResource("Resource_k7586"), SubResource("Resource_eni6b")])
+
+[sub_resource type="Resource" id="Resource_l721j"]
+script = ExtResource("7_u011g")
+
+[sub_resource type="Resource" id="Resource_0kkev"]
+script = ExtResource("8_3xaob")
+item = &"rope_coil"
+
+[sub_resource type="Resource" id="Resource_ix0gq"]
+script = ExtResource("5_otgdx")
+text = "绳子落下来的时候，上头的铃响了最后一下。"
+texts = {
+"en": "As the rope falls, the bell above rings one last time."
+}
+
+[sub_resource type="Resource" id="Resource_7ewlw"]
+script = ExtResource("1_a744k")
+label = "割下铃绳（倒计时 −{pass_time_actions}，{item:rope_coil} ×{give_item_count}）"
+labels = {
+"en": "Cut the rope down (Countdown −{pass_time_actions}, {item:rope_coil} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_nyrwh")]([SubResource("Resource_l721j"), SubResource("Resource_0kkev"), SubResource("Resource_ix0gq")])
+
+[sub_resource type="Resource" id="Resource_4twu1"]
+script = ExtResource("1_a744k")
+label = "不碰它"
+labels = {
+"en": "Leave it alone"
+}
+
+[resource]
+script = ExtResource("9_cvulp")
+id = &"event_mine_bell"
+title = "罐笼的铃绳"
+titles = {
+"en": "The Cage Bell"
+}
+text = "绳子磨得发亮。墙上刻着：一下停，两下上，三下有人。"
+texts = {
+"en": "The rope is worn to a shine. Carved on the wall: one to stop, two to go up, three for people aboard."
+}
+options = Array[ExtResource("1_a744k")]([SubResource("Resource_kjtro"), SubResource("Resource_7ewlw"), SubResource("Resource_4twu1")])

@@ -20,6 +20,7 @@ func accepts(def: ItemDef) -> bool:
 func insert(inst: ItemInstance, at: int = -1, spot: Vector2 = NO_SPOT) -> bool:
 	if inst != null and inst.is_loan():
 		return false
+	BagTune.on_rack(inst)
 	return super(inst, at, spot)
 
 
@@ -53,7 +54,7 @@ func first_of(id_: StringName) -> ItemInstance:
 	return null
 
 
-## 一格一种样子：同种里折过角的（TECH-FOLD-01）按折法另起一格，紧跟在没折的后面。每格 [code]{"inst": 这样的第一只, "n": 几只}[/code]
+## 一格一种样子：同种里折过角（TECH-FOLD-01）、装了配重扣（TECH-TUNE-01）的按样子另起一格，紧跟在没改的后面。每格 [code]{"inst": 这样的第一只, "n": 几只}[/code]
 func slots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id_ in kinds():
@@ -61,7 +62,7 @@ func slots() -> Array[Dictionary]:
 		for inst in _list:
 			if inst.def.id != id_:
 				continue
-			var look := str(inst.state.get(BagFold.KEY, ""))
+			var look := str(inst.state.get(BagFold.KEY, inst.state.get(BagTune.KEY, "")))
 			if at.has(look):
 				at[look]["n"] += 1
 			else:
@@ -90,6 +91,24 @@ func load_folds(d: Variant) -> void:
 	for inst in _list:
 		if (d as Dictionary).has(str(inst.uid)):
 			BagFold.set_moves(inst, d[str(inst.uid)])
+
+
+## TECH-TUNE-01：装着配重扣的包 uid（字符串）→ 记号；没有 = 空（不写键）
+func tunes_to_save() -> Dictionary:
+	var out := {}
+	for inst in _list:
+		if inst.state.has(BagTune.KEY):
+			out[str(inst.uid)] = (inst.state[BagTune.KEY] as Dictionary).duplicate(true)
+	return out
+
+
+func load_tunes(d: Variant) -> void:
+	if not (d is Dictionary):
+		return
+	for inst in _list:
+		if (d as Dictionary).has(str(inst.uid)):
+			inst.state[BagTune.KEY] = d[str(inst.uid)]
+			BagTune.normalize(inst)
 
 
 ## 各种包几只：包 id（字符串）→ 只数，按 [method kinds] 的顺序

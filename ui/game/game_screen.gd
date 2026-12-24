@@ -230,6 +230,9 @@ func _close_bag() -> void:
 	_bag.hide()     # 134：先藏起来 —— 这一帧里它的拖拽层就不再算「接地上的面板」
 	_bag.queue_free()
 	_bag = null
+	var garden := GardenModule.of(flow.run)     # GARDENER-02：腾出了地方，熟了的种子再试一次
+	if garden != null:
+		garden.tidy()
 
 
 func bag_open() -> bool:
@@ -474,12 +477,12 @@ func _gift_page(items: Array[ItemInstance], on_ok: Callable) -> Control:
 		var row := _hbox(12)
 		row.name = "Gift"
 		var icon := TextureRect.new()
-		icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+		icon.texture = ItemPainter.seed_art(inst, 56.0) if GardenerSeeds.is_seed(inst) else ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
 		icon.custom_minimum_size = Vector2(56, 56)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(icon)
-		var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
+		var name_l := _label(Names.of_item(inst), 18, UiPalette.rarity_color(inst.def.rarity))
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(name_l)
 		col.add_child(row)

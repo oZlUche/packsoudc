@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_asf3r"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_r4r4c"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_nlcbl"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_o2v7c"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_dvf4f"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_jjd45"]
+[ext_resource type="Script" path="res://core/battle/effects/gain_armor.gd" id="7_5aiic"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="8_5g2o3"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="9_pj4sg"]
+
+[sub_resource type="Resource" id="Resource_r66lk"]
+script = ExtResource("4_o2v7c")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_nm2qf"]
+script = ExtResource("7_5aiic")
+amount = 20.0
+target = 0
+
+[sub_resource type="Resource" id="Resource_80fof"]
+script = ExtResource("8_5g2o3")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_hle64"]
+script = ExtResource("3_nlcbl")
+trigger = SubResource("Resource_80fof")
+cadence = SubResource("Resource_r66lk")
+effects = Array[ExtResource("6_jjd45")]([SubResource("Resource_nm2qf")])
+
+[resource]
+script = ExtResource("9_pj4sg")
+id = &"late_book"
+display_name = "迟到登记"
+display_names = {
+"en": "Marked Late"
+}
+description = "下一场战斗，敌人先有 {gain_armor_amount} 护甲"
+descriptions = {
+"en": "In the next battle, the enemy starts with {gain_armor_amount} Armor"
+}
+one_battle = true
+rules = Array[ExtResource("3_nlcbl")]([SubResource("Resource_hle64")])

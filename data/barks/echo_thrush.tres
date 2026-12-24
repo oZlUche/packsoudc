@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ivby2"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_vvv2m"]
+
+[sub_resource type="Resource" id="Resource_nbdry"]
+script = ExtResource("1_ivby2")
+key = &"open"
+text = "啾，啾！"
+texts = {
+"en": "Chirp, chirp!"
+}
+
+[sub_resource type="Resource" id="Resource_34t5a"]
+script = ExtResource("1_ivby2")
+key = &"reaction"
+text = "喳！"
+texts = {
+"en": "Chak!"
+}
+
+[sub_resource type="Resource" id="Resource_xljay"]
+script = ExtResource("1_ivby2")
+key = &"hp_half"
+text = "喳喳！"
+texts = {
+"en": "Chak-chak!"
+}
+
+[sub_resource type="Resource" id="Resource_q0xlx"]
+script = ExtResource("1_ivby2")
+key = &"hp_low"
+text = "啾……"
+texts = {
+"en": "Chirp..."
+}
+
+[sub_resource type="Resource" id="Resource_tstqm"]
+script = ExtResource("1_ivby2")
+key = &"win"
+text = "啾啾啾。"
+texts = {
+"en": "Chirp-chirp-chirp."
+}
+
+[sub_resource type="Resource" id="Resource_riso5"]
+script = ExtResource("1_ivby2")
+key = &"lose"
+text = "…………"
+texts = {
+"en": "..."
+}
+
+[resource]
+script = ExtResource("2_vvv2m")
+id = &"echo_thrush"
+lines = Array[ExtResource("1_ivby2")]([SubResource("Resource_nbdry"), SubResource("Resource_34t5a"), SubResource("Resource_xljay"), SubResource("Resource_q0xlx"), SubResource("Resource_tstqm"), SubResource("Resource_riso5")])

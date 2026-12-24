@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_graft",
+  "display_name": "嫁接",
+  "display_names": {
+    "en": "Grafting"
+  },
+  "tags": [
+    "card_gardener_graft"
+  ]
+}

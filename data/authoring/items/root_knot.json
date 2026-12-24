@@ -1,0 +1,23 @@
+{
+  "id": "root_knot",
+  "display_name": "根结",
+  "display_names": {
+    "en": "Root Knot"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "plant",
+    "no_random_source"
+  ],
+  "material": "herb"
+}

@@ -59,6 +59,8 @@ func install(run: RunState) -> void:
 		_clock = clock
 		if _clock != null:
 			_clock.advanced.connect(_on_advanced)
+	if run.events != null and not run.events.battle_finished.is_connected(_on_battle_finished):
+		run.events.battle_finished.connect(_on_battle_finished)
 	if not paused and (run.resuming_module(ID) or run.mod08_resuming.has(Mod08ItemKeys.GROWTH)):
 		_seen.clear()     # MOD-10：存档里走步生长关着、这次开着：按当前位置重建追踪，不补算离板清零
 	_sync()
@@ -111,6 +113,18 @@ func _on_advanced(_total: int, delta: int) -> void:
 			any = true     # 计数变了：悬浮窗里的「再几步」跟着变
 	if any:
 		_run.board.changed.emit()     # 名字前缀、扎根、加成都变了：棋盘重画
+
+
+## MAP06-E 活根环：打赢一场长一格（托付出去的、休眠的不长）
+func _on_battle_finished(_node: MapNode, _result: BattleResult, won: bool) -> void:
+	if not won or paused or _run == null or _run.board == null:
+		return
+	var safe := SafeModule.of(_run)
+	for raw in _run.board.items():
+		var inst := raw as ItemInstance
+		if LivingBand.held(inst) and not inst.is_staked() and (safe == null or not safe.is_sealed(inst.uid)):
+			if LivingBand.grow(_run.board, inst, _run.run_seed):
+				grown.emit(inst.uid, LivingBand.count(inst))
 
 
 ## 对一遍「谁在棋盘上」：离开的清零、从别处回来的清零

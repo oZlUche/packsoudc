@@ -1,0 +1,74 @@
+{
+  "id": "hunters_old_hide",
+  "display_name": "旧皮新伤",
+  "display_names": {
+    "en": "Old Hide, New Wounds"
+  },
+  "faction": "hunters",
+  "order": 2,
+  "reputation": 5,
+  "min_rep": 0,
+  "requires": [
+    "hunters_missing_toe"
+  ],
+  "stages": [
+    {
+      "goal": "choose",
+      "where": "camp",
+      "params": {
+        "ask": "旧皮上有四道新口子，又细又密，边缘很齐。",
+        "asks": {
+          "en": "Four fresh cuts on the old hide: thin, close and clean."
+        },
+        "options": [
+          {
+            "id": "bear",
+            "text": "熊爪：宽，会把皮边扯烂",
+            "texts": {
+              "en": "Bear claw: wide, tears the edges"
+            },
+            "say": "熊一掌下去，皮边不会这么齐。",
+            "says": {
+              "en": "A bear would never leave edges this clean."
+            }
+          },
+          {
+            "id": "swift",
+            "text": "飓燕喙：一道弯口，很深",
+            "texts": {
+              "en": "Swift beak: one deep, curved cut"
+            },
+            "say": "喙只留一道，这里有四道。",
+            "says": {
+              "en": "A beak leaves one mark. There are four here."
+            }
+          },
+          {
+            "id": "lynx",
+            "text": "猞猁爪：细，四道挨得很近",
+            "texts": {
+              "en": "Lynx claw: thin, four close together"
+            },
+            "say": "合上了。它从背后扑的，也只扑了这一下。",
+            "says": {
+              "en": "A match. It leapt from behind, and only once."
+            },
+            "right": true
+          }
+        ]
+      },
+      "text": "在营地比对三份爪痕样本",
+      "texts": {
+        "en": "Compare three claw samples at camp"
+      }
+    }
+  ],
+  "quote": "皮是老的，口子是新的。你来认认，是谁动的手。",
+  "quotes": {
+    "en": "The hide is old, the cuts are new. Tell me who did it."
+  },
+  "client": "猎盟领队",
+  "clients": {
+    "en": "League huntmaster"
+  }
+}

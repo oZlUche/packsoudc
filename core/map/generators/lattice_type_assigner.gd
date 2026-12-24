@@ -190,7 +190,8 @@ func _enforce_coverage() -> void:
 				var n := _g.get_node(id)
 				if _fixed.has(id) or not free.has(String(n.type)) or n.danger > _rules.no_haven_in_danger_above:
 					continue
-				if not _quota_allows(int(n.layout.get("row", -1)), type):
+				var row := int(n.layout.get("row", -1))
+				if not _quota_allows(row, type) or not _haven_ok(row):
 					continue
 				var reach := MapNavigator.distance_map(_g, id)
 				var gain := 0
@@ -203,6 +204,13 @@ func _enforce_coverage() -> void:
 			if best < 0:
 				break
 			_g.get_node(best).type = type
+
+
+## MAP06-A：[member LatticeTypeRules.haven_from_row] —— 这一层还能不能再放一个按覆盖补的类型
+func _haven_ok(row: int) -> bool:
+	if _rules.haven_from_row <= 0:
+		return true
+	return row >= _rules.haven_from_row and not _by_row[row].any(func(id: int) -> bool: return _rules.coverage.has(String(_g.get_node(id).type)))
 
 
 func _quota_allows(r: int, type: StringName) -> bool:

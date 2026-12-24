@@ -168,15 +168,34 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 			out.append(UiText.t("tip.haul_strap") % [count, cut])
 		HaulRelief.RETURN:
 			out.append(UiText.t("tip.haul_return"))
+		HaulRelief.ESCORT:
+			out.append(UiText.t("tip.haul_escort"))
+			out.append(UiText.t("tip.haul_escort_road"))
+			var g := board as GridInventory
+			if g != null and g.requires_bag and g.has_item(inst.uid) and not g.contents_of(inst.uid).is_empty():
+				var guarded := HaulRelief.escorted(g).filter(func(it: ItemInstance) -> bool: return g.bag_of(it.uid) == inst.uid)
+				if guarded.is_empty():
+					out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_escort_none"))
+				else:
+					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_escort_now") % Names.of_item(guarded[0])))
 	if board == null or not board.has_item(inst.uid):
 		return out
+	if HaulRelief.held(board as GridInventory, inst):
+		out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_held"))
 	var cuts := HaulRelief.cuts(board)
 	var given := 0
 	for v: Dictionary in cuts.values():
 		if int(v["by"]) == inst.uid:
 			given += int(v["cut"])
-	if given > 0:
+	if BagTune.kind_of(inst) == BagTune.BALLAST:     # TECH-TUNE-01
+		out.append(("[color=@grant]%s[/color]" if given > 0 else "%s") % BagFoldBox.ballast_text(board as GridInventory, inst))
+	elif BagTune.kind_of(inst) == BagTune.LINING:
+		var on := BagTune.lined_item(board as GridInventory, inst)
+		out.append(UiText.t("tune.tip_lined") % Names.of_item(on) if on != null else UiText.t("tune.empty"))
+	elif given > 0:
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_given") % given))
+	if inst.def.has_meta(BagTune.META):
+		out.append("[color=@grant]%s[/color]" % UiText.t("tune.tip_item"))
 	if cuts.has(inst.uid):
 		var by := board.get_item(int(cuts[inst.uid]["by"]))
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_cut") % [Names.of_item(by) if by != null else "", int(cuts[inst.uid]["cut"])]))
@@ -262,6 +281,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
 	if PackBags.kind_of(inst.def) != "":
@@ -273,6 +293,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(PackRules.tip_lines(inst, board).map(EffectRows.mark))     # BAG-PACK-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
+	if inst.state.has("dish"):     # GARDENER-02：野炊料理
+		var dish: Dictionary = inst.state["dish"]
+		lines.append_array(GardenerCook.lines(dish).map(EffectRows.mark))
+		lines.append(UiText.t("garden.dish_steps") % int(dish["steps"]))
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
 		lines.append("[color=@dim]%s[/color]" % note)
 	if kit_probe.is_valid() and inst != null:
@@ -343,7 +367,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if rule == null:
 				continue
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
-				var fs := fight_stats(rule, use_stats, compiled.loaded if compiled != null else [] as Array[Dictionary], power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
+				var crystals: Array[Dictionary] = []     # 写成三目会丢掉元素类型：不参战的武器（展示柜里的、换下来的）没有编译结果，提示就整块空了
+				if compiled != null:
+					crystals = compiled.loaded
+				var fs := fight_stats(rule, use_stats, crystals, power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
 				if not fs.is_empty():
 					fight_rule_index = own_rules.find(rule)
 					fight_values.merge(fs)
@@ -437,6 +464,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
 		var hot := Fuel.hot(board, inst)
 		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
+	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
+		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
+	if LivingBand.held(inst):     # MAP06-E 活根环
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
@@ -481,7 +512,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), maxi(0, ItemWeight.of_in_scaled(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - int(HaulRelief.cut_of(board, inst.uid).get("cut", 0)))]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else [])]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）
@@ -702,6 +733,8 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	for p in once:
 		if not others.has(p):
 			others.append(p)
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		out["lines"].append(EffectRows.mark(habit))
 	var nth := _hit_note(rule)
 	if nth != "":
 		out["lines"].append(nth)
@@ -917,6 +950,8 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		line += UiText.t("tip.sep") + habit
 	var nth := _hit_note(rule)
 	if nth != "":
 		line += UiText.t("tip.sep") + nth

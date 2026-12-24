@@ -158,6 +158,7 @@ const WHY_GONE := "gone"               # 这一件不在棋盘或地上（不是
 const WHY_BAG := "bag"                 # 包不进托付
 const WHY_KEPT := "kept"               # 动不了的（随身之物、扎根、基石、锁着的）
 const WHY_COMMISSION := "commission"   # 委托物
+const WHY_RUN_ONLY := "run_only"     # GARDENER-02：只在本趟有用的
 const WHY_MERCHANT := "merchant"       # 还没成交的商人货
 const WHY_NO_ROOM := "no_room"         # 剩下的空格放不下它（按它的真实形状和能转的朝向）
 const WHY_STALE := "stale"             # 确认时和预览时不一样了（来源位置、数量、落点、次数变了）
@@ -240,7 +241,7 @@ func _plan(uid: int, why: String) -> Dictionary:
 	if _run._merchant_owns(uid):
 		why = WHY_MERCHANT
 	elif inst.def.is_commission():
-		why = WHY_COMMISSION
+		why = WHY_RUN_ONLY if inst.def.is_run_only() else WHY_COMMISSION
 	elif inst.is_pinned() or (from == _run.board and _run.board.keeps(uid)) or inst.is_locked_by_player() or LoanCase.is_loan(inst):
 		why = WHY_KEPT
 	elif not MetaState.keeps(inst.def):
