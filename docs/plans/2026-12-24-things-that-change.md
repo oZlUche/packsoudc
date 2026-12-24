@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TRANSFORM-01](../collaboration/推进/发布/2026-12-24-内容第二十七批.md#transform-01) | 六件会变样的东西 | fix-05 | `collab/transform-01-r1` | 已交 #3292 |
+> | [TRANSFORM-01](../collaboration/推进/发布/2026-12-24-内容第二十七批.md#transform-01) | 六件会变样的东西 | fix-05 | `collab/transform-01-r1` | 已入 main #3292 |
 >
 > 全稿都已接手。
 
