@@ -36,6 +36,9 @@ static func run_catalog(t: TestCase) -> void:
 		if id == &"tower_shield":
 			t.check(not ok.has(ItemAffixes.ROOM), "塔盾 12 格，没有包能留两格空")
 			t.check(String((c["excluded"] as Dictionary).get(ItemAffixes.ROOM, "")).contains("包"), "说明原因")
+		elif id == &"bone_spear":     # 12-24 占格从 4 格变 5 格：普通包最长 4 格，够长的只有四种怪包、租来的长架和展示柜，都不算
+			t.check(not ok.has(ItemAffixes.ROOM), "骨矛 5 格长，没有普通包整件装得下")
+			t.check(String((c["excluded"] as Dictionary).get(ItemAffixes.ROOM, "")).contains("包"), "骨矛说明原因")
 		else:
 			t.check(ok.has(ItemAffixes.ROOM), "%s 留白有包能成立" % id)
 	t.eq(ItemAffixes.value_of(ItemAffixes.FLAT, db.get_def(&"scimitar")), 1, "伤害固定 +1")

@@ -54,6 +54,8 @@ static func run_depart_bare(t: TestCase) -> void:
 	var content := TestSupport.load_content("free_mode", ["characters", "events", "loadouts"])
 	var flow := Support.flow(content, PREFIX)
 	flow.meta.commissions.grants["nursery"] = true
+	var opener := load(ContentPaths.asset_file("commissions", "growers_first_bed")) as CommissionDef
+	flow.meta.funds = opener.funds     # 苗圃只由「第一片地」开，那一刻账上至少有它给的这笔钱
 	t.eq(flow.sow_crop(0, &"rope_hemp"), "", "播种解锁园丁")
 	flow = Support.flow(content, PREFIX, 10000.0, null, true)
 	var gardener := load("res://data/characters/gardener.tres") as CharacterDef

@@ -144,8 +144,12 @@ static func one(archetype: StringName, bracket: int, p_seed: int, pool: EnemyPoo
 			board.try_add(bag, true)
 	if pin != null and not board.place(pin, PHALERA_AT, 0):
 		push_warning("ArchetypeBuilder: %s 钉不上 %s" % [pin.def.id, PHALERA_AT])
-	for id in picks:
+	var armed := false
+	for id in picks.duplicate():
 		var def := items.get_def(id)
+		if not armed and not def.tags.has(rule.weapon_tag):     # 武器排在最前，到这儿都试过了；趁别的还没占地方
+			armed = true
+			_rearm(board, picks, left, rule.weapon_tag, items, cap, rng)
 		var inst := ItemInstance.create(def, 0)
 		if not ring.is_empty() and def.tags.has(rule.weapon_tag) and _place_best(board, inst, ring, false):
 			continue
@@ -205,18 +209,43 @@ static func _place_best(board: GridInventory, inst: ItemInstance, cells: Array[V
 	return best > 0 and board.place(inst, best_at, best_rot)
 
 
+## 抽到的武器都太大、一件也没摆上：按随机顺序换一件摆得下的（同稀有度上限），顶掉没摆上的那件。摆上了武器的木桩不受影响
+static func _rearm(board: GridInventory, picks: Array[StringName], left: Array[String], weapon_tag: StringName,
+		items: ItemDatabase, cap: int, rng: RandomNumberGenerator) -> void:
+	var lost := -1
+	for i in picks.size():
+		if left.has(String(picks[i])) and items.get_def(picks[i]).tags.has(weapon_tag):
+			lost = i
+			break
+	if lost < 0 or board.items().any(func(it: ItemInstance) -> bool: return it.def.tags.has(weapon_tag)):
+		return
+	var pool := _weapons(weapon_tag, items, cap)
+	while not pool.is_empty():
+		var id: StringName = pool.pop_at(rng.randi_range(0, pool.size() - 1))
+		if board.try_add(ItemInstance.create(items.get_def(id), 0), true):
+			left.erase(String(picks[lost]))
+			picks[lost] = id
+			return
+
+
+## 稀有度不超过 [param cap] 的武器，按 id 排好
+static func _weapons(weapon_tag: StringName, items: ItemDatabase, cap: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id in items.ids():
+		var d := items.get_def(id)
+		if d != null and not d.is_bag and d.tags.has(weapon_tag) and (cap < 0 or d.rarity <= cap):
+			out.append(id)
+	Ids.sort(out)
+	return out
+
+
 ## 流派池里一件武器都没有（盾、防具两路）：把最后一件非流派道具换成一件武器（同稀有度上限，随机）；全是流派道具就加一件
 static func _arm(picks: Array[StringName], archetype: StringName, weapon_tag: StringName, items: ItemDatabase, cap: int, rng: RandomNumberGenerator) -> void:
 	if weapon_tag == &"" or picks.any(func(id: StringName) -> bool: return items.get_def(id).tags.has(weapon_tag)):
 		return
-	var weapons: Array[StringName] = []
-	for id in items.ids():
-		var d := items.get_def(id)
-		if d != null and not d.is_bag and d.tags.has(weapon_tag) and (cap < 0 or d.rarity <= cap):
-			weapons.append(id)
+	var weapons := _weapons(weapon_tag, items, cap)
 	if weapons.is_empty():
 		return
-	Ids.sort(weapons)
 	var w := weapons[rng.randi_range(0, weapons.size() - 1)]
 	for i in range(picks.size() - 1, -1, -1):
 		if not items.get_def(picks[i]).tags.has(archetype):
