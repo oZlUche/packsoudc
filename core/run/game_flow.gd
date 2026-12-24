@@ -904,6 +904,8 @@ func continue_run() -> bool:
 	if state != null:
 		_restore_mod06(state)
 		_adopt(state)
+		if MendedPlaces.reconcile(meta, state):
+			save_meta()     # TRACE-01：交过的材料以局内档为准
 		var fin := P06ParcelTrip.finish_on_load(state, meta)
 		if fin == P06ParcelTrip.LOAD_FINISHED:
 			save_meta()     # P06-4 r2：开到一半断电（局内已开、局外还留着同一包）、依据对得上 —— 补完取走
@@ -1796,9 +1798,9 @@ const GalleryLog := preload("res://core/meta/gallery_log.gd")
 var statue_options: Dictionary = {}
 
 
-## 打赢过任意一张图的核心才有这一页
+## 打赢过任意一张图的核心、或者六处都修好了（TRACE-01：木牌挂在这儿）才有这一页
 func gallery_listed() -> bool:
-	return profile != SliceProfile.SLICE and meta != null and meta.boss_kills > 0
+	return profile != SliceProfile.SLICE and meta != null and (meta.boss_kills > 0 or MendedPlaces.all_done(meta))
 
 
 ## 试阵台（BENCH-01）：协会到 50 声望才有这一页
@@ -1816,7 +1818,7 @@ func bench_dir(side: int) -> String:
 
 ## 结算页给不给「做成雕像」
 func statue_open() -> bool:
-	return gallery_listed() and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
+	return gallery_listed() and meta.boss_kills > 0 and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
 			and not (statue_options.get("items", []) + statue_options.get("enemies", [])).is_empty()
 
 
@@ -3169,6 +3171,7 @@ func reply_letter(pick: int) -> Dictionary:
 	var got := WatchLetters.reply(meta, items, pick) if run == null or run.is_over() else {}
 	if not got.is_empty():
 		save_meta()
+		check_achievements()     # ACH-02【看完了信】
 	return got
 
 
@@ -3259,6 +3262,11 @@ var specialty_why := ""
 var joint: StringName = &""
 
 
+## TRACE-01：这张图那处修好了没有（出征页的预览、倒计时和正式开局问同一句）
+func mended_here(chapter: ChapterDef) -> bool:
+	return chapter != null and not tutorial_chapters().has(chapter) and MendedPlaces.done(meta, chapter.id)
+
+
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
 		character: CharacterDef = null, layout: Array = [], difficulty: DifficultyDef = null, scale: StringName = &"", carry_value: int = 0,
 		spawn_id: int = -1, carry_funds: int = 0, preset_cost: int = 0, preset_ticket: StringName = &"", preset: LoadoutDef = null,
@@ -3327,6 +3335,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	next_weather = &""
 	if sky != &"":
 		inputs[Weather.INPUT] = String(sky)     # WEATHER-01
+	if mended_here(chapter):
+		inputs[MendedPlaces.INPUT] = true     # TRACE-01
 	var rub := MapRubbing.of(meta, chapter) if use_rubbing else {}
 	use_rubbing = false
 	if not rub.is_empty():
@@ -3467,6 +3477,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if not tutorial_chapters().has(chapter):
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
 		EventChain.place(state)     # CHAIN-01
+		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
@@ -5190,6 +5201,14 @@ func garden_do(act: StringName, args: Array[int] = []) -> bool:
 	return true
 
 
+## TRACE-01 山径：放下绳梯，当场存档
+func drop_ladder() -> bool:
+	if screen != Screen.MAP or not MendedPlaces.drop_ladder(run):
+		return false
+	save()
+	return true
+
+
 ## HIDDEN-03 冰下的路：下去、往前走、烤箱子（[param arg] = 烧哪一件的 uid）、上岸。每一下当场存档，读档不能反悔
 func ice_road_do(act: StringName, arg: int = 0) -> bool:
 	if screen != Screen.MAP or run == null:
@@ -5529,6 +5548,7 @@ func choose_event(i: int, owe: bool = false) -> bool:
 		return false
 	if not camp_rest.is_empty() and node != null and not run.is_over():
 		_back_to_camp(node, def)     # 196：营地里歇完不跳屏 —— 营地重开，篝火熄、冒一行体力
+	MendedPlaces.settle(run)     # TRACE-01：刚修好的桥、路牌当场就有
 	save_meta()     # 091：选项可能立了局外旗标（set_flag）
 	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
 		save()     # TECH-TREE-02：看过两份就存，读档不退次数
@@ -5669,6 +5689,7 @@ func outcome_title(state: RunState, node: MapNode, outcome: StringName) -> Strin
 	var ctx := TextTemplate.context_for(state, node)
 	if _chosen_option != null:
 		ctx = TextTemplate.option_context(ctx, _chosen_option, node)
+	ctx["mend_deal"] = UiText.t("mend.title")     # TRACE-01：交过了，结果页标题不再写「交出……」
 	return TextTemplate.plain(text, ctx)
 
 
