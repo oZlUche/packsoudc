@@ -72,6 +72,7 @@ const MODULES := {
 	&"advance_order": &"map",
 	&"bell": ["used"],
 	&"joint": ["service", "tier", "used", "kept", "scouted", "want"],
+	&"rule_run": &"trip",
 	&"guild": ["open", "baited", "released", "dress"],
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
 }

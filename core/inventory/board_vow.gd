@@ -18,6 +18,7 @@ const SOLE_KEY := "sole_bag"
 const KEPT_KEY := "vow_kept"
 ## 定了不动：摆在哪 [x, y, 朝向]
 const SPOT_KEY := "vow_spot"
+const KEYS: Array[String] = [SOLE_KEY, KEPT_KEY, SPOT_KEY]
 ## 一样一件：这两类不算
 const FREE_TAGS: Array[StringName] = [&"material", &"ammo"]
 
@@ -125,7 +126,7 @@ static func restore(inst: ItemInstance) -> void:
 
 ## 规矩解除、回了营地：记号全摘掉
 static func wipe(inst: ItemInstance) -> void:
-	for key in [SOLE_KEY, KEPT_KEY, SPOT_KEY]:
+	for key in KEYS:
 		inst.state.erase(key)
 	if is_sole(inst.def):
 		inst.def.remove_meta(SOLE_KEY)     # 这份定义只属于这一件
@@ -146,6 +147,17 @@ static func start_why(p_rule: StringName, items: Array) -> String:
 				return UiText.t("rule.start_each_once") % Names.of(it.def)
 			seen[it.def.id] = true
 	return ""
+
+
+## 摆不下、拿不走是因为规矩，说一句；不是规矩的事 = 空串
+func refusal(board: GridInventory, inst: ItemInstance) -> String:
+	if inst == null or inst.def == null:
+		return ""
+	if has_twin(board, inst.def, inst.uid):
+		return UiText.t("rule.stop_each_once") % Names.of(inst.def)
+	if is_set(inst):
+		return UiText.t("rule.stop_still_hands") % Names.of(inst.def)
+	return UiText.t("rule.stop_no_drop") % Names.of(inst.def) if rule == NO_DROP and is_kept(inst) else ""
 
 
 static func name_of(p_rule: StringName) -> String:

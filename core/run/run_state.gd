@@ -1294,6 +1294,8 @@ func install_modules() -> void:
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
+	if RuleRunModule.wanted(self):
+		install_module(RuleRunModule.new())     # RULE-RUN-01：立了规矩才装
 	if TechModeModule.wanted(self):
 		install_module(TechModeModule.new())     # TECH-TREE-02：科技换了选法才装；听风要猎手先装好
 	_sync_hunter_prompt()

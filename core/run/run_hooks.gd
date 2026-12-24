@@ -25,6 +25,7 @@ const NAMES := {
 	&"bracket": "HunterSystem / RunState：现在第几段位",
 	&"unique_owned": "RunState：这件独一的道具本局或局外已经有了吗（305）",
 	&"exit_cut": "RunState：下一次付费撤离少付多少（逃生者的背袋换来的）",
+	&"fee_in_goods": "RuleRunModule：守着「身上没钱」时，撤离费拿几件散货抵（第二个参数真 = 当场交掉）；0 = 抵不了",
 	&"request_extract": "RunState：从这个撤离点撤离（付不起返回 false）",
 	&"jimie_ascend": "RunState：281 寂灭的献祭说完了，当场结算回基地",
 	&"relocate": "RunState：把人挪到别处（清地上、给猎手一个回合）",
@@ -346,6 +347,10 @@ func entrust_open(node: MapNode) -> bool:
 ## 反馈 11-21：[param node] 这个撤离点关了没。没装倒计时模块 = 不会关
 func exit_cut() -> int:
 	return int(_at(&"exit_cut").call()) if has(&"exit_cut") else 0
+
+
+func fee_in_goods(fee: int, pay := false) -> int:
+	return int(_at(&"fee_in_goods").call(fee, pay)) if has(&"fee_in_goods") else 0
 
 
 func extract_out_of_reach(node: MapNode) -> bool:

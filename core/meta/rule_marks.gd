@@ -4,16 +4,16 @@ class_name RuleMarks
 extends RefCounted
 
 
-## 结算时叫（一局一次）。留下了返回 true
-static func settle(meta: MetaState, run: RunState, extracted: bool) -> bool:
+## 结算时叫（一局一次）。返回划在哪一条底下，没有 = 空。接着走了两张图的记最后那张，步数是两张一起
+static func settle(meta: MetaState, run: RunState, result: RunResult) -> StringName:
 	var rule := RuleRunModule.rule_of(run)
-	if meta == null or not extracted or rule == &"" or run.character_id == &"":
-		return false
-	var rows: Array = meta.rule_marks.get_or_add(String(rule), [])
-	if rows.any(func(r: Dictionary) -> bool: return String(r.get("run", "")) == String(run.run_id)):
-		return false
-	rows.append({"who": String(run.character_id), "map": String(run.chapter.id), "steps": run.travel.clock.total if run.travel != null else 0, "run": String(run.run_id)})
-	return true
+	if meta == null or not result.is_extracted() or rule == &"" or run.character_id == &"":
+		return &""
+	var cut: Array = meta.rule_marks.get_or_add(String(rule), [])
+	if cut.any(func(r: Dictionary) -> bool: return String(r.get("run", "")) == run.run_id):
+		return &""
+	cut.append({"who": String(run.character_id), "map": String(run.chapter.id), "steps": result.steps, "run": run.run_id})
+	return rule
 
 
 static func rows(meta: MetaState, rule: StringName) -> Array:

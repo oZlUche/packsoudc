@@ -197,6 +197,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
+	out.append("loose_goods")     # RULE-RUN-01「身上没钱」换来的散货
 	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
 	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
 	return out

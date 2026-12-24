@@ -167,6 +167,7 @@ const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
 const BAR_SPECIALTY := &"specialty"     # FACTION-01
+const BAR_RULE := &"rule"     # RULE-RUN-01
 const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
@@ -450,6 +451,11 @@ func _build_character_page() -> Control:
 	var spec_paper := _bar_paper(spec_box)
 	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
 	_add_bar(BAR_SPECIALTY, spec_paper)
+	_rule_picker = RulePicker.new()     # RULE-RUN-01
+	_rule_picker.picked.connect(choose_rule)
+	var rule_paper := _bar_paper(_rule_picker)
+	UiTheme.panel_margins(rule_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 52, 24)
+	_add_bar(BAR_RULE, rule_paper)
 	return _bar_col
 
 
@@ -927,6 +933,8 @@ func bar_shown(id: StringName) -> bool:
 			return flow.pantheon_listed()
 		BAR_SPECIALTY:
 			return flow.specialty_open(chapter())
+		BAR_RULE:
+			return _chapters.any(flow.rule_open)     # 地图在最后一页才挑：有一张能立就给选，挑了不能立的那趟不算
 	return true
 
 
@@ -958,6 +966,9 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
+		BAR_RULE:
+			if on:
+				_fill_rule()
 		BAR_SPECIALTY:
 			if on:
 				_fill_specialty()
@@ -1005,6 +1016,8 @@ func _sync_bar_heads() -> void:
 		_fill_faith_head()
 	if bar(BAR_SPECIALTY).visible:
 		_fill_specialty()
+	if bar(BAR_RULE).visible:
+		_fill_rule()
 
 
 func _clear_head(id: StringName) -> HBoxContainer:
@@ -1450,6 +1463,38 @@ func _fill_specialty() -> void:
 	if bar(BAR_SPECIALTY).open:
 		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden, specialty_picks)
 		_fill_joint(joints)
+#endregion
+
+
+#region RULE-RUN-01 立个规矩
+var _rule_picker: RulePicker = null
+## 选了哪一条（空 = 不立）；每次出发重新选
+var rule_pick: StringName = &""
+
+
+## 真会立的那一条：这张图没有这一项就不算
+func rule_now() -> StringName:
+	return rule_pick if flow.rule_open(chapter()) else &""
+
+
+func rule_why(rule: StringName) -> String:
+	return BoardVow.start_why(rule, board.items()) if board != null else ""
+
+
+func choose_rule(rule: StringName) -> void:
+	rule_pick = rule
+	_refresh()
+	_sync_bar_heads()
+
+
+func _fill_rule() -> void:
+	var s := _clear_head(BAR_RULE)
+	var t := UiTheme.make_label(UiText.t("rule.title") + UiText.t("tip.colon") + (BoardVow.name_of(rule_pick) if rule_pick != &"" else UiText.t("rule.none")), 22, UiTheme.INK)
+	t.name = "HeadText"
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.add_child(t)
+	if bar(BAR_RULE).open:
+		_rule_picker.show_choice(rule_pick, rule_why)
 #endregion
 
 
@@ -3184,6 +3229,8 @@ func can_depart() -> String:
 		return UiText.t("sluice.poor") % Sluice.PRICE
 	if _spec_block() != "":
 		return _spec_block()     # FACTION-01
+	if rule_now() != &"" and rule_why(rule_now()) != "":
+		return BoardVow.name_of(rule_pick) + UiText.t("tip.colon") + rule_why(rule_pick)     # RULE-RUN-01
 	if _exhibit_wanted() != &"" and _exhibit() == null:
 		return UiText.t("exhibit.no_room")     # ENVOY-02
 	var defs: Array = []
@@ -3387,6 +3434,7 @@ func _go_now() -> bool:
 	if keep != null:
 		keep.state.erase(ItemInstance.RESERVED_KEY)
 	flow.joint = joint_now()     # JOINT-02
+	flow.vow = rule_now()     # RULE-RUN-01
 	flow.specialty = {"faction": String(spec_faction), "pick": String(spec_pick)} if _spec_effect() != null else {}
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())

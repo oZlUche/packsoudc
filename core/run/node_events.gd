@@ -1972,7 +1972,7 @@ func pay_extract_fee(node: MapNode) -> bool:
 	var fee := extract_fee(node)
 	if fee <= 0:
 		return true
-	return wallet != null and wallet.spend(fee, &"extract")
+	return wallet != null and (wallet.spend(fee, &"extract") or hooks.fee_in_goods(fee, true) > 0)
 
 
 func _close_search(node: MapNode, session: SearchSession, reason: StringName) -> void:

@@ -8,7 +8,7 @@ const ID := &"rule_run"
 const GOODS := &"loose_goods"
 const GOODS_VALUE := 20
 
-signal changed()
+signal updated()
 
 ## 守着哪一条；空 = 没立，或者半路放弃了
 var rule: StringName = &""
@@ -71,12 +71,14 @@ func _apply(mark: bool) -> void:
 	if _run.board != null:
 		if _run.board.vow == null or _run.board.vow.rule != rule:
 			_run.board.vow = BoardVow.new(rule)
+			_run.board.vow.open = not _run.board.items().any(func(it: ItemInstance) -> bool: return it.def.is_bag)     # 空手出门：头一只算
 		_run.board.vow.calm = _calm
 		if mark:
 			for it: ItemInstance in _run.board.items():
 				_run.board.vow.note_placed(it)
 	if rule == BoardVow.NO_MONEY and _run.wallet != null:
 		_run.wallet.sink = _to_goods
+		_run.hooks.register(&"fee_in_goods", _fee_in_goods)
 
 
 ## 能重新摆的地方：休息点、商店
@@ -99,7 +101,21 @@ func _to_goods(amount: int) -> void:
 		var lv := LevelModule.of(_run)
 		if lv != null:
 			lv.note_gift(inst, true)
-	changed.emit()
+	updated.emit()
+
+
+## 付费的撤离点：钱包空着也走得掉，拿等价的散货抵，地上的先交。返回几件；0 = 不够
+func _fee_in_goods(fee: int, pay: bool) -> int:
+	if rule != BoardVow.NO_MONEY or paused or _run == null:
+		return 0
+	var need := ceili(fee / float(GOODS_VALUE))
+	var have: Array = (_run.storage.items() + _run.board.items()).filter(func(it: ItemInstance) -> bool: return it.def.id == GOODS and not it.is_locked_by_player())
+	if have.size() < need:
+		return 0
+	if pay:
+		for it: ItemInstance in have.slice(0, need):
+			(_run.storage as ItemContainer if _run.storage.has_item(it.uid) else _run.board as ItemContainer).remove(it.uid)
+	return need
 
 
 ## 放弃：马上解除，这趟不留刻痕，别的照旧。当货摆着的包先挪到地上，免得忽然变回包、压着别的东西
@@ -126,7 +142,7 @@ func give_up() -> bool:
 		purse = 0
 		_run.wallet.earn(left, &"rule_end")
 	rule = &""
-	changed.emit()
+	updated.emit()
 	return true
 
 

@@ -308,6 +308,7 @@ func fold(bag: ItemInstance, uids: Array) -> bool:
 		for uid in taken:
 			board.remove(int(uid))
 		FoldedGoods.fold(held, taken)
+		held.state.erase(BoardVow.SPOT_KEY)     # 折成了一格，位置重新定
 		board.place(held, spot)
 	else:
 		for uid in taken:

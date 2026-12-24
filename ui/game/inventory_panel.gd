@@ -532,7 +532,7 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, ground_exit_notice)     # 249：开战前不丢东西
 	elif inst.is_locked_by_player() and (quick_target == null or not _quick_allows(inst)):
 		ItemActions.disable(first, UiText.t("act.locked"))
-	elif _run.board.keeps(uid):
+	elif _run.board.holds(uid) or (_run.board.vow_keeps(uid) and (quick_target == null or not quick_target.transit)):
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
@@ -852,7 +852,7 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 		say_no_room(inst)
 		return false
 	if from == _run.board:
-		if _run.board.keeps(uid):
+		if _run.board.holds(uid) or (_run.board.vow_keeps(uid) and (quick_target == null or not quick_target.transit)):
 			_hint_text(DragLayer.refused_notice(_run.board, uid))     # 207：扎了根的双击也搬不走（255 随身之物同理）
 			return false
 		if inst.is_locked_by_player() and not _quick_allows(inst):
@@ -891,7 +891,8 @@ func _quick_allows(inst: ItemInstance) -> bool:
 ## 地上那件进不了背包：提示一句（134：地图 / 事件屏双击地上、放不下只开背包时也用这句）
 func say_no_room(inst: ItemInstance) -> void:
 	if inst != null and inst.def != null:
-		_hint_text(UiText.t("bag.no_room") % Names.of(inst.def))
+		var why := _run.board.vow.refusal(_run.board, inst) if _run != null and _run.board.vow != null else ""     # RULE-RUN-01
+		_hint_text(why if why != "" else UiText.t("bag.no_room") % Names.of(inst.def))
 
 
 ## 305 / 314：开确认窗 —— 成品（不认识就是问号）、两件的图、会丢掉的附魔 / 品质 / 成长、赐福提示（312）；

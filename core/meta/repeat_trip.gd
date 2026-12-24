@@ -24,6 +24,8 @@ static func mark_of(inst: ItemInstance) -> String:
 	for key in PASSING:
 		kept.erase(key)
 	kept.erase(BoardStack.KEY)
+	for key in BoardVow.KEYS:
+		kept.erase(key)     # RULE-RUN-01
 	if kept.is_empty():
 		return ""
 	return JSON.stringify(JSON.parse_string(JSON.stringify(kept))).md5_text()     # 过一遍 JSON：存读前后的整数、小数写法一致

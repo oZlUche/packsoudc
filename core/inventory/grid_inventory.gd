@@ -1366,6 +1366,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 	var rule := StringName(String(d.get("vow", "")))
 	if rule == BoardVow.ONE_BAG:
 		inv.vow = BoardVow.new(rule)     # 摆东西之前就要知道哪只算包；别的几条摆完再立
+		inv.vow.open = not d.get("items", []).any(func(r: Dictionary) -> bool: return r.get("state", {}).has(BoardVow.SOLE_KEY))
 	# 140：老存档里的 accept_tags（恒为空）不读了
 	for t in d.get("only_tags", []):
 		inv.only_tags.append(StringName(String(t)))
@@ -1412,7 +1413,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 			"GridInventory.from_dict: uid %d 无法放回 %s，已丢弃（存档与当前定义不一致？）"
 			% [inst.uid, inst.origin]
 		)
-	if BoardVow.ALL.has(rule):
+	if BoardVow.ALL.has(rule) and inv.vow == null:
 		inv.vow = BoardVow.new(rule)
 	for r in d.get("roots", []):
 		if r is Array and (r as Array).size() == 3:

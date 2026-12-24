@@ -24,6 +24,8 @@ var selected := 0
 var map_filter := ""
 var kind_filter := ""
 var turn_mode := false
+## RULE-RUN-01：墙上现在挂的是规矩那一面
+var rule_mode := false
 var _shelf: HFlowContainer
 var _filters: HBoxContainer
 var _plate: VBoxContainer
@@ -287,15 +289,28 @@ func _fill_wall() -> void:
 	_wall.add_child(head)
 	head.add_child(_title(UiText.t("gallery.wall")))
 	turn_mode = turn_mode and turns_open()
+	rule_mode = rule_mode and rules_open()
+	var pages: Array = ["Bags"]
 	if turns_open():
-		for on: bool in [false, true]:
-			var b := UiTheme.make_stone_button(UiText.t("gallery.turns" if on else "gallery.bags"), func() -> void:
-				turn_mode = on
+		pages.append("Turns")
+	if rules_open():
+		pages.append("Rules")
+	if pages.size() > 1:
+		for page: String in pages:
+			var b := UiTheme.make_stone_button(UiText.t({"Bags": "gallery.bags", "Turns": "gallery.turns", "Rules": "rule.wall"}[page]), func() -> void:
+				turn_mode = page == "Turns"
+				rule_mode = page == "Rules"
 				_fill_wall.call_deferred(), true, Vector2(96, 36), 16)
-			b.name = "Turns" if on else "Bags"
+			b.name = page
 			b.toggle_mode = true
-			b.set_pressed_no_signal(turn_mode == on)
+			b.set_pressed_no_signal(page == ("Turns" if turn_mode else "Rules" if rule_mode else "Bags"))
 			head.add_child(b)
+	if rule_mode:
+		var wall := RuleWall.new()
+		wall.name = "RuleWall"
+		_wall.add_child(wall)
+		wall.show_marks(flow.meta.rule_marks, mark_text, func(r: StringName) -> bool: return RuleMarks.is_full(flow.meta, r, flow.characters))
+		return
 	var rows := Gallery.wall(flow.meta.history)
 	if turn_mode:
 		rows = rows.filter(func(r: Dictionary) -> bool: return r.has("turn"))
@@ -325,6 +340,16 @@ func _fill_wall() -> void:
 			pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 			b.add_child(pic)
 		g.add_child(b)
+
+
+## RULE-RUN-01：能立规矩了才有这一面
+func rules_open() -> bool:
+	return RuleRunModule.open_for(flow.meta)
+
+
+func mark_text(r: Dictionary) -> String:
+	var who := flow.character_of(StringName(String(r["who"])))
+	return UiText.t("rule.mark") % [Names.of(who) if who != null else String(r["who"]), map_name(String(r["map"])), int(r["steps"])]
 
 
 func _where(r: Dictionary) -> String:

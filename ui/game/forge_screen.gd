@@ -80,6 +80,7 @@ func open(payload: Dictionary) -> void:
 	for i in ForgeTable.SLOTS.size():
 		var host := _host(_rect(slot_rects[i] if i < slot_rects.size() else {}))
 		var g := GridInventory.new(SLOT_SIZE, 0, false)
+		g.transit = true
 		var v := InventoryView.make(g, font)
 		host.add_child(v)
 		_slot_frame(v)
@@ -98,6 +99,7 @@ func open(payload: Dictionary) -> void:
 		_slot_views.append(v)
 	_out_host = _host(_rect(_layout.get("output", {})))
 	_out = GridInventory.new(Vector2i(1, 1), 0, false)
+	_out.transit = true
 	_out_view = InventoryView.make(_out, font)
 	_out_host.add_child(_out_view)
 	_slot_frame(_out_view)

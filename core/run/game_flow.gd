@@ -182,6 +182,8 @@ var last_tutorial_reward: Dictionary = {}
 var last_commissions: Dictionary = {}
 ## 377：刚结算的这一局有哪几方来了营地（基地据此放到来的那一页）
 var last_arrived: Array[StringName] = []
+## RULE-RUN-01：这一局在哪条规矩底下划了一道（空 = 没有）
+var last_mark: StringName = &""
 ## 396 第十节：这一局结算时拜访完、永久解锁的神（空 = 没有）
 var last_visited: StringName = &""
 var screen: int = Screen.MAIN_MENU
@@ -3233,6 +3235,8 @@ var specialty: Dictionary = {}
 var specialty_why := ""
 ## JOINT-02：这一趟选的联合服务（出征页写；开局那一刻读一次就清掉）
 var joint: StringName = &""
+## RULE-RUN-01：这一趟立的规矩（出征页写；开局那一刻读一次就清掉）
+var vow: StringName = &""
 
 
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
@@ -3251,6 +3255,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	joint = &""
 	if joint_open(chapter) and ImprintSample.used(meta) and joint_id != JointServices.IMPRINT:
 		joint_id = &""     # JOINT-05：这一趟的已经用在试阵台上了
+	var rule := vow if rule_open(chapter) and BoardVow.ALL.has(vow) else &""
+	vow = &""
+	if rule == BoardVow.NO_MONEY:
+		carry_funds = 0     # RULE-RUN-01：钱留在家里
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
@@ -3334,6 +3342,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 			inputs[JointModule.ID] = {"service": String(joint_id), "tier": ImprintSample.tier(meta), "want": String(ImprintSample.want(meta))}
 	elif joint_id != &"":
 		inputs[JointModule.ID] = {"service": String(joint_id), "tier": JointServices.tier(meta.commissions, joint_id)}     # JOINT-02
+	if rule != &"":
+		inputs[RuleRunModule.ID] = {"rule": String(rule)}     # RULE-RUN-01
 	if spec_def != null:
 		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
 		if Commissions.has_effect(meta.commissions, spec_def, &"trail_sense"):
@@ -3525,6 +3535,11 @@ func rack_rental_open(chapter: ChapterDef) -> bool:
 
 
 ## JOINT-02：这一章能不能选联合服务
+## RULE-RUN-01：这张图出发前能不能立规矩
+func rule_open(chapter: ChapterDef) -> bool:
+	return meta != null and RuleRunModule.open_for(meta) and RuleRunModule.applies(chapter) and not tutorial_chapters().has(chapter)
+
+
 func joint_open(chapter: ChapterDef) -> bool:
 	return specialty_open(chapter) and not JointServices.open(meta.commissions).is_empty()
 
@@ -4784,6 +4799,7 @@ func _settle_run() -> void:
 		last_skill_found = false
 		last_arrived = []
 		last_visited = &""
+		last_mark = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
 		var codex_before: Dictionary = meta.codex.duplicate()
@@ -4799,6 +4815,7 @@ func _settle_run() -> void:
 			return
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
 		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
+		last_mark = RuleMarks.settle(meta, run, result)     # RULE-RUN-01
 		if run != null:
 			_learn_places(LinkedTrip.learned(run))
 			_learn_core(run.core_encounter, LinkedTrip.clue_of(run))

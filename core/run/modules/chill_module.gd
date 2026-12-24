@@ -62,6 +62,7 @@ func install(run: RunState) -> void:
 	_run = run
 	if pit == null:
 		pit = GridInventory.new(rule.fire_size, PIT_ID, false)
+		pit.transit = true
 		var left: Variant = _saved.get("pit", null)
 		if left is Dictionary:
 			_return_saved(left as Dictionary)
