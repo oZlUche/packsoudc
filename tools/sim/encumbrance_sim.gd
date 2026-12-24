@@ -36,6 +36,10 @@ var difficulty: DifficultyDef = null
 
 
 func _init() -> void:
+	_main()
+
+
+func _main() -> void:
 	var args := OS.get_cmdline_user_args()
 	var per_group := int(args[0]) if args.size() > 0 else 5
 	var out_path := String(args[1]) if args.size() > 1 else "user://enc_sim.jsonl"

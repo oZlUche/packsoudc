@@ -13,12 +13,12 @@ static func _content() -> TestSupport.Content:
 
 
 ## 正式出征（小图），站上出生点
-static func _flow(t: TestCase, c: TestSupport.Content, seed_ := 5, ways := true) -> GameFlow:
+static func _flow(t: TestCase, c: TestSupport.Content, seed_ := 5, ways := true, as_who := &"marcus") -> GameFlow:
 	var f := Support.flow(c, PREFIX)
 	f.chapters = GameFlow.load_chapters()
 	Support.pass_tutorials(f)
 	var ch := f.chapter_of(&"free_mode")
-	var who: CharacterDef = CS._character(c, &"marcus")
+	var who: CharacterDef = CS._character(c, as_who)
 	var hard: DifficultyDef = c.difficulties[0]
 	var r := f.begin(ch, null, seed_, [] as Array[int], who, [], hard, &"small")
 	t.not_null(r, "开局")
@@ -124,8 +124,8 @@ static var t_ok := false
 
 
 ## 走到第二张图：带着一身东西，送回 [param send] 里的几样
-static func _linked(t: TestCase, c: TestSupport.Content, send: Array[StringName] = [], before := Callable()) -> GameFlow:
-	var f := _flow(t, c)
+static func _linked(t: TestCase, c: TestSupport.Content, send: Array[StringName] = [], before := Callable(), as_who := &"marcus") -> GameFlow:
+	var f := _flow(t, c, 5, true, as_who)
 	if before.is_valid():
 		before.call(f)
 	for id in send:
@@ -272,4 +272,67 @@ static func run_crash(t: TestCase) -> void:
 	k.save_path = "user://no_such_dir_link/run.json"
 	t.eq(k.take_link(k.chapter_of(NEXT)), "save_failed", "写不进去")
 	t.eq([k.screen, k.run.chapter.id, _rows(k.run), k.meta.linked_run], [GameFlow.Screen.LINK, &"free_mode", rows, ""], "退回选的那一屏，一件不少")
+	Support.cleanup(PREFIX)
+
+
+## 走两张图回来，局外存档里许和只走一张图不同的：第二张图挣的（核心、开图、成绩）、编号、按开着的图重排的（天候、市场的货）
+const MAY_DIFFER := ["unlocks", "core_clears", "pending_maps", "score", "best_run", "history", "chapter_extractions", "boss_kills", "battles_won",
+	"weather", "market_stock", "settled_runs", "departed_run", "linked_run", "core_kills"]
+
+
+static func run_once(t: TestCase) -> void:
+	t.begin("LINK-01 · 走两张图回来，局外每次出征一次的只走一格：和只走一张图比，差的只有第二张图自己挣的")
+	var c := _content()
+	var one := _flow(t, c)
+	var start := one.meta.to_dict().duplicate(true)
+	_win(one)
+	one.link_home()
+	var a := one.meta.to_dict()
+	var f := _linked(t, c, [], func(g: GameFlow) -> void: g.meta.extractions = 50)
+	t.eq([f.meta.nursery.last_run, f.meta.letters], ["", {}], "接着走那一刻，苗圃没长、信没来")
+	f.meta.extractions = 0
+	f.pick_spawn(f.run.map.entry_ids[0])
+	Support.settle(f)
+	_win(f)
+	t.eq([f.screen, f.result.reason], [GameFlow.Screen.RESULT, &"boss"], "第二张图打赢直接回营，不再问")
+	var b := f.meta.to_dict()
+	var moved := []
+	var apart := []
+	for k in b:
+		if JSON.stringify(a.get(k)) != JSON.stringify(start.get(k)):
+			moved.append(k)
+		if JSON.stringify(a.get(k)) != JSON.stringify(b[k]):
+			apart.append(k)
+	t.check(moved.has("runs") and moved.has("market_seed"), "单图回来：出征次数、市场各走一格")
+	for k in apart:
+		t.check(MAY_DIFFER.has(k), "%s 和只走一张图不一样：%s → %s" % [k, JSON.stringify(a.get(k)).left(80), JSON.stringify(b[k]).left(80)])
+	Support.cleanup(PREFIX)
+
+
+static func run_roles(t: TestCase) -> void:
+	t.begin("LINK-01 · 行商、收藏家、赌徒按图算的账在新图重开；整趟的（余数、私铺、押的）带过去")
+	var c := _content()
+	var gambler := preload("res://core/run/roles/gambler_table.gd").KEY
+	var route := preload("res://core/run/roles/merchant_route.gd")
+	var f := _linked(t, c, [], func(g: GameFlow) -> void:
+		g.run.wallet.earn(200, &"loot")
+		route.state(g.run)["earned"] = 77, &"merchant")
+	f.pick_spawn(f.run.map.entry_ids[0])
+	var st := route.state(f.run)
+	t.eq([st.get("start_funds"), st.get("earned"), st.get("passed"), (st.get("orders", []) as Array).is_empty()], [f.run.wallet.balance, 0, false, false], "行商：本钱从现在算，重新开单")
+	f = _linked(t, c, [], func(g: GameFlow) -> void: g.run.exhibit.merge({"visits": {"map": "x", "n": {"3": 2}}, "gold_rem": 40, "wealth": {"x": 1}}, true), &"collector")
+	t.eq([f.run.exhibit.has("visits"), f.run.exhibit.has("wealth"), int(f.run.exhibit.get("gold_rem", 0))], [false, false, 40], "收藏家：到过几次重算，余数带着")
+	f = _linked(t, c, [], func(g: GameFlow) -> void: g.run.map.layout_meta[gambler] = {"used": 9}, &"gambler")
+	t.check(int((f.run.map.layout_meta.get(gambler, {}) as Dictionary).get("used", 0)) == 0, "赌徒：牌桌重开")
+	Support.cleanup(PREFIX)
+
+
+static func run_old(t: TestCase) -> void:
+	t.begin("LINK-01 · 旧的局内存档没有这一项：读得进、接着玩、打赢照样能问；平常的一局存档里不多一个键")
+	var c := _content()
+	var f := _flow(t, c)
+	var d: Dictionary = JSON.parse_string(JSON.stringify(f.run.to_dict()))
+	t.check(not d.has("link"), "没接着走不写")
+	var r := RunState.from_dict(d, f.run.chapter, f.items, f.enemies, f.sets)
+	t.eq([r.link, r.enemy_hp_mult(), r.events.link_ring, LinkedTrip.level_xp(r, 100.0)], [{}, f.run.enemy_hp_mult(), 0, LinkedTrip.level_xp(f.run, 100.0)], "照旧")
 	Support.cleanup(PREFIX)
