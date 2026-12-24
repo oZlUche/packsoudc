@@ -631,7 +631,7 @@ func is_locked(uid: int) -> bool:
 		return true     # MAP06-B：根须顶不走，只能拔
 	var inst: ItemInstance = _items.get(uid, null)
 	if lock_all and inst != null:
-		return true     # 苗圃：种下的拿不出来
+		return inst.def == null or not inst.def.tags.has(&"field_gear")     # 苗圃：种下的拿不出来，摆件随时能搬
 	if inst != null and (inst.is_anchored() or inst.is_stone()):
 		return true     # 大地之神【基石】也动不了
 	if inst != null and requires_bag and acts_as_bag(inst.def) and (holds_pinned(uid) or _holds_stone(uid) or holds_staked(uid)):
@@ -1348,6 +1348,20 @@ func _reset_cells() -> void:
 	_roots.clear()
 	_items.clear()
 #endregion
+
+
+## MAP07-A：把一件普通物品平移 [param by]，朝向不变；落不下就不动。只给 [method layout_copy] 出来的副本用，不发 changed
+func shift(uid: int, by: Vector2i) -> bool:
+	var inst: ItemInstance = _items.get(uid, null)
+	if inst == null or acts_as_bag(inst.def) or not can_place_item(inst, inst.origin + by, inst.rotation):
+		return false
+	var cells := inst.cells()
+	for c in cells:
+		_occ[_idx(inst.origin + c)] = EMPTY_UID
+	inst.origin += by
+	for c in cells:
+		_occ[_idx(inst.origin + c)] = uid
+	return true
 
 
 ## 试摆只复制实例和格表，不分配新 UID，也不触发 placed 或 changed。

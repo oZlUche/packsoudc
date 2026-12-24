@@ -62,7 +62,7 @@ static func have(meta: MetaState, recipe: SmithRecipeDef) -> Dictionary:
 	for inst in meta.warehouse.items():
 		var it := inst as ItemInstance
 		var key := String(it.def.id)
-		if out.has(key) and not it.is_locked_by_player():
+		if out.has(key) and not it.is_locked_for(recipe.id):
 			out[key] = int(out[key]) + 1
 	return out
 
@@ -85,11 +85,14 @@ static func slot_picks(meta: MetaState, recipe: SmithRecipeDef) -> Array:
 	var pool: Array[ItemInstance] = []
 	for inst in meta.warehouse.items():
 		var it := inst as ItemInstance
-		if it.is_locked_by_player() or recipe.inputs.has(it.def.id) or recipe.inputs.has(String(it.def.id)):
+		if it.is_locked_for(recipe.id) or recipe.inputs.has(it.def.id) or recipe.inputs.has(String(it.def.id)):
 			continue
 		pool.append(it)
 	var order := range(pool.size())
-	order.sort_custom(func(x: int, y: int) -> bool: return pool[x].def.rarity < pool[y].def.rarity or (pool[x].def.rarity == pool[y].def.rarity and x < y))
+	order.sort_custom(func(x: int, y: int) -> bool:
+		if pool[x].is_prepped() != pool[y].is_prepped():
+			return pool[x].is_prepped()     # TECH-LAB-01：给这张留的先用
+		return pool[x].def.rarity < pool[y].def.rarity or (pool[x].def.rarity == pool[y].def.rarity and x < y))
 	var units: Array[int] = []     # 一件一个位：所属格的序号
 	for i in slots.size():
 		for _n in maxi(0, int(slots[i]["count"])):
@@ -147,7 +150,7 @@ static func line_need(recipe: SmithRecipeDef, key: String, dust: Dictionary = {}
 
 ## 这件能不能顶这一行
 static func line_fits(recipe: SmithRecipeDef, key: String, inst: ItemInstance) -> bool:
-	if recipe == null or inst == null or inst.def == null or inst.is_locked_by_player() or P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不加工
+	if recipe == null or inst == null or inst.def == null or inst.is_locked_for(recipe.id) or P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不加工
 		return false
 	if key.begins_with("slot:"):
 		var i := int(key.substr(5))
@@ -167,6 +170,8 @@ static func line_choices(meta: MetaState, recipe: SmithRecipeDef, key: String) -
 		if line_fits(recipe, key, inst as ItemInstance):
 			out.append(inst as ItemInstance)
 	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
+		if a.is_prepped() != b.is_prepped():
+			return a.is_prepped()     # TECH-LAB-01：给这张留的先用
 		var va := ItemValue.of_instance(a)
 		var vb := ItemValue.of_instance(b)
 		if va != vb:
@@ -276,10 +281,15 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 	var left := {}
 	for key in recipe.inputs:
 		left[String(key)] = int(recipe.inputs[key]) - maxi(0, int(dust.get(String(key), 0)))
-	for inst in meta.warehouse.items():
+	var swapped := false
+	var stock: Array = meta.warehouse.items().duplicate()
+	if recipe.id == meta.prep:     # TECH-LAB-01：给这张留的先用
+		stock = stock.filter(func(it: ItemInstance) -> bool: return it.is_prepped()) + stock.filter(func(it: ItemInstance) -> bool: return not it.is_prepped())
+	for inst in stock:
 		var it := inst as ItemInstance
 		var key := String(it.def.id)
-		if int(left.get(key, 0)) > 0 and not it.is_locked_by_player():
+		if int(left.get(key, 0)) > 0 and not it.is_locked_for(recipe.id):
+			swapped = swapped or it.state.has(ItemInstance.SWAPPED_KEY)
 			meta.warehouse.remove(it.uid)
 			left[key] = int(left[key]) - 1
 			q = maxi(q, it.quality())
@@ -292,7 +302,9 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 	LogisticsDeals.pay(meta, recipe, items)     # FACTION-03：开着拼单就少收，并用掉这次机会
 	meta.dust -= Alchemy.dust_cost(recipe, items, dust)
 	meta.light_codex(out.def)
-	meta.mark_forged(recipe.id)     # 354：打造过（以后能用万物之尘补料）
+	if not swapped:     # TECH-LAB-01：抵了料的不算真料首制
+		meta.mark_forged(recipe.id)     # 354：打造过（以后能用万物之尘补料）
+	PrepList.on_forged(meta, recipe)
 	meta.changed.emit()
 	return out
 
@@ -305,11 +317,13 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 	out.uid = meta.allocate_uid()
 	ItemStory.begin(out, ItemStory.FORGE)
 	var q := 0
+	var swapped := false
 	var slots := recipe.slots()
 	meta.warehouse.begin_batch()
 	for key in line_keys(recipe):
 		for u in picks.get(key, []):
 			var it := meta.warehouse.get_item(int(u))
+			swapped = swapped or it.state.has(ItemInstance.SWAPPED_KEY)
 			if key.begins_with("slot:"):
 				var i := int(key.substr(5))
 				if i < recipe.material_inputs.size():
@@ -330,8 +344,9 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 	LogisticsDeals.pay(meta, recipe, items)     # FACTION-03：开着拼单就少收，并用掉这次机会
 	meta.dust -= dust_spent
 	meta.light_codex(out.def)
-	if not standard or dust_spent <= 0:
+	if not swapped and (not standard or dust_spent <= 0):
 		meta.mark_forged(recipe.id)     # P05-3：标准制作用了尘（尘制 / 混料）不算真料首制
+	PrepList.on_forged(meta, recipe)
 	meta.changed.emit()
 	return out
 

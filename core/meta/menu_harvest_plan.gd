@@ -6,7 +6,7 @@ static func offer(f: GameFlow, index: int) -> Dictionary:
 	if f == null or f.meta == null or not f.writable() or not f.facility_open(&"canteen") or not f.facility_open(&"nursery"):
 		return {}
 	var c := f.meta.canteen
-	if c.eaten or c.pot.item_count() != 0 or index < 0 or index >= c.menus.size():
+	if c.eaten or c.food_count() != 0 or index < 0 or index >= c.menus.size():
 		return {}
 	var menu := c.menus[index]
 	var need := {}
@@ -17,7 +17,7 @@ static func offer(f: GameFlow, index: int) -> Dictionary:
 		return {}
 	for plot in f.meta.nursery.fields.size():
 		var quote := Nursery.replant_quote(f.meta, plot, f.items)
-		if quote.why != "":
+		if quote.why != "" or FieldGear.honey(f.meta.nursery, plot) > 0:     # 蜂箱里有蜜，收下的就不止配方要的
 			continue
 		var kept := {}
 		if _matches(f, quote, need, kept):

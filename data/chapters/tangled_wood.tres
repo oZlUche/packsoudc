@@ -145,6 +145,7 @@ encumbrance_rules = &"standard"
 node_rules = &"standard"
 chapter_events = {
 "event": {
+"event_guild_drying": 1,
 "event_wood_post": 1,
 "event_wood_ribbons": 1,
 "event_wood_ring": 1

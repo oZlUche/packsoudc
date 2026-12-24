@@ -7,7 +7,7 @@ const GRACE := 2
 
 static func ordinary(node: MapNode) -> bool:
 	return node.type == &"rest" and NodeEvents.effective_type(node) == &"rest" \
-		and node.content.get("event", "") in ["", "rest_default"] and not node.content.has(ShopSession.FIXED_KEY)
+		and node.content.get("event", "") in ["", "rest_default"] and not node.content.has(ShopSession.FIXED_KEY) and not node.content.has(RoadWagon.KEY)
 
 
 static func register(run: RunState) -> void:

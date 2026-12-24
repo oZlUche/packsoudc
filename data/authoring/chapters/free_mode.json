@@ -503,7 +503,9 @@
       "event_ward_recess": 1,
       "event_ruin_well": 1,
       "event_ruin_toll": 1,
-      "event_ruin_armor": 1
+      "event_ruin_armor": 1,
+      "event_guild_drying": 1,
+      "event_envoy_seal": 1
     }
   },
   "economy_rules": "standard",

@@ -110,7 +110,8 @@ chapter_events = {
 "event_clock_oiler": 1,
 "event_clock_pinned": 1,
 "event_clock_vendor": 1,
-"event_clock_windup": 1
+"event_clock_windup": 1,
+"event_envoy_seal": 1
 }
 }
 economy_rules = &"standard"

@@ -118,7 +118,8 @@
       "event_ridge_cornice": 1,
       "event_ridge_rods": 1,
       "event_ridge_hut": 1,
-      "event_ridge_kite": 1
+      "event_ridge_kite": 1,
+      "event_guild_drying": 1
     }
   },
   "economy_rules": "standard",

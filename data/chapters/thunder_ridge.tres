@@ -94,6 +94,7 @@ encumbrance_rules = &"standard"
 node_rules = &"standard"
 chapter_events = {
 "event": {
+"event_guild_drying": 1,
 "event_ridge_cornice": 1,
 "event_ridge_hut": 1,
 "event_ridge_kite": 1,

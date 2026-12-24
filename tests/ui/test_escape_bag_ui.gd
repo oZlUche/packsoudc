@@ -84,7 +84,7 @@ static func frame_battle(t: TestCase, root: Window) -> void:
 	Logic._put(run, 30, Vector2i.ZERO)
 	var foe := {}
 	for id in run.map.node_ids():
-		if run.map.get_node(id).type == &"battle" and EnemyKit.has_enemy(run.map.get_node(id).content):
+		if run.map.get_node(id).type in [&"battle", &"elite"] and EnemyKit.has_enemy(run.map.get_node(id).content):
 			foe = run.map.get_node(id).content.duplicate(true)
 	var to: int = run.travel.available_moves()[0]
 	run.map.get_node(to).type = &"battle"

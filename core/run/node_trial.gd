@@ -28,6 +28,8 @@ const DEFAULTS := {
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
 	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
+	"temper": "",        # 宝箱点是哪种箱子：bell_chest / twin_chest / scale_chest；空 = 普通箱子
+	"rarity": -1,        # 宝箱的稀有度 0～5；-1 = 按规则掷
 	"hunters": false,    # 猎手会不会来
 	"seed": 1,
 }
@@ -107,6 +109,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有信仰 %s" % s["faith"]
 	if String(s["weather"]) != "" and not Weather.ALL.has(StringName(String(s["weather"]))):
 		return "没有天候 %s" % s["weather"]
+	if String(s["temper"]) != "" and not ChestTemper.ALL.has(StringName(String(s["temper"]))):
+		return "没有 %s 这种箱子" % s["temper"]
 	for word in _words(s["items"]):
 		if item_id(f, word) == &"" and f.loadout_of(word) == null:
 			return "没有道具或行装 %s" % word
@@ -194,8 +198,10 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	if not bool(s["hunters"]):
 		f.hunter_defs = {}
 	f.next_weather = StringName(String(s["weather"]))
-	if f.begin(chapter, _kit(f, s["items"]), int(s["seed"]), [] as Array[int], who, [],
-			f.difficulty_of(StringName(String(s["difficulty"]))), &"", 0, SPAWN) == null:
+	var hard := f.difficulty_of(StringName(String(s["difficulty"])))
+	if hard != null and hard.requires_unlock != &"":
+		f.meta.grant_unlock(hard.requires_unlock)
+	if f.begin(chapter, _kit(f, s["items"]), int(s["seed"]), [] as Array[int], who, [], hard, &"", 0, SPAWN) == null:
 		return "开不了局"
 	var run := f.run
 	if String(s["faith"]) != "":
@@ -208,6 +214,12 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	node.type = KINDS[String(s["kind"])]     # 开局挂的那些隐藏内容可能改过它
 	if String(s["kind"]) == "event" and String(s["id"]) != "":
 		node.content["event"] = String(s["id"])
+	if String(s["kind"]) == "chest":
+		ChestPlacer.roll_one(node, run.events.chest_rules(), run.events.chest_skin)
+		if int(s["rarity"]) >= 0:
+			ChestTemper.put(node, "rarity", clampi(int(s["rarity"]), 0, 5))
+		if String(s["temper"]) != "":
+			ChestTemper.put(node, ChestTemper.KEY, String(s["temper"]))
 	return "" if f.step_to(TARGET) else "走不到那个点"
 
 
@@ -316,7 +328,7 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 				f.resume()
 			return {"screen": "商店", "goods": goods}
 		GameFlow.Screen.CHEST:
-			return {"screen": "宝箱", "opened": f.open_chest(f.last_payload.get("node"))}
+			return _play_chest(f, f.last_payload.get("node"))
 		GameFlow.Screen.SPOT:
 			return _play_spot(f)
 		GameFlow.Screen.RANSOM:
@@ -349,6 +361,29 @@ static func _play_spot(f: GameFlow) -> Dictionary:
 		if f.spot_act(PuzzleSpot.TAKE, i):
 			return row
 	row["stuck"] = true
+	return row
+
+
+## 宝箱：拴铃的有布就缠，夹层撬开，秤盘箱从最不值钱的往上放、够数为止；开不了就走
+static func _play_chest(f: GameFlow, node: MapNode) -> Dictionary:
+	var row := {"screen": "宝箱", "temper": String(ChestTemper.of(node)), "opened": false}
+	if ChestTemper.lower_waiting(node):
+		row["screen"] = "夹层"
+		row["opened"] = f.pry_chest(node)
+	elif ChestTemper.of(node) == ChestTemper.SCALE:
+		var uids: Array[int] = []
+		var pool := f.run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.weight > 0 and ChestTemper.refusal(f.run, i) == "")
+		pool.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return ItemValue.of(a.def) < ItemValue.of(b.def))
+		for inst: ItemInstance in pool:
+			if ChestTemper.total(f.run, uids) < ChestTemper.needs(node, f.run.events.chest_rules()):
+				uids.append(inst.uid)
+		row["paid"] = uids.map(func(uid: int) -> String: return String(f.run.board.get_item(uid).def.id))
+		row["opened"] = f.pay_scale(node, uids)
+	else:
+		row["muffled"] = f.muffle_chest(node)
+		row["opened"] = f.open_chest(node)
+	if not row["opened"]:
+		f.leave_chest()
 	return row
 
 
