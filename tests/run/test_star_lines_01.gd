@@ -59,7 +59,8 @@ static func _up(raw: int, percent: int) -> int:
 static func run_numbers(t: TestCase) -> void:
 	t.begin("数字：每条的底数，和每多一枚加多少")
 	var want := {"BB": [5, 0, "B", 7, 0], "CC": [40, 0, "C", 50, 0], "DD": [16, 7, "D", 19, 8], "BAB": [15, 0, "B", 20, 0],
-		"CDC": [55, 1, "C", 65, 1], "DCD": [35, 0, "D", 45, 0], "ADBD": [4, 1, "D", 3, 1], "ABCDA": [25, 15, "D", 30, 15], "ADCBA": [140, 0, "C", 160, 0]}
+		"CDC": [55, 1, "C", 65, 1], "DCD": [35, 0, "D", 45, 0], "ADBD": [4, 1, "D", 3, 1], "ABCDA": [25, 15, "D", 30, 15], "ADCBA": [140, 0, "C", 160, 0],
+		"CABDC": [12, 3, "C", 17, 3], "CDBAC": [25, 50, "C", 35, 50]}
 	for id: String in StarLines.IDS:
 		var w: Array = want[id]
 		var more := {w[2]: 1}
@@ -402,7 +403,7 @@ static func run_view(t: TestCase) -> void:
 		UiText.lang = lang
 		for id: String in Numbers.IDS:
 			t.check(StarLines.name_of(id) != "" and not StarLines.name_of(id).contains("star_rule"), id)
-			t.check(not StarLines.describe(id, {"A": 1, "B": 1, "C": 1, "D": 1}).contains("%d"), "%s 说明" % id)
+			t.check(not StarRoad.describe(id, {"A": 1, "B": 1, "C": 1, "D": 1}).contains("%d"), "%s 说明" % id)
 		for id: String in StarLines.IDS:
 			var e := BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 0, {"effect": StarLines.EFFECT, "line": id, "amount": 30000, "target": 1, "layers": 1})
 			var line := StarLines.told(e, "我", func(_uid: int) -> String: return "剑")

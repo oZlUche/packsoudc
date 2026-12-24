@@ -451,7 +451,7 @@ func _refresh_gods(run: RunState) -> void:
 			continue
 		var line := _star_key(run, id, StarLines.name_of(id))
 		line.name = "Star" + id
-		line.tooltip_text = StarLines.describe(id)
+		line.tooltip_text = StarRoad.tip(run, id)
 		views.add_child(line)
 		_god_keys.append(line)
 	for row in StarGods.laid_out(run):

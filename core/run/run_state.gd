@@ -1526,7 +1526,12 @@ func battle_board(low: int = NOW) -> GridInventory:
 
 ## TECH-NEW-01：开战那一刻称包，先放地上的那件不算
 func fight_load_level() -> int:
-	return int(on_fight_board(encumbrance_level))
+	return int(on_fight_board(battle_load_level))
+
+
+## STAR-LINES-02：这一场负重实际按第几档算（星轨【压舱】会低一档）
+func battle_load_level() -> int:
+	return StarRoad.fight_level(self, encumbrance_level())
 
 
 ## 照这一场的背包（不含先放地上的那件）问一句只读的话
@@ -1561,7 +1566,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	# 129：负重减益（急速给每件参战道具，耐力回复 / 上限按基线折成真值给基线；不碰伤害）
 	var scale_on := encumbrance != null and RuleBreakers.active(board, RuleBreakers.SCALE) != null
 	if encumbrance != null:
-		var enc := encumbrance.combat_mods(encumbrance_level(), baseline)
+		var enc := encumbrance.combat_mods(battle_load_level(), baseline)
 		if scale_on:     # UNIQUE-01【逆秤】
 			enc["baseline"] = RuleBreakers.keep_regen(enc["baseline"])
 		input.mods.append_array(enc["items"])
@@ -1789,7 +1794,8 @@ func haul_frame() -> Dictionary:
 func carry_capacity() -> int:
 	if character == null or character.weight_capacity <= 0:
 		return 0
-	return buff_context().carry_capacity_of(character.weight_capacity)
+	var cap := buff_context().carry_capacity_of(character.weight_capacity)
+	return cap + floori(cap * StarRoad.capacity(self) / 100.0)     # STAR-LINES-02
 
 
 ## 现在第几级（0 = 轻装）。这一章没开负重恒为 0
@@ -1827,6 +1833,8 @@ func refresh_encumbrance() -> void:
 		travel.spare_spent = _spend_spare
 		travel.load_cuts = _load_cuts     # GLOVE-01
 		travel.cut_spent = _spend_cut
+		travel.star_step = func(intent: MoveIntent, mult: int, stars: int) -> Dictionary: return StarRoad.step(self, intent, mult, stars)     # STAR-LINES-02
+		travel.star_taken = func(intent: MoveIntent, used: bool) -> void: StarRoad.stepped(self, intent, used)
 		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
@@ -1866,10 +1874,13 @@ func _step_mult(intent: MoveIntent) -> int:
 	var base := travel.action_cost_mult if travel != null else 1
 	if encumbrance == null or travel == null or not travel.walks_back(intent):
 		return base
-	var half := HaulRelief.return_half(board, haul_frame()["cuts"])
-	if half <= 0:
-		return base
-	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, road_weight() - half), carry_capacity()))
+	return encumbrance.travel_mult_of(encumbrance.level_of(step_weight(intent), carry_capacity()))
+
+
+## 这一步算超重用的重量：走回头路时折返包里的只算一半
+func step_weight(intent: MoveIntent) -> int:
+	var half := HaulRelief.return_half(board, haul_frame()["cuts"]) if travel.walks_back(intent) else 0
+	return maxi(0, road_weight() - half)
 #endregion
 
 
@@ -2107,6 +2118,7 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 	var session := events.current_search if events != null else null
 	if session == null or session.kind != SearchSession.KIND_SEARCH:
 		return
+	StarRoad.found(self, session)     # STAR-LINES-02
 	for inst in session.last_new:
 		record_source(inst, "search")
 		note_found(inst)
@@ -2581,6 +2593,7 @@ func _wire_events() -> void:
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
 	hooks.register(&"water_searches", func(node: MapNode) -> int: return Weather.water_searches(self, node))
+	hooks.register(&"search_sooner", func(node: MapNode) -> int: return StarRoad.sooner(self, node))
 	hooks.register(&"has_buff_tag", has_buff_tag)
 	hooks.register(&"move_rep", move_rep)
 	hooks.register(&"take_side", func(side: StringName, other: StringName, gain: int, lose: int) -> Dictionary: return Sides.take(events.meta, side, other, gain, lose, items))
@@ -2653,6 +2666,7 @@ func _wire_events() -> void:
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
 			RoleRun.of(self).search_opened(self, s)     # 478
+			StarRoad.open(self, s)     # STAR-LINES-02
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 			_search_extras(n, s)
 		if s == null or not s.detached:
@@ -2731,6 +2745,7 @@ func _wire_events() -> void:
 		_bag_count_at_battle = Feats.bag_count(self)
 		if HullModule.of(self) != null:
 			HullModule.of(self).note_fight()     # COMM-03
+		StarRoad.fought(self)     # STAR-LINES-02
 		RoleRun.of(self).fight_started(self, me, type)
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		P07AndreusTen.ambush_restore(self, raid)

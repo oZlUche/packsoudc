@@ -1,9 +1,9 @@
-## 战斗里的星轨（STAR-LINES-01）：石座、负重前行只加开战护甲，编译时就给了；其余九条在这里，跟着这一方打完一场。
+## 战斗里的星轨（STAR-LINES-01）：石座、负重前行只加开战护甲，编译时就给了；其余十一条在这里（专精、轮舞是 STAR-LINES-02 的；走图的四条不进战斗），跟着这一方打完一场。
 ## 开战前由 [StarLinesFill] 填好放进 [member CombatantSpec.stars]，开打时每个单位拿一份自己的（[method fresh]）。
 ##
 ## - 出手只认武器自己到点的那一下，同一下的几段只算一次，加伤也是整下都加；追加、被带动的不算，所以接力多出来的一下碰不到任何一条
 ## - 星轨自己回的生命、返的耐力也不再引出别的星轨
-## - 触发一次就报一条 [constant EFFECT]：那条线上的几件亮一下，战记写名字。细流、顺风、整队来得太勤，战记只写头一次（[constant OFTEN]）
+## - 触发一次就报一条 [constant EFFECT]：那条线上的几件亮一下，战记写名字。细流、顺风、整队、专精、轮舞来得太勤，战记只写头一次（[constant OFTEN]）
 ## - 顺风的出手加快在开战前就加到武器上（[method quicken]）
 class_name StarLines
 extends RefCounted
@@ -11,9 +11,9 @@ extends RefCounted
 const Numbers := preload("res://core/inventory/star_numbers.gd")
 const Endurance := preload("res://core/battle/star_endurance.gd")
 const EFFECT := "star_line"
-const OFTEN: Array[String] = ["BB", "DD", "ABCDA"]
+const OFTEN: Array[String] = ["BB", "DD", "ABCDA", "CABDC", "CDBAC"]
 ## 在战斗里生效的几条
-const IDS: Array[String] = ["BB", "CC", "DD", "BAB", "CDC", "DCD", "ADBD", "ABCDA", "ADCBA"]
+const IDS: Array[String] = ["BB", "CC", "DD", "BAB", "CDC", "DCD", "ADBD", "ABCDA", "ADCBA", "CABDC", "CDBAC"]
 const REFUND := &"star_refund"
 
 #region 开战前填好
@@ -44,6 +44,10 @@ var _rat := 0
 var _last := 0
 ## 接力：最近几手 [uid, 规则]
 var _hands: Array[Array] = []
+## 专精、轮舞：第几条 → 数到哪了（[method _focus]、[method _dance]）
+var _runs: Dictionary = {}
+## 这一下付的耐力里还能返多少
+var _paid := 0
 #endregion
 
 
@@ -121,6 +125,7 @@ func launching(rc: RuleContext, stamina: int) -> void:
 		left -= got
 		if got > 0 or id == "ABCDA":
 			_note(rc.battle, rc.owner, i, {"amount": got} if id == "DD" else {"amount": got, "percent": Numbers.side(id, lines[i]["extra"])})
+	_paid = left
 	if stamina > 0:
 		_count_rat(rc)
 
@@ -174,7 +179,8 @@ func confirm(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> 
 	if not _own_hit(me, packet) or packet.raw <= 0:
 		return
 	var uid := packet.source_uid
-	if packet.fire_seq < 0 or packet.fire_seq != _counted:
+	var first := packet.fire_seq < 0 or packet.fire_seq != _counted
+	if first:
 		_counted = packet.fire_seq
 		_hits += 1
 	for i in lines.size():
@@ -200,6 +206,14 @@ func confirm(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> 
 				if uid == _switched:
 					_louder(packet, Numbers.side("ABCDA", lines[i]["extra"]))
 				continue
+			"CABDC", "CDBAC":
+				if first:
+					if lines[i]["id"] == "CABDC":
+						_focus(ctx, me, i, uid)
+					else:
+						_dance(ctx, me, i, uid)
+				_louder(packet, int(_runs[i]["up"]))
+				continue
 			_:
 				continue
 		_louder(packet, _main(i))
@@ -210,6 +224,76 @@ func confirm(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> 
 		_hot.erase(uid)
 
 
+#region 专精、轮舞（STAR-LINES-02）
+## 专精：同一件接着打中，这一下按之前攒的层数加伤，打完再多一层；换了一件从头攒。
+## 存的是 {uid, layers 下一下有几层, up 这一下多打百分之几, full 这一下是满层, kept 断过一次了, heals 回过几次}
+func _focus(ctx: BattleContext, me: CombatantRuntime, i: int, uid: int) -> void:
+	var run := _run_of(i)
+	if int(run["uid"]) != uid:
+		_unfocus(i)
+	run["uid"] = uid
+	var most := Numbers.side("CABDC", lines[i]["extra"])
+	var layers := int(run["layers"])
+	run["up"] = layers * _main(i)
+	run["full"] = layers >= most
+	run["layers"] = mini(most, layers + 1)
+	if layers > 0:
+		_note(ctx, me, i, {"target": uid, "amount": int(run["up"])})
+
+
+## 断了：头一次按多出来的风留几层，不会比原来多
+func _unfocus(i: int) -> void:
+	var run := _run_of(i)
+	var layers := int(run["layers"])
+	run["layers"] = 0
+	if layers > 0 and not run.get("kept", false):
+		run["kept"] = true
+		run["layers"] = mini(layers, int(Numbers.more("CABDC", lines[i]["extra"])["keep"]))
+
+
+## 轮舞：和上一次打中的不是同一件就加伤，连着换满一轮，这一下返耐力。存的是 {uid 上一次打中的, layers 连着换了几件, up}
+func _dance(ctx: BattleContext, me: CombatantRuntime, i: int, uid: int) -> void:
+	var run := _run_of(i)
+	var other := int(run["uid"]) != 0 and int(run["uid"]) != uid
+	run["uid"] = uid
+	run["layers"] = int(run["layers"]) + 1 if other else 0
+	run["up"] = _main(i) if other else 0
+	if not other:
+		return
+	var got := 0
+	if int(run["layers"]) >= Numbers.DANCE_TURNS:
+		run["layers"] = 0
+		var extra: Dictionary = lines[i]["extra"]
+		got = me.resources.change(BattleStats.RES_STAMINA, StatMath.mul(_paid, StatMath.from_percent(Numbers.side("CDBAC", extra))), REFUND) if _paid > 0 else 0
+		_paid -= got
+		var more := Numbers.more("CDBAC", extra)
+		if int(more["armor"]) > 0:
+			DamageResolver.expand_resource(me, BattleStats.RES_ARMOR, StatMath.mul(me.resources.maximum(BattleStats.RES_HP), StatMath.from_percent(int(more["armor"]))), &"star_guard")
+		if int(more["sooner"]) > 0:
+			for rt: RuleRuntime in me.rules:
+				if rt.source_uid != uid and _waits(me, rt):
+					_cut(ctx, rt, int(more["sooner"]))
+	_note(ctx, me, i, {"target": uid, "percent": int(run["up"]), "amount": got})
+
+
+## 自己出手的这一下落空了：专精清层，轮舞从头数
+func missed(me: CombatantRuntime, packet: DamagePacket) -> void:
+	if not _own_hit(me, packet) or packet.fire_seq >= 0 and packet.fire_seq == _counted:
+		return
+	for i: int in _runs:
+		if lines[i]["id"] == "CABDC":
+			_unfocus(i)
+		else:
+			_runs[i]["layers"] = 0
+
+
+func _run_of(i: int) -> Dictionary:
+	if not _runs.has(i):
+		_runs[i] = {"uid": 0, "layers": 0, "up": 0}
+	return _runs[i]
+#endregion
+
+
 ## 打中了、扣完了。引火：这一件点着火，等别的武器来接；热流：让等得最久的另一件少等一截，没有别的武器就是自己下一轮
 func landed(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> void:
 	if not _own_hit(me, packet):
@@ -218,6 +302,13 @@ func landed(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> v
 		if _now(ctx) < int(_ready.get(i, 0)):
 			continue
 		match lines[i]["id"]:
+			"CABDC":
+				var run := _run_of(i)
+				var heal := int(Numbers.more("CABDC", lines[i]["extra"])["heal"])
+				if run.get("full", false) and heal > 0 and int(run.get("heals", 0)) < Numbers.FOCUS_HEALS:
+					run["full"] = false
+					if me.heal(ctx, StatMath.mul(me.resources.maximum(BattleStats.RES_HP), StatMath.from_percent(heal))) > 0:     # 满血不算用掉
+						run["heals"] = int(run.get("heals", 0)) + 1
 			"CDC":
 				var flame: Dictionary = _flames.get(i, {})
 				if flame.is_empty() or not flame["fed"].is_empty():
@@ -258,17 +349,25 @@ func _hasten(ctx: BattleContext, me: CombatantRuntime, i: int, from: int) -> boo
 		if rt.source_uid != best or not _waits(me, rt):
 			continue
 		var before := int(rt.state.get(CooldownCadence.READY_AT, 0))
-		var cut := StatMath.mul(maxi(0, before - ctx.now), StatMath.from_percent(_main(i)))
+		var cut := _cut(ctx, rt, _main(i))
 		if cut <= 0:
 			continue
-		ctx.schedule.advance_time(rt, cut, ctx.now)     # 自己正在出手，不在队列里：改好就绪时刻，排下一次时照它
-		rt.state[CooldownCadence.READY_AT] = before - cut
 		done = true
 		_note(ctx, me, i, {"target": best, "amount": cut, "previous_ready": before, "ready_at": before - cut})
 	var hotter := Numbers.side("DCD", lines[i]["extra"])
 	if done and hotter > 0:
 		_hot[best] = hotter
 	return done
+
+
+## 这条规则剩下的等待少百分之几。返回少了多久
+static func _cut(ctx: BattleContext, rt: RuleRuntime, percent: int) -> int:
+	var before := int(rt.state.get(CooldownCadence.READY_AT, 0))
+	var cut := StatMath.mul(maxi(0, before - ctx.now), StatMath.from_percent(percent))
+	if cut > 0:
+		ctx.schedule.advance_time(rt, cut, ctx.now)     # 自己正在出手，不在队列里：改好就绪时刻，排下一次时照它
+		rt.state[CooldownCadence.READY_AT] = before - cut
+	return cut
 
 
 static func _waits(me: CombatantRuntime, rt: RuleRuntime) -> bool:
@@ -348,6 +447,13 @@ static func describe(id: String, extra: Dictionary = {}) -> String:
 			return UiText.t("star.do_CDC") % [more, n, TextTemplate.num(Numbers.FLAME_WAIT)]
 		"ADBD":
 			return UiText.t("star.do_ADBD") % [n, more]
+		"CABDC", "CDBAC":
+			var plus := Numbers.more(id, extra)
+			var out := UiText.t("star.do_" + id) % [n, more]
+			for key: String in ["heal", "keep", "armor", "sooner"]:
+				if int(plus.get(key, 0)) > 0:
+					out += UiText.t("star.more_%s_%s" % [id, key]) % ([plus[key], Numbers.FOCUS_HEALS] if key == "heal" else [plus[key]])
+			return out
 	return UiText.t("star.do_" + id) % n
 
 
@@ -357,7 +463,7 @@ static func told(e: BattleEvent, who: String, item: Callable) -> String:
 	var amount := e.get_int(&"amount")
 	var did := ""
 	match id:
-		"ABCDA":
+		"ABCDA", "CDBAC":
 			did = UiText.t("star.log_ABCDA") % e.get_int(&"percent") + (UiText.t("star.log_back") % TextTemplate.num(snappedf(StatMath.to_float(amount), 0.1)) if amount > 0 else "")
 		"BB", "BAB", "DD":
 			did = UiText.t("star.log_" + id) % TextTemplate.num(snappedf(StatMath.to_float(amount), 0.1))
