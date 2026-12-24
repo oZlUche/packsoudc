@@ -33,7 +33,7 @@ static func _start(c: TestSupport.Content) -> GameFlow:
 		var rs := f.begin(c.chapter, null, seed_)
 		if rs != null and f.pick_spawn(rs.map.entry_ids[0]):
 			S.settle(f)
-			if f.screen == GameFlow.Screen.MAP and not FieldRest.busy(rs):
+			if f.screen == GameFlow.Screen.MAP and not MapBusy.busy(rs):
 				rs.hunters = null
 				_clear(rs)
 				return f

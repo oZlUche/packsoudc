@@ -30,7 +30,7 @@ const TRIP: Array[String] = ["version", "run_id", "departed", "character", "reso
 	"brute_delay_run", "nature_graft_run", "skill_yield_run", "battle_receipt", "build_sample", "ballast_spent", "guests", "rep_moves", "ways_out",
 	"p06_parcel", "loot_commits", "found_ids", "found_marks", "item_story", "faithless_run", "star_core", "p06_bags", "odd_shops", "fair", "later", "unopened", "affix_clues", "cursed"]
 ## 这张图的：用新图开局时的
-const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "intel_seen", "intel_at", "hunters", "erosion", "phase", "end_reason",
+const MAP: Array[String] = ["seed", "chapter", "map_scale", "intel_seen", "intel_at", "hunters", "erosion", "phase", "end_reason",
 	"map", "travel", "storage", "rng", "events", "pending_loot", "boss_cleared", "boss_stay", "searched_nodes", "module_switches", "module_manifest",
 	"paused_modules", "module_skipped", "held_hunter", "mod06", "ground_kept", "weather", "library", "library_destination", "loft", "ice_road",
 	"bunkhouse", "cart", "root_house", "rolling_hold", "side_pick", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
