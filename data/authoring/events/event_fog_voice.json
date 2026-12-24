@@ -12,7 +12,7 @@
     {
       "label": "「照着走。」（往后 {sky_steps} 步不花倒计时）",
       "labels": {
-        "en": "\"Follow the count.\" (Your next {sky_steps} steps don't use up the Countdown)"
+        "en": "\"Follow the count.\" (Next {sky_steps} steps cost no Countdown)"
       },
       "outcomes": [
         {
@@ -24,7 +24,7 @@
     {
       "label": "「你在哪？」（下一场战斗，对手头三秒命中不了你）",
       "labels": {
-        "en": "\"Where are you?\" (In the next battle, enemy attacks miss you for the first three seconds)"
+        "en": "\"Where are you?\" (Next battle: attacks miss you for three seconds)"
       },
       "outcomes": [
         {

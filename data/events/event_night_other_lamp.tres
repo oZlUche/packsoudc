@@ -31,7 +31,7 @@ texts = {
 script = ExtResource("1_uv0dp")
 label = "「把灯举高。」（接下来 {sky_lamp_steps} 步，提灯多看见 {sky_lamp} 步）"
 labels = {
-"en": "\"Raise the lamp.\" (Your lantern reaches {sky_lamp} steps farther for the next {sky_lamp_steps} steps)"
+"en": "\"Raise the lamp.\" (Lantern reach +{sky_lamp} for {sky_lamp_steps} steps)"
 }
 outcomes = Array[ExtResource("2_d0yes")]([SubResource("Resource_g7v3w"), SubResource("Resource_nplif"), SubResource("Resource_usi3t")])
 
@@ -68,7 +68,7 @@ script = ExtResource("10_1qxq6")
 script = ExtResource("1_uv0dp")
 label = "「走过去。」（倒计时 −{pass_time_actions}，三件稀有里挑一件）"
 labels = {
-"en": "\"Walk over.\" (Countdown −{pass_time_actions}; pick one of three Rare items)"
+"en": "\"Walk over.\" (Countdown −{pass_time_actions}; pick one of three Rares)"
 }
 requires = Array[ExtResource("6_f8qpj")]([SubResource("Resource_l4qiy")])
 outcomes = Array[ExtResource("2_d0yes")]([SubResource("Resource_sg6a7"), SubResource("Resource_lyvpg")])

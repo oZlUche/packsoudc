@@ -12,7 +12,7 @@
     {
       "label": "「把钱从门缝塞进去。」（三件史诗，可以买一件，便宜一成）",
       "labels": {
-        "en": "\"Slide the money under the door.\" (Three Epic items; you may buy one at {sky_list}% off)"
+        "en": "\"Slide the money in.\" (Buy one of three Epics, {sky_list}% off)"
       },
       "outcomes": [
         {
@@ -22,9 +22,9 @@
       ]
     },
     {
-      "label": "「敲门。」（下一次白天来这张图，头一家店便宜 {sky_shop}%）",
+      "label": "「敲门。」（下次白天来，头一家店便宜 {sky_shop}%）",
       "labels": {
-        "en": "\"Knock.\" (Next time you come here by day, the first shop is {sky_shop}% cheaper)"
+        "en": "\"Knock.\" (Next daytime visit: first shop {sky_shop}% off)"
       },
       "outcomes": [
         {

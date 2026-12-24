@@ -25,7 +25,7 @@ texts = {
 script = ExtResource("1_h3x6h")
 label = "「我没说话。」（这一局首领以前所有点的类型都看得见）"
 labels = {
-"en": "\"I didn't say anything.\" (You can see every location type before the boss this run)"
+"en": "\"I didn't say anything.\" (See every location before the boss)"
 }
 outcomes = Array[ExtResource("2_1knh1")]([SubResource("Resource_k4h70"), SubResource("Resource_y21rl")])
 
