@@ -226,6 +226,10 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
 	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
 	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror", "blank_tag"],
+	# COMM-03 船骸委托点名要船钉（交货）；MAP07-B/E：缆鼠掉油缆、压舱工掉船钉（设计点名）
+	"res://data/authoring/commissions/legion_make_port.json": ["ship_nail"],
+	"res://data/authoring/enemies/ballast_hand.json": ["ship_nail"],
+	"res://data/authoring/enemies/rope_rat.json": ["tarred_rope"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
 	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring", "late_clasp"],
