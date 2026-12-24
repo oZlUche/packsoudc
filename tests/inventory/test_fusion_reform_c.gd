@@ -258,6 +258,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
 	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
 	# MAP07-E：船钉是船骸的特产，油缆在低舷翻出来
+	"res://data/authoring/events/event_hulk_tables.json": ["ship_nail"],
 	"res://data/authoring/chapters/stranded_hulk.json": ["tarred_rope", "ship_nail"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap", "wild_honey"],
