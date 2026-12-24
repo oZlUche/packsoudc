@@ -46,11 +46,11 @@
 | pack | 2 | 0 | 2 |  | {"percent": 30} |
 | pack | 3 | 0 | 3 |  | {"percent": 50} |
 | safe_box | 1 | 300 |  |  |  |
-| safe_box | 2 | 600 |  | nail_keg: 1；steel_ingot: 1；silk_bolt: 1 |  |
+| safe_box | 2 | 600 |  | nail_keg: 1；steel_ingot: 1；tanned_leather: 2 |  |
 | warehouse | 1 | 100 |  |  |  |
 | warehouse | 2 | 200 |  |  |  |
 | warehouse | 3 | 400 |  |  |  |
-| warehouse | 4 | 600 |  | steel_ingot: 2 |  |
+| warehouse | 4 | 600 |  | steel_ingot: 1 |  |
 | warehouse | 5 | 900 |  | hardwood_plank: 2；steel_ingot: 3；nail_keg: 1 |  |
 | warehouse | 6 | 1300 |  | hardwood_plank: 3；rivet_box: 2；steel_ingot: 4；mithril_ingot: 2 |  |
 | endurance | 1 | 200 |  |  | {"percent": 0, "amount": 1} |
@@ -82,7 +82,7 @@
 | level_remove | 1 | 0 | 2 |  | {"times": 1} |
 | level_remove | 2 | 0 | 3 |  | {"times": 2} |
 | bag_fold | 1 | 0 | 1 |  |  |
-| bag_fold | 2 | 0 | 2 |  |  |
+| bag_fold | 2 | 0 | 1 |  |  |
 | bag_fold | 3 | 0 | 2 |  |  |
 | bag_ballast | 1 | 0 | 1 |  |  |
 | bag_ballast | 2 | 0 | 2 |  |  |

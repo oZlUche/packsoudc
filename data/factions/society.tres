@@ -126,6 +126,7 @@ facilities = {
 }
 permit = &"society_permit"
 regular = Array[Dictionary]([{
+"bands": [[1, 1], [2, 4], [5, 7]],
 "cap": 2,
 "goal": "hand_in",
 "name": "收晶石",
@@ -139,7 +140,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in crystals: {n}"
 },
-"u": 20
+"u": 12
 }, {
 "goal": "visit_nodes",
 "name": "勘察",

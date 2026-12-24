@@ -98,14 +98,13 @@ func _forge(one: ItemInstance, out: Dictionary) -> void:
 
 
 func _techs(def: ItemDef, out: Dictionary) -> void:
-	var id := String(def.id)
 	for d: TechDef in techs:
 		if _is_open("tech") and TechService.prereqs_met(meta, d) and TechService.can_submit(meta, d, def):
 			_add(out, TECH, d.id, meta.tracked_tech == d.id)
 			continue
 		for i in range(TechService.level(meta, d.id), d.tiers.size()):
 			var need: Dictionary = d.tiers[i].items
-			if need.has(id) or need.has(def.id):
+			if need.keys().any(func(key: Variant) -> bool: return TechService.accepts(String(key), def)):
 				out["more"] = out["more"] or i > TechService.level(meta, d.id) or not (_is_open("tech") and TechService.prereqs_met(meta, d))     # 这一级交够了的不算
 
 
@@ -223,7 +222,7 @@ static func wanted(p_meta: MetaState, p_techs: Array) -> Array[Dictionary]:
 		var need := TechService.needed(p_meta, d)
 		for id: String in need:
 			if int(need[id]) > 0:
-				out.append({"kind": TECH, "id": d.id, "fits": func(i: ItemDef) -> bool: return String(i.id) == id, "left": int(short.get(id, 0))})
+				out.append({"kind": TECH, "id": d.id, "fits": func(i: ItemDef) -> bool: return TechService.accepts(id, i), "left": int(short.get(id, 0))})
 	for id in p_meta.commissions.taken():
 		var c := Commissions.def(id)
 		var at := Commissions.current_stage(p_meta.commissions, id)

@@ -48,6 +48,11 @@ func _draw() -> void:
 			_path([5, 19, 5, 33], ink)
 			_path([31, 19, 31, 33], ink)
 			_path([5, 26, 31, 26], ink)
+		"any":     # 两支来回的箭头：换一种也行（TECH-PAY-01）
+			_path([5, 12, 30, 12], ink)
+			_path([23, 5, 30, 12, 23, 19], ink)
+			_path([31, 25, 6, 25], ink)
+			_path([13, 18, 6, 25, 13, 32], ink)
 		"vault":     # 带锁的箱子
 			_fill([4, 15, 7, 7, 29, 7, 32, 15], ink)
 			draw_rect(Rect2(4, 18, 28, 14), ink, false, LINE)

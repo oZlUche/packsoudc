@@ -24,6 +24,8 @@ def read(kind):
 
 ITEMS, TECHS, RECIPES = read("items"), read("techs"), read("smith_recipes")
 PRICES = json.load(open(sys.argv[3]))
+ANY_PART = {"molten_scale", "permafrost_marrow", "thunder_plume", "bonesplit_claw", "bone_dice"}
+PARTS = {i for i, d in ITEMS.items() if d.get("rarity") == 3 and {"material", "beast_part"} <= set(d.get("tags", [])) and "no_random_source" not in d["tags"]}
 SMELT = {r["output"]: r for r in RECIPES.values() if r.get("group") == "smelt"}
 
 
@@ -62,10 +64,21 @@ class Camp:
                 ways.append(r.get("funds", 0) + sum(c * n for c, n in parts))
         return min(ways) if ways else None
 
+    def swapped(self, items):
+        """TECH-PAY-01：要的是五种史诗兽材之一，手里不够时拿别的史诗兽材抵（便宜的先）"""
+        out = dict(items)
+        for i in [i for i in items if i in ANY_PART]:
+            for x in sorted((x for x, n in self.box.items() if n > 0 and x != i and x in PARTS), key=lambda x: (PRICES[x]["buy"], x)):
+                use = min(self.box[x] - out.get(x, 0), out[i] - self.box.get(i, 0))
+                if use > 0:
+                    out[i] -= use
+                    out[x] = out.get(x, 0) + use
+        return out
+
     def bill(self, items):
         """(缺的料补齐要多少钱, 补不到的)"""
         price, lack = 0, []
-        for i, n in items.items():
+        for i, n in self.swapped(items).items():
             short = n - self.box.get(i, 0)
             if short > 0:
                 c = self.cost(i) if i in PRICES else None
@@ -77,7 +90,7 @@ class Camp:
 
     def pay(self, funds, items):
         self.funds -= funds + self.bill(items)[0]
-        for i, n in items.items():
+        for i, n in self.swapped(items).items():
             self.box[i] = max(0, self.box.get(i, 0) - n)
 
     def shop(self):
@@ -116,6 +129,7 @@ class Camp:
     def sell_spare(self):
         """什么都买不起：把眼前几级科技用不到的材料也卖了"""
         keep = {i for _, _, need in self.next_tiers("funds") for i in need}
+        keep |= PARTS if keep & ANY_PART else set()
         spare = [i for i, n in self.box.items() if n > 0 and i not in keep]
         for i in spare:
             self.funds += PRICES[i]["sell"] * self.box.pop(i)

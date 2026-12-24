@@ -198,7 +198,21 @@
         "material": "gem"
       },
       "cap": 2,
-      "u": 20,
+      "u": 12,
+      "bands": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          7
+        ]
+      ],
       "name": "收晶石",
       "names": {
         "en": "Crystals Wanted"

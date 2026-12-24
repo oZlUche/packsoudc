@@ -44,7 +44,7 @@ static func _by_hand(f: GameFlow, def: ItemDef, got: Dictionary) -> Dictionary:
 		if Smithy.knows(m, r) and r.level <= Smithy.level(m) and Smithy.line_keys(r).any(func(k: String) -> bool: return Smithy.line_choices(m, r, k).has(one)):
 			note.call(ItemUses.CHARM if r.group == SmithRecipeDef.CHARM else ItemUses.SMITHY, r.id)
 	for d in f.tech_defs:
-		if TechService.prereqs_met(m, d) and int(TechService.needed(m, d).get(String(def.id), 0)) > 0:
+		if TechService.prereqs_met(m, d) and TechService.can_submit(m, d, def):
 			note.call(ItemUses.TECH, d.id)
 	for id in m.commissions.taken():
 		var c := Commissions.def(id)

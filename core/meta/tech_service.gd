@@ -6,6 +6,10 @@
 class_name TechService
 extends RefCounted
 
+## TECH-PAY-01：科技要这几种史诗兽材里的哪一种，交哪一种随机掉的史诗兽材都行（[method accepts]）
+const ANY_PART: Array[StringName] = [&"molten_scale", &"permafrost_marrow", &"thunder_plume", &"bonesplit_claw", &"bone_dice"]
+const EPIC := 3
+
 
 ## 当前级（没升过 = 0）
 static func level(meta: MetaState, id: StringName) -> int:
@@ -37,11 +41,45 @@ static func needed(meta: MetaState, def: TechDef) -> Dictionary:
 	return out
 
 
+## 要的是 [param key]，交 [param item_def] 算不算
+static func accepts(key: String, item_def: ItemDef) -> bool:
+	return item_def != null and (String(item_def.id) == key or is_any_part(key) and item_def.rarity == EPIC
+		and item_def.has_tag(&"material") and item_def.has_tag(&"beast_part") and not item_def.is_no_random_source())
+
+
+## 这种材料能不能拿别的史诗兽材抵
+static func is_any_part(key: String) -> bool:
+	return ANY_PART.has(StringName(key))
+
+
+## 交这一件会算进哪一种还差的材料：先认同一种，再认能抵的；都不差 = 空
+static func pays_for(meta: MetaState, def: TechDef, item_def: ItemDef) -> String:
+	if item_def == null:
+		return ""
+	var left := needed(meta, def)
+	if int(left.get(String(item_def.id), 0)) > 0:
+		return String(item_def.id)
+	for key: String in left:
+		if int(left[key]) > 0 and accepts(key, item_def):
+			return key
+	return ""
+
+
+## 仓库里能拿来交 [param key] 的，按先后：先原来那一种，再从便宜的到贵的。
+## 封存的、给配方留着的、玩家锁住的不算。[param first] = 玩家点的那一种，排最前
+static func payable(meta: MetaState, key: String, first: StringName = &"") -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for inst: ItemInstance in meta.warehouse.items():
+		if accepts(key, inst.def) and not inst.is_locked_by_player() and not inst.def.is_sealed():
+			out.append(inst)
+	var rank := func(i: ItemInstance) -> Array: return [0 if i.def.id == first else 1, 0 if String(i.def.id) == key else 1, ItemValue.of(i.def), String(i.def.id), i.uid]
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return rank.call(a) < rank.call(b))
+	return out
+
+
 ## 这件是不是下一级还差的材料
 static func can_submit(meta: MetaState, def: TechDef, item_def: ItemDef) -> bool:
-	if item_def == null:
-		return false
-	return int(needed(meta, def).get(String(item_def.id), 0)) > 0
+	return pays_for(meta, def, item_def) != ""
 
 
 ## 交一件：从仓库移除、计数 +1。不需要这件 / 仓库里没有返回 false
@@ -57,11 +95,12 @@ static func submit(meta: MetaState, def: TechDef, uid: int) -> bool:
 
 ## 记一件（东西已经离开仓库：拖进上交区的那一件）。不需要这件返回 false、什么也不记
 static func deposit(meta: MetaState, def: TechDef, item_def: ItemDef) -> bool:
-	if meta == null or not can_submit(meta, def, item_def):
+	var pays := pays_for(meta, def, item_def) if meta != null else ""
+	if pays == "":
 		return false
 	var key := String(def.id)
 	var got: Dictionary = meta.tech_deposits.get(key, {})
-	got[String(item_def.id)] = int(got.get(String(item_def.id), 0)) + 1
+	got[pays] = int(got.get(pays, 0)) + 1     # 抵的也记在原来那一种上
 	meta.tech_deposits[key] = got
 	meta.changed.emit()
 	return true
