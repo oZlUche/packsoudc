@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_i52sd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_6dwsf"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_gcov6"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_jhgs0"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_mpuew"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_vykpu"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_uw0g5"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_vln62"]
+
+[sub_resource type="Resource" id="Resource_3yofu"]
+script = ExtResource("7_uw0g5")
+
+[resource]
+script = ExtResource("6_vykpu")
+id = &"ship_nail"
+display_name = "船钉"
+display_names = {
+"en": "Ship Nail"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_3yofu")
+weight = 1
+tags = Array[StringName]([&"component", &"crafted", &"no_random_source"])
+material = "metal"

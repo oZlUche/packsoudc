@@ -23,6 +23,9 @@ var rules: Array[AbilityRule] = []
 ## 而且这样战斗层完全不需要认识 [GridInventory]。
 var linked_uids: Array[int] = []
 
+## FLASK-01：屏幕上方挨着的参战道具 uid（只有听上方出手的瓶罐才记，[method FlaskToss.compile_into]）
+var above: Array[int] = []
+
 ## 108（作者定）：**附加规则**的来源 —— 别人挂到我身上的规则（邻居的增益规则、信仰附魔），与 [member rules] 的下标对齐；
 ## 自己写的规则没有条目。`{"rule_index": int, "origin": StringName}`，origin = 道具 def id（邻居给的）
 ## 或 `faith:<id>`（信仰给的）、`forge`（附魔）、`applies`（175 补充五：道具自己的「造成伤害后施加」简写）。规则本身仍平铺在 [member rules] 里，战斗层不用认识它；只给悬浮窗写「← 毒箭」用

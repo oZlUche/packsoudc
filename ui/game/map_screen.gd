@@ -300,11 +300,7 @@ func use_joint() -> void:
 		_joint_panel.done.connect(_joint_done)
 		_joint_panel.looked.connect(_view.focus)
 		add_child(_joint_panel)
-		_joint_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		_joint_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_joint_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_joint_panel.offset_right = -12
-		_joint_panel.offset_bottom = -176
+		_joint_panel.pin(12, 176)
 		_sync_station()
 
 
@@ -575,6 +571,7 @@ func _sync_station() -> void:
 				tags[int(_run.root_house.node)] = house_tag
 		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
 			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
+		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -3034,6 +3031,8 @@ func node_tip_text(id: int) -> String:
 		library = WaysOutText.wagon_tip(_run)     # EXTRACT-01
 	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
+	if library == "":
+		library = SpotScreen.label(_run, id, true)     # SEARCH-01
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报
@@ -3176,7 +3175,8 @@ func _refresh_kit_marks() -> void:
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
 		SpecialtyRoute.marks(SpecialtyModule.of(_run)),     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
 		WaymarkModule.of(_run).tags() if WaymarkModule.of(_run) != null else {},     # TECH-LAB-01
-		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {}]     # ENVOY-01：问到的那家店卖哪一类
+		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {},     # ENVOY-01：问到的那家店卖哪一类
+		EventChain.marks(_run)]     # CHAIN-01：连环事件的后一段
 	for add: Dictionary in more:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])

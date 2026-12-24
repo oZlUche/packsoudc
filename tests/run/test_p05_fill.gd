@@ -4,6 +4,7 @@
 ## 种类隔离用「交错做」对「单独做」的实际结果比，不拿 [AffixFill] 的函数生成预期
 extends RefCounted
 
+const SIMPLE := ["flat", "pct"]     # 其余十条都占复杂位（AFFIX-01）
 const S := preload("res://tests/run/flow_support.gd")
 const R := preload("res://tests/run/test_p05_refresh.gd")
 const SLOT := "p05_fill"
@@ -42,14 +43,14 @@ static func _snap(f: GameFlow, uid: int) -> String:
 ## 手算追加候选：池子 → 去掉现有每一条 → edge/room 不同现 → 复杂条最多 cap 条
 static func _hand_cands(pool: Array, have: Array, cap: int) -> Array:
 	var out: Array = []
-	var complex := have.filter(func(x: Variant) -> bool: return String(x) == "edge" or String(x) == "room").size()
+	var complex := have.filter(func(x: Variant) -> bool: return not SIMPLE.has(String(x))).size()
 	for raw in pool:
 		var id := String(raw)
 		if have.has(id):
 			continue
 		if (id == "edge" and have.has("room")) or (id == "room" and have.has("edge")):
 			continue
-		if (id == "edge" or id == "room") and complex + 1 > cap:
+		if not SIMPLE.has(id) and complex + 1 > cap:
 			continue
 		out.append(id)
 	return out

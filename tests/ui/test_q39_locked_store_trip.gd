@@ -66,7 +66,11 @@ static func _trip(t: TestCase,game,mode: int,value: int) -> void:
 		print("move ",dest," cost=",arrival-start," now=",arrival," settled=",r.travel.clock.total)
 		if mode==0 and dest==s.sites[0] or mode==1 and dest==s.sites[2] and received<0:
 			print("checkpoint ",dest," ",s.stage," key=",s.key_id," at=",s.key_at)
-			t.eq(game.base()._view.store_labels,LockedStoreView.labels(r),"实走刷新标记")
+			var shown: Dictionary = game.base()._view.store_labels.duplicate()
+			for id: int in shown.keys():
+				if PuzzleSpot.on(r.map.get_node(id)):
+					shown.erase(id)     # SEARCH-01：枯井这些点自己的字，不归仓库管
+			t.eq(shown,LockedStoreView.labels(r),"实走刷新标记")
 			t.check(f.save_and_quit() and f.continue_run(),"中途重读")
 			r = f.run
 			s = r.locked_store

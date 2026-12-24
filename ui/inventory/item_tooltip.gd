@@ -373,7 +373,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append(EffectRows.pair(UiText.t("tip.power"), "×%s" % str(profile.power_mult)))     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
 		# 279 补充二：有品质的件，句子读编译副本里改过数的那几条（编译时第 6 步按定义的先后放在最前面）
 		var own_rules: Array = profile.rules
-		if compiled != null and inst.quality_power() > 0 and compiled.rules.size() >= profile.rules.size():
+		if compiled != null and (inst.quality_power() > 0 or AffixKinds.moves_cost(inst)) and compiled.rules.size() >= profile.rules.size():
 			own_rules = compiled.rules.slice(0, profile.rules.size())
 		for r in own_rules:
 			var rule := r as AbilityRule
@@ -477,6 +477,13 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
 		var hot := Fuel.hot(board, inst)
 		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
+	if def.slide_hold != &"" and not wild:     # MAP07-E 油缆、货网、系缆棒
+		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.slide_" + String(def.slide_hold)))
+	if def.slide_damage > 0.0 and not wild:
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.slide_damage") % [roundi(def.slide_damage), roundi(def.slide_damage_max)]))
+	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
+	if toss != "":
+		lines.append(toss)
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if LivingBand.held(inst):     # MAP06-E 活根环

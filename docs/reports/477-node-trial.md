@@ -20,6 +20,7 @@
 godot --headless --path . --script res://tools/trial.gd -- --kind=event --id=event_clock_vendor --coins=50 --pick=0
 godot --headless --path . --script res://tools/trial.gd -- --kind=battle --id=raider --items=shortsword,knife --runs=20
 godot --headless --path . --script res://tools/trial.gd -- --kind=search --finds=shortsword,knife/salve --reload
+godot --headless --path . --script res://tools/trial.gd -- --kind=search --spot=den
 godot --headless --path . --script res://tools/trial.gd -- --list=events
 ```
 

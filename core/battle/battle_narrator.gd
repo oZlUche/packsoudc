@@ -216,6 +216,8 @@ class _Narration:
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif effect == RaiseOwnBlock.EFFECT:
 					_alone(i, e, UiText.t("log.raise_block") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1), str(StatMath.to_int(e.get_int(&"amount")))])
+				elif effect == WearOwnBlock.EFFECT:
+					_alone(i, e, UiText.t("log.wear_block") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1), str(StatMath.to_int(e.get_int(&"amount")))])
 				elif effect == MotherRevive.EFFECT:
 					_alone(i, e, _who(e.side) + " " + MotherRevive.message(e))
 				elif effect == ColossusWeigh.EFFECT:
@@ -237,6 +239,8 @@ class _Narration:
 				elif effect == WeaponHabits.EFFECT:     # WEAPON-01：点名的是对手还是自己的武器，看是推迟还是推动
 					var habit_target := 1 - e.side if String(e.payload.get("phase", "")) == WeaponHabits.DELAY else e.side
 					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
+				elif effect == FlaskToss.EFFECT:     # FLASK-01
+					_alone(i, e, _who(e.side) + " " + FlaskToss.message(e, _item(e.side, e.get_int(&"uid"), -1), _who(1 - e.side), Glossary.status_name(e.get_name(&"buff"))))
 				elif effect == Garden.EFFECT:     # GARDENER-03
 					_alone(i, e, _who(e.side) + " " + Garden.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == MagusMirror.EFFECT:
