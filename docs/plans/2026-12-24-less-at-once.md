@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [SETTLE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#settle-01) | 结算页收拢 | fix-02 | `collab/settle-01-r1` | 已指定，待开工 |
-> | [NOTICE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#notice-01) | 提示别抢话 | fix-02 | `collab/notice-01-r1` | 开发中 |
+> | [NOTICE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#notice-01) | 提示别抢话 | fix-02 | `collab/notice-01-r1` | 已交付，等整合 |
 > | [KEYS-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#keys-01) | 手柄和键盘从头走到尾 | fix-02 | `collab/keys-01-r1` | 已指定，待开工 |
 > | [SEEN-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#seen-01) | 见过的事快一点过 | fix-04 | `collab/seen-01-r1` | 已指定，待开工 |
 >
