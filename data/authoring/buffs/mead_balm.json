@@ -1,0 +1,9 @@
+{
+  "id": "mead_balm",
+  "display_name": "蜂蜜滋养",
+  "display_names": {
+    "en": "Honey Balm"
+  },
+  "stackable": false,
+  "heal_boost": 40
+}

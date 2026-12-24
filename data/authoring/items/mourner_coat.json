@@ -1,0 +1,27 @@
+{
+  "id": "mourner_coat",
+  "display_name": "送葬人的外套",
+  "display_names": {
+    "en": "Mourner's Coat"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 4,
+  "tags": [
+    "armor"
+  ],
+  "material": "cloth",
+  "combat": {
+    "base_stats": {
+      "max_armor": 165
+    }
+  }
+}

@@ -114,7 +114,7 @@ static func shield(v: Array, act: String) -> CombatProfile:
 	blocked.times = 0 if act == GLAND else 2 if act == GEAR else 1
 	var rules: Array = [_rule(OnBattleStart.new(), [], opening), _rule(blocked, [], guard)]
 	if act == CLOTH:
-		var dodge := ModifyDamage.new()
+		var dodge := Slip.new()
 		dodge.cancel = true
 		rules.append(_rule(_facing([] as Array[StringName], DamageTrigger.RouteFilter.ATTACK), [Dodge.new()], dodge))
 	elif act == GEM:
@@ -515,6 +515,14 @@ class Dodge extends Condition:
 
 	func describe() -> String:
 		return UiText.t("cost.chance") % CLOTH_DODGE
+
+
+## 布料盾面躲开的那一下
+class Slip extends ModifyDamage:
+	func apply(ctx: RuleContext) -> void:
+		super(ctx)
+		if ctx.damage() != null:
+			ctx.damage().dodged = true     # SET-01
 
 
 ## 护甲真的被打掉了一些
