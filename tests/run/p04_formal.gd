@@ -130,6 +130,7 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 				d = x
 		if d != null and d.requires_unlock != &"":
 			flow.meta.grant_unlock(d.requires_unlock)
+		flow.meta.grant_unlock(Pact.UNLOCK)     # 466：进阶改成铜板选择，开铜板
 	flow.new_run()
 	var setup = g.base()
 	for i in setup._chapters.size():
@@ -137,12 +138,11 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 			setup.choose_chapter(i)
 	setup.choose_scale(&"")
 	if difficulty != &"":
-		var avail := flow.available_difficulties()
 		var picked := false
-		for i in avail.size():
-			if avail[i].id == difficulty:
-				setup.choose_difficulty(i)
-				picked = true
+		for x in flow.difficulties:     # 466：旧进阶 N 摆成铜板上对应的选择（[method Pact.legacy]）
+			if x.id == difficulty and x.level > 0:
+				setup.choose_difficulty(x.level)
+				picked = setup.difficulty().points > 0
 		if not picked:     # Codex 196e8d143：选不中不许退回默认档
 			push_warning("p04_formal: 出发页没有难度 %s" % difficulty)
 			return null
@@ -166,7 +166,7 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 	ch.build_sample = keep_flag
 	if not went or flow.run == null:
 		return null
-	if difficulty != &"" and flow.run.difficulty_id != difficulty:
+	if difficulty != &"" and flow.run.difficulty_id != Pact.ID:     # 466：进阶出发的一局挂契约难度
 		push_warning("p04_formal: 选的是 %s，这一局是 %s" % [difficulty, flow.run.difficulty_id])
 		return null
 	var map = g.base()

@@ -63,6 +63,8 @@ func unlock_names(unlock_id: StringName) -> Array[String]:
 	for c in chapters:
 		if c != null and c.requires_unlock == unlock_id:
 			out.append(UiText.t("ach.unlock_map") % Names.of(c))
+	if unlock_id == Pact.UNLOCK:
+		out.append(UiText.t("ach.unlock_pact"))     # 466
 	for d in difficulties:
 		if d != null and d.requires_unlock == unlock_id:
 			out.append(UiText.t("ach.unlock_difficulty") % Names.of(d))

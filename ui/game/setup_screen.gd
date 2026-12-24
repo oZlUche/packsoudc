@@ -36,7 +36,6 @@ const FALLBACK_BAG := &"sack"
 
 var chapter_index: int = 0
 var character_index: int = 0
-var difficulty_index: int = 0
 ## 096：挑的预设套在 [method GameFlow.presets] 里的下标；-1 = 不带
 var preset_index: int = -1
 ## 096：棋盘上预设套的实例 uid → true（不算带入、不能拖去仓库）
@@ -104,11 +103,11 @@ var _character_btns: Array[Button] = []
 ## 180：第三页 —— 左列的地图 / 规模、中间的预览、右边的难度块
 var _map_list: VBoxContainer = null
 var _preview: MapPreview = null
-## 上一次加减的方向（翻页往哪翻）
-var _step_dir: int = 0
-## 180 补四 / 补五：难度块（〇级收成「开启挑战」按钮、≥ Ⅰ 展开，卷轴走位的动画在 [DifficultyBlock] 里）：
-## 翻页计数器牌面（180 补二 / 补三，[FlipCounter]）、加减两颗键、挑战说明的卷轴羊皮纸（180 补三，[ChallengeScroll]）都是它里面的件
-var _diff_block: DifficultyBlock = null
+## 466 契约难度（作者 12-23 定铆钉铜板）：收着是「开启挑战」铜牌，点开是九条选项各自加减的铜板（[PactPlate]）
+var _pact_plate: PactPlate = null
+## 铜板上现在的选择（`{选项 id: 级数}`，[method Pact.clean] 过的；0 点 = 空）与拼好的难度
+var pact_selection: Dictionary = {}
+var _pact_def: DifficultyDef = null
 ## 180：预览的图按「章 | 规模 | 种子」记，同一档不重复生成（182：整张图都留着，入口位置也从它算）
 var _graph_cache: Dictionary = {}
 ## 182（作者 2026-10-17 15:26）：第三页纸上挑的出生点（-1 = 还没挑，「出发」灰着）；预览现在铺的是哪一张（换了就清选择）
@@ -118,10 +117,9 @@ var _preview_key: String = ""
 ## 出生点悬浮窗（作者 11-28）：停到旗上出的小纸签（[SpawnTip]）；「出发」上面那行原因
 var _spawn_tip: SpawnTip = null
 var _why: Label = null
-## 180：上次挑的图 / 规模 / 难度记在局外旗标里（旗标只存整数：图记 order + 1、规模记下标 + 1、难度记档位）
+## 180：上次挑的图 / 规模记在局外旗标里（旗标只存整数：图记 order + 1、规模记下标 + 1）；466 起难度记 [member MetaState.last_pact]
 const FLAG_LAST_MAP := &"last_map"
 const FLAG_LAST_SCALE := &"last_scale"
-const FLAG_LAST_DIFFICULTY := &"last_difficulty"
 ## 切片 v6.14 §3.3：第一次翻到配道具页、这一章有预设 —— 说一句怎么挑（只说一次）
 const FLAG_PRESET_HINT := &"preset_hint_seen"
 var _board_host: VBoxContainer
@@ -206,8 +204,6 @@ const SCROLL_GUTTER := 16
 const PAGE_MARGIN := 36
 const NAV_ROOM := 140
 const PAGE_SEP := 14
-## 180 补三：羊皮纸下端离「出发」按钮上沿至少留多少
-const PAPER_CLEARANCE := 24.0
 ## 180 定稿：第二页两块框的内边距、页签挂牌高、地图条目 / 规模条目高、右下两颗按钮高（280 B：三页按钮组同一个位置，第三页不再跟纸沿左挪）
 const FRAME_INSET := 44
 const TAB_TAG_H := 60.0
@@ -963,7 +959,7 @@ func _build_map_page() -> Control:
 	right_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(right_board)
 	var right := _vbox(18)
-	right.custom_minimum_size.x = DifficultyBlock.WIDTH
+	right.custom_minimum_size.x = PactPlate.WIDTH
 	right_board.add_child(right)
 	# 180 补二（作者 10:09）：右上只写角色名，没有标题，负重 / 地图 / 难度各行都不要（左列与难度块自己在显示）。
 	# 定稿：写在一张钉着的便条上（浅底墨字、居中）
@@ -987,14 +983,15 @@ func _build_map_page() -> Control:
 	lines.add_child(_build_summary_preset())
 	note.add_child(lines)
 	right.add_child(note)
-	# 180 补四 / 补五（作者 11:38 / 11:43 / 11:49）：〇级时整块（计数器、加减、羊皮纸）收成一颗居中写「开启挑战」的铜牌按钮，
-	# 背后两根卷好的卷轴；点它拨到 Ⅰ —— 卷轴下移再拉开，按钮换成「当前难度」铜牌、计数器与加减。一个难度都没解锁时压灰
-	_diff_block = DifficultyBlock.new()
-	right.add_child(_diff_block)
-	_diff_block.step_pressed.connect(step_difficulty)
-	_diff_block.open_pressed.connect(_on_plate_pressed)
-	_area.resized.connect(_fit_challenge)
-	_diff_block.item_rect_changed.connect(_fit_challenge)     # DEPART-TIDY-01：便条长高了，这块往下挪，纸跟着短
+	# 466（作者 12-23）：收着是「开启挑战」铜牌（没解锁压灰）；点开是铆钉铜板，总点数计数器骑在上沿，九行各自加减
+	_pact_plate = PactPlate.new()
+	_pact_plate.animate = _animations_on()
+	_pact_plate.describe = func(id: String, k: int) -> String: return Pact.describe(id, k)
+	_pact_plate.counter_tip = pact_counter_tip
+	_pact_plate.set_options(Pact.options())
+	right.add_child(_pact_plate)
+	_pact_plate.selection_changed.connect(_on_pact_changed)
+	_pact_plate.open_pressed.connect(func(): _pact_plate.set_open(true, true))
 	return row
 
 
@@ -2103,7 +2100,7 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
-	if _page == PAGE_MAP and flow.available_difficulties().size() > 1 and Pace.open(flow.meta, "challenge_note"):
+	if _page == PAGE_MAP and flow.pact_open() and Pace.open(flow.meta, "challenge_note"):
 		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == 1:
 		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
@@ -2125,7 +2122,6 @@ func show_page(i: int) -> void:
 	_refresh()
 	if _page == PAGE_MAP and _extras.row_ids().has(&"rule"):
 		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
-	_fit_challenge.call_deferred()     # 180 补三：排好版才知道纸能长多长
 
 
 ## 继续（最后一页 = 出发）。第一页没角色走不了
@@ -2319,8 +2315,8 @@ func _rebuild_scales() -> void:
 		var last := flow.meta.flag(FLAG_LAST_SCALE) - 1
 		var same_map := flow.meta.flag(FLAG_LAST_MAP) == ch.order + 1
 		scale_id = options[last]["id"] if same_map and last >= 0 and last < options.size() else options[0]["id"]
-	if _diff_block != null:
-		_diff_block.visible = SideAreas.advances(ch)     # AREA-01：小型区域没有难度可选
+	if _pact_plate != null:
+		_pact_plate.visible = SideAreas.advances(ch)     # AREA-01：小型区域没有难度可选
 	_rebuild_map_list()
 	_sync_preview()
 
@@ -2834,13 +2830,7 @@ func _restore_last() -> void:
 	var last_ch := _characters.map(func(c: CharacterDef) -> StringName: return c.id).find(flow.meta.last_character)     # 383：沿用上回的角色
 	if last_ch > 0 and lock_reason(_characters[last_ch]) == "":
 		choose_character(last_ch)
-	var level := flow.meta.flag(FLAG_LAST_DIFFICULTY)
-	var idx := 0
-	var ladder := flow.available_difficulties()
-	for i in ladder.size():
-		if ladder[i].level <= level:
-			idx = i
-	choose_difficulty(idx)
+	set_pact(flow.meta.last_pact)     # 466：上回出发时的铜板；空 = 收着
 
 
 func _rebuild_characters() -> void:
@@ -3115,99 +3105,51 @@ func choose_character(i: int) -> void:
 	_refresh()
 
 
-## 挑难度（只在能选的里挑：没有解锁要求的和已解锁的）
-func choose_difficulty(i: int) -> void:
-	var avail := flow.available_difficulties()
-	if avail.is_empty():
-		return
-	difficulty_index = clampi(i, 0, avail.size() - 1)
-	_sync_difficulty()
+## 旧进阶 N（0～12）对应的铜板选择（[method Pact.legacy]）；测试与旧入口用
+func choose_difficulty(level: int) -> void:
+	set_pact(Pact.legacy(level))
+
+
+## 466：摆成这份选择（没解锁 = 只有 0 点）。有点数就展开铜板，0 点保持原样
+func set_pact(sel: Variant) -> void:
+	pact_selection = Pact.clean(sel) if flow.pact_open() else {}
+	_pact_def = null
+	if _pact_plate != null:
+		_pact_plate.set_locked(not flow.pact_open())
+		_pact_plate.set_selection(pact_selection)
+		if not pact_selection.is_empty():
+			_pact_plate.set_open(true)
 	_sync_rubbing()
 	_refresh()
 
 
-## 180：难度加减一级（只在能选的档里走：没解锁的上不去）
-func step_difficulty(delta: int) -> void:
-	_step_dir = signi(delta)
-	choose_difficulty(difficulty_index + delta)
-	_step_dir = 0
+func _on_pact_changed(sel: Dictionary) -> void:
+	pact_selection = Pact.clean(sel)
+	_pact_def = null
+	_sync_rubbing()
+	_refresh()
 
 
-## 180：难度块 —— 数字、两颗键的灰亮、卷轴上的挑战（1..这一级各自新加的挑战，一级一行；〇级收起）
-func _sync_difficulty() -> void:
-	var avail := flow.available_difficulties()
-	var d := difficulty()
-	if _diff_block == null:
-		return
-	_diff_block.minus_btn.disabled = difficulty_index <= 0
-	_diff_block.plus_btn.disabled = difficulty_index >= avail.size() - 1
-	_diff_block.set_locked(avail.size() <= 1)
-	# 只在玩家点了加减 / 按钮时播（读上次的难度直接是展开态）
-	var animate := _animations_on() and _step_dir != 0
-	_diff_block.scroll.set_affixes(affix_lines())     # 454
-	_diff_block.show_state(difficulty_numeral(d.level if d != null else 0), challenge_lines(), difficulty_index > 0, _step_dir, animate)
-	_fit_challenge.call_deferred()
-
-
-## 难度块展开着（≥ Ⅰ；测试看）
+## 铜板展开着（测试看）
 func difficulty_open() -> bool:
-	return _diff_block != null and _diff_block.is_open()
+	return _pact_plate != null and _pact_plate.is_open()
 
 
-## 点「开启挑战」：〇级拨到 Ⅰ（展开）；已经展开就不动
-func _on_plate_pressed() -> void:
-	if difficulty_index == 0:
-		step_difficulty(1)
+## 计数器悬停：总点数与计分倍率
+func pact_counter_tip(points: int) -> String:
+	return UiText.t("pact.score") % [points, String.num(Pact.score_mult(points), 2)]
 
 
-## 180 补二：难度写成罗马数字（和回放倍速、仓库页签一套字形）。
-## 0 级是空白卡（补四「全空更好」：收起时计数器翻成空白，点开从空白往上翻到 Ⅰ）
-static func difficulty_numeral(level: int) -> String:
-	return "" if level <= 0 else TextTemplate.roman(level)
-
-
-## 翻页、纸伸缩这些小动画开不开（跟设置里的「换屏淡入」走）
+## 翻页、淡入淡出这些小动画开不开（跟设置里的「换屏淡入」走）
 func _animations_on() -> bool:
 	return flow.settings == null or flow.settings.ui_fades
 
 
-## 180 补三：挑战说明的几行 [[级, 文字], ...]，从〇级到现在这一级，没写挑战的级不列（〇级没有挑战，纸上没有它那行）
-func challenge_lines() -> Array:
-	var out: Array = []
-	var avail := flow.available_difficulties()
-	for i in range(0, mini(difficulty_index + 1, avail.size())):
-		var c := Names.pick(avail[i].challenges, avail[i].challenge).strip_edges()
-		if c != "":
-			out.append([avail[i].level, c])
-	return out
-
-
-## 454（作者 12-05，仿暗黑的词缀）：这一级累计的数值加成，一条一行「+22% 敌人生命」；没有加成的不列
-func affix_lines() -> Array[String]:
-	var out: Array[String] = []
-	var d := difficulty()
-	if d == null or difficulty_index <= 0:
-		return out
-	if d.enemy_hp_percent != 0:
-		out.append(UiText.t("diff.affix_hp") % d.enemy_hp_percent)
-	if d.enemy_stamina_percent != 0:
-		out.append(UiText.t("diff.affix_stamina") % d.enemy_stamina_percent)
-	return out
-
-
-## 180 补三：纸最长到「出发」按钮上沿再留 [constant PAPER_CLEARANCE]（排版好了才算得准，窗口变了重算；按展开时纸的位置算，收着也算得出）
-func _fit_challenge() -> void:
-	if _diff_block == null or _enter_btn == null or not _diff_block.is_inside_tree() or not _diff_block.is_visible_in_tree():
-		return
-	var top := _diff_block.get_global_rect().position.y + _diff_block.open_paper_top()
-	var limit := _enter_btn.get_global_rect().position.y - PAPER_CLEARANCE - _diff_block.scroll.bottom_rod.custom_minimum_size.y
-	if limit > top:
-		_diff_block.scroll.max_paper = limit - top
-
-
+## 这一局的难度：铜板选择拼成的一份（0 点 = normal）
 func difficulty() -> DifficultyDef:
-	var avail := flow.available_difficulties()
-	return avail[difficulty_index] if difficulty_index < avail.size() else null
+	if _pact_def == null:
+		_pact_def = Pact.compose(pact_selection)
+	return _pact_def
 
 
 func chapter() -> ChapterDef:
@@ -3889,8 +3831,7 @@ func _remember_last(c: ChapterDef) -> void:
 		if opts[i]["id"] == scale_id:
 			at = i
 	flow.meta.set_flag(FLAG_LAST_SCALE, at + 1)
-	var d := difficulty()
-	flow.meta.set_flag(FLAG_LAST_DIFFICULTY, d.level if d != null else 0)
+	flow.meta.last_pact = pact_selection.duplicate()     # 466
 
 
 ## 不开了：带上的放回仓库，回基地（264 §五，作者 10-29 16:20「【返回】用于回到基地页面，而不是主菜单」；从主菜单进来的也回基地）。

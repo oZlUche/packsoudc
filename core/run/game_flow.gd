@@ -1167,22 +1167,43 @@ func check_achievements() -> Array[AchievementDef]:
 	return got
 
 
-## 320 F：补发难度解锁（幂等）—— 对局记录（最近几局、最佳一局）里在某一档撤离过，却没有它许诺的下一档
-## （下一档是后来才接上的，如进阶三撤离开进阶四），补上。记录里没有就不补。返回补了哪些
+## 320 F：补发难度解锁（幂等）。466：只补 [constant Pact.UNLOCK] 和撤离过的最高点数 —— 对局记录（最近几局、最佳一局）里
+## 在契约局（记了 `pact_points`）或旧进阶撤离过，铜板没开就开、最高点数没记到就补。记录里没有就不补。返回补了哪些（改了最高点数记 `pact_best`）
 func backfill_difficulty_unlocks() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if meta == null:
 		return out
-	var won := {}
-	for row: Dictionary in meta.history + [meta.best_run]:
-		if String(row.get("outcome", "")) != "extracted" or bool(row.get("negotiated", false)) or bool(row.get("wagon", false)) \
-				or String(row.get("reason", "")) in ["negotiated", String(RoadWagon.REASON)]:     # 谈判过关、搭货车走的不推进难度（对局记录写 reason，最佳一局写记号）
+	for row in meta.history + [meta.best_run]:
+		var r := row as Dictionary
+		if String(r.get("outcome", "")) != "extracted" or bool(r.get("negotiated", false)) or bool(r.get("wagon", false)) \
+				or String(r.get("reason", "")) in ["negotiated", String(RoadWagon.REASON)]:     # 谈判过关、搭货车走的不推进难度（对局记录写 reason，最佳一局写记号）
 			continue
-		won[String(row.get("difficulty", ""))] = true
-	for d in difficulties:
-		if d.grants_unlock != &"" and won.has(String(d.id)) and meta.grant_unlock(d.grants_unlock):
-			out.append(d.grants_unlock)
+		var pts := pact_points_of(String(r.get("difficulty", "")), int(r.get("pact_points", -1)))
+		if pts <= 0:
+			continue
+		if meta.grant_unlock(Pact.UNLOCK):
+			out.append(Pact.UNLOCK)
+		if pts > meta.pact_best:
+			meta.pact_best = pts
+			if not out.has(&"pact_best"):
+				out.append(&"pact_best")
 	return out
+
+
+## 466：走通一张图，记下最高契约点数；0 点不记
+func _bank_pact(points: int) -> void:
+	if points > 0:
+		meta.grant_unlock(Pact.UNLOCK)
+		meta.pact_best = maxi(meta.pact_best, points)
+
+
+## 466：一局的难度折成契约点数：契约局看记下的点数，旧进阶 N 按对应选择算，普通 0
+static func pact_points_of(difficulty_id: String, points: int) -> int:
+	if points >= 0:
+		return points
+	if difficulty_id.begins_with("ascension_") and difficulty_id.substr(10).is_valid_int():
+		return Pact.points(Pact.legacy(int(difficulty_id.substr(10))))
+	return 0
 
 
 ## 哪一枚成就给这个解锁 id；没有 null
@@ -1300,6 +1321,11 @@ static func _by_id(list: Array, id: StringName) -> Resource:
 ## 091：这个解锁 id 现在算不算解锁了 —— 空 = 一直开着；设置里「全部解锁」开着什么都算；否则看局外
 func unlocked(id: StringName) -> bool:
 	return _sync_achievements().unlocked(id)
+
+
+## 466：契约铜板开没开（[constant Pact.UNLOCK]；「全部解锁」开着也算）
+func pact_open() -> bool:
+	return unlocked(Pact.UNLOCK)
 
 
 ## 这个玩家现在能选的难度：没有解锁要求的，和已解锁的（作者：局外解锁的特殊选项）
@@ -5596,9 +5622,9 @@ func _settle_run() -> void:
 			last_tutorial_reward = TutorialRewards.claim(meta, run.chapter, items, TutorialRewards.COMPLETED,
 				meta.board.items() if meta.board != null else [])
 			tutorial_got = TutorialRewards.since(meta, held)
-		# 241：在这一档难度撤离一次，开下一档
-		if result.is_extracted() and not result.core_negotiated and result.reason != RoadWagon.REASON and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":     # ROLE-MERCHANT-01：谈判过关不推进难度
-			meta.grant_unlock(run.difficulty.grants_unlock)
+		# 241 → 466：撤离记下最高契约点数（旧进阶局按对应选择折算），铜板不再逐档发解锁。ROLE-MERCHANT-01 / EXTRACT-01：谈判过关、搭货车走的不推进难度
+		if result.is_extracted() and not result.core_negotiated and result.reason != RoadWagon.REASON and run != null and run.difficulty != null:
+			_bank_pact(pact_points_of(String(run.difficulty.id), result.difficulty_points))
 		check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
 		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）
@@ -6553,8 +6579,8 @@ func _commit_leg() -> void:
 			_clear_core(chapter)
 		if chapter.grants_unlock != &"":
 			meta.grant_unlock(chapter.grants_unlock)
-	if run.difficulty != null and run.difficulty.grants_unlock != &"":
-		meta.grant_unlock(run.difficulty.grants_unlock)
+	if run.difficulty != null:     # 466：第一张图走通了就记最高点数，第二张输了不收回
+		_bank_pact(pact_points_of(String(run.difficulty.id), run.difficulty.points if run.difficulty.id == Pact.ID else -1))
 	RoadSigns.commit(meta, StringName(String(first["chapter"])), first.get("signs", {}), String(run.character_id))     # SIGN-01
 	first["lit"] = meta.receive_home(LinkedTrip.sent_items(first, items))
 	if first.has("trophy"):

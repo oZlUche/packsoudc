@@ -135,8 +135,8 @@ static func run_negative(t: TestCase) -> void:
 			f.resume()
 			t.eq(_ids(f), [RUINS], "%s %s 仍只开废墟" % [d.id, reason])
 			t.check(f.meta.core_clears.is_empty() and f.meta.pending_maps.is_empty(), "无首胜和提示")
-			if d.grants_unlock != &"":
-				t.eq(f.meta.has_unlock(d.grants_unlock), reason == &"extract", "进阶独立")
+			if d.level > 0:
+				t.eq(f.meta.has_unlock(Pact.UNLOCK), reason == &"extract", "进阶独立：撤离开铜板（466）")
 			f.run.dispose()
 	S.cleanup(SLOT)
 

@@ -2385,6 +2385,8 @@ func difficulty_from_snapshot() -> DifficultyDef:
 	var def := ResourceSnapshot.build(data) as DifficultyDef
 	if def == null or def.id != difficulty_id:
 		return null
+	if not def.pact.is_empty():
+		def.pact = Pact.clean(def.pact)     # 466：JSON 往返把级数变成小数，整回 {String: int}
 	if ItemErosion.retired(self):
 		for mech in def.mechanics:
 			if mech is ErosionMechanic:

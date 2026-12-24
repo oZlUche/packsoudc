@@ -287,7 +287,8 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 ## 角色文件另查（只许借件点名），这里跳过
 ## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
 ## CODEX-01：百科页的 `see_items` 只是「在这儿能看到哪些道具」的链接，不发东西
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls", "help_pages"]
+## 466：首领第三级（守卫核心）在 pact_options 点名联动道具
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "pact_options", "characters", "market_stalls", "help_pages"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
 ## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）

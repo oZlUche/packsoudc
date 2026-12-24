@@ -20,7 +20,8 @@ extends RefCounted
 ## 342 B2：v6 委托声望改五档（旧值折算），老档的铁匠铺、科技、集市一直开着
 ## 342 B3：v7 苗圃；354：v8 万物之尘与「打造过的配方」（[method MetaMigrations._v7_to_v8]）
 ## P01：v10 继承旧地图入口并单独记录核心首胜。
-const SAVE_VERSION := 10
+## 466：v11 进阶阶梯换成契约铜板（ascension_N → pact_open、last_difficulty → last_pact、撤离过的最高点数 pact_best）
+const SAVE_VERSION := 11
 ## 319：记住最近结算过的几局（[member settled_runs]），重复结算不再发东西
 const SETTLED_MAX := 64
 ## 262（作者 14:19）：集市、铁匠铺默认就有 —— 没点科技也是 1 级，科技每点一级铺子再升一级
@@ -199,6 +200,10 @@ var best_value: int = 0
 var best_run: Dictionary = {}
 ## 264 §2.4：上回出征的角色（开局屏出发时和 last_map / last_scale / last_difficulty 旗标一起写）；没出发过 = 空。出征页「上回出征」木牌读它
 var last_character: StringName = &""
+## 466 契约难度：上回出发时铜板上的选择（`{选项 id: 级数}`，[method Pact.clean] 过的）；开局屏读它摆铜板，出发时写回
+var last_pact: Dictionary = {}
+## 466：撤离过的最高契约点数（没在契约下撤离过 = 0）。告示栏按它定最低难度门槛
+var pact_best: int = 0
 ## 377：万神院里为下一局选的神（空 = 以人为本）；出征时照它定这一局的神（[Pantheon]）
 var pantheon_choice: StringName = &""
 ## 377：这份存档奉过的神（出征时选过的；老档迁移按以前的记录补）。奉过的神在万神院里不论档位都能选
@@ -766,6 +771,8 @@ static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
 		row["wagon"] = true     # EXTRACT-01：搭货车走的不补难度解锁
 	if result.core_negotiated:
 		row["negotiated"] = true     # ROLE-MERCHANT-01：谈判过关的这一局不补难度解锁
+	if result.difficulty_points >= 0:
+		row["pact_points"] = result.difficulty_points     # 466
 	return row
 
 
@@ -1325,6 +1332,7 @@ func to_dict() -> Dictionary:
 		"best_value": best_value,
 		"best_run": best_run.duplicate(true),
 		"last_character": String(last_character),
+		"last_pact": last_pact.duplicate(), "pact_best": pact_best,     # 466
 		"last_carry": last_carry.duplicate(true), "last_carry_funds": last_carry_funds,     # 277
 		"tidy_sort": tidy_sort,     # 430
 		"history": history.duplicate(true),
@@ -1648,6 +1656,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			report.refund((inst as ItemInstance).def.id, value, "warehouse")
 	m.best_run = MapGraph.normalize(d.get("best_run", {})) if d.get("best_run", {}) is Dictionary else {}
 	m.last_character = StringName(String(d.get("last_character", "")))
+	m.last_pact = Pact.clean(d.get("last_pact", {}))     # 466
+	m.pact_best = maxi(0, int(d.get("pact_best", 0)))
 	m.pantheon_choice = StringName(String(d.get("pantheon_choice", "")))     # 377
 	m.visiting = StringName(String(d.get("visiting", "")))     # 396 第十节
 	for e in d.get("last_carry", []):     # 277

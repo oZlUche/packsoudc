@@ -556,14 +556,18 @@ static func run_hunter_chase_turns(t: TestCase) -> void:
 
 
 static func run_unlock_backfill(t: TestCase) -> void:
-	t.begin("320 F · 补发难度解锁：记录里在某档撤离过就补它许诺的下一档，只补一级，补过不再补；战败不补")
+	t.begin("320 F → 466 · 补发：记录里在旧进阶或契约局撤离过就开铜板、补最高点数，补过不再补；战败不算")
 	var c = NodeScreens._content()
 	var f := Support.flow(c, "asc320f")
 	f.difficulties = GameFlow.load_difficulties()
 	f.meta.history = [{"outcome": "extracted", "difficulty": "ascension_3"}, {"outcome": "defeated", "difficulty": "ascension_5"}] as Array[Dictionary]
 	f.meta.best_run = {"outcome": "extracted", "difficulty": "ascension_1"}
 	var got := f.backfill_difficulty_unlocks()
-	t.check(got.has(&"ascension_4") and got.has(&"ascension_2"), "撤离过的两档各补下一档（%s）" % [got])
-	t.check(not f.meta.has_unlock(&"ascension_5") and not f.meta.has_unlock(&"ascension_6"), "只补一级；战败的那档不补")
+	t.check(got.has(Pact.UNLOCK) and f.meta.has_unlock(Pact.UNLOCK), "撤离过进阶：开铜板（%s）" % [got])
+	t.eq(f.meta.pact_best, 7, "最高点数 = 进阶三的 7 点；战败的进阶五不算")
+	t.check(not f.meta.has_unlock(&"ascension_4") and not f.meta.has_unlock(&"ascension_2"), "不再逐档发旧解锁")
 	t.eq(f.backfill_difficulty_unlocks(), [] as Array[StringName], "再调一次什么也不补")
+	f.meta.history.append({"outcome": "extracted", "difficulty": "pact", "pact_points": 15})
+	t.eq(f.backfill_difficulty_unlocks(), [&"pact_best"] as Array[StringName], "契约局记下的点数更高：补最高点数")
+	t.eq(f.meta.pact_best, 15, "15 点")
 	Support.cleanup("asc320f")

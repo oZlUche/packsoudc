@@ -566,7 +566,7 @@ const TEXT := {
 	"commission.band_1": {"zh": "常规单", "en": "Standard"},
 	"commission.band_2": {"zh": "长单", "en": "Long"},
 	"commission.min_rarity": {"zh": "（%s或更好）", "en": " (%s or better)"},
-	"commission.min_a": {"zh": "（难度不低于%s）", "en": " (difficulty %s or higher)"},
+	"commission.min_a": {"zh": "（难度 %s 点以上）", "en": " (difficulty %s+)"},
 	"commission.left": {"zh": "还剩 %d 局", "en": "%d runs left"},
 	"commission.hand": {"zh": "手头 %d / %d", "en": "In hand %d / %d"},
 	"commission.pick_for": {"zh": "照配方：%s", "en": "Recipe: %s"},
@@ -3046,7 +3046,7 @@ const TEXT := {
 	"guide.nursery": {"zh": "选一块空地，查看种苗要求和成熟所需局数。作物成熟后，回苗圃收获。", "en": "Choose an empty plot. Check the seedlings required and runs until harvest. Return to the Nursery when the crop is ripe."},
 	"guide.alchemy": {"zh": "先看能炼出多少万物之尘、折损多少。确认炼化后，选中的材料就会消耗。", "en": "Check the Omnires yield and loss first. Confirming consumes the selected materials."},
 	"guide.canteen": {"zh": "选好食材，查看这一锅的效果。确认开饭后，下次出征就吃这一锅。", "en": "Choose ingredients and check the effects. Confirm the meal to save it for your next expedition."},
-	"guide.challenge": {"zh": "点【开启挑战】查看规则，用加减切换档位。在已解锁的最高档成功撤离，即可解锁下一档。", "en": "Select Start challenge to see the rules. Use + or − to change tiers. Extract at your highest unlocked tier to unlock the next."},
+	"guide.challenge": {"zh": "点【开启挑战】打开铜板，九条选项各自加减。点数越高越难，奖励也越好；停在一行上能看每级效果。", "en": "Select Start challenge to open the plate and raise or lower each of the nine options. More points make the run harder and the rewards better; hover a row to see each rank."},
 	"guide.story": {"zh": "符合条件的剧情委托会自动接下。卡片上列有目标和办理地点。", "en": "You automatically accept Story commissions as you qualify. Each card shows your goal and where to go."},
 	"guide.regular": {"zh": "从告示栏接下委托。回营后在手头纸条上交货或完成委托，再到【阵营】查看声望。", "en": "Take a notice from the Notice Board. Back at camp, select Hand in or Complete on your notice. Check Factions for your Standing."},
 	"guide.stash": {"zh": "双击仓库道具装进初始包。双击包里的可带入道具放回仓库。", "en": "Double-click a Warehouse item to pack it. Double-click an eligible packed item to return it."},
@@ -3330,16 +3330,18 @@ const TEXT := {
 	# ui/game/encyclopedia_screen.gd
 	"codex.search": {"zh": "搜索标题或正文", "en": "Search titles and text"},
 	"codex.prev": {"zh": "← 上一页", "en": "← Previous page"},
-	# ui/game/difficulty_block.gd
+	# ui/game/pact_plate.gd：收起的铜牌与加减键（沿用旧难度块的字）
 	"diff.open": {"zh": "开启挑战", "en": "Start challenge"},
-	"diff.current": {"zh": "当前难度", "en": "Difficulty"},
 	"diff.down": {"zh": "降一级", "en": "One level down"},
 	"diff.up": {"zh": "升一级", "en": "One level up"},
 	"diff.locked": {"zh": "通关一次后开放", "en": "Unlocks once you've cleared it"},
-	# ui/game/challenge_scroll.gd
-	"diff.level_zero": {"zh": "〇", "en": "0"},
-	"diff.affix_hp": {"zh": "+%d%% 敌人生命", "en": "+%d%% Enemy Life"},
-	"diff.affix_stamina": {"zh": "+%d%% 敌人耐力", "en": "+%d%% Enemy Stamina"},
+	# 466 契约难度铜板
+	"pact.clear": {"zh": "清空", "en": "Clear"},
+	"pact.now": {"zh": "现在：%s", "en": "Now: %s"},
+	"pact.none": {"zh": "未加", "en": "Not added"},
+	"pact.ladder": {"zh": "每级 %d 点，共 %d 级", "en": "%d point per rank, %d ranks"},
+	"pact.points_tail": {"zh": "（%d 点）", "en": " (%d pt)"},
+	"pact.score": {"zh": "难度 %d 点　计分 ×%s", "en": "Difficulty %d pts · Score ×%s"},
 	# —— 221 F1：log ——
 	# core/run/run_hooks.gd
 	"log.no_skill": {"zh": "没有技能", "en": "No skill"},
@@ -5158,6 +5160,7 @@ const TEXT := {
 	"records.seed": {"zh": "种子", "en": "Seed"},
 	"records.seed_v": {"zh": "%d · %s", "en": "%d · %s"},
 	"records.copy_seed": {"zh": "复制种子", "en": "Copy seed"},
+	"records.pact_points": {"zh": "难度 %d 点", "en": "Difficulty %d"},
 	"records.scale_small": {"zh": "小型", "en": "small"},
 	"records.scale_medium": {"zh": "中型", "en": "medium"},
 	"records.scale_large": {"zh": "大型", "en": "large"},
@@ -5702,6 +5705,7 @@ const TEXT := {
 	"ach.unlock_item": {"zh": "道具「%s」", "en": "item \"%s\""},
 	"ach.unlock_map": {"zh": "地图「%s」", "en": "map \"%s\""},
 	"ach.unlock_difficulty": {"zh": "难度「%s」", "en": "difficulty \"%s\""},
+	"ach.unlock_pact": {"zh": "难度加点", "en": "difficulty options"},
 	# —— 221 F5b：save slots ——
 	"slots.sep": {"zh": "　", "en": " · "},
 	"slots.confirm_delete_slot": {"zh": "再点一次确认删除（%s）", "en": "Click again to confirm (%s)"},
