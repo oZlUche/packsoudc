@@ -1,0 +1,36 @@
+{
+  "id": "bee_slope",
+  "display_name": "蜂坡",
+  "display_names": {
+    "en": "Bee Slope"
+  },
+  "map_source": {
+    "mode": "PRESET",
+    "preset_path": "res://data/maps/bee_slope.json"
+  },
+  "enemy_pool": "standard_ruins",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "node_rules": "standard",
+  "economy_rules": "standard",
+  "order": 53,
+  "requires_unlock": "prologue2_done",
+  "auto_spawn": true,
+  "intro_event": "bee_note",
+  "opening_qual_pick": false,
+  "side_area": {
+    "requires_core": "thunder_ridge"
+  },
+  "closing_extract": false,
+  "bee_rule": {
+    "hives": [
+      "wild_honey,honey_jar,beeswax",
+      "wild_honey,wild_honey,honey_jar,beeswax",
+      "*3,wild_honey,honey_jar",
+      "*2,*2,wild_honey,beeswax",
+      "insect_amber,*1,honey_jar",
+      "*3,*3,wild_honey",
+      "*4,insect_amber,wild_honey"
+    ]
+  }
+}

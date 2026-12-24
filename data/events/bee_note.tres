@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_26u2a"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_aibfv"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_eu10t"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_i3wnn"]
+
+[sub_resource type="Resource" id="Resource_2t7ko"]
+script = ExtResource("1_26u2a")
+label = "上坡"
+labels = {
+"en": "Climb up"
+}
+
+[resource]
+script = ExtResource("4_i3wnn")
+id = &"bee_note"
+title = "蜂坡"
+titles = {
+"en": "Bee Slope"
+}
+text = "一整面坡都是蜂箱。养蜂的人不在，留了一只冒烟的罐子和一张纸：「慢一点，它们就不生气。」"
+texts = {
+"en": "Hives cover the whole slope. The keeper is gone. They left a smoking can and a note: \"Go slow, and they won't get angry.\""
+}
+options = Array[ExtResource("1_26u2a")]([SubResource("Resource_2t7ko")])

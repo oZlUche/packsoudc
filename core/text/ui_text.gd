@@ -1228,6 +1228,7 @@ const TEXT := {
 	"node.label.search_resource": {"zh": "资源点", "en": "Resource Spot"},
 	"node.label.search_room": {"zh": "屋子", "en": "Room"},     # AREA-02
 	"node.label.search_well": {"zh": "井", "en": "Well"},     # AREA-03
+	"node.label.search_hive": {"zh": "蜂箱", "en": "Hive"},     # AREA-04
 	"node.label.unknown": {"zh": "未知", "en": "Unknown"},
 	# ui/map/map_node_style.gd：图例短名
 	"node.short.battle": {"zh": "战斗", "en": "Battle"},
@@ -1248,6 +1249,7 @@ const TEXT := {
 	"node.short.search_resource": {"zh": "资源点", "en": "Resources"},
 	"node.short.search_room": {"zh": "屋子", "en": "Room"},
 	"node.short.search_well": {"zh": "井", "en": "Well"},
+	"node.short.search_hive": {"zh": "蜂箱", "en": "Hive"},
 	# core/map/map_node_types.gd：挑出生点时的一句说明
 	"node.hint.battle": {"zh": "有人守着，过去就得打一场。", "en": "Someone guards this place. Go there and you'll have to fight."},
 	"node.hint.elite": {"zh": "守着这里的是狠角色，打赢了收获也大。", "en": "Something tough guards this place. Win, and the haul is bigger."},
@@ -2904,6 +2906,27 @@ const TEXT := {
 	"well.got": {"zh": "获得", "en": "You got"},
 	"well.go": {"zh": "回营地", "en": "Back to camp"},
 	"well.last": {"zh": "你把桶放下去，听见有人接住了。", "en": "You lower the bucket, and hear someone catch it."},
+	"bee.title": {"zh": "蜂箱 %d", "en": "Hive %d"},     # AREA-04
+	"bee.last_title": {"zh": "没写号码的蜂箱", "en": "Unnumbered hive"},
+	"bee.gate": {"zh": "坡下", "en": "Foot of the slope"},
+	"bee.hive_tip": {"zh": "蜂箱", "en": "Hive"},
+	"bee.last_tip": {"zh": "没写号码的蜂箱", "en": "Unnumbered hive"},
+	"bee.comb": {"zh": "蜂脾", "en": "Comb"},
+	"bee.lid": {"zh": "箱盖", "en": "Lid"},
+	"bee.bag": {"zh": "背包", "en": "Pack"},
+	"bee.fire": {"zh": "火气", "en": "Anger"},
+	"bee.fire_tip": {"zh": "拿起一块蜂脾 +%d，放回箱里 -1\n%d 起：每拿一块有 %d%% 的机会体力 -1\n%d 起：每拿一块体力 -1\n%d：蜂全飞出来，这一趟到此为止", "en": "+%d for each comb you lift, -1 for each you put back\nFrom %d: each lift has a %d%% chance to cost 1 vitality\nFrom %d: each lift costs 1 vitality\nAt %d: the bees swarm and the trip is over"},
+	"bee.smoke": {"zh": "熏烟 %d", "en": "Smoke %d"},
+	"bee.smoke_tip": {"zh": "火气 -%d", "en": "Anger -%d"},
+	"bee.shut": {"zh": "盖上", "en": "Close hive"},
+	"bee.shut_tip": {"zh": "不能再开。箱里还压着 %d 块蜂脾，火气 -%d", "en": "It stays closed. %d combs still inside: anger -%d"},
+	"bee.bare": {"zh": "露全了才拿得走", "en": "Uncover it fully first"},
+	"bee.taken_spot": {"zh": "那里压着别的", "en": "Something is in the way"},
+	"bee.stung": {"zh": "挨了一蜇，体力 -%d", "en": "Stung. Vitality -%d"},
+	"bee.fled": {"zh": "蜂全飞出来了，你一路跑下了坡。", "en": "The bees pour out. You run all the way down."},
+	"bee.thanks": {"zh": "门口多了一罐蜂蜜，罐底压着一句话：「谢谢你慢一点。」", "en": "A jar of honey stands by the gate, with a line under it: \"Thank you for going slow.\""},
+	"bee.paper": {"zh": "「慢一点，它们就不生气。」　　%s", "en": "\"Go slow, and they won't get angry.\"    %s"},
+	"bee.go": {"zh": "回营地", "en": "Back to camp"},
 	"hull.left": {"zh": "左倾", "en": "Port list"},
 	"hull.flat": {"zh": "放平", "en": "Level"},
 	"hull.right": {"zh": "右倾", "en": "Starboard list"},

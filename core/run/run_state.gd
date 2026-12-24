@@ -1318,6 +1318,8 @@ func install_modules() -> void:
 		install_module(MovingModule.make(chapter.moving_rule))     # AREA-02
 	if chapter != null and chapter.well_rule != null:
 		install_module(WellModule.make(chapter.well_rule))     # AREA-03
+	if chapter != null and chapter.bee_rule != null:
+		install_module(BeeModule.make(chapter.bee_rule))     # AREA-04
 	if SideAreas.is_side(chapter):
 		install_module(SideAreaModule.new())     # AREA-01：排在摊子后面，遇敌先掷完才看钟
 	if SpecialtyModule.wanted(self):

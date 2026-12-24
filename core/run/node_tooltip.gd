@@ -63,6 +63,8 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		return UiText.t("node.hint.search_room")
 	if WellModule.level_of(node) > 0:     # AREA-03
 		return UiText.t("well.level_tip") % WellModule.level_of(node)
+	if BeeModule.hive_of(node) > 0:     # AREA-04
+		return UiText.t("bee.hive_tip" if BeeModule.of(run) == null or not BeeModule.of(run).is_last(BeeModule.hive_of(node)) else "bee.last_tip")
 	if node != null and Weather.hidden(run, node.id):     # WEATHER-01：雾里只说看不清
 		return TextTemplate.render(UiText.t("night.hidden" if Night.dark(run) else "weather.hidden"), {})
 	if node != null and node.content.has(Night.SHUT):     # NIGHT-01

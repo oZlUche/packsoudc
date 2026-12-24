@@ -108,6 +108,8 @@ var drop_note: Callable = Callable()
 ## QA-Shop-Stack：压在正好一件上、持有方说「这两件不许碰」—— `func(held: ItemInstance, other: ItemInstance) -> String`，
 ## 非空 = 那句原因：预览标红、松手弹回原处并 [signal fuse_refused] 说出来，不顶替也不合（商店里没成交的同种两摞）
 var fuse_veto: Callable = Callable()
+## AREA-04：`func(inst: ItemInstance, from: ItemContainer) -> bool`，返回假 = 现在拿不起来，发 [signal grab_refused]。不给 = 都能拿
+var grab_filter: Callable = Callable()
 var _views: Array[ContainerView] = []
 ## STRAP-01：刚提示过「拿起会松开穿带」的那只包
 var _strap_told: int = GridInventory.EMPTY_UID
@@ -224,6 +226,9 @@ func _on_grab_requested(view: ContainerView, uid: int, local_pos: Vector2) -> vo
 		return     # 128：同一层地接着好几块面板，只有最上面那块抓
 	var inst := from.get_item(uid)
 	if inst == null:
+		return
+	if grab_filter.is_valid() and not bool(grab_filter.call(inst, from)):
+		grab_refused.emit(uid)
 		return
 	if from is GridInventory and (from as GridInventory).is_locked(uid):
 		grab_refused.emit(uid)     # 207：扎了根的拿不起来（包被钉住同理）

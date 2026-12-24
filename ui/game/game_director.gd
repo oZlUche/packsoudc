@@ -37,6 +37,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.LINK: "res://ui/game/link_screen.gd",     # LINK-01：回营还是接着走（叠层）
 	GameFlow.Screen.MOVING: "res://ui/game/moving_screen.gd",     # AREA-02：板车（叠层）
 	GameFlow.Screen.WELL: "res://ui/game/well_screen.gd",     # AREA-03：井（叠层）
+	GameFlow.Screen.BEES: "res://ui/game/bee_screen.gd",     # AREA-04：蜂箱（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
