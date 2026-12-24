@@ -176,14 +176,15 @@ static func message(_e: BattleEvent) -> String:
 
 
 #region 说明
-## 悬浮窗：毛病一行，好处一行；摆在背包里再写现在怎么样
+## 悬浮窗：毛病一行，再写好处；摆在背包里再写现在怎么样
 static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
 	var out: Array[String] = []
 	if inst == null or not is_cursed(inst.def):
 		return out
 	var id := inst.def.id
-	out.append("[color=@bad]%s[/color]" % _fill("curse.%s" % id, {BOX: [HUNGER_PCT], HEART: [HEART_MIN], PAGE: [PAGE_ROOM]}.get(id, [])))
-	out.append("[color=@grant]%s[/color]" % _fill("curse.%s_good" % id, {BOX: [FED_PCT, FED_MAX], HEART: [HEART_ARMOR], PAGE: [PAGE_HEAL]}.get(id, [])))
+	out.append("[color=@danger]%s[/color]" % _fill("curse.%s" % id, {BOX: [HUNGER_PCT], HEART: [HEART_MIN], PAGE: [PAGE_ROOM]}.get(id, [])))
+	if id != BLADE and id != RING:     # 剑的伤害、戒指给的急速，下面的数据行自己会写
+		out.append("[color=@grant]%s[/color]" % _fill("curse.%s_good" % id, {BOX: [FED_PCT, FED_MAX], HEART: [HEART_ARMOR], PAGE: [PAGE_HEAL]}.get(id, [])))
 	var grid := board as GridInventory
 	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid):
 		return out

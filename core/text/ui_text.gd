@@ -203,11 +203,9 @@ const TEXT := {
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
 	"card_gift.title": {"zh": "获得", "en": "Received"},     # 作者 12-05：神的牌直接给的道具（弹窗，东西在地上）
 	"curse.jealous_blade": {"zh": "挨着别的武器就不出手", "en": "Won't strike while touching another weapon"},     # CURSE-01
-	"curse.jealous_blade_good": {"zh": "单独摆着时，比同档的单手剑狠得多", "en": "On its own, it hits far harder than its peers"},
 	"curse.hungry_box": {"zh": "每打完一场，吃掉一件挨着它的东西，先吃最便宜的；没得吃，下一场生命 -%d%%", "en": "After each battle, eats the cheapest item touching it; with nothing to eat, -%d%% health next battle"},
 	"curse.hungry_box_good": {"zh": "本局每吃一件，全部武器伤害 +%d%%，最多 +%d%%", "en": "All weapon damage +%d%% per item eaten this run, up to +%d%%"},
-	"curse.wandering_ring": {"zh": "每走一步，自己挪到随机一个空格", "en": "Moves to a random empty cell with every step you take"},
-	"curse.wandering_ring_good": {"zh": "没有空格它就不动", "en": "It stays put when there is no empty cell"},
+	"curse.wandering_ring": {"zh": "每走一步，自己挪到随机一个空格；没有空格就不动", "en": "Moves to a random empty cell with every step you take, if there is one"},
 	"curse.heavy_heart": {"zh": "重量等于你的等级，最低 %d", "en": "Weighs as much as your level, at least %d"},
 	"curse.heavy_heart_good": {"zh": "【护甲】等于自身重量的 %d 倍", "en": "Armor equals %d times its own weight"},
 	"curse.upside_lamp": {"zh": "上方整列都得空着，不然不亮", "en": "Stays dark unless the whole column above it is empty"},

@@ -48,7 +48,7 @@ static func run_catalog(t: TestCase) -> void:
 		t.check(d.is_no_random_source() and not cands.has(id) and not used.contains("\"%s\"" % id), "%s 没有别的来源" % id)
 		t.eq(ItemAffixes.roll(d, 5, "search", db).get("affixes", []), [], "%s 没有词条" % id)
 		var tips := Cursed.tip_lines(inst, null)
-		t.eq([tips.size(), tips[0].contains(UiText.t("curse.%s" % id).get_slice("%", 0))], [2, true], "%s 两行，毛病在前" % id)
+		t.eq([tips.size(), tips[0].contains(UiText.t("curse.%s" % id).get_slice("%", 0))], [1 if id in [Cursed.BLADE, Cursed.RING] else 2, true], "%s 毛病在前" % id)
 
 
 static func run_blade(t: TestCase) -> void:
