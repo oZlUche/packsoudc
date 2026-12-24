@@ -31,10 +31,16 @@ const ALL := {
 	&"anchor_drop": "res://core/battle/tricks/anchor_drop.gd",     # MAP07-D
 	&"tide_rise": "res://core/battle/tricks/tide_rise.gd",
 	&"lamp_sweep": "res://core/battle/tricks/lamp_sweep.gd",     # MINE-BOSS-03
+	&"ring_count": "res://core/battle/tricks/ring_count.gd",     # WOOD-BOSS-03
 	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
 	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
 	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
 	&"valley_echo": "res://core/battle/tricks/valley_echo.gd",     # RIDGE-BOSS-03
+	&"candle_guard": "res://core/battle/tricks/candle_guard.gd",     # ELITE-05
+	&"twin_dolls": "res://core/battle/tricks/twin_dolls.gd",
+	&"rope_walk": "res://core/battle/tricks/rope_walk.gd",
+	&"bag_catalog": "res://core/battle/tricks/bag_catalog.gd",     # RUINS-BOSS-03
+	&"missing_hour": "res://core/battle/tricks/missing_hour.gd",     # HOUR-BOSS-03
 	&"snow_sweep": "res://core/battle/tricks/snow_sweep.gd",     # FOE-NEW-01
 	&"bell_dive": "res://core/battle/tricks/bell_dive.gd",
 	&"seed_spit": "res://core/battle/tricks/seed_spit.gd",
@@ -193,6 +199,11 @@ func item_fired(_ctx: BattleContext, _fired_side: int, _uid: int, _weapon: bool)
 	pass
 
 
+## WOOD-BOSS-03：有一方多打了一下，但不发出手事件（百器）
+func extra_strike(_ctx: BattleContext, _fired_side: int) -> void:
+	pass
+
+
 ## 自己有道具被停住了（[ItemHold]）
 func halted(_ctx: BattleContext) -> void:
 	pass
@@ -216,8 +227,8 @@ static func is_mark(buff: StringName) -> bool:
 	return String(buff).begins_with("foe_")
 
 
-static func show_mark(ctx: BattleContext, owner: CombatantRuntime, def: BuffDef) -> void:
-	var added := owner.apply_buff(def, 1, ctx.now)
+static func show_mark(ctx: BattleContext, owner: CombatantRuntime, def: BuffDef, n := 1) -> void:
+	var added := owner.apply_buff(def, n, ctx.now)
 	var payload := {"buff": String(def.id), "delta": added, "stacks": owner.stacks_of(def.id)}
 	if def.duration_sec > 0.0:
 		payload.merge(owner.find_buff(def.id).timer_payload())     # 有时限的标记，头上跟着倒数

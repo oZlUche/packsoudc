@@ -18,8 +18,6 @@ const CORNERED := &"god_brute_cornered"
 const DEATHFIGHT := &"god_brute_deathfight"
 ## 次序（A 地、B 水、C 火、D 风）→ 借来的那张
 const ORDERS: Dictionary[String, StringName] = {"BADA": TOIL, "DACA": PRACTICE, "CABDC": CORNERED, "CDBAC": DEATHFIGHT}
-## 星轨仪本来的两条：没有神牌时线上是谁也记名，换过去才算换名
-const PLAIN: Array[String] = ["AA", "BB"]
 ## 这一步动身时记下的 {gold, xp}
 const STEP := "star_gods_step"
 
@@ -39,16 +37,21 @@ static func _row(id: String, on: bool) -> Dictionary:
 
 
 ## 自己的星轨仪这一刻的线；没带 = 空
-static func _own_lines(run: RunState) -> Array:
+static func own_lines(run: RunState) -> Array:
 	var chart := Rules.bag(run, &"star_ruler")
 	return Core.with_tail(Grid.read(run.board, chart.uid, "ruler", Items.LISTED, StarColumns.shut_uids(run)), StarColumns.tail(run, chart.uid)) if chart != null else []
+
+
+## 自己星轨仪上每条线对上谁。拿了渎神就跟着换名冷却走，借成神牌的那条不再算普通的
+static func own_hits(run: RunState) -> Array:
+	var core := run.star_core
+	return core.name_lines(own_lines(run), rows(run) + core.plain_rows(), core.own if has(run) else core.Distance.new(), false, run.board)
 
 
 ## 每条线现在是谁（配方 id，空 = 没有）。[param commit] = 真的要用了（动身、开战），记名、记冷却
 static func _named(run: RunState, commit: bool) -> Array[String]:
 	var core := run.star_core
-	var plain := PLAIN.map(func(id: String) -> Dictionary: return _row(id, true))
-	var hits: Array = core.name_lines(_own_lines(run), rows(run) + plain, core.own, commit, run.board)
+	var hits: Array = core.name_lines(own_lines(run), rows(run) + core.plain_rows(), core.own, commit, run.board)     # 没有神牌时线上是谁也记名，换过去才算换名
 	if core.ready_for(run):
 		hits.append_array(core.hits(run, commit))
 	var out: Array[String] = []
@@ -74,7 +77,7 @@ static func laid_out(run: RunState) -> Array[Array]:
 	if not has(run):
 		return out
 	var core := run.star_core
-	var pairs := [[_own_lines(run), core.own]]
+	var pairs := [[own_lines(run), core.own]]
 	if core.ready_for(run):
 		pairs.append([core.lines(run), core.distance])
 	for pair: Array in pairs:

@@ -4,15 +4,13 @@
 ## - 引星「征途」：直接伤害加成是 [DamageAmp]；进核心战先白打一次，见 [method entered]
 ## - 【连星】：猎户座追加一次、天秤座回一口血
 ## - 【借星】【合相】：第一次有效治疗多回几成，见 [method healing]、[FirstHealMore]；加伤害的两条是 [DamageAmp]
-## - 【辉映】：武器自主出手少耗耐力；经尺上排两件治疗品：首次治疗多回几点
+## - 【辉映】：武器自主出手少耗耐力
 class_name AstrologerBattle
 extends RoleBattle
 
 #region 牌（开战前填好）
 ## 【辉映】武器 uid → 自主出手少耗百分之几
 var discount: Dictionary = {}
-## 经尺的首次治疗额外回多少（定点）
-var stream := 0
 ## 【拾光】首次等待缩短百分之几
 var glimmer := 0
 ## 引星「征途」：直接伤害加百分之几、首次等待再缩短百分之几、开战白打一次（没有武器就按生命上限给百分之几的护甲；0 = 不打）
@@ -45,7 +43,6 @@ static func of(holder: RefCounted) -> AstrologerBattle:
 func fresh() -> RoleBattle:
 	var r := AstrologerBattle.new()
 	r.discount = discount.duplicate()
-	r.stream = stream
 	r.glimmer = glimmer
 	r.guide_damage = guide_damage
 	r.guide_haste = guide_haste
@@ -159,12 +156,6 @@ func healing(me: CombatantRuntime, amount: int) -> int:
 ## 没满血，回了才算有效
 static func hurt_now(me: CombatantRuntime) -> bool:
 	return me.resources.current(BattleStats.RES_HP) < me.resources.maximum(BattleStats.RES_HP)
-
-
-func heal_more(_me: CombatantRuntime) -> int:
-	var extra := stream
-	stream = 0
-	return extra
 
 
 ## 天秤座：第一次受伤后还活着，回已损生命的两成

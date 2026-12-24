@@ -25,12 +25,12 @@
   ],
   "species": "construct",
   "bagless": true,
-  "signature_only": true,
   "loot_filler": [
     "ship_nail"
   ],
   "loot_chance": {
     "tarred_rope": 0.5
   },
+  "signature_only": true,
   "trick": "barnacle_grow"
 }

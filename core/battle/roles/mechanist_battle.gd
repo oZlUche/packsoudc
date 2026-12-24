@@ -247,8 +247,10 @@ func interject(ctx: BattleContext, me: CombatantRuntime) -> bool:
 		var row: Dictionary = pending[uid]
 		if me.resources.current(BattleStats.RES_STAMINA) < int(row.need):
 			continue
-		pending.erase(uid)
 		var source := RuleEngine._own_rule(me, row.source)
+		if source != null and ItemHold.holds(me, source, ctx.now):
+			continue     # 停着的那件等停完再推
+		pending.erase(uid)
 		if source == null:
 			continue
 		var driver := RuleContext.create(ctx, me, source)
