@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [GARDENER-02](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-02) | 移栽、留种、野炊、药食同源、林海、丰收、复种 | fix-01 | `collab/gardener-02-r1` | 已交 #3187，待合 |
 > | [GARDENER-03](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-03) | 嫁接、连根、篱笆、九张基础专属 | fix-02 | `collab/gardener-03-r1` | 已指定，待开工 |
-> | [GARDENER-04](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-04) | 共生菌袋、寄生、菌灵、菌丝 | fix-01 | `collab/gardener-04-r1` | 已认领，开发中 |
+> | [GARDENER-04](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-04) | 共生菌袋、寄生、菌灵、菌丝 | fix-01 | `collab/gardener-04-r1` | 已交 [#3202](https://github.com/oZlUche/packsoudc/pull/3202)，待合 |
 >
 > 全稿都已接手。
 
