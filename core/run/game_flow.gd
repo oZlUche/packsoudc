@@ -2085,6 +2085,21 @@ var stall_sold := Vector2i.ZERO
 
 func stall_open() -> bool:
 	return profile != SliceProfile.SLICE and MetaState.FrontStall.open(meta)
+
+
+## AGAIN-01：小摊照上回摆，缺的空着；存不上原样放回去
+func stall_again() -> bool:
+	if not AgainDesk.open(self, SameAgain.STALL):
+		return false
+	var before := BrewBarrel.spots_of(meta, meta.stall.grid)
+	var pending := meta.reward_pending.duplicate()
+	meta.stall.lay_out(meta, AgainDesk.cells(self, SameAgain.STALL))
+	var saved := save_meta()
+	if not saved:
+		BrewBarrel.spots_back(meta, meta.stall.grid, before)
+		meta.reward_pending.assign(pending)
+	meta.changed.emit()
+	return saved
 #endregion
 
 

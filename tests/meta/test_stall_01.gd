@@ -282,3 +282,53 @@ static func run_economy(t: TestCase) -> void:
 	ItemStory.begin(sword, ItemStory.FORGE)
 	t.eq(f.meta.stall.choose(f.meta, Stall.JUDGE, RATIO)["pay"], _worth(sword, 1.1), "自己打的装备，识货的只给平常价")
 	_bye(f)
+
+
+## AGAIN-01：同一样摆法带着出征三次才有【照上回】；缺的空着，别的不挡就不动；当天买的、锁着的、武器不拿来凑；读档还在；存不上原样放回
+static func run_again(t: TestCase) -> void:
+	t.begin("AGAIN-01 · 小摊照上回摆")
+	var f := _flow("again")
+	var s := f.meta.stall
+	for k in 3:
+		t.check(not AgainDesk.open(f, SameAgain.STALL), "第 %d 次以前没有" % (k + 1))
+		_lay(f, &"bandage", 0, 0)
+		_lay(f, &"iron_ore", 2, 1)
+		_lay(f, &"longsword", 4, 0)
+		s.after_run(f.meta, "again%d" % k, RATIO)
+		for it: ItemInstance in s.grid.items():
+			s.grid.remove(it.uid)
+	t.check(AgainDesk.open(f, SameAgain.STALL), "三次以后有了")
+	var cells := AgainDesk.cells(f, SameAgain.STALL)
+	t.eq(cells.map(func(c: Dictionary) -> String: return c["id"]), ["bandage", "iron_ore"], "长剑不记")
+	t.eq(MetaState.from_dict(JSON.parse_string(JSON.stringify(f.meta.to_dict())), f.items, GameFlow.load_meta_rules()).same, f.meta.same, "读档还记得")
+	var ore := _put(f, &"iron_ore")
+	var fresh := _put(f, &"bandage")
+	s.note_bought(fresh.uid)
+	var stick := _lay(f, &"wooden_stick", 0, 0)
+	var p := AgainDesk.plan(f, SameAgain.STALL)
+	t.eq([p["miss"], p["fill"]], [1, {}], "绷带是当天买的，算缺；不出【补齐】")
+	t.check(f.stall_again(), "照着摆")
+	t.check(s.grid.has_item(ore.uid) and ore.origin == Vector2i(2, 1) and s.grid.has_item(stick.uid), "矿石回到老位置，木棍不挡就不动")
+	t.eq(s.gaps_of(cells).size(), 1, "绷带那格还空着")
+	s.fresh.clear()
+	t.check(f.stall_again() and s.gaps_of(cells).is_empty(), "绷带能卖了：补上")
+	t.check(not s.grid.has_item(stick.uid) and f.meta.warehouse.has_item(stick.uid), "挡着的木棍收回仓库")
+	_bye(f)
+
+
+static func run_again_unsaved(t: TestCase) -> void:
+	t.begin("AGAIN-01 · 小摊：存不上，每件原样放回")
+	var f := _flow("again_unsaved")
+	var s := f.meta.stall
+	for k in 3:
+		SameAgain.note_stall(f.meta.same, [{"id": "iron_ore", "x": 2, "y": 1, "rot": 0}])
+	var ore := _put(f, &"iron_ore")
+	var stick := _lay(f, &"wooden_stick", 2, 0)
+	var page := f.meta.warehouse.page_of(ore.uid)
+	var spot := [page, ore.origin, stick.origin]
+	var path := f.meta_path
+	f.meta_path = "user://no_such_dir/x/meta.json"
+	t.check(not f.stall_again(), "没成")
+	f.meta_path = path
+	t.eq([f.meta.warehouse.page_of(ore.uid), ore.origin, stick.origin, s.grid.item_count()], spot + [1], "都在原处")
+	_bye(f)
