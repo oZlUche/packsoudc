@@ -15,6 +15,7 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"journal_bag_2", &"journal_bag_3", &"journal_bag_4", &"rescue_pack_2", &"rescue_pack_3", &"rescue_pack_4",
 	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling",
 	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
+	&"ring_shield", &"wax_shield", &"spiked_board", &"spring_buckler", &"oilskin_umbrella",     # SHIELD-01
 	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve",
 	&"drover_whip", &"casting_net", &"stone_flail", &"glazed_knife", &"return_dart", &"toll_pike",
 	&"mirror_pack", &"mirror_pack_fine", &"mirror_pack_master", &"rift_bag", &"rift_bag_long", &"rift_bag_master",

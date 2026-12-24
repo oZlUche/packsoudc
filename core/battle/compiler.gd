@@ -539,7 +539,7 @@ static func _apply_adjacency(
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
 				_link(links, uid, other)
-				if profile.grant_push > 0.0:
+				if profile.grant_push > 0.0 or profile.grant_link:
 					(pushes.get_or_add(uid, []) as Array).append(other)     # WEAPON-01
 				for mod in profile.grant_mods:
 					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多
