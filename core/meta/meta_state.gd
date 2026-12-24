@@ -201,6 +201,8 @@ var bench_carry: Dictionary = {}
 var last_trip: Dictionary = {}
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
+## RETURN-01：【收拾】每一类上回选的做法（[HomeTidy]，类 → 做法；放仓库不记）
+var home_ways: Dictionary = {}
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
@@ -1055,12 +1057,14 @@ func mark_rules_seen(chapter_id: StringName) -> void:
 
 
 ## 091（作者定）：基地商店 —— 卖掉仓库里的一件，按定价的 [param ratio] 进钱（钱现在还没处花，先攒着）。返回得了多少；没这件 -1
-func sell_item(uid: int, ratio: float = 0.5) -> int:
-	var inst := warehouse.get_item(uid)
+## RETURN-01：[param from] = 从哪儿卖（不给 = 仓库；【收拾】从带回来的棋盘上直接卖）
+func sell_item(uid: int, ratio: float = 0.5, from: ItemContainer = null) -> int:
+	var box: ItemContainer = from if from != null else warehouse
+	var inst := box.get_item(uid)
 	if inst == null or inst.is_locked_by_player() or inst.def.is_unique() or inst.def.is_ticket() or inst.def.is_commission() or P07ExpeditionBags.is_loan(inst):     # 230：锁住的不卖；281：独一的不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
-	warehouse.remove(uid)
+	box.remove(uid)
 	funds += price
 	changed.emit()
 	return price
@@ -1349,6 +1353,8 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.duplicate(true)     # RELIC-01
 	if not callers.is_empty():
 		out["callers"] = callers.duplicate(true)     # GATE-01
+	if not home_ways.is_empty():
+		out["home_ways"] = home_ways.duplicate()     # RETURN-01：都放仓库就不写
 	if not puzzles.is_empty():
 		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
 	if not bench_carry.is_empty():
@@ -1583,6 +1589,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
+	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
 	for id in d.get("coach_done", []):

@@ -105,6 +105,8 @@ func ledger() -> LedgerView:
 
 ## 277 第 1 条：确认键 = 这一步的「继续」
 func confirm_key(_space: bool) -> bool:
+	if home_sheet() != null:     # RETURN-01：单子开着，不替他点「继续」
+		return false
 	if _continue == null or _continue.disabled or not _continue.is_visible_in_tree():
 		return false
 	_continue.pressed.emit()
@@ -729,6 +731,7 @@ func _add_warehouse(col: VBoxContainer) -> void:
 	_wh.art_buttons = true
 	_wh.board_cell = BOARD_CELL
 	_wh.setup(flow, font)
+	_wh.home_asked.connect(open_home_tidy.bind(_wh))     # RETURN-01
 	_wh.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_wh)
 	if _area != null:     # 量石板内容区（锚在屏上，不随内容变）；量滚动区会被仓库撑宽、越放越大
