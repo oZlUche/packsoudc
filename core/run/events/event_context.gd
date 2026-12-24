@@ -40,6 +40,8 @@ var search_kind: String = ""
 ## TECH-TREE-02：先看两份再搜，看完回到哪个事件（[LookTwoStep] 写）
 var look_two: StringName = &""
 var open_shop: bool = false
+## NIGHT-01 夜市：逛第几个摊子（-1 = 不逛；[OpenStall] 写）
+var open_stall: int = -1
 var start_battle: bool = false
 var next_event: StringName = &""
 ## 猎手（071）：迎战 / 逃跑

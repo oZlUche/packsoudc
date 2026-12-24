@@ -62,7 +62,9 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 	if MovingModule.is_room(node):     # AREA-02
 		return UiText.t("node.hint.search_room")
 	if node != null and Weather.hidden(run, node.id):     # WEATHER-01：雾里只说看不清
-		return TextTemplate.render(UiText.t("weather.hidden"), {})
+		return TextTemplate.render(UiText.t("night.hidden" if Night.dark(run) else "weather.hidden"), {})
+	if node != null and node.content.has(Night.SHUT):     # NIGHT-01
+		return UiText.t("night.shut")
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁
 		return _countdown_line(run, node, _guard_line(run, node, TextTemplate.render(UiText.t("node.tip.unknown_enemy"), TextTemplate.context_for(run, null))))
 	if node != null and node.content.has(NodeEvents.PEEKED) and NodeEvents.shown_type(node) != node.type:

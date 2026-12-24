@@ -842,6 +842,13 @@ func _on_ice_broke(_a: int, _b: int) -> void:
 	_hud_host.notice(UiText.t("weather.ice_broke"), true)
 
 
+## NIGHT-01：天亮了、灯暗了、店关着门
+func _on_night(key: String) -> void:
+	_note("　" + UiText.t(key))
+	_hud_host.notice(UiText.t(key), true)
+	_refresh_hud()
+
+
 ## MAP05-E：手炉自动添火，说清烧了什么
 func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	if why != HandWarmer.REASON:
@@ -2461,6 +2468,8 @@ func _adopt() -> void:
 	_init_field_rest()
 	_run.travel.moved.connect(_on_moved)
 	_run.ice_broke.connect(_on_ice_broke)
+	_run.night_told.connect(_on_night)     # NIGHT-01
+	_run.events.shop_shut.connect(func(_n: MapNode) -> void: _on_night("night.shut"))
 	_run.travel.waited.connect(func(actions: int):
 		_note("　原地等待：%s −%d" % [Glossary.COUNTDOWN_WORD, actions])
 		_after_move())
@@ -3287,11 +3296,13 @@ func _refresh_kit_marks() -> void:
 		LanternModule.of(_run).marks() if LanternModule.of(_run) != null else {},     # AREA-01：每一摊卖哪一类
 		WaymarkModule.of(_run).tags() if WaymarkModule.of(_run) != null else {},     # TECH-LAB-01
 		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {},     # ENVOY-01：问到的那家店卖哪一类
-		EventChain.marks(_run)]     # CHAIN-01：连环事件的后一段
+		EventChain.marks(_run),     # CHAIN-01：连环事件的后一段
+		Night.marks(_run)]     # NIGHT-01：关门的店、夜市
 	for add: Dictionary in more:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+	_view.night = Night.dark(_run)     # NIGHT-01
 	_view.fogged = Weather.hidden_ids(_run)     # WEATHER-01
 
 

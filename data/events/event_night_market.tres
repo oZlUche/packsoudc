@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_mtn1a"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_a5n5q"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/open_stall.gd" id="3_46o2d"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_w4kwr"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/revisit_later.gd" id="5_s72nr"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_1c4ih"]
+
+[sub_resource type="Resource" id="Resource_ofwv7"]
+script = ExtResource("3_46o2d")
+
+[sub_resource type="Resource" id="Resource_b43gk"]
+script = ExtResource("1_mtn1a")
+label = "看兵器"
+labels = {
+"en": "See the weapons"
+}
+outcomes = Array[ExtResource("2_a5n5q")]([SubResource("Resource_ofwv7")])
+
+[sub_resource type="Resource" id="Resource_e6giu"]
+script = ExtResource("3_46o2d")
+stall = 1
+
+[sub_resource type="Resource" id="Resource_e1ie7"]
+script = ExtResource("1_mtn1a")
+label = "看材料"
+labels = {
+"en": "See the materials"
+}
+outcomes = Array[ExtResource("2_a5n5q")]([SubResource("Resource_e6giu")])
+
+[sub_resource type="Resource" id="Resource_rx3it"]
+script = ExtResource("3_46o2d")
+stall = 2
+
+[sub_resource type="Resource" id="Resource_qsp3d"]
+script = ExtResource("1_mtn1a")
+label = "看杂货"
+labels = {
+"en": "See the sundries"
+}
+outcomes = Array[ExtResource("2_a5n5q")]([SubResource("Resource_rx3it")])
+
+[sub_resource type="Resource" id="Resource_5x67e"]
+script = ExtResource("5_s72nr")
+
+[sub_resource type="Resource" id="Resource_okamk"]
+script = ExtResource("1_mtn1a")
+label = "走了"
+labels = {
+"en": "Leave"
+}
+outcomes = Array[ExtResource("2_a5n5q")]([SubResource("Resource_5x67e")])
+
+[resource]
+script = ExtResource("6_1c4ih")
+id = &"event_night_market"
+title = "夜市"
+titles = {
+"en": "Night Market"
+}
+text = "三盏纸灯，三块摊布。天亮就收。"
+texts = {
+"en": "Three paper lamps, three cloths on the ground. Gone by dawn."
+}
+options = Array[ExtResource("1_mtn1a")]([SubResource("Resource_b43gk"), SubResource("Resource_e1ie7"), SubResource("Resource_qsp3d"), SubResource("Resource_okamk")])

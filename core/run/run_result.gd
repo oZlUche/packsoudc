@@ -68,6 +68,8 @@ var board_size: Vector2i = Vector2i.ZERO
 var value: int = 0
 ## 091：这一局击败了核心（BOSS）没有 —— 成就的条件看它
 var boss_cleared: bool = false
+## NIGHT-01：夜里走的，打赢首领时天亮了
+var dawn := false
 ## ROLE-MERCHANT-01：行商付钱谈判过关（不算击败核心；开下一张主图，不推进难度）
 var core_negotiated: bool = false
 ## ACH-01：成就要记的事（[method Feats.of_run]）
@@ -210,6 +212,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.found.sort()
 	r.board_size = state.board.size if state.board != null else Vector2i.ZERO
 	r.boss_cleared = state.boss_cleared
+	r.dawn = Night.chosen(state) and not Night.dark(state)
 	r.core_negotiated = state.core_negotiated
 	r.feats = Feats.of_run(state, extracted)
 	r.scale_id = state.scale_id()

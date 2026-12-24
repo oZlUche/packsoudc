@@ -1,0 +1,48 @@
+{
+  "id": "moth_dust",
+  "display_name": "蛾粉",
+  "display_names": {
+    "en": "Moth Dust"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "plant",
+    "no_random_source"
+  ],
+  "material": "herb",
+  "stands_for": "plant",
+  "wild": {
+    "base_stats": {
+      "damage": 6,
+      "crit_chance": 5
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 0.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 2.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}
