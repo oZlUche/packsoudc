@@ -349,6 +349,10 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			return {"screen": "商店", "goods": goods}
 		GameFlow.Screen.CHEST:
 			return _play_chest(f, f.last_payload.get("node"))
+		GameFlow.Screen.HANDS:     # 摆什么要自己动手（测试里放），这里只打开看一眼就收起
+			var table := f.run.cart as HandsTable
+			f.hide_overlay()
+			return {"screen": "动手摆", "id": String(table.kind), "size": table.bed.size}
 		GameFlow.Screen.SPOT:
 			return _play_spot(f)
 		GameFlow.Screen.RANSOM:

@@ -39,7 +39,7 @@ static func move(
 		else:
 			# 回滚。place 是先校验后写入的全有全无操作，
 			# 失败时未触碰任何格子，因此这里一定放得回去。
-			if not from.place(inst, saved_origin, saved_rot):
+			if not from.place(inst, saved_origin, saved_rot) and not from.put_back(inst, saved_origin, saved_rot):
 				push_error(
 					"InventoryService.move: uid %d 回滚失败，容器状态已损坏" % uid
 				)

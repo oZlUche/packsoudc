@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TROPHY-01](../collaboration/推进/发布/2026-12-24-内容第二十九批.md#trophy-01) | 首领留下的大件 | claude-3 | `collab/trophy-01-r1` | 已交 #3312 |
+> | [TROPHY-01](../collaboration/推进/发布/2026-12-24-内容第二十九批.md#trophy-01) | 首领留下的大件 | claude-3 | `collab/trophy-01-r1` | 已入 main #3312 |
 >
 > 全稿都已接手。
 

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_6ao1q"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ehwo6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/open_hands.gd" id="3_ivq3p"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_t6pcb"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_f1yi3"]
+
+[sub_resource type="Resource" id="Resource_1dca4"]
+script = ExtResource("3_ivq3p")
+
+[sub_resource type="Resource" id="Resource_oiu2q"]
+script = ExtResource("1_6ao1q")
+label = "往右边摆"
+labels = {
+"en": "Load the right side"
+}
+outcomes = Array[ExtResource("2_ehwo6")]([SubResource("Resource_1dca4")])
+
+[sub_resource type="Resource" id="Resource_adkc0"]
+script = ExtResource("1_6ao1q")
+label = "走开"
+labels = {
+"en": "Walk away"
+}
+
+[resource]
+script = ExtResource("5_f1yi3")
+id = &"event_hands_scale"
+title = "两边一样重"
+titles = {
+"en": "An Even Balance"
+}
+text = "一架很大的天平，左边放着一只石头狮子，写着「{hands_weight}」。"
+texts = {
+"en": "A huge pair of scales. On the left sits a stone lion with \"{hands_weight}\" carved into it."
+}
+options = Array[ExtResource("1_6ao1q")]([SubResource("Resource_oiu2q"), SubResource("Resource_adkc0")])

@@ -395,7 +395,7 @@ func _add_insight(page: Control) -> void:
 	page.add_child(_place(_side, INSIGHT_AT, Vector2(INSIGHT_W, 0)))
 	var rules := ScoreRules.load_rules()
 	var sheet := side_sheet(_r if not rules.insight_ladder.is_empty() else null, rules, flow.meta.insight, flow.tech_target_line(),
-		flow.last_commissions, flow.meta)     # 统一教程 D2：切片也发见识
+		flow.last_commissions.merged({"cargo": flow.last_cargo}), flow.meta)     # 统一教程 D2：切片也发见识
 	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
 		_side.add_child(sheet)
@@ -618,6 +618,8 @@ static func _commission_row(row: Dictionary) -> HBoxContainer:
 		h.add_child(_stamp(UiText.t("result.com_ready")))
 	elif String(row["state"]) == "void":
 		h.add_child(_stamp(UiText.t("result.com_void")))     # NOTE-02
+	elif String(row["state"]).begins_with("cargo."):
+		h.add_child(_stamp(UiText.t(String(row["state"]))))     # CARGO-01
 	else:
 		h.add_child(_ink(UiText.t("commission.progress") % [int(row["done"]), int(row["need"])], 15, LedgerView.INK_DIM))
 	return h
@@ -667,6 +669,10 @@ static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionar
 		out.append(row)
 	for v: Dictionary in got.get("void", []):     # NOTE-02：借的货捆没带回来
 		out.append(v.merged({"state": "void", "done": 0, "need": 1}))
+	var goods: Dictionary = got.get("cargo", {})     # CARGO-01：捎的货怎么了
+	if not goods.is_empty():
+		var id := StringName(String(goods["id"]))
+		out.append({"id": id, "name": String(goods["name"]), "faction": String(Cargo.faction_of(id)), "state": "cargo.end_" + String(goods["end"]), "done": 0, "need": 1})
 	return out
 
 

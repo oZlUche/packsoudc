@@ -167,6 +167,27 @@ func set_blocked(c: Vector2i, blocked: bool) -> bool:
 	return true
 
 
+## AREA-03：这一格湿了。和 [method set_blocked] 一样不能再放东西，但已经压着的那件留在原处，拿走以后才放不回来
+func soak(c: Vector2i) -> void:
+	if in_bounds(c) and not is_blocked(c):
+		_blocked[_idx(c)] = 1
+		_notify_changed()
+
+
+## AREA-03：没搬成，放回刚才压着的地方。那几格湿了也算数（只有搬运失败的退回用它）
+func put_back(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
+	var wet: Array[int] = []
+	for c in inst.def.cells_rotated(rot):
+		if in_bounds(origin + c) and is_blocked(origin + c):
+			wet.append(_idx(origin + c))
+	for i in wet:
+		_blocked[i] = 0
+	var ok := place(inst, origin, rot)
+	for i in wet:
+		_blocked[i] = 1
+	return ok
+
+
 ## 255：缺格数（[method is_blocked] 的格）
 func blocked_count() -> int:
 	var n := 0
@@ -417,6 +438,8 @@ func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 		return false
 	if vow != null and not vow.may_place(self, inst, origin, rot):
 		return false
+	if inst.kept_rotation() >= 0 and rot != inst.kept_rotation():
+		return false     # CARGO-01
 	if inst.is_pinned() and not inst.state.has("role_loan") and requires_bag and not acts_as_bag(inst.def):
 		return _pin_fits(inst.def.cells_rotated(rot), origin, inst.uid, not inst.is_anchored(), inst.def)
 	if can_place_def(inst.def, origin, rot, inst.uid):
@@ -1289,6 +1312,12 @@ func try_add(inst: ItemInstance, allow_rotate: bool = true) -> bool:
 	if vow != null and vow.is_set(inst):     # RULE-RUN-01：定过位置的只回原处
 		var spot := BoardVow.spot_of(inst)
 		return place(inst, Vector2i(spot[0], spot[1]), spot[2])
+	if inst.kept_rotation() >= 0:     # CARGO-01：转不得，只找位置
+		for y in size.y:
+			for x in size.x:
+				if place(inst, Vector2i(x, y), inst.kept_rotation()):
+					return true
+		return false
 	var fit := find_first_fit(inst.def, allow_rotate)
 	if not fit["found"]:
 		return false

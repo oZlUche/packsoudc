@@ -610,7 +610,72 @@ func compare_ways() -> String:
 #endregion
 
 
+#region CARGO-01 难带的货
+var _cargo_shade: Control = null
+
+
+## 送到了：弹出那一句、给了多少、三样里挑一样。没挑完读档回来还在
+func _sync_cargo() -> void:
+	var mod := CargoModule.of(_run)
+	if mod == null or not mod.waiting or cargo_sheet() != null or not _map_available():
+		return
+	_cargo_shade = _shade(0.7, true)
+	_cargo_shade.name = "CargoSheet"
+	var panel := _modal_panel(Names.of(_run.items.get_def(mod.cargo)), 24)
+	panel.custom_minimum_size.x = 460
+	_cargo_shade.get_child(0).add_child(panel)
+	var col := _vbox(14)
+	panel.content.add_child(col)
+	col.add_child(UiTheme.make_wrapped(Cargo.line_of(mod.cargo, mod.tier), 19, UiPalette.FG, 412))
+	var got := _hbox(16)
+	got.add_child(CoinLabel.make(Cargo.pay_of(mod.tier), 18))
+	got.add_child(_label(UiText.t("commission.reward_rep") % Cargo.rep_for(mod.tier), 18, UiPalette.FG))
+	col.add_child(got)
+	if mod.pool.is_empty():
+		var ok := _button(UiText.t("arrive.ok"), pick_cargo.bind(-1), 14)
+		ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(ok)
+		return
+	col.add_child(_label(UiText.t("cargo.choose"), 15, UiPalette.DIM))
+	for i in mod.pool.size():
+		var def := _run.items.get_def(StringName(String(mod.pool[i]["id"])))
+		var n := int(mod.pool[i]["n"])
+		var row := _hbox(12)
+		row.name = "Pick_%d" % i
+		var icon := TextureRect.new()
+		icon.texture = ItemPainter.art_of(def, 56.0)
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var name_l := _label(Names.of(def) if n == 1 else "%s ×%d" % [Names.of(def), n], 18, UiPalette.rarity_color(def.rarity))
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		var key := _button(UiText.t("commission.choose"), pick_cargo.bind(i), 14)
+		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(key)
+		col.add_child(row)
+
+
+func cargo_sheet() -> Control:
+	return _cargo_shade if _cargo_shade != null and is_instance_valid(_cargo_shade) and not _cargo_shade.is_queued_for_deletion() else null
+
+
+## 挑第 [param at] 样（-1 = 没东西挑，收起）
+func pick_cargo(at: int) -> void:
+	var got := CargoModule.of(_run).pick(at)
+	if cargo_sheet() != null:
+		_cargo_shade.queue_free()
+	_cargo_shade = null
+	for inst in got:
+		_on_card_gift(inst, true)
+	flow.save()
+#endregion
+
+
 func _sync_station() -> void:
+	_sync_cargo()
 	_sync_sketch()
 	_sync_joint()
 	_sync_rule()
@@ -626,6 +691,9 @@ func _sync_station() -> void:
 			else:     # MERCHANT-02【挑终点】还没挑
 				tags[two[0]] = MerchantRoute.tx("dest_near")
 				tags[two[1]] = MerchantRoute.tx("dest_far")
+		var goods := CargoModule.of(_run).tags() if CargoModule.of(_run) != null else {}     # CARGO-01
+		for id in goods:
+			tags[id] = goods[id] if not tags.has(id) else "%s · %s" % [tags[id], goods[id]]
 		var wants := MerchantMarket.labels(_run)     # TRADE-01：看见过的店想要什么
 		for id in wants:
 			tags[id] = wants[id] if not tags.has(id) else "%s · %s" % [tags[id], wants[id]]
@@ -634,6 +702,7 @@ func _sync_station() -> void:
 			tags[id] = odd[id] if not tags.has(id) else "%s · %s" % [odd[id], tags[id]]
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		tags.merge(RescueParcel.labels(_run))     # SCENE-01
+		tags.merge(GateCallers.labels(_run))     # GATE-01
 		tags.merge(ShrineFire.labels(_run))
 		if not _run.loft.is_empty():     # HIDDEN-02
 			var loft_tag := StillLoftBox.label(_run, int(_run.loft.node))
@@ -2601,6 +2670,11 @@ func _adopt() -> void:
 	if comm != null:
 		comm.marked.connect(_refresh_kit_marks)
 		comm.said.connect(say)
+	if CargoModule.of(_run) != null:     # CARGO-01
+		CargoModule.of(_run).changed_state.connect(func() -> void: _sync_station.call_deferred())
+		CargoModule.of(_run).said.connect(func(text: String):
+			say(text)
+			_hud_host.notice(text, false))
 	if JointModule.of(_run) != null:
 		JointModule.of(_run).noticed.connect(func(text: String):     # JOINT-05：见到缺件
 			say(text)

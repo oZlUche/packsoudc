@@ -208,6 +208,15 @@ func is_bonded() -> bool:
 	return state.has(PLEDGED_KEY) or String(state.get(ISSUED_KEY, "")) == LoanCase.EXHIBIT
 
 
+## CARGO-01 一整块玻璃：出发以后不能转方向，记着出发时朝哪边
+const KEEP_ROT_KEY := "keep_rot"
+
+
+## 只能朝哪边放；随便转 = -1
+func kept_rotation() -> int:
+	return posmod(int(state[KEEP_ROT_KEY]), 4) if state.has(KEEP_ROT_KEY) else -1
+
+
 func is_staked() -> bool:
 	return bool(state.get(STAKED_KEY, false))
 
@@ -428,6 +437,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(BagFold.KEY):     # TECH-FOLD-01：折过角的包先折好，补丁再贴
 		BagFold.restore(inst)
 	BagTune.normalize(inst)     # TECH-TUNE-01
+	Relics.restore(inst)     # RELIC-01：左右翻过来的
 	Stagger.normalize(inst)     # STAGGER-01
 	if inst.state.has("scav_patch_cells") and found.is_bag:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)

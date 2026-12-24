@@ -36,6 +36,8 @@ const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "
 	"bunkhouse", "cart", "root_house", "rolling_hold", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
 	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain", "sides", "boots", "night"]
+## 记在旧图 [member MapGraph.layout_meta] 里、却是整趟的几样：翻出过的碎块、镜子用过没有、来客写给这一趟的
+const ON_MAP: Array[String] = [Relics.PLACED, Relics.MIRROR_USED, GateCallers.IN_RUN]
 ## 两边都有份的：[method _mix] 里各写各的
 const MIXED: Array[String] = ["vitality", "tally", "exhibit", "encounter_actions", "theft_settlement", "andreus_ten", "modules"]
 
@@ -78,8 +80,10 @@ const MODULES := {
 	&"stagger": &"trip",
 	&"lantern": &"map",
 	&"moving": &"map",
+	&"well": &"map",
 	&"side_area": &"map",
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
+	&"cargo": &"trip",     # CARGO-01：送到了的记着；没送到的在新图另定一个收货点，见 [method _mix_modules]
 }
 
 
@@ -218,6 +222,9 @@ static func carry(old: RunState, fresh: RunState, first: Dictionary, held: Array
 			out.board.remove(inst.uid)     # 上一张图的运输单作废，货不带走
 		else:
 			inst.state.erase(ShopSession.SOLD_IN_KEY)     # 「在哪家店卖过」认的是上一张图的点
+	for key in ON_MAP:
+		if old.map.layout_meta.has(key):
+			out.map.layout_meta[key] = MapGraph.normalize(old.map.layout_meta[key]) if old.map.layout_meta[key] is Dictionary else old.map.layout_meta[key]
 	out.vitality.restore(1, HEAL)
 	return out
 
@@ -302,6 +309,8 @@ static func _mix_modules(a: Dictionary, d: Dictionary) -> void:
 			data["kept"]["at"] = -1
 	if a.get(SCALING) is Dictionary:
 		d[SCALING] = {"cfg": a[SCALING]["cfg"], "written": {}}     # 敌人倍率的开关是整趟的，写过哪些点不是
+	if d.get("cargo") is Dictionary and not bool(d["cargo"]["delivered"]):
+		d["cargo"]["to"] = -1     # 站上新图的出生点再定
 	if d.get("joint") is Dictionary:
 		d["joint"]["kept_at"] = -1
 #endregion

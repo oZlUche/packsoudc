@@ -245,7 +245,7 @@ func _on_grab_requested(view: ContainerView, uid: int, local_pos: Vector2) -> vo
 	grab_pending.emit(uid)     # P07-1U
 	_src_origin = inst.origin
 	_src_rot = inst.rotation
-	_rot = inst.rotation
+	_rot = inst.kept_rotation() if inst.kept_rotation() >= 0 else inst.rotation     # CARGO-01：掉在地上会转，拿起来还是原来的朝向
 	_source = from
 	_src_index = -1
 	# 先记下「正在拖」再从源容器拿走：源容器发 changed 时 is_dragging() 已经是真 ——
@@ -336,7 +336,7 @@ func grab_free(inst: ItemInstance, home: ItemContainer, home_at: Vector2i, home_
 	_src_origin = home_at
 	_src_rot = home_rot
 	_src_index = -1
-	_rot = inst.rotation
+	_rot = inst.kept_rotation() if inst.kept_rotation() >= 0 else inst.rotation
 	_source = home
 	_payload = {}
 	_inst = inst
@@ -399,8 +399,8 @@ func _input(event: InputEvent) -> void:
 ## 包也能转。内容物不跟着转，仍按原偏移画在残影上 —— 落到新轮廓之外的那些
 ## 会在放手时脱落到地上，残影上先给它们打好标记，玩家放手前就看得见代价。
 func rotate_dragged(step: int = 1) -> void:
-	if _inst == null or _inst.def == null or is_group_drag():
-		return     # 402：整组先不转（待作者定）
+	if _inst == null or _inst.def == null or is_group_drag() or _inst.kept_rotation() >= 0:
+		return     # 402：整组先不转（待作者定）；CARGO-01：玻璃转不得
 	_rot = posmod(_rot + step, 4)
 	# 抓取点必须跟着落进新的包围盒，否则旋转后物品会离奇地跳开
 	var box := _inst.def.shape.size_rotated(_rot)
@@ -1524,7 +1524,7 @@ func _restore() -> void:
 			push_error("DragLayer: 包 uid %d 连内容物放不回源容器，已丢失" % _inst.uid)
 		return
 	_inst.container_id = (_source as GridInventory).id     # 099：原样放回不算重新置入（取消拖拽不切信仰、不记信力）
-	if (_source as GridInventory).place(_inst, _src_origin, _src_rot):
+	if (_source as GridInventory).place(_inst, _src_origin, _src_rot) or (_source as GridInventory).put_back(_inst, _src_origin, _src_rot):     # AREA-03：压着湿格子的也回得去
 		return
 	# 原位没了（顶替之后取消，多半如此）。依次退而求其次，
 	# 每一级都比上一级更不合玩家心意，但都好过物品凭空消失。
@@ -1543,7 +1543,7 @@ func _restore_group() -> void:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
 		it.container_id = grid.id
-		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])):
+		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])) or grid.put_back(it, e["origin"] as Vector2i, int(e["rot"])):
 			continue
 		push_warning("DragLayer: uid %d 无法放回原位，改为自动装填" % it.uid)
 		if not grid.admit(it) and not (stash != null and stash.admit(it)):

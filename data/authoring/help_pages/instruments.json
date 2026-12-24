@@ -1,0 +1,29 @@
+{
+  "id": "instruments",
+  "display_name": "乐器",
+  "display_names": {
+    "en": "Instruments"
+  },
+  "category": "combat",
+  "order": 10,
+  "text": "乐器隔一段时间响一次，不打人，也不消耗耐力。响的时候帮自己一把，或者拖慢对手。\n\n两件不同的乐器在 {rule:ring_window} 秒以内先后响起，就会合上，这一次的效果都加倍。",
+  "texts": {
+    "en": "Instruments sound at regular intervals. They deal no damage and cost no Stamina. Each sound helps you or slows the enemy.\n\nWhen two different instruments sound within {rule:ring_window} s of each other, they ring together and both effects are doubled."
+  },
+  "related": [
+    "stamina_and_cooldown",
+    "staggering"
+  ],
+  "see_items": [
+    "hide_drum",
+    "bone_flute",
+    "hand_bell",
+    "reed_pipe",
+    "horn_lute"
+  ],
+  "where": "搜索和商店。",
+  "wheres": {
+    "en": "From searches and shops."
+  },
+  "met": "instruments"
+}
