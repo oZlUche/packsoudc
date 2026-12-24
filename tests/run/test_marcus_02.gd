@@ -360,6 +360,15 @@ static func _kit(c: TestSupport.Content, shields: int, ranks: Dictionary, honor 
 
 ## 同一套配置只打一遍：两组对照里不拿牌的那几列是同一批仗
 static var _scores := {}
+## 对手只生成一次：每套配置面对的是同一批（种子只看敌人和场次），生成一个比打一场贵得多
+static var _foes := {}
+
+
+static func _foe_of(c: TestSupport.Content, id: String, i: int) -> CombatantSpec:
+	var key := "%s:%d" % [id, i]
+	if not _foes.has(key):
+		_foes[key] = L._foe(c, id, 300 + i)
+	return _foes[key]
 
 
 static func _score(c: TestSupport.Content, shields: int, ranks: Dictionary, honor := 0) -> Dictionary:
@@ -367,14 +376,15 @@ static func _score(c: TestSupport.Content, shields: int, ranks: Dictionary, hono
 	if _scores.has(key):
 		return _scores[key]
 	var out := {}
+	var me := _kit(c, shields, ranks, honor)
 	for id in L.FOES:
 		var wins := 0
 		var clean := 0
 		for i in L.FIGHTS:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 5000 + i
-			var ctx := BattleContext.create(CombatantRuntime.from_spec(_kit(c, shields, ranks, honor), 0),
-				CombatantRuntime.from_spec(L._foe(c, id, 300 + i), 1), rng)
+			var ctx := BattleContext.create(CombatantRuntime.from_spec(me, 0),
+				CombatantRuntime.from_spec(_foe_of(c, id, i), 1), rng)
 			ctx.overtime = OvertimeRules.or_default(null)
 			var r := BattleSim.run_context(ctx)
 			if r.winner == 0:
