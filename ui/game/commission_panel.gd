@@ -21,6 +21,8 @@ signal hand_in_requested(id: StringName)
 signal choice_requested(id: StringName)
 ## ENVOY-01：营地里核对两份材料 —— 营地页弹窗
 signal case_requested(id: StringName)
+## ENVOY-02：点了借展厅
+signal exhibit_requested()
 ## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
 signal sub_changed(key: String)
 
@@ -296,7 +298,8 @@ func _facilities() -> PanelContainer:
 		facs.sort()
 		for fac in facs:
 			rows.append([f, StringName(String(fac))])
-	if rows.is_empty():
+	var bait := GuildPerks.has(flow.meta, GuildPerks.HOUSE)
+	if rows.is_empty() and not bait:
 		return null
 	var p := _paper()
 	p.name = "Facilities"
@@ -322,7 +325,28 @@ func _facilities() -> PanelContainer:
 			var b := ScrollKey.make(UiText.t("commission.go_story"), func(): show_story(fid))
 			b.name = "Story_" + String(key)
 			row.add_child(b)
+	if bait:     # GUILD-02：猎饵屋没有自己的页，在这一行里买
+		var row := UiTheme.hbox(8)
+		row.name = "BaitHouse"
+		col.add_child(row)
+		row.add_child(emblem(GuildPerks.FACTION, 28))
+		var name_ := UiTheme.make_label(UiText.t("bait.house"), 16, INK)
+		name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_)
+		var why := GuildPerks.buy_why(flow.meta, flow.items)
+		var b := ScrollKey.make(UiText.t("bait.buy") % GuildPerks.PRICE, func(): buy_bait())
+		b.name = "BuyBait"
+		b.disabled = why != ""
+		b.tooltip_text = why
+		row.add_child(b)
 	return p
+
+
+## 买一份猎饵；返回没买成的原因
+func buy_bait() -> String:
+	var why := flow.buy_bait()
+	_do(why == "")
+	return why
 
 
 ## 剧情卡露不露：接着的、办成过的、现在就能接的（要先选配方的那种）才露；还够不着的不露
@@ -565,6 +589,11 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	var scale_ := RepScale.make(flow.meta.commissions, f, flow.faith_defs)
 	scale_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(scale_)
+	if f.id == ExhibitHall.FACTION and ExhibitHall.open(flow.meta):
+		var hall := UiTheme.make_stone_button(UiText.t("exhibit.key"), func(): exhibit_requested.emit(), false, GIFT_KEY, 18)
+		hall.name = "ExhibitKey"
+		hall.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(hall)
 	var gk := gift_key(f)
 	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐

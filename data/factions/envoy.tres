@@ -43,6 +43,21 @@ nodes = Array[Dictionary]([{
 "id": "route_quote",
 "kind": "open",
 "rep": 50
+}, {
+"effect": "exhibit_hall",
+"id": "exhibit_hall",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "advance_order",
+"id": "advance_order",
+"kind": "open",
+"rep": 75
+}, {
+"effect": "tariff_pact",
+"id": "tariff_pact",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3

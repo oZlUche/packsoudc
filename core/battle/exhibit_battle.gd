@@ -79,7 +79,7 @@ static func resolve_due(ctx: BattleContext) -> void:
 			st["opened"] = true
 			var wall := _on(rt, "wall")
 			if not wall.is_empty():
-				preload("res://core/battle/damage/damage_resolver.gd")._expand_resource(rt, BattleStats.RES_ARMOR, int(wall["armor"]) * StatMath.ONE, &"exhibit_wall")
+				preload("res://core/battle/damage/damage_resolver.gd").expand_resource(rt, BattleStats.RES_ARMOR, int(wall["armor"]) * StatMath.ONE, &"exhibit_wall")
 			_open_wealth(ctx, rt, target)
 			if not _on(rt, "crossbow").is_empty():
 				st["volley_at"] = ctx.now
@@ -114,7 +114,7 @@ static func _open_wealth(ctx: BattleContext, rt: CombatantRuntime, target: Comba
 	if w.is_empty():
 		return
 	if int(w["armor"]) > 0:
-		preload("res://core/battle/damage/damage_resolver.gd")._expand_resource(rt, BattleStats.RES_ARMOR, int(w["armor"]) * StatMath.ONE, &"exhibit_gilded")
+		preload("res://core/battle/damage/damage_resolver.gd").expand_resource(rt, BattleStats.RES_ARMOR, int(w["armor"]) * StatMath.ONE, &"exhibit_gilded")
 	if int(w["physical"]) > 0 and _alive(rt, target):
 		DamageResolver.deal(ctx, target, int(w["physical"]) * StatMath.ONE, DamageTypes.PHYSICAL, rt.side, 0, DamagePacket.Route.EFFECT, ORIGIN_WEALTH)
 		ctx.drain()
@@ -179,7 +179,7 @@ static func after_land(ctx: BattleContext, victim: CombatantRuntime, packet: Dam
 	if not victim.exhibit.is_empty() and lost > 0 and victim.is_alive():
 		var cannon := _on(victim, "cannon")
 		if not cannon.is_empty():
-			preload("res://core/battle/damage/damage_resolver.gd")._expand_resource(victim, BattleStats.RES_ARMOR, lost, &"exhibit_cannon")
+			preload("res://core/battle/damage/damage_resolver.gd").expand_resource(victim, BattleStats.RES_ARMOR, lost, &"exhibit_cannon")
 			var shot := _pct_whole(lost, int(cannon["pct"]))
 			if shot > 0 and _alive(victim, foe):
 				if not _on(victim, "prism").is_empty():
@@ -269,7 +269,7 @@ static func _hit(ctx: BattleContext, rt: CombatantRuntime, target: CombatantRunt
 
 
 static func _armor(rt: CombatantRuntime, points: int, reason: StringName) -> void:
-	preload("res://core/battle/damage/damage_resolver.gd")._expand_resource(rt, BattleStats.RES_ARMOR, points * StatMath.ONE, reason)
+	preload("res://core/battle/damage/damage_resolver.gd").expand_resource(rt, BattleStats.RES_ARMOR, points * StatMath.ONE, reason)
 
 
 ## 这一击是不是 [param rt] 的柜外武器直接打的（展品不参战，进不了战斗，所以只看标签）
@@ -408,9 +408,12 @@ static func on_fire(ctx: BattleContext, rt: CombatantRuntime, uid: int) -> void:
 
 
 ## 狩猎旗：打下去之前敌人生命低于一半，柜外武器的直接伤害提高。返回改过的原始值
-static func banner(rt: CombatantRuntime, victim: CombatantRuntime, packet: DamagePacket) -> int:
-	var flag := _on(rt, "banner")
-	if flag.is_empty() or not _by_weapon(rt, packet) or victim.resources.current(BattleStats.RES_HP) * 2 >= victim.resources.maximum(BattleStats.RES_HP):
-		return packet.raw
-	return StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(int(flag["pct"])))
+static func amps(exhibit: Dictionary) -> Array[DamageAmp]:
+	var out: Array[DamageAmp] = []
+	var flag: Dictionary = exhibit.get("banner", {})
+	if not flag.is_empty():
+		var a := DamageAmp.make(&"banner", int(flag["pct"]), DamageAmp.When.FOE_UNDER_HALF)
+		a.tag = &"weapon"
+		out.append(a)
+	return out
 #endregion

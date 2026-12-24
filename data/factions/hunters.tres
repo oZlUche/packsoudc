@@ -43,6 +43,21 @@ nodes = Array[Dictionary]([{
 "id": "trail_sense",
 "kind": "boost",
 "rep": 50
+}, {
+"effect": "bait_house",
+"id": "bait_house",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "full_dress",
+"id": "full_dress",
+"kind": "open",
+"rep": 75
+}, {
+"effect": "release_log",
+"id": "release_log",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3
@@ -138,4 +153,28 @@ regular = Array[Dictionary]([{
 "en": "Check marked tracks: {n}"
 },
 "u": 15
+}, {
+"fresh": true,
+"goal": "near_beast",
+"name": "辨认足迹",
+"names": {
+"en": "Read the Prints"
+},
+"text": "到访标出的野兽旁边的 {n} 个点",
+"texts": {
+"en": "Visit spots next to marked beasts: {n}"
+},
+"u": 15
+}, {
+"fresh": true,
+"goal": "watch_beast",
+"name": "脚下留痕",
+"names": {
+"en": "Light Footprints"
+},
+"text": "观察 {n} 头标出的野兽，每头看旁边两处，不必打它",
+"texts": {
+"en": "Observe marked beasts from two spots beside each, no fight needed: {n}"
+},
+"u": 25
 }])

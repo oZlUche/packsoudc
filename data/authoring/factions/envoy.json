@@ -42,6 +42,24 @@
       "rep": 50,
       "kind": "open",
       "effect": "route_quote"
+    },
+    {
+      "id": "exhibit_hall",
+      "rep": 50,
+      "kind": "open",
+      "effect": "exhibit_hall"
+    },
+    {
+      "id": "advance_order",
+      "rep": 75,
+      "kind": "open",
+      "effect": "advance_order"
+    },
+    {
+      "id": "tariff_pact",
+      "rep": 100,
+      "kind": "open",
+      "effect": "tariff_pact"
     }
   ],
   "gift_every": 25,

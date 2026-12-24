@@ -121,6 +121,7 @@ var loft_learned := false     # HIDDEN-02：进过停摆夹层
 var ice_road_learned := false     # HIDDEN-03：走过冰下的路
 var bunkhouse_learned := false     # HIDDEN-04：进过老班房
 var cloud_learned := false     # HIDDEN-05：进过云上驿站
+var root_house_learned := false     # HIDDEN-06：进过根下人家
 var core_journal: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
@@ -362,7 +363,7 @@ func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int
 	warehouse.begin_batch()
 	for raw in raws:
 		var inst := ItemInstance.from_dict(raw as Dictionary, items) if raw is Dictionary and items != null else null
-		if inst == null or not keeps(inst.def):
+		if inst == null or not keeps(inst.def) or LoanCase.is_exhibit(inst):     # ENVOY-02：展品收回，不进仓库
 			continue
 		inst.uid = allocate_uid()
 		if warehouse.rescue(inst) >= 0:
@@ -1278,6 +1279,8 @@ func to_dict() -> Dictionary:
 		out["bunkhouse_learned"] = true
 	if cloud_learned:
 		out["cloud_learned"] = true
+	if root_house_learned:
+		out["root_house_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1424,6 +1427,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.ice_road_learned = d.get("ice_road_learned") is bool and d.ice_road_learned
 	m.bunkhouse_learned = d.get("bunkhouse_learned") is bool and d.bunkhouse_learned
 	m.cloud_learned = d.get("cloud_learned") is bool and d.cloud_learned
+	m.root_house_learned = d.get("root_house_learned") is bool and d.root_house_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))
@@ -1571,6 +1575,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			if (inst as ItemInstance).def != null:
 				m.lore.meet((inst as ItemInstance).def.id)
 	AffixRefresh.reconcile(m)     # P05-4：保护标记只留在待选目标上
+	ExhibitHall.reconcile(m)     # ENVOY-02
 	return m
 #endregion
 

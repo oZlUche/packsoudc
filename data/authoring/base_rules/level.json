@@ -2054,6 +2054,37 @@
       "also": "card_gardener_transplant",
       "role_text": "首次选择一种方式：收获后在原地再种一轮，或把这一轮带到下一处空白地点种下。之后每多选一次，收获时包里的种子多长1步，最多四次。"
     },
+    "card_gardener_fungus": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": true,
+      "max": 0,
+      "role_text": "得到一只2×2的菌袋。里面装着完整作物或种子时，每徒步走到3个新地点，菌袋就往前长1格。转动菌袋可以换方向。菌袋不带回营地。"
+    },
+    "card_gardener_parasite": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": true,
+      "max": 0,
+      "after": "card_gardener_fungus",
+      "role_text": "菌袋长到普通背包跟前时，把那只包也变成菌袋，格子和里面的东西都不变。被寄生的包每格多1点负重，撤离后恢复原样。"
+    },
+    "card_gardener_spirit": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": true,
+      "max": 0,
+      "after": "card_gardener_fungus",
+      "role_text": "每只菌袋每3秒发射一次孢子，不耗耐力，伤害随菌袋的格数提高。袋里的作物决定怎么发射，武器、盾牌、配件和种子各附加一种效果。"
+    },
+    "card_gardener_hypha": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "after": "card_gardener_fungus",
+      "role_text": "装着作物或种子的菌袋，每走到一个新地点，有20%的概率多攒1点生长。每多选一次，概率再加20%，最多三次。"
+    },
     "card_tamer_litter": {
       "kind": "explore",
       "character": "tamer",

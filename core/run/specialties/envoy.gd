@@ -1,11 +1,17 @@
 ## 边境使团 · 行商执照（ENVOY-01）：借一只占 2 格的封签货箱。站在一家店里把一件本局捡到的普通货封进去，到另一家店交掉：
 ## 拿那家的正常卖价，另加 [constant PCT]%（最多 [constant CAP] 金）。一局一次；封好不能取用、不能换，没交掉就带出去，原样归还。
 ## 封蜡秤记过价的、对开货囊正摆成对的不收；交货不走柜台，那两样的加价也碰不到它。走不到两家店的图不能选
+##
+## 关税协定（ENVOY-02，100 声望）：交货时可以改成只多 [constant PACT_PCT]%，货箱留下，再封一件交第二回；两回合计也不超过 [constant CAP] 金
 extends SpecialtyEffect
 
 const CRATE := &"envoy_crate"
 const PCT := 20
 const CAP := 30
+const PACT_PCT := 10
+## 出征时协定已经开了 / 已经按协定交过一回，多得了几金
+const PACT := "pact"
+const PACT_GOT := "pact_got"
 ## 封的时候在哪家店
 const FROM := "from"
 const DONE := "done"
@@ -29,6 +35,8 @@ func why(ctx: Dictionary, _pick: StringName) -> String:
 
 
 func start(m: SpecialtyModule) -> String:
+	if bool(m.run().module_input(SpecialtyModule.ID).get("pact", false)):
+		m.data[PACT] = true     # 出征时的声望：跟局存
 	return "" if two_shops(m.run().map, m.run().travel.current_id) else UiText.t("spec.two_shops")
 
 
@@ -88,8 +96,11 @@ func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 		return []
 	if inst == box and LoanCase.is_filled(box):
 		var away := here != int(m.data.get(FROM, -1))
-		return [{"id": &"spec_deliver", "label": UiText.t("spec.deliver") % pay_of(run, box), "why": "" if away else UiText.t("spec.other_shop"),
-			"run": func() -> String: return deliver(m)}]
+		var why_ := "" if away else UiText.t("spec.other_shop")
+		var out: Array[Dictionary] = [{"id": &"spec_deliver", "label": UiText.t("spec.deliver") % pay_of(run, box, m), "why": why_, "run": func() -> String: return deliver(m)}]
+		if bool(m.data.get(PACT, false)) and not m.data.has(PACT_GOT):
+			out.append({"id": &"spec_pact", "label": UiText.t("spec.pact") % pay_of(run, box, m, true), "why": why_, "run": func() -> String: return deliver(m, true)})
+		return out
 	if not LoanCase.is_filled(box) and fits(run, inst):
 		return [{"id": &"spec_seal", "label": UiText.t("spec.seal") % Names.of(box.def), "why": "", "run": func() -> String: return seal(m, inst)}]
 	return []
@@ -106,38 +117,47 @@ func seal(m: SpecialtyModule, inst: ItemInstance) -> String:
 	return UiText.t("spec.crated") % Names.of(inst.def)
 
 
-static func bonus_of(price: int) -> int:
-	return mini(CAP, floori(price * PCT / 100.0))
+static func bonus_of(price: int, pct: int = PCT, used: int = 0) -> int:
+	return clampi(floori(price * pct / 100.0), 0, CAP - used)
 
 
-## 在现在这家店交掉能拿多少
-static func pay_of(run: RunState, box: ItemInstance) -> int:
+## 在现在这家店交掉能拿多少。[param pact] = 按协定交第一回；交过一回的，第二回也只多一成
+static func pay_of(run: RunState, box: ItemInstance, m: SpecialtyModule = null, pact: bool = false) -> int:
 	var goods := LoanCase.members(box, run.items)
 	if goods.is_empty() or _shop_here(run) < 0:
 		return 0
 	var price := run.events.current_shop.sell_price_of(goods[0].def, goods[0])
-	return price + bonus_of(price)
+	var second := m != null and m.data.has(PACT_GOT)
+	return price + bonus_of(price, PACT_PCT if pact or second else PCT, int(m.data[PACT_GOT]) if second else 0)
 
 
-## 交货：给钱，箱子连货一起交走
-func deliver(m: SpecialtyModule) -> String:
+## 交货：给钱，箱子连货一起交走；[param pact] = 按协定，箱子空着留下，再封一件
+func deliver(m: SpecialtyModule, pact: bool = false) -> String:
 	var run := m.run()
 	var box := crate_of(run)
 	if box == null or not LoanCase.is_filled(box) or _shop_here(run) < 0 or _shop_here(run) == int(m.data.get(FROM, -1)):
 		return ""
 	var goods := LoanCase.members(box, run.items)
-	var pay := pay_of(run, box)
+	if pact and (not bool(m.data.get(PACT, false)) or m.data.has(PACT_GOT)):
+		return ""
+	var pay := pay_of(run, box, m, pact)
 	if goods.is_empty() or pay <= 0:
 		return ""
-	run.board.remove(box.uid)
+	if pact:
+		m.data[PACT_GOT] = pay - run.events.current_shop.sell_price_of(goods[0].def, goods[0])
+		m.data.erase(FROM)
+		box.state.erase(LoanCase.KEY)
+		run.board.touch()
+	else:
+		run.board.remove(box.uid)
+		m.data[DONE] = pay
 	run.wallet.earn(pay, &"envoy_licence")
-	m.data[DONE] = pay
 	run.refresh_encumbrance()
 	var comm := CommissionModule.of(run)
 	if comm != null:
 		comm.on_sold(goods[0])     # 告示《路上所得》也算卖掉一件
 	m.updated.emit()
-	return UiText.t("spec.delivered") % [Names.of(goods[0].def), pay]
+	return UiText.t("spec.pact_done" if pact else "spec.delivered") % [Names.of(goods[0].def), pay]
 
 
 func rows(m: SpecialtyModule) -> Array[Dictionary]:

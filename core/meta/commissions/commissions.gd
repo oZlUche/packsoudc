@@ -24,10 +24,12 @@ const EFFECT_REGULAR := &"regular"
 const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULAR, &"commission", &"god", &"faith_xp", &"altar_bless",
 	&"alchemy_loss", &"canteen_pot", &"canteen_store", &"nursery_plot", &"temple", &"pick_aids", &"convert",
 	&"trail_sense",     # GUILD-01：追迹者看得更细（[method Specialties.keen]）
+	&"bait_house", &"full_dress", &"release_log",     # GUILD-02（[GuildPerks]）
 	&"specialty",     # FACTION-01：出征能带这一方的专精（[Specialties]）
 	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
 	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map",     # FACTION-04
 	&"route_quote",     # ENVOY-01
+	&"exhibit_hall", &"advance_order", &"tariff_pact",     # ENVOY-02
 	&"pick_still", &"pick_late", &"twin_trial",     # FACTION-05
 	&"array_bench"]     # BENCH-01
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
@@ -58,7 +60,7 @@ const GOALS := {
 	&"camp_report": [CommissionStage.CAMP],     # 342 B2：营地里找对应的人办一次（委托页卡上的【办理】）
 	&"hand_in": [CommissionStage.CAMP],     # 342 B2：营地交货 —— 仓库里合格的几件（`params` 的 material / min，或 id），可以分批
 	&"defeat_enemies": [CommissionStage.FIELD, CommissionStage.CARRY],     # 342 B2：打赢 N 场（`params.kind` = normal 只认普通敌人、core 只认核心首领；`params.enemy` 认一种；COMM-01：`params.per` = "chapter" 每张图只记一次）
-	&"visit_nodes": [CommissionStage.FIELD, CommissionStage.CARRY],     # COMM-01：`params.top` = 只认最上一层
+	&"visit_nodes": [CommissionStage.FIELD, CommissionStage.CARRY],     # COMM-01：`params.top` = 只认最上一层；COMM-02：`params.per` = "glade" 同一块空地只记一次
 	&"nursery_plant": [CommissionStage.CAMP],     # 342 B3：苗圃里种下一畦（`params.crop` 认一种）
 	&"nursery_harvest": [CommissionStage.CAMP],     # 342 B3：苗圃里收一畦     # 342 B2：到访 N 处（`params.type` = 节点类型），同一局同一处只记一次
 	&"altar_offer": [CommissionStage.FIELD],     # 377：在休息点的神坛献祭（每座神坛记一次）
@@ -74,7 +76,10 @@ const GOALS := {
 	&"pick_camp": [CommissionStage.FIELD],     # GUILD-01：标出来的几处歇脚处里挑对一处（`params.spots`，`right` 的那处；`params.found` = 一起标出来的线索，看不看随玩家）
 	&"hunt_proof": [CommissionStage.CARRY],     # GUILD-01：打赢出征前选定的猎物（`params.options` 里挑），把 `params.proof` 那件证明带回来
 	&"wild_family": [CommissionStage.FIELD],     # GUILD-01：找到带崽的母兽，放走或打下来
+	&"near_beast": [CommissionStage.FIELD],     # GUILD-02：到访标着的野兽旁边的点
+	&"watch_beast": [CommissionStage.FIELD],     # GUILD-02：在同一头标着的野兽旁边看两处不同的点（放归的也算）
 	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
+	&"leave_item": [CommissionStage.FIELD],     # COMM-02：在某一类点（`params.type`）留下一件（`params.id`）
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 	&"compare": [CommissionStage.CAMP],     # ENVOY-01：并排看两份材料，点出对不上的那一处（[CaseFile]）
 	&"verify": [CommissionStage.FIELD],     # ENVOY-01：到标出来的点，拿证词和现场比，点出对不上的那一处
