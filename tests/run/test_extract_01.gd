@@ -197,7 +197,10 @@ static func _smoke(t: TestCase, f: GameFlow) -> int:
 
 
 static func _content() -> TestSupport.Content:
-	return TestSupport.load_content("free_mode", ["characters", "events", "loadouts", "hunter_defs", "difficulties", "buffs", "meta_rules"])
+	var c := TestSupport.load_content("free_mode", ["characters", "events", "loadouts", "hunter_defs", "difficulties", "buffs", "meta_rules"])
+	for who in ErrandHunter.WHO:     # HUNTER-04：这里要的是会追人的
+		c.enemies._enemies.erase(who)
+	return c
 
 
 static func run_smoke_quiet(t: TestCase) -> void:

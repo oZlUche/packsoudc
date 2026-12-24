@@ -1,0 +1,89 @@
+{
+  "id": "net_mender",
+  "lines": [
+    {
+      "key": "open",
+      "text": "别动，我看看你漏不漏。",
+      "texts": {
+        "en": "Hold still. Let me see where you leak."
+      }
+    },
+    {
+      "key": "open",
+      "text": "这网刚补好，正缺个试网的。",
+      "texts": {
+        "en": "Fresh mended. I need something to test it on."
+      }
+    },
+    {
+      "key": "status",
+      "text": "沾湿了也不碍事。",
+      "texts": {
+        "en": "A wet net still holds."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "火星子离网远点！",
+      "texts": {
+        "en": "Keep sparks off my net!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "又破一个洞！",
+      "texts": {
+        "en": "Another hole!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "破了，回头补。",
+      "texts": {
+        "en": "Torn. I'll mend it later."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "线不够了。",
+      "texts": {
+        "en": "Running out of twine."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "结……打不紧了……",
+      "texts": {
+        "en": "The knot... won't hold..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "兜住了，跑不掉。",
+      "texts": {
+        "en": "Got you. No slipping out."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "挣什么，越挣越紧。",
+      "texts": {
+        "en": "Stop thrashing. It only tightens."
+      }
+    },
+    {
+      "key": "win",
+      "text": "这一网不亏。",
+      "texts": {
+        "en": "A fair catch."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "漏了……全漏了……",
+      "texts": {
+        "en": "Leaking... all of it..."
+      }
+    }
+  ]
+}

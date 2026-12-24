@@ -1,0 +1,45 @@
+{
+  "id": "last_resort",
+  "display_name": "扔包",
+  "display_names": {
+    "en": "Last Resort"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_resource_below"
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "throw_ready"
+          },
+          {
+            "type": "uses"
+          }
+        ],
+        "effects": [
+          {
+            "type": "throw_out",
+            "what": "idle",
+            "per_weight": 8.0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -229,6 +229,8 @@ static func dissolve(meta: MetaState, uids: Array, rules: AlchemyRules = null, i
 	for inst in _picks(meta, uids, r):
 		if meta.warehouse.has_item(inst.uid):
 			meta.warehouse.remove(inst.uid)
+		elif meta.board != null and meta.board.has_item(inst.uid):
+			meta.board.remove(inst.uid)     # RETURN-01
 		elif pantry != null:
 			pantry.remove(inst.uid)     # 355：食材仓库里的也能炼
 	if pantry != null:
@@ -336,6 +338,8 @@ static func held(meta: MetaState, uid: int) -> ItemInstance:
 	var inst := meta.warehouse.get_item(uid)
 	if inst == null and meta.canteen != null:
 		inst = meta.canteen.store.get_item(uid)
+	if inst == null and meta.board != null:
+		inst = meta.board.get_item(uid)     # RETURN-01：【收拾】直接炼带回来的
 	return inst
 
 

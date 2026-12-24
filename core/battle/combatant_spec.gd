@@ -31,7 +31,7 @@ var trick_uids: Array[int] = []
 var trick_names: Array[String] = []
 ## MAP07-D 涨潮夫人：和 [member trick_uids] 一一对应，水涨到第几行碰到它（[TideRise]）
 var trick_rows: Array[int] = []
-## MINE-BOSS-03 提灯的监工：灯依次照哪几块（[method LampSweep.plan]）
+## MINE-BOSS-03 提灯的监工：灯依次照哪几块（[method LampSweep.plan]）；船底的合唱：水依次淹哪几段（[method HullChoir.plan]）。每块前面是数，最后一格是 uid
 var trick_blocks: Array[Array] = []
 
 ## RIDGE-BOSS-02 俯冲（[FeatherSnatch]）：这一方会不会抓东西；战前敌情写第一次抓哪件（只给人看）
@@ -41,6 +41,8 @@ var snatch_aim := ""
 var snatch_plan: Dictionary = {}
 ## RUINS-BOSS-03 挨登记的一方：每一次登记之后，那类东西给别的东西的加成少多少（[method BagCatalog.plan]）
 var catalog_plan: Array[Dictionary] = []
+## TERRAIN-01：这一方脚下的地形，[method Terrain.compile_into] 写；空 = 平地
+var terrain: Dictionary = {}
 
 ## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
 var beat := false
@@ -110,6 +112,8 @@ var first_cost_pct := 0
 var hundred: HundredArms = null
 ## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
 var breakers: Dictionary = {}
+## THROW-01：带着会扔出去的东西时，它们不在的时候别的差多少；没带为空
+var throws: ThrowPlan = null
 ## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid
 var shuttle: Dictionary = {}
 

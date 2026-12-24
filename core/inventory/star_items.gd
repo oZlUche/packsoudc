@@ -21,6 +21,10 @@ static var LISTED := ELEMENTS.merged(CRYSTALS)
 ## 武器、饰物带的元素在星轨上算哪一种
 const BORN := {&"fire": "C", &"ice": "B", &"lightning": "D"}
 
+## STAR-TUNE-01：不带元素的武器看轻重 —— 这么重起算火，这么轻以下算风，中间的不算
+const HEAVY := 8
+const LIGHT := 3
+
 ## 能读星轨的两块盘：占星师的星轨仪、借来的经尺
 const READERS: Array[StringName] = [&"star_ruler", &"bag_star_ruler"]
 
@@ -31,8 +35,9 @@ static func carried(board: GridInventory) -> bool:
 
 
 ## 这件道具算哪一种，最多一种，从上往下先符合哪条算哪条；不算 = 空。[param listed] = 名单（试摆和测试可以换一份）。
+## [param weighed] = false：不看轻重，照加这一条以前的认法。
 ## 只看定义：词条、附魔和临时给的元素都在实例上，进不来
-static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LISTED) -> String:
+static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LISTED, weighed: bool = true) -> String:
 	if def == null or def.is_bag:
 		return ""
 	if listed.has(def.id):
@@ -43,6 +48,8 @@ static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LIST
 			return BORN[born[0]]
 		if born.size() > 1:
 			return ""
+		if weighed and def.has_tag(&"weapon") and (ItemWeight.of(def) >= HEAVY or ItemWeight.of(def) <= LIGHT):
+			return "C" if ItemWeight.of(def) >= HEAVY else "D"
 	if def.has_tag(&"shield") or def.has_tag(&"armor"):
 		return "A"
 	return "B" if def.has_tag(&"remedy") else ""

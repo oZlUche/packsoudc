@@ -3,8 +3,8 @@ extends RefCounted
 
 ## id → [占格, 稀有度, 重量, 材质, 属性]
 const SHEET := {
-	"quilted_coat": [6, 1, 3, "cloth", {"max_armor": 98, "regen_stamina": 3}],
-	"bark_vest": [4, 1, 3, "wood", {"max_armor": 88}],
+	"quilted_coat": [6, 1, 3, "cloth", {"max_armor": 80, "regen_stamina": 3}],
+	"bark_vest": [4, 1, 3, "wood", {"max_armor": 71}],
 	"bone_harness": [6, 2, 5, "bone", {"max_armor": 130}],
 	"glazed_scale": [6, 2, 7, "clay", {"max_armor": 200}],
 	"runecloth_robe": [6, 3, 2, "cloth", {"max_armor": 175}],

@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_2ob4j"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_33vnw"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="3_a4w8w"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/later_promise.gd" id="4_rbff7"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_684i7"]
+[ext_resource type="Script" path="res://core/run/events/conditions/can_afford.gd" id="6_3aj87"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="7_k2mic"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="8_k1kqq"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_loe8h"]
+
+[sub_resource type="Resource" id="Resource_hnq2b"]
+script = ExtResource("3_a4w8w")
+amount = -30
+
+[sub_resource type="Resource" id="Resource_o5nua"]
+script = ExtResource("4_rbff7")
+what = &"bet"
+stake = 30
+
+[sub_resource type="Resource" id="Resource_jyl7o"]
+script = ExtResource("6_3aj87")
+amount = 30
+
+[sub_resource type="Resource" id="Resource_ryqgw"]
+script = ExtResource("1_2ob4j")
+label = "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）"
+labels = {
+"en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+}
+requires = Array[ExtResource("5_684i7")]([SubResource("Resource_jyl7o")])
+outcomes = Array[ExtResource("2_33vnw")]([SubResource("Resource_hnq2b"), SubResource("Resource_o5nua")])
+
+[sub_resource type="Resource" id="Resource_5n57b"]
+script = ExtResource("3_a4w8w")
+amount = -60
+
+[sub_resource type="Resource" id="Resource_ix0c8"]
+script = ExtResource("4_rbff7")
+what = &"bet"
+stake = 60
+
+[sub_resource type="Resource" id="Resource_ryu4i"]
+script = ExtResource("6_3aj87")
+amount = 60
+
+[sub_resource type="Resource" id="Resource_rdaiu"]
+script = ExtResource("1_2ob4j")
+label = "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）"
+labels = {
+"en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+}
+requires = Array[ExtResource("5_684i7")]([SubResource("Resource_ryu4i")])
+outcomes = Array[ExtResource("2_33vnw")]([SubResource("Resource_5n57b"), SubResource("Resource_ix0c8")])
+
+[sub_resource type="Resource" id="Resource_laijh"]
+script = ExtResource("3_a4w8w")
+amount = -100
+
+[sub_resource type="Resource" id="Resource_qx8s4"]
+script = ExtResource("4_rbff7")
+what = &"bet"
+stake = 100
+
+[sub_resource type="Resource" id="Resource_5lovq"]
+script = ExtResource("6_3aj87")
+amount = 100
+
+[sub_resource type="Resource" id="Resource_22w7q"]
+script = ExtResource("1_2ob4j")
+label = "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）"
+labels = {
+"en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+}
+requires = Array[ExtResource("5_684i7")]([SubResource("Resource_5lovq")])
+outcomes = Array[ExtResource("2_33vnw")]([SubResource("Resource_laijh"), SubResource("Resource_qx8s4")])
+
+[sub_resource type="Resource" id="Resource_2lxns"]
+script = ExtResource("3_a4w8w")
+amount = -30
+
+[sub_resource type="Resource" id="Resource_mhb1v"]
+script = ExtResource("4_rbff7")
+what = &"against"
+stake = 30
+prize = 60
+
+[sub_resource type="Resource" id="Resource_4kibn"]
+script = ExtResource("6_3aj87")
+amount = 30
+
+[sub_resource type="Resource" id="Resource_lk5s7"]
+script = ExtResource("1_2ob4j")
+label = "「我押出不去。」（−{change_money_amount|abs}；战败时营地得 {later_promise_prize} 金）"
+labels = {
+"en": "\"I bet I won't.\" (−{change_money_amount|abs}; if defeated, camp gets {later_promise_prize})"
+}
+requires = Array[ExtResource("5_684i7")]([SubResource("Resource_4kibn")])
+outcomes = Array[ExtResource("2_33vnw")]([SubResource("Resource_2lxns"), SubResource("Resource_mhb1v")])
+
+[sub_resource type="Resource" id="Resource_rechl"]
+script = ExtResource("7_k2mic")
+
+[sub_resource type="Resource" id="Resource_y304g"]
+script = ExtResource("8_k1kqq")
+text = "「是啊。」"
+texts = {
+"en": "\"We do.\""
+}
+
+[sub_resource type="Resource" id="Resource_ehas1"]
+script = ExtResource("1_2ob4j")
+label = "「你们很闲。」（体力 +{restore_vitality_amount}）"
+labels = {
+"en": "\"You two have time to spare.\" (Vitality +{restore_vitality_amount})"
+}
+outcomes = Array[ExtResource("2_33vnw")]([SubResource("Resource_rechl"), SubResource("Resource_y304g")])
+
+[resource]
+script = ExtResource("9_loe8h")
+id = &"event_later_bet_on_you"
+title = "有人押你"
+titles = {
+"en": "Someone's Betting on You"
+}
+text = "两个人蹲在路边下注。「他出不去。」「我赌他出得去。」他们抬头看你。"
+texts = {
+"en": "Two people crouch by the road, laying bets. \"No way out for that one.\" \"I say there is.\" They look up at you."
+}
+options = Array[ExtResource("1_2ob4j")]([SubResource("Resource_ryqgw"), SubResource("Resource_rdaiu"), SubResource("Resource_22w7q"), SubResource("Resource_lk5s7"), SubResource("Resource_ehas1")])

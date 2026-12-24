@@ -64,7 +64,7 @@ element = &"fire"
 [sub_resource type="Resource" id="Resource_6qpv1"]
 script = ExtResource("13_axwp2")
 buff = SubResource("Resource_ola2g")
-stacks = 10
+stacks = 8
 
 [sub_resource type="Resource" id="Resource_l8fdg"]
 script = ExtResource("14_08aji")

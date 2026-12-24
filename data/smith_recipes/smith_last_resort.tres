@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_sufuy"]
+
+[resource]
+script = ExtResource("1_sufuy")
+id = &"smith_last_resort"
+output = &"last_resort"
+inputs = {
+"linen_bolt": 2,
+"rope_coil": 2,
+"tanned_leather": 1
+}
+funds = 50
+group = "trinket"

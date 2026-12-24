@@ -21,6 +21,8 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"mirror_pack", &"mirror_pack_fine", &"mirror_pack_master", &"rift_bag", &"rift_bag_long", &"rift_bag_master",
 	&"patch_bag", &"patch_bag_fine", &"patch_bag_master", &"greed_pouch", &"greed_pouch_thick", &"greed_pouch_master",
 	&"escort_pouch", &"shuttle_case",
+	&"checker_bag", &"checker_bag_fine", &"checker_bag_master", &"well_bag", &"well_bag_wide", &"well_bag_master",     # BAG-PACK-04
+	&"tide_line_bag", &"tide_line_bag_wide", &"tide_line_bag_master", &"nesting_bag", &"nesting_bag_wide", &"nesting_bag_master",
 	&"quilted_coat", &"bark_vest", &"bone_harness", &"glazed_scale", &"runecloth_robe", &"stone_mantle", &"wicker_shield", &"mirror_shield",
 	&"tuning_fork", &"lead_bob", &"blank_clasp", &"candle_stub", &"slow_sand", &"twin_knot", &"cracked_bell", &"counting_rods",
 	&"fire_jar", &"lime_pouch", &"caltrops", &"acid_vial",
@@ -29,7 +31,8 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows",
 	&"hide_drum", &"bone_flute", &"hand_bell", &"reed_pipe", &"horn_lute",
 	&"rusty_sword", &"closed_bud", &"cracked_shield", &"heavy_sack", &"stray_pup", &"blank_book",     # TRANSFORM-01
-	&"mourner_spade", &"mourner_coat", &"mourner_bell", &"juggler_knives", &"juggler_ball", &"juggler_shoes", &"wellkeeper_hook", &"wellkeeper_bucket", &"wellkeeper_rope"]     # SET-01
+	&"mourner_spade", &"mourner_coat", &"mourner_bell", &"juggler_knives", &"juggler_ball", &"juggler_shoes", &"wellkeeper_hook", &"wellkeeper_bucket", &"wellkeeper_rope",     # SET-01
+	&"returning_blade", &"fish_spear", &"sling_stones", &"juggling_axes", &"last_resort"]     # THROW-01
 
 
 static func hold_later(items: ItemDatabase) -> void:
@@ -51,18 +54,22 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
 	copy.hands_share = 0.0     # HANDS-01：同上，要动手摆的四则
 	copy.old_event_share = 0.0     # EVENT-MORE-03
+	copy.later_share = 0.0     # LATER-01：同上
 	return copy
 
 
 ## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
 const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler",
 	&"coin_snatcher", &"tally_man", &"door_jammer",     # RUINS-FOE-01
-	&"candle_keeper", &"brass_twins", &"rope_walker"]     # ELITE-05
+	&"candle_keeper", &"brass_twins", &"rope_walker",     # ELITE-05
+	&"snow_sweeper", &"bell_seal", &"seed_spitter", &"shed_skin", &"barnacle_pack", &"net_mender"]     # FOE-NEW-01
 
 
 static func hold_later_enemies(enemies: EnemyDatabase) -> void:
 	enemies._enemies.erase(&"archivist")     # RUINS-BOSS-03：不在池里，正式开局另掷
 	enemies._enemies.erase(&"missing_hour")     # HOUR-BOSS-03：同上
+	for who in ErrandHunter.WHO:     # HUNTER-04：库里没有他们，猎手就不会换人
+		enemies._enemies.erase(who)
 	for id in enemies._pools:
 		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
 		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))
@@ -88,6 +95,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 		plain.spot_share = 0.0
 		plain.hands_share = 0.0
 		plain.old_event_share = 0.0     # EVENT-MORE-03
+		plain.later_share = 0.0
 		flow.chapters[i] = plain
 	if not keep:
 		flow.skip_remaining_tutorials()

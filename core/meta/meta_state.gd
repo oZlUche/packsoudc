@@ -102,8 +102,12 @@ var briefing_seen: Array[StringName] = []
 var flags: Dictionary = {}
 ## LETTER-01：守夜人的信（[WatchLetters]）—— {"came": 来过几封, "said": [每封选了哪种回法]}；没来过是空的
 var letters: Dictionary = {}
+## FAIR-01：营地大集（[CampFair]）。没来过、没撤离过是空的，不写键
+var fair: Dictionary = {}
 ## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
 var puzzles: Dictionary = {}
+## ENDS-01：出征页【手头的事】上收起了哪几行（[LooseEnds]）；没收起过不写键
+var ends_off: Array[String] = []
 ## CARGO-01：接了的那件难带的货（[Cargo]）—— {"id", "chapter": 送到哪张图}；没接是空的
 var cargo: Dictionary = {}
 ## RELIC-01：旧物的碎块、桌上拼到哪、拼好了哪几件（[Relics]）；空 = 不写存档
@@ -206,8 +210,16 @@ const LayoutBook := preload("res://core/meta/layout_book.gd")
 var layout_book := LayoutBook.new()
 ## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
 var last_trip: Dictionary = {}
+## DAILY-01：今天的路、这周的路最近几次最好的分，和领过的头一次（[SameRoad]）
+var roads: Dictionary = {}
+## PACE-01：新东西分批露面走到第几趟（[Pace]）；空 = 不分批（老存档）
+var pace: Dictionary = {}
+## 【全部解锁】开着，分批先不算（[method GameFlow._sync_pace] 给，不进存档）
+var pace_off := false
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
+## RETURN-01：【收拾】每一类上回选的做法（[HomeTidy]，类 → 做法；放仓库不记）
+var home_ways: Dictionary = {}
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
@@ -272,6 +284,9 @@ var gallery := Gallery.new()
 ## YARD-01：主界面门前的院子
 const Yard := preload("res://core/meta/yard.gd")
 var yard := Yard.new()
+## STALL-01：门口的小摊
+const FrontStall := preload("res://core/meta/front_stall.gd")
+var stall := FrontStall.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -571,6 +586,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		for id in result.extracted_found:     # P05-3 紫档：只收认证过的
 			extracted_defs[String(id)] = true
 		extractions += 1
+		CampFair.keep_pack(self, result)     # FAIR-01：画像要的，得在换编号、收包之前
 		if result.chapter_id != &"":
 			chapter_extractions[String(result.chapter_id)] = chapter_extractions_of(result.chapter_id) + 1
 		# 图鉴：每件各计一次（包也算），第一次带出算点亮
@@ -625,9 +641,13 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	for tid in result.tickets:     # 作者 11-28 选 B：局内掉的券不论胜负都进券夹
 		add_ticket(StringName(String(tid)), int(result.tickets[tid]))
 	WatchLetters.after_run(self, result.run_id)     # LETTER-01：胜负都算一次出征
+	CampFair.after_run(self, result.run_id)     # FAIR-01：同上
 	if result.star_funds > 0:     # 作者 11-26 日神【众星】：不论胜负
 		funds += result.star_funds
 		got["funds"] = int(got.get("funds", 0)) + result.star_funds
+	if result.camp_coins > 0:     # LATER-01：押自己出不去，赢了
+		funds += result.camp_coins
+		got["funds"] = int(got.get("funds", 0)) + result.camp_coins
 	# 092（作者定）：保险箱里的视为已带出 —— 战败也带得出。图鉴各计一次，进带回来的棋盘（没有就新开一块），放不下直接进仓库。
 	# 224 补充二（作者 17:23）：战败没有置入那一页 —— 反过来，直接进仓库（包进包架），放不下的才进待置入的棋盘（基地「仓库」页清）
 	if not result.safe_items.is_empty():
@@ -1065,12 +1085,14 @@ func mark_rules_seen(chapter_id: StringName) -> void:
 
 
 ## 091（作者定）：基地商店 —— 卖掉仓库里的一件，按定价的 [param ratio] 进钱（钱现在还没处花，先攒着）。返回得了多少；没这件 -1
-func sell_item(uid: int, ratio: float = 0.5) -> int:
-	var inst := warehouse.get_item(uid)
+## RETURN-01：[param from] = 从哪儿卖（不给 = 仓库；【收拾】从带回来的棋盘上直接卖）
+func sell_item(uid: int, ratio: float = 0.5, from: ItemContainer = null) -> int:
+	var box: ItemContainer = from if from != null else warehouse
+	var inst := box.get_item(uid)
 	if inst == null or inst.is_locked_by_player() or inst.def.is_unique() or inst.def.is_ticket() or inst.def.is_commission() or P07ExpeditionBags.is_loan(inst):     # 230：锁住的不卖；281：独一的不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
-	warehouse.remove(uid)
+	box.remove(uid)
 	funds += price
 	changed.emit()
 	return price
@@ -1255,6 +1277,7 @@ func uid_count(uid: int) -> int:
 		lists.append(canteen.pot.items())
 	if canteen != null:
 		lists.append(canteen.barrel.grid.items())     # BREW-01
+	lists.append(stall.grid.items())     # STALL-01
 	for arr in lists:
 		for raw in arr:
 			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
@@ -1349,20 +1372,28 @@ func to_dict() -> Dictionary:
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
 	if not yard.untouched():
 		out["yard"] = yard.to_dict()     # YARD-01
+	if not stall.untouched():
+		out["stall"] = stall.to_dict()     # STALL-01
 	if not mended.is_empty():
 		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
 	if not fell.is_empty():
 		out["fell"] = fell.duplicate(true)     # FELL-01
 	if not letters.is_empty():
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
+	if not fair.is_empty():
+		out["fair"] = fair.duplicate(true)     # FAIR-01：同上
 	if not puzzles.is_empty():
 		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
 	if not cargo.is_empty():
 		out["cargo"] = cargo.duplicate()     # CARGO-01
+	if not ends_off.is_empty():
+		out["ends_off"] = ends_off.duplicate()     # ENDS-01
 	if not relics.is_empty():
 		out["relics"] = relics.duplicate(true)     # RELIC-01
 	if not callers.is_empty():
 		out["callers"] = callers.duplicate(true)     # GATE-01
+	if not home_ways.is_empty():
+		out["home_ways"] = home_ways.duplicate()     # RETURN-01：都放仓库就不写
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
 	if not layout_book.untouched():
@@ -1433,8 +1464,12 @@ func to_dict() -> Dictionary:
 		out["bag_tunes"] = tunes     # TECH-TUNE-01：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
+	if not roads.is_empty():
+		out["roads"] = roads.duplicate(true)     # DAILY-01：走成过才写
 	if not last_trip.is_empty():
 		out["last_trip"] = last_trip.duplicate(true)     # STEWARD-01：同上
+	if not pace.is_empty():
+		out["pace"] = pace.duplicate(true)     # PACE-01：老存档没有这个键 = 全开着
 	P06MapParcels.to_save(self, out)     # P06-3 r2
 	return out
 
@@ -1603,7 +1638,10 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
 	m.layout_book = LayoutBook.from_dict(d.get("layout_book"))     # BOOK-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
+	m.roads = SameRoad.read(d.get("roads"))
+	m.pace = Pace.from_save(d.get("pace"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
+	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
 	for id in d.get("coach_done", []):
@@ -1668,13 +1706,18 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.mended = MendedPlaces.from_save(d.get("mended", null))     # TRACE-01
 	m.fell = FellMark.from_save(d.get("fell", null))     # FELL-01
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
+	m.fair = CampFair.from_save(d.get("fair"))     # FAIR-01
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
+	m.ends_off = LooseEnds.from_save(d.get("ends_off"))     # ENDS-01
 	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
 	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.yard = Yard.from_dict(d.get("yard", null))     # YARD-01
+	m.stall = FrontStall.from_dict(d.get("stall", null), items)     # STALL-01
+	for inst: ItemInstance in m.stall.grid.items():
+		m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3

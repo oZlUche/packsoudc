@@ -1,0 +1,52 @@
+{
+  "id": "event_umbrella_lend",
+  "title": "下雨了",
+  "titles": {
+    "en": "Rain"
+  },
+  "text": "檐下站着一个人，手里有两把伞。「给你一把。下回遇见，还我就行。」",
+  "texts": {
+    "en": "Someone stands under the eaves with two umbrellas in hand. \"Take one. Just give it back next time we meet.\""
+  },
+  "options": [
+    {
+      "label": "「谢谢。」（{item:lent_umbrella} ×{give_item_count}）",
+      "labels": {
+        "en": "\"Thank you.\" ({item:lent_umbrella} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "umbrella_lent"
+        },
+        {
+          "type": "give_item",
+          "item": "lent_umbrella"
+        }
+      ]
+    },
+    {
+      "label": "「不用了，雨不大。」",
+      "labels": {
+        "en": "\"No need. It's not raining hard.\""
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "umbrella_lent"
+        },
+        {
+          "type": "set_flag",
+          "flag": "umbrella_closed"
+        },
+        {
+          "type": "say",
+          "text": "雨停了。",
+          "texts": {
+            "en": "The rain stopped."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "bee_note",
+  "title": "蜂坡",
+  "titles": {
+    "en": "Bee Slope"
+  },
+  "text": "一整面坡都是蜂箱。养蜂的人不在，留了一只冒烟的罐子和一张纸：「慢一点，它们就不生气。」",
+  "texts": {
+    "en": "Hives cover the whole slope. The keeper is gone. They left a smoking can and a note: \"Go slow, and they won't get angry.\""
+  },
+  "options": [
+    {
+      "label": "上坡",
+      "labels": {
+        "en": "Climb up"
+      }
+    }
+  ]
+}

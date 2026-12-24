@@ -28,6 +28,10 @@ static func of(key: String) -> Variant:
 			return PuzzleSpot.SHELF_SHOWN
 		"shelf_takes":
 			return PuzzleSpot.SHELF_TAKES
+		"star_heavy":
+			return preload("res://core/inventory/star_items.gd").HEAVY
+		"star_light":
+			return preload("res://core/inventory/star_items.gd").LIGHT
 		"well_layers":
 			return PuzzleSpot.LAYERS
 		"pry":
@@ -38,6 +42,8 @@ static func of(key: String) -> Variant:
 			return Instruments.WINDOW_SEC
 		"stagger_step":
 			return Stagger.STEP_SEC
+		"trophy_clock":
+			return TrophyModule.CLOCK
 		"brew_cells":
 			return BrewBarrel.MIN_CELLS
 		"brew_bottles":

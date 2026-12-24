@@ -1,0 +1,53 @@
+{
+  "id": "fish_spear",
+  "display_name": "拴绳鱼叉",
+  "display_names": {
+    "en": "Tethered Harpoon"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 6,
+  "tags": [
+    "weapon",
+    "ranged",
+    "burst",
+    "polearm"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 42
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 0.6
+        },
+        "costs": [
+          {
+            "type": "resource"
+          }
+        ],
+        "effects": [
+          "@deal_damage",
+          {
+            "type": "throw_out",
+            "seconds": 2.0,
+            "back_delay": 0.3
+          }
+        ]
+      }
+    ]
+  }
+}

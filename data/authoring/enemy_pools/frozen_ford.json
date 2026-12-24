@@ -63,6 +63,22 @@
       "min_danger": 1
     },
     {
+      "enemy": "snow_sweeper",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "bell_seal",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
       "enemy": "white_elk",
       "node_types": [
         "core"

@@ -1,0 +1,41 @@
+{
+  "id": "event_later_sealed_box",
+  "title": "别打开",
+  "titles": {
+    "en": "Don't Open It"
+  },
+  "text": "一只封好的盒子。「到了门口再打开。提前打开的话，里面的就不是给你的了。」",
+  "texts": {
+    "en": "A sealed box. \"Open it once you reach the way out. Open it early, and what's inside isn't for you.\""
+  },
+  "options": [
+    {
+      "label": "「好。」（{item:sealed_box}：路上打的仗越多，里面越多）",
+      "labels": {
+        "en": "\"All right.\" ({item:sealed_box}: more battles, more inside)"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "sealed_box"
+        },
+        {
+          "type": "later_promise",
+          "what": "box"
+        }
+      ]
+    },
+    {
+      "label": "「现在就开。」（一件稀有装备）",
+      "labels": {
+        "en": "\"I'll open it now.\" (One rare piece of gear)"
+      },
+      "outcomes": [
+        {
+          "type": "later_promise",
+          "what": "open"
+        }
+      ]
+    }
+  ]
+}

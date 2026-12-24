@@ -108,6 +108,7 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime
 		ctx._schedule_opening(owner)
+	Terrain.open(ctx)     # TERRAIN-01
 	return ctx
 
 

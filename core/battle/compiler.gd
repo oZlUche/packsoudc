@@ -106,6 +106,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 3b. P04：永久词条、孤王行囊（[BuildLayers]，试摆与提示共用）---
 	BuildLayers.apply_affixes(board, fighters, stats)
 	BuildLayers.apply_solo_bags(board, fighters, stats)
+	OddBags.apply(board, fighters, stats)     # BAG-PACK-04：分水袋、套娃袋
 	HandleShape.apply(board, fighters, stats)     # TECH-NEW-01：折短、加长
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---
@@ -256,6 +257,9 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		Outfits.compile_into(spec, board)     # SET-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
+	Terrain.compile_into(spec, board, inp.terrain)     # TERRAIN-01
+	ThrowPlan.compile_into(spec, board, inp)     # THROW-01
+
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
 	BoardStack.compile_into(spec, board)     # STACK-01：被压着的按露出来的面积折减，放在加成都算完之后
@@ -376,7 +380,10 @@ static func _apply_scoped(spec: CombatantSpec, board: GridInventory, inp: Compil
 			if inst != null and scope.matches(inst.def, item.is_active()):
 				hits.append(item.source_uid)
 		hits.sort()     # 候选按 uid 升序：挑的结果只由 seed 与候选集决定
-		for uid in scope.choose(hits, hash("%d:scoped:%d" % [inp.seed, i])):
+		var chosen := scope.choose(hits, hash("%d:scoped:%d" % [inp.seed, i])) if inp.thrown_ids.is_empty() else (inp.picked.get(i, hits) as Array[int])
+		if inp.thrown_ids.is_empty():
+			inp.picked[i] = chosen     # THROW-01：有东西扔出去时还是这几件
+		for uid in chosen:
 			_apply_scope_to(spec.item_of(uid), scope)
 
 

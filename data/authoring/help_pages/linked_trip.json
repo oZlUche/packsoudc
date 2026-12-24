@@ -12,7 +12,9 @@
   },
   "related": [
     "extraction_and_defeat",
-    "settlement_and_warehouse"
+    "settlement_and_warehouse",
+    "trophies",
+    "rule_runs"
   ],
   "where": "在主图打赢首领、收完战利品以后。",
   "wheres": {

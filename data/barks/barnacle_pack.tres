@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ovq0a"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_lyad8"]
+
+[sub_resource type="Resource" id="Resource_1pl7w"]
+script = ExtResource("1_ovq0a")
+key = &"open"
+text = "嘎吱。"
+texts = {
+"en": "Creak."
+}
+
+[sub_resource type="Resource" id="Resource_1pxul"]
+script = ExtResource("1_ovq0a")
+key = &"open"
+text = "咔，咔，咔。"
+texts = {
+"en": "Click, click, click."
+}
+
+[sub_resource type="Resource" id="Resource_yvuk6"]
+script = ExtResource("1_ovq0a")
+key = &"reaction"
+text = "嘎！"
+texts = {
+"en": "Crack!"
+}
+
+[sub_resource type="Resource" id="Resource_gfnlj"]
+script = ExtResource("1_ovq0a")
+key = &"hp_half"
+text = "嘎吱——"
+texts = {
+"en": "Creeeak."
+}
+
+[sub_resource type="Resource" id="Resource_3wyxf"]
+script = ExtResource("1_ovq0a")
+key = &"hp_low"
+text = "咔……"
+texts = {
+"en": "Click..."
+}
+
+[sub_resource type="Resource" id="Resource_hcddv"]
+script = ExtResource("1_ovq0a")
+key = &"foe_low"
+text = "咔咔咔咔！"
+texts = {
+"en": "Click-click-click!"
+}
+
+[sub_resource type="Resource" id="Resource_s6mmr"]
+script = ExtResource("1_ovq0a")
+key = &"foe_low"
+text = "嘎吱，嘎吱。"
+texts = {
+"en": "Creak, creak."
+}
+
+[sub_resource type="Resource" id="Resource_5t4mn"]
+script = ExtResource("1_ovq0a")
+key = &"win"
+text = "咕咚。"
+texts = {
+"en": "Glug."
+}
+
+[sub_resource type="Resource" id="Resource_2pdle"]
+script = ExtResource("1_ovq0a")
+key = &"lose"
+text = "哗啦。"
+texts = {
+"en": "Clatter."
+}
+
+[resource]
+script = ExtResource("2_lyad8")
+id = &"barnacle_pack"
+lines = Array[ExtResource("1_ovq0a")]([SubResource("Resource_1pl7w"), SubResource("Resource_1pxul"), SubResource("Resource_yvuk6"), SubResource("Resource_gfnlj"), SubResource("Resource_3wyxf"), SubResource("Resource_hcddv"), SubResource("Resource_s6mmr"), SubResource("Resource_5t4mn"), SubResource("Resource_2pdle")])

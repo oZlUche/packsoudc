@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_23cve"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_k475l"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_o7wyd"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_7llh6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="5_uil61"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_ll4yv"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="7_6li81"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="8_kcuna"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="9_2o1bk"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="10_24qnm"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="11_tlud2"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="12_id38j"]
+
+[sub_resource type="Resource" id="Resource_q8ler"]
+script = ExtResource("3_o7wyd")
+item = &"lent_umbrella"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_ljspe"]
+script = ExtResource("4_7llh6")
+item = &"child_button"
+
+[sub_resource type="Resource" id="Resource_fvqw8"]
+script = ExtResource("5_uil61")
+flag = &"umbrella_other"
+
+[sub_resource type="Resource" id="Resource_htqq4"]
+script = ExtResource("6_ll4yv")
+text = "孩子没说谢谢，跑了几步又回来，塞给你一颗扣子。"
+texts = {
+"en": "The child doesn't say thank you. They run a few steps, come back, and push a button into your hand."
+}
+
+[sub_resource type="Resource" id="Resource_ammts"]
+script = ExtResource("8_kcuna")
+item = &"lent_umbrella"
+
+[sub_resource type="Resource" id="Resource_qbnyx"]
+script = ExtResource("1_23cve")
+label = "「伞给你。」（交出{item:lent_umbrella}）"
+labels = {
+"en": "\"Take the umbrella.\" (Give up the {item:lent_umbrella})"
+}
+requires = Array[ExtResource("7_6li81")]([SubResource("Resource_ammts")])
+outcomes = Array[ExtResource("2_k475l")]([SubResource("Resource_q8ler"), SubResource("Resource_ljspe"), SubResource("Resource_fvqw8"), SubResource("Resource_htqq4")])
+
+[sub_resource type="Resource" id="Resource_whcdc"]
+script = ExtResource("9_2o1bk")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_1t2bw"]
+script = ExtResource("10_24qnm")
+amount = 40
+
+[sub_resource type="Resource" id="Resource_6t4yi"]
+script = ExtResource("5_uil61")
+flag = &"umbrella_other"
+
+[sub_resource type="Resource" id="Resource_h5he7"]
+script = ExtResource("6_ll4yv")
+text = "送到下一个路口，伞还在。钱是孩子的爷爷硬塞的。"
+texts = {
+"en": "You walk them to the next crossing. You still have the umbrella. The child's grandfather wouldn't let you refuse the money."
+}
+
+[sub_resource type="Resource" id="Resource_klr8h"]
+script = ExtResource("11_tlud2")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_ad4rt"]
+script = ExtResource("1_23cve")
+label = "「一起走一段。」（倒计时 −{pass_time_actions}，{change_money_amount} 金）"
+labels = {
+"en": "\"Let's walk together for a bit.\" (Countdown −{pass_time_actions}, {change_money_amount} gold)"
+}
+requires = Array[ExtResource("7_6li81")]([SubResource("Resource_klr8h")])
+outcomes = Array[ExtResource("2_k475l")]([SubResource("Resource_whcdc"), SubResource("Resource_1t2bw"), SubResource("Resource_6t4yi"), SubResource("Resource_h5he7")])
+
+[sub_resource type="Resource" id="Resource_lcud6"]
+script = ExtResource("5_uil61")
+flag = &"umbrella_other"
+
+[sub_resource type="Resource" id="Resource_r5nxh"]
+script = ExtResource("6_ll4yv")
+text = "你走了。伞上的雨声比刚才大。"
+texts = {
+"en": "You walked away. The rain on the umbrella was louder than before."
+}
+
+[sub_resource type="Resource" id="Resource_116ro"]
+script = ExtResource("1_23cve")
+label = "「我也是借的。」"
+labels = {
+"en": "\"It's borrowed. It isn't mine to give.\""
+}
+outcomes = Array[ExtResource("2_k475l")]([SubResource("Resource_lcud6"), SubResource("Resource_r5nxh")])
+
+[resource]
+script = ExtResource("12_id38j")
+id = &"event_umbrella_other"
+title = "另一个淋雨的人"
+titles = {
+"en": "Someone Else in the Rain"
+}
+text = "路边有个孩子蹲着，头发贴在脸上。没有大人。"
+texts = {
+"en": "A child is crouching by the road, hair stuck to their face. There are no grown-ups."
+}
+options = Array[ExtResource("1_23cve")]([SubResource("Resource_qbnyx"), SubResource("Resource_ad4rt"), SubResource("Resource_116ro")])

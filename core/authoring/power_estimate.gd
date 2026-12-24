@@ -70,7 +70,7 @@ static func estimate(def: ItemDef, weights: PowerWeights = null, buffs: Dictiona
 	for r in rules:
 		if not _is_base_rule(r):
 			continue
-		var hz := r.cadence.estimated_hz(stats)
+		var hz := r.estimated_hz(stats)
 		for k in r.effective_costs():
 			if k is ResourceCost:
 				stamina_need += (k as ResourceCost).stamina_per_use(stats) * hz
@@ -97,7 +97,7 @@ static func estimate(def: ItemDef, weights: PowerWeights = null, buffs: Dictiona
 	for r in rules:
 		if not _is_base_rule(r):
 			continue
-		var hz := r.cadence.estimated_hz(stats)
+		var hz := r.estimated_hz(stats)
 		for e in r.effects:
 			if e is ApplyStatus and (e as ApplyStatus).buff != null:
 				var a := e as ApplyStatus

@@ -1,0 +1,37 @@
+{
+  "id": "cartographers_small_places",
+  "display_name": "图上没有的地方",
+  "display_names": {
+    "en": "Not on the Map"
+  },
+  "faction": "cartographers",
+  "order": 8,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "cartographers_redraw"
+  ],
+  "stages": [
+    {
+      "goal": "visit_nodes",
+      "count": 2,
+      "params": {
+        "per": "chapter",
+        "side": true
+      },
+      "text": "去过两处不同的小型区域",
+      "texts": {
+        "en": "Set foot in two different side areas"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "有人说那儿有条街，有人说没有。你替我去看一眼。",
+  "quotes": {
+    "en": "Some say there's a street there, some say there isn't. Go and look for me."
+  },
+  "client": "协会绘图员",
+  "clients": {
+    "en": "Society draughtsman"
+  }
+}

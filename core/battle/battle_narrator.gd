@@ -207,7 +207,8 @@ class _Narration:
 				elif RoleBattle.TOLD.has(effect):     # 角色自己的事件，句子在角色的文件里
 					_alone(i, e, load(RoleBattle.TOLD[effect]).told(e, _who(e.side), _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == StarLines.EFFECT:     # STAR-LINES-01
-					_alone(i, e, StarLines.told(e, _who(e.side), func(uid: int) -> String: return _item(e.side, uid, -1)))
+					if not e.payload.has("quiet"):
+						_alone(i, e, StarLines.told(e, _who(e.side), func(uid: int) -> String: return _item(e.side, uid, -1)))
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif effect == RaiseOwnBlock.EFFECT:
@@ -252,10 +253,16 @@ class _Narration:
 					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(FoeTrick.EFFECT):
 					_alone(i, e, FoeTrick.message(e, func(uid: int) -> String: return _item(e.side, uid, -1)))
+				elif effect == String(Terrain.EFFECT):     # TERRAIN-01
+					_alone(i, e, _who(e.side) + " " + Terrain.message(e, func(uid: int) -> String: return _item(e.side, uid, -1)))
 				elif effect == String(EliteOriginBattle.EFFECT):     # ELITE-MOD-01
 					_alone(i, e, _who(e.side) + " " + EliteOriginBattle.message(e))
 				elif effect == String(FeatherSnatch.EFFECT):
 					_alone(i, e, FeatherSnatch.message(e, _item(e.side, e.get_int(&"target"), -1)))
+				elif effect == Throws.EFFECT:     # THROW-01
+					var said_throw := Throws.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(e.side, e.get_int(&"target"), -1))
+					if said_throw != "":
+						_alone(i, e, said_throw)
 				elif effect == String(BeatClash.EFFECT):
 					_alone(i, e, BeatClash.message(e, _who(e.get_int(&"loser", -1)) if e.get_int(&"loser", -1) >= 0 else ""))
 				elif effect == String(OreCarts.EFFECT):

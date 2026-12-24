@@ -1,0 +1,23 @@
+{
+  "id": "nesting_bag",
+  "display_name": "套娃袋",
+  "display_names": {
+    "en": "Nesting Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "nesting",
+    "damage": 12
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "grave_tender",
+  "lines": [
+    {
+      "key": "open",
+      "text": "轻点。",
+      "texts": {
+        "en": "Gently."
+      }
+    },
+    {
+      "key": "status",
+      "text": "放着也是放着。",
+      "texts": {
+        "en": "It was only lying there."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这件我记得是谁的。",
+      "texts": {
+        "en": "I remember whose this was."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "轻点。",
+      "texts": {
+        "en": "Gently."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "放着也是放着。",
+      "texts": {
+        "en": "It was only lying there."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "这件我记得是谁的。",
+      "texts": {
+        "en": "I remember whose this was."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "轻点。",
+      "texts": {
+        "en": "Gently."
+      }
+    },
+    {
+      "key": "win",
+      "text": "放着也是放着。",
+      "texts": {
+        "en": "It was only lying there."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "轻点。",
+      "texts": {
+        "en": "Gently."
+      }
+    }
+  ]
+}

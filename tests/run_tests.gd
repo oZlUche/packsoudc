@@ -174,6 +174,7 @@ func _initialize() -> void:
 		print("字号档：%s" % tier)
 	UiTheme.install()     # 121：和游戏一样装上界面主题（frame_ 用例进树的控件下一帧起都继承到）
 	GameDirector.preloads_allowed = false     # 203：用例里不起后台预读（要测它的套件自己开）
+	Pace.for_new_saves = false     # PACE-01：各套件测的是东西露面以后的样子；测分批的套件自己打开
 	GameDirector.fades_allowed = false     # 157：换屏不淡入，屏幕用例的时序和以前一样
 	_load_suites()
 
