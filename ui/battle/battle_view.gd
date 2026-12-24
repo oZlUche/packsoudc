@@ -859,6 +859,9 @@ func _apply(e: BattleEvent) -> void:
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
 				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
+				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
+					var lit: Array = e.payload["lamp"]
+					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
 						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))

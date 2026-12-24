@@ -828,6 +828,7 @@ func _refresh() -> void:
 		(bv as InventoryView).snare_key = "trick.loop_mark" if spec != null and spec.trick == &"loop_snare" else "snare.mark"
 		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
 		(bv as InventoryView).foe_zone = spec.trick if spec != null else &""     # MAP07-D：司锚人砸哪列、水淹哪几行
+		(bv as InventoryView).foe_swing = LampSweep.swing_of(spec) if spec != null and spec.trick == &"lamp_sweep" else 0     # MINE-BOSS-03
 	if _inv != null and _inv.hull_view != null:
 		_inv.hull_view.refresh()
 	if snared > 0 and spec.snares:

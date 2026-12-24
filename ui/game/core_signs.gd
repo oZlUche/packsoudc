@@ -33,7 +33,7 @@ static func stage(run: RunState, node: MapNode) -> int:
 		if enemy != "great_clock" and enemy != "pendulum_foreman":
 			return 0
 	elif chapter_id == &"sunken_mine":     # MAP04-C
-		if enemy != "mycelium_mother" and enemy != "counterweight_colossus":
+		if StringName(enemy) not in MineCore.BOSSES:
 			return 0
 	elif chapter_id == &"frozen_ford":     # MAP05-D
 		if enemy != "white_elk" and enemy != "frost_crown":
@@ -107,6 +107,8 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "发了芽的矿车", "en": "Mine carts sprouting fungus"}
 		"counterweight_colossus":
 			return {"zh": "地上成排的砝码印", "en": "Rows of weight prints on the floor"}
+		"lamp_foreman":     # MINE-BOSS-03
+			return {"zh": "墙上的粉笔线，之字形，一直往下", "en": "Chalk lines zigzagging down the wall"}
 		"white_elk":     # MAP05-D
 			return {"zh": "雪地上成对的深蹄印", "en": "Paired deep hoofprints in the snow"}
 		"frost_crown":
@@ -219,6 +221,13 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "秤砣巨像：开战称你的包，每超重一档多 %d 护甲，最多两档" % ColossusWeigh.PER_LEVEL,
 				"en": "Counterweight Colossus: weighs your pack at the start, +%d armor per overload step, up to two" % ColossusWeigh.PER_LEVEL,
+			}
+		"lamp_foreman":     # MINE-BOSS-03
+			if spec.trick != &"lamp_sweep":
+				return {}
+			return {
+				"zh": "提灯的监工：灯每 %d 秒照亮你背包的一块，没照到的东西急速 −%d%%；整件贴着你自己的灯的一直亮" % [StatMath.to_int(LampSweep.STAY), LampSweep.SLOW],
+				"en": "Lamp Foreman: every %ds his light moves to another patch of your bag; items outside it lose %d%% Haste, except those fully beside a lamp of your own" % [StatMath.to_int(LampSweep.STAY), LampSweep.SLOW],
 			}
 		"white_elk":     # MAP05-D
 			if spec.elk_antler < 0:

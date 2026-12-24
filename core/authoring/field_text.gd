@@ -174,6 +174,7 @@ const ENUM_LABELS := {
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",
 	"cheer": "挨着弓的武器下一次加伤", "delay": "推迟几秒", "delay_every": "同一件隔几秒", "hits": "一箭几下", "hit_percent": "每下几成伤害", "keep": "收回来的机会",     # ARROW-01
 	"grant_link": "只记下点亮了谁，给自己的规则用", "least": "最低减到几",     # SHIELD-01
+	"grant_early": "点亮的邻居每场头 8 秒急速加百分之几",     # MINE-BOSS-03
 	"grant_push": "命中后点亮的邻居提前几秒出手", "hurry_on_foe": "对手武器每出手一次缩短几秒冷却", "step_percents": "一轮每下的伤害百分数", "wear": "每命中一次伤害减几点", "wear_floor": "减到几点为止",     # WEAPON-01
 	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
 	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",

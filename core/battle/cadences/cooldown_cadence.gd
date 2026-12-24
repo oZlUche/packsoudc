@@ -42,6 +42,8 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 	if not use_haste:
 		return period
 	var rate := maxi(1, ctx.item_stat(BattleStats.HASTE, StatMath.ONE))
+	if ctx.battle != null and ctx.battle.now < AdjacencyProfile.EARLY and ctx.owner.item_early.has(ctx.source_uid()):
+		rate += StatMath.mul(rate, ctx.owner.item_early[ctx.source_uid()])     # MINE-BOSS-03 监工的灯
 	@warning_ignore("integer_division")
 	return maxi(MIN_PERIOD, (period * StatMath.ONE) / rate)
 
