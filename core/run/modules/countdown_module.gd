@@ -84,7 +84,7 @@ func pause_changed() -> void:
 
 ## 这一局的倒计时总数（行动点）；0 = 没有
 func limit() -> int:
-	return limit_for(_run.chapter, _run.scale_id(), carry_value, _run.weather, MendedPlaces.clock_extra(_run) + FellMark.clock_extra(_run), Night.chosen(_run)) if _run != null else 0
+	return limit_for(_run.chapter, _run.scale_id(), carry_value, _run.weather, MendedPlaces.clock_extra(_run) + FellMark.clock_extra(_run) + OldMapEvents.clock_extra(_run), Night.chosen(_run)) if _run != null else 0
 
 
 func has_countdown() -> bool:

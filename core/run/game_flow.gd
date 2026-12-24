@@ -3789,6 +3789,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		EventChain.place(state)     # CHAIN-01
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 		HandsTable.place(state)     # HANDS-01：前面占了的点不动
+		OldMapEvents.place(state, meta)     # EVENT-MORE-03
 		FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
@@ -6232,8 +6233,8 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	save_meta()     # 091：选项可能立了局外旗标（set_flag）
 	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
 		save()     # TECH-TREE-02：看过两份就存，读档不退次数
-	if def != null and Sides.ABOUT.has(def.id):
-		save()     # DISPUTE-01：选完就存，读档不能重来
+	if def != null and (Sides.ABOUT.has(def.id) or OldMapEvents.BY_MAP.values().has(def.id) or def.id == OldMapEvents.PICK):
+		save()     # DISPUTE-01、EVENT-MORE-03：选完就存，读档不能重来
 	_flush()
 	if ask and run != null and screen == Screen.MAP:
 		tutorial_ask.emit()     # 240：书页合上回到地图，紧接着问要不要教程

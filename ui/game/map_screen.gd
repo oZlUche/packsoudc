@@ -733,6 +733,7 @@ func _sync_station() -> void:
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		tags.merge(FellMark.marks(_run))     # FELL-01
 		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
+		signs.merge(OldMapEvents.signs(_run))     # EVENT-MORE-03 矿井：最深一层指过了
 		for id: int in signs:
 			if not tags.has(id):
 				tags[id] = signs[id]

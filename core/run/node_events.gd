@@ -1263,7 +1263,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 				losses_forgiven += 1
 			else:
 				# 149：科技「不屈」少扣几点，最少还是扣一点
-				vitality.spend(maxi(1, cost - hooks.run_context().loss_discount), &"battle_lost")
+				vitality.spend(hooks.spare_loss(maxi(1, cost - hooks.run_context().loss_discount)), &"battle_lost")
 			if vitality.is_depleted():
 				_defeat(&"vitality_depleted")
 		# cost == 0：这一场写了无代价
@@ -1368,7 +1368,7 @@ func refuse_ransom() -> bool:
 			if StringName(String((part as Dictionary).get("type", ""))) == FLEE:
 				vitality.spend(cost, &"flee")     # 逃跑失败那几点原样扣
 			else:
-				vitality.spend(maxi(1, cost - hooks.run_context().loss_discount), &"battle_lost")
+				vitality.spend(hooks.spare_loss(maxi(1, cost - hooks.run_context().loss_discount)), &"battle_lost")
 		if vitality.is_depleted():
 			_defeat(defeat)
 	ransom_settled.emit(node, false)

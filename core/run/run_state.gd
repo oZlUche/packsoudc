@@ -2549,6 +2549,9 @@ func _wire_events() -> void:
 	hooks.register(&"relocate", relocate)
 	hooks.register(&"chain_can", func(e: StringName, within: int) -> bool: return EventChain.can_mark(self, e, within))     # CHAIN-01
 	hooks.register(&"chain_mark", func(e: StringName, within: int, label: String, labels: Dictionary) -> bool: return EventChain.mark(self, e, within, label, labels))
+	hooks.register(&"old_map_refusal", func(what: StringName) -> String: return OldMapEvents.refusal(self, what))     # EVENT-MORE-03
+	hooks.register(&"old_map_turn", func(what: StringName, ctx: EventContext) -> void: OldMapEvents.turn(self, what, ctx))
+	hooks.register(&"spare_loss", func(cost: int) -> int: return OldMapEvents.spare_loss(self, cost))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2569,6 +2572,7 @@ func _wire_events() -> void:
 				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
 			FellMark.note_battle(self, r, won)     # FELL-01
+		OldMapEvents.after_battle(self, r, won)     # EVENT-MORE-03
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
@@ -2678,6 +2682,7 @@ func _wire_events() -> void:
 		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟
 		P07AndreusTen.dodge_before(self, me, type)     # P07-L1-18 A2：安德烈乌斯的【闪避】（假退、躲藏、先手准备、普通升级五张）
 		FellMark.before_battle(self, me, events.fight_enemy, type)     # FELL-01
+		OldMapEvents.before_battle(self, enemy, events.fight_enemy)     # EVENT-MORE-03
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
 	faith_power.setup(self)

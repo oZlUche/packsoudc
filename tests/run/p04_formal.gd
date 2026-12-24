@@ -50,6 +50,7 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 	copy.chapter_events = by_type
 	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
 	copy.hands_share = 0.0     # HANDS-01：同上，要动手摆的四则
+	copy.old_event_share = 0.0     # EVENT-MORE-03
 	return copy
 
 
@@ -86,6 +87,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 		var plain := flow.chapters[i].duplicate() as ChapterDef
 		plain.spot_share = 0.0
 		plain.hands_share = 0.0
+		plain.old_event_share = 0.0     # EVENT-MORE-03
 		flow.chapters[i] = plain
 	if not keep:
 		flow.skip_remaining_tutorials()
