@@ -1,10 +1,11 @@
 extends RefCounted
-## ACH-02 第二批成就里功能已经在的九项：达成、差一步、同一条只记一次、教学局不计、存读不丢、旧存档能补的补上。
+## ACH-02 第二批成就里功能已经在的十一项：达成、差一步、同一条只记一次、教学局不计、存读不丢、旧存档能补的补上。
 
 const S := preload("res://tests/run/flow_support.gd")
 const A1 := preload("res://tests/run/test_achievements_ach01.gd")
+const Street := preload("res://tests/run/test_empty_market.gd")
 const PREFIX := "ach02"
-const NINE: Array[StringName] = [&"all_weathers", &"local_table", &"last_cart", &"smoke_seen", &"pawn_back", &"six_letters",
+const NINE: Array[StringName] = [&"quiet_market", &"both_sides", &"all_weathers", &"local_table", &"last_cart", &"smoke_seen", &"pawn_back", &"six_letters",
 	&"third_donkey", &"three_boxes", &"mended_all"]
 
 
@@ -19,6 +20,8 @@ static func run(t: TestCase) -> void:
 	_donkey(t, c)
 	_boxes(t, c)
 	_mended(t, c)
+	_quiet(t, c)
+	_sides(t, c)
 	_backfill(t, c)
 	S.cleanup(PREFIX)
 
@@ -31,7 +34,7 @@ static func _flow(c: TestSupport.Content, meta: MetaState) -> GameFlow:
 	return f
 
 
-## 结束这一局并记账，返回新达成的（只列九项里的）
+## 结束这一局并记账，返回新达成的（只列这一批的）
 static func _end(f: GameFlow, extracted: bool = true, reason: StringName = &"extract") -> Array:
 	var before := f.meta.achievements.keys()
 	f.run._set_phase(RunState.Phase.EXTRACTED if extracted else RunState.Phase.DEFEATED, reason if extracted else &"boss_lost")
@@ -56,7 +59,7 @@ static func _resaved(t: TestCase, f: GameFlow) -> void:
 
 
 static func _data(t: TestCase) -> void:
-	t.begin("ACH-02 · 九份数据：都在、都不给东西、有英文、新存档一项都不算；还没有的功能不登记")
+	t.begin("ACH-02 · 十一份数据：都在、都不给东西、有英文、新存档一项都不算；还没有的功能不登记")
 	var by := {}
 	for d in GameFlow.load_achievements():
 		by[d.id] = d
@@ -69,6 +72,7 @@ static func _data(t: TestCase) -> void:
 			t.check(not d.is_met(MetaState.new()), "%s 新存档没达成" % id)
 	t.eq((by[&"mended_all"] as AchievementDef).amount, MendedPlaces.PLACES.size(), "要修的处数 = 表里的处数")
 	t.eq((by[&"six_letters"] as AchievementDef).amount, WatchLetters.LETTERS.size(), "要看的封数 = 信的封数")
+	t.eq((by[&"both_sides"] as AchievementDef).amount, Sides.ABOUT.size(), "要遇到的则数 = 争执的则数")
 	t.eq((by[&"three_boxes"] as AchievementDef).amount, ChestTemper.ALL.size(), "要开的种数 = 特别箱子的种数")
 
 
@@ -215,6 +219,51 @@ static func _mended(t: TestCase, c: TestSupport.Content) -> void:
 		i += 1
 	f.check_achievements()
 	t.eq(_fresh(f, []), [&"mended_all"], "六处：达成")
+
+
+static func _quiet(t: TestCase, c: TestSupport.Content) -> void:
+	t.begin("ACH-02 · 没有人喊我：走过、一件没直接拿、成功离开才算；换来的不碍事；直接拿过、一步没走、倒下、别的图都不算")
+	for row: Array in [["leave", true, []], ["grab", true, []], ["walk", false, []], ["walk", true, [&"quiet_market"]], ["swap", true, [&"quiet_market"]]]:
+		var f := Street._flow(c)
+		f.achievement_defs = GameFlow.load_achievements()
+		var r := Street._begin(f)
+		if row[0] != "leave":
+			Street._go(r, 8)
+			var stall := Street._stall(r)
+			if row[0] != "walk":
+				var goods: ItemInstance = stall.board.items().filter(func(i: ItemInstance) -> bool: return stall.is_merchants(i.uid))[0]
+				Street._pull(r, goods)
+				if row[0] == "swap":
+					for id in c.items.ids():
+						var d := c.items.get_def(id)
+						if not stall.can_deal() and d.cell_count() <= 2 and not d.is_bag and stall.sell_price_of(d) >= stall.goods_left() \
+								and stall.refuse_reason(ItemInstance.create(d)) == "":
+							stall.board.try_add(ItemInstance.create(d), true)
+							stall.sync()
+					t.check(stall.deal(), "放够了东西换走一件")
+				else:
+					t.check(stall.grab(), "直接拿走一件")
+					r.discard_loot()
+		t.eq(_end(f, row[1]), row[2], "%s 离开=%s" % [row[0], row[1]])
+	S.cleanup(Street.SLOT)
+	t.eq(_end(_begin(c, MetaState.new())), [], "别的图撤离：不算")
+
+
+static func _sides(t: TestCase, c: TestSupport.Content) -> void:
+	t.begin("ACH-02 · 两头不得罪：四则都遇到、至少两则没帮哪边；以前就够的读档补上")
+	var all: Array = Sides.ABOUT.keys()
+	for row: Array in [[3, 0, 3, []], [4, 3, 3, []], [4, 2, 4, [&"both_sides"]], [4, 0, 4, [&"both_sides"]]]:
+		var meta := MetaState.new()
+		for i in int(row[0]):
+			Sides.meet(meta, all[i])
+			if i < int(row[1]):
+				var both: Array = Sides.ABOUT[all[i]]["sides"]
+				Sides.take(meta, both[0], both[1], 1, 1, c.items)
+		meta = MetaState.from_dict(meta.to_dict(), c.items)
+		t.eq(Sides.even(meta), row[2], "遇到 %d 则、帮过 %d 则：进度" % [row[0], row[1]])
+		var f := _flow(c, meta)
+		f.check_achievements()
+		t.eq(_fresh(f, []), row[3], "遇到 %d 则、帮过 %d 则" % [row[0], row[1]])
 
 
 static func _backfill(t: TestCase, c: TestSupport.Content) -> void:

@@ -18,9 +18,10 @@ const LAST_CART := &"last_cart"     # ACH-02：坐顺路的货车撤离
 const SMOKE_SEEN := &"smoke_seen"     # ACH-02：等到接应撤离
 const PAWN_BACK := &"pawn_back"     # ACH-02：押出去的东西同一局赎了回来
 const THIRD_DONKEY := &"third_donkey"     # ACH-02：掉队的驴走完第三段
+const QUIET_MARKET := &"quiet_market"     # ACH-02：从没有人的集市成功离开，一件都没直接拿
 ## 能写进成就 target 的几件（记的都是最高一次的数）
 const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, STEADY_DECK, PIN_FINISH, HOLD_CRATES,
-	LAST_CART, SMOKE_SEEN, PAWN_BACK, THIRD_DONKEY]
+	LAST_CART, SMOKE_SEEN, PAWN_BACK, THIRD_DONKEY, QUIET_MARKET]
 ## 局内计数里记打赢的核心：前缀 + 敌人 id
 const CORE_TALLY := "core_won:"
 const MERCHANT := &"merchant"
@@ -115,7 +116,11 @@ static func on_choice(run: RunState, node: MapNode) -> void:
 ## 这一局有哪些：{core: [敌人 id], face: 角色 id, did: {事 id: 数}, marks: {组: [哪样]}}，没有的不写键
 static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	var out := {}
-	if run == null or run.chapter == null or is_tutorial(run.chapter) or not SideAreas.advances(run.chapter):
+	if run == null or run.chapter == null or is_tutorial(run.chapter):
+		return out
+	if not SideAreas.advances(run.chapter):
+		if extracted and kept_quiet(run):
+			out["did"] = {String(QUIET_MARKET): 1}
 		return out
 	var did := {}
 	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH, HOLD_CRATES, PAWN_BACK, THIRD_DONKEY]:
@@ -159,6 +164,12 @@ static func cores_won(run: RunState) -> Array[String]:
 ## LINK-01：接着走的那一刻，第一张图打赢的核心先记下
 static func absorb_leg(meta: MetaState, chapter: String, cores: Array) -> void:
 	_add_kill(meta, chapter, cores)
+
+
+## 在没有人的集市里走过，九盏灯一盏都没灭（直接拿走一件，那一摊的灯就灭了）
+static func kept_quiet(run: RunState) -> bool:
+	return run.travel.clock.total > 0 and LanternRow.laid(run.map) \
+			and not run.map.node_ids().any(func(id: int) -> bool: return LanternRow.is_dark(run.map.get_node(id)))
 
 
 static func absorb(meta: MetaState, result: RunResult) -> void:
