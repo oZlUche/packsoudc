@@ -53,7 +53,8 @@ static func run_samples(t: TestCase) -> void:
 	t.eq(pieces.slice(4), [[SWORD, "shortsword", Vector2i(0, 0)], [SALVE, "salve", Vector2i(1, 0)], [BANDAGE, "bandage", Vector2i(2, 0)], [RATION, "ration", Vector2i(3, 0)]],
 		"行囊里四件装备（四个皮包之后）在开局放的格子")
 	var lv := LevelModule.of(opening)
-	t.eq([lv.offer_ids.size(), lv.draws, bool(lv.current_pick().get("qual", false))], [lv._pool([] as Array[String], true).size(), 1, true], "开局：欠一张大地质变，能出的全发出来了（抽过一次）")
+	var can := lv.rules().card_ids().filter(func(id: StringName) -> bool: return lv.rules().is_qual(id) and lv.eligible(id))
+	t.eq([lv.offer_ids.size(), lv.draws, bool(lv.current_pick().get("qual", false))], [can.size(), 1, true], "开局：欠一张大地质变，能出的全发出来了（抽过一次）")
 	var p := L.open(opening)
 	t.eq(Array(p.cards), _sn(lv.offer_ids), "试摆的牌 = 发出的这一批，顺序不变")
 	t.check([ROCK, LIGHT, PILLAR, ECHO].all(func(c: StringName) -> bool: return p.cards.has(c)), "磐石、举重若轻、支柱、大地回响都在")

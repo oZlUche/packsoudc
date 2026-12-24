@@ -476,14 +476,13 @@ func _layer_text(cid: StringName) -> String:
 func _lay_row() -> void:
 	_cards.modulate.a = 1.0
 	_cards.columns = ROW
-	_cards.add_theme_constant_override("h_separation", 16)
+	UiTheme.grid_gap(_cards, 16)
 
 
 func _lay_spread() -> void:
 	var n := _cards.get_child_count()
 	_cards.columns = 5 if n <= 10 else 6
-	_cards.add_theme_constant_override("h_separation", TILE_GAP)
-	_cards.add_theme_constant_override("v_separation", TILE_GAP)
+	UiTheme.grid_gap(_cards, TILE_GAP)
 	_cards.modulate.a = 0.0     # 量好高度再露面，不闪一下
 	_fit_tiles()
 
