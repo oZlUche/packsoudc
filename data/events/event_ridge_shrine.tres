@@ -36,7 +36,7 @@ tags = Array[StringName]([&"nature", &"material"])
 
 [sub_resource type="Resource" id="Resource_xv7j2"]
 script = ExtResource("1_pwi2r")
-label = "供上{lose_name}，求雷火不侵（本局受到的【雷电】伤害降低）"
+label = "供上{lose_name}，求雷火不侵（本局受到的雷电伤害降低）"
 labels = {
 "en": "Offer {lose_name} for shelter (take less Lightning damage this run)"
 }
@@ -68,7 +68,7 @@ tags = Array[StringName]([&"nature", &"material"])
 
 [sub_resource type="Resource" id="Resource_0bdkd"]
 script = ExtResource("1_pwi2r")
-label = "供上{lose_name}，求借雷势（本局造成的【雷电】伤害提高）"
+label = "供上{lose_name}，求借雷势（本局造成的雷电伤害提高）"
 labels = {
 "en": "Offer {lose_name} to borrow the storm (deal more Lightning damage this run)"
 }

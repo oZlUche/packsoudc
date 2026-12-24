@@ -19,7 +19,7 @@ static func condition(any: Array, all: Array = []) -> String:
 	return a + o if a == "" or o == "" else a + UiText.t("tip.adj_and_sep") + o
 
 
-## 效果那一段：修饰与规则，用「、」连（[param p_sep] 给了就用它连，供给句一条一行）
+## 效果那一段：修饰与规则，用「、」连（[param p_sep] 给了就用它连：供给句一条一行，不写「附加：」）
 static func effects(mods: Array, rules: Array, p_sep: String = "") -> String:
 	var parts: Array[String] = []
 	for m in mods:
@@ -30,7 +30,8 @@ static func effects(mods: Array, rules: Array, p_sep: String = "") -> String:
 		if trick != null:
 			parts.append(Glossary.cap(trick.describe()))     # ARROW-01：整句自己写，不加「附加：」
 		elif r != null:
-			parts.append(UiText.t("tip.adj_added") % rule_phrase(r as AbilityRule))
+			var said := rule_phrase(r as AbilityRule)
+			parts.append(Glossary.cap(said) if p_sep != "" else UiText.t("tip.adj_added") % said)     # WORDS-01：「装进法杖：」下面一条一行，不用再写「附加：」
 	return (p_sep if p_sep != "" else UiText.t("tip.list_sep")).join(parts)
 
 
