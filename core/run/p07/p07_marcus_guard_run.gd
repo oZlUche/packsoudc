@@ -44,7 +44,7 @@ static func shields_of(spec: CombatantSpec) -> Dictionary:
 
 ## 给内核的取格挡规则：每次读格挡时按单位此刻的各层重算（失效、恢复、换层都跟着变）。
 ## 返回 [method P07MarcusGuard.compute] 的结果，另加 `value`（= win，定点）与 `uid`（= win_uid）
-## MARCUS-02：[param heads] = 贴着军功牌的盾（拿了【守纪】才有，[member CombatantSpec.marcus_discipline]）
+## MARCUS-02：[param heads] = 贴着军功牌的盾（拿了【守纪】才有，[member MarcusBattle.heads]）
 static func rule_for(shields: Dictionary, heads: Dictionary = {}) -> Callable:
 	return func(rt: CombatantRuntime) -> Dictionary:
 		var r := G.compute(G.input_from_layers(rt.block_layers, true, shields, {}, {}, heads))
@@ -56,7 +56,7 @@ static func rule_for(shields: Dictionary, heads: Dictionary = {}) -> Callable:
 ## 编译完挂上（预览与真打同一条路）。不是马库斯、开关没开：什么也不做，原规则
 static func attach(run: RunState, spec: CombatantSpec) -> void:
 	if spec != null and active(run):
-		spec.block_rule = rule_for(shields_of(spec), spec.marcus_discipline)
+		spec.block_rule = rule_for(shields_of(spec), MarcusBattle.heads_of(spec))
 
 
 ## 不挂规则时（其他角色、敌人、关闭对照）这一单位的同一份结果：只按原规则看作「关着协防」算，给预览对照用

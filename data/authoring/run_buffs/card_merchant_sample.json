@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_sample",
+  "display_name": "样品",
+  "display_names": {
+    "en": "Samples"
+  },
+  "tags": [
+    "card_merchant_sample"
+  ]
+}

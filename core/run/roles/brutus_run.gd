@@ -16,6 +16,10 @@ const SWING_PCT := 8
 const WEIGHT_PCT := 2
 
 
+func card_art() -> String:
+	return "level/card_vitality"
+
+
 #region 开战
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := BrutusBattle.of(spec)
@@ -56,7 +60,7 @@ static func _big_weapons(run: RunState, spec: CombatantSpec, me: BrutusBattle) -
 		spec.amps.append(DamageAmp.for_items(&"brutus_weight", ballast))
 
 
-func fight_started(run: RunState, me: CombatantSpec) -> void:
+func fight_started(run: RunState, me: CombatantSpec, _type: StringName) -> void:
 	Road.consume(run)
 	if BrutusBattle.of(me).grit_open > 0:
 		GritRoad.consume(run.map.layout_meta)
@@ -83,7 +87,7 @@ func load_note(run: RunState) -> String:
 
 
 #region 走路
-func arrived(run: RunState, intent: MoveIntent, fresh: bool) -> void:
+func arrived(run: RunState, intent: MoveIntent, fresh: bool, _first_visit: bool) -> void:
 	Road.arrive(run, intent, fresh)
 
 

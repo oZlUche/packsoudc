@@ -1,0 +1,19 @@
+{
+  "id": "makeshift_buckler",
+  "display_name": "拼装小盾",
+  "display_names": {
+    "en": "Makeshift Buckler"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ]
+}

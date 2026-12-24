@@ -1,72 +1,105 @@
 [gd_resource type="Resource" script_class="EventDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_18kp1"]
-[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_pnulr"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_ir3qv"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/next_event_random.gd" id="4_owyxh"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_sehlb"]
-[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="6_8j0po"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="7_jkxli"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="8_jg44f"]
-[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_2d41h"]
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_pnulr"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ir3qv"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_owyxh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event_random.gd" id="4_sehlb"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_8j0po"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="6_jkxli"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="7_jg44f"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="8_2d41h"]
+[ext_resource type="Script" path="res://core/run/events/conditions/character_is.gd" id="9_48yg8"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_wy5wk"]
 
-[sub_resource type="Resource" id="Resource_48yg8"]
-script = ExtResource("3_ir3qv")
+[sub_resource type="Resource" id="Resource_152a1"]
+script = ExtResource("3_owyxh")
 
-[sub_resource type="Resource" id="Resource_wy5wk"]
-script = ExtResource("4_owyxh")
+[sub_resource type="Resource" id="Resource_0ibnf"]
+script = ExtResource("4_sehlb")
 events = {
 "event_wood_ring_gift": 1,
 "event_wood_ring_wake": 1
 }
 
-[sub_resource type="Resource" id="Resource_152a1"]
-script = ExtResource("6_8j0po")
-
-[sub_resource type="Resource" id="Resource_0ibnf"]
-script = ExtResource("1_18kp1")
-label = "走进去（倒计时 −{pass_time_actions}，一半得一件稀有以上，一半立刻开打）"
-labels = {
-"en": "Step inside (Countdown −{pass_time_actions}; half the time a Rare or better item, half the time a fight)"
-}
-requires = Array[ExtResource("5_sehlb")]([SubResource("Resource_152a1")])
-outcomes = Array[ExtResource("2_pnulr")]([SubResource("Resource_48yg8"), SubResource("Resource_wy5wk")])
-
 [sub_resource type="Resource" id="Resource_i01s6"]
-script = ExtResource("3_ir3qv")
+script = ExtResource("6_jkxli")
 
 [sub_resource type="Resource" id="Resource_ycfp1"]
-script = ExtResource("7_jkxli")
-item = &"glowcap"
+script = ExtResource("1_pnulr")
+label = "走进去（倒计时 −{pass_time_actions}，一半得一件稀有以上，一半立刻开打）"
+labels = {
+"en": "Step inside (Countdown −{pass_time_actions}; even odds: a Rare+ item or a fight)"
+}
+requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_i01s6")])
+outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_152a1"), SubResource("Resource_0ibnf")])
 
 [sub_resource type="Resource" id="Resource_2oipm"]
-script = ExtResource("8_jg44f")
+script = ExtResource("3_owyxh")
+
+[sub_resource type="Resource" id="Resource_n3ukh"]
+script = ExtResource("7_jg44f")
+item = &"glowcap"
+
+[sub_resource type="Resource" id="Resource_numi5"]
+script = ExtResource("8_2d41h")
 text = "摘下来的还亮着。圈上缺了一块，像是在等谁补上。"
 texts = {
 "en": "The one you pick still glows. The ring has a gap in it now, as if waiting for someone to fill it."
 }
 
-[sub_resource type="Resource" id="Resource_n3ukh"]
-script = ExtResource("6_8j0po")
+[sub_resource type="Resource" id="Resource_cyreh"]
+script = ExtResource("6_jkxli")
 
-[sub_resource type="Resource" id="Resource_numi5"]
-script = ExtResource("1_18kp1")
+[sub_resource type="Resource" id="Resource_g6f2a"]
+script = ExtResource("1_pnulr")
 label = "贴着边摘几朵（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）"
 labels = {
 "en": "Pick a few along the edge (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
 }
-requires = Array[ExtResource("5_sehlb")]([SubResource("Resource_n3ukh")])
-outcomes = Array[ExtResource("2_pnulr")]([SubResource("Resource_i01s6"), SubResource("Resource_ycfp1"), SubResource("Resource_2oipm")])
+requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_cyreh")])
+outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_2oipm"), SubResource("Resource_n3ukh"), SubResource("Resource_numi5")])
 
-[sub_resource type="Resource" id="Resource_cyreh"]
-script = ExtResource("1_18kp1")
+[sub_resource type="Resource" id="Resource_j8oi4"]
+script = ExtResource("3_owyxh")
+
+[sub_resource type="Resource" id="Resource_bfxom"]
+script = ExtResource("7_jg44f")
+item = &"glowcap"
+count = 2
+
+[sub_resource type="Resource" id="Resource_dudi5"]
+script = ExtResource("8_2d41h")
+text = "圈子让开一个缺口，正好一人宽。"
+texts = {
+"en": "The ring opens a gap, just wide enough for one person."
+}
+
+[sub_resource type="Resource" id="Resource_3kyov"]
+script = ExtResource("9_48yg8")
+character = &"gardener"
+
+[sub_resource type="Resource" id="Resource_f84sf"]
+script = ExtResource("6_jkxli")
+
+[sub_resource type="Resource" id="Resource_p3xl1"]
+script = ExtResource("1_pnulr")
+label = "蹲下来问问它们（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）"
+labels = {
+"en": "Crouch and ask (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
+}
+hide_when_locked = true
+requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_3kyov"), SubResource("Resource_f84sf")])
+outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_j8oi4"), SubResource("Resource_bfxom"), SubResource("Resource_dudi5")])
+
+[sub_resource type="Resource" id="Resource_6jdjx"]
+script = ExtResource("1_pnulr")
 label = "绕过去"
 labels = {
 "en": "Go around"
 }
 
 [resource]
-script = ExtResource("9_2d41h")
+script = ExtResource("10_wy5wk")
 id = &"event_wood_ring"
 title = "蘑菇圈"
 titles = {
@@ -76,4 +109,4 @@ text = "圆得像用绳子量过。圈里的草是倒伏的，朝着同一个方
 texts = {
 "en": "Round as if measured with a cord. The grass inside lies flat, all of it pointing the same way."
 }
-options = Array[ExtResource("1_18kp1")]([SubResource("Resource_0ibnf"), SubResource("Resource_numi5"), SubResource("Resource_cyreh")])
+options = Array[ExtResource("1_pnulr")]([SubResource("Resource_ycfp1"), SubResource("Resource_g6f2a"), SubResource("Resource_p3xl1"), SubResource("Resource_6jdjx")])

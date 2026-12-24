@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_2fw0v"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_wsmt0"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_qskvb"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_fymv7"]
+
+[resource]
+script = ExtResource("4_fymv7")
+id = &"card_gambler_owed"
+display_name = "记着这笔"
+display_names = {
+"en": "Remember This One"
+}
+tags = Array[StringName]([&"card_gambler_owed"])

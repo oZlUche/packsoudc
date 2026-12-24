@@ -28,6 +28,9 @@
   ],
   "species": "beast",
   "bagless": true,
+  "loot_chance": {
+    "pet_echo_chick": 0.05
+  },
   "signature_only": true,
   "trick": "echo_guard"
 }

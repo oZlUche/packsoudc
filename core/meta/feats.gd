@@ -17,8 +17,9 @@ const LAST_CART := &"last_cart"     # ACH-02：坐顺路的货车撤离
 const SMOKE_SEEN := &"smoke_seen"     # ACH-02：等到接应撤离
 const PAWN_BACK := &"pawn_back"     # ACH-02：押出去的东西同一局赎了回来
 const THIRD_DONKEY := &"third_donkey"     # ACH-02：掉队的驴走完第三段
+const HOLD_CRATES := &"hold_crates"     # HIDDEN-07：在晃货舱里拿到几只箱子
 ## 能写进成就 target 的几件（记的都是最高一次的数）
-const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, STEADY_DECK, PIN_FINISH,
+const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, STEADY_DECK, PIN_FINISH, HOLD_CRATES,
 	LAST_CART, SMOKE_SEEN, PAWN_BACK, THIRD_DONKEY]
 ## 局内计数里记打赢的核心：前缀 + 敌人 id
 const CORE_TALLY := "core_won:"
@@ -102,6 +103,11 @@ static func on_ate(run: RunState, def: ItemDef) -> void:
 static func on_choice(run: RunState, node: MapNode) -> void:
 	if node != null and DONKEY_LAST.has(StringName(String(node.content.get("event", "")))):
 		run.tally[String(THIRD_DONKEY)] = 1
+
+
+## 晃货舱里现在一共拿到 [param crates] 只
+static func on_crates(run: RunState, crates: int) -> void:
+	run.tally[String(HOLD_CRATES)] = maxi(crates, int(run.tally.get(String(HOLD_CRATES), 0)))
 #endregion
 
 
@@ -112,7 +118,7 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	if run == null or run.chapter == null or is_tutorial(run.chapter):
 		return out
 	var did := {}
-	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH, PAWN_BACK, THIRD_DONKEY]:
+	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH, HOLD_CRATES, PAWN_BACK, THIRD_DONKEY]:
 		if int(run.tally.get(String(id), 0)) > 0:
 			did[String(id)] = int(run.tally[String(id)])
 	var marks := {}

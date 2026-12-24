@@ -325,7 +325,7 @@ static func plan(run: RunState, bag_uid: int) -> Dictionary:
 		return out
 	out["bag"] = bag
 	var stuck := item_refusal(run, bag)
-	for uid in run.board.contents_of(bag_uid):
+	for uid in run.board.packed_in(bag_uid):
 		var it := run.board.get_item(uid)
 		out["items"].append({"uid": uid, "inst": it, "value": value_of(it), "why": item_refusal(run, it)})
 		out["value"] = int(out["value"]) + value_of(it)

@@ -440,6 +440,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	for member in inst.state.get("bundle_members", []):
 		reserve_uid_above(int(member))
 	LoanCase.reserve_uids(inst)     # FACTION-01：借来的箱子里封着的
+	Makeshift.restore(inst)     # SCAV-MAKE-01：拼出来的成品
 	if inst.state.has(WearProfile.CHARGES_KEY):     # 148：JSON 读回来是 3.0，存回去得还是 3（存档逐字节往返）
 		inst.state[WearProfile.CHARGES_KEY] = int(inst.state[WearProfile.CHARGES_KEY])
 	if inst.state.has(BASIS_KEY):     # 319：本金同理
@@ -451,6 +452,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(QUALITY_V_KEY):     # P05-2：新品质版本同理
 		inst.state[QUALITY_V_KEY] = int(inst.state[QUALITY_V_KEY])
 	_normalize_affixes(inst)     # P04：永久词条读不懂的整份拿掉、值还原成整数
+	MovedAffix.normalize(inst)     # SCAV-MOVE-01
 	for k in [ItemValue.FIXED_KEY, ItemValue.ADD_KEY]:     # 价值的整数部分同理（倍率本来就是小数）
 		if inst.state.has(k):
 			inst.state[k] = int(inst.state[k])

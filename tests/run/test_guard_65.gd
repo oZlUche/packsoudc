@@ -71,7 +71,7 @@ static func run_card(t: TestCase) -> void:
 	var side0 := ctx3.sides[0] as CombatantRuntime
 	var side1 := ctx3.sides[1] as CombatantRuntime
 	side1.amps = Amps.steady({201: 1})
-	side0.hold_rank = 1
+	MarcusBattle.of(side0).hold = 1
 	_set_stamina(side0, 0.0)
 	_set_stamina(side1, 0.0)
 	var p_side1 := DamagePacket.create(&"physical", raw, side0, 1, 201, DamagePacket.Route.ATTACK)
@@ -85,11 +85,11 @@ static func run_card(t: TestCase) -> void:
 	# 坚守：每选一次加 10 个百分点、排除庇护/无格挡/破绽、上限
 	var ctx4 := _ctx()
 	var guard := ctx4.sides[0] as CombatantRuntime
-	guard.hold_rank = 2
+	MarcusBattle.of(guard).hold = 2
 	_set_stamina(guard, 0.0)
 	_land_guard(ctx4, guard, 10.0)
 	t.check(_near(guard.resources.current(BattleStats.RES_STAMINA), 2.0), "坚守 2 层按 20% 恢复")
-	guard.hold_rank = 1
+	MarcusBattle.of(guard).hold = 1
 	_set_stamina(guard, 0.0)
 	_land_guard(ctx4, guard, 0.0, 10.0)
 	t.check(_near(guard.resources.current(BattleStats.RES_STAMINA), 0.0), "庇护不返")
@@ -106,7 +106,7 @@ static func run_combined(t: TestCase) -> void:
 	t.begin("双方真实格挡与稳手同包")
 	var ctx := _ctx()
 	var victim := ctx.sides[0]
-	victim.hold_rank = 2
+	MarcusBattle.of(victim).hold = 2
 	victim.set_block_layer(&"shield_a", 20 * StatMath.ONE)
 	victim.set_block_layer(&"shield_b", 18 * StatMath.ONE)
 	Helper._put(ctx, BattleStats.RES_STAMINA, 0)

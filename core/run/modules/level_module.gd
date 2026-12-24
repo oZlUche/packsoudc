@@ -449,71 +449,16 @@ func offer() -> Array[StringName]:
 	return out
 
 
-## 挑第 [param i] 张。返回挑中的 id（挑不了 = 空）
-const EXPANSIONS := [&"card_mechanist_expand_active", &"card_mechanist_expand_driven"]
-const Expand := preload("res://core/inventory/gear_expand.gd")
-const GearRole := preload("res://core/run/role_rules.gd")
-
-
-const Buckle := preload("res://core/inventory/gear_buckle.gd")
-
-
-const Evolution := preload("res://core/inventory/gear_evolution.gd")
-
-
-func evolution_stage() -> int:
-	return Evolution.taken(GearRole.bag(_run, &"gear_case"))
-
-
-func evolution_plan(choice: int) -> Dictionary:
-	if not can_evolve() or evolution_stage() == 0:
-		return {}
-	var box := GearRole.bag(_run, &"gear_case")
-	return Evolution.plan(_run.board, box, int(current_pick().level), choice)
-
-
-func can_evolve() -> bool:
-	if paused or _run == null or _run.character_id != &"mechanist" or _run.board == null:
-		return false
-	var cur := current_pick()
-	if cur.is_empty() or cur.qual or cur.has("seed") or cur.has("convert"):
-		return false
-	var box := GearRole.bag(_run, &"gear_case")
-	return box != null and (Buckle.available(box, int(cur.level)) or (
-		Evolution.taken(box) > 0 and int(cur.level) >= 5 * (Evolution.taken(box) + 1)))
-
-
-func evolve(choice: int) -> bool:
-	if not can_evolve():
-		return false
-	var box := GearRole.bag(_run, &"gear_case")
-	if evolution_stage() > 0:
-		if not Evolution.commit(_run.board, _run.storage, box, int(current_pick().level), choice):
-			return false
-	elif not Buckle.commit(_run.board, _run.storage, box, int(current_pick().level), choice):
-		return false
-	if not box.state.has("gear_dims"):
-		box.state["gear_dims"] = [1, 2, 2, 2]
+## 这一次普通选牌不拿牌，拿去换别的（[param mark] = 换了什么）
+func trade_pick(mark: StringName) -> void:
 	_consume(false)
 	offer_ids.clear()
 	offer_qual = false
-	picked.emit(&"gear_buckle")
+	picked.emit(mark)
 	level_changed.emit()
-	return true
 
 
-func expansion_plan(cid: StringName, vertical: bool) -> Dictionary:
-	if cid not in EXPANSIONS or _run == null or _run.board == null or _run.storage == null:
-		return {}
-	var box := GearRole.bag(_run, &"gear_case")
-	if box == null:
-		return {}
-	var plan := Expand.plan(_run.board, box, cid == EXPANSIONS[1], vertical)
-	if plan.is_empty() or not _run.storage.room_for(plan.drops.size()):
-		return {}
-	return plan
-
-
+## 挑第 [param i] 张。返回挑中的 id（挑不了 = 空）
 func pick(i: int, direction := -1) -> StringName:
 	if paused:
 		return &""
@@ -534,27 +479,10 @@ func pick(i: int, direction := -1) -> StringName:
 		picked.emit(cid)
 		level_changed.emit()
 		return cid
-	if cid in EXPANSIONS:
-		if not eligible(cid):
-			return &""
-		var vertical := direction == 1 or (direction == -1 and expansion_plan(cid, false).is_empty())
-		if expansion_plan(cid, vertical).is_empty():
-			return &""
-		if not Expand.commit(_run.board, _run.storage, GearRole.bag(_run, &"gear_case"), cid == EXPANSIONS[1], vertical):
-			return &""
-	if cid == &"card_scavenger_launcher":
-		if _run == null or _run.items == null or _run.storage == null or not eligible(cid):
-			return &""
-		var bag_def := _run.items.get_def(&"scrap_launcher")
-		if bag_def == null or not _run.storage.can_admit(bag_def):
-			return &""
-		var pack := ItemInstance.create(bag_def)
-		if not _run.storage.admit(pack):
-			return &""
-		_run.record_source(pack, "launcher")
+	if _run != null and not RoleRun.of(_run).card_claimed(_run, self, cid, direction):     # 478
+		return &""
 	StillPick.on_pick(self, cid)     # FACTION-05
-	if cid == GardenModule.RESOW_CARD:
-		GardenModule.of(_run).choose_resow(direction)     # GARDENER-02【复种】：头一次定方向
+	RoleRun.of(_run).card_chosen(_run, cid, direction)     # 478
 	taken[String(cid)] = count_of(cid) + 1
 	_consume(offer_qual)
 	offer_ids.clear()
@@ -765,10 +693,6 @@ func eligible(card_id: StringName) -> bool:
 	var g := r.god_of(card_id)
 	if g != &"" and g != god():
 		return false
-	if card_id in EXPANSIONS and expansion_plan(card_id, false).is_empty() and expansion_plan(card_id, true).is_empty():
-		return false
-	if card_id == &"card_mechanist_amplify" and count_of(&"card_mechanist_shift") + count_of(&"card_mechanist_charge") == 0:
-		return false
 	var after := String(row.get("after", ""))
 	if after != "" and count_of(StringName(after)) <= 0:
 		return false
@@ -940,8 +864,6 @@ func _apply_now(cid: StringName) -> void:
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
 	RoleRun.of(_run).card_taken(_run, cid)     # 478
-	if cid == &"card_collector_pass":
-		preload("res://core/run/roles/collector_curation.gd").grant_pass(_run)     # COLLECTOR-07：借来的通行证落地
 	if god() == &"nature":
 		NatureCyclePerk.on_pick(self, cid)
 	if god() == &"earth":
@@ -987,26 +909,7 @@ func defs() -> Array:
 ## 牌面上的那一行：普通牌照 buff 的效果说明；元素回响和一次性的牌效果在这里拼，文案写在代码里
 func card_text(card_id: StringName) -> String:
 	if rules().card(card_id).has("role_text"):
-		var role_text: String = rules().card(card_id).role_text
-		if card_id == &"card_marcus_relay" and picks_done >= rules().level_cap - 1:
-			return role_text + " 本趟普通选牌已用完，无法再选轮番上阵。"
-		if card_id == &"card_collector_catalog":
-			return role_text + preload("res://core/run/roles/collector_catalog.gd").next_text(count_of(card_id))     # COLLECTOR-08
-		if String(card_id).begins_with("card_tamer_"):
-			var now := TamerCards.now_text(_run, card_id)     # TAMER-02：选牌页写当前收益
-			if now != "":
-				return role_text + " " + now
-		if String(card_id).begins_with("card_gardener_"):
-			return role_text + GardenModule.now_line(_run, card_id)     # GARDENER-02
-		if String(card_id).begins_with("card_collector_"):
-			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
-			if extra != "":
-				return role_text + " " + extra
-		if String(card_id).begins_with(GardenerCards.PREFIX):
-			var now := GardenerCards.now_text(_run, card_id)     # GARDENER-03
-			if now != "":
-				return role_text + " " + now
-		return role_text + RoleRun.of(_run).card_note(_run, card_id)     # 478
+		return String(rules().card(card_id).role_text) + RoleRun.of(_run).card_note(_run, card_id)     # 478
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
 	var r := rules()
@@ -1231,9 +1134,7 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 	if paused or _run == null or _run.map == null or not _run.map.has_node(intent.to_id):
 		return
 	if _first:
-		preload("res://core/run/role_rules.gd").first_step(_run, intent)
-	else:
-		preload("res://core/run/role_rules.gd").revisit(_run, intent)
+		RoleRun.of(_run).first_step(_run, intent)     # 478
 	var tier := _run.map.get_node(intent.to_id).tier
 	if tier > depth_reached:
 		var rings := tier - maxi(0, depth_reached)
@@ -1244,7 +1145,7 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
 	if paused:
 		return
-	if session != null and not session.detached and _run.character_id in [&"scavenger", &"astrologer", GardenerCards.CHARACTER]:
+	if session != null and not session.detached:
 		session.sample_owner = weakref(_run)
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
 	if session != null and not session.detached and not PuzzleSpot.on(session.node) and pending_searches > 0:     # SEARCH-01：三种特殊搜索点不吃，留给下一个； 发掘那一次只搜一次，攒着的留给下一个搜索点

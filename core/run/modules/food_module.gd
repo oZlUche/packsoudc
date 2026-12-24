@@ -110,7 +110,7 @@ func eat(inst: ItemInstance) -> Dictionary:
 	_drop_dish()
 	entries.append(entry)
 	Feats.on_ate(_run, def)     # ACH-02
-	var back := GardenerCards.on_eat(_run)     # GARDENER-03
+	var back := RoleRun.of(_run).ate(_run)     # 478
 	food_changed.emit()
 	_run.refresh_encumbrance()
 	_look()
@@ -128,7 +128,7 @@ func serve(def: ItemDef) -> Dictionary:
 		_drop_dish()
 	entries.append(entry)
 	Feats.on_ate(_run, def)     # ACH-02
-	GardenerCards.on_eat(_run)     # GARDENER-03
+	RoleRun.of(_run).ate(_run)     # 478
 	food_changed.emit()
 	_run.refresh_encumbrance()
 	_look()

@@ -33,6 +33,10 @@ var by_item: Dictionary = {}
 var tag: StringName = &""
 ## 每件道具只用一次（配 [member by_item]）
 var once: bool = false
+## 配 [member once]：几件合起来只用一次，谁先打中算谁的
+var shared: bool = false
+## 只认武器自己到点的那一下，被带出来的不算
+var auto_only: bool = false
 
 
 ## 对敌的直接伤害都给：[param percent] 是百分数
@@ -67,7 +71,7 @@ static func apply(p_at: At, owner: CombatantRuntime, packet: DamagePacket) -> vo
 			live.append(a)
 	for a in live:
 		if a.once:
-			owner.amps_used[[a.id, packet.source_uid]] = true
+			owner.amps_used[[a.id, 0 if a.shared else packet.source_uid]] = true
 	packet.raw = _multiply(live, packet.raw, packet.source_uid)
 
 
@@ -84,9 +88,11 @@ static func swing(owner: CombatantRuntime, raw: int, extra: Array[DamageAmp] = [
 func _holds(owner: CombatantRuntime, packet: DamagePacket) -> bool:
 	if not by_item.is_empty() and not by_item.has(packet.source_uid):
 		return false
+	if auto_only and not packet.auto_weapon:
+		return false
 	if tag != &"" and not owner.tags_of(packet.source_uid).has(tag):
 		return false
-	if once and owner.amps_used.has([id, packet.source_uid]):
+	if once and owner.amps_used.has([id, 0 if shared else packet.source_uid]):
 		return false
 	match when:
 		When.SELF_HALF:

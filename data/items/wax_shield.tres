@@ -1,51 +1,57 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_qg8d8"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_6dk77"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_fg2te"]
-[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_5qty6"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_ee0cw"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_r8r1s"]
-[ext_resource type="Script" path="res://core/battle/effects/wear_own_block.gd" id="7_ft1fy"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="8_3sq06"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_5eg0p"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_0snw5"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_273kv"]
-[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_6cfry"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_7uhx3"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_4ue6t"]
-[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_vmr5p"]
-
-[sub_resource type="Resource" id="Resource_5khw1"]
-script = ExtResource("4_5qty6")
-metadata/part_ref = &"always"
-
-[sub_resource type="Resource" id="Resource_4w6bv"]
-script = ExtResource("7_ft1fy")
-least = 3.0
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_6dk77"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fg2te"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_5qty6"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_ee0cw"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_r8r1s"]
+[ext_resource type="Script" path="res://core/battle/costs/charge_cost.gd" id="6_ft1fy"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_3sq06"]
+[ext_resource type="Script" path="res://core/battle/effects/wear_own_block.gd" id="8_5eg0p"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="9_0snw5"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_273kv"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_6cfry"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_7uhx3"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_4ue6t"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_vmr5p"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_5khw1"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_4w6bv"]
 
 [sub_resource type="Resource" id="Resource_p0vm1"]
-script = ExtResource("8_3sq06")
+script = ExtResource("4_ee0cw")
+metadata/part_ref = &"always"
 
 [sub_resource type="Resource" id="Resource_h0bow"]
-script = ExtResource("3_fg2te")
-trigger = SubResource("Resource_p0vm1")
-cadence = SubResource("Resource_5khw1")
-effects = Array[ExtResource("6_r8r1s")]([SubResource("Resource_4w6bv")])
+script = ExtResource("6_ft1fy")
+n = 2
 
 [sub_resource type="Resource" id="Resource_xfh6g"]
-script = ExtResource("9_5eg0p")
-base_stats = {
-"block": 10
-}
-rules = Array[ExtResource("3_fg2te")]([SubResource("Resource_h0bow")])
+script = ExtResource("8_5eg0p")
+least = 3.0
 
 [sub_resource type="Resource" id="Resource_bc857"]
-script = ExtResource("14_4ue6t")
+script = ExtResource("9_0snw5")
+
+[sub_resource type="Resource" id="Resource_v4xnq"]
+script = ExtResource("3_5qty6")
+trigger = SubResource("Resource_bc857")
+cadence = SubResource("Resource_p0vm1")
+costs = Array[ExtResource("5_r8r1s")]([SubResource("Resource_h0bow")])
+effects = Array[ExtResource("7_3sq06")]([SubResource("Resource_xfh6g")])
+
+[sub_resource type="Resource" id="Resource_db83y"]
+script = ExtResource("10_273kv")
+base_stats = {
+"block": 12
+}
+rules = Array[ExtResource("3_5qty6")]([SubResource("Resource_v4xnq")])
+
+[sub_resource type="Resource" id="Resource_nrjsk"]
+script = ExtResource("15_5khw1")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
 
 [resource]
-script = ExtResource("13_7uhx3")
+script = ExtResource("14_vmr5p")
 id = &"wax_shield"
 display_name = "蜡封盾"
 display_names = {
@@ -54,9 +60,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_bc857")
+shape = SubResource("Resource_nrjsk")
 rarity = 2
 weight = 3
 tags = Array[StringName]([&"shield"])
 material = "herb"
-combat = SubResource("Resource_xfh6g")
+combat = SubResource("Resource_db83y")

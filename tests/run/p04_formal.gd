@@ -13,7 +13,7 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"prayer_pouch_2", &"prayer_pouch_3", &"prayer_pouch_4", &"twin_sack_2", &"twin_sack_3", &"twin_sack_4",
 	&"alchemy_pack_2", &"alchemy_pack_3", &"alchemy_pack_4", &"bottomless_sack_2", &"bottomless_sack_3", &"bottomless_sack_4",
 	&"journal_bag_2", &"journal_bag_3", &"journal_bag_4", &"rescue_pack_2", &"rescue_pack_3", &"rescue_pack_4",
-	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling",
+	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling", &"pet_echo_chick", &"pet_rope_ratling",
 	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
 	&"ring_shield", &"wax_shield", &"spiked_board", &"spring_buckler", &"oilskin_umbrella",     # SHIELD-01
 	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve",
@@ -24,7 +24,8 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"quilted_coat", &"bark_vest", &"bone_harness", &"glazed_scale", &"runecloth_robe", &"stone_mantle", &"wicker_shield", &"mirror_shield",
 	&"tuning_fork", &"lead_bob", &"blank_clasp", &"candle_stub", &"slow_sand", &"twin_knot", &"cracked_bell", &"counting_rods",
 	&"fire_jar", &"lime_pouch", &"caltrops", &"acid_vial",
-	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4"]
+	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4",
+	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows"]
 
 
 static func hold_later(items: ItemDatabase) -> void:

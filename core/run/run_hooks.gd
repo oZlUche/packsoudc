@@ -38,6 +38,7 @@ const NAMES := {
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
 	&"belt_grant": "BeltModule：往腰带里放几个随身技能（160 补一：事件发的；返回放进了几个）",
 	&"has_faith": "RunState：现在奉着一位神（联系正常）",
+	&"character_id": "RunState：这一局走的是哪个角色（EVENT-ROLE-01）",
 	&"active_faith_id": "RunState：激活信仰的 id（空 = 没激活）",
 	&"bless_substitute": "AltarModule：战利品 / 搜索里把道具换成赐福过的",
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
@@ -210,6 +211,11 @@ func level_prayers_left(node: MapNode) -> int:
 
 func has_faith() -> bool:
 	return bool(_at(&"has_faith").call()) if has(&"has_faith") else false
+
+
+## EVENT-ROLE-01：没人接 = 空
+func character_id() -> StringName:
+	return StringName(String(_at(&"character_id").call())) if has(&"character_id") else &""
 
 
 func active_faith_id() -> StringName:

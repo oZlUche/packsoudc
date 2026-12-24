@@ -1,206 +1,67 @@
+## SCAV-MOVE-01（拾荒者【拆东补西】【物尽其用】）：放弃一件装备，把它的一条普通词条临时移到另一件上。
+## 这里只算哪些移法合法，不改东西；真的移在 [ScavengerRun]。
+##
+## 能移什么看词条表：来源独占的（`exclusive` 或限定 `sources`）不算普通词条，不能取也不能盖住，其余都行；
+## 目标移完要过 [method ItemAffixes.problems]（条数、复杂条上限、互斥、重复、数值）。两件的主属性要一样。
+## 两边都读原有词条，所以移来的取不走，再移一次从原样算起（[MovedAffix]）
 extends RefCounted
 
 
+## 每种移法一行：{source_index, target_index, gain, covered, after, chance, parts}。
+## gain / covered 是 {id, value, text}，covered 空 = 放进空位；after 是移完以后的词条。
+## [param products] 是拆这件的产物表，里面的纯零件按 [param rank] 级【物尽其用】有机会留一件
 static func preview(source: ItemInstance, target: ItemInstance, db: ItemDatabase, products: Array, rank: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if source == null or target == null or db == null:
+	if source == null or target == null or db == null or source == target or not usable(source, db) or not usable(target, db):
 		return out
-	if source == target:
+	var from := ItemAffixes.of(source)
+	var base := ItemAffixes.of(target)
+	var stat := ItemAffixes.stat_for(source.def, String(from.get("src", "")))
+	if from.is_empty() or stat != ItemAffixes.stat_for(target.def, String(base.get("src", ItemAffixes.SRC_LEGACY))):
 		return out
-	var source_def: ItemDef = source.def
-	var target_def: ItemDef = target.def
-	if source_def == null or target_def == null:
-		return out
-	if source_def.is_bag or target_def.is_bag:
-		return out
-	var source_has: bool = source.state.has(ItemAffixes.KEY)
-	var source_data: Dictionary = ItemAffixes.of(source)
-	if not source_has or source_data.is_empty():
-		return out
-	if not ItemAffixes.malformed(source_data).is_empty():
-		return out
-	var source_problems: Array[String] = ItemAffixes.problems(source_def, source_data, db)
-	if not source_problems.is_empty():
-		return out
-	var target_has: bool = target.state.has(ItemAffixes.KEY)
-	var target_data: Dictionary = ItemAffixes.of(target)
-	if target_has:
-		if target_data.is_empty():
-			return out
-		if not ItemAffixes.malformed(target_data).is_empty():
-			return out
-		var target_problems: Array[String] = ItemAffixes.problems(target_def, target_data, db)
-		if not target_problems.is_empty():
-			return out
-	var source_rolls_raw: Variant = source_data.get("rolls", [])
-	if not (source_rolls_raw is Array):
-		return out
-	var source_rolls: Array = source_rolls_raw as Array
-	var target_rolls: Array = []
-	var target_base: Dictionary = {}
-	if target_has:
-		target_base = target_data.duplicate(true)
-		var target_rolls_raw: Variant = target_base.get("rolls", [])
-		if not (target_rolls_raw is Array):
-			return out
-		target_rolls = target_rolls_raw as Array
-	else:
-		target_base = {"v": ItemAffixes.RULES_VERSION, "rolls": []}
-	var parts: Array = _parts(products, db)
-	var chance: int = 0
-	if not parts.is_empty():
-		chance = clampi(rank, 0, 3) * 25
-	var source_count: int = source_rolls.size()
-	var target_count: int = target_rolls.size()
-	for source_index in range(source_count):
-		var source_raw: Variant = source_rolls[source_index]
-		if not (source_raw is Dictionary):
+	var parts := pure_parts(products, db)
+	var chance := clampi(rank, 0, 3) * 25 if not parts.is_empty() else 0
+	var from_rolls: Array = from["rolls"]
+	var rolls: Array = base.get("rolls", [])
+	for i in from_rolls.size():
+		var id := String(from_rolls[i]["id"])
+		var value := int(from_rolls[i]["value"])
+		if not is_ordinary(id):
 			continue
-		var source_roll: Dictionary = source_raw as Dictionary
-		var source_id_text: String = String(source_roll.get("id", ""))
-		var source_id: StringName = StringName(source_id_text)
-		if not _is_ordinary_numeric(source_id):
-			continue
-		var source_value: int = int(source_roll.get("value", 0))
-		var moving_roll: Dictionary = {"id": source_id_text, "value": source_value}
-		for target_index in range(target_count + 1):
-			var is_new: bool = target_index == target_count
-			if not is_new:
-				var old_raw: Variant = target_rolls[target_index]
-				if not (old_raw is Dictionary):
-					continue
-				var old_roll: Dictionary = old_raw as Dictionary
-				var old_id: StringName = StringName(String(old_roll.get("id", "")))
-				if not _is_ordinary_numeric(old_id):
-					continue
-			var final_rolls: Array = []
-			for k in range(target_count):
-				if k == target_index:
-					final_rolls.append(moving_roll.duplicate(true))
-				else:
-					var existing_raw: Variant = target_rolls[k]
-					if existing_raw is Dictionary:
-						final_rolls.append((existing_raw as Dictionary).duplicate(true))
-					else:
-						final_rolls.append(existing_raw)
-			if is_new:
-				final_rolls.append(moving_roll.duplicate(true))
-			var candidate_data: Dictionary = target_base.duplicate(true)
-			candidate_data["rolls"] = final_rolls
-			var why: Array[String] = ItemAffixes.problems(target_def, candidate_data, db)
-			if not why.is_empty():
+		for at in rolls.size() + 1:
+			if at < rolls.size() and (not is_ordinary(String(rolls[at]["id"])) or (String(rolls[at]["id"]) == id and int(rolls[at]["value"]) == value)):
+				continue     # 盖不得，或者盖上去一模一样
+			var after := MovedAffix.with_row(base, at, id, value)
+			if not ItemAffixes.problems(target.def, after, db).is_empty():
 				continue
-			var covered: Dictionary = {}
-			if not is_new:
-				var covered_raw: Variant = target_rolls[target_index]
-				if covered_raw is Dictionary:
-					var covered_roll: Dictionary = covered_raw as Dictionary
-					covered = _roll_view(String(covered_roll.get("id", "")), int(covered_roll.get("value", 0)))
-			var entry: Dictionary = {
-				"source_index": source_index,
-				"target_index": target_index,
-				"gain": _roll_view(source_id_text, source_value),
-				"covered": covered,
-				"chance": chance,
-				"parts": parts.duplicate()
-			}
-			out.append(entry)
+			out.append({"source_index": i, "target_index": at, "gain": _view(target, base, id, value),
+				"covered": _view(target, base, String(rolls[at]["id"]), int(rolls[at]["value"])) if at < rolls.size() else {},
+				"after": after, "chance": chance, "parts": parts.duplicate()})
 	return out
 
 
-static func _parts(products: Array, db: ItemDatabase) -> Array:
-	var out: Array = []
-	for i in range(products.size()):
-		var raw: Variant = products[i]
-		if raw == null:
-			continue
-		var id_text: String = String(raw)
-		if id_text.is_empty():
-			continue
-		var def: ItemDef = db.get_def(StringName(id_text))
-		if def != null and _is_pure_component(def):
-			out.append(raw)
-	return out
+## 不是包，词条读得懂、合规则（没有词条也行）
+static func usable(inst: ItemInstance, db: ItemDatabase) -> bool:
+	if inst.def == null or inst.def.is_bag:
+		return false
+	if not inst.state.has(ItemAffixes.KEY):
+		return true
+	return ItemAffixes.malformed(inst.state[ItemAffixes.KEY]).is_empty() and ItemAffixes.problems(inst.def, ItemAffixes.of(inst), db).is_empty()
 
 
-static func _is_ordinary_numeric(id: StringName) -> bool:
-	return id == ItemAffixes.FLAT or id == ItemAffixes.PCT
+static func is_ordinary(id: String) -> bool:
+	var row: Variant = (ItemAffixes.rules().get("candidates", {}) as Dictionary).get(id)
+	return row is Dictionary and not bool((row as Dictionary).get("exclusive", false)) and not (row as Dictionary).has("sources")
 
 
-static func _roll_view(id_text: String, value: int) -> Dictionary:
-	return {
-		"id": id_text,
-		"value": value,
-		"text": "%s +%d" % [id_text, value]
-	}
+## 产物里的纯零件，几份算几份（材料不算）
+static func pure_parts(products: Array, db: ItemDatabase) -> Array:
+	return products.filter(func(id: Variant) -> bool: return _is_pure_component(db.get_def(StringName(String(id)))))
 
 
 static func _is_pure_component(def: ItemDef) -> bool:
-	if def == null:
-		return false
-	if def.has_method("is_pure_component"):
-		var direct: Variant = def.call("is_pure_component")
-		if direct is bool:
-			return bool(direct)
-	var kind: String = _kind_of(def)
-	var component: bool = _has_tag(def, &"component") or _marker(def, &"component") or kind.contains("component")
-	var material: bool = _has_tag(def, &"material") or _marker(def, &"material") or kind.contains("material")
-	return component and not material
+	return def != null and def.has_tag(&"component") and not def.has_tag(&"material")
 
 
-static func _kind_of(def: ItemDef) -> String:
-	var keys: Array[StringName] = [&"kind", &"type", &"category", &"item_type"]
-	for i in range(keys.size()):
-		var raw: Variant = def.get(keys[i])
-		if raw is String or raw is StringName:
-			return String(raw).to_lower()
-	return ""
-
-
-static func _has_tag(def: ItemDef, tag: StringName) -> bool:
-	if def == null:
-		return false
-	if def.has_method("has_tag"):
-		var one: Variant = def.call("has_tag", tag)
-		if one is bool and bool(one):
-			return true
-	if def.has_method("has_any_tag"):
-		var wanted: Array[StringName] = [tag]
-		var any: Variant = def.call("has_any_tag", wanted)
-		if any is bool and bool(any):
-			return true
-	var tags_raw: Variant = def.get("tags")
-	if tags_raw is Array:
-		var tags: Array = tags_raw as Array
-		for i in range(tags.size()):
-			if StringName(String(tags[i])) == tag:
-				return true
-	return false
-
-
-static func _marker(def: ItemDef, key: StringName) -> bool:
-	if def == null:
-		return false
-	var direct_key: StringName = StringName("is_%s" % String(key))
-	var direct: Variant = def.get(direct_key)
-	if direct is bool:
-		return bool(direct)
-	if direct is int:
-		return int(direct) != 0
-	var prop: Variant = def.get(key)
-	if prop is bool:
-		return bool(prop)
-	if prop is int:
-		return int(prop) != 0
-	if prop is String or prop is StringName:
-		var prop_text: String = String(prop).to_lower()
-		if prop_text == String(key).to_lower() or prop_text == "true" or prop_text == "1" or prop_text == "yes":
-			return true
-	var method_name: String = "is_%s" % String(key)
-	if def.has_method(method_name):
-		var called: Variant = def.call(method_name)
-		if called is bool:
-			return bool(called)
-		if called is int:
-			return int(called) != 0
-	return false
+static func _view(target: ItemInstance, base: Dictionary, id: String, value: int) -> Dictionary:
+	return {"id": id, "value": value, "text": AffixRefresh.line_text(target.def, String(base.get("src", ItemAffixes.SRC_LEGACY)), id, value)}
