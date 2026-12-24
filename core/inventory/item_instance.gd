@@ -150,6 +150,7 @@ func mark_run_in() -> void:
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
 	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
+	BoardVow.wipe(self)     # RULE-RUN-01：规矩只管这一趟
 	for k in ["merit_keep", "merit_seen", "merit_queue"]:     # MARCUS-03：留勋、补发队列只在这一趟（键见 MarcusAward）
 		state.erase(k)
 	# MOD-471：只有会记次数的法杖、且带入标记确是布尔真才算一次；标记不管什么值都在收尾时摘掉
@@ -435,6 +436,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		FungusBag.restore(inst)
 	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
 	LivingBand.restore(inst)     # MAP06-E：长开的活根环
+	BoardVow.restore(inst)     # RULE-RUN-01：哪只是「那一只包」
 	if inst.state.has("case_dims") and found.bag_exhibit:
 		preload("res://core/inventory/case_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):
