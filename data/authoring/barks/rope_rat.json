@@ -1,0 +1,47 @@
+{
+  "id": "rope_rat",
+  "lines": [
+    {
+      "key": "open",
+      "text": "吱！",
+      "texts": {
+        "en": "Squeak!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "吱吱！",
+      "texts": {
+        "en": "Eek!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "吱——！",
+      "texts": {
+        "en": "Screee!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "吱……",
+      "texts": {
+        "en": "Squeak..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咔嚓，咔嚓。",
+      "texts": {
+        "en": "Crunch, crunch."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}

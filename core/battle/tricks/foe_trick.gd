@@ -21,6 +21,9 @@ const ALL := {
 	&"door_guard": "res://core/battle/tricks/door_guard.gd",
 	&"cage_song": "res://core/battle/tricks/cage_song.gd",
 	&"ice_crack": "res://core/battle/tricks/ice_crack.gd",
+	&"stamina_gnaw": "res://core/battle/tricks/stamina_gnaw.gd",     # MAP07-B
+	&"ballast_load": "res://core/battle/tricks/ballast_load.gd",
+	&"lamp_mend": "res://core/battle/tricks/lamp_mend.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -121,6 +124,11 @@ func shrug(_ctx: BattleContext, _packet: DamagePacket) -> bool:
 ## 自己受到的伤害（格挡、易伤都算完，扣护甲之前）；真实伤害不问
 func suffer(_ctx: BattleContext, amount: int) -> int:
 	return amount
+
+
+## MAP07-B：自己挨完一下（[param amount] = 减伤、格挡算完的量，含被护甲挡掉的；持续伤害、真实伤害都算）
+func hurt(_ctx: BattleContext, _owner: CombatantRuntime, _amount: int) -> void:
+	pass
 
 
 ## 自己的规则这一次的冷却
