@@ -5298,6 +5298,17 @@ const TEXT := {
 	"tip.stone_none": {"zh": "基石：这一类道具没有加成", "en": "Cornerstone: no bonus for this kind of item"},
 	"tip.role_pillar_text": {"zh": "既不是大地也不是穹顶的道具（夹在中间那几圈）。", "en": "An item that is neither Earth nor Dome (in the rings between)."},
 	"tip.pinned": {"zh": "随身：拿不下、丢不掉", "en": "Kit: can't be removed or dropped"},     # 255：悬浮窗最后一行灰小字
+	# USE-01：悬浮窗「哪里用得到」展开的那一列、仓库筛选
+	"uses.short": {"zh": "差 %d 份", "en": "%d short"},
+	"uses.funds": {"zh": "差 %d 金币", "en": "%d gold short"},
+	"uses.ready": {"zh": "料齐了", "en": "Ready"},
+	"uses.dust": {"zh": "%d 尘", "en": "%d dust"},
+	"uses.any_canteen": {"zh": "下锅", "en": "Cook it"},
+	"uses.any_brew": {"zh": "入桶", "en": "Brew it"},
+	"uses.any_alchemy": {"zh": "炼成尘", "en": "Melt it to dust"},
+	"uses.rest": {"zh": "另有 %d 条", "en": "%d more"},
+	"uses.more": {"zh": "还有别的用处", "en": "has other uses too"},
+	"meta.filter_now": {"zh": "眼下用得到", "en": "Needed now"},
 	"tip.pin_moves": {"zh": "随身：棋盘上能挪，丢不掉", "en": "Kit: moves around your board, can't be dropped"},     # 256：军功牌
 	"meta.sell_skipped": {"zh": "（跳过 %d 件锁定的）", "en": " (skipped %d locked)"},
 	"meta.sell_skip_fav": {"zh": "（跳过收藏 %d 件）", "en": " (keeps %d favorites)"},     # 265：一键出售的预览与结果

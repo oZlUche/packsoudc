@@ -240,6 +240,16 @@ func sub() -> String:
 	return _sub
 
 
+## USE-01：翻到这一张纸条
+func reveal(id: StringName) -> void:
+	var card := find_child("Card_" + String(id), true, false) as Control
+	var up: Node = card
+	while up != null and not up is ScrollContainer:
+		up = up.get_parent()
+	if up != null:
+		(up as ScrollContainer).ensure_control_visible.call_deferred(card)
+
+
 ## 342 B2：直接翻到某一方的剧情（声望页、没开放设施的说明板上的键）
 func show_story(faction_id: StringName) -> void:
 	_faction = faction_id

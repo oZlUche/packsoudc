@@ -123,6 +123,8 @@ class TipWindow extends PanelContainer:
 	var set_label: Label
 	## 230：脚注下面的道具操作按钮（一行两颗 / 一颗占满，[method HoverTip.set_actions]）
 	var actions_box: VBoxContainer
+	## USE-01：营地里哪里用得到 —— 一行图标，固定后展开成一列
+	var uses: UseRows
 	var col: VBoxContainer
 	## 词条 id → {"name", "text"}（停在关键词上开子窗时查）
 	var terms: Dictionary = {}
@@ -277,6 +279,9 @@ class TipWindow extends PanelContainer:
 		col.add_child(story_body)
 		story_dash.hide()
 		story_body.hide()
+		uses = UseRows.new()
+		uses.custom_minimum_size.x = width
+		col.add_child(uses)
 		actions_box = UiTheme.vbox(int(TipButton.GAP))
 		actions_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		actions_box.visible = false
@@ -319,6 +324,8 @@ class TipWindow extends PanelContainer:
 
 	func _hide_faith() -> void:
 		restore_body_height()
+		if uses != null:
+			uses.show_for(null)
 		header_tags.hide()
 		headline.hide()
 		source_dash.hide()
@@ -383,6 +390,7 @@ class TipWindow extends PanelContainer:
 		source_dash.custom_minimum_size.x = w
 		story_dash.custom_minimum_size.x = w
 		story_body.custom_minimum_size.x = w
+		uses.custom_minimum_size.x = w
 		foot_sep.custom_minimum_size.x = w
 
 	func content_width() -> float:
@@ -537,6 +545,8 @@ class TipWindow extends PanelContainer:
 		set_label.text = String(full.get("set", ""))
 
 	func show_pinned_details() -> void:
+		if item_mode:
+			uses.expand()
 		if item_mode and not honor_route.is_empty():
 			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
 		if item_mode and not build_detail.is_empty():     # P04：固定后展开构筑加成的分列详情（读原文，重复固定不重复接）
@@ -1092,6 +1102,7 @@ func show_item(full: Dictionary, at: Vector2, anchor: Rect2 = Rect2(), def: Item
 	_panel.terms = full.get("terms", {})
 	_fav_def = def
 	_panel.set_fav(fav_state_of(def))
+	_panel.uses.show_for(def)
 	set_actions([])     # 作者 12-05：没有别的按钮的窗也有【收藏】
 	_open_main(at)
 
@@ -1221,6 +1232,9 @@ func _refresh_item() -> void:
 	_panel.set_item(full)
 	_panel.terms = full.get("terms", {})
 	_panel.set_fav(fav_state_of(_fav_def))
+	_panel.uses.show_for(_fav_def)
+	if _panel.pinned:
+		_panel.uses.expand()
 	set_actions(_actions_of(_for_view, _uid))
 	_queue_refit()
 

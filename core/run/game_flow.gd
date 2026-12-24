@@ -2337,6 +2337,15 @@ func _facility_base(facility: StringName) -> bool:
 	return meta.commissions.grants.has(String(facility))
 
 
+## USE-01：一种道具在营地里哪里用得到（悬浮窗的图标行、展开的那一列）；没有局外 = null
+func item_uses() -> ItemUses:
+	if meta == null or items == null:
+		return null
+	var on := commissions_visible()
+	return ItemUses.new(meta, tech_defs, smith_recipes, items, {"smithy": facility_open(Smithy.ID), "tech": facility_open(&"tech"),
+		"canteen": canteen_open(), "alchemy": alchemy_open(), "commissions": on})
+
+
 ## 377：这份存档有没有信仰（万神院到了营地；试玩切片没有）。测试直接建、没走过迁移的老式局外照旧有
 func faith_open() -> bool:
 	if meta == null or profile == SliceProfile.SLICE:
