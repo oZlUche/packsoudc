@@ -234,7 +234,7 @@ func refuse_reason(inst: ItemInstance) -> String:
 	if inst.def.is_ticket():     # 285：券也不
 		return UiText.t("act.ticket")
 	if inst.def.is_commission():     # 336：委托物也不
-		return UiText.t("act.commission")
+		return UiText.t(ItemActions.no_sale(inst.def))
 	if P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不卖
 		return P07ExpeditionBags.refuse(inst)
 	if inst.is_issued():     # QA-Entrust-Gift：本局配发的也不

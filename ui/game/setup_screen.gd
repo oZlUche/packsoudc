@@ -2595,7 +2595,7 @@ func encumbrance_state() -> Dictionary:
 	for e in ch.run_effects():     # 256：角色被动也算（马库斯「操练」武器减重）
 		e.modify(ctx)
 	var cap := ctx.carry_capacity_of(ch.weight_capacity)     # 149：科技按百分比
-	var w := ItemWeight.total_scaled(board, ctx.weight_pct)
+	var w := maxi(0, ItemWeight.total_scaled(board, ctx.weight_pct) - HaulRelief.total(board))     # TECH-TUNE-01：配重扣、运输架、肩带，和局里同一个数
 	return {"weight": w, "cap": cap, "level": rules.level_of(w, cap), "rules": rules}
 
 
@@ -2701,7 +2701,7 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 				_reserve_uid = uid
 				_sync_bar_heads())
 			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
-		if flow.meta.fold_level > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01：没研究就没有这颗
+		if tune_levels().values().max() > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01 / TECH-TUNE-01：一项都没研究就没有这颗
 			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
 			if _preset_uids.has(uid):
 				ItemActions.disable(fold, UiText.t("fold.why_loan"))
@@ -2713,11 +2713,16 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 	return out
 
 
-## TECH-FOLD-01：开折角那一块（没研究、不是能折的包 = 开不了）
+## 改包的三项各研究到几级
+func tune_levels() -> Dictionary:
+	return {BagTune.FOLD: flow.meta.fold_level, BagTune.BALLAST: flow.meta.ballast_level, BagTune.LINING: flow.meta.lining_level}
+
+
+## TECH-FOLD-01：开改包那一块（没研究、不是能折的包 = 开不了）
 func open_fold(uid: int) -> BagFoldBox:
 	if _fold_box != null or board == null or _preset_uids.has(uid):
 		return null
-	_fold_box = BagFoldBox.open(self, board, uid, flow.meta.fold_level, font, _refresh)
+	_fold_box = BagFoldBox.open(self, board, uid, tune_levels(), font, _refresh)
 	if _fold_box != null:
 		_fold_box.closed.connect(func(): _fold_box = null)
 	return _fold_box

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="1_ir3y1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_6fwpv"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="3_4q4f4"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_6tq7u"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="5_wpsw3"]
+
+[sub_resource type="Resource" id="Resource_ir3y1"]
+script = ExtResource("1_ir3y1")
+axis = &"block"
+
+[resource]
+script = ExtResource("5_wpsw3")
+id = &"resin"
+display_name = "树胶"
+display_names = {
+"en": "Resin"
+}
+axes = Array[ExtResource("1_ir3y1")]([SubResource("Resource_ir3y1")])

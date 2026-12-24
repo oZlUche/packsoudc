@@ -1,0 +1,32 @@
+{
+  "id": "bag_lining",
+  "display_name": "转向衬板",
+  "display_names": {
+    "en": "Turning Liner"
+  },
+  "requires": [
+    "smithy"
+  ],
+  "column": 2,
+  "lift": 2,
+  "description": "给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。",
+  "descriptions": {
+    "en": "Fit a liner under one item in a bag to turn its arrows without turning the item."
+  },
+  "tree": "mechanism",
+  "effect": {
+    "type": "tech_bag_tune",
+    "kind": "lining"
+  },
+  "tiers": [
+    {
+      "insight": 1
+    },
+    {
+      "insight": 2
+    },
+    {
+      "insight": 3
+    }
+  ]
+}

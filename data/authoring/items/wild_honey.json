@@ -1,0 +1,23 @@
+{
+  "id": "wild_honey",
+  "display_name": "野蜂蜜",
+  "display_names": {
+    "en": "Wild Honey"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "ingredient",
+    "nature",
+    "plant",
+    "no_random_source"
+  ],
+  "material": "flesh"
+}

@@ -1343,6 +1343,9 @@ static func import_level_rules(data: Dictionary, ctx: Context, report: ImportRep
 		var after := String(r.get("after", ""))
 		if after != "" and not rules.cards.has(after):
 			report.error(at + ".after", "接的牌 '%s' 不在池里" % after)
+		var also := String(r.get("also", ""))
+		if also != "" and not rules.cards.has(also):
+			report.error(at + ".also", "接的牌 '%s' 不在池里" % also)
 		var echo := String(r.get("echo", ""))
 		if echo != "" and not [String(LevelRules.ECHO_BODY), String(LevelRules.ECHO_FASTER), String(LevelRules.ECHO_STACKS)].has(echo):
 			report.error(at + ".echo", "得是 body / faster / stacks 之一")
@@ -3416,6 +3419,9 @@ static func _check_pack(def: ItemDef, report: ImportReport) -> void:
 		var steps: Array = def.pack.get("steps", [])
 		if steps.is_empty() or steps.any(func(s: Variant) -> bool: return not s is Array or (s as Array).size() != 2 or int(s[0]) < 1 or int(s[1]) < 1):
 			report.error("pack.steps", "每档写 [几类, 护甲]，都是正数")
+	elif kind == PackRules.SHUTTLE:
+		if def.shape == null or def.shape.size_rotated(0) != Vector2i(3, 2) or def.cell_count() != 6:
+			report.error("pack.kind", "穿梭匣得是 3×2（左一列、右两列）")
 	else:
 		for k: String in PackRules.FIELDS[kind]:
 			if int(def.pack.get(k, 0)) < 1:
@@ -3454,9 +3460,9 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 	if not def.haul.is_empty():     # BAG-HAUL-01
 		var hk := String(def.haul.get("kind", ""))
 		if not HaulRelief.KINDS.has(hk):
-			report.error("haul.kind", "认不得的搬货器具（rack / strap / return）")
+			report.error("haul.kind", "认不得的搬货器具（rack / strap / return / escort）")
 		elif (hk == HaulRelief.STRAP) == def.is_bag:
-			report.error("haul.kind", "运输架、折返包得是包；肩带不能是包")
+			report.error("haul.kind", "运输架、折返包、护送夹袋得是包；肩带不能是包")
 		for k in def.haul:
 			if String(k) == "kind":
 				continue
@@ -3491,7 +3497,7 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 
 	if def.adjacency != null:
 		var ap := def.adjacency
-		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty():
+		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty() and ap.grant_push <= 0.0:
 			report.warn("adjacency.grant", "标了增益格却没有加成也没有附加规则，不会点亮任何东西")
 		if not ap.grant_rules.is_empty() and ap.grant_cells.is_empty():
 			report.warn("adjacency.grant_rules", "写了附加规则却没有增益格，挂不到任何邻居身上")

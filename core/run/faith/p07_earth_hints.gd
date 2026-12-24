@@ -254,11 +254,11 @@ static func _contact(out: Dictionary, board: GridInventory, fighters: Array[int]
 	for c in mine:
 		for d in EarthHeaven.DIRS:
 			var u := board.cell_uid(c + d)
-			if u != GridInventory.EMPTY_UID and u != src.uid:
+			if u > GridInventory.EMPTY_UID and u != src.uid:
 				touching[u] = true
 		for d in DIAGONALS:
 			var u := board.cell_uid(c + d)
-			if u != GridInventory.EMPTY_UID and u != src.uid:
+			if u > GridInventory.EMPTY_UID and u != src.uid:
 				(corners.get_or_add(u, []) as Array).append([c, c + d])
 	if not touching.is_empty():
 		var why := {}

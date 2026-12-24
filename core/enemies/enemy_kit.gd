@@ -158,6 +158,10 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 				break
 	elif def.id == &"frost_crown":
 		spec.frost_crown = true
+	elif def.id == BranchSnare.BOSS:     # MAP06-D
+		spec.snares = true
+	elif def.id == HiveSwarm.BOSS:
+		spec.hive_sting = StatMath.from_float(HiveSwarm.STING * float(content.get(DMG_MULT, 1.0)))
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 		spec.pendulum_reverse = _pendulum_reverse_of(content)

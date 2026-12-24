@@ -4757,6 +4757,25 @@ func loft_do(act: StringName, arg: int = 0) -> bool:
 	return true
 
 
+## GARDENER-02 园丁：移栽（[param args] = [uid]）、收获、野炊（几件食材的 uid）。每一下当场存档，读档不能反悔
+func garden_do(act: StringName, args: Array[int] = []) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"plant":
+			ok = not args.is_empty() and GardenerField.plant(run, args[0])
+		&"harvest":
+			ok = GardenerField.harvest(run)
+		&"cook":
+			ok = GardenerCook.cook(run, args)
+	if not ok:
+		return false
+	save()
+	_flush()
+	return true
+
+
 ## HIDDEN-03 冰下的路：下去、往前走、烤箱子（[param arg] = 烧哪一件的 uid）、上岸。每一下当场存档，读档不能反悔
 func ice_road_do(act: StringName, arg: int = 0) -> bool:
 	if screen != Screen.MAP or run == null:
@@ -4922,6 +4941,36 @@ func field_rest() -> bool:
 		return false
 	_flush()
 	return true
+
+
+#region MAP06-B 根须
+## 上一次拔根的结果（[method RootModule.pull] 那份账；没拔成 reason 非空）
+var last_roots: Dictionary = {}
+
+
+## 在地图上拔掉 [param at] 所在的那一片；(−1, −1) = 不花行动钟时一次拔光。成了立刻存档，再走猎手 / 超时那套流程。存不进去整笔退回
+func pull_roots(at: Vector2i = Vector2i(-1, -1)) -> bool:
+	last_roots = {"ok": false, "reason": "busy"}
+	var m := RootModule.of(run)
+	if m == null or screen != Screen.MAP or not _queue.is_empty():
+		return false
+	if not writable():
+		last_roots["reason"] = "readonly"
+		return false
+	var before := run.to_dict().duplicate(true)
+	last_roots = m.pull(at) if at.x >= 0 else m.pull_all()
+	if not bool(last_roots["ok"]):
+		return false
+	if not run.is_over() and not save():
+		last_roots = {"ok": false, "reason": "save_failed"}
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return false
+	_flush()
+	return true
+#endregion
 
 
 #region MAP05-B 火堆

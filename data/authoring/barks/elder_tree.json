@@ -1,0 +1,61 @@
+{
+  "id": "elder_tree",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘎————吱————",
+      "texts": {
+        "en": "Creeeak—"
+      }
+    },
+    {
+      "key": "status",
+      "text": "沙沙！",
+      "texts": {
+        "en": "Rustle!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噼啪！！",
+      "texts": {
+        "en": "CRACK!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘎……吱……沙！",
+      "texts": {
+        "en": "Creak... creak... rustle!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔……咔……",
+      "texts": {
+        "en": "Crk... crk..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "沙沙沙沙！",
+      "texts": {
+        "en": "Rustle-rustle-rustle!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "沙————",
+      "texts": {
+        "en": "Shhhhh—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "轰…………",
+      "texts": {
+        "en": "Thoom......"
+      }
+    }
+  ]
+}

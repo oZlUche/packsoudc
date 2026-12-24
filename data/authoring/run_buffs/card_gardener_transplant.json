@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_transplant",
+  "display_name": "移栽",
+  "display_names": {
+    "en": "Transplant"
+  },
+  "tags": [
+    "card_gardener_transplant"
+  ]
+}

@@ -6,6 +6,11 @@
 class_name ItemActions
 extends RefCounted
 
+
+## 委托物、只在本趟有用的：不能卖的那一句（字表键）
+static func no_sale(def: ItemDef) -> String:
+	return "act.run_only" if def.is_run_only() else "act.commission"
+
 ## 一颗按钮
 class Action extends RefCounted:
 	var id: StringName = &""
@@ -81,7 +86,7 @@ static func sell(inst: ItemInstance, price: int, do_sell: Callable) -> Action:
 	if inst.def != null and inst.def.is_ticket():     # 285：券不可出售
 		return disable(a, UiText.t("act.ticket"))
 	if inst.def != null and inst.def.is_commission():     # 336：委托物不可出售
-		return disable(a, UiText.t("act.commission"))
+		return disable(a, UiText.t(no_sale(inst.def)))
 	if inst.is_loan():     # P07-L1-19：借包本体不卖
 		return disable(a, UiText.t("act.loan"))
 	if inst.is_locked_by_player():
@@ -107,7 +112,7 @@ static func sell_same(inst: ItemInstance, container: ItemContainer, price_of: Ca
 		return disable(a, UiText.t("act.fav_no_bulk"))
 	if inst.def != null and (inst.def.is_ticket() or inst.def.is_unique() or inst.def.is_commission()):     # 285 测试 11-07：券（和独一的）成批也卖不了 —— 键灰着，不挂价钱
 		a.coin = -1
-		return disable(a, UiText.t("act.ticket") if inst.def.is_ticket() else (UiText.t("act.commission") if inst.def.is_commission() else UiText.t("act.unique")))
+		return disable(a, UiText.t("act.ticket") if inst.def.is_ticket() else (UiText.t(no_sale(inst.def)) if inst.def.is_commission() else UiText.t("act.unique")))
 	return disable(a, UiText.t("act.locked")) if same.is_empty() else a
 
 
