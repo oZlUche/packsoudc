@@ -342,6 +342,12 @@ var exhibit: Dictionary = {}
 var pawn: PawnBoard = null
 ## CHAIN-01：地图上标着的后一段事件（[EventChain]）；没有是空的
 var event_chain: Dictionary = {}
+## LATER-01：答应了、撤离时才知道结果的那件事（[LaterEvents]）；没有是空的，不写键
+var later: Dictionary = {}
+@warning_ignore("unused_signal")     # 由 LaterEvents 发
+signal later_changed()
+## 地图上每个点画在哪（点号 → [Vector2]），地图屏给；不存档
+var map_spots: Callable = Callable()
 ## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
 var gardener: Dictionary = {}
 ## FAIR-01：从营地大集带来的 {"sugar": 还能甜几场, "coin": 头一家店贵 1 / 便宜 -1}（[CampFair]）。空的不写键
@@ -713,6 +719,7 @@ func step_to(id: int, passing := false) -> bool:
 	LockedStore.departing(self,locked_store,id,passing)
 	var before := travel.distance
 	EscapeBag.depart(self)
+	LaterEvents.depart(self, id)     # LATER-01
 	var ok := travel.step_to(id)
 	if ok:
 		star_core.travel(travel.distance - before)
@@ -2565,6 +2572,11 @@ func _wire_events() -> void:
 	hooks.register(&"old_map_refusal", func(what: StringName) -> String: return OldMapEvents.refusal(self, what))     # EVENT-MORE-03
 	hooks.register(&"old_map_turn", func(what: StringName, ctx: EventContext) -> void: OldMapEvents.turn(self, what, ctx))
 	hooks.register(&"spare_loss", func(cost: int) -> int: return OldMapEvents.spare_loss(self, cost))
+	hooks.register(&"later_promise", func(o: LaterPromise, ctx: EventContext) -> void:     # LATER-01
+		if o.what == &"open":
+			LaterEvents.open_now(self, ctx)
+		else:
+			LaterEvents.promise(self, String(o.what), o.stake, o.prize))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2707,6 +2719,10 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
 	stepped.connect(func(_id: int, _why: StringName): settle_changes())
+	travel.moved.connect(func(_i: MoveIntent, _first: bool): LaterEvents.arrived(self, true))     # LATER-01
+	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool): LaterEvents.arrived(self, false))
+	stepped.connect(func(_id: int, _why: StringName): LaterEvents.stepped(self))
+	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): LaterEvents.fought(self))
 	board.changed.connect(_favor_outfits)     # SET-01
 	_favor_outfits()
 	_encumbrance_level = encumbrance_level()
@@ -3057,6 +3073,8 @@ func to_dict() -> Dictionary:
 		out["pawn"] = pawn.to_dict()
 	if not event_chain.is_empty():
 		out["event_chain"] = event_chain.duplicate(true)     # CHAIN-01
+	if not later.is_empty():
+		out["later"] = later.duplicate(true)     # LATER-01
 	if not gardener.is_empty():
 		out["gardener"] = gardener.duplicate(true)
 	if not escape.is_empty():
@@ -3627,6 +3645,7 @@ static func from_dict(
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
 	s.event_chain = EventChain.from_save(d.get("event_chain", null))     # CHAIN-01
+	s.later = LaterEvents.from_save(d.get("later", null))
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.fair = MapGraph.normalize(d["fair"]) if d.get("fair", null) is Dictionary else {}     # FAIR-01
 	s.gardener = GardenerCards.read(d.get("gardener", {}))

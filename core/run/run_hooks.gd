@@ -91,6 +91,7 @@ const NAMES := {
 	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
 	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
 	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
+	&"later_promise": "LaterEvents：答应一件撤离时才知道结果的事（LATER-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -277,6 +278,11 @@ func old_map_turn(what: StringName, ctx: EventContext) -> void:
 ## EVENT-MORE-03：这一次打输实际扣几点；真扣才问，问一次就用掉。没人接 = 原数
 func spare_loss(cost: int) -> int:
 	return int(_at(&"spare_loss").call(cost)) if has(&"spare_loss") else cost
+
+
+func later_promise(o: LaterPromise, ctx: EventContext) -> void:
+	if has(&"later_promise"):
+		_at(&"later_promise").call(o, ctx)
 
 
 func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:

@@ -85,7 +85,8 @@ static func run_no_random_source(t: TestCase) -> void:
 
 ## 只从对应敌人来的：PET-01 四种野兽各掉自己的幼崽、HOUR-ENEMY-01 上弦人偶的弦臂、MAP03-B 山径三种敌人、MAP04 矿井首领与事件（只许这几处点名；菌盖另有食堂的味道表）
 static func _own_drops() -> Array[String]:
-	return ["res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
+	return ["res://data/authoring/events/event_later_sealed_box.json: sealed_box",     # LATER-01：封好的盒子只从那一则事件来
+		"res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
 		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
 		"res://data/authoring/enemies/winding_doll.json: winding_arm",
 		"res://data/authoring/enemies/crag_ram.json: pet_ram_lamb", "res://data/authoring/enemies/squall_swift.json: pet_swift_chick", "res://data/authoring/enemies/shell_crab.json: pet_crab_hatchling",
@@ -198,6 +199,8 @@ static func _expected_no_random() -> Array[String]:
 	# BREW-01 酿桶里酿出来的七种酒水和陈酿
 	for kind in BrewBarrel.KINDS:
 		out.append_array([String(kind), String(BrewBarrel.aged_id(kind))])
+	# LATER-01：封好的盒子和里面的糖，只从那一则事件来
+	out.append_array(["sealed_box", "box_candy"])
 	# DISH-01 六道地方菜：只能自己合
 	out.append_array(["ash_yam", "spring_toffee", "cliff_wing", "lamp_soup", "ferry_eel", "berry_mead"])
 	# 冰封渡口首领身上的

@@ -330,6 +330,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
 	lines.append_array(Outfits.tip_lines(inst, board))     # SET-01
 	lines.append_array(BorrowedUmbrella.tip_lines(inst))     # CHAIN-03
+	lines.append_array(LaterEvents.tip_lines(inst))     # LATER-01
 	lines.append_array(Boots.tip_lines(inst, board))
 	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
 	if boot_line != "":

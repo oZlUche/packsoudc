@@ -401,6 +401,7 @@ func _add_insight(page: Control) -> void:
 	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
 		_side.add_child(sheet)
+	_add_later()
 	_add_mark()
 	_add_trophy()
 	_add_closing()
@@ -417,6 +418,16 @@ func _add_mark() -> void:
 	var box := side_box(PanelContainer.new())
 	box.name = "RuleMark"
 	box.add_child(UiTheme.make_wrapped(UiText.t("rule.kept") % BoardVow.name_of(flow.last_mark), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(box)
+
+
+## LATER-01：撤离时才知道结果的那件事
+func _add_later() -> void:
+	if _r == null or _r.later == "":
+		return
+	var box := side_box(PanelContainer.new())
+	box.name = "LaterLine"
+	box.add_child(UiTheme.make_wrapped(_r.later, 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
 	_side.add_child(box)
 
 
