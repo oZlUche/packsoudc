@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_fungus",
+  "display_name": "共生菌袋",
+  "display_names": {
+    "en": "Mycelium Pack"
+  },
+  "tags": [
+    "card_gardener_fungus"
+  ]
+}

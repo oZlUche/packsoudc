@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_dctgd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_mwasv"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_od4ym"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_b6an4"]
+
+[resource]
+script = ExtResource("4_b6an4")
+id = &"card_gardener_parasite"
+display_name = "寄生"
+display_names = {
+"en": "Parasitism"
+}
+tags = Array[StringName]([&"card_gardener_parasite"])
