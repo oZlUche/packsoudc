@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"faith"
 order = 1
-text = "安德烈乌斯出征前在万神院明确选【无信者】，这一趟的质变就会出现他的专属牌。每次选一张，也可以照原样选通用牌。途中改奉一位神，已拿的牌会停用。
+text = "安德烈乌斯出征前在万神院明确选【无信者】，这一趟的质变就会出现他的专属牌。每次随机摆出三张，选一张。途中改奉一位神，已拿的牌会停用。
 
 {b}侦察{/b}：【暗记】从不同方向走到敌人旁边，就摸清一分底细，偷袭也更狠。【探头】在敌人旁边花倒计时换洞察。洞察越多，敌人第一次出手越晚。
 
@@ -23,7 +23,7 @@ text = "安德烈乌斯出征前在万神院明确选【无信者】，这一趟
 
 {b}普通升级{/b}：拿到【躲藏】【趁乱脱身】【探头】后，会各自带出【残影】【轻手轻脚】【洞若观火】。残影让闪避层更耐用，轻手轻脚让偷来的东西少算几格，洞若观火让洞察拖得更久。"
 texts = {
-"en": "Choose to go Faithless at the Pantheon before setting out as Andreus, and his own cards join the qualitative picks for that run. Take one at a time, or a general card as usual. Follow a god later in the run and the cards you hold stop working.
+"en": "Choose to go Faithless at the Pantheon before setting out as Andreus, and his own cards join the qualitative picks for that run. Three are drawn at random each time; take one. Follow a god later in the run and the cards you hold stop working.
 
 {b}Scouting{/b}: Marked Ground gains insight each time you reach a foe's side from a new direction, and makes ambushes cut deeper. Peek spends Countdown beside a foe for more insight. The more you have, the later that foe first strikes.
 

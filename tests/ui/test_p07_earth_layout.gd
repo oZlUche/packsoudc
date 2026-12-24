@@ -85,7 +85,7 @@ static func frame_layout_flow(t: TestCase, root: Window) -> void:
 			continue
 		var p := w.practice()
 		t.eq([w._badge.text, p.shown, w.restore_key.disabled], [W.tx("badge"), &"", true], "%s：写着「%s」，没显示牌，恢复键灰着" % [lang, W.tx("badge")])
-		t.eq(w.card_keys.keys(), [ROCK, LIGHT, PILLAR], "%s：三颗牌键，照发出的顺序" % lang)
+		t.eq(w.card_keys.keys(), Array(w.practice().cards), "%s：开局能出的每张一颗牌键，照发出的顺序" % lang)
 		var ids_shown: Array = []
 		for cid in w.card_keys:
 			var label := (w.card_keys[cid] as Button).text

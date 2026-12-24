@@ -56,7 +56,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	Pick._take(t, game, lv, AVOID)
 	if lv.pending() == 0:
 		lv.gain(lv.rules().cost_at(lv.level()), &"test")
-	var avoid_index := lv.offer().find(AVOID)
+	var avoid_index := S.offer_slot(lv, AVOID)
 	if avoid_index >= 0:
 		var panel := LevelPickPanel.new(lv)
 		game.add_child(panel)

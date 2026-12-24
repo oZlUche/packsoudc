@@ -87,7 +87,7 @@ static func _play(t: TestCase, game: Variant, id: StringName, branch: String) ->
 
 static func _take(t: TestCase, game: Variant, lv: LevelModule, card: StringName, vertical: bool) -> bool:
 	for attempt in 300:
-		var slot := lv.offer().find(card)
+		var slot := S.offer_slot(lv, card)
 		if slot < 0:
 			lv.offer_ids.clear()
 			continue
