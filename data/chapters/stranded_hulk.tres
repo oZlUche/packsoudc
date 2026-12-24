@@ -103,4 +103,5 @@ boss_ticket = &"ticket_elite"
 rules = Array[String](["几层甲板从上往下叠，每层分左舷、船中、右舷，层与层之间有两到三处舷梯。入口在最上层，首领在最底层。", "第二层左舷有免费的绳梯，过半关闭，船往右歪时够不着；同一层右舷有付费的吊臂，一直能用。", "船每 4 时换一次：左倾、放平、右倾、放平。歪着时，往高的一边走多花 1 时；低舷多搜 1 次，还常能翻出油缆；高舷少搜 1 次。", "歪着时开战，背包里的东西往低的一边滑，最多 2 格，碰到别的东西就停。打完回到原位。"])
 departure_event = &"briefing_legion"
 hull_rule = SubResource("Resource_e3yhr")
+spot_share = 0.2
 step_limit = 34
