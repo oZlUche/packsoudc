@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [SETTLE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#settle-01) | 结算页收拢 | fix-02 | `collab/settle-01-r1` | 已交付，等整合 |
+> | [SETTLE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#settle-01) | 结算页收拢 | fix-02 | `collab/settle-01-r1` | 已入 main #3376 |
 > | [NOTICE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#notice-01) | 提示别抢话 | fix-02 | `collab/notice-01-r1` | 已指定，待开工 |
 > | [SETTLE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#settle-01) | 结算页收拢 | fix-02 | `collab/settle-01-r1` | 已指定，待开工 |
 > | [NOTICE-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#notice-01) | 提示别抢话 | fix-02 | `collab/notice-01-r1` | 已交付，等整合 |
