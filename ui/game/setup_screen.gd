@@ -568,6 +568,11 @@ func _build_kit_page() -> Control:
 	_repeat_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_repeat_btn.disabled = flow.meta.last_carry.is_empty() and flow.meta.last_carry_funds <= 0
 	key_row.add_child(_repeat_btn)
+	if not flow.meta.bench_carry.is_empty():     # BENCH-01：试阵台存过才有
+		var bench_btn := UiTheme.make_home_button(UiText.t("setup.bench_carry"), lay_bench, false, Vector2(REPEAT_W, TIDY_SIZE.y), 18)
+		bench_btn.name = "BenchCarryButton"
+		bench_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		key_row.add_child(bench_btn)
 	_sort_bar = TidySortBar.build(func(text: String, handler: Callable) -> Button:
 		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_W, SORT_H), 16), flow.meta.tidy_sort)     # 430
 	_sort_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -654,6 +659,27 @@ func repeat_last() -> int:
 	if missed > 0:
 		warn(UiText.t("setup.repeat_missed") % missed)
 	return placed
+
+
+## BENCH-01：照试阵台存下的那一套摆 —— 换成那个角色（选不了就用现在这个），带着的先放回去，包和东西按原位摆。返回少了几件
+func lay_bench() -> int:
+	if board == null or flow.meta.bench_carry.is_empty():
+		return 0
+	var who := _characters.find(flow.character_of(StringName(String(flow.meta.bench_carry["character"]))))
+	choose_character(who if who >= 0 else character_index)
+	_hold_refresh += 1
+	_return_bags()
+	var from := [flow.meta.rack, flow.meta.warehouse]
+	var bag_rows: Array = (flow.meta.bench_carry["rows"] as Array).filter(func(r: Dictionary) -> bool: return BagRack.holds(flow.items.get_def(StringName(r["id"]))))
+	var missed := GameFlow.ArrayBench.lay_rows(bag_rows, from, board)
+	if ensure_bag():
+		missed = maxi(0, missed - 1)
+	missed += GameFlow.ArrayBench.lay_rows((flow.meta.bench_carry["rows"] as Array).filter(func(r: Dictionary) -> bool: return not bag_rows.has(r)), from, board)
+	_hold_refresh -= 1
+	_refresh()
+	if missed > 0:
+		warn(UiText.t("setup.repeat_missed") % missed)
+	return missed
 
 
 ## 277 第 2 条：出发时记下这回从仓库带的（照上回带读）
@@ -1187,7 +1213,8 @@ func specialty_hidden(faction: StringName) -> bool:
 ## 问专精的那几样（[SpecialtyEffect] 的 `ctx`）
 func _spec_ctx(c: ChapterDef) -> Dictionary:
 	return {"graph": preview_graph(c, scale_id), "rules": ContentPaths.load_asset("node_rules", String(c.node_rules)) if c.node_rules != &"" else null,
-		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta, "chapter": c, "enemies": flow.enemies, "scale": scale_id}
+		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta,
+		"chapter": c, "enemies": flow.enemies, "scale": scale_id}
 
 
 func specialty_picks(faction: StringName) -> Array[StringName]:
@@ -1210,9 +1237,38 @@ func _spec_block() -> String:
 func _loan_box() -> ItemInstance:
 	if board != null:
 		for inst: ItemInstance in board.items():
-			if LoanCase.is_loan(inst):
+			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst):
 				return inst
 	return null
+
+
+## ENVOY-02：棋盘上那件展品（没借、摆不下 = null）
+func _exhibit() -> ItemInstance:
+	if board != null:
+		for inst: ItemInstance in board.items():
+			if LoanCase.is_exhibit(inst):
+				return inst
+	return null
+
+
+## 借了展品又能自带东西的图：摆上棋盘；退掉了、换到不能带的图就收走
+func _sync_exhibit() -> void:
+	if board == null:
+		return
+	var on := _exhibit()
+	var want := _exhibit_wanted()
+	if (on.def.id if on != null else &"") == want:
+		return
+	_hold_refresh += 1
+	if on != null:
+		board.remove(on.uid)
+	if want != &"":
+		board.try_add(ExhibitHall.make(flow.meta, flow.items), true)
+	_hold_refresh -= 1
+
+
+func _exhibit_wanted() -> StringName:
+	return ExhibitHall.borrowed(flow.meta) if chapter() != null and chapter().allow_carry_in and not ExhibitHall.is_out(flow.meta) else &""
 
 
 ## 要封存的那一份（没有 = null）
@@ -1233,10 +1289,11 @@ func reserved() -> ItemInstance:
 ## 照上回带之前先让开位子，摆完 [method _refresh] 再放回来
 func _lift_loan() -> void:
 	var box := _loan_box()
-	if box != null:
-		_hold_refresh += 1
-		board.remove(box.uid)
-		_hold_refresh -= 1
+	for inst: ItemInstance in [box, _exhibit()]:
+		if inst != null:
+			_hold_refresh += 1
+			board.remove(inst.uid)
+			_hold_refresh -= 1
 
 
 ## 借来的箱子跟着选择走：选了就摆上棋盘，换掉就收走
@@ -2557,7 +2614,7 @@ func carry_in(uid: int) -> bool:
 	var from: ItemContainer = stash
 	if flow.meta.warehouse.get_item(uid) != null:
 		from = flow.meta.warehouse
-	if from == null or from.get_item(uid) == null:
+	if from == null or from.get_item(uid) == null or AffixRefresh.held(from.get_item(uid)):     # ENVOY-02：刷新待选的、押在借展厅的都带不了
 		return false
 	var ok := InventoryService.transfer_auto(from, uid, board)
 	_refresh()
@@ -2811,6 +2868,8 @@ func can_depart() -> String:
 		return UiText.t("setup.preset_no_ticket") % Names.of(flow.items.get_def(preset().ticket))
 	if _spec_block() != "":
 		return _spec_block()     # FACTION-01
+	if _exhibit_wanted() != &"" and _exhibit() == null:
+		return UiText.t("exhibit.no_room")     # ENVOY-02
 	var defs: Array = []
 	for inst in carried():
 		defs.append(inst.def)
@@ -3651,6 +3710,7 @@ func _refresh() -> void:
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	_sync_loan()
+	_sync_exhibit()
 	var c := chapter()
 	var ch := character()
 	if _loans_box != null and is_instance_valid(_loans_box):

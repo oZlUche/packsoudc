@@ -1058,8 +1058,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	if enemy.snares:     # MAP06-D：枝条缠哪把，和战前标的同一个函数
 		me.snare_target = hooks.snare_target(me)
 	hooks.before_battle(me, enemy, type)
-	if me.brutus_burn:
-		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))
+	hooks.fight_stake(me, loss_cost_for(type, content, loss_cost))
 	fight_node = null
 	var limit := rules.battle_time_limit if rules != null else BattleSim.DEFAULT_TIME_LIMIT
 	var rng := _rng_for(node, "battle")
@@ -1069,9 +1068,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	var overtime := rules.overtime if rules != null else null
 	var diag: BattleDiagPack = _diag_capture(me, enemy, rng, limit, overtime, node, fought, type) if BattleDiagnostics.on() else null
 	var result := BattleSim.run(me, enemy, rng, limit, overtime, trace)
-	if result.brutus_paid:
-		if not preload("res://core/run/brutus_payment.gd").settle(result, vitality):
-			push_error("燃命未能按战前资格支付体力")
+	hooks.fight_settled(result)
 	if trace != null:
 		_write_trace(trace, result, node, fought, me, enemy, limit, rng_seed)
 	if diag != null:

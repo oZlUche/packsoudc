@@ -42,6 +42,24 @@
       "rep": 50,
       "kind": "boost",
       "effect": "trail_sense"
+    },
+    {
+      "id": "bait_house",
+      "rep": 50,
+      "kind": "open",
+      "effect": "bait_house"
+    },
+    {
+      "id": "full_dress",
+      "rep": 75,
+      "kind": "open",
+      "effect": "full_dress"
+    },
+    {
+      "id": "release_log",
+      "rep": 100,
+      "kind": "open",
+      "effect": "release_log"
     }
   ],
   "gift_every": 25,
@@ -116,6 +134,32 @@
       "text": "查看 {n} 处标出的足迹",
       "texts": {
         "en": "Check marked tracks: {n}"
+      }
+    },
+    {
+      "goal": "near_beast",
+      "u": 15,
+      "fresh": true,
+      "name": "辨认足迹",
+      "names": {
+        "en": "Read the Prints"
+      },
+      "text": "到访标出的野兽旁边的 {n} 个点",
+      "texts": {
+        "en": "Visit spots next to marked beasts: {n}"
+      }
+    },
+    {
+      "goal": "watch_beast",
+      "u": 25,
+      "fresh": true,
+      "name": "脚下留痕",
+      "names": {
+        "en": "Light Footprints"
+      },
+      "text": "观察 {n} 头标出的野兽，每头看旁边两处，不必打它",
+      "texts": {
+        "en": "Observe marked beasts from two spots beside each, no fight needed: {n}"
       }
     }
   ],

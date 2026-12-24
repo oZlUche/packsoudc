@@ -1,0 +1,18 @@
+{
+  "id": "envoy_crate",
+  "display_name": "封签货箱",
+  "display_names": {
+    "en": "Sealed Crate"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "tags": [
+    "commission"
+  ],
+  "material": "wood"
+}

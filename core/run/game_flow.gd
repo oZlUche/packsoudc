@@ -1646,6 +1646,19 @@ func gallery_listed() -> bool:
 	return profile != SliceProfile.SLICE and meta != null and meta.boss_kills > 0
 
 
+## 试阵台（BENCH-01）：协会到 50 声望才有这一页
+const ArrayBench := preload("res://core/run/array_bench.gd")
+
+
+func bench_listed() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and not characters.is_empty() and ArrayBench.open_in(meta)
+
+
+## 试阵台两套各自最近一场的回放放哪；没有存档位就不留
+func bench_dir(side: int) -> String:
+	return "%s/%d/bench/%d" % [slots.root, slot, side] if slots != null else ""
+
+
 ## 结算页给不给「做成雕像」
 func statue_open() -> bool:
 	return gallery_listed() and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
@@ -1710,6 +1723,7 @@ func _gallery_step(step: Callable) -> String:
 		meta.gallery = MetaState.Gallery.from_dict(keep, false)
 		return UiText.t("gallery.failed")
 	if save_meta():
+		check_achievements()     # COMM-02【满座】
 		meta.changed.emit()
 		return ""
 	meta.gallery = MetaState.Gallery.from_dict(keep, false)
@@ -2643,6 +2657,35 @@ func claim_commission(id: StringName) -> Dictionary:
 	return got
 
 
+## ENVOY-01：营地里核对两份材料，点第 [param line] 处（点错不记）
+func compare_commission(id: StringName, line: int) -> Dictionary:
+	var d := Commissions.def(id)
+	var got := Commissions.compare(meta, d, line, items) if commissions_visible() and d != null else {"ok": false, "step": false, "done": false}
+	if bool(got["ok"]):
+		sync_commissions()
+		save_meta()
+		meta.changed.emit()
+	return got
+
+
+## ENVOY-01：在标出来的点取实物或拓印，存档
+func testify_here(what: StringName) -> ItemInstance:
+	var mod := CommissionModule.of(run) if run != null and not run.is_over() else null
+	var got := mod.testify(run.current_node(), what) if mod != null else null
+	if got != null:
+		save()
+	return got
+
+
+## ENVOY-01：在标出来的点核对，存档。点错返回空
+func compare_here(line: int) -> Dictionary:
+	var mod := CommissionModule.of(run) if run != null and not run.is_over() else null
+	var got := mod.compare(run.current_node(), line) if mod != null else {}
+	if not got.is_empty():
+		save()
+	return got
+
+
 func pause_commission(id: StringName) -> bool:
 	var ok := Commissions.pause(meta.commissions, id)
 	if ok:
@@ -2715,6 +2758,7 @@ func _merge_commissions() -> void:
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
 	if not mod.paused and result.is_extracted():
 		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+		mod.on_testimony()     # ENVOY-01：取到的实物或拓印还在背包里
 	var lacking := mod.tracked.map(func(row: Dictionary) -> String: return String(row["id"])).filter(func(cid: String) -> bool: return mod.trip_lacking(StringName(cid)))
 	if not mod.paused:
 		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
@@ -2862,6 +2906,9 @@ func toggle_unlock(id: StringName) -> bool:
 func show_meta() -> void:
 	if meta != null and meta.store_pending() > 0:     # 统一教程 B：放不下的教程奖励，腾出地方了就放进去
 		save_meta()
+	if ExhibitHall.is_out(meta) and not has_save() and (run == null or run.is_over()):
+		ExhibitHall.release(meta)     # ENVOY-02：带着展品的那一局没了，押的那件还回来
+		save_meta()
 	_go(Screen.META)
 	_pages_home()
 
@@ -2995,6 +3042,13 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[Weather.INPUT] = String(sky)     # WEATHER-01
 	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
+		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
+	var guild := GuildPerks.input_of(meta)
+	if not guild.is_empty() and not tutorial_chapters().has(chapter):
+		inputs[GuildModule.ID] = guild     # GUILD-02
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and not tutorial_chapters().has(chapter):
+		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if joint_id != &"":
@@ -3003,6 +3057,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
 		if Commissions.has_effect(meta.commissions, spec_def, &"trail_sense"):
 			inputs[SpecialtyModule.ID]["keen"] = true     # GUILD-01：辨迹
+		if Commissions.has_effect(meta.commissions, spec_def, &"tariff_pact"):
+			inputs[SpecialtyModule.ID]["pact"] = true     # ENVOY-02：关税协定
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
@@ -3128,6 +3184,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
 	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, l1_tutorial):
 		P07ExpeditionBags.depart(meta, character, state.run_id, state.board)     # P07-L1-19：正式出发这一刻记一趟借包（写档失败随 before 整份退回）
+	if state.board != null and state.board.items().any(LoanCase.is_exhibit):
+		ExhibitHall.depart(meta, state.run_id)     # ENVOY-02：展品带出去了，这一局结束才收回
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	if settings != null and settings.p06_entrust and state.build_sample:
 		state.p06_bags = P06BagAccess.search_tiers(items)     # P06-2A：开着候选来源的新局，魔法废墟普通搜索放行信使背囊与牺牲匣
@@ -3199,6 +3257,11 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 	for row in layout:     # P05-4：刷新待选的目标不能带出
 		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY) or (row.get("state", {}) as Dictionary).has(AffixRefresh.GUARD_KEY)):
 			return "刷新待选的目标不能带出"
+		if row is Dictionary and row.get("state", {}) is Dictionary:     # ENVOY-02：押着的不带；展品只能是借到的那件
+			var st: Dictionary = row.get("state", {})
+			if st.has(ItemInstance.PLEDGED_KEY) or (String(st.get(ItemInstance.ISSUED_KEY, "")) == LoanCase.EXHIBIT \
+					and (ExhibitHall.is_out(meta) or StringName(String(row.get("id", ""))) != ExhibitHall.borrowed(meta))):
+				return "借展厅：押着的不能带，展品和借的对不上"
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
 		return ""
 	var left := {}
@@ -3788,6 +3851,28 @@ func retreat_battle() -> String:
 	return ""
 
 
+## GUILD-02：战前屏的「放归」：这一场不打，然后往下走。返回放没放
+func release_beast() -> bool:
+	var guild := GuildModule.of(run)
+	if guild == null or not guild.release():
+		return false
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return true
+
+
+## GUILD-02：猎饵屋买一份猎饵。返回没买成的原因（空 = 买了，存盘）
+func buy_bait() -> String:
+	var why := camp_why("commission.take")
+	if why == "":
+		why = GuildPerks.buy(meta, items)
+	if why == "":
+		save_meta()
+	return why
+
+
 ## ESCAPE-BAG-01：扔掉逃生袋（[method EscapeBag.throw]）：扔成了存一次，然后往下走。返回空串 = 扔成了，否则是玩家看的原因
 func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String:
 	if run == null:
@@ -3800,6 +3885,21 @@ func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String
 	save()
 	_flush()
 	return ""
+
+
+## COMM-02：在脚下留下委托要的那一件。返回留下的道具名，没留成 = 空串
+func leave_commission_item() -> String:
+	var mod := CommissionModule.of(run)
+	var inst := mod.leave_ready() if mod != null else null
+	if inst == null:
+		return ""
+	var said := Names.of(inst.def)
+	mod.leave()
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return said
 
 
 ## SCENE-01：救援短链这一步（接包裹 / 交包裹）。返回空串 = 做了，否则是玩家看的原因
@@ -3848,7 +3948,7 @@ func merchant_detour() -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.detour(run)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	if recorder != null:
 		recorder.record(run)
 	save()
@@ -3862,7 +3962,7 @@ func merchant_pass() -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.pass_core(run)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	_flush()
 	return ""
@@ -3874,7 +3974,7 @@ func merchant_abandon(n: int = -1) -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.abandon(run, n)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	return ""
 
@@ -3885,7 +3985,7 @@ func merchant_pick(n: int, far: bool) -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.pick_dest(run, n, far)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	return ""
 
@@ -4359,6 +4459,8 @@ func _settle_run() -> void:
 			meta.bunkhouse_learned = true     # HIDDEN-04
 		if run != null and run.cloud.get("entered", false):
 			meta.cloud_learned = true     # HIDDEN-05
+		if run != null and run.root_house.get("entered", false):
+			meta.root_house_learned = true     # HIDDEN-06
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -4376,6 +4478,8 @@ func _settle_run() -> void:
 		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
 		if settle_runs(Mod10Settle.COMMISSION_MERGE):
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
+		if ExhibitHall.is_out(meta):
+			ExhibitHall.release(meta)     # ENVOY-02：展品收回，押的那件还回来（胜负都算）
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():
@@ -4786,6 +4890,32 @@ func cloud_do(act: StringName, arg: int = 0) -> bool:
 		recorder.record(run)
 	save()
 	if act in [&"ride", &"climb"]:
+		_flush()
+	return true
+
+
+## HIDDEN-06 根下人家：进门、砍一刀（[param at] = 2×2 的左上角）、走。每一下当场存档
+var last_house_got: Array[ItemInstance] = []
+
+
+func root_house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
+	last_house_got = []
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = RootHouse.enter(run)
+		&"cut":
+			ok = RootHouse.can_cut(run, at)
+			if ok:
+				last_house_got = RootHouse.cut(run, at)
+		&"leave":
+			ok = RootHouse.leave(run)
+	if not ok:
+		return false
+	save()
+	if run.is_over():
 		_flush()
 	return true
 
