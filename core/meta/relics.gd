@@ -498,29 +498,26 @@ static func from_save(raw: Variant) -> Dictionary:
 	var d := raw as Dictionary
 	var known := piece_ids().map(func(id: StringName) -> String: return String(id))
 	var out := {}
-	for key in ["have", "seen"]:
-		var ids: Array = (d.get(key, []) as Array).filter(func(id: Variant) -> bool: return known.has(String(id))) if d.get(key) is Array else []
-		if not ids.is_empty():
-			out[key] = ids
-	if d.get("done") is Array:
-		var done := (d["done"] as Array).filter(func(id: Variant) -> bool: return ROWS.has(StringName(String(id))))
-		if not done.is_empty():
-			out["done"] = done
-	for key in ["dry", "table", "peek"]:
-		if d.get(key) is Dictionary and not (d[key] as Dictionary).is_empty():
-			out[key] = _whole(d[key])
+	for key: Variant in d.keys().filter(func(k: Variant) -> bool: return k in ["have", "seen", "done", "dry", "table", "peek"]):     # 照存档里的先后，再存一次逐字节一样
+		var v: Variant = d[key]
+		if v is Array and key in ["have", "seen", "done"]:
+			v = (v as Array).filter(func(id: Variant) -> bool: return ROWS.has(StringName(String(id))) if key == "done" else known.has(String(id)))
+		elif not v is Dictionary or key in ["have", "seen", "done"]:
+			continue
+		if not v.is_empty():
+			out[key] = whole(v)
 	return out
 
 
 ## 存档读回来的数都是小数，换回整数（再存一次逐字节一样）
-static func _whole(v: Variant) -> Variant:
+static func whole(v: Variant) -> Variant:
 	if v is float:
 		return int(v)
 	if v is Array:
-		return (v as Array).map(_whole)
+		return (v as Array).map(whole)
 	if v is Dictionary:
 		var out := {}
 		for k: Variant in v:
-			out[k] = _whole(v[k])
+			out[k] = whole(v[k])
 		return out
 	return v
