@@ -2478,6 +2478,12 @@ static func tempers_chests(p_chapter: ChapterDef) -> bool:
 		and p_chapter.map_source != null and p_chapter.map_source.mode == MapSource.Mode.RANDOM
 
 
+## 不花钟的步子：上升风（WEATHER-02）、牌子上的「往前走」（SIGN-01）
+func wire_free_steps() -> void:
+	if weather == Weather.UPDRAFT or map.layout_meta.has(RoadSigns.KEY):
+		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i) or RoadSigns.free_step(self, i)
+
+
 func _wire_events() -> void:
 	events = NodeEvents.new(map)
 	travel.moved.connect(func(intent: MoveIntent, _first: bool): LockedStore.arrived(self,locked_store,intent))
@@ -2647,11 +2653,12 @@ func _wire_events() -> void:
 	travel.entering.connect(_role_arrival)
 	if weather == Weather.MILD:
 		travel.entering.connect(_melt_ice)     # WEATHER-02：被猎手拦在路上的不算走过
-	elif weather == Weather.UPDRAFT:
-		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i)     # WEATHER-02
+	wire_free_steps()
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool):
 		Night.stepped(self)
+		RoadSigns.moved(self, i)     # SIGN-01
+		RoadSigns.arrive(self, i.to_id)
 		_reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, true))     # 478
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, false))

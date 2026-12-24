@@ -309,6 +309,10 @@ func open(payload: Dictionary) -> void:
 	_letter_key.name = "LetterKey"
 	_letter_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	link_row.add_child(_letter_key)
+	_talk_key = UiTheme.make_stone_button(UiText.t("sign.talk"), show_sign_talk, false, Vector2.ZERO, 18)     # SIGN-01：两个人在聊那块牌子
+	_talk_key.name = "SignTalkKey"
+	_talk_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	link_row.add_child(_talk_key)
 	_flower = preload("res://ui/widgets/window_flower.gd").new()     # LETTER-01：六封都回完，信的位置换成这盆花
 	link_row.add_child(_flower)
 	_caller_key = preload("res://ui/widgets/caller_figure.gd").new()     # GATE-01：门口站着的那位，点了才说话
@@ -2885,6 +2889,9 @@ func escape() -> bool:
 	if caller_sheet() != null:     # GATE-01：合上，人还在
 		close_caller()
 		return true
+	if _talk_sheet != null:     # SIGN-01
+		close_sign_talk()
+		return true
 	if _letter_sheet != null:     # LETTER-01：合上，信留着
 		close_letter()
 		return true
@@ -3182,6 +3189,8 @@ const LETTER_W := 620.0
 func _sync_letter() -> void:
 	if _letter_key == null:
 		return
+	_talk_key.visible = RoadSigns.talk_waiting(flow.meta) != ""
+	RedDot.attach(_talk_key, 1 if _talk_key.visible else 0)
 	var due := WatchLetters.waiting(flow.meta) >= 0
 	_letter_key.visible = due
 	RedDot.attach(_letter_key, 1 if due else 0)
@@ -3190,6 +3199,41 @@ func _sync_letter() -> void:
 		dot.keep_in = true
 		dot._place()
 	_flower.visible = WatchLetters.bloomed(flow.meta)
+
+
+## SIGN-01：看见过对方牌子的两个角色，回营多说的那一句，每对一次
+var _talk_key: Button = null
+var _talk_sheet: Control = null
+
+
+func show_sign_talk() -> void:
+	if _talk_sheet != null:
+		return
+	var says := flow.hear_sign_talk()
+	_sync_letter()
+	if says.is_empty():
+		return
+	_talk_sheet = _shade(0.72, true)
+	_talk_sheet.name = "SignTalk"
+	_talk_sheet.z_index = 10
+	var panel := _modal_panel(UiText.t("sign.talk"), 24)
+	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_sign_talk))
+	_talk_sheet.get_child(0).add_child(panel)
+	var col := _vbox(18)
+	panel.content.add_child(col)
+	for s: Array in says:
+		var one := _vbox(4)
+		one.add_child(_label(s[0], 17, StoneKit.BRASS))
+		one.add_child(UiTheme.make_wrapped(s[1], 20, StoneKit.TEXT, LETTER_W))
+		col.add_child(one)
+	ModalFocus.open(_talk_sheet)
+
+
+func close_sign_talk() -> void:
+	if _talk_sheet != null:
+		ModalFocus.close(_talk_sheet)
+		_talk_sheet.queue_free()
+		_talk_sheet = null
 
 
 ## 打开等着回的那封：信写在纸上，下面两种回法；合上不回也行，信留着

@@ -158,6 +158,8 @@ var clock_vent_station: Dictionary = {}:
 	set(v):
 		clock_vent_station = v
 		queue_redraw()
+## SIGN-01：立着牌子的点（[method RoadSigns.spots]）
+var road_signs: Array[int] = []
 ## TRACE-01：修好的那处画在哪（[method MendedPlaces.look]）
 var mended := {}:
 	set(v):
@@ -937,6 +939,9 @@ func _draw() -> void:
 	for id: int in mended.get("nodes", []):     # TRACE-01：修好的东西立在点的左上角
 		if pos.has(id) and float(grow.get(id, 1.0)) >= 1.0:
 			MendMark.draw_kind(self, String(mended["key"]), Rect2(to_screen(pos[id]) + Vector2(-NODE_RADIUS - 22.0, -NODE_RADIUS - 18.0), Vector2(28, 28)), Color("f7e7c4"))
+	for id in road_signs:     # SIGN-01：牌子立在点的左下角
+		if pos.has(id) and float(grow.get(id, 1.0)) >= 1.0:
+			MendMark.draw_kind(self, "sign", Rect2(to_screen(pos[id]) + Vector2(-NODE_RADIUS - 20.0, NODE_RADIUS - 14.0), Vector2(28, 28)), Color("e0a860"))
 	for mark in hunters:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:

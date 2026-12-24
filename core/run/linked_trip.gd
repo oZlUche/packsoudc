@@ -37,7 +37,7 @@ const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
 	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain", "sides", "boots", "night"]
 ## 记在旧图 [member MapGraph.layout_meta] 里、却是整趟的几样：翻出过的碎块、镜子用过没有、来客写给这一趟的
-const ON_MAP: Array[String] = [Relics.PLACED, Relics.MIRROR_USED, GateCallers.IN_RUN]
+const ON_MAP: Array[String] = [Relics.PLACED, Relics.MIRROR_USED, GateCallers.IN_RUN, RoadSigns.SPENT]
 ## 两边都有份的：[method _mix] 里各写各的
 const MIXED: Array[String] = ["vitality", "tally", "exhibit", "encounter_actions", "theft_settlement", "andreus_ten", "modules"]
 
@@ -149,6 +149,9 @@ static func record(run: RunState, sent: Array[ItemInstance]) -> Dictionary:
 		"cores": Feats.cores_won(run), Regulars.CHESTS: int(run.tally.get(Regulars.CHESTS, 0)), "learned": learned(run), "core_encounter": run.core_encounter.duplicate(true), "clue": clue_of(run),
 		"sent": [], "sent_value": 0, "sent_net": 0, "certified": [], "credit": [],
 	}
+	var signs := RoadSigns.ledger(run)     # SIGN-01
+	if not signs.is_empty():
+		out["signs"] = signs
 	var home: Array[ItemInstance] = []
 	for inst in sent:
 		if not inst.def.is_bullion():     # 和结算同一条：金银不算搜刮成绩

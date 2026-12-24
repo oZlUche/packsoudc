@@ -110,6 +110,9 @@ var cargo: Dictionary = {}
 var relics: Dictionary = {}
 ## GATE-01：营地门口的来客（[GateCallers]）；还没正式出征过 = 空、不写存档
 var callers: Dictionary = {}
+## SIGN-01（[RoadSigns]）：图 → 立着的牌子；一对角色 → 营地里那句话说过没有
+var signs: Dictionary = {}
+var sign_talks: Dictionary = {}
 ## TRACE-01：六张主图各修了多少（[MendedPlaces]）
 var mended: Dictionary = {}
 ## FELL-01：每张主图上回倒下的那一次（[FellMark]）；空字典 = 看过了或撤离过
@@ -1353,6 +1356,10 @@ func to_dict() -> Dictionary:
 		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
 	if not fell.is_empty():
 		out["fell"] = fell.duplicate(true)     # FELL-01
+	if not signs.is_empty():
+		out["signs"] = signs.duplicate(true)     # SIGN-01
+	if not sign_talks.is_empty():
+		out["sign_talks"] = sign_talks.duplicate()
 	if not letters.is_empty():
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not puzzles.is_empty():
@@ -1667,6 +1674,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.mended = MendedPlaces.from_save(d.get("mended", null))     # TRACE-01
 	m.fell = FellMark.from_save(d.get("fell", null))     # FELL-01
+	m.signs = RoadSigns.from_save(d.get("signs", null))     # SIGN-01
+	m.sign_talks = RoadSigns.talks_from_save(d.get("sign_talks", null))
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01

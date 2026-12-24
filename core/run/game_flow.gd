@@ -3790,6 +3790,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 		HandsTable.place(state)     # HANDS-01：前面占了的点不动
 		OldMapEvents.place(state, meta)     # EVENT-MORE-03
+		RoadSigns.place(state, meta)     # SIGN-01：立在旁边，不占这个点
 		FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
@@ -4607,6 +4608,40 @@ func leave_commission_item() -> String:
 	return said
 
 
+#region SIGN-01 立一块牌子（[RoadSigns]）
+func plant_sign(tiles: Array, swap: int = 0) -> bool:
+	if screen != Screen.MAP or run == null or RoadSigns.put(run, tiles, Time.get_date_string_from_system(), swap) != "":
+		return false
+	_sign_saved()
+	return true
+
+
+## 返回搬到脚下几件
+func gather_at_sign() -> int:
+	var n := RoadSigns.gather(run) if screen == Screen.MAP and run != null else 0
+	if n > 0:
+		_sign_saved()
+	return n
+
+
+func _sign_saved() -> void:
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+
+
+## 营地里那一对说完了，记住不再说
+func hear_sign_talk() -> Array:
+	var pair := RoadSigns.talk_waiting(meta) if meta != null else ""
+	if pair == "":
+		return []
+	meta.sign_talks[pair] = true
+	save_meta()
+	return RoadSignText.talk(pair)
+#endregion
+
+
 ## SCENE-01：救援短链这一步（接包裹 / 交包裹）。返回空串 = 做了，否则是玩家看的原因
 func rescue_step() -> String:
 	var act := RescueParcel.action(run) if run != null else ""
@@ -5175,6 +5210,7 @@ func _settle_run() -> void:
 		if formal_run():
 			Regulars.on_run(meta, run, result)     # NPC-01
 		FellMark.after_run(meta, run, result)     # FELL-01：同一次落盘
+		RoadSigns.after_run(meta, run)     # SIGN-01：同上
 		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
 		last_mark = RuleMarks.settle(meta, run, result)     # RULE-RUN-01
 		last_trophy = Trophies.settle(meta, run, result)     # TROPHY-01
@@ -6036,6 +6072,7 @@ func _commit_leg() -> void:
 			meta.grant_unlock(chapter.grants_unlock)
 	if run.difficulty != null and run.difficulty.grants_unlock != &"":
 		meta.grant_unlock(run.difficulty.grants_unlock)
+	RoadSigns.commit(meta, StringName(String(first["chapter"])), first.get("signs", {}), String(run.character_id))     # SIGN-01
 	first["lit"] = meta.receive_home(LinkedTrip.sent_items(first, items))
 	if first.has("trophy"):
 		first["trophy_gold"] = Trophies.bring(meta, StringName(String(first["trophy"])), run, items).get("gold", 0)
