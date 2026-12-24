@@ -92,6 +92,7 @@ static func run_lay(t: TestCase) -> void:
 	var rs := _start(_content())
 	var most := {}
 	var worth := 0.0
+	var haul := 0.0
 	var tiers := {}
 	var bad: Array[String] = []
 	for s in SEEDS:
@@ -111,25 +112,31 @@ static func run_lay(t: TestCase) -> void:
 			var def := rs.items.get_def(StringName(String(one.id)))
 			if int(one.n) == 1:
 				tiers[def.rarity] = int(tiers.get(def.rarity, 0)) + 1
-				if def.rarity < (RootHouse.EPIC if one == items[-1] else RootHouse.RARE):
+				if def.rarity < int(RootHouse.FLOOR[[&"armor", &"guard", &"weapon", &"", &"trinket"][items.find(one)]]):
 					bad.append("%d %s 稀有度不够" % [s, one.id])
 			worth += ItemValue.of(def) * int(one.n)
 		if items.size() != 5 or String(items[3].id) != "root_knot" or int(items[3].n) != 2:
 			bad.append("%d 不是五件" % s)
 		var best := 0
+		var rich := 0
 		for sub in range(1, 1 << sets.size()):
 			var need: Array = []
 			var n := 0
+			var value := 0
 			for i in sets.size():
 				if sub & (1 << i):
 					need.append_array(sets[i])
 					n += 1
-			if n > best and RootHouse.coverable(need, RootHouse.CUTS):
-				best = n
+					value += ItemValue.of(rs.items.get_def(StringName(String(items[i].id)))) * int(items[i].n)
+			if (n > best or value > rich) and RootHouse.coverable(need, RootHouse.CUTS):
+				best = maxi(best, n)
+				rich = maxi(rich, value)
+		haul += rich
 		most[best] = int(most.get(best, 0)) + 1
 	t.eq(bad, [] as Array[String], "全部合规")
 	t.check(not most.has(5) and int(most.get(4, 0)) > SEEDS * 0.8, "5 刀最多拿几件：%s" % [most])
-	print("HIDDEN-06 5 刀最多拿几件 %s　稀有度 %s　五件平均值 %.0f" % [most, tiers, worth / SEEDS])
+	print("HIDDEN-06 5 刀最多拿几件 %s　稀有度 %s　五件平均值 %.0f　最好拿法平均 %.0f" % [most, tiers, worth / SEEDS, haul / SEEDS])
+	t.check(haul / SEEDS >= 300.0 and haul / SEEDS <= 400.0, "最好拿法平均 300～400：%.0f" % (haul / SEEDS))
 	S.cleanup(PREFIX)
 
 

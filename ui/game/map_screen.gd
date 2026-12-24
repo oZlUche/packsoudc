@@ -2778,9 +2778,9 @@ func node_tip_text(id: int) -> String:
 	if library == "":
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
 	if library == "":
-		library = GardenerField.label(_run, id)     # GARDENER-02
-	if library == "":
 		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
+	if library == "":
+		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报

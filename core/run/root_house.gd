@@ -14,8 +14,8 @@ const CUT := Vector2i(2, 2)
 const CUTS := 5
 const KNIFE_CUTS := 1
 const CUT_COST := 1
-const RARE := 2
-const EPIC := 3
+## 各类最低几档：护甲、盾和包优良以上，武器、饰物和贵重品稀有以上
+const FLOOR := {&"armor": 1, &"guard": 1, &"weapon": 2, &"trinket": 2}
 const KNOTS := 2
 ## 稀有度每高一档，出现的机会变成几分之一
 const STEEP := 8.0
@@ -101,7 +101,7 @@ static func pool(run: RunState, kind: StringName) -> Array[String]:
 	var out: Array[String] = []
 	for id: StringName in run.items.ids():
 		var d := run.items.get_def(id)
-		if d == null or d.is_commission() or d.rarity < (EPIC if kind == &"trinket" else RARE):
+		if d == null or d.is_commission() or d.rarity < int(FLOOR[kind]):
 			continue
 		var fits := false
 		match kind:

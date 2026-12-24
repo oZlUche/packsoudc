@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [GARDENER-02](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-02) | 移栽、留种、野炊、药食同源、林海、丰收、复种 | fix-01 | `collab/gardener-02-r1` | 已交 #3187，待合 |
+> | [GARDENER-02](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-02) | 移栽、留种、野炊、药食同源、林海、丰收、复种 | fix-01 | `collab/gardener-02-r1` | 已入 main #3187 |
 > | [GARDENER-03](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-03) | 嫁接、连根、篱笆、九张基础专属 | fix-02 | `collab/gardener-03-r1` | 已指定，待开工 |
 > | [GARDENER-02](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-02) | 移栽、留种、野炊、药食同源、林海、丰收、复种 | fix-01 | `collab/gardener-02-r1` | 已指定，待开工 |
 > | [GARDENER-03](../collaboration/推进/发布/2026-12-23-内容第十八批.md#gardener-03) | 嫁接、连根、篱笆、九张基础专属 | fix-02 | `collab/gardener-03-r1` | 待合并（#3179） |
