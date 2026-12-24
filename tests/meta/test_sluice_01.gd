@@ -63,7 +63,7 @@ static func _wrong(g: MapGraph, gate: Dictionary) -> String:
 	return ""
 
 
-## 两张图的种子检查各在自己的套件里跑（test_sluice_01_hourglass / _mine），好并行
+## 三张图的种子检查各在自己的套件里跑（test_sluice_01_hourglass / _mine / _wood），好并行
 static func sweep(t: TestCase, id: StringName, scale: StringName) -> void:
 	t.begin("SLUICE-01 · %s %s：%d 个种子，每张都有闸；处处走得到，撤离点不更远" % [id, scale, SEEDS])
 	var bad: Array[String] = []
@@ -88,7 +88,7 @@ static func sweep(t: TestCase, id: StringName, scale: StringName) -> void:
 
 
 static func run_refuse(t: TestCase) -> void:
-	t.begin("SLUICE-01 · 只有两张图能开；对不上的闸开不了，图不动")
+	t.begin("SLUICE-01 · 只有三张图能开；对不上的闸开不了，图不动")
 	for id in [&"free_mode", &"thunder_ridge", &"frozen_ford", &"prologue"]:
 		t.check(not Sluice.fits(_chapter(id)), "%s 不能开" % id)
 	var g := _chapter(&"sunken_mine").map_source.resolve(1, &"medium")
@@ -205,7 +205,7 @@ static func _go(t: TestCase, root: Window, id: StringName, rep: int, pick: int) 
 
 
 static func frame_depart(t: TestCase, root: Window) -> void:
-	for id in [&"clockwork_hourglass", &"sunken_mine"]:
+	for id in [&"clockwork_hourglass", &"sunken_mine", &"tangled_wood"]:
 		t.begin("SLUICE-01 · %s 出发：扣 40 一次，进图的路和预览一样；新路照常花时间、照常被淹；读档还在" % id)
 		var a := _go(t, root, id, 75, 0)
 		var run: RunState = a["run"]
@@ -234,7 +234,7 @@ static func frame_depart(t: TestCase, root: Window) -> void:
 
 
 static func frame_plain(t: TestCase, root: Window) -> void:
-	for id in [&"clockwork_hourglass", &"sunken_mine"]:
+	for id in [&"clockwork_hourglass", &"sunken_mine", &"tangled_wood"]:
 		t.begin("SLUICE-01 · %s 没开闸：和没有水闸所一模一样，不扣钱；开了闸，点和内容也一样" % id)
 		var none := _go(t, root, id, 74, -1)
 		F._close(none["game"])

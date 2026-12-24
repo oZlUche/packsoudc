@@ -9,7 +9,7 @@ extends RefCounted
 const EFFECT := &"sluice"
 const PRICE := 40
 ## 能开闸的图。废墟一圈一圈、山径只能往上、渡口隔着冰河，都不改
-const CHAPTERS: Array[StringName] = [&"clockwork_hourglass", &"sunken_mine"]
+const CHAPTERS: Array[StringName] = [&"clockwork_hourglass", &"sunken_mine", &"tangled_wood"]
 ## 这一局开了哪道闸（[member RunState.module_inputs]）
 const INPUT := &"sluice"
 const COUNT := 2
@@ -23,6 +23,8 @@ const DRIFT := 2
 const DETOUR := 3
 ## 近路离别的点至少多远（一格 = 1），免得线从别的点上穿过去
 const CLEAR := 0.3
+## 林中空地没有格子，按画出来的位置算：这么远当一格
+const GLADE_CELL := 100.0
 
 
 static func has(meta: MetaState) -> bool:
@@ -116,11 +118,12 @@ static func _pairs(graph: MapGraph, roads: Dictionary) -> Array:
 		if not (n.type in [&"core", &"extract"] or n.layout.has("fixed") or graph.entry_ids.has(id)):
 			ends.append(id)
 	var apart: Array = (graph.layout_meta.get("type_rules", {}) as Dictionary).get("no_adjacent", [])
+	var spots := _spots(graph)
 	var out: Array = []
 	for a in ends:
 		var dist := _walk(roads, a)
 		for b in ends:
-			if b > a and int(dist.get(b, 0)) >= NEAR and int(dist[b]) <= FAR and _may_touch(graph, a, b, apart) and _clear_line(graph, a, b):
+			if b > a and int(dist.get(b, 0)) >= NEAR and int(dist[b]) <= FAR and _may_touch(graph, a, b, apart) and _clear_line(spots, a, b):
 				out.append([a, b])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seeds, "sluice"])
@@ -136,17 +139,21 @@ static func _may_touch(graph: MapGraph, a: int, b: int, apart: Array) -> bool:
 	return true
 
 
-static func _cell(n: MapNode) -> Vector2:
-	return Vector2(float(n.layout.get("row", 0)), float(n.layout.get("col", 0)))
-
-
-static func _clear_line(graph: MapGraph, a: int, b: int) -> bool:
-	var from := _cell(graph.get_node(a))
-	var to := _cell(graph.get_node(b))
+## 点号 → 位置（一格 = 1）
+static func _spots(graph: MapGraph) -> Dictionary:
+	var glade := graph.layout_kind == GladeMapGenerator.ID
+	var out := GladeSpots.positions(graph) if glade else {}
 	for id in graph.node_ids():
+		var lay := graph.get_node(id).layout
+		out[id] = out[id] / GLADE_CELL if glade else Vector2(float(lay.get("row", 0)), float(lay.get("col", 0)))
+	return out
+
+
+static func _clear_line(spots: Dictionary, a: int, b: int) -> bool:
+	for id: int in spots:
 		if id != a and id != b:
-			var at := _cell(graph.get_node(id))
-			if at.distance_to(Geometry2D.get_closest_point_to_segment(at, from, to)) < CLEAR:
+			var at: Vector2 = spots[id]
+			if at.distance_to(Geometry2D.get_closest_point_to_segment(at, spots[a], spots[b])) < CLEAR:
 				return false
 	return true
 
