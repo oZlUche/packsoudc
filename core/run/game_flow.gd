@@ -194,6 +194,8 @@ var last_arrived: Array[StringName] = []
 var last_mark: StringName = &""
 ## TROPHY-01：刚结算的这一局带回来的大件 {id, gold, first}；没有是空的
 var last_trophy: Dictionary = {}
+## SETTLE-01：这一局结算时新得的成就（结算页展开看；不存）
+var last_feats: Array[AchievementDef] = []
 ## 396 第十节：这一局结算时拜访完、永久解锁的神（空 = 没有）
 var last_visited: StringName = &""
 var screen: int = Screen.MAIN_MENU
@@ -5435,6 +5437,7 @@ func _settle_run() -> void:
 		last_visited = &""
 		last_mark = &""
 		last_trophy = {}
+		last_feats = []
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
 		var codex_before: Dictionary = meta.codex.duplicate()
@@ -5516,7 +5519,7 @@ func _settle_run() -> void:
 		# 241：在这一档难度撤离一次，开下一档
 		if result.is_extracted() and not result.core_negotiated and result.reason != RoadWagon.REASON and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":     # ROLE-MERCHANT-01：谈判过关不推进难度
 			meta.grant_unlock(run.difficulty.grants_unlock)
-		check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
+		last_feats = check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
 		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）
 		if writable():

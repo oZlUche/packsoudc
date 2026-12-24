@@ -157,7 +157,7 @@ static func long_result(c: TestSupport.Content) -> RunResult:
 
 
 static func frame_detail(t: TestCase, root: Window) -> void:
-	t.begin("P06-3 r2 · 战败页：账单和继续照旧，「逐件去向」展开换成可滚动的明细、收起换回；展开 / 收起不改账；撤离和没参与包裹的没有这枚键")
+	t.begin("P06-3 r2 · 战败页：账单和继续照旧，「逐件去向」在账单旁边展开可滚动的明细，再点收起；展开 / 收起不改账；撤离和没参与包裹的没有这枚键")
 	var c = NodeScreens._content()
 	var f := Support.flow(c, PREFIX, 10000.0)
 	f.last_absorbed = {"lit": 0}
@@ -170,19 +170,19 @@ static func frame_detail(t: TestCase, root: Window) -> void:
 		screen.queue_free()
 		Support.cleanup(PREFIX)
 		return
-	t.eq([ledger.visible, panel.visible, toggle.text], [true, false, UiText.t("loss_ledger.show")], "先看账单，明细收着")
-	t.check(toggle.offset_left > screen.continue_button().offset_right, "键在继续右边，不压继续")
+	ledger.reveal_all()
+	t.eq([ledger.visible, panel.visible, toggle.tooltip_text], [true, false, UiText.t("loss_ledger.show")], "先看账单，明细收着")
 	var before := f.meta.to_dict()
 	toggle.pressed.emit()
-	t.eq([ledger.visible, panel.visible, toggle.text], [false, true, UiText.t("loss_ledger.hide")], "展开：账单换成明细，键字换「收起」")
-	t.check(not screen.continue_button().disabled, "展开时账单已全显，继续可点")
+	t.eq([ledger.visible, panel.visible], [true, true], "SETTLE-01：账单不动，明细在旁边展开")
+	t.check(not screen.continue_button().disabled, "继续可点")
 	var texts: PackedStringArray = screen.detail_texts()
 	t.eq(texts.size(), 51, "一个组头 + 五十行")
 	t.eq(texts[0], UiText.t("loss_ledger.lost"), "组头：遗失")
 	var rows := panel.find_child("Rows", true, false) as VBoxContainer
 	t.check(rows.get_combined_minimum_size().y > LedgerView.LEDGER_SIZE.y, "五十行比框高（%.0f > %.0f），要滚动" % [rows.get_combined_minimum_size().y, LedgerView.LEDGER_SIZE.y])
 	toggle.pressed.emit()
-	t.eq([ledger.visible, panel.visible], [true, false], "收起：换回账单")
+	t.eq([ledger.visible, panel.visible], [true, false], "收起")
 	t.eq(f.meta.to_dict(), before, "展开、收起都不改账")
 	screen.queue_free()
 	var bare := RunResult.new()
@@ -201,7 +201,7 @@ static func frame_detail(t: TestCase, root: Window) -> void:
 	UiText.lang = "en"
 	var en := _defeat_screen(root, f, long_result(c))
 	en.detail_toggle().pressed.emit()
-	t.eq([en.detail_toggle().text, en.detail_texts()[0]], ["Hide", "Lost"], "英文：Hide / Lost")
+	t.eq([en.detail_toggle().tooltip_text, en.detail_texts()[0]], ["Item by item", "Lost"], "英文")
 	en.queue_free()
 	UiText.lang = "zh"
 	Support.cleanup(PREFIX)
