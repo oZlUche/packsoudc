@@ -83,7 +83,7 @@ static func hole_shapes(p_node: MapNode) -> Array:
 	var pool := HOLE_SHAPES.duplicate()
 	var out: Array = []
 	for i in HOLES:
-		var weights := PackedFloat32Array(pool.map(func(row: Array) -> float: return row[1]))
+		var weights := PackedFloat32Array(pool.map(func(pair: Array) -> float: return pair[1]))
 		var row: Array = pool.pop_at(rng.rand_weighted(weights))
 		out.append(_turned(row[0], rng.randi_range(0, 3)))
 	return out

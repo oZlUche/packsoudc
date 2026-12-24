@@ -184,8 +184,8 @@ static func run_window(t: TestCase) -> void:
 		done = true
 		break
 	t.check(done, "碰上了能堵两个的窗")
-	var table := _open(f, H.WINDOW, "shortsword")
-	t.check(not table.judge()["ok"] and f.finish_hands() != "", "一个都没堵：收不了工")
+	var poor := _open(f, H.WINDOW, "shortsword")
+	t.check(not poor.judge()["ok"] and f.finish_hands() != "", "一个都没堵：收不了工")
 	NodeTrial.leave(f)
 
 
