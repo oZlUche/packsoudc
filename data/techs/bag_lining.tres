@@ -1,27 +1,28 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_bag_tune.gd" id="1_dr6tk"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_nln1o"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_kv5jj"]
-
-[sub_resource type="Resource" id="Resource_ixgoc"]
-script = ExtResource("1_dr6tk")
-kind = "lining"
-
-[sub_resource type="Resource" id="Resource_xugwx"]
-script = ExtResource("3_kv5jj")
-insight = 1
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_nln1o"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_bag_tune.gd" id="2_kv5jj"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_ixgoc"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_xugwx"]
 
 [sub_resource type="Resource" id="Resource_x020m"]
-script = ExtResource("3_kv5jj")
-insight = 2
+script = ExtResource("2_kv5jj")
+kind = "lining"
 
 [sub_resource type="Resource" id="Resource_3tp86"]
-script = ExtResource("3_kv5jj")
+script = ExtResource("4_xugwx")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_6k0dl"]
+script = ExtResource("4_xugwx")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_nysyx"]
+script = ExtResource("4_xugwx")
 insight = 3
 
 [resource]
-script = ExtResource("2_nln1o")
+script = ExtResource("3_ixgoc")
 id = &"bag_lining"
 display_name = "转向衬板"
 display_names = {
@@ -35,5 +36,5 @@ descriptions = {
 "en": "Fit a liner under one item in a bag to turn its arrows without turning the item."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_ixgoc")
-tiers = Array[ExtResource("3_kv5jj")]([SubResource("Resource_xugwx"), SubResource("Resource_x020m"), SubResource("Resource_3tp86")])
+effect = SubResource("Resource_x020m")
+tiers = Array[ExtResource("4_xugwx")]([SubResource("Resource_3tp86"), SubResource("Resource_6k0dl"), SubResource("Resource_nysyx")])
