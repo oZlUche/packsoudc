@@ -167,6 +167,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
 	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
 	out.append("merchant_crate")
+	# NPC-01：铁匠借的那把没做完的剑（钱袋是委托物，另算）
+	out.append("unfinished_blade")
 	# PAGES-01：五页日志凑齐才送
 	out.append("wardens_satchel")
 	# CHAIN-02：没送到的信，只从那三段事件来
@@ -279,6 +281,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
 	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
 	# MAP07-E：船钉是船骸的特产，油缆在低舷翻出来
+	"res://data/authoring/events/event_hulk_tables.json": ["ship_nail"],
 	"res://data/authoring/chapters/stranded_hulk.json": ["tarred_rope", "ship_nail"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap", "wild_honey"],

@@ -150,6 +150,8 @@ var guardian_reserve_reason := ""
 var field_rest_used := false
 ## TECH-TUNE-01：配重扣这一趟抵过一次超重移动了
 var ballast_spent := false
+## GLOVE-01：这一图靴子用过几次（[BootsRun]）：{"felt": 毡靴少付过几次, "soft": 软底鞋走过去了}
+var boots: Dictionary = {}
 ## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
 var hourglass_station_invalid_save := false
 var station_destination := false
@@ -238,6 +240,8 @@ var map_positions: Dictionary = {}
 var guests: Array[StringName] = []
 ## 这一局事件动过的声望，`{"阵营 id:+" / "阵营 id:-": 动了多少}`：同一方加一次、减一次为止
 var rep_moves: Dictionary = {}
+## DISPUTE-01：开局那一刻遇到过的「两边都有道理」和帮了谁（[member MetaState.sides] 的抄本，整局不变）
+var sides: Dictionary = {}
 ## 信仰定义（8-4）：持有方给，名字与说明用；激活规则见 [FaithState]
 var faith_defs: Dictionary = {}
 ## 信仰重构 A：玩家**显式选择**的信仰 id（空 = 不奉神）。只有 [method select_faith] 改它；拾取、移动、整理、交易、合成都不改。
@@ -463,6 +467,7 @@ static func start(
 	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._read_guests(p_module_inputs.get(GUEST_INPUT))
+	s.sides = Sides.read(p_module_inputs.get(Sides.INPUT))
 	s._resolve_rules()
 	if p_module_inputs.has(MapRubbing.INPUT):
 		s.map = MapRubbing.build(p_module_inputs[MapRubbing.INPUT], p_chapter.map_source, p_seed)     # RUBBING-01：照拓本铺
@@ -471,6 +476,8 @@ static func start(
 		s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
 	if s.map == null:
 		return null
+	MendedPlaces.stamp(s, s.module_inputs.get(MendedPlaces.INPUT))     # TRACE-01：在下面装模块之前，倒计时要看
+	s.module_inputs.erase(MendedPlaces.INPUT)
 	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额
 	ResourceNodes.unify(s.map, s.node_rules)     # 456：材料点合成「资源点」，写能搜的种类
 	ItemInstance.reset_uid_counter()
@@ -509,11 +516,14 @@ static func start(
 				first.dispose()
 			ItemInstance._next_uid = uid
 	EnemyPlacer.arrange_map(s.map, p_items)     # 165：预设图里没写位置的敌人道具（与相邻组）在这里摆一次、记进内容
+	if s.pool != null:
+		EliteOrigin.roll_map(s)     # ELITE-MOD-01：点上是谁都定了、配装也摆好了再抽
 	if not (p_difficulty != null and p_difficulty.no_paid_extract and p_chapter.profile == &""):
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
 	if p_difficulty != null and p_chapter.profile == &"":
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
 	Weather.light_altar(s)     # WEATHER-02：旧阵回光
+	Sides.shape_map(s)     # DISPUTE-01：矿井最深一层的资源点
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
 	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
@@ -603,7 +613,11 @@ func pick_spawn(id: int) -> bool:
 	if bool(map.layout_meta.get("two_sided", false)):
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
 	travel.start_at(id)
+	MendedPlaces.settle(self)     # TRACE-01：桥从选的这个出生点附近架
 	_reveal_intel()     # MOD-276：站上出生点就是落位。要在下面这些开局挂点之前：灾变前夜只挑看得见敌情的点
+	if _new_departure and not SideAreas.advances(chapter):
+		RoleRun.of(self).departed(self)     # AREA-01：小型区域不放主图上的那些特殊点
+		_new_departure = false
 	if _new_departure:
 		if ways_out:
 			wagon = RoadWagon.offer(self)     # EXTRACT-01：先挑，后面的特殊点避开它
@@ -628,6 +642,7 @@ func pick_spawn(id: int) -> bool:
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
 		PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
 		guardian_original = {}
+		Sides.look_across(self)     # DISPUTE-01：最后看，前面占了的点已经定了
 		_new_departure = false
 	EventChain.settle(self)     # CHAIN-02
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -1113,6 +1128,7 @@ func buff_context() -> RunContext:
 	RoleRun.of(self).modify(self, ctx)     # 478
 	Weather.modify(self, ctx)     # WEATHER-01
 	ctx.rest_bonus += UndeliveredLetter.rest_bonus(self)     # CHAIN-02
+	Sides.modify(self, ctx)     # DISPUTE-01
 	return ctx
 
 
@@ -1268,6 +1284,10 @@ func install_modules() -> void:
 		install_module(RootModule.make(Weather.root_rule(self, chapter.root_rule)))     # MAP06-B：写了根须规则的章节才有
 	if chapter != null and chapter.hull_rule != null:
 		install_module(HullModule.make(chapter.hull_rule))     # MAP07-A：写了船身规则的章节才有
+	if chapter != null and chapter.lantern_rule != null:
+		install_module(LanternModule.make(chapter.lantern_rule))     # AREA-01
+	if SideAreas.is_side(chapter):
+		install_module(SideAreaModule.new())     # AREA-01：排在摊子后面，遇敌先掷完才看钟
 	if SpecialtyModule.wanted(self):
 		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if ShelfModule.wanted(self):
@@ -1278,6 +1298,8 @@ func install_modules() -> void:
 		install_module(RouteQuoteModule.new())     # ENVOY-01：边境使团 50 声望才装
 	if WaymarkModule.wanted(self):
 		install_module(WaymarkModule.new())     # TECH-LAB-01：研究了路标拓印才装
+	if StaggerModule.wanted(self):
+		install_module(StaggerModule.new())     # STAGGER-01：研究了错峰装填才装
 	if AdvanceOrderModule.wanted(self):
 		install_module(AdvanceOrderModule.new())     # ENVOY-02：边境使团 75 声望才装
 	if BellModule.wanted(self):
@@ -1454,6 +1476,9 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var pack_armor := PackRules.armor(board, wallet.balance if wallet != null else 0)     # BAG-PACK-01：百纳袋、贪婪之囊
 	if pack_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(pack_armor)))
+	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
+	if boot_armor > 0:
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
 	var altar := AltarModule.of(self)     # 093：信仰级效果往编译器的入参里放东西（顺序 = 文件里的顺序）
 	if altar != null:
 		var bonus := altar.axes()     # 祈祷攒的轴层数（105）
@@ -1692,6 +1717,8 @@ func refresh_encumbrance() -> void:
 		travel.step_mult = _step_mult
 		travel.step_spare = _step_spare
 		travel.spare_spent = _spend_spare
+		travel.load_cuts = _load_cuts     # GLOVE-01
+		travel.cut_spent = _spend_cut
 		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
@@ -1705,6 +1732,15 @@ func _step_spare(intent: MoveIntent) -> bool:
 
 func _spend_spare() -> void:
 	ballast_spent = true
+
+
+## GLOVE-01：毡靴还能少付几次、用掉一次
+func _load_cuts() -> int:
+	return BootsRun.cuts_left(self)
+
+
+func _spend_cut() -> void:
+	BootsRun.spend_cut(self)
 
 
 ## PAGES-01：棋盘上带着的包里「每第几次走到新地方免一步」取最勤的那只（同时带两只没有第二份）；没带 0
@@ -2152,6 +2188,7 @@ func _resolve_rules() -> void:
 	if node_rules != null:
 		node_rules = node_rules.with_chapter_events(chapter.chapter_events)     # 303：地图专属事件并进来（副本，不动共用的那份）
 		node_rules = node_rules.without_absent(guests)     # EVENT-MORE-02
+		node_rules = node_rules.without_events(sides)     # DISPUTE-01：遇到过的不再出
 	economy = _rule_asset("economy_rules", chapter.economy_rules) as EconomyRules
 
 
@@ -2407,6 +2444,9 @@ func _wire_events() -> void:
 	hooks.register(&"water_searches", func(node: MapNode) -> int: return Weather.water_searches(self, node))
 	hooks.register(&"has_buff_tag", has_buff_tag)
 	hooks.register(&"move_rep", move_rep)
+	hooks.register(&"take_side", func(side: StringName, other: StringName, gain: int, lose: int) -> Dictionary: return Sides.take(events.meta, side, other, gain, lose, items))
+	hooks.register(&"side_search", func(session: SearchSession) -> void: Sides.search(self, session))
+	hooks.register(&"rest_extra", func(node: MapNode) -> int: return MendedPlaces.rest_extra(self, node))     # TRACE-01
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
 	hooks.register(&"red_drop", func(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
@@ -2458,6 +2498,7 @@ func _wire_events() -> void:
 	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return _won_corpse(n, corpse))     # P07-L1-17
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.rested.connect(func(_n: MapNode, _got: int): RoleRun.of(self).rested(self))     # 478
+	events.rested.connect(func(n: MapNode, _got: int): Sides.rested(self, n))     # DISPUTE-01
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
@@ -2581,7 +2622,8 @@ func _wire_faith_power() -> void:
 	events.search_opened.connect(func(_n: MapNode, session: SearchSession):
 		if session != null:
 			session.searched.connect(func(_found: Array[StringName], _enc: Dictionary): faith_power.credit(&"explore", {})))
-	events.option_chosen.connect(func(_n: MapNode, option: EventOption):
+	events.option_chosen.connect(func(n: MapNode, option: EventOption):
+		Feats.on_choice(self, n)     # ACH-02
 		var tags: Array = []
 		for t in option.tags:
 			tags.append(String(t))
@@ -2899,10 +2941,14 @@ func to_dict() -> Dictionary:
 		out["library_destination"] = library_destination
 	if ballast_spent:
 		out["ballast_spent"] = true     # TECH-TUNE-01：没用过不写键
+	if not boots.is_empty():
+		out["boots"] = boots.duplicate()     # GLOVE-01
 	if not guests.is_empty():
 		out["guests"] = guests.map(func(id: StringName) -> String: return String(id))     # EVENT-MORE-02
 	if not rep_moves.is_empty():
 		out["rep_moves"] = rep_moves.duplicate()
+	if not sides.is_empty():
+		out["sides"] = sides.duplicate()     # DISPUTE-01
 	if not loft.is_empty():
 		out["loft"] = loft.duplicate(true)
 	if not ice_road.is_empty():
@@ -3172,6 +3218,7 @@ static func from_dict(
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
 	var field_rest_raw: Variant = d.get("field_rest_used", null)
 	s.ballast_spent = d.get("ballast_spent") is bool and d.ballast_spent     # TECH-TUNE-01
+	s.boots = BootsRun.from_save(d.get("boots", {}))     # GLOVE-01
 	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
@@ -3193,6 +3240,7 @@ static func from_dict(
 	s.enemies = p_enemies
 	s.sets = p_sets
 	s._read_guests(d.get("guests"))     # EVENT-MORE-02
+	s.sides = Sides.read(d.get("sides"))
 	if d.get("rep_moves") is Dictionary:
 		for key in d.rep_moves:
 			s.rep_moves[String(key)] = int(d.rep_moves[key])

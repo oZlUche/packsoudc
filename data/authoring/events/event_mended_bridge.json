@@ -1,0 +1,19 @@
+{
+  "id": "event_mended_bridge",
+  "title": "木桥",
+  "titles": {
+    "en": "The Wooden Bridge"
+  },
+  "text": "你走过去，又走回来。粉笔字还在，你没有擦。",
+  "texts": {
+    "en": "You walk across, and back again. The chalk is still there. You leave it."
+  },
+  "options": [
+    {
+      "label": "继续赶路",
+      "labels": {
+        "en": "Move on"
+      }
+    }
+  ]
+}

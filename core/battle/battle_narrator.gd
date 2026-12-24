@@ -230,6 +230,8 @@ class _Narration:
 						_alone(i, e, _who(e.side) + " " + broke)
 				elif effect == ArrowTrick.EFFECT:     # ARROW-01
 					_alone(i, e, _who(e.side) + " " + ArrowTrick.message(e, _item(e.side, e.get_int(&"uid"), -1)))
+				elif Gloves.IDS.has(StringName(effect)):     # GLOVE-01
+					_alone(i, e, _who(e.side) + " " + Gloves.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == WeaponHabits.EFFECT:     # WEAPON-01：点名的是对手还是自己的武器，看是推迟还是推动
 					var habit_target := 1 - e.side if String(e.payload.get("phase", "")) == WeaponHabits.DELAY else e.side
 					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
@@ -244,6 +246,8 @@ class _Narration:
 					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(FoeTrick.EFFECT):
 					_alone(i, e, FoeTrick.message(e, func(uid: int) -> String: return _item(e.side, uid, -1)))
+				elif effect == String(EliteOriginBattle.EFFECT):     # ELITE-MOD-01
+					_alone(i, e, _who(e.side) + " " + EliteOriginBattle.message(e))
 				elif effect == String(FeatherSnatch.EFFECT):
 					_alone(i, e, FeatherSnatch.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(BeatClash.EFFECT):

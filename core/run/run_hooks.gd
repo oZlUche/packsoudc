@@ -31,9 +31,13 @@ const NAMES := {
 	&"safe_open": "SafeModule：保险箱还能开吗",
 	&"entrust_open": "SafeModule：站在这个撤离点上能不能托付（287：免费、出口没关、托付没关）",
 	&"extract_out_of_reach": "HullModule：船歪着，这处绳梯现在够不着（MAP07-A）",
+	&"lantern_arrive": "LanternModule：踩上、回到一个没有人的摊子（或那儿的遇敌打完了）；返回这个点归不归它（AREA-01）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
+	&"rest_extra": "MendedPlaces：这个休息点多回几点体力（TRACE-01）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
 	&"move_rep": "RunState：一方的声望加减，返回真的动了多少（EVENT-MORE-02）",
+	&"take_side": "RunState：两方争一件事时帮一边，返回两方声望各动了多少（DISPUTE-01）",
+	&"side_search": "RunState：开了一次搜索，照以前帮过的那一边改（DISPUTE-01）",
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
 	&"belt_grant": "BeltModule：往腰带里放几个随身技能（160 补一：事件发的；返回放进了几个）",
 	&"has_faith": "RunState：现在奉着一位神（联系正常）",
@@ -352,6 +356,11 @@ func extract_out_of_reach(node: MapNode) -> bool:
 	return bool(_at(&"extract_out_of_reach").call(node)) if has(&"extract_out_of_reach") else false
 
 
+## AREA-01：这个商店点是没有人的摊子就由它开，返回 true。[param fought] = 遇敌刚打完
+func lantern_arrive(node: MapNode, fought: bool = false) -> bool:
+	return bool(_at(&"lantern_arrive").call(node, fought)) if has(&"lantern_arrive") else false
+
+
 func extract_closed(node: MapNode) -> bool:
 	return bool(_at(&"extract_closed").call(node)) if has(&"extract_closed") else false
 
@@ -361,9 +370,23 @@ func time_enough(actions: int) -> bool:
 	return bool(_at(&"time_enough").call(actions)) if has(&"time_enough") else true
 
 
+## TRACE-01：这个休息点多回几点体力。没人接 = 0
+func rest_extra(node: MapNode) -> int:
+	return int(_at(&"rest_extra").call(node)) if has(&"rest_extra") else 0
+
+
 ## EVENT-MORE-02：一方的声望加减，返回真的动了多少。没人接 = 不动
 func move_rep(faction: StringName, amount: int) -> int:
 	return int(_at(&"move_rep").call(faction, amount)) if has(&"move_rep") else 0
+
+
+func take_side(faction: StringName, against: StringName, gain: int, lose: int) -> Dictionary:
+	return _at(&"take_side").call(faction, against, gain, lose) if has(&"take_side") else {}
+
+
+func side_search(session: SearchSession) -> void:
+	if has(&"side_search"):
+		_at(&"side_search").call(session)
 
 
 ## 147：用腰带里的一个（160 补一：按随身技能 id）。空串 = 用了

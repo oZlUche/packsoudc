@@ -55,7 +55,7 @@ const PERCENT_OF := [&"max_hp", &"current_hp", &"missing_hp"]
 
 func apply(ctx: RuleContext) -> void:
 	ctx.landed = deal(ctx, damage_type, primed(ctx))
-	if ctx.landed:
+	if ctx.landed and not pure:     # 「其中 N 点真实伤害」和主伤害是同一下
 		WeaponHabits.after_hit(ctx)     # WEAPON-01 赶车鞭
 
 

@@ -1,0 +1,20 @@
+{
+  "id": "felt_boots",
+  "display_name": "毡靴",
+  "display_names": {
+    "en": "Felt Boots"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 2,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth"
+}
