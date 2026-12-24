@@ -31,6 +31,8 @@ var grants: Dictionary = {}
 ## 342 B2：这份进度从新档开始（建档时设，[method GameFlow.new_meta]）—— 只有它，教程走完后铁匠铺、科技、集市才要剧情开放；
 ## 老档、测试直接建的局外都是假：设施一直开着
 var gated := false
+## PACE-01：还没到露面那一趟的委托 id（[method Pace.sync] 给，不进存档）
+var unopened: Array = []
 ## 342 B2 告示栏（[NoticeBoard]）：纸条 id → 纸条（阵营、目标、件数、档、酬金、还剩几局）
 var notes: Dictionary = {}
 ## 钉位：每格一张没接的纸条 id，空串 = 空着

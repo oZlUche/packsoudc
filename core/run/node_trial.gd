@@ -52,6 +52,7 @@ static func new_flow(prefix: String) -> GameFlow:
 	var rules := GameFlow.load_meta_rules()
 	var f := GameFlow.new(items, enemies, sets, GameFlow.new_meta(rules))
 	f.meta_rules = rules
+	f.meta.pace = {}     # PACE-01：试用台里什么都开着
 	f.buff_defs = RunBuffs.load_all()
 	f.event_defs = EventPlacer.load_all()
 	f.chapters = GameFlow.load_chapters()

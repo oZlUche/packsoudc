@@ -427,6 +427,44 @@ func open(payload: Dictionary) -> void:
 	layout()
 	_maybe_tour()
 	_maybe_pantheon_arrival()
+	_light_news()
+
+
+#region 新露面的亮一下（PACE-01）
+const NEWS_TINT := Color(1.4, 1.25, 1.0)
+const NEWS_BEATS := 3
+const NEWS_BEAT := 0.45
+## 这次回来亮的是哪几颗键（测试看它）
+var news_keys: Array[Control] = []
+
+
+## 走完一趟回来，新露面的在自己的键上亮几下；两样在同一颗键上就一前一后
+func _light_news() -> void:
+	var waits := {}
+	for row in flow.pace_news():
+		var key := _news_key(row)
+		if key == null:
+			continue
+		news_keys.append(key)
+		var tw := key.create_tween()
+		tw.tween_interval(float(waits.get(key, 0.3)))
+		waits[key] = float(waits.get(key, 0.3)) + NEWS_BEATS * NEWS_BEAT * 2 + 0.6
+		for i in NEWS_BEATS:
+			tw.tween_property(key, "self_modulate", NEWS_TINT, NEWS_BEAT)
+			tw.tween_property(key, "self_modulate", Color.WHITE, NEWS_BEAT)
+
+
+## 门口的来客亮他自己；子页收着的亮它上面那颗
+func _news_key(row: Dictionary) -> Control:
+	var where: String = row["camp"]
+	if row["id"] == "callers" and _caller_key != null and _expedition != null and _expedition.is_visible_in_tree():
+		return _caller_key
+	for group: String in ["logistics", "commissions"]:
+		var subs := sub_tab_buttons(group)
+		if subs.has(where):
+			return subs[where] if _expanded_group == group else _tab_btns.get(group)
+	return _tab_btns.get(where)
+#endregion
 
 
 #region 三列与仓库的大小（164）
@@ -2012,7 +2050,7 @@ func _build_sub_tabs(left: VBoxContainer, tab_key: String) -> void:
 	var btns := sub_tab_buttons(tab_key)
 	for pair in SUB_TABS[tab_key]:
 		var key: String = pair[0]
-		if tab_key == "logistics" and not _sub_listed(key):
+		if tab_key == "logistics" and not _sub_listed(key) or key == "commission_cargo" and not Pace.open(flow.meta, "cargo"):
 			continue
 		var b := _sub_btn(key, pair[1])
 		btns[key] = b

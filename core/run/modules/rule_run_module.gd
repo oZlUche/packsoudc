@@ -38,7 +38,7 @@ static func applies(chapter: ChapterDef) -> bool:
 
 ## 营地里有没有「立个规矩」：打赢过任意一张主图的核心
 static func open_for(meta: MetaState) -> bool:
-	return meta != null and not meta.core_clears.is_empty()
+	return meta != null and not meta.core_clears.is_empty() and Pace.open(meta, "rule_run")
 
 
 func id() -> StringName:

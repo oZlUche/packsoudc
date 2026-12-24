@@ -206,6 +206,10 @@ const LayoutBook := preload("res://core/meta/layout_book.gd")
 var layout_book := LayoutBook.new()
 ## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
 var last_trip: Dictionary = {}
+## PACE-01：新东西分批露面走到第几趟（[Pace]）；空 = 不分批（老存档）
+var pace: Dictionary = {}
+## 【全部解锁】开着，分批先不算（[method GameFlow._sync_pace] 给，不进存档）
+var pace_off := false
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
@@ -1435,6 +1439,8 @@ func to_dict() -> Dictionary:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
 	if not last_trip.is_empty():
 		out["last_trip"] = last_trip.duplicate(true)     # STEWARD-01：同上
+	if not pace.is_empty():
+		out["pace"] = pace.duplicate(true)     # PACE-01：老存档没有这个键 = 全开着
 	P06MapParcels.to_save(self, out)     # P06-3 r2
 	return out
 
@@ -1603,6 +1609,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
 	m.layout_book = LayoutBook.from_dict(d.get("layout_book"))     # BOOK-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
+	m.pace = Pace.from_save(d.get("pace"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))

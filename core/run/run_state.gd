@@ -253,6 +253,8 @@ var guests: Array[StringName] = []
 var rep_moves: Dictionary = {}
 ## DISPUTE-01：开局那一刻遇到过的「两边都有道理」和帮了谁（[member MetaState.sides] 的抄本，整局不变）
 var sides: Dictionary = {}
+## PACE-01：开局那一刻还没露面的几样（[Pace] 的 id，整局不变）；空 = 全开着
+var unopened: Array[String] = []
 ## 信仰定义（8-4）：持有方给，名字与说明用；激活规则见 [FaithState]
 var faith_defs: Dictionary = {}
 ## 信仰重构 A：玩家**显式选择**的信仰 id（空 = 不奉神）。只有 [method select_faith] 改它；拾取、移动、整理、交易、合成都不改。
@@ -475,6 +477,8 @@ static func start(
 	s.map_scale = p_scale
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
+	s.unopened = Pace.read(s.module_inputs.get(Pace.INPUT))     # PACE-01：要在定下图上有什么之前
+	s.module_inputs.erase(Pace.INPUT)
 	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
 	s.link = p_module_inputs.get(LinkedTrip.INPUT, {})     # LINK-01：要在敌人、宝箱定下来之前
 	s.module_inputs.erase(LinkedTrip.INPUT)
@@ -532,7 +536,7 @@ static func start(
 				first.dispose()
 			ItemInstance._next_uid = uid
 	EnemyPlacer.arrange_map(s.map, p_items)     # 165：预设图里没写位置的敌人道具（与相邻组）在这里摆一次、记进内容
-	if s.pool != null:
+	if s.pool != null and Pace.on(s, "elite_origins"):
 		EliteOrigin.roll_map(s)     # ELITE-MOD-01：点上是谁都定了、配装也摆好了再抽
 	if not (p_difficulty != null and p_difficulty.no_paid_extract and p_chapter.profile == &""):
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
@@ -543,7 +547,7 @@ static func start(
 	Night.shut_shops(s)     # NIGHT-01
 	Night.open_market(s)
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
-	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter), LinkedTrip.ring(s))     # 154：宝箱的稀有度与皮肤生成时就定
+	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter) and Pace.on(s, "odd_chests"), LinkedTrip.ring(s))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
 	# 局外 buff 在开局那一刻定下来：体力上限、开局钱按它们改（一局里的规则见 buff_context）
 	s.buff_defs = p_buff_defs
@@ -640,29 +644,34 @@ func pick_spawn(id: int) -> bool:
 		RoleRun.of(self).departed(self)     # AREA-01：小型区域不放主图上的那些特殊点
 		_new_departure = false
 	if _new_departure:
-		if ways_out:
+		if ways_out and Pace.on(self, "ways_out"):
 			wagon = RoadWagon.offer(self)     # EXTRACT-01：先挑，后面的特殊点避开它
-		if wagon.is_empty():
+		if wagon.is_empty() and Pace.on(self, "caravan"):
 			CaravanStop.register(self)     # 商队和货车不在同一局
-		DisasterEve.offer(self)
-		if library_enabled:
+		if Pace.on(self, "disaster_eve"):
+			DisasterEve.offer(self)
+		if library_enabled and Pace.on(self, "hidden_places"):
 			library = InvertedLibrary.offer(self, library_learned)
-		race = SupplyRace.offer(self)
+		if Pace.on(self, "supply_race"):
+			race = SupplyRace.offer(self)
 		HourglassStation.choose(self)
 		GuardianRack.choose(self)
 		ClockVentStation.choose(self)
 		MagusLamp.choose(self)
 		RoleRun.of(self).departed(self)     # 478
 		if store_enabled:
-			locked_store = LockedStore.offer(self)
-			RescueParcel.offer(self)     # SCENE-01
-		if library_enabled:
+			if Pace.on(self, "locked_store"):
+				locked_store = LockedStore.offer(self)
+			if Pace.on(self, "rescue_parcel"):
+				RescueParcel.offer(self)     # SCENE-01
+		if library_enabled and Pace.on(self, "hidden_places"):
 			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
-		PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
-		if odd_shops:
+		if Pace.on(self, "search_spots"):
+			PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
+		if odd_shops and Pace.on(self, "odd_shops"):
 			OddShop.place(self)     # SHOP-KIND-01：最后掷，避开前面占了的商店
 		guardian_original = {}
 		Sides.look_across(self)     # DISPUTE-01：最后看，前面占了的点已经定了
@@ -2267,6 +2276,8 @@ func _resolve_rules() -> void:
 		node_rules = node_rules.with_chapter_events(chapter.chapter_events)     # 303：地图专属事件并进来（副本，不动共用的那份）
 		node_rules = node_rules.without_absent(guests)     # EVENT-MORE-02
 		node_rules = node_rules.without_events(sides)     # DISPUTE-01：遇到过的不再出
+		if not unopened.is_empty():
+			node_rules = node_rules.without_events(Pace.events_off(self))     # PACE-01
 	economy = _rule_asset("economy_rules", chapter.economy_rules) as EconomyRules
 
 
@@ -2499,7 +2510,7 @@ func _wire_events() -> void:
 	events.vitality = vitality
 	events.rules = node_rules
 	events.chest_skin = chapter.chest_skin if chapter != null else &"ruins"     # 154
-	events.chest_tempers = tempers_chests(chapter)
+	events.chest_tempers = tempers_chests(chapter) and Pace.on(self, "odd_chests")
 	events.pool = pool
 	events.enemies = enemies
 	events.items = items
@@ -3091,6 +3102,8 @@ func to_dict() -> Dictionary:
 		out["rep_moves"] = rep_moves.duplicate()
 	if not sides.is_empty():
 		out["sides"] = sides.duplicate()     # DISPUTE-01
+	if not unopened.is_empty():
+		out["unopened"] = unopened.duplicate()     # PACE-01
 	if not loft.is_empty():
 		out["loft"] = loft.duplicate(true)
 	if not ice_road.is_empty():
@@ -3388,6 +3401,7 @@ static func from_dict(
 	s.sets = p_sets
 	s._read_guests(d.get("guests"))     # EVENT-MORE-02
 	s.sides = Sides.read(d.get("sides"))
+	s.unopened = Pace.read(d.get("unopened"))     # PACE-01：先于规则
 	if d.get("rep_moves") is Dictionary:
 		for key in d.rep_moves:
 			s.rep_moves[String(key)] = int(d.rep_moves[key])
@@ -3667,7 +3681,7 @@ static func from_dict(
 	s.ways_out = d.get("ways_out") is bool and d.ways_out
 	s.odd_shops = d.get("odd_shops") is bool and d.odd_shops
 	LinkedTrip.resume(s)
-	s.events.smoke_shop = s.ways_out
+	s.events.smoke_shop = s.ways_out and Pace.on(s, "ways_out")
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion
