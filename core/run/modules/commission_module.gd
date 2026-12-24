@@ -444,10 +444,15 @@ func on_visit(node: MapNode) -> Array:
 	var out: Array = []
 	if node == null or _run == null:
 		return out
-	var key := "node:%d" % node.id
 	for pair in waiting(&"visit_nodes"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
+		var key := "node:%d" % node.id
+		if String(d.stages[s].params.get("per", "")) == "glade":     # COMM-02：同一块空地只记一次；没有空地的图不算
+			var glade := glade_of(node)
+			if glade < 0:
+				continue
+			key = "glade:%d" % glade
 		var want := String(d.stages[s].params.get("type", ""))
 		if want != "" and String(NodeEvents.effective_type(node)) != want and String(node.type) != want:
 			continue
@@ -467,6 +472,51 @@ func on_visit(node: MapNode) -> Array:
 func is_top(node: MapNode) -> bool:
 	var rows_ := int(_run.map.layout_meta.get("rows", 0)) if _run != null and _run.map != null else 0
 	return node != null and rows_ > 1 and int(node.layout.get("row", -1)) == rows_ - 1
+
+
+## COMM-02：这个点在第几块空地（没有空地的图、路上的点 = -1）
+func glade_of(node: MapNode) -> int:
+	var glades: Array = _run.map.layout_meta.get("glades", []) if _run != null and _run.map != null else []
+	var row := int(node.layout.get("row", -1)) if node != null else -1
+	return row if row >= 0 and row < glades.size() else -1
+
+
+#region COMM-02 在点上留下一件东西
+## 站在这儿能留下的那一件（带着这种委托、点的类别对、背包里有）；没有 = null
+func leave_ready() -> ItemInstance:
+	if paused or _run == null or _run.current_node() == null:
+		return null
+	var node := _run.current_node()
+	for pair in waiting(&"leave_item"):
+		var p := (pair[0] as CommissionDef).stages[int(pair[1])].params
+		if String(NodeEvents.effective_type(node)) != String(p.get("type", "")):
+			continue
+		for c: ItemContainer in [_run.board, _run.storage]:
+			for raw in c.items():
+				var inst := raw as ItemInstance
+				if String(inst.def.id) == String(p.get("id", "")) and not inst.is_pinned() and not inst.is_issued() and not inst.is_locked_by_player():
+					return inst
+	return null
+
+
+## 留下一件（一摞只拿一份），这一步当场成立。返回记上的那几份（同 [method inspect]）
+func leave() -> Array:
+	var out: Array = []
+	var inst := leave_ready()
+	if inst == null:
+		return out
+	for pair in waiting(&"leave_item"):
+		var d := pair[0] as CommissionDef
+		if String(d.stages[int(pair[1])].params.get("id", "")) == String(inst.def.id):
+			out.append(_add(d, int(pair[1]), "left:%d:%d" % [_run.current_node().id, inst.uid], "self"))
+	if inst.stack_count() > 1:
+		inst.set_stack(inst.stack_count() - 1)
+	elif _run.board.has_item(inst.uid):
+		_run.board.remove(inst.uid)
+	else:
+		_run.storage.remove(inst.uid)
+	return out
+#endregion
 
 
 ## COMM-01：「每张图一次」的那一步，出征前已经记过哪几张图

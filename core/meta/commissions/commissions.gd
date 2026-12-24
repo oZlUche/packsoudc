@@ -56,7 +56,7 @@ const GOALS := {
 	&"camp_report": [CommissionStage.CAMP],     # 342 B2：营地里找对应的人办一次（委托页卡上的【办理】）
 	&"hand_in": [CommissionStage.CAMP],     # 342 B2：营地交货 —— 仓库里合格的几件（`params` 的 material / min，或 id），可以分批
 	&"defeat_enemies": [CommissionStage.FIELD, CommissionStage.CARRY],     # 342 B2：打赢 N 场（`params.kind` = normal 只认普通敌人、core 只认核心首领；`params.enemy` 认一种；COMM-01：`params.per` = "chapter" 每张图只记一次）
-	&"visit_nodes": [CommissionStage.FIELD, CommissionStage.CARRY],     # COMM-01：`params.top` = 只认最上一层
+	&"visit_nodes": [CommissionStage.FIELD, CommissionStage.CARRY],     # COMM-01：`params.top` = 只认最上一层；COMM-02：`params.per` = "glade" 同一块空地只记一次
 	&"nursery_plant": [CommissionStage.CAMP],     # 342 B3：苗圃里种下一畦（`params.crop` 认一种）
 	&"nursery_harvest": [CommissionStage.CAMP],     # 342 B3：苗圃里收一畦     # 342 B2：到访 N 处（`params.type` = 节点类型），同一局同一处只记一次
 	&"altar_offer": [CommissionStage.FIELD],     # 377：在休息点的神坛献祭（每座神坛记一次）
@@ -73,6 +73,7 @@ const GOALS := {
 	&"hunt_proof": [CommissionStage.CARRY],     # GUILD-01：打赢出征前选定的猎物（`params.options` 里挑），把 `params.proof` 那件证明带回来
 	&"wild_family": [CommissionStage.FIELD],     # GUILD-01：找到带崽的母兽，放走或打下来
 	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
+	&"leave_item": [CommissionStage.FIELD],     # COMM-02：在某一类点（`params.type`）留下一件（`params.id`）
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）

@@ -1,0 +1,43 @@
+{
+  "id": "society_root_sample",
+  "display_name": "留一截根",
+  "display_names": {
+    "en": "A Length of Root"
+  },
+  "faction": "society",
+  "order": 7,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "society_first_survey"
+  ],
+  "chapters": [
+    "tangled_wood"
+  ],
+  "stages": [
+    {
+      "goal": "carry_kinds",
+      "where": "carry",
+      "count": 3,
+      "params": {
+        "ids": [
+          "root_knot"
+        ],
+        "per": "item"
+      },
+      "text": "从缠根林海带回三块根结",
+      "texts": {
+        "en": "Bring back three Root Knots from the Tangled Wood"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "拔的时候留一截给我。别洗，土也要。",
+  "quotes": {
+    "en": "Save me a length when you pull it. Don't wash it. I want the dirt too."
+  },
+  "client": "协会研究员",
+  "clients": {
+    "en": "Society researcher"
+  }
+}
