@@ -76,6 +76,7 @@ const MODULES := {
 	&"stagger": &"trip",
 	&"lantern": &"map",
 	&"moving": &"map",
+	&"well": &"map",
 	&"side_area": &"map",
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
 }

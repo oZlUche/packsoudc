@@ -47,6 +47,6 @@ func out_of_time() -> bool:
 func try_home() -> void:
 	if not out_of_time() or not StillLoft.idle(_run):
 		return
-	if MovingModule.of(_run) != null:
-		return     # AREA-02：搬家屏收起来才结账，结完账才走
+	if MovingModule.of(_run) != null or WellModule.of(_run) != null:
+		return     # AREA-02：搬家屏收起来才结账，结完账才走；AREA-03：先挑留下哪几格
 	_run.leave_early(SideAreaDef.HOME)
