@@ -444,23 +444,27 @@ static func deal(sys: HunterSystem, act: StringName) -> String:
 	return ""
 
 
-## 走丢的羊在哪个点：没去过的普通搜索点里走得到、来得及带回来的，最近的几个里挑一个。没有 = -1（不提这件事）
+## 走丢的羊在哪个点：没去过的普通搜索点里走得到、来得及带回来的，最近的几个里挑一个。
+## 普通的一个不剩（都是药圃、旧营这类有来头的），就放在那些点上，羊在地上，不占它们的位置。没有 = -1（不提这件事）
 static func _hiding_spot(sys: HunterSystem, h: Hunter) -> int:
 	var run := sys.run
 	var here := sys.player_node()
 	var cd := CountdownModule.of(run)
 	var time := cd.left() if cd != null and cd.has_countdown() else 1 << 20
 	var spots: Array = []
+	var special: Array = []
 	for id in run.map.node_ids():
 		var n := run.map.get_node(id)
 		if id == here or n.type != &"search" or n.is_visited() or not _may_stand(sys, id) or PuzzleSpot.waiting(n) \
-				or not PuzzleSpot._free(run, n):
+				or id in run.locked_store.get("sites", []):
 			continue
 		var there := sys.metric.steps(here, id)
 		var back := 1 if sys.one_way else sys.metric.steps(id, here)
 		if there >= 1 << 20 or (there + back) * 2 > time or (sys.one_way and _wait_beyond(sys, id) < 0):
 			continue
-		spots.append([there, id])
+		(spots if PuzzleSpot._free(run, n) else special).append([there, id])
+	if spots.is_empty():
+		spots = special
 	if spots.is_empty():
 		return -1
 	spots.sort()
