@@ -29,8 +29,8 @@
       "outcomes": [
         {
           "type": "give_pick_item",
-          "key": "letter",
-          "slot": 1
+          "slot": 1,
+          "key": "letter"
         }
       ]
     },
@@ -42,8 +42,8 @@
       "outcomes": [
         {
           "type": "give_pick_item",
-          "key": "letter",
-          "slot": 2
+          "slot": 2,
+          "key": "letter"
         }
       ]
     }

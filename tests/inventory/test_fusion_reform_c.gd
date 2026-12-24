@@ -115,6 +115,19 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
 		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/rope_rat.json: pet_rope_ratling", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
 		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
+		"res://data/authoring/events/event_letter_ferry.json: named_envelope",     # CHAIN-02：信物只从这几段事件来；灯只看带没带，不发
+		"res://data/authoring/events/event_letter_ferry.json: wet_letter",
+		"res://data/authoring/events/event_letter_found.json: wet_letter",
+		"res://data/authoring/events/event_letter_home.json: borrowed_flame",
+		"res://data/authoring/events/event_letter_home.json: miners_lamp",
+		"res://data/authoring/events/event_letter_home.json: named_envelope",
+		"res://data/authoring/events/event_letter_home.json: wet_letter",
+		"res://data/authoring/events/event_letter_home_read.json: borrowed_flame",
+		"res://data/authoring/events/event_letter_home_read.json: miners_lamp",
+		"res://data/authoring/events/event_letter_home_read.json: named_envelope",
+		"res://data/authoring/events/event_letter_home_read.json: wet_letter",
+		"res://data/authoring/base_rules/alchemy.json: wet_letter",
+		"res://data/authoring/base_rules/alchemy.json: named_envelope",
 		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
