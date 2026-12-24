@@ -66,17 +66,18 @@ static func take(ctx: RuleContext, who: CombatantRuntime, id: StringName, n: int
 	return removed
 
 
-## 142：写目标与状态名（不写 id）：「清掉对手全部流血」「移除你 2 层中毒」「清除对手全部增益」
+## 142：写目标与状态名（不写 id）：「对手失去全部流血」「自身失去中毒×2」「对手失去全部增益」
 func describe() -> String:
-	var who := UiText.t({Target.OPPONENT: "fx.who_opp", Target.SELF: "fx.who_you", Target.BOTH: "fx.who_both"}[target] as String)
 	if all_debuffs or all_buffs:
 		var kind := "fx.kind_all" if all_debuffs and all_buffs else ("fx.kind_debuffs" if all_debuffs else "fx.kind_buffs")
-		return UiText.t("fx.clear_all") % [who, UiText.t(kind)]
+		return EffectSays.lose(target, UiText.t("says.all") % UiText.t(kind))
 	if any_debuff:
-		return UiText.t("fx.strip_any") % [who, stacks]
+		return EffectSays.lose(target, EffectSays.stacks(UiText.t("says.any_debuff"), stacks, true))
+	var name := Glossary.status_name(buff_id)
+	var bare := EffectSays.is_bare(ReactionResolver.mark_buff(buff_id))
 	if stacks <= 0:
-		return UiText.t("fx.strip_all") % [who, Glossary.status_name(buff_id)]
-	return UiText.t("fx.strip") % [who, stacks, Glossary.status_name(buff_id)]
+		return EffectSays.lose(target, UiText.t("says.all") % EffectSays.named(name, bare))
+	return EffectSays.lose(target, EffectSays.stacks(name, stacks, bare))
 
 
 ## 151：估值 —— 拿掉那几层在那一边身上「还剩的价值」：从自己身上拿掉减益为正、拿掉增益为负；对手身上的反过来。

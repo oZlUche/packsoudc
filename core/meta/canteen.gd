@@ -257,18 +257,22 @@ static func final_value(base: float, meal: Dictionary, stat: StringName) -> floa
 	return base * (100.0 + p) / 100.0 + f
 
 
+static func _gain_regen(axis: StringName, layers: float) -> String:
+	return EffectSays.gain(CombatEffect.Target.SELF, "%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(axis, 1), num(layers)])
+
+
 ## 一条属性那一行：「耐力上限 +3 · +5%」；回血：「每秒回血 1.7 · 生命上限的 2%」。没有 = 空串
 static func line_of(meal: Dictionary, stat: StringName) -> String:
 	var f := float((meal.get("flat", {}) as Dictionary).get(String(stat), 0.0))
 	var p := float((meal.get("pct", {}) as Dictionary).get(String(stat), 0.0))
 	if f == 0.0 and p == 0.0:
 		return ""
-	if stat == BattleStats.REGEN_HP:     # 作者 12-12：水果给 buff 层数 ——「[开战时] 【回春】×2 · 【再生】×5」
+	if stat == BattleStats.REGEN_HP:     # 作者 12-12：水果给 buff 层数 ——「[开战时] 自身获得【回春】×2 · 自身获得【再生】×5」
 		var buffs: Array[String] = []
 		if f != 0.0:
-			buffs.append("%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP, 1), num(f)])
+			buffs.append(_gain_regen(StatAxes.REGEN_HP, f))
 		if p != 0.0:
-			buffs.append("%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP_PCT, 1), num(p)])
+			buffs.append(_gain_regen(StatAxes.REGEN_HP_PCT, p))
 		return "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.list_sep").join(buffs)
 	var parts: Array[String] = []
 	if f != 0.0:
