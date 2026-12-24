@@ -155,6 +155,9 @@ var core_reward_box: GridInventory
 var intel_seen: Dictionary = {}
 ## 360 A11：上一次按落位揭示时站的点（跟着存档走；读回与脚下不符 = 旧档或漏记，按脚下补一次）
 var _intel_at := -2
+## WEATHER-01：这一趟的天候（空 = 晴天），进图时定下、整局不变；起雾时已经看清的点
+var weather: StringName = &""
+var fog_seen: Dictionary = {}
 ## 320 A4：开局换了哪些点（诊断用，不进存档）
 var advanced_report: Dictionary = {}
 ## 101 第 0 刀：这一局装了哪些模块（id → [RunModule]）。**本类不认识任何具体模块** —— 加一种玩法不用改这里。
@@ -437,6 +440,7 @@ static func start(
 	s.map_scale = p_scale
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
+	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
 	s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
@@ -448,6 +452,7 @@ static func start(
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
 			p_difficulty if p_chapter.profile == &"" else null)     # 360 第二批：A1 / A4 / A8 配装变好（有档案的章不吃）
+		Weather.bring_herds(s, p_difficulty if p_chapter.profile == &"" else null)     # WEATHER-01：兽群过境。在首领、守卫之前，后面的照常改
 		if p_chapter.id == MineCore.CHAPTER:
 			MineCore.apply(s, p_difficulty)     # MAP04-C：首领由敌池二选一，这里只补入图迹象（不看见闻）
 		elif p_chapter.id == FordCore.CHAPTER:
@@ -1086,6 +1091,7 @@ func buff_context() -> RunContext:
 		var haul := MerchantCards.weight_rule(self)
 		if not haul.is_empty():
 			ctx.weight_pct.append(haul)
+	Weather.modify(self, ctx)     # WEATHER-01
 	return ctx
 
 
@@ -2132,6 +2138,11 @@ func difficulty_from_snapshot() -> DifficultyDef:
 ## 开了：揭示过的看得见（落位时离脚下 [member DifficultyDef.intel_range] + 侦察距离步以内的记进来）。
 ## MOD-276：只读 —— 查询（浮窗、预览）不改已见，揭示只在 [method _reveal_intel]（实际落位）
 func intel_visible(id: int) -> bool:
+	return not Weather.hidden(self, id) and intel_known(id)
+
+
+## 不管天候，只看难度的敌情范围
+func intel_known(id: int) -> bool:
 	if not _intel_on():
 		return true
 	return intel_seen.has(id)
@@ -2145,13 +2156,16 @@ func _intel_on() -> bool:
 ## 被挂起还没进的点（猎手先追上）不揭示，进了（[signal MapTravel.moved]）才揭示
 ## [param at] = 落的那个点（[signal MapTravel.moved] 给的目的地：进点的事当场又把人挪走时也不漏）；不给 = 脚下
 func _reveal_intel(at: int = -1) -> void:
-	if not _intel_on() or travel == null or map == null:
+	if travel == null or map == null:
 		return
 	if at < 0:
 		if travel.is_holding():
 			return
 		at = travel.current_id
 	if at < 0 or not map.has_node(at):
+		return
+	Weather.look(self, at)
+	if not _intel_on():
 		return
 	_intel_at = at
 	var reach := difficulty.intel_range + int(floor(hooks.run_context().scout_range))
@@ -2769,6 +2783,8 @@ func to_dict() -> Dictionary:
 		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
+	if weather != &"":
+		out["weather"] = {"kind": String(weather), "seen": fog_seen.keys()}     # WEATHER-01：晴天不写键
 	if not gallery.is_empty():
 		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
@@ -3083,6 +3099,10 @@ static func from_dict(
 	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
+	if d.get("weather") is Dictionary and Weather.ALL.has(StringName(String(d.weather.get("kind", "")))):     # WEATHER-01
+		s.weather = StringName(String(d.weather["kind"]))
+		for raw in d.weather.get("seen", []):
+			s.fog_seen[int(raw)] = true
 	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
 	s.erosion_saved = d.get("erosion", {}) if d.get("erosion", {}) is Dictionary else {}

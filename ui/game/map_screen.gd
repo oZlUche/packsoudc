@@ -2718,6 +2718,7 @@ func _refresh_kit_marks() -> void:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+	_view.fogged = Weather.hidden_ids(_run)     # WEATHER-01
 
 
 ## BAG-FIELD-01：折页图囊看清了一个点
