@@ -55,13 +55,13 @@ func item_fired(ctx: BattleContext, fired_side: int, uid: int, weapon: bool) -> 
 	if fired_side == side or not weapon or waiting.is_empty():
 		return
 	var foe := ctx.sides[fired_side] as CombatantRuntime
-	var id := foe.def_id_of(uid)
-	if not _can_meet(id, ctx.now):
+	var kind := foe.def_id_of(uid)
+	if not _can_meet(kind, ctx.now):
 		return
 	for row in waiting:
-		if int(row["uid"]) != uid and absi(int(row["due"]) - ctx.now) <= NEAR and foe.def_id_of(int(row["uid"])) == id:
+		if int(row["uid"]) != uid and absi(int(row["due"]) - ctx.now) <= NEAR and foe.def_id_of(int(row["uid"])) == kind:
 			waiting.erase(row)
-			_met[id] = ctx.now
+			_met[kind] = ctx.now
 			row["by"] = uid
 			_cancelled.append(row)
 			return
@@ -71,8 +71,8 @@ func item_fired(ctx: BattleContext, fired_side: int, uid: int, weapon: bool) -> 
 var _cancelled: Array[Dictionary] = []
 
 
-func _can_meet(id: StringName, now: int) -> bool:
-	return not _met.has(id) or now - int(_met[id]) >= MEET_EVERY
+func _can_meet(kind: StringName, now: int) -> bool:
+	return not _met.has(kind) or now - int(_met[kind]) >= MEET_EVERY
 
 
 func due() -> int:
@@ -100,7 +100,7 @@ func resolve(ctx: BattleContext, owner: CombatantRuntime) -> void:
 			if _landed.size() >= CROWD and ctx.now - _landed[0] < NEAR:
 				_put_off(_landed[0] + NEAR)
 				continue
-			if _about_to_fire(ctx, foe, row):
+			if _about_to_fire(foe, row):
 				row["until"] = int(row["due"]) + NEAR + 1
 				continue
 		waiting.erase(row)
@@ -128,12 +128,12 @@ func _put_off(at: int) -> void:
 
 
 ## 有没有同名的武器排在接下来的 [constant NEAR] 里出手（正好这一刻的也算：回声先于出手结算）
-func _about_to_fire(ctx: BattleContext, foe: CombatantRuntime, row: Dictionary) -> bool:
-	var id := foe.def_id_of(int(row["uid"]))
-	if not _can_meet(id, int(row["due"]) + NEAR):
+func _about_to_fire(foe: CombatantRuntime, row: Dictionary) -> bool:
+	var kind := foe.def_id_of(int(row["uid"]))
+	if not _can_meet(kind, int(row["due"]) + NEAR):
 		return false
 	for rt: RuleRuntime in foe.rules:
-		if rt.buff == null and rt.source_uid != 0 and rt.source_uid != int(row["uid"]) and rt.state.has(CooldownCadence.READY_AT) and foe.def_id_of(rt.source_uid) == id \
+		if rt.buff == null and rt.source_uid != 0 and rt.source_uid != int(row["uid"]) and rt.state.has(CooldownCadence.READY_AT) and foe.def_id_of(rt.source_uid) == kind \
 				and rt.rule.trigger is OnSchedule and not foe.stopped_uids.has(rt.source_uid) \
 				and maxi(int(rt.state[CooldownCadence.READY_AT]), int(foe.held.get(rt.source_uid, 0))) <= int(row["due"]) + NEAR:
 			return true
@@ -164,10 +164,10 @@ static func preview(me: CombatantSpec, foe: CombatantSpec, rng: RandomNumberGene
 	return read(BattleSim.run(me, foe, rng, LINE_SEC).log, me)
 
 
-static func read(log: Array[BattleEvent], me: CombatantSpec) -> Dictionary:
+static func read(events: Array[BattleEvent], me: CombatantSpec) -> Dictionary:
 	var fires: Array[Dictionary] = []
 	var echoes: Array[Dictionary] = []
-	for e in log:
+	for e in events:
 		if e.time > StatMath.from_float(LINE_SEC):
 			break
 		if e.name == BattleEvent.ITEM_FIRED and e.side == 0:
