@@ -146,7 +146,9 @@ static func reconcile(meta: MetaState, run: RunState) -> bool:
 static func place(run: RunState, meta: MetaState) -> int:
 	if run == null or run.map == null or run.chapter == null or run.node_rules == null or not due(meta, run.chapter.id):
 		return -1
-	var start: Array[int] = [run.travel.current_id] if run.travel != null and run.map.has_node(run.travel.current_id) else run.map.entry_ids
+	var start: Array[int] = run.map.entry_ids.duplicate()
+	if run.travel != null and run.map.has_node(run.travel.current_id):
+		start.assign([run.travel.current_id])     # 出生点已经挑好了
 	var near := MapGenerator.reachable_from(run.map, start)
 	var table: Dictionary = run.node_rules.events_by_type.get("event", {})
 	var spots: Array[int] = []

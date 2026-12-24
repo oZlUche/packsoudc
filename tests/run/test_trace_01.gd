@@ -24,7 +24,8 @@ static func _finish(meta: MetaState, id: StringName) -> void:
 
 
 static func _begin(f: GameFlow, chapter: StringName, p_seed: int = 7) -> RunState:
-	var run := f.begin(f.chapter_of(chapter), null, p_seed)
+	var c := f.chapter_of(chapter)     # 和出征页一样：先挑好出生点再出发，地图事件在落位之后放
+	var run := f.begin(c, null, p_seed, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(p_seed, &"").entry_ids[0])
 	if run != null and run.phase == RunState.Phase.PICK_SPAWN:
 		f.pick_spawn(run.map.entry_ids[0])
 	var lv := LevelModule.of(run)
@@ -78,7 +79,7 @@ static func run_place(t: TestCase) -> void:
 
 
 ## 站到坏着的那处，弹出事件
-static func _stand(f: GameFlow, run: RunState) -> int:
+static func _stand(run: RunState) -> int:
 	var at := _broken_at(run)[0]
 	run.events.set_pending(run.map.get_node(at), run.events.def_by_id(StringName(String(run.map.get_node(at).content["event"]))), &"event")
 	return at
@@ -99,7 +100,7 @@ static func run_hand_in(t: TestCase) -> void:
 	f.meta.chapter_extractions["sunken_mine"] = 1
 	var mine := &"sunken_mine"
 	var run := _begin(f, mine)
-	var at := _stand(f, run)
+	var at := _stand(run)
 	var def := run.events.pending_event()
 	t.check((def.options[0] as EventOption).locked_reason(run.events._event_ctx(run.map.get_node(at))) != "", "什么都没带：交不了")
 	t.eq(String(run.events.option_params(0)["mend_deal"]), "要 木类材料 ×2、铜锭 ×2", "写着要什么")
@@ -130,7 +131,7 @@ static func run_hand_in(t: TestCase) -> void:
 	t.eq(MendedPlaces.left(again, mine), [2, 0] as Array[int], "局外档存读一样")
 	# 下一局
 	var next := _begin(f, mine, 8)
-	_stand(f, next)
+	_stand(next)
 	_give(next, &"copper_ingot", 1)
 	t.check((next.events.pending_event().options[0] as EventOption).locked_reason(next.events._event_ctx(next.events.pending_node())) != "", "铜锭够了，只带铜锭交不了")
 	var wood: Array[StringName] = []
