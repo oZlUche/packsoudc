@@ -1283,7 +1283,7 @@ func _spec_block() -> String:
 func _loan_box() -> ItemInstance:
 	if board != null:
 		for inst: ItemInstance in board.items():
-			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst):
+			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst) and not Regulars.is_loan(inst):
 				return inst
 	return null
 
@@ -1341,6 +1341,47 @@ func _sync_parcel() -> void:
 	else:
 		board.try_add(LoanCase.make(flow.items.get_def(SecondNotes.PARCEL), flow.meta.allocate_uid()), true)
 	_hold_refresh -= 1
+
+
+## NPC-01：这一趟不带的借件（双击拿下来的）；换张图、重新进出征页又摆上
+var _left_behind: Dictionary = {}
+var _left_for: StringName = &""
+
+
+## NPC-01：铁匠借的剑、店主托的钱袋，去的图合适就摆上棋盘；放不下就先不带，腾出位子再摆
+func _sync_regulars() -> void:
+	var c := chapter()
+	if board == null or c == null:
+		return
+	if _left_for != c.id:
+		_left_for = c.id
+		_left_behind.clear()
+	var want: Array[StringName] = []
+	if c.allow_carry_in and flow.regulars_on() and not flow.tutorial_chapters().has(c):
+		want = Regulars.loans(flow.meta, c.id)
+	_hold_refresh += 1
+	for raw in board.items().duplicate():
+		var inst := raw as ItemInstance
+		if Regulars.is_loan(inst):
+			if want.has(inst.def.id):
+				want.erase(inst.def.id)
+			else:
+				board.remove(inst.uid)
+	for id in want:
+		if not _left_behind.has(id):
+			board.try_add(LoanCase.make(flow.items.get_def(id), flow.meta.allocate_uid()), true)
+	_hold_refresh -= 1
+
+
+## 这一趟先不带
+func leave_loan(uid: int) -> bool:
+	var inst := board.get_item(uid) if board != null else null
+	if not Regulars.is_loan(inst):
+		return false
+	_left_behind[inst.def.id] = true
+	board.remove(uid)
+	_refresh()
+	return true
 
 
 ## 要封存的那一份（没有 = null）
@@ -2117,6 +2158,8 @@ func _rebuild_scales() -> void:
 		var last := flow.meta.flag(FLAG_LAST_SCALE) - 1
 		var same_map := flow.meta.flag(FLAG_LAST_MAP) == ch.order + 1
 		scale_id = options[last]["id"] if same_map and last >= 0 and last < options.size() else options[0]["id"]
+	if _diff_block != null:
+		_diff_block.visible = SideAreas.advances(ch)     # AREA-01：小型区域没有难度可选
 	_rebuild_map_list()
 	_sync_preview()
 
@@ -2187,7 +2230,9 @@ func _rebuild_map_list() -> void:
 			_map_list.add_child(_rub_row())
 		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
 			_map_list.add_child(_atlas_row())
-		if Sluice.has(flow.meta):
+		if Night.open(flow.meta, c):     # NIGHT-01
+			_map_list.add_child(_night_row())
+		if Sluice.has(flow.meta) and SideAreas.advances(c):
 			_map_list.add_child(_sluice_row())
 		var opts := scale_options_of(c)
 		if opts.is_empty():
@@ -2196,8 +2241,10 @@ func _rebuild_map_list() -> void:
 		line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		for k in opts.size():
 			var o: Dictionary = opts[k].duplicate()
-			o["step_limit"] = Weather.stretch(int(o.get("step_limit", 0)), sky)     # WEATHER-02：钟走慢了，出发前就算上
 			var sid: StringName = o["id"]
+			o["step_limit"] = Night.clock(Weather.stretch(int(o.get("step_limit", 0)), sky), night and Night.fits(sid))     # WEATHER-02：钟走慢了；NIGHT-01：夜里少一点。出发前就算上
+			if int(o["step_limit"]) > 0:
+				o["step_limit"] = int(o["step_limit"]) + mended_clock(c)     # TRACE-01
 			var seal := ScaleSeal.new(String(o["display_name"]), k + 1, int(o.get("step_limit", 0)))
 			seal.name = "ScaleSeal_" + String(sid)
 			seal.set_pressed_no_signal(sid == scale_id)
@@ -2227,6 +2274,7 @@ func choose_scale(id: StringName) -> void:
 	for k in _scale_btns:
 		(_scale_btns[k] as Button).set_pressed_no_signal(k == scale_id)
 		(_scale_btns[k] as Button).queue_redraw()
+	_sync_night_row()
 	_sync_rubbing()
 	_sync_preview()
 	_refresh()
@@ -2286,6 +2334,52 @@ func _atlas_row() -> Control:
 		key.focus_entered.connect(note)
 		key.mouse_exited.connect(hide_bias_tip)
 		key.focus_exited.connect(hide_bias_tip)
+		row.add_child(key)
+	return row
+#endregion
+
+
+#region NIGHT-01 夜里走
+## 挑了夜里走；换到没打赢过首领的图、小型规模就不算（[method night_now]）
+var night := false
+
+
+func night_now() -> bool:
+	return night and Night.open(flow.meta, chapter()) and Night.fits(scale_id)
+
+
+func choose_night(on: bool) -> void:
+	night = on and Night.fits(scale_id)
+	_rebuild_map_list()
+	_refresh()
+
+
+## 换了规模：小型没有夜里
+func _sync_night_row() -> void:
+	if _map_list == null:
+		return
+	for row in _map_list.get_children():
+		if row.name == &"NightRow":
+			(row.get_node("Night_1") as Button).set_pressed_no_signal(not night_now())
+			(row.get_node("Night_2") as Button).set_pressed_no_signal(night_now())
+			(row.get_node("Night_2") as Button).disabled = not Night.fits(scale_id)
+
+
+func _night_row() -> Control:
+	var row := _hbox(8)
+	row.name = "NightRow"
+	for i in 2:
+		var on := i == 1
+		var key := StoneChip.make(UiText.t("night.title" if on else "night.day"), func(): choose_night(on))
+		key.name = "Night_%d" % (i + 1)
+		key.set_pressed_no_signal(on == night_now())
+		key.disabled = on and not Night.fits(scale_id)
+		if on:
+			var note := func() -> void: _show_side_tip(row, UiText.t("night.small") if key.disabled else Night.tip())
+			key.mouse_entered.connect(note)
+			key.focus_entered.connect(note)
+			key.mouse_exited.connect(hide_bias_tip)
+			key.focus_exited.connect(hide_bias_tip)
 		row.add_child(key)
 	return row
 #endregion
@@ -2992,6 +3086,8 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 			return return_loan(uid)
 		if RackRental.is_rack(inst):     # RACK-01：双击 = 不租了
 			return rent_rack(inst.def.id)
+		if Regulars.is_loan(inst):     # NPC-01
+			return leave_loan(uid)
 		if LoanCase.is_loan(inst):     # FACTION-01：不带了就在「阵营专精」里换
 			why = UiText.t("act.on_loan")
 		elif _preset_uids.has(uid):
@@ -3043,6 +3139,9 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		quick.label = UiText.t("act.to_rack" if BagRack.holds(inst.def) else "act.to_warehouse")
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
+		if Regulars.is_loan(inst):     # NPC-01
+			quick.label = UiText.t("regular.leave")
+			return out
 		if LoanCase.is_loan(inst):
 			ItemActions.disable(quick, UiText.t("act.on_loan"))
 			return out
@@ -3063,6 +3162,9 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			elif BagFoldBox.pages(inst, tune_levels()).is_empty():
 				ItemActions.disable(fold, UiText.t("fold.why_" + (BagFold.bag_why(inst) if BagFold.bag_why(inst) != "" else BagFold.X_BAG)))
 			out.append(fold)
+		var late := Stagger.action(board, inst, TechService.level(flow.meta, Stagger.TECH))     # STAGGER-01
+		if late != null:
+			out.append(late)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
@@ -3179,8 +3281,13 @@ func carry_value() -> int:
 	return v
 
 
+## TRACE-01：报时钟修好以后，这张图的倒计时多几点
+func mended_clock(c: ChapterDef) -> int:
+	return MendedPlaces.CLOCK_EXTRA if c != null and c.id == &"clockwork_hourglass" and flow.mended_here(c) else 0
+
+
 ## 094：预算那一行。180：「带入预算 420 / 600」/「带入预算 750 / 600　超出 150 → 倒计时 −3（36 → 33）」（不写「已带」）
-static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringName = &"") -> String:
+static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringName = &"", extra: int = 0, dark: bool = false) -> String:
 	var budget := CountdownModule.budget_for(c, sid)
 	if budget <= 0:
 		return ""
@@ -3188,9 +3295,11 @@ static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringNa
 	if over <= 0:
 		return "[color=#5cb85c]%s[/color]" % (UiText.t("setup.budget") % [value, budget])
 	var penalty := CountdownModule.penalty_for(c, sid, value)
-	var base := Weather.stretch(CountdownModule.base_limit_for(c, sid), sky)
+	var base := Night.clock(Weather.stretch(CountdownModule.base_limit_for(c, sid), sky), dark)
+	if base > 0:
+		base += extra     # TRACE-01：报时钟修好了
 	if base > 0 and penalty > 0:
-		return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over_countdown") % [value, budget, over, penalty, base, CountdownModule.limit_for(c, sid, value, sky)])
+		return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over_countdown") % [value, budget, over, penalty, base, CountdownModule.limit_for(c, sid, value, sky, extra, dark)])
 	return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over") % [value, budget, over])
 
 
@@ -3414,6 +3523,7 @@ func _go_now() -> bool:
 	var last_trip := flow.meta.last_trip
 	flow.sluice = sluice_gate()
 	flow.use_rubbing = rub_now()
+	flow.night = night_now()     # NIGHT-01
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
@@ -3441,6 +3551,7 @@ func _go_now() -> bool:
 	flow.map_reveal = {}
 	flow.second_map = false
 	flow.use_rubbing = false
+	flow.night = false
 	if run == null:
 		_starting = false
 		flow.meta.last_trip = last_trip
@@ -3462,6 +3573,8 @@ func _go_now() -> bool:
 	if stash != null:
 		stash.clear()
 	_pending.clear()
+	if c.side_area != null:
+		flow.show_intro()     # AREA-01
 	return true
 
 
@@ -4097,6 +4210,7 @@ func _refresh() -> void:
 	_sync_loan()
 	_sync_exhibit()
 	_sync_parcel()
+	_sync_regulars()
 	var c := chapter()
 	var ch := character()
 	if _loans_box != null and is_instance_valid(_loans_box):
@@ -4111,14 +4225,16 @@ func _refresh() -> void:
 		_readout.clear()
 		var lines: Array[String] = []
 		if c != null and CountdownModule.budget_for(c, scale_id) > 0:
-			lines.append(carry_text(c, scale_id, carry_value(), Weather.of(flow.meta, c)))
+			lines.append(carry_text(c, scale_id, carry_value(), Weather.of(flow.meta, c), mended_clock(c), night_now()))
 		_readout.append_text("\n".join(lines))
 		_readout.visible = not lines.is_empty()
 	_sync_box_note()
 	if _stamina != null and board != null and ch != null:
 		if _stamina.tip == null:
 			_stamina.tip = HoverTip.host_for(_stamina)
-		_stamina.refresh(stamina_spec(), null)
+		var spec := stamina_spec()
+		_stamina.refresh(spec, null)
+		_board_view.first_marks = Stagger.marks(spec)     # STAGGER-01
 	_sync_stash_tab()
 	if _summary != null:
 		_summary.text = summary_text()

@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, TROPHY }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, TROPHY }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -119,6 +119,9 @@ var second_map := false
 var sluice: Dictionary = {}
 ## RUBBING-01：这一趟用掉这张图的拓本（同上，读一次就清掉）
 var use_rubbing := false
+## NIGHT-01：这一趟夜里走（出征页写，开局那一刻读一次就清掉）；试用、测试用 [member next_night] 点名，不看能不能选
+var night := false
+var next_night := false
 ## 091：成就的定义（按 order 排）。什么时候算见 [method check_achievements]
 var achievement_defs: Array[AchievementDef] = []
 ## 110：局外科技的定义（按 order 排）。等级与上交记录在 [MetaState]，逻辑在 [TechService]
@@ -222,7 +225,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.LINK, Screen.TROPHY]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.LINK, Screen.MOVING, Screen.TROPHY]
 
 
 #region 底屏之间
@@ -908,6 +911,8 @@ func continue_run() -> bool:
 	if state != null:
 		_restore_mod06(state)
 		_adopt(state)
+		if MendedPlaces.reconcile(meta, state):
+			save_meta()     # TRACE-01：交过的材料以局内档为准
 		_commit_leg()     # LINK-01：换完图、局外还没写上就断了 —— 补上
 		var fin := P06ParcelTrip.finish_on_load(state, meta)
 		if fin == P06ParcelTrip.LOAD_FINISHED:
@@ -1288,6 +1293,8 @@ func available_difficulties() -> Array[DifficultyDef]:
 
 ## 老手的「全部解锁」仍可临时直达，不写入永久入口。
 func main_map_open(chapter: ChapterDef) -> bool:
+	if SideAreas.is_side(chapter):     # AREA-01：小型区域各有各的入口条件
+		return SideAreas.open(meta, chapter, unlocked(StringName("side:" + String(chapter.id))))
 	return chapter.main_role != &"stage" or unlocked(StringName("main:" + String(chapter.id)))
 
 
@@ -1776,9 +1783,9 @@ const GalleryLog := preload("res://core/meta/gallery_log.gd")
 var statue_options: Dictionary = {}
 
 
-## 打赢过任意一张图的核心才有这一页
+## 打赢过任意一张图的核心、或者六处都修好了（TRACE-01：木牌挂在这儿）才有这一页
 func gallery_listed() -> bool:
-	return profile != SliceProfile.SLICE and meta != null and meta.boss_kills > 0
+	return profile != SliceProfile.SLICE and meta != null and (meta.boss_kills > 0 or MendedPlaces.all_done(meta))
 
 
 ## 试阵台（BENCH-01）：协会到 50 声望才有这一页
@@ -1796,7 +1803,7 @@ func bench_dir(side: int) -> String:
 
 ## 结算页给不给「做成雕像」
 func statue_open() -> bool:
-	return gallery_listed() and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
+	return gallery_listed() and meta.boss_kills > 0 and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
 			and not (statue_options.get("items", []) + statue_options.get("enemies", [])).is_empty()
 
 
@@ -2046,6 +2053,49 @@ func refill_all_arrows() -> Dictionary:
 	if int(out["count"]) > 0:
 		save_meta()
 	return out
+#endregion
+
+
+#region NPC-01 三位老相识（[Regulars]）
+## 这位现在有没有自己的事可说：教程走完了才有；教程图的店里没有
+func regulars_on() -> bool:
+	return commissions_visible() and (run == null or not tutorial_chapters().has(run.chapter))
+
+
+## 听他说这一段
+func hear_regular(npc: StringName) -> bool:
+	var ok := regulars_on() and Regulars.hear(meta, npc, run if in_run() else null)
+	if ok:
+		save_meta()
+	return ok
+
+
+## 点【完成】；局外先落盘，局里给的东西再跟着这一局存
+func finish_regular(npc: StringName, pick: Variant = null) -> Dictionary:
+	if not regulars_on():
+		return {"ok": false}
+	var out := Regulars.finish(meta, npc, pick, run if in_run() else null)
+	if bool(out["ok"]):
+		save_meta()
+		if in_run():
+			save()
+	return out
+
+
+## 见面该说的那句，说一次
+func recall_regular(npc: StringName) -> String:
+	var said := Regulars.recall(meta, npc, items) if regulars_on() else ""
+	if said != "":
+		save_meta()
+	return said
+
+
+## 散货摊多摆的那一件要哪一类；下次换货起
+func choose_extra_kind(kind: StringName) -> bool:
+	if not Regulars.has_perk(meta, NpcDef.SHOPKEEPER) or (kind != &"" and not Market.order_kinds(market()).has(kind)):
+		return false
+	Regulars.set_extra_kind(meta, kind)
+	return save_meta()
 #endregion
 
 
@@ -3149,6 +3199,7 @@ func reply_letter(pick: int) -> Dictionary:
 	var got := WatchLetters.reply(meta, items, pick) if run == null or run.is_over() else {}
 	if not got.is_empty():
 		save_meta()
+		check_achievements()     # ACH-02【看完了信】
 	return got
 
 
@@ -3193,6 +3244,7 @@ func encyclopedia() -> Encyclopedia:
 	_encyclopedia.lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.codex_lit(id)
 	_encyclopedia.learned = knows_recipe     # DISH-01
 	_encyclopedia.reaction_lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.reaction_seen(id)     # 175
+	_encyclopedia.extra_lines = func(id: String) -> Array[String]: return Sides.lines(meta) if id == Encyclopedia.FACTION_PAGE else [] as Array[String]     # DISPUTE-01
 	return _encyclopedia
 
 
@@ -3231,6 +3283,23 @@ func save_settings() -> bool:
 ##   （仓库里的东西拖上去那一刻已经离开仓库）。
 ## 两条路都在开局那一刻存 meta：带进去的从仓库拿走（按 uid 带入时保留来源和实物状态），撤离了回来，死了就是真没了。
 ## 生成不出图返回 null，停在开局屏
+## AREA-01：集市的对手从已经开放的主图里抽，稀罕货是那几张图的特产
+func lantern_input() -> Dictionary:
+	var pools: Array[String] = []
+	var rare: Array[String] = []
+	for c in available_chapters():
+		if c.main_role != &"":
+			pools.append(String(c.enemy_pool))
+			for id in c.local_items:
+				rare.append(String(id))
+	return {"pools": pools, "rare": rare}
+
+
+## 主图那样的一趟：不是教程，也不是小型区域。看路、标路的那些好处只在这时带上
+func _long_trip(chapter: ChapterDef) -> bool:
+	return not tutorial_chapters().has(chapter) and SideAreas.advances(chapter)
+
+
 ## FACTION-01：出征页挑的阵营专精 `{"faction", "pick", "reserve": 封存的那件在棋盘上的 uid}`，[method begin] 取走就清
 var specialty: Dictionary = {}
 ## 专精做不成、这一局没出发的原因
@@ -3239,6 +3308,11 @@ var specialty_why := ""
 var joint: StringName = &""
 ## RULE-RUN-01：这一趟立的规矩（出征页写；开局那一刻读一次就清掉）
 var vow: StringName = &""
+
+
+## TRACE-01：这张图那处修好了没有（出征页的预览、倒计时和正式开局问同一句）
+func mended_here(chapter: ChapterDef) -> bool:
+	return chapter != null and not tutorial_chapters().has(chapter) and MendedPlaces.done(meta, chapter.id)
 
 
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
@@ -3264,6 +3338,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
+	if not SideAreas.advances(chapter):
+		difficulty = null     # AREA-01：小型区域没有难度可选
 	var spec_def := Commissions.faction(StringName(String(spec.get("faction", "")))) if specialty_open(chapter) else null
 	if spec_def != null and not Specialties.usable(meta.commissions, spec_def):
 		spec_def = null
@@ -3306,6 +3382,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
 		RunState.GUEST_INPUT: Commissions.here(meta.commissions) if meta != null else [],     # EVENT-MORE-02：在营地的几方
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
+	if meta != null and not meta.sides.is_empty():
+		inputs[Sides.INPUT] = meta.sides.duplicate()     # DISPUTE-01：遇到过的、帮过谁
+	if chapter.lantern_rule != null:
+		inputs[LanternModule.ID] = lantern_input()     # AREA-01
 	if meta != null and meta.stack_level > 0:
 		inputs[RunState.BOARD_INPUT]["stack"] = meta.stack_level     # STACK-01
 	if second_map and AtlasPerks.can_choose(meta, chapter):
@@ -3315,6 +3395,12 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	next_weather = &""
 	if sky != &"":
 		inputs[Weather.INPUT] = String(sky)     # WEATHER-01
+	if mended_here(chapter):
+		inputs[MendedPlaces.INPUT] = true     # TRACE-01
+	if next_night or (night and Night.open(meta, chapter) and Night.fits(scale)):
+		inputs[Night.INPUT] = true     # NIGHT-01
+	night = false
+	next_night = false
 	var rub := MapRubbing.of(meta, chapter) if use_rubbing else {}
 	use_rubbing = false
 	if not rub.is_empty():
@@ -3322,18 +3408,20 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 			return null     # 出征页本来就选不了，这里兜底
 		inputs[MapRubbing.INPUT] = rub
 		inputs.erase(AtlasPerks.MAP_SEED)
-	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
+	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and _long_trip(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
-	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and _long_trip(chapter):
 		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
-	if TechService.level(meta, WaymarkModule.TECH) > 0 and not tutorial_chapters().has(chapter):
+	if TechService.level(meta, WaymarkModule.TECH) > 0 and _long_trip(chapter):
 		inputs[WaymarkModule.ID] = {"level": TechService.level(meta, WaymarkModule.TECH)}     # TECH-LAB-01
+	if TechService.level(meta, Stagger.TECH) > 0 and not tutorial_chapters().has(chapter):
+		inputs[StaggerModule.ID] = {"level": TechService.level(meta, Stagger.TECH)}     # STAGGER-01
 	var guild := GuildPerks.input_of(meta)
-	if not guild.is_empty() and not tutorial_chapters().has(chapter):
+	if not guild.is_empty() and _long_trip(chapter):
 		inputs[GuildModule.ID] = guild     # GUILD-02
-	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and not tutorial_chapters().has(chapter):
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and _long_trip(chapter):
 		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
-	if BellModule.has(meta) and not tutorial_chapters().has(chapter):
+	if BellModule.has(meta) and _long_trip(chapter):
 		inputs[BellModule.ID] = {"on": true}     # BELL-01
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
@@ -3400,6 +3488,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.library_learned = meta != null and meta.library_learned
 		state.ways_out = state.library_enabled     # EXTRACT-01
 		state.events.smoke_shop = state.ways_out
+		state.odd_shops = state.library_enabled     # SHOP-KIND-01
 		state.starting_faith = faith     # SCENE-01
 		state.loft_learned = meta != null and meta.loft_learned
 		state.ice_road_learned = meta != null and meta.ice_road_learned
@@ -3457,6 +3546,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if not tutorial_chapters().has(chapter):
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
 		EventChain.place(state)     # CHAIN-01
+		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
+		FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
@@ -3526,7 +3617,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 
 ## FACTION-01：这一章能不能带阵营专精 —— 正式探索（教程、不许带入的切片都不行），营地里有哪一方到了试用的声望
 func specialty_open(chapter: ChapterDef) -> bool:
-	if meta == null or chapter == null or not chapter.allow_carry_in or tutorial_chapters().has(chapter) or not commissions_visible():
+	if meta == null or chapter == null or not chapter.allow_carry_in or not _long_trip(chapter) or not commissions_visible():
 		return false
 	return Specialties.factions().any(func(f: FactionDef) -> bool: return Specialties.status(meta.commissions, f) != Specialties.LOCKED)
 
@@ -4322,6 +4413,17 @@ func merchant_detour() -> String:
 	return ""
 
 
+## GLOVE-01：穿着软底鞋，从普通战斗点旁边走过去。返回走没走成
+func walk_past() -> bool:
+	if not BootsRun.pass_by(run):
+		return false
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return true
+
+
 ## ROLE-MERCHANT-01：首领面前「谈判过关」：付钱、记首胜开下一张主图、直接撤离结算。返回空串 = 过了
 func merchant_pass() -> String:
 	if run == null:
@@ -4817,6 +4919,10 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			return
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
+		SideAreas.after_run(meta, run.chapter if run != null else null, result.steps)     # AREA-01
+		if formal_run():
+			Regulars.on_run(meta, run, result)     # NPC-01
+		FellMark.after_run(meta, run, result)     # FELL-01：同一次落盘
 		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
 		last_mark = RuleMarks.settle(meta, run, result)     # RULE-RUN-01
 		last_trophy = Trophies.settle(meta, run, result)     # TROPHY-01
@@ -4841,7 +4947,7 @@ func _settle_run() -> void:
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():
-			MapRubbing.settle(meta, run, result.is_extracted())     # RUBBING-01
+			MapRubbing.settle(meta, run, result.is_extracted() and SideAreas.advances(run.chapter))     # RUBBING-01
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
 			if meta.visiting != &"" and run != null and run.faith_enabled and (meta.visiting != P07HuntRun.HUNT or run.selected_faith == P07HuntRun.HUNT):
@@ -4991,9 +5097,57 @@ func step_to(id: int, passing := false) -> bool:
 ## 在撤离点上撤离。付不起、不在撤离点返回 false
 func extract() -> bool:
 	if run == null or not run.try_extract():
+		if MovingModule.of(run) != null and MovingModule.of(run).tally:     # AREA-02：转去结账
+			_flush()
+			return true
 		return false
 	_flush()
 	return true
+
+
+#region 帮人搬家（AREA-02，规则在 [MovingModule]）
+## 收起搬家屏回地图；行动钟走完了就转去结账
+func moving_close() -> bool:
+	if run == null or screen != Screen.MOVING or MovingModule.of(run) == null or MovingModule.of(run).tally:
+		return false
+	MovingModule.of(run).close()
+	_flush()
+	return true
+
+
+## 站在门口说走就走：先结账
+func moving_depart() -> bool:
+	var moving := MovingModule.of(run)
+	if screen != Screen.MOVING or moving == null or not moving.at_door() or not moving.start_tally():
+		return false
+	_flush()
+	return true
+
+
+## 挑第 [param i] 件报酬。做完存档
+func moving_pick(i: int) -> ItemInstance:
+	var got := MovingModule.of(run).pick(i) if screen == Screen.MOVING and MovingModule.of(run) != null else null
+	if got != null:
+		save()
+	return got
+
+
+## 没上车的家当里挑 [param key] 换成材料；空 = 都不要
+func moving_gift(key: String) -> Array[ItemInstance]:
+	var got: Array[ItemInstance] = []
+	if screen == Screen.MOVING and MovingModule.of(run) != null:
+		got = MovingModule.of(run).take_gift(key)
+		save()
+	return got
+
+
+## 账结完了，回营地
+func moving_go() -> bool:
+	if run == null or MovingModule.of(run) == null or not MovingModule.of(run).settled() or not run.leave_early(SideAreaDef.HOME):
+		return false
+	_flush()
+	return true
+#endregion
 
 
 ## 叠层看完了（战斗回放、事件、休息）：看下一个，没有就回地图
@@ -5125,6 +5279,8 @@ func _reopen_entry() -> Dictionary:
 	if SignalSmoke.burning(run):
 		return {}     # EXTRACT-01：等人来接的时候不能搜、不能做这个点上的事
 	var here := run.current_node()
+	if MovingModule.of(run) != null and (MovingModule.of(run).ground() != null or MovingModule.of(run).at_door()):
+		return {"screen": Screen.MOVING, "node": here}     # AREA-02：脚下这间屋，或者门口的板车
 	var exit_here := here != null and NodeEvents.effective_type(here) == &"extract"
 	var exit_closed := exit_here and run.hooks.extract_closed(here)     # 反馈 11-21：关了的撤离点不再弹（地图屏说已关闭）
 	if here != null and bool(here.content.get("revisit_event", false)) and not exit_closed:
@@ -5212,6 +5368,14 @@ func garden_do(act: StringName, args: Array[int] = []) -> bool:
 		return false
 	save()
 	_flush()
+	return true
+
+
+## TRACE-01 山径：放下绳梯，当场存档
+func drop_ladder() -> bool:
+	if screen != Screen.MAP or not MendedPlaces.drop_ladder(run):
+		return false
+	save()
 	return true
 
 
@@ -5528,6 +5692,8 @@ func _commit_leg() -> void:
 	meta.boss_kills += 1
 	meta.chapter_extractions[String(first["chapter"])] = meta.chapter_extractions_of(StringName(String(first["chapter"]))) + 1
 	Feats.absorb_leg(meta, String(first["chapter"]), first["cores"])
+	if formal_run():
+		Regulars.on_leg(meta, run, first)     # NPC-01
 	_learn_places(first["learned"])
 	_learn_core(first["core_encounter"], String(first["clue"]))
 	if chapter != null:
@@ -5730,9 +5896,12 @@ func choose_event(i: int, owe: bool = false) -> bool:
 		return false
 	if not camp_rest.is_empty() and node != null and not run.is_over():
 		_back_to_camp(node, def)     # 196：营地里歇完不跳屏 —— 营地重开，篝火熄、冒一行体力
+	MendedPlaces.settle(run)     # TRACE-01：刚修好的桥、路牌当场就有
 	save_meta()     # 091：选项可能立了局外旗标（set_flag）
 	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
 		save()     # TECH-TREE-02：看过两份就存，读档不退次数
+	if def != null and Sides.ABOUT.has(def.id):
+		save()     # DISPUTE-01：选完就存，读档不能重来
 	_flush()
 	if ask and run != null and screen == Screen.MAP:
 		tutorial_ask.emit()     # 240：书页合上回到地图，紧接着问要不要教程
@@ -5870,6 +6039,7 @@ func outcome_title(state: RunState, node: MapNode, outcome: StringName) -> Strin
 	var ctx := TextTemplate.context_for(state, node)
 	if _chosen_option != null:
 		ctx = TextTemplate.option_context(ctx, _chosen_option, node)
+	ctx["mend_deal"] = UiText.t("mend.title")     # TRACE-01：交过了，结果页标题不再写「交出……」
 	return TextTemplate.plain(text, ctx)
 
 
@@ -6040,6 +6210,8 @@ func _adopt(state: RunState) -> void:
 	ev.spot_shown.connect(func(node: MapNode, what: StringName):
 		_push({"screen": Screen.SPOT, "node": node, "what": what}))     # SEARCH-01
 	ev.event_pending.connect(func(node: MapNode, def: EventDef):
+		if Sides.meet(ev.meta, def.id):
+			save_meta()     # DISPUTE-01：一摆到面前就算遇到过
 		var entry := {"screen": Screen.EVENT, "node": node, "def": def}
 		# 084：战利品已经排在队尾时来的事件（「搜索点被余波摧毁」）说的是刚发生的事：先说，再看战利品（东西还在）。
 		# 096（作者反馈）：搜索遭遇**打赢**之后接着搜的那一屏（「再搜 / 走」，pending 带 search_stage）是下一步的选择，
@@ -6098,6 +6270,9 @@ func _clear_core(chapter: ChapterDef) -> void:
 	var next := chapter.main_successor
 	if next != &"" and meta.grant_unlock(StringName("main:" + String(next))):
 		meta.pending_maps.append(next)
+	for c in chapters:     # AREA-01：旁边的小型区域跟着开
+		if SideAreas.is_side(c) and c.side_area.requires_core == chapter.id and not meta.pending_maps.has(c.id):
+			meta.pending_maps.append(c.id)
 
 
 func _checkpoint_core_clear() -> void:
@@ -6187,6 +6362,10 @@ func _flush() -> void:
 	if run != null and _boss_extracts() and run.extract_after_boss():
 		# 087（作者定）：BOSS 倒下、战利品收完 → 直接撤离结算
 		_show_result()
+		return
+	if MovingModule.of(run) != null and MovingModule.of(run).open():
+		save()
+		_go(Screen.MOVING, {"node": run.current_node()})     # AREA-02
 		return
 	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
 	IceRoad.notice(run)     # HIDDEN-03

@@ -1,10 +1,12 @@
 ## 负重统计模拟（只读游戏代码，不改规则）：用真实的 GameFlow / RunState 跑自由模式多局，
 ## 一个「不看负重、只看价值」的机器人逐点搜刮，记下每局撤离前的负重 / 上限。
 ##
-##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量]
+##   godot --headless --path . --script res://tools/sim/encumbrance_sim.gd -- <每组局数> <输出 jsonl> [规模] [拿法] [难度] [血量] [夜里] [起始局] [真打]
 ##
 ## 269 校准：[难度] 写难度 id（用 , 分开，如 normal,ascension_1,ascension_3；空 = 不挑难度），[血量] 写 0 = 正常血量（会打输），
 ## 默认 10000（必赢）。每局记下结算的 outcome / score / score_parts
+##
+## NIGHT-01：[夜里] 写 1 = 夜里出发（看不见的点当成「不知道是什么」，也会去）；[起始局] = 从第几局的种子开始，好分几个进程跑；[真打] 写 1 = 战斗照实打（会输），不按赢了收尾
 ##
 ## 机器人：
 ## - 路线：从出生点起，每次去最近的没去过的「有东西」的点（搜索 / 战斗 / 精英 / 宝箱 / 事件 / 随机），
@@ -33,6 +35,8 @@ var cur_step := 0
 ## 320 F：这一局侵蚀满了损毁的道具件数
 var destroyed := 0
 var difficulty: DifficultyDef = null
+var night := false
+var real_fights := false
 
 
 func _init() -> void:
@@ -47,6 +51,9 @@ func _main() -> void:
 	var policies: Array = (String(args[3]) if args.size() > 3 else "greedy,picky").split(",")
 	var diff_ids: Array = (String(args[4]) if args.size() > 4 and String(args[4]) != "" else "").split(",", false)
 	hp = float(args[5]) if args.size() > 5 else 10000.0
+	night = args.size() > 6 and int(args[6]) == 1
+	real_fights = args.size() > 8 and int(args[8]) == 1
+	var first := int(args[7]) if args.size() > 7 else 0
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters",
 		"hunter_defs", "difficulties", "meta_rules"])
 	out_file = FileAccess.open(out_path, FileAccess.WRITE)
@@ -70,7 +77,7 @@ func _main() -> void:
 					var ch: CharacterDef = c.characters[ci]
 					if not [&"andreus", &"marcus", &"brutus"].has(ch.id):
 						continue
-					for i in per_group:
+					for i in range(first, first + per_group):
 						var seed_ := 1000 + i * 7919 + si * 101 + ci * 13     # 两种拿法用同一组种子，好对照
 						rng.seed = seed_ * 31 + 7
 						var rec := _one_run(StringName(scales[si]), ch, loadout, seed_)
@@ -85,8 +92,12 @@ func _main() -> void:
 
 func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: int) -> Dictionary:
 	var f := FS.flow(c, "encsim", hp)
+	f.settings.battle_trace = false     # 每场写三份日志会越跑越慢
 	if difficulty != null and difficulty.requires_unlock != &"":
 		f.meta.grant_unlock(difficulty.requires_unlock)
+	if night:
+		f.meta.core_clears.append(c.chapter.id)
+		f.night = true
 	var run := f.begin(c.chapter, loadout, p_seed, [] as Array[int], ch, [], difficulty, scale)
 	if run == null:
 		return {"error": "no run", "scale": String(scale), "char": String(ch.id), "seed": p_seed}
@@ -156,6 +167,9 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 		if not visited.has(best):
 			nodes_by_type[t] = int(nodes_by_type.get(t, 0)) + 1
 		_settle(f)
+	for _i in 4:
+		if run.is_over() and f.result == null:
+			f.resume()     # 真打输在回放里：翻过去才结算
 	if run.phase == RunState.Phase.EXTRACTED:
 		extracted = true
 	if snap.is_empty():
@@ -239,7 +253,7 @@ func _nearest_target(run: RunState, visited: Dictionary) -> int:
 		if visited.has(id) or id == run.travel.current_id:
 			continue
 		var node := run.map.get_node(id)
-		if node == null or not INTERESTING.has(NodeEvents.effective_type(node)):
+		if node == null or not (INTERESTING.has(NodeEvents.effective_type(node)) or Weather.hidden(run, id)):
 			continue
 		if run.travel.erosion != null and run.travel.erosion.is_eroded(node):
 			continue     # 320 F：被侵蚀的点不去搜
@@ -288,7 +302,7 @@ func _settle_one(f: GameFlow) -> void:
 	match f.screen:
 		GameFlow.Screen.PREBATTLE:
 			# 必赢：只看搜刮。秒杀 = 按赢了收尾（掉落、进账照旧）
-			if run.events.smite_pending_battle():
+			if not real_fights and run.events.smite_pending_battle():
 				f._flush()
 			else:
 				f.start_battle()
@@ -315,6 +329,8 @@ func _settle_one(f: GameFlow) -> void:
 			f.close_safe()
 		GameFlow.Screen.ALTAR:
 			f.close_altar()
+		GameFlow.Screen.RANSOM:
+			f.refuse_ransom()     # 真打输了：不求饶，照输算
 		GameFlow.Screen.EVENT:
 			var def := run.events.pending_event()
 			if def == null:

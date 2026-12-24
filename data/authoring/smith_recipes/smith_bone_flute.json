@@ -1,0 +1,10 @@
+{
+  "id": "smith_bone_flute",
+  "output": "bone_flute",
+  "inputs": {
+    "antler": 1,
+    "beeswax": 1
+  },
+  "funds": 30,
+  "group": "trinket"
+}

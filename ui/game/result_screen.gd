@@ -47,6 +47,8 @@ const TITLE_PLATE_AT := Vector2(608, 92)
 const TITLE_PLATE_SIZE := Vector2(384, 72)
 const TITLE_PLATE_ORIGIN := Vector2(-7, -7)
 const TITLE_SIZE := 43
+## NIGHT-01：日出的底边压在标题牌上沿
+const DAWN_AT := Vector2(640, 6)
 ## 228（作者 17:33 选第三案）：第二页是回到基地的木头库间 —— 整屏一幅画（tone dark），标题刻在挂着的浅木牌上（墨字），「继续」换琥珀木牌
 const STOREROOM_ART := "result/bg_storeroom"
 const STORE_CONTINUE_ART := "result/btn_wood_continue"
@@ -237,6 +239,8 @@ func _build_summary() -> void:
 	add_child(page)
 	UiTheme.set_tone(page, UiTheme.TONE_LIGHT)     # 石板是浅底：标题墨字
 	# 作者 16:32「去掉所有界面里的裸露文字」：标题刻进标题牌（半透明，直接画在石板上），副标题（章节 · 结局）删掉
+	if r.dawn:
+		page.add_child(_place(DawnSun.new(), DAWN_AT, DawnSun.SIZE))     # NIGHT-01：夜里打赢了首领，标题牌后面升起太阳
 	var plate := UiTheme.picture(UiTheme.art_cached(TITLE_PLATE_ART), TextureRect.STRETCH_SCALE)     # 补充二：图是 2 倍分辨率，按牌的 1x 大小缩着画
 	plate.name = "TitlePlate"
 	page.add_child(_place(plate, TITLE_PLATE_AT + TITLE_PLATE_ORIGIN, TITLE_PLATE_SIZE - TITLE_PLATE_ORIGIN * 2.0))

@@ -81,6 +81,9 @@ event_max_per_map = {
 "event_guild_drying": 1,
 "event_guild_fire": 1,
 "event_herbalist": 1,
+"event_hulk_bunk": 1,
+"event_hulk_log": 1,
+"event_hulk_tables": 1,
 "event_mine_bell": 1,
 "event_mine_collapse": 1,
 "event_mine_gallery": 1,
@@ -95,6 +98,10 @@ event_max_per_map = {
 "event_ruin_armor": 1,
 "event_ruin_toll": 1,
 "event_ruin_well": 1,
+"event_side_grove": 1,
+"event_side_medicine": 1,
+"event_side_pump": 1,
+"event_side_stone": 1,
 "event_stuck_cart": 1,
 "event_supply_bundle": 1,
 "event_ward_recess": 1,
@@ -106,7 +113,11 @@ event_factions = {
 "event_envoy_seal": "envoy",
 "event_envoy_toast": "envoy",
 "event_guild_drying": "hunters",
-"event_guild_fire": "hunters"
+"event_guild_fire": "hunters",
+"event_side_grove": ["growers", "hunters"],
+"event_side_medicine": ["legion", "greylamp"],
+"event_side_pump": ["legion", "society"],
+"event_side_stone": ["cartographers", "envoy"]
 }
 search_kinds = {
 "grove": {

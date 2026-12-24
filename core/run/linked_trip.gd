@@ -28,14 +28,14 @@ const TRIP: Array[String] = ["version", "run_id", "departed", "character", "reso
 	"lore", "buffs", "battle_scale", "mod07", "mod08", "mod09", "mod09_ledger", "mod175_order", "gallery", "pawn", "gardener", "escape_bag",
 	"temp_issued", "earth_events", "earth_trial", "marcus_guard", "earth_tools", "earth_pref", "earth_avoid", "hunt_run", "sun_run",
 	"brute_delay_run", "nature_graft_run", "skill_yield_run", "battle_receipt", "build_sample", "ballast_spent", "guests", "rep_moves", "ways_out",
-	"p06_parcel", "loot_commits", "found_ids", "found_marks", "item_story", "faithless_run", "star_core", "p06_bags"]
+	"p06_parcel", "loot_commits", "found_ids", "found_marks", "item_story", "faithless_run", "star_core", "p06_bags", "odd_shops"]
 ## 这张图的：用新图开局时的
 const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "intel_seen", "intel_at", "hunters", "erosion", "phase", "end_reason",
 	"map", "travel", "storage", "rng", "events", "pending_loot", "boss_cleared", "searched_nodes", "module_switches", "module_manifest",
 	"paused_modules", "module_skipped", "held_hunter", "mod06", "ground_kept", "weather", "library", "library_destination", "loft", "ice_road",
 	"bunkhouse", "cart", "root_house", "rolling_hold", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
-	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain"]
+	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain", "sides", "boots", "night"]
 ## 两边都有份的：[method _mix] 里各写各的
 const MIXED: Array[String] = ["vitality", "tally", "exhibit", "encounter_actions", "theft_settlement", "andreus_ten", "modules"]
 
@@ -75,6 +75,10 @@ const MODULES := {
 	&"rule_run": &"trip",
 	&"trophy": &"map",
 	&"guild": ["open", "baited", "released", "dress"],
+	&"stagger": &"trip",
+	&"lantern": &"map",
+	&"moving": &"map",
+	&"side_area": &"map",
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
 }
 
@@ -137,7 +141,7 @@ static func record(run: RunState, sent: Array[ItemInstance]) -> Dictionary:
 		"battles_won": int(run.tally.get("battles_won", 0)), "battles_lost": int(run.tally.get("battles_lost", 0)),
 		"elite_won": int(run.tally.get("elite_won", 0)), "boss_won": int(run.tally.get("boss_won", 0)),
 		"searches": int(run.tally.get("searches", 0)), "crafts": int(run.tally.get("crafts", 0)),
-		"cores": Feats.cores_won(run), "learned": learned(run), "core_encounter": run.core_encounter.duplicate(true), "clue": clue_of(run),
+		"cores": Feats.cores_won(run), Regulars.CHESTS: int(run.tally.get(Regulars.CHESTS, 0)), "learned": learned(run), "core_encounter": run.core_encounter.duplicate(true), "clue": clue_of(run),
 		"sent": [], "sent_value": 0, "sent_net": 0, "certified": [], "credit": [],
 	}
 	var home: Array[ItemInstance] = []
@@ -222,7 +226,7 @@ static func _mix(a: Dictionary, d: Dictionary) -> void:
 	d["vitality"] = a["vitality"]
 	var tally: Dictionary = (a["tally"] as Dictionary).duplicate()
 	for key: String in tally.keys():
-		if key.begins_with(Feats.CORE_TALLY) or key == String(Feats.ROOT_CLUSTER):
+		if key.begins_with(Feats.CORE_TALLY) or key == String(Feats.ROOT_CLUSTER) or key == Regulars.CHESTS:
 			tally.erase(key)     # 已经随第一张图记过
 	d["tally"] = tally
 	if a.has("exhibit"):     # 随行商人、投资、账本是整趟的；每个地方到过几次按图算

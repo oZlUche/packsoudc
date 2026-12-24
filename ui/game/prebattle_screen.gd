@@ -258,6 +258,12 @@ func open(payload: Dictionary) -> void:
 	_toss_btn.tooltip_text = EscapeBag.tx("key_tip")
 	_toss_btn.visible = EscapeBag.offered(flow.run)
 	buttons.add_child(_toss_btn)
+	# GLOVE-01：穿着软底鞋走过去；战前挪靴子会变，露不露每次刷新再问
+	_past_btn = _button(UiText.t("pre.walk_past"), func(): walk_past(), 14)
+	_past_btn.name = "WalkPastKey"
+	_past_btn.tooltip_text = UiText.t("pre.walk_past_tip")
+	_past_btn.visible = BootsRun.can_pass(flow.run)
+	buttons.add_child(_past_btn)
 	# P07-L1-17：偷取 —— 普通固定战点、安德烈乌斯：从敌人身上拿一件（打赢后不再掉）
 	_steal_view = flow.steal_view()
 	if bool(_steal_view.get("shown", false)):
@@ -621,6 +627,21 @@ func private_shop_button() -> Button:
 	return _shop_btn
 
 
+## GLOVE-01：「轻轻走过」键
+var _past_btn: Button = null
+
+
+func walk_past_button() -> Button:
+	return _past_btn
+
+
+func walk_past() -> bool:
+	_past_btn.disabled = true
+	var gone := flow.walk_past()
+	_past_btn.disabled = gone
+	return gone
+
+
 ## ESCAPE-BAG-01：「抛包脱身」键与它的确认框
 var _toss_btn: Button = null
 var _toss_shade: ColorRect = null
@@ -839,10 +860,15 @@ func _refresh() -> void:
 	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	if _colossus_note.text == "":
 		_colossus_note.text = StatsStrip.elite_intel(spec)
+	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
+	if origin != "":
+		_colossus_note.text = origin + ("\n" + _colossus_note.text if _colossus_note.text != "" else "")
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	if _toss_btn != null:
 		_toss_btn.visible = EscapeBag.offered(flow.run)
+	if _past_btn != null:
+		_past_btn.visible = BootsRun.can_pass(flow.run)
 	var why := can_start()
 	_start_btn.disabled = why != ""
 	if _lane != null:

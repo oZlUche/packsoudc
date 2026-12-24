@@ -365,6 +365,7 @@ chapter_events = {
 "event_ruin_armor": 1,
 "event_ruin_toll": 1,
 "event_ruin_well": 1,
+"event_side_medicine": 1,
 "event_ward_recess": 1
 }
 }

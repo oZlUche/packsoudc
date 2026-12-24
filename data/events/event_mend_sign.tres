@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_nrasx"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_826fb"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/mend_place.gd" id="3_r3r8k"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_kqxok"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/revisit_later.gd" id="5_lle67"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_k3cdg"]
+
+[sub_resource type="Resource" id="Resource_rnca7"]
+script = ExtResource("3_r3r8k")
+
+[sub_resource type="Resource" id="Resource_qtfdj"]
+script = ExtResource("1_nrasx")
+label = "{mend_deal}"
+labels = {
+"en": "{mend_deal}"
+}
+outcomes = Array[ExtResource("2_826fb")]([SubResource("Resource_rnca7")])
+
+[sub_resource type="Resource" id="Resource_xko63"]
+script = ExtResource("5_lle67")
+
+[sub_resource type="Resource" id="Resource_fu0qt"]
+script = ExtResource("1_nrasx")
+label = "先不修，离开"
+labels = {
+"en": "Leave it for now"
+}
+outcomes = Array[ExtResource("2_826fb")]([SubResource("Resource_xko63")])
+
+[resource]
+script = ExtResource("6_k3cdg")
+id = &"event_mend_sign"
+title = "倒了的路牌"
+titles = {
+"en": "The Fallen Signpost"
+}
+text = "路牌倒在地上，指着土里。"
+texts = {
+"en": "The signpost lies on the ground, pointing into the earth."
+}
+options = Array[ExtResource("1_nrasx")]([SubResource("Resource_qtfdj"), SubResource("Resource_fu0qt")])

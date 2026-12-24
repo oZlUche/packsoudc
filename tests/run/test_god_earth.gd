@@ -526,7 +526,7 @@ static func frame_dig_from_map(t: TestCase, root: Window) -> void:
 	# 回到地图
 	flow.screen = GameFlow.Screen.MAP
 	var src := FileAccess.get_file_as_string("res://ui/game/map_screen.gd")
-	t.check(src.contains("if s == GameFlow.Screen.MAP:\n\t\t\t_maybe_dig.call_deferred()"), "回到地图那一下接着试发掘")
+	t.check(src.contains("if s == GameFlow.Screen.MAP:\n\t\t\t_maybe_changed.call_deferred()\n\t\t\t_maybe_dig.call_deferred()"), "回到地图那一下接着试发掘")
 	map._maybe_dig()
 	t.eq(flow.screen, GameFlow.Screen.SEARCH, "回到地图：进了搜索屏")
 	var s := run.events.current_search

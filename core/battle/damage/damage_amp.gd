@@ -19,6 +19,7 @@ enum When {
 	ALWAYS,
 	SELF_HALF,        ## 自己的生命不高于一半
 	FOE_UNDER_HALF,   ## 对手的生命低于一半
+	PER_TENTH_LOST,   ## 自己每掉一成生命算一份
 }
 
 ## 来源编号：同号的相加
@@ -72,7 +73,7 @@ static func apply(p_at: At, owner: CombatantRuntime, packet: DamagePacket) -> vo
 	for a in live:
 		if a.once:
 			owner.amps_used[[a.id, 0 if a.shared else packet.source_uid]] = true
-	packet.raw = _multiply(live, packet.raw, packet.source_uid)
+	packet.raw = _multiply(live, packet.raw, packet.source_uid, owner)
 
 
 ## 出手那一刻乘一遍：单位身上 [constant At.SWING] 的，加上这一次出手自己带的 [param extra]。[param raw] 是定点伤害
@@ -82,7 +83,7 @@ static func swing(owner: CombatantRuntime, raw: int, extra: Array[DamageAmp] = [
 		for a in owner.amps:
 			if a.at == At.SWING:
 				live.append(a)
-	return _multiply(live, raw, 0)
+	return _multiply(live, raw, 0, owner)
 
 
 func _holds(owner: CombatantRuntime, packet: DamagePacket) -> bool:
@@ -104,10 +105,19 @@ func _holds(owner: CombatantRuntime, packet: DamagePacket) -> bool:
 	return true
 
 
-static func _multiply(live: Array[DamageAmp], raw: int, uid: int) -> int:
+## 这一刻算几份：掉了几成生命（不满一成不算）；别的条件都是一份
+func _shares(owner: CombatantRuntime) -> int:
+	if when != When.PER_TENTH_LOST or owner == null:
+		return 1
+	var most := maxi(1, owner.resources.maximum(BattleStats.RES_HP))
+	@warning_ignore("integer_division")
+	return (most - owner.resources.current(BattleStats.RES_HP)) * 10 / most
+
+
+static func _multiply(live: Array[DamageAmp], raw: int, uid: int, owner: CombatantRuntime) -> int:
 	var sums := {}     # 编号 → 加几成；字典按放进去的先后走
 	for a in live:
-		sums[a.id] = int(sums.get(a.id, 0)) + int(a.by_item.get(uid, a.bonus))
+		sums[a.id] = int(sums.get(a.id, 0)) + int(a.by_item.get(uid, a.bonus)) * a._shares(owner)
 	for id_ in sums:
 		raw = maxi(0, StatMath.mul(raw, StatMath.ONE + int(sums[id_])))
 	return raw

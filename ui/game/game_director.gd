@@ -36,6 +36,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.SPOT: "res://ui/game/spot_screen.gd",     # SEARCH-01：架子、枯井、兽窝（叠层）
 	GameFlow.Screen.LINK: "res://ui/game/link_screen.gd",     # LINK-01：回营还是接着走（叠层）
 	GameFlow.Screen.TROPHY: "res://ui/game/trophy_screen.gd",     # TROPHY-01：首领留下的大件，搬不搬（叠层）
+	GameFlow.Screen.MOVING: "res://ui/game/moving_screen.gd",     # AREA-02：板车（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
@@ -373,6 +374,8 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
 	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
+	ItemTooltip.star_probe = Callable() if state == null else func() -> GridInventory: return state.board
+	ItemTooltip.boots_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return BootsRun.tip_line(state, inst)     # GLOVE-01
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)
@@ -390,6 +393,8 @@ func _on_run_changed(state: RunState) -> void:
 		var trade := TradeKitModule.of(state)     # KIT-03
 		if line == "" and trade != null:
 			line = trade.tip_line(inst)
+		if line == "":
+			line = Night.lamp_line(state, inst)     # NIGHT-01
 		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
 		var more := spec.tip(inst) if spec != null else ""
 		return "\n".join([line, more]).strip_edges() if more != "" else line

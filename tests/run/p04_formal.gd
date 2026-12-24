@@ -24,8 +24,11 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"quilted_coat", &"bark_vest", &"bone_harness", &"glazed_scale", &"runecloth_robe", &"stone_mantle", &"wicker_shield", &"mirror_shield",
 	&"tuning_fork", &"lead_bob", &"blank_clasp", &"candle_stub", &"slow_sand", &"twin_knot", &"cracked_bell", &"counting_rods",
 	&"fire_jar", &"lime_pouch", &"caltrops", &"acid_vial",
+	&"rope_gloves", &"falconer_glove", &"mailed_fists", &"left_glove", &"felt_boots", &"nailed_boots", &"soft_soles",     # GLOVE-01
 	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4",
-	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows"]
+	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows",
+	&"hide_drum", &"bone_flute", &"hand_bell", &"reed_pipe", &"horn_lute",
+	&"rusty_sword", &"closed_bud", &"cracked_shield", &"heavy_sack", &"stray_pup", &"blank_book"]     # TRANSFORM-01
 
 
 static func hold_later(items: ItemDatabase) -> void:

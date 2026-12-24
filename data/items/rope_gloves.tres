@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_wm11t"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_aijsw"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_7qcih"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_f1pyc"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_t8rpl"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_gdp5x"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_qkftm"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_tlirq"]
+
+[sub_resource type="Resource" id="Resource_thifg"]
+script = ExtResource("7_qkftm")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("6_gdp5x")
+id = &"rope_gloves"
+display_name = "麻绳手套"
+display_names = {
+"en": "Rope Gloves"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_thifg")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "cloth"

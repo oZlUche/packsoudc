@@ -111,3 +111,13 @@ func closing(run: RunState, r: RunResult) -> void:
 	for uid in r.exhibit_delivered:
 		if r.destinations.has(uid):
 			r.destinations[uid]["target"] = "delivered"
+
+
+## 见 [method RoleRun.talked_about]
+func talked_about(_extracted: bool) -> String:
+	return "collector_run"
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"cracked_bell"

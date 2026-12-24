@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ChapterDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/lantern_rule.gd" id="1_bafvh"]
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="2_8xak5"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="3_4tryq"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="4_dvoy3"]
+[ext_resource type="Script" path="res://core/run/side_area_def.gd" id="5_neekf"]
+
+[sub_resource type="Resource" id="Resource_4njd1"]
+script = ExtResource("1_bafvh")
+kinds = Array[int]([0, 0, 1, 2, 2, 3, 4, 5])
+
+[sub_resource type="Resource" id="Resource_2i77r"]
+script = ExtResource("2_8xak5")
+mode = 1
+preset_path = "res://data/maps/empty_market.json"
+
+[sub_resource type="Resource" id="Resource_xct6p"]
+script = ExtResource("5_neekf")
+requires_core = &"frozen_ford"
+
+[resource]
+script = ExtResource("4_dvoy3")
+id = &"empty_market"
+display_name = "没有人的集市"
+display_names = {
+"en": "The Empty Market"
+}
+map_source = SubResource("Resource_2i77r")
+enemy_pool = &"standard_ruins"
+drop_rule = &"standard"
+carry_rule = &"standard"
+node_rules = &"standard"
+economy_rules = &"standard"
+order = 50
+requires_unlock = &"prologue2_done"
+auto_spawn = true
+intro_event = &"lantern_street"
+opening_qual_pick = false
+side_area = SubResource("Resource_xct6p")
+lantern_rule = SubResource("Resource_4njd1")
+step_limit = 10
+closing_extract = false
+map_skin = &"imperial_camp"

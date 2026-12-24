@@ -313,7 +313,7 @@ func prism_tier_near(crystal: ItemInstance) -> int:
 
 ## 这枚晶石原来的星轨字母（不是晶石 = 空）
 static func crystal_letter(def: ItemDef) -> String:
-	return String(StarItems.CRYSTALS.get(def.id, "")) if def != null else ""
+	return StarItems.letter_of(def) if def != null and StarItems.CRYSTALS.has(def.id) else ""
 
 
 const StarItems := preload("res://core/inventory/star_items.gd")

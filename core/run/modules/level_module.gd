@@ -284,6 +284,7 @@ func convert_faith(old_god: StringName, _new_god: StringName, notify: bool = tru
 func _consume(qual: bool) -> void:
 	if KitModule.of(_run) != null:
 		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
+	FellMark.cards_used(_run)     # FELL-01
 	var mode := _repick_mode()
 	if mode == "":
 		LevelDefer.on_close(self, qual)     # TECH-TREE-03
@@ -377,7 +378,7 @@ func _choices_for(qual: bool) -> int:
 	var n := rules().choices
 	if qual and _slot_index() == 0 and rules().qual_opening and _run != null and _run.opening_extra_choice:
 		n += 1
-	return n
+	return n + FellMark.extra_cards(_run)
 
 
 ## 434：这一局一共能【重选】几次（作者 12-05：只由万神院开放，科技那条删了；0 = 没开，界面不摆这个键）
@@ -441,6 +442,7 @@ func offer() -> Array[StringName]:
 		offer_qual = _next_is_qual()
 		var shun := P07EarthAvoid.exclude(self, false)     # P07-L1-01：本趟暂避，仅这一次发牌有效（没有本趟快照 = 空，原路）
 		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE, false, shun)
+		FellMark.cards_dealt(_run)     # FELL-01
 		if not offer_qual and _repick_mode() == "":
 			StillPick.on_drawn(self, shun)     # FACTION-05：上次留的那张
 	var out: Array[StringName] = []
@@ -1120,7 +1122,8 @@ func _on_battle(_n: MapNode, _r: BattleResult, won: bool) -> void:
 	if bool(last.get("smite", false)):
 		return     # 秒杀不算打了一场
 	var kind := StringName(String(last.get("type", "battle")))
-	gain(rules().battle_xp(kind), SRC_BATTLE, String(kind))
+	var more := _run.buff_context().battle_xp if kind == &"battle" else 0     # NIGHT-01
+	gain(rules().battle_xp(kind) * (100 + more) / 100.0 * EliteOrigin.xp_mult(last.get("content", {})), SRC_BATTLE, String(kind))
 
 
 func pause_changed() -> void:

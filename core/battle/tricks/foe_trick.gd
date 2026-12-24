@@ -24,6 +24,7 @@ const ALL := {
 	&"stamina_gnaw": "res://core/battle/tricks/stamina_gnaw.gd",     # MAP07-B
 	&"ballast_load": "res://core/battle/tricks/ballast_load.gd",
 	&"lamp_mend": "res://core/battle/tricks/lamp_mend.gd",
+	&"lamp_dim": "res://core/battle/tricks/lamp_dim.gd",     # NIGHT-01
 	&"loop_snare": "res://core/battle/tricks/loop_snare.gd",     # HUNTER-03
 	&"hollow_pack": "res://core/battle/tricks/hollow_pack.gd",
 	&"anchor_drop": "res://core/battle/tricks/anchor_drop.gd",     # MAP07-D

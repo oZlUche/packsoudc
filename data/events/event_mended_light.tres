@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_wjihj"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_tnknx"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_usr04"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_n1oid"]
+
+[sub_resource type="Resource" id="Resource_swyg5"]
+script = ExtResource("1_wjihj")
+label = "继续赶路"
+labels = {
+"en": "Move on"
+}
+
+[resource]
+script = ExtResource("4_n1oid")
+id = &"event_mended_light"
+title = "灯塔"
+titles = {
+"en": "The Lighthouse"
+}
+text = "灯亮了。对岸过了很久，也亮了一盏。"
+texts = {
+"en": "The lamp is lit. A long while later, one lights on the far shore too."
+}
+options = Array[ExtResource("1_wjihj")]([SubResource("Resource_swyg5")])

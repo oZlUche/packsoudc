@@ -226,6 +226,18 @@ func refresh() -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.tooltip_text = Weather.tip(run.weather)
 		(row.get_child(0) as _Mark).weather = run.weather
+	var look := MendedPlaces.look(run)
+	if not look.is_empty():     # TRACE-01：这张图修好的那处，停上去看它带来什么
+		_add_row(&"", UiText.t("mend." + String(look["key"])), "")
+		var row := _rows.get_child(-1) as Control
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = UiText.t("mend.%s_tip" % look["key"])
+		(row.get_child(0) as _Mark).mended = String(look["key"])
+	if Night.dark(run):     # NIGHT-01
+		_add_row(&"", UiText.t("night.title"), "", false)
+		var row := _rows.get_child(-1) as Control
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = Night.tip()
 	var produce := produce_lines()
 	if not produce.is_empty():
 		_add_row(&"", UiText.t("hud.produce"), "", false)
@@ -298,12 +310,16 @@ class _Mark:
 	## 184：整张小图（棋子、小旗），不按类型色着色
 	var art_name: String = ""
 	var weather: StringName = &""
+	var mended := ""     # TRACE-01
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(ICON, ICON)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		if mended != "":
+			MendMark.draw_kind(self, mended, Rect2(Vector2.ZERO, size), Color.WHITE)
+			return
 		if weather != &"":
 			WeatherMark.draw_kind(self, weather, Rect2(Vector2.ZERO, size), Color.WHITE)
 			return

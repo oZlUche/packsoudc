@@ -4,6 +4,7 @@ class_name AstrologerRun
 extends RoleRun
 
 const Roles := preload("res://core/run/role_rules.gd")
+const StarItems := preload("res://core/inventory/star_items.gd")
 const Visits := preload("res://core/run/star_visits.gd")
 const Guide := preload("res://core/run/star_guide.gd")
 const Rewards := preload("res://core/run/guide_rewards.gd")
@@ -28,18 +29,27 @@ func kit_skill() -> Dictionary:
 
 ## 借星、合相的牌面后面写着现在借到哪件、哪件吃到
 func card_note(run: RunState, card_id: StringName) -> String:
-	var now := StarColumns.now_text(run, card_id)
+	var now := StarColumns.now_text(run, card_id) + StarGods.now_text(run, card_id)
 	return " " + now if now != "" else ""
 
 
 func battle_notes(run: RunState) -> Array[PassiveNote]:
-	return StarColumns.notes(run)
+	var out := StarColumns.notes(run)
+	out.append_array(StarGods.notes(run))
+	return out
+
+
+## 拿到【渎神】那一刻线上是谁先记名，再换神牌就算换名
+func card_taken(run: RunState, card_id: StringName) -> void:
+	if card_id == StarGods.GOD:
+		StarGods.active(run, true)
 
 
 #region 开战
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := AstrologerBattle.of(spec)
 	StarColumns.compile(run, spec)     # 借星、合相
+	StarGods.compile(run, spec)     # 渎神
 	Visits.compile(run, spec)
 	if Roles.rank(run, "guide") > 0:
 		Rewards.compile(run, spec)
@@ -68,12 +78,8 @@ static func _chart(run: RunState, spec: CombatantSpec) -> void:
 			continue
 		seen[uid] = true
 		var it := run.board.get_item(uid)
-		if it.def.has_tag(&"remedy"):
-			line += "B"
-		elif it.def.id == &"whetstone" or it.def.has_tag(&"shield"):
-			line += "A"
-		else:
-			line += "-"
+		var letter := StarItems.letter_of(it.def, it.rotation)
+		line += letter if letter != "" else "-"
 	for borrowed in StarColumns.tail(run, chart.uid).slice(2):     # 借星：线尾多读盘外一件
 		line += borrowed
 	if line.begins_with("BB"):
@@ -113,6 +119,7 @@ static func _elements(run: RunState, spec: CombatantSpec) -> void:
 
 func fight_started(run: RunState, me: CombatantSpec, type: StringName) -> void:
 	run.map.layout_meta.erase(WARD_DUE)
+	StarGods.active(run, true)     # 开战：记名
 	Visits.consume(run)
 	var role := me.role as AstrologerBattle
 	if role == null:
@@ -132,7 +139,12 @@ func fight_started(run: RunState, me: CombatantSpec, type: StringName) -> void:
 
 
 #region 走路
+func set_out(run: RunState) -> void:
+	StarGods.set_out(run)
+
+
 func arrived(run: RunState, intent: MoveIntent, _fresh: bool, first_visit: bool) -> void:
+	StarGods.arrived(run, first_visit)
 	if first_visit:
 		AstrologerChart.route_arrive(run, intent)
 	Visits.arrive(run, intent, first_visit)
@@ -225,3 +237,8 @@ static func _offer_traveler(session: SearchSession) -> void:
 static func _weights(session: SearchSession, pool: Array[StringName]) -> Array[float]:
 	return SearchSession.item_weights(pool, session.rules, session.items, session.depth, session.node.danger, session.produce, session.extra_ids)
 #endregion
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"star_astrolabe"

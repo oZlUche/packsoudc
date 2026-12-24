@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_kgodc"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_0wyv4"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_1w6ql"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_xf01f"]
+
+[sub_resource type="Resource" id="Resource_dnwif"]
+script = ExtResource("1_kgodc")
+label = "走进去"
+labels = {
+"en": "Walk in"
+}
+
+[resource]
+script = ExtResource("4_xf01f")
+id = &"lantern_street"
+title = "没有人的集市"
+titles = {
+"en": "The Empty Market"
+}
+text = "灯笼都点着。每个摊子后面有一张凳子，凳面磨得很亮。"
+texts = {
+"en": "Every lantern is lit. Behind each stall stands a stool, its seat worn to a shine."
+}
+options = Array[ExtResource("1_kgodc")]([SubResource("Resource_dnwif")])
