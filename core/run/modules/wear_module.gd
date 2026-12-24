@@ -30,7 +30,7 @@ func install(run: RunState) -> void:
 		run.events.battle_finished.connect(_on_battle_finished)
 
 
-func _on_battle_finished(_node: MapNode, _result: BattleResult, _won: bool) -> void:
+func _on_battle_finished(_node: MapNode, result: BattleResult, _won: bool) -> void:
 	if paused or not _run.item_on(Mod08ItemKeys.WEAR):
 		return     # MOD-10：磨损关 = 能供能的照常供能，不扣耐久、不破碎；零耐久仍不能供能
 	var last: Dictionary = _run.events.last_battle
@@ -40,7 +40,10 @@ func _on_battle_finished(_node: MapNode, _result: BattleResult, _won: bool) -> v
 	if spec == null or _run.board == null:
 		return
 	var left := {}
+	var kept := ArrowTrick.kept(result, 0)     # ARROW-01：牵线箭收回来了
 	for uid in spec.fed_uids:
+		if kept.has(uid):
+			continue
 		var inst := _run.board.get_item(uid)
 		if inst == null or inst.def == null or inst.def.wear == null:
 			continue

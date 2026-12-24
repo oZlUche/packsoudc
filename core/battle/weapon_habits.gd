@@ -48,8 +48,9 @@ static func _advance(ctx: BattleContext, rt: RuleRuntime, delta: int, floor_at: 
 	return maxi(0, before - ready)
 
 
-## 抛网：对手最快就绪的那把武器推迟 [param delta]，已走的冷却不清
-static func delay_fastest(ctx: RuleContext, delta: int) -> void:
+## 抛网：对手最快就绪的那把武器推迟 [param delta]，已走的冷却不清。
+## [param every] > 0（钩绳箭）：同一件隔这么久才会再被这样推迟；最快的那件还没到时候就什么也不做
+static func delay_fastest(ctx: RuleContext, delta: int, every: int = 0) -> void:
 	var foe := ctx.opponent()
 	if foe == null or foe.dead or delta <= 0:
 		return
@@ -64,6 +65,10 @@ static func delay_fastest(ctx: RuleContext, delta: int) -> void:
 			at = t
 	if best == null:
 		return
+	if every > 0:
+		if foe.hooked_at.has(best.source_uid) and ctx.battle.now - int(foe.hooked_at[best.source_uid]) < every:
+			return
+		foe.hooked_at[best.source_uid] = ctx.battle.now
 	ctx.battle.schedule.delay_item(foe.side, best.source_uid, delta)
 	_note(ctx.battle, ctx.owner.side, DELAY, ctx.source_uid(), {"target": best.source_uid, "fp": delta})
 

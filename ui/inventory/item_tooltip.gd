@@ -670,7 +670,7 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 			# 装了：每颗那一下写在装载行（照旧），轮法写一句；小节里写耐力和每秒伤害
 			var total := 0.0
 			for e in loaded:
-				total += _powered(float(b[0]), stats, StatMath.to_float(int(e.get("damage", 0))), mult) + StatMath.to_float(int(e.get("true", 0)))
+				total += _powered(float(b[0]), stats, StatMath.to_float(int(e.get("damage", 0))), mult * StatMath.to_float(ArrowTrick.rate_of(e))) * ArrowTrick.hits_of(e) + StatMath.to_float(int(e.get("true", 0)))
 			var round_s := p.y if shoots_ammo(rule) or loaded.size() == 1 else p.x * float(loaded.size() - 1) + p.y
 			var shots := 1.0 if shoots_ammo(rule) else float(loaded.size())
 			out["dps"] = (total / float(loaded.size()) * shots) / maxf(0.01, round_s)
@@ -1366,9 +1366,11 @@ static func cycle_shots(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	var base := float(b[0])
 	var out: Array[String] = []
 	for e in loaded:
-		var dmg := _powered(base, stats, StatMath.to_float(int(e.get("damage", 0))), mult)     # 273：整下乘威力系数
+		var dmg := _powered(base, stats, StatMath.to_float(int(e.get("damage", 0))), mult * StatMath.to_float(ArrowTrick.rate_of(e)))     # 273：整下乘威力系数
 		var pure := int(e.get("true", 0))     # 279：箭的真实伤害另算一下，句子写总数和其中几点
 		var shot := UiText.t("tip.shot") % [_num(dmg + StatMath.to_float(pure)), _damage_words(StringName(e.get("type", b[1])))]
+		if ArrowTrick.hits_of(e) > 1:
+			shot = UiText.t("tip.shot_split") % [shot, ArrowTrick.hits_of(e)]     # ARROW-01
 		if pure > 0:
 			shot += UiText.t("tip.sep") + UiText.t("fx.deal_true") % _num(StatMath.to_float(pure))
 		var give := _loaded_apply(e)

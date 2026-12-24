@@ -961,7 +961,7 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 			if not out.tags.has(&"material"):
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
 		elif not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
-			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件：%s 不是" % def.output)
+			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 箭：%s 不是" % def.output)
 	if def.output_count < 1:     # MAP04-D
 		report.error("output_count", "一次至少出 1 件")
 	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
@@ -1026,7 +1026,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket"]     # MAP03-D：零件（避雷针）也能打；MAP04-D：矿灯是饰物；GEAR-01：孢子香囊
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket", &"ammo"]     # ARROW-01：箭也打
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
