@@ -134,6 +134,8 @@ static func run(t: TestCase) -> void:
 					var twin := ItemInstance.create(plain)
 					bare.place(twin, CENTER, 0)
 					actual = StatMath.to_float(BattleCompiler.compile_board(bare, _generous_baseline(plain)).stats_of(twin.uid).total_of(StringName(key)))
+			if item.id == TwoInOne.ANCHOR and key == "block":     # FUSE-01：锚盾看背包里最重的一件另加几点
+				actual -= TwoInOne.anchor_block(board)
 			t.check(is_equal_approx(actual, declared),
 				"%s 的 %s：配的是 %.2f，编译出来是 %.2f" % [item.id, key, declared, actual])
 

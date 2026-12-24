@@ -1453,14 +1453,17 @@ const TEXT := {
 	"tip.blank_tag": {"zh": "摆法条件要数材质时，它算任何一种；同一条里只顶一件", "en": "Counts as any material for placement conditions; fills only one slot in each"},
 	"tip.late_clasp": {"zh": "贴着它的武器前 4 秒不出手，第 4 秒把攒下的次数一口气打出来，每攒一下伤害 +%d%%；每下照付耐力，付不起就停，剩下的作废", "en": "Weapons touching it hold for the first 4 seconds, then unleash every saved use at once, each dealing +%d%% damage per saved use; each pays Stamina, and if one can't be paid, the rest are lost"},
 	"tip.turned_mirror": {"zh": "每 4 秒一次，对手给你的下一个减益改由对手得到", "en": "Once every 4 seconds, the next debuff your opponent gives you lands on them instead"},
+	"tip.twin_mirror": {"zh": "紧挨着它的两件东西，互相算作挨着；多了只算贴得最长的两件", "en": "The two items touching it count as touching each other; with more, only the two sharing the longest edges"},     # FUSE-01
 	"tip.borrowed_flame": {"zh": "每场一次：生命归零后还能再打 5 秒，生命不掉也不回；这 5 秒里打赢，留 1 点生命，体力 −1", "en": "Once per battle: after your HP hits zero, fight on for 5 seconds with HP stuck at zero; win in that time to keep 1 HP and lose 1 Vitality"},
 	"pop.late_clasp": {"zh": "迟到扣 ×%d", "en": "Late Clasp ×%d"},
 	"pop.late_clasp_lost": {"zh": "耐力不够", "en": "Out of Stamina"},
 	"pop.turned_mirror": {"zh": "反面镜", "en": "Turned Mirror"},
+	"pop.twin_mirror": {"zh": "对镜", "en": "Twin Mirror"},
 	"pop.borrowed_flame": {"zh": "借命灯：5 秒", "en": "Borrowed Flame: 5 s"},
 	"log.late_clasp": {"zh": "【迟到扣】：%s攒了 %d 下，一口气打出来", "en": "Late Clasp: %s unleashes %d saved uses"},
 	"log.late_clasp_lost": {"zh": "【迟到扣】：%s耐力不够，剩下 %d 下作废", "en": "Late Clasp: %s runs out of Stamina, %d saved uses lost"},
 	"log.turned_mirror": {"zh": "【反面镜】：这个减益给了对手", "en": "Turned Mirror: that debuff goes to the opponent"},
+	"log.twin_mirror": {"zh": "【对镜】：这个减益给了对手", "en": "Twin Mirror: that debuff goes to the opponent"},
 	"log.borrowed_lit": {"zh": "【借命灯】：生命归零，还能再打 5 秒", "en": "Borrowed Flame: HP is gone, 5 more seconds to fight"},
 	"log.borrowed_won": {"zh": "【借命灯】：抢在熄灭前打赢，留 1 点生命，体力 −1", "en": "Borrowed Flame: won before it went out, 1 HP left, Vitality −1"},
 	"gardener.graft": {"zh": "嫁接：%s", "en": "Grafted: %s"},
@@ -1492,6 +1495,9 @@ const TEXT := {
 	"tip.falconer_glove": {"zh": "戴着它的武器每命中 %d 次，挨着手套的宠物马上出手一次，每 %d 秒最多一次", "en": "Every %d hits by the gloved weapon, a pet touching the glove strikes at once (at most once per %ds)"},
 	"tip.mailed_fists": {"zh": "戴着它的武器出手后 %d 秒里，自己【格挡】+%d", "en": "For %ds after the gloved weapon strikes, gain +%d Block"},
 	"tip.left_glove": {"zh": "戴着它的单手武器出手时，%d%% 的机会再出一次，不耗耐，伤害 %d%%", "en": "When the gloved one-handed weapon strikes, %d%% chance to strike again for no stamina at %d%% damage"},
+	"tip.echo_gloves": {"zh": "左右紧挨着它的两件武器轮流出手时，另一件的冷却短 %d%%", "en": "While the weapons touching its left and right strike in turn, the other's cooldown is %d%% shorter"},     # FUSE-01
+	"tip.echo_pair": {"zh": "左右是%s和%s", "en": "Left and right: %s and %s"},
+	"tip.echo_idle": {"zh": "左右没有各挨着一件武器", "en": "No weapon on one or both sides"},
 	"tip.glove_rule": {"zh": "只管贴着的边最长的那把武器，一把武器只戴一副", "en": "Fits only the weapon it shares the longest edge with; one glove per weapon"},
 	"tip.glove_idle": {"zh": "没有贴着武器", "en": "Not touching a weapon"},
 	"tip.glove_idle_left": {"zh": "没有贴着单手武器", "en": "Not touching a one-handed weapon"},
@@ -1507,9 +1513,16 @@ const TEXT := {
 	"tip.boots_off": {"zh": "没穿上", "en": "Not worn"},
 	"tip.boots_other": {"zh": "已经穿着左边那双", "en": "The pair to the left is worn instead"},
 	"tip.felt_left": {"zh": "这张图还剩 %d 次", "en": "%d left on this map"},
+	"tip.rain_boots": {"zh": "遇到水、雷云、寒意，每张图头 %d 次不算", "en": "The first %d times you meet water, storm clouds or chill on each map don't count"},     # FUSE-01
+	"tip.rain_left": {"zh": "这张图还剩：超重 %d 次，水、雷云、寒意 %d 次", "en": "Left on this map: %d overloaded moves, %d hazards"},
+	"tip.anchor_shield": {"zh": "背包里最重的一件每重 %d，【格挡】+1，最多 +%d", "en": "+1 Block per %d weight of the heaviest item in the pack, up to +%d"},
+	"tip.anchor_now": {"zh": "最重的是%s，【格挡】+%d", "en": "Heaviest: %s, +%d Block"},
+	"tip.sap_idle": {"zh": "没有挨着药剂", "en": "Not touching a remedy"},
+	"log.sip_remedy": {"zh": "%s带上了%s", "en": "%s carries %s"},
 	"tip.soft_spent": {"zh": "这张图已经用过了", "en": "Already used on this map"},
 	"log.falconer_glove": {"zh": "【%s】：%s马上出手", "en": "%s: %s strikes at once"},
 	"log.left_glove": {"zh": "【%s】：%s再出一次", "en": "%s: %s strikes again"},
+	"log.echo_gloves": {"zh": "【%s】：%s提前 %s 秒", "en": "%s: %s is %ss sooner"},     # FUSE-01
 	"pre.walk_past": {"zh": "轻轻走过", "en": "Walk Past"},
 	"pre.walk_past_tip": {"zh": "穿着软底鞋从旁边走过去，不打。敌人和东西都留在原处，这张图只有一次", "en": "Slip by in soft soles without fighting. The enemy and its loot stay. Once per map"},
 	"preview.load_cut": {"zh": "毡靴 −%d", "en": "Felt Boots −%d"},
@@ -1542,6 +1555,7 @@ const TEXT := {
 	"tip.habit_cycle": {"zh": "%d 下一轮，伤害依次 %s", "en": "Cycles %d hits for %s damage"},
 	"tip.habit_wear": {"zh": "每命中一次，这一场自己的伤害 −%s，最低 %s", "en": "Each hit lowers its own damage by %s this battle, down to %s"},
 	"tip.habit_hurry": {"zh": "对手的武器每出手一次，这次冷却缩短 %s 秒", "en": "Each time an opposing weapon strikes, this cooldown shortens by %ss"},
+	"tip.habit_hurry_self": {"zh": "每命中一次，提前 %s 秒", "en": "Each hit brings it %ss sooner"},     # FUSE-01
 	"tip.adj_early": {"zh": "挨着的%s每场头 %d 秒【急速】+%s%%", "en": "Adjacent %s: for the first %d s, Haste +%s%%"},     # MINE-BOSS-03
 	"tip.adj_push": {"zh": "命中后，挨着的%s下一次出手提前 %s 秒", "en": "On hit, adjacent %s strike %ss sooner"},
 	"fx.cycle_damage": {"zh": "%d 下一轮，依次 %s%%", "en": "cycling %d hits at %s%%"},
@@ -3859,6 +3873,10 @@ const TEXT := {
 	"cost.status_opp_min": {"zh": "若对手%s至少 %d 层", "en": "if the opponent's %s stacks are at least %d"},
 	"place.right_clear": {"zh": "右侧到棋盘边都空着时", "en": "With nothing to its right"},
 	"place.top_row": {"zh": "占着棋盘最上一行时", "en": "On the top row"},
+	"place.above_clear": {"zh": "上方空着时", "en": "With nothing above it"},     # FUSE-01
+	"place.each_above": {"zh": "上方每空一格", "en": "For each empty cell above it"},
+	"place.most": {"zh": "，最多 %d 格", "en": " (up to %d cells)"},
+	"fx.sip_remedy": {"zh": "紧挨着的那瓶药剂起一次作用，药剂不消耗", "en": "the remedy touching it takes effect once without being used up"},
 	"fx.heal_missing": {"zh": "恢复已损生命的 %d%%", "en": "restore %d%% of lost health"},
 	"fx.raise_block": {"zh": "这面盾的【格挡】+%s", "en": "this shield gains +%s Block"},
 	"fx.wear_block": {"zh": "这面盾的【格挡】−%s（最低 %s）", "en": "this shield loses %s Block (min %s)"},

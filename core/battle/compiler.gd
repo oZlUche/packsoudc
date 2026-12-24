@@ -170,10 +170,11 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		var placed_rules: Array[AbilityRule] = []
 		for pb in board.get_item(uid).def.placement_bonuses:
-			if pb == null or not pb.met(board, uid):
+			var share := pb.times(board, uid) if pb != null else 0
+			if share <= 0:
 				continue
 			for mod in pb.mods:
-				(mod as StatModifier).apply_to(stats[uid], 1)
+				(mod as StatModifier).apply_to(stats[uid], share)
 			placed_rules.append_array(pb.rules)
 		if not placed_rules.is_empty():
 			var with_place: Array[AbilityRule] = []
@@ -252,6 +253,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	if not inp.wild:
 		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
 		Gloves.compile_into(spec, board)     # GLOVE-01
+		TwoInOne.compile_into(spec, board)     # FUSE-01
 		ItemChange.compile_into(spec, board)     # TRANSFORM-01
 		Outfits.compile_into(spec, board)     # SET-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01

@@ -42,6 +42,8 @@ var item_early: Dictionary[int, int] = {}
 ## STAGGER-01：uid → 第一次往后挪多少（[member CompiledItem.late]）
 var item_late: Dictionary = {}
 var hurries := false
+## FUSE-01：身上有没有「自己命中就缩短冷却」的规则（[member CooldownCadence.hurry_on_hit]）
+var hurries_self := false
 ## 独立伤害增幅器（[member CombatantSpec.amps]，场上还可以再加）；「只用一次」用掉的：[编号, uid] → true
 var amps: Array[DamageAmp] = []
 var amps_used: Dictionary = {}
@@ -194,6 +196,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		for r in it.rules:
 			var cd := r.cadence as CooldownCadence if r != null else null
 			rt.hurries = rt.hurries or (cd != null and cd.hurry_on_foe > 0.0)
+			rt.hurries_self = rt.hurries_self or (cd != null and cd.hurry_on_hit > 0.0)
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
 			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk, "ranged": it.stats.total_of(BattleStats.BLOCK_RANGED)})

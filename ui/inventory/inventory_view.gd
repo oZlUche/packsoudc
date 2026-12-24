@@ -1447,7 +1447,7 @@ func _draw_adjacency() -> void:
 			_collect_markers(marks, item, profile.load_cells, profile.load_tags(), [] as Array[StringName], "load", loads)
 	if focused != null:
 		for link: Array in bridge_marks():     # UNIQUE-01：选中搭桥镜看它搭起的全部；选中别的只看和它有关的
-			if focused.def.id == RuleBreakers.MIRROR or link[2] == focused.uid:
+			if focused.def.id in [RuleBreakers.MIRROR, RuleBreakers.TWIN] or link[2] == focused.uid:
 				_add_bridge_mark(marks, link[0], link[1])
 	_draw_marks(marks)
 

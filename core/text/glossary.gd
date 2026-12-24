@@ -603,6 +603,9 @@ static func rule_text(rule: AbilityRule, skip_stamina: bool = false) -> String:
 		if cad != "":
 			line += cad + UiText.t("gloss.clause_sep")
 	var bits: Array[String] = []
+	var cd := rule.cadence as CooldownCadence
+	if cd != null and cd.hurry_on_hit > 0.0:
+		bits.append(UiText.t("tip.habit_hurry_self") % TextTemplate.num(cd.hurry_on_hit))     # FUSE-01
 	var costs := costs_text(rule, skip_stamina)
 	if costs != "":
 		bits.append(costs)

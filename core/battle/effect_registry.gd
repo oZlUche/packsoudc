@@ -90,6 +90,7 @@ const COMBAT_EFFECTS := {
 	&"arrow_trick": "res://core/battle/effects/arrow_trick.gd",     # ARROW-01
 	# 175 补充四：给目标身上的状态加保底层数（凝毒 / 冻疮）
 	&"guard_status": "res://core/battle/effects/guard_status.gd",
+	&"sip_remedy": "res://core/battle/effects/sip_remedy.gd",     # FUSE-01
 	# TRINKET-01：对手的武器各停几秒
 	&"stagger_weapons": "res://core/battle/effects/stagger_weapons.gd",
 	# 411：给自己【庇护】（固定值、不叠层）
