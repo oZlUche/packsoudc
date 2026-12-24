@@ -1,0 +1,23 @@
+选上 ecology：true
+图：setup
+图：ecology-pick
+图：ecology-marked
+活动区：[{ "beast": "crag_ram", "nodes": [1, 4, 6] }, { "beast": "snow_lynx", "nodes": [7, 8, 10] }] 绕行：{ "path": [2, 5, 3, 9], "extra": 1 }
+选上 trail：true
+图：trail-pick
+图：trail-seen
+看过：{ 8: "beast", 7: "beast", 12: "near", 10: "beast" }
+选上 seeds：true
+图：seeds-pick
+图：seeds-got
+地上：["苦苣"]
+选上 order：true
+图：order-ask
+问：{ "id": "linen_bolt", "has": true, "price": 15 }
+问：{ "id": "crystal_shards", "has": true, "price": 5 }
+图：order-lock
+锁了：订了亚麻布卷，还差 13 金 剩 198
+图：order-map
+货架：亚麻布卷 13
+货架：碎晶 5
+图：order-shelf

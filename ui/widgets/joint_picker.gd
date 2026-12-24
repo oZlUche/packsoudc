@@ -6,10 +6,12 @@ extends VBoxContainer
 signal picked(service: StringName)
 
 const CARD_W := 370.0
+## 卡片最高占这么多，再多就在里面滚（往下是【继续】）
+const MAX_H := 340.0
 
 
 ## [param graph] = 这张图的预览（没有 = null）；[param why_of] = `func(服务) -> String`：现在不能选的原因
-func show_choice(book: CommissionBook, service: StringName, graph: MapGraph, why_of: Callable) -> void:
+func show_choice(book: CommissionBook, service: StringName, graph: MapGraph, why_of: Callable, ctx: Dictionary = {}) -> void:
 	UiTheme.clear_children(self)
 	add_theme_constant_override("separation", 14)
 	var none := _key(UiText.t("joint.none"), service == &"", &"")
@@ -20,9 +22,15 @@ func show_choice(book: CommissionBook, service: StringName, graph: MapGraph, why
 	cards.columns = 3
 	cards.add_theme_constant_override("h_separation", 20)
 	cards.add_theme_constant_override("v_separation", 14)
-	add_child(cards)
+	var scroll := ScrollContainer.new()
+	scroll.name = "JointScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var fit := func() -> void: scroll.custom_minimum_size.y = minf(cards.get_combined_minimum_size().y, MAX_H)
+	cards.minimum_size_changed.connect(fit)
+	scroll.add_child(cards)
+	add_child(scroll)
 	for s in JointServices.open(book):
-		if JointServices.hidden(s, graph):
+		if JointServices.hidden(s, graph, ctx):
 			continue
 		var why := String(why_of.call(s))
 		var col := UiTheme.vbox(6)
@@ -38,6 +46,7 @@ func show_choice(book: CommissionBook, service: StringName, graph: MapGraph, why
 		if why != "":
 			col.add_child(_line(why, UiTheme.INK_WARN_DEFAULT, 15))
 		cards.add_child(col)
+	fit.call()
 
 
 func _key(text: String, on: bool, service: StringName) -> Button:

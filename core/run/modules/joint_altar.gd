@@ -16,6 +16,10 @@ static func _free(run: RunState, inst: ItemInstance) -> bool:
 		and not LoanCase.is_loan(inst) and not ShopSession.blocks(run, inst.uid)
 
 
+static func can_give(run: RunState, inst: ItemInstance) -> bool:
+	return _free(run, inst)
+
+
 #region 晶石献仪
 static func crystals(run: RunState) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []

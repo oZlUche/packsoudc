@@ -12,13 +12,22 @@ const REFUGE := &"refuge"     # 地图 × 灰灯：避难小径
 const RITE := &"rite"     # 魔协 × 万神院：晶石献仪
 const LAMP := &"lamp"     # 万神院 × 灰灯：灯下施食
 
-const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE, RITE, LAMP]
+const ECOLOGY := &"ecology"     # 地图 × 猎盟：生态分布图（JOINT-04，看野兽的两种规则在 [JointTrail]，店里的两种在 [JointTrade]）
+const TRAIL := &"trail"     # 猎盟 × 垦户：兽径护田
+const SEEDS := &"seeds"     # 垦户 × 使团：种苗集市
+const ORDER := &"order"     # 使团 × 后勤：回程配货
+
+const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE, RITE, LAMP, ECOLOGY, TRAIL, SEEDS, ORDER]
 const PAIRS := {
 	WAYBILL: [&"legion", &"cartographers"],
 	HOTPOT: [&"greylamp", &"growers"],
 	REFUGE: [&"cartographers", &"greylamp"],
 	RITE: [&"society", &"pantheon"],
 	LAMP: [&"pantheon", &"greylamp"],
+	ECOLOGY: [&"cartographers", &"hunters"],
+	TRAIL: [&"hunters", &"growers"],
+	SEEDS: [&"growers", &"envoy"],
+	ORDER: [&"envoy", &"legion"],
 }
 const REPS: Array[int] = [50, 75, 100]
 const LAST := "joint"
@@ -59,10 +68,18 @@ static func pair_text(service: StringName) -> String:
 	return " × ".join(pair(service).map(func(f: FactionDef) -> String: return Names.of(f)))
 
 
-## 这张图上根本没有用得上的地点：出征页不列
-static func hidden(service: StringName, graph: MapGraph) -> bool:
+## 这张图上根本没有用得上的地点：出征页不列。[param ctx] = 出征页的那份（[method SpecialtyEffect.picks_in] 同一份）：看野兽的两种要知道这张图有没有野兽
+static func hidden(service: StringName, graph: MapGraph, ctx: Dictionary = {}) -> bool:
 	if graph == null:
 		return false
+	if service in [ECOLOGY, TRAIL]:
+		return ctx.has("enemies") and (Specialties.effect_of(&"hunters").picks_in(ctx) as Array).is_empty()
+	if service == ORDER:
+		var from := int(ctx.get("from", -1))
+		var starts: Array = [from] if from >= 0 else graph.entry_ids
+		return not starts.any(func(id: int) -> bool: return Specialties.effect_of(&"envoy").two_shops(graph, id))
+	if service == SEEDS:
+		return not graph.node_ids().any(func(id: int) -> bool: return graph.get_node(id).type == &"shop")
 	var kind := SpecialtyRoute.RESOURCE if service == WAYBILL else &"rest"
 	return not graph.node_ids().any(func(id: int) -> bool: return SpecialtyRoute.is_kind(graph.get_node(id), kind))
 
@@ -81,6 +98,8 @@ static func why(service: StringName, graph: MapGraph, god: FaithDef = null, bles
 		if service == RITE and not bless:
 			return UiText.t("field.prayer_locked")
 		return UiText.t("joint.god_no_bless") if service == RITE and god.blessings.is_empty() else ""
+	if service in [ECOLOGY, SEEDS, ORDER]:
+		return ""
 	if service != HOTPOT and graph != null and not graph.node_ids().any(func(id: int) -> bool: return is_unknown(graph.get_node(id))):
 		return UiText.t("joint.no_use")
 	return ""

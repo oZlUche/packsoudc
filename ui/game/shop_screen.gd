@@ -135,6 +135,7 @@ func open(payload: Dictionary) -> void:
 		_quote_btn.tooltip_text = UiText.t("quote.tip")
 		_quote_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_quote_btn)
+	_add_joint_key(rsec)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -237,6 +238,80 @@ func ask_quote() -> String:
 		notice_layer().push(said, false, notice_cap(), notice_beside(), notice_top(), QUOTE_SEC)
 		flow.save()
 	return said
+
+
+#region JOINT-04 店里的联合服务
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+var _joint_gift: Control = null
+
+
+## 这一趟带的是种苗集市或回程配货、还能用时在
+func _add_joint_key(row: Control) -> void:
+	var mod := JointModule.of(flow.run) if flow != null and flow.run != null else null
+	if mod == null or _session == null or _session.private or not mod.alive() or not mod.service in [JointServices.SEEDS, JointServices.ORDER]:
+		return
+	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
+	_joint_key.name = "JointKey"
+	_joint_key.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(_joint_key)
+	flow.run.board.changed.connect(_joint_moved)
+	_sync_joint()
+
+
+## 背包动过了，挑好的作物可能已经不在
+func _joint_moved() -> void:
+	if JointModule.of(flow.run).service == JointServices.SEEDS:
+		_close_joint()
+	_sync_joint()
+
+
+func _sync_joint() -> void:
+	var mod := JointModule.of(flow.run)
+	var why := "" if mod.can_lock() else mod.why_not()
+	_joint_key.visible = mod.alive()
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
+
+
+## 翻开小纸片（再点合上）
+func use_joint() -> void:
+	if _joint_panel != null:
+		_close_joint()
+		return
+	var mod := JointModule.of(flow.run)
+	if not mod.can_lock() and mod.why_not() != "":
+		return
+	_joint_panel = JointPanel.new(mod)
+	_joint_panel.done.connect(_joint_done)
+	_joint_panel.traded.connect(_joint_traded)
+	add_child(_joint_panel)
+	_joint_panel.pin(24, 150)
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func _close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+
+
+func _joint_done(said: String) -> void:
+	_close_joint()
+	_sync_joint()
+	if said != "":
+		say(said)
+	flow.save()
+
+
+func _joint_traded(inst: ItemInstance) -> void:
+	_joint_gift = _gift_page([inst], func():
+		_joint_gift.queue_free()
+		_joint_gift = null)
+#endregion
 
 
 ## 251：第一次在局内卖东西说一次（记在局外的 coach_seen，每个存档位一次）
