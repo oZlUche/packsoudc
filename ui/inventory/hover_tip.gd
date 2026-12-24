@@ -16,6 +16,9 @@
 class_name HoverTip
 extends Control
 
+## GARDENER-04：鼠标停到 / 离开窗里一个 meta 链接（`spore:<uid>` 等；空 = 离开）
+signal meta_hovered(meta: String)
+
 const MAX_WIDTH := 360.0     # 170 定稿：字大一号后 340 放不下武器那一行
 ## 185：只写文字的主窗按内容收窄，下限这么宽（道具窗固定 [constant MAX_WIDTH]）
 const MIN_WIDTH := 220.0
@@ -93,6 +96,8 @@ class TipWindow extends PanelContainer:
 	var honor_remaining: RichTextLabel
 	var honor_route := ""
 	var plain_body := ""
+	## 固定后换上的正文（格挡、护甲拆成「原值 +多出来的」）；空 = 和没固定时一样
+	var pinned_body := ""
 	var pinned_fight: Callable
 	var header_tags: RichTextLabel
 	var headline: RichTextLabel
@@ -110,6 +115,9 @@ class TipWindow extends PanelContainer:
 	var pot_on_pin := false
 	## P04：构筑三层的详情（固定后接在正文后面）
 	var build_detail := ""
+	## 作者 12-24：「词条」小节 —— 正文后面，和「战斗」同样的带字虚线；一条都没有就藏
+	var affix_dash: HBoxContainer
+	var affix_body: RichTextLabel
 	## 257：道具窗的赐福小节 —— 居中神名的虚线（[method titled_dash]）+ 两列行；没有就藏
 	var faith_dash: HBoxContainer
 	var faith_title: RichTextLabel
@@ -242,6 +250,10 @@ class TipWindow extends PanelContainer:
 		progress_column.add_child(honor_remaining)
 		body = _rich(width)
 		col.add_child(body)
+		affix_dash = titled_dash(width)
+		col.add_child(affix_dash)
+		affix_body = _rich(width)
+		col.add_child(affix_body)
 		faith_dash = titled_dash(width)
 		faith_title = faith_dash.get_child(1) as RichTextLabel
 		col.add_child(faith_dash)
@@ -328,6 +340,8 @@ class TipWindow extends PanelContainer:
 			story_body.hide()
 		honor_box.hide()
 		honor_route = ""
+		affix_dash.hide()
+		affix_body.hide()
 		faith_dash.visible = false
 		faith_body.visible = false
 		pot_dash.visible = false
@@ -341,10 +355,20 @@ class TipWindow extends PanelContainer:
 		var r := UiTheme.rich_block(width, UiTheme.RICH_SMALL_SIZE + 1)     # 悬浮窗整体比小字大一号（作者 10-21）
 		r.mouse_filter = Control.MOUSE_FILTER_PASS     # 关键词要收得到鼠标（meta 悬停），点击照样往上传给窗
 		r.meta_underlined = false     # 下划线由 BBCode 自己写（[u]），url 不再额外画
-		r.meta_hover_started.connect(func(meta): hover(String(meta)))
-		r.meta_hover_ended.connect(func(_meta): hover(""))
+		r.meta_hover_started.connect(func(meta):
+			hover(String(meta))
+			_meta_hover(String(meta)))
+		r.meta_hover_ended.connect(func(_meta):
+			hover("")
+			_meta_hover(""))
 		r.meta_clicked.connect(_meta_clicked)
 		return r
+
+	## GARDENER-04：停在 / 离开一个 meta 链接，通知外面的悬浮窗（棋盘要亮 / 灭相关的那一件）
+	func _meta_hover(meta: String) -> void:
+		var tip := get_parent() as HoverTip
+		if tip != null:
+			tip.meta_hovered.emit(meta)
 
 	func _meta_clicked(meta: Variant) -> void:
 		var link := String(meta)
@@ -463,6 +487,7 @@ class TipWindow extends PanelContainer:
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		plain_body = body_bb
+		pinned_body = String(full.get("pinned_body", ""))
 		var honor: Dictionary = full.get("honor", {})
 		honor_box.visible = not honor.is_empty()
 		honor_route = honor.get("route", "")
@@ -525,6 +550,11 @@ class TipWindow extends PanelContainer:
 		body.visible = has_body
 		if pinned:
 			show_pinned_details()
+		var affix := String(full.get("affix", ""))
+		affix_dash.visible = affix != ""
+		affix_body.visible = affix != ""
+		UiTheme.set_rich(affix_dash.get_child(1), String(full.get("affix_title", "")))
+		UiTheme.set_rich(affix_body, affix)
 		var faith := String(full.get("faith", ""))     # 257：赐福小节
 		faith_dash.visible = faith != ""
 		faith_body.visible = faith != ""
@@ -537,13 +567,12 @@ class TipWindow extends PanelContainer:
 		set_label.text = String(full.get("set", ""))
 
 	func show_pinned_details() -> void:
-		if item_mode and not honor_route.is_empty():
-			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
-		if item_mode and not build_detail.is_empty():     # P04：固定后展开构筑加成的分列详情（读原文，重复固定不重复接）
-			var raw := String(body.get_meta(&"raw", ""))
-			if not raw.ends_with(build_detail):
-				UiTheme.set_rich(body, (raw + "\n" if raw != "" else "") + build_detail)
-			body.visible = true
+		if item_mode:     # 每次都从原文拼起，重复固定不重复接；P04：构筑加成的分列详情接在最后
+			var parts := [pinned_body if pinned_body != "" else plain_body, honor_route, build_detail].filter(func(x: String) -> bool: return x != "")
+			var full_body := "\n".join(parts)
+			if full_body != plain_body:
+				UiTheme.set_rich(body, full_body)
+				body.visible = true
 		if item_mode and pinned_fight.is_valid():
 			var detail := String(pinned_fight.call())
 			if not detail.is_empty():
@@ -1226,10 +1255,15 @@ func _refresh_item() -> void:
 
 
 ## 300 §2.5（作者 2026-11-11）：右键单击做的事 —— 悬浮窗按钮里排第一的那颗（各屏都让它 = 双击动作）。
-## 灰着、要两步确认（放到地上、出售……）、没有按钮 → null，右键照旧钉窗：丢东西不该一下就发生
+## 灰着、要两步确认（放到地上、出售……）→ null，右键照旧钉窗：丢东西不该一下就发生。
+## 这一屏没给按钮、只接了双击（练习的样品、试阵台……）→ 右键就做双击那件事；双击也没接才钉窗
 static func quick_action(view: ContainerView, uid: int) -> ItemActions.Action:
-	if view == null or not view.actions_for.is_valid():
+	if view == null:
 		return null
+	if not view.actions_for.is_valid():
+		if view.item_double_clicked.get_connections().is_empty():
+			return null
+		return ItemActions.make(&"quick", "", view.item_double_clicked.emit.bind(view, uid))
 	var c := view.container()
 	var inst := c.get_item(uid) if c != null else null
 	var acts := ItemActions.pinned_guard(inst, view.actions_for.call(uid))
@@ -1308,9 +1342,9 @@ func _refit() -> void:
 	_panel.snap_frame_height()
 	if _panel.pinned:
 		_panel.position = at
-		if _panel.honor_box.visible:
-			var height := get_viewport_rect().size.y
-			if _panel.size.y > height and _panel.body.fit_content:
+		var height := get_viewport_rect().size.y
+		if _panel.honor_box.visible or (_panel.item_mode and _panel.size.y > height):     # 比屏幕还高：正文收短、里面能滚
+			if _panel.size.y > height:
 				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
 				_panel.body.fit_content = false
 				_panel.body.scroll_active = true
@@ -1344,6 +1378,7 @@ func follow(global_at: Vector2) -> void:
 
 ## 整串收掉
 func hide_tip() -> void:
+	meta_hovered.emit("")     # GARDENER-04：收窗不一定收到 meta_hover_ended，这里也通知一声熄灭
 	_close_from(1)
 	_panel.visible = false
 	_panel.reset_state()

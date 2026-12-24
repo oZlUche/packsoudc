@@ -38,6 +38,13 @@ static func frame_rule(t: TestCase, root: Window) -> void:
 	view.actions_for = func(_uid: int) -> Array: return [ItemActions.disable(ItemActions.make(&"quick", "go", func(): ran[0] += 1), "no")]
 	view.item_context.emit(view, inst.uid)
 	t.eq(ran[0], 1, "灰着的：不做")
+	view.actions_for = Callable()
+	view.item_context.emit(view, inst.uid)
+	t.check(tip.is_pinned(), "没按钮、双击也没接：钉窗")
+	tip.hide_tip()
+	view.item_double_clicked.connect(func(_v: ContainerView, uid: int) -> void: ran[0] = uid)
+	view.item_context.emit(view, inst.uid)
+	t.check(ran[0] == inst.uid and not tip.is_pinned(), "没按钮、接了双击（练习的样品）：右键 = 双击")
 	view.free()
 	tip.free()
 

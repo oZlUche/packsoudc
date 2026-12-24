@@ -14,7 +14,7 @@
   },
   "core_line": "天地：边缘贴近棋盘边界的道具成为【大地】，非【大地】道具中贴近棋盘中央的道具成为【穹顶】",
   "core_lines": {
-    "en": "Heaven and Earth: items whose edge touches the Board's border become Earth; of the rest, items near the Board's centre become Dome"
+    "en": "Heaven and Earth: items whose edge touches the Board's border become Earth; of the rest, items near the Board's center become Dome"
   },
   "deeds": [
     {

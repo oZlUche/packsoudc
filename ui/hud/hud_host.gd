@@ -99,9 +99,14 @@ func widget(id: StringName) -> HudWidget:
 	return widgets.get(id, null)
 
 
-## 186：给玩家的一句（[param urgent] = 要紧：朱红、停得久）。226 批一：提示行组件删了，转给告示层（[NoticeLayer]）
+## 186：地图上自己冒出来的一句，走告示层（[NoticeLayer]）。NOTICE-01：[param urgent] = 要你知道的、要紧（朱红卷、停得久）；否则顺便说一句
 func notice(text: String, urgent: bool = false) -> void:
-	NoticeLayer.post(self, text, urgent)
+	NoticeLayer.post(self, text, urgent, NoticeLayer.Kind.KNOW if urgent else NoticeLayer.Kind.ASIDE)
+
+
+## 要你知道、但不急的
+func tell(text: String) -> void:
+	NoticeLayer.post(self, text, false, NoticeLayer.Kind.KNOW)
 
 
 ## 全部刷一遍（地图屏每次动完调它；组件自己也订了各自的信号）。231 补充二：按住时只记下要刷（[method hold]）

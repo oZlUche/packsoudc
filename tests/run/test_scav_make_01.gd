@@ -277,9 +277,15 @@ static func run_book(t: TestCase) -> void:
 		var d := db.get_def(Makeshift.BASE[b])
 		t.check(d != null and d.description == "" and d.is_no_random_source() and d.is_run_only(), "%s 的底子：说明空、不随机出现" % b)
 	var f := _flow(t)
-	var rules := LevelModule.of(f.run).rules()
+	var lv := LevelModule.of(f.run)
+	var rules := lv.rules()
 	t.eq([rules.card(&"card_scavenger_book")["max"], rules.card(&"card_scavenger_polish")["max"]], [2, 2], "各最多两次")
 	t.check(rules.is_qual(&"card_scavenger_assemble"), "临时拼装是质变牌")
+	t.eq(lv._weight_now(&"card_scavenger_book"), 0.8, "图样册没拿过：权重 0.8")
+	t.eq(lv._weight_now(&"card_scavenger_polish"), 0.75, "别的牌权重不变")
+	lv.taken["card_scavenger_book"] = 1
+	t.eq(lv._weight_now(&"card_scavenger_book"), 0.6, "图样册拿过一次：权重 0.6")
+	t.eq(lv._weight_now(&"card_scavenger_polish"), 0.75, "别的牌仍不变")
 	_done(f)
 
 

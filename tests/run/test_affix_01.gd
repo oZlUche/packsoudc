@@ -269,3 +269,19 @@ static func run_tip_cost(t: TestCase) -> void:
 		var full := str(ItemTooltip.describe_full(item(g, &"bone_broadsword"), g))
 		var at := full.find(UiText.t("tip.f_stamina"))
 		t.check(at >= 0 and full.substr(at, 260).contains(TextTemplate.num(row[2])), "%s：%s" % [row[0], full.substr(at, 260)])
+
+
+static func run_section(t: TestCase) -> void:
+	t.begin("词条栏（作者 12-24）：没有就不出；格挡、护甲写总值，固定后才拆；没成立的不算进总值")
+	var db := Bags._db()
+	var plain := board(db, [[&"chain_mail", Vector2i.ZERO]])
+	t.eq(String(ItemTooltip.describe_full(item(plain, &"chain_mail"), plain)["affix"]), "", "没有词条不出这一栏")
+	var w := db.get_def(&"chain_mail").shape.size_rotated(0)
+	for row in [[Vector2i(w.x, 0), 152, true], [w, 140, false]]:
+		var g := board(db, [[&"chain_mail", Vector2i.ZERO, &"physic"], [&"bandage", row[0]]])
+		var full := ItemTooltip.describe_full(item(g, &"chain_mail"), g)
+		t.check(Glossary.strip_bbcode(String(full["body"])).contains(str(row[1])), "护甲写 %d" % row[1])
+		t.eq(String(full["pinned_body"]).contains("+12"), row[2], "拆分只在有差的时候写")
+		t.check(not String(full["body"]).contains("+12") and String(full["affix"]).contains("+12"), "那份只写在词条栏")
+	var store := _give(ItemInstance.create(db.get_def(&"chain_mail")), &"flat")
+	t.check(Glossary.strip_bbcode(String(ItemTooltip.describe_full(store)["body"])).contains("148"), "仓库里也是总值")

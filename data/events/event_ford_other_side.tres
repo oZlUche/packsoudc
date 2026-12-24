@@ -11,8 +11,8 @@
 
 [sub_resource type="Resource" id="Resource_63yai"]
 script = ExtResource("3_7lgqr")
-rarity_cap = 3
-rarity_floor = 3
+rarity_cap = 2
+rarity_floor = 2
 
 [sub_resource type="Resource" id="Resource_uth0c"]
 script = ExtResource("4_f1tui")
@@ -27,9 +27,9 @@ texts = {
 
 [sub_resource type="Resource" id="Resource_4qey3"]
 script = ExtResource("1_y2rmr")
-label = "「喊他过来。」（一件史诗，寒意升一级）"
+label = "「喊他过来。」（一件稀有，寒意升一级）"
 labels = {
-"en": "\"Call them over.\" (One Epic item; Chill rises one level)"
+"en": "\"Call them over.\" (One Rare item; Chill rises one level)"
 }
 outcomes = Array[ExtResource("2_f5csp")]([SubResource("Resource_63yai"), SubResource("Resource_uth0c"), SubResource("Resource_d1n4a")])
 

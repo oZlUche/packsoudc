@@ -127,6 +127,8 @@ static func settle_one(f: GameFlow) -> void:
 			f.leave_trophy()     # TROPHY-01：首领留下的大件不搬
 		GameFlow.Screen.LINK:
 			f.link_home()     # LINK-01：打赢核心以后回营
+		GameFlow.Screen.BOSS_LEAVE:
+			f.leave_after_boss()     # BOSS-STAY-01
 		GameFlow.Screen.SIDE_PICK:
 			parting(f)     # AREA-EVEN-01
 		GameFlow.Screen.EVENT:

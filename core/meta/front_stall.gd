@@ -113,6 +113,7 @@ func after_run(meta: MetaState, run_id: String, ratio: float) -> Vector2i:
 	last.clear()
 	if run_id == "" or not open(meta):
 		return Vector2i.ZERO
+	SameAgain.note_stall(meta.same, layout())     # AGAIN-01：客人来之前桌上的样子
 	var sum := Vector2i.ZERO
 	for sale in visits(meta, ratio):
 		var got: Array[String] = []
@@ -248,6 +249,67 @@ static func _least(from: Array[ItemInstance], rank: Callable) -> Array[ItemInsta
 			best = r
 			out = [i]
 	return out
+#endregion
+
+
+#region 照上回摆（AGAIN-01）
+## 记不记、照不照着摆：武器、防具、饰物、独一和带神的不进，免得手滑卖掉
+static func routine(def: ItemDef) -> bool:
+	return why_not_kind(def) == "" and not def.has_faith() and GridTidy.kind_of(def) > 2
+
+
+## 桌上现在怎么摆的（只算 [method routine]）
+func layout() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for it: ItemInstance in grid.items():
+		if routine(it.def):
+			out.append({"id": String(it.def.id), "x": it.origin.x, "y": it.origin.y, "rot": it.rotation})
+	return out
+
+
+func gaps_of(cells: Array) -> Array:
+	var here := layout()
+	return cells.filter(func(c: Dictionary) -> bool: return not here.has(c))
+
+
+## 照 [param cells] 摆要用哪几件：{"items": 一格一件（没有 = null）, "miss", "gaps"}。桌上的先用；这一轮没人要的不拿来凑
+func supply(meta: MetaState, cells: Array) -> Dictionary:
+	var pool := {}
+	for it: ItemInstance in grid.items() + meta.canteen.store.items() + meta.warehouse.items():
+		if grid.has_item(it.uid) or not fresh.has(it.uid) and why_not(meta, it) == "":
+			(pool.get_or_add(String(it.def.id), []) as Array).append(it)
+	var out := {"items": [], "miss": 0, "gaps": [] as Array[Dictionary]}
+	for c: Dictionary in cells:
+		var it: ItemInstance = (pool.get(String(c["id"]), []) as Array).pop_front()
+		(out["items"] as Array).append(it)
+		if it == null:
+			out["miss"] += 1
+			(out["gaps"] as Array[Dictionary]).append(c)
+	return out
+
+
+## 照着摆，缺的空着；桌上别的不挡就留在原处，挡着的收回仓库
+func lay_out(meta: MetaState, cells: Array) -> void:
+	grid.begin_batch()
+	var got: Array = supply(meta, cells)["items"]
+	var others: Array = grid.items().filter(func(it: ItemInstance) -> bool: return not got.has(it))
+	var spots := others.map(func(it: ItemInstance) -> Array: return [it.origin, it.rotation])
+	for it: ItemInstance in grid.items():
+		grid.remove(it.uid)
+	for i in cells.size():
+		var it: ItemInstance = got[i]
+		if it == null:
+			continue
+		if meta.canteen.store.has_item(it.uid):
+			meta.canteen.store.remove(it.uid)
+		elif meta.warehouse.has_item(it.uid):
+			meta.warehouse.remove(it.uid)
+		if not grid.place(it, Vector2i(int(cells[i]["x"]), int(cells[i]["y"])), int(cells[i]["rot"])):
+			BrewBarrel.send_home(meta, it)
+	for i in others.size():
+		if not grid.place(others[i], spots[i][0], spots[i][1]):
+			BrewBarrel.send_home(meta, others[i])
+	grid.end_batch()
 #endregion
 
 
