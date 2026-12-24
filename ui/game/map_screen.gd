@@ -300,11 +300,7 @@ func use_joint() -> void:
 		_joint_panel.done.connect(_joint_done)
 		_joint_panel.looked.connect(_view.focus)
 		add_child(_joint_panel)
-		_joint_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		_joint_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_joint_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_joint_panel.offset_right = -12
-		_joint_panel.offset_bottom = -176
+		_joint_panel.pin(12, 176)
 		_sync_station()
 
 
