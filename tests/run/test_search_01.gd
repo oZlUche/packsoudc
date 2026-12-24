@@ -8,12 +8,12 @@ const PrivateServices := preload("res://core/run/roles/private_services.gd")
 static var _last: GameFlow = null
 
 
-static func _at(spot: String, seed := 1, more := {}) -> GameFlow:
+static func _at(spot: String, seed_value := 1, more := {}) -> GameFlow:
 	if _last != null:
 		NodeTrial.leave(_last)
 	var f := NodeTrial.new_flow("user://test_search_01")
 	_last = f
-	var spec := {"kind": "search", "spot": spot, "seed": seed}
+	var spec := {"kind": "search", "spot": spot, "seed": seed_value}
 	spec.merge(more, true)
 	var why := NodeTrial.enter(f, spec)
 	assert(why == "", why)
@@ -38,19 +38,24 @@ static func _ground(f: GameFlow) -> Array:
 	return _names(f.run.storage)
 
 
+## 当成已经动过 [param n] 手
+static func _set_hand(st: Dictionary, n: int) -> void:
+	st["layer"] = n
+	st["taken"] = range(n)
+
+
 ## 换这个点的种子：第 [param bad] 手（从 0 数）出事、前面都没事；4 = 一直没事
 static func _rig(f: GameFlow, bad: int) -> GameFlow:
 	var st := _state(f)
-	var key := "layer" if st["kind"] == PuzzleSpot.WELL else "taken"
 	for s in 2000:
 		_node(f).content_seed = s
 		var hit := 0
 		while hit < 4:
-			st[key] = hit if key == "layer" else range(hit)
+			_set_hand(st, hit)
 			if f.run.events.spot_goes_wrong(_node(f)):
 				break
 			hit += 1
-		st[key] = 0 if key == "layer" else []
+		_set_hand(st, 0)
 		if hit == bad:
 			break
 	return f
@@ -254,10 +259,7 @@ static func run_luck(t: TestCase) -> void:
 		var f := _at(spot)
 		var node := _node(f)
 		for k in 4:
-			if spot == PuzzleSpot.WELL:
-				_state(f)["layer"] = k
-			else:
-				_state(f)["taken"] = range(k)
+			_set_hand(_state(f), k)
 			var said := PuzzleSpot.rope_chance(node) if spot == PuzzleSpot.WELL else PuzzleSpot.wake_chance(node)
 			var bad := 0
 			for s in 2000:
