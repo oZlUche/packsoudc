@@ -21,13 +21,21 @@ static func finish(run: RunState, spec: CombatantSpec) -> void:
 		return
 	if spec.role != null:
 		spec.stars.lines = spec.stars.lines.filter(func(l: Dictionary) -> bool:
-			return StarLines.Numbers.main(l["id"], l["extra"]) > spec.role.own_line(l["id"]))
+			var own := spec.role.own_line(l["id"])
+			var given := StarLines.Numbers.main(l["id"], l["extra"])
+			if own == 0:
+				return true
+			if given > own or given == own and StarLines.Numbers.side(l["id"], l["extra"]) > 0:     # 一样多，星轨还另有一样好处
+				spec.role.yield_line(l["id"])
+				return true
+			return false)
 	if spec.stars.has("ADBD"):
 		spec.set_rules.append(P07AndreusTenDodge.rule_for({"start": 0, "star": true,
 			"seed": hash("%d|star|%d|%d" % [run.run_seed, run.travel.current_id if run.travel != null else 0, run.travel.clock.total if run.travel != null else 0])}))
 	if spec.stars.lines.is_empty():
 		spec.stars = null
 	else:
+		spec.stars.quicken(spec)
 		spec.passives.append_array(spec.stars.notes())
 
 
@@ -66,7 +74,8 @@ static func laid_out(run: RunState) -> Array[String]:
 		read.append_array(core.lines(run))
 	var out: Array[String] = []
 	for all: bool in [true, false]:
-		for hit: Dictionary in core.Matcher.resolve(read, core.plain_rows(all) + StarGods.rows(run)):
+		for line: Dictionary in read:
+			var hit := core.match_line(line, core.plain_rows(all) + StarGods.rows(run), run.board)
 			var id := String(hit.get("id", ""))
 			if StarLines.Numbers.IDS.has(id) and not out.has(id):
 				out.append(id)

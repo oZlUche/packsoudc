@@ -100,6 +100,10 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		var origin := EliteOrigin.intel(node.content)     # ELITE-MOD-01
 		if origin != "":
 			text += "\n" + origin
+	if node != null and node.type in [&"battle", &"elite"] and not node.is_visited():     # TERRAIN-01
+		var ground := Terrain.intel(node.content)
+		if ground != "":
+			text += "\n" + ground
 	return _countdown_line(run, node, _guard_line(run, node, text))
 
 

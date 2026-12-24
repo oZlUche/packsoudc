@@ -1,0 +1,49 @@
+{
+  "id": "greylamp_brew_road",
+  "display_name": "路上喝的",
+  "display_names": {
+    "en": "One for the Road"
+  },
+  "faction": "greylamp",
+  "order": 10,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "greylamp_slow_barrel"
+  ],
+  "stages": [
+    {
+      "goal": "carry_kinds",
+      "where": "carry",
+      "params": {
+        "ids": [
+          "berry_wine",
+          "mushroom_brew",
+          "honey_mead",
+          "smoked_stout",
+          "herb_bitters",
+          "frost_cider",
+          "aged_berry_wine",
+          "aged_mushroom_brew",
+          "aged_honey_mead",
+          "aged_smoked_stout",
+          "aged_herb_bitters",
+          "aged_frost_cider"
+        ]
+      },
+      "text": "带着酿出来的酒出征，成功撤离",
+      "texts": {
+        "en": "Take one of your brews on a run and extract with it"
+      }
+    }
+  ],
+  "quote": "好不好喝，走过一趟的人说了算。",
+  "quotes": {
+    "en": "Whether it's any good is for someone who's walked the road to say."
+  },
+  "client": "灰灯的老会员",
+  "clients": {
+    "en": "Old Grey Lamp member"
+  },
+  "funds": 60
+}

@@ -31,6 +31,8 @@
     {"id": "rule_run", "after": 4, "name": "守规矩的出征", "camp": "expedition"},
     {"id": "ways_out", "after": 4, "name": "货车和信号烟"},
     {"id": "repeat_trip", "after": 4, "name": "照上回再来", "camp": "expedition"},
+    {"id": "terrain", "after": 4, "name": "战场的地形"},
+    {"id": "errand_hunters", "after": 4, "name": "有自己事的猎手"},
     {"id": "trophies", "after": 4, "name": "首领留下的大件", "commissions": ["legion_heavy_thing"]},
     {"id": "disaster_eve", "after": 4, "name": "灾变前夜"},
     {"id": "linked_trip", "after": 6, "name": "接着走下一张图"},

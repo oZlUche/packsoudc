@@ -103,6 +103,8 @@ func pay(ctx: RuleContext) -> void:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
 		if paid_stamina > 0 and ctx.owner.role != null:
 			ctx.owner.role.paid(ctx, resource_key, paid_stamina)     # 478
+		if not ctx.owner.terrain.is_empty():
+			Terrain.paid(ctx, paid_stamina)     # TERRAIN-01
 
 func trace_info(ctx: RuleContext) -> Dictionary:
 	var out := {"cost": "ResourceCost", "resource": String(resource_key), "need": summed if summed >= 0 else _amount_fp(ctx),

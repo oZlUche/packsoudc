@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_wcjth"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_l4873"]
+
+[sub_resource type="Resource" id="Resource_o0rgr"]
+script = ExtResource("1_wcjth")
+key = &"open"
+text = "别吓着羊。"
+texts = {
+"en": "Don't scare the sheep."
+}
+
+[sub_resource type="Resource" id="Resource_c8dij"]
+script = ExtResource("1_wcjth")
+key = &"status"
+text = "你往草里撒了什么？"
+texts = {
+"en": "What did you put in the grass?"
+}
+
+[sub_resource type="Resource" id="Resource_s7cge"]
+script = ExtResource("1_wcjth")
+key = &"reaction"
+text = "羊都散了！"
+texts = {
+"en": "You've scattered them!"
+}
+
+[sub_resource type="Resource" id="Resource_5n1ik"]
+script = ExtResource("1_wcjth")
+key = &"armor_break"
+text = "袄子破了，风大。"
+texts = {
+"en": "My coat's torn. It's windy."
+}
+
+[sub_resource type="Resource" id="Resource_ehkwx"]
+script = ExtResource("1_wcjth")
+key = &"hp_half"
+text = "我还得数羊呢。"
+texts = {
+"en": "I still have sheep to count."
+}
+
+[sub_resource type="Resource" id="Resource_8dhgw"]
+script = ExtResource("1_wcjth")
+key = &"hp_low"
+text = "别碰它们……"
+texts = {
+"en": "Leave them be..."
+}
+
+[sub_resource type="Resource" id="Resource_hwyjy"]
+script = ExtResource("1_wcjth")
+key = &"foe_low"
+text = "你也站不稳了。"
+texts = {
+"en": "You're wobbling too."
+}
+
+[sub_resource type="Resource" id="Resource_r6c3b"]
+script = ExtResource("1_wcjth")
+key = &"win"
+text = "一、二、三……"
+texts = {
+"en": "One, two, three..."
+}
+
+[sub_resource type="Resource" id="Resource_j0fxq"]
+script = ExtResource("1_wcjth")
+key = &"lose"
+text = "替我数完……"
+texts = {
+"en": "Finish the count for me..."
+}
+
+[resource]
+script = ExtResource("2_l4873")
+id = &"toll_shepherd"
+lines = Array[ExtResource("1_wcjth")]([SubResource("Resource_o0rgr"), SubResource("Resource_c8dij"), SubResource("Resource_s7cge"), SubResource("Resource_5n1ik"), SubResource("Resource_ehkwx"), SubResource("Resource_8dhgw"), SubResource("Resource_hwyjy"), SubResource("Resource_r6c3b"), SubResource("Resource_j0fxq")])

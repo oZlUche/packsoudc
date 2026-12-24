@@ -64,8 +64,14 @@ func own_line(id: String) -> int:
 		"ABCDA":
 			return 25 if team.get("formation", false) else 0
 		"ADCBA":
+			if int(team.get("rotation_relay", 0)) > 0:
+				return 1000     # 还带着换防：星轨上的没有这个，总是用自己的
 			return 100 if team.get("relay", false) else 0
 	return 0
+
+
+func yield_line(id: String) -> void:
+	team["formation" if id == "ABCDA" else "relay"] = false
 
 
 #region 齐步

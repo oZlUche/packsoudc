@@ -18,6 +18,13 @@ signal changed()
 signal hurried(h: Hunter)
 ## CHEST-01：听见铃响，往那个点去了
 signal heard(h: Hunter)
+## HUNTER-04：不追人的猎手那儿有事要说一声（文案键）；翻他的板车
+@warning_ignore("unused_signal")     # 由 ErrandHunter 发
+signal told(key: String)
+@warning_ignore("unused_signal")     # 同上
+signal cart_opened()
+## HUNTER-04：背着的羊把这件往外拱了一格
+signal nudged(inst: ItemInstance)
 
 const STREAM := &"hunters"
 const ENCOUNTER_PREFIX := "hunter_encounter:"
@@ -37,6 +44,8 @@ var last_loss_id: StringName = &""
 ## 423: which hunter def the last fight was against (the bubble lines are keyed by it)
 var last_fought: StringName = &""
 var _next_uid: int = 1
+## 正在和哪一名打
+var _fighting: Hunter = null
 ## BAG-PACK-01 贪婪之囊：空 = 没到上限；due = 预告过，玩家下一步时最近的猎手多走一步；done = 这张图用过了
 var greed: String = ""
 const GREED_DUE := "due"
@@ -54,6 +63,11 @@ func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> voi
 	run.hooks.register(&"fight_hunter", fight)
 	run.hooks.register(&"flee_hunter", flee)
 	run.hooks.register(&"hunter_hear", hear)
+	run.hooks.register(&"errand_deal", func(act: StringName) -> String: return ErrandHunter.deal(self, act))
+	if run.travel != null:
+		run.travel.crowd = func(to_id: int) -> int: return ErrandHunter.squeeze(run, to_id)
+	if run.events != null and not run.events.battle_finished.is_connected(_on_battle):
+		run.events.battle_finished.connect(_on_battle)
 	if run.events != null:
 		for id in defs:
 			for o in (defs[id] as HunterDef).options():
@@ -123,6 +137,11 @@ func by_uid(uid: int) -> Hunter:
 	return null
 
 
+func _on_battle(node: MapNode, _result: BattleResult, won: bool) -> void:
+	if won and not paused() and node != null and run.map.has_node(node.id):
+		ErrandHunter.fought(run, node.id)
+
+
 func alive() -> Array[Hunter]:
 	var out: Array[Hunter] = []
 	for h in hunters:
@@ -145,13 +164,14 @@ func senses_player(h: Hunter) -> bool:
 	return distance_to_player(h) <= sense_range(h)
 
 
-## 玩家现在看得见的：一直可见的、进了 near_range 的、进了侦察距离的（上下文的 scout_range）
+## 追你的猎手里玩家现在看得见的：一直可见的、进了 near_range 的、进了侦察距离的（上下文的 scout_range）。
+## 不追人的一直看得见，用 [method ErrandHunter.of] 取
 func visible_hunters() -> Array[Hunter]:
 	var out: Array[Hunter] = []
 	var scout := run.buff_context().scout_range
 	for h in alive():
 		var def := def_of(h)
-		if def == null:
+		if def == null or h.is_errand():
 			continue
 		var d := distance_to_player(h)
 		match def.visibility:
@@ -207,7 +227,7 @@ func allowed_moves(h: Hunter) -> Array[int]:
 			if other.node_id == id or (not other.territory.is_empty() and other.territory.has(id)):
 				blocked = true
 				break
-		if not blocked:
+		if not blocked and not ErrandHunter.scared_off(self, h, id):
 			out.append(id)
 	return out
 #endregion
@@ -229,6 +249,9 @@ func on_player_step() -> void:
 			h.cooldown = maxi(0,h.cooldown-1)
 			sync_race()
 			continue
+		if h.is_errand():
+			ErrandHunter.step(self, h)
+			continue
 		if h.cooldown > 0:
 			h.cooldown -= 1
 			continue
@@ -243,6 +266,9 @@ func on_player_step() -> void:
 		_move(h)
 		if not fresh:
 			_chase(h)
+	var pushed := ErrandHunter.nudge(run)
+	if pushed != null:
+		nudged.emit(pushed)
 	_greed_step()
 	_update_sense()
 	check_engagement()
@@ -278,6 +304,9 @@ func spawn() -> void:
 		h.territory = _territory_around(home, def.territory_radius)
 		h.loss_id = def.pick_option(self)     # 134：战败结果档生成时就定，跟着存档
 		h.local = LocalHunter.pick(run, h.uid)     # HUNTER-02
+		var who := ErrandHunter.pick(run, def, h.uid) if h.local == &"" else &""     # HUNTER-04
+		if who != &"":
+			ErrandHunter.begin(self, h, who)
 		hunters.append(h)
 		taken.append(home)
 
@@ -332,7 +361,7 @@ func hear(node_id: int) -> bool:
 	var best: Hunter = null
 	for h in alive():
 		var def := def_of(h)
-		if def == null or def.speed <= 0 or h.guarding or h.uid == run.race.get("uid", -1):
+		if def == null or def.speed <= 0 or h.guarding or h.is_errand() or h.uid == run.race.get("uid", -1):
 			continue
 		if best == null or metric.distance(h.node_id, node_id) < metric.distance(best.node_id, node_id):
 			best = h
@@ -437,7 +466,7 @@ func greed_target() -> Hunter:
 	var best: Hunter = null
 	for h in alive():
 		var def := def_of(h)
-		if def == null or def.speed <= 0 or h.cooldown > 0 or h.guarding or h.uid == run.race.get("uid", -1):
+		if def == null or def.speed <= 0 or h.cooldown > 0 or h.guarding or h.is_errand() or h.uid == run.race.get("uid", -1):
 			continue
 		if best == null or distance_to_player(h) < distance_to_player(best):
 			best = h
@@ -472,6 +501,8 @@ func greed_hint(h: Hunter) -> String:
 
 func _update_sense() -> void:
 	for h in alive():
+		if h.is_errand():
+			continue
 		var now := senses_player(h) or SignalSmoke.burning(run) or TrophyModule.hunted(run)
 		if now and not h.sensed:
 			sensed.emit(h)
@@ -507,7 +538,7 @@ func check_engagement() -> bool:
 		return false     # 局内技能「躲避」（082）：这几步够不着
 	for h in alive():
 		var def := def_of(h)
-		if def == null or h.cooldown > 0:
+		if def == null or h.cooldown > 0 or h.errand.has("met"):
 			continue
 		if distance_to_player(h) <= def.engage_range:
 			_engage(h, def)
@@ -518,6 +549,10 @@ func check_engagement() -> bool:
 func _engage(h: Hunter, def: HunterDef) -> void:
 	h.chase = 0     # 320 A10：撞上一次就清掉攒的，打完 / 逃掉不能立刻再追上来
 	var node := run.current_node()
+	if h.is_errand():
+		h.errand["met"] = true
+		run.events.set_pending(node, ErrandHunter.encounter(self, h), TYPE, {"hunter": h.uid})
+		return
 	var ev := _encounter_def(def, loss_option_of(h))
 	run.events.set_pending(node, ev, TYPE, {"hunter": h.uid})
 
@@ -589,16 +624,20 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 	var loot_ctx := run._loot_context()
 	loot_ctx.drop_mult *= def.drop_mult
 	last_loss_id = &""
-	last_fought = def.id
+	last_fought = h.local if h.local != &"" and BarkDef.get_def(h.local) != null else def.id     # 本地的、不追人的说自己的话
 	var racing: bool = uid == run.race.get("uid",-1)
 	if racing:
 		run.events.race_wounded = false
 		run.events.race_cargo = run.race
+	_fighting = h
 	var won := run.events.fight_content(node, TYPE, content, loot_ctx, loss_cost_of(def))
+	_fighting = null
 	if racing:
 		run.events.race_cargo = {}
 	if won:
 		h.alive = false
+		if h.is_errand():
+			ErrandHunter.beaten(run, h)
 	else:
 		var option := loss_option_of(h)
 		last_loss_id = option.id if option != null else &""
@@ -612,6 +651,12 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 			SupplyRace.after_loss(run,h,run.events.race_wounded,step_count())
 	changed.emit()
 	return won
+
+
+## 打赢猎手的尸体：不追人的那两位多掉自己的东西（[method RunState._won_corpse]）
+func on_loot(corpse: GridInventory) -> void:
+	if _fighting != null and _fighting.is_errand():
+		ErrandHunter.spoils(run, _fighting, corpse)
 
 
 ## 逃跑：掷成功率。逃掉它歇几步；没逃掉扣体力、背虚弱（248），调用方接着开打。返回逃没逃掉
@@ -677,7 +722,7 @@ func build_content(h: Hunter, node: MapNode) -> Dictionary:
 			return {}
 		who = entry.enemy
 	var boost := {"quality": run.difficulty.enemy_weapon_quality} if run.difficulty != null and run.difficulty.enemy_weapon_quality > 0 else {}     # 360 第二批：A8 起
-	var built := EnemyPlacer.build_content(run.enemies.enemy(who), pool, run.items, wanted, r, null, null, boost)
+	var built := EnemyPlacer.build_content(run.enemies.enemy(who), pool, run.items, wanted, r, null, null, boost, ErrandHunter.armed_with(h))
 	var content: Dictionary = built.get("content", {})     # build_content 的回报是 {content, dropped}，和 NodeEvents._enemy_for 一样只取内容
 	EnemyKit.stamp_hp(content, hp_mult())
 	EnemyKit.stamp_stamina(content, run.enemy_stamina_mult())     # 454
@@ -755,7 +800,10 @@ func restore(d: Dictionary) -> void:
 	hunters.clear()
 	for row in d.get("hunters", []):
 		if row is Dictionary:
-			hunters.append(Hunter.from_dict(row))
+			var h := Hunter.from_dict(row)
+			hunters.append(h)
+			if h.is_errand():
+				ErrandHunter.wake(self, h, row)
 #endregion
 
 
