@@ -58,7 +58,7 @@ static func _up(raw: int, percent: int) -> int:
 
 static func run_numbers(t: TestCase) -> void:
 	t.begin("数字：每条的底数，和每多一枚加多少")
-	var want := {"BB": [4, 0, "B", 5, 0], "CC": [40, 0, "C", 50, 0], "DD": [16, 7, "D", 19, 8], "BAB": [15, 0, "B", 20, 0],
+	var want := {"BB": [5, 0, "B", 7, 0], "CC": [40, 0, "C", 50, 0], "DD": [16, 7, "D", 19, 8], "BAB": [15, 0, "B", 20, 0],
 		"CDC": [55, 1, "C", 65, 1], "DCD": [35, 0, "D", 45, 0], "ADBD": [4, 1, "D", 3, 1], "ABCDA": [25, 15, "D", 30, 15], "ADCBA": [140, 0, "C", 160, 0]}
 	for id: String in StarLines.IDS:
 		var w: Array = want[id]
@@ -261,20 +261,26 @@ static func run_relay(t: TestCase) -> void:
 
 
 static func run_heal(t: TestCase) -> void:
-	t.begin("细流：有效治疗多回 4 点，多一枚水 5 点，一秒最多一次；满血不算，溢出不给")
-	for row: Array in [[{}, 4], [{"B": 1}, 5]]:
-		var ctx := BattleContext.create(CombatantRuntime.from_spec(_me([["BB", row[0]]]), 0), CombatantRuntime.from_spec(_foe(), 1), RandomNumberGenerator.new())
-		var me := ctx.sides[0]
-		t.eq(me.heal(ctx, ONE), 0, "满血")
-		me.resources.change(BattleStats.RES_HP, -50 * ONE, &"fixture")
-		t.eq(me.heal(ctx, 10 * ONE), (10 + row[1]) * ONE, "第一次")
-		ctx.now = ONE - 1
-		t.eq(me.heal(ctx, 5 * ONE), 5 * ONE, "不到一秒")
-		ctx.now = ONE
-		t.eq(me.heal(ctx, 5 * ONE), (5 + row[1]) * ONE, "满一秒")
-	var near := CombatantRuntime.from_spec(_me([["BB", {}]]), 0)
-	near.resources.change(BattleStats.RES_HP, -2 * ONE, &"fixture")
-	t.eq(near.heal(null, ONE), 2 * ONE, "只回到满")
+	t.begin("细流：每 5 秒回 5 点，多一枚水 7 点；满血不记；算一次治疗，截得走；没有这条线的局不多出时刻")
+	for row: Array in [[{}, 5], [{"B": 1}, 7]]:
+		var me := _me([["BB", row[0]]])
+		var ctx := BattleContext.create(CombatantRuntime.from_spec(me, 0), CombatantRuntime.from_spec(_foe(), 1), RandomNumberGenerator.new())
+		var who: CombatantRuntime = ctx.sides[0]
+		t.eq(who.stars.next_due(), 5 * ONE, "头一次在第 5 秒")
+		ctx.now = 5 * ONE
+		who.stars.resolve_due(ctx, who)
+		t.eq([who.stars.next_due(), ctx.log.size()], [10 * ONE, 0], "满血：不回、不记，照样等 5 秒")
+		who.resources.change(BattleStats.RES_HP, -50 * ONE, &"fixture")
+		ctx.now = 10 * ONE
+		who.stars.resolve_due(ctx, who)
+		t.eq(who.resources.current(BattleStats.RES_HP), (50 + row[1]) * ONE, "回 %d 点" % row[1])
+		who.stars.resolve_due(ctx, who)
+		t.eq(who.resources.current(BattleStats.RES_HP), (50 + row[1]) * ONE, "同一刻不多回")
+		t.eq(who.heal(ctx, 10 * ONE), 10 * ONE, "别的治疗不再多回")
+	var spec := _me([["BB", {}]])
+	var far := _fight(spec, 23.0)
+	t.eq(_lit(far, "BB").map(func(e: BattleEvent) -> int: return e.time % (5 * ONE)).filter(func(x: int) -> bool: return x != 0), [], "都在 5 的倍数")
+	t.eq(_me([["CC", {}]]).stars.fresh().next_due(), -1, "没有细流：没有这个时刻")
 
 
 static func run_tough(t: TestCase) -> void:
@@ -293,7 +299,7 @@ static func run_tough(t: TestCase) -> void:
 		var before: int = hp.call()
 		DamageResolver.deal(ctx, me, 20 * ONE, DamageTypes.PHYSICAL, 1, 9, DamagePacket.Route.EFFECT)
 		t.check(hp.call() < before, "第二次不再回")
-		t.eq(me.heal(ctx, ONE), 5 * ONE, "星轨自己回的不用掉细流")
+		t.eq(me.heal(ctx, ONE), ONE, "治疗不带出细流")
 	t.begin("硬撑：自己伤自己不算；一下打死救不回来")
 	var ctx2 := BattleContext.create(CombatantRuntime.from_spec(_me([["BAB", {}]]), 0), CombatantRuntime.from_spec(_foe(), 1), RandomNumberGenerator.new())
 	DamageResolver.deal(ctx2, ctx2.sides[0], 70 * ONE, DamageTypes.PHYSICAL, 0, 1)

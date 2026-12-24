@@ -44,7 +44,6 @@ var _rat := 0
 var _last := 0
 ## 接力：最近几手 [uid, 规则]
 var _hands: Array[Array] = []
-var _healing := false
 #endregion
 
 
@@ -282,25 +281,32 @@ static func _waits(me: CombatantRuntime, rt: RuleRuntime) -> bool:
 ## 挨了一下、还没判死：硬撑
 func hurt(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> void:
 	for i: int in _guards:
-		_healing = true
 		var got := (_guards[i] as Endurance).after_damage(ctx, me, packet)
-		_healing = false
 		if got > 0:
 			_note(ctx, me, i, {"amount": got})
 
 
-## 真的回上生命了：细流再多回几点，返回实际多回的（定点）
-func healed(ctx: BattleContext, me: CombatantRuntime) -> int:
-	var total := 0
+## 细流：下一次什么时候（没有 = -1）
+func next_due() -> int:
+	var best := -1
 	for i in lines.size():
-		if lines[i]["id"] != "BB" or _healing or _now(ctx) < int(_ready.get(i, 0)):
+		if lines[i]["id"] == "BB" and (best < 0 or _trickle_at(i) < best):
+			best = _trickle_at(i)
+	return best
+
+
+func resolve_due(ctx: BattleContext, me: CombatantRuntime) -> void:
+	for i in lines.size():
+		if lines[i]["id"] != "BB" or _trickle_at(i) > ctx.now:
 			continue
-		var got := me.resources.change(BattleStats.RES_HP, _main(i) * StatMath.ONE, BattleEvent.REASON_HEAL)
+		_ready[i] = ctx.now + Numbers.TRICKLE_WAIT * StatMath.ONE
+		var got := me.heal(ctx, _main(i) * StatMath.ONE)
 		if got > 0:
-			_ready[i] = _now(ctx) + Numbers.TRICKLE_WAIT * StatMath.ONE
 			_note(ctx, me, i, {"amount": got})
-		total += got
-	return total
+
+
+func _trickle_at(i: int) -> int:
+	return int(_ready.get(i, Numbers.TRICKLE_WAIT * StatMath.ONE))
 #endregion
 
 
@@ -332,6 +338,8 @@ static func describe(id: String, extra: Dictionary = {}) -> String:
 	match id:
 		"CC", "DD", "ABCDA":
 			return UiText.t("star.do_" + id) % ([Numbers.KINDLE_EVERY, n] if id == "CC" else [n, more])
+		"BB":
+			return UiText.t("star.do_BB") % [Numbers.TRICKLE_WAIT, n]
 		"DCD":
 			return UiText.t("star.do_DCD") % [n, TextTemplate.num(Numbers.DRAFT_WAIT)] + (UiText.t("star.more_DCD") % more if more > 0 else "")
 		"BAB":

@@ -11,15 +11,15 @@ const KINDLE_EVERY := 4
 ## 引火、热流：隔几秒才有下一次
 const FLAME_WAIT := 2.5
 const DRAFT_WAIT := 3.0
-## 细流：隔几秒才有下一次
-const TRICKLE_WAIT := 1
+## 细流：隔几秒回一次
+const TRICKLE_WAIT := 5
 
 
 ## 主要的那个数：点数、百分数，游走是隔几次
 static func main(id: String, extra: Dictionary = {}) -> int:
 	match id:
 		"AA": return 8 + 4 * _n(extra, "A")
-		"BB": return 4 + _n(extra, "B")
+		"BB": return 5 + 2 * _n(extra, "B")
 		"CC": return 40 + 10 * _n(extra, "C")
 		"DD": return 16 + 3 * _n(extra, "D")
 		"ABA": return 30 + 10 * _n(extra, "A") + 5 * _n(extra, "B")

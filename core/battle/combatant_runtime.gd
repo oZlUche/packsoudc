@@ -882,8 +882,6 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		more += StatMath.mul(actual, StatMath.from_percent(boost))
 	if more > 0:
 		actual += resources.change(BattleStats.RES_HP, more, reason)
-	if actual > 0 and stars != null:
-		actual += stars.healed(ctx, self)
 	if ctx != null and actual > 0 and role != null:
 		role.healed(ctx, self, actual)
 	if ctx != null and actual > 0:
