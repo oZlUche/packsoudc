@@ -51,7 +51,7 @@ const KNOWN_TARGETS := ["carried", "entrusted", "lost", "sacrificed", "homed", "
 #region 哪些局参与
 ## 正式地图（有持久战利品）：教程、试玩切片不参与
 static func map_of(chapter: ChapterDef, tutorials: Array) -> StringName:
-	if chapter == null or chapter.id == &"" or tutorials.has(chapter) or chapter.profile == &"slice":
+	if chapter == null or chapter.id == &"" or tutorials.has(chapter) or chapter.profile == &"slice" or SideAreas.is_side(chapter):
 		return &""
 	return chapter.id
 

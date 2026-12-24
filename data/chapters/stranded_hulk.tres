@@ -94,6 +94,13 @@ drop_rule = &"standard"
 carry_rule = &"standard"
 encumbrance_rules = &"standard"
 node_rules = &"standard"
+chapter_events = {
+"event": {
+"event_hulk_bunk": 1,
+"event_hulk_log": 1,
+"event_hulk_tables": 1
+}
+}
 economy_rules = &"standard"
 order = 9
 requires_unlock = &"prologue2_done"

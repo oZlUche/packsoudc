@@ -77,6 +77,7 @@ const PERGOLA_H := 950.0
 var flow: GameFlow = null
 ## 282：散货摊的摊主（固定摊不站人；跟着散货摊的台子一起显隐）
 var npc: NpcBadge = null
+var _extra: OptionButton = null
 var font: Font = null
 var _stage: MarketStage = null
 var _funds: CoinLabel = null
@@ -160,6 +161,14 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	UiTheme.dress_wood_option(_order, 15)
 	_order.item_selected.connect(func(i: int) -> void: order_kind(StringName(String(_order.get_item_metadata(i)))))
 	_stage.add_child(_order)
+	_extra = OptionButton.new()     # NPC-01：店主多摆的那一件要哪一类
+	_extra.name = "ExtraKind"
+	_extra.focus_mode = Control.FOCUS_NONE
+	_extra.fit_to_longest_item = false
+	_extra.tooltip_text = UiText.t("regular.extra_tip")
+	UiTheme.dress_wood_option(_extra, 15)
+	_extra.item_selected.connect(func(i: int) -> void: flow.choose_extra_kind(StringName(String(_extra.get_item_metadata(i)))))
+	_stage.add_child(_extra)
 	_tip = HoverTip.new()
 	_tip.top_level = true     # 不占排版
 	add_child(_tip)
@@ -176,6 +185,8 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stage.add_child(_restock)
 	npc = NpcBadge.make(NpcDef.STALL_KEEPER, flow.meta, flow.items)
 	npc.note_above = true
+	npc.flow = flow     # NPC-01
+	npc.on_done = func(_got: ItemInstance): changed.emit()
 	_stage.add_child(npc)
 	carry_list.locate_requested.connect(_on_wish_locate)
 	carry_list.plot_requested.connect(_on_plot_requested)
@@ -298,12 +309,13 @@ func rebuild(keep_page: bool = true) -> void:
 	_refresh.price = Market.refresh_cost(flow.meta, flow.market())
 	_refresh.poor = Market.can_refresh(flow.meta, flow.market(), flow.items) != ""
 	_fill_order()
+	_fill_extra()
 	_refresh.tooltip_text = UiText.t("market.locked")     # 钱不够：键压灰、价钱写红就是了，悬停照旧说换什么
 	_tracked = tracked_ids()
 	if flow.meta.market_stock.is_empty():
 		_note = _make_note(UiText.t("market.empty"))
 	else:
-		var n := mini(flow.meta.market_stock.size(), _stage.spots().size())
+		var n := mini(flow.meta.market_stock.size(), _stage.spots(flow.meta.market_stock.size()).size())
 		for i in n:
 			_add_spot(i)
 	_place()
@@ -333,6 +345,9 @@ func _add_spot(i: int) -> void:
 	var frame: Control = view
 	var price := PriceTag.coins(Market.price_of(flow.market(), def))
 	price.title = Names.of(def) if def != null else ""     # 作者 2026-12-05：价签上写货名
+	var back := Regulars.resale(flow.meta, def, flow.sell_ratio())     # NPC-01
+	if back >= 0:
+		price.suffix = UiText.t("regular.resale") % back
 	view.tracked_ids = _tracked
 	price.sold = sold
 	price.poor = not sold and flow.meta.funds < price.coin
@@ -465,8 +480,10 @@ func _place() -> void:
 		npc.fit(_stage.to_local_rect(layout["npc"]))
 	_refresh.scale_k = _stage.scale_factor()
 	_refresh.position = _stage.at(REFRESH_AT)
+	_extra.size = _extra.get_combined_minimum_size()
 	_order.size = _order.get_combined_minimum_size()
 	_order.position = _refresh.position + Vector2(_refresh.size.x - _order.size.x, -_order.size.y - 6.0)
+	_extra.position = _refresh.position + Vector2(_refresh.size.x - _extra.size.x, -_extra.size.y - 6.0 - (_order.size.y + 6.0 if _order.visible else 0.0))
 	_restock.position = _stage.at(RESTOCK_AT.position)
 	_restock.size = RESTOCK_AT.size
 	_restock.scale = Vector2.ONE * _stage.scale_factor()
@@ -474,7 +491,7 @@ func _place() -> void:
 		var ns := _note.get_combined_minimum_size()
 		_note.size = ns
 		_note.position = Vector2((_stage.size.x - ns.x) * 0.5, _stage.size.y * 0.4)
-	var spots := _stage.spots()
+	var spots := _stage.spots(_views.size())
 	_slot_spot = spot_order(_views.map(func(v: InventoryView) -> Vector2i: return v.inventory.size), spots)
 	var cells: Array[float] = []
 	var feet: Array[Vector2] = []
@@ -543,6 +560,19 @@ func toggle_lock(i: int) -> bool:
 	var on := flow.toggle_market_lock(i)
 	changed.emit()
 	return on
+
+
+## NPC-01：店主那三段办完才有
+func _fill_extra() -> void:
+	_extra.visible = Regulars.has_perk(flow.meta, NpcDef.SHOPKEEPER)
+	if not _extra.visible:
+		return
+	_extra.clear()
+	for kind: StringName in [&""] + Market.order_kinds(flow.market()):
+		_extra.add_item(UiText.t("regular.extra") % (UiText.t("regular.extra_any") if kind == &"" else Glossary.tag_name(kind)))
+		_extra.set_item_metadata(_extra.item_count - 1, String(kind))
+		if kind == Regulars.extra_kind(flow.meta):
+			_extra.select(_extra.item_count - 1)
 
 
 ## TECH-TREE-01：订货格的大类单子 —— 没货的灰着；没选这种进货法就收起

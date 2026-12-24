@@ -1,0 +1,96 @@
+## GLOVE-01：三双靴子（设计稿 docs/plans/2026-12-24-gloves-and-boots.md）。碰到背包最下一排才算穿着，一次只算靠左的那双。
+##
+## 这里只管摆法和说明，用起来在 [BootsRun]：
+## - 毡靴：每图头几次超重多付的行动点各少 1
+## - 钉靴：走进战斗点的那一场，开战多一截护甲；在船骸和山径翻倍
+## - 软底鞋：每图一次，走过一个普通战斗点不打；敌人和东西都留在原处
+class_name Boots
+extends RefCounted
+
+const FELT := &"felt_boots"
+const NAILED := &"nailed_boots"
+const SOFT := &"soft_soles"
+const IDS: Array[StringName] = [FELT, NAILED, SOFT]
+
+const FELT_USES := 2
+const NAILED_ARMOR := 24
+const NAILED_MULT := 2
+const NAILED_CHAPTERS: Array[StringName] = [&"stranded_hulk", &"thunder_ridge"]
+
+
+#region 穿没穿着
+static func is_boots(def: ItemDef) -> bool:
+	return def != null and IDS.has(def.id)
+
+
+## 背包最下一排（能放东西的格子里最低的那排）；没有格子 = -1
+static func bottom_row(board: GridInventory) -> int:
+	for y in range(board.size.y - 1, -1, -1):
+		for x in board.size.x:
+			if board.is_covered(Vector2i(x, y)):
+				return y
+	return -1
+
+
+## 现在穿着的那双；没穿 = null
+static func worn(board: GridInventory) -> ItemInstance:
+	if board == null:
+		return null
+	var best: ItemInstance = null
+	var best_x := 0
+	var row := -2     # 有靴子才去找最下一排
+	for it: ItemInstance in board.items():
+		if not is_boots(it.def) or it.is_benched() or Showcase.shown(board, it):
+			continue
+		if row == -2:
+			row = bottom_row(board)
+		var x := _left_on(it, row)
+		if x >= 0 and (best == null or x < best_x):
+			best = it
+			best_x = x
+	return best
+
+
+static func wearing(board: GridInventory, id: StringName) -> bool:
+	var it := worn(board)
+	return it != null and it.def.id == id
+
+
+## 这件在 [param row] 那排最左的格子；没碰到 = -1
+static func _left_on(it: ItemInstance, row: int) -> int:
+	var x := -1
+	for local in it.cells():
+		var c := it.origin + local
+		if c.y == row and (x < 0 or c.x < x):
+			x = c.x
+	return x
+
+
+## 背包里没起作用的靴子（没穿上、或者已经穿着另一双）：图标要变淡
+static func idle(board: ItemContainer, inst: ItemInstance) -> bool:
+	var grid := board as GridInventory
+	return inst != null and is_boots(inst.def) and grid != null and grid.requires_bag and grid.has_item(inst.uid) and worn(grid) != inst
+#endregion
+
+
+## 悬浮窗：规则一行；在背包里时写穿没穿着
+static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
+	var out: Array[String] = []
+	if inst == null or not is_boots(inst.def):
+		return out
+	match inst.def.id:
+		FELT:
+			out.append(UiText.t("tip.felt_boots") % FELT_USES)
+		NAILED:
+			out.append(UiText.t("tip.nailed_boots") % NAILED_ARMOR)
+		SOFT:
+			out.append(UiText.t("tip.soft_soles"))
+	out.append("[color=@dim]%s[/color]" % UiText.t("tip.boots_rule"))
+	var grid := board as GridInventory
+	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid):
+		return out
+	if worn(grid) == inst:
+		out.append("[color=@grant]%s[/color]" % UiText.t("tip.boots_on"))
+	else:
+		out.append("[color=@dim]%s[/color]" % UiText.t("tip.boots_other" if worn(grid) != null and _left_on(inst, bottom_row(grid)) >= 0 else "tip.boots_off"))
+	return out

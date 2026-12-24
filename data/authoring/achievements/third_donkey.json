@@ -1,0 +1,14 @@
+{
+  "id": "third_donkey",
+  "display_name": "它认得路",
+  "display_names": {
+    "en": "It Knows the Way"
+  },
+  "description": "陪掉队的驴走完三段路。",
+  "descriptions": {
+    "en": "See the stray donkey through all three parts of its journey."
+  },
+  "order": 30,
+  "kind": "feat",
+  "target": "third_donkey"
+}
