@@ -164,7 +164,7 @@ static func _check_stack(t: TestCase, r: RunState, edge: Vector2i, old_cell: Vec
 			if not lv._next_is_qual():
 				break
 			lv.pick(0)
-		var slot := lv.offer().find(&"card_scavenger_stitch")
+		var slot := S.offer_slot(lv, &"card_scavenger_stitch")
 		if slot < 0:
 			t.check(false, "密针脚后续选项")
 			return

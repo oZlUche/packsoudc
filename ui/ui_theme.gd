@@ -719,9 +719,14 @@ static func hbox(separation: int = 8) -> HBoxContainer:
 static func grid(columns: int, gap: int) -> GridContainer:
 	var g := GridContainer.new()
 	g.columns = columns
+	grid_gap(g, gap)
+	return g
+
+
+## 改格子之间的缝（横竖一样）
+static func grid_gap(g: GridContainer, gap: int) -> void:
 	g.add_theme_constant_override("h_separation", gap)
 	g.add_theme_constant_override("v_separation", gap)
-	return g
 
 
 static func hflow(gap: int) -> HFlowContainer:
