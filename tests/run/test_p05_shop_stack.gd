@@ -2,6 +2,7 @@
 ## 破损只打一次折；离店再来，他按整摞要价（不能用一件的钱买回整摞）。真成交核双方账，三套局内规则都跑；期望值按配置在这里独立手算，不写死
 extends RefCounted
 
+const Formal := preload("res://tests/run/p04_formal.gd")
 const G := preload("res://tests/run/test_god_cards_388.gd")
 const RULES: Array[StringName] = [&"standard", &"prologue", &"slice_ruins"]
 
@@ -197,6 +198,7 @@ static func run_merchant_short(t: TestCase) -> void:
 static func run_mixed_and_split(t: TestCase) -> void:
 	t.begin("P05-3 局内整摞 · 多件混放按 uid 各算再相加；拆开卖不比整摞多（floor 只会让拆开更亏），整摞不超过 件数 × 定价 × 比例；破损只打一次折")
 	var items := TestSupport.load_content("free_mode", ["faiths"]).items
+	Formal.hold_later(items)     # 固定种子的货架用旧的随机池，留得出放三件的地方
 	var r := _rules(&"standard")
 	var a := _crystal(items, 5)
 	var b := _crystal(items, 7, 1)

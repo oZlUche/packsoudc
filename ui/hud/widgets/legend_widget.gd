@@ -220,6 +220,12 @@ func refresh() -> void:
 		_add_row(&"", UiText.t("hud.you"), UiTheme.ART_LEGEND_PAWN)
 	for t in types():
 		_add_row(t, MapNodeStyle.name_of(t), UiTheme.ART_LEGEND_FLAG if t == &"spawn" else "")
+	if run.weather != &"":     # WEATHER-01：这一趟的天候，停上去看一好一坏
+		_add_row(&"", Weather.title(run.weather), "")
+		var row := _rows.get_child(-1) as Control
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = Weather.tip(run.weather)
+		(row.get_child(0) as _Mark).weather = run.weather
 	var produce := produce_lines()
 	if not produce.is_empty():
 		_add_row(&"", UiText.t("hud.produce"), "", false)
@@ -291,12 +297,16 @@ class _Mark:
 	var type: StringName = &""
 	## 184：整张小图（棋子、小旗），不按类型色着色
 	var art_name: String = ""
+	var weather: StringName = &""
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(ICON, ICON)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		if weather != &"":
+			WeatherMark.draw_kind(self, weather, Rect2(Vector2.ZERO, size), Color.WHITE)
+			return
 		if art_name != "":
 			var pic := UiTheme.art_cached(art_name)
 			if pic != null:

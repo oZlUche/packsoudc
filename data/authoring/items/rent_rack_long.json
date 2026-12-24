@@ -1,0 +1,19 @@
+{
+  "id": "rent_rack_long",
+  "display_name": "长条架",
+  "display_names": {
+    "en": "Long Rack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11111111"
+  ],
+  "material": "wood",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

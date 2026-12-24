@@ -1,19 +1,20 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_recipes.gd" id="1_iqkhi"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_jy34w"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_6l6en"]
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_jy34w"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_recipes.gd" id="2_6l6en"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_r78r0"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_odi0p"]
 
-[sub_resource type="Resource" id="Resource_r78r0"]
-script = ExtResource("1_iqkhi")
+[sub_resource type="Resource" id="Resource_pada5"]
+script = ExtResource("2_6l6en")
 tech = &"mithril_smelting"
 
-[sub_resource type="Resource" id="Resource_odi0p"]
-script = ExtResource("3_6l6en")
+[sub_resource type="Resource" id="Resource_lgayr"]
+script = ExtResource("4_odi0p")
 insight = 2
 
 [resource]
-script = ExtResource("2_jy34w")
+script = ExtResource("3_r78r0")
 id = &"mithril_smelting"
 display_name = "秘银冶炼"
 display_names = {
@@ -26,5 +27,5 @@ descriptions = {
 "en": "Spend coins to refine silver ingots into mithril ingots for better blades."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_r78r0")
-tiers = Array[ExtResource("3_6l6en")]([SubResource("Resource_odi0p")])
+effect = SubResource("Resource_pada5")
+tiers = Array[ExtResource("4_odi0p")]([SubResource("Resource_lgayr")])
