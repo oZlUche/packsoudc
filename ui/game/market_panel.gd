@@ -89,6 +89,7 @@ var _slot_spot: Array[int] = []
 var _prices: Array[PriceTag] = []
 var _tip: HoverTip = null
 var _refresh: RefreshKey = null
+var _order: OptionButton = null
 ## 270：左列摊位木牌（摊 id → 键）、木牌列顶上的空、固定摊那一页、两页共用的格子（摊在这里面切）
 var _keys: VBoxContainer = null
 var _keys_top: Control = null
@@ -151,6 +152,14 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_refresh.tooltip_text = UiText.t("market.locked")
 	_refresh.pressed.connect(refresh)
 	_stage.add_child(_refresh)
+	_order = OptionButton.new()     # TECH-TREE-01：订货格要哪一类
+	_order.name = "OrderKind"
+	_order.focus_mode = Control.FOCUS_NONE
+	_order.fit_to_longest_item = false
+	_order.tooltip_text = UiText.t("market.order_tip")
+	UiTheme.dress_wood_option(_order, 15)
+	_order.item_selected.connect(func(i: int) -> void: order(StringName(String(_order.get_item_metadata(i)))))
+	_stage.add_child(_order)
 	_tip = HoverTip.new()
 	_tip.top_level = true     # 不占排版
 	add_child(_tip)
@@ -287,7 +296,8 @@ func rebuild(keep_page: bool = true) -> void:
 	_stage.tooltip_text = UiText.t("market.restock_tip")
 	_funds.amount = flow.meta.funds
 	_refresh.price = Market.refresh_cost(flow.meta, flow.market())
-	_refresh.poor = Market.can_refresh(flow.meta, flow.market()) != ""
+	_refresh.poor = Market.can_refresh(flow.meta, flow.market(), flow.items) != ""
+	_fill_order()
 	_refresh.tooltip_text = UiText.t("market.locked")     # 钱不够：键压灰、价钱写红就是了，悬停照旧说换什么
 	_tracked = tracked_ids()
 	if flow.meta.market_stock.is_empty():
@@ -455,6 +465,8 @@ func _place() -> void:
 		npc.fit(_stage.to_local_rect(layout["npc"]))
 	_refresh.scale_k = _stage.scale_factor()
 	_refresh.position = _stage.at(REFRESH_AT)
+	_order.size = _order.get_combined_minimum_size()
+	_order.position = _refresh.position + Vector2(_refresh.size.x - _order.size.x, -_order.size.y - 6.0)
 	_restock.position = _stage.at(RESTOCK_AT.position)
 	_restock.size = RESTOCK_AT.size
 	_restock.scale = Vector2.ONE * _stage.scale_factor()
@@ -531,6 +543,27 @@ func toggle_lock(i: int) -> bool:
 	var on := flow.toggle_market_lock(i)
 	changed.emit()
 	return on
+
+
+## TECH-TREE-01：订货格的大类单子 —— 没货的灰着；没选这种进货法就收起
+func _fill_order() -> void:
+	_order.visible = Market.order_on(flow.meta)
+	if not _order.visible:
+		return
+	_order.clear()
+	for kind: StringName in [&""] + Market.order_kinds(flow.market()):
+		_order.add_item(UiText.t("market.order") % (UiText.t("market.order_off") if kind == &"" else Glossary.tag_name(kind)))
+		var i := _order.item_count - 1
+		_order.set_item_metadata(i, String(kind))
+		_order.set_item_disabled(i, kind != &"" and Market.order_candidates(flow.meta, flow.market(), flow.items, kind).is_empty())
+		if kind == flow.meta.market_order:
+			_order.select(i)
+
+
+func order(kind: StringName) -> bool:
+	var ok := flow.order_market(kind)
+	rebuild()
+	return ok
 
 
 ## 270：花钱换货；返回空串 = 换了，否则是原因（说一句）

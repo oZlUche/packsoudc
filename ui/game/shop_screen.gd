@@ -532,6 +532,15 @@ func pending(uid: int) -> bool:
 	return _session != null and (_session.taken.has(uid) or _session.given.has(uid))
 
 
+## TECH-TREE-01：这件上面压哪张小签（打折的头一件、换货时留下的那件；没有空串）
+func badge_of(uid: int) -> String:
+	if _session == null:
+		return ""
+	if uid == _session.first_uid:
+		return UiText.t("shop.first")
+	return UiText.t("shop.held") if uid == _session.held_uid and _session.board.has_item(uid) else ""
+
+
 ## 226 批一：最新一句告示（测试看）
 func line_text() -> String:
 	return notice_layer().current_text()
@@ -594,8 +603,11 @@ func _merchant_actions(uid: int) -> Array:
 	if inst == null:
 		return []
 	var a := ItemActions.make(&"take", UiText.t("shop.take"), func(): take(uid))
-	a.coin = _session.tag_price(inst)
-	return [a]
+	a.coin = _session.price_if_taken(inst)
+	var out := [a]
+	if _session.can_hold(uid) or _session.held_uid == uid:     # TECH-TREE-01：换货时留一件
+		out.append(ItemActions.make(&"hold", UiText.t("shop.unhold" if _session.held_uid == uid else "shop.hold"), func(): _session.toggle_hold(uid)))
+	return out
 
 
 ## 自己那边「双击做的那件事」：你的东西「放上桌 ◎收购价」（不能上桌的灰着写原因），拿过来没成交的「收回」
@@ -658,6 +670,9 @@ class PendingMarks extends Control:
 			return
 		for v in view.container().items():
 			var inst := v as ItemInstance
+			var badge: String = screen.badge_of(inst.uid)
+			if badge != "":
+				_draw_badge(view.item_rect(inst.uid), badge)
 			if not screen.pending(inst.uid):
 				continue
 			var r: Rect2 = view.item_rect(inst.uid)
@@ -668,6 +683,15 @@ class PendingMarks extends Control:
 			var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
 			for i in 4:
 				draw_dashed_line(pts[i], pts[i + 1], PENDING_GOLD, PENDING_DASH, 9.0)
+
+	## 左上角一张小签
+	func _draw_badge(r: Rect2, text: String) -> void:
+		var f := UiPalette.cjk_font_bold()
+		var fs := 15
+		var box := Rect2(r.position + Vector2(2, 2), f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs) + Vector2(10, 2))
+		draw_rect(box, Color("2a1d0c"))
+		draw_rect(box, PENDING_GOLD, false, 1.0)
+		draw_string(f, box.position + Vector2(5, f.get_ascent(fs) + 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PENDING_GOLD)
 
 
 ## 160 补一：「随身」那几格：每种一格（图标，没图写名字头一个字），格下挂价签；点一下放上桌 / 撤下，卖掉的变灰

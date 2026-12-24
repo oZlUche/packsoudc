@@ -113,6 +113,8 @@ var market_stock: Array[Dictionary] = []
 var market_seed: int = 0
 ## 270：散货摊这次在家花钱换了几次货（换货价跟着涨，回一局归零）与集市页上次看的摊（[member StallDef.id]，空 = 第一个）
 var market_refreshes: int = 0
+## TECH-TREE-01：订货格要哪一类（[method Market.set_order]）；空 = 不订，不写键
+var market_order: StringName = &""
 var library_learned := false
 var loft_learned := false     # HIDDEN-02：进过停摆夹层
 var ice_road_learned := false     # HIDDEN-03：走过冰下的路
@@ -475,7 +477,7 @@ func sell_bag(uid: int, ratio: float = 0.5) -> int:
 #region 一局结束
 ## 一局结束了进来。返回这次进了什么：{"items": 带回棋盘的件数, "value", "funds", "lit": 新点亮的图鉴条目数, "score": 这一局的总分（269）}
 ## 319：[param grant_insight] = 按总分阶梯发见识（试玩切片不发）；这一局结算过了（[member settled_runs]）返回 `{"duplicate": true}`，什么也不动
-func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: bool = true) -> Dictionary:
+func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: bool = true, refund_least: int = 0) -> Dictionary:
 	var got := {"items": 0, "value": 0, "funds": 0, "lit": 0, "safe": 0, "score": 0, "insight": 0}
 	if result == null:
 		return got
@@ -545,6 +547,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
 		# 底是「战败那一刻剩下的钱」，不是带进来的原始金额：中途花掉的钱已经花掉了，按原始金额退等于凭空造钱
 		var refund := floori(float(maxi(0, result.balance)) * clampf(float(death_refund_percent), 0.0, 100.0) / 100.0)
+		refund = clampi(maxi(refund, refund_least), 0, maxi(0, result.balance))     # TECH-TREE-01【保小钱】：[method RunContext.death_refund] 算好的
 		if refund > 0:
 			funds += refund
 			got["funds"] = refund
@@ -1262,6 +1265,8 @@ func to_dict() -> Dictionary:
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
 		out["core_journal"] = core_journal.duplicate(true)
+	if market_order != &"":
+		out["market_order"] = String(market_order)     # TECH-TREE-01
 	if not market_wishes.is_empty():
 		out["market_wishes"] = market_wishes.duplicate()
 	if craft_ops > 0:
@@ -1453,6 +1458,9 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if items != null and items.get_def(id) == null:
 			continue
 		m.market_stock.append({"id": String(id), "sold": bool((row as Dictionary).get("sold", false)), "locked": bool((row as Dictionary).get("locked", false))})     # 270：老档没锁
+		if (row as Dictionary).get("order", false) is bool and (row as Dictionary).get("order", false):
+			m.market_stock[-1]["order"] = true     # TECH-TREE-01
+	m.market_order = StringName(String(d.get("market_order", "")))
 	m.market_refreshes = maxi(0, int(d.get("market_refreshes", 0)))
 	m.departed_run = String(d.get("departed_run", ""))
 	m.old_pack_claimed = d.get("old_pack_claimed", false) is bool and bool(d.get("old_pack_claimed", false))     # P06-2A：只认 true

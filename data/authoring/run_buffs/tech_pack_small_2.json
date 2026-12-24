@@ -1,0 +1,14 @@
+{
+  "id": "tech_pack_small_2",
+  "display_name": "保小钱（科技）",
+  "display_names": {
+    "en": "Small Change (Tech)"
+  },
+  "description": "战败时保住身上一部分钱",
+  "scope": "META",
+  "effects": [
+    {
+      "type": "keep_small"
+    }
+  ]
+}

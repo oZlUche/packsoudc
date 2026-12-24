@@ -10,6 +10,10 @@ var vitality_max_bonus: int = 0
 ## 2026-10-22（作者定）：战败时保住钱包里剩的钱的百分之几（行囊科技）——
 ## 按战败那一刻 wallet 里**实际剩的**算，不是按带进来的原始金额（否则中途花掉的钱也会被退，等于凭空造钱）
 var death_refund_percent: int = 0
+## TECH-TREE-01【保小钱】：前 [member refund_head] 金按 [constant REFUND_HEAD_PERCENT]% 保，超出的按 [member refund_tail]% 保（0 = 没有这一条）
+const REFUND_HEAD_PERCENT := 80
+var refund_head: int = 0
+var refund_tail: int = 0
 ## 149：有基数的三样按百分比加（Σ百分数，相加不相乘）：终值 = roundi(基数 ×（1 + Σ%/100）) + Σ加算（133 的先乘后加）。
 ## 基数是角色的数（体力上限、负重），见 [method scaled]
 var vitality_max_mult: int = 0
@@ -18,6 +22,8 @@ var carry_capacity_mult: int = 0
 var extra_searches: int = 0
 ## 商店买价的倍数（1 = 原价；0.9 = 九折）。319：只管买，卖给商人不吃
 var shop_price_mult: float = 1.0
+## TECH-TREE-01【大单】：每家商店头一件货的倍数（1 = 没有）
+var shop_first_mult: float = 1.0
 ## 07A06：拾荒者「按捆卖」等级（0 = 没有；1/2/3 = 同一摞至少两件整批卖价 +10%/+20%/+30%）
 var bundle_rank: int = 0
 var scrap_stall := false
@@ -71,3 +77,10 @@ func vitality_max_of(base: int) -> int:
 func carry_capacity_of(base: int) -> int:
 	return scaled(base, carry_capacity_mult, carry_capacity_bonus)
 
+
+## 战败时身上还剩 [param balance]，保住多少：按比例的和【保小钱】取多的那个，不叠加
+func death_refund(balance: int) -> int:
+	var left := maxi(0, balance)
+	var flat := floori(float(left) * clampf(float(death_refund_percent), 0.0, 100.0) / 100.0)
+	var head := mini(left, refund_head)
+	return maxi(flat, floori((head * REFUND_HEAD_PERCENT + (left - head) * refund_tail) / 100.0) if refund_head > 0 else 0)

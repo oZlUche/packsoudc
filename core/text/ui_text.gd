@@ -2405,6 +2405,10 @@ const TEXT := {
 	"shop.no_table": {"zh": "秤上还没东西", "en": "Nothing on the scale yet"},
 	"shop.refresh": {"zh": "换一批货", "en": "Restock"},     # 319
 	"shop.refresh_tip": {"zh": "付钱让商人换一批货（每家店一次）。你卖给他的东西、他的钱袋、随身那一排都不换", "en": "Pay the merchant to restock (once per shop). Items you sold him, his purse and the Belt row stay"},
+	"shop.hold": {"zh": "换货时留下", "en": "Keep on restock"},
+	"shop.unhold": {"zh": "不留了", "en": "Don't keep"},
+	"shop.held": {"zh": "留下", "en": "Kept"},
+	"shop.first": {"zh": "首件", "en": "First"},
 	"shop.refresh_locked": {"zh": "还没学会让商人换货", "en": "You can't ask for a restock yet"},
 	"shop.refresh_used": {"zh": "这家店已经换过货了", "en": "This shop has already restocked"},
 	"shop.refresh_table": {"zh": "秤上有东西，先成交或拿回来", "en": "Clear the scale first"},
@@ -2926,6 +2930,8 @@ const TEXT := {
 	"bonus.shop_price": {"zh": "商店买价 ×%.2f", "en": "Shop buying prices ×%.2f"},
 	"bonus.level_rerolls": {"zh": "升级选牌可重选 %d 次", "en": "Level-up rerolls: %d"},     # 372
 	"bonus.level_removals": {"zh": "升级选牌可禁用 %d 次", "en": "Level-up bans: %d"},     # 372
+	"bonus.shop_first": {"zh": "每家商店头一件货 ×%.2f，之后原价", "en": "First good at each shop ×%.2f, then full price"},
+	"bonus.keep_small": {"zh": "战败时身上前 %d 金保住 %d%%，超出的保住 %d%%", "en": "If you die: first %d coins keep %d%%, the rest %d%%"},
 	"bonus.shop_refresh": {"zh": "每家商店可付钱换货 %d 次", "en": "Paid restocks per shop: %d"},
 	"bonus.smoke_core": {"zh": "核心的战斗躲不开", "en": "The core battle can't be avoided"},
 	"bonus.smoke": {"zh": "这一场不打：不失去体力、没有战利品（核心用不了）", "en": "Skip this battle: no Vitality lost, no Loot (not at the core)"},
@@ -2968,6 +2974,10 @@ const TEXT := {
 	"market.stall_tip": {"zh": "双击或右键买下，买到的进仓库；这里的货不断", "en": "Double-click or right-click to buy; purchases go to the Warehouse. These goods never run out"},
 	"market.refresh": {"zh": "换货", "en": "Restock"},
 	"market.locked": {"zh": "换掉没锁的货，锁着的不换", "en": "Swaps every unlocked ware; locked ones stay"},
+	"market.order_none": {"zh": "订的这一类暂时没货", "en": "Nothing of the ordered kind in stock"},
+	"market.order": {"zh": "订货：%s", "en": "Order: %s"},
+	"market.order_off": {"zh": "不订", "en": "None"},
+	"market.order_tip": {"zh": "下次换货时，最后两格换成一格这一类的货，最高蓝色", "en": "On the next restock, the last two slots become one good of this kind, blue at most"},
 	"market.refresh_poor": {"zh": "[coin_short]", "en": "[coin_short]"},
 	"market.level_bag": {"zh": "，另有一格空包", "en": ", plus one empty bag"},
 	"smithy.title": {"zh": "铁匠铺", "en": "Smithy"},

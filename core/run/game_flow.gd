@@ -1462,12 +1462,23 @@ func refresh_market() -> String:
 	var why := camp_why("barter.paid")     # MOD-07：换货关或集市关 = 不扣费、不抽
 	if why != "":
 		return why
-	why = Market.can_refresh(meta, market())
+	why = Market.can_refresh(meta, market(), items)
 	if why == "" and not Market.refresh(meta, market(), items, BagPool.standard()):
 		why = UiText.t("market.refresh_poor")
 	if why == "":
 		save_meta()
 	return why
+
+
+## TECH-TREE-01：给订货格定大类（存盘；存不上退回去）。没货的类定不了
+func order_market(kind: StringName) -> bool:
+	var before := meta.market_order
+	if not Market.order_on(meta) or not Market.set_order(meta, market(), items, kind):
+		return false
+	if save_meta():
+		return true
+	meta.market_order = before
+	return false
 
 
 ## 270：锁上 / 解开散货摊第 i 格（存盘）；返回现在锁没锁
@@ -4307,7 +4318,8 @@ func _settle_run() -> void:
 		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
 			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
 		statue_options = GalleryLog.candidates(run, result, items, enemies)     # GALLERY-01：入账会给道具换编号，先算
-		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
+		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0, true,
+			run.buff_context().death_refund(result.balance) if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
 				RunSave.remove(save_path)

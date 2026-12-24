@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_rbay5"]
+[ext_resource type="Script" path="res://core/run/effects/shop_first_discount.gd" id="2_xif7c"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_qda4o"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_ga2tu"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_22dfg"]
+
+[sub_resource type="Resource" id="Resource_0rpu1"]
+script = ExtResource("2_xif7c")
+
+[resource]
+script = ExtResource("5_22dfg")
+id = &"tech_bargain_bulk_1"
+display_name = "大单（科技）"
+display_names = {
+"en": "Big Order (Tech)"
+}
+description = "每家商店头一件货打折"
+scope = 0
+effects = Array[ExtResource("1_rbay5")]([SubResource("Resource_0rpu1")])
