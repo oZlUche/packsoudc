@@ -15,7 +15,7 @@ const KNOCK := 4
 const HOLD := 2 * StatMath.ONE
 const ARMOR := 40
 ## 会发光的东西：它自己一直算照到，整件都在它四周一圈里的也算。伸出去一格就不算 —— 按一格就算试过，十二套构筑多带一盏铜油灯，胜率从 51% 涨到 90%
-const LAMPS: Array[StringName] = [&"miners_lamp", &"oil_lamp", &"silver_oil_lamp", &"borrowed_flame", &"foreman_lamp"]
+const LAMPS: Array[StringName] = [&"miners_lamp", &"oil_lamp", &"silver_oil_lamp", &"borrowed_flame", &"foreman_lamp", &"night_lantern"]
 ## 能放东西的格不超过这么多的背包，灯一两下就照完了：他的生命多一成
 const SMALL := 16
 const SMALL_HP := 10
