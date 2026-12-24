@@ -244,11 +244,13 @@ func pull(at: Vector2i) -> Dictionary:
 	out["items"] = [] as Array[ItemInstance]
 	if not out["ok"]:
 		return out
+	var old := (out["cells"] as Array).filter(is_old).size()
 	_run.board.remove_roots(out["cells"])
 	Feats.on_pulled(_run, (out["cells"] as Array).size())     # COMM-02
 	out["items"] = _hand_over(int(out["knots"]))
 	if int(out["cost"]) > 0:
 		_run.wait_in_place(int(out["cost"]), REASON)
+	out["house"] = RootHouse.pulled(_run, old)     # HIDDEN-06
 	return out
 
 
@@ -259,12 +261,14 @@ func pull_all() -> Dictionary:
 		out["reason"] = "gone"
 	elif can_pull() and cost() == 0:
 		out["knots"] = all_knots()
+		var old: int = clusters().map(func(one: Array) -> int: return one.filter(is_old).size()).max()
 		for one: Array[Vector2i] in clusters():
 			Feats.on_pulled(_run, one.size())     # COMM-02
 		_run.board.remove_roots(_run.board.root_cells())
 		out["items"] = _hand_over(int(out["knots"]))
 		out["ok"] = true
 		out["reason"] = ""
+		out["house"] = RootHouse.pulled(_run, old)     # HIDDEN-06
 	return out
 
 

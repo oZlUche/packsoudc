@@ -4452,6 +4452,8 @@ func _settle_run() -> void:
 			meta.bunkhouse_learned = true     # HIDDEN-04
 		if run != null and run.cloud.get("entered", false):
 			meta.cloud_learned = true     # HIDDEN-05
+		if run != null and run.root_house.get("entered", false):
+			meta.root_house_learned = true     # HIDDEN-06
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -4881,6 +4883,32 @@ func cloud_do(act: StringName, arg: int = 0) -> bool:
 		recorder.record(run)
 	save()
 	if act in [&"ride", &"climb"]:
+		_flush()
+	return true
+
+
+## HIDDEN-06 根下人家：进门、砍一刀（[param at] = 2×2 的左上角）、走。每一下当场存档
+var last_house_got: Array[ItemInstance] = []
+
+
+func root_house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
+	last_house_got = []
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = RootHouse.enter(run)
+		&"cut":
+			ok = RootHouse.can_cut(run, at)
+			if ok:
+				last_house_got = RootHouse.cut(run, at)
+		&"leave":
+			ok = RootHouse.leave(run)
+	if not ok:
+		return false
+	save()
+	if run.is_over():
 		_flush()
 	return true
 

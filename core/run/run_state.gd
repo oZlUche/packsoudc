@@ -50,6 +50,8 @@ var library := {}
 var loft := {}
 ## HIDDEN-05 云上驿站（[CloudStation]）；这一局没有为空
 var cloud := {}
+## HIDDEN-06 根下人家（[RootHouse]）；没拔出洞口为空
+var root_house := {}
 var library_destination := -1
 var library_enabled := false
 var library_learned := false
@@ -611,7 +613,7 @@ func _remark_extracts() -> void:
 
 ## 人在隐藏区里（停摆夹层、冰下的路、老班房）：大图上走不了，猎手也不动
 func in_hideout() -> bool:
-	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self)
+	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self) or RootHouse.inside(self)
 
 
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
@@ -2828,6 +2830,8 @@ func to_dict() -> Dictionary:
 		out["bunkhouse"] = bunkhouse.duplicate(true)
 	if cart != null and cart.bed.item_count() > 0:
 		out["cart"] = cart.bed.to_dict()
+	if not root_house.is_empty():
+		out["root_house"] = root_house.duplicate(true)
 	if not cloud.is_empty():
 		out["cloud"] = cloud.duplicate(true)
 	if not race.is_empty():
@@ -3356,6 +3360,8 @@ static func from_dict(
 		s.bunkhouse = Bunkhouse.read(s, d.bunkhouse)
 	if d.get("cart") is Dictionary:
 		MineCart.give_back(s, d.cart)
+	if d.has("root_house"):
+		s.root_house = RootHouse.read(s, d.root_house)
 	if d.has("cloud"):
 		s.cloud = CloudStation.read(s, d.cloud)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
