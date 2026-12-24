@@ -325,8 +325,8 @@ static func call_linked(driver: RuleContext) -> bool:
 
 
 ## BAG-PACK-03 穿梭匣：和 [method call_linked] 同一条路，只是调用谁由匣子定、冷却已经由它走过
-static func call_uid(driver: RuleContext, callee: int) -> bool:
-	return _call_target(driver, callee, 1.0, true)
+static func call_uid(driver: RuleContext, callee: int, factor := 1.0) -> bool:
+	return _call_target(driver, callee, factor, true)
 
 
 ## 带动 [param callee] 一次，伤害 ×[param factor]。[param linked] = 道具自带的调用（同一下只调一次）；[param resumed] = 上次没付起、现在补上（不再算一次「轮到」）

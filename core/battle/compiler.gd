@@ -108,6 +108,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 3b. P04：永久词条、孤王行囊（[BuildLayers]，试摆与提示共用）---
 	BuildLayers.apply_affixes(board, fighters, stats)
 	BuildLayers.apply_solo_bags(board, fighters, stats)
+	PackRules.hurry(board, fighters, stats)     # BAG-EVEN-02：镜面、裂隙
 	OddBags.apply(board, fighters, stats)     # BAG-PACK-04：分水袋、套娃袋
 	HandleShape.apply(board, fighters, stats)     # TECH-NEW-01：折短、加长
 	LineMarks.apply(board, fighters, stats)     # LINE-01：冲过孔的

@@ -66,6 +66,20 @@ static func cut_of(board: ItemContainer, uid: int) -> Dictionary:
 	return cuts(board).get(uid, {})
 
 
+## BAG-EVEN-02：这张图折返包已经免过几步回头路（[member MapGraph.layout_meta]，换图清零、跟着存档）
+const BACKS_KEY := "return_backs"
+
+
+## 这张图还有几步回头路不花行动点：看里面至少放着一件东西的折返包，带几只都只算最多的一只
+static func backs_left(run: RunState) -> int:
+	var g := run.board if run != null else null
+	var most := 0
+	for bag: ItemInstance in g.bags() if g != null else []:
+		if kind_of(bag.def) == RETURN and not g.contents_of(bag.uid).is_empty():
+			most = maxi(most, int(bag.def.haul.get("free", 0)))
+	return maxi(0, most - int(run.map.layout_meta.get(BACKS_KEY, 0))) if most > 0 else 0
+
+
 ## 折返包里所有东西（按减重后的重量）的一半，向下取整：走回头路时少算这么多
 static func return_half(board: ItemContainer, more: Dictionary = {}) -> int:
 	if not (board is GridInventory):

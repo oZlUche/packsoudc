@@ -382,6 +382,7 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
 	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
+	ItemTooltip.back_probe = Callable() if state == null else HaulRelief.backs_left.bind(state)
 	var stars := StarHint.watching(state) if state != null else null     # STAR-READ-01
 	if state != null and not state.board.changed.is_connected(_on_star_board_changed):
 		state.board.changed.connect(_on_star_board_changed)

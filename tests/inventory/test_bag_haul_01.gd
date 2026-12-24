@@ -134,7 +134,7 @@ static func run_tooltip(t: TestCase) -> void:
 	var mid_lines := ItemTooltip.haul_lines(ex["m"], board)
 	t.check(mid_lines.size() == 1 and mid_lines[0].contains("运输架：减重 4"), "中件：运输架减了 4（%s）" % [mid_lines])
 	t.eq(ItemTooltip.haul_lines(ex["l"], board), [] as Array[String], "左件没被减：不写")
-	t.eq(ItemTooltip.haul_lines(ItemInstance.create(db.get_def(&"return_pack")), null), [UiText.t("tip.haul_return")] as Array[String], "折返包：一句规则")
+	t.eq(ItemTooltip.haul_lines(ItemInstance.create(db.get_def(&"return_pack")), null), [UiText.t("tip.haul_return"), UiText.t("tip.haul_backs") % 2] as Array[String], "折返包：两句规则")
 
 
 static func _run(t: TestCase) -> RunState:
@@ -206,6 +206,8 @@ static func run_return_pack(t: TestCase) -> void:
 	s.travel.step_to(to)
 	t.check(s.travel.walked.has(MapTravel.seg_key(here, to)), "走过的路段记下了")
 	var back := MoveIntent.step(to, here, 1)
+	t.eq([s.travel.cost_of(back), HaulRelief.backs_left(s)], [0, 2], "头两步回头路不花")
+	s.map.layout_meta[HaulRelief.BACKS_KEY] = 2     # 免的两步用掉了
 	t.eq(s.travel.cost_of(back), half, "走回头路：袋内按一半")
 	var lit := -1
 	for id in s.map.node_ids():
@@ -229,4 +231,44 @@ static func run_return_pack(t: TestCase) -> void:
 	_put(s.board, db, &"iron_ore", Vector2i(0, 0))
 	s.refresh_encumbrance()
 	t.eq(s.travel.cost_of(back), s.travel.action_cost_mult, "没带折返包：回头路照常")
+	s.dispose()
+
+
+static func run_free_backs(t: TestCase) -> void:
+	t.begin("BAG-EVEN-02 · 折返包：每张图头两步回头路不花行动点，预览和真走一致，存读接着数；空包、没走过的路不免")
+	var s := _run(t)
+	if s == null:
+		return
+	var db := s.items
+	s.board.clear()
+	var bag := _put(s.board, db, &"return_pack", Vector2i(0, 0))
+	var here := s.travel.current_id
+	var to: int = s.travel.available_moves()[0]
+	s.travel.step_to(to)
+	t.eq([HaulRelief.backs_left(s), s.travel.cost_of(MoveIntent.step(to, here, 1))], [0, 1], "空包：不免")
+	_put(s.board, db, &"iron_ore", Vector2i(0, 0))
+	s.refresh_encumbrance()
+	t.eq(ItemTooltip.haul_lines(bag, s.board).size(), 2, "悬浮窗两句规则")
+	var seen: Array = [here, to]
+	var fresh: Array = Array(s.map.neighbors(to)).filter(func(id: int) -> bool: return not seen.has(id))
+	if not fresh.is_empty():
+		t.eq(s.travel.cost_of(MoveIntent.step(to, fresh[0], 1)), 1, "没走过的路照付")
+	t.eq(s.travel.cost_of(MoveIntent.teleport(to, here, 1)), 1, "传送照付")
+	t.eq(ActionPreview.of(s, [here, to, here] as Array[int])[ActionPreview.ACTIONS], 1, "连着三步的预览：两步免、一步照付")
+	var spent: Array[int] = []
+	var left: Array[int] = []
+	for id: int in [here, to]:
+		spent.append(int(ActionPreview.of(s, [id] as Array[int])[ActionPreview.ACTIONS]))
+		s.travel.apply(MoveIntent.step(s.travel.current_id, id, 1))
+		spent.append(s.travel.last_cost)
+		left.append(HaulRelief.backs_left(s))
+	t.eq([spent, left], [[0, 0, 0, 0], [1, 0]], "预览和真走都是 0，剩 1、剩 0")
+	var re := RunState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), s.chapter, s.items, s.enemies, s.sets)
+	if re != null:
+		re.character = s.character
+		re.refresh_encumbrance()
+		t.eq([HaulRelief.backs_left(re), re.travel.cost_of(MoveIntent.step(to, here, 1))], [0, 1], "存读后不会重新数")
+		re.dispose()
+	s.travel.apply(MoveIntent.step(to, here, 1))
+	t.eq(s.travel.last_cost, 1, "第三步照付")
 	s.dispose()

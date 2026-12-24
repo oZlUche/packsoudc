@@ -3586,6 +3586,8 @@ static func _check_pack(def: ItemDef, report: ImportReport) -> void:
 		for c in cells:
 			if not c is Array or (c as Array).size() != 2 or def.shape == null or not def.shape.cells_rotated(0).has(Vector2i(int(c[0]), int(c[1]))):
 				report.error("pack.cells", "%s 不在这只包上" % str(c))
+		if int(def.pack.get("haste", 0)) < 0:
+			report.error("pack.haste", "不能是负数")
 	elif kind == PackRules.PATCH:
 		var steps: Array = def.pack.get("steps", [])
 		if steps.is_empty() or steps.any(func(s: Variant) -> bool: return not s is Array or (s as Array).size() != 2 or int(s[0]) < 1 or int(s[1]) < 1):
@@ -3651,8 +3653,8 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 			if String(k) == "kind":
 				continue
 			var v = def.haul[k]
-			if not ["cut", "count", "tolerance"].has(String(k)):
-				report.error("haul.%s" % k, "认不得的字段（cut / count / tolerance）")
+			if not ["cut", "count", "tolerance", "free"].has(String(k)):
+				report.error("haul.%s" % k, "认不得的字段（cut / count / tolerance / free）")
 			elif not (v is int or v is float) or float(v) != floorf(float(v)) or float(v) < 0.0:
 				report.error("haul.%s" % k, "得是非负整数")
 	if not def.pack.is_empty():     # BAG-PACK-01
