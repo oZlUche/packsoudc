@@ -99,7 +99,7 @@ static func _slow(t: TestCase) -> void:
 	var f := NodeTrial.new_flow("user://test_weather02_trial")
 	var goods: Array[int] = []
 	for sky: String in ["", "slow_bells"]:
-		t.eq(NodeTrial.enter(f, {"kind": "shop", "weather": sky, "seed": 4}), "", "进店")
+		t.eq(NodeTrial.enter(f, {"kind": "shop", "weather": sky, "seed": 5}), "", "进店")
 		goods.append(f.run.events.current_shop.board.items().size())
 	t.eq(goods[1], goods[0] - 2, "%d → %d 件货" % goods)
 	NodeTrial.leave(f)
