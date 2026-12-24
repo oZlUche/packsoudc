@@ -2547,6 +2547,7 @@ const TEXT := {
 	"ends.go": {"zh": "去%s", "en": "To %s"},
 	"ends.post": {"zh": "去%s投", "en": "Post it at %s"},
 	"ends.deliver": {"zh": "送到%s", "en": "To %s"},
+	"ends.bring": {"zh": "带着它去别的图", "en": "Take it to another map"},
 	"ends.fetch": {"zh": "去%s取", "en": "At %s"},
 	"ends.count": {"zh": "（%d/%d）", "en": " (%d/%d)"},
 	"ends.camp": {"zh": "在营地办", "en": "Settle it at camp"},
