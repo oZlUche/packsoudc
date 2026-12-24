@@ -175,7 +175,7 @@ static func run_log_and_replay(t: TestCase) -> void:
 
 
 static func run_boss(t: TestCase) -> void:
-	t.begin("RIDGE-BOSS-02 · 首领数据：生命约 560、格挡约 1、两只爪子各 17 点雷电 1.3 秒；必掉雷殿核，一半掉雷纹羽；别的敌人不会俯冲")
+	t.begin("RIDGE-BOSS-02 · 首领数据：生命约 1404、格挡约 1、两只爪子各 17 点雷电 1.3 秒；必掉雷殿核，一半掉雷纹羽；别的敌人不会俯冲")
 	var c := _c()
 	var plume := 0
 	for i in 40:
@@ -186,7 +186,7 @@ static func run_boss(t: TestCase) -> void:
 		plume += 1 if loot.has("thunder_plume") else 0
 	t.check(plume >= 10 and plume <= 30, "雷纹羽 %d / 40" % plume)
 	var spec := Bosses._foe(c, BOSS, TIER, 0)
-	t.check(absf(StatMath.to_float(spec.max_hp) - 560.0) <= 6.0, "生命 %s" % StatMath.to_float(spec.max_hp))
+	t.check(absf(StatMath.to_float(spec.max_hp) - 1404.0) <= 6.0, "生命 %s" % StatMath.to_float(spec.max_hp))
 	t.check(absf(StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK)) - 1.0) <= 0.1, "格挡")
 	t.eq([StatMath.to_float(spec.items[0].stats.total_of(BattleStats.DAMAGE)), MimicWeapon.cooldown_of(c.items.get_def(&"matriarch_talon"))], [17.0, 1.3], "一只爪子")
 	t.check(spec.snatcher and FeatherSnatch.intel(spec) != "", "会俯冲")

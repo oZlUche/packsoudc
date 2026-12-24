@@ -156,7 +156,7 @@ static func _with_boss(t: TestCase, c: TestSupport.Content, want: StringName, wh
 
 
 static func run_boss_numbers(t: TestCase) -> void:
-	t.begin("MAP05-D 首领数值（正常难度核心点）：鹿王生命约 600、格挡约 2，顶角 38 / 蹄 12；霜冠生命约 540、格挡约 4，冰棱 22")
+	t.begin("MAP05-D 首领数值（正常难度核心点）：鹿王生命约 1488、格挡约 2，顶角 83 / 蹄 12；霜冠生命约 1680、格挡约 4，冰棱 53")
 	var c := Base._content()
 	for want: StringName in FordCore.BOSSES:
 		var got := _with_boss(t, c, want)
@@ -170,13 +170,13 @@ static func run_boss_numbers(t: TestCase) -> void:
 		var dmg := {}
 		for it: CompiledItem in spec.items:
 			dmg[String(it.def_id)] = StatMath.to_float(it.stats.total_of(BattleStats.DAMAGE)) if it.stats != null else 0.0
-		t.eq(dmg, {"elk_king_antler": 38.0, "elk_king_hoof": 12.0} if want == &"white_elk" else {"crown_icicle": 22.0}, "天生武器伤害")
+		t.eq(dmg, {"elk_king_antler": 83.0, "elk_king_hoof": 12.0} if want == &"white_elk" else {"crown_icicle": 53.0}, "天生武器伤害")
 		if want == &"white_elk":
-			t.check(absf(hp - 600.0) <= 30.0, "鹿王生命 %s" % hp)
+			t.check(absf(hp - 1488.0) <= 30.0, "鹿王生命 %s" % hp)
 			t.check(absf(block - 2.0) <= 0.5, "鹿王格挡 %s" % block)
 			t.check(spec.elk_antler >= 0 and spec.item_of(spec.elk_antler).def_id == &"elk_king_antler", "鹿王的角会卡（%s）" % [dmg])
 		else:
-			t.check(absf(hp - 540.0) <= 27.0, "霜冠生命 %s" % hp)
+			t.check(absf(hp - 1680.0) <= 27.0, "霜冠生命 %s" % hp)
 			t.check(absf(block - 4.0) <= 0.5, "霜冠格挡 %s" % block)
 			t.check(spec.frost_crown, "霜冠会吹冷风（%s）" % [dmg])
 		r.dispose()

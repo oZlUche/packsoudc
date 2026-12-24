@@ -21,7 +21,7 @@
   "material": "wood",
   "wild": {
     "base_stats": {
-      "damage": 26
+      "damage": 62
     },
     "rules": [
       {

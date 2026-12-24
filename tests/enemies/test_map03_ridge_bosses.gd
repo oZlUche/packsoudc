@@ -5,6 +5,7 @@ extends RefCounted
 
 const Ridge := preload("res://tests/map/test_map03_thunder_ridge.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
+const LightBoss := preload("res://tests/enemies/light_boss.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const Base := preload("res://tests/run/test_p00_baseline.gd")
 const Preview := preload("res://ui/game/core_intel_preview.gd")
@@ -61,7 +62,7 @@ static func _phase(r: BattleResult, phase: StringName) -> Array[BattleEvent]:
 static func _wins(c: TestSupport.Content, me: CombatantSpec, id: StringName, tier: int) -> int:
 	var w := 0
 	for i in FIGHTS:
-		if BattleSim.run(me, _foe(c, id, tier, i), Trio._rng(["fight", i])).winner == 0:
+		if BattleSim.run(me, LightBoss.spec_of(Trio._build(c, id, tier, i)["content"], c), Trio._rng(["fight", i])).winner == 0:
 			w += 1
 	return w
 

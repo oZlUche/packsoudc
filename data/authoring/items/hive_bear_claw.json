@@ -22,7 +22,7 @@
   "material": "bone",
   "wild": {
     "base_stats": {
-      "damage": 30
+      "damage": 60
     },
     "rules": [
       {

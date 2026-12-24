@@ -21,7 +21,7 @@ strength = 3
 schools = Array[StringName]([&"poison"])
 base_stats = {
 "block": 1.72,
-"max_hp": 258
+"max_hp": 540
 }
 signature = Array[StringName]([&"mycelium_lash"])
 item_tags = Array[StringName]([&"nature"])

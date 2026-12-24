@@ -3119,6 +3119,8 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 	for k in def.combos.size():
 		if not (def.combos[k] is Array) or (def.combos[k] as Array).size() < 2:
 			report.error("combos[%d]" % k, "一组相邻组合得是至少两件道具 id 的列表")
+	if def.main_damage <= 0.0:
+		report.error("main_damage", "主武器伤害倍率要大于 0")
 	if def.carry_mult < 0.0:
 		report.error("carry_mult", "携带倍率不能为负")
 	_validate_builds(def, ctx, report)

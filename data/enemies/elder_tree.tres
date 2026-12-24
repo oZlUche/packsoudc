@@ -21,7 +21,7 @@ strength = 3
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 1.71,
-"max_hp": 258
+"max_hp": 790
 }
 signature = Array[StringName]([&"elder_tree_bough"])
 item_tags = Array[StringName]([&"beast_part"])

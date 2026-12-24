@@ -1,7 +1,8 @@
 ## BOSS-TUNE-01：十二套走完一张主图水平的行装，挨个打每名首领，看胜率。
-##   godot --headless --path . --script res://tools/sim/boss_sim.gd -- <场数> <输出 jsonl> [首领，用 , 隔开；空 = 全部] [行装序号，用 , 隔开；空 = 全部] [量哪几种，默认 012]
+##   godot --headless --path . --script res://tools/sim/boss_sim.gd -- <场数> <输出 jsonl> [首领，用 , 隔开；空 = 全部] [行装序号，用 , 隔开；空 = 全部] [量哪几种，默认 012] [试改]
 ## 三种量法：0 = 不带首领自己的机关；1 = 带机关；2 = 带机关，而且照战前敌情改一次（换一件，或重摆一次）。
 ## 每一行是一名首领 × 一套行装 × 一种量法：赢几场、超时判输几场、被打死几场。整理成表：[code]python3 tools/sim/boss_table.py <jsonl…>[/code]
+## [试改]：先不动数据，照改过的数量，例如 [code]max_hp=300,block=2,damage=1.2[/code]。生命和格挡写改成多少，伤害写主武器乘几
 ## 加一名首领：在 [constant BOSSES] 里写一行。首领所在的图、走法、机关都用正式的开局，脚本里不另写规则
 extends SceneTree
 
@@ -64,6 +65,8 @@ func _go() -> void:
 	var ways := args[4] if args.size() > 4 else "012"
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters", "hunter_defs", "difficulties", "meta_rules"])
 	for boss in bosses:
+		if args.size() > 5:
+			_try_numbers(StringName(String(boss)), args[5])
 		for k in kits:
 			var f := _stand(StringName(String(boss)), int(k))
 			if f == null:
@@ -82,6 +85,21 @@ func _go() -> void:
 				print("BOSS ", JSON.stringify(row))
 			f.run.dispose()
 	out.close()
+
+
+func _try_numbers(boss: StringName, text: String) -> void:
+	var def := c.enemies.enemy(boss)
+	for one in text.split(",", false):
+		var key := one.get_slice("=", 0)
+		var v := float(one.get_slice("=", 1))
+		if key != "damage":
+			def.base_stats[key] = v
+			continue
+		var main := c.items.get_def(def.signature[0])
+		var fight: CombatProfile = main.combat if main.combat != null else main.wild
+		for k in fight.base_stats:
+			if String(k) == "damage":
+				fight.base_stats[k] = float(fight.base_stats[k]) * v
 
 
 ## 正式开局，穿好第 [param k] 套，站在首领是 [param boss] 的那张图上
@@ -132,6 +150,7 @@ func _fight(r: RunState, n: int, gimmick: bool, from: int) -> Dictionary:
 	var wins := 0
 	var late := 0
 	var foe_left := 0.0
+	var me_left := 0.0
 	var foe := EnemyKit.spec_of(h.enemy_content(node.content), r.enemies, r.pool, r.items)
 	if gimmick:
 		ColossusWeigh.weigh(foe, h.load_level())
@@ -150,10 +169,11 @@ func _fight(r: RunState, n: int, gimmick: bool, from: int) -> Dictionary:
 		var res := BattleSim.run(me, foe, fight, limit, r.events.rules.overtime)
 		if res.winner == 0:
 			wins += 1
+			me_left += float(BattleMetrics.hp_ratio(res, 0))
 		else:
 			late += int(float(BattleMetrics.hp_ratio(res, 0)) > 0.0)     # 人还站着却没赢：到点判输
 			foe_left += float(BattleMetrics.hp_ratio(res, 1))
-	return {"n": n, "wins": wins, "late": late, "killed": n - wins - late, "foe_left": foe_left / maxi(1, n - wins)}
+	return {"n": n, "wins": wins, "late": late, "killed": n - wins - late, "foe_left": foe_left / maxi(1, n - wins), "me_left": me_left / maxi(1, wins)}
 
 
 ## 首领自己的机关全摘掉，只剩生命、武器、格挡

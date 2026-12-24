@@ -20,7 +20,7 @@ display_names = {
 strength = 3
 schools = Array[StringName]([&"burst"])
 base_stats = {
-"max_hp": 260
+"max_hp": 625
 }
 signature = Array[StringName]([&"thunder_maul", &"chain_mail"])
 item_tags = Array[StringName]([&"burst", &"heavy", &"armor", &"remedy", &"food"])

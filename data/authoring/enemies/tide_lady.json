@@ -9,7 +9,7 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 241.67,
+    "max_hp": 790,
     "block": 0.571
   },
   "signature": [
@@ -32,5 +32,6 @@
     "figurehead": 1
   },
   "signature_only": true,
+  "main_damage": 2.4,
   "trick": "tide_rise"
 }

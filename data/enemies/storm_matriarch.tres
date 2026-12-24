@@ -21,7 +21,7 @@ strength = 3
 schools = Array[StringName]([&"beast_part"])
 base_stats = {
 "block": 0.57,
-"max_hp": 234
+"max_hp": 585
 }
 signature = Array[StringName]([&"matriarch_talon", &"matriarch_talon"])
 item_tags = Array[StringName]([&"beast_part"])
