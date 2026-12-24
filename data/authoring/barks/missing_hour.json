@@ -1,0 +1,68 @@
+{
+  "id": "missing_hour",
+  "lines": [
+    {
+      "key": "open",
+      "text": "现在是……几点？",
+      "texts": {
+        "en": "What time is it... now?"
+      }
+    },
+    {
+      "key": "status",
+      "text": "这也会过去的。",
+      "texts": {
+        "en": "This, too, will pass."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "刚才有声音吗？",
+      "texts": {
+        "en": "Was there a sound just now?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "少了一块。又少了一块。",
+      "texts": {
+        "en": "A piece is gone. Another piece is gone."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "你也忘了一会儿吧。",
+      "texts": {
+        "en": "You lost a while too, didn't you."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "还剩……几分？",
+      "texts": {
+        "en": "How many minutes... are left?"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的时间不多了。",
+      "texts": {
+        "en": "You are nearly out of time."
+      }
+    },
+    {
+      "key": "win",
+      "text": "到点了。",
+      "texts": {
+        "en": "Time is up."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "原来……在这里。",
+      "texts": {
+        "en": "So that is where... it went."
+      }
+    }
+  ]
+}

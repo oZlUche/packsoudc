@@ -90,6 +90,13 @@
       "node_types": [
         "elite"
       ]
+    },
+    {
+      "enemy": "brass_twins",
+      "share": 0.2,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [EVENT-MORE-03](../collaboration/推进/发布/2026-12-24-内容第三十批.md#event-more-03) | 六张主图各一则事件 | fix-04 | `collab/event-more-03-r1` | 已指定，待开工 |
+> | [EVENT-MORE-03](../collaboration/推进/发布/2026-12-24-内容第三十批.md#event-more-03) | 六张主图各一则事件 | fix-04 | `collab/event-more-03-r1` | 已入 main #3308 |
 >
 > 全稿都已接手。
 
