@@ -17,7 +17,7 @@
     "nature"
   ],
   "material": "herb",
-  "eat_steps": 8,
+  "eat_steps": 7,
   "eat_axes": {
     "regen_hp": 3,
     "regen_stamina": 2

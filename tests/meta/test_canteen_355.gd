@@ -92,11 +92,11 @@ static func run_meal(t: TestCase) -> void:
 	t.eq(int(meal["satiety"]), 5 + 5 + 11 + 11, "饱腹 = 主食之和")
 	t.eq(float(meal["flat"]["carry"]), 7.0, "负重 +1 +3 +3")
 	t.eq(float(meal["pct"]["carry"]), 2.0, "负重 +2%")
-	t.eq([float(meal["flat"]["max_stamina"]), float(meal["pct"]["max_stamina"])], [1.0, 5.0], "耐力上限 +1、+5%")
+	t.eq([float(meal["flat"]["max_stamina"]), float(meal["pct"]["max_stamina"])], [2.0, 5.0], "耐力上限 +2、+5%")
 	t.eq(float(meal["pct"]["regen_stamina"]), 2.5, "耐力回复 +2.5%")
 	t.eq([float(meal["flat"]["regen_hp"]), float(meal["pct"]["regen_hp"])], [2.0, 1.0], "【回春】1 × 2、【再生】1")
-	t.eq(Canteen.final_value(60.0, meal, BattleStats.MAX_STAMINA), 64.0, "60 × 1.05 + 1")
-	t.eq(Canteen.line_of(meal, BattleStats.MAX_STAMINA), UiText.t("canteen.line") % [UiText.t("canteen.stat_max_stamina"), "+1" + UiText.t("tip.list_sep") + "+5%"], "纸条一行")
+	t.eq(Canteen.final_value(60.0, meal, BattleStats.MAX_STAMINA), 65.0, "60 × 1.05 + 2")
+	t.eq(Canteen.line_of(meal, BattleStats.MAX_STAMINA), UiText.t("canteen.line") % [UiText.t("canteen.stat_max_stamina"), "+2" + UiText.t("tip.list_sep") + "+5%"], "纸条一行")
 	var many: Array = []
 	for i in 3000:
 		many.append(_inst(db, &"rice_sack", 100 + i))
@@ -198,8 +198,8 @@ static func run_viewer(t: TestCase) -> void:
 	ch.weight_capacity = 20
 	var scrap := Canteen.single_meal(db.get_def(&"meat_scrap"))
 	var wing := Canteen.single_meal(db.get_def(&"fowl_wing"))
-	t.eq(Canteen.gain_for(ch, scrap, BattleStats.MAX_STAMINA), 1.0, "兽肉碎：+1")
-	t.check(is_equal_approx(Canteen.gain_for(ch, wing, BattleStats.MAX_STAMINA), 1.6), "禽翅 2%：80 的角色 +1.6，比兽肉碎划算")
+	t.eq(Canteen.gain_for(ch, scrap, BattleStats.MAX_STAMINA), 2.0, "兽肉碎：+2")
+	t.check(is_equal_approx(Canteen.gain_for(ch, wing, BattleStats.MAX_STAMINA), 1.6), "禽翅 2%：80 的角色 +1.6")
 	t.eq(Canteen.gain_for(ch, Canteen.single_meal(db.get_def(&"honey_jar")), BattleStats.REGEN_HP), 2.0, "蜂蜜罐：生命 200 的 1% = 每秒 2")
 	var meal := Canteen.meal_of([_inst(db, &"mountain_yam", 1), _inst(db, &"fowl_leg", 2)])
 	t.eq(Canteen.final_lines(ch, meal), [
@@ -240,7 +240,7 @@ static func run_blessed(t: TestCase) -> void:
 	t.check(scallion != null, "野葱有自然之神的赐福版")
 	if scallion != null:
 		var meal := Canteen.meal_of([ItemInstance.create(scallion)])
-		t.check(is_equal_approx(float((meal["flat"] as Dictionary).get(String(BattleStats.REGEN_STAMINA), 0.0)), 0.15), "赐福野葱下锅：耐力回复 0.1 × 1.5 = 0.15")
+		t.check(is_equal_approx(float((meal["flat"] as Dictionary).get(String(BattleStats.REGEN_STAMINA), 0.0)), 0.3), "赐福野葱下锅：耐力回复 0.2 × 1.5 = 0.3")
 	var heart := db.get_def(Blessings.variant_id(&"wolf_heart", &"nature"))
 	if heart != null:
 		t.check(is_equal_approx(float(heart.eat_trait.get("damage", heart.eat_trait.get(&"damage", 0.0))), 4.5), "赐福狼心：【强攻】3 层 × 1.5 = 4.5（开战取整 5 层）（%s）" % str(heart.eat_trait))
