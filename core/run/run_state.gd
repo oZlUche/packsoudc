@@ -2682,6 +2682,7 @@ func _wire_events() -> void:
 			RoleRun.of(self).search_opened(self, s)     # 478
 			StarRoad.open(self, s)     # STAR-LINES-02
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
+			s.searched.connect(func(_got: Array[StringName], _met: Dictionary): StoryLedger.note_haul(self, events.current_search))     # ITEM-STORY-01
 			_search_extras(n, s)
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
@@ -2711,6 +2712,7 @@ func _wire_events() -> void:
 			if UniqueItems.can_give(d, meta, self):     # 281：独一的已经有了就不再给
 				var inst := ItemInstance.create(d, 0)
 				if storage.admit(inst):
+					StoryLedger.note_from(self, inst, ItemStory.EVENT)     # ITEM-STORY-01
 					uids.append(inst.uid)
 		if not uids.is_empty():
 			detail["item_uids"] = uids)

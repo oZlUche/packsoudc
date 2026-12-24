@@ -70,13 +70,13 @@ func _process(_d: float) -> bool:
 		_slot(6)
 	elif _f == 40:
 		shot("2_slot6")
-		var card := _map.level_pick_panel().find_child("Own_01P2", true, false) as Button
+		var card := Flow._own_key(_map.level_pick_panel(), "01P2")
 		if card != null:
 			card.pressed.emit()
 		_slot(12)
 	elif _f == 60:
 		shot("3_slot12")
-		var key := _map.level_pick_panel().find_child("Own_01S2", true, false) as Button
+		var key := Flow._own_key(_map.level_pick_panel(), "01S2")
 		if key != null:
 			key.pressed.emit()
 		var scr = Flow._to_ransom(_g, [])

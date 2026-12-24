@@ -5836,6 +5836,11 @@ const TEXT := {
 	"spec.dir_5": {"zh": "西北", "en": "northwest"},
 	"spec.dir_6": {"zh": "北", "en": "north"},
 	"spec.dir_7": {"zh": "东北", "en": "northeast"},
+	"tip.story_chest": {"zh": "%s，宝箱里找到", "en": "%s, found in a chest"},     # ITEM-STORY-01
+	"tip.story_dig": {"zh": "%s，发掘所得", "en": "%s, dug up"},
+	"tip.story_event": {"zh": "%s，事件中得到", "en": "%s, gained in an event"},
+	"level.own_passive": {"zh": "常驻", "en": "Passive"},     # QA-Faithless-Scout
+	"level.own_active": {"zh": "主动", "en": "Active"},
 }
 
 
