@@ -605,6 +605,8 @@ func pick_mode(mode: String) -> void:
 	_mode = mode if StandardCraft.MODES.has(mode) and r != null and StandardCraft.listed(r, flow.items) else ""     # 清单外的没有做法，留补缺
 	_dust.clear()
 	rebuild()
+	if _mode != "" and flow.note_quote(r, _mode):     # NOTE-02：两种报价都看过了
+		NoticeLayer.post(self, UiText.t("commission.compared"))
 
 
 func craft_mode() -> String:

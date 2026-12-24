@@ -79,6 +79,12 @@ const GOALS := {
 	&"near_beast": [CommissionStage.FIELD],     # GUILD-02：到访标着的野兽旁边的点
 	&"watch_beast": [CommissionStage.FIELD],     # GUILD-02：在同一头标着的野兽旁边看两处不同的点（放归的也算）
 	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
+	&"carry_parcel": [CommissionStage.CARRY],     # NOTE-02：借来的货捆带出去、带回来（[SecondNotes]）
+	&"rest_exit": [CommissionStage.CARRY],     # NOTE-02：到过休息点，再从指定的撤离点离开
+	&"donate_meal": [CommissionStage.FIELD],     # NOTE-02：在休息点留下一份自带的普通餐食，救护交付也算
+	&"sow_change": [CommissionStage.CAMP],     # NOTE-02：同一块地换种另一种作物
+	&"compare_quotes": [CommissionStage.CAMP],     # NOTE-02：同一张配方看过真料、补料两种报价
+	&"use_aid": [CommissionStage.FIELD],     # NOTE-02：升级选牌时重选或跳过一次
 	&"leave_item": [CommissionStage.FIELD],     # COMM-02：在某一类点（`params.type`）留下一件（`params.id`）
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 	&"compare": [CommissionStage.CAMP],     # ENVOY-01：并排看两份材料，点出对不上的那一处（[CaseFile]）

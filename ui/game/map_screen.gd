@@ -14,6 +14,7 @@ const PrivateServices := preload("res://core/run/roles/private_services.gd")
 ## 227：悬浮窗里敌人棋盘的格子（正常 60，框又占两边各 40 —— 缩一档放得进纸签）
 ## §4.2 行动预览里金币图的边长（浮窗正文字号上下）
 const HudBar := preload("res://ui/hud/widgets/hud_bar.gd")
+const StatusSlate := preload("res://ui/hud/widgets/status_slate_widget.gd")
 const PREVIEW_COIN_PX := 16
 const SettingsScreenScript := preload("res://ui/game/settings_screen.gd")
 const EncyclopediaScreenScript := preload("res://ui/game/encyclopedia_screen.gd")
@@ -1648,6 +1649,10 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % int(close.player))
 	else:
 		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
+	var comm := CommissionModule.of(_run)
+	if comm != null:
+		for w in comm.ways():     # NOTE-02：是不是指定的那一处
+			ledger.add_row(UiText.t("commission.way"), StatusSlate.way_text(self, w))
 	var left := _run.storage.item_count()
 	if left > 0:
 		var left_value := 0

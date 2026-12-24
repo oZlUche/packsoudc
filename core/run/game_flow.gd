@@ -2259,8 +2259,11 @@ func sow_crop(plot: int, crop: StringName, at: Vector2i = Vector2i(-1, -1), rot:
 		return Nursery.WHY_UNKNOWN
 	if camp_why("nursery.sow") != "":
 		return camp_why("nursery.sow")     # MOD-07：苗圃停用只读
+	var before := SecondNotes.before_sow(meta.nursery, plot)
 	var why := Nursery.sow(meta, plot, crop, items, at, rot)
 	if why == "":
+		if camp_on(Mod05CampKeys.COMMISSIONS):
+			SecondNotes.sown(meta, plot, before, crop, items)     # NOTE-02：换季
 		_credit_nursery(&"nursery_plant", crop)
 		save_meta()
 	return why
@@ -2270,7 +2273,15 @@ func sow_crop(plot: int, crop: StringName, at: Vector2i = Vector2i(-1, -1), rot:
 func plant_dropped() -> int:
 	if meta == null or not facility_open(&"nursery") or camp_why("nursery.sow") != "":
 		return 0
+	var n := meta.nursery
+	var before := range(n.fields.size()).map(func(i: int) -> Array[StringName]: return SecondNotes.before_sow(n, i))
+	var grown: Array = n.growth.keys()
 	var crops := Nursery.plant_dropped(meta)
+	if camp_on(Mod05CampKeys.COMMISSIONS):
+		for i in n.fields.size():
+			for it in n.plants(i):
+				if not grown.has(it.uid):
+					SecondNotes.sown(meta, i, before[i], n.crop_of(it.uid), items)     # NOTE-02：换季
 	for c in crops:
 		_credit_nursery(&"nursery_plant", c)
 	if not crops.is_empty():
@@ -2608,7 +2619,7 @@ func sync_commissions() -> Array[StringName]:
 	var late := Commissions.arrive_late(meta.commissions, meta.runs, meta.core_clears)     # GUILD-01：旧存档早就打赢过的，回营补来
 	if camp_on(Mod05CampKeys.COMMISSIONS):     # MOD-07：委托关了不自动接、不补满告示栏；设施适配照做
 		got = Commissions.auto_take(meta.commissions)
-		posted = NoticeBoard.first_fill(meta)     # 342 B2：第一次有一方开放常规，告示栏贴第一批
+		posted = NoticeBoard.first_fill(meta, items)     # 342 B2：第一次有一方开放常规，告示栏贴第一批
 	if not got.is_empty() or posted > 0 or not late.is_empty():
 		save_meta()
 	sync_canteen()     # 355：刚开的食堂（或灰灯升了档）调锅和仓库
@@ -2702,11 +2713,37 @@ func abandon_commission(id: StringName) -> bool:
 
 ## JOINT-01：手头的联合委托在这趟的图上办不成，免费换一张普通纸条
 func swap_commission(id: StringName) -> bool:
-	var ok := JointNotes.swap(meta, id)
+	var ok := JointNotes.swap(meta, id) or SecondNotes.swap(meta, id, items)
 	if ok:
 		save_meta()
 		meta.changed.emit()
 	return ok
+
+
+## NOTE-02：手头这张办不成了，能不能免费换
+func can_swap_commission(id: StringName) -> bool:
+	return JointNotes.can_swap(meta.commissions, id) or SecondNotes.can_swap(meta, id, items)
+
+
+## NOTE-02「两种办法」：铁匠铺里看了 [param r] 的一种报价。真料、补料都看过就记（不扣东西）。返回记上没有
+func note_quote(r: SmithRecipeDef, mode: String) -> bool:
+	if meta == null or r == null or not commissions_visible() or not alchemy_open() or not camp_on(Mod05CampKeys.COMMISSIONS) \
+			or SecondNotes.in_hand(meta.commissions, &"compare_quotes").is_empty():
+		_quotes.clear()
+		return false
+	if not _quotes.has(r.id):
+		_quotes[r.id] = {}
+	_quotes[r.id]["real" if mode == StandardCraft.MODE_REAL else "dust"] = true
+	if (_quotes[r.id] as Dictionary).size() < 2 or not SecondNotes.compared(meta, r, items):
+		return false
+	_quotes.clear()
+	save_meta()
+	meta.changed.emit()
+	return true
+
+
+## 这回接着「两种办法」时看过的报价：配方 → {"real", "dust"}
+var _quotes: Dictionary = {}
 
 
 ## 铁匠铺打成了：正停在「打这张配方」那一步、接单时选的就是它的委托记一次（这一件的 uid 去重）
@@ -2761,6 +2798,9 @@ func _merge_commissions() -> void:
 	if not mod.paused:
 		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
+	last_commissions["void"] = [] as Array[Dictionary]
+	for cid in mod.spoiled(result.is_extracted()):     # NOTE-02：借的货捆没带回来，这张作废
+		last_commissions["void"].append(SecondNotes.spoil(meta, cid))
 	for cid: String in lacking:     # JOINT-01：图上没有要去的地方，回营能免费换
 		JointNotes.mark_stuck(meta.commissions, StringName(cid))
 	last_commissions["rows"] = mod.rows.duplicate(true)
@@ -4485,7 +4525,7 @@ func _settle_run() -> void:
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
 		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):
-			NoticeBoard.refresh(meta)     # 342 B2：告示栏扣时限、补位
+			NoticeBoard.refresh(meta, items)     # 342 B2：告示栏扣时限、补位
 		after_run_market()     # 251：一局一换货（撤离、战败都换）
 		# 083：撤离成功给这一章许诺的局外解锁（序章通关开下一张 / 自由模式）
 		if result.is_extracted() and run != null and run.chapter != null and run.chapter.grants_unlock != &"":
