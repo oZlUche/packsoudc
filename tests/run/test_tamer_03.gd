@@ -148,7 +148,7 @@ static func run_romp(t: TestCase) -> void:
 	RoleRun.of(rs).fight_settled(rs, result)
 	t.eq(Base._first_fire(Base._fight(rs), pet.uid), plain - StatMath.ONE, "赢了、两张：早 1 秒")
 	Base._cards(rs, {&"card_tamer_romp": 2, &"card_tamer_whistle": 3})
-	t.eq(Base._first_fire(Base._fight(rs), pet.uid), plain - StatMath.from_float(2.44), "再加三张训哨：早 2.44 秒")
+	t.eq(Base._first_fire(Base._fight(rs), pet.uid), maxi(0, plain - StatMath.from_float(2.8)), "再加三张训哨：早 2.8 秒，最早开战")
 	RoleRun.of(rs).fight_started(rs, rs.compile_player(), &"battle")
 	Base._cards(rs, {&"card_tamer_romp": 2})
 	t.eq(Base._first_fire(Base._fight(rs), pet.uid), plain, "只管一场")

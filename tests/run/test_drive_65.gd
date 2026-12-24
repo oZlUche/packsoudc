@@ -28,6 +28,7 @@ static func _dmg_callee(costs: Array = [], cd: float = 5.0) -> ItemDef:
 static func run_card(t: TestCase) -> void:
 	_relay(t)
 	_charge_and_preload(t)
+	_own_pay(t)
 
 static func _relay(t: TestCase) -> void:
 	t.begin("05M02 接续：全成功缩短下一拍，失败恢复，不累乘")
@@ -139,9 +140,28 @@ static func _charge_and_preload(t: TestCase) -> void:
 	A._run(ctx_rel, 5.8)
 	t.eq(ctx_rel.calls.size(), 2, "接续后第二个有效轮也调用")
 	var foe_rel: CombatantRuntime = ctx_rel.sides[1]
-	var dmg1 := 4
-	var dmg2 := roundi(pow(2.0, maxf(0.0, 2.7 - 0.6) / 1.2))
+	var dmg1 := roundi(pow(2.0, (3.0 - 0.6) / 1.5))
+	var dmg2 := roundi(pow(2.0, maxf(0.0, 2.7 - 0.6) / 1.5))
 	t.eq(roundi(1000.0 - StatMath.to_float(foe_rel.resources.current(BattleStats.RES_HP))), dmg1 + dmg2, "蓄力第二拍按接续后 2.7s 实伤，不与 3.0s 计算")
+
+static func _own_pay(t: TestCase) -> void:
+	t.begin("双向传动：从动件自己出手只付三成耐力；被带动时照原价")
+	var row := A._row([_dmg_callee([A._stamina(10.0)], 2.0), _driver([], 3.0)])
+	var left: Array[int] = []
+	for driven: bool in [false, true]:
+		for pay: int in [100, 30]:
+			var ctx := A._ctx(row["board"])
+			var gear := MechanistBattle.of(ctx.sides[0])
+			gear.cards = _cards()
+			gear.own_pay[row["uids"][0]] = pay
+			if driven:
+				gear.drives[row["uids"][1]] = [row["uids"][0]]
+			A._put(ctx, BattleStats.RES_STAMINA, 20.0)
+			A._run(ctx, 3.05 if driven else 2.05)
+			t.eq(ctx.calls.size(), int(driven), "被带动几次")
+			left.append(A._cur(ctx))
+	t.eq(left[1] - left[0], 7, "自己出一手：少付 7 点")
+	t.eq(left[3] - left[2], 7, "自己出一手、被带动一次：只有自己那手少付")
 
 static func _driver(costs: Array = [], cd: float = 1.0) -> ItemDef:
 	return A._def(A.DRIVER, [A._rule(OnSchedule.new(), cd, [A._hit(0.0)], costs)])

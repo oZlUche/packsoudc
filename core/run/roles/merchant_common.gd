@@ -11,7 +11,7 @@ const WEIGH_MAX := 8
 const SAMPLE_COINS := 4
 const RUSH_COINS := 12
 const HUG_HASTE := 10
-const FED_REGEN := 2.4
+const FED_REGEN := 6.0
 const KEEP_RARITY := 2
 ## 这一趟卖过的东西（道具 id），记在 [member LevelModule.god_state]，改信也留着
 const SOLD_KEY := "merchant_sold"

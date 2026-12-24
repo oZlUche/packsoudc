@@ -3,7 +3,7 @@
 ## - 私人商店的普通货按本表抽：先按铺子等级抽稀有度（没有合法候选的档去掉再归一），再在档内按价值反向加权抽一件，不放回，不乘深度。
 ##   没有【入股】、或奉神后暂停时按 Ⅰ 级；已经在架上的货不动，付过的钱留着，恢复后接着用
 ## - 【入股】：在店里一次付一整级；Ⅴ 级之后是追加投资，第 n 次 5000 × n，红档权重各 +1
-## - 【分红】：每到一处按累计实投的千分之几给钱，小数余量单独留着
+## - 【分红】：每头一次走到一处按累计实投的千分之几给钱（回头的不给），小数余量单独留着
 ## - 【定向进货】：选一类货，从下一批起档内权重 ×2／3／5
 ## 状态在 [member RunState.exhibit] 的 `invest`：{level: 0～4, extra: 追加次数, paid: 累计实投, rem: 分红余量, kind: 进货类别}
 extends RefCounted
@@ -50,7 +50,9 @@ const KIND_NAMES := {
 	"trinket": {"zh": "配件", "en": "Trinkets"},
 	"material": {"zh": "材料", "en": "Materials"},
 }
-## 分红：每级是实投的千分之一
+## 分红：头一级实投的千分之六，往后每级再加千分之三
+const DIVIDEND_FIRST := 6
+const DIVIDEND_MORE := 3
 const DIVIDEND_DENOM := 1000
 
 
@@ -224,17 +226,18 @@ static func pick(run: RunState, pool: Array[StringName], rng: RandomNumberGenera
 #region 分红
 ## 每到一处分多少（千分之一金）
 static func dividend_milli(run: RunState) -> int:
-	return paid(run) * _rank(run, DIVIDEND)
+	var rank := _rank(run, DIVIDEND)
+	return paid(run) * (DIVIDEND_FIRST + DIVIDEND_MORE * (rank - 1)) if rank > 0 else 0
 
 
-## 接连到几处会分多少：[param halves] 是每一处减半几次（重复到的点）。返回 {"gold", "rem"}，不改状态
+## 接连到几处会分多少：[param halves] 是每一处以前到过几次（到过的不给）。返回 {"gold", "rem"}，不改状态
 static func dividend(run: RunState, halves: Array[int]) -> Dictionary:
 	var milli := dividend_milli(run)
 	var due := int(state(run).get("rem", 0))
 	if milli <= 0:
 		return {"gold": 0, "rem": due}
 	for h in halves:
-		due += milli >> h
+		due += milli if h == 0 else 0
 	@warning_ignore("integer_division")
 	return {"gold": due / DIVIDEND_DENOM, "rem": due % DIVIDEND_DENOM}
 

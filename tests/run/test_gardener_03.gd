@@ -425,7 +425,7 @@ static func run_compile(t: TestCase) -> void:
 	_add(t, rs, &"mountain_pear", Vector2i(1, 0))
 	var spec := rs.compile_player(true)
 	t.eq(GardenerBattle.of(spec).cards(), {"graft": {knife.uid: [{"id": "mountain_pear", "group": "fruit"}]}, "thorn": 25, "prune": {knife.uid: 15}}, "带一只山梨")
-	t.eq(spec.first_cost_pct, 6, "配菜一种")
+	t.eq(spec.first_cost_pct, 15, "配菜一种")
 	for lv in [2, 3]:
 		_take(rs, "sides", lv)
 		t.eq(rs.compile_player(true).first_cost_pct, GardenerCards.SIDES_PCT[lv], "配菜%d" % lv)

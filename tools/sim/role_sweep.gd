@@ -89,11 +89,9 @@ const BUILDS := {
 		"弩": "merchant_cargo@1,3 steel_crossbow@0,1 iron_arrows@0,0 hand_crossbow@3,1 arrows@3,0 round_shield@6,4"},
 }
 
-## 要换一套摆法才用得上的牌：拿了的那边用这一套，没拿的那边还是原来那套
-const REFIT := {
-	"card_mechanist_retrofit": "brass_gear@0,0 fire_gland@0,1 knife@1,0 knife@2,0 shortsword@0,2 chain_mail"}
 ## 三套常见装备里都碰不上的牌：拿和不拿都用这一套
 const KITS := {
+	"card_mechanist_retrofit": "brass_gear@0,0 fire_gland@0,1 knife@1,0 knife@2,0 shortsword@0,2 chain_mail",
 	"card_mechanist_resonance": "swift_darts@0,0 swift_darts@0,1 ratchet_hammer@1,0 knife@2,0 shortsword@0,2 leather_armor",
 	"card_mechanist_cogs": "knife@0,0 ratchet_hammer@1,0 knife@2,0 shortsword@0,2 shortsword@1,2 shortsword@2,2 leather_armor",
 	"card_marcus_cross": "steel_broadsword@2,0 knife@3,0 shortsword@5,1 shortsword@6,1 battle_axe@3,3 chain_mail@0,4",
@@ -199,7 +197,6 @@ func _cell(role: String, build: String, lv: int, d: int, only: PackedStringArray
 		var key := refit + "|".join(base)
 		if not seen.has(key):
 			seen[key] = _power(role, build, lv, base)
-		refit = REFIT.get(cid, refit)
 		print("ROW\t%s\t%s\t%d\t%d\t%s\t%.4f" % [role, build, lv, d, cid, _power(role, build, lv, base + [cid]) - float(seen[key])])
 		refit = ""
 

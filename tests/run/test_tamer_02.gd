@@ -233,12 +233,12 @@ static func run_whistle_cage(t: TestCase) -> void:
 	t.eq(t0, StatMath.from_float(3.0), "野猪崽本来 3 秒第一次出手")
 	for n in [1, 3]:
 		_cards(rs, {&"card_tamer_whistle": n})
-		t.eq(_first_fire(_fight(rs), boar), t0 - StatMath.from_float(0.48 * n), "训哨 %d 次：提前 %.2f 秒" % [n, 0.48 * n])
+		t.eq(_first_fire(_fight(rs), boar), t0 - StatMath.from_float(0.6 * n), "训哨 %d 次：提前 %.2f 秒" % [n, 0.6 * n])
 	_lay(rs, [[&"pet_ember_pup", Vector2i(0, 0), 0]])
 	var pup: int = rs.board.items()[0].uid
 	_cards(rs, {&"card_tamer_whistle": 3})
 	var f0 := _first_fire(_fight(rs), pup)
-	t.check(f0 >= 0 and f0 <= StatMath.from_float(0.41), "焰狼崽 1.6 秒 − 1.2 秒：%.2f 秒出手（最早开战）" % StatMath.to_float(f0))
+	t.check(f0 >= 0 and f0 <= StatMath.from_float(0.41), "焰狼崽 1.6 秒 − 1.8 秒：%.2f 秒出手（最早开战）" % StatMath.to_float(f0))
 	# 轻笼
 	rs.board = board0
 	var kennel: ItemInstance = null
