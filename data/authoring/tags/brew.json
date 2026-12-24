@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Brew"
   },
-  "description": "",
+  "description": "（内部）酿桶里出来的酒水：每场战斗喝掉一瓶，一趟最多带三瓶。",
   "descriptions": {
-    "en": ""
+    "en": "(Internal) Brews from the barrel: one is drunk each battle, at most three per trip."
   },
   "tip": false,
   "category": "internal",

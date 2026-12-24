@@ -57,7 +57,7 @@ static func _lay(f: GameFlow, mix: Array) -> void:
 	for i in mix.size():
 		if mix[i] != O:
 			var it := T355._inst(f.items, mix[i], f.meta.allocate_uid())
-			assert(g.place(it, Vector2i(i % 3, i / 3), 0))
+			assert(g.place(it, Vector2i(i % 3, floori(i / 3.0)), 0))
 
 
 static func _trips(f: GameFlow, n: int) -> void:

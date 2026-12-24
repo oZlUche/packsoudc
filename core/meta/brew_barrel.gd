@@ -74,8 +74,8 @@ static func accepts(def: ItemDef) -> bool:
 	return def != null and (Canteen.is_ingredient(def) or HERBS.has(base_id(def)) or is_wood(def) or is_cold(def))
 
 
-static func _food(def: ItemDef, kind: StringName) -> bool:
-	return Canteen.is_ingredient(def) and StringName(String(Canteen.table_entry(def, Canteen.load_rules()).get("category", ""))) == kind
+static func _food(def: ItemDef, category: StringName) -> bool:
+	return Canteen.is_ingredient(def) and StringName(String(Canteen.table_entry(def, Canteen.load_rules()).get("category", ""))) == category
 
 
 ## 占了几格
@@ -92,20 +92,20 @@ static func judge(g: GridInventory) -> StringName:
 	for it: ItemInstance in g.items():
 		for c in it.def.cells_rotated(it.rotation):
 			at[it.origin + c] = it
-	for kind in KINDS:
-		if _meets(kind, at, g.items()):
-			return kind
+	for k in KINDS:
+		if _meets(k, at, g.items()):
+			return k
 	return SOUR
 
 
-static func _meets(kind: StringName, at: Dictionary, items: Array) -> bool:
-	match kind:
+static func _meets(k: StringName, at: Dictionary, items: Array) -> bool:
+	match k:
 		&"berry_wine":
 			return _cells(at, _food.bind(CanteenRules.FRUIT)).size() >= FRUIT_CELLS
 		&"mushroom_brew":
 			return _full_line(_cells(at, func(d: ItemDef) -> bool: return MUSHROOMS.has(base_id(d))))
 		&"honey_mead":
-			var mid: ItemInstance = at.get(SIZE / 2)
+			var mid: ItemInstance = at.get(Vector2i(1, 1))
 			return mid != null and HONEY.has(base_id(mid.def))
 		&"smoked_stout":
 			var meat := _cells(at, _food.bind(CanteenRules.MEAT))

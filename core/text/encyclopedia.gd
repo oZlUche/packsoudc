@@ -213,7 +213,7 @@ func _all_buffs() -> Dictionary:
 	for bid in ContentLibrary.buffs():
 		out[bid] = {"def": ContentLibrary.buffs()[bid], "from": [] as Array[StringName]}
 	var ids_: Array[StringName] = []
-	ids_.assign(items.ids())
+	ids_.assign(items.ids(true))
 	Ids.sort(ids_)
 	for id in ids_:
 		var found := Glossary.buffs_in_item(items.get_def(id))
