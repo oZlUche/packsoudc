@@ -255,7 +255,7 @@ func reveal(id: StringName) -> void:
 	while up != null and not up is ScrollContainer:
 		up = up.get_parent()
 	if up != null:
-		(up as ScrollContainer).ensure_control_visible.call_deferred(card)
+		UiTheme.scroll_to.call_deferred(up, card)
 
 
 ## 342 B2：直接翻到某一方的剧情（声望页、没开放设施的说明板上的键）

@@ -723,6 +723,12 @@ static func grid(columns: int, gap: int) -> GridContainer:
 	return g
 
 
+## 滚到看得见 [param to]。多半是攒到这一帧末才调：中间那一页重排过、它已经不在这个滚动框里了，就不滚
+static func scroll_to(box: Variant, to: Variant) -> void:
+	if is_instance_valid(box) and is_instance_valid(to) and (box as ScrollContainer).is_ancestor_of(to as Control):
+		(box as ScrollContainer).ensure_control_visible(to as Control)
+
+
 ## 改格子之间的缝（横竖一样）
 static func grid_gap(g: GridContainer, gap: int) -> void:
 	g.add_theme_constant_override("h_separation", gap)
