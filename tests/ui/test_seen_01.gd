@@ -79,7 +79,6 @@ static func frame_screens(t: TestCase, root: Window) -> void:
 	game.settings_path = PREFIX + "_ui_settings.json"
 	root.add_child(game)
 	var f := game.flow
-	GameDirector.fades_allowed = true
 	for i in 3:
 		NodeTrial.enter(f, VENDOR)
 		var btns: Array = game.overlay().get("_option_btns")
@@ -87,13 +86,14 @@ static func frame_screens(t: TestCase, root: Window) -> void:
 		t.eq(btns.filter(func(b: InkOption) -> bool: return b.stepped).size(), mini(i, 1), "只有一个脚印")
 		t.eq(btns[0].tooltip_text.contains("上回"), i > 0, "停上去的上回")
 		t.check(not btns[1].tooltip_text.contains("上回"), "没选过的不说")
+		GameDirector.fades_allowed = true
 		var event := {"node": f.run.current_node(), "def": f.run.events.pending_event()}
 		t.eq(game._page_turn_snapshot(GameFlow.Screen.EVENT, event).has("quick"), i == 2, "第 %d 次：事件页" % (i + 1))
 		SeenEvents.note(f.meta, CLOCK, 0, {})     # 选下去就是先记一笔、再换到结果页
 		t.eq(game._page_turn_snapshot(GameFlow.Screen.EVENT, {"detail": {}}).has("quick"), i == 2, "第 %d 次：结果页" % (i + 1))
+		GameDirector.fades_allowed = false
 		(f.meta.event_seen[String(CLOCK)] as Dictionary)["n"] = i
 		f.choose_event(0)
-	GameDirector.fades_allowed = false
 	for i in 4:
 		NodeTrial.enter(f, {"kind": "chest"})
 		var box: Object = game.overlay()
