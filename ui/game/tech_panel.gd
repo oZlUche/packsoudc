@@ -367,7 +367,7 @@ func _alt_row(def: TechDef, lv: int) -> void:
 	_alt_keys.clear()
 	if def.alts.is_empty():
 		return
-	var row := UiTheme.hbox(6)
+	var row := UiTheme.hflow(6)     # 英文名字长，一行放不下就折行，不把右板撑宽
 	row.name = "Alts"
 	_effect.add_child(row)
 	var on := TechService.alt_of(_meta, def)

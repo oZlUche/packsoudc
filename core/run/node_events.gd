@@ -1821,11 +1821,11 @@ static func _kind_label(original: String, lang: String, kind: String) -> String:
 	var kind_name := String(NodeText.KIND_LABELS.get(StringName(key), kind))
 	if name_row is Dictionary:
 		kind_name = String((name_row as Dictionary).get(lang, (name_row as Dictionary).get("zh", kind_name)))
-	return search_label(original, lang, kind_name)
+	return search_label(original, lang, kind_name, "node.search_kind_option")
 
 
-static func search_label(original: String, lang: String, kind_name: String) -> String:
-	var tpl_row: Dictionary = UiText.TEXT["node.search_kind_option"]
+static func search_label(original: String, lang: String, kind_name: String, template: String) -> String:
+	var tpl_row: Dictionary = UiText.TEXT[template]
 	var tpl := String(tpl_row.get(lang, tpl_row["zh"]))
 	var cut := original.find("（")
 	if cut < 0:

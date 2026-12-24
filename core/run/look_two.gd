@@ -86,10 +86,10 @@ static func build(ev: NodeEvents, id: StringName) -> void:
 			else:
 				step.pick = int(kv[0])
 				outcomes.append_array(o.outcomes)
-				c.label = NodeEvents.search_label(o.label, "zh", kind_name(kv[1], "zh"))
+				c.label = NodeEvents.search_label(o.label, "zh", kind_name(kv[1], "zh"), "look.kind")
 				var labels := {}
 				for lang in o.labels:
-					labels[lang] = NodeEvents.search_label(String(o.labels[lang]), String(lang), kind_name(kv[1], String(lang)))
+					labels[lang] = NodeEvents.search_label(String(o.labels[lang]), String(lang), kind_name(kv[1], String(lang)), "look.kind")
 				c.labels = labels
 			c.outcomes = outcomes
 			opts.append(c)

@@ -3635,6 +3635,7 @@ const TEXT := {
 	"tech.mode_ration": {"zh": "第一次休息多恢复 %d 点体力，体力满着就留着抵下一次扣的", "en": "Your first rest restores %d more Vitality; if you are already full, it covers your next loss instead"},
 	"tech.listen_when": {"zh": "%s起才有猎手", "en": "Hunters appear from %s on"},
 	"look.ask": {"zh": "先看两样再搜（剩 %s 次）", "en": "Look at two finds first (%s left)"},
+	"look.kind": {"zh": "搜%s", "en": "Search: %s"},
 	"mode.ration": {"zh": "余粮", "en": "Rations"},
 	"mode.ration_side": {"zh": "抵下一次扣的 %d 点体力", "en": "Covers your next %d Vitality loss"},
 	"mode.listen": {"zh": "隐形的猎手", "en": "Hidden Hunter"},
