@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [WEATHER-02](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#weather-02) | 七种专属天候 | fix-01 | `collab/weather-02-r1` | 已认领，开发中 |
+> | [WEATHER-02](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#weather-02) | 七种专属天候 | fix-01 | `collab/weather-02-r1` | 已交 #3226，待合 |
 >
 > 全稿都已接手。
 
