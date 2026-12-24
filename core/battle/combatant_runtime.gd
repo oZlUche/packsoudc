@@ -36,12 +36,11 @@ var item_push: Dictionary = {}
 var hurries := false
 var star_discount := {}
 var stream_heal := 0
-var brutus_mend := 0
-var brutus_fury := 0
-var streak_pct: Dictionary = {}
-var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
-var brutus_weight: Dictionary = {}  # 武器 uid → 开战时实际整数重量（仅压舱合格件）
-var toss: Dictionary = {}
+## 独立伤害增幅器（[member CombatantSpec.amps]，场上还可以再加）；「只用一次」用掉的：[编号, uid] → true
+var amps: Array[DamageAmp] = []
+var amps_used: Dictionary = {}
+## 角色专属的战斗部分这一场的一份（[member CombatantSpec.role]）；没有 = null
+var role: RoleBattle = null
 var launcher: Dictionary = {}
 ## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
 var exhibit: Dictionary = {}
@@ -50,23 +49,10 @@ var exhibit_state: Dictionary = {}
 var garden: Dictionary = {}
 var garden_state: Dictionary = {}
 var fired: Array[int] = []
-var brutus_recover := false
-var brutus_harden := false
-var brutus_harden_spent := false
-var brutus_burn := false
-var brutus_ember := 0
-var brutus_grit := 0
-var brutus_grit_state: Dictionary = {}
-var brutus_paid := false
-var brutus_recovered := false
-var brutus_last := false
-var brutus_last_factor := 0  # 0 未越线；否则锁定定点独立倍率
-var unload_fp := 0
-var ration_pct := 0
-var first_cost_pct := 0     # GARDENER-02、GARDENER-03：用过一次就清零
+## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
+var first_cost_pct := 0
 var glimmer_pct := 0
 var hold_rank := 0
-var steady_uids := {}
 var marcus_team := {}
 ## MARCUS-02【守住阵线】：开着没有、这一场储下的反攻（定点）
 var line_on := false
@@ -175,26 +161,15 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.resources = ResourcePool.new()
 	rt.star_discount = spec.star_discount
 	rt.stream_heal = spec.stream_heal
-	rt.brutus_mend = spec.brutus_mend
-	rt.brutus_fury = spec.brutus_fury
-	rt.streak_pct = spec.streak_pct.duplicate()
-	rt.brutus_swing = spec.brutus_swing
-	rt.brutus_weight = spec.brutus_weight.duplicate()
-	rt.toss = spec.toss.duplicate(true)
+	rt.amps = spec.amps.duplicate()
+	rt.amps.append_array(preload("res://core/battle/exhibit_battle.gd").amps(spec.exhibit))     # COLLECTOR-08 狩猎旗
+	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
 	rt.launcher = spec.launcher.duplicate(true)
 	rt.exhibit = spec.exhibit.duplicate(true)
 	rt.garden = spec.garden.duplicate(true)
-	rt.brutus_recover = spec.brutus_recover
-	rt.brutus_harden = spec.brutus_harden
-	rt.brutus_burn = spec.brutus_burn
-	rt.brutus_ember = spec.brutus_ember
-	rt.brutus_last = spec.brutus_last
-	rt.unload_fp = spec.unload_fp
-	rt.ration_pct = spec.ration_pct
 	rt.first_cost_pct = spec.first_cost_pct
 	rt.glimmer_pct = spec.glimmer_pct
 	rt.hold_rank = spec.hold_rank
-	rt.steady_uids = spec.steady_uids.duplicate()
 	rt.marcus_team = spec.marcus_team.duplicate(true)
 	rt.line_on = spec.marcus_line     # MARCUS-02
 	rt.marcus_opening_directions = spec.marcus_opening_directions.duplicate()
@@ -323,9 +298,10 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
-	rt.brutus_grit = spec.brutus_grit
-	if spec.brutus_grit_open > 0:
-		preload("res://core/battle/brutus_grit_effect.gd").apply(rt, spec.brutus_grit_open)
+	rt.amps.append_array(preload("res://core/battle/guide_battle.gd").amps(rt.base))
+	if spec.role != null:
+		rt.role = spec.role.fresh()
+		rt.role.started(rt)
 	return rt
 
 
@@ -896,8 +872,8 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 	if ctx != null:
 		for c in cuts:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": HEAL_CUT_EFFECT, "uid": 0, "buff": c[0], "amount": c[1]})
-	if brutus_mend > 0 and resources.current(BattleStats.RES_HP) * 2 < resources.maximum(BattleStats.RES_HP):
-		amount += StatMath.mul(amount, StatMath.from_percent(10 * brutus_mend))
+	if role != null:
+		amount = role.healing(self, amount)
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
 	if actual > 0 and stream_heal > 0:
 		var extra := stream_heal

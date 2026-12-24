@@ -66,7 +66,7 @@ static func run_card(t: TestCase) -> void:
 	t.eq(int(after[slow_uid]), StatMath.from_float(3.0), "不是最早一件不改")
 	var base_damage := 1000 * StatMath.ONE
 	var expected_damage := base_damage + StatMath.mul(base_damage, StatMath.from_float(0.15))
-	t.eq(G.damage(owner, base_damage), expected_damage, "非纯攻击直伤按定点加成")
+	t.eq(DamageAmp.swing(owner, base_damage), expected_damage, "非纯攻击直伤按定点加成")
 	run.dispose()
 
 	t.begin("引星奖励·核心开战额外一次与幂等")

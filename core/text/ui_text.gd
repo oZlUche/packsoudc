@@ -3092,6 +3092,9 @@ const TEXT := {
 	# —— 221 F5a：run effects (core/run/effects) ——
 	"bonus.battle_reward": {"zh": "打赢的钱 ×%s", "en": "Coins from wins ×%s"},
 	"bonus.belt_slots": {"zh": "腰带 %+d 格", "en": "Belt slots %+d"},
+	"bonus.damage_amp_always": {"zh": "直接伤害 +%d%%", "en": "Direct damage +%d%%"},
+	"bonus.damage_amp_self_half": {"zh": "生命不高于一半时，直接伤害 +%d%%", "en": "Direct damage +%d%% at or below half HP"},
+	"bonus.damage_amp_foe_under_half": {"zh": "对手生命低于一半时，直接伤害 +%d%%", "en": "Direct damage +%d%% against foes below half HP"},
 	"bonus.carry_cap": {"zh": "负重上限 %s", "en": "Max Load %s"},
 	"bonus.erosion_resist": {"zh": "侵蚀让你失去的体力少 %d 点", "en": "Erosion costs %d less Vitality"},
 	"bonus.extra_searches": {"zh": "每个搜索点多搜 %d 次", "en": "Extra searches per search spot: %d"},
