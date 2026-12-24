@@ -27,9 +27,12 @@ static func _finish(meta: MetaState, id: StringName) -> void:
 static func _begin(f: GameFlow, chapter: StringName, p_seed: int = 7) -> RunState:
 	var c := f.chapter_of(chapter)     # 和出征页一样：先挑好出生点再出发，地图事件在落位之后放
 	var share := c.old_event_share
+	var sky := c.sky_event_share
+	c.sky_event_share = 0.0     # NIGHT-EVENT-01：同上
 	c.old_event_share = 0.0     # EVENT-MORE-03 也顶普通事件，两样一起抽就分不清是谁改的点
 	var run := f.begin(c, null, p_seed, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(p_seed, &"").entry_ids[0])
 	c.old_event_share = share
+	c.sky_event_share = sky
 	if run != null and run.phase == RunState.Phase.PICK_SPAWN:
 		f.pick_spawn(run.map.entry_ids[0])
 	var lv := LevelModule.of(run)
