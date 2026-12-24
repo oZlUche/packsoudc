@@ -421,7 +421,7 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		var notes := CommissionModule.of(run)     # NOTE-02：「留给晚到的人」会留下哪一份
 		var meal := notes.spare_meal() if notes != null else null
 		ctx["note_meal"] = Names.of(meal.def) if meal != null else ""
-		ctx["rest_restore"] = (run.node_rules.rest_restore + run.hooks.run_context().rest_bonus) if run.node_rules != null else 0
+		ctx["rest_restore"] = (run.node_rules.rest_restore + run.hooks.run_context().rest_bonus + MendedPlaces.rest_extra(run, node)) if run.node_rules != null else 0
 		# 248：被缠上了逃跑的成功率（百分数，节点规则的 flee.chance + 逃跑加成）
 		ctx["flee_chance"] = int(roundf(run.events.flee_chance() * 100.0)) if run.events != null else 50
 	if node != null:

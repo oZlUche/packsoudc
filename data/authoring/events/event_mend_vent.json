@@ -1,0 +1,35 @@
+{
+  "id": "event_mend_vent",
+  "title": "塌了的通风井",
+  "titles": {
+    "en": "The Collapsed Air Shaft"
+  },
+  "text": "风从石缝里一点一点挤过来，带着铃铛的味道。",
+  "texts": {
+    "en": "The wind squeezes through the rocks a little at a time, and it tastes of bells."
+  },
+  "options": [
+    {
+      "label": "{mend_deal}",
+      "labels": {
+        "en": "{mend_deal}"
+      },
+      "outcomes": [
+        {
+          "type": "mend_place"
+        }
+      ]
+    },
+    {
+      "label": "先不修，离开",
+      "labels": {
+        "en": "Leave it for now"
+      },
+      "outcomes": [
+        {
+          "type": "revisit_later"
+        }
+      ]
+    }
+  ]
+}

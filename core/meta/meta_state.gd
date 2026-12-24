@@ -94,6 +94,8 @@ var briefing_seen: Array[StringName] = []
 var flags: Dictionary = {}
 ## LETTER-01：守夜人的信（[WatchLetters]）—— {"came": 来过几封, "said": [每封选了哪种回法]}；没来过是空的
 var letters: Dictionary = {}
+## TRACE-01：六张主图各修了多少（[MendedPlaces]）
+var mended: Dictionary = {}
 ## 110：局外科技等级 —— 科技 id（字符串）→ 已到第几级（没有 = 0）。怎么升见 [TechService]
 var tech_levels: Dictionary = {}
 ## 110：上交中的材料 —— 科技 id（字符串）→ {道具 id（字符串）→ 已交件数}。上交即消耗；升级成功后清这一项
@@ -1289,6 +1291,8 @@ func to_dict() -> Dictionary:
 		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not mended.is_empty():
+		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
 	if not letters.is_empty():
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not bench_carry.is_empty():
@@ -1562,6 +1566,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
+	m.mended = MendedPlaces.from_save(d.get("mended", null))     # TRACE-01
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
