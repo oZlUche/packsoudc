@@ -104,6 +104,7 @@ static func run_place(t: TestCase) -> void:
 					changed += 1
 					kinds["%s %s" % [id, kind]] = 1
 					t.check(b.type == &"search", "换的是搜索点")
+					t.check(nid not in [f.run.hourglass_station_node, f.run.guardian_rack_node, f.run.clock_vent_node, f.run.magus_lamp_node], "首领机关所在的点不换")
 					if kind == PuzzleSpot.DEN:
 						t.check(not PuzzleSpot.beasts(f.run.pool, f.enemies, b).is_empty(), "%s：兽窝里有野兽可睡" % id)
 			t.check(same, "%s 种子 %d：除了换的那几个，整张图没变" % [id, s])

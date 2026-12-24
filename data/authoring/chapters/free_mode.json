@@ -497,7 +497,6 @@
   "carry_rule": "standard",
   "encumbrance_rules": "standard",
   "node_rules": "standard",
-  "spot_share": 0.2,
   "chapter_events": {
     "event": {
       "event_cracked_foundry": 1,
@@ -523,6 +522,7 @@
     "map": "free_mode_map"
   },
   "departure_event": "briefing_legion",
+  "spot_share": 0.2,
   "step_limit": 36,
   "build_sample": true,
   "chest_skin": "imperial_camp"

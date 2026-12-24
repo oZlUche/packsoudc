@@ -68,6 +68,8 @@ static func _free(run: RunState, node: MapNode) -> bool:
 	for area: Dictionary in [run.library, run.loft, run.ice_road, run.bunkhouse, run.cloud]:
 		if int(area.get("node", -1)) == node.id:
 			return false     # 搜完才认得出入口的隐藏区
+	if node.id in [run.hourglass_station_node, run.guardian_rack_node, run.clock_vent_node, run.magus_lamp_node]:
+		return false     # 首领的机关要等这个点了结才能用，不能逼人先掏完一个窝
 	return node.id not in run.locked_store.get("sites", []) and node.id != int(run.race.get("target", -1))
 #endregion
 

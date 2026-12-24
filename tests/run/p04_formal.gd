@@ -70,6 +70,10 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	var flow: GameFlow = g.flow
 	hold_later(flow.items)
 	hold_later_enemies(flow.enemies)
+	for i in flow.chapters.size():     # SEARCH-01：同 [method route_chapter]，三种搜索点不进固定路线
+		var plain := flow.chapters[i].duplicate() as ChapterDef
+		plain.spot_share = 0.0
+		flow.chapters[i] = plain
 	if not keep:
 		flow.skip_remaining_tutorials()
 	return g
