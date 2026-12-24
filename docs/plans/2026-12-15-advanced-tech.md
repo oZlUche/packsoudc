@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [TECH-FOLD-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#tech-fold-01) | 折角背架 | claude-2 | `collab/tech-fold-01-r1` | 已交（12-23 开工） |
 > | [TECH-TUNE-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#tech-tune-01) | 配重扣、转向衬板 | claude-2 | `collab/tech-tune-01-r1` | 已交（12-23 开工） |
-> | [TECH-LAB-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#tech-lab-01) | 拆样制模、路标拓印 | fix-02 | `collab/tech-lab-01-r1` | 已指定，待开工 |
+> | [TECH-LAB-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#tech-lab-01) | 拆样制模、路标拓印 | fix-02 | `collab/tech-lab-01-r1` | 开发中（fix-02，2026-12-24） |
 >
 > 未接：叠放工艺、穿带、错峰装填。
 
