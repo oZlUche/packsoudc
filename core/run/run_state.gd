@@ -164,6 +164,8 @@ var _intel_at := -2
 ## WEATHER-01：这一趟的天候（空 = 晴天），进图时定下、整局不变；起雾时已经看清的点
 var weather: StringName = &""
 var fog_seen: Dictionary = {}
+## NIGHT-01：夜里走的账（[Night]）；白天为空
+var night: Dictionary = {}
 ## 320 A4：开局换了哪些点（诊断用，不进存档）
 var advanced_report: Dictionary = {}
 ## 101 第 0 刀：这一局装了哪些模块（id → [RunModule]）。**本类不认识任何具体模块** —— 加一种玩法不用改这里。
@@ -219,6 +221,9 @@ signal arrived(node_id: int, first_time: bool)
 signal walking(intent: MoveIntent)
 ## WEATHER-02 暖冬：这条冰面走过以后断了
 signal ice_broke(a: int, b: int)
+## NIGHT-01：天亮了、灯暗了，[param key] 是要说的那一句
+@warning_ignore("unused_signal")     # 由 Night 发
+signal night_told(key: String)
 ## 320 A9：一件道具永久损毁了（侵蚀满值）
 signal item_destroyed(inst: ItemInstance, reason: StringName)
 ## 信仰重构 A：选择或联系状态变了（改信、不奉神、主信物移出 / 放回 / 标了不参战）。HUD 与悬浮窗听
@@ -461,6 +466,8 @@ static func start(
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
+	if bool(p_module_inputs.get(Night.INPUT, false)):
+		s.night = Night.fresh()
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._read_guests(p_module_inputs.get(GUEST_INPUT))
 	s._resolve_rules()
@@ -478,6 +485,7 @@ static func start(
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
 			p_difficulty if p_chapter.profile == &"" else null)     # 360 第二批：A1 / A4 / A8 配装变好（有档案的章不吃）
 		Weather.bring_herds(s, p_difficulty if p_chapter.profile == &"" else null)     # WEATHER-01：兽群过境。在首领、守卫之前，后面的照常改
+		Night.bring_moths(s, p_difficulty if p_chapter.profile == &"" else null)     # NIGHT-01
 		if p_chapter.id == MineCore.CHAPTER:
 			MineCore.apply(s, p_difficulty)     # MAP04-C：首领由敌池二选一，这里只补入图迹象（不看见闻）
 		elif p_chapter.id == FordCore.CHAPTER:
@@ -512,6 +520,8 @@ static func start(
 	if p_difficulty != null and p_chapter.profile == &"":
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
 	Weather.light_altar(s)     # WEATHER-02：旧阵回光
+	Night.shut_shops(s)     # NIGHT-01
+	Night.open_market(s)
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
 	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
@@ -565,6 +575,8 @@ static func start(
 	s._start_pauses()
 	s._wire_events()
 	s.install_modules()     # 模块要接的东西（旅程、节点事件）都造好了才装
+	if Night.chosen(s):
+		Night.hand_lamp(s)     # NIGHT-01
 	s._seed_owned()     # 104：带进来的不算「获得」
 	# 084：章节说了「默认已经站在出生点上」（序章只有一个出生点，没什么可挑的）就直接站上去
 	if not bool(s.map.layout_meta.get("two_sided", false)):
@@ -1146,6 +1158,7 @@ func buff_context() -> RunContext:
 			ctx.weight_pct.append(cage)
 	RoleRun.of(self).modify(self, ctx)     # 478
 	Weather.modify(self, ctx)     # WEATHER-01
+	Night.modify(self, ctx)     # NIGHT-01
 	return ctx
 
 
@@ -2316,6 +2329,18 @@ func _reveal_intel(at: int = -1) -> void:
 			intel_seen[int(id)] = true
 
 
+## NIGHT-01：搜索点翻到的头一件高一档
+func _night_search(s: SearchSession) -> void:
+	if s != null and s.kind == SearchSession.KIND_SEARCH and not s.detached:
+		s.lift = func(got: Array[StringName], from: SearchSession) -> void: Night.lift(self, from, got)
+
+
+## NIGHT-01：背包里挪了东西，提灯照得远近变了
+func _look_again() -> void:
+	if Night.now(self) and phase == Phase.ON_MAP and travel != null and not travel.is_holding() and map.has_node(travel.current_id):
+		Weather.look(self, travel.current_id)
+
+
 ## DISH-01：看得远了，站着的这个点再看一圈
 func look_around() -> void:
 	_reveal_intel()
@@ -2360,8 +2385,8 @@ func stamp_enemy_hp() -> void:
 		if n.type == &"core":
 			EnemyKit.stamp_hp(n.content, k * boss_hp_mult())
 			EnemyKit.stamp_speed(n.content, boss_speed_mult())
-		elif k != 1.0:
-			EnemyKit.stamp_hp(n.content, k)
+		else:
+			EnemyKit.stamp_hp(n.content, k * Night.foe_hp(self) if n.type == &"battle" else k)
 
 
 ## 456（作者 12-06 卡片 A）：保险箱节点类型删了（托付在撤离点上）—— 老档图上的保险箱点读进来改成岔路，托付出去的东西照旧算带出
@@ -2438,6 +2463,7 @@ func _wire_events() -> void:
 	events.difficulty_def = difficulty
 	events.enemy_hp_mult = enemy_hp_mult()
 	events.enemy_stamina_mult = enemy_stamina_mult()     # 454
+	events.battle_hp_mult = Night.foe_hp(self)     # NIGHT-01
 	events.boss_hp_mult = boss_hp_mult()     # 360 A6
 	events.boss_speed_mult = boss_speed_mult()
 	events.gear_difficulty = difficulty if chapter == null or chapter.profile == &"" else null     # 360 第二批：现造的敌人配装
@@ -2556,6 +2582,11 @@ func _wire_events() -> void:
 			detail["item_uids"] = uids)
 	events.defeated.connect(func(why: StringName): _set_phase(Phase.DEFEATED, why))
 	events.boss_defeated.connect(func(_n: MapNode): boss_cleared = true)
+	if Night.chosen(self):     # NIGHT-01
+		events.boss_defeated.connect(func(_n: MapNode) -> void: Night.break_dawn(self))
+		events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool) -> void: Night.fought(self, r))
+		events.search_opened.connect(func(_n: MapNode, s: SearchSession) -> void: _night_search(s))
+		board.changed.connect(_look_again)
 	events.bind(travel)
 	# 进入的那一次检查插在节点事件前面（bind 把 handle 挂上了，这里再包一层）
 	travel.on_node_event = _on_arrive
@@ -2565,7 +2596,9 @@ func _wire_events() -> void:
 	elif weather == Weather.UPDRAFT:
 		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i)     # WEATHER-02
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
-	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))
+	travel.moved.connect(func(i: MoveIntent, _first: bool):
+		Night.stepped(self)
+		_reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, true))     # 478
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, false))
 	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: RoleRun.of(self).shop_opened(self, n, s))
@@ -2947,6 +2980,8 @@ func to_dict() -> Dictionary:
 	}
 	if weather != &"":
 		out["weather"] = {"kind": String(weather), "seen": fog_seen.keys()}     # WEATHER-01：晴天不写键
+	if Night.chosen(self):
+		out["night"] = Night.save(self)     # NIGHT-01：白天不写键
 	if not gallery.is_empty():
 		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
@@ -3281,6 +3316,7 @@ static func from_dict(
 		s.weather = StringName(String(d.weather["kind"]))
 		for raw in d.weather.get("seen", []):
 			s.fog_seen[int(raw)] = true
+	Night.read(s, d.get("night"))     # NIGHT-01
 	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
 	s.erosion_saved = d.get("erosion", {}) if d.get("erosion", {}) is Dictionary else {}

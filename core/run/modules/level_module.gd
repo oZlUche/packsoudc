@@ -1215,7 +1215,8 @@ func _on_battle(_n: MapNode, _r: BattleResult, won: bool) -> void:
 	if bool(last.get("smite", false)):
 		return     # 秒杀不算打了一场
 	var kind := StringName(String(last.get("type", "battle")))
-	gain(rules().battle_xp(kind), SRC_BATTLE, String(kind))
+	var more := _run.buff_context().battle_xp if kind == &"battle" else 0     # NIGHT-01
+	gain(rules().battle_xp(kind) * (100 + more) / 100.0, SRC_BATTLE, String(kind))
 
 
 func pause_changed() -> void:

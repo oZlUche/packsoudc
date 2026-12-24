@@ -138,6 +138,11 @@ func _build_settings() -> Control:
 	hunters.button_pressed = bool(spec["hunters"])
 	hunters.toggled.connect(func(on: bool) -> void: spec["hunters"] = on)
 	col.add_child(hunters)
+	var dark := CheckBox.new()     # NIGHT-01
+	dark.text = "夜里"
+	dark.button_pressed = bool(spec["night"])
+	dark.toggled.connect(func(on: bool) -> void: spec["night"] = on)
+	col.add_child(dark)
 	col.add_child(_number("种子", "seed", "1"))
 	col.add_child(HSeparator.new())
 	col.add_child(UiTheme.make_button("进去试", start, UiTheme.TIER_PLAIN, 18))

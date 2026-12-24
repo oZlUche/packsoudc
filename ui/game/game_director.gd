@@ -388,6 +388,8 @@ func _on_run_changed(state: RunState) -> void:
 		var trade := TradeKitModule.of(state)     # KIT-03
 		if line == "" and trade != null:
 			line = trade.tip_line(inst)
+		if line == "":
+			line = Night.lamp_line(state, inst)     # NIGHT-01
 		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
 		var more := spec.tip(inst) if spec != null else ""
 		return "\n".join([line, more]).strip_edges() if more != "" else line

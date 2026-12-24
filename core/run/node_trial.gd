@@ -28,6 +28,7 @@ const DEFAULTS := {
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
 	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
+	"night": false,      # 夜里（[Night]）
 	"temper": "",        # 宝箱点是哪种箱子：bell_chest / twin_chest / scale_chest；空 = 普通箱子
 	"rarity": -1,        # 宝箱的稀有度 0～5；-1 = 按规则掷
 	"hunters": false,    # 猎手会不会来
@@ -198,6 +199,7 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	if not bool(s["hunters"]):
 		f.hunter_defs = {}
 	f.next_weather = StringName(String(s["weather"]))
+	f.next_night = bool(s["night"])
 	var hard := f.difficulty_of(StringName(String(s["difficulty"])))
 	if hard != null and hard.requires_unlock != &"":
 		f.meta.grant_unlock(hard.requires_unlock)

@@ -1157,6 +1157,12 @@ var fogged: Dictionary = {}:
 		if value != fogged:
 			fogged = value
 			queue_redraw()
+## NIGHT-01：天黑着，看不见的点只画一个灰点
+var night := false:
+	set(value):
+		if value != night:
+			night = value
+			queue_redraw()
 ## KIT-02 测距轮、足印拓板标出的点：点 id → 一句
 var kit_marks: Dictionary = {}:
 	set(value):
@@ -1277,6 +1283,14 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if key == &"":
 		key = n.type
 	var blind := fogged.has(n.id)     # WEATHER-01
+	if blind and night:     # NIGHT-01
+		var dot := _ink(UiPalette.DIM).get_luminance()
+		draw_circle(p, NODE_RADIUS * 0.45, Color(dot, dot, dot).lightened(0.25))
+		if n.id == selected_id or n.id == _hover_id:
+			draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 1.0 if n.id == selected_id else 0.35), 2.0, true)
+		if pick_ids.has(n.id):
+			draw_arc(p, NODE_RADIUS + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
+		return
 	if blind:
 		key = &"random"
 	var style := MapNodeStyle.of(key)

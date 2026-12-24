@@ -290,9 +290,9 @@ static func melt(run: RunState, intent: MoveIntent) -> Array[MapEdge]:
 #endregion
 
 
-## 起雾时这个点是什么还看不看得见。首领、撤离点、走过的、出生点、路口照常
+## 起雾、夜里（NIGHT-01）这个点是什么还看不看得见。首领、撤离点、走过的、出生点、路口照常
 static func hidden(run: RunState, id: int) -> bool:
-	if run == null or run.weather != FOG or run.map == null or not run.map.has_node(id):
+	if not dim(run) or run.map == null or not run.map.has_node(id):
 		return false
 	var node := run.map.get_node(id)
 	if node.is_visited() or run.map.entry_ids.has(id) or MapNodeTypes.STRUCTURAL.has(node.type) or node.type in [&"core", &"extract", &"random", &"spawn"]:
@@ -308,19 +308,28 @@ static func hidden(run: RunState, id: int) -> bool:
 
 static func hidden_ids(run: RunState) -> Dictionary:
 	var out := {}
-	if run != null and run.weather == FOG and run.map != null:
+	if dim(run) and run.map != null:
 		for id in run.map.node_ids():
 			if hidden(run, id):
 				out[id] = true
 	return out
 
 
-## 走到 [param at]：看清一步以内（有侦察就更远），看过的一直记着
+## 有东西挡着视线：起雾，或者天黑
+static func dim(run: RunState) -> bool:
+	return run != null and (run.weather == FOG or Night.dark(run))
+
+
+## 这时能看清几步以内：侦察（起雾已经扣过，[method modify]）和提灯取远的，提灯起雾时也少一步；最少一步
+static func sight(run: RunState) -> int:
+	var lamp := Night.light(run) - (int(FOG_SCOUT_CUT) if run.weather == FOG else 0) if Night.dark(run) else 0
+	return maxi(1, maxi(lamp, floori(run.buff_context().scout_range)))
+
+
+## 走到 [param at]：看清 [method sight] 步以内，看过的一直记着
 static func look(run: RunState, at: int) -> void:
-	if run.weather != FOG:
-		return
-	var reach := maxi(1, floori(run.buff_context().scout_range))
-	run.fog_seen.merge(_around(run.map, at, reach))
+	if dim(run):
+		run.fog_seen.merge(_around(run.map, at, sight(run)))
 
 
 ## [param at] 起走 [param reach] 步以内的点：{编号: true}。路口不算一步，穿过去接着数（同 [method AtlasPerks.near]）
@@ -375,7 +384,11 @@ static func _swap(run: RunState, node: MapNode, gear: DifficultyDef) -> bool:
 	var weights: Array[float] = []
 	for e in fits:
 		weights.append(e.weight)
-	var def := run.enemies.enemy((fits[maxi(0, MapRng.pick_index(weights, rng))] as EnemyPoolEntry).enemy)
+	return put_foe(run, node, run.enemies.enemy((fits[maxi(0, MapRng.pick_index(weights, rng))] as EnemyPoolEntry).enemy), rng, gear)
+
+
+## 这个战斗点换成 [param def]，强度不变；造不出来就不动
+static func put_foe(run: RunState, node: MapNode, def: EnemyDef, rng: RandomNumberGenerator, gear: DifficultyDef) -> bool:
 	var built := EnemyPlacer.build_for(def, node.type, run.pool, run.items, int(node.content.get("strength", 1)), rng, run.carry_rule, run.bag_pool, gear)
 	if built.is_empty():
 		return false

@@ -26,6 +26,8 @@ signal loot_ready(node: MapNode, corpse: GridInventory)
 signal counted(key: String, n: int)
 ## 087：核心点的 BOSS 倒下了（战利品已经交出去）：持有方据此直接撤离结算
 signal boss_defeated(node: MapNode)
+## NIGHT-01：走到一家夜里关门的店
+signal shop_shut(node: MapNode)
 ## 作者 11-28（确认台 152 选 B）：掉了一张券 —— 直接进券夹（记在 tally 的 `ticket:<id>` 上，局终不论胜负都进局外），不占背包
 signal ticket_won(node: MapNode, item_id: StringName)
 signal search_opened(node: MapNode, session: SearchSession)
@@ -80,6 +82,8 @@ var bag_pool: BagPool = null
 var difficulty_def: DifficultyDef = null
 ## 320 A1：普通敌人的生命倍率（[method RunState.enemy_hp_mult]）；现造的、开打的都写上，写的是最终值，重复写不叠
 var enemy_hp_mult := 1.0
+## NIGHT-01：普通战斗点再乘几
+var battle_hp_mult := 1.0
 ## 454：敌人耐力倍率（[method RunState.enemy_stamina_mult]），写法同上
 var enemy_stamina_mult := 1.0
 ## 360 A6：核心点首领的生命倍率（乘在 [member enemy_hp_mult] 上）与速度倍率
@@ -202,6 +206,9 @@ func handle(node: MapNode) -> void:
 	var type := reveal(node) if node.type == &"random" else effective_type(node)     # 改过类型的（神坛改造、【扎营】）按改过的算
 	if PuzzleSpot.waiting(node):
 		offer_spot(node)
+		return
+	if node.content.has(Night.SHUT):     # NIGHT-01：关着门，什么也没发生，天亮了再来还能逛
+		shop_shut.emit(node)
 		return
 	var def := _event_for(node, type)
 	if def != null:
@@ -580,6 +587,9 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		node.content["revisit_event"] = true
 		safe_opened.emit(node)
 		return true
+	if ctx.open_stall >= 0:
+		_open_stall(node, ctx.open_stall)
+		return true
 	# 作者 2026-10-12：先回地图 —— 不标用过，记一笔，回到这个点时再弹同一个事件（[method RunState._arrived_again]）
 	if ctx.revisit:
 		node.content["revisit_event"] = true
@@ -725,7 +735,7 @@ static func shown_type(node: MapNode) -> StringName:
 #region 战前准备（084）
 ## 节点上的一场：开着 [member pause_before_battle] 就先停下等玩家，否则立刻打。打完（或根本没有敌人）按 [param kind] 收尾
 func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: String, loss_cost: int = LOSS_DEFAULT) -> void:
-	EnemyKit.stamp_hp(content, enemy_hp_mult * (boss_hp_mult if type == &"core" else 1.0))
+	EnemyKit.stamp_hp(content, enemy_hp_mult * (boss_hp_mult if type == &"core" else battle_hp_mult if type == &"battle" else 1.0))
 	EnemyKit.stamp_stamina(content, enemy_stamina_mult)     # 454
 	if type == &"core":
 		EnemyKit.stamp_speed(content, boss_speed_mult)     # 360 A6
@@ -1923,7 +1933,7 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 	var private := depth >= 0.0
 	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
 	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
-		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private)
+		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private, 0 if private else ctx.epic_stock)
 	session.sell_mult = 1.0 if private else ctx.fair_sell
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
 	session.first_mult = hooks.run_context().shop_first_mult     # TECH-TREE-01【大单】
@@ -1941,6 +1951,22 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 			_visited(node))
 	current_shop = session
 	shop_opened.emit(node, session)
+
+
+## NIGHT-01 夜市：开第 [param i] 个摊子，看完回到同一个事件；夜市点不标用过，走开再来还能逛
+func _open_stall(node: MapNode, i: int) -> void:
+	node.content["revisit_event"] = true
+	var stall := Night.stall(node, i)
+	if stall == null:
+		return
+	_open_shop(stall, true)
+	if current_shop == null:
+		return
+	current_shop.refreshes = 0     # 夜市的货定了就不换
+	shop_closed.connect(func(_n: MapNode) -> void:     # 听这个信号、不听会话的：得赶在流程翻页之前把夜市排上
+		if not over and pending.is_empty() and travel != null and travel.current_id == node.id:
+			node.content.erase("revisit_event")
+			handle(node), CONNECT_ONE_SHOT)
 
 
 ## 091（作者定）：回到走过的商店点，店再开起来（[ShopSession] 从节点内容里接着上次的刷新次数与卖掉的记录）

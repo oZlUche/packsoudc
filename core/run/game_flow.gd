@@ -119,6 +119,9 @@ var second_map := false
 var sluice: Dictionary = {}
 ## RUBBING-01：这一趟用掉这张图的拓本（同上，读一次就清掉）
 var use_rubbing := false
+## NIGHT-01：这一趟夜里走（出征页写，开局那一刻读一次就清掉）；试用、测试用 [member next_night] 点名，不看能不能选
+var night := false
+var next_night := false
 ## 091：成就的定义（按 order 排）。什么时候算见 [method check_achievements]
 var achievement_defs: Array[AchievementDef] = []
 ## 110：局外科技的定义（按 order 排）。等级与上交记录在 [MetaState]，逻辑在 [TechService]
@@ -3327,6 +3330,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	next_weather = &""
 	if sky != &"":
 		inputs[Weather.INPUT] = String(sky)     # WEATHER-01
+	if next_night or (night and Night.open(meta, chapter) and Night.fits(scale)):
+		inputs[Night.INPUT] = true     # NIGHT-01
+	night = false
+	next_night = false
 	var rub := MapRubbing.of(meta, chapter) if use_rubbing else {}
 	use_rubbing = false
 	if not rub.is_empty():

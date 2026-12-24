@@ -57,6 +57,8 @@ var price_mult: float = 1.0
 var bundle_rank: int = 0
 ## WEATHER-01 赶集：货架多摆几件；收你的东西贵几成（1 = 平常价）
 var more_stock: int = 0
+## NIGHT-01：开张时另外摆几件史诗
+var epics: int = 0
 var sell_mult: float = 1.0
 ## 209：章节的包池（开张时可能摆一个包）；null = 不卖包
 var bag_pool: BagPool = null
@@ -123,9 +125,10 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0, p_smoke: bool = false
+	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0, p_smoke: bool = false, p_epics: int = 0
 ) -> void:
 	more_stock = p_more
+	epics = p_epics
 	picker = p_picker
 	smoke_slot = p_smoke
 	bag_pool = p_bag_pool
@@ -134,7 +137,7 @@ func _init(
 	items = p_items
 	wallet = p_wallet
 	depth = p_depth
-	price_mult = maxf(0.0, p_price_mult)
+	price_mult = maxf(0.0, p_price_mult) * float(node.content.get(PRICE_KEY, 1.0) if node != null else 1.0)
 	stall_active = p_stall
 	var saved: Dictionary = node.content.get("shop", {}) if node != null else {}
 	if int(saved.get("v", 0)) >= SAVE_VERSION and saved.get("board", null) is Dictionary and items != null:
@@ -749,6 +752,7 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 	rng.seed = hash(seed_key)
 	var picks: Array[ItemDef] = []
 	var gold: ItemDef = null
+	var extra: Array[ItemDef] = []
 	if first and node != null and node.content.has(FIXED_KEY):
 		picks = fixed_stock(node.content, items)     # 313：节点写死的货架，不抽、不加包和金银
 	else:
@@ -781,6 +785,8 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 			var smoke := _roll_smoke(seed_)
 			if smoke != null:
 				picks.append(smoke)
+			extra = _roll_epics(seed_, picks)
+			picks.append_array(extra)
 	var order := range(picks.size())
 	order.sort_custom(func(a: int, b: int) -> bool:
 		var ca := picks[a].shape.cells_rotated(0).size() if picks[a].shape != null else 1
@@ -793,11 +799,14 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 		inst.set_basis(ItemValue.of_instance(inst))     # 319：店里的货买走了是花钱买的，带出去不算战利分
 		if into.try_add(inst):
 			placed += 1
+			extra.erase(picks[k])
 			if picks[k] == gold:
 				gold_uid = inst.uid
 	placed -= _drop_lone_pair(into)
 	if gold != null and gold_uid < 0:
 		_make_room_for(gold)     # 金银那一格是规则给的（概率 1 就一定有）：摆满了让最小的一件普通货
+	for def in extra:     # NIGHT-01：摆不下也让普通货腾地方
+		_make_room_for(def)
 	return placed
 
 
@@ -817,6 +826,8 @@ static func _drop_lone_pair(into: GridInventory) -> int:
 
 ## 313（试玩切片）：节点内容里写死的货架 —— 道具 id 的表，照写的顺序上架（同一个 id 写两次就两件）
 const FIXED_KEY := "shop_stock"
+## NIGHT-01：节点内容里写着这家店的货按几折卖（只管买价）
+const PRICE_KEY := "shop_price"
 
 
 ## 节点内容里写死的货架换成道具；不认识的 id 跳过（清单核对工具会报出来）
@@ -879,6 +890,23 @@ func _roll_smoke(seed_: int) -> ItemDef:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:shop_smoke" % seed_)
 	return items.get_def(SignalSmoke.ITEM) if rng.randf() < SMOKE_CHANCE else null
+
+
+## NIGHT-01：夜里开着的店多摆的史诗，不和货架上的重样。随机数另起一条
+func _roll_epics(seed_: int, have: Array[ItemDef]) -> Array[ItemDef]:
+	var out: Array[ItemDef] = []
+	if epics <= 0:
+		return out
+	var pool := candidates(rules, items).filter(func(id: StringName) -> bool:
+		return items.get_def(id).rarity == EPIC and not items.get_def(id).is_unique() and not have.has(items.get_def(id)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:shop_epic" % seed_)
+	for _i in mini(epics, pool.size()):
+		out.append(items.get_def(pool.pop_at(rng.randi_range(0, pool.size() - 1))))
+	return out
+
+
+const EPIC := 3
 
 
 ## 244：按 [member EconomyRules.bullion_slot_chance] 加一件金银：补充一，按深度混合的权重表抽（外环银、内环金）

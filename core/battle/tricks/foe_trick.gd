@@ -24,6 +24,7 @@ const ALL := {
 	&"stamina_gnaw": "res://core/battle/tricks/stamina_gnaw.gd",     # MAP07-B
 	&"ballast_load": "res://core/battle/tricks/ballast_load.gd",
 	&"lamp_mend": "res://core/battle/tricks/lamp_mend.gd",
+	&"lamp_dim": "res://core/battle/tricks/lamp_dim.gd",     # NIGHT-01
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"

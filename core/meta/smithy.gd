@@ -64,7 +64,32 @@ static func have(meta: MetaState, recipe: SmithRecipeDef) -> Dictionary:
 		var key := String(it.def.id)
 		if out.has(key) and not it.is_locked_for(recipe.id):
 			out[key] = int(out[key]) + 1
+	var taken := {}
+	for slot in picks:
+		for it: ItemInstance in slot:
+			taken[it.uid] = true
+	for it in stand_ins(meta, recipe):     # NIGHT-01：点名的还缺，就拿顶得上的补
+		if taken.has(it.uid):
+			continue
+		for key in recipe.inputs:
+			if int(out[String(key)]) < int(recipe.inputs[key]) and names(String(key), it.def):
+				out[String(key)] = int(out[String(key)]) + 1
+				break
 	return out
+
+
+## 仓库里能当别的材料用的（[member ItemDef.stands_for]），没锁的
+static func stand_ins(meta: MetaState, recipe: SmithRecipeDef) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for it: ItemInstance in meta.warehouse.items():
+		if it.def.stands_for != &"" and not it.is_locked_for(recipe.id) and not recipe.inputs.has(it.def.id) and not recipe.inputs.has(String(it.def.id)):
+			out.append(it)
+	return out
+
+
+## 点名要 [param key] 的那一行，[param def] 能不能顶上
+static func names(key: String, def: ItemDef) -> bool:
+	return def.stands_for != &"" and SmithRecipeDef.stands_in(ContentPaths.load_asset("items", key) as ItemDef, def)
 
 
 const SLOT_KEY := "slot:%d"
@@ -92,6 +117,8 @@ static func slot_picks(meta: MetaState, recipe: SmithRecipeDef) -> Array:
 	order.sort_custom(func(x: int, y: int) -> bool:
 		if pool[x].is_prepped() != pool[y].is_prepped():
 			return pool[x].is_prepped()     # TECH-LAB-01：给这张留的先用
+		if (pool[x].def.stands_for == &"") != (pool[y].def.stands_for == &""):
+			return pool[x].def.stands_for == &""     # NIGHT-01：什么都能顶的最后用
 		return pool[x].def.rarity < pool[y].def.rarity or (pool[x].def.rarity == pool[y].def.rarity and x < y))
 	var units: Array[int] = []     # 一件一个位：所属格的序号
 	for i in slots.size():
@@ -110,7 +137,7 @@ static func slot_picks(meta: MetaState, recipe: SmithRecipeDef) -> Array:
 
 static func _augment(u: int, units: Array[int], slots: Array[Dictionary], pool: Array[ItemInstance], order: Array, owner: Dictionary, seen: Dictionary) -> bool:
 	for k in order:
-		if seen.has(k) or not SmithRecipeDef.slot_fits(slots[units[u]], pool[k].def):
+		if seen.has(k) or not (SmithRecipeDef.slot_fits(slots[units[u]], pool[k].def) or SmithRecipeDef.stands_in_slot(slots[units[u]], pool[k].def)):
 			continue
 		seen[k] = true
 		if not owner.has(k) or _augment(int(owner[k]), units, slots, pool, order, owner, seen):
@@ -157,8 +184,8 @@ static func line_fits(recipe: SmithRecipeDef, key: String, inst: ItemInstance) -
 		var slots := recipe.slots()
 		if i < 0 or i >= slots.size() or recipe.inputs.has(inst.def.id) or recipe.inputs.has(String(inst.def.id)):
 			return false
-		return SmithRecipeDef.slot_fits(slots[i], inst.def)
-	return String(inst.def.id) == key
+		return SmithRecipeDef.slot_fits(slots[i], inst.def) or SmithRecipeDef.stands_in_slot(slots[i], inst.def)
+	return String(inst.def.id) == key or names(key, inst.def)
 
 
 ## 这一行能挑的：仓库里合格、没锁的，价值低的在前（同价稀有度低的在前）
@@ -172,6 +199,8 @@ static func line_choices(meta: MetaState, recipe: SmithRecipeDef, key: String) -
 	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		if a.is_prepped() != b.is_prepped():
 			return a.is_prepped()     # TECH-LAB-01：给这张留的先用
+		if (a.def.stands_for == &"") != (b.def.stands_for == &""):
+			return a.def.stands_for == &""     # NIGHT-01：什么都能顶的最后用
 		var va := ItemValue.of_instance(a)
 		var vb := ItemValue.of_instance(b)
 		if va != vb:
@@ -293,6 +322,12 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 			meta.warehouse.remove(it.uid)
 			left[key] = int(left[key]) - 1
 			q = maxi(q, it.quality())
+	for it in stand_ins(meta, recipe):     # NIGHT-01
+		for key in left:
+			if int(left[key]) > 0 and names(key, it.def):
+				meta.warehouse.remove(it.uid)
+				left[key] = int(left[key]) - 1
+				break
 	_stamp_quality(out, q, recipe, items)
 	var placed := (meta.rack.insert(out) if BagRack.holds(out.def) else meta.warehouse.try_add(out, true)) and _add_extras(meta, recipe, out)
 	meta.warehouse.end_batch()

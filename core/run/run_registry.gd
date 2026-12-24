@@ -112,6 +112,7 @@ const EVENT_OUTCOMES := {
 	&"start_battle": "res://core/run/events/outcomes/start_battle.gd",
 	&"open_search": "res://core/run/events/outcomes/open_search.gd",
 	&"open_shop": "res://core/run/events/outcomes/open_shop.gd",
+	&"open_stall": "res://core/run/events/outcomes/open_stall.gd",     # NIGHT-01
 	&"next_event": "res://core/run/events/outcomes/next_event.gd",
 	&"mark_next_event": "res://core/run/events/outcomes/mark_next_event.gd",     # CHAIN-01
 	&"say": "res://core/run/events/outcomes/say.gd",

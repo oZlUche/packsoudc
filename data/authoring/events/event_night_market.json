@@ -1,0 +1,59 @@
+{
+  "id": "event_night_market",
+  "title": "夜市",
+  "titles": {
+    "en": "Night Market"
+  },
+  "text": "三盏纸灯，三块摊布。天亮就收。",
+  "texts": {
+    "en": "Three paper lamps, three cloths on the ground. Gone by dawn."
+  },
+  "options": [
+    {
+      "label": "看兵器",
+      "labels": {
+        "en": "See the weapons"
+      },
+      "outcomes": [
+        {
+          "type": "open_stall"
+        }
+      ]
+    },
+    {
+      "label": "看材料",
+      "labels": {
+        "en": "See the materials"
+      },
+      "outcomes": [
+        {
+          "type": "open_stall",
+          "stall": 1
+        }
+      ]
+    },
+    {
+      "label": "看杂货",
+      "labels": {
+        "en": "See the sundries"
+      },
+      "outcomes": [
+        {
+          "type": "open_stall",
+          "stall": 2
+        }
+      ]
+    },
+    {
+      "label": "走了",
+      "labels": {
+        "en": "Leave"
+      },
+      "outcomes": [
+        {
+          "type": "revisit_later"
+        }
+      ]
+    }
+  ]
+}

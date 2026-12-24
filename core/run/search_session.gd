@@ -104,6 +104,8 @@ func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: 
 var extra_searches: int = 0
 ## WEATHER-01 下雨：这一次翻到带这些标签的，头一件多得一份（空 = 没这回事）
 var echo_tags: Array[StringName] = []
+## NIGHT-01：翻到的头一件换成高一档的 `func(got, 这个会话)`；没接 = 没这回事
+var lift: Callable = Callable()
 ## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
 var fewer_searches: int = 0
 ## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
@@ -162,6 +164,8 @@ func search() -> Dictionary:
 		got = drawn["got"]
 		normal_drew = bool(drawn["drew"])
 		var crng: RandomNumberGenerator = drawn["crng"]
+		if normal_drew and lift.is_valid():
+			lift.call(got, self)
 		if normal_drew:
 			_echo(got)
 		if not detached:

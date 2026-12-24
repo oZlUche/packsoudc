@@ -310,6 +310,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var dish: Dictionary = inst.state["dish"]
 		lines.append_array(GardenerCook.lines(dish).map(EffectRows.mark))
 		lines.append(UiText.t("garden.dish_steps") % int(dish["steps"]))
+	if def.stands_for != &"":     # NIGHT-01
+		lines.append(EffectRows.mark(UiText.t("tip.stands_for_%s" % def.stands_for)))
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
 		lines.append("[color=@dim]%s[/color]" % note)
 	if kit_probe.is_valid() and inst != null:

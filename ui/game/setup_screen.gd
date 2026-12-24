@@ -2141,6 +2141,8 @@ func _rebuild_map_list() -> void:
 			_map_list.add_child(_rub_row())
 		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
 			_map_list.add_child(_atlas_row())
+		if Night.open(flow.meta, c):     # NIGHT-01
+			_map_list.add_child(_night_row())
 		if Sluice.has(flow.meta):
 			_map_list.add_child(_sluice_row())
 		var opts := scale_options_of(c)
@@ -2150,8 +2152,8 @@ func _rebuild_map_list() -> void:
 		line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		for k in opts.size():
 			var o: Dictionary = opts[k].duplicate()
-			o["step_limit"] = Weather.stretch(int(o.get("step_limit", 0)), sky)     # WEATHER-02：钟走慢了，出发前就算上
 			var sid: StringName = o["id"]
+			o["step_limit"] = Night.clock(Weather.stretch(int(o.get("step_limit", 0)), sky), night and Night.fits(sid))     # WEATHER-02：钟走慢了；NIGHT-01：夜里少一点。出发前就算上
 			var seal := ScaleSeal.new(String(o["display_name"]), k + 1, int(o.get("step_limit", 0)))
 			seal.name = "ScaleSeal_" + String(sid)
 			seal.set_pressed_no_signal(sid == scale_id)
@@ -2181,6 +2183,7 @@ func choose_scale(id: StringName) -> void:
 	for k in _scale_btns:
 		(_scale_btns[k] as Button).set_pressed_no_signal(k == scale_id)
 		(_scale_btns[k] as Button).queue_redraw()
+	_sync_night_row()
 	_sync_rubbing()
 	_sync_preview()
 	_refresh()
@@ -2240,6 +2243,52 @@ func _atlas_row() -> Control:
 		key.focus_entered.connect(note)
 		key.mouse_exited.connect(hide_bias_tip)
 		key.focus_exited.connect(hide_bias_tip)
+		row.add_child(key)
+	return row
+#endregion
+
+
+#region NIGHT-01 夜里走
+## 挑了夜里走；换到没打赢过首领的图、小型规模就不算（[method night_now]）
+var night := false
+
+
+func night_now() -> bool:
+	return night and Night.open(flow.meta, chapter()) and Night.fits(scale_id)
+
+
+func choose_night(on: bool) -> void:
+	night = on and Night.fits(scale_id)
+	_rebuild_map_list()
+	_refresh()
+
+
+## 换了规模：小型没有夜里
+func _sync_night_row() -> void:
+	if _map_list == null:
+		return
+	for row in _map_list.get_children():
+		if row.name == &"NightRow":
+			(row.get_node("Night_1") as Button).set_pressed_no_signal(not night_now())
+			(row.get_node("Night_2") as Button).set_pressed_no_signal(night_now())
+			(row.get_node("Night_2") as Button).disabled = not Night.fits(scale_id)
+
+
+func _night_row() -> Control:
+	var row := _hbox(8)
+	row.name = "NightRow"
+	for i in 2:
+		var on := i == 1
+		var key := StoneChip.make(UiText.t("night.title" if on else "night.day"), func(): choose_night(on))
+		key.name = "Night_%d" % (i + 1)
+		key.set_pressed_no_signal(on == night_now())
+		key.disabled = on and not Night.fits(scale_id)
+		if on:
+			var note := func() -> void: _show_side_tip(row, UiText.t("night.small") if key.disabled else Night.tip())
+			key.mouse_entered.connect(note)
+			key.focus_entered.connect(note)
+			key.mouse_exited.connect(hide_bias_tip)
+			key.focus_exited.connect(hide_bias_tip)
 		row.add_child(key)
 	return row
 #endregion
@@ -3123,7 +3172,7 @@ func carry_value() -> int:
 
 
 ## 094：预算那一行。180：「带入预算 420 / 600」/「带入预算 750 / 600　超出 150 → 倒计时 −3（36 → 33）」（不写「已带」）
-static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringName = &"") -> String:
+static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringName = &"", dark: bool = false) -> String:
 	var budget := CountdownModule.budget_for(c, sid)
 	if budget <= 0:
 		return ""
@@ -3131,9 +3180,9 @@ static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringNa
 	if over <= 0:
 		return "[color=#5cb85c]%s[/color]" % (UiText.t("setup.budget") % [value, budget])
 	var penalty := CountdownModule.penalty_for(c, sid, value)
-	var base := Weather.stretch(CountdownModule.base_limit_for(c, sid), sky)
+	var base := Night.clock(Weather.stretch(CountdownModule.base_limit_for(c, sid), sky), dark)
 	if base > 0 and penalty > 0:
-		return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over_countdown") % [value, budget, over, penalty, base, CountdownModule.limit_for(c, sid, value, sky)])
+		return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over_countdown") % [value, budget, over, penalty, base, CountdownModule.limit_for(c, sid, value, sky, dark)])
 	return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over") % [value, budget, over])
 
 
@@ -3355,6 +3404,7 @@ func _go_now() -> bool:
 	var last_trip := flow.meta.last_trip
 	flow.sluice = sluice_gate()
 	flow.use_rubbing = rub_now()
+	flow.night = night_now()     # NIGHT-01
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
@@ -3381,6 +3431,7 @@ func _go_now() -> bool:
 	flow.map_reveal = {}
 	flow.second_map = false
 	flow.use_rubbing = false
+	flow.night = false
 	if run == null:
 		_starting = false
 		flow.meta.last_trip = last_trip
@@ -4050,7 +4101,7 @@ func _refresh() -> void:
 		_readout.clear()
 		var lines: Array[String] = []
 		if c != null and CountdownModule.budget_for(c, scale_id) > 0:
-			lines.append(carry_text(c, scale_id, carry_value(), Weather.of(flow.meta, c)))
+			lines.append(carry_text(c, scale_id, carry_value(), Weather.of(flow.meta, c), night_now()))
 		_readout.append_text("\n".join(lines))
 		_readout.visible = not lines.is_empty()
 	_sync_box_note()
