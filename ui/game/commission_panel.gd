@@ -478,6 +478,18 @@ func _build_cargo() -> void:
 		keys.add_child(take_)
 	var pin := "pin_" + String(fid)
 	_cards.add_child(_pinned(p, pin if UiTheme.art(ART + pin) != null else "pin_empty"))
+	if not on and is_visible_in_tree():
+		FirstMetNote.offer(_screen(), flow, [[CodexMet.CARGO, FirstMetNote.rect_of.bind(p)]])     # HINT-01
+
+
+## 这块面板在哪一屏上
+func _screen() -> Control:
+	var c: Node = self
+	while c.get_parent() is Control:
+		c = c.get_parent()
+		if c is GameScreen:
+			break
+	return c as Control
 #endregion
 
 
