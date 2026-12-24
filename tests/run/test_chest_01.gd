@@ -61,7 +61,7 @@ static func run_roll(t: TestCase) -> void:
 	t.eq(bad, 0, "只多了「哪一种」")
 	t.check(absf(1.0 - float(count[&""]) / total - 0.25) < 0.03, "约四分之一换了：%s" % [count])
 	for k in ChestTemper.ALL:
-		t.check(int(count.get(k, 0)) > total / 20, "%s 都有" % k)
+		t.check(int(count.get(k, 0)) > total * 0.05, "%s 都有" % k)
 
 
 static func run_which_maps(t: TestCase) -> void:
