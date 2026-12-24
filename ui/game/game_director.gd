@@ -164,6 +164,7 @@ func _ready() -> void:
 	ground.actions_for = ground_actions     # 230
 	HoverTip.codex_page = func(name_: String) -> String: return flow.encyclopedia().page_for(name_)     # 220 E
 	HoverTip.open_codex = open_codex
+	UseRows.source = flow.item_uses     # USE-01
 	ReplayBookScreen.opener = open_replays     # 472：战斗屏的「回放」键、顶端栏入口
 	# 089：存档位 —— 用默认路径（正式游戏）时按位存：老的单文件存档先搬进第 1 位，再切到设置里记的那一位。
 	# 测试 / 演示改了路径的走单文件模式
@@ -605,6 +606,7 @@ func _exit_tree() -> void:
 	if HoverTip.open_codex == open_codex:
 		HoverTip.codex_page = Callable()
 		HoverTip.open_codex = Callable()
+		UseRows.source = Callable()
 
 
 ## 220 E：开百科翻到 [param page]（词条小窗底部那一行）。局内局外一个样：一层盖在最上面，「返回」/ Esc 关掉回原处 ——

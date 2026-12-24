@@ -42,13 +42,13 @@ static func run_content(t: TestCase) -> void:
 
 
 static func run_rods(t: TestCase) -> void:
-	t.begin("RIDGE-EVENT-02 铁杆：拔两根 −2 得两件金属材料；交铁矿石 −1 得雷击木；没有铁矿石置灰；走过去不动")
+	t.begin("RIDGE-EVENT-02 铁杆：拔两根 −1 得四件金属材料；交铁矿石 −1 得雷击木和一件金属材料；没有铁矿石置灰；走过去不动")
 	var c := E._content()
 	var s: RunState = M._at(c, RODS)
 	var kept: Array = M._board(s, c, [[&"antler", Vector2i.ZERO]])
 	var st := s.events.option_state(1)
 	t.check(not bool(st["ok"]) and String(st["why"]).contains("铁矿石"), "没有：置灰写明缺铁矿石（%s）" % st["why"])
-	var got := _choose(t, s, 0, 2, 0, 2, "拔两根")
+	var got := _choose(t, s, 0, 1, 0, 4, "拔两根")
 	for id in got.get("items", []):
 		t.check(_pool_has(&"metal_salvage", String(id)), "%s 是金属材料" % id)
 	t.check(s.board.has_item(kept[0].uid), "别的没动")
@@ -57,21 +57,22 @@ static func run_rods(t: TestCase) -> void:
 	ore[0].set_locked(true)
 	t.check(not bool(s.events.option_state(1)["ok"]), "锁着的不拿")
 	ore[0].set_locked(false)
-	got = _choose(t, s, 1, 1, 0, 1, "插铁")
+	got = _choose(t, s, 1, 1, 0, 2, "插铁")
 	t.check(not s.board.has_item(ore[0].uid), "铁矿石交出去了")
-	t.eq(got.get("items", []), ["struck_timber"], "雷击木")
+	t.check((got.get("items", []) as Array).has("struck_timber"), "雷击木")
+	t.check((got.get("items", []) as Array).any(func(id: Variant) -> bool: return _pool_has(&"metal_salvage", String(id))), "金属材料")
 	_choose(t, M._at(c, RODS), 2, 0, 0, 0, "走过去")
 
 
 static func run_hut(t: TestCase) -> void:
-	t.begin("RIDGE-EVENT-02 石屋：睡 −3 回 1 体力，满体力置灰；卷毯子得亚麻布卷；交木材料得食物补给，没有木材料置灰")
+	t.begin("RIDGE-EVENT-02 石屋：睡 −2 回 1 体力，满体力置灰；卷毯子得亚麻布卷；交木材料得食物补给，没有木材料置灰")
 	var c := E._content()
 	var s: RunState = M._at(c, HUT)
 	s.vitality.current = s.vitality.maximum
 	var st := s.events.option_state(0)
 	t.check(not bool(st["ok"]) and String(st["why"]) != "", "满体力置灰并写明（%s）" % st["why"])
 	s.vitality.current = s.vitality.maximum - 1
-	_choose(t, s, 0, 3, 1, 0, "睡一会儿")
+	_choose(t, s, 0, 2, 1, 0, "睡一会儿")
 	t.eq(_choose(t, M._at(c, HUT), 1, 0, 0, 1, "卷毯子").get("items", []), ["linen_bolt"], "亚麻布卷")
 	s = M._at(c, HUT)
 	M._board(s, c, [[&"antler", Vector2i.ZERO]])
@@ -79,7 +80,7 @@ static func run_hut(t: TestCase) -> void:
 	t.check(not bool(st["ok"]) and String(st["why"]).contains("木"), "鹿角不是木材料：置灰写明（%s）" % st["why"])
 	var wood: Array = M._board(s, c, [[&"wooden_stick", Vector2i.ZERO], [&"struck_timber", Vector2i(2, 0)]])
 	t.check(String(s.events.option_params(2).get("lose_name", "")).contains("木棍"), "选项写出交的是木棍")
-	var got := _choose(t, s, 2, 0, 0, 2, "添柴")
+	var got := _choose(t, s, 2, 0, 0, 4, "添柴")
 	t.check(not s.board.has_item(wood[0].uid) and s.board.has_item(wood[1].uid), "只交最不值钱的那件")
 	t.check(_pool_has(&"food_supply", String(got.get("items", [""])[0])), "食物补给")
 

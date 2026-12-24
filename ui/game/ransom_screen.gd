@@ -31,7 +31,7 @@ var haggle_on := false
 
 func open(payload: Dictionary) -> void:
 	_price = int(payload.get("price", flow.run.events.pending_ransom.get("price", 0)))
-	_shade(SHADE)
+	_shade_below_bar(SHADE)
 	var center := _full_center()
 	center.offset_top = HudHost.bar_height_in(get_tree()) if is_inside_tree() else 0.0     # 在顶端栏下面居中
 	add_child(center)

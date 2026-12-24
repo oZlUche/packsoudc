@@ -21,7 +21,7 @@
         {
           "type": "give_pool_item",
           "pool": "metal_salvage",
-          "count": 3
+          "count": 4
         },
         {
           "type": "say",
@@ -44,7 +44,7 @@
         {
           "type": "give_pool_item",
           "pool": "worked_wood",
-          "count": 2
+          "count": 3
         },
         {
           "type": "say",

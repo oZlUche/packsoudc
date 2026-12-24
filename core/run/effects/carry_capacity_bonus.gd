@@ -6,11 +6,14 @@ extends RunEffect
 @export var amount: int = 1
 ## 百分数（20 = +20%）
 @export var percent: int = 0
+## TRAVEL-LIGHT-01：没过负重线时，耐力回复多百分之几
+@export var light: int = 0
 
 
 func modify(ctx: RunContext) -> void:
 	ctx.carry_capacity_bonus += amount
 	ctx.carry_capacity_mult += percent
+	ctx.light_regen += light
 
 
 func describe() -> String:
@@ -19,4 +22,4 @@ func describe() -> String:
 		parts.append("%+d%%" % percent)
 	if amount != 0 or percent == 0:
 		parts.append("%+d" % amount)
-	return UiText.t("bonus.carry_cap") % UiText.t("tip.list_sep").join(parts)
+	return UiText.t("bonus.carry_cap") % UiText.t("tip.list_sep").join(parts) + (UiText.t("bonus.light") % light if light != 0 else "")

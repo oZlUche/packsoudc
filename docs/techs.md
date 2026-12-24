@@ -13,7 +13,7 @@
 | endurance | 耐久 | Endurance | 数值 | 1 | 0 | 0 |  |  | 提高体力上限，让你在废墟里多撑一阵。 | Raise your maximum Vitality to last longer in the ruins. | tech_run_buff | {"effect": "vitality_max_bonus"} | 体力上限 {vitality_max_bonus_amount\|signed} | {"ration": {"effect":"tech_run_mode","en":"Rations","from":2.0,"name":"余粮","params":{"amounts":[1.0],"buffs":["tech_endurance_1"],"mode":"ration"}}} |
 | undaunted | 不屈 | Undaunted | 数值 | 1 | 0 | 0 | sinew |  | 减少战斗失利时损失的体力，最低仍扣一点。 | Reduce Vitality lost in defeat, down to a minimum of one. | tech_run_buff | {"effect": "loss_discount"} | 打输了少失去 {loss_discount_amount} 点体力（最少失去一点） | {"stop": {"effect":"tech_run_buff","en":"Cut Losses","from":1.0,"levels":{"1":{"amount":1.0}},"name":"止损","params":{"effect":"free_losses"},"template":"前 {free_losses_amount} 次输给节点敌人不失去体力"}} |
 | sinew | 筋骨 | Sinew | 数值 | 1 | 1 | 0 | endurance |  | 按角色的基础生命上限，额外增加一定比例的生命上限。 | Gain bonus maximum Health based on a percentage of your character's base Health. | tech_run_buff | {"effect": "stat_bonus"} | 开局生命 {stat_bonus_amount\|signed}% |  |
-| hauling | 扛重 | Hauling | 数值 | 1 | 2 | 0 | endurance |  | 按比例提高角色的负重上限，能多背些东西才会吃力。 | Increase your character's Load limit by a percentage so you can carry more before slowing down. | tech_run_buff | {"effect": "carry_capacity_bonus"} | 负重上限 {carry_capacity_bonus_percent\|signed}% | {"frame": {"effect":"tech_run_buff","en":"Pack Rig","from":2.0,"levels":{"2":{"cap":20.0,"percent":15.0},"3":{"cap":25.0,"percent":30.0}},"name":"驮架","params":{"effect":"haul_frame"},"template":"负重上限 +{haul_frame_percent}%，一只包里的普通材料减重一半，最多减基础负重的 {haul_frame_cap}%"}} |
+| hauling | 扛重 | Hauling | 数值 | 1 | 2 | 0 | endurance |  | 按比例提高角色的负重上限，能多背些东西才会吃力。 | Increase your character's Load limit by a percentage so you can carry more before slowing down. | tech_run_buff | {"effect": "carry_capacity_bonus"} | 负重上限 {carry_capacity_bonus_percent\|signed}%；背得轻时耐力回复 {carry_capacity_bonus_light\|signed}% | {"frame": {"effect":"tech_run_buff","en":"Pack Rig","from":2.0,"levels":{"2":{"cap":20.0,"light":3.0,"percent":15.0},"3":{"cap":25.0,"light":3.0,"percent":30.0}},"name":"驮架","params":{"effect":"haul_frame"},"template":"负重上限 +{haul_frame_percent}%，一只包里的普通材料减重一半，最多减基础负重的 {haul_frame_cap}%；背得轻时耐力回复 +{haul_frame_light}%"}} |
 | board_rows | 加高背架 | Taller Pack Frame | 数值 | 0 | 0 | 0 | safe_box |  | 每级在棋盘底部增加一行。棋盘越宽，新增的格子越多。 | Each level adds a row to the bottom of your Board. Wider boards gain more cells. | tech_board_size | {"rows": 1} |  |  |
 | board_cols | 加宽背架 | Wider Pack Frame | 数值 | 1 | 1 | 0 | hauling |  | 每级在棋盘右侧增加一列。棋盘越高，新增的格子越多。 | Each level adds a column to the right of your Board. Taller boards gain more cells. | tech_board_size | {"cols": 1} |  |  |
 | scouting | 侦察 | Scouting | 机制 | 0 | 0 | 0 | thorough_search |  | 隐形的猎手进入侦察范围时，你就能看见他们。 | Spot hidden Hunters when they enter scouting range. | tech_run_buff | {"effect": "scout_range"} | 侦察距离 {scout_range_range} | {"listen": {"effect":"tech_run_mode","en":"Listen","from":1.0,"name":"听风","params":{"amounts":[5.0],"mode":"listen"}}} |
@@ -46,11 +46,11 @@
 | pack | 2 | 0 | 2 |  | {"percent": 30} |
 | pack | 3 | 0 | 3 |  | {"percent": 50} |
 | safe_box | 1 | 300 |  |  |  |
-| safe_box | 2 | 600 |  | nail_keg: 1；steel_ingot: 1；silk_bolt: 1 |  |
+| safe_box | 2 | 600 |  | nail_keg: 1；steel_ingot: 1；tanned_leather: 2 |  |
 | warehouse | 1 | 100 |  |  |  |
 | warehouse | 2 | 200 |  |  |  |
 | warehouse | 3 | 400 |  |  |  |
-| warehouse | 4 | 600 |  | steel_ingot: 2 |  |
+| warehouse | 4 | 600 |  | steel_ingot: 1 |  |
 | warehouse | 5 | 900 |  | hardwood_plank: 2；steel_ingot: 3；nail_keg: 1 |  |
 | warehouse | 6 | 1300 |  | hardwood_plank: 3；rivet_box: 2；steel_ingot: 4；mithril_ingot: 2 |  |
 | endurance | 1 | 200 |  |  | {"percent": 0, "amount": 1} |
@@ -59,9 +59,9 @@
 | sinew | 1 | 300 |  |  | {"mode": "MULT", "amount": 10} |
 | sinew | 2 | 700 |  |  | {"mode": "MULT", "amount": 20} |
 | sinew | 3 | 1200 |  | copper_ingot: 2；bonesplit_claw: 1 | {"mode": "MULT", "amount": 30} |
-| hauling | 1 | 300 |  |  | {"percent": 15, "amount": 0} |
-| hauling | 2 | 700 |  | beast_hide: 1；rope_coil: 2 | {"percent": 30, "amount": 0} |
-| hauling | 3 | 1200 |  | tanned_leather: 2；hardwood_plank: 1；thunder_plume: 2 | {"percent": 50, "amount": 0} |
+| hauling | 1 | 300 |  |  | {"percent": 15, "amount": 0, "light": 3} |
+| hauling | 2 | 700 |  | beast_hide: 1；rope_coil: 2 | {"percent": 30, "amount": 0, "light": 4} |
+| hauling | 3 | 1200 |  | tanned_leather: 2；hardwood_plank: 1；thunder_plume: 2 | {"percent": 50, "amount": 0, "light": 5} |
 | board_rows | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2；molten_scale: 1 |  |
 | board_rows | 2 | 3000 |  | tanned_leather: 3；hardwood_plank: 2；rivet_box: 2；tapestry: 1；unclotting_blood: 1 |  |
 | board_cols | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2；permafrost_marrow: 1 |  |
@@ -82,7 +82,7 @@
 | level_remove | 1 | 0 | 2 |  | {"times": 1} |
 | level_remove | 2 | 0 | 3 |  | {"times": 2} |
 | bag_fold | 1 | 0 | 1 |  |  |
-| bag_fold | 2 | 0 | 2 |  |  |
+| bag_fold | 2 | 0 | 1 |  |  |
 | bag_fold | 3 | 0 | 2 |  |  |
 | bag_ballast | 1 | 0 | 1 |  |  |
 | bag_ballast | 2 | 0 | 2 |  |  |
@@ -105,7 +105,7 @@
 | board_stack | 1 | 0 | 1 |  |  |
 | board_stack | 2 | 0 | 2 |  |  |
 | board_stack | 3 | 0 | 3 |  |  |
-| board_stack | 4 | 0 | 4 |  |  |
+| board_stack | 4 | 0 | 3 |  |  |
 | false_bottom | 1 | 0 | 1 |  |  |
 | false_bottom | 2 | 0 | 2 |  |  |
 | rehearsal | 1 | 0 | 1 |  |  |

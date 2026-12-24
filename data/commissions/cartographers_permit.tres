@@ -25,6 +25,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"legion_two_routes", &"cartographers_verify_vein"])
 stages = Array[ExtResource("2_w41fs")]([SubResource("Resource_w48tc")])
+funds = 15
 client = "协会绘图员"
 clients = {
 "en": "Society draughtsman"

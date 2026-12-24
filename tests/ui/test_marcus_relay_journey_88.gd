@@ -68,7 +68,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 				break
 			if not lv.offer().is_empty():
 				lv.pick(0)
-		var slot := lv.offer().find(ROTATION)
+		var slot := S.offer_slot(lv, ROTATION)
 		t.check(slot >= 0, "持有接力后普通升级必出轮番上阵")
 		if slot < 0:
 			return

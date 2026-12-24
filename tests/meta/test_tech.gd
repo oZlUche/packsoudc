@@ -82,7 +82,8 @@ static func run_deposits(t: TestCase) -> void:
 	t.begin("110 · 第 4 级起分批上交：交一件记一件、存档读回还记着；不要的交不进；交齐 + 钱够才亮；升完清记录")
 	ItemInstance.reset_uid_counter()
 	var db := _db()
-	var def := _tech()
+	var def: TechDef = _tech().duplicate(true)
+	def.tiers[3].items = {"steel_ingot": 2}     # 分批交要两块才看得出来（正式的一块就够，TECH-PAY-01）
 	var m := _meta()
 	m.tech_levels["warehouse"] = 3
 	m.warehouse.set_page_count(4)
@@ -120,6 +121,31 @@ static func run_deposits(t: TestCase) -> void:
 	t.check(not m.tech_deposits.has("warehouse"), "升级后清掉这一项的上交记录")
 	t.eq(m.warehouse.page_count(), pages + 1, "仓库多一页")
 	t.check(TechService.can_submit(m, def, plank.def), "第 5 级要硬木板了")
+
+
+static func run_any_part(t: TestCase) -> void:
+	t.begin("TECH-PAY-01 · 五种史诗兽材任选一种交：先扣原来那种，再扣最便宜的；锁住的、特地打来的、传说的不算")
+	ItemInstance.reset_uid_counter()
+	var db := _db()
+	var def := TechService.find(GameFlow.load_techs(), &"hauling")     # 三级要两根雷纹羽
+	var m := _meta()
+	m.tech_levels = {"endurance": 1, "hauling": 2}
+	var claw := _add(m, db, &"bonesplit_claw")
+	var scale := _add(m, db, &"molten_scale")
+	var held := _add(m, db, &"permafrost_marrow")
+	held.set_locked(true)
+	_add(m, db, &"unclotting_blood")
+	_add(m, db, &"elk_king_hoof")
+	var ids := func(first: StringName) -> Array: return TechService.payable(m, "thunder_plume", first).map(func(i: ItemInstance) -> int: return i.uid)
+	t.eq(ids.call(&""), [scale.uid, claw.uid], "便宜的在前")
+	t.eq(ids.call(&"bonesplit_claw"), [claw.uid, scale.uid], "点了裂骨爪就先交它")
+	var plume := _add(m, db, &"thunder_plume")
+	t.eq(ids.call(&"")[0], plume.uid, "有原来那种就先交它")
+	t.eq(TechTarget.shortfall(m, def)["items"].has("thunder_plume"), false, "追踪的那行不再说缺")
+	t.check(TechService.submit(m, def, plume.uid) and TechService.submit(m, def, claw.uid), "混着交")
+	t.eq(TechService.deposited(m, &"hauling", &"thunder_plume"), 2, "都记在雷纹羽上")
+	t.check(not TechService.submit(m, def, scale.uid), "够了就不收")
+	t.check(not TechService.accepts("unclotting_blood", scale.def), "传说的照旧要指定的")
 
 
 static func run_max_level(t: TestCase) -> void:
@@ -310,8 +336,8 @@ static func frame_tech_panel(t: TestCase, root: Window) -> void:
 	m.changed.emit()
 	t.is_null(panel.submit_button(&"hardwood_plank"), "硬木板：第 4 级不要，没有【交】钮")
 	t.not_null(panel.submit_button(&"steel_ingot"), "钢锭：材料行有【交 k】")
-	t.eq(panel.submit_many(&"steel_ingot", 2), 2, "229：上交只走材料行的【交 k】—— 两块钢锭交了")
-	t.eq(TechService.deposited(m, &"warehouse", &"steel_ingot"), 2, "记了 2 块")
+	t.eq(panel.submit_many(&"steel_ingot", 2), 1, "229：上交只走材料行的【交 k】—— 只要一块，多的留着")
+	t.eq(TechService.deposited(m, &"warehouse", &"steel_ingot"), 1, "记了 1 块")
 	t.check(MetaSave.exists(META), "交了就存盘")
 	t.check(m.warehouse.has_item(plank.uid), "硬木板还在")
 	t.check(not panel.has_method("submit") and not panel.has_method("zone"), "229：上交区删了（没有单件上交、没有上交区）")

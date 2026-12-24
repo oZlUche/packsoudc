@@ -103,7 +103,7 @@ static func run_links(t: TestCase) -> void:
 
 
 static func run_weaker(t: TestCase) -> void:
-	t.begin("FORD-BOSS-03 · 伤害、格挡、护甲各打六折，生命只算它自己的；词条和品质一起照过去")
+	t.begin("FORD-BOSS-03 · 伤害、格挡、护甲和玩家一样，生命只算它自己的；词条和品质一起照过去")
 	var c := _c()
 	var b := _board(t, c, [["shortsword", Vector2i(0, 0)], ["round_shield", Vector2i(3, 0)], ["chain_mail", Vector2i(5, 0)]])
 	for raw in b.items():
@@ -116,12 +116,12 @@ static func run_weaker(t: TestCase) -> void:
 		var its := (it.items.filter(func(x: CompiledItem) -> bool: return x.def_id == id)[0] as CompiledItem).stats
 		for key: StringName in [BattleStats.DAMAGE, BattleStats.MAX_ARMOR]:
 			if mine.has(key):
-				t.check(absf(StatMath.to_float(its.total_of(key)) - StatMath.to_float(mine.total_of(key)) * 0.6) < 0.02, "%s 的 %s 六折" % [id, key])
+				t.check(absf(StatMath.to_float(its.total_of(key)) - StatMath.to_float(mine.total_of(key)) ) < 0.02, "%s 的 %s 一样" % [id, key])
 		if mine.has(BattleStats.BLOCK):
-			t.eq(its.total_of(BattleStats.BLOCK), roundi(StatMath.to_float(mine.total_of(BattleStats.BLOCK)) * 0.6) * StatMath.ONE, "格挡六折取整")
+			t.eq(its.total_of(BattleStats.BLOCK), mine.total_of(BattleStats.BLOCK), "格挡一样")
 	var bare := _spec(c, GridInventory.new(SIZE, 0, false))
 	t.eq(it.max_hp, bare.max_hp, "生命和照了什么无关（%d）" % it.max_hp_int())
-	t.check(it.max_hp_int() >= 540 and it.max_hp_int() <= 600, "和另两位首领差不多（%d）" % it.max_hp_int())
+	t.check(absi(it.max_hp_int() - 1416) <= 2, "生命（%d）" % it.max_hp_int())
 	for raw in _twin(c, b).items():
 		t.eq((raw as ItemInstance).state, b.items().filter(func(x: ItemInstance) -> bool: return x.def.id == (raw as ItemInstance).def.id)[0].state, "品质照过去")
 
@@ -148,7 +148,7 @@ static func _falls(r: BattleResult) -> Array:
 
 
 static func run_fall(t: TestCase) -> void:
-	t.begin("FORD-BOSS-03 · 每 5 秒掉一列：先左后右轮着来，掉了不再出手，盾掉了格挡没了；掉完为止；回放一致")
+	t.begin("FORD-BOSS-03 · 每 10 秒掉一列：先左后右轮着来，掉了不再出手，盾掉了格挡没了；掉完为止；回放一致")
 	var c := _c()
 	# 玩家从左到右：短剑、匕首、圆盾、长剑；它那边反过来
 	var b := _board(t, c, [["shortsword", Vector2i(0, 0)], ["knife", Vector2i(3, 0)], ["round_shield", Vector2i(4, 0)], ["longsword", Vector2i(7, 0)]])
@@ -158,11 +158,11 @@ static func run_fall(t: TestCase) -> void:
 	me.base_stats = {"max_hp": 90000.0}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var r := BattleSim.run(BattleCompiler.compile(null, CompileInput.of(me)), foe, rng, 32.0)
+	var r := BattleSim.run(BattleCompiler.compile(null, CompileInput.of(me)), foe, rng, 62.0)
 	var falls := _falls(r)
-	t.eq(falls.map(func(e: BattleEvent) -> float: return StatMath.to_float(e.time)), [5.0, 10.0, 15.0, 20.0], "四列，掉完就停")
+	t.eq(falls.map(func(e: BattleEvent) -> float: return StatMath.to_float(e.time)), [10.0, 20.0, 30.0, 40.0], "四列，掉完就停")
 	t.eq(falls.map(func(e: BattleEvent) -> Array: return (e.payload["stopped"] as Array).map(name_of)), [["longsword"], ["shortsword"], ["round_shield"], ["knife"]], "先左后右")
-	var late := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.ITEM_FIRED and e.side == 1 and e.time > 20 * StatMath.ONE)
+	var late := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.ITEM_FIRED and e.side == 1 and e.time > 40 * StatMath.ONE)
 	t.eq(late.size(), 0, "掉完以后一下都不出")
 	for e: BattleEvent in falls:
 		for uid: int in e.payload["stopped"]:
@@ -174,8 +174,8 @@ static func run_fall(t: TestCase) -> void:
 	var rules: Array[AbilityRule] = []
 	var again := BattleInputCodec.decode(BattleInputCodec.encode(foe, rules, {}), rules)
 	rng.seed = 3
-	t.eq(BattleSim.run(BattleCompiler.compile(null, CompileInput.of(me)), again, rng, 32.0).log.size(), r.log.size(), "战斗包存下再打，一样")
-	t.eq(_falls(BattleSim.run(BattleCompiler.compile(null, CompileInput.of(me)), _spec(c, GridInventory.new(SIZE, 0, false)), rng, 12.0)).size(), 0, "空包进去：没东西可掉，不出错")
+	t.eq(BattleSim.run(BattleCompiler.compile(null, CompileInput.of(me)), again, rng, 62.0).log.size(), r.log.size(), "战斗包存下再打，一样")
+	t.eq(_falls(BattleSim.run(BattleCompiler.compile(null, CompileInput.of(me)), _spec(c, GridInventory.new(SIZE, 0, false)), rng, 22.0)).size(), 0, "空包进去：没东西可掉，不出错")
 
 
 static func run_shield_gone(t: TestCase) -> void:
@@ -185,9 +185,9 @@ static func run_shield_gone(t: TestCase) -> void:
 	var b := GridInventory.new(SIZE, 0, false)
 	b.try_add(ItemInstance.create(c.items.get_def(&"knife"), 0))
 	var rng := RandomNumberGenerator.new()
-	var r := BattleSim.run(BattleCompiler.compile(b), foe, rng, 12.0)
-	var early := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1 and e.time < 5 * StatMath.ONE)
-	var late := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1 and e.time > 5 * StatMath.ONE)
+	var r := BattleSim.run(BattleCompiler.compile(b), foe, rng, 22.0)
+	var early := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1 and e.time < 10 * StatMath.ONE)
+	var late := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1 and e.time > 10 * StatMath.ONE)
 	t.check(not early.is_empty() and not late.is_empty(), "前后都挨过")
 	if not early.is_empty() and not late.is_empty():
 		t.check((early[0] as BattleEvent).get_int(&"block") > 0 and (late[-1] as BattleEvent).get_int(&"block") == 0, "先挡后不挡：%s / %s" % [early[0].payload, late[-1].payload])

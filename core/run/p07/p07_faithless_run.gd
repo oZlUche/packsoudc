@@ -62,7 +62,6 @@ const TEXT := {
 	"h_no_saving": {"zh": "这次讨价省不了钱", "en": "No savings on this offer."},
 	"h_free": {"zh": "讨个价：这一回不用付钱", "en": "Haggle: nothing to pay"},
 	"stale": {"zh": "天平上有变化，请再确认一次", "en": "The scale changed; confirm again"},
-	"note_slot": {"zh": "无信者：选一张安德烈乌斯的专属牌，或照原样选一张通用牌", "en": "Faithless: take one of Andreus's own cards, or a general card as usual"},
 }
 
 
@@ -193,9 +192,17 @@ static func wired(run: RunState) -> Array[String]:
 	return WIRED if P07AndreusTen.on(run) else ([] as Array[String])
 
 
-## Cards to show on the pick on show ([] = none: not an open slot)
+## 这个质变位摆出来的专属牌（[] = 不是开着的位）。作者 12-24：和别的牌一样随机出几张。按种子和级数定，读档不变
 static func shown(run: RunState) -> Array[String]:
-	return open_cards(run) if bool(slot(run)["open"]) else ([] as Array[String])
+	var st := slot(run)
+	if not bool(st["open"]):
+		return []
+	var left := open_cards(run)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:own_cards:%d" % [run.run_seed, int(st["level"])])
+	while left.size() > LevelModule.of(run).rules().choices:
+		left.remove_at(rng.randi_range(0, left.size() - 1))
+	return left
 
 
 ## Take own card [param cid] on the slot on show: the slot is spent (the general cards on display go) and the card is

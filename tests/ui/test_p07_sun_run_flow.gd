@@ -235,7 +235,7 @@ static func frame_pick_panel(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-05 · 选择面板：能接收的才能选、不能的灰着写原因；确认 → 已定、取消；含混的一场只写原因；收起")
 	var was := UiText.lang
 	UiText.lang = "zh"
-	var data := {"why": "", "basic": 15.0, "rows": [{"uid": 3, "name": "盾", "why": "receiver_gone"}, {"uid": 5, "name": "长剑", "why": ""}, {"uid": 7, "name": "短剑", "why": ""}]}
+	var data := {"why": "", "basic": 15.0, "rows": [{"uid": 3, "name": "盾", "label": "盾", "why": "receiver_gone"}, {"uid": 5, "name": "长剑", "label": "长剑（1 行 2 列）", "why": ""}, {"uid": 7, "name": "短剑", "label": "短剑", "why": ""}]}
 	var pick := P07SunRunPick.new(data)
 	root.add_child(pick)
 	t.eq(pick.current, 5, "默认第一件能选的")

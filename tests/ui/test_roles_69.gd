@@ -66,7 +66,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	r.vitality.restore(r.vitality.maximum, &"test")
 	t.eq(r.vitality.spend(1, &"test"), 1, "先耗一心")
 	t.eq(r.vitality.restore(3, &"rest"), 1, "只算实际恢复")
-	t.eq(r.vitality.restore(1, &"field_rest"), 0, "满心无额外奖励")
+	t.eq(r.vitality.restore(1, &"rest"), 0, "满心无额外奖励")
 	t.eq(int(lv.god_state.get("brutus_breath", 0)), 1, "实得一心")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
@@ -87,7 +87,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	for item in copy.board.items():
 		if item.def.id == &"berserker_twin_axes":
 			found = true
-			t.eq(Amps.by_item(spec, &"brutus_weight").get(item.uid, 0), 2 * ItemWeight.of_in(item, copy.board), "四格武器实际重量")
+			t.check(absf(float(Amps.by_item(spec, &"brutus_weight").get(item.uid, 0)) - BrutusRun.WEIGHT_PCT * ItemWeight.of_in(item, copy.board)) <= 0.5, "四格武器实际重量")
 	t.check(found, "双斧进入编译")
 	var saved := LevelModule.of(copy)
 	saved.convert_faith(&"", &"sun")

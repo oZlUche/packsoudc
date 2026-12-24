@@ -214,20 +214,20 @@ static func run_edges(t: TestCase) -> void:
 
 
 static func run_tech(t: TestCase) -> void:
-	t.begin("STACK-01 · 研究：1/2/3/4 见识；加宽背架、加高背架有一样就行；等级推算出额度")
+	t.begin("STACK-01 · 研究：1/2/3/3 见识；加宽背架、加高背架有一样就行；等级推算出额度")
 	var defs := GameFlow.load_techs()
 	var def := TechService.find(defs, &"board_stack")
-	t.eq(def.tiers.map(func(x: TechTier) -> int: return x.insight), [1, 2, 3, 4], "价钱")
+	t.eq(def.tiers.map(func(x: TechTier) -> int: return x.insight), [1, 2, 3, 3], "价钱")
 	for id in ["board_cols", "board_rows"]:
 		var m := MetaState.new(GameFlow.load_meta_rules())
-		m.insight = 10
+		m.insight = 9
 		t.eq(TechService.gates_left(m, def), [{"tech": &"board_cols", "any": [&"board_cols", &"board_rows"] as Array[StringName], "level": 1}] as Array[Dictionary], "两样都没有")
 		t.check(not TechService.upgrade(m, def), "升不了")
 		m.tech_levels[id] = 1
 		for lv in [1, 2, 3, 4]:
 			t.check(TechService.upgrade(m, def), "有%s，升到 %d" % [id, lv])
 			t.eq([m.stack_level, BoardStack.quota_for(m.stack_level)], [lv, lv], "%d 级共用 %d 格" % [lv, lv])
-		t.eq([m.insight, TechService.upgrade(m, def), m.to_dict().has("stack_level")], [0, false, false], "共 10 点，四级到头，不入档")
+		t.eq([m.insight, TechService.upgrade(m, def), m.to_dict().has("stack_level")], [0, false, false], "共 9 点，四级到头，不入档")
 
 
 static func run_layout(t: TestCase) -> void:

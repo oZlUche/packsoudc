@@ -1,4 +1,4 @@
-## MAP05-E 手炉的自动添火：寒意要升级（满级时要扣体力）那一刻，烧掉手炉头顶的那件燃料，抵掉这一次。
+## MAP05-E 手炉的自动添火：寒意要升级（满级时要扣体力）那一刻，烧掉手炉指着的那件燃料，抵掉这一次。
 ## 接在 [member ChillModule.spare] 上，不花行动钟；一次只烧一件，烧了什么由 [signal RunState.item_destroyed]（原因 [constant REASON]）报给界面。
 ## 能不能烧跟火堆同一个判断（[method ChillModule.why_not]）：玩家上了锁的、借来的、没付钱的不会被自动烧掉，但照样让手炉热着
 class_name HandWarmer

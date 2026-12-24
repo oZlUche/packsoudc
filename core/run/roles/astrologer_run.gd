@@ -17,10 +17,6 @@ const WARD_STAR_SHARE := 0.05
 const LIBRA_ARMOR := 0.15
 
 
-func knows_stars() -> bool:
-	return true
-
-
 func card_art() -> String:
 	return "level/card_element_echo"
 
@@ -92,7 +88,7 @@ static func _elements(run: RunState, spec: CombatantSpec) -> void:
 				sources[element] = {}
 			sources[element][item.source_uid] = true
 	if colors > 0:
-		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * sources.size() * colors / 100.0)
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * sources.size() * colors * 0.012)
 	if glow == 0:
 		return
 	for item in spec.items:
@@ -103,7 +99,7 @@ static func _elements(run: RunState, spec: CombatantSpec) -> void:
 		for element in ReactionResolver.elements_of_item(item):
 			shared.merge(sources[element])
 		shared.erase(item.source_uid)
-		AstrologerBattle.of(spec).discount[item.source_uid] = 2 * glow * mini(5, shared.size())
+		AstrologerBattle.of(spec).discount[item.source_uid] = 2.4 * glow * mini(5, shared.size())
 
 
 func fight_started(run: RunState, me: CombatantSpec, type: StringName) -> void:

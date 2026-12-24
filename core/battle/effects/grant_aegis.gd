@@ -14,4 +14,4 @@ func apply(ctx: RuleContext) -> void:
 
 
 func describe() -> String:
-	return UiText.t("fx.grant_aegis") % TextTemplate.num(amount)
+	return EffectSays.gain(Target.SELF, EffectSays.amount(UiText.t("fx.aegis"), amount))

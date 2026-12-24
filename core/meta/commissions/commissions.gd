@@ -326,6 +326,22 @@ static func next_node(book: CommissionBook, f: FactionDef) -> Dictionary:
 	return {}
 
 
+## 声望页上「下一样」写哪个（FAVOR-01）：同一个声望数上有几个时，先写开放的服务，再写提升，最后才是开放委托的那两个
+static func next_perk(book: CommissionBook, f: FactionDef) -> Dictionary:
+	var first := next_node(book, f)
+	var best := first
+	for n in nodes_of(f):
+		if not first.is_empty() and int(n.get("rep", 0)) == int(first.get("rep", 0)) and _perk_rank(n) < _perk_rank(best):
+			best = n
+	return best
+
+
+static func _perk_rank(n: Dictionary) -> int:
+	if StringName(String(n.get("effect", ""))) in [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULAR]:
+		return 2
+	return 0 if String(n.get("kind", "")) == String(KIND_OPEN) else 1
+
+
 ## 到下一个节点还差几点（都到了 = 0）
 static func rep_to_next(book: CommissionBook, f: FactionDef) -> int:
 	var n := next_node(book, f)

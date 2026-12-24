@@ -170,7 +170,7 @@ static func frame_warehouse_tools(t: TestCase, root: Window) -> void:
 	t.not_null(tools, "有工具列")
 	t.check(not "_tab_mark" in screen and not ResourceLoader.exists("res://assets/ui/home/tab_mark.png"), "作者 10-31：选中页签不挂五角小木牌")
 	t.check(screen._wh._rack_col.is_ancestor_of(tools) and not screen._wh._rack_col.is_ancestor_of(screen._wh.rack_box()), "268 补充二：筛选牌那一列在中列，包架挪去右边仓库旁")
-	t.eq(tools.filter_plate.custom_minimum_size, Vector2(228, 150), "筛选牌 228 × 150")
+	t.eq(tools.filter_plate.custom_minimum_size, Vector2(228, 192), "筛选牌 228 × 192")
 	t.check(not tools.find_children("*", "HeaderTag", true, false).any(func(h): return h.text == "账目" or h.text == "Ledger"), "作者 10-31：没有账目栏")
 	t.eq((tools.filter_plate.get_theme_stylebox("panel") as StyleBoxTexture).texture, UiTheme.art_cached(UiTheme.ART_STONE_FRAME), "作者 11-23 选 B：浅石框")
 	var shelf: WarehousePages = screen.shelf()

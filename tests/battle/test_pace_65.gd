@@ -39,5 +39,5 @@ static func run_combined(t: TestCase) -> void:
 		var base := (16 if shift else 10) * U
 		var damage := (4 if shift else 2) * U
 		for period in [first, second]:
-			damage += roundi(base * pow(2.0, (period - 0.6) / 1.2))
+			damage += roundi(base * pow(2.0, (period - 0.6) / 1.4))
 		t.eq(1000 * U - ctx.sides[1].resources.current(BattleStats.RES_HP), damage, "两次蓄力实伤含驱动自身")

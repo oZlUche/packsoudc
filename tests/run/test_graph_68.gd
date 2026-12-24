@@ -31,7 +31,7 @@ static func _test_parallel_basic(t: TestCase) -> void:
 	Train.send({"network": graph, "cogs": 0, "parallel": 1}, [0] as Array[int], 1.0,
 		func(uid: int, power: float) -> bool: results[uid] = power; return true)
 	t.eq(results.size(), 1, "并联仍只发动一次")
-	_assert_power(t, results, 4, 1.3, "并联最强全额，其余各一半")
+	_assert_power(t, results, 4, 1.4, "并联最强全额，其余各六成")
 
 
 static func _test_parallel_merge_dedup(t: TestCase) -> void:
@@ -82,7 +82,7 @@ static func _test_amplify_both(t: TestCase) -> void:
 	var results := {}
 	Train.send({"network": graph, "cogs": 0, "parallel": 1, "amplify": 1}, [0] as Array[int], 1.5,
 		func(uid: int, power: float) -> bool: results[uid] = power; return true)
-	_assert_power(t, results, 4, 1.4625, "并联先合计再乘增幅继承倍率")
+	_assert_power(t, results, 4, 1.575, "并联先合计再乘增幅继承倍率")
 
 	var graph2 := _graph([0.0, 0.8, 0.0], [[1], [2], []])
 	var results2 := {}

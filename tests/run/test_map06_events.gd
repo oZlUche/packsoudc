@@ -53,9 +53,9 @@ static func run_distribution(t: TestCase) -> void:
 static func run_options(t: TestCase) -> void:
 	t.begin("MAP06-F · 每个选项走一遍：写的和实得一致")
 	var c := E._content(CH)
-	EM._pick(t, c, &"event_wood_post", 0, 0, 1, 2, {&"ration": 1}, ["2", "体力 +1", "×1"])
-	EM._pick(t, c, &"event_wood_post", 1, 35, -1, 0, {&"rope_coil": 1}, ["1", "35"])
-	EM._pick(t, c, &"event_wood_ribbons", 1, 0, 0, 2, {&"linen_bolt": 4}, ["2", "4"])
+	EM._pick(t, c, &"event_wood_post", 0, 0, 1, 1, {&"ration": 5}, ["1", "体力 +1", "×5"])
+	EM._pick(t, c, &"event_wood_post", 1, 60, -1, 0, {&"rope_coil": 1}, ["1", "60"])
+	EM._pick(t, c, &"event_wood_ribbons", 1, 0, 0, 2, {&"linen_bolt": 7}, ["2", "7"])
 	EM._pick(t, c, &"event_wood_ring", 1, 0, 0, 0, {&"glowcap": 1}, ["1"])
 	M4._try(t, c, &"event_wood_ring_gift", 0, 0, 0, {}, 1)
 	t.eq((M4._out(c.events[&"event_wood_ring_gift"], 0, GiveRandomItem) as GiveRandomItem).rarity_floor, 2, "保底稀有")
@@ -102,7 +102,7 @@ static func run_locked(t: TestCase) -> void:
 	low.vitality.spend(low.vitality.current - 1, &"test")
 	EM._grey(t, low, 1, "体力 1")
 	low.dispose()
-	for row in [[&"event_wood_post", 0, 2], [&"event_wood_ribbons", 1, 2], [&"event_wood_ring", 0, 1]]:
+	for row in [[&"event_wood_post", 0, 1], [&"event_wood_ribbons", 1, 2], [&"event_wood_ring", 0, 1]]:
 		var s: RunState = M4._at(c, row[0])
 		var cd := CountdownModule.of(s)
 		t.check(cd != null and cd.has_countdown(), "这张图有倒计时")

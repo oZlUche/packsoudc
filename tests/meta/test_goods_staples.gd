@@ -55,6 +55,7 @@ static func run_staples_listed(t: TestCase) -> void:
 		for id in c:
 			seen[id] = true
 		t.eq(seen.size(), c.size(), "%d 级不重复" % lv)
+	t.eq([1, 2, 3].map(func(lv: int) -> bool: return Market.catalogue(rules, db, goods, lv).has(&"steel_ingot")), [false, true, true], "钢锭二级起卖")
 	t.check(Market.catalogue(rules, db, Market.stall(&"arms"), 1).all(func(id: StringName) -> bool: return db.get_def(id).rarity == 0), "别的摊 1 级照旧只卖白货")
 
 

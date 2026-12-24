@@ -18,7 +18,7 @@
     "no_random_source"
   ],
   "material": "flesh",
-  "eat_steps": 8,
+  "eat_steps": 13,
   "eat_axes": {
     "regen_stamina": 5
   },

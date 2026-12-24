@@ -62,6 +62,8 @@ var stat_mult: Dictionary = {}
 var loss_discount: int = 0
 ## 129：负重上限加多少（科技「扛重」）
 var carry_capacity_bonus: int = 0
+## TRAVEL-LIGHT-01：没过负重线时耐力回复多百分之几（科技「扛重」「驮架」；[method RunState.light_regen] 读）
+var light_regen: int = 0
 ## 136 角色：每走几步下一步不花行动点（0 = 没有；[MapTravel] 读）；休息区多回几点体力；侵蚀扣体力时少扣几点；打赢节点敌人的钱乘几
 var free_step_every: int = 0
 var rest_bonus: int = 0

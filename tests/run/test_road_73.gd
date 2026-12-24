@@ -38,10 +38,10 @@ static func _test_restore_keeps_loss(t: TestCase) -> void:
 	var vitality := VitalityScript.new(5, 4)
 	var spent := _record(meta, vitality, -1, &"event_pay", 2)
 	t.eq(spent, -1, "事件支付实际扣一颗心")
-	t.eq(RoadScript.pending(meta), 10, "持两张时扣心累计10个百分点")
+	t.eq(RoadScript.pending(meta), 8, "持两张时扣心累计8个百分点")
 	var restored := _record(meta, vitality, 1, &"rest", 2)
 	t.eq(restored, 1, "恢复实际回一颗心")
-	t.eq(RoadScript.pending(meta), 10, "恢复不抵销已计损失")
+	t.eq(RoadScript.pending(meta), 8, "恢复不抵销已计损失")
 	t.eq(meta.get("other"), 1, "不写其他布局字段")
 
 
@@ -50,12 +50,12 @@ static func _test_actual_payment(t: TestCase) -> void:
 	var low := VitalityScript.new(5, 1)
 	var paid_one := _record(meta_one, low, -2, &"battle_lost", 2)
 	t.eq(paid_one, -1, "请求扣两心时只实付一心")
-	t.eq(RoadScript.pending(meta_one), 10, "实付一心只计一次")
+	t.eq(RoadScript.pending(meta_one), 8, "实付一心只计一次")
 	var meta_two := _meta()
 	var rich := VitalityScript.new(5, 3)
 	var paid_two := _record(meta_two, rich, -2, &"battle_lost", 1)
 	t.eq(paid_two, -2, "体力足够时实付两心")
-	t.eq(RoadScript.pending(meta_two), 10, "实付两心按同场百分点相加")
+	t.eq(RoadScript.pending(meta_two), 8, "实付两心按同场百分点相加")
 
 
 static func _test_preview_and_free(t: TestCase) -> void:
@@ -74,21 +74,21 @@ static func _test_no_card_and_rank_lock(t: TestCase) -> void:
 	_record(meta, vitality, -1, &"event_pay", 0)
 	t.eq(RoadScript.pending(meta), 0, "无牌时扣心不累计")
 	_record(meta, vitality, -1, &"event_pay", 1)
-	t.eq(RoadScript.pending(meta), 5, "一张心按5个百分点锁定")
+	t.eq(RoadScript.pending(meta), 4, "一张心按4个百分点锁定")
 	_record(meta, vitality, -1, &"event_pay", 2)
-	t.eq(RoadScript.pending(meta), 15, "新损失按发生时两张计10，不追溯旧损失")
+	t.eq(RoadScript.pending(meta), 12, "新损失按发生时两张计8，不追溯旧损失")
 
 
 static func _test_json_roundtrip(t: TestCase) -> void:
 	var meta := _meta()
 	var vitality := VitalityScript.new(5, 5)
 	_record(meta, vitality, -1, &"erosion", 2)
-	t.eq(RoadScript.pending(meta), 10, "读档前已累计")
+	t.eq(RoadScript.pending(meta), 8, "读档前已累计")
 	var loaded := _json_roundtrip(meta)
-	t.eq(RoadScript.pending(loaded), 10, "JSON往返保留待用百分点")
+	t.eq(RoadScript.pending(loaded), 8, "JSON往返保留待用百分点")
 	RoadScript.lost(loaded, -1, &"battle_lost", 1)
-	t.eq(RoadScript.pending(loaded), 15, "读档后仅追加新损失")
-	t.eq(RoadScript.pending(meta), 10, "往返副本不污染原字典")
+	t.eq(RoadScript.pending(loaded), 12, "读档后仅追加新损失")
+	t.eq(RoadScript.pending(meta), 8, "往返副本不污染原字典")
 
 
 static func _test_burn_and_battle_lost(t: TestCase) -> void:
@@ -100,21 +100,21 @@ static func _test_burn_and_battle_lost(t: TestCase) -> void:
 	t.eq(RoadScript.pending(meta), 0, "燃命属于战内增益，不带入下一战")
 	var defeat := _record(meta, vitality, -1, &"battle_lost", 2)
 	t.eq(defeat, -1, "战败结算再实际扣一颗心")
-	t.eq(RoadScript.pending(meta), 10, "仅战败后扣心带入下一战")
+	t.eq(RoadScript.pending(meta), 8, "仅战败后扣心带入下一战")
 	RoadScript.lost(meta, -1, PaymentScript.REASON, 2)
-	t.eq(RoadScript.pending(meta), 10, "燃命写账顺序不影响下一战累计")
+	t.eq(RoadScript.pending(meta), 8, "燃命写账顺序不影响下一战累计")
 
 
 static func _test_consume_clears(t: TestCase) -> void:
 	var meta := _meta()
 	var vitality := VitalityScript.new(5, 4)
 	_record(meta, vitality, -1, &"event_pay", 1)
-	t.eq(RoadScript.pending(meta), 5, "消耗前有累计")
+	t.eq(RoadScript.pending(meta), 4, "消耗前有累计")
 	RoadScript.consume(meta)
 	t.eq(RoadScript.pending(meta), 0, "正式准入后consume清空待用")
 	var loaded := _json_roundtrip(meta)
 	t.eq(RoadScript.pending(loaded), 0, "清空状态JSON往返仍为空")
 	_record(loaded, vitality, -1, &"event_pay", 2)
-	t.eq(RoadScript.pending(loaded), 10, "清空后新损失重新累计")
+	t.eq(RoadScript.pending(loaded), 8, "清空后新损失重新累计")
 	var ended := _meta()
 	t.eq(RoadScript.pending(ended), 0, "本趟结束或新趟无残留")

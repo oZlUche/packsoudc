@@ -14,7 +14,7 @@ script = ExtResource("3_xy3nt")
 [sub_resource type="Resource" id="Resource_chmtq"]
 script = ExtResource("4_vm311")
 pool = &"metal_salvage"
-count = 3
+count = 4
 
 [sub_resource type="Resource" id="Resource_oopux"]
 script = ExtResource("5_c8ln2")
@@ -37,7 +37,7 @@ script = ExtResource("3_xy3nt")
 [sub_resource type="Resource" id="Resource_8op4q"]
 script = ExtResource("4_vm311")
 pool = &"worked_wood"
-count = 2
+count = 3
 
 [sub_resource type="Resource" id="Resource_lugre"]
 script = ExtResource("5_c8ln2")

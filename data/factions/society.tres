@@ -87,20 +87,18 @@ gift_rows = Array[Dictionary]([{
 "en": "Element Sample"
 },
 "pick": 1,
-"weights": [60, 50, 40]
+"weights": [50, 44, 36]
 }, {
-"each": 2,
-"from": ["fire_crystal_low", "ice_crystal_low", "lightning_crystal_low"],
 "id": "lab_leftovers",
 "items": {
-"flint": 2
+"flint": 4,
+"prism_crystal": 2
 },
 "name": "实验室余料",
 "names": {
 "en": "Lab Leftovers"
 },
-"pick": 1,
-"weights": [30, 30, 25]
+"weights": [45, 46, 50]
 }, {
 "from": ["fire_crystal", "ice_crystal", "lightning_crystal", "quartz_cluster", "raw_amber"],
 "id": "stable_crystal",
@@ -109,7 +107,7 @@ gift_rows = Array[Dictionary]([{
 "en": "Stable Crystal"
 },
 "pick": 1,
-"weights": [10, 18, 30]
+"weights": [5, 9, 11]
 }, {
 "extracted": true,
 "from": ["fire_crystal_high", "ice_crystal_high", "lightning_crystal_high"],
@@ -119,13 +117,14 @@ gift_rows = Array[Dictionary]([{
 "en": "Kept Specimen"
 },
 "pick": 1,
-"weights": [0, 2, 5]
+"weights": [0, 1, 3]
 }])
 facilities = {
 "tech": "society_first_survey"
 }
 permit = &"society_permit"
 regular = Array[Dictionary]([{
+"bands": [[1, 1], [2, 4], [5, 7]],
 "cap": 2,
 "goal": "hand_in",
 "name": "收晶石",
@@ -139,7 +138,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in crystals: {n}"
 },
-"u": 20
+"u": 12
 }, {
 "goal": "visit_nodes",
 "name": "勘察",
@@ -153,8 +152,9 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Visit {n} different search spots"
 },
-"u": 15
+"u": 7
 }, {
+"bands": [[1, 1], [2, 3], [4, 5]],
 "cap": 2,
 "goal": "hand_in",
 "name": "收草药",
@@ -168,7 +168,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in herbs: {n}"
 },
-"u": 8
+"u": 10
 }, {
 "fresh": true,
 "goal": "carry_kinds",
@@ -184,5 +184,5 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Bring back {n} elemental crystals"
 },
-"u": 20
+"u": 33
 }])

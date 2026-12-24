@@ -31,6 +31,7 @@ min_rep = 10
 requires = Array[StringName]([&"legion_forge_token"])
 chapters = Array[StringName]([&"sunken_mine"])
 stages = Array[ExtResource("2_45wjq")]([SubResource("Resource_t7x3i")])
+funds = 15
 quote = "单子上写着三块，矿井一块也没送来。"
 quotes = {
 "en": "The slip says three. The mine hasn't sent one."

@@ -59,7 +59,7 @@ static func run_samples(t: TestCase) -> void:
 		var dup: bool = uniq.size() != (b["cards"] as Array).size()
 		t.check(outside.is_empty() and hidden.is_empty() and not dup, "%s：批次 %s 都在可抽范围（%d 张）里，差集 %s，隐藏 %s" % [s["key"], b["cards"], pool.size(), outside, hidden])
 		if b["kind"] != C.SPECIAL:
-			t.eq((b["cards"] as Array).size(), mini(lv.rules().choices, pool.size()), "%s：摆出的张数 = 每次摆几张与可抽张数取小" % s["key"])
+			t.eq((b["cards"] as Array).size(), pool.size() if s["key"] == "opening" else mini(lv.rules().choices, pool.size()), "%s：开局全摆，别的摆三张（不够就有几张摆几张）" % s["key"])
 		p.close()
 	var p0 := C.new(_sample(samples, "opening"))
 	var roles := EarthHeaven.roles(p0.board, true)

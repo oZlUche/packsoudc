@@ -22,7 +22,7 @@
       "outcomes": [
         {
           "type": "pass_time",
-          "actions": 3
+          "actions": 2
         },
         {
           "type": "restore_vitality",
@@ -83,7 +83,7 @@
         {
           "type": "give_pool_item",
           "pool": "food_supply",
-          "count": 2
+          "count": 4
         },
         {
           "type": "say",

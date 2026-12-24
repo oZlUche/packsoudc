@@ -22,7 +22,7 @@ const TRINKET := &"trinket"
 const PET := &"pet"
 const OTHER := &"other"
 const KINDS: Array[StringName] = [WEAPON, GUARD, TRINKET, PET, OTHER]
-## 空白铭牌：它自己和它正上方挨着的那件哪一类都不算
+## 空白铭牌：它自己和它指着的那件哪一类都不算
 const BLANK := &"blank_tag"
 
 var _done := 0
@@ -51,8 +51,7 @@ static func kinds_of(board: GridInventory) -> Dictionary:
 		var tag := raw as ItemInstance
 		if tag.def != null and tag.def.id == BLANK and not tag.is_benched():
 			unnamed[tag.uid] = true
-			for c in tag.cells():
-				var over := tag.origin + c + Vector2i.UP
+			for over in ItemSide.of(tag):
 				if board.in_bounds(over) and board.cell_uid(over) != GridInventory.EMPTY_UID:
 					unnamed[board.cell_uid(over)] = true
 	for raw in board.items():

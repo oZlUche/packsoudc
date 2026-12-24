@@ -1,7 +1,7 @@
 ## MARCUS-03（docs/plans/2026-12-16-marcus.md「授勋位与【主属性】」「论功行赏 · 晋阶留勋」、12-17 复审「授勋」）：
 ## 马库斯授勋路线的五张牌 ——
 ##
-## - 质变【旗手】：军功牌正上方一格（授勋位）那件，开战时主属性按军功牌阶位 +10／15／20／25／30%；单拿只认武器。
+## - 质变【旗手】：军功牌指着的一格（授勋位，没转时朝上）那件，开战时主属性按军功牌阶位 +10／15／20／25／30%；单拿只认武器。
 ## - 质变【论功行赏】：每次晋阶，授勋位的合格道具留下该阶授勋幅度的一半，记在**那件实例**上到本趟结束
 ##   （移位保留、同名换件不继承）。空位或不合格时这一阶进补发队列；之后每次胜利补发最早的一笔，入队当场不取。
 ##   晚选：第一次结算时把已跨过的阶入队。
@@ -24,14 +24,12 @@ const UPKEEP := &"card_marcus_upkeep"
 
 ## 主属性写 none = 明确不可授勋
 const NONE := &"none"
-## 授勋位：军功牌正上方一格
-const SLOT_OFFSET := Vector2i(0, -1)
 ## 铜、银、金、鎏金、桂冠的授勋幅度（%）
 const TIER_PCT: Array[float] = [10.0, 15.0, 20.0, 25.0, 30.0]
 ## 各尽其才每次复选给非武器再加的百分点
 const EACH_STEP := 5.0
 ## 军械保养每种每选的百分点
-const UPKEEP_STEP := 2.0
+const UPKEEP_STEP := 1.6
 
 ## 受勋那件身上：留勋累计的百分点
 const KEEP_KEY := "merit_keep"
@@ -105,7 +103,7 @@ static func slot_cell(run: RunState) -> Vector2i:
 	var p := phalera_of(run)
 	if p == null:
 		return Vector2i(-1, -1)
-	var c := p.origin + SLOT_OFFSET
+	var c := ItemSide.of(p)[0]
 	return c if run.board.in_bounds(c) else Vector2i(-1, -1)
 
 

@@ -67,6 +67,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"hunters_old_hide"])
 stages = Array[ExtResource("2_ewres")]([SubResource("Resource_hdw6r")])
+funds = 15
 quote = "上一队的火没点着，人差点冻坏。这回先看风，再生火。"
 quotes = {
 "en": "The last party's fire died and they nearly froze. Read the wind first."

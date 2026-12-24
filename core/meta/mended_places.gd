@@ -159,7 +159,7 @@ static func place(run: RunState, meta: MetaState) -> int:
 			continue
 		if node.type == &"event" and table.has(String(node.content.get("event", ""))):
 			spots.append(id)
-		elif node.type == &"search" and not node.content.has("event") and not run.map.entry_ids.has(id):
+		elif node.type == &"search" and String(node.content.get("event", "")) in ["", "search_default"] and not run.map.entry_ids.has(id):
 			spare.append(id)
 	if spots.is_empty():
 		spots = spare

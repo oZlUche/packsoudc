@@ -176,11 +176,10 @@ static func extra(items: Array, spots: Array, rules: CanteenRules) -> Dictionary
 	var out := {"flat": {}, "pct": {}, "satiety": 0}
 	var by_index := boosts(items, spots, rules)
 	for i in by_index:
-		var e := Canteen.entry_of((items[i] as ItemInstance).def, rules)
-		for line in ["flat", "pct"]:
-			if e.has(line):
-				var key := String(e["stat"])
-				out[line][key] = float(out[line].get(key, 0.0)) + float(e[line]) * float(by_index[i]) / 100.0
+		for e in Canteen.adds_of((items[i] as ItemInstance).def, rules):
+			var line := "flat" if e.has("flat") else "pct"
+			var key := String(e["stat"])
+			out[line][key] = float(out[line].get(key, 0.0)) + float(e[line]) * float(by_index[i]) / 100.0
 	for line in ["flat", "pct"]:
 		for key in out[line]:
 			var step := STEP_REGEN if key == String(BattleStats.REGEN_STAMINA) else STEP

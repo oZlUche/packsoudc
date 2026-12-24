@@ -11,12 +11,13 @@
 [sub_resource type="Resource" id="Resource_w6jwh"]
 script = ExtResource("3_qo4wg")
 pool = &"workshop_supplies"
+count = 3
 
 [sub_resource type="Resource" id="Resource_uqf3e"]
 script = ExtResource("4_0pdod")
-text = "你抹去细灰，收起{reward_name}，它还能用在下一次加工上。"
+text = "你抹去细灰，收起{reward_names}，它还能用在下一次加工上。"
 texts = {
-"en": "You wipe off the fine dust and keep the {reward_name}. It'll still serve for the next job."
+"en": "You wipe off the fine dust and keep the {reward_names}. It'll still serve for the next job."
 }
 
 [sub_resource type="Resource" id="Resource_au5o0"]
@@ -33,12 +34,13 @@ script = ExtResource("6_xiifj")
 [sub_resource type="Resource" id="Resource_sdt0x"]
 script = ExtResource("3_qo4wg")
 pool = &"metal_curios"
+count = 2
 
 [sub_resource type="Resource" id="Resource_lbb8x"]
 script = ExtResource("4_0pdod")
-text = "你清开碎石，把{reward_name}放到脚边，余物滑入了更深的缝隙。"
+text = "你清开碎石，把{reward_names}放到脚边，余物滑入了更深的缝隙。"
 texts = {
-"en": "You clear the rubble and set the {reward_name} at your feet; the rest slides into a deeper crack."
+"en": "You clear the rubble and set the {reward_names} at your feet; the rest slides into a deeper crack."
 }
 
 [sub_resource type="Resource" id="Resource_80us3"]

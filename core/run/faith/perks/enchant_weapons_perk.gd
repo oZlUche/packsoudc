@@ -52,5 +52,5 @@ func rule() -> AbilityRule:
 func _summary() -> String:
 	var line := UiText.t("perk.enchant") % [UiText.t("perk.enchant_all") if count <= 0 else UiText.t("perk.enchant_some") % count, percent, fixed]
 	if applies_buff != &"" and applies_stacks > 0:
-		line += UiText.t("perk.enchant_applies") % [applies_stacks, Glossary.status_name(applies_buff)]
+		line += UiText.t("perk.enchant_applies") % EffectSays.gain(CombatEffect.Target.OPPONENT, EffectSays.status(ReactionResolver.mark_buff(applies_buff), applies_stacks))
 	return line

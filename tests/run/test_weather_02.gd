@@ -85,12 +85,12 @@ static func _glow(t: TestCase) -> void:
 
 
 static func _slow(t: TestCase) -> void:
-	t.begin("WEATHER-02 · 钟走慢了：倒计时多 15%，出发页同一个数；商店少 2 件货")
+	t.begin("WEATHER-02 · 钟走慢了：倒计时多 10%，出发页同一个数；商店少 2 件货")
 	var c := _load(&"clockwork_hourglass")
 	var a := start(c, &"")
 	var b := start(c, Weather.SLOW)
 	var plain := CountdownModule.of(a).limit()
-	t.eq(CountdownModule.of(b).limit(), roundi(plain * 1.15), "%d → %d" % [plain, CountdownModule.of(b).limit()])
+	t.eq(CountdownModule.of(b).limit(), roundi(plain * 1.10), "%d → %d" % [plain, CountdownModule.of(b).limit()])
 	t.eq(CountdownModule.limit_for(c.chapter, b.scale_id(), 0, Weather.SLOW), CountdownModule.of(b).limit(), "出发页的数")
 	var back := _reload(b, c)
 	t.eq(CountdownModule.of(back).limit(), CountdownModule.of(b).limit(), "读档一样")
@@ -115,7 +115,7 @@ static func _updraft(t: TestCase) -> void:
 	var rows := int(r.map.layout_meta["rows"])
 	var limit := CountdownModule.of(r).limit()
 	@warning_ignore("integer_division")
-	t.eq([PaidExtracts.closes_at(a.map.get_node(at)), PaidExtracts.closes_at(r.map.get_node(at))], [limit / 2, limit / 2 + limit / rows], "倒计时剩多少时关")
+	t.eq([PaidExtracts.closes_at(a.map.get_node(at)), PaidExtracts.closes_at(r.map.get_node(at))], [limit / 2, limit / 2 + limit / rows / 4], "倒计时剩多少时关")
 	t.check(NodeTooltip.text_for(r, r.chapter, r.map.get_node(at)).contains(str(PaidExtracts.closes_at(r.map.get_node(at)))), "还没走到，浮窗已经写了")
 	var seen := {"up": 0, "flat": 0}
 	for i in 14:

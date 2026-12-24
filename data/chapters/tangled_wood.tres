@@ -11,9 +11,9 @@
 [sub_resource type="Resource" id="Resource_6ff05"]
 script = ExtResource("1_oreo3")
 type_weights = {
-"battle": 3,
+"battle": 3.6,
 "chest": 1,
-"elite": 1,
+"elite": 1.73,
 "event": 2,
 "random": 2,
 "search": 3
@@ -81,9 +81,9 @@ biases = {
 "chest": 1
 },
 "weights": {
-"battle": 1.5,
+"battle": 1.8,
 "chest": 2,
-"elite": 0.5,
+"elite": 0.87,
 "event": 1.5,
 "random": 1,
 "search": 4
@@ -97,8 +97,8 @@ biases = {
 "plant": 1.6
 },
 "weights": {
-"battle": 1.5,
-"elite": 0.5,
+"battle": 1.8,
+"elite": 0.87,
 "event": 2,
 "random": 2,
 "search": 3
@@ -112,8 +112,8 @@ biases = {
 "battle": 1
 },
 "weights": {
-"battle": 6,
-"elite": 2,
+"battle": 7.2,
+"elite": 3.46,
 "event": 1,
 "random": 1,
 "search": 1
@@ -160,6 +160,20 @@ local_hunter = &"snare_setter"
 main_role = &"stage"
 main_successor = &"stranded_hulk"
 boss_ticket = &"ticket_elite"
+map_drops = {
+"envenomed_gauntlet": {
+"core": 0.3,
+"elite": 0.15
+},
+"poison_arrows": {
+"core": 0.3,
+"elite": 0.15
+},
+"steel_stiletto": {
+"core": 0.15,
+"elite": 0.08
+}
+}
 rules = Array[String](["林子里的空地绕成一圈，挨着的两块之间只有一条小路，去哪块都有两个方向。首领在最远的那块。", "空地有三种：猎场战斗多，药圃草木多，旧营宝箱和搜索点多。没走进小路就看得见。", "入口隔壁那块有免费撤离点，过半关闭；另一边半路上有付费撤离点，一直开着。", "每走 3 步，背包空格里长出一格根须，占位置、有重量，还拖慢挨着的武器。没有空格就不长，也可以花 1 点倒计时拔掉一片。"])
 departure_event = &"briefing_legion"
 spot_share = 0.2
@@ -167,5 +181,6 @@ hands_share = 0.2
 old_event_share = 0.35
 sky_event_share = 1.0
 later_share = 0.3
+loot_depth = 0.1
 root_rule = SubResource("Resource_5u0oj")
 step_limit = 34

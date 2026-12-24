@@ -5,7 +5,7 @@ class_name ScavengerBattle
 extends RoleBattle
 
 const INTERVAL := 3 * StatMath.ONE
-const SALVO_PCT := 75
+const SALVO_PCT := 90
 
 ## {"mode": normal / salvo / guard, "ammo": [{"uid", "units": [实物 uid…], "damage"}…]}；空 = 没背投射包。场上打掉一件，units 就少一个
 var launcher: Dictionary = {}

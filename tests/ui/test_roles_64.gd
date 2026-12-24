@@ -61,15 +61,12 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	for key in keys:
 		var cid := StringName("card_%s_%s" % [id, key])
 		lv.gain(lv.rules().cost_at(lv.level()), &"test")
-		var offers := lv.offer()
-		var slot := offers.find(cid)
+		var slot := S.offer_slot(lv, cid)
 		t.check(slot >= 0, "正式候选 %s" % cid)
 		if slot < 0:
 			return
 		var panel := LevelPickPanel.new(lv)
 		game.add_child(panel)
-		var specific := offers.filter(func(c): return lv.rules().card(c).has("character"))
-		panel._select_page(1 + floori(specific.find(cid) / 4.0))
 		panel.choose(slot)
 		panel.free()
 		t.eq(lv.count_of(cid), 1, "实际选牌 %s" % cid)
@@ -77,7 +74,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"brutus":
 		for i in 4:
 			r.travel.entering.emit(MoveIntent.step(i, i + 1, 1), true, true)
-		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 5, "存前四步")
+		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 6, "存前四步")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
 		return
@@ -100,7 +97,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"scavenger":
 		Roles._scavenge(t, r)
 	if id == &"brutus":
-		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 5, "读档后仍有一份口粮")
+		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 6, "读档后仍有一份口粮")
 		preload("res://core/run/brutus_road.gd").consume(r)
 		preload("res://tests/run/road_64_checks.gd").check_run(t, r)
 	if id == &"astrologer":

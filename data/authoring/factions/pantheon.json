@@ -161,8 +161,8 @@
         25
       ],
       "items": {
-        "ration": 6,
-        "dried_fruit": 6
+        "ration": 10,
+        "dried_fruit": 10
       }
     },
     {
@@ -177,9 +177,9 @@
         25
       ],
       "items": {
-        "fragrant_root": 5,
+        "fragrant_root": 6,
         "mint_bundle": 4,
-        "honey_jar": 3
+        "honey_jar": 5
       }
     },
     {
@@ -199,7 +199,7 @@
         "smoked_fish",
         "roast_meat_0"
       ],
-      "each": 6
+      "each": 8
     },
     {
       "id": "vow_feast",

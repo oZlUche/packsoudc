@@ -10,12 +10,13 @@
 [sub_resource type="Resource" id="Resource_ocum0"]
 script = ExtResource("3_2dnmx")
 pool = &"metal_curios"
+count = 3
 
 [sub_resource type="Resource" id="Resource_q8wuv"]
 script = ExtResource("4_ud60w")
-text = "底板下面压着{reward_name}。"
+text = "底板下面压着{reward_names}。"
 texts = {
-"en": "Under the panel lies the {reward_name}."
+"en": "Under the panel lies the {reward_names}."
 }
 
 [sub_resource type="Resource" id="Resource_qbmjb"]

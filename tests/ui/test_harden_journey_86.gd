@@ -80,6 +80,6 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var burn_ctx := BattleContext.create(survivor, CombatantRuntime.from_spec(spec, 1), RandomNumberGenerator.new())
 	DamageResolver.deal(burn_ctx, survivor, cap, DamageTypes.BLEED, 1, 0)
 	t.check(BrutusBattle.of(survivor).spent_life, "致死击由燃命处理")
-	t.eq(survivor.resources.current(BattleStats.RES_HP), StatMath.mul(cap, StatMath.from_percent(40)), "燃命落在四成")
+	t.eq(survivor.resources.current(BattleStats.RES_HP), StatMath.mul(cap, StatMath.from_percent(32)), "燃命落在三成二")
 	t.check(not BrutusBattle.of(survivor).harden_spent, "燃命未消费硬撑")
 	Roles._extract(t, game, f)
