@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Amps := preload("res://tests/run/amp_support.gd")
 static func run_fury(t: TestCase) -> void:
 	t.begin("布鲁图斯困兽之力：半血以下对敌直接伤害线性增强")
 
@@ -13,7 +14,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 有困兽卡但生命高于一半
 	var spec2 := _make_spec(1000)
-	spec2.brutus_fury = 1
+	spec2.amps = Amps.fury(1)
 	var attacker2 := _make_actor(spec2, 400, 0)
 	var defender2 := _make_actor(_make_spec(1000), 0, 1)
 	var ctx2 := BattleContext.create(attacker2, defender2, RandomNumberGenerator.new())
@@ -22,7 +23,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 有困兽卡且生命等于一半（边界）
 	var spec3 := _make_spec(1000)
-	spec3.brutus_fury = 1
+	spec3.amps = Amps.fury(1)
 	var attacker3 := _make_actor(spec3, 500, 0)
 	var defender3 := _make_actor(_make_spec(1000), 0, 1)
 	var ctx3 := BattleContext.create(attacker3, defender3, RandomNumberGenerator.new())
@@ -31,7 +32,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 有困兽卡且生命低于一半
 	var spec4 := _make_spec(1000)
-	spec4.brutus_fury = 1
+	spec4.amps = Amps.fury(1)
 	var attacker4 := _make_actor(spec4, 700, 0)
 	var defender4 := _make_actor(_make_spec(1000), 0, 1)
 	var ctx4 := BattleContext.create(attacker4, defender4, RandomNumberGenerator.new())
@@ -40,7 +41,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 多层线性
 	var spec5 := _make_spec(1000)
-	spec5.brutus_fury = 2
+	spec5.amps = Amps.fury(2)
 	var attacker5 := _make_actor(spec5, 700, 0)
 	var defender5 := _make_actor(_make_spec(1000), 0, 1)
 	var ctx5 := BattleContext.create(attacker5, defender5, RandomNumberGenerator.new())
@@ -57,7 +58,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 自伤不增伤
 	var self_spec := _make_spec(1000)
-	self_spec.brutus_fury = 1
+	self_spec.amps = Amps.fury(1)
 	var self_attacker := _make_actor(self_spec, 700, 0)
 	var self_ctx := BattleContext.create(self_attacker, self_attacker, RandomNumberGenerator.new())
 	var self_dmg := DamageResolver.deal(self_ctx, self_attacker, 100 * StatMath.ONE, DamageTypes.PHYSICAL, 0, 0, DamagePacket.Route.ATTACK, &"self")
@@ -65,7 +66,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 无来源不增伤
 	var no_source_spec := _make_spec(1000)
-	no_source_spec.brutus_fury = 1
+	no_source_spec.amps = Amps.fury(1)
 	var no_source_attacker := _make_actor(no_source_spec, 700, 0)
 	var defender7 := _make_actor(_make_spec(1000), 0, 1)
 	var no_source_ctx := BattleContext.create(no_source_attacker, defender7, RandomNumberGenerator.new())
@@ -74,7 +75,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 真实伤害不增伤
 	var pure_spec := _make_spec(1000)
-	pure_spec.brutus_fury = 1
+	pure_spec.amps = Amps.fury(1)
 	var pure_attacker := _make_actor(pure_spec, 700, 0)
 	var defender8 := _make_actor(_make_spec(1000), 0, 1)
 	var pure_ctx := BattleContext.create(pure_attacker, defender8, RandomNumberGenerator.new())
@@ -85,7 +86,7 @@ static func run_fury(t: TestCase) -> void:
 
 	# 确保防御和格挡仍正常（简要验证）
 	var armored_spec := _make_spec(1000)
-	armored_spec.brutus_fury = 1
+	armored_spec.amps = Amps.fury(1)
 	var armored_attacker := _make_actor(armored_spec, 700, 0)
 	var armored_defender := _make_actor(_make_spec(1000), 0, 1)
 	armored_defender.resources.set_max(BattleStats.RES_ARMOR, 20 * StatMath.ONE)

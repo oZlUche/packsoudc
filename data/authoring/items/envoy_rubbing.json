@@ -1,0 +1,18 @@
+{
+  "id": "envoy_rubbing",
+  "display_name": "盾背拓印",
+  "display_names": {
+    "en": "Shield Rubbing"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "commission"
+  ],
+  "material": "cloth"
+}

@@ -29,6 +29,8 @@ signal said(text: String)
 var tracked: Array[Dictionary] = []
 ## 这一局记下的进度：[{"id", "stage", "key", "via"}]（[method Commissions.merge_run] 读）
 var rows: Array[Dictionary] = []
+## ENVOY-01：在标出来的点取了哪一样，"委托 id|第几步" → relic / rubbing
+var taken_here: Dictionary = {}
 ## GUILD-01：委托自己标的点（足迹、歇脚处、母兽）
 var tracks := CommissionTracks.new(self)
 ## 接过信号的那一局（install 会调两次，信号只接一次）
@@ -61,6 +63,7 @@ func install(run: RunState) -> void:
 			run.travel.moved.connect(func(i: MoveIntent, _first: bool): on_visit(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 		if run.events != null:
 			run.events.altar_opened.connect(on_altar_seen)     # NOTE-01：神坛开着就算看过
+			run.events.shop_opened.connect(func(_n: MapNode, session: ShopSession): _watch_shop(session))     # ENVOY-01
 		if run.travel != null:     # GUILD-01：踩上去就算（在这个点自己的事之前）；走完一步再看要不要补标
 			run.travel.entering.connect(func(i: MoveIntent, _fresh: bool, _first: bool): on_enter(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 			run.travel.moved.connect(func(_i: MoveIntent, _first: bool): refresh_marks())
@@ -302,6 +305,8 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 	for pair in _den_waiting(node):     # GUILD-01：打下了那头母兽
 		if enemy == String(CommissionTracks.prey(_run).id):
 			out.append(_add(pair[0] as CommissionDef, int(pair[1]), "den", "self", false, HUNT))
+	if String(tracks.at(node.id).get("kind", "")) == String(CommissionTracks.BEAST):
+		refresh_marks()     # GUILD-02：标着的那头打掉了，换一头
 	return out
 
 
@@ -330,6 +335,10 @@ func marks() -> Dictionary:
 					out[int(m["node"])] = Commissions.words(spots[int(m["i"])])
 			CommissionTracks.DEN:
 				out[int(m["node"])] = UiText.t("track.den")
+			CommissionTracks.RELIC, CommissionTracks.SITE:
+				out[int(m["node"])] = UiText.t("track." + String(m["kind"]))
+			CommissionTracks.BEAST:
+				out[int(m["node"])] = UiText.t("track.freed" if tracks.freed.has(int(m["node"])) else "track.beast")
 			_:
 				out[int(m["node"])] = UiText.t("track.mark")
 	return out
@@ -346,6 +355,7 @@ func _spots() -> Array:
 func on_enter(node: MapNode) -> void:
 	if paused or node == null or _run == null:
 		return
+	_look_around(node)
 	var m := tracks.at(node.id)
 	if m.is_empty():
 		return
@@ -377,7 +387,22 @@ func on_enter(node: MapNode) -> void:
 				said.emit(Commissions.words(spots[i], "say"))
 		CommissionTracks.DEN:
 			CommissionTracks.set_den(node)
+		CommissionTracks.RELIC, CommissionTracks.SITE:     # ENVOY-01：办什么由玩家在地图上点【取证】【核对】
+			said.emit(UiText.t("case.here_" + String(m["kind"])))
 	marked.emit()
+
+
+## GUILD-02：站在标着的野兽旁边 —— 「辨认足迹」每个点记一处；「脚下留痕」在同一头旁边看够两处记一头
+func _look_around(node: MapNode) -> void:
+	for seen in tracks.look(_run, node.id):
+		for pair in waiting(&"near_beast"):
+			var d := pair[0] as CommissionDef
+			var key := "near:%d" % node.id
+			if not _has_row(d.id, int(pair[1]), "%s/%s" % [_run.run_id, key]):
+				_add(d, int(pair[1]), key, "self")
+		if bool(seen["full"]):
+			for pair in waiting(&"watch_beast"):
+				_add(pair[0] as CommissionDef, int(pair[1]), "watch:%d" % int(seen["node"]), "self")
 
 
 ## 站在母兽那个点上、还没了结的那几份
@@ -686,6 +711,85 @@ static func carry_match(p: Dictionary, def: ItemDef) -> bool:
 	return true
 
 
+#region ENVOY-01：标出来的点、取证、卖出本局捡的货
+## 站在标出来的点上能办的一件：[委托定义, 第几步]；没有 = 空。取证（`testify`）、现场核对（`verify`）
+func case_at(node: MapNode) -> Array:
+	var goal: Variant = CommissionTracks.GOALS.find_key(StringName(String(tracks.at(node.id).get("kind", "")))) if node != null and not paused else null
+	return open_cases(goal).front() if goal in [&"testify", &"verify"] and not open_cases(goal).is_empty() else []
+
+
+## [param goal] 这种还没办的（取证：已经取走一样的不算）
+func open_cases(goal: StringName) -> Array:
+	return waiting(goal).filter(func(pair: Array) -> bool: return not taken_here.has("%s|%d" % [(pair[0] as CommissionDef).id, int(pair[1])]))
+
+
+## 取证：[param what] = relic（实物）/ rubbing（拓印）。只取一样，放在脚边（作者 12-05：直接给的东西都落在地上）。返回取到的那一件
+func testify(node: MapNode, what: StringName) -> ItemInstance:
+	var pair := case_at(node)
+	if pair.is_empty() or not [&"relic", &"rubbing"].has(what):
+		return null
+	var d := pair[0] as CommissionDef
+	var s := int(pair[1])
+	var def := _run.items.get_def(StringName(String(d.stages[s].params.get(String(what), "")))) if d.stages[s].goal == &"testify" and _run.items != null else null
+	if def == null:
+		return null
+	var inst := ItemInstance.create(def)
+	taken_here["%s|%d" % [d.id, s]] = String(what)
+	refresh_marks()
+	_run.storage.admit(inst)
+	progressed.emit(d.id, s, false)
+	return inst
+
+
+## 撤离时：取到的那一件还在背包里就算带回（丢在路上的不算，下一局重来）。由 [method GameFlow._merge_commissions] 调
+func on_testimony() -> void:
+	for pair in waiting(&"testify"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		var what := String(taken_here.get("%s|%d" % [d.id, s], ""))
+		var want := StringName(String(d.stages[s].params.get(what, "")))
+		if what != "" and _on_board(want):
+			_add(d, s, "testimony", "self", true, StringName(what))
+
+
+## 现场核对：点错返回空，可以再点
+func compare(node: MapNode, line: int) -> Dictionary:
+	var pair := case_at(node)
+	if pair.is_empty():
+		return {}
+	var d := pair[0] as CommissionDef
+	var s := int(pair[1])
+	if d.stages[s].goal != &"verify" or line != CaseFile.odd(d.stages[s].params, 0):
+		return {}
+	var got := _add(d, s, "node:%d" % node.id, "self")
+	refresh_marks()
+	return got
+
+
+func _watch_shop(session: ShopSession) -> void:
+	if session != null and not session.dealt.is_connected(_on_dealt):
+		session.dealt.connect(_on_dealt)
+
+
+func _on_dealt(_got: Array, gave: Array, _paid: int, _change: int) -> void:
+	for item: ItemInstance in gave:
+		on_sold(item)
+
+
+## 在店里卖掉（或按执照交掉）一件：本局捡的才记，同一件买回来再卖不重复记
+func on_sold(item: ItemInstance) -> void:
+	if paused or _run == null or item == null:
+		return
+	if not KitModule.SEAL_FROM.has(String((_run.item_sources.get(str(item.uid), {}) as Dictionary).get("source", ""))):
+		return
+	for pair in waiting(&"sell_found"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		if not _has_row(d.id, s, "%s/sold:%d" % [_run.run_id, item.uid]):
+			_add(d, s, "sold:%d" % item.uid, "self")
+#endregion
+
+
 ## 377：在神坛献祭了一次 —— 带着的献祭委托各记一处（同一座神坛只记一次）
 func on_offer(node: MapNode) -> Array:
 	if paused:
@@ -793,6 +897,8 @@ func lines() -> Array[Dictionary]:
 
 func to_dict() -> Dictionary:
 	var out := {"tracked": tracked.duplicate(true), "rows": rows.duplicate(true)}
+	if not taken_here.is_empty():
+		out["taken_here"] = taken_here.duplicate()
 	if not tracks.is_empty():
 		out["tracks"] = tracks.to_dict()
 	return out
@@ -801,6 +907,9 @@ func to_dict() -> Dictionary:
 func restore(d: Dictionary) -> void:
 	tracked.clear()
 	rows.clear()
+	taken_here = {}
+	for k in d.get("taken_here", {}):
+		taken_here[String(k)] = String(d["taken_here"][k])
 	for raw in d.get("tracked", []):
 		if raw is Dictionary:
 			tracked.append(_track_of(raw))
