@@ -47,6 +47,8 @@ static var kit_probe: Callable = Callable()
 static var hundred_probe: Callable = Callable()
 ## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么 [[名称, 数值]…], "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
 static var flesh_probe: Callable = Callable()
+## PAGES-02：包每第几次走到新地方免一步（ItemDef → int，挎包变好后比表里早一次）；没接上照表里的写
+static var new_place_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -130,7 +132,7 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 	if def.bag_entrust_uses > 0:
 		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
 	if def.bag_new_place_every > 0:
-		out.append(UiText.t("tip.bag_new_place") % def.bag_new_place_every)     # PAGES-01
+		out.append(UiText.t("tip.bag_new_place") % (int(new_place_probe.call(def)) if new_place_probe.is_valid() else def.bag_new_place_every))     # PAGES-01
 	if def.bag_sacrifice:
 		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
 	if def.bag_homing:

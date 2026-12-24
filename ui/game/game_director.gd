@@ -165,6 +165,7 @@ func _ready() -> void:
 	ItemTooltip.recipe_probe = flow.knows_recipe     # 305：悬浮窗只列玩家知道的配方
 	ItemTooltip.item_probe = flow.has_met
 	flow.run_changed.connect(_on_run_changed)     # 101 第 5 刀：只属于一局的 UI 接线（信仰探针）
+	ItemTooltip.new_place_probe = _tooltip_new_place     # PAGES-02：挎包变好后悬浮窗跟着写；营地里也要
 	flow.derive_techs()     # 110 / 120：新档也按进度表推算科技派生值
 	flow.check_achievements()     # 091：读档后补算（老存档、新加的成就）
 	flow.apply_item_locks()
@@ -390,6 +391,10 @@ func _on_run_changed(state: RunState) -> void:
 		return "\n".join([line, more]).strip_edges() if more != "" else line
 	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
 	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+func _tooltip_new_place(def: ItemDef) -> int:
+	return LogPages.every_of(def, flow.meta) if flow != null else def.bag_new_place_every
 
 
 func _tooltip_flesh(inst: ItemInstance) -> Dictionary:

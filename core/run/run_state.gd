@@ -404,6 +404,8 @@ var meta: MetaState = null:
 		meta = v
 		if events != null:
 			events.meta = v
+		if travel != null:
+			travel.new_place_every = _new_place_every()     # PAGES-02：读档回来才接上局外，挎包变没变好这时才知道
 ## 事件层（063）：定义表由持有方给（id → EventDef，存档只写 id）。空表 = 每个点踩上去直接发生
 var event_defs: Dictionary = {}:
 	set(v):
@@ -1657,7 +1659,7 @@ func _spend_spare() -> void:
 func _new_place_every() -> int:
 	var best := 0
 	for bag in board.bags() if board != null else []:
-		var n := (bag as ItemInstance).def.bag_new_place_every
+		var n := LogPages.every_of((bag as ItemInstance).def, meta)     # PAGES-02
 		if n > 0 and (best == 0 or n < best):
 			best = n
 	return best
