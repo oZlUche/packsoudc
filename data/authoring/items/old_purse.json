@@ -1,0 +1,18 @@
+{
+  "id": "old_purse",
+  "display_name": "旧钱袋",
+  "display_names": {
+    "en": "Old Purse"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "commission"
+  ],
+  "material": "cloth"
+}

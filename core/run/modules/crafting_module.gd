@@ -76,6 +76,8 @@ func partner_ok(a: ItemInstance, b: ItemInstance) -> bool:
 		return false
 	if a.state.has("bundle_members") or b.state.has("bundle_members"):
 		return false # 先拆摞，避免把整摞当单件消耗。
+	if Regulars.is_loan(a) or Regulars.is_loan(b):     # NPC-01：借来的剑不拿去合
+		return false
 	if a.def.is_commission() or b.def.is_commission():     # 336：委托物不参与合成
 		return false
 	if not Fusion.spendable(_run.board, a) or not Fusion.spendable(_run.board, b):

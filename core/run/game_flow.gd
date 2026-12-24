@@ -2069,6 +2069,49 @@ func refill_all_arrows() -> Dictionary:
 #endregion
 
 
+#region NPC-01 三位老相识（[Regulars]）
+## 这位现在有没有自己的事可说：教程走完了才有；教程图的店里没有
+func regulars_on() -> bool:
+	return commissions_visible() and (run == null or not tutorial_chapters().has(run.chapter))
+
+
+## 听他说这一段
+func hear_regular(npc: StringName) -> bool:
+	var ok := regulars_on() and Regulars.hear(meta, npc, run if in_run() else null)
+	if ok:
+		save_meta()
+	return ok
+
+
+## 点【完成】；局外先落盘，局里给的东西再跟着这一局存
+func finish_regular(npc: StringName, pick: Variant = null) -> Dictionary:
+	if not regulars_on():
+		return {"ok": false}
+	var out := Regulars.finish(meta, npc, pick, run if in_run() else null)
+	if bool(out["ok"]):
+		save_meta()
+		if in_run():
+			save()
+	return out
+
+
+## 见面该说的那句，说一次
+func recall_regular(npc: StringName) -> String:
+	var said := Regulars.recall(meta, npc, items) if regulars_on() else ""
+	if said != "":
+		save_meta()
+	return said
+
+
+## 散货摊多摆的那一件要哪一类；下次换货起
+func choose_extra_kind(kind: StringName) -> bool:
+	if not Regulars.has_perk(meta, NpcDef.SHOPKEEPER) or (kind != &"" and not Market.order_kinds(market()).has(kind)):
+		return false
+	Regulars.set_extra_kind(meta, kind)
+	return save_meta()
+#endregion
+
+
 #region 336：委托（阵营与委托，报告 335 / 336）
 ## 委托簿露不露：统一教程走完了、不是试玩切片
 func commissions_visible() -> bool:
@@ -4810,6 +4853,8 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			return
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
+		if formal_run():
+			Regulars.on_run(meta, run, result)     # NPC-01
 		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true
