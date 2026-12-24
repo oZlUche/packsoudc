@@ -648,6 +648,9 @@ func _draw_paths(ink: Color, width: float) -> void:
 		var k := preview_zoom() * view_zoom
 		for b in (layout as GladeMapLayout).blobs(graph, canvas):
 			GladeMapLayout.draw_blob(self, canvas_to_view(b["center"]), float(b["radius"]) * k, b["bias"], k)
+	if layout is DeckMapLayout:     # MAP07-A：每层一条甲板线
+		for p: Array in (layout as DeckMapLayout).planks(graph, canvas):
+			DeckMapLayout.draw_plank(self, canvas_to_view(p[0]), canvas_to_view(p[1]), preview_zoom() * view_zoom)
 	for e in graph.edges:
 		if e.is_portal() or not pos.has(e.from_id) or not pos.has(e.to_id):
 			continue
