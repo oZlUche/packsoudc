@@ -378,7 +378,7 @@ const TEXT := {
 	"bet.note_grit": {"zh": "开战获得 %d 点临时护甲", "en": "Start the fight with %d temporary Armor"},
 	"astro.gain_A": {"zh": "开战护甲 +5% 生命上限", "en": "start with Armor equal to 5% of max Health"},
 	"astro.gain_B": {"zh": "首次治疗多回 25%", "en": "your first heal restores 25% more"},
-	"astro.gain_C": {"zh": "武器首次自己打中时伤害 +30%", "en": "your first weapon hit deals +30% damage"},
+	"astro.gain_C": {"zh": "武器首次自己命中时伤害 +30%", "en": "your first weapon hit deals +30% damage"},
 	"astro.gain_D": {"zh": "最先出手的武器首次等待 −25%", "en": "your first weapon readies 25% sooner"},
 	"astro.borrow_out": {"zh": "借到【%s】，%s：%s。", "en": "Borrowed: %s, %s: %s."},
 	"astro.borrow_in": {"zh": "盘外没有可借的，看【%s】，%s：%s。", "en": "Nothing past the chart to borrow. Using %s, %s: %s."},
