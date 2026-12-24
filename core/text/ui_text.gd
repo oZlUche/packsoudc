@@ -2008,6 +2008,7 @@ const TEXT := {
 	"origin.douse_note": {"zh": "暂时不会给你【灼伤】", "en": "Puts no Burn on you for now"},
 	"origin.log_hold": {"zh": "不肯倒，剩 1 点生命，再撑 %d 秒", "en": "refuses to fall: 1 Health left, holding on for %d s"},
 	"origin.log_douse": {"zh": "身上的火被压住了，%d 秒里不冒烟", "en": "is doused: no smoke for %d s"},
+	"sign.more": {"zh": "详细", "en": "Details"},     # FOE-READ-01
 	"trick.hands": {"zh": "左手的剑先出，右手还在找位置：副手第一次出手晚 %d 秒，剑第一次命中后，下一剑也晚 %d 秒", "en": "The left-hand sword comes first; the right is still finding its place: the off-hand's first swing is %d s late, and after the sword's first hit its next swing is %d s late too"},
 	"trick.hands_off": {"zh": "第二把武器（%s）在 %s 秒才第一次出手", "en": "The second weapon (%s) does not swing until %s s"},
 	"trick.hands_main": {"zh": "%s收得慢，下一次出手晚 %d 秒", "en": "%s is slow to recover: its next swing comes %d s late"},

@@ -33,6 +33,10 @@ var _why: Label
 var _marcus_opening: Label
 ## MAP04-C：秤砣巨像的称包敌情（现在超重几档、它会多多少护甲），放下东西立刻跟着变
 var _colossus_note: Label
+## FOE-READ-01：对手棋盘上的图标、【详细】和它开着没有
+var _foe_signs: FoeSignLayer = null
+var _detail_btn: Button = null
+var _detail_open := false
 var _echo_line: EchoLine     # RIDGE-BOSS-03
 var _terrain_line: HBoxContainer     # TERRAIN-01
 var _missing_dial: MissingDial     # HOUR-BOSS-03
@@ -131,6 +135,7 @@ func open(payload: Dictionary) -> void:
 	var tip := HoverTip.new()
 	add_child(tip)
 	tip.watch(_enemy_view)
+	_foe_signs = FoeSignLayer.over(_enemy_view, tip)     # FOE-READ-01
 	_left.add_child(_strip_gap())
 	_enemy_strip = StatsStrip.new()
 	_enemy_strip.use_inlay(true, StatsStrip.ORDER_ENEMY)
@@ -141,6 +146,11 @@ func open(payload: Dictionary) -> void:
 	_colossus_note = _wrapped("", 13, UiTheme.INK, WHY_W)
 	_colossus_note.name = "ColossusWeigh"
 	_colossus_note.visible = false
+	_detail_btn = UiTheme.make_stone_button(UiText.t("sign.more"), _toggle_detail, false, Vector2(84, 32), 15)     # FOE-READ-01：棋盘上有图标的，原来那段字收在这里
+	_detail_btn.name = "FoeDetail"
+	_detail_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_detail_btn.visible = false
+	_left.add_child(_detail_btn)
 	_left.add_child(_colossus_note)
 	_echo_line = EchoLine.new()
 	_echo_line.name = "EchoLine"
@@ -929,7 +939,13 @@ func _refresh() -> void:
 	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
 	if origin != "":
 		_colossus_note.text = origin + ("\n" + _colossus_note.text if _colossus_note.text != "" else "")
-	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
+	var signs := FoeSigns.of(spec, _enemy_view.inventory)
+	_foe_signs.show_signs(signs)
+	if bv is InventoryView:
+		(bv as InventoryView).foe_hits = FoeSigns.hits(spec, flow.run.battle_board(), player_spec)
+		(bv as InventoryView).foe_hit_kind = signs[0]["kind"] if not signs.is_empty() else &""
+	_detail_btn.visible = not signs.is_empty() and _colossus_note.text != ""
+	_colossus_note.visible = _colossus_note.text != "" and (signs.is_empty() or _detail_open)     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	_refresh_rehearsal()
 	if _toss_btn != null:
@@ -958,6 +974,14 @@ func _refresh() -> void:
 		_ambush_btn.disabled = aw != ""
 		_ambush_btn.queue_redraw()
 		_ambush_btn.tooltip_text = amb.describe() if aw == "" else aw
+
+
+## FOE-READ-01：【详细】开合原来那段字
+func _toggle_detail() -> void:
+	_detail_open = not _detail_open
+	_refresh()
+	_duel_min = Vector2.ZERO     # 收起来就缩回原来那么高
+	_fit_duel_panel.call_deferred()
 
 
 ## MAP04-C：巨像这一场的称包敌情；不是巨像返回空。护甲按同一份已称过的编译读，所以和开战时一样
