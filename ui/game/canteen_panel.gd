@@ -73,7 +73,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	drag = p_drag
 	font = p_font
 	name = "CanteenPanel"
-	add_theme_constant_override("separation", 14)
+	UiTheme.spacing(self, 14)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_store_box = _framed(false)

@@ -331,10 +331,8 @@ func _build_story() -> void:
 				ds.append(d)
 	for d in by_status(ds):     # 作者 2026-12-03：能【完成】的排最前，再是接着的，最后没接的
 		grid.add_child(_card(d, STORY_W))
-	var more := HFlowContainer.new()     # 各方开了才有的：猎饵屋、同一条路、旧地图册
+	var more := UiTheme.hflow(CARD_GAP)     # 各方开了才有的：猎饵屋、同一条路、旧地图册
 	more.name = "StoryMore"
-	more.add_theme_constant_override("h_separation", CARD_GAP)
-	more.add_theme_constant_override("v_separation", CARD_GAP)
 	if GuildPerks.has(flow.meta, GuildPerks.HOUSE):
 		more.add_child(_bait_house())
 	if flow.road_open():

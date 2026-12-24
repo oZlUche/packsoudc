@@ -49,7 +49,7 @@ func setup(p_flow: GameFlow, font: Font, drag: DragLayer, sell_one: Callable, sa
 	flow = p_flow
 	_drag = drag
 	name = "WarehouseDeck"
-	add_theme_constant_override("separation", int(GAP))
+	UiTheme.spacing(self, int(GAP))
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	var plan := TechWarehousePages.plan_of(flow.tech_defs)
 	_left_col = UiTheme.vbox(int(ROW_GAP))

@@ -1075,6 +1075,15 @@ static func fixed_color(l: Label, color: Color) -> Label:
 	return l
 
 
+## 标签换一套字体（粗体、账单数字这类）；[param font_size] 给了就用这个定死的字号，0 = 不动
+static func typeface(l: Label, face: Font, font_size: int = 0) -> Label:
+	if face != null:
+		l.add_theme_font_override("font", face)
+	if font_size > 0:
+		l.add_theme_font_size_override("font_size", font_size)
+	return l
+
+
 static func retone_label(l: Label) -> void:
 	if l.has_meta(&"dark_color"):
 		l.add_theme_color_override("font_color", UiPalette.for_tone(l.get_meta(&"dark_color"), tone_at(l)))
@@ -1325,7 +1334,7 @@ static func cross_key(side: float, tip: String, on_press: Callable) -> Button:
 
 
 ## 306：面板换一块现成的底（纸条这类按摆法换图的，九宫格参数由调用方从 json 读好）；null 不动
-static func box_panel(p: PanelContainer, box: StyleBox) -> void:
+static func box_panel(p: Control, box: StyleBox) -> void:
 	if box != null:
 		p.add_theme_stylebox_override("panel", box)
 

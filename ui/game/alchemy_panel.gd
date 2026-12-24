@@ -342,7 +342,7 @@ class PickRow extends HBoxContainer:
 		id = p_id
 		name = "Pick_" + String(id)
 		custom_minimum_size.y = ROW_H
-		add_theme_constant_override("separation", 10)
+		UiTheme.spacing(self, 10)
 		draw.connect(func(): draw_line(Vector2(0, -2), Vector2(size.x, -2), StoneKit.RULE, 1.0))
 		icon = ForgeDrawer.MatIcon.new()
 		icon.custom_minimum_size = Vector2(ICON, ICON)
@@ -367,7 +367,7 @@ class PickRow extends HBoxContainer:
 		icon.def = first.def
 		icon.queue_redraw()
 		title.text = Names.of(first.def)
-		title.add_theme_color_override("font_color", LOSS_RED if risky else StoneKit.TEXT)
+		UiTheme.fixed_color(title, LOSS_RED if risky else StoneKit.TEXT)
 		title.tooltip_text = panel.where_text(items, risky)
 		step.show_count(items.size(), more > 0)
 		sell.text = str(int(panel.flow.alchemy_preview(items.map(func(it: ItemInstance) -> int: return it.uid))["funds"]))

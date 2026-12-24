@@ -43,7 +43,7 @@ var _tools: Control = null
 ## [param make_tile]：道具定义 → 接好悬浮窗和点击的格子
 func setup(p_flow: GameFlow, make_tile: Callable) -> void:
 	flow = p_flow
-	add_theme_constant_override("separation", 12)
+	UiTheme.spacing(self, 12)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_tools()
 	var cols := UiTheme.hbox(14)

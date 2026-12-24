@@ -39,7 +39,7 @@ static func blocks(out: Dictionary) -> Array:
 
 static func run_ballast(t: TestCase) -> void:
 	var p := F.plan_of(F.HEAVY, ["03P4"])
-	t.eq(p["counted"], ["maul", "plate", "tower", "mortar", "hide", "cabbage"], "155 carried: six different items of 4 cells or more")
+	t.eq(p["counted"], ["maul", "plate", "tower", "mortar", "hide", "cabbage"], "156 carried: six different items of 4 cells or more")
 	t.eq(p["p4_block"], 3, "+1 each, 3 at most")
 	t.eq(F.plan_of(F.PAIR, ["03P4"])["p4_block"], 2, "the maul (9) and the tower shield (12) only: +2")
 	t.eq(F.plan_of(F.LIGHT, ["03P4"])["p4_block"], 0, "nothing of 4 cells: +0")
@@ -77,7 +77,7 @@ static func run_edges(t: TestCase) -> void:
 static func run_shield(t: TestCase) -> void:
 	t.eq(F.plan_of(F.PAIR, ["03P1"])["shield"], 24, "108 of 64: 24")
 	t.eq(F.plan_of(F.LIGHT, ["03P1"])["shield"], 0, "24 of 64: 0")
-	t.eq(F.plan_of(F.HEAVY, ["03P1"], {}, 100)["shield"], 24, "155 of the card's 100: still 24 (no tier past 100%)")
+	t.eq(F.plan_of(F.HEAVY, ["03P1"], {}, 100)["shield"], 24, "156 of the card's 100: still 24 (no tier past 100%)")
 	var plain := F.play("a2_shield", {"held": []})
 	var out := F.play("a2_shield")
 	t.eq(F.through(plain) - F.through(out), fx(24.0), "the opening shield takes 24 in all")

@@ -85,8 +85,7 @@ func open(payload: Dictionary) -> void:
 	left.custom_minimum_size.x = COLUMN_WIDTH - INSET
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inset_column(row, left, "margin_left")
-	var shelf := MarginContainer.new()
-	shelf.add_theme_constant_override("margin_top", 8)
+	var shelf := UiTheme.margins(MarginContainer.new(), 0, 8, 0, 0)
 	shelf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	left.add_child(shelf)
 	var pcol := _hbox(16)
@@ -1091,8 +1090,7 @@ func _mark(view: ContainerView) -> Control:
 
 
 func _inset_column(row: HBoxContainer, column: Control, side: String) -> void:
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override(side, INSET)
+	var margin := UiTheme.margins(MarginContainer.new(), INSET if side == "margin_left" else 0, 0, INSET if side == "margin_right" else 0, 0)
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(margin)
 	margin.add_child(column)
@@ -1294,9 +1292,8 @@ class ShopTray extends GroundLayer:
 		size = Vector2(344, 212)
 		title = Label.new()
 		title.position = Vector2(12, 5)
-		title.add_theme_font_override("font", f)
-		title.add_theme_font_size_override("font_size", 20)
-		title.add_theme_color_override("font_color", Color("50371e"))
+		UiTheme.typeface(title, f, 20)
+		UiTheme.fixed_color(title, Color("50371e"))
 		add_child(title)
 		previous = _arrow("<", 262, -1)
 		following = _arrow(">", 301, 1)
