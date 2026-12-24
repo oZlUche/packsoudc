@@ -132,5 +132,6 @@
     "low_find_chance": 0.5
   },
   "spot_share": 0.2,
+  "hands_share": 0.2,
   "step_limit": 34
 }

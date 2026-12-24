@@ -11,6 +11,8 @@ signal changed(balance: int, delta: int, reason: StringName)
 var balance: int = 0
 ## 进账多给百分之几：`func(reason: StringName) -> float`（大地之神【万象】，[LevelModule] 装上时接；不进存档）。无效 = 不加
 var bonus_pct: Callable = Callable()
+## RULE-RUN-01「身上没钱」：进账不进钱包，交给它 `func(amount: int)`（[RuleRunModule] 接；不进存档）。无效 = 照常
+var sink: Callable = Callable()
 
 
 func _init(p_balance: int = 0) -> void:
@@ -30,6 +32,9 @@ func earn(amount: int, reason: StringName = &"") -> int:
 		var pct := float(bonus_pct.call(reason))
 		if pct > 0.0:
 			delta = roundi(delta * (1.0 + pct / 100.0))
+	if sink.is_valid():
+		sink.call(delta)
+		return delta
 	balance += delta
 	changed.emit(balance, delta, reason)
 	return delta

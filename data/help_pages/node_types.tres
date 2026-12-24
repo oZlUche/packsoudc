@@ -30,5 +30,5 @@ Hold down the mouse button on a chest or hold Confirm to unlock it. Better chest
 
 Trade at shops and recover Vitality at rest spots. Events offer choices. Random nodes reveal their type on arrival. Extract at exits or entrust items at free exits."
 }
-related = Array[String](["random_node", "shop", "rest_point", "safe_box", "search_point", "extraction_and_defeat"])
+related = Array[String](["random_node", "shop", "rest_point", "safe_box", "search_point", "extraction_and_defeat", "odd_chests"])
 see_items = Array[StringName]([&"spyglass"])

@@ -221,7 +221,7 @@ static func _start(c: TestSupport.Content, run_seed: int) -> GameFlow:
 
 
 static func run_choice(t: TestCase) -> void:
-	t.begin("RIDGE-BOSS-02 · 正式开局：两名首领大约各半；迹象各说各的；读档不换")
+	t.begin("RIDGE-BOSS-02 · 正式开局：三名首领机会一样（RIDGE-BOSS-03 起）；迹象各说各的；读档不换")
 	var c := Base._content()
 	var seen := {}
 	for s in 40:
@@ -233,16 +233,16 @@ static func run_choice(t: TestCase) -> void:
 		var clue := Signs.message(f.run, _core(f.run), 1)
 		if not seen.has(boss):
 			t.eq(f.run.sign_enemy, String(boss), "迹象记的是这一名")
-			t.check(clue.contains("大羽毛" if boss == BOSS else "焦痕"), "%s：%s" % [boss, clue])
-			t.check(Signs.message(f.run, _core(f.run), 2).contains("雷羽母鹫" if boss == BOSS else "雷殿之主"), "第二条写名字")
+			t.check(clue.contains({BOSS: "大羽毛", &"thunder_sovereign": "焦痕"}.get(boss, "喊" if clue.contains("喊") else "咳了一声")), "%s：%s" % [boss, clue])
+			t.check(Signs.message(f.run, _core(f.run), 2).contains({BOSS: "雷羽母鹫", &"thunder_sovereign": "雷殿之主"}.get(boss, "喊山的人")), "第二条写名字")
 			t.check(f.save() and f.continue_run() and RidgeCore.boss_of(f.run) == boss, "读档不换首领")
 			t.eq(f.run.sign_enemy, String(boss), "读档后迹象还在")
 		seen[boss] = int(seen.get(boss, 0)) + 1
 		f.run.dispose()
 		S.cleanup(Ridge.SLOT)
-	t.eq(seen.size(), 2, "两名都出现 %s" % str(seen))
+	t.eq(seen.size(), 3, "三名都出现 %s" % str(seen))
 	for k in seen:
-		t.check(int(seen[k]) >= 10, "%s：%d / 40" % [k, seen[k]])
+		t.check(int(seen[k]) >= 7, "%s：%d / 40" % [k, seen[k]])
 
 
 static func run_in_run(t: TestCase) -> void:

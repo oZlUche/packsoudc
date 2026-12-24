@@ -23,6 +23,16 @@
   "combat": {
     "rules": [
       {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "apply_status",
+            "buff": "aged_cider_numb"
+          }
+        ]
+      },
+      {
         "trigger": "@on_schedule",
         "cadence": {
           "type": "cooldown",
@@ -38,7 +48,7 @@
           {
             "type": "apply_status",
             "buff": "chill",
-            "stacks": 5
+            "stacks": 4
           }
         ]
       }

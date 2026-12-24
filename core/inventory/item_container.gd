@@ -22,6 +22,8 @@ extends RefCounted
 signal changed
 
 var id: int = 0
+## RULE-RUN-01：放进来是为了当场用掉（铸炉、祭品台、火堆），不算离开身上
+var transit := false
 
 var _batch_depth: int = 0
 var _dirty: bool = false
@@ -40,6 +42,7 @@ func end_batch() -> void:
 		_dirty = false
 		BagTune.sync(self)     # TECH-TUNE-01：衬板跟着摆法走
 		BoardStack.sync(self)     # STACK-01
+		BoardVow.sync(self)     # RULE-RUN-01
 		changed.emit()
 
 
@@ -54,6 +57,7 @@ func _notify_changed() -> void:
 	else:
 		BagTune.sync(self)
 		BoardStack.sync(self)
+		BoardVow.sync(self)
 		changed.emit()
 #endregion
 

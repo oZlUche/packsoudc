@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_cmt0u"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5gbwq"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_n182f"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_vkhb1"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_d3we1"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_ct7h0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_x51bs"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_hkgcy"]
+
+[sub_resource type="Resource" id="Resource_662s0"]
+script = ExtResource("7_x51bs")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("6_ct7h0")
+id = &"relic_clock_2"
+display_name = "旧钟碎块二"
+display_names = {
+"en": "Clock Shard 2"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_662s0")
+weight = 2
+tags = Array[StringName]([&"valuable", &"unique"])
+material = "metal"

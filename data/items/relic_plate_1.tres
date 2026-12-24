@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_5w071"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_gc6oq"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_wcilk"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_japbl"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_a38re"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_cmbua"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_x44ac"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_c2xbc"]
+
+[sub_resource type="Resource" id="Resource_2oak1"]
+script = ExtResource("7_x44ac")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+
+[resource]
+script = ExtResource("6_cmbua")
+id = &"relic_plate_1"
+display_name = "大盘碎块一"
+display_names = {
+"en": "Platter Shard 1"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_2oak1")
+weight = 2
+tags = Array[StringName]([&"valuable", &"unique"])
+material = "clay"

@@ -1,0 +1,22 @@
+{
+  "id": "relic_map_2",
+  "display_name": "地图碎块二",
+  "display_names": {
+    "en": "Map Shard 2"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "10",
+    "10",
+    "11"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "unique"
+  ],
+  "material": "cloth"
+}

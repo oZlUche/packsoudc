@@ -10,6 +10,8 @@ const COST := 100
 const WALL := 12
 const ITEM := "item"
 const ENEMY := "enemy"
+## TROPHY-01：带回来的大件。摆法一样，不占一局一座的份，也不算进收费
+const TROPHY := "trophy"
 const DIRS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 ## 每座：{id, kind, ref: 道具 / 敌人 id, names: {语言: 名字}, cells: [[x, y]…]（没转时占的格）, at: [x, y]（空 = 在柜里）, rot,
@@ -29,7 +31,7 @@ func made(run_id: String) -> bool:
 
 ## 这一座要多少钱：头一座免费
 func cost() -> int:
-	return 0 if statues.is_empty() else COST
+	return 0 if statues.all(func(s: Dictionary) -> bool: return s["kind"] == TROPHY) else COST
 
 
 ## 按 [param made_from]（[code]GalleryLog[/code] 的一个候选）做一座，直接摆上地台（挑能连金线的位置），摆不下进底座柜。一局只做一座，重复的返回空
@@ -229,7 +231,7 @@ static func from_dict(d: Variant, fresh: bool) -> RefCounted:
 
 
 static func _clean(raw: Variant) -> Dictionary:
-	if not raw is Dictionary or not String(raw.get("kind", "")) in [ITEM, ENEMY] or not raw.get("cells") is Array or (raw["cells"] as Array).is_empty():
+	if not raw is Dictionary or not String(raw.get("kind", "")) in [ITEM, ENEMY, TROPHY] or not raw.get("cells") is Array or (raw["cells"] as Array).is_empty():
 		return {}
 	var s := MapGraph.normalize((raw as Dictionary).duplicate(true)) as Dictionary
 	for c in s["cells"]:

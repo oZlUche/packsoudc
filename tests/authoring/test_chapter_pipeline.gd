@@ -174,4 +174,4 @@ static func run_preset_enemies_fit(t: TestCase) -> void:
 			enemies += 1
 			var left := EnemyKit.unplaced_items(content, db)
 			t.check(left.is_empty(), "%s 节点 %s：都摆得下%s" % [f, (n as Dictionary).get("id", "?"), "" if left.is_empty() else "（摆不下：%s）" % ", ".join(left)])
-		t.check(enemies > 0 or f in ["empty_market.json", "moving_day.json"], "%s：查了 %d 个敌人" % [f, enemies])
+		t.check(enemies > 0 or f in ["empty_market.json", "moving_day.json", "old_well.json"], "%s：查了 %d 个敌人" % [f, enemies])

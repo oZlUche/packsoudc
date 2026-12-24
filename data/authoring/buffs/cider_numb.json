@@ -1,0 +1,17 @@
+{
+  "id": "cider_numb",
+  "display_name": "冻手",
+  "display_names": {
+    "en": "Numb Hands"
+  },
+  "is_debuff": true,
+  "stackable": false,
+  "duration_sec": 15.0,
+  "mods": [
+    {
+      "stat": "haste",
+      "mode": "MULT",
+      "amount": -9
+    }
+  ]
+}

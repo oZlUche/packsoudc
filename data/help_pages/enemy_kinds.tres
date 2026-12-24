@@ -23,5 +23,5 @@ texts = {
 
 Clockwork enemies and Beasts use wild item stats without adjacency or faith bonuses. Once you claim their items, your usual bonuses apply."
 }
-related = Array[String](["battle_and_prebattle", "direct_damage_and_block", "elements_and_reactions"])
+related = Array[String](["battle_and_prebattle", "direct_damage_and_block", "elements_and_reactions", "elite_origins"])
 see_items = Array[StringName]([&"brass_gear", &"beast_fang", &"fire_gland"])

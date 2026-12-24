@@ -45,6 +45,7 @@ func open(payload: Dictionary) -> void:
 	row.add_child(left)
 	left.add_child(HeaderTag.new(UiText.t("altar.table")))     # 226 批二：段头签
 	_table = GridInventory.new(Vector2i(4, 4), TABLE_ID, false)
+	_table.transit = true
 	_table_view = InventoryView.make(_table, font)
 	_table_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(_table_view)

@@ -1,0 +1,24 @@
+{
+  "id": "trophy_slab",
+  "display_name": "冻着一个人的冰",
+  "display_names": {
+    "en": "Man in the Ice"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "weight": 22,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "stone"
+}
