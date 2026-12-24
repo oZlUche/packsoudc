@@ -1,0 +1,51 @@
+{
+  "id": "event_letter_gift",
+  "title": "窗口有灯",
+  "titles": {
+    "en": "A Light in the Window"
+  },
+  "text": "你走出去很远，回头看，灯灭了。",
+  "texts": {
+    "en": "You are a long way off when you look back. The light has gone out."
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "key": "letter"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 1,
+          "key": "letter"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 2,
+          "key": "letter"
+        }
+      ]
+    }
+  ]
+}

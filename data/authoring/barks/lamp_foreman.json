@@ -1,0 +1,61 @@
+{
+  "id": "lamp_foreman",
+  "lines": [
+    {
+      "key": "open",
+      "text": "灯照到哪儿，哪儿干活。",
+      "texts": {
+        "en": "Where the light falls, you work."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别晃，影子会乱。",
+      "texts": {
+        "en": "Hold still. You blur the shadows."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "谁准你在井下点火的！",
+      "texts": {
+        "en": "Who let you light a fire down here!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "灯芯拨大点。",
+      "texts": {
+        "en": "Turn up the wick."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "油……还剩多少……",
+      "texts": {
+        "en": "How much oil... is left..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你这一班，到点了。",
+      "texts": {
+        "en": "Your shift is over."
+      }
+    },
+    {
+      "key": "win",
+      "text": "记上，少一个人。",
+      "texts": {
+        "en": "Mark it down. One man short."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "灯……别让它灭……",
+      "texts": {
+        "en": "The lamp... don't let it go out..."
+      }
+    }
+  ]
+}

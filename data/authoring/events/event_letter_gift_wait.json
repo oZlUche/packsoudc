@@ -1,0 +1,51 @@
+{
+  "id": "event_letter_gift_wait",
+  "title": "窗口有灯",
+  "titles": {
+    "en": "A Light in the Window"
+  },
+  "text": "有人敲门，三下。你去开，外面没有人，地上有双湿脚印，朝里。",
+  "texts": {
+    "en": "Someone knocks, three times. You open the door. No one is there. There is one set of wet footprints on the floor, leading in."
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "key": "letter"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 1,
+          "key": "letter"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 2,
+          "key": "letter"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "stout_haze",
+  "display_name": "酒意",
+  "display_names": {
+    "en": "Stout Haze"
+  },
+  "is_debuff": true,
+  "stackable": false,
+  "duration_sec": 5.0,
+  "mods": [
+    {
+      "stat": "haste",
+      "mode": "MULT",
+      "amount": -10
+    }
+  ]
+}
