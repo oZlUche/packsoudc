@@ -23,6 +23,8 @@ const STAMPED := &"p07_theft_stamped"
 const X_OFF := "off"
 const X_NOT_HERE := "not_here"
 const X_STALE := "stale"
+## 写档没成功，已放回原样，可以再按
+const X_SAVE := P07AndreusTen.X_SAVE
 const X_HOLD := P.X_HOLD
 const X_EMPTY := P.X_EMPTY
 const X_NO_HAND := H.X_NO_HAND

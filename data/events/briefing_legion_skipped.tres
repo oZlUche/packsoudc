@@ -27,13 +27,13 @@ text = "「听说你在别处走过几趟。这回可没现成的路给你指。
 
 {c:dim}在地图上按 Esc 暂停，选择{ui:百科}查阅词条。{/c}"
 texts = {
-"en": "“I hear you've made a few trips elsewhere. No route I can give you this time. The ruins change every time you go in.”
+"en": "“I hear you've made trips elsewhere. No set route this time. The ruins keep changing.”
 
-“Watch the sundial. Every step costs time. Halfway through, the free exit nearest your starting point shuts. It's marked on the map. Let time run out and you're stranded.”
+“Watch the sundial. Every step costs time. Halfway, the free extraction point nearest your start shuts. Run out and you're stranded.”
 
-“The deeper you go, the richer the pickings. Deadlier, too. Beat the master of the ruins at the center and you're out with your loot. Otherwise, take an outer exit. Our people wait at the free ones. Anything you entrust to them gets home, even if you don't.”
+“Deeper is richer and deadlier. Beat the master at the center, or take the outer ring. What you entrust at free points gets home without you.”
 
-{c:dim}On the map, press Esc to pause, then open the {ui:百科} to look up unfamiliar terms.{/c}"
+{c:dim}Press Esc on the map to find the {ui:百科}.{/c}"
 }
 image = "res://assets/chest/bg/cursed_depths.png"
 options = Array[ExtResource("1_x8mh6")]([SubResource("Resource_rewgh")])

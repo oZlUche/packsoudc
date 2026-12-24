@@ -483,3 +483,65 @@ static func run_brackets(t: TestCase) -> void:
 		if String((e as EnemyPoolEntry).enemy) == String(content.get("enemy", "")):
 			in_pool = true
 	t.check(in_pool, "现造的敌人是专属池里的（%s）" % content.get("enemy", ""))
+
+
+## 站到玩家的点上、打赢他（玩家的生命加到不会输）
+static func _beat(s: RunState, h: Hunter) -> bool:
+	s.player_baseline = CombatantBaseline.with_hp(90000)
+	h.node_id = s.travel.current_id
+	return s.poke_hunters() and s.events.choose(0) and not h.alive
+
+
+static func run_foe_chest(t: TestCase) -> void:
+	t.begin("HUNTER-BAG-01 · 打赢一档以上的猎手，必得一只比同档精英低一级的箱子；点自己的宝箱、搜过几次、用没用过都不动")
+	var c := _content()
+	for tier in [0, 1]:
+		var defs := _copy_defs(c.hunter_defs)
+		var base := _first_def(c)
+		(defs[base.id] as HunterDef).strength_by_bracket = [tier] as Array[int]
+		var s := _start(c, defs, _difficulty([base.id] as Array[StringName]))
+		_step_once(s)
+		var h: Hunter = s.hunters.alive()[0]
+		var node := s.current_node()
+		var own := {"rarity": 4, "skin": "ruins", "opened": false, "elite": true, "prize": "", "bonus": ""}
+		node.content[ChestPlacer.KEY] = own.duplicate()
+		var want := maxi(0, DropResolver.elite_rarity_of(s.drop_rule, s.events._loot_ctx()) - 1)
+		t.eq(s.hunters.chest_of(h), want if tier > 0 else -1, "%d 档：迎战前看到的" % tier)
+		t.check(_beat(s, h), "打赢了")
+		if tier == 0:
+			t.check(not ChestPlacer.has_foe(node), "0 档没有")
+			s.dispose()
+			continue
+		t.eq(ChestPlacer.rarity_of(node), want, "箱子的档")
+		var prize := StringName(String(ChestPlacer.foe_of(node)["prize"]))
+		var back := RunState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), c.chapter, c.items, c.enemies, c.sets)
+		t.eq([ChestPlacer.has_foe(back.map.get_node(node.id)), ChestPlacer.rarity_of(back.map.get_node(node.id))], [true, want], "读档还在")
+		s.pending_loot = null
+		var visited := node.is_visited()
+		var searched := int(node.content.get("searches_done", 0))
+		t.check(s.events.open_chest(node), "开")
+		var session := s.events.current_search
+		t.eq(session.foe_chest, want, "开的是他那一只")
+		t.check(session.haul().items().any(func(i: ItemInstance) -> bool: return i.def.id == prize), "必出的那一件在里面（%s）" % prize)
+		t.eq(session.haul().item_count() > 1, true, "还有随机的")
+		session.leave()
+		t.eq([ChestPlacer.has_foe(node), node.is_visited(), int(node.content.get("searches_done", 0)), node.content[ChestPlacer.KEY]], [false, visited, searched, own], "点自己的都没动")
+		t.eq([ChestPlacer.waiting(node), ChestPlacer.rarity_of(node)], [true, 4], "接着轮到点自己的那一只")
+		s.dispose()
+
+
+static func run_no_foe_chest(t: TestCase) -> void:
+	t.begin("HUNTER-BAG-01 · 逃掉的没有箱子")
+	var c := _content()
+	var defs := _copy_defs(c.hunter_defs)
+	var base := _first_def(c)
+	var def: HunterDef = defs[base.id]
+	def.strength_by_bracket = [1] as Array[int]
+	def.flee_chance = 1.0
+	var s := _start(c, defs, _difficulty([base.id] as Array[StringName]))
+	_step_once(s)
+	var h: Hunter = s.hunters.alive()[0]
+	h.node_id = s.travel.current_id
+	t.check(s.poke_hunters() and s.events.choose(1), "逃")
+	t.eq([h.alive, ChestPlacer.has_foe(s.current_node())], [true, false], "它还在，没有箱子")
+	s.dispose()

@@ -21,7 +21,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "block": 9
+      "block": 10
     }
   },
   "adjacency": {
@@ -35,7 +35,7 @@
       {
         "stat": "haste",
         "mode": "MULT",
-        "amount": 30
+        "amount": 60
       }
     ]
   }

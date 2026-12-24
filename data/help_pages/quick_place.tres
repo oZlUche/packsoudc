@@ -25,6 +25,6 @@ Wait for loot to light up, then double-click to take it. If it won't fit, it goe
 
 In a shop, double-click to put goods on the scales or take them back. Select Deal to complete the trade.
 
-At base, double-click an item you brought home to store it in the Warehouse. While the returning Board is still there, double-click a stored item to move it back."
+At camp, double-click an item you brought home to store it in the Warehouse. While the returning Board is still there, double-click a stored item to move it back."
 }
 related = Array[String](["drag_and_rotate", "shop", "safe_box", "tidy"])

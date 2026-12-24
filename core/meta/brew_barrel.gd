@@ -282,7 +282,7 @@ func lay_out(meta: MetaState, cells: Array) -> String:
 	for it: ItemInstance in grid.items():
 		grid.remove(it.uid)
 		if not got["items"].has(it):
-			_home(meta, it)
+			send_home(meta, it)
 	for i in cells.size():
 		var it: ItemInstance = got["items"][i]
 		if it == null:
@@ -292,7 +292,7 @@ func lay_out(meta: MetaState, cells: Array) -> String:
 		elif meta.warehouse.has_item(it.uid):
 			meta.warehouse.remove(it.uid)
 		if not grid.place(it, Vector2i(int(cells[i]["x"]), int(cells[i]["y"])), int(cells[i]["rot"])):
-			_home(meta, it)
+			send_home(meta, it)
 	return ""
 
 
@@ -320,11 +320,11 @@ func take(meta: MetaState, uid: int) -> String:
 	var it := grid.remove(uid)
 	if it == null:
 		return WHY_EMPTY
-	_home(meta, it)
+	send_home(meta, it)
 	return ""
 
 
-static func _home(meta: MetaState, it: ItemInstance) -> void:
+static func send_home(meta: MetaState, it: ItemInstance) -> void:
 	if not meta.canteen.stash(it) and not meta.warehouse.try_add(it, true):
 		meta.reward_pending.append(it)     # 不丢：进待入库
 
@@ -342,32 +342,12 @@ static func shelf(meta: MetaState) -> Array[ItemInstance]:
 #region 存档
 ## 存不上时照它退回去：三处的东西各在哪、桶封没封、待入库、图鉴
 func snapshot(meta: MetaState) -> Dictionary:
-	var spots: Array[Dictionary] = []
-	for box: ItemContainer in _boxes(meta):
-		var at := {}
-		for it: ItemInstance in box.items():
-			at[it.uid] = [it, it.origin, it.rotation, meta.warehouse.page_of(it.uid), it.placed_seq]
-		spots.append(at)
-	return {"spots": spots, "sealed": sealed.duplicate(), "recipes": recipes.duplicate(true), "pending": meta.reward_pending.duplicate(),
+	return {"spots": spots_of(meta, grid), "sealed": sealed.duplicate(), "recipes": recipes.duplicate(true), "pending": meta.reward_pending.duplicate(),
 		"codex": meta.codex.duplicate(true), "lore": meta.lore.items.duplicate()}
 
 
 func restore(meta: MetaState, snap: Dictionary) -> void:
-	var boxes := _boxes(meta)
-	for i in boxes.size():
-		for it: ItemInstance in boxes[i].items():
-			if boxes[i] == grid or not snap["spots"][i].has(it.uid):
-				boxes[i].remove(it.uid)
-	for i in boxes.size():
-		for uid: int in snap["spots"][i]:
-			var was: Array = snap["spots"][i][uid]
-			if boxes[i].has_item(uid):
-				continue
-			if boxes[i] == meta.warehouse:
-				meta.warehouse.place(was[0], was[1], was[2], was[3])
-			else:
-				(boxes[i] as GridInventory).place(was[0], was[1], was[2])
-			(was[0] as ItemInstance).placed_seq = was[4]
+	spots_back(meta, grid, snap["spots"])
 	sealed = snap["sealed"]
 	recipes = snap["recipes"]
 	meta.reward_pending.assign(snap["pending"])
@@ -375,8 +355,37 @@ func restore(meta: MetaState, snap: Dictionary) -> void:
 	meta.lore.items = snap["lore"]
 
 
-func _boxes(meta: MetaState) -> Array[ItemContainer]:
-	return [meta.warehouse, meta.canteen.store, grid]
+static func _boxes(meta: MetaState, p_grid: GridInventory) -> Array[ItemContainer]:
+	return [meta.warehouse, meta.canteen.store, p_grid]
+
+
+## 仓库、食材仓库、[param p_grid] 里每件现在在哪；[method spots_back] 原样放回去（小摊的【照上回】也用）
+static func spots_of(meta: MetaState, p_grid: GridInventory) -> Array[Dictionary]:
+	var spots: Array[Dictionary] = []
+	for box: ItemContainer in _boxes(meta, p_grid):
+		var at := {}
+		for it: ItemInstance in box.items():
+			at[it.uid] = [it, it.origin, it.rotation, meta.warehouse.page_of(it.uid), it.placed_seq]
+		spots.append(at)
+	return spots
+
+
+static func spots_back(meta: MetaState, p_grid: GridInventory, spots: Array[Dictionary]) -> void:
+	var boxes := _boxes(meta, p_grid)
+	for i in boxes.size():
+		for it: ItemInstance in boxes[i].items():
+			if boxes[i] == p_grid or not spots[i].has(it.uid):
+				boxes[i].remove(it.uid)
+	for i in boxes.size():
+		for uid: int in spots[i]:
+			var was: Array = spots[i][uid]
+			if boxes[i].has_item(uid):
+				continue
+			if boxes[i] == meta.warehouse:
+				meta.warehouse.place(was[0], was[1], was[2], was[3])
+			else:
+				(boxes[i] as GridInventory).place(was[0], was[1], was[2])
+			(was[0] as ItemInstance).placed_seq = was[4]
 
 
 func is_blank() -> bool:

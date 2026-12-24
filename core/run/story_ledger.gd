@@ -1,10 +1,29 @@
 ## ITEM-STORY-01：一局里替每件装备记账，结算时才写到东西身上（[ItemStory]）。
-## 账在 [member RunState.item_story]：uid → {"best": [哪种数, 多少, 对手 id], "sold": true}。局内不动物品状态。
+## 账在 [member RunState.item_story]：uid → {"from": 宝箱 / 发掘 / 事件, "best": [哪种数, 多少, 对手 id], "sold": true}。局内不动物品状态。
 class_name StoryLedger
 extends RefCounted
 
+const FROM := "from"
 const BEST := "best"
 const SOLD := "sold"
+
+
+## 宝箱、发掘、事件给的一件：来历记在这里。[member RunState.item_sources] 里它们照旧没有名目（别的规则按那本账认东西）
+static func note_from(run: RunState, inst: ItemInstance, from: String) -> void:
+	if inst == null or not ItemStory.tracks(inst.def):
+		return
+	var row: Dictionary = run.item_story.get(str(inst.uid), {})
+	row[FROM] = from
+	run.item_story[str(inst.uid)] = row
+
+
+## 一次翻找：宝箱和发掘的新东西各记来历，普通搜索另有账
+static func note_haul(run: RunState, session: SearchSession) -> void:
+	var from: String = {SearchSession.KIND_CHEST: ItemStory.CHEST, SearchSession.KIND_DIG: ItemStory.DIG}.get(session.kind, "")
+	if from == "":
+		return
+	for inst in session.last_new:
+		note_from(run, inst, from)
 
 
 ## 一场打完：每件拿自己这一场的数和本局最高的比。没有对手 id 的不记（写不出对手）
@@ -114,6 +133,8 @@ static func _write(run: RunState, inst: ItemInstance, map: String, back: String)
 	var source := String((run.item_sources.get(str(inst.uid), {}) as Dictionary).get("source", ""))
 	if bool(row.get(SOLD, false)):
 		source = ItemStory.SHOP
+	elif not ItemStory.FROM_RUN.has(source):
+		source = String(row.get(FROM, source))
 	if ItemStory.FROM_RUN.has(source) and map != "":
 		ItemStory.begin(inst, source, map)
 	ItemStory.offer_best(inst, row.get(BEST, []))
@@ -129,6 +150,8 @@ static func read(raw: Variant) -> Dictionary:
 		if not (raw[key] is Dictionary):
 			continue
 		var row := {}
+		if raw[key].get(FROM) is String and ItemStory.LEDGER.has(raw[key][FROM]):
+			row[FROM] = raw[key][FROM]
 		if (raw[key] as Dictionary).get(SOLD, null) is bool and raw[key][SOLD]:
 			row[SOLD] = true
 		var best := ItemStory.clean_best((raw[key] as Dictionary).get(BEST, null))

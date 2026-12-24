@@ -297,18 +297,25 @@ var content_inset: Rect2 = Rect2():
 		content_inset = v
 		if _open_pending:
 			return
-		if was_fit:
+		if _open_held():
+			_apply_open()
+		elif was_fit:
 			center()
 		queue_redraw()
 ## [method open_at] 时视图还没尺寸：等第一次 resized 再定缩放
 var _open_pending := false
 var _open_zoom := 0.0
 var _open_spawns: Array = []
+## MOD-569：进图时对准的是哪个点，此后没人动过镜头（NOBODY = 动过了）。读数层这时可能还没排好，排好后照这个再对一次
+const NOBODY := -2
+var _open_on := NOBODY
 var _last_size := Vector2.ZERO
 
 var _layout: MapLayout = null
 var _font: Font
 var _hover_id: int = -1
+## MOD-654：鼠标最后停在视图里哪里；不在图上、或改用手柄点 = INF
+var _mouse_at := Vector2.INF
 var _dragging := false
 ## 作者 11-27：左键也能拖地图。左键按下先记下来，挪过这么多像素才算拖（不再算点）；没挪够就松开 = 点了按下那一点
 const DRAG_SLOP := 6.0
@@ -336,7 +343,7 @@ func _ready() -> void:
 
 
 func _on_resized() -> void:
-	if _open_pending:
+	if _open_pending or _open_held():
 		_apply_open()
 	elif _last_size == Vector2.ZERO or _fits():
 		center()
@@ -409,6 +416,7 @@ func center() -> void:
 	stop_follow()
 	var safe := safe_rect()
 	pan = safe.position + (safe.size - canvas_rect().size * zoom) / 2.0
+	_rehover()
 	queue_redraw()
 
 
@@ -438,8 +446,14 @@ func _apply_open() -> void:
 	zoom = clampf(_open_zoom if _open_zoom > 0.0 else start_zoom(), zoom_min(), ZOOM_MAX)
 	if not _open_spawns.is_empty():
 		frame_spawns(_open_spawns)
-		return
-	focus(current_id)
+	else:
+		focus(current_id)
+	_open_on = current_id     # 放在最后：上面两种摆法都会经过 [method stop_follow]
+
+
+## 进图时摆的镜头还原样留着：人没换点，也没拖、没缩放、没回正过
+func _open_held() -> bool:
+	return _open_on != NOBODY and _open_on == current_id and node_front == INF
 
 
 ## 作者 2026-10-16：开局视角 —— 缩放不超过现在的，且所有出生点（外加一圈边）都装得下；
@@ -545,6 +559,7 @@ func focus(id: int) -> void:
 		center()
 		return
 	pan = focus_pan(id)
+	_rehover()
 	queue_redraw()
 
 
@@ -677,8 +692,21 @@ func clear_hover() -> void:
 	queue_redraw()
 
 
+## MOD-654：镜头自己动完，鼠标没动，底下却换了点 —— 按鼠标停着的地方重看一次。本来就没停在点上时不看，免得走完一步冒出浮窗
+func _rehover() -> void:
+	if _hover_id < 0 or _mouse_at == Vector2.INF or node_front != INF:
+		return
+	var h := node_at(to_canvas(_mouse_at))
+	if h == _hover_id:
+		return
+	_hover_id = h
+	node_hovered.emit(h)
+	queue_redraw()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
+		_mouse_at = Vector2.INF
 		clear_hover()
 
 
@@ -690,6 +718,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
+		_mouse_at = mm.position
 		if _left_down and not _dragging and drag_nodes and _drag_node < 0 and mm.position.distance_to(_left_from) > DRAG_SLOP:
 			_drag_node = node_at(to_canvas(_left_from))
 		if _drag_node >= 0:
@@ -800,6 +829,7 @@ func point_at(id: int) -> void:
 	if id < 0 or id == _hover_id:
 		return
 	_hover_id = id
+	_mouse_at = Vector2.INF
 	if not visible_rect().has_point(to_screen(positions()[id])):
 		focus(id)
 	node_hovered.emit(id)
@@ -832,6 +862,7 @@ func zoom_at(screen: Vector2, factor: float) -> void:
 	zoom = clampf(zoom * factor, zoom_min(), ZOOM_MAX)
 	pan = screen - anchor * zoom
 	_clamp_pan()
+	_rehover()
 	queue_redraw()
 	zoom_changed.emit(zoom)
 
@@ -1612,11 +1643,14 @@ func _pan_to(target: Vector2, animate: bool, seconds: float = FOLLOW_SEC) -> voi
 	if not animate or not animate_moves or not is_inside_tree():
 		pan = target
 		_clamp_pan()
+		_rehover()
 		queue_redraw()
 		return
 	_follow_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	_follow_tween.tween_property(self, ^"pan", target, seconds)
-	_follow_tween.finished.connect(_clamp_pan)
+	_follow_tween.finished.connect(func():
+		_clamp_pan()
+		_rehover())
 
 
 ## 镜头正在跟人
@@ -1626,6 +1660,7 @@ func following() -> bool:
 
 ## 玩家自己动了镜头（拖、滚轮、看全图……）：正在跟的那一下作罢
 func stop_follow() -> void:
+	_open_on = NOBODY
 	if _follow_tween != null:
 		_follow_tween.kill()
 		_follow_tween = null

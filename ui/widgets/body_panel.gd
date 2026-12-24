@@ -22,6 +22,9 @@ const ZONES := {
 ## 部位分界线
 const ZONE_LINE := Color("c9b48a")
 const ZONE_LINE_W := 3.0
+## SMALL-READ-01：衬在格子底下的人形轮廓，很淡（不写名字，看形状就知道这是身体）
+const FIGURE := Color("c9b48a", 0.3)
+const FIGURE_W := 2.5
 ## 框外留白（框的切图边距由 [BoardFrame] 自己算）
 const GAP := 20.0
 
@@ -96,8 +99,24 @@ static func zone_name(id: StringName) -> String:
 	return UiText.t("body.%s" % id)
 
 
+## 人形轮廓：头一个圆，身子、两臂、两腿各一条圆角框，各在自己那几格里
+func _draw_figure() -> void:
+	_lines.draw_arc(Vector2(3.0, 1.0) * CELL, CELL * 0.68, 0.0, TAU, 40, FIGURE, FIGURE_W, true)
+	for part: Rect2 in [Rect2(1.4, 2.3, 3.2, 3.5), Rect2(0.24, 2.3, 0.52, 3.4), Rect2(5.24, 2.3, 0.52, 3.4), Rect2(1.5, 6.2, 1.1, 2.6), Rect2(3.4, 6.2, 1.1, 2.6)]:
+		var pts := PackedVector2Array()
+		var r := minf(minf(part.size.x, part.size.y) * 0.5, 0.5)
+		for k in 4:
+			var out := Vector2(1, 1).rotated(k * PI * 0.5).snapped(Vector2.ONE)
+			var c := part.get_center() + out * (part.size * 0.5 - Vector2(r, r))
+			for i in 7:
+				pts.append((c + Vector2.from_angle(k * PI * 0.5 + i * PI / 12.0) * r) * CELL)
+		pts.append(pts[0])
+		_lines.draw_polyline(pts, FIGURE, FIGURE_W, true)
+
+
 ## 两格属于不同部位的那条缝画粗线（缺格那边是框，不画）
 func _draw_zone_lines() -> void:
+	_draw_figure()
 	for y in ROWS:
 		for x in COLS:
 			var c := Vector2i(x, y)

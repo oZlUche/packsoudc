@@ -72,7 +72,7 @@ script = ExtResource("1_yomq8")
 key = &"win"
 text = "嗒。摆锤归中。"
 texts = {
-"en": "Tock. Pendulum centred."
+"en": "Tock. Pendulum centered."
 }
 
 [sub_resource type="Resource" id="Resource_gxal2"]

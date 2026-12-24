@@ -40,7 +40,7 @@ text = "到撤离点了。撤离后，包里的道具可以存入{zone:仓库}�
 
 序章到这里就走完了。"
 texts = {
-"en": "You've reached the exit. Extract to bring your gear back to the {zone:仓库}.
+"en": "You've reached the extraction point. Extract to bring your gear back to the {zone:仓库}.
 
 That's the end of the prologue."
 }
