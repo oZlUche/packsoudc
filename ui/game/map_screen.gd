@@ -617,6 +617,7 @@ func _sync_station() -> void:
 			tags[id] = wants[id] if not tags.has(id) else "%s · %s" % [tags[id], wants[id]]
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		tags.merge(RescueParcel.labels(_run))     # SCENE-01
+		tags.merge(GateCallers.labels(_run))     # GATE-01
 		tags.merge(ShrineFire.labels(_run))
 		if not _run.loft.is_empty():     # HIDDEN-02
 			var loft_tag := StillLoftBox.label(_run, int(_run.loft.node))

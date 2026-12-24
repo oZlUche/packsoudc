@@ -1127,6 +1127,7 @@ func buff_context() -> RunContext:
 	RoleRun.of(self).modify(self, ctx)     # 478
 	Weather.modify(self, ctx)     # WEATHER-01
 	Sides.modify(self, ctx)     # DISPUTE-01
+	GateCallers.modify(self, ctx)     # GATE-01
 	return ctx
 
 
@@ -1479,6 +1480,9 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
 	if boot_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
+	var warmth := GateCallers.warmth(self)     # GATE-01：唱曲的住了一晚
+	if warmth > 0:
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(warmth)))
 	var altar := AltarModule.of(self)     # 093：信仰级效果往编译器的入参里放东西（顺序 = 文件里的顺序）
 	if altar != null:
 		var bonus := altar.axes()     # 祈祷攒的轴层数（105）

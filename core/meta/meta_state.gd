@@ -104,6 +104,8 @@ var letters: Dictionary = {}
 var cargo: Dictionary = {}
 ## RELIC-01：旧物的碎块、桌上拼到哪、拼好了哪几件（[Relics]）；空 = 不写存档
 var relics: Dictionary = {}
+## GATE-01：营地门口的来客（[GateCallers]）；还没正式出征过 = 空、不写存档
+var callers: Dictionary = {}
 ## TRACE-01：六张主图各修了多少（[MendedPlaces]）
 var mended: Dictionary = {}
 ## 110：局外科技等级 —— 科技 id（字符串）→ 已到第几级（没有 = 0）。怎么升见 [TechService]
@@ -1317,6 +1319,8 @@ func to_dict() -> Dictionary:
 		out["cargo"] = cargo.duplicate()     # CARGO-01
 	if not relics.is_empty():
 		out["relics"] = relics.duplicate(true)     # RELIC-01
+	if not callers.is_empty():
+		out["callers"] = callers.duplicate(true)     # GATE-01
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
 	if library_learned:
@@ -1610,6 +1614,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
 	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
+	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘

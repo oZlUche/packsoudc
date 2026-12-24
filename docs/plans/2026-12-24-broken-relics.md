@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [RELIC-01](../collaboration/推进/发布/2026-12-24-内容第二十七批.md#relic-01) | 四件拼起来的旧物 | claude-1 | `claude/project-thread-jxumuu` | 已写完，等 #3264 进 main 后开 PR |
+> | [RELIC-01](../collaboration/推进/发布/2026-12-24-内容第二十七批.md#relic-01) | 四件拼起来的旧物 | claude-1 | `claude/project-thread-jxumuu` | 已交 #3293 |
 >
 > 全稿都已接手。
 

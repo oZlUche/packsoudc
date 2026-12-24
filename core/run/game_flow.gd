@@ -2091,6 +2091,40 @@ func choose_extra_kind(kind: StringName) -> bool:
 #endregion
 
 
+#region GATE-01 营地门口的来客（[GateCallers]）
+## 猫放下的那件，回营地弹一次「获得」（[MetaScreen] 弹完清掉）
+var cat_left: ItemDef = null
+
+
+## 去得了的主图
+func caller_maps() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for c in chapters:
+		if c.main_role != &"" and not SideAreas.is_side(c) and not tutorial_chapters().has(c) and main_map_open(c):
+			out.append(c.id)
+	return out
+
+
+func caller() -> StringName:
+	return GateCallers.who(meta) if commissions_visible() and (run == null or run.is_over()) else &""
+
+
+## 选一项，当场结清、存盘（返回见 [method GateCallers.answer]）
+func answer_caller(key: String, uid: int = ItemInstance.NONE) -> Dictionary:
+	var out := GateCallers.answer(meta, items, key, uid) if caller() != &"" else {"ok": false}
+	if out["ok"]:
+		save_meta()
+	return out
+
+
+func guess_twin(side: int) -> Dictionary:
+	var out := GateCallers.guess(meta, side) if caller() == GateCallers.TWINS else {}
+	if not out.is_empty():
+		save_meta()
+	return out
+#endregion
+
+
 #region 336：委托（阵营与委托，报告 335 / 336）
 ## 委托簿露不露：统一教程走完了、不是试玩切片
 func commissions_visible() -> bool:
@@ -3587,6 +3621,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if not tutorial_chapters().has(chapter):
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
 		Relics.place(state, meta)     # RELIC-01：这张图的一块碎块
+		if SideAreas.advances(chapter):
+			GateCallers.depart(state, meta)     # GATE-01：上一位来客写给这一趟的
 		EventChain.place(state)     # CHAIN-01
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 	_adopt(state)
@@ -5005,6 +5041,8 @@ func _settle_run() -> void:
 				last_visited = Pantheon.finish_visit(meta)     # P07-L1-06：狩猎拜访只由奉狩猎出发的那一局结清     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
 			last_arrived = Commissions.arrive(meta.commissions, meta.runs, meta.core_clears)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
 			LogisticsDeals.on_return(meta, result.run_id)     # FACTION-03：又有一次拼单
+			if SideAreas.advances(run.chapter):
+				cat_left = GateCallers.after_run(meta, result.run_id, caller_maps(), items)     # GATE-01
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
 		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):

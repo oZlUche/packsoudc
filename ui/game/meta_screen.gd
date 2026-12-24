@@ -310,6 +310,15 @@ func open(payload: Dictionary) -> void:
 	link_row.add_child(_letter_key)
 	_flower = preload("res://ui/widgets/window_flower.gd").new()     # LETTER-01：六封都回完，信的位置换成这盆花
 	link_row.add_child(_flower)
+	_caller_key = preload("res://ui/widgets/caller_figure.gd").new()     # GATE-01：门口站着的那位，点了才说话
+	_caller_key.pressed.connect(show_caller)
+	var gate := MarginContainer.new()     # 站在大门外的路中间（背景图画着的那道门）
+	gate.add_theme_constant_override("margin_left", GATE_AT.x)
+	gate.add_theme_constant_override("margin_top", GATE_AT.y)
+	gate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_col.add_child(gate)
+	_caller_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	gate.add_child(_caller_key)
 	# 178：「仓库」页 —— 带回来的背包（一键置入 / 整理 / 提示行）；没有带回来的就一行字（整理照旧管右边当前页）
 	var wh_page := _cloth()
 	_pages["warehouse"] = wh_page
@@ -660,6 +669,7 @@ var _old_pack_page: Control = null
 ## PAGES-01：图鉴里的日志页、重做挎包的键、营地送东西的「获得」弹窗
 var _log_page: Control = null
 var _relics_page: Control = null     # RELIC-01
+var _songs_page: VBoxContainer = null     # GATE-01
 var _satchel_key: Button = null
 var _camp_gift_popup: Control = null
 var _letters_page: Control = null
@@ -2267,6 +2277,12 @@ func _build_codex(root: Control) -> Control:
 	letters_btn.toggle_mode = true
 	head.add_child(letters_btn)
 	_codex_filter_btns["letters"] = letters_btn
+	_songs_page = UiTheme.vbox(18)     # GATE-01：唱曲的唱过的几段
+	page_.add_child(_songs_page)
+	var songs_btn := UiTheme.make_stone_button(UiText.t("gate.songs"), show_codex_filter.bind("songs"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	songs_btn.toggle_mode = true
+	head.add_child(songs_btn)
+	_codex_filter_btns["songs"] = songs_btn
 	var scroll := UiTheme.vscroll()
 	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
@@ -2305,7 +2321,13 @@ func show_codex_filter(key: String) -> void:
 	if key == "letters":
 		_letters_page.call("refresh")
 	(_codex_filter_btns["letters"] as Button).visible = WatchLetters.came(flow.meta) > 0     # 一封没来过就不列
-	_item_page.visible = not key in ["cores", "pages", "letters", "relics"]
+	_item_page.visible = not key in ["cores", "pages", "letters", "relics", "songs"]
+	_songs_page.visible = key == "songs"
+	(_codex_filter_btns["songs"] as Button).visible = GateCallers.songs(flow.meta) > 0
+	if key == "songs":
+		UiTheme.clear_children(_songs_page)
+		for i in GateCallers.songs(flow.meta):
+			_songs_page.add_child(UiTheme.make_wrapped(UiText.pick(GateCallers.SONGS[i]), 20, UiPalette.FG, 700.0))
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
@@ -2821,6 +2843,9 @@ func escape() -> bool:
 	if _sys_menu != null:
 		toggle_system_menu()
 		return true
+	if caller_sheet() != null:     # GATE-01：合上，人还在
+		close_caller()
+		return true
 	if _letter_sheet != null:     # LETTER-01：合上，信留着
 		close_letter()
 		return true
@@ -3000,6 +3025,10 @@ func _refresh_satchel_key() -> void:
 func _show_camp_gift() -> void:
 	var inst := flow.camp_gift
 	flow.camp_gift = null
+	if inst == null and flow.cat_left != null:     # GATE-01
+		_gifts_page([flow.cat_left] as Array[ItemDef], UiText.t("gate.cat"))
+		flow.cat_left = null
+		return
 	if inst == null or inst.def == null:
 		return
 	var icon := _gift_icon(inst.def, ItemPainter.variant_of(inst))
@@ -3041,6 +3070,69 @@ func _camp_gift_page(icon: Control, title: Control, note_text: String) -> void:
 	var ok := _button(UiText.t("arrive.ok"), close_camp_gift, 14)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(ok)
+
+
+#region GATE-01 营地门口有人（[GateCallers]）
+const GATE_AT := Vector2i(252, 66)
+var _caller_key: Button = null
+var _caller_sheet = null
+
+
+func _sync_caller() -> void:
+	if _caller_key != null:
+		_caller_key.call("show_who", flow.caller())
+
+
+## 他说什么、能怎么答（ui/game/caller_sheet.gd）；合上不答也行，再出征他就走了
+func show_caller() -> Control:
+	if caller_sheet() == null and flow.caller() != &"":
+		_caller_sheet = _shade(0.72, true)
+		_caller_sheet.name = "CallerSheet"
+		_caller_sheet.z_index = 10
+		var body = preload("res://ui/game/caller_sheet.gd").new()
+		body.setup(flow)
+		var panel := _modal_panel(GateCallers.name_of(flow.caller()), 24)
+		panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_caller))
+		_caller_sheet.get_child(0).add_child(panel)
+		panel.content.add_child(body)
+		body.done.connect(_caller_done)
+		ModalFocus.open(_caller_sheet)
+	return caller_sheet()
+
+
+func caller_sheet() -> Control:
+	return _caller_sheet if _caller_sheet != null and is_instance_valid(_caller_sheet) and not _caller_sheet.is_queued_for_deletion() else null
+
+
+func close_caller() -> void:
+	if caller_sheet() != null:
+		ModalFocus.close(_caller_sheet)
+		_caller_sheet.queue_free()
+	_caller_sheet = null
+
+
+## 结清了：合上；给了东西就弹「获得」
+func _caller_done(got: Array[ItemDef], funds: int) -> void:
+	close_caller()
+	if funds > 0:
+		_camp_gift_page(null, CoinLabel.make(funds, 26), "")
+	elif not got.is_empty():
+		_gifts_page(got, UiText.t("letters.stored"))
+	_refresh()
+
+
+func _gifts_page(got: Array[ItemDef], note: String) -> void:
+	var row := _hbox(14)
+	for def in got:
+		var one := _vbox(4)
+		one.alignment = BoxContainer.ALIGNMENT_END     # 没有图的，名字跟别的对齐
+		var icon := _gift_icon(def)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		one.add_child(icon)
+		one.add_child(_label(Names.of(def), 17, UiPalette.rarity_color(def.rarity)))
+		row.add_child(one)
+	_camp_gift_page(null, row, note)
+#endregion
 
 
 #region LETTER-01 守夜人的信（[WatchLetters]）
@@ -3118,6 +3210,8 @@ func close_camp_gift() -> void:
 	if _camp_gift_popup != null:
 		_camp_gift_popup.queue_free()
 		_camp_gift_popup = null
+		if flow.cat_left != null:     # GATE-01：上一件看完了，接着是猫的
+			_show_camp_gift()
 
 
 func _refresh() -> void:
@@ -3136,6 +3230,7 @@ func _refresh() -> void:
 	_sync_gift_dot()     # 389 第七节
 	_sync_temple_dot()     # 396
 	_sync_letter()     # LETTER-01
+	_sync_caller()     # GATE-01
 	if _alchemy != null:
 		_alchemy.refresh()     # 354
 	if _canteen != null:
