@@ -106,6 +106,7 @@ func open(payload: Dictionary) -> void:
 	_adopt()
 	_init_caravan()
 	_init_station()
+	_say_street()
 	var failed: Dictionary = payload.get("probe_failed", {})
 	if not failed.is_empty() and probe_box() != null:
 		probe_box().failed(int(failed["target"]), int(failed["n"]))     # QA-Action-Ledger ten-write：探头没写成档、整局已退回
@@ -1727,6 +1728,15 @@ func refresh() -> void:
 		_view.caravan_clock = _run.travel.clock
 		_sync_station()
 	_after_move()
+	_say_street()
+
+
+## AREA-01：集市里等着说的那一句
+func _say_street() -> void:
+	var street := LanternModule.of(_run)
+	var heard := street.take_line() if street != null else ""
+	if heard != "":
+		_hud_host.notice(heard, false)
 
 
 ## 236 第三项：透出地图的叠层压在上面时地图隔帧重绘（呼吸、虚线 60 → 30 Hz，压暗了看不出）
@@ -3262,6 +3272,7 @@ func _refresh_kit_marks() -> void:
 	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
 		SpecialtyRoute.marks(SpecialtyModule.of(_run)),     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+		LanternModule.of(_run).marks() if LanternModule.of(_run) != null else {},     # AREA-01：每一摊卖哪一类
 		WaymarkModule.of(_run).tags() if WaymarkModule.of(_run) != null else {},     # TECH-LAB-01
 		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {},     # ENVOY-01：问到的那家店卖哪一类
 		EventChain.marks(_run)]     # CHAIN-01：连环事件的后一段
@@ -4183,8 +4194,14 @@ func coach() -> CoachOverlay:
 
 
 ## 反馈：进图用玩家上次的缩放（没有就按点距自动），人在正中；作者 2026-10-16：挑出生点时先装下所有出生点、按相对位置偏移视角
+const SIDE_AREA_ZOOM := 0.8
+
+
 func _open_view() -> void:
 	var spawns: Array = _run.map.entry_ids.duplicate() if _run.phase == RunState.Phase.PICK_SPAWN else []
+	if _run.chapter != null and _run.chapter.side_area != null:
+		_view.open_at(SIDE_AREA_ZOOM, _run.map.node_ids())     # AREA-01：小图一眼看全，最上一排让开日晷
+		return
 	_view.open_at(flow.settings.map_zoom if flow.settings != null else 0.0, spawns)
 
 

@@ -70,6 +70,8 @@ var active: bool = true
 var returning := false
 ## 商人的棋盘
 var board: GridInventory = GridInventory.new(BOARD_SIZE, 0, false)
+## 台面几列几行（[LanternStall] 的小一些）
+var board_size := BOARD_SIZE
 ## 07M06：是否开破烂摊（仅学牌时主程序传 true）
 var stall_active: bool = false
 ## 07M06：独立货摊库存。key: StringName id -> {"def": ItemDef, "count": int, "price": int}；count 0 表示售罄条目仍保留给 UI
@@ -144,7 +146,7 @@ func _init(
 	stall_active = p_stall
 	var saved: Dictionary = node.content.get("shop", {}) if node != null else {}
 	if int(saved.get("v", 0)) >= SAVE_VERSION and saved.get("board", null) is Dictionary and items != null:
-		board = GridInventory.from_dict(saved["board"], items, BOARD_SIZE)
+		board = GridInventory.from_dict(saved["board"], items, board_size)
 		purse = int(saved.get("purse", 0))
 		refreshed = int(saved.get("refreshed", 0))
 		first_used = bool(saved.get("first_used", false))
@@ -801,7 +803,7 @@ func add_goods(n: int, min_rarity: int, seed_key: String) -> int:
 #region 开张
 ## 一次摆满：候选按稀有度 × 深度权重不重复抽 [member EconomyRules.shop_stock] 件，再按概率加一个包、一件金银；大件先放，放不下的丢
 func _stock() -> void:
-	board = GridInventory.new(BOARD_SIZE, 0, false)
+	board = GridInventory.new(board_size, 0, false)
 	if rules == null or items == null:
 		return
 	_fill(board, "%d:shop" % (node.content_seed if node != null else 0), true)

@@ -31,6 +31,7 @@ const NAMES := {
 	&"safe_open": "SafeModule：保险箱还能开吗",
 	&"entrust_open": "SafeModule：站在这个撤离点上能不能托付（287：免费、出口没关、托付没关）",
 	&"extract_out_of_reach": "HullModule：船歪着，这处绳梯现在够不着（MAP07-A）",
+	&"lantern_arrive": "LanternModule：踩上、回到一个没有人的摊子（或那儿的遇敌打完了）；返回这个点归不归它（AREA-01）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
 	&"move_rep": "RunState：一方的声望加减，返回真的动了多少（EVENT-MORE-02）",
@@ -352,6 +353,11 @@ func exit_cut() -> int:
 
 func extract_out_of_reach(node: MapNode) -> bool:
 	return bool(_at(&"extract_out_of_reach").call(node)) if has(&"extract_out_of_reach") else false
+
+
+## AREA-01：这个商店点是没有人的摊子就由它开，返回 true。[param fought] = 遇敌刚打完
+func lantern_arrive(node: MapNode, fought: bool = false) -> bool:
+	return bool(_at(&"lantern_arrive").call(node, fought)) if has(&"lantern_arrive") else false
 
 
 func extract_closed(node: MapNode) -> bool:

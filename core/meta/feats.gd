@@ -83,7 +83,7 @@ static func on_crates(run: RunState, crates: int) -> void:
 ## 这一局有哪些：{core: [敌人 id], face: 角色 id, did: {事 id: 数}}，没有的不写键
 static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	var out := {}
-	if run == null or run.chapter == null or is_tutorial(run.chapter):
+	if run == null or run.chapter == null or is_tutorial(run.chapter) or not SideAreas.advances(run.chapter):
 		return out
 	var did := {}
 	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH, HOLD_CRATES]:

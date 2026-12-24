@@ -190,6 +190,7 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	var chapter := f.chapter_of(StringName(String(s["chapter"]))).on_fixed_map(path)
 	chapter.intro_event = &""
 	chapter.departure_event = &""
+	chapter.side_area = null     # AREA-01：试一个环节，不管这张小图开没开、钟走完去哪
 	chapter.opening_qual_pick = false     # 开局那次选牌和要试的环节无关
 	f.skip_prologue()
 	f.meta.grant_unlock(StringName("main:" + String(chapter.id)))

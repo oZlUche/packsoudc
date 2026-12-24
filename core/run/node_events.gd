@@ -736,8 +736,8 @@ static func shown_type(node: MapNode) -> StringName:
 
 #region 战前准备（084）
 ## 节点上的一场：开着 [member pause_before_battle] 就先停下等玩家，否则立刻打。打完（或根本没有敌人）按 [param kind] 收尾
-func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: String, loss_cost: int = LOSS_DEFAULT) -> void:
-	EnemyKit.stamp_hp(content, enemy_hp_mult * (boss_hp_mult if type == &"core" else 1.0))
+func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: String, loss_cost: int = LOSS_DEFAULT, hp_mult: float = 1.0) -> void:
+	EnemyKit.stamp_hp(content, hp_mult * enemy_hp_mult * (boss_hp_mult if type == &"core" else 1.0))
 	EnemyKit.stamp_stamina(content, enemy_stamina_mult)     # 454
 	if type == &"core":
 		EnemyKit.stamp_speed(content, boss_speed_mult)     # 360 A6
@@ -765,6 +765,10 @@ func _after_battle(node: MapNode, kind: String, won: bool) -> void:
 	if kind == BELL_FIGHT:     # CHEST-01：铃招来的那一场打完，箱子还在、铃不再响：打赢了接着开，没赢回来再开
 		if won:
 			offer_chest(node)
+		return
+	if kind == AMBUSH_FIGHT:     # AREA-01：打完接着看这一摊
+		if not over:
+			hooks.lantern_arrive(node, true)
 		return
 	if kind == "search" and current_search != null:
 		var session := current_search
@@ -869,9 +873,11 @@ func skip_pending_battle() -> bool:
 	pending_battle = {}
 	if kind == "search" and current_search != null:
 		_finish_search(node, current_search, &"slipped")
-	if kind != BELL_FIGHT:     # CHEST-01：躲开的是铃招来的人，箱子还在
+	if kind not in [BELL_FIGHT, AMBUSH_FIGHT]:     # CHEST-01：躲开的是铃招来的人，箱子还在
 		_visited(node)
 	battle_skipped.emit(node)
+	if kind == AMBUSH_FIGHT:
+		hooks.lantern_arrive(node, true)
 	return true
 
 
@@ -1845,6 +1851,17 @@ func open_lower(node: MapNode) -> bool:
 
 ## CHEST-01：铃招来的一场（[member pending_battle] 的 kind）
 const BELL_FIGHT := "bell"
+## AREA-01：集市里跟上来的一场
+const AMBUSH_FIGHT := "ambush"
+
+
+## AREA-01：走到 [param node] 时被人拦下，和这个点自己的事无关。打不起来返回 false
+func ambush(node: MapNode, type: StringName, foe: Dictionary, hp_mult: float) -> bool:
+	if not _can_fight(foe):
+		return false
+	last_handled_id = node.id
+	_battle_at(node, type, foe, AMBUSH_FIGHT, LOSS_DEFAULT, hp_mult)
+	return true
 
 
 ## 铃响了：最近的猎手知道你在哪；没有猎手时一半概率立刻打一场。返回打起来了没有
@@ -1953,6 +1970,8 @@ func open_private_shop(node: MapNode, depth: float, picker: Callable = Callable(
 
 
 func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picker: Callable = Callable()) -> void:
+	if hooks.lantern_arrive(node):     # AREA-01：没有人的集市
+		return
 	if economy == null or wallet == null or items == null:
 		shop_opened.emit(node, null)
 		_visited(node)
@@ -1971,6 +1990,11 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 		counted.emit("shop_refresh_coins", price))
 	if hooks.has(&"belt_grant"):
 		session.belt_grant = hooks.belt_grant     # 160 补一：「随身」那一排买了直接进腰带
+	show_shop(node, session, caravan)
+
+
+## 开着这一家，直到它自己收了。[param caravan] = 不算这个点的事（不记访问）
+func show_shop(node: MapNode, session: ShopSession, caravan: bool = false) -> void:
 	session.closed.connect(func():
 		current_shop = null
 		shop_closed.emit(node)
@@ -1978,6 +2002,11 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 			_visited(node))
 	current_shop = session
 	shop_opened.emit(node, session)
+
+
+## 这个点没有别的事了
+func finish_node(node: MapNode) -> void:
+	_visited(node)
 
 
 ## 091（作者定）：回到走过的商店点，店再开起来（[ShopSession] 从节点内容里接着上次的刷新次数与卖掉的记录）

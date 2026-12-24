@@ -610,6 +610,9 @@ func pick_spawn(id: int) -> bool:
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
 	travel.start_at(id)
 	_reveal_intel()     # MOD-276：站上出生点就是落位。要在下面这些开局挂点之前：灾变前夜只挑看得见敌情的点
+	if _new_departure and not SideAreas.advances(chapter):
+		RoleRun.of(self).departed(self)     # AREA-01：小型区域不放主图上的那些特殊点
+		_new_departure = false
 	if _new_departure:
 		if ways_out:
 			wagon = RoadWagon.offer(self)     # EXTRACT-01：先挑，后面的特殊点避开它
@@ -1274,6 +1277,10 @@ func install_modules() -> void:
 		install_module(RootModule.make(Weather.root_rule(self, chapter.root_rule)))     # MAP06-B：写了根须规则的章节才有
 	if chapter != null and chapter.hull_rule != null:
 		install_module(HullModule.make(chapter.hull_rule))     # MAP07-A：写了船身规则的章节才有
+	if chapter != null and chapter.lantern_rule != null:
+		install_module(LanternModule.make(chapter.lantern_rule))     # AREA-01
+	if SideAreas.is_side(chapter):
+		install_module(SideAreaModule.new())     # AREA-01：排在摊子后面，遇敌先掷完才看钟
 	if SpecialtyModule.wanted(self):
 		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if ShelfModule.wanted(self):

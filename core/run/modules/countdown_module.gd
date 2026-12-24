@@ -252,7 +252,7 @@ func evaluate_status() -> void:
 	var closing := closing_extract_id()
 	if closing >= 0 and rest == PaidExtracts.closes_at(_run.map.get_node(closing)):
 		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
-	if rest <= 0:
+	if rest <= 0 and not SideAreaModule.returns_home(_run):     # AREA-01：小型区域走完是回营地
 		_run.fail(&"time_out")
 
 

@@ -19,6 +19,9 @@ const PENDING_FILL := Color(0.95, 0.78, 0.30, 0.22)
 const PENDING_DASH := 3.0
 
 var _session: ShopSession = null
+## AREA-01：没有人的摊子（不是 = null）：没有店主、钱袋和押台，多一个「直接拿走」
+var _lantern: LanternStall = null
+var _grab_btn: Button = null
 var _view: InventoryView = null
 ## 160 补一：「随身」那几格（第 i 个 = [member ShopSession.belt_offers] 第 i 格）
 var _belt_row: HBoxContainer = null
@@ -59,11 +62,12 @@ var _short_said: StringName = &""
 
 func open(payload: Dictionary) -> void:
 	_session = payload.get("session", null)
+	_lantern = _session as LanternStall
 	var panel := _centered_panel(Vector2(0, 0), 16, OverlayFrame.SKIN_TENT)     # 233（作者 21:42 选乙）：集市帐篷
 	var col := _vbox(0)
 	panel.add_child(col)
-	_frame_title(UiText.t("node.label.shop"))     # 157：标题在框的标题条上
-	_close_corner(UiText.t("shop.leave_tip"), leave)     # 作者 12-05：右上角 ×，右下角的「离开」删了
+	_frame_title(UiText.t("node.label.shop") if _lantern == null else UiText.t("lantern.title") % LanternRow.kind_name(_lantern.node))     # 157：标题在框的标题条上
+	_close_corner(UiText.t("shop.leave_tip" if _lantern == null else "lantern.leave_tip"), leave)     # 作者 12-05：右上角 ×，右下角的「离开」删了
 	var row := _hbox(24)
 	col.add_child(row)
 	# 左：头像 + 随身格（一竖条），商人的棋盘
@@ -72,7 +76,7 @@ func open(payload: Dictionary) -> void:
 	row.add_child(left)
 	var pcol := _vbox(18)
 	left.add_child(pcol)
-	if flow != null and flow.run != null:
+	if _lantern == null and flow != null and flow.run != null:
 		npc = NpcBadge.make(NpcDef.SHOPKEEPER, flow.meta, flow.run.items, flow.run)
 		npc.greet_on_enter = true     # 300 §2.2：进店问候一句
 		npc.greet_quiet = func() -> Array: return [_view, _inv.board_view if _inv != null else null]     # 指针进了哪块棋盘就收
@@ -81,7 +85,8 @@ func open(payload: Dictionary) -> void:
 	_belt_row = _hbox(10)
 	pcol.add_child(_belt_row)
 	BoardFrame.wrap(_belt_row, SHOP_BOARD)     # UI设计 15:38：随身两格放头像下面，放棋盘下面整屏会高出帐篷
-	if _session != null and flow != null and flow.run != null:
+	pcol.visible = _lantern == null
+	if _lantern == null and _session != null and flow != null and flow.run != null:
 		pcol.add_child(_make_pawn())
 	_view = InventoryView.make(_session.board if _session != null else GridInventory.new(ShopSession.BOARD_SIZE, 0, false), font)
 	_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -118,6 +123,7 @@ func open(payload: Dictionary) -> void:
 	bottom.add_child(lsec)
 	_his_pouch = CoinPouch.new()
 	lsec.add_child(_bottom_hold(_his_pouch))
+	_his_pouch.visible = _lantern == null
 	if _session != null and _session.market != null:     # TRADE-01：这家店想要什么
 		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6) as PanelContainer
 		slip.name = "Wants"
@@ -183,6 +189,12 @@ func open(payload: Dictionary) -> void:
 			rsec.add_child(_refresh_btn)
 	_pouch = CoinPouch.new()
 	rsec.add_child(_bottom_hold(_pouch))
+	if _lantern != null:
+		_pouch.visible = false
+		_grab_btn = ScrollKey.make(UiText.t("lantern.grab"), grab)
+		_grab_btn.name = "GrabKey"
+		_grab_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_grab_btn)
 
 	if _session != null:
 		_session.table_changed.connect(_refresh)
@@ -223,12 +235,17 @@ const VISIT_HINT_SEC := 60.0
 var _visit_hint_up := false
 
 
+## AREA-01：没有人的摊子怎么换，另说一次
+const LANTERN_HINT_SEEN := "lantern_first_visit"
+
+
 ## 说了返回真
 func _first_visit_hint() -> bool:
-	if _session == null or flow == null or flow.meta == null or flow.meta.coach_seen.has(VISIT_HINT_SEEN):
+	var seen := VISIT_HINT_SEEN if _lantern == null else LANTERN_HINT_SEEN
+	if _session == null or flow == null or flow.meta == null or flow.meta.coach_seen.has(seen):
 		return false
-	flow.meta.coach_seen.append(VISIT_HINT_SEEN)
-	notice_layer().push(UiText.t("shop.first_visit"), false, notice_cap(), notice_beside(), notice_top(), VISIT_HINT_SEC)
+	flow.meta.coach_seen.append(seen)
+	notice_layer().push(_visit_hint(), false, notice_cap(), notice_beside(), notice_top(), VISIT_HINT_SEC)
 	_visit_hint_up = true
 	return true
 
@@ -236,7 +253,11 @@ func _first_visit_hint() -> bool:
 func _input(event: InputEvent) -> void:
 	if _visit_hint_up and event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		_visit_hint_up = false
-		notice_layer().dismiss(UiText.t("shop.first_visit"))
+		notice_layer().dismiss(_visit_hint())
+
+
+func _visit_hint() -> String:
+	return UiText.t("shop.first_visit" if _lantern == null else "lantern.first")
 
 
 #region 押台（PAWN-01）
@@ -606,7 +627,20 @@ func deal() -> bool:
 	return true
 
 
+## AREA-01：什么都不放，拿走台面外的那一件，这一摊就收了
+func grab() -> bool:
+	if _drag != null and _drag.is_dragging():
+		_drag.cancel()
+	if _lantern == null or not _lantern.grab():
+		return false
+	leave()
+	return true
+
+
 func leave() -> void:
+	if _visit_hint_up and _lantern != null:
+		_visit_hint_up = false
+		notice_layer().dismiss(_visit_hint())
 	if _drag != null and _drag.is_dragging():
 		_drag.cancel()     # PAWN-01：手上那件先回原处，押台才对得上账
 	_flush_pawn()
@@ -930,7 +964,7 @@ func _offer_action(inst: ItemInstance) -> ItemActions.Action:
 		a.coin = -1
 		return ItemActions.disable(a, why)
 	# 仅预览新增一件后的整桌差额，保持按钮上的单件收购价。
-	if _session.active and not _session.board.has_item(inst.uid):
+	if _lantern == null and _session.active and not _session.board.has_item(inst.uid):
 		var quote := preload("res://core/run/shop_quote.gd").preview(
 			_session.goods_left(), _session.goods_right(), a.coin,
 			_session.wallet.balance if _session.wallet != null else 0, _session.purse)
@@ -942,6 +976,11 @@ func _on_dealt(got: Array, gave: Array, _paid: int, _change: int) -> void:
 	var names: Array[String] = []
 	for inst in got + gave:
 		names.append(Names.of((inst as ItemInstance).def))
+	if _lantern != null:
+		var mod := LanternModule.of(flow.run)
+		var first := mod.take_line() if mod != null else ""
+		say(first if first != "" else UiText.t("shop.dealt") % "、".join(names))
+		return
 	var line := UiText.t("shop.dealt") % "、".join(names) if not names.is_empty() else UiText.t("shop.dealt_plain")
 	var hint := _first_sale_hint() if not gave.is_empty() else ""
 	say("　".join(([line, hint] + _session.notes).filter(func(s: String) -> bool: return s != "")))
@@ -1089,6 +1128,10 @@ func _refresh() -> void:
 	var st := _session.status()
 	_scale.plate = plate_text(st)
 	_deal_btn.disabled = not _session.can_deal()
+	if _grab_btn != null:
+		var mod := LanternModule.of(flow.run)
+		_grab_btn.disabled = _lantern.grab_uid() < 0
+		_grab_btn.tooltip_text = UiText.t("lantern.grab_how") if _grab_btn.disabled or mod == null else UiText.t("lantern.grab_tip") % mod.chance(1)
 	var short := _session.short_side()
 	_deal_btn.self_modulate = SHORT_TINT if short != &"" else Color.WHITE     # 457：哪一方钱不够，「成交」变红
 	if short != _short_said:
