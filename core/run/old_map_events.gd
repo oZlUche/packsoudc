@@ -181,6 +181,8 @@ static func bridge_gap(graph: MapGraph, at: int) -> Array:
 
 ## 往上走了一步没有（看上一个站着的点）
 static func went_up(run: RunState) -> bool:
+	if run == null or run.map == null or run.travel == null:     # 单独跑模块时没有地图
+		return false
 	var path := run.travel.history
 	return path.size() >= 2 and row_of(run.map, path[-1]) > row_of(run.map, path[-2])
 #endregion
