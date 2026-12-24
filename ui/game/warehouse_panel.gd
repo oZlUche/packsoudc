@@ -127,6 +127,7 @@ func _build() -> void:
 	_buttons = buttons
 	col.add_child(buttons)
 	_store_btn = _small_button(UiText.t("wh.store_all"), store_all)
+	KeyWalk.home(_store_btn, 3)
 	buttons.add_child(_store_btn)
 	_home_btn = _small_button(UiText.t("home.key"), home_asked.emit)     # RETURN-01
 	_home_btn.name = "HomeKey"

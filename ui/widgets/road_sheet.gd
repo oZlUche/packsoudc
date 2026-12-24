@@ -44,7 +44,7 @@ func _build() -> void:
 	add_child(center)
 	var frame := OverlayFrame.new(20)
 	frame.set_title(UiText.t("road.name_" + String(kind)))
-	frame.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close))
+	frame.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close)))
 	center.add_child(frame)
 	var col := UiTheme.vbox(16)
 	frame.content.add_child(col)

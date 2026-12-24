@@ -70,9 +70,25 @@ static func turn_to(c: Control) -> void:
 		_now._wish = weakref(c)
 
 
+## 同一屏里换了一页：重新挑停哪儿
+static func anew() -> void:
+	if on and is_instance_valid(_now):
+		_now.target = null
+		_now._rect = Rect2()
+		_now._past.clear()
+		_now._seen.clear()
+		_now._fresh = 20
+
+
 ## 会丢东西、花东西的键：打开时不停在它上面
 static func risky(c: Control) -> Control:
 	c.set_meta(RISKY, true)
+	return c
+
+
+## 页签、导航这类换地方的键：这一屏有别的可停就不默认停在它上面
+static func aside(c: Control) -> Control:
+	c.set_meta(HOME, -1)
 	return c
 
 
@@ -249,6 +265,11 @@ func _board_key(event: InputEvent, board: Control) -> bool:
 			_way = way
 			_repeat = REPEAT_FIRST
 		return false
+	if on and not _carrying():     # 手上空着：两颗肩键、两颗翻页键照样翻页
+		target = board
+		for by: int in [-1, 1]:
+			if _pad(event, JOY_BUTTON_LEFT_SHOULDER if by < 0 else JOY_BUTTON_RIGHT_SHOULDER) or (event is InputEventKey and event.is_pressed() and (event as InputEventKey).keycode == (KEY_PAGEUP if by < 0 else KEY_PAGEDOWN)):
+				return page(by)
 	if on and (_pad(event, JOY_BUTTON_BACK) or (event is InputEventKey and event.is_pressed() and not event.is_echo() and InputKeys.is_key_of(event as InputEventKey, InputKeys.DETAIL))):
 		_detail()
 		return true
@@ -510,7 +531,7 @@ func _settle(fresh: bool) -> void:
 		if jump.is_empty() and _fresh > 0:
 			_fresh -= 1
 			var h := home_of(all.filter(func(s: Dictionary) -> bool: return not s["off"]))
-			if h["c"] != target and (h["c"].has_meta(HOME) or _is_main(h["c"])):
+			if h["c"] != target and (int(h["c"].get_meta(HOME, 0)) > 0 or _is_main(h["c"])):
 				jump = h
 		if not jump.is_empty():
 			_go(jump)
@@ -535,7 +556,7 @@ func _new_home(all: Array[Dictionary]) -> Dictionary:
 	if _seen.is_empty() or _carrying():
 		return {}
 	for s: Dictionary in all:
-		if not _seen.has(s["c"].get_instance_id()) and not s["off"] and (s["c"].has_meta(HOME) or (_new_in > 0 and s["c"] is BaseButton)):
+		if not _seen.has(s["c"].get_instance_id()) and not s["off"] and (int(s["c"].get_meta(HOME, 0)) > 0 or (_new_in > 0 and s["c"] is BaseButton)):
 			if _reading and not _in_tip(s["c"]):
 				continue
 			_new_in = 0
@@ -562,11 +583,12 @@ func _choose(all: Array[Dictionary], fresh: bool) -> void:
 	# 同一个地方重新摆了一遍：还停在那儿
 	if not fresh and _rect.has_area():
 		for s: Dictionary in seen_all:
-			if (s["rect"] as Rect2).get_center().distance_to(_rect.get_center()) < 5.0 and not s["c"].has_meta(HOME):
+			if (s["rect"] as Rect2).get_center().distance_to(_rect.get_center()) < 5.0 and int(s["c"].get_meta(HOME, 0)) <= 0:
 				_go(s)
 				return
-	var new_ones := seen_all.filter(func(s: Dictionary) -> bool: return not _seen.has(s["c"].get_instance_id()))
-	if fresh or new_ones.size() * 2 >= seen_all.size():
+	var body := seen_all.filter(func(s: Dictionary) -> bool: return int(s["c"].get_meta(HOME, 0)) >= 0)     # 导航一直在，不算
+	var new_ones := body.filter(func(s: Dictionary) -> bool: return not _seen.has(s["c"].get_instance_id()))
+	if fresh or new_ones.size() * 2 >= body.size() and not new_ones.is_empty():
 		_fresh = 20
 		_go(home_of(seen_all if fresh or new_ones.is_empty() else new_ones))
 		return
@@ -605,8 +627,8 @@ static func home_of(all: Array) -> Dictionary:
 			marked = s
 		if main.is_empty() and _is_main(c):
 			main = s
-		if c is CrossKey or c.name == &"Close":
-			continue     # 关闭键不当默认
+		if c is CrossKey or c.name == &"Close" or int(c.get_meta(HOME, 0)) < 0:
+			continue     # 关闭键、导航不当默认
 		if any.is_empty():
 			any = s
 		if not c is BaseButton:
@@ -621,7 +643,12 @@ static func home_of(all: Array) -> Dictionary:
 		return main
 	if first.is_empty():
 		first = any
-	return first if not first.is_empty() else all[0]
+	if not first.is_empty():
+		return first
+	for s: Dictionary in all:     # 只剩导航和要小心的键：停在按下的那颗页签上
+		if s["c"] is BaseButton and (s["c"] as BaseButton).button_pressed:
+			all[0] = s
+	return all[0]
 
 
 static func _is_main(c: Control) -> bool:
@@ -707,19 +734,43 @@ func page(by: int) -> bool:
 			return true
 	var n: Node = target if is_instance_valid(target) else (all[0]["c"] as Node if not all.is_empty() else null)
 	while n != null:
-		if n.has_method("key_page"):
-			return n.call("key_page", by)
+		if n.has_method("key_page") and n.call("key_page", by):
+			return true
+		if n is ColorRect and (n as Control).mouse_filter == Control.MOUSE_FILTER_STOP and (n as Control).size.x >= (n as Control).get_viewport_rect().size.x:
+			break     # 弹窗的压暗层：底下那一屏的页不动
 		n = n.get_parent()
 	var scroll := _scroller(target) if is_instance_valid(target) else null
-	if scroll == null:
-		for s: Dictionary in all:
-			scroll = _scroller(s["c"])
-			if scroll != null:
-				break
-	if scroll == null:
+	return roll(scroll if can_roll(scroll, by) else _big_scroll(by), by)
+
+
+## 往 [param by] 那边还滚得动吗
+static func can_roll(scroll: ScrollContainer, by: int) -> bool:
+	if scroll == null or not scroll.is_visible_in_tree() or scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED:
+		return false
+	var bar := scroll.get_v_scroll_bar()
+	return bar.value > bar.min_value if by < 0 else bar.value + bar.page < bar.max_value - 1.0
+
+
+static func roll(scroll: ScrollContainer, by: int) -> bool:
+	if not can_roll(scroll, by):
 		return false
 	scroll.scroll_vertical += int(by * scroll.size.y * 0.8)
 	return true
+
+
+## 露在最上面、还滚得动的那块里最大的一块（里面没有键的长文字也滚得到）
+func _big_scroll(by: int) -> ScrollContainer:
+	var best: ScrollContainer = null
+	for row: Dictionary in _stack:
+		var c := row["c"] as ScrollContainer
+		if not can_roll(c, by) or best != null and best.size.x * best.size.y >= c.size.x * c.size.y:
+			continue
+		var h: Node = _hit(c.get_global_transform_with_canvas() * (c.size * 0.5))
+		while h != null and h != c:
+			h = h.get_parent()
+		if h == c:
+			best = c
+	return best
 
 
 ## 鼠标挪到框着的那块正中

@@ -201,12 +201,14 @@ func open(payload: Dictionary) -> void:
 			var lit := UiTheme.art_cached(TAB_ICON_ART + key + "_on")     # 选中 = 深石板：换金色那枚
 			b.toggled.connect(func(on: bool): b.icon = lit if on and lit != null else icon)
 		_tab_btns[key] = b
+		KeyWalk.aside(b)
 		if SUB_TABS.has(key):
 			var line := _hbox(4)
 			left.add_child(line)
 			line.add_child(b)
 			var arrow := UiTheme.make_button("▸", func(): toggle_group(key), UiPalette.Tier.MINOR, 18)
 			arrow.name = "Expand_" + key
+			KeyWalk.aside(arrow)
 			arrow.custom_minimum_size = Vector2(36, 44)
 			line.add_child(arrow)
 			_nav_arrows[key] = arrow
@@ -252,6 +254,7 @@ func open(payload: Dictionary) -> void:
 	head.add_child(_shelf_title)
 	if DevGate.on():     # 186：调试台只在开发包里有
 		_drawer = DevDrawer.new()
+		KeyWalk.aside(_drawer.arrow)
 		# 178：箭头钉在屏幕右上（原来在仓库标题行的右端，同一个位置）—— 图鉴 / 成就页收起右半边时它还在
 		var arrow_w := _drawer.arrow.get_combined_minimum_size().x
 		_drawer.arrow.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -298,6 +301,7 @@ func open(payload: Dictionary) -> void:
 	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)     # 统一教程 D
 	_new_run_btn = _expedition.start_btn
+	KeyWalk.home(_new_run_btn)
 	var pantheon_link := UiTheme.make_stone_button(UiText.t("meta.visit_pantheon"), func(): show_tab("pantheon"), false, Vector2.ZERO, 18)
 	pantheon_link.name = "VisitPantheon"
 	pantheon_link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -910,6 +914,7 @@ func _rebuild_home() -> void:
 	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)
 	_new_run_btn = _expedition.start_btn
+	KeyWalk.home(_new_run_btn)
 
 
 func close_skip_tutorial() -> void:
@@ -2173,6 +2178,7 @@ func _sub_listed(key: String) -> bool:
 func _sub_btn(key: String, text_key: String) -> Button:
 	var b := UiTheme.make_stone_button(UiText.t(text_key), func(): show_tab(key), false, SUB_TAB_SIZE, SUB_TAB_FONT)
 	b.toggle_mode = true
+	KeyWalk.aside(b)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return b
 
@@ -2756,7 +2762,7 @@ func _build_shelf_windows() -> void:
 		var frame := OverlayFrame.new(16)
 		frame.custom_minimum_size = SHELF_WIN
 		frame.set_title(UiText.t("shelf.title_" + key))
-		frame.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_shelf))
+		frame.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_shelf)))
 		center.add_child(frame)
 		var cloth := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)     # 窗里垫原来那块粗布（浅底墨字），内容照旧
 		cloth.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2922,6 +2928,7 @@ func show_tab(p_name: String) -> void:
 	if shown == "tech":
 		_ensure_tech()
 	if _tab != "" and shown != was:
+		KeyWalk.anew()
 		close_guide()
 		notice_layer().clear()     # 游戏测试 v4.34：上一页的告示（「买不了：钱不够」）不跟到下一页
 	_expanded_group = p_name if SUB_TABS.has(p_name) else ""
@@ -2970,6 +2977,25 @@ func _commission_guide() -> void:
 		"regular":
 			if not NoticeBoard.posted(flow.meta.commissions).is_empty():
 				say_once(&"guide_commission_regular", UiText.t("guide.regular"), "commissions")
+
+
+## KEYS-01：按键翻到左列的上一颗、下一颗（展开的小键也算）
+func key_page(by: int) -> bool:
+	var keys: Array[Button] = []
+	var at := -1
+	for b: Button in _nav_content.find_children("*", "Button", true, false):
+		if not b.toggle_mode or not b.is_visible_in_tree() or b.disabled:
+			continue
+		if b.button_pressed:
+			at = keys.size()
+		keys.append(b)
+	at += by
+	while at >= 0 and at < keys.size() and keys[at].button_pressed:
+		at += by
+	if at < 0 or at >= keys.size():
+		return false
+	keys[at].pressed.emit()
+	return true
 
 
 ## 164：点左列一个页签。264：页签单选 —— 再点选中的不动（没有「家」了），只把按下态补回来
@@ -3264,7 +3290,7 @@ func show_caller() -> Control:
 		var body = preload("res://ui/game/caller_sheet.gd").new()
 		body.setup(flow)
 		var panel := _modal_panel(GateCallers.name_of(flow.caller()), 24)
-		panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_caller))
+		panel.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_caller)))
 		_caller_sheet.get_child(0).add_child(panel)
 		panel.content.add_child(body)
 		body.done.connect(_caller_done)
@@ -3334,7 +3360,7 @@ func show_letter() -> Control:
 	_letter_sheet.name = "LetterSheet"
 	_letter_sheet.z_index = 10
 	var panel := _modal_panel(UiText.t("letters.to"), 24)
-	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_letter))
+	panel.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_letter)))
 	_letter_sheet.get_child(0).add_child(panel)
 	var col := _vbox(16)
 	panel.content.add_child(col)

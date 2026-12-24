@@ -53,7 +53,7 @@ func _build(doc: Dictionary, items: ItemDatabase) -> void:
 	add_child(center)
 	var frame := OverlayFrame.new(18)
 	frame.set_title(UiText.t("recap.title"))
-	frame.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close))
+	frame.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close)))
 	center.add_child(frame)
 	var col := UiTheme.vbox(12)
 	frame.content.add_child(col)

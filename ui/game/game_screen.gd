@@ -536,7 +536,7 @@ func open_home_tidy(wh: Control) -> Control:
 	_home_sheet.z_index = 10
 	var body = preload("res://ui/game/home_tidy_sheet.gd").new()
 	var panel := _modal_panel(UiText.t("home.title"), 24)
-	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_home_tidy))
+	panel.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_home_tidy)))
 	_home_sheet.get_child(0).add_child(panel)
 	panel.content.add_child(body)
 	body.setup(flow)

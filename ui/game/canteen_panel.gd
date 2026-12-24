@@ -229,6 +229,7 @@ func _board(box: VBoxContainer, grid: GridInventory, head: String, view_name: St
 	BoardFrame.wrap(v, "", true)     # 所有棋盘都画外框和格线（石刻：深框）
 	if drag != null:
 		drag.register_view(v)
+	KeyWalk.home(v, 1)
 	return v
 
 
