@@ -3171,6 +3171,7 @@ func reply_letter(pick: int) -> Dictionary:
 	var got := WatchLetters.reply(meta, items, pick) if run == null or run.is_over() else {}
 	if not got.is_empty():
 		save_meta()
+		check_achievements()     # ACH-02【看完了信】
 	return got
 
 

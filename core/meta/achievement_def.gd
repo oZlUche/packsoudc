@@ -10,9 +10,10 @@ extends Resource
 ## 条件种类 → 看局外的哪个数
 const KINDS: Array[StringName] = [&"extractions", &"runs", &"deaths", &"best_value", &"score", &"funds", &"codex_count",
 	&"codex_has", &"chapter_extractions", &"boss_kills", &"battles_won", &"unlock", &"keepsake",
-	&"core_kill", &"core_pair", &"core_maps", &"faces", &"feat", &"statues"]
+	&"core_kill", &"core_pair", &"core_maps", &"faces", &"feat", &"statues",
+	&"marks", &"letters", &"mended"]
 ## 要写 target 的种类
-const TARGETED: Array[StringName] = [&"codex_has", &"chapter_extractions", &"unlock", &"keepsake", &"core_kill", &"feat"]
+const TARGETED: Array[StringName] = [&"codex_has", &"chapter_extractions", &"unlock", &"keepsake", &"core_kill", &"feat", &"marks"]
 ## 只看有没有、不看次数的种类（进度 0 / 1）
 const BINARY: Array[StringName] = [&"codex_has", &"unlock", &"keepsake", &"core_kill"]
 ## 进度就是 [MetaState] 里同名那个数的种类
@@ -33,11 +34,11 @@ const DIRECT: Array[StringName] = [&"extractions", &"runs", &"deaths", &"best_va
 ## 条件种类（见 KINDS）：撤离次数 / 局数 / 战败次数 / 单局最高价值 / 累计价值 / 攒的钱 / 图鉴点亮数 / 图鉴里有某件 /
 ## 某章撤离次数 / 击败核心次数 / 打赢场数 / 有某个解锁 / 有某件特殊道具 /
 ## 打赢过某张主图的核心 / 同一张主图打赢过几名首领 / 打赢过几张主图的核心 / 几名角色撤离过 / 一局里做成的事的最高一次（[constant Feats.IDS]）/
-## 陈列室地台上现在摆着几座雕像
+## 陈列室地台上现在摆着几座雕像 / 一组里攒了几样不同的（[constant Feats.SETS]）/ 守夜人的信看完了几封 / 修好了几处
 @export var kind: StringName = &"extractions"
 ## 要达到的数（BINARY 种类不看）
 @export var amount: int = 1
-## 条件的对象：codex_has 的道具 id、chapter_extractions 的章节 id、unlock 的解锁 id、keepsake 的特殊道具 id、core_kill 的章节 id、feat 的事 id
+## 条件的对象：codex_has 的道具 id、chapter_extractions 的章节 id、unlock 的解锁 id、keepsake 的特殊道具 id、core_kill 的章节 id、feat 的事 id、marks 的组
 @export var target: StringName = &""
 ## 完成给的局外解锁 id：道具 / 章节 / 难度按各自的 requires_unlock 引用；空 = 只是一枚徽章
 @export var grants: Array[StringName] = []
@@ -77,6 +78,12 @@ func progress(meta: MetaState) -> int:
 			return int(meta.feats.get(String(target), 0))
 		&"statues":
 			return meta.gallery.statues.filter(MetaState.Gallery.placed).size()
+		&"marks":
+			return (meta.feat_marks.get(String(target), []) as Array).size()
+		&"letters":
+			return WatchLetters.said(meta).size()
+		&"mended":
+			return MendedPlaces.PLACES.keys().filter(func(at: StringName) -> bool: return MendedPlaces.done(meta, at)).size()
 	return 0
 
 

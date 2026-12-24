@@ -1795,6 +1795,8 @@ func open_chest(node: MapNode) -> bool:
 			func(id: StringName) -> String: return String(id)))
 	ChestTemper.put(node, "opened", true)
 	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure if elite else cr.include_treasure), rng, n if f > 0 else 0, f, fixed)
+	if temper != &"":
+		counted.emit(Feats.mark_key(Feats.CHESTS, temper), 1)     # ACH-02
 	return true
 
 
