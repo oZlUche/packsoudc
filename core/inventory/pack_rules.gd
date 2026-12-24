@@ -19,7 +19,7 @@ const PATCH := "patch"
 const GREED := "greed"
 const SHUTTLE := "shuttle"
 const KINDS: Array[String] = [MIRROR, RIFT, PATCH, GREED, SHUTTLE, OddBags.CHECKER, OddBags.WELL, OddBags.TIDE, OddBags.NESTING]
-const FIELDS := {MIRROR: ["pairs", "active"], RIFT: ["cells"], PATCH: ["steps"], GREED: ["per", "armor", "cap"], SHUTTLE: [],
+const FIELDS := {MIRROR: ["pairs", "active", "haste"], RIFT: ["cells", "haste"], PATCH: ["steps"], GREED: ["per", "armor", "cap"], SHUTTLE: [],
 	OddBags.CHECKER: ["cut"], OddBags.WELL: ["hole", "sides"], OddBags.TIDE: ["line", "fast", "save"], OddBags.NESTING: ["damage"]}
 
 const DIRS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
@@ -68,6 +68,15 @@ static func links(board: ItemContainer) -> Array[Dictionary]:
 			if bag.uid < g.bag_at(pair[1]):     # 两只各报一遍，只记小号那只的
 				_join(g, out, used, bag.uid, pair[0], pair[1])
 	return out
+
+
+## BAG-EVEN-02：连上的两件各出手快（`haste` 百分之几，看是哪只包连的）
+static func hurry(board: GridInventory, fighters: Array[int], stats: Dictionary) -> void:
+	for row in links(board):
+		var pct := float(board.get_item(row["bag"]).def.pack.get("haste", 0))
+		for uid: int in [row["a"], row["b"]]:
+			if pct > 0.0 and fighters.has(uid):
+				StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, pct).apply_to(stats[uid], 1)
 
 
 ## 这只包的每一对格子（棋盘坐标）；落单的裂隙袋没有
@@ -245,8 +254,10 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 		MIRROR:
 			var n := (p.get("pairs", []) as Array).size()
 			out.append(UiText.t("tip.pack_mirror" if n == 1 else ("tip.pack_mirror_pick" if int(p.get("active", 1)) < n else "tip.pack_mirror_all")))
+			out.append(UiText.t("tip.pack_link_haste") % int(p.get("haste", 0)))
 		RIFT:
 			out.append(UiText.t("tip.pack_rift" if (p.get("cells", []) as Array).size() == 1 else "tip.pack_rift_two"))
+			out.append(UiText.t("tip.pack_link_haste") % int(p.get("haste", 0)))
 			out.append(UiText.t("tip.pack_pair"))
 			if laid and twin_of(g, inst) == null:
 				out.append("[color=@dim]%s[/color]" % UiText.t("tip.pack_alone"))
@@ -262,7 +273,7 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 			out.append(UiText.t("tip.pack_greed") % [int(p.get("per", 0)), int(p.get("armor", 0)), int(p.get("cap", 0))])
 			out.append(UiText.t("tip.pack_greed_hunter"))
 		SHUTTLE:
-			out.append(UiText.t("tip.pack_shuttle"))
+			out.append(UiText.t("tip.pack_shuttle") % ShuttleCase.HIT_PCT)
 			out.append(UiText.t("tip.pack_shuttle_silent"))
 			if laid:
 				var pair := ShuttleCase.pairing(g, inst, ShuttleCase.self_acting)

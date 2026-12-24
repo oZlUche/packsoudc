@@ -6,6 +6,7 @@
 ## 棋盘里按格走归 [BoardCursor]，走出边再回到这里。
 ##
 ## 控件可以自己说：`key_spots() -> Array[Rect2]`（一个控件里几处能点的，本地坐标），`key_show(i)`（把第几处挪进视野）；
+## 说明文字里点得开的词（带下划线的）一个词是一处；键、牌面上的字要先看详细才走得进去。
 ## [method home] 标一屏打开时停在哪颗，[method pages] 标翻页的一对键
 class_name KeyWalk
 extends Node
@@ -23,6 +24,8 @@ const DIRS := {&"ui_left": Vector2.LEFT, &"ui_right": Vector2.RIGHT, &"ui_up": V
 const PAD_DIRS := {JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT, JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN}
 ## 大过这么多（占视口）又包着别的能点的东西 = 底板，不算一颗键
 const BACKDROP := 0.25
+## 找字里的词时隔几个像素看一眼
+const WORD_STEP := 4.0
 
 ## 正用键盘、手柄走着
 static var on := false
@@ -45,6 +48,8 @@ var _way := Vector2.ZERO     # 手柄推着的方向
 var _fresh := 0     # 刚进一屏的这几下里，东西还在一样样摆出来：玩家没动过就重新挑默认的那颗
 var _wish: WeakRef = null     # [method turn_to]
 var _new_in := 0     # 看详细之后几帧里新冒出来的窗，走进去
+var _inside: Control = null     # 看详细走进了这颗键里的字
+var _words := {}     # 字块 id → 上一次量的词 {text, size, rects}
 
 
 ## 接到 [param tree] 上（重复调用不重复接）
@@ -406,7 +411,12 @@ func step(way: Vector2) -> void:
 	if not _still(all):
 		_choose(all, true)
 		return
-	var best := next_of(all, {"c": target, "i": spot, "rect": _rect}, way)
+	var here := {"c": target, "i": spot, "rect": _rect}
+	var best := {}
+	if _reading and _in_tip(target):     # 说明窗里先走窗里的，那边没有了才走出去
+		best = next_of(all.filter(func(s: Dictionary) -> bool: return _in_tip(s["c"])), here, way)
+	if best.is_empty():
+		best = next_of(all, here, way)
 	if not best.is_empty():
 		_go(best)
 
@@ -465,6 +475,8 @@ func _go(s: Dictionary) -> void:
 		_remember()
 	if not (_reading and _in_tip(s["c"])):
 		_shut_tips()
+	if _inside != null and not (is_instance_valid(_inside) and _inside.is_ancestor_of(s["c"])):
+		_inside = null
 	target = s["c"]
 	spot = s["i"]
 	_rect = s["rect"]
@@ -567,6 +579,7 @@ func _new_home(all: Array[Dictionary]) -> Dictionary:
 		for s: Dictionary in all:     # 正被弹窗盖着就等它关了再过去
 			if s["c"] == c and not s["off"]:
 				_wish = null
+				_fresh = 0
 				return s
 	if _seen.is_empty() or _carrying():
 		return {}
@@ -576,6 +589,10 @@ func _new_home(all: Array[Dictionary]) -> Dictionary:
 				continue
 			_new_in = 0
 			return s
+	if _new_in == 1 and _reading:     # 窗里一颗键都没有：停在第一处能点的上
+		for s: Dictionary in all:
+			if not s["off"] and _in_tip(s["c"]):
+				return s
 	return {}
 
 
@@ -733,9 +750,24 @@ func _detail() -> void:
 			tip.pin_actions(view, uid)
 			_reading = true
 		return
+	if _read_words():
+		return
 	_point()
 	_mouse_button(MOUSE_BUTTON_RIGHT, true)
 	_mouse_button(MOUSE_BUTTON_RIGHT, false)
+
+
+## 键、牌面上带着能点开的词：走进去
+func _read_words() -> bool:
+	if not target is BaseButton:
+		return false
+	_inside = target
+	for s: Dictionary in spots():
+		if s["c"] is RichTextLabel and target.is_ancestor_of(s["c"]) and not s["off"]:
+			_go(s)
+			return true
+	_inside = null
+	return false
 
 
 func _nudge(r: Range, by: float) -> void:
@@ -930,6 +962,8 @@ func _several(c: Control) -> Array:
 		return [Rect2(c.size.x * 0.5 - 60.0, c.size.y - 80.0, 120.0, 60.0)] if _drag().drop_outside_to_stash else []
 	if c.has_method("key_spots"):
 		return c.call("key_spots")
+	if c is RichTextLabel:
+		return _words_of(c as RichTextLabel)
 	if _on_board(c) and _carrying():
 		var hand := (c.get_node("Cursor") as BoardCursor).hand
 		var out: Array[Rect2] = []
@@ -938,6 +972,48 @@ func _several(c: Control) -> Array:
 				out.append(hand.rect(Vector2i(x, y)))
 		return out
 	return []
+
+
+## 字块里点得开的词各在哪（折成两行的算两处）。引擎不报词的位置，只报某一点上鼠标是不是手形，所以一行行扫过去
+func _words_of(l: RichTextLabel) -> Array[Rect2]:
+	if l.meta_clicked.get_connections().is_empty() or not l.text.contains("[url="):
+		return []
+	var top := l.get_v_scroll_bar().value if l.scroll_active else 0.0
+	var had: Dictionary = _words.get(l.get_instance_id(), {})
+	if not had.is_empty() and had["text"] == l.text and had["size"] == l.size and had["top"] == top:
+		return had["rects"]
+	var out: Array[Rect2] = []
+	for i in l.get_line_count():
+		var y := l.get_line_offset(i) - top
+		var h := float(l.get_line_height(i))
+		if y + h * 0.5 < 0.0 or y + h * 0.5 > l.size.y:
+			continue
+		var from := -1.0
+		var x := 0.0
+		while x <= l.size.x + WORD_STEP:
+			var on_word := x < l.size.x and l.get_cursor_shape(Vector2(x, y + h * 0.5)) == Control.CURSOR_POINTING_HAND
+			if on_word and from < 0.0:
+				from = x
+			elif not on_word and from >= 0.0:
+				out.append(Rect2(from, y, x - from, h))
+				from = -1.0
+			x += WORD_STEP
+	if _words.size() > 200:
+		_words.clear()
+	_words[l.get_instance_id()] = {"text": l.text, "size": l.size, "top": top, "rects": out}
+	return out
+
+
+## 这块字里的词现在走得到吗：键、牌面上的要先看详细（不然走一排牌要一个词一个词地过）
+func _walks_words(l: RichTextLabel) -> bool:
+	if _words_of(l).is_empty():
+		return false
+	var n := l.get_parent()
+	while n != null:
+		if n is BaseButton:
+			return n == _inside
+		n = n.get_parent()
+	return true
 #endregion
 
 
@@ -962,13 +1038,15 @@ func spots() -> Array[Dictionary]:
 	var kinds := {}
 	for e: Dictionary in _stack:
 		var k := _kind(e["c"])
+		if e["c"] is RichTextLabel and _walks_words(e["c"]):
+			k = 3
 		if k > 0:
 			kinds[e["c"]] = k
 	var holds := {}     # 里面还包着能点的东西
 	var wraps := {}     # 里面那个自己报了好几处：外框不再另算一处
 	for c: Control in kinds:
 		var n := c.get_parent()
-		if c.has_method("key_spots"):
+		if c.has_method("key_spots") or c is RichTextLabel:
 			while n is Control and not wraps.has(n):
 				wraps[n] = true
 				n = n.get_parent()
@@ -983,7 +1061,7 @@ func spots() -> Array[Dictionary]:
 		if not kinds.has(c):
 			continue
 		var whole := c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)
-		var many := c.has_method("key_spots")
+		var many := c.has_method("key_spots") or c is RichTextLabel
 		if not many and (holds.has(c) and kinds[c] == 1 or wraps.has(c) and kinds[c] < 3):
 			continue
 		if not many and holds.has(c) and whole.get_area() > room.get_area() * BACKDROP:

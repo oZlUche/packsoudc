@@ -51,6 +51,15 @@ static func _times(ctx: BattleContext, uid: int) -> Array[float]:
 	return out
 
 
+## 这一件不暴击时一下打多少
+static func _least_hit(ctx: BattleContext, uid: int) -> float:
+	var out := INF
+	for e in ctx.log:
+		if e.name == BattleEvent.DAMAGE and e.get_int(&"uid") == uid:
+			out = minf(out, -float(e.get_int(&"amount")))
+	return out
+
+
 static func run_catalog(t: TestCase) -> void:
 	t.begin("BAG-PACK-03 · 两只包：稀有、2×2 / 3×2、说明留空、进标准包池；悬浮窗写着规则")
 	var db := _db()
@@ -136,6 +145,7 @@ static func run_pouch_road(t: TestCase) -> void:
 	var here := s.travel.current_id
 	var to: int = s.travel.available_moves()[0]
 	s.travel.step_to(to)
+	s.map.layout_meta[HaulRelief.BACKS_KEY] = 2     # 不花行动点的两步用掉了（BAG-EVEN-02）
 	t.eq(s.travel.cost_of(MoveIntent.step(to, here, 1)), mult.call(each), "走回头路：折返包里两件算一半，夹袋那件只减一次")
 	var back := RunState.from_dict(s.to_dict(), s.chapter, s.items, s.enemies, s.sets)
 	t.eq([back.road_weight(), HaulRelief.escorted(back.board).size()], [s.road_weight(), 1], "存读后一样")
@@ -155,6 +165,10 @@ static func run_case_battle(t: TestCase) -> void:
 	t.check(_times(ctx, hammer.uid).size() >= 4, "慢武器照常")
 	t.eq(_times(ctx, knife.uid), _times(ctx, hammer.uid), "匕首正好跟着每一下")
 	t.check(Call._fires(ctx).all(func(f: Dictionary) -> bool: return int(f["uid"]) != knife.uid or f["kind"] == "call"), "都是被带动的")
+	var alone := _grid()
+	_put(alone, db, &"bag_leather", Vector2i(0, 0))
+	var free := _put(alone, db, &"knife", Vector2i(0, 0))
+	t.check(absf(_least_hit(ctx, knife.uid) / _least_hit(_fight(alone, 8.0), free.uid) - 1.0 - ShuttleCase.HIT_PCT / 100.0) < 0.02, "带出来的那一下更疼（BAG-EVEN-02）")
 	# 绷带（2 秒）配匕首（0.6 秒）：没好就错过
 	var g2 := _grid()
 	_put(g2, db, CASE, Vector2i(0, 0))
@@ -194,8 +208,8 @@ static func run_case_estimate(t: TestCase) -> void:
 		var full := BattleCompiler.compile(alone, CompileInput.new())
 		var spec := BattleCompiler.compile(g, CompileInput.new())
 		var share := spec.estimated_dps_of(spec.item_of(left.uid)) / full.estimated_dps_of(full.item_of(free.uid))
-		var fought := float(_times(_fight(g, 36.0), left.uid).size()) / _times(_fight(alone, 36.0), free.uid).size()
-		t.check(absf(share - fought) < 0.06, "右边 %s：估算是自己出手的 %.2f，真打 %.2f" % [right, share, fought])
+		var fought := float(_times(_fight(g, 36.0), left.uid).size()) / _times(_fight(alone, 36.0), free.uid).size() * (1.0 + ShuttleCase.HIT_PCT / 100.0)
+		t.check(absf(share - fought) < 0.06, "右边 %s：估算是自己出手的 %.2f，真打（算上更疼的那三成）%.2f" % [right, share, fought])
 		g.remove(driver.uid)
 		var idle := BattleCompiler.compile(g, CompileInput.new())
 		t.eq(idle.estimated_dps_of(idle.item_of(left.uid)), 0.0, "右边空着：0")

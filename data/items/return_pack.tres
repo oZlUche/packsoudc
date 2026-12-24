@@ -1,18 +1,20 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ycdh3"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fpeoq"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_hgwb8"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_jrbh8"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_gwyw3"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_au4sw"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_hgwb8"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_jrbh8"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_gwyw3"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_au4sw"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_5vph1"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_lydwa"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_wh8eu"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_002es"]
 
-[sub_resource type="Resource" id="Resource_5vph1"]
-script = ExtResource("6_au4sw")
+[sub_resource type="Resource" id="Resource_gkgcr"]
+script = ExtResource("7_wh8eu")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
 
 [resource]
-script = ExtResource("5_gwyw3")
+script = ExtResource("6_lydwa")
 id = &"return_pack"
 display_name = "折返包"
 display_names = {
@@ -21,10 +23,11 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_5vph1")
+shape = SubResource("Resource_gkgcr")
 rarity = 2
 material = "cloth"
 is_bag = true
 haul = {
+"free": 2,
 "kind": "return"
 }

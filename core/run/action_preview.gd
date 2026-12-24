@@ -76,6 +76,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var places := travel.new_places
 	var cuts := 0
 	var stars := 0
+	var backs := 0
 	var star_cut := 0
 	var field: ErosionField = travel.erosion
 	var bands := field.eroded_bands if field != null else -1
@@ -108,7 +109,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var dest_node := run.map.get_node(to)
 			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
 			var step_start := total
-			var bill := travel.quote(intent, paid, places, seen, total, cuts, stars, i)
+			var bill := travel.quote(intent, paid, places, seen, total, cuts, stars, i, backs)
+			backs = int(bill.backs)
 			stars = int(bill.stars)
 			star_cut += int(bill.star_cut)
 			cuts += int(bill.cut)

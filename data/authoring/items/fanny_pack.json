@@ -19,6 +19,11 @@
       "stat": "stamina_cost",
       "mode": "MULT",
       "amount": -20.0
+    },
+    {
+      "stat": "haste",
+      "mode": "MULT",
+      "amount": 12.0
     }
   ],
   "bag_target_tags": [

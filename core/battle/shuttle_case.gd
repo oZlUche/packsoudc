@@ -1,11 +1,14 @@
 ## BAG-PACK-03 穿梭匣（[member ItemDef.pack] 的 `shuttle`）：左边一列放一件自己会出手的东西，右边四格放武器。
 ##
-## 右边的武器自己到点出手时，左件冷却好了就跟着发动一次：付自己的消耗、重进自己的冷却。没好就错过，不攒着。
+## 右边的武器自己到点出手时，左件冷却好了就跟着发动一次：付自己的消耗、重进自己的冷却。没好就错过，不攒着。带出来的那一下伤害更高（[constant HIT_PCT]）。
 ## 左件自己不再主动出手 —— 右边没有武器也一样。连带、追加、被调用的那几下都不带它，它也不能再带别的，所以不会递归。
 ## 横跨两边或露在匣外的两边都不算。左列放了两件时只认靠上的那件，另一件照常自己出手。
 ## 和机关师的机关匣各管各的：一件东西整件只在一只包里。
 class_name ShuttleCase
 extends RefCounted
+
+## BAG-EVEN-02：左件被带出来的那一下，伤害高百分之几
+const HIT_PCT := 60
 
 
 ## 这只匣子现在怎么接：{"left": uid（0 = 没有）, "right": [uid…]}。[param acts] 判断一件东西会不会自己出手
@@ -78,4 +81,4 @@ static func pull(driver: RuleContext) -> bool:
 	if not rt.rule.cadence.can_fire(rc, ctx.now):
 		return false
 	rt.rule.cadence.commit(rc, ctx.now)
-	return RuleEngine.call_uid(driver, rt.source_uid)
+	return RuleEngine.call_uid(driver, rt.source_uid, 1.0 + HIT_PCT / 100.0)

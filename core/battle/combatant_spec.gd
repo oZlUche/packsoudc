@@ -275,14 +275,14 @@ func estimated_dps_of(it: CompiledItem) -> float:
 	return dps * _shuttle_pace(it) if dps > 0.0 and shuttled.has(it.source_uid) else dps
 
 
-## 穿梭匣左件的出手频率是它自己出手时的几成：等右边哪把武器出手时它正好冷却完。右边没有武器 = 0
+## 穿梭匣左件的每秒伤害是它自己出手时的几成：等右边哪把武器出手时它正好冷却完，带出来的那一下更疼。右边没有武器 = 0
 func _shuttle_pace(left: CompiledItem) -> float:
 	var own := _self_hz(left)
 	var pulls := 0.0
 	for it in items:
 		if int(shuttle.get(it.source_uid, 0)) == left.source_uid:
 			pulls += _self_hz(it)
-	return pulls / (own * ceilf(pulls / own - 0.001)) if own > 0.0 and pulls > 0.0 else 0.0
+	return (1.0 + ShuttleCase.HIT_PCT / 100.0) * pulls / (own * ceilf(pulls / own - 0.001)) if own > 0.0 and pulls > 0.0 else 0.0
 
 
 ## 一件东西一秒自己出手几次（几条规则取最快的）

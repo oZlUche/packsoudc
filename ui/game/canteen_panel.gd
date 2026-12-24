@@ -174,7 +174,7 @@ func _build_pot_foot() -> void:
 ## USE-01：翻到第 [param i] 份菜谱
 func reveal_menu(i: int) -> void:
 	if i < _menu_box.get_child_count():
-		_menu_scroll.ensure_control_visible.call_deferred(_menu_box.get_child(i) as Control)
+		UiTheme.scroll_to.call_deferred(_menu_scroll, _menu_box.get_child(i))
 
 
 ## BREW-01：锅和酿桶之间换着看，食材仓库一直在

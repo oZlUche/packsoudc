@@ -196,6 +196,11 @@ func selected() -> StringName:
 	return _selected
 
 
+## 树上 [param id] 那一格
+func node(id: StringName) -> Button:
+	return _tree.node_button(id)
+
+
 ## 138：把仓库里这种材料交 k 件给**选中的节点**（材料行的【交 k】）。逐件走 submit_tech；返回交了几件
 func submit_many(item_id: StringName, k: int) -> int:
 	var def := _flow.tech_of(_selected)

@@ -144,6 +144,9 @@ func status_rows() -> Array[Dictionary]:
 	var left := run.travel.new_places_left() if run.travel != null else 0     # PAGES-01：巡路员的挎包
 	if left > 0:
 		out.append({"name": Names.of(run.items.get_def(LogPages.SATCHEL)), "side": UiText.t("hud.new_place_next") if left == 1 else UiText.t("hud.new_place_left") % left, "def": null})
+	var backs := run.return_backs_left() if run != null else 0     # BAG-EVEN-02：折返包
+	if backs > 0:
+		out.append({"name": Names.of(run.items.get_def(&"return_pack")), "side": UiText.t("hud.backs_left") % backs, "def": null})
 	for id_ in run.meta_buffs:
 		if is_tech_buff(id_):
 			continue     # 作者 11-30：科技效果不列
