@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_nvuew"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qmpy6"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_s48sb"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_i1kvh"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_05ker"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_f8seg"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_slfye"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_jhejv"]
+
+[sub_resource type="Resource" id="Resource_6csgd"]
+script = ExtResource("7_slfye")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("6_f8seg")
+id = &"cargo_eggs"
+display_name = "一篮鸡蛋"
+display_names = {
+"en": "Basket of Eggs"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_6csgd")
+weight = 4
+tags = Array[StringName]([&"commission"])
+material = "wood"

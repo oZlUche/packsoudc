@@ -1,0 +1,21 @@
+{
+  "id": "relic_mirror_2",
+  "display_name": "镜子碎块二",
+  "display_names": {
+    "en": "Mirror Shard 2"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "unique"
+  ],
+  "material": "gem"
+}

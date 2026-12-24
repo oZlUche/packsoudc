@@ -48,6 +48,7 @@ func _go() -> void:
 	for key: String in ["boss_won", "battles_won"]:
 		rs.tally[key] = 1
 	f._flush()
+	f.leave_trophy()     # TROPHY-01
 	_give(f, &"steel_axe", true)
 	_give(f, &"poison_vial", true)
 	(game.overlay() as LinkScreen).choose(f.link_targets()[0])

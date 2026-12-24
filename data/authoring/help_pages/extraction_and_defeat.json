@@ -13,6 +13,8 @@
     "vitality",
     "safe_box",
     "countdown_and_closing",
-    "settlement_and_warehouse"
+    "settlement_and_warehouse",
+    "ways_out",
+    "linked_trip"
   ]
 }

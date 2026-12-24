@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_rpy7r"]
+
+[resource]
+script = ExtResource("1_rpy7r")
+id = &"second_map"
+display_name = "还没走够"
+display_names = {
+"en": "Not Done Walking"
+}
+description = "打赢首领后接着走，把下一张图的首领也打赢。"
+descriptions = {
+"en": "After beating a boss, press on and beat the next map's boss too."
+}
+order = 35
+kind = &"feat"
+target = &"second_map"

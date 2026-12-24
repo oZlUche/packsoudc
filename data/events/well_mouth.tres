@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_jqlxo"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_w0e7a"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_4nu2x"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_vbyap"]
+
+[sub_resource type="Resource" id="Resource_dfmrg"]
+script = ExtResource("1_jqlxo")
+label = "下井"
+labels = {
+"en": "Climb down"
+}
+
+[resource]
+script = ExtResource("4_vbyap")
+id = &"well_mouth"
+title = "一口旧井"
+titles = {
+"en": "The Old Well"
+}
+text = "井沿上磨出了三道绳印，有一道是新的。"
+texts = {
+"en": "Three rope marks are worn into the rim. One of them is new."
+}
+options = Array[ExtResource("1_jqlxo")]([SubResource("Resource_dfmrg")])

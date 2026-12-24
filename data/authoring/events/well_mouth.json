@@ -1,0 +1,19 @@
+{
+  "id": "well_mouth",
+  "title": "一口旧井",
+  "titles": {
+    "en": "The Old Well"
+  },
+  "text": "井沿上磨出了三道绳印，有一道是新的。",
+  "texts": {
+    "en": "Three rope marks are worn into the rim. One of them is new."
+  },
+  "options": [
+    {
+      "label": "下井",
+      "labels": {
+        "en": "Climb down"
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [RUINS-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第三十批.md#ruins-boss-03) | 废墟第三位首领 | claude-3 | `collab/ruins-boss-03-r1` | 已指定，待开工 |
 > | [HOUR-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第三十批.md#hour-boss-03) | 沙漏第三位首领 | claude-3 | `collab/hour-boss-03-r1` | 已指定，待开工 |
-> | [HULK-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第三十批.md#hulk-boss-03) | 船骸第三位首领 | fix-01 | `collab/hulk-boss-03-r1` | 已指定，待开工 |
+> | [HULK-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第三十批.md#hulk-boss-03) | 船骸第三位首领 | fix-01 | `collab/hulk-boss-03-r1` | 已认领，开发中 |
 >
 > 全稿都已接手。
 
