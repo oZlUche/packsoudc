@@ -24,6 +24,8 @@ const ALL := {
 	&"stamina_gnaw": "res://core/battle/tricks/stamina_gnaw.gd",     # MAP07-B
 	&"ballast_load": "res://core/battle/tricks/ballast_load.gd",
 	&"lamp_mend": "res://core/battle/tricks/lamp_mend.gd",
+	&"loop_snare": "res://core/battle/tricks/loop_snare.gd",     # HUNTER-03
+	&"hollow_pack": "res://core/battle/tricks/hollow_pack.gd",
 	&"anchor_drop": "res://core/battle/tricks/anchor_drop.gd",     # MAP07-D
 	&"tide_rise": "res://core/battle/tricks/tide_rise.gd",
 	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
@@ -149,6 +151,16 @@ func hurt(_ctx: BattleContext, _owner: CombatantRuntime, _amount: int) -> void:
 ## 自己的规则这一次的冷却
 func period(_rc: RuleContext, base: int) -> int:
 	return base
+
+
+## HUNTER-03：对面的规则这一次的冷却
+func hinder(_rc: RuleContext, base: int) -> int:
+	return base
+
+
+## HUNTER-03：对面的规则到点求值完，排下一次之前（这一轮的冷却在出手前就定好了，要改在这里补）
+func foe_fired(_rc: RuleContext) -> void:
+	pass
 
 
 ## 开战时那一轮冷却走多久（只问一次）

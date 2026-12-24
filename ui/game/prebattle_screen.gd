@@ -825,11 +825,12 @@ func _refresh() -> void:
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	var snared := snare_uid(flow.run, spec, player_spec)
 	if bv is InventoryView:
+		(bv as InventoryView).snare_key = "trick.loop_mark" if spec != null and spec.trick == &"loop_snare" else "snare.mark"
 		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
 		(bv as InventoryView).foe_zone = spec.trick if spec != null else &""     # MAP07-D：司锚人砸哪列、水淹哪几行
 	if _inv != null and _inv.hull_view != null:
 		_inv.hull_view.refresh()
-	if snared > 0:
+	if snared > 0 and spec.snares:
 		spec.snare_aim = Names.of_item(flow.run.board.get_item(snared))
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
@@ -876,9 +877,13 @@ static func crown_hint(run: RunState, spec: CombatantSpec) -> String:
 
 ## MAP06-D：对手是合抱老树时，第一下会缠玩家的哪把（uid；别的敌人、没得缠 = -1）
 static func snare_uid(run: RunState, foe: CombatantSpec, me: CombatantSpec) -> int:
-	if run == null or foe == null or not foe.snares:
+	if run == null or foe == null:
 		return -1
-	var uid := BranchSnare.target_of(run.battle_board(), me)
+	var uid := 0
+	if foe.trick == &"loop_snare":     # HUNTER-03 下套子的
+		uid = FoePrepare.strongest_uid(run.battle_board(), me)
+	elif foe.snares:
+		uid = BranchSnare.target_of(run.battle_board(), me)
 	return uid if uid > 0 else -1
 
 
@@ -1235,10 +1240,10 @@ static func marcus_opening_hint(run: RunState, spec: CombatantSpec) -> String:
 	var zh := UiText.lang == "zh"
 	var dirs := ["上", "右", "下", "左"] if zh else ["Top", "Right", "Bottom", "Left"]
 	var entries: Array[String] = []
-	for uid in BattleContext.marcus_opening_preview(spec):
+	for uid in MarcusBattle.opening_preview(spec):
 		var item := run.board.get_item(uid)
 		if item != null:
-			entries.append("%s %s" % [dirs[int(spec.marcus_opening_directions[uid])], Names.of(item.def)])
+			entries.append("%s %s" % [dirs[int((spec.role as MarcusBattle).directions[uid])], Names.of(item.def)])
 	if entries.size() < 2:
 		return ""
 	var chain := " → ".join(entries)

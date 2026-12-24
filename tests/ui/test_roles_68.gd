@@ -74,16 +74,16 @@ static func _play(t: TestCase, game: Variant, id: StringName, branch: String) ->
 	copy.character = r.character
 	if id == &"mechanist":
 		var spec := copy.compile_player()
-		t.check(not preload("res://core/run/role_rules.gd").train_hint(copy).is_empty(), "正式预览有反馈")
+		t.check(not MechanistRun.train_hint(copy).is_empty(), "正式预览有反馈")
 		for key in keys:
-			t.eq(spec.gear_cards.get(key, 0), 1, "层数进入驱动 %s" % key)
+			t.eq(MechanistBattle.of(spec).cards.get(key, 0), 1, "层数进入驱动 %s" % key)
 		var other := &"card_mechanist_series" if branch == "parallel" else &"card_mechanist_parallel"
 		t.check(not lv.eligible(other), "读档保留互斥")
 		var saved := LevelModule.of(copy)
 		saved.paused = true
-		t.eq(copy.compile_player().gear_cards.get(branch, 0), 0, "暂停失效")
+		t.eq(MechanistBattle.of(copy.compile_player()).cards.get(branch, 0), 0, "暂停失效")
 		saved.paused = false
-		t.eq(copy.compile_player().gear_cards.get(branch, 0), 1, "恢复无需重选")
+		t.eq(MechanistBattle.of(copy.compile_player()).cards.get(branch, 0), 1, "恢复无需重选")
 		var result := preload("res://tests/run/test_train_67.gd")._fight(4, 1, 20, true, branch)
 		t.eq(result.spent, 8, "不增加费用")
 		t.eq(result.hits, 3, "不增加次数")

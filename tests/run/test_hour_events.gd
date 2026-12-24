@@ -57,7 +57,8 @@ static func run_content(t: TestCase) -> void:
 					t.check(pools.has((o as GivePoolItem).pool), "%s 的池 %s 在" % [eid, (o as GivePoolItem).pool])
 		t.check(free, "%s 有不带条件的选项" % eid)
 	for eid in IDS:
-		t.eq((c.events[eid] as EventDef).options.size(), 3, "%s 三个选项" % eid)
+		var common := (c.events[eid] as EventDef).options.filter(func(o: EventOption) -> bool: return not o.requires.any(func(r: EventCondition) -> bool: return r is CharacterIs))
+		t.eq(common.size(), 3, "%s 谁来都有的三个选项" % eid)
 	for eid in IDS + SUBS:
 		t.check(EventArt.key_for(eid) != &"", "%s 有插图键（暂无图走回退）" % eid)
 
@@ -91,8 +92,8 @@ static func run_labels(t: TestCase) -> void:
 	t.begin("HOUR-EVENT-01 · 选项照事件屏的拼法拼出来：占位符都填上，写出得失的数（中英文）")
 	var c := E._content()
 	var want := {
-		&"event_clock_pinned": [["1", "15"], ["2"], []],
-		&"event_clock_vendor": [["20"], [], []],
+		&"event_clock_pinned": [["1", "15"], ["2"], ["1"], []],
+		&"event_clock_vendor": [["20"], [], ["10", "25"], []],
 		&"event_clock_lockers": [[], ["3"], []],
 		&"event_clock_windup": [["10"], [], []],
 	}
@@ -163,10 +164,10 @@ static func run_pinned(t: TestCase) -> void:
 	var st := s3.events.option_state(0)
 	t.check(not bool(st["ok"]), "体力 1：硬拽灰掉")
 	t.check(String(st["why"]) != "", "写了原因")
-	t.check(bool(s3.events.option_state(1)["ok"]) and bool(s3.events.option_state(2)["ok"]), "另外两个能选")
+	t.check(bool(s3.events.option_state(1)["ok"]) and bool(s3.events.option_state(3)["ok"]), "另外两个能选")
 	t.check(not s3.events.choose(0), "灰掉的选不了")
 	var g3 := _ground_ids(s3)
-	t.check(s3.events.choose(2), "离开")
+	t.check(s3.events.choose(3), "离开")
 	t.eq(_ground_ids(s3), g3, "离开什么都不给")
 	s3.dispose()
 

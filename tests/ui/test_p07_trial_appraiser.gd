@@ -53,6 +53,23 @@ static func _press(b: Button) -> bool:
 	return true
 
 
+## QA-Trial-Viewport T14: under --headless the engine leaves a popup_centered sub-window at 1x1, so the
+## window's scaled content transform is singular and push_input reports det == 0. Give the window the size
+## open() asked for (same formula); a window that already has a real size (graphics run) is left alone.
+static func _fit(w: Window) -> void:
+	if _keys_ok(w):
+		return
+	var avail := Vector2(w.get_parent().get_viewport().get_visible_rect().size)
+	var d := Vector2(W.DESIGN)
+	w.size = Vector2i(d * minf(1.0, minf(avail.x / d.x, avail.y / d.y) * 0.94))
+	w.position = Vector2i((avail - Vector2(w.size)) * 0.5)
+
+
+## Keys only go in through an invertible window transform
+static func _keys_ok(w: Window) -> bool:
+	return w.size.x > 1 and w.size.y > 1 and w.get_final_transform().determinant() != 0.0
+
+
 ## A key as the pad or the keyboard sends it: pressed, then released (a button acts on the release)
 static func _key(w: Window, action: String) -> void:
 	for down in [true, false]:
@@ -115,6 +132,8 @@ static func frame_trial_appraiser_flow(t: TestCase, root: Window) -> void:
 		if w == null:
 			t.check(false, "%s：开出挑战窗" % tag)
 			continue
+		_fit(w)
+		t.check(_keys_ok(w), "%s：送键前窗口有实际尺寸、变换可逆" % tag)
 		t.check(w.title == W.tx("title") and w._badge.text == W.tx("badge") and w.sample() == T.S_PAIR and not w.goal_open
 			and w.result.is_empty() and w.refused.is_empty() and int(w.state["pick"]["uid"]) == 0, "%s：标明演练，原题，目标收起，未选" % tag)
 		t.eq(_focus(w), "slot:1401:0", "%s：焦点在 1 号槽 0" % tag)
@@ -173,6 +192,8 @@ static func frame_trial_appraiser_flow(t: TestCase, root: Window) -> void:
 		_close(w)
 		opener.grab_focus()
 		w = W.open(root, T.S_PAIR, kept)
+		_fit(w)
+		t.check(_keys_ok(w), "%s：重开后送键前窗口有实际尺寸、变换可逆" % tag)
 		t.check(int(w.state["pick"]["uid"]) == 0 and R.left(w.state["rec"]) == 0 and w.log_lines().size() == 1 and bool(T.judge(w.state)["met"])
 			and w.result.is_empty(), "%s：按保留状态重开：记录在，选择不在" % tag)
 		w.toggle_goal()

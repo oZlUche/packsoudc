@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_join",
+  "display_name": "合相",
+  "display_names": {
+    "en": "Conjunction"
+  },
+  "tags": [
+    "card_astrologer_join"
+  ]
+}

@@ -164,7 +164,7 @@ static func _cells_in_board(board: GridInventory, cells: Array, origin: Vector2i
 	return true
 
 static func _has_blocking_pin(board: GridInventory, bag_uid: int, cells: Array, origin: Vector2i) -> bool:
-	var inside := board.contents_of(bag_uid)
+	var inside := board.packed_in(bag_uid)
 	for inst in board.items():
 		if inst.uid == bag_uid:
 			continue
@@ -195,7 +195,7 @@ static func _collect_drops(board: GridInventory, bag_uid: int, cells: Array, ori
 			conflict_bags[inst.uid] = true
 	for uid in conflict_bags:
 		drops[uid] = true
-		for content_uid in board.contents_of(uid):
+		for content_uid in board.packed_in(uid):
 			drops[content_uid] = true
 		for strad_uid in board.straddlers_of(uid):
 			drops[strad_uid] = true
@@ -283,7 +283,7 @@ static func _prepare_dims(board: GridInventory, bag: ItemInstance, new_dims: Vec
 
 static func _collect_drops_all(board: GridInventory, bag_uid: int, cells: Array, origin: Vector2i) -> Array:
 	var excluded: Dictionary = {}
-	for uid_value in board.contents_of(bag_uid):
+	for uid_value in board.packed_in(bag_uid):
 		excluded[int(uid_value)] = true
 	for uid_value in board.straddlers_of(bag_uid):
 		excluded[int(uid_value)] = true
@@ -297,7 +297,7 @@ static func _collect_drops_all(board: GridInventory, bag_uid: int, cells: Array,
 			continue
 		drops[inst.uid] = true
 		if board.acts_as_bag(inst.def):
-			for content_uid in board.contents_of(inst.uid):
+			for content_uid in board.packed_in(inst.uid):
 				drops[int(content_uid)] = true
 			for strad_uid in board.straddlers_of(inst.uid):
 				drops[int(strad_uid)] = true

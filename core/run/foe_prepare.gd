@@ -24,6 +24,12 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
 		&"cage_song":
 			foe.trick_names = noisy_names(run.battle_board(), run.compile_player(true))
+		&"loop_snare":     # HUNTER-03
+			var hardest := strongest_uid(run.battle_board(), run.compile_player(true))
+			foe.trick_uids.assign([hardest] if hardest > 0 else [])
+			foe.trick_names.assign([Names.of_item(run.battle_board().get_item(hardest))] if hardest > 0 else [])
+		&"hollow_pack":
+			foe.trick_value = HollowPack.bonus_of(run.battle_board().free_cell_count())
 		&"nest_rob":     # ELITE-04
 			foe.trick_names = healing_names(run.battle_board(), run.compile_player(true))
 		&"rope_cut":
@@ -74,6 +80,23 @@ static func heaviest(board: GridInventory) -> ItemInstance:
 		if w > most or (w == most and best != null and item.uid < best.uid):
 			best = item
 			most = w
+	return best
+
+
+## 伤害最高、会自己出手的那把武器（没有 = 0）；一样高取最靠上、再取最靠左的
+static func strongest_uid(board: GridInventory, me: CombatantSpec) -> int:
+	var best := 0
+	var most := -1
+	var at := Vector2i.ZERO
+	for it in (me.items if me != null and board != null else []):
+		if not it.tags.has(&"weapon") or not it.is_active() or it.stopped or not board.has_item(it.source_uid):
+			continue
+		var damage := it.stats.total_of(BattleStats.DAMAGE, 0) if it.stats != null else 0
+		var top := BranchSnare._top_left(board.get_item(it.source_uid))
+		if damage > most or (damage == most and (top.y < at.y or (top.y == at.y and top.x < at.x))):
+			best = it.source_uid
+			most = damage
+			at = top
 	return best
 
 

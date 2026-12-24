@@ -28,5 +28,8 @@ item_tags = Array[StringName]([&"burst"])
 loadout = SubResource("Resource_7gw6n")
 board = Vector2i(5, 4)
 bagless = true
+loot_chance = {
+"figurehead": 1
+}
 signature_only = true
 trick = &"anchor_drop"

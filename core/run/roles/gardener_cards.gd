@@ -2,7 +2,7 @@
 ##
 ## 摆法只在 [method view] 里算一次：哪几件作物连成一丛、哪几件被围住、每把武器嫁接到什么。棋盘带着入口
 ## （[member GridInventory.garden]），相邻判定、负重、悬浮窗和背包高亮都读同一份，试摆的副本也跟着算。
-## - 质变（只给无信者）：【嫁接】武器轮流触发挨着的作物（结算在 [code]core/battle/garden_battle.gd[/code]）；
+## - 质变（只给无信者）：【嫁接】武器轮流触发挨着的作物（结算在 [GardenerBattle]）；
 ##   【连根】贴着同一丛作物的道具互相算相邻；【篱笆】围住的道具不计负重
 ## - 基础（什么信仰都能拿）：轻装采收、顺手采摘、辨草、细嚼慢咽、饭后赶路、配菜、荆棘、疏枝、百草识
 ## 跟这一局走的数记在 [member RunState.gardener]：`ate` 饭后赶路攒了几件、`back` 返还过几点倒计时、`chew` 下一战的开场护甲、`seen` 搜到过的作物
@@ -350,14 +350,11 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 	var chew := int(run.gardener.get("chew", 0))
 	if chew > 0:
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * chew / 100.0)
-	var garden := {}
-	var graft := {}
+	var me := GardenerBattle.of(spec)
 	var rows: Dictionary = run.board.garden_view().get("graft", {})
 	for uid: int in rows:
 		if spec.item_of(uid) != null:
-			graft[uid] = (rows[uid] as Array).duplicate(true)
-	if not graft.is_empty():
-		garden["graft"] = graft
+			me.graft[uid] = (rows[uid] as Array).duplicate(true)
 	var prune := _at(PRUNE_PCT, rank(run, "prune"))
 	var thorn := _at(THORN_PCT, rank(run, "thorn"))
 	var sides := _at(SIDES_PCT, rank(run, "sides"))
@@ -366,7 +363,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		if crop_of(it.def) == &"":
 			continue
 		if thorn > 0:
-			garden["thorn"] = thorn
+			me.thorn = thorn
 		if it.is_benched():
 			continue
 		if FoodModule.is_fruit(it.def):
@@ -374,11 +371,10 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		if prune > 0:
 			for near in RuleBreakers.touching(run.board, it):
 				if run.board.get_item(near).def.has_tag(&"weapon") and spec.item_of(near) != null:
-					(garden.get_or_add("prune", {}) as Dictionary)[near] = prune
+					me.prune[near] = prune
 	if sides > 0 and not fruits.is_empty():
 		var less := sides * mini(SIDES_MAX, fruits.size())
 		spec.first_cost_pct = 100 - roundi((100 - spec.first_cost_pct) * (100 - less) / 100.0)
-	spec.garden = garden
 
 
 ## 真的开打：【细嚼慢咽】的护甲用掉了

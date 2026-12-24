@@ -85,7 +85,7 @@ static func _ctx(board: GridInventory, team: Dictionary = {}, max_stamina: float
 	rng.seed = 7
 	var me_rt := CombatantRuntime.from_spec(me, 0)
 	var foe_rt := CombatantRuntime.from_spec(foe, 1)
-	me_rt.marcus_team = team.duplicate(true)
+	MarcusBattle.of(me_rt).team = team.duplicate(true)
 	var ctx := BattleContext.create(me_rt, foe_rt, rng)
 	ctx.overtime = OvertimeRules.or_default(null)
 	return ctx

@@ -90,6 +90,7 @@ func refresh() -> void:
 	_over.set_inventory(_run.battle_board(low))
 	_over.seams = _real.seams
 	_over.ground = _real.ground
+	_over.snare_key = _real.snare_key
 	_over.snare_uid = _real.snare_uid
 	_over.foe_zone = _real.foe_zone     # MAP07-D：标在歪过去以后的那块上
 	_over.foe_low = low

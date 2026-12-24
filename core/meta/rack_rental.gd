@@ -72,7 +72,7 @@ static func _move(board: GridInventory, next: ItemInstance) -> Dictionary:
 	var inside: Array[ItemInstance] = []
 	board.begin_batch()
 	if old != null:
-		for uid in board.contents_of(old.uid) + board.straddlers_of(old.uid):
+		for uid in board.packed_in(old.uid) + board.straddlers_of(old.uid):
 			inside.append(board.get_item(uid))
 	var spots := inside.map(func(i: ItemInstance) -> Array: return [i.origin, i.rotation])
 	for inst in inside:

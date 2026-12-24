@@ -72,10 +72,10 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		var card := StringName("card_%s_%s" % [id, key])
 		t.eq(lv.count_of(card), 1, "续玩保留 %s" % card)
 		if gear:
-			t.eq(spec.gear_cards.get(key), 1, "出战带入 %s" % card)
+			t.eq(MechanistBattle.of(spec).cards.get(key), 1, "出战带入 %s" % card)
 			t.check(not lv.eligible(card), "质变不可重复")
 	if id == &"marcus":
-		t.eq(spec.hold_rank, 1, "坚守传入")
+		t.eq(MarcusBattle.of(spec).hold, 1, "坚守传入")
 		var sword := ItemInstance.create(r.items.get_def(&"knife"))
 		t.check(r.board.place(sword, Vector2i(3, 0)), "军功牌上侧摆刀")
 		t.eq(Amps.by_item(r.compile_player(), &"marcus_steady").get(sword.uid), 10, "贴牌带入首击")
@@ -104,17 +104,16 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 
 
 static func _appointment(t: TestCase, r: RunState) -> void:
-	const Rules := preload("res://core/run/role_rules.gd")
 	var cd := CountdownModule.of(r)
 	t.check(cd != null and cd.has_countdown(), "有倒计时")
 	if cd == null:
 		return
-	for dest in Rules.targets(r):
+	for dest in AstrologerChart.targets(r):
 		if dest not in r.travel.available_moves():
 			continue
 		var path: Array[int] = [dest]
 		var orig := ActionPreview.of(r, path)
-		if orig.get(ActionPreview.COUNTDOWN, 0) <= 0 or not Rules.rechart(r, dest, 0):
+		if orig.get(ActionPreview.COUNTDOWN, 0) <= 0 or not AstrologerChart.rechart(r, dest, 0):
 			continue
 		var adjusted := ActionPreview.of(r, path)
 		t.eq(adjusted[ActionPreview.COUNTDOWN], 0, "赴约预览只退倒计时")

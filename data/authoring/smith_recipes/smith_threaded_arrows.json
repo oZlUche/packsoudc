@@ -1,0 +1,10 @@
+{
+  "id": "smith_threaded_arrows",
+  "output": "threaded_arrows",
+  "inputs": {
+    "hardwood_plank": 1,
+    "linen_bolt": 1
+  },
+  "funds": 40,
+  "group": "bow"
+}

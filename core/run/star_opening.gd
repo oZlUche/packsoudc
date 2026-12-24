@@ -13,6 +13,8 @@ var elements := {}
 var sealed := {}
 ## 分光镜改过属性的：uid → [第几条线, 字母]。只影响读线，不进存档，每次编译前重算
 var recolor := {}
+## 借星：线尾多读的盘外一件 [第几条线, uid, 字母]；空 = 没有。同上，每次编译前重算
+var tail: Array = []
 var recipes: Array = []
 var calibration := 0
 
@@ -28,6 +30,9 @@ func compile_into(input: CompileInput, run: RunState, commit: bool, native_armor
 	var lines := Grid.read(run.board, active_uid, models[bag.def.id], elements, sealed, recolor)
 	if lines.is_empty():
 		return 0.0
+	if not tail.is_empty():
+		lines[tail[0]]["text"] += String(tail[2])
+		lines[tail[0]]["uids"].append(int(tail[1]))
 	var hits := distance.evaluate(Matcher.resolve(lines, recipes), commit, calibration)
 	for i in hits.size():
 		var locked := distance.locked_id(i)

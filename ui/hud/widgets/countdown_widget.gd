@@ -72,8 +72,8 @@ func watch() -> Array[Signal]:
 	if f != null:
 		sigs.append(f.advanced)
 	var food := FoodModule.of(run)
-	if food != null and run.character_id == GardenerCards.CHARACTER:
-		sigs.append(food.food_changed)     # GARDENER-03【饭后赶路】
+	if food != null:
+		sigs.append(food.food_changed)     # 吃东西也可能拨回倒计时
 	return sigs
 
 

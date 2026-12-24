@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_quit",
+  "display_name": "见好就收",
+  "display_names": {
+    "en": "Quit While Ahead"
+  },
+  "tags": [
+    "card_gambler_quit"
+  ]
+}

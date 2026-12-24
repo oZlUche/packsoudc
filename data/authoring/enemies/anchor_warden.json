@@ -28,6 +28,9 @@
     4
   ],
   "bagless": true,
+  "loot_chance": {
+    "figurehead": 1
+  },
   "signature_only": true,
   "trick": "anchor_drop"
 }

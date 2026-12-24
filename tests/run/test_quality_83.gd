@@ -62,7 +62,7 @@ static func run_card(t: TestCase) -> void:
 			var gain: Dictionary = gain_raw as Dictionary
 			t.eq(String(gain.get("id", "")), "flat", "获得词条 id 正确")
 			t.eq(int(gain.get("value", 0)), flat_staff_value, "获得词条数值正确")
-			t.check(String(gain.get("text", "")).contains("flat"), "获得信息可直接显示")
+			t.check(String(gain.get("text", "")).contains("+%d" % flat_staff_value), "获得信息可直接显示")
 		var covered_raw: Variant = rows[0].get("covered", {})
 		t.check(covered_raw is Dictionary and (covered_raw as Dictionary).is_empty(), "追加时没有被覆盖词条")
 	t.check(not target.state.has(ItemAffixes.KEY), "预览不向空目标写词条键")
@@ -97,7 +97,7 @@ static func run_card(t: TestCase) -> void:
 			edge_overwrite = true
 		if ti2 == 1:
 			edge_append = true
-	t.eq(edge_overwrite, false, "复杂空间槽不能被普通数字词条覆盖")
+	t.check(edge_overwrite, "贴边也在词条表里，能暂时盖住（SCAV-MOVE-01）")
 	t.check(edge_append, "复杂槽保留时仍可追加数字空位")
 	var target_flat_pct: ItemInstance = _make(db, &"grand_magus_staff", [flat_roll, pct_roll])
 	var dup_rows: Array[Dictionary] = Transfer.preview(source, target_flat_pct, db, [], 1)
@@ -108,7 +108,7 @@ static func run_card(t: TestCase) -> void:
 			bad_dup_target = true
 	t.eq(bad_dup_target, false, "目标最终不允许重复词条")
 	var edge_source: ItemInstance = _make(db, &"grand_magus_staff", [edge_roll])
-	t.eq(Transfer.preview(edge_source, target, db, [], 1).size(), 0, "非普通数字词条不进入转移")
+	t.eq(Transfer.preview(edge_source, target, db, [], 1).size(), 1, "贴边也能移（SCAV-MOVE-01：能移什么看词条表）")
 	var malformed_source: ItemInstance = ItemInstance.create(staff)
 	malformed_source.state[ItemAffixes.KEY] = {"v": 999, "rolls": []}
 	t.eq(Transfer.preview(malformed_source, target, db, [], 1).size(), 0, "畸形源词条整份拒绝")
