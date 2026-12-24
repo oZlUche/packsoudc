@@ -80,7 +80,7 @@ static func run_nest_intel(t: TestCase) -> void:
 	t.eq(foe.trick_names.size(), 2, str(foe.trick_names))
 	t.check(FoeTrick.intel(foe).contains(Names.of(c.items.get_def(&"salve"))), FoeTrick.intel(foe))
 	foe.trick_names.clear()
-	t.check(FoeTrick.intel(foe).contains("没有回血的东西"), FoeTrick.intel(foe))
+	t.check(FoeTrick.intel(foe).contains("没有恢复生命的东西"), FoeTrick.intel(foe))
 
 
 static func run_moss(t: TestCase) -> void:

@@ -1288,9 +1288,9 @@ const TEXT := {
 	"trick.tide_up": {"zh": "水涨到第 %d 行", "en": "The water rises to row %d"},
 	"trick.tide_down": {"zh": "水退到第 %d 行", "en": "The water falls to row %d"},
 	"trick.tide_wet": {"zh": "，泡着%s", "en": ", soaking %s"},
-	"trick.nest": {"zh": "顺手牵羊：你每回复生命，他也回复你实际回上的 %d%%。满血时的治疗不算", "en": "Nest robber: whenever you regain health, he regains %d%% of what you actually got back. Healing at full health does not count"},     # ELITE-04
+	"trick.nest": {"zh": "顺手牵羊：你每回复生命，他也回复你实际回上的 %d%%。生命全满时的治疗不算", "en": "Nest robber: whenever you regain health, he regains %d%% of what you actually got back. Healing at full health does not count"},     # ELITE-04
 	"trick.nest_now": {"zh": "。会让他跟着回的：%s", "en": ". These would feed him: %s"},
-	"trick.nest_none": {"zh": "。你包里现在没有回血的东西", "en": ". Nothing in your bag heals you now"},
+	"trick.nest_none": {"zh": "。你包里现在没有恢复生命的东西", "en": ". Nothing in your bag heals you now"},
 	"trick.nest_hit": {"zh": "他跟着回复 %d 点生命", "en": "He regains %d health along with you"},
 	"trick.moss": {"zh": "长苔：每 %d 秒长回 %d 点【护甲】，最多长到开战时那么多。护甲被打空一次，就再也不长", "en": "Moss: every %d s it regrows %d Armor, up to what it started with. Empty the armor once and it never grows back"},
 	"trick.moss_mark": {"zh": "长苔", "en": "Moss"},
