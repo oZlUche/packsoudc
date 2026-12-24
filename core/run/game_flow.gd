@@ -1283,6 +1283,8 @@ func available_difficulties() -> Array[DifficultyDef]:
 
 ## 老手的「全部解锁」仍可临时直达，不写入永久入口。
 func main_map_open(chapter: ChapterDef) -> bool:
+	if SideAreas.is_side(chapter):     # AREA-01：小型区域各有各的入口条件
+		return SideAreas.open(meta, chapter, unlocked(StringName("side:" + String(chapter.id))))
 	return chapter.main_role != &"stage" or unlocked(StringName("main:" + String(chapter.id)))
 
 
@@ -3251,6 +3253,23 @@ func save_settings() -> bool:
 ##   （仓库里的东西拖上去那一刻已经离开仓库）。
 ## 两条路都在开局那一刻存 meta：带进去的从仓库拿走（按 uid 带入时保留来源和实物状态），撤离了回来，死了就是真没了。
 ## 生成不出图返回 null，停在开局屏
+## AREA-01：集市的对手从已经开放的主图里抽，稀罕货是那几张图的特产
+func lantern_input() -> Dictionary:
+	var pools: Array[String] = []
+	var rare: Array[String] = []
+	for c in available_chapters():
+		if c.main_role != &"":
+			pools.append(String(c.enemy_pool))
+			for id in c.local_items:
+				rare.append(String(id))
+	return {"pools": pools, "rare": rare}
+
+
+## 主图那样的一趟：不是教程，也不是小型区域。看路、标路的那些好处只在这时带上
+func _long_trip(chapter: ChapterDef) -> bool:
+	return not tutorial_chapters().has(chapter) and SideAreas.advances(chapter)
+
+
 ## FACTION-01：出征页挑的阵营专精 `{"faction", "pick", "reserve": 封存的那件在棋盘上的 uid}`，[method begin] 取走就清
 var specialty: Dictionary = {}
 ## 专精做不成、这一局没出发的原因
@@ -3278,6 +3297,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
+	if not SideAreas.advances(chapter):
+		difficulty = null     # AREA-01：小型区域没有难度可选
 	var spec_def := Commissions.faction(StringName(String(spec.get("faction", "")))) if specialty_open(chapter) else null
 	if spec_def != null and not Specialties.usable(meta.commissions, spec_def):
 		spec_def = null
@@ -3320,6 +3341,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
 		RunState.GUEST_INPUT: Commissions.here(meta.commissions) if meta != null else [],     # EVENT-MORE-02：在营地的几方
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
+	if chapter.lantern_rule != null:
+		inputs[LanternModule.ID] = lantern_input()     # AREA-01
 	if second_map and AtlasPerks.can_choose(meta, chapter):
 		inputs[AtlasPerks.MAP_SEED] = AtlasPerks.seed_of(p_seed, true)     # FACTION-04
 	second_map = false
@@ -3334,18 +3357,18 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 			return null     # 出征页本来就选不了，这里兜底
 		inputs[MapRubbing.INPUT] = rub
 		inputs.erase(AtlasPerks.MAP_SEED)
-	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
+	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and _long_trip(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
-	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and _long_trip(chapter):
 		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
-	if TechService.level(meta, WaymarkModule.TECH) > 0 and not tutorial_chapters().has(chapter):
+	if TechService.level(meta, WaymarkModule.TECH) > 0 and _long_trip(chapter):
 		inputs[WaymarkModule.ID] = {"level": TechService.level(meta, WaymarkModule.TECH)}     # TECH-LAB-01
 	var guild := GuildPerks.input_of(meta)
-	if not guild.is_empty() and not tutorial_chapters().has(chapter):
+	if not guild.is_empty() and _long_trip(chapter):
 		inputs[GuildModule.ID] = guild     # GUILD-02
-	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and not tutorial_chapters().has(chapter):
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and _long_trip(chapter):
 		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
-	if BellModule.has(meta) and not tutorial_chapters().has(chapter):
+	if BellModule.has(meta) and _long_trip(chapter):
 		inputs[BellModule.ID] = {"on": true}     # BELL-01
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
@@ -3535,7 +3558,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 
 ## FACTION-01：这一章能不能带阵营专精 —— 正式探索（教程、不许带入的切片都不行），营地里有哪一方到了试用的声望
 func specialty_open(chapter: ChapterDef) -> bool:
-	if meta == null or chapter == null or not chapter.allow_carry_in or tutorial_chapters().has(chapter) or not commissions_visible():
+	if meta == null or chapter == null or not chapter.allow_carry_in or not _long_trip(chapter) or not commissions_visible():
 		return false
 	return Specialties.factions().any(func(f: FactionDef) -> bool: return Specialties.status(meta.commissions, f) != Specialties.LOCKED)
 
@@ -4790,6 +4813,7 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			return
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
+		SideAreas.after_run(meta, run.chapter if run != null else null, result.steps)     # AREA-01
 		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true
@@ -4825,7 +4849,7 @@ func _settle_run() -> void:
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():
-			MapRubbing.settle(meta, run, result.is_extracted())     # RUBBING-01
+			MapRubbing.settle(meta, run, result.is_extracted() and SideAreas.advances(run.chapter))     # RUBBING-01
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
 			if meta.visiting != &"" and run != null and run.faith_enabled and (meta.visiting != P07HuntRun.HUNT or run.selected_faith == P07HuntRun.HUNT):
@@ -5867,7 +5891,9 @@ func _record_core_clear() -> void:
 	var next := run.chapter.main_successor
 	if next != &"" and meta.grant_unlock(StringName("main:" + String(next))):
 		meta.pending_maps.append(next)
-
+	for c in chapters:     # AREA-01：旁边的小型区域跟着开
+		if SideAreas.is_side(c) and c.side_area.requires_core == run.chapter.id and not meta.pending_maps.has(c.id):
+			meta.pending_maps.append(c.id)
 
 func _checkpoint_core_clear() -> void:
 	if not _needs_core_clear() or run.is_over() or meta.settled_runs.has(run.run_id) or not save():

@@ -1,0 +1,39 @@
+{
+  "id": "empty_market",
+  "display_name": "没有人的集市",
+  "display_names": {
+    "en": "The Empty Market"
+  },
+  "map_source": {
+    "mode": "PRESET",
+    "preset_path": "res://data/maps/empty_market.json"
+  },
+  "side_area": {
+    "requires_core": "frozen_ford"
+  },
+  "lantern_rule": {
+    "kinds": [
+      0,
+      0,
+      1,
+      2,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "enemy_pool": "standard_ruins",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "node_rules": "standard",
+  "economy_rules": "standard",
+  "order": 50,
+  "requires_unlock": "prologue2_done",
+  "auto_spawn": true,
+  "closing_extract": false,
+  "opening_qual_pick": false,
+  "step_limit": 10,
+  "map_skin": "imperial_camp",
+  "intro_event": "lantern_street"
+}

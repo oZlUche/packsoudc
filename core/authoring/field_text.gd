@@ -89,6 +89,9 @@ const LABELS := {
 	"root_rule": "根须规则", "steps_per_root": "每走几步长一格", "old_after": "长出来几步后变老", "cells_per_knot": "一片里几格老根换一块", "knot_item": "老根换成什么",
 	"pull_cost": "拔一片花几点行动钟", "root_weight": "每格根须多重", "root_haste": "每格让挨着的武器急速变多少（%）", "root_spares": "不受影响的武器材质",     # MAP06-B
 	"hull_rule": "船身规则", "period": "每几点行动钟换一次", "climb_cost": "往高处走多花几点", "search_shift": "低舷多搜、高舷少搜几次", "slide_limit": "开战最多滑几格",     # MAP07-A
+	"side_area": "小型区域", "requires_core": "要先击败哪张图的核心", "reopen_after": "再完成几次主图出征才又开", "advances_main": "推不推进主图", "clock_returns_home": "行动钟走完回营地",     # AREA-01
+	"lantern_rule": "没有人的集市", "kinds": "外围各摊卖哪一类", "goods": "每摊几件货", "table": "台面几列几行", "goods_cells": "一摊的货最多占几格", "rarity_from": "外围最低档", "rarity_to": "外围最高档",
+	"centre_rarity": "中间那摊必有的一档", "chance_each": "每直接拿一件遇敌加几（%）", "chance_max": "遇敌最高（%）", "foe_hp_percent": "对手生命多几成（%）",
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 

@@ -57,6 +57,8 @@ static func default_for(cat: String) -> String:
 
 ## 渲染好的浮窗文字（BBCode）
 static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> String:
+	if LanternRow.is_stall(node):     # AREA-01：走到跟前之前只看得见卖哪一类
+		return "[b]%s[/b]%s" % [UiText.t("lantern.title") % LanternRow.kind_name(node), "\n" + UiText.t("lantern.dark") if LanternRow.is_dark(node) else ""]
 	if node != null and Weather.hidden(run, node.id):     # WEATHER-01：雾里只说看不清
 		return TextTemplate.render(UiText.t("weather.hidden"), {})
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁

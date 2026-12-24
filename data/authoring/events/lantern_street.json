@@ -1,0 +1,19 @@
+{
+  "id": "lantern_street",
+  "title": "没有人的集市",
+  "titles": {
+    "en": "The Empty Market"
+  },
+  "text": "灯笼都点着。每个摊子后面有一张凳子，凳面磨得很亮。",
+  "texts": {
+    "en": "Every lantern is lit. Behind each stall stands a stool, its seat worn to a shine."
+  },
+  "options": [
+    {
+      "label": "走进去",
+      "labels": {
+        "en": "Walk in"
+      }
+    }
+  ]
+}

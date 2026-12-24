@@ -74,6 +74,8 @@ var boss_kills: int = 0
 var core_clears: Array[StringName] = []
 ## WEATHER-01：每张主图下一趟的天候 {图: 种类}，空串 = 晴天，没记 = 还没定过（也是晴天）
 var weather: Dictionary = {}
+## AREA-01：小型区域还要完成几次主图出征才又开（[SideAreas]），章节 id → 次数
+var side_waits: Dictionary = {}
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
@@ -1303,6 +1305,8 @@ func to_dict() -> Dictionary:
 		out["extracted_faces"] = _names_of(extracted_faces)
 	if not feats.is_empty():
 		out["feats"] = feats.duplicate()
+	if not side_waits.is_empty():
+		out["side_waits"] = side_waits.duplicate()     # AREA-01
 	if ice_road_learned:
 		out["ice_road_learned"] = true
 	if bunkhouse_learned:
@@ -1439,6 +1443,9 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:
 		for k in d.get(key, {}):
 			(m.get(key) as Dictionary)[String(k)] = int((d[key] as Dictionary)[k])
+	for k in d["side_waits"] if d.get("side_waits") is Dictionary else {}:
+		if int(d["side_waits"][k]) > 0:
+			m.side_waits[String(k)] = int(d["side_waits"][k])     # AREA-01
 	for k in d["weather"] if d.get("weather") is Dictionary else {}:
 		m.weather[String(k)] = String(d["weather"][k])     # WEATHER-01
 	for key in ["score", "runs", "extractions", "deaths", "best_value", "boss_kills", "battles_won", "market_seed",

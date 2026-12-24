@@ -2071,6 +2071,8 @@ func _rebuild_scales() -> void:
 		var last := flow.meta.flag(FLAG_LAST_SCALE) - 1
 		var same_map := flow.meta.flag(FLAG_LAST_MAP) == ch.order + 1
 		scale_id = options[last]["id"] if same_map and last >= 0 and last < options.size() else options[0]["id"]
+	if _diff_block != null:
+		_diff_block.visible = SideAreas.advances(ch)     # AREA-01：小型区域没有难度可选
 	_rebuild_map_list()
 	_sync_preview()
 
@@ -2141,7 +2143,7 @@ func _rebuild_map_list() -> void:
 			_map_list.add_child(_rub_row())
 		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
 			_map_list.add_child(_atlas_row())
-		if Sluice.has(flow.meta):
+		if Sluice.has(flow.meta) and SideAreas.advances(c):
 			_map_list.add_child(_sluice_row())
 		var opts := scale_options_of(c)
 		if opts.is_empty():
@@ -3402,6 +3404,8 @@ func _go_now() -> bool:
 	if stash != null:
 		stash.clear()
 	_pending.clear()
+	if c.side_area != null:
+		flow.show_intro()     # AREA-01
 	return true
 
 
