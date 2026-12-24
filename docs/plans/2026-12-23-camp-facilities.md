@@ -4,13 +4,12 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [RACK-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rack-01) | 驮具作坊 | claude-2 | `collab/rack-01-r1` | 已指定，待开工 |
+> | [RACK-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rack-01) | 驮具作坊 | claude-2 | `collab/rack-01-r1` | 已入 main #3216 |
 > | [BENCH-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#bench-01) | 试阵台 | fix-02 | `collab/bench-01-r1` | 已入 main #3192 |
-> | [RUBBING-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rubbing-01) | 旧地图册 | fix-04 | `collab/rubbing-01-r1` | 已指定，待开工 |
+> | [RUBBING-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rubbing-01) | 旧地图册 | fix-04 | `collab/rubbing-01-r1` | 已入 main #3217 |
 > | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎饵屋 | claude-4 | `collab/guild-02-r1` | 已入 main #3204 |
 > | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 借展厅 | claude-1 | `collab/envoy-02-r1` | 已入 main #3207 |
 > | [BENCH-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#bench-01) | 试阵台 | fix-02 | `collab/bench-01-r1` | 已指定，待开工 |
-> | [RUBBING-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rubbing-01) | 旧地图册 | fix-04 | `collab/rubbing-01-r1` | 已交付 |
 > | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎饵屋 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
 > | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 借展厅 | claude-1 | `collab/envoy-02-r1` | 已指定，待开工 |
 >
