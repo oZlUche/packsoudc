@@ -90,7 +90,7 @@ static func board_things(p_flow: GameFlow, board: GridInventory, view: Inventory
 			out.append([CodexMet.STAR, item_rect.bind(view, bag.uid)])
 			break
 	var run := p_flow.run
-	if run != null and run.board == board and run.character_id != &"astrologer" and StarHint.learned(run):     # STAR-READ-01：碰巧摆成的头一回
+	if run != null and run.board == board and not StarColumns.reads(run) and StarHint.learned(run):     # STAR-READ-01：碰巧摆成的头一回
 		for hit in StarHint.formed(run):
 			out.push_front([StarHint.FORMED, item_rect.bind(view, int(hit["uids"][0]))])
 	if p_flow.meta.stack_level > 0 and not board.stack_shut and board.items().size() > 1:

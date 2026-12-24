@@ -66,7 +66,7 @@ func fits(it: ItemInstance) -> Array[int]:
 static func learned(run: RunState) -> bool:
 	if run == null or run.board == null or run.star_core == null:
 		return false
-	if run.character_id == &"astrologer" or run.meta == null or run.meta.flag(FORMED) > 0:
+	if StarColumns.reads(run) or run.meta == null or run.meta.flag(FORMED) > 0:
 		return true
 	if StarLinesFill.laid_out(run).is_empty():
 		return false
