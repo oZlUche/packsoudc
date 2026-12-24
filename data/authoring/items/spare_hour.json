@@ -1,0 +1,20 @@
+{
+  "id": "spare_hour",
+  "display_name": "多出来的一小时",
+  "display_names": {
+    "en": "Spare Hour"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "gem"
+}

@@ -136,6 +136,11 @@ func fight_stake(_run: RunState, _me: CombatantSpec, _loss_cost: int) -> void:
 	pass
 
 
+## TECH-NEW-01【预演】：照真打的规矩把 [param me] 收拾好，这一局的东西一样都不动
+func rehearse(run: RunState, me: CombatantSpec, _type: StringName, loss_cost: int) -> void:
+	fight_stake(run, me, loss_cost)
+
+
 ## 打完了，战斗里欠下的在这里付
 func fight_settled(_run: RunState, _result: BattleResult) -> void:
 	pass

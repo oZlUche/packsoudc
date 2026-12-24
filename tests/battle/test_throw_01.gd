@@ -182,6 +182,8 @@ static func run_round_trip(t: TestCase) -> void:
 	me.throws.throw_away(rc, blade, StatMath.ONE)
 	var one := _shape(me)
 	t.check(one != was and me.throws.is_out(blade) and not me.throws.is_out(axe), "扔出一把：合计变了")
+	Throws.aside(me, func() -> void: t.eq(_shape(me), was, "母鹫、编目的人动手之前先当全在"))
+	t.eq(_shape(me), one, "办完照旧少着那一把")
 	me.throws.throw_away(rc, axe, 2 * StatMath.ONE)
 	ctx.now = StatMath.ONE
 	Throws.resolve_due(ctx)

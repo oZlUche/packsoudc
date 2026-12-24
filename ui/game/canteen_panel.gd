@@ -145,6 +145,8 @@ func show_brew(on: bool) -> void:
 	_pot_box.visible = not on
 	_side.visible = not on
 	_brew_btn.text = UiText.t("brew.back" if on else "brew.go")
+	if on and drag != null and drag.get_parent() is Control:
+		FirstMetNote.offer(drag.get_parent(), flow, [[CodexMet.BREW, FirstMetNote.rect_of.bind(brew.find_child("Book", true, false))]])     # HINT-01
 
 
 ## 两块盘换了（灰灯升档、读档）就重建视图；再刷右边的纸条

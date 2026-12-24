@@ -167,7 +167,7 @@ func _build(away: Array[int]) -> Dictionary:
 		if left == null:
 			out["gone"].append(uid)
 			continue
-		var diff := FeatherSnatch.diff(it.stats, left.stats)
+		var diff := FeatherSnatch._diff(it.stats, left.stats)
 		if not diff.is_empty():
 			out["items"][uid] = diff
 		if left.linked_uids != it.linked_uids:

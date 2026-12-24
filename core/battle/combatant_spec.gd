@@ -39,6 +39,8 @@ var snatcher := false
 var snatch_aim := ""
 ## 挨抓的一方：抓哪件、没有它时别的东西差多少（[method FeatherSnatch.plan]；空 = 没得抓）
 var snatch_plan: Dictionary = {}
+## RUINS-BOSS-03 挨登记的一方：每一次登记之后，那类东西给别的东西的加成少多少（[method BagCatalog.plan]）
+var catalog_plan: Array[Dictionary] = []
 
 ## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
 var beat := false
@@ -100,6 +102,8 @@ var items: Array[CompiledItem] = []
 var amps: Array[DamageAmp] = []
 ## 角色专属的战斗部分（报告 478）；没有 = null
 var role: RoleBattle = null
+## 星轨（STAR-LINES-01）；没有一条成形 = null
+var stars: StarLines = null
 ## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
 var first_cost_pct := 0
 ## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）

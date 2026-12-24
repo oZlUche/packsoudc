@@ -179,8 +179,8 @@ func _shift(who: CombatantRuntime, to: Dictionary) -> void:
 		_total(who, null if gone_was.has(uid) else was, null if off else set_)
 		_layer(who.block_layers, _blocks, uid, was, set_, BattleStats.BLOCK, off)
 		_layer(who.aegis_layers, _aegis, uid, was, set_, BattleStats.AEGIS, off)
-	who.block_layers.sort_custom(FeatherSnatch.higher)
-	who.aegis_layers.sort_custom(FeatherSnatch.higher)
+	who.block_layers.sort_custom(FeatherSnatch._higher)
+	who.aegis_layers.sort_custom(FeatherSnatch._higher)
 	who.item_base = items
 	who.item_links = _links.duplicate()
 	who.item_links.merge(to.get("links", {}), true)

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_f3qxv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_etjj7"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_e5olq"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_lflpv"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_fa2f1"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_8feeu"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_dojae"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_u124o"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_rfnge"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_bsc3d"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_mucle"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_fflun"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_jx3sq"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_30g5x"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_amxsh"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_axwx7"]
+
+[sub_resource type="Resource" id="Resource_13fwb"]
+script = ExtResource("4_lflpv")
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_8v2wc"]
+script = ExtResource("6_8feeu")
+
+[sub_resource type="Resource" id="Resource_8nt6v"]
+script = ExtResource("8_u124o")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_2bg8y"]
+script = ExtResource("9_rfnge")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_o7qui"]
+script = ExtResource("3_e5olq")
+trigger = SubResource("Resource_2bg8y")
+cadence = SubResource("Resource_13fwb")
+costs = Array[ExtResource("5_fa2f1")]([SubResource("Resource_8v2wc")])
+effects = Array[ExtResource("7_dojae")]([SubResource("Resource_8nt6v")])
+
+[sub_resource type="Resource" id="Resource_725w5"]
+script = ExtResource("10_bsc3d")
+base_stats = {
+"crit_chance": 0.2,
+"damage": 28
+}
+rules = Array[ExtResource("3_e5olq")]([SubResource("Resource_o7qui")])
+
+[sub_resource type="Resource" id="Resource_tug3o"]
+script = ExtResource("15_amxsh")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)])
+
+[resource]
+script = ExtResource("14_30g5x")
+id = &"balance_pole"
+display_name = "平衡杆"
+display_names = {
+"en": "Balance Pole"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_tug3o")
+rarity = 1
+weight = 5
+tags = Array[StringName]([&"weapon", &"melee", &"burst", &"two_hand", &"no_random_source"])
+material = "wood"
+combat = SubResource("Resource_725w5")

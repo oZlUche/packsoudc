@@ -65,9 +65,9 @@ static func plan(board: GridInventory, compile: Callable) -> Dictionary:
 		var left := rest.item_of(it.source_uid)
 		if left == null or it.source_uid == target.uid:
 			continue
-		var gap := diff(it.stats, left.stats)
-		if not gap.is_empty():
-			out["items"][it.source_uid] = gap
+		var diff := _diff(it.stats, left.stats)
+		if not diff.is_empty():
+			out["items"][it.source_uid] = diff
 		if left.linked_uids != it.linked_uids:
 			out["links"][it.source_uid] = left.linked_uids.duplicate()
 		if left.loaded != it.loaded:
@@ -75,7 +75,7 @@ static func plan(board: GridInventory, compile: Callable) -> Dictionary:
 	return out
 
 
-static func diff(from: StatSet, to: StatSet) -> Dictionary:
+static func _diff(from: StatSet, to: StatSet) -> Dictionary:
 	var out := {}
 	var keys := {}
 	for key in from.keys() + to.keys():
@@ -193,7 +193,7 @@ func _relayer(layers: Array[Dictionary], items: Dictionary, key: StringName) -> 
 			layers[i]["value"] = value
 		else:
 			layers.remove_at(i)
-	layers.sort_custom(higher)
+	layers.sort_custom(_higher)
 
 
 ## 逐件加进单位级合计、又跟着东西来去的属性：格挡和庇护按层算，上限不动，乘法单位元的不相加
@@ -202,7 +202,7 @@ static func sums(key: StringName) -> bool:
 		and BattleStats.default_base(key) == 0 and not BattleStats.ITEM_ONLY.has(key)
 
 
-static func higher(a: Dictionary, b: Dictionary) -> bool:
+static func _higher(a: Dictionary, b: Dictionary) -> bool:
 	return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"]))
 
 
@@ -222,7 +222,7 @@ func _put_back(v: CombatantRuntime) -> void:
 static func _restore(layers: Array[Dictionary], before: Array) -> void:
 	var kept := layers.filter(func(l: Dictionary) -> bool: return int(l["uid"]) <= 0)
 	layers.assign(kept + before.filter(func(l: Dictionary) -> bool: return int(l["uid"]) > 0))
-	layers.sort_custom(higher)
+	layers.sort_custom(_higher)
 #endregion
 
 

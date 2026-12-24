@@ -100,6 +100,7 @@ const COMBAT_EFFECTS := {
 	&"heal_missing": "res://core/battle/effects/heal_missing.gd",     # GARDENER-02
 	&"raise_own_block": "res://core/battle/effects/raise_own_block.gd",
 	&"wear_own_block": "res://core/battle/effects/wear_own_block.gd",     # SHIELD-01
+	&"swell_next": "res://core/battle/effects/swell_next.gd",     # WOOD-BOSS-03
 	&"push_neighbors": "res://core/battle/effects/push_neighbors.gd",
 }
 
