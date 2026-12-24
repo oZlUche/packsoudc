@@ -447,9 +447,9 @@ func _tab(by: int) -> void:
 
 
 func _go(s: Dictionary) -> void:
-	if is_instance_valid(target):
+	var was: Control = target if is_instance_valid(target) else null
+	if was != null:
 		_remember()
-	var was := target
 	if not (_reading and _in_tip(s["c"])):
 		_shut_tips()
 	target = s["c"]
@@ -459,7 +459,7 @@ func _go(s: Dictionary) -> void:
 	if s["off"]:
 		_show()
 	if _on_board(target) and not _carrying():
-		if is_instance_valid(was) and was != target:
+		if was != null and was != target:
 			_park()
 		(target.get_node("Cursor") as BoardCursor).enter(_local_to_global(was, s))
 	else:
@@ -549,9 +549,11 @@ func _settle(fresh: bool) -> void:
 func _new_home(all: Array[Dictionary]) -> Dictionary:
 	if _wish != null:
 		var c: Variant = _wish.get_ref()
-		_wish = null
-		for s: Dictionary in all:
+		if c == null or not is_instance_valid(c) or (c as Control).is_queued_for_deletion():
+			_wish = null
+		for s: Dictionary in all:     # 正被弹窗盖着就等它关了再过去
 			if s["c"] == c and not s["off"]:
+				_wish = null
 				return s
 	if _seen.is_empty() or _carrying():
 		return {}
@@ -722,7 +724,10 @@ func _detail() -> void:
 
 
 func _nudge(r: Range, by: float) -> void:
-	r.value += by * maxf(r.step, (r.max_value - r.min_value) / 20.0 if r.step <= 0.0 else 0.0)
+	if r is StoneSlider and not (r as StoneSlider).enabled:
+		return
+	var span := r.max_value - r.min_value     # 长的一下走二十分之一
+	r.value += by * (span / 20.0 if r.step <= 0.0 else r.step * maxf(1.0, floorf(span / r.step / 20.0)))
 
 
 ## 翻页：标过的一对键；没有就问它所在的那一屏（`key_page(by) -> bool`）；再没有就滚一屏
@@ -945,8 +950,14 @@ func spots() -> Array[Dictionary]:
 		if k > 0:
 			kinds[e["c"]] = k
 	var holds := {}     # 里面还包着能点的东西
+	var wraps := {}     # 里面那个自己报了好几处：外框不再另算一处
 	for c: Control in kinds:
 		var n := c.get_parent()
+		if c.has_method("key_spots"):
+			while n is Control and not wraps.has(n):
+				wraps[n] = true
+				n = n.get_parent()
+			n = c.get_parent()
 		while n != null and not holds.has(n):
 			holds[n] = true
 			n = n.get_parent()
@@ -958,7 +969,9 @@ func spots() -> Array[Dictionary]:
 			continue
 		var whole := c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)
 		var many := c.has_method("key_spots")
-		if not many and holds.has(c) and (kinds[c] == 1 or whole.get_area() > room.get_area() * BACKDROP):
+		if not many and (holds.has(c) and kinds[c] == 1 or wraps.has(c) and kinds[c] < 3):
+			continue
+		if not many and holds.has(c) and whole.get_area() > room.get_area() * BACKDROP:
 			continue
 		if not many and kinds[c] < 3 and whole.get_area() > room.get_area() * BACKDROP:
 			continue

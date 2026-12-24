@@ -95,6 +95,9 @@ func open(payload: Dictionary) -> void:
 	if not book.has_page(first):
 		first = book.ids()[0] if not book.ids().is_empty() else ""
 	open_page(first, false)
+	for c in _toc.get_children():
+		if c.has_meta("page") and String(c.get_meta("page")) == first:
+			KeyWalk.home(c)     # KEYS-01：开着哪页就停在哪页
 
 
 #region 公开动作（测试与输入都走这里）

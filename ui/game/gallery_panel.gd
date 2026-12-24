@@ -46,6 +46,8 @@ func setup(p_flow: GameFlow) -> void:
 	floor_view = Floor.new()
 	floor_view.setup(flow.meta.gallery, flow.items, CELL)
 	left.add_child(BoardFrame.wrap(floor_view, "plain", true))
+	var near: Array[BoardCursor] = []
+	BoardCursor.on(floor_view, Floor.Hand.new(floor_view), near)
 	floor_view.picked.connect(select)
 	floor_view.moved.connect(func(id: int, at: Vector2i, rot: int) -> void: _done(flow.place_statue(id, at, rot), id))
 	floor_view.shelved.connect(func(id: int) -> void: _done(flow.shelve_statue(id), id))

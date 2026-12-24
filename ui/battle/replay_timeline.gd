@@ -136,6 +136,15 @@ func x_of(t: float) -> float:
 	return pad() + (clampf(t / duration, 0.0, 1.0) if duration > 0.0 else 0.0) * w
 
 
+## KEYS-01：切成一段一段走，确认 = 跳到那一刻
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var step := (size.x - pad() * 2.0) / 24.0
+	for i in 24:
+		out.append(Rect2(pad() + step * i, 0.0, step, size.y))
+	return out
+
+
 func _gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:

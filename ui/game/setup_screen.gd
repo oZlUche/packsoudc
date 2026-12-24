@@ -2121,6 +2121,7 @@ func show_page(i: int) -> void:
 	_page = clampi(i, 0, last_page())
 	if was != _page:
 		close_guide()
+		KeyWalk.anew()
 	if _page == PAGE_MAP:
 		_sync_loose()     # ENDS-01
 	if _page == PAGE_MAP and was != PAGE_MAP:
@@ -3801,6 +3802,8 @@ func pick_spawn(id: int) -> bool:
 	spawn_id = id
 	_preview.selected = id
 	_refresh()
+	if not _enter_btn.disabled:
+		KeyWalk.turn_to(_enter_btn)
 	return true
 
 

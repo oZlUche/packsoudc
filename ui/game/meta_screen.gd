@@ -3194,6 +3194,7 @@ func toggle_system_menu() -> void:
 	col.add_child(ScrollKey.make(UiText.t("meta.system_main_menu"), flow.to_main_menu))
 	var settings_button := ScrollKey.make(UiText.t("map.pause_settings"), system_settings)
 	settings_button.name = "SystemSettings"
+	KeyWalk.home(settings_button)
 	col.add_child(settings_button)
 	col.add_child(ScrollKey.make(UiText.t("map.pause_encyclopedia"), func(): system_encyclopedia()))
 	ModalFocus.open(_sys_menu)

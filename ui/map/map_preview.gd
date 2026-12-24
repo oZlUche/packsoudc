@@ -568,6 +568,21 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+## KEYS-01：走得到的 = 每面旗、每个能挑的点
+func key_spots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for id in entry_ids():
+		out.append(Rect2(entry_point(id), Vector2.ZERO).grow(MARK_SIZE * 0.5))
+	for id: int in places if peeking else {}:
+		out.append(Rect2(place_point(id), Vector2.ZERO).grow(PLACE_SLOP))
+	return out
+
+
+## 还没挑旗就先停在第一面旗上
+func key_home() -> int:
+	return 0 if selected < 0 and not entries.is_empty() else -1
+
+
 ## 停到的入口换成 [param id]（-1 = 没有）；变了才重画、发 [signal entry_hovered]
 func set_hovered(id: int) -> void:
 	if id == hovered:

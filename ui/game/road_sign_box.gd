@@ -25,6 +25,7 @@ static func make() -> RoadSignBox:
 func plant(run: RunState, old: Array) -> void:
 	board = Board.make([], [], true)
 	board.changed.connect(_sync)
+	KeyWalk.home(board, 1)     # 还没拼时【立起来】是灰的
 	add_child(board)
 	_uses = UiTheme.vbox(4)
 	_uses.name = "Uses"

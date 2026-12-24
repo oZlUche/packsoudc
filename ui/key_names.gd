@@ -53,7 +53,9 @@ static func relabel(root: Node) -> void:
 
 
 static func _mark(c: Control, prop: StringName) -> void:
-	var now := String(c.get(prop))
+	if not c.get(prop) is String:
+		return     # 有的控件自己把 text 改成了别的
+	var now: String = c.get(prop)
 	var kept: Dictionary = c.get_meta(_KEPT, {})
 	var mine: Array = kept.get(prop, [])
 	if not mine.is_empty() and now == mine[1]:

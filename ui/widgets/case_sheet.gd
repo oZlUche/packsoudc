@@ -62,6 +62,13 @@ class Stamp extends Control:
 		var c := Vector2i((p / STAMP_CELL).floor())
 		return c.y * CaseFile.SIDE + c.x if Rect2i(0, 0, CaseFile.SIDE, CaseFile.SIDE).has_point(c) else -1
 
+	func key_spots() -> Array[Rect2]:
+		var out: Array[Rect2] = []
+		for i in cells.size():
+			@warning_ignore("integer_division")
+			out.append(Rect2(Vector2(i % CaseFile.SIDE, i / CaseFile.SIDE) * STAMP_CELL, Vector2.ONE * STAMP_CELL))
+		return out
+
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseMotion:
 			_over = _at((event as InputEventMouseMotion).position)
