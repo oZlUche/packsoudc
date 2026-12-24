@@ -168,6 +168,10 @@ static func run_lining(t: TestCase) -> void:
 		t.eq([rs.wallet.balance, int(r.get("refund", 0)), back], [int(row[1]) - int(row[2]) + int(row[3]), row[3], row[3]], "%d 张、%d 金押 %d" % [row[0], row[1], row[2]])
 		t.eq(GamblerPanel.result_line(rs).contains("退回 %d 金" % int(row[3])), int(row[3]) > 0, "结果里写退了多少：%s" % GamblerPanel.result_line(rs))
 		_end(rs)
+
+
+static func run_lining_edges(t: TestCase) -> void:
+	t.begin("翻口袋 · 赢了照常，离开时没结的一手不退")
 	var flow := _start(29)
 	var rs := flow.run
 	_take(rs, M.LINING, 2)
