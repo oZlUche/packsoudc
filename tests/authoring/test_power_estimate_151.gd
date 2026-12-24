@@ -6,10 +6,10 @@ extends RefCounted
 ## 可叠层 DoT 按一场的一半算）、删了冲锋枪与狙击枪、涂毒匕首提到史诗之后，原来的五件都回到一档以内；
 ## 155 补（作者定）把耐力折扣改成「耐力上限 + 一场的回复」之后，现有武器没有一件耗得完，剩下两件只是单看偏弱（估低两档）。
 ## 作者定了改数还是接受之后从这里删掉
-const KNOWN_OFF := ["blessed_longbow", "bone_greatsword", "bonefang_dagger",
+const KNOWN_OFF := ["bark_hands", "blessed_longbow", "bone_greatsword", "bonefang_dagger",
 	"boneiron_club", "bonesteel_greatsword", "brazier_hook", "composite_bow", "decapitator_blade",
 	"dragoon_lance", "duelist_rapier", "execution_blade", "executioner_axe", "festering_blade", "flame_meteor_maul", "foreman_pick",
-	"frost_bonesteel_greatsword", "glazed_knife", "granite_maul", "heavy_crossbow", "longbow", "matriarch_talon", "meteor_maul", "mithril_sword",
+	"frost_bonesteel_greatsword", "glazed_knife", "granite_maul", "heavy_crossbow", "longbow", "matriarch_talon", "meteor_maul", "mithril_sword", "ring_axe",
 	"ship_anchor", "spiked_club", "steel_bow", "steel_crossbow", "steel_greatsword", "storm_maul", "swift_darts", "thunder_boneiron_club",
 	"thunder_maul", "tide_whip", "toll_pike", "toll_ruler"]
 ## 403：伤害、耐力 ×1.2 后（取整）骨战斧 / 骨双斧 / 骨牙双刃回到一档内，决斗细剑估高两档

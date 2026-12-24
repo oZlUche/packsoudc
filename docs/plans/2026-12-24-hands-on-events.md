@@ -4,9 +4,8 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [HANDS-01](../collaboration/推进/发布/2026-12-24-内容第二十九批.md#hands-01) | 四则要动手摆的事件 | fix-04 | `collab/hands-01-r1` | 已交付 #3294 |
-> | [HANDS-01](../collaboration/推进/发布/2026-12-24-内容第二十九批.md#hands-01) | 四则要动手摆的事件 | fix-04 | `collab/hands-01-r1` | 已交 #3294 |
-> | [HANDS-02](#hands-02) | 三则的给和没了的对齐 | fix-04 | `collab/hands-02-r1` | 已交 #3313 |
+> | [HANDS-01](../collaboration/推进/发布/2026-12-24-内容第二十九批.md#hands-01) | 四则要动手摆的事件 | fix-04 | `collab/hands-01-r1` | 已入 main #3294 |
+> | [HANDS-02](#hands-02) | 三则的给和没了的对齐 | fix-04 | `collab/hands-02-r1` | 已入 main #3313 |
 >
 > 全稿都已接手。
 
