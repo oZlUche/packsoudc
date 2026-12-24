@@ -71,9 +71,9 @@ static func run_text(t: TestCase) -> void:
 
 
 static func run_bridge(t: TestCase) -> void:
-	t.begin("HANDS-01 · 桥：没连上、太轻都过不去；过去得一件史诗，标着的最轻那件掉了，别的还你")
+	t.begin("HANDS-01 · 桥：没连上、太轻都过不去；过去以后标着的最轻那件掉了，别的还你；掉的 5 重给史诗，轻一些的三件稀有里挑一件")
 	var f := NodeTrial.new_flow(PREFIX)
-	var table := _open(f, H.BRIDGE, "shortsword,shortsword,steel_ingot,rope_coil")
+	var table := _open(f, H.BRIDGE, "shortsword,linen_bolt,wooden_stick,rope_coil")
 	t.eq([f.screen, table.bed.size], [GameFlow.Screen.HANDS, Vector2i(5, 2)], "开了 5×2 的板子")
 	var before := _uids(f)
 	f.run.board.try_add(f.run.storage.remove(_find(f, "rope_coil").uid))     # 背包里、地上的都能用
@@ -93,14 +93,32 @@ static func run_bridge(t: TestCase) -> void:
 	var least: int = table._road().map(func(i: ItemInstance) -> int: return ItemWeight.of(i.def)).min()
 	t.eq([doomed.size(), ItemWeight.of(doomed[0].def)], [1, least], "标的是最轻的")
 	var gone: int = doomed[0].uid
-	t.eq(f.finish_hands(), "", "过去了")
+	var prizes := table.prizes.duplicate()
+	t.eq([prizes.size(), prizes.all(func(id: StringName) -> bool: return f.items.get_def(id).rarity == 2 and prizes.count(id) == 1)], [3, true], "对岸三件不重样的稀有")
+	t.eq(table.judge()["epic"], ItemWeight.of(doomed[0].def) >= 5, "够不够重看标着的那件")
+	t.eq(H.open(f.run).prizes, prizes, "再开还是这三件")
+	var heavy: bool = table.judge()["epic"]
+	t.eq(f.finish_hands([2]), "", "过去了")
 	var now := _uids(f)
 	t.eq(before.filter(func(u: int) -> bool: return not now.has(u)), [gone], "没了的就是标着的那件")
 	var fresh := f.run._owned_now().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid))
-	t.eq(fresh.map(func(i: ItemInstance) -> int: return i.def.rarity), [3], "多了一件史诗")
+	t.eq(fresh.map(func(i: ItemInstance) -> int: return i.def.rarity), [3 if heavy else 2], "多了一件")
+	t.check(heavy or fresh[0].def.id == prizes[2], "轻的那档：给的就是挑的那件")
 	t.check(f.screen == GameFlow.Screen.EVENT, "结果页")
 	f.resume()
 	t.check(f.run.current_node().is_visited() and not f.reopen_node(), "一局只这一次")
+	# 全用沉的搭：最轻的也有 5 重
+	var bulky: Array = f.items.ids().filter(func(id: StringName) -> bool:
+		var d := f.items.get_def(id)
+		return not d.is_bag and d.rarity <= 2 and not d.is_commission() and ItemWeight.of(d) >= H.BRIDGE_HEAVY and Vector2i(3, 1) in [d.cells_rotated(0).max() + Vector2i.ONE, d.cells_rotated(1).max() + Vector2i.ONE] and MetaState.keeps(d))
+	t.check(not heavy and not bulky.is_empty(), "上面走的是轻的那档")
+	if not bulky.is_empty():
+		var one := String(bulky[0])
+		table = _open(f, H.BRIDGE, "%s,%s" % [one, one])
+		t.check(_solve_real(f) and table.judge()["epic"], "掉的有 5 重")
+		before = _uids(f)
+		f.finish_hands([1])
+		t.eq(f.run._owned_now().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)).map(func(i: ItemInstance) -> int: return i.def.rarity), [3], "给史诗")
 	NodeTrial.leave(f)
 
 
@@ -180,7 +198,7 @@ static func run_window(t: TestCase) -> void:
 		var gone := before.filter(func(u: int) -> bool: return not now.has(u))
 		marked.sort()
 		t.eq(gone, marked, "没了的就是标着的")
-		t.eq([f.run.vitality.current - hp, f.run.wallet.balance], [1, 25 * (n - 1)], "一个要体力，别的要钱")
+		t.eq([f.run.vitality.current - hp, f.run.wallet.balance], [1, H.HOLE_COINS * (n - 1)], "一个要体力，别的要钱")
 		done = true
 		break
 	t.check(done, "碰上了能堵两个的窗")
@@ -211,13 +229,13 @@ static func run_picnic(t: TestCase) -> void:
 	t.eq(f.finish_hands(), "", "两个人也能开饭")
 	var gave := func() -> int: return f.run._owned_now().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)).size()
 	var ate := func() -> int: return before.filter(func(u: int) -> bool: return not _uids(f).has(u)).size()
-	t.eq([gave.call(), ate.call()], [2, 3], "回两份材料，摆上去的三件都吃了")
+	t.eq([gave.call(), ate.call()], [3, 3], "回三份材料，摆上去的三件都吃了")
 	t.eq(LevelModule.of(f.run).wider, LevelModule.Wider.NONE, "没管全：不多牌")
 	table = _open(f, H.PICNIC, "%s,%s,%s,%s" % [one, one, two, two])
 	t.check(_solve_real(f) and table.judge()["fed"].count(true) == 4, "四个人都有")
 	var held := _uids(f)
 	f.finish_hands()
-	t.eq(f.run._owned_now().filter(func(i: ItemInstance) -> bool: return not held.has(i.uid)).size(), 4, "四份材料")
+	t.eq(f.run._owned_now().filter(func(i: ItemInstance) -> bool: return not held.has(i.uid)).size(), 5, "五份材料")
 	var level := LevelModule.of(f.run)
 	var back := RunState.from_dict(f.run.to_dict(), f.run.chapter, f.items, f.enemies, f.sets)
 	t.eq(LevelModule.of(back).wider, LevelModule.Wider.WAITING, "读档还记着")

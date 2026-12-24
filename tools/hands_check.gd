@@ -87,7 +87,7 @@ static func _worth(table: HandsTable, items: ItemDatabase) -> float:
 	var got := table.judge()
 	match table.kind:
 		HandsTable.BRIDGE:
-			return _mean(items, 3)
+			return _mean(items, 3 if got["epic"] else 2)
 		HandsTable.SCALE:
 			return HandsTable.SCALE_COINS + (_mean(items, 2) if int(got["off"]) == 0 else 0.0)
 		HandsTable.WINDOW:
@@ -98,7 +98,7 @@ static func _worth(table: HandsTable, items: ItemDatabase) -> float:
 	for e: RewardPoolEntry in pool.entries:
 		sum += e.weight * ItemValue.of(items.get_def(e.item))
 		weight += e.weight
-	return (got["fed"] as Array).count(true) * sum / weight
+	return HandsTable.servings((got["fed"] as Array).count(true)) * sum / weight
 
 
 static var _means := {}
