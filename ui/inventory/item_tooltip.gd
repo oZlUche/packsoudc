@@ -516,6 +516,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
 	for made in Makeshift.tip_lines(inst):     # SCAV-MAKE-01：三件投料各给了什么
 		lines.append("[color=@grant]%s[/color]" % made)
+	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的

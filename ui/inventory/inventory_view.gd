@@ -117,6 +117,12 @@ const GROUND_WAREHOUSE := {
 @export var show_adjacency: bool = true
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
+## STAGGER-01：调过第一次的那几件，下沿写它第几秒动（uid → 字）
+var first_marks: Dictionary = {}:
+	set(v):
+		if v != first_marks:
+			first_marks = v
+			queue_redraw()
 ## 集市（作者 2026-12-05）：追踪的科技还缺的材料（道具 id → true），左上角画追踪标记
 var tracked_ids: Dictionary = {}
 ## 281：先不画的物品（uid → true）—— 寂灭的黑洞动画自己画那件，演完再交回来。持有方设，改了 queue_redraw
@@ -909,6 +915,8 @@ func _draw() -> void:
 		ItemPainter.draw_quality(self, item, item.rotation, anchor, cell_px, tint)     # 279 补充二：品质：右下角小菱形
 		if picked:
 			ItemPainter.draw_check(self, item, item.rotation, anchor, cell_px)     # 268：勾了的
+		if first_marks.has(item.uid) and not erosion_plate:
+			_draw_erosion_plate(cells, anchor, String(first_marks[item.uid]), COLOR_TEXT)
 		if badges.has(item.uid):
 			var badge := String(badges[item.uid])
 			var box := item.def.shape.size_rotated(item.rotation)

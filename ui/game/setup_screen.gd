@@ -3064,6 +3064,9 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			elif BagFoldBox.pages(inst, tune_levels()).is_empty():
 				ItemActions.disable(fold, UiText.t("fold.why_" + (BagFold.bag_why(inst) if BagFold.bag_why(inst) != "" else BagFold.X_BAG)))
 			out.append(fold)
+		var late := Stagger.action(board, inst, TechService.level(flow.meta, Stagger.TECH))     # STAGGER-01
+		if late != null:
+			out.append(late)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
@@ -4117,7 +4120,9 @@ func _refresh() -> void:
 	if _stamina != null and board != null and ch != null:
 		if _stamina.tip == null:
 			_stamina.tip = HoverTip.host_for(_stamina)
-		_stamina.refresh(stamina_spec(), null)
+		var spec := stamina_spec()
+		_stamina.refresh(spec, null)
+		_board_view.first_marks = Stagger.marks(spec)     # STAGGER-01
 	_sync_stash_tab()
 	if _summary != null:
 		_summary.text = summary_text()
