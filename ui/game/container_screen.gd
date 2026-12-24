@@ -252,14 +252,13 @@ func _window(key: String, with_paper: bool) -> Control:
 		paper.set_corner_radius_all(8)
 		back.add_theme_stylebox_override("panel", paper)
 	_stage.add_child(back)
-	var heading := _label(UiText.t(key), 26, Color("432e21") if with_paper else Color("fff1d2"))
-	if not with_paper:
-		heading.add_theme_color_override("font_outline_color", Color("352417"))
-		heading.add_theme_constant_override("outline_size", 5)
-	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	back.add_child(heading)
-	heading.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	heading.position.y = 16.0
+	# 标题坐在名牌上（没有裸字）
+	var plate := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_NAMEPLATE) as PanelContainer
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(UiTheme.make_title_label(UiText.t(key), 24))
+	back.add_child(plate)
+	plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	plate.position.y = 4.0
 	return back
 
 

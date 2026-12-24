@@ -236,7 +236,7 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 		coins_ok = coins_ok and sv.prices()[j].coin == Market.price_of(f.market(), f.items.get_def(cat[j]))
 	t.check(coins_ok, "价签金币式")
 	t.check(not sv.stage.get_children().any(func(c: Node) -> bool: return c is HeaderTag), "作者 14:56 选 A：柜顶不挂摊名（左边亮着的键就写着）")
-	sv.size = Vector2(1100, 760)
+	sv.size = Vector2(1521, 884)     # 1920 × 1080 窗口里固定摊的实际大小
 	var box: Rect2 = sv.cell_rect(0)
 	var v0 := sv.views()[0] as Control
 	var k := sv.stage.scale_factor()
@@ -264,7 +264,8 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 				worn.append(id)     # 按行翻，末页会带着上一页的行
 	t.eq(worn, Market.catalogue(f.market(), f.items, Market.stall(&"armor"), 3), "满级甲胄一件一格，翻完不漏")
 	p.show_stall(&"arms")
-	t.eq(sv.per_page(), 10, "兵器铺五列两行")
+	t.eq(sv.per_page(), 5, "兵器铺照最长的六格枪定高，一行五件")
+	t.check(sv.views().all(func(v: InventoryView): return v.cell_px == InventoryView.CELL), "兵器也按背包里的原尺寸画")
 	var all_arms: Array[StringName] = []
 	for i in sv.page_count():
 		sv.show_page(i)
@@ -279,9 +280,9 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	var normal := sv.slot_rect(0).size
 	sv.select_category(&"pole")
 	var pole := sv.slot_rect(0).size
-	t.eq(sv.per_page(), 16, "长柄八列两行")
+	t.eq(sv.per_page(), 8, "长柄都是一格宽，一行八件")
 	t.check(is_equal_approx(pole.x * 8, remedy.x * 8) and is_equal_approx(pole.x * 8, armor.x * 5), "各柜同宽，按商品改变每行数量")
-	t.check(pole.x < normal.x and pole.y >= 276 and sv.page_count() == 1, "长柄按展示尺寸排满一屏")
+	t.check(pole.x < normal.x and pole.y == normal.y, "长柄按自己最宽的那件收窄，高照最长的枪")
 	sv.select_category(&"all")
 	t.eq(sv.slot_rect(0).size, normal, "解除筛选恢复列宽")
 	var filtered: Array[StringName] = []
@@ -302,16 +303,16 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.eq(sv.stage.layout().grid.cols, 5, "杂货铺按三格宽商品分成五列")
 	var goods := Market.catalogue(f.market(), f.items, Market.stall(&"goods"), 3)
 	t.check(sv.scroll.visible, "多页显示滚动条")
-	var expected := goods.slice(5, 20)
+	var expected := goods.slice(5, 5 + sv.per_page())
 	sv.scroll.value = 1
 	t.eq(sv.ids(), expected, "逐行滚动后对应正确商品")
 	p.rebuild()
 	t.eq(sv.ids(), expected, "重建保留非整页滚动位置")
-	for row in sv.stage.heights.size():
-		var tallest := 0
-		for id in goods.slice(row * 5, row * 5 + 5):
-			tallest = maxi(tallest, f.items.get_def(id).shape.size_rotated(0).y)
-		t.eq(sv.stage.heights[row], float(tallest * InventoryView.CELL + 96), "每行取最高商品加价签留边")
+	var tallest := 0
+	for id in goods:
+		tallest = maxi(tallest, f.items.get_def(id).shape.size_rotated(0).y)
+	var goods_h := tallest * InventoryView.CELL / sv.stage.scale_factor() + 96
+	t.check(sv.stage.heights.all(func(h: float) -> bool: return is_equal_approx(h, goods_h)), "每行一样高：整摊最高的商品加价签留边")
 	var shown_goods: Array[StringName] = []
 	for i in sv.page_count():
 		sv.show_page(i)

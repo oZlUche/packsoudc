@@ -232,7 +232,7 @@ func _validate_cells(img: Image, def: ItemDef, span: Vector2i, px: int) -> bool:
 	for y in span.y:
 		for x in span.x:
 			var cell := Vector2i(x,y)
-			var rect := Rect2i(cell*px+(img.get_size()-span*px)/2,Vector2i.ONE*px)
+			var rect := Rect2i(cell*px+Vector2i(Vector2(img.get_size()-span*px) / 2.0),Vector2i.ONE*px)
 			var region := img.get_region(rect)
 			if cell in def.shape.cells:
 				if not Bake.Art.opaque_bounds(region).has_area():

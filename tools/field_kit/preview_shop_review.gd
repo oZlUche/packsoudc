@@ -193,15 +193,15 @@ func _finish_review() -> void:
 	Keys.Support.cleanup("shop_layout_review")
 	finish(0)
 
-func _pack(run: RunState) -> void:
-	run.board = GridInventory.new(Vector2i(9,6),1,true)
-	var board := run.board
+func _pack(state: RunState) -> void:
+	state.board = GridInventory.new(Vector2i(9,6),1,true)
+	var board := state.board
 	for entry in [["tool_roll",4,2],["war_pack",0,0],["lone_king_pack",4,0],["sack",7,0],["bag_leather",0,3],["treasure_satchel",3,3],["bag_long",3,5],["hunting_bag",7,3]]:
-		assert(board.place(ItemInstance.create(run.items.get_def(entry[0])),Vector2i(entry[1],entry[2])))
-	assert(board.place(ItemInstance.create(run.items.get_def("fanny_pack")),Vector2i(6,3),1))
+		assert(board.place(ItemInstance.create(state.items.get_def(entry[0])),Vector2i(entry[1],entry[2])))
+	assert(board.place(ItemInstance.create(state.items.get_def("fanny_pack")),Vector2i(6,3),1))
 	var pool := ["steel_axe","plate_cuirass","ale","big_pumpkin","panacea","smoked_fish","brass_compass","healing_draught","star_astrolabe","blood_ruby","emerald","ration","blood_tusk","dried_fruit","dried_herbs","silver_brooch","fire_crystal","arc_coil_core","crystal_shards"]
 	for id in pool + pool + pool + pool:
-		var it := ItemInstance.create(run.items.get_def(id))
+		var it := ItemInstance.create(state.items.get_def(id))
 		for pos in 54:
 			var at := Vector2i(pos%9,floori(pos/9.0))
 			if board.can_place_item(it,at,0):
@@ -262,7 +262,7 @@ func _full_tick() -> bool:
 	return false
 
 func _verify_pickup() -> void:
-	var run: RunState = _screen.flow.run
+	var state: RunState = _screen.flow.run
 	var tray = _screen._tray
 	var item := _cheapest()
 	assert(_screen.take(item.uid))
@@ -270,18 +270,18 @@ func _verify_pickup() -> void:
 	assert(tray.visible and _screen.pending(item.uid))
 	tray.item_double_clicked.emit(tray, item.uid)
 	assert(_session.table_empty() and _session.board.has_item(item.uid))
-	var balance := run.wallet.balance
+	var balance := state.wallet.balance
 	var price := _session.tag_price(item)
 	assert(_screen.take(item.uid))
 	assert(_screen.deal())
-	assert(run.wallet.balance == balance - price and run.storage.has_item(item.uid))
+	assert(state.wallet.balance == balance - price and state.storage.has_item(item.uid))
 	assert(not _screen.pending(item.uid))
-	for other in run.board.items():
+	for other in state.board.items():
 		if other.def.shape.size_rotated(other.rotation) == Vector2i.ONE and _screen.offer(other.uid):
 			break
 	tray._repack()
 	tray.item_double_clicked.emit(tray, item.uid)
-	assert(run.board.has_item(item.uid) and run.storage.items().is_empty())
+	assert(state.board.has_item(item.uid) and state.storage.items().is_empty())
 	print("PICKUP OK ", item.def.id, " ", price)
 
 

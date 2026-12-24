@@ -151,7 +151,7 @@ func _flush() -> bool:
 		var data := result.get_data()
 		var channel := alpha.get_data()
 		for i in range(3,data.size(),4):
-			data[i] = channel[i/2]
+			data[i] = channel[i >> 1]
 		result.set_data(src.get_width(),src.get_height(),false,Image.FORMAT_RGBA8,data)
 		if result.save_png(r.path) != OK:
 			return false

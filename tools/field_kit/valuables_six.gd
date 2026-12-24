@@ -59,7 +59,7 @@ func _populate() -> bool:
 		return false
 	for i in slots.size():
 		var id := slots[i]
-		var at := Vector2i(i%GRID.x,i/GRID.x)
+		var at := Vector2i(i%GRID.x,floori(float(i) / GRID.x))
 		if id == ".":
 			if grid.cell_uid(at) == GridInventory.EMPTY_UID:
 				push_error("Unexpected gap at "+str(at))

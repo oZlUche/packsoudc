@@ -1,5 +1,5 @@
 ## 270：集市的固定摊（药铺 / 粮铺 / 兵器铺 / 甲胄铺 / 杂货铺）—— UI替换美术 B 格子柜定稿：通用底图 `market/stall`（1100 × 760，浅面）
-## + `market/stall.json` 的货格（同摊等宽、同行等高，一格一件，非武器原尺寸居中、武器按比例适配，格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
+## + `market/stall.json` 的货格（同摊的格一样宽一样高，按这一摊最宽、最高的那件定；一格一件，都按背包里的原尺寸画、居中留白，作者 12-24；格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
 ## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。超出柜高时按行滚动。格子透明（作者 10-31：集市的物品格子不套框、不画格缝）。
 ## 买法由持有方给：[member on_buy]（`func(id)`）双击买，[member actions_for]（`func(id) -> Array`）右键菜单
 class_name StallView
@@ -221,6 +221,9 @@ func _place() -> void:
 	stage.position = Vector2.ZERO
 	stage.size = Vector2(maxf(0.0, size.x - SCROLL_MARGIN), size.y)
 	var k := stage.scale_factor()
+	if not _defs.is_empty() and not is_equal_approx(k, stage.fitted_k):
+		_update_listing()     # 格子的设计尺寸跟着整棚缩放走，窗口变了重排（排完会再进来一次）
+		return
 	var lay := stage.layout()
 	var fr := stage.to_local_rect(lay.get("funds", {}))
 	funds.position = fr.position
@@ -238,13 +241,9 @@ func _place() -> void:
 		price.scale = Vector2.ONE * minf(k, 70.0 * k / price.size.y)
 		var box := Rect2(stage.at(cr.position), cr.size * k)
 		var view := _views[j]
-		var def := _defs[first_index() + j]
-		var weapon := def.tags.has(&"weapon")
-		view.cell_px = maxf(1, floorf(ShelfStage.display_span(def).x * k / view.inventory.size.x)) if weapon else InventoryView.CELL
+		view.cell_px = stage.cell_px
 		view.size = view.get_combined_minimum_size()
-		view.position = Vector2(box.get_center().x - view.size.x * 0.5, box.end.y - view.size.y)
-		if not weapon:
-			view.position = (box.get_center() - view.size * 0.5).round()
+		view.position = (box.get_center() - view.size * 0.5).round()
 		price.position = Vector2(box.get_center().x - price.size.x * price.scale.x * 0.5, box.end.y + gap)
 	for p in _prices:
 		stage.move_child(p, -1)
@@ -273,49 +272,50 @@ class ShelfStage extends MarketStage:
 		_layout = _layout.duplicate(true)
 
 
-	## 以最高的甲胄柜给所有固定摊统一预留底边，切换时不移动横梁和钱牌。
-	const INNER_HEIGHT := 676.0
 	const INNER_WIDTH := 1020.0
+	## 柜子上沿（顶棚和横梁）、底座的高
+	const TOP := 160.0
+	const BASE := 15.0
+
+	## 柜子里的高，每个摊都一样，切换时不移动横梁和钱牌。两行最高的甲胄放得下，底座落在整屏底边以内（比自己的矩形往下多伸一点）。
+	const INNER_HEIGHT := 605.0
+
 
 	func interior() -> Rect2:
-		return Rect2(at(Vector2(40, 160)), Vector2(INNER_WIDTH, INNER_HEIGHT) * scale_factor())
+		return Rect2(at(Vector2(40, TOP)), Vector2(INNER_WIDTH, INNER_HEIGHT) * scale_factor())
 
 
 	func origin() -> Vector2:
-		var base := super.origin()
-		var height := (160.0 + INNER_HEIGHT + 40.0 + 16.0) * scale_factor()
-		base.y = clampf(size.y - height, 0.0, maxf(0, base.y))
-		return base
+		return Vector2(super.origin().x, 0.0)
 
 
-	## 货单决定列宽，各行独立决定高度。只绘制能完整放下的行。
+	## 货单里最宽、最高的那件决定每一格的宽高。只绘制能完整放下的行。
 	const MIN_TAG_WIDTH := 126.0
 	const PADDING := Vector2(24, 96)
 	var heights: Array[float] = []
 	var starts: Array[int] = []
 	var offsets: Array[float] = []
 
-	static func display_span(def: ItemDef) -> Vector2:
-		var shape := Vector2(def.shape.size_rotated(0)) if def.shape != null else Vector2.ONE
-		if def.tags.has(&"weapon"):
-			return shape * floorf(minf(180.0 / shape.x, 184.0 / shape.y))
-		return shape * InventoryView.CELL
+	## 货的格子边长（控件像素）：背包里的原尺寸；窗口小到最高的一件放不下时，全摊一起缩
+	var cell_px: float = InventoryView.CELL
+	## 上次排格子时的整棚缩放
+	var fitted_k := 0.0
 
 
 	func configure(defs: Array[ItemDef]) -> void:
-		var spans: Array[Vector2] = []
-		var required := MIN_TAG_WIDTH
+		fitted_k = scale_factor()
+		var most := Vector2.ONE
 		for def in defs:
-			var span := display_span(def) + PADDING
-			required = maxf(required, span.x)
-			spans.append(span)
-		var cols := maxi(1, floori(INNER_WIDTH / required))
+			if def.shape != null:
+				most = most.max(Vector2(def.shape.size_rotated(0)))
+		var room := (Vector2(INNER_WIDTH, INNER_HEIGHT) - PADDING) * fitted_k / most
+		cell_px = maxf(1.0, floorf(minf(InventoryView.CELL, minf(room.x, room.y))))
+		var box := most * cell_px / fitted_k + PADDING
+		var cols := maxi(1, floori(INNER_WIDTH / maxf(MIN_TAG_WIDTH, box.x)))
 		_layout.grid = {"cols": cols, "x": 40, "y": 160, "w": INNER_WIDTH}
 		heights.clear()
-		for i in spans.size():
-			if i % cols == 0:
-				heights.append(0.0)
-			heights[-1] = maxf(heights[-1], spans[i].y)
+		for i in ceili(float(defs.size()) / cols):
+			heights.append(box.y)
 		starts.assign([0])
 		var used := 0.0
 		for row in heights.size():
@@ -358,7 +358,7 @@ class ShelfStage extends MarketStage:
 		draw_texture_rect_region(texture, Rect2(start, Vector2(40 * k, h)), Rect2(0, 140, 40, 580))
 		draw_texture_rect_region(texture, Rect2(start + Vector2(body.size.x + 40 * k, 0), Vector2(40 * k, h)), Rect2(1060, 140, 40, 580))
 		draw_texture_rect_region(texture, Rect2(start + Vector2(40 * k, 0), Vector2(body.size.x, h)), Rect2(183, 166, 5, 170))
-		draw_texture_rect_region(texture, Rect2(start + Vector2(0, h), Vector2(body.size.x + 80 * k, 40 * k)), Rect2(0, 720, 1100, 40))
+		draw_texture_rect_region(texture, Rect2(start + Vector2(0, h), Vector2(body.size.x + 80 * k, BASE * k)), Rect2(0, 720, 1100, 40))
 		for y in grid.rows:
 			for x in grid.cols:
 				var rect := slot(y * int(grid.cols) + x)

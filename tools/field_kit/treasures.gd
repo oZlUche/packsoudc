@@ -78,7 +78,7 @@ func _ready() -> void:
 		if def.tags.has(&"valuable"):
 			ranks.append(def)
 		var item := ItemInstance.create(def)
-		if not grid.place(item,Vector2i(i%GRID.x,i/GRID.x)) or grid.bag_of(item.uid) == GridInventory.EMPTY_UID:
+		if not grid.place(item,Vector2i(i%GRID.x,floori(float(i) / GRID.x))) or grid.bag_of(item.uid) == GridInventory.EMPTY_UID:
 			push_error(def.id)
 			failed = true
 		for px in [60,160]:
@@ -190,7 +190,7 @@ func _bag(center: Vector2, px: int, before := false) -> void:
 			if old[i] == ".":
 				continue
 			var tex: Texture2D = originals[("@2x/" if px>60 else "")+old[i]]
-			var loc := Vector2(i%GRID.x,i/GRID.x)*px+rect.position
+			var loc := Vector2(i%GRID.x,floori(float(i) / GRID.x))*px+rect.position
 			draw_texture_rect(tex,Rect2(loc,tex.get_size()*px/(160.0 if px>60 else 60.0)),false)
 		return
 	for item in grid.items():

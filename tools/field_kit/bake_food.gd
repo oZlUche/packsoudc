@@ -31,8 +31,8 @@ const SCALE := {"bandage":0.71,"bandage_roll":0.77,"salve":0.75,"poison_vial":0.
 
 static func cut(sheet: Image, key: String, i: int) -> Image:
 	var cols := 4 if key == "camp" else 3
-	var width := 1536/cols
-	var region := Rect2i(i%cols*width,i/cols*512,width,512)
+	var width := floori(1536.0 / cols)
+	var region := Rect2i(i%cols*width,floori(float(i) / cols)*512,width,512)
 	if key == "tonics":
 		# Tall stoppers reach above the half-way line.
 		region = Rect2i(i%3*512,0 if i<3 else 438,512,438 if i<3 else 586)
@@ -100,7 +100,7 @@ func _init() -> void:
 
 # Mix only the value of the dry brush strokes, preserving hue and opacity.
 static func _paint(raw: Image, brush: Image, id: String) -> void:
-	var start := Vector2i(id.hash() % (brush.get_width()-512), (id.hash()/37) % (brush.get_height()-512))
+	var start := Vector2i(id.hash() % (brush.get_width()-512), floori(id.hash() / 37.0) % (brush.get_height()-512))
 	var grain := brush.get_region(Rect2i(start,Vector2i(512,512)))
 	grain.resize(raw.get_width(),raw.get_height(),Image.INTERPOLATE_BILINEAR)
 	for y in raw.get_height():
@@ -124,7 +124,7 @@ static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String
 		padded.blit_rect(pic,Rect2i(Vector2i.ZERO,pic.get_size()),Vector2i(2,2))
 		pic = padded
 		_ink_edge(pic,0.18*px/60.0)
-	var pos := (size_px-pic.get_size())/2
+	var pos := Vector2i(Vector2(size_px-pic.get_size()) / 2.0)
 	if OPTICAL.has(id):
 		var shift: Vector2 = OPTICAL[id]
 		pos += Vector2i((shift*px/60.0).round())

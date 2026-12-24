@@ -134,11 +134,11 @@ func _fill_bags() -> bool:
 			return false
 		var owners := {}
 		for cell in item.cells():
-			var owner := grid.bag_at(item.origin+cell)
-			if owner == GridInventory.EMPTY_UID:
+			var host := grid.bag_at(item.origin+cell)
+			if host == GridInventory.EMPTY_UID:
 				return false
-			owners[owner] = true
-			used[owner] = true
+			owners[host] = true
+			used[host] = true
 		if owners.size() > 1:
 			if grid.bag_of(item.uid) != GridInventory.EMPTY_UID:
 				return false

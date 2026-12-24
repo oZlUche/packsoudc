@@ -165,4 +165,4 @@ func _rotations() -> void:
 	print("ROTATIONS_OK")
 
 func _bay(index: int, extent: Vector2i) -> Vector2i:
-	return Vector2i(index % 4, floori(index / 4.0))*4 + (Vector2i(4,4)-extent)/2
+	return Vector2i(index % 4, floori(index / 4.0))*4 + Vector2i(Vector2(Vector2i(4,4)-extent) / 2.0)

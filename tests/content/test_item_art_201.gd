@@ -106,7 +106,7 @@ static func run_canvas(t: TestCase) -> void:
 			var img := _image(ItemPainter.ART_DIR + String(pair[0]) + String(id) + ".png")
 			var px: int = pair[1]
 			var club: bool = id in [&"bone_great_club", &"boneiron_club", &"thunder_boneiron_club"]
-			var pad := px / 5 if club or id in [&"imperial_sword", &"mithril_sword"] else 0
+			var pad := floori(px / 5.0) if club or id in [&"imperial_sword", &"mithril_sword"] else 0
 			var expected := box * px + Vector2i(2 * pad, 0)
 			if img == null or img.get_size() != expected:
 				bad_size.append("%s%s %s ≠ %s" % [pair[0], id, str(img.get_size()) if img != null else "无", expected])

@@ -182,11 +182,13 @@ static func frame_stale_callbacks(t: TestCase, root: Window) -> void:
 	var target_stall: StringName = &""
 	var target_item: StringName = &""
 	var target_index: int = -1
-	var per: int = maxi(1, panel.stall_view().per_page())
+	var per: int = 1
 	for st: StallDef in Market.stalls():
 		if not st.fixed:
 			continue
 		var cat: Array[StringName] = Market.catalogue(f.market(), f.items, st, Market.level(m))
+		panel.show_stall(st.id)     # 每个摊一屏几件按自己最大的货定
+		per = maxi(1, panel.stall_view().per_page())
 		if cat.size() > per:
 			target_stall = st.id
 			target_item = cat[per]

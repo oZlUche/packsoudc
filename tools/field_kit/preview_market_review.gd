@@ -71,7 +71,8 @@ func _audit(key: String) -> void:
 			_body = cabinet
 		assert(cabinet == _body and cabinet.grow(1).encloses(stage.to_local_rect(grid)))
 		assert(fixed.scroll.visible == (fixed.page_count() > 1))
-		assert(cabinet.end.y + 40 * stage.scale_factor() <= stage.size.y + 1)
+		print("POS ", key, " ", fixed.size, " ", stage.scale_factor(), " ", stage.global_position, " ", fixed.get_viewport_rect())
+		assert(stage.global_position.y + cabinet.end.y + stage.BASE * stage.scale_factor() <= stage.get_viewport_rect().size.y + 1)
 		assert(views.size() == mini(fixed.per_page(), fixed._defs.size() - fixed.first_index()))
 		for i in fixed.per_page():
 			var slot := fixed.slot_rect(i)
@@ -82,7 +83,7 @@ func _audit(key: String) -> void:
 				for c in [views[i], prices[i]]:
 					assert(area.encloses(Rect2(c.position, c.size * c.scale)), "%s %d exceeds %s" % [key, i, area])
 		assert(is_equal_approx(float(grid.w), 1020.0))
-		print("GRID ", key, " ", first.size, " ", fixed.page_count(), " ", stage.offsets, " ", fixed.first_index())
+		print("GRID ", key, " ", fixed.size, " ", stage.scale_factor(), " ", stage.global_position, " ", first.size, " ", fixed.page_count(), " ", stage.offsets, " ", fixed.first_index())
 		var bounds := fixed.stage.get_global_rect()
 		if not _shelf.has_area():
 			_shelf = bounds
@@ -102,7 +103,7 @@ func _audit(key: String) -> void:
 			_arms_seen[id] = true
 			print("WEAPON ", key, " ", id, " ", views[i].size)
 		if fixed.page == fixed.page_count() - 1:
-			assert(_arms_seen.size() == 65)
+			assert(_arms_seen.size() == fixed._defs.size())
 	if loose and key == "loose":
 		for i in views.size():
 			print("LOOSE ", Market.def_at(_flow.meta, _flow.items, i).id, " ", views[i].size)
