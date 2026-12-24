@@ -141,6 +141,7 @@
     "bone_broadsword_sun": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
     "bone_charm_bits": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "bone_dice": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
+    "bone_flute": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "bone_great_axe": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],"size":[2,3]},
     "bone_great_axe_brute": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],"size":[2,3]},
     "bone_great_axe_earth": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],"size":[2,3]},
@@ -532,6 +533,7 @@
     "hand_axe": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
     "hand_axe_brute": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
     "hand_axe_sun": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
+    "hand_bell": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "hand_crossbow": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "hand_crossbow_brute": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "hand_crossbow_sun": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
@@ -550,6 +552,7 @@
     "heavy_crossbow_earth": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],"size":[2,3]},
     "heavy_crossbow_sun": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],"size":[2,3]},
     "herb_pouch": {"bag":true,"cells":4,"shape":[[0,0],[0,1],[1,0],[1,1]],"size":[2,2]},
+    "hide_drum": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[1,0],[1,1]],"size":[2,2]},
     "hierophant_staff": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
     "hierophant_staff_brute": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
     "hierophant_staff_sun": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
@@ -572,6 +575,8 @@
     "horn_bow_brute": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[1,0],[1,2]],"size":[2,3]},
     "horn_bow_earth": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[1,0],[1,2]],"size":[2,3]},
     "horn_bow_sun": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[1,0],[1,2]],"size":[2,3]},
+    "horn_lute": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[1,1],[1,2]],"size":[2,3]},
+    "horn_lute_earth": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[1,1],[1,2]],"size":[2,3]},
     "horse_halberd": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
     "horse_halberd_brute": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
     "horse_halberd_earth": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
@@ -903,6 +908,7 @@
     "raw_salt_nature": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "red_berry_cluster": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "red_berry_cluster_nature": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
+    "reed_pipe": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
     "relief_valve": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "rent_rack_long": {"bag":true,"cells":8,"shape":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]],"size":[8,1]},
     "rent_rack_pouch": {"bag":true,"cells":8,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1]],"size":[3,3]},
@@ -1357,5 +1363,5 @@
     "zhuixing": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
     "zhuixing_lesser": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]}
   },
-  "tags": ["ammo","armor","barbarian","beast_part","bleed","blood_flesh","bullion","burst","clockwork","commission","component","consignment","crafted","crystal","dagger","dual","extreme","fire","food","heavy","ice","imperial","ingredient","keepsake","lesser","lightning","magic","material","melee","mineral","nature","no_random_source","one_hand","part","pet","plant","plantable","poison","polearm","ranged","rapid","reagent","remedy","run_only","sealed","seed","shield","signature","staff","supply","ticket","token","treasure","trinket","two_hand","unique","valuable","weapon"]
+  "tags": ["ammo","armor","barbarian","beast_part","bleed","blood_flesh","bullion","burst","clockwork","commission","component","consignment","crafted","crystal","dagger","dual","extreme","fire","food","heavy","ice","imperial","ingredient","instrument","keepsake","lesser","lightning","magic","material","melee","mineral","nature","no_random_source","one_hand","part","pet","plant","plantable","poison","polearm","ranged","rapid","reagent","remedy","run_only","sealed","seed","shield","signature","staff","supply","ticket","token","treasure","trinket","two_hand","unique","valuable","weapon"]
 }
