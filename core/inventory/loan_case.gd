@@ -11,13 +11,15 @@ extends RefCounted
 const SOURCE := "specialty"
 ## ENVOY-02：借展厅的展品，同样是这一趟借的，另外不能加工、不能丢
 const EXHIBIT := "exhibit"
+## CARGO-01：捎的货，同样是这一趟借的（[Cargo]）
+const CARGO := "cargo"
 ## 箱子状态里的键：{"items": [道具存档], "weight": 封进去时一共多重}
 const KEY := "case"
 
 
 ## 是不是阵营专精借来的
 static func is_loan(inst: ItemInstance) -> bool:
-	return inst != null and String(inst.state.get(ItemInstance.ISSUED_KEY, "")) in [SOURCE, EXHIBIT]
+	return inst != null and String(inst.state.get(ItemInstance.ISSUED_KEY, "")) in [SOURCE, EXHIBIT, CARGO]
 
 
 static func is_exhibit(inst: ItemInstance) -> bool:

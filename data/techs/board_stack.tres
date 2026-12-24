@@ -32,7 +32,7 @@ display_names = {
 "en": "Overlap Packing"
 }
 column = 3
-lift = 4
+lift = 5
 description = "同一只普通包里的两件东西能共用格子。压在上面的照常，垫在下面的按露出来的格数打折。"
 descriptions = {
 "en": "Two items in one plain bag can share cells. The one on top works in full; the one below works by the share of its cells left showing."

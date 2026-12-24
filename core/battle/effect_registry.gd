@@ -62,6 +62,7 @@ const COMBAT_EFFECTS := {
 	&"wear_damage": "res://core/battle/effects/wear_damage.gd",
 	&"delay_foe_weapon": "res://core/battle/effects/delay_foe_weapon.gd",
 	&"return_hit": "res://core/battle/effects/return_hit.gd",
+	&"answer_hit": "res://core/battle/effects/answer_hit.gd",     # RIDGE-BOSS-03
 	# FLASK-01：扔出去的状态（免疫写无效）、打掉护甲
 	&"throw_status": "res://core/battle/effects/throw_status.gd",
 	&"strip_armor": "res://core/battle/effects/strip_armor.gd",
@@ -97,6 +98,7 @@ const COMBAT_EFFECTS := {
 	&"heal_missing": "res://core/battle/effects/heal_missing.gd",     # GARDENER-02
 	&"raise_own_block": "res://core/battle/effects/raise_own_block.gd",
 	&"wear_own_block": "res://core/battle/effects/wear_own_block.gd",     # SHIELD-01
+	&"swell_next": "res://core/battle/effects/swell_next.gd",     # WOOD-BOSS-03
 	&"push_neighbors": "res://core/battle/effects/push_neighbors.gd",
 }
 

@@ -54,7 +54,7 @@ static func name_of(low_side: int) -> String:
 ## 行动钟走到 [param total] 时低的是哪一边（[constant BoardSlide.LEFT] / 放平 / 右）
 func low_at(total: int) -> int:
 	@warning_ignore("integer_division")
-	return CYCLE[(maxi(0, total) / maxi(1, rule.period)) % CYCLE.size()]
+	return clampi(CYCLE[(maxi(0, total) / maxi(1, rule.period)) % CYCLE.size()] + TrophyModule.tilt(_run), BoardSlide.LEFT, BoardSlide.RIGHT)     # TROPHY-01：锚把船压过去一档
 
 
 func low() -> int:

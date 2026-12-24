@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_h31fe"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_lkvbq"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/open_hands.gd" id="3_aesc6"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_6lmoi"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_uihr2"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_3m0fu"]
+
+[sub_resource type="Resource" id="Resource_acsqs"]
+script = ExtResource("3_aesc6")
+
+[sub_resource type="Resource" id="Resource_r6d21"]
+script = ExtResource("1_h31fe")
+label = "找东西堵上"
+labels = {
+"en": "Find something to plug them"
+}
+outcomes = Array[ExtResource("2_lkvbq")]([SubResource("Resource_acsqs")])
+
+[sub_resource type="Resource" id="Resource_0nsfs"]
+script = ExtResource("5_uihr2")
+text = "没事，天快亮了。"
+texts = {
+"en": "\"It's all right. It'll be light soon.\""
+}
+
+[sub_resource type="Resource" id="Resource_jki57"]
+script = ExtResource("1_h31fe")
+label = "走开"
+labels = {
+"en": "Walk away"
+}
+outcomes = Array[ExtResource("2_lkvbq")]([SubResource("Resource_0nsfs")])
+
+[resource]
+script = ExtResource("6_3m0fu")
+id = &"event_hands_window"
+title = "漏风的窗"
+titles = {
+"en": "A Drafty Window"
+}
+text = "屋里有人缩在角落。窗户破了三个洞，形状都不一样。"
+texts = {
+"en": "Someone is huddled in the corner of the room. The window has three holes in it, each a different shape."
+}
+options = Array[ExtResource("1_h31fe")]([SubResource("Resource_r6d21"), SubResource("Resource_jki57")])

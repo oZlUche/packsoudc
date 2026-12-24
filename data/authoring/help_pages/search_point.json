@@ -12,6 +12,7 @@
   "related": [
     "battle_and_prebattle",
     "staging_zone",
-    "node_types"
+    "node_types",
+    "search_spots"
   ]
 }

@@ -352,6 +352,13 @@
       "node_types": [
         "elite"
       ]
+    },
+    {
+      "enemy": "candle_keeper",
+      "share": 0.2,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

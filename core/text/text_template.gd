@@ -173,6 +173,11 @@ static func _typed(token: String, ctx: Dictionary) -> Variant:
 			if lv == null:
 				return null
 			return _paint(str(lv), String(TYPED_STYLES["item_stat"]))
+		"rule":     # CODEX-01：规则常量里的数（[RuleNumbers]）
+			var num_of: Variant = RuleNumbers.of(arg)
+			if num_of == null:
+				return null
+			return _paint(num(num_of) if num_of is float else str(num_of), String(TYPED_STYLES["item_stat"]))
 		"faith_deed", "faith_offer", "faith_perk":
 			var n: Variant = _faith_stat(kind, arg, ctx)
 			if n == null:
@@ -421,6 +426,7 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		var notes := CommissionModule.of(run)     # NOTE-02：「留给晚到的人」会留下哪一份
 		var meal := notes.spare_meal() if notes != null else null
 		ctx.merge(FellMark.words(run))     # FELL-01
+		ctx.merge(OldMapEvents.words(run))     # EVENT-MORE-03
 		ctx["note_meal"] = Names.of(meal.def) if meal != null else ""
 		ctx["rest_restore"] = (run.node_rules.rest_restore + run.hooks.run_context().rest_bonus + MendedPlaces.rest_extra(run, node)) if run.node_rules != null else 0
 		# 248：被缠上了逃跑的成功率（百分数，节点规则的 flee.chance + 逃跑加成）
@@ -440,6 +446,8 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 			ways = notes.ways()
 		if not ways.is_empty():
 			ctx["extract_way_line"] = UiText.t("event.way_other" if int(ways[0]["to"]) != node.id else "event.way_here" if ways[0]["rested"] else "event.way_no_rest")
+		if HandsTable.kind_at(node) == HandsTable.SCALE:
+			ctx["hands_weight"] = HandsTable.weight_words(node)     # HANDS-01
 		var content: Dictionary = node.content
 		if EnemyKit.has_enemy(content):
 			_enemy_into(ctx, content, run)

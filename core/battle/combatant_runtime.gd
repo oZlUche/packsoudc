@@ -27,6 +27,8 @@ var item_links: Dictionary = {}
 var item_above: Dictionary = {}
 ## 132：uid → 道具标签（`on_item_fired.source_tags`）
 var item_tags: Dictionary = {}
+## RIDGE-BOSS-03：uid → 道具 id（喊山的人认「同名」的武器）
+var item_defs: Dictionary = {}
 ## 175：uid → 这把法杖顺时针装着的晶石（[member CompiledItem.loaded]），[FireLoaded] 按轮次取
 var item_loaded: Dictionary = {}
 ## 273：uid → 威力系数（定点，[member CompiledItem.power_mult]；只记不是 1 的）
@@ -45,6 +47,8 @@ var amps: Array[DamageAmp] = []
 var amps_used: Dictionary = {}
 ## 角色专属的战斗部分这一场的一份（[member CombatantSpec.role]）；没有 = null
 var role: RoleBattle = null
+## 星轨这一场的一份；没有 = null
+var stars: StarLines = null
 ## 被当弹药打出去的实物 uid，按打出的先后
 var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
@@ -106,6 +110,9 @@ var slowed: Dictionary = {}
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
 var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
+## RUINS-BOSS-03：被登记的道具 uid → 效果少百分之几（[method dull]）；登记之后给别人的加成少多少
+var dulled: Dictionary = {}
+var catalog_plan: Array[Dictionary] = []
 var away_uid := 0
 var away_until := 0
 ## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
@@ -167,6 +174,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_above[it.source_uid] = it.above
 		if not it.tags.is_empty():
 			rt.item_tags[it.source_uid] = it.tags
+			rt.item_defs[it.source_uid] = it.def_id
 			if it.tags.has(Instruments.TAG):
 				rt.instruments[it.source_uid] = it.def_id
 		if not it.loaded.is_empty():
@@ -239,6 +247,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.snatcher:
 		rt.snatcher = FeatherSnatch.new()
 	rt.snatch_plan = spec.snatch_plan
+	rt.catalog_plan = spec.catalog_plan
 	rt.trick = FoeTrick.from_spec(spec, p_side)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
@@ -277,6 +286,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.role != null:
 		rt.role = spec.role.fresh()
 		rt.role.started(rt)
+	if spec.stars != null:
+		rt.stars = spec.stars.fresh()
 	return rt
 
 
@@ -637,6 +648,16 @@ func tags_of(uid: int) -> Array[StringName]:
 	return item_tags.get(uid, [] as Array[StringName])
 
 
+## RUINS-BOSS-03：[param uid] 给出的 [param value]（定点）登记过就少几成
+func dull(uid: int, value: int) -> int:
+	return StatMath.mul(value, StatMath.from_percent(100 - int(dulled[uid]))) if dulled.has(uid) else value
+
+
+## 某件物品是哪种道具（不认得 = 空）
+func def_id_of(uid: int) -> StringName:
+	return item_defs.get(uid, &"")
+
+
 ## 175：某把法杖装着的晶石（顺时针；没有 = 空 → 木棍）
 ## 273：uid 这件的威力系数（定点；没写 = 1）
 func power_of(uid: int) -> int:
@@ -861,6 +882,8 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		more += StatMath.mul(actual, StatMath.from_percent(boost))
 	if more > 0:
 		actual += resources.change(BattleStats.RES_HP, more, reason)
+	if actual > 0 and stars != null:
+		actual += stars.healed(ctx, self)
 	if ctx != null and actual > 0 and role != null:
 		role.healed(ctx, self, actual)
 	if ctx != null and actual > 0:

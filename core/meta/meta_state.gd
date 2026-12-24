@@ -104,6 +104,12 @@ var flags: Dictionary = {}
 var letters: Dictionary = {}
 ## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
 var puzzles: Dictionary = {}
+## CARGO-01：接了的那件难带的货（[Cargo]）—— {"id", "chapter": 送到哪张图}；没接是空的
+var cargo: Dictionary = {}
+## RELIC-01：旧物的碎块、桌上拼到哪、拼好了哪几件（[Relics]）；空 = 不写存档
+var relics: Dictionary = {}
+## GATE-01：营地门口的来客（[GateCallers]）；还没正式出征过 = 空、不写存档
+var callers: Dictionary = {}
 ## TRACE-01：六张主图各修了多少（[MendedPlaces]）
 var mended: Dictionary = {}
 ## FELL-01：每张主图上回倒下的那一次（[FellMark]）；空字典 = 看过了或撤离过
@@ -156,6 +162,10 @@ var cloud_learned := false     # HIDDEN-05：进过云上驿站
 var root_house_learned := false     # HIDDEN-06：进过根下人家
 var rolling_hold_learned := false     # HIDDEN-07：进过晃货舱
 var core_journal: Dictionary = {}
+## RULE-RUN-01：陈列室墙上的刻痕（[RuleMarks]）；没有不写键
+var rule_marks: Dictionary = {}
+## TROPHY-01：带回过的大件 id → 几次（[Trophies]）
+var trophies: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
 var market_stall: StringName = &""
@@ -191,6 +201,9 @@ var last_carry: Array = []
 var last_carry_funds: int = 0
 ## BENCH-01 试阵台存下的那一套：{character, rows: [{uid, id, origin, rot}]}，先包后物；出征页【试阵台那套】读它。空 = 没存过，不写键
 var bench_carry: Dictionary = {}
+## BOOK-01 摆法册：记下来的摆法和「上次赢的」。空 = 不写键
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var layout_book := LayoutBook.new()
 ## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
 var last_trip: Dictionary = {}
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
@@ -256,6 +269,9 @@ var vault := CollectorVault.new()
 ## GALLERY-01：营地陈列室（雕像、打赢过谁几次）
 const Gallery := preload("res://core/meta/gallery.gd")
 var gallery := Gallery.new()
+## YARD-01：主界面门前的院子
+const Yard := preload("res://core/meta/yard.gd")
+var yard := Yard.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -726,7 +742,7 @@ static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
 
 ## 图鉴登记一件：计数加一，第一次带出算点亮（记进 got["lit"]）
 func _record_codex(inst: ItemInstance, got: Dictionary) -> void:
-	if inst.def.is_token():
+	if inst.def.is_token() or Relics.is_piece(inst.def):     # RELIC-01：旧物碎块图鉴另有一页
 		return     # 175：铸牌不是常规道具，不进图鉴
 	var key := String(inst.def.id)
 	if int(codex.get(key, 0)) == 0:
@@ -795,7 +811,10 @@ func _adopt(inst: ItemInstance) -> bool:
 
 
 ## 作者 11-28：券不占仓库格子 —— 是券就记一张（摞起来的按摞数），返回 true（调用方别再往棋盘里放）；不是券 false
+## RELIC-01：旧物的碎块也不占，收进陈列室
 func pocket(inst: ItemInstance) -> bool:
+	if Relics.collect(self, inst):
+		return true
 	if inst == null or inst.def == null or not inst.def.is_ticket():
 		return false
 	add_ticket(inst.def.id, inst.stack_count())
@@ -1328,6 +1347,8 @@ func to_dict() -> Dictionary:
 		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not yard.untouched():
+		out["yard"] = yard.to_dict()     # YARD-01
 	if not mended.is_empty():
 		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
 	if not fell.is_empty():
@@ -1336,8 +1357,16 @@ func to_dict() -> Dictionary:
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not puzzles.is_empty():
 		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
+	if not cargo.is_empty():
+		out["cargo"] = cargo.duplicate()     # CARGO-01
+	if not relics.is_empty():
+		out["relics"] = relics.duplicate(true)     # RELIC-01
+	if not callers.is_empty():
+		out["callers"] = callers.duplicate(true)     # GATE-01
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
+	if not layout_book.untouched():
+		out["layout_book"] = layout_book.to_dict()     # BOOK-01
 	if library_learned:
 		out["library_learned"] = true
 	if loft_learned:
@@ -1370,6 +1399,10 @@ func to_dict() -> Dictionary:
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
 		out["core_journal"] = core_journal.duplicate(true)
+	if not rule_marks.is_empty():
+		out["rule_marks"] = rule_marks.duplicate(true)     # RULE-RUN-01：同上
+	if not trophies.is_empty():
+		out["trophies"] = trophies.duplicate()     # TROPHY-01：同上
 	if market_order != &"":
 		out["market_order"] = String(market_order)     # TECH-TREE-01
 	if not market_wishes.is_empty():
@@ -1532,6 +1565,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.rolling_hold_learned = d.get("rolling_hold_learned") is bool and d.rolling_hold_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
+	m.rule_marks = RuleMarks.from_save(d.get("rule_marks"))
+	m.trophies = Trophies.from_save(d.get("trophies"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))
 	m.twin_layout = TwinPage.clean(d.get("twin_layout"))
 	for id in d.get("extracted_faces", []):
@@ -1566,6 +1601,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
+	m.layout_book = LayoutBook.from_dict(d.get("layout_book"))     # BOOK-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
@@ -1633,8 +1669,12 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.fell = FellMark.from_save(d.get("fell", null))     # FELL-01
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
+	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
+	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
+	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
+	m.yard = Yard.from_dict(d.get("yard", null))     # YARD-01
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3

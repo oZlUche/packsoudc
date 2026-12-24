@@ -532,7 +532,7 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, ground_exit_notice)     # 249：开战前不丢东西
 	elif inst.is_locked_by_player() and (quick_target == null or not _quick_allows(inst)):
 		ItemActions.disable(first, UiText.t("act.locked"))
-	elif _run.board.keeps(uid):
+	elif _run.board.holds(uid) or (_run.board.vow_keeps(uid) and (quick_target == null or not quick_target.transit)):
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
@@ -547,6 +547,11 @@ func board_actions(uid: int) -> Array:
 		var why := String(remote_entrust_why.call()) if remote_entrust_why.is_valid() else ""
 		var send := ItemActions.make(&"remote_entrust", UiText.t("act.remote_entrust"), func(): remote_entrust.call())
 		out.append(ItemActions.disable(send, MessengerScreen.why_text(why)) if why != "" else send)
+	var flip_why := Relics.flip_why(_run, inst)     # RELIC-01【照不见人的镜子】
+	if flip_why != "no" and ground_exit_notice == "":
+		var flip_act := ItemActions.make(&"flip", UiText.t("relic.flip"), func(): Relics.flip(_run, inst))
+		flip_act.reason = UiText.t("relic.flip_tip")
+		out.append(flip_act if flip_why == "" else ItemActions.disable(flip_act, UiText.t("relic.flip_room")))
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）
@@ -587,11 +592,28 @@ func board_actions(uid: int) -> Array:
 			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
 	if ground_exit_notice == "":
 		out.append_array(_guild_actions(inst))
+	if inst.def.id == CountdownModule.SPARE_HOUR and _run.board.has_item(inst.uid) and ground_exit_notice == "":     # HOUR-BOSS-03
+		var clock := CountdownModule.of(_run)
+		var not_now := clock.spare_hour_why() if clock != null else "spare_hour.no_clock"
+		if not_now == "" and inst.is_locked_by_player():
+			not_now = "act.locked"
+		var hour_act := ItemActions.make(CountdownModule.SPARE_HOUR, UiText.t("act.spare_hour") % CountdownModule.SPARE_CLOCK, func():
+			if clock.use_spare_hour(inst):
+				_said(UiText.t("spare_hour.done") % CountdownModule.SPARE_CLOCK))
+		out.append(ItemActions.disable(hour_act, UiText.t(not_now)) if not_now != "" else hour_act)
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	var late := Stagger.action(_run.board, inst, StaggerModule.level_of(_run))     # STAGGER-01
 	if late != null:
 		out.append(late)
+	var knacks := KnackModule.of(_run)     # TECH-NEW-01
+	var aside := knacks.action(inst) if knacks != null and _run.board.has_item(inst.uid) else null
+	if aside != null:
+		out.append(aside)
+	out.append_array(SpareHandle.actions(_run, inst, func(said: String) -> void:
+		if said != "":
+			_hint_text(said)
+		board_view.queue_redraw()))
 	if extra_actions.is_valid():
 		out.append_array(extra_actions.call(inst))
 	return out
@@ -855,7 +877,7 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 		say_no_room(inst)
 		return false
 	if from == _run.board:
-		if _run.board.keeps(uid):
+		if _run.board.holds(uid) or (_run.board.vow_keeps(uid) and (quick_target == null or not quick_target.transit)):
 			_hint_text(DragLayer.refused_notice(_run.board, uid))     # 207：扎了根的双击也搬不走（255 随身之物同理）
 			return false
 		if inst.is_locked_by_player() and not _quick_allows(inst):
@@ -894,7 +916,8 @@ func _quick_allows(inst: ItemInstance) -> bool:
 ## 地上那件进不了背包：提示一句（134：地图 / 事件屏双击地上、放不下只开背包时也用这句）
 func say_no_room(inst: ItemInstance) -> void:
 	if inst != null and inst.def != null:
-		_hint_text(UiText.t("bag.no_room") % Names.of(inst.def))
+		var why := _run.board.vow.refusal(_run.board, inst) if _run != null and _run.board.vow != null else ""     # RULE-RUN-01
+		_hint_text(why if why != "" else UiText.t("bag.no_room") % Names.of(inst.def))
 
 
 ## 305 / 314：开确认窗 —— 成品（不认识就是问号）、两件的图、会丢掉的附魔 / 品质 / 成长、赐福提示（312）；
@@ -1053,6 +1076,7 @@ func _refresh_readout() -> void:
 		strip.set_width(strip_width())
 		var spec := _run.compile_player()
 		board_view.first_marks = Stagger.marks(spec)     # STAGGER-01
+		board_view.aside_uid = KnackModule.of(_run).aside_uid() if KnackModule.of(_run) != null else GridInventory.EMPTY_UID     # TECH-NEW-01
 		strip.refresh(spec, _run)     # 129：超重那张的档名变色由数值栏管
 		if guard_note != null:
 			guard_note.show_spec(spec, _run.items)     # P07-L1-20

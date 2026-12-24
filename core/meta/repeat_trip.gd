@@ -13,7 +13,7 @@ const LIMIT := &"limit"
 ## 每趟都会变、认不出「是不是同一件」的状态
 const PASSING: Array[String] = [ItemStory.KEY, ItemInstance.LOCKED_KEY, ItemInstance.BENCHED_KEY, ItemInstance.STACK_KEY, ItemInstance.RUNS_KEY,
 	ItemInstance.RUN_IN_KEY, ItemInstance.BASIS_KEY, ItemInstance.RESERVED_KEY, WearProfile.CHARGES_KEY, GrowthProfile.TICKS_KEY,
-	GrowthProfile.STAGE_KEY, GrowthProfile.BONUS_KEY, GrowthProfile.HONOR_KEY, Stagger.KEY]
+	GrowthProfile.STAGE_KEY, GrowthProfile.BONUS_KEY, GrowthProfile.HONOR_KEY, Stagger.KEY, FalseBottom.KEY]
 ## 一件最多列几个替代
 const SUBS := 4
 
@@ -24,6 +24,8 @@ static func mark_of(inst: ItemInstance) -> String:
 	for key in PASSING:
 		kept.erase(key)
 	kept.erase(BoardStack.KEY)
+	for key in BoardVow.KEYS:
+		kept.erase(key)     # RULE-RUN-01
 	if kept.is_empty():
 		return ""
 	return JSON.stringify(JSON.parse_string(JSON.stringify(kept))).md5_text()     # 过一遍 JSON：存读前后的整数、小数写法一致

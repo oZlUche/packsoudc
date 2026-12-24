@@ -133,6 +133,7 @@ const EVENT_OUTCOMES := {
 	&"gain_xp": "res://core/run/events/outcomes/gain_xp.gd",     # 372
 	&"altar_pray": "res://core/run/events/outcomes/altar_pray.gd",     # 372
 	&"open_forge": "res://core/run/events/outcomes/open_forge.gd",     # 194
+	&"open_hands": "res://core/run/events/outcomes/open_hands.gd",     # HANDS-01
 	&"rescue_give": "res://core/run/events/outcomes/rescue_give.gd",     # FACTION-01
 	&"shelf_eat": "res://core/run/events/outcomes/shelf_eat.gd",     # FACTION-04
 	&"open_safe": "res://core/run/events/outcomes/open_safe.gd",     # 287
@@ -148,6 +149,7 @@ const EVENT_OUTCOMES := {
 	&"take_side": "res://core/run/events/outcomes/take_side.gd",     # DISPUTE-01
 	&"fell_pick": "res://core/run/events/outcomes/fell_pick.gd",     # FELL-01
 	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
+	&"old_map_turn": "res://core/run/events/outcomes/old_map_turn.gd",     # EVENT-MORE-03
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击

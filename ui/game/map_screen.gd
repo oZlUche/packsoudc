@@ -255,6 +255,86 @@ func ask_way() -> String:
 #endregion
 
 
+#region RULE-RUN-01 守规矩
+var _rule_key: Button = null
+var _rule_page: Control = null
+
+
+## 技能钮上面那颗，写着守哪一条；放弃了就收起。排在「问路」和联合服务的左边
+func _sync_trophy() -> void:
+	var m := TrophyModule.of(_run)
+	if m != null and not m.notice.is_connected(_on_trophy):
+		m.notice.connect(_on_trophy)
+
+
+func _on_trophy(text: String) -> void:
+	_note("　" + text)
+	_hud_host.notice(text, true)
+	_refresh_hud()
+
+
+func _sync_rule() -> void:
+	var rule := RuleRunModule.rule_of(_run)
+	if rule == &"":
+		if _rule_key != null:
+			_rule_key.visible = false
+		return
+	if _rule_key == null:
+		_rule_key = ScrollKey.make(BoardVow.name_of(rule), func(): ask_rule())
+		_rule_key.name = "RuleKey"
+		_rule_key.tooltip_text = BoardVow.text_of(rule)
+		add_child(_rule_key)
+		_rule_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_rule_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_rule_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_rule_key.offset_bottom = -122
+		RuleRunModule.of(_run).updated.connect(_sync_rule)
+	var right := 12.0
+	for key: Button in [_sketch, _joint_key]:
+		if key != null and key.visible:
+			right += key.get_combined_minimum_size().x + 12.0
+	_rule_key.offset_right = -right
+
+
+## 翻开那页：这条规矩是什么、放不放弃
+func ask_rule() -> void:
+	var rule := RuleRunModule.rule_of(_run)
+	if rule == &"" or walking() or _rule_page != null:
+		return
+	_rule_page = _shade(0.6, true)
+	_rule_page.name = "RulePage"
+	var panel := _modal_panel(BoardVow.name_of(rule), 24)
+	_rule_page.get_child(0).add_child(panel)
+	var col := _vbox(16)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, SKIP_PAPER_PAD.x, SKIP_PAPER_PAD.y, SKIP_PAPER_PAD.x, SKIP_PAPER_PAD.y)
+	col.add_child(paper)
+	paper.add_child(UiTheme.rich_block(420, 16, BoardVow.text_of(rule) + "\n\n" + UiText.t("rule.give_up_text")))
+	var keys := _hbox(24)
+	keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(keys)
+	keys.add_child(ScrollKey.make(UiText.t("rule.give_up"), give_up_rule))
+	keys.add_child(ScrollKey.primary(UiText.t("rule.keep"), close_rule))
+
+
+func close_rule() -> void:
+	if _rule_page != null:
+		_rule_page.queue_free()
+		_rule_page = null
+
+
+func give_up_rule() -> void:
+	close_rule()
+	var mod := RuleRunModule.of(_run)
+	if mod != null and mod.give_up():
+		flow.save()
+
+
+func rule_page() -> Control:
+	return _rule_page
+#endregion
+
+
 #region JOINT-02 联合服务
 var _joint_key: Button = null
 var _joint_panel: JointPanel = null
@@ -530,9 +610,76 @@ func compare_ways() -> String:
 #endregion
 
 
+#region CARGO-01 难带的货
+var _cargo_shade: Control = null
+
+
+## 送到了：弹出那一句、给了多少、三样里挑一样。没挑完读档回来还在
+func _sync_cargo() -> void:
+	var mod := CargoModule.of(_run)
+	if mod == null or not mod.waiting or cargo_sheet() != null or not _map_available():
+		return
+	_cargo_shade = _shade(0.7, true)
+	_cargo_shade.name = "CargoSheet"
+	var panel := _modal_panel(Names.of(_run.items.get_def(mod.cargo)), 24)
+	panel.custom_minimum_size.x = 460
+	_cargo_shade.get_child(0).add_child(panel)
+	var col := _vbox(14)
+	panel.content.add_child(col)
+	col.add_child(UiTheme.make_wrapped(Cargo.line_of(mod.cargo, mod.tier), 19, UiPalette.FG, 412))
+	var got := _hbox(16)
+	got.add_child(CoinLabel.make(Cargo.pay_of(mod.tier), 18))
+	got.add_child(_label(UiText.t("commission.reward_rep") % Cargo.rep_for(mod.tier), 18, UiPalette.FG))
+	col.add_child(got)
+	if mod.pool.is_empty():
+		var ok := _button(UiText.t("arrive.ok"), pick_cargo.bind(-1), 14)
+		ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(ok)
+		return
+	col.add_child(_label(UiText.t("cargo.choose"), 15, UiPalette.DIM))
+	for i in mod.pool.size():
+		var def := _run.items.get_def(StringName(String(mod.pool[i]["id"])))
+		var n := int(mod.pool[i]["n"])
+		var row := _hbox(12)
+		row.name = "Pick_%d" % i
+		var icon := TextureRect.new()
+		icon.texture = ItemPainter.art_of(def, 56.0)
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var name_l := _label(Names.of(def) if n == 1 else "%s ×%d" % [Names.of(def), n], 18, UiPalette.rarity_color(def.rarity))
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		var key := _button(UiText.t("commission.choose"), pick_cargo.bind(i), 14)
+		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(key)
+		col.add_child(row)
+
+
+func cargo_sheet() -> Control:
+	return _cargo_shade if _cargo_shade != null and is_instance_valid(_cargo_shade) and not _cargo_shade.is_queued_for_deletion() else null
+
+
+## 挑第 [param at] 样（-1 = 没东西挑，收起）
+func pick_cargo(at: int) -> void:
+	var got := CargoModule.of(_run).pick(at)
+	if cargo_sheet() != null:
+		_cargo_shade.queue_free()
+	_cargo_shade = null
+	for inst in got:
+		_on_card_gift(inst, true)
+	flow.save()
+#endregion
+
+
 func _sync_station() -> void:
+	_sync_cargo()
 	_sync_sketch()
 	_sync_joint()
+	_sync_rule()
+	_sync_trophy()
 	_sync_case()
 	_sync_waymark()
 	if _view != null:
@@ -544,6 +691,9 @@ func _sync_station() -> void:
 			else:     # MERCHANT-02【挑终点】还没挑
 				tags[two[0]] = MerchantRoute.tx("dest_near")
 				tags[two[1]] = MerchantRoute.tx("dest_far")
+		var goods := CargoModule.of(_run).tags() if CargoModule.of(_run) != null else {}     # CARGO-01
+		for id in goods:
+			tags[id] = goods[id] if not tags.has(id) else "%s · %s" % [tags[id], goods[id]]
 		var wants := MerchantMarket.labels(_run)     # TRADE-01：看见过的店想要什么
 		for id in wants:
 			tags[id] = wants[id] if not tags.has(id) else "%s · %s" % [tags[id], wants[id]]
@@ -552,6 +702,7 @@ func _sync_station() -> void:
 			tags[id] = odd[id] if not tags.has(id) else "%s · %s" % [odd[id], tags[id]]
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		tags.merge(RescueParcel.labels(_run))     # SCENE-01
+		tags.merge(GateCallers.labels(_run))     # GATE-01
 		tags.merge(ShrineFire.labels(_run))
 		if not _run.loft.is_empty():     # HIDDEN-02
 			var loft_tag := StillLoftBox.label(_run, int(_run.loft.node))
@@ -582,6 +733,7 @@ func _sync_station() -> void:
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		tags.merge(FellMark.marks(_run))     # FELL-01
 		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
+		signs.merge(OldMapEvents.signs(_run))     # EVENT-MORE-03 矿井：最深一层指过了
 		for id: int in signs:
 			if not tags.has(id):
 				tags[id] = signs[id]
@@ -897,6 +1049,8 @@ func _sync_ways_out() -> void:
 	if show_smoke and _smoke_button == null:
 		_smoke_button = _ways_out_key("SmokeKey", smoke_act)
 	if _smoke_button != null:
+		if show_smoke and not _smoke_button.visible:
+			_maybe_hint.call_deferred()     # HINT-01
 		_smoke_button.visible = show_smoke
 		if show_smoke:
 			_smoke_button.text = WaysOutText.wait_key(_run) if lit else WaysOutText.light_key(p)
@@ -907,6 +1061,32 @@ func _sync_ways_out() -> void:
 			say(WaysOutText.tx("void"))
 			_note("　" + WaysOutText.tx("void"))
 		_smoke_note = left
+
+
+## HINT-01：站到哪个点时说过一句了（一个点最多一句）
+var _hinted_at := -1
+
+
+func _maybe_hint() -> void:
+	if _run == null or _coach != null or _hinted_at == _run.travel.current_id or not _map_available():
+		return
+	if hint_first(_view.node_rects) != null:
+		_hinted_at = _run.travel.current_id
+
+
+func first_things() -> Array:
+	var out: Array = []
+	if RoadWagon.visible_to_player(_run):
+		out.append([CodexMet.WAYS_OUT, _view.node_rect.bind(int(_run.wagon.node))])
+	if _smoke_button != null and _smoke_button.visible:
+		out.append([&"smoke", FirstMetNote.rect_of.bind(_smoke_button)])
+	if SideAreas.is_side(_run.chapter):
+		out.append([CodexMet.SIDE, _view.node_rect.bind(_run.travel.current_id)])
+	if Night.dark(_run):
+		out.append([CodexMet.NIGHT, _hud_host.rect_of.bind(&"bag_end")])
+	if _run.weather != &"":
+		out.append([CodexMet.WEATHER, _hud_host.rect_of.bind(&"legend")])
+	return out
 
 
 func open_wagon() -> bool:
@@ -1957,7 +2137,8 @@ func _open_confirm(node: MapNode) -> void:
 	var col := _vbox(10)
 	panel.content.add_child(col)
 	var fee := _run.events.extract_fee(node)
-	var affordable := fee <= 0 or _run.wallet.can_afford(fee)
+	var goods := _run.events.hooks.fee_in_goods(fee) if fee > 0 and not _run.wallet.can_afford(fee) else 0     # RULE-RUN-01：身上没钱，拿散货抵
+	var affordable := fee <= 0 or _run.wallet.can_afford(fee) or goods > 0
 	# 226 批三：三句说明换成小号账目行（撤离费 / 背出去进仓库 / 带出的钱 / 留在地上）
 	var ledger := LedgerRows.new()
 	ledger.name = "ExtractLedger"
@@ -1965,7 +2146,7 @@ func _open_confirm(node: MapNode) -> void:
 		col.add_child(_button("归航 · 取回一件遗留物，再整理撤离", _recover_star.bind(_confirm), 14))
 	col.add_child(ledger)
 	if fee > 0:
-		ledger.add_row(UiText.t("map.row_fee"), UiText.t("map.row_fee_value") % fee + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
+		ledger.add_row(UiText.t("map.row_fee"), (UiText.t("rule.fee_goods") % goods if goods > 0 else UiText.t("map.row_fee_value") % fee) + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
 	var carried := 0
 	var carried_value := 0
 	var close := {}
@@ -2140,6 +2321,8 @@ func can_reopen() -> bool:
 ## 090（作者定）：Esc —— 开着什么就关什么（暂停菜单里的设置 → 暂停菜单 → 撤离确认 → 背包）；
 ## 什么都没开着就呼出暂停菜单。地图上的 Esc 总有事做
 func escape() -> bool:
+	if _close_book():
+		return true
 	if _pause_settings != null:
 		return _pause_settings.escape()
 	if _coach != null:
@@ -2518,6 +2701,11 @@ func _adopt() -> void:
 	if comm != null:
 		comm.marked.connect(_refresh_kit_marks)
 		comm.said.connect(say)
+	if CargoModule.of(_run) != null:     # CARGO-01
+		CargoModule.of(_run).changed_state.connect(func() -> void: _sync_station.call_deferred())
+		CargoModule.of(_run).said.connect(func(text: String):
+			say(text)
+			_hud_host.notice(text, false))
 	if JointModule.of(_run) != null:
 		JointModule.of(_run).noticed.connect(func(text: String):     # JOINT-05：见到缺件
 			say(text)
@@ -2659,6 +2847,7 @@ func _adopt() -> void:
 		_refresh_hud()
 		_refresh_skills())     # 挑完出生点技能才能用：按钮跟着阶段亮
 	if countdown != null:
+		countdown.given.connect(_refresh_hud)     # HOUR-BOSS-03
 		countdown.notice.connect(func(text: String):
 			_note("[color=#d9534f]　" + text + "[/color]")     # 092
 			_hud_host.notice(text, true))     # 186：撤离点关了
@@ -2815,6 +3004,7 @@ func _after_move() -> void:
 	_refresh_stay()     # P07-L1-16
 	_refresh_probe()     # P07-L1-18
 	_maybe_bet.call_deferred()
+	_maybe_hint.call_deferred()     # HINT-01
 
 
 ## P07-L1-16：脱身后还站在固定战点上 =「已脱身 · 敌人仍在」+「再次挑战」；走开了、又等着开打了就收掉

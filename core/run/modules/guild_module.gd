@@ -119,6 +119,8 @@ func _fixed() -> Dictionary:
 	for at: int in (stored.nodes if stored != null else {}):
 		if not stored.stored_at(at).is_empty():
 			out[at] = true
+	if CargoModule.of(_run) != null:
+		out[CargoModule.of(_run).to] = true     # CARGO-01
 	for at in RoleRun.of(_run).held_nodes(_run):
 		out[at] = true
 	return out

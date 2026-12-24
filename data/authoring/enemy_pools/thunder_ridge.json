@@ -102,8 +102,21 @@
       ]
     },
     {
+      "enemy": "echo_herald",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
       "enemy": "toll_keeper",
       "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "rope_walker",
+      "share": 0.2,
       "node_types": [
         "elite"
       ]

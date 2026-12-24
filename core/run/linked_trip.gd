@@ -36,6 +36,8 @@ const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "
 	"bunkhouse", "cart", "root_house", "rolling_hold", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
 	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain", "sides", "boots", "night"]
+## 记在旧图 [member MapGraph.layout_meta] 里、却是整趟的几样：翻出过的碎块、镜子用过没有、来客写给这一趟的
+const ON_MAP: Array[String] = [Relics.PLACED, Relics.MIRROR_USED, GateCallers.IN_RUN]
 ## 两边都有份的：[method _mix] 里各写各的
 const MIXED: Array[String] = ["vitality", "tally", "exhibit", "encounter_actions", "theft_settlement", "andreus_ten", "modules"]
 
@@ -46,7 +48,7 @@ const MODULES := {
 	&"crafting": &"trip",
 	&"buff": &"trip",
 	&"altar": ["rituals", "stat_bonus", "axis_bonus"],
-	&"countdown": &"trip",     # 带入价值沿用出发时的：第二张图不拿一路挣来的东西再罚一次时间
+	&"countdown": ["carry_value", "hour_used"],     # 【多出来的一小时】每趟一次，多给的几点留在用掉它的那张图；带入价值沿用出发时的：第二张图不拿一路挣来的东西再罚一次时间
 	&"belt": &"trip",
 	&"wear": &"trip",
 	&"growth": &"trip",
@@ -72,20 +74,28 @@ const MODULES := {
 	&"advance_order": &"map",
 	&"bell": ["used"],
 	&"joint": ["service", "tier", "used", "kept", "scouted", "want"],
+	&"rule_run": &"trip",
+	&"trophy": &"map",
 	&"guild": ["open", "baited", "released", "dress"],
 	&"stagger": &"trip",
+	&"knacks": ["levels"],     # TECH-NEW-01：几级是整趟的，用了几次按图算
 	&"lantern": &"map",
 	&"moving": &"map",
+	&"well": &"map",
 	&"side_area": &"map",
 	&"tech_modes": ["modes", "looks_left", "ration_used"],
+	&"cargo": &"trip",     # CARGO-01：送到了的记着；没送到的在新图另定一个收货点，见 [method _mix_modules]
 }
 
 
 #region 能不能接着走
 ## 这一趟打完这张图能不能接着走（只看这一趟；有没有别的图可去看 [method GameFlow.link_targets]）
 static func allowed(run: RunState) -> bool:
-	if run == null or run.phase != RunState.Phase.ON_MAP or not run.link.is_empty() or not run.boss_cleared or run.core_negotiated or not run.ways_out:
-		return false
+	return run != null and run.phase == RunState.Phase.ON_MAP and run.link.is_empty() and run.boss_cleared and not run.core_negotiated and run.ways_out and formal_map(run)
+
+
+## 正式的主图：教学、演练、固定地图不算
+static func formal_map(run: RunState) -> bool:
 	if run.chapter == null or run.chapter.main_role == &"" or run.chapter.profile != &"" or Feats.is_tutorial(run.chapter) or run.module_inputs.has(Mod06Run.INPUT):
 		return false
 	# 固定地图没有规模；选了正式规模之外的（比小图还小的试验局）也不行
@@ -213,6 +223,9 @@ static func carry(old: RunState, fresh: RunState, first: Dictionary, held: Array
 			out.board.remove(inst.uid)     # 上一张图的运输单作废，货不带走
 		else:
 			inst.state.erase(ShopSession.SOLD_IN_KEY)     # 「在哪家店卖过」认的是上一张图的点
+	for key in ON_MAP:
+		if old.map.layout_meta.has(key):
+			out.map.layout_meta[key] = MapGraph.normalize(old.map.layout_meta[key]) if old.map.layout_meta[key] is Dictionary else old.map.layout_meta[key]
 	out.vitality.restore(1, HEAL)
 	return out
 
@@ -297,6 +310,8 @@ static func _mix_modules(a: Dictionary, d: Dictionary) -> void:
 			data["kept"]["at"] = -1
 	if a.get(SCALING) is Dictionary:
 		d[SCALING] = {"cfg": a[SCALING]["cfg"], "written": {}}     # 敌人倍率的开关是整趟的，写过哪些点不是
+	if d.get("cargo") is Dictionary and not bool(d["cargo"]["delivered"]):
+		d["cargo"]["to"] = -1     # 站上新图的出生点再定
 	if d.get("joint") is Dictionary:
 		d["joint"]["kept_at"] = -1
 #endregion

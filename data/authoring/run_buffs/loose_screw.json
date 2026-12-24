@@ -1,0 +1,14 @@
+{
+  "id": "loose_screw",
+  "display_name": "装回去的螺丝",
+  "display_names": {
+    "en": "The Screw Put Back"
+  },
+  "description": "机关敌人攻击速度快半成",
+  "descriptions": {
+    "en": "Construct enemies attack one-twentieth faster"
+  },
+  "tags": [
+    "loose_screw"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "cargo_hound",
+  "display_name": "不肯走的狗",
+  "display_names": {
+    "en": "Dog That Won't Budge"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "weight": 9,
+  "tags": [
+    "commission"
+  ],
+  "material": "leather"
+}

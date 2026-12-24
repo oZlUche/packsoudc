@@ -47,7 +47,7 @@ const LABELS := {
 	"uses": "次数", "one_battle": "只管下一场", "max_uses": "最多次数", "hp_fraction": "生命比例", "rest_recharge": "休息点补几次", "fuel": "靠什么长", "honor_by_type": "各类战斗记几点军功", "honor_default": "别的战斗记几点", "ransom": "求饶", "show_prebattle": "战前屏给键", "direction": "方向", "source": "来源", "weapon_tag": "武器标签", "min_amount": "最少量",
 	"speed": "速度", "cells": "格", "pieces": "件", "tiers": "档位", "count_mode": "计数方式", "common_tags": "通用标签",
 	# 事件
-	"options": "选项", "requires": "条件", "outcomes": "后果", "hide_when_locked": "条件不满足时隐藏", "event": "事件", "node_type": "点的类型", "node_types": "点的类型",
+	"options": "选项", "requires": "条件", "outcomes": "后果", "hide_when_locked": "条件不满足时隐藏", "event": "事件", "node_type": "点的类型", "share": "换成它的机会", "node_types": "点的类型",
 	"min_bracket": "最低段位", "max_bracket": "最高段位", "min_depth": "最浅", "max_depth": "最深", "action_cost": "步数", "actions": "步数",
 	# 章节 / 地图
 	"map_source": "地图来源", "mode": "方式", "preset_path": "预设文件", "generator_id": "生成器", "generator_config": "生成参数",
@@ -94,6 +94,8 @@ const LABELS := {
 	"centre_rarity": "中间那摊必有的一档", "chance_each": "每直接拿一件遇敌加几（%）", "chance_max": "遇敌最高（%）", "foe_hp_percent": "对手生命多几成（%）",
 	"moving_rule": "帮人搬家", "cart": "板车几列几行", "floor_size": "屋里地面几列几行", "per_room": "一间屋几件家当", "notes": "纸条写几条", "load_min": "至少装几格纸条才算",
 	"pick_rarity": "第几条挑哪一档", "pick_choices": "每次几件里挑", "row_coins": "装满一排几金", "coins_max": "装满排最多几金",     # AREA-02
+	"well_rule": "一口旧井", "sack": "布袋几列几行", "pail": "吊桶几列几行", "per_level": "一层几件", "item_side": "一件最长几格", "level_rarity": "每层哪一档", "bottom_rarity": "最底下必有的一档",
+	"wet_from": "第几层起渗水", "dark_from": "第几层起没有光", "bell_pulls": "能拉几次铃", "ring_time": "桶几点钟下来", "keep_cells": "钟走完留几格",     # AREA-03
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 
@@ -104,7 +106,7 @@ const TYPE_LABELS := {
 	"on_status_applied": "某状态被施加时", "status_condition": "状态条件", "convert_status": "转化状态",     # 130
 	"on_status_removed": "某状态掉光时", "on_overtime": "加时开始时", "resource_condition": "资源条件", "axis_condition": "标准轴条件", "axis_cost": "消耗轴层数",
 	"convert_damage_type": "改伤害类型",     # 132
-	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高", "wear_own_block": "自己的格挡降低", "push_neighbors": "挨着的武器提前出手", "heal_missing": "恢复一部分已损生命",     # 411 / GEAR-01
+	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高", "wear_own_block": "自己的格挡降低", "swell_next": "挨着的武器下一次命中加伤", "push_neighbors": "挨着的武器提前出手", "heal_missing": "恢复一部分已损生命",     # 411 / GEAR-01
 	"always": "每次都行", "cooldown": "冷却", "every_nth_fire": "每出手 N 次（只数主动出手）",
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害", "arrow_trick": "这种箭的本事", "ring_instrument": "乐器响一次",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
@@ -130,11 +132,12 @@ const TYPE_LABELS := {
 	# 093 信仰流派
 	"damage": "造成 / 受到伤害", "vitality_lost": "失去体力", "item_cycle": "道具成功循环", "heal": "战斗内回血", "item_triggered": "触发某类道具", "enter_node": "进入空白节点",
 	"item_acquired": "获得道具", "distinct_items_fired": "不同名字的道具出手", "first_place": "每局首次置入一种道具",
-	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "ammo_to_refill": "包里有没满的箭", "refill_ammo": "削箭补回一部分", "open_altar": "打开神坛", "open_forge": "打开铸炉", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "open_stall": "逛夜市的摊子", "stall": "第几个摊子", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "hasten_item": "下一次出手提前", "gain_armor": "获得护甲", "fire_enchant": "火焰附魔", "shelf_ready": "公灶有留着的饭", "shelf_eat": "吃公灶留的饭", "rescue_ready": "有封好的口粮能给伤员", "rescue_give": "把口粮给伤员换路",
-	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下", "throw_status": "扔出去的状态", "strip_armor": "打掉护甲",     # WEAPON-01
+	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "ammo_to_refill": "包里有没满的箭", "refill_ammo": "削箭补回一部分", "open_altar": "打开神坛", "open_forge": "打开铸炉", "open_hands": "摆开小板子", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "open_stall": "逛夜市的摊子", "stall": "第几个摊子", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "hasten_item": "下一次出手提前", "gain_armor": "获得护甲", "fire_enchant": "火焰附魔", "shelf_ready": "公灶有留着的饭", "shelf_eat": "吃公灶留的饭", "rescue_ready": "有封好的口粮能给伤员", "rescue_give": "把口粮给伤员换路",
+	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下", "answer_hit": "过一会儿再打一下", "throw_status": "扔出去的状态", "strip_armor": "打掉护甲",     # WEAPON-01
 	"learn_hit": "学伙伴的伤害", "echo_peck": "造成伤害或学到的伤害",     # TAMER-03
 	"time_left": "倒计时够花", "mend_place": "交材料修东西", "fell_pick": "看过上回倒下的地方", "pick": "选了哪一项",
 	"take_side": "两方争一件事，帮一边（一辈子一次）", "against": "另一方是谁", "gain": "帮的声望加几", "lose": "另一方声望减几",     # DISPUTE-01
+	"old_map_turn": "老图上才有的那件事", "what": "哪一件", "old_event_share": "老图事件出现的机会",     # EVENT-MORE-03
 	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
 	"give_pick_item": "几件里挑的一件", "slot": "第几件（0 起）", "even_kept": "锁着的也交", "any_of": "任意一样就行", "needs_flag": "立过这面旗标才列出",     # CHAIN-02
 	"character_is": "角色是谁", "character": "角色", "win_money": "碰运气赢钱",     # EVENT-ROLE-01

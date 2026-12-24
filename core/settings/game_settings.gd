@@ -31,6 +31,8 @@ var unlock_all: bool = false
 ## 2026-10-22（作者）：**名字全显** —— 百科里本来会把图鉴没点亮的道具名遮成「？」（配方行、相关道具、反应表都遮），
 ## 勾上之后一律显示真名。默认关 = 照旧隐藏（保护剧透）；开着等于自己放弃那层保护
 var reveal_names: bool = false
+## HINT-01：第一次遇到新东西时旁边说一句（[FirstMetNote]、[method GameScreen.say_once]）
+var first_hints: bool = true
 ## 091（作者定）：背景底色的 id。
 ##
 ## 101 第 5 刀：设置层只管「是个非空字符串」—— **哪些 id 存在是界面的事**（`UiPalette.BG_THEMES`），
@@ -120,7 +122,7 @@ const P07_SWITCHES: Array[String] = ["p07_faith_runs", "p07_encounter"]
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "expedition_bags", "p06_entrust",
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "first_hints", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "expedition_bags", "p06_entrust",
 	"earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout",
 	"p07_faith_runs", "p07_encounter"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
@@ -156,6 +158,7 @@ func to_dict() -> Dictionary:
 		"module_switches": module_switches.duplicate(),
 		"unlock_all": unlock_all,
 		"reveal_names": reveal_names,
+		"first_hints": first_hints,
 		"bg_theme": bg_theme,
 		"battle_speed": battle_speed,
 		"battle_trace": battle_trace,

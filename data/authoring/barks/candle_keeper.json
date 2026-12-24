@@ -1,0 +1,68 @@
+{
+  "id": "candle_keeper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "轻点说话，火怕风。",
+      "texts": {
+        "en": "Speak softly. The flame minds a draft."
+      }
+    },
+    {
+      "key": "status",
+      "text": "咳……烟熏到眼睛了。",
+      "texts": {
+        "en": "Cough... smoke in my eyes."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "当心，蜡油溅出来了！",
+      "texts": {
+        "en": "Careful, the wax is spitting!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "衣襟着了？……没有。",
+      "texts": {
+        "en": "Is my coat alight? ...No."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "只剩这点亮了。",
+      "texts": {
+        "en": "This is all the light I have left."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "别灭……别灭……",
+      "texts": {
+        "en": "Stay lit... stay lit..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的影子短了。",
+      "texts": {
+        "en": "Your shadow is getting short."
+      }
+    },
+    {
+      "key": "win",
+      "text": "夜还长，我替你守着。",
+      "texts": {
+        "en": "The night is long. I will keep watch for you."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "天黑了。",
+      "texts": {
+        "en": "It is dark now."
+      }
+    }
+  ]
+}

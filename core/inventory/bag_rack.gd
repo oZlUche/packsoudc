@@ -21,6 +21,7 @@ func insert(inst: ItemInstance, at: int = -1, spot: Vector2 = NO_SPOT) -> bool:
 	if inst != null and inst.is_loan():
 		return false
 	BagTune.on_rack(inst)
+	FalseBottom.drop(inst)     # TECH-NEW-01
 	return super(inst, at, spot)
 
 

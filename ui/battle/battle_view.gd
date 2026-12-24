@@ -38,6 +38,7 @@ signal advancing(t: float)
 signal meter_changed
 
 const SPEEDS := GameSettings.BATTLE_SPEEDS
+const ECHO_FLASH := 0.4     # RIDGE-BOSS-03
 ## 167：倍速的罗马数字（悬浮窗写它；不写阿拉伯数字）
 const SPEED_NUMERALS := {1: "Ⅰ", 2: "Ⅱ", 4: "Ⅳ"}
 ## 167：原来底下那行常驻说明，挪进播放键的悬浮窗
@@ -63,6 +64,8 @@ const BOARD_SCALE := 1.0
 const LOG_BOARD_SCALE := 2.0 / 3.0
 ## 272：铜面板里战记栏的高（面板仍放得进 1000 高）
 const LOG_HEIGHT := 106.0
+## 星轨触发时那条线亮多久（秒）
+const STAR_FLASH := 0.8
 ## 451（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
 const LOG_FONT_SIZE := 16
 const LOG_PAD_Y := 4
@@ -179,6 +182,7 @@ func play(result: BattleResult, names: Array = []) -> void:
 		for uid in raw:
 			secs[uid] = StatMath.to_float(int(raw[uid]))
 		_overlays[i].reset(secs)
+		_overlays[i].missing_from = MissingHour.seen_in(result.log) if i == 1 else -1     # HOUR-BOSS-03
 		_overlays[i].now = 0.0
 	_line_next = 0
 	if _ticker != null:
@@ -816,6 +820,14 @@ func _apply(e: BattleEvent) -> void:
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
 				return
+			if String(e.payload.get("effect", "")) == StarLines.EFFECT:     # STAR-LINES-01：那条线上的几件一起亮
+				if e.side >= 0 and e.side < _overlays.size():
+					if e.payload.has("previous_ready"):
+						_overlays[e.side].shorten_cycle(e.get_int(&"target"), StatMath.to_float(e.get_int(&"previous_ready")), StatMath.to_float(e.get_int(&"ready_at")))
+					if not _suppress_popups:
+						for uid: int in e.payload.get("uids", []):
+							_overlays[e.side].flash(uid, StatMath.to_float(e.time), STAR_FLASH)
+				return
 			if e.get_name(&"effect") == Gloves.FALCON and e.side >= 0 and e.side < _overlays.size():     # GLOVE-01：手套上转着歇的那几秒
 				_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
 				return
@@ -874,9 +886,19 @@ func _apply(e: BattleEvent) -> void:
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
 				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
+				if e.payload.has("gap"):     # HOUR-BOSS-03：到点的等这一段过完
+					for i in _overlays.size():
+						var late: Dictionary = e.payload["late"][i]
+						for uid in late:
+							_overlays[i].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(int(late[uid])))
+				if e.payload.has("listed") and e.side >= 0 and e.side < _overlays.size():     # RUINS-BOSS-03
+					_overlays[e.side].listed[e.get_int(&"round")] = e.payload["listed"]
+					_overlays[e.side].queue_redraw()
 				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
 					var lit: Array = e.payload["lamp"]
 					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
+				if e.payload.has("phase") and e.payload.has("weapon") and not _suppress_popups and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].flash(e.get_int(&"weapon"), StatMath.to_float(e.time), ECHO_FLASH)     # RIDGE-BOSS-03：回声用的是哪件
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
 						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来

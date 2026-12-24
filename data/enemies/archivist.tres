@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_tytc1"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ogks1"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_sea6p"]
+
+[sub_resource type="Resource" id="Resource_1evdl"]
+script = ExtResource("2_ogks1")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_sea6p")
+id = &"archivist"
+display_name = "编目的人"
+display_names = {
+"en": "The Archivist"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1.143,
+"max_hp": 250
+}
+signature = Array[StringName]([&"ledger_ruler"])
+item_tags = Array[StringName]([&"imperial"])
+loadout = SubResource("Resource_1evdl")
+board = Vector2i(5, 4)
+bagless = true
+loot_chance = {
+"index_book": 0.5
+}
+signature_only = true
+trick = &"bag_catalog"

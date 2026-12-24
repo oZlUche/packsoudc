@@ -127,7 +127,7 @@ static func odds(meta: MetaState, f: FactionDef, no: int, items: ItemDatabase) -
 ## 这一行现在发得出吗
 static func row_open(meta: MetaState, row: Dictionary, items: ItemDatabase) -> bool:
 	for id in row.get("items", {}):
-		if not _giveable(StringName(String(id)), items):
+		if not giveable(StringName(String(id)), items):
 			return false
 	for crop in row.get("crops", []):     # 种得了才送：苗圃开了，种苗也认
 		if not meta.commissions.grants.has("nursery") or Nursery.why_not_seed(meta, items.get_def(StringName(String(crop)))) != "":
@@ -140,12 +140,12 @@ static func choices(meta: MetaState, row: Dictionary, items: ItemDatabase) -> Ar
 	var out: Array[StringName] = []
 	for x in row.get("from", []):
 		var id := StringName(String(x))
-		if _giveable(id, items) and (not bool(row.get("extracted", false)) or meta.extracted_defs.has(String(id))):
+		if giveable(id, items) and (not bool(row.get("extracted", false)) or meta.extracted_defs.has(String(id))):
 			out.append(id)
 	return out
 
 
-static func _giveable(id: StringName, items: ItemDatabase) -> bool:
+static func giveable(id: StringName, items: ItemDatabase) -> bool:
 	return items.get_def(id) != null and not items.is_locked(id)
 
 

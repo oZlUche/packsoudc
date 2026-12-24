@@ -386,6 +386,8 @@ coaches = {
 }
 departure_event = &"briefing_legion"
 spot_share = 0.2
+hands_share = 0.2
+old_event_share = 0.35
 step_limit = 36
 build_sample = true
 chest_skin = &"imperial_camp"
