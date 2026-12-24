@@ -318,6 +318,8 @@ func _take_to_player(from: ItemContainer, uid: int) -> String:
 
 ## 对手叫什么（战前准备、战斗回放共用）：从这一场的敌人内容（点里的，或搜索遭遇现造的）查定义；查不到就「敌人」。档位是内部数，不写
 func _enemy_name(content: Dictionary) -> String:
+	if content.has("puzzle"):
+		return UiText.t("puzzle.dummy")     # PUZZLE-01
 	var def := flow.enemies.enemy(StringName(String(content.get("enemy", "")))) if not content.is_empty() else null
 	if def == null:
 		return UiText.t("screen.enemy")
@@ -338,7 +340,7 @@ func _enemy_plate(content: Dictionary) -> Nameplate:
 	var id := StringName(String(content.get("enemy", ""))) if not content.is_empty() else &""
 	var def := flow.enemies.enemy(id) if id != &"" else null
 	if def == null:
-		var blank := Nameplate.new().setup(UiText.t("screen.enemy"), "", null, Nameplate.COMPACT_PORTRAIT)
+		var blank := Nameplate.new().setup(_enemy_name(content), "", null, Nameplate.COMPACT_PORTRAIT)
 		blank.portrait_slot.set_mirrored(true)
 		return blank
 	var metal := _enemy_metal(content)

@@ -1,0 +1,43 @@
+{
+  "id": "aged_sour_failure",
+  "display_name": "陈酸酒",
+  "display_names": {
+    "en": "Aged Sour Brew"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "value": 16,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_resource_below",
+          "percent": 50
+        },
+        "cadence": "@always",
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "change_resource",
+            "amount": 14.0
+          }
+        ]
+      }
+    ]
+  }
+}

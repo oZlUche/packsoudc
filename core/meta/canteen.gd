@@ -42,6 +42,8 @@ var pot: GridInventory = null
 var moved_legacy := false
 ## POT-01：买过的锅具（[Cookware]），收着的和摆在锅里的都在这份名单里；没买过 = 空，不写进存档
 var wares: Array[ItemInstance] = []
+## BREW-01：食堂旁边的酿桶。没用过不写进存档
+var barrel := BrewBarrel.new()
 ## 收藏上限（报告 355 §7：先定 8 份）、名字最长几个字
 const MAX_MENUS := 8
 const NAME_MAX := 10
@@ -627,6 +629,8 @@ func to_dict() -> Dictionary:
 		"eaten": eaten, "last": last.duplicate(true)}     # 383：不升版 —— 旧档没有就是没开饭、上次没吃（v8.07 的 fixed 不再读）
 	if not wares.is_empty():
 		out["wares"] = Cookware.to_list(self)
+	if not barrel.is_blank():
+		out["barrel"] = barrel.to_dict()
 	return out
 
 
@@ -668,6 +672,7 @@ static func from_dict(d: Variant, items: ItemDatabase) -> Canteen:
 		if not lc.is_empty():
 			c.last = {"kind": LAST_MENU if String(l.get("kind", "")) == LAST_MENU else LAST_FREE, "name": String(l.get("name", "")), "cells": lc}
 	Cookware.read(c, src.get("wares", []))
+	c.barrel = BrewBarrel.from_dict(src.get("barrel", null), items)
 	c.eaten = bool(src.get("eaten", false)) and c.food_count() > 0
 	return c
 #endregion

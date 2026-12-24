@@ -36,12 +36,14 @@ static func ensure(ctx: EventContext, o: GivePoolItem) -> Array[StringName]:
 	if has_frozen(ctx.node, key):
 		return frozen(ctx.node, key)
 	var got: Array[StringName] = []
+	if o is GivePickItem:     # CHAIN-02：几件里挑一件，不走奖励池
+		got = (o as GivePickItem).draw(ctx)
 	var pool: RewardPool = ctx.reward_pools.get(o.pool, null)
 	if pool != null:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%d:reward:%s" % [ctx.node.content_seed, key])
 		got = pool.draw(ctx.items, ctx.chapter, ctx.depth, ctx.difficulty_level, rng, o.count)
-	if pool == null or got.is_empty():
+	if got.is_empty() or (pool == null and not o is GivePickItem):
 		push_warning("EventRewards: 奖励池 '%s' 在这里没有合格候选（章节 %s，深度 %.2f，难度 %d）" % [o.pool, ctx.chapter, ctx.depth, ctx.difficulty_level])
 	var ids: Array = []
 	for id in got:

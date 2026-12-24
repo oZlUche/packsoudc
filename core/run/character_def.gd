@@ -198,4 +198,6 @@ func carry_problem(defs: Array) -> String:
 			var def := d as ItemDef
 			if def != null and def.rarity > carry_rarity_cap:
 				return UiText.t("log.carry_rarity") % [def.display_name, def.rarity, carry_rarity_cap]
+	if Brews.count(defs) > Brews.CARRY:     # BREW-01
+		return UiText.t("brew.carry") % Brews.CARRY
 	return ""

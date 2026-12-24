@@ -1,0 +1,43 @@
+{
+  "id": "mourner_bell",
+  "display_name": "送葬人的铃",
+  "display_names": {
+    "en": "Mourner's Bell"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "metal",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 6,
+          "use_haste": false
+        },
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "shift_axis",
+            "target": "OPPONENT",
+            "axis": "attack_speed",
+            "delta": -4
+          }
+        ]
+      }
+    ]
+  }
+}

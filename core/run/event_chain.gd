@@ -1,7 +1,7 @@
 ## CHAIN-01 连环事件：前一段选完，后一段标在地图上（docs/plans/2026-12-24-letters-and-donkey.md 第二节）。
 ##
 ## 哪一段接哪一段写在事件数据里（后果 [MarkNextEvent]），这里只管标在哪、什么时候撤。一局同时只标一段，记在 [member RunState.event_chain]：
-## {"node": 点号, "event": 事件 id, "label": 地图上写的字, "labels": 别的语言}。
+## {"node": 点号, "event": 事件 id, "label": 地图上写的字, "labels": 别的语言, "need": 身上得带着其中一件（空 = 不限，CHAIN-02）}。
 ## 标记不动那个点原来的内容，走上去那一刻才换成后一段事件；走不到了、被侵蚀盖住了、那个点已经用掉了，就悄悄撤掉。
 class_name EventChain
 extends RefCounted
@@ -21,7 +21,14 @@ static func place(run: RunState) -> int:
 		return -1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("event_chain:%s:%d" % [run.chapter.id, run.run_seed])
-	if rng.randf() >= CHANCE:
+	if rng.randf() >= CHANCE or not run.event_chain.is_empty():     # 跨趟的那段已经订了标记（CHAIN-02），这一局不再起头
+		return -1
+	return put(run, &"", rng)
+
+
+## 把头一段放进一则普通事件的点（离它 [constant WITHIN] 步内还得有地方接后一段）；[param event] 空 = 从 [constant STARTS] 里抽。没地方放返回 -1
+static func put(run: RunState, event: StringName, rng: RandomNumberGenerator) -> int:
+	if run == null or run.map == null or run.node_rules == null:
 		return -1
 	var spots: Array[int] = []
 	for id in run.map.node_ids():
@@ -30,7 +37,7 @@ static func place(run: RunState) -> int:
 	if spots.is_empty():
 		return -1
 	var at := spots[rng.randi_range(0, spots.size() - 1)]
-	run.map.get_node(at).content["event"] = String(STARTS[rng.randi_range(0, STARTS.size() - 1)])
+	run.map.get_node(at).content["event"] = String(event if event != &"" else STARTS[rng.randi_range(0, STARTS.size() - 1)])
 	return at
 
 
@@ -104,6 +111,30 @@ static func mark(run: RunState, event: StringName, within: int, label: String, l
 	return true
 
 
+## 出生点还没挑：先订下，挑好了由 [method settle] 标上（CHAIN-02）
+static func reserve(run: RunState, event: StringName, within: int, label: String, labels: Dictionary, need: Array) -> void:
+	run.event_chain = {"node": -1, "event": String(event), "within": within, "label": label, "labels": labels.duplicate(), "need": need.map(func(id: StringName) -> String: return String(id))}
+
+
+## 站上出生点了：订下的那段标到地图上；没有合适的点就算了
+static func settle(run: RunState) -> void:
+	if not run.event_chain.has("within"):
+		return
+	run.event_chain["node"] = spot(run, StringName(String(run.event_chain["event"])), int(run.event_chain["within"]))
+	run.event_chain.erase("within")
+	sync(run)
+
+
+## 背包里带着其中一件
+static func carries(run: RunState, ids: Array) -> bool:
+	return run.board != null and run.board.items().any(func(i: ItemInstance) -> bool: return ids.any(func(id: Variant) -> bool: return i.def.id == StringName(String(id))))
+
+
+static func _has_needed(run: RunState) -> bool:
+	var need: Array = run.event_chain.get("need", [])
+	return need.is_empty() or carries(run, need)
+
+
 ## 标着的那段还去得成吗
 static func live(run: RunState) -> bool:
 	if run == null or run.event_chain.is_empty() or run.map == null or run.travel == null:
@@ -112,7 +143,7 @@ static func live(run: RunState) -> bool:
 	if not run.map.has_node(at) or not run.map.has_node(run.travel.current_id):
 		return false
 	var node := run.map.get_node(at)
-	return not node.is_visited() and not _eroded(run, node) and _reach(run, run.travel.current_id).has(at)
+	return _has_needed(run) and not node.is_visited() and not _eroded(run, node) and _reach(run, run.travel.current_id).has(at)
 
 
 ## 去不成了就撤掉（动身之前、走完一步各看一次）
@@ -124,6 +155,9 @@ static func sync(run: RunState) -> void:
 ## 头一回走上标着的点：这个点从此是后一段事件（在这个点自己的事开始之前）
 static func on_arrived(run: RunState, id: int, first: bool) -> void:
 	if not first or int(run.event_chain.get("node", -1)) != id:
+		return
+	if not _has_needed(run):
+		run.event_chain = {}
 		return
 	var node := run.map.get_node(id)
 	node.content["event"] = String(run.event_chain["event"])
@@ -142,5 +176,10 @@ static func from_save(raw: Variant) -> Dictionary:
 	if not raw is Dictionary or String((raw as Dictionary).get("event", "")) == "":
 		return {}
 	var d := raw as Dictionary
-	return {"node": int(d.get("node", -1)), "event": String(d["event"]), "label": String(d.get("label", "")),
+	var out := {"node": int(d.get("node", -1)), "event": String(d["event"]), "label": String(d.get("label", "")),
 		"labels": (d.get("labels", {}) as Dictionary).duplicate() if d.get("labels", {}) is Dictionary else {}}
+	if d.get("need", null) is Array:
+		out["need"] = (d["need"] as Array).duplicate()
+	if d.has("within"):
+		out["within"] = int(d["within"])
+	return out
