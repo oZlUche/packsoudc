@@ -50,6 +50,9 @@ var _empty: PanelContainer = null
 var _empty_label: Label = null
 ## 453：补箭时砧的位置换成这块：全部补满要几枚 + 【全部补满】
 var _fletch_bar: PanelContainer = null
+## AGAIN-01
+const AgainCard := preload("res://ui/widgets/again_card.gd")
+var again: AgainCard = null
 var _fletch_cost: CoinLabel = null
 var _fletch_all: Button = null
 ## 453：补箭格 → 箭捆 uid
@@ -168,6 +171,10 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	fb.add_child(_fletch_all)
 	_fletch_bar.add_child(fb)
 	_stage.add_child(_fletch_bar)
+	again = AgainCard.new()
+	again.setup(flow, SameAgain.FORGE)
+	again.acted.connect(func() -> void: changed.emit())
+	_stage.add_child(again)
 	_refresh = RefreshBox.make(flow, font)     # P05-4
 	_refresh.said.connect(func(text: String): NoticeLayer.post(self, text))
 	_stage.add_child(_refresh)
@@ -349,6 +356,9 @@ func rebuild() -> void:
 	_dust_have.visible = flow.alchemy_open()
 	_dust_have_label.text = str(flow.meta.dust)
 	_scroll.visible = open_recipe_def != null and not refreshing and not filling and not transferring
+	again.refresh()
+	again.visible = again.visible and not _scroll.visible and not refreshing and not filling and not transferring and not fletching
+	_place_again.call_deferred()
 	_refresh.visible = refreshing
 	if refreshing:
 		_refresh.rebuild()
@@ -421,6 +431,7 @@ func _place() -> void:
 	_empty.position = (gr.get_center() - _empty.size * 0.5).floor()
 	var sr := _stage.to_local_rect(lay.get("scroll", {}))
 	_place_fletch_bar()
+	_place_again()
 	var rx := maxf(sr.position.x, kr.end.x + 8.0)     # P05-4：刷新纸不盖左列的木牌（刷新键在最下面）
 	_refresh.position = Vector2(rx, sr.position.y)
 	_refresh.size = Vector2(sr.end.x - rx, sr.size.y)
@@ -435,6 +446,15 @@ func _place() -> void:
 		rebuild()
 	else:
 		_aim_pointer.call_deferred()
+
+
+## AGAIN-01：【照上回】放在空着的砧上；点开一张配方就让开
+func _place_again() -> void:
+	if again == null or not again.visible or _stage.size.x <= 0.0:
+		return
+	var sr := _stage.to_local_rect(_stage.layout().get("scroll", {}))
+	again.reset_size()
+	again.position = (sr.get_center() - again.size * 0.5).floor()
 
 
 ## 453：补箭条放在砧的位置上沿居中

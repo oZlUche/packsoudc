@@ -96,15 +96,16 @@ func defs() -> Array:
 	return out
 
 
-## 花掉了行动点：有时限的少一步，到 0 就没了。[param up] = 这是往上走的一步（EVENT-MORE-03：带 [constant OldMapEvents.UPHILL] 的只认这种）
-func tick(up: bool = false) -> void:
+## 花掉了行动点：有时限的少一步，到 0 就没了。[param up] = 这是往上走的一步（EVENT-MORE-03：带 [constant OldMapEvents.UPHILL] 的只认这种）；
+## [param walked] = 真的走了一步（NIGHT-EVENT-01：带 [constant SkyEvents.ON_FOOT] 的不认原地耗时）
+func tick(up: bool = false, walked: bool = true) -> void:
 	if paused:
 		return
 	var changed_any := false
 	var i := entries.size() - 1
 	while i >= 0:
 		var left := int(entries[i]["left"])
-		if left > 0 and (up or not _uphill_only(entries[i])):
+		if left > 0 and (up or not _tagged(entries[i], OldMapEvents.UPHILL)) and (walked or not _tagged(entries[i], SkyEvents.ON_FOOT)):
 			left -= 1
 			if left == 0:
 				entries.remove_at(i)
@@ -126,13 +127,13 @@ func restore(d: Dictionary) -> void:
 			entries.append({"id": String((entry as Dictionary).get("id", "")), "left": int((entry as Dictionary).get("left", -1))})
 
 
-func _uphill_only(entry: Dictionary) -> bool:
+func _tagged(entry: Dictionary, tag: StringName) -> bool:
 	var def: RunBuffDef = _run.buff_defs.get(StringName(String(entry["id"])), null) if _run != null else null
-	return def != null and def.tags.has(OldMapEvents.UPHILL)
+	return def != null and def.tags.has(tag)
 
 
 func _on_stepped(_node_id: int, reason: StringName) -> void:
-	tick(reason != &"wait" and OldMapEvents.went_up(_run))
+	tick(reason != &"wait" and OldMapEvents.went_up(_run), reason != &"wait")
 
 
 ## 只管一场的（[member RunBuffDef.one_battle]）：打完就没

@@ -10,7 +10,8 @@ display_names = {
 "en": "Haste"
 }
 category = &"combat"
-order = 5
+group = &"combat_rule"
+order = 6
 text = "急速越高，冷却越短。实际冷却时间等于基础周期除以急速，最低不能短于冷却下限。
 
 每轮冷却开始时就确定了时长。途中获得急速，要从下一轮冷却才开始受益。

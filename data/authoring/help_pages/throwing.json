@@ -1,0 +1,31 @@
+{
+  "id": "throwing",
+  "display_name": "扔出去的东西",
+  "display_names": {
+    "en": "Thrown Weapons"
+  },
+  "category": "combat",
+  "group": "combat_play",
+  "order": 16,
+  "text": "扔出去以后，它占的格子在这一场里是空的，直到它回来。空出来的格子照样算空格，旁边的东西也当它不在。\n\n有的过一会儿自己回来，有的这一场不回来。打完全部回到原位，不会丢。",
+  "texts": {
+    "en": "Once thrown, the cells it took are empty until it comes back. They count as empty cells, and its neighbors act as if it weren't there.\n\nSome return after a moment. Some are gone for the rest of the battle. Afterwards everything is back in place. Nothing is lost."
+  },
+  "related": [
+    "auto_battle",
+    "stamina_and_cooldown",
+    "staggering"
+  ],
+  "see_items": [
+    "returning_blade",
+    "fish_spear",
+    "sling_stones",
+    "juggling_axes",
+    "last_resort"
+  ],
+  "where": "搜索和商店里都可能有。",
+  "wheres": {
+    "en": "Searches and shops may have them."
+  },
+  "met": "throwing"
+}

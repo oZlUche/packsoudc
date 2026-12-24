@@ -227,7 +227,7 @@ static func _importers() -> Dictionary:
 		"reactions": import_reaction, "forge": import_forge_table, "sets": import_set, "enemies": import_enemy,
 		"enemy_pools": import_enemy_pool, "drop_rules": import_drop_rule, "carry_rules": import_carry_rule, "bag_pools": import_bag_pool, "reward_pools": import_reward_pool,
 		"encumbrance_rules": import_encumbrance_rules, "node_rules": import_node_rules, "economy_rules": import_economy_rules,
-		"loadouts": import_loadout, "characters": import_character, "difficulties": import_difficulty, "hunters": import_hunter,
+		"loadouts": import_loadout, "characters": import_character, "difficulties": import_difficulty, "pact_options": import_pact_option, "hunters": import_hunter,
 		"meta_rules": import_meta_rules, "run_buffs": import_run_buff, "faiths": import_faith, "recipes": import_recipe,
 		"smith_recipes": import_smith_recipe, "base_rules": import_market_rules, "events": import_event, "chapters": import_chapter,
 		"achievements": import_achievement, "techs": import_tech, "help_pages": import_help_page, "chest_skins": import_chest_skin,
@@ -246,6 +246,8 @@ static func import_of(kind: String, data: Dictionary, ctx: Context, report: Impo
 		return import_canteen_rules(data, ctx, report)     # 355
 	if kind == "base_rules" and String(data.get("id", "")) == String(LevelRules.ID):
 		return import_level_rules(data, ctx, report)     # 372
+	if kind == "base_rules" and String(data.get("id", "")) == String(PactRules.ID):
+		return import_pact_rules(data, ctx, report)     # 466
 	var importer: Callable = _importers().get(kind, Callable())
 	if not importer.is_valid():
 		report.error("", "不认识的内容种类 '%s'（登记在 ContentPaths.KINDS，并在 ContentImporter.import_of 接一臂）" % kind)
@@ -960,12 +962,15 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 		elif def.group == SmithRecipeDef.SMELT:
 			if not out.tags.has(&"material"):
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
+		elif def.group == SmithRecipeDef.CHARM:     # CHARM-01
+			if not Charms.is_charm(out) or out.rarity > 1:
+				report.error("output", "写符只出优良以下的纸符：%s 不是" % def.output)
 		elif not out.is_bag and not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
 			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 箭 / 包：%s 不是" % def.output)
 	if def.output_count < 1:     # MAP04-D
 		report.error("output_count", "一次至少出 1 件")
-	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
-		report.error("output_count", "一次出好几件只给冶炼（打出来的武器、饰物一次一件）")
+	elif def.output_count > 1 and not def.group in [SmithRecipeDef.SMELT, SmithRecipeDef.CHARM]:
+		report.error("output_count", "一次出好几件只给冶炼和写符（打出来的武器、饰物一次一件）")
 	if def.inputs.is_empty() and def.slots().is_empty():
 		report.error("inputs", "配方至少要一样素材")
 	for key in def.inputs:
@@ -2272,6 +2277,66 @@ static func _validate_guard_core(def: DifficultyDef, ctx: Context, report: Impor
 		for b in ids:
 			if not ctx.run_buffs.is_empty() and not ctx.run_buffs.has(StringName(String(b))):
 				report.error("guard_core.reinforce.%s" % link, "没有这份一局的 buff（data/authoring/run_buffs/%s.json）" % b)
+
+
+## 466 契约难度的一条选项：至少一级、每级至少 1 点、每级都写了效果和要加的规则
+static func import_pact_option(data: Dictionary, ctx: Context, report: ImportReport) -> PactOptionDef:
+	var def := PactOptionDef.new()
+	_fill(def, data, "", ctx, report)
+	_require_id(def.id, "契约选项", report)
+	if def.ranks.is_empty():
+		report.error("ranks", "至少一级")
+	for i in def.ranks.size():
+		var rk := def.ranks[i]
+		if rk == null:
+			report.error("ranks[%d]" % i, "空的一级")
+			continue
+		if rk.points < 1:
+			report.error("ranks[%d].points" % i, "每级至少 1 点")
+		if rk.text.strip_edges() == "":
+			report.error("ranks[%d].text" % i, "要写这一级的效果")
+		if rk.fields == null:
+			report.error("ranks[%d].fields" % i, "要写这一级加的规则")
+		else:
+			for j in rk.fields.mechanics.size():
+				if rk.fields.mechanics[j] == null:
+					report.error("ranks[%d].fields.mechanics[%d]" % [i, j], "空的机制")
+	if def.total_text != "" and def.total_field == &"":
+		report.error("total_field", "写了累计说明就要写累计哪个字段")
+	return def
+
+
+## 466 契约难度的奖励规矩：门槛严格升序、从 0 开始；档表不空；旧档对照 13 份
+static func import_pact_rules(data: Dictionary, ctx: Context, report: ImportReport) -> PactRules:
+	var rules := PactRules.new()
+	_fill(rules, data, "", ctx, report)
+	if rules.thresholds.is_empty() or rules.thresholds[0] != 0:
+		report.error("thresholds", "门槛表从 0 开始")
+	for i in range(1, rules.thresholds.size()):
+		if rules.thresholds[i] <= rules.thresholds[i - 1]:
+			report.error("thresholds[%d]" % i, "门槛要严格升序")
+	if rules.tail_step < 1:
+		report.error("tail_step", "至少 1")
+	if rules.tiers.is_empty():
+		report.error("tiers", "至少一档")
+	if rules.score_tail < 0.0:
+		report.error("score_tail", "不能是负数")
+	for i in rules.tiers.size():
+		var row := rules.tiers[i]
+		if row.has("search_floors"):
+			var sf: Variant = row["search_floors"]
+			if not (sf is Dictionary):
+				report.error("tiers[%d].search_floors" % i, "应为 {normal, advanced}")
+			else:
+				for key in (sf as Dictionary).keys():
+					if not ["normal", "advanced"].has(String(key)):
+						report.error("tiers[%d].search_floors" % i, "键只能是 normal / advanced")
+					else:
+						sf[key] = _floor_rows([sf[key]], "tiers[%d].search_floors.%s" % [i, key], report)[0] if sf[key] is Array else []
+		for key in ["held_floor_percent", "elite_rarity"]:
+			if row.has(key):
+				row[key] = int(row[key])
+	return rules
 
 
 static func import_difficulty(data: Dictionary, ctx: Context, report: ImportReport) -> DifficultyDef:

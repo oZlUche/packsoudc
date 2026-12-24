@@ -603,6 +603,9 @@ static func rule_text(rule: AbilityRule, skip_stamina: bool = false) -> String:
 		if cad != "":
 			line += cad + UiText.t("gloss.clause_sep")
 	var bits: Array[String] = []
+	var cd := rule.cadence as CooldownCadence
+	if cd != null and cd.hurry_on_hit > 0.0:
+		bits.append(UiText.t("tip.habit_hurry_self") % TextTemplate.num(cd.hurry_on_hit))     # FUSE-01
 	var costs := costs_text(rule, skip_stamina)
 	if costs != "":
 		bits.append(costs)
@@ -800,6 +803,10 @@ static func terms_in(text: String, extra: Dictionary = {}) -> Array:
 		var name := term_name(String(key))     # 221 F4：英文正文里认英文名，id 还是中文键
 		if not names.has(name) and term_tip(key):     # 107：tip 关掉的词不弹，也因此不被 mark 标出
 			names[name] = {"id": key, "text": term_text(key)}
+	var marked := marked_terms()     # WORDS-01：层数和反应的名字也停得上去；只认写成【名字】的，免得正文里的普通字也划线
+	for name: String in marked:
+		if not names.has(name) and (plain.contains("【%s】" % name) or plain.contains(name + " ×")):
+			names[name] = marked[name]
 	for name in names:
 		var at := plain.find(name)
 		if at >= 0:
@@ -813,6 +820,23 @@ static func terms_in(text: String, extra: Dictionary = {}) -> Array:
 		if String(f["style"]) != "term":
 			entry["style"] = f["style"]
 		out.append(entry)
+	return out
+
+
+static var _marked: Dictionary = {}     # 语言 → [method marked_terms] 的结果
+
+
+## WORDS-01：层数（【减速】【易伤】…）和元素反应（【燃血】…）的名字 → `{"id", "text"}`。数从数据读，每种语言只算一次
+static func marked_terms() -> Dictionary:
+	if _marked.has(UiText.lang):
+		return _marked[UiText.lang]
+	var out := {}
+	for axis in StatAxes.ORDER:
+		for side: int in [1, -1]:
+			out[StatAxes.name_of(axis, side)] = {"id": "axis:%s:%d" % [axis, side], "text": UiText.t("axis.each") % StatAxes.effect_text(axis, side)}
+	for def in ReactionResolver.all():
+		out[Names.of(def)] = {"id": "reaction:" + String(def.id), "text": Encyclopedia.reaction_text(def)}
+	_marked[UiText.lang] = out
 	return out
 
 

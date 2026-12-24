@@ -20,12 +20,12 @@ extends Resource
 ## 同一类可以写两格不同的门槛（帝国佩剑「金属 ≥金 ×1 + 金属 ≥紫 ×1」）。写了它的配方出件**固定品质 0**（高档材料只满足资格）。
 ## 和 [member material_inputs]（一类一件）一起要；界面与扣料都走 [method slots]
 @export var material_slots: Array[Dictionary] = []
-## MAP04-D：一次出几件（根银矿炼出银锭 ×2）。只给冶炼用（导入器查）；多出来的和第一件同品质，一起进仓库
+## MAP04-D：一次出几件（根银矿炼出银锭 ×2）。只给冶炼和写符用（导入器查）；多出来的和第一件同品质，一起进仓库
 @export var output_count: int = 1
 ## 要的钱
 @export var funds: int = 0
 ## 251 补充一：铁匠铺左列的大类（刀剑 / 斧锤 / 弓 / 法杖 / 盾 / 护甲），导入器必填；252：冶炼 `smelt`（产物是素材）
-@export_enum("blade", "hammer", "bow", "staff", "shield", "armor", "part", "trinket", "smelt") var group: String = ""
+@export_enum("blade", "hammer", "bow", "staff", "shield", "armor", "part", "trinket", "charm", "smelt") var group: String = ""
 ## 铁匠铺几级才会打（1 ～ 3）
 @export_range(1, 3) var level: int = 1
 ## 252：要先点出哪项科技才会打（空 = 不要科技）；[member tech_level] = 那项科技要几级
@@ -57,7 +57,7 @@ static func load_all() -> Array[SmithRecipeDef]:
 
 
 ## 251 补充一：左列大类的先后（法杖暂无配方也列着）；252 末尾加冶炼
-const GROUPS: Array[String] = ["blade", "hammer", "bow", "staff", "shield", "armor", "part", "trinket", "smelt"]     # MAP03-D：part = 零件（避雷针）；MAP04-D：trinket = 饰物（矿灯）
+const GROUPS: Array[String] = ["blade", "hammer", "bow", "staff", "shield", "armor", "part", "trinket", "charm", "smelt"]     # MAP03-D：part = 零件（避雷针）；MAP04-D：trinket = 饰物（矿灯）
 ## 252：冶炼这一类的产物是素材，不是武器 / 防具
 const SMELT := "smelt"
 
@@ -111,6 +111,8 @@ const STAND_INS := {&"plant": ["wood", "herb"]}
 
 ## 279 第二批：魔晶石那一格的键前缀（后面跟元素家族）
 const CRYSTAL_PREFIX := "crystal:"
+## CHARM-01：写符这一类的产物是纸符
+const CHARM := "charm"
 
 
 ## 279：[param def] 能不能顶 [member material_inputs] 里 [param material] 那一格（是素材、材质对、稀有度够；

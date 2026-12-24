@@ -22,8 +22,15 @@
     "shield"
   ],
   "signature_by_strength": {
+    "0": [
+      "club"
+    ],
+    "1": [
+      "short_spear"
+    ],
     "2": [
-      "round_shield"
+      "round_shield",
+      "short_spear"
     ]
   },
   "loadout": {

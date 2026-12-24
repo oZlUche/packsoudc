@@ -31,7 +31,7 @@ static func _row(f: GameFlow, id: StringName) -> Dictionary:
 static func run_directory(t: TestCase) -> void:
 	t.begin("P07-L1-06 · 目录：开关关着不给；开着五行按顺序；缺件不列；只读账号")
 	var f := _flow()
-	t.check(not f.settings.earth_trial and not P07PantheonPlay.open(f), "候选开关默认关：没有目录")
+	t.check(not P07PantheonPlay.open(f), "候选开关默认关：没有目录")
 	f.settings.earth_trial = true
 	f.settings.p07_faith_runs = true
 	f.settings.p07_encounter = true

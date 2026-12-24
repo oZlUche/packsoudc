@@ -36,7 +36,7 @@ const SAYS := 3
 #region 出现
 ## 这一局会不会有他们：教学、固定地图、小型区域没有，抢补给的那一局也没有
 static func allowed(run: RunState) -> bool:
-	return run != null and run.chapter != null and run.enemies != null and run.race.is_empty() \
+	return run != null and run.chapter != null and run.enemies != null and run.race.is_empty() and Pace.on(run, "errand_hunters") \
 		and not Feats.is_tutorial(run.chapter) and not SideAreas.is_side(run.chapter) \
 		and (run.chapter.map_source == null or run.chapter.map_source.mode != MapSource.Mode.PRESET)
 

@@ -45,8 +45,8 @@ static func run_board_rises(t: TestCase) -> void:
 	m2.market_seed = 7
 	R342._open_legion(m2.commissions)
 	m2.commissions.rep["legion"] = 125     # 开放在 25：4 阶，每张 3 或 4 阶
-	for a in range(1, 4):
-		m2.grant_unlock(StringName("ascension_%d" % a))
+	m2.grant_unlock(Pact.UNLOCK)     # 466：开到「进阶三」= 铜板开着、撤离过的最高点数是第二档的门槛
+	m2.pact_best = Pact.threshold(2)
 	NoticeBoard.first_fill(m2)
 	for _i in 6:
 		m2.runs += 1
@@ -66,7 +66,7 @@ static func run_board_rises(t: TestCase) -> void:
 			t.eq(int(prm.get("min", 0)), cap, "%s 交货单：稀有度到 cap" % id)
 			t.check(int(n["count"]) >= int(span[0]) + 3 - cap and int(n["count"]) <= int(span[1]) + 4 - cap, "%s 多出的阶加件数" % id)
 		else:
-			t.eq(int(prm.get("min_a", 0)), 3, "%s 局里的单：最低难度到已开放的进阶三" % id)
+			t.eq(int(prm.get("min_a", 0)), 3, "%s 局里的单：最低难度到已开放的第三档" % id)
 			t.check(int(n["count"]) >= int(span[0]) and int(n["count"]) <= int(span[1]) + 1, "%s 件数最多多 1" % id)
 		var d := Commissions.def(StringName(String(id)))
 		var want := UiText.t("commission.min_rarity") % UiText.t("tip.rarity_%d" % int(prm.get("min", 0))) if prm.has("min") \

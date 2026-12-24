@@ -9,8 +9,8 @@ display_name = "没送到的信"
 display_names = {
 "en": "The Undelivered Letter"
 }
-category = &"map"
-order = 11
+group = &"map_place"
+order = 26
 text = "沉根矿井
 
 冰封渡口

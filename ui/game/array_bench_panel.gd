@@ -31,6 +31,8 @@ var _hosts: Array[Control] = []
 var _lines: Array[VBoxContainer] = []
 var _stock_box: VBoxContainer
 var _syncing := false
+var _undo_btn: Button = null
+var hands: BoardHands = null
 ## JOINT-05 刻印试样那一行（没开 = 空着）；翻到这一页时这一趟已经用过了没有
 var _lend: HFlowContainer
 var _was_used := false
@@ -169,6 +171,10 @@ func _fill_head() -> void:
 	go_btn.name = "Go"
 	go_btn.disabled = _foes.is_empty()
 	_head.add_child(go_btn)
+	_undo_btn = UiTheme.make_stone_button(UiText.t("board.undo"), func() -> void: hands.back(), false, Vector2(100, 48), 16)
+	_head.add_child(_undo_btn)
+	if hands != null:
+		hands.bind_key(_undo_btn)
 	if BenchPuzzles.all_done(flow.meta):
 		_head.add_child(BenchDummy.make(true))     # PUZZLE-01：二十道小题都做完了
 
@@ -216,9 +222,24 @@ func _rebuild() -> void:
 		drag.register_view(pages.view)
 		pages.view.item_double_clicked.connect(quick_move)
 		stocks[i] = pages
+	if hands == null:
+		hands = BoardHands.on(self, drag, _hand_views(), _rooms)
+		hands.bind_key(_undo_btn)
+		hands.undone.connect(_sync)
+	else:
+		hands.rewire(_hand_views())
 	choose_side(side)
 	_fill_lend()
 	_sync()
+
+
+func _hand_views() -> Array:
+	return views + stocks.map(func(s: WarehousePages) -> InventoryView: return s.view)
+
+
+## 两套各是各的：编号一样，东西不互通
+func _rooms() -> Array:
+	return range(Bench.SIDES).map(func(i: int) -> Array: return ([bench.boards[i]] as Array) + bench.stocks[i].pages)
 
 
 func _on_changed() -> void:

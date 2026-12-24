@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_74lel"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_kvr0h"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_vi4xw"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_3rlms"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_8ixbd"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_wgssn"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_wxovo"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_v1t1j"]
+
+[sub_resource type="Resource" id="Resource_p6r8c"]
+script = ExtResource("7_wxovo")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("6_wgssn")
+id = &"hungry_box"
+display_name = "饿匣子"
+display_names = {
+"en": "Hungry Box"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_p6r8c")
+rarity = 4
+weight = 5
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "wood"

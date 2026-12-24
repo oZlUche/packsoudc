@@ -5,11 +5,24 @@ extends RefCounted
 
 const KEY := "folded"
 const MEMBERS := "bundle_members"
+## LINE-01：流水线打的捆，轻三成；不算无底袋一趟只能折的那一组
+const BALED := "baled"
+const BALE_WEIGHT := 0.7
 const FLAT := &"flat_def"
 
 
 static func held(inst: ItemInstance) -> bool:
 	return inst != null and inst.state.has(KEY)
+
+
+static func baled(inst: ItemInstance) -> bool:
+	return inst != null and inst.state.has(BALED)
+
+
+## LINE-01：把 [param inst] 和编号 [param uids] 的几件打成一捆，占一格
+static func bale(inst: ItemInstance, uids: Array) -> void:
+	fold(inst, uids)
+	inst.state[BALED] = true
 
 
 ## 能折的：单件的普通材料（白、绿），不是包、零件、独一的、钉住的、锁住的、已经成摞的

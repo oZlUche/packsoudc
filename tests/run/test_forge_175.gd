@@ -107,7 +107,7 @@ static func run_token(t: TestCase) -> void:
 	t.check(not m.codex.has("forge_token"), "不记图鉴")
 	t.eq(Names.of_item(tok), "铸牌 · 嗜血的", "名字")
 	var text := Glossary.strip_bbcode(ItemTooltip.describe(tok))
-	t.check(text.contains("流血") and text.contains("拖到一件武器上"), "悬浮窗写那一句与用法（%s）" % text)
+	t.check(text.contains("流血") and text.contains("拖到武器上放手"), "悬浮窗写那一句与用法（%s）" % text)
 	var back := ItemInstance.from_dict(JSON.parse_string(JSON.stringify(tok.to_dict())), db)
 	t.eq(Forge.prefix(Forge.enchant_of(back)), "嗜血的", "存档往返：附魔还在")
 

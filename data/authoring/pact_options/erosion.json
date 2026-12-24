@@ -1,0 +1,64 @@
+{
+  "id": "erosion",
+  "display_name": "侵蚀",
+  "display_names": {
+    "en": "Erosion"
+  },
+  "order": 4,
+  "ranks": [
+    {
+      "text": "越深侵蚀越重：在侵蚀区每走一步扣体力，越深扣得越多",
+      "texts": {
+        "en": "Deeper erosion hurts more: each step in eroded ground costs vitality"
+      },
+      "fields": {
+        "mechanics": [
+          {
+            "type": "erosion",
+            "effects": [
+              {
+                "type": "spend_vitality",
+                "per_depth": 1
+              },
+              {
+                "type": "drain_money",
+                "amount": 10,
+                "enabled": false,
+                "only_total": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "侵蚀蔓延更快（倒计时多扣 {countdown_percent}%）",
+      "texts": {
+        "en": "Erosion spreads faster (countdown +{countdown_percent}%)"
+      },
+      "fields": {
+        "countdown_percent": 10
+      }
+    },
+    {
+      "points": 2,
+      "text": "侵蚀到第二层起，每次再多扣一点体力",
+      "texts": {
+        "en": "From erosion depth two, each tick costs one more vitality"
+      },
+      "fields": {
+        "mechanics": [
+          {
+            "type": "erosion",
+            "effects": [
+              {
+                "type": "spend_vitality",
+                "from_depth": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

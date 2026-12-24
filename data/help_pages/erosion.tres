@@ -9,8 +9,8 @@ display_name = "侵蚀"
 display_names = {
 "en": "Erosion"
 }
-category = &"map"
-order = 7
+group = &"map_way"
+order = 8
 text = "部分进阶难度下，侵蚀会从地图最外圈逐层向内推进。地图显示距离下次推进还有几步，即将被侵蚀的区域会闪红光。
 
 仍能进入受侵蚀的地点，但会损失体力。侵蚀越深，代价越高。最内圈也受到侵蚀后，惩罚会加重。

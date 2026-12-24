@@ -10,7 +10,7 @@ display_names = {
 "en": "God of the Hunt"
 }
 category = &"faith"
-order = 9
+order = 13
 text = "{faith:hunt}掌管比较、差异与拆解。帝国不祭祀祂，民间猎人却信奉祂。
 
 开战时，【拆解】会盯上对手的长处，可能是护甲、恢复或攻击节奏。若都不突出，对手就会暴露。武器命中会累积拆解，达到门槛后削弱这项长处，持续到战斗结束。

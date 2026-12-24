@@ -9,9 +9,10 @@
     "lightning"
   ],
   "base_stats": {
-    "max_hp": 385,
+    "max_hp": 240,
     "regen_stamina": 24
   },
+  "damage_scale": 0.62,
   "signature": [
     "thunder_plume",
     "thunder_plume",

@@ -1,0 +1,63 @@
+{
+  "id": "hunter",
+  "display_name": "猎手",
+  "display_names": {
+    "en": "Hunters"
+  },
+  "order": 8,
+  "ranks": [
+    {
+      "points": 2,
+      "text": "猎手循迹追来，越往后越强",
+      "texts": {
+        "en": "Hunters track you, growing stronger"
+      },
+      "fields": {
+        "mechanics": [
+          {
+            "type": "hunters",
+            "hunter_ids": [
+              "hunter_1"
+            ],
+            "bracket_steps": [
+              0,
+              5,
+              10,
+              20
+            ],
+            "hp_from": [
+              1.0,
+              0.6,
+              0.6,
+              0.5
+            ],
+            "hp_to": [
+              1.4,
+              1.4,
+              1.6,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "输给猎手多扣 {hunter_loss_extra} 点体力",
+      "texts": {
+        "en": "Losing to a hunter costs {hunter_loss_extra} more vitality"
+      },
+      "fields": {
+        "hunter_loss_extra": 1
+      }
+    },
+    {
+      "text": "猎手追击加快 {hunter_chase_percent}%",
+      "texts": {
+        "en": "Hunters chase {hunter_chase_percent}% faster"
+      },
+      "fields": {
+        "hunter_chase_percent": 10
+      }
+    }
+  ]
+}

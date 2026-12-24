@@ -14,6 +14,13 @@ func apply(ctx: EventContext) -> void:
 	# 事件方案 2026-11-11：`{reward_name}` 换成这次从池里发的那件的 `{item:…}`（最后一份），显示时和别的 `{item:…}` 一起上色
 	for k in ctx.reward_names:
 		line = line.replace("{reward_name}", "{item:%s}" % ctx.reward_names[k])
+	# EVENT-EVEN-01：`{reward_names}` = 这次发的每一样，同名的只写一次
+	if line.contains("{reward_names}"):
+		var all: Array[String] = []
+		for id in ctx.items_given:
+			if not all.has("{item:%s}" % id):
+				all.append("{item:%s}" % id)
+		line = line.replace("{reward_names}", UiText.t("setup.list_sep").join(all))
 	ctx.log.append(line)
 
 

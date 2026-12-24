@@ -44,6 +44,7 @@ func install(run: RunState) -> void:
 		var rare: Array[StringName] = []
 		rare.assign(run.module_input(ID).get("rare", []))
 		LanternRow.lay(run.map, rule, run.items, run.economy.shop_exclude_tags if run.economy != null else [] as Array[StringName], run.run_seed, rare)
+		CursedRun.stock_fair(run, rule)     # CURSE-01
 	run.hooks.register(&"lantern_arrive", arrive)
 	if run.stepped.is_connected(_on_stepped):
 		return

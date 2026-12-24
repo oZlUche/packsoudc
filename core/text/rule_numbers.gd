@@ -44,6 +44,32 @@ static func of(key: String) -> Variant:
 			return Stagger.STEP_SEC
 		"trophy_clock":
 			return TrophyModule.CLOCK
+		"pass_sec":
+			return Terrain.PASS_SEC
+		"stall_visits":
+			return preload("res://core/meta/front_stall.gd").VISITS
+		"stall_size":
+			return _size(preload("res://core/meta/front_stall.gd").SIZE)
+		"pen_flags":
+			return MapPen.FLAGS
+		"pen_steps":
+			return MapPen.STEPS
+		"book_pages":
+			return preload("res://core/meta/layout_book.gd").PAGES
+		"ends_most":
+			return LooseEnds.MOST
+		"road_day":
+			return SameRoad.GOLD[SameRoad.DAY]
+		"road_week":
+			return SameRoad.GOLD[SameRoad.WEEK]
+		"bee_box":
+			return _size(BeeRule.new().box)
+		"bee_lid":
+			return _size(BeeRule.new().lid)
+		"bee_stir":
+			return BeeRule.new().stir
+		"bee_burst":
+			return BeeRule.new().burst
 		"brew_cells":
 			return BrewBarrel.MIN_CELLS
 		"brew_bottles":

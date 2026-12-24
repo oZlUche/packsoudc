@@ -85,7 +85,7 @@ static func is_guard_art(chip_id: String, stacks: int, guard: int) -> bool:
 const BORROWED := {"brazier_stoked": "axis_fire_damage_pos", "brazier_damp": "axis_fire_damage_neg", "brazier_out": "chill",
 	"candle_light": "axis_damage_dealt_pos", "slow_sand": "axis_attack_speed_pos",
 	"resin": "axis_block_pos", "barnacle": "axis_block_pos", "mailed_guard": "axis_block_pos",
-	"caltrops": "bleed", "lime_blind": "axis_damage_dealt_neg",
+	"caltrops": "bleed", "lime_blind": "axis_damage_dealt_neg", "unseen_step": "axis_damage_taken_pos",
 	"wine_warmth": "axis_attack_speed_pos", "aged_wine_warmth": "axis_attack_speed_pos", "mead_balm": "axis_regen_hp_pos", "aged_mead_balm": "axis_regen_hp_pos", "stout_haze": "axis_attack_speed_neg",
 	"cider_numb": "axis_attack_speed_neg", "aged_cider_numb": "axis_attack_speed_neg"}     # BREW-01
 

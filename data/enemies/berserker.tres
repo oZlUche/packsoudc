@@ -29,9 +29,10 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"burst"])
 base_stats = {
-"max_hp": 210,
+"max_hp": 120,
 "max_stamina": 110
 }
+damage_scale = 0.57
 signature = Array[StringName]([&"scimitar"])
 item_tags = Array[StringName]([&"barbarian", &"burst", &"melee", &"armor", &"shield", &"food"])
 board = Vector2i(9, 5)

@@ -213,7 +213,7 @@ func open(meta: MetaState) -> Dictionary:
 		return {}
 	var got := yields(meta)
 	if got["id"] != EARLY:
-		recipes[String(kind())] = _layout()
+		recipes[String(kind())] = layout()
 		if got["aged"]:
 			recipes[String(AGED)] = []
 	for it: ItemInstance in grid.items():
@@ -227,7 +227,7 @@ static func is_good(got: Dictionary) -> bool:
 	return not got.is_empty() and not [EARLY, SOUR, aged_id(SOUR)].has(StringName(String(got["id"])))
 
 
-func _layout() -> Array[Dictionary]:
+func layout() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for it: ItemInstance in grid.items():
 		out.append({"id": String(base_id(it.def)), "x": it.origin.x, "y": it.origin.y, "rot": it.rotation})
@@ -240,18 +240,25 @@ func brewed(k: StringName) -> bool:
 
 
 #region 照方子摆
-## 方子 [param k] 要的每一格由哪件补上：桶里的、食材仓库的、主仓库的都算，锁着的不算。返回 {"items": 一一对应（缺的是 null）, "miss": 缺几件}
+## 方子 [param k] 要的每一格由哪件补上，同 [method supply_cells]
 func supply(meta: MetaState, k: StringName) -> Dictionary:
+	return supply_cells(meta, recipes.get(String(k), []))
+
+
+## 摆法 [param cells] 要的每一格由哪件补上：桶里的、食材仓库的、主仓库的都算，锁着的不算。
+## 返回 {"items": 一一对应（缺的是 null）, "miss": 缺几件, "gaps": 缺的那几格}
+func supply_cells(meta: MetaState, cells: Array) -> Dictionary:
 	var pool := {}
 	for it: ItemInstance in grid.items() + meta.canteen.store.items() + meta.warehouse.items():
 		if not it.is_locked_by_player() and accepts(it.def):
 			pool.get_or_add(String(base_id(it.def)), []).append(it)
-	var out := {"items": [], "miss": 0}
-	for cell: Dictionary in recipes.get(String(k), []):
+	var out := {"items": [], "miss": 0, "gaps": [] as Array[Dictionary]}
+	for cell: Dictionary in cells:
 		var left: Array = pool.get(String(cell["id"]), [])
 		(out["items"] as Array).append(left.pop_front())
 		if out["items"].back() == null:
 			out["miss"] += 1
+			out["gaps"].append(cell)
 	return out
 
 
@@ -262,13 +269,24 @@ func relay(meta: MetaState, k: StringName) -> String:
 	var got := supply(meta, k)
 	if (got["items"] as Array).is_empty() or int(got["miss"]) > 0:
 		return WHY_SHORT
-	var cells: Array = recipes[String(k)]
+	return lay_out(meta, recipes[String(k)])
+
+
+## 照一份摆法摆，缺的那几格空着；桶里不用的退回仓库
+func lay_out(meta: MetaState, cells: Array) -> String:
+	if is_sealed():
+		return WHY_SEALED
+	var got := supply_cells(meta, cells)
+	if int(got["miss"]) >= cells.size():
+		return WHY_SHORT
 	for it: ItemInstance in grid.items():
 		grid.remove(it.uid)
 		if not got["items"].has(it):
 			_home(meta, it)
 	for i in cells.size():
 		var it: ItemInstance = got["items"][i]
+		if it == null:
+			continue
 		if meta.canteen.store.has_item(it.uid):
 			meta.canteen.store.remove(it.uid)
 		elif meta.warehouse.has_item(it.uid):
@@ -276,6 +294,16 @@ func relay(meta: MetaState, k: StringName) -> String:
 		if not grid.place(it, Vector2i(int(cells[i]["x"]), int(cells[i]["y"])), int(cells[i]["rot"])):
 			_home(meta, it)
 	return ""
+
+
+## [param cells] 里现在没摆着的那几格
+func gaps_of(cells: Array) -> Array[Dictionary]:
+	var here := layout()
+	var out: Array[Dictionary] = []
+	for c: Dictionary in cells:
+		if not here.has(c):
+			out.append(c)
+	return out
 
 
 ## 从主仓库放一件进桶

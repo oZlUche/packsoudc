@@ -9,9 +9,10 @@
     "bleed"
   ],
   "base_stats": {
-    "max_hp": 315,
+    "max_hp": 200,
     "block": 2
   },
+  "damage_scale": 0.64,
   "signature": [
     "bonesplit_claw",
     "beast_claw",

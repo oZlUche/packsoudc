@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_agnne"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_w1j0i"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_ywodw"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_joqka"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_tjc6v"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_7tiya"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_8xycq"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_561j0"]
+
+[sub_resource type="Resource" id="Resource_w67rm"]
+script = ExtResource("7_8xycq")
+
+[resource]
+script = ExtResource("6_7tiya")
+id = &"charm_blank"
+display_name = "空白符"
+display_names = {
+"en": "Blank Slip"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_w67rm")
+rarity = 2
+tags = Array[StringName]([&"charm", &"magic", &"no_random_source"])
+material = "cloth"

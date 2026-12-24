@@ -10,8 +10,9 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 140
+    "max_hp": 80
   },
+  "damage_scale": 0.57,
   "item_tags": [
     "poison",
     "reagent",

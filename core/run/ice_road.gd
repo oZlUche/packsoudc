@@ -173,6 +173,7 @@ static func depart(run: RunState) -> bool:
 		return false
 	run.ice_road.at = OUTSIDE
 	run.ice_road.done = true
+	SidePick.offer(run, &"ice_road")
 	run.relocate(MoveIntent.teleport(run.travel.current_id, run.ice_road.to, 0))
 	return true
 #endregion

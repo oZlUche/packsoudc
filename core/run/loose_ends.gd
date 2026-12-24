@@ -21,7 +21,7 @@ const WAIT := 3
 
 ## 每样一个 `func(flow) -> Array[Dictionary]`，同一档里照这个先后排
 static func _sources(hand: Array) -> Array[Callable]:
-	return [_commissions, _letter.bind(hand), _cargo, _parcels, _regulars, _relics, _mended, _watch, _brew, _nursery, _pages]
+	return [_commissions, _letter.bind(hand), _umbrella.bind(hand), _cargo, _parcels, _regulars, _relics, _mended, _watch, _brew, _nursery, _pages]
 
 
 ## 手头的全部，排好；收起的也在里面。[param hand] = 已经从仓库拿出来、摆在出征棋盘上的道具 id
@@ -120,6 +120,8 @@ static func _finished(flow: GameFlow, id: String) -> bool:
 			return meta.commissions.is_done(StringName(id.trim_prefix("commission:")))
 		"letter":
 			return meta.flag(UndeliveredLetter.HOME) > 0 or meta.flag(UndeliveredLetter.CLOSED) > 0
+		"umbrella":
+			return meta.flag(BorrowedUmbrella.RETURNED) > 0 or meta.flag(BorrowedUmbrella.CLOSED) > 0
 		"cargo":
 			return String(flow.last_cargo.get("id", "")) == part[1] and flow.last_cargo.get("end", "") == "delivered"
 		"parcel":
@@ -177,6 +179,17 @@ static func _letter(flow: GameFlow, hand: Array) -> Array[Dictionary]:
 		return [_row("letter", _item_name(flow, id), UiText.t("ends.deliver" if ferry else "ends.post") % at if at != "" else "", NOW if at != "" else OPEN,
 			{"item": id}, map if at != "" else &"")]
 	return []
+
+
+## 借来的伞（CHAIN-03）：借着、没了结。下一段在哪张图不写；东西在仓库里就提醒带上，不带着遇不到
+static func _umbrella(flow: GameFlow, hand: Array) -> Array[Dictionary]:
+	var meta := flow.meta
+	if meta.flag(BorrowedUmbrella.LENT) == 0 or meta.flag(BorrowedUmbrella.RETURNED) > 0 or meta.flag(BorrowedUmbrella.CLOSED) > 0:
+		return []
+	for id: StringName in [BorrowedUmbrella.LENT_UMBRELLA, BorrowedUmbrella.BUTTON]:
+		if hand.has(id) or UniqueItems.owned(id, meta, null, flow.items):
+			return [_row("umbrella", _item_name(flow, id), UiText.t("ends.bring"), NOW, {"item": id})]
+	return [_row("umbrella", _item_name(flow, BorrowedUmbrella.LENT_UMBRELLA), "", OPEN, {"item": BorrowedUmbrella.LENT_UMBRELLA})]
 
 
 ## 捎的货（CARGO-01）

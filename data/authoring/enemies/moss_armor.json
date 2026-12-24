@@ -9,10 +9,11 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 170,
+    "max_hp": 225,
     "max_armor": 140,
     "block": 3
   },
+  "damage_scale": 1.32,
   "signature": [
     "stone_fist"
   ],

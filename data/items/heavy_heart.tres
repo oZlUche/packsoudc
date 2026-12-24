@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_wawub"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5gdxx"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_mi804"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_t3y2l"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_tugde"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_88drj"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_tgvxl"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_3y3bg"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_je8u0"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_dmf6t"]
+
+[sub_resource type="Resource" id="Resource_i4u73"]
+script = ExtResource("4_t3y2l")
+base_stats = {
+"max_armor": 96
+}
+
+[sub_resource type="Resource" id="Resource_7c8ss"]
+script = ExtResource("9_je8u0")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("8_3y3bg")
+id = &"heavy_heart"
+display_name = "沉甸甸的心"
+display_names = {
+"en": "Heavy Heart"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_7c8ss")
+rarity = 4
+weight = 8
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "stone"
+combat = SubResource("Resource_i4u73")

@@ -239,7 +239,10 @@ static func frame_harvest_plan(t: TestCase, root: Window) -> void:
 	t.eq(s.page(), "nursery", "进入原后勤苗圃页")
 	var np: Node = s.nursery_panel() as Node
 	t.eq(int(np.get("shown_plot")), 0, "定位对应地块")
-	t.eq(m.to_dict(), before, "查看跳转不改资产")
+	var after := m.to_dict()
+	for d: Dictionary in [before, after]:
+		d.erase("camp_pages")     # CAMP-TIDY-01：只记上回看的是哪一页，不是资产
+	t.eq(after, before, "查看跳转不改资产")
 	var harvest_btn: Button = np.find_child("Harvest_0", true, false) as Button
 	harvest_btn.pressed.emit()
 	s.show_tab("market")
