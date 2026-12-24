@@ -129,6 +129,7 @@ const TYPE_LABELS := {
 	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下", "throw_status": "扔出去的状态", "strip_armor": "打掉护甲",     # WEAPON-01
 	"learn_hit": "学伙伴的伤害", "echo_peck": "造成伤害或学到的伤害",     # TAMER-03
 	"time_left": "倒计时够花",
+	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
 	"change_reputation": "一方的声望加减（一局各一次）", "event_factions": "这一方到了营地才有的事件",     # EVENT-MORE-02
 	"stat_mod": "属性修饰（信仰级）", "enchant_weapons": "武器火焰附魔", "food_armor": "按食物给护甲", "food_double": "食物效果翻倍",
 	"altar_sacrifice_hp": "神坛：献祭生命上限", "altar_pray_fire": "神坛：祈祷火焰", "altar_food_vitality": "献祭食物回体力", "altar_train_board": "神坛：锻炼（棋盘 +1 行）",
