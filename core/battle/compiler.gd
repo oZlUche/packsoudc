@@ -724,6 +724,7 @@ static func _centroid(cells: Array[Vector2i]) -> Vector2:
 ## 171（作者定）：装载归属 —— 晶石 uid → 法杖 uid。每颗（有供给、没碎、命中法杖的 load_filter，法杖命中它的 feed_filter）
 ## 压着几把法杖的装载格，只给 `placed_seq` 最大的那把（**后来者优先**；一样大按 uid 大的）。没压着任何一把的不在表里。
 ## 编译、悬浮窗（法杖的装载行、晶石的「装在」）都查它，所以永远说同一句话
+## 不参战的法杖不算（MOD-232）：编译本来就不带它，界面上也不亮它
 ## [param only]：只算这些 uid（编译时 = 参与邻接的；空 = 棋盘上全部）
 ## [param active]：有效信仰（编译时由 input.faith 给；`?` = 读棋盘上记着的选择，界面用）
 static func load_assignments(board: GridInventory, only: Dictionary = {}, active: StringName = &"?") -> Dictionary:
@@ -734,7 +735,7 @@ static func load_assignments(board: GridInventory, only: Dictionary = {}, active
 	for item in board.items():
 		var holder := item as ItemInstance
 		var profile: AdjacencyProfile = holder.def.adjacency if holder.def != null else null
-		if profile == null or not profile.has_load() or (not only.is_empty() and not only.has(holder.uid)):
+		if profile == null or not profile.has_load() or holder.is_benched() or (not only.is_empty() and not only.has(holder.uid)):
 			continue
 		for other in _lit_neighbors(board, holder, profile.load_cells, profile.load_tags(), [] as Array[StringName], active):
 			if not only.is_empty() and not only.has(other):
@@ -761,7 +762,7 @@ static func load_claimants(board: GridInventory, crystal_uid: int) -> Array[int]
 	for item in board.items():
 		var holder := item as ItemInstance
 		var profile: AdjacencyProfile = holder.def.adjacency if holder.def != null else null
-		if profile == null or not profile.has_load() or not AdjacencyProfile.accepts(fp.feed_filter, holder.def):
+		if profile == null or not profile.has_load() or holder.is_benched() or not AdjacencyProfile.accepts(fp.feed_filter, holder.def):
 			continue
 		if _lit_neighbors(board, holder, profile.load_cells, profile.load_tags()).has(crystal_uid):
 			out.append(holder.uid)

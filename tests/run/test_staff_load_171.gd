@@ -59,6 +59,11 @@ static func run_one_staff_per_crystal(t: TestCase) -> void:
 	t.eq(int(again.loads.get(s["crystal"].uid, -1)), s["a"].uid, "左杖成了后放的：换给它")
 	t.eq(_damage(again, s["a"].uid), base + plus, "左杖 +%s" % plus)
 	t.eq(_damage(again, s["b"].uid), base, "右杖按空")
+	g.reseat(s["b"].uid)
+	s["b"].set_benched(true)     # MOD-232：后放的右杖不参战
+	t.eq(int(BattleCompiler.compile_board(g).loads.get(s["crystal"].uid, -1)), s["a"].uid, "右杖不参战：开打给左杖")
+	t.eq([BattleCompiler.load_assignments(g), BattleCompiler.load_claimants(g, s["crystal"].uid)],
+		[{s["crystal"].uid: s["a"].uid}, [s["a"].uid] as Array[int]], "界面亮的也是左杖")
 
 
 static func run_two_slots_one_share(t: TestCase) -> void:
