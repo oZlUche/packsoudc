@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_vhei2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_y3gri"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ceei7"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ut4nb"]
+
+[resource]
+script = ExtResource("4_ut4nb")
+id = &"card_gardener_hypha"
+display_name = "菌丝"
+display_names = {
+"en": "Hyphae"
+}
+tags = Array[StringName]([&"card_gardener_hypha"])

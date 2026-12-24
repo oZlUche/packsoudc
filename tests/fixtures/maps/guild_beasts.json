@@ -1,0 +1,246 @@
+{
+	"edges": [
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 1,
+			"kind": "",
+			"layout": {},
+			"to": 2
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 1,
+			"kind": "",
+			"layout": {},
+			"to": 3
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 2,
+			"kind": "",
+			"layout": {},
+			"to": 4
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 3,
+			"kind": "",
+			"layout": {},
+			"to": 4
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 4,
+			"kind": "",
+			"layout": {},
+			"to": 5
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 2,
+			"kind": "",
+			"layout": {},
+			"to": 6
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 6,
+			"kind": "",
+			"layout": {},
+			"to": 7
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 7,
+			"kind": "",
+			"layout": {},
+			"to": 5
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 5,
+			"kind": "",
+			"layout": {},
+			"to": 8
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 3,
+			"kind": "",
+			"layout": {},
+			"to": 9
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 6,
+			"kind": "",
+			"layout": {},
+			"to": 5
+		}
+	],
+	"entry_ids": [
+		1
+	],
+	"goal_ids": [
+		8
+	],
+	"layout_kind": "line",
+	"layout_meta": {},
+	"nodes": [
+		{
+			"content": {},
+			"content_seed": 7001,
+			"danger": 0,
+			"erosion_band": 0,
+			"id": 1,
+			"layout": {
+				"col": 0,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 0,
+			"type": "spawn",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 7002,
+			"danger": 0,
+			"erosion_band": 1,
+			"id": 2,
+			"layout": {
+				"col": 1,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 1,
+			"type": "search",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 7003,
+			"danger": 0,
+			"erosion_band": 1,
+			"id": 3,
+			"layout": {
+				"col": 1,
+				"row": 2
+			},
+			"state": 0,
+			"tier": 1,
+			"type": "event",
+			"zone": 0
+		},
+		{
+			"content": {
+				"enemy": "flame_wolf"
+			},
+			"content_seed": 7004,
+			"danger": 0,
+			"erosion_band": 2,
+			"id": 4,
+			"layout": {
+				"col": 2,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 2,
+			"type": "battle",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 7005,
+			"danger": 0,
+			"erosion_band": 3,
+			"id": 5,
+			"layout": {
+				"col": 3,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 3,
+			"type": "search",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 7006,
+			"danger": 0,
+			"erosion_band": 2,
+			"id": 6,
+			"layout": {
+				"col": 2,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 2,
+			"type": "search",
+			"zone": 0
+		},
+		{
+			"content": {
+				"enemy": "raider"
+			},
+			"content_seed": 7007,
+			"danger": 0,
+			"erosion_band": 3,
+			"id": 7,
+			"layout": {
+				"col": 3,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 3,
+			"type": "battle",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 7008,
+			"danger": 0,
+			"erosion_band": 4,
+			"id": 8,
+			"layout": {
+				"col": 4,
+				"row": 1
+			},
+			"state": 0,
+			"tier": 4,
+			"type": "extract",
+			"zone": 0
+		},
+		{
+			"content": {
+				"enemy": "cave_bear"
+			},
+			"content_seed": 7009,
+			"danger": 0,
+			"erosion_band": 2,
+			"id": 9,
+			"layout": {
+				"col": 2,
+				"row": 2
+			},
+			"state": 0,
+			"tier": 2,
+			"type": "elite",
+			"zone": 0
+		}
+	],
+	"routes": [],
+	"version": 1,
+	"zones": []
+}

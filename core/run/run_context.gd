@@ -25,6 +25,8 @@ var scrap_stall := false
 var shop_refreshes: int = 0
 ## 256（马库斯「操练」）：一局里按标签筛件的战斗修饰（105 的 [ScopedMod]，[method RunState.compile_player] 并进 `CompileInput.scoped`）
 var scoped: Array[ScopedMod] = []
+## 478：独立的伤害加成（[DamageAmpBonus]，[method RunState.compile_player] 并进 [member CombatantSpec.amps]）
+var amps: Array[DamageAmp] = []
 ## 256：按标签打折的重量 `[{tags: [..], percent: −20}]`（[method ItemWeight.total_scaled]）
 var weight_pct: Array = []
 ## 幸运值加多少（掉落：每点加 DropRule.luck_bonus）
