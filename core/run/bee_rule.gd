@@ -2,7 +2,7 @@
 class_name BeeRule
 extends Resource
 
-## 一箱压着什么，按箱号排：道具编号用逗号隔开，`*3` = 随便一件史诗（数字是稀有度）
+## 一箱压着什么，按箱号排：道具编号用「,」隔开，`*3` = 随便一件史诗（数字是稀有度）
 @export var hives: Array[String] = []
 ## 每箱最值钱那件上面压着几块蜂脾（最少、最多），按箱号排。火气 5 以内一定拿得到
 @export var over_best: Array[Vector2i] = [Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 3), Vector2i(2, 4), Vector2i(3, 4), Vector2i(3, 4), Vector2i(2, 2)]

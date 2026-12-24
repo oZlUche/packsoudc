@@ -22,4 +22,4 @@ Further searches can draw enemies. An encounter takes you to Pre-battle instead 
 
 More steps and searches can bring tougher opponents."
 }
-related = Array[String](["battle_and_prebattle", "staging_zone", "node_types"])
+related = Array[String](["battle_and_prebattle", "staging_zone", "node_types", "search_spots"])

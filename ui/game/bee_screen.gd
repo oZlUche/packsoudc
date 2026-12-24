@@ -13,6 +13,7 @@ var _combs_view: InventoryView = null
 var _lid_view: InventoryView = null
 var _bag_view: InventoryView = null
 var _fire: FireBar = null
+var _degree: Label = null
 var _puff: BaseButton = null
 var _shut: BaseButton = null
 var _paper: Label = null
@@ -38,8 +39,13 @@ func _build_hive(col: Container) -> void:
 	_fire = FireBar.new()
 	_fire.name = "Fire"
 	_fire.mod = _mod
-	_fire.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(_fire)
+	var bar := _hbox(12)
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(bar)
+	bar.add_child(_label(UiText.t("bee.fire"), 16, UiPalette.FG))
+	bar.add_child(_fire)
+	_degree = _label("0", 16, UiPalette.FG)
+	bar.add_child(_degree)
 	var row := _hbox(28)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(row)
@@ -111,6 +117,7 @@ func _board(row: Container, title: String, inv: GridInventory, node_name: String
 
 func _refresh() -> void:
 	_fire.refresh()
+	_degree.text = str(_mod.fire)
 	_puff.set("text", UiText.t("bee.smoke") % _mod.smoke)
 	_puff.disabled = _mod.smoke <= 0 or _mod.fire <= 0
 	_shut.tooltip_text = UiText.t("bee.shut_tip") % [_hive.combs.item_count(), _mod.calm_on_leave()]
@@ -119,14 +126,14 @@ func _refresh() -> void:
 	_paper.text = UiText.t("bee.paper") % _mod.signed
 
 
-## 火气：十格，三段颜色；数字写在右边
+## 火气：十格，三段颜色；名字和数字在两边
 class FireBar extends Control:
 	const CELL := Vector2(30, 18)
 	const TONES := [Color("d9b45a"), Color("e0862f"), Color("c23b2a")]
 	var mod: BeeModule = null
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(CELL.x * mod.rule.burst + 120.0, 26)
+		custom_minimum_size = Vector2(CELL.x * mod.rule.burst, 26)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
 	func refresh() -> void:
@@ -135,14 +142,11 @@ class FireBar extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		var f := get_theme_default_font()
-		draw_string(f, Vector2(0, 19), UiText.t("bee.fire"), HORIZONTAL_ALIGNMENT_RIGHT, 62.0, 16, UiPalette.FG)
 		for i in mod.rule.burst:
-			var box := Rect2(Vector2(72.0 + CELL.x * i, 4), CELL - Vector2(4, 0))
+			var box := Rect2(Vector2(CELL.x * i, 4), CELL - Vector2(4, 0))
 			var tone: Color = TONES[0 if i < mod.rule.stir else 1 if i < mod.rule.angry else 2]
 			draw_rect(box, Color(tone, 1.0 if i < mod.fire else 0.16), true)
 			draw_rect(box, tone.darkened(0.35), false, 1.0)
-		draw_string(f, Vector2(76.0 + CELL.x * mod.rule.burst, 19), str(mod.fire), HORIZONTAL_ALIGNMENT_LEFT, 40.0, 16, UiPalette.FG)
 
 
 ## 蜂脾的样子：蜜色的一整块，每格一个六边形的巢房；盖住下面的东西

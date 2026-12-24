@@ -1,0 +1,21 @@
+{
+  "id": "cargo_bell",
+  "display_name": "庙里的钟",
+  "display_names": {
+    "en": "Temple Bell"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111",
+    "111"
+  ],
+  "weight": 20,
+  "tags": [
+    "commission"
+  ],
+  "material": "metal"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "cargo_glass",
+  "display_name": "一整块玻璃",
+  "display_names": {
+    "en": "Whole Pane of Glass"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11111"
+  ],
+  "weight": 6,
+  "tags": [
+    "commission"
+  ],
+  "material": "gem"
+}

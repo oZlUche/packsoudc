@@ -85,7 +85,7 @@ static func message(run: RunState, node: MapNode, phase: int, spec: CombatantSpe
 	if fact.is_empty():
 		return ""
 	if phase == 1:
-		var clue: Dictionary = _clue(run.sign_enemy)
+		var clue: Dictionary = _clue(run.sign_enemy, node.content_seed)
 		if clue.is_empty():
 			return ""
 		return UiText.pick({"zh":"核心迹象：","en":"Core sign: "}) + UiText.pick(clue)
@@ -93,8 +93,12 @@ static func message(run: RunState, node: MapNode, phase: int, spec: CombatantSpe
 
 
 # 阶段 1：只给地图氛围线索，不暴露身份
-static func _clue(key: String) -> Dictionary:
+static func _clue(key: String, pick := 0) -> Dictionary:
 	match key:
+		"echo_herald":     # RIDGE-BOSS-03：两句里固定一句
+			if posmod(pick, 2) == 1:
+				return {"zh": "有人在山那边喊，喊的是你刚才说过的话。", "en": "Someone is calling beyond the ridge, and the words are the ones you just said."}
+			return {"zh": "你咳了一声。对面也咳了一声，比你久一点。", "en": "You cough. Across the way something coughs too, a little longer than you did."}
 		"core_guardian":
 			return {"zh": "新铆钉", "en": "Fresh rivets"}
 		"grand_magus":
@@ -284,6 +288,13 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "雷殿之主：每 %d 秒劈停你最高的金属物品 %d 秒" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
 				"en": "Thunder Sovereign: every %ds lightning halts your highest metal item for %ds" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
+			}
+		"echo_herald":
+			if spec.trick != &"valley_echo":
+				return {}
+			return {
+				"zh": "喊山的人：你的武器命中他，%d 秒后还你 %d%%；那时另一把同名的武器正好出手就弹回去" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
+				"en": "Mountain Caller: your weapon hits echo back after %ds for %d%%; strike with another weapon of the same name right then to bounce it" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
 			}
 		"storm_matriarch":
 			if not spec.snatcher:

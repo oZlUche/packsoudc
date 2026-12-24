@@ -46,7 +46,7 @@ func _solve(f: GameFlow) -> void:
 			if done >= HIVES:
 				break
 			done += 1
-			var best := _peak(m.hives[i], m.rule.last_lift if i == m.hives.size() - 1 else m.rule.lift)
+			var best := peak(m.hives[i], m.rule.last_lift if i == m.hives.size() - 1 else m.rule.lift)
 			peaks[best] = int(peaks.get(best, 0)) + 1
 			if best > 5:
 				bad.append([s, i + 1, best])
@@ -56,7 +56,7 @@ func _solve(f: GameFlow) -> void:
 
 
 ## 迭代加深：先问 1 块够不够，再问 2 块。每步拿起任何一块，试遍箱盖上的每个位置和朝向
-func _peak(h: BeeHive, each: int) -> int:
+static func peak(h: BeeHive, each: int) -> int:
 	var goal: Array = _spots(h.items.get_item(h.best))
 	var pieces: Array = []
 	for i: ItemInstance in h.combs.items():
@@ -73,18 +73,18 @@ func _peak(h: BeeHive, each: int) -> int:
 	return 99
 
 
-func _spots(i: ItemInstance) -> Array:
+static func _spots(i: ItemInstance) -> Array:
 	return i.cells().map(func(c: Vector2i) -> Vector2i: return i.origin + c)
 
 
-func _mask(cells: Array, at: Vector2i, w: int) -> int:
+static func _mask(cells: Array, at: Vector2i, w: int) -> int:
 	var out := 0
 	for c: Vector2i in cells:
 		out |= 1 << ((c.y + at.y) * w + c.x + at.x)
 	return out
 
 
-func _reach(pieces: Array, goal: Array, off: int, lid: int, left: int) -> bool:
+static func _reach(pieces: Array, goal: Array, off: int, lid: int, left: int) -> bool:
 	var bare := goal.all(func(c: Vector2i) -> bool: return range(pieces.size()).all(func(i: int) -> bool: return off & (1 << i) or not (pieces[i]["cells"] as Array).has(c)))
 	if bare or left == 0:
 		return bare
@@ -134,7 +134,7 @@ func _trips(f: GameFlow, skilled: bool) -> void:
 		worth.append(m.taken.reduce(func(sum: int, i: StringName) -> int: return sum + mini(ItemValue.of(f.items.get_def(i)), CAP), 0))
 	worth.sort()
 	print("%s：开 %.1f 箱，%.1f 箱拿到了最值钱的那件，带走平均 %d、中位 %d，挨蜇 %.1f，跑了 %d%%，道谢 %d%%" % ["慢慢来的" if skilled else "乱翻的", opened / float(TRIPS), best / float(TRIPS),
-		worth.reduce(func(a: int, b: int) -> int: return a + b, 0) / float(TRIPS), worth[TRIPS >> 1], hurt / float(TRIPS), 100 * fled / TRIPS, 100 * thanked / TRIPS])
+		worth.reduce(func(a: int, b: int) -> int: return a + b, 0) / float(TRIPS), worth[TRIPS >> 1], hurt / float(TRIPS), roundi(100.0 * fled / TRIPS), roundi(100.0 * thanked / TRIPS)])
 
 
 func _walk(f: GameFlow, m: BeeModule, to: int) -> void:

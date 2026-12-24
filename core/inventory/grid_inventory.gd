@@ -54,6 +54,8 @@ var stack_quota: int = 0
 var stack_mode := false
 ## STACK-01：这张图不能新叠（船骸会歪），已经叠着的不动。不存，装船身模块时设
 var stack_shut := false
+## RULE-RUN-01：这一局守着的规矩（做不到的事）；没立规矩 = null，什么都不多问。跟着棋盘存
+var vow: BoardVow = null
 ## 置入序号的计数（8-4）：道具从别的容器进来时 +1 并盖到它身上（[member ItemInstance.placed_seq]）；同容器内挪位置不盖。跟着存档走
 ## 082：一件道具从别的容器置入了本容器（信力的「置入道具」听它；同容器内挪位置不发）
 signal placed(inst: ItemInstance)
@@ -315,7 +317,7 @@ func accepts(def: ItemDef) -> bool:
 
 ## 该定义在本容器中是否作为「包」生效。
 func acts_as_bag(def: ItemDef) -> bool:
-	return requires_bag and def != null and def.is_bag
+	return requires_bag and def != null and def.is_bag and (vow == null or vow.is_live_bag(def))
 
 
 func _bag_accepts(bag_def: ItemDef, def: ItemDef) -> bool:
@@ -434,6 +436,10 @@ func open_mask(def: ItemDef) -> int:
 func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 	if inst == null or inst.def == null:
 		return false
+	if vow != null and not vow.may_place(self, inst, origin, rot):
+		return false
+	if inst.kept_rotation() >= 0 and rot != inst.kept_rotation():
+		return false     # CARGO-01
 	if inst.is_pinned() and not inst.state.has("role_loan") and requires_bag and not acts_as_bag(inst.def):
 		return _pin_fits(inst.def.cells_rotated(rot), origin, inst.uid, not inst.is_anchored(), inst.def)
 	if can_place_def(inst.def, origin, rot, inst.uid):
@@ -523,6 +529,8 @@ func place_displacing(inst: ItemInstance, origin: Vector2i, rot: int = 0):
 
 	if any_locked(displaced_by(inst.def, origin, rot, inst.uid)):
 		return null     # 207：扎了根的不被顶替（顶它 = 放不下）
+	if vow != null and (not vow.may_place(self, inst, origin, rot) or displaced_by(inst.def, origin, rot, inst.uid).any(vow_keeps)):
+		return null
 
 	var victims: Array[ItemInstance] = []
 	# 原位记下来，放不成的时候要一件不差地摆回去
@@ -618,6 +626,8 @@ func place(inst: ItemInstance, origin: Vector2i, rot: int = 0) -> bool:
 	inst.rotation = rot
 	inst.container_id = id
 	_items[inst.uid] = inst
+	if vow != null:
+		vow.note_placed(inst)
 	if not _pulled.is_empty() and acts_as_bag(inst.def):
 		_lay_roots(inst)
 	_notify_changed()
@@ -719,7 +729,18 @@ func is_locked(uid: int) -> bool:
 
 ## 256：这一件离不开这块棋盘 —— 锁着（[method is_locked]），或者它是随身之物（可以挪的也算）。
 ## 「拿到别的容器去」（地上、卖、存、托盘、双击搬走）都问它；棋盘内挪位置只问 [method is_locked]
+## RULE-RUN-01：守着「拿了就是拿了」时，进过包的也离不开；用掉、吃掉、合成掉的问 [method holds]
 func keeps(uid: int) -> bool:
+	return holds(uid) or vow_keeps(uid)
+
+
+## 「拿了就是拿了」：这一件（或者这只包里的哪一件）进过包，丢不掉、卖不了
+func vow_keeps(uid: int) -> bool:
+	return vow != null and vow.rule == BoardVow.NO_DROP and BoardVow.is_kept(get_item(uid))
+
+
+## [method keeps] 里不算规矩的那一半：这一件连用掉都不行
+func holds(uid: int) -> bool:
 	var inst: ItemInstance = _items.get(uid, null)
 	return is_locked(uid) or (inst != null and (inst.is_pinned() or inst.is_staked() or FoldedGoods.held(inst)))
 
@@ -964,6 +985,8 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 	var bag: ItemInstance = payload["bag"]
 	var contents: Array = payload["contents"]
 	var straddlers: Array = payload.get("straddlers", [])
+	if vow != null and not vow.may_place(self, bag, origin, rot):
+		return failed
 	if not requires_bag:
 		# 自由容器收不下带内容物的包：它没有覆盖概念，内容物无处安放
 		if not contents.is_empty() or not straddlers.is_empty() \
@@ -987,6 +1010,8 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 			if not covered.has(p) or _occ[_idx(p)] != EMPTY_UID or (taken.has(p) and not _stacked_pair(taken[p], inst)):
 				return failed     # 按本地坐标转过来还落在包外，说明载荷本身不对
 			taken[p] = inst
+		if vow != null and not vow.may_place(self, inst, g["origin"], int(g["rot"])):
+			return failed
 
 	var fallen: Array = []
 	for s in straddlers:
@@ -1002,8 +1027,10 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 				ok = false
 			if not ok:
 				break
-		if not ok:
+		if not ok or (vow != null and not vow.may_place(self, inst, s["origin"], int(s["rot"]))):
 			fallen.append(inst)
+	if vow != null and vow.rule == BoardVow.NO_DROP and fallen.any(BoardVow.is_kept):
+		return failed     # RULE-RUN-01：挪包也不能把拿了的抖掉
 	return {"ok": true, "fallen": fallen}
 
 
@@ -1083,6 +1110,8 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 	var victim: ItemInstance = _items.get(victim_uid, null)
 	if not requires_bag or bag == null or bag.def == null or victim == null or not acts_as_bag(victim.def) \
 			or not acts_as_bag(bag.def) or not accepts(bag.def):
+		return failed
+	if vow_keeps(victim_uid) or (vow != null and not vow.may_place(self, bag, origin, rot)):
 		return failed
 	if lock_all or victim.is_pinned() or victim.is_stone() or holds_staked(victim_uid):
 		return failed     # 包自己钉住了（随身之物、【基石】）：不被替换
@@ -1228,7 +1257,7 @@ func attach_bag(payload: Dictionary, origin: Vector2i, rot: int) -> bool:
 ## 物品的原始朝向，这比「优先塞满」更符合直觉。
 func find_first_fit(def: ItemDef, allow_rotate: bool = true, ignore_uid: int = EMPTY_UID) -> Dictionary:
 	var miss := {"found": false, "origin": Vector2i.ZERO, "rotation": 0}
-	if def == null or not accepts(def):
+	if def == null or not accepts(def) or (vow != null and vow.has_twin(self, def, ignore_uid)):
 		return miss
 	var rot_count := 1
 	if allow_rotate and def.shape != null:
@@ -1261,6 +1290,7 @@ func room_for(def: ItemDef, limit: int) -> int:
 	copy.accept_filter = accept_filter
 	copy.only_tags = only_tags.duplicate()
 	copy.reject_tags = reject_tags.duplicate()
+	copy.vow = vow
 	copy._occ = _occ.duplicate()
 	copy._under = _under.duplicate()
 	copy._bag_owner = _bag_owner.duplicate()
@@ -1278,6 +1308,15 @@ func room_for(def: ItemDef, limit: int) -> int:
 ## 自动找位置放入。放不下返回 false，实例保持游离态。
 func try_add(inst: ItemInstance, allow_rotate: bool = true) -> bool:
 	if inst == null:
+		return false
+	if vow != null and vow.is_set(inst):     # RULE-RUN-01：定过位置的只回原处
+		var spot := BoardVow.spot_of(inst)
+		return place(inst, Vector2i(spot[0], spot[1]), spot[2])
+	if inst.kept_rotation() >= 0:     # CARGO-01：转不得，只找位置
+		for y in size.y:
+			for x in size.x:
+				if place(inst, Vector2i(x, y), inst.kept_rotation()):
+					return true
 		return false
 	var fit := find_first_fit(inst.def, allow_rotate)
 	if not fit["found"]:
@@ -1327,6 +1366,8 @@ func to_dict() -> Dictionary:
 		out["loose_cells"] = true     # 12-10：开着才写（别的容器字节不变）
 	if stack_quota > 0:
 		out["stack_quota"] = stack_quota     # STACK-01：研究了才写
+	if vow != null:
+		out["vow"] = String(vow.rule)     # RULE-RUN-01：立了规矩才写
 	if not _roots.is_empty():
 		out["roots"] = root_cells().map(func(c: Vector2i) -> Array: return [c.x, c.y, _roots[c]])     # MAP06-B：有根须才写
 	# 147：有标签准入才写（老存档与别的容器字节不变）
@@ -1351,6 +1392,10 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 
 	inv.loose_cells = bool(d.get("loose_cells", false))     # 12-10：摆东西之前读 —— 空格上的东西要放得回原位
 	inv.stack_quota = maxi(0, int(d.get("stack_quota", 0)))
+	var rule := StringName(String(d.get("vow", "")))
+	if rule == BoardVow.ONE_BAG:
+		inv.vow = BoardVow.new(rule)     # 摆东西之前就要知道哪只算包；别的几条摆完再立
+		inv.vow.open = not d.get("items", []).any(func(r: Dictionary) -> bool: return r.get("state", {}).has(BoardVow.SOLE_KEY))
 	# 140：老存档里的 accept_tags（恒为空）不读了
 	for t in d.get("only_tags", []):
 		inv.only_tags.append(StringName(String(t)))
@@ -1397,6 +1442,8 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 			"GridInventory.from_dict: uid %d 无法放回 %s，已丢弃（存档与当前定义不一致？）"
 			% [inst.uid, inst.origin]
 		)
+	if BoardVow.ALL.has(rule) and inv.vow == null:
+		inv.vow = BoardVow.new(rule)
 	for r in d.get("roots", []):
 		if r is Array and (r as Array).size() == 3:
 			inv.add_root(Vector2i(int(r[0]), int(r[1])), int(r[2]))     # MAP06-B：东西摆好之后，被占了的格子就不长
@@ -1484,6 +1531,7 @@ func layout_copy() -> GridInventory:
 	grid._occ = _occ.duplicate()
 	grid._under = _under.duplicate()
 	grid.stack_quota = stack_quota
+	grid.vow = vow
 	grid._bag_owner = _bag_owner.duplicate()
 	grid._roots = _roots.duplicate()
 	grid.place_seq = place_seq

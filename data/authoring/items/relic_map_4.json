@@ -1,0 +1,21 @@
+{
+  "id": "relic_map_4",
+  "display_name": "地图碎块四",
+  "display_names": {
+    "en": "Map Shard 4"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "110",
+    "011"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "unique"
+  ],
+  "material": "cloth"
+}
