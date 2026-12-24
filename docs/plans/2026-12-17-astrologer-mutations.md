@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [ASTRO-MORE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#astro-more-01) | 借星、合相 | fix-01 | `collab/astro-more-01-r1` | 已交 #3257，待合 |
-> | [ASTRO-GOD-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#astro-god-01) | 渎神 | fix-01 | `collab/astro-god-01-r1` | 已指定，待开工 |
+> | [ASTRO-GOD-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#astro-god-01) | 渎神 | fix-01 | `collab/astro-god-01-r1` | 已认领，开发中 |
 >
 > 全稿都已接手，其余各张早已实装。
 
