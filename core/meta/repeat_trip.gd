@@ -23,6 +23,7 @@ static func mark_of(inst: ItemInstance) -> String:
 	var kept := inst.state.duplicate(true)
 	for key in PASSING:
 		kept.erase(key)
+	kept.erase(BoardStack.KEY)
 	if kept.is_empty():
 		return ""
 	return JSON.stringify(JSON.parse_string(JSON.stringify(kept))).md5_text()     # 过一遍 JSON：存读前后的整数、小数写法一致
@@ -33,6 +34,8 @@ static func row_of(inst: ItemInstance) -> Dictionary:
 	var mark := mark_of(inst)
 	if mark != "":
 		row["mark"] = mark
+	if inst.state.has(BoardStack.KEY):
+		row["top"] = true     # STACK-01：叠在别人上面
 	return row
 
 
@@ -76,6 +79,8 @@ static func clean_row(e: Variant) -> Dictionary:
 	var row := {"id": e["id"], "origin": [int(o[0]), int(o[1])], "rot": posmod(int(e["rot"]), 4)}
 	if e.get("mark") is String:
 		row["mark"] = e["mark"]
+	if e.get("top") == true:
+		row["top"] = true
 	return row
 
 
@@ -113,7 +118,7 @@ static func pick(pool: Array, row: Dictionary) -> Dictionary:
 
 ## 摆一件：先原位原朝向，再自动找位。摆不下返回 false（不动 [param inst]）
 static func put(board: GridInventory, inst: ItemInstance, row: Dictionary) -> bool:
-	return board.place(inst, Vector2i(int(row["origin"][0]), int(row["origin"][1])), int(row["rot"])) or board.try_add(inst, true)
+	return BoardStack.put(board, inst, Vector2i(int(row["origin"][0]), int(row["origin"][1])), int(row["rot"]), row.get("top") == true) or board.try_add(inst, true)
 
 
 ## 照上回把包从包架摆上来（棋盘上没有别的东西时用）。返回少了的几行
@@ -140,7 +145,9 @@ static func lay_bags(meta: MetaState, board: GridInventory, rows: Array) -> Arra
 static func lay_carry(meta: MetaState, board: GridInventory, rows: Array, ch: CharacterDef) -> Array[Dictionary]:
 	var missing: Array[Dictionary] = []
 	var defs: Array = []
-	for row: Dictionary in rows:
+	var order := rows.filter(func(r: Dictionary) -> bool: return r.get("top") != true)     # STACK-01：叠在上面的最后摆
+	order.append_array(rows.filter(func(r: Dictionary) -> bool: return r.get("top") == true))
+	for row: Dictionary in order:
 		var got := pick(meta.warehouse.items(), row)
 		var inst: ItemInstance = got["item"]
 		if inst == null:

@@ -184,6 +184,26 @@ static func run_shopkeeper(t: TestCase) -> void:
 	NodeTrial.leave(f)
 
 
+## LINK-01：第一张图上办成的先算，第二张图结算时不再算一遍
+static func run_two_maps(t: TestCase) -> void:
+	t.begin("NPC-01 · 接着走下一张图：第一张图开的箱子算数")
+	var f := _flow()
+	_at(f, SHOP, 0)
+	if _enter(t, f, "free_mode", "shop"):
+		var first := {"chapter": String(Regulars.RIDGE), Regulars.CHESTS: 1, "sent": []}
+		Regulars.on_leg(f.meta, f.run, first)
+		t.check(not Regulars.ready(f.meta, SHOP), "一个还不够")
+		first["chapter"] = "free_mode"
+		Regulars.on_leg(f.meta, f.run, first)
+		t.check(not Regulars.ready(f.meta, SHOP), "别的图不算")
+		first["chapter"] = String(Regulars.RIDGE)
+		Regulars.on_leg(f.meta, f.run, first)
+		t.check(Regulars.ready(f.meta, SHOP), "两个了")
+		_at(f, SHOP, 1)
+		Regulars.on_leg(f.meta, f.run, {"chapter": String(Regulars.MINE), "sent": [{"def": String(Regulars.PURSE)}]})
+		t.check(Regulars.ready(f.meta, SHOP), "送回营的钱袋算带回来了")
+
+
 static func run_stall(t: TestCase) -> void:
 	t.begin("NPC-01 · 摊主三段：交一件史诗贵重物；仓库里五种；看一眼")
 	var f := _flow()

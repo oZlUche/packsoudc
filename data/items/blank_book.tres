@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_gbinl"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_1icmc"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_43qml"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_xxboe"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_2rfnn"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_kcxqh"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_1ohs0"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_45kiy"]
+
+[sub_resource type="Resource" id="Resource_6vsdi"]
+script = ExtResource("7_1ohs0")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("6_kcxqh")
+id = &"blank_book"
+display_name = "空白的册子"
+display_names = {
+"en": "Blank Book"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_6vsdi")
+rarity = 1
+tags = Array[StringName]([&"trinket"])
+material = "cloth"

@@ -45,6 +45,11 @@ static func effective(run: RunState, cfg: Mod171Config) -> Dictionary:
 			v = 1.0
 		# orig = 原代码实际会写的（只看难度与档案章，不看开关）：用来核图上的值归不归这一项
 		var orig := raw if diff != null and not exempt else 1.0
+		if k == Mod171Config.HP:     # LINK-01：第二张图多的那份，不归难度开关管
+			var more := LinkedTrip.hp_mult(run)
+			raw *= more
+			orig *= more
+			v *= more
 		out[k] = {"value": v, "raw": raw, "orig": orig, "source": src, "difficulty": String(diff.id) if diff != null else ""}
 	return out
 

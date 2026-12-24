@@ -1,0 +1,10 @@
+{
+  "id": "smith_reed_pipe",
+  "output": "reed_pipe",
+  "inputs": {
+    "hardwood_plank": 1,
+    "beeswax": 1
+  },
+  "funds": 60,
+  "group": "trinket"
+}

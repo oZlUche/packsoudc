@@ -1,0 +1,80 @@
+{
+  "id": "hide_drum",
+  "display_name": "皮鼓",
+  "display_names": {
+    "en": "Hide Drum"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 4,
+  "tags": [
+    "trinket",
+    "instrument"
+  ],
+  "material": "leather",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 3
+        },
+        "effects": [
+          {
+            "type": "ring_instrument",
+            "cheer": 15
+          }
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "grant_link": true,
+    "grant_filter_all": [
+      "weapon",
+      "melee"
+    ]
+  }
+}

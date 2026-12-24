@@ -195,6 +195,9 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_escort_now") % Names.of_item(guarded[0])))
 	if board == null or not board.has_item(inst.uid):
 		return out
+	var part := BoardStack.shown(board as GridInventory, inst.uid)
+	if part.x < part.y:     # STACK-01
+		out.append("[color=@dim]%s[/color]" % UiText.t("stack.under") % [part.x, part.y])
 	var frame: Dictionary = frame_probe.call() if frame_probe.is_valid() else {}
 	if int(frame.get("total", 0)) > 0 and int(frame["bag"]) == inst.uid:
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_given") % int(frame["total"])))
@@ -320,6 +323,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
 	if boot_line != "":
 		lines.append(boot_line)
+	lines.append_array(ItemChange.tip_lines(inst, board))     # TRANSFORM-01
 	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
@@ -336,6 +340,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var dish: Dictionary = inst.state["dish"]
 		lines.append_array(GardenerCook.lines(dish).map(EffectRows.mark))
 		lines.append(UiText.t("garden.dish_steps") % int(dish["steps"]))
+	if def.stands_for != &"":     # NIGHT-01
+		lines.append(EffectRows.mark(UiText.t("tip.stands_for_%s" % def.stands_for)))
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
 		lines.append("[color=@dim]%s[/color]" % note)
 	if kit_probe.is_valid() and inst != null:
@@ -510,6 +516,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
 	if toss != "":
 		lines.append(toss)
+	if def.has_tag(Instruments.TAG):     # INSTR-01
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.ring_pair") % TextTemplate.num(Instruments.WINDOW_SEC)))
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if LivingBand.held(inst):     # MAP06-E 活根环
@@ -566,7 +574,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), maxi(0, GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - _frame_cut(inst.uid))]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), "？" if inst.state.has(OddShop.UNPRICED) else str(ItemValue.of_in(inst, board)), icon("weight"), maxi(0, GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - _frame_cut(inst.uid))]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）
