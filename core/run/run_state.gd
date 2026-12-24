@@ -1048,7 +1048,7 @@ func try_extract() -> bool:
 
 ## 087（作者定）：BOSS 倒下之后直接撤离结算 —— 不看站在哪、不付费。没打倒 BOSS / 已经结束返回 false
 func extract_after_boss() -> bool:
-	if not (boss_cleared or core_negotiated) or is_over():
+	if not (boss_cleared or core_negotiated) or is_over() or TrophyModule.hauling(self):
 		return false
 	_abandon_sessions()
 	_set_phase(Phase.EXTRACTED, &"negotiated" if core_negotiated and not boss_cleared else &"boss")
@@ -1343,6 +1343,10 @@ func install_modules() -> void:
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
+	if RuleRunModule.wanted(self):
+		install_module(RuleRunModule.new())     # RULE-RUN-01：立了规矩才装
+	if TrophyModule.wanted(self):
+		install_module(TrophyModule.new())     # TROPHY-01：打赢首领、见过大件以后才有
 	if TechModeModule.wanted(self):
 		install_module(TechModeModule.new())     # TECH-TREE-02：科技换了选法才装；听风要猎手先装好
 	_sync_hunter_prompt()
@@ -1547,6 +1551,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var roots := RootModule.of(self)
 	if roots != null:
 		roots.compile_into(input)     # MAP06-B：挨着武器的根须拖慢它
+	TrophyModule.compile_into(input, self)     # TROPHY-01：挨着雷打过的砧的金属
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)
@@ -2619,6 +2624,7 @@ func _wire_events() -> void:
 	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
+	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478

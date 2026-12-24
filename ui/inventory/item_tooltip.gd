@@ -523,6 +523,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % UiText.t("brew.drinks"))
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
+	if TrophyModule.is_trophy(def):     # TROPHY-01：搬着它的麻烦
+		lines.append(TrophyModule.trouble_of(def.id))
 	if LivingBand.held(inst):     # MAP06-E 活根环
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
 	for made in Makeshift.tip_lines(inst):     # SCAV-MAKE-01：三件投料各给了什么

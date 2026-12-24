@@ -148,7 +148,7 @@ static func _walk_rows(w: Dictionary) -> Array[Dictionary]:
 
 ## LINK-01：走了两张图，每行多一列：左边第一张、右边第二张，列头写图名。两张都是 0 的行不写，一屏看得全
 static func _with_first(lines: Array[Dictionary], r: RunResult) -> Array[Dictionary]:
-	var sent := (r.first["sent"] as Array).size()
+	var sent := (r.first["sent"] as Array).size() + int(r.first.has("trophy"))
 	var before := _walk_rows(r.first)
 	before.append(_num_row("lit", [int(r.first.get("lit", 0))]))
 	before.append(_num_row("carried", [sent], UiText.key_for("ledger.items", sent)))

@@ -156,6 +156,10 @@ var cloud_learned := false     # HIDDEN-05：进过云上驿站
 var root_house_learned := false     # HIDDEN-06：进过根下人家
 var rolling_hold_learned := false     # HIDDEN-07：进过晃货舱
 var core_journal: Dictionary = {}
+## RULE-RUN-01：陈列室墙上的刻痕（[RuleMarks]）；没有不写键
+var rule_marks: Dictionary = {}
+## TROPHY-01：带回过的大件 id → 几次（[Trophies]）
+var trophies: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
 var market_stall: StringName = &""
@@ -1370,6 +1374,10 @@ func to_dict() -> Dictionary:
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
 		out["core_journal"] = core_journal.duplicate(true)
+	if not rule_marks.is_empty():
+		out["rule_marks"] = rule_marks.duplicate(true)     # RULE-RUN-01：同上
+	if not trophies.is_empty():
+		out["trophies"] = trophies.duplicate()     # TROPHY-01：同上
 	if market_order != &"":
 		out["market_order"] = String(market_order)     # TECH-TREE-01
 	if not market_wishes.is_empty():
@@ -1532,6 +1540,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.rolling_hold_learned = d.get("rolling_hold_learned") is bool and d.rolling_hold_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
+	m.rule_marks = RuleMarks.from_save(d.get("rule_marks"))
+	m.trophies = Trophies.from_save(d.get("trophies"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))
 	m.twin_layout = TwinPage.clean(d.get("twin_layout"))
 	for id in d.get("extracted_faces", []):

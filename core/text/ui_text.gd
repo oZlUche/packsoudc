@@ -665,6 +665,33 @@ const TEXT := {
 	"sketch.found": {"zh": "去撤离点的路上，那个未知点是%s", "en": "On the road to the exit, the unknown spot is: %s"},
 	"sketch.steps": {"zh": "离最近的撤离点 %d 步，路上没有未知点", "en": "Nearest exit is %d steps away, no unknown spots on the way"},
 	"joint.title": {"zh": "联合服务", "en": "Joint service"},
+	# RULE-RUN-01 守规矩的出征
+	"rule.title": {"zh": "立个规矩", "en": "Set a rule"},
+	"rule.none": {"zh": "不立", "en": "No rule"},
+	"rule.name_one_bag": {"zh": "一只包", "en": "One Bag"},
+	"rule.name_no_drop": {"zh": "拿了就是拿了", "en": "Finders Keepers"},
+	"rule.name_no_money": {"zh": "身上没钱", "en": "No Money"},
+	"rule.name_each_once": {"zh": "一样一件", "en": "One of Each"},
+	"rule.name_still_hands": {"zh": "定了不动", "en": "Still Hands"},
+	"rule.text_one_bag": {"zh": "只带一只包进图，图里捡到的包只能当货带走", "en": "Bring one bag. Bags found on the map can only be carried as cargo"},
+	"rule.text_no_drop": {"zh": "放进包里的东西不能再丢下、卖掉或换走。用掉、吃掉、合成可以", "en": "Items placed in your bag cannot be dropped, sold or traded. Using, eating and fusing are fine"},
+	"rule.text_no_money": {"zh": "钱留在家里，图里得到的钱都变成散货，每件 20 金", "en": "Leave your money at home. Gold you earn turns into loose goods worth 20 each"},
+	"rule.text_each_once": {"zh": "同名的东西只能有一件，弹药和材料不算", "en": "Carry only one item of each name. Ammo and materials are exempt"},
+	"rule.text_still_hands": {"zh": "摆好就不能再挪，只有休息点和商店可以整理", "en": "Items stay where you put them. Rearrange only at rest points and shops"},
+	"rule.start_one_bag": {"zh": "只能带一只包", "en": "Bring only one bag"},
+	"rule.start_each_once": {"zh": "「%s」带了不止一件", "en": "You packed more than one %s"},
+	"rule.stop_no_drop": {"zh": "「%s」拿了就是拿了，不能丢下、卖掉或换走", "en": "%s is yours to keep. It cannot be dropped, sold or traded"},
+	"rule.stop_each_once": {"zh": "包里已经有「%s」了", "en": "You already carry %s"},
+	"rule.stop_still_hands": {"zh": "「%s」定了不动，到休息点或商店才能挪", "en": "%s stays put until a rest point or shop"},
+	"rule.give_up": {"zh": "放弃规矩", "en": "Give up the rule"},
+	"rule.keep": {"zh": "接着守", "en": "Keep going"},
+	"rule.give_up_text": {"zh": "放弃以后马上解除，这趟不留刻痕，别的照旧", "en": "The rule lifts at once and leaves no mark. Nothing else changes"},
+	"trophy.home": {"zh": "「%s」搬回来了，+%d 金", "en": "%s brought home. +%d Gold"},     # TROPHY-01
+	"trophy.placed": {"zh": "陈列室里给它留了一块地方", "en": "It has a place in the Gallery"},
+	"rule.fee_goods": {"zh": "散货 %d 件", "en": "%d loose goods"},
+	"rule.wall": {"zh": "规矩", "en": "Rules"},
+	"rule.mark": {"zh": "%s · %s · %d 步", "en": "%s · %s · %d steps"},
+	"rule.kept": {"zh": "守住了「%s」，陈列室的墙上多了一道刻痕", "en": "You kept to %s. The gallery wall has a new mark"},
 	"joint.tried": {"zh": "（已试过：%s）", "en": " (Tried: %s)"},     # NOTE-03
 	"joint.tried_more": {"zh": "（已试过：%s等 %d 件）", "en": " (Tried: %s; %d in all)"},
 	"joint.tried_sep": {"zh": "、", "en": ", "},
@@ -1446,6 +1473,8 @@ const TEXT := {
 	"tip.adj_push": {"zh": "命中后，挨着的%s下一次出手提前 %s 秒", "en": "On hit, adjacent %s strike %ss sooner"},
 	"fx.cycle_damage": {"zh": "%d 下一轮，依次 %s%%", "en": "cycling %d hits at %s%%"},
 	"fx.delay_foe_weapon": {"zh": "命中后，对手最快就绪的武器推迟 %s 秒", "en": "On hit, delay the foe's soonest weapon by %ss"},
+	"log.habit_answer": {"zh": "号声应了%s一下", "en": "The horn answers %s"},
+	"fx.answer_hit": {"zh": "命中 %s 秒后再打一下，伤害 %d%%", "en": "%ss after a hit, strikes again for %d%% of it"},
 	"fx.return_hit": {"zh": "命中 %s 秒后飞回来再打一下，伤害 %d%%", "en": "Returns %ss after hitting for %d%% damage"},
 	"log.hollow_ring": {"zh": "【空心环】：%s再结算一次", "en": "Hollow Ring: %s resolves again"},
 	"log.false_scale": {"zh": "【逆秤】：超重，直接伤害 +%d%%", "en": "False Scale: overloaded, +%d%% direct damage"},
@@ -1692,6 +1721,9 @@ const TEXT := {
 	"trick.roots": {"zh": "吸根：开战时，你背包里每有一格根须，它得 %d 点【护甲】。现在 %d 格，得 %d 点", "en": "Drinks roots: at battle start it gains %d Armor for every root cell in your bag. Now: %d cells, %d Armor"},     # MAP06-C
 	"trick.roots_hit": {"zh": "%d 格根须的水都被吸走了，【护甲】+%d", "en": "It drinks %d root cells dry: +%d Armor"},
 	"trick.echo": {"zh": "学舌：连着两下来自同一把武器时，后一下伤害减 %d%%。换着武器打就不减", "en": "Mimicry: when two hits in a row come from the same weapon, the second deals %d%% less. Alternate weapons to avoid it"},
+	"trick.valley": {"zh": "回声：你每件武器打中他，%d 秒后还你一下，伤害 %d%%。同一把连着打中，只还后一下。回声到的前后半秒里，你有另一把同名的武器出手，这一下就弹回给他，同一种武器每 %d 秒最多弹一下。他的生命一半以后改成 %d 秒", "en": "Echo: each weapon hit on him comes back at you after %d s for %d%% damage. Hits in a row from one weapon echo only once. If another weapon of the same name strikes within half a second of the echo, it bounces back at him, at most once every %d s for each kind of weapon. Below half health the wait is %d s"},     # RIDGE-BOSS-03
+	"trick.valley_back": {"zh": "回声用%s还了一下", "en": "The echo answers with %s"},
+	"trick.valley_met": {"zh": "%s的回声被抵掉，弹了回去", "en": "The echo of %s is met and bounces back"},
 	"trick.echo_hit": {"zh": "这一下它学过了，伤害减 %d%%", "en": "It has heard that one before: %d%% less damage"},
 	"trick.resin": {"zh": "刷胶：每 %d 秒往身上刷一层树胶，【格挡】+1，不设上限。挨到一下 %d 点以上的直接伤害（按格挡前算），或者累计挨满 %d 下武器攻击，树胶全部震掉", "en": "Resin coat: brushes on a layer every %d s, +1 Block each, with no limit. One direct hit of %d or more before Block, or %d weapon hits in total, knocks it all off"},
 	"trick.resin_mark": {"zh": "震胶还差", "en": "Resin hits left"},
@@ -1979,6 +2011,7 @@ const TEXT := {
 	"meter.times": {"zh": "%s ×%d", "en": "%s ×%d"},
 	"meter.fx.thunder": {"zh": "落雷", "en": "Thunderfall"},
 	"meter.fx.ice_crack": {"zh": "冰裂", "en": "Cracking ice"},
+	"meter.fx.valley_echo": {"zh": "回声", "en": "Echo"},
 	"meter.fx.hive_swarm": {"zh": "蜂群", "en": "Bee swarm"},
 	"meter.fx.ore_cart": {"zh": "矿车", "en": "Ore cart"},
 	"meter.fx.ReflectDamage": {"zh": "反伤", "en": "Reflect"},
@@ -2328,6 +2361,9 @@ const TEXT := {
 	"gallery.full": {"zh": "地台上没有放得下它的空位", "en": "No free spot on the floor fits it"},
 	"gallery.no_turn": {"zh": "这里转不开", "en": "There's no room to turn it here"},
 	"gallery.enemies": {"zh": "敌人", "en": "Enemies"},
+	"gallery.trophies": {"zh": "大件", "en": "Trophies"},     # TROPHY-01
+	"gallery.brought": {"zh": "带回", "en": "Brought home"},
+	"gallery.brought_v": {"zh": "%d 次", "en": "×%d"},
 	"gallery.items": {"zh": "道具", "en": "Items"},
 	"gallery.cabinet": {"zh": "底座柜", "en": "Cabinet"},
 	"gallery.all_maps": {"zh": "全部地图", "en": "All maps"},
@@ -2962,6 +2998,7 @@ const TEXT := {
 	"fire.why_gone": {"zh": "这件东西不在手上", "en": "You don't have that item"},
 	"act.to_fire": {"zh": "放进火堆", "en": "Put in the fire"},
 	"act.to_home": {"zh": "先送回营", "en": "Send home first"},     # LINK-01
+	"act.put_down": {"zh": "放回地上", "en": "Put it back"},     # TROPHY-01
 	"act.to_cart": {"zh": "放进车斗", "en": "Put in the cart"},     # HIDDEN-04
 	"preview.erosion": {"zh": "侵蚀：", "en": "Erosion: "},
 	"preview.maybe": {"zh": "侵蚀（可能）：", "en": "Erosion (chance): "},

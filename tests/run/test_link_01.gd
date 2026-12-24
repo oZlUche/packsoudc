@@ -37,6 +37,7 @@ static func _win(f: GameFlow) -> void:
 	f.run.tally["boss_won"] = 1
 	f.run.tally["battles_won"] = int(f.run.tally.get("battles_won", 0)) + 1
 	f._flush()
+	f.leave_trophy()     # TROPHY-01 的大件这里不搬
 
 
 static func _rows(r: RunState) -> Array:

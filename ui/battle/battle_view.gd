@@ -38,6 +38,7 @@ signal advancing(t: float)
 signal meter_changed
 
 const SPEEDS := GameSettings.BATTLE_SPEEDS
+const ECHO_FLASH := 0.4     # RIDGE-BOSS-03
 ## 167：倍速的罗马数字（悬浮窗写它；不写阿拉伯数字）
 const SPEED_NUMERALS := {1: "Ⅰ", 2: "Ⅱ", 4: "Ⅳ"}
 ## 167：原来底下那行常驻说明，挪进播放键的悬浮窗
@@ -877,6 +878,8 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
 					var lit: Array = e.payload["lamp"]
 					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
+				if e.payload.has("phase") and e.payload.has("weapon") and not _suppress_popups and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].flash(e.get_int(&"weapon"), StatMath.to_float(e.time), ECHO_FLASH)     # RIDGE-BOSS-03：回声用的是哪件
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
 						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来

@@ -851,6 +851,14 @@ func pending_battle_spec() -> CombatantSpec:
 	return spec
 
 
+## RIDGE-BOSS-03：对手是喊山的人时，照此刻的背包打头十秒，抄下出手和回声（[method ValleyEcho.preview]）；种子和真打那一场同一个。别的对手 = 空
+func echo_preview(spec: CombatantSpec) -> Dictionary:
+	var node := pending_battle_node()
+	if node == null or spec == null or spec.trick != &"valley_echo" or not hooks.has(&"preview_spec"):
+		return {}
+	return ValleyEcho.preview(hooks.preview_spec(), spec, _rng_for(node, "battle"))
+
+
 ## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
 func pending_battle_board() -> GridInventory:
 	return EnemyKit.board_of(hooks.enemy_content(pending_battle.get("content", {})), items, true, true) if not pending_battle.is_empty() and items != null else null     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
@@ -2112,7 +2120,7 @@ func pay_extract_fee(node: MapNode) -> bool:
 	var fee := extract_fee(node)
 	if fee <= 0:
 		return true
-	return wallet != null and wallet.spend(fee, &"extract")
+	return wallet != null and (wallet.spend(fee, &"extract") or hooks.fee_in_goods(fee, true) > 0)
 
 
 func _close_search(node: MapNode, session: SearchSession, reason: StringName) -> void:

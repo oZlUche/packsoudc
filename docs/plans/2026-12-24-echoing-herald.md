@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [RIDGE-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第二十九批.md#ridge-boss-03) | 山径第三位首领 | claude-3 | `collab/ridge-boss-03-r1` | 已指定，待开工 |
+> | [RIDGE-BOSS-03](../collaboration/推进/发布/2026-12-24-内容第二十九批.md#ridge-boss-03) | 山径第三位首领 | claude-3 | `collab/ridge-boss-03-r1` | 已交 #3312 |
 >
 > 全稿都已接手。
 

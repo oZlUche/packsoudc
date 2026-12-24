@@ -255,6 +255,86 @@ func ask_way() -> String:
 #endregion
 
 
+#region RULE-RUN-01 守规矩
+var _rule_key: Button = null
+var _rule_page: Control = null
+
+
+## 技能钮上面那颗，写着守哪一条；放弃了就收起。排在「问路」和联合服务的左边
+func _sync_trophy() -> void:
+	var m := TrophyModule.of(_run)
+	if m != null and not m.notice.is_connected(_on_trophy):
+		m.notice.connect(_on_trophy)
+
+
+func _on_trophy(text: String) -> void:
+	_note("　" + text)
+	_hud_host.notice(text, true)
+	_refresh_hud()
+
+
+func _sync_rule() -> void:
+	var rule := RuleRunModule.rule_of(_run)
+	if rule == &"":
+		if _rule_key != null:
+			_rule_key.visible = false
+		return
+	if _rule_key == null:
+		_rule_key = ScrollKey.make(BoardVow.name_of(rule), func(): ask_rule())
+		_rule_key.name = "RuleKey"
+		_rule_key.tooltip_text = BoardVow.text_of(rule)
+		add_child(_rule_key)
+		_rule_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_rule_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_rule_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_rule_key.offset_bottom = -122
+		RuleRunModule.of(_run).updated.connect(_sync_rule)
+	var right := 12.0
+	for key: Button in [_sketch, _joint_key]:
+		if key != null and key.visible:
+			right += key.get_combined_minimum_size().x + 12.0
+	_rule_key.offset_right = -right
+
+
+## 翻开那页：这条规矩是什么、放不放弃
+func ask_rule() -> void:
+	var rule := RuleRunModule.rule_of(_run)
+	if rule == &"" or walking() or _rule_page != null:
+		return
+	_rule_page = _shade(0.6, true)
+	_rule_page.name = "RulePage"
+	var panel := _modal_panel(BoardVow.name_of(rule), 24)
+	_rule_page.get_child(0).add_child(panel)
+	var col := _vbox(16)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, SKIP_PAPER_PAD.x, SKIP_PAPER_PAD.y, SKIP_PAPER_PAD.x, SKIP_PAPER_PAD.y)
+	col.add_child(paper)
+	paper.add_child(UiTheme.rich_block(420, 16, BoardVow.text_of(rule) + "\n\n" + UiText.t("rule.give_up_text")))
+	var keys := _hbox(24)
+	keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(keys)
+	keys.add_child(ScrollKey.make(UiText.t("rule.give_up"), give_up_rule))
+	keys.add_child(ScrollKey.primary(UiText.t("rule.keep"), close_rule))
+
+
+func close_rule() -> void:
+	if _rule_page != null:
+		_rule_page.queue_free()
+		_rule_page = null
+
+
+func give_up_rule() -> void:
+	close_rule()
+	var mod := RuleRunModule.of(_run)
+	if mod != null and mod.give_up():
+		flow.save()
+
+
+func rule_page() -> Control:
+	return _rule_page
+#endregion
+
+
 #region JOINT-02 联合服务
 var _joint_key: Button = null
 var _joint_panel: JointPanel = null
@@ -533,6 +613,8 @@ func compare_ways() -> String:
 func _sync_station() -> void:
 	_sync_sketch()
 	_sync_joint()
+	_sync_rule()
+	_sync_trophy()
 	_sync_case()
 	_sync_waymark()
 	if _view != null:
@@ -1957,7 +2039,8 @@ func _open_confirm(node: MapNode) -> void:
 	var col := _vbox(10)
 	panel.content.add_child(col)
 	var fee := _run.events.extract_fee(node)
-	var affordable := fee <= 0 or _run.wallet.can_afford(fee)
+	var goods := _run.events.hooks.fee_in_goods(fee) if fee > 0 and not _run.wallet.can_afford(fee) else 0     # RULE-RUN-01：身上没钱，拿散货抵
+	var affordable := fee <= 0 or _run.wallet.can_afford(fee) or goods > 0
 	# 226 批三：三句说明换成小号账目行（撤离费 / 背出去进仓库 / 带出的钱 / 留在地上）
 	var ledger := LedgerRows.new()
 	ledger.name = "ExtractLedger"
@@ -1965,7 +2048,7 @@ func _open_confirm(node: MapNode) -> void:
 		col.add_child(_button("归航 · 取回一件遗留物，再整理撤离", _recover_star.bind(_confirm), 14))
 	col.add_child(ledger)
 	if fee > 0:
-		ledger.add_row(UiText.t("map.row_fee"), UiText.t("map.row_fee_value") % fee + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
+		ledger.add_row(UiText.t("map.row_fee"), (UiText.t("rule.fee_goods") % goods if goods > 0 else UiText.t("map.row_fee_value") % fee) + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
 	var carried := 0
 	var carried_value := 0
 	var close := {}

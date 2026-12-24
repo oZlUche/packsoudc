@@ -56,6 +56,7 @@ static func grow(board: GridInventory, inst: ItemInstance, p_seed: int) -> bool:
 	inst.container_id = home     # 原地长大，不算重新放进来
 	inst.def = next["def"]
 	inst.state[KEY] = _raw((next["def"] as ItemDef).shape.cells)
+	inst.state.erase(BoardVow.SPOT_KEY)     # 自己长的，不是玩家挪的
 	board.place(inst, next["origin"], inst.rotation)
 	board.restore_order(order)
 	board.end_batch()
