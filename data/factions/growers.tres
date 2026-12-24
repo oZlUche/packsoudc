@@ -43,6 +43,11 @@ nodes = Array[Dictionary]([{
 "trial": 10
 }
 }, {
+"effect": "field_gear",
+"id": "field_gear",
+"kind": "open",
+"rep": 25
+}, {
 "effect": "nursery_plot",
 "id": "plot_2",
 "kind": "open",

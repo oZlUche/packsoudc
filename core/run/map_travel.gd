@@ -62,10 +62,10 @@ var action_cost_mult: int = 1
 var free_step_every: int = 0
 ## BAG-HAUL-01：按这一步改走路倍数（折返包走回头路）。无效时用 [member action_cost_mult]。[RunState] 写
 var step_mult: Callable = Callable()
-## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total) -> int`，total = 迈这一步时的行动钟）。免费的一步连它也免。[HullModule] 写
-var step_extra: Callable = Callable()
 ## BELL-01：`func(intent: MoveIntent) -> int`，这一步顺带还几点欠着的时间（[BellModule] 设）。不算这一步自己的花费（[member last_cost]）
 var debt_due: Callable = Callable()
+## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total) -> int`，total = 迈这一步时的行动钟）。免费的一步连它也免。[HullModule] 写
+var step_extra: Callable = Callable()
 ## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
 var step_spare: Callable = Callable()
 var spare_spent: Callable = Callable()

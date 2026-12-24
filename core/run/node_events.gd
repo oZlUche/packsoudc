@@ -156,8 +156,12 @@ signal ransom_settled(node: MapNode, paid: bool)
 var current_search: SearchSession = null
 ## 154：踩上去才揭出来的宝箱用哪套皮肤（章节的 [member ChapterDef.chest_skin]，持有方设）
 var chest_skin: StringName = &"ruins"
+## CHEST-01：踩上去才揭出来的宝箱会不会换成特别的（[method RunState.tempers_chests]，持有方设）
+var chest_tempers := false
 var _default_chest_rules: ChestRules = null
 var current_shop: ShopSession = null
+## EXTRACT-01：这一局的商店会不会卖信号烟
+var smoke_shop := false
 ## 最近一场的双方战斗单位：{"player": CombatantSpec, "enemy": CombatantSpec, "node": id}。
 ## 回放要把日志里的 uid 写成名字（4.8：名字是表现层的事，不进日志），从这里查
 var race_cargo := {}
@@ -357,7 +361,7 @@ func reveal(node: MapNode) -> StringName:
 		for key in built:
 			node.content[key] = built[key]
 	if type == &"chest":
-		ChestPlacer.roll_one(node, chest_rules(), chest_skin)     # 154：揭出宝箱时补上生成时那一步
+		ChestPlacer.roll_one(node, chest_rules(), chest_skin, chest_tempers)     # 154：揭出宝箱时补上生成时那一步
 	# 揭成什么就按什么类型配事件（生成时随机点没法配）
 	if rules != null and String(node.content.get("event", "")) == "":
 		var eid := EventPlacer.pick_for(node, type, rules, graph)
@@ -385,7 +389,7 @@ func _event_for(node: MapNode, type: StringName) -> EventDef:
 ## 把一个事件挂起等玩家选、发 [signal event_pending]。[member pending] 的形状只在这里定：{"node", "event", "type"} + [param extra]
 ## （搜索循环的 `search_stage` / `search_encounter` / `encounter`、猎手的 `hunter`，跟着存档走）。持有方（开场事件、猎手）也走这里
 func set_pending(node: MapNode, def: EventDef, type: StringName, extra: Dictionary = {}) -> void:
-	def = resource_variant(node, def)     # 456
+	def = LookTwo.variant(self, node, resource_variant(node, def))     # 456 / TECH-TREE-02
 	pending = {"node": node.id, "event": String(def.id), "type": String(type)}
 	pending.merge(extra)
 	EventRewards.freeze_all(_event_ctx(node), def)     # 事件方案 2026-11-11：池奖励这时就抽好、冻结，预览和结算读同一份
@@ -401,6 +405,8 @@ func def_by_id(id: StringName) -> EventDef:
 	var def: EventDef = event_defs.get(id, null)
 	if def == null and not extra_defs.has(id) and String(id).contains(RESOURCE_SUFFIX):
 		_resource_def(id)     # 456：资源点拆过选项的那份，读档回来按 id 现合成
+	elif def == null and not extra_defs.has(id) and String(id).contains(LookTwo.SUFFIX):
+		LookTwo.build(self, id)     # TECH-TREE-02：同上
 	return def if def != null else extra_defs.get(id, null)
 
 
@@ -529,6 +535,11 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		if current_search != null:
 			_finish_search(node, current_search, &"slipped")
 		_visited(node)
+		return true
+	# TECH-TREE-02：看两份不花时间，看完回到同一屏挑
+	if ctx.look_two != &"":
+		hooks.look_two(node)
+		set_pending(node, def_by_id(ctx.look_two), type, {"search_stage": true} if search_stage else {})
 		return true
 	# 084：搜索循环里的「离开 / 搜完了」：没选再搜就是走，会话结束、收获交出去（_close_search 标用过）
 	if search_stage and not ctx.open_search and current_search != null and current_search.active:
@@ -726,6 +737,10 @@ func _can_fight(content: Dictionary) -> bool:
 ## 回到「再搜 / 走」那一屏（搜满了是「搜完了」）；**打输了不扣体力**（这一场写了无代价），但会话收掉、收获交出去、
 ## 这个点用过、「余波」事件说一声不能再搜。整场战斗都包在事件里：遇敌事件 → 迎战 → 回放 → 战利品 → 回到搜索的事件屏
 func _after_battle(node: MapNode, kind: String, won: bool) -> void:
+	if kind == BELL_FIGHT:     # CHEST-01：铃招来的那一场打完，箱子还在、铃不再响：打赢了接着开，没赢回来再开
+		if won:
+			offer_chest(node)
+		return
 	if kind == "search" and current_search != null:
 		var session := current_search
 		if won and not over:
@@ -826,7 +841,8 @@ func skip_pending_battle() -> bool:
 	pending_battle = {}
 	if kind == "search" and current_search != null:
 		_finish_search(node, current_search, &"slipped")
-	_visited(node)
+	if kind != BELL_FIGHT:     # CHEST-01：躲开的是铃招来的人，箱子还在
+		_visited(node)
 	battle_skipped.emit(node)
 	return true
 
@@ -1443,11 +1459,15 @@ func _search_session(node: MapNode) -> SearchSession:
 func peek_search(node: MapNode, prepare: Callable = Callable()) -> Array[StringName]:
 	if node == null or rules == null or rules.search == null or items == null:
 		return [] as Array[StringName]
-	var copy := MapNode.from_dict(node.to_dict().duplicate(true))
-	var session := _search_session(copy)
+	return copy_session(node, prepare).peek()
+
+
+## [param node] 的副本上的一个会话：怎么抽都不动原来的点
+func copy_session(node: MapNode, prepare: Callable = Callable()) -> SearchSession:
+	var session := _search_session(MapNode.from_dict(node.to_dict().duplicate(true)))
 	if prepare.is_valid():
 		prepare.call(session)
-	return session.peek()
+	return session
 
 
 ## 开搜索。[param auto] = 事件屏上选了「搜索」（084）：第一次开会话，然后**搜一次**；没遭遇就给看搜索屏，遭遇了会话自己结束、走 _close_search。
@@ -1534,7 +1554,7 @@ func chest_rules() -> ChestRules:
 ## 踩上宝箱点：没开锁 → 给看开锁画面（没开就走不算用过，回来还能开）；锁开过了（存档时视为离开，收获已经交出去）→ 用过
 func _arrive_chest(node: MapNode) -> void:
 	ChestPlacer.roll_one(node, chest_rules(), chest_skin)     # 预设图里画的、测试里改的：没定就现在定
-	if ChestPlacer.is_opened(node):
+	if ChestPlacer.is_opened(node) and not ChestTemper.lower_waiting(node):
 		if current_search != null and current_search.node == node and current_search.active:
 			search_shown.emit(node, current_search)
 		else:
@@ -1562,9 +1582,70 @@ func open_chest(node: MapNode) -> bool:
 		ChestPlacer.roll_one(node, chest_rules(), chest_skin)
 	var cr := chest_rules()
 	var rarity := ChestPlacer.rarity_of(node)
+	var temper := ChestTemper.of(node)
+	if ChestTemper.lower_waiting(node) or (temper == ChestTemper.SCALE and not ChestTemper.flag(node, "paid")):
+		return false     # CHEST-01：夹层走 [method open_lower]；秤盘箱放够了才开（[method ChestTemper.pay]）
+	if ChestTemper.will_ring(node):
+		ChestTemper.put(node, "rung", true)
+		if _ring_bell(node):
+			return true
 	var rng := _rng_for(node, "chest_open")
 	var span := cr.elite_random_items if elite else cr.item_range(rarity)     # 404：精英宝箱用自己的小表
-	var n := rng.randi_range(span.x, maxi(span.x, span.y))
+	if temper == ChestTemper.SCALE and rarity < cr.scale_items.size():
+		span = cr.scale_items[rarity]
+	var n := rng.randi_range(span.x, maxi(span.x, span.y)) + (cr.bell_extra if temper == ChestTemper.BELL else 0)
+	var f := 0 if elite else cr.floor_of(rarity)     # 404：精英宝箱随机的几件不设下限
+	if temper == ChestTemper.SCALE:
+		f = mini(5, f + cr.scale_floor)
+	var fixed: Array[StringName] = []
+	if elite:
+		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
+			if items.get_def(id) != null:
+				fixed.append(id)
+	if temper == ChestTemper.TWIN:     # 夹层里是什么这时就定，读档、走开再回来都一样
+		var low := _chest_search_rules(cr.lower_items, cr.include_treasure)
+		var row: Array[int] = []
+		row.resize(cr.lower_items)
+		row.fill(f)
+		ChestTemper.put(node, "lower", SearchSession.draw_items(low, items, _depth_of(node), node.danger, _rng_for(node, "chest_lower"), -1, row, node.produce).map(
+			func(id: StringName) -> String: return String(id)))
+	ChestTemper.put(node, "opened", true)
+	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure if elite else cr.include_treasure), rng, n if f > 0 else 0, f, fixed)
+	return true
+
+
+## CHEST-01：撬开夹层，里面就是早先看见轮廓的那几件（行动钟由 [method ChestTemper.pry] 先花）
+func open_lower(node: MapNode) -> bool:
+	if node == null or over or current_search != null or not ChestTemper.lower_waiting(node):
+		return false
+	ChestTemper.put(node, "pried", true)
+	node.content.erase("searches")     # 上层那一次不占夹层的次数
+	_chest_session(node, _chest_search_rules(0, false), _rng_for(node, "chest_lower_open"), 0, 0, ChestTemper.lower(node))
+	return true
+
+
+## CHEST-01：铃招来的一场（[member pending_battle] 的 kind）
+const BELL_FIGHT := "bell"
+
+
+## 铃响了：最近的猎手知道你在哪；没有猎手时一半概率立刻打一场。返回打起来了没有
+func _ring_bell(node: MapNode) -> bool:
+	if hooks.hunter_hear(node.id):
+		return false
+	var rng := _rng_for(node, "chest_bell")
+	if rng.randf() >= chest_rules().bell_fight:
+		return false
+	var foe := _enemy_for(node, &"search", rng)
+	if not _can_fight(foe):
+		return false
+	last_handled_id = node.id
+	_battle_at(node, &"search", foe, BELL_FIGHT)
+	return true
+
+
+## 开宝箱用的搜索规则：只搜一次、不遭遇、出 [param n] 件
+func _chest_search_rules(n: int, treasure: bool) -> SearchRules:
+	var cr := chest_rules()
 	var sr := rules.search.duplicate() as SearchRules
 	sr.max_searches = 1
 	sr.encounter_curve = [0.0] as Array[float]
@@ -1572,23 +1653,23 @@ func open_chest(node: MapNode) -> bool:
 	if not cr.item_rarity_weights.is_empty():
 		sr.rarity_weights = cr.item_rarity_weights.duplicate()     # 474：宝箱自己的档权重
 	var excl: Array[StringName] = sr.exclude_tags.duplicate()
-	if (cr.elite_include_treasure if elite else cr.include_treasure):
+	if treasure:
 		excl.erase(&"treasure")
 	sr.exclude_tags = excl
 	sr.haul_board = cr.haul_board
 	sr.search_floors = []
+	return sr
+
+
+## 开宝箱的会话：立刻搜一次、给看收获。前 [param floored] 件不低于 [param f]，[param fixed] 是定好必出的
+func _chest_session(node: MapNode, sr: SearchRules, rng: RandomNumberGenerator, floored: int, f: int, fixed: Array[StringName]) -> void:
 	var session := SearchSession.new(node, sr, items, rng, _depth_of(node))
-	var f := 0 if elite else cr.floor_of(rarity)     # 404：精英宝箱随机的几件不设下限
 	var floor_row: Array[int] = []
-	if f > 0:
-		for i in n:
-			floor_row.append(f)
+	for i in floored:
+		floor_row.append(f)
 	session.search_floor = floor_row
 	session.produce = node.produce     # 267：宝箱也按环的产物表加权，不按材料节点过滤
-	if elite:
-		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
-			if items.get_def(id) != null:
-				session.fixed_finds.append(id)
+	session.fixed_finds = fixed
 	var bless_rng := _rng_for(node, "bless_chest")
 	var base := rules.search
 	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
@@ -1596,16 +1677,12 @@ func open_chest(node: MapNode) -> bool:
 	var wr: WeakRef = weakref(session)     # 237：同上，不让会话绑住自己
 	session.ended.connect(func(reason: StringName): _close_search(node, wr.get_ref() as SearchSession, reason))
 	session.kind = SearchSession.KIND_CHEST     # P04：宝箱不是普通搜索
-	var chest := ChestPlacer.chest_of(node).duplicate()
-	chest["opened"] = true
-	node.content[ChestPlacer.KEY] = chest
 	last_handled_id = node.id
 	current_search = session
 	search_opened.emit(node, session)
 	session.search()
 	if session.active:
 		search_shown.emit(node, session)
-	return true
 #endregion
 
 
@@ -1664,7 +1741,7 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 	var private := depth >= 0.0
 	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
 	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
-		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock)
+		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock, smoke_shop and not private)
 	session.sell_mult = 1.0 if private else ctx.fair_sell
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
 	session.first_mult = hooks.run_context().shop_first_mult     # TECH-TREE-01【大单】
@@ -1721,6 +1798,8 @@ func _close_search(node: MapNode, session: SearchSession, reason: StringName) ->
 		return
 	_finish_search(node, session, reason)
 	_visited(node)
+	if ChestTemper.lower_waiting(node):
+		offer_chest(node)     # CHEST-01：上层拿完，露出夹层
 
 
 ## 搜索会话收掉（自己走的、搜满了走的、遭遇打输了、脱身）：搜过的次数记进总账、收获交出去（[signal search_closed]）
@@ -1773,7 +1852,7 @@ func resource_variant(node: MapNode, def: EventDef) -> EventDef:
 	if def == null or String(def.id).contains(RESOURCE_SUFFIX) or not ResourceNodes.is_resource(node):
 		return def
 	var kinds := ResourceNodes.kinds_of(node)
-	if not resource_pick or kinds.size() < 2 or not _has_plain_search(def):
+	if not resource_pick or kinds.size() < 2 or not has_plain_search(def):
 		return def
 	var id := StringName(String(def.id) + RESOURCE_SUFFIX + ",".join(kinds))
 	var made := def_by_id(id)
@@ -1794,7 +1873,7 @@ func _pick_kind(node: MapNode, chosen: String) -> void:
 	node.content[ResourceNodes.PICK] = String(kinds[rng.randi_range(0, kinds.size() - 1)])
 
 
-func _has_plain_search(def: EventDef) -> bool:
+func has_plain_search(def: EventDef) -> bool:
 	for opt in def.options:
 		for o in (opt as EventOption).outcomes:
 			if o is OpenSearch and (o as OpenSearch).kind == "":
@@ -1843,7 +1922,11 @@ static func _kind_label(original: String, lang: String, kind: String) -> String:
 	var kind_name := String(NodeText.KIND_LABELS.get(StringName(key), kind))
 	if name_row is Dictionary:
 		kind_name = String((name_row as Dictionary).get(lang, (name_row as Dictionary).get("zh", kind_name)))
-	var tpl_row: Dictionary = UiText.TEXT["node.search_kind_option"]
+	return search_label(original, lang, kind_name, "node.search_kind_option")
+
+
+static func search_label(original: String, lang: String, kind_name: String, template: String) -> String:
+	var tpl_row: Dictionary = UiText.TEXT[template]
 	var tpl := String(tpl_row.get(lang, tpl_row["zh"]))
 	var cut := original.find("（")
 	if cut < 0:

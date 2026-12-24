@@ -1,0 +1,31 @@
+{
+  "id": "waymark",
+  "display_name": "路标拓印",
+  "display_names": {
+    "en": "Waymark Rubbings"
+  },
+  "requires": [
+    "scouting"
+  ],
+  "lift": 1,
+  "description": "在岔路上留个标记，回来时就知道离开以后哪里变了。",
+  "descriptions": {
+    "en": "Leave a mark at a fork and learn what changed when you return."
+  },
+  "tree": "mechanism",
+  "effect": {
+    "type": "tech_rule",
+    "rule": "waymark"
+  },
+  "tiers": [
+    {
+      "insight": 1
+    },
+    {
+      "insight": 2
+    },
+    {
+      "insight": 2
+    }
+  ]
+}

@@ -360,6 +360,8 @@ node_rules = &"standard"
 chapter_events = {
 "event": {
 "event_cracked_foundry": 1,
+"event_envoy_seal": 1,
+"event_guild_drying": 1,
 "event_ruin_armor": 1,
 "event_ruin_toll": 1,
 "event_ruin_well": 1,

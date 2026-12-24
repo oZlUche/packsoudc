@@ -16,7 +16,7 @@ static func is_tutorial(run: RunState) -> bool:
 static func busy(run: RunState) -> bool:
 	if run.travel == null or run.events == null:
 		return true
-	if run.travel.is_holding() or run.events.over:
+	if run.travel.is_holding() or run.events.over or SignalSmoke.burning(run):
 		return true
 	if not run.events.pending.is_empty() or not run.events.held_option.is_empty():
 		return true

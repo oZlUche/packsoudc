@@ -283,7 +283,10 @@ static func effects(run: RunState) -> Array[Dictionary]:
 			if to >= 0:
 				var fee := PaidExtracts.fee_of(run.map.get_node(to))
 				var poor := fee > 0 and (run.wallet == null or not run.wallet.can_afford(fee))
-				out.append(_effect(LEAVE, to, tx(LEAVE) % fee if fee > 0 else tx("leave_free"), "x_poor" if poor else ""))
+				var text := tx(LEAVE) % fee if fee > 0 else tx("leave_free")
+				if PawnBoard.left(run) > 0:
+					text += UiText.t("pawn.leave") % PawnBoard.left(run)     # PAWN-01
+				out.append(_effect(LEAVE, to, text, "x_poor" if poor else ""))
 		HUNTER:
 			var h := contact(run)
 			out.append(_effect(SLIP, h.uid, tx(SLIP) % hunter_name(run, h)))

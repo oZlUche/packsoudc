@@ -8,6 +8,8 @@ const DOT := 16.0
 const TAG_H := 24.0
 
 var count := 0
+## 键贴着滚动区上沿时不往上压出去（不然被裁掉）
+var keep_in := false
 
 
 static func attach(host: Control, n: int) -> RedDot:
@@ -32,7 +34,7 @@ func _place() -> void:
 		return
 	var sz := Vector2(DOT, DOT) if count <= 1 else Vector2(maxf(TAG_H, 12.0 + 9.0 * float(str(count).length())), TAG_H)
 	size = sz
-	position = Vector2(host.size.x - sz.x * 0.6, -sz.y * 0.4)
+	position = Vector2(host.size.x - sz.x * 0.6, 0.0 if keep_in else -sz.y * 0.4)
 	queue_redraw()
 
 

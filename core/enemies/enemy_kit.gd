@@ -173,6 +173,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		if not spec.clock_vent_valves.is_empty():
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
 	spec.trick = def.trick     # HUNTER-02
+	FoeVariant.configure(spec, content, def.id, items)     # FOE-VARIANT-01
 	if def.id == ThunderFall.BOSS:
 		spec.thunder_damage = ThunderFall.damage_of(spec)
 	elif def.id == FeatherSnatch.BOSS:     # RIDGE-BOSS-02
@@ -345,4 +346,6 @@ static func summary(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	var reserve_line: String = GuardianReserve.display_text(spec, content)
 	if reserve_line != "":
 		line += "\n" + reserve_line
+	if content.has(FoeVariant.KEY) and FoeTrick.intel(spec) != "":     # FOE-VARIANT-01
+		line += "\n" + FoeTrick.intel(spec)
 	return line

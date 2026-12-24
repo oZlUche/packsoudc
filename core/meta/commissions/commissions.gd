@@ -27,6 +27,8 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"bait_house", &"full_dress", &"release_log",     # GUILD-02（[GuildPerks]）
 	&"specialty",     # FACTION-01：出征能带这一方的专精（[Specialties]）
 	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
+	&"field_gear",     # FIELD-01
+	&"cookware",     # POT-01
 	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map",     # FACTION-04
 	&"route_quote",     # ENVOY-01
 	&"exhibit_hall", &"advance_order", &"tariff_pact",     # ENVOY-02
@@ -1002,6 +1004,39 @@ static func _gain(book: CommissionBook, id: StringName, gain: int) -> void:
 	book.rep[String(id)] = before + gain
 	for n in crossed(faction(id), before, before + gain):
 		book.node_news.append({"faction": String(id), "node": String(n.get("id", ""))})
+
+
+## EVENT-MORE-02：现在真的在营地的几方（没登场的、约好还没来的都不算）
+static func here(book: CommissionBook) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for f in factions():
+		if f.listed and present(book, f):
+			out.append(f.id)
+	return out
+
+
+## EVENT-MORE-02：局里的事件动一方的声望，返回真的动了多少。没到营地的不动；
+## 减到最近一个已经开放的节点、或者已经攒够的谢礼那一档为止：给过的不收回
+static func move_rep(meta: MetaState, id: StringName, amount: int, items: ItemDatabase) -> int:
+	if meta == null or not here(meta.commissions).has(id):
+		return 0
+	var book := meta.commissions
+	var before := book.rep_of(id)
+	if amount >= 0:
+		_gain(book, id, amount)
+		FactionGifts.sync(meta, items)
+		return amount
+	var f := faction(id)
+	var stop := 0
+	for n in nodes_of(f):
+		if reached(book, f, n):
+			stop = maxi(stop, int(n.get("rep", 0)))
+	var every := gift_every(f)
+	if every > 0:
+		stop = maxi(stop, before - before % every)
+	var after := mini(before, maxi(stop, before + amount))
+	book.rep[String(id)] = after
+	return after - before
 
 
 ## 结案：声望、署名、互斥、酬金，写回执。返回发了什么 {"rep", "funds", "items"}
