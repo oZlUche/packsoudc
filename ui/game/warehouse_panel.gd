@@ -305,6 +305,10 @@ func warehouse_view() -> InventoryView:
 	return _shelf.view if _shelf != null else null
 
 
+func store_key() -> Button:
+	return _store_btn
+
+
 ## 一键置入的提示行。177 补 1.1：放不下的跳过了，列出卡住的名字（最多三个，多的写「等」）
 static func store_text(got: Dictionary) -> String:
 	var line := UiText.t("wh.stored") % int(got["moved"])

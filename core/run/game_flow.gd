@@ -3629,8 +3629,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
 		RunState.GUEST_INPUT: Commissions.here(meta.commissions) if meta != null else [],     # EVENT-MORE-02：在营地的几方
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
-	if not PuzzleSpot._fixed_map(chapter) and not Pace.closed(meta).is_empty():
-		inputs[Pace.INPUT] = Pace.closed(meta)     # PACE-01：固定地图照画的来
+	if (not PuzzleSpot._fixed_map(chapter) or tutorial_chapters().has(chapter)) and not Pace.closed(meta).is_empty():
+		inputs[Pace.INPUT] = Pace.closed(meta)     # PACE-01：固定地图照画的来（FIRST-HOUR-01：序章的商店也不摆押台）
 	if meta != null and not meta.sides.is_empty():
 		inputs[Sides.INPUT] = meta.sides.duplicate()     # DISPUTE-01：遇到过的、帮过谁
 	if chapter.lantern_rule != null:

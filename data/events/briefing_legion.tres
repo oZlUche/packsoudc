@@ -19,19 +19,19 @@ title = "军团的交代"
 titles = {
 "en": "The Legion's Briefing"
 }
-text = "「三趟都活着回来了。不错。这回可没现成的路给你指。废墟里头，回回都不一样。」
+text = "「两趟都活着回来了。不错。这回可没现成的路给你指。废墟里头，回回都不一样。」
 
-「盯紧日晷。走一步，时间就少一点。过了一半，离你出发处最近的免费出口就封了。地图上有记号。日晷走完，你就回不来了。」
+「盯紧日晷，走一步少一点。过了一半，离出发处最近的免费出口就封了。日晷走完，你就回不来了。」
 
-「越往里，东西越值钱，也越要命。打赢最里头的主人，就能带着战利品出来。不想冒险，走外圈的出口。免费出口有我们的人，托付给他们的东西，哪怕你没回来，也会送到营地。」
+「越往里，东西越值钱，也越要命。打赢最里头的主人就能出来，不想冒险就走外圈。免费出口有我们的人，托付的东西哪怕你没回来也会送到。」
 
 {c:dim}在地图上按 Esc 暂停，选择{ui:百科}查阅词条。{/c}"
 texts = {
-"en": "“Three trips and you're still breathing. Good. No route I can give you this time. The ruins change every time you go in.”
+"en": "“Two trips and you're still breathing. Good. No route I can give you this time. The ruins change every time you go in.”
 
-“Watch the sundial. Every step costs time. Halfway through, the free exit nearest your starting point shuts. It's marked on the map. Let time run out and you're stranded.”
+“Watch the sundial. Every step costs time. Halfway through, the free exit nearest your starting point shuts. Let time run out and you're stranded.”
 
-“The deeper you go, the richer the pickings. Deadlier, too. Beat the master of the ruins at the center and you're out with your loot. Otherwise, take an outer exit. Our people wait at the free ones. Anything you entrust to them gets home, even if you don't.”
+“The deeper you go, the richer the pickings. Deadlier, too. Beat the master at the center and you're out. Otherwise, take an outer exit. Our people wait at the free ones, and what you entrust to them gets home even if you don't.”
 
 {c:dim}On the map, press Esc to pause, then open the {ui:百科} to look up unfamiliar terms.{/c}"
 }

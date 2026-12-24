@@ -2045,7 +2045,7 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
-	if _page == PAGE_MAP and flow.available_difficulties().size() > 1:
+	if _page == PAGE_MAP and flow.available_difficulties().size() > 1 and Pace.open(flow.meta, "challenge_note"):
 		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == 1:
 		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
@@ -4333,7 +4333,7 @@ func stamina_strip() -> StatsStrip:
 func _refresh() -> void:
 	_star_offer = Vector2i(-1, -1)
 	if _star_button != null:
-		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0)
+		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0 and Pace.open(flow.meta, "star_loan"))
 		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	_sync_book()
 	if _hold_refresh > 0:
