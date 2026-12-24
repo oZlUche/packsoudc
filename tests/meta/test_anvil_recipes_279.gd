@@ -9,7 +9,7 @@ const T251 := preload("res://tests/meta/test_smithy_251.gd")
 
 
 static func run_content(t: TestCase) -> void:
-	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有固定来源（铁匠铺打造、合成、角色出征借件或破烂摊废品）")
+	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有固定来源（铁匠铺打造、合成、角色出征借件、破烂摊废品或变样）")
 	var db := T110._db()
 	var smith := SmithRecipeDef.load_all()
 	t.eq(smith.filter(func(r: SmithRecipeDef) -> bool: return String(r.id).begins_with("anvil_")).size(), 0, "没有 anvil_* 配方")
@@ -34,6 +34,8 @@ static func run_content(t: TestCase) -> void:
 			for build in (res as EnemyDef).builds:     # HUNTER-02：只在某一档带着的（头犬牙）
 				for id in build.items:
 					made[id] = true
+	for id in ItemChange.TABLE:     # TRANSFORM-01：带在身上变来的
+		made[ItemChange.TABLE[id]["to"]] = true
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:

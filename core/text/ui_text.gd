@@ -202,6 +202,19 @@ const TEXT := {
 	"notice.hunter_sensed": {"zh": "附近有动静……", "en": "Something stirs nearby..."},
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
 	"card_gift.title": {"zh": "获得", "en": "Received"},     # 作者 12-05：神的牌直接给的道具（弹窗，东西在地上）
+	"change.title": {"zh": "变样了", "en": "Changed"},     # TRANSFORM-01
+	"change.first_crit": {"zh": "每场的头一击必定暴击", "en": "Its first strike each battle always crits"},
+	"change.book": {"zh": "对册子里记过的敌人，伤害 +%d%%", "en": "+%d%% damage to foes recorded in it"},
+	"change.by_hits": {"zh": "命中 %d 次后变样", "en": "Changes after landing %d hits"},
+	"change.by_alone": {"zh": "四边都空着打完 %d 场后变样", "en": "Changes after %d battles with all four sides empty"},
+	"change.by_blocked": {"zh": "挡下累计 %d 点伤害后变样", "en": "Changes after blocking %d damage in total"},
+	"change.by_steps": {"zh": "放在背包里走满 %d 步后解开，里面的东西落在地上", "en": "Comes undone after %d steps in your pack; what's inside drops to the ground"},
+	"change.by_fed": {"zh": "挨着食物打赢 %d 场后变样", "en": "Changes after winning %d battles next to food"},
+	"change.by_foes": {"zh": "记满 %d 种不同的敌人后变样", "en": "Changes after recording %d different foes"},
+	"change.count": {"zh": "现在 %d / %d", "en": "Now %d / %d"},
+	"change.need_room": {"zh": "够了，腾出旁边的格子就变样", "en": "Ready: clear the cells beside it and it changes"},
+	"change.not_alone": {"zh": "四边要都是包里的空格，现在这样不算数", "en": "All four sides must be empty pack cells; this spot doesn't count"},
+	"change.not_fed": {"zh": "旁边没有食物，现在这样不算数", "en": "No food beside it; this spot doesn't count"},
 	"card_gift.on_rack": {"zh": "已放上包架", "en": "On the Bag Rack"},     # PAGES-01
 	"card_gift.on_ground": {"zh": "已放在地上", "en": "Left on the Ground"},
 	"notice.miracle": {"zh": "【%s】变成了【%s】", "en": "%s became %s"},     # 日神【奇迹】
@@ -3263,6 +3276,7 @@ const TEXT := {
 	"trig.type_dealt_before": {"zh": "造成%s伤害前", "en": "Before dealing %s damage"},
 	"trig.type_crit_taken": {"zh": "受到%s暴击时", "en": "When taking %s damage from a Crit"},
 	"trig.type_crit_dealt": {"zh": "造成%s暴击时", "en": "When dealing %s damage with a Crit"},
+	"trig.stopped": {"zh": "格挡把一次攻击整个挡住时", "en": "When Block stops an attack completely"},     # TRANSFORM-01
 	"trig.blocked": {"zh": "格挡挡下攻击时", "en": "When you block an attack"},
 	"trig.route_only": {"zh": "%s（%s）", "en": "%s (%s)"},
 	"trig.route_2": {"zh": "持续伤害", "en": "damage over time"},

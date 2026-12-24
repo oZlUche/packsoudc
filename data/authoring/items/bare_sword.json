@@ -1,0 +1,45 @@
+{
+  "id": "bare_sword",
+  "display_name": "露出刃的剑",
+  "display_names": {
+    "en": "Bared Sword"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "tags": [
+    "weapon",
+    "melee",
+    "rapid",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 19.2
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": "@cooldown_1s",
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 6.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

@@ -180,6 +180,8 @@ func hp_part(ctx: RuleContext, victim: CombatantRuntime) -> int:
 
 ## 掷一次暴击：暴击率按定点万分比（0.10 = 1000），≤ 0 永不、≥ 1 必中 —— 两头都不消耗随机数
 static func roll_crit(ctx: RuleContext) -> bool:
+	if ItemChange.first_strike(ctx):
+		return true     # TRANSFORM-01 露出刃的剑
 	var chance := ctx.item_stat(BattleStats.CRIT_CHANCE, BattleStats.default_base(BattleStats.CRIT_CHANCE))
 	if chance <= 0:
 		return false

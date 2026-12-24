@@ -223,6 +223,8 @@ signal ice_broke(a: int, b: int)
 signal item_destroyed(inst: ItemInstance, reason: StringName)
 ## 信仰重构 A：选择或联系状态变了（改信、不奉神、主信物移出 / 放回 / 标了不参战）。HUD 与悬浮窗听
 signal faith_changed()
+## TRANSFORM-01：有东西变样了、口袋开了（[member change_news] 里多了一条）
+signal item_changed()
 ## 猎手（069 / 071）：难度清单里的猎手机制装进来的系统；null = 这一局没有猎手。定义表由持有方给，存档里的状态读档时先放这儿等机制装
 var retained_hunters: HunterSystem = null
 var hunters: HunterSystem:
@@ -1536,6 +1538,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 		SkillHundredPerk.graft(self, spec)     # SKILL-HUNDRED-01【百器成招】：包里的东西轮流出招
+	ItemChangeRun.read_books(self, spec)     # TRANSFORM-01
 	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
 	preload("res://core/run/role_rules.gd").before_battle(self, spec)
 	if not preview:
@@ -2612,6 +2615,10 @@ func _wire_events() -> void:
 	faith_power.setup(self)
 	_wire_faith_power()
 	board.changed.connect(refresh_encumbrance)     # 129
+	board.changed.connect(_watch_changes)     # TRANSFORM-01：腾出地方来了
+	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
+	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
+	stepped.connect(func(_id: int, _why: StringName): settle_changes())
 	if character_id == &"scavenger":
 		board.changed.connect(_check_stitches)
 		storage.changed.connect(_check_stitches)
@@ -2669,6 +2676,21 @@ func _wire_faith_power() -> void:
 
 
 var _splitting_stitches := false
+
+
+## TRANSFORM-01：等着地图说一声的变样，一条 = {"inst": 变完的那件（口袋没有）, "was": 原来的定义, "gifts": 掉在地上的}。不进存档
+var change_news: Array[Dictionary] = []
+
+
+## 摆法变了：有够了数、在等地方的，等这一下拖放收尾再变
+func _watch_changes() -> void:
+	if ItemChangeRun.waiting(self):
+		settle_changes.call_deferred()
+
+
+func settle_changes() -> void:
+	if ItemChangeRun.settle(self):
+		item_changed.emit()
 
 
 func _check_stitches() -> void:

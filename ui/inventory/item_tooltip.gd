@@ -294,6 +294,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	lines.append_array(ItemChange.tip_lines(inst, board))     # TRANSFORM-01
 	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01

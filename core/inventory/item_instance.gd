@@ -445,6 +445,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(BASIS_KEY):     # 319：本金同理
 		inst.state[BASIS_KEY] = int(inst.state[BASIS_KEY])
 	GrowthProfile.normalize_state(inst.state)     # 207：生长计数同理
+	ItemChange.normalize_state(inst.state)     # TRANSFORM-01
 	ItemStory.normalize_state(inst.state)     # ITEM-STORY-01
 	if inst.state.has(QUALITY_KEY):     # 279：品质同理
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])
