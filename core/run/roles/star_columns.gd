@@ -38,6 +38,15 @@ static func letter_of(run: RunState, it: ItemInstance) -> String:
 	return Items.letter_of(it.def, it.rotation)
 
 
+## 棋盘上折着的、封着的（uid → true），读线时跳过
+static func shut_uids(run: RunState) -> Dictionary:
+	var out := {}
+	for it: ItemInstance in run.board.items():
+		if _shut(run, it):
+			out[it.uid] = true
+	return out
+
+
 static func _shut(run: RunState, it: ItemInstance) -> bool:
 	var safe := SafeModule.of(run)
 	return FoldedGoods.held(it) or (safe != null and safe.is_sealed(it.uid))
