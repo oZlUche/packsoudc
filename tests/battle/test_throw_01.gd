@@ -50,7 +50,7 @@ static func run_blade(t: TestCase) -> void:
 	var dmg := roundi(_stat(spec, uid, BattleStats.DAMAGE))
 	var cd: float = (spec.item_of(uid).rules[0].cadence as CooldownCadence).seconds
 	var hits := W1._hits(r)
-	t.eq(hits.slice(0, 3), [[cd, dmg], [cd + 1.5, dmg / 2], [cd * 2 + 1.5, dmg]], "先打、回来打一半、再等满一轮")
+	t.eq(hits.slice(0, 3), [[cd, dmg], [cd + 1.5, roundi(dmg * 0.5)], [cd * 2 + 1.5, dmg]], "先打、回来打一半、再等满一轮")
 	t.eq(_times(_phase(r, Throws.BACK)).slice(0, 2), [cd + 1.5, cd * 2 + 3.0], "回来的时刻")
 
 

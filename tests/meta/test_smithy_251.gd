@@ -35,7 +35,7 @@ static func run_content(t: TestCase) -> void:
 	t.check(def.effect is TechFacility and (def.effect as TechFacility).facility == Smithy.ID, "tech_facility(smithy)")
 	var db := T110._db()
 	var all := SmithRecipeDef.load_all()
-	t.eq(all.size(), 80, "INSTR-01 五件乐器；14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉；GEAR-01 新地图七件；GEAR-02 渡口五件；MAP06-E 修枝刀；EXTRACT-01 信号烟；MAP07-E 系缆棒、货网；SHIELD-01 五面盾；FLASK-01 瓶罐四样；ARROW-01 四种箭；GLOVE-01 手套靴子七件")
+	t.eq(all.size(), 85, "THROW-01 五件扔的；INSTR-01 五件乐器；14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉；GEAR-01 新地图七件；GEAR-02 渡口五件；MAP06-E 修枝刀；EXTRACT-01 信号烟；MAP07-E 系缆棒、货网；SHIELD-01 五面盾；FLASK-01 瓶罐四样；ARROW-01 四种箭；GLOVE-01 手套靴子七件")
 	var ok := true
 	for r in all:
 		var o := db.get_def(r.output)

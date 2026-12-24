@@ -48,7 +48,7 @@ effects = Array[ExtResource("7_lk1wr")]([SubResource("Resource_gk3bx"), SubResou
 [sub_resource type="Resource" id="Resource_3yftq"]
 script = ExtResource("11_r8te5")
 base_stats = {
-"damage": 48
+"damage": 42
 }
 rules = Array[ExtResource("3_6od5m")]([SubResource("Resource_mg4l1")])
 

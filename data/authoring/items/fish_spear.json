@@ -25,7 +25,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "damage": 48
+      "damage": 42
     },
     "rules": [
       {
@@ -36,8 +36,7 @@
         },
         "costs": [
           {
-            "type": "resource",
-            "amount": 10.0
+            "type": "resource"
           }
         ],
         "effects": [
