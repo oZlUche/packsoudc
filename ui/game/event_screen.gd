@@ -492,7 +492,9 @@ func _open_local_note() -> void:
 	rewrite.call()
 	var board := flow.run.board
 	board.changed.connect(rewrite)
-	note.tree_exited.connect(func() -> void: board.changed.disconnect(rewrite))
+	note.tree_exited.connect(func() -> void:
+		if board.changed.is_connected(rewrite):     # 整屏一起拆时已经断了
+			board.changed.disconnect(rewrite))
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）
