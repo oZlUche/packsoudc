@@ -68,3 +68,4 @@
 - [Desktop-TAMER-02-bc5f02f8d](Desktop-TAMER-02-bc5f02f8d.md) · 驯兽师八牌三幼崽
 - [Desktop-MARCUS-02-20097909f](Desktop-MARCUS-02-20097909f.md) · 盾阵入池复验与存读
 - [Desktop-MARCUS-03-6c561bf2d](Desktop-MARCUS-03-6c561bf2d.md) · 授勋五牌与同名换件
+- [Desktop-GAMBLER-04-fa847db10](Desktop-GAMBLER-04-fa847db10.md) · 赌徒八牌与千手收益
