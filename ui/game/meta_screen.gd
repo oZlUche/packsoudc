@@ -20,6 +20,7 @@ const NurseryPanelScript := preload("res://ui/game/nursery_panel.gd")     # 342 
 const AlchemyPanelScript := preload("res://ui/game/alchemy_panel.gd")     # 354
 const CanteenPanelScript := preload("res://ui/game/canteen_panel.gd")     # 355
 const VaultPanelScript := preload("res://ui/game/vault_panel.gd")     # VAULT-01
+const BenchPanelScript := preload("res://ui/game/array_bench_panel.gd")     # BENCH-01
 const GalleryPanelScript := preload("res://ui/game/gallery_panel.gd")     # GALLERY-01
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")     # 377
 ## 图鉴缩略图之间的空隙；一行几个按宽度算（139）
@@ -48,7 +49,7 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 ## 262（待定 1 选 A 左列折叠）：「后勤」选中时页签底下滑出缩进的小键（268：出售页删了，只剩集市 / 铁匠铺两颗）（分页名、字）；三页本身一个像素不动。
 ## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
 const SUB_TABS := {
-	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"], ["gallery", "gallery.title"]],
+	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"], ["gallery", "gallery.title"], ["bench", "bench.title"]],
 	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
 	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
@@ -65,7 +66,7 @@ const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
 ## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
-const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault", "gallery"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
+const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault", "gallery", "bench"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
 const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "home/scene_expedition", "nursery": "nursery/scene"}     # 271：出征页也有自己的场景图（UI替换美术 出图）
@@ -346,6 +347,8 @@ func open(payload: Dictionary) -> void:
 		_commissions.gift_requested.connect(func(fid: StringName): show_gift(fid))     # 389 第七节
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
 		_commissions.choice_requested.connect(func(id: StringName): show_choice(id))     # GUILD-01
+		_commissions.case_requested.connect(func(id: StringName): show_case(id))     # ENVOY-01
+		_commissions.exhibit_requested.connect(func(): show_exhibit())     # ENVOY-02
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
 			_sync_comm_sub()
@@ -493,6 +496,23 @@ func gallery_panel():
 	return _gallery
 
 
+func _build_bench_page() -> void:     # BENCH-01：试阵台
+	var bn_page := _cloth()
+	_bench = BenchPanelScript.new()
+	_bench.setup(flow, font)
+	_bench.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	bn_page.add_child(_bench)
+	_pages["bench"] = bn_page
+
+
+func bench_panel():
+	return _bench
+
+
 func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与锅两块盘，整屏那一层拖拽
 	var ct_page := _cloth()
 	_canteen = CanteenPanelScript.new()
@@ -503,7 +523,7 @@ func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与
 
 
 ## 测试 v7.55：后勤里苗圃 / 炼金 / 食堂的小键和页 —— 建屏时没开、营地里刚开的，这里补上（键按 [constant SUB_TABS] 的顺序插）
-const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gallery"]
+const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gallery", "bench"]
 
 
 func _sync_sub_pages() -> void:
@@ -527,6 +547,8 @@ func _sync_sub_pages() -> void:
 					_build_vault_page()
 				"gallery":
 					_build_gallery_page()
+				"bench":
+					_build_bench_page()
 			(_pages[key] as Control).visible = false
 
 
@@ -707,18 +729,18 @@ func close_skip_tutorial() -> void:
 
 #region 377：阵营到营地的通知（作者选 B「牌子亮起」，以后别的阵营、功能解锁也用这一种；占位等 UI设计 的正式图）
 const ARRIVAL_SEEN := "arrival_seen_"
-const HUNTERS := &"hunters"
 var _arrival: Control = null
 
 
-## 有没有还没通知过的到营地的阵营（写了通知的字的：万神院、北境猎盟）
+## 有没有还没通知过的到营地的阵营：万神院，和打赢某个首领才来的几方（北境猎盟、边境使团，字表 `arrive.<阵营>`）
 func arrival_due() -> StringName:
 	if tour_due():
 		return &""
 	if flow.pantheon_listed() and flow.meta.flag(StringName(ARRIVAL_SEEN + String(Pantheon.FACTION))) == 0:
 		return Pantheon.FACTION
-	if flow.commissions_visible() and flow.meta.commissions.arrived.has(String(HUNTERS)) and flow.meta.flag(StringName(ARRIVAL_SEEN + String(HUNTERS))) == 0:
-		return HUNTERS     # GUILD-01
+	for f in Commissions.listed_factions() if flow.commissions_visible() else [] as Array[FactionDef]:     # GUILD-01、ENVOY-01
+		if f.arrives == Commissions.ARRIVES_CORE and flow.meta.flag(StringName(ARRIVAL_SEEN + String(f.id))) == 0:
+			return f.id
 	return &""
 
 
@@ -916,6 +938,9 @@ func show_choice(id: StringName, said: String = "") -> Control:
 		b.name = "Choice_" + pick
 		col.add_child(b)
 	var ask := Commissions.words(choice, "ask")
+	var facts := CaseFile.evidence(flow.meta.commissions, choice)     # ENVOY-01：裁决前摆出手上的证据
+	if not facts.is_empty():
+		ask += "\n\n" + "\n".join(Array(facts).map(func(x: String) -> String: return "· " + x))
 	_stone_notice(d.faction, col, ask if said == "" else ask + "\n" + said, [[UiText.t("hand_in.cancel"), _close_choice, false]])
 	_arrival.name = "ChoiceNotice"
 	return _arrival
@@ -938,6 +963,118 @@ func _close_choice() -> void:
 	if _arrival != null:
 		_arrival.queue_free()
 		_arrival = null
+#endregion
+
+
+## ENVOY-01：并排看两份材料，点出对不上的那一处。点错了石板上说一句，纸不收，可以接着看；点对了就结案
+func show_case(id: StringName) -> Control:
+	var d := Commissions.def(id)
+	var s := Commissions.current_stage(flow.meta.commissions, id)
+	if _arrival != null or d == null or s < 0 or s >= d.stages.size() or d.stages[s].goal != &"compare":
+		return _arrival
+	var params := d.stages[s].params
+	var sheet := CaseSheet.new(params, CaseFile.seed_of(flow.meta, id))
+	_stone_notice(d.faction, sheet, Commissions.words(params, "ask"), [[UiText.t("hand_in.cancel"), _close_choice, false]])
+	_arrival.name = "CaseNotice"
+	var slate := _arrival.find_child("Slate", true, false).get_child(0) as RichTextLabel
+	sheet.picked.connect(func(line: int):
+		if bool(_commissions.compare(id, line).get("ok", false)):
+			_close_choice()
+		else:
+			slate.text = UiText.t("case.same") + "\n" + Commissions.words(params, "ask"))
+	return _arrival
+
+
+#region ENVOY-02 借展厅
+## 挑中的：押哪件（uid）、借哪件
+var _pledge := 0
+var _exhibit: StringName = &""
+
+
+## 押一件换一件：上排是能押的，挑了才摆出同类的三件展品。借着的时候只剩【还掉】
+func show_exhibit() -> Control:
+	_close_choice()
+	var meta := flow.meta
+	var col := _vbox(10)
+	var keys: Array = [[UiText.t("hand_in.cancel"), _close_choice, false]]
+	var text := UiText.t("exhibit.ask")
+	if ExhibitHall.borrowed(meta) != &"":
+		var held := ExhibitHall.pledged(meta)
+		var lent := flow.items.get_def(ExhibitHall.borrowed(meta))
+		text = UiText.t("exhibit.now") % [Names.of(held.def) if held != null else "", Names.of(lent)]
+		if ExhibitHall.is_out(meta):
+			text += "\n" + UiText.t("exhibit.out")
+		else:
+			keys.push_front([UiText.t("exhibit.back"), return_exhibit, true])
+	else:
+		var mine := ExhibitHall.pledgeable(meta)
+		if mine.is_empty():
+			text += "\n" + UiText.t("exhibit.none")
+		else:
+			_tray_under(col, "Pledge", "exhibit.pledge", mine, [_pledge], func(uid: int):
+				_pledge = uid
+				_exhibit = &""
+				show_exhibit())
+			var chosen := meta.warehouse.get_item(_pledge)
+			if chosen == null:
+				_exhibit = &""
+			if chosen != null and ExhibitHall.pledge_why(meta, chosen) == "":
+				var shown: Array[ItemInstance] = []
+				var drawn: Variant = meta.commissions.perks.get(ExhibitHall.SHOWN)
+				var ids := ExhibitHall.offers(meta, flow.items, GridTidy.kind_of(chosen.def))
+				if meta.commissions.perks.get(ExhibitHall.SHOWN) != drawn:
+					flow.save_meta()     # 新摆出来的一批马上存：退出重进不能重抽
+				for id in ids:
+					var it := ItemInstance.create(flow.items.get_def(id), 0)
+					it.uid = -10 - shown.size()     # 只是摆出来看的，不占编号
+					shown.append(it)
+				var on: Array = shown.filter(func(i: ItemInstance) -> bool: return i.def.id == _exhibit).map(func(i: ItemInstance) -> int: return i.uid)
+				_tray_under(col, "Exhibits", "exhibit.pick", shown, on, func(uid: int):
+					_exhibit = shown[-uid - 10].def.id
+					show_exhibit())
+			if _exhibit != &"":
+				text = UiText.t("exhibit.pair") % [Names.of(chosen.def), Names.of(flow.items.get_def(_exhibit))] + "\n" + text
+				keys.push_front([UiText.t("exhibit.borrow"), borrow_exhibit, true])
+	_stone_notice(ExhibitHall.FACTION, col, text, keys)
+	_arrival.name = "ExhibitNotice"
+	var tip := HoverTip.new()     # 付出之前看得清是什么：停上去开完整的道具说明
+	_arrival.add_child(tip)
+	for cell: RecipeCell in col.find_children("Pick_*", "RecipeCell", true, false):
+		cell.tooltip_text = ""
+		cell.mouse_entered.connect(func():
+			var rect := cell.get_global_rect()
+			tip.show_kind(cell.def, rect.end, rect, true))
+		cell.mouse_exited.connect(tip.hide_tip)
+	return _arrival
+
+
+func _tray_under(col: Control, node_name: String, key: String, list: Array[ItemInstance], on: Array, pick: Callable) -> void:
+	var head := UiTheme.make_label(UiText.t(key), 18, UiTheme.STONE_GOLD)
+	UiTheme.fixed_color(head, UiTheme.STONE_GOLD)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(head)
+	var tray := _pick_tray(list, on, {}, 2, pick)
+	tray.name = node_name
+	col.add_child(tray)
+
+
+func borrow_exhibit() -> String:
+	var why := ExhibitHall.borrow(flow.meta, flow.items, _pledge, _exhibit)
+	_pledge = 0
+	_exhibit = &""
+	if why != "":
+		warn(why)
+	else:
+		flow.save_meta()
+	show_exhibit()
+	return why
+
+
+func return_exhibit() -> void:
+	if not ExhibitHall.is_out(flow.meta):
+		ExhibitHall.release(flow.meta)
+		flow.save_meta()
+	_close_choice()
 #endregion
 
 
@@ -1669,6 +1806,7 @@ var _canteen = null
 var _pantheon = null
 var _vault = null
 var _gallery = null
+var _bench = null
 
 
 func nursery_panel():
@@ -1772,6 +1910,8 @@ func _sub_listed(key: String) -> bool:
 			return flow.vault_listed()     # VAULT-01：没和收藏家往来过，不列
 		"gallery":
 			return flow.gallery_listed()     # GALLERY-01：还没打赢过核心，不列
+		"bench":
+			return flow.bench_listed()     # BENCH-01：协会到 50 声望前不列
 	return true
 
 
@@ -1995,6 +2135,12 @@ func _build_codex(root: Control) -> Control:
 		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cloud.text = CloudStationBox.journal()
 		view.get_child(0).add_child(cloud)
+	if flow.meta.root_house_learned:
+		var house := Label.new()
+		house.name = "RootHouseKnowledge"
+		house.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		house.text = RootHouseBox.journal()
+		view.get_child(0).add_child(house)
 	_journal_page = view
 	page_.add_child(view)
 	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志
@@ -2475,6 +2621,8 @@ func show_tab(p_name: String) -> void:
 	_swap_backdrop(backdrop_of(shown))
 	for key in _pages:
 		(_pages[key] as Control).visible = key == shown
+	if shown == "bench" and _bench != null:
+		_bench.resync()     # BENCH-01：别的页动过仓库，按现在有的重摆
 	if _right != null:
 		_right.visible = not (NO_SHELF_TABS.has(shown) or FULL_TABS.has(shown))     # 262：后勤的集市 / 铁匠铺收起
 	for key in _tab_btns:

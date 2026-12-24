@@ -280,6 +280,8 @@ func escape() -> bool:
 ## 列表里一行：第几步 · 对手 · 胜负 · 几秒
 func row_text(e: Dictionary) -> String:
 	var verdict := UiText.t("replays.won") if bool(e.get("won", false)) else UiText.t("replays.lost")
+	if int(e.get("step", 0)) <= 0:
+		return UiText.t("replays.row_free") % [_enemy_name(e.get("enemy_content", {})), verdict, StatMath.to_float(int(e.get("duration", 0)))]
 	return UiText.t("replays.row") % [int(e.get("step", 0)), _enemy_name(e.get("enemy_content", {})), verdict,
 		StatMath.to_float(int(e.get("duration", 0)))]
 #endregion

@@ -657,6 +657,13 @@ cards = {
 "role_text": "被作物围住的道具不计负重，也可以借棋盘或背包的一条边封口。",
 "weight": 80
 },
+"card_gardener_fungus": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "得到一只2×2的菌袋。里面装着完整作物或种子时，每徒步走到3个新地点，菌袋就往前长1格。转动菌袋可以换方向。菌袋不带回营地。"
+},
 "card_gardener_graft": {
 "character": "gardener",
 "kind": "explore",
@@ -680,6 +687,14 @@ cards = {
 "role_text": "包里没有的作物，搜到的机会依次提高50%、100%、150%。搜到作物的总机会不变。",
 "weight": 85
 },
+"card_gardener_hypha": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "装着作物或种子的菌袋，每走到一个新地点，有20%的概率多攒1点生长。每多选一次，概率再加20%，最多三次。"
+},
 "card_gardener_light": {
 "character": "gardener",
 "kind": "explore",
@@ -687,6 +702,14 @@ cards = {
 "qual": false,
 "role_text": "携带的作物重量依次降低10%、20%、30%、40%。",
 "weight": 100
+},
+"card_gardener_parasite": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "菌袋长到普通背包跟前时，把那只包也变成菌袋，格子和里面的东西都不变。被寄生的包每格多1点负重，撤离后恢复原样。"
 },
 "card_gardener_pluck": {
 "character": "gardener",
@@ -727,6 +750,14 @@ cards = {
 "qual": false,
 "role_text": "包里每有一种能直接吃的水果，每场第一次耗耐力的武器出手依次少耗5%、10%、15%，最多算三种。",
 "weight": 85
+},
+"card_gardener_spirit": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每只菌袋每3秒发射一次孢子，不耗耐力，伤害随菌袋的格数提高。袋里的作物决定怎么发射，武器、盾牌、配件和种子各附加一种效果。"
 },
 "card_gardener_stroll": {
 "character": "gardener",

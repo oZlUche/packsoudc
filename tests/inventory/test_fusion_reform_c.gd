@@ -97,6 +97,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/enemies/cage_carrier.json: mine_mattock", "res://data/authoring/enemies/ice_listener.json: ice_pick",     # ELITE-03
 		"res://data/authoring/enemies/toll_keeper.json: toll_ruler", "res://data/authoring/enemies/brazier_bearer.json: brazier_hook",
+		"res://data/authoring/commissions/society_root_sample.json: root_knot",     # COMM-02：要交的样本，不是发出来的
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
@@ -125,6 +126,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["roast_meat_0", "roast_meat_1", "roast_meat_2", "roast_meat_3", "roast_meat_4"])
 	# P06-1 信使背囊
 	out.append("messenger_pack")
+	out.append("hunting_bait")     # GUILD-02：只在猎饵屋买
 	# P06-2 牺牲匣
 	out.append("sacrifice_box")
 	# 三角色的 10 件（main #3019 等）：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1

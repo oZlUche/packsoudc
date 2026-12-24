@@ -44,6 +44,8 @@ var held: Dictionary = {}
 
 ## 占星师「赴约」：实时层数 provider（CountdownModule 设，不缓存等级）
 var road_provider: Callable
+## 478：真走了这一步，把 [member road_provider] 给的凭据交回去记账
+var road_taken: Callable
 var appointment_rank_provider: Callable = Callable()
 ## 已经兑现的次数（跟着存档）
 var appointment_used: int = 0
@@ -189,9 +191,7 @@ func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool, appointment: 
 			appointment_refund_countdown += refund
 		appointment_used += 1
 	if appointment.has("road"):
-		var state: Dictionary = graph.layout_meta.get("brutus_refund", {})
-		if preload("res://core/run/brutus_refund.gd").commit(state, appointment.road):
-			graph.layout_meta["brutus_refund"] = state
+		road_taken.call(appointment.road)
 	exploration += register_arrival(intent, arrivals)
 	entering.emit(intent, fresh, first_visit)
 	if first_visit:
