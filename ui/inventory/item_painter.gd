@@ -585,6 +585,17 @@ static func draw_tracked_badge(canvas: CanvasItem, r: Rect2, modulate: Color = C
 	canvas.draw_circle(c, rad * 0.22, gold)
 
 
+## STAR-READ-01：一颗星。[param lit] = 实心，不亮只有轮廓；外面一圈深边，深浅底上都看得见
+static func draw_star(canvas: CanvasItem, c: Vector2, outer: float, color: Color, lit: bool) -> void:
+	var pts := star_points(c, outer)
+	if lit:
+		canvas.draw_colored_polygon(pts, color)
+	pts.append(pts[0])
+	var w := maxf(1.5, outer * 0.14)
+	canvas.draw_polyline(pts, Color("1d1712", 0.9), w * 2.2, true)
+	canvas.draw_polyline(pts, color.lightened(0.35) if lit else color, w, true)
+
+
 ## 五角星的十个顶点（尖朝上）
 static func star_points(c: Vector2, outer: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()

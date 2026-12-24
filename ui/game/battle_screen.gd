@@ -124,6 +124,9 @@ func open(payload: Dictionary) -> void:
 	if bool(payload.get("earth_found", false)):     # P07-1E
 		_view.earth_facts.append(P07EarthEvents.fact_of({"found": true}))
 	if result != null:
+		for hit in StarHint.formed(flow.run) if flow.run != null and flow.run.star_core != null else [] as Array[Dictionary]:
+			if hit["id"] in ["AA", "ABA"]:
+				_view.opening_stars.append_array(hit["uids"])
 		_view.play(result, [_my_name(), enemy_name])     # 272：战记里我方写角色名
 		# 157：名牌和战前准备屏同一份控件、同一个位置（面板顶上）
 		_view.set_nameplate(0, _player_plate())

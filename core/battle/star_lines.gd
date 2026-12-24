@@ -11,6 +11,8 @@ extends RefCounted
 const Numbers := preload("res://core/inventory/star_numbers.gd")
 const Endurance := preload("res://core/battle/star_endurance.gd")
 const EFFECT := "star_line"
+## STAR-READ-01：落地以后，这一下里有多少是那条线多打的（[code]line[/code]、[code]damage[/code]）、另外回的命（[code]heal[/code]）。只给伤害统计记账，不进战记
+const SHARE := "star_share"
 const OFTEN: Array[String] = ["BB", "DD", "ABCDA", "CABDC", "CDBAC"]
 ## 在战斗里生效的几条
 const IDS: Array[String] = ["BB", "CC", "DD", "BAB", "CDC", "DCD", "ADBD", "ABCDA", "ADCBA", "CABDC", "CDBAC"]
@@ -38,7 +40,7 @@ var _kindled := -1
 var _flames: Dictionary = {}
 ## 整队：换过来的这一件
 var _switched := 0
-## 热流让这件下一次多打百分之几
+## 热流让这件下一次多打：uid → [百分之几, 第几条线]
 var _hot: Dictionary = {}
 var _rat := 0
 var _last := 0
@@ -48,6 +50,10 @@ var _hands: Array[Array] = []
 var _runs: Dictionary = {}
 ## 这一下付的耐力里还能返多少
 var _paid := 0
+## 被星轨加重的这一下，和每条线让它的原值多了多少（第几条 → 多少）；接力正在追加的是第几条（-1 = 没有）
+var _loud: DamagePacket = null
+var _more: Dictionary = {}
+var _echo := -1
 #endregion
 
 
@@ -169,7 +175,9 @@ func _again(rc: RuleContext, rt: RuleRuntime, i: int) -> void:
 	extra.parent = rc.fire_seq
 	extra.root = rc.root
 	extra.main_mult = _main(i) / 100.0
+	_echo = i
 	RuleEngine._settle(rc.battle, me, rt, extra, null)
+	_echo = -1
 #endregion
 
 
@@ -204,7 +212,7 @@ func confirm(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> 
 				fed[uid] = packet.fire_seq
 			"ABCDA":
 				if uid == _switched:
-					_louder(packet, Numbers.side("ABCDA", lines[i]["extra"]))
+					_louder(packet, Numbers.side("ABCDA", lines[i]["extra"]), i)
 				continue
 			"CABDC", "CDBAC":
 				if first:
@@ -212,15 +220,15 @@ func confirm(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> 
 						_focus(ctx, me, i, uid)
 					else:
 						_dance(ctx, me, i, uid)
-				_louder(packet, int(_runs[i]["up"]))
+				_louder(packet, int(_runs[i]["up"]), i)
 				continue
 			_:
 				continue
-		_louder(packet, _main(i))
+		_louder(packet, _main(i), i)
 		if fresh_hit:
 			_note(ctx, me, i, {"target": uid, "amount": _main(i)})
 	if _hot.has(uid):
-		_louder(packet, int(_hot[uid]))
+		_louder(packet, int(_hot[uid][0]), int(_hot[uid][1]))
 		_hot.erase(uid)
 
 
@@ -296,6 +304,7 @@ func _run_of(i: int) -> Dictionary:
 
 ## 打中了、扣完了。引火：这一件点着火，等别的武器来接；热流：让等得最久的另一件少等一截，没有别的武器就是自己下一轮
 func landed(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> void:
+	_share(ctx, me, packet)
 	if not _own_hit(me, packet):
 		return
 	for i in lines.size():
@@ -307,8 +316,10 @@ func landed(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> v
 				var heal := int(Numbers.more("CABDC", lines[i]["extra"])["heal"])
 				if run.get("full", false) and heal > 0 and int(run.get("heals", 0)) < Numbers.FOCUS_HEALS:
 					run["full"] = false
-					if me.heal(ctx, StatMath.mul(me.resources.maximum(BattleStats.RES_HP), StatMath.from_percent(heal))) > 0:     # 满血不算用掉
+					var got := me.heal(ctx, StatMath.mul(me.resources.maximum(BattleStats.RES_HP), StatMath.from_percent(heal)))
+					if got > 0:     # 满血不算用掉
 						run["heals"] = int(run.get("heals", 0)) + 1
+						ctx.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SHARE, "line": "CABDC", "heal": got})
 			"CDC":
 				var flame: Dictionary = _flames.get(i, {})
 				if flame.is_empty() or not flame["fed"].is_empty():
@@ -326,8 +337,32 @@ static func _own_hit(me: CombatantRuntime, packet: DamagePacket) -> bool:
 	return packet.auto_weapon and packet.is_attack() and not packet.pure and packet.source_side == me.side and packet.victim != me
 
 
-static func _louder(packet: DamagePacket, percent: int) -> void:
+## 第 [param i] 条线让这一下多打百分之几，多出来的先记着，落地再算实际多打了多少
+func _louder(packet: DamagePacket, percent: int, i: int) -> void:
+	var before := packet.raw
 	packet.raw = StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(percent))
+	if _loud != packet:
+		_loud = packet
+		_more.clear()
+	_more[i] = int(_more.get(i, 0)) + packet.raw - before
+
+
+## 这一下实际打掉的（生命加护甲），照原值的占比分给让它变重的那几条；接力追加的整下都算它的
+func _share(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> void:
+	if ctx == null or packet.source_side != me.side or packet.victim == me or packet.raw <= 0:
+		return
+	var dealt := maxi(0, -packet.applied) + packet.absorbed
+	var left := dealt
+	var parts: Dictionary = _more if _loud == packet else {}
+	for i: int in parts:
+		@warning_ignore("integer_division")
+		var got := mini(left, dealt * int(parts[i]) / packet.raw)
+		left -= got
+		if got > 0:
+			ctx.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SHARE, "line": lines[i]["id"], "damage": got})
+	if _echo >= 0 and left > 0:
+		ctx.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SHARE, "line": lines[_echo]["id"], "damage": left})
+	_loud = null
 
 
 ## [param from] = 打中的这件。真的提前了才算用掉
@@ -356,7 +391,7 @@ func _hasten(ctx: BattleContext, me: CombatantRuntime, i: int, from: int) -> boo
 		_note(ctx, me, i, {"target": best, "amount": cut, "previous_ready": before, "ready_at": before - cut})
 	var hotter := Numbers.side("DCD", lines[i]["extra"])
 	if done and hotter > 0:
-		_hot[best] = hotter
+		_hot[best] = [hotter, i]
 	return done
 
 

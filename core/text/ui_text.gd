@@ -2332,6 +2332,8 @@ const TEXT := {
 	"meter.effect": {"zh": "技能效果", "en": "Effects"},
 	"meter.empty": {"zh": "还没有造成伤害", "en": "No damage yet"},
 	"meter.fx_other": {"zh": "其他效果", "en": "Other effects"},
+	"meter.star": {"zh": "星轨带来的", "en": "From star lines"},     # STAR-READ-01
+	"meter.star_heal": {"zh": "恢复 %s", "en": "%s healed"},
 	"meter.silent": {"zh": "不造成伤害的反应", "en": "Reactions without damage"},
 	"meter.type_armor": {"zh": "护甲", "en": "Armor"},
 	"meter.type_heal_cut": {"zh": "阻止的恢复", "en": "Healing denied"},
@@ -4748,7 +4750,6 @@ const TEXT := {
 	"kit.prism_lane": {"zh": "晶石要放在星轨的线上", "en": "Put the crystal on a star line"},
 	"kit.prism_on": {"zh": "在这条线上当作%s", "en": "Counts as %s on this line"},
 	"kit.prism_away": {"zh": "分光没生效，还是%s", "en": "Not split, still %s"},
-	"tip.star": {"zh": "星轨属性：%s", "en": "Chart element: %s"},     # STAR-ELEM-01
 	"kit.star_A": {"zh": "地", "en": "earth"},
 	"kit.star_B": {"zh": "水", "en": "water"},
 	"kit.star_C": {"zh": "火", "en": "fire"},
