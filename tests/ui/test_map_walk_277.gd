@@ -169,3 +169,34 @@ static func frame_stop_drops_old_timer(t: TestCase, root: Window) -> void:
 	GameDirector.fades_allowed = fades
 	game.queue_free()
 	Support.cleanup(PREFIX + "b")
+
+
+static func frame_pick_before_event(t: TestCase, root: Window) -> void:
+	t.begin("MOD-576 · 关掉动画，走到一个点同时升级：先选牌，这个点的界面等选完或收起")
+	var c := GF._content()
+	var p := Support.paths(PREFIX + "c")
+	Support.cleanup(PREFIX + "c")
+	var game = load(GAME).instantiate()
+	game.save_path = p["run"]
+	game.meta_path = p["meta"]
+	game.settings_path = p["settings"]
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	flow.settings.ui_fades = false
+	Support.pass_tutorials(flow)
+	flow.begin(c.chapter, GF._loadout(c, &"standard"), 7, [] as Array[int], null)
+	var map = game.base()
+	map.pick_spawn(flow.run.map.entry_ids[0])
+	Support.skip_opening_pick(map, flow.run)
+	var lv := LevelModule.of(flow.run)
+	map._arrive_pending = lv.pending()     # 这一步动身前
+	lv.gain(float(lv.progress().y) / lv.mult() + 0.5, &"test")
+	map._maybe_level_pick()     # 没有动画：走到的那一刻就弹
+	t.check(map.level_pick_open(), "选牌弹出来")
+	game._on_screen_changed(GameFlow.Screen.EVENT, {})
+	t.eq(game.held_screen().size(), 2, "事件先等着，不盖在选牌上")
+	game._held_screen = []     # 不真开这一屏
+	map.close_level_pick()
+	t.check(not map.arrival_busy(), "收起后不再拦")
+	game.queue_free()
+	Support.cleanup(PREFIX + "c")

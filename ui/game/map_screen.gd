@@ -2049,9 +2049,8 @@ func arrival_busy() -> bool:
 		return true
 	var lv := LevelModule.of(_run) if _run != null else null
 	if _level_pick == null and lv != null and _arrive_pending >= 0 and lv.pending() > _arrive_pending:
-		_arrive_pending = -1     # 只弹这一步升出来的那次；收起了就不再拦
 		_maybe_level_pick(true)
-		_arrival_pick = _level_pick
+		_arrive_pending = -1     # 只弹这一步升出来的那次；收起了就不再拦
 	return _level_pick != null and _level_pick == _arrival_pick     # 早先就开着的选牌（开局那次）不拦：照旧叠在它上面
 
 
@@ -4140,6 +4139,9 @@ func _maybe_level_pick(arriving: bool = false) -> void:
 	if not is_visible_in_tree():
 		return
 	show_level_pick()
+	if _arrive_pending >= 0 and lv.pending() > _arrive_pending:
+		_arrive_pending = -1
+		_arrival_pick = _level_pick     # MOD-576：关掉动画时这里比 [method arrival_busy] 先弹，也要认成进点的那块，事件才等它
 
 
 ## 打开选牌（经验值管点一下也走这里）。不欠选牌返回 false
