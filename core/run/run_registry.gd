@@ -144,6 +144,7 @@ const EVENT_OUTCOMES := {
 	&"refill_ammo": "res://core/run/events/outcomes/refill_ammo.gd",     # 453：休息点削箭
 	&"change_reputation": "res://core/run/events/outcomes/change_reputation.gd",     # EVENT-MORE-02
 	&"take_side": "res://core/run/events/outcomes/take_side.gd",     # DISPUTE-01
+	&"fell_pick": "res://core/run/events/outcomes/fell_pick.gd",     # FELL-01
 	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
 }
 

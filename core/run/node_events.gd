@@ -395,6 +395,8 @@ func reveal(node: MapNode) -> StringName:
 func _event_for(node: MapNode, type: StringName) -> EventDef:
 	if event_defs.is_empty() or rules == null:
 		return null
+	if event_defs.has(FellMark.waiting(node)):
+		return event_defs[FellMark.waiting(node)]     # FELL-01：先看插着的那根木棍，这个点自己的事排在后面
 	var id := String(node.content.get("event", ""))
 	if id == "":
 		var picked := EventPlacer.pick_for(node, type, rules, graph)
@@ -597,6 +599,9 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 	if ctx.revisit:
 		node.content["revisit_event"] = true
 		return true
+	if ctx.start_over:     # FELL-01
+		handle(node)
+		return true
 	if ctx.next_event != &"":
 		var next: EventDef = def_by_id(ctx.next_event)
 		if next != null:
@@ -647,7 +652,7 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 
 ## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
 const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
-	"open_altar", "open_forge"]
+	"open_altar", "open_forge", "start_over"]
 
 
 func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:
@@ -1133,6 +1138,8 @@ func at_battle_node() -> bool:
 var node_fight := false
 ## P07-L1-08：正在开战的那个点（只在 [method _fight] 调开战钩子的那一刻有值）
 var fight_node: MapNode = null
+## FELL-01：正在开战的对手是谁（同上，只在那一刻有值）
+var fight_enemy: StringName = &""
 
 
 func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
@@ -1145,6 +1152,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	node_fight = from_node
 	var me: CombatantSpec = hooks.battle_player_spec()
 	node_fight = false
+	fight_enemy = StringName(String(content.get("enemy", "")))     # FELL-01
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
 	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件
 		me.snatch_plan = hooks.snatch_plan()
@@ -1153,6 +1161,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	hooks.before_battle(me, enemy, type)
 	hooks.fight_stake(me, loss_cost_for(type, content, loss_cost))
 	fight_node = null
+	fight_enemy = &""
 	var limit := rules.battle_time_limit if rules != null else BattleSim.DEFAULT_TIME_LIMIT
 	var rng := _rng_for(node, "battle")
 	var rng_seed := rng.seed

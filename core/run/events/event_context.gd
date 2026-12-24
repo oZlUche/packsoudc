@@ -53,6 +53,8 @@ var flee_encounter: bool = false
 var revisit: bool = false
 ## 8-3：这个点照它的类型照常发生（休息就回体力、商店就开店……）
 var proceed: bool = false
+## FELL-01：前面那一段说完了，这个点当作刚走上来，从头照常
+var start_over: bool = false
 ## 093：打开神坛
 var open_altar: bool = false
 ## 194：打开铸炉
