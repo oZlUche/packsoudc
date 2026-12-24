@@ -28,6 +28,8 @@ var root_picked: Array[Vector2i] = []:
 		queue_redraw()
 
 ## 087（作者定）：格子放大
+const StarGrid := preload("res://core/run/star_grid.gd")
+const StarItems := preload("res://core/inventory/star_items.gd")
 const CELL := 60.0
 
 const COLOR_BG := Color("1b1e24")
@@ -957,6 +959,7 @@ func _draw() -> void:
 		_draw_adjacency()
 	_draw_pack_marks()
 	_draw_straps()
+	_draw_star_turns()
 	_draw_garden()
 	_draw_fungus()
 
@@ -1062,6 +1065,25 @@ func _draw_straps() -> void:
 			var w := side * cell_px * 0.13
 			var h := dir * cell_px * 0.09
 			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
+
+
+## STAR-TUNE-01：星轨盘上排读完，拐到正下方那一格的一小段弯线（五枚的线才用得到）
+func _draw_star_turns() -> void:
+	for raw in inventory.bags():
+		var bag := raw as ItemInstance
+		if not bag.is_pinned() or not StarItems.READERS.has(bag.def.id):
+			continue
+		var turn := StarGrid.turn_of(bag, "ruler")
+		var half := Vector2.ONE * cell_px * 0.5
+		var out := Vector2(turn[2])
+		var a := cell_origin_px(turn[0]) + half + out * cell_px * 0.3
+		var b := cell_origin_px(turn[1]) + half + out * cell_px * 0.3
+		var points := PackedVector2Array()
+		for i in 13:
+			points.append(a.bezier_interpolate(a + out * cell_px * 0.22, b + out * cell_px * 0.22, b, i / 12.0))
+		draw_polyline(points, Color("2a1a10"), cell_px * 0.09, true)
+		draw_polyline(points, Color("e8c67a"), cell_px * 0.045, true)
+		draw_circle(b, cell_px * 0.055, Color("e8c67a"), true, -1, true)
 
 
 func _draw_bag_marks() -> void:
