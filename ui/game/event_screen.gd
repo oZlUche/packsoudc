@@ -241,6 +241,7 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	col.custom_minimum_size = tr_.size
 	page.add_child(col)
 	var head := _frame_title(title)
+	_fit_title(head, tr_.size.x)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
 	col.add_child(head)
 	var under := Control.new()     # 花饰线在图里：正文从 title_h + 22 起
@@ -259,6 +260,20 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	options.name = "Options"
 	col.add_child(options)
 	return options
+
+
+## MAP06-F：标题比书页宽就先去掉末尾那段括号（结果页拿选项文字当标题，得失下面都逐行写了）；还宽就缩字号，不许伸出书外
+const TITLE_MIN_SIZE := 16
+
+func _fit_title(head: Label, width: float) -> void:
+	var face := head.get_theme_font(&"font")
+	var fs := head.get_theme_font_size(&"font_size")
+	if face.get_string_size(head.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width:
+		return
+	var cut := maxi(head.text.rfind("（"), head.text.rfind(" ("))
+	if cut > 0 and (head.text.ends_with("）") or head.text.ends_with(")")):
+		head.text = head.text.left(cut)
+	TextFit.shrink_label(head, width, fs, TITLE_MIN_SIZE)
 
 
 ## 433（作者 12-09）：翻页用 —— 书的纸面（`page_rect`）与书脊（`spine_x`）从面板坐标换到全局坐标（面板 = 框的左上角）；没有框返回空

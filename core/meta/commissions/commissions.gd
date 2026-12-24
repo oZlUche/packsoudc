@@ -23,6 +23,7 @@ const EFFECT_FINALE := &"finale"     # 结案委托；办完许可单后告示�
 const EFFECT_REGULAR := &"regular"
 const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULAR, &"commission", &"god", &"faith_xp", &"altar_bless",
 	&"alchemy_loss", &"canteen_pot", &"canteen_store", &"nursery_plot", &"temple", &"pick_aids", &"convert",
+	&"trail_sense",     # GUILD-01：追迹者看得更细（[method Specialties.keen]）
 	&"specialty",     # FACTION-01：出征能带这一方的专精（[Specialties]）
 	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
 	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map",     # FACTION-04
@@ -40,6 +41,8 @@ const ARRIVES_FIRST_RUN := &"first_run"
 const ARRIVES_EXTRACTIONS := &"extractions"
 ## 396 第九节（作者 11-26 00:08）：第 N 次成功撤离后告示栏出一份剧情委托（[member FactionDef.herald]），办成了才来（万神院）
 const ARRIVES_HERALD := &"herald"
+## GUILD-01：打赢 [member FactionDef.arrive_chapter] 的首领之后（北境猎盟）
+const ARRIVES_CORE := &"core_clear"
 ## 去重键：委托 id | 第几步 | 那一处
 const KEY_FMT := "%s|%d|%s"
 ## COMM-01：「每张图一次」（`params.per` = "chapter"）的那一处
@@ -64,6 +67,11 @@ const GOALS := {
 	&"carry_kinds": [CommissionStage.CARRY],     # NOTE-01：撤离时带出几种（`params`：tags 全带、not_tags 不带、rarity_max、ids；`per` = "item" 改成计件）
 	&"visit_kinds": [CommissionStage.CARRY],     # NOTE-01：同一局到访几种不同类别的点（撤离才算）
 	&"altar_visit": [CommissionStage.CARRY],     # NOTE-01：到访几座神坛，看过就算、不要求献祭（撤离才算）
+	&"choose": [CommissionStage.CAMP],     # GUILD-01：营地里从几样里挑一样（`params.options`；有写 `right` 的就只有它对，选错能重来；都没写 = 哪样都行，记下来）
+	&"visit_tracks": [CommissionStage.FIELD],     # GUILD-01：走到委托标在地图上的足迹（`params.found` = 每处看见了什么）
+	&"pick_camp": [CommissionStage.FIELD],     # GUILD-01：标出来的几处歇脚处里挑对一处（`params.spots`，`right` 的那处；`params.found` = 一起标出来的线索，看不看随玩家）
+	&"hunt_proof": [CommissionStage.CARRY],     # GUILD-01：打赢出征前选定的猎物（`params.options` 里挑），把 `params.proof` 那件证明带回来
+	&"wild_family": [CommissionStage.FIELD],     # GUILD-01：找到带崽的母兽，放走或打下来
 	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
 	&"carry_parcel": [CommissionStage.CARRY],     # NOTE-02：借来的货捆带出去、带回来（[SecondNotes]）
 	&"rest_exit": [CommissionStage.CARRY],     # NOTE-02：到过休息点，再从指定的撤离点离开
@@ -122,7 +130,7 @@ static func present(book: CommissionBook, f: FactionDef) -> bool:
 
 
 ## 342 B3：一次正式探索结算完 —— 约好这时来的几方到营地（377：按成功撤离局数来的，看 [member CommissionBook.formal_extractions]）（记第几局到的）。返回这回来了哪几方
-static func arrive(book: CommissionBook, run_no: int) -> Array[StringName]:
+static func arrive(book: CommissionBook, run_no: int, cleared: Array = []) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if book == null:
 		return out
@@ -130,10 +138,28 @@ static func arrive(book: CommissionBook, run_no: int) -> Array[StringName]:
 		if not f.listed or book.arrived.has(String(f.id)):
 			continue
 		var herald_done := f.arrives == ARRIVES_HERALD and f.herald != &"" and (book.state_of(f.herald) == CommissionBook.READY or book.is_done(f.herald))
-		if f.arrives == ARRIVES_FIRST_RUN or herald_done or (f.arrives == ARRIVES_EXTRACTIONS and book.formal_extractions >= maxi(1, f.arrive_after)):
-			book.arrived[String(f.id)] = run_no
-			if f.start_rep > book.rep_of(f.id):
-				book.rep[String(f.id)] = f.start_rep     # 396：到来时的起始声望（万神院 5）
+		if f.arrives == ARRIVES_FIRST_RUN or herald_done or _core_down(f, cleared) or (f.arrives == ARRIVES_EXTRACTIONS and book.formal_extractions >= maxi(1, f.arrive_after)):
+			_settle_in(book, f, run_no)
+			out.append(f.id)
+	return out
+
+
+static func _settle_in(book: CommissionBook, f: FactionDef, run_no: int) -> void:
+	book.arrived[String(f.id)] = run_no
+	if f.start_rep > book.rep_of(f.id):
+		book.rep[String(f.id)] = f.start_rep     # 396：到来时的起始声望（万神院 5）
+
+
+static func _core_down(f: FactionDef, cleared: Array) -> bool:
+	return f.arrives == ARRIVES_CORE and f.arrive_chapter != &"" and cleared.any(func(id: Variant) -> bool: return String(id) == String(f.arrive_chapter))
+
+
+## GUILD-01：旧存档早就打赢过那名首领 —— 回到营地时补来（来过的不动）。返回这回来了哪几方
+static func arrive_late(book: CommissionBook, run_no: int, cleared: Array) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for f in (factions() if book != null else [] as Array[FactionDef]):
+		if f.listed and not book.arrived.has(String(f.id)) and _core_down(f, cleared):
+			_settle_in(book, f, run_no)
 			out.append(f.id)
 	return out
 
@@ -622,10 +648,88 @@ static func report(meta: MetaState, d: CommissionDef, items: ItemDatabase = null
 	return r
 
 
+#region GUILD-01：营地里挑一样（`choose`）
+## `{"text", "texts"}` 这一类小字典的字；[param key] = "say" 时读 say / says
+static func words(row: Variant, key: String = "text") -> String:
+	return Names.pick((row as Dictionary).get(key + "s", {}), String((row as Dictionary).get(key, ""))) if row is Dictionary else ""
+
+
+## 现在要在营地挑的是什么（`{"ask", "options"}`，没有 = 空）：停在 `choose` 那一步；办成了、要先认出来才领得到酬（[member CommissionDef.report]）；
+## 或者接着「打选定的猎物」（出征前挑，没出发随时改）
+static func choice_of(book: CommissionBook, d: CommissionDef) -> Dictionary:
+	if book == null or d == null:
+		return {}
+	if is_ready(book, d.id):
+		return d.report
+	var s := current_stage(book, d.id)
+	return d.stages[s].params if s >= 0 and s < d.stages.size() and d.stages[s].params.has("options") else {}
+
+
+## 这几样里有标准答案（写了 `right`）
+static func is_judged(choice: Dictionary) -> bool:
+	return (choice.get("options", []) as Array).any(func(o: Dictionary) -> bool: return bool(o.get("right", false)))
+
+
+static func option_of(d: CommissionDef, pick: String) -> Dictionary:
+	var all: Array = d.report.get("options", []).duplicate() if d != null else []
+	for st in (d.stages if d != null else [] as Array[CommissionStage]):
+		all.append_array(st.params.get("options", []))
+	for o: Dictionary in all:
+		if String(o.get("id", "")) == pick:
+			return o
+	return {}
+
+
+## 挑 [param pick] 对不对（没写 `right` 的哪样都对）
+static func choose_check(book: CommissionBook, d: CommissionDef, pick: String) -> bool:
+	var choice := choice_of(book, d)
+	var judged := is_judged(choice)
+	return (choice.get("options", []) as Array).any(func(o: Dictionary) -> bool: return String(o.get("id", "")) == pick and (bool(o.get("right", false)) or not judged))
+
+
+## 挑了 [param pick]：有标准答案的选错了什么也不记（`wrong`），可以再选；对了就当场结案。挑猎物只记下是哪头，打赢了才算。
+## 返回同 [method credit]，另有 `wrong`
+static func choose(meta: MetaState, d: CommissionDef, pick: String, items: ItemDatabase = null) -> Dictionary:
+	var out := {"ok": false, "step": false, "done": false, "wrong": false}
+	var options: Array = choice_of(meta.commissions, d).get("options", []) if meta != null else []
+	if not options.any(func(o: Dictionary) -> bool: return String(o.get("id", "")) == pick):
+		return out
+	if not choose_check(meta.commissions, d, pick):
+		out["wrong"] = true
+		return out
+	(meta.commissions.entries[String(d.id)] as Dictionary)["pick"] = pick
+	if is_ready(meta.commissions, d.id):
+		out.merge(claim(meta, d, items), true)
+		return out
+	var s := current_stage(meta.commissions, d.id)
+	if d.stages[s].goal != &"choose":
+		out["ok"] = true
+		return out
+	var got := credit(meta, d, s, "choose", items)
+	if bool(got.get("ready", false)):
+		meta.commissions.receipts.pop_front()     # 当场就结案，「办成了，点完成」那条不留
+		got.merge(claim(meta, d, items), true)
+	got["wrong"] = false
+	return got
+
+
+## 这一步要做什么；`{pick}` = 前面挑定的那一样（还没挑就写「选定的猎物」）
+static func stage_text(d: CommissionDef, stage: int, pick: String = "") -> String:
+	var st := d.stages[stage]
+	var text := Names.pick(st.texts, st.text)
+	if not text.contains("{pick}"):
+		return text
+	var o := option_of(d, pick)
+	return text.replace("{pick}", words(o, "name") if not o.is_empty() else UiText.t("track.any_prey"))
+#endregion
+
+
 ## 作者 2026-11-21：点【完成】—— 办成了的委托这时才发酬金、开设施（后面的剧情跟着出来）。返回 {"ok", "done", "got"}
 static func claim(meta: MetaState, d: CommissionDef, items: ItemDatabase = null) -> Dictionary:
 	if meta == null or d == null or meta.commissions.state_of(d.id) != CommissionBook.READY:
 		return {"ok": false, "done": false}
+	if not d.report.is_empty() and String(meta.commissions.entry(d.id).get("pick", "")) == "":
+		return {"ok": false, "done": false}     # GUILD-01：先认出来（[method choose]）
 	return {"ok": true, "done": true, "got": _complete(meta, d, items)}
 
 
@@ -677,6 +781,8 @@ static func hand_in_fits(stage: CommissionStage, item: ItemDef) -> bool:
 	var want := String(stage.params.get("id", ""))
 	if want != "":
 		return String(item.id) == want
+	if String(stage.params.get("tag", "")) != "":     # GUILD-01：按标签收材料（兽材）
+		return item.tags.has(&"material") and item.tags.has(StringName(String(stage.params["tag"]))) and item.rarity >= int(stage.params.get("min", 0))
 	if not (stage.params.get("ids", []) as Array).is_empty():     # COMM-01：几样里哪样都行
 		return (stage.params["ids"] as Array).has(String(item.id))
 	return SmithRecipeDef.slot_fits({"material": String(stage.params.get("material", "")), "min": int(stage.params.get("min", 0))}, item)
@@ -885,7 +991,8 @@ static func _complete(meta: MetaState, d: CommissionDef, items: ItemDatabase) ->
 	if d.opens != &"":
 		book.grants[String(d.opens)] = true
 	var times := int(book.entry(d.id).get("times", 0)) + 1
-	book.entries[String(d.id)] = {"state": CommissionBook.DONE, "stage": 0, "progress": 0, "keys": [], "times": times, "pick": "", "seq": 0}
+	var pick := String(book.entry(d.id).get("pick", "")) if not d.replies.is_empty() else ""     # GUILD-01：有回话的记着选了哪样
+	book.entries[String(d.id)] = {"state": CommissionBook.DONE, "stage": 0, "progress": 0, "keys": [], "times": times, "pick": pick, "seq": 0}
 	var got := {"rep": gain, "funds": maxi(0, d.funds), "items": 0, "faction": fid, "opens": String(d.opens)}
 	meta.funds += maxi(0, d.funds)
 	if not d.items.is_empty() and items != null:
@@ -897,6 +1004,8 @@ static func _complete(meta: MetaState, d: CommissionDef, items: ItemDatabase) ->
 					gifts.append(item)
 		got["items"] = int(meta.grant_lossless(gifts)["stored"])
 	var rc := {"id": String(d.id), "kind": "done", "stage": d.stages.size() - 1, "run": meta.runs}
+	if pick != "":
+		rc["pick"] = pick
 	if NoticeBoard.is_note(d.id):     # 342 B2：纸条下一局结算时清掉，回执自己记名字
 		rc["name"] = Names.of(d)
 		(book.notes[String(d.id)] as Dictionary)["done_run"] = meta.runs
@@ -929,6 +1038,8 @@ static func merge_run(meta: MetaState, rows: Array, extracted: bool, entrusted: 
 				meta.commissions.add_receipt({"id": String(d.id), "kind": "redo", "stage": stage, "run": meta.runs})
 				out["redo"] = int(out["redo"]) + 1
 			continue
+		if row.has("choice") and current_stage(meta.commissions, d.id) == stage:     # GUILD-01：这一步玩家选了哪条路
+			(meta.commissions.entries[String(d.id)] as Dictionary)["pick"] = String(row["choice"])
 		if bool(credit(meta, d, stage, String(row.get("key", "")), items)["ok"]):
 			out["credited"] = int(out["credited"]) + 1
 	return out

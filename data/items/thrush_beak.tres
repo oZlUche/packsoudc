@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_bexnw"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_mro5u"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_6u7a6"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_hk8k3"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_xowbd"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_1etnj"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_2s64r"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="8_q8krx"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="9_hh6dk"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="10_86pc3"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="11_nrijr"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="12_dna8n"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="13_qh8wg"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="14_xj4r5"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="15_p2il2"]
+
+[sub_resource type="Resource" id="Resource_8thii"]
+script = ExtResource("7_2s64r")
+
+[sub_resource type="Resource" id="Resource_jjyxi"]
+script = ExtResource("9_hh6dk")
+seconds = 1.2
+
+[sub_resource type="Resource" id="Resource_2fkd5"]
+script = ExtResource("11_nrijr")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_lnh0h"]
+script = ExtResource("13_qh8wg")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_dt5ex"]
+script = ExtResource("14_xj4r5")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ycs1x"]
+script = ExtResource("8_q8krx")
+trigger = SubResource("Resource_dt5ex")
+cadence = SubResource("Resource_jjyxi")
+costs = Array[ExtResource("10_86pc3")]([SubResource("Resource_2fkd5")])
+effects = Array[ExtResource("12_dna8n")]([SubResource("Resource_lnh0h")])
+
+[sub_resource type="Resource" id="Resource_1b1r6"]
+script = ExtResource("15_p2il2")
+base_stats = {
+"damage": 9
+}
+rules = Array[ExtResource("8_q8krx")]([SubResource("Resource_ycs1x")])
+
+[resource]
+script = ExtResource("6_1etnj")
+id = &"thrush_beak"
+display_name = "鸫喙"
+display_names = {
+"en": "Thrush Beak"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_8thii")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
+material = "bone"
+wild = SubResource("Resource_1b1r6")

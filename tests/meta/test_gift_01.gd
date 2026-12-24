@@ -30,7 +30,7 @@ static func _rows(m: MetaState, fid: String) -> Array:
 
 
 static func run_table(t: TestCase) -> void:
-	t.begin("GIFT-01 · 八方各四行，每列权重合计 100，写的都是现有道具；猎盟和使团没登场，不发")
+	t.begin("GIFT-01 · 八方各四行，每列权重合计 100，写的都是现有道具；使团没登场，不发")
 	var db := _db()
 	var n := 0
 	for f in Commissions.factions():
@@ -44,7 +44,7 @@ static func run_table(t: TestCase) -> void:
 	t.eq(n, 32, "32 行")
 	var m := _meta({"hunters": 100, "envoy": 100, "legion": 100})
 	FactionGifts.sync(m, db, _rng(1))
-	t.eq(m.commissions.gifts_drawn.keys(), ["legion"], "没登场的两方不定")
+	t.eq(m.commissions.gifts_drawn.keys(), ["legion", "hunters"], "使团没登场，不定；猎盟 GUILD-01 起登场")
 	t.eq([FactionGifts.band(1), FactionGifts.band(2), FactionGifts.band(3), FactionGifts.band(4), FactionGifts.band(9)], [0, 1, 1, 2, 2], "第 1 份、第 2～3 份、第 4 份起")
 
 

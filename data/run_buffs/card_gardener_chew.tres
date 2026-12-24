@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_634xd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_hjcij"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_7g7ev"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_7bc2y"]
+
+[resource]
+script = ExtResource("4_7bc2y")
+id = &"card_gardener_chew"
+display_name = "细嚼慢咽"
+display_names = {
+"en": "Slow Meal"
+}
+tags = Array[StringName]([&"card_gardener_chew"])

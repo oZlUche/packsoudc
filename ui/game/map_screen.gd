@@ -253,8 +253,97 @@ func ask_way() -> String:
 #endregion
 
 
+#region JOINT-02 联合服务
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+
+
+## 技能钮上面那颗：还没用、或者留着一份饭时在；和「问路」并排往左
+func _sync_joint() -> void:
+	var mod := JointModule.of(_run)
+	if _joint_panel != null and _joint_panel.at != _run.travel.current_id:
+		_joint_panel.queue_free()     # 走开了，步数和方位都不对了
+		_joint_panel = null
+	if mod == null or not mod.alive():
+		if _joint_key != null:
+			_joint_key.visible = false
+		return
+	if _joint_key == null:
+		_joint_key = ScrollKey.make("", func(): use_joint())
+		_joint_key.name = "JointKey"
+		add_child(_joint_key)
+		_joint_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_joint_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_joint_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_joint_key.offset_bottom = -122
+		mod.updated.connect(_sync_station)
+	_joint_key.offset_right = -24 - _sketch.get_combined_minimum_size().x if _sketch != null and _sketch.visible else -12.0
+	var holding := mod.kept != &""
+	_joint_key.text = UiText.t("joint.eat_kept") % Names.of(mod.item(mod.kept)) if holding else JointServices.name_of(mod.service)
+	var why := mod.why_not() if not holding else "" if mod.kept_ready() else UiText.t("joint.next_rest")
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else "" if holding else JointServices.text_of(mod.service, mod.tier)
+
+
+## 点那颗钮：留着的饭当场吃；没用过就翻开小纸片（再点合上）
+func use_joint() -> void:
+	var mod := JointModule.of(_run)
+	if mod == null or walking():
+		return
+	if _joint_panel != null:
+		close_joint()
+	elif mod.kept != &"":
+		_joint_done(mod.eat_kept())
+	elif mod.why_not() == "":
+		_joint_panel = JointPanel.new(mod, func(at: int) -> String: return SpecialtyBearing.text(self, {"from": _run.travel.current_id, "to": at}))
+		_joint_panel.done.connect(_joint_done)
+		_joint_panel.looked.connect(_view.focus)
+		add_child(_joint_panel)
+		_joint_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_joint_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_joint_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_joint_panel.offset_right = -12
+		_joint_panel.offset_bottom = -176
+		_sync_station()
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+		_sync_station()
+
+
+func _joint_done(said: String) -> void:
+	close_joint()
+	if said == "":
+		_view.focus(_run.travel.current_id)     # 没标：转回脚下
+	if said != "":
+		say(said)
+		_hud_host.notice(said, false)
+		flow.save()
+
+
+## 标在地图点下面的字：标过的写步数，正在挑的写编号
+func _joint_tags(into: Dictionary) -> void:
+	var mod := JointModule.of(_run)
+	if mod == null:
+		return
+	var mine := mod.tags()
+	if _joint_panel != null:
+		mine.merge(_joint_panel.numbers)
+	for at in mine:
+		into[at] = "%s · %s" % [into[at], mine[at]] if into.has(at) else mine[at]
+#endregion
+
+
 func _sync_station() -> void:
 	_sync_sketch()
+	_sync_joint()
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
 		for order in MerchantRoute.open_orders(_run):     # ROLE-MERCHANT-01：运输单的收货点
@@ -283,6 +372,13 @@ func _sync_station() -> void:
 			var cloud_tag := CloudStationBox.label(_run, int(_run.cloud.node))
 			if cloud_tag != "":
 				tags[int(_run.cloud.node)] = cloud_tag
+		_joint_tags(tags)
+		var fields := {}
+		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
+			var f := GardenerField.at(_run, id)
+			tags[id] = GardenerField.label(_run, id)
+			fields[id] = {"art": ItemPainter.icon_by_id(StringName(String(f["crop"]))), "ripe": GardenerField.ripe(f)}
+		_view.fields = fields
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -300,6 +396,60 @@ func _sync_station() -> void:
 ## MAP05-B：打开火堆（点顶栏的雪花）
 func open_fire() -> bool:
 	return _map_available() and flow.open_fire()
+
+
+#region MAP06-B 根须
+## 上次开背包之后又长了根须（背包键上的红点）
+var _roots_new := false
+
+
+func _on_rooted(_cells: Array[Vector2i]) -> void:
+	_roots_new = _bag == null
+	_mark_roots()
+
+
+## MAP06-E 修枝刀自动收的：弹窗写明，东西在地上
+func _on_gathered(items: Array[ItemInstance]) -> void:
+	for inst in items:
+		_on_card_gift(inst, true)
+
+
+func _mark_roots() -> void:
+	var bar := _hud_host.widget(&"hud_bar") if _hud_host != null else null
+	var key: Control = bar.call("end_key", &"right") if bar != null and bar.has_method("end_key") else null
+	if key != null:
+		RedDot.attach(key, 1 if _roots_new else 0)
+
+
+## 头一回背包里长出根须：地图空下来时说一句，局外记住，以后不再弹
+func _explain_roots() -> void:
+	var m := RootModule.of(_run)
+	if m != null and not _run.board.root_cells().is_empty() and flow.meta != null and flow.meta.flag(&"guide_roots") == 0 and _coach == null and _map_available():
+		say_once(&"guide_roots", UiText.t("root.first") % m.rule.steps_per_root)
+		if _guide != null:
+			_guide.offset_top = notice_top()
+
+
+## 背包里按了【拔掉】/【全部拔掉】。换来的弹窗写明、放在地上
+func pull_roots(at: Vector2i) -> bool:
+	var ok := flow.pull_roots(at)
+	var got: Dictionary = flow.last_roots
+	if not ok:
+		var why := String(got.get("reason", ""))
+		if why in ["busy", "no_time", "readonly", "save_failed"]:
+			say(UiText.t("root." + why))
+		if why == "save_failed" and _bag != null:
+			_close_bag()     # 退回去的是一局新读的，开着的背包还接着旧的
+		return false
+	if flow.screen != GameFlow.Screen.MAP or _run.is_over():
+		if _bag != null:
+			_close_bag()
+		return true
+	for inst: ItemInstance in got["items"]:
+		_on_card_gift(inst, true)
+	_refresh_hud()
+	return true
+#endregion
 
 
 ## 头一回进有寒意的图：地图空下来时说一句，局外记住，以后不再弹
@@ -898,6 +1048,7 @@ func _process(_delta: float) -> void:
 	if _field_rest_button != null:
 		_sync_field_rest()
 	_explain_chill()
+	_explain_roots()
 
 
 func _dismiss_sign() -> void:
@@ -1410,6 +1561,11 @@ func toggle_bag() -> void:
 			if _bag != null:
 				_close_bag()
 			flow.open_remote_entrust()
+	if panel != null:
+		panel.enable_roots(pull_roots)     # MAP06-B
+		if _roots_new:
+			_roots_new = false
+			_mark_roots()
 	if panel != null and panel.has_method("enable_honor_preview"):
 		panel.call("enable_honor_preview")     # LIVE-MARCUS-01：马库斯拖军功牌时预览落点变化（正式，不是马库斯什么也不做）
 
@@ -1453,6 +1609,9 @@ func escape() -> bool:
 		return true     # 240：开场一问得二选一，Esc 不替玩家选
 	if _level_pick_panel != null and _level_pick_panel.layout_open():
 		return true     # P07-1R：试摆窗开着，退出键归它（先取消拖动、再按才回选牌），选牌框不收
+	if _joint_panel != null:
+		close_joint()     # JOINT-02
+		return true
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true
@@ -1805,11 +1964,21 @@ func _adopt() -> void:
 	var food_mod := _run.modules.get(FoodModule.ID) as FoodModule     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
 	if food_mod != null:
 		food_mod.food_changed.connect(_refresh_hud)
+	var comm := CommissionModule.of(_run)     # GUILD-01：标着的足迹、歇脚处；走到了说一句看见什么
+	if comm != null:
+		comm.marked.connect(_refresh_kit_marks)
+		comm.said.connect(say)
 	var spec := SpecialtyModule.of(_run)     # FACTION-01
 	if spec != null:
 		spec.updated.connect(func():
 			_refresh_hud()
 			_tell_route(spec))
+	var garden := GardenModule.of(_run)     # GARDENER-02：田、种子、料理
+	if garden != null:
+		garden.garden_changed.connect(_on_garden)
+		garden.matured.connect(func(crops: Array[ItemInstance]):
+			say(UiText.t("garden.matured") % UiText.t("tip.list_sep").join(crops.map(func(i: ItemInstance) -> String: return Names.of(i.def)))))
+		garden.carried.connect(func(crop: StringName): say(UiText.t("garden.carried") % Names.of(_run.items.get_def(crop))))
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
 		_refresh_skills()
@@ -1852,6 +2021,10 @@ func _adopt() -> void:
 	if meal != null:
 		meal.warned.connect(func(left: int): _hud_host.notice(UiText.t("notice.meal_warn") % left, true))
 		meal.ended.connect(func(): _hud_host.notice(UiText.t("notice.meal_end"), true))
+	var roots := RootModule.of(_run)
+	if roots != null:
+		roots.grown.connect(_on_rooted)
+		roots.gathered.connect(_on_gathered)
 	var chill := ChillModule.of(_run)
 	if chill != null:
 		chill.chilled.connect(_on_chilled)
@@ -2409,6 +2582,8 @@ func node_tip_text(id: int) -> String:
 		library = BunkhouseBox.label(_run, id, true)     # HIDDEN-04
 	if library == "":
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
+	if library == "":
+		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报
@@ -2541,7 +2716,13 @@ func _refresh_kit_marks() -> void:
 	var kits := KitModule.of(_run)
 	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
 		kits.tools.marked.connect(_refresh_kit_marks)
-	_view.kit_marks = kits.tools.marks() if kits != null else {}
+	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
+	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
+		SpecialtyRoute.marks(SpecialtyModule.of(_run))]     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+	for add: Dictionary in more:
+		for id: int in add:
+			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
+	_view.kit_marks = out
 
 
 ## BAG-FIELD-01：折页图囊看清了一个点
@@ -2597,8 +2778,103 @@ func _refresh_role_actions() -> void:
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
 	elif _run.character_id == &"collector":
 		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
+	elif _run.character_id == GardenerForage.CHARACTER:
+		_garden_buttons()
 	if EscapeBag.context(_run) == EscapeBag.MAP and EscapeBag.offered(_run):     # ESCAPE-BAG-01：带够了步数、现在扔有用才露出来
 		_role_button(EscapeBag.tx("key_map"), open_escape_bag, EscapeBag.tx("key_tip")).name = "EscapeBagKey"
+
+
+#region GARDENER-02 园丁
+func _garden_buttons() -> void:
+	if GardenerField.can_harvest(_run):
+		var f := GardenerField.at(_run, _run.travel.current_id)
+		var crop := Names.of(_run.items.get_def(StringName(String(f["crop"]))))
+		var tip := UiText.t("garden.harvest_paid" if f["paid"] else "garden.harvest_tip") % [crop, roundi(GardenerField.risk(_run) * 100.0)]
+		if RoleRules.rank(_run, "woods") > 0:
+			tip += "\n" + UiText.t("garden.woods_after") % GardenerField.woods_after(_run)
+		_role_button(UiText.t("garden.harvest"), _garden_harvest, tip).name = "GardenHarvest"
+	if RoleRules.rank(_run, "transplant") > 0:
+		var plant := _role_button(UiText.t("garden.plant"), _plant_menu, UiText.t("garden.plant_tip"))
+		plant.name = "GardenPlant"
+		plant.disabled = not GardenerField.can_plant(_run)
+	if RoleRules.rank(_run, "campfire") > 0:
+		var pot := _role_button(UiText.t("garden.cook"), _open_pot, UiText.t("garden.cook_tip"))
+		pot.name = "GardenCook"
+		pot.disabled = not GardenerCook.can_cook(_run)
+	if RoleRules.rank(_run, "woods") > 0:
+		var s := GardenerField.shares(_run)
+		var pct := int(s["total"]) * GardenerField.WOODS_PCT
+		var tip := UiText.t("garden.woods_tip") % [pct, s["fresh"], s["grove"], s["ripe"], s["field"]]
+		_role_button(UiText.t("garden.woods") % pct, func() -> void: say(UiText.t("garden.woods") % pct), tip).name = "GardenWoods"
+
+
+func _on_garden() -> void:
+	if _view == null or _run == null or not is_inside_tree():
+		return
+	_sync_station()
+	_refresh_role_actions()
+
+
+func _garden_harvest() -> void:
+	if _map_available():
+		_garden_act(&"harvest")
+
+
+func _garden_act(act: StringName, args: Array[int] = []) -> bool:
+	var ok := flow.garden_do(act, args)
+	if ok and is_inside_tree() and flow.run == _run:
+		_after_move()
+	return ok
+
+
+## 移栽：包里能种的一行一件，写明减多少重、得不得种子；点了才种
+func _plant_menu() -> void:
+	if not _map_available() or not GardenerField.can_plant(_run):
+		return
+	_confirm = _shade(0.7, true)
+	_confirm.name = "PlantMenu"
+	var panel := _modal_panel(UiText.t("garden.plant_title"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	var list := GardenerField.plantables(_run)
+	col.add_child(_wrapped(UiText.t("garden.plant_cost" if not list.is_empty() else "garden.plant_none"), 14, UiPalette.DIM, 560))
+	for inst in list:
+		var seeded := GardenerForage.is_crop(_run.items, inst.def.id) and RoleRules.rank(_run, "saveseed") > 0
+		var weight := TextTemplate.num(ItemWeight.of_in(inst, _run.board))
+		var row := _button(UiText.t("garden.plant_row_seed" if seeded else "garden.plant_row") % [Names.of_item(inst), weight], _plant_pick.bind(inst.uid), 14)
+		row.icon = ItemPainter.seed_art(inst) if GardenerSeeds.is_seed(inst) else ItemPainter.art_of(inst.def)
+		row.expand_icon = true
+		row.custom_minimum_size = Vector2(560, 48)
+		col.add_child(row)
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
+
+
+func _plant_pick(uid: int) -> void:
+	var inst := _run.board.get_item(uid)
+	if _confirm == null or inst == null:
+		return
+	var crop := GardenerField.crop_in(_run, inst)
+	cancel_extract()
+	if _garden_act(&"plant", [uid]) and not _run.is_over():
+		say(UiText.t("garden.planted") % Names.of(_run.items.get_def(crop)))
+
+
+## 野炊窗
+func _open_pot() -> void:
+	if not _map_available() or not GardenerCook.can_cook(_run):
+		return
+	_confirm = _shade(0.7, true)
+	_confirm.name = "CampPot"
+	var frame := _modal_panel(UiText.t("garden.cook"), 24)
+	_confirm.get_child(0).add_child(frame)
+	var pot := CampPotPanel.new(flow)
+	frame.content.add_child(pot)
+	pot.closed.connect(cancel_extract)
+	pot.cooked.connect(func(uids: Array[int]) -> void:
+		cancel_extract()
+		_garden_act(&"cook", uids))
+#endregion
 
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:
@@ -2955,7 +3231,7 @@ func _tell_route(spec: SpecialtyModule) -> void:
 		return
 	_routes_told = spec.hints.size()
 	var h: Dictionary = spec.hints[-1]
-	say(UiText.t("spec.hint_say") % [UiText.t("spec.kind_%s" % h["kind"]), SpecialtyBearing.text(self, h), int(h["steps"])])
+	say(UiText.t("spec.hint_say") % [SpecialtyRoute.name_of(h), SpecialtyBearing.text(self, h), int(h["steps"])])
 
 
 var _routes_told := 0     # 这一屏说过几条

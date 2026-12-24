@@ -19,6 +19,7 @@ const GENERATORS := {
 	&"hourglass": "res://core/map/generators/hourglass_map_generator.gd",
 	&"tower": "res://core/map/generators/tower_map_generator.gd",
 	&"ford": "res://core/map/generators/ford_map_generator.gd",
+	&"glade": "res://core/map/generators/glade_map_generator.gd",
 }
 
 

@@ -40,6 +40,8 @@ var power_mult: int = StatMath.ONE
 var calls: int = 0
 ## P04-4：被调用的那件停掉自主出手（只在被调用时出手）
 var stopped: bool = false
+## WEAPON-01：命中后把谁的下一次出手提前多少 —— `{uids: Array[int], delta: int（定点）}`；空 = 没有
+var push: Dictionary = {}
 
 
 func is_active() -> bool:

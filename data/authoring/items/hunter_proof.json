@@ -1,0 +1,19 @@
+{
+  "id": "hunter_proof",
+  "display_name": "猎获证明",
+  "display_names": {
+    "en": "Hunting Proof"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "commission",
+    "crafted"
+  ],
+  "material": "bone"
+}

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_do3kt"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4ysue"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_3cx7w"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_vj1yh"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_w2hea"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_qfjyv"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_euvgu"]
+[ext_resource type="Script" path="res://core/battle/effects/wear_damage.gd" id="8_b5j8w"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_1vdyt"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_5r51u"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_jyuiy"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_4bamo"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_hgmo0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_w2iby"]
+
+[sub_resource type="Resource" id="Resource_jym2m"]
+script = ExtResource("4_vj1yh")
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_opa0u"]
+script = ExtResource("6_qfjyv")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_kfjg1"]
+script = ExtResource("8_b5j8w")
+
+[sub_resource type="Resource" id="Resource_umksq"]
+script = ExtResource("9_1vdyt")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_gx4rf"]
+script = ExtResource("3_3cx7w")
+trigger = SubResource("Resource_umksq")
+cadence = SubResource("Resource_jym2m")
+costs = Array[ExtResource("5_w2hea")]([SubResource("Resource_opa0u")])
+effects = Array[ExtResource("7_euvgu")]([SubResource("Resource_kfjg1")])
+
+[sub_resource type="Resource" id="Resource_ok8x4"]
+script = ExtResource("10_5r51u")
+base_stats = {
+"damage": 20
+}
+rules = Array[ExtResource("3_3cx7w")]([SubResource("Resource_gx4rf")])
+
+[sub_resource type="Resource" id="Resource_6lg4r"]
+script = ExtResource("14_w2iby")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("13_hgmo0")
+id = &"glazed_knife"
+display_name = "釉刃"
+display_names = {
+"en": "Glazed Knife"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_6lg4r")
+rarity = 2
+tags = Array[StringName]([&"weapon", &"melee", &"rapid", &"dagger"])
+material = "clay"
+combat = SubResource("Resource_ok8x4")

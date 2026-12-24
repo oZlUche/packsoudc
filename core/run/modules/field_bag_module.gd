@@ -286,6 +286,8 @@ func prayer_why(bag: ItemInstance) -> String:
 		return "field.prayer_locked"
 	if not altar.is_open():
 		return "field.prayer_no_altar"
+	if altar.aided_by_other(FieldBags.PRAYER):
+		return "altar.aided"
 	if not prayer.is_empty():
 		if int(prayer["node"]) != altar.node or StringName(String(prayer["faith"])) != _run.active_faith_id():
 			return "field.used"
@@ -344,6 +346,7 @@ func offer(bag: ItemInstance) -> bool:
 		if not pool.is_empty():
 			options.append((pool.pop_at(rng.randi_range(0, pool.size() - 1)) as ItemInstance).uid)
 	_spend(FieldBags.PRAYER)
+	AltarModule.of(_run).aid(FieldBags.PRAYER)
 	prayer = {"node": _run.travel.current_id, "faith": String(_run.active_faith_id()), "options": options}
 	_run.board.remove(gift.uid)
 	return true
