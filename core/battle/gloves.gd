@@ -152,7 +152,7 @@ static func _row(owner: CombatantRuntime, uid: int, id: StringName) -> Dictionar
 
 
 ## 武器发出手事件的那一刻：铁手套
-static func on_fired(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext) -> void:
+static func on_fired(owner: CombatantRuntime, rc: RuleContext) -> void:
 	if owner.breakers.has(KEY) and not _row(owner, rc.source_uid(), FISTS).is_empty():
 		ApplyStatus.give(rc, owner, ContentLibrary.buffs().get(GUARD, null) as BuffDef, 1)
 

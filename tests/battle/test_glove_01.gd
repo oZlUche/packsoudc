@@ -242,28 +242,28 @@ static func run_felt(t: TestCase) -> void:
 	var f := _trial({"kind": "event"}, &"felt_boots")
 	var run := f.run
 	run.events.pending = {}
-	var tr := run.travel
+	var trav := run.travel
 	var heavy := func(_i: MoveIntent) -> int: return 2     # 背包一动就按真的负重重算，动过要再接一次
-	tr.step_mult = heavy
-	var there := MapNavigator.resolve_step(run.map, tr.current_id, NodeTrial.SPAWN)
+	trav.step_mult = heavy
+	var there := MapNavigator.resolve_step(run.map, trav.current_id, NodeTrial.SPAWN)
 	var base := there.action_cost
-	t.eq([tr.cost_of(there), run.boots], [base * 2 - 1, {}], "少 1，看看不算用")
-	t.eq(int(tr.quote(there, tr.paid_steps, -1, {}, -1, 2).actions), base * 2, "预览里已经用过两次的就照旧")
-	tr.step_mult = func(_i: MoveIntent) -> int: return 1
-	t.eq(tr.cost_of(there), base, "不超重不少")
-	tr.step_mult = heavy
-	t.check(tr.apply(there), "走")
-	t.eq([tr.last_cost, run.boots], [base * 2 - 1, {"felt": 1}], "用掉一次")
+	t.eq([trav.cost_of(there), run.boots], [base * 2 - 1, {}], "少 1，看看不算用")
+	t.eq(int(trav.quote(there, trav.paid_steps, -1, {}, -1, 2).actions), base * 2, "预览里已经用过两次的就照旧")
+	trav.step_mult = func(_i: MoveIntent) -> int: return 1
+	t.eq(trav.cost_of(there), base, "不超重不少")
+	trav.step_mult = heavy
+	t.check(trav.apply(there), "走")
+	t.eq([trav.last_cost, run.boots], [base * 2 - 1, {"felt": 1}], "用掉一次")
 	var felt := Boots.worn(run.board)
 	var at := felt.origin
 	run.board.remove(felt.uid)
-	tr.step_mult = heavy
-	var back := MapNavigator.resolve_step(run.map, tr.current_id, NodeTrial.TARGET)
-	t.eq(tr.cost_of(back), back.action_cost * 2, "脱了就没有")
+	trav.step_mult = heavy
+	var back := MapNavigator.resolve_step(run.map, trav.current_id, NodeTrial.TARGET)
+	t.eq(trav.cost_of(back), back.action_cost * 2, "脱了就没有")
 	run.board.place(felt, at, 0)
-	tr.step_mult = heavy
-	t.check(tr.apply(back), "走回来")
-	t.eq([run.boots, tr.cost_of(there)], [{"felt": 2}, base * 2], "第三次照旧")
+	trav.step_mult = heavy
+	t.check(trav.apply(back), "走回来")
+	t.eq([run.boots, trav.cost_of(there)], [{"felt": 2}, base * 2], "第三次照旧")
 	t.eq(BootsRun.from_save(JSON.parse_string(JSON.stringify(run.to_dict()["boots"]))), {"felt": 2}, "存读记得")
 	_done(f)
 	t.eq([BootsRun.from_save(null), BootsRun.from_save({"felt": "x", "soft": 3})], [{}, {}], "坏档当没用过")
