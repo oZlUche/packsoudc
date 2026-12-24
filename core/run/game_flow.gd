@@ -1321,32 +1321,7 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 
 
 func _character_available(character: CharacterDef) -> bool:
-	if character.id == &"collector":
-		return collector_unlocked()
-	if character.id == TamerTame.CHARACTER:
-		return TamerTame.unlocked(meta, enemies)     # ROLE-TAMER-01：累计打赢三种不同的野兽（旧存档按图鉴补算）
-	if character.id != &"gardener":
-		return RoleRun.by_id(character.id).unlocked(self)     # 478
-	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
-	return facility_open(&"nursery") and meta.nursery.seq > 0
-
-
-## ROLE-COLLECTOR-01（docs/plans/2026-12-19-collector.md 开局表「解锁」一行）：图鉴开放（教程走完）且实际带出过两种普通物品。
-## 读图鉴计数，旧记录直接追认
-const COLLECTOR_COMMON_KINDS := 2
-
-
-func collector_unlocked() -> bool:
-	if meta == null or items == null or not tutorials_done():
-		return false
-	var kinds := 0
-	for key in meta.codex:
-		var def := items.get_def(StringName(String(key)))
-		if def != null and def.rarity == 0 and not def.is_bag and int(meta.codex[key]) > 0:
-			kinds += 1
-			if kinds >= COLLECTOR_COMMON_KINDS:
-				return true
-	return false
+	return RoleRun.by_id(character.id).unlocked(self)     # 478
 
 
 ## 098：读不出来、已经备份下来的那一句（没发生过返回空）。读取存档屏与主菜单各显示一次
@@ -4249,6 +4224,16 @@ func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String
 	return ""
 
 
+## SCAV-MAKE-01【临时拼装】：照蓝图 [param blue] 用三件原件 [param rows] 做一件，成品放在脚下。返回 {why, item}（why 空串 = 做成了）
+func assemble(rows: Array, blue: String) -> Dictionary:
+	var got: Dictionary = preload("res://core/run/scavenger_make.gd").make(run, rows, blue)
+	if got["why"] == "":
+		if recorder != null:
+			recorder.record(run)
+		save()     # 不换屏：台面留着，可以接着拼下一件
+	return got
+
+
 ## COMM-02：在脚下留下委托要的那一件。返回留下的道具名，没留成 = 空串
 func leave_commission_item() -> String:
 	var mod := CommissionModule.of(run)
@@ -4824,6 +4809,8 @@ func _settle_run() -> void:
 			meta.cloud_learned = true     # HIDDEN-05
 		if run != null and run.root_house.get("entered", false):
 			meta.root_house_learned = true     # HIDDEN-06
+		if run != null and run.rolling_hold.get("entered", false):
+			meta.rolling_hold_learned = true     # HIDDEN-07
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -5003,7 +4990,7 @@ func start_due_dig() -> bool:
 func close_search() -> bool:
 	if run == null or run.events.current_search == null or not run.events.current_search.active:
 		return false
-	if not run.events.current_search.traveler_options.is_empty():
+	if not run.events.current_search.choices.is_empty():
 		return false
 	run.drop_seen_haul(run.events.current_search.haul_box)     # 作者 2026-10-16：左边亮过的直接掉到地上
 	if not run.events.pause_search():
@@ -5283,6 +5270,32 @@ func root_house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
 				last_house_got = RootHouse.cut(run, at)
 		&"leave":
 			ok = RootHouse.leave(run)
+	if not ok:
+		return false
+	save()
+	if run.is_over():
+		_flush()
+	return true
+
+
+## HIDDEN-07 晃货舱：进门、往一边压（[param dir] = [constant RollingHold.DIRS] 的下标）、走。每一下当场存档
+var last_hold_got: Array[ItemInstance] = []
+
+
+func rolling_hold_do(act: StringName, dir: int = 0) -> bool:
+	last_hold_got = []
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = RollingHold.enter(run)
+		&"push":
+			ok = RollingHold.can_push(run, dir)
+			if ok:
+				last_hold_got = RollingHold.push(run, dir)
+		&"leave":
+			ok = RollingHold.leave(run)
 	if not ok:
 		return false
 	save()
@@ -6144,12 +6157,8 @@ static func load_loadouts() -> Array[LoadoutDef]:
 static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
-	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector", &"tamer", &"merchant"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
-		if extra.find(a.id) == extra.find(b.id):
-			return String(a.id) < String(b.id)
-		return extra.find(a.id) < extra.find(b.id))
+		return a.order < b.order if a.order != b.order else String(a.id) < String(b.id))
 	return out
 
 

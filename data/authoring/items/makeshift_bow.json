@@ -1,0 +1,21 @@
+{
+  "id": "makeshift_bow",
+  "display_name": "拼装弓",
+  "display_names": {
+    "en": "Makeshift Bow"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ]
+}

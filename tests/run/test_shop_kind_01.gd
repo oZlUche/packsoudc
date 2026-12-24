@@ -267,6 +267,12 @@ static func run_modules(t: TestCase) -> void:
 	var cheap := ShopSession.new(_node(3, OddShop.WEIGH), _rules(), f.items, Wallet.new(0), 0.5, 0.5)
 	for inst: ItemInstance in cheap.board.items():
 		t.eq(cheap.goods_price(inst), OddShop.weigh_price(inst.def), "半价的加成在这儿没用")
+	var had := cheap.board.items().map(func(i: ItemInstance) -> int: return i.uid)
+	t.check(cheap.add_goods(1, 2, "keep") == 1, "【留一手】在论斤的店里也多摆一件")
+	var pool := OddShop.weigh_pool(_rules(), f.items)
+	for inst: ItemInstance in cheap.board.items():
+		if not had.has(inst.uid):
+			t.check(inst.def.rarity >= 2 and pool.has(inst.def), "多摆的也从够重的里挑")
 	NodeTrial.leave(f)
 	NodeTrial.remove_saves(f)
 

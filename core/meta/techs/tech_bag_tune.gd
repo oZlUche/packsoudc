@@ -2,7 +2,7 @@
 class_name TechBagTune
 extends TechEffect
 
-## `ballast` 配重扣 / `lining` 转向衬板
+## `ballast` 配重扣 / `lining` 转向衬板 / `strap` 穿带（STRAP-01，记在 [member MetaState.strap_level]）
 @export var kind: String = BagTune.BALLAST
 
 
@@ -12,6 +12,9 @@ func derive(meta: MetaState, level: int) -> void:
 	level = clampi(level, 0, BagTune.MAX_LEVEL)
 	if kind == BagTune.LINING:
 		meta.lining_level = level
+		return
+	if kind == BagTune.STRAP:
+		meta.strap_level = level
 		return
 	meta.ballast_level = level
 	for bag: ItemInstance in meta.rack.items():

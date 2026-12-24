@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_rush",
+  "display_name": "急件",
+  "display_names": {
+    "en": "Rush Order"
+  },
+  "tags": [
+    "card_merchant_rush"
+  ]
+}

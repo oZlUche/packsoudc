@@ -210,6 +210,18 @@ func escape_bag_modal(on_close: Callable) -> ColorRect:
 	return shade
 
 
+## SCAV-MAKE-01：营地、地图共用的【拼装】台面；[param on_close] 收框
+func assemble_modal(on_close: Callable) -> ColorRect:
+	var shade := _shade(0.7, true)
+	shade.name = "Assemble"
+	var panel := _modal_panel(AssembleBox.Make.tx("title"), 20)
+	shade.get_child(0).add_child(panel)
+	var box := AssembleBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(on_close)
+	return shade
+
+
 ## 背包整理面板叠在这一屏上，再按一次收起：有背包浮窗的屏各自写（开、收时各屏另有自己的事），开走 [method _open_bag]、收走 [method _close_bag]
 func toggle_bag() -> void:
 	pass

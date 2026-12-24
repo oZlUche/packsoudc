@@ -375,7 +375,14 @@ static func _picker_source(p_owner: Object, key: String) -> Array:
 	if _is_tag_field(key):
 		# 096：指向一个标签的字段（信仰的 item_tag、规则的 weapon_tag）：下拉列出登记过 / 用过的标签，也能自定义
 		return [known_tags(), Callable(PropertyForm, "tag_label")]
+	if p_owner is CharacterIs and key == "character":
+		# EVENT-ROLE-01：角色是谁
+		return [_strs(ContentPaths.ids_in(ContentPaths.AUTHORING + "/characters")), Callable(PropertyForm, "character_label")]
 	return []
+
+
+static func character_label(id: String) -> String:
+	return "%s (%s)" % [EventCondition.content_name("characters", StringName(id)), id]
 
 
 ## 一串键换成字符串（顺序不变）

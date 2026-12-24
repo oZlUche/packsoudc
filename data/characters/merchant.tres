@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("2_ebof2")
 id = &"merchant"
+order = 8
 display_name = "行商"
 display_names = {
 "en": "Merchant"

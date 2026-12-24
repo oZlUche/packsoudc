@@ -302,7 +302,7 @@ static func run_lead_lone(t: TestCase) -> void:
 	var other := TestSupport.put(rs.board, rs.items.get_def(&"pet_vulture_chick"))
 	t.not_null(other, "再放一只雏鹫")
 	t.eq(rs.compile_player().item_of(pup).stats.ensure(BattleStats.DAMAGE).percent, solo.ensure(BattleStats.DAMAGE).percent, "两只：独狼立即失效")
-	t.check(not rs.compile_player().tamer_lead.is_empty(), "两只：头狼生效（两张都拿按只数）")
+	t.check(TamerBattle.of(rs.compile_player()).lead != 0, "两只：头狼生效（两张都拿按只数）")
 	rs.board.remove(other.uid)
 	t.eq(rs.compile_player().item_of(pup).stats.ensure(BattleStats.DAMAGE).percent - solo.ensure(BattleStats.DAMAGE).percent, StatMath.from_float(2.0), "拿走：独狼恢复")
 	# 独狼的雏鹫：听伙伴出手的那条没有对象，跳过

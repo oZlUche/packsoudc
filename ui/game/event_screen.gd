@@ -483,11 +483,18 @@ func _open_local_note() -> void:
 	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)     # 顶端栏盖得住上沿，放下沿
 	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	note.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var rewrite := func() -> void: text.text = _local_intel()
+	var view := _bag_panel.get("board_view") as InventoryView
+	var rewrite := func() -> void:
+		text.text = _local_intel()
+		if view != null:     # HUNTER-03：会被套住的那把描出来
+			view.snare_key = "trick.loop_mark"
+			view.snare_uid = LocalHunter.snared(flow.run, int(flow.run.events.pending.get("hunter", -1)))
 	rewrite.call()
 	var board := flow.run.board
 	board.changed.connect(rewrite)
-	note.tree_exited.connect(func() -> void: board.changed.disconnect(rewrite))
+	note.tree_exited.connect(func() -> void:
+		if board.changed.is_connected(rewrite):     # 整屏一起拆时已经断了
+			board.changed.disconnect(rewrite))
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）

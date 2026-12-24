@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_qpaqo"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fb1vo"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_n44s7"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_fbfq1"]
+
+[resource]
+script = ExtResource("4_fbfq1")
+id = &"card_tamer_share"
+display_name = "分食"
+display_names = {
+"en": "Shared Meal"
+}
+tags = Array[StringName]([&"card_tamer_share"])

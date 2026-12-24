@@ -1,11 +1,11 @@
-## MARCUS-02：马库斯盾阵六张牌在编译之后按开战这一刻的摆法接上（[code]core/run/role_rules.gd[/code] 的 before_battle 调）。
+## MARCUS-02：马库斯盾阵六张牌在编译之后按开战这一刻的摆法接上（[method MarcusRun.compile] 调）。
 ## 设计 docs/plans/2026-12-16-marcus.md「盾阵」；牌面 docs/plans/2026-12-15-faithless-character-cards.md 马库斯表。
 ##
 ## - 【守纪】discipline（质变）：贴牌（与军功牌正交共边）的有效盾是阵首；副盾 80%、最强阵首 120% 保底由协防读
-##   [member CombatantSpec.marcus_discipline] 算（折算只有 [P07MarcusGuard] 一处）。阵首沿盾与盾的共边连通，连上的盾都算「在圈内」。
+##   [member MarcusBattle.heads] 算（折算只有 [P07MarcusGuard] 一处）。阵首沿盾与盾的共边连通，连上的盾都算「在圈内」。
 ## - 【盾后列兵】rearguard（守纪之后的连续质变）：与阵内盾共边、又不在原生圈里的武器，拿到军功牌当前阶的完整原生圈增益。
 ## - 【交叉掩护】cover（质变）：军功牌正交对侧一边是武器、另一边是武器或盾时，武器这一边直接伤害 +15%，同件只计一次。
-## - 【守住阵线】line（质变）：只开 [member CombatantSpec.marcus_line]，战斗里由 [code]core/battle/marcus_line.gd[/code] 结算。
+## - 【守住阵线】line（质变）：只开 [member MarcusBattle.line]，战斗里由 [MarcusBattle] 结算。
 ## - 【列阵】array（普通专属，可复选）：圈内盾（原生圈 + 守纪连通的阵）自身格挡铜至桂冠 +1／1／1.5／2／2.5，每次复选再 +0.5。
 ## - 【盾墙】wall（守纪之后的次生专属，可复选）：阵内每面盾每有一面共边的阵内友盾，自身格挡 +10% × 选取次数；同一邻盾多格共边只算一次。
 ## 单盾上盾墙的百分比只乘盾自己的格挡，再加列阵的固定值（[StatValue] 的通用算法），随后才进协防 / 守纪的排序折算。不改定义、不写档，每场从新编译开始。
@@ -219,12 +219,12 @@ static func apply(board: GridInventory, spec: CombatantSpec, ranks: Dictionary) 
 		return
 	var discipline := int(ranks.get("discipline", 0)) > 0
 	if int(ranks.get("line", 0)) > 0:
-		spec.marcus_line = true
+		MarcusBattle.of(spec).line = true
 	var pin := pin_of(board)
 	if pin == null:
 		return
 	if discipline:
-		spec.marcus_discipline = heads(board, spec, pin)
+		MarcusBattle.of(spec).heads = heads(board, spec, pin)
 	var bonus := shield_bonus(board, spec, int(ranks.get("array", 0)), int(ranks.get("wall", 0)) if discipline else 0, discipline)
 	for uid: int in bonus:
 		var stats: StatSet = spec.item_of(uid).stats

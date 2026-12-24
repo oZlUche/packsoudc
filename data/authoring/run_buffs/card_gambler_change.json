@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_change",
+  "display_name": "口袋里的零钱",
+  "display_names": {
+    "en": "Pocket Change"
+  },
+  "tags": [
+    "card_gambler_change"
+  ]
+}

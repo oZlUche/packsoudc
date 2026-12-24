@@ -55,12 +55,12 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var west := ItemInstance.create(r.items.get_def(&"knife"))
 	t.check(r.board.place(north, Vector2i(3, 0)), "军功牌上方放匕首")
 	t.check(r.board.place(west, Vector2i(2, 1)), "军功牌左侧放匕首")
-	var compiled := r.compile_player().marcus_opening_directions
+	var compiled := MarcusBattle.of(r.compile_player()).directions
 	t.eq(compiled.get(north.uid), 0, "正式编译识别上方武器")
 	t.eq(compiled.get(west.uid), 3, "正式编译识别左侧武器")
 	const Prebattle := preload("res://ui/game/prebattle_screen.gd")
 	var spec := r.compile_player(true)
-	t.eq(BattleContext.marcus_opening_preview(spec), [north.uid, west.uid], "战前顺序与定稿方位相同")
+	t.eq(MarcusBattle.opening_preview(spec), [north.uid, west.uid], "战前顺序与定稿方位相同")
 	var hint := Prebattle.marcus_opening_hint(r, spec)
 	t.check(hint.contains("上") and hint.contains("左"), "战前提示两件方位")
 	t.check(hint.find("上 ") < hint.find("左 "), "上方提示先于左方")
@@ -72,5 +72,5 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		t.check(false, "正式存退续玩")
 		return
 	t.eq(LevelModule.of(f.run).count_of(CARD), 1, "读档保留齐步")
-	t.eq(f.run.compile_player().marcus_opening_directions, compiled, "读档重算方位相同")
+	t.eq(MarcusBattle.of(f.run.compile_player()).directions, compiled, "读档重算方位相同")
 	Roles._extract(t, game, f)

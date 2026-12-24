@@ -17,7 +17,15 @@ func apply(ctx: RuleContext) -> void:
 	if entry.is_empty():
 		deal(ctx, damage_type, 0, mult)
 		return
-	var landed := deal(ctx, StringName(entry.get("type", damage_type)), int(entry.get("damage", 0)), mult)
+	var landed := false
+	mult = StatMath.mul(mult, ArrowTrick.rate_of(entry))     # ARROW-01：碎石箭分几下、牵线箭轻一些
+	for i in ArrowTrick.hits_of(entry):
+		var target_ := ctx.opponent()
+		if i > 0 and (target_ == null or target_.dead or not ctx.owner.is_alive()):
+			break
+		landed = deal(ctx, StringName(entry.get("type", damage_type)), int(entry.get("damage", 0)), mult) or landed
+	if landed:
+		ArrowTrick.landed(ctx, entry)
 	if int(entry.get("true", 0)) > 0:
 		DealDamage.true_hit(ctx, int(entry["true"]))     # 279 补充一：铁箭的「其中 N 点真实伤害」
 	# 175 补充五：这颗晶石的元素是**施加**的，不是伤害类型顺带的 —— 打中了才给对手叠它的那几层（[member CompiledItem.loaded] 的 applies）

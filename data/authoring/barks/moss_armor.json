@@ -1,0 +1,68 @@
+{
+  "id": "moss_armor",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘎吱。……簌簌。",
+      "texts": {
+        "en": "Creak. ...Rustle."
+      }
+    },
+    {
+      "key": "status",
+      "text": "滋……苔藓卷了边。",
+      "texts": {
+        "en": "Hiss... the moss curls."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噼啪！碎石乱飞！",
+      "texts": {
+        "en": "Crack! Chips of stone fly!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哗啦。青苔整片掉下来。",
+      "texts": {
+        "en": "Crash. The moss comes off in one sheet."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咯……咯……里面是空的。",
+      "texts": {
+        "en": "Clack... clack... it is hollow inside."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "吱——嘎。膝盖弯了。",
+      "texts": {
+        "en": "Screech. A knee gives way."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咚。咚。咚。",
+      "texts": {
+        "en": "Thud. Thud. Thud."
+      }
+    },
+    {
+      "key": "win",
+      "text": "簌簌。……不动了。",
+      "texts": {
+        "en": "Rustle. ...It goes still."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哐啷，散了一地。",
+      "texts": {
+        "en": "Clatter. It falls to pieces."
+      }
+    }
+  ]
+}

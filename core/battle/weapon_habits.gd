@@ -12,6 +12,7 @@ const SMASH := "smash"
 const WORN := "worn"
 const RETURN := "return"
 const HURRY := "hurry"
+const LATER := "later"     # SCAV-MAKE-01：余下的那一份晚一点才到
 ## 规则状态里：这次冷却已经被对手的出手缩短了多少（定点）
 const HURRIED := &"habit_hurried"
 
@@ -53,8 +54,9 @@ static func _advance(ctx: BattleContext, rt: RuleRuntime, delta: int, floor_at: 
 	return maxi(0, before - ready)
 
 
-## 抛网：对手最快就绪的那把武器推迟 [param delta]，已走的冷却不清
-static func delay_fastest(ctx: RuleContext, delta: int) -> void:
+## 抛网：对手最快就绪的那把武器推迟 [param delta]，已走的冷却不清。
+## [param every] > 0（钩绳箭）：同一件隔这么久才会再被这样推迟；最快的那件还没到时候就什么也不做
+static func delay_fastest(ctx: RuleContext, delta: int, every: int = 0) -> void:
 	var foe := ctx.opponent()
 	if foe == null or foe.dead or delta <= 0:
 		return
@@ -69,6 +71,10 @@ static func delay_fastest(ctx: RuleContext, delta: int) -> void:
 			at = t
 	if best == null:
 		return
+	if every > 0:
+		if foe.hooked_at.has(best.source_uid) and ctx.battle.now - int(foe.hooked_at[best.source_uid]) < every:
+			return
+		foe.hooked_at[best.source_uid] = ctx.battle.now
 	ctx.battle.schedule.delay_item(foe.side, best.source_uid, delta)
 	_note(ctx.battle, ctx.owner.side, DELAY, ctx.source_uid(), {"target": best.source_uid, "fp": delta})
 
@@ -108,13 +114,14 @@ static func on_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntim
 
 
 #region 飞回来的那一下
-static func send_back(ctx: RuleContext, delay: int, percent: int) -> void:
+static func send_back(ctx: RuleContext, delay: int, percent: int, phase: String = RETURN, amps: Array[DamageAmp] = []) -> void:
 	var back := RuleContext.create(ctx.battle, ctx.owner, ctx.runtime)
+	back.amps = amps
 	back.kind = RuleEngine.KIND_EXTRA
 	back.parent = ctx.parent
 	back.root = ctx.root
 	back.fire_seq = ctx.fire_seq
-	ctx.battle.flying_back.append({"due": ctx.battle.now + delay, "ctx": back, "mult": StatMath.from_percent(percent)})
+	ctx.battle.flying_back.append({"due": ctx.battle.now + delay, "ctx": back, "mult": StatMath.from_percent(percent), "phase": phase})
 
 
 static func next_due(ctx: BattleContext) -> int:
@@ -145,7 +152,7 @@ static func resolve_due(ctx: BattleContext) -> void:
 			continue
 		if rc.fire_seq >= 0:
 			ctx.push_cause(rc.fire_seq, rc.root if rc.root >= 0 else rc.fire_seq)
-		_note(ctx, rc.owner.side, RETURN, rc.source_uid(), {})
+		_note(ctx, rc.owner.side, String(row["phase"]), rc.source_uid(), {})
 		if hit.deal(rc, hit.damage_type, 0, int(row["mult"])):
 			after_hit(rc)
 		if rc.fire_seq >= 0:
@@ -178,6 +185,8 @@ static func message(e: BattleEvent, item: String, target: String) -> String:
 			return UiText.t("log.habit_worn") % [item, TextTemplate.num(StatMath.to_float(e.get_int(&"fp")))]
 		RETURN:
 			return UiText.t("log.habit_return") % item
+		LATER:
+			return UiText.t("log.habit_later") % item
 		HURRY:
 			return UiText.t("log.habit_hurry") % [item, secs]
 	return ""
