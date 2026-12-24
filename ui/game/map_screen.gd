@@ -2250,17 +2250,11 @@ func _open_confirm(node: MapNode) -> void:
 	col.add_child(ledger)
 	if fee > 0:
 		ledger.add_row(UiText.t("map.row_fee"), (UiText.t("rule.fee_goods") % goods if goods > 0 else UiText.t("map.row_fee_value") % fee) + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
-	var carried := 0
-	var carried_value := 0
 	var close := {}
 	if Exhibit.is_collector(_run):     # ROLE-COLLECTOR-01：先把交给收藏家的分出来，带回那行不再算它们
 		close = Exhibit.close_out(_run.board, maxi(0, _run.wallet.balance - maxi(0, fee)))
-	for inst in _run.board.items():
-		if (close.get("delivered", []) as Array).has((inst as ItemInstance).uid):
-			continue
-		carried += 1
-		carried_value += ItemValue.of((inst as ItemInstance).def)
-	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
+	var bringing := RunResult.bringing(_run).filter(func(i: ItemInstance) -> bool: return not (close.get("delivered", []) as Array).has(i.uid))
+	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", bringing.size()) % [bringing.size(), StorageWarning.worth(bringing, _run.board), ""])
 	if GamblerPanel.at_risk(_run) > 0:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
 	if GamblerPanel.hearts_at_risk(_run) > 0:
@@ -2285,14 +2279,11 @@ func _open_confirm(node: MapNode) -> void:
 			ledger.add_row(UiText.t("commission.way"), StatusSlate.way_text(self, w))
 	var left := _run.storage.item_count()
 	if left > 0:
-		var left_value := 0
 		var rare := 0
 		for inst in _run.storage.items():
-			var def := (inst as ItemInstance).def
-			left_value += ItemValue.of(def)
-			if def.rarity >= 2:
+			if (inst as ItemInstance).def.rarity >= 2:
 				rare += 1
-		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, left_value, UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
+		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(_run.storage.items()), UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
 	var pawned := PawnBoard.left(_run)
 	if pawned > 0:     # PAWN-01：离开前提醒一次，没赎的归商人
 		ledger.add_row(UiText.t("map.row_pawn"), UiText.tn("map.row_items", pawned) % [pawned, PawnBoard.left_value(_run), ""], UiPalette.STAMINA)
@@ -3312,10 +3303,7 @@ func open_ground_warn(to_id: int) -> void:
 	var ledger := LedgerRows.new()
 	col.add_child(ledger)
 	var left := _run.storage.item_count()
-	var value := 0
-	for inst in _run.storage.items():
-		value += ItemValue.of((inst as ItemInstance).def)
-	ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, value, ""], UiPalette.STAMINA)
+	ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(_run.storage.items()), ""], UiPalette.STAMINA)
 	col.add_child(_label(UiText.t("map.ground_note"), 14, UiPalette.DIM))
 	var never := StoneChip.toggle(UiText.t("map.ground_never"), func(): pass)
 	never.name = "Never"
