@@ -20,8 +20,9 @@ const OWED_ARMOR := 24
 const CHANGE_COIN := 6
 const QUIT_XP := 5
 const QUIT_WINS := 3
-const LINING_PCT := 20
-const LINING_BELOW := 30
+## 选一次、两次，输了退百分之几
+const LINING_PCT: Array[int] = [0, 50, 75]
+const LINING_BELOW := 60
 ## 三张底牌：件数改多少
 const DECK: Array[int] = [-1, 0, 1]
 const PLAIN: Array[int] = [0]
@@ -145,7 +146,7 @@ static func refund_of(run: RunState, stake: int) -> int:
 	if rank(run, LINING) == 0 or run.wallet.balance >= LINING_BELOW:
 		return 0
 	@warning_ignore("integer_division")
-	return stake * LINING_PCT * rank(run, LINING) / 100
+	return stake * LINING_PCT[mini(rank(run, LINING), 2)] / 100
 
 
 ## 押金扣下之前叫

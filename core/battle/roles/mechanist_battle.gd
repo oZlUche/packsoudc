@@ -24,6 +24,8 @@ var bonus: Dictionary = {}
 var preload_first := false
 ## 【调校】被带动时少耗百分之几耐力
 var discount := 0
+## 【双向传动】从动件 uid → 自己出手时只付百分之几耐力
+var own_pay: Dictionary = {}
 #endregion
 
 #region 场上的状态
@@ -59,6 +61,7 @@ func fresh() -> RoleBattle:
 	r.bonus = bonus.duplicate()
 	r.preload_first = preload_first
 	r.discount = discount
+	r.own_pay = own_pay
 	return r
 
 
@@ -172,6 +175,8 @@ func _call(driver: RuleContext, uid: int, factor: float) -> bool:
 
 
 func price(rc: RuleContext, key: StringName, amount: int) -> int:
+	if key == BattleStats.RES_STAMINA and rc.kind == RuleEngine.KIND_AUTO and own_pay.has(rc.source_uid()):
+		return roundi(amount * int(own_pay[rc.source_uid()]) / 100.0)
 	if rc.kind != RuleEngine.KIND_CALL or _outer or key != BattleStats.RES_STAMINA:
 		return amount
 	return roundi(amount * (100 - discount) / 100.0 * pow(0.9, int(cards.get("energy", 0))))
@@ -189,7 +194,7 @@ func charge_factor(driver: RuleContext, shift: int) -> float:
 	var seconds := float(state.get(PLAN_PREV, 0.0))
 	if shift > 0:
 		seconds += float(state.get("half_period", 0.0))
-	return pow(2.0, maxf(0.0, seconds - 0.6) / 1.4) if seconds > 0.0 else 1.0
+	return pow(2.0, maxf(0.0, seconds - 0.6) / 1.5) if seconds > 0.0 else 1.0
 
 
 ## 接续：仅在完整成功轮后把该来源下一次自主间隔缩短 10%。只改下一拍，不累乘。

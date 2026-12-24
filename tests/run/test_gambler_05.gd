@@ -158,8 +158,8 @@ static func run_chest(t: TestCase) -> void:
 
 
 static func run_lining(t: TestCase) -> void:
-	t.begin("翻口袋 · 押之前不到 30 金，输了退两成，向下取整")
-	for row in [[0, 29, 24, 0], [1, 29, 24, 4], [2, 29, 24, 9], [2, 30, 24, 0], [1, 10, 4, 0], [1, 10, 5, 1]]:
+	t.begin("翻口袋 · 押之前不到 60 金，输了退一半，两张退七成五，向下取整")
+	for row in [[0, 59, 24, 0], [1, 59, 24, 12], [2, 59, 24, 18], [2, 60, 24, 0], [1, 10, 1, 0], [1, 10, 5, 2]]:
 		var flow := _start(int(row[1]))
 		var rs := flow.run
 		_take(rs, M.LINING, row[0])

@@ -64,7 +64,7 @@ static func _check(t: TestCase, game: Variant) -> void:
 	if key == null:
 		return
 	t.eq(key.text, "一掷千金 不投", "默认不投")
-	t.check(line.text.contains("余 1000 金") and line.text.contains("开场物理伤害 50") and line.text.contains("开场护甲 12"), "写余款、物理、护甲：%s" % line.text)
+	t.check(line.text.contains("余 1000 金") and line.text.contains("开场物理伤害 50") and line.text.contains("开场护甲 30"), "写余款、物理、护甲：%s" % line.text)
 	key.pressed.emit()
 	t.eq(key.text, "一掷千金 10%（100 金）", "一下：10%")
 	key.pressed.emit()
@@ -80,5 +80,5 @@ static func _check(t: TestCase, game: Variant) -> void:
 	t.check(pre.start_battle(), "开战")
 	t.eq([paid[0], r.collector_throw], [100, 0], "扣一次 100，选档清掉")
 	var me := r.events.last_battle["player"] as CombatantSpec
-	t.eq(CollectorBattle.lit(me)["wealth"], {"armor": 12, "physical": 50, "stake": 100}, "打的就是战前写的")
+	t.eq(CollectorBattle.lit(me)["wealth"], {"armor": 30, "physical": 50, "stake": 100}, "打的就是战前写的")
 	pre.free()

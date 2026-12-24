@@ -15,21 +15,21 @@ static func fire(ctx: BattleContext, owner: CombatantRuntime, uid: int, kind: St
 	match kind:
 		KIND_GEAR:
 			return _apply_temp_buff(ctx, owner, StringName('gear_material_haste'), 1.0 * power, [
-				StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, 8.0)
+				StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, 5.0)
 			])
 		KIND_METAL:
 			return _apply_temp_buff(ctx, owner, StringName('gear_material_damage'), 1.0 * power, [
-				StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, 8.0)
+				StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, 5.0)
 			])
 		KIND_HERB:
-			var regen_amount := StatMath.to_float(owner.stat(BattleStats.MAX_HP)) * 0.008
+			var regen_amount := StatMath.to_float(owner.stat(BattleStats.MAX_HP)) * 0.005
 			return _apply_temp_buff(ctx, owner, StringName('gear_material_herb_regen'), 2.0 * power, [
 				StatModifier.make(BattleStats.REGEN_HP, StatModifier.Mode.ADD, regen_amount)
 			])
 		KIND_POISON:
-			return _apply_fractional(ctx, owner, uid, KIND_POISON, _enemy_target(ctx, owner), POISON_BUFF, 1.6, power)
+			return _apply_fractional(ctx, owner, uid, KIND_POISON, _enemy_target(ctx, owner), POISON_BUFF, 1.0, power)
 		KIND_FIRE:
-			return _apply_fractional(ctx, owner, uid, KIND_FIRE, _enemy_target(ctx, owner), SCORCH_BUFF, 1.6, power)
+			return _apply_fractional(ctx, owner, uid, KIND_FIRE, _enemy_target(ctx, owner), SCORCH_BUFF, 1.0, power)
 		_:
 			return false
 

@@ -3,6 +3,8 @@ class_name MechanistRun
 extends RoleRun
 
 const Roles := preload("res://core/run/role_rules.gd")
+## 【双向传动】左边那件自己出手时，只付百分之几耐力
+const OWN_PAY := 30
 
 
 func card_art() -> String:
@@ -69,6 +71,8 @@ func compile(run: RunState, spec: CombatantSpec) -> void:
 		if right == 0:
 			driven.append(uid)
 			part.stopped = Roles.rank(run, "bidirectional") == 0
+			if not part.stopped:
+				me.own_pay[uid] = OWN_PAY
 		elif right == cells.size():
 			drivers.append(uid)
 	for y in dims.w:

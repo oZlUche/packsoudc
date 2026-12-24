@@ -19,6 +19,7 @@ const HERBS_PCT: Array[int] = [0, 50, 100, 150]
 const CHEW_PCT: Array[int] = [0, 3, 6, 9]
 const STROLL_NEED: Array[int] = [0, 4, 3, 2]
 const SIDES_PCT: Array[int] = [0, 6, 12, 18]
+const SIDES_HIT: Array[int] = [0, 10, 20, 30]
 const SIDES_MAX := 3
 const THORN_PCT: Array[int] = [0, 25, 50, 75]
 const PRUNE_PCT: Array[int] = [0, 15, 30, 45]
@@ -374,6 +375,12 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 					me.prune[near] = prune
 	if sides > 0 and not fruits.is_empty():
 		var less := sides * mini(SIDES_MAX, fruits.size())
+		var hit := DamageAmp.make(&"card_gardener_sides", _at(SIDES_HIT, rank(run, "sides")) * mini(SIDES_MAX, fruits.size()), DamageAmp.When.ALWAYS, DamageAmp.At.CONFIRMED)
+		hit.tag = &"weapon"
+		hit.auto_only = true
+		hit.once = true
+		hit.shared = true
+		spec.amps.append(hit)
 		spec.first_cost_pct = 100 - roundi((100 - spec.first_cost_pct) * (100 - less) / 100.0)
 
 

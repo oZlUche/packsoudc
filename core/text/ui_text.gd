@@ -1369,7 +1369,7 @@ const TEXT := {
 	"shop.invest_pay": {"zh": "投资 %d 金", "en": "Invest %d gold"},
 	"shop.invest_more": {"zh": "追加投资 %d 金", "en": "Invest %d more gold"},
 	"shop.invest_paid": {"zh": "累计投入 %d 金", "en": "Invested %d gold"},
-	"shop.invest_dividend": {"zh": "每到一处分红 %s 金", "en": "Dividend per stop: %s gold"},
+	"shop.invest_dividend": {"zh": "头一次到一处分红 %s 金", "en": "Dividend per new stop: %s gold"},
 	"shop.invest_tip": {"zh": "架上的货不变，下次换货时换成新的货色", "en": "Goods on the shelf stay. The new mix applies from the next restock"},
 	"shop.invest_none": {"zh": "还没有入股", "en": "No share in the shop yet"},
 	"shop.invest_paused": {"zh": "奉神期间不能投资", "en": "You can't invest while serving a god"},

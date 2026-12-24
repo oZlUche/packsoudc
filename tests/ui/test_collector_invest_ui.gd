@@ -61,7 +61,7 @@ static func _check(t: TestCase, game: Variant) -> void:
 	pay.pressed.emit()
 	t.eq([r.wallet.balance, I.level(r)], [19500, 1], "付 500，升到 Ⅱ 级")
 	page = shop.services_page()
-	t.check(page != null and (page.find_child("InvestLine", true, false) as Label).text == "累计投入 500 金 · 每到一处分红 0.5 金", "留在这一页，写累计与分红")
+	t.check(page != null and (page.find_child("InvestLine", true, false) as Label).text == "累计投入 500 金 · 头一次到一处分红 3 金", "留在这一页，写累计与分红")
 	r.wallet.balance = 100
 	shop.close_services()
 	shop.open_invest()
