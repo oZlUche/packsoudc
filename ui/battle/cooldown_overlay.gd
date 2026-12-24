@@ -10,12 +10,16 @@ const MASK := Color(0.0, 0.0, 0.0, 0.55)
 ## 157：出手那一下格子亮一下（回放时刻的 0.15 秒 —— 倍速快了自然就短）
 const FLASH := Color(1.0, 0.95, 0.7, 0.4)
 const FLASH_SEC := 0.15
+const LINK_SEC := 0.6
+const LINK_W := 4.0
 
 var view: InventoryView = null
 ## uid → [这一轮开始（秒）, 就绪（秒）, 周期]
 var cycles: Dictionary = {}
 ## 157：uid → 亮到几秒（回放时刻）
 var _flash: Dictionary = {}
+## 合上的乐器：[一件, 另一件, 从几秒起]
+var _links: Array = []
 ## uid -> 亮多久（秒）
 var _flash_sec: Dictionary = {}
 ## 157：亮过几次（测试看：跳转时一次都不该有）
@@ -73,6 +77,26 @@ func delay_cycle(uid: int, at: float, by: float) -> void:
 		queue_redraw()
 
 
+## 角琴：正在走的那条冷却提前 [param by] 秒走完
+func hurry_cycle(uid: int, at: float, by: float) -> void:
+	var current: Array = cycles.get(uid, [])
+	if not current.is_empty() and float(current[1]) >= at:
+		var ready_at := maxf(at, float(current[1]) - by)
+		cycles[uid] = [float(current[0]), ready_at, ready_at - float(current[0])]
+		queue_redraw()
+
+
+## INSTR-01：两件乐器合上了，中间亮一条线
+func link(a: int, b: int, at: float) -> void:
+	_links.append([a, b, at])
+	queue_redraw()
+
+
+func linked() -> Array:
+	_links = _links.filter(func(l: Array) -> bool: return now < float(l[2]) + LINK_SEC)
+	return _links.filter(func(l: Array) -> bool: return now >= float(l[2]))
+
+
 ## 175：轮读的法杖下一下读第几颗（[param next] 0 起，一轮 [param count] 颗）；一轮只有一颗不标
 func note_step(uid: int, next: int, count: int) -> void:
 	if count <= 1:
@@ -127,6 +151,15 @@ func _draw() -> void:
 			var square := PackedVector2Array([at, at + Vector2(cell, 0), at + Vector2(cell, cell), at + Vector2(0, cell)])
 			for piece in Geometry2D.intersect_polygons(fan, square):
 				draw_colored_polygon(piece, MASK)
+	for l: Array in linked():
+		var from := view.inventory.get_item(int(l[0]))
+		var to := view.inventory.get_item(int(l[1]))
+		if from != null and to != null:
+			var a := (Vector2(from.origin) + Vector2(from.size()) * 0.5) * cell
+			var b := (Vector2(to.origin) + Vector2(to.size()) * 0.5) * cell
+			var fade := 1.0 - (now - float(l[2])) / LINK_SEC
+			draw_line(a, b, Color(0.0, 0.0, 0.0, 0.5 * fade), LINK_W + 4.0, true)
+			draw_line(a, b, Color(FLASH, fade), LINK_W, true)
 	_draw_steps(int(cell))
 
 

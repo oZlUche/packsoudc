@@ -823,6 +823,18 @@ func _apply(e: BattleEvent) -> void:
 				if word != "" and not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(word, Color.PALE_GREEN, _popup_scale())
 				return
+			if String(e.payload.get("effect", "")) == Instruments.EFFECT:     # INSTR-01：合上时亮一条线；推迟、提前的那把冷却跟着挪
+				var rung := Instruments.target_side(e)
+				if e.payload.has("target") and rung >= 0 and rung < _overlays.size():
+					match String(e.payload.get("phase", "")):
+						Instruments.PAIR:
+							if not _suppress_popups:
+								_overlays[rung].link(e.get_int(&"uid"), e.get_int(&"target"), StatMath.to_float(e.time))
+						Instruments.DELAY:
+							_overlays[rung].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+						Instruments.HURRY:
+							_overlays[rung].hurry_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+				return
 			if String(e.payload.get("effect", "")) == FlaskToss.EFFECT:     # FLASK-01：扔中了没用，飘在对手那边
 				var fizzled := FlaskToss.popup(e)
 				if fizzled != "" and not _suppress_popups and e.side >= 0 and 1 - e.side < _panels.size():

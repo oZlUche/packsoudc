@@ -101,7 +101,7 @@ const TYPE_LABELS := {
 	"convert_damage_type": "改伤害类型",     # 132
 	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高", "wear_own_block": "自己的格挡降低", "push_neighbors": "挨着的武器提前出手", "heal_missing": "恢复一部分已损生命",     # 411 / GEAR-01
 	"always": "每次都行", "cooldown": "冷却", "every_nth_fire": "每出手 N 次（只数主动出手）",
-	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害", "arrow_trick": "这种箭的本事",     # 175
+	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害", "arrow_trick": "这种箭的本事", "ring_instrument": "乐器响一次",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
 	"resource": "消耗资源", "status_stack": "消耗叠层", "charge": "充能", "uses": "限次", "chance": "概率",
 	"deal_damage": "造成伤害", "change_resource": "改资源", "apply_status": "施加状态", "remove_status": "移除状态", "stagger_weapons": "停住对手的武器", "modify_damage": "改伤害", "reflect_damage": "反弹伤害",
@@ -170,7 +170,8 @@ const ENUM_LABELS := {
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
 	"grant_need": "增益格要凑成一对（same_tempo 间隔相近 / same_name 同名）", "weapons_only": "只作用于武器", "weapon_auras": "给自己武器的加成",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",
-	"cheer": "挨着弓的武器下一次加伤", "delay": "推迟几秒", "delay_every": "同一件隔几秒", "hits": "一箭几下", "hit_percent": "每下几成伤害", "keep": "收回来的机会",     # ARROW-01
+	"stamina": "回几点耐力", "purge": "去掉几层减益", "hurry": "剩余等待缩短百分之几",     # INSTR-01
+	"cheer": "挨着的武器下一次加伤", "delay": "推迟几秒", "delay_every": "同一件隔几秒", "hits": "一箭几下", "hit_percent": "每下几成伤害", "keep": "收回来的机会",     # ARROW-01
 	"grant_link": "只记下点亮了谁，给自己的规则用", "least": "最低减到几",     # SHIELD-01
 	"grant_push": "命中后点亮的邻居提前几秒出手", "hurry_on_foe": "对手武器每出手一次缩短几秒冷却", "step_percents": "一轮每下的伤害百分数", "wear": "每命中一次伤害减几点", "wear_floor": "减到几点为止",     # WEAPON-01
 	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",

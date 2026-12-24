@@ -1,0 +1,39 @@
+{
+  "id": "bone_flute",
+  "display_name": "骨笛",
+  "display_names": {
+    "en": "Bone Flute"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "trinket",
+    "instrument"
+  ],
+  "material": "bone",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2
+        },
+        "effects": [
+          {
+            "type": "ring_instrument",
+            "stamina": 4
+          }
+        ]
+      }
+    ]
+  }
+}
