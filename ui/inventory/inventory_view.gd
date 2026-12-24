@@ -209,6 +209,8 @@ static func draw_fuse_mark(ci: CanvasItem, box: Rect2, cell: float, hot: bool) -
 
 ## 作者 10-21：只有最后点中的那件画增益槽 / 受益槽 / 装载槽（不点就都不画）；所有棋盘共用这一件
 static var focused: ItemInstance = null
+## MAP07-A：这块画的是另一块棋盘的副本（滑过以后的摆法）—— 点中的那件按 uid 认
+var mirrors_focus := false
 
 
 ## 点中一件（null = 都不点）：开着的棋盘都重画
@@ -1286,7 +1288,7 @@ func _draw_adjacency() -> void:
 	var loads := {}     # 171：晶石 uid → 拿到它的法杖（被别的法杖抢走的那把，装载格按空画）
 	for inst in inventory.items():
 		var item := inst as ItemInstance
-		if item != focused or item.def == null:
+		if focused == null or (item != focused and (not mirrors_focus or item.uid != focused.uid)) or item.def == null:
 			continue
 		_collect_overhead(marks, item)
 		var profile := GrowthProfile.adjacency_of(item)     # 256：军功牌的增益圈跟着阶走

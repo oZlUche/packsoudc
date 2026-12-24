@@ -28,6 +28,8 @@
 | bag_fold | 折角背架 | Folding Pack Frame | 机制 | 3 | 0 | 1 |  | hauling: 2；turn_bag | 整理背包时，能把普通矩形包的角格挪到外边，给奇形的东西让位。格数不变，随时能折回来。 | While arranging your pack, move corner cells of a plain rectangular bag to its outside to fit odd shapes. The bag keeps its size, and you can unfold it any time. | tech_bag_fold |  |  |  |
 | bag_ballast | 配重扣 | Counterweight Buckles | 机制 | 3 | 0 | 2 |  | hauling: 2 | 普通矩形包里两件普通材料贴着相对的两边时，合起来减重。 | Two ordinary materials against opposite edges of a plain rectangular bag weigh less together. | tech_bag_tune | {"kind": "ballast"} |  |  |
 | bag_lining | 转向衬板 | Turning Liner | 机制 | 2 | 0 | 2 | smithy |  | 给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。 | Fit a liner under one item in a bag to turn its arrows without turning the item. | tech_bag_tune | {"kind": "lining"} |  |  |
+| pattern_lab | 拆样制模 | Pattern Workshop | 机制 | 2 | 0 | 3 | smithy | smithy: 2 | 给一张配方把料先留出来；缺一份普通辅料时，还能拿两份差不多的抵上。 | Set aside materials for a recipe, and stand in for a missing common material with two similar ones. | tech_rule | {"rule": "pattern_lab"} |  |  |
+| waymark | 路标拓印 | Waymark Rubbings | 机制 | 0 | 0 | 1 | scouting |  | 在岔路上留个标记，回来时就知道离开以后哪里变了。 | Leave a mark at a fork and learn what changed when you return. | tech_rule | {"rule": "waymark"} |  |  |
 
 ## 等级
 
@@ -81,3 +83,9 @@
 | bag_lining | 1 | 0 | 1 |  |  |
 | bag_lining | 2 | 0 | 2 |  |  |
 | bag_lining | 3 | 0 | 3 |  |  |
+| pattern_lab | 1 | 0 | 1 |  |  |
+| pattern_lab | 2 | 0 | 2 |  |  |
+| pattern_lab | 3 | 0 | 3 |  |  |
+| waymark | 1 | 0 | 1 |  |  |
+| waymark | 2 | 0 | 2 |  |  |
+| waymark | 3 | 0 | 2 |  |  |

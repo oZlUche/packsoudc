@@ -174,7 +174,7 @@ func submit_many(item_id: StringName, k: int) -> int:
 	var uids: Array[int] = []
 	for inst in _meta.warehouse.items():
 		var it := inst as ItemInstance
-		if uids.size() < k and it.def != null and it.def.id == item_id:
+		if uids.size() < k and it.def != null and it.def.id == item_id and not it.is_prepped():
 			uids.append(it.uid)
 	var done := 0
 	for uid in uids:
@@ -367,7 +367,7 @@ func _alt_row(def: TechDef, lv: int) -> void:
 	_alt_keys.clear()
 	if def.alts.is_empty():
 		return
-	var row := UiTheme.hbox(6)
+	var row := UiTheme.hflow(6)     # 英文名字长，一行放不下就折行，不把右板撑宽
 	row.name = "Alts"
 	_effect.add_child(row)
 	var on := TechService.alt_of(_meta, def)
@@ -381,6 +381,10 @@ func _alt_row(def: TechDef, lv: int) -> void:
 		var at := maxi(lv, from)
 		key.disabled = locked or lv < from
 		var tip := alt.describe_level(at, _flow.buff_defs) if alt != null else (def.effect.describe_level(at, _flow.buff_defs) if def.effect != null else "")
+		if alt != null and alt.effect is TechRunMode and (alt.effect as TechRunMode).mode == TechRunMode.LISTEN:
+			var first := _first_hunted()
+			if first != null:
+				tip += "\n" + UiText.t("tech.listen_when") % Names.of(first)
 		if locked:
 			tip += "\n" + UiText.t("tech.alt_locked")
 		elif lv < from:
@@ -388,6 +392,15 @@ func _alt_row(def: TechDef, lv: int) -> void:
 		key.tooltip_text = tip
 		row.add_child(key)
 		_alt_keys[id] = key
+
+
+## 最低哪一档难度有猎手
+func _first_hunted() -> DifficultyDef:
+	var best: DifficultyDef = null
+	for d in _flow.difficulties:
+		if d.mechanics.any(func(m: RunMechanic) -> bool: return m is HunterMechanic) and (best == null or d.level < best.level):
+			best = d
+	return best
 
 
 ## 换成 [param alt] 那一种（空 = 标准的）
