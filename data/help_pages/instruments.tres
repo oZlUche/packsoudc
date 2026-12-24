@@ -10,7 +10,8 @@ display_names = {
 "en": "Instruments"
 }
 category = &"combat"
-order = 10
+group = &"combat_play"
+order = 14
 text = "乐器隔一段时间响一次，不打人，也不消耗耐力。响的时候帮自己一把，或者拖慢对手。
 
 两件不同的乐器在 {rule:ring_window} 秒以内先后响起，就会合上，这一次的效果都加倍。"

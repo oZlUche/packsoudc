@@ -5,7 +5,7 @@
     "en": "God of Skill"
   },
   "category": "faith",
-  "order": 8,
+  "order": 12,
   "text": "{faith:skill}掌管尺度、变形与结构。锻造、战技和百般手艺都归祂管。矮人、盗贼和工匠都信奉祂。\n\n武器每攻击一次，获得一层【连击】，额外攻击也算。每层提高 {faith_perk:skill:skill_momentum:haste_per}% 急速，层数不限。若有一次攻击因耐力不足而落空，连击就会清零。\n\n开局和 {level:qual} 级时选择质变牌。有些奖励高连击，有些在连击清零时生效。\n\n累积连击、每局首次获得一种工艺道具都能带来额外经验值。神坛偏爱武器、防具和工艺品，带暴击属性的祭品倍率最高。",
   "texts": {
     "en": "{faith:skill} governs measure, transformation and structure. Smithing, combat techniques and every craft fall within this god's domain. Dwarves, thieves and artisans are among the faithful.\n\nEach weapon attack, including extra attacks, adds a Combo stack. Each stack grants {faith_perk:skill:skill_momentum:haste_per}% Haste with no cap. Miss an attack for lack of Stamina and the Combo resets.\n\nChoose Transformation cards at the start and at levels {level:qual}. Some reward long Combos. Others trigger when the Combo breaks.\n\nBuilding Combo and finding each kind of Crafted item for the first time in a run earn bonus XP. Offer weapons, armor or crafted goods. Items with Crit stats earn the highest multiplier."

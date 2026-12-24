@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_1a6kk"]
+
+[resource]
+script = ExtResource("1_1a6kk")
+id = &"fight_recap"
+display_name = "看看这一场"
+display_names = {
+"en": "Reading a Fight"
+}
+category = &"combat"
+group = &"combat_rule"
+order = 9
+text = "一场打完，能看清楚发生了什么：{b}谁出了力{/b}、{b}谁在等耐力{/b}、{b}挨在哪里{/b}，都画在两边的棋盘上，一次看一样。
+
+底下一条时间线，两边的生命和耐力各一条。拖到哪一秒，上面就停在哪一秒。"
+texts = {
+"en": "After a fight you can see what happened: {b}Who hit{/b}, {b}Out of stamina{/b} and {b}What hit you{/b}, drawn on both boards, one at a time.
+
+The timeline below shows health and stamina for both sides. Drag it, and the boards show that second."
+}
+related = Array[String](["battle_and_prebattle", "stamina_and_cooldown", "extraction_and_defeat"])
+where = "战败的结算页，或者战斗回放里。"
+wheres = {
+"en": "On the results page after a defeat, or in a battle replay."
+}

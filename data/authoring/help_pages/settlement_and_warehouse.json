@@ -4,7 +4,8 @@
   "display_names": {
     "en": "Results and Warehouse"
   },
-  "order": 6,
+  "category": "meta",
+  "order": 1,
   "text": "结算时可以查看本局步数、胜负场次和等级。成功撤离后，剩余金币全部带回，带出的道具计入图鉴。战败后仍能保住已托付的道具，科技【行囊】还能保留部分剩余金币。\n\n把带回的道具拖进{zone:仓库}，或点【一键置入】。仓库里不用铺包，包会放到旁边的包架上。\n\n没收好的道具会在下次开局时放到地上，包会回到包架。把想带走的装进包里，出发时留在地上的道具会丢失。",
   "texts": {
     "en": "Results show your steps, wins, losses and final level. Extract to keep your remaining coins and record the items you brought back in the Collection. Even in defeat, you keep entrusted items. Travel Pack also saves some of your remaining coins.\n\nDrag items into the {zone:仓库} or select Put all away. The Warehouse needs no bags. Bags go on the Bag Rack beside it.\n\nAt Setup, unstored items appear on the Ground and bags return to the rack. Pack what you want to take. Anything still on the Ground when you set out is lost."
@@ -13,6 +14,7 @@
     "warehouse",
     "codex",
     "safe_box",
-    "staging_zone"
+    "staging_zone",
+    "home_tidy"
   ]
 }

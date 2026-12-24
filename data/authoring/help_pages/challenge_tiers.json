@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Challenge Tiers"
   },
-  "category": "map",
-  "order": 10,
+  "group": "map_start",
+  "order": 28,
   "text": "选好角色与装备后，在地图页点【开启挑战】。用加减切换已解锁的档位，调回普通即可关闭挑战。\n\n卷轴列出当前档位累计生效的规则，包括敌人生命和耐力的总加成。以当前最高档成功撤离，即可解锁下一档，直到最后一档。",
   "texts": {
     "en": "After choosing your character and gear, select Start challenge on the map selection page. Use plus and minus to change tiers. Return to Normal to turn challenges off.\n\nThe scroll lists all active rules, including total enemy Health and Stamina bonuses. Extract at your highest unlocked tier to unlock the next one, up to the final tier."
