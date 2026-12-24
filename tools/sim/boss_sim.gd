@@ -2,7 +2,8 @@
 ##   godot --headless --path . --script res://tools/sim/boss_sim.gd -- <场数> <输出 jsonl> [首领，用 , 隔开；空 = 全部] [行装序号，用 , 隔开；空 = 全部] [量哪几种，默认 012] [试改]
 ## 三种量法：0 = 不带首领自己的机关；1 = 带机关；2 = 带机关，而且照战前敌情改一次（换一件，或重摆一次）。
 ## 每一行是一名首领 × 一套行装 × 一种量法：赢几场、超时判输几场、被打死几场。整理成表：[code]python3 tools/sim/boss_table.py <jsonl…>[/code]
-## [试改]：先不动数据，照改过的数量，例如 [code]max_hp=300,block=2,damage=1.2[/code]。生命和格挡写改成多少，伤害写主武器乘几
+## [试改]：先不动数据，照改过的数量，例如 [code]max_hp=300,block=2,damage=1.2[/code]。生命和格挡写改成多少，伤害写主武器乘几。
+##   写 [code]second_map[/code] = 照接着走的第二张图给首领加生命
 ## 加一名首领：在 [constant BOSSES] 里写一行。首领所在的图、走法、机关都用正式的开局，脚本里不另写规则
 extends SceneTree
 
@@ -44,7 +45,8 @@ const BAGS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(3, 0), Vector2i(0, 3), V
 ## 第三种量法能换上来的东西，都不高于稀有：走完一张图时手边会有的
 const SPARES: Array[StringName] = [&"steel_round_shield", &"kite_shield", &"chain_mail", &"plate_cuirass", &"studded_leather", &"steel_greatsword",
 	&"halberd", &"steel_twin_axes", &"steel_spear", &"longbow", &"strong_salve", &"antidote_satchel", &"warding_charm"]
-const TRY_FIGHTS := 8
+const HALF_TRY := 4     # 每种改法先打这么多场，看着不差再打一半
+const TRY_FIGHTS := HALF_TRY * 2
 const SEEDS := 60
 
 var c: TestSupport.Content
@@ -92,14 +94,13 @@ func _try_numbers(boss: StringName, text: String) -> void:
 	for one in text.split(",", false):
 		var key := one.get_slice("=", 0)
 		var v := float(one.get_slice("=", 1))
-		if key != "damage":
-			def.base_stats[key] = v
-			continue
-		var main := c.items.get_def(def.signature[0])
-		var fight: CombatProfile = main.combat if main.combat != null else main.wild
-		for k in fight.base_stats:
-			if String(k) == "damage":
-				fight.base_stats[k] = float(fight.base_stats[k]) * v
+		match key:
+			"damage":
+				def.main_damage *= v
+			"second_map":
+				def.base_stats["max_hp"] = float(def.base_stats["max_hp"]) * LinkedTrip.HP_MULT
+			_:
+				def.base_stats[key] = v
 
 
 ## 正式开局，穿好第 [param k] 套，站在首领是 [param boss] 的那张图上
@@ -209,9 +210,9 @@ func _adapt(r: RunState) -> String:
 		if best >= TRY_FIGHTS or not _change(r, one):
 			_restore(r, keep)
 			continue
-		var got := int(_fight(r, TRY_FIGHTS / 2, true, 1)["wins"])
+		var got := int(_fight(r, HALF_TRY, true, 1)["wins"])
 		if got * 2 > best:
-			got += int(_fight(r, TRY_FIGHTS / 2, true, 1 + TRY_FIGHTS / 2)["wins"])
+			got += int(_fight(r, HALF_TRY, true, 1 + HALF_TRY)["wins"])
 			if got > best:
 				best = got
 				pick = one
