@@ -105,6 +105,8 @@ func ledger() -> LedgerView:
 
 ## 277 第 1 条：确认键 = 这一步的「继续」
 func confirm_key(_space: bool) -> bool:
+	if recap != null:
+		return true     # LOSS-01：正开着【看看这一场】
 	if _continue == null or _continue.disabled or not _continue.is_visible_in_tree():
 		return false
 	_continue.pressed.emit()
@@ -190,6 +192,7 @@ func _build_road() -> void:
 		col.add_child(RoadSheet.copy_button(flow, row["kind"], row["key"], row))
 	_continue = _continue_button(proceed)
 	page.add_child(_place(_continue, CONTINUE_AT, CONTINUE_SIZE))
+	_add_recap(page)
 #endregion
 
 
@@ -296,6 +299,7 @@ func _build_summary() -> void:
 		_side.visible = _ledger.is_revealed()
 	if not extracted:
 		_add_detail(page)
+		_add_recap(page)
 
 
 ## 石板上的一页：标题牌（撤离 / 战败），夜里打赢了首领的上面升起太阳
@@ -326,6 +330,29 @@ const DETAIL_TOGGLE_AT := Vector2(950, 839)
 const DETAIL_TOGGLE_SIZE := Vector2(180, 67)
 const DETAIL_TOGGLE_ART := "result/btn_small_stone"
 const DETAIL_PAD := 18
+## LOSS-01：倒在一场战斗上的，继续钮左边一枚【看看这一场】
+const RECAP_AT := Vector2(470, 839)
+var recap_key: Button = null
+
+
+func _add_recap(page: Control) -> void:
+	recap_key = null
+	var path := flow.lost_fight() if flow != null and not _r.is_extracted() else ""
+	if path == "":
+		return
+	recap_key = UiTheme.make_art_text_button(UiText.t("recap.title"), open_recap.bind(path), DETAIL_TOGGLE_ART,
+		DETAIL_TOGGLE_SIZE, DETAIL_TOGGLE_SIZE / 2.0, 20 if UiText.lang == "en" else 24, CONTINUE_BLEED)
+	recap_key.name = "RecapKey"
+	page.add_child(_place(recap_key, RECAP_AT, DETAIL_TOGGLE_SIZE))
+
+
+func escape() -> bool:
+	if recap == null:
+		return super.escape()
+	recap.close()
+	return true
+
+
 const DETAIL_ROW_PX := 22
 const DETAIL_HEAD_PX := 26
 var _detail_toggle: Button = null

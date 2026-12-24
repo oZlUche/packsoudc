@@ -95,16 +95,16 @@ const FIGHT_COST := 4
 static func spawn(graph: MapGraph, p_seed: int) -> int:
 	if graph == null or graph.entry_ids.is_empty():
 		return -1
-	var best: Array[int] = []
+	var near: Array[int] = []
 	var least := INF
 	for id in graph.entry_ids:
 		var far := _way_out(graph, id)
 		if far < least:
 			least = far
-			best.clear()
+			near.clear()
 		if far == least:
-			best.append(id)
-	return best[p_seed % best.size()]
+			near.append(id)
+	return near[p_seed % near.size()]
 
 
 static func _way_out(graph: MapGraph, from: int) -> float:

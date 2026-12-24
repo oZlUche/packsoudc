@@ -706,3 +706,51 @@ func _reopen(payload: Dictionary = {}) -> void:
 		add_child(focus_guard)
 		focus_guard.focus_first.call_deferred()
 #endregion
+
+
+#region 看看这一场（LOSS-01）
+## 开着的那页（没开 null）
+var recap: FightRecapSheet = null
+
+
+## 打开回放簿里的一场（[param path]）；读不了返回 null
+func open_recap(path: String) -> FightRecapSheet:
+	var doc := RunReplays.read(path)
+	var result := RunReplays.result_of(path, doc, _known_buffs()) if not doc.is_empty() else null
+	if result == null:
+		return null
+	if is_instance_valid(recap):
+		recap.close()
+	recap = FightRecapSheet.open(self, doc, result, [_side_name(doc), _enemy_name(doc.get("enemy_content", {}))], flow.items if flow != null else null)
+	recap.closed.connect(func() -> void: recap = null)
+	return recap
+
+
+## 我方名字：存的那一局的角色（没有角色写「我」）
+func _side_name(doc: Dictionary) -> String:
+	var ch := flow.character_of(StringName(String(doc.get("character", "")))) if flow != null else null
+	return Names.of(ch) if ch != null else UiText.t("battle.me")
+
+
+## 读档回来的场次只存了 buff id：定义从道具能施加的 + 数据目录里的 buff 查回来（查不到的不画图标）
+func _known_buffs() -> Dictionary:
+	var out := {}
+	if flow != null:
+		out.merge(flow.buff_defs)
+	if flow != null and flow.items != null:
+		for id in flow.items.ids():
+			var found := Glossary.buffs_in_item(flow.items.get_def(id))
+			for bid in found:
+				out[StringName(String(bid))] = found[bid]
+	for f in DirAccess.get_files_at("res://data/buffs"):
+		var name_ := String(f).trim_suffix(".remap")
+		if not name_.ends_with(".tres"):
+			continue
+		var def := load("res://data/buffs/" + name_) as BuffDef
+		if def != null:
+			out[def.id] = def
+	var decay := OvertimeRules.or_default(null).decay_buff()
+	if decay != null:
+		out[decay.id] = decay
+	return out
+#endregion

@@ -692,6 +692,13 @@ const TEXT := {
 	"rule.title": {"zh": "立个规矩", "en": "Set a rule"},
 	"rule.and": {"zh": "、", "en": " + "},
 	# DAILY-01 今天的路、这周的路
+	"recap.title": {"zh": "看看这一场", "en": "This Fight"},     # LOSS-01
+	"recap.power": {"zh": "谁出了力", "en": "Who hit"},
+	"recap.wait": {"zh": "谁在等耐力", "en": "Out of stamina"},
+	"recap.hurt": {"zh": "挨在哪里", "en": "What hit you"},
+	"recap.seconds": {"zh": "%.1f 秒", "en": "%.1fs"},
+	"recap.heaviest": {"zh": "最重的一下　第 %.1f 秒", "en": "Heaviest hit at %.1fs"},
+	"recap.rest": {"zh": "其余", "en": "The rest"},
 	"road.name_day": {"zh": "今天的路", "en": "Today's Road"},
 	"road.name_week": {"zh": "这周的路", "en": "This Week's Road"},
 	"road.look": {"zh": "看看", "en": "Look"},

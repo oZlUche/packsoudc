@@ -6367,6 +6367,19 @@ func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) 
 	return DamageStatsLog.append_battle(path, state.run_id, r, info, CombatantSpec.item_names(ev.last_battle.get("player", null), items))
 
 
+## LOSS-01：刚输的那一场 [回放文件, 哪一局, 第几步]；打赢了是空的
+var _lost_fight: Array = []
+
+
+## 这一局就是倒在哪一场上的（回放文件）；不是打输的（走不动了、时间到了）给空
+func lost_fight() -> String:
+	return String(_lost_fight[0]) if run != null and _lost_fight.size() == 3 and _lost_fight[1] == run.run_id and int(_lost_fight[2]) == _step_of(run) else ""
+
+
+static func _step_of(state: RunState) -> int:
+	return state.travel.history.size() if state.travel != null else 0
+
+
 ## 472（作者 12-12）：这一场的回放存进这一局的回放簿（[RunReplays]；跳过回放也写）。这一局的头一场顺手清掉这个存档位上别的局
 func _record_replay(state: RunState, node: MapNode, r: BattleResult, won: bool) -> String:
 	if slots == null or state == null or r == null:
@@ -6376,7 +6389,7 @@ func _record_replay(state: RunState, node: MapNode, r: BattleResult, won: bool) 
 	if RunReplays.count(dir) == 0:
 		RunReplays.keep_only(slot_dir, dir.get_file())
 	var ev := state.events
-	var info := {"step": state.travel.history.size() if state.travel != null else 0, "node": node.id if node != null else -1,
+	var info := {"step": _step_of(state), "node": node.id if node != null else -1,
 		"type": String(ev.last_battle.get("type", "")), "won": won, "character": String(state.character_id),
 		"enemy_content": (ev.last_battle.get("content", {}) as Dictionary).duplicate(true)}
 	return RunReplays.append(dir, r, info, ev.last_battle.get("player", null), ev.last_battle.get("enemy", null), items)
@@ -6534,6 +6547,7 @@ func _adopt(state: RunState) -> void:
 			replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
 			if replay_path != "":
 				state.mod09_ledger.claim(b_key + REPLAY_TAG)
+				_lost_fight = [] if won else [replay_path, state.run_id, _step_of(state)]
 		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and (settings.earth_battle_facts or not state.earth_trial.is_empty()) else []     # P07-1D：分担防护靠这份记录认出首次发现，战后不写也要记
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		if settings == null or not settings.earth_battle_facts:
