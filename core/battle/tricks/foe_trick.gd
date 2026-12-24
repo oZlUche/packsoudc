@@ -21,6 +21,9 @@ const ALL := {
 	&"ice_crack": "res://core/battle/tricks/ice_crack.gd",
 	&"anchor_drop": "res://core/battle/tricks/anchor_drop.gd",     # MAP07-D
 	&"tide_rise": "res://core/battle/tricks/tide_rise.gd",
+	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
+	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
+	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -116,6 +119,16 @@ func struck(_ctx: BattleContext, _packet: DamagePacket, amount: int) -> int:
 ## 自己挨到一下：返回真 = 这一下不算伤害
 func shrug(_ctx: BattleContext, _packet: DamagePacket) -> bool:
 	return false
+
+
+## ELITE-04：对面的一下落过来时自己根本不在：返回真 = 打不中，真实伤害也问
+func dodges(_ctx: BattleContext, _packet: DamagePacket) -> bool:
+	return false
+
+
+## ELITE-04：对面的生命实际回上了 [param amount]；[param direct] 假 = 每秒回血那一份
+func foe_healed(_ctx: BattleContext, _amount: int, _direct: bool) -> void:
+	pass
 
 
 ## 自己受到的伤害（格挡、易伤都算完，扣护甲之前）；真实伤害不问

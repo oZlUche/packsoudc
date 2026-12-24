@@ -1030,6 +1030,10 @@ func _on_resource_changed(key: StringName, delta: int, reason: StringName) -> vo
 		"key": String(key), "delta": delta, "reason": String(reason),
 		"current": resources.current(key), "max": resources.maximum(key),
 	})
+	if key == BattleStats.RES_HP and delta > 0 and (reason == BattleEvent.REASON_HEAL or reason == BattleEvent.REASON_REGEN):
+		var foe := ctx.opponent_of(self)
+		if foe != null and foe.trick != null:
+			foe.trick.foe_healed(ctx, delta, reason == BattleEvent.REASON_HEAL)     # ELITE-04 掏鸟窝的
 	# 103（衰竭）：生命上限掉到把当前血压成 0 也是倒下。走 mark_dead，所以蛮神的不死照常进坚持期
 	if key == BattleStats.RES_HP and reason == BattleEvent.REASON_MAX_CHANGED:
 		settle_death(ctx)

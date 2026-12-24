@@ -19,6 +19,8 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
 		&"cage_song":
 			foe.trick_names = noisy_names(run.battle_board(), run.compile_player(true))
+		&"nest_rob":     # ELITE-04
+			foe.trick_names = healing_names(run.battle_board(), run.compile_player(true))
 		&"rope_cut":
 			foe.trick_uids = bottom_uids(run.battle_board(), run.compile_player(true))
 			foe.trick_names.clear()
@@ -69,10 +71,19 @@ static func material_count(board: GridInventory) -> int:
 
 ## 会发动的非武器道具叫什么（同名只写一次），从上到下、从左到右
 static func noisy_names(board: GridInventory, me: CombatantSpec) -> Array[String]:
+	return _names_where(board, me, func(it: CompiledItem, item: ItemInstance) -> bool: return not it.rules.is_empty() and not item.def.has_tag(&"weapon"))
+
+
+## ELITE-04：会给自己回血的道具叫什么，写法同上
+static func healing_names(board: GridInventory, me: CombatantSpec) -> Array[String]:
+	return _names_where(board, me, func(it: CompiledItem, _item: ItemInstance) -> bool: return NestRob.heals(it))
+
+
+static func _names_where(board: GridInventory, me: CombatantSpec, want: Callable) -> Array[String]:
 	var hits: Array[ItemInstance] = []
 	for it in (me.items if me != null else []):
 		var item := board.get_item(it.source_uid) if board != null else null
-		if item != null and not it.rules.is_empty() and not item.def.has_tag(&"weapon"):
+		if item != null and want.call(it, item):
 			hits.append(item)
 	hits.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid if a.origin == b.origin else (a.origin.x < b.origin.x if a.origin.y == b.origin.y else a.origin.y < b.origin.y))
 	var out: Array[String] = []

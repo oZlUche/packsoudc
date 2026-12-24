@@ -88,6 +88,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		packet.cancelled = true
 		packet.element_immune = true
 
+	if victim.trick != null and not packet.cancelled and packet.source_side != victim.side and victim.trick.dodges(ctx, packet):
+		packet.cancelled = true     # ELITE-04 偷渡客躲在箱子里
 	if victim.trick != null and not packet.cancelled and not pure and packet.source_side != victim.side and victim.trick.shrug(ctx, packet):
 		packet.cancelled = true     # RUINS-FOE-01 数数的人
 

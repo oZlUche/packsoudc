@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_yra3w"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_dr0k4"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_orxjy"]
+
+[sub_resource type="Resource" id="Resource_g25ci"]
+script = ExtResource("2_dr0k4")
+common_tags = Array[StringName]([&"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_orxjy")
+id = &"stowaway"
+display_name = "偷渡客"
+display_names = {
+"en": "Stowaway"
+}
+strength = 2
+schools = Array[StringName]([&"rapid"])
+base_stats = {
+"block": 1,
+"max_hp": 225
+}
+signature = Array[StringName]([&"short_knife"])
+item_tags = Array[StringName]([&"rapid", &"food"])
+loadout = SubResource("Resource_g25ci")
+trick = &"crate_hide"
