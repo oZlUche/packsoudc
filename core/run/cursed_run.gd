@@ -42,14 +42,17 @@ static func _left(run: RunState) -> Array[StringName]:
 	return Cursed.IDS.filter(func(id: StringName) -> bool: return run.items.get_def(id) != null and not run.items.is_locked(id) and not gone.has(String(id)))
 
 
-## 最深一层的宝箱（小型区域没有深浅，不算）
+## 最深一层的宝箱。有几张图最深一层只有首领，从来不放宝箱，那就算紧挨着的上一层；小型区域没有深浅，不算
 static func deepest(run: RunState, node: MapNode) -> bool:
 	if run.map == null or node == null or run.chapter == null or run.chapter.side_area != null:
 		return false
+	var top := 0
 	for id in run.map.node_ids():
-		if run.map.get_node(id).tier > node.tier:
+		var other := run.map.get_node(id)
+		top = maxi(top, other.tier)
+		if other.type == &"chest" and other.tier > node.tier:
 			return false
-	return true
+	return node.tier >= top - 1
 
 
 ## 没有人的集市：四周的摊子里挑一摊，换掉一件摆上去

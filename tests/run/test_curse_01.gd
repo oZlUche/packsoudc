@@ -1,6 +1,8 @@
 ## CURSE-01（docs/plans/2026-12-24-cursed-things.md）：六件有毛病的东西 —— 毛病发作、伺候好两种都测；只从四处来，一局不重样
 extends RefCounted
 
+const Market := preload("res://tests/run/test_empty_market.gd")
+const MarketBase := preload("res://tests/run/test_p00_baseline.gd")
 const U1 := preload("res://tests/battle/test_unique_01.gd")
 const T := preload("res://tests/run/test_transform_01.gd")
 const PREFIX := "user://test_curse_01"
@@ -266,7 +268,7 @@ static func run_sources(t: TestCase) -> void:
 				if source != &"battle" and source != &"deep_chest" and node.type != source:
 					continue
 				var out := CursedRun.at(run, node, source)
-				t.check(out == &"" or (source != &"battle" and (source != &"deep_chest" or node.tier == top)), "%s 不该有" % source)
+				t.check(out == &"" or (source != &"battle" and (source != &"deep_chest" or node.tier >= top - 1)), "%s 不该有" % source)
 				t.eq(CursedRun.at(run, node, source), out, "再问一样")
 				asked[source] = int(asked.get(source, 0)) + 1
 				got[source] = int(got.get(source, 0)) + (1 if out != &"" else 0)
@@ -284,3 +286,54 @@ static func run_sources(t: TestCase) -> void:
 	run.board.place(ItemInstance.create(c.items.get_def(Cursed.PAGE)), Vector2i(0, 0))
 	t.check(not CursedRun._left(run).has(Cursed.PAGE), "身上有的不再出")
 	run.dispose()
+
+
+static func run_delivered(t: TestCase) -> void:
+	t.begin("来源 · 真拿得到：首领战利品里有；最深一层的宝箱开出来有；集市九摊里真摆着一件")
+	var c := TestSupport.load_content()
+	var core := 0
+	var chest := 0
+	for s in 12:
+		var run := RunState.start(c.chapter, s + 1, c.items, c.enemies, c.sets, [] as Array[StringName])
+		for id in run.map.node_ids():
+			var node := run.map.get_node(id)
+			if node.type != &"core":
+				continue
+			var want := CursedRun.at(run, node, CursedRun.CORE)
+			var got: Array = run.events.won_rolled(node, &"core", node.content)["treasure"]
+			var have := got.filter(func(x: StringName) -> bool: return Cursed.IDS.has(x))
+			t.eq(have, [] if want == &"" else [want], "种子 %d 首领" % (s + 1))
+			core += have.size()
+		run.dispose()
+	t.check(core > 0, "十二局首领至少出过一件")
+	for s in 40:
+		var run := RunState.start(c.chapter, s + 1, c.items, c.enemies, c.sets, [] as Array[StringName])
+		var node: MapNode = null
+		for id in run.map.node_ids():
+			var n := run.map.get_node(id)
+			if n.type == &"chest" and CursedRun.deepest(run, n) and CursedRun.at(run, n, CursedRun.DEEP_CHEST) != &"":
+				node = n
+		if node != null and run.events.open_chest(node):
+			var want := CursedRun.at(run, node, CursedRun.DEEP_CHEST)
+			var ids := run.events.current_search.haul().items().map(func(it: ItemInstance) -> StringName: return it.def.id)
+			t.check(ids.has(want), "箱子里有 %s" % want)
+			chest += 1
+		run.dispose()
+		if chest > 0:
+			break
+	t.check(chest > 0, "四十局里开到过一只")
+	var f := Market._flow(MarketBase._content())
+	var fairs := 0
+	for s in 8:
+		var r := Market._begin(f, s + 1)
+		var given: Array = (r.cursed.get("given", {}) as Dictionary).values()
+		var shown := 0
+		for id in r.map.node_ids():
+			for g: String in r.map.get_node(id).content.get(ShopSession.FIXED_KEY, []):
+				shown += 1 if Cursed.IDS.has(StringName(g)) else 0
+		t.eq(shown, given.size(), "记着几件，摊上就几件")
+		t.check(shown <= 1, "最多一件")
+		fairs += shown
+		f.run = null
+		r.dispose()
+	t.check(fairs > 0 and fairs < 8, "八趟里有的有、有的没有：%d" % fairs)
