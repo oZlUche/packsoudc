@@ -88,9 +88,8 @@ func set_sidebar(mode: Sidebar) -> void:
 
 
 func _build_sidebar() -> void:
-	_tabs = HBoxContainer.new()
+	_tabs = UiTheme.hbox(4)
 	var group := ButtonGroup.new()
-	_tabs.add_theme_constant_override("separation", 4)
 	_canvas.add_child(_tabs)
 	for key_ in ["pack.tab_stats", "pack.tab_body", "pack.tab_all"]:
 		var tab := StoneChip.make(UiText.t(key_), set_sidebar.bind(_tabs.get_child_count())) as StoneChip
@@ -143,10 +142,9 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		Nameplate.COMPACT_PORTRAIT, PLATE_FRAME)
 	var pad := StyleBoxEmpty.new()
 	pad.content_margin_left = 16
-	nameplate.add_theme_stylebox_override("panel", pad)
-	nameplate.name_label.add_theme_color_override("font_color", Color("fff0cc"))
-	nameplate.name_label.add_theme_font_override("font", UiPalette.cjk_font_bold())
-	nameplate.name_label.add_theme_font_size_override("font_size", 23)
+	UiTheme.box_panel(nameplate, pad)
+	UiTheme.fixed_color(nameplate.name_label, Color("fff0cc"))
+	UiTheme.typeface(nameplate.name_label, UiPalette.cjk_font_bold(), 23)
 	nameplate.badge_slot.hide()
 	_canvas.add_child(nameplate)
 	card = CharacterCard.new()
@@ -490,9 +488,8 @@ func _sync_tools() -> void:
 
 ## §6：三种查看方式（一排小签，同一时间按下一个）。切换只改棋盘怎么画
 func _build_views() -> void:
-	views = HBoxContainer.new()
+	views = UiTheme.hbox(4)
 	views.name = "Views"
-	views.add_theme_constant_override("separation", 4)
 	_canvas.add_child(views)
 	var group := ButtonGroup.new()
 	# 游戏测试 v6.51：英文大字号折成两行时，下一行签的悬浮说明盖住上一行、点不到。签名自己就说清了，不配说明

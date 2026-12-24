@@ -21,8 +21,8 @@ const SAMPLES: Array[String] = ["opening", "same_level", "upgrade", "pillar", "e
 const BOARD := Vector2i(7, 7)
 ## Borrowed pieces: [item id, cell, rotation]. Start layers: shield + knife on the edge (ground),
 ## longsword + twin blades in the middle rings (pillar), leather armor over the centre (dome)
-const KIT := [[&"round_shield", Vector2i(0, 0), 0], [&"longsword", Vector2i(2, 1), 0], [&"twin_blades", Vector2i(4, 1), 0],
-	[&"leather_armor", Vector2i(3, 3), 0], [&"knife", Vector2i(6, 5), 0]]
+const KIT := [[&"round_shield", Vector2i(0, 0), 0], [&"longsword", Vector2i(1, 2), 0], [&"twin_blades", Vector2i(4, 1), 0],
+	[&"leather_armor", Vector2i(2, 3), 1], [&"knife", Vector2i(6, 5), 0]]
 const UID_BASE := 1_600_000_000
 const STEPS: Array[String] = ["start", "look_a", "look_b", "look_b_again", "look_a2", "stale", "confirm_a", "confirm_again",
 	"move_out", "illegal", "keep", "move_in", "retry", "same_level", "upgrade", "pillar", "exhausted", "select", "close"]

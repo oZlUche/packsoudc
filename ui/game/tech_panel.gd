@@ -137,7 +137,7 @@ func _build() -> void:
 	var head := UiTheme.hbox(14)
 	col.add_child(head)
 	_plate = PanelContainer.new()
-	_plate.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UiTheme.box_panel(_plate, StyleBoxEmpty.new())
 	_plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_plate)
 	var plate_row := UiTheme.hbox(14)
@@ -573,7 +573,7 @@ func _cell(text: String, font: int, ink: Color, w: float) -> Label:
 ## 账单那套数字
 func _num(text: String, enough: bool, w: float) -> Label:
 	var n := UiTheme.make_label(text, BODY_SIZE + 2, UiTheme.STONE_INK if enough else StoneKit.RED)
-	n.add_theme_font_override("font", UiPalette.numeral_font())
+	UiTheme.typeface(n, UiPalette.numeral_font())
 	n.custom_minimum_size.x = w
 	return n
 

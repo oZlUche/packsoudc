@@ -27,7 +27,7 @@ var _list: VBoxContainer = null
 
 func setup(p_flow: GameFlow) -> void:
 	flow = p_flow
-	add_theme_constant_override("separation", 12)
+	UiTheme.spacing(self, 12)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var head := UiTheme.hbox(8)
 	add_child(head)

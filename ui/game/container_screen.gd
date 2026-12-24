@@ -87,7 +87,7 @@ func open(payload: Dictionary) -> void:
 	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.add_child(_stage)
-	_overlay_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UiTheme.box_panel(_overlay_frame, StyleBoxEmpty.new())
 
 	_boss = _session == null and flow.run != null and flow.run.boss_cleared and flow.run.boss_way_out()
 	var chest := _session != null and not _session.detached and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
@@ -250,7 +250,7 @@ func _window(key: String, with_paper: bool) -> Control:
 		var paper := StyleBoxFlat.new()
 		paper.bg_color = Color("efdbb6")
 		paper.set_corner_radius_all(8)
-		back.add_theme_stylebox_override("panel", paper)
+		UiTheme.box_panel(back, paper)
 	_stage.add_child(back)
 	# 标题坐在名牌上（没有裸字）
 	var plate := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_NAMEPLATE) as PanelContainer

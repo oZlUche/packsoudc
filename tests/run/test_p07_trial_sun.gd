@@ -47,7 +47,7 @@ static func run_samples(t: TestCase) -> void:
 	var tl := T.timeline(T.S_A1)
 	t.eq([(tl["a"] as Array).slice(0, 3), (tl["b"] as Array).slice(0, 2)], [[_fp(2.0), _fp(4.0), _fp(6.0)], [0, _fp(7.0)]], "借样原样出手：a 2、4、6 秒…，b 0、7 秒…")
 	t.eq(T.keys_of(T.S_DRAINED), ["a"], "耐力见底样本只有一件")
-	t.eq(T.foe(T.S_BLOCK)["block"], 38.0, "固定格挡样本 38")
+	t.eq(T.foe(T.S_BLOCK)["block"], 43.0, "固定格挡样本 43")
 	for s in T.SAMPLES:
 		var base := T.run(s, T.keys_of(s)[0], P.MODE_BASE, T.L_LONG)
 		var carry := T.run(s, T.keys_of(s)[-1], P.MODE_CARRY, T.L_LONG)
@@ -75,7 +75,7 @@ static func run_a1(t: TestCase) -> void:
 	t.eq(T.hit_at(b["carry"], _fp(7.0), "b")["landed"], T.hit_at(b["base"], _fp(7.0), "b")["landed"], "大锤那下与原样相同")
 	t.check(b["met"], "换接收者也达标（不是写死答案）")
 	var c := T.attempt(T.S_BLOCK, "b", T.L_NIGHT)
-	t.check(c["met"] and int(c["net"]) > 0, "固定格挡 38：白昼那下只少掉被挡后剩的，接收大锤净多")
+	t.check(c["met"] and int(c["net"]) > 0, "固定格挡 43：白昼那下只少掉被挡后剩的，接收大锤净多")
 	t.check(T.example()["met"] and T.example()["sample"] == T.S_A1, "只读示例：借样大锤一昼一夜达标")
 
 

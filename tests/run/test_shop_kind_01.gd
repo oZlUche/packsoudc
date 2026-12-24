@@ -324,7 +324,7 @@ static func frame_screen(t: TestCase, root: Window) -> void:
 			t.check(counter.bid(0), "按底价报，成交")
 			t.check(not counter.bid_box(1).editable, "收走的那格不能再填")
 		else:
-			t.check(screen.offer(f.run.board.items().filter(func(i: ItemInstance) -> bool: return s.refuse_reason(i) == "")[0].uid), "能放上秤卖")
+			t.check(screen.offer(f.run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"bandage" and s.refuse_reason(i) == "")[0].uid), "能放上秤卖")
 			t.check(s.goods_right() % 5 == 0 and s.goods_right() > 0, "按重量给钱")
 		screen.leave()
 		screen.queue_free()

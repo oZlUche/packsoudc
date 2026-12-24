@@ -32,7 +32,7 @@ var _back: Button = null
 func setup(p_flow: GameFlow, make_tile: Callable) -> void:
 	flow = p_flow
 	_make = make_tile
-	add_theme_constant_override("separation", 14)
+	UiTheme.spacing(self, 14)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var row := UiTheme.hbox(8)
 	add_child(row)

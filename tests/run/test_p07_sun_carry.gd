@@ -57,7 +57,7 @@ static func _custom(id: StringName, change: Callable, mode: String = P.MODE_CARR
 		rules.append(rr)
 	d.combat.rules = rules
 	change.call(d)
-	var b := GridInventory.new(Vector2i(4, 4), 1, false)
+	var b := GridInventory.new(Vector2i(4, 6), 1, false)
 	var inst := ItemInstance.create(d)
 	b.place(inst, Vector2i(0, 0), 0)
 	var sr: Array[AbilityRule] = [P.sun_rule()]
@@ -239,14 +239,14 @@ static func run_a2(t: TestCase) -> void:
 	for h in multi["hits"]:
 		if int(h[0]) == _fp(2.6):
 			day_hits.append(int(h[1]))
-	t.eq(day_hits, [_fp(36.0), _fp(41.4)], "多段：只有第一段让出（36），第二段照旧 41.4")
+	t.eq(day_hits, [_fp(41.0), _fp(47.15)], "多段：只有第一段让出（41），第二段照旧 47.15")
 	var mc: Array = _acts(multi, C.A_CASH)
 	t.eq(mc.size(), 1, "多段：夜里只取一次")
 	var night_hits: Array = []
 	for h in multi["hits"]:
 		if not mc.is_empty() and int(h[0]) == int(mc[0]["t"]):
 			night_hits.append(int(h[1]))
-	t.eq(night_hits, [_fp(41.4), _fp(36.0)], "多段：夜里只加在第一段")
+	t.eq(night_hits, [_fp(47.15), _fp(41.0)], "多段：夜里只加在第一段")
 	# crit: the day's share is worth what the crit made it; at night it is added after the crit
 	var always := func(d: ItemDef) -> void:
 		d.combat.base_stats["crit_chance"] = 1.0
@@ -258,14 +258,14 @@ static func run_a2(t: TestCase) -> void:
 	if cgs.size() > 0 and ccs.size() > 0:
 		var cg: Dictionary = cgs[0]
 		t.check(bool(cg["crit"]), "日击暴击")
-		t.eq(int(cg["diff"]), StatMath.mul(_fp(5.4), cm), "让出的是这一下暴击后的那份（5.4 × 暴伤），不另掷")
+		t.eq(int(cg["diff"]), StatMath.mul(_fp(6.15), cm), "让出的是这一下暴击后的那份（6.15 × 暴伤），不另掷")
 		var cc: Dictionary = ccs[0]
 		t.check(bool(cc["crit"]), "夜击也暴击")
-		t.eq(int(cc["raw_after"]), StatMath.mul(_fp(36.0), cm) + int(cg["diff"]), "夜里加在暴击之后，不再乘一次")
+		t.eq(int(cc["raw_after"]), StatMath.mul(_fp(41.0), cm) + int(cg["diff"]), "夜里加在暴击之后，不再乘一次")
 	# a card raising the day increment: only the basic share moves
 	var noon := P.run("s_even", "a", P.MODE_CARRY, P.SEED, {"day_damage": 25.0})
 	var ngs := _acts(noon, C.A_GIVE)
-	t.eq([int(ngs[0]["raw_before"]), int(ngs[0]["diff"])] if not ngs.is_empty() else [], [_fp(45.0), _fp(5.4)], "正午加到 25%：日击 45，只让出基础 15% 的 5.4")
+	t.eq([int(ngs[0]["raw_before"]), int(ngs[0]["diff"])] if not ngs.is_empty() else [], [_fp(51.25), _fp(6.15)], "正午加到 25%：日击 51.25，只让出基础 15% 的 6.15")
 	# a boundary frame: a strike exactly at sunset belongs to the phase its numbers came from
 	var at_sunset := func(d: ItemDef) -> void:
 		(d.combat.rules[0].cadence as CooldownCadence).seconds = 6.0
@@ -274,9 +274,9 @@ static func run_a2(t: TestCase) -> void:
 	t.eq(int(eh[0][0]) if not eh.is_empty() else -1, _fp(6.0), "第一下正好落在第 6 秒")
 	var gave_at_edge := _acts(edge, C.A_GIVE).size() > 0 and int(_acts(edge, C.A_GIVE)[0]["t"]) == _fp(6.0)
 	var base_edge := _custom(P.WEAPON_A, at_sunset, P.MODE_BASE, 13.0)
-	var had_share := int(base_edge["hits"][0][1]) == _fp(41.4)
+	var had_share := int(base_edge["hits"][0][1]) == _fp(47.15)
 	t.eq(gave_at_edge, had_share, "临界帧：带着昼增量的才让（这一下原值 %.1f）" % StatMath.to_float(int(base_edge["hits"][0][1])))
-	t.check(not gave_at_edge or int(eh[0][1]) == _fp(36.0), "临界帧让出时少成 36")
+	t.check(not gave_at_edge or int(eh[0][1]) == _fp(41.0), "临界帧让出时少成 41")
 
 
 static func run_hit_why(t: TestCase) -> void:
@@ -405,7 +405,7 @@ static func run_undo(t: TestCase) -> void:
 	var acts: Array = (day["lines"] as Array).map(func(l) -> String: return "%s@%s" % [String(l["act"]), str(StatMath.to_float(int(l["t"])))])
 	t.check(acts.slice(0, 5) == ["open@0.0", "give@2.6", "undo@2.6", "give@5.2", "landed@5.2"], "白昼第一下被取消：撤回，第二下再让 %s" % str(acts.slice(0, 5)))
 	var undo: Array = _acts(day, C.A_UNDO)
-	t.eq([undo.size(), String(undo[0]["of"]) if not undo.is_empty() else "", int(undo[0]["diff"]) if not undo.is_empty() else 0], [1, String(C.A_GIVE), _fp(5.4)], "撤回的是那一笔让出")
+	t.eq([undo.size(), String(undo[0]["of"]) if not undo.is_empty() else "", int(undo[0]["diff"]) if not undo.is_empty() else 0], [1, String(C.A_GIVE), _fp(6.15)], "撤回的是那一笔让出")
 	var acc: Dictionary = day["account"]
 	t.eq(int(acc["given"]), int(acc["cashed"]) + int(acc["lapsed"]), "撤回后：让出的要么取回要么作废")
 	t.eq(int(day["dealt"]) - int(base["dealt"]), int(acc["gain"]) + int(acc["loss"]), "实收 + 少打 = 两战总伤害之差")
@@ -419,8 +419,8 @@ static func run_undo(t: TestCase) -> void:
 	t.check(cashes.size() >= 2 and int(cashes[0]["t"]) == _fp(7.8) and int(cashes[1]["t"]) > _fp(7.8) and int(cashes[1]["t"]) < _fp(12.0)
 		and int(cashes[1]["from_t"]) == _fp(2.6), "留到同一夜指定件下一下再取，取的还是第 2.6 秒那笔")
 	var landed_cash := (night["lines"] as Array).filter(func(l) -> bool: return String(l["act"]) == String(C.A_LANDED) and String(l["of"]) == String(C.A_CASH))
-	t.check(not landed_cash.is_empty() and int(landed_cash[0]["change"]) == _fp(5.4) and int(landed_cash[0]["t"]) == int(cashes[1]["t"] if cashes.size() >= 2 else -1),
-		"被取消的那下不记对目标的影响，再取的那下多打 5.4")
+	t.check(not landed_cash.is_empty() and int(landed_cash[0]["change"]) == _fp(6.15) and int(landed_cash[0]["t"]) == int(cashes[1]["t"] if cashes.size() >= 2 else -1),
+		"被取消的那下不记对目标的影响，再取的那下多打 6.15")
 	var acc2: Dictionary = night["account"]
 	t.eq(int(acc2["given"]), int(acc2["cashed"]) + int(acc2["lapsed"]), "撤回取回后：账照样对得上")
 	t.eq(int(night["dealt"]) - int(base2["dealt"]), int(acc2["gain"]) + int(acc2["loss"]), "实收 + 少打 = 两战总伤害之差")
@@ -443,6 +443,6 @@ static func run_isolation(t: TestCase) -> void:
 	var a := P.run("p_even", "b", P.MODE_CARRY)
 	var b := P.run("p_even", "b", P.MODE_CARRY)
 	t.eq(JSON.stringify(a), JSON.stringify(b), "同一场打两次一样（可重放）")
-	t.eq(int(P.weapon_def("p_even", "a").combat.base_stats["damage"]), 36, "借样不改真实物品的数")
+	t.eq(int(P.weapon_def("p_even", "a").combat.base_stats["damage"]), 41, "借样不改真实物品的数")
 	t.eq(int(P.weapon_def("p_a1", "a").combat.base_stats["damage"]), 40, "借样 A 是 40")
-	t.eq(int(P.items().get_def(P.WEAPON_A).combat.base_stats["damage"]), 36, "借样后真实定义照旧 36")
+	t.eq(int(P.items().get_def(P.WEAPON_A).combat.base_stats["damage"]), 41, "借样后真实定义照旧 41")

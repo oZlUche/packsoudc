@@ -86,7 +86,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	flow = p_flow
 	font = p_font
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", int(GAP))
+	UiTheme.spacing(self, int(GAP))
 	var left := UiTheme.vbox(12)
 	add_child(left)
 	_keys_pane = UiTheme.vscroll()     # 键一多就一起缩小（[method _fit_keys]），不把整页撑高

@@ -31,13 +31,13 @@ const MODE_CARRY := "carry"    # the trial carries
 ## at night (its own sun rule's veil); stamina / regen_stamina = yours; a1 = borrowed numbers
 const SCENES := {
 	"s_even": {"group": GROUP_SINGLE, "hp": 5000.0},
-	"s_short": {"group": GROUP_SINGLE, "hp": 80.0},
+	"s_short": {"group": GROUP_SINGLE, "hp": 90.0},
 	"s_guard": {"group": GROUP_SINGLE, "hp": 5000.0, "shield": true, "veil": 1100.0},
 	"s_drained": {"group": GROUP_SINGLE, "hp": 5000.0, "stamina": 30.0, "regen_stamina": 0.2},
 	"p_a1": {"group": GROUP_PAIR, "hp": 5000.0, "a1": true},
 	"p_even": {"group": GROUP_PAIR, "hp": 5000.0},
-	"p_short": {"group": GROUP_PAIR, "hp": 170.0},
-	"p_block": {"group": GROUP_PAIR, "hp": 5000.0, "block": 38.0},
+	"p_short": {"group": GROUP_PAIR, "hp": 180.0},
+	"p_block": {"group": GROUP_PAIR, "hp": 5000.0, "block": 43.0},
 	"p_guard": {"group": GROUP_PAIR, "hp": 5000.0, "shield": true, "veil": 1100.0},
 }
 const SINGLE_SCENES: Array[String] = ["s_even", "s_short", "s_guard", "s_drained"]
@@ -121,7 +121,7 @@ static func _guarded(build: Callable) -> Variant:
 static func me(scene: String, recv: String, mode: String, sun_tune: Dictionary = {}, recv_uid: int = -1) -> Dictionary:
 	var row: Dictionary = SCENES.get(scene, SCENES["s_even"])
 	return _guarded(func() -> Dictionary:
-		var b := GridInventory.new(Vector2i(4, 4), 1, false)
+		var b := GridInventory.new(Vector2i(4, 6), 1, false)
 		var uids := {}
 		var at := {"a": Vector2i(0, 0), "b": Vector2i(1, 0)}
 		for key in keys_of(scene):

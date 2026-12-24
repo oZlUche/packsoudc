@@ -59,7 +59,7 @@ static func run_half(t: TestCase) -> void:
 	t.eq([R.half_light(31, 64), R.half_light(32, 64)], [true, false], "below half load: 31 of 64 yes, 32 (exactly half) no")
 	t.eq([R.half_light(49, 100), R.half_light(50, 100)], [true, false], "the same at 100")
 	t.eq(M.weight_of(LIGHT_KIT), 28, "the light kit weighs 28")
-	t.eq(M.weight_of(M.all_goods()), 167, "all the goods weigh 167 (real settled weights)")
+	t.eq(M.weight_of(M.all_goods()), 168, "all the goods weigh 168 (real settled weights)")
 
 
 static func run_extra(t: TestCase) -> void:
@@ -122,15 +122,15 @@ static func run_count(t: TestCase) -> void:
 
 static func run_routes(t: TestCase) -> void:
 	var want := {
-		"carry": {"none": [10, 0, [[2, 155, 0]]], "hold": [10, 0, [[2, 155, 24]]], "use": [6, 4, [[2, 155, 24]]]},
-		"light": {"none": [18, 0, [[8, 28, 0], [2, 155, 0]]], "hold": [17, 0, [[8, 28, 0], [2, 155, 24]]],
-			"use": [12, 7, [[8, 28, 0], [2, 155, 24]]]},
+		"carry": {"none": [10, 0, [[2, 156, 0]]], "hold": [10, 0, [[2, 156, 24]]], "use": [6, 4, [[2, 156, 24]]]},
+		"light": {"none": [18, 0, [[8, 28, 0], [2, 156, 0]]], "hold": [17, 0, [[8, 28, 0], [2, 156, 24]]],
+			"use": [12, 7, [[8, 28, 0], [2, 156, 24]]]},
 	}
 	for route in P.ROUTE_KEYS:
 		for v in P.VARIANTS:
 			var r := P.run_route(route, v).result()
 			t.eq([r["time"], r["fee"], r["fights"]], want[route][v], "%s / %s: time, gold paid, fights (node, weight, shield)" % [route, v])
-			t.eq([r["refused"], r["over"], r["peak"], r["hard"]], [0, false, 155, 160], "%s / %s: nothing refused, never over the hard cap" % [route, v])
+			t.eq([r["refused"], r["over"], r["peak"], r["hard"]], [0, false, 156, 160], "%s / %s: nothing refused, never over the hard cap" % [route, v])
 	var use := P.run_route("light", "use").result()
 	t.eq(use["uses"], {"03S2": 1, "03P2": 1, "03S1": 4}, "light / use: 03S2 once (4 -> 5), the stored cut once (9 -> 8), 03S1 four times")
 	t.eq([use["got"], use["used"], use["stored"], use["old"]], [1, 1, 0, 18], "one cut stored and cashed; without cards it is 18")
@@ -138,7 +138,7 @@ static func run_routes(t: TestCase) -> void:
 
 static func run_hard(t: TestCase) -> void:
 	var p := P.open(ROAD)
-	t.eq(p.weight(), 167, "everything carried: 167")
+	t.eq(p.weight(), 168, "everything carried: 168")
 	var before := [p.gold(), p.clock(), p.here(), p.p2().duplicate(true)]
 	var b := p.step_to(1, {"s1": true})
 	t.eq([b["why"], b["made"]], [R.W_OVER_HARD, false], "over the hard cap: no move")
@@ -146,7 +146,7 @@ static func run_hard(t: TestCase) -> void:
 	t.eq(p.record["uses"], [], "no card use written")
 	p.drop("keg")
 	b = p.step_to(1, {"s1": true})
-	t.eq([b["why"], b["made"], b["time"], p.gold()], ["", true, 1, 9], "12 dropped (155): it moves; 03S1 pays 1")
+	t.eq([b["why"], b["made"], b["time"], p.gold()], ["", true, 1, 9], "12 dropped (156): it moves; 03S1 pays 1")
 
 
 static func run_cancel(t: TestCase) -> void:
