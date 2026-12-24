@@ -9,7 +9,8 @@ display_name = "撤离与失败"
 display_names = {
 "en": "Extraction and Defeat"
 }
-order = 4
+group = &"map_way"
+order = 2
 text = "在撤离点选择撤离，或打赢核心战斗，即可带走棋盘上的所有道具和包。留在{zone:地上}的东西带不走。
 
 完成或跳过序章后，可前往魔法废墟。任意难度首次击败废墟核心，永久开放机关沙漏。旧图仍可选择。普通撤离可推进难度，不能开图。

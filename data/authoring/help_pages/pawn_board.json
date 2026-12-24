@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Pawn Board"
   },
-  "category": "map",
-  "order": 17,
+  "group": "map_place",
+  "order": 19,
   "text": "急着用钱，又舍不得卖，就把东西押在店里。押一件，拿这家店收购价 {rule:pawn_share}% 的现钱。押着的不占背包，也不算重量。\n\n这一局里哪家店都能赎，多付 {rule:pawn_fee}%。离开前没赎的，归商人。",
   "texts": {
     "en": "Need coins but don't want to sell? Pawn an item for {rule:pawn_share}% of what the shop pays. Pawned items take no space and weigh nothing.\n\nRedeem at any shop this run for {rule:pawn_fee}% more. Whatever you don't redeem before leaving goes to the merchant."

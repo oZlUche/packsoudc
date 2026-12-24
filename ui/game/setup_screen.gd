@@ -2111,10 +2111,15 @@ func show_page(i: int) -> void:
 		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(bar(BAR_RULE))]])     # HINT-01
 	if _page == PAGE_MAP and flow.available_difficulties().size() > 1:
 		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
+	if _page == PAGE_MAP and loose != null and loose.visible:
+		FirstMetNote.offer(self, flow, [[&"loose_ends", FirstMetNote.rect_of.bind(loose)]])
 	if _page == 1:
 		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
 			say_once(&"guide_stash_seen", UiText.t("guide.stash"), "warehouse")
-		FirstMetNote.offer(self, flow, FirstMetNote.board_things(flow, board, _board_view, true))     # HINT-01
+		var things := FirstMetNote.board_things(flow, board, _board_view, true)     # HINT-01
+		if flow.book_open():
+			things.append([CodexMet.BOOK, FirstMetNote.rect_of.bind(_book_key)])
+		FirstMetNote.offer(self, flow, things)
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])

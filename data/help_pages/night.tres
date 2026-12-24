@@ -9,8 +9,8 @@ display_name = "夜里出发"
 display_names = {
 "en": "Night Departures"
 }
-category = &"map"
-order = 13
+group = &"map_start"
+order = 30
 text = "夜里看不远，只能靠一盏{item:night_lantern}。敌人更硬，倒计时更短，搜到的和店里卖的也更好。
 
 提灯四边每空一格，就能多看一步。打赢首领，天就亮了。"

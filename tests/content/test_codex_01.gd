@@ -80,6 +80,23 @@ static func run_hidden(t: TestCase) -> void:
 	Support.cleanup(PREFIX)
 
 
+
+static func run_paced(t: TestCase) -> void:
+	t.begin("CODEX-03 · 分批露面的存档：没轮到的连名字也不列，走够了才列；名字全显时都列")
+	var f := _flow(_content())
+	var ids := func() -> Array: return f.visible_help_pages().map(func(h: HelpPageDef) -> StringName: return h.id)
+	var all: int = ids.call().size()
+	f.meta.pace = {"runs": 0, "at": 0, "lit": []}
+	t.check(not ids.call().has(&"weather") and not ids.call().has(&"rule_runs") and ids.call().has(&"terrain") and ids.call().has(&"armor"), "没轮到的不列，别的照常")
+	t.check(not f.encyclopedia().has_page("weather"), "目录、搜索里都没有")
+	f.settings.reveal_names = true
+	t.check(ids.call().has(&"weather") and ids.call().has(&"rule_runs"), "名字全显")
+	f.settings.reveal_names = false
+	f.meta.pace["runs"] = 6
+	t.eq(ids.call().size(), all, "走够了")
+	Support.cleanup(PREFIX)
+
+
 static func run_met(t: TestCase) -> void:
 	t.begin("CODEX-01 · 各样碰见了才解开：路上看得见的点、手里的东西、开着的选项、研究过的科技；隔壁以外的点不算")
 	var c := _content()
@@ -90,7 +107,7 @@ static func run_met(t: TestCase) -> void:
 	r.weather = &""
 	r.wagon = {}
 	for id in r.map.node_ids():
-		for key in [OddShop.KEY, PuzzleSpot.KEY, EliteOrigin.KEY]:
+		for key in [OddShop.KEY, PuzzleSpot.KEY, EliteOrigin.KEY, Terrain.KEY]:
 			r.map.get_node(id).content.erase(key)
 		if r.map.get_node(id).type in [&"shop", &"chest"]:
 			r.map.get_node(id).type = &"battle"
@@ -102,6 +119,7 @@ static func run_met(t: TestCase) -> void:
 		if id != here and not r.map.neighbors(here).has(id) and not r.map.get_node(id).is_visited():
 			far = r.map.get_node(id)
 	var marks := {
+		CodexMet.TERRAIN: func(n: MapNode) -> void: n.content[Terrain.KEY] = Terrain.make(Terrain.PASS),
 		CodexMet.ODD_SHOP: func(n: MapNode) -> void: n.content[OddShop.KEY] = String(OddShop.WEIGH),
 		CodexMet.SPOT: func(n: MapNode) -> void: n.content[PuzzleSpot.KEY] = {"kind": PuzzleSpot.WELL},
 		CodexMet.ELITE: func(n: MapNode) -> void: n.content[EliteOrigin.KEY] = String(EliteOrigin.HASTY),
