@@ -109,6 +109,8 @@ var playtest_all_characters: bool = ProjectSettings.get_setting("playtest/unlock
 var difficulties: Array[DifficultyDef] = []
 ## 180：调试台指定的下一局种子（-1 = 开局屏第三页随机取）；出发一次就还原，不进存档
 var next_run_seed: int = -1
+## WEATHER-01：试用、测试点名下一局的天候（[constant Weather.ALL]），开局用掉；空 = 照局外记的
+var next_weather: StringName = &""
 ## 180 §4：开局第三页出发时写（预览的圆心、半径、圈距、环数），[method begin] 交给地图屏做入局转场，用一次就清。只是画面
 var map_reveal: Dictionary = {}
 ## FACTION-04：这一趟走第二份底图（出征页选；开局那一刻读一次就清掉）
@@ -2969,6 +2971,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if second_map and AtlasPerks.can_choose(meta, chapter):
 		inputs[AtlasPerks.MAP_SEED] = AtlasPerks.seed_of(p_seed, true)     # FACTION-04
 	second_map = false
+	var sky := next_weather if next_weather != &"" else Weather.of(meta, chapter)
+	next_weather = &""
+	if sky != &"":
+		inputs[Weather.INPUT] = String(sky)     # WEATHER-01
 	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
@@ -4313,6 +4319,7 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			return
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
+		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true
 		if run != null and run.loft.get("entered", false):

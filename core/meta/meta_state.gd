@@ -72,6 +72,8 @@ var chapter_extractions: Dictionary = {}
 var boss_kills: int = 0
 ## P01：按章实证首胜与待确认的开图提示。旧档可以有入口而没有首胜。
 var core_clears: Array[StringName] = []
+## WEATHER-01：每张主图下一趟的天候 {图: 种类}，空串 = 晴天，没记 = 还没定过（也是晴天）
+var weather: Dictionary = {}
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
@@ -1206,6 +1208,7 @@ func to_dict() -> Dictionary:
 		"coach_done": coach_done.duplicate(),     # 统一教程 C
 		"briefing_seen": _names_of(briefing_seen),     # 218 补充一
 		"flags": flags.duplicate(),
+		"weather": weather.duplicate(),     # WEATHER-01：只加带默认值的字段，不升版
 		"tech_levels": tech_levels.duplicate(),
 		"tech_deposits": tech_deposits.duplicate(true),
 		"market_stock": market_stock.duplicate(true),     # 251
@@ -1374,6 +1377,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:
 		for k in d.get(key, {}):
 			(m.get(key) as Dictionary)[String(k)] = int((d[key] as Dictionary)[k])
+	for k in d["weather"] if d.get("weather") is Dictionary else {}:
+		m.weather[String(k)] = String(d["weather"][k])     # WEATHER-01
 	for key in ["score", "runs", "extractions", "deaths", "best_value", "boss_kills", "battles_won", "market_seed",
 			"insight", "insight_earned", "insight_spent"]:
 		m.set(key, int(d.get(key, 0)))

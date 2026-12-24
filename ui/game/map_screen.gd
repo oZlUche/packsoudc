@@ -2537,6 +2537,7 @@ func _refresh_kit_marks() -> void:
 	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
 		kits.tools.marked.connect(_refresh_kit_marks)
 	_view.kit_marks = kits.tools.marks() if kits != null else {}
+	_view.fogged = Weather.hidden_ids(_run)     # WEATHER-01
 
 
 ## BAG-FIELD-01：折页图囊看清了一个点

@@ -1281,6 +1281,9 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 		_strip_faith(rolled)
 	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落
 		(rolled["treasure"] as Array).append_array(map_drop_ids(node, type))
+	var spoil := Weather.herd_drop(content, enemies, items) if hooks.run_context().herd_spoils else &""     # WEATHER-01 兽群过境
+	if spoil != &"":
+		(rolled["treasure"] as Array).append(spoil)
 	var decision := {}
 	if eligible:
 		var level := difficulty_def.level if difficulty_def != null else 0
@@ -1381,6 +1384,7 @@ func _search_session(node: MapNode) -> SearchSession:
 	var session := SearchSession.new(node, rules.search, items, search_rng, _depth_of(node))
 	session.keep_rng = resume_search_rng
 	session.extra_searches = hooks.run_context().extra_searches
+	session.echo_tags = hooks.run_context().search_echo     # WEATHER-01 下雨
 	session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 	session.produce = node.produce     # 267 B
 	_apply_kind(session, node)     # 267 C
@@ -1630,8 +1634,10 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 		_visited(node)
 		return
 	var private := depth >= 0.0
-	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), hooks.run_context().shop_price_mult, bag_pool,
-		hooks.run_context().scrap_stall and not private, picker)
+	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
+	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
+		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock)
+	session.sell_mult = 1.0 if private else ctx.fair_sell
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
 	session.private = private
 	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖

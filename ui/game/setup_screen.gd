@@ -1877,6 +1877,12 @@ func _rebuild_map_list() -> void:
 			b.focus_entered.connect(func(): _show_side_tip(b, supply))
 			b.mouse_exited.connect(hide_bias_tip)
 			b.focus_exited.connect(hide_bias_tip)
+		var sky := Weather.of(flow.meta, c)
+		if sky != &"":     # WEATHER-01
+			var mark := b.hang_weather(sky)
+			mark.asked.connect(func(): _show_side_tip(b, Weather.tip(sky)))
+			mark.mouse_exited.connect(hide_bias_tip)
+			mark.focus_exited.connect(hide_bias_tip)
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
@@ -2464,6 +2470,8 @@ func encumbrance_state() -> Dictionary:
 	var ctx := RunBuffs.context(defs)
 	for e in ch.run_effects():     # 256：角色被动也算（马库斯「操练」武器减重）
 		e.modify(ctx)
+	if Weather.of(flow.meta, c) == Weather.RAIN:
+		ctx.carry_capacity_mult += Weather.RAIN_CAPACITY     # WEATHER-01：下雨带得少，出发前就算上
 	var cap := ctx.carry_capacity_of(ch.weight_capacity)     # 149：科技按百分比
 	var w := ItemWeight.total_scaled(board, ctx.weight_pct)
 	return {"weight": w, "cap": cap, "level": rules.level_of(w, cap), "rules": rules}
