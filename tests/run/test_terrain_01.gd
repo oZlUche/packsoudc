@@ -77,7 +77,7 @@ static func run_roll(t: TestCase) -> void:
 				t.check((Terrain.OF_MAP[map] as Array).has(Terrain.id_of(ground)), "%s 有 %s" % [map, ground])
 				n.content.erase(Terrain.KEY)
 			var bare := JSON.stringify(r.map.to_dict())
-			Terrain.roll_map(r)
+			TerrainRoll.roll_map(r)
 			t.eq(JSON.stringify(r.map.to_dict()), before, "%s 种子 %d：再抽一次还是一样" % [map, run_seed])
 			for id in r.map.node_ids():
 				r.map.get_node(id).content.erase(Terrain.KEY)
@@ -85,7 +85,7 @@ static func run_roll(t: TestCase) -> void:
 			fixed.run_seed = run_seed
 			fixed.chapter = f.chapter_of(map).on_fixed_map("x")
 			fixed.map = r.map
-			Terrain.roll_map(fixed)
+			TerrainRoll.roll_map(fixed)
 			t.eq(JSON.stringify(r.map.to_dict()), bare, "固定地图不抽")
 			r.dispose()
 	t.eq(seen.size(), 6, "六种都抽得到")
