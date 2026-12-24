@@ -176,6 +176,8 @@ static func leave(run: RunState) -> bool:
 		return false
 	run.root_house.inside = false
 	run.root_house.done = true
+	if run.root_house.cuts > 0:
+		SidePick.offer(run, &"root_house")
 	return true
 #endregion
 

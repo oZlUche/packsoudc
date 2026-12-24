@@ -71,7 +71,7 @@ static func candidates(run: RunState, result: RunResult, items: ItemDatabase, en
 	var out := {"items": [], "enemies": []}
 	if run == null or result == null:
 		return out
-	var base := {"run": result.run_id, "map": String(result.chapter_id), "diff": String(result.difficulty_id), "char": String(result.character_id)}
+	var base := {"run": result.run_id, "map": String(result.chapter_id), "diff": Pact.record_id(result.difficulty_id, result.difficulty_points), "char": String(result.character_id)}
 	var dmg: Dictionary = run.gallery.get("dmg", {})
 	var by_def := {}
 	for inst: ItemInstance in run._owned_now():

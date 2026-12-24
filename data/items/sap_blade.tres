@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_2ncv2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_nv027"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ipapp"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_fc4xo"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_6k6uu"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_33ir5"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_0htsn"]
+[ext_resource type="Script" path="res://core/battle/effects/wear_damage.gd" id="8_wtd74"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_yteo2"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="10_koqsb"]
+[ext_resource type="Script" path="res://core/battle/costs/charge_cost.gd" id="11_bq5ku"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="12_4j4nm"]
+[ext_resource type="Script" path="res://core/battle/effects/sip_remedy.gd" id="13_6lwtx"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="14_itydw"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="15_61wg4"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="16_4wvad"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="17_c6g20"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="18_udoqv"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="19_0soqi"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="20_6hs2k"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="21_rbwe5"]
+
+[sub_resource type="Resource" id="Resource_upyru"]
+script = ExtResource("4_fc4xo")
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_hb56n"]
+script = ExtResource("6_33ir5")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_0khjt"]
+script = ExtResource("8_wtd74")
+
+[sub_resource type="Resource" id="Resource_ufo2f"]
+script = ExtResource("9_yteo2")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_m8j4x"]
+script = ExtResource("3_ipapp")
+trigger = SubResource("Resource_ufo2f")
+cadence = SubResource("Resource_upyru")
+costs = Array[ExtResource("5_6k6uu")]([SubResource("Resource_hb56n")])
+effects = Array[ExtResource("7_0htsn")]([SubResource("Resource_0khjt")])
+
+[sub_resource type="Resource" id="Resource_fj6as"]
+script = ExtResource("10_koqsb")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_b22d6"]
+script = ExtResource("11_bq5ku")
+n = 9
+
+[sub_resource type="Resource" id="Resource_ltxig"]
+script = ExtResource("12_4j4nm")
+metadata/part_ref = &"uses_1"
+
+[sub_resource type="Resource" id="Resource_ixvas"]
+script = ExtResource("13_6lwtx")
+
+[sub_resource type="Resource" id="Resource_jy5vv"]
+script = ExtResource("14_itydw")
+direction = 1
+own_only = true
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_3rl47"]
+script = ExtResource("3_ipapp")
+trigger = SubResource("Resource_jy5vv")
+cadence = SubResource("Resource_fj6as")
+costs = Array[ExtResource("5_6k6uu")]([SubResource("Resource_b22d6"), SubResource("Resource_ltxig")])
+effects = Array[ExtResource("7_0htsn")]([SubResource("Resource_ixvas")])
+
+[sub_resource type="Resource" id="Resource_2xqau"]
+script = ExtResource("15_61wg4")
+base_stats = {
+"damage": 20
+}
+rules = Array[ExtResource("3_ipapp")]([SubResource("Resource_m8j4x"), SubResource("Resource_3rl47")])
+
+[sub_resource type="Resource" id="Resource_ha1nf"]
+script = ExtResource("20_6hs2k")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("19_0soqi")
+id = &"sap_blade"
+display_name = "挂浆刀"
+display_names = {
+"en": "Sap Blade"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ha1nf")
+rarity = 3
+value = 84
+weight = 4
+tags = Array[StringName]([&"weapon", &"melee", &"rapid", &"one_hand", &"no_random_source"])
+material = "clay"
+combat = SubResource("Resource_2xqau")

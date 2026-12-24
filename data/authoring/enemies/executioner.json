@@ -10,8 +10,9 @@
     "bleed"
   ],
   "base_stats": {
-    "max_hp": 195
+    "max_hp": 110
   },
+  "damage_scale": 0.57,
   "signature": [
     "executioner_axe"
   ],

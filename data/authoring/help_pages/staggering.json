@@ -5,14 +5,16 @@
     "en": "Staggered Start"
   },
   "category": "combat",
-  "order": 9,
+  "group": "combat_play",
+  "order": 13,
   "text": "几件兵器挤在同一刻出手，耐力容易不够。错峰装填能让其中几件的第一次晚一点，每次挪 {rule:stagger_step} 秒。\n\n只挪第一次，之后照原来的间隔走。",
   "texts": {
     "en": "When several weapons strike at the same moment, Stamina can run short. Staggered Start delays the first strike of a few of them in steps of {rule:stagger_step} s.\n\nOnly the first strike moves. After that they keep their usual pace."
   },
   "related": [
     "stamina_and_cooldown",
-    "instruments"
+    "instruments",
+    "throwing"
   ],
   "where": "科技里研究了这一项以后，指着武器或乐器的时候。",
   "wheres": {

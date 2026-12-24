@@ -25,10 +25,22 @@ const RULE := &"rule_runs"
 const RELIC := &"relics"
 const CARGO := &"cargo"
 const TROPHY := &"trophies"
-const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER, BREW, RULE, RELIC, CARGO, TROPHY]
+const TERRAIN := &"terrain"
+const THROW := &"throwing"
+const CHANGE := &"changing"
+const BEE := &"bee_slope"
+const STALL := &"front_stall"
+const HOME := &"home_tidy"
+const BOOK := &"layout_book"
+const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER, BREW, RULE, RELIC, CARGO, TROPHY,
+	TERRAIN, THROW, CHANGE, BEE, STALL, HOME, BOOK]
+## 和分批表（[Pace]）里的编号不同名的
+const PACE_IDS := {RULE: "rule_run"}
 ## 研究了那一项就算
 const TECHS := {STACK: &"board_stack", STRAP: &"bag_strap", STAGGER: &"stagger"}
 
+const FrontStall := preload("res://core/meta/front_stall.gd")
+const LayoutBook := preload("res://core/meta/layout_book.gd")
 const StarItems := preload("res://core/inventory/star_items.gd")
 
 
@@ -59,7 +71,24 @@ static func has(id: StringName, meta: MetaState, run: RunState, chapters: Array)
 			return not meta.trophies.is_empty()
 		WAYS_OUT:
 			return meta.codex_lit(SignalSmoke.ITEM)
+		BEE:
+			return chapters.any(func(c: ChapterDef) -> bool: return c.bee_rule != null and SideAreas.found(meta, c))
+		STALL:
+			return FrontStall.open(meta)
+		HOME:
+			return meta.extractions >= HomeTidy.NEED
+		BOOK:
+			return LayoutBook.unlocked(meta)
 	return TECHS.has(id) and int(meta.tech_levels.get(String(TECHS[id]), 0)) > 0
+
+
+## CODEX-03：分批露面的存档里还没轮到它：百科里连名字也不列（[method GameFlow.visible_help_pages]）
+static func paced_out(id: StringName, meta: MetaState) -> bool:
+	return id != &"" and not Pace.open(meta, PACE_IDS.get(id, String(id)))
+
+
+static func throws(def: ItemDef) -> bool:
+	return def != null and def.combat != null and ThrowOut.of_rules(def.combat.rules) != null
 
 
 ## 这一局里碰见了哪几样
@@ -75,6 +104,8 @@ static func in_run(run: RunState) -> Array[StringName]:
 		out.append(LINKED)
 	if SideAreas.is_side(run.chapter):
 		out.append(SIDE)
+	if run.chapter != null and run.chapter.bee_rule != null:
+		out.append(BEE)
 	if bool(run.wagon.get("seen", false)) or not run.smoke.is_empty():
 		out.append(WAYS_OUT)
 	if TrophyModule.of(run) != null:
@@ -88,10 +119,15 @@ static func in_run(run: RunState) -> Array[StringName]:
 			out.append(INSTRUMENT)
 		if box != null and not out.has(RELIC) and box.items().any(func(i: ItemInstance) -> bool: return Relics.is_piece(i.def)):
 			out.append(RELIC)
+		if box != null and not out.has(THROW) and box.items().any(func(i: ItemInstance) -> bool: return throws(i.def)):
+			out.append(THROW)
+		if box != null and not out.has(CHANGE) and box.items().any(func(i: ItemInstance) -> bool: return i.def != null and ItemChange.TABLE.has(i.def.id)):
+			out.append(CHANGE)
 	for node in _known(run):
 		var here := {
 			PAWN: NodeEvents.effective_type(node) == &"shop", ODD_SHOP: OddShop.of(node) != &"", SPOT: not PuzzleSpot.state(node).is_empty(),
 			CHEST: ChestTemper.of(node) != &"", ELITE: EliteOrigin.of(node.content) != &"",
+			TERRAIN: not Terrain.of(node.content).is_empty(),
 		}
 		for id: StringName in here:
 			if here[id] and not out.has(id):

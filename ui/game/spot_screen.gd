@@ -8,11 +8,13 @@ const NAMES := {
 	PuzzleSpot.SHELF: {"zh": "倒了的架子", "en": "Toppled Shelf"},
 	PuzzleSpot.WELL: {"zh": "枯井", "en": "Dry Well"},
 	PuzzleSpot.DEN: {"zh": "睡着的兽窝", "en": "Sleeping Den"},
+	PuzzleSpot.LINE: {"zh": "没停下来的流水线", "en": "The Line That Never Stopped"},     # 自己一屏（[LineScreen]），这里只有名字和说明
 }
 const HINTS := {
 	PuzzleSpot.SHELF: {"zh": "看影子挑东西。每拿一件：倒计时 −1", "en": "Pick by silhouette. Each item: Countdown −1"},
 	PuzzleSpot.WELL: {"zh": "一共四层，越深越好，绳子也越容易断。每放一层：倒计时 −1", "en": "Four layers. Deeper is better, but the rope is likelier to snap. Each layer: Countdown −1"},
 	PuzzleSpot.DEN: {"zh": "东西都看得见，野兽睡在上面。每拿一件：倒计时 −1", "en": "Everything is in plain sight, with a beast asleep on it. Each item: Countdown −1"},
+	PuzzleSpot.LINE: {"zh": "铺一条路，让东西经过机器，出来就变了样。最多用三次，每次：倒计时 −2", "en": "Lay a path through the machines and your item comes out changed. Up to 3 uses. Each use: Countdown −2"},
 }
 const T := {
 	"left": {"zh": "还能拿 %d 件", "en": "%d more to take"},
@@ -166,6 +168,7 @@ func _build_shelf(col: Container) -> void:
 			cell.tooltip_text = Names.of(cell.def)
 		cell.clicked.connect(take.bind(i))
 		grid.add_child(cell)
+	BoardCursor.on(grid, BoardHand.RowHand.new(grid.get_children, func(i: int, _twice: bool) -> void: (grid.get_child(i) as SpotCell).tap(), null, 3), [] as Array[BoardCursor])
 	if not _over():
 		_line(col, "Left", UiText.pick(T["left"]) % PuzzleSpot.takes_left(node, flow.run.events.spot_extra()))
 	_keys(col)
@@ -198,6 +201,7 @@ func _build_den(col: Container) -> void:
 	_tip = HoverTip.new()
 	add_child(_tip)
 	_tip.watch(_found_view)
+	BoardHands.on(self, null, [_found_view])
 	if not _over():
 		_found_view.actions_for = func(uid: int) -> Array:
 			return [ItemActions.make(&"quick", UiText.pick(T["take"]), func(): take(_den_uids[uid]))]
@@ -229,6 +233,8 @@ func _build_well(col: Container) -> void:
 		down.name = "Lower"
 		keys.add_child(down)
 	keys.add_child(_later())
+	if n > 0:
+		_board_hands([_found_view, _bucket_view], func() -> Array: return [[found, bucket]], keys, 0)
 
 
 func _well_boards(col: Container, n: int) -> void:
@@ -256,7 +262,8 @@ func _well_boards(col: Container, n: int) -> void:
 		_tip.watch(view)
 		view.item_double_clicked.connect(func(v: ContainerView, uid: int) -> void: swap((v as InventoryView).inventory, uid))
 	_drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
-		return target in [found, bucket] and (found.has_item(inst.uid) or bucket.has_item(inst.uid))
+		# 拖在手上时它不在任何一边，看它从哪儿来
+		return target in [found, bucket] and (_drag.source() in [found, bucket] or found.has_item(inst.uid) or bucket.has_item(inst.uid))
 	for b: GridInventory in [found, bucket]:
 		b.changed.connect(_keep)
 
@@ -337,6 +344,10 @@ class SpotCell extends Control:
 		var mb := event as InputEventMouseButton
 		if on and mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			accept_event()
+			tap()
+
+	func tap() -> void:
+		if on:
 			clicked.emit()
 
 	func _draw() -> void:

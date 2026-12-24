@@ -1,0 +1,50 @@
+{
+  "id": "twin_mirror",
+  "display_name": "对镜",
+  "display_names": {
+    "en": "Twin Mirror"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 4,
+  "value": 600,
+  "weight": 9,
+  "tags": [
+    "shield",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "gem",
+  "combat": {
+    "base_stats": {
+      "block": 7
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_damage",
+          "blocked_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "charge",
+            "n": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "amount": 14.0
+          }
+        ]
+      }
+    ]
+  }
+}

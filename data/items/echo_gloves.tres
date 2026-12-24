@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_u4bkv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_cgilk"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_1qy8n"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_28shi"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_yhsiv"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_1rtrw"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_18oi4"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_87aox"]
+
+[sub_resource type="Resource" id="Resource_vi55s"]
+script = ExtResource("7_18oi4")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("6_1rtrw")
+id = &"echo_gloves"
+display_name = "左右手"
+display_names = {
+"en": "Left and Right"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_vi55s")
+rarity = 4
+value = 135
+weight = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "leather"

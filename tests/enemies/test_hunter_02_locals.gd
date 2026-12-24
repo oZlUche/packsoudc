@@ -268,7 +268,7 @@ static func run_layout_matters(t: TestCase) -> void:
 		return n
 	var low := Bosses._board(t, c, [["leather_armor", Vector2i(0, 0)], ["shortsword", Vector2i(4, 3)], ["shortsword", Vector2i(5, 3)]])
 	var high := Bosses._board(t, c, [["leather_armor", Vector2i(0, 4)], ["shortsword", Vector2i(4, 0)], ["shortsword", Vector2i(5, 0)]])
-	var rope: Array = [wins.call(low, 160.0, &"rope_cutter", 0), wins.call(high, 160.0, &"rope_cutter", 0)]
+	var rope: Array = [wins.call(low, 230.0, &"rope_cutter", 0), wins.call(high, 230.0, &"rope_cutter", 0)]
 	t.check(rope[1] - rope[0] >= 10, "割绳人：武器在最下一行 %d / 60，皮甲垫底 %d / 60" % rope)
 	var haul: Array = [wins.call(high, 125.0, &"body_hauler", 40), wins.call(high, 125.0, &"body_hauler", 0)]
 	t.check(haul[1] - haul[0] >= 10, "背尸人：背满材料 %d / 60，不背 %d / 60" % haul)

@@ -1,0 +1,9 @@
+{
+  "id": "fuse_lamp_hook",
+  "inputs": [
+    "miners_lamp",
+    "long_hook"
+  ],
+  "output": "lamp_hook",
+  "adjacent": true
+}

@@ -9,8 +9,8 @@ display_name = "托付"
 display_names = {
 "en": "Entrusting"
 }
-category = &"map"
-order = 4
+group = &"map_way"
+order = 5
 text = "在免费撤离点选择【撤离】，再点【托付】。把要送回仓库的道具拖进格子，或双击棋盘上的道具。包不能托付。交出前，双击格子里的道具还能取回。
 
 {b}关上托付区或离开，就不能取回已交出的道具。{/b} 即使战败，它们也会送回仓库，并在结算时单独列出。

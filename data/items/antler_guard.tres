@@ -15,7 +15,7 @@
 script = ExtResource("1_st8pc")
 stat = &"haste"
 mode = 1
-amount = 8.0
+amount = 6.0
 
 [sub_resource type="Resource" id="Resource_48tai"]
 script = ExtResource("3_6vbo1")

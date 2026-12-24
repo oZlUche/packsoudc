@@ -9,8 +9,8 @@ display_name = "特别的箱子"
 display_names = {
 "en": "Unusual Chests"
 }
-category = &"map"
-order = 20
+group = &"map_place"
+order = 21
 text = "三种开法不同的宝箱。
 
 {b}拴铃箱{/b}：一开就响，会引来猎手或敌人。先用布缠住铃就没事。

@@ -43,10 +43,11 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"polearm"])
 base_stats = {
-"max_hp": 120,
+"max_hp": 90,
 "max_stamina": 36,
 "regen_stamina": 4
 }
+damage_scale = 0.74
 signature = Array[StringName]([&"short_spear"])
 item_tags = Array[StringName]([&"polearm", &"armor", &"remedy", &"food"])
 signature_by_strength = {

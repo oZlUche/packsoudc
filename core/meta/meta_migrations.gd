@@ -35,6 +35,8 @@ static func upgrade(src: Dictionary) -> Dictionary:
 				d = _v8_to_v9(d)
 			9:
 				d = _v9_to_v10(d)
+			10:
+				d = _v10_to_v11(d)
 			_:
 				push_warning("MetaMigrations: 没有 v%d → v%d 的迁移，停在 v%d" % [v, v + 1, v])
 				return d
@@ -211,4 +213,31 @@ static func _v9_to_v10(d: Dictionary) -> Dictionary:
 	var ids: Array = d.get("unlocks", [])
 	if ids.has("prologue2_done") and not ids.has("main:clockwork_hourglass"):
 		ids.append("main:clockwork_hourglass")
+	return d
+
+
+## v10 → v11（466 契约难度）：A0～A12 的阶梯换成自选加点的铜板。
+## 开过任何一档进阶（或拿过「满载而归」）的给 [constant Pact.UNLOCK]；第 N 档是在 N−1 档撤离后才开的，
+## 所以撤离过的最高点数按「最高已开档的前一档」折算；上回选的难度（旗标 `last_difficulty`）换成那一档对应的选择。
+## 旧的 `ascension_N` 解锁 id 留着不删（不丢东西），游戏里不再读。只升一次：v11 不再进这一步
+static func _v10_to_v11(d: Dictionary) -> Dictionary:
+	var ids: Array = d.get("unlocks", []) if d.get("unlocks", null) is Array else []
+	var top := 0
+	for id in ids:
+		var s := String(id)
+		if s.begins_with("ascension_") and s.substr(10).is_valid_int():
+			top = maxi(top, int(s.substr(10)))
+	var hauled := d.get("achievements", {}) is Dictionary and (d.get("achievements", {}) as Dictionary).has("big_haul")
+	if (top > 0 or hauled) and not ids.has(String(Pact.UNLOCK)):
+		ids.append(String(Pact.UNLOCK))
+	d["unlocks"] = ids
+	if top > 0:
+		d["pact_best"] = maxi(int(d.get("pact_best", 0)), Pact.points(Pact.legacy(top - 1)))
+	var flags: Dictionary = d.get("flags", {}) if d.get("flags", null) is Dictionary else {}
+	if flags.has("last_difficulty"):
+		var lv := int(flags["last_difficulty"])
+		flags.erase("last_difficulty")
+		if lv > 0:
+			d["last_pact"] = Pact.legacy(lv)
+	d["flags"] = flags
 	return d

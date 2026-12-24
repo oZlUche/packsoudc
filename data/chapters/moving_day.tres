@@ -13,6 +13,7 @@ preset_path = "res://data/maps/moving_day.json"
 
 [sub_resource type="Resource" id="Resource_bjrj8"]
 script = ExtResource("3_0dv8t")
+pick_rarity = Array[int]([3, 3, 2, 2])
 
 [sub_resource type="Resource" id="Resource_a82v5"]
 script = ExtResource("5_mu41a")

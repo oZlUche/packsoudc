@@ -10,9 +10,9 @@
   },
   "options": [
     {
-      "label": "献上棋盘上最值钱的一件（{lose_name}）",
+      "label": "献上棋盘上最值钱的一件（{lose_name}，纸符 ×{give_pool_item_count}）",
       "labels": {
-        "en": "Offer your most valuable item ({lose_name})"
+        "en": "Offer your most valuable item ({lose_name}; paper charm ×{give_pool_item_count})"
       },
       "tags": [
         "offering"
@@ -33,6 +33,11 @@
         {
           "type": "restore_vitality",
           "amount": 2
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "paper_charms",
+          "count": 2
         },
         {
           "type": "say",

@@ -69,12 +69,17 @@ static func run_fisher(t: TestCase) -> void:
 	t.begin("凿冰人 · 只有带着【寒冷】时，冰钩才加伤一半")
 	var c := _content()
 	var foe := _foe(c, &"ice_fisher", 1, 1, [&"ice_hook"])
+	var k := c.enemies.enemy(&"ice_fisher").damage_scale     # FOE-EVEN-01
 	var warm := _hits(_run(_me(c, [&"salve"], 5000.0), foe), 0).slice(0, 5)
 	var cold := _hits(_run(_chilled(_me(c, [&"salve"], 5000.0)), foe), 0).slice(0, 5)
-	t.check(warm.size() == 5 and warm.all(func(x: int) -> bool: return x == StatMath.from_float(20.0)), "不冷：每下 20（%s）" % [warm.slice(0, 3)])
-	t.check(cold.size() == 5 and cold.all(func(x: int) -> bool: return x == StatMath.from_float(30.0)), "带着寒冷：每下 30（%s）" % [cold.slice(0, 3)])
+	t.check(warm.size() == 5 and warm.all(func(x: int) -> bool: return _close(x, 20.0 * k)), "不冷：每下 20 × 他的倍数（%s）" % [warm.slice(0, 3)])
+	t.check(cold.size() == 5 and cold.all(func(x: int) -> bool: return _close(x, 30.0 * k)), "带着寒冷：再多一半（%s）" % [cold.slice(0, 3)])
 	var other := _hits(_run(_chilled(_me(c, [&"salve"], 5000.0)), _foe(c, &"frozen_sentry", 1, 1, [&"rimed_spear"])), 0).slice(0, 5)
-	t.check(other.all(func(x: int) -> bool: return x == StatMath.from_float(15.0)), "换成别的敌人，寒冷不加伤")
+	t.check(other.all(func(x: int) -> bool: return _close(x, 15.0 * c.enemies.enemy(&"frozen_sentry").damage_scale)), "换成别的敌人，寒冷不加伤")
+
+
+static func _close(got: int, want: float) -> bool:
+	return absf(StatMath.to_float(got) - want) < 0.01
 
 
 ## 开战就带 3 层寒冷；没有武器就不会消
@@ -98,8 +103,9 @@ static func run_lynx(t: TestCase) -> void:
 	for e in _run(_me(c, [&"leather_armor"], 5000.0), _foe(c, &"snow_lynx", 1)).log:
 		if e.name == BattleEvent.DAMAGE and e.side == 0 and DamagePacket.event_is_attack(e):
 			hits.append([StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"raw"))])
-	t.eq(hits.slice(0, 3), [[0.8, 34.0], [2.0, 9.0], [4.0, 9.0]], "先 34，再每 2 秒 9")
-	t.eq(hits.filter(func(h: Array) -> bool: return h[1] >= 34.0).size(), 1, "打了 %d 下，扑击只有一次" % hits.size())
+	var k := c.enemies.enemy(&"snow_lynx").damage_scale     # FOE-EVEN-01
+	t.eq(hits.slice(0, 3).map(func(h: Array) -> Array: return [h[0], snappedf(h[1] / k, 0.1)]), [[0.8, 34.0], [2.0, 9.0], [4.0, 9.0]], "先 34，再每 2 秒 9（都乘它的倍数）")
+	t.eq(hits.filter(func(h: Array) -> bool: return h[1] >= 33.9 * k).size(), 1, "打了 %d 下，扑击只有一次" % hits.size())
 
 
 static func _chills(res: BattleResult) -> Array[int]:
@@ -148,7 +154,7 @@ static func run_orders(t: TestCase) -> void:
 			foes.append(_foe(c, row[0], row[1], i))
 		var score := {}
 		for k in KITS:
-			var me := _me(c, KITS[k], 250.0)
+			var me := _me(c, KITS[k], 330.0)     # FOE-EVEN-01：走完一张主图的身子，和量表用同一个
 			var wins := 0
 			var margin := 0.0
 			for i in FIGHTS:

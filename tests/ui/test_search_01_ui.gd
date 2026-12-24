@@ -47,7 +47,7 @@ static func _texts(screen: Node) -> String:
 
 
 static func frame_shelf(t: TestCase, root: Window) -> void:
-	t.begin("SEARCH-01 架子窗：地图上写着，悬浮窗说一句；六个影子不露名字；点三下拿三件，记号撤掉")
+	t.begin("SEARCH-01 架子窗：地图上写着，悬浮窗说一句；六个影子不露名字；点四下拿四件，记号撤掉")
 	var game = _open(root, PuzzleSpot.SHELF)
 	var flow: GameFlow = game.flow
 	var at := _at(game)
@@ -59,7 +59,7 @@ static func frame_shelf(t: TestCase, root: Window) -> void:
 	for i in 6:
 		var cell: Control = s.find_child("Item%d" % i, true, false)
 		t.check(cell.tooltip_text == "" and not _texts(s).contains(Names.of(flow.items.get_def(StringName(ids[i])))), "第 %d 个不露名字" % i)
-	for i in 3:
+	for i in 4:
 		var press := InputEventMouseButton.new()
 		press.button_index = MOUSE_BUTTON_LEFT
 		press.pressed = true
@@ -83,42 +83,44 @@ static func frame_well(t: TestCase, root: Window) -> void:
 	t.check(s.find_child("Raise", true, false) == null and s.find_child("Lower", true, false).text == "放桶下去", "先放下去")
 	s.lower()
 	s = game._overlay
-	t.eq(s.find_child("Lower", true, false).text, "再放一层 · 绳断 10%", "写明概率")
+	t.eq(s.find_child("Lower", true, false).text, "再放一层 · 绳断 7%", "写明概率")
 	var node := flow.run.current_node()
 	s.found.clear()
 	s.bucket.clear()
 	var big := ItemInstance.create(flow.items.get_def(&"shortsword"), 0)
-	var three: Array[ItemInstance] = [big, ItemInstance.create(big.def, 0), ItemInstance.create(big.def, 0)]
-	for inst in three:
+	var five: Array[ItemInstance] = [big]
+	for i in 4:
+		five.append(ItemInstance.create(big.def, 0))
+	for inst in five:
 		s.found.try_add(inst)
-	for inst in three:
+	for inst in five:
 		s._found_view.item_double_clicked.emit(s._found_view, inst.uid)
-	t.eq([s.bucket.item_count(), s.found.item_count()], [2, 1], "一格宽三格长的刀，桶里只放得下两把")
-	t.eq(PuzzleSpot.box(node, "bucket", flow.items).item_count(), 2, "记回这个点")
+	t.eq([s.bucket.item_count(), s.found.item_count()], [4, 1], "一格宽三格长的刀，桶里只放得下四把")
+	t.eq(PuzzleSpot.box(node, "bucket", flow.items).item_count(), 4, "记回这个点")
 	s._bucket_view.item_double_clicked.emit(s._bucket_view, big.uid)
-	t.eq(PuzzleSpot.box(node, "bucket", flow.items).item_count(), 1, "拿出来也记")
+	t.eq(PuzzleSpot.box(node, "bucket", flow.items).item_count(), 3, "拿出来也记")
 	t.check(not s._drag.drop_filter.call(big, flow.run.storage), "不能直接丢到地上")
 	t.check(flow.hide_overlay() and flow.reopen_node(), "先收起再打开")
 	s = game._overlay
-	t.eq([s.bucket.item_count(), s.found.item_count()], [1, 2], "收起再打开还是那样")
+	t.eq([s.bucket.item_count(), s.found.item_count()], [3, 2], "收起再打开还是那样")
 	var before := flow.run.storage.items().size()
 	s.raise_bucket()
-	t.eq([flow.screen, flow.run.storage.items().size()], [GameFlow.Screen.MAP, before + 1], "桶里那一件落在脚下")
+	t.eq([flow.screen, flow.run.storage.items().size()], [GameFlow.Screen.MAP, before + 3], "桶里那三件落在脚下")
 	LS._close(game)
 
 
 static func frame_den(t: TestCase, root: Window) -> void:
-	t.begin("SEARCH-01 兽窝窗：看得见是哪只野兽、哪四件；写着这一件会不会惊醒它；英文没有漏的")
+	t.begin("SEARCH-01 兽窝窗：看得见是哪只野兽、哪五件；写着这一件会不会惊醒它；英文没有漏的")
 	var game = _open(root, PuzzleSpot.DEN)
 	var flow: GameFlow = game.flow
 	flow.step_to(_at(game))
 	var s: SpotScreen = game._overlay
 	t.check(s.find_child("Beast", true, false) != null, "野兽的名牌")
-	t.eq(s.found.item_count(), 4, "四件")
+	t.eq(s.found.item_count(), 5, "五件")
 	t.check(_texts(s).contains("不会惊醒"), "第一件没事")
 	s._found_view.item_double_clicked.emit(s._found_view, s.found.items()[0].uid)
 	s = game._overlay
-	t.eq([s.found.item_count(), _texts(s).contains("20%")], [3, true], "少一件，下一件 20%")
+	t.eq([s.found.item_count(), _texts(s).contains("20%")], [4, true], "少一件，下一件 20%")
 	UiText.lang = "en"
 	for kind in PuzzleSpot.KINDS:
 		PuzzleSpot.put(flow.run.current_node(), kind)

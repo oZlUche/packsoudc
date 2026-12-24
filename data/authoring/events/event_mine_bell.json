@@ -31,14 +31,11 @@
       ]
     },
     {
-      "label": "割下铃绳（倒计时 −{pass_time_actions}，{item:rope_coil} ×{give_item_count}）",
+      "label": "割下铃绳（{item:rope_coil} ×{give_item_count}）",
       "labels": {
-        "en": "Cut the rope down (Countdown −{pass_time_actions}, {item:rope_coil} ×{give_item_count})"
+        "en": "Cut the rope down ({item:rope_coil} ×{give_item_count})"
       },
       "outcomes": [
-        {
-          "type": "pass_time"
-        },
         {
           "type": "give_item",
           "item": "rope_coil"

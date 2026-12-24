@@ -5,6 +5,7 @@ extends RefCounted
 
 const Bosses := preload("res://tests/enemies/test_map03_ridge_bosses.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
+const LightBoss := preload("res://tests/enemies/light_boss.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const Base := preload("res://tests/run/test_p00_baseline.gd")
 const Hull := preload("res://tests/run/test_map07_hull.gd")
@@ -186,15 +187,15 @@ static func run_tide_back(t: TestCase) -> void:
 
 
 static func run_numbers(t: TestCase) -> void:
-	t.begin("MAP07-D · 首领数值：司锚人生命 640、格挡 4、铁锚 32 / 3.2 秒；涨潮夫人生命 580、格挡 1、水鞭 20 / 2 秒冰")
+	t.begin("MAP07-D · 首领数值：司锚人生命 2376、格挡 4、铁锚 83.2 / 3.2 秒；涨潮夫人生命 2172、格挡 1、水鞭 56 / 2 秒冰")
 	var c := _c()
-	for row: Array in [[ANCHOR, 640.0, 4.0, 32.0, 3.2, &"anchor_drop"], [TIDE, 580.0, 1.0, 20.0, 2.0, &"tide_rise"]]:
+	for row: Array in [[ANCHOR, 2376.0, 4.0, 83.2, 3.2, &"anchor_drop"], [TIDE, 2172.0, 1.0, 56.0, 2.0, &"tide_rise"]]:
 		var spec := Bosses._foe(c, row[0], TIER, 0)
 		t.check(absf(StatMath.to_float(spec.max_hp) - row[1]) <= 6.0, "%s 生命 %s" % [row[0], StatMath.to_float(spec.max_hp)])
 		t.check(absf(StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK)) - row[2]) <= 0.1, "%s 格挡 %s" % [row[0], StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK))])
 		t.eq(spec.items.filter(func(it: CompiledItem) -> bool: return it.tags.has(&"weapon")).size(), 1, "武器只有手里那一件，别的是随身带的")
 		var hand: CompiledItem = spec.items.filter(func(it: CompiledItem) -> bool: return it.tags.has(&"weapon"))[0]
-		t.eq([StatMath.to_float(hand.stats.total_of(BattleStats.DAMAGE)), ((hand.rules[0] as AbilityRule).cadence as CooldownCadence).seconds, spec.trick], [row[3], row[4], row[5]], "伤害、冷却、本事")
+		t.eq([snappedf(StatMath.to_float(hand.stats.total_of(BattleStats.DAMAGE)), 0.1), ((hand.rules[0] as AbilityRule).cadence as CooldownCadence).seconds, spec.trick], [row[3], row[4], row[5]], "伤害、冷却、本事")
 		t.check(FoeTrick.intel(spec) != "", "敌情有一行")
 
 
@@ -215,7 +216,7 @@ static func _wins(c: TestSupport.Content, board: GridInventory, boss: StringName
 	var n := 0
 	var me := _me(board, 300.0)
 	for i in FIGHTS:
-		var foe := EnemyKit.spec_of(Trio._build(c, boss, TIER, i)["content"], c.enemies, c.pool, c.items)
+		var foe := LightBoss.spec_of(Trio._build(c, boss, TIER, i)["content"], c)
 		n += int(BattleSim.run(me, _aim(foe, board, me, foe.trick), Trio._rng(["fight", i])).winner == 0)
 	return n
 

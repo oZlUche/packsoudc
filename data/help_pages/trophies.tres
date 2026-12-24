@@ -7,10 +7,10 @@ script = ExtResource("1_6bxiu")
 id = &"trophies"
 display_name = "首领留下的大件"
 display_names = {
-"en": "What the Boss Leaves Behind"
+"en": "Boss Trophies"
 }
-category = &"map"
-order = 22
+group = &"map_way"
+order = 11
 text = "打赢首领后，地上会多一件很大的东西。带着它不能从首领那里直接离开，得自己走到一个还开着的撤离点。
 
 搬起来以后，猎手一直知道你在哪，倒计时多给 {rule:trophy_clock} 步。每件还有自己的麻烦，搬之前先看清楚。不想要就照旧离开。"

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_xerdd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bb4kq"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_7vvsr"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_w56hw"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_tw4nc"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_g2w0u"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_mn58n"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_swgi4"]
+
+[sub_resource type="Resource" id="Resource_6f6sc"]
+script = ExtResource("7_mn58n")
+
+[sub_resource type="Resource" id="Resource_ryo6j"]
+script = ExtResource("2_bb4kq")
+stat = &"haste"
+mode = 1
+amount = 2.0
+
+[sub_resource type="Resource" id="Resource_o8vu1"]
+script = ExtResource("8_swgi4")
+who = "row"
+per = "empty_side"
+mods = Array[ExtResource("2_bb4kq")]([SubResource("Resource_ryo6j")])
+
+[resource]
+script = ExtResource("6_g2w0u")
+id = &"paper_whirl"
+display_name = "纸风车"
+display_names = {
+"en": "Paper Whirligig"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_6f6sc")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "cloth"
+weapon_auras = Array[ExtResource("8_swgi4")]([SubResource("Resource_o8vu1")])

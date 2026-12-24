@@ -1,0 +1,9 @@
+{
+  "id": "fuse_rain_boots",
+  "inputs": [
+    "felt_boots",
+    "oilskin_umbrella"
+  ],
+  "output": "rain_boots",
+  "adjacent": true
+}

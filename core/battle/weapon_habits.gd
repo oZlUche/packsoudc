@@ -26,7 +26,18 @@ static func on_cooldown(rt: RuleRuntime) -> bool:
 ## 赶车鞭：打中之后，点亮的那几把下一次出手提前。推动不算出手，不会引出别的跟随；被停住的那件最早推到放开那一刻
 static func after_hit(ctx: RuleContext) -> void:
 	Gloves.on_hit(ctx)     # GLOVE-01 架鹰手套
+	if ctx.owner.hurries_self:
+		_hurry_self(ctx)
 	push(ctx, int((ctx.owner.item_push.get(ctx.source_uid(), {}) as Dictionary).get("delta", 0)))
+
+
+## 沙漏刃：打中之后，自己带着「命中就提前」的那几条提前
+static func _hurry_self(ctx: RuleContext) -> void:
+	for rt: RuleRuntime in ctx.owner.rules:
+		if rt.source_uid == ctx.source_uid() and on_cooldown(rt) and not ctx.owner.stopped_uids.has(rt.source_uid):
+			var step := StatMath.from_float((rt.rule.cadence as CooldownCadence).hurry_on_hit)
+			if step > 0:
+				_advance(ctx.battle, rt, step, int(ctx.owner.held.get(rt.source_uid, 0)))
 
 
 ## 本件点亮的那几把下一次出手提前 [param delta]（弹簧圆盾也走这里）

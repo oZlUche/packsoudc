@@ -645,8 +645,9 @@ static func frame_first_level_pick(t: TestCase, root: Window) -> void:
 	t.check(CoachOverlay.due(flow, &"level_pick"), "还没讲过")
 	map._show_level_coach()
 	var coach: CoachOverlay = map.coach()
-	t.check(coach != null and coach.steps.size() == 2, "教练层两步：三张牌、重选（434：没摆的【禁用】键不讲）")
 	var panel: LevelPickPanel = map.level_pick_panel()
+	var paged: bool = panel != null and panel.coach_shown(&"pages")     # FIRST-HOUR-01：有角色专属那几页才讲
+	t.check(coach != null and coach.steps.size() == (3 if paged else 2), "教练层：三张牌、（有的话）角色专属页、重选（434：没摆的【禁用】键不讲）")
 	t.check(panel != null and panel.coach_rect(&"nothing") == Rect2(), "不认得的目标给空矩形")
 	t.check(panel != null and panel.coach_rect(&"remove") == Rect2() and panel.coach_rect(&"reroll") != Rect2(), "没摆的键给空矩形")
 	if coach != null:

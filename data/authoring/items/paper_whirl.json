@@ -1,0 +1,33 @@
+{
+  "id": "paper_whirl",
+  "display_name": "纸风车",
+  "display_names": {
+    "en": "Paper Whirligig"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth",
+  "weapon_auras": [
+    {
+      "who": "row",
+      "per": "empty_side",
+      "mods": [
+        {
+          "stat": "haste",
+          "mode": "MULT",
+          "amount": 2
+        }
+      ]
+    }
+  ]
+}
