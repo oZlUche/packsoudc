@@ -2,6 +2,7 @@
 ## 本地猎手约占一半，没写的图照旧；四条战斗规则；遇到时写的数就是打的数，挪动后跟着变；读档不换人；胜率和现有猎手同档相近
 extends RefCounted
 
+const Formal := preload("res://tests/run/p04_formal.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
 const Bosses := preload("res://tests/enemies/test_map03_ridge_bosses.gd")
 const Hunt := preload("res://tests/run/test_ridge_hunter_01.gd")
@@ -251,6 +252,7 @@ static func run_replay(t: TestCase) -> void:
 static func run_layout_matters(t: TestCase) -> void:
 	t.begin("HUNTER-02 · 同一套东西，照着规则改一改胜率差得远")
 	var c := _c()
+	Formal.hold_later(c.items)     # 固定种子：猎手身上的随机搬货用旧的随机池
 	var wins := func(board: GridInventory, hp: float, id: StringName, value: int) -> int:
 		var me := Trio._player(c, [], hp) if board == null else Bosses._compile(board, hp)
 		var n := 0

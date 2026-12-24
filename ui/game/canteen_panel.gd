@@ -20,6 +20,10 @@ const MENUS_MAX_H := 330.0
 const SIDE_W := 440.0
 const KEY_SIZE := Vector2(150, 48)
 const ROW_H := 48.0
+## POT-01：锅具那一列最窄多宽、挨着锅具的食材描的框
+const WARE_W := 300.0
+const BOOST_LINE := Color("e8c25a")
+const BOOST_BACK := Color(0.13, 0.12, 0.11, 0.88)
 
 var flow: GameFlow = null
 var drag: DragLayer = null
@@ -36,6 +40,8 @@ var _satiety: Label = null
 var _finals_head: Label = null
 var _finals: VBoxContainer = null
 var _pot_name: Label = null
+var _no_ware: Label = null
+var _ware_box: VBoxContainer = null
 var _save_btn: Button = null
 var _eat_btn: Button = null
 var _menu_box: VBoxContainer = null
@@ -87,6 +93,10 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_pot_name = UiTheme.make_label("", 16, StoneKit.DIM)
 	_pot_name.name = "PotName"
 	col.add_child(_pot_name)
+	_no_ware = UiTheme.make_label("", 15, StoneKit.BRASS)     # POT-01：照的配方里缺哪样锅具
+	_no_ware.name = "NoWare"
+	_no_ware.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_no_ware)
 	var keys := UiTheme.hbox(12)
 	col.add_child(keys)
 	_save_btn = UiTheme.make_stone_button(UiText.t("canteen.menu_save"), func(): save_menu(), false, KEY_SIZE, 18)
@@ -151,6 +161,12 @@ func _rebuild(c: Canteen) -> void:
 	_gap_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_gap_layer.draw.connect(_draw_gaps)
 	pot_view.add_child(_gap_layer)
+	pot_view.item_context.connect(func(_v: InventoryView, uid: int):
+		if Cookware.is_ware(_pot.get_item(uid).def):
+			ware_act(&"stow", &"", uid))
+	_ware_box = UiTheme.vbox(8)
+	_ware_box.name = "Wares"
+	_pot_box.add_child(_ware_box)
 	for g in [_store, _pot]:
 		(g as GridInventory).changed.connect(_on_grid_changed)
 
@@ -228,6 +244,7 @@ func _fill_note() -> void:
 	for t in finals:
 		_finals.add_child(UiTheme.make_label(t, 15, StoneKit.TEXT))
 	_fill_shelf()
+	_fill_wares()
 	_fill_menus()
 	if _gap_layer != null:
 		_gap_layer.queue_redraw()
@@ -284,6 +301,67 @@ func put_on_shelf() -> bool:
 #endregion
 
 
+#region POT-01 锅具
+## 每样一行：名字、有几件，有什么用，【价钱】【摆上】。没开放整块不露
+func _fill_wares() -> void:
+	if _ware_box == null:
+		return
+	UiTheme.clear_children(_ware_box)
+	if not Cookware.open(flow.meta):
+		return
+	var c := flow.meta.canteen
+	var card := StoneKit.slate(14)
+	card.custom_minimum_size.x = WARE_W
+	_ware_box.add_child(card)
+	var col := UiTheme.vbox(8)
+	card.add_child(col)
+	col.add_child(StoneKit.head(UiText.t("ware.title")))
+	for id in Cookware.ORDER:
+		var line := UiTheme.hbox(8)
+		line.name = String(id)
+		col.add_child(line)
+		var words := UiTheme.vbox(0)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(words)
+		words.add_child(StoneKit.row(Names.of(Cookware.def(id)), UiText.t("ware.owned") % [Cookware.owned(c, id), Cookware.MAX_EACH], StoneKit.DIM, 17))
+		var does := UiTheme.make_label(Cookware.does(id), 14, StoneKit.TEXT)
+		does.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.add_child(does)
+		var keys := UiTheme.vbox(4)
+		keys.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(keys)
+		var why := Cookware.why_not_buy(flow.meta, id)
+		if why != Cookware.WHY_MAX:
+			var buy := UiTheme.make_stone_button(UiText.t("ware.price") % Cookware.price(id), func(): ware_act(&"buy", id), true, WARE_KEY, 15)
+			buy.name = "Buy"
+			buy.size_flags_horizontal = Control.SIZE_FILL
+			buy.disabled = why != ""
+			buy.tooltip_text = UiText.t("ware.why_" + why) if why != "" else ""
+			keys.add_child(buy)
+		if not Cookware.spare(c, id).is_empty():
+			var put := UiTheme.make_stone_button(UiText.t("ware.put"), func(): ware_act(&"put", id), false, WARE_KEY, 15)
+			put.name = "Put"
+			put.size_flags_horizontal = Control.SIZE_FILL
+			put.disabled = c.eaten
+			put.tooltip_text = UiText.t("ware.why_eaten") if c.eaten else ""
+			keys.add_child(put)
+
+
+const WARE_KEY := Vector2(76, 34)
+
+
+## 买、摆、收一件；没成的原因写在这一锅的纸条上
+func ware_act(act: StringName, id: StringName, uid: int = 0) -> String:
+	var why := flow.cookware(act, id, uid)
+	_dirty = false
+	_fill_note.call_deferred()     # 正在处理这颗键自己的信号，下一帧再拆
+	if why != "":
+		(func(): _no_ware.text = UiText.t("ware.why_" + why); _no_ware.visible = true).call_deferred()
+	changed.emit()
+	return why
+#endregion
+
+
 #region 收藏夹
 ## 锅的名字（照收藏的 = 那份的名字，缺几样跟在后面）、【收藏】、一排菜单牌
 func _fill_menus() -> void:
@@ -292,14 +370,16 @@ func _fill_menus() -> void:
 	var n := c.menu_name()
 	var miss := c.gaps().size()
 	_pot_name.text = (n if n != "" else UiText.t("canteen.unnamed")) + ("  " + UiText.t("canteen.gaps") % miss if miss > 0 else "")
-	_save_btn.disabled = c.menus.size() >= Canteen.MAX_MENUS or c.pot.item_count() == 0
-	_eat_btn.disabled = c.eaten or c.pot.item_count() == 0     # 383
+	_no_ware.text = Cookware.missing_text(c.ware_gaps().map(func(g: Dictionary) -> String: return String(g["id"])))
+	_no_ware.visible = _no_ware.text != ""
+	_save_btn.disabled = c.menus.size() >= Canteen.MAX_MENUS or c.food_count() == 0
+	_eat_btn.disabled = c.eaten or c.food_count() == 0     # 383
 	_eat_btn.text = UiText.t("canteen.eaten_mark") if c.eaten else UiText.t("canteen.eat")
-	_eat_btn.tooltip_text = UiText.t("canteen.eaten_note") if c.eaten else (UiText.t("canteen.menu_empty_pot") if c.pot.item_count() == 0 else UiText.t("canteen.eat_tip"))
+	_eat_btn.tooltip_text = UiText.t("canteen.eaten_note") if c.eaten else (UiText.t("canteen.menu_empty_pot") if c.food_count() == 0 else UiText.t("canteen.eat_tip"))
 	_lock_pot(c.eaten)
 	if c.menus.size() >= Canteen.MAX_MENUS:
 		_save_btn.tooltip_text = UiText.t("canteen.menu_full")
-	elif c.pot.item_count() == 0:
+	elif c.food_count() == 0:
 		_save_btn.tooltip_text = UiText.t("canteen.menu_empty_pot")
 	else:
 		_save_btn.tooltip_text = UiText.t("canteen.menu_save_tip") % Canteen.MAX_MENUS
@@ -434,13 +514,23 @@ func _after_menu() -> void:
 	changed.emit()
 
 
-## 锅上缺料的那几格：照收藏的那份摆法，对不上的格子画浅红底、朱红框
+## 挨着锅具的食材描金框、写多百分之几；锅上缺料的那几格：照收藏的那份摆法，对不上的格子画浅红底、朱红框
 func _draw_gaps() -> void:
 	if pot_view == null or flow == null or flow.meta == null:
 		return
 	var px := pot_view.cell_px
-	for g in flow.meta.canteen.gaps():
-		var def := flow.items.get_def(StringName(String(g.get("id", ""))))
+	var boosts := Cookware.boosts_in(_pot)
+	for uid in boosts:
+		var box := pot_view.item_rect(uid)
+		_gap_layer.draw_rect(box.grow(-2.0), BOOST_LINE, false, 2.0)
+		var words := "+%d%%" % boosts[uid]
+		var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var tag := Rect2(box.end - Vector2(wide + 9, 21), Vector2(wide + 6, 18))
+		_gap_layer.draw_rect(tag, BOOST_BACK, true)
+		_gap_layer.draw_string(font, tag.position + Vector2(3, 14), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, BOOST_LINE)
+	for g in flow.meta.canteen.gaps() + flow.meta.canteen.ware_gaps():
+		var id := StringName(String(g.get("id", "")))
+		var def := Cookware.def(id) if Cookware.SPECS.has(id) else flow.items.get_def(id)
 		if def == null:
 			continue
 		var at := Vector2i(int(g.get("x", 0)), int(g.get("y", 0)))

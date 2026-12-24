@@ -2,7 +2,8 @@
 ## 仓库里自己的东西摆成 A、B 两套，对同一个打赢过的敌人各打一场。
 ##
 ## 每一场都在**一份局外的副本**里走正式的开局和开战（[method GameFlow.begin] → [method GameFlow.step_to] → [method GameFlow.start_battle]），
-## 打完整份丢掉：弹药、药品、仓库、胜场、图鉴、委托、成就都记在副本上，真的那份一个字不动。
+## 打完整份丢掉：弹药、药品、仓库、胜场、图鉴、委托、成就都记在副本上，真的那份一个字不动
+## （手头有「照着样子来」那张纸条时，赢了会记下用的是哪几件，[method JointNotes.record_sample]）。
 extends RefCounted
 
 const Self := preload("res://core/run/array_bench.gd")
@@ -282,6 +283,8 @@ func fight(side: int) -> Dictionary:
 		flow.save_meta()
 	if not results[side].is_empty():
 		results[side].merge({"foe": foe, "rows": rows(side)})
+		if bool(results[side]["won"]) and JointNotes.record_sample(flow.meta, boards[side]):     # NOTE-03「照着样子来」
+			flow.save_meta()
 	return results[side]
 
 

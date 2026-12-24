@@ -39,12 +39,16 @@ static var faith_probe: Callable = Callable()
 static var player_spec_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
 static var weight_probe: Callable = Callable()
+## TECH-TREE-03【驮架】：一局里现在减了哪几件（[method RunState.haul_frame]）；不在局里不写
+static var frame_probe: Callable = Callable()
 ## KIT-01：局内器具的一句（封蜡秤记下的价、「本图只有一家店」）—— `func(inst) -> String`；没接 = 不写
 static var kit_probe: Callable = Callable()
 ## SKILL-HUNDRED-01：拿了【百器成招】时一件东西出哪一招（`func(inst) -> String`；没接 / 不出招 = 空）
 static var hundred_probe: Callable = Callable()
 ## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么 [[名称, 数值]…], "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
 static var flesh_probe: Callable = Callable()
+## PAGES-02：包每第几次走到新地方免一步（ItemDef → int，挎包变好后比表里早一次）；没接上照表里的写
+static var new_place_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -128,7 +132,7 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 	if def.bag_entrust_uses > 0:
 		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
 	if def.bag_new_place_every > 0:
-		out.append(UiText.t("tip.bag_new_place") % def.bag_new_place_every)     # PAGES-01
+		out.append(UiText.t("tip.bag_new_place") % (int(new_place_probe.call(def)) if new_place_probe.is_valid() else def.bag_new_place_every))     # PAGES-01
 	if def.bag_sacrifice:
 		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
 	if def.bag_homing:
@@ -149,6 +153,10 @@ static func escape_lines(inst: ItemInstance, board: ItemContainer) -> Array[Stri
 		var tier := 150 if value >= 150 else (80 if value >= 80 else (30 if value >= 30 else 0))
 		out.append(EscapeBag.tx("tip_tier") % [value, EscapeBag.tx("tip_%d" % tier)])
 	return out
+
+
+static func _frame_cut(uid: int) -> int:
+	return int((frame_probe.call() as Dictionary)["cuts"].get(uid, 0)) if frame_probe.is_valid() else 0
 
 
 ## BAG-HAUL-01：搬货器具的规则一行；摆在棋盘上时再写这件现在减了几（器具写一共减了几，材料写被哪件减了几）
@@ -180,6 +188,11 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_escort_now") % Names.of_item(guarded[0])))
 	if board == null or not board.has_item(inst.uid):
 		return out
+	var frame: Dictionary = frame_probe.call() if frame_probe.is_valid() else {}
+	if int(frame.get("total", 0)) > 0 and int(frame["bag"]) == inst.uid:
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_given") % int(frame["total"])))
+	elif frame.get("cuts", {}).has(inst.uid):
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_cut") % int(frame["cuts"][inst.uid])))
 	if HaulRelief.held(board as GridInventory, inst):
 		out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_held"))
 	var cuts := HaulRelief.cuts(board)
@@ -257,7 +270,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	# 作者 12-05：稀有度不写字（边框和名字颜色已经说明），副行只剩标签和状态
 	var extras: Array[String] = []
 	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
-		extras.append(UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
+		extras.append(UiText.t("prep.tag") % PrepList.label_of(inst) if inst.is_prepped() else UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
 	if role != &"":
 		extras.append(role_chip(role))     # 419
 	if inst != null and inst.is_stone():
@@ -286,6 +299,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
 	if PackBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(PackBags.rule_line(inst.def)))     # BAG-PACK-02
+	if TradeKits.kind_of(inst.def) != "":
+		lines.append(EffectRows.mark(TradeKits.rule_line(inst.def)))     # KIT-03
+	if TradeKits.grafted(inst):
+		lines.append(EffectRows.mark(UiText.t("trade.grafted") % TradeKits.GRAFT_CUT))
 	lines.append_array(PackRules.tip_lines(inst, board).map(EffectRows.mark))     # BAG-PACK-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
@@ -508,7 +525,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else [])]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), maxi(0, GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - _frame_cut(inst.uid))]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）
@@ -1414,6 +1431,8 @@ static func set_name_of(id: StringName) -> String:
 ## 加成（金色粗体；百分比的在名字后面挂小字「马库斯 +2.6」= 对当前角色实际加多少，固定值对谁都一样不写）、饱腹（0 不写）；
 ## 器官一条特性一行，好处绿、代价红，好处在前。不是食材 / 表里没有返回空
 static func canteen_line(def: ItemDef) -> String:
+	if Cookware.is_ware(def):
+		return Cookware.does(def.id) + "\n" + UiText.t("ware.move_tip")
 	if not Canteen.is_ingredient(def):
 		return ""
 	var rows: Array = []
@@ -1477,6 +1496,8 @@ static func eat_rows(def: ItemDef) -> Array:
 				rows.append([name, value_cell(("+" if v >= 0.0 else "") + num)])
 		for a in def.eat_axes:     # 酒水、食物的回复：吃下后开战带的轴
 			rows.append(axis_row(StringName(String(a)), int(def.eat_axes[a])))
+	for row in DishRoad.rows(def):     # DISH-01
+		rows.append([row[0], value_cell(row[1])])
 	rows.append([UiText.t("tip.eat_satiety_name"), value_cell(str(FoodModule.steps_of(def)))])
 	return rows
 

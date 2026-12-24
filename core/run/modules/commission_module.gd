@@ -14,6 +14,10 @@ const INSPECT := &"inspect"
 const DELIVER := &"deliver"
 ## 415：撤离点上和万神院的代表谈话（剧情委托《远道而来》）
 const TALK := &"talk"
+## NOTE-02：休息点上留一份自带的普通餐食（休息点事件的选项）
+const DONATE := &"donate"
+## 自带 = 出征时从这几处带上的（[member RunState.item_sources] 的 `source`）
+const OWN_SOURCES := ["warehouse", "return", "character"]
 ## GUILD-01：带崽的母兽那个点上的两种动作（《留种的冬天》）：放走 / 打猎
 const SPARE := &"spare"
 const HUNT := &"hunt"
@@ -33,6 +37,8 @@ var rows: Array[Dictionary] = []
 var taken_here: Dictionary = {}
 ## GUILD-01：委托自己标的点（足迹、歇脚处、母兽）
 var tracks := CommissionTracks.new(self)
+## NOTE-03：猎盟、使团的联合委托多记的两样
+var trip := JointTrip.new()
 ## 接过信号的那一局（install 会调两次，信号只接一次）
 var _wired: RunState = null
 
@@ -64,6 +70,7 @@ func install(run: RunState) -> void:
 		if run.events != null:
 			run.events.altar_opened.connect(on_altar_seen)     # NOTE-01：神坛开着就算看过
 			run.events.shop_opened.connect(func(_n: MapNode, session: ShopSession): _watch_shop(session))     # ENVOY-01
+			run.events.shop_opened.connect(_on_shop)     # NOTE-03
 		if run.travel != null:     # GUILD-01：踩上去就算（在这个点自己的事之前）；走完一步再看要不要补标
 			run.travel.entering.connect(func(i: MoveIntent, _fresh: bool, _first: bool): on_enter(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 			run.travel.moved.connect(func(_i: MoveIntent, _first: bool): refresh_marks())
@@ -79,6 +86,8 @@ func install(run: RunState) -> void:
 ## 带进来的一份。`maps` = 之前几局已经记过的图（只有「每张图一次」的那一步写，COMM-01）
 static func _track_of(raw: Dictionary) -> Dictionary:
 	var out := {"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "pick": String(raw.get("pick", "")), "done": int(raw.get("done", 0))}
+	if raw.has("exit"):
+		out["exit"] = int(raw["exit"])     # NOTE-02：返程路标指定的撤离点
 	if raw.get("maps", null) is Array:
 		out["maps"] = (raw["maps"] as Array).map(func(x: Variant) -> String: return String(x))
 	return out
@@ -92,6 +101,8 @@ func _can(action: StringName, node: MapNode) -> bool:
 			return can_deliver(node)
 		TALK:
 			return can_talk(node)
+		DONATE:
+			return can_donate(node)
 		SPARE, HUNT:
 			return not _den_waiting(node).is_empty()
 	return false
@@ -105,6 +116,8 @@ func _act(action: StringName, node: MapNode) -> Array:
 			return deliver(node)
 		TALK:
 			return talk(node)
+		DONATE:
+			return donate(node)
 		SPARE:
 			return spare(node)
 		HUNT:
@@ -489,7 +502,10 @@ func on_visit(node: MapNode) -> Array:
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))
 	out.append_array(_on_visit_kind(node))     # NOTE-01
-	out.append_array(on_trip(null))     # JOINT-01
+	ways()     # NOTE-02：还没指定撤离点的在这时定下来
+	if not waiting(&"one_trip").is_empty():
+		trip.on_visit(_run, node)     # NOTE-03
+	out.append_array(on_trip(null, [], null, node))     # JOINT-01
 	return out
 
 
@@ -623,12 +639,14 @@ func on_extract(carried: Array) -> Array:
 				if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 					out.append(_add(d, s, key, "self"))
 	out.append_array(on_trip(null, carried))     # JOINT-01
+	out.append_array(_on_leave())     # NOTE-02
 	return out
 
 
 #region JOINT-01 联合委托：同一局里做齐几样
 ## 走到一个点、开了神坛（[param altar]）、带着 [param carried] 撤离时各问一次：每一样做成了记一次，先后不限
-func on_trip(altar: MapNode, carried: Array = []) -> Array:
+## NOTE-03：[param shop] = 刚打开的店，[param here] = 刚走到的点
+func on_trip(altar: MapNode, carried: Array = [], shop: MapNode = null, here: MapNode = null) -> Array:
 	var out: Array = []
 	if paused or _run == null:
 		return out
@@ -637,19 +655,28 @@ func on_trip(altar: MapNode, carried: Array = []) -> Array:
 		var s := int(pair[1])
 		var parts: Array = d.stages[s].params.get("parts", [])
 		for i in parts.size():
-			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and _part_done(parts[i], altar, carried):
+			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and (_part_done(parts[i], altar) or trip.done(_run, parts[i], d.stages[s].params, shop, here, carried)):
 				out.append(_add(d, s, "part:%d" % i, "self"))
 	return out
 
 
-func _part_done(part: Dictionary, altar: MapNode, carried: Array) -> bool:
+func _part_done(part: Dictionary, altar: MapNode) -> bool:
 	if part.has("visit"):
 		return _count_kind(String(part["visit"]), _run.travel.arrivals.keys()) >= int(part.get("count", 1))
 	if part.has("altar"):
 		return altar != null and _holds(part.get("hold", []))
-	if part.has("carry"):
-		return carried.any(func(it: ItemInstance) -> bool: return it != null and carry_match(part["carry"], it.def))
 	return false
+
+
+## NOTE-03：打开一家店（随行商人不算店）；成交一次再问一遍
+func _on_shop(node: MapNode, session: ShopSession) -> void:
+	if node == null or session == null or session.private or _run.board == null:
+		return
+	session.dealt.connect(func(_got: Array, _gave: Array, _paid: int, _change: int) -> void: on_trip(null))
+	if paused or waiting(&"one_trip").is_empty():
+		return
+	trip.on_shop(_run, node)
+	on_trip(null, [], node)
 
 
 func _count_kind(kind: String, ids: Array) -> int:
@@ -667,13 +694,163 @@ func _holds(ids: Array) -> bool:
 func trip_lacking(cid: StringName) -> bool:
 	var s := stage_of(cid)
 	var d := Commissions.def(cid)
-	if d == null or _run == null or _run.map == null or s < 0 or s >= d.stages.size() or d.stages[s].goal != &"one_trip":
+	if d == null or _run == null or _run.map == null or s < 0 or s >= d.stages.size():
+		return false
+	match d.stages[s].goal:     # NOTE-02
+		&"rest_exit":
+			return exit_of(cid) < 0
+		&"donate_meal":
+			return _count_kind("rest", _run.map.node_ids()) < 1
+		&"use_aid":
+			var lv := LevelModule.of(_run)
+			return lv == null or lv.rerolls_total() + lv.skips_total() <= 0
+	if d.stages[s].goal != &"one_trip":
 		return false
 	for part: Dictionary in d.stages[s].params.get("parts", []):
 		var kind := "rest" if part.has("altar") else String(part.get("visit", ""))
 		if kind != "" and _count_kind(kind, _run.map.node_ids()) < int(part.get("count", 1)):
 			return true
+		if JointTrip.lacking(_run, part):
+			return true
 	return false
+#endregion
+
+
+#region NOTE-02 六种新纸条里在局里办的四种（[SecondNotes]）
+## 撤离那一刻：货捆还在背包里的、到过休息点又站在指定撤离点上的，各记一次
+func _on_leave() -> Array:
+	var out: Array = []
+	if holds_parcel():
+		out.append_array(_once(&"carry_parcel", "parcel"))
+	for pair in waiting(&"rest_exit"):
+		var d := pair[0] as CommissionDef
+		if _run.travel != null and _run.travel.current_id == exit_of(d.id) and _count_kind("rest", _run.travel.arrivals.keys()) > 0:
+			out.append(_add(d, int(pair[1]), "way", "self"))
+	return out
+
+
+## 带着的 [param goal] 各记一次，一局只记一次
+func _once(goal: StringName, key: String) -> Array:
+	var out: Array = []
+	for pair in waiting(goal):
+		var d := pair[0] as CommissionDef
+		if not _has_row(d.id, int(pair[1]), "%s/%s" % [_run.run_id, key]):
+			out.append(_add(d, int(pair[1]), key, "self"))
+	return out
+
+
+func holds_parcel() -> bool:
+	return _run != null and _run.board != null and _run.board.items().any(func(it: ItemInstance) -> bool: return SecondNotes.is_parcel(it))
+
+
+## 出征时带上了货捆、却没能带出去的那几份（结算时作废，[method SecondNotes.spoil]）
+func spoiled(extracted: bool) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if _run == null or not _run.item_sources.values().any(func(r: Dictionary) -> bool: return String(r.get("def", "")) == String(SecondNotes.PARCEL)):
+		return out
+	for pair in _tracked_with(&"carry_parcel"):
+		if not extracted or progress_here(pair[0].id, int(pair[1])) == 0:
+			out.append(pair[0].id)
+	return out
+
+
+## 带进来时停在 [param goal] 这一步的，做没做完都算
+func _tracked_with(goal: StringName) -> Array:
+	var out: Array = []
+	for t in tracked:
+		var d := Commissions.def(StringName(String(t["id"])))
+		var s := int(t["stage"])
+		if d != null and s >= 0 and s < d.stages.size() and d.stages[s].goal == goal:
+			out.append([d, s])
+	return out
+
+
+## 返程路标指定的撤离点：第一次问的时候定下来，之后不变。先挑免费的；从脚下到不了任何「休息点再到撤离点」= -1
+func exit_of(cid: StringName) -> int:
+	for t in tracked:
+		if StringName(String(t["id"])) != cid:
+			continue
+		if not t.has("exit"):
+			if _run == null or _run.map == null or _run.travel == null or not _run.map.has_node(_run.travel.current_id):
+				return -1
+			t["exit"] = _pick_exit(String(cid))
+		return int(t["exit"])
+	return -1
+
+
+func _pick_exit(salt: String) -> int:
+	var free: Array[int] = []
+	var paid: Array[int] = []
+	var near := MapNavigator.distance_map(_run.map, _run.travel.current_id)
+	for r: int in near:
+		if NodeEvents.effective_type(_run.map.get_node(r)) != &"rest":
+			continue
+		for e: int in MapNavigator.distance_map(_run.map, r):
+			var n := _run.map.get_node(e)
+			if NodeEvents.effective_type(n) != &"extract" or free.has(e) or paid.has(e) or _run.hooks.extract_closed(n):
+				continue
+			(free if _is_free(n) else paid).append(e)
+	var pool := free if not free.is_empty() else paid
+	pool.sort()
+	return pool[posmod(hash([_run.run_id, salt]), pool.size())] if not pool.is_empty() else -1
+
+
+## 返程路标现在怎么走：[{"name", "from", "to", "steps"（走不到了 = -1）, "rested": 到过休息点没有}]（状态石板、撤离确认框写它）
+func ways() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if paused or _run == null or _run.travel == null:
+		return out
+	for pair in waiting(&"rest_exit"):
+		var d := pair[0] as CommissionDef
+		var to := exit_of(d.id)
+		if to >= 0:
+			var steps := MapNavigator.distance_map(_run.map, _run.travel.current_id)
+			out.append({"name": Names.of(d), "from": _run.travel.current_id, "to": to, "steps": int(steps.get(to, -1)),
+				"rested": _count_kind("rest", _run.travel.arrivals.keys()) > 0})
+	return out
+
+
+## 能留下的那一份：出征时自己带的普通餐食，价值最低的先给。没有 = null
+func spare_meal() -> ItemInstance:
+	var best: ItemInstance = null
+	if _run == null or _run.board == null:
+		return best
+	for it: ItemInstance in _run.board.items():
+		if it.def == null or it.def.rarity > 0 or not it.def.has_tag(FoodModule.TAG) or not FoodModule.is_edible(it.def) or it.is_locked_by_player() or it.is_reserved() \
+				or not OWN_SOURCES.has(String((_run.item_sources.get(str(it.uid), {}) as Dictionary).get("source", ""))):
+			continue
+		if best == null or ItemValue.of(it.def) < ItemValue.of(best.def) or (ItemValue.of(it.def) == ItemValue.of(best.def) and it.uid < best.uid):
+			best = it
+	return best
+
+
+func can_donate(node: MapNode) -> bool:
+	return not paused and node != null and _run != null and NodeEvents.effective_type(node) == &"rest" \
+		and not waiting(&"donate_meal").is_empty() and spare_meal() != null
+
+
+## 留下一份：从背包里拿走，当场成立
+func donate(node: MapNode) -> Array:
+	if not can_donate(node):
+		return []
+	var meal := spare_meal()
+	if meal.stack_count() > 1:
+		meal.set_stack(meal.stack_count() - 1)
+		_run.board.touch()
+	else:
+		_run.board.remove(meal.uid)
+	_run.refresh_encumbrance()
+	return on_meal_given()
+
+
+## 有一份自带的口粮给出去了（留在休息点，或随行救护交给伤员）
+func on_meal_given() -> Array:
+	return [] if paused or _run == null else _once(&"donate_meal", "meal")
+
+
+## 升级选牌时重选或跳过了一次
+func on_aid() -> Array:
+	return [] if paused or _run == null else _once(&"use_aid", "aid")
 #endregion
 
 
@@ -901,6 +1078,9 @@ func to_dict() -> Dictionary:
 		out["taken_here"] = taken_here.duplicate()
 	if not tracks.is_empty():
 		out["tracks"] = tracks.to_dict()
+	var more := trip.to_dict()
+	if not more.is_empty():
+		out["trip"] = more
 	return out
 
 
@@ -919,5 +1099,6 @@ func restore(d: Dictionary) -> void:
 			if raw.has("choice"):
 				row["choice"] = String(raw["choice"])
 			rows.append(row)
+	trip.restore(d.get("trip", {}) if d.get("trip", null) is Dictionary else {})
 	if d.get("tracks", null) is Dictionary:
 		tracks.restore(d["tracks"])

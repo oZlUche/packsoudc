@@ -866,6 +866,13 @@ func _draw() -> void:
 				width = 1.5
 			_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], color, width, rect)
 
+	for pair: Array in graph.layout_meta.get(Weather.MELTED, []):     # WEATHER-02 暖冬：断掉的冰面，两头各留一小截
+		if pos.has(int(pair[0])) and pos.has(int(pair[1])):
+			var a: Vector2 = pos[int(pair[0])]
+			var b: Vector2 = pos[int(pair[1])]
+			for ends: Array in [[a, b], [b, a]]:
+				draw_dashed_line((ends[0] as Vector2).lerp(ends[1], 0.18), (ends[0] as Vector2).lerp(ends[1], 0.36), Color(_ink(UiPalette.DIM), 0.6), EDGE_W, 6.0)
+
 	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
 		var f := 1.0
 		for id in clique:
@@ -1144,6 +1151,12 @@ var bet_goal: Dictionary = {}:
 			bet_goal = value
 			queue_redraw()
 var star_forecast: Dictionary = {}
+## WEATHER-01 起雾：现在看不清是什么的点 {点 id: true}（[method Weather.hidden]），画成看不透的样子
+var fogged: Dictionary = {}:
+	set(value):
+		if value != fogged:
+			fogged = value
+			queue_redraw()
 ## KIT-02 测距轮、足印拓板标出的点：点 id → 一句
 var kit_marks: Dictionary = {}:
 	set(value):
@@ -1219,6 +1232,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	var caravan := caravan_label(n)
 	if caravan != "":
 		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if ChestTemper.seen(graph, n, current_id) and ChestPlacer.waiting(n):     # CHEST-01：走到隔壁就看得出是哪种箱子
+		_tag_queue.append([UiText.t("chest." + String(ChestTemper.of(n))), p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if not hourglass_station.is_empty() and int(hourglass_station.get("id", -1)) == n.id:
 		var station_used := bool(hourglass_station.get("used", false))
 		var station_text := String(hourglass_station.get("label", ""))
@@ -1261,6 +1276,9 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type
+	var blind := fogged.has(n.id)     # WEATHER-01
+	if blind:
+		key = &"random"
 	var style := MapNodeStyle.of(key)
 	var color: Color = style["color"]
 	# 用过的点去饱和变灰 —— 但连线照旧、照样能点：走回头路是这一章的核心规则，
@@ -1294,10 +1312,10 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		if flag != null:
 			draw_texture_rect(flag, Rect2(p + Vector2(NODE_RADIUS * 0.35, -NODE_RADIUS * 1.75), Vector2(24.0, 24.0)), false)
 	# 「这里有可看的内容」的标记位（5.10，内容归 M4）：random 没有 —— 那是地图上唯一看不透的点
-	if n.type != &"random" and not n.is_visited() and not MapNodeTypes.STRUCTURAL.has(n.type):
+	if not blind and n.type != &"random" and not n.is_visited() and not MapNodeTypes.STRUCTURAL.has(n.type):
 		draw_circle(p + Vector2(-NODE_RADIUS + 3.0, -NODE_RADIUS + 3.0), 2.0, Color(_ink(UiPalette.FG), 0.6))
 	# 127：进阶搜索点 —— 左下角一个琥珀色角标
-	if n.type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
+	if not blind and n.type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
 		var c := p + Vector2(-NODE_RADIUS + 2.0, NODE_RADIUS - 2.0)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 4), c + Vector2(4, 4), c + Vector2(0, -4)]), UiPalette.STAMINA)
 	# 092：倒计时过半关闭的撤离点 —— 关了画红叉 + 「已关闭」，没关写着「倒计时剩 n 时关闭」（193 补充一：n 是关闭时倒计时的读数）

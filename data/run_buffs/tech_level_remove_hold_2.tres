@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_n6n7t"]
+[ext_resource type="Script" path="res://core/run/effects/level_defers.gd" id="2_lup70"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_1tdnb"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_b52pr"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_gftpo"]
+
+[sub_resource type="Resource" id="Resource_8udel"]
+script = ExtResource("2_lup70")
+
+[resource]
+script = ExtResource("5_gftpo")
+id = &"tech_level_remove_hold_2"
+display_name = "暂缓（科技）"
+display_names = {
+"en": "Hold (Tech)"
+}
+description = "升级选牌可暂缓 {level_defers_times} 次"
+scope = 0
+effects = Array[ExtResource("1_n6n7t")]([SubResource("Resource_8udel")])

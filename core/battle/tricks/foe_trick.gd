@@ -11,6 +11,8 @@ const ALL := {
 	&"rope_cut": "res://core/battle/tricks/rope_cut.gd",
 	&"cargo_weight": "res://core/battle/tricks/cargo_weight.gd",
 	&"cold_bite": "res://core/battle/tricks/cold_bite.gd",
+	&"two_hands": "res://core/battle/tricks/two_hands.gd",     # FOE-VARIANT-01
+	&"split_teeth": "res://core/battle/tricks/split_teeth.gd",
 	&"root_drink": "res://core/battle/tricks/root_drink.gd",     # MAP06-C
 	&"echo_guard": "res://core/battle/tricks/echo_guard.gd",
 	&"resin_coat": "res://core/battle/tricks/resin_coat.gd",
@@ -144,6 +146,11 @@ func hinder(_rc: RuleContext, base: int) -> int:
 ## HUNTER-03：对面的规则到点求值完，排下一次之前（这一轮的冷却在出手前就定好了，要改在这里补）
 func foe_fired(_rc: RuleContext) -> void:
 	pass
+
+
+## 开战时那一轮冷却走多久（只问一次）
+func first(_rc: RuleContext, base: int) -> int:
+	return base
 
 
 ## 自己的规则到点求值完（[param fired] 假 = 付不起耐力），排下一次之前
