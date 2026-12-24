@@ -50,7 +50,7 @@ static func _rig(f: GameFlow, bad: int) -> GameFlow:
 	for s in 2000:
 		_node(f).content_seed = s
 		var hit := 0
-		while hit < 4:
+		while hit < 5:
 			_set_hand(st, hit)
 			if f.run.events.spot_goes_wrong(_node(f)):
 				break
@@ -115,7 +115,7 @@ static func run_place(t: TestCase) -> void:
 
 
 static func run_shelf(t: TestCase) -> void:
-	t.begin("SEARCH-01 架子：六个影子，保底一件高一档、两件最普通的材料；拿三件各花一步，落在脚下；科技多拿一件")
+	t.begin("SEARCH-01 架子：六个影子，保底一件高三档、一件最普通的材料、其余高一档；拿四件各花一步，落在脚下；科技多拿一件")
 	var f := _at(PuzzleSpot.SHELF, 3)
 	t.eq(f.screen, GameFlow.Screen.SPOT, "站上去就开架子")
 	var ids: Array = _state(f)["items"]
@@ -129,13 +129,14 @@ static func run_shelf(t: TestCase) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = s
 		var six := PuzzleSpot.items_of(PuzzleSpot.SHELF, f.run.node_rules.search, f.items, 0.0, _node(f), [1, 0] as Array[int], rng)
-		t.check(six.any(func(id): return f.items.get_def(id).rarity >= 2), "下限 1 的点：一定有一件 2 档以上")
-		t.check(six.filter(func(id): return plain.has(id)).size() >= 2, "两件最普通的材料")
-	t.check(ids.any(func(id): return f.items.get_def(StringName(id)).rarity >= usual + 1), "这一局的架子也有高一档的")
+		t.check(six.any(func(id): return f.items.get_def(id).rarity >= 4), "下限 1 的点：一定有一件 4 档以上")
+		t.check(six.filter(func(id): return plain.has(id)).size() >= 1, "一件最普通的材料")
+		t.check(six.filter(func(id): return f.items.get_def(id).rarity >= 2).size() >= 5, "其余的高一档")
+	t.check(ids.any(func(id): return f.items.get_def(StringName(id)).rarity >= mini(PuzzleSpot.TOP, usual + 3)), "这一局的架子也有高三档的")
 	var before := f.run.travel.clock.total
 	var ground := _ground(f)
 	var searches := f.run.events.searches_total()
-	for k in 3:
+	for k in 4:
 		t.check(f.spot_act(PuzzleSpot.TAKE, k), "拿第 %d 件" % k)
 		t.eq(f.run.travel.clock.total, before + k + 1, "一件一步")
 		t.eq(f.screen, GameFlow.Screen.SPOT, "还在架子前")
@@ -145,20 +146,20 @@ static func run_shelf(t: TestCase) -> void:
 			t.check(g != null and _state(g)["items"] == ids and _state(g)["taken"].size() == 1, "读档：还是那六件，拿走的还是拿走了")
 			if g != null:
 				NodeTrial.leave(g)
-	var want := ground + ids.slice(0, 3)
+	var want := ground + ids.slice(0, 4)
 	want.sort()
-	t.eq(_ground(f), want, "拿的三件就是架子上那三件，在脚下")
-	t.eq(f.run.events.searches_total(), searches + 3, "每件算搜了一次")
+	t.eq(_ground(f), want, "拿的四件就是架子上那四件，在脚下")
+	t.eq(f.run.events.searches_total(), searches + 4, "每件算搜了一次")
 	t.eq(f.run.tally["searches"], 1, "同一个点只算搜过一个")
-	t.check(_node(f).is_visited() and not f.spot_act(PuzzleSpot.TAKE, 3), "拿满就完了")
+	t.check(_node(f).is_visited() and not f.spot_act(PuzzleSpot.TAKE, 4), "拿满就完了")
 	f.resume()
 	t.eq(f.screen, GameFlow.Screen.MAP, "回地图")
-	t.eq(PuzzleSpot.takes_left(_node(_at(PuzzleSpot.SHELF)), 1), 4, "多搜一次的科技：多拿一件")
+	t.eq(PuzzleSpot.takes_left(_node(_at(PuzzleSpot.SHELF)), 1), 5, "多搜一次的科技：多拿一件")
 	NodeTrial.leave(f)
 
 
 static func run_well(t: TestCase) -> void:
-	t.begin("SEARCH-01 枯井：逐层看、桶 2×3 能换着装；提上来归自己；绳子断了全没，井也完了")
+	t.begin("SEARCH-01 枯井：逐层看、桶 3×4 能换着装；提上来归自己；绳子断了全没，井也完了")
 	var f := _rig(_at(PuzzleSpot.WELL), 4)
 	var ground := _ground(f)
 	t.check(not f.well_raise(), "没放下去之前没得提")
@@ -175,7 +176,7 @@ static func run_well(t: TestCase) -> void:
 				InventoryService.transfer_auto(bucket, inst.uid, found)     # 换掉
 		for inst in found.items().duplicate():
 			InventoryService.transfer_auto(found, inst.uid, bucket)
-		t.eq(bucket.size, Vector2i(2, 3), "桶就六格")
+		t.eq(bucket.size, Vector2i(3, 4), "桶就十二格")
 		PuzzleSpot.keep_boxes(_node(f), found, bucket)
 		kept = _names(bucket)
 	t.check(not f.spot_act(PuzzleSpot.LOWER), "四层到底")
@@ -203,17 +204,17 @@ static func run_well(t: TestCase) -> void:
 
 
 static func run_den(t: TestCase) -> void:
-	t.begin("SEARCH-01 兽窝：四件看得见，第一件一定没事；醒了打一场野兽，打赢剩下的全归自己，打输只留拿到的")
-	var f := _rig(_at(PuzzleSpot.DEN), 4)
+	t.begin("SEARCH-01 兽窝：五件看得见，第一件一定没事；醒了打一场野兽，打赢剩下的全归自己，打输只留拿到的")
+	var f := _rig(_at(PuzzleSpot.DEN), 5)
 	var ids: Array = _state(f)["items"]
-	t.eq([ids.size(), PuzzleSpot.wake_chance(_node(f))], [4, 0.0], "四件，第一件不会醒")
+	t.eq([ids.size(), PuzzleSpot.wake_chance(_node(f))], [5, 0.0], "五件，第一件不会醒")
 	var ground := _ground(f)
-	for k in 4:
+	for k in 5:
 		t.check(f.spot_act(PuzzleSpot.TAKE, k), "拿")
-		t.check(absf(PuzzleSpot.wake_chance(_node(f)) - PuzzleSpot.WAKE[mini(k + 1, 3)]) <= 0.001, "下一件的概率")
+		t.check(absf(PuzzleSpot.wake_chance(_node(f)) - PuzzleSpot.WAKE[mini(k + 1, 4)]) <= 0.001, "下一件的概率")
 	var want := ground + ids
 	want.sort()
-	t.eq([_ground(f), _node(f).is_visited()], [want, true], "没醒：四件都拿到")
+	t.eq([_ground(f), _node(f).is_visited()], [want, true], "没醒：五件都拿到")
 	for win in [true, false]:
 		f = _rig(_at(PuzzleSpot.DEN, 1, {} if win else {"items": "salve"}), 1)
 		ids = _state(f)["items"]
@@ -237,7 +238,7 @@ static func run_den(t: TestCase) -> void:
 		if win:
 			want = ground + ids
 			want.sort()
-			t.check(want.all(func(id): return _ground(f).count(id) >= want.count(id)), "赢了：剩下的两件也在脚下")
+			t.check(want.all(func(id): return _ground(f).count(id) >= want.count(id)), "赢了：剩下的三件也在脚下")
 		else:
 			t.eq([_ground(f), f.run.vitality.current], [got, hp], "输了：剩下的没有，拿到的还在；和搜索遇敌一样不扣体力")
 		t.check(_node(f).is_visited(), "窝完了")
