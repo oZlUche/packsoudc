@@ -10,10 +10,10 @@ const TITLES := {
 	HandsTable.PICNIC: {"zh": "摆一桌", "en": "A Shared Meal"},
 }
 const HINTS := {
-	HandsTable.BRIDGE: {"zh": "从左岸连到右岸，每件至少 2 重。过去以后，最轻的那件会掉下去。对岸有一件史诗。", "en": "Link the left bank to the right. Every piece must weigh at least 2. The lightest one falls once you're across. An Epic item waits on the far side."},
+	HandsTable.BRIDGE: {"zh": "从左岸连到右岸，每件至少 2 重。过去以后，最轻的那件会掉下去。\n掉的有 5 重，对岸给一件史诗；轻一些，三件稀有里挑一件。", "en": "Link the left bank to the right. Every piece must weigh at least 2. The lightest one falls once you're across.\nIf it weighs 5 or more, you get an Epic item. If it's lighter, pick one of three Rares."},
 	HandsTable.SCALE: {"zh": "东西都还你。正好：60 金和一件稀有；差 1：60 金。", "en": "You get everything back. Exact: 60 gold and a Rare item. Off by 1: 60 gold."},
 	HandsTable.WINDOW: {"zh": "一个洞用一件形状刚好的堵。堵上去的拿不回来。", "en": "Plug each hole with one item of exactly that shape. You won't get them back."},
-	HandsTable.PICNIC: {"zh": "每个人面前那一排要有吃的。只占一格的够一个人，长的够两个人。摆上去的都会吃掉。\n几个人有吃的，就回几份材料；四个人都有，下一次升级多一张牌。", "en": "Each guest needs food in the row in front of them. A one-cell item feeds one, a longer one feeds two. Everything you set out gets eaten.\nEach guest you feed gives back one material. Feed all four and your next level-up offers one more card."},
+	HandsTable.PICNIC: {"zh": "每个人面前那一排要有吃的。只占一格的够一个人，长的够两个人。摆上去的都会吃掉。\n几个人有吃的，就回几份材料，两个人以上再多一份；四个人都有，下一次升级多一张牌。", "en": "Each guest needs food in the row in front of them. A one-cell item feeds one, a longer one feeds two. Everything you set out gets eaten.\nEach guest you feed gives back one material, plus one more if you feed at least two. Feed all four and your next level-up offers one more card."},
 }
 const GO := {
 	HandsTable.BRIDGE: {"zh": "走过去", "en": "Cross"},
@@ -31,11 +31,13 @@ const T := {
 	"filled": {"zh": "堵上了 %d / 3", "en": "Plugged %d / 3"},
 	"fed": {"zh": "%d / 4 个人有吃的", "en": "%d / 4 guests fed"},
 	"heart": {"zh": "体力 +1", "en": "Vitality +1"},
-	"coin": {"zh": "25 金", "en": "25 gold"},
+	"coin": {"zh": "45 金", "en": "45 gold"},
 	"hole": {"zh": "第 %d 个洞", "en": "Hole %d"},
 	"swap": {"zh": "点一下换另一种", "en": "Click to switch"},
 	"full": {"zh": "体力是满的", "en": "Vitality is full"},
 	"bank": {"zh": "岸", "en": "Bank"},
+	"epic": {"zh": "史诗", "en": "Epic"},
+	"epic_tip": {"zh": "掉下去的那件有 5 重，给一件史诗", "en": "You get an Epic item if the piece that falls weighs 5 or more"},
 }
 const DOOMED := {
 	HandsTable.BRIDGE: {"zh": "会掉", "en": "Falls"},
@@ -66,6 +68,9 @@ var _guests: Array[Label] = []
 ## 窗上每个洞要什么：哪几个要体力，别的要钱
 var hearts: Array[int] = []
 var _hole_keys: Array[Button] = []
+## 桥对岸挑第几件稀有
+var prize := 0
+var _tiles: Array[Prize] = []
 
 
 func open(payload: Dictionary) -> void:
@@ -99,6 +104,23 @@ func _add_notes(left: Container) -> void:
 			b.name = "Hole%d" % i
 			row.add_child(b)
 			_hole_keys.append(b)
+	if _table.kind == HandsTable.BRIDGE:
+		var row := _hbox(8)
+		row.name = "Prizes"
+		left.add_child(row)
+		for i in _table.prizes.size() + 1:
+			var tile := Prize.new()
+			tile.name = "Prize%d" % i
+			if i < _table.prizes.size():
+				tile.def = flow.run.items.get_def(_table.prizes[i])
+				tile.pressed.connect(choose.bind(i))
+				tile.mouse_entered.connect(_show_prize.bind(tile))
+				tile.mouse_exited.connect(func() -> void: _tip.hide_tip())
+			else:
+				tile.text = UiText.pick(T["epic"])
+				tile.tooltip_text = UiText.pick(T["epic_tip"])
+			row.add_child(tile)
+			_tiles.append(tile)
 	var hint := _wrapped(UiText.pick(HINTS[_table.kind]), 16, UiPalette.FG, NOTE_W)
 	hint.name = "Hint"
 	left.add_child(hint)
@@ -147,7 +169,7 @@ func _dress_board() -> void:
 #region 公开动作
 ## 收工。成了由结果页说得了什么；不成说原因
 func push() -> bool:
-	var why := flow.finish_hands(hearts)
+	var why := flow.finish_hands([prize] if _table.kind == HandsTable.BRIDGE else hearts)
 	if FAILED_HANDS.has(why):
 		warn(UiText.pick(FAILED_HANDS[why]))
 	return why == ""
@@ -162,7 +184,18 @@ func toggle(i: int) -> void:
 	else:
 		say(UiText.pick(T["full"]))
 	_refresh()
+
+
+## 对岸换挑第 [param i] 件
+func choose(i: int) -> void:
+	prize = i
+	_refresh()
 #endregion
+
+
+func _show_prize(tile: Prize) -> void:
+	var rect := tile.get_global_rect()
+	_tip.show_kind(tile.def, rect.end, rect, true)
 
 
 ## 堵上了的洞里有几个要体力
@@ -188,6 +221,10 @@ func _refresh() -> void:
 	match _table.kind:
 		HandsTable.BRIDGE:
 			_state.text = UiText.pick(T["apart"] if not got["joined"] else T["light"] if got["light"] else T["joined"])
+			for i in _tiles.size():
+				var epic := i == _tiles.size() - 1
+				_tiles[i].picked = epic or i == prize
+				_tiles[i].lit = bool(got["ok"]) and epic == bool(got["epic"])
 		HandsTable.SCALE:
 			var tail := "" if int(got["off"]) > HandsTable.SCALE_SLACK else UiText.pick({"zh": "，", "en": ": "}) + UiText.pick(T["even"] if int(got["off"]) == 0 else T["near"])
 			_state.text = UiText.pick(T["weigh"]) % [got["weight"], got["want"]] + tail
@@ -232,3 +269,43 @@ class Wall extends Control:
 				for side: Array in [[Vector2i.UP, a, a + Vector2(one.x, 0)], [Vector2i.DOWN, a + Vector2(0, one.y), a + one], [Vector2i.LEFT, a, a + Vector2(0, one.y)], [Vector2i.RIGHT, a + Vector2(one.x, 0), a + one]]:
 					if not grid.in_bounds(c + side[0]) or grid.is_blocked(c + side[0]):
 						draw_line(side[1], side[2], EDGE, 3.0)
+
+
+## 对岸的一样东西：现在拿得到的亮着，挑中的描金边
+class Prize extends BaseButton:
+	const SIDE := 64.0
+	const PAPER := Color("e6d8b8")
+	const EDGE := Color("7a6244")
+	const GOLD := Color("c8881c")
+
+	var def: ItemDef = null
+	var text := ""
+	var picked := false:
+		set(v):
+			picked = v
+			queue_redraw()
+	var lit := false:
+		set(v):
+			lit = v
+			modulate.a = 1.0 if v else 0.45
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(SIDE, SIDE)
+		focus_mode = Control.FOCUS_NONE
+		modulate.a = 0.45
+
+	func _draw() -> void:
+		var all := Rect2(Vector2.ZERO, size)
+		draw_rect(all, PAPER)
+		var on := picked and lit
+		draw_rect(all.grow(-1.5 if on else -0.5), GOLD if on else EDGE, false, 3.0 if on else 1.0)
+		if def != null:
+			var art := ItemPainter.art_of(def, SIDE)
+			if art != null:
+				var full := art.get_size()
+				var shown := full * minf((SIDE - 12.0) / full.x, (SIDE - 12.0) / full.y)
+				draw_texture_rect(art, Rect2((size - shown) / 2.0, shown), false)
+		else:
+			var font := get_theme_default_font()
+			var px := UiTheme.sz(16)
+			draw_string(font, Vector2(0, size.y / 2.0 + font.get_ascent(px) / 2.0 - 2.0), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, UiPalette.rarity_color(3, UiTheme.TONE_LIGHT))

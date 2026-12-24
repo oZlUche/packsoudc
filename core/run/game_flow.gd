@@ -5808,13 +5808,13 @@ func push_cart() -> String:
 
 
 ## HANDS-01：小板子摆成了，收工：立刻存档，给东西、回地图。存不进去整笔退回。返回空串 = 成了，否则是原因
-func finish_hands(hearts: Array = []) -> String:
+func finish_hands(picks: Array = []) -> String:
 	if run == null or screen != Screen.HANDS or not run.cart is HandsTable:
 		return "busy"
 	if not writable():
 		return "readonly"
 	var before := run.to_dict().duplicate(true)
-	if not run.events.finish_hands(run.cart as HandsTable, hearts):
+	if not run.events.finish_hands(run.cart as HandsTable, picks):
 		return "busy"
 	_go(Screen.MAP)     # 剩下的先退回背包再存
 	if not run.is_over() and not save():

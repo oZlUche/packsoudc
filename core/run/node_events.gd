@@ -669,12 +669,12 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 	return true
 
 
-## HANDS-01：[param table] 摆成了，收工。[param hearts] 见 [method HandsTable.pay]。没摆成返回 false，什么也不动
-func finish_hands(table: HandsTable, hearts: Array = []) -> bool:
+## HANDS-01：[param table] 摆成了，收工。[param picks] 见 [method HandsTable.pay]。没摆成返回 false，什么也不动
+func finish_hands(table: HandsTable, picks: Array = []) -> bool:
 	if over or table == null or travel == null or table.node.id != travel.current_id:
 		return false
 	var ctx := _event_ctx(table.node)
-	if not table.pay(ctx, hearts):
+	if not table.pay(ctx, picks):
 		return false
 	var def := def_by_id(table.kind)
 	event_resolved.emit(table.node, StringName(def.title_for() if def != null else ""), ctx.detail())

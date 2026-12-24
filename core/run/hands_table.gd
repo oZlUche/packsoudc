@@ -18,7 +18,12 @@ const SCALE_RANGE := Vector2i(15, 30)
 const SCALE_SLACK := 1
 const SCALE_COINS := 60
 const HOLES := 3
-const HOLE_COINS := 25
+const HOLE_COINS := 45
+## 桥：掉下去的那件有这么重，对岸给史诗；轻一些的，几件稀有里挑一件
+const BRIDGE_HEAVY := 5
+const PRIZES := 3
+## 一桌：管到这么多人，材料多回一份
+const GUESTS_BONUS := 2
 const GUESTS := 4
 const MATERIALS: StringName = &"light_salvage"
 ## 洞的形状 → 抽中的份量：照背包里常见的形状配
@@ -36,6 +41,8 @@ var kind: StringName = &""
 var node: MapNode = null
 ## 窗上的三个洞，各是一串格子
 var holes: Array = []
+## 桥对岸那几件稀有（编号），挑一件
+var prizes: Array[StringName] = []
 
 
 #region 投放
@@ -101,7 +108,23 @@ static func open(run: RunState) -> HandsTable:
 		return null
 	var t := bare(here)
 	t._board_up(run)
+	if k == BRIDGE:
+		t.prizes = t._draw_prizes(run)
 	return t
+
+
+## 照搜索的抽法出三件不重样的稀有。只看这个点，读档、收起再开都是同样三件
+func _draw_prizes(run: RunState) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var rng := _rng(node, "bridge")
+	var depth := run.events._depth_of(node)
+	for i in 40:
+		if out.size() >= PRIZES:
+			break
+		for id in SearchSession.draw_items(run.node_rules.search, run.items, depth, node.danger, rng, 2, [2] as Array[int], node.produce):
+			if run.items.get_def(id).rarity == 2 and not out.has(id) and out.size() < PRIZES:
+				out.append(id)
+	return out
 
 
 ## 只有板子，不接背包（检查脚本用）
@@ -179,7 +202,7 @@ func _blank() -> GridInventory:
 #region 摆成什么样了
 ## 现在这样算什么，只看不动：
 ## `ok` 能不能收工；`doomed` 收工以后会没的那几件；另外按哪一则带自己的数 ——
-## 桥 `joined` 连没连上、`light` 有没有踩上去会翻的；天平 `weight` / `want` / `off`；窗 `filled` 每个洞堵上没有；一桌 `fed` 上右下左四个人各有没有吃的
+## 桥 `joined` 连没连上、`light` 有没有踩上去会翻的、`epic` 掉的那件够不够重；天平 `weight` / `want` / `off`；窗 `filled` 每个洞堵上没有；一桌 `fed` 上右下左四个人各有没有吃的
 func judge() -> Dictionary:
 	match kind:
 		BRIDGE:
@@ -233,7 +256,8 @@ func _judge_bridge() -> Dictionary:
 		var wa := ItemWeight.of_in(a, bed)
 		var wb := ItemWeight.of_in(b, bed)
 		return wa < wb if wa != wb else a.uid < b.uid)
-	return {"ok": not road.is_empty() and not light, "doomed": loose.slice(0, 1), "joined": not road.is_empty(), "light": light}
+	return {"ok": not road.is_empty() and not light, "doomed": loose.slice(0, 1), "joined": not road.is_empty(), "light": light,
+		"epic": not loose.is_empty() and ItemWeight.of_in(loose[0], bed) >= BRIDGE_HEAVY}
 
 
 func _judge_window() -> Dictionary:
@@ -284,8 +308,8 @@ static func _serve(at: int, reach: Array, plates: Dictionary, fed: Array[bool]) 
 
 
 #region 收工
-## 把该给的、该没的写进 [param ctx]。[param hearts] 是窗上哪几个洞要体力（别的要钱）。没摆成返回 false，什么也不动
-func pay(ctx: EventContext, hearts: Array = []) -> bool:
+## 把该给的、该没的写进 [param ctx]。[param picks]：窗 = 哪几个洞要体力（别的要钱），桥 = 挑第几件稀有（不写 = 头一件）。没摆成返回 false，什么也不动
+func pay(ctx: EventContext, picks: Array = []) -> bool:
 	var got := judge()
 	if not bool(got["ok"]):
 		return false
@@ -294,7 +318,10 @@ func pay(ctx: EventContext, hearts: Array = []) -> bool:
 			ctx.items_lost.append(Names.of(inst.def))
 	match kind:
 		BRIDGE:
-			_give_item(ctx, 3)
+			if got["epic"] or prizes.is_empty():
+				_give_item(ctx, 3 if got["epic"] else 2)
+			else:
+				ctx.items_given.append(prizes[clampi(int(picks[0]) if not picks.is_empty() else 0, 0, prizes.size() - 1)])
 		SCALE:
 			_give_coins(ctx, SCALE_COINS)
 			if int(got["off"]) == 0:
@@ -304,8 +331,8 @@ func pay(ctx: EventContext, hearts: Array = []) -> bool:
 			var paid := 0
 			for i in HOLES:
 				if got["filled"][i]:
-					healed += int(hearts.has(i))
-					paid += int(not hearts.has(i))
+					healed += int(picks.has(i))
+					paid += int(not picks.has(i))
 			if healed > 0:
 				var rest := RestoreVitality.new()
 				rest.amount = healed
@@ -317,13 +344,18 @@ func pay(ctx: EventContext, hearts: Array = []) -> bool:
 			var gift := GivePoolItem.new()
 			gift.pool = MATERIALS
 			gift.key = &"hands"
-			gift.count = n
+			gift.count = servings(n)
 			gift.apply(ctx)
 			var level := LevelModule.of(_run)
 			if n == GUESTS and level != null:
 				level.widen_next()
 				ctx.log.append(UiText.pick({"zh": "下一次升级多一张可选的牌", "en": "Your next level-up offers one more card"}))
 	return true
+
+
+## 管到 [param n] 个人，回几份材料
+static func servings(n: int) -> int:
+	return n + int(n >= GUESTS_BONUS)
 
 
 func _give_coins(ctx: EventContext, n: int) -> void:
