@@ -150,6 +150,8 @@ var guardian_reserve_reason := ""
 var field_rest_used := false
 ## TECH-TUNE-01：配重扣这一趟抵过一次超重移动了
 var ballast_spent := false
+## GLOVE-01：这一图靴子用过几次（[BootsRun]）：{"felt": 毡靴少付过几次, "soft": 软底鞋走过去了}
+var boots: Dictionary = {}
 ## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
 var hourglass_station_invalid_save := false
 var station_destination := false
@@ -1470,6 +1472,9 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var pack_armor := PackRules.armor(board, wallet.balance if wallet != null else 0)     # BAG-PACK-01：百纳袋、贪婪之囊
 	if pack_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(pack_armor)))
+	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
+	if boot_armor > 0:
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
 	var altar := AltarModule.of(self)     # 093：信仰级效果往编译器的入参里放东西（顺序 = 文件里的顺序）
 	if altar != null:
 		var bonus := altar.axes()     # 祈祷攒的轴层数（105）
@@ -1708,6 +1713,8 @@ func refresh_encumbrance() -> void:
 		travel.step_mult = _step_mult
 		travel.step_spare = _step_spare
 		travel.spare_spent = _spend_spare
+		travel.load_cuts = _load_cuts     # GLOVE-01
+		travel.cut_spent = _spend_cut
 		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
@@ -1721,6 +1728,15 @@ func _step_spare(intent: MoveIntent) -> bool:
 
 func _spend_spare() -> void:
 	ballast_spent = true
+
+
+## GLOVE-01：毡靴还能少付几次、用掉一次
+func _load_cuts() -> int:
+	return BootsRun.cuts_left(self)
+
+
+func _spend_cut() -> void:
+	BootsRun.spend_cut(self)
 
 
 ## PAGES-01：棋盘上带着的包里「每第几次走到新地方免一步」取最勤的那只（同时带两只没有第二份）；没带 0
@@ -2921,6 +2937,8 @@ func to_dict() -> Dictionary:
 		out["library_destination"] = library_destination
 	if ballast_spent:
 		out["ballast_spent"] = true     # TECH-TUNE-01：没用过不写键
+	if not boots.is_empty():
+		out["boots"] = boots.duplicate()     # GLOVE-01
 	if not guests.is_empty():
 		out["guests"] = guests.map(func(id: StringName) -> String: return String(id))     # EVENT-MORE-02
 	if not rep_moves.is_empty():
@@ -3196,6 +3214,7 @@ static func from_dict(
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
 	var field_rest_raw: Variant = d.get("field_rest_used", null)
 	s.ballast_spent = d.get("ballast_spent") is bool and d.ballast_spent     # TECH-TUNE-01
+	s.boots = BootsRun.from_save(d.get("boots", {}))     # GLOVE-01
 	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))

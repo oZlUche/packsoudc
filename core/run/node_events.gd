@@ -1120,6 +1120,12 @@ func loss_cost_for(type: StringName, content: Dictionary, loss_cost: int = LOSS_
 	return rules.loss_cost_of(type) if rules != null else 1
 
 
+## GLOVE-01：眼前（或正在编的）这一场是不是走进战斗点的那一场 —— 搜索遭遇、伏击、猎手的不算
+func at_battle_node() -> bool:
+	return node_fight or (not pending_battle.is_empty() and String(pending_battle.get("kind", "node")) == "node")
+
+
+var node_fight := false
 ## P07-L1-08：正在开战的那个点（只在 [method _fight] 调开战钩子的那一刻有值）
 var fight_node: MapNode = null
 
@@ -1131,7 +1137,9 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	hooks.prepare_foe(enemy)     # HUNTER-02
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
+	node_fight = from_node
 	var me: CombatantSpec = hooks.battle_player_spec()
+	node_fight = false
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
 	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件
 		me.snatch_plan = hooks.snatch_plan()

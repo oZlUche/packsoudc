@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_lllue"]
+
+[resource]
+script = ExtResource("1_lllue")
+id = &"smith_falconer_glove"
+output = &"falconer_glove"
+inputs = {
+"fine_fur": 1,
+"tanned_leather": 1
+}
+funds = 80
+group = "trinket"

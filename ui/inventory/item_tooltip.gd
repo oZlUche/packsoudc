@@ -47,6 +47,8 @@ static var kit_probe: Callable = Callable()
 static var hundred_probe: Callable = Callable()
 ## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么 [[名称, 数值]…], "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
 static var flesh_probe: Callable = Callable()
+## GLOVE-01：穿着的靴子这一图还剩几次（`func(inst) -> String`）。没有局 = 不写
+static var boots_probe: Callable = Callable()
 ## PAGES-02：包每第几次走到新地方免一步（ItemDef → int，挎包变好后比表里早一次）；没接上照表里的写
 static var new_place_probe: Callable = Callable()
 ## STAR-ELEM-01：这一局的棋盘（`func() -> GridInventory`）—— 带着星轨仪时，悬停哪里的道具都写它在星轨上算哪一种
@@ -313,6 +315,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
+	lines.append_array(Boots.tip_lines(inst, board))
+	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
+	if boot_line != "":
+		lines.append(boot_line)
 	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01

@@ -1,0 +1,15 @@
+{
+  "id": "mailed_guard",
+  "display_name": "铁拳",
+  "display_names": {
+    "en": "Mailed Guard"
+  },
+  "stackable": false,
+  "duration_sec": 1.0,
+  "axes": [
+    {
+      "axis": "block",
+      "stacks": 3
+    }
+  ]
+}

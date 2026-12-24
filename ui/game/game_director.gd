@@ -372,6 +372,7 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
 	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
 	ItemTooltip.star_probe = Callable() if state == null else func() -> GridInventory: return state.board
+	ItemTooltip.boots_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return BootsRun.tip_line(state, inst)     # GLOVE-01
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)

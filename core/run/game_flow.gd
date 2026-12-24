@@ -4382,6 +4382,17 @@ func merchant_detour() -> String:
 	return ""
 
 
+## GLOVE-01：穿着软底鞋，从普通战斗点旁边走过去。返回走没走成
+func walk_past() -> bool:
+	if not BootsRun.pass_by(run):
+		return false
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return true
+
+
 ## ROLE-MERCHANT-01：首领面前「谈判过关」：付钱、记首胜开下一张主图、直接撤离结算。返回空串 = 过了
 func merchant_pass() -> String:
 	if run == null:
