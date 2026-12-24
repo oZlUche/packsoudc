@@ -43,7 +43,7 @@ effects = Array[ExtResource("7_r5jrb")]([SubResource("Resource_pq1b6")])
 [sub_resource type="Resource" id="Resource_ojlpd"]
 script = ExtResource("10_1qvjr")
 base_stats = {
-"damage": 32
+"damage": 41
 }
 rules = Array[ExtResource("3_1jtpb")]([SubResource("Resource_xqs1k")])
 
@@ -63,7 +63,7 @@ descriptions = {
 }
 shape = SubResource("Resource_juu7d")
 rarity = 3
-weight = 12
+weight = 9
 tags = Array[StringName]([&"weapon", &"melee", &"burst", &"two_hand", &"heavy", &"no_random_source"])
 material = "metal"
 combat = SubResource("Resource_ojlpd")

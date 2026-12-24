@@ -12,18 +12,26 @@ const FS := preload("res://tests/run/flow_support.gd")
 ## 首领 → 哪一章
 const BOSSES := {
 	&"core_guardian": &"free_mode",
+	&"grand_magus": &"free_mode",
+	&"archivist": &"free_mode",
 	&"great_clock": &"clockwork_hourglass",
 	&"pendulum_foreman": &"clockwork_hourglass",
+	&"missing_hour": &"clockwork_hourglass",
 	&"thunder_sovereign": &"thunder_ridge",
 	&"storm_matriarch": &"thunder_ridge",
+	&"echo_herald": &"thunder_ridge",
 	&"mycelium_mother": &"sunken_mine",
 	&"counterweight_colossus": &"sunken_mine",
+	&"lamp_foreman": &"sunken_mine",
 	&"white_elk": &"frozen_ford",
 	&"frost_crown": &"frozen_ford",
+	&"ice_reflection": &"frozen_ford",
 	&"elder_tree": &"tangled_wood",
 	&"hive_bear": &"tangled_wood",
+	&"ring_counter": &"tangled_wood",
 	&"anchor_warden": &"stranded_hulk",
 	&"tide_lady": &"stranded_hulk",
+	&"drowned_choir": &"stranded_hulk",
 }
 ## [名字, 角色, 东西…]：一两件史诗、两三件稀有，其余优良，升到 [constant LEVEL] 级。前四套重武器，中间四套快攻，后四套靠持续伤害、护甲、反伤
 const KITS := [
@@ -117,7 +125,8 @@ func _stand(boss: StringName, k: int) -> GameFlow:
 		var r := f.begin(f.chapter_of(BOSSES[boss]), c.loadouts[0], s, [] as Array[int], ch, [], c.difficulties[0], &"medium")
 		if r == null:
 			return null
-		HourglassCore.apply(r, r.difficulty, {})     # 沙漏的两名首领在准备页那一步才二选一
+		HourglassCore.apply(r, r.difficulty, {})     # 沙漏和废墟的首领在准备页那一步才选
+		RuinsCore.apply(r, r.difficulty, {})
 		var core := _core(r)
 		if core == null or String(core.content.get("enemy", "")) != String(boss) or core.content.has(FoeVariant.KEY):
 			r.dispose()
@@ -161,6 +170,8 @@ func _fight(r: RunState, n: int, gimmick: bool, from: int) -> Dictionary:
 	var me := h.battle_player_spec()
 	if foe.snatcher:
 		me.snatch_plan = h.snatch_plan()
+	if foe.trick == BagCatalog.ID:
+		me.catalog_plan = h.catalog_plan()
 	if foe.snares:
 		me.snare_target = h.snare_target(me)
 	for i in n:     # 两边的底子每场都一样，只编译一次

@@ -10,10 +10,10 @@ import json
 import sys
 
 NAMES = {
-    "core_guardian": "核心守卫", "great_clock": "大钟", "pendulum_foreman": "逆摆监工",
-    "thunder_sovereign": "雷殿之主", "storm_matriarch": "雷羽母鹫", "mycelium_mother": "菌床母体",
-    "counterweight_colossus": "秤砣巨像", "white_elk": "白角鹿王", "frost_crown": "霜冠", "elder_tree": "合抱老树",
-    "hive_bear": "驮蜂巢的熊", "anchor_warden": "司锚人", "tide_lady": "涨潮夫人",
+    "core_guardian": "核心守卫", "grand_magus": "大魔导师", "archivist": "编目的人", "great_clock": "大钟", "pendulum_foreman": "逆摆监工", "missing_hour": "少掉的一小时",
+    "thunder_sovereign": "雷殿之主", "storm_matriarch": "雷羽母鹫", "echo_herald": "喊山的人", "mycelium_mother": "菌床母体",
+    "counterweight_colossus": "秤砣巨像", "lamp_foreman": "提灯的监工", "white_elk": "白角鹿王", "frost_crown": "霜冠", "ice_reflection": "冰下的人", "elder_tree": "合抱老树",
+    "hive_bear": "驮蜂巢的熊", "ring_counter": "数年轮的樵夫", "anchor_warden": "司锚人", "tide_lady": "涨潮夫人", "drowned_choir": "船底的合唱",
 }
 MAPS = {
     "free_mode": ("魔法废墟", 65, 80), "clockwork_hourglass": ("机关沙漏", 50, 65), "thunder_ridge": ("雷鸣山径", 50, 65),

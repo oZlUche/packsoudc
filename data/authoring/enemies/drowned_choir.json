@@ -9,7 +9,7 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 266.67,
+    "max_hp": 1010,
     "block": 0.571
   },
   "signature": [
@@ -33,5 +33,6 @@
     "drowned_note": 1
   },
   "signature_only": true,
+  "main_damage": 1.5,
   "trick": "hull_choir"
 }

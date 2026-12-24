@@ -75,7 +75,7 @@ static func run_wet(t: TestCase) -> void:
 
 
 static func run_song(t: TestCase) -> void:
-	t.begin("每 2 秒一声：第一声 24，每涨一次水 +5，最多 54；空一整列 −8，最多减两列")
+	t.begin("每 2 秒一声：第一声 36，每涨一次水 +5，最多 54；空一整列 −8，最多减两列")
 	var c := D._c()
 	for row: Array in [[[], 2], [[["steel_axe", Vector2i(0, 0)], ["steel_axe", Vector2i(2, 0)], ["knife", Vector2i(4, 0)]], 1]]:
 		var board := W._grid(t, c, Vector2i(6, 5), row[0])
@@ -92,7 +92,7 @@ static func run_song(t: TestCase) -> void:
 			if e.name == BattleEvent.DAMAGE and e.side == 0:
 				got[roundi(StatMath.to_float(e.time))] = StatMath.to_int(e.get_int(&"amount"))
 		var less := 8 * mini(2, empty)
-		t.eq([got.get(2), got.get(6), got.get(10), got.get(26)], [24 - less, 29 - less, 34 - less, 54 - less], "第 2、6、10、26 秒的一声")
+		t.eq([got.get(2), got.get(6), got.get(10), got.get(26)], [36 - less, 41 - less, 46 - less, 54 - less], "第 2、6、10、26 秒的一声")
 	t.eq(HullChoir.empty_columns(null), 0, "没有背包")
 
 
@@ -104,7 +104,7 @@ static func run_text(t: TestCase) -> void:
 	var foe := _boss(c)
 	HullChoir.aim(foe, board, me, -1)
 	var text := FoeTrick.intel(foe)
-	t.check(text.contains("每 4 秒") and text.contains("−40%") and text.contains("第一声 24") and text.contains("现在少 2 个声音，第一声 8"), text)
+	t.check(text.contains("每 4 秒") and text.contains("−40%") and text.contains("第一声 36") and text.contains("现在少 2 个声音，第一声 20"), text)
 	var r := BattleSim.run(me, foe, Trio._rng("text"), 20.0)
 	t.check(D._text(r, board).any(func(x: String) -> bool: return x.contains("第 1 次涨水") and x.contains(Names.of_item(board.items()[0]))), "战记写泡着谁")
 	var pack := BattleDiagPack.capture(me, foe, Trio._rng("text"), 20.0, null)
@@ -124,7 +124,7 @@ static func run_in_run(t: TestCase) -> void:
 		var slid := r.battle_board()
 		t.eq(spec.trick_blocks, HullChoir.plan(slid, r.compile_player(true), low), "敌情按滑过以后的背包，船身 %d" % low)
 		t.eq(spec.trick_value, mini(2, HullChoir.empty_columns(slid)), "少几个声音")
-		t.check(absf(StatMath.to_float(spec.max_hp) - 640.0) <= 6.0, "生命 %s" % StatMath.to_float(spec.max_hp))
+		t.check(absf(StatMath.to_float(spec.max_hp) - 1010.0 * 2.4) <= 6.0, "生命 %s" % StatMath.to_float(spec.max_hp))
 		var got: Array = []
 		r.events.battle_finished.connect(func(_node: MapNode, res: BattleResult, _won: bool) -> void: got.append(res))
 		r.player_baseline = CombatantBaseline.with_hp(20000)

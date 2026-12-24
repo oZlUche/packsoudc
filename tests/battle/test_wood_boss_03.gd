@@ -192,7 +192,7 @@ static func run_in_run(t: TestCase) -> void:
 	RingCount.aim(again, r.compile_player(true))
 	t.eq([spec.trick_value, spec.trick_rows], [again.trick_value, again.trick_rows], "敌情按现在的背包")
 	t.check(FoeTrick.intel(spec).contains("他劈一斧 140"), FoeTrick.intel(spec))
-	t.check(absf(StatMath.to_float(spec.max_hp) - 750.0) <= 6.0, "生命 %s" % StatMath.to_float(spec.max_hp))
+	t.check(absf(StatMath.to_float(spec.max_hp) - 1150.0 * 2.4) <= 6.0, "生命 %s" % StatMath.to_float(spec.max_hp))
 	t.eq(r.enemies.enemy(BOSS).loot_chance.get("ringed_stump", 0), 1, "必掉木墩")
 	r.dispose()
 	S.cleanup(M6.Wood.SLOT)
