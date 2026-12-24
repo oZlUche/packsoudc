@@ -631,7 +631,7 @@ func is_locked(uid: int) -> bool:
 		return true     # MAP06-B：根须顶不走，只能拔
 	var inst: ItemInstance = _items.get(uid, null)
 	if lock_all and inst != null:
-		return true     # 苗圃：种下的拿不出来
+		return inst.def == null or not inst.def.tags.has(&"field_gear")     # 苗圃：种下的拿不出来，摆件随时能搬
 	if inst != null and (inst.is_anchored() or inst.is_stone()):
 		return true     # 大地之神【基石】也动不了
 	if inst != null and requires_bag and acts_as_bag(inst.def) and (holds_pinned(uid) or _holds_stone(uid) or holds_staked(uid)):
