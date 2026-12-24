@@ -638,6 +638,8 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 		h.alive = false
 		if h.is_errand():
 			ErrandHunter.beaten(run, h)
+		if h.local != ErrandHunter.TENDER:     # HUNTER-BAG-01：收拾的人有自己的车
+			run.events.leave_foe_chest(node, content, loot_ctx, hash("%d:foe_chest:%d" % [run.run_seed, h.uid]))
 	else:
 		var option := loss_option_of(h)
 		last_loss_id = option.id if option != null else &""
@@ -657,6 +659,15 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 func on_loot(corpse: GridInventory) -> void:
 	if _fighting != null and _fighting.is_errand():
 		ErrandHunter.spoils(run, _fighting, corpse)
+
+
+## HUNTER-BAG-01：现在打赢 [param h] 能得几档的箱子（没有 = -1）
+func chest_of(h: Hunter) -> int:
+	var def := def_of(h) if h != null else null
+	if def == null or h.local == ErrandHunter.TENDER:
+		return -1
+	var pool: EnemyPool = run.pool_by_id(def.enemy_pool) if def.enemy_pool != &"" else run.pool
+	return run.events.foe_chest_rarity(strength_for(def, pool, run.current_node())) if pool != null else -1
 
 
 ## 逃跑：掷成功率。逃掉它歇几步；没逃掉扣体力、背虚弱（248），调用方接着开打。返回逃没逃掉
@@ -716,15 +727,17 @@ func build_content(h: Hunter, node: MapNode) -> Dictionary:
 	var wanted := strength_for(def, pool, view)
 	var r := rng()
 	var who: StringName = h.local if run.enemies.enemy(h.local) != null else &""     # HUNTER-02：本地猎手
+	var tough := 1.0
 	if who == &"":
 		var entry := EnemyPlacer.pick(pool, run.enemies, view, wanted, r)
 		if entry == null:
 			return {}
 		who = entry.enemy
+		tough = entry.hunter_hp     # HUNTER-BAG-01
 	var boost := {"quality": run.difficulty.enemy_weapon_quality} if run.difficulty != null and run.difficulty.enemy_weapon_quality > 0 else {}     # 360 第二批：A8 起
 	var built := EnemyPlacer.build_content(run.enemies.enemy(who), pool, run.items, wanted, r, null, null, boost, ErrandHunter.armed_with(h))
 	var content: Dictionary = built.get("content", {})     # build_content 的回报是 {content, dropped}，和 NodeEvents._enemy_for 一样只取内容
-	EnemyKit.stamp_hp(content, hp_mult())
+	EnemyKit.stamp_hp(content, hp_mult() * tough)
 	EnemyKit.stamp_stamina(content, run.enemy_stamina_mult())     # 454
 	EnemyKit.stamp_damage(content, run.difficulty.hunter_damage_mult() if run.difficulty != null else 1.0)     # 320 A8
 	return content

@@ -1,7 +1,7 @@
 extends SceneTree
 ## FIRST-HOUR-01：新存档的头一个小时，一屏一屏截下来（序章两段、营地、出发页、第一趟地图和各种点）。
-## 用法：xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s res://tools/first_hour_shot.gd -- <输出目录> [zh|en] [medium|large] [all|run|start]
-## 最后一格 run = 不走序章，从营地开始；start = 只走到第一场仗
+## 用法：xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s res://tools/first_hour_shot.gd -- <输出目录> [zh|en] [medium|large] [all|run|start|hints]
+## 最后一格 run = 不走序章，从营地开始；start = 只走到第一场仗；hints = 头一次见的几句：蜂箱、收拾、摆法册
 ## 只截图和摆东西，不改玩法；存档写在自己的一份里
 
 const SLOTS := "user://first_hour_slots"
@@ -125,8 +125,16 @@ func _go() -> void:
 	var args := OS.get_cmdline_user_args()
 	UiText.lang = lang
 	root.size = Vector2i(1280, 720)
+	if args.size() > 3 and args[3] == "hints":
+		await _hints()
+		quit()
+		return
 	S.cleanup("first_hour")
 	var p := S.paths("first_hour")
+	var opts := GameSettings.new()     # 主菜单开出来之前就要是这门语言、这档字号
+	opts.language = lang
+	opts.text_size = StringName(args[2]) if args.size() > 2 else &"medium"
+	opts.save_to(p["settings"])
 	game = load("res://ui/game/game.tscn").instantiate()
 	game.save_path = p["run"]
 	game.meta_path = p["meta"]
@@ -220,3 +228,38 @@ func _setup(tag: String) -> void:
 			game.base().depart()
 			break
 	await _play(tag)
+
+
+## 头一次见的几句，各在自己那一屏上
+func _hints() -> void:
+	Pace.for_new_saves = false     # 这几样都已经开着
+	var quiet := TestCase.new()
+	game = load("res://tests/ui/test_bee_slope_ui.gd")._enter(quiet, root, "first_hour_bee")
+	_speak()
+	load("res://tests/ui/test_bee_slope_ui.gd")._walk(game.flow, 1)
+	await _shot("hint_bee", 40)
+	game.queue_free()
+	await _wait(4)
+	game = load("res://tests/ui/test_return_01_ui.gd").come_home(root, 8)
+	_speak()
+	(game.base().find_child("HomeKey", true, false) as Button).pressed.emit()
+	await _shot("hint_home", 40)
+	game.queue_free()
+	await _wait(4)
+	game = load("res://tests/ui/test_book_01_ui.gd")._setup(root)
+	_speak()
+	game.flow.meta.coach_seen.append("met_" + String(CodexMet.RULE))
+	game.base().show_page(0)
+	await _wait(50)
+	game.base().close_guide()
+	game.flow.meta.set_flag(&"guide_stash_seen", 1)
+	for id: String in ["relics", "stacking", "strapping", "staggering", "instruments", "star_lines", "throwing", "changing"]:
+		game.flow.meta.coach_seen.append("met_" + id)
+	game.flow.meta.coach_seen.erase("met_" + String(CodexMet.BOOK))     # 上面摆场子时已经翻过一回这一页
+	game.base().show_page(1)
+	await _shot("hint_book", 40)
+
+
+func _speak() -> void:
+	game.flow.settings.language = lang
+	UiText.lang = lang

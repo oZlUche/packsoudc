@@ -27,7 +27,7 @@ text = "这回军团把{char}送到了废墟更深处，手里只有一把{item:
 texts = {
 "en": "This time the Legion has sent {char} deeper into the ruins with only a {item:knife}.
 
-Before you left, a legionary slipped you a {item:spyglass}. It takes up no space in your Pack. {b}Hover over a location on the map{/b} to scout it. Battle nodes show enemy gear, Health and estimated damage.
+Before you left, a legionary slipped you a {item:spyglass}. It takes up no space in your Pack. {b}Hover over a location on the map{/b} to scout it. Battles show enemy gear, Health and estimated damage.
 
 Different foes guard each fork. Visit the search spot first, then choose your route."
 }

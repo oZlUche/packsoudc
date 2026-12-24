@@ -677,6 +677,9 @@ func toggle_edge(a: int, b: int) -> bool:
 	var e := _graph.edge_between(a, b)
 	if e == null:
 		e = _graph.edge_between(b, a)
+	if e != null and e.is_portal() and not portal_mode:     # MOD-557：普通模式连的是普通路，不拆传送路
+		_say("这两点之间是传送路。要删就右键点那条线，或先勾上传送模式", true)
+		return true
 	if e != null:
 		_graph.remove_edge(e)
 	elif portal_mode:

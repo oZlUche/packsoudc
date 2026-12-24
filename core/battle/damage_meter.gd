@@ -31,6 +31,8 @@ var by_type: Dictionary = {}
 ## 435 补充（作者 12-05「不扣血的反应放在另一排，写触发次数」）：这一方引发的每种反应触发了几次（反应 id → 次数）
 var reaction_counts: Dictionary = {}
 var total: int = 0
+## STAR-READ-01：每条星轨出了多少力，线 → {damage 多打的, heal 回的命（都是定点）, times 生效几次}。多打的已经在道具那几行里，不另加进合计
+var stars: Dictionary = {}
 ## 最后一条喂进来的事件的时刻（定点秒）：秒伤按它除
 var last_time: int = 0
 
@@ -58,6 +60,7 @@ func reset() -> void:
 	by_type = {}
 	reaction_counts = {}
 	total = 0
+	stars = {}
 	last_time = 0
 
 
@@ -86,6 +89,18 @@ func _feed_effect(e: BattleEvent) -> bool:
 			return false
 		var rid := String(e.payload.get("reaction", ""))
 		reaction_counts[rid] = int(reaction_counts.get(rid, 0)) + 1
+		return true
+	if effect == StarLines.EFFECT or effect == StarLines.SHARE:
+		if e.side != side:
+			return false
+		var id := String(e.payload["line"])
+		var row: Dictionary = stars.get_or_add(id, {"damage": 0, "heal": 0, "times": 0})
+		if effect == StarLines.EFFECT:
+			row["times"] += 1
+			row["heal"] += e.get_int(&"amount") if id in ["BB", "BAB"] else 0
+		else:
+			row["damage"] += e.get_int(&"damage")
+			row["heal"] += e.get_int(&"heal")
 		return true
 	if effect == "change_resource":
 		if e.side != side or e.get_int(&"target_side", side) == side or String(e.payload.get("key", "")) != String(BattleStats.RES_ARMOR):
@@ -203,6 +218,16 @@ func silent_reactions() -> Array[Dictionary]:
 	return out
 
 
+## 生效过的星轨：[{key, damage, heal, times}]，多打得多的在前，再看回得多、次数多
+func star_rows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in stars:
+		out.append({"key": id}.merged(stars[id]))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return [-a["damage"], -a["heal"], -a["times"], a["key"]] < [-b["damage"], -b["heal"], -b["times"], b["key"]])
+	return out
+
+
 ## 某一类的合计（定点）
 func kind_total(kind: StringName) -> int:
 	var s := 0
@@ -222,7 +247,7 @@ func dps() -> float:
 
 
 func is_empty() -> bool:
-	return total <= 0 and reaction_counts.is_empty()
+	return total <= 0 and reaction_counts.is_empty() and stars.is_empty()
 
 
 ## 写进文件 / 给人看的一份：每类每行带名字、绝对值（取一位小数）、百分比（一位小数）。[param labeler] = func(kind, key) -> String
@@ -244,6 +269,9 @@ func to_dict(labeler: Callable) -> Dictionary:
 	for rid in reaction_counts:
 		counts[String(labeler.call(REACTION, rid))] = int(reaction_counts[rid])
 	out["reaction_counts"] = counts
+	if not stars.is_empty():     # 没有星轨的场次，文件照旧
+		out["stars"] = star_rows().map(func(r: Dictionary) -> Dictionary: return {"name": StarLines.name_of(r["key"]),
+			"damage": snappedf(StatMath.to_float(r["damage"]), 0.1), "heal": snappedf(StatMath.to_float(r["heal"]), 0.1), "times": r["times"]})
 	for kind in KINDS:
 		var list: Array = []
 		for r in rows(kind):

@@ -28,7 +28,9 @@ static func _battle(g: Node, flow: GameFlow, run: RunState) -> Dictionary:
 		if sc == GameFlow.Screen.BATTLE and payload.is_empty():
 			payload.merge(p)
 	flow.screen_changed.connect(grab)
-	run.events.fight_content(node, node.type, node.content)
+	var foe := node.content.duplicate(true)     # START-01 以后开局这套更利索，对手厚一倍才打得到用上伤药
+	foe[EnemyKit.HP_MULT] = float(foe.get(EnemyKit.HP_MULT, 1.0)) * 2.0
+	run.events.fight_content(node, node.type, foe)
 	flow._flush()
 	flow.screen_changed.disconnect(grab)
 	var screen = g.overlay()

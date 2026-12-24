@@ -39,7 +39,7 @@
     {
       "label": "查验这处出口",
       "labels": {
-        "en": "Inspect this exit"
+        "en": "Inspect this extraction point"
       },
       "hide_when_locked": true,
       "requires": [

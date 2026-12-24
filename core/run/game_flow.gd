@@ -2085,6 +2085,21 @@ var stall_sold := Vector2i.ZERO
 
 func stall_open() -> bool:
 	return profile != SliceProfile.SLICE and MetaState.FrontStall.open(meta)
+
+
+## AGAIN-01：小摊照上回摆，缺的空着；存不上原样放回去
+func stall_again() -> bool:
+	if not AgainDesk.open(self, SameAgain.STALL):
+		return false
+	var before := BrewBarrel.spots_of(meta, meta.stall.grid)
+	var pending := meta.reward_pending.duplicate()
+	meta.stall.lay_out(meta, AgainDesk.cells(self, SameAgain.STALL))
+	var saved := save_meta()
+	if not saved:
+		BrewBarrel.spots_back(meta, meta.stall.grid, before)
+		meta.reward_pending.assign(pending)
+	meta.changed.emit()
+	return saved
 #endregion
 
 
@@ -4478,6 +4493,7 @@ func open_chest(node: MapNode = null) -> bool:
 	var target := node if node != null else run.current_node()
 	if not run.events.open_chest(target):
 		return false
+	SeenEvents.note_chest(meta)     # SEEN-01
 	_flush()
 	return true
 
@@ -6078,8 +6094,8 @@ func hide_overlay() -> bool:
 		return true
 	if run.events.pending_event() != null or not run.events.pending_battle.is_empty() or not run.events.pending_ransom.is_empty():
 		return false     # 256：天平上收不起来（关窗 = 不求饶，[method refuse_ransom]）
-	if screen == Screen.LOOT and run.has_held_after_hunter():
-		# 134：猎手战的战利品收起来了，这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
+	if screen in [Screen.LOOT, Screen.CHEST] and run.has_held_after_hunter():
+		# 134：猎手战的战利品收起来了（HUNTER-BAG-01：他背的那只箱子没开就收起也一样），这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
 		run.poke_hunters()
 		if not _queue.is_empty() or run.events.pending_event() != null or not run.events.pending_battle.is_empty():
 			_flush()
@@ -6830,6 +6846,10 @@ func ignite_fire() -> bool:
 #endregion
 
 
+## SEEN-01：刚选的那一项的结果
+var _choice_detail: Dictionary = {}
+
+
 ## 事件屏上选了第 i 项（063）。选不了返回 false 留在原地；选了按后果往下走
 func choose_event(i: int, owe: bool = false) -> bool:
 	if run != null and bool(run.events.pending.get("search_stage", false)):
@@ -6842,10 +6862,13 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	_camp_choice = def != null and def.scene == EventDef.SCENE_REST_CAMP
 	_camp_extra = 0
 	camp_rest = {}
+	_choice_detail = {}
 	var ok := run.events.choose(i, owe)
 	_camp_choice = false
 	if not ok:
 		return false
+	if def != null:
+		SeenEvents.note(meta, def.id, i, _choice_detail)     # SEEN-01：下面 save_meta 一起存
 	if not camp_rest.is_empty() and node != null and not run.is_over():
 		_back_to_camp(node, def)     # 196：营地里歇完不跳屏 —— 营地重开，篝火熄、冒一行体力
 	MendedPlaces.settle(run)     # TRACE-01：刚修好的桥、路牌当场就有
@@ -7211,6 +7234,7 @@ func _adopt(state: RunState) -> void:
 			_push(entry))
 	ev.option_chosen.connect(func(_n: MapNode, option: EventOption): _chosen_option = option)
 	ev.event_resolved.connect(func(node: MapNode, outcome: StringName, detail: Dictionary):
+		_choice_detail = detail     # SEEN-01
 		# 196：营地里只回了体力、扣了倒计时（扎营）不弹结果页 —— 营地里冒一行字说回了几点
 		if _camp_choice and detail.keys().all(func(k): return k in ["restored", "waited", "xp"]):
 			_camp_extra += int(detail.get("restored", 0))

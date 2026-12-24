@@ -1,4 +1,4 @@
-## AGAIN-01（docs/plans/2026-12-24-same-as-last-time.md）：酿桶、食堂、铁匠铺、集市各记最近一次怎么做的、照这样做过几次；
+## AGAIN-01（docs/plans/2026-12-24-same-as-last-time.md）：酿桶、食堂、铁匠铺、集市、小摊各记最近一次怎么做的、照这样做过几次；
 ## 同一样做法做满 [constant AT] 次，那一处就出【照上回】。这里只记和认，算价、摆、买在 [AgainDesk]。
 ## 状态挂在 [member MetaState.same]：{处: {"n": 几次, "sig": 认做法用的串, 各处自己的内容}}；没做过的处不写
 class_name SameAgain
@@ -8,7 +8,8 @@ const BREW := &"brew"
 const POT := &"pot"
 const FORGE := &"forge"
 const MARKET := &"market"
-const PLACES: Array[StringName] = [BREW, POT, FORGE, MARKET]
+const STALL := &"stall"
+const PLACES: Array[StringName] = [BREW, POT, FORGE, MARKET, STALL]
 const AT := 3
 const STAPLES: Array[StringName] = [&"material", &"component"]
 
@@ -56,6 +57,12 @@ static func cells_sig(cells: Array) -> String:
 
 static func note_brew(same: Dictionary, cells: Array) -> void:
 	_note(same, BREW, cells_sig(cells), {"cells": cells.duplicate(true)})
+
+
+## 出征那一刻桌上的摆法；没摆什么不算一次
+static func note_stall(same: Dictionary, cells: Array) -> void:
+	if not cells.is_empty():
+		_note(same, STALL, cells_sig(cells), {"cells": cells.duplicate(true)})
 
 
 ## 摆法已经在 [member Canteen.last] 里，这里只记次数
@@ -120,7 +127,7 @@ static func from_save(raw: Variant) -> Dictionary:
 			rec.merge({"stay": int(r.get("stay", 0)), "done": _counts(r.get("done")), "now": _counts(r.get("now")), "again": bool(r.get("again", false))})
 		else:
 			rec["sig"] = String(r.get("sig", ""))
-		if place == BREW:
+		if place == BREW or place == STALL:
 			var cells: Array[Dictionary] = []
 			for c in r["cells"] if r.get("cells") is Array else []:
 				if c is Dictionary:

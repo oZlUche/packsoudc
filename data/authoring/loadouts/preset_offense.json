@@ -4,15 +4,16 @@
   "display_names": {
     "en": "Assault"
   },
-  "description": "长剑、剁刀和匕首适合速战速决。只有一份伤药，没有护甲。",
+  "description": "长剑、剁刀和短剑适合速战速决。带两份伤药，没有护甲。",
   "descriptions": {
-    "en": "Strike fast with a longsword, cleaver and knife. You have one salve and no armor."
+    "en": "Strike fast with a longsword, cleaver and shortsword. You have two salves and no armor."
   },
   "preset": true,
   "items": [
     "longsword",
     "cleaver",
-    "knife",
+    "shortsword",
+    "salve",
     "salve"
   ]
 }
