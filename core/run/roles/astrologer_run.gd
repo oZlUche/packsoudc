@@ -26,9 +26,20 @@ func kit_skill() -> Dictionary:
 		"text": {"zh":"每章可改写两处附近未访地点。经尺上排左起连放两件治疗品，首疗额外恢复三点。", "en":"Rechart two nearby unvisited stops per chapter. Two remedies at the top left of the chart add three to the first heal."}}
 
 
+## 借星、合相的牌面后面写着现在借到哪件、哪件吃到
+func card_note(run: RunState, card_id: StringName) -> String:
+	var now := StarColumns.now_text(run, card_id)
+	return " " + now if now != "" else ""
+
+
+func battle_notes(run: RunState) -> Array[PassiveNote]:
+	return StarColumns.notes(run)
+
+
 #region 开战
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := AstrologerBattle.of(spec)
+	StarColumns.compile(run, spec)     # 借星、合相
 	Visits.compile(run, spec)
 	if Roles.rank(run, "guide") > 0:
 		Rewards.compile(run, spec)
@@ -63,6 +74,8 @@ static func _chart(run: RunState, spec: CombatantSpec) -> void:
 			line += "A"
 		else:
 			line += "-"
+	for borrowed in StarColumns.tail(run, chart.uid).slice(2):     # 借星：线尾多读盘外一件
+		line += borrowed
 	if line.begins_with("BB"):
 		AstrologerBattle.of(spec).stream = (3 + 2 * (line.count("B") - 2)) * StatMath.ONE
 	elif line.begins_with("AA"):

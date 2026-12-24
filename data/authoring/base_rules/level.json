@@ -1755,6 +1755,20 @@
       "max": 3,
       "role_text": "开战时，棋盘上每种不同元素每级提供生命上限百分之一的护甲。"
     },
+    "card_astrologer_borrow": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "星轨线尾多读盘外紧挨着的一件，开战再按它的元素给一种增益：地加护甲，水加首次治疗，火加首次命中，风缩短首次等待。"
+    },
+    "card_astrologer_join": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "三件不同元素的道具紧挨着排成一行或一列，中间那件主属性提高百分之二十。三件都在同一条星轨上时，中间那件每战首次生效再加百分之五十。"
+    },
     "card_brutus_fury": {
       "kind": "explore",
       "character": "brutus",

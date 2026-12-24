@@ -28,7 +28,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 			haste_pct += 15.0
 		if stars >= 6:
 			haste_pct += 15.0
-		me.guide_haste = int(haste_pct)
+		me.guide_haste += int(haste_pct)     # 借星的风先加过了
 		if bool(state.get("arrived", false)) and not state.get("opening_used", false):
 			me.guide_strike = 10
 
