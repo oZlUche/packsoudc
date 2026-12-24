@@ -1,0 +1,42 @@
+{
+  "id": "unfinished_blade",
+  "display_name": "没打完的剑",
+  "display_names": {
+    "en": "Unfinished Blade"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "weight": 6,
+  "tags": [
+    "weapon",
+    "melee",
+    "rapid",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 8.0
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": "@cooldown_1s",
+        "costs": [
+          "@resource_5"
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "event_mended_sign",
+  "title": "路牌",
+  "titles": {
+    "en": "The Signpost"
+  },
+  "text": "你把路牌扶正，才发现它四面写的都是同一个地方。",
+  "texts": {
+    "en": "You set the signpost upright, and only then see that all four sides name the same place."
+  },
+  "options": [
+    {
+      "label": "继续赶路",
+      "labels": {
+        "en": "Move on"
+      }
+    }
+  ]
+}

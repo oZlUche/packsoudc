@@ -34,6 +34,7 @@ static func run_content(t: TestCase) -> void:
 			for build in (res as EnemyDef).builds:     # HUNTER-02：只在某一档带着的（头犬牙）
 				for id in build.items:
 					made[id] = true
+	made[Regulars.BLADE] = true     # NPC-01：布伦努斯借的，带回来还他
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:

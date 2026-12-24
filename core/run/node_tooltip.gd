@@ -57,6 +57,8 @@ static func default_for(cat: String) -> String:
 
 ## 渲染好的浮窗文字（BBCode）
 static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> String:
+	if LanternRow.is_stall(node):     # AREA-01：走到跟前之前只看得见卖哪一类
+		return "[b]%s[/b]%s" % [UiText.t("lantern.title") % LanternRow.kind_name(node), "\n" + UiText.t("lantern.dark") if LanternRow.is_dark(node) else ""]
 	if node != null and Weather.hidden(run, node.id):     # WEATHER-01：雾里只说看不清
 		return TextTemplate.render(UiText.t("weather.hidden"), {})
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁
@@ -88,6 +90,10 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		var p_floor := SearchSession.floor_for(node, run.node_rules.search if run != null and run.node_rules != null else null, run.difficulty if run != null else null)
 		if not p_floor.is_empty():
 			text += "\n" + TextTemplate.render(UiText.t("node.search_floor_line"), {"search_floor_count": p_floor.size(), "search_floor_text": SearchSession.floor_text(p_floor)})
+	if node != null and node.type == &"elite" and not node.is_visited() and EnemyKit.has_enemy(node.content):
+		var origin := EliteOrigin.intel(node.content)     # ELITE-MOD-01
+		if origin != "":
+			text += "\n" + origin
 	return _countdown_line(run, node, _guard_line(run, node, text))
 
 

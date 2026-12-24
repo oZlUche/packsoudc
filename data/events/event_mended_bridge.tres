@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_p1v7v"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_cp1lk"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_ddxsp"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_aj244"]
+
+[sub_resource type="Resource" id="Resource_i4xio"]
+script = ExtResource("1_p1v7v")
+label = "继续赶路"
+labels = {
+"en": "Move on"
+}
+
+[resource]
+script = ExtResource("4_aj244")
+id = &"event_mended_bridge"
+title = "木桥"
+titles = {
+"en": "The Wooden Bridge"
+}
+text = "你走过去，又走回来。粉笔字还在，你没有擦。"
+texts = {
+"en": "You walk across, and back again. The chalk is still there. You leave it."
+}
+options = Array[ExtResource("1_p1v7v")]([SubResource("Resource_i4xio")])

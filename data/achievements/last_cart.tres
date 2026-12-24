@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_h40hx"]
+
+[resource]
+script = ExtResource("1_h40hx")
+id = &"last_cart"
+display_name = "搭了一程"
+display_names = {
+"en": "A Lift Home"
+}
+description = "坐顺路的货车撤离一次。"
+descriptions = {
+"en": "Extract once by riding a passing cart."
+}
+order = 26
+kind = &"feat"
+target = &"last_cart"

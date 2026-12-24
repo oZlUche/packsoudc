@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_f3uob"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_omea7"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_7dm7n"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_bnovo"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_relg4"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_gqwoe"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_dl6dd"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_qrsms"]
+
+[sub_resource type="Resource" id="Resource_2ijc2"]
+script = ExtResource("7_dl6dd")
+
+[resource]
+script = ExtResource("6_gqwoe")
+id = &"old_purse"
+display_name = "旧钱袋"
+display_names = {
+"en": "Old Purse"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_2ijc2")
+tags = Array[StringName]([&"commission"])
+material = "cloth"

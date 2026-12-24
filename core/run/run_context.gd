@@ -26,6 +26,9 @@ var fair_stock: int = 0
 var fair_buy: float = 1.0
 var fair_sell: float = 1.0
 var herd_spoils := false
+## DISPUTE-01（[method Sides.modify]）：每家店总有一件打折的药品；打赢野兽再多一份兽材
+var shop_remedy := false
+var beast_spoils := false
 ## 商店买价的倍数（1 = 原价；0.9 = 九折）。319：只管买，卖给商人不吃
 var shop_price_mult: float = 1.0
 ## TECH-TREE-01【大单】：每家商店头一件货的倍数（1 = 没有）

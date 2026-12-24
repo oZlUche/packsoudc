@@ -28,6 +28,11 @@ static func cost_of(rules: MarketRules, inst: ItemInstance) -> int:
 	return maxi(1, ceili(float(full) * short / float(inst.def.wear.max_charges)))
 
 
+## 现在补这一捆要几枚：NPC-01 铁匠那三段办完后，每次回来头一捆不收钱
+static func price_of(meta: MetaState, rules: MarketRules, inst: ItemInstance) -> int:
+	return 0 if short_of(inst) > 0 and Regulars.free_arrows(meta) else cost_of(rules, inst)
+
+
 ## 仓库里没满的箭捆：先按 id、再按剩得少的在前（同一种挨着）
 static func bundles(meta: MetaState) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
@@ -49,16 +54,17 @@ static func bundles(meta: MetaState) -> Array[ItemInstance]:
 ## 全部补满一共要几枚
 static func total_cost(meta: MetaState, rules: MarketRules) -> int:
 	var sum := 0
-	for inst in bundles(meta):
+	var list := bundles(meta)
+	for inst in list:
 		sum += cost_of(rules, inst)
-	return sum
+	return sum if list.is_empty() else sum - cost_of(rules, list[0]) + price_of(meta, rules, list[0])
 
 
 ## 这捆能不能补：空串 = 行；否则是说给玩家听的一句
 static func can_refill(meta: MetaState, rules: MarketRules, inst: ItemInstance) -> String:
 	if short_of(inst) <= 0:
 		return UiText.t("fletch.full")
-	if meta.funds < cost_of(rules, inst):
+	if meta.funds < price_of(meta, rules, inst):
 		return UiText.t("smithy.no_funds")
 	return ""
 
@@ -71,7 +77,8 @@ static func refill(meta: MetaState, rules: MarketRules, uid: int) -> String:
 	var why := can_refill(meta, rules, inst)
 	if why != "":
 		return why
-	meta.spend_funds(cost_of(rules, inst))
+	meta.spend_funds(price_of(meta, rules, inst))
+	Regulars.use_free_arrows(meta)
 	_fill(inst)
 	_touch(meta, [inst])
 	return ""
@@ -83,7 +90,7 @@ static func refill_all(meta: MetaState, rules: MarketRules) -> Dictionary:
 	var list := bundles(meta)
 	var done: Array[ItemInstance] = []
 	for inst in list:
-		var c := cost_of(rules, inst)
+		var c := price_of(meta, rules, inst) if done.is_empty() else cost_of(rules, inst)
 		if c > meta.funds - int(out["spent"]):
 			break
 		out["spent"] = int(out["spent"]) + c
@@ -93,6 +100,7 @@ static func refill_all(meta: MetaState, rules: MarketRules) -> Dictionary:
 	out["left"] = list.size() - int(out["count"])
 	if int(out["count"]) > 0:
 		meta.spend_funds(int(out["spent"]))
+		Regulars.use_free_arrows(meta)
 		_touch(meta, done)
 	return out
 

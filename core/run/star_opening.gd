@@ -33,12 +33,12 @@ func compile_into(input: CompileInput, run: RunState, commit: bool, native_armor
 	if not tail.is_empty():
 		lines[tail[0]]["text"] += String(tail[2])
 		lines[tail[0]]["uids"].append(int(tail[1]))
-	var hits := distance.evaluate(Matcher.resolve(lines, recipes), commit, calibration)
+	var hits := distance.evaluate(lines.map(func(l: Dictionary) -> Dictionary: return _hit(l, recipes, run.board)), commit, calibration)
 	for i in hits.size():
 		var locked := distance.locked_id(i)
 		if hits[i].is_empty() and not locked.is_empty():
 			var allowed := recipes.filter(func(r): return r is Dictionary and r.get("id") == locked)
-			hits[i] = Matcher.resolve([lines[i]], allowed)[0]
+			hits[i] = _hit(lines[i], allowed, run.board)
 	var amount := Armor.bonus(hits, run.carry_weight(), run.carry_capacity(), native_armor)
 	if amount > 0.0:
 		var mod := StatModifier.new()
@@ -46,3 +46,18 @@ func compile_into(input: CompileInput, run: RunState, commit: bool, native_armor
 		mod.amount = amount
 		input.baseline_mods.append(mod)
 	return amount
+
+
+## 这条线对上哪张配方。不在名单上的道具断开了原来的线时，按只认名单的读法再对一次：旧摆法已经成形的线不会少（STAR-ELEM-01）
+func _hit(line: Dictionary, rows: Array, board: GridInventory) -> Dictionary:
+	var hit: Dictionary = Matcher.resolve([line], rows)[0]
+	if not hit.is_empty():
+		return hit
+	var text := ""
+	var uids: Array[int] = []
+	for i in String(line["text"]).length():
+		var it := board.get_item(int(line["uids"][i]))
+		if String(line["text"])[i] == Matcher.ANY or it != null and elements.has(it.def.id):
+			text += String(line["text"])[i]
+			uids.append(int(line["uids"][i]))
+	return Matcher.resolve([{"text": text, "uids": uids}], rows)[0]
