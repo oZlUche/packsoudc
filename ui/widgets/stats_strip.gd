@@ -202,7 +202,7 @@ static func elite_intel(spec: CombatantSpec) -> String:
 	return ""
 
 
-## 特殊能力（battle_stats v2）：免疫的状态各算一条（「免疫流血」），再加编译进来的常驻加成（[member CombatantSpec.passives]）；每条一行「名字：效果」
+## 特殊能力（battle_stats v2）：免疫的状态并成一条（「免疫流血、中毒」），再加编译进来的常驻加成（[member CombatantSpec.passives]）；每条一行「名字：效果」
 static func specials_of(spec: CombatantSpec) -> Array[String]:
 	var out: Array[String] = []
 	if spec == null:
@@ -213,9 +213,12 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	for line: String in [ThunderFall.intel(spec), elite_intel(spec)]:     # MAP03-C 落雷、ELITE-01 三名精英
 		if line != "":
 			out.append(line)
+	var immune: Array[String] = []     # WORDS-01：几样免疫并成一行
 	for id in spec.immune_buffs:
 		var b: BuffDef = lib.get(id, null)
-		out.append(UiText.t("strip.special_immune") % (Names.of(b) if b != null and b.display_name != "" else String(id)))
+		immune.append(Names.of(b) if b != null and b.display_name != "" else String(id))
+	if not immune.is_empty():
+		out.append(UiText.t("strip.special_immune") % UiText.t("tip.list_sep").join(immune))
 	for p in spec.passives:
 		var n := p as PassiveNote
 		var line := n.name
