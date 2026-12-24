@@ -9,6 +9,8 @@
 > | [RUBBING-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#rubbing-01) | 旧地图册 | fix-04 | `collab/rubbing-01-r1` | 已指定，待开工 |
 > | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎饵屋 | claude-4 | `collab/guild-02-r1` | 已交，待合入（claude-4，2026-12-24） |
 > | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 借展厅 | claude-1 | `collab/envoy-02-r1` | 已指定，待开工 |
+> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎饵屋 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
+> | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 借展厅 | claude-1 | `collab/envoy-02-r1` | 已交，待合入（claude-1，2026-12-24） |
 >
 > 全稿都已接手。
 

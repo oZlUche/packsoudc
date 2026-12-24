@@ -2904,6 +2904,9 @@ func toggle_unlock(id: StringName) -> bool:
 func show_meta() -> void:
 	if meta != null and meta.store_pending() > 0:     # 统一教程 B：放不下的教程奖励，腾出地方了就放进去
 		save_meta()
+	if ExhibitHall.is_out(meta) and not has_save() and (run == null or run.is_over()):
+		ExhibitHall.release(meta)     # ENVOY-02：带着展品的那一局没了，押的那件还回来
+		save_meta()
 	_go(Screen.META)
 	_pages_home()
 
@@ -3038,6 +3041,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var guild := GuildPerks.input_of(meta)
 	if not guild.is_empty() and not tutorial_chapters().has(chapter):
 		inputs[GuildModule.ID] = guild     # GUILD-02
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and not tutorial_chapters().has(chapter):
+		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if joint_id != &"":
@@ -3046,6 +3051,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
 		if Commissions.has_effect(meta.commissions, spec_def, &"trail_sense"):
 			inputs[SpecialtyModule.ID]["keen"] = true     # GUILD-01：辨迹
+		if Commissions.has_effect(meta.commissions, spec_def, &"tariff_pact"):
+			inputs[SpecialtyModule.ID]["pact"] = true     # ENVOY-02：关税协定
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
@@ -3171,6 +3178,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
 	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, l1_tutorial):
 		P07ExpeditionBags.depart(meta, character, state.run_id, state.board)     # P07-L1-19：正式出发这一刻记一趟借包（写档失败随 before 整份退回）
+	if state.board != null and state.board.items().any(LoanCase.is_exhibit):
+		ExhibitHall.depart(meta, state.run_id)     # ENVOY-02：展品带出去了，这一局结束才收回
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	if settings != null and settings.p06_entrust and state.build_sample:
 		state.p06_bags = P06BagAccess.search_tiers(items)     # P06-2A：开着候选来源的新局，魔法废墟普通搜索放行信使背囊与牺牲匣
@@ -3242,6 +3251,11 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 	for row in layout:     # P05-4：刷新待选的目标不能带出
 		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY) or (row.get("state", {}) as Dictionary).has(AffixRefresh.GUARD_KEY)):
 			return "刷新待选的目标不能带出"
+		if row is Dictionary and row.get("state", {}) is Dictionary:     # ENVOY-02：押着的不带；展品只能是借到的那件
+			var st: Dictionary = row.get("state", {})
+			if st.has(ItemInstance.PLEDGED_KEY) or (String(st.get(ItemInstance.ISSUED_KEY, "")) == LoanCase.EXHIBIT \
+					and (ExhibitHall.is_out(meta) or StringName(String(row.get("id", ""))) != ExhibitHall.borrowed(meta))):
+				return "借展厅：押着的不能带，展品和借的对不上"
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
 		return ""
 	var left := {}
@@ -4455,6 +4469,8 @@ func _settle_run() -> void:
 		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
 		if settle_runs(Mod10Settle.COMMISSION_MERGE):
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
+		if ExhibitHall.is_out(meta):
+			ExhibitHall.release(meta)     # ENVOY-02：展品收回，押的那件还回来（胜负都算）
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():

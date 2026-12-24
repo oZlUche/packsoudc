@@ -362,7 +362,7 @@ func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int
 	warehouse.begin_batch()
 	for raw in raws:
 		var inst := ItemInstance.from_dict(raw as Dictionary, items) if raw is Dictionary and items != null else null
-		if inst == null or not keeps(inst.def):
+		if inst == null or not keeps(inst.def) or LoanCase.is_exhibit(inst):     # ENVOY-02：展品收回，不进仓库
 			continue
 		inst.uid = allocate_uid()
 		if warehouse.rescue(inst) >= 0:
@@ -1571,6 +1571,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			if (inst as ItemInstance).def != null:
 				m.lore.meet((inst as ItemInstance).def.id)
 	AffixRefresh.reconcile(m)     # P05-4：保护标记只留在待选目标上
+	ExhibitHall.reconcile(m)     # ENVOY-02
 	return m
 #endregion
 

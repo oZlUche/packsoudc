@@ -348,6 +348,7 @@ func open(payload: Dictionary) -> void:
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
 		_commissions.choice_requested.connect(func(id: StringName): show_choice(id))     # GUILD-01
 		_commissions.case_requested.connect(func(id: StringName): show_case(id))     # ENVOY-01
+		_commissions.exhibit_requested.connect(func(): show_exhibit())     # ENVOY-02
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
 			_sync_comm_sub()
@@ -982,6 +983,99 @@ func show_case(id: StringName) -> Control:
 		else:
 			slate.text = UiText.t("case.same") + "\n" + Commissions.words(params, "ask"))
 	return _arrival
+
+
+#region ENVOY-02 借展厅
+## 挑中的：押哪件（uid）、借哪件
+var _pledge := 0
+var _exhibit: StringName = &""
+
+
+## 押一件换一件：上排是能押的，挑了才摆出同类的三件展品。借着的时候只剩【还掉】
+func show_exhibit() -> Control:
+	_close_choice()
+	var meta := flow.meta
+	var col := _vbox(10)
+	var keys: Array = [[UiText.t("hand_in.cancel"), _close_choice, false]]
+	var text := UiText.t("exhibit.ask")
+	if ExhibitHall.borrowed(meta) != &"":
+		var held := ExhibitHall.pledged(meta)
+		var lent := flow.items.get_def(ExhibitHall.borrowed(meta))
+		text = UiText.t("exhibit.now") % [Names.of(held.def) if held != null else "", Names.of(lent)]
+		if ExhibitHall.is_out(meta):
+			text += "\n" + UiText.t("exhibit.out")
+		else:
+			keys.push_front([UiText.t("exhibit.back"), return_exhibit, true])
+	else:
+		var mine := ExhibitHall.pledgeable(meta)
+		if mine.is_empty():
+			text += "\n" + UiText.t("exhibit.none")
+		else:
+			_tray_under(col, "Pledge", "exhibit.pledge", mine, [_pledge], func(uid: int):
+				_pledge = uid
+				_exhibit = &""
+				show_exhibit())
+			var chosen := meta.warehouse.get_item(_pledge)
+			if chosen == null:
+				_exhibit = &""
+			if chosen != null and ExhibitHall.pledge_why(meta, chosen) == "":
+				var shown: Array[ItemInstance] = []
+				var drawn: Variant = meta.commissions.perks.get(ExhibitHall.SHOWN)
+				var ids := ExhibitHall.offers(meta, flow.items, GridTidy.kind_of(chosen.def))
+				if meta.commissions.perks.get(ExhibitHall.SHOWN) != drawn:
+					flow.save_meta()     # 新摆出来的一批马上存：退出重进不能重抽
+				for id in ids:
+					var it := ItemInstance.create(flow.items.get_def(id), 0)
+					it.uid = -10 - shown.size()     # 只是摆出来看的，不占编号
+					shown.append(it)
+				var on: Array = shown.filter(func(i: ItemInstance) -> bool: return i.def.id == _exhibit).map(func(i: ItemInstance) -> int: return i.uid)
+				_tray_under(col, "Exhibits", "exhibit.pick", shown, on, func(uid: int):
+					_exhibit = shown[-uid - 10].def.id
+					show_exhibit())
+			if _exhibit != &"":
+				text = UiText.t("exhibit.pair") % [Names.of(chosen.def), Names.of(flow.items.get_def(_exhibit))] + "\n" + text
+				keys.push_front([UiText.t("exhibit.borrow"), borrow_exhibit, true])
+	_stone_notice(ExhibitHall.FACTION, col, text, keys)
+	_arrival.name = "ExhibitNotice"
+	var tip := HoverTip.new()     # 付出之前看得清是什么：停上去开完整的道具说明
+	_arrival.add_child(tip)
+	for cell: RecipeCell in col.find_children("Pick_*", "RecipeCell", true, false):
+		cell.tooltip_text = ""
+		cell.mouse_entered.connect(func():
+			var rect := cell.get_global_rect()
+			tip.show_kind(cell.def, rect.end, rect, true))
+		cell.mouse_exited.connect(tip.hide_tip)
+	return _arrival
+
+
+func _tray_under(col: Control, node_name: String, key: String, list: Array[ItemInstance], on: Array, pick: Callable) -> void:
+	var head := UiTheme.make_label(UiText.t(key), 18, UiTheme.STONE_GOLD)
+	UiTheme.fixed_color(head, UiTheme.STONE_GOLD)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(head)
+	var tray := _pick_tray(list, on, {}, 2, pick)
+	tray.name = node_name
+	col.add_child(tray)
+
+
+func borrow_exhibit() -> String:
+	var why := ExhibitHall.borrow(flow.meta, flow.items, _pledge, _exhibit)
+	_pledge = 0
+	_exhibit = &""
+	if why != "":
+		warn(why)
+	else:
+		flow.save_meta()
+	show_exhibit()
+	return why
+
+
+func return_exhibit() -> void:
+	if not ExhibitHall.is_out(flow.meta):
+		ExhibitHall.release(flow.meta)
+		flow.save_meta()
+	_close_choice()
+#endregion
 
 
 ## 交货窗、打造选料窗的格子区（铁匠铺那块深铁框）：[param choices] 一件一格（[RecipeCell]，悬停写名字和价值），
