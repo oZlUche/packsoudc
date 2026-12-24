@@ -37,9 +37,12 @@ static func run_no_random_source(t: TestCase) -> void:
 	var db := ItemDatabase.new()
 	db.load_dir()
 	var ids: Array[String] = []
+	var made: Array[String] = []
 	for id in db.all_ids():
 		var d := db.get_def(id)
-		if d.is_no_random_source() and not d.is_blessed():
+		if d.has_tag(&"run_only"):     # SCAV-MAKE-01：临时拼装的七件底子，只在一趟里现做，图鉴也不列
+			made.append(String(id))
+		elif d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
 	# QA-Entrust-Coverage：对照独立写下的清单双向求差，不只数总数（换掉一件、漏标一件总数仍可能对上）
 	var expected := _expected_no_random()
@@ -48,6 +51,9 @@ static func run_no_random_source(t: TestCase) -> void:
 	var pool := db.ids()
 	var codex := db.ids(true)
 	t.eq(_pool_leaks(ids, pool, codex), [] as Array[String], "生成池里没有、图鉴照列")
+	made.sort()
+	t.eq(made, ["makeshift_blade", "makeshift_bow", "makeshift_buckler", "makeshift_charm", "makeshift_cleaver", "makeshift_relic", "makeshift_vest"] as Array[String], "只在一趟里现做的七件")
+	t.check(made.all(func(id: String) -> bool: return not pool.has(StringName(id)) and not codex.has(StringName(id))), "现做的七件生成池和图鉴都没有")
 	# 负例：检查本身要能抓到错
 	var swapped := ids.duplicate()
 	swapped.erase("messenger_pack")
