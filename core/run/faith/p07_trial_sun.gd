@@ -17,7 +17,7 @@ const KEYS: Array[String] = ["a", "b"]
 #region samples (the L2-02 pair group)
 const S_A1 := "p_a1"          # borrowed numbers 40 / 2 s and 80 / 7 s, nothing reduces them
 const S_EVEN := "p_even"      # the real pendulum blade and meteor maul, nothing reduces them
-const S_BLOCK := "p_block"    # a flat block 38 all fight
+const S_BLOCK := "p_block"    # a flat block 43 all fight
 const S_GUARD := "p_guard"    # a shield whose block grows at night
 const S_SHORT := "p_short"    # falls by day (170 Health)
 ## One weapon whose stamina runs dry: it gives by day and never strikes at night (the single group's drained sample)

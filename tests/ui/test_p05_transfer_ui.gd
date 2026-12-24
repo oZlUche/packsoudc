@@ -123,9 +123,9 @@ static func frame_transfer_fit(t: TestCase, root: Window) -> void:
 	var keep_size := UiTheme.text_size
 	var rolled := 0
 	for lang in ["zh", "en"]:
-		for tier in [&"small", &"medium", &"large"]:
+		for tier in [&"small", &"medium", &"large", &"long"]:     # long：大号字，纸上再垫高一截。新排版宽，三档都不用滚，垫高了才走得到「自动滚、不抢回」
 			UiText.lang = lang
-			UiTheme.set_text_size(tier)
+			UiTheme.set_text_size(&"large" if tier == &"long" else tier)
 			var tag := "%s %s" % [lang, tier]
 			ItemInstance.reset_uid_counter()
 			var f := W178._flow()
@@ -142,6 +142,11 @@ static func frame_transfer_fit(t: TestCase, root: Window) -> void:
 			_settle(box)
 			RU._fit(t, [box.button("slot_1"), box.button("take_%d_1" % steel.uid)], tag)
 			box.pick_source(steel.uid, 1)
+			if tier == &"long":
+				var pad := Control.new()
+				pad.custom_minimum_size.y = box.scroll_box().size.y
+				box._body.add_child(pad)
+				box._body.move_child(pad, 0)
 			_settle(box)
 			box._reveal_keys()     # QA-Transfer-Preview：预览也一样，排版收敛后把键滚进可视区
 			_settle(box)
@@ -171,7 +176,7 @@ static func frame_transfer_fit(t: TestCase, root: Window) -> void:
 			t.check(s.get_global_rect().encloses(box.get_global_rect()), "%s：转移纸在页面里" % tag)
 			s.queue_free()
 			W178._cleanup()
-	t.check(rolled >= 1, "至少一档预览放不下、自动滚过（英文大号），上一条不抢回的检查真的跑到（%d 档）" % rolled)
+	t.check(rolled >= 1, "至少一档预览放不下、自动滚过（垫高的那档），上一条不抢回的检查真的跑到（%d 档）" % rolled)
 	UiText.lang = keep_lang
 	UiTheme.set_text_size(keep_size)
 

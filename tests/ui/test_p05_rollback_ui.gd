@@ -32,7 +32,7 @@ static func frame_rollback_entries(t: TestCase, root: Window) -> void:
 	t.eq(p.selected_group(), "refresh", "刷新页还能进")
 	t.eq(f.choose_refresh(op, false), "", "留旧结清")
 	p.rebuild()
-	t.eq([_shown(p), p.selected_group()], [[false, false, false], SmithRecipeDef.GROUPS[0]], "结清后：三个入口都收起，正看的刷新页关了回第一类")
+	t.eq([_shown(p), p.selected_group()], [[false, false, false], p.ALL], "结清后：三个入口都收起，正看的刷新页关了回第一类（导航稿：第一类是【全部】）")
 	t.check((p._group_keys[SmithRecipeDef.GROUPS[0]] as Control).visible and (p._group_keys["fletch"] as Control).visible, "配方页签、补箭照旧")
 	B._reset()
 	p.rebuild()

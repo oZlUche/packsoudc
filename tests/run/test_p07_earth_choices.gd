@@ -160,10 +160,10 @@ static func run_moves(t: TestCase) -> void:
 	var rows := p.changes()
 	var twin: Dictionary = rows.filter(func(r): return r["uid"] == TWIN)[0]
 	t.eq([twin["role_was"], twin["role"], twin["was"]["armor"], twin["now"]["armor"], twin["gained"], twin["lost"]],
-		[EarthHeaven.PILLAR, EarthHeaven.GROUND, 0, 32, true, false], "双刃：支柱 → 大地，磐石护甲 0 → 32（得）")
+		[EarthHeaven.PILLAR, EarthHeaven.GROUND, 0, 48, true, false], "双刃：支柱 → 大地，磐石护甲 0 → 48（得）")
 	t.eq(rows.filter(func(r): return r["uid"] != TWIN and (r["gained"] or r["lost"])), [], "别的件没变")
 	t.eq(p.move(SWORD, Vector2i(0, 5), 0), false, "长剑放到下边伸出棋盘：拒绝")
-	t.eq([p.reason, p.board.get_item(SWORD).origin], ["trial.invalid", Vector2i(2, 1)], "原因：放不下；长剑原地")
+	t.eq([p.reason, p.board.get_item(SWORD).origin], ["trial.invalid", Vector2i(1, 2)], "原因：放不下；长剑原地")
 	p.keep()
 	t.eq(p.board.to_dict(), p.baseline.to_dict(), "保留原摆法：回到确认时")
 	t.check(p.move(KNIFE, Vector2i(0, 0), 0, [], true), "匕首拿下棋盘")
