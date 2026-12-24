@@ -104,6 +104,8 @@ var items: Array[CompiledItem] = []
 var amps: Array[DamageAmp] = []
 ## 角色专属的战斗部分（报告 478）；没有 = null
 var role: RoleBattle = null
+## 星轨（STAR-LINES-01）；没有一条成形 = null
+var stars: StarLines = null
 ## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
 var first_cost_pct := 0
 ## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）

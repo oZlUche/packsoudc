@@ -64,6 +64,8 @@ const BOARD_SCALE := 1.0
 const LOG_BOARD_SCALE := 2.0 / 3.0
 ## 272：铜面板里战记栏的高（面板仍放得进 1000 高）
 const LOG_HEIGHT := 106.0
+## 星轨触发时那条线亮多久（秒）
+const STAR_FLASH := 0.8
 ## 451（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
 const LOG_FONT_SIZE := 16
 const LOG_PAD_Y := 4
@@ -307,12 +309,11 @@ func _on_buff_unhovered() -> void:
 
 ## 103 第 7 条：把一方的棋盘交给回放（只读展示）。uid 和日志里的一致（就是编译它的那张，[member CombatantSpec.board]）。
 ## 冷却遮罩盖在上面，跟着回放时刻（含倍速）转
-func set_board(side: int, board: GridInventory, terrain := {}) -> void:
+func set_board(side: int, board: GridInventory) -> void:
 	if side < 0 or side >= _board_slots.size() or board == null:
 		return
 	var view := _boards[side]
 	view.inventory = board
-	view.terrain = terrain
 	_board_slots[side].custom_minimum_size = view.custom_minimum_size * board_scale()
 	view.scale = Vector2.ONE * board_scale()
 	_board_slots[side].visible = true
@@ -812,17 +813,20 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("steps") and e.side < _overlays.size():
 					_overlays[e.side].note_step(e.get_int(&"uid"), e.get_int(&"next"), e.get_int(&"steps"))     # 175：法杖轮读到第几颗
 		BattleEvent.EFFECT_RESOLVED:
-			if e.get_name(&"effect") == Terrain.EFFECT and e.payload.has("moved"):     # TERRAIN-01：地板转了一下
-				var moved: Dictionary = e.payload["moved"]
-				for uid: Variant in moved:
-					_overlays[e.side].hurry_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(int(moved[uid])))
-				return
 			if e.get_name(&"effect") == &"marcus_relay_rotation":
 				if e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].shorten_cycle(
 						e.get_int(&"uid"), StatMath.to_float(e.get_int(&"previous_ready")),
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
+				return
+			if String(e.payload.get("effect", "")) == StarLines.EFFECT:     # STAR-LINES-01：那条线上的几件一起亮
+				if e.side >= 0 and e.side < _overlays.size():
+					if e.payload.has("previous_ready"):
+						_overlays[e.side].shorten_cycle(e.get_int(&"target"), StatMath.to_float(e.get_int(&"previous_ready")), StatMath.to_float(e.get_int(&"ready_at")))
+					if not _suppress_popups:
+						for uid: int in e.payload.get("uids", []):
+							_overlays[e.side].flash(uid, StatMath.to_float(e.time), STAR_FLASH)
 				return
 			if e.get_name(&"effect") == Gloves.FALCON and e.side >= 0 and e.side < _overlays.size():     # GLOVE-01：手套上转着歇的那几秒
 				_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
@@ -890,11 +894,11 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("listed") and e.side >= 0 and e.side < _overlays.size():     # RUINS-BOSS-03
 					_overlays[e.side].listed[e.get_int(&"round")] = e.payload["listed"]
 					_overlays[e.side].queue_redraw()
-				if e.payload.has("phase") and e.payload.has("weapon") and not _suppress_popups and e.side >= 0 and e.side < _overlays.size():
-					_overlays[e.side].flash(e.get_int(&"weapon"), StatMath.to_float(e.time), ECHO_FLASH)     # RIDGE-BOSS-03：回声用的是哪件
 				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
 					var lit: Array = e.payload["lamp"]
 					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
+				if e.payload.has("phase") and e.payload.has("weapon") and not _suppress_popups and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].flash(e.get_int(&"weapon"), StatMath.to_float(e.time), ECHO_FLASH)     # RIDGE-BOSS-03：回声用的是哪件
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
 						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来

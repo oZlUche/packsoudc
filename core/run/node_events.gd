@@ -180,6 +180,9 @@ var smoke_shop := false
 var race_cargo := {}
 var race_wounded := false
 var last_battle: Dictionary = {}
+## BOOK-01：首领战开打那一刻包里的摆法（打的时候东西可能被抓走、用掉）；别的战斗 = 空
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var core_rows: Array[Dictionary] = []
 ## 最近一次「发生过事」的点（打了、搜了、开了店、休息了、出了事件）：走出它时地上清空（3.4 / 058）。
 ## 只是路过的点、出生点、岔路、撤离点不算。跟着存档走；离开后由 RunState 清回 -1
 var last_handled_id: int = -1
@@ -882,8 +885,10 @@ func start_pending_battle() -> bool:
 	var content: Dictionary = pending_battle.get("content", {})
 	var kind := String(pending_battle.get("kind", "node"))
 	var loss_cost := int(pending_battle.get("loss_cost", LOSS_DEFAULT))
+	hooks.fight_span(true)
 	pending_battle = {}
 	var won := _fight(node, type, content, null, loss_cost, kind == "node")
+	hooks.fight_span(false)
 	_after_battle(node, kind, won)
 	return true
 #endregion
@@ -1220,6 +1225,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		me.catalog_plan = hooks.catalog_plan()     # RUINS-BOSS-03
 	if enemy.snares:     # MAP06-D：枝条缠哪把，和战前标的同一个函数
 		me.snare_target = hooks.snare_target(me)
+	core_rows = LayoutBook.rows_of(me.board) if type == &"core" else ([] as Array[Dictionary])     # BOOK-01
 	hooks.before_battle(me, enemy, type)
 	hooks.fight_stake(me, loss_cost_for(type, content, loss_cost))
 	fight_node = null
@@ -1266,7 +1272,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 				losses_forgiven += 1
 			else:
 				# 149：科技「不屈」少扣几点，最少还是扣一点
-				vitality.spend(maxi(1, cost - hooks.run_context().loss_discount), &"battle_lost")
+				vitality.spend(hooks.spare_loss(maxi(1, cost - hooks.run_context().loss_discount)), &"battle_lost")
 			if vitality.is_depleted():
 				_defeat(&"vitality_depleted")
 		# cost == 0：这一场写了无代价
@@ -1371,7 +1377,7 @@ func refuse_ransom() -> bool:
 			if StringName(String((part as Dictionary).get("type", ""))) == FLEE:
 				vitality.spend(cost, &"flee")     # 逃跑失败那几点原样扣
 			else:
-				vitality.spend(maxi(1, cost - hooks.run_context().loss_discount), &"battle_lost")
+				vitality.spend(hooks.spare_loss(maxi(1, cost - hooks.run_context().loss_discount)), &"battle_lost")
 		if vitality.is_depleted():
 			_defeat(defeat)
 	ransom_settled.emit(node, false)

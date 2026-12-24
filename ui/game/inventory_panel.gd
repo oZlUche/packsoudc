@@ -606,6 +606,14 @@ func board_actions(uid: int) -> Array:
 	var late := Stagger.action(_run.board, inst, StaggerModule.level_of(_run))     # STAGGER-01
 	if late != null:
 		out.append(late)
+	var knacks := KnackModule.of(_run)     # TECH-NEW-01
+	var aside := knacks.action(inst) if knacks != null and _run.board.has_item(inst.uid) else null
+	if aside != null:
+		out.append(aside)
+	out.append_array(SpareHandle.actions(_run, inst, func(said: String) -> void:
+		if said != "":
+			_hint_text(said)
+		board_view.queue_redraw()))
 	if extra_actions.is_valid():
 		out.append_array(extra_actions.call(inst))
 	return out
@@ -1068,6 +1076,7 @@ func _refresh_readout() -> void:
 		strip.set_width(strip_width())
 		var spec := _run.compile_player()
 		board_view.first_marks = Stagger.marks(spec)     # STAGGER-01
+		board_view.aside_uid = KnackModule.of(_run).aside_uid() if KnackModule.of(_run) != null else GridInventory.EMPTY_UID     # TECH-NEW-01
 		strip.refresh(spec, _run)     # 129：超重那张的档名变色由数值栏管
 		if guard_note != null:
 			guard_note.show_spec(spec, _run.items)     # P07-L1-20

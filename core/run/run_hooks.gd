@@ -52,6 +52,7 @@ const NAMES := {
 	&"fight_stake": "RunState：开打前告诉角色这一场打输要失去几点体力（478）",
 	&"fight_settled": "RunState：打完了，角色在战斗里欠下的现在付（478：燃命）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
+	&"fight_span": "KnackModule：等着的那一场开打了（true）、打完了（false）（TECH-NEW-01 活结）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"water_searches": "天候（WEATHER-02）：水退了时这个搜索点多搜或少搜几次",
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
@@ -84,6 +85,9 @@ const NAMES := {
 	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
 	&"chain_can": "RunState：附近有没有走得到的点能标后一段事件（CHAIN-01）",
 	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
+	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
+	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
+	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -258,6 +262,20 @@ func chain_can(event: StringName, within: int) -> bool:
 	return has(&"chain_can") and bool(_at(&"chain_can").call(event, within))
 
 
+func old_map_refusal(what: StringName) -> String:
+	return String(_at(&"old_map_refusal").call(what)) if has(&"old_map_refusal") else ""
+
+
+func old_map_turn(what: StringName, ctx: EventContext) -> void:
+	if has(&"old_map_turn"):
+		_at(&"old_map_turn").call(what, ctx)
+
+
+## EVENT-MORE-03：这一次打输实际扣几点；真扣才问，问一次就用掉。没人接 = 原数
+func spare_loss(cost: int) -> int:
+	return int(_at(&"spare_loss").call(cost)) if has(&"spare_loss") else cost
+
+
 func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:
 	return has(&"chain_mark") and bool(_at(&"chain_mark").call(event, within, label, labels))
 
@@ -270,6 +288,12 @@ func free_search(commit: bool = false) -> bool:
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0
 func load_level() -> int:
 	return int(_at(&"load_level").call()) if has(&"load_level") else 0
+
+
+## TECH-NEW-01：等着的那一场开打了、打完了
+func fight_span(on: bool) -> void:
+	if has(&"fight_span"):
+		_at(&"fight_span").call(on)
 
 
 ## ELITE-01：这一场照哪份敌人内容打。没人接 = 原样

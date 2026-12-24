@@ -49,6 +49,8 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			BagCatalog.mark(foe, run.battle_board())
 		&"lamp_sweep":     # MINE-BOSS-03
 			LampSweep.aim(foe, run.battle_board(), run.compile_player(true))
+		&"ring_count":     # WOOD-BOSS-03
+			RingCount.aim(foe, run.compile_player(true))
 		&"tide_rise":
 			var wet := TideRise.reach(run.battle_board(), run.compile_player(true))
 			var order: Array = wet.keys()

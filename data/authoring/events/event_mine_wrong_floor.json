@@ -1,0 +1,63 @@
+{
+  "id": "event_mine_wrong_floor",
+  "title": "不是这一层",
+  "titles": {
+    "en": "Not This Floor"
+  },
+  "text": "罐笼停了，门开了。外面是一间办公室，灯亮着，有人在写东西。他头也不抬：「不是这一层。」",
+  "texts": {
+    "en": "The cage stops and the door opens. Outside is an office with the lights on, and someone writing. They don't look up. \"Not this floor.\""
+  },
+  "options": [
+    {
+      "label": "「那是哪一层？」（最深一层的「？」点写着是什么）",
+      "labels": {
+        "en": "\"Which floor, then?\" (Reveals \"?\" points on the deepest level)"
+      },
+      "outcomes": [
+        {
+          "type": "old_map_turn",
+          "what": "show_deepest"
+        },
+        {
+          "type": "say",
+          "text": "他指了一下。",
+          "texts": {
+            "en": "They point."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「你在写什么？」（下一次战败，体力少扣一点）",
+      "labels": {
+        "en": "\"What are you writing?\" (Next defeat costs one less Vitality)"
+      },
+      "outcomes": [
+        {
+          "type": "grant_map_buff",
+          "buff": "crossed_name"
+        },
+        {
+          "type": "say",
+          "text": "「名单。」他翻到一页，把你的名字划掉了。",
+          "texts": {
+            "en": "\"A list.\" They turn to a page and cross out your name."
+          }
+        }
+      ]
+    },
+    {
+      "label": "关上门（往下一层，倒计时不动）",
+      "labels": {
+        "en": "Close the door (Down one level; no countdown used)"
+      },
+      "outcomes": [
+        {
+          "type": "old_map_turn",
+          "what": "down"
+        }
+      ]
+    }
+  ]
+}

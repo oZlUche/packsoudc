@@ -1,0 +1,68 @@
+{
+  "id": "brass_twins",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咔。……咔。",
+      "texts": {
+        "en": "Click. ...Click."
+      }
+    },
+    {
+      "key": "status",
+      "text": "嗞，左边冒烟，右边歪头。",
+      "texts": {
+        "en": "Fzzt. The left one smokes, the right one tilts its head."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "哐！两个一起晃。",
+      "texts": {
+        "en": "Clang! Both of them sway."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "当啷，掉了一片壳。",
+      "texts": {
+        "en": "Clank. A plate drops off."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "一个慢了半拍，另一个等它。",
+      "texts": {
+        "en": "One falls half a beat behind. The other waits."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔……咔……谁先停？",
+      "texts": {
+        "en": "Click... click... which stops first?"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "两个一起举起了手。",
+      "texts": {
+        "en": "Both raise their arms at once."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咔。咔。对上了。",
+      "texts": {
+        "en": "Click. Click. In step again."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "发条松了，手还牵着。",
+      "texts": {
+        "en": "The springs run down. They are still holding hands."
+      }
+    }
+  ]
+}

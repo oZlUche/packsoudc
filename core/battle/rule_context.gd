@@ -26,6 +26,8 @@ var fire_seq: int = -1
 var drive_mult := 1.0
 ## UNIQUE-02【迟到扣】：这一下是攒着打出来的，道具自己的伤害 ×几
 var clasp_mult := 1.0
+## STAR-LINES-01：星轨【接力】追加的这一下，道具自己的伤害 ×几
+var main_mult := 1.0
 var call_done: bool = false
 ## WEAPON-01：这一次的伤害打中了没有。写在伤害后面的效果据此决定跟不跟
 var landed := false
@@ -62,6 +64,8 @@ func item_stat(key: StringName, fallback: int = 0) -> int:
 		return roundi(owner.role.call_damage(self, hit) if owner.role != null else hit)     # 478
 	if clasp_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
 		return roundi(value * clasp_mult)
+	if main_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * main_mult)
 	return value
 
 

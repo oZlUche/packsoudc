@@ -1,0 +1,64 @@
+{
+  "id": "event_hourglass_spare_part",
+  "title": "多出来的一颗螺丝",
+  "titles": {
+    "en": "One Screw Left Over"
+  },
+  "text": "有人把整台机器拆了又装回去，手心里还剩一颗螺丝。他看着你，好像你知道该放哪。",
+  "texts": {
+    "en": "Someone has taken the whole machine apart and put it back together, and there's still a screw in their palm. They look at you as if you'd know where it goes."
+  },
+  "options": [
+    {
+      "label": "「放回去看看。」（倒计时 +{old_clock}，这一局机关敌人攻击速度 +{old_fast}%）",
+      "labels": {
+        "en": "\"Put it back and see.\" (Countdown +{old_clock}; constructs attack {old_fast}% faster)"
+      },
+      "outcomes": [
+        {
+          "type": "old_map_turn",
+          "what": "clock"
+        },
+        {
+          "type": "grant_map_buff",
+          "buff": "loose_screw"
+        }
+      ]
+    },
+    {
+      "label": "「留着吧。」（{item:brass_gear} ×{give_item_count}）",
+      "labels": {
+        "en": "\"Keep it.\" ({item:brass_gear} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "brass_gear",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "label": "「再拆一遍。」（倒计时 −{pass_time_actions}，三件稀有的机关零件里挑一件）",
+      "labels": {
+        "en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; pick one of three Rare parts)"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "next_event",
+          "event": "event_hourglass_spare_pick"
+        }
+      ]
+    }
+  ]
+}

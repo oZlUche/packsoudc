@@ -1,0 +1,14 @@
+{
+  "id": "mended_gate",
+  "display_name": "修好的门",
+  "display_names": {
+    "en": "The Mended Gate"
+  },
+  "description": "根须长得慢一半",
+  "descriptions": {
+    "en": "Roots grow half as fast"
+  },
+  "tags": [
+    "mended_gate"
+  ]
+}

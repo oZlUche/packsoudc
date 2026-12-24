@@ -27,13 +27,17 @@ func compile_into(input: CompileInput, run: RunState, commit: bool, native_armor
 	var bag := run.board.get_item(active_uid)
 	if bag == null or bag.def == null or not models.has(bag.def.id):
 		return 0.0
-	var amount := Armor.bonus(hits(run, commit), run.carry_weight(), run.carry_capacity(), native_armor)
+	var amount := armor_of(hits(run, commit), run, native_armor)
 	if amount > 0.0:
 		var mod := StatModifier.new()
 		mod.stat = BattleStats.MAX_ARMOR
 		mod.amount = amount
 		input.baseline_mods.append(mod)
 	return amount
+
+
+func armor_of(found: Array, run: RunState, native_armor: float) -> float:
+	return Armor.bonus(found, run.carry_weight(), run.carry_capacity(), native_armor)
 
 
 ## 这块盘现在的每条线：{text, uids}，接上借星的线尾
