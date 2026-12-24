@@ -5,6 +5,8 @@ extends GivePoolItem
 
 @export var rarity: int = 3
 @export var slot: int = 0
+## EVENT-MORE-03：只从带齐这些标签的里挑（空 = 上面说的那批装备）
+@export var tags: Array[StringName] = []
 
 
 func reward_key() -> StringName:
@@ -19,7 +21,7 @@ func draw(ctx: EventContext) -> Array[StringName]:
 	var left: Array[StringName] = []
 	for id in ctx.items.ids():
 		var d := ctx.items.get_def(id)
-		if d.rarity == rarity and Market._sellable(rules, d) and d.has_any_tag(rules.battle_tags):
+		if d.rarity == rarity and (Market._sellable(rules, d) and d.has_any_tag(rules.battle_tags) if tags.is_empty() else not d.is_bag and EventContext.has_tags(d, tags)):
 			left.append(id)
 	Ids.sort(left)
 	var rng := RandomNumberGenerator.new()

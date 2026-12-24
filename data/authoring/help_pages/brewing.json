@@ -10,11 +10,6 @@
   "texts": {
     "en": "Put ingredients in the barrel, come back a few trips later and open it for brews. What you get depends only on how they are laid out, not on the order.\n\nIt can be sealed once {rule:brew_cells} cells are filled and gives {rule:brew_bottles} bottles. Opened too early, it gives a single plain one. Left for twice the time, the brew ages and grows stronger.\n\nYou drink one brew in each battle and can carry up to {rule:brew_carry} per trip."
   },
-  "where": "营地的食堂，锅的旁边。",
-  "wheres": {
-    "en": "In the camp canteen, next to the pot."
-  },
-  "met": "brewing",
   "related": [
     "camp_facilities"
   ],
@@ -25,5 +20,10 @@
     "smoked_stout",
     "herb_bitters",
     "frost_cider"
-  ]
+  ],
+  "where": "营地的食堂，锅的旁边。",
+  "wheres": {
+    "en": "In the camp canteen, next to the pot."
+  },
+  "met": "brewing"
 }

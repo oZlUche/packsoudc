@@ -1,0 +1,68 @@
+{
+  "id": "rope_walker",
+  "lines": [
+    {
+      "key": "open",
+      "text": "别抬头，看着脚。",
+      "texts": {
+        "en": "Don't look up. Watch the feet."
+      }
+    },
+    {
+      "key": "status",
+      "text": "手滑了一下，没事。",
+      "texts": {
+        "en": "A slip of the hand. It's nothing."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "绳子在抖！",
+      "texts": {
+        "en": "The rope is shaking!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "垫肩掉下去了，听不见响。",
+      "texts": {
+        "en": "There goes the padding. I never heard it land."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "走到中间才算走。",
+      "texts": {
+        "en": "It only counts once you reach the middle."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "风大了……",
+      "texts": {
+        "en": "The wind is picking up..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你站得不稳。",
+      "texts": {
+        "en": "You are not steady on your feet."
+      }
+    },
+    {
+      "key": "win",
+      "text": "到头了，转身。",
+      "texts": {
+        "en": "That's the end of it. Turn around."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "原来下面这么深。",
+      "texts": {
+        "en": "So that is how deep it goes."
+      }
+    }
+  ]
+}

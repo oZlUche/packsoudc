@@ -733,6 +733,7 @@ func _sync_station() -> void:
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		tags.merge(FellMark.marks(_run))     # FELL-01
 		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
+		signs.merge(OldMapEvents.signs(_run))     # EVENT-MORE-03 矿井：最深一层指过了
 		for id: int in signs:
 			if not tags.has(id):
 				tags[id] = signs[id]
@@ -2320,6 +2321,8 @@ func can_reopen() -> bool:
 ## 090（作者定）：Esc —— 开着什么就关什么（暂停菜单里的设置 → 暂停菜单 → 撤离确认 → 背包）；
 ## 什么都没开着就呼出暂停菜单。地图上的 Esc 总有事做
 func escape() -> bool:
+	if _close_book():
+		return true
 	if _pause_settings != null:
 		return _pause_settings.escape()
 	if _coach != null:
@@ -2844,6 +2847,7 @@ func _adopt() -> void:
 		_refresh_hud()
 		_refresh_skills())     # 挑完出生点技能才能用：按钮跟着阶段亮
 	if countdown != null:
+		countdown.given.connect(_refresh_hud)     # HOUR-BOSS-03
 		countdown.notice.connect(func(text: String):
 			_note("[color=#d9534f]　" + text + "[/color]")     # 092
 			_hud_host.notice(text, true))     # 186：撤离点关了

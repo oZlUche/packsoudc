@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_qj007"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_v0x5m"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_2arlp"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_m17j7"]
+[ext_resource type="Script" path="res://core/battle/cadences/every_nth_fire.gd" id="5_tp1s3"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="6_pv44i"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_ehcnd"]
+[ext_resource type="Script" path="res://core/battle/effects/swell_next.gd" id="8_yabul"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="9_cobip"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_j0aqw"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_g68lq"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_c8exo"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_j67w4"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_4lhoh"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_xp6ky"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_tw3wl"]
+
+[sub_resource type="Resource" id="Resource_yy0ma"]
+script = ExtResource("3_2arlp")
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(1, 2), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(-1, 0)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_link = true
+
+[sub_resource type="Resource" id="Resource_i7rrk"]
+script = ExtResource("5_tp1s3")
+n = 12
+
+[sub_resource type="Resource" id="Resource_o3sho"]
+script = ExtResource("8_yabul")
+
+[sub_resource type="Resource" id="Resource_3bbdw"]
+script = ExtResource("9_cobip")
+source = 1
+source_tags = Array[StringName]([&"weapon"])
+
+[sub_resource type="Resource" id="Resource_xuti3"]
+script = ExtResource("2_v0x5m")
+trigger = SubResource("Resource_3bbdw")
+cadence = SubResource("Resource_i7rrk")
+effects = Array[ExtResource("7_ehcnd")]([SubResource("Resource_o3sho")])
+
+[sub_resource type="Resource" id="Resource_x7bfe"]
+script = ExtResource("10_j0aqw")
+rules = Array[ExtResource("2_v0x5m")]([SubResource("Resource_xuti3")])
+
+[sub_resource type="Resource" id="Resource_f4kj0"]
+script = ExtResource("15_xp6ky")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("14_4lhoh")
+id = &"ringed_stump"
+display_name = "有年轮的木墩"
+display_names = {
+"en": "Ringed Stump"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_f4kj0")
+rarity = 4
+weight = 8
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "wood"
+combat = SubResource("Resource_x7bfe")
+adjacency = SubResource("Resource_yy0ma")

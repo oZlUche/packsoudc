@@ -1,7 +1,8 @@
 extends "res://core/run/star_opening.gd"
 
 const STAR_ITEMS = preload("res://core/inventory/star_items.gd")
-const RULE_IDS: Array[String] = ["AA", "ABA"]
+const Numbers := preload("res://core/inventory/star_numbers.gd")
+const RULE_IDS: Array[String] = Numbers.IDS
 const MAX_UID: int = 2147483647
 
 var borrowed_uid: int = 0
@@ -139,9 +140,31 @@ func _parse_uid(value: Variant) -> int:
 		_:
 			return 0
 
+## 上一次编译时借来的经尺读出来的线，马上由 [method put_lines] 放进战斗；不进存档
+var _found: Array = []
+
+
 func compile_run(input: CompileInput, run: RunState, commit: bool) -> void:
+	_found = []
 	if ready_for(run):
 		compile_into(input, run, commit, 0.0)
+
+
+func armor_of(found: Array, run: RunState, native_armor: float) -> float:
+	_found = found
+	return super.armor_of(found, run, native_armor)
+
+
+## 战斗单位编好以后：经尺上的线放进去
+func put_lines(run: RunState, spec: CombatantSpec) -> void:
+	StarLinesFill.put(run, spec, _found)
+	_found = []
+
+
+## 十一条普通星轨的配方，不管借没借经尺；[param all] = 停用的也算上
+func plain_rows(all: bool = false) -> Array:
+	return RULE_IDS.map(func(id: String) -> Dictionary: return {"id": id, "pattern": id, "boost": id,
+		"learned": true, "available": true, "enabled": all or not disabled.has(id)})
 
 
 ## 借来的经尺读得了吗；读得了就把封着的、改过色的、借星的、渎神的都按现在重算一遍

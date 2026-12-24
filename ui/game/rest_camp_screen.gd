@@ -221,6 +221,11 @@ func _build_footer() -> void:
 			var last := AssembleBox.Make.rest_note(flow.run)
 			if last != "" and AssembleBox.Make.why_not(flow.run) == "":
 				row.add_child(UiTheme.make_label(last, 14, UiPalette.HP))
+		if SpareHandle.any(flow.run):     # TECH-NEW-01
+			var handle := ScrollKey.short(UiText.t("handle.key"), toggle_bag)
+			handle.name = "HandleKey"
+			handle.tooltip_text = UiText.t("handle.key_tip")
+			row.add_child(handle)
 	if not _done and flow.run != null and BellKey.offered(flow, _node):
 		row.add_child(BellKey.dress(ScrollKey.short(BellKey.text(_owe), toggle_bell), flow))
 	for b in _extra_btns:
@@ -460,6 +465,8 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## Esc：开着背包就关背包，否则 = 点路标（继续赶路）
 func escape() -> bool:
+	if _close_book():
+		return true
 	if _bench != null:
 		close_assemble()
 		return true

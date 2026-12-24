@@ -266,6 +266,15 @@ func _close_bag() -> void:
 		garden.tidy()
 
 
+## BOOK-01：摆法册翻开着就先合上它
+func _close_book() -> bool:
+	for win: Node in (_bag.get_children() if _bag != null else []):
+		if win is BagWindow and win.book_sheet != null:
+			win.book_sheet.close()
+			return true
+	return false
+
+
 func bag_open() -> bool:
 	return _bag != null
 
