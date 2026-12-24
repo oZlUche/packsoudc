@@ -233,8 +233,6 @@ class _Narration:
 					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
 				elif effect == FlaskToss.EFFECT:     # FLASK-01
 					_alone(i, e, _who(e.side) + " " + FlaskToss.message(e, _item(e.side, e.get_int(&"uid"), -1), _who(1 - e.side), Glossary.status_name(e.get_name(&"buff"))))
-				elif effect == TamerBattle.SWAP_EFFECT:     # TAMER-03
-					_alone(i, e, UiText.t("log.tamer_swap") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1)])
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))

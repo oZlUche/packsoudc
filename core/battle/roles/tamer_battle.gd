@@ -182,3 +182,7 @@ func _idlest(ctx: BattleContext, me: CombatantRuntime) -> RuleRuntime:
 			best = own[uid]
 	return best
 #endregion
+
+
+static func told(_e: BattleEvent, who: String, item: String) -> String:
+	return UiText.t("log.tamer_swap") % [who, item]
