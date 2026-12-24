@@ -66,6 +66,11 @@ var bunkhouse_learned := false
 ## 正在装的那一车（[method GameFlow.open_cart] 开着时才有）
 var cart: MineCart = null
 var cloud_learned := false
+## EXTRACT-01：顺路的货车（[RoadWagon]）、点着的信号烟（[SignalSmoke]）；没有为空
+var wagon := {}
+var smoke := {}
+## 这一局有没有这两种离开的办法。开局时由 [GameFlow] 打开
+var ways_out := false
 var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
@@ -596,7 +601,10 @@ func pick_spawn(id: int) -> bool:
 	travel.start_at(id)
 	_reveal_intel()     # MOD-276：站上出生点就是落位。要在下面这些开局挂点之前：灾变前夜只挑看得见敌情的点
 	if _new_departure:
-		CaravanStop.register(self)
+		if ways_out:
+			wagon = RoadWagon.offer(self)     # EXTRACT-01：先挑，后面的特殊点避开它
+		if wagon.is_empty():
+			CaravanStop.register(self)     # 商队和货车不在同一局
 		DisasterEve.offer(self)
 		if library_enabled:
 			library = InvertedLibrary.offer(self, library_learned)
@@ -675,6 +683,7 @@ func _leave_current(to_id: int) -> bool:
 	station_destination = false
 	settle_sign_arrival()
 	_sign_arrival = -1
+	SignalSmoke.put_out(self)     # EXTRACT-01：走开了，烟就作废
 	reconcile_owned()     # 104：地上留下之前对账，这个点上拿到的都算获得
 	_abandon_sessions()
 	_forget_handled()
@@ -1025,6 +1034,15 @@ func leave_by_bag(exit_id: int) -> bool:
 		return false
 	_abandon_sessions()
 	_set_phase(Phase.EXTRACTED, &"extract")
+	return true
+
+
+## EXTRACT-01：搭货车、等到信号烟 —— 人不在撤离点上，不收钱，照撤离结算。[param why] 进结算与战绩
+func leave_early(why: StringName) -> bool:
+	if phase != Phase.ON_MAP:
+		return false
+	_abandon_sessions()
+	_set_phase(Phase.EXTRACTED, why)
 	return true
 
 
@@ -2966,6 +2984,12 @@ func to_dict() -> Dictionary:
 		out["root_house"] = root_house.duplicate(true)
 	if not cloud.is_empty():
 		out["cloud"] = cloud.duplicate(true)
+	if not wagon.is_empty():
+		out["wagon"] = wagon.duplicate(true)
+	if not smoke.is_empty():
+		out["smoke"] = smoke.duplicate(true)
+	if ways_out:
+		out["ways_out"] = true
 	if not race.is_empty():
 		var payload := race.duplicate(true)
 		payload["destination"] = library_destination
@@ -3505,6 +3529,12 @@ static func from_dict(
 		s.root_house = RootHouse.read(s, d.root_house)
 	if d.has("cloud"):
 		s.cloud = CloudStation.read(s, d.cloud)
+	if d.has("wagon"):
+		s.wagon = RoadWagon.read(s, d.wagon)
+	if d.has("smoke"):
+		s.smoke = SignalSmoke.read(s, d.smoke)
+	s.ways_out = d.get("ways_out") is bool and d.ways_out
+	s.events.smoke_shop = s.ways_out
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion

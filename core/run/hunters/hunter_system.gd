@@ -235,6 +235,9 @@ func on_player_step() -> void:
 		if h.stalled > 0:
 			h.stalled -= 1     # ESCAPE-BAG-01：扔包引开了，这一次不走
 			continue
+		if SignalSmoke.burning(run):
+			_close_in(h)
+			continue
 		_move(h)
 		if not fresh:
 			_chase(h)
@@ -352,6 +355,28 @@ func _toward_noise(h: Hunter, options: Array[int]) -> int:
 	return best
 
 
+## EXTRACT-01：信号烟点着了 —— 不管领地和行动逻辑，抄近路朝玩家走一步。够得着了就不走；本来就不动的照旧不动
+func _close_in(h: Hunter) -> void:
+	var def := def_of(h)
+	if def == null or h.guarding or def.speed <= 0 or distance_to_player(h) <= def.engage_range:
+		return
+	var home := h.territory
+	h.territory = [] as Array[int]
+	var options := allowed_moves(h)
+	h.territory = home
+	var next := closest_to_player(options, h.node_id)
+	if next != h.node_id:
+		h.node_id = next
+		h.moved += 1
+
+
+## EXTRACT-01：信号烟点着的那一刻，每名猎手都知道人在哪
+func see_player() -> void:
+	if not paused():
+		_update_sense()
+		changed.emit()
+
+
 ## 按行动逻辑走一小步（只走合法的相邻点）。没走成返回 false
 func _step(h: Hunter, def: HunterDef) -> bool:
 	var options := allowed_moves(h)
@@ -429,7 +454,7 @@ func greed_hint(h: Hunter) -> String:
 
 func _update_sense() -> void:
 	for h in alive():
-		var now := senses_player(h)
+		var now := senses_player(h) or SignalSmoke.burning(run)
 		if now and not h.sensed:
 			sensed.emit(h)
 		h.sensed = now

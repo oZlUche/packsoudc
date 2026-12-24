@@ -112,6 +112,8 @@ var buy_service: Callable = Callable()
 var service_options: Callable = Callable()
 ## COLLECTOR-06：普通货自己抽 `func(候选 id, rng, 几件) -> Array[ItemDef]`（随行商人按铺子等级）；没接 = 稀有度 × 深度权重
 var picker: Callable = Callable()
+## EXTRACT-01：这家店开张时会不会有信号烟
+var smoke_slot := false
 ## TRADE-01：行商的行情（[MerchantMarket]）；null = 没有，一律照平常价收
 var market: MerchantMarket = null
 
@@ -121,10 +123,11 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0
+	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0, p_smoke: bool = false
 ) -> void:
 	more_stock = p_more
 	picker = p_picker
+	smoke_slot = p_smoke
 	bag_pool = p_bag_pool
 	node = p_node
 	rules = p_rules
@@ -757,6 +760,9 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 			gold = _roll_bullion(seed_)
 			if gold != null:
 				picks.append(gold)
+			var smoke := _roll_smoke(seed_)
+			if smoke != null:
+				picks.append(smoke)
 	var order := range(picks.size())
 	order.sort_custom(func(a: int, b: int) -> bool:
 		var ca := picks[a].shape.cells_rotated(0).size() if picks[a].shape != null else 1
@@ -843,6 +849,18 @@ func _roll_bag(seed_: int) -> ItemDef:
 	if cands.is_empty():
 		return null
 	return items.get_def(cands[_weighted(rng, weights)].bag)
+
+
+## EXTRACT-01：开张时按 [constant SMOKE_CHANCE] 加一支信号烟。随机数另起一条，没掷中的店货架不变
+const SMOKE_CHANCE := 0.15
+
+
+func _roll_smoke(seed_: int) -> ItemDef:
+	if not smoke_slot:
+		return null
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:shop_smoke" % seed_)
+	return items.get_def(SignalSmoke.ITEM) if rng.randf() < SMOKE_CHANCE else null
 
 
 ## 244：按 [member EconomyRules.bullion_slot_chance] 加一件金银：补充一，按深度混合的权重表抽（外环银、内环金）
