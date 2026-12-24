@@ -25,7 +25,7 @@ const FED_MAX := 40
 const HUNGER_PCT := 10
 ## 沉甸甸的心：最低多重、每点重量几点护甲、等级记在 [member ItemInstance.state] 的哪一键
 const HEART_MIN := 8
-const HEART_ARMOR := 6
+const HEART_ARMOR := 12
 const LEVEL_KEY := "heart_level"
 ## 最后一页：空格最多几格、救回来给几成（%）生命
 const PAGE_ROOM := 4
@@ -113,8 +113,10 @@ static func edible(board: GridInventory, it: ItemInstance) -> bool:
 		and not board.holds(it.uid)
 
 
-## 沉甸甸的心比定义里重多少
+## 比定义里重多少：沉甸甸的心跟着等级走；最后一页没有重量（定义里写 0 是「按公式算」）
 static func extra_weight(inst: ItemInstance) -> int:
+	if inst.def.id == PAGE:
+		return -ItemWeight.of(inst.def)
 	if inst.def.id != HEART:
 		return 0
 	return maxi(HEART_MIN, int(inst.state.get(LEVEL_KEY, 0))) - inst.def.weight

@@ -21,7 +21,7 @@
   "material": "stone",
   "combat": {
     "base_stats": {
-      "max_armor": 48
+      "max_armor": 96
     }
   }
 }
