@@ -6,7 +6,7 @@ const S := preload("res://tests/run/flow_support.gd")
 const PREFIX := "ach01"
 const NINE: Array[StringName] = [&"ridge_summit", &"mine_bottom", &"ford_crossed", &"other_boss", &"all_cores", &"empty_handed",
 	&"travel_light", &"money_to_burn", &"ten_faces"]
-const MAIN: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"thunder_ridge", &"sunken_mine", &"frozen_ford", &"tangled_wood"]
+const MAIN: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"thunder_ridge", &"sunken_mine", &"frozen_ford", &"tangled_wood", &"stranded_hulk"]
 
 
 static func run(t: TestCase) -> void:
@@ -104,11 +104,11 @@ static func _data(t: TestCase) -> void:
 
 
 static func _cores(t: TestCase, c: TestSupport.Content) -> void:
-	t.begin("ACH-01 · 首领五项：各图首胜、两名首领、六张主图；输了、只打赢一名、差一张都不算；再打一次不再提示")
+	t.begin("ACH-01 · 首领五项：各图首胜、两名首领、七张主图；输了、只打赢一名、差一张都不算；再打一次不再提示")
 	var meta := MetaState.new()
 	var bosses := {&"free_mode": &"core_guardian", &"clockwork_hourglass": &"great_clock", &"thunder_ridge": &"thunder_sovereign",
 		&"sunken_mine": &"mycelium_mother", &"frozen_ford": &"mycelium_mother",
-		&"tangled_wood": &"hive_bear"}
+		&"tangled_wood": &"hive_bear", &"stranded_hulk": &"cave_bear"}
 	var want := {&"thunder_ridge": &"ridge_summit", &"sunken_mine": &"mine_bottom", &"frozen_ford": &"ford_crossed"}
 	var f := _flow(c, meta)
 	_begin(f, &"thunder_ridge")

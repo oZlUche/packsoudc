@@ -35,7 +35,7 @@ static func frame_quick(t: TestCase, root: Window) -> void:
 			s.next_page()
 			s.next_page()
 		if s._page != 2:
-			print("Q119 fallback ", s._page, " ", s._matches_last(), " ", s.meal_unconfirmed(), " ", s._pending.size(), " ", s.scale_id, " ", f.meta.history[0].get("scale"), " ", s.chapter().id)
+			print("Q119 fallback ", s._page, " ", s.meal_unconfirmed(), " ", s._pending.size(), " ", s.scale_id, " ", f.meta.history[0].get("scale"), " ", s.chapter().id)
 			t.check(false, "直接选点")
 			break
 		s.set_run_seed(5)

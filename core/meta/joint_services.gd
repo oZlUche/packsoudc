@@ -12,13 +12,20 @@ const REFUGE := &"refuge"     # 地图 × 灰灯：避难小径
 const RITE := &"rite"     # 魔协 × 万神院：晶石献仪
 const LAMP := &"lamp"     # 万神院 × 灰灯：灯下施食
 
-const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE, RITE, LAMP]
+const IMPRINT := &"imprint"     # 后勤 × 万神院：刻印试样
+const ASSAY := &"assay"     # 魔协 × 使团：晶货鉴样
+const GLAND := &"gland"     # 猎盟 × 魔协：腺体分离
+
+const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE, RITE, LAMP, IMPRINT, ASSAY, GLAND]
 const PAIRS := {
 	WAYBILL: [&"legion", &"cartographers"],
 	HOTPOT: [&"greylamp", &"growers"],
 	REFUGE: [&"cartographers", &"greylamp"],
 	RITE: [&"society", &"pantheon"],
 	LAMP: [&"pantheon", &"greylamp"],
+	IMPRINT: [&"legion", &"pantheon"],
+	ASSAY: [&"society", &"envoy"],
+	GLAND: [&"hunters", &"society"],
 }
 const REPS: Array[int] = [50, 75, 100]
 const LAST := "joint"
@@ -61,9 +68,9 @@ static func pair_text(service: StringName) -> String:
 
 ## 这张图上根本没有用得上的地点：出征页不列
 static func hidden(service: StringName, graph: MapGraph) -> bool:
-	if graph == null:
+	if graph == null or service == IMPRINT:
 		return false
-	var kind := SpecialtyRoute.RESOURCE if service == WAYBILL else &"rest"
+	var kind := SpecialtyRoute.RESOURCE if service == WAYBILL else &"shop" if service == ASSAY else &"rest"
 	return not graph.node_ids().any(func(id: int) -> bool: return SpecialtyRoute.is_kind(graph.get_node(id), kind))
 
 
@@ -81,7 +88,7 @@ static func why(service: StringName, graph: MapGraph, god: FaithDef = null, bles
 		if service == RITE and not bless:
 			return UiText.t("field.prayer_locked")
 		return UiText.t("joint.god_no_bless") if service == RITE and god.blessings.is_empty() else ""
-	if service != HOTPOT and graph != null and not graph.node_ids().any(func(id: int) -> bool: return is_unknown(graph.get_node(id))):
+	if service in [WAYBILL, REFUGE] and graph != null and not graph.node_ids().any(func(id: int) -> bool: return is_unknown(graph.get_node(id))):
 		return UiText.t("joint.no_use")
 	return ""
 

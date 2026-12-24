@@ -56,43 +56,53 @@ static func _cases(t: TestCase, game) -> void:
 	var old := f.run.run_id
 	t.eq(m.last_carry.size(), 1, "一件清单")
 	f.finish_result()
+	# STEWARD-01：背包没清先去仓库那一页，收完自己接着走
 	game.base().expedition_board().quick_btn.pressed.emit()
-	s = game.base()
-	t.eq(s._page, 1, "地上退回")
-	s.cancel()
+	t.check(f.screen == GameFlow.Screen.META and game.base().page() == "warehouse", "背包没清：带去仓库页")
+	game.base()._go_again()
+	t.eq(f.screen, GameFlow.Screen.META, "没收完不走")
 	f.store_all()
+	game.base()._go_again()
+	t.check(f.screen == GameFlow.Screen.SETUP and game.base()._page == 2, "收完自动接着走")
+	game.base().cancel()
 	var matches := m.warehouse.items().filter(func(it): return it.def == ration)
 	t.eq(matches.size(), 1, "带回一件")
 	if matches.size() != 1:
 		return
 	one = matches[0]
-	print("Q119 cargo ", one.state.keys(), " ", m.last_carry)
 	m.last_carry_funds = 10
 	var funds := m.funds
 	var tickets := m.tickets.duplicate()
-	for key in ["chapter", "difficulty", "scale"]:
-		var saved = m.history[0][key]
-		m.history[0][key] = "gone"
+	var trip := m.last_trip.duplicate(true)
+	for key in ["chapter", "difficulty", "scale", "character"]:
+		m.last_trip[key] = "gone"
 		f.new_run(true)
-		t.eq(game.base()._page, 0, "失效退回 " + key)
-		game.base().cancel()
-		m.history[0][key] = saved
-	f.new_run()
-	s = game.base()
-	t.eq(s._page, 0, "普通起步")
+		s = game.base()
+		t.check(s._page == 2 and s.repeat_sheet != null and s._repeat.notes.size() == 1 and s.chapter() != null and s.character() != null, "失效换成最近能用的并说明 " + key)
+		s.cancel()
+		m.last_trip = trip.duplicate(true)
 	var cargo := m.last_carry.duplicate(true)
 	for fault in ["missing", "locked", "favorite", "state", "many", "position", "rotation"]:
+		var why := &""     # 空 = 照样摆上
 		match fault:
-			"missing": m.last_carry.append({"id":"missing", "origin":[1, 2], "rot":0})
-			"locked": one.set_locked(true)
+			"missing": m.last_trip.carry.append({"id":"missing", "origin":[1, 2], "rot":0})
+			"locked": one.set_locked(true); why = RepeatTrip.LOCKED
 			"favorite": m.toggle_favorite(ration.id)
-			"state": one.state["affixes"] = ["different"]
+			"state": one.state["affixes"] = ["different"]; why = RepeatTrip.CHANGED
 			"many": m.grant([ration])
-			"position": m.last_carry[0].origin = [-2, -2]
-			"rotation": m.last_carry[0].rot = 4
-		s._prepare_quick()
-		t.check(s._page == 1 and m.warehouse.has_item(one.uid) and s.carried().is_empty(), fault)
-		m.last_carry = cargo.duplicate(true)
+			"position": m.last_trip.carry[0].origin = [-2, -2]
+			"rotation": m.last_trip.carry[0].rot = 4
+		f.new_run(true)
+		s = game.base()
+		var short: Array = s._repeat.missing.map(func(e): return e.why)
+		if fault == "missing":
+			t.check(short == [RepeatTrip.GONE] and s.carried().size() == 1, "没了的一件写在差额里，其余照摆")
+		else:
+			t.check(s._page == 2 and short == ([] if why == &"" else [why]) and s.carried().size() == (1 if why == &"" else 0), "%s %s" % [fault, short])
+		if why != &"":
+			t.check(m.warehouse.has_item(one.uid), "没动它 " + fault)
+		s.cancel()
+		m.last_trip = trip.duplicate(true)
 		one.set_locked(false)
 		one.state.erase("affixes")
 		if m.is_favorite(ration.id):
@@ -100,10 +110,9 @@ static func _cases(t: TestCase, game) -> void:
 		for item in m.warehouse.items():
 			if item.def == ration and item != one:
 				m.warehouse.remove(item.uid)
-	s.cancel()
 	game.base().expedition_board().quick_btn.pressed.emit()
 	s = game.base()
-	t.check(s._page == 2 and s.board.has_item(one.uid) and s.carry_funds == 0 and s._quick_note.visible, "仓库同款在包中，无现金")
+	t.check(s._page == 2 and s.repeat_sheet == null and s.board.has_item(one.uid) and s.carry_funds == 0 and s._quick_note.visible, "仓库同款在包中，无现金")
 	if s._page != 2:
 		return
 	s.prev_page()

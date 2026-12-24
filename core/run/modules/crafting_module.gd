@@ -37,10 +37,15 @@ func install(run: RunState) -> void:
 					recipes.append(r as RecipeDef)
 
 
+## DISH-01：现在用得上的配方 —— 要在某张图学会的，没学会就当没有
+func usable() -> Array:
+	return recipes.filter(func(r: RecipeDef) -> bool: return r.learned_at == &"" or (_run != null and _run.knows_recipe(r.id)))
+
+
 ## 305（方案 §6.2）：玩家对这两件合成什么知道多少 —— 2 = 自己合成过这张配方；1 = 没合成过、但认识成品；0 = 都不知道（成品打问号）。没配方 = -1
 ## 312：赐福版按原件配，认识按原件家族算（[method RunState.has_met]）
 func known_level(a: ItemDef, b: ItemDef) -> int:
-	var r := RecipeDef.find(recipes, FusionResolve.base_of(a), FusionResolve.base_of(b)) if a != null and b != null else null
+	var r := RecipeDef.find(usable(), FusionResolve.base_of(a), FusionResolve.base_of(b)) if a != null and b != null else null
 	if r == null or _run == null:
 		return -1
 	return _known(r.id, r.output)
@@ -60,7 +65,7 @@ func resolve(a: ItemDef, b: ItemDef) -> Dictionary:
 		return {}
 	var faiths: Array = _run.faith_defs.keys()
 	Ids.sort(faiths)
-	return FusionResolve.resolve(recipes, a, b, _run.items, faiths, _run.active_faith_id())
+	return FusionResolve.resolve(usable(), a, b, _run.items, faiths, _run.active_faith_id())
 
 
 ## 314：[param a]（手上那件）和 [param b]（被压那件）能不能合 —— 有配方、数据对（禁忌待办也算：照样标、弹窗说一句）、两件都吃得掉

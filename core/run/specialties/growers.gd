@@ -23,6 +23,11 @@ func accepts(def: ItemDef) -> bool:
 	return def.has_tag(Nursery.PLANTABLE) and not (def.is_unique() or def.is_blessed() or def.is_commission() or def.is_ticket() or def.is_sealed())
 
 
+## KIT-03：接穗剪、育苗匣动过的那件不收
+func fits(run: RunState, inst: ItemInstance) -> bool:
+	return super(run, inst) and not TradeKits.touched(inst)
+
+
 func choices_for(run: RunState, inst: ItemInstance) -> Array[StringName]:
 	var pool: Array[StringName] = []
 	for id in run.items.ids():
