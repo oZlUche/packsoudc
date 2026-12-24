@@ -72,6 +72,8 @@ var smoke := {}
 ## 这一局有没有这两种离开的办法。开局时由 [GameFlow] 打开
 var ways_out := false
 var _new_departure := false
+## LINK-01：接着走的第二张图（[LinkedTrip]）；空 = 平常的一局
+var link: Dictionary = {}
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
 var run_id: String = ""
@@ -465,6 +467,8 @@ static func start(
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
+	s.link = p_module_inputs.get(LinkedTrip.INPUT, {})     # LINK-01：要在敌人、宝箱定下来之前
+	s.module_inputs.erase(LinkedTrip.INPUT)
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._read_guests(p_module_inputs.get(GUEST_INPUT))
 	s.sides = Sides.read(p_module_inputs.get(Sides.INPUT))
@@ -525,7 +529,7 @@ static func start(
 	Weather.light_altar(s)     # WEATHER-02：旧阵回光
 	Sides.shape_map(s)     # DISPUTE-01：矿井最深一层的资源点
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
-	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter))     # 154：宝箱的稀有度与皮肤生成时就定
+	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter), LinkedTrip.ring(s))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
 	# 局外 buff 在开局那一刻定下来：体力上限、开局钱按它们改（一局里的规则见 buff_context）
 	s.buff_defs = p_buff_defs
@@ -557,6 +561,7 @@ static func start(
 	# 原来那条水源（`EconomyRules.starting_balance` / `CharacterDef.starting_funds` / `starting_funds_bonus`）256 删了
 	s.wallet = Wallet.new(maxi(0, p_carry_funds))
 	s.board = GridInventory.new(board_size, BOARD_ID, true)
+	s.board.stack_quota = BoardStack.quota_for(int((p_module_inputs.get(BOARD_INPUT, {}) as Dictionary).get("stack", 0)))
 	if p_character != null:
 		p_character.shape_board(s.board, p_items)     # 255：缺格与随身之物在开局屏的摆盘之前（它们不进 layout_of）
 	s.storage = ItemStash.new(STORAGE_ID, 0)
@@ -1280,6 +1285,8 @@ func install_modules() -> void:
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
 	if chapter != null and chapter.root_rule != null:
 		install_module(RootModule.make(Weather.root_rule(self, chapter.root_rule)))     # MAP06-B：写了根须规则的章节才有
+	if board != null:
+		board.stack_shut = chapter != null and chapter.hull_rule != null     # STACK-01：会歪的船上不能新叠
 	if chapter != null and chapter.hull_rule != null:
 		install_module(HullModule.make(chapter.hull_rule))     # MAP07-A：写了船身规则的章节才有
 	if chapter != null and chapter.lantern_rule != null:
@@ -2096,10 +2103,12 @@ static func layout_of(board_: GridInventory, supply: Dictionary = {}, departure:
 	for inst in board_.items():
 		if not (inst as ItemInstance).is_pinned():     # 255：随身之物由角色在开局时自己钉（[method CharacterDef.shape_board]）
 			rows.append(inst)
-	# 包先摆（普通物品要落在包里），其余按 uid 顺序，稳定
+	# 包先摆（普通物品要落在包里），叠在别人上面的最后，其余按 uid 顺序，稳定
 	rows.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		if a.def.is_bag != b.def.is_bag:
 			return a.def.is_bag
+		if a.state.has(BoardStack.KEY) != b.state.has(BoardStack.KEY):
+			return b.state.has(BoardStack.KEY)
 		return a.uid < b.uid)
 	for inst in rows:
 		var it := inst as ItemInstance
@@ -2112,6 +2121,8 @@ static func layout_of(board_: GridInventory, supply: Dictionary = {}, departure:
 		var st := it.state.duplicate(true)
 		st.erase(ItemInstance.BASIS_KEY)     # 319：本金是一局里的账，开局时重记
 		st.erase(TempLayers.MARK_KEY)     # P04：临时赐福层不进快照
+		if st.erase(BoardStack.KEY):
+			row["top"] = true     # STACK-01：摆回时号会换，只记「叠在上面」
 		if not st.is_empty():
 			row["state"] = st     # 148：魔晶石剩几次跟着带进来
 		out.append(row)
@@ -2137,7 +2148,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			inst.state = (saved_state as Dictionary).duplicate(true)
 			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 			BagTune.normalize(inst)
-		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
+		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
 			if d.id == &"bag_star_ruler" and inst.state.get("star_loan") == true and board_.has_item(inst.uid):
@@ -2304,9 +2315,9 @@ func look_around() -> void:
 
 ## 320 A1：这一局普通敌人的生命倍率（有档案的章不吃）
 func enemy_hp_mult() -> float:
-	if difficulty == null or (chapter != null and chapter.profile != &""):
+	if chapter != null and chapter.profile != &"":
 		return 1.0
-	return difficulty.enemy_hp_mult()
+	return (difficulty.enemy_hp_mult() if difficulty != null else 1.0) * LinkedTrip.hp_mult(self)
 
 
 ## 454：这一局敌人的耐力倍率（有档案的章不吃）
@@ -2417,6 +2428,8 @@ func _wire_events() -> void:
 	events.boss_ticket = chapter.boss_ticket if chapter != null else &""     # 285
 	events.map_drops = chapter.map_drops if chapter != null else {}     # UNIQUE-01
 	events.difficulty_def = difficulty
+	events.link_ring = LinkedTrip.ring(self)     # LINK-01
+	events.link_depth = LinkedTrip.deeper(self)
 	events.enemy_hp_mult = enemy_hp_mult()
 	events.enemy_stamina_mult = enemy_stamina_mult()     # 454
 	events.boss_hp_mult = boss_hp_mult()     # 360 A6
@@ -3012,6 +3025,7 @@ func to_dict() -> Dictionary:
 		out["item_story"] = item_story.duplicate(true)     # ITEM-STORY-01：没有不写键
 	if core_negotiated:
 		out["core_negotiated"] = true     # ROLE-MERCHANT-01
+	LinkedTrip.to_save(self, out)
 	if not faithless_run.is_empty():
 		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
 	if star_core.borrowed_uid > 0 or not star_core.learned.is_empty():
@@ -3115,6 +3129,7 @@ static func from_dict(
 		return null
 	var s := RunState.new()
 	s.run_seed = int(d.get("seed", 0))
+	s.link = LinkedTrip.read(d.get("link"))     # LINK-01：敌人生命、掉落深度都看它，先读
 	s.run_id = String(d.get("run_id", ""))
 	if s.run_id == "":
 		s.run_id = ExperimentManifest.new_id("run")     # 老存档没有：读档这一刻起有，之前的记录照旧没有
@@ -3516,6 +3531,7 @@ static func from_dict(
 	if d.has("smoke"):
 		s.smoke = SignalSmoke.read(s, d.smoke)
 	s.ways_out = d.get("ways_out") is bool and d.ways_out
+	LinkedTrip.resume(s)
 	s.events.smoke_shop = s.ways_out
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
