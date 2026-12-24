@@ -457,7 +457,9 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	else:
 		task.add_child(UiTheme.make_label(UiText.t("commission.progress") % [got, need], 16, INK))
 	col.add_child(task)
-	var row := UiTheme.hbox(10)
+	var row: Container = UiTheme.hbox(10)
+	if d.partner != &"":
+		row = HFlowContainer.new()     # NOTE-03：两方的声望写得长，大字时键落到下一行，不撑宽托盘
 	col.add_child(row)
 	if d.funds > 0:
 		row.add_child(CoinLabel.make(d.funds, 16, INK))

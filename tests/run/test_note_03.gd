@@ -92,7 +92,7 @@ static func _buy(s: ShopSession, r: RunState) -> ItemInstance:
 
 
 ## 每张怎么做；[param full] = false 时少做一样
-static func _do(t: TestCase, f: GameFlow, r: RunState, id: String, full: bool) -> void:
+static func _do(t: TestCase, r: RunState, id: String, full: bool) -> void:
 	var shops := _shops(r)
 	match id:
 		"same_make":
@@ -162,17 +162,17 @@ static func run_each(t: TestCase) -> void:
 		t.not_null(r, "%s 开局" % id)
 		if r == null:
 			continue
-		_do(t, f, r, id, false)
+		_do(t, r, id, false)
 		t.check(Comm._leave(f), "%s 撤离" % id)
 		t.eq(Comm._state(f, &"note_1"), [CommissionBook.TAKEN, 0], "%s 少一样：不成，下一局从头" % id)
 		t.check(not JointNotes.can_swap(book, &"note_1"), "%s 图上做得了：不给换" % id)
 		r = _run(f)
-		_do(t, f, r, id, true)
+		_do(t, r, id, true)
 		r.fail(&"time_out")
 		f._settle_run()
 		t.eq(Comm._state(f, &"note_1"), [CommissionBook.TAKEN, 0], "%s 战败不记" % id)
 		r = _run(f)
-		_do(t, f, r, id, true)
+		_do(t, r, id, true)
 		t.check(Comm._leave(f), "%s 撤离" % id)
 		t.eq(book.state_of(&"note_1"), CommissionBook.READY, "%s 做齐：可以交" % id)
 		var before := [book.rep_of(StringName(sides[0])), book.rep_of(StringName(sides[1])), f.meta.funds]
@@ -338,6 +338,7 @@ static func run_sample(t: TestCase) -> void:
 	b.fight(0)
 	t.eq(book.notes["note_1"]["params"].get("tried", []), ["steel_broadsword"], "记下大剑，磨刀石和包不算")
 	t.check(Commissions.def(&"note_1").stages[0].text.contains(Names.of(f.items.get_def(&"steel_broadsword"))), "纸条上写着")
+	t.check(not JointNotes.tried_text({"tried": ["steel_broadsword", "round_shield"]}).contains("2") and JointNotes.tried_text({"tried": ["steel_broadsword", "round_shield", "leather_armor"]}).contains("3"), "试得多了只写最近两件和件数")
 	var back := CommissionBook.from_dict(JSON.parse_string(JSON.stringify(book.to_dict())))
 	t.eq(back.notes["note_1"]["params"]["tried"], ["steel_broadsword"], "读档还在")
 	b.reset(1)
