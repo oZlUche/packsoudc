@@ -145,6 +145,15 @@ func swap_part(m: SpecialtyModule, inst: ItemInstance, def: ItemDef) -> String:
 	var run := m.run()
 	if m.data.has("swapped") or not run.board.has_item(inst.uid):
 		return ""
+	if not replace(run, inst, def):
+		return UiText.t("spec.trail_full") % Names.of(def)
+	m.data["swapped"] = String(def.id)
+	m.updated.emit()
+	return UiText.t("spec.trail_done") % [Names.of(inst.def), Names.of(def)]
+
+
+## 背包里的 [param inst] 换成一件 [param def]：原位优先，都放不下就原样放回、返回 false
+static func replace(run: RunState, inst: ItemInstance, def: ItemDef) -> bool:
 	var at := inst.origin
 	var rot := inst.rotation
 	run.board.begin_batch()
@@ -154,12 +163,9 @@ func swap_part(m: SpecialtyModule, inst: ItemInstance, def: ItemDef) -> String:
 	if not ok:
 		run.board.place(inst, at, rot)
 	run.board.end_batch()
-	if not ok:
-		return UiText.t("spec.trail_full") % Names.of(def)
-	m.data["swapped"] = String(def.id)
-	run.refresh_encumbrance()
-	m.updated.emit()
-	return UiText.t("spec.trail_done") % [Names.of(inst.def), Names.of(def)]
+	if ok:
+		run.refresh_encumbrance()
+	return ok
 #endregion
 
 

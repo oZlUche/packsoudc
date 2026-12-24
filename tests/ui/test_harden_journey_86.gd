@@ -50,7 +50,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 
 	const CARD := &"card_brutus_harden"
 	const Pick := preload("res://tests/ui/test_roles_80.gd")
-	t.check(not r.compile_player().brutus_harden, "未选不生效")
+	t.check(not BrutusBattle.of(r.compile_player()).harden, "未选不生效")
 	Pick._take(t, game, lv, CARD)
 	t.eq(lv.count_of(CARD), 1, "正式领取硬撑")
 	if not f.save_and_quit() or not f.continue_run():
@@ -59,7 +59,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	r = f.run
 	t.eq(LevelModule.of(r).count_of(CARD), 1, "续玩保留")
 	var spec := r.compile_player()
-	t.check(spec.brutus_harden, "正式战斗编译带入")
+	t.check(BrutusBattle.of(spec).harden, "正式战斗编译带入")
 	var victim := CombatantRuntime.from_spec(spec, 0)
 	var enemy := CombatantRuntime.from_spec(spec, 1)
 	var ctx := BattleContext.create(victim, enemy, RandomNumberGenerator.new())
@@ -68,18 +68,18 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	DamageResolver.deal(ctx, victim, cap - threshold, DamageTypes.BLEED, 1, 0)
 	var gain := StatMath.mul(cap - threshold, StatMath.from_percent(25))
 	t.eq(victim.resources.current(BattleStats.RES_HP), threshold + gain, "伤害管线按已损回复")
-	t.check(victim.brutus_harden_spent, "当场只触发一次")
+	t.check(BrutusBattle.of(victim).harden_spent, "当场只触发一次")
 	# 用同一出战方案构造两场，分别核重置和致死救回顺序。
 	var next := CombatantRuntime.from_spec(r.compile_player(), 0)
-	t.check(not next.brutus_harden_spent, "新战斗重新获得一次机会")
+	t.check(not BrutusBattle.of(next).harden_spent, "新战斗重新获得一次机会")
 	var fresh_ctx := BattleContext.create(next, CombatantRuntime.from_spec(spec, 1), RandomNumberGenerator.new())
 	DamageResolver.deal(fresh_ctx, next, cap - threshold, DamageTypes.BLEED, 1, 0)
 	t.eq(next.resources.current(BattleStats.RES_HP), threshold + gain, "跨战再次触发")
 	var survivor := CombatantRuntime.from_spec(spec, 0)
-	survivor.brutus_burn = true
+	BrutusBattle.of(survivor).burn = true
 	var burn_ctx := BattleContext.create(survivor, CombatantRuntime.from_spec(spec, 1), RandomNumberGenerator.new())
 	DamageResolver.deal(burn_ctx, survivor, cap, DamageTypes.BLEED, 1, 0)
-	t.check(survivor.brutus_paid, "致死击由燃命处理")
+	t.check(BrutusBattle.of(survivor).spent_life, "致死击由燃命处理")
 	t.eq(survivor.resources.current(BattleStats.RES_HP), StatMath.mul(cap, StatMath.from_percent(40)), "燃命落在四成")
-	t.check(not survivor.brutus_harden_spent, "燃命未消费硬撑")
+	t.check(not BrutusBattle.of(survivor).harden_spent, "燃命未消费硬撑")
 	Roles._extract(t, game, f)

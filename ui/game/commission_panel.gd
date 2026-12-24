@@ -19,6 +19,10 @@ signal gift_requested(faction_id: StringName)
 signal hand_in_requested(id: StringName)
 ## GUILD-01：营地里挑一样（比对伤痕、选猎物）—— 营地页弹窗
 signal choice_requested(id: StringName)
+## ENVOY-01：营地里核对两份材料 —— 营地页弹窗
+signal case_requested(id: StringName)
+## ENVOY-02：点了借展厅
+signal exhibit_requested()
 ## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
 signal sub_changed(key: String)
 
@@ -294,7 +298,8 @@ func _facilities() -> PanelContainer:
 		facs.sort()
 		for fac in facs:
 			rows.append([f, StringName(String(fac))])
-	if rows.is_empty():
+	var bait := GuildPerks.has(flow.meta, GuildPerks.HOUSE)
+	if rows.is_empty() and not bait:
 		return null
 	var p := _paper()
 	p.name = "Facilities"
@@ -320,7 +325,28 @@ func _facilities() -> PanelContainer:
 			var b := ScrollKey.make(UiText.t("commission.go_story"), func(): show_story(fid))
 			b.name = "Story_" + String(key)
 			row.add_child(b)
+	if bait:     # GUILD-02：猎饵屋没有自己的页，在这一行里买
+		var row := UiTheme.hbox(8)
+		row.name = "BaitHouse"
+		col.add_child(row)
+		row.add_child(emblem(GuildPerks.FACTION, 28))
+		var name_ := UiTheme.make_label(UiText.t("bait.house"), 16, INK)
+		name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_)
+		var why := GuildPerks.buy_why(flow.meta, flow.items)
+		var b := ScrollKey.make(UiText.t("bait.buy") % GuildPerks.PRICE, func(): buy_bait())
+		b.name = "BuyBait"
+		b.disabled = why != ""
+		b.tooltip_text = why
+		row.add_child(b)
 	return p
+
+
+## 买一份猎饵；返回没买成的原因
+func buy_bait() -> String:
+	var why := flow.buy_bait()
+	_do(why == "")
+	return why
 
 
 ## 剧情卡露不露：接着的、办成过的、现在就能接的（要先选配方的那种）才露；还够不着的不露
@@ -563,6 +589,11 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	var scale_ := RepScale.make(flow.meta.commissions, f, flow.faith_defs)
 	scale_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(scale_)
+	if f.id == ExhibitHall.FACTION and ExhibitHall.open(flow.meta):
+		var hall := UiTheme.make_stone_button(UiText.t("exhibit.key"), func(): exhibit_requested.emit(), false, GIFT_KEY, 18)
+		hall.name = "ExhibitKey"
+		hall.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(hall)
 	var gk := gift_key(f)
 	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐
@@ -677,7 +708,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		CommissionBook.TAKEN:
 			var s := Commissions.current_stage(book, d.id)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or not Commissions.choice_of(book, d).is_empty() or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
+			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or d.stages[s].goal == &"compare" or not Commissions.choice_of(book, d).is_empty() or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
 				keys.add_child(UiTheme.make_label("%s　%s" % [UiText.t("commission.state_taken"), UiText.t("commission.progress") % [int(book.entry(d.id).get("progress", 0)), need]], 16, INK))
 			_add_action(keys, d)
 			if not Commissions.is_story(d):     # 342 B2：剧情常驻，不暂缓、不放弃；纸条全带进局，不暂缓
@@ -774,6 +805,10 @@ func _add_action(row: Container, d: CommissionDef) -> void:
 		var rb := ScrollKey.make(UiText.t("commission.hand_over"), func(): hand_in_requested.emit(d.id))
 		rb.name = "Report_" + String(d.id)
 		row.add_child(rb)
+	elif goal == &"compare":     # ENVOY-01
+		var sb := ScrollKey.make(UiText.t("commission.compare"), func(): case_requested.emit(d.id))
+		sb.name = "Compare_" + String(d.id)
+		row.add_child(sb)
 	elif GO_TO.has(goal):
 		var dest: StringName = GO_TO[goal]
 		var gb := ScrollKey.make(UiText.t("commission.go"), func(): facility_requested.emit(dest))
@@ -890,6 +925,16 @@ func choose(id: StringName, pick: String) -> Dictionary:
 		changed.emit()
 		reported.emit(got)
 	rebuild()
+	return got
+
+
+## ENVOY-01：营地里核对，点第 [param line] 处。返回 [method GameFlow.compare_commission] 的结果（点错不刷新）
+func compare(id: StringName, line: int) -> Dictionary:
+	var got := flow.compare_commission(id, line)
+	if bool(got.get("ok", false)):
+		changed.emit()
+		reported.emit(got)
+		rebuild()
 	return got
 
 

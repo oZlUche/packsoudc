@@ -47,17 +47,17 @@ func _setup_appointment() -> void:
 	if travel == null:
 		return
 	travel.road_provider = road_quote
+	travel.road_taken = func(ticket: Dictionary) -> void: RoleRun.of(_run).step_taken(_run, ticket)
 	travel.appointment_rank_provider = Callable(self, "appointment_rank")
 	travel.appointment_delta_provider = Callable(self, "spent_delta")
 	travel.settlement_hook = Callable(self, "evaluate_status")
 
 
 func road_quote(intent: MoveIntent, fresh: bool, start: int, end: int, preview: Variant = null) -> Dictionary:
-	if paused or _run == null or _run.character_id != &"brutus" or not has_countdown():
+	if paused or _run == null or not has_countdown():
 		return {}
-	var state: Dictionary = _run.map.layout_meta.get("brutus_refund", {}) if preview == null else preview
-	return preload("res://core/run/brutus_refund.gd").quote(state, intent, fresh, spent_delta(start, end),
-		_run.carry_weight(), _run.carry_capacity(), RoleRules.rank(_run, "light") > 0, RoleRules.rank(_run, "home") > 0)
+	var role := RoleRun.of(_run)
+	return role.step_quote(_run, self, intent, fresh, start, end, role.step_state(_run) if preview == null else preview)
 
 
 ## 当前赴约层数（0..3）。仅占星师、有倒计时且未暂停时可用。
@@ -121,8 +121,7 @@ func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
 		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run) + GardenerCards.refund(_run)     # HIDDEN-02：夹层里拨回来的；GARDENER-03【饭后赶路】
-		if _run.map != null and _run.character_id == &"brutus":
-			refund += int(_run.map.layout_meta.get("brutus_refund", {}).get("refunded", 0))
+		refund += RoleRun.of(_run).steps_refunded(_run)
 	return maxi(0, spent_at(total) - refund)
 
 

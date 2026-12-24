@@ -132,6 +132,7 @@ func _init_caravan() -> void:
 	_view.race_run = weakref(_run)
 	_view.caravan_clock = _run.travel.clock
 	_init_scene()
+	_init_leave()
 	for node: MapNode in _run.map.nodes.values():
 		if node.content.has("caravan_until"):
 			_trade_button = _button(UiText.pick({"zh":"与商队交易", "en":"Trade with caravan"}), trade_caravan, 20)
@@ -341,9 +342,83 @@ func _joint_tags(into: Dictionary) -> void:
 #endregion
 
 
+#region ENVOY-01 取证、现场核对
+var _case_key: Button = null
+var _case_panel: CasePanel = null
+
+
+## 技能钮上面那颗：站在标出来的点上、还没办时在，排在「问路」和联合服务左边
+func _sync_case() -> void:
+	var comm := CommissionModule.of(_run)
+	var pair: Array = comm.case_at(_run.current_node()) if comm != null else []
+	if _case_panel != null and (pair.is_empty() or _case_panel.at != _run.travel.current_id):
+		close_case()
+	if pair.is_empty():
+		if _case_key != null:
+			_case_key.visible = false
+		return
+	if _case_key == null:
+		_case_key = ScrollKey.make("", func(): use_case())
+		_case_key.name = "CaseKey"
+		add_child(_case_key)
+		_case_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_case_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_case_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_case_key.offset_bottom = -122
+	var right := -12.0
+	for b: Button in [_sketch, _joint_key]:
+		if b != null and b.visible:
+			right -= b.get_combined_minimum_size().x + 12.0
+	_case_key.offset_right = right
+	_case_key.text = UiText.t("case.key_" + String((pair[0] as CommissionDef).stages[int(pair[1])].goal))
+	_case_key.visible = true
+
+
+## 点那颗钮：翻开小纸片（再点合上）
+func use_case() -> void:
+	var comm := CommissionModule.of(_run)
+	var pair: Array = comm.case_at(_run.current_node()) if comm != null and not walking() else []
+	if _case_panel != null:
+		close_case()
+	elif not pair.is_empty():
+		close_joint()
+		_case_panel = CasePanel.new(pair[0], int(pair[1]), _run)
+		_case_panel.closed.connect(close_case)
+		_case_panel.taken.connect(func(what: StringName):
+			var inst := flow.testify_here(what)
+			close_case()
+			_on_card_gift(inst, true)
+			_sync_station())
+		_case_panel.pointed.connect(func(line: int):
+			if flow.compare_here(line).is_empty():
+				_case_panel.wrong()
+			else:
+				close_case()
+				_hud_host.notice(UiText.t("case.found"), false)
+				_sync_station())
+		add_child(_case_panel)
+		_case_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_case_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_case_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_case_panel.offset_right = -12
+		_case_panel.offset_bottom = -176
+
+
+func case_panel() -> CasePanel:
+	return _case_panel
+
+
+func close_case() -> void:
+	if _case_panel != null:
+		_case_panel.queue_free()
+		_case_panel = null
+#endregion
+
+
 func _sync_station() -> void:
 	_sync_sketch()
 	_sync_joint()
+	_sync_case()
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
 		for order in MerchantRoute.open_orders(_run):     # ROLE-MERCHANT-01：运输单的收货点
@@ -353,6 +428,9 @@ func _sync_station() -> void:
 			else:     # MERCHANT-02【挑终点】还没挑
 				tags[two[0]] = MerchantRoute.tx("dest_near")
 				tags[two[1]] = MerchantRoute.tx("dest_far")
+		var wants := MerchantMarket.labels(_run)     # TRADE-01：看见过的店想要什么
+		for id in wants:
+			tags[id] = wants[id] if not tags.has(id) else "%s · %s" % [tags[id], wants[id]]
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		tags.merge(RescueParcel.labels(_run))     # SCENE-01
 		tags.merge(ShrineFire.labels(_run))
@@ -372,6 +450,10 @@ func _sync_station() -> void:
 			var cloud_tag := CloudStationBox.label(_run, int(_run.cloud.node))
 			if cloud_tag != "":
 				tags[int(_run.cloud.node)] = cloud_tag
+		if not _run.root_house.is_empty():     # HIDDEN-06
+			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
+			if house_tag != "":
+				tags[int(_run.root_house.node)] = house_tag
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -447,8 +529,80 @@ func pull_roots(at: Vector2i) -> bool:
 		return true
 	for inst: ItemInstance in got["items"]:
 		_on_card_gift(inst, true)
+	_tell_house(got.get("house", &""))
 	_refresh_hud()
 	return true
+#endregion
+
+
+#region HIDDEN-06 根下人家
+var _house_button: Button = null
+var _house_shade: Control = null
+var _house_box: RootHouseBox = null
+
+
+## 拔起一片之后：露出洞口，或者差一点
+func _tell_house(what: StringName) -> void:
+	if what == &"":
+		return
+	var line := RootHouseBox.clue() if what == &"open" else RootHouseBox.hint()
+	_say(line)
+	_note("　" + line)
+	_hud_host.notice(line)
+	_sync_station()
+
+
+## 站在洞口上亮出键；人在里面时窗就开着
+func _sync_house() -> void:
+	if _house_button == null:
+		_house_button = _button(RootHouseBox.enter_text(), _open_house, 20)
+		_house_button.name = "RootHouse"
+		add_child(_house_button)
+		_house_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_house_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_house_button.offset_top = -130
+		_house_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	_house_button.visible = free and RootHouse.can_enter(_run)
+	if free and RootHouse.inside(_run):
+		_open_house()
+
+
+func _open_house() -> void:
+	if not RootHouse.inside(_run) and not (_map_available() and _coach == null and RootHouse.can_enter(_run)):
+		return
+	_confirm = _shade(0.7, true)
+	_house_shade = _confirm
+	var panel := _modal_panel(RootHouseBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_house_box = RootHouseBox.new()
+	_house_box.setup(_run, func(act: StringName, at: Vector2i) -> void: house_do(act, at))
+	panel.content.add_child(_house_box)
+
+
+func house_box() -> RootHouseBox:
+	return _house_box if _confirm != null and _confirm == _house_shade else null
+
+
+func house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
+	if house_box() != null:
+		cancel_extract()
+	if act == &"cancel":
+		return true
+	var ok := flow.root_house_do(act, at)
+	if not is_inside_tree():
+		return ok
+	if ok:
+		_after_move()
+		for inst in flow.last_house_got:
+			_on_card_gift(inst, true)
+		if act == &"leave":
+			_note("　" + RootHouseBox.bye())
+			_hud_host.notice(RootHouseBox.bye())
+			_sync_station()
+	if RootHouse.inside(_run) and _map_available():
+		_open_house()
+	return ok
 #endregion
 
 
@@ -1031,6 +1185,7 @@ func _process(_delta: float) -> void:
 	if _trade_button != null:
 		_trade_button.visible = _trade_ready()
 	_sync_scene()
+	_sync_leave()
 	if _run != null and not _run.loft.is_empty():
 		_sync_loft()
 	if _run != null and not _run.ice_road.is_empty():
@@ -1039,6 +1194,8 @@ func _process(_delta: float) -> void:
 		_sync_bunkhouse()
 	if _run != null and not _run.cloud.is_empty():
 		_sync_cloud()
+	if _run != null and not _run.root_house.is_empty():
+		_sync_house()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -1090,6 +1247,42 @@ func _show_sign() -> void:
 
 func _trade_ready() -> bool:
 	return _map_available() and CaravanStop.can_trade(_run.events, _run.current_node())
+
+
+## COMM-02：站在委托要的点上，把那一件留下
+var _leave_button: Button = null
+
+
+func _init_leave() -> void:
+	var mod := CommissionModule.of(_run)
+	if mod == null or mod.waiting(&"leave_item").is_empty() or _leave_button != null:
+		return
+	_leave_button = _button("", leave_item, 20)
+	_leave_button.name = "LeaveKey"
+	add_child(_leave_button)
+	_leave_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_leave_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_leave_button.offset_top = -130
+	_leave_button.offset_bottom = -76
+	_leave_button.hide()
+
+
+func _sync_leave() -> void:
+	if _leave_button == null:
+		return
+	var inst := CommissionModule.of(_run).leave_ready() if _map_available() else null
+	_leave_button.visible = inst != null
+	if inst != null:
+		_leave_button.text = UiText.t("commission.leave") % Names.of(inst.def)
+
+
+func leave_item() -> bool:
+	var left := flow.leave_commission_item() if _map_available() else ""
+	if left == "":
+		return false
+	say(UiText.t("commission.item_left") % left)
+	_sync_leave()
+	return true
 
 
 func _init_scene() -> void:
@@ -1612,6 +1805,9 @@ func escape() -> bool:
 	if _joint_panel != null:
 		close_joint()     # JOINT-02
 		return true
+	if _case_panel != null:
+		close_case()     # ENVOY-01
+		return true
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true
@@ -1978,6 +2174,10 @@ func _adopt() -> void:
 		garden.garden_changed.connect(_on_garden)
 		garden.matured.connect(func(crops: Array[ItemInstance]):
 			say(UiText.t("garden.matured") % UiText.t("tip.list_sep").join(crops.map(func(i: ItemInstance) -> String: return Names.of(i.def)))))
+		garden.spread.connect(func(events: Array[Dictionary]):     # GARDENER-04
+			for e in events:
+				var host := e["host"] as ItemInstance
+				say(UiText.t("fungus.grew") % Names.of_item(e["bag"]) if host == null else UiText.t("fungus.infected") % [Names.of_item(host), FungusBag.host_weight(host)]))
 		garden.carried.connect(func(crop: StringName): say(UiText.t("garden.carried") % Names.of(_run.items.get_def(crop))))
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
@@ -2583,6 +2783,8 @@ func node_tip_text(id: int) -> String:
 	if library == "":
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
 	if library == "":
+		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
+	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
@@ -2590,6 +2792,9 @@ func node_tip_text(id: int) -> String:
 	if tip_def != null:
 		var heard := UiText.t("shop.intel_node") % Names.of(tip_def)
 		stash = heard if stash == "" else stash + "\n" + heard
+	var wants := String(MerchantMarket.labels(_run).get(id, ""))     # TRADE-01
+	if wants != "":
+		stash = wants if stash == "" else stash + "\n" + wants
 	var clue := parcel_tip(id)     # P06-4 r2：结案标记
 	if clue != "":
 		stash = clue if stash == "" else stash + "\n" + clue
@@ -2716,13 +2921,23 @@ func _refresh_kit_marks() -> void:
 	var kits := KitModule.of(_run)
 	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
 		kits.tools.marked.connect(_refresh_kit_marks)
+	var guild := GuildModule.of(_run)
+	if guild != null and not guild.lured.is_connected(_on_lured):
+		guild.lured.connect(_on_lured)     # GUILD-02
 	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
-		SpecialtyRoute.marks(SpecialtyModule.of(_run))]     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+		SpecialtyRoute.marks(SpecialtyModule.of(_run)),     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {}]     # ENVOY-01：问到的那家店卖哪一类
 	for add: Dictionary in more:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+
+
+## GUILD-02：饵把一场战斗引过来了，两个点换了样子
+func _on_lured(_from: int, _to: int) -> void:
+	refresh()
+	flow.save()
 
 
 ## BAG-FIELD-01：折页图囊看清了一个点
