@@ -1247,6 +1247,8 @@ func install_modules() -> void:
 		install_module(ShelfModule.new())     # FACTION-04：公灶里有饭才装
 	if RoadSketchModule.wanted(self):
 		install_module(RoadSketchModule.new())     # FACTION-04：地图协会 75 声望才装
+	if RouteQuoteModule.wanted(self):
+		install_module(RouteQuoteModule.new())     # ENVOY-01：边境使团 50 声望才装
 	if JointModule.wanted(self):
 		install_module(JointModule.new())     # JOINT-02：选了联合服务才装
 	if difficulty != null:

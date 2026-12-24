@@ -27,6 +27,7 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"specialty",     # FACTION-01：出征能带这一方的专精（[Specialties]）
 	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
 	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map",     # FACTION-04
+	&"route_quote",     # ENVOY-01
 	&"pick_still", &"pick_late", &"twin_trial",     # FACTION-05
 	&"array_bench"]     # BENCH-01
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
@@ -75,6 +76,10 @@ const GOALS := {
 	&"wild_family": [CommissionStage.FIELD],     # GUILD-01：找到带崽的母兽，放走或打下来
 	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
+	&"compare": [CommissionStage.CAMP],     # ENVOY-01：并排看两份材料，点出对不上的那一处（[CaseFile]）
+	&"verify": [CommissionStage.FIELD],     # ENVOY-01：到标出来的点，拿证词和现场比，点出对不上的那一处
+	&"testify": [CommissionStage.CARRY],     # ENVOY-01：在标出来的点取实物（`params.relic`）或拓印（`params.rubbing`），带出哪一样都算
+	&"sell_found": [CommissionStage.FIELD],     # ENVOY-01：在店里卖出本局捡的货，一件记一次
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
 const CAMP_GOALS: Array[StringName] = [&"camp_report", &"hand_in"]
@@ -632,7 +637,21 @@ static func report(meta: MetaState, d: CommissionDef, items: ItemDatabase = null
 		return {"ok": false, "step": false, "done": false}
 	if d.stages[s].goal == &"hand_in":
 		return _hand_in(meta, d, s, items, uids)
-	var r := credit(meta, d, s, "camp", items)
+	return _close_in_camp(meta, d, s, items)
+
+
+## ENVOY-01：两份材料里点第 [param line] 处。点错不记、可以再点；点对了这一步办成、当场结案（同 [method report]）
+static func compare(meta: MetaState, d: CommissionDef, line: int, items: ItemDatabase = null) -> Dictionary:
+	var s := current_stage(meta.commissions, d.id) if meta != null and d != null else -1
+	if s < 0 or s >= d.stages.size() or d.stages[s].goal != &"compare" \
+			or line != CaseFile.odd(d.stages[s].params, CaseFile.seed_of(meta, d.id)):
+		return {"ok": false, "step": false, "done": false}
+	return _close_in_camp(meta, d, s, items)
+
+
+## 营地里当场办成的一步：记一次；是最后一步就当场结案
+static func _close_in_camp(meta: MetaState, d: CommissionDef, stage: int, items: ItemDatabase) -> Dictionary:
+	var r := credit(meta, d, stage, "camp", items)
 	if bool(r.get("ready", false)):
 		var rcs := meta.commissions.receipts
 		if not rcs.is_empty() and String(rcs[0].get("kind", "")) == "ready" and String(rcs[0].get("id", "")) == String(d.id):

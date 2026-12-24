@@ -5,7 +5,8 @@
     "en": "Senate Frontier Envoys"
   },
   "order": 4,
-  "listed": false,
+  "arrives": "core_clear",
+  "arrive_chapter": "clockwork_hourglass",
   "nodes": [
     {
       "id": "inquiry",
@@ -18,6 +19,29 @@
       "rep": 25,
       "kind": "open",
       "effect": "finale"
+    },
+    {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "行商执照",
+        "names": {
+          "en": "Trade Licence"
+        },
+        "text": "带一只占 {cells} 格的封签货箱。在一家店封进一件本局捡到的货，到另一家店交掉，多得 {pct}% 的钱，最多多 {cap} 金。封好就不能取用。",
+        "texts": {
+          "en": "Carry a sealed crate of {cells} cells. Seal one find at a shop and deliver it at another for {pct}% more, up to {cap} extra gold. Once sealed it can't be used."
+        }
+      }
+    },
+    {
+      "id": "route_quote",
+      "rep": 50,
+      "kind": "open",
+      "effect": "route_quote"
     }
   ],
   "gift_every": 25,
@@ -45,6 +69,69 @@
         0.5,
         1.5
       ]
+    }
+  ],
+  "permit": "envoy_on_site",
+  "regular": [
+    {
+      "goal": "visit_nodes",
+      "params": {
+        "type": "shop"
+      },
+      "bands": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "u": 15,
+      "name": "货比两家",
+      "names": {
+        "en": "Shop Around"
+      },
+      "text": "到访 {n} 家不同的店",
+      "texts": {
+        "en": "Visit {n} different shops"
+      }
+    },
+    {
+      "goal": "sell_found",
+      "u": 12,
+      "name": "路上所得",
+      "names": {
+        "en": "Finds for Sale"
+      },
+      "text": "在店里卖出 {n} 件本局捡到的货",
+      "texts": {
+        "en": "Sell {n} items found on the run at shops"
+      }
+    },
+    {
+      "goal": "hand_in",
+      "params": {
+        "ids": [
+          "clay_figure",
+          "stone_figurine",
+          "wooden_idol"
+        ]
+      },
+      "u": 50,
+      "name": "收小像",
+      "names": {
+        "en": "Figures Wanted"
+      },
+      "text": "交 {n} 件陶俑、石雕小像或木雕神像",
+      "texts": {
+        "en": "Hand in clay figures, stone figurines or wooden idols: {n}"
+      }
     }
   ],
   "gift_rows": [

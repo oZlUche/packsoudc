@@ -10,7 +10,8 @@ display_names = {
 "en": "Senate Frontier Envoys"
 }
 order = 4
-listed = false
+arrives = &"core_clear"
+arrive_chapter = &"clockwork_hourglass"
 nodes = Array[Dictionary]([{
 "effect": "inquiry",
 "id": "inquiry",
@@ -21,6 +22,27 @@ nodes = Array[Dictionary]([{
 "id": "finale",
 "kind": "open",
 "rep": 25
+}, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "行商执照",
+"names": {
+"en": "Trade Licence"
+},
+"text": "带一只占 {cells} 格的封签货箱。在一家店封进一件本局捡到的货，到另一家店交掉，多得 {pct}% 的钱，最多多 {cap} 金。封好就不能取用。",
+"texts": {
+"en": "Carry a sealed crate of {cells} cells. Seal one find at a shop and deliver it at another for {pct}% more, up to {cap} extra gold. Once sealed it can't be used."
+},
+"trial": 10
+}
+}, {
+"effect": "route_quote",
+"id": "route_quote",
+"kind": "open",
+"rep": 50
 }])
 gift_every = 25
 note_rep = 3
@@ -71,4 +93,46 @@ gift_rows = Array[Dictionary]([{
 },
 "pick": 1,
 "weights": [0, 10, 20]
+}])
+permit = &"envoy_on_site"
+regular = Array[Dictionary]([{
+"bands": [[2, 2], [2, 3], [3, 4]],
+"goal": "visit_nodes",
+"name": "货比两家",
+"names": {
+"en": "Shop Around"
+},
+"params": {
+"type": "shop"
+},
+"text": "到访 {n} 家不同的店",
+"texts": {
+"en": "Visit {n} different shops"
+},
+"u": 15
+}, {
+"goal": "sell_found",
+"name": "路上所得",
+"names": {
+"en": "Finds for Sale"
+},
+"text": "在店里卖出 {n} 件本局捡到的货",
+"texts": {
+"en": "Sell {n} items found on the run at shops"
+},
+"u": 12
+}, {
+"goal": "hand_in",
+"name": "收小像",
+"names": {
+"en": "Figures Wanted"
+},
+"params": {
+"ids": ["clay_figure", "stone_figurine", "wooden_idol"]
+},
+"text": "交 {n} 件陶俑、石雕小像或木雕神像",
+"texts": {
+"en": "Hand in clay figures, stone figurines or wooden idols: {n}"
+},
+"u": 50
 }])
