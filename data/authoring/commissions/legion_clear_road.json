@@ -27,5 +27,6 @@
   "client": "巡路队长",
   "clients": {
     "en": "Patrol captain"
-  }
+  },
+  "funds": 15
 }

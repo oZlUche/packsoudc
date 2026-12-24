@@ -2,8 +2,8 @@
 ##
 ## - **只读**各处自己的进度，这里不另记。以后新做的跨趟的事，在 [method _sources] 里登记一个函数就会出现。
 ## - 只写玩家已经知道的：没听过、没碰过的不出现；没定去处的只写名字和进度。
-## - 存档里只有收起了哪几行（[member MetaState.ends_off]）。
-## - 做完的那几行划一道线、留到下次出发：和上次出发时的那张纸（[member GameFlow.ends_last]，只在内存里）比出来。
+## - 存档里有收起了哪几行（[member MetaState.ends_off]），和上次出发时的那张纸（[member MetaState.ends_last]）。
+## - 做完的那几行划一道线、留到下次出发：和上次那张纸比出来，关掉游戏再开还在。
 ##
 ## 一行：{"id", "name", "next": 下一步, "when": [constant NOW] …, "map": 去哪张图（没有 = 空）, "tab": 营地哪一页管它（没有 = 空）,
 ## "art": {"item": 道具 id} / {"faction": 哪一方} / {"npc": 头像} / {"tab": 页签图}, "done": 做完了}
@@ -40,13 +40,13 @@ static func open_rows(flow: GameFlow, hand: Array = []) -> Array[Dictionary]:
 ## 上次出发时还在、现在做完了的
 static func done_rows(flow: GameFlow, hand: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if flow == null or flow.meta == null or flow.ends_save != flow.meta.session_id():
+	if flow == null or flow.meta == null:
 		return out
 	var now := {}
 	for row in open_rows(flow, hand):
 		now[row["id"]] = true
-	for was in flow.ends_last:
-		if not now.has(was["id"]) and _finished(flow, String(was["id"])):
+	for was in flow.meta.ends_last:
+		if not now.has(was["id"]) and (was.get("won", false) or _finished(flow, String(was["id"]))):
 			var row := was.duplicate()
 			row["done"] = true
 			row["next"] = ""
@@ -79,8 +79,14 @@ static func set_off(flow: GameFlow, id: String, off: bool, hand: Array = []) -> 
 
 ## 出发那一刻记下这张纸：上回划了线的从此没有了
 static func depart(flow: GameFlow, hand: Array = []) -> void:
-	flow.ends_last = open_rows(flow, hand)
-	flow.ends_save = flow.meta.session_id()
+	flow.meta.ends_last = open_rows(flow, hand)
+
+
+## 办成了、别处又不留底的（捎的货），记在那张纸上
+static func won(meta: MetaState, id: String) -> void:
+	for row in meta.ends_last:
+		if row["id"] == id:
+			row["won"] = true
 
 
 static func from_save(raw: Variant) -> Array[String]:
@@ -88,6 +94,31 @@ static func from_save(raw: Variant) -> Array[String]:
 	for k in raw if raw is Array else []:
 		if k is String and not out.has(k):
 			out.append(k)
+	return out
+
+
+## 存那张纸：只留划线要用的，下一步不存（做完就不写了）
+static func last_to_save(rows: Array[Dictionary]) -> Array:
+	return rows.map(func(r: Dictionary) -> Dictionary:
+		var out := {"id": r["id"], "name": r["name"], "when": r["when"], "art": r["art"].duplicate(), "map": String(r["map"]), "tab": r["tab"]}
+		if r.get("won", false):
+			out["won"] = true
+		return out)
+
+
+## 读那张纸：缺字段、类型不对的那一行不要；老档没有 = 空
+static func last_from_save(raw: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for d: Variant in raw if raw is Array else []:
+		if not (d is Dictionary and d.get("id") is String and d.get("name") is String and d.get("art") is Dictionary):
+			continue
+		var art := {}
+		for k: Variant in d["art"]:
+			art[String(k)] = StringName(str(d["art"][k]))
+		var row := _row(d["id"], d["name"], "", int(d.get("when", OPEN)), art, StringName(str(d.get("map", ""))), str(d.get("tab", "")))
+		if d.get("won") is bool and d["won"]:
+			row["won"] = true
+		out.append(row)
 	return out
 
 
@@ -122,8 +153,6 @@ static func _finished(flow: GameFlow, id: String) -> bool:
 			return meta.flag(UndeliveredLetter.HOME) > 0 or meta.flag(UndeliveredLetter.CLOSED) > 0
 		"umbrella":
 			return meta.flag(BorrowedUmbrella.RETURNED) > 0 or meta.flag(BorrowedUmbrella.CLOSED) > 0
-		"cargo":
-			return String(flow.last_cargo.get("id", "")) == part[1] and flow.last_cargo.get("end", "") == "delivered"
 		"parcel":
 			return P06MapParcels.of(meta, StringName(part[1])).is_empty()
 		"regular":

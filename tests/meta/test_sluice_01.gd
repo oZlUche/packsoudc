@@ -142,7 +142,7 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 	t.eq(setup.spawn_id, spawn, "挑好的出生点还在")
 	t.eq(_roads(setup._preview.graph), _roads(Sluice.opened(setup.base_graph(setup.chapter(), setup.scale_id), gates[1])), "预览上的路")
 	t.check(_key(setup, 1).button_pressed and not _key(setup, -1).button_pressed, "按下的是第二道")
-	t.eq([flow.meta.funds, setup.cash_cap()], [100, 60], "没出发不扣钱；能带的现金先留出 40")
+	t.eq([flow.meta.funds, setup.cash_cap()], [100, 70], "没出发不扣钱；能带的现金先留出 30")
 	setup.choose_sluice(-1)
 	t.check(setup.sluice_gate().is_empty() and setup._preview.gate.is_empty() and setup.cash_cap() == 100, "能退回不开")
 	setup.choose_sluice(0)
@@ -153,19 +153,19 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 	setup.choose_scale(&"medium")
 	_pick_chapter(setup, &"free_mode")
 	t.check(_key(setup, 0) == null and setup.sluice_note(0) == UiText.t("sluice.no_map"), "废墟不能开，不列")     # DEPART-TIDY-01：选不了的不列
-	flow.meta.funds = 39
+	flow.meta.funds = 29
 	_pick_chapter(setup, &"clockwork_hourglass")
-	t.check(_key(setup, 0) == null and setup.sluice_note(0) == UiText.t("sluice.poor") % 40, "39 金：钱不够，不列")
-	flow.meta.funds = 40
+	t.check(_key(setup, 0) == null and setup.sluice_note(0) == UiText.t("sluice.poor") % 30, "29 金：钱不够，不列")
+	flow.meta.funds = 30
 	setup._refresh()
-	t.check(_key(setup, 0) != null, "40 金：刚好")
+	t.check(_key(setup, 0) != null, "30 金：刚好")
 	setup.choose_sluice(0)
-	flow.meta.funds = 39
+	flow.meta.funds = 29
 	setup._refresh()
 	t.check(setup.can_depart() != "" and not setup.depart(), "选好以后钱没了：出发不了")
 	t.check(_key(setup, 0) != null and _key(setup, -1) != null, "那一道还列着，能退回不开")
 	setup.cancel()
-	t.eq(flow.meta.funds, 39, "取消不扣")
+	t.eq(flow.meta.funds, 29, "取消不扣")
 	# 指定的种子会盖过固定的那份，这里不指定
 	flow.next_run_seed = -1
 	flow.new_run()
@@ -207,10 +207,10 @@ static func _go(t: TestCase, root: Window, id: StringName, rep: int, pick: int) 
 
 static func frame_depart(t: TestCase, root: Window) -> void:
 	for id in [&"clockwork_hourglass", &"sunken_mine", &"tangled_wood"]:
-		t.begin("SLUICE-01 · %s 出发：扣 40 一次，进图的路和预览一样；新路照常花时间、照常被淹；读档还在" % id)
+		t.begin("SLUICE-01 · %s 出发：扣 30 一次，进图的路和预览一样；新路照常花时间、照常被淹；读档还在" % id)
 		var a := _go(t, root, id, 75, 0)
 		var run: RunState = a["run"]
-		t.eq(a["funds"], 60, "扣了 40")
+		t.eq(a["funds"], 70, "扣了 30")
 		t.eq(_roads(run.map), a["shown"], "进图的路就是预览的路")
 		t.check(a["game"].flow.sluice.is_empty(), "用过就清掉")
 		var open: Array = a["gate"]["open"]

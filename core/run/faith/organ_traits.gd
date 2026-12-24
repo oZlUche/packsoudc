@@ -105,10 +105,10 @@ static func layers(v: float) -> int:
 	return int(signf(v)) * maxi(1, floori(absf(v) + 0.5))
 
 
-## 轴那几项的写法「【强攻】×3」（负数取反名：「【减速】×1」）
+## 轴那几项的写法「自身获得【强攻】×3」（负数取反名：「自身获得【减速】×1」）
 static func _axis_text(k: StringName, v: float) -> String:
 	var n := layers(v)
-	return UiText.t("fx.axis_self") % [StatAxes.name_of(AXIS_KEYS[k], n), absi(n)]
+	return EffectSays.gain(CombatEffect.Target.SELF, EffectSays.axis(AXIS_KEYS[k], n))
 
 
 ## 一组特性写成一条一条，好处在前、坏处在后（[param values] 是 {键: 数}）
@@ -121,7 +121,7 @@ static func lines(values: Dictionary) -> Array[String]:
 			continue
 		var one := ""
 		if AXIS_KEYS.has(k):
-			one = "[%s] %s" % [UiText.t("trig.battle_start"), _axis_text(k, v)]     # 作者 12-12：战斗内的轴写「[开战时]【强攻】×3」
+			one = "[%s] %s" % [UiText.t("trig.battle_start"), _axis_text(k, v)]     # 作者 12-12：战斗内的轴写在 [开战时] 下
 		else:
 			one = UiText.t("trait." + String(k)) % (("+" if v > 0.0 and not MARKS.has(k) else "") + TextTemplate.num(v))     # 元素印写层数，不带号
 		if v * float(GOOD[k]) > 0.0:
@@ -134,13 +134,13 @@ static func lines(values: Dictionary) -> Array[String]:
 	return _merge_axes(all)
 
 
-## 挨着的几条轴共用一个 [开战时]：「[开战时] 【回春】×5【减速】×1」
+## 挨着的几条轴共用一个 [开战时]：「[开战时] 自身获得【回春】×5，自身获得【减速】×1」
 static func _merge_axes(items: Array[String]) -> Array[String]:
 	var head := "[%s] " % UiText.t("trig.battle_start")
 	var out: Array[String] = []
 	for one in items:
 		if one.begins_with(head) and not out.is_empty() and out[-1].begins_with(head):
-			out[-1] += one.substr(head.length())
+			out[-1] += UiText.t("trait.sep") + one.substr(head.length())
 		else:
 			out.append(one)
 	return out
@@ -158,7 +158,7 @@ static func rows(values: Dictionary) -> Array:
 		var amount := ""
 		if AXIS_KEYS.has(k):
 			var n := layers(v)
-			name = "[%s]【%s】" % [UiText.t("trig.battle_start"), StatAxes.name_of(AXIS_KEYS[k], n)]
+			name = "[%s] %s" % [UiText.t("trig.battle_start"), EffectSays.gain(CombatEffect.Target.SELF, EffectSays.named(StatAxes.name_of(AXIS_KEYS[k], n)))]
 			amount = "×%d" % absi(n)
 		elif MARKS.has(k):
 			amount = UiText.t("trait_name.stacks") % TextTemplate.num(v)

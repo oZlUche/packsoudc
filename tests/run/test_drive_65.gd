@@ -139,8 +139,8 @@ static func _charge_and_preload(t: TestCase) -> void:
 	A._run(ctx_rel, 5.8)
 	t.eq(ctx_rel.calls.size(), 2, "接续后第二个有效轮也调用")
 	var foe_rel: CombatantRuntime = ctx_rel.sides[1]
-	var dmg1 := 4
-	var dmg2 := roundi(pow(2.0, maxf(0.0, 2.7 - 0.6) / 1.2))
+	var dmg1 := roundi(pow(2.0, maxf(0.0, 3.0 - 0.6) / 1.4))
+	var dmg2 := roundi(pow(2.0, maxf(0.0, 2.7 - 0.6) / 1.4))
 	t.eq(roundi(1000.0 - StatMath.to_float(foe_rel.resources.current(BattleStats.RES_HP))), dmg1 + dmg2, "蓄力第二拍按接续后 2.7s 实伤，不与 3.0s 计算")
 
 static func _driver(costs: Array = [], cd: float = 1.0) -> ItemDef:

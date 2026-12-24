@@ -1,11 +1,11 @@
-## SET-01：三套旧行头 —— 六种图样各打一场，差一件、摆错没有效果，转了照认，两种都满足取靠前的；带着一件时另外两件更容易出现
+## SET-01：三套旧行头 —— 凑齐就有两个效果，怎么摆都行；差一件、不参战没有效果；带着一件时另外两件更容易出现
 extends RefCounted
 
 const U1 := preload("res://tests/battle/test_unique_01.gd")
 const S := StatMath.ONE
 const PREFIX := "user://set_01"
 const Formal := preload("res://tests/run/p04_formal.gd")
-## 套 → [第一种摆法, 第二种摆法]，每件 [id, 位置, 转几下]
+## 套 → 两种随便的摆法（挤着、散着），每件 [id, 位置, 转几下]
 const LAYOUTS := {
 	&"mourner": [
 		[[Outfits.SPADE, Vector2i(2, 0), 0], [Outfits.COAT, Vector2i(0, 0), 0], [Outfits.BELL, Vector2i(3, 0), 0]],
@@ -39,8 +39,8 @@ static func _in_run() -> GameFlow:
 	return f
 
 
-static func _on(g: GridInventory, key: StringName) -> int:
-	return int(Outfits.worn(g, key).get("on", 0))
+static func _on(g: GridInventory, key: StringName) -> bool:
+	return not Outfits.pieces(g, key).has(null)
 
 
 static func _uid(g: GridInventory, id: StringName) -> int:
@@ -116,91 +116,40 @@ static func run_find_more_in_run(t: TestCase) -> void:
 #endregion
 
 
-#region 摆法
-static func run_shapes(t: TestCase) -> void:
-	t.begin("SET-01 · 六种图样都认得；拿掉任何一件都不算；提示里画的样子自己也摆得成")
+#region 凑齐
+static func run_complete(t: TestCase) -> void:
+	t.begin("SET-01 · 凑齐就算，挤着、散着战斗里都一样；拿掉任何一件都不算")
 	var db := U1._db()
 	for key: StringName in LAYOUTS:
-		for on: int in [1, 2]:
-			var rows: Array = LAYOUTS[key][on - 1]
-			t.eq(_on(_board(db, rows), key), on, "%s 第 %d 种" % [key, on])
+		for rows: Array in LAYOUTS[key]:
+			var full := _board(db, rows)
+			t.check(_on(full, key), "%s 凑齐" % key)
+			t.eq(U1._spec(full).breakers.get(Outfits.KEY), {String(key): true}, "战斗读得到")
 			for skip in 3:
 				var two := rows.duplicate()
 				two.remove_at(skip)
 				var g := _board(db, two)
-				t.eq(_on(g, key), 0, "%s 第 %d 种少了 %s" % [key, on, rows[skip][0]])
-				t.check(not U1._spec(g).breakers.has(Outfits.KEY), "没有额外效果")
-			t.eq(_on(_from_picture(db, key, on), key), on, "%s 图 %d 照着摆就是这一种" % [key, on])
+				t.check(not _on(g, key) and not U1._spec(g).breakers.has(Outfits.KEY), "%s 少了 %s" % [key, rows[skip][0]])
 
 
-## 把提示里的图照样摆到棋盘上（占的格子对得上哪个方向就转哪个方向）
-static func _from_picture(db: ItemDatabase, key: StringName, on: int) -> GridInventory:
-	var rows: Array = Outfits.PICTURES[key][on - 1]
-	var g := GridInventory.new(Vector2i((rows[0] as String).length(), rows.size()), 1, false)
-	for k in 3:
-		var cells: Array[Vector2i] = []
-		for y in rows.size():
-			for x in (rows[y] as String).length():
-				if (rows[y] as String)[x] == str(k):
-					cells.append(Vector2i(x, y))
-		var inst := ItemInstance.create(db.get_def(Outfits.SETS[key][k]))
-		for rot in 4:
-			var spots := inst.def.cells_rotated(rot)
-			for c in cells:
-				if g.items().has(inst):
-					break
-				var at := c - spots[0]
-				if spots.size() == cells.size() and spots.all(func(p: Vector2i) -> bool: return cells.has(p + at)):
-					g.place(inst, at, rot)
-	return g
-
-
-static func run_turned_and_wrong(t: TestCase) -> void:
-	t.begin("SET-01 · 转了方向照认；摆错一格不算；不参战的不算；同名多带一件不碍事")
+static func run_benched_and_twins(t: TestCase) -> void:
+	t.begin("SET-01 · 不参战的不算；同名带两件，品质高的那件生效，一套只算一次")
 	var db := U1._db()
-	var turned := [[Outfits.SPADE, Vector2i(0, 2), 1], [Outfits.COAT, Vector2i(0, 0), 1], [Outfits.BELL, Vector2i(1, 3), 0]]
-	t.eq(_on(_board(db, turned), &"mourner"), 1, "整条竖过来：外套、锹、铃")
-	var same_side := [[Outfits.SPADE, Vector2i(2, 0), 0], [Outfits.COAT, Vector2i(0, 0), 0], [Outfits.BELL, Vector2i(2, 4), 0]]
-	t.eq(_on(_board(db, same_side), &"mourner"), 0, "铃不在锹的另一边")
-	var off := (LAYOUTS[&"wellkeeper"][1] as Array).duplicate()
-	off[1] = [Outfits.BUCKET, Vector2i(4, 3), 0]
-	t.eq(_on(_board(db, off), &"wellkeeper"), 0, "桶离最下一排差一格")
-	var gap := (LAYOUTS[&"wellkeeper"][0] as Array).duplicate()
-	gap[1] = [Outfits.BUCKET, Vector2i(0, 3), 0]
-	t.eq(_on(_board(db, gap), &"wellkeeper"), 0, "绳和桶之间断开一格")
-	var pair := (LAYOUTS[&"juggler"][1] as Array).duplicate()
-	pair[1] = [Outfits.BALL, Vector2i(1, 0), 0]
-	t.eq(_on(_board(db, pair), &"juggler"), 0, "只有两件挨着：两种都不是")
-	var more := (LAYOUTS[&"mourner"][0] as Array) + [[Outfits.BELL, Vector2i(5, 5), 0]]
-	t.eq(_on(_board(db, more), &"mourner"), 1, "多带一只铃")
-	var both := [[Outfits.SPADE, Vector2i(0, 3), 1], [Outfits.COAT, Vector2i(0, 4), 1], [Outfits.BELL, Vector2i(0, 2), 0], [Outfits.BELL, Vector2i(3, 5), 0]]
-	t.eq(_on(_board(db, both), &"mourner"), 1, "锹在外套和铃之间")
-
-
-static func run_first_wins(t: TestCase) -> void:
-	t.begin("SET-01 · 两种图样同时满足，取靠前的；换成贴着的一摆就变")
-	var db := U1._db()
-	# 铃压在外套正上方，锹横着贴住外套左边、又夹在铃和外套之间
-	var rows := [[Outfits.COAT, Vector2i(1, 1), 0], [Outfits.SPADE, Vector2i(0, 0), 0], [Outfits.BELL, Vector2i(1, 0), 0], [Outfits.SPADE, Vector2i(3, 0), 0], [Outfits.BELL, Vector2i(4, 0), 0]]
-	var g := _board(db, rows)
-	t.eq(_on(g, &"mourner"), 1, "两种都有：第一种")
-	g.remove(_last(g, Outfits.BELL))
-	t.eq(_on(g, &"mourner"), 2, "拿走右边那只铃：第二种")
-	t.eq(U1._spec(g).breakers[Outfits.KEY], {"mourner": 2}, "战斗读到的是第二种")
-
-
-static func _last(g: GridInventory, id: StringName) -> int:
-	var best := 0
-	for it: ItemInstance in g.items():
-		if it.def.id == id:
-			best = maxi(best, it.uid)
-	return best
+	var g := _board(db, (LAYOUTS[&"mourner"][0] as Array) + [[Outfits.SPADE, Vector2i(5, 0), 0]])
+	var spades := g.items().filter(func(it: ItemInstance) -> bool: return it.def.id == Outfits.SPADE)
+	t.eq(U1._spec(g).breakers[Outfits.LOW], {spades[0].uid: Outfits.LOW_PCT}, "一样的认先拿到的")
+	spades[1].state["quality"] = 1
+	t.eq(U1._spec(g).breakers[Outfits.LOW], {spades[1].uid: Outfits.LOW_PCT}, "品质高的优先")
+	spades[1].set_benched(true)
+	t.eq(U1._spec(g).breakers[Outfits.LOW], {spades[0].uid: Outfits.LOW_PCT}, "它不参战就换另一把")
+	spades[0].set_benched(true)
+	t.check(not _on(g, &"mourner") and not U1._spec(g).breakers.has(Outfits.KEY), "两把都不参战：没有")
 #endregion
 
 
 #region 战斗
 static func run_mourner(t: TestCase) -> void:
-	t.begin("SET-01 · 送葬人：排成一条，对手低于一半生命时锹打得更狠；铃在外套上头，第一次低于一半生命补一回护甲")
+	t.begin("SET-01 · 送葬人：对手低于一半生命时锹打得更狠；自己第一次低于一半生命补一回护甲")
 	var db := U1._db()
 	var g := _board(db, LAYOUTS[&"mourner"][0])
 	var got := _run(g, _foe(db, &"warding_charm", 500.0), 60.0)
@@ -220,27 +169,27 @@ static func run_mourner(t: TestCase) -> void:
 	var r: BattleResult = _run(coat, _foe(db, &"greatsword"), 60.0, 7, 260.0)[0]
 	var gains := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.EFFECT_RESOLVED and e.side == 0 and e.get_name(&"key") == BattleStats.RES_ARMOR and e.get_int(&"amount") == Outfits.COAT_ARMOR * S)
 	t.eq(gains.size(), 1, "补了一回，只有一回")
-	var loose: BattleResult = _run(_board(db, [[Outfits.COAT, Vector2i(0, 0), 0], [Outfits.SPADE, Vector2i(4, 0), 0], [Outfits.BELL, Vector2i(2, 5), 0]]), _foe(db, &"greatsword"), 60.0, 7, 260.0)[0]
-	t.check(loose.log.all(func(e: BattleEvent) -> bool: return e.name != BattleEvent.EFFECT_RESOLVED or e.get_int(&"amount") != Outfits.COAT_ARMOR * S), "摆错了不补")
+	var two: BattleResult = _run(_board(db, (LAYOUTS[&"mourner"][1] as Array).slice(0, 2)), _foe(db, &"greatsword"), 60.0, 7, 260.0)[0]
+	t.check(two.log.all(func(e: BattleEvent) -> bool: return e.name != BattleEvent.EFFECT_RESOLVED or e.get_int(&"amount") != Outfits.COAT_ARMOR * S), "少一只铃不补")
 
 
 static func run_juggler_three(t: TestCase) -> void:
-	t.begin("SET-01 · 杂耍艺人挤成一团：飞刀每第 3 次自己出手连扔三把；摆散了没有")
+	t.begin("SET-01 · 杂耍艺人：飞刀每第 3 次自己出手连扔三把；少一件没有")
 	var db := U1._db()
-	for on: int in [1, 2]:
-		var g := _board(db, LAYOUTS[&"juggler"][on - 1])
+	for n: int in [3, 2]:
+		var g := _board(db, (LAYOUTS[&"juggler"][1] as Array).slice(0, n))
 		var uid := _uid(g, Outfits.KNIVES)
 		var r: BattleResult = _run(g, _foe(db, &"warding_charm"), 20.0)[0]
 		var auto := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.ITEM_FIRED and e.side == 0 and e.get_int(&"uid") == uid and String(e.payload.get("kind", "")) == String(RuleEngine.KIND_AUTO)).size()
 		var hits := r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1 and e.get_int(&"uid") == uid).size()
 		@warning_ignore("integer_division")
-		var extra := auto / Outfits.THROW_EVERY * Outfits.THROW_MORE if on == 1 else 0
+		var extra := auto / Outfits.THROW_EVERY * Outfits.THROW_MORE if n == 3 else 0
 		t.check(auto >= 6, "自己出手 %d 次" % auto)
-		t.eq(hits, auto + extra, "第 %d 种：打中 %d 下" % [on, hits])
+		t.eq(hits, auto + extra, "带 %d 件：打中 %d 下" % [n, hits])
 
 
 static func run_juggler_dodge(t: TestCase) -> void:
-	t.begin("SET-01 · 杂耍艺人谁也不挨谁：闪一次，飞刀马上出手一次；闪过的那一下不掉血；没鞋就不闪")
+	t.begin("SET-01 · 杂耍艺人：闪一次，飞刀马上出手一次；闪过的那一下不掉血；没鞋就不闪")
 	var db := U1._db()
 	var g := _board(db, LAYOUTS[&"juggler"][1])
 	var dodged := 0
@@ -282,7 +231,7 @@ static func run_dodge_once_per_swing(t: TestCase) -> void:
 
 
 static func run_wellkeeper(t: TestCase) -> void:
-	t.begin("SET-01 · 守井人：从上到下连着，每格挡 4 次钩马上出手一次；桶在最下一排，格挡更高、钩更慢")
+	t.begin("SET-01 · 守井人：每格挡 4 次钩马上出手一次；桶的格挡更高")
 	var db := U1._db()
 	var g := _board(db, LAYOUTS[&"wellkeeper"][0])
 	var r: BattleResult = _run(g, _foe(db), 30.0, 7, 4000.0)[0]
@@ -291,49 +240,44 @@ static func run_wellkeeper(t: TestCase) -> void:
 	var want := blocks / Outfits.BLOCKS
 	t.check(blocks >= 8, "格挡了 %d 次" % blocks)
 	t.eq(_events(r, Outfits.EFFECT_FIRE).size(), want, "钩多出手 %d 次" % want)
-	var loose := _board(db, [[Outfits.HOOK, Vector2i(0, 0), 1], [Outfits.BUCKET, Vector2i(3, 1), 0], [Outfits.ROPE, Vector2i(0, 3), 0]])
-	var low := _board(db, LAYOUTS[&"wellkeeper"][1])
-	var a := U1._spec(loose)
-	var b := U1._spec(low)
-	var stat := func(spec: CombatantSpec, board: GridInventory, id: StringName, key: StringName) -> float:
-		return StatMath.to_float(spec.stats_of(_uid(board, id)).total_of(key))
-	t.eq(stat.call(b, low, Outfits.BUCKET, BattleStats.BLOCK) - stat.call(a, loose, Outfits.BUCKET, BattleStats.BLOCK), float(Outfits.BUCKET_BLOCK), "格挡多几点")
-	var count := func(board: GridInventory) -> int:
-		var res: BattleResult = _run(board, _foe(db, &"warding_charm"), 60.0)[0]
-		return res.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.ITEM_FIRED and e.side == 0 and e.get_int(&"uid") == _uid(board, Outfits.HOOK)).size()
-	t.check(count.call(low) < count.call(loose), "钩出手少了：%d → %d" % [count.call(loose), count.call(low)])
+	var two := _board(db, (LAYOUTS[&"wellkeeper"][0] as Array).slice(0, 2))
+	var block := func(board: GridInventory) -> float:
+		return StatMath.to_float(U1._spec(board).stats_of(_uid(board, Outfits.BUCKET)).total_of(BattleStats.BLOCK))
+	t.eq(block.call(g) - block.call(two), float(Outfits.BUCKET_BLOCK), "格挡多几点")
 
 
 static func run_codec(t: TestCase) -> void:
-	t.begin("SET-01 · 战斗输入写出再读回，图样的效果还在")
+	t.begin("SET-01 · 战斗输入写出再读回，套装的效果还在")
 	var db := U1._db()
 	for key: StringName in LAYOUTS:
-		for on: int in [1, 2]:
-			var spec := U1._spec(_board(db, LAYOUTS[key][on - 1]))
-			var rules: Array[AbilityRule] = []
-			var back := BattleInputCodec.decode(BattleInputCodec.encode(spec, rules, {}), rules)
-			t.eq(back.breakers, spec.breakers, "%s 第 %d 种" % [key, on])
-			t.eq(back.items.map(func(i: CompiledItem) -> int: return i.rules.size()), spec.items.map(func(i: CompiledItem) -> int: return i.rules.size()), "规则条数一样")
+		var spec := U1._spec(_board(db, LAYOUTS[key][0]))
+		var rules: Array[AbilityRule] = []
+		var back := BattleInputCodec.decode(BattleInputCodec.encode(spec, rules, {}), rules)
+		t.eq(back.breakers, spec.breakers, String(key))
+		t.eq(back.items.map(func(i: CompiledItem) -> int: return i.rules.size()), spec.items.map(func(i: CompiledItem) -> int: return i.rules.size()), "规则条数一样")
 #endregion
 
 
 #region 文字
 static func run_tip(t: TestCase) -> void:
-	t.begin("SET-01 · 提示：两种图样都画着，摆成哪种亮哪种；不是这几件的没有")
+	t.begin("SET-01 · 提示：三件里有的亮着、缺的暗着，凑齐了两个效果都亮；不是这几件的没有")
 	var db := U1._db()
 	var f := _in_run()
 	var bell := ItemInstance.create(f.run.items.get_def(Outfits.BELL))
-	var lit := func() -> Array: return Outfits.tip_lines(bell, f.run.board).filter(func(s: String) -> bool: return s.begins_with("[table")).map(func(s: String) -> bool: return s.contains("@grant"))
-	t.eq(lit.call(), [false, false], "还没放进背包：都不亮")
+	# [亮着几件, 亮着几个效果]
+	var lit := func() -> Array:
+		var lines := Outfits.tip_lines(bell, f.run.board)
+		return [lines[0].count("@grant"), lines.slice(1).filter(func(s: String) -> bool: return s.contains("@grant")).size()]
+	t.eq(lit.call(), [0, 0], "还没放进背包：都不亮")
 	for r: Array in LAYOUTS[&"mourner"][1]:
 		f.run.board.place(bell if r[0] == Outfits.BELL else ItemInstance.create(f.run.items.get_def(r[0])), r[1], r[2])
-	t.eq(lit.call(), [false, true], "第二种亮着")
+	t.eq(lit.call(), [3, 2], "凑齐了全亮")
 	f.run.board.remove(_uid(f.run.board, Outfits.COAT))
-	t.eq(lit.call(), [false, false], "少了外套就灭")
+	t.eq(lit.call(), [2, 0], "少了外套：剩两件亮着，效果灭了")
 	NodeTrial.leave(f)
 	NodeTrial.remove_saves(f)
 	t.eq(Outfits.tip_lines(ItemInstance.create(db.get_def(&"halberd")), null), [] as Array[String], "戟没有")
 	for key: StringName in Outfits.SETS:
-		for on: int in [1, 2]:
-			t.check(not Outfits.says(key, on).contains("%d"), Outfits.says(key, on))
+		for n: int in [1, 2]:
+			t.check(not Outfits.says(key, n).contains("%d"), Outfits.says(key, n))
 #endregion

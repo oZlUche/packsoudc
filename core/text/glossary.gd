@@ -672,8 +672,7 @@ static func effects_text(effects: Array) -> String:
 		if d == "":
 			d = String(ContentSchema.registry_name_of(e))
 		if out != "":
-			# 175 补 5.4（作者定）：造成伤害之后紧跟施加，写成一句两段「造成 X 点火焰伤害，并施加 N 层灼伤」
-			out += UiText.t("gloss.and_then") if (prev is DealDamage or prev is FireEnchant) and e is ApplyStatus else UiText.t("gloss.clause_sep")
+			out += UiText.t("gloss.clause_sep")     # 「造成 X 点火焰伤害，对手获得灼伤×N」
 		out += d
 		prev = e
 	return out if out != "" else UiText.t("gloss.no_effect")

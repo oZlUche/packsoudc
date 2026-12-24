@@ -93,10 +93,6 @@ const WALK_PAUSE_SEC := 0.05
 var _demo_search: SearchSession = null
 ## P04「试试留空」入口卡（右下角，非阻塞；没出 null）
 var _demo_offer: EmptySlotOffer = null
-## Q44：原地休整按钮（地图上的直接动作）。
-var _field_rest_button: RestKey = null
-## Q44：最近一次真正显示给玩家的休整预览；点击时用它判断预览是否已失效。
-var _field_rest_preview: Dictionary = {}
 
 
 const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
@@ -1380,92 +1376,6 @@ func cloud_do(act: StringName, arg: int = 0) -> bool:
 #endregion
 
 
-func _init_field_rest() -> void:
-	if _field_rest_button != null:
-		return
-	_field_rest_button = RestKey.new()
-	_field_rest_button.pressed.connect(field_rest)
-	_field_rest_button.closing_rect = func() -> Rect2: return _view.node_rect(int(_field_rest_preview.get("closing_extract", -1))) if _view != null else Rect2()
-	add_child(_field_rest_button)
-	_field_rest_button.hide()
-
-
-## 纸签上写的 [名字, 会关掉撤离点那句, 代价或不能用的原因]
-func _field_rest_words(p: Dictionary) -> Array[String]:
-	var left := int(p.get("left", -1))
-	var after := int(p.get("left_after", -1))
-	var count: String = UiText.pick({"zh": "倒计时 %d → %d", "en": "Countdown %d → %d"}) % [left, after]
-	var name_: String = UiText.pick({"zh": "原地休整", "en": "Rest here"})
-	if not bool(p.get("enabled", false)):
-		return [name_, "", UiText.pick({"zh": "时间不够", "en": "Not enough time"}) + "\n" + count]
-	var closes: String = UiText.pick({"zh": "会关掉一处免费撤离点", "en": "Closes a free extraction point"}) if int(p.get("closing_extract", -1)) >= 0 else ""
-	return [name_, closes, UiText.pick({"zh": "体力 +%d", "en": "Vitality +%d"}) % FieldRest.RESTORE + "\n" + count]
-
-
-func _sync_field_rest() -> void:
-	if _field_rest_button == null:
-		return
-	if _run == null or _view == null:
-		_field_rest_preview = {}
-		_field_rest_button.hide()
-		return
-	var p: Dictionary = FieldRest.preview(_run)
-	_field_rest_preview = p.duplicate(true)
-	if not bool(p.get("visible", false)) or not _map_available():
-		_field_rest_button.hide()
-		return
-	var words := _field_rest_words(p)
-	_field_rest_button.set_state(words[0], words[1], words[2], not bool(p.get("enabled", false)) or not flow.writable())
-	var hearts := _hud_host.rect_of(&"vitality")     # 挂在体力心下面；读数藏了就靠栏的左边
-	_field_rest_button.position = Vector2(hearts.position.x if hearts.has_area() else 80.0, _hud_host.bar_height() + 6.0)
-	_field_rest_button.show()
-
-
-## Q44：点击地图上的原地休整。点击时重查并刷新预览，失效时不扣费。
-func field_rest() -> bool:
-	if _run == null:
-		return false
-	var p: Dictionary = FieldRest.preview(_run)
-	if _field_rest_preview != p:
-		_sync_field_rest()
-		return false
-	if not _map_available() or not bool(p.get("enabled", false)):
-		_sync_field_rest()
-		if String(p.get("reason", "")) == "time_exhausted":
-			say(UiText.pick({"zh": "时间耗尽，无法休整", "en": "Out of time: cannot rest."}))
-		return false
-	if not flow.field_rest():
-		_sync_field_rest()
-		if flow.last_field_rest.get("reason") == &"save_failed":
-			say(UiText.pick({"zh": "保存失败，休整已取消。", "en": "Save failed. Rest canceled."}))
-		if String(flow.last_field_rest.get("reason", "")) == "time_exhausted":
-			say(UiText.pick({"zh": "时间耗尽，无法休整", "en": "Out of time: cannot rest."}))
-		return false
-	if _run.is_over():
-		return true
-	_show_field_rest_result(flow.last_field_rest)
-	_sync_field_rest()
-	return true
-
-
-func _show_field_rest_result(res: Dictionary) -> void:
-	var line: String = UiText.pick({"zh": "休整：体力 +%d，倒计时 %d → %d", "en": "Rested: Vitality +%d, Countdown %d → %d"}) % [
-		int(res.get("restored", 0)), int(res.get("left", -1)), int(res.get("left_after", -1))]
-	_hud_host.notice(line)
-	_say(line)
-	_note("　" + line)
-	var losses_raw: Variant = res.get("losses", {})
-	if losses_raw is Dictionary:
-		var loss_map: Dictionary = losses_raw
-		var total := 0
-		for key in loss_map:
-			total += maxi(0, int(loss_map[key]))
-		if total > 0:
-			var loss_line: String = UiText.pick({"zh": "环境损耗：体力 −%d", "en": "Environmental loss: Vitality -%d"}) % total
-			_hud_host.notice(loss_line)
-			_note("　" + loss_line)
-
-
 func _station_ready() -> bool:
 	if _run == null or _station_button == null:
 		return false
@@ -1708,10 +1618,6 @@ func _process(_delta: float) -> void:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
 		_station_button.visible = _station_ready()
-	if _run != null and _field_rest_button == null:
-		_init_field_rest()
-	if _field_rest_button != null:
-		_sync_field_rest()
 	_explain_chill()
 	_explain_roots()
 	_explain_hull()
@@ -2031,8 +1937,6 @@ func _say_street() -> void:
 func set_overlaid(on: bool) -> void:
 	if _view != null:
 		_view.throttled = on
-	if _hud_host != null:
-		_hud_host.lift_bar(GameDirector.OVERLAY_Z + 1 if on else 0)     # 作者 11-27：进点时顶栏读数不被叠层压暗盖住，当场看得见
 
 
 #region 公开动作
@@ -2048,8 +1952,6 @@ func pick_spawn(id: int) -> bool:
 		_init_rack()
 	if _clock_vent_button == null:
 		_init_clock_vent()
-	if _field_rest_button == null:
-		_init_field_rest()
 	_view.current_id = id
 	_view.bold_route = _route_index_of_entry(id)
 	_after_move()
@@ -2243,17 +2145,11 @@ func _open_confirm(node: MapNode) -> void:
 	col.add_child(ledger)
 	if fee > 0:
 		ledger.add_row(UiText.t("map.row_fee"), (UiText.t("rule.fee_goods") % goods if goods > 0 else UiText.t("map.row_fee_value") % fee) + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
-	var carried := 0
-	var carried_value := 0
 	var close := {}
 	if Exhibit.is_collector(_run):     # ROLE-COLLECTOR-01：先把交给收藏家的分出来，带回那行不再算它们
 		close = Exhibit.close_out(_run.board, maxi(0, _run.wallet.balance - maxi(0, fee)))
-	for inst in _run.board.items():
-		if (close.get("delivered", []) as Array).has((inst as ItemInstance).uid):
-			continue
-		carried += 1
-		carried_value += ItemValue.of((inst as ItemInstance).def)
-	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
+	var bringing := RunResult.bringing(_run).filter(func(i: ItemInstance) -> bool: return not (close.get("delivered", []) as Array).has(i.uid))
+	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", bringing.size()) % [bringing.size(), StorageWarning.worth(bringing, _run.board), ""])
 	if GamblerPanel.at_risk(_run) > 0:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
 	if GamblerPanel.hearts_at_risk(_run) > 0:
@@ -2278,14 +2174,11 @@ func _open_confirm(node: MapNode) -> void:
 			ledger.add_row(UiText.t("commission.way"), StatusSlate.way_text(self, w))
 	var left := _run.storage.item_count()
 	if left > 0:
-		var left_value := 0
 		var rare := 0
 		for inst in _run.storage.items():
-			var def := (inst as ItemInstance).def
-			left_value += ItemValue.of(def)
-			if def.rarity >= 2:
+			if (inst as ItemInstance).def.rarity >= 2:
 				rare += 1
-		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, left_value, UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
+		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(_run.storage.items()), UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
 	var pawned := PawnBoard.left(_run)
 	if pawned > 0:     # PAWN-01：离开前提醒一次，没赎的归商人
 		ledger.add_row(UiText.t("map.row_pawn"), UiText.tn("map.row_items", pawned) % [pawned, PawnBoard.left_value(_run), ""], UiPalette.STAMINA)
@@ -2702,7 +2595,6 @@ func _adopt() -> void:
 	_view.bold_route = -1
 	_view.spawn_mask = _run.phase == RunState.Phase.PICK_SPAWN     # 096：挑出生点时全图蒙灰，只露出生点
 	_sync_station()
-	_init_field_rest()
 	_run.travel.moved.connect(_on_moved)
 	_run.ice_broke.connect(_on_ice_broke)
 	_run.night_told.connect(_on_night)     # NIGHT-01
@@ -3033,7 +2925,6 @@ func _after_move() -> void:
 	if _run == null or _view == null:
 		return
 	_sync_station()
-	_sync_field_rest()
 	var reach := {}
 	var cost := {}
 	var teleport := {}
@@ -3305,10 +3196,7 @@ func open_ground_warn(to_id: int) -> void:
 	var ledger := LedgerRows.new()
 	col.add_child(ledger)
 	var left := _run.storage.item_count()
-	var value := 0
-	for inst in _run.storage.items():
-		value += ItemValue.of((inst as ItemInstance).def)
-	ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, value, ""], UiPalette.STAMINA)
+	ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(_run.storage.items()), ""], UiPalette.STAMINA)
 	col.add_child(_label(UiText.t("map.ground_note"), 14, UiPalette.DIM))
 	var never := StoneChip.toggle(UiText.t("map.ground_never"), func(): pass)
 	never.name = "Never"

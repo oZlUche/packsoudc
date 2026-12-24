@@ -260,7 +260,7 @@ func _set_level(to: int, vitality: int = 0) -> void:
 #region 火堆
 ## 现在能不能打开火堆：站在地图上，没有战斗、事件、搜刮等着
 static func can_open(run: RunState) -> bool:
-	return of(run) != null and run.phase == RunState.Phase.ON_MAP and not run.is_over() and not FieldRest.busy(run) and not run.in_hideout()
+	return of(run) != null and run.phase == RunState.Phase.ON_MAP and not run.is_over() and not MapBusy.busy(run) and not run.in_hideout()
 
 
 ## 打开火堆时记下棋盘上每件的位置

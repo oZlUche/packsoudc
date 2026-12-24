@@ -3,17 +3,17 @@ extends RefCounted
 
 
 static func run_armor(t: TestCase) -> void:
-	t.begin("马库斯披坚：一张牌增加3%并保留原甲")
+	t.begin("马库斯披坚：一张牌增加3.6%并保留原甲")
 	var run := _make_run(1)
 	var spec := _make_spec(1000, 50)
 	RoleRun.of(run).compile(run, spec)
-	t.eq(spec.baseline.total_of(BattleStats.MAX_ARMOR), 80, "1000 最大生命的 3% 为 30，原甲 50 应变为 80")
+	t.eq(spec.baseline.total_of(BattleStats.MAX_ARMOR), 86, "1000 最大生命的 3.6% 为 36，原甲 50 应变为 86")
 
 	t.begin("马库斯披坚：多张牌可重复累加")
 	run = _make_run(3)
 	spec = _make_spec(1000, 50)
 	RoleRun.of(run).compile(run, spec)
-	t.eq(spec.baseline.total_of(BattleStats.MAX_ARMOR), 140, "3 层应增加 90，原甲 50 应变为 140")
+	t.eq(spec.baseline.total_of(BattleStats.MAX_ARMOR), 158, "3 层应增加 108，原甲 50 应变为 158")
 
 	t.begin("马库斯披坚：未选牌不改变护甲")
 	run = _make_run(0)
@@ -33,8 +33,8 @@ static func run_armor(t: TestCase) -> void:
 	RoleRun.of(run).compile(run, first)
 	var second := _make_spec(1000, 50)
 	RoleRun.of(run).compile(run, second)
-	t.eq(first.baseline.total_of(BattleStats.MAX_ARMOR), 110, "首战应增加 60")
-	t.eq(second.baseline.total_of(BattleStats.MAX_ARMOR), 110, "下一战从新规格开始，应仍只增加 60 而不是继续累加")
+	t.eq(first.baseline.total_of(BattleStats.MAX_ARMOR), 122, "首战应增加 72")
+	t.eq(second.baseline.total_of(BattleStats.MAX_ARMOR), 122, "下一战从新规格开始，应仍只增加 72 而不是继续累加")
 	var lv := LevelModule.of(run)
 	t.eq(lv.count_of(&"card_marcus_armor"), 2, "牌数定义不应被战斗改写")
 

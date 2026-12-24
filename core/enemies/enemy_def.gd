@@ -131,6 +131,8 @@ func build_of(build_id: StringName) -> EnemyBuild:
 
 ## 210：免疫的状态 id（机关：流血、中毒、菌血、燃血）—— 编译进 [member CombatantSpec.immune_buffs]
 @export var immune_buffs: Array[StringName] = []
+## AILMENT-01：只吃一半的状态 id（叠两层只上一层）—— 编译进 [member CombatantSpec.halved_buffs]
+@export var halved_buffs: Array[StringName] = []
 ## HOUR-ENEMY-01：这只敌人自带的本事（一局 buff 的 id，取它的规则与说明）—— [method EnemyKit.apply_traits] 并到单位上，不跟着道具掉
 @export var traits: Array[StringName] = []
 ## 210：不是人的不揣携带品，改为招牌之外必带 1～2 件这里头的（机关掉齿轮）；计入件数、标 carried 必掉

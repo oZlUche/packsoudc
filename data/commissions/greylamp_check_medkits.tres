@@ -29,6 +29,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"greylamp_check_scale"])
 stages = Array[ExtResource("2_8wdrd")]([SubResource("Resource_6t8ae")])
+funds = 15
 client = "灰灯的药师"
 clients = {
 "en": "Greylamp apothecary"

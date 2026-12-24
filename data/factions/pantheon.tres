@@ -126,8 +126,8 @@ note_rep = 3
 gift_rows = Array[Dictionary]([{
 "id": "pilgrim_food",
 "items": {
-"dried_fruit": 6,
-"ration": 6
+"dried_fruit": 10,
+"ration": 10
 },
 "name": "行脚供食",
 "names": {
@@ -137,8 +137,8 @@ gift_rows = Array[Dictionary]([{
 }, {
 "id": "herb_offering",
 "items": {
-"fragrant_root": 5,
-"honey_jar": 3,
+"fragrant_root": 6,
+"honey_jar": 5,
 "mint_bundle": 4
 },
 "name": "香草供盘",
@@ -147,7 +147,7 @@ gift_rows = Array[Dictionary]([{
 },
 "weights": [35, 30, 25]
 }, {
-"each": 6,
+"each": 8,
 "from": ["vegetable_soup", "smoked_fish", "roast_meat_0"],
 "id": "shared_meal",
 "name": "祭后分餐",

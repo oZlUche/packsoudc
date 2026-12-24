@@ -30,6 +30,11 @@ static func has(run: RunState, id: StringName) -> bool:
 		and Rules.rank(run, String(id).trim_prefix("card_astrologer_")) > 0
 
 
+## 天生就会看星轨，不用先摆成一次（STAR-READ-01）
+static func reads(run: RunState) -> bool:
+	return run.character_id == &"astrologer"
+
+
 #region 元素
 ## 这件道具的元素（A 地、B 水、C 火、D 风）；没有 = 空
 static func letter_of(run: RunState, it: ItemInstance) -> String:

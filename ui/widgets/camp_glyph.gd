@@ -6,6 +6,19 @@ const SIDE := 36.0
 const LINE := 2.6
 
 var page := ""
+## 不挂在键上的那几颗自己定颜色（USE-01 悬浮窗的图标行）；透明 = 看键按没按下
+var tint := Color.TRANSPARENT
+
+
+## 单独一颗，边长 [param side]
+static func alone(p_page: String, side: float, ink: Color) -> CampGlyph:
+	var g := CampGlyph.new()
+	g.page = p_page
+	g.tint = ink
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.custom_minimum_size = Vector2(side, side)
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return g
 
 
 static func on(b: Button, p_page: String) -> CampGlyph:
@@ -22,7 +35,11 @@ static func on(b: Button, p_page: String) -> CampGlyph:
 func _draw() -> void:
 	var b := get_parent() as Button
 	var ink := UiTheme.STONE_GOLD if b != null and b.button_pressed else UiTheme.INK
-	draw_set_transform((size - Vector2(SIDE, SIDE)) * 0.5)
+	var k := 1.0
+	if tint.a > 0.0:
+		ink = tint
+		k = minf(size.x, size.y) / SIDE
+	draw_set_transform((size - Vector2(SIDE, SIDE) * k) * 0.5, 0.0, Vector2(k, k))
 	match page:
 		"market":     # 棚子
 			_fill([4, 6, 32, 6, 35, 15, 1, 15], ink)
@@ -31,6 +48,11 @@ func _draw() -> void:
 			_path([5, 19, 5, 33], ink)
 			_path([31, 19, 31, 33], ink)
 			_path([5, 26, 31, 26], ink)
+		"any":     # 两支来回的箭头：换一种也行（TECH-PAY-01）
+			_path([5, 12, 30, 12], ink)
+			_path([23, 5, 30, 12, 23, 19], ink)
+			_path([31, 25, 6, 25], ink)
+			_path([13, 18, 6, 25, 13, 32], ink)
 		"vault":     # 带锁的箱子
 			_fill([4, 15, 7, 7, 29, 7, 32, 15], ink)
 			draw_rect(Rect2(4, 18, 28, 14), ink, false, LINE)
@@ -85,6 +107,29 @@ func _draw() -> void:
 			for x in [7.0, 15.0, 21.0, 29.0]:
 				_path([x, 15, x, 28], ink, 3.0)
 			_path([3, 31, 33, 31], ink, 3.0)
+		"tech":     # 三个点连成的枝
+			_path([18, 31, 18, 19, 7, 8], ink)
+			_path([18, 19, 29, 8], ink)
+			for at in [Vector2(18, 30), Vector2(7, 8), Vector2(29, 8), Vector2(18, 19)]:
+				draw_circle(at, 4.4, ink)
+		"commission":     # 钉着的纸条
+			_path([7, 9, 29, 9, 29, 32, 7, 32, 7, 8], ink)
+			draw_circle(Vector2(18, 7), 3.6, ink)
+			for y in [17.0, 22.0, 27.0]:
+				_path([12, y, 24, y], ink, 2.0)
+		"cargo":     # 捆着绳的货箱
+			draw_rect(Rect2(4, 10, 28, 21), ink, false, LINE)
+			_path([18, 10, 18, 31], ink)
+			_path([4, 20, 32, 20], ink)
+			_path([12, 9, 14, 4, 22, 4, 24, 9], ink)
+		"brew":     # 横箍的木桶
+			_path([10, 4, 26, 4, 31, 18, 26, 32, 10, 32, 5, 18, 10, 4], ink)
+			_path([7, 12, 29, 12], ink)
+			_path([7, 24, 29, 24], ink)
+			_fill([16, 15, 20, 15, 20, 21, 16, 21], ink)
+		"charm":     # 一张符
+			_path([11, 3, 25, 3, 25, 33, 11, 33, 11, 3], ink)
+			_path([18, 8, 14, 14, 22, 18, 14, 23, 18, 28], ink)
 
 
 func _points(xy: Array) -> PackedVector2Array:

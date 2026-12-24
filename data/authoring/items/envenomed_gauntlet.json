@@ -43,7 +43,12 @@
     "grant_rules": [
       {
         "trigger": "@on_item_fired",
-        "cadence": "@always",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.3,
+          "use_haste": false,
+          "warm": true
+        },
         "effects": [
           "@apply_status_poison"
         ]

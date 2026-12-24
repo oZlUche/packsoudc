@@ -9,9 +9,9 @@ goal = &"visit_nodes"
 params = {
 "search_kind": "mine"
 }
-text = "到访一处能采矿的地点"
+text = "到访一处能搜矿石的资源点"
 texts = {
-"en": "Visit a site where you can mine ore"
+"en": "Visit a resource node that can be searched for ore"
 }
 
 [resource]
@@ -27,6 +27,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"cartographers_redraw"])
 stages = Array[ExtResource("2_7ryiq")]([SubResource("Resource_mocxo")])
+funds = 15
 client = "协会绘图员"
 clients = {
 "en": "Society draughtsman"

@@ -36,7 +36,7 @@ static func check_run(t: TestCase, r: RunState) -> void:
 	for kind in [&"event", &"shop", &"search"]:
 		n.type = kind
 		r.travel.entering.emit(step, true, true)
-	t.eq(AstrologerBattle.of(r.compile_player()).glimmer, 12, "三类待用")
+	t.check(absf(AstrologerBattle.of(r.compile_player()).glimmer - 14.4) < 0.001, "三类待用")
 	Star.consume(r)
 	Star.arrive(r, step, true)
 	t.eq(AstrologerBattle.of(r.compile_player()).glimmer, 0, "同类不重复")

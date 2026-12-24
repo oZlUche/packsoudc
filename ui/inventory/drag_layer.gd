@@ -262,6 +262,9 @@ func _on_grab_requested(view: ContainerView, uid: int, local_pos: Vector2) -> vo
 	_src_origin = inst.origin
 	_src_rot = inst.rotation
 	_rot = inst.kept_rotation() if inst.kept_rotation() >= 0 else inst.rotation     # CARGO-01：掉在地上会转，拿起来还是原来的朝向
+	if from is ItemStash and inst.kept_rotation() < 0 and ItemSide.resets_on_ground(inst.def):
+		_src_rot = 0
+		_rot = 0
 	_source = from
 	_src_index = -1
 	# 先记下「正在拖」再从源容器拿走：源容器发 changed 时 is_dragging() 已经是真 ——
@@ -1718,6 +1721,8 @@ func _draw() -> void:
 	InventoryView.draw_footprint(self, _inst.def, cells, anchor, cell, is_bag or InventoryView.footprint_hollow(_inst.def), _inst.rarity())     # 239：手里那件也逐格描
 	if not is_bag and not (view_at(mouse) is InventoryView):
 		_draw_held_markers(anchor, cell)
+	if _views.any(func(v: Node) -> bool: return v is InventoryView and (v as InventoryView).shows_side(_inst.def)):
+		ItemPainter.draw_side(self, _inst.def, _rot, anchor, cell)
 	if drop_hint != "":     # 175：铸牌压在武器上：残影下面一行小字
 		var rows := _inst.def.shape.size_rotated(_rot).y
 		_draw_hint_tag(anchor + Vector2(0.0, rows * cell + 4.0), font)

@@ -76,12 +76,12 @@ static func run_harden_86(t: TestCase) -> void:
 	t.eq(_hp(fatal), 0, "致命伤不回复")
 	t.eq(BrutusBattle.of(fatal).harden_spent, false, "致命伤不消耗次数")
 
-	# 致命伤被燃命救回到 40%，那一下不触发硬撑。
+	# 致命伤被燃命救回到 32%，那一下不触发硬撑。
 	var burn_rescued := _make_actor(300, 150)
 	BrutusBattle.of(burn_rescued).burn = true
 	var ctx := BattleContext.create(burn_rescued, _make_actor(300, 300), RandomNumberGenerator.new())
 	DamageResolver.deal(ctx, burn_rescued, 150 * StatMath.ONE, DamageTypes.PHYSICAL, 1, 0, DamagePacket.Route.ATTACK, "test")
-	t.eq(_hp(burn_rescued), 120 * StatMath.ONE, "燃命救回到 120，没再加硬撑的回复")
+	t.eq(_hp(burn_rescued), 96 * StatMath.ONE, "燃命救回到 96，没再加硬撑的回复")
 	t.check(BrutusBattle.of(burn_rescued).spent_life, "是燃命救的")
 	t.eq(BrutusBattle.of(burn_rescued).harden_spent, false, "燃命救回不消耗硬撑次数")
 

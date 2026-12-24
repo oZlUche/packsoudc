@@ -14,7 +14,7 @@ insight = 1
 
 [sub_resource type="Resource" id="Resource_nqvbn"]
 script = ExtResource("4_23i1a")
-insight = 2
+insight = 1
 
 [sub_resource type="Resource" id="Resource_5tfn4"]
 script = ExtResource("4_23i1a")

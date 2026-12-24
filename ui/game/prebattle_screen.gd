@@ -86,8 +86,6 @@ var _chaos_view: Dictionary = {}
 var _ten_feint_btn: Button = null     # P07-L1-18 A2
 var _ten_rush_btn: Button = null
 var _ten_note: P07AndreusTenNote = null
-## 对手棋盘到这么多行，棋盘下面就放不下「前 4 秒」那一行了
-const TALL_ENEMY := 6
 var _ten_peek: P07AndreusTenPeek = null     # ANDREUS-02
 var _four: P07FourSecondPanel = null     # P07-L1-22 A2
 var _save_note: Label = null     # QA-Action-Ledger ten-write
@@ -253,6 +251,8 @@ func open(payload: Dictionary) -> void:
 	if P07SunRun.active(flow.run):
 		_sun_btn = _button(_sun_label(), func(): open_sun_pick(), 14)
 		_sun_btn.name = "SunRunKey"
+		_sun_btn.mouse_entered.connect(func(): _mark_sun(int(P07SunRun.plan_now(flow.run).get("uid", 0))))     # 指着键，背包上描出定了的那件
+		_sun_btn.mouse_exited.connect(func(): _mark_sun(0))
 		buttons.add_child(_sun_btn)
 	# P07-L1-12：本趟接受了技巧「让手」—— 多一枚「让手」键，按下弹选择（选一件让出、一件接手）
 	if P07SkillYieldRun.pick_open(flow.run):
@@ -419,7 +419,8 @@ func open(payload: Dictionary) -> void:
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(buttons)
-	var mirror := Control.new()
+	var mirror := VBoxContainer.new()
+	mirror.alignment = BoxContainer.ALIGNMENT_END
 	mirror.custom_minimum_size = Vector2(RETREAT_W, 0)
 	mirror.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(mirror)
@@ -438,17 +439,11 @@ func open(payload: Dictionary) -> void:
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
 		_four.foe_item = func(uid: int) -> ItemInstance: return _enemy_view.inventory.get_item(uid)     # SMALL-READ-01
-		# 放进对手那列，不把整块面板撑高：平时在棋盘下面、属性签上面（两排属性签仍在一条线上）；对手棋盘高的时候挪到名牌右边，只留开关
-		if _enemy_view.inventory.size.y >= TALL_ENEMY:
-			_four.make_compact()
-			var head := _hbox(12)
-			_left.add_child(head)
-			_left.move_child(head, _enemy_plate_node.get_index())
-			_enemy_plate_node.reparent(head, false)
-			head.add_child(_four)
-		else:
-			_left.add_child(_four)
-			_left.move_child(_four, _enemy_strip.get_index() - 1)
+		# 作者 12-24：不贴着名牌。固定在右下角，和左下角的「退回」对称；对手棋盘多高都在这里。左边垫一样宽，战旗仍居中
+		_four.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_four.size_flags_vertical = Control.SIZE_SHRINK_END
+		mirror.add_child(_four)
+		corner.custom_minimum_size.x = maxf(RETREAT_W, _four.get_combined_minimum_size().x)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
 	if flow.run.wallet != null:
@@ -899,6 +894,8 @@ func _refresh() -> void:
 		_hundred.text = UiText.t("hundred.key") % UiText.t("hundred.mode_" + String(SkillHundredPerk.mode_of(LevelModule.of(flow.run))))
 		if _hundred_box != null:
 			_hundred_box.refresh()
+	if _sun_btn != null:
+		_sun_btn.text = _sun_label()     # 定了的那件拿出背包就不算了
 	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)
 	_marcus_opening.visible = _marcus_opening.text != ""
 	_show_wealth()
@@ -1055,6 +1052,8 @@ func open_sun_pick() -> P07SunRunPick:
 	var pick := P07SunRunPick.new(P07SunRun.receivers(flow.run), int(P07SunRun.plan_now(flow.run).get("uid", 0)), P07SunRun.last_line(flow.run))
 	frame.content.add_child(pick)
 	pick.closed.connect(close_sun_pick)
+	pick.looked.connect(_mark_sun)
+	_mark_sun(pick.current)
 	pick.submitted.connect(func(uid: int) -> void:
 		flow.sun_run_submit(uid)
 		_sun_btn.text = _sun_label())
@@ -1074,6 +1073,12 @@ func close_sun_pick() -> void:
 	if _sun_page != null:
 		_sun_page.queue_free()
 		_sun_page = null
+	_mark_sun(0)
+
+
+## 背包上描出正在看的那件（0 = 收掉），借选中的描边
+func _mark_sun(uid: int) -> void:
+	_inv.board_view.set_selection([uid] if uid > 0 else [])
 
 
 ## P07-L1-12：弹「让手」（遮罩 + 石板）。返回那一块（没接受让手 = null）
@@ -1394,5 +1399,5 @@ static func burn_hint(run: RunState, kind: StringName, content: Dictionary) -> S
 		return UiText.pick({"zh":"本战无代价，燃命不触发", "en":"No loss cost. Burn for Life is off."})
 	if run.vitality == null or run.vitality.current < 2:
 		return UiText.pick({"zh":"不足两心，燃命不触发", "en":"Burn for Life needs 2 hearts."})
-	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到40%", "en":"First lethal hit costs 1 heart and sets HP to 40%."})
+	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到32%", "en":"First lethal hit costs 1 heart and sets HP to 32%."})
 

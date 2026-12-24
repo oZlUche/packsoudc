@@ -46,7 +46,7 @@ static func _walk(f: GameFlow, to: int) -> int:
 static func _shop_event(f: GameFlow) -> void:
 	var node := f.run.current_node()
 	f.run.close_sessions()
-	var def: EventDef = f.event_defs[&"event_ridge_cornice"]
+	var def: EventDef = f.event_defs[&"event_supply_bundle"]
 	f.run.events.set_pending(node, def, &"shop")
 
 

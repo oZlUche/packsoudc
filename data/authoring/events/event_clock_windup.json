@@ -16,7 +16,8 @@
       },
       "outcomes": [
         {
-          "type": "change_money"
+          "type": "change_money",
+          "amount": 20
         },
         {
           "type": "say",
@@ -28,9 +29,9 @@
       ]
     },
     {
-      "label": "拧两圈（六成得一件金属旧物，四成被发条打伤、体力减一）",
+      "label": "拧两圈（六成得三件金属旧物，四成被发条打伤、体力减一）",
       "labels": {
-        "en": "Wind it twice (three in five: a metal curio; two in five: the spring hits you, lose a Vitality)"
+        "en": "Wind it twice (three in five: three metal curios; else lose a Vitality)"
       },
       "outcomes": [
         {

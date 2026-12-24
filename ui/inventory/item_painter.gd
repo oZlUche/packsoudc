@@ -38,6 +38,9 @@ const CHARGE_DOT := 0.1
 const CHARGE_GAP := 0.14
 const CHARGE_INSET := 0.08
 const CHARGE_DIM := Color(1, 1, 1, 0.3)
+## 指向小三角（[method draw_side]）
+const SIDE_FILL := Color("f2c14e")
+const SIDE_EDGE := Color("2a1a0c")
 
 
 ## 201：道具图包到了没有 = 清单在不在
@@ -453,6 +456,19 @@ static func charge_dots(inst: ItemInstance, rot: int, anchor: Vector2, cell: flo
 		@warning_ignore("integer_division")
 		out.append({"at": start + Vector2((i % per_row) * cell * CHARGE_GAP, -(i / per_row) * cell * CHARGE_GAP), "lit": i < lit})
 	return out
+
+
+## 指着一边的道具（[ItemSide]）：朝着的那条边里侧一个小三角，跟着道具转
+static func draw_side(canvas: CanvasItem, def: ItemDef, rot: int, anchor: Vector2, cell: float) -> void:
+	var way := Vector2(ItemSide.way(def, rot))
+	var side := way.orthogonal() * cell * 0.13
+	for c in ItemSide.cells(def, rot):
+		var tip := anchor + (Vector2(c) + Vector2(0.5, 0.5) - way * 0.54) * cell
+		var foot := tip - way * cell * 0.15
+		var tri := PackedVector2Array([tip, foot + side, foot - side])
+		canvas.draw_colored_polygon(tri, SIDE_FILL)
+		tri.append(tip)
+		canvas.draw_polyline(tri, SIDE_EDGE, maxf(1.0, cell * 0.025), true)
 
 
 ## 230：玩家锁住的道具 —— 当前朝向脚印最靠左上的那一格（y 最小、再 x 最小）左上角往里 8% 一枚小锁（`tip/lock_badge`），

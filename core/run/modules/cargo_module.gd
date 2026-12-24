@@ -153,7 +153,7 @@ func _on_walking(intent: MoveIntent) -> void:
 			Cargo.FISH:
 				_melt(inst)
 			Cargo.HOUND:
-				if inst != null and not _beside(inst, func(it: ItemInstance) -> bool: return it.def.has_tag(&"food")):
+				if inst != null and not _beside(inst, func(it: ItemInstance) -> bool: return Cargo.likes(Cargo.HOUND, it.def)):
 					_wander(inst, i)
 
 
@@ -163,7 +163,7 @@ func _beside(inst: ItemInstance, what: Callable) -> bool:
 
 ## 三步化一格；丢在路上的不管它
 func _melt(inst: ItemInstance) -> void:
-	if inst == null or Cargo.hurt_of(inst) >= Cargo.ICE_COUNT or _beside(inst, is_icy):
+	if inst == null or Cargo.hurt_of(inst) >= Cargo.ICE_COUNT or _beside(inst, func(it: ItemInstance) -> bool: return Cargo.likes(Cargo.FISH, it.def)):
 		return
 	steps += 1
 	if steps < Cargo.MELT_STEPS:
@@ -171,11 +171,6 @@ func _melt(inst: ItemInstance) -> void:
 	steps = 0
 	inst.state[ItemInstance.WEIGHT_ADD_KEY] = int(inst.state.get(ItemInstance.WEIGHT_ADD_KEY, 0)) - 1
 	_harm(inst)
-
-
-static func is_icy(inst: ItemInstance) -> bool:
-	return inst.def.has_tag(&"ice") or inst.def.crystal_family == &"frost" \
-		or inst.def.applies.any(func(a: ElementApply) -> bool: return a != null and a.buff != null and a.buff.element == &"ice")
 
 
 ## 自己挪一格；四边都挪不动就叫，最近的猎手走近一步

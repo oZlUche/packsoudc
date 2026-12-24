@@ -17,7 +17,7 @@
       "outcomes": [
         {
           "type": "change_money",
-          "amount": 20
+          "amount": 100
         },
         {
           "type": "say",

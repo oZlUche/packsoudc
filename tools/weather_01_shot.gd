@@ -42,7 +42,10 @@ func tick(_delta: float) -> bool:
 			S.cleanup(PREFIX)
 			UiText.lang = _lang
 			_game = Setup._game(root, PREFIX, false)
+			_game.flow.settings.language = _lang
+			UiText.lang = _lang
 			_game.flow.meta.weather = SKY.duplicate()
+			_game.flow.meta.pace = {}     # 老存档：天候早就露面了
 			for id in SKY:
 				_game.flow.meta.grant_unlock(StringName("main:" + String(id)))
 			_game.flow.show_meta()
@@ -62,6 +65,8 @@ func tick(_delta: float) -> bool:
 			_game.free()
 			S.cleanup(PREFIX)
 			_game = Setup._game(root, PREFIX, false)
+			_game.flow.settings.language = _lang
+			UiText.lang = _lang
 			_game.flow.next_weather = Weather.FOG
 			print("开局：", Card.prepare(TestCase.new(), _game, &"marcus"))
 		5:

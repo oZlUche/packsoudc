@@ -35,7 +35,7 @@ static func wait_for(run: RunState) -> int:
 ## 现在能不能点。返回 {"shown": 要不要给那颗键, "why": 点不着的原因（空 = 能点）, "wait": 等几点, "left", "after": 倒计时}
 static func preview(run: RunState) -> Dictionary:
 	var out := {"shown": false, "why": "", "wait": 0, "left": -1, "after": -1}
-	if run == null or not run.smoke.is_empty() or FieldRest.is_tutorial(run) or carried(run) == null or not StillLoft.settled(run) or run.in_hideout():
+	if run == null or not run.smoke.is_empty() or MapBusy.is_tutorial(run) or carried(run) == null or not StillLoft.settled(run) or run.in_hideout():
 		return out
 	var node := run.current_node()
 	if node == null or not node.is_visited() or NodeEvents.effective_type(node) in [&"extract", &"core"]:

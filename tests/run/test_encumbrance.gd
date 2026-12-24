@@ -195,6 +195,25 @@ static func run_combat_mods(t: TestCase) -> void:
 	t.check(none, "轻装时没有")
 
 
+static func run_light(t: TestCase) -> void:
+	t.begin("TRAVEL-LIGHT-01 · 学了扛重、没过负重线：耐力回复 +3 / 4 / 5%；过了线就没有，回来马上恢复；驮架三级都是 3%；没学的一点不变")
+	var c := _content()
+	var regen := func(run: RunState) -> float: return StatMath.to_float(run.compile_player().baseline.total_of(BattleStats.REGEN_STAMINA))
+	var plain := _run(c, 500)
+	var none: float = regen.call(plain)
+	t.eq(plain.light_regen(), 0, "没学：没有")
+	var per := plain.effective_baseline().value_of(BattleStats.REGEN_STAMINA) / 100.0
+	for row: Array in [["tech_hauling_1", 3], ["tech_hauling_2", 4], ["tech_hauling_3", 5], ["tech_hauling_frame_2", 3], ["tech_hauling_frame_3", 3]]:
+		var run := _run(c, 500, [StringName(String(row[0]))] as Array[StringName])
+		t.eq(run.light_regen(), row[1], "%s：+%d%%" % row)
+		t.check(absf(float(regen.call(run)) - none - per * int(row[1])) < 0.01, "真进了战斗")
+		_set_cap(run, 1)
+		t.check(run.encumbrance_level() > 0 and run.light_regen() == 0, "过了线：没有")
+		t.check(float(regen.call(run)) < none, "还照旧变慢")
+		_set_cap(run, 500)
+		t.eq(run.light_regen(), row[1], "回到线内：又有了")
+
+
 static func run_travel_doubles(t: TestCase) -> void:
 	t.begin("129 · 寸步难行：走一步扣双倍行动点（预览读同一个数），原地等待不翻倍；减下来就恢复")
 	var c := _content()

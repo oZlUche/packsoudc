@@ -24,7 +24,7 @@ shape = SubResource("Resource_62ey3")
 rarity = 1
 tags = Array[StringName]([&"food", &"nature"])
 material = "herb"
-eat_steps = 8
+eat_steps = 7
 eat_axes = {
 "regen_hp": 3,
 "regen_stamina": 2

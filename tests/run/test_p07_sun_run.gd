@@ -264,6 +264,8 @@ static func run_state_flow(t: TestCase) -> void:
 	t.eq(rec["why"], "", "这一场昼夜对照不含混")
 	t.eq(rec["rows"].size(), 2, "两把长剑都列出来")
 	t.check((rec["rows"] as Array).all(func(r: Dictionary) -> bool: return String(r["why"]) == ""), "长剑都自己按节拍出手：能接收")
+	var labels: Array = rec["rows"].map(func(r: Dictionary) -> String: return String(r["label"]))
+	t.check(labels[0] != labels[1] and labels.all(func(l: String) -> bool: return l.contains("行")), "同名的两把各写在哪一格（%s）" % [labels])
 	var sword := int(rec["rows"][1]["uid"])
 	t.eq(P07SunRun.submit(run, sword), P07SunRun.REASON_NO_BATTLE, "没有待打的仗：不定")
 	var node: MapNode = null

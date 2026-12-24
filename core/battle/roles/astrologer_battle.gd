@@ -12,7 +12,7 @@ extends RoleBattle
 ## 【辉映】武器 uid → 自主出手少耗百分之几
 var discount: Dictionary = {}
 ## 【拾光】首次等待缩短百分之几
-var glimmer := 0
+var glimmer := 0.0
 ## 引星「征途」：直接伤害加百分之几、首次等待再缩短百分之几、开战白打一次（没有武器就按生命上限给百分之几的护甲；0 = 不打）
 var guide_damage := 0
 var guide_haste := 0
@@ -65,7 +65,7 @@ func opening(ctx: BattleContext, me: CombatantRuntime) -> void:
 		var first := _earliest_weapon(ctx, me)
 		if first != null:
 			var wait := (first.rule.cadence as CooldownCadence).next_time(RuleContext.create(ctx, me, first), 0)
-			first.state[CooldownCadence.READY_AT] = maxi(0, roundi(float(wait) * (100.0 - float(clampi(glimmer, 0, 100))) / 100.0))
+			first.state[CooldownCadence.READY_AT] = maxi(0, roundi(float(wait) * (100.0 - clampf(glimmer, 0.0, 100.0)) / 100.0))
 	if guide_haste <= 0:
 		return
 	var best := _earliest_weapon(ctx, me)
@@ -73,8 +73,8 @@ func opening(ctx: BattleContext, me: CombatantRuntime) -> void:
 		return
 	var base := float(int(best.state[CooldownCadence.READY_AT]))
 	if glimmer > 0 and glimmer < 100:
-		base = base * 100.0 / (100.0 - float(glimmer))
-	var total := clampf(float(guide_haste + glimmer), 0.0, 100.0)
+		base = base * 100.0 / (100.0 - glimmer)
+	var total := clampf(guide_haste + glimmer, 0.0, 100.0)
 	best.state[CooldownCadence.READY_AT] = maxi(0, int(roundf(base * (100.0 - total) / 100.0)))
 
 
@@ -128,7 +128,7 @@ static func _earliest_weapon(ctx: BattleContext, owner: CombatantRuntime) -> Rul
 func price(rc: RuleContext, key: StringName, amount: int) -> int:
 	if rc.kind != RuleEngine.KIND_AUTO or key != BattleStats.RES_STAMINA or discount.is_empty():
 		return amount
-	return roundi(amount * (100 - int(discount.get(rc.source_uid(), 0))) / 100.0)
+	return roundi(amount * (100 - float(discount.get(rc.source_uid(), 0.0))) / 100.0)
 
 
 ## 猎户座：首件武器自主出手成了，免耐力再来一次

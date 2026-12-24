@@ -166,7 +166,7 @@ static func left_value(run: RunState) -> int:
 	var n := 0
 	if left(run) > 0:
 		for v in run.pawn.board.items():
-			n += ItemValue.of((v as ItemInstance).def)
+			n += ItemValue.of_instance(v)
 	return n
 
 

@@ -20,9 +20,9 @@
           "struck_timber"
         ]
       },
-      "text": "带出一根雷击木",
+      "text": "带出一根雷击木。雷鸣山径的「一排铁杆」那里，能用铁矿石换到",
       "texts": {
-        "en": "Bring out one piece of Struck Timber"
+        "en": "Bring out a Struck Timber. At \"A Row of Iron Rods\" on Thunder Ridge, iron ore can be traded for one"
       }
     }
   ],
@@ -33,5 +33,6 @@
   "client": "协会研究员",
   "clients": {
     "en": "Society researcher"
-  }
+  },
+  "funds": 15
 }

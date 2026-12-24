@@ -61,21 +61,21 @@ static func _test_compile(t: TestCase) -> void:
 	spec = _spec()
 	BR.compile(_make_run(8, 40, 100, 0, 1), spec)
 	t.eq(_armor(spec), 0, "只选卸肩：护甲 0")
-	t.eq(BrutusBattle.of(spec).unload_fp, 8 * StatMath.ONE, "40 重、卸肩 1 层：回 8 耐力")
+	t.eq(BrutusBattle.of(spec).unload_fp, StatMath.from_float(9.6), "40 重、卸肩 1 层：回 9.6 耐力")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 40, 100, 1, 1), spec)
 	t.eq(_armor(spec), 12 * StatMath.ONE, "两项同选：留有余力仍为 12 甲")
-	t.eq(BrutusBattle.of(spec).unload_fp, 8 * StatMath.ONE, "两项同选：卸肩仍为 8")
+	t.eq(BrutusBattle.of(spec).unload_fp, StatMath.from_float(9.6), "两项同选：卸肩仍为 9.6")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 40, 100, 7, 7), spec)
 	t.eq(_armor(spec), 60 * StatMath.ONE, "留有余力封顶 5 层：60 甲")
-	t.eq(BrutusBattle.of(spec).unload_fp, 40 * StatMath.ONE, "卸肩封顶 5 层：40 重回 40")
+	t.eq(BrutusBattle.of(spec).unload_fp, 48 * StatMath.ONE, "卸肩封顶 5 层：40 重回 48")
 
 	spec = _spec()
 	BR.compile(_make_run(8, 120, 40, 0, 1), spec)
-	t.eq(BrutusBattle.of(spec).unload_fp, 8 * StatMath.ONE, "负重超过额定按额定 40 计：回 8")
+	t.eq(BrutusBattle.of(spec).unload_fp, StatMath.from_float(9.6), "负重超过额定按额定 40 计：回 9.6")
 
 	spec = _spec()
 	BR.compile(_make_run(0, 40, 40, 1, 0), spec)

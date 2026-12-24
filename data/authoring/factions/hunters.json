@@ -114,7 +114,7 @@
         "tag": "beast_part"
       },
       "cap": 2,
-      "u": 10,
+      "u": 11,
       "name": "收兽材",
       "names": {
         "en": "Beast Parts Wanted"
@@ -126,7 +126,7 @@
     },
     {
       "goal": "visit_tracks",
-      "u": 15,
+      "u": 11,
       "name": "认路标",
       "names": {
         "en": "Follow the Signs"
@@ -138,7 +138,7 @@
     },
     {
       "goal": "near_beast",
-      "u": 15,
+      "u": 11,
       "fresh": true,
       "name": "辨认足迹",
       "names": {
@@ -151,7 +151,7 @@
     },
     {
       "goal": "watch_beast",
-      "u": 25,
+      "u": 18,
       "fresh": true,
       "name": "脚下留痕",
       "names": {

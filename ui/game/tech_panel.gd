@@ -44,6 +44,8 @@ var _last_said := ""
 var _selected: StringName = &""
 ## 材料行的【交 k】按钮：道具 id（字符串）→ Button（138；只有选中节点、前置满足、拥有且还差的才有）
 var _submit_buttons: Dictionary = {}
+## TECH-PAY-01：能任选的那一行点了哪一种来交：要的道具 id → 用来交的道具 id
+var _pay_with: Dictionary = {}
 ## TECH-TREE-02：选法那几颗键（[method alt_keys]）
 var _alt_keys: Dictionary = {}
 ## 319：树区上面两枚页签（数值成长 / 机制成长）—— 树 id → Button；现在看哪一棵
@@ -172,18 +174,15 @@ func submit_many(item_id: StringName, k: int) -> int:
 	var def := _flow.tech_of(_selected)
 	if def == null or not TechService.prereqs_met(_meta, def):
 		return 0
-	var uids: Array[int] = []
-	for inst in _meta.warehouse.items():
-		var it := inst as ItemInstance
-		if uids.size() < k and it.def != null and it.def.id == item_id and not it.is_prepped():
-			uids.append(it.uid)
 	var done := 0
-	for uid in uids:
-		if _flow.submit_tech(def.id, uid):
+	var names := {}
+	for inst: ItemInstance in TechService.payable(_meta, String(item_id), _pay_with.get(String(item_id), &"")).slice(0, k):
+		var name_ := Names.of(inst.def)
+		if _flow.submit_tech(def.id, inst.uid):
 			done += 1
+			names[name_] = true
 	if done > 0:
-		var item_def := _flow.items.get_def(item_id) if _flow.items != null else null
-		_say(UiText.t("tech.handed_in_many") % [done, Names.of(item_def) if item_def != null else String(item_id)])
+		_say(UiText.t("tech.handed_in_many") % [done, UiText.t("hud.buff_sep").join(names.keys())])
 		changed.emit()
 		_refresh()
 	return done
@@ -335,7 +334,6 @@ func _refresh() -> void:
 		_cost.add_child(funds_row)
 	var keys: Array = tier.items.keys()
 	keys.sort()
-	var owned := _owned_counts()
 	var open := missing.is_empty()
 	for key in keys:
 		var id := StringName(String(key))
@@ -343,7 +341,8 @@ func _refresh() -> void:
 		var have := TechService.deposited(_meta, def.id, id)
 		var item_def := _flow.items.get_def(id) if _flow.items != null else null
 		var name_ := Names.of(item_def) if item_def != null else String(key)
-		var own := int(owned.get(String(key), 0))
+		var pays := TechService.payable(_meta, String(key), _pay_with.get(String(key), &""))
+		var own := pays.size()
 		var row := _ledger_row(name_ + (UiText.t("tech.material_done") if have >= need else ""), "%d / %d" % [have, need],
 			UiText.t("tech.owned") % own, have >= need, UiText.t("tech.material_tip") % [name_, have, need])
 		var k := mini(maxi(0, need - have), own)
@@ -351,8 +350,12 @@ func _refresh() -> void:
 			var btn := UiTheme.make_stone_button(UiText.t("tech.submit_k") % k, submit_many.bind(id, k), false, Vector2.ZERO, 16)     # 乙 石刻：木牌
 			btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			row.add_child(btn)
+			(row.get_child(1) as Control).custom_minimum_size.x = 48.0     # 有键的一行紧一点，名字才写得下
+			(row.get_child(2) as Control).custom_minimum_size.x = 0.0
 			_submit_buttons[String(key)] = btn
 		_cost.add_child(row)
+		if TechService.is_any_part(String(key)) and have < need:
+			_any_row(row, String(key), pays, pays.slice(0, k))
 	_action.visible = true
 	_action.text = UiText.t("tech.light_up") if def.max_level() <= 1 else UiText.t("tech.upgrade")     # 单级「点亮」、多级「升级」
 	_action.disabled = not TechService.ready(_meta, def)
@@ -467,14 +470,48 @@ func _rule() -> ColorRect:
 	return r
 
 
-## 仓库里每种道具几件：道具 id（字符串）→ 件数（仓库只有局外物品、一件一个）
-func _owned_counts() -> Dictionary:
-	var out := {}
-	for inst in _meta.warehouse.items():
-		var it := inst as ItemInstance
-		if it.def != null:
-			out[String(it.def.id)] = int(out.get(String(it.def.id), 0)) + 1
-	return out
+## TECH-PAY-01：能任选的材料下面多一小行 —— 一枚记号 + 接下来交的是哪种；停上去列出能用的几种。手里不止一种时，点这两行换着交
+func _any_row(row: HBoxContainer, key: String, pays: Array[ItemInstance], next: Array[ItemInstance]) -> void:
+	var names: Array[String] = []
+	for id in _flow.items.ids():
+		var d := _flow.items.get_def(id)
+		if TechService.accepts(key, d):
+			names.append(Names.of(d))
+	var tip := UiText.t("tech.any_part") % UiText.t("hud.buff_sep").join(names)
+	var kinds := {}
+	for inst in pays:
+		kinds[inst.def.id] = true
+	if kinds.size() > 1:
+		tip += "\n" + UiText.t("tech.any_switch")
+	var line := UiTheme.hbox(6)
+	line.name = "Any"
+	line.add_child(CampGlyph.alone("any", 18.0, UiPalette.DIM))
+	var using := {}
+	for inst in next:
+		using[Names.of(inst.def)] = true
+	line.add_child(UiTheme.make_label(UiText.t("tech.pays_with") % UiText.t("hud.buff_sep").join(using.keys()) if not using.is_empty() else UiText.t("tech.any_epic"), SMALL_SIZE, UiPalette.DIM))
+	_cost.add_child(line)
+	for one: Control in [row, line]:
+		one.tooltip_text = tip if one == line else one.tooltip_text + "\n" + tip
+		one.mouse_filter = Control.MOUSE_FILTER_STOP if kinds.size() > 1 else Control.MOUSE_FILTER_PASS
+		if kinds.size() > 1:
+			one.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			one.gui_input.connect(func(e: InputEvent) -> void:
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+					switch_pay(StringName(key)))
+
+
+## 换一种来交（点能任选的那一行）：在手里有的几种之间轮着换。返回换成了哪一种
+func switch_pay(key: StringName) -> StringName:
+	var kinds: Array[StringName] = []
+	for inst in TechService.payable(_meta, String(key)):
+		if not kinds.has(inst.def.id):
+			kinds.append(inst.def.id)
+	if kinds.is_empty():
+		return &""
+	_pay_with[String(key)] = kinds[(maxi(0, kinds.find(_pay_with.get(String(key), &""))) + 1) % kinds.size()]
+	_refresh()
+	return _pay_with[String(key)]
 
 
 static func _texts_of(box: Container) -> String:

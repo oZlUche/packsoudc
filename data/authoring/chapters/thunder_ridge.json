@@ -148,6 +148,14 @@
     "late_clasp": {
       "elite": 0.08,
       "core": 0.3
+    },
+    "lightning_crystal_low": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "magic_staff": {
+      "elite": 0.08,
+      "core": 0.15
     }
   }
 }

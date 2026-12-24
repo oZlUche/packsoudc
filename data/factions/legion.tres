@@ -145,7 +145,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in metal materials: {n}"
 },
-"u": 8
+"u": 13
 }, {
 "cap": 2,
 "goal": "hand_in",
@@ -160,7 +160,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in wood materials: {n}"
 },
-"u": 8
+"u": 13
 }, {
 "fresh": true,
 "goal": "carry_kinds",

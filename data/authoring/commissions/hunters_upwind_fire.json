@@ -77,5 +77,6 @@
   "client": "猎盟领队",
   "clients": {
     "en": "League huntmaster"
-  }
+  },
+  "funds": 15
 }

@@ -43,6 +43,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 	if spec.meal_regen_hp != 0.0 or spec.meal_regen_hp_pct != 0.0:     # 355：没吃饭的局字节不变
 		out["meal_regen_hp"] = spec.meal_regen_hp
 		out["meal_regen_hp_pct"] = spec.meal_regen_hp_pct
+	if not spec.halved_buffs.is_empty():     # AILMENT-01：没有减半的局字节不变
+		out["halved_buffs"] = spec.halved_buffs.duplicate()
 	if spec.taken_pct != 0.0:     # 395：没吃器官的局字节不变
 		out["taken_pct"] = spec.taken_pct
 	if spec.first_cost_pct > 0:     # GARDENER-02
@@ -168,6 +170,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.clock_vent_vented = bool(d.get("clock_vent_vented", false))
 	for b in d.get("immune_buffs", []):
 		spec.immune_buffs.append(StringName(b))
+	for b in d.get("halved_buffs", []):     # AILMENT-01
+		spec.halved_buffs.append(StringName(b))
 	spec.only_damage_type = StringName(d.get("only_damage_type", &""))
 	spec.element_body = StringName(String(d.get("element_body", "")))     # 426：老诊断包没有 = 空
 	spec.element_body_taken = float(d.get("element_body_taken", 1.5))

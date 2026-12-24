@@ -74,7 +74,7 @@ static func _loose_sellable(rules: MarketRules, d: ItemDef) -> bool:
 	return rules.allowed_ids.is_empty() or rules.allowed_ids.has(d.id)
 
 
-## 270：固定摊 [param st] 在 [param lv] 级的货单 —— 带它的标签、稀有度 ≤ 本级上限（常备货 [member StallDef.staple_ids] 不看上限），按稀有度、价钱、id 排；
+## 270：固定摊 [param st] 在 [param lv] 级的货单 —— 带它的标签、稀有度 ≤ 本级上限（常备货 [method StallDef.is_staple] 不看上限），按稀有度、价钱、id 排；
 ## 不到 [member MarketRules.stall_min_listed] 件从更高档按同样的顺序补到那么多件（待定 1 过渡规则）。散货摊 / 没有集市给空
 static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv: int) -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -87,7 +87,7 @@ static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv:
 		var d := items.get_def(id)
 		if not _sellable(rules, d) or st.excluded_ids.has(d.id):
 			continue
-		if st.staple_ids.has(d.id):
+		if st.is_staple(d.id, lv):
 			listed.append(d)     # 常备货：不看级数上限
 			continue
 		if not (st.extra_ids.has(d.id) or d.tags.any(func(t: StringName) -> bool: return st.tags.has(t))):

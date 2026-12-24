@@ -18,16 +18,16 @@
     {
       "goal": "carry_kinds",
       "where": "carry",
-      "count": 4,
+      "count": 3,
       "params": {
         "ids": [
           "ship_nail"
         ],
         "per": "item"
       },
-      "text": "从搁浅船骸带出四枚船钉",
+      "text": "从搁浅船骸带出三枚船钉。压舱工身上和「钉死的餐桌」上有",
       "texts": {
-        "en": "Bring four Ship Nails out of the Stranded Hulk"
+        "en": "Bring three Ship Nails out of the Stranded Hulk. Look on Ballast Hands and \"The Nailed-Down Tables\""
       }
     }
   ],

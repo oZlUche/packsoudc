@@ -33,7 +33,7 @@ rarity = 1
 tags = Array[StringName]([&"food", &"nature"])
 material = "flesh"
 combat = SubResource("Resource_g15dq")
-eat_steps = 8
+eat_steps = 13
 eat_axes = {
 "regen_stamina": 6
 }

@@ -335,12 +335,12 @@ func rows() -> Array[Dictionary]:
 		row.erase("sum")
 		var lines: Array[String] = []
 		for a in row["axes"]:
-			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StringName(String(a)), int(row["axes"][a])), absi(int(row["axes"][a]))])     # 作者 12-12：「【加速】×3」
+			lines.append(EffectSays.gain(CombatEffect.Target.SELF, EffectSays.axis(StringName(String(a)), int(row["axes"][a]))))
 		var rg: Vector2 = row["regen"]     # 作者 12-12：水果写成【回春】/【再生】层数
 		if roundi(rg.x) > 0:
-			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StatAxes.REGEN_HP, roundi(rg.x)), roundi(rg.x)])
+			lines.append(EffectSays.gain(CombatEffect.Target.SELF, EffectSays.axis(StatAxes.REGEN_HP, roundi(rg.x))))
 		if roundi(rg.y) > 0:
-			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StatAxes.REGEN_HP_PCT, roundi(rg.y)), roundi(rg.y)])
+			lines.append(EffectSays.gain(CombatEffect.Target.SELF, EffectSays.axis(StatAxes.REGEN_HP_PCT, roundi(rg.y))))
 		lines.append_array(row["road"])
 		row.erase("road")
 		row["lines"] = lines

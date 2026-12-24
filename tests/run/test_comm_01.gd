@@ -193,7 +193,7 @@ static func run_samples(t: TestCase) -> void:
 		_give(r, id)
 	t.check(_leave(f), "从山径撤离")
 	t.eq(_state(f, HAUL), [CommissionBook.TAKEN, 0], "山径带出的矿不算矿井欠的")
-	_claimed(t, f, SAMPLE, &"society", 0)
+	_claimed(t, f, SAMPLE, &"society", 15)
 	t.eq(f.meta.commissions.state_of(RECORD), CommissionBook.TAKEN, "接着是交货那份")
 	r = _run(f, &"sunken_mine", 5)
 	_give(r, &"iron_ore")
@@ -205,7 +205,7 @@ static func run_samples(t: TestCase) -> void:
 	r = _run(f, &"sunken_mine", 6)
 	_give(r, &"rootsilver_ore")
 	t.check(_leave(f), "再从矿井撤离")
-	_claimed(t, f, HAUL, &"legion", 0)
+	_claimed(t, f, HAUL, &"legion", 15)
 	for pair: Array in [[SETTLE, &"legion", 60], [RECORD, &"society", 40]]:
 		var d := Commissions.def(pair[0])
 		var had := [f.meta.funds, f.meta.commissions.rep_of(pair[1])]

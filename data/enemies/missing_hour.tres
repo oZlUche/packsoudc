@@ -21,7 +21,7 @@ strength = 3
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 1.143,
-"max_hp": 360
+"max_hp": 1010
 }
 signature = Array[StringName]([&"handless_dial"])
 item_tags = Array[StringName]([&"clockwork"])
@@ -35,4 +35,5 @@ loot_chance = {
 "spare_hour": 0.5
 }
 signature_only = true
+main_damage = 1.9
 trick = &"missing_hour"

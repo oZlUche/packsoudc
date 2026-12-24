@@ -81,8 +81,10 @@ var cell_px: float = CELL:
 		queue_redraw()
 
 var _preview_cells: Array[Vector2i] = []
-## MARCUS-03：授勋位（军功牌正上方一格）。拖东西经过这块棋盘时描一圈金框；返回 (-1, -1) = 不画。由背包面板按角色和牌接上
+## MARCUS-03：授勋位（军功牌指着的一格）。拖东西经过这块棋盘时描一圈金框；返回 (-1, -1) = 不画。由背包面板按角色和牌接上
 var award_slot: Callable
+## 拿着要用授勋位的牌没有：有才在军功牌上画箭头。和上面那个一起接
+var award_on: Callable
 const COLOR_AWARD := Color("e8c46a")
 var _preview_origin: Vector2i = Vector2i.ZERO
 var _preview_valid: bool = false
@@ -700,8 +702,8 @@ static func marker_offsets(def: ItemDef, rot: int) -> Array:
 	var out := []
 	if def == null or def.shape == null:
 		return out
-	if FlaskToss.follows(def):     # FLASK-01：头顶那格，不跟着转
-		for o in FlaskToss.cells_over(def, rot):
+	if FlaskToss.follows(def):     # FLASK-01：指着的那格
+		for o in ItemSide.cells(def, rot):
 			out.append([o, "receive", WEAPON_ONLY, [] as Array[StringName]])
 	if def.adjacency == null:
 		return out
@@ -735,6 +737,13 @@ func preview_markers() -> Array:
 ## 157：现在画着的落点预览是不是能放（拖拽层按它切光标）
 func preview_ok() -> bool:
 	return _preview_on and _preview_valid
+
+
+## 这件要不要画箭头（[ItemSide]）：军功牌只在用得上授勋位时画
+func shows_side(def: ItemDef) -> bool:
+	if def == null or def.id == MarcusAward.PHALERA:
+		return def != null and award_on.is_valid() and bool(award_on.call())
+	return ItemSide.base(def) != Vector2i.ZERO
 
 
 ## MARCUS-03：现在要描的授勋位；没接或不该画 = (-1, -1)
@@ -1009,6 +1018,10 @@ func _draw() -> void:
 	OddBagMarks.over(self)     # BAG-PACK-04
 	if show_adjacency:
 		CharmMarks.over(self)     # CHARM-01
+		for raw in inventory.items():
+			var pointer := raw as ItemInstance
+			if shows_side(pointer.def):
+				ItemPainter.draw_side(self, pointer.def, pointer.rotation, cell_origin_px(pointer.origin), cell_px)
 	_draw_straps()
 	_draw_star_turns()
 	_draw_star_hints()
@@ -1681,12 +1694,11 @@ func _collect_markers(
 		marks[cell].append([kind, lit])
 
 
-## FLASK-01：瓶罐头顶那格
+## FLASK-01：瓶罐指着的那格
 func _collect_overhead(marks: Dictionary, item: ItemInstance) -> void:
 	if not FlaskToss.follows(item.def):
 		return
-	for o in FlaskToss.cells_over(item.def, item.rotation):
-		var cell := item.origin + o
+	for cell in ItemSide.of(item):
 		if inventory.in_bounds(cell):
 			(marks.get_or_add(cell, []) as Array).append(["receive", _marker_lit(item, cell, WEAPON_ONLY)])
 

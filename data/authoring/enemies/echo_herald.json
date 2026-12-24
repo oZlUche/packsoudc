@@ -9,7 +9,7 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 200,
+    "max_hp": 455,
     "block": 1.143
   },
   "signature": [
@@ -33,5 +33,6 @@
     "answering_horn": 0.5
   },
   "signature_only": true,
+  "main_damage": 1.65,
   "trick": "valley_echo"
 }

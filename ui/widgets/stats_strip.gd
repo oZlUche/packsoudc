@@ -228,6 +228,8 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 		immune.append(Names.of(b) if b != null and b.display_name != "" else String(id))
 	if not immune.is_empty():
 		out.append(UiText.t("strip.special_immune") % UiText.t("tip.list_sep").join(immune))
+	if not spec.halved_buffs.is_empty():     # AILMENT-01
+		out.append(UiText.t("strip.special_halved") % UiText.t("tip.list_sep").join(spec.halved_buffs.map(func(id: StringName) -> String: return Names.of(lib.get(id)))))
 	for p in spec.passives:
 		var n := p as PassiveNote
 		var line := n.name
@@ -436,6 +438,15 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 			_draw_fit(tag, text_font(lines[i], sub_bold), sub_pos + Vector2(0, line_h * i), lines[i], sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
 	elif not narrow:     # SMALL-READ-01：战前签上只有图标和一个数，小字那行在悬浮窗里
 		_draw_fit(tag, text_font(String(b["sub"]), sub_bold), sub_pos, String(b["sub"]), sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
+	if bool(b.get("up", false)):     # TRAVEL-LIGHT-01：背得轻有好处，字后面一支小的上箭头
+		var font := text_font(String(b["sub"]), sub_bold)
+		var span := tag.size.x - sub_pos.x - TEXT_RIGHT_PAD
+		var px := paper_size(font, String(b["sub"]), sub_size, span) if _inlay == "" else TextFit.size_for(font, String(b["sub"]), sub_size, span, MIN_TEXT_SIZE)
+		var h := px * 0.72
+		var at := Vector2(minf(sub_pos.x + font.get_string_size(String(b["sub"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + h * 0.75, tag.size.x - h * 0.45), sub_pos.y)
+		var ink: Color = b["sub_color"]
+		tag.draw_line(at, at - Vector2(0, h * 0.7), ink, maxf(1.6, h * 0.18), true)
+		tag.draw_colored_polygon([at - Vector2(0, h), at + Vector2(h * 0.42, -h * 0.45), at + Vector2(-h * 0.42, -h * 0.45)] as PackedVector2Array, ink)
 	var seal := UiTheme.art_cached(ART + String(SEAL_ART[kind]))
 	if seal != null:
 		var side := seal.get_size() * seal_scale
@@ -507,8 +518,8 @@ func _load_words(run: RunState) -> Dictionary:
 		lv = used
 	var level_name := run.encumbrance.name_of(lv)
 	return {"main": main, "sub": level_name,
-		"main_color": _load_ink(level_name, lv) if _inlay == "narrow" and lv > 0 else _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0,
-		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "") + eased}
+		"main_color": _load_ink(level_name, lv) if _inlay == "narrow" and lv > 0 else _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0, "up": run.light_regen() > 0,
+		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "\n" + UiText.t("strip.light") % run.light_regen() if run.light_regen() > 0 else "") + eased}
 
 
 ## 出手的几件各自约多少 DPS（3.1 待定：列）

@@ -199,7 +199,7 @@ static func _rows(id: StringName, spec: CombatantSpec) -> Array:
 		&"ice_crack":
 			return [[COUNT, "g", "双方出手满 %d 次，各受 %d 伤害", "Every %d attacks by both sides, both take %d damage", [IceCrack.EVERY, IceCrack.DAMAGE], IceCrack.EVERY]]
 		&"ice_fall":
-			return [[FORM, "w", "背着你的包，左右翻过来，只有 %d%%", "Carries your pack mirrored, at %d%% strength", [IceFall.PCT]],
+			return [[FORM, "w", "背着你的包，左右翻过来", "Carries your pack mirrored", []],
 				[COUNT, "g", "每 %s 秒，它掉下最靠边的一列", "Every %s s its outermost column falls away", [_sec(IceFall.EVERY)], StatMath.to_int(IceFall.EVERY)]]
 		&"lamp_dim":
 			return [[HEX, "w", "每次命中有 %d%% 机会扑暗提灯", "Each hit has a %d%% chance to dim your lantern", [LampDim.CHANCE]]]

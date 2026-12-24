@@ -8,7 +8,7 @@ const FACTION := &"hunters"
 const HOUSE := &"bait_house"
 const DRESS := &"full_dress"
 const RELEASE := &"release_log"
-const PRICE := 30
+const PRICE := 24
 
 
 static func has(meta: MetaState, effect: StringName) -> bool:

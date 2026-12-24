@@ -171,6 +171,10 @@ func open(payload: Dictionary) -> void:
 	var m := flow.meta
 	flow.ensure_market()     # 251：有集市却没货（老档、开发区改了级数）先上一次
 	flow.sync_commissions()     # 342 B2：够格的剧情自动接上（教程刚走完的三份引导单就在这里接）
+	UseRows.follow = follow_use     # USE-01：悬浮窗里点一条用处就翻过去
+	tree_exiting.connect(func() -> void:
+		if UseRows.follow == follow_use:
+			UseRows.follow = Callable())
 	_home_bg_name = backdrop_of("expedition")     # 271：进基地第一眼就是出征页 —— 起始底图直接铺它，不要每次进来淡一次
 	_home_bg = UiTheme.dress_backdrop(_backdrop(), _home_bg_name, "HomeBackdrop", true)     # 每次回基地都要它：留着不重读（重读一张整屏图约 50 ms）
 	_margin = MarginContainer.new()
@@ -3104,6 +3108,31 @@ func _turn_in(row: Control, by: int) -> bool:
 		return false
 	keys[at].pressed.emit()
 	return true
+
+
+## USE-01：翻到一处用处 —— 那一页、那一项（[ItemUses] 的种类和编号）
+func follow_use(kind: StringName, id: StringName) -> void:
+	match kind:
+		ItemUses.SMITHY, ItemUses.CHARM:
+			show_tab("smithy")
+			_smithy.jump_to(id)
+		ItemUses.TECH:
+			show_tab("tech")
+			tech_panel().select(id)
+		ItemUses.CANTEEN, ItemUses.BREW:
+			show_tab("canteen")
+			if page() == "canteen":
+				_canteen.show_brew(kind == ItemUses.BREW)
+				if kind == ItemUses.CANTEEN and id != &"":
+					_canteen.reveal_menu(int(String(id)))
+		ItemUses.ALCHEMY:
+			show_tab("alchemy")
+		ItemUses.COMMISSION:
+			var d := Commissions.def(id)
+			show_tab("commission_story" if d != null and Commissions.is_story(d) else "commission_regular")
+			_commissions.reveal(id)
+		ItemUses.CARGO:
+			show_tab("commission_cargo")
 
 
 ## 164：点左列一个页签。264：页签单选 —— 再点选中的不动（没有「家」了），只把按下态补回来

@@ -34,4 +34,4 @@ static func consume(meta: Dictionary) -> void:
 static func _rate(rank: int) -> int:
 	if rank <= 0:
 		return 0
-	return mini(rank, 3) * 5
+	return mini(rank, 3) * 4

@@ -20,5 +20,12 @@ extends Resource
 ## 作者 2026-11-30：常备货 —— 点名、不看标签，也不受本级稀有度上限（1 级就卖）。杂货铺靠它常备铁匠铺 1 级基础配方的料，
 ## 新玩家接了「照抄也要做得出」能直接买齐（项目原则：接委托不依赖当下能否完成）
 @export var staple_ids: Array[StringName] = []
+## 到了几级才常备的货（`{道具 id: 集市级数}`）：不看标签和稀有度上限，价钱照旧。杂货铺二级起卖钢锭
+@export var staple_from: Dictionary = {}
 ## 点名不进这个摊（集市整体的排除在 [member MarketRules.excluded_ids]）
 @export var excluded_ids: Array[StringName] = []
+
+
+## 这一件在 [param lv] 级是不是常备
+func is_staple(item_id: StringName, lv: int) -> bool:
+	return staple_ids.has(item_id) or (staple_from.has(String(item_id)) and lv >= int(staple_from[String(item_id)]))

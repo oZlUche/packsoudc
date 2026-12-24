@@ -16,13 +16,12 @@
       },
       "outcomes": [
         {
-          "type": "pass_time",
-          "actions": 2
+          "type": "pass_time"
         },
         {
           "type": "give_pool_item",
           "pool": "metal_salvage",
-          "count": 2
+          "count": 4
         },
         {
           "type": "say",
@@ -34,9 +33,9 @@
       ]
     },
     {
-      "label": "把自己的铁插上去，等一会儿（倒计时 −{pass_time_actions}，{item:iron_ore}换{item:struck_timber}）",
+      "label": "插上自己的铁（倒计时 −{pass_time_actions}，{item:iron_ore}换{item:struck_timber}和金属材料）",
       "labels": {
-        "en": "Set your own iron up there and wait (Countdown −{pass_time_actions}, {item:iron_ore} for {item:struck_timber})"
+        "en": "Plant your iron (Countdown −{pass_time_actions}, {item:iron_ore} for {item:struck_timber}, metal)"
       },
       "requires": [
         {
@@ -56,6 +55,11 @@
         {
           "type": "give_item",
           "item": "struck_timber"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "metal_salvage",
+          "key": "slag"
         },
         {
           "type": "say",
