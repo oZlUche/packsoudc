@@ -9,7 +9,7 @@ extends RefCounted
 const KNOWN_OFF := ["bark_hands", "blessed_longbow", "bone_greatsword", "bonefang_dagger",
 	"boneiron_club", "bonesteel_greatsword", "brazier_hook", "composite_bow", "decapitator_blade",
 	"dragoon_lance", "duelist_rapier", "execution_blade", "executioner_axe", "festering_blade", "flame_meteor_maul", "foreman_pick",
-	"frost_bonesteel_greatsword", "glazed_knife", "granite_maul", "heavy_crossbow", "longbow", "matriarch_talon", "meteor_maul", "mithril_sword", "ring_axe",
+	"frost_bonesteel_greatsword", "glazed_knife", "granite_maul", "heavy_crossbow", "juggling_axes", "longbow", "matriarch_talon", "meteor_maul", "mithril_sword", "ring_axe",
 	"ship_anchor", "spiked_club", "steel_bow", "steel_crossbow", "steel_greatsword", "storm_maul", "swift_darts", "thunder_boneiron_club",
 	"thunder_maul", "tide_whip", "toll_pike", "toll_ruler"]
 ## 403：伤害、耐力 ×1.2 后（取整）骨战斧 / 骨双斧 / 骨牙双刃回到一档内，决斗细剑估高两档
@@ -20,6 +20,7 @@ const KNOWN_OFF := ["bark_hands", "blessed_longbow", "bone_greatsword", "bonefan
 ## WEAPON-01：琉璃小刀越打越钝，估算器只看第一下的伤害，估高两档；收费长矛靠对手出手来提速，估算器看不见，估低两档。实打见设计稿 2026-12-23-weapons-with-habits.md 的胜率表
 ## MAP03-C：雷殿重锤 2×3 双手，同样按格数估低
 ## 175：溃烂之刃的桥收进菌血，只剩出手盖血印，估出来低两档；273：三根新杖乘上威力系数后回到一档内
+## THROW-01：三把小斧三件一组，估算器只看单独一把，天上两把以上的加伤也看不见，估低两档；三把一起实打见工作中记录
 const ITEMS := "res://data/items"
 const TMP := "user://test_power_weights_151.json"
 

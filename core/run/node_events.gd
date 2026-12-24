@@ -1244,7 +1244,11 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		_write_trace(trace, result, node, fought, me, enemy, limit, rng_seed)
 	if diag != null:
 		diag.expected = BattleDiagPack.summary(result)
+		diag.learn(me, enemy)
 		BattleDiagnostics.write(diag, BattleDiagnostics.stem_of(diag.meta))
+	for fighter: CombatantSpec in [me, enemy]:
+		if fighter.throws != null:
+			fighter.throws.close()     # THROW-01
 	var won := result.winner == 0
 	if not race_cargo.is_empty():
 		var ratio: Variant = BattleMetrics.hp_ratio(result,1)

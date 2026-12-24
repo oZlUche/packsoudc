@@ -218,6 +218,8 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 		if side.trick != null:
 			side.trick.item_fired(ctx, owner.side, rt.source_uid, owner.tags_of(rt.source_uid).has(&"weapon"))
 	rc.fire_seq = seq
+	if owner.throws != null:
+		owner.throws.acted[rt.source_uid] = true     # THROW-01 扔包
 	WeaponHabits.on_fired(ctx, owner, rt)     # WEAPON-01 拦路长枪
 	WeaponHabits.on_strike(ctx, owner, rt)
 	Gloves.on_fired(owner, rc)     # GLOVE-01 铁手套
