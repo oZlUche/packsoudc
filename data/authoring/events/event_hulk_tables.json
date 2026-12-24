@@ -21,7 +21,7 @@
         {
           "type": "give_item",
           "item": "ship_nail",
-          "count": 2
+          "count": 6
         },
         {
           "type": "say",
@@ -52,7 +52,7 @@
         },
         {
           "type": "change_money",
-          "amount": 20
+          "amount": 40
         },
         {
           "type": "say",

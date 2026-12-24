@@ -57,6 +57,8 @@ func open(_payload: Dictionary) -> void:
 		return target != _cart.bed or _cart.why_not(inst) == ""
 	_drag.drag_finished.connect(_on_drag_finished)
 	_cart.bed.changed.connect(_refresh)
+	var run := flow.run     # 收屏那一帧局已经放掉，撤回那份还会再看一眼
+	_board_hands([_view, _inv.board_view], func() -> Array: return [[_cart.bed, run.board, run.storage]], keys, 1)
 	_refresh()
 
 

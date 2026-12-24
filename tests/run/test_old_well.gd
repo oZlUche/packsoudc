@@ -99,7 +99,7 @@ static func run_bottom(t: TestCase) -> void:
 	t.eq(CountdownModule.of(r).left(), 4, "钟没动")
 	t.eq(m.sent, got, "影子换回真的")
 	t.eq(r.board.to_dict(), own, "自己的包还是没动")
-	t.check(f.well_go() and r.end_reason == SideAreaDef.HOME, "回营地")
+	t.check(f.well_go() and S.parting(f) != null and r.end_reason == SideAreaDef.HOME, "挑一件，回营地")
 	var home := f.result.carried.map(func(i: ItemInstance) -> StringName: return i.def.id)
 	for id in got:
 		t.check(home.has(id), "%s 带回来了" % id)
@@ -186,7 +186,7 @@ static func run_clock(t: TestCase) -> void:
 	var n := m.kept.size()
 	t.check(f.well_confirm(), "抓紧")
 	t.eq([m.sent.size(), m.sent[0]], [n + 1, safe], "留下的加上送上去的")
-	t.check(f.well_go() and f.result.outcome == &"extracted", "算成功回营")
+	t.check(f.well_go() and S.parting(f) != null and f.result.outcome == &"extracted", "挑一件，算成功回营")
 	f.meta.side_waits.clear()
 	m = _begin(f)
 	_down_to(f, 1)

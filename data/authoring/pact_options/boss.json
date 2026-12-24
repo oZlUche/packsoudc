@@ -1,0 +1,71 @@
+{
+  "id": "boss",
+  "display_name": "首领",
+  "display_names": {
+    "en": "Bosses"
+  },
+  "order": 9,
+  "ranks": [
+    {
+      "text": "首领生命 +{boss_hp_percent}%、速度 +{boss_speed_percent}%",
+      "texts": {
+        "en": "Bosses +{boss_hp_percent}% HP, +{boss_speed_percent}% speed"
+      },
+      "fields": {
+        "boss_hp_percent": 25,
+        "boss_speed_percent": 20
+      }
+    },
+    {
+      "points": 2,
+      "text": "首领换成强化版，多带一件独有道具",
+      "texts": {
+        "en": "Bosses are upgraded and carry a unique item"
+      },
+      "fields": {
+        "boss_upgrades": {
+          "core_guardian": {
+            "title": "誓约守卫",
+            "titles": {
+              "en": "Oathbound Guardian"
+            },
+            "item": "oath_sigil"
+          },
+          "great_clock": {
+            "title": "永动大钟",
+            "titles": {
+              "en": "Perpetual Clock"
+            },
+            "item": "perpetual_pendulum"
+          }
+        }
+      }
+    },
+    {
+      "points": 2,
+      "text": "一名精英守卫首领：守卫活着，首领就有增援",
+      "texts": {
+        "en": "An elite guards the boss: while it lives, the boss gets reinforcements"
+      },
+      "fields": {
+        "guard_core": {
+          "pools": {
+            "clockwork": "spare_mainspring",
+            "standard_ruins": "rally_horn"
+          },
+          "beast": "beast_king_pact",
+          "reinforce": {
+            "spare_mainspring": "guard_mainspring",
+            "rally_horn": "guard_horn",
+            "beast_king_pact": {
+              "fire": "guard_pact_fire",
+              "ice": "guard_pact_ice",
+              "lightning": "guard_pact_lightning",
+              "poison": "guard_pact_poison"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

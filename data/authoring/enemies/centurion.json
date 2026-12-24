@@ -10,9 +10,10 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 245,
+    "max_hp": 150,
     "block": 2
   },
+  "damage_scale": 0.62,
   "signature": [
     "shortsword",
     "round_shield"

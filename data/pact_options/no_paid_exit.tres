@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_xqusb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_4tu8i"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_7mun7"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="4_glfel"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="5_5ouyx"]
+
+[sub_resource type="Resource" id="Resource_nswc2"]
+script = ExtResource("4_glfel")
+no_paid_extract = true
+
+[sub_resource type="Resource" id="Resource_irwbh"]
+script = ExtResource("1_xqusb")
+text = "不设付费撤离点，只剩会关闭的那个"
+texts = {
+"en": "No paid extraction point; only the closing one remains"
+}
+fields = SubResource("Resource_nswc2")
+
+[resource]
+script = ExtResource("5_5ouyx")
+id = &"no_paid_exit"
+display_name = "付费撤离关闭"
+display_names = {
+"en": "No Paid Exit"
+}
+order = 6
+ranks = Array[ExtResource("1_xqusb")]([SubResource("Resource_irwbh")])

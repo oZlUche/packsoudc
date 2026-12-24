@@ -225,13 +225,15 @@ static func run_leg(t: TestCase) -> void:
 	var c := _content()
 	var base := {}
 	var f := _linked(t, c, [&"round_shield"], func(g: GameFlow) -> void:
+		g.run.difficulty = Pact.compose(Pact.legacy(3))     # 【构造】契约局（和开局一样三处都写），看第一张图记没记点数
+		g.run.difficulty_id = g.run.difficulty.id
+		g.run.difficulty_rules = JSON.stringify(ResourceSnapshot.dump(g.run.difficulty))
 		base.merge({"runs": g.meta.runs, "ware": g.meta.warehouse.items().size(), "kills": g.meta.boss_kills, "funds": g.meta.funds, "stock": JSON.stringify(g.meta.to_dict().get("market", {}))}))
 	var m := f.meta
 	t.eq([m.boss_kills, m.core_clears.has(&"free_mode"), m.has_unlock(&"main:clockwork_hourglass"), m.core_kills.get("free_mode", [])],
 		[int(base["kills"]) + 1, true, true, ["colossus"]], "核心、下一张图")
 	t.eq(m.chapter_extractions_of(&"free_mode"), 1, "这张图算走通一次")
-	if f.run.difficulty.grants_unlock != &"":
-		t.check(m.has_unlock(f.run.difficulty.grants_unlock), "难度推进")
+	t.eq([m.pact_best, m.has_unlock(Pact.UNLOCK)], [Pact.points(Pact.legacy(3)), true], "记下最高契约点数（466）")
 	t.eq(m.warehouse.items().size(), int(base["ware"]) + 1, "送回营的进了仓库")
 	t.check(m.extracted_defs.has("round_shield") and int(m.codex.get("round_shield", 0)) == 1, "图鉴和带出都记上")
 	t.eq([m.runs, m.settled_runs.has(f.run.run_id), JSON.stringify(m.to_dict().get("market", {}))], [base["runs"], false, base["stock"]], "出征次数、市场还没动")

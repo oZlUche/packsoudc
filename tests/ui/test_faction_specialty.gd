@@ -144,10 +144,9 @@ static func frame_none_is_same(t: TestCase, root: Window) -> void:
 		var run := _depart(t, game, setup)
 		t.check(SpecialtyModule.of(run) == null, "没有这个模块")
 		var d := run.to_dict()
-		for k in ["run_id", "started", "started_at"]:
+		for k in ["started", "started_at"]:
 			d.erase(k)
-		(d.get("battle_receipt", {}) as Dictionary).erase("run_key")     # 也是这一局的编号
-		texts.append(JSON.stringify(d))
+		texts.append(JSON.stringify(d).replace(String(d["run_id"]), "run"))     # 每局现编的编号，战后实收和大地之神那几处也记着
 		t.check(not game.flow.meta.commissions.to_dict().has("trials") and not game.flow.meta.commissions.to_dict().has("last_specialty"), "局外存档也没有新键")
 		_close(game)
 	t.eq(texts[0].length(), texts[1].length(), "存档一样长")

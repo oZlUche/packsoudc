@@ -87,20 +87,23 @@ var commissions_open: bool = true
 var leave_ground_warn: bool = true
 ## 435（作者 12-05）：战斗回放里的伤害统计悬浮窗展开着没有（默认展开；点标题右边的圆钮收成一条）
 var damage_meter_open: bool = true
-## 大地之神六项试验各自的开关（原来共用 `earth_trial` 一个）。都默认关；只在开发包的设置里能拨，互不影响
+## 大地之神六项试验各自的开关（原来共用 `earth_trial` 一个）。LIVE-EARTH-01（作者 12-24 选「六项都放行」）：都默认开；
+## 只在开发包的设置里能拨，互不影响
 ## 万神院「免费试摆」，窗里可「再借一面盾」
-var earth_free_trial: bool = false
+var earth_free_trial: bool = true
 ## 战后写大地守护给了谁
-var earth_battle_facts: bool = false
+var earth_battle_facts: bool = true
 ## 普通选牌时试用「分担防护」，发现后跨局保留。出发时定，局中改了只管下一趟
-var earth_share: bool = false
+var earth_share: bool = true
 ## 神坛改信前先看取舍
-var earth_convert_preview: bool = false
+var earth_convert_preview: bool = true
 ## 地图背包里拖盾看守护变化。出发时定
-var earth_drag_preview: bool = false
+var earth_drag_preview: bool = true
 ## 质变选牌时用自己的背包试摆。出发时定
-var earth_pack_layout: bool = false
+var earth_pack_layout: bool = true
 const EARTH_SWITCHES: Array[String] = ["earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout"]
+## 放行之前的设置文件里六项都写着关，不是谁选的：没有这个键就当六项都开着，存过一次以后照文件里的来
+const EARTH_LIVE := "earth_live"
 ## 六项一起拨：设成真 / 假 = 六项都改；读出来为真 = 六项都开着。不单独写进文件
 var earth_trial: bool:
 	get:
@@ -183,6 +186,7 @@ func to_dict() -> Dictionary:
 		"leave_ground_warn": leave_ground_warn,
 		"damage_meter_open": damage_meter_open,
 		"expedition_bags": expedition_bags,
+		EARTH_LIVE: true,
 		"earth_free_trial": earth_free_trial,
 		"earth_battle_facts": earth_battle_facts,
 		"earth_share": earth_share,
@@ -201,11 +205,11 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		return s
 	for k in BOOLS:
 		s.set(k, bool(d.get(k, s.get(k))))
-	if bool(d.get("earth_trial", false)) and not EARTH_SWITCHES.any(func(k: String) -> bool: return d.has(k)):
-		s.earth_trial = true     # 拆开之前的设置文件：那一个开着 = 六项都开着
-		if not P07_SWITCHES.any(func(k: String) -> bool: return d.has(k)):
-			for k in P07_SWITCHES:
-				s.set(k, true)     # 拆开之前，一线候选也挂在那一个开关上：老文件照旧开着
+	if not d.has(EARTH_LIVE):
+		s.earth_trial = true
+	if bool(d.get("earth_trial", false)) and not (EARTH_SWITCHES + P07_SWITCHES).any(func(k: String) -> bool: return d.has(k)):
+		for k in P07_SWITCHES:
+			s.set(k, true)     # 拆开之前，一线候选也挂在那一个开关上：老文件照旧开着
 	if not s.stele_numeral_picked:
 		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))

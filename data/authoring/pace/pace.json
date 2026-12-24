@@ -7,6 +7,7 @@
     {"id": "callers", "after": 1, "name": "营地门口的来客", "camp": "expedition"},
     {"id": "elite_origins", "after": 1, "name": "来头不同的精英", "commissions": ["hunters_named_elites"]},
     {"id": "hands", "after": 2, "name": "要动手的事"},
+    {"id": "belt_line", "after": 2, "name": "没停下来的流水线"},
     {"id": "odd_chests", "after": 2, "name": "几种特别的箱子"},
     {"id": "locked_store", "after": 2, "name": "上锁的仓房"},
     {"id": "odd_shops", "after": 2, "name": "怪店"},

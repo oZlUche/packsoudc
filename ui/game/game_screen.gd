@@ -26,6 +26,8 @@ var _bg_rect: ColorRect = null
 var _drag: DragLayer = null
 ## 停在道具上的悬浮说明（节点屏由 [method _mount_bag] 造；地图屏的背包浮窗自己造）
 var _tip: HoverTip = null
+## 这一屏小棋盘的光标和【撤回】（没有小棋盘 = null）
+var hands: BoardHands = null
 ## 157：叠层的石板框（[method _centered_panel] 造）；底屏没有
 var _overlay_frame: OverlayFrame = null
 ## 157 补充三：底屏的那一整块大石板（[method _slab_screen] 造）；叠层、基地、地图没有
@@ -321,6 +323,17 @@ func _tip_double(view: ContainerView, label_key: String) -> void:
 		return [ItemActions.make(&"quick", UiText.t(label_key), func(): view.item_double_clicked.emit(view, uid))]
 
 
+## BOARD-SAME-01：这一屏的几块棋盘配上光标和【撤回】，键放进 [param keys]（[param at] = 排第几，负数从后数）
+func _board_hands(views: Array, rooms: Callable, keys: Container = null, at: int = -1) -> BoardHands:
+	hands = BoardHands.on(self, _drag, views, rooms)
+	if keys != null:
+		var b := ScrollKey.make(UiText.t("board.undo"), func() -> void: hands.back())
+		hands.bind_key(b)
+		keys.add_child(b)
+		keys.move_child(b, at)
+	return hands
+
+
 ## 230：棋盘上「双击做的那件事」那颗按钮换个名字（放进保险箱、放上祭品台……）；[param ok] = `func(inst) -> String` 不让放的原因，空串 = 能放
 func _tip_quick(inv: InventoryPanelScript, label_key: String, ok: Callable = Callable()) -> void:
 	inv.quick_action = func(inst: ItemInstance) -> ItemActions.Action:
@@ -553,7 +566,14 @@ func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "",
 	page.get_child(0).add_child(panel)
 	var col := _vbox(10)
 	panel.content.add_child(col)
+	var many := {}     # 一样的几件并成一行，写 ×几
 	for inst in items:
+		many[Names.of_item(inst)] = int(many.get(Names.of_item(inst), 0)) + 1
+	for inst in items:
+		var n := int(many.get(Names.of_item(inst), 0))
+		if n == 0:
+			continue
+		many.erase(Names.of_item(inst))
 		var row := _hbox(12)
 		row.name = "Gift"
 		var icon := TextureRect.new()
@@ -562,7 +582,7 @@ func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "",
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(icon)
-		var name_l := _label(Names.of_item(inst), 18, UiPalette.rarity_color(inst.def.rarity))
+		var name_l := _label(Names.of_item(inst) + (" ×%d" % n if n > 1 else ""), 18, UiPalette.rarity_color(inst.def.rarity))
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(name_l)
 		col.add_child(row)
@@ -573,6 +593,21 @@ func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "",
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(ok)
 	return page
+
+
+## 几件里挑一件的那一排（[method StillLoftBox.drawer_row]）：停在哪件上，就看哪件的整张悬浮窗
+func _drawer_tips(row: Container, ids: Array) -> void:
+	if _tip == null:
+		_tip = HoverTip.new()
+		add_child(_tip)
+	for i in ids.size():
+		var b := row.find_child("Take%d" % i, true, false) as Button
+		if b == null:
+			continue
+		var def := flow.items.get_def(StringName(String(ids[i])))
+		b.tooltip_text = ""
+		b.mouse_entered.connect(func() -> void: _tip.show_item(ItemTooltip.describe_full(ItemInstance.create(def, 0)), b.get_global_rect().end, b.get_global_rect()))
+		b.mouse_exited.connect(_tip.hide_tip)
 
 
 ## 统一教程（方案 §8.2）：「跳过剩余教程」的确认页 —— 基地出征页和局内暂停菜单共用一张：说明、要补的金币和道具、【跳过】【接着学】。

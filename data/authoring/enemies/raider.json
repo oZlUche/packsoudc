@@ -8,8 +8,9 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 90
+    "max_hp": 75
   },
+  "damage_scale": 0.86,
   "item_tags": [
     "rapid",
     "melee",

@@ -27,13 +27,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "mechanism_parts"
+          "pool": "mechanism_parts",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "人偶咔哒一声低头，从柜台下推出{reward_name}。",
+          "text": "人偶咔哒一声低头，从柜台下推出{reward_names}。",
           "texts": {
-            "en": "The automaton bows with a click and slides the {reward_name} out from under the counter."
+            "en": "The automaton bows with a click and slides the {reward_names} out from under the counter."
           }
         }
       ]

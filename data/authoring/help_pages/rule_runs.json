@@ -6,9 +6,9 @@
   },
   "group": "map_start",
   "order": 31,
-  "text": "打赢过任意一张主图的首领后，出发页多一栏「立个规矩」。五条里选一条，进图后做不到的事就做不了。\n\n守到底并成功撤离，陈列室的墙上多一道刻痕，不给金币和道具。半路随时可以放弃，别的照旧。",
+  "text": "打赢过任意一张主图的首领后，选地图那一页的「这趟另外」里多一行「立个规矩」。五条里选一条，进图后做不到的事就做不了。\n\n守到底并成功撤离，陈列室的墙上多一道刻痕，不给金币和道具。半路随时可以放弃，别的照旧。",
   "texts": {
-    "en": "Once you've beaten any main map's boss, the expedition page offers \"Set a rule\". Pick one of the five, and whatever it forbids can't be done on the map.\n\nKeep it to the end and extract, and the gallery wall gains a mark. It pays no Gold or items. You can give up the rule at any time and nothing else changes."
+    "en": "Once you've beaten any main map's boss, \"This trip only\" on the map page offers \"Set a rule\". Pick one of the five, and whatever it forbids can't be done on the map.\n\nKeep it to the end and extract, and the gallery wall gains a mark. It pays no Gold or items. You can give up the rule at any time and nothing else changes."
   },
   "related": [
     "linked_trip",

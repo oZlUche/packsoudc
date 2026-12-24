@@ -17,6 +17,9 @@ var _offset := Vector2i.ZERO
 var _rotation := 0
 var _members: Array[int] = []
 var _last := []
+var _cursors: Array[BoardCursor] = []
+## 手停在哪儿（窗内坐标）
+var _at := Vector2.ZERO
 var _names := {}
 ## P04「试试留空」：演示模式（开窗前设）—— 草稿局（[EmptySlotDemo]）、没有「确认摆放」，换成「完成」；
 ## 关窗时回调 [member on_end]（真 = 这次成功改变过布局，[member LayoutTrial.changed_once]；按「完成」还是关窗不影响），宿主记体验状态、给来源提示
@@ -63,6 +66,10 @@ func start(run: RunState) -> void:
 	frame.size = grid.size + Vector2.ONE * frame.inset() * 2
 	frame.position = Vector2(22, 72) + (area - frame.size) * 0.5
 	grid.grab_requested.connect(_grab)
+	grid.item_double_clicked.connect(func(_v: ContainerView, uid: int) -> void: quick(uid))
+	_cursors = [] as Array[BoardCursor]
+	BoardCursor.on(grid, TrialHand.new(self), _cursors)
+	BoardCursor.on(_list, BoardHand.RowHand.new(_bench_keys, _pick_at, TrialHand.new(self), 1), _cursors)
 
 	_label(bg, Vector2(26, 478), Vector2(625, 42), 17).text = UiText.t(_bench_key())
 	_tray.position = Vector2(26, 523)
@@ -148,6 +155,38 @@ func _pick(uid: int) -> void:
 	_begin(uid, Vector2i.ZERO, [])
 
 
+func _bench_keys() -> Array:
+	return _list.get_children()
+
+
+func _pick_at(i: int, twice: bool) -> void:
+	var uid: int = trial.bench()[i]
+	if twice:
+		quick(uid)
+	else:
+		_pick(uid)
+
+
+## 双击：棋盘上的收进暂存，暂存的放到第一个放得下的地方
+func quick(uid: int) -> bool:
+	if _uid != 0:
+		_cancel_drag()
+	var home := trial.board.get_item(uid)
+	var ok := false
+	if home != null:
+		ok = trial.move(uid, home.origin, home.rotation, [], true)
+	else:
+		var spot := trial.board.find_first_fit(trial.item(uid).def)
+		if spot["found"]:
+			ok = trial.move(uid, spot["origin"], spot["rotation"])
+		else:
+			trial.reason = "trial.invalid"
+	_refresh()
+	if not ok:
+		_hint.text = UiText.t(trial.reason)
+	return ok
+
+
 func _grab(_view: ContainerView, uid: int, pos: Vector2) -> void:
 	if _uid != 0 or not trial.board.has_item(uid):
 		return
@@ -176,26 +215,74 @@ func _handle(event: InputEvent) -> void:
 		return
 	if _uid == 0:
 		return
+	if event is InputEventKey:
+		if event.pressed and not event.echo and InputKeys.is_key_of(event, InputKeys.ROTATE_CW):
+			_turn(1)
+			set_input_as_handled()
+		elif event.pressed and not event.echo and InputKeys.is_key_of(event, InputKeys.ROTATE_CCW):
+			_turn(-1)
+			set_input_as_handled()
+		return
 	if event is InputEventMouseMotion:
 		_hover(event.position)
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			_cancel_drag()
 		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and event.pressed:
-			if not _members.is_empty():
-				_hint.text = UiText.t("trial.group")
-			else:
-				var span := trial.item(_uid).def.shape.size_rotated(_rotation)
-				var cw: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
-				_offset = Vector2i(span.y - 1 - _offset.y, _offset.x) if cw else Vector2i(_offset.y, span.x - 1 - _offset.x)
-				_rotation = posmod(_rotation + (1 if cw else -1), 4)
-				_hover(event.position)
+			_turn(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click and not trial.board.has_item(_uid):
+			quick(_uid)
 		elif event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 			_drop(event.position)
 		set_input_as_handled()
 
 
+## 拿着转一步，抓着的那一格跟着转
+func _turn(step: int) -> void:
+	if _uid == 0:
+		return
+	if not _members.is_empty():
+		_hint.text = UiText.t("trial.group")
+		return
+	var span := trial.item(_uid).def.shape.size_rotated(_rotation)
+	_offset = Vector2i(span.y - 1 - _offset.y, _offset.x) if step > 0 else Vector2i(_offset.y, span.x - 1 - _offset.x)
+	_rotation = posmod(_rotation + step, 4)
+	_hover(_at)
+
+
+## 键盘、手柄在试摆棋盘上按格走
+class TrialHand extends BoardHand.GridHand:
+	var win
+
+	func _init(p_win) -> void:
+		super(p_win.grid, null, p_win._undo)
+		win = p_win
+
+	func holding() -> bool:
+		return win._uid != 0
+
+	func pick(c: Vector2i) -> void:
+		var uid := view.uid_at_cell(c)
+		if uid != GridInventory.EMPTY_UID:
+			win._grab(view, uid, rect(c).get_center())
+			hover(c)
+
+	func hover(c: Vector2i) -> void:
+		if holding():
+			win._hover(at(c))
+
+	func put(c: Vector2i) -> void:
+		win._drop(at(c))
+
+	func turn(step: int) -> void:
+		win._turn(step)
+
+	func cancel() -> void:
+		win._cancel_drag()
+
+
 func _hover(pos: Vector2) -> void:
+	_at = pos
 	var at := grid.cell_at_global(pos) - _offset
 	var park := _tray.get_global_rect().has_point(pos)
 	var on_board := grid.get_global_rect().has_point(pos)

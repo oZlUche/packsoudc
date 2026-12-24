@@ -49,6 +49,8 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 	s.event_defs = ctx["events"]
 	if s.travel.current_id < 0 and not s.map.entry_ids.is_empty():
 		s.pick_spawn(SameRoad.spawn(s.map, int(row["seed"])) if not layout.is_empty() else s.map.entry_ids[0])
+	if bool(cfg.get("skip_core", false)):     # MAP-EVEN-01：首领另外量，机器人不找他
+		_skip[s.get_instance_id()] = s.map.node_ids().filter(func(id: int) -> bool: return s.map.get_node(id).type == &"core")
 	var stat := {"actions": 0, "bounty": 0, "refresh": 0}
 	_settle(s, stat)
 	var strategy := String(row["strategy"])
@@ -90,6 +92,10 @@ static func play(ctx: Dictionary, cfg: Dictionary) -> Dictionary:
 		"score_veteran": veteran, "lit": lit, "insight": rules.insight_for(total), "insight_veteran": rules.insight_for(veteran),
 		"battles": r.battles_won, "elites": r.elite_won, "bosses": r.boss_won, "searches": r.searches,
 		"bounty": _bounty_count(s), "refresh_used": int(stat["refresh"])})
+	var cd := CountdownModule.of(s)
+	var here := s.map.get_node(s.travel.current_id)
+	row.merge({"loot_net": r.loot_net, "clock": float(cd.spent()) / cd.limit() if cd != null and cd.has_countdown() else 0.0,
+		"reason": String(r.reason), "at": String(here.type) if here != null else "", "lost": r.battles_lost})
 	_closed_exits.erase(s.get_instance_id())
 	_skip.erase(s.get_instance_id())
 	s.dispose()
@@ -220,6 +226,8 @@ static func _path(s: RunState, from: int, to: int) -> Array[int]:
 		for nb in g.neighbors(here):
 			var n := g.get_node(int(nb))
 			var step := 10 if n != null and not n.is_visited() and int(nb) != to and NodeEvents.effective_type(n) in [&"battle", &"elite", &"core"] else 1
+			if step > 1 and n.type == &"core" and (_skip.get(s.get_instance_id(), []) as Array).has(int(nb)):
+				step = 60
 			var c := int(cost[here]) + step
 			if not cost.has(int(nb)) or c < int(cost[int(nb)]):
 				cost[int(nb)] = c

@@ -1,0 +1,25 @@
+{
+  "id": "eighth_step",
+  "display_name": "第八步",
+  "display_names": {
+    "en": "Step Eight"
+  },
+  "description": "下一场战斗，对手头三秒命中不了你",
+  "descriptions": {
+    "en": "In the next battle, enemy attacks miss you for the first three seconds"
+  },
+  "one_battle": true,
+  "rules": [
+    {
+      "trigger": "@on_battle_start",
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "apply_status",
+          "target": "SELF",
+          "buff": "unseen_step"
+        }
+      ]
+    }
+  ]
+}

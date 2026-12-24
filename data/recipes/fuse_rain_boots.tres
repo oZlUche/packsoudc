@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_8w37u"]
+
+[resource]
+script = ExtResource("1_8w37u")
+id = &"fuse_rain_boots"
+inputs = Array[StringName]([&"felt_boots", &"oilskin_umbrella"])
+output = &"rain_boots"
+adjacent = true

@@ -16,16 +16,17 @@
       },
       "outcomes": [
         {
-          "type": "pass_time",
-          "actions": 2
+          "type": "pass_time"
         },
         {
           "type": "give_item",
-          "item": "smoked_fish"
+          "item": "smoked_fish",
+          "count": 2
         },
         {
           "type": "give_item",
-          "item": "snow_down"
+          "item": "snow_down",
+          "count": 2
         },
         {
           "type": "say",

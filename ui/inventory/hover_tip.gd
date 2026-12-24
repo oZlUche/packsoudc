@@ -1396,10 +1396,29 @@ func windows() -> Array[TipWindow]:
 	return out
 
 
+## BOARD-SAME-01：键盘、手柄停在 [param view] 的 [param local] 处，和鼠标停上去出同一个窗；鼠标一动就还给鼠标
+var _pointed := Vector2.INF
+
+
+func point_at(view: ContainerView, local: Vector2) -> void:
+	if _panel.pinned:
+		hide_tip()
+	_pointed = view.get_global_transform() * local
+	var motion := InputEventMouseMotion.new()
+	motion.position = local
+	_on_view_input(view, motion)
+
+
+func unpoint() -> void:
+	if _pointed.is_finite():
+		_pointed = Vector2.INF
+		hide_tip()
+
+
 func _process(delta: float) -> void:
 	hold_alt(InputKeys.held(InputKeys.HIDE_TIP))     # 284 §3.5：键走动作（默认 Alt）
 	if _panel.visible:
-		tick(delta, get_global_mouse_position())
+		tick(delta, _pointed if _pointed.is_finite() else get_global_mouse_position())
 
 
 ## 作者 10-21：按住 Alt 时悬浮窗整串藏起来（松开回来，计时和钉住照旧）；藏着的窗也不挡鼠标
@@ -1645,6 +1664,8 @@ func _close_from(index: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative != Vector2.ZERO:
+		_pointed = Vector2.INF
 	if not _panel.visible:
 		return
 	var key := event as InputEventKey

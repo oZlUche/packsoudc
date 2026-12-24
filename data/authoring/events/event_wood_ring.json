@@ -33,19 +33,11 @@
       ]
     },
     {
-      "label": "贴着边摘几朵（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）",
+      "label": "贴着边摘几朵（{item:glowcap} ×{give_item_count}）",
       "labels": {
-        "en": "Pick a few along the edge (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
+        "en": "Pick a few along the edge ({item:glowcap} ×{give_item_count})"
       },
-      "requires": [
-        {
-          "type": "time_left"
-        }
-      ],
       "outcomes": [
-        {
-          "type": "pass_time"
-        },
         {
           "type": "give_item",
           "item": "glowcap"
@@ -60,24 +52,18 @@
       ]
     },
     {
-      "label": "蹲下来问问它们（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）",
+      "label": "蹲下来问问它们（{item:glowcap} ×{give_item_count}）",
       "labels": {
-        "en": "Crouch and ask (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
+        "en": "Crouch and ask ({item:glowcap} ×{give_item_count})"
       },
       "hide_when_locked": true,
       "requires": [
         {
           "type": "character_is",
           "character": "gardener"
-        },
-        {
-          "type": "time_left"
         }
       ],
       "outcomes": [
-        {
-          "type": "pass_time"
-        },
         {
           "type": "give_item",
           "item": "glowcap",

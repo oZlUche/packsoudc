@@ -235,10 +235,10 @@ static func run_together(t: TestCase) -> void:
 		var maps := JSON.stringify(f.run.map.to_dict())
 		f.run._set_phase(RunState.Phase.EXTRACTED, &"extract")
 		f._flush()
-		seen.append([maps, f.run.weather, f.run.difficulty_id, f.meta.has_unlock(hard.grants_unlock)])
+		seen.append([maps, f.run.weather, f.run.difficulty_id, f.meta.pact_best])
 		t.eq(RuleMarks.rows(f.meta, BoardVow.EACH_ONCE).size(), 0 if rule == &"" else 1, "刻痕只看规矩")
 	t.eq(seen[1], seen[0], "别的一样不差")
-	t.eq([seen[0][1], seen[0][2], seen[0][3]], [Weather.MILD, &"ascension_3", true], "天候、难度都在，难度照样推进")
+	t.eq([seen[0][1], seen[0][2], seen[0][3]], [Weather.MILD, &"ascension_3", Pact.points(Pact.legacy(3))], "天候、难度都在，难度照样推进（466：记下最高点数）")
 	Support.cleanup(PREFIX)
 
 

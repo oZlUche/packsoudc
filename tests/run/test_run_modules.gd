@@ -298,6 +298,7 @@ static func run_switches(t: TestCase) -> void:
 static func run_pause(t: TestCase) -> void:
 	t.begin("模块开关 · 暂停冻结信号和 hook，恢复复用原对象")
 	var run := RunState.new()
+	run.travel = MapTravel.new(null)
 	run.install_module(BuffModule.new())
 	run.install_module(FoodModule.new())
 	run.install_module(BeltModule.new())
@@ -308,6 +309,7 @@ static func run_pause(t: TestCase) -> void:
 	for mid in [&"belt", &"buff"]:
 		t.check(run.set_module_enabled(mid, false), "暂停 %s" % mid)
 	t.check(not run.hooks.has(&"belt_use") and not run.hooks.remove_map_buff(&"test"), "暂停后 hook 不生效")
+	run.travel.clock.spend(1)
 	run.stepped.emit(1, &"step")
 	t.eq(buff.entries[0].left, 3, "地图增益冻结")
 	t.eq(food.entries[0].left, 2, "食物照常消耗")
@@ -315,6 +317,7 @@ static func run_pause(t: TestCase) -> void:
 	for i in 2:
 		run.set_module_enabled(&"buff", true)
 		run.set_module_enabled(&"belt", true)
+	run.travel.clock.spend(1)
 	run.stepped.emit(1, &"step")
 	t.eq(food.entries[0].left, 2, "食物冻结")
 	t.eq(buff.entries[0].left, 2, "重复开启也只扣一次")

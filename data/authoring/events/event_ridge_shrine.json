@@ -95,17 +95,18 @@
       "outcomes": [
         {
           "type": "pass_time",
-          "actions": 3
+          "actions": 2
         },
         {
           "type": "give_pool_item",
-          "pool": "ridge_offerings"
+          "pool": "ridge_offerings",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "你拿起{reward_name}。钟声一直响到你走远。",
+          "text": "你拿起{reward_names}。钟声一直响到你走远。",
           "texts": {
-            "en": "You pick up the {reward_name}. The bell keeps ringing until you are far away."
+            "en": "You pick up the {reward_names}. The bell keeps ringing until you are far away."
           }
         }
       ]

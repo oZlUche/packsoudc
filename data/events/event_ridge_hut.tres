@@ -19,6 +19,7 @@ actions = 3
 
 [sub_resource type="Resource" id="Resource_i5j1v"]
 script = ExtResource("4_jrh57")
+amount = 2
 
 [sub_resource type="Resource" id="Resource_v5pjk"]
 script = ExtResource("5_iwfvi")
@@ -66,12 +67,13 @@ tags = Array[StringName]([&"material", &"wood"])
 [sub_resource type="Resource" id="Resource_ba70s"]
 script = ExtResource("10_0xvcm")
 pool = &"food_supply"
+count = 2
 
 [sub_resource type="Resource" id="Resource_rl6xq"]
 script = ExtResource("5_iwfvi")
-text = "柴堆后面藏着{reward_name}，是留给添柴的人的。"
+text = "柴堆后面藏着{reward_names}，是留给添柴的人的。"
 texts = {
-"en": "Behind the woodpile sits the {reward_name}, left for whoever adds to it."
+"en": "Behind the woodpile sits the {reward_names}, left for whoever adds to it."
 }
 
 [sub_resource type="Resource" id="Resource_e3lag"]

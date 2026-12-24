@@ -17,7 +17,7 @@ const KIND_ORDER: Array = [
 	[&"weapon"],                                       # 武器
 	[&"shield", &"armor"],                             # 盾 / 防具
 	[&"trinket", &"keepsake", &"ticket"],                         # 饰物（信物多在这儿）/ 特殊道具
-	[&"remedy", &"food"],                              # 药剂 / 食物
+	[&"remedy", &"food", &"charm"],                    # 药剂 / 食物
 	[&"ammo", &"reagent"],                             # 弹药 / 试剂
 	[&"crystal", &"material", &"component", &"part"],  # 魔晶石 / 素材 / 零件（436）/ 构件
 	[&"valuable"],                                     # 贵重品 / 其他

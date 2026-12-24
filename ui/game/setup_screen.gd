@@ -36,7 +36,6 @@ const FALLBACK_BAG := &"sack"
 
 var chapter_index: int = 0
 var character_index: int = 0
-var difficulty_index: int = 0
 ## 096：挑的预设套在 [method GameFlow.presets] 里的下标；-1 = 不带
 var preset_index: int = -1
 ## 096：棋盘上预设套的实例 uid → true（不算带入、不能拖去仓库）
@@ -104,11 +103,11 @@ var _character_btns: Array[Button] = []
 ## 180：第三页 —— 左列的地图 / 规模、中间的预览、右边的难度块
 var _map_list: VBoxContainer = null
 var _preview: MapPreview = null
-## 上一次加减的方向（翻页往哪翻）
-var _step_dir: int = 0
-## 180 补四 / 补五：难度块（〇级收成「开启挑战」按钮、≥ Ⅰ 展开，卷轴走位的动画在 [DifficultyBlock] 里）：
-## 翻页计数器牌面（180 补二 / 补三，[FlipCounter]）、加减两颗键、挑战说明的卷轴羊皮纸（180 补三，[ChallengeScroll]）都是它里面的件
-var _diff_block: DifficultyBlock = null
+## 466 契约难度（作者 12-23 定铆钉铜板）：收着是「开启挑战」铜牌，点开是九条选项各自加减的铜板（[PactPlate]）
+var _pact_plate: PactPlate = null
+## 铜板上现在的选择（`{选项 id: 级数}`，[method Pact.clean] 过的；0 点 = 空）与拼好的难度
+var pact_selection: Dictionary = {}
+var _pact_def: DifficultyDef = null
 ## 180：预览的图按「章 | 规模 | 种子」记，同一档不重复生成（182：整张图都留着，入口位置也从它算）
 var _graph_cache: Dictionary = {}
 ## 182（作者 2026-10-17 15:26）：第三页纸上挑的出生点（-1 = 还没挑，「出发」灰着）；预览现在铺的是哪一张（换了就清选择）
@@ -118,10 +117,9 @@ var _preview_key: String = ""
 ## 出生点悬浮窗（作者 11-28）：停到旗上出的小纸签（[SpawnTip]）；「出发」上面那行原因
 var _spawn_tip: SpawnTip = null
 var _why: Label = null
-## 180：上次挑的图 / 规模 / 难度记在局外旗标里（旗标只存整数：图记 order + 1、规模记下标 + 1、难度记档位）
+## 180：上次挑的图 / 规模记在局外旗标里（旗标只存整数：图记 order + 1、规模记下标 + 1）；466 起难度记 [member MetaState.last_pact]
 const FLAG_LAST_MAP := &"last_map"
 const FLAG_LAST_SCALE := &"last_scale"
-const FLAG_LAST_DIFFICULTY := &"last_difficulty"
 ## 切片 v6.14 §3.3：第一次翻到配道具页、这一章有预设 —— 说一句怎么挑（只说一次）
 const FLAG_PRESET_HINT := &"preset_hint_seen"
 var _board_host: VBoxContainer
@@ -167,7 +165,6 @@ const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
 const BAR_SPECIALTY := &"specialty"     # FACTION-01
-const BAR_RULE := &"rule"     # RULE-RUN-01
 const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
@@ -207,8 +204,6 @@ const SCROLL_GUTTER := 16
 const PAGE_MARGIN := 36
 const NAV_ROOM := 140
 const PAGE_SEP := 14
-## 180 补三：羊皮纸下端离「出发」按钮上沿至少留多少
-const PAPER_CLEARANCE := 24.0
 ## 180 定稿：第二页两块框的内边距、页签挂牌高、地图条目 / 规模条目高、右下两颗按钮高（280 B：三页按钮组同一个位置，第三页不再跟纸沿左挪）
 const FRAME_INSET := 44
 const TAB_TAG_H := 60.0
@@ -336,6 +331,7 @@ func open(_payload: Dictionary) -> void:
 		col.add_child(page_)
 		_pages.append(page_)
 	_build_nav()
+	_restore_extras()
 	_restore_last()
 	_pick_wanted()
 	_restore_specialty()
@@ -451,11 +447,6 @@ func _build_character_page() -> Control:
 	var spec_paper := _bar_paper(spec_box)
 	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
 	_add_bar(BAR_SPECIALTY, spec_paper)
-	_rule_picker = RulePicker.new()     # RULE-RUN-01
-	_rule_picker.picked.connect(choose_rule)
-	var rule_paper := _bar_paper(_rule_picker)
-	UiTheme.panel_margins(rule_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 52, 24)
-	_add_bar(BAR_RULE, rule_paper)
 	return _bar_col
 
 
@@ -711,8 +702,9 @@ func toggle_book() -> void:
 		_board_view.show_ghosts([], flow.items)
 		_sync_book()
 		return
-	book_sheet = LayoutBookSheet.open(self, flow, board, character(), UiText.t("book.use"))
+	book_sheet = LayoutBookSheet.open(self, flow, board, character(), UiText.t("book.use"), _laid.size())
 	book_sheet.chosen.connect(use_layout)
+	book_sheet.undone.connect(undo_layout)
 	book_sheet.closed.connect(func() -> void:
 		book_sheet = null
 		_sync_book())
@@ -729,6 +721,9 @@ func use_layout(rows: Array) -> void:
 	_hold_refresh += 1
 	_lift_loan()
 	_clear_preset()
+	_laid.append({"board": board, "at": BoardUndo.of_items(_book_rooms), "ghosts": _board_view.ghost_rows.duplicate()})
+	if _laid.size() > BoardUndo.DEPTH:
+		_laid.pop_front()
 	var mine := {}
 	for inst: ItemInstance in board.items():
 		if LayoutBook.keeps(inst) and not _pending.has(inst.uid):
@@ -748,6 +743,38 @@ func use_layout(rows: Array) -> void:
 		lines.append(UiText.t("book.stuck") % sep.join(got["stuck"].map(func(i: ItemInstance) -> String: return Names.of_item(i))))
 	if not lines.is_empty():
 		warn("\n".join(lines))
+
+
+## 每照一页摆以前记一份（角色的初始配置不算，它自己会重新摆上）
+var _laid: Array[Dictionary] = []
+
+
+func _book_rooms() -> Array:
+	return [[board, flow.meta.rack] + flow.meta.warehouse.pages]
+
+
+## 退回照那一页摆以前的样子。东西已经不全、换了角色就退不回去
+func undo_layout() -> bool:
+	if _laid.is_empty():
+		return false
+	var one: Dictionary = _laid.pop_back()
+	if one["board"] != board:
+		_laid.clear()
+		return false
+	_hold_refresh += 1
+	_lift_loan()
+	_clear_preset()
+	var ok := (one["at"] as BoardUndo).rewind()
+	_apply_preset()
+	ensure_bag()
+	_apply_supply()
+	_hold_refresh -= 1
+	_board_view.show_ghosts(one["ghosts"], flow.items)
+	_refresh()
+	if not ok:
+		_laid.clear()
+		warn(UiText.t("board.undo_gone"))
+	return ok
 
 
 func _missing_text(m: Dictionary) -> String:
@@ -787,6 +814,8 @@ func _record_trip() -> void:
 		trip["trial"] = String(spec_faction)
 	if _star_loan() != null:
 		trip["star"] = true
+	if second_map:
+		trip["second"] = true     # DEPART-TIDY-01：下回接着用
 	flow.meta.last_trip = trip
 
 
@@ -940,6 +969,7 @@ func _build_map_page() -> Control:
 	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(push)
 	_build_side_tip()
+	_build_extras()
 
 	_preview = MapPreview.new()
 	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -965,7 +995,7 @@ func _build_map_page() -> Control:
 	right_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(right_board)
 	var right := _vbox(18)
-	right.custom_minimum_size.x = DifficultyBlock.WIDTH
+	right.custom_minimum_size.x = PactPlate.WIDTH
 	right_board.add_child(right)
 	# 180 补二（作者 10:09）：右上只写角色名，没有标题，负重 / 地图 / 难度各行都不要（左列与难度块自己在显示）。
 	# 定稿：写在一张钉着的便条上（浅底墨字、居中）
@@ -979,17 +1009,25 @@ func _build_map_page() -> Control:
 	lines.add_child(_summary)
 	_quick_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quick_note.hide()
+	_extra_note = _label("", 16, UiPalette.FG)
+	_extra_note.name = "ExtraNote"
+	_extra_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_extra_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_extra_note.hide()
+	lines.add_child(_extra_note)
 	lines.add_child(_quick_note)
 	lines.add_child(_build_summary_preset())
 	note.add_child(lines)
 	right.add_child(note)
-	# 180 补四 / 补五（作者 11:38 / 11:43 / 11:49）：〇级时整块（计数器、加减、羊皮纸）收成一颗居中写「开启挑战」的铜牌按钮，
-	# 背后两根卷好的卷轴；点它拨到 Ⅰ —— 卷轴下移再拉开，按钮换成「当前难度」铜牌、计数器与加减。一个难度都没解锁时压灰
-	_diff_block = DifficultyBlock.new()
-	right.add_child(_diff_block)
-	_diff_block.step_pressed.connect(step_difficulty)
-	_diff_block.open_pressed.connect(_on_plate_pressed)
-	_area.resized.connect(_fit_challenge)
+	# 466（作者 12-23）：收着是「开启挑战」铜牌（没解锁压灰）；点开是铆钉铜板，总点数计数器骑在上沿，九行各自加减
+	_pact_plate = PactPlate.new()
+	_pact_plate.animate = _animations_on()
+	_pact_plate.describe = func(id: String, k: int) -> String: return Pact.describe(id, k)
+	_pact_plate.counter_tip = pact_counter_tip
+	_pact_plate.set_options(Pact.options())
+	right.add_child(_pact_plate)
+	_pact_plate.selection_changed.connect(_on_pact_changed)
+	_pact_plate.open_pressed.connect(func(): _pact_plate.set_open(true, true))
 	return row
 
 
@@ -1065,8 +1103,6 @@ func bar_shown(id: StringName) -> bool:
 			return flow.pantheon_listed()
 		BAR_SPECIALTY:
 			return flow.specialty_open(chapter())
-		BAR_RULE:
-			return _chapters.any(flow.rule_open)     # 地图在最后一页才挑：有一张能立就给选，挑了不能立的那趟不算
 	return true
 
 
@@ -1098,9 +1134,6 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
-		BAR_RULE:
-			if on:
-				_fill_rule()
 		BAR_SPECIALTY:
 			if on:
 				_fill_specialty()
@@ -1148,8 +1181,6 @@ func _sync_bar_heads() -> void:
 		_fill_faith_head()
 	if bar(BAR_SPECIALTY).visible:
 		_fill_specialty()
-	if bar(BAR_RULE).visible:
-		_fill_rule()
 
 
 func _clear_head(id: StringName) -> HBoxContainer:
@@ -1669,7 +1700,6 @@ func _fill_specialty() -> void:
 
 
 #region RULE-RUN-01 立个规矩
-var _rule_picker: RulePicker = null
 ## 选了哪一条（空 = 不立）；每次出发重新选
 var rule_pick: StringName = &""
 
@@ -1686,17 +1716,15 @@ func rule_why(rule: StringName) -> String:
 func choose_rule(rule: StringName) -> void:
 	rule_pick = rule
 	_refresh()
-	_sync_bar_heads()
 
 
-func _fill_rule() -> void:
-	var s := _clear_head(BAR_RULE)
-	var t := UiTheme.make_label(UiText.t("rule.title") + UiText.t("tip.colon") + (BoardVow.name_of(rule_pick) if rule_pick != &"" else UiText.t("rule.none")), 22, UiTheme.INK)
-	t.name = "HeadText"
-	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.add_child(t)
-	if bar(BAR_RULE).open:
-		_rule_picker.show_choice(rule_pick, rule_why)
+func _rule_row() -> Dictionary:
+	var choices: Array = []
+	for r: StringName in [&""] + BoardVow.ALL:
+		var tip := func() -> String: return "\n".join([BoardVow.text_of(r), rule_why(r)]).strip_edges() if r != &"" else ""
+		choices.append({"id": "Rule_none" if r == &"" else String(r), "text": UiText.t("rule.none") if r == &"" else BoardVow.name_of(r), "on": r == rule_pick,
+			"tip": tip, "pick": choose_rule.bind(r)})
+	return {"id": &"rule", "title": UiText.t("rule.title"), "price": 0, "lit": rule_now() != &"", "choices": choices}
 #endregion
 
 
@@ -2108,8 +2136,7 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
-		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(bar(BAR_RULE))]])     # HINT-01
-	if _page == PAGE_MAP and flow.available_difficulties().size() > 1 and Pace.open(flow.meta, "challenge_note"):
+	if _page == PAGE_MAP and flow.pact_open() and Pace.open(flow.meta, "challenge_note"):
 		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == PAGE_MAP and loose != null and loose.visible:
 		FirstMetNote.offer(self, flow, [[&"loose_ends", FirstMetNote.rect_of.bind(loose)]])
@@ -2134,7 +2161,8 @@ func show_page(i: int) -> void:
 	TextFit.shrink_button(_enter_btn)     # 255 补充一：右下定宽（英文缩字），不往左伸到角色卡上
 	_sync_preview()
 	_refresh()
-	_fit_challenge.call_deferred()     # 180 补三：排好版才知道纸能长多长
+	if _page == PAGE_MAP and _extras.row_ids().has(&"rule"):
+		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
 
 
 ## 继续（最后一页 = 出发）。第一页没角色走不了
@@ -2328,8 +2356,8 @@ func _rebuild_scales() -> void:
 		var last := flow.meta.flag(FLAG_LAST_SCALE) - 1
 		var same_map := flow.meta.flag(FLAG_LAST_MAP) == ch.order + 1
 		scale_id = options[last]["id"] if same_map and last >= 0 and last < options.size() else options[0]["id"]
-	if _diff_block != null:
-		_diff_block.visible = SideAreas.advances(ch)     # AREA-01：小型区域没有难度可选
+	if _pact_plate != null:
+		_pact_plate.visible = SideAreas.advances(ch)     # AREA-01：小型区域没有难度可选
 	_rebuild_map_list()
 	_sync_preview()
 
@@ -2396,14 +2424,6 @@ func _rebuild_map_list() -> void:
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
-		if not MapRubbing.of(flow.meta, c).is_empty():     # RUBBING-01
-			_map_list.add_child(_rub_row())
-		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
-			_map_list.add_child(_atlas_row())
-		if Night.open(flow.meta, c):     # NIGHT-01
-			_map_list.add_child(_night_row())
-		if Sluice.has(flow.meta) and SideAreas.advances(c):
-			_map_list.add_child(_sluice_row())
 		var opts := scale_options_of(c)
 		if opts.is_empty():
 			continue
@@ -2444,7 +2464,6 @@ func choose_scale(id: StringName) -> void:
 	for k in _scale_btns:
 		(_scale_btns[k] as Button).set_pressed_no_signal(k == scale_id)
 		(_scale_btns[k] as Button).queue_redraw()
-	_sync_night_row()
 	_sync_rubbing()
 	_sync_preview()
 	_refresh()
@@ -2452,6 +2471,100 @@ func choose_scale(id: StringName) -> void:
 
 func scale_options() -> Array:
 	return _scale_btns.keys()
+
+
+#region DEPART-TIDY-01 这趟另外
+var _extras: TripExtras = null
+## 出发摘要里这几样各一行
+var _extra_note: Label = null
+
+
+## 现在选得了的，一样一行；选不了的不列。以后多一样出发前的选项，在这里多接一行
+func extra_rows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var c := chapter()
+	if c == null:
+		return out
+	if not MapRubbing.of(flow.meta, c).is_empty() and rub_why() == "":     # RUBBING-01
+		out.append(_rub_row())
+	if AtlasPerks.can_choose(flow.meta, c) and not rub_now():     # FACTION-04
+		out.append(_atlas_row())
+	if Night.open(flow.meta, c) and Night.fits(scale_id):     # NIGHT-01
+		out.append(_night_row())
+	var sluice := _sluice_row()
+	if (sluice["choices"] as Array).size() > 1:     # SLUICE-01
+		out.append(sluice)
+	if flow.rule_open(c):     # RULE-RUN-01
+		out.append(_rule_row())
+	return out
+
+
+## 选上的各写一行：叫什么、代价多少
+func extra_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if rub_now():
+		out.append(UiText.t("extra.rub"))
+	elif second_map and AtlasPerks.can_choose(flow.meta, chapter()):
+		out.append(UiText.t("atlas.second"))
+	if night_now():
+		out.append(UiText.t("extra.night") % [roundi((Night.FOE_HP - 1.0) * 100.0), Night.CLOCK_CUT])
+	if sluice_price() > 0:
+		out.append(UiText.t("extra.sluice") % [_sluice + 1, Sluice.PRICE])
+	if rule_now() != &"":
+		out.append(UiText.t("rule.title") + UiText.t("tip.colon") + BoardVow.name_of(rule_now()))
+	return out
+
+
+## 展开 / 折起
+func open_extras(on: bool) -> void:
+	if _extras != null and _extras.visible:
+		_extras.set_open(on)
+
+
+## 上回选的底图接着用。更难的（夜里、规矩）、要花掉东西的（开闸、拓本）不替玩家选
+func _restore_extras() -> void:
+	second_map = flow.meta.last_trip.get("second") == true and AtlasPerks.has(flow.meta, AtlasPerks.SECOND)
+
+
+func _build_extras() -> void:
+	_extras = TripExtras.new()
+	_extras.hinted.connect(_show_extra_tip)
+	_extras.opened.connect(close_guide)     # 头一次的说明也摆在这一带，展开就让开
+	_area.add_child(_extras)
+	_area.resized.connect(_place_extras)
+
+
+func _sync_extras() -> void:
+	if _extras == null:
+		return
+	if _page != PAGE_MAP:
+		_extras.hide()
+		return
+	_extras.show_rows(extra_rows())
+	var text := "\n".join(extra_lines())
+	_extra_note.text = text
+	_extra_note.visible = text != ""
+	_place_extras.call_deferred()
+
+
+## 接在页标题右边，展开时往下盖住地图上头
+func _place_extras() -> void:
+	if _extras != null and _title != null and _title.is_inside_tree():
+		_extras.position = Vector2(_title.get_global_rect().end.x - _area.global_position.x + 24.0, PAGE_MARGIN + 6.0)
+
+
+## 说明写在展开的那张纸下面，不挡着别的选择
+func _show_extra_tip(key: Control, text: String) -> void:
+	if key == null or text == "":
+		hide_bias_tip()
+		return
+	_show_side_tip(key, text)
+	_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bias_tip_label.custom_minimum_size.x = 480.0
+	_bias_tip.reset_size()
+	var paper := _extras.paper.get_global_rect()
+	_bias_tip.global_position = Vector2(paper.position.x, paper.end.y + 6.0).round()
+#endregion
 
 
 #region FACTION-04 第二份底图
@@ -2490,22 +2603,13 @@ func atlas_note(second: bool) -> String:
 	return kinds_line(kinds)
 
 
-func _atlas_row() -> Control:
-	var row := _hbox(8)
-	row.name = "AtlasRow"
-	for i in 2:
-		var second := i == 1
-		var key := StoneChip.make(UiText.t("atlas.second" if second else "atlas.first"), func(): choose_atlas(second))
-		key.name = "Atlas_%d" % (i + 1)
-		key.set_pressed_no_signal(second == second_map and (second or not rub_now()))
-		key.disabled = second and rub_now()
-		var note := func() -> void: _show_side_tip(row, UiText.t("rub.second") if key.disabled else atlas_note(second) + ("\n" + UiText.t("atlas.no_sluice") if second and Sluice.fits(chapter()) else ""))
-		key.mouse_entered.connect(note)
-		key.focus_entered.connect(note)
-		key.mouse_exited.connect(hide_bias_tip)
-		key.focus_exited.connect(hide_bias_tip)
-		row.add_child(key)
-	return row
+func _atlas_row() -> Dictionary:
+	var choices: Array = []
+	for second: bool in [false, true]:
+		var tip := func() -> String: return atlas_note(second) + ("\n" + UiText.t("atlas.no_sluice") if second and Sluice.has(flow.meta) and Sluice.fits(chapter()) else "")
+		choices.append({"id": "Atlas_2" if second else "Atlas_1", "text": UiText.t("atlas.second" if second else "atlas.first"), "on": second == second_map,
+			"tip": tip, "pick": choose_atlas.bind(second)})
+	return {"id": &"atlas", "title": UiText.t("extra.atlas"), "price": 0, "lit": second_map, "choices": choices}
 #endregion
 
 
@@ -2524,34 +2628,12 @@ func choose_night(on: bool) -> void:
 	_refresh()
 
 
-## 换了规模：小型没有夜里
-func _sync_night_row() -> void:
-	if _map_list == null:
-		return
-	for row in _map_list.get_children():
-		if row.name == &"NightRow":
-			(row.get_node("Night_1") as Button).set_pressed_no_signal(not night_now())
-			(row.get_node("Night_2") as Button).set_pressed_no_signal(night_now())
-			(row.get_node("Night_2") as Button).disabled = not Night.fits(scale_id)
-
-
-func _night_row() -> Control:
-	var row := _hbox(8)
-	row.name = "NightRow"
-	for i in 2:
-		var on := i == 1
-		var key := StoneChip.make(UiText.t("night.title" if on else "night.day"), func(): choose_night(on))
-		key.name = "Night_%d" % (i + 1)
-		key.set_pressed_no_signal(on == night_now())
-		key.disabled = on and not Night.fits(scale_id)
-		if on:
-			var note := func() -> void: _show_side_tip(row, UiText.t("night.small") if key.disabled else Night.tip())
-			key.mouse_entered.connect(note)
-			key.focus_entered.connect(note)
-			key.mouse_exited.connect(hide_bias_tip)
-			key.focus_exited.connect(hide_bias_tip)
-		row.add_child(key)
-	return row
+func _night_row() -> Dictionary:
+	var choices: Array = []
+	for on: bool in [false, true]:
+		var tip := func() -> String: return Night.tip() if on else ""
+		choices.append({"id": "Night_2" if on else "Night_1", "text": UiText.t("night.title" if on else "night.day"), "on": on == night_now(), "tip": tip, "pick": choose_night.bind(on)})
+	return {"id": &"night", "title": UiText.t("extra.time"), "price": 0, "lit": night_now(), "choices": choices}
 #endregion
 
 
@@ -2560,7 +2642,6 @@ func _night_row() -> Control:
 var _sluice := -1
 var _sluice_key := ""
 var _sluice_cache := {}
-var _sluice_keys: Array[Button] = []
 
 
 ## 现在这张图的两道闸
@@ -2624,34 +2705,16 @@ func sluice_note(i: int) -> String:
 	return why if why != "" else UiText.t("sluice.tip")
 
 
-func _sluice_row() -> Control:
-	var row := _hbox(8)
-	row.name = "SluiceRow"
-	row.add_child(_label(UiText.t("sluice.title"), 16, UiPalette.FG))
-	row.add_child(CoinLabel.make(Sluice.PRICE, 20))
-	_sluice_keys.clear()
-	for i in range(-1, Sluice.COUNT):
-		var key := StoneChip.make(UiText.t("sluice.none") if i < 0 else UiText.t("sluice.gate") % (i + 1), func() -> void: choose_sluice(i))
-		key.name = "Sluice_%d" % (i + 1)
-		var note := func() -> void: _show_side_tip(row, sluice_note(i))
-		key.mouse_entered.connect(note)
-		key.focus_entered.connect(note)
-		key.mouse_exited.connect(hide_bias_tip)
-		key.focus_exited.connect(hide_bias_tip)
-		row.add_child(key)
-		_sluice_keys.append(key)
-	_sync_sluice_row()
-	return row
-
-
-func _sync_sluice_row() -> void:
+## 只列开得了的；挑好以后钱不够了，那一道留着，好让人退回去
+func _sluice_row() -> Dictionary:
 	var on := _sluice if not sluice_gate().is_empty() else -1
-	for i in _sluice_keys.size():
-		var key := _sluice_keys[i]
-		if is_instance_valid(key):
-			key.disabled = sluice_why(i - 1) != ""
-			key.set_pressed_no_signal(i - 1 == on)
-			key.queue_redraw()
+	var choices: Array = []
+	for i in range(-1, Sluice.COUNT):
+		if sluice_why(i) != "" and i != on:
+			continue
+		choices.append({"id": "Sluice_%d" % (i + 1), "text": UiText.t("sluice.none") if i < 0 else UiText.t("sluice.gate") % (i + 1), "on": i == on,
+			"tip": sluice_note.bind(i), "pick": choose_sluice.bind(i)})
+	return {"id": &"sluice", "title": UiText.t("sluice.title"), "price": Sluice.PRICE, "lit": on >= 0, "choices": choices}
 #endregion
 
 
@@ -2677,21 +2740,10 @@ func choose_rubbing(on: bool) -> void:
 	_refresh()
 
 
-func _rub_row() -> Control:
-	var row := _hbox(8)
-	row.name = "RubRow"
-	var why := rub_why()
-	var key := StoneChip.make(UiText.t("rub.use"), func(): choose_rubbing(not rubbing_on))
-	key.name = "Rubbing"
-	key.set_pressed_no_signal(rub_now())
-	key.disabled = why != ""
-	var tip := UiText.t("rub.use_tip") if why == "" else why
-	key.mouse_entered.connect(func(): _show_side_tip(row, tip))
-	key.focus_entered.connect(func(): _show_side_tip(row, tip))
-	key.mouse_exited.connect(hide_bias_tip)
-	key.focus_exited.connect(hide_bias_tip)
-	row.add_child(key)
-	return row
+func _rub_row() -> Dictionary:
+	var tip := func() -> String: return UiText.t("rub.use_tip")
+	return {"id": &"rub", "title": UiText.t("rub.title"), "price": 0, "lit": rub_now(), "choices": [{"id": "Rubbing", "text": UiText.t("rub.use"), "on": rub_now(),
+		"tip": tip, "pick": func() -> void: choose_rubbing(not rubbing_on)}]}
 
 
 ## 换了规模、难度、专精：能不能用跟着变，图也跟着换
@@ -2760,7 +2812,6 @@ func _sync_preview() -> void:
 		return
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
-	_sync_sluice_row()
 	_sync_peek.call_deferred()
 	if key == _preview_key and _preview.levels > 0:
 		_preview.reroute(preview_graph(c, scale_id), sluice_gate())
@@ -2820,13 +2871,7 @@ func _restore_last() -> void:
 	var last_ch := _characters.map(func(c: CharacterDef) -> StringName: return c.id).find(flow.meta.last_character)     # 383：沿用上回的角色
 	if last_ch > 0 and lock_reason(_characters[last_ch]) == "":
 		choose_character(last_ch)
-	var level := flow.meta.flag(FLAG_LAST_DIFFICULTY)
-	var idx := 0
-	var ladder := flow.available_difficulties()
-	for i in ladder.size():
-		if ladder[i].level <= level:
-			idx = i
-	choose_difficulty(idx)
+	set_pact(flow.meta.last_pact)     # 466：上回出发时的铜板；空 = 收着
 
 
 func _rebuild_characters() -> void:
@@ -3101,99 +3146,51 @@ func choose_character(i: int) -> void:
 	_refresh()
 
 
-## 挑难度（只在能选的里挑：没有解锁要求的和已解锁的）
-func choose_difficulty(i: int) -> void:
-	var avail := flow.available_difficulties()
-	if avail.is_empty():
-		return
-	difficulty_index = clampi(i, 0, avail.size() - 1)
-	_sync_difficulty()
+## 旧进阶 N（0～12）对应的铜板选择（[method Pact.legacy]）；测试与旧入口用
+func choose_difficulty(level: int) -> void:
+	set_pact(Pact.legacy(level))
+
+
+## 466：摆成这份选择（没解锁 = 只有 0 点）。有点数就展开铜板，0 点保持原样
+func set_pact(sel: Variant) -> void:
+	pact_selection = Pact.clean(sel) if flow.pact_open() else {}
+	_pact_def = null
+	if _pact_plate != null:
+		_pact_plate.set_locked(not flow.pact_open())
+		_pact_plate.set_selection(pact_selection)
+		if not pact_selection.is_empty():
+			_pact_plate.set_open(true)
 	_sync_rubbing()
 	_refresh()
 
 
-## 180：难度加减一级（只在能选的档里走：没解锁的上不去）
-func step_difficulty(delta: int) -> void:
-	_step_dir = signi(delta)
-	choose_difficulty(difficulty_index + delta)
-	_step_dir = 0
+func _on_pact_changed(sel: Dictionary) -> void:
+	pact_selection = Pact.clean(sel)
+	_pact_def = null
+	_sync_rubbing()
+	_refresh()
 
 
-## 180：难度块 —— 数字、两颗键的灰亮、卷轴上的挑战（1..这一级各自新加的挑战，一级一行；〇级收起）
-func _sync_difficulty() -> void:
-	var avail := flow.available_difficulties()
-	var d := difficulty()
-	if _diff_block == null:
-		return
-	_diff_block.minus_btn.disabled = difficulty_index <= 0
-	_diff_block.plus_btn.disabled = difficulty_index >= avail.size() - 1
-	_diff_block.set_locked(avail.size() <= 1)
-	# 只在玩家点了加减 / 按钮时播（读上次的难度直接是展开态）
-	var animate := _animations_on() and _step_dir != 0
-	_diff_block.scroll.set_affixes(affix_lines())     # 454
-	_diff_block.show_state(difficulty_numeral(d.level if d != null else 0), challenge_lines(), difficulty_index > 0, _step_dir, animate)
-	_fit_challenge.call_deferred()
-
-
-## 难度块展开着（≥ Ⅰ；测试看）
+## 铜板展开着（测试看）
 func difficulty_open() -> bool:
-	return _diff_block != null and _diff_block.is_open()
+	return _pact_plate != null and _pact_plate.is_open()
 
 
-## 点「开启挑战」：〇级拨到 Ⅰ（展开）；已经展开就不动
-func _on_plate_pressed() -> void:
-	if difficulty_index == 0:
-		step_difficulty(1)
+## 计数器悬停：总点数与计分倍率
+func pact_counter_tip(points: int) -> String:
+	return UiText.t("pact.score") % [points, String.num(Pact.score_mult(points), 2)]
 
 
-## 180 补二：难度写成罗马数字（和回放倍速、仓库页签一套字形）。
-## 0 级是空白卡（补四「全空更好」：收起时计数器翻成空白，点开从空白往上翻到 Ⅰ）
-static func difficulty_numeral(level: int) -> String:
-	return "" if level <= 0 else TextTemplate.roman(level)
-
-
-## 翻页、纸伸缩这些小动画开不开（跟设置里的「换屏淡入」走）
+## 翻页、淡入淡出这些小动画开不开（跟设置里的「换屏淡入」走）
 func _animations_on() -> bool:
 	return flow.settings == null or flow.settings.ui_fades
 
 
-## 180 补三：挑战说明的几行 [[级, 文字], ...]，从〇级到现在这一级，没写挑战的级不列（〇级没有挑战，纸上没有它那行）
-func challenge_lines() -> Array:
-	var out: Array = []
-	var avail := flow.available_difficulties()
-	for i in range(0, mini(difficulty_index + 1, avail.size())):
-		var c := Names.pick(avail[i].challenges, avail[i].challenge).strip_edges()
-		if c != "":
-			out.append([avail[i].level, c])
-	return out
-
-
-## 454（作者 12-05，仿暗黑的词缀）：这一级累计的数值加成，一条一行「+22% 敌人生命」；没有加成的不列
-func affix_lines() -> Array[String]:
-	var out: Array[String] = []
-	var d := difficulty()
-	if d == null or difficulty_index <= 0:
-		return out
-	if d.enemy_hp_percent != 0:
-		out.append(UiText.t("diff.affix_hp") % d.enemy_hp_percent)
-	if d.enemy_stamina_percent != 0:
-		out.append(UiText.t("diff.affix_stamina") % d.enemy_stamina_percent)
-	return out
-
-
-## 180 补三：纸最长到「出发」按钮上沿再留 [constant PAPER_CLEARANCE]（排版好了才算得准，窗口变了重算；按展开时纸的位置算，收着也算得出）
-func _fit_challenge() -> void:
-	if _diff_block == null or _enter_btn == null or not _diff_block.is_inside_tree() or not _diff_block.is_visible_in_tree():
-		return
-	var top := _diff_block.get_global_rect().position.y + _diff_block.open_paper_top()
-	var limit := _enter_btn.get_global_rect().position.y - PAPER_CLEARANCE - _diff_block.scroll.bottom_rod.custom_minimum_size.y
-	if limit > top:
-		_diff_block.scroll.max_paper = limit - top
-
-
+## 这一局的难度：铜板选择拼成的一份（0 点 = normal）
 func difficulty() -> DifficultyDef:
-	var avail := flow.available_difficulties()
-	return avail[difficulty_index] if difficulty_index < avail.size() else null
+	if _pact_def == null:
+		_pact_def = Pact.compose(pact_selection)
+	return _pact_def
 
 
 func chapter() -> ChapterDef:
@@ -3875,8 +3872,7 @@ func _remember_last(c: ChapterDef) -> void:
 		if opts[i]["id"] == scale_id:
 			at = i
 	flow.meta.set_flag(FLAG_LAST_SCALE, at + 1)
-	var d := difficulty()
-	flow.meta.set_flag(FLAG_LAST_DIFFICULTY, d.level if d != null else 0)
+	flow.meta.last_pact = pact_selection.duplicate()     # 466
 
 
 ## 不开了：带上的放回仓库，回基地（264 §五，作者 10-29 16:20「【返回】用于回到基地页面，而不是主菜单」；从主菜单进来的也回基地）。
@@ -3909,6 +3905,9 @@ func escape() -> bool:
 		return true
 	if _god_coach != null:
 		return true     # 教练层自己认 Esc
+	if _page == PAGE_MAP and _extras != null and _extras.open:     # DEPART-TIDY-01
+		_extras.set_open(false)
+		return true
 	prev_page()
 	return true
 #endregion
@@ -4444,7 +4443,7 @@ func _refresh() -> void:
 	if _summary != null:
 		_summary.text = summary_text()
 	_sync_summary_preset()
-	_sync_sluice_row()
+	_sync_extras()
 	if _preset_box != null and _presets_signature(_preset_list()) != _preset_sig:
 		_rebuild_presets.call_deferred()     # 285：仓库变了，高级预设缺几件跟着变（挂牌可能正在发信号，晚一拍重做）
 	if _enter_btn != null:

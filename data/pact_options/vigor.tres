@@ -1,0 +1,178 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_axfhl"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_d7mna"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_srycq"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="4_qdcp8"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="5_mmx0l"]
+
+[sub_resource type="Resource" id="Resource_pv1i6"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_hglwg"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_pv1i6")
+
+[sub_resource type="Resource" id="Resource_s447i"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_cmgnl"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_s447i")
+
+[sub_resource type="Resource" id="Resource_o34s5"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_epya1"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_o34s5")
+
+[sub_resource type="Resource" id="Resource_e46l2"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_iwrhm"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_e46l2")
+
+[sub_resource type="Resource" id="Resource_v1erw"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_itkmp"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_v1erw")
+
+[sub_resource type="Resource" id="Resource_4iy13"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_rm8wd"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_4iy13")
+
+[sub_resource type="Resource" id="Resource_xfw51"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_50fmc"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_xfw51")
+
+[sub_resource type="Resource" id="Resource_wlhyx"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_4rqms"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_wlhyx")
+
+[sub_resource type="Resource" id="Resource_gqtcx"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_dvgrh"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_gqtcx")
+
+[sub_resource type="Resource" id="Resource_cqtud"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_qnc62"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_cqtud")
+
+[sub_resource type="Resource" id="Resource_yumpw"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_3ch55"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_yumpw")
+
+[sub_resource type="Resource" id="Resource_thyn3"]
+script = ExtResource("4_qdcp8")
+enemy_hp_percent = 10
+enemy_stamina_percent = 10
+
+[sub_resource type="Resource" id="Resource_ha7qe"]
+script = ExtResource("1_axfhl")
+text = "所有敌人生命、耐力 +{enemy_hp_percent}%"
+texts = {
+"en": "All enemies +{enemy_hp_percent}% HP and stamina"
+}
+fields = SubResource("Resource_thyn3")
+
+[resource]
+script = ExtResource("5_mmx0l")
+id = &"vigor"
+display_name = "体魄"
+display_names = {
+"en": "Vigor"
+}
+order = 1
+ranks = Array[ExtResource("1_axfhl")]([SubResource("Resource_hglwg"), SubResource("Resource_cmgnl"), SubResource("Resource_epya1"), SubResource("Resource_iwrhm"), SubResource("Resource_itkmp"), SubResource("Resource_rm8wd"), SubResource("Resource_50fmc"), SubResource("Resource_4rqms"), SubResource("Resource_dvgrh"), SubResource("Resource_qnc62"), SubResource("Resource_3ch55"), SubResource("Resource_ha7qe")])
+total_text = "所有敌人生命、耐力 +{total}%"
+total_texts = {
+"en": "All enemies +{total}% HP and stamina"
+}
+total_field = &"enemy_hp_percent"
