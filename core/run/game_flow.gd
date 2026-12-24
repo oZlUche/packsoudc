@@ -1919,11 +1919,23 @@ func yard_seen(id: String) -> bool:
 	return _yard_step(func() -> bool: return meta.yard.note_seen(id))
 
 
-func _yard_step(step: Callable) -> bool:
+## PAGES-03：坐一下门口那把椅子，坐过就归院子了。椅子不在、存不上返回假
+func yard_sit() -> bool:
+	if not LogPages.chair_out(meta):
+		return false
+	return _yard_step(func() -> bool:
+		meta.set_flag(LogPages.CHAIR)
+		meta.yard.sync(meta)
+		return true, func() -> void: meta.flags.erase(String(LogPages.CHAIR)))
+
+
+func _yard_step(step: Callable, undo: Callable = Callable()) -> bool:
 	var keep: Dictionary = meta.yard.to_dict()
 	if step.call() and save_meta():
 		return true
 	meta.yard = MetaState.Yard.from_dict(keep)
+	if undo.is_valid():
+		undo.call()
 	return false
 #endregion
 
@@ -3357,7 +3369,10 @@ func dev_set_tech_level(id: StringName, level: int) -> int:
 
 ## PAGES-01：五页日志凑齐后第一次回营 —— 在营地上叠一则短事件，合上书页送出挎包（只一次）。返回弹了没有。
 ## PAGES-02：后两页凑齐同样弹一则，合上以后挎包变好
+## PAGES-03：小型区域捡到的那页，走完时没来得及看的（中途退出）先补看
 func _pages_home() -> bool:
+	if (run == null or run.is_over()) and _read_page(Callable()):
+		return true
 	if LogPages.mend_due(meta) and (run == null or run.is_over()) and event_defs.has(LogPages.LATER_HOME_EVENT):
 		show_briefing(event_defs[LogPages.LATER_HOME_EVENT], func():
 			LogPages.mend(meta)
@@ -3369,6 +3384,19 @@ func _pages_home() -> bool:
 	show_briefing(def, func():
 		camp_gift = LogPages.give(meta, items)
 		save_meta())
+	return true
+
+
+## PAGES-03：小型区域里刚捡到的那页，收起来以后接着 [param then]。没有要看的返回 false
+func _read_page(then: Callable) -> bool:
+	var page := LogPages.unread(meta)
+	if page == &"" or not event_defs.has(page):
+		return false
+	show_briefing(event_defs[page], func() -> void:
+		meta.set_flag(page, LogPages.READ)
+		save_meta()
+		if then.is_valid():
+			then.call())
 	return true
 
 
@@ -5128,6 +5156,7 @@ func _settle_run() -> void:
 		meta.yard.note_run(result.is_extracted(), SideAreas.is_side(run.chapter if run != null else null), result.carried)     # YARD-01
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
 		SideAreas.after_run(meta, run.chapter if run != null else null, result.steps)     # AREA-01
+		LogPages.settle(meta, run.chapter if run != null else null, result.steps)     # PAGES-03
 		if formal_run():
 			Regulars.on_run(meta, run, result)     # NPC-01
 		FellMark.after_run(meta, run, result)     # FELL-01：同一次落盘
@@ -6674,7 +6703,8 @@ func _flush() -> void:
 ## 一局结束了：记账（只一次）然后进结算屏
 func _show_result() -> void:
 	_settle_run()
-	_go(Screen.RESULT, {"result": result})
+	if not _read_page(func() -> void: _go(Screen.RESULT, {"result": result})):
+		_go(Screen.RESULT, {"result": result})
 
 
 ## 087：这一局现在是不是「BOSS 已倒下、收完就撤」的状态

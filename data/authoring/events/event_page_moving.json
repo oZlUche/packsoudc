@@ -1,0 +1,19 @@
+{
+  "id": "event_page_moving",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「他问我住哪。我说路上。他想了想，把一把椅子绑在我背上，说路上也得坐。」",
+  "texts": {
+    "en": "\"He asked me where I lived. On the road, I said. He thought it over, then tied a chair to my back and said you need to sit down on the road, too.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      }
+    }
+  ]
+}

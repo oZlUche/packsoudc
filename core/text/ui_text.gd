@@ -2225,6 +2225,7 @@ const TEXT := {
 	"yard.flag": {"zh": "旗杆", "en": "Flagpole"},
 	"yard.cart": {"zh": "没有轮子的车", "en": "Wheelless Cart"},
 	"yard.tree": {"zh": "一棵树", "en": "A Tree"},
+	"yard.chair": {"zh": "旧椅子", "en": "Old Chair"},     # PAGES-03
 	"yard.see_reader": {"zh": "晚上，有人坐在灯下的长凳上看书。", "en": "At night, someone sat on the bench under the lamp, reading."},
 	"yard.see_bird": {"zh": "一只鸟停在晾衣绳上，衣服掉了一件。", "en": "A bird landed on the clothesline. A shirt fell off."},
 	"yard.see_dog": {"zh": "狗趴在菜地里，菜少了一棵。", "en": "The dog lay down in the vegetable patch. One cabbage is missing."},
