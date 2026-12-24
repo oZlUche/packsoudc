@@ -49,12 +49,6 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		preload("res://core/run/roles/collector_catalog.gd").compile(run, spec)     # COLLECTOR-02 展柜组合
 		preload("res://core/run/roles/private_shop.gd").compile(run, spec)     # COLLECTOR-03 雇来的护卫
 		preload("res://core/run/roles/collector_wealth.gd").compile(run, spec)     # COLLECTOR-05 持金流
-	if run.character_id == GardenerCards.CHARACTER:
-		GardenerCards.compile(run, spec)     # GARDENER-03
-	if run.character_id == &"tamer":
-		TamerCards.compile(run, spec)     # TAMER-02：驯兽师八张牌
-	if run.character_id == &"gardener" and GardenModule.of(run) != null:
-		GardenModule.of(run).finish(spec)     # GARDENER-02：料理的回血和特别搭配
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
 		if rank(run, "guide") > 0:
@@ -479,8 +473,7 @@ static func samples(run: RunState) -> Dictionary:
 
 
 static func adjust(run: RunState, ids: Array[StringName], weights: Array[float], ordinary: bool) -> void:
-	if run != null and run.character_id == GardenerCards.CHARACTER and ordinary:
-		GardenerCards.adjust(run, ids, weights)     # GARDENER-03【辨草】
+	RoleRun.of(run).tilt_search(run, ids, weights, ordinary)     # 478
 	if run == null or run.character_id != &"scavenger" or ids.is_empty():
 		return
 	var match_ids := samples(run)

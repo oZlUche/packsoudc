@@ -533,8 +533,7 @@ func pick(i: int, direction := -1) -> StringName:
 			return &""
 		_run.record_source(pack, "launcher")
 	StillPick.on_pick(self, cid)     # FACTION-05
-	if cid == GardenModule.RESOW_CARD:
-		GardenModule.of(_run).choose_resow(direction)     # GARDENER-02【复种】：头一次定方向
+	RoleRun.of(_run).card_chosen(_run, cid, direction)     # 478
 	taken[String(cid)] = count_of(cid) + 1
 	_consume(offer_qual)
 	offer_ids.clear()
@@ -930,20 +929,10 @@ func card_text(card_id: StringName) -> String:
 			return role_text + " 本趟普通选牌已用完，无法再选轮番上阵。"
 		if card_id == &"card_collector_catalog":
 			return role_text + preload("res://core/run/roles/collector_catalog.gd").next_text(count_of(card_id))     # COLLECTOR-08
-		if String(card_id).begins_with("card_tamer_"):
-			var now := TamerCards.now_text(_run, card_id)     # TAMER-02：选牌页写当前收益
-			if now != "":
-				return role_text + " " + now
-		if String(card_id).begins_with("card_gardener_"):
-			return role_text + GardenModule.now_line(_run, card_id)     # GARDENER-02
 		if String(card_id).begins_with("card_collector_"):
 			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
 			if extra != "":
 				return role_text + " " + extra
-		if String(card_id).begins_with(GardenerCards.PREFIX):
-			var now := GardenerCards.now_text(_run, card_id)     # GARDENER-03
-			if now != "":
-				return role_text + " " + now
 		return role_text + RoleRun.of(_run).card_note(_run, card_id)     # 478
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具

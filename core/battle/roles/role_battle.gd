@@ -6,6 +6,31 @@
 class_name RoleBattle
 extends RefCounted
 
+## 数值要写进战斗诊断包的角色（[BattleInputCodec]）：解包时挨个问这些键是不是自己的
+const CODED: Array[String] = [
+	"res://core/battle/roles/tamer_battle.gd",
+	"res://core/battle/roles/gardener_battle.gd",
+]
+
+
+## 从诊断包里认出是哪个角色的一份；没有 = null
+static func from_data(d: Dictionary) -> RoleBattle:
+	for path in CODED:
+		var role: RoleBattle = load(path).new()
+		if role.read(d):
+			return role
+	return null
+
+
+## 写进诊断包的键（空 = 不写）
+func data() -> Dictionary:
+	return {}
+
+
+## 从诊断包读回来（JSON 走过一圈，数字和键要变回整数）；没有自己的键 = false
+func read(_d: Dictionary) -> bool:
+	return false
+
 
 ## 这一场用的一份：牌的数值照抄，场上的状态从头来
 func fresh() -> RoleBattle:
@@ -15,6 +40,16 @@ func fresh() -> RoleBattle:
 ## 单位建好、属性算完之后
 func started(_me: CombatantRuntime) -> void:
 	pass
+
+
+## 所有出手排进时间轮之前：改首次出手的时刻
+func opening(_ctx: BattleContext, _me: CombatantRuntime) -> void:
+	pass
+
+
+## 一条冷却规则第一次要等 [param wait]（定点秒）：返回改过的
+func first_wait(_rc: RuleContext, wait: int) -> int:
+	return wait
 
 
 ## 下一次自己到点的时刻（−1 = 没有）；到点时结算
@@ -33,6 +68,35 @@ func healing(_me: CombatantRuntime, amount: int) -> int:
 
 ## 刚付了 [param paid] 点（定点）资源 [param key]
 func paid(_rc: RuleContext, _key: StringName, _paid: int) -> void:
+	pass
+
+
+## 这一下出手要不要盯着：要的话效果前后各叫一次 [method before_effects]、[method after_effects]
+func tracks(_rc: RuleContext) -> bool:
+	return false
+
+
+func before_effects(_rc: RuleContext) -> void:
+	pass
+
+
+## [param stamina] = 这一下实际付的耐力
+func after_effects(_rc: RuleContext, _stamina: int) -> void:
+	pass
+
+
+## 自己的一件自主出手成了，下一次也排好了（状态的规则不算）
+func fired(_rc: RuleContext) -> void:
+	pass
+
+
+## 自己直接打中对手一下；[param hp_before] = 对手落血前的生命
+func dealt(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket, _hp_before: int) -> void:
+	pass
+
+
+## 被对手直接打中一下，护甲和血都扣完了
+func struck(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket) -> void:
 	pass
 
 

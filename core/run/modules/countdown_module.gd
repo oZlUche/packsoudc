@@ -120,7 +120,7 @@ func spent_delta(from_total: int, to_total: int) -> int:
 func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
-		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run) + GardenerCards.refund(_run)     # HIDDEN-02：夹层里拨回来的；GARDENER-03【饭后赶路】
+		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
 		refund += RoleRun.of(_run).steps_refunded(_run)
 	return maxi(0, spent_at(total) - refund)
 

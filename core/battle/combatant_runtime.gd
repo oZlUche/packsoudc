@@ -45,9 +45,6 @@ var launcher: Dictionary = {}
 ## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
 var exhibit: Dictionary = {}
 var exhibit_state: Dictionary = {}
-## GARDENER-03：园丁的嫁接、荆棘、疏枝与这一场的计数（[code]core/battle/garden_battle.gd[/code]）
-var garden: Dictionary = {}
-var garden_state: Dictionary = {}
 var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
 var first_cost_pct := 0
@@ -69,10 +66,6 @@ var gear_period: Dictionary = {}
 var gear_bonus: Dictionary = {}
 var gear_preload := false
 var gear_discount := 0
-## TAMER-02【训哨】：宠物 uid → 首次出手提前多少（定点秒；最早为开战时）
-var pet_early: Dictionary = {}
-## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
-var tamer_lead: Dictionary = {}
 var breakers: Dictionary = {}     # UNIQUE-01（[member CombatantSpec.breakers]）
 var shuttle: Dictionary = {}     # BAG-PACK-03（[member CombatantSpec.shuttle]）
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
@@ -166,7 +159,6 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
 	rt.launcher = spec.launcher.duplicate(true)
 	rt.exhibit = spec.exhibit.duplicate(true)
-	rt.garden = spec.garden.duplicate(true)
 	rt.first_cost_pct = spec.first_cost_pct
 	rt.glimmer_pct = spec.glimmer_pct
 	rt.hold_rank = spec.hold_rank
@@ -181,8 +173,6 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.gear_bonus = spec.gear_bonus
 	rt.gear_preload = spec.gear_preload
 	rt.gear_discount = spec.gear_discount
-	rt.pet_early = spec.pet_early.duplicate()
-	rt.tamer_lead = spec.tamer_lead.duplicate(true)
 	rt.breakers = spec.breakers.duplicate(true)
 	rt.shuttle = spec.shuttle.duplicate()
 

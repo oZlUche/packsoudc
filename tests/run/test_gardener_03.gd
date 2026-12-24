@@ -5,7 +5,7 @@ extends RefCounted
 const H := preload("res://tests/battle/test_effect_system.gd")
 const CatTest := preload("res://tests/run/test_collector_catalog.gd")
 const Support := preload("res://tests/run/flow_support.gd")
-const Garden := preload("res://core/battle/garden_battle.gd")
+const Garden := preload("res://core/battle/roles/gardener_battle.gd")
 const Codec := preload("res://core/battle/battle_input_codec.gd")
 const PREFIX := "gardener_03"
 const ONE := StatMath.ONE
@@ -162,7 +162,7 @@ static func _weapon(uid: int, dmg: float, cost: float = 0.0, at: float = 1.0) ->
 static func _fight(garden: Dictionary, items: Array, foe_armor: int = 0, foe_items: Array = [], armor: int = 0, first: int = 0) -> BattleContext:
 	var me := CatTest._player({}, items)
 	me.baseline.set_base(BattleStats.MAX_ARMOR, armor * ONE)
-	me.garden = garden
+	GardenerBattle.of(me).read({"garden": garden})
 	me.first_cost_pct = first
 	return CatTest._ctx(me, CatTest._foe(1000.0, foe_armor, foe_items))
 
@@ -206,7 +206,7 @@ static func run_graft(t: TestCase) -> void:
 	t.eq(_grafts(ctx).map(func(r: Array) -> String: return r[0]), ["staple", "veg"], "两把武器各自计数")
 	ctx = _fight({"graft": {7: _row(["veg", "staple"])}}, [_weapon(7, 20, 60)])
 	H._advance_to(ctx, 2.0)
-	t.eq(int(ctx.sides[0].garden_state["step"][7]), 1, "第二下耐力不够：没出手就不轮")
+	t.eq(int(GardenerBattle.of(ctx.sides[0]).step[7]), 1, "第二下耐力不够：没出手就不轮")
 	ctx = _fight({"graft": {7: _row(["veg", "staple"])}}, [_weapon(7, 0, 10)])
 	H._advance_to(ctx, 2.0)
 	t.eq(_grafts(ctx), [["staple", 3.0]], "没打出伤害：这一项空过，照样轮到下一项")
@@ -233,10 +233,10 @@ static func run_battle_perks(t: TestCase) -> void:
 		H._advance_to(ctx, 2.0)
 		t.eq(CatTest._res(ctx, 0, BattleStats.RES_STAMINA), 80 * ONE - roundi(ONE * 20 * (100 - 2 * GardenerCards.SIDES_PCT[lv]) / 100.0), "第二下照付")
 	var spec := CombatantSpec.new()
-	spec.garden = {"graft": {7: _row(["veg"])}, "prune": {8: 15}, "thorn": 25}
+	GardenerBattle.of(spec).read({"garden": {"graft": {7: _row(["veg"])}, "prune": {8: 15}, "thorn": 25}})
 	spec.first_cost_pct = 10
 	var back := Codec.decode(JSON.parse_string(JSON.stringify(Codec.encode(spec, [] as Array[AbilityRule], {}))), [] as Array[AbilityRule])
-	t.eq([back.garden, back.first_cost_pct], [spec.garden, 10], "战斗入参走一圈 JSON 不变")
+	t.eq([GardenerBattle.of(back).cards(), back.first_cost_pct], [GardenerBattle.of(spec).cards(), 10], "战斗入参走一圈 JSON 不变")
 #endregion
 
 
@@ -420,11 +420,11 @@ static func run_compile(t: TestCase) -> void:
 	var plain: Array = [1, 2, 3].map(fight)
 	for key in ["graft", "weave", "fence", "light", "pluck", "herbs", "chew", "stroll", "sides", "thorn", "prune", "botany"]:
 		_take(rs, key)
-	t.eq([rs.compile_player(true).garden, rs.compile_player(true).first_cost_pct], [{}, 0], "没带作物：什么都不加")
+	t.eq([GardenerBattle.of(rs.compile_player(true)).cards(), rs.compile_player(true).first_cost_pct], [{}, 0], "没带作物：什么都不加")
 	t.check([1, 2, 3].map(fight) == plain, "没带作物：三个种子逐条一样")
 	_add(t, rs, &"mountain_pear", Vector2i(1, 0))
 	var spec := rs.compile_player(true)
-	t.eq(spec.garden, {"graft": {knife.uid: [{"id": "mountain_pear", "group": "fruit"}]}, "thorn": 25, "prune": {knife.uid: 15}}, "带一只山梨")
+	t.eq(GardenerBattle.of(spec).cards(), {"graft": {knife.uid: [{"id": "mountain_pear", "group": "fruit"}]}, "thorn": 25, "prune": {knife.uid: 15}}, "带一只山梨")
 	t.eq(spec.first_cost_pct, 5, "配菜一种")
 	for lv in [2, 3]:
 		_take(rs, "sides", lv)

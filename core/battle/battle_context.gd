@@ -126,8 +126,8 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 		preload("res://core/battle/guide_battle.gd").haste(ctx, side)
 		if not (side as CombatantRuntime).exhibit.is_empty():
 			preload("res://core/battle/exhibit_battle.gd").quickdraw(ctx, side)     # COLLECTOR-02 快拔套
-		if (side as CombatantRuntime).garden.has("prune"):
-			preload("res://core/battle/garden_battle.gd").prune(ctx, side)     # GARDENER-03 疏枝
+		if (side as CombatantRuntime).role != null:
+			(side as CombatantRuntime).role.opening(ctx, side)     # 478
 
 	for side in ctx.sides:
 		if not (side as CombatantRuntime).shuttle.is_empty():

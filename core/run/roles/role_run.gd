@@ -10,6 +10,8 @@ const ALL := {
 	&"brutus": "res://core/run/roles/brutus_run.gd",
 	&"gambler": "res://core/run/roles/gambler_run.gd",
 	&"merchant": "res://core/run/roles/merchant_run.gd",
+	&"tamer": "res://core/run/roles/tamer_run.gd",
+	&"gardener": "res://core/run/roles/gardener_run.gd",
 }
 
 static var _made: Dictionary = {}
@@ -35,6 +37,11 @@ func unlocked(_flow: GameFlow) -> bool:
 	return true
 
 
+## 一局的模块都装好了（开局、读档都叫），自己要多装的在这里装
+func installed(_run: RunState) -> void:
+	pass
+
+
 ## 新的一趟刚站上出生点（读档不叫）
 func departed(_run: RunState) -> void:
 	pass
@@ -55,6 +62,11 @@ func modify(_run: RunState, _ctx: RunContext) -> void:
 ## 这张自己的牌现在出出来有没有用
 func card_useful(_run: RunState, _card_id: StringName) -> bool:
 	return true
+
+
+## 就要拿下这一张，层数还没加；[param direction] = 玩家选的方向（−1 = 没有得选）
+func card_chosen(_run: RunState, _card_id: StringName, _direction: int) -> void:
+	pass
 
 
 ## 刚选下一张
@@ -94,6 +106,26 @@ func fight_finished(_run: RunState, _result: BattleResult, _won: bool) -> void:
 	pass
 
 
+## 战利品要亮出来了；返回 true = 什么都没掉也照样给一屏
+func loot_ready(_run: RunState, _corpse: GridInventory) -> bool:
+	return false
+
+
+## 待拾取换了容器，或者读档回来
+func loot_moved(_run: RunState) -> void:
+	pass
+
+
+## 玩家点「全拿」：自己处理了就返回拿了几件，−1 = 照平常的来
+func loot_take_all(_run: RunState) -> int:
+	return -1
+
+
+## 战利品屏收了
+func loot_closed(_run: RunState) -> void:
+	pass
+
+
 ## 增益栏里多出来的格子
 func battle_notes(_run: RunState) -> Array[PassiveNote]:
 	return []
@@ -124,6 +156,16 @@ func held_nodes(_run: RunState) -> Array[int]:
 
 
 func search_opened(_run: RunState, _session: SearchSession) -> void:
+	pass
+
+
+## 搜索时哪样东西更容易翻到：直接改 [param weights]；[param ordinary] = 普通搜索（不是只找某一类）
+func tilt_search(_run: RunState, _ids: Array[StringName], _weights: Array[float], _ordinary: bool) -> void:
+	pass
+
+
+## 平安搜完一次、收获还没亮出来：可以往 [param result] 和 [param session] 里添东西。只有在 [method search_opened] 里登记过才叫
+func searched(_run: RunState, _session: SearchSession, _result: Dictionary) -> void:
 	pass
 
 
@@ -171,7 +213,12 @@ func steps_refunded(_run: RunState) -> int:
 #endregion
 
 
-#region 体力与信仰
+#region 进食、体力与信仰
+## 实际吃下一件（生吃、篝火边的一餐、当场端来的都算）。返回拨回了几点倒计时
+func ate(_run: RunState) -> int:
+	return 0
+
+
 func vitality_spent(_run: RunState, _delta: int, _reason: StringName) -> void:
 	pass
 

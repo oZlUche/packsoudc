@@ -890,7 +890,7 @@ func _drop_pending_loot(skip: Dictionary = {}) -> void:
 		if not skip.has(inst.uid):
 			storage.admit(inst)
 	pending_loot = null
-	TamerTame.forget(self)
+	RoleRun.of(self).loot_closed(self)     # 478
 	loot_cleared.emit()
 
 
@@ -1080,10 +1080,6 @@ func buff_context() -> RunContext:
 					"percent": -5 * layers,
 					"multiply": true,
 				})
-	if character_id == TamerTame.CHARACTER:
-		var cage := TamerCards.weight_rule(self)     # TAMER-02【轻笼】：兽栏外的宠物计重减半
-		if not cage.is_empty():
-			ctx.weight_pct.append(cage)
 	RoleRun.of(self).modify(self, ctx)     # 478
 	return ctx
 
@@ -1234,7 +1230,7 @@ func install_modules() -> void:
 		install_module(m as RunModule)
 	if character_id == &"marcus":
 		install_module(MarcusVeteranModule.new())
-	GardenerCards.attach(self)     # GARDENER-03
+	RoleRun.of(self).installed(self)     # 478
 	if chapter != null and chapter.chill_rule != null:
 		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
@@ -1560,8 +1556,6 @@ func carry_weight() -> int:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
 	elif character_id == &"collector" and board != null:
 		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
-	elif character_id == GardenerCards.CHARACTER and board != null:
-		discount = GardenerCards.weight_relief(board, rules)     # GARDENER-03【篱笆】【轻装采收】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	var roots := RootModule.of(self)
 	if roots != null and board != null:
@@ -1812,14 +1806,9 @@ func take_loot(uid: int) -> bool:
 func take_all_loot() -> int:
 	if pending_loot == null:
 		return 0
-	if TamerTame.both_open(self):     # TAMER-02【两手都要】：全拿也只拿一件（第一件）
-		var left := TamerTame.both_left(self)
-		if left.is_empty():
-			discard_loot()
-			return 0
-		var one := InventoryService.transfer_auto(pending_loot, left[0], storage)
-		discard_loot()
-		return 1 if one else 0
+	var own := RoleRun.of(self).loot_take_all(self)     # 478
+	if own >= 0:
+		return own
 	var bundled := 0
 	if character_id == &"scavenger":
 		for it: ItemInstance in pending_loot.items().duplicate():
@@ -1849,7 +1838,7 @@ func discard_loot() -> void:
 	if pending_loot == null:
 		return
 	pending_loot = null
-	TamerTame.forget(self)     # ROLE-TAMER-01：战利品屏收了，这一场的「带走幼崽」跟着作废
+	RoleRun.of(self).loot_closed(self)     # 478
 	loot_cleared.emit()
 
 
@@ -1937,7 +1926,7 @@ func _offer_loot(container: GridInventory, fresh: bool = true) -> void:
 			InventoryService.transfer_all(container, merged)
 		container = merged
 	pending_loot = container
-	TamerTame.watch(self)     # TAMER-02【两手都要】：换了容器也盯着
+	RoleRun.of(self).loot_moved(self)     # 478
 	loot_pending.emit(container)
 
 
@@ -2345,8 +2334,6 @@ func _wire_events() -> void:
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
-			if character_id == &"gardener" and s.kind == SearchSession.KIND_SEARCH and not s.detached:
-				s.forage_owner = weakref(self)
 			RoleRun.of(self).search_opened(self, s)     # 478
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 			_search_extras(n, s)
@@ -2355,9 +2342,9 @@ func _wire_events() -> void:
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
 		if events.last_battle.erase("core_reward_settled"):
 			core_reward_box = corpse
-		TamerTame.offer(self, corpse)     # ROLE-TAMER-01：驯兽师打赢普通 / 精英野兽，战利品屏多「带走幼崽」
-		if corpse != null and corpse.item_count() == 0 and pending_loot == null and not TamerTame.record(self).is_empty():
-			pending_loot = corpse     # 什么都没掉也要有一屏让驯兽师选
+		var always := RoleRun.of(self).loot_ready(self, corpse)     # 478
+		if always and corpse != null and corpse.item_count() == 0 and pending_loot == null:
+			pending_loot = corpse
 			loot_pending.emit(corpse)
 		else:
 			_offer_loot(corpse, not corpse.has_meta(P07TheftSettlement.STAMPED)))     # P07-L1-17：锁定的原批次早已编号、上过词条
@@ -2407,9 +2394,7 @@ func _wire_events() -> void:
 		_bag_count_at_battle = Feats.bag_count(self)
 		map.layout_meta.erase("ward_due")
 		RoleRun.of(self).fight_started(self, me)
-		if character_id == GardenerCards.CHARACTER:
-			GardenerCards.consume(self)     # GARDENER-03【细嚼慢咽】
-		elif character_id == &"astrologer":
+		if character_id == &"astrologer":
 			preload("res://core/run/star_visits.gd").consume(self)
 			# 编译也用于预览。只有真正进入指引目标的核心战才消费额外首攻。
 			var guide: Dictionary = map.layout_meta.get("star_guide", {})
@@ -3238,7 +3223,7 @@ static func from_dict(
 		s.pending_loot.loose_cells = s.pending_loot.requires_bag     # 12-10：老档里的尸体容器也按新规则（空格能放）
 		for inst in lost_loot:
 			s.rehome(inst, s.pending_loot, "pending_loot")
-		TamerTame.watch(s)     # TAMER-02【两手都要】：读档后接着盯
+		RoleRun.of(s).loot_moved(s)     # 478
 	var haul = ev.get("search_haul", null)
 	if haul is Dictionary:
 		var lost_haul: Array = []

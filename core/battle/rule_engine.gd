@@ -17,7 +17,6 @@ const KIND_CALL := &"call"
 const KIND_COPY := &"copy"
 #endregion
 
-const Garden := preload("res://core/battle/garden_battle.gd")
 
 
 ## 把一条事件派发给双方的所有规则。
@@ -66,8 +65,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	_reschedule(ctx, owner, rt, rc)
 	if fired and rt.buff == null and not owner.exhibit.is_empty():
 		preload("res://core/battle/exhibit_battle.gd").on_fire(ctx, owner, rt.source_uid)     # COLLECTOR-08 发条盒
-	if fired and rt.buff == null and not owner.tamer_lead.is_empty() and int(owner.tamer_lead.get("uid", 0)) == rt.source_uid:
-		preload("res://core/battle/tamer_lead.gd").advance(ctx, owner)     # TAMER-02【头狼】
+	if fired and rt.buff == null and owner.role != null:
+		owner.role.fired(rc)     # 478
 	if not relay_followers.is_empty():
 		_advance_marcus_relay(ctx, owner, rc.opponent(), relay_followers)
 	# 175 补充四：流血这类「每次结算后减半」的状态 —— 自己的周期规则跳完一次就减半（扣层那条不算）
@@ -159,8 +158,8 @@ static func _settle(
 		return false
 	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
-	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto or graft else {}
+	var tracked := owner.role != null and owner.role.tracks(rc)     # 478
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto or tracked else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	var stamina_paid := 0
@@ -195,11 +194,11 @@ static func _settle(
 			_note_loop(ctx, owner, rt, rc)
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
-	if graft:
-		Garden.begin(owner, rc)
+	if tracked:
+		owner.role.before_effects(rc)
 	_apply_effects(ctx, rc, rule.effects)
-	if graft:
-		Garden.finish(ctx, owner, rc, stamina_paid)
+	if tracked:
+		owner.role.after_effects(rc, stamina_paid)
 	if RuleBreakers.echoes(rc):
 		_echo(ctx, owner, rc, rule.effects)
 	if team_auto and relay_request.has("relay_uid"):
@@ -589,12 +588,12 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	rec["ok"] = true
 	rec["fire"] = rc.fire_seq
 	_record_call(ctx, owner, rec)
-	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
-	if graft:
-		Garden.begin(owner, rc)
+	var tracked := owner.role != null and owner.role.tracks(rc)     # 478
+	if tracked:
+		owner.role.before_effects(rc)
 	_apply_effects(ctx, rc, rt.rule.effects)
-	if graft:
-		Garden.finish(ctx, owner, rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
+	if tracked:
+		owner.role.after_effects(rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
 	return true
 
 

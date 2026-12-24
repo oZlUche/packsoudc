@@ -1312,12 +1312,7 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 func _character_available(character: CharacterDef) -> bool:
 	if character.id == &"collector":
 		return collector_unlocked()
-	if character.id == TamerTame.CHARACTER:
-		return TamerTame.unlocked(meta, enemies)     # ROLE-TAMER-01：累计打赢三种不同的野兽（旧存档按图鉴补算）
-	if character.id != &"gardener":
-		return RoleRun.by_id(character.id).unlocked(self)     # 478
-	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
-	return facility_open(&"nursery") and meta.nursery.seq > 0
+	return RoleRun.by_id(character.id).unlocked(self)     # 478
 
 
 ## ROLE-COLLECTOR-01（docs/plans/2026-12-19-collector.md 开局表「解锁」一行）：图鉴开放（教程走完）且实际带出过两种普通物品。

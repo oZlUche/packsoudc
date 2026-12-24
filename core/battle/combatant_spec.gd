@@ -101,8 +101,6 @@ var role: RoleBattle = null
 var launcher: Dictionary = {}
 ## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
 var exhibit: Dictionary = {}
-## GARDENER-03：园丁这一场的嫁接、荆棘、疏枝（[code]core/battle/garden_battle.gd[/code]）
-var garden: Dictionary = {}
 ## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
 var first_cost_pct := 0
 var glimmer_pct := 0
@@ -123,10 +121,6 @@ var gear_period: Dictionary = {}
 var gear_bonus: Dictionary = {}
 var gear_preload := false
 var gear_discount := 0
-## TAMER-02【训哨】：宠物 uid → 首次出手提前多少（定点秒；最早为开战时）
-var pet_early: Dictionary = {}
-## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
-var tamer_lead: Dictionary = {}
 ## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
 var breakers: Dictionary = {}
 ## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid

@@ -26,7 +26,8 @@ var depth: float = 0.0
 var encounter_builder: Callable = Callable()
 
 var sample_owner: WeakRef
-var forage_owner: WeakRef
+## 出征角色要在搜完时插一手（[method RoleRun.searched]）的那一局；null = 不用
+var role_owner: WeakRef
 var searches_done: int = 0
 ## 这个会话里找到过的全部（拿走了也还在这里记着）
 var found: Array[StringName] = []
@@ -233,11 +234,10 @@ func search() -> Dictionary:
 			keep_rng_state(node, RNG_KEY, rng)
 	encounter = met
 	var result := {"found": got, "encounter": met}
-	if met.is_empty() and forage_owner != null:
-		var gardener := forage_owner.get_ref() as RunState
-		if gardener != null:
-			var forage := GardenerForage.apply(self, gardener, result)
-			GardenerCards.after_search(self, gardener, result, forage)     # GARDENER-03 顺手采摘、百草识
+	if met.is_empty() and role_owner != null:
+		var whose := role_owner.get_ref() as RunState
+		if whose != null:
+			RoleRun.of(whose).searched(whose, self, result)     # 478
 	searched.emit(got, met)
 	if not met.is_empty():
 		_end(&"encounter")

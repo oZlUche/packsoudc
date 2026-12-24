@@ -66,12 +66,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
 		out["snatch_plan"] = spec.snatch_plan.duplicate(true)
-	if not spec.pet_early.is_empty():     # TAMER-02：没有训哨的局字节不变
-		out["pet_early"] = spec.pet_early.duplicate()
-	if not spec.tamer_lead.is_empty():
-		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
-	if not spec.garden.is_empty():     # GARDENER-03
-		out["garden"] = spec.garden.duplicate(true)
+	if spec.role != null:
+		out.merge(spec.role.data())     # 478
 	if spec.elk_antler >= 0:
 		out["elk_antler"] = spec.elk_antler
 	if spec.frost_crown:
@@ -103,14 +99,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.taken_pct = float(d.get("taken_pct", 0.0))     # 395
 	spec.first_cost_pct = int(d.get("first_cost_pct", 0))
 	spec.guardian_reserve = int(d.get("guardian_reserve", 0))
-	var early: Dictionary = d.get("pet_early", {})
-	for k in early:
-		spec.pet_early[int(k)] = int(early[k])
-	var lead: Dictionary = d.get("tamer_lead", {})
-	if not lead.is_empty():
-		spec.tamer_lead = {"uid": int(lead.get("uid", 0)), "pets": (lead.get("pets", []) as Array).map(func(u: Variant) -> int: return int(u))}
+	spec.role = RoleBattle.from_data(d)     # 478
 	spec.guardian_reserve_due = int(d.get("guardian_reserve_due", -1))
-	spec.garden = _garden(d.get("garden", {}))
 	if d.get("magus") is bool:
 		spec.magus_mirror = true
 		spec.magus_short = d.magus
@@ -216,21 +206,4 @@ static func _rules_at(ids: Array, rules: Array[AbilityRule]) -> Array[AbilityRul
 		var k := int(i)
 		if k >= 0 and k < rules.size() and rules[k] != null:
 			out.append(rules[k])
-	return out
-
-
-## GARDENER-03：JSON 走一圈之后把武器 uid 变回整数
-static func _garden(d: Dictionary) -> Dictionary:
-	var out := {}
-	if d.has("thorn"):
-		out["thorn"] = int(d["thorn"])
-	for key in ["graft", "prune"]:
-		if d.has(key):
-			out[key] = {}
-			for uid in d[key]:
-				var v: Variant = d[key][uid]
-				if v is Array:
-					out[key][int(uid)] = (v as Array).duplicate(true)
-				else:
-					out[key][int(uid)] = int(v)
 	return out

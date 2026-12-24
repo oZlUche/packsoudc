@@ -261,8 +261,12 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if victim.hive != null:
 		victim.hive.after_land(ctx, victim, packet)     # MAP06-D
 
-	if not victim.garden.is_empty() or packet.source_side >= 0 and not _side_of(ctx, packet.source_side).garden.is_empty():
-		preload("res://core/battle/garden_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # GARDENER-03 嫁接、荆棘
+	if packet.is_attack() and packet.source_side >= 0 and packet.source_side != victim.side:     # 478
+		var by := _side_of(ctx, packet.source_side)
+		if by.role != null:
+			by.role.dealt(ctx, by, packet, hp_before_land)
+		if victim.role != null:
+			victim.role.struck(ctx, victim, packet)
 
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:
