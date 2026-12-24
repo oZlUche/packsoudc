@@ -51,6 +51,7 @@ const AMBUSH_ART := "battle/ambush_key"
 ## 248：「退回」（作者 2026-10-24 14:44 选丙「回头脚印」：平的白灰石键，左头两只脚印，四态 `battle/retreat_key*`）。
 ## 图里不带字：字由代码写在 json 的 `text_rect` 里（中英文同一张图）。退不了的场合不建
 var _retreat_btn: IconButton = null
+var _release_btn: Button = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
 ## P07-L1-16：「逃跑 N%」键（用「退回」的石键图）、建页时的样子（确认时原样交回）、共享次数那一行
@@ -323,6 +324,12 @@ func open(payload: Dictionary) -> void:
 		_wealth.name = "CollectorWealth"
 		stake_box.add_child(_wealth)
 		buttons.add_child(stake_box)
+	var guild := GuildModule.of(flow.run)
+	if guild != null and guild.can_release():     # GUILD-02：纸条标着的野兽，能放它走
+		_release_btn = _button(UiText.t("guild.release"), func(): flow.release_beast(), 14)
+		_release_btn.name = "ReleaseKey"
+		_release_btn.tooltip_text = UiText.t("guild.release_tip")
+		buttons.add_child(_release_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有

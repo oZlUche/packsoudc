@@ -859,6 +859,9 @@ func _won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
 	var spec := SpecialtyModule.of(self)
 	if spec != null and not spec.paused and spec.effect() != null:
 		spec.effect().on_loot(spec, node, out)
+	var guild := GuildModule.of(self)
+	if guild != null:
+		guild.on_loot(node, out)     # GUILD-02：完整剥取
 	return out
 
 
@@ -1250,6 +1253,8 @@ func install_modules() -> void:
 		install_module(RouteQuoteModule.new())     # ENVOY-01：边境使团 50 声望才装
 	if JointModule.wanted(self):
 		install_module(JointModule.new())     # JOINT-02：选了联合服务才装
+	if GuildModule.wanted(self):
+		install_module(GuildModule.new())     # GUILD-02：北境猎盟 50 声望才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)

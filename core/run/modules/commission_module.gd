@@ -305,6 +305,8 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 	for pair in _den_waiting(node):     # GUILD-01：打下了那头母兽
 		if enemy == String(CommissionTracks.prey(_run).id):
 			out.append(_add(pair[0] as CommissionDef, int(pair[1]), "den", "self", false, HUNT))
+	if String(tracks.at(node.id).get("kind", "")) == String(CommissionTracks.BEAST):
+		refresh_marks()     # GUILD-02：标着的那头打掉了，换一头
 	return out
 
 
@@ -335,6 +337,8 @@ func marks() -> Dictionary:
 				out[int(m["node"])] = UiText.t("track.den")
 			CommissionTracks.RELIC, CommissionTracks.SITE:
 				out[int(m["node"])] = UiText.t("track." + String(m["kind"]))
+			CommissionTracks.BEAST:
+				out[int(m["node"])] = UiText.t("track.freed" if tracks.freed.has(int(m["node"])) else "track.beast")
 			_:
 				out[int(m["node"])] = UiText.t("track.mark")
 	return out
@@ -351,6 +355,7 @@ func _spots() -> Array:
 func on_enter(node: MapNode) -> void:
 	if paused or node == null or _run == null:
 		return
+	_look_around(node)
 	var m := tracks.at(node.id)
 	if m.is_empty():
 		return
@@ -385,6 +390,19 @@ func on_enter(node: MapNode) -> void:
 		CommissionTracks.RELIC, CommissionTracks.SITE:     # ENVOY-01：办什么由玩家在地图上点【取证】【核对】
 			said.emit(UiText.t("case.here_" + String(m["kind"])))
 	marked.emit()
+
+
+## GUILD-02：站在标着的野兽旁边 —— 「辨认足迹」每个点记一处；「脚下留痕」在同一头旁边看够两处记一头
+func _look_around(node: MapNode) -> void:
+	for seen in tracks.look(_run, node.id):
+		for pair in waiting(&"near_beast"):
+			var d := pair[0] as CommissionDef
+			var key := "near:%d" % node.id
+			if not _has_row(d.id, int(pair[1]), "%s/%s" % [_run.run_id, key]):
+				_add(d, int(pair[1]), key, "self")
+		if bool(seen["full"]):
+			for pair in waiting(&"watch_beast"):
+				_add(pair[0] as CommissionDef, int(pair[1]), "watch:%d" % int(seen["node"]), "self")
 
 
 ## 站在母兽那个点上、还没了结的那几份

@@ -1,0 +1,22 @@
+{
+  "id": "hunting_bait",
+  "display_name": "猎饵",
+  "display_names": {
+    "en": "Hunting Bait"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 2,
+  "value": 12,
+  "tags": [
+    "trinket",
+    "nature",
+    "no_random_source"
+  ]
+}
