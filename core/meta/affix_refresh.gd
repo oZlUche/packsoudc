@@ -195,6 +195,8 @@ static func need_text(id: String, r: Dictionary = ItemAffixes.rules()) -> String
 static func item_why(meta: MetaState, inst: ItemInstance, _db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> String:
 	if meta == null or inst == null or inst.def == null or meta.warehouse.get_item(inst.uid) != inst:
 		return UiText.t("refresh.no_item")
+	if inst.is_bonded():
+		return UiText.t("exhibit.pledged")     # ENVOY-02
 	var data := ItemAffixes.of(inst)
 	if data.is_empty() or (data.get("rolls", []) as Array).is_empty():
 		return UiText.t("refresh.no_affix")
@@ -555,7 +557,7 @@ static func choose(meta: MetaState, op: int, take_new: bool, db: ItemDatabase = 
 
 ## 这一件正被待选保护着
 static func held(inst: ItemInstance) -> bool:
-	return inst != null and (inst.state.has(HOLD_KEY) or inst.state.has(GUARD_KEY))
+	return inst != null and (inst.state.has(HOLD_KEY) or inst.state.has(GUARD_KEY) or inst.is_bonded())     # ENVOY-02：押在借展厅的一样
 
 
 ## 读档后对账：没有待选时摘掉所有保护（残留）。有待选时不动凭据 —— 不补挂、不挪、不摘：先核身份（[method pending_why]），

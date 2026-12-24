@@ -40,6 +40,7 @@ const RUN_EFFECTS := {
 	&"ransom": "res://core/run/effects/ransom.gd",     # 256：安德烈乌斯「求饶」
 	&"tag_mods": "res://core/run/effects/tag_mods.gd",     # 256：马库斯「操练」（战斗侧）
 	&"tag_weight_mult": "res://core/run/effects/tag_weight_mult.gd",     # 256：马库斯「操练」（负重侧）
+	&"damage_amp": "res://core/run/effects/damage_amp_bonus.gd",     # 478：独立伤害加成
 	&"shop_refresh": "res://core/run/effects/shop_refresh.gd",     # 319：局内商店刷新
 }
 

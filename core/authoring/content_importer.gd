@@ -1161,6 +1161,8 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 			report.error(at + ".where", "完成地点只认 camp / field / carry")
 		if s.count < 1:
 			report.error(at + ".count", "至少做一次")
+		if s.goal == &"leave_item" and not ctx.items.is_empty() and not ctx.items.has(StringName(String(s.params.get("id", "")))):     # COMM-02
+			report.error(at + ".params", "留下哪一件要写 id（现在 '%s'）" % s.params.get("id", ""))
 		if s.goal == &"hand_in":     # 342 B2：交货要么点名一样（id），要么一类材质（material，可带 min 稀有度）
 			var want := StringName(String(s.params.get("id", "")))
 			var any: Array = s.params.get("ids", [])     # COMM-01
@@ -1171,6 +1173,9 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 					report.error(at + ".params", "找不到道具 '%s'" % one)
 			if want != &"" and not ctx.items.is_empty() and not ctx.items.has(want):
 				report.error(at + ".params", "找不到道具 '%s'" % want)
+		var wrong := CaseFile.problem(s.goal, s.params)     # ENVOY-01
+		if wrong != "":
+			report.error(at + ".params", wrong)
 		_check_hunter_goal(s, at, ctx, report)     # GUILD-01
 		if s.entrust_ok and s.where != CommissionStage.CARRY:
 			report.error(at + ".entrust_ok", "只有带回的步骤才谈得上托付算不算")

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Amps := preload("res://tests/run/amp_support.gd")
 const Helper = preload("res://tests/battle/test_p04_call.gd")
 
 static func _ctx() -> BattleContext:
@@ -27,11 +28,11 @@ static func run_card(t: TestCase) -> void:
 	var ctx := _ctx()
 	var left := ctx.sides[0] as CombatantRuntime
 	var right := ctx.sides[1] as CombatantRuntime
-	left.steady_uids = {101: 1, 105: 2}
+	left.amps = Amps.steady({101: 1, 105: 2})
 	var p1 := DamagePacket.create(&"physical", raw, right, 0, 101, DamagePacket.Route.ATTACK)
 	DamageResolver.resolve(ctx, p1)
 	t.check(p1.raw == plus10, "稳手首击应 +10%")
-	t.check(int(left.steady_uids.get(101, 0)) == 0, "稳手首击后消耗")
+	t.check(Amps.used(left, &"marcus_steady", 101), "稳手首击后消耗")
 	var p1b := DamagePacket.create(&"physical", raw, right, 0, 101, DamagePacket.Route.ATTACK)
 	DamageResolver.resolve(ctx, p1b)
 	t.check(p1b.raw == raw, "同武器后续不再加")
@@ -44,13 +45,13 @@ static func run_card(t: TestCase) -> void:
 	var ctx2 := _ctx()
 	var att2 := ctx2.sides[0] as CombatantRuntime
 	var vic2 := ctx2.sides[1] as CombatantRuntime
-	att2.steady_uids = {102: 1, 103: 1, 104: 1}
+	att2.amps = Amps.steady({102: 1, 103: 1, 104: 1})
 	vic2.element_body = &"physical"
 	var p_cancel := DamagePacket.create(&"physical", raw, vic2, 0, 102, DamagePacket.Route.ATTACK)
 	DamageResolver.resolve(ctx2, p_cancel)
 	t.check(p_cancel.cancelled, "元素之躯应取消")
 	t.check(p_cancel.raw == raw, "取消不应加稳手")
-	t.check(int(att2.steady_uids.get(102, 0)) == 1, "取消不应消耗稳手")
+	t.check(not Amps.used(att2, &"marcus_steady", 102), "取消不应消耗稳手")
 	vic2.element_body = &""
 	var p_after := DamagePacket.create(&"physical", raw, vic2, 0, 102, DamagePacket.Route.ATTACK)
 	DamageResolver.resolve(ctx2, p_after)
@@ -58,25 +59,25 @@ static func run_card(t: TestCase) -> void:
 	var p_effect := DamagePacket.create(&"physical", raw, vic2, 0, 103, DamagePacket.Route.EFFECT)
 	DamageResolver.resolve(ctx2, p_effect)
 	t.check(p_effect.raw == raw, "非直接不加稳手")
-	t.check(int(att2.steady_uids.get(103, 0)) == 1, "非直接不消耗稳手")
+	t.check(not Amps.used(att2, &"marcus_steady", 103), "非直接不消耗稳手")
 	var p_pure := DamagePacket.create(&"physical", raw, vic2, 0, 104, DamagePacket.Route.ATTACK)
 	p_pure.pure = true
 	DamageResolver.resolve(ctx2, p_pure)
 	t.check(p_pure.raw == raw, "纯伤不加稳手")
-	t.check(int(att2.steady_uids.get(104, 0)) == 1, "纯伤不消耗稳手")
+	t.check(not Amps.used(att2, &"marcus_steady", 104), "纯伤不消耗稳手")
 
 	# 稳手对方侧与坚守同场，不得跨侧恢复
 	var ctx3 := _ctx()
 	var side0 := ctx3.sides[0] as CombatantRuntime
 	var side1 := ctx3.sides[1] as CombatantRuntime
-	side1.steady_uids = {201: 1}
+	side1.amps = Amps.steady({201: 1})
 	side0.hold_rank = 1
 	_set_stamina(side0, 0.0)
 	_set_stamina(side1, 0.0)
 	var p_side1 := DamagePacket.create(&"physical", raw, side0, 1, 201, DamagePacket.Route.ATTACK)
 	DamageResolver.resolve(ctx3, p_side1)
 	t.check(p_side1.raw == plus10, "对方稳手应生效")
-	t.check(int(side1.steady_uids.get(201, 0)) == 0, "对方稳手消耗")
+	t.check(Amps.used(side1, &"marcus_steady", 201), "对方稳手消耗")
 	_land_guard(ctx3, side0, 10.0)
 	t.check(_near(side0.resources.current(BattleStats.RES_STAMINA), 1.0), "同场坚守按 10% 恢复")
 	t.check(_near(side1.resources.current(BattleStats.RES_STAMINA), 0.0), "恢复不得跨侧")
@@ -109,7 +110,7 @@ static func run_combined(t: TestCase) -> void:
 	victim.set_block_layer(&"shield_a", 20 * StatMath.ONE)
 	victim.set_block_layer(&"shield_b", 18 * StatMath.ONE)
 	Helper._put(ctx, BattleStats.RES_STAMINA, 0)
-	ctx.sides[1].steady_uids[101] = 1
+	ctx.sides[1].amps = Amps.steady({101: 1})
 	var hit := DamagePacket.create(DamageTypes.PHYSICAL, 10 * StatMath.ONE, victim, 1, 101, DamagePacket.Route.ATTACK)
 	DamageResolver.resolve(ctx, hit)
 	t.eq(hit.block, 11 * StatMath.ONE, "实际格挡不超过首击")
