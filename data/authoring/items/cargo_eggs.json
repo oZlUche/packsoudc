@@ -1,0 +1,20 @@
+{
+  "id": "cargo_eggs",
+  "display_name": "一篮鸡蛋",
+  "display_names": {
+    "en": "Basket of Eggs"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "weight": 4,
+  "tags": [
+    "commission"
+  ],
+  "material": "wood"
+}

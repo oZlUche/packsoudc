@@ -41,7 +41,8 @@ static func run_no_random_source(t: TestCase) -> void:
 	for id in db.all_ids():
 		var d := db.get_def(id)
 		if d.has_tag(&"run_only") and d.is_no_random_source():     # SCAV-MAKE-01：临时拼装的七件底子，只在一趟里现做，图鉴也不列
-			made.append(String(id))
+			if not TrophyModule.is_trophy(d):     # TROPHY-01 的七件也只在一趟里有，自己的测试数
+				made.append(String(id))
 		elif d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
 	# QA-Entrust-Coverage：对照独立写下的清单双向求差，不只数总数（换掉一件、漏标一件总数仍可能对上）
@@ -99,6 +100,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/anchor_warden.json: ship_anchor", "res://data/authoring/enemies/tide_lady.json: tide_whip",     # MAP07-D
 		"res://data/authoring/enemies/nest_robber.json: long_hook", "res://data/authoring/enemies/moss_armor.json: stone_fist", "res://data/authoring/enemies/stowaway.json: short_knife",     # ELITE-04
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
+		"res://data/authoring/enemies/echo_herald.json: herald_horn", "res://data/authoring/enemies/echo_herald.json: answering_horn",     # RIDGE-BOSS-03
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
@@ -200,7 +202,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["ship_anchor", "tide_whip"])
 	out.append_array(["long_hook", "stone_fist", "short_knife"])     # ELITE-04
 	# 司拍、拉车人、母鹫身上的
-	out.append_array(["beat_hammer", "short_pick", "matriarch_talon"])
+	out.append_array(["beat_hammer", "short_pick", "matriarch_talon", "herald_horn", "answering_horn"])
 	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
@@ -229,6 +231,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
+	out.append("loose_goods")     # RULE-RUN-01「身上没钱」换来的散货
 	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
 	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
 	out.append_array(["moth_dust"])     # NIGHT-01 蛾子身上的粉
@@ -262,7 +265,8 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
 ## 角色文件另查（只许借件点名），这里跳过
 ## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
+## CODEX-01：百科页的 `see_items` 只是「在这儿能看到哪些道具」的链接，不发东西
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls", "help_pages"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
 ## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）

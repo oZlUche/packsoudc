@@ -33,7 +33,7 @@ static func run_sealed_listing(t: TestCase) -> void:
 	t.check(signature.has(&"legion_phalera"), "256：军功牌是随身之物")
 	var forged: Array = db.all_ids().filter(func(id) -> bool: return db.get_def(id).is_no_random_source() and not db.get_def(id).is_blessed() and not db.get_def(id).is_unique() and not db.get_def(id).is_commission())     # 只在本趟有用的底子（临时拼装）下面和委托物一起数； 赐福版上面数过了，独一的下面数
 	t.check(not forged.is_empty() and forged.all(func(id) -> bool: return not db.ids().has(id) and db.ids(true).has(id)), "279：只能锻造的不在 ids()、图鉴（ids(true)）照列")
-	var unique: Array = db.all_ids().filter(func(id) -> bool: return db.get_def(id).is_unique())     # 独一的不赐福，没有赐福版
+	var unique: Array = db.all_ids().filter(func(id) -> bool: return db.get_def(id).is_unique() and not Relics.is_piece(db.get_def(id)))     # RELIC-01：旧物碎块图鉴另有一页，不算在这儿；独一的不赐福，没有赐福版
 	t.check(unique.size() == 19 and unique.all(func(id) -> bool: return not db.ids().has(id) and db.ids(true).has(id)), "281 / 282：独一的（红武八把 + 元素之核四颗 + 破晓的信物 + P06-2 旧背包 + 巡路员的挎包 + 没送到的信两件 + 借来的伞和扣子）不在 ids()、图鉴照列")
 	var lesser: Array = db.all_ids().filter(func(id) -> bool: return db.get_def(id).is_lesser())     # 劣化版也不赐福
 	t.check(lesser.size() == 8 and lesser.all(func(id) -> bool: return not db.ids().has(id) and db.ids(true).has(id)), "281：劣化版不在 ids()、图鉴照列")
@@ -41,7 +41,7 @@ static func run_sealed_listing(t: TestCase) -> void:
 	t.check(tickets.size() == 2 and tickets.all(func(id) -> bool: return not db.ids().has(id) and db.ids(true).has(id)), "285：券（制式 / 精锐）不在 ids()、图鉴照列")
 	var quests: Array = db.all_ids().filter(func(id) -> bool: return db.get_def(id).is_commission())
 	t.check(not quests.is_empty() and quests.all(func(id) -> bool: return not db.ids(true).has(id)), "336：委托物不在 ids()、图鉴也不列")
-	t.eq(db.ids().size() + 1 + db.keepsake_ids().size() + blessed.size() + tokens.size() + signature.size() + forged.size() + unique.size() + lesser.size() + tickets.size() + quests.size(), db.all_ids().size(), "能用的 + 封存的 + 特殊道具 + 赐福版 + 铸牌 + 随身之物 + 只能锻造的 + 独一的 + 劣化版 + 券 + 委托物 = 全部（088 / 095 / 175 / 256 / 279 / 281 / 285 / 336）")
+	t.eq(db.ids().size() + 1 + db.keepsake_ids().size() + blessed.size() + tokens.size() + signature.size() + forged.size() + unique.size() + lesser.size() + tickets.size() + quests.size() + Relics.piece_ids().size(), db.all_ids().size(), "能用的 + 封存的 + 特殊道具 + 赐福版 + 铸牌 + 随身之物 + 只能锻造的 + 独一的 + 劣化版 + 券 + 委托物 + 旧物碎块 = 全部（088 / 095 / 175 / 256 / 279 / 281 / 285 / 336）")
 	t.eq(db.size(), db.all_ids().size(), "size() 数的是全部")
 
 	var rules: NodeRules = load(ContentPaths.asset_file("node_rules", "standard"))

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_dt5j2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_nlpgv"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_xbxj8"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_o52w1"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_xvi54"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_va1mj"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_1l4uc"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_njx2i"]
+
+[sub_resource type="Resource" id="Resource_demok"]
+script = ExtResource("7_1l4uc")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("6_va1mj")
+id = &"cargo_seal_box"
+display_name = "封条匣子"
+display_names = {
+"en": "Sealed Case"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_demok")
+weight = 3
+tags = Array[StringName]([&"commission"])
+material = "wood"

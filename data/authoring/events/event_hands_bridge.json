@@ -1,0 +1,30 @@
+{
+  "id": "event_hands_bridge",
+  "title": "断了一截的桥",
+  "titles": {
+    "en": "A Broken Bridge"
+  },
+  "text": "桥中间少了五块板。底下的水声很远。",
+  "texts": {
+    "en": "Five planks are missing from the middle of the bridge. The water below sounds a long way down."
+  },
+  "options": [
+    {
+      "label": "把东西搭上去",
+      "labels": {
+        "en": "Lay something across"
+      },
+      "outcomes": [
+        {
+          "type": "open_hands"
+        }
+      ]
+    },
+    {
+      "label": "走开",
+      "labels": {
+        "en": "Walk away"
+      }
+    }
+  ]
+}

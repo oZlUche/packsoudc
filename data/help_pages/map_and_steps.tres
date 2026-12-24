@@ -21,4 +21,4 @@ Click a distant destination to travel via places you've visited. Your destinatio
 
 Drag with the left or middle mouse button to pan. Scroll to zoom. Press {key:B} to open your Pack. Once you have the Spyglass, hover over locations to scout them."
 }
-related = Array[String](["node_types", "countdown_and_closing", "staging_zone", "teleport"])
+related = Array[String](["node_types", "countdown_and_closing", "staging_zone", "teleport", "side_areas"])

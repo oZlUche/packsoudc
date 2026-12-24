@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_tmxe2"]
+
+[resource]
+script = ExtResource("1_tmxe2")
+id = &"stacking"
+display_name = "叠放"
+display_names = {
+"en": "Overlap Packing"
+}
+category = &"bag"
+order = 12
+text = "同一只普通包里的两件东西，可以共用一两格。
+
+{img:codex_stack}
+
+压在上面的照常，垫在下面的按露出来的格数打折。耐力消耗和重量都不变。"
+texts = {
+"en": "Two items in the same plain bag can share a cell or two.
+
+{img:codex_stack}
+
+The one on top works in full. The one below works by the share of its cells left showing. Stamina costs and weight stay the same."
+}
+related = Array[String](["bags", "drag_and_rotate", "strapping"])
+where = "科技里研究了这一项以后，摆东西的时候。"
+wheres = {
+"en": "When placing items, once you research this in Tech."
+}
+met = &"stacking"
