@@ -1,0 +1,12 @@
+{
+  "id": "resin",
+  "display_name": "树胶",
+  "display_names": {
+    "en": "Resin"
+  },
+  "axes": [
+    {
+      "axis": "block"
+    }
+  ]
+}

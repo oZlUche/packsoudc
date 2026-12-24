@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [EVENT-MORE-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#event-more-01) | 全稿 | fix-06 | `collab/event-more-01-r1` | 已指定，待开工 |
+> | [EVENT-MORE-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#event-more-01) | 全稿 | fix-06 | `collab/event-more-01-r1` | 已接手，开工中 |
 >
 > 全稿都已接手。
 

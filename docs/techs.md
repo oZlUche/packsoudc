@@ -26,6 +26,8 @@
 | shop_refresh | 换货 | Restock | 机制 | 1 | 0 | 1 | bargain |  | 每家商店都可以付费换一次货。 | Pay to restock each shop once per run. | tech_run_buff | {"effect": "shop_refresh"} | 每家商店可付钱换货 {shop_refresh_times} 次 |  |
 | level_remove | 禁用 | Ban | 机制 | 3 | 0 | 0 |  |  | 升级选牌时可禁用一张牌，本局不再出现。有其他牌可选时会立即补位。禁用后仍可照常选牌。 | Ban a card for the rest of the run when you level up. Another takes its place if available. You still get to pick a card. | tech_run_buff | {"effect": "level_removals"} | 升级选牌可禁用 {level_removals_times} 次 |  |
 | bag_fold | 折角背架 | Folding Pack Frame | 机制 | 3 | 0 | 1 |  | hauling: 2；turn_bag | 整理背包时，能把普通矩形包的角格挪到外边，给奇形的东西让位。格数不变，随时能折回来。 | While arranging your pack, move corner cells of a plain rectangular bag to its outside to fit odd shapes. The bag keeps its size, and you can unfold it any time. | tech_bag_fold |  |  |  |
+| bag_ballast | 配重扣 | Counterweight Buckles | 机制 | 3 | 0 | 2 |  | hauling: 2 | 普通矩形包里两件普通材料贴着相对的两边时，合起来减重。 | Two ordinary materials against opposite edges of a plain rectangular bag weigh less together. | tech_bag_tune | {"kind": "ballast"} |  |  |
+| bag_lining | 转向衬板 | Turning Liner | 机制 | 2 | 0 | 2 | smithy |  | 给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。 | Fit a liner under one item in a bag to turn its arrows without turning the item. | tech_bag_tune | {"kind": "lining"} |  |  |
 
 ## 等级
 
@@ -73,3 +75,9 @@
 | bag_fold | 1 | 0 | 1 |  |  |
 | bag_fold | 2 | 0 | 2 |  |  |
 | bag_fold | 3 | 0 | 2 |  |  |
+| bag_ballast | 1 | 0 | 1 |  |  |
+| bag_ballast | 2 | 0 | 2 |  |  |
+| bag_ballast | 3 | 0 | 2 |  |  |
+| bag_lining | 1 | 0 | 1 |  |  |
+| bag_lining | 2 | 0 | 2 |  |  |
+| bag_lining | 3 | 0 | 3 |  |  |

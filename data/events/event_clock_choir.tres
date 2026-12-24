@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_e4j36"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ax3oh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_5dj06"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_dnnk5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_x8m1k"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_qeink"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/start_battle.gd" id="7_jsr7t"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_ux60w"]
+
+[sub_resource type="Resource" id="Resource_knft7"]
+script = ExtResource("3_5dj06")
+actions = 3
+
+[sub_resource type="Resource" id="Resource_kmqie"]
+script = ExtResource("4_dnnk5")
+item = &"mainspring"
+
+[sub_resource type="Resource" id="Resource_afppe"]
+script = ExtResource("5_x8m1k")
+text = "最后一下敲在了一起。六只人偶同时停手，中间那只的胸口弹开了。"
+texts = {
+"en": "The last beat lands together. All six stop at once, and the chest of the middle one springs open."
+}
+
+[sub_resource type="Resource" id="Resource_agmsu"]
+script = ExtResource("1_e4j36")
+label = "站进去，陪它们敲到齐（倒计时 −{pass_time_actions}，{item:mainspring} ×{give_item_count}）"
+labels = {
+"en": "Step in and drum until they match (Countdown −{pass_time_actions}, {item:mainspring} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_ax3oh")]([SubResource("Resource_knft7"), SubResource("Resource_kmqie"), SubResource("Resource_afppe")])
+
+[sub_resource type="Resource" id="Resource_smubp"]
+script = ExtResource("7_jsr7t")
+
+[sub_resource type="Resource" id="Resource_8eofr"]
+script = ExtResource("5_x8m1k")
+text = "它停了。别的也停了，齐刷刷转过头来。"
+texts = {
+"en": "It stops. So do the others, and every head turns your way."
+}
+
+[sub_resource type="Resource" id="Resource_y48fy"]
+script = ExtResource("1_e4j36")
+label = "按住敲得最响的那只（立刻打一场）"
+labels = {
+"en": "Hold down the loudest one (fight right now)"
+}
+outcomes = Array[ExtResource("2_ax3oh")]([SubResource("Resource_smubp"), SubResource("Resource_8eofr")])
+
+[sub_resource type="Resource" id="Resource_gflg3"]
+script = ExtResource("1_e4j36")
+label = "退出去"
+labels = {
+"en": "Back out"
+}
+
+[resource]
+script = ExtResource("8_ux60w")
+id = &"event_clock_choir"
+title = "对拍子的人偶"
+titles = {
+"en": "The Dolls Keeping Time"
+}
+text = "六只人偶围成一圈，各敲各的。差半拍。谁都不肯先停。"
+texts = {
+"en": "Six dolls sit in a ring, each drumming its own beat. Half a beat apart. None of them will stop first."
+}
+options = Array[ExtResource("1_e4j36")]([SubResource("Resource_agmsu"), SubResource("Resource_y48fy"), SubResource("Resource_gflg3")])

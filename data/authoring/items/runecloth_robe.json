@@ -21,7 +21,7 @@
   "material": "cloth",
   "combat": {
     "base_stats": {
-      "max_armor": 145
+      "max_armor": 175
     }
   },
   "weapon_auras": [

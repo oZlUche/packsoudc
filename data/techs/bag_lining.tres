@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_nln1o"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_bag_tune.gd" id="2_kv5jj"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_ixgoc"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_xugwx"]
+
+[sub_resource type="Resource" id="Resource_x020m"]
+script = ExtResource("2_kv5jj")
+kind = "lining"
+
+[sub_resource type="Resource" id="Resource_3tp86"]
+script = ExtResource("4_xugwx")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_6k0dl"]
+script = ExtResource("4_xugwx")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_nysyx"]
+script = ExtResource("4_xugwx")
+insight = 3
+
+[resource]
+script = ExtResource("3_ixgoc")
+id = &"bag_lining"
+display_name = "转向衬板"
+display_names = {
+"en": "Turning Liner"
+}
+requires = Array[StringName]([&"smithy"])
+column = 2
+lift = 2
+description = "给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。"
+descriptions = {
+"en": "Fit a liner under one item in a bag to turn its arrows without turning the item."
+}
+tree = &"mechanism"
+effect = SubResource("Resource_x020m")
+tiers = Array[ExtResource("4_xugwx")]([SubResource("Resource_3tp86"), SubResource("Resource_6k0dl"), SubResource("Resource_nysyx")])

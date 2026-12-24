@@ -62,7 +62,7 @@ func ask() -> String:
 		return ""
 	var goal := _exit()
 	asked = true
-	var hidden := _unknown_on_way(int(goal["id"]), int(goal["steps"]))
+	var hidden := unknown_between(_run, _run.travel.current_id, int(goal["id"]))
 	var said := UiText.t("sketch.steps") % int(goal["steps"])
 	if hidden != null:
 		_run.events.reveal(hidden)
@@ -71,31 +71,35 @@ func ask() -> String:
 	return said
 
 
-## 最近还开着的撤离点 {"id", "steps"}；没有 = 空
 func _exit() -> Dictionary:
-	if _run == null or _run.travel == null or _run.map == null:
+	return nearest_exit(_run, _run.travel.current_id) if _run != null and _run.travel != null else {}
+
+
+## 从 [param from] 走，最近还开着的撤离点 {"id", "steps"}；没有 = 空
+static func nearest_exit(run: RunState, from: int) -> Dictionary:
+	if run == null or run.map == null:
 		return {}
-	var dist := MapNavigator.distance_map(_run.map, _run.travel.current_id)
+	var dist := MapNavigator.distance_map(run.map, from)
 	var best := {}
-	for id_ in _run.map.node_ids():
-		var node := _run.map.get_node(id_)
-		if not dist.has(id_) or id_ == _run.travel.current_id or NodeEvents.effective_type(node) != &"extract" or _run.hooks.extract_closed(node):
+	for id_ in run.map.node_ids():
+		var node := run.map.get_node(id_)
+		if not dist.has(id_) or id_ == from or NodeEvents.effective_type(node) != &"extract" or run.hooks.extract_closed(node):
 			continue
 		if best.is_empty() or int(dist[id_]) < int(best["steps"]):
 			best = {"id": id_, "steps": int(dist[id_])}
 	return best
 
 
-## 在去那儿的最短路上、还没揭开的随机点里离脚下最近的
-func _unknown_on_way(goal: int, steps: int) -> MapNode:
-	var here := MapNavigator.distance_map(_run.map, _run.travel.current_id)
-	var there := MapNavigator.distance_map(_run.map, goal)
+## 在 [param from] 去 [param goal] 的最短路上、还没揭开的随机点里离 [param from] 最近的
+static func unknown_between(run: RunState, from: int, goal: int) -> MapNode:
+	var here := MapNavigator.distance_map(run.map, from)
+	var there := MapNavigator.distance_map(run.map, goal)
 	var best: MapNode = null
-	for id_ in _run.map.node_ids():
-		var node := _run.map.get_node(id_)
-		if node.type != &"random" or String(node.content.get("resolved_type", "")) != "" or node.is_visited():
+	for id_ in run.map.node_ids():
+		var node := run.map.get_node(id_)
+		if not JointServices.is_unknown(node) or node.is_visited():
 			continue
-		if not here.has(id_) or not there.has(id_) or int(here[id_]) + int(there[id_]) != steps:
+		if not here.has(id_) or not there.has(id_) or int(here[id_]) + int(there[id_]) != int(here[goal]):
 			continue
 		if best == null or int(here[id_]) < int(here[best.id]):
 			best = node

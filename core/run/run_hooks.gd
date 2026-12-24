@@ -31,6 +31,7 @@ const NAMES := {
 	&"safe_open": "SafeModule：保险箱还能开吗",
 	&"entrust_open": "SafeModule：站在这个撤离点上能不能托付（287：免费、出口没关、托付没关）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
+	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
 	&"belt_grant": "BeltModule：往腰带里放几个随身技能（160 补一：事件发的；返回放进了几个）",
 	&"has_faith": "RunState：现在奉着一位神（联系正常）",
@@ -39,9 +40,11 @@ const NAMES := {
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
+	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
+	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
@@ -205,6 +208,11 @@ func cold_level() -> int:
 	return int(_at(&"cold_level").call()) if has(&"cold_level") else 0
 
 
+## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
+func root_cells() -> int:
+	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
+
+
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0
 func load_level() -> int:
 	return int(_at(&"load_level").call()) if has(&"load_level") else 0
@@ -224,6 +232,11 @@ func prepare_foe(foe: CombatantSpec) -> void:
 ## RIDGE-BOSS-02：没人接 = 空
 func snatch_aim() -> String:
 	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
+
+
+## MAP06-D：合抱老树的枝条会缠玩家（[param me] = 开战那份编译）的哪把武器；没人接 = 0
+func snare_target(me: CombatantSpec) -> int:
+	return int(_at(&"snare_target").call(me)) if has(&"snare_target") else 0
 
 
 func snatch_plan() -> Dictionary:
@@ -281,6 +294,11 @@ func exit_cut() -> int:
 
 func extract_closed(node: MapNode) -> bool:
 	return bool(_at(&"extract_closed").call(node)) if has(&"extract_closed") else false
+
+
+## MAP06-F：再花几点倒计时还有剩的吗。没人接（没有倒计时）= 够
+func time_enough(actions: int) -> bool:
+	return bool(_at(&"time_enough").call(actions)) if has(&"time_enough") else true
 
 
 ## 147：用腰带里的一个（160 补一：按随身技能 id）。空串 = 用了

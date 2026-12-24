@@ -83,6 +83,27 @@ static func frame_book(t: TestCase, root: Window) -> void:
 
 
 ## 433：每个会弹事件屏的事件都有画面键，且键都在给 GPT 的画面单里（休息点走营地屏，不算）
+## MAP06-F：结果页拿选项文字当标题 —— 长了不伸出书页：去掉末尾括号，还长就缩字号；放得下的原样
+static func frame_long_result_title(t: TestCase, root: Window) -> void:
+	t.begin("MAP06-F · 结果页标题不伸出书页")
+	var f := Support.flow(NodeScreens._content(), PREFIX + "_title")
+	for row in [["把信塞回去（倒计时 −1）", "把信塞回去（倒计时 −1）"],
+			["撕走空白页（亚麻布卷 ×1，下一场敌人先有二十点护甲，再加几个字）", "撕走空白页"],
+			["Untie all the low ones (Countdown −2, Linen Bolt ×2, and a good deal more than that)", "Untie all the low ones"],
+			["一二三四五六七八九十一二三四五六七八九十一二三四五六七八", "一二三四五六七八九十一二三四五六七八九十一二三四五六七八"]]:
+		var screen = load("res://ui/game/event_screen.gd").new()
+		screen.flow = f
+		screen.font = UiPalette.cjk_font()
+		root.add_child(screen)
+		screen.open({"detail": {}, "outcome": row[0]})
+		var head: Label = (screen.find_child("Page", true, false) as Control).get_child(0)
+		t.eq(head.text, row[1], "标题")
+		var w: float = head.get_theme_font(&"font").get_string_size(head.text, HORIZONTAL_ALIGNMENT_LEFT, -1, head.get_theme_font_size(&"font_size")).x
+		t.check(w <= float(OverlayFrame.book_meta()["text_rect"][2]), "一行放得下（%d）" % int(w))
+		root.remove_child(screen)
+		screen.free()
+
+
 static func run_art_keys(t: TestCase) -> void:
 	t.begin("433 · 对话插画：每个事件都对上画面单里的一个键")
 	var brief := FileAccess.get_file_as_string("res://docs/plans/2026-12-05-event-dialog-illustrations.md")

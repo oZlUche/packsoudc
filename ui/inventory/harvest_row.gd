@@ -108,4 +108,7 @@ func _draw() -> void:
 		if ItemPainter.draw_art(self, inst.def, inst.rotation, at, CELL, ItemPainter.runs_tint(inst), Transform2D.IDENTITY, ItemPainter.variant_of(inst)):     # 201
 			continue
 		ItemPainter.draw_item(self, cells, at, CELL, ItemPainter.body_color(inst.def, inst.rarity()), ItemPainter.rarity_color(inst.def, inst.rarity()))
+		if GardenerSeeds.is_seed(inst):     # GARDENER-02
+			ItemPainter.draw_seed(self, inst, at, CELL)
+			continue
 		ItemPainter.draw_label(self, cells, at, CELL, Names.of_item(inst), font, 12, ItemPainter.label_color(inst.def, inst.rarity()))

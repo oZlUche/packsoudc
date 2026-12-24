@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_6gqy6"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_68ev0"]
+
+[sub_resource type="Resource" id="Resource_h4kx7"]
+script = ExtResource("1_6gqy6")
+key = &"open"
+text = "别动，刷完这层再说。"
+texts = {
+"en": "Hold still. Let me finish this coat."
+}
+
+[sub_resource type="Resource" id="Resource_hmh4f"]
+script = ExtResource("1_6gqy6")
+key = &"status"
+text = "往我身上倒什么？白费，粘不住。"
+texts = {
+"en": "Pouring things on me? Won't stick."
+}
+
+[sub_resource type="Resource" id="Resource_tceqc"]
+script = ExtResource("1_6gqy6")
+key = &"status:scorch"
+text = "火！离我的胶远点！"
+texts = {
+"en": "Fire! Keep it away from my resin!"
+}
+
+[sub_resource type="Resource" id="Resource_l21to"]
+script = ExtResource("1_6gqy6")
+key = &"status:poison"
+text = "树都毒不倒我。"
+texts = {
+"en": "Trees have tried worse on me."
+}
+
+[sub_resource type="Resource" id="Resource_3kh1w"]
+script = ExtResource("1_6gqy6")
+key = &"status:bleed"
+text = "流的是胶，不是血。"
+texts = {
+"en": "That's resin, not blood."
+}
+
+[sub_resource type="Resource" id="Resource_crmhy"]
+script = ExtResource("1_6gqy6")
+key = &"reaction"
+text = "胶裂了！"
+texts = {
+"en": "The coat cracked!"
+}
+
+[sub_resource type="Resource" id="Resource_rnve0"]
+script = ExtResource("1_6gqy6")
+key = &"armor_break"
+text = "皮围裙破了。"
+texts = {
+"en": "There goes the apron."
+}
+
+[sub_resource type="Resource" id="Resource_eab0e"]
+script = ExtResource("1_6gqy6")
+key = &"hp_half"
+text = "还没干透，再等等……"
+texts = {
+"en": "Not dry yet. Give it time..."
+}
+
+[sub_resource type="Resource" id="Resource_uhb83"]
+script = ExtResource("1_6gqy6")
+key = &"hp_low"
+text = "桶……别踢翻桶……"
+texts = {
+"en": "The bucket... don't kick the bucket..."
+}
+
+[sub_resource type="Resource" id="Resource_mpo7f"]
+script = ExtResource("1_6gqy6")
+key = &"foe_low"
+text = "你也快流干了。"
+texts = {
+"en": "You're nearly tapped out too."
+}
+
+[sub_resource type="Resource" id="Resource_udyv6"]
+script = ExtResource("1_6gqy6")
+key = &"win"
+text = "又是一桶。"
+texts = {
+"en": "One more bucket."
+}
+
+[sub_resource type="Resource" id="Resource_fjrll"]
+script = ExtResource("1_6gqy6")
+key = &"lose"
+text = "慢慢流……别急……"
+texts = {
+"en": "Slow drip... no hurry..."
+}
+
+[resource]
+script = ExtResource("2_68ev0")
+id = &"resin_tapper"
+lines = Array[ExtResource("1_6gqy6")]([SubResource("Resource_h4kx7"), SubResource("Resource_hmh4f"), SubResource("Resource_tceqc"), SubResource("Resource_l21to"), SubResource("Resource_3kh1w"), SubResource("Resource_crmhy"), SubResource("Resource_rnve0"), SubResource("Resource_eab0e"), SubResource("Resource_uhb83"), SubResource("Resource_mpo7f"), SubResource("Resource_udyv6"), SubResource("Resource_fjrll")])

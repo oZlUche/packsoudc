@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_pkswh"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_mejq6"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_yn36r"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_5ufxk"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_s75dk"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_jrpd5"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_6apgo"]
+
+[sub_resource type="Resource" id="Resource_8t0qx"]
+script = ExtResource("7_6apgo")
+
+[resource]
+script = ExtResource("6_jrpd5")
+id = &"root_knot"
+display_name = "根结"
+display_names = {
+"en": "Root Knot"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_8t0qx")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"material", &"nature", &"plant", &"no_random_source"])
+material = "herb"
