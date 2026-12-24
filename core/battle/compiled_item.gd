@@ -65,7 +65,7 @@ func estimated_dps(with_stats: StatSet = null) -> float:
 		var r := rule as AbilityRule
 		if r.cadence == null:
 			continue
-		var hz := r.cadence.estimated_hz(use)
+		var hz := r.estimated_hz(use)
 		if hz <= 0.0:
 			continue
 		for effect in r.effects:

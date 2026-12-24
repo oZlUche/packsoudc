@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="1_2r3on"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_vprgf"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="3_j5nme"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_3bo57"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="5_6wfay"]
+
+[sub_resource type="Resource" id="Resource_2r3on"]
+script = ExtResource("1_2r3on")
+axis = &"block"
+stacks = 3
+
+[resource]
+script = ExtResource("5_6wfay")
+id = &"barnacle"
+display_name = "藤壶"
+display_names = {
+"en": "Barnacle"
+}
+axes = Array[ExtResource("1_2r3on")]([SubResource("Resource_2r3on")])

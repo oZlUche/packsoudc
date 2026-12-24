@@ -72,7 +72,7 @@ func setup(p_flow: GameFlow) -> ExpeditionBoard:
 
 
 func _can_repeat() -> bool:
-	if flow.meta.history.is_empty() or flow.meta.last_character == &"" or flow.new_run_target() != null or flow.has_save():
+	if not Pace.open(flow.meta, "repeat_trip") or flow.meta.history.is_empty() or flow.meta.last_character == &"" or flow.new_run_target() != null or flow.has_save():
 		return false
 	var row: Dictionary = flow.meta.history[0]
 	return row.get("outcome", "") in ["extracted", "defeated"] and row.get("character", "") != "" and row.get("chapter", "") != "" and row.has("scale") and row.has("difficulty")

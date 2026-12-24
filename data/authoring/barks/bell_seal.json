@@ -1,0 +1,68 @@
+{
+  "id": "bell_seal",
+  "lines": [
+    {
+      "key": "open",
+      "text": "叮。",
+      "texts": {
+        "en": "Ding."
+      }
+    },
+    {
+      "key": "open",
+      "text": "叮叮，呜！",
+      "texts": {
+        "en": "Ding-ding, aroo!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "呜呜！",
+      "texts": {
+        "en": "Aroo!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "叮……咕噜。",
+      "texts": {
+        "en": "Ding... glub."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "呜……",
+      "texts": {
+        "en": "Aroo..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "叮！叮！叮！",
+      "texts": {
+        "en": "Ding! Ding! Ding!"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "呜——叮！",
+      "texts": {
+        "en": "Aroooo, ding!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "叮，叮，叮。",
+      "texts": {
+        "en": "Ding, ding, ding."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}

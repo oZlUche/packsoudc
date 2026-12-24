@@ -1,0 +1,68 @@
+{
+  "id": "barnacle_pack",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘎吱。",
+      "texts": {
+        "en": "Creak."
+      }
+    },
+    {
+      "key": "open",
+      "text": "咔，咔，咔。",
+      "texts": {
+        "en": "Click, click, click."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘎！",
+      "texts": {
+        "en": "Crack!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘎吱——",
+      "texts": {
+        "en": "Creeeak."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔……",
+      "texts": {
+        "en": "Click..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咔咔咔咔！",
+      "texts": {
+        "en": "Click-click-click!"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嘎吱，嘎吱。",
+      "texts": {
+        "en": "Creak, creak."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咕咚。",
+      "texts": {
+        "en": "Glug."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哗啦。",
+      "texts": {
+        "en": "Clatter."
+      }
+    }
+  ]
+}

@@ -81,7 +81,7 @@ static func bloomed(meta: MetaState) -> bool:
 
 ## 一次出征结束（[method MetaState.absorb] 里调，一局只结算一次）。返回来没来信
 static func after_run(meta: MetaState, run_id: String) -> bool:
-	if meta == null or run_id == "" or meta.extractions < FROM or waiting(meta) >= 0 or came(meta) >= LETTERS.size():
+	if meta == null or run_id == "" or not Pace.open(meta, "letters") or meta.extractions < FROM or waiting(meta) >= 0 or came(meta) >= LETTERS.size():
 		return false
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("watch_letter:%s:%d" % [run_id, came(meta)])

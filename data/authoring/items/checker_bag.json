@@ -1,0 +1,23 @@
+{
+  "id": "checker_bag",
+  "display_name": "棋盘布袋",
+  "display_names": {
+    "en": "Checkerboard Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111",
+    "1111"
+  ],
+  "rarity": 2,
+  "material": "cloth",
+  "is_bag": true,
+  "pack": {
+    "kind": "checker",
+    "cut": 50
+  }
+}

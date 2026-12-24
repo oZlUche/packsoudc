@@ -944,7 +944,11 @@ func _build_map_page() -> Control:
 	_preview = MapPreview.new()
 	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_child(_preview)
+	var middle := _vbox(8)
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(middle)
+	middle.add_child(_build_loose())
+	middle.add_child(_preview)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
 	_preview.place_pressed.connect(peek_place)
@@ -987,6 +991,63 @@ func _build_map_page() -> Control:
 	_diff_block.open_pressed.connect(_on_plate_pressed)
 	_area.resized.connect(_fit_challenge)
 	return row
+
+
+#region ENDS-01：手头的事
+var loose: LoosePaper = null
+var loose_sheet: LooseSheet = null
+
+
+func _build_loose() -> LoosePaper:
+	loose = LoosePaper.new()
+	loose.items = flow.items
+	loose.hide()
+	loose.picked.connect(_go_loose)
+	loose.hovered.connect(_point_loose)
+	loose.put_away.connect(func(id: String, off: bool) -> void:
+		LooseEnds.set_off(flow, id, off, _loose_hand())
+		flow.save_meta()
+		_sync_loose())
+	loose.asked_all.connect(func() -> void:
+		loose_sheet = LooseSheet.open(self, loose)
+		loose_sheet.closed.connect(func() -> void: loose_sheet = null)
+		_sync_loose())
+	return loose
+
+
+## 从仓库拿出来、摆在棋盘上的也算还在手里
+func _loose_hand() -> Array:
+	return board.items().map(func(i: ItemInstance) -> StringName: return i.def.id) if board != null else []
+
+
+func _sync_loose() -> void:
+	if loose == null:
+		return
+	var all := LooseEnds.all_rows(flow, _loose_hand())
+	loose.fill(LooseEnds.paper(flow, _loose_hand()), all.size())
+	if loose_sheet != null:
+		loose_sheet.fill(all, flow.meta.ends_off)
+
+
+## 点一行：有去处的挑好那张图，别的跳到营地管它的那一页（出征页先照【返回】收好）
+func _go_loose(row: Dictionary) -> void:
+	if loose_sheet != null:
+		loose_sheet.close()
+	for i in _chapters.size():
+		if _chapters[i].id == row["map"]:
+			if i != chapter_index:
+				choose_chapter(i)
+			return
+	if row["tab"] != "":
+		_restore_pending()
+		flow.show_meta(row["tab"])
+
+
+func _point_loose(row: Dictionary) -> void:
+	var plaques := _map_list.get_children().filter(func(c: Node) -> bool: return c is MapPlaque)
+	for i in mini(plaques.size(), _chapters.size()):
+		(plaques[i] as MapPlaque).pointed = not row.is_empty() and _chapters[i].id == row["map"]
+#endregion
 
 
 #region 383：第一屏三条折叠横条；第三屏的材料倾向
@@ -2032,6 +2093,8 @@ func show_page(i: int) -> void:
 	_page = clampi(i, 0, last_page())
 	if was != _page:
 		close_guide()
+	if _page == PAGE_MAP:
+		_sync_loose()     # ENDS-01
 	if _page == PAGE_MAP and was != PAGE_MAP:
 		_reroll_seed()     # 180：种子玩家看不见，每次进这一页随机取（调试台指定了就用那个）
 	if _page != PAGE_MAP:
@@ -3822,6 +3885,9 @@ func cancel() -> void:
 func escape() -> bool:
 	if book_sheet != null:
 		book_sheet.close()
+		return true
+	if loose_sheet != null:     # ENDS-01
+		loose_sheet.close()
 		return true
 	if repeat_sheet != null:     # STEWARD-01：关掉差额单，留在出发页
 		repeat_sheet.close()

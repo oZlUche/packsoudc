@@ -20,6 +20,7 @@ var _list: VBoxContainer
 var _log: RichTextLabel
 var _count: Label
 var _filters: HFlowContainer
+var recap_key: Button = null
 ## P04-4（A9）：这一场的战后事实（和战斗屏同一份，从同一份记录算）
 var _facts: BattleFactsBox
 var _entries: Array[Dictionary] = []
@@ -66,6 +67,9 @@ func open(payload: Dictionary) -> void:
 	_list = _vbox(4)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
+	recap_key = UiTheme.make_button(UiText.t("recap.title"), func() -> void: open_recap(_current), UiTheme.TIER_PLAIN, 15)     # LOSS-01
+	recap_key.name = "RecapKey"
+	left.add_child(recap_key)
 	_facts = BattleFactsBox.new()
 	_facts.fact_pressed.connect(focus_fact)
 	left.add_child(_facts)
@@ -120,6 +124,7 @@ func refresh(path: String = "") -> void:
 	UiTheme.clear_children(_list)
 	if _entries.is_empty():
 		_list.add_child(_label(UiText.t("replays.none"), 14, UiPalette.DIM))
+		recap_key.visible = false
 		_rebuild_filters()
 		_render()
 		return
@@ -273,6 +278,9 @@ func close() -> void:
 
 
 func escape() -> bool:
+	if recap != null:
+		recap.close()
+		return true
 	close()
 	return true
 
@@ -352,32 +360,3 @@ func _gap() -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(12, 0)
 	return c
-
-
-## 我方名字：存的那一局的角色（没有角色写「我」）
-func _side_name(doc: Dictionary) -> String:
-	var ch := flow.character_of(StringName(String(doc.get("character", "")))) if flow != null else null
-	return Names.of(ch) if ch != null else UiText.t("battle.me")
-
-
-## 读档回来的场次只存了 buff id：定义从道具能施加的 + 数据目录里的 buff 查回来（查不到的不画图标）
-func _known_buffs() -> Dictionary:
-	var out := {}
-	if flow != null:
-		out.merge(flow.buff_defs)
-	if flow != null and flow.items != null:
-		for id in flow.items.ids():
-			var found := Glossary.buffs_in_item(flow.items.get_def(id))
-			for bid in found:
-				out[StringName(String(bid))] = found[bid]
-	for f in DirAccess.get_files_at("res://data/buffs"):
-		var name_ := String(f).trim_suffix(".remap")
-		if not name_.ends_with(".tres"):
-			continue
-		var def := load("res://data/buffs/" + name_) as BuffDef
-		if def != null:
-			out[def.id] = def
-	var decay := OvertimeRules.or_default(null).decay_buff()
-	if decay != null:
-		out[decay.id] = decay
-	return out

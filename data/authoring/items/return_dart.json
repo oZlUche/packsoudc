@@ -21,7 +21,7 @@
   "material": "bone",
   "combat": {
     "base_stats": {
-      "damage": 24
+      "damage": 22
     },
     "rules": [
       {
