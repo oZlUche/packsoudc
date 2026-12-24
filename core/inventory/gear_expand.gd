@@ -109,6 +109,7 @@ static func _commit_prepared(board: GridInventory, ground: ItemStash, bag: ItemI
 		if box.state.has(key):
 			bag.state[key] = box.state[key]
 	board._occ = draft._occ
+	board._under = draft._under
 	board._bag_owner = draft._bag_owner
 	board._roots = draft._roots
 	board.touch()
