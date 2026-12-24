@@ -49,7 +49,7 @@ static func cap_of(area: int) -> int:
 
 ## 这件能不能垫在下面：普通东西，战斗里只有伤害、格挡、护甲、回复这类能按比例算的
 static func lower_ok(inst: ItemInstance) -> bool:
-	if inst == null or inst.def == null or inst.def.is_bag or not _plain_def(inst.def) or TrophyModule.is_trophy(inst.def):
+	if inst == null or inst.def == null or inst.def.is_bag or not _plain_def(inst.def) or TrophyItems.is_trophy(inst.def):
 		return false
 	return not inst.is_pinned() and not inst.is_stone() and not inst.is_staked() and Forge.enchant_of(inst).is_empty() and inst.def.growth == null \
 		and (inst.def.combat == null or _plain_combat(inst.def.combat))
@@ -196,7 +196,7 @@ static func shown(board: GridInventory, uid: int) -> Vector2i:
 ## 把 [param inst]（不在盘上，或就在盘上、正要挪）摆到这里算叠放的话行不行（空 = 行）。[param low_out] 收下面那件
 static func why(board: GridInventory, inst: ItemInstance, origin: Vector2i, rot: int, low_out: Array = []) -> String:
 	if board == null or inst == null or inst.def == null or board.acts_as_bag(inst.def) or not board.terrain_allows(inst.def, origin, rot) or inst.is_pinned() \
-			or TrophyModule.is_trophy(inst.def):     # TROPHY-01：大件不叠
+			or TrophyItems.is_trophy(inst.def):     # TROPHY-01：大件不叠
 		return X_SPOT
 	var cells := _at(inst.def, origin, rot)
 	var low: ItemInstance = null

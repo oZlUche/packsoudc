@@ -16,10 +16,7 @@ const HAUL := &"haul"
 const LEFT := &"left"
 
 ## 每张主图一件
-const OF_MAP := {
-	&"free_mode": &"trophy_throne", &"clockwork_hourglass": &"trophy_pendulum", &"thunder_ridge": &"trophy_anvil",
-	&"sunken_mine": &"trophy_heart", &"frozen_ford": &"trophy_slab", &"tangled_wood": &"trophy_ring", &"stranded_hulk": &"trophy_anchor",
-}
+const OF_MAP := TrophyItems.OF_MAP
 const PENDULUM := &"trophy_pendulum"
 const ANVIL := &"trophy_anvil"
 const HEART := &"trophy_heart"
@@ -40,7 +37,7 @@ var steps := 0
 
 
 static func is_trophy(def: ItemDef) -> bool:
-	return def != null and OF_MAP.values().has(def.id)
+	return TrophyItems.is_trophy(def)
 
 
 static func of(run: RunState) -> TrophyModule:
