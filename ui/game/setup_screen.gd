@@ -1270,7 +1270,7 @@ func _spec_block() -> String:
 func _loan_box() -> ItemInstance:
 	if board != null:
 		for inst: ItemInstance in board.items():
-			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst):
+			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst) and not Regulars.is_loan(inst):
 				return inst
 	return null
 
@@ -1328,6 +1328,47 @@ func _sync_parcel() -> void:
 	else:
 		board.try_add(LoanCase.make(flow.items.get_def(SecondNotes.PARCEL), flow.meta.allocate_uid()), true)
 	_hold_refresh -= 1
+
+
+## NPC-01：这一趟不带的借件（双击拿下来的）；换张图、重新进出征页又摆上
+var _left_behind: Dictionary = {}
+var _left_for: StringName = &""
+
+
+## NPC-01：铁匠借的剑、店主托的钱袋，去的图合适就摆上棋盘；放不下就先不带，腾出位子再摆
+func _sync_regulars() -> void:
+	var c := chapter()
+	if board == null or c == null:
+		return
+	if _left_for != c.id:
+		_left_for = c.id
+		_left_behind.clear()
+	var want: Array[StringName] = []
+	if c.allow_carry_in and flow.regulars_on() and not flow.tutorial_chapters().has(c):
+		want = Regulars.loans(flow.meta, c.id)
+	_hold_refresh += 1
+	for raw in board.items().duplicate():
+		var inst := raw as ItemInstance
+		if Regulars.is_loan(inst):
+			if want.has(inst.def.id):
+				want.erase(inst.def.id)
+			else:
+				board.remove(inst.uid)
+	for id in want:
+		if not _left_behind.has(id):
+			board.try_add(LoanCase.make(flow.items.get_def(id), flow.meta.allocate_uid()), true)
+	_hold_refresh -= 1
+
+
+## 这一趟先不带
+func leave_loan(uid: int) -> bool:
+	var inst := board.get_item(uid) if board != null else null
+	if not Regulars.is_loan(inst):
+		return false
+	_left_behind[inst.def.id] = true
+	board.remove(uid)
+	_refresh()
+	return true
 
 
 ## 要封存的那一份（没有 = null）
@@ -2950,6 +2991,8 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 			return return_loan(uid)
 		if RackRental.is_rack(inst):     # RACK-01：双击 = 不租了
 			return rent_rack(inst.def.id)
+		if Regulars.is_loan(inst):     # NPC-01
+			return leave_loan(uid)
 		if LoanCase.is_loan(inst):     # FACTION-01：不带了就在「阵营专精」里换
 			why = UiText.t("act.on_loan")
 		elif _preset_uids.has(uid):
@@ -3001,6 +3044,9 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		quick.label = UiText.t("act.to_rack" if BagRack.holds(inst.def) else "act.to_warehouse")
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
+		if Regulars.is_loan(inst):     # NPC-01
+			quick.label = UiText.t("regular.leave")
+			return out
 		if LoanCase.is_loan(inst):
 			ItemActions.disable(quick, UiText.t("act.on_loan"))
 			return out
@@ -4049,6 +4095,7 @@ func _refresh() -> void:
 	_sync_loan()
 	_sync_exhibit()
 	_sync_parcel()
+	_sync_regulars()
 	var c := chapter()
 	var ch := character()
 	if _loans_box != null and is_instance_valid(_loans_box):

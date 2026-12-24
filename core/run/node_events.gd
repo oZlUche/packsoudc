@@ -1836,6 +1836,8 @@ func open_chest(node: MapNode) -> bool:
 		row.fill(f)
 		ChestTemper.put(node, "lower", SearchSession.draw_items(low, items, _depth_of(node), node.danger, _rng_for(node, "chest_lower"), -1, row, node.produce).map(
 			func(id: StringName) -> String: return String(id)))
+	if not ChestTemper.flag(node, "opened"):
+		counted.emit(Regulars.CHESTS, 1)     # NPC-01
 	ChestTemper.put(node, "opened", true)
 	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure if elite else cr.include_treasure), rng, n if f > 0 else 0, f, fixed)
 	return true

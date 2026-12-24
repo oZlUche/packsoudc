@@ -3797,6 +3797,13 @@ const TEXT := {
 	"smithy.full": {"zh": "仓库放不下", "en": "No room in the Warehouse"},
 	"smithy.no_recipe": {"zh": "没有这张配方", "en": "No such recipe"},
 	"npc.more": {"zh": "……", "en": "…"},     # 282：纸条右下角「下一句」；台词空着时纸条上也只写它
+	"regular.done": {"zh": "完成", "en": "Done"},     # NPC-01
+	"regular.give": {"zh": "交出「%s」", "en": "Give %s"},
+	"regular.leave": {"zh": "这趟不带", "en": "Leave behind"},
+	"regular.extra": {"zh": "多摆一件：%s", "en": "Extra item: %s"},
+	"regular.extra_any": {"zh": "都行", "en": "Any"},
+	"regular.extra_tip": {"zh": "下次换货时，哈基姆多摆一件这一类的货", "en": "On the next restock, Hakim sets out one extra item of this kind"},
+	"regular.resale": {"zh": " 转手%d", "en": " resells %d"},
 	"npc.given": {"zh": "「%s」进了仓库", "en": "\"%s\" is now in the warehouse"},
 	"smithy.forged_bag": {"zh": "打好了「%s」，进了包架", "en": "Forged \"%s\", now on the bag rack"},     # MAP07-E
 	"smithy.forged": {"zh": "打好了「%s」，进了仓库", "en": "Forged \"%s\", now in the warehouse"},

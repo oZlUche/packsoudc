@@ -10,6 +10,11 @@ const NOTE_W := 300.0
 const NOTE_FONT := 17
 const NAME_FONT := 14
 const HOVER := Color(1.12, 1.12, 1.12)
+## NPC-01：有事找你时头像右上角的小点
+const DOT_SIDE := 16.0
+const OFFER_CELL := 26.0
+const DOT_FILL := Color("c8452e")
+const DOT_EDGE := Color("f3e6c8")
 ## 纸条比头像高出的 z（局内商店整页在 z 100 上，纸条要跟着抬上去）
 const NOTE_Z := 20
 ## 300 §2.3 纸条图：`npc/note_l|r|b`（尖角在左 / 右 / 下）+ `npc/note.json`（每种摆法的九宫格边、外扩、内边距；字色；间距）；没图照旧用小牌皮
@@ -22,6 +27,18 @@ var items: ItemDatabase = null
 var run: RunState = null
 ## 专属对话给了道具时调 `func(item_id: StringName)`（页面说一句「进了仓库」）
 var on_given: Callable = Callable()
+## NPC-01：给了就会说自己的事（[Regulars]）、记得你做过什么
+var flow: GameFlow = null:
+	set(v):
+		flow = v
+		sync_dot()
+## 点了【完成】时调 `func(got: ItemInstance)`（没给东西 = null）
+var on_done: Callable = Callable()
+## 让页面的悬浮窗看着这块格子 `func(view: InventoryView)`
+var watch: Callable = Callable()
+var dot: Panel = null
+var _matter: VBoxContainer = null
+var _told := false
 var slot: PortraitSlot = null
 var note: PanelContainer = null
 var line_label: Label = null
@@ -62,6 +79,17 @@ func _build(side: int) -> void:
 	slot = PortraitSlot.new(side, face_of(def), true)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(slot)
+	dot = Panel.new()
+	dot.name = "Dot"
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.visible = false
+	var face := StyleBoxFlat.new()
+	face.bg_color = DOT_FILL
+	face.border_color = DOT_EDGE
+	face.set_border_width_all(2)
+	face.set_corner_radius_all(int(DOT_SIDE))
+	dot.add_theme_stylebox_override("panel", face)
+	add_child(dot)
 	mouse_entered.connect(func(): slot.modulate = HOVER)
 	mouse_exited.connect(func(): slot.modulate = Color.WHITE)
 	note = PanelContainer.new()
@@ -84,6 +112,9 @@ func _build(side: int) -> void:
 	line_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line_label.custom_minimum_size.x = NOTE_W - 24.0
 	col.add_child(line_label)
+	_matter = UiTheme.vbox(4)
+	_matter.visible = false
+	col.add_child(_matter)
 	more_btn = Button.new()
 	more_btn.text = UiText.t("npc.more")
 	more_btn.flat = true
@@ -131,6 +162,12 @@ func _ready() -> void:
 func greet() -> bool:
 	_greeted = true
 	_remark_up = false
+	var said := flow.recall_regular(npc) if flow != null else ""     # NPC-01：做过的事，见面就说
+	if said != "":
+		last = {"text": said, "special": &"", "given": &"", "recall": true}
+		_show_line(said)
+		greet_left = GREET_SEC
+		return true
 	var line := NpcChatter.greet(NpcChatter.get_def(npc), _rng)
 	if line == null:
 		return false
@@ -182,6 +219,13 @@ func greet_tick(delta: float, at: Vector2) -> void:
 func talk() -> void:
 	greet_left = 0.0
 	_remark_up = false
+	if tell_matter():
+		return
+	var said := flow.recall_regular(npc) if flow != null else ""
+	if said != "":
+		last = {"text": said, "special": &"", "given": &"", "recall": true}
+		_show_line(said)
+		return
 	last = NpcChatter.talk(npc, meta, items, _rng, run)
 	if last.is_empty():
 		close()
@@ -204,8 +248,106 @@ func fit(r: Rect2) -> void:
 func close() -> void:
 	greet_left = 0.0
 	_remark_up = false
+	_told = false
 	if note != null:
 		note.visible = false
+
+
+#region NPC-01 三位老相识
+func sync_dot() -> void:
+	if dot == null:
+		return
+	dot.visible = flow != null and flow.regulars_on() and Regulars.calling(flow.meta, npc)
+	dot.size = Vector2(DOT_SIDE, DOT_SIDE)
+	dot.position = Vector2(maxf(size.x, custom_minimum_size.x) - DOT_SIDE, 0.0)
+
+
+## 把他自己的事说一遍（纸条开着时只说一次，再点「……」就是闲话）；没有事返回 false
+func tell_matter() -> bool:
+	if flow == null or _told or not flow.regulars_on() or NpcChatter.special_for(NpcChatter.get_def(npc), meta, run, items) != null:
+		return false
+	var st := Regulars.stage(flow.meta, npc)
+	if st.is_empty():
+		return false
+	flow.hear_regular(npc)
+	_told = true
+	last = {"text": Regulars.say(st), "special": &"", "given": &"", "matter": true}
+	_show_line(Regulars.say(st), st)
+	sync_dot()
+	return true
+
+
+## 点【完成】；[param pick] 见 [method Regulars.finish]
+func finish_matter(pick: Variant = null) -> bool:
+	var out := flow.finish_regular(npc, pick)
+	if not bool(out["ok"]):
+		return false
+	last = {"text": out["text"], "special": &"", "given": &"", "finished": true}
+	_show_line(String(out["text"]))
+	sync_dot()
+	if on_done.is_valid():
+		on_done.call(out["got"])
+	return true
+
+
+## 要什么、能点什么
+func _fill_matter(st: Dictionary) -> void:
+	for c in _matter.get_children():
+		_matter.remove_child(c)
+		c.queue_free()
+	_matter.visible = not st.is_empty()
+	if st.is_empty():
+		return
+	var ink := line_label.get_theme_color("font_color")
+	if Regulars.goal(st) != "":
+		var goal := UiTheme.make_label(Regulars.goal(st), NAME_FONT, ink)
+		goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		goal.custom_minimum_size.x = NOTE_W - 24.0
+		_matter.add_child(goal)
+	if not Regulars.ready(flow.meta, npc):
+		return
+	match st["need"]:
+		Regulars.PICK:
+			for id in Regulars.offers(flow.meta, npc):
+				_matter.add_child(_offer_row(id))
+		Regulars.HAND:
+			if st.has("id"):
+				_matter.add_child(_pick_key(UiText.t("regular.done"), null))
+				return
+			var seen := {}
+			for inst in Regulars.choices(flow.meta, npc):
+				if not seen.has(inst.def.id) and seen.size() < 3:
+					seen[inst.def.id] = true
+					_matter.add_child(_pick_key(UiText.t("regular.give") % Names.of(inst.def), inst.uid))
+		_:
+			_matter.add_child(_pick_key(UiText.t("regular.done"), null))
+
+
+## 能挑的一件：画着它（悬停看说明），点名字就要这件
+func _offer_row(id: StringName) -> Control:
+	var def := items.get_def(id)
+	var row := UiTheme.hbox(8)
+	var grid := GridInventory.new(def.shape.size_rotated(0), 0, false)
+	grid.place(ItemInstance.create_preview(def, 0, 1), Vector2i.ZERO, 0)
+	var view := InventoryView.make(grid, UiPalette.cjk_font())
+	view.cell_px = OFFER_CELL
+	view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(view)
+	if watch.is_valid():
+		watch.call(view)
+	var key := _pick_key(Names.of(def), id)
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(key)
+	return row
+
+
+func _pick_key(text: String, pick: Variant) -> Button:
+	var b := UiTheme.make_stone_button(text, func(): finish_matter(pick))
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return b
+#endregion
+
+
 
 
 ## 画的时候真正用的 z：一路往上加，碰到不相对的或 top_level 的就停
@@ -283,11 +425,13 @@ func _seat_note() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and slot != null:
 		slot.size = size
+		sync_dot()
 		if is_open():
 			_seat_note()
 
 
-func _show_line(raw: String) -> void:
+func _show_line(raw: String, matter: Dictionary = {}) -> void:
+	_fill_matter(matter)
 	var text := KeyNames.expand(raw)     # 284 §3.5：[key=动作] 换成现在绑的键名
 	line_label.text = text if text != "" else UiText.t("npc.more")
 	line_label.visible = text != ""

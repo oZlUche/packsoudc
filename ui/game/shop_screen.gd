@@ -78,6 +78,9 @@ func open(payload: Dictionary) -> void:
 	left.add_child(pcol)
 	if _lantern == null and flow != null and flow.run != null:
 		npc = NpcBadge.make(NpcDef.SHOPKEEPER, flow.meta, flow.run.items, flow.run)
+		npc.flow = flow     # NPC-01
+		npc.on_done = _regular_done
+		npc.watch = func(v: InventoryView): _tip.watch(v)
 		npc.greet_on_enter = true     # 300 §2.2：进店问候一句
 		npc.greet_quiet = func() -> Array: return [_view, _inv.board_view if _inv != null else null]     # 指针进了哪块棋盘就收
 		npc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # UI设计 11-07：随身格比头像宽时别把头像拉成横椭圆
@@ -520,6 +523,18 @@ func _joint_traded(inst: ItemInstance) -> void:
 #endregion
 
 
+## NPC-01：店主请的那一件，东西在地上
+var _regular_gift: Control = null
+
+
+func _regular_done(got: ItemInstance) -> void:
+	if got == null:
+		return
+	_regular_gift = _gift_page([got] as Array[ItemInstance], func():
+		_regular_gift.queue_free()
+		_regular_gift = null)
+
+
 ## 251：第一次在局内卖东西说一次（记在局外的 coach_seen，每个存档位一次）
 const SELL_HINT_SEEN := "shop_sell_hint"
 
@@ -573,6 +588,7 @@ func offer(uid: int) -> bool:
 		return false
 	var why := _session.refuse_reason(inst)
 	if why != "":
+		Regulars.on_refused(flow.run, inst)     # NPC-01
 		say(why)
 		return false
 	if not InventoryService.transfer_auto(from, uid, _session.board):
@@ -895,6 +911,7 @@ func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 			return false
 		var why := _session.refuse_reason(inst)
 		if why != "":
+			Regulars.on_refused(flow.run, inst)     # NPC-01
 			say(why)
 			return false
 		return true

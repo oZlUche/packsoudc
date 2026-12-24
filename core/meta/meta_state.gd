@@ -152,6 +152,8 @@ var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
 var npc_said: Dictionary = {}
 var npc_done: Dictionary = {}
+## NPC-01：三位老相识办到哪一段、说过哪几句（[Regulars]）；空 = 从第一段开始
+var regulars: Dictionary = {}
 ## 423: what each talking opponent remembers of its last fight (speaker id -> {won: it beat the player, by: what beat it}; [BarkScript.remember])
 var bark_memory: Dictionary = {}
 ## 撤离带出来的钱累计。局外货币怎么花（15 节第 4 项）还没定，先攒着
@@ -1350,6 +1352,8 @@ func to_dict() -> Dictionary:
 		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
 	if not extracted_defs.is_empty():
 		out["extracted_defs"] = extracted_list()     # P05-3 紫档：同上
+	if not regulars.is_empty():
+		out["regulars"] = regulars.duplicate(true)     # NPC-01
 	if not deeds.is_empty():
 		out["deeds"] = deeds.duplicate()     # TECH-FOLD-01：同上
 	var folds := rack.folds_to_save()
@@ -1546,6 +1550,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if items != null and items.get_def(id) == null:
 			continue
 		m.market_stock.append({"id": String(id), "sold": bool((row as Dictionary).get("sold", false)), "locked": bool((row as Dictionary).get("locked", false))})     # 270：老档没锁
+		if Regulars.is_extra(row):
+			m.market_stock[-1]["regular"] = true     # NPC-01
 		if (row as Dictionary).get("order", false) is bool and (row as Dictionary).get("order", false):
 			m.market_stock[-1]["order"] = true     # TECH-TREE-01
 	m.market_order = StringName(String(d.get("market_order", "")))
@@ -1622,6 +1628,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		for k in barks:
 			if barks[k] is Dictionary:
 				m.bark_memory[String(k)] = {"won": bool((barks[k] as Dictionary).get("won", false)), "by": String((barks[k] as Dictionary).get("by", ""))}
+	m.regulars = Regulars.read(d.get("regulars", {}))     # NPC-01
 	var done_ = d.get("npc_done", {})
 	if done_ is Dictionary:
 		for k in done_:
