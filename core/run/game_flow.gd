@@ -922,6 +922,7 @@ func continue_run() -> bool:
 		state.dispose()
 		state = null
 	if state != null:
+		_run_guard = save_path if report.prev_used else ""
 		_restore_mod06(state)
 		_adopt(state)
 		if road != null:
@@ -4218,7 +4219,18 @@ func has_save() -> bool:
 func save() -> bool:
 	if run != null and run.events != null and run.events.current_shop != null:
 		run.events.current_shop.cancel_table()     # 290：桌上没成交的东西各回各家再存（不然拿着没付钱的货就存进档了）
-	return run != null and not run.is_over() and writable() and RunSave.write(run, save_path) == OK
+	return run != null and not run.is_over() and writable() and _write_run()
+
+
+## MOD-502：这个路径上的一局是从 `.prev` 读进来的 —— 新的一份落盘并读回核对成功之前不轮换，同 [member prev_guard]
+var _run_guard := ""
+
+
+func _write_run() -> bool:
+	var ok := RunSave.write(run, save_path, _run_guard == save_path) == OK
+	if ok:
+		_run_guard = ""
+	return ok
 
 
 ## 存档回主菜单（随时可以离开：开着的店 / 搜索视为离开）
