@@ -154,11 +154,11 @@ func describe() -> String:
 	if cheer > 0:
 		parts.append(UiText.t("fx.ring_cheer") % cheer)
 	if stamina > 0.0:
-		parts.append(UiText.t("fx.gain_res") % [stamina, Glossary.resource_name(BattleStats.RES_STAMINA)])
+		parts.append(EffectSays.gain(Target.SELF, EffectSays.amount(Glossary.resource_name(BattleStats.RES_STAMINA), stamina)))
 	if delay > 0.0:
 		parts.append(UiText.t("fx.ring_delay") % [TextTemplate.num(delay), TextTemplate.num(delay_every)])
 	if purge > 0:
-		parts.append(UiText.t("fx.ring_purge") % purge)
+		parts.append(EffectSays.lose(Target.SELF, EffectSays.stacks(UiText.t("says.top_debuff"), purge, true)))
 	if hurry > 0:
 		parts.append(UiText.t("fx.ring_hurry") % hurry)
 	return UiText.t("tip.sep").join(parts)

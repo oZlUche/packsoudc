@@ -22,7 +22,7 @@ func apply(ctx: RuleContext) -> void:
 
 
 func describe() -> String:
-	return UiText.t("fx.foe_gain_res" if target == Target.OPPONENT else "fx.gain_res") % [amount, Glossary.resource_name(BattleStats.RES_ARMOR)]
+	return EffectSays.gain(target, EffectSays.amount(Glossary.resource_name(BattleStats.RES_ARMOR), amount))
 
 
 ## 151：估值 —— 按一点护甲抵一点生命算

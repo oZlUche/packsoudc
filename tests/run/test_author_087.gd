@@ -105,7 +105,7 @@ static func run_glossary(t: TestCase) -> void:
 	poison = Glossary.strip_bbcode(poison)
 	t.check(poison.contains("减益") and poison.contains("每秒受到 1 点毒素伤害") and not poison.contains("永续"), "中毒的词条按定义：减益、合计（185：不写不限层 / 永续）：%s" % poison)
 	var pf_text := Glossary.strip_bbcode(String(pf["text"]))
-	t.check(pf_text.contains("施加1 层中毒") and not pf_text.contains("附带【中毒】"), "417：战斗小节写「施加 1 层中毒」（%s）" % pf_text)
+	t.check(pf_text.contains("对手获得中毒×1") and not pf_text.contains("附带【中毒】"), "417：战斗小节写「对手获得中毒×1」（%s）" % pf_text)
 	# Glossary 本身
 	t.eq(Glossary.mod_text(StatModifier.make(&"damage", StatModifier.Mode.ADD, 10.0)), "伤害 +10", "加算")
 	var pct := StatModifier.make(&"damage", StatModifier.Mode.MULT, 10.0)
@@ -658,7 +658,7 @@ static func run_names_and_hunters_and_mana(t: TestCase) -> void:
 	t.eq(Names.of(buffs[&"poison"]), "Poison", "道具里内联的 buff 也有英文名")
 	var full := ItemTooltip.describe_full(ItemInstance.create(poisoned))
 	var plain_en := Glossary.strip_bbcode(String(full["text"]))
-	t.check(plain_en.contains("Poisoned Knife") and plain_en.contains("1 Poison"), "悬浮窗按当前语言写名字：%s" % plain_en.replace("\n", " / "))
+	t.check(plain_en.contains("Poisoned Knife") and plain_en.contains("The opponent gains Poison×1"), "悬浮窗按当前语言写名字：%s" % plain_en.replace("\n", " / "))
 	UiText.lang = before
 	# 往返
 	var back := ContentImporter.import_item(ContentExporter.dump(knife), ContentImporter.Context.new(), ImportReport.new())
