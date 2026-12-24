@@ -55,6 +55,11 @@ nodes = Array[Dictionary]([{
 "rep": 50,
 "value": [8, 8]
 }, {
+"effect": "cookware",
+"id": "cookware",
+"kind": "open",
+"rep": 50
+}, {
 "effect": "spare_meal",
 "id": "spare_meal",
 "kind": "open",

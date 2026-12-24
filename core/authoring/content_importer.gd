@@ -2700,6 +2700,11 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(at, "按奖励定价的钱：这个事件里没有 key 为 '%s' 的池奖励" % (o as ChangeMoney).reward_key)
 			elif o is LoseItem and not _option_checks_takeable(opt, o as LoseItem):
 				report.error(at, "失去道具前得有一条 takeable 的 has_item 挡着（锁定、独一的拿不走，条件和扣除要看同一批）")
+			elif o is ChangeReputation:     # EVENT-MORE-02
+				if (o as ChangeReputation).amount == 0:
+					report.error(at, "声望加减不能是 0")
+				if Commissions.faction((o as ChangeReputation).faction) == null:
+					report.error(at, "找不到阵营 '%s'" % (o as ChangeReputation).faction)
 			elif o is GiveItem and not ctx.items.is_empty() and not ctx.items.has((o as GiveItem).item):
 				report.error(at, "找不到道具 '%s'" % (o as GiveItem).item)
 			elif o is GiveItem and not ctx.items.is_empty() and (ctx.items[(o as GiveItem).item] as ItemDef).is_sealed():
@@ -2917,6 +2922,11 @@ static func _validate_node_rules(rules: NodeRules, ctx: Context, report: ImportR
 			report.error("event_max_per_map", "'%s' 的上限至少 1（不想出现就别写进 events_by_type）" % eid)
 		if not ctx.events.is_empty() and not ctx.events.has(StringName(String(eid))):
 			report.error("event_max_per_map", "找不到事件 '%s'" % eid)
+	for eid in rules.event_factions:     # EVENT-MORE-02
+		if not ctx.events.is_empty() and not ctx.events.has(StringName(String(eid))):
+			report.error("event_factions", "找不到事件 '%s'" % eid)
+		if Commissions.faction(StringName(String(rules.event_factions[eid]))) == null:
+			report.error("event_factions", "找不到阵营 '%s'" % rules.event_factions[eid])
 	for gname in rules.event_groups:
 		var g = rules.event_groups[gname]
 		if not (g is Dictionary) or not ((g as Dictionary).get("events", null) is Dictionary):

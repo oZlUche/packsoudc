@@ -30,8 +30,10 @@ const NAMES := {
 	&"relocate": "RunState：把人挪到别处（清地上、给猎手一个回合）",
 	&"safe_open": "SafeModule：保险箱还能开吗",
 	&"entrust_open": "SafeModule：站在这个撤离点上能不能托付（287：免费、出口没关、托付没关）",
+	&"extract_out_of_reach": "HullModule：船歪着，这处绳梯现在够不着（MAP07-A）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
+	&"move_rep": "RunState：一方的声望加减，返回真的动了多少（EVENT-MORE-02）",
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
 	&"belt_grant": "BeltModule：往腰带里放几个随身技能（160 补一：事件发的；返回放进了几个）",
 	&"has_faith": "RunState：现在奉着一位神（联系正常）",
@@ -52,6 +54,7 @@ const NAMES := {
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
+	&"hunter_hear": "HunterSystem：这个点有响动，最近的猎手过来；返回有没有猎手（CHEST-01）",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
 	&"red_hold": "RunState：核心 BOSS 开战前掷红武劣化版持有（281，[RedSources]）",
 	&"red_drop": "RunState：打赢了掷持有的劣化版掉不掉（281）",
@@ -67,6 +70,8 @@ const NAMES := {
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
 	&"owe_refusal": "BellModule：这个点上的这几点时间为什么不能先欠着（空串 = 能，BELL-01）",
 	&"owe_time": "BellModule：先欠着这几点时间，返回成没成（BELL-01）",
+	&"look_left": "TechModeModule：定搜这一局还剩几次（TECH-TREE-02）",
+	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -186,6 +191,15 @@ func owe_refusal(node: MapNode, actions: int) -> String:
 
 func owe_time(node: MapNode, actions: int) -> bool:
 	return has(&"owe_time") and bool(_at(&"owe_time").call(node, actions))
+
+
+## TECH-TREE-02：没人接 = 没有定搜
+func look_left() -> int:
+	return int(_at(&"look_left").call()) if has(&"look_left") else 0
+
+
+func look_two(node: MapNode) -> bool:
+	return has(&"look_two") and bool(_at(&"look_two").call(node))
 
 
 func level_prayers_left(node: MapNode) -> int:
@@ -323,6 +337,10 @@ func exit_cut() -> int:
 	return int(_at(&"exit_cut").call()) if has(&"exit_cut") else 0
 
 
+func extract_out_of_reach(node: MapNode) -> bool:
+	return bool(_at(&"extract_out_of_reach").call(node)) if has(&"extract_out_of_reach") else false
+
+
 func extract_closed(node: MapNode) -> bool:
 	return bool(_at(&"extract_closed").call(node)) if has(&"extract_closed") else false
 
@@ -330,6 +348,11 @@ func extract_closed(node: MapNode) -> bool:
 ## MAP06-F：再花几点倒计时还有剩的吗。没人接（没有倒计时）= 够
 func time_enough(actions: int) -> bool:
 	return bool(_at(&"time_enough").call(actions)) if has(&"time_enough") else true
+
+
+## EVENT-MORE-02：一方的声望加减，返回真的动了多少。没人接 = 不动
+func move_rep(faction: StringName, amount: int) -> int:
+	return int(_at(&"move_rep").call(faction, amount)) if has(&"move_rep") else 0
 
 
 ## 147：用腰带里的一个（160 补一：按随身技能 id）。空串 = 用了
@@ -368,4 +391,8 @@ func fight_hunter(node: MapNode, uid: int, ctx: EventContext) -> bool:
 
 func flee_hunter(node: MapNode, uid: int, ctx: EventContext) -> bool:
 	return bool(_at(&"flee_hunter").call(node, uid, ctx)) if has(&"flee_hunter") else false
+
+
+func hunter_hear(node_id: int) -> bool:
+	return bool(_at(&"hunter_hear").call(node_id)) if has(&"hunter_hear") else false
 #endregion
