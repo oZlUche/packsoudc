@@ -1,7 +1,7 @@
 {
   "id": "free_mode_map",
   "steps": [
-    {"target": "countdown", "text": "日晷显示倒计时。每走一步都会消耗时间，归零就会战败。停在日晷上，看看还剩几步、离出生点最近的免费撤离点何时关闭。", "texts": {"en": "The sundial tracks your Countdown. Every step costs time. Reach zero and you lose. Hover here to check steps left and when the free exit nearest your starting point closes."}},
+    {"target": "countdown", "text": "日晷显示倒计时。每走一步都会消耗时间，归零就会战败。停在日晷上，看看还剩几步、离出生点最近的免费撤离点何时关闭。", "texts": {"en": "The sundial tracks your Countdown. Every step costs time. Reach zero and you lose. Hover here to check steps left and when the nearest free extraction point closes."}},
     {"target": "bag_end", "text": "从这一趟起，负重会影响战斗。进入吃力状态后，耐力回复会变慢。背包下方的火漆签显示当前负重和上限。", "texts": {"en": "Load now matters. Becoming Burdened slows Stamina recovery. The seal below your Pack shows your current Load and limit."}},
     {"target": "belt", "text": "随身技能放在腰带上，双击即可使用。商店里还能买到更多。", "texts": {"en": "Double-click a skill on your Belt to use it. Shops sell more skills."}}
   ]

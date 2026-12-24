@@ -53,7 +53,7 @@ script = ExtResource("9_4tn1y")
 script = ExtResource("1_vwjvj")
 label = "查验这处出口"
 labels = {
-"en": "Inspect this exit"
+"en": "Inspect this extraction point"
 }
 hide_when_locked = true
 requires = Array[ExtResource("4_w51j2")]([SubResource("Resource_h08h5")])

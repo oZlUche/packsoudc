@@ -17,6 +17,10 @@ const WARD_STAR_SHARE := 0.05
 const LIBRA_ARMOR := 0.15
 
 
+func knows_stars() -> bool:
+	return true
+
+
 func card_art() -> String:
 	return "level/card_element_echo"
 

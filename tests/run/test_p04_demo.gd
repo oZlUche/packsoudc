@@ -222,9 +222,7 @@ static func frame_map_offer(t: TestCase, root: Window) -> void:
 	t.check(EmptySlotDemo.handled(flow.meta) and not EmptySlotDemo.done(flow.meta), "记处理过、没真摆")
 	var saved := MetaSave.read(s.items, game.meta_path)
 	t.check(saved != null and EmptySlotDemo.handled(saved), "账号存档里也有")
-	var shown: Array[String] = []
-	for n in map.notice_widget().find_children("*", "Label", true, false):
-		shown.append((n as Label).text)
+	var shown: Array[String] = map.notice_widget().lines() + map.notice_widget().pending()
 	t.check(shown.any(func(x: String) -> bool: return x.contains(Names.of(s.items.get_def(EmptySlotDemo.PACK)))), "告示卷有来源提示（孤王行囊在哪找）")
 	var second: MapNode = null
 	for id in s.map.node_ids():

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_buhkb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2brtg"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_n44p4"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_w4q80"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_xd8jh"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_kej15"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="7_dr3tv"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="8_r457g"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="9_xs084"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="10_vkyc5"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="11_1qp8k"]
+
+[sub_resource type="Resource" id="Resource_b37bm"]
+script = ExtResource("4_w4q80")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_dpc81"]
+script = ExtResource("7_dr3tv")
+axis = &"attack_speed"
+stacks = 33
+
+[sub_resource type="Resource" id="Resource_bbu76"]
+script = ExtResource("8_r457g")
+id = &"night_rush"
+display_name = "趁黑"
+display_names = {
+"en": "In the Dark"
+}
+stackable = false
+duration_sec = 2.0
+axes = Array[ExtResource("7_dr3tv")]([SubResource("Resource_dpc81")])
+
+[sub_resource type="Resource" id="Resource_2dxlq"]
+script = ExtResource("9_xs084")
+target = 1
+buff = SubResource("Resource_bbu76")
+
+[sub_resource type="Resource" id="Resource_h6v4p"]
+script = ExtResource("10_vkyc5")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_jagnq"]
+script = ExtResource("3_n44p4")
+trigger = SubResource("Resource_h6v4p")
+cadence = SubResource("Resource_b37bm")
+effects = Array[ExtResource("6_kej15")]([SubResource("Resource_2dxlq")])
+
+[resource]
+script = ExtResource("11_1qp8k")
+id = &"night_rush"
+display_name = "趁黑"
+display_names = {
+"en": "In the Dark"
+}
+tags = Array[StringName]([&"enemy_trait"])
+rules = Array[ExtResource("3_n44p4")]([SubResource("Resource_jagnq")])

@@ -31,3 +31,30 @@ static func frame_board(t: TestCase, root: Window) -> void:
 	t.check(FungusBag.is_host(host), "再走三个，那只包变成菌袋")
 	t.check(GardenerFungus.tip(r, host) != "", "寄生的包也有说明")
 	U._done(game)
+
+
+static func frame_spore_hover(t: TestCase, root: Window) -> void:
+	t.begin("菌灵：停在悬浮窗里写着某一件的那一行，棋盘上亮出给它的那一件")
+	var game: Variant = U.open(root, {"fungus": 1, "parasite": 1, "spirit": 1})
+	var m: Variant = game.base()
+	var r: RunState = game.flow.run
+	T._clear_board(r)
+	m.close_gifts()
+	var a: ItemInstance = T._mother(r, Vector2i(0, 0))
+	var seed_ := GardenerSeeds.make(r, &"turnip")
+	t.check(r.board.try_add(seed_, true), "种子放得进 2×2 空菌袋")
+	m.close_gifts()
+	m.toggle_bag()
+	var p: Variant = m.bag_panel()
+	var view: Variant = p.board_view
+	t.check(GardenerFungus.tip(r, a).contains("[url=spore:%d]" % seed_.uid), "悬浮窗那一行写着是这粒种子给的")
+	p.tip._panel.body.meta_hover_started.emit("spore:%d" % seed_.uid)
+	t.eq(view.spore_hot, seed_.uid, "停上去：棋盘亮出给它的那一件")
+	p.tip.hide_tip()
+	t.eq(view.spore_hot, -1, "窗被别的原因收掉：那一圈也灭")
+	p.tip._panel.body.meta_hover_started.emit("spore:%d" % seed_.uid)
+	t.eq(view.spore_hot, seed_.uid, "再停上去又亮")
+	p.tip._panel.body.meta_hover_ended.emit("")
+	t.eq(view.spore_hot, -1, "移开就灭")
+	m.toggle_bag()
+	U._done(game)

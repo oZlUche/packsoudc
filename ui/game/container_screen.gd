@@ -86,9 +86,10 @@ func open(payload: Dictionary) -> void:
 	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.add_child(_stage)
 
-	_boss = _session == null and flow.run != null and flow.run.boss_cleared
+	_boss = _session == null and flow.run != null and flow.run.boss_cleared and flow.run.boss_way_out()
 	var chest := _session != null and not _session.detached and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
-	_kind = frame_kind_of(_session != null, chest, ChestPlacer.rarity_of(_session.node) if chest else 0, _boss)
+	var foe := _session.foe_chest if _session != null else -1     # HUNTER-BAG-01：猎手留下的
+	_kind = frame_kind_of(_session != null, chest or foe >= 0, foe if foe >= 0 else (ChestPlacer.rarity_of(_session.node) if chest else 0), _boss)
 	_loot_frame = _nine(_kind)
 	_stage.add_child(_loot_frame)
 	_player_frame = _nine("player")
@@ -96,6 +97,7 @@ func open(payload: Dictionary) -> void:
 
 	_loot = LootView.new()
 	_loot.label_font = font
+	_loot.marks_stars = true
 	_loot.inventory = _container
 	if _boss and _container != null and _container == flow.run.pending_loot and _container == flow.run.core_reward_box:
 		_loot.show_core_reward(flow.run, _loot_frame)
@@ -127,7 +129,7 @@ func open(payload: Dictionary) -> void:
 		# v10.57 揭示完换成【收起】（回地图）后，鼠标再也点不到「再搜一次」
 		_close_btn = _corner("btn_close", "×", UiText.t("loot.close_tip"), close_search)
 	else:
-		_minimize_btn = _corner("btn_minimize", "－", UiText.t("camp.fold") + "\n" + (UiText.t("loot.extract_results") if _boss else UiText.t("loot.leave_rest")), to_map)
+		_minimize_btn = _corner("btn_minimize", "－", UiText.t("camp.fold") + "\n" + (UiText.t("loot.extract_results") if _ends() else UiText.t("loot.leave_rest")), to_map)
 
 	BoardFrame.mark(_loot, _loot_frame, BoardFrame.dark_seams())     # 227：外框是上面那张铜面板深色框
 	_inv = _mount_bag(_stage, _loot, _container, "")     # 084：棋盘上双击 → 放回容器；回话不显示（作者 21:16 删了那一行）
@@ -440,13 +442,13 @@ func loot_view() -> LootView:
 	return _loot
 
 
-## 090：Esc = 收起回地图（最小化）。BOSS 的战利品屏不接：那儿「收起」= 不要剩下的直接撤离，不能一个 Esc 误触。
+## 090：Esc = 收起回地图（最小化）。收起就结算的 BOSS 战利品屏不接：那儿「收起」= 不要剩下的直接撤离，不能一个 Esc 误触。
 ## 作者 10-22：搜索屏的 Esc = 关闭（同右上角关闭，回到「再搜 / 走」），不收起
 func escape() -> bool:
 	if _swap_box != null:
 		close_swap()
 		return true
-	if _boss:
+	if _ends():
 		return false
 	if _session != null:
 		return close_search()
@@ -460,9 +462,14 @@ func confirm_key(_space: bool) -> bool:
 			return false
 		take_all()
 		return true
-	if _boss:
+	if _ends():
 		return false
 	return escape()
+
+
+## 收起就直接结算的首领战利品（能暂不撤离的会再问一句，不算）
+func _ends() -> bool:
+	return _boss and not flow.run.can_stay_after_boss()
 
 
 func is_search() -> bool:
@@ -475,7 +482,7 @@ var _quick: VBoxContainer = null
 
 
 ## 搜索：【都拿，再搜】【都拿，离开】；战利品：【都拿，离开】，搜索时招来的那一场后面还能再搜的也两颗都有。原来的【全部拾取】和右上角那颗照旧。
-## 不给的：首领的战利品（收起 = 撤离）、能带走幼崽的（要先选）、教程里自己写的那几次搜索
+## 不给的：首领的战利品（收起以后问撤不撤离）、能带走幼崽的（要先选）、教程里自己写的那几次搜索
 func _make_quick() -> void:
 	if flow.run == null or _boss or tame_btn != null:
 		return

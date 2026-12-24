@@ -205,7 +205,7 @@ func _with_bag(def: ItemDef, kit: Array[ItemDef], pool_of: Array, steps: int) ->
 						spots.append([[Vector2i(x, y), rot]])
 		if not fixed:
 			_mix(spots)
-		var left := LOOKS / pool_of.size()
+		var left := floori(float(LOOKS) / pool_of.size())
 		for seats: Array in spots:
 			if left <= 0:
 				break

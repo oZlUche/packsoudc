@@ -38,6 +38,11 @@ static func category_of(node: MapNode) -> String:
 	return "other"
 
 
+## BOSS-STAY-01：打赢首领没走，首领那一格就是撤离点
+static func boss_exit(run: RunState, node: MapNode) -> bool:
+	return run != null and node != null and run.boss_stay != RunState.BossStay.ASK and node.type == &"core" and node.is_visited()
+
+
 ## 这个点该用的模板（未渲染）
 static func template_for(chapter: ChapterDef, node: MapNode) -> String:
 	if node != null and String(node.content.get("tooltip", "")) != "":
@@ -74,6 +79,8 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 	if node != null and node.content.has(NodeEvents.PEEKED) and NodeEvents.shown_type(node) != node.type:
 		return _countdown_line(run, node, MapNodeTypes.hint_of(NodeEvents.shown_type(node)))     # 图囊看清了的点：只说是哪一类，里面有什么不说
 	var template := template_for(chapter, node)
+	if boss_exit(run, node):
+		template = default_for("extract")
 	var resource := ResourceNodes.is_resource(node)
 	var kind_key := "node.hint.search_%s" % String(node.content.get("search_kind", "")) if node != null and node.type == &"search" else ""
 	if resource:

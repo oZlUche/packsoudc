@@ -84,6 +84,8 @@ var fixed_finds: Array[StringName] = []
 var given: Array[StringName] = []
 ## 大地之神【发掘】开的那一次：借这个点的深度、危险、产物表抽，但不算这个点搜过的次数、不读节点内容里的教程设置
 var detached: bool = false
+## HUNTER-BAG-01：开的是猎手留下的那一只，几档（-1 = 不是）。不算这个点搜过的次数，所以也是 [member detached]
+var foe_chest: int = -1
 ## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
 ## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
 var extra_ids: Array[StringName] = []

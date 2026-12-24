@@ -212,7 +212,7 @@ static func run_boss(t: TestCase) -> void:
 	var rules: NodeRules = load(ContentPaths.asset_file("node_rules", "standard"))
 	t.check(rules.boss_extracts, "标准规则：BOSS 倒下直接撤离")
 
-	# 流程：BOSS 倒下（boss_cleared）→ 战利品屏 → 收起 = 撤离结算
+	# 流程：BOSS 倒下（boss_cleared）→ 战利品屏 → 收起、选撤离 = 结算
 	var f := Support.flow(c, "087")
 	var kit := _kit(c)
 	var run := f.begin(c.chapter, kit, 3)
@@ -227,7 +227,8 @@ static func run_boss(t: TestCase) -> void:
 	f.resume()
 	t.eq(f.screen, GameFlow.Screen.LOOT, "先看战利品")
 	t.check(f.hide_overlay(), "收起")
-	t.check(run.is_over() and run.phase == RunState.Phase.EXTRACTED and run.end_reason == &"boss", "= 直接撤离：局结束、算撤离成功、原因 boss")
+	t.check(f.screen == GameFlow.Screen.BOSS_LEAVE and f.leave_after_boss(), "问一句（BOSS-STAY-01），选撤离")
+	t.check(run.is_over() and run.phase == RunState.Phase.EXTRACTED and run.end_reason == &"boss", "撤离：局结束、算撤离成功、原因 boss")
 	t.eq(f.screen, GameFlow.Screen.RESULT, "→ 结算")
 	t.check(f.result != null and f.result.is_extracted(), "结算按撤离算")
 	# 存档带着

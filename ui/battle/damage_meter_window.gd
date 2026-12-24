@@ -128,6 +128,13 @@ func refresh() -> void:
 		for r in rows:
 			var amt := int(r["amount"])
 			_body.add_child(_row(DamageMeter.label(kind, r["key"], item_names, buff_defs), _num(amt), _pct(m.percent(amt)), INK_LIGHT, ROW_SIZE, m.percent(amt), r["types"]))
+	var stars := m.star_rows()     # STAR-READ-01
+	if not stars.is_empty():
+		_body.add_child(_row(UiText.t("meter.star"), "", "", GOLD, HEAD_SIZE - 1))
+		for r in stars:
+			var got := int(r["damage"])
+			var said := "+" + _num(got) if got > 0 else (UiText.t("meter.star_heal") % _num(r["heal"]) if int(r["heal"]) > 0 else "×%d" % int(r["times"]))
+			_body.add_child(_row(StarLines.name_of(r["key"]), said, _pct(m.percent(got)) if got > 0 else "", INK_LIGHT, ROW_SIZE, m.percent(got)))
 	var silent := m.silent_reactions()
 	if not silent.is_empty():
 		_body.add_child(_row(UiText.t("meter.silent"), "", "", GOLD, HEAD_SIZE - 1))

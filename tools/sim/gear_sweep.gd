@@ -2,10 +2,11 @@
 ## 30 秒净赚（对手掉的生命和护甲 − 自己掉的生命），和对普通、精英、首领的胜率差。逐件逐套各打一行 TSV。
 ##
 ## 平时不直接跑它，跑 `python3 tools/sim/gear_sweep.py`（分几个进程一起跑，再汇总成表）。
-##     godot --headless --path . --script res://tools/sim/gear_sweep.gd -- --shard=0/4 --items=a,b,c [--seeds=4]
+##     godot --headless --path . --script res://tools/sim/gear_sweep.gd -- --shard=0/4 --items=a,b,c [--seeds=4] [--inside=swift_darts]
 ##
 ## 换进一件 = 武器顶掉最后一把武器，弹药顶掉一束箭（和空着那个位置时比），别的直接加；再替它找个好位置（每种挨法先试一小场，前三名再复试）。
 ## 胜率先定好每套对每种对手的生命倍数，让不换件时大约一半赢面 —— 不然一边倒的对局量不出差别。
+## --inside：每套都多带这件一格的东西。给相邻格加成的（回字盾）把它放进受益的那格，别的随便找个空位 —— 空着量看不出那格值多少。
 extends CliTool
 
 const SIZE := Vector2i(8, 6)
@@ -40,6 +41,7 @@ var items: ItemDatabase
 var enemies: EnemyDatabase
 var pool: EnemyPool
 var foes := {}
+var inside: ItemDef = null
 
 
 func run() -> void:
@@ -56,6 +58,8 @@ func run() -> void:
 			for s in seeds:
 				foes[[tier, id, s]] = _foe(id, 300 + s)
 	var ids := String(opts.get("items", "")).split(",", false)
+	if opts.has("inside"):
+		inside = items.get_def(StringName(String(opts["inside"])))
 	if int(part[0]) == 0:     # 占格、重量，汇总时折算用
 		for id in ids:
 			var d := items.get_def(StringName(id))
@@ -71,7 +75,7 @@ func run() -> void:
 
 func _sweep(build: String, ids: PackedStringArray, seeds: int) -> void:
 	var board := _board(BUILDS[build])
-	var base := _spec(board)
+	var base := _spec(_filled(board))
 	var scales := {}
 	for tier in FOES:
 		for id: String in FOES[tier]:
@@ -82,7 +86,7 @@ func _sweep(build: String, ids: PackedStringArray, seeds: int) -> void:
 	for tag: StringName in [&"ammo", &"weapon"]:
 		var g := _without(_board(BUILDS[build]), tag)
 		if g != null:
-			var spec := _spec(g)
+			var spec := _spec(_filled(g))
 			bare[tag] = {"board": g, "net": _net(spec, 3), "wins": _wins(spec, scales, seeds)}
 	print("BASE\t%s\t%.2f\t%s" % [build, net0, JSON.stringify(scales)])
 	for id in ids:
@@ -124,6 +128,25 @@ func _without(g: GridInventory, tag: StringName) -> GridInventory:
 	return g
 
 
+## 带上 --inside 那件：[param by] 有受益格就放进受益格，不然放第一个空位；放不下 = null。没给 --inside 就是原来的包
+func _filled(g: GridInventory, by: ItemInstance = null) -> GridInventory:
+	if inside == null:
+		return g
+	var out := GridInventory.from_dict(g.to_dict(), items)
+	var spots: Array[Vector2i] = []
+	if by != null and by.def.adjacency != null and not by.def.adjacency.grant_cells.is_empty():
+		for c in by.def.adjacency.grant_cells:
+			spots.append(by.origin + c)
+	else:
+		for y in SIZE.y:
+			for x in SIZE.x:
+				spots.append(Vector2i(x, y))
+	for at in spots:
+		if out.place(ItemInstance.create(inside), at, 0):
+			return out
+	return null
+
+
 func _spec(g: GridInventory) -> CombatantSpec:
 	var spec := BattleCompiler.compile_board(g)
 	spec.max_hp += StatMath.from_float(HP - float(CombatantBaseline.default_baseline().base_stats["max_hp"]))
@@ -153,8 +176,11 @@ func _best(g: GridInventory, def: ItemDef) -> CombatantSpec:
 					continue
 				seen[key] = true
 				g.place(inst, at, rot)
-				var spec := _spec(g)
+				var full := _filled(g, inst)
+				var spec := _spec(full) if full != null else null     # 没带 --inside 时 full 就是 g，要赶在拿走之前编
 				g.remove(inst.uid)
+				if spec == null:
+					continue
 				tried.append([_net(spec, 1, 10.0), spec, not key.contains(",")])
 	if tried.is_empty():
 		return null

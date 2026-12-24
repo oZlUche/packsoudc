@@ -1503,6 +1503,9 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 	_bless_rolled(node, rolled)
 	if node != null and type == &"elite":     # ELITE-MOD-01：有来头的多掉一两件，随机数另起一条
 		(rolled["treasure"] as Array).append_array(EliteOrigin.extra_drops(content, rolled["dropped"], drop_rule, items, _rng_for(node, "elite_origin")))
+		var in_dark := hooks.night_more(node, content, rolled["dropped"])     # NIGHT-02
+		if in_dark != &"":
+			(rolled["treasure"] as Array).append(in_dark)
 	if node != null and node.content.has(GateCallers.MORE_KEY):     # GATE-01：老猎人说的那个多掉一件
 		var told := DropResolver.bounty_pick(drop_rule, items, &"elite", _rng_for(node, "gate_more"))
 		if told != &"":
@@ -1579,8 +1582,27 @@ var no_elite_chest := false
 func _gets_elite_chest(node: MapNode, type: StringName, ctx: LootContext) -> bool:
 	if no_elite_chest:
 		return false
-	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.chest_of(node).is_empty() \
+	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.own_of(node).is_empty() \
 		and DropResolver.elite_rarity_of(drop_rule, ctx) >= 0
+
+
+## HUNTER-BAG-01：打赢猎手，他背着的那只箱子是几档 —— 比同档精英留下的低一级，最低 0。一档以下、难度或地图开关关了精英箱 = -1（没有）
+func foe_chest_rarity(strength: int, ctx: LootContext = null) -> int:
+	if strength < 1 or no_elite_chest or drop_rule == null or items == null:
+		return -1
+	var top := DropResolver.elite_rarity_of(drop_rule, ctx if ctx != null else _loot_ctx())
+	return maxi(0, top - 1) if top >= 0 else -1
+
+
+## 箱子留在 [param node]，必出的那一件这时定好。[param seed_] 由猎手给，同一个点来两名也不一样
+func leave_foe_chest(node: MapNode, content: Dictionary, ctx: LootContext, seed_: int) -> void:
+	var r := foe_chest_rarity(int(content.get("strength", 0)), ctx)
+	if node == null or r < 0 or over:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:prize" % seed_)
+	ChestPlacer.place_foe(node, r, chest_skin, _faith_ok(DropResolver.rarity_guarantee(r, drop_rule, items, DropResolver.carried_ids(content), rng)), seed_)
+	chest_shown.emit(node)
 
 
 ## 377：没信仰的局不出归某位神的东西 —— 是的话换成空
@@ -1961,6 +1983,8 @@ func open_chest(node: MapNode) -> bool:
 		return false
 	if current_search != null or rules == null or rules.search == null or items == null:
 		return false
+	if ChestPlacer.has_foe(node):
+		return _open_foe_chest(node)
 	var elite := ChestPlacer.is_elite(node)
 	if not elite:
 		ChestPlacer.roll_one(node, chest_rules(), chest_skin, false, link_ring)
@@ -2002,6 +2026,22 @@ func open_chest(node: MapNode) -> bool:
 	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure if elite else cr.include_treasure), rng, n if f > 0 else 0, f, fixed)
 	if temper != &"":
 		counted.emit(Feats.mark_key(Feats.CHESTS, temper), 1)     # ACH-02
+	return true
+
+
+## HUNTER-BAG-01：开法和精英的一样（随机一两件，加必出的那一件）。开了就从点上抹掉，点自己的宝箱、搜过几次、用没用过都不动
+func _open_foe_chest(node: MapNode) -> bool:
+	var chest := ChestPlacer.foe_of(node)
+	node.content.erase(ChestPlacer.FOE_KEY)
+	var cr := chest_rules()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:open" % int(chest.get("seed", 0)))
+	var fixed: Array[StringName] = []
+	if items.get_def(StringName(String(chest.get("prize", "")))) != null:
+		fixed.append(StringName(String(chest["prize"])))
+	counted.emit(Regulars.CHESTS, 1)     # NPC-01
+	var n := rng.randi_range(cr.elite_random_items.x, maxi(cr.elite_random_items.x, cr.elite_random_items.y))
+	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure), rng, 0, 0, fixed, clampi(int(chest.get("rarity", 0)), 0, 5))
 	return true
 
 
@@ -2064,8 +2104,12 @@ func _chest_search_rules(n: int, treasure: bool) -> SearchRules:
 
 
 ## 开宝箱的会话：立刻搜一次、给看收获。前 [param floored] 件不低于 [param f]，[param fixed] 是定好必出的
-func _chest_session(node: MapNode, sr: SearchRules, rng: RandomNumberGenerator, floored: int, f: int, fixed: Array[StringName]) -> void:
+func _chest_session(node: MapNode, sr: SearchRules, rng: RandomNumberGenerator, floored: int, f: int, fixed: Array[StringName], foe: int = -1) -> void:
 	var session := SearchSession.new(node, sr, items, rng, _loot_depth(node))
+	if foe >= 0:
+		session.foe_chest = foe
+		session.detached = true
+		session.searches_done = 0
 	var floor_row: Array[int] = []
 	for i in floored:
 		floor_row.append(f)
@@ -2232,6 +2276,10 @@ func _close_search(node: MapNode, session: SearchSession, reason: StringName) ->
 		_battle_at(node, &"search", session.encounter, "search", 0)
 		return
 	_finish_search(node, session, reason)
+	if session.foe_chest >= 0:
+		if ChestPlacer.is_elite(node):
+			offer_chest(node)     # HUNTER-BAG-01：同一个点上精英留下的那只接着开
+		return
 	_visited(node)
 	if ChestTemper.lower_waiting(node):
 		offer_chest(node)     # CHEST-01：上层拿完，露出夹层

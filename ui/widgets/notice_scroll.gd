@@ -20,12 +20,18 @@ const FONT_SIZE := 18
 ## 字和后面那枚红金币之间
 const COIN_GAP := 6.0
 const INK := Color("2e2219")
+## NOTICE-01 小纸签（回话、顺便说说的）：没有轴，窄一圈；做不成的用朱红字
+const SMALL_FONT := 15
+const SMALL_H := 28.0
+const SMALL_PAD := 16.0
+const SMALL_URGENT := Color("8e2a1c")
 const OPEN_SEC := 0.25
 const CLOSE_SEC := 0.22
 const FADE_SEC := 0.1
 
 var text := ""
 var urgent := false
+var small := false
 ## 展开了多少（0 = 合着，1 = 全开）
 var amount := 1.0:
 	set(v):
@@ -40,8 +46,9 @@ var _rollers: Control
 var _paper_w := 0.0
 
 
-static func make(p_text: String, p_urgent: bool = false) -> NoticeScroll:
+static func make(p_text: String, p_urgent: bool = false, p_small: bool = false) -> NoticeScroll:
 	var s := NoticeScroll.new()
+	s.small = p_small
 	s.text = p_text
 	s.urgent = p_urgent
 	s._build()
@@ -65,28 +72,36 @@ func _build() -> void:
 	_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_label.label_settings = LabelSettings.new()
 	_label.label_settings.font = UiPalette.cjk_font()
-	_label.label_settings.font_size = UiTheme.sz(FONT_SIZE)
-	_label.label_settings.font_color = INK     # 纸是浅色（tone light）：墨字，深底上也是同一卷
+	_label.label_settings.font_size = _font_px()
+	_label.label_settings.font_color = SMALL_URGENT if small and urgent else INK     # 纸是浅色（tone light）：墨字，深底上也是同一卷
 	_clip.add_child(_label)
 	if CoinShort.has(text):
-		_coin = CoinLabel.make_short(CoinShort.amount(text), UiTheme.sz(FONT_SIZE))
+		_coin = CoinLabel.make_short(CoinShort.amount(text), _font_px())
 		_clip.add_child(_coin)
 	elif CoinShort.has_coin(text):     # 11-04：买卖告示的钱 —— 一枚金币跟着数，墨色
-		_coin = CoinLabel.make(CoinShort.coin_amount(text), UiTheme.sz(FONT_SIZE), INK)
+		_coin = CoinLabel.make(CoinShort.coin_amount(text), _font_px(), INK)
 		_clip.add_child(_coin)
 	_rollers = Control.new()
 	_rollers.name = "Rollers"
 	_rollers.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rollers.draw.connect(_draw_rollers)
 	add_child(_rollers)     # 轴压在纸和字上面
-	var tw := UiPalette.cjk_font().get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(FONT_SIZE)).x if _label.text != "" else 0.0
+	var tw := UiPalette.cjk_font().get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_px()).x if _label.text != "" else 0.0
 	if _coin != null:
 		tw += _coin.custom_minimum_size.x + (COIN_GAP if _label.text != "" else 0.0)
-	_paper_w = ceilf(tw) + 2.0 * PAD
-	custom_minimum_size = Vector2(_paper_w + 2.0 * SIDE, ROLLER_H)
+	_paper_w = ceilf(tw) + 2.0 * (SMALL_PAD if small else PAD)
+	custom_minimum_size = Vector2(_paper_w, SMALL_H) if small else Vector2(_paper_w + 2.0 * SIDE, ROLLER_H)
 	size = custom_minimum_size
 	resized.connect(_sync)
 	_sync()
+
+
+func _font_px() -> int:
+	return UiTheme.sz(SMALL_FONT if small else FONT_SIZE)
+
+
+func _paper_h() -> float:
+	return SMALL_H if small else PAPER_H
 
 
 ## 这一卷写的字（测试读）
@@ -102,7 +117,7 @@ func coin() -> CoinLabel:
 ## 纸此刻在本控件里的矩形
 func paper_rect() -> Rect2:
 	var w := _paper_w * amount
-	return Rect2(Vector2((size.x - w) * 0.5, (ROLLER_H - PAPER_H) * 0.5), Vector2(w, PAPER_H))
+	return Rect2(Vector2((size.x - w) * 0.5, (custom_minimum_size.y - _paper_h()) * 0.5), Vector2(w, _paper_h()))
 
 
 ## 两根轴的中心 x（左、右）
@@ -126,16 +141,16 @@ func _sync() -> void:
 		_coin.size = _coin.custom_minimum_size
 		cw = _coin.size.x + (COIN_GAP if lw > 0.0 else 0.0)
 	var x0 := (size.x - lw - cw) * 0.5 - _clip.position.x
-	_label.position = Vector2(x0, (PAPER_H - _label.size.y) * 0.5)
+	_label.position = Vector2(x0, (_paper_h() - _label.size.y) * 0.5)
 	if _coin != null:
-		_coin.position = Vector2(x0 + lw + cw - _coin.size.x, (PAPER_H - _coin.size.y) * 0.5)
+		_coin.position = Vector2(x0 + lw + cw - _coin.size.x, (_paper_h() - _coin.size.y) * 0.5)
 	_rollers.size = size
 	queue_redraw()
 	_rollers.queue_redraw()
 
 
 func _art(name_: String) -> Texture2D:
-	return UiTheme.art_cached(name_ + ("_urgent" if urgent else ""))
+	return UiTheme.art_cached(name_ + ("_urgent" if urgent and not small else ""))
 
 
 func _draw() -> void:
@@ -150,6 +165,8 @@ func _draw() -> void:
 
 
 func _draw_rollers() -> void:
+	if small:
+		return
 	var tex := _art(ROLLER)
 	if tex == null:
 		return

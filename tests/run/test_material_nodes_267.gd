@@ -141,7 +141,7 @@ static func run_tooltip(t: TestCase) -> void:
 
 
 static func frame_legend(t: TestCase, root: Window) -> void:
-	t.begin("267 §三 · 图例：材料节点各一行（排在搜索后面）、最下面「产物」一段由外到内")
+	t.begin("267 §三 · 图例：材料节点各一行（排在搜索后面）；产物由外到内写在悬浮说明里")
 	var c := TestSupport.load_content("free_mode")
 	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets)
 	var legend = load("res://ui/hud/widgets/legend_widget.gd").new()
@@ -157,7 +157,11 @@ static func frame_legend(t: TestCase, root: Window) -> void:
 	for k in kinds:
 		t.check(names.has(MapNodeStyle.name_of(k)), "有「%s」一行" % MapNodeStyle.name_of(k))
 	t.eq(legend.produce_lines(), ["外：草木、兽材", "中：工艺、矿物", "内：晶石、魔法"] as Array[String], "产物三行")
-	t.check(names.has("产物"), "产物段头")
+	t.check(not names.has("产物"), "SMALL-READ-01：图例只列点，不再有产物段")
+	var told := false
+	for row: Control in legend._list:
+		told = told or row.tooltip_text.contains("外：草木、兽材")
+	t.check(told, "产物写在资源点那一行的悬浮说明里")
 	t.eq(MapNodeStyle.of(&"search_mine")["color"], Color("c48a3a"), "矿脉赭色")
 	t.not_null(MapNodeStyle.icon(&"search_runes"), "符文堆有图标")
 	t.eq(NodeText.label_of(&"search_remains"), "遗骸", "遗骸的名")
