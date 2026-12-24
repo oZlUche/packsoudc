@@ -188,6 +188,8 @@ func step(delta: float) -> void:
 	if hold == null or _handed:
 		return
 	if opening:
+		if flow != null and SeenEvents.quick_chest(flow.meta, flow.settings.seen_slow):     # SEEN-01：整段压到 0.2 秒
+			delta *= maxf(1.0, (_open_strip.duration() + OPEN_PAUSE_SECONDS) / SeenEvents.SHORT)
 		_open_time += delta
 		_open_strip.advance(delta)
 		var done := _open_time >= _open_strip.duration() + OPEN_PAUSE_SECONDS     # 没有序列帧时 duration 为 0

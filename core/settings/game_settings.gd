@@ -85,6 +85,8 @@ var status_open: bool = true
 var commissions_open: bool = true
 ## 作者 2026-11-19：离开一个点时地上还有东西就先问一句（默认开；问的时候勾「不再提醒」或在设置里关）
 var leave_ground_warn: bool = true
+## SEEN-01：见过的事件、箱子也照头一次那样慢慢来
+var seen_slow: bool = false
 ## 435（作者 12-05）：战斗回放里的伤害统计悬浮窗展开着没有（默认展开；点标题右边的圆钮收成一条）
 var damage_meter_open: bool = true
 ## 大地之神六项试验各自的开关（原来共用 `earth_trial` 一个）。LIVE-EARTH-01（作者 12-24 选「六项都放行」）：都默认开；
@@ -125,7 +127,7 @@ const P07_SWITCHES: Array[String] = ["p07_faith_runs", "p07_encounter"]
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "first_hints", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "expedition_bags", "p06_entrust",
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "first_hints", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "seen_slow", "status_open", "commissions_open", "damage_meter_open", "expedition_bags", "p06_entrust",
 	"earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout",
 	"p07_faith_runs", "p07_encounter"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
@@ -184,6 +186,7 @@ func to_dict() -> Dictionary:
 		"status_open": status_open,
 		"commissions_open": commissions_open,
 		"leave_ground_warn": leave_ground_warn,
+		"seen_slow": seen_slow,
 		"damage_meter_open": damage_meter_open,
 		"expedition_bags": expedition_bags,
 		EARTH_LIVE: true,
