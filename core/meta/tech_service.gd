@@ -49,7 +49,7 @@ static func submit(meta: MetaState, def: TechDef, uid: int) -> bool:
 	if meta == null or def == null:
 		return false
 	var inst := meta.warehouse.get_item(uid)
-	if inst == null or not can_submit(meta, def, inst.def):
+	if inst == null or inst.is_prepped() or not can_submit(meta, def, inst.def):     # TECH-LAB-01：给配方留着的不交
 		return false
 	meta.warehouse.remove(uid)
 	return deposit(meta, def, inst.def)

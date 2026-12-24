@@ -30,7 +30,10 @@ static func merged(a: SmithRecipeDef, b: SmithRecipeDef) -> SmithRecipeDef:
 
 ## 每样料一行：{key, def, a, b, have}。共用的在前；同一种材料、同一档次的格算一样料。have = 两件都打时分得到几件
 static func rows(meta: MetaState, a: SmithRecipeDef, b: SmithRecipeDef, items: ItemDatabase) -> Array[Dictionary]:
-	var got := Smithy.have(meta, merged(a, b))
+	var both := merged(a, b)
+	if meta.prep == a.id or meta.prep == b.id:
+		both.id = meta.prep     # TECH-LAB-01：给其中一张留的料也算
+	var got := Smithy.have(meta, both)
 	var by := {}
 	var slots_a := a.slots().size()
 	for side in 2:

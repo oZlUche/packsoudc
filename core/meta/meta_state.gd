@@ -92,6 +92,8 @@ var briefing_seen: Array[StringName] = []
 ## 091（计划书阶段 3）：剧情 / 事件的**局外旗标**（名字 → 数）。事件的条件 `has_flag` 看它、后果 `set_flag` 立它；跟局外存档。
 ## 「剧情推进到哪」「见过谁」就记在这里，营地对话、章节开场按它挑话
 var flags: Dictionary = {}
+## LETTER-01：守夜人的信（[WatchLetters]）—— {"came": 来过几封, "said": [每封选了哪种回法]}；没来过是空的
+var letters: Dictionary = {}
 ## 110：局外科技等级 —— 科技 id（字符串）→ 已到第几级（没有 = 0）。怎么升见 [TechService]
 var tech_levels: Dictionary = {}
 ## 110：上交中的材料 —— 科技 id（字符串）→ {道具 id（字符串）→ 已交件数}。上交即消耗；升级成功后清这一项
@@ -102,6 +104,8 @@ var tech_buffs: Array[StringName] = []
 var safe_bonus: Vector2i = Vector2i.ZERO
 ## TECH-TREE-02：科技页上选了另一种的（科技 id → [member TechAlt.id]，都是字符串）；没写 = 标准的
 var tech_modes: Dictionary = {}
+## TECH-LAB-01【备料单】：现在给哪张配方留着料（空 = 没有；[PrepList]）。留的那几件自己身上记着
+var prep: StringName = &""
 ## 同上，真的在用的那些（级数够了才算）。由 [method TechService.derive] 推算，不入档
 var tech_alts_on: Dictionary = {}
 ## 同上，给一局的探索规则（[TechRunMode.mode] → 数）。推算出来的，不入档
@@ -581,6 +585,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 			got["funds"] = refund
 	for tid in result.tickets:     # 作者 11-28 选 B：局内掉的券不论胜负都进券夹
 		add_ticket(StringName(String(tid)), int(result.tickets[tid]))
+	WatchLetters.after_run(self, result.run_id)     # LETTER-01：胜负都算一次出征
 	if result.star_funds > 0:     # 作者 11-26 日神【众星】：不论胜负
 		funds += result.star_funds
 		got["funds"] = int(got.get("funds", 0)) + result.star_funds
@@ -689,6 +694,8 @@ static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
 	var row := {"value": result.value, "score": result.score, "chapter": String(result.chapter_id), "outcome": String(result.outcome),
 		"character": String(result.character_id), "difficulty": String(result.difficulty_id), "run_no": run_no,
 		"steps": result.steps, "battles_won": result.battles_won, "ended_at": result.ended_at}
+	if result.reason == RoadWagon.REASON:
+		row["wagon"] = true     # EXTRACT-01：搭货车走的不补难度解锁
 	if result.core_negotiated:
 		row["negotiated"] = true     # ROLE-MERCHANT-01：谈判过关的这一局不补难度解锁
 	return row
@@ -741,6 +748,8 @@ func _adopt(inst: ItemInstance) -> bool:
 	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
 	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
 	inst.state.erase(TradeKits.TOUCHED)     # KIT-03：「换过」只管这一局；接穗标记留到种下
+	if inst.prep_for() != prep:
+		inst.state.erase(ItemInstance.PREP_KEY)     # TECH-LAB-01：那张已经打好、换掉了
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有
@@ -1274,10 +1283,14 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if prep != &"":
+		out["prep"] = String(prep)     # TECH-LAB-01
 	if not tech_modes.is_empty():
 		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not letters.is_empty():
+		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
 	if library_learned:
@@ -1377,6 +1390,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	# 1. 进度表
 	for key in d.get("tech_levels", {}):
 		m.tech_levels[String(key)] = int((d["tech_levels"] as Dictionary)[key])
+	m.prep = StringName(String(d.get("prep", "")))     # TECH-LAB-01
 	var modes: Variant = d.get("tech_modes", {})     # TECH-TREE-02
 	if modes is Dictionary:
 		for key in modes:
@@ -1548,6 +1562,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
+	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
@@ -1567,7 +1582,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	if items != null:
 		m._pocket_placed()
 	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
-	for inst in m.canteen.store.items() + m.canteen.pot.items():
+	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares:
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	for g in m.nursery.fields:
 		for inst in g.items():

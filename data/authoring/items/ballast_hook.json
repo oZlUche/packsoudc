@@ -1,0 +1,49 @@
+{
+  "id": "ballast_hook",
+  "display_name": "压舱铁钩",
+  "display_names": {
+    "en": "Ballast Hook"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 3,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 18,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.2
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 8.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

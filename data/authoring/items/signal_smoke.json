@@ -1,0 +1,21 @@
+{
+  "id": "signal_smoke",
+  "display_name": "信号烟",
+  "display_names": {
+    "en": "Signal Smoke"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "trinket",
+    "crafted",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

@@ -23,22 +23,36 @@ var _homes: Dictionary = {}
 
 static func make(run: RunState) -> MineCart:
 	var c := MineCart.new()
-	c._run = run
-	for inst: ItemInstance in run.board.items():
-		c._homes[inst.uid] = [inst.origin, inst.rotation]
-	for inst: ItemInstance in run.storage.items():
-		c._homes[inst.uid] = []
+	c._board_up(run)
 	return c
+
+
+func _board_up(run: RunState) -> void:
+	_run = run
+	for inst: ItemInstance in run.board.items():
+		_homes[inst.uid] = [inst.origin, inst.rotation]
+	for inst: ItemInstance in run.storage.items():
+		_homes[inst.uid] = []
+
+
+## 整块棋盘一件件摘下来（包最后摘，不然带着东西的包摘不动），交回时包在前（放的时候要先铺包）
+static func unpack(box: GridInventory) -> Array:
+	var out := bags_first(box.items())
+	for i in range(out.size() - 1, -1, -1):
+		box.remove((out[i] as ItemInstance).uid)
+	return out
+
+
+static func bags_first(list: Array) -> Array:
+	return list.filter(func(i: ItemInstance) -> bool: return i.def.is_bag) + list.filter(func(i: ItemInstance) -> bool: return not i.def.is_bag)
 
 
 ## 存档里还在车斗上的：没推走，退回背包，放不下落地
 static func give_back(run: RunState, d: Dictionary) -> void:
 	var lost: Array = []
 	var box := GridInventory.from_dict(d, run.items, Vector2i.ZERO, lost)
-	for inst: ItemInstance in box.items().duplicate():
-		box.remove(inst.uid)
-		lost.append(inst)
-	for inst: ItemInstance in lost:
+	lost.append_array(unpack(box))
+	for inst: ItemInstance in bags_first(lost):
 		if not run.board.try_add(inst) and not run.storage.insert(inst):
 			run.rehome(inst, null, "mine_cart")
 
@@ -64,19 +78,15 @@ func why_not(inst: ItemInstance) -> String:
 
 ## 全拿出来（推走用），原件照旧
 func empty() -> Array:
-	var out: Array = bed.items().duplicate()
-	for inst: ItemInstance in out:
-		bed.remove(inst.uid)
-	return out
+	return unpack(bed)
 
 
 ## 没推走的全退回去：原来在棋盘上的回原位，占了就另找空位；原来在地上的回地上。返回落到地上的几件（本来就在地上的不算）
 func unload() -> int:
 	var dropped := 0
-	for inst: ItemInstance in bed.items().duplicate():
+	for inst: ItemInstance in unpack(bed):
 		var home: Array = _homes.get(inst.uid, [Vector2i(-1, -1), 0])
 		var here := [inst.origin, inst.rotation]
-		bed.remove(inst.uid)
 		if home.is_empty():
 			if _run.storage.insert(inst):
 				continue

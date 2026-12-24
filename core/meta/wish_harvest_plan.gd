@@ -113,6 +113,8 @@ static func build(m: MetaState, db: ItemDatabase) -> Dictionary:
 					maximum.append(bonus_def)
 		if ordinary.is_empty():
 			continue
+		for _k: int in FieldGear.honey(n, i):
+			maximum.append(db.get_def(FieldGear.HONEY))
 		var status: String = STATE_OK
 		if stop_check:
 			status = STATE_CHECK

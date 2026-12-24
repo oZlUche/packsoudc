@@ -1,0 +1,47 @@
+{
+  "id": "lamp_jelly",
+  "lines": [
+    {
+      "key": "open",
+      "text": "（灯亮了）",
+      "texts": {
+        "en": "(it lights up)"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "（灯闪了一下）",
+      "texts": {
+        "en": "(it flickers)"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "（灯暗了些）",
+      "texts": {
+        "en": "(it dims)"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "（只剩一点光）",
+      "texts": {
+        "en": "(barely a glow)"
+      }
+    },
+    {
+      "key": "win",
+      "text": "（灯又亮了）",
+      "texts": {
+        "en": "(it glows again)"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "（灯灭了）",
+      "texts": {
+        "en": "(it goes dark)"
+      }
+    }
+  ]
+}

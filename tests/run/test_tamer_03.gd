@@ -225,6 +225,15 @@ static func run_trail(t: TestCase) -> void:
 	Support.cleanup(PREFIX)
 
 
+## 打赢 [param foe] 以后带走它的幼崽
+static func _tame(t: TestCase, rs: RunState, foe: StringName, cub: StringName) -> void:
+	t.eq(rs.enemies.enemy(foe).loot_chance.get(String(cub), 0.0), 0.05, "%s 5%% 掉落" % foe)
+	rs.events.last_battle = {"type": "battle", "node": rs.travel.current_id, "content": {"enemy": String(foe)}}
+	rs.events.loot_ready.emit(rs.map.get_node(rs.travel.current_id), GridInventory.new(Vector2i(4, 4), 0, false))
+	var got := TamerTame.tame(rs)
+	t.check(got != null and got.def.id == cub, "打赢 %s 能带走一只" % foe)
+
+
 static func run_echo_chick(t: TestCase) -> void:
 	t.begin("TAMER-03 · 小学舌鸫：自己啄 2 点；伙伴出手后改成重复它上一下的 40%；伙伴没出过手照常啄；两只互相挨着不学")
 	var got := Base._start(t)
@@ -234,10 +243,7 @@ static func run_echo_chick(t: TestCase) -> void:
 	var def := rs.items.get_def(&"pet_echo_chick")
 	t.check(def.has_tag(&"pet") and def.description == "" and def.shape.cells.size() == 1, "宠物、1 格、说明留空")
 	t.eq(TamerTame.pup_of(rs.enemies, rs.items, &"echo_thrush"), &"pet_echo_chick", "学舌鸫 → 小学舌鸫")
-	rs.events.last_battle = {"type": "battle", "node": rs.travel.current_id, "content": {"enemy": "echo_thrush"}}
-	rs.events.loot_ready.emit(rs.map.get_node(rs.travel.current_id), GridInventory.new(Vector2i(4, 4), 0, false))
-	var cub := TamerTame.tame(rs)
-	t.check(cub != null and cub.def.id == &"pet_echo_chick", "打赢学舌鸫能带走一只")
+	_tame(t, rs, &"echo_thrush", &"pet_echo_chick")
 	Base._cards(rs, {})
 	var peck := 2 * StatMath.ONE
 	var lay := Base._lay(rs, [[&"pet_echo_chick", Vector2i(0, 0)], [&"pet_ram_lamb", Vector2i(1, 0)]])
@@ -275,6 +281,7 @@ static func run_ratling(t: TestCase) -> void:
 	Base._cards(rs, {})
 	var def := rs.items.get_def(&"pet_rope_ratling")
 	t.check(def.has_tag(&"pet") and def.description == "" and def.shape.cells.size() == 2, "宠物、2 格、说明留空")
+	_tame(t, rs, &"rope_rat", &"pet_rope_ratling")
 	var back := func(r: BattleResult, uid: int) -> int:
 		return r.log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.EFFECT_RESOLVED and e.get_int(&"uid") == uid and String(e.payload.get("key", "")) == "stamina").size()
 	var lay := Base._lay(rs, [[&"pet_rope_ratling", Vector2i(0, 0)], [&"pet_echo_chick", Vector2i(2, 0)]])

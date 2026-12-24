@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_e3uav"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_eqt7n"]
+
+[sub_resource type="Resource" id="Resource_2tv2g"]
+script = ExtResource("1_e3uav")
+key = &"open"
+text = "吱！"
+texts = {
+"en": "Squeak!"
+}
+
+[sub_resource type="Resource" id="Resource_dvocy"]
+script = ExtResource("1_e3uav")
+key = &"reaction"
+text = "吱吱！"
+texts = {
+"en": "Eek!"
+}
+
+[sub_resource type="Resource" id="Resource_es5lv"]
+script = ExtResource("1_e3uav")
+key = &"hp_half"
+text = "吱——！"
+texts = {
+"en": "Screee!"
+}
+
+[sub_resource type="Resource" id="Resource_b7qve"]
+script = ExtResource("1_e3uav")
+key = &"hp_low"
+text = "吱……"
+texts = {
+"en": "Squeak..."
+}
+
+[sub_resource type="Resource" id="Resource_lmbeu"]
+script = ExtResource("1_e3uav")
+key = &"win"
+text = "咔嚓，咔嚓。"
+texts = {
+"en": "Crunch, crunch."
+}
+
+[sub_resource type="Resource" id="Resource_kmka6"]
+script = ExtResource("1_e3uav")
+key = &"lose"
+text = "…………"
+texts = {
+"en": "..."
+}
+
+[resource]
+script = ExtResource("2_eqt7n")
+id = &"rope_rat"
+lines = Array[ExtResource("1_e3uav")]([SubResource("Resource_2tv2g"), SubResource("Resource_dvocy"), SubResource("Resource_es5lv"), SubResource("Resource_b7qve"), SubResource("Resource_lmbeu"), SubResource("Resource_kmka6")])
