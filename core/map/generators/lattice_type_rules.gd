@@ -29,6 +29,9 @@ extends Resource
 @export var col_weights: Array = []
 ## MAP05-A：撤离层里只许落在哪几列：{层号: [列]}；没写的层不限
 @export var extract_cols: Dictionary = {}
+## MAP06-A：按步数覆盖补的类型（休息、商店）从第几层起才放，写了就每层最多放一个；0 = 不管。
+## 缠根林海写 1：入口那块不放（刚进门用不上），一块空地也不会全被它们占掉
+@export var haven_from_row: int = 0
 
 
 ## 写进图的那一份（校验从图上读，手上不必有配置）

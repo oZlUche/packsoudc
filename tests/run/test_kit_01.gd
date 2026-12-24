@@ -91,10 +91,9 @@ static func run_sleeve(t: TestCase) -> void:
 	if got2.is_empty():
 		return
 	var run2: RunState = got2[1]
-	var kits2 := KitModule.of(run2)
 	var fm2 := FoodModule.of(run2)
-	t.check(not kits2.positive(fm2, {"id": "ration", "left": 1, "steps": 1, "mult": -1.0, "fruit": false}), "带负数的饱食不算正向")
-	t.check(kits2.positive(fm2, {"id": "ration", "left": 1, "steps": 1, "mult": 1.0, "fruit": false}), "口粮是正向")
+	t.check(not KitModule.positive(fm2, {"id": "ration", "left": 1, "steps": 1, "mult": -1.0, "fruit": false}), "带负数的饱食不算正向")
+	t.check(KitModule.positive(fm2, {"id": "ration", "left": 1, "steps": 1, "mult": 1.0, "fruit": false}), "口粮是正向")
 	Support.cleanup(PREFIX + "_neg")
 
 

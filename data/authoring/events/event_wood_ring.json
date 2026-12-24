@@ -1,0 +1,69 @@
+{
+  "id": "event_wood_ring",
+  "title": "蘑菇圈",
+  "titles": {
+    "en": "The Mushroom Ring"
+  },
+  "text": "圆得像用绳子量过。圈里的草是倒伏的，朝着同一个方向。",
+  "texts": {
+    "en": "Round as if measured with a cord. The grass inside lies flat, all of it pointing the same way."
+  },
+  "options": [
+    {
+      "label": "走进去（倒计时 −{pass_time_actions}，一半得一件稀有以上，一半立刻开打）",
+      "labels": {
+        "en": "Step inside (Countdown −{pass_time_actions}; half the time a Rare or better item, half the time a fight)"
+      },
+      "requires": [
+        {
+          "type": "time_left"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "next_event_random",
+          "events": {
+            "event_wood_ring_gift": 1,
+            "event_wood_ring_wake": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "贴着边摘几朵（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）",
+      "labels": {
+        "en": "Pick a few along the edge (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
+      },
+      "requires": [
+        {
+          "type": "time_left"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "glowcap"
+        },
+        {
+          "type": "say",
+          "text": "摘下来的还亮着。圈上缺了一块，像是在等谁补上。",
+          "texts": {
+            "en": "The one you pick still glows. The ring has a gap in it now, as if waiting for someone to fill it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "绕过去",
+      "labels": {
+        "en": "Go around"
+      }
+    }
+  ]
+}

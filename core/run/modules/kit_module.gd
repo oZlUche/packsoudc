@@ -137,7 +137,7 @@ static func neighbors_of(board: GridInventory, inst: ItemInstance) -> Array[int]
 			if mine.has(n):
 				continue
 			var uid := board.cell_uid(n)
-			if uid != GridInventory.EMPTY_UID and uid != inst.uid and not out.has(uid):
+			if uid > GridInventory.EMPTY_UID and uid != inst.uid and not out.has(uid):
 				out.append(uid)
 	for uid in RuleBreakers.peers(board, inst.uid):     # UNIQUE-01：搭桥镜连上的也算挨着
 		if not out.has(uid):
@@ -146,7 +146,7 @@ static func neighbors_of(board: GridInventory, inst: ItemInstance) -> Array[int]
 
 
 ## 这一份饱食是不是「正向」：有按步数算的效果，没有负数
-func positive(food: FoodModule, entry: Dictionary) -> bool:
+static func positive(food: FoodModule, entry: Dictionary) -> bool:
 	if food == null:
 		return false
 	var any := false

@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_8hoko"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_uafx7"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_6mt7y"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_v3wrp"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_33a4n"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_l2nts"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_lpvpg"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_0oliv"]
+[ext_resource type="Script" path="res://core/battle/effects/return_hit.gd" id="9_pdspw"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="10_d8g6f"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_5w0aa"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_vqm3l"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_ltvma"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_hk273"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_sb6bv"]
+
+[sub_resource type="Resource" id="Resource_g4b3k"]
+script = ExtResource("4_v3wrp")
+seconds = 1.7
+
+[sub_resource type="Resource" id="Resource_ciq2v"]
+script = ExtResource("6_l2nts")
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_r658v"]
+script = ExtResource("8_0oliv")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_ueojj"]
+script = ExtResource("9_pdspw")
+
+[sub_resource type="Resource" id="Resource_s6ut7"]
+script = ExtResource("10_d8g6f")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_epkwh"]
+script = ExtResource("3_6mt7y")
+trigger = SubResource("Resource_s6ut7")
+cadence = SubResource("Resource_g4b3k")
+costs = Array[ExtResource("5_33a4n")]([SubResource("Resource_ciq2v")])
+effects = Array[ExtResource("7_lpvpg")]([SubResource("Resource_r658v"), SubResource("Resource_ueojj")])
+
+[sub_resource type="Resource" id="Resource_j0xnx"]
+script = ExtResource("11_5w0aa")
+base_stats = {
+"damage": 24
+}
+rules = Array[ExtResource("3_6mt7y")]([SubResource("Resource_epkwh")])
+
+[sub_resource type="Resource" id="Resource_5ogoe"]
+script = ExtResource("15_sb6bv")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("14_hk273")
+id = &"return_dart"
+display_name = "回旋骨镖"
+display_names = {
+"en": "Returning Bone Dart"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_5ogoe")
+rarity = 2
+tags = Array[StringName]([&"weapon", &"ranged", &"burst"])
+material = "bone"
+combat = SubResource("Resource_j0xnx")

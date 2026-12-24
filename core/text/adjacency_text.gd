@@ -49,6 +49,8 @@ static func grant(adj: AdjacencyProfile) -> String:
 		return ""
 	if adj.grant_need != "":     # TRINKET-01
 		return UiText.t("tip.need_" + adj.grant_need) % effects(adj.grant_mods, adj.grant_rules)
+	if adj.grant_push > 0.0 and adj.grant_mods.is_empty() and adj.grant_rules.is_empty():     # WEAPON-01
+		return UiText.t("tip.adj_push") % [condition(adj.grant_filter, adj.grant_filter_all), TextTemplate.num(adj.grant_push)]
 	var line: String = UiText.t("tip.adj_grant") % [condition(adj.grant_filter, adj.grant_filter_all), effects(adj.grant_mods, adj.grant_rules)]
 	if adj.grant_limit > 0:
 		line += UiText.t("tip.adj_grant_limit") % adj.grant_limit     # HOUR-ITEM-01

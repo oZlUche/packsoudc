@@ -1,0 +1,89 @@
+{
+  "id": "resin_tapper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "别动，刷完这层再说。",
+      "texts": {
+        "en": "Hold still. Let me finish this coat."
+      }
+    },
+    {
+      "key": "status",
+      "text": "往我身上倒什么？白费，粘不住。",
+      "texts": {
+        "en": "Pouring things on me? Won't stick."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "火！离我的胶远点！",
+      "texts": {
+        "en": "Fire! Keep it away from my resin!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "树都毒不倒我。",
+      "texts": {
+        "en": "Trees have tried worse on me."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "流的是胶，不是血。",
+      "texts": {
+        "en": "That's resin, not blood."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "胶裂了！",
+      "texts": {
+        "en": "The coat cracked!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "皮围裙破了。",
+      "texts": {
+        "en": "There goes the apron."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还没干透，再等等……",
+      "texts": {
+        "en": "Not dry yet. Give it time..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "桶……别踢翻桶……",
+      "texts": {
+        "en": "The bucket... don't kick the bucket..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你也快流干了。",
+      "texts": {
+        "en": "You're nearly tapped out too."
+      }
+    },
+    {
+      "key": "win",
+      "text": "又是一桶。",
+      "texts": {
+        "en": "One more bucket."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "慢慢流……别急……",
+      "texts": {
+        "en": "Slow drip... no hurry..."
+      }
+    }
+  ]
+}

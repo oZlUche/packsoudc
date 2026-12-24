@@ -240,7 +240,8 @@ func search() -> Dictionary:
 	if met.is_empty() and forage_owner != null:
 		var gardener := forage_owner.get_ref() as RunState
 		if gardener != null:
-			preload("res://core/run/roles/gardener_forage.gd").apply(self, gardener, result)
+			var forage := GardenerForage.apply(self, gardener, result)
+			GardenerCards.after_search(self, gardener, result, forage)     # GARDENER-03 顺手采摘、百草识
 	searched.emit(got, met)
 	if not met.is_empty():
 		_end(&"encounter")

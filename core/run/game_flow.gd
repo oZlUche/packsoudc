@@ -2593,13 +2593,27 @@ func sync_commissions() -> Array[StringName]:
 	Commissions.active = meta.commissions
 	var got: Array[StringName] = []
 	var posted := 0
+	var late := Commissions.arrive_late(meta.commissions, meta.runs, meta.core_clears)     # GUILD-01：旧存档早就打赢过的，回营补来
 	if camp_on(Mod05CampKeys.COMMISSIONS):     # MOD-07：委托关了不自动接、不补满告示栏；设施适配照做
 		got = Commissions.auto_take(meta.commissions)
 		posted = NoticeBoard.first_fill(meta)     # 342 B2：第一次有一方开放常规，告示栏贴第一批
-	if not got.is_empty() or posted > 0:
+	if not got.is_empty() or posted > 0 or not late.is_empty():
 		save_meta()
 	sync_canteen()     # 355：刚开的食堂（或灰灯升了档）调锅和仓库
 	sync_nursery()     # 355：垦户社 50、100 声望各多一片
+	return got
+
+
+## GUILD-01：营地里挑一样（比对伤痕、选猎物）。返回 [method Commissions.choose] 的结果，挑成了存档
+func choose_commission(id: StringName, pick: String) -> Dictionary:
+	var d := Commissions.def(id)
+	if not commissions_visible() or d == null:
+		return {"ok": false, "step": false, "done": false, "wrong": false}
+	var got := Commissions.choose(meta, d, pick, items)
+	if bool(got["ok"]):
+		sync_commissions()
+		save_meta()
+		meta.changed.emit()
 	return got
 
 
@@ -2912,6 +2926,8 @@ func save_settings() -> bool:
 var specialty: Dictionary = {}
 ## 专精做不成、这一局没出发的原因
 var specialty_why := ""
+## JOINT-02：这一趟选的联合服务（出征页写；开局那一刻读一次就清掉）
+var joint: StringName = &""
 
 
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
@@ -2924,6 +2940,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var spec := specialty
 	specialty = {}
 	specialty_why = ""
+	var joint_id := joint if joint_open(chapter) and JointServices.tier(meta.commissions, joint) > 0 else &""
+	joint = &""
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
@@ -2979,8 +2997,12 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[RoadSketchModule.ID] = {"on": true}
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
+	if joint_id != &"":
+		inputs[JointModule.ID] = {"service": String(joint_id), "tier": JointServices.tier(meta.commissions, joint_id)}     # JOINT-02
 	if spec_def != null:
 		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
+		if Commissions.has_effect(meta.commissions, spec_def, &"trail_sense"):
+			inputs[SpecialtyModule.ID]["keen"] = true     # GUILD-01：辨迹
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
@@ -3041,6 +3063,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var note_count := _notes.size()
 	if spec_mod != null and Specialties.status(meta.commissions, spec_def) == Specialties.TRIAL:
 		meta.commissions.trials[String(spec_def.id)] = true
+	if joint_open(chapter):
+		meta.commissions.perks[JointServices.LAST] = String(joint_id)
 	if specialty_open(chapter):
 		meta.commissions.last_specialty = {"faction": String(spec_def.id), "pick": String(spec_mod.pick)} if spec_mod != null else {}
 	var warehouse := meta.warehouse
@@ -3144,6 +3168,11 @@ func specialty_open(chapter: ChapterDef) -> bool:
 	if meta == null or chapter == null or not chapter.allow_carry_in or tutorial_chapters().has(chapter) or not commissions_visible():
 		return false
 	return Specialties.factions().any(func(f: FactionDef) -> bool: return Specialties.status(meta.commissions, f) != Specialties.LOCKED)
+
+
+## JOINT-02：这一章能不能选联合服务
+func joint_open(chapter: ChapterDef) -> bool:
+	return specialty_open(chapter) and not JointServices.open(meta.commissions).is_empty()
 
 
 ## 测试报告 12-02 P1：出发成功这一刻就有可以接回的一局 —— 先写局内档，再写局外（扣款、拿走的道具、[member MetaState.departed_run]）。
@@ -4354,7 +4383,7 @@ func _settle_run() -> void:
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
 			if meta.visiting != &"" and run != null and run.faith_enabled and (meta.visiting != P07HuntRun.HUNT or run.selected_faith == P07HuntRun.HUNT):
 				last_visited = Pantheon.finish_visit(meta)     # P07-L1-06：狩猎拜访只由奉狩猎出发的那一局结清     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
-			last_arrived = Commissions.arrive(meta.commissions, meta.runs)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
+			last_arrived = Commissions.arrive(meta.commissions, meta.runs, meta.core_clears)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
 			LogisticsDeals.on_return(meta, result.run_id)     # FACTION-03：又有一次拼单
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
@@ -4668,6 +4697,25 @@ func loft_do(act: StringName, arg: int = 0) -> bool:
 	return true
 
 
+## GARDENER-02 园丁：移栽（[param args] = [uid]）、收获、野炊（几件食材的 uid）。每一下当场存档，读档不能反悔
+func garden_do(act: StringName, args: Array[int] = []) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"plant":
+			ok = not args.is_empty() and GardenerField.plant(run, args[0])
+		&"harvest":
+			ok = GardenerField.harvest(run)
+		&"cook":
+			ok = GardenerCook.cook(run, args)
+	if not ok:
+		return false
+	save()
+	_flush()
+	return true
+
+
 ## HIDDEN-03 冰下的路：下去、往前走、烤箱子（[param arg] = 烧哪一件的 uid）、上岸。每一下当场存档，读档不能反悔
 func ice_road_do(act: StringName, arg: int = 0) -> bool:
 	if screen != Screen.MAP or run == null:
@@ -4833,6 +4881,36 @@ func field_rest() -> bool:
 		return false
 	_flush()
 	return true
+
+
+#region MAP06-B 根须
+## 上一次拔根的结果（[method RootModule.pull] 那份账；没拔成 reason 非空）
+var last_roots: Dictionary = {}
+
+
+## 在地图上拔掉 [param at] 所在的那一片；(−1, −1) = 不花行动钟时一次拔光。成了立刻存档，再走猎手 / 超时那套流程。存不进去整笔退回
+func pull_roots(at: Vector2i = Vector2i(-1, -1)) -> bool:
+	last_roots = {"ok": false, "reason": "busy"}
+	var m := RootModule.of(run)
+	if m == null or screen != Screen.MAP or not _queue.is_empty():
+		return false
+	if not writable():
+		last_roots["reason"] = "readonly"
+		return false
+	var before := run.to_dict().duplicate(true)
+	last_roots = m.pull(at) if at.x >= 0 else m.pull_all()
+	if not bool(last_roots["ok"]):
+		return false
+	if not run.is_over() and not save():
+		last_roots = {"ok": false, "reason": "save_failed"}
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return false
+	_flush()
+	return true
+#endregion
 
 
 #region MAP05-B 火堆

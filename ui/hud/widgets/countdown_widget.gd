@@ -71,6 +71,9 @@ func watch() -> Array[Signal]:
 	var f := _erosion()
 	if f != null:
 		sigs.append(f.advanced)
+	var food := FoodModule.of(run)
+	if food != null and run.character_id == GardenerCards.CHARACTER:
+		sigs.append(food.food_changed)     # GARDENER-03【饭后赶路】
 	return sigs
 
 

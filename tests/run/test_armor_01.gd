@@ -7,7 +7,7 @@ const SHEET := {
 	"bark_vest": [4, 1, 3, "wood", {"max_armor": 88}],
 	"bone_harness": [6, 2, 5, "bone", {"max_armor": 130}],
 	"glazed_scale": [6, 2, 7, "clay", {"max_armor": 200}],
-	"runecloth_robe": [6, 3, 2, "cloth", {"max_armor": 145}],
+	"runecloth_robe": [6, 3, 2, "cloth", {"max_armor": 175}],
 	"stone_mantle": [8, 3, 14, "stone", {"max_armor": 320}],
 	"wicker_shield": [4, 1, 2, "wood", {"block": 4, "block_ranged": 4}],
 	"mirror_shield": [4, 3, 5, "gem", {"block": 6}],

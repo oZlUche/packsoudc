@@ -538,6 +538,8 @@ func pick(i: int, direction := -1) -> StringName:
 			return &""
 		_run.record_source(pack, "launcher")
 	StillPick.on_pick(self, cid)     # FACTION-05
+	if cid == GardenModule.RESOW_CARD:
+		GardenModule.of(_run).choose_resow(direction)     # GARDENER-02【复种】：头一次定方向
 	taken[String(cid)] = count_of(cid) + 1
 	_consume(offer_qual)
 	offer_ids.clear()
@@ -714,6 +716,9 @@ func eligible(card_id: StringName) -> bool:
 		return false
 	var after := String(row.get("after", ""))
 	if after != "" and count_of(StringName(after)) <= 0:
+		return false
+	var also := String(row.get("also", ""))     # GARDENER-02：第二张前置
+	if also != "" and count_of(StringName(also)) <= 0:
 		return false
 	var up := String(row.get("upgrade_of", ""))
 	if up != "" and count_of(StringName(up)) <= 0:
@@ -935,12 +940,18 @@ func card_text(card_id: StringName) -> String:
 			var now := TamerCards.now_text(_run, card_id)     # TAMER-02：选牌页写当前收益
 			if now != "":
 				return role_text + " " + now
+		if String(card_id).begins_with("card_gardener_"):
+			return role_text + GardenModule.now_line(_run, card_id)     # GARDENER-02
 		if _run != null and _run.character_id == &"gambler":
 			return role_text + GamblerCards.now_line(_run, card_id)
 		if String(card_id).begins_with("card_collector_"):
 			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
 			if extra != "":
 				return role_text + " " + extra
+		if String(card_id).begins_with(GardenerCards.PREFIX):
+			var now := GardenerCards.now_text(_run, card_id)     # GARDENER-03
+			if now != "":
+				return role_text + " " + now
 		if String(card_id).begins_with("card_merchant_"):
 			var now := MerchantCards.now_text(_run, card_id)     # MERCHANT-02
 			if now != "":
@@ -1183,7 +1194,7 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
 	if paused:
 		return
-	if session != null and not session.detached and _run.character_id in [&"scavenger", &"astrologer"]:
+	if session != null and not session.detached and _run.character_id in [&"scavenger", &"astrologer", GardenerCards.CHARACTER]:
 		session.sample_owner = weakref(_run)
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
 	if session != null and not session.detached and pending_searches > 0:     # 发掘那一次只搜一次，攒着的留给下一个搜索点

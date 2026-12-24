@@ -581,6 +581,30 @@ static func draw_stack(canvas: CanvasItem, inst: ItemInstance, rot: int, anchor:
 	draw_badge(canvas, "×%d" % inst.stack_count(), slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
 
 
+## GARDENER-02：种子没有自己的图，画它原来那件作物缩在一格里
+static func seed_art(inst: ItemInstance, cell_px: float = ART_CELL) -> Texture2D:
+	return icon_by_id(GardenerSeeds.crop_of(inst), cell_px)
+
+
+static func icon_by_id(id: StringName, cell_px: float = ART_CELL) -> Texture2D:
+	return _cached(ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + String(id) + ".png") if art_ids().has(id) else null
+
+
+## 种子：作物的小图，右下角还差几步；熟了描一圈亮边
+static func draw_seed(canvas: CanvasItem, inst: ItemInstance, anchor: Vector2, cell: float, modulate: Color = Color.WHITE) -> void:
+	var slot := Rect2(anchor, Vector2.ONE * cell)
+	var tex := seed_art(inst, cell)
+	if tex != null:
+		var size := tex.get_size()
+		size *= cell * 0.72 / maxf(size.x, size.y)
+		canvas.draw_texture_rect(tex, Rect2(slot.get_center() - size * 0.5, size), false, modulate)
+	var left := GardenerSeeds.left_of(inst)
+	if left > 0:
+		draw_badge(canvas, str(left), slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
+	else:
+		canvas.draw_rect(slot.grow(-2.0), Color(UiPalette.GOOD, modulate.a), false, 3.0)
+
+
 ## 包架的数字牌（浅石小牌，墨字）贴在 [param slot] 右下角。[param must_fit] 真且牌比格子宽：不画、返回 false
 static func draw_badge(canvas: CanvasItem, text: String, slot: Rect2, size: int = BagRackView.BADGE_TEXT, modulate: Color = Color.WHITE, must_fit: bool = false) -> bool:
 	var font := UiPalette.numeral_font() if text.is_valid_int() or text.begins_with("×") else UiPalette.cjk_font()

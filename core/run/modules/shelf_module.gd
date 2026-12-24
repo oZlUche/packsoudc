@@ -43,6 +43,7 @@ func eat(node: MapNode, slot: int) -> bool:
 	if not ready(node, slot):
 		return false
 	MealModule.of(_run).serve(meals[slot]["meal"])
+	GardenerCards.on_eat(_run)     # GARDENER-03
 	eaten = int(meals[slot]["n"])
 	return true
 

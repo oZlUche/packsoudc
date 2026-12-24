@@ -1,0 +1,62 @@
+{
+  "id": "event_mine_bell",
+  "title": "罐笼的铃绳",
+  "titles": {
+    "en": "The Cage Bell"
+  },
+  "text": "绳子磨得发亮。墙上刻着：一下停，两下上，三下有人。",
+  "texts": {
+    "en": "The rope is worn to a shine. Carved on the wall: one to stop, two to go up, three for people aboard."
+  },
+  "options": [
+    {
+      "label": "拉三下（体力 +{restore_vitality_amount}，然后立刻打一场）",
+      "labels": {
+        "en": "Ring three times (Vitality +{restore_vitality_amount}, then fight right now)"
+      },
+      "outcomes": [
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "start_battle"
+        },
+        {
+          "type": "say",
+          "text": "你靠着井壁歇了口气。罐笼到了，里面确实有人。",
+          "texts": {
+            "en": "You catch your breath against the wall. The cage arrives. There is indeed someone aboard."
+          }
+        }
+      ]
+    },
+    {
+      "label": "割下铃绳（倒计时 −{pass_time_actions}，{item:rope_coil} ×{give_item_count}）",
+      "labels": {
+        "en": "Cut the rope down (Countdown −{pass_time_actions}, {item:rope_coil} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "rope_coil"
+        },
+        {
+          "type": "say",
+          "text": "绳子落下来的时候，上头的铃响了最后一下。",
+          "texts": {
+            "en": "As the rope falls, the bell above rings one last time."
+          }
+        }
+      ]
+    },
+    {
+      "label": "不碰它",
+      "labels": {
+        "en": "Leave it alone"
+      }
+    }
+  ]
+}
