@@ -70,12 +70,12 @@ static func run_all_strikes(t: TestCase) -> void:
 	var c := D._c()
 	for id in ["pet_ember_pup", "knife"]:
 		var board := _grid(t, c, Vector2i(8, 7), [[id, Vector2i(0, 0)]])
-		var ctx := _ctx(D._me(board), _boss(c))
-		var trick := ctx.sides[1].trick as RingCount
-		trick.item_fired(ctx, 0, board.items()[0].uid, false)
-		t.eq(trick.count, 1, id)
-		trick.item_fired(ctx, 1, 1, true)
-		t.eq(trick.count, 1, "他自己出手不算")
+		var alone := _ctx(D._me(board), _boss(c))
+		var tally := alone.sides[1].trick as RingCount
+		tally.item_fired(alone, 0, board.items()[0].uid, false)
+		t.eq(tally.count, 1, id)
+		tally.item_fired(alone, 1, 1, true)
+		t.eq(tally.count, 1, "他自己出手不算")
 	var ghost := _boss(c, 90000.0)
 	ghost.only_damage_type = DamageTypes.FIRE
 	var knife := D._me(_grid(t, c, Vector2i(8, 7), [["knife", Vector2i(0, 0)]]), 90000.0)
