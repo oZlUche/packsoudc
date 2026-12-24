@@ -10,7 +10,6 @@
 class_name RunState
 extends RefCounted
 
-const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const CollectorWealth := preload("res://core/run/roles/collector_wealth.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
@@ -581,7 +580,7 @@ func pick_spawn(id: int) -> bool:
 		GuardianRack.choose(self)
 		ClockVentStation.choose(self)
 		MagusLamp.choose(self)
-		MerchantRoute.offer(self)     # ROLE-MERCHANT-01：行商在废墟的第一张运输单
+		RoleRun.of(self).departed(self)     # 478
 		if store_enabled:
 			locked_store = LockedStore.offer(self)
 			RescueParcel.offer(self)     # SCENE-01
@@ -1085,11 +1084,7 @@ func buff_context() -> RunContext:
 		var cage := TamerCards.weight_rule(self)     # TAMER-02【轻笼】：兽栏外的宠物计重减半
 		if not cage.is_empty():
 			ctx.weight_pct.append(cage)
-	if character_id == MerchantRoute.CHARACTER:     # MERCHANT-02【议价】【分运】
-		ctx.shop_price_mult *= MerchantCards.price_mult(self)
-		var haul := MerchantCards.weight_rule(self)
-		if not haul.is_empty():
-			ctx.weight_pct.append(haul)
+	RoleRun.of(self).modify(self, ctx)     # 478
 	return ctx
 
 
@@ -1742,7 +1737,7 @@ func _check_faith_changed() -> void:
 	if now != _faith_seen:
 		_faith_seen = now
 		_drop_temp_on_convert()
-		GamblerTable.Cards.on_faith(self)
+		RoleRun.of(self).faith_changed(self)     # 478
 		P07EarthTrial.on_faith(self)     # P07-1E：改信交 1B，旧确认失效
 		P07HuntRun.on_faith(self)     # P07-L1-03：离开狩猎 = 本趟分标试用停用
 		P07SunRun.on_faith(self)     # P07-L1-05：离开日神 = 本趟借明停用
@@ -2327,8 +2322,7 @@ func _wire_events() -> void:
 		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
 			_tally_battle(won)
 			GalleryLog.on_battle(self, r, won)
-		if character_id == GamblerTable.CHARACTER:
-			GamblerTable.on_battle(self, r)
+		RoleRun.of(self).fight_finished(self, r, won)     # 478
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
@@ -2353,9 +2347,7 @@ func _wire_events() -> void:
 		if s != null:
 			if character_id == &"gardener" and s.kind == SearchSession.KIND_SEARCH and not s.detached:
 				s.forage_owner = weakref(self)
-			if character_id == GamblerTable.CHARACTER:
-				var ws: WeakRef = weakref(s)
-				s.searched.connect(func(got: Array[StringName], met: Dictionary): GamblerTable.on_search(self, ws.get_ref() as SearchSession, got, met))
+			RoleRun.of(self).search_opened(self, s)     # 478
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 			_search_extras(n, s)
 		if s == null or not s.detached:
@@ -2397,9 +2389,9 @@ func _wire_events() -> void:
 	travel.entering.connect(_role_arrival)
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))
-	travel.moved.connect(func(i: MoveIntent, _first: bool): MerchantRoute.on_moved(self, i.to_id))     # ROLE-MERCHANT-01：交货 / 货没了     # MOD-276：进了点 = 落位，揭示这一圈
-	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: MerchantCards.on_shop(self, n, s))     # MERCHANT-02【熟客】
-	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: MerchantMarket.attach(self, n, s))     # TRADE-01
+	travel.moved.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, true))     # 478
+	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, false))
+	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: RoleRun.of(self).shop_opened(self, n, s))
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
@@ -2481,10 +2473,6 @@ func _wire_faith_power() -> void:
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool):
 		var n := map.get_node(i.to_id) if map != null and map.has_node(i.to_id) else null
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
-	if character_id == GamblerTable.CHARACTER:
-		vitality.spent_actual.connect(func(delta: int, reason: StringName): GamblerTable.on_spent(self, delta, reason))
-		travel.moved.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, true))
-		travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, false))
 	vitality.spent_actual.connect(func(delta: int, reason: StringName): RoleRun.of(self).vitality_spent(self, delta, reason))
 	vitality.changed.connect(func(_c: int, _m: int, delta: int, _r: StringName):
 		if delta > 0:
@@ -2692,7 +2680,7 @@ func _set_phase(p: int, reason: StringName) -> void:
 	if phase == p:
 		return
 	if not is_over() and p in [Phase.EXTRACTED, Phase.DEFEATED]:
-		GamblerTable.close(self, p == Phase.EXTRACTED)
+		RoleRun.of(self).ending(self, p == Phase.EXTRACTED)     # 478
 		var roots := module(RootModule.ID) as RootModule
 		if roots != null:
 			roots.settle(p == Phase.EXTRACTED)     # MAP06-B
