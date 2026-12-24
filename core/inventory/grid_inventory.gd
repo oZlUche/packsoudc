@@ -565,7 +565,7 @@ func remove(uid: int) -> ItemInstance:
 	var inst: ItemInstance = _items.get(uid, null)
 	if inst == null:
 		return null
-	if acts_as_bag(inst.def) and not contents_of(uid).is_empty():
+	if acts_as_bag(inst.def) and not packed_in(uid).is_empty():
 		push_warning("GridInventory.remove: uid %d 是非空的包，请改用 detach_bag" % uid)
 		return null
 
@@ -663,7 +663,7 @@ func _holds_stone(bag_uid: int) -> bool:
 
 ## GAMBLER-03：这个包里（含跨出去一半的）有押在桌上的
 func holds_staked(bag_uid: int) -> bool:
-	return (contents_of(bag_uid) + straddlers_of(bag_uid)).any(func(uid: int) -> bool: return (_items[uid] as ItemInstance).is_staked())
+	return (packed_in(bag_uid) + straddlers_of(bag_uid)).any(func(uid: int) -> bool: return (_items[uid] as ItemInstance).is_staked())
 
 
 ## 256：这个包上压着随身之物（可以挪的那种才压得上包）
@@ -701,7 +701,17 @@ func any_locked(uids: Array) -> bool:
 ## 横跨两个包的物品不属于任何包（返回 [constant EMPTY_UID]）—— 它只是「摆在棋盘上」。
 ## 包的效果只给自己整件装着的东西，拿起包时也只带走这些；跨包的那件谁也不带走。
 ## 归属因此仍然无歧义，只是多了一种「谁的都不是」。
+## STRAP-01：跨着的那件系了穿带（[BagStrap]）就算主包的；格子在不在一个包里问 [method whole_in]
 func bag_of(uid: int) -> int:
+	var inst: ItemInstance = _items.get(uid, null)
+	if inst == null or not requires_bag or acts_as_bag(inst.def):
+		return EMPTY_UID
+	var owner := whole_in(uid)
+	return BagStrap.home_of(self, inst) if owner == EMPTY_UID and inst.state.has(BagStrap.KEY) else owner
+
+
+## 每一格都落在同一只包里的话是哪只；跨着的不看穿带，一律 [constant EMPTY_UID]
+func whole_in(uid: int) -> int:
 	var inst: ItemInstance = _items.get(uid, null)
 	if inst == null or not requires_bag or acts_as_bag(inst.def):
 		return EMPTY_UID
@@ -731,7 +741,7 @@ func bags_touching(uid: int) -> Array[int]:
 	return out
 
 
-## 该包内的所有物品 uid（整件在包里的），按 uid 升序 ——
+## 该包内的所有物品 uid（整件在包里的、系给它的），按 uid 升序 ——
 ## 顺序必须稳定，否则战斗编译结果会随之抖动。
 func contents_of(bag_uid: int) -> Array[int]:
 	var out: Array[int] = []
@@ -741,6 +751,16 @@ func contents_of(bag_uid: int) -> Array[int]:
 		if bag_of(uid) == bag_uid:
 			out.append(uid)
 	out.sort()
+	return out
+
+
+## 每一格都在该包里的物品，uid 升序。连包一起搬、按本地坐标算的地方用它（系着穿带的那件有几格在外面）；
+## 和 [method straddlers_of] 合起来正好是压着这只包的全部，不重复
+func packed_in(bag_uid: int) -> Array[int]:
+	var out: Array[int] = []
+	for uid in contents_of(bag_uid):
+		if whole_in(uid) == bag_uid:
+			out.append(uid)
 	return out
 
 
@@ -802,7 +822,7 @@ func detach_bag(bag_uid: int) -> Dictionary:
 	if bag == null or not acts_as_bag(bag.def):
 		return {}
 
-	var content_uids := contents_of(bag_uid)
+	var content_uids := packed_in(bag_uid)
 	var straddler_uids := straddlers_of(bag_uid)
 	var contents: Array = []
 	var locals: Array = []
@@ -989,7 +1009,7 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 		return failed
 	if lock_all or victim.is_pinned() or victim.is_stone() or holds_staked(victim_uid):
 		return failed     # 包自己钉住了（随身之物、【基石】）：不被替换
-	var old_uids: Array[int] = contents_of(victim_uid)
+	var old_uids: Array[int] = packed_in(victim_uid)
 	old_uids.append_array(straddlers_of(victim_uid))
 	old_uids.sort()
 	var gone := {victim_uid: true, bag.uid: true}

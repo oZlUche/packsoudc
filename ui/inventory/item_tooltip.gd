@@ -205,8 +205,12 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 	elif BagTune.kind_of(inst) == BagTune.LINING:
 		var on := BagTune.lined_item(board as GridInventory, inst)
 		out.append(UiText.t("tune.tip_lined") % Names.of_item(on) if on != null else UiText.t("tune.empty"))
+	elif BagTune.kind_of(inst) == BagTune.STRAP:     # STRAP-01
+		out.append(BagFoldBox.strap_text(board as GridInventory, BagStrap.item_of(board as GridInventory, inst)))
 	elif given > 0:
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_given") % given))
+	if inst.state.has(BagStrap.KEY) and board is GridInventory and BagStrap.home_of(board, inst) != GridInventory.EMPTY_UID:
+		out.append("[color=@grant]%s[/color]" % BagFoldBox.strap_text(board as GridInventory, inst))
 	if inst.def.has_meta(BagTune.META):
 		out.append("[color=@grant]%s[/color]" % UiText.t("tune.tip_item"))
 	if cuts.has(inst.uid):

@@ -115,6 +115,8 @@ var fold_level: int = 0
 ## TECH-TUNE-01：配重扣、转向衬板几级；同上
 var ballast_level: int = 0
 var lining_level: int = 0
+## STRAP-01：穿带工艺几级；同上
+var strap_level: int = 0
 ## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
 var deeds: Dictionary = {}
 ## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
