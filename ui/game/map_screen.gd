@@ -332,11 +332,11 @@ func _joint_done(said: String) -> void:
 ## 标在地图点下面的字：标过的写步数，正在挑的写编号
 func _joint_tags(into: Dictionary) -> void:
 	var mod := JointModule.of(_run)
-	if mod == null:
-		return
-	var mine := mod.tags()
+	var mine := mod.tags() if mod != null else {}
 	if _joint_panel != null:
 		mine.merge(_joint_panel.numbers)
+	if _way_panel != null:
+		mine.merge(_way_panel.numbers)     # TECH-LAB-01
 	for at in mine:
 		into[at] = "%s · %s" % [into[at], mine[at]] if into.has(at) else mine[at]
 #endregion
@@ -415,10 +415,129 @@ func close_case() -> void:
 #endregion
 
 
+#region TECH-LAB-01 路标拓印
+var _way_key: Button = null
+var _way_panel: WaymarkPanel = null
+
+
+## 技能钮上面那颗：站在岔路上有走过的路可标、或者两处标记能比回程时在，排在最左边
+func _sync_waymark() -> void:
+	var mod := WaymarkModule.of(_run)
+	if _way_panel != null and (mod == null or _way_panel.at != _run.travel.current_id):
+		close_waymark()
+	if mod != null and not mod.returned.is_connected(_on_waymark_back):
+		mod.returned.connect(_on_waymark_back)
+		mod.updated.connect(_refresh_kit_marks)
+	var shown := mod != null and (not mod.choices().is_empty() or mod.level >= 3 and not mod.compared and mod.marks.size() >= 2)
+	if not shown:
+		if _way_key != null:
+			_way_key.visible = false
+		return
+	if _way_key == null:
+		_way_key = ScrollKey.make(UiText.t("waymark.key"), func(): use_waymark())
+		_way_key.name = "WaymarkKey"
+		_way_key.tooltip_text = UiText.t("waymark.tip")
+		add_child(_way_key)
+		_way_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_way_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_way_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_way_key.offset_bottom = -122
+	var right := -12.0
+	for b: Button in [_sketch, _joint_key, _case_key]:
+		if b != null and b.visible:
+			right -= b.get_combined_minimum_size().x + 12.0
+	_way_key.offset_right = right
+	_way_key.visible = true
+
+
+## 点那颗钮：翻开小纸片（再点合上）
+func use_waymark() -> void:
+	var mod := WaymarkModule.of(_run)
+	if mod == null or walking():
+		return
+	if _way_panel != null:
+		close_waymark()
+		return
+	close_joint()
+	close_case()
+	_way_panel = WaymarkPanel.new(mod, _run.travel.current_id, _way_side)
+	_way_panel.closed.connect(close_waymark)
+	_way_panel.picked.connect(func(_to: int): flow.save())
+	_way_panel.compare_asked.connect(compare_ways)
+	add_child(_way_panel)
+	_sync_station()
+	_way_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_way_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_way_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_way_panel.offset_right = -12
+	_way_panel.offset_bottom = -176
+
+
+func waymark_panel() -> WaymarkPanel:
+	return _way_panel
+
+
+func close_waymark() -> void:
+	if _way_panel != null:
+		_way_panel.queue_free()
+		_way_panel = null
+		_sync_station()
+
+
+func _way_side(from: int, to: int) -> String:
+	return SpecialtyBearing.text(self, {"from": from, "to": to})
+
+
+## 「南（战斗）」：同一边有两条路时靠头一个点分得开
+func _way_name(mark: Dictionary) -> String:
+	var type := NodeEvents.shown_type(_run.map.get_node(int(mark["to"])))
+	return UiText.t("waymark.name") % [_way_side(int(mark["fork"]), int(mark["to"])), NodeText.label_of(type)]
+
+
+## 回到标记的岔口：说一句那条路上哪些点变了
+func _on_waymark_back(mark: Dictionary, rows: Array[Dictionary]) -> void:
+	var said := UiText.t("waymark.back") % [_way_name(mark), WaymarkModule.text_of(rows)]
+	say(said)
+	_hud_host.notice(said, false)
+
+
+## 【比回程】：两条各要付什么、哪条省；用掉两处标记
+func compare_ways() -> String:
+	var mod := WaymarkModule.of(_run)
+	var got := mod.compare() if mod != null and not walking() else {}
+	if got.is_empty():
+		return ""
+	var parts: Array[String] = []
+	var sides: Array[String] = []
+	for w: Dictionary in got["ways"]:
+		var side := _way_name(w["mark"])
+		sides.append(side)
+		var line := UiText.t("waymark.way") % [side, int(w["steps"]), int(w["actions"])]
+		if int(w["vitality"]) > 0:
+			line += UiText.t("tip.list_sep") + UiText.t("preview.vitality") % int(w["vitality"])
+		if int(w["money"]) > 0:
+			line += UiText.t("tip.list_sep") + UiText.t("waymark.money") % int(w["money"])
+		if not bool(w["sure"]):
+			line += UiText.t("tip.list_sep") + UiText.t("waymark.unsure")
+		parts.append(line)
+	var better := int(got["better"])
+	parts.append(UiText.t("waymark.better") % sides[better] if better >= 0 else UiText.t("waymark.even" if better == -1 else "waymark.mixed"))
+	var said := "\n".join(parts)
+	if _way_panel != null:
+		_way_panel.show_result(parts)
+	else:
+		say(said)
+	_sync_station()
+	flow.save()
+	return said
+#endregion
+
+
 func _sync_station() -> void:
 	_sync_sketch()
 	_sync_joint()
 	_sync_case()
+	_sync_waymark()
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
 		for order in MerchantRoute.open_orders(_run):     # ROLE-MERCHANT-01：运输单的收货点
@@ -2956,6 +3075,7 @@ func _refresh_kit_marks() -> void:
 	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
 		SpecialtyRoute.marks(SpecialtyModule.of(_run)),     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+		WaymarkModule.of(_run).tags() if WaymarkModule.of(_run) != null else {},     # TECH-LAB-01
 		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {}]     # ENVOY-01：问到的那家店卖哪一类
 	for add: Dictionary in more:
 		for id: int in add:

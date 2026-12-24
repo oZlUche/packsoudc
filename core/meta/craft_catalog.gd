@@ -47,6 +47,8 @@ static func audit(recipes: Array, items: ItemDatabase, r: Dictionary) -> Diction
 			errors.append("名单里的配方 %s 不存在" % rid)
 	for why in StandardCraft.validate_real_only(recipes, r):
 		errors.append(why)
+	if items != null:
+		errors.append_array(CraftSwap.validate(recipes, items))     # TECH-LAB-01：替代表
 	var excluded: Variant = r.get("excluded", {})
 	if not (excluded is Dictionary):
 		errors.append("excluded 要是表（配方 id → 原因）")

@@ -1290,6 +1290,8 @@ func install_modules() -> void:
 		install_module(RoadSketchModule.new())     # FACTION-04：地图协会 75 声望才装
 	if RouteQuoteModule.wanted(self):
 		install_module(RouteQuoteModule.new())     # ENVOY-01：边境使团 50 声望才装
+	if WaymarkModule.wanted(self):
+		install_module(WaymarkModule.new())     # TECH-LAB-01：研究了路标拓印才装
 	if AdvanceOrderModule.wanted(self):
 		install_module(AdvanceOrderModule.new())     # ENVOY-02：边境使团 75 声望才装
 	if BellModule.wanted(self):

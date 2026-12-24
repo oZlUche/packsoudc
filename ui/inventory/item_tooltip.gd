@@ -270,7 +270,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	# 作者 12-05：稀有度不写字（边框和名字颜色已经说明），副行只剩标签和状态
 	var extras: Array[String] = []
 	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
-		extras.append(UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
+		extras.append(UiText.t("prep.tag") % PrepList.label_of(inst) if inst.is_prepped() else UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
 	if role != &"":
 		extras.append(role_chip(role))     # 419
 	if inst != null and inst.is_stone():
