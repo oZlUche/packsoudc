@@ -145,6 +145,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
 	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
 	out.append("merchant_crate")
+	# NPC-01：铁匠借的那把没做完的剑（钱袋是委托物，另算）
+	out.append("unfinished_blade")
 	# PAGES-01：五页日志凑齐才送
 	out.append("wardens_satchel")
 	# RACK-01：出征时租的三种背架
