@@ -1645,7 +1645,12 @@ func tour() -> CoachOverlay:
 func tour_rect(id: StringName) -> Rect2:
 	var c: Control = null
 	match String(id):
-		"warehouse_page": c = _wh_page
+		"warehouse_page":     # FIRST-HOUR-01：只框到【一键置入】那一排，底下的空白留给纸条，不然纸条压住带回来的东西
+			if _wh_page == null or _wh == null or not _wh_page.is_visible_in_tree():
+				return Rect2()
+			var r: Rect2 = _wh_page.get_global_rect()
+			var keys: Rect2 = _wh.store_key().get_global_rect()
+			return Rect2(r.position, Vector2(r.size.x, keys.end.y + 8.0 - r.position.y)) if _wh.store_key().is_visible_in_tree() else r
 		_:
 			if String(id).begins_with("tab_"):
 				c = _tab_btns.get(String(id).trim_prefix("tab_"))
