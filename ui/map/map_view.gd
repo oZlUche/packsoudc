@@ -1358,6 +1358,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	# 「这里有可看的内容」的标记位（5.10，内容归 M4）：random 没有 —— 那是地图上唯一看不透的点
 	if not blind and n.type != &"random" and not n.is_visited() and not MapNodeTypes.STRUCTURAL.has(n.type):
 		draw_circle(p + Vector2(-NODE_RADIUS + 3.0, -NODE_RADIUS + 3.0), 2.0, Color(_ink(UiPalette.FG), 0.6))
+	if not blind and n.type in [&"battle", &"elite"] and not n.is_visited():     # TERRAIN-01
+		TerrainMark.badge(self, Terrain.id_of(Terrain.of(n.content)), p + Vector2(NODE_RADIUS, NODE_RADIUS) * 0.72, NODE_RADIUS * 0.5)
 	# 127：进阶搜索点 —— 左下角一个琥珀色角标
 	if not blind and n.type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
 		var c := p + Vector2(-NODE_RADIUS + 2.0, NODE_RADIUS - 2.0)

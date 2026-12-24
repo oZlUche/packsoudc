@@ -23,6 +23,10 @@
     {"id": "stacking", "target": "board", "text": "拖一件到另一件上，按提示叠起来。", "texts": {"en": "Drag one item over another and follow the prompt to stack."}},
     {"id": "strapping", "target": "item", "text": "右键这只包，把跨着的长件系上。", "texts": {"en": "Right-click this bag to strap a long item that spans two bags."}},
     {"id": "staggering", "target": "item", "text": "右键这件，让它第一次晚点出手。", "texts": {"en": "Right-click this to delay its first strike."}},
-    {"id": "brewing", "target": "book", "text": "照这些提示摆，封好再去出征。", "texts": {"en": "Lay it out by these clues, seal it, then set out."}}
+    {"id": "brewing", "target": "book", "text": "照这些提示摆，封好再去出征。", "texts": {"en": "Lay it out by these clues, seal it, then set out."}},
+    {"id": "rule_runs", "target": "rule_bar", "text": "想换个玩法，就在这里立条规矩。", "texts": {"en": "Want a different kind of run? Set a rule here."}},
+    {"id": "relics", "target": "item", "text": "带回营地，在陈列室拼起来。", "texts": {"en": "Bring it back to camp and piece it together in the gallery."}},
+    {"id": "cargo", "target": "cargo", "text": "先看它的脾气，再想怎么摆。", "texts": {"en": "Check its temper first, then plan where it goes."}},
+    {"id": "trophies", "target": "stand", "text": "拖进背包，走到撤离点就归你。", "texts": {"en": "Drag it into your pack. Reach an extraction point and it's yours."}}
   ]
 }

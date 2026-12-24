@@ -12,6 +12,7 @@
   },
   "related": [
     "settlement_and_warehouse",
-    "warehouse"
+    "warehouse",
+    "cargo"
   ]
 }

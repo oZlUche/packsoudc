@@ -1,0 +1,19 @@
+{
+  "id": "event_page_market",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「东西都摆着，没有人。我照着价牌放了钱。走出去回头看，钱不见了，多了一只苹果。」",
+  "texts": {
+    "en": "\"Everything was laid out and there was nobody there. I left what the price tags asked. On my way out I looked back. The money was gone, and there was an apple.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      }
+    }
+  ]
+}

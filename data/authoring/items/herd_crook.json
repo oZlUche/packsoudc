@@ -1,0 +1,46 @@
+{
+  "id": "herd_crook",
+  "display_name": "赶羊杖",
+  "display_names": {
+    "en": "Herd Crook"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "10",
+    "10"
+  ],
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "damage": 13,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 7.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

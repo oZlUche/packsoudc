@@ -1,0 +1,51 @@
+{
+  "id": "event_umbrella_gift_button_wait",
+  "title": "还伞",
+  "titles": {
+    "en": "Returning the Umbrella"
+  },
+  "text": "雨停了。\n\n他看了看扣子，笑了：「那是我孙子的。」",
+  "texts": {
+    "en": "The rain stopped.\n\nThey looked at the button and smiled. \"That's my grandson's.\""
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "key": "umbrella"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 1,
+          "key": "umbrella"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "slot": 2,
+          "key": "umbrella"
+        }
+      ]
+    }
+  ]
+}

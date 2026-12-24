@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_477ud"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_6sd13"]
+
+[sub_resource type="Resource" id="Resource_exx06"]
+script = ExtResource("1_477ud")
+key = &"open"
+text = "轻点。"
+texts = {
+"en": "Gently."
+}
+
+[sub_resource type="Resource" id="Resource_ee6di"]
+script = ExtResource("1_477ud")
+key = &"status"
+text = "放着也是放着。"
+texts = {
+"en": "It was only lying there."
+}
+
+[sub_resource type="Resource" id="Resource_51x1l"]
+script = ExtResource("1_477ud")
+key = &"reaction"
+text = "这件我记得是谁的。"
+texts = {
+"en": "I remember whose this was."
+}
+
+[sub_resource type="Resource" id="Resource_otkht"]
+script = ExtResource("1_477ud")
+key = &"armor_break"
+text = "轻点。"
+texts = {
+"en": "Gently."
+}
+
+[sub_resource type="Resource" id="Resource_gc3ja"]
+script = ExtResource("1_477ud")
+key = &"hp_half"
+text = "放着也是放着。"
+texts = {
+"en": "It was only lying there."
+}
+
+[sub_resource type="Resource" id="Resource_y04j0"]
+script = ExtResource("1_477ud")
+key = &"hp_low"
+text = "这件我记得是谁的。"
+texts = {
+"en": "I remember whose this was."
+}
+
+[sub_resource type="Resource" id="Resource_16i85"]
+script = ExtResource("1_477ud")
+key = &"foe_low"
+text = "轻点。"
+texts = {
+"en": "Gently."
+}
+
+[sub_resource type="Resource" id="Resource_fbjf5"]
+script = ExtResource("1_477ud")
+key = &"win"
+text = "放着也是放着。"
+texts = {
+"en": "It was only lying there."
+}
+
+[sub_resource type="Resource" id="Resource_0w0lt"]
+script = ExtResource("1_477ud")
+key = &"lose"
+text = "轻点。"
+texts = {
+"en": "Gently."
+}
+
+[resource]
+script = ExtResource("2_6sd13")
+id = &"grave_tender"
+lines = Array[ExtResource("1_477ud")]([SubResource("Resource_exx06"), SubResource("Resource_ee6di"), SubResource("Resource_51x1l"), SubResource("Resource_otkht"), SubResource("Resource_gc3ja"), SubResource("Resource_y04j0"), SubResource("Resource_16i85"), SubResource("Resource_fbjf5"), SubResource("Resource_0w0lt")])

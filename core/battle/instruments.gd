@@ -42,6 +42,12 @@ static func note(ctx: RuleContext, phase: String, more: Dictionary = {}) -> void
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, row)
 
 
+## [param side] 那一边的乐器这一场合上了几次
+static func pairs(result: BattleResult, side: int) -> int:
+	return result.log.filter(func(e: BattleEvent) -> bool:
+		return e.name == BattleEvent.EFFECT_RESOLVED and e.side == side and String(e.payload.get("effect", "")) == EFFECT and String(e.payload.get("phase", "")) == PAIR).size()
+
+
 ## 战记里被点名的那件在哪一边
 static func target_side(e: BattleEvent) -> int:
 	return 1 - e.side if String(e.payload.get("phase", "")) == DELAY else e.side

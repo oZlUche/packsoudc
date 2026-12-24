@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_jvl6p"]
+
+[resource]
+script = ExtResource("1_jvl6p")
+id = &"relics"
+display_name = "旧物"
+display_names = {
+"en": "Relics"
+}
+category = &"meta"
+order = 9
+text = "有四件旧物碎成了几块，散在不同的主图里。把碎块带回营地，在陈列室的旧物桌上转动、拼合。花纹全接上就修好了。
+
+修好的每一件都有一样一直在的便利。战败会丢下身上的碎块，以后还能再找到。"
+texts = {
+"en": "Four relics lie in shards, scattered across the main maps. Bring the shards back to camp, then turn and fit them on the relic table in the gallery. When every line of the pattern joins up, the relic is mended.
+
+Each mended relic gives a lasting convenience. If you're defeated you lose the shards you carry, but you can find them again."
+}
+related = Array[String](["search_point", "camp_facilities"])
+where = "主图最深处的搜索点，不是每趟都有。"
+wheres = {
+"en": "At search points in the deepest part of a main map, though not on every trip."
+}
+met = &"relics"

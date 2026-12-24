@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_e25a0"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_07sw2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pick_item.gd" id="3_derwi"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_qo1md"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_ylb63"]
+
+[sub_resource type="Resource" id="Resource_pc1pd"]
+script = ExtResource("3_derwi")
+key = &"umbrella"
+
+[sub_resource type="Resource" id="Resource_0n0jk"]
+script = ExtResource("1_e25a0")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_07sw2")]([SubResource("Resource_pc1pd")])
+
+[sub_resource type="Resource" id="Resource_sqmo5"]
+script = ExtResource("3_derwi")
+slot = 1
+key = &"umbrella"
+
+[sub_resource type="Resource" id="Resource_t7sn6"]
+script = ExtResource("1_e25a0")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_07sw2")]([SubResource("Resource_sqmo5")])
+
+[sub_resource type="Resource" id="Resource_6qp0l"]
+script = ExtResource("3_derwi")
+slot = 2
+key = &"umbrella"
+
+[sub_resource type="Resource" id="Resource_6rxjm"]
+script = ExtResource("1_e25a0")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_07sw2")]([SubResource("Resource_6qp0l")])
+
+[resource]
+script = ExtResource("5_ylb63")
+id = &"event_umbrella_gift_button_wait"
+title = "还伞"
+titles = {
+"en": "Returning the Umbrella"
+}
+text = "雨停了。
+
+他看了看扣子，笑了：「那是我孙子的。」"
+texts = {
+"en": "The rain stopped.
+
+They looked at the button and smiled. \"That's my grandson's.\""
+}
+options = Array[ExtResource("1_e25a0")]([SubResource("Resource_0n0jk"), SubResource("Resource_t7sn6"), SubResource("Resource_6rxjm")])

@@ -59,9 +59,17 @@ static func give_back(run: RunState, d: Dictionary) -> void:
 
 ## 这一件为什么放不进车斗；能放返回空串。不看现在还有没有空位
 func why_not(inst: ItemInstance) -> String:
+	var why := held_back(_run, inst)
+	if why == "" and not bool(GridInventory.new(bed.size, 0, false).find_first_fit(inst.def, true)["found"]):
+		return WHY_SIZE
+	return why
+
+
+## 这件东西能不能离手（卖掉、装车、换出去都看它）；能返回空串。不看大小
+static func held_back(run: RunState, inst: ItemInstance) -> String:
 	if inst == null or inst.def == null:
 		return WHY_GONE
-	if _run._merchant_owns(inst.uid):
+	if run._merchant_owns(inst.uid):
 		return WHY_MERCHANT
 	if inst.def.is_commission():
 		return WHY_RUN_ONLY if inst.def.is_run_only() else WHY_COMMISSION
@@ -69,10 +77,8 @@ func why_not(inst: ItemInstance) -> String:
 		return WHY_BORROWED
 	if inst.def.is_bag or not MetaState.keeps(inst.def):
 		return WHY_BAG
-	if inst.is_pinned() or inst.is_locked_by_player() or (_run.board.has_item(inst.uid) and _run.board.keeps(inst.uid)):
+	if inst.is_pinned() or inst.is_locked_by_player() or (run.board.has_item(inst.uid) and run.board.keeps(inst.uid)):
 		return WHY_KEPT
-	if not bool(GridInventory.new(bed.size, 0, false).find_first_fit(inst.def, true)["found"]):
-		return WHY_SIZE
 	return ""
 
 

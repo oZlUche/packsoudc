@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_jcnu0"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_cypud"]
+
+[sub_resource type="Resource" id="Resource_ltwc0"]
+script = ExtResource("2_cypud")
+goal = &"trophy_home"
+where = &"carry"
+text = "带回一件首领留下的大件"
+texts = {
+"en": "Bring back one of the huge things a boss leaves behind"
+}
+
+[resource]
+script = ExtResource("1_jcnu0")
+id = &"legion_heavy_thing"
+display_name = "抬回来再说"
+display_names = {
+"en": "Haul It Back First"
+}
+faction = &"legion"
+order = 9
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"legion_permit"])
+stages = Array[ExtResource("2_cypud")]([SubResource("Resource_ltwc0")])
+funds = 60
+quote = "放哪儿、有什么用，先别问。抬回来再说。"
+quotes = {
+"en": "Don't ask where it goes or what it's for. Haul it back first."
+}
+client = "军需员"
+clients = {
+"en": "Quartermaster"
+}
