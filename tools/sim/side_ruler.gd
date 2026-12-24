@@ -375,22 +375,22 @@ func _cut(run: RunState, smart: bool) -> Array:
 		for y in RootHouse.SIZE.y - 1:
 			for x in RootHouse.SIZE.x - 1:
 				var box := RootHouse.cut_cells(Vector2i(x, y))
-				var fresh := box.filter(func(c: Vector2i) -> bool: return not open.has(c)).size()
+				var fresh := box.filter(func(spot: Vector2i) -> bool: return not open.has(spot)).size()
 				var known := 0
 				for one: Dictionary in items:
 					var cells := RootHouse.cells_of(run, one)
-					if cells.any(func(c: Vector2i) -> bool: return open.has(c)):
-						known += cells.filter(func(c: Vector2i) -> bool: return box.has(c) and not open.has(c)).size()
+					if cells.any(func(spot: Vector2i) -> bool: return open.has(spot)):
+						known += cells.filter(func(spot: Vector2i) -> bool: return box.has(spot) and not open.has(spot)).size()
 				var score := known * 10 + fresh
 				if score > top:
 					top = score
 					spots.clear()
 				if score == top:
 					spots.append(box)
-		for c: Vector2i in spots[rng.randi_range(0, spots.size() - 1)]:
-			open[c] = true
+		for spot: Vector2i in spots[rng.randi_range(0, spots.size() - 1)]:
+			open[spot] = true
 	for one: Dictionary in items:
-		if RootHouse.cells_of(run, one).all(func(c: Vector2i) -> bool: return open.has(c)):
+		if RootHouse.cells_of(run, one).all(func(spot: Vector2i) -> bool: return open.has(spot)):
 			best += worth.call(one)
 	return [best, RootHouse.CUTS + 2, RootHouse.CUTS]
 
