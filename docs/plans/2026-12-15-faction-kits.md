@@ -9,7 +9,7 @@
 > | [BAG-FIELD-01](../collaboration/推进/发布/2026-12-23-内容第九批.md#bag-field-01) | 实验匣、对开货囊、折页图囊、行愿袋 | claude-2 | `collab/bag-field-01-r1` | 已入 main #3106 |
 > | [KIT-02](../collaboration/推进/发布/2026-12-23-内容第十批.md#kit-02) | 测距轮、分光镜、抄经夹、足印拓板 | fix-06 | `collab/kit-02-r1` | 已入 main #3111 |
 > | [BAG-PACK-02](../collaboration/推进/发布/2026-12-23-内容第十一批.md#bag-pack-02) | 救援背囊 | claude-2 | `collab/bag-pack-02-r1` | 已交件，待合并 |
-> | [KIT-03](../collaboration/推进/发布/2026-12-23-内容第十八批.md#kit-03) | 分猎包、接穗剪、育苗匣 | fix-04 | `collab/kit-03-r1` | 已开工 |
+> | [KIT-03](../collaboration/推进/发布/2026-12-23-内容第十八批.md#kit-03) | 分猎包、接穗剪、育苗匣 | fix-04 | `collab/kit-03-r1` | 已交付 |
 >
 > 未接：阵营样箱、图纸、保底。封蜡秤的玩法以 KIT-01 卡片为准，因为各店收价相同，原表的比价用不上。
 

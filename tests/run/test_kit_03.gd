@@ -228,7 +228,10 @@ static func frame_hunt_screen(t: TestCase, root: Window) -> void:
 	screen.screen = GameFlow.Screen.LOOT
 	root.add_child(screen)
 	screen.open({"container": haul})
-	t.check(screen.swap_row() != null and screen.swap_row().visible, "有「换一份兽材」")
+	t.check(screen.swap_row() != null and not screen.swap_row().visible, "还没翻开：先不问")
+	screen.skip_reveal()
+	screen._refresh()
+	t.check(screen.swap_row().visible, "有「换一份兽材」")
 	var before := haul.items().map(func(i: ItemInstance) -> StringName: return i.def.id)
 	screen.ask_hunt_trade()
 	t.check(screen._swap_box != null, "列出能换成什么")

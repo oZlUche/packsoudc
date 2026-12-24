@@ -487,8 +487,8 @@ func _make_swap() -> void:
 func _sync_swap() -> void:
 	if _swap == null:
 		return
-	if _session == null:     # KIT-03：换过、拿走了就收起
-		_swap.visible = not TradeKitModule.of(flow.run).hunt_offers(_container).is_empty()
+	if _session == null:     # KIT-03：都翻开了才问，换过、拿走了就收起
+		_swap.visible = search_done() and not TradeKitModule.of(flow.run).hunt_offers(_container).is_empty()
 		return
 	var h := Gambler.hand(flow.run)
 	_swap.visible = search_done() and h.has("count")
