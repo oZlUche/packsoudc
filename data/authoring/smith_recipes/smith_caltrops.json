@@ -1,0 +1,10 @@
+{
+  "id": "smith_caltrops",
+  "output": "caltrops",
+  "inputs": {
+    "iron_ore": 1,
+    "nail_keg": 1
+  },
+  "funds": 20,
+  "group": "trinket"
+}

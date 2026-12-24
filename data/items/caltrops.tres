@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_b8la5"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_s604b"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_xpqkj"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_jytg4"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_ua5o4"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_nb3e5"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_jkuaf"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_ko5um"]
+[ext_resource type="Script" path="res://core/battle/costs/status_stack_cost.gd" id="9_ed63i"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="10_dj8fe"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="11_u53tx"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="12_4al58"]
+[ext_resource type="Script" path="res://core/battle/effects/throw_status.gd" id="13_i022q"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_wfxqx"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="15_cihb8"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="16_yq4pq"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="17_6mnfq"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="18_frfdd"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="19_m2b57"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="20_massy"]
+
+[sub_resource type="Resource" id="Resource_xbjcg"]
+script = ExtResource("4_jytg4")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_nod8p"]
+script = ExtResource("6_nb3e5")
+
+[sub_resource type="Resource" id="Resource_oi812"]
+script = ExtResource("4_jytg4")
+
+[sub_resource type="Resource" id="Resource_yn5e4"]
+script = ExtResource("9_ed63i")
+buff_id = &"caltrops"
+
+[sub_resource type="Resource" id="Resource_lpawy"]
+script = ExtResource("10_dj8fe")
+target = 1
+amount = 3.0
+damage_stat = &""
+
+[sub_resource type="Resource" id="Resource_1xyqw"]
+script = ExtResource("11_u53tx")
+include_self = true
+
+[sub_resource type="Resource" id="Resource_vrqqy"]
+script = ExtResource("3_xpqkj")
+trigger = SubResource("Resource_1xyqw")
+cadence = SubResource("Resource_oi812")
+costs = Array[ExtResource("5_ua5o4")]([SubResource("Resource_yn5e4")])
+effects = Array[ExtResource("7_jkuaf")]([SubResource("Resource_lpawy")])
+
+[sub_resource type="Resource" id="Resource_k6li4"]
+script = ExtResource("12_4al58")
+id = &"caltrops"
+display_name = "扎脚"
+display_names = {
+"en": "Spiked"
+}
+is_debuff = true
+rules = Array[ExtResource("3_xpqkj")]([SubResource("Resource_vrqqy")])
+
+[sub_resource type="Resource" id="Resource_tqdsv"]
+script = ExtResource("13_i022q")
+buff = SubResource("Resource_k6li4")
+stacks = 12
+
+[sub_resource type="Resource" id="Resource_r3nt1"]
+script = ExtResource("11_u53tx")
+source = 2
+source_tags = Array[StringName]([&"weapon"])
+
+[sub_resource type="Resource" id="Resource_61ya7"]
+script = ExtResource("3_xpqkj")
+trigger = SubResource("Resource_r3nt1")
+cadence = SubResource("Resource_xbjcg")
+costs = Array[ExtResource("5_ua5o4")]([SubResource("Resource_nod8p")])
+effects = Array[ExtResource("7_jkuaf")]([SubResource("Resource_tqdsv")])
+
+[sub_resource type="Resource" id="Resource_38tn0"]
+script = ExtResource("14_wfxqx")
+rules = Array[ExtResource("3_xpqkj")]([SubResource("Resource_61ya7")])
+
+[sub_resource type="Resource" id="Resource_q2o2b"]
+script = ExtResource("19_m2b57")
+
+[resource]
+script = ExtResource("18_frfdd")
+id = &"caltrops"
+display_name = "铁蒺藜"
+display_names = {
+"en": "Caltrops"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_q2o2b")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "metal"
+combat = SubResource("Resource_38tn0")

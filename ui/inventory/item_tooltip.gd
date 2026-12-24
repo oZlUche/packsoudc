@@ -481,6 +481,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.slide_" + String(def.slide_hold)))
 	if def.slide_damage > 0.0 and not wild:
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.slide_damage") % [roundi(def.slide_damage), roundi(def.slide_damage_max)]))
+	var toss := FlaskToss.tip_line(inst, board as GridInventory) if not wild else ""     # FLASK-01
+	if toss != "":
+		lines.append(toss)
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if LivingBand.held(inst):     # MAP06-E 活根环

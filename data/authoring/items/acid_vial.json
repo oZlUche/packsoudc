@@ -1,0 +1,44 @@
+{
+  "id": "acid_vial",
+  "display_name": "蚀甲瓶",
+  "display_names": {
+    "en": "Acid Vial"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "source": "ABOVE",
+          "source_tags": [
+            "weapon"
+          ]
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "uses"
+          }
+        ],
+        "effects": [
+          {
+            "type": "strip_armor"
+          }
+        ]
+      }
+    ]
+  }
+}
