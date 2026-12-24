@@ -66,6 +66,9 @@ const COMBAT_EFFECTS := {
 	&"throw_status": "res://core/battle/effects/throw_status.gd",
 	&"strip_armor": "res://core/battle/effects/strip_armor.gd",
 	&"gain_armor": "res://core/battle/effects/gain_armor.gd",
+	# TAMER-03 小学舌鸫：记住伙伴那一下；照记住的打
+	&"learn_hit": "res://core/battle/effects/learn_hit.gd",
+	&"echo_peck": "res://core/battle/effects/echo_peck.gd",
 	&"apply_status": "res://core/battle/effects/apply_status.gd",
 	&"remove_status": "res://core/battle/effects/remove_status.gd",
 	# 130：把目标身上一种状态的层数换成另一种

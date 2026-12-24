@@ -1,0 +1,68 @@
+{
+  "id": "snare_setter",
+  "lines": [
+    {
+      "key": "open",
+      "text": "别动，越动越紧。",
+      "texts": {
+        "en": "Hold still. It only gets tighter."
+      }
+    },
+    {
+      "key": "status",
+      "text": "这点苦头我吃惯了。",
+      "texts": {
+        "en": "I've had worse in these woods."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "林子里谁在放炮？",
+      "texts": {
+        "en": "Who's making that racket?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "皮子破了，再剥一张。",
+      "texts": {
+        "en": "Hide's torn. I'll skin another."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "你倒是会挣。",
+      "texts": {
+        "en": "You do know how to struggle."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "套子……还在就行。",
+      "texts": {
+        "en": "As long as the snare holds..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "差不多该收绳了。",
+      "texts": {
+        "en": "About time to reel it in."
+      }
+    },
+    {
+      "key": "win",
+      "text": "今天这一只够沉。",
+      "texts": {
+        "en": "Heavy catch today."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "绳子松了……",
+      "texts": {
+        "en": "The knot slipped..."
+      }
+    }
+  ]
+}

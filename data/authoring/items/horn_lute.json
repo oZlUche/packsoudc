@@ -31,7 +31,7 @@
         "effects": [
           {
             "type": "ring_instrument",
-            "hurry": 20
+            "hurry": 50
           }
         ]
       }

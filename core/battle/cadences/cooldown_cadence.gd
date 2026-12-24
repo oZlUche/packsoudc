@@ -10,8 +10,6 @@ class_name CooldownCadence
 extends Cadence
 
 const READY_AT := &"cd_ready_at"
-const PLAN_CUR := &"cd_plan_cur"
-const PLAN_PREV := &"cd_plan_prev"
 const LAST_FULL := &"cd_last_full"
 
 ## 冷却下限，防止 period 被改到 0 造成同一时刻无限触发
@@ -35,8 +33,12 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 	period = maxi(MIN_PERIOD, period)
 	if ctx.owner.trick != null and ctx.runtime.buff == null:
 		period = ctx.owner.trick.period(ctx, period)     # HUNTER-02 上弦匠
-	if ctx.owner.gear_period.has(ctx.source_uid()):
-		period = maxi(1, roundi(period * float(ctx.owner.gear_period[ctx.source_uid()])))
+	if key == BattleStats.COOLDOWN and ctx.runtime.buff == null and ctx.battle != null and ctx.battle.sides.size() > 1:
+		var foe := ctx.opponent()
+		if foe != null and foe.trick != null:
+			period = foe.trick.hinder(ctx, period)     # HUNTER-03 下套子的
+	if ctx.owner.role != null:
+		period = ctx.owner.role.period(ctx, period)     # 478
 	if not use_haste:
 		return period
 	var rate := maxi(1, ctx.item_stat(BattleStats.HASTE, StatMath.ONE))
@@ -51,12 +53,8 @@ func next_time(ctx: RuleContext, now: int) -> int:
 		st[READY_AT] = now
 	if not st.has(READY_AT):
 		var first := _duration(ctx)
-		if ctx.owner.gear_drives.has(ctx.source_uid()):
-			st[PLAN_CUR] = StatMath.to_float(first)
-		if ctx.owner.gear_preload and ctx.owner.gear_period.has(ctx.source_uid()):
-			first = maxi(1, roundi(first * 0.5))
-		if ctx.owner.pet_early.has(ctx.source_uid()) and ctx.runtime.buff == null:
-			first = maxi(0, first - int(ctx.owner.pet_early[ctx.source_uid()]))     # TAMER-02【训哨】：最早开战时
+		if ctx.owner.role != null and ctx.runtime.buff == null:
+			first = ctx.owner.role.first_wait(ctx, first)     # 478
 		if ctx.owner.trick != null and ctx.runtime.buff == null:
 			first = ctx.owner.trick.first(ctx, first)     # FOE-VARIANT-01
 		if ctx.owner.item_late.has(ctx.source_uid()) and ctx.runtime.buff == null and ctx.runtime.rule.trigger.is_self_driven():
@@ -74,9 +72,8 @@ func commit(ctx: RuleContext, now: int) -> void:
 	# 那样在被消耗挡住多次后会积欠一串补偿性触发
 	var st := ctx.state()
 	var period: int = chilled(ctx, _duration(ctx))
-	if ctx.owner.gear_drives.has(ctx.source_uid()):
-		st[PLAN_PREV] = st.get(PLAN_CUR, StatMath.to_float(period))
-		st[PLAN_CUR] = StatMath.to_float(period)
+	if ctx.owner.role != null:
+		ctx.owner.role.recharging(ctx, period)     # 478
 	st[READY_AT] = now + period
 
 

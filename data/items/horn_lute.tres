@@ -29,7 +29,7 @@ seconds = 6.0
 
 [sub_resource type="Resource" id="Resource_64biy"]
 script = ExtResource("8_81h4t")
-hurry = 20
+hurry = 50
 
 [sub_resource type="Resource" id="Resource_fcpq5"]
 script = ExtResource("9_tc7y0")

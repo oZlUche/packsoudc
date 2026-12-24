@@ -80,5 +80,5 @@ static func _check(t: TestCase, game: Variant) -> void:
 	t.check(pre.start_battle(), "开战")
 	t.eq([paid[0], r.collector_throw], [100, 0], "扣一次 100，选档清掉")
 	var me := r.events.last_battle["player"] as CombatantSpec
-	t.eq(me.exhibit["wealth"], {"armor": 10, "physical": 50, "stake": 100}, "打的就是战前写的")
+	t.eq(CollectorBattle.lit(me)["wealth"], {"armor": 10, "physical": 50, "stake": 100}, "打的就是战前写的")
 	pre.free()

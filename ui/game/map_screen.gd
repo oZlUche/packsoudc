@@ -565,6 +565,10 @@ func _sync_station() -> void:
 			var cloud_tag := CloudStationBox.label(_run, int(_run.cloud.node))
 			if cloud_tag != "":
 				tags[int(_run.cloud.node)] = cloud_tag
+		if RollingHold.found(_run):     # HIDDEN-07
+			var hold_tag := RollingHoldBox.label(_run, int(_run.rolling_hold.node))
+			if hold_tag != "":
+				tags[int(_run.rolling_hold.node)] = hold_tag
 		if not _run.root_house.is_empty():     # HIDDEN-06
 			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
 			if house_tag != "":
@@ -581,6 +585,7 @@ func _sync_station() -> void:
 		_view.fields = fields
 		_view.store_labels = tags
 		_sync_merchant()
+		_note_chest_coins()
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
@@ -720,6 +725,77 @@ func house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
 			_sync_station()
 	if RootHouse.inside(_run) and _map_available():
 		_open_house()
+	return ok
+#endregion
+
+
+#region HIDDEN-07 晃货舱
+var _hold_button: Button = null
+var _hold_shade: Control = null
+var _hold_box: RollingHoldBox = null
+
+
+## 地图空下来时：门露出来了、或欠着一句提示就说；站在门口亮出键；人在里面时窗就开着
+func _sync_hold() -> void:
+	if _hold_button == null:
+		_hold_button = _button(RollingHoldBox.enter_text(), _open_hold, 20)
+		_hold_button.name = "RollingHold"
+		add_child(_hold_button)
+		_hold_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_hold_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_hold_button.offset_top = -130
+		_hold_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	_hold_button.visible = free and RollingHold.can_enter(_run)
+	if not free:
+		return
+	var news := RollingHold.news(_run)
+	if news != &"":
+		var line := RollingHoldBox.clue() if news == &"open" else RollingHoldBox.hint()
+		_say(line)
+		_note("　" + line)
+		_hud_host.notice(line)
+		flow.save()
+	if RollingHold.inside(_run):
+		_open_hold()
+
+
+func _open_hold() -> void:
+	if not RollingHold.inside(_run) and not (_map_available() and _coach == null and RollingHold.can_enter(_run)):
+		return
+	_confirm = _shade(0.7, true)
+	_hold_shade = _confirm
+	var panel := _modal_panel(RollingHoldBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_hold_box = RollingHoldBox.new()
+	_hold_box.setup(_run, func(act: StringName, dir: int) -> void: hold_do(act, dir))
+	panel.content.add_child(_hold_box)
+
+
+func hold_box() -> RollingHoldBox:
+	return _hold_box if _confirm != null and _confirm == _hold_shade else null
+
+
+func hold_do(act: StringName, dir: int = 0) -> bool:
+	if hold_box() != null:
+		cancel_extract()
+	if act == &"cancel":
+		return true
+	var coins := _run.wallet.balance
+	var ok := flow.rolling_hold_do(act, dir)
+	if not is_inside_tree():
+		return ok
+	if ok:
+		_after_move()
+		for inst in flow.last_hold_got:
+			_on_card_gift(inst, true)
+		if _run.wallet.balance > coins:
+			_hud_host.notice(RollingHoldBox.coins_text(_run.wallet.balance - coins))
+		if act == &"leave":
+			_note("　" + RollingHoldBox.bye())
+			_hud_host.notice(RollingHoldBox.bye())
+	if RollingHold.inside(_run) and _map_available():
+		_open_hold()
 	return ok
 #endregion
 
@@ -1396,7 +1472,7 @@ func use_magus_lamp() -> bool:
 
 
 func _process(_delta: float) -> void:
-	if _run != null and _run.map != null and _run.map.layout_meta.has(RoleRules.REVEALED) and _map_available():
+	if _run != null and _run.map != null and _run.map.layout_meta.has(AstrologerChart.REVEALED) and _map_available():
 		_triad_panel()
 	_show_sign()
 	if _run != null and _run.clock_vent_node >= 0 and _view != null:
@@ -1423,6 +1499,8 @@ func _process(_delta: float) -> void:
 		_sync_cloud()
 	if _run != null and not _run.root_house.is_empty():
 		_sync_house()
+	if _run != null and not _run.rolling_hold.is_empty():
+		_sync_hold()
 	if _run != null:
 		_sync_ways_out()
 	if _station_button != null:
@@ -1601,6 +1679,14 @@ func open_escape_bag() -> bool:
 		cancel_extract()
 		if line != "":
 			say(line))
+	return true
+
+
+## SCAV-MAKE-01【拼装】：在休息点能动手，别处只看图
+func open_assemble() -> bool:
+	if not _map_available() or not AssembleBox.Make.learned(_run):
+		return false
+	_confirm = assemble_modal(cancel_extract)
 	return true
 
 
@@ -3030,6 +3116,8 @@ func node_tip_text(id: int) -> String:
 	if library == "" and RoadWagon.visible_to_player(_run) and int(_run.wagon.node) == id:
 		library = WaysOutText.wagon_tip(_run)     # EXTRACT-01
 	if library == "":
+		library = RollingHoldBox.label(_run, id, true)     # HIDDEN-07
+	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library == "":
 		library = SpotScreen.label(_run, id, true)     # SEARCH-01
@@ -3231,16 +3319,19 @@ func _refresh_role_actions() -> void:
 			_role_button(UiText.t("role.haul"), _haul_menu, tip).disabled = not can_haul
 	elif _run.character_id == &"astrologer":
 		_guide_controls()
-		var star := UiText.t("role.star_free") if RoleRules.route_free(_run) else UiText.t("role.star") % RoleRules.stars(_run)
-		_role_button(star, _role_menu, RoleRules.sequence_hint(_run))
+		var star := UiText.t("role.star_free") if AstrologerChart.route_free(_run) else UiText.t("role.star") % AstrologerChart.stars(_run)
+		_role_button(star, _role_menu, AstrologerChart.sequence_hint(_run))
 		if RoleRules.rank(_run, "swap") > 0:
 			_role_button(UiText.t("role.swap"), _swap_menu, "")
 		if _has_guide() and not _run.travel.is_holding():
 			_role_button(UiText.t("role.route"), _route_menu, _guide_tip).disabled = _guide_rows.is_empty()
 	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
-		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
+		_role_button(UiText.t("role.train"), func() -> void: _note(MechanistRun.train_hint(_run)), MechanistRun.train_hint(_run))
 	elif _run.character_id == &"scavenger":
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
+		if AssembleBox.Make.learned(_run):     # SCAV-MAKE-01：不在休息点也能看图
+			var last := AssembleBox.Make.rest_note(_run)
+			_role_button(AssembleBox.Make.tx("title"), open_assemble, AssembleBox.Make.tx("key_tip") + ("\n" + last if last != "" else "")).name = "AssembleKey"
 	elif _run.character_id == &"collector":
 		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
 	elif _run.character_id == GardenerForage.CHARACTER:
@@ -3939,6 +4030,9 @@ func _maybe_bet(coach_first: bool = true) -> void:
 	show_bet()
 
 
+var _chest_coins := -1
+
+
 ## 打开下注窗；[param then_to] = 押定之后接着走去哪个点。不用押、现在开不了返回 false
 func show_bet(then_to: int = -1) -> bool:
 	var short := Gambler.active(_run) and Gambler.Cards.can_step(_run)
@@ -3994,6 +4088,14 @@ func _show_step() -> void:
 		cancel_extract()
 		flow.give_up_step()
 		_maybe_bet.call_deferred(), UiPalette.Tier.MINOR, 14))
+
+
+## 【口袋里的零钱】：开过宝箱回到地图上，记一句多得了几金（比前后两次；刚读档回来不重说）
+func _note_chest_coins() -> void:
+	var now := Gambler.More.chest_coins(_run)
+	if _chest_coins >= 0 and now > _chest_coins:
+		_note(UiText.t("bet.note_change") % (now - _chest_coins))
+	_chest_coins = now
 
 
 func _on_bet_settled(row: Dictionary) -> void:
@@ -4295,15 +4397,15 @@ func _role_menu() -> void:
 	var col := _vbox(8)
 	panel.content.add_child(col)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(430, 280)
+	scroll.custom_minimum_size = Vector2(600 if ScavengerRun.open(_run) else 430, 280)
 	col.add_child(scroll)
 	var list := _vbox(6)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	if star:
-		for id in RoleRules.targets(_run, true):
+		for id in AstrologerChart.targets(_run, true):
 			var node := _run.map.get_node(id)
-			var options := RoleRules.options(_run, node)
+			var options := AstrologerChart.options(_run, node)
 			var labels: Array[String] = []
 			if RoleRules.rank(_run, "oracle") > 0:
 				for kind in options:
@@ -4311,7 +4413,7 @@ func _role_menu() -> void:
 			var result := "／".join(labels) if not labels.is_empty() else ("三解 · 确认后选一" if RoleRules.rank(_run, "triad") > 0 else "随机替换")
 			var caption := "地点 %d　%s → %s" % [id, ROLE_TYPES[node.type], result]
 			var button := _button(caption, _star_confirm.bind(id, options), 14)
-			button.disabled = RoleRules.stars(_run) <= 0 and not RoleRules.route_free(_run)
+			button.disabled = AstrologerChart.stars(_run) <= 0 and not AstrologerChart.route_free(_run)
 			if not labels.is_empty():
 				button.tooltip_text = caption
 				_view.star_forecast[id] = options
@@ -4320,41 +4422,88 @@ func _role_menu() -> void:
 	else:
 		list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
 		for it: ItemInstance in _run.board.items():
-			if RoleRules.can_salvage(_run, it):
+			if ScavengerRun.can_salvage(_run, it):
 				var parts: Array[String] = []
-				for id in RoleRules.products(_run, it):
+				for id in ScavengerRun.products(_run, it):
 					parts.append(Names.of(_run.items.get_def(id)))
 				var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
 				list.add_child(_button(caption, _role_apply.bind(false, it.uid, 0), 14))
-				if RoleRules.rank(_run, "transfer") > 0:
-					for target: ItemInstance in _run.board.items():
-						for option in RoleRules.transfer_options(_run, it, target):
-							var old := String(option.covered.get("text", "空槽"))
-							var tip := "拆东补西预览 · %s %s：%s → %s，保留零件概率 %d%%" % [Names.of(target.def), target.origin, old, option.gain.text, option.chance]
-							list.add_child(_label(tip, 14, UiPalette.DIM))
+		for it in ScavengerRun.sources(_run):     # SCAV-MOVE-01
+			list.add_child(_button(UiText.t("move.open") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1], _move_menu.bind(it.uid), 18, UiTheme.TIER_PLAIN))
 	if list.get_child_count() == (0 if star else 1):
 		list.add_child(_label("没有可改的地点或次数已用完" if star else "背包内没有可拆分的自有物品", 14, UiPalette.DIM))
 	col.add_child(_button("取消", cancel_extract, 14))
 
 
-func _star_confirm(id: int, quote: Array) -> void:
-	if _confirm == null or _confirm.has_meta("triad") or flow.run != _run or _run.map.layout_meta.has(RoleRules.REVEALED):
+## SCAV-MOVE-01【拆东补西】：放弃这件，选一条词条移到哪件的哪一位。每行写着盖住什么、数值从多少到多少，点了就移
+func _move_menu(uid: int) -> void:
+	cancel_extract()
+	var source := _run.board.get_item(uid)
+	if source == null or not _map_available():
 		return
-	if id not in RoleRules.targets(_run) or RoleRules.options(_run, _run.map.get_node(id)) != quote:
+	_confirm = _shade(0.7, true)
+	var panel := _modal_panel(UiText.t("move.title") % Names.of_item(source), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	col.add_child(_label(UiText.t("move.cost"), 14, UiPalette.DIM))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(640, 300)
+	col.add_child(scroll)
+	var list := _vbox(6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var keep := ""
+	for target: ItemInstance in _run.board.items():
+		var rows := ScavengerRun.options(_run, source, target)
+		if rows.is_empty():
+			continue
+		var had := MovedAffix.of(target)
+		list.add_child(_label(UiText.t("move.target") % [Names.of_item(target), target.origin.y + 1, target.origin.x + 1], 16, UiPalette.FG))
+		if not had.is_empty():
+			list.add_child(_label(UiText.t("move.replace"), 14, UiPalette.DIM))
+		for row in rows:
+			list.add_child(_button(ScavengerRun.option_text(_run, target, row), _move_apply.bind(uid, target.uid, int(row["source_index"]), int(row["target_index"])), 18, UiTheme.TIER_PLAIN))
+			if int(row["chance"]) > 0:
+				keep = UiText.t("move.keep") % int(row["chance"])
+	if keep != "":
+		col.add_child(_label(keep, 14, UiPalette.DIM))
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
+
+
+func _move_apply(source: int, target: int, source_index: int, target_index: int) -> void:
+	cancel_extract()
+	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
+		return
+	var got := ScavengerRun.take(_run, source, target, source_index, target_index)
+	if not got["ok"]:
+		_say(UiText.t("move.fail"))
+		return
+	var part: ItemInstance = got["part"]
+	_say(UiText.t("move.done") % Names.of_item(_run.board.get_item(target)) + (UiText.t("move.kept") % Names.of_item(part) if part != null else ""))
+	if not flow.save():
+		_say(UiText.t("move.unsaved"))
+	refresh()
+
+
+func _star_confirm(id: int, quote: Array) -> void:
+	if _confirm == null or _confirm.has_meta("triad") or flow.run != _run or _run.map.layout_meta.has(AstrologerChart.REVEALED):
+		return
+	if id not in AstrologerChart.targets(_run) or AstrologerChart.options(_run, _run.map.get_node(id)) != quote:
 		cancel_extract()
 		say("改星目标已变化，请重新选择")
 		return
 	if RoleRules.rank(_run, "triad") == 0:
 		_role_apply(true, id, 0)
 		return
-	var pool := RoleRules.star_pool(_run, _run.map.get_node(id))
-	var row := RoleRules.Redraw.start(pool, RoleRules.rank(_run, "avoid"))
+	var pool := AstrologerChart.star_pool(_run, _run.map.get_node(id))
+	var row := AstrologerChart.Redraw.start(pool, RoleRules.rank(_run, "avoid"))
 	if row.is_empty():
 		return
 	cancel_extract()
-	_run.map.layout_meta[RoleRules.REVEALED] = {"id": id, "row": row}
+	_run.map.layout_meta[AstrologerChart.REVEALED] = {"id": id, "row": row}
 	if not flow.save():
-		_run.map.layout_meta.erase(RoleRules.REVEALED)
+		_run.map.layout_meta.erase(AstrologerChart.REVEALED)
 		say("未能保存，未揭晓或扣次")
 		return
 	_triad_panel()
@@ -4362,16 +4511,16 @@ func _star_confirm(id: int, quote: Array) -> void:
 
 func _triad_panel() -> void:
 	var meta := _run.map.layout_meta
-	var pending: Dictionary = meta.get(RoleRules.REVEALED, {})
+	var pending: Dictionary = meta.get(AstrologerChart.REVEALED, {})
 	var id := int(pending.get("id", -1))
 	var row: Dictionary = pending.get("row", {})
-	if id not in RoleRules.targets(_run) or not RoleRules.Redraw.valid(RoleRules.star_pool(_run, _run.map.get_node(id)), row, RoleRules.rank(_run, "avoid")):
-		meta.erase(RoleRules.REVEALED)
+	if id not in AstrologerChart.targets(_run) or not AstrologerChart.Redraw.valid(AstrologerChart.star_pool(_run, _run.map.get_node(id)), row, RoleRules.rank(_run, "avoid")):
+		meta.erase(AstrologerChart.REVEALED)
 		say("改星条件已变化，未扣次数")
 		return
 	_confirm = _shade(0.6, true)
 	_confirm.set_meta("triad", true)
-	var price := "免费机会" if RoleRules.route_free(_run) else "改星 1 次"
+	var price := "免费机会" if AstrologerChart.route_free(_run) else "改星 1 次"
 	var panel := _modal_panel("三解 · 地点 %d %s · %s" % [id, ROLE_TYPES[_run.map.get_node(id).type], price], 18)
 	_confirm.get_child(0).add_child(panel)
 	var line := HBoxContainer.new()
@@ -4410,12 +4559,12 @@ func _triad_action(panel: Control, id: int, index: int, redraw: bool) -> void:
 	var prior := meta.duplicate(true)
 	var content := node.content.duplicate(true)
 	if redraw:
-		var pending: Dictionary = meta[RoleRules.REVEALED]
-		var row := RoleRules.Redraw.replace_one(RoleRules.star_pool(_run, node), pending.row, index)
+		var pending: Dictionary = meta[AstrologerChart.REVEALED]
+		var row := AstrologerChart.Redraw.replace_one(AstrologerChart.star_pool(_run, node), pending.row, index)
 		if row.is_empty():
 			return
 		pending.row = row
-	elif not RoleRules.rechart(_run, id, index):
+	elif not AstrologerChart.rechart(_run, id, index):
 		return
 	if not flow.save():
 		meta.clear()
@@ -4435,7 +4584,7 @@ func _role_apply(star: bool, id: int, index: int) -> void:
 	cancel_extract()
 	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
 		return
-	var ok := RoleRules.rechart(_run, id, index) if star else RoleRules.salvage(_run, id)
+	var ok := AstrologerChart.rechart(_run, id, index) if star else ScavengerRun.salvage(_run, id)
 	if ok:
 		_say("地点 %d 改为%s" % [id, ROLE_TYPES[NodeEvents.effective_type(_run.map.get_node(id))]] if star else "拆分完成，零件已放在脚下")
 		if not flow.save():
@@ -4450,7 +4599,7 @@ func _swap_menu(first := -1, second := -1) -> void:
 		cancel_extract()
 	if not _map_available():
 		return
-	var pairs := RoleRules.swap_pairs(_run)
+	var pairs := AstrologerChart.swap_pairs(_run)
 	if pairs.is_empty() or (first >= 0 and not pairs.has(first)) or (second >= 0 and second not in pairs[first]):
 		_say("换命需要剩余次数及两处同档、不同类型的未访普通地点")
 		return
@@ -4483,7 +4632,7 @@ func _swap_menu(first := -1, second := -1) -> void:
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			line.custom_minimum_size.x = 415
 			list.add_child(line)
-		var free := RoleRules.route_free(_run) or bool(_run.map.layout_meta.get("star_credit", false))
+		var free := AstrologerChart.route_free(_run) or bool(_run.map.layout_meta.get("star_credit", false))
 		col.add_child(_button("确认交换并锁定两点 · " + ("使用免费机会" if free else "消耗 1 次改星"), _swap_confirm.bind(first, second), 14))
 	col.add_child(_button("取消", cancel_extract, 14))
 
@@ -4497,7 +4646,7 @@ func _swap_confirm(first: int, second: int) -> void:
 	cancel_extract()
 	if not _map_available():
 		return
-	if RoleRules.swap_sites(_run, first, second, flow.save):
+	if AstrologerChart.swap_sites(_run, first, second, flow.save):
 		refresh()
 		_say("已交换地点 %d 和 %d，本章不能再次改动" % [first, second])
 	else:

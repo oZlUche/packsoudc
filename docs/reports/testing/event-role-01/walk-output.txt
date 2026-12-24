@@ -1,0 +1,15 @@
+图：brutus
+图：brutus-after
+图：marcus
+图：andreus
+图：astrologer
+图：mechanist
+图：gardener
+图：scavenger
+图：gambler
+图：gambler-after
+图：collector
+图：merchant
+图：tamer
+图：tamer-after
+图：other

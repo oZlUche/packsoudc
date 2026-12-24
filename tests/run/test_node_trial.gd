@@ -44,7 +44,7 @@ static func run_event(t: TestCase) -> void:
 	t.eq(f.run.wallet.balance, 30, "投币扣了 20")
 	t.eq(NodeTrial.enter(f, {"kind": "event", "id": "event_clock_vendor", "coins": 0}), "", "同一个 flow 接着试下一次")
 	var open := NodeTrial.options_of(f)
-	t.check(open[0]["locked"] != "" and open[2]["locked"] == "", "没钱投不了币，离开总能选")
+	t.check(open[0]["locked"] != "" and open[3]["locked"] == "", "没钱投不了币，离开总能选")
 	rows = NodeTrial.play(f, [0] as Array[int])
 	t.eq(rows[0]["picked"], 1, "点的那项选不了就挑第一个能选的")
 	_done(f)

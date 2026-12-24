@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_borrow",
+  "display_name": "借星",
+  "display_names": {
+    "en": "Borrowed Star"
+  },
+  "tags": [
+    "card_astrologer_borrow"
+  ]
+}

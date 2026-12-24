@@ -118,7 +118,7 @@ static func run_reed(t: TestCase) -> void:
 
 
 static func run_lute(t: TestCase) -> void:
-	t.begin("INSTR-01 · 角琴：每 6 秒，挨着的武器剩余等待缩短 20%")
+	t.begin("INSTR-01 · 角琴：每 6 秒，挨着的武器剩余等待缩短 50%")
 	var db := U1._db()
 	var spec := H._kit(db, [[&"horn_lute", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)], [&"longsword", Vector2i(6, 0)]])
 	_late(spec, &"greatsword", 1.5)     # 大剑 2 秒一下，挪开免得正好同一刻
@@ -130,7 +130,7 @@ static func run_lute(t: TestCase) -> void:
 	var b := H._fires(U1._fight(spec, U1._dummy(), 14.0), spec, &"greatsword")
 	var next: float = a.filter(func(s: float) -> bool: return s > 6.0)[0]
 	var sooner: float = b.filter(func(s: float) -> bool: return s > 6.0)[0]
-	t.check(absf((next - 6.0) * 0.8 - (sooner - 6.0)) < 0.02, "6 秒后的下一次：%s 变 %s" % [next, sooner])
+	t.check(absf((next - 6.0) * 0.5 - (sooner - 6.0)) < 0.02, "6 秒后的下一次：%s 变 %s" % [next, sooner])
 
 
 static func run_window(t: TestCase) -> void:
@@ -154,7 +154,7 @@ static func run_window(t: TestCase) -> void:
 
 
 static func run_double(t: TestCase) -> void:
-	t.begin("INSTR-01 · 合上时每一种都是两份：鼓 +30%、芦管 4 层、角琴 40%")
+	t.begin("INSTR-01 · 合上时每一种都是两份：鼓 +30%、芦管 4 层、角琴让那把马上出手")
 	var db := U1._db()
 	# 皮鼓 6 秒那次和骨笛合上
 	var spec := H._steady(H._kit(db, [[&"hide_drum", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)], [&"bone_flute", Vector2i(6, 0)]]))
@@ -180,13 +180,9 @@ static func run_double(t: TestCase) -> void:
 	for late: float in [1.9, 2.1]:
 		var lute := _late(H._kit(db, [[&"horn_lute", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)], [&"hand_bell", Vector2i(6, 0)]]), &"hand_bell", late)
 		_late(lute, &"greatsword", 1.5)
-		var single := _late(H._kit(db, [[&"horn_lute", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)]]), &"greatsword", 1.5)
-		var sum := func(x: CombatantSpec) -> int:
-			var out := 0
-			for e in _notes(U1._fight(x, foe, 6.2), Instruments.HURRY):
-				out += e.get_int(&"fp")
-			return out
-		t.check(absi(sum.call(lute) - 2 * int(sum.call(single))) <= 2, "手铃 %.1f 秒：提前两份" % (4.0 + late))
+		var ring := maxf(6.0, 4.0 + late)
+		var hit := H._fires(U1._fight(lute, foe, 7.0), lute, &"greatsword").filter(func(x: float) -> bool: return x > 5.6)
+		t.check(not hit.is_empty() and absf(float(hit[0]) - ring) < 0.02, "手铃 %.1f 秒：合上那一刻马上出手（%s）" % [4.0 + late, hit])
 
 
 static func run_order(t: TestCase) -> void:

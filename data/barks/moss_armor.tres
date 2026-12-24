@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_2t4k8"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_1bldl"]
+
+[sub_resource type="Resource" id="Resource_p2vpr"]
+script = ExtResource("1_2t4k8")
+key = &"open"
+text = "嘎吱。……簌簌。"
+texts = {
+"en": "Creak. ...Rustle."
+}
+
+[sub_resource type="Resource" id="Resource_5mdvo"]
+script = ExtResource("1_2t4k8")
+key = &"status"
+text = "滋……苔藓卷了边。"
+texts = {
+"en": "Hiss... the moss curls."
+}
+
+[sub_resource type="Resource" id="Resource_usw6i"]
+script = ExtResource("1_2t4k8")
+key = &"reaction"
+text = "噼啪！碎石乱飞！"
+texts = {
+"en": "Crack! Chips of stone fly!"
+}
+
+[sub_resource type="Resource" id="Resource_oqp04"]
+script = ExtResource("1_2t4k8")
+key = &"armor_break"
+text = "哗啦。青苔整片掉下来。"
+texts = {
+"en": "Crash. The moss comes off in one sheet."
+}
+
+[sub_resource type="Resource" id="Resource_jfweu"]
+script = ExtResource("1_2t4k8")
+key = &"hp_half"
+text = "咯……咯……里面是空的。"
+texts = {
+"en": "Clack... clack... it is hollow inside."
+}
+
+[sub_resource type="Resource" id="Resource_wklqg"]
+script = ExtResource("1_2t4k8")
+key = &"hp_low"
+text = "吱——嘎。膝盖弯了。"
+texts = {
+"en": "Screech. A knee gives way."
+}
+
+[sub_resource type="Resource" id="Resource_hjc2h"]
+script = ExtResource("1_2t4k8")
+key = &"foe_low"
+text = "咚。咚。咚。"
+texts = {
+"en": "Thud. Thud. Thud."
+}
+
+[sub_resource type="Resource" id="Resource_e5yp1"]
+script = ExtResource("1_2t4k8")
+key = &"win"
+text = "簌簌。……不动了。"
+texts = {
+"en": "Rustle. ...It goes still."
+}
+
+[sub_resource type="Resource" id="Resource_ccwv0"]
+script = ExtResource("1_2t4k8")
+key = &"lose"
+text = "哐啷，散了一地。"
+texts = {
+"en": "Clatter. It falls to pieces."
+}
+
+[resource]
+script = ExtResource("2_1bldl")
+id = &"moss_armor"
+lines = Array[ExtResource("1_2t4k8")]([SubResource("Resource_p2vpr"), SubResource("Resource_5mdvo"), SubResource("Resource_usw6i"), SubResource("Resource_oqp04"), SubResource("Resource_jfweu"), SubResource("Resource_wklqg"), SubResource("Resource_hjc2h"), SubResource("Resource_e5yp1"), SubResource("Resource_ccwv0")])

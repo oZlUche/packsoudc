@@ -74,8 +74,8 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	match id:
 		&"mechanist":
 			var spec := copy.compile_player()
-			t.eq(spec.gear_cards.escape, 1, "擒纵传入")
-			t.eq(spec.gear_cards.shift, 1, "前置保留")
+			t.eq(MechanistBattle.of(spec).cards.escape, 1, "擒纵传入")
+			t.eq(MechanistBattle.of(spec).cards.shift, 1, "前置保留")
 		&"astrologer":
 			_route(t, copy)
 		&"brutus":
@@ -158,9 +158,8 @@ static func _trade(t: TestCase, game: Variant, f: GameFlow) -> void:
 
 
 static func _route(t: TestCase, r: RunState) -> void:
-	const Rules := preload("res://core/run/role_rules.gd")
 	r.map.layout_meta["stars_used"] = 2
-	t.eq(Rules.stars(r), 0, "用完常规机会")
+	t.eq(AstrologerChart.stars(r), 0, "用完常规机会")
 	for i in 2:
 		var n := MapNode.new()
 		n.id = 999999 + i
@@ -168,16 +167,16 @@ static func _route(t: TestCase, r: RunState) -> void:
 		r.map.nodes[n.id] = n
 		r.travel.entering.emit(MoveIntent.step(0, n.id, 1), true, true)
 		r.map.nodes.erase(n.id)
-		t.eq(Rules.route_free(r), i == 1, "同类配对")
+		t.eq(AstrologerChart.route_free(r), i == 1, "同类配对")
 	var resumed := preload("res://tests/run/test_p02_ledger.gd")._reload(r)
-	var targets := Rules.targets(resumed)
+	var targets := AstrologerChart.targets(resumed)
 	t.check(not targets.is_empty(), "零常规次数可改星")
 	if not targets.is_empty():
 		var dest := targets[0]
-		t.check(not Rules.rechart(resumed, dest, -1), "非法选项不兑现")
-		t.check(Rules.route_free(resumed), "免费保留")
-		t.check(Rules.rechart(resumed, dest, 0), "改星成功")
-		t.check(not Rules.route_free(resumed), "消耗一次")
+		t.check(not AstrologerChart.rechart(resumed, dest, -1), "非法选项不兑现")
+		t.check(AstrologerChart.route_free(resumed), "免费保留")
+		t.check(AstrologerChart.rechart(resumed, dest, 0), "改星成功")
+		t.check(not AstrologerChart.route_free(resumed), "消耗一次")
 		t.eq(resumed.map.layout_meta.stars_used, 2, "不占常规")
 		t.check(resumed.map.get_node(dest).content.get("route_free", false), "免费标记")
 	resumed.dispose()
@@ -185,13 +184,12 @@ static func _route(t: TestCase, r: RunState) -> void:
 
 static func _shop(t: TestCase, r: RunState) -> void:
 	t.check(r.buff_context().scrap_stall, "破烂摊带入")
-	const Rules := preload("res://core/run/role_rules.gd")
 	t.check(r.board.try_add(ItemInstance.create(r.items.get_def(&"bag_leather"))), "增装皮革包")
 	var expected := {&"scrap_sword": [&"metal_clasp", &"link_pin"], &"scrap_shield": [&"nail_keg"], &"scrap_armor": [&"tanned_leather", &"metal_clasp"]}
 	for key in expected:
 		t.check(key not in r.items.ids(), "废品不进普通池")
 		var it := ItemInstance.create(r.items.get_def(key))
 		t.check(r.board.try_add(it), "废品可放入")
-		t.eq(Rules.products(r, it), expected[key], "拆分表 %s" % key)
-		t.check(Rules.salvage(r, it.uid), "可拆分 %s" % key)
-		t.check(not Rules.salvage(r, it.uid), "不能重复拆分")
+		t.eq(ScavengerRun.products(r, it), expected[key], "拆分表 %s" % key)
+		t.check(ScavengerRun.salvage(r, it.uid), "可拆分 %s" % key)
+		t.check(not ScavengerRun.salvage(r, it.uid), "不能重复拆分")

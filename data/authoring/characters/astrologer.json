@@ -1,5 +1,6 @@
 {
   "id": "astrologer",
+  "order": 1,
   "display_name": "占星师",
   "display_names": {
     "en": "Astrologer"

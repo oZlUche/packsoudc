@@ -51,6 +51,34 @@
       ]
     },
     {
+      "label": "只要那块油布（绳布材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Take only the oilcloth (rope or cloth ×{give_pool_item_count})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "scavenger"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "give_pool_item",
+          "pool": "wrapping_material",
+          "key": "oilcloth",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "你把补给重新码好，用石头压住。油布是真好。",
+          "texts": {
+            "en": "You stack the supplies again and weigh them down with stones. It really is good oilcloth."
+          }
+        }
+      ]
+    },
+    {
       "label": "保持原样",
       "labels": {
         "en": "Leave it as it is"

@@ -53,12 +53,12 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 			for i in 30:
 				if lv.pending() == 0:
 					lv.gain(lv.rules().cost_at(lv.level()), &"test")
-				if lv.can_evolve():
+				if MechanistCase.can_evolve(lv):
 					break
 				lv.pick(0)
-			var stage := lv.evolution_stage()
+			var stage := MechanistCase.stage(lv.run_state())
 			if stage == 1:
-				t.check(lv.evolution_plan(4).is_empty(), "固定皮包阻挡横扩")
+				t.check(MechanistCase.evolution_plan(lv, 4).is_empty(), "固定皮包阻挡横扩")
 			var panel := LevelPickPanel.new(lv)
 			game.add_child(panel)
 			panel._evolve_menu()
@@ -71,20 +71,20 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 					panel.free()
 					return
 				option.pressed.emit()
-				t.eq(lv.evolution_stage(), stage, "预览不消费")
+				t.eq(MechanistCase.stage(lv.run_state()), stage, "预览不消费")
 				panel.find_child("ConfirmUpgrade", true, false).pressed.emit()
 			panel.free()
-			t.eq(lv.evolution_stage(), stage + 1, "确认后进阶")
+			t.eq(MechanistCase.stage(lv.run_state()), stage + 1, "确认后进阶")
 			if not f.save_and_quit() or not f.continue_run():
 				t.check(false, "进化存读")
 				return
 			r = f.run
 			lv = LevelModule.of(r)
-			t.eq(lv.evolution_stage(), stage + 1, "读档保留")
-		var box := LevelModule.GearRole.bag(r, &"gear_case")
+			t.eq(MechanistCase.stage(lv.run_state()), stage + 1, "读档保留")
+		var box := MechanistCase.Roles.bag(r, &"gear_case")
 		t.eq(box.def.rarity, 5, "红匣")
-		t.eq(r.compile_player().gear_cards.energy, 1, "节能入战")
-		t.eq(r.compile_player().gear_cards.loss, 1, "减损入战")
+		t.eq(MechanistBattle.of(r.compile_player()).cards.energy, 1, "节能入战")
+		t.eq(MechanistBattle.of(r.compile_player()).cards.loss, 1, "减损入战")
 	else:
 		t.check(not lv.eligible(&"card_scavenger_stitch"), "前置")
 		for card in [&"card_scavenger_patch", &"card_scavenger_stitch"]:
@@ -95,7 +95,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 					break
 				lv.pick(0)
 			preload("res://tests/ui/test_roles_63.gd")._take(t, game, lv, card)
-		var bag := LevelModule.GearRole.bag(r, &"rag_bag")
+		var bag := MechanistCase.Roles.bag(r, &"rag_bag")
 		var mat := ItemInstance.create(r.items.get_def(&"wool_cloth"))
 		t.check(r.board.try_add(mat), "随身材料")
 		var panel := preload("res://ui/game/inventory_panel.gd").new()
@@ -120,7 +120,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 			t.check(false, "补丁续玩")
 			return
 		r = f.run
-		t.eq(LevelModule.GearRole.bag(r, &"rag_bag").cells().size(), 5, "补丁保留")
+		t.eq(MechanistCase.Roles.bag(r, &"rag_bag").cells().size(), 5, "补丁保留")
 		_check_stack(t, r, edge, old_cell)
 		Roles._scavenge(t, r)
 	Roles._extract(t, game, f)
@@ -135,13 +135,13 @@ static func run_performance(t: TestCase) -> void:
 		var left := D._dmg_callee([A._stamina(10.0)], 20.0)
 		var row := A._row([D._driver(), left, gear])
 		var spec := CombatantSpec.new()
-		spec.gear_cards = {"train": 1, "energy": n, "loss": n}
+		MechanistBattle.of(spec).cards = {"train": 1, "energy": n, "loss": n}
 		preload("res://core/battle/gear_train.gd").prepare(row.board, [row.uids[0], row.uids[1]] as Array[int], spec)
-		t.check(is_equal_approx(spec.gear_cards.network[row.uids[2]].relay, [0.7, 0.76, 0.808][n]), "减损乘算")
+		t.check(is_equal_approx(MechanistBattle.of(spec).cards.network[row.uids[2]].relay, [0.7, 0.76, 0.808][n]), "减损乘算")
 		var ctx := A._ctx(row.board)
 		var me := ctx.sides[0] as CombatantRuntime
-		me.gear_cards = spec.gear_cards
-		me.gear_drives[row.uids[0]] = [row.uids[1]]
+		MechanistBattle.of(me).cards = MechanistBattle.of(spec).cards
+		MechanistBattle.of(me).drives[row.uids[0]] = [row.uids[1]]
 		A._put(ctx, BattleStats.RES_STAMINA, 20)
 		A._run(ctx, 2.1)
 		t.eq(me.resources.current(BattleStats.RES_STAMINA), StatMath.from_float([0.0, 2.0, 3.8][n]), "节能实付")
@@ -149,7 +149,7 @@ static func run_performance(t: TestCase) -> void:
 
 static func _check_stack(t: TestCase, r: RunState, edge: Vector2i, old_cell: Vector2i) -> void:
 	const B := preload("res://core/run/scavenger_bundle.gd")
-	var bag := LevelModule.GearRole.bag(r, &"rag_bag")
+	var bag := MechanistCase.Roles.bag(r, &"rag_bag")
 	t.eq(B.unpack(bag)[0].cells().size(), 4, "离场恢复原包")
 	t.eq(bag.cells().size(), 5, "预估不改在局实例")
 	var item := ItemInstance.create(r.items.get_def(&"metal_clasp"))

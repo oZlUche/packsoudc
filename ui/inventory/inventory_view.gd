@@ -172,7 +172,20 @@ var snare_uid := -1:
 		if snare_uid != v:
 			snare_uid = v
 			queue_redraw()
+## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
+var snare_key := "snare.mark"
 const SNARE_COLOR := Color("7fae4a")
+## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
+var foe_zone: StringName = &"":
+	set(v):
+		if foe_zone != v:
+			foe_zone = v
+			queue_redraw()
+var foe_low := BoardSlide.FLAT:
+	set(v):
+		if foe_low != v:
+			foe_low = v
+			queue_redraw()
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
 	set(v):
@@ -928,6 +941,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	_draw_straps()
 	_draw_garden()
 	_draw_fungus()
 
@@ -971,6 +985,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if foe_zone != &"" and inventory != null:
+		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
@@ -999,6 +1015,31 @@ func _bag_mark_at(p: Vector2) -> int:
 		if bag_mark_rect(int(uid)).has_point(p):
 			return int(uid)
 	return GridInventory.EMPTY_UID
+
+
+## STRAP-01：系着穿带的那件，在两只包相接的地方横一道皮带，扣子在主包那一侧
+func _draw_straps() -> void:
+	for raw in inventory.items():
+		var it := raw as ItemInstance
+		if not it.state.has(BagStrap.KEY):
+			continue
+		var home := BagStrap.home_of(inventory, it)
+		if home == GridInventory.EMPTY_UID:
+			continue
+		for s: Array in BagStrap.seams(inventory, it, home):
+			var a := cell_origin_px(s[0]) + Vector2.ONE * cell_px * 0.5
+			var b := cell_origin_px(s[1]) + Vector2.ONE * cell_px * 0.5
+			var dir := (b - a).normalized()
+			var side := dir.orthogonal()
+			var mid := (a + b) * 0.5
+			var reach := dir * cell_px * 0.34
+			draw_line(mid - reach, mid + reach, Color("2a1a10"), cell_px * 0.24, true)
+			draw_line(mid - reach * 0.94, mid + reach * 0.94, Color("8a5a34"), cell_px * 0.17, true)
+			draw_circle(mid + reach * 0.7, cell_px * 0.035, Color("e8c67a"), true, -1, true)
+			var k := mid - reach * 0.45
+			var w := side * cell_px * 0.13
+			var h := dir * cell_px * 0.09
+			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
 
 
 func _draw_bag_marks() -> void:
@@ -1039,7 +1080,7 @@ func _draw_pickup_fuse() -> void:
 ## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
 	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
-	_draw_fate(snare_uid, SNARE_COLOR, "snare.mark")
+	_draw_fate(snare_uid, SNARE_COLOR, snare_key)
 
 
 func _draw_fate(uid: int, color: Color, key: String) -> void:

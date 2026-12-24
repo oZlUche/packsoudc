@@ -3,7 +3,7 @@ extends RefCounted
 
 const U1 := preload("res://tests/battle/test_unique_01.gd")
 const WH := preload("res://tests/battle/test_weapon_habits.gd")
-const NEW := {&"ring_shield": [8, 3, 7, 8.0], &"wax_shield": [4, 2, 3, 10.0], &"spiked_board": [3, 1, 4, 3.0],
+const NEW := {&"ring_shield": [8, 3, 7, 8.0], &"wax_shield": [4, 2, 3, 12.0], &"spiked_board": [3, 1, 4, 3.0],
 	&"spring_buckler": [4, 2, 4, 5.0], &"oilskin_umbrella": [3, 2, 2, 2.0]}
 
 
@@ -95,15 +95,15 @@ static func _cell_bag() -> ItemDef:
 
 
 static func run_wax(t: TestCase) -> void:
-	t.begin("SHIELD-01 · 蜡封盾：每挨一下 −1，最低 3；掉到比别的盾低就换那面；下一场重新算；战报写出来")
+	t.begin("SHIELD-01 · 蜡封盾：每挨两下 −1，最低 3；掉到比别的盾低就换那面；下一场重新算；战报写出来")
 	var db := U1._db()
 	var spec := WH._kit(db, [[&"wax_shield", Vector2i(0, 0)]])
-	var r := U1._fight(spec, _foe(db, &"granite_maul"), 40.0)
-	t.eq(_blocks(r).slice(0, 10), [10.0, 9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 3.0, 3.0], "逐下")
-	t.eq(U1._effect(r, WearOwnBlock.EFFECT).size(), 7, "减了七次")
-	t.eq(_blocks(U1._fight(spec, _foe(db, &"granite_maul"), 40.0))[0], 10.0, "下一场又是 10")
+	var r := U1._fight(spec, _foe(db, &"granite_maul"), 70.0)
+	t.eq(_blocks(r).slice(0, 20), [12.0, 12.0, 11.0, 11.0, 10.0, 10.0, 9.0, 9.0, 8.0, 8.0, 7.0, 7.0, 6.0, 6.0, 5.0, 5.0, 4.0, 4.0, 3.0, 3.0], "逐下")
+	t.eq(U1._effect(r, WearOwnBlock.EFFECT).size(), 9, "减了九次")
+	t.eq(_blocks(U1._fight(spec, _foe(db, &"granite_maul"), 70.0))[0], 12.0, "下一场又是 12")
 	var two := WH._kit(db, [[&"wax_shield", Vector2i(0, 0)], [&"steel_round_shield", Vector2i(3, 0)]])
-	t.eq(_blocks(U1._fight(two, _foe(db, &"granite_maul"), 40.0)).slice(0, 6), [10.0, 9.0, 8.0, 7.0, 7.0, 7.0], "旁边有 7 的盾")
+	t.eq(_blocks(U1._fight(two, _foe(db, &"granite_maul"), 70.0)).slice(0, 13), [12.0, 12.0, 11.0, 11.0, 10.0, 10.0, 9.0, 9.0, 8.0, 8.0, 7.0, 7.0, 7.0], "旁边有 7 的盾")
 	t.check(_tip(db, &"wax_shield").contains("最低3"), "提示写着最低 3")
 
 
@@ -162,7 +162,7 @@ static func run_marcus(t: TestCase) -> void:
 	t.begin("SHIELD-01 · 马库斯：最高的全算，其余算四成；蜡封盾掉下来以后主副跟着换；别人照旧只算最高")
 	var db := U1._db()
 	var rows := [[&"wax_shield", Vector2i(0, 0)], [&"steel_round_shield", Vector2i(3, 0)]]
-	var got := _blocks(U1._fight(_marcus(WH._kit(db, rows)), _foe(db, &"granite_maul"), 40.0)).slice(0, 5)
-	var want := [10.0 + 2.8, 9.0 + 2.8, 8.0 + 2.8, 7.0 + 2.8, 7.0 + 2.4]
+	var got := _blocks(U1._fight(_marcus(WH._kit(db, rows)), _foe(db, &"granite_maul"), 40.0)).slice(0, 13)
+	var want := [14.8, 14.8, 13.8, 13.8, 12.8, 12.8, 11.8, 11.8, 10.8, 10.8, 9.8, 9.8, 9.4]
 	for i in want.size():
 		_near(t, got[i], want[i], 0.01, "第 %d 下" % (i + 1))

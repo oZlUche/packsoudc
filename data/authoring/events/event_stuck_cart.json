@@ -56,6 +56,37 @@
       ]
     },
     {
+      "label": "连车带货扛起来（倒计时 −{pass_time_actions}，加工材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Lift the whole cart (Countdown −{pass_time_actions}, supplies ×{give_pool_item_count})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "brutus"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "workshop_supplies",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "车主看着你把车放下来，绕着它走了一圈，像在找绳子。",
+          "texts": {
+            "en": "The owner watches you set the cart down, then walks all the way around it, as if looking for the ropes."
+          }
+        }
+      ]
+    },
+    {
       "label": "离开",
       "labels": {
         "en": "Leave"
