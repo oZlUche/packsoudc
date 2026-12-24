@@ -324,8 +324,8 @@ func _temple(fid: StringName) -> Control:
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(nm)
 	if not open:     # 能拜访 / 还没落成
-		var ready := flow.temple_ready(fid)
-		var st := UiTheme.make_label(UiText.t("pantheon.can_visit") if ready and flow.can_visit(fid) else ("" if ready else UiText.t("pantheon.not_built_short")), 15, NAME_PICKED if ready else NAME_LOCKED)
+		var built := flow.temple_ready(fid)
+		var st := UiTheme.make_label(UiText.t("pantheon.can_visit") if built and flow.can_visit(fid) else ("" if built else UiText.t("pantheon.not_built_short")), 15, NAME_PICKED if built else NAME_LOCKED)
 		st.name = "State"
 		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		st.mouse_filter = Control.MOUSE_FILTER_IGNORE

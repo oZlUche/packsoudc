@@ -162,14 +162,14 @@ static func run_drag_on_big_cells(t: TestCase) -> void:
 
 
 static func frame_codex_columns(t: TestCase, root: Window) -> void:
-	t.begin("139 · 图鉴一行几个按宽度算：1600 宽 ≥ 14 个，900 宽变少，至少一个")
+	t.begin("139 · 图鉴一行几个按宽度算：1600 宽 ≥ 9 个（图书馆稿的中格），900 宽变少，至少一个")
 	var meta_script = load("res://ui/game/meta_screen.gd")
 	var wide: int = meta_script.codex_columns_for(1600.0)
 	var narrow: int = meta_script.codex_columns_for(900.0)
-	t.check(wide >= 14, "1600 宽：%d 个" % wide)
+	t.check(wide >= 9, "1600 宽：%d 个" % wide)
 	t.check(narrow < wide and narrow >= 1, "900 宽：%d 个" % narrow)
 	t.eq(meta_script.codex_columns_for(10.0), 1, "再窄也有一个")
-	t.check(narrow * (CodexTile.SIZE.x + 8) - 8 <= 900.0 - 14.0, "900 宽放得下，不横向滚")
+	t.check(narrow * (float(LibraryCodex.SIZES["mid"][0]) + LibraryCodex.GAP) - LibraryCodex.GAP <= 900.0 - 14.0, "900 宽放得下，不横向滚")
 	var f := _flow()
 	var screen = _screen(f, root)
 	screen.fit_codex_to_width(1600.0)

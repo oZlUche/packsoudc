@@ -91,7 +91,7 @@ static func run_trim_and_pins(t: TestCase) -> void:
 
 
 static func frame_shelf(t: TestCase, root: Window) -> void:
-	t.begin("261 · 书架：两层三格在中列里（补充一：上 图鉴 / 对局记录 / 特殊道具，下 成就 / 空格 / 静物；342 B1 科技搬走），前四格各开一扇窗（1100 × 820），小牌写数；老名字 codex / achievements 也开书架上的窗")
+	t.begin("261 · 书架：两层三格在中列里（补充一：上 图鉴 / 对局记录 / 特殊道具，下 成就 / 空格 / 静物；342 B1 科技搬走），前四格各翻一页（和壁龛同一块地方），小牌写数；老名字 codex / achievements 也开书架上的窗")
 	var f := _flow()
 	_run(f.meta, 300)
 	var screen = _screen(f, root)
@@ -116,14 +116,13 @@ static func frame_shelf(t: TestCase, root: Window) -> void:
 		t.eq(screen.shelf_open(), key, "点 %s：开那扇窗" % key)
 		var win: Control = screen.shelf_window(key)
 		t.check(win != null and win.is_visible_in_tree(), "%s 窗看得见" % key)
-		var frame := win.find_children("*", "OverlayFrame", true, false)
-		var want: Vector2 = screen.SHELF_WIN
-		t.check(not frame.is_empty() and (frame[0] as Control).custom_minimum_size == want, "%s 窗 %s" % [key, want])
+		t.check(not view.visible and win.get_parent() == view.get_parent(), "%s 页和壁龛同一块地方，翻开时壁龛让开" % key)
+		t.check((screen._bar.tab_keys[key] as Button).button_pressed and screen._bar.tabs.visible, "顶栏的 %s 页签亮着" % key)
 	t.check(screen._shelf_pending.is_empty(), "四扇窗都开过：内容都建了")
 	var tiles_n: int = screen.codex_tiles().size()
 	screen.open_shelf("codex")
 	t.eq(screen.codex_tiles().size(), tiles_n, "再开一次不重建")
-	t.check(screen.escape() and screen.shelf_open() == "" and screen.tab() == "shelf", "Esc 先关窗")
+	t.check(screen.escape() and screen.shelf_open() == "" and screen.tab() == "shelf" and view.visible and not screen._bar.tabs.visible, "Esc 先回总览")
 	(btns["encyclopedia"] as Button).pressed.emit()
 	var book: GameScreen = screen.shelf_book()
 	t.check(screen.shelf_open() == "encyclopedia" and book != null and book.is_visible_in_tree(), "点百科格：开整本百科")
@@ -239,7 +238,7 @@ static func _settle(c: Control) -> void:
 
 
 static func frame_records_window(t: TestCase, root: Window) -> void:
-	t.begin("261 · 对局记录窗：从新到旧一行一局、星 = 收藏；点一行看详情，「← 记录」回列表；种子只在调试模式写")
+	t.begin("261 · 对局记录窗：从新到旧一行一局、星 = 收藏；左边列着、右边是点着的那局，翻开停在最新一局；种子只在调试模式写")
 	var f := _flow()
 	for i in 3:
 		_run(f.meta, 100 * (i + 1), i != 1)
@@ -260,7 +259,7 @@ static func frame_records_window(t: TestCase, root: Window) -> void:
 	t.check(win.detail_text().contains(UiText.t("records.detail_out")), "详情有带出那行")
 	t.check(not win.detail_text().contains(UiText.t("records.seed")), "非调试：没有种子")
 	win.show_list()
-	t.eq(win.detail_index(), -1, "回列表")
+	t.eq(win.detail_index(), 0, "重列：停在最新一局")
 	if DevGate.on():
 		f.settings.debug_mode = true
 		win.show_detail(0)

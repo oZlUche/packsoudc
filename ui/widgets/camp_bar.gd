@@ -13,19 +13,28 @@ var system_btn: Button = null
 var funds: CoinLabel = null
 ## 页自己的读数，摆在金币左边
 var extras: HBoxContainer = null
+## 图书馆子页的页签（总览和别的页上藏着）：键 → 按钮
+var tabs: HBoxContainer = null
+var tab_keys: Dictionary = {}
 var _title: Label = null
+var _camp: Callable
+var _up: Callable
 
 
 func setup(on_back: Callable, on_nav: Callable, on_system: Callable) -> CampBar:
 	name = "CampBar"
 	custom_minimum_size.y = HEIGHT
 	add_theme_constant_override("separation", 14)
-	back_btn = _key("◂ " + UiText.t("meta.camp"), on_back)
+	_camp = on_back
+	back_btn = _key("◂ " + UiText.t("meta.camp"), func(): (_up if _up.is_valid() else _camp).call())
 	back_btn.name = "Back"
 	add_child(back_btn)
 	nav_btn = _key(UiText.t("meta.quick_nav") + " ▼", on_nav)
 	nav_btn.name = "QuickNav"
 	add_child(nav_btn)
+	tabs = UiTheme.hbox(6)
+	tabs.visible = false
+	add_child(tabs)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -76,3 +85,26 @@ func add_reading(label_text: String) -> Label:
 	var value := UiTheme.make_label("", 20, UiTheme.STONE_INK)
 	row.add_child(value)
 	return value
+
+
+func add_tab(key: String, text: String, handler: Callable) -> void:
+	var b := _key(text, handler)
+	b.name = "Tab_" + key
+	b.toggle_mode = true
+	tabs.add_child(b)
+	tab_keys[key] = b
+
+
+## 进了子页 [param key]：页签露出来，左上那颗键改成回 [param up_name]
+func show_tabs(key: String, up: Callable, up_name: String) -> void:
+	_up = up
+	back_btn.text = "◂ " + up_name
+	tabs.visible = true
+	for k: String in tab_keys:
+		(tab_keys[k] as Button).set_pressed_no_signal(k == key)
+
+
+func hide_tabs() -> void:
+	_up = Callable()
+	back_btn.text = "◂ " + UiText.t("meta.camp")
+	tabs.visible = false

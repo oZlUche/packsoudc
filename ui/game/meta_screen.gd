@@ -26,7 +26,6 @@ const PuzzlePanelScript := preload("res://ui/game/puzzle_panel.gd")     # PUZZLE
 const GalleryPanelScript := preload("res://ui/game/gallery_panel.gd")     # GALLERY-01
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")     # 377
 ## 图鉴缩略图之间的空隙；一行几个按宽度算（139）
-const CODEX_GAP := 8
 ## 整屏外边距、列之间的空、顶栏和页之间的空
 const MARGIN := 24.0
 const COL_GAP := 24.0
@@ -44,7 +43,6 @@ const SHELF_TABS := ["alchemy", "stall"]
 ## 作者 2026-12-10「把百科加到书架里」：旧背包那格改成百科 —— 点开不是书架窗，是整本百科（同系统菜单那本，[method open_shelf]）
 const SHELF_CELLS := ["codex", "records", "keepsakes", "achievements", "encyclopedia", ""]
 const SHELF_BOOK := "encyclopedia"
-const SHELF_WIN := Vector2(1100, 820)
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
 const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "market/scene", "nursery": "nursery/scene"}     # 作者 12-24：总览换成 PR 904 重绘的营地，和集市同一张
@@ -92,17 +90,20 @@ var _codex_tiles: Array[CodexTile] = []
 var _variants_popup: Control = null
 var _variant_tiles: Array[CodexTile] = []
 var _codex_tip: HoverTip = null
-## 091：成就页的筛选（"all" / "done" / "todo"）、列表与现在列着的行
-var _ach_filter: String = "all"
-## 图鉴「全部 / 收藏 / 核心见闻」
+## 图书馆：四页的壳子放在这一块里（和壁龛同一处）；图鉴、陈列柜、成就三页
+var _shelf_holder: Control = null
+var _codex: LibraryCodex = null
+var _showcase: LibraryShowcase = null
+var _achievements: LibraryAchievements = null
+## 图鉴里几本见闻、道具那页和顶上的键（都在 [LibraryCodex] 里，测试从这里拿）
 var _journal_page: Control
+var _letters_page: Control
+var _relics_page: Control
+var _songs_page: Control
+var _yard_page: Control
 var _item_page: Control
-var _codex_filter: String = "all"
 var _codex_filter_btns: Dictionary = {}
 var _ach_filter_btns: Dictionary = {}
-var _ach_list: VBoxContainer = null
-var _ach_warn: HeaderTag = null
-var _ach_rows: Array = []
 ## 139：调试台抽屉
 var _drawer: DevDrawer = null
 var _debug_btn: Button = null
@@ -736,13 +737,8 @@ func expedition_board() -> ExpeditionBoard:
 var _old_pack: OldPackClaim = null
 var _old_pack_page: Control = null
 ## PAGES-01：图鉴里的日志页、重做挎包的键、营地送东西的「获得」弹窗
-var _log_page: Control = null
-var _relics_page: Control = null     # RELIC-01
-var _songs_page: VBoxContainer = null     # GATE-01
 var _satchel_key: Button = null
 var _camp_gift_popup: Control = null
-var _letters_page: Control = null
-var _yard_page: Control = null
 var _letter_key: Button = null
 var _fair_key: Button = null
 var _flower: Control = null
@@ -2002,317 +1998,92 @@ func sell(uid: int) -> int:
 
 
 #region 成就页（091，作者定）
-## 成就页：每枚一行 —— 名字、解锁途径、进度、完成给什么；「全部 / 已解锁 / 未解锁」切
+## 成就页（[LibraryAchievements]）
 func _build_achievements(root: Control) -> Control:
-	var page_ := _vbox(8)
-	page_.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(page_)
-	var head := _hbox(8)
-	page_.add_child(head)
-	for pair in [["all", "meta.all"], ["done", "meta.ach_filter_done"], ["todo", "meta.ach_filter_todo"]]:
-		var key: String = pair[0]
-		var b := UiTheme.make_stone_button(UiText.t(pair[1]), func(): show_achievement_filter(key), false, Vector2.ZERO, ACH_FILTER_FONT)     # 乙 石刻：木牌，选中 = 按下的那块
-		b.toggle_mode = true
-		_ach_filter_btns[key] = b
-		head.add_child(b)
-	_ach_warn = HeaderTag.new(UiText.t("meta.ach_unlock_all_on"))     # 226 批三：「全部解锁开着」改一枚警示签；「完成 N / N」进「全部」钮
-	_ach_warn.visible = false
-	head.add_child(_ach_warn)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size.y = 300
-	page_.add_child(scroll)
-	_ach_list = _vbox(8)
-	_ach_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_ach_list)
-	show_achievement_filter("all")
-	return page_
+	_achievements = LibraryAchievements.new()
+	_achievements.setup(flow)
+	root.add_child(_achievements)
+	_ach_filter_btns = _achievements.filter_btns
+	return _achievements
 
 
 ## 切「全部 / 已解锁 / 未解锁」（"all" / "done" / "todo"）并重列
 func show_achievement_filter(key: String) -> void:
 	_fill_shelf("achievements")
-	if not _ach_filter_btns.has(key):
-		key = "all"
-	_ach_filter = key
-	for k in _ach_filter_btns:
-		(_ach_filter_btns[k] as Button).set_pressed_no_signal(k == key)
-	_fill_achievements()
+	_achievements.show_filter(key)
 
 
 ## 现在列着的：[{id, done}]（测试看）
 func achievement_rows() -> Array:
 	_fill_shelf("achievements")
-	return _ach_rows.duplicate()
-
-
-func _fill_achievements() -> void:
-	if _ach_list == null:
-		return
-	UiTheme.clear_children(_ach_list)
-	_ach_rows.clear()
-	var m := flow.meta
-	var total := flow.achievement_defs.size()
-	var done_n := 0
-	for def in flow.achievement_defs:
-		if m.has_achievement(def.id):
-			done_n += 1
-	if _ach_warn != null:
-		_ach_warn.visible = flow.settings != null and flow.settings.unlock_all
-	if _ach_filter_btns.has("all"):
-		(_ach_filter_btns["all"] as Button).text = UiText.t("meta.ach_all_count") % [done_n, total]
-	if total == 0:
-		return     # 226 批二：空态的字删了
-	for def in flow.achievement_defs:
-		var done := m.has_achievement(def.id)
-		if _ach_filter == "done" and not done or _ach_filter == "todo" and done:
-			continue
-		_ach_rows.append({"id": def.id, "done": done})
-		_ach_list.add_child(_achievement_row(def, done))
-
-
-func _achievement_row(def: AchievementDef, done: bool) -> Control:
-	var m := flow.meta
-	var panel := _panel(10)
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var col := _vbox(4)
-	panel.add_child(col)
-	var secret := def.hidden and not done
-	var head := _hbox(12)
-	col.add_child(head)
-	head.add_child(_label((UiText.t("meta.secret") if secret else Names.of(def)), 22, UiPalette.GOOD if done else UiPalette.FG))
-	var status := ""
-	if done:
-		var t := m.achievement_time(def.id)
-		status = UiText.t("meta.ach_done") + (UiText.t("meta.ach_done_date") % Time.get_date_string_from_unix_time(t) if t > 0 else "")
-	elif secret:
-		status = UiText.t("meta.ach_not_done")
-	else:
-		status = UiText.t("meta.ach_progress") % def.progress_text(m)
-	head.add_child(_label(status, 18, UiPalette.GOOD if done else UiPalette.DIM))
-	col.add_child(_wrapped(UiText.t("meta.ach_how") % (UiText.t("meta.secret") if secret else Names.description_of(def)), 20, UiPalette.FG, 700))
-	var opens: Array[String] = []
-	for g in def.grants:
-		opens.append_array(flow.unlock_names(g))
-		if flow.unlock_names(g).is_empty():
-			opens.append(UiText.t("meta.unlock_id") % g)
-	col.add_child(_wrapped(UiText.t("meta.ach_grants") % (UiText.t("hud.buff_sep").join(opens) if not opens.is_empty() else UiText.t("meta.ach_badge_only")), 18, UiPalette.DIM, 700))
-	return panel
+	return _achievements.rows.duplicate()
 #endregion
 
 
-## 088 / 089：图鉴页 —— 跟棋盘的格子无关：所有能获得的道具按稀有度排成**缩略图网格**（一行几个按宽度算，139；能上下滚），
-## 带出过的亮着（右上角写累计件数），没获得的灰的；停在一格上开悬浮窗看属性。特殊道具另起一段
+## 088 / 089：图鉴页（[LibraryCodex]）：所有能获得的道具，带出过的亮着，没获得的灰的；停在一格上开悬浮窗看属性
 func _build_codex(root: Control) -> Control:
-	var m := flow.meta
-	var page_ := _vbox(8)
-	page_.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(page_)
-	var ids: Array = flow.items.ids(true)     # 091：锁着的也列（灰的，写着怎么解锁）
-	if not flow.faith_open():     # 377：万神院没来，图鉴不列信物、赐福版这类信仰道具
-		ids = ids.filter(func(i: StringName) -> bool: return not flow.items.get_def(i).has_faith())
-	ids.sort_custom(func(a: StringName, b: StringName) -> bool:
-		var da := flow.items.get_def(a)
-		var db := flow.items.get_def(b)
-		return da.rarity < db.rarity if da.rarity != db.rarity else String(a) < String(b))
-	# 095（作者定）：派生的赐福版并进原件那一格（ids() 本来就不列赐福版），格子叠影 + 角标，点开弹异体列表
-	# 226 批二：说明行（「图鉴　带出过的点亮 N / N……」）删了
-	# 265：「全部 / 收藏」两块木牌（同成就页那一排）
-	var head := _hbox(8)
-	page_.add_child(head)
-	for pair in [["all", "meta.all"], ["fav", "meta.codex_fav"]]:
-		var key: String = pair[0]
-		var b := UiTheme.make_stone_button(UiText.t(pair[1]), func(): show_codex_filter(key), false, Vector2.ZERO, ACH_FILTER_FONT)
-		b.toggle_mode = true
-		_codex_filter_btns[key] = b
-		head.add_child(b)
-	var title := UiText.pick({"zh":"核心见闻", "en":"Core encounters"})
-	var journal := UiTheme.make_stone_button(title, show_codex_filter.bind("cores"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	journal.toggle_mode = true
-	head.add_child(journal)
-	_codex_filter_btns["cores"] = journal
-	var view := preload("res://ui/widgets/core_journal.gd").new()
-	view.setup(flow)
-	if flow.meta.library_learned:
-		var knowledge := Label.new()
-		knowledge.name = "LibraryKnowledge"
-		knowledge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		knowledge.text = preload("res://ui/game/inverted_library_view.gd").journal()
-		view.get_child(0).add_child(knowledge)
-	if flow.meta.loft_learned:
-		var loft := Label.new()
-		loft.name = "LoftKnowledge"
-		loft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		loft.text = StillLoftBox.journal()
-		view.get_child(0).add_child(loft)
-	if flow.meta.ice_road_learned:
-		var ice := Label.new()
-		ice.name = "IceRoadKnowledge"
-		ice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ice.text = IceRoadBox.journal()
-		view.get_child(0).add_child(ice)
-	if flow.meta.bunkhouse_learned:
-		var bunks := Label.new()
-		bunks.name = "BunkhouseKnowledge"
-		bunks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		bunks.text = BunkhouseBox.journal()
-		view.get_child(0).add_child(bunks)
-	if flow.meta.cloud_learned:
-		var cloud := Label.new()
-		cloud.name = "CloudKnowledge"
-		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		cloud.text = CloudStationBox.journal()
-		view.get_child(0).add_child(cloud)
-	if flow.meta.root_house_learned:
-		var house := Label.new()
-		house.name = "RootHouseKnowledge"
-		house.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		house.text = RootHouseBox.journal()
-		view.get_child(0).add_child(house)
-	if flow.meta.rolling_hold_learned:
-		var hold := Label.new()
-		hold.name = "RollingHoldKnowledge"
-		hold.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hold.text = RollingHoldBox.journal()
-		view.get_child(0).add_child(hold)
-	_journal_page = view
-	page_.add_child(view)
-	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志
-	_log_page.call("setup", flow)
-	page_.add_child(_log_page)
-	var log_key := UiTheme.make_stone_button(UiText.t("pages.title"), show_codex_filter.bind("pages"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	log_key.toggle_mode = true
-	head.add_child(log_key)
-	_codex_filter_btns["pages"] = log_key
-	_relics_page = preload("res://ui/widgets/relics_view.gd").new()     # RELIC-01：旧物差哪几块、在哪张图
-	_relics_page.call("setup", flow)
-	page_.add_child(_relics_page)
-	var relic_key := UiTheme.make_stone_button(UiText.t("relic.title"), show_codex_filter.bind("relics"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	relic_key.toggle_mode = true
-	head.add_child(relic_key)
-	_codex_filter_btns["relics"] = relic_key
-	_letters_page = preload("res://ui/widgets/letters_view.gd").new()     # LETTER-01：守夜人的信
-	_letters_page.call("setup", flow)
-	page_.add_child(_letters_page)
-	var letters_btn := UiTheme.make_stone_button(UiText.t("letters.title"), show_codex_filter.bind("letters"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	letters_btn.toggle_mode = true
-	head.add_child(letters_btn)
-	_codex_filter_btns["letters"] = letters_btn
-	_songs_page = UiTheme.vbox(18)     # GATE-01：唱曲的唱过的几段
-	page_.add_child(_songs_page)
-	var songs_btn := UiTheme.make_stone_button(UiText.t("gate.songs"), show_codex_filter.bind("songs"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	songs_btn.toggle_mode = true
-	head.add_child(songs_btn)
-	_codex_filter_btns["songs"] = songs_btn
-	_yard_page = preload("res://ui/widgets/yard_notes.gd").new()     # YARD-01：院子里见过的动静
-	_yard_page.call("setup", flow)
-	page_.add_child(_yard_page)
-	var yard_btn := UiTheme.make_stone_button(UiText.t("yard.title"), show_codex_filter.bind("yard"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	yard_btn.toggle_mode = true
-	head.add_child(yard_btn)
-	_codex_filter_btns["yard"] = yard_btn
-	var scroll := UiTheme.vscroll()
-	_item_page = scroll
-	scroll.custom_minimum_size.y = 300
-	page_.add_child(scroll)
-	var inner := _vbox(10)
-	scroll.add_child(inner)
-	var grid := GridContainer.new()
-	grid.add_theme_constant_override("h_separation", CODEX_GAP)
-	grid.add_theme_constant_override("v_separation", CODEX_GAP)
-	inner.add_child(grid)
-	_codex_grids.append(grid)
-	for id in ids:
-		var def := flow.items.get_def(id)
-		var tile := _codex_tile_for(def)
-		grid.add_child(tile)
-		_codex_tiles.append(tile)
-	show_codex_filter("all")
-	if not m.changed.is_connected(_refilter_codex):
-		m.changed.connect(_refilter_codex)     # 收藏变了：「收藏」档跟着增减
-	fit_codex_to_width(SHELF_WIN.x)     # 进树之前先给个列数，布局好了按真宽度重算
-	scroll.resized.connect(func(): fit_codex_to_width(scroll.size.x))
-	return page_
+	_codex = LibraryCodex.new()
+	_codex.setup(flow, _codex_tile_for)
+	root.add_child(_codex)
+	_codex_tiles.append_array(_codex.tiles)
+	_codex_filter_btns = _codex.keys
+	_codex_grids.append(_codex.grid)
+	_journal_page = _codex.books["cores"]
+	_letters_page = _codex.books["letters"]
+	_relics_page = _codex.books["relics"]
+	_songs_page = _codex.books["songs"]
+	_yard_page = _codex.books["yard"]
+	_item_page = _codex.item_page
+	if not flow.meta.changed.is_connected(_refilter_codex):
+		flow.meta.changed.connect(_refilter_codex)     # 收藏变了：「收藏」档跟着增减
+	return _codex
 
 
-## 265：图鉴切「全部 / 收藏」（"all" / "fav"）：收藏档只露收藏了的种类（异体并在原件格里，任一收藏就露）
+## 265：图鉴切「全部 / 已点亮 / 未点亮 / 收藏」或一本见闻（[method LibraryCodex.show_page]）
 func show_codex_filter(key: String) -> void:
 	_fill_shelf("codex")
-	if not _codex_filter_btns.has(key):
-		key = "all"
-	_journal_page.visible = key == "cores"
-	_log_page.visible = key == "pages"
-	_letters_page.visible = key == "letters"
-	_relics_page.visible = key == "relics"
-	if key == "relics":
-		_relics_page.call("refresh")
-	if key == "letters":
-		_letters_page.call("refresh")
-	(_codex_filter_btns["letters"] as Button).visible = WatchLetters.came(flow.meta) > 0     # 一封没来过就不列
-	_item_page.visible = not key in ["cores", "pages", "letters", "relics", "songs", "yard"]
-	_songs_page.visible = key == "songs"
-	(_codex_filter_btns["songs"] as Button).visible = GateCallers.songs(flow.meta) > 0
-	if key == "songs":
-		UiTheme.clear_children(_songs_page)
-		for i in GateCallers.songs(flow.meta):
-			_songs_page.add_child(UiTheme.make_wrapped(UiText.pick(GateCallers.SONGS[i]), 20, UiPalette.FG, 700.0))
-	_yard_page.visible = key == "yard"
-	if key == "yard":
-		_yard_page.call("refresh")
-	(_codex_filter_btns["yard"] as Button).visible = not flow.meta.yard.seen.is_empty()     # 一样没见过就不列
-	_codex_filter = key
-	for k in _codex_filter_btns:
-		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
-	_refilter_codex()
+	_codex.show_page(key)
 
 
 func codex_filter() -> String:
-	return _codex_filter
+	return _codex.shown if _codex != null else "all"
 
 
 func _refilter_codex() -> void:
-	if _codex_grids.is_empty():
-		return
-	for tile in (_codex_grids[0] as GridContainer).get_children():
-		var t := tile as CodexTile
-		t.visible = _codex_filter != "fav" or t.variants.any(func(v): return v != null and ItemFavorites.has((v as ItemDef).id)) or (t.def != null and ItemFavorites.has(t.def.id))
+	if _codex != null:
+		_codex.refilter()
 
 
-## 特殊道具（088）：不进背包、不能生成，拿到过的点亮。261：原来在图鉴页底下一段，搬进书架上自己那一格的窗
+## 特殊道具（088）归陈列柜（[LibraryShowcase]）：不进背包、不能生成，拿到过的点亮
 func _build_keepsakes(root: Control) -> Control:
-	var m := flow.meta
-	var page_ := _vbox(8)
-	page_.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(page_)
-	var keeps: Array = flow.items.keepsake_ids()
-	keeps.sort()
-	var kgrid := UiTheme.grid(_codex_grids[0].columns, CODEX_GAP)
-	page_.add_child(kgrid)
-	_codex_grids.append(kgrid)
-	for id in keeps:
-		var def := flow.items.get_def(id)
-		var tile := CodexTile.new(def, m.has_keepsake(id), 0, font)
+	_showcase = LibraryShowcase.new()
+	_showcase.setup(flow, func(def: ItemDef, lit: bool) -> CodexTile:
+		var tile := CodexTile.new(def, lit, 0, font)
 		_wire_tile(tile)
-		kgrid.add_child(tile)
-		_codex_tiles.append(tile)
-	return page_
+		return tile)
+	root.add_child(_showcase)
+	_codex_tiles.append_array(_showcase.keep_tiles)
+	return _showcase
 
 
-## 139：图鉴一行放几个 —— 让缩略图占满 [param width]（扣掉竖滚动条），至少一个
+func showcase() -> LibraryShowcase:
+	_fill_shelf("keepsakes")
+	return _showcase
+
+
+## 139：图鉴一行放几个（[method LibraryCodex.columns_for]）
 static func codex_columns_for(width: float) -> int:
-	return maxi(1, floori((width - 14.0 + CODEX_GAP) / (CodexTile.SIZE.x + CODEX_GAP)))
+	return LibraryCodex.columns_for(width)
 
 
 func fit_codex_to_width(width: float) -> void:
 	_fill_shelf("codex")
-	var cols := codex_columns_for(width)
-	for g in _codex_grids:
-		g.columns = cols
+	_codex.fit(width)
 
 
 func codex_columns() -> int:
 	_fill_shelf("codex")
-	return _codex_grids[0].columns if not _codex_grids.is_empty() else 0
+	return _codex.grid.columns
 
 
 ## 095：一件（含它的异体）的格子：原件在前、各神的赐福版按 id 排；任一点亮格子就亮
@@ -2441,6 +2212,7 @@ func _build_shelf(root: Control) -> Control:
 	_shelf_view.open_requested.connect(open_shelf)
 	holder.add_child(_shelf_view)
 	holder.resized.connect(_fit_shelf_view)
+	_shelf_holder = holder
 	_refresh_shelf_labels()
 	return holder
 
@@ -2507,38 +2279,21 @@ func shelf_view() -> ShelfView:
 	return _shelf_view
 
 
-## 四扇窗：压暗的底 + 居中一块石板（1100 × 820），标题 + 右上「关」；内容照原来那几页
+## 图书馆四页（百科另开，见 [method open_shelf]）：和壁龛同一块地方，翻到哪页哪页露出来；内容头一回翻到才建
 func _build_shelf_windows() -> void:
 	_shelf_windows.clear()
 	for pair in [["codex", _build_codex], ["records", _build_records], ["keepsakes", _build_keepsakes], ["achievements", _build_achievements]]:
 		var key: String = pair[0]
-		var shade := ColorRect.new()
-		shade.name = "ShelfWindow_" + key
-		shade.z_index = 10
-		shade.color = Color(0.04, 0.05, 0.07, OVERLAY_SHADE)
-		shade.mouse_filter = Control.MOUSE_FILTER_STOP
-		add_child(shade)
-		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		shade.gui_input.connect(func(e: InputEvent):     # 点窗外 = 关
-			if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-				close_shelf())
-		var center := CenterContainer.new()
-		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		shade.add_child(center)
-		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var frame := OverlayFrame.new(16)
-		frame.custom_minimum_size = SHELF_WIN
-		frame.set_title(UiText.t("shelf.title_" + key))
-		frame.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_shelf)))
-		center.add_child(frame)
-		var cloth := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)     # 窗里垫原来那块粗布（浅底墨字），内容照旧
-		cloth.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		cloth.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		frame.content.add_child(cloth)
+		var cloth := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)
+		cloth.name = "ShelfWindow_" + key
+		cloth.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cloth.visible = false
+		_shelf_holder.add_child(cloth)
 		_shelf_pending[key] = (pair[1] as Callable).bind(cloth)
-		shade.visible = false
-		_shelf_windows[key] = shade
-	_codex_tip = HoverTip.new()     # 图鉴、信物两扇窗共用的悬浮窗，压在窗上面
+		_shelf_windows[key] = cloth
+	for key: String in ["codex", "records", "keepsakes", "achievements", SHELF_BOOK]:
+		_bar.add_tab(key, UiText.t("menu.encyclopedia" if key == SHELF_BOOK else "shelf.title_" + key), open_shelf.bind(key))
+	_codex_tip = HoverTip.new()     # 图鉴、陈列柜共用的悬浮窗
 	add_child(_codex_tip)
 
 
@@ -2547,7 +2302,7 @@ func _fill_shelf(key: String) -> void:
 	if not _shelf_pending.has(key):
 		return
 	if key == "keepsakes":
-		_fill_shelf("codex")     # 信物窗的网格跟着图鉴窗的列数走（_codex_grids[0] 一直是图鉴那块）
+		_fill_shelf("codex")     # 计数按图鉴在前、特殊道具在后
 	var build: Callable = _shelf_pending[key]
 	_shelf_pending.erase(key)
 	build.call()
@@ -2565,8 +2320,8 @@ func records_window() -> RunRecordsWindow:
 	return _records
 
 
-## 开书架上一格的窗（"codex" / "records" / "keepsakes" / "achievements"）；不在书架页就先切过去。
-## "encyclopedia"（作者 2026-12-10）：开整本百科，盖在基地上，「返回」/ Esc 关掉回书架
+## 翻到图书馆的一页（"codex" / "records" / "keepsakes" / "achievements" / "encyclopedia"）；不在图书馆就先切过去。
+## 图书馆稿：五页和总览同一块地方，顶上一排页签互相跳，【图书馆】/ Esc 回总览
 func open_shelf(key: String) -> void:
 	if not _shelf_windows.has(key) and key != SHELF_BOOK:
 		return
@@ -2574,40 +2329,49 @@ func open_shelf(key: String) -> void:
 		show_tab("shelf")
 	close_shelf()
 	_shelf_open = key
+	_shelf_view.visible = false
+	_bar.show_tabs(key, close_shelf, UiText.t("meta.tab_shelf"))
 	if key == SHELF_BOOK:
 		var book = EncyclopediaScreenScript.new()
 		book.screen = GameFlow.Screen.ENCYCLOPEDIA
 		book.flow = flow
 		book.font = font
 		book.back = close_shelf
-		book.z_index = 10
+		book.in_page = true
 		_shelf_book = book
-		add_child(book)
+		_shelf_holder.add_child(book)
+		book.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		book.open({})
-		ModalFocus.open(_shelf_book)
 		return
 	_fill_shelf(key)
-	if key == "codex":
-		show_codex_filter(_codex_filter)     # LETTER-01：窗只建一次，来了新信这里补上
 	(_shelf_windows[key] as Control).visible = true
-	if key == "records" and _records != null:
-		_records.show_list()
-	ModalFocus.open(_shelf_windows[key])
+	match key:
+		"codex":
+			_codex.show_page(_codex.shown)     # LETTER-01：页只建一次，来了新信这里补上
+		"records":
+			_records.show_list()
+		"keepsakes":
+			_showcase.refresh()
+		"achievements":
+			_achievements.refresh()
 
 
+## 收起翻开的那页，回到壁龛总览
 func close_shelf() -> void:
 	if _shelf_book != null:
-		ModalFocus.close(_shelf_book)
+		_shelf_holder.remove_child(_shelf_book)
 		_shelf_book.queue_free()
 		_shelf_book = null
-	elif _shelf_open != "":
-		ModalFocus.close(_shelf_windows[_shelf_open])
 	close_variants()
 	if _codex_tip != null:
 		_codex_tip.release()
 	for k in _shelf_windows:
 		(_shelf_windows[k] as Control).visible = false
 	_shelf_open = ""
+	if _shelf_view != null:
+		_shelf_view.visible = true
+	if _bar != null:
+		_bar.hide_tabs()
 
 
 func shelf_open() -> String:

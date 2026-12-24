@@ -93,14 +93,14 @@ func redraw() -> void:
 	medal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(medal)
 	var own := LevelPickPanel.icon_of_def(flow.buff_defs.get(id, null) as RunBuffDef)
-	var icon := TextureRect.new()
-	icon.texture = own if own != null else UiTheme.art_cached("faith/" + String(rules.god_of(id)))
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.modulate = UiTheme.INK if own != null else Color.WHITE
-	icon.position = Vector2.ONE * (MEDAL - ICON) * 0.5
-	icon.size = Vector2.ONE * ICON
-	medal.add_child(icon)
+	var pic := TextureRect.new()
+	pic.texture = own if own != null else UiTheme.art_cached("faith/" + String(rules.god_of(id)))
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.modulate = UiTheme.INK if own != null else Color.WHITE
+	pic.position = Vector2.ONE * (MEDAL - ICON) * 0.5
+	pic.size = Vector2.ONE * ICON
+	medal.add_child(pic)
 	var kind := UiTheme.make_label(kind_text(id) + ("" if versions.size() < 2 else ("  ↓" if up else "  ↑")), 14, LevelPickPanel.LAYER_INK)
 	kind.name = "Kind"
 	kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

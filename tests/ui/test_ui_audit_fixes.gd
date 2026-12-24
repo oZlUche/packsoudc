@@ -53,7 +53,7 @@ static func frame_records(t: TestCase, root: Window) -> void:
 		t.check(not records._item_tip.is_showing(), "closing window releases tooltip even if pinned")
 		records.show()
 		records.show_list()
-		t.eq(records._item_tip, null, "returning list releases tooltip owner")
+		t.check(not records._item_tip.is_showing(), "relisting leaves no tooltip open")
 	root.remove_child(records)
 	records.free()
 	Support._cleanup()
@@ -133,18 +133,20 @@ static func frame_modal_focus_scroll_key(t: TestCase, root: Window) -> void:
 
 
 static func frame_record_text(t: TestCase, root: Window) -> void:
-	t.begin("UI audit · long record columns reflow without shrinking the selected text tier")
-	var row := RecordRow.new()
-	root.add_child(row)
-	row.size = Vector2(700, 44)
-	row.setup(["Run 1000", "11-30 18:59", "A long English chapter name", "Andreus", "Extracted", "979 points", "Worth 9999 · 999 coins", "999 steps"], UiPalette.GOOD)
-	row._reflow()
-	t.check(row.custom_minimum_size.y > 44.0, "long columns add height instead of losing characters")
-	for i in row.columns.size():
-		t.eq(row.column_size(i), UiTheme.sz(20), "column keeps selected font size")
-		t.check(row._paragraph(i).get_size().y + 16.0 <= row.custom_minimum_size.y, "wrapped content fits measured row")
-	root.remove_child(row)
-	row.free()
+	t.begin("UI audit · long record entries reflow without shrinking the selected text tier")
+	var cols := ["Run 1000", "11-30 18:59", "A long English chapter name", "Andreus", "Defeated · lost to the core after a long fight", "979 points"]
+	var row := RunRecordsWindow.entry_of(cols, func(): pass)
+	var short := RunRecordsWindow.entry_of(["Run 1", "11-30 18:59", "", "", "Extracted", "9 points"], func(): pass)
+	for r: Button in [row, short]:
+		root.add_child(r)
+		r.size = Vector2(300, 44)
+		r.notification(CanvasItem.NOTIFICATION_DRAW)     # 按键画的时候才按现宽折行（平时下一帧自己画）
+	t.check(row.autowrap_mode != TextServer.AUTOWRAP_OFF and not row.clip_text, "long entries wrap, never clip")
+	t.check(row.get_minimum_size().y > short.get_minimum_size().y, "long entries add height instead of losing characters")
+	t.eq(row.get_theme_font_size("font_size"), short.get_theme_font_size("font_size"), "entry keeps selected font size")
+	for r: Button in [row, short]:
+		root.remove_child(r)
+		r.free()
 
 
 static func frame_settings_remake(t: TestCase, root: Window) -> void:

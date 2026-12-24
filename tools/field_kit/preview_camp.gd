@@ -75,6 +75,13 @@ func run() -> void:
 		["pantheon_open", func(): _screen.pantheon_panel().select(&"sun")],
 		["god_cards", func(): _screen.pantheon_panel().open_book()],
 		["god_cards_stats", func(): _screen.pantheon_panel().book.toggle_stats()],
+		["lib", _show_library.bind("")],
+		["lib_codex", _show_library.bind("codex")],
+		["lib_records", _show_library.bind("records")],
+		["lib_case", _show_library.bind("keepsakes")],
+		["lib_case_pick", func(): _screen.showcase().start_picking(4)],
+		["lib_ach", _show_library.bind("achievements")],
+		["lib_book", _show_library.bind("encyclopedia")],
 		["nursery", _show_nursery],
 		["nursery_gear", func():
 			_screen.nursery_panel().show_plot(1)
@@ -213,6 +220,45 @@ func _show_nursery() -> void:
 		Nursery.advance(m, "preview%d" % k)
 	_screen.show_tab("nursery")
 	_screen.nursery_panel().show_group(&"veg")
+
+
+## 图书馆：点亮一半道具，过几局，摆几件
+func _show_library(page: String) -> void:
+	var m := _flow.meta
+	if m.showcase.is_empty():
+		var ids := _flow.items.ids(true)
+		for i in ids.size():
+			if i % 3 != 0:
+				m.codex[String(ids[i])] = 1 + i % 4
+		for id in _flow.items.keepsake_ids().slice(0, 2):
+			m.grant_keepsake(StringName(String(id)))
+		_flow.help_pages = GameFlow.load_help_pages()
+		_flow.achievement_defs = GameFlow.load_achievements()
+		_flow.chapters = GameFlow.load_chapters()
+		_flow.buff_defs = RunBuffs.load_all()
+		m.showcase.assign([&"broadsword", &"blessed_shield", &"blessed_longbow", &"bone_greatsword"])
+		for i in 6:
+			var r := RunResult.new()
+			r.outcome = &"defeated" if i == 2 else &"extracted"
+			r.reason = &"vitality_depleted" if i == 2 else &"extract"
+			r.chapter_id = _flow.chapters[0].id
+			r.character_id = _flow.characters[0].id
+			r.value = 400 + 90 * i
+			r.steps = 31 + i
+			r.battles_won = 7 + i
+			r.run_level = 6
+			r.scale_id = &"medium"
+			r.ended_at = 1766500000 + 5000 * i
+			for id in ids.slice(10 * i, 10 * i + 14):
+				r.carried.append(ItemInstance.create(_flow.items.get_def(id)))
+			r.carried.append(ItemInstance.create(_flow.items.get_def(ids[10 * i])))
+			for id: StringName in [&"god_sun_sunbath", &"god_sun_dusk", &"god_sun_noon"]:
+				r.cards.append({"id": id, "count": 1 + i % 2})
+			m.absorb(r)
+	_screen._refresh()
+	_screen.show_tab("shelf")
+	if page != "":
+		_screen.open_shelf(page)
 
 
 ## 手挑一件最贵的
