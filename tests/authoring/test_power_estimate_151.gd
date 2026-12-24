@@ -8,7 +8,7 @@ extends RefCounted
 ## 作者定了改数还是接受之后从这里删掉
 const KNOWN_OFF := ["blessed_longbow", "bone_greatsword", "bonefang_dagger",
 	"boneiron_club", "bonesteel_greatsword", "brazier_hook", "composite_bow", "decapitator_blade",
-	"dragoon_lance", "duelist_rapier", "execution_blade", "executioner_axe", "festering_blade", "flame_meteor_maul",
+	"dragoon_lance", "duelist_rapier", "execution_blade", "executioner_axe", "festering_blade", "flame_meteor_maul", "foreman_pick",
 	"frost_bonesteel_greatsword", "glazed_knife", "granite_maul", "heavy_crossbow", "longbow", "matriarch_talon", "meteor_maul", "mithril_sword",
 	"ship_anchor", "spiked_club", "steel_bow", "steel_crossbow", "steel_greatsword", "storm_maul", "swift_darts", "thunder_boneiron_club",
 	"thunder_maul", "tide_whip", "toll_pike", "toll_ruler"]

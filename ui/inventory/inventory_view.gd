@@ -183,6 +183,12 @@ var foe_zone: StringName = &"":
 		if foe_zone != v:
 			foe_zone = v
 			queue_redraw()
+## MINE-BOSS-03：监工几秒一镐（定点），灯路上的秒数按它算
+var foe_swing := 0:
+	set(v):
+		if foe_swing != v:
+			foe_swing = v
+			queue_redraw()
 var foe_low := BoardSlide.FLAT:
 	set(v):
 		if foe_low != v:

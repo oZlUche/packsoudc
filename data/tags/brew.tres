@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TagDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/tag_def.gd" id="1_8b548"]
+
+[resource]
+script = ExtResource("1_8b548")
+id = &"brew"
+display_name = "酒水"
+display_names = {
+"en": "Brew"
+}
+description = "（内部）酿桶里出来的酒水：每场战斗喝掉一瓶，一趟最多带三瓶。"
+descriptions = {
+"en": "(Internal) Brews from the barrel: one is drunk each battle, at most three per trip."
+}
+tip = false
+category = "internal"
+internal = true

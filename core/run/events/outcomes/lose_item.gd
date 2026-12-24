@@ -18,6 +18,8 @@ enum Where { BOARD, STORAGE, BOTH }
 @export var tags: Array[StringName] = []
 ## MAP03-E：不是没了，是从棋盘掉到地上（还能捡回来）。只从棋盘拿
 @export var to_ground: bool = false
+## CHAIN-02：选项里讲明要交出去的那件（BY_ID）：锁着的、独一的也交
+@export var even_kept: bool = false
 
 
 func apply(ctx: EventContext) -> void:
@@ -61,7 +63,7 @@ func _choose(ctx: EventContext) -> Dictionary:
 	else:
 		cands = ItemPick.candidates(ctx.containers(from), include_bags)
 	# 事件方案 2026-11-11 §2.6：锁定的、独一的不拿（和 HasItem 的 takeable 同一批）
-	cands = cands.filter(func(c: Dictionary) -> bool: return EventContext.takeable(c["inst"] as ItemInstance, include_bags) and EventContext.has_tags((c["inst"] as ItemInstance).def, tags))
+	cands = cands.filter(func(c: Dictionary) -> bool: return (even_kept or EventContext.takeable(c["inst"] as ItemInstance, include_bags)) and EventContext.has_tags((c["inst"] as ItemInstance).def, tags))
 	if pick == Pick.TOP_ROW:
 		cands = _topmost(cands)
 	var mode: int = int(ItemPick.Mode.RANDOM) if pick == Pick.TOP_ROW else int(pick)
