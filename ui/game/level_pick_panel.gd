@@ -435,14 +435,6 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 	return btn
 
 
-## KEYS-01：翻页键 = 换一页牌
-func key_page(by: int) -> bool:
-	if not _pages.visible or _page + by < 0 or _page + by >= _pages.get_child_count():
-		return false
-	_select_page(_page + by)
-	return true
-
-
 func _open_advance() -> void:
 	if _advance_dirs.size() < 2:
 		return

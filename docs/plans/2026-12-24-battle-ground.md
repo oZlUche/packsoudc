@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [TERRAIN-01](../collaboration/推进/发布/2026-12-24-内容第三十二批.md#terrain-01) | 六种战场地形 | claude-3 | `claude/project-thread-3zv1xb` | 已入 main #3312 |
-> | [TERRAIN-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十八批.md#terrain-even-01) | 不重摆也打得下去 | claude-4 | `collab/terrain-even-01-r1` | 已交，结果见[记录](../collaboration/推进/工作中/claude-4/TERRAIN-EVEN-01.md) |
+> | [TERRAIN-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十八批.md#terrain-even-01) | 不重摆也打得下去 | claude-4 | `collab/terrain-even-01-r1` | 已入 main #3435 |
 >
 > 全稿都已接手。
 
