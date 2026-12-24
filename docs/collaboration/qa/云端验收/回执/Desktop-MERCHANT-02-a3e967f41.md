@@ -1,0 +1,3 @@
+Desktop MERCHANT-02 #3135 · 独立验收 Codex · 2026-12-24T04:10:44Z · 验收中
+
+行商八牌 · a231b1b4ef567f0be98a06ff221a278f355032b9 → main a3e967f417b3b323cd4ff8a9ac4221465a73dc27
