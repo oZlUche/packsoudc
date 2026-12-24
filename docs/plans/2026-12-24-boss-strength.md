@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [BOSS-TUNE-01](../collaboration/推进/发布/2026-12-24-内容第二十八批.md#boss-tune-01) | 各图首领强度对齐 | claude-2 | `collab/boss-tune-01-r1` | 已指定，待开工 |
+> | [BOSS-TUNE-01](../collaboration/推进/发布/2026-12-24-内容第二十八批.md#boss-tune-01) | 各图首领强度对齐 | claude-2 | `collab/boss-tune-01-r1` | 已开工（12-24） |
 >
 > 全稿都已接手。
 
