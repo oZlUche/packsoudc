@@ -856,6 +856,7 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	OddBagMarks.under(self)     # BAG-PACK-04
 	_draw_roots()
 	if idle_tint:
 		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
@@ -964,6 +965,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	OddBagMarks.over(self)     # BAG-PACK-04
 	_draw_straps()
 	_draw_garden()
 	_draw_fungus()

@@ -6,6 +6,9 @@
 class_name PackBagModule
 extends RunModule
 
+## 说给玩家的一句（井口袋掉了东西）
+signal said(text: String)
+
 const ID := &"pack_bags"
 ## 探险日志袋认的四类事
 const DEEDS: Array[String] = ["search", "shop", "rest", "battle"]
@@ -33,6 +36,7 @@ func install(run: RunState) -> void:
 		return
 	_run = run
 	_link(run.travel, &"moved", _on_moved)
+	_link(run, &"stepped", _on_stepped)     # 走完了才掉：这时脚下已经是新地点的地面
 	_link(run.events, &"search_closed", _on_search_closed)
 	_link(run.events, &"shop_opened", _on_shop_opened)
 	_link(run.events, &"rested", _on_rested)
@@ -175,6 +179,23 @@ func _name(uid: int) -> String:
 ## 能动用的：没被店里、行商的货占着
 func _free(it: ItemInstance) -> bool:
 	return not ShopSession.blocks(_run, it.uid) and not _run._merchant_owns(it.uid)
+
+
+## BAG-PACK-04：井口袋的洞边挨着的东西不够了，悬着的那件走到这里掉在地上
+func _drop_loose() -> void:
+	if _run == null or _run.board == null:
+		return
+	for it in OddBags.loose(_run.board):
+		if _run.board.keeps(it.uid) or not _run.storage.can_admit(it.def):
+			continue
+		_run.board.remove(it.uid)
+		_run.storage.admit(it)
+		said.emit(UiText.t("tip.odd_well_fell") % Names.of_item(it))
+
+
+func _on_stepped(_node: int, reason: StringName) -> void:
+	if reason != &"wait":
+		_drop_loose()
 
 
 func _on_moved(intent: MoveIntent, _first: bool) -> void:
@@ -509,6 +530,7 @@ func donate(bag: ItemInstance, uid: int, meal: StringName) -> bool:
 func dispose() -> void:
 	if _run != null:
 		_unlink(_run.travel, &"moved", _on_moved)
+		_unlink(_run, &"stepped", _on_stepped)
 		_unlink(_run.events, &"search_closed", _on_search_closed)
 		_unlink(_run.events, &"shop_opened", _on_shop_opened)
 		_unlink(_run.events, &"rested", _on_rested)

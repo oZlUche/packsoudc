@@ -2188,6 +2188,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 	if items_ == null:
 		return
 	board_.begin_batch()
+	board_.rehanging = true     # BAG-PACK-04：悬着的那件可能排在撑着它的前面
 	for row in layout:
 		if not (row is Dictionary):
 			continue
@@ -2211,6 +2212,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 				owner.star_core.borrow(inst.uid)
 			var source := "supply" if row.has(SUPPLY_KEY) else String(row.get("source", "layout"))
 			owner.record_source(inst, source, [], int(row.get("source_uid", -1)))
+	board_.rehanging = false
 	board_.end_batch()
 
 

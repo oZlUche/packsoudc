@@ -21,6 +21,8 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"mirror_pack", &"mirror_pack_fine", &"mirror_pack_master", &"rift_bag", &"rift_bag_long", &"rift_bag_master",
 	&"patch_bag", &"patch_bag_fine", &"patch_bag_master", &"greed_pouch", &"greed_pouch_thick", &"greed_pouch_master",
 	&"escort_pouch", &"shuttle_case",
+	&"checker_bag", &"checker_bag_fine", &"checker_bag_master", &"well_bag", &"well_bag_wide", &"well_bag_master",     # BAG-PACK-04
+	&"tide_line_bag", &"tide_line_bag_wide", &"tide_line_bag_master", &"nesting_bag", &"nesting_bag_wide", &"nesting_bag_master",
 	&"quilted_coat", &"bark_vest", &"bone_harness", &"glazed_scale", &"runecloth_robe", &"stone_mantle", &"wicker_shield", &"mirror_shield",
 	&"tuning_fork", &"lead_bob", &"blank_clasp", &"candle_stub", &"slow_sand", &"twin_knot", &"cracked_bell", &"counting_rods",
 	&"fire_jar", &"lime_pouch", &"caltrops", &"acid_vial",
