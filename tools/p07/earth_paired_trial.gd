@@ -237,8 +237,9 @@ func _do(step: String) -> void:
 	var s := _single
 	var w := _pair
 	match step:
-		"off":
-			pass
+		"off":     # LIVE-EARTH-01：默认开着，先关掉看没有入口
+			_flow.settings.earth_trial = false
+			_panel.refresh()
 		"on":
 			_flow.settings.earth_trial = true
 			_panel.refresh()

@@ -1,0 +1,99 @@
+{
+  "id": "event_night_price_list",
+  "title": "打烊了",
+  "titles": {
+    "en": "Closed for the Night"
+  },
+  "text": "价目单上写着三样东西。",
+  "texts": {
+    "en": "Three things are on the price list."
+  },
+  "options": [
+    {
+      "label": "买{reward_name}（{reward_price}）",
+      "labels": {
+        "en": "Buy the {reward_name} ({reward_price})"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "reward_key": "price_list:0",
+          "reward_price_mult": 0.9
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "reward_key": "price_list:0",
+          "reward_price_mult": 0.9
+        },
+        {
+          "type": "give_pick_item",
+          "key": "price_list"
+        }
+      ]
+    },
+    {
+      "label": "买{reward_name}（{reward_price}）",
+      "labels": {
+        "en": "Buy the {reward_name} ({reward_price})"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "reward_key": "price_list:1",
+          "reward_price_mult": 0.9
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "reward_key": "price_list:1",
+          "reward_price_mult": 0.9
+        },
+        {
+          "type": "give_pick_item",
+          "slot": 1,
+          "key": "price_list"
+        }
+      ]
+    },
+    {
+      "label": "买{reward_name}（{reward_price}）",
+      "labels": {
+        "en": "Buy the {reward_name} ({reward_price})"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "reward_key": "price_list:2",
+          "reward_price_mult": 0.9
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "reward_key": "price_list:2",
+          "reward_price_mult": 0.9
+        },
+        {
+          "type": "give_pick_item",
+          "slot": 2,
+          "key": "price_list"
+        }
+      ]
+    },
+    {
+      "label": "「再想想。」",
+      "labels": {
+        "en": "\"Let me think.\""
+      },
+      "outcomes": [
+        {
+          "type": "next_event",
+          "event": "event_night_sleeping_shop"
+        }
+      ]
+    }
+  ]
+}

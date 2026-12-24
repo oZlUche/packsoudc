@@ -40,8 +40,8 @@ func _go() -> void:
 	for i in setup._chapters.size():
 		if setup._chapters[i].id == &"free_mode":
 			setup.choose_chapter(i)
-	setup.show_page(0)
-	setup.open_bar(setup.BAR_RULE)
+	setup.show_page(2)
+	setup.open_extras(true)
 	setup.choose_rule(BoardVow.ONE_BAG)
 	await _shot("setup", 60)
 	f.vow = BoardVow.NO_DROP

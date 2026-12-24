@@ -72,6 +72,7 @@ func _more_controls(bg: Control) -> void:
 	for cid in EarthTrial.CARDS:
 		var c: StringName = cid
 		var b := StoneChip.toggle(_card_name(c), func(): _flip(c))
+		(b as StoneChip).set_state_ink("on", UiTheme.STONE_INK)     # LIVE-EARTH-01：勾上和没勾用同一种刻字色，原来勾上的看不清
 		b.set_pressed_no_signal(earth().has_card(c))
 		card_keys[c] = b
 		row.add_child(b)

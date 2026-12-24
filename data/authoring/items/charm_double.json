@@ -1,0 +1,21 @@
+{
+  "id": "charm_double",
+  "display_name": "重字符",
+  "display_names": {
+    "en": "Twice Slip"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "charm",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

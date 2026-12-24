@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Random Nodes"
   },
-  "category": "map",
-  "order": 1,
+  "group": "map_place",
+  "order": 15,
   "text": "抵达随机点时，你可能遇到战斗、搜索点、商店、休息点、宝箱或事件。具体有哪些可能、各有多大机会，取决于地图规则。随机点不会直接变成精英点或核心点。\n\n揭晓后，鼠标悬停即可查看地点详情。再次经过不会重新抽取。\n\n如果遇上战斗，对手在你抵达时才确定。除了所在区域的危险程度，走过的步数和搜索次数也可能让你遇上更强的对手。",
   "texts": {
     "en": "A random node may reveal a battle, a search spot, a shop, a rest spot, a chest or an event. The map determines the possibilities and their odds. A random node never reveals an elite battle or the Core directly.\n\nOnce you arrive, hover over the node to see its details. Returning won't reroll it.\n\nIf a fight breaks out, your opponent is chosen when you arrive. Local danger, steps taken and searches made can all influence how tough a foe you face."

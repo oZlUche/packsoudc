@@ -193,7 +193,7 @@ static func run_vendor(t: TestCase) -> void:
 	var g := _ground_ids(s)
 	t.check(s.events.choose(0), "投币")
 	t.eq(s.wallet.balance, 0, "扣 20")
-	t.check(_ground_ids(s).has(String(part[0])) and _ground_ids(s).size() == g.size() + 1, "机关零件落地")
+	t.check(_ground_ids(s).has(String(part[0])) and _ground_ids(s).size() == g.size() + 2, "两件机关零件落地")
 	s.dispose()
 	# 撬钱箱
 	var s2 := _at(c, &"event_clock_vendor")
@@ -210,7 +210,7 @@ static func run_vendor(t: TestCase) -> void:
 
 
 static func run_lockers(t: TestCase) -> void:
-	t.begin("HOUR-EVENT-01 · 小柜：交一枚黄铜齿轮换金属旧物；没有齿轮灰掉写出要什么；锁着的不算；慢慢撬倒计时 −3、加工材料 ×1")
+	t.begin("HOUR-EVENT-01 · 小柜：交一枚黄铜齿轮换金属旧物；没有齿轮灰掉写出要什么；锁着的不算；慢慢撬倒计时 −1、加工材料 ×3")
 	var c := E._content()
 	var def: EventDef = c.events[&"event_clock_lockers"]
 	var s := _at(c, &"event_clock_lockers")
@@ -235,11 +235,12 @@ static func run_lockers(t: TestCase) -> void:
 	t.check(_ground_ids(s).has(String(curio[0])), "落在地上")
 	s.dispose()
 	var s2 := _at(c, &"event_clock_lockers")
-	t.eq(int((_out(def, 1, PassTime) as PassTime).actions), 3, "定义写倒计时 3")
+	t.eq(int((_out(def, 1, PassTime) as PassTime).actions), 1, "定义写倒计时 1")
 	var sup := EventRewards.frozen(s2.events.pending_node(), &"workshop_supplies")
 	var clock := s2.travel.clock.total
 	t.check(s2.events.choose(1), "慢慢撬")
-	t.eq(s2.travel.clock.total, clock + 3, "倒计时 −3")
+	t.eq(s2.travel.clock.total, clock + 1, "倒计时 −1")
+	t.eq(sup.size(), 3, "冻结了三件")
 	t.check(_ground_ids(s2).has(String(sup[0])), "加工材料落地")
 	s2.dispose()
 

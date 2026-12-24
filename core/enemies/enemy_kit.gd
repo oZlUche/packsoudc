@@ -11,6 +11,8 @@ extends RefCounted
 const WILD_META := &"wild"
 ## FOE-EVEN-01：这块棋盘上每件的伤害乘多少（悬浮窗照它写，数和真打一样）
 const HIT_META := &"hit"
+## 战前那张棋盘上记着的敌人定义：主武器自己的倍率按它算（BOSS-TUNE-01）
+const FOE_META := &"foe"
 
 
 ## 这个点里有没有敌人
@@ -155,6 +157,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_hp(spec, content)
 	scale_stamina(spec, content)
 	scale_damage(spec, content, own_hit(def, content))
+	scale_main_damage(spec, def)
 	scale_speed(spec, content)
 	apply_traits(spec, def)
 	apply_reinforce(spec, content)
@@ -296,12 +299,26 @@ static func scale_damage(spec: CombatantSpec, content: Dictionary, own := 1.0) -
 		return
 	var f := StatMath.from_float(k)
 	for it in spec.items:
-		if it.stats != null and it.stats.has(&"damage"):
-			var v := it.stats.ensure(&"damage")
-			v.base = StatMath.mul(v.base, f)
-			v.flat = StatMath.mul(v.flat, f)
-		for entry in it.loaded:
-			entry["damage"] = StatMath.mul(int(entry.get("damage", 0)), f)
+		_scale_item_damage(it, f)
+
+
+static func _scale_item_damage(it: CompiledItem, f: int) -> void:
+	if it.stats != null and it.stats.has(&"damage"):
+		var v := it.stats.ensure(&"damage")
+		v.base = StatMath.mul(v.base, f)
+		v.flat = StatMath.mul(v.flat, f)
+	for entry in it.loaded:
+		entry["damage"] = StatMath.mul(int(entry.get("damage", 0)), f)
+
+
+## BOSS-TUNE-01：主武器在这名敌人手里的伤害倍率（[member EnemyDef.main_damage]），和难度的倍率相乘
+static func scale_main_damage(spec: CombatantSpec, def: EnemyDef) -> void:
+	if def.main_damage == 1.0 or def.signature.is_empty():
+		return
+	var f := StatMath.from_float(def.main_damage)
+	for it in spec.items:
+		if it.def_id == def.signature[0]:
+			_scale_item_damage(it, f)
 
 
 ## 360 A6：首领加速 —— 速度倍率（每件的触发速度 haste 与耐力回复一起乘，等于行动间隔除以它）。写的是最终值，1 不写

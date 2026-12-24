@@ -1,0 +1,19 @@
+{
+  "id": "no_paid_exit",
+  "display_name": "付费撤离关闭",
+  "display_names": {
+    "en": "No Paid Exit"
+  },
+  "order": 6,
+  "ranks": [
+    {
+      "text": "不设付费撤离点，只剩会关闭的那个",
+      "texts": {
+        "en": "No paid extraction point; only the closing one remains"
+      },
+      "fields": {
+        "no_paid_extract": true
+      }
+    }
+  ]
+}

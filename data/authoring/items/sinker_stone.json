@@ -1,0 +1,43 @@
+{
+  "id": "sinker_stone",
+  "display_name": "沉底石",
+  "display_names": {
+    "en": "Sinker Stone"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 4,
+  "tags": [
+    "trinket"
+  ],
+  "material": "stone",
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_mods": [
+      {
+        "stat": "stamina_cost",
+        "mode": "MULT",
+        "amount": -10
+      },
+      {
+        "stat": "haste",
+        "mode": "MULT",
+        "amount": -4
+      }
+    ]
+  }
+}

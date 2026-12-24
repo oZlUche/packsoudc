@@ -158,7 +158,7 @@ func tip_line(inst: ItemInstance) -> String:
 	if _run == null or paused or inst == null or not _run.board.has_item(inst.uid):
 		return ""
 	if FoldedGoods.held(inst):
-		return UiText.t("pack.folded")
+		return UiText.t("line.baled" if FoldedGoods.baled(inst) else "pack.folded")
 	match PackBags.kind_of(inst.def):
 		"":
 			return ""
@@ -255,7 +255,7 @@ func brew(bag: ItemInstance, a: int, b: int) -> bool:
 ## 袋里折着的那一组；没有 = null
 func parcel(bag: ItemInstance) -> ItemInstance:
 	for uid in _run.board.contents_of(bag.uid):
-		if FoldedGoods.held(_run.board.get_item(uid)):
+		if FoldedGoods.held(_run.board.get_item(uid)) and not FoldedGoods.baled(_run.board.get_item(uid)):
 			return _run.board.get_item(uid)
 	return null
 
@@ -263,7 +263,7 @@ func parcel(bag: ItemInstance) -> ItemInstance:
 ## 棋盘上随便哪儿折着的（一趟同时只能折一组）
 func _any_parcel() -> ItemInstance:
 	for raw in _run.board.items():
-		if FoldedGoods.held(raw as ItemInstance):
+		if FoldedGoods.held(raw as ItemInstance) and not FoldedGoods.baled(raw as ItemInstance):
 			return raw as ItemInstance
 	return null
 
@@ -462,10 +462,10 @@ func _costs() -> Dictionary:
 			var intent := MapNavigator.resolve_step(_run.map, at, next)
 			if intent == null or done.has(next):
 				continue
-			var bill := travel.quote(intent, int(best[at]["paid"]), -1, {}, travel.clock.total + int(best[at]["cost"]), int(best[at].get("cuts", 0)))
+			var bill := travel.quote(intent, int(best[at]["paid"]), -1, {}, travel.clock.total + int(best[at]["cost"]), int(best[at].get("cuts", 0)), int(best[at].get("stars", 0)))
 			var sum := int(best[at]["cost"]) + int(bill["actions"])
 			if not best.has(next) or sum < int(best[next]["cost"]):
-				best[next] = {"cost": sum, "paid": int(bill["paid"]), "cuts": int(best[at].get("cuts", 0)) + int(bill["cut"])}
+				best[next] = {"cost": sum, "paid": int(bill["paid"]), "cuts": int(best[at].get("cuts", 0)) + int(bill["cut"]), "stars": int(bill["stars"])}
 	var out := {}
 	for k: int in best:
 		out[k] = int(best[k]["cost"])

@@ -14,12 +14,13 @@ script = ExtResource("3_xy3nt")
 [sub_resource type="Resource" id="Resource_chmtq"]
 script = ExtResource("4_vm311")
 pool = &"metal_salvage"
+count = 3
 
 [sub_resource type="Resource" id="Resource_oopux"]
 script = ExtResource("5_c8ln2")
-text = "炉渣裂开，你从灰里取出了{reward_name}。"
+text = "炉渣裂开，你从灰里取出了{reward_names}。"
 texts = {
-"en": "The slag cracks, and you lift the {reward_name} out of the ash."
+"en": "The slag cracks, and you lift the {reward_names} out of the ash."
 }
 
 [sub_resource type="Resource" id="Resource_veqcp"]
@@ -36,12 +37,13 @@ script = ExtResource("3_xy3nt")
 [sub_resource type="Resource" id="Resource_8op4q"]
 script = ExtResource("4_vm311")
 pool = &"worked_wood"
+count = 2
 
 [sub_resource type="Resource" id="Resource_lugre"]
 script = ExtResource("5_c8ln2")
-text = "你卸下锈钉，留下腐坏的部分，收起{reward_name}。"
+text = "你卸下锈钉，留下腐坏的部分，收起{reward_names}。"
 texts = {
-"en": "You draw out the rusted nails, leave the rotten parts and keep the {reward_name}."
+"en": "You draw out the rusted nails, leave the rotten parts and keep the {reward_names}."
 }
 
 [sub_resource type="Resource" id="Resource_4su73"]

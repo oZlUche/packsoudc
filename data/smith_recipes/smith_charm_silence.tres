@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_w14o1"]
+
+[resource]
+script = ExtResource("1_w14o1")
+id = &"smith_charm_silence"
+output = &"charm_silence"
+inputs = {
+"crystal_shards": 2,
+"linen_bolt": 1
+}
+output_count = 2
+group = "charm"

@@ -299,6 +299,8 @@ static func leave(run: RunState) -> bool:
 		return false
 	run.rolling_hold.inside = false
 	run.rolling_hold.done = true
+	if run.rolling_hold.pushes > 0:
+		SidePick.offer(run, &"rolling_hold")
 	return true
 
 

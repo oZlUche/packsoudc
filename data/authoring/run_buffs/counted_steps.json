@@ -1,0 +1,15 @@
+{
+  "id": "counted_steps",
+  "display_name": "照着数的步子",
+  "display_names": {
+    "en": "Counted Steps"
+  },
+  "description": "走路不花倒计时",
+  "descriptions": {
+    "en": "Walking doesn't use up the Countdown"
+  },
+  "duration_steps": 3,
+  "tags": [
+    "on_foot"
+  ]
+}

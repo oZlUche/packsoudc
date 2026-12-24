@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_h3x6h"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_1knh1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/sky_turn.gd" id="3_1cshx"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_1f1vd"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_tvcpr"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="6_ydheu"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="7_0rwgl"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="8_c4q86"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_ixnlk"]
+
+[sub_resource type="Resource" id="Resource_k4h70"]
+script = ExtResource("3_1cshx")
+what = &"stars"
+
+[sub_resource type="Resource" id="Resource_y21rl"]
+script = ExtResource("4_1f1vd")
+text = "他从头数起。"
+texts = {
+"en": "He starts over from one."
+}
+
+[sub_resource type="Resource" id="Resource_2s1v6"]
+script = ExtResource("1_h3x6h")
+label = "「我没说话。」（这一局首领以前所有点的类型都看得见）"
+labels = {
+"en": "\"I didn't say anything.\" (See every location before the boss)"
+}
+outcomes = Array[ExtResource("2_1knh1")]([SubResource("Resource_k4h70"), SubResource("Resource_y21rl")])
+
+[sub_resource type="Resource" id="Resource_58dyp"]
+script = ExtResource("6_ydheu")
+pool = &"fallen_stars"
+key = &"star"
+
+[sub_resource type="Resource" id="Resource_kc00b"]
+script = ExtResource("4_1f1vd")
+text = "他看了你一眼，把一颗递过来：{reward_name}。"
+texts = {
+"en": "He looks at you, then hands one over: {reward_name}."
+}
+
+[sub_resource type="Resource" id="Resource_xrp15"]
+script = ExtResource("1_h3x6h")
+label = "「少了一颗。」（一件晶石，优良到史诗）"
+labels = {
+"en": "\"There's one missing.\" (One crystal, Uncommon to Epic)"
+}
+outcomes = Array[ExtResource("2_1knh1")]([SubResource("Resource_58dyp"), SubResource("Resource_kc00b")])
+
+[sub_resource type="Resource" id="Resource_6p02k"]
+script = ExtResource("7_0rwgl")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_f2hs8"]
+script = ExtResource("3_1cshx")
+what = &"xp"
+
+[sub_resource type="Resource" id="Resource_a84ww"]
+script = ExtResource("8_c4q86")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_ftike"]
+script = ExtResource("1_h3x6h")
+label = "「一起数。」（倒计时 −{pass_time_actions}，经验 +{sky_xp}）"
+labels = {
+"en": "\"Let's count together.\" (Countdown −{pass_time_actions}; XP +{sky_xp})"
+}
+requires = Array[ExtResource("5_tvcpr")]([SubResource("Resource_a84ww")])
+outcomes = Array[ExtResource("2_1knh1")]([SubResource("Resource_6p02k"), SubResource("Resource_f2hs8")])
+
+[resource]
+script = ExtResource("9_ixnlk")
+id = &"event_night_count_stars"
+title = "数星星的人"
+titles = {
+"en": "The Star Counter"
+}
+text = "「一共是……你一说话我就忘了。」"
+texts = {
+"en": "\"That makes... You spoke, and now I've lost count.\""
+}
+options = Array[ExtResource("1_h3x6h")]([SubResource("Resource_2s1v6"), SubResource("Resource_xrp15"), SubResource("Resource_ftike")])

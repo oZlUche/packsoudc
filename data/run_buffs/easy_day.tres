@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_3w7f2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fqtwu"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_tqfve"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_rl3lj"]
+
+[resource]
+script = ExtResource("4_rl3lj")
+id = &"easy_day"
+display_name = "什么事都没有"
+display_names = {
+"en": "Nothing Happening"
+}
+description = "下一场战斗，对手生命少一成"
+descriptions = {
+"en": "In the next battle, the enemy has a tenth less HP"
+}
+one_battle = true
+tags = Array[StringName]([&"easy_day"])

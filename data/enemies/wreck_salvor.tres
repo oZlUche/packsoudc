@@ -25,6 +25,7 @@ base_stats = {
 signature = Array[StringName]([&"salvage_fork"])
 item_tags = Array[StringName]([&"burst", &"remedy", &"armor", &"food", &"shield"])
 signature_by_strength = {
+"1": ["club"],
 "2": ["round_shield"]
 }
 loadout = SubResource("Resource_kvo8v")

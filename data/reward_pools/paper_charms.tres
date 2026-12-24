@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="RewardPool" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/reward_pool_entry.gd" id="1_dmnrv"]
+[ext_resource type="Script" path="res://core/run/events/reward_pool.gd" id="2_id0py"]
+
+[sub_resource type="Resource" id="Resource_tn34a"]
+script = ExtResource("1_dmnrv")
+item = &"charm_haste"
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_66a67"]
+script = ExtResource("1_dmnrv")
+item = &"charm_silence"
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_gpc5s"]
+script = ExtResource("1_dmnrv")
+item = &"charm_guard"
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_o6gw8"]
+script = ExtResource("1_dmnrv")
+item = &"charm_double"
+
+[sub_resource type="Resource" id="Resource_i17ml"]
+script = ExtResource("1_dmnrv")
+item = &"charm_borrow"
+
+[sub_resource type="Resource" id="Resource_3clg8"]
+script = ExtResource("1_dmnrv")
+item = &"charm_blank"
+
+[resource]
+script = ExtResource("2_id0py")
+id = &"paper_charms"
+display_name = "纸符"
+entries = Array[ExtResource("1_dmnrv")]([SubResource("Resource_tn34a"), SubResource("Resource_66a67"), SubResource("Resource_gpc5s"), SubResource("Resource_o6gw8"), SubResource("Resource_i17ml"), SubResource("Resource_3clg8")])

@@ -20,8 +20,8 @@ static func route(root: Window, prefix: String = PREFIX, lang := "", switches: A
 	if lang != "":
 		UiText.lang = lang
 	var flow: GameFlow = g.flow
-	for k in switches:
-		flow.settings.set(k, true)
+	for k in GameSettings.EARTH_SWITCHES:
+		flow.settings.set(k, switches.has(k))
 	Formal.open_temple(flow, TempLayers.EARTH)
 	var out := {"g": g, "flow": flow, "run": null, "a": null, "b": null}
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, TempLayers.EARTH)

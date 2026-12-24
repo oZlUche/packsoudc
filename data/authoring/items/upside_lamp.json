@@ -1,0 +1,39 @@
+{
+  "id": "upside_lamp",
+  "display_name": "倒着点的灯",
+  "display_names": {
+    "en": "Upside-Down Lamp"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 4,
+  "weight": 2,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5.0
+        },
+        "effects": [
+          {
+            "type": "change_resource",
+            "amount": 12.0
+          }
+        ]
+      }
+    ]
+  }
+}

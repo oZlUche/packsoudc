@@ -9,8 +9,8 @@ display_name = "天候"
 display_names = {
 "en": "Weather"
 }
-category = &"map"
-order = 12
+group = &"map_start"
+order = 29
 text = "同一张主图，每一趟的天候可能不同。每种天候带来一样好处和一样坏处，整趟不变。
 
 去过一张图，它的天候才会换。放着不去，下次还是这个。"

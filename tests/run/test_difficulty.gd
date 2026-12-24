@@ -173,7 +173,7 @@ static func run_flow_unlock(t: TestCase) -> void:
 
 
 static func frame_run_screens(t: TestCase, root: Window) -> void:
-	t.begin("难度 · 开局屏只列能选的、挑了就按它开；局外屏有解锁开关")
+	t.begin("难度 · 铜板没解锁压灰；局外屏开了铜板就能加点，按选择开局")
 	Support.cleanup("difficulty")
 	var game = load(GAME).instantiate()
 	game.save_path = SAVE
@@ -197,30 +197,26 @@ static func frame_run_screens(t: TestCase, root: Window) -> void:
 	for gi in setup._chapters.size():
 		if setup._chapters[gi].id == &"free_mode":
 			setup.choose_chapter(gi)
-	t.eq(setup._diff_block.flipper.label.text, "", "当前难度 0 级是空白卡（180 补四：全空）")
-	t.check(setup._diff_block.plus_btn.disabled and setup._diff_block.minus_btn.disabled, "只有普通一档：加减都灰")
+	t.check(setup._pact_plate.open_btn.disabled and not flow.pact_open(), "466：铜板没解锁，「开启挑战」压灰")
 	t.check(not flow.available_difficulties().has(hard), "新的局外：进阶没解锁，不列")
-	t.check(setup.difficulty() != null and setup.difficulty().requires_unlock == &"", "默认选的是普通")
+	t.eq(setup.difficulty().id, &"normal", "默认是普通")
 
 	flow.to_main_menu()
 	flow.show_meta()
 	var meta_screen = game.base()
 	t.eq(meta_screen.screen, GameFlow.Screen.META, "→ 局外屏")
-	t.check(meta_screen._unlock_btns.has(hard.requires_unlock), "局外屏有这个解锁的开关")
-	t.check(meta_screen.toggle_unlock(hard.requires_unlock), "解锁")
+	t.check(meta_screen._unlock_btns.has(Pact.UNLOCK), "466：局外屏有铜板的解锁开关")
+	t.check(meta_screen.toggle_unlock(Pact.UNLOCK), "解锁铜板")
 	flow.new_run()
 	setup = game.base()
 	for gi2 in setup._chapters.size():
 		if setup._chapters[gi2].id == &"free_mode":
 			setup.choose_chapter(gi2)
-	t.check(not setup._diff_block.plus_btn.disabled, "解锁后能往上加一档")
-	var idx := flow.available_difficulties().find(hard)
-	t.check(idx >= 0, "进阶在能选的里")
-	setup.choose_difficulty(idx)
-	t.eq(setup.difficulty(), hard, "挑了进阶")
-	t.eq(setup._diff_block.flipper.label.text, setup.difficulty_numeral(hard.level), "罗马数字跟着变")
-	t.check(hard.challenge != "" and setup._diff_block.scroll.text().contains(hard.challenge), "羊皮纸列出这一级的挑战：%s" % setup._diff_block.scroll.text())
-	t.check(setup._diff_block.plus_btn.disabled and not setup._diff_block.minus_btn.disabled, "到顶：加灰、减亮")
+	t.check(not setup._pact_plate.open_btn.disabled, "解锁后铜牌能点")
+	setup.set_pact(Pact.legacy(3))
+	var want: DifficultyDef = setup.difficulty()
+	t.eq(want.points, Pact.points(Pact.legacy(3)), "摆上的点数")
+	t.eq(setup._pact_plate.flipper.label.text, PactPlate.counter_text(want.points), "计数器跟着变")
 	var went := false
 	for seed_ in range(1, 30):
 		setup.choose_scale(&"")     # 180：种子是按章节默认配置找的（开局屏默认第一档规模）
@@ -230,8 +226,8 @@ static func frame_run_screens(t: TestCase, root: Window) -> void:
 			break
 	t.check(went, "出发")
 	if went:
-		t.eq(flow.run.difficulty_id, hard.id, "一局记着进阶")
-		t.eq(flow.run.vitality.maximum, (flow.characters[0].vitality_max if not flow.characters.is_empty() else Vitality.PLACEHOLDER_MAX) + _vitality_bonus(hard),
+		t.eq(flow.run.difficulty_id, Pact.ID, "一局记着契约难度")
+		t.eq(flow.run.vitality.maximum, (flow.characters[0].vitality_max if not flow.characters.is_empty() else Vitality.PLACEHOLDER_MAX) + _vitality_bonus(want),
 			"体力上限 = 角色的 + 难度的修饰")
 	game.queue_free()
 	Support.cleanup("difficulty")

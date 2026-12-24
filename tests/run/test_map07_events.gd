@@ -67,8 +67,8 @@ static func _pick(t: TestCase, eid: StringName, i: int, hurt: int = 0) -> Array:
 
 static func run_options(t: TestCase) -> void:
 	t.begin("MAP07-F · 每个选项：体力、倒计时、钱、落地的东西")
-	t.eq(_pick(t, TABLES, 0), [0, 1, 0, ["ship_nail", "ship_nail"]], "起钉子")
-	t.eq(_pick(t, TABLES, 1), [-1, 0, 20, ["linen_bolt"]], "掀桌布")
+	t.eq(_pick(t, TABLES, 0), [0, 1, 0, ["ship_nail", "ship_nail", "ship_nail", "ship_nail", "ship_nail", "ship_nail"]], "起钉子")
+	t.eq(_pick(t, TABLES, 1), [-1, 0, 40, ["linen_bolt"]], "掀桌布")
 	t.eq(_pick(t, TABLES, 2), [0, 0, 0, []], "扶椅子")
 	t.eq(_pick(t, LOG, 0), [0, 2, 45, []], "写上已到港")
 	t.eq(_pick(t, LOG, 2), [0, 0, 0, []], "合上")

@@ -15,6 +15,8 @@ static var KINDS: Array = [
 	[PassTime, "time", "event.cost_time"],
 	[FaithActive, "faith", "event.cost_faith"],
 ]
+## EVENT-EVEN-01：也算这种代价，图标和说法用 [member KINDS] 里同一种的：传送落地花的行动钟
+static var ALSO: Array = [[Teleport, "time"]]
 
 
 ## 这个选项的代价（按 [member KINDS] 的顺序，不重复）：后果里的花费 + 条件里的信仰
@@ -38,12 +40,25 @@ static func kinds_of(opt: EventOption) -> Array[String]:
 static func _kind_of(thing: Object) -> String:
 	if thing == null:
 		return ""
-	for row in KINDS:
+	if thing is NextEventRandom:     # EVENT-EVEN-01：碰运气、可能扣体力的，扣的那一下在后一段里
+		return "vitality" if _may_hurt(thing as NextEventRandom) else ""
+	for row in KINDS + ALSO:
 		if is_instance_of(thing, row[0]):
 			if thing is ChangeMoney and (thing as ChangeMoney).amount >= 0 and (thing as ChangeMoney).reward_key == &"":     # 303：按奖励定价的是付钱
 				return ""
+			if thing is Teleport and (thing as Teleport).action_cost <= 0:
+				return ""
 			return String(row[1])
 	return ""
+
+
+static func _may_hurt(x: NextEventRandom) -> bool:
+	for id: Variant in x.events:
+		var path := ContentPaths.asset_file("events", String(id))
+		var def := load(path) as EventDef if ResourceLoader.exists(path) else null
+		if def != null and def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(y: EventOutcome) -> bool: return y is SpendVitality)):
+			return true
+	return false
 
 
 ## 「代价：耗体力、花钱」（按钮的悬浮提示）

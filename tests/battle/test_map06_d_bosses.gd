@@ -6,6 +6,7 @@ extends RefCounted
 const H := preload("res://tests/battle/test_effect_system.gd")
 const Bosses := preload("res://tests/enemies/test_map03_ridge_bosses.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
+const LightBoss := preload("res://tests/enemies/light_boss.gd")
 const Prebattle := preload("res://ui/game/prebattle_screen.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const Base := preload("res://tests/run/test_p00_baseline.gd")
@@ -211,9 +212,9 @@ static func run_hive_fire(t: TestCase) -> void:
 
 
 static func run_numbers(t: TestCase) -> void:
-	t.begin("MAP06-D · 首领数值：老树生命约 620、格挡约 3、横扫 26；熊生命约 560、格挡约 2、熊掌 30；敌情各写自己那条")
+	t.begin("MAP06-D · 首领数值：老树生命约 2160、格挡约 3、横扫 70；熊生命约 1728、格挡约 2、熊掌 74；敌情各写自己那条")
 	var c := _c()
-	for row: Array in [[&"elder_tree", 620.0, 3.0, 26.0, 2.6], [&"hive_bear", 560.0, 2.0, 30.0, 3.0]]:
+	for row: Array in [[&"elder_tree", 2160.0, 3.0, 70.0, 2.6], [&"hive_bear", 1728.0, 2.0, 74.0, 3.0]]:
 		var spec := Bosses._foe(c, row[0], TIER, 0)
 		t.check(absf(StatMath.to_float(spec.max_hp) - row[1]) <= 6.0, "%s 生命 %s" % [row[0], StatMath.to_float(spec.max_hp)])
 		t.check(absf(StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK)) - row[2]) <= 0.1, "%s 格挡 %s" % [row[0], StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK))])
@@ -232,7 +233,7 @@ const FIRE := [["mage_staff", Vector2i(2, 2)], ["fire_crystal", Vector2i(0, 2)],
 static func _wins(c: TestSupport.Content, board: GridInventory, boss: StringName) -> int:
 	var n := 0
 	for i in FIGHTS:
-		n += 1 if Trio._fight(c, _me(board, 300.0), boss, TIER, i).winner == 0 else 0
+		n += int(BattleSim.run(_me(board, 300.0), LightBoss.spec_of(Trio._build(c, boss, TIER, i)["content"], c), Trio._rng(["fight", i])).winner == 0)
 	return n
 
 
@@ -281,7 +282,7 @@ static func run_choice(t: TestCase) -> void:
 	t.begin("MAP06-D · 正式开局：三名首领机会一样，数值照设计；迹象各说各的；读档不换")
 	var c := Base._content()
 	var seen := {}
-	var says := {&"elder_tree": ["往一个方向歪", "合抱老树", 620.0], &"hive_bear": ["嗡嗡声", "驮蜂巢的熊", 560.0], &"ring_counter": ["树桩", "数年轮的樵夫", 750.0]}
+	var says := {&"elder_tree": ["往一个方向歪", "合抱老树", 2160.0], &"hive_bear": ["嗡嗡声", "驮蜂巢的熊", 1728.0], &"ring_counter": ["树桩", "数年轮的樵夫", 750.0]}
 	for s in 60:
 		var f := _start(t, c, 100 + s)
 		if f == null:

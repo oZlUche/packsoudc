@@ -1,0 +1,9 @@
+{
+  "id": "fuse_twin_mirror",
+  "inputs": [
+    "mirror_shield",
+    "turned_mirror"
+  ],
+  "output": "twin_mirror",
+  "adjacent": true
+}

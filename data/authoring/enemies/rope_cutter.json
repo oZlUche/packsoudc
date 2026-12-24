@@ -9,7 +9,7 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 180,
+    "max_hp": 155,
     "block": 1
   },
   "signature": [
@@ -23,8 +23,12 @@
     "shield"
   ],
   "signature_by_strength": {
+    "1": [
+      "shortsword"
+    ],
     "2": [
-      "round_shield"
+      "round_shield",
+      "shortsword"
     ]
   },
   "loadout": {

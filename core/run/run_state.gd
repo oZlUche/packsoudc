@@ -55,6 +55,8 @@ var library_destination := -1
 var library_enabled := false
 var library_learned := false
 var loft_learned := false
+## AREA-EVEN-01：离开前摆出来的三选一（[SidePick]）
+var side_pick := {}
 ## HIDDEN-03 冰下的路（[IceRoad]）；这一局没有为空
 var ice_road := {}
 ## 以前走过冰下的路：开局就认得入口。开局时由 [GameFlow] 传进来
@@ -158,11 +160,15 @@ var field_rest_used := false
 var ballast_spent := false
 ## GLOVE-01：这一图靴子用过几次（[BootsRun]）：{"felt": 毡靴少付过几次, "soft": 软底鞋走过去了}
 var boots: Dictionary = {}
+## CURSE-01：六件有毛病的东西这一局的账（[CursedRun]）
+var cursed: Dictionary = {}
 ## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
 var hourglass_station_invalid_save := false
 var station_destination := false
 ## 本局实战记录，局终去重后才写入图鉴。
 var core_encounter: Dictionary = {}
+## LINE-01：这一局回炉看出来的词条线索（[AffixClues]），结算时并进营地
+var affix_clues: Array[String] = []
 var core_reward := {}
 var core_reward_box: GridInventory
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
@@ -546,9 +552,11 @@ static func start(
 				first.dispose()
 			ItemInstance._next_uid = uid
 	EnemyPlacer.arrange_map(s.map, p_items)     # 165：预设图里没写位置的敌人道具（与相邻组）在这里摆一次、记进内容
-	if s.pool != null and Pace.on(s, "elite_origins"):
-		EliteOrigin.roll_map(s)     # ELITE-MOD-01：点上是谁都定了、配装也摆好了再抽
-		TerrainRoll.roll_map(s)     # TERRAIN-01
+	if s.pool != null:
+		if Pace.on(s, "elite_origins"):
+			EliteOrigin.roll_map(s)     # ELITE-MOD-01：点上是谁都定了、配装也摆好了再抽
+		if Pace.on(s, "terrain"):
+			TerrainRoll.roll_map(s)     # TERRAIN-01
 	if not (p_difficulty != null and p_difficulty.no_paid_extract and p_chapter.profile == &""):
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
 	if p_difficulty != null and p_chapter.profile == &"":
@@ -932,6 +940,7 @@ func finish_library_visit() -> bool:
 		return false
 	library.stage = 4
 	_offer_loot(box)
+	SidePick.offer(self, &"library")
 	return true
 
 
@@ -1062,6 +1071,8 @@ func try_extract() -> bool:
 		return false     # MAP07-A：船往右歪，绳梯够不着
 	if hooks.moving_leave():
 		return false     # AREA-02：先结账
+	if SidePick.holds_home(self):
+		return false     # AREA-EVEN-01：先挑一件
 	if not events.pay_extract_fee(node):
 		return false
 	_abandon_sessions()
@@ -1093,7 +1104,7 @@ func leave_by_bag(exit_id: int) -> bool:
 
 ## EXTRACT-01：搭货车、等到信号烟 —— 人不在撤离点上，不收钱，照撤离结算。[param why] 进结算与战绩
 func leave_early(why: StringName) -> bool:
-	if phase != Phase.ON_MAP:
+	if phase != Phase.ON_MAP or (why == SideAreaDef.HOME and SidePick.holds_home(self)):
 		return false
 	_abandon_sessions()
 	_set_phase(Phase.EXTRACTED, why)
@@ -1519,7 +1530,12 @@ func battle_board(low: int = NOW) -> GridInventory:
 
 ## TECH-NEW-01：开战那一刻称包，先放地上的那件不算
 func fight_load_level() -> int:
-	return int(on_fight_board(encumbrance_level))
+	return int(on_fight_board(battle_load_level))
+
+
+## STAR-LINES-02：这一场负重实际按第几档算（星轨【压舱】会低一档）
+func battle_load_level() -> int:
+	return StarRoad.fight_level(self, encumbrance_level())
 
 
 ## 照这一场的背包（不含先放地上的那件）问一句只读的话
@@ -1554,7 +1570,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	# 129：负重减益（急速给每件参战道具，耐力回复 / 上限按基线折成真值给基线；不碰伤害）
 	var scale_on := encumbrance != null and RuleBreakers.active(board, RuleBreakers.SCALE) != null
 	if encumbrance != null:
-		var enc := encumbrance.combat_mods(encumbrance_level(), baseline)
+		var enc := encumbrance.combat_mods(battle_load_level(), baseline)
 		if scale_on:     # UNIQUE-01【逆秤】
 			enc["baseline"] = RuleBreakers.keep_regen(enc["baseline"])
 		input.mods.append_array(enc["items"])
@@ -1569,6 +1585,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
 	if boot_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
+	CursedRun.sync_heart(self)     # CURSE-01
+	CursedRun.feed_weapons(self, input)
 	if int(fair.get("sugar", 0)) > 0:     # FAIR-01：卖糖的
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(CampFair.SUGAR_STAMINA)))
 	var warmth := GateCallers.warmth(self)     # GATE-01：唱曲的住了一晚
@@ -1625,6 +1643,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 		SkillHundredPerk.graft(self, spec)     # SKILL-HUNDRED-01【百器成招】：包里的东西轮流出招
 	ItemChangeRun.read_books(self, spec)     # TRANSFORM-01
+	CursedRun.finish(self, spec)     # CURSE-01
 	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
 	RoleRun.of(self).compile(self, spec)     # 478
 	star_core.put_lines(self, spec)     # STAR-LINES-01
@@ -1782,7 +1801,8 @@ func haul_frame() -> Dictionary:
 func carry_capacity() -> int:
 	if character == null or character.weight_capacity <= 0:
 		return 0
-	return buff_context().carry_capacity_of(character.weight_capacity)
+	var cap := buff_context().carry_capacity_of(character.weight_capacity)
+	return cap + floori(cap * StarRoad.capacity(self) / 100.0)     # STAR-LINES-02
 
 
 ## 现在第几级（0 = 轻装）。这一章没开负重恒为 0
@@ -1820,6 +1840,8 @@ func refresh_encumbrance() -> void:
 		travel.spare_spent = _spend_spare
 		travel.load_cuts = _load_cuts     # GLOVE-01
 		travel.cut_spent = _spend_cut
+		travel.star_step = func(intent: MoveIntent, mult: int, stars: int) -> Dictionary: return StarRoad.step(self, intent, mult, stars)     # STAR-LINES-02
+		travel.star_taken = func(intent: MoveIntent, used: bool) -> void: StarRoad.stepped(self, intent, used)
 		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
@@ -1859,10 +1881,15 @@ func _step_mult(intent: MoveIntent) -> int:
 	var base := travel.action_cost_mult if travel != null else 1
 	if encumbrance == null or travel == null or not travel.walks_back(intent):
 		return base
-	var half := HaulRelief.return_half(board, haul_frame()["cuts"])
-	if half <= 0:
+	if HaulRelief.return_half(board, haul_frame()["cuts"]) <= 0:
 		return base
-	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, road_weight() - half), carry_capacity()))
+	return encumbrance.travel_mult_of(encumbrance.level_of(step_weight(intent), carry_capacity()))
+
+
+## 这一步算超重用的重量：走回头路时折返包里的只算一半
+func step_weight(intent: MoveIntent) -> int:
+	var half := HaulRelief.return_half(board, haul_frame()["cuts"]) if travel.walks_back(intent) else 0
+	return maxi(0, road_weight() - half)
 #endregion
 
 
@@ -2100,6 +2127,7 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 	var session := events.current_search if events != null else null
 	if session == null or session.kind != SearchSession.KIND_SEARCH:
 		return
+	StarRoad.found(self, session)     # STAR-LINES-02
 	for inst in session.last_new:
 		record_source(inst, "search")
 		note_found(inst)
@@ -2359,6 +2387,8 @@ func difficulty_from_snapshot() -> DifficultyDef:
 	var def := ResourceSnapshot.build(data) as DifficultyDef
 	if def == null or def.id != difficulty_id:
 		return null
+	if not def.pact.is_empty():
+		def.pact = Pact.clean(def.pact)     # 466：JSON 往返把级数变成小数，整回 {String: int}
 	if ItemErosion.retired(self):
 		for mech in def.mechanics:
 			if mech is ErosionMechanic:
@@ -2511,6 +2541,12 @@ static func tempers_chests(p_chapter: ChapterDef) -> bool:
 		and p_chapter.map_source != null and p_chapter.map_source.mode == MapSource.Mode.RANDOM
 
 
+## 不花钟的步子：上升风（WEATHER-02）、牌子上的「往前走」（SIGN-01）
+func wire_free_steps() -> void:
+	if weather == Weather.UPDRAFT or map.layout_meta.has(RoadSigns.KEY):
+		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i) or RoadSigns.free_step(self, i)
+
+
 func _wire_events() -> void:
 	events = NodeEvents.new(map)
 	travel.moved.connect(func(intent: MoveIntent, _first: bool): LockedStore.arrived(self,locked_store,intent))
@@ -2569,6 +2605,7 @@ func _wire_events() -> void:
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
 	hooks.register(&"water_searches", func(node: MapNode) -> int: return Weather.water_searches(self, node))
+	hooks.register(&"search_sooner", func(node: MapNode) -> int: return StarRoad.sooner(self, node))
 	hooks.register(&"has_buff_tag", has_buff_tag)
 	hooks.register(&"move_rep", move_rep)
 	hooks.register(&"take_side", func(side: StringName, other: StringName, gain: int, lose: int) -> Dictionary: return Sides.take(events.meta, side, other, gain, lose, items))
@@ -2576,6 +2613,7 @@ func _wire_events() -> void:
 	hooks.register(&"rest_extra", func(node: MapNode) -> int: return MendedPlaces.rest_extra(self, node))     # TRACE-01
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
+	hooks.register(&"cursed", func(node: MapNode, source: StringName) -> StringName: return CursedRun.at(self, node, source))     # CURSE-01
 	hooks.register(&"red_drop", func(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 		RedSources.roll_drop(content, self, events._rng_for(node, "red_drop"), rolled)
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
@@ -2585,6 +2623,8 @@ func _wire_events() -> void:
 	hooks.register(&"chain_mark", func(e: StringName, within: int, label: String, labels: Dictionary) -> bool: return EventChain.mark(self, e, within, label, labels))
 	hooks.register(&"old_map_refusal", func(what: StringName) -> String: return OldMapEvents.refusal(self, what))     # EVENT-MORE-03
 	hooks.register(&"old_map_turn", func(what: StringName, ctx: EventContext) -> void: OldMapEvents.turn(self, what, ctx))
+	hooks.register(&"sky_refusal", func(what: StringName) -> String: return SkyEvents.refusal(self, what))     # NIGHT-EVENT-01
+	hooks.register(&"sky_turn", func(what: StringName, ctx: EventContext) -> void: SkyEvents.turn(self, what, ctx))
 	hooks.register(&"spare_loss", func(cost: int) -> int: return OldMapEvents.spare_loss(self, cost))
 	hooks.register(&"later_promise", func(o: LaterPromise, ctx: EventContext) -> void:     # LATER-01
 		if o.what == &"open":
@@ -2641,6 +2681,7 @@ func _wire_events() -> void:
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
 			RoleRun.of(self).search_opened(self, s)     # 478
+			StarRoad.open(self, s)     # STAR-LINES-02
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 			_search_extras(n, s)
 		if s == null or not s.detached:
@@ -2687,12 +2728,14 @@ func _wire_events() -> void:
 	travel.entering.connect(_role_arrival)
 	if weather == Weather.MILD:
 		travel.entering.connect(_melt_ice)     # WEATHER-02：被猎手拦在路上的不算走过
-	elif weather == Weather.UPDRAFT:
-		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i)     # WEATHER-02
+	wire_free_steps()
+	travel.steps_given = func() -> int: return SkyEvents.steps_given(self)     # NIGHT-EVENT-01
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool):
 		Night.stepped(self)
 		pen.walked(i.to_id)     # MARK-01
+		RoadSigns.moved(self, i)     # SIGN-01
+		RoadSigns.arrive(self, i.to_id)
 		_reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, true))     # 478
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, false))
@@ -2709,8 +2752,10 @@ func _wire_events() -> void:
 	hooks.register(&"catalog_plan", catalog_plan)     # RUINS-BOSS-03
 	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
-	hooks.register(&"shop_open", func(node: MapNode) -> void: CampFair.on_shop(self, node))     # FAIR-01
-	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
+	hooks.register(&"shop_open", func(node: MapNode) -> void:
+		CampFair.on_shop(self, node)     # FAIR-01
+		SkyEvents.on_shop(self, node))     # NIGHT-EVENT-01
+	hooks.register(&"enemy_content", func(content: Dictionary) -> Dictionary: return SkyEvents.soften(self, fought_content(content)))     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
 	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
@@ -2718,6 +2763,7 @@ func _wire_events() -> void:
 		_bag_count_at_battle = Feats.bag_count(self)
 		if HullModule.of(self) != null:
 			HullModule.of(self).note_fight()     # COMM-03
+		StarRoad.fought(self)     # STAR-LINES-02
 		RoleRun.of(self).fight_started(self, me, type)
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		P07AndreusTen.ambush_restore(self, raid)
@@ -2734,6 +2780,8 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
 	stepped.connect(func(_id: int, _why: StringName): settle_changes())
+	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): CursedRun.on_battle(self, r))     # CURSE-01
+	travel.moved.connect(func(_i: MoveIntent, _first: bool): CursedRun.on_moved(self))
 	travel.moved.connect(func(_i: MoveIntent, _first: bool): LaterEvents.arrived(self, true))     # LATER-01
 	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool): LaterEvents.arrived(self, false))
 	stepped.connect(func(_id: int, _why: StringName): LaterEvents.stepped(self))
@@ -3137,6 +3185,8 @@ func to_dict() -> Dictionary:
 		out["ballast_spent"] = true     # TECH-TUNE-01：没用过不写键
 	if not boots.is_empty():
 		out["boots"] = boots.duplicate()     # GLOVE-01
+	if not cursed.is_empty():
+		out["cursed"] = cursed.duplicate(true)     # CURSE-01
 	if not guests.is_empty():
 		out["guests"] = guests.map(func(id: StringName) -> String: return String(id))     # EVENT-MORE-02
 	if not rep_moves.is_empty():
@@ -3155,6 +3205,8 @@ func to_dict() -> Dictionary:
 		out["cart"] = cart.bed.to_dict()
 	if not root_house.is_empty():
 		out["root_house"] = root_house.duplicate(true)
+	if not side_pick.is_empty():
+		out["side_pick"] = side_pick.duplicate(true)
 	if not rolling_hold.is_empty():
 		out["rolling_hold"] = rolling_hold.duplicate(true)
 	if not cloud.is_empty():
@@ -3199,6 +3251,8 @@ func to_dict() -> Dictionary:
 		out.core_reward.pending = pending_loot != null and pending_loot == core_reward_box
 	if not core_encounter.is_empty():
 		out["core_encounter"] = core_encounter.duplicate()
+	if not affix_clues.is_empty():
+		out["affix_clues"] = affix_clues.duplicate()
 	if p06_parcel:
 		out["p06_parcel"] = true     # P06-3 r2
 	P06ParcelTrip.to_save(self, out)     # P06-4 r2
@@ -3337,6 +3391,8 @@ static func from_dict(
 	var record := CoreEncounter.clean(d.get("core_encounter"))
 	if not record.is_empty() and p_chapter != null and record.chapter == String(p_chapter.id):
 		s.core_encounter = record
+	for clue in d.get("affix_clues", []):
+		s.affix_clues.append(String(clue))
 	if d.has("hourglass_station"):
 		var hourglass_station_raw: Variant = d.get("hourglass_station")
 		if hourglass_station_raw is Array and (hourglass_station_raw as Array).size() == 3:
@@ -3419,6 +3475,7 @@ static func from_dict(
 	var field_rest_raw: Variant = d.get("field_rest_used", null)
 	s.ballast_spent = d.get("ballast_spent") is bool and d.ballast_spent     # TECH-TUNE-01
 	s.boots = BootsRun.from_save(d.get("boots", {}))     # GLOVE-01
+	s.cursed = CursedRun.from_save(d.get("cursed", {}))     # CURSE-01
 	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
@@ -3716,6 +3773,8 @@ static func from_dict(
 		s.root_house = RootHouse.read(s, d.root_house)
 	if d.has("rolling_hold"):
 		s.rolling_hold = RollingHold.read(s, d.rolling_hold)
+	if d.has("side_pick"):
+		s.side_pick = SidePick.read(s, d.side_pick)
 	if d.has("cloud"):
 		s.cloud = CloudStation.read(s, d.cloud)
 	if d.has("wagon"):
@@ -3792,6 +3851,11 @@ func dispose() -> void:
 		if o != null:
 			_cut_signals(o)
 	loot_seen = Callable()
+	# 行进那头挂着的函数抓着这一局（压舱、免费步……）：不放手，这一局连图带道具一直留在内存里
+	if travel != null:
+		for p in travel.get_property_list():
+			if p["type"] == TYPE_CALLABLE:
+				travel.set(p["name"], Callable())
 
 
 ## 把 [param o] 身上所有信号的所有连接断掉

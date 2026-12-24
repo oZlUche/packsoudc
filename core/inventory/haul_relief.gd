@@ -112,7 +112,7 @@ static func escorted(board: ItemContainer) -> Array[ItemInstance]:
 
 ## 用掉就没的：药、食物、弹药
 static func is_consumable(def: ItemDef) -> bool:
-	return def.has_any_tag([&"food", &"remedy", &"ammo"] as Array[StringName])
+	return def.has_any_tag([&"food", &"remedy", &"charm", &"ammo"] as Array[StringName])
 
 
 ## 护着的东西一共多重（减重之后）：算超重耗时时少算这么多，携带上限照旧按全重

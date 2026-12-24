@@ -12,6 +12,7 @@
   },
   "related": [
     "warehouse",
-    "quick_place"
+    "quick_place",
+    "layout_book"
   ]
 }

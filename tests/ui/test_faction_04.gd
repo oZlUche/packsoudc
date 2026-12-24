@@ -179,7 +179,7 @@ static func frame_second_map(t: TestCase, root: Window) -> void:
 		if setup._chapters[i].id == &"free_mode":
 			setup.choose_chapter(i)
 			break
-	t.check(setup._map_list.find_child("AtlasRow", true, false) != null, "选图栏有两份底图")
+	t.check(setup._extras.find_child("Atlas_2", true, false) != null, "【这趟另外】里有两份底图")
 	var one: MapGraph = setup.preview_graph(setup.chapter(), setup.scale_id)
 	setup.choose_atlas(true)
 	var two: MapGraph = setup.preview_graph(setup.chapter(), setup.scale_id)

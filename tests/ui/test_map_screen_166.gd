@@ -127,7 +127,7 @@ static func run_coach_data(t: TestCase) -> void:
 	t.eq((load(ContentPaths.asset_file("chapters", "clockwork_hourglass")) as ChapterDef).coaches, {}, "218 补充一：机关沙漏不配教程（作者）")
 	# 218 补充一（217 批三）：序章一的背包窗四步（220 压了步）、战前屏三步，目标各认各的屏
 	var bag := CoachOverlay.load_steps(&"prologue_bag")
-	t.eq(bag.map(func(s: Dictionary) -> String: return String(s["target"])), ["board", "board", "board", "strip_stamina"], "220：背包窗棋盘三步、三枚签并成一步")
+	t.eq(bag.map(func(s: Dictionary) -> String: return String(s["target"])), ["board", "board", "board", "strips"], "220：背包窗棋盘三步、三枚签并成一步")
 	t.eq(CoachOverlay.problems(bag, BagWindow.COACH_TARGETS), [] as Array[String], "背包窗的目标都认得")
 	var pre := CoachOverlay.load_steps(&"prologue_prebattle")
 	t.eq(pre.map(func(s: Dictionary) -> String: return String(s["target"])), ["enemy_board", "stats", "my_board"], "战前屏三步")
@@ -254,7 +254,7 @@ static func frame_prologue_coach(t: TestCase, root: Window) -> void:
 			for id in BagWindow.COACH_TARGETS:
 				var r := win.control_rect(id)
 				t.check(r.size.x > 0.0 and r.size.y > 0.0, "背包窗 %s 找得到（%s）" % [id, r])
-			t.check(win.control_rect(&"strip_stamina").position.y > win.control_rect(&"board").end.y, "签在棋盘下面（%s / %s）" % [win.control_rect(&"strip_stamina"), win.control_rect(&"board")])
+			t.check(win.control_rect(&"strips").position.y > win.control_rect(&"board").end.y, "签在棋盘下面（%s / %s）" % [win.control_rect(&"strips"), win.control_rect(&"board")])
 			for i in 4:
 				t.check(bo.hole().size.x > 0.0, "背包窗第 %d 步挖了洞" % (i + 1))
 				bo.next()

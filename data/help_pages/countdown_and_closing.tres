@@ -7,10 +7,10 @@ script = ExtResource("1_m7x6f")
 id = &"countdown_and_closing"
 display_name = "倒计时与撤离点关闭"
 display_names = {
-"en": "Countdown and Closing Extractions"
+"en": "Closing Extractions"
 }
-category = &"map"
-order = 5
+group = &"map_way"
+order = 1
 text = "倒计时归零就会战败。走一条路通常会扣掉路上标明的步数，原地等待也会消耗倒计时。地图上方显示剩余时间，快用完时会变色提醒。
 
 倒计时过半，离出生点最近的免费撤离点就会关闭。地图上标着关闭时间。出现红叉后，即使站在那里也无法撤离或托付。
