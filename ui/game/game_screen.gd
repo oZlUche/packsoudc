@@ -526,7 +526,6 @@ func open_home_tidy(wh: Control) -> Control:
 	panel.content.add_child(body)
 	body.setup(flow)
 	body.changed.connect(func() -> void: wh.emit_signal("changed"))
-	add_child(_home_sheet)
 	ModalFocus.open(_home_sheet)
 	return _home_sheet
 
