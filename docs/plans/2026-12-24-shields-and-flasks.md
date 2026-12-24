@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [SHIELD-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#shield-01) | 五面盾 | fix-01 | `collab/shield-01-r1` | 已指定，待开工 |
-> | [FLASK-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#flask-01) | 四种瓶罐 | fix-02 | `collab/flask-01-r1` | 已指定，待开工 |
+> | [FLASK-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#flask-01) | 四种瓶罐 | fix-02 | `collab/flask-01-r1` | 开发中 |
 >
 > 全稿都已接手。
 
