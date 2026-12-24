@@ -1,0 +1,86 @@
+{
+  "id": "spring_buckler",
+  "display_name": "弹簧圆盾",
+  "display_names": {
+    "en": "Spring Buckler"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 4,
+  "tags": [
+    "shield"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "block": 5
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_damage",
+          "blocked_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "charge",
+            "n": 4
+          }
+        ],
+        "effects": [
+          {
+            "type": "push_neighbors"
+          }
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_link": true
+  }
+}

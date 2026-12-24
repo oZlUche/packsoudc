@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_column",
+  "display_name": "加开一列",
+  "display_names": {
+    "en": "Extra Column"
+  },
+  "tags": [
+    "card_collector_column"
+  ]
+}

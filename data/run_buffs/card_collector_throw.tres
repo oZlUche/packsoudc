@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_lodus"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_7nr28"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_d3ekc"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_c2qdh"]
+
+[resource]
+script = ExtResource("4_c2qdh")
+id = &"card_collector_throw"
+display_name = "一掷千金"
+display_names = {
+"en": "Big Spender"
+}
+tags = Array[StringName]([&"card_collector_throw"])

@@ -42,7 +42,7 @@ static func frame_steps_and_clear(t: TestCase, root: Window) -> void:
 	var opts := Pact.options()
 	t.eq(p.rows.size(), 9, "九行")
 	t.eq(p.rows.map(func(r) -> String: return r.name_label.text), opts.map(func(o: PactOptionDef) -> String: return Names.of(o)), "顺序同选项表（体魄在最上）")
-	t.eq(p.flipper.label.text, "0", "开着 0 点")
+	t.eq(p.flipper.label.text, PactPlate.ZERO_MARK, "开着 0 点写「—」")
 	var row: PactPlate.Row = p.rows[0]
 	t.check(row.minus_btn.disabled and not row.plus_btn.disabled, "0 级：减灰、加亮")
 	t.eq(row.num_label.text, PactPlate.ZERO_MARK, "0 级窗口写「—」")
@@ -58,7 +58,7 @@ static func frame_steps_and_clear(t: TestCase, root: Window) -> void:
 			p.step(i, 1)
 	t.eq(p.points(), Pact.points(p.selection), "铜板点数 = 规则点数")
 	t.eq(p.points(), 36, "全加满 36 点")
-	t.eq(p.flipper.label.text, "36", "计数器 36")
+	t.eq(p.flipper.label.text, "XXXVI", "计数器写罗马数字 36")
 	t.check(p.rows.all(func(r) -> bool: return r.plus_btn.disabled and not r.minus_btn.disabled), "到顶：加全灰")
 	t.check(not p.clear_btn.disabled, "有点数：清空可按")
 	p.clear()
@@ -67,6 +67,24 @@ static func frame_steps_and_clear(t: TestCase, root: Window) -> void:
 	t.check(p.clear_btn.disabled, "0 点：清空灰")
 	p.step(0, -1)
 	t.eq(p.selection, {}, "0 级减不下去")
+	p.free()
+
+
+static func frame_counter_roman(t: TestCase, root: Window) -> void:
+	t.begin("466 · 计数器写罗马数字：每个点数都写得对，翻页卡里放得下，显示器不因字宽变形")
+	var p := _plate(root)
+	t.eq([1, 4, 9, 14, 19, 28, 36].map(PactPlate.counter_text), ["I", "IV", "IX", "XIV", "XIX", "XXVIII", "XXXVI"], "写法")
+	var full := 0
+	for o in Pact.options():
+		full += o.points_at(o.max_rank())
+	var font := p.flipper.label.get_theme_font("font")
+	var px := p.flipper.label.get_theme_font_size("font_size")
+	var room := p.flipper.min_size.x
+	var need := p.counter.get_combined_minimum_size() * p.counter.scale
+	t.check(need.x <= PactPlate.COUNTER_SIZE.x + 0.5 and need.y <= PactPlate.COUNTER_SIZE.y + 0.5, "显示器实际大小（%s）不超出留的位置，压不到第一行" % need)
+	for n in full + 1:
+		var w := font.get_string_size(PactPlate.counter_text(n), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		t.check(w <= room - 16.0, "%d 点「%s」放得下（%.0f / %.0f）" % [n, PactPlate.counter_text(n), w, room])
 	p.free()
 
 

@@ -6,6 +6,8 @@ class_name RuleContext
 extends RefCounted
 
 var paid_positive := false
+## 478：只给这一次出手的独立伤害加成（[method DamageAmp.swing]）
+var amps: Array[DamageAmp] = []
 
 var battle: BattleContext
 var owner: CombatantRuntime
@@ -16,17 +18,19 @@ var event: BattleEvent = null
 var reaction_stacks: int = 0
 ## P04-4（Q108）：这次发动的类型（[constant RuleEngine.KIND_AUTO] 自主 / chain 连带 / enchant 附魔 / extra 额外 / call 调用）、
 ## 父事件、根事件、自己这一下出手事件的 seq（没发出手事件 = -1）
-var marcus_bonus := 0
 var kind: StringName = &"auto"
 var parent: int = -1
 var root: int = -1
 var fire_seq: int = -1
 ## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
-var outer_drive := false
 var drive_mult := 1.0
-var drive_paid := 0
-var drive_short := false
+## UNIQUE-02【迟到扣】：这一下是攒着打出来的，道具自己的伤害 ×几
+var clasp_mult := 1.0
+## STAR-LINES-01：星轨【接力】追加的这一下，道具自己的伤害 ×几
+var main_mult := 1.0
 var call_done: bool = false
+## WEAPON-01：这一次的伤害打中了没有。写在伤害后面的效果据此决定跟不跟
+var landed := false
 
 
 static func create(p_battle: BattleContext, p_owner: CombatantRuntime, p_rt: RuleRuntime) -> RuleContext:
@@ -56,8 +60,18 @@ func event_on(p_event: BattleEvent, on_self: bool) -> bool:
 func item_stat(key: StringName, fallback: int = 0) -> int:
 	var value := owner.item_stat(runtime.source_uid, key, fallback)
 	if kind == RuleEngine.KIND_CALL and key == BattleStats.DAMAGE and value > 0:
-		return roundi(value * drive_mult * (100 + int(owner.gear_bonus.get(runtime.source_uid, 0))) / 100.0)
+		var hit := value * drive_mult
+		return roundi(owner.role.call_damage(self, hit) if owner.role != null else hit)     # 478
+	if clasp_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * clasp_mult)
+	if main_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * main_mult)
 	return value
+
+
+## RUINS-BOSS-03：这条规则给出的 [param value]（定点）按来源道具被压低几成；邻居挂过来的规则认给它的那件
+func dull(value: int) -> int:
+	return owner.dull(runtime.giver if runtime.giver != 0 else runtime.source_uid, value)
 
 
 ## 117：取随机数并记进内部日志（[method BattleContext.roll]）。战斗里的掷骰都走它

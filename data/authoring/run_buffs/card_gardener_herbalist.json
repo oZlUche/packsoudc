@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_herbalist",
+  "display_name": "药食同源",
+  "display_names": {
+    "en": "Food as Medicine"
+  },
+  "tags": [
+    "card_gardener_herbalist"
+  ]
+}

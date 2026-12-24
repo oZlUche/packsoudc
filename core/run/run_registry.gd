@@ -15,9 +15,13 @@ const RUN_EFFECTS := {
 	&"god_card": "res://core/run/effects/god_card.gd",     # 388
 	&"level_rerolls": "res://core/run/effects/level_rerolls.gd",     # 372
 	&"level_removals": "res://core/run/effects/level_removals.gd",     # 372
+	&"level_defers": "res://core/run/effects/level_defers.gd",     # TECH-TREE-03【暂缓】
+	&"haul_frame": "res://core/run/effects/haul_frame_bonus.gd",     # TECH-TREE-03【驮架】
 	&"keep_on_death": "res://core/run/effects/keep_on_death.gd",
 	&"extra_searches": "res://core/run/effects/extra_searches.gd",
 	&"shop_price_mult": "res://core/run/effects/shop_price_mult.gd",
+	&"shop_first_discount": "res://core/run/effects/shop_first_discount.gd",     # TECH-TREE-01【大单】
+	&"keep_small": "res://core/run/effects/keep_small.gd",     # TECH-TREE-01【保小钱】
 	&"luck_bonus": "res://core/run/effects/luck_bonus.gd",
 	&"scout_range": "res://core/run/effects/scout_range.gd",
 	&"stealth": "res://core/run/effects/stealth.gd",
@@ -36,6 +40,7 @@ const RUN_EFFECTS := {
 	&"ransom": "res://core/run/effects/ransom.gd",     # 256：安德烈乌斯「求饶」
 	&"tag_mods": "res://core/run/effects/tag_mods.gd",     # 256：马库斯「操练」（战斗侧）
 	&"tag_weight_mult": "res://core/run/effects/tag_weight_mult.gd",     # 256：马库斯「操练」（负重侧）
+	&"damage_amp": "res://core/run/effects/damage_amp_bonus.gd",     # 478：独立伤害加成
 	&"shop_refresh": "res://core/run/effects/shop_refresh.gd",     # 319：局内商店刷新
 }
 
@@ -82,11 +87,15 @@ const EVENT_CONDITIONS := {
 	&"faith_active": "res://core/run/events/conditions/faith_active.gd",
 	&"rest_part_unused": "res://core/run/events/conditions/rest_part_unused.gd",
 	&"prayers_left": "res://core/run/events/conditions/prayers_left.gd",     # 372
+	&"rescue_ready": "res://core/run/events/conditions/rescue_ready.gd",     # FACTION-01
+	&"shelf_ready": "res://core/run/events/conditions/shelf_ready.gd",     # FACTION-04
 	&"forge_unused": "res://core/run/events/conditions/forge_unused.gd",     # 194
 	&"jimie_ready": "res://core/run/events/conditions/jimie_ready.gd",     # 281
 	&"facility_at_least": "res://core/run/events/conditions/facility_at_least.gd",     # 282
 	&"owned_nowhere": "res://core/run/events/conditions/owned_nowhere.gd",     # 282
 	&"skill_ready": "res://core/run/events/conditions/skill_ready.gd",     # 136
+	&"time_left": "res://core/run/events/conditions/time_left.gd",     # MAP06-F
+	&"character_is": "res://core/run/events/conditions/character_is.gd",     # EVENT-ROLE-01
 	&"vitality_not_full": "res://core/run/events/conditions/vitality_not_full.gd",     # 事件方案 2026-11-11
 	&"recipe_ready": "res://core/run/events/conditions/recipe_ready.gd",     # 309：v5.85 体验 E01
 	&"ammo_to_refill": "res://core/run/events/conditions/ammo_to_refill.gd",     # 453
@@ -99,15 +108,20 @@ const EVENT_OUTCOMES := {
 	&"restore_vitality": "res://core/run/events/outcomes/restore_vitality.gd",
 	&"spend_vitality": "res://core/run/events/outcomes/spend_vitality.gd",
 	&"change_money": "res://core/run/events/outcomes/change_money.gd",
+	&"win_money": "res://core/run/events/outcomes/win_money.gd",     # EVENT-ROLE-01
 	&"grant_map_buff": "res://core/run/events/outcomes/grant_map_buff.gd",
 	&"remove_map_buff": "res://core/run/events/outcomes/remove_map_buff.gd",
 	&"start_battle": "res://core/run/events/outcomes/start_battle.gd",
 	&"open_search": "res://core/run/events/outcomes/open_search.gd",
 	&"open_shop": "res://core/run/events/outcomes/open_shop.gd",
+	&"open_stall": "res://core/run/events/outcomes/open_stall.gd",     # NIGHT-01
 	&"next_event": "res://core/run/events/outcomes/next_event.gd",
+	&"give_pick_item": "res://core/run/events/outcomes/give_pick_item.gd",     # CHAIN-02
+	&"mark_next_event": "res://core/run/events/outcomes/mark_next_event.gd",     # CHAIN-01
 	&"say": "res://core/run/events/outcomes/say.gd",
 	&"hunter_fight": "res://core/run/events/outcomes/hunter_fight.gd",
 	&"hunter_flee": "res://core/run/events/outcomes/hunter_flee.gd",
+	&"errand_deal": "res://core/run/events/outcomes/errand_deal.gd",     # HUNTER-04
 	&"flee_encounter": "res://core/run/events/outcomes/flee_encounter.gd",
 	&"teleport": "res://core/run/events/outcomes/teleport.gd",
 	&"change_node_type": "res://core/run/events/outcomes/change_node_type.gd",
@@ -120,6 +134,9 @@ const EVENT_OUTCOMES := {
 	&"gain_xp": "res://core/run/events/outcomes/gain_xp.gd",     # 372
 	&"altar_pray": "res://core/run/events/outcomes/altar_pray.gd",     # 372
 	&"open_forge": "res://core/run/events/outcomes/open_forge.gd",     # 194
+	&"open_hands": "res://core/run/events/outcomes/open_hands.gd",     # HANDS-01
+	&"rescue_give": "res://core/run/events/outcomes/rescue_give.gd",     # FACTION-01
+	&"shelf_eat": "res://core/run/events/outcomes/shelf_eat.gd",     # FACTION-04
 	&"open_safe": "res://core/run/events/outcomes/open_safe.gd",     # 287
 	&"next_event_random": "res://core/run/events/outcomes/next_event_random.gd",
 	&"revisit_later": "res://core/run/events/outcomes/revisit_later.gd",     # 作者 2026-10-12：门禁事件的退路
@@ -129,6 +146,11 @@ const EVENT_OUTCOMES := {
 	&"jimie_ascend": "res://core/run/events/outcomes/jimie_ascend.gd",     # 281
 	&"give_pool_item": "res://core/run/events/outcomes/give_pool_item.gd",     # 事件方案 2026-11-11 §8.4
 	&"refill_ammo": "res://core/run/events/outcomes/refill_ammo.gd",     # 453：休息点削箭
+	&"change_reputation": "res://core/run/events/outcomes/change_reputation.gd",     # EVENT-MORE-02
+	&"take_side": "res://core/run/events/outcomes/take_side.gd",     # DISPUTE-01
+	&"fell_pick": "res://core/run/events/outcomes/fell_pick.gd",     # FELL-01
+	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
+	&"old_map_turn": "res://core/run/events/outcomes/old_map_turn.gd",     # EVENT-MORE-03
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击
@@ -231,6 +253,11 @@ const TECH_EFFECTS := {
 	&"tech_facility": "res://core/meta/techs/tech_facility.gd",     # 251
 	&"tech_recipes": "res://core/meta/techs/tech_recipes.gd",     # 252
 	&"tech_board_size": "res://core/meta/techs/tech_board_size.gd",     # 432
+	&"tech_bag_fold": "res://core/meta/techs/tech_bag_fold.gd",     # TECH-FOLD-01
+	&"tech_board_stack": "res://core/meta/techs/tech_board_stack.gd",     # STACK-01
+	&"tech_bag_tune": "res://core/meta/techs/tech_bag_tune.gd",     # TECH-TUNE-01
+	&"tech_run_mode": "res://core/meta/techs/tech_run_mode.gd",     # TECH-TREE-02
+	&"tech_rule": "res://core/meta/techs/tech_rule.gd",     # TECH-LAB-01
 }
 
 

@@ -338,10 +338,19 @@ static func run_brute_cards(t: TestCase) -> void:
 	var flesh := ItemInstance.create(run.items.get_def(&"eel_cut"))
 	t.check(run.board.try_add(flesh), "背包里放一段鳗段（带【血肉】）")
 	t.check(not BruteRagePerk.can_eat(run, flesh), "没拿啖肉吮血：不能吃（只是普通兽材）")
+	t.eq(BruteRagePerk.tip_row(run, flesh, 0.5), {}, "408：没拿：悬浮窗不多那一行")
 	var hp0 := float(run.effective_baseline().base_stats.get(&"max_hp", 0.0))
 	var st0 := float(run.effective_baseline().base_stats.get(&"max_stamina", 0.0))
 	lv.taken["god_brute_eat"] = 1
 	t.check(BruteRagePerk.can_eat(run, flesh), "拿了：能吃")
+	ItemTooltip.flesh_probe = func(inst: ItemInstance) -> Dictionary: return BruteRagePerk.tip_row(run, inst, 0.5)
+	var tip_row := " ".join(ItemTooltip.flesh_lines(flesh))
+	var sell := MetaState.sell_price_of(flesh, 0.5)
+	t.check(tip_row.contains("+32") and tip_row.contains(" %d" % sell) and tip_row.contains("2 格"), "408：悬浮窗写吃了给什么、卖多少（%d）、占几格：%s" % [sell, tip_row])
+	t.check(String(ItemTooltip.describe_full(flesh, run.board)["body"]).contains("+32"), "408：这一行在正文里")
+	var organ := ItemInstance.create(run.items.get_def(&"wolf_heart"))
+	t.eq(ItemTooltip.flesh_lines(organ).size(), OrganTraits.rows(organ.def.eat_trait).size() + 2, "器官：每条特性一行，再加卖和占格")
+	ItemTooltip.flesh_probe = Callable()
 	var ate := BruteRagePerk.eat(run, flesh)
 	t.check(is_equal_approx(float(ate.get("hp", 0.0)), 32.0), "鳗段（稀有度 1、2 格）：8 × 2 × 2 = 32（%s）" % str(ate))
 	t.eq(run.board.get_item(flesh.uid), null, "吃掉了：背包里没了")
@@ -457,7 +466,7 @@ static func run_convert_faith(t: TestCase) -> void:
 
 
 static func run_skill_cards(t: TestCase) -> void:
-	t.begin("396 第 B 批 · 技巧之神的牌：31 张进牌池（11 质变 + 11 升级 + 9 基础），拿了几张就把数填进连击；背包里没武器有【拳头】；一气呵成留层数到下一场；万神院先不开放")
+	t.begin("396 第 B 批 · 技巧之神的牌：33 张进牌池（12 质变 + 12 升级 + 9 基础），拿了几张就把数填进连击；背包里没武器有【拳头】；一气呵成留层数到下一场；万神院先不开放")
 	var run := _start(53, &"skill")
 	var lv := LevelModule.of(run)
 	if lv == null or run.active_faith_id() != &"skill":
@@ -472,8 +481,8 @@ static func run_skill_cards(t: TestCase) -> void:
 				quals += 1
 			else:
 				bases += 1
-	t.eq(quals, 22, "质变 11 张 + 升级 11 张")
-	t.eq(bases, 14, "基础牌 7 张 + 拳头牌 4 张 + 专属牌 3 张（作者 11-26：回气、气血、收式）")
+	t.eq(quals, 24, "质变 12 张 + 升级 12 张（SKILL-HUNDRED-01 加百器成招）")
+	t.eq(bases, 20, "基础牌 7 张 + 拳头牌 4 张 + 专属牌 3 张（作者 11-26：回气、气血、收式） + 百器专精 6 张（SKILL-HUNDRED-02）")
 	t.check(lv.has_qual_pool(), "开局质变位出技巧之神的牌")
 	t.check(Pantheon.temple_ready(&"skill"), "万神院：技巧之神的神殿可以解锁")
 	t.check(Pantheon.temple_ready(&"brute"), "蛮神照常")

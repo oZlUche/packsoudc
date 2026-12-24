@@ -25,11 +25,11 @@ static func cut_off(run: RunState, to_id: int) -> Dictionary:
 			boss = true
 		if not _usable_extract(run, n):
 			continue
-		var f := PaidExtracts.fee_of(n)
+		var f := run.events.extract_fee(n) if run.events != null else PaidExtracts.fee_of(n)
 		if f > 0 and (fee < 0 or f < fee):
 			fee = f
 	var balance := run.wallet.balance if run.wallet != null else 0
-	return {"fee": fee, "short": fee > 0 and balance < fee, "boss": boss}
+	return {"fee": fee, "short": fee > 0 and balance < fee and (run.events == null or run.events.hooks.fee_in_goods(fee) == 0), "boss": boss}
 
 
 static func _free_open(run: RunState, ids: Dictionary) -> Array[int]:

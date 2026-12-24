@@ -2,6 +2,7 @@
 ## 破损只打一次折；离店再来，他按整摞要价（不能用一件的钱买回整摞）。真成交核双方账，三套局内规则都跑；期望值按配置在这里独立手算，不写死
 extends RefCounted
 
+const Formal := preload("res://tests/run/p04_formal.gd")
 const G := preload("res://tests/run/test_god_cards_388.gd")
 const RULES: Array[StringName] = [&"standard", &"prologue", &"slice_ruins"]
 
@@ -35,7 +36,7 @@ static func _want_sell(inst: ItemInstance, r: EconomyRules) -> int:
 
 
 ## 开一家店：桌子能放下 [param probe] 的那家（商人棋盘满了换个种子；给了 [param node] 就用它）；玩家 500，商人 [param purse]
-static func _shop(items: ItemDatabase, r: EconomyRules, probe: ItemInstance, purse: int = 160, node: MapNode = null) -> ShopSession:
+static func _shop(items: ItemDatabase, r: EconomyRules, probe: ItemInstance, purse: int = 160, node: MapNode = null, more: Array = []) -> ShopSession:
 	for k in 40:
 		var n := node
 		if n == null:
@@ -49,9 +50,11 @@ static func _shop(items: ItemDatabase, r: EconomyRules, probe: ItemInstance, pur
 		s.purse = purse
 		if node != null:
 			return s
-		var dummy := ItemInstance.from_dict(probe.to_dict(), items)
-		if s.board.try_add(dummy):
-			s.board.remove(dummy.uid)
+		var dummies := ([probe] + more).map(func(it: ItemInstance) -> ItemInstance: return ItemInstance.from_dict(it.to_dict(), items))
+		var placed := dummies.filter(func(it: ItemInstance) -> bool: return s.board.try_add(it))
+		for it: ItemInstance in placed:
+			s.board.remove(it.uid)
+		if placed.size() == dummies.size():
 			return s
 	return null
 
@@ -195,11 +198,12 @@ static func run_merchant_short(t: TestCase) -> void:
 static func run_mixed_and_split(t: TestCase) -> void:
 	t.begin("P05-3 局内整摞 · 多件混放按 uid 各算再相加；拆开卖不比整摞多（floor 只会让拆开更亏），整摞不超过 件数 × 定价 × 比例；破损只打一次折")
 	var items := TestSupport.load_content("free_mode", ["faiths"]).items
+	Formal.hold_later(items)     # 固定种子的货架用旧的随机池，留得出放三件的地方
 	var r := _rules(&"standard")
 	var a := _crystal(items, 5)
 	var b := _crystal(items, 7, 1)
 	var gem := ItemInstance.create(items.get_def(&"fire_crystal"))
-	var s := _shop(items, r, a, 5000)
+	var s := _shop(items, r, a, 5000, null, [b, gem])
 	var want := 0
 	for inst in [a, b, gem]:
 		s.home_board.try_add(inst, true)

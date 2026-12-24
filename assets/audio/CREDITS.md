@@ -100,3 +100,11 @@
 | gear_golem_engage.ogg | 齿轮傀儡开场，逐齿降速后咬合 |
 | clockwork_sentry_wind.ogg | 发条哨兵开场，棘轮连响后锁定 |
 | steam_turret_pistons.ogg | 蒸汽炮台血过半，两次活塞行程带排气 |
+
+## 出征号角（2026-12-09）
+
+项目原创程序合成（`/mnt/project-files/art/audio/sfx4/src/depart.py`），无外部素材。单声道 Vorbis，约 3.8 秒，单次播放。
+
+| 文件 | 用途 |
+|---|---|
+| depart.ogg | 开局页点【出征】成功出发时：直号起头，大弯号应和 |

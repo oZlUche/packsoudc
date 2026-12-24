@@ -11,3 +11,4 @@ display_names = {
 }
 order = 3
 tags = Array[StringName]([&"armor", &"shield"])
+extra_ids = Array[StringName]([&"slit_shield"])

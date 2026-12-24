@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_assemble",
+  "display_name": "临时拼装",
+  "display_names": {
+    "en": "Makeshift Gear"
+  },
+  "tags": [
+    "card_scavenger_assemble"
+  ]
+}

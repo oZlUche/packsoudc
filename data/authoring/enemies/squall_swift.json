@@ -1,0 +1,39 @@
+{
+  "id": "squall_swift",
+  "display_name": "飓燕群",
+  "display_names": {
+    "en": "Squall Swifts"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 152
+  },
+  "signature": [
+    "swift_beak",
+    "swift_beak",
+    "swift_beak",
+    "swift_beak",
+    "swift_beak"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_chance": {
+    "pet_swift_chick": 0.05
+  },
+  "signature_only": true
+}

@@ -19,6 +19,11 @@ const CommissionPanelScript := preload("res://ui/game/commission_panel.gd")     
 const NurseryPanelScript := preload("res://ui/game/nursery_panel.gd")     # 342 B3
 const AlchemyPanelScript := preload("res://ui/game/alchemy_panel.gd")     # 354
 const CanteenPanelScript := preload("res://ui/game/canteen_panel.gd")     # 355
+const VaultPanelScript := preload("res://ui/game/vault_panel.gd")     # VAULT-01
+const BenchPanelScript := preload("res://ui/game/array_bench_panel.gd")     # BENCH-01
+const FairPanelScript := preload("res://ui/game/fair_panel.gd")     # FAIR-01
+const PuzzlePanelScript := preload("res://ui/game/puzzle_panel.gd")     # PUZZLE-01
+const GalleryPanelScript := preload("res://ui/game/gallery_panel.gd")     # GALLERY-01
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")     # 377
 ## 图鉴缩略图之间的空隙；一行几个按宽度算（139）
 const CODEX_GAP := 8
@@ -46,8 +51,8 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 ## 262（待定 1 选 A 左列折叠）：「后勤」选中时页签底下滑出缩进的小键（268：出售页删了，只剩集市 / 铁匠铺两颗）（分页名、字）；三页本身一个像素不动。
 ## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
 const SUB_TABS := {
-	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"]],
-	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
+	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"], ["gallery", "gallery.title"], ["bench", "bench.title"], ["puzzles", "puzzle.title"], ["fair", "fair.title"]],
+	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_cargo", "commission.sub_cargo"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
 	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
 const SUB_TAB_SIZE := Vector2(170, 44)
@@ -63,7 +68,7 @@ const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
 ## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
-const FULL_TABS := ["market", "smithy", "canteen", "pantheon"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
+const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles", "fair"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
 const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "home/scene_expedition", "nursery": "nursery/scene"}     # 271：出征页也有自己的场景图（UI替换美术 出图）
@@ -289,6 +294,7 @@ func open(payload: Dictionary) -> void:
 	board_col.add_child(_expedition)
 	_expedition.setup(flow)
 	_expedition.supply_requested.connect(open_carry_supply)
+	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)     # 统一教程 D
 	_new_run_btn = _expedition.start_btn
 	var pantheon_link := UiTheme.make_stone_button(UiText.t("meta.visit_pantheon"), func(): show_tab("pantheon"), false, Vector2.ZERO, 18)
@@ -297,7 +303,27 @@ func open(payload: Dictionary) -> void:
 	pantheon_link.disabled = not flow.pantheon_listed()
 	if pantheon_link.disabled:
 		pantheon_link.tooltip_text = UiText.t("meta.pantheon_not_here")
-	board_col.add_child(pantheon_link)
+	var link_row := _hbox(18)
+	board_col.add_child(link_row)
+	link_row.add_child(pantheon_link)
+	_letter_key = UiTheme.make_stone_button(UiText.t("letters.key"), show_letter, false, Vector2.ZERO, 18)     # LETTER-01：有没回的信才露
+	_letter_key.name = "LetterKey"
+	_letter_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	link_row.add_child(_letter_key)
+	_fair_key = UiTheme.make_stone_button(UiText.t("fair.key"), func(): show_tab("fair"), false, Vector2.ZERO, 18)     # FAIR-01
+	_fair_key.name = "FairKey"
+	_fair_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	link_row.add_child(_fair_key)
+	_flower = preload("res://ui/widgets/window_flower.gd").new()     # LETTER-01：六封都回完，信的位置换成这盆花
+	link_row.add_child(_flower)
+	_caller_key = preload("res://ui/widgets/caller_figure.gd").new()     # GATE-01：门口站着的那位，点了才说话
+	_caller_key.pressed.connect(show_caller)
+	var gate := MarginContainer.new()     # 站在大门外的路中间（背景图画着的那道门）
+	UiTheme.margins(gate, GATE_AT.x, GATE_AT.y, 0, 0)
+	gate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_col.add_child(gate)
+	_caller_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	gate.add_child(_caller_key)
 	# 178：「仓库」页 —— 带回来的背包（一键置入 / 整理 / 提示行）；没有带回来的就一行字（整理照旧管右边当前页）
 	var wh_page := _cloth()
 	_pages["warehouse"] = wh_page
@@ -318,6 +344,9 @@ func open(payload: Dictionary) -> void:
 	_wh_tools.add_child(_old_pack)
 	_old_pack.setup(flow)
 	_old_pack.claim_asked.connect(show_old_pack)
+	_satchel_key = UiTheme.make_stone_button("", _remake_satchel, false, OldPackClaim.SIZE, OldPackClaim.FONT)     # PAGES-01：弄丢的挎包在包架下面重做
+	_satchel_key.name = "SatchelRemake"
+	_wh_tools.add_child(_satchel_key)
 	_sell_strip = SellStrip.new()     # 268 补充二：出售条，挂在【快速出售】下面，模式里才露
 	_sell_strip.setup(flow, _shelf, say)
 	_sell_strip.visible = false
@@ -340,6 +369,9 @@ func open(payload: Dictionary) -> void:
 		_commissions.reported.connect(_on_reported)
 		_commissions.gift_requested.connect(func(fid: StringName): show_gift(fid))     # 389 第七节
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
+		_commissions.choice_requested.connect(func(id: StringName): show_choice(id))     # GUILD-01
+		_commissions.case_requested.connect(func(id: StringName): show_case(id))     # ENVOY-01
+		_commissions.exhibit_requested.connect(func(): show_exhibit())     # ENVOY-02
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
 			_sync_comm_sub()
@@ -450,6 +482,147 @@ func _build_pantheon_page() -> void:     # 377：万神院页（只看：已解�
 	_pages["pantheon"] = pt_page
 
 
+func _build_vault_page() -> void:     # VAULT-01：收藏家宝库
+	var vt_page := _cloth()
+	_vault = VaultPanelScript.new()
+	var tip := HoverTip.new()
+	add_child(tip)
+	_vault.setup(flow, tip)
+	_vault.changed.connect(_refresh)
+	_vault.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	vt_page.add_child(_vault)
+	_pages["vault"] = vt_page
+
+
+func vault_panel():
+	return _vault
+
+
+func _build_gallery_page() -> void:     # GALLERY-01：陈列室
+	var gl_page := _cloth()
+	_gallery = GalleryPanelScript.new()
+	_gallery.setup(flow)
+	_gallery.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	var gl_col := _vbox(8)     # RELIC-01：雕像和旧物两页，上面一排牌子切
+	gl_page.add_child(gl_col)
+	_relic_table = preload("res://ui/game/relic_table.gd").new()
+	_relic_table.setup(flow)
+	var gl_head := _hbox(8)
+	gl_col.add_child(gl_head)
+	_gallery.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gl_col.add_child(_gallery)
+	gl_col.add_child(_relic_table)
+	_gallery_btns.clear()
+	for key: String in ["floor", "title"]:
+		var b := UiTheme.make_stone_button(UiText.t("relic." + key), show_relics.bind(key == "title"), false, Vector2.ZERO, ACH_FILTER_FONT)
+		b.toggle_mode = true
+		gl_head.add_child(b)
+		_gallery_btns.append(b)
+	show_relics(flow.meta.boss_kills == 0)
+	_pages["gallery"] = gl_page
+
+
+## RELIC-01：陈列室切到旧物桌 / 切回雕像
+var _relic_table = null
+var _gallery_btns: Array[Button] = []
+
+
+func show_relics(on: bool) -> void:
+	_gallery.visible = not on
+	_relic_table.visible = on
+	_relic_table.refresh()
+	for i in 2:
+		_gallery_btns[i].set_pressed_no_signal((i == 1) == on)
+
+
+func relic_table():
+	return _relic_table
+
+
+func gallery_panel():
+	return _gallery
+
+
+func _build_bench_page() -> void:     # BENCH-01：试阵台
+	var bn_page := _cloth()
+	_bench = BenchPanelScript.new()
+	_bench.setup(flow, font)
+	_bench.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	bn_page.add_child(_bench)
+	_pages["bench"] = bn_page
+
+
+func bench_panel():
+	return _bench
+
+
+func _build_puzzle_page() -> void:     # PUZZLE-01：小题册
+	var pz_page := _cloth()
+	_puzzles = PuzzlePanelScript.new()
+	_puzzles.setup(flow, font)
+	_puzzles.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	_puzzles.gifted.connect(func(def: ItemDef):
+		_camp_gift_page(_gift_icon(def), _label(Names.of(def), 18, UiPalette.rarity_color(def.rarity)), UiText.t("letters.stored"))
+		_refresh())
+	pz_page.add_child(_puzzles)
+	_pages["puzzles"] = pz_page
+
+
+func puzzle_panel():
+	return _puzzles
+
+
+func _build_fair_page() -> void:     # FAIR-01：营地大集
+	var fr_page := _cloth()
+	_fair = FairPanelScript.new()
+	_fair.setup(flow, font)
+	_fair.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	_fair.gifted.connect(func(defs: Array):
+		var row := _hbox(8)
+		for def: ItemDef in defs:
+			row.add_child(_gift_icon(def))
+		var last: ItemDef = defs[-1]
+		_camp_gift_page(row, _label(UiText.t("fair.and").join(defs.map(func(d: ItemDef) -> String: return Names.of(d))), 18, UiPalette.rarity_color(last.rarity) if defs.size() == 1 else UiPalette.FG), UiText.t("letters.stored"))
+		_refresh())
+	fr_page.add_child(_fair)
+	_pages["fair"] = fr_page
+
+
+func fair_panel():
+	return _fair
+
+
+## 出征页上那枚「逛大集」：大集开着就露。来的那一次说一句，以后不再提
+func _sync_fair() -> void:
+	if _fair_key == null:
+		return
+	_fair_key.visible = flow.fair_open()
+	if _fair_key.visible and not bool(flow.meta.fair.get("told", false)):
+		flow.meta.fair["told"] = true
+		flow.save_meta()
+		say(UiText.t("fair.here"))
+
+
 func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与锅两块盘，整屏那一层拖拽
 	var ct_page := _cloth()
 	_canteen = CanteenPanelScript.new()
@@ -460,7 +633,7 @@ func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与
 
 
 ## 测试 v7.55：后勤里苗圃 / 炼金 / 食堂的小键和页 —— 建屏时没开、营地里刚开的，这里补上（键按 [constant SUB_TABS] 的顺序插）
-const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon"]
+const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles", "fair"]
 
 
 func _sync_sub_pages() -> void:
@@ -480,6 +653,16 @@ func _sync_sub_pages() -> void:
 					_build_canteen_page()
 				"pantheon":
 					_build_pantheon_page()
+				"vault":
+					_build_vault_page()
+				"gallery":
+					_build_gallery_page()
+				"bench":
+					_build_bench_page()
+				"puzzles":
+					_build_puzzle_page()
+				"fair":
+					_build_fair_page()
 			(_pages[key] as Control).visible = false
 
 
@@ -547,6 +730,18 @@ func expedition_board() -> ExpeditionBoard:
 #region P06-2A 领取旅人的旧背包
 var _old_pack: OldPackClaim = null
 var _old_pack_page: Control = null
+## PAGES-01：图鉴里的日志页、重做挎包的键、营地送东西的「获得」弹窗
+var _log_page: Control = null
+var _relics_page: Control = null     # RELIC-01
+var _songs_page: VBoxContainer = null     # GATE-01
+var _satchel_key: Button = null
+var _camp_gift_popup: Control = null
+var _letters_page: Control = null
+var _yard_page: Control = null
+var _letter_key: Button = null
+var _fair_key: Button = null
+var _flower: Control = null
+var _letter_sheet: Control = null
 const OLD_PACK_PAD := Vector2i(36, 22)
 const OLD_PACK_W := 540.0
 
@@ -643,6 +838,7 @@ func _rebuild_home() -> void:
 	_expedition = board
 	_expedition.setup(flow)
 	_expedition.supply_requested.connect(open_carry_supply)
+	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)
 	_new_run_btn = _expedition.start_btn
 
@@ -659,12 +855,15 @@ const ARRIVAL_SEEN := "arrival_seen_"
 var _arrival: Control = null
 
 
-## 有没有还没通知过的到营地的阵营（现在只有万神院写了通知的字）
+## 有没有还没通知过的到营地的阵营：万神院，和打赢某个首领才来的几方（北境猎盟、边境使团，字表 `arrive.<阵营>`）
 func arrival_due() -> StringName:
 	if tour_due():
 		return &""
 	if flow.pantheon_listed() and flow.meta.flag(StringName(ARRIVAL_SEEN + String(Pantheon.FACTION))) == 0:
 		return Pantheon.FACTION
+	for f in Commissions.listed_factions() if flow.commissions_visible() else [] as Array[FactionDef]:     # GUILD-01、ENVOY-01
+		if f.arrives == Commissions.ARRIVES_CORE and flow.meta.flag(StringName(ARRIVAL_SEEN + String(f.id))) == 0:
+			return f.id
 	return &""
 
 
@@ -724,8 +923,8 @@ func show_gift(faction_id: StringName) -> Control:
 	var f := Commissions.faction(faction_id)
 	if f == null:
 		return null
-	var pool := Commissions.gift_contents(f)
-	var lines: PackedStringArray = [UiText.t("gift.head")] if pool.size() > 1 else []
+	var pool: Array[Dictionary] = Commissions.gift_contents(f) if FactionGifts.next_is_old(flow.meta, f) else ([] as Array[Dictionary])
+	var lines: PackedStringArray = _gift_rows(f) if pool.is_empty() else (PackedStringArray([UiText.t("gift.head")]) if pool.size() > 1 else PackedStringArray())
 	for g in pool:
 		if Commissions.is_tag_gift(g):     # 450：按标签随机 —— 几种、几件，和现在这点声望下各档的概率
 			var k := Commissions.gift_kinds(g)
@@ -745,7 +944,7 @@ func show_gift(faction_id: StringName) -> Control:
 		if id != &"":
 			var d := flow.items.get_def(id) if flow.items != null else null
 			lines.append(UiText.t("gift.item") % [Names.of(d) if d != null else String(id), maxi(1, int(g.get("count", 1)))])
-	if pool.is_empty():
+	if lines.is_empty():
 		lines.append(UiText.t("gift.empty"))
 	lines.append(UiText.t("gift.left") % Commissions.gifts_due(flow.meta, f))
 	var keys: Array = [[UiText.t("gift.claim"), func(): claim_gift(faction_id), true], [UiText.t("gift.close"), close_gift, false]]
@@ -755,6 +954,21 @@ func show_gift(faction_id: StringName) -> Control:
 	if claim != null:
 		claim.disabled = Commissions.gifts_due(flow.meta, f) <= 0
 	return _arrival
+
+
+## GIFT-01：下一份会是哪几行里的一行、各多大机会（现在发不出的不列）；万神院开头有一句落款
+func _gift_rows(f: FactionDef) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not FactionGifts.has_rows(f):
+		return out
+	if f.id == Pantheon.FACTION:
+		out.append(FactionGifts.signature(flow.meta))
+	out.append(UiText.t("gift.head"))
+	var odds := FactionGifts.odds(flow.meta, f, FactionGifts.next_no(flow.meta, f), flow.items)
+	for i in odds.size():
+		if odds[i] > 0.0:
+			out.append(UiText.t("gift.row") % [FactionGifts.row_name(f.gift_rows[i]), roundi(odds[i] * 100.0), FactionGifts.row_text(flow.meta, f.gift_rows[i], flow.items)])
+	return out
 
 
 ## 450：「1–2」/「3」
@@ -772,6 +986,8 @@ func claim_gift(faction_id: StringName) -> Dictionary:
 	_refresh()
 	if f != null and Commissions.gifts_due(flow.meta, f) > 0:
 		show_gift(faction_id)
+	if bool(got["ok"]):
+		notice_layer().push(UiText.t("gift.got") % FactionGifts.got_text(got, flow.items))
 	return got
 
 
@@ -823,6 +1039,166 @@ func show_hand_in(id: StringName) -> Control:
 	(_arrival.find_child("Key_0", true, false) as Button).disabled = _hand_sel.is_empty()
 	(_arrival.find_child("Key_1", true, false) as Button).disabled = _hand_sel.size() >= mini(need, choices.size())
 	return _arrival
+
+
+#region GUILD-01：营地里挑一样
+const CHOICE_KEY := Vector2(520, 46)
+
+
+## 石刻窗：几样各一颗键，深石板写要看什么。选错了板上换成那一样的说法，可以再选；选对了写结果，只留【知道了】
+func show_choice(id: StringName, said: String = "") -> Control:
+	var d := Commissions.def(id)
+	var choice := Commissions.choice_of(flow.meta.commissions, d)
+	if choice.is_empty() or (_arrival != null and _arrival.name != &"ChoiceNotice"):
+		return _arrival
+	_close_choice()
+	var col := UiTheme.vbox(8)
+	col.name = "Choices"
+	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for o: Dictionary in choice.get("options", []):
+		var pick := String(o.get("id", ""))
+		var b := UiTheme.make_stone_button(Commissions.words(o), func(): pick_choice(id, pick), false, CHOICE_KEY, 18)
+		b.name = "Choice_" + pick
+		col.add_child(b)
+	var ask := Commissions.words(choice, "ask")
+	var facts := CaseFile.evidence(flow.meta.commissions, choice)     # ENVOY-01：裁决前摆出手上的证据
+	if not facts.is_empty():
+		ask += "\n\n" + "\n".join(Array(facts).map(func(x: String) -> String: return "· " + x))
+	_stone_notice(d.faction, col, ask if said == "" else ask + "\n" + said, [[UiText.t("hand_in.cancel"), _close_choice, false]])
+	_arrival.name = "ChoiceNotice"
+	return _arrival
+
+
+func pick_choice(id: StringName, pick: String) -> void:
+	var d := Commissions.def(id)
+	var said := Commissions.words(Commissions.option_of(d, pick), "say")
+	if Commissions.choose_check(flow.meta.commissions, d, pick):
+		_close_choice()
+		_commissions.choose(id, pick)
+		if _arrival == null and said != "":
+			_stone_notice(d.faction, null, said, [[UiText.t("arrive.ok"), _close_choice, true]])
+			_arrival.name = "ChoiceNotice"
+	else:
+		show_choice(id, said)
+
+
+func _close_choice() -> void:
+	if _arrival != null:
+		_arrival.queue_free()
+		_arrival = null
+#endregion
+
+
+## ENVOY-01：并排看两份材料，点出对不上的那一处。点错了石板上说一句，纸不收，可以接着看；点对了就结案
+func show_case(id: StringName) -> Control:
+	var d := Commissions.def(id)
+	var s := Commissions.current_stage(flow.meta.commissions, id)
+	if _arrival != null or d == null or s < 0 or s >= d.stages.size() or d.stages[s].goal != &"compare":
+		return _arrival
+	var params := d.stages[s].params
+	var sheet := CaseSheet.new(params, CaseFile.seed_of(flow.meta, id))
+	_stone_notice(d.faction, sheet, Commissions.words(params, "ask"), [[UiText.t("hand_in.cancel"), _close_choice, false]])
+	_arrival.name = "CaseNotice"
+	var slate := _arrival.find_child("Slate", true, false).get_child(0) as RichTextLabel
+	sheet.picked.connect(func(line: int):
+		if bool(_commissions.compare(id, line).get("ok", false)):
+			_close_choice()
+		else:
+			slate.text = UiText.t("case.same") + "\n" + Commissions.words(params, "ask"))
+	return _arrival
+
+
+#region ENVOY-02 借展厅
+## 挑中的：押哪件（uid）、借哪件
+var _pledge := 0
+var _exhibit: StringName = &""
+
+
+## 押一件换一件：上排是能押的，挑了才摆出同类的三件展品。借着的时候只剩【还掉】
+func show_exhibit() -> Control:
+	_close_choice()
+	var meta := flow.meta
+	var col := _vbox(10)
+	var keys: Array = [[UiText.t("hand_in.cancel"), _close_choice, false]]
+	var text := UiText.t("exhibit.ask")
+	if ExhibitHall.borrowed(meta) != &"":
+		var held := ExhibitHall.pledged(meta)
+		var lent := flow.items.get_def(ExhibitHall.borrowed(meta))
+		text = UiText.t("exhibit.now") % [Names.of(held.def) if held != null else "", Names.of(lent)]
+		if ExhibitHall.is_out(meta):
+			text += "\n" + UiText.t("exhibit.out")
+		else:
+			keys.push_front([UiText.t("exhibit.back"), return_exhibit, true])
+	else:
+		var mine := ExhibitHall.pledgeable(meta)
+		if mine.is_empty():
+			text += "\n" + UiText.t("exhibit.none")
+		else:
+			_tray_under(col, "Pledge", "exhibit.pledge", mine, [_pledge], func(uid: int):
+				_pledge = uid
+				_exhibit = &""
+				show_exhibit())
+			var chosen := meta.warehouse.get_item(_pledge)
+			if chosen == null:
+				_exhibit = &""
+			if chosen != null and ExhibitHall.pledge_why(meta, chosen) == "":
+				var shown: Array[ItemInstance] = []
+				var drawn: Variant = meta.commissions.perks.get(ExhibitHall.SHOWN)
+				var ids := ExhibitHall.offers(meta, flow.items, GridTidy.kind_of(chosen.def))
+				if meta.commissions.perks.get(ExhibitHall.SHOWN) != drawn:
+					flow.save_meta()     # 新摆出来的一批马上存：退出重进不能重抽
+				for id in ids:
+					var it := ItemInstance.create(flow.items.get_def(id), 0)
+					it.uid = -10 - shown.size()     # 只是摆出来看的，不占编号
+					shown.append(it)
+				var on: Array = shown.filter(func(i: ItemInstance) -> bool: return i.def.id == _exhibit).map(func(i: ItemInstance) -> int: return i.uid)
+				_tray_under(col, "Exhibits", "exhibit.pick", shown, on, func(uid: int):
+					_exhibit = shown[-uid - 10].def.id
+					show_exhibit())
+			if _exhibit != &"":
+				text = UiText.t("exhibit.pair") % [Names.of(chosen.def), Names.of(flow.items.get_def(_exhibit))] + "\n" + text
+				keys.push_front([UiText.t("exhibit.borrow"), borrow_exhibit, true])
+	_stone_notice(ExhibitHall.FACTION, col, text, keys)
+	_arrival.name = "ExhibitNotice"
+	var tip := HoverTip.new()     # 付出之前看得清是什么：停上去开完整的道具说明
+	_arrival.add_child(tip)
+	for cell: RecipeCell in col.find_children("Pick_*", "RecipeCell", true, false):
+		cell.tooltip_text = ""
+		cell.mouse_entered.connect(func():
+			var rect := cell.get_global_rect()
+			tip.show_kind(cell.def, rect.end, rect, true))
+		cell.mouse_exited.connect(tip.hide_tip)
+	return _arrival
+
+
+func _tray_under(col: Control, node_name: String, key: String, list: Array[ItemInstance], on: Array, pick: Callable) -> void:
+	var head := UiTheme.make_label(UiText.t(key), 18, UiTheme.STONE_GOLD)
+	UiTheme.fixed_color(head, UiTheme.STONE_GOLD)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(head)
+	var tray := _pick_tray(list, on, {}, 2, pick)
+	tray.name = node_name
+	col.add_child(tray)
+
+
+func borrow_exhibit() -> String:
+	var why := ExhibitHall.borrow(flow.meta, flow.items, _pledge, _exhibit)
+	_pledge = 0
+	_exhibit = &""
+	if why != "":
+		warn(why)
+	else:
+		flow.save_meta()
+	show_exhibit()
+	return why
+
+
+func return_exhibit() -> void:
+	if not ExhibitHall.is_out(flow.meta):
+		ExhibitHall.release(flow.meta)
+		flow.save_meta()
+	_close_choice()
+#endregion
 
 
 ## 交货窗、打造选料窗的格子区（铁匠铺那块深铁框）：[param choices] 一件一格（[RecipeCell]，悬停写名字和价值），
@@ -973,7 +1349,7 @@ func show_forge_pick(id: StringName) -> Control:
 		tray.name = "Tray_" + key.replace(":", "_")
 		col.add_child(tray)
 	var out := flow.items.get_def(r.output)
-	var name_ := Names.pick(r.display_names, r.display_name) if r.display_name != "" else (Names.of(out) if out != null else String(r.output))
+	var name_ := r.shown_name(out)
 	var keys: Array = [[UiText.t("smithy.forge"), confirm_forge_pick, true], [UiText.t("hand_in.fill"), fill_forge_pick, false],
 		[UiText.t("hand_in.cancel"), close_forge_pick, false]]
 	_stone_notice(&"", col, name_, keys)
@@ -990,6 +1366,24 @@ func _fill_adds(r: SmithRecipeDef, dust: Dictionary) -> bool:
 		if (filled[key] as Array).size() > (_forge_sel.get(key, []) as Array).size():
 			return true
 	return false
+
+
+## TECH-TREE-03【并排】：两件成品的占格、工钱和用料放在一起，下面一句仓库的料够不够两件都打
+func show_compare(a: StringName, b: StringName) -> Control:
+	var ra := SmithRecipeDef.find(flow.smith_recipes, a)
+	var rb := SmithRecipeDef.find(flow.smith_recipes, b)
+	if ra == null or rb == null or _arrival != null:
+		return _arrival
+	var box: Control = load("res://ui/widgets/compare_box.gd").make(flow, ra, rb)
+	_stone_notice(&"", box, box.verdict, [[UiText.t("gift.close"), _close_compare, true]])
+	_arrival.name = "CompareNotice"
+	return _arrival
+
+
+func _close_compare() -> void:
+	if _arrival != null:
+		_arrival.queue_free()
+		_arrival = null
 
 
 ## 点一格：这一行没挑的挑上（满了、别的行挑走了的不加），挑了的取消
@@ -1062,9 +1456,11 @@ func _sync_done_mark() -> void:
 
 ## 396：手里有解锁神殿的机会没用、而且有落成了能解锁的 —— 「后勤」导航和「万神院」子页签挂红点（份数）
 func _sync_temple_dot() -> void:
-	var n := Pantheon.chances(flow.meta) if Pantheon.arrived(flow.meta) and Pantheon.can_unlock_any(flow.meta) else 0     # v8.75 测试：机会只能用在没落成的神殿上时不挂
+	var n := Pantheon.chances(flow.meta) if Pantheon.arrived(flow.meta) and flow.can_visit_any() else 0     # v8.75 测试：机会只能用在没落成的神殿上时不挂
 	if _tab_btns.has("logistics"):
-		RedDot.attach(_tab_btns["logistics"] as Button, n)
+		RedDot.attach(_tab_btns["logistics"] as Button, n + (flow.meta.vault.due() if flow.vault_listed() else 0))     # VAULT-01：待选的闭展、没领的、能看货的
+	if _sub_btns.has("vault"):
+		RedDot.attach(_sub_btns["vault"] as Button, flow.meta.vault.due())
 	if _sub_btns.has("pantheon"):
 		RedDot.attach(_sub_btns["pantheon"] as Button, n)
 
@@ -1253,6 +1649,8 @@ func middle_width(p_screen: Vector2) -> float:
 ## 178（待定 2 选 A）：进基地落哪一页 —— 从结算屏回来、带回来的背包还没清空 → 「仓库」页；否则家。
 ## 342 B2：教程刚走完、还有设施没开 → 委托页的剧情（先去把三份引导单办了）
 func initial_tab(payload: Dictionary) -> String:
+	if payload.has("tab"):
+		return String(payload["tab"])
 	if payload.has("result") and flow.meta.has_pending_board():
 		return "warehouse"
 	if not flow.meta.process_pending.is_empty():
@@ -1518,6 +1916,35 @@ func open_nursery_plot(plot: int) -> void:
 		panel.call("show_plot", plot)
 
 
+#region STEWARD-01 照上回再来
+## 点过【照上回再来】、正在先收带回来的东西；翻去别的页就算了
+var _again := false
+
+
+func repeat_trip() -> void:
+	if _again_ready():
+		flow.new_run(true)
+		return
+	show_tab("warehouse")
+	_again = true
+	say(UiText.t("again.clear_first"))
+
+
+## 带回来的收完了、待入库的也放进去了
+func _again_ready() -> bool:
+	if not flow.meta.reward_pending.is_empty():
+		flow.meta.store_pending()
+	return not flow.meta.has_pending_board() and flow.meta.reward_pending.is_empty()
+
+
+func _go_again() -> void:
+	if not _again or not is_inside_tree() or _drag.is_dragging() or not _again_ready():
+		return
+	_again = false
+	flow.new_run(true)
+#endregion
+
+
 ## Q119：从出征页直接打开集市本次补给清单。
 func open_carry_supply() -> void:
 	if _expedition == null or not _expedition.can_offer_carry_supply():
@@ -1538,6 +1965,7 @@ func _build_smithy(root: Control) -> Control:
 	_smithy = SmithyPanelScript.new()
 	_smithy.setup(flow, font)
 	_smithy.changed.connect(_refresh)
+	_smithy.compare_requested.connect(func(a: StringName, b: StringName) -> void: show_compare(a, b))     # TECH-TREE-03
 	_smithy.pick_requested.connect(func(id: StringName): show_forge_pick(id))     # 作者 2026-11-27：打造自己挑料
 	root.add_child(_smithy)
 	return _smithy
@@ -1551,6 +1979,11 @@ var _nursery = null
 var _alchemy = null
 var _canteen = null
 var _pantheon = null
+var _vault = null
+var _gallery = null
+var _bench = null
+var _puzzles = null
+var _fair = null
 
 
 func nursery_panel():
@@ -1650,6 +2083,16 @@ func _sub_listed(key: String) -> bool:
 			return flow.canteen_listed()     # 355：灰灯不在营地（教程、切片）不列
 		"pantheon":
 			return flow.pantheon_listed()     # 377：万神院还没来营地，不列
+		"vault":
+			return flow.vault_listed()     # VAULT-01：没和收藏家往来过，不列
+		"gallery":
+			return flow.gallery_listed()     # GALLERY-01：还没打赢过核心，不列
+		"bench":
+			return flow.bench_listed()     # BENCH-01：协会到 50 声望前不列
+		"puzzles":
+			return flow.puzzles_listed()     # PUZZLE-01
+		"fair":
+			return flow.fair_open()     # FAIR-01：只在大集那一趟
 	return true
 
 
@@ -1849,8 +2292,78 @@ func _build_codex(root: Control) -> Control:
 		knowledge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		knowledge.text = preload("res://ui/game/inverted_library_view.gd").journal()
 		view.get_child(0).add_child(knowledge)
+	if flow.meta.loft_learned:
+		var loft := Label.new()
+		loft.name = "LoftKnowledge"
+		loft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		loft.text = StillLoftBox.journal()
+		view.get_child(0).add_child(loft)
+	if flow.meta.ice_road_learned:
+		var ice := Label.new()
+		ice.name = "IceRoadKnowledge"
+		ice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ice.text = IceRoadBox.journal()
+		view.get_child(0).add_child(ice)
+	if flow.meta.bunkhouse_learned:
+		var bunks := Label.new()
+		bunks.name = "BunkhouseKnowledge"
+		bunks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bunks.text = BunkhouseBox.journal()
+		view.get_child(0).add_child(bunks)
+	if flow.meta.cloud_learned:
+		var cloud := Label.new()
+		cloud.name = "CloudKnowledge"
+		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cloud.text = CloudStationBox.journal()
+		view.get_child(0).add_child(cloud)
+	if flow.meta.root_house_learned:
+		var house := Label.new()
+		house.name = "RootHouseKnowledge"
+		house.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		house.text = RootHouseBox.journal()
+		view.get_child(0).add_child(house)
+	if flow.meta.rolling_hold_learned:
+		var hold := Label.new()
+		hold.name = "RollingHoldKnowledge"
+		hold.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hold.text = RollingHoldBox.journal()
+		view.get_child(0).add_child(hold)
 	_journal_page = view
 	page_.add_child(view)
+	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志
+	_log_page.call("setup", flow)
+	page_.add_child(_log_page)
+	var log_key := UiTheme.make_stone_button(UiText.t("pages.title"), show_codex_filter.bind("pages"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	log_key.toggle_mode = true
+	head.add_child(log_key)
+	_codex_filter_btns["pages"] = log_key
+	_relics_page = preload("res://ui/widgets/relics_view.gd").new()     # RELIC-01：旧物差哪几块、在哪张图
+	_relics_page.call("setup", flow)
+	page_.add_child(_relics_page)
+	var relic_key := UiTheme.make_stone_button(UiText.t("relic.title"), show_codex_filter.bind("relics"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	relic_key.toggle_mode = true
+	head.add_child(relic_key)
+	_codex_filter_btns["relics"] = relic_key
+	_letters_page = preload("res://ui/widgets/letters_view.gd").new()     # LETTER-01：守夜人的信
+	_letters_page.call("setup", flow)
+	page_.add_child(_letters_page)
+	var letters_btn := UiTheme.make_stone_button(UiText.t("letters.title"), show_codex_filter.bind("letters"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	letters_btn.toggle_mode = true
+	head.add_child(letters_btn)
+	_codex_filter_btns["letters"] = letters_btn
+	_songs_page = UiTheme.vbox(18)     # GATE-01：唱曲的唱过的几段
+	page_.add_child(_songs_page)
+	var songs_btn := UiTheme.make_stone_button(UiText.t("gate.songs"), show_codex_filter.bind("songs"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	songs_btn.toggle_mode = true
+	head.add_child(songs_btn)
+	_codex_filter_btns["songs"] = songs_btn
+	_yard_page = preload("res://ui/widgets/yard_notes.gd").new()     # YARD-01：院子里见过的动静
+	_yard_page.call("setup", flow)
+	page_.add_child(_yard_page)
+	var yard_btn := UiTheme.make_stone_button(UiText.t("yard.title"), show_codex_filter.bind("yard"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	yard_btn.toggle_mode = true
+	head.add_child(yard_btn)
+	_codex_filter_btns["yard"] = yard_btn
 	var scroll := UiTheme.vscroll()
 	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
@@ -1881,7 +2394,25 @@ func show_codex_filter(key: String) -> void:
 	if not _codex_filter_btns.has(key):
 		key = "all"
 	_journal_page.visible = key == "cores"
-	_item_page.visible = key != "cores"
+	_log_page.visible = key == "pages"
+	_letters_page.visible = key == "letters"
+	_relics_page.visible = key == "relics"
+	if key == "relics":
+		_relics_page.call("refresh")
+	if key == "letters":
+		_letters_page.call("refresh")
+	(_codex_filter_btns["letters"] as Button).visible = WatchLetters.came(flow.meta) > 0     # 一封没来过就不列
+	_item_page.visible = not key in ["cores", "pages", "letters", "relics", "songs", "yard"]
+	_songs_page.visible = key == "songs"
+	(_codex_filter_btns["songs"] as Button).visible = GateCallers.songs(flow.meta) > 0
+	if key == "songs":
+		UiTheme.clear_children(_songs_page)
+		for i in GateCallers.songs(flow.meta):
+			_songs_page.add_child(UiTheme.make_wrapped(UiText.pick(GateCallers.SONGS[i]), 20, UiPalette.FG, 700.0))
+	_yard_page.visible = key == "yard"
+	if key == "yard":
+		_yard_page.call("refresh")
+	(_codex_filter_btns["yard"] as Button).visible = not flow.meta.yard.seen.is_empty()     # 一样没见过就不列
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
@@ -2210,6 +2741,8 @@ func open_shelf(key: String) -> void:
 		ModalFocus.open(_shelf_book)
 		return
 	_fill_shelf(key)
+	if key == "codex":
+		show_codex_filter(_codex_filter)     # LETTER-01：窗只建一次，来了新信这里补上
 	(_shelf_windows[key] as Control).visible = true
 	if key == "records" and _records != null:
 		_records.show_list()
@@ -2290,6 +2823,7 @@ func show_tab(p_name: String) -> void:
 		open_shelf(p_name)
 		return
 	close_shelf()
+	_again = false
 	var was := page()
 	if p_name == "sell":
 		p_name = "warehouse"
@@ -2321,6 +2855,12 @@ func show_tab(p_name: String) -> void:
 	_swap_backdrop(backdrop_of(shown))
 	for key in _pages:
 		(_pages[key] as Control).visible = key == shown
+	if shown == "bench" and _bench != null:
+		_bench.resync()     # BENCH-01：别的页动过仓库，按现在有的重摆
+	if shown == "puzzles" and _puzzles != null:
+		_puzzles.resync()
+	if shown == "fair" and _fair != null:
+		_fair.resync()
 	if _right != null:
 		_right.visible = not (NO_SHELF_TABS.has(shown) or FULL_TABS.has(shown))     # 262：后勤的集市 / 铁匠铺收起
 	for key in _tab_btns:
@@ -2391,6 +2931,12 @@ func escape() -> bool:
 		return _sys_settings.escape()
 	if _sys_menu != null:
 		toggle_system_menu()
+		return true
+	if caller_sheet() != null:     # GATE-01：合上，人还在
+		close_caller()
+		return true
+	if _letter_sheet != null:     # LETTER-01：合上，信留着
+		close_letter()
 		return true
 	if sell_mode():     # 268：先退出售模式
 		set_sell_mode(false)
@@ -2542,7 +3088,225 @@ func _on_meta_changed() -> void:
 	_refresh()
 
 
+## 叠层撤掉、又回到营地（回营短事件合上）
+func refresh() -> void:
+	_refresh()
+	_show_camp_gift()
+
+
+func _remake_satchel() -> void:
+	if flow.remake_satchel():
+		refresh()
+
+
+func _refresh_satchel_key() -> void:
+	if _satchel_key == null:
+		return
+	_satchel_key.visible = LogPages.lost(flow.meta, flow.items)
+	if not _satchel_key.visible:
+		return
+	_satchel_key.text = UiText.t("pages.remake") % [Names.of(flow.items.get_def(LogPages.SATCHEL)), LogPages.REMAKE_FUNDS]
+	_satchel_key.disabled = flow.meta.funds < LogPages.REMAKE_FUNDS
+	_satchel_key.tooltip_text = UiText.t("pages.no_funds") if _satchel_key.disabled else ""
+
+
+## 在营地直接给的东西：弹「获得」，写明放哪儿了
+func _show_camp_gift() -> void:
+	var inst := flow.camp_gift
+	flow.camp_gift = null
+	if inst == null and flow.cat_left != null:     # GATE-01
+		_gifts_page([flow.cat_left] as Array[ItemDef], UiText.t("gate.cat"))
+		flow.cat_left = null
+		return
+	if inst == null or inst.def == null:
+		return
+	var icon := _gift_icon(inst.def, ItemPainter.variant_of(inst))
+	_camp_gift_page(icon, _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity)), UiText.t("card_gift.on_rack"))
+
+
+func _gift_icon(def: ItemDef, variant: StringName = &"") -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = ItemPainter.art_of(def, 56.0, variant)
+	icon.custom_minimum_size = Vector2(56, 56)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.visible = icon.texture != null     # 还没画图的不留空格
+	return icon
+
+
+## 「获得」小窗：一行图（可空）加名字，下面一行放哪儿了（可空）
+func _camp_gift_page(icon: Control, title: Control, note_text: String) -> void:
+	close_camp_gift()
+	_camp_gift_popup = _shade(0.6, true)
+	_camp_gift_popup.name = "CampGift"
+	_camp_gift_popup.z_index = 10
+	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	_camp_gift_popup.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var row := _hbox(12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	if icon != null:
+		row.add_child(icon)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
+	col.add_child(row)
+	if note_text != "":
+		var note := _label(note_text, 14, UiPalette.DIM)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), close_camp_gift, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+
+
+#region GATE-01 营地门口有人（[GateCallers]）
+const GATE_AT := Vector2i(252, 66)
+var _caller_key: Button = null
+var _caller_sheet = null
+
+
+func _sync_caller() -> void:
+	if _caller_key != null:
+		_caller_key.call("show_who", flow.caller())
+
+
+## 他说什么、能怎么答（ui/game/caller_sheet.gd）；合上不答也行，再出征他就走了
+func show_caller() -> Control:
+	if caller_sheet() == null and flow.caller() != &"":
+		_caller_sheet = _shade(0.72, true)
+		_caller_sheet.name = "CallerSheet"
+		_caller_sheet.z_index = 10
+		var body = preload("res://ui/game/caller_sheet.gd").new()
+		body.setup(flow)
+		var panel := _modal_panel(GateCallers.name_of(flow.caller()), 24)
+		panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_caller))
+		_caller_sheet.get_child(0).add_child(panel)
+		panel.content.add_child(body)
+		body.done.connect(_caller_done)
+		ModalFocus.open(_caller_sheet)
+	return caller_sheet()
+
+
+func caller_sheet() -> Control:
+	return _caller_sheet if _caller_sheet != null and is_instance_valid(_caller_sheet) and not _caller_sheet.is_queued_for_deletion() else null
+
+
+func close_caller() -> void:
+	if caller_sheet() != null:
+		ModalFocus.close(_caller_sheet)
+		_caller_sheet.queue_free()
+	_caller_sheet = null
+
+
+## 结清了：合上；给了东西就弹「获得」
+func _caller_done(got: Array[ItemDef], funds: int) -> void:
+	close_caller()
+	if funds > 0:
+		_camp_gift_page(null, CoinLabel.make(funds, 26), "")
+	elif not got.is_empty():
+		_gifts_page(got, UiText.t("letters.stored"))
+	_refresh()
+
+
+func _gifts_page(got: Array[ItemDef], note: String) -> void:
+	var row := _hbox(14)
+	for def in got:
+		var one := _vbox(4)
+		one.alignment = BoxContainer.ALIGNMENT_END     # 没有图的，名字跟别的对齐
+		var icon := _gift_icon(def)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		one.add_child(icon)
+		one.add_child(_label(Names.of(def), 17, UiPalette.rarity_color(def.rarity)))
+		row.add_child(one)
+	_camp_gift_page(null, row, note)
+#endregion
+
+
+#region LETTER-01 守夜人的信（[WatchLetters]）
+const LETTER_W := 620.0
+
+
+## 出征页上那枚信键：有没回的信才露，挂红点；六封都回完了换成那盆花
+func _sync_letter() -> void:
+	if _letter_key == null:
+		return
+	var due := WatchLetters.waiting(flow.meta) >= 0
+	_letter_key.visible = due
+	RedDot.attach(_letter_key, 1 if due else 0)
+	if _tab_btns.has("expedition"):     # 进营地有时先停在别的页
+		var dot := RedDot.attach(_tab_btns["expedition"] as Button, 1 if due else 0)
+		dot.keep_in = true
+		dot._place()
+	_flower.visible = WatchLetters.bloomed(flow.meta)
+
+
+## 打开等着回的那封：信写在纸上，下面两种回法；合上不回也行，信留着
+func show_letter() -> Control:
+	var at := WatchLetters.waiting(flow.meta)
+	if at < 0 or _letter_sheet != null:
+		return _letter_sheet
+	_letter_sheet = _shade(0.72, true)
+	_letter_sheet.name = "LetterSheet"
+	_letter_sheet.z_index = 10
+	var panel := _modal_panel(UiText.t("letters.to"), 24)
+	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_letter))
+	_letter_sheet.get_child(0).add_child(panel)
+	var col := _vbox(16)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, OLD_PACK_PAD.x, OLD_PACK_PAD.y, OLD_PACK_PAD.x, OLD_PACK_PAD.y)
+	col.add_child(paper)
+	var text := UiTheme.rich_block(LETTER_W, 19, WatchLetters.text_of(flow.meta, at))
+	text.name = "LetterText"
+	paper.add_child(text)
+	var says := WatchLetters.replies_of(at)
+	for i in says.size():
+		var key := UiTheme.make_stone_button(says[i], reply_letter.bind(i), false, Vector2(CHOICE_KEY.x, 50), 19)
+		key.name = "Reply_%d" % i
+		key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(key)
+	ModalFocus.open(_letter_sheet)
+	return _letter_sheet
+
+
+func close_letter() -> void:
+	if _letter_sheet != null:
+		ModalFocus.close(_letter_sheet)
+		_letter_sheet.queue_free()
+		_letter_sheet = null
+
+
+## 寄出去：信合上，弹「获得」
+func reply_letter(pick: int) -> void:
+	close_letter()
+	var got := flow.reply_letter(pick)
+	if got.is_empty():
+		return
+	if got["flower"]:
+		_camp_gift_page(preload("res://ui/widgets/window_flower.gd").new(), _label(UiText.t("letters.flower"), 18, UiPalette.FG), "")
+	elif got["def"] != null:
+		var def: ItemDef = got["def"]
+		var title := Names.of(def) if int(got["n"]) == 1 else "%s ×%d" % [Names.of(def), int(got["n"])]
+		_camp_gift_page(_gift_icon(def), _label(title, 18, UiPalette.rarity_color(def.rarity)), UiText.t("letters.stored"))
+	else:
+		_camp_gift_page(null, CoinLabel.make(int(got["funds"]), 26), "")
+	_refresh()
+#endregion
+
+
+func close_camp_gift() -> void:
+	if _camp_gift_popup != null:
+		_camp_gift_popup.queue_free()
+		_camp_gift_popup = null
+		if flow.cat_left != null:     # GATE-01：上一件看完了，接着是猫的
+			_show_camp_gift()
+
+
 func _refresh() -> void:
+	if _again:
+		_go_again.call_deferred()     # STEWARD-01：等这一下放完再走
+	_refresh_satchel_key()
 	_refresh_shelf_labels()
 	if _expedition != null:
 		_expedition.refresh_supply_entry()
@@ -2554,6 +3318,9 @@ func _refresh() -> void:
 	_sync_ripe_mark()     # 342 B3（苗圃页也一起刷：熟了【收获】跟着亮）
 	_sync_gift_dot()     # 389 第七节
 	_sync_temple_dot()     # 396
+	_sync_letter()     # LETTER-01
+	_sync_fair()     # FAIR-01
+	_sync_caller()     # GATE-01
 	if _alchemy != null:
 		_alchemy.refresh()     # 354
 	if _canteen != null:

@@ -4,6 +4,71 @@ extends RefCounted
 
 const FlowSupport := preload("res://tests/run/flow_support.gd")
 const GAME := "res://ui/game/game.tscn"
+## 固定种子的路线定下之后才进随机池（搜索、掉落、包池）的道具：从这份道具库里拿掉，免得每加一件新道具，随机就整条错位、
+## 固定路线搜不到原来那件。以后有新道具让固定路线翻不出东西，就把编号加在这里（新道具自己的来源由各自的套件测）
+const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey_wheel_4", &"track_plate_2", &"track_plate_3", &"track_plate_4", &"split_prism_2", &"split_prism_3", &"split_prism_4", &"scripture_folder_2", &"scripture_folder_3", &"scripture_folder_4",
+	&"insulated_sleeve_2", &"insulated_sleeve_3", &"insulated_sleeve_4", &"seal_scale_2", &"seal_scale_3", &"seal_scale_4",
+	&"slip_strap", &"slip_strap_padded", &"slip_strap_twin", &"cargo_rack", &"cargo_rack_braced", &"cargo_rack_master", &"return_pack",
+	&"lab_case_2", &"lab_case_3", &"lab_case_4", &"map_folder_2", &"map_folder_3", &"map_folder_4",
+	&"prayer_pouch_2", &"prayer_pouch_3", &"prayer_pouch_4", &"twin_sack_2", &"twin_sack_3", &"twin_sack_4",
+	&"alchemy_pack_2", &"alchemy_pack_3", &"alchemy_pack_4", &"bottomless_sack_2", &"bottomless_sack_3", &"bottomless_sack_4",
+	&"journal_bag_2", &"journal_bag_3", &"journal_bag_4", &"rescue_pack_2", &"rescue_pack_3", &"rescue_pack_4",
+	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling", &"pet_echo_chick", &"pet_rope_ratling",
+	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
+	&"ring_shield", &"wax_shield", &"spiked_board", &"spring_buckler", &"oilskin_umbrella",     # SHIELD-01
+	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve",
+	&"drover_whip", &"casting_net", &"stone_flail", &"glazed_knife", &"return_dart", &"toll_pike",
+	&"mirror_pack", &"mirror_pack_fine", &"mirror_pack_master", &"rift_bag", &"rift_bag_long", &"rift_bag_master",
+	&"patch_bag", &"patch_bag_fine", &"patch_bag_master", &"greed_pouch", &"greed_pouch_thick", &"greed_pouch_master",
+	&"escort_pouch", &"shuttle_case",
+	&"quilted_coat", &"bark_vest", &"bone_harness", &"glazed_scale", &"runecloth_robe", &"stone_mantle", &"wicker_shield", &"mirror_shield",
+	&"tuning_fork", &"lead_bob", &"blank_clasp", &"candle_stub", &"slow_sand", &"twin_knot", &"cracked_bell", &"counting_rods",
+	&"fire_jar", &"lime_pouch", &"caltrops", &"acid_vial",
+	&"rope_gloves", &"falconer_glove", &"mailed_fists", &"left_glove", &"felt_boots", &"nailed_boots", &"soft_soles",     # GLOVE-01
+	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4",
+	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows",
+	&"hide_drum", &"bone_flute", &"hand_bell", &"reed_pipe", &"horn_lute",
+	&"rusty_sword", &"closed_bud", &"cracked_shield", &"heavy_sack", &"stray_pup", &"blank_book",     # TRANSFORM-01
+	&"mourner_spade", &"mourner_coat", &"mourner_bell", &"juggler_knives", &"juggler_ball", &"juggler_shoes", &"wellkeeper_hook", &"wellkeeper_bucket", &"wellkeeper_rope"]     # SET-01
+
+
+static func hold_later(items: ItemDatabase) -> void:
+	for id in LATER:
+		items._defs.erase(id)
+
+
+## 后来才加进这一章的事件：固定种子的路线用这份章节，路上抽到的事件和以前一样（作用同 [constant LATER]）
+const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor"]
+
+
+static func route_chapter(chapter: ChapterDef) -> ChapterDef:
+	var copy: ChapterDef = chapter.duplicate()
+	var by_type := chapter.chapter_events.duplicate(true)
+	for type in by_type:
+		for id in LATER_EVENTS:
+			(by_type[type] as Dictionary).erase(id)
+	copy.chapter_events = by_type
+	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
+	copy.hands_share = 0.0     # HANDS-01：同上，要动手摆的四则
+	copy.old_event_share = 0.0     # EVENT-MORE-03
+	return copy
+
+
+## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
+const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler",
+	&"coin_snatcher", &"tally_man", &"door_jammer",     # RUINS-FOE-01
+	&"candle_keeper", &"brass_twins", &"rope_walker"]     # ELITE-05
+
+
+static func hold_later_enemies(enemies: EnemyDatabase) -> void:
+	enemies._enemies.erase(&"archivist")     # RUINS-BOSS-03：不在池里，正式开局另掷
+	enemies._enemies.erase(&"missing_hour")     # HOUR-BOSS-03：同上
+	for who in ErrandHunter.WHO:     # HUNTER-04：库里没有他们，猎手就不会换人
+		enemies._enemies.erase(who)
+	for id in enemies._pools:
+		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
+		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))
+		enemies._pools[id] = pool
 
 
 ## 开一个真游戏场景（新档，存档放在 [param prefix] 名下）。走出征页的「跳过剩余教程」（[method GameFlow.skip_remaining_tutorials]）：
@@ -18,6 +83,14 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	g.settings_path = p["settings"]
 	root.add_child(g)
 	var flow: GameFlow = g.flow
+	hold_later(flow.items)
+	hold_later_enemies(flow.enemies)
+	for i in flow.chapters.size():     # SEARCH-01：同 [method route_chapter]，三种搜索点不进固定路线
+		var plain := flow.chapters[i].duplicate() as ChapterDef
+		plain.spot_share = 0.0
+		plain.hands_share = 0.0
+		plain.old_event_share = 0.0     # EVENT-MORE-03
+		flow.chapters[i] = plain
 	if not keep:
 		flow.skip_remaining_tutorials()
 	return g

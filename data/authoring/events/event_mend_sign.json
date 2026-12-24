@@ -1,0 +1,35 @@
+{
+  "id": "event_mend_sign",
+  "title": "倒了的路牌",
+  "titles": {
+    "en": "The Fallen Signpost"
+  },
+  "text": "路牌倒在地上，指着土里。",
+  "texts": {
+    "en": "The signpost lies on the ground, pointing into the earth."
+  },
+  "options": [
+    {
+      "label": "{mend_deal}",
+      "labels": {
+        "en": "{mend_deal}"
+      },
+      "outcomes": [
+        {
+          "type": "mend_place"
+        }
+      ]
+    },
+    {
+      "label": "先不修，离开",
+      "labels": {
+        "en": "Leave it for now"
+      },
+      "outcomes": [
+        {
+          "type": "revisit_later"
+        }
+      ]
+    }
+  ]
+}

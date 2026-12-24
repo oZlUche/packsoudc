@@ -27,13 +27,49 @@ nodes = Array[Dictionary]([{
 "kind": "open",
 "rep": 25
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "采种人",
+"names": {
+"en": "Seed Keeper"
+},
+"text": "借一只占 {cells} 格的种袋。途中得到的作物能封进 {count} 件，带出去后留着它，或换成另一种同档的作物。",
+"texts": {
+"en": "Borrow a {cells}-cell seed bag. Seal {count} crop found on the run, then extract to keep it or swap it for another of the same rarity."
+},
+"trial": 10
+}
+}, {
+"effect": "field_gear",
+"id": "field_gear",
+"kind": "open",
+"rep": 25
+}, {
 "effect": "nursery_plot",
 "id": "plot_2",
 "kind": "open",
 "rep": 50
 }, {
+"effect": "seed_book",
+"id": "seed_book",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "hasten_bed",
+"id": "hasten_bed",
+"kind": "open",
+"rep": 75
+}, {
 "effect": "nursery_plot",
 "id": "plot_3",
+"kind": "open",
+"rep": 100
+}, {
+"effect": "crop_rotation",
+"id": "crop_rotation",
 "kind": "open",
 "rep": 100
 }])
@@ -46,6 +82,50 @@ gift_pool = Array[Dictionary]([{
 "tier": "crop",
 "tilt": [0, 0.5, 3],
 "weights": [60, 15, 4]
+}])
+gift_rows = Array[Dictionary]([{
+"from": ["black_bean", "cabbage", "turnip"],
+"id": "trial_seeds",
+"name": "试种袋",
+"names": {
+"en": "Trial Seed Bag"
+},
+"pick": 2,
+"weights": [45, 30, 20]
+}, {
+"each": 2,
+"from": ["honey_pomelo", "honeydew", "mountain_pear"],
+"id": "orchard_bag",
+"name": "果圃袋",
+"names": {
+"en": "Orchard Bag"
+},
+"pick": 2,
+"weights": [30, 30, 25]
+}, {
+"id": "herb_pack",
+"items": {
+"dried_herbs": 2,
+"fragrant_root": 1,
+"mint_bundle": 1
+},
+"name": "药圃包",
+"names": {
+"en": "Herb Garden Pack"
+},
+"weights": [25, 30, 35]
+}, {
+"crops": ["datura_flower"],
+"id": "greenhouse_seed",
+"items": {
+"datura_flower": 1,
+"mint_bundle": 1
+},
+"name": "花房留种",
+"names": {
+"en": "Greenhouse Seed"
+},
+"weights": [0, 10, 20]
 }])
 facilities = {
 "nursery": "growers_first_bed"
@@ -95,4 +175,18 @@ regular = Array[Dictionary]([{
 "en": "Win {n} normal battles"
 },
 "u": 10
+}, {
+"fresh": true,
+"goal": "nursery_harvest",
+"name": "试一畦",
+"names": {
+"en": "Trial Bed"
+},
+"needs": ["nursery"],
+"params": {},
+"text": "在苗圃收获作物 {n} 次",
+"texts": {
+"en": "Harvest {n} crops at the nursery"
+},
+"u": 12
 }])

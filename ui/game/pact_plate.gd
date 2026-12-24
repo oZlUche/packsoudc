@@ -20,9 +20,9 @@ const WIDTH := 400.0
 const CLOSED_H := 104.0
 const FACE_SIZE := Vector2(304, 104)
 const PLATE_TEXT_FRAC := 0.78
-## 计数器：外框按原来的 250 × 144 排，整块缩到 132 × 76
-const COUNTER_FULL := Vector2(250, 144)
-const COUNTER_SIZE := Vector2(132, 76)
+## 计数器：外框按大号翻页牌排好再整块缩小；宽按最长的罗马数字（XXXIII）定（作者 12-24）
+const COUNTER_FULL := Vector2(360, 166)
+const COUNTER_SIZE := Vector2(190, 88)
 ## 铜板：背包铜框（`bronze/panel_bronze`，九宫边 83、铆钉边段 TILE_FIT）缩成一半画
 const BRONZE_ART := "bronze/panel_bronze"
 const BRONZE_SCALE := 0.5
@@ -215,7 +215,7 @@ func _clean(sel: Dictionary) -> Dictionary:
 
 
 func _sync(dir: int) -> void:
-	flipper.set_value(str(points()), dir, animate and dir != 0)
+	flipper.set_value(counter_text(points()), dir, animate and dir != 0)
 	for r in rows:
 		r.refresh()
 	clear_btn.disabled = selection.is_empty()
@@ -267,6 +267,18 @@ static func _field(o: Variant, key: String, fallback: Variant) -> Variant:
 
 static func _dict(v: Variant) -> Dictionary:
 	return v if v is Dictionary else {}
+
+
+## 计数器上的总点数（作者 12-24：写罗马数字），0 点同各行写「—」。点数过十二没有现成的合字，一律用字母拼
+static func counter_text(n: int) -> String:
+	if n <= 0:
+		return ZERO_MARK
+	var out := ""
+	for pair: Array in [[100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]:
+		while n >= int(pair[0]):
+			out += String(pair[1])
+			n -= int(pair[0])
+	return out
 
 
 static func numeral(k: int) -> String:

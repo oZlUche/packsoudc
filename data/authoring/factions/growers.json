@@ -26,16 +26,57 @@
       "effect": "finale"
     },
     {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "采种人",
+        "names": {
+          "en": "Seed Keeper"
+        },
+        "text": "借一只占 {cells} 格的种袋。途中得到的作物能封进 {count} 件，带出去后留着它，或换成另一种同档的作物。",
+        "texts": {
+          "en": "Borrow a {cells}-cell seed bag. Seal {count} crop found on the run, then extract to keep it or swap it for another of the same rarity."
+        }
+      }
+    },
+    {
+      "id": "field_gear",
+      "rep": 25,
+      "kind": "open",
+      "effect": "field_gear"
+    },
+    {
       "id": "plot_2",
       "rep": 50,
       "kind": "open",
       "effect": "nursery_plot"
     },
     {
+      "id": "seed_book",
+      "rep": 50,
+      "kind": "open",
+      "effect": "seed_book"
+    },
+    {
+      "id": "hasten_bed",
+      "rep": 75,
+      "kind": "open",
+      "effect": "hasten_bed"
+    },
+    {
       "id": "plot_3",
       "rep": 100,
       "kind": "open",
       "effect": "nursery_plot"
+    },
+    {
+      "id": "crop_rotation",
+      "rep": 100,
+      "kind": "open",
+      "effect": "crop_rotation"
     }
   ],
   "gift_every": 25,
@@ -62,6 +103,81 @@
         3
       ],
       "tier": "crop"
+    }
+  ],
+  "gift_rows": [
+    {
+      "id": "trial_seeds",
+      "name": "试种袋",
+      "names": {
+        "en": "Trial Seed Bag"
+      },
+      "weights": [
+        45,
+        30,
+        20
+      ],
+      "pick": 2,
+      "from": [
+        "black_bean",
+        "cabbage",
+        "turnip"
+      ]
+    },
+    {
+      "id": "orchard_bag",
+      "name": "果圃袋",
+      "names": {
+        "en": "Orchard Bag"
+      },
+      "weights": [
+        30,
+        30,
+        25
+      ],
+      "pick": 2,
+      "from": [
+        "honey_pomelo",
+        "honeydew",
+        "mountain_pear"
+      ],
+      "each": 2
+    },
+    {
+      "id": "herb_pack",
+      "name": "药圃包",
+      "names": {
+        "en": "Herb Garden Pack"
+      },
+      "weights": [
+        25,
+        30,
+        35
+      ],
+      "items": {
+        "dried_herbs": 2,
+        "mint_bundle": 1,
+        "fragrant_root": 1
+      }
+    },
+    {
+      "id": "greenhouse_seed",
+      "name": "花房留种",
+      "names": {
+        "en": "Greenhouse Seed"
+      },
+      "weights": [
+        0,
+        10,
+        20
+      ],
+      "items": {
+        "datura_flower": 1,
+        "mint_bundle": 1
+      },
+      "crops": [
+        "datura_flower"
+      ]
     }
   ],
   "facilities": {
@@ -115,6 +231,23 @@
       "texts": {
         "en": "Win {n} normal battles"
       }
+    },
+    {
+      "goal": "nursery_harvest",
+      "params": {},
+      "needs": [
+        "nursery"
+      ],
+      "u": 12,
+      "name": "试一畦",
+      "names": {
+        "en": "Trial Bed"
+      },
+      "text": "在苗圃收获作物 {n} 次",
+      "texts": {
+        "en": "Harvest {n} crops at the nursery"
+      },
+      "fresh": true
     }
   ]
 }

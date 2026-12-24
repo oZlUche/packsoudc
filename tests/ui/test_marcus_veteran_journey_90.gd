@@ -21,6 +21,7 @@ static func frame_veteran(t: TestCase, root: Window) -> void:
 static func _play(t: TestCase, game: Variant) -> void:
 	var flow: GameFlow = game.flow
 	Support.pass_tutorials(flow)
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(flow.enemies)     # 固定种子：后来才进池的敌人先拿掉
 	flow.meta.funds = 300
 	flow.meta.grant_unlock(&"ascension_3")
 	flow.show_meta()
@@ -100,7 +101,7 @@ static func _play(t: TestCase, game: Variant) -> void:
 	Pick._take(t, game, level, &"card_marcus_relay")
 	Pick._take(t, game, level, &"card_marcus_relay_rotation")
 	var combined := run.compile_player()
-	t.eq(combined.marcus_team.get("rotation_relay", 0), 1, "同趟持有久经沙场时可启用轮番上阵")
+	t.eq(MarcusBattle.of(combined).team.get("rotation_relay", 0), 1, "同趟持有久经沙场时可启用轮番上阵")
 	prior_cards = level.taken.duplicate()
 	level.taken.erase(String(CARD))
 	control_hp = run.compile_player().max_hp

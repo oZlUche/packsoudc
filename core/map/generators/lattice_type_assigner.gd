@@ -93,7 +93,7 @@ func _place_extracts_per_row() -> bool:
 		var pool: Array[int] = []
 		var best := -1
 		for id in _by_row.get(int(r), []):
-			if _fixed.has(id):
+			if _fixed.has(id) or not _rules.extract_col_ok(int(r), int(_g.get_node(id).layout.get("col", -1))):
 				continue
 			var d := _distance_to(id, placed)
 			if d < _rules.extract_min_distance:
@@ -126,7 +126,7 @@ func _distance_to(id: int, others: Array[int]) -> int:
 func _assign_by_weights() -> void:
 	for id in _g.node_ids():
 		if not _fixed.has(id):
-			_g.get_node(id).type = _weighted(_rules.type_weights, [])
+			_g.get_node(id).type = _weighted(_rules.weights_at(int(_g.get_node(id).layout.get("col", -1))), [])
 
 
 ## 按权重抽一个，跳过 [param exclude] 里的。表空了退回 battle（按字典插入序扣减，140 M-25 合进 [method MapRng.pick_weighted]）
@@ -190,7 +190,8 @@ func _enforce_coverage() -> void:
 				var n := _g.get_node(id)
 				if _fixed.has(id) or not free.has(String(n.type)) or n.danger > _rules.no_haven_in_danger_above:
 					continue
-				if not _quota_allows(int(n.layout.get("row", -1)), type):
+				var row := int(n.layout.get("row", -1))
+				if not _quota_allows(row, type) or not _haven_ok(row):
 					continue
 				var reach := MapNavigator.distance_map(_g, id)
 				var gain := 0
@@ -203,6 +204,13 @@ func _enforce_coverage() -> void:
 			if best < 0:
 				break
 			_g.get_node(best).type = type
+
+
+## MAP06-A：[member LatticeTypeRules.haven_from_row] —— 这一层还能不能再放一个按覆盖补的类型
+func _haven_ok(row: int) -> bool:
+	if _rules.haven_from_row <= 0:
+		return true
+	return row >= _rules.haven_from_row and _by_row[row].filter(func(id: int) -> bool: return _rules.coverage.has(String(_g.get_node(id).type))).size() < _rules.haven_per_row
 
 
 func _quota_allows(r: int, type: StringName) -> bool:

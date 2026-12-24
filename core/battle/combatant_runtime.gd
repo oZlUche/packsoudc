@@ -23,58 +23,52 @@ var item_base: Dictionary = {}
 
 ## uid -> 与它连结的物品 uid 列表（增益／受益格）。[OnItemFired] 的 LINKED 来源查它。
 var item_links: Dictionary = {}
+## FLASK-01：瓶罐 uid → 上方挨着的 uid（[member CompiledItem.above]）
+var item_above: Dictionary = {}
 ## 132：uid → 道具标签（`on_item_fired.source_tags`）
 var item_tags: Dictionary = {}
+## RIDGE-BOSS-03：uid → 道具 id（喊山的人认「同名」的武器）
+var item_defs: Dictionary = {}
 ## 175：uid → 这把法杖顺时针装着的晶石（[member CompiledItem.loaded]），[FireLoaded] 按轮次取
 var item_loaded: Dictionary = {}
 ## 273：uid → 威力系数（定点，[member CompiledItem.power_mult]；只记不是 1 的）
 var item_power: Dictionary = {}
 ## P04-4（Q66/67）：驱动 uid → 被调用 uid（[member CompiledItem.calls]）
 var item_calls: Dictionary = {}
-var star_discount := {}
-var stream_heal := 0
-var brutus_mend := 0
-var brutus_fury := 0
-var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
-var brutus_weight: Dictionary = {}  # 武器 uid → 开战时实际整数重量（仅压舱合格件）
-var toss: Dictionary = {}
-var launcher: Dictionary = {}
+## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
+var item_push: Dictionary = {}
+## MINE-BOSS-03：uid → 开战头几秒急速加几成（[member CompiledItem.early]）
+var item_early: Dictionary[int, int] = {}
+## STAGGER-01：uid → 第一次往后挪多少（[member CompiledItem.late]）
+var item_late: Dictionary = {}
+var hurries := false
+## 独立伤害增幅器（[member CombatantSpec.amps]，场上还可以再加）；「只用一次」用掉的：[编号, uid] → true
+var amps: Array[DamageAmp] = []
+var amps_used: Dictionary = {}
+## 角色专属的战斗部分这一场的一份（[member CombatantSpec.role]）；没有 = null
+var role: RoleBattle = null
+## 星轨这一场的一份；没有 = null
+var stars: StarLines = null
+## 被当弹药打出去的实物 uid，按打出的先后
 var fired: Array[int] = []
-var brutus_recover := false
-var brutus_harden := false
-var brutus_harden_spent := false
-var brutus_burn := false
-var brutus_ember := 0
-var brutus_grit := 0
-var brutus_grit_state: Dictionary = {}
-var brutus_paid := false
-var brutus_recovered := false
-var brutus_last := false
-var brutus_last_factor := 0  # 0 未越线；否则锁定定点独立倍率
-var unload_fp := 0
-var ration_pct := 0
-var glimmer_pct := 0
-var hold_rank := 0
-var steady_uids := {}
-var marcus_team := {}
-var marcus_opening_directions := {}
-var orion := false
-var libra := false
-var gear_material_state: Dictionary = {}
-var gear_cards := {}
-var gear_used := {}
-var gear_pending := {}  # 从动件 UID → 原驱动快照，不持有战场引用
-var gear_drives: Dictionary = {}
-var gear_period: Dictionary = {}
-var gear_bonus: Dictionary = {}
-var gear_preload := false
-var gear_discount := 0
+## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
+var first_cost_pct := 0
+var breakers: Dictionary = {}     # UNIQUE-01（[member CombatantSpec.breakers]）
+var shuttle: Dictionary = {}     # BAG-PACK-03（[member CombatantSpec.shuttle]）
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
 var stopped_uids: Dictionary = {}
 ## 247：装载格上站着还在供给的东西的件（uid → true；[member CombatantSpec.loads] 的宿主）—— [member AbilityRule.free_when_loaded] 查它
 var loaded_holders: Dictionary = {}
 ## 279：uid → 这件攒着的「下一下 +N」（定点，[PrimeNextHit] 写、[DealDamage] 出手时取走；不叠，取较大的）
 var item_primed: Dictionary = {}
+## ARROW-01：这一方的武器上次被钩绳箭推迟的时刻（uid → 定点）
+var hooked_at: Dictionary = {}
+## INSTR-01：上次被手铃推迟的时刻（uid → 定点）；带着的乐器（uid → 名字）；刚响过的（[Instruments]）
+var rung_at: Dictionary = {}
+var instruments: Dictionary = {}
+var rings: Array = []
+## ARROW-01：这一场已经掷过「收回来」的箭（uid → true）
+var arrow_rolled: Dictionary = {}
 
 ## 标准轴（4.3，103 4e）：axis → [内容层, 系统层]，带符号；结算在 [method _rebuild] 末尾
 var axes: Dictionary = {}
@@ -92,11 +86,47 @@ var pendulum_window: int = -1
 var pendulum_reverse: bool = false
 ## Q115：大钟蒸汽阀的本场施加计次与暂存状态；非大钟或无可计数阀为空。
 var mirror: MagusMirror
+## MAP04-C：菌床母体的复苏；巨像开战称包的档数（-1 = 不是巨像）
+var revive: MotherRevive
+var colossus_load: int = -1
+## MAP05-D：白角鹿王的角卡住；霜冠的冷风
+var elk: ElkAntler
+var frost: FrostCrown
+## MAP06-D：合抱老树的枝条、挨缠的是哪把（uid；0 = 没得缠）；驮蜂巢的熊的蜂
+var snare: BranchSnare = null
+var snare_target := 0
+var hive: HiveSwarm = null
 var clock_vent: ClockVent = null
+## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
+var thunder: ThunderFall = null
+## 被停住的道具：uid → 停到几时（[ItemHold]）
+var held: Dictionary = {}
+## FORD-BOSS-03：掉下去、这一场再也不动的几件（uid → true，[IceFall]）；它们挂在邻居身上的规则也停
+var fallen: Dictionary = {}
+## HUNTER-02：自带的一手本事（没有 = null）
+var trick: FoeTrick = null
+## MAP07-D：急速被压低的道具：uid → 百分之几（[TideRise] 泡在水里的武器）
+var slowed: Dictionary = {}
+## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
+var snatcher: FeatherSnatch = null
+var snatch_plan: Dictionary = {}
+## RUINS-BOSS-03：被登记的道具 uid → 效果少百分之几（[method dull]）；登记之后给别人的加成少多少
+var dulled: Dictionary = {}
+var catalog_plan: Array[Dictionary] = []
+## TERRAIN-01：脚下的地形；[member terrain_beats] = 地板转了几次、厚苔回了几口
+var terrain: Dictionary = {}
+var terrain_beats := 0
+var away_uid := 0
+var away_until := 0
+## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
+var beat: BeatClash = null
+var carts: OreCarts = null
 ## Q115：待补回预留护甲、到期时刻与是否已结算。
 var guardian_reserve: int = 0
 var guardian_reserve_due: int = -1
 var guardian_reserve_paid: bool = false
+## P07-L1-20：[member CombatantSpec.block_rule]（空 = 原规则，只取最高一层）
+var block_rule: Callable = Callable()
 ## 210：免疫的状态 id（[member CombatantSpec.immune_buffs]）
 var immune_buffs: Array[StringName] = []
 ## 355：灰灯食堂水果的每秒回血（定点）：固定值、按生命上限的比例（0.01 = 1%）。不进属性表，[method settle_regen] 直接加
@@ -107,6 +137,9 @@ var only_damage_type: StringName = &""
 ## 426：元素之躯（[member CombatantSpec.element_body]）；另外两种元素的倍率（定点）
 var element_body: StringName = &""
 var element_body_factor: int = StatMath.ONE
+## P07-L1-07（安德烈乌斯【藏身】）：对方第一次直接命中、过完格挡与护甲后仍要扣的生命，最多抵消这么多（定点）；
+## 抵消一次就清零（抵得比它少也清），全挡、持续伤害不碰它。开战规则设，0 = 没有
+var hit_ward: int = 0
 
 var _merged: StatSet = null
 var _merged_items: Dictionary = {}
@@ -124,34 +157,12 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.side = p_side
 	rt.base = spec.baseline.clone() if spec.baseline != null else StatSet.new()
 	rt.resources = ResourcePool.new()
-	rt.star_discount = spec.star_discount
-	rt.stream_heal = spec.stream_heal
-	rt.brutus_mend = spec.brutus_mend
-	rt.brutus_fury = spec.brutus_fury
-	rt.brutus_swing = spec.brutus_swing
-	rt.brutus_weight = spec.brutus_weight.duplicate()
-	rt.toss = spec.toss.duplicate(true)
-	rt.launcher = spec.launcher.duplicate(true)
-	rt.brutus_recover = spec.brutus_recover
-	rt.brutus_harden = spec.brutus_harden
-	rt.brutus_burn = spec.brutus_burn
-	rt.brutus_ember = spec.brutus_ember
-	rt.brutus_last = spec.brutus_last
-	rt.unload_fp = spec.unload_fp
-	rt.ration_pct = spec.ration_pct
-	rt.glimmer_pct = spec.glimmer_pct
-	rt.hold_rank = spec.hold_rank
-	rt.steady_uids = spec.steady_uids.duplicate()
-	rt.marcus_team = spec.marcus_team.duplicate(true)
-	rt.marcus_opening_directions = spec.marcus_opening_directions.duplicate()
-	rt.orion = spec.orion
-	rt.libra = spec.libra
-	rt.gear_cards = spec.gear_cards
-	rt.gear_drives = spec.gear_drives
-	rt.gear_period = spec.gear_period
-	rt.gear_bonus = spec.gear_bonus
-	rt.gear_preload = spec.gear_preload
-	rt.gear_discount = spec.gear_discount
+	rt.amps = spec.amps.duplicate()
+	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
+	rt.amps.append_array(Outfits.amps(spec.breakers))     # SET-01
+	rt.first_cost_pct = spec.first_cost_pct
+	rt.breakers = spec.breakers.duplicate(true)
+	rt.shuttle = spec.shuttle.duplicate()
 
 	# 把各物品的属性并成一份单位级属性表。
 	# 物品级的乘区已在编译期结算完毕，这里只汇总终值，不再二次相乘。
@@ -162,8 +173,13 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.item_base[it.source_uid] = it.stats
 		if not it.linked_uids.is_empty():
 			rt.item_links[it.source_uid] = it.linked_uids
+		if not it.above.is_empty():
+			rt.item_above[it.source_uid] = it.above
 		if not it.tags.is_empty():
 			rt.item_tags[it.source_uid] = it.tags
+			rt.item_defs[it.source_uid] = it.def_id
+			if it.tags.has(Instruments.TAG):
+				rt.instruments[it.source_uid] = it.def_id
 		if not it.loaded.is_empty():
 			rt.item_loaded[it.source_uid] = it.loaded
 		if it.power_mult != StatMath.ONE:
@@ -172,14 +188,23 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_calls[it.source_uid] = it.calls     # P04-4
 		if it.stopped:
 			rt.stopped_uids[it.source_uid] = true
+		if not it.push.is_empty():
+			rt.item_push[it.source_uid] = it.push
+		if it.early > 0:
+			rt.item_early[it.source_uid] = it.early
+		if it.late > 0:
+			rt.item_late[it.source_uid] = it.late
+		for r in it.rules:
+			var cd := r.cadence as CooldownCadence if r != null else null
+			rt.hurries = rt.hurries or (cd != null and cd.hurry_on_foe > 0.0)
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
-			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk})
+			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk, "ranged": it.stats.total_of(BattleStats.BLOCK_RANGED)})
 		var aeg := it.stats.total_of(BattleStats.AEGIS)
 		if aeg > 0:
 			rt.aegis_layers.append({"uid": it.source_uid, "id": it.def_id, "value": aeg})
 		for key in it.stats.keys():
-			if key == BattleStats.BLOCK or key == BattleStats.AEGIS:
+			if key == BattleStats.BLOCK or key == BattleStats.AEGIS or key == BattleStats.BLOCK_RANGED:
 				continue     # 153：格挡不跨件相加，每面盾是一层；411 庇护同理
 			# **乘法单位元类属性不能跨物品累加。** haste 每件都是 1.0，
 			# 逐件相加会得出「N 件物品 = N 倍速度」；而且单位级 haste 的含义是
@@ -197,6 +222,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.base.erase(BattleStats.BLOCK)
 	rt.block_layers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
+	rt.block_rule = spec.block_rule     # P07-L1-20
 	rt.undying_sec = StatMath.from_float(spec.undying_sec)     # 093：蛮神 4 级
 	rt.taken_pct = spec.taken_pct     # 395
 	rt.pendulum_cut = spec.pendulum_cut
@@ -205,6 +231,28 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.mirror = MagusMirror.new()
 		rt.mirror.short_first = spec.magus_short
 	rt.clock_vent = ClockVent.from_spec(spec)
+	if spec.mother_revive:
+		rt.revive = MotherRevive.attach(rt)
+	if spec.colossus:
+		rt.colossus_load = spec.colossus_load
+	rt.thunder = ThunderFall.from_spec(spec)
+	if spec.elk_antler >= 0:
+		rt.elk = ElkAntler.attach(spec.elk_antler)
+	if spec.frost_crown:
+		rt.frost = FrostCrown.attach(rt)
+	if spec.snares:
+		rt.snare = BranchSnare.new()
+	rt.snare_target = spec.snare_target
+	rt.hive = HiveSwarm.from_spec(spec)
+	if spec.beat:
+		rt.beat = BeatClash.new()
+	rt.carts = OreCarts.from_spec(spec)
+	if spec.snatcher:
+		rt.snatcher = FeatherSnatch.new()
+	rt.snatch_plan = spec.snatch_plan
+	rt.catalog_plan = spec.catalog_plan
+	rt.terrain = spec.terrain
+	rt.trick = FoeTrick.from_spec(spec, p_side)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
@@ -217,19 +265,33 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	for axis in spec.axes:
 		rt.shift_axis(axis, int(spec.axes[axis]), true)
 
+	var closing: Array[RuleRuntime] = []     # GEAR-02：[member OnBattleStart.last] 的，等套装和一局级的都登记完再排
 	for item in spec.items:
 		var it2 := item as CompiledItem
-		for rule in it2.rules:
-			rt._register(RuleRuntime.create(rule, it2.source_uid, null, p_side))
+		var givers := {}     # 第几条规则是哪件邻居给的
+		for a in it2.attached:
+			if a.has("from"):
+				givers[int(a["rule_index"])] = int(a["from"])
+		for i in it2.rules.size():
+			var one := RuleRuntime.create(it2.rules[i], it2.source_uid, null, p_side)
+			one.giver = int(givers.get(i, 0))
+			if one.rule != null and one.rule.trigger is OnBattleStart and (one.rule.trigger as OnBattleStart).last:
+				closing.append(one)
+				continue
+			rt._register(one)
 	# 套装规则不属于任何物品，来源 uid 为 0
 	for rule in spec.set_rules:
 		rt._register(RuleRuntime.create(rule, 0, null, p_side))
+	for late in closing:
+		rt._register(late)
 
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
-	rt.brutus_grit = spec.brutus_grit
-	if spec.brutus_grit_open > 0:
-		preload("res://core/battle/brutus_grit_effect.gd").apply(rt, spec.brutus_grit_open)
+	if spec.role != null:
+		rt.role = spec.role.fresh()
+		rt.role.started(rt)
+	if spec.stars != null:
+		rt.stars = spec.stars.fresh()
 	return rt
 
 
@@ -287,13 +349,35 @@ func _rebuild() -> void:
 		_merged_items[uid] = (item_base[uid] as StatSet).clone()
 	for buff in buffs:
 		for mod in buff.def.mods:
-			(mod as StatModifier).apply_to(_merged, buff.stacks)
+			if not buff.def.weapons_only:
+				(mod as StatModifier).apply_to(_merged, buff.stacks)
 			for uid in _merged_items:
+				if buff.def.weapons_only and not SkillMomentum.is_weapon(self, uid):
+					continue     # TRINKET-01
 				(mod as StatModifier).apply_to(_merged_items[uid], buff.stacks)
+	for uid: int in slowed:
+		if _merged_items.has(uid):
+			StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, -float(slowed[uid])).apply_to(_merged_items[uid])
 	if not block_layers.is_empty():     # 153：生效的那层（最高），轴的修正在 _apply_axes 里加上去
 		_merged.ensure(BattleStats.BLOCK).base = block_effective_layer()
 	_apply_axes()
 	_sync_resource_maxes()
+
+
+## GEAR-01：[param uid] 那面盾自己的格挡加 [param value]（定点），重新排一次最高。没有这面盾 = 不动，返回 false
+func raise_item_block(uid: int, value: int) -> bool:
+	for layer in block_layers:
+		if int(layer["uid"]) == uid and uid > 0:
+			layer["value"] = int(layer["value"]) + value
+			_sort_blocks()
+			mark_dirty()
+			return true
+	return false
+
+
+func _sort_blocks() -> void:
+	block_layers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
 
 
 ## 作者 11-26 17:03：不是盾给的格挡来源（技巧之神【以攻待守】）也是一层，和盾一起取最高。[param value]（定点）≤ 0 = 拿掉。变了才重排、标脏
@@ -339,9 +423,31 @@ func aegis_value() -> int:
 	return best
 
 
-## 153：生效的那层格挡（最高；没有层 = 0）
+## 153：生效的那层格挡（最高；没有层 = 0）。P07-L1-20：挂了 [member block_rule] 的单位按它取（马库斯协防：盾组与独立来源取高）
 func block_effective_layer() -> int:
+	if block_rule.is_valid():
+		return maxi(0, int(block_pick().get("value", 0)))
 	return maxi(0, int(block_layers[0]["value"])) if not block_layers.is_empty() else 0
+
+
+## ARMOR-01：挨远程武器这一下时怎么挡 —— 每面盾先加上自己的「对远程」再照常排，返回 {extra: 生效的格挡比平时多几点（定点）, uid: 挡的是哪面}。
+## 没有一面盾写了「对远程」= 空表，照平时算
+func block_vs_ranged() -> Dictionary:
+	if not block_layers.any(func(l: Dictionary) -> bool: return int(l.get("ranged", 0)) != 0):
+		return {}
+	var usual := block_layers
+	var before := block_effective_layer()
+	var raised: Array[Dictionary] = []
+	for l in usual:
+		var one := l.duplicate()
+		one["value"] = int(l["value"]) + int(l.get("ranged", 0))
+		raised.append(one)
+	raised.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
+	block_layers = raised
+	var out := {"extra": block_effective_layer() - before, "uid": int(raised[0]["uid"])}
+	block_layers = usual
+	return out
 
 
 ## Q115：开战前直接从当前护甲扣出预留部分；此时尚未绑定 BattleContext，不产生受伤、破甲或治疗触发。
@@ -381,6 +487,18 @@ func settle_guardian_reserve(ctx: BattleContext = null) -> int:
 	if amount <= 0:
 		return 0
 	return resources.change(key, amount, GuardianReserve.SETTLE_REASON)
+
+
+## P07-L1-20：这一刻实际生效的格挡来源编号（盾组胜出 = 主盾；0 天生；−1 临时；没有层 = −999）。一次受击只记这一个
+func block_uid() -> int:
+	if block_rule.is_valid():
+		return int(block_pick().get("uid", -999))
+	return int(block_layers[0]["uid"]) if not block_layers.is_empty() else -999
+
+
+## P07-L1-20：[member block_rule] 这一刻的完整结果（主盾、副盾折算、其他来源、胜出）；没挂规则 = 空
+func block_pick() -> Dictionary:
+	return block_rule.call(self) if block_rule.is_valid() else {}
 
 
 #region 标准轴
@@ -503,17 +621,18 @@ func _sync_resource_maxes() -> void:
 ## 速率取自 regen_xxx 属性，因此**它自动吃 buff**：
 ## 「某某 buff 让耐力回得更快」就是一条作用于 regen_stamina 的普通 StatModifier，
 ## 和增伤走同一条 4.3 公式，不需要任何新机制。
+##
+## 速率为 0 也要结算（回 0），把起点推到现在：否则中途才开始回复时，下一次结算会从开战那一刻起补，
+## 把没有回复的那段也算进去（回血从 0 补算）
 func settle_regen(now: int) -> void:
 	for key in resources.keys():
 		var rate := stat(BattleStats.regen_of_resource(key), 0)
-		var meal := meal_hp_rate() if key == BattleStats.RES_HP else 0
-		if (rate > 0 or meal > 0) and key == BattleStats.RES_HP:
+		if key == BattleStats.RES_HP:
 			# 175：燃血 / 菌血期间回血也打折；打到 0 也要结算一下，把起点推到现在（否则到期后会把这段补回来）
 			# 355：水果那份独立，不打折、不吃加成
-			resources.settle_regen(key, (StatMath.mul(rate, heal_kept()) if rate > 0 else 0) + meal, now)
+			resources.settle_regen(key, (StatMath.mul(rate, heal_kept()) if rate > 0 else 0) + meal_hp_rate(), now)
 			continue
-		if rate > 0:
-			resources.settle_regen(key, StatMath.mul(rate, regen_kept(key)), now)
+		resources.settle_regen(key, StatMath.mul(rate, regen_kept(key)) if rate > 0 else 0, now)
 
 
 ## 355：水果那份每秒回血（定点）：固定值 + 生命上限 × 比例
@@ -531,6 +650,16 @@ func links_of(uid: int) -> Array[int]:
 ## 132：某件物品的标签（没有 = 空）
 func tags_of(uid: int) -> Array[StringName]:
 	return item_tags.get(uid, [] as Array[StringName])
+
+
+## RUINS-BOSS-03：[param uid] 给出的 [param value]（定点）登记过就少几成
+func dull(uid: int, value: int) -> int:
+	return StatMath.mul(value, StatMath.from_percent(100 - int(dulled[uid]))) if dulled.has(uid) else value
+
+
+## 某件物品是哪种道具（不认得 = 空）
+func def_id_of(uid: int) -> StringName:
+	return item_defs.get(uid, &"")
 
 
 ## 175：某把法杖装着的晶石（顺时针；没有 = 空 → 木棍）
@@ -729,7 +858,7 @@ const HEAL_CUT_EFFECT := "heal_cut"
 ## （175 补充一，菌血：实际回了几点就叠几层中毒，施加方是对手）。返回实际回了多少（定点）。[param reason] 照旧写进 resource_changed
 ## 255：[param source_tags] 是给这口治疗的道具的标签（[member BuffDef.heal_cut_tags] 按它挑截不截）
 func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REASON_HEAL, source_tags: Array[StringName] = []) -> int:
-	if amount <= 0 or dead:
+	if amount <= 0 or dead or borrowed_until >= 0:
 		return 0
 	var room := maxi(0, resources.maximum(BattleStats.RES_HP) - resources.current(BattleStats.RES_HP))
 	var cuts: Array = []     # 435：[[状态 id, 截走的量], …]，伤害统计按「实际生效」记
@@ -746,13 +875,21 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 	if ctx != null:
 		for c in cuts:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": HEAL_CUT_EFFECT, "uid": 0, "buff": c[0], "amount": c[1]})
-	if brutus_mend > 0 and resources.current(BattleStats.RES_HP) * 2 < resources.maximum(BattleStats.RES_HP):
-		amount += StatMath.mul(amount, StatMath.from_percent(10 * brutus_mend))
+	if role != null:
+		amount = role.healing(self, amount)
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
-	if actual > 0 and stream_heal > 0:
-		var extra := stream_heal
-		stream_heal = 0
-		actual += resources.change(BattleStats.RES_HP, extra, reason)
+	var more := role.heal_more(self) if actual > 0 and role != null else 0     # 478
+	if actual > 0:     # BREW-01
+		var boost := 0
+		for b in buffs:
+			boost = maxi(boost, b.def.heal_boost)
+		more += StatMath.mul(actual, StatMath.from_percent(boost))
+	if more > 0:
+		actual += resources.change(BattleStats.RES_HP, more, reason)
+	if actual > 0 and stars != null:
+		actual += stars.healed(ctx, self)
+	if ctx != null and actual > 0 and role != null:
+		role.healed(ctx, self, actual)
 	if ctx != null and actual > 0:
 		var echoes: Array = []     # [[状态, 层数], …] —— 先记下再施加：施加可能引发反应、改动 buffs
 		for b in buffs:
@@ -862,6 +999,8 @@ func next_expiry() -> int:
 			soonest = b.expires_at
 	if undying_until >= 0 and (soonest < 0 or undying_until < soonest):
 		soonest = undying_until     # 093：坚持期到期也是一个要醒来的时刻
+	if borrowed_until >= 0 and (soonest < 0 or borrowed_until < soonest):
+		soonest = borrowed_until
 	return soonest
 #endregion
 
@@ -895,6 +1034,10 @@ func _on_resource_changed(key: StringName, delta: int, reason: StringName) -> vo
 		"key": String(key), "delta": delta, "reason": String(reason),
 		"current": resources.current(key), "max": resources.maximum(key),
 	})
+	if key == BattleStats.RES_HP and delta > 0 and (reason == BattleEvent.REASON_HEAL or reason == BattleEvent.REASON_REGEN):
+		var foe := ctx.opponent_of(self)
+		if foe != null and foe.trick != null:
+			foe.trick.foe_healed(ctx, delta, reason == BattleEvent.REASON_HEAL)     # ELITE-04 掏鸟窝的
 	# 103（衰竭）：生命上限掉到把当前血压成 0 也是倒下。走 mark_dead，所以蛮神的不死照常进坚持期
 	if key == BattleStats.RES_HP and reason == BattleEvent.REASON_MAX_CHANGED:
 		settle_death(ctx)
@@ -913,14 +1056,21 @@ var undying_sec: int = 0
 var taken_pct: float = 0.0
 var undying_until: int = -1
 var undying_used: bool = false
+## UNIQUE-02【借命灯】：借来的时间到几时（定点；-1 = 没在借）
+var borrowed_until: int = -1
 
 
 func is_alive() -> bool:
-	return not dead and (resources.current(BattleStats.RES_HP) > 0 or undying_active())
+	return not dead and (resources.current(BattleStats.RES_HP) > 0 or holding_on())
 
 
 func undying_active() -> bool:
 	return undying_until >= 0 and not dead
+
+
+## 血是 0 但还没倒：蛮神的坚持期，或【借命灯】借来的那几秒
+func holding_on() -> bool:
+	return undying_active() or (borrowed_until >= 0 and not dead)
 
 
 ## 血到 0 时由伤害管线 / 资源效果调：第一次返回 true（该发 DIED），之后 false。
@@ -928,8 +1078,10 @@ func undying_active() -> bool:
 func mark_dead() -> bool:
 	if dead:
 		return false
-	if undying_active():
+	if holding_on():
 		return false     # 坚持期里血再归零：还没到时候
+	if role != null and role.saves(_ctx_ref.get_ref() if _ctx_ref != null else null, self):
+		return false
 	if undying_sec > 0 and not undying_used:
 		undying_used = true
 		var ctx: BattleContext = _ctx_ref.get_ref() if _ctx_ref != null else null
@@ -937,6 +1089,8 @@ func mark_dead() -> bool:
 		undying_until = now + undying_sec
 		if ctx != null:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": "undying", "uid": 0, "until": undying_until, "seconds": StatMath.to_float(undying_sec)})
+		return false
+	if RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
 		return false
 	dead = true
 	return true
@@ -953,10 +1107,14 @@ func settle_death(ctx: BattleContext) -> bool:
 
 ## 093：坚持期到了没。到了：血还是 0 就真死（返回 true，该发 DIED）；被治回来了就活着继续
 func settle_undying(now: int) -> bool:
+	if borrowed_until >= 0 and now >= borrowed_until:
+		borrowed_until = -1     # 借来的时间到了，还没赢
+		dead = true
+		return true
 	if undying_until < 0 or now < undying_until:
 		return false
 	undying_until = -1
-	if resources.current(BattleStats.RES_HP) > 0:
+	if resources.current(BattleStats.RES_HP) > 0 or RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
 		return false
 	dead = true
 	return true
@@ -976,4 +1134,6 @@ func snapshot() -> Dictionary:
 	var out := {"side": side, "resources": resources.snapshot(), "buffs": buff_snap, "axes": axis_snap}
 	if not layers.is_empty():
 		out["block_layers"] = layers     # 153
+		if block_rule.is_valid():
+			out["block_pick"] = block_pick()     # P07-L1-20：回放与面板画主盾、副盾折算、胜出
 	return out

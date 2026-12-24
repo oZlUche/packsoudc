@@ -1,0 +1,18 @@
+{
+  "id": "bottomless_sack_4",
+  "display_name": "无底袋",
+  "display_names": {
+    "en": "Bottomless Sack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "material": "cloth",
+  "is_bag": true
+}

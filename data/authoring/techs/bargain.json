@@ -20,5 +20,20 @@
     {
       "insight": 1
     }
+  ],
+  "alts": [
+    {
+      "id": "bulk",
+      "display_name": "大单",
+      "display_names": {
+        "en": "Big Order"
+      },
+      "effect": {
+        "type": "tech_run_buff",
+        "buffs": [
+          "tech_bargain_bulk_1"
+        ]
+      }
+    }
   ]
 }

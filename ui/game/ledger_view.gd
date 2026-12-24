@@ -27,6 +27,8 @@ const ART_ORIGIN := Vector2(-29, -29)
 const ART_SIZE := Vector2(922, 634)
 const LABEL_X := 22.0
 const NUMBER_RIGHT := 845.0
+const HEAD_PX := 18     ## 列头的图名
+const FIRST_RIGHT := 555.0     ## LINK-01：第一张图那一列的右沿
 const FIRST_DELAY := 0.4
 const ROW_GAP := 0.35
 const ROLL_SEC := 0.3
@@ -77,13 +79,10 @@ static func rows_for(r: RunResult, lit: int) -> Array[Dictionary]:
 	if r.score_parts.is_empty():
 		r.compute_score(lit)     # 269：没经过 settle / absorb 的（测试、重看）补算一次
 	var extracted := r.is_extracted()
-	out.append(_num_row("visited", [r.visited]))
-	out.append(_num_row("steps", [r.steps]))
-	out.append(_num_row("defeated", [maxi(0, r.battles_won - r.elite_won - r.boss_won)]))     # 补充二：普通敌人，精英、首领各一行
-	out.append(_num_row("elite", [r.elite_won]))
-	out.append(_num_row("boss", [r.boss_won]))
-	out.append(_num_row("lost", [r.battles_lost]))
-	out.append(_num_row("search_craft", [r.searches, r.crafts], "ledger.dot"))
+	var walk := {}
+	for key in WALK:
+		walk[key] = int(r.get(key)) - int(r.first.get(key, 0))     # LINK-01：账上是两张图合计，分开写
+	out.append_array(_walk_rows(walk))
 	out.append(_num_row("lit", [lit]))
 	if r.run_level > 1:
 		out.append(_num_row("level", [r.run_level]))     # 372：这一局到了几级（1 级不写，老账单行数不变）
@@ -95,8 +94,10 @@ static func rows_for(r: RunResult, lit: int) -> Array[Dictionary]:
 		out.append(_num_row("carried", [safe], "ledger.safe_only"))
 	else:
 		out.append(_num_row("carried", [carried], UiText.key_for("ledger.items", carried)))
-	if not r.sacrifice_items.is_empty() or r.box_used != &"":
-		out.append(_num_row("sacrificed", [r.sacrifice_items.size()], "ledger.sacrificed_fmt"))     # P06-2：牺牲匣送回几件（匣子消耗）
+	if r.tucked > 0:
+		out.append(_num_row("tucked", [r.tucked], "ledger.tucked_fmt"))     # TECH-NEW-01
+	if r.sacrifice_items.size() > r.tucked or r.box_used != &"":
+		out.append(_num_row("sacrificed", [r.sacrifice_items.size() - r.tucked], "ledger.sacrificed_fmt"))     # P06-2：牺牲匣送回几件（匣子消耗）
 	if not r.homed_items.is_empty():
 		out.append(_num_row("homed", [r.homed_items.size()], "ledger.homed_fmt"))     # P06-2：旧背包回包架
 	var best := -1
@@ -116,7 +117,7 @@ static func rows_for(r: RunResult, lit: int) -> Array[Dictionary]:
 	total["color"] = INK_TOTAL
 	total["parts"] = score_parts_text(r)
 	out.append(total)
-	return out
+	return out if r.first.is_empty() else _with_first(out, r)
 
 
 ## 269：总分下面那行小字「战利 N · 战绩 N · 探索 N」（非普通难度再加「 · 难度 ×1.25」）
@@ -129,6 +130,43 @@ static func score_parts_text(r: RunResult) -> String:
 	if mult != 1.0:
 		text += UiText.t("ledger.score_mult") % String.num(mult, 2).rstrip("0").rstrip(".")
 	return text
+
+
+## 一张图上走了多少、打了多少
+const WALK: Array[String] = ["visited", "steps", "battles_won", "elite_won", "boss_won", "battles_lost", "searches", "crafts"]
+
+
+static func _walk_rows(w: Dictionary) -> Array[Dictionary]:
+	return [
+		_num_row("visited", [int(w["visited"])]),
+		_num_row("steps", [int(w["steps"])]),
+		_num_row("defeated", [maxi(0, int(w["battles_won"]) - int(w["elite_won"]) - int(w["boss_won"]))]),     # 补充二：普通敌人，精英、首领各一行
+		_num_row("elite", [int(w["elite_won"])]),
+		_num_row("boss", [int(w["boss_won"])]),
+		_num_row("lost", [int(w["battles_lost"])]),
+		_num_row("search_craft", [int(w["searches"]), int(w["crafts"])], "ledger.dot"),
+	]
+
+
+## LINK-01：走了两张图，每行多一列：左边第一张、右边第二张，列头写图名。两张都是 0 的行不写，一屏看得全
+static func _with_first(lines: Array[Dictionary], r: RunResult) -> Array[Dictionary]:
+	var sent := (r.first["sent"] as Array).size() + int(r.first.has("trophy"))
+	var before := _walk_rows(r.first)
+	before.append(_num_row("lit", [int(r.first.get("lit", 0))]))
+	before.append(_num_row("carried", [sent], UiText.key_for("ledger.items", sent)))
+	var by_key := {}
+	for row in before:
+		by_key[row["key"]] = row
+	var out: Array[Dictionary] = [{"key": "map", "label": "", "values": [], "text": r.chapter_name, "first": {"values": [], "text": String(r.first["name"])},
+		"color": INK_TOTAL, "rarity": false, "total": false}]
+	for row in lines:
+		var one: Dictionary = by_key.get(row["key"], {})
+		if not one.is_empty():
+			if (one["values"] + row["values"]).all(func(v: int) -> bool: return v == 0):
+				continue
+			row["first"] = one
+		out.append(row)
+	return out
 
 
 static func _num_row(key: String, values: Array, fmt_key: String = "") -> Dictionary:
@@ -269,9 +307,13 @@ func _draw() -> void:
 			draw_string(_body_font, Vector2(LABEL_X, y + 32), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK_LABEL)
 		var text := text_at(row, _progress(i))
 		var font := _bold_font if bool(row.get("rarity", false)) or (row.get("values", []) as Array).is_empty() else _num_font
-		var px := 38 if total else (22 if font == _bold_font else 24)
+		var px := 38 if total else (HEAD_PX if row["key"] == "map" else (22 if font == _bold_font else 24))
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		draw_string(font, Vector2(NUMBER_RIGHT - w, y + (40 if total else (32 if font == _bold_font else 34))), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, row["color"])
+		if row.has("first"):
+			var ahead := text_at(row["first"], _progress(i))
+			var aw := font.get_string_size(ahead, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+			draw_string(font, Vector2(FIRST_RIGHT - aw, y + (32 if font == _bold_font else 34)), ahead, HORIZONTAL_ALIGNMENT_LEFT, -1, px, row["color"])
 		var parts := String(row.get("parts", ""))
 		if parts != "" and _progress(i) >= 1.0:     # 269：总分行里、数的左边一行小字（数滚到位才写；账单框下沿紧贴，放不下另起一行）
 			var pw := _body_font.get_string_size(parts, HORIZONTAL_ALIGNMENT_LEFT, -1, PARTS_PX).x

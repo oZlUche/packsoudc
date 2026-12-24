@@ -21,17 +21,54 @@ nodes = Array[Dictionary]([{
 "kind": "open",
 "rep": 25
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "标本研究",
+"names": {
+"en": "Specimen Study"
+},
+"text": "借一只占 {cells} 格的封盒。途中得到的火焰、冰霜或闪电晶石能封进 {count} 枚，带出去后留着它，或换成另一系的晶石。",
+"texts": {
+"en": "Borrow a {cells}-cell case. Seal {count} lesser fire, frost or lightning crystal found on the run, then extract to keep it or swap its element."
+},
+"trial": 10
+}
+}, {
 "effect": "commission",
 "id": "alchemy",
 "kind": "open",
 "rep": 50,
 "value": "society_alchemy"
 }, {
+"effect": "array_bench",
+"id": "array_bench",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "alchemy_loss",
+"id": "alchemy_loss_75",
+"kind": "boost",
+"rep": 75,
+"value": 0.33
+}, {
+"effect": "bell_room",
+"id": "bell_room",
+"kind": "open",
+"rep": 75
+}, {
 "effect": "alchemy_loss",
 "id": "alchemy_loss",
 "kind": "boost",
 "rep": 100,
 "value": 0.25
+}, {
+"effect": "twin_trial",
+"id": "twin_trial",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3
@@ -41,6 +78,48 @@ gift_pool = Array[Dictionary]([{
 "tag": "crystal",
 "tilt": [0, 0, 0, 1, 3, 0],
 "weights": [0, 0, 10, 4, 0.5, 0]
+}])
+gift_rows = Array[Dictionary]([{
+"from": ["fire_crystal_low", "ice_crystal_low", "lightning_crystal_low"],
+"id": "element_sample",
+"name": "元素标本",
+"names": {
+"en": "Element Sample"
+},
+"pick": 1,
+"weights": [60, 50, 40]
+}, {
+"each": 2,
+"from": ["fire_crystal_low", "ice_crystal_low", "lightning_crystal_low"],
+"id": "lab_leftovers",
+"items": {
+"flint": 2
+},
+"name": "实验室余料",
+"names": {
+"en": "Lab Leftovers"
+},
+"pick": 1,
+"weights": [30, 30, 25]
+}, {
+"from": ["fire_crystal", "ice_crystal", "lightning_crystal", "quartz_cluster", "raw_amber"],
+"id": "stable_crystal",
+"name": "稳定晶体",
+"names": {
+"en": "Stable Crystal"
+},
+"pick": 1,
+"weights": [10, 18, 30]
+}, {
+"extracted": true,
+"from": ["fire_crystal_high", "ice_crystal_high", "lightning_crystal_high"],
+"id": "kept_specimen",
+"name": "保管样本",
+"names": {
+"en": "Kept Specimen"
+},
+"pick": 1,
+"weights": [0, 2, 5]
 }])
 facilities = {
 "tech": "society_first_survey"
@@ -90,4 +169,20 @@ regular = Array[Dictionary]([{
 "en": "Hand in herbs: {n}"
 },
 "u": 8
+}, {
+"fresh": true,
+"goal": "carry_kinds",
+"name": "辨色",
+"names": {
+"en": "Reading Hues"
+},
+"params": {
+"ids": ["fire_crystal_low", "fire_crystal", "fire_crystal_high", "ice_crystal_low", "ice_crystal", "ice_crystal_high", "lightning_crystal_low", "lightning_crystal", "lightning_crystal_high"],
+"per": "item"
+},
+"text": "带出 {n} 枚元素晶石",
+"texts": {
+"en": "Bring back {n} elemental crystals"
+},
+"u": 20
 }])

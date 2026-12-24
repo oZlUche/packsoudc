@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_gdtur"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_gl8c6"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_tr2j0"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_qnt7c"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_m1ofn"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_ej81p"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="7_0m0d3"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="8_xb1e2"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="9_nxogd"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="10_40f7y"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="11_53mmj"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="12_6blw0"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="13_c1kaj"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_xld6r"]
+
+[sub_resource type="Resource" id="Resource_kobsv"]
+script = ExtResource("6_ej81p")
+
+[sub_resource type="Resource" id="Resource_jxuhr"]
+script = ExtResource("8_xb1e2")
+seconds = 0.5
+
+[sub_resource type="Resource" id="Resource_qdc21"]
+script = ExtResource("10_40f7y")
+amount = 1.0
+
+[sub_resource type="Resource" id="Resource_qxkns"]
+script = ExtResource("12_6blw0")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_j1luh"]
+script = ExtResource("13_c1kaj")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_0220h"]
+script = ExtResource("7_0m0d3")
+trigger = SubResource("Resource_j1luh")
+cadence = SubResource("Resource_jxuhr")
+costs = Array[ExtResource("9_nxogd")]([SubResource("Resource_qdc21")])
+effects = Array[ExtResource("11_53mmj")]([SubResource("Resource_qxkns")])
+
+[sub_resource type="Resource" id="Resource_0ulvu"]
+script = ExtResource("14_xld6r")
+base_stats = {
+"damage": 2
+}
+rules = Array[ExtResource("7_0m0d3")]([SubResource("Resource_0220h")])
+
+[resource]
+script = ExtResource("5_m1ofn")
+id = &"swift_beak"
+display_name = "飓燕喙"
+display_names = {
+"en": "Swift Beak"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_kobsv")
+rarity = 2
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
+material = "bone"
+wild = SubResource("Resource_0ulvu")

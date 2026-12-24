@@ -81,7 +81,7 @@ static func why_closed(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatab
 	if real_rule_error(recipe, r) != "":
 		return UiText.t("craft.rule_bad")     # 必须实物那条写错了（格子对不上）：这张不开，不退回尘补
 	if not Smithy.knows(meta, recipe):
-		return Smithy.need_tech_text(recipe)
+		return Smithy.need_tech_text(recipe, meta)
 	if recipe.level > Smithy.level(meta):
 		return UiText.t("smithy.need_level") % recipe.level
 	return gate_why(meta, items.get_def(recipe.output), String(row.get("gate", GATE_NONE)))
@@ -178,7 +178,7 @@ static func _real_entries(recipe: SmithRecipeDef, r: Dictionary) -> Array:
 ## 返回 {why, mode, dust（键 → 件数）, picks（键 → uid 数组）, funds, dust_cost, full_real, roll（会不会送初始词条）, notice（说明一行）,
 ## recipe（配方 id）, op（这份报价成交会是第几次制作）, sid（这次读档的标识）}
 static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}) -> Dictionary:
-	var out := {"why": "", "mode": mode, "dust": {}, "picks": {}, "funds": recipe.funds if recipe != null else 0, "dust_cost": 0,
+	var out := {"why": "", "mode": mode, "dust": {}, "picks": {}, "funds": LogisticsDeals.fee(meta, recipe, items), "dust_cost": 0,
 		"full_real": false, "roll": false, "notice": "", "held": {},
 		"recipe": String(recipe.id) if recipe != null else "", "op": (meta.craft_ops + 1) if meta != null else 1,
 		"sid": meta.session_id() if meta != null else ""}     # B9（Codex 裁定）：同一份确认只成交一次，换档 / 读档后的旧确认失效
@@ -231,7 +231,9 @@ static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: I
 	out["dust"] = dust
 	out["picks"] = chosen
 	out["dust_cost"] = Alchemy.dust_cost(recipe, items, dust)
-	out["full_real"] = dust.is_empty()
+	var swapped := chosen.values().any(func(uids: Array) -> bool:
+		return uids.any(func(u: Variant) -> bool: return meta.warehouse.get_item(int(u)) != null and meta.warehouse.get_item(int(u)).state.has(ItemInstance.SWAPPED_KEY)))
+	out["full_real"] = dust.is_empty() and not swapped     # TECH-LAB-01：抵了料的不算
 	var why := Smithy.can_forge(meta, recipe, items, dust, true)
 	if why == "" and not Smithy.picks_ok(meta, recipe, chosen, dust):
 		why = UiText.t("smithy.missing")
@@ -240,7 +242,7 @@ static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: I
 	if mode == MODE_DUST:
 		out["notice"] = UiText.t("craft.dust_std")
 	elif not bool(out["full_real"]):
-		out["notice"] = UiText.t("craft.mixed")
+		out["notice"] = UiText.t("craft.mixed" if not dust.is_empty() else "swap.notice")
 	else:
 		var excl := ItemAffixes.exclusion_for(def, ItemAffixes.SRC_REAL)
 		if excl != "":
@@ -254,11 +256,13 @@ static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: I
 
 
 ## U2：这一件自动配料碰不碰：空串 = 能用；否则是 HOLD_* 之一
-static func held_reason(meta: MetaState, inst: ItemInstance, hand_in: Dictionary = {}) -> String:
+static func held_reason(meta: MetaState, inst: ItemInstance, hand_in: Dictionary = {}, recipe_id: StringName = &"") -> String:
 	if inst == null or inst.def == null:
 		return HOLD_LOCKED
-	if inst.is_locked_by_player():
+	if inst.is_locked_for(recipe_id):
 		return HOLD_LOCKED
+	if inst.is_prepped():
+		return ""     # TECH-LAB-01：留的时候已经查过，专给这一张用
 	if meta != null and meta.is_favorite(inst.def.id):
 		return HOLD_FAVORITE
 	if Alchemy.guarded(meta, inst, null, hand_in):
@@ -293,7 +297,7 @@ static func auto_picks(meta: MetaState, recipe: SmithRecipeDef, fixed: Dictionar
 		for it in _choices(meta, recipe, key):
 			if used.has(it.uid):
 				continue
-			var why := held_reason(meta, it, hand_in)
+			var why := held_reason(meta, it, hand_in, recipe.id)
 			if why != "":
 				if not counted.has(it.uid):
 					counted[it.uid] = true
@@ -312,13 +316,17 @@ static func _choices(meta: MetaState, recipe: SmithRecipeDef, key: String) -> Ar
 		return out
 	for inst in meta.warehouse.items():
 		var it := inst as ItemInstance
-		if it.is_locked_by_player():
+		if it.is_locked_for(recipe.id):
 			if _fits_unlocked(recipe, key, it):     # 锁住的也列出来（只为记进 held 告诉玩家），自动配料不会用
 				out.append(it)
 			continue
 		if Smithy.line_fits(recipe, key, it):
 			out.append(it)
 	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
+		if a.is_prepped() != b.is_prepped() and not a.is_locked_for(recipe.id) and not b.is_locked_for(recipe.id):
+			return a.is_prepped()     # TECH-LAB-01：给这张留的先用
+		if (a.def.stands_for == &"") != (b.def.stands_for == &""):
+			return a.def.stands_for == &""     # NIGHT-01：什么都能顶的最后用
 		var va := ItemValue.of_instance(a)
 		var vb := ItemValue.of_instance(b)
 		if va != vb:

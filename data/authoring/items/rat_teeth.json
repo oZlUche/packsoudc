@@ -1,0 +1,47 @@
+{
+  "id": "rat_teeth",
+  "display_name": "缆鼠门牙",
+  "display_names": {
+    "en": "Rope Rat Teeth"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "wild": {
+    "base_stats": {
+      "damage": 8,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.1
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 4.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

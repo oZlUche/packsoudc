@@ -57,8 +57,20 @@ static func default_for(cat: String) -> String:
 
 ## 渲染好的浮窗文字（BBCode）
 static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> String:
+	if LanternRow.is_stall(node):     # AREA-01：走到跟前之前只看得见卖哪一类
+		return "[b]%s[/b]%s" % [UiText.t("lantern.title") % LanternRow.kind_name(node), "\n" + UiText.t("lantern.dark") if LanternRow.is_dark(node) else ""]
+	if MovingModule.is_room(node):     # AREA-02
+		return UiText.t("node.hint.search_room")
+	if WellModule.level_of(node) > 0:     # AREA-03
+		return UiText.t("well.level_tip") % WellModule.level_of(node)
+	if node != null and Weather.hidden(run, node.id):     # WEATHER-01：雾里只说看不清
+		return TextTemplate.render(UiText.t("night.hidden" if Night.dark(run) else "weather.hidden"), {})
+	if node != null and node.content.has(Night.SHUT):     # NIGHT-01
+		return UiText.t("night.shut")
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁
 		return _countdown_line(run, node, _guard_line(run, node, TextTemplate.render(UiText.t("node.tip.unknown_enemy"), TextTemplate.context_for(run, null))))
+	if node != null and node.content.has(NodeEvents.PEEKED) and NodeEvents.shown_type(node) != node.type:
+		return _countdown_line(run, node, MapNodeTypes.hint_of(NodeEvents.shown_type(node)))     # 图囊看清了的点：只说是哪一类，里面有什么不说
 	var template := template_for(chapter, node)
 	var resource := ResourceNodes.is_resource(node)
 	var kind_key := "node.hint.search_%s" % String(node.content.get("search_kind", "")) if node != null and node.type == &"search" else ""
@@ -72,6 +84,11 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		var line := produce_line(node)
 		if line != "":
 			text += "\n" + line
+	if cat == "chest" and run != null and run.travel != null and ChestTemper.seen(run.map, node, run.travel.current_id):     # CHEST-01
+		var temper := ChestTemper.of(node)
+		text = "[b]%s[/b]\n%s" % [UiText.t("chest." + String(temper)), UiText.t("chest.%s_tip" % temper)]
+		if temper == ChestTemper.SCALE:
+			text = text % ChestTemper.needs(node, run.events.chest_rules())
 	# 127：没用过的搜索点 —— 进阶的第一行写明；有保底就加一行「每次至少几件，其中……」
 	if node != null and category_of(node) == "search":
 		if SearchSession.is_advanced(node):
@@ -79,6 +96,14 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		var p_floor := SearchSession.floor_for(node, run.node_rules.search if run != null and run.node_rules != null else null, run.difficulty if run != null else null)
 		if not p_floor.is_empty():
 			text += "\n" + TextTemplate.render(UiText.t("node.search_floor_line"), {"search_floor_count": p_floor.size(), "search_floor_text": SearchSession.floor_text(p_floor)})
+	if node != null and node.type == &"elite" and not node.is_visited() and EnemyKit.has_enemy(node.content):
+		var origin := EliteOrigin.intel(node.content)     # ELITE-MOD-01
+		if origin != "":
+			text += "\n" + origin
+	if node != null and node.type in [&"battle", &"elite"] and not node.is_visited():     # TERRAIN-01
+		var ground := Terrain.intel(node.content)
+		if ground != "":
+			text += "\n" + ground
 	return _countdown_line(run, node, _guard_line(run, node, text))
 
 
@@ -123,7 +148,21 @@ static func produce_line(node: MapNode) -> String:
 	return UiText.t("node.hint.produce") % TagRegistry.name_of(StringName(best)) if best != "" else ""
 
 
+## MAP07-A：船身 —— 绳梯现在够不够得着；还没搜的搜索点现在开始搜多几次少几次
+static func _hull_line(run: RunState, node: MapNode, text: String) -> String:
+	var hull := HullModule.of(run)
+	if hull == null or node == null:
+		return text
+	if PaidExtracts.is_ladder(node):
+		return text + "\n[color=%s]%s[/color]" % ["#d9534f" if hull.out_of_reach(node) else "#f0ad4e", UiText.t("hull.ladder_out" if hull.out_of_reach(node) else "hull.ladder")]
+	var delta := hull.search_delta(node) if node.type == &"search" and not node.is_visited() and not node.content.has(HullModule.KEY) else 0
+	if delta != 0:
+		text += "\n[color=%s]%s[/color]" % ["#5cb85c" if delta > 0 else "#f0ad4e", UiText.t("hull.search_more" if delta > 0 else "hull.search_less") % absi(delta)]
+	return text
+
+
 static func _countdown_line(run: RunState, node: MapNode, text: String) -> String:
+	text = _hull_line(run, node, text)
 	# 092：倒计时过半关闭的撤离点，浮窗里说清楚
 	var cd := CountdownModule.of(run)     # 101：倒计时是一局的模块
 	if node != null and PaidExtracts.closes_at(node) >= 0 and cd != null and cd.has_countdown():

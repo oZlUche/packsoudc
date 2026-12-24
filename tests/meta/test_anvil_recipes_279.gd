@@ -9,7 +9,7 @@ const T251 := preload("res://tests/meta/test_smithy_251.gd")
 
 
 static func run_content(t: TestCase) -> void:
-	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有固定来源（铁匠铺打造、合成、角色出征借件或破烂摊废品）")
+	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有固定来源（铁匠铺打造、合成、角色出征借件、破烂摊废品或变样）")
 	var db := T110._db()
 	var smith := SmithRecipeDef.load_all()
 	t.eq(smith.filter(func(r: SmithRecipeDef) -> bool: return String(r.id).begins_with("anvil_")).size(), 0, "没有 anvil_* 配方")
@@ -27,6 +27,16 @@ static func run_content(t: TestCase) -> void:
 			made[StringName(String(row.get("id", "")))] = true
 	for id: String in ShopSession.STALL_SCRAP_WEIGHTS:     # 07M06：破烂摊每格抽的废品
 		made[StringName(id)] = true
+	for res in ContentPaths.load_resources(ContentPaths.ENEMIES):     # 敌人身上的招牌：打赢了从它包里拿
+		if res is EnemyDef:
+			for sig in (res as EnemyDef).signature:
+				made[sig] = true
+			for build in (res as EnemyDef).builds:     # HUNTER-02：只在某一档带着的（头犬牙）
+				for id in build.items:
+					made[id] = true
+	made[Regulars.BLADE] = true     # NPC-01：布伦努斯借的，带回来还他
+	for id in ItemChange.TABLE:     # TRANSFORM-01：带在身上变来的
+		made[ItemChange.TABLE[id]["to"]] = true
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:

@@ -1,10 +1,5 @@
+## 引星（82）的奖励：归航发材料、加护甲；征途的三处加成填进 [AstrologerBattle]，由它在战斗里结算
 extends RefCounted
-
-const GuideBattle = preload("res://core/battle/guide_battle.gd")
-const KEY_CORE_DAMAGE_PCT := GuideBattle.KEY_CORE_DAMAGE_PCT
-const KEY_CORE_HASTE_PCT := GuideBattle.KEY_CORE_HASTE_PCT
-const KEY_CORE_OPENING_ARMOR_PCT := GuideBattle.KEY_CORE_OPENING_ARMOR_PCT
-
 
 static func compile(run: RunState, spec: CombatantSpec) -> void:
 	if run == null or spec == null:
@@ -25,16 +20,17 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 			var entry := spec.baseline.ensure(BattleStats.MAX_ARMOR)
 			entry.base += armor
 	elif kind == &"core":
+		var me := AstrologerBattle.of(spec)
 		var damage_pct: float = minf(float(stars), 6.0) * 5.0
-		spec.baseline.ensure(KEY_CORE_DAMAGE_PCT).base = int(damage_pct)
+		me.guide_damage = int(damage_pct)
 		var haste_pct: float = 0.0
 		if stars >= 3:
 			haste_pct += 15.0
 		if stars >= 6:
 			haste_pct += 15.0
-		spec.baseline.ensure(KEY_CORE_HASTE_PCT).base = int(haste_pct)
+		me.guide_haste += int(haste_pct)     # 借星的风先加过了
 		if bool(state.get("arrived", false)) and not state.get("opening_used", false):
-			spec.baseline.ensure(KEY_CORE_OPENING_ARMOR_PCT).base = 10
+			me.guide_strike = 10
 
 
 static func award(run: RunState, result: Dictionary) -> void:
@@ -78,19 +74,6 @@ static func award(run: RunState, result: Dictionary) -> void:
 		return
 	state["sg_material_%d" % milestone] = String(picked)
 	_mark_issued(state, milestone)
-
-
-## 战斗里的三处结算（开局急速、开幕护甲、直伤加成）住在 core/battle/guide_battle.gd（101 第 5 刀：战斗不认识一局）
-static func haste(ctx: BattleContext, owner: CombatantRuntime) -> void:
-	GuideBattle.haste(ctx, owner)
-
-
-static func opening(ctx: BattleContext, owner: CombatantRuntime) -> void:
-	GuideBattle.opening(ctx, owner)
-
-
-static func damage(owner: CombatantRuntime, amount: int) -> int:
-	return GuideBattle.damage(owner, amount)
 
 
 static func _issued_has(state: Dictionary, milestone: int) -> bool:

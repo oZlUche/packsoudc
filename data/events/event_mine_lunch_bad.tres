@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_7u8b6"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_xp82h"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="3_ckp2o"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_h6ofw"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_80gir"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_1y33d"]
+
+[sub_resource type="Resource" id="Resource_l7o7q"]
+script = ExtResource("3_ckp2o")
+
+[sub_resource type="Resource" id="Resource_agmed"]
+script = ExtResource("4_h6ofw")
+text = "别的饭盒为什么都空着，你大概明白了。"
+texts = {
+"en": "You think you know why the other tins are empty."
+}
+
+[sub_resource type="Resource" id="Resource_bf7t6"]
+script = ExtResource("1_7u8b6")
+label = "扶着支柱缓一会儿（体力 −{spend_vitality_amount}）"
+labels = {
+"en": "Lean on the prop until it passes (Vitality −{spend_vitality_amount})"
+}
+outcomes = Array[ExtResource("2_xp82h")]([SubResource("Resource_l7o7q"), SubResource("Resource_agmed")])
+
+[resource]
+script = ExtResource("6_1y33d")
+id = &"event_mine_lunch_bad"
+title = "挂在支柱上的饭盒"
+titles = {
+"en": "Lunch Tins on the Props"
+}
+text = "吃下去才尝出不对。底下那层已经长毛了。"
+texts = {
+"en": "You only taste it after you swallow. The bottom layer has gone furry."
+}
+options = Array[ExtResource("1_7u8b6")]([SubResource("Resource_bf7t6")])

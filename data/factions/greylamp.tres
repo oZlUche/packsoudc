@@ -27,6 +27,22 @@ nodes = Array[Dictionary]([{
 "rep": 25,
 "value": "greylamp_canteen"
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "随行救护",
+"names": {
+"en": "Field Aid"
+},
+"text": "从带的口粮里封存 {count} 份。头一回到休息点时可以交给伤员，问出下一处休息点或撤离点在哪边。没给就原样带回。",
+"texts": {
+"en": "Seal {count} ration from your pack. At the first rest spot, trade it to the wounded for the way to the next rest spot or an extraction point. Otherwise it comes home."
+},
+"trial": 10
+}
+}, {
 "effect": "canteen_pot",
 "id": "pot_5",
 "kind": "boost",
@@ -39,6 +55,16 @@ nodes = Array[Dictionary]([{
 "rep": 50,
 "value": [8, 8]
 }, {
+"effect": "cookware",
+"id": "cookware",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "spare_meal",
+"id": "spare_meal",
+"kind": "open",
+"rep": 75
+}, {
 "effect": "canteen_pot",
 "id": "pot_6",
 "kind": "boost",
@@ -50,6 +76,11 @@ nodes = Array[Dictionary]([{
 "kind": "boost",
 "rep": 100,
 "value": [10, 8]
+}, {
+"effect": "shared_table",
+"id": "shared_table",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3
@@ -58,6 +89,53 @@ gift_pool = Array[Dictionary]([{
 "kinds": [3, 4],
 "tag": "ingredient",
 "weights": [10, 8, 3]
+}])
+gift_rows = Array[Dictionary]([{
+"id": "soup_basket",
+"items": {
+"ration": 6,
+"vegetable_soup": 6
+},
+"name": "热汤篮",
+"names": {
+"en": "Hot Soup Basket"
+},
+"weights": [45, 30, 20]
+}, {
+"id": "stew_pack",
+"items": {
+"game_meat": 6,
+"long_scallion": 4,
+"mountain_yam": 4
+},
+"name": "炖菜包",
+"names": {
+"en": "Stew Pack"
+},
+"weights": [30, 30, 25]
+}, {
+"id": "night_meal",
+"items": {
+"dried_fruit": 6,
+"salted_meat": 6
+},
+"name": "夜班餐",
+"names": {
+"en": "Night Shift Meal"
+},
+"weights": [20, 30, 35]
+}, {
+"id": "feast_table",
+"items": {
+"honey_jar": 3,
+"jade_yam": 3,
+"prime_game_meat": 3
+},
+"name": "节庆桌",
+"names": {
+"en": "Feast Table"
+},
+"weights": [5, 10, 20]
 }])
 facilities = {
 "market": "greylamp_check_scale"
@@ -106,4 +184,20 @@ regular = Array[Dictionary]([{
 "en": "Win {n} normal battles"
 },
 "u": 10
+}, {
+"fresh": true,
+"goal": "carry_kinds",
+"name": "添碗汤",
+"names": {
+"en": "Another Bowl"
+},
+"params": {
+"one_run": true,
+"tags": ["ingredient"]
+},
+"text": "同一局带出 {n} 种食材",
+"texts": {
+"en": "Bring back {n} kinds of ingredients in one run"
+},
+"u": 12
 }])

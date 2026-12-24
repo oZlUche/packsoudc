@@ -1,7 +1,6 @@
 extends RefCounted
 
 const StarGuide = preload("res://core/run/star_guide.gd")
-const RoleRules = preload("res://core/run/role_rules.gd")
 
 const STATE_KEY: String = "star_guide"
 const KIND_EXTRACT: String = "extract"
@@ -12,10 +11,10 @@ static func choices(run: RunState) -> Dictionary:
 	var out: Dictionary = {}
 	if not _eligible(run):
 		return out
-	var extract_plan: Dictionary = RoleRules.guide_plan(run, &"extract", -1)
+	var extract_plan: Dictionary = AstrologerChart.guide_plan(run, &"extract", -1)
 	if not extract_plan.is_empty():
 		out[KIND_EXTRACT] = extract_plan
-	var core_plan: Dictionary = RoleRules.guide_plan(run, &"core", -1)
+	var core_plan: Dictionary = AstrologerChart.guide_plan(run, &"core", -1)
 	if not core_plan.is_empty():
 		out[KIND_CORE] = core_plan
 	return out
@@ -103,11 +102,11 @@ static func _replan(run: RunState, state: Dictionary) -> bool:
 	if kind != KIND_EXTRACT and kind != KIND_CORE:
 		return false
 	var preferred: int = int(state.get("target", -1))
-	var preferred_plan: Dictionary = RoleRules.guide_plan(run, StringName(kind), preferred)
+	var preferred_plan: Dictionary = AstrologerChart.guide_plan(run, StringName(kind), preferred)
 	if not preferred_plan.is_empty():
 		if _apply_plan(run, preferred_plan, state, true):
 			return true
-	var alternative_plan: Dictionary = RoleRules.guide_plan(run, StringName(kind), -1)
+	var alternative_plan: Dictionary = AstrologerChart.guide_plan(run, StringName(kind), -1)
 	if not alternative_plan.is_empty():
 		if _apply_plan(run, alternative_plan, state, true):
 			return true

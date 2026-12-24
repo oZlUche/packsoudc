@@ -1,5 +1,8 @@
 # Claude · 开发与自测
 
+> **⚠ 所有线程、agent、测试与验收必读（作者 2026-12-23）**
+> 测一个环节就直接进那个环节，**不要跑完整游戏，也不要逐个种子开局去碰局面**。地图制作器、固定地图和单环节工具怎么用，见 **[单环节测试工具](单环节测试工具.md)**。
+
 [协作区](../README.md) · [任务与设计](tasks.md) · [验收与反馈](acceptance.md)
 
 ## 首次接入
@@ -1248,3 +1251,32 @@ bash tools/warnings.sh           # 共 0 条
 - [P05-7 最终候选](2026-12-16-claude-P05-7-final.md)：分支 `fix/p05-7-final-r1`，被测代码 `af934a247`，草稿 PR #1601 → main（勿合并）。并入 #1388 `4f5caab9f` 的 P05 加工链；新增加工入口回退开关 `process_open`；纳入修复线二 B8/B10/B11 补测；修 main 基线三处（全量上限 3600 秒、field_kit 11 条告警、字集补「奶 酪 俯」）。全量 469 套件 64870 项 EXIT 0，告警 0。待 Codex 定：关闭提示文案、要不要升存档版本留迁移前副本。
 - [P05-7 候选更新](2026-12-16-claude-P05-7-final.md)：按 Codex 裁定纳入 #1620 显式空值修订，**新被测代码 `a6bc6caf0`**（摘自 `c81e8bca7`，代码树相同），原 `af934a247` 只作对照。全量 469 套件 64875 项 EXIT 0，告警 0。[修订简报](2026-12-16-claude-QA-Process-Open-Null.md)。
 - [P05-7 B9 修订与新候选](2026-12-16-claude-P05-7-B9.md)（fix-01）：按 Codex 裁定，标准制作报价带配方、成交序号、读档标识，同一份确认只成交一次，重新报价可同价再做；空报价不授权；写失败撤回后同报价可重试。并入[转移预览修订](2026-12-16-claude-QA-Transfer-Preview.md)（采用 A，玩家滚过不抢回）。**新候选被测代码 `50e48a7f6`**，[P05-7 简报](2026-12-16-claude-P05-7-final.md)第 6 节有全量。
+
+## 2026-12-14 · QA-Enchant-Replay 修复
+
+见 [2026-12-14-claude-QA-Enchant-Replay.md](2026-12-14-claude-QA-Enchant-Replay.md)（PR #1351，代码 `de37b458c`，待排查 Codex 复测）。
+## 2026-12-14 · 检验缺陷修复 · QA-Shop-Bag
+
+- [QA-Shop-Bag](2026-12-14-claude-QA-Shop-Bag.md)：fix/QA-Shop-Bag `d28401ca9`，待排查复测。
+## 2026-12-15 · QA-Entrust-Stack 托付屏交出去的那摞不和别的叠（修复线）
+
+- 修复交出：`fix/QA-Entrust-Stack` → `main`（基线 `523f707e8`，65d63a944 上 cherry-pick 无冲突同样通过），代码 `b07f06e1b` + `834a50b54`（按正式记录补齐），简报 [2026-12-15-claude-QA-Entrust-Stack.md](2026-12-15-claude-QA-Entrust-Stack.md)。
+## 2026-12-15 · QA-Departure-Funds 出发页携款选项不被右下键压住（修复线）
+
+- 修复交出：`fix/QA-Departure-Funds` → `main`，简报 [2026-12-15-claude-QA-Departure-Funds.md](2026-12-15-claude-QA-Departure-Funds.md)。
+## 2026-12-16 · 求饶天平读档丢第二笔与战败原因（修复线）
+
+- 修复交出：`fix/ransom-save-more` → main（基线 `7fee1063b`），代码 `0f8e2ad56`，简报 [2026-12-16-claude-ransom-save-more.md](2026-12-16-claude-ransom-save-more.md)。来源为一线报告，未建检验记录。
+## 2026-12-16 · 中途开始回复时从开战补算（修复线）
+
+- 修复交出：`fix/regen-clock` → main（基线 `6fdc22b27`），简报 [2026-12-16-claude-regen-clock.md](2026-12-16-claude-regen-clock.md)。来源为二线报告，未建检验记录。
+## 2026-12-16 · retype-enemy-keys 改点留下旧敌人的战利品（修复线）
+
+- `fix/retype-enemy-keys` → main，可测 `b38a23470`，简报 [2026-12-16-claude-retype-enemy-keys.md](2026-12-16-claude-retype-enemy-keys.md)。
+## 2026-12-14 · 检验缺陷修复
+
+- [QA-Shop-Stack](2026-12-14-claude-QA-Shop-Stack.md)：fix/QA-Shop-Stack `9cf7c2ef3`，待排查复测。
+- [QA-Shop-Enchant / Eat / Fuse](2026-12-14-claude-QA-Shop-Use.md)：fix/QA-Shop-Use `c149dfd9a`（基于 fix/QA-Shop-Stack），待排查复测。
+## 2026-12-16 · 石签没按下时掉末尾的词（修复线）
+
+- `fix/stone-chip-tail` → main，可测 `c9129f3f8`，简报 [2026-12-16-claude-stone-chip-tail.md](2026-12-16-claude-stone-chip-tail.md)。

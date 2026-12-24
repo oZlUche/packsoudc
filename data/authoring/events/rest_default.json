@@ -153,6 +153,99 @@
       ]
     },
     {
+      "label": "把封好的口粮给伤员，问下一处歇脚的地方",
+      "labels": {
+        "en": "Give the sealed ration to the wounded, ask for the next rest spot"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "rescue_ready"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "rescue_give"
+        }
+      ]
+    },
+    {
+      "label": "把封好的口粮给伤员，问撤离点",
+      "labels": {
+        "en": "Give the sealed ration to the wounded, ask for an extraction point"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "rescue_ready",
+          "kind": "extract"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "rescue_give",
+          "kind": "extract"
+        }
+      ]
+    },
+    {
+      "label": "吃公灶留的饭：{shelf_1}",
+      "labels": {
+        "en": "Eat the stored meal: {shelf_1}"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "shelf_ready",
+          "slot": 1
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "shelf_eat",
+          "slot": 1
+        }
+      ]
+    },
+    {
+      "label": "吃公灶留的饭：{shelf_2}",
+      "labels": {
+        "en": "Eat the stored meal: {shelf_2}"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "shelf_ready",
+          "slot": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "shelf_eat",
+          "slot": 2
+        }
+      ]
+    },
+    {
+      "label": "把{note_meal}留给晚到的人",
+      "labels": {
+        "en": "Leave {note_meal} for late arrivals"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "commission_ready",
+          "action": "donate"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "commission_act",
+          "action": "donate"
+        }
+      ]
+    },
+    {
       "label": "不算用掉",
       "labels": {
         "en": "Not now"

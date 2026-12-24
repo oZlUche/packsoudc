@@ -102,6 +102,8 @@ static func _weighted(table: Dictionary, rng: RandomNumberGenerator, fallback: S
 ## 303（事件方案 2026-11-11 §8.1）：一张图上某个事件最多几处，`{"事件 id": 次数}`（没列的不限）。生成与随机点揭开都看它（[EventPlacer]）；
 ## 到了上限就从同一张表里别的事件里抽，全到上限了就不配事件（转场）
 @export var event_max_per_map: Dictionary = {}
+## EVENT-MORE-02：哪些事件要等一方到了营地才有，`{"事件 id": "阵营 id"}`；几方都得到齐的写成列表（DISPUTE-01）。没到的开局时从表里拿掉（[method without_absent]），池子和没有这几则时一样
+@export var event_factions: Dictionary = {}
 ## 093（作者定）：**成组限量**的事件 —— 生成时先于 events_by_type 铺：`{"组名": {"max_per_map": 1, "early": true, "chance": 1.0, "events": {"事件 id": 权重}}}`。
 ## 每张图最多放 max_per_map 个（在事件点里挑）；early = 偏前期（越浅的点权重越高）；chance = 这张图有没有它的概率。「触发信仰」用它：每张图最多一位神
 @export var event_groups: Dictionary = {}
@@ -148,4 +150,41 @@ func with_chapter_events(extra: Dictionary) -> NodeRules:
 		for ev_id in add:
 			table[String(ev_id)] = add[ev_id]
 		copy.events_by_type[String(type)] = table
+	return copy
+
+
+## EVENT-MORE-02：拿掉还没到营地的那几方的事件（[param here] = 到了的）。表里没有要拿的就原样返回自己
+func without_absent(here: Array[StringName]) -> NodeRules:
+	var gone := {}
+	for eid in event_factions:
+		if not factions_of(event_factions[eid]).all(func(who: StringName) -> bool: return here.has(who)):
+			gone[String(eid)] = true
+	return without_events(gone)
+
+
+## [member event_factions] 的一格：一方或几方
+static func factions_of(raw: Variant) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for who in raw if raw is Array else [raw]:
+		out.append(StringName(String(who)))
+	return out
+
+
+## 拿掉 [param gone] `{"事件 id": 任意}` 里的事件；一则都没有就还是自己
+func without_events(gone: Dictionary) -> NodeRules:
+	var tables := {}
+	for type in events_by_type:
+		var table: Variant = events_by_type[type]
+		if not (table is Dictionary) or not (table as Dictionary).keys().any(func(k: Variant) -> bool: return gone.has(String(k))):
+			tables[type] = table
+			continue
+		var kept := {}
+		for k in table:
+			if not gone.has(String(k)):
+				kept[k] = table[k]
+		tables[type] = kept
+	if tables == events_by_type:
+		return self
+	var copy := duplicate(true) as NodeRules
+	copy.events_by_type = tables
 	return copy

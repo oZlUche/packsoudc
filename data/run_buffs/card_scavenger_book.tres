@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_rlkoc"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_volru"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ig1hb"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_46svc"]
+
+[resource]
+script = ExtResource("4_46svc")
+id = &"card_scavenger_book"
+display_name = "图样册"
+display_names = {
+"en": "Pattern Book"
+}
+tags = Array[StringName]([&"card_scavenger_book"])

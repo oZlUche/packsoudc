@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_2v1l8"]
+
+[resource]
+script = ExtResource("1_2v1l8")
+id = &"pawn_back"
+display_name = "赎回来了"
+display_names = {
+"en": "Bought Back"
+}
+description = "在商店的押台押一件东西，同一局里赎回来。"
+descriptions = {
+"en": "Pawn an item at a shop and redeem it in the same run."
+}
+order = 28
+kind = &"feat"
+target = &"pawn_back"

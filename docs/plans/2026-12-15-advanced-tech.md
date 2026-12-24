@@ -1,5 +1,19 @@
 # 高级科技｜用部分效果换背包空间
 
+> **已接手 · Claude**　2026-12-23，设计派单线程发卡。已接部分请勿再领、再拆或另写实现，改动先找持有人。[标注规则](../collaboration/推进/多线程接单方案.md#claim-mark)
+>
+> | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
+> |---|---|---|---|---|
+> | [TECH-FOLD-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#tech-fold-01) | 折角背架 | claude-2 | `collab/tech-fold-01-r1` | 已交（12-23 开工） |
+> | [TECH-TUNE-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#tech-tune-01) | 配重扣、转向衬板 | claude-2 | `collab/tech-tune-01-r1` | 已交（12-23 开工） |
+> | [TECH-LAB-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#tech-lab-01) | 拆样制模、路标拓印 | fix-02 | `collab/tech-lab-01-r1` | 已入 main #3231 |
+> | [STACK-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#stack-01) | 叠放工艺四级 | claude-3 | `collab/stack-01-r1` | 已入 main #3278 |
+> | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `claude/project-thread-jxumuu` | 已入 main #3264 |
+> | [STAGGER-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#stagger-01) | 错峰装填 | fix-02 | `collab/stagger-01-r1` | 已入 main #3262 |
+> | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `collab/strap-01-r1` | 已指定，待开工 |
+>
+> 全稿都已接手。
+
 2026-12-15 · 远期文字方案，未实装。叠放按本次确认的面积与全盘额度规则修订，取消组合反应、额外增益和战中自动换层。衔接[原科技](2026-12-15-tech-revision.md)、[阵营器具](2026-12-15-faction-kits.md)、[联合奖励](2026-12-15-joint-rewards.md)与[远期验收](2026-12-15-future-pack-layers.md)。
 
 ## 先试这张桌子

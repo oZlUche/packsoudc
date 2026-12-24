@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_2egq2"]
+[ext_resource type="Script" path="res://core/run/effects/free_losses.gd" id="2_s63hv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_hlj4l"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_4qqdc"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_d60fo"]
+
+[sub_resource type="Resource" id="Resource_jykbk"]
+script = ExtResource("2_s63hv")
+
+[resource]
+script = ExtResource("5_d60fo")
+id = &"tech_undaunted_stop_1"
+display_name = "止损（科技）"
+display_names = {
+"en": "Cut Losses (Tech)"
+}
+description = "前 {free_losses_amount} 次输给节点敌人不失去体力"
+scope = 0
+effects = Array[ExtResource("1_2egq2")]([SubResource("Resource_jykbk")])

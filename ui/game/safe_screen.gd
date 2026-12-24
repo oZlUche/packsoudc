@@ -10,6 +10,7 @@ var _safe: GridInventory = null
 var _module: SafeModule = null
 var _view: InventoryView
 var _inv: InventoryPanelScript = null
+var _escort_key: Button = null
 
 
 func open(_payload: Dictionary) -> void:
@@ -31,6 +32,8 @@ func open(_payload: Dictionary) -> void:
 	var back := ScrollKey.make(UiText.t("safe.close"), to_map)     # 乙 石刻：商店纸卷键
 	back.tooltip_text = UiText.t("safe.intro") + "\n" + UiText.t("safe.close_tip")     # 226 批二：说明并进「关上」的悬浮窗，重复的那句警告删了
 	buttons.add_child(back)
+	_escort_key = ScrollKey.make("", put_escort)     # BAG-PACK-03：护送夹袋里那件一键放进来
+	buttons.add_child(_escort_key)
 	left.add_child(buttons)
 
 	_inv = _mount_bag(row, _view, _safe)     # 棋盘上双击 → 进保险箱；226 批一：回话走告示层
@@ -43,8 +46,25 @@ func open(_payload: Dictionary) -> void:
 		if _module != null and _module.is_sealed(inst.uid) and target != _safe:
 			return false     # 287：交出去的拿不回来（格子里挪位置可以）
 		return _is_open() and (target != _safe or MetaState.keeps(inst.def))
+	# QA-Entrust-Stack：交出去的那摞不和别的叠。叠上只留一边的编号：交出去的会跟着变回没交，或者没交的跟着锁上。
+	# 地上那条合堆路不过落点过滤，所以拦在「算不算搭档」这一步（拿起时也就不标），松手叠上那一步再拦一道
+	var partner := _drag.fuse_partner
+	if partner.is_valid():
+		_drag.fuse_partner = func(held: ItemInstance, other: ItemInstance) -> bool:
+			return not _touches_sealed(held, other) and bool(partner.call(held, other))
+	var join := _drag.fuse_drop
+	if join.is_valid():
+		_drag.fuse_drop = func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void:
+			if not _touches_sealed(held, target):
+				join.call(held, home, target, target_home, ghost)
 	_safe.changed.connect(_refresh)
+	flow.run.board.changed.connect(_refresh)
 	_refresh()
+
+
+## QA-Entrust-Stack：两件里有交出去的（不管是在这儿关上交的，还是信使送来的）
+func _touches_sealed(a: ItemInstance, b: ItemInstance) -> bool:
+	return _module != null and a != null and b != null and (_module.is_sealed(a.uid) or _module.is_sealed(b.uid))
 
 
 ## 保险箱还能改动（装了、没锁）
@@ -86,6 +106,18 @@ func put_in(uid: int) -> bool:
 	return false
 
 
+## 护送夹袋护着的那件（几只夹袋就一件一件来）；没有 = null
+func escort() -> ItemInstance:
+	var here := HaulRelief.escorted(flow.run.board) if flow.run != null else [] as Array[ItemInstance]
+	return here[0] if not here.is_empty() else null
+
+
+## 一键把它放进来。和拖过来一样：占正常的格子，关上之前还能拿回
+func put_escort() -> bool:
+	var it := escort()
+	return it != null and put_in(it.uid)
+
+
 ## 关上：里面有东西就锁上送回基地（屏关掉）；空着只是收起。返回 true = 离开了这一屏
 func to_map() -> bool:
 	flow.close_safe()
@@ -105,4 +137,8 @@ func _refresh() -> void:
 	if _safe == null:
 		return
 	# 226 批一：状态行删了 —— 件数并进标题条
+	var it := escort()
+	_escort_key.visible = it != null
+	if it != null:
+		_escort_key.text = UiText.t("safe.escort") % Names.of(it.def)
 	_frame_title(UiText.tn("safe.title_count", _safe.item_count()) % [_safe.size.x, _safe.size.y, _safe.item_count()])

@@ -125,11 +125,13 @@ func build_of(build_id: StringName) -> EnemyBuild:
 
 ## 210：免疫的状态 id（机关：流血、中毒、菌血、燃血）—— 编译进 [member CombatantSpec.immune_buffs]
 @export var immune_buffs: Array[StringName] = []
+## HOUR-ENEMY-01：这只敌人自带的本事（一局 buff 的 id，取它的规则与说明）—— [method EnemyKit.apply_traits] 并到单位上，不跟着道具掉
+@export var traits: Array[StringName] = []
 ## 210：不是人的不揣携带品，改为招牌之外必带 1～2 件这里头的（机关掉齿轮）；计入件数、标 carried 必掉
 @export var loot_filler: Array[StringName] = []
 ## 388：除替身之外另外必掉的（魔兽的【血肉】）；每个 id 一件，计入件数、标 carried 必掉
 @export var loot_bonus: Array[StringName] = []
-## 394：魔兽可能掉的（器官）：{道具 id: 几率 0～1}；掉了同样计入件数、标 carried 必掉
+## 394：可能掉的战利品（魔兽的器官、首领的核）：{道具 id: 几率 0～1}；掷中的记在内容的 `spoils`，不上棋盘，打赢就掉
 @export var loot_chance: Dictionary = {}
 
 ## 426：元素之躯 —— 这只敌人的属性（`fire` / `ice` / `lightning` / `poison`，[constant ELEMENT_BODIES]）；空 = 没有。
@@ -146,6 +148,9 @@ const ELEMENT_BODIES: Array[StringName] = [&"fire", &"ice", &"lightning", &"pois
 
 ## 426 第二批：身上只带招牌（元素灵的晶石、软泥怪的毒泥），不按档位件数补别的道具
 @export var signature_only: bool = false
+
+## HUNTER-02：自带的一手本事（[constant FoeTrick.ALL] 的键：`rope_cut` / `cargo_weight`……）。空 = 没有
+@export var trick: StringName = &""
 
 
 ## 212：不是人（魔兽、机关）：编译用 `wild` 面

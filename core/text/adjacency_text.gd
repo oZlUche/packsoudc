@@ -26,7 +26,10 @@ static func effects(mods: Array, rules: Array, p_sep: String = "") -> String:
 		if m != null:
 			parts.append(Glossary.mod_text(m as StatModifier, true))
 	for r in rules:
-		if r != null:
+		var trick := ArrowTrick.of_rule(r as AbilityRule)
+		if trick != null:
+			parts.append(Glossary.cap(trick.describe()))     # ARROW-01：整句自己写，不加「附加：」
+		elif r != null:
 			parts.append(UiText.t("tip.adj_added") % rule_phrase(r as AbilityRule))
 	return (p_sep if p_sep != "" else UiText.t("tip.list_sep")).join(parts)
 
@@ -45,9 +48,18 @@ static func rule_phrase(rule: AbilityRule) -> String:
 
 ## 增益句：「武器增伤 15%」；没有增益返回空
 static func grant(adj: AdjacencyProfile) -> String:
-	if adj == null or not adj.has_grant():
+	if adj == null or not adj.has_grant() or (adj.grant_link and adj.grant_mods.is_empty() and adj.grant_rules.is_empty()):     # SHIELD-01：本件自己的规则里已经写了
 		return ""
-	return UiText.t("tip.adj_grant") % [condition(adj.grant_filter, adj.grant_filter_all), effects(adj.grant_mods, adj.grant_rules)]
+	if adj.grant_need != "":     # TRINKET-01
+		return UiText.t("tip.need_" + adj.grant_need) % effects(adj.grant_mods, adj.grant_rules)
+	if adj.grant_early > 0.0 and adj.grant_mods.is_empty() and adj.grant_rules.is_empty():     # MINE-BOSS-03
+		return UiText.t("tip.adj_early") % [condition(adj.grant_filter, adj.grant_filter_all), StatMath.to_int(AdjacencyProfile.EARLY), TextTemplate.num(adj.grant_early)]
+	if adj.grant_push > 0.0 and adj.grant_mods.is_empty() and adj.grant_rules.is_empty():     # WEAPON-01
+		return UiText.t("tip.adj_push") % [condition(adj.grant_filter, adj.grant_filter_all), TextTemplate.num(adj.grant_push)]
+	var line: String = UiText.t("tip.adj_grant") % [condition(adj.grant_filter, adj.grant_filter_all), effects(adj.grant_mods, adj.grant_rules)]
+	if adj.grant_limit > 0:
+		line += UiText.t("tip.adj_grant_limit") % adj.grant_limit     # HOUR-ITEM-01
+	return line
 
 
 ## 受益句：主语是自己 ——「挨着盾时 护甲 +5」；不止一个受益格写「每挨着一件盾 护甲 +5」（点亮几格得几份）

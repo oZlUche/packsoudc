@@ -1,0 +1,17 @@
+{
+  "id": "herd_grudge",
+  "display_name": "赶羊人的账",
+  "display_names": {
+    "en": "Shepherd's Grudge"
+  },
+  "description": "商店买价 ×{shop_price_mult_factor}",
+  "descriptions": {
+    "en": "Shop prices ×{shop_price_mult_factor}"
+  },
+  "effects": [
+    {
+      "type": "shop_price_mult",
+      "factor": 1.1
+    }
+  ]
+}

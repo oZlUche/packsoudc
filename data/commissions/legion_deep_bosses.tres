@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_7main"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_itmap"]
+
+[sub_resource type="Resource" id="Resource_ksre3"]
+script = ExtResource("2_itmap")
+goal = &"defeat_enemies"
+count = 3
+params = {
+"kind": "core",
+"per": "chapter"
+}
+where = &"carry"
+text = "在雷鸣山径、沉根矿井、冰封渡口各击败一次核心首领，先后不限"
+texts = {
+"en": "Defeat a core boss in Thunder Ridge, the Sunken Mine and the Frozen Ford, in any order"
+}
+
+[resource]
+script = ExtResource("1_7main")
+id = &"legion_deep_bosses"
+display_name = "三张图，三颗头"
+display_names = {
+"en": "Three Maps, Three Heads"
+}
+faction = &"legion"
+order = 7
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"legion_permit"])
+chapters = Array[StringName]([&"thunder_ridge", &"sunken_mine", &"frozen_ford"])
+stages = Array[ExtResource("2_itmap")]([SubResource("Resource_ksre3")])
+funds = 60
+quote = "路是清出来了，走不走得通，看那三个还站不站着。"
+quotes = {
+"en": "The road is cleared. Whether it's any use depends on whether those three are still standing."
+}
+client = "巡路队长"
+clients = {
+"en": "Patrol captain"
+}

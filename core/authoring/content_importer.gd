@@ -501,6 +501,9 @@ static func _rule_groups(def: ItemDef) -> Array:
 		var fb := def.faith_bonuses[k] as FaithBonus
 		if fb != null:
 			groups.append(["faith_bonuses[%d].rules" % k, fb.rules])
+	for k in def.placement_bonuses.size():     # GEAR-01
+		if def.placement_bonuses[k] != null:
+			groups.append(["placement_bonuses[%d].rules" % k, def.placement_bonuses[k].rules])
 	if def.adjacency != null:
 		groups.append(["adjacency.grant_rules", def.adjacency.grant_rules])     # 108：附加规则同样适用
 		groups.append(["adjacency.receive_rules", def.adjacency.receive_rules])     # 132
@@ -638,7 +641,9 @@ static func validate_attached_rules(rules: Array, path: String, report: ImportRe
 			continue
 		if strict and not (rule.trigger is OnItemFired):
 			report.error(at + ".trigger", "附加规则听的是宿主出手（on_item_fired）；受伤 / 开战这类时机写在道具自己身上")
-		if not rule.costs.is_empty():
+		# PET-01：「攒够 N 次」（charge）只数次数、不扣东西，雏鹫跟着伙伴每三下啄一下靠它
+		# TAMER-02：「每场最多 N 次」（uses）也只数次数，岩羊羔的五层上限靠它
+		if rule.costs.any(func(c): return not (c is ChargeCost or c is UsesCost)):
 			report.error(at + ".costs", "附加规则不能有消耗 —— 宿主出手已经付过耐力，附带的不再二次扣")
 		if rule.cadence == null:
 			report.error(at + ".cadence", "规则必须有频率（附加规则一般写 always）")
@@ -748,7 +753,7 @@ static var _power_weights: PowerWeights = null
 
 ## 153（作者定）：格挡只来自盾牌 —— 非盾道具的基础属性、信仰加成不许给格挡（error）；自己的规则给自己加固提醒（buff 里的查不了来源）
 static func _validate_block(def: ItemDef, report: ImportReport) -> void:
-	if def.tags.has(BattleStats.SHIELD_TAG):
+	if def.tags.has(BattleStats.SHIELD_TAG) or def.tags.has(&"pet"):     # TAMER-02：宠物的独特效果（幼蟹）可以给格挡，照旧多个来源只取最高
 		return
 	if def.combat != null and (def.combat.base_stats.has(String(BattleStats.BLOCK)) or def.combat.base_stats.has(BattleStats.BLOCK)):
 		report.error("combat.base_stats.block", "「%s」不是盾（没有 shield 标签）：格挡只归盾牌（153）" % def.id)
@@ -957,8 +962,12 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 		elif def.group == SmithRecipeDef.SMELT:
 			if not out.tags.has(&"material"):
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
-		elif not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
-			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件：%s 不是" % def.output)
+		elif not out.is_bag and not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
+			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 箭 / 包：%s 不是" % def.output)
+	if def.output_count < 1:     # MAP04-D
+		report.error("output_count", "一次至少出 1 件")
+	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
+		report.error("output_count", "一次出好几件只给冶炼（打出来的武器、饰物一次一件）")
 	if def.inputs.is_empty() and def.slots().is_empty():
 		report.error("inputs", "配方至少要一样素材")
 	for key in def.inputs:
@@ -984,6 +993,9 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 			report.error(at, "件数至少 1（门槛写 min，件数写 count，两样分开）")
 		elif not ctx.items.is_empty() and not ctx.items.values().any(func(d: ItemDef) -> bool: return SmithRecipeDef.slot_fits(slot, d)):
 			report.error(at, "道具库里没有能顶这一格的素材")
+	for id in def.needs_brought:     # GEAR-01
+		if not def.inputs.has(id) and not def.inputs.has(String(id)):
+			report.error("needs_brought", "「先带回过」的 %s 得是这张配方点名要的素材" % id)
 	if def.funds < 0:
 		report.error("funds", "钱不能是负的")
 	if def.level < 1 or def.level > 3:
@@ -1016,7 +1028,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield"]
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket", &"ammo"]     # ARROW-01：箭也打
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
@@ -1099,6 +1111,22 @@ static func import_faction(data: Dictionary, ctx: Context, report: ImportReport)
 			report.error("gift_pool[%d]" % i, "要写 funds、item 或 tag")
 		elif gid != &"" and not ctx.items.is_empty() and not ctx.items.has(gid):
 			report.error("gift_pool[%d].item" % i, "找不到道具 '%s'" % gid)
+	for i in def.gift_rows.size():     # GIFT-01：回礼新表 —— 三列权重、给的东西都认得、抽得出那么多种
+		var row := def.gift_rows[i]
+		var at := "gift_rows[%d]" % i
+		var ws: Variant = row.get("weights", null)
+		if not (ws is Array and (ws as Array).size() == FactionGifts.BAND_FROM.size() and (ws as Array).all(func(x: Variant) -> bool: return (x is int or x is float) and float(x) >= 0.0)):
+			report.error(at + ".weights", "要写三个非负的数")
+		if String(row.get("id", "")) == "" or String(row.get("name", "")) == "":
+			report.error(at, "要写 id 和 name")
+		var from: Array = row.get("from", [])
+		if int(row.get("pick", 0)) > from.size() or (int(row.get("pick", 0)) <= 0 and not from.is_empty()):
+			report.error(at + ".pick", "要在 1 到 from 的种数之间")
+		if (row.get("items", {}) as Dictionary).is_empty() and from.is_empty() and int(row.get("funds", 0)) <= 0:
+			report.error(at, "要写 items、from 或 funds")
+		for id in (row.get("items", {}) as Dictionary).keys() + from:
+			if not ctx.items.is_empty() and not ctx.items.has(StringName(String(id))):
+				report.error(at, "找不到道具 '%s'" % id)
 	for k in def.facilities:
 		if not Commissions.opens_known(StringName(String(k))):
 			report.error("facilities", "不认识的设施 '%s'（只认 %s）" % [k, ", ".join(Commissions.FACILITIES + Commissions.FEATURES)])
@@ -1135,12 +1163,22 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 			report.error(at + ".where", "完成地点只认 camp / field / carry")
 		if s.count < 1:
 			report.error(at + ".count", "至少做一次")
+		if s.goal == &"leave_item" and not ctx.items.is_empty() and not ctx.items.has(StringName(String(s.params.get("id", "")))):     # COMM-02
+			report.error(at + ".params", "留下哪一件要写 id（现在 '%s'）" % s.params.get("id", ""))
 		if s.goal == &"hand_in":     # 342 B2：交货要么点名一样（id），要么一类材质（material，可带 min 稀有度）
 			var want := StringName(String(s.params.get("id", "")))
-			if want == &"" and String(s.params.get("material", "")) == "":
-				report.error(at + ".params", "交货要写 id 或 material")
-			elif want != &"" and not ctx.items.is_empty() and not ctx.items.has(want):
+			var any: Array = s.params.get("ids", [])     # COMM-01
+			if want == &"" and any.is_empty() and String(s.params.get("material", "")) == "" and String(s.params.get("tag", "")) == "":
+				report.error(at + ".params", "交货要写 id、ids、material 或 tag")
+			for one in any:
+				if not ctx.items.is_empty() and not ctx.items.has(StringName(String(one))):
+					report.error(at + ".params", "找不到道具 '%s'" % one)
+			if want != &"" and not ctx.items.is_empty() and not ctx.items.has(want):
 				report.error(at + ".params", "找不到道具 '%s'" % want)
+		var wrong := CaseFile.problem(s.goal, s.params)     # ENVOY-01
+		if wrong != "":
+			report.error(at + ".params", wrong)
+		_check_hunter_goal(s, at, ctx, report)     # GUILD-01
 		if s.entrust_ok and s.where != CommissionStage.CARRY:
 			report.error(at + ".entrust_ok", "只有带回的步骤才谈得上托付算不算")
 		if s.item != &"" and not ctx.items.is_empty():
@@ -1149,6 +1187,8 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 				report.error(at + ".item", "找不到道具 '%s'" % s.item)
 			elif not item.tags.has(&"commission"):
 				report.error(at + ".item", "任务道具 '%s' 要带 commission 标签" % s.item)
+	if not def.report.is_empty():
+		_check_options(def.report, "report", report)     # GUILD-01
 	if def.funds < 0:
 		report.error("funds", "酬金不能是负数")
 	for id in def.items:
@@ -1162,6 +1202,39 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 		report.warn("reputation", "模板一次最多给 1 点（重复刷不该冲级）")
 	ctx.register_commission(def)
 	return def
+
+
+## GUILD-01：歇脚处恰好一处对；猎获证明要有这件任务道具，猎物得是真有的敌人
+static func _check_hunter_goal(s: CommissionStage, at: String, ctx: Context, report: ImportReport) -> void:
+	match s.goal:
+		&"choose":
+			_check_options(s.params, at + ".params", report)
+		&"pick_camp":
+			var spots: Array = s.params.get("spots", [])
+			if spots.size() < 2 or spots.filter(func(o: Dictionary) -> bool: return bool(o.get("right", false))).size() != 1:
+				report.error(at + ".params.spots", "至少两处，恰好一处写 right")
+		&"hunt_proof":
+			var item: ItemDef = ctx.items.get(StringName(String(s.params.get("proof", ""))), null)
+			if not ctx.items.is_empty() and (item == null or not item.tags.has(&"commission")):
+				report.error(at + ".params.proof", "要写一件带 commission 标签的道具")
+			_check_options(s.params, at + ".params", report)
+			for o in s.params.get("options", []):
+				if not ctx.enemies.is_empty() and not ctx.enemies.has(StringName(String(o.get("id", "")))):
+					report.error(at + ".params.options", "找不到敌人 '%s'" % o.get("id", ""))
+
+
+## 要挑的那几样：至少两样，每样有 id（不重复）和 text，最多一样写 right
+static func _check_options(choice: Dictionary, at: String, report: ImportReport) -> void:
+	var seen := {}
+	var right := 0
+	for o in choice.get("options", []):
+		var oid := String(o.get("id", ""))
+		if oid == "" or seen.has(oid) or String(o.get("text", "")) == "":
+			report.error(at + ".options", "每样要有 id（不重复）和 text")
+		seen[oid] = true
+		right += 1 if bool(o.get("right", false)) else 0
+	if seen.size() < 2 or right > 1:
+		report.error(at + ".options", "至少两样，最多一样写 right")
 
 
 ## 282：NPC —— 只认三个固定 id；句 id 不重复、种类只许 lore / guide；专属对话给的道具得在、得是独一道具。台词空着不报（留给作者）
@@ -1274,6 +1347,9 @@ static func import_level_rules(data: Dictionary, ctx: Context, report: ImportRep
 		var after := String(r.get("after", ""))
 		if after != "" and not rules.cards.has(after):
 			report.error(at + ".after", "接的牌 '%s' 不在池里" % after)
+		var also := String(r.get("also", ""))
+		if also != "" and not rules.cards.has(also):
+			report.error(at + ".also", "接的牌 '%s' 不在池里" % also)
 		var echo := String(r.get("echo", ""))
 		if echo != "" and not [String(LevelRules.ECHO_BODY), String(LevelRules.ECHO_FASTER), String(LevelRules.ECHO_STACKS)].has(echo):
 			report.error(at + ".echo", "得是 body / faster / stacks 之一")
@@ -1621,7 +1697,9 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 		# 比例条要写 percent；定值、边缘、留白要写 values 表（运行时直接读，缺了就是 0 或默认值，不报错）
 		if String(id) == String(ItemAffixes.PCT) and not d.has("percent"):
 			report.error(at, "%s.percent：比例条要写正整数百分点（现在缺）" % path)
-		if String(id) != String(ItemAffixes.PCT) and not d.has("values"):
+		if AffixKinds.ALL.has(StringName(String(id))):     # AFFIX-01：绿～金各一个数
+			_validate_affix_tiers(report, at, path, d)
+		elif String(id) != String(ItemAffixes.PCT) and not d.has("values"):
 			report.error(at, "%s.values：要写「主属性 → 非负整数」的表（现在缺）" % path)
 		if not (d.get("category", null) is String) or not (weights as Dictionary).has(String(d.get("category", ""))):
 			report.error(at, "%s.category：要是 category_weights 里的类别（现在 %s）" % [path, JSON.stringify(d.get("category", null))])
@@ -1660,6 +1738,28 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 						report.error(at, "%s.sources：'%s' 不在 sources 白名单里" % [path, src])
 		if d.has("exclusive") and not (d["exclusive"] is bool):
 			report.error(at, "%s.exclusive：要 true / false（现在 %s）" % [path, JSON.stringify(d["exclusive"])])
+
+
+## AFFIX-01：`tiers`（主属性 → 绿～金四个非负整数）、`price`（同样四个）、`weight`（类内权重，正数）
+static func _validate_affix_tiers(report: ImportReport, at: String, path: String, d: Dictionary) -> void:
+	var tiers: Variant = d.get("tiers", null)
+	if not (tiers is Dictionary) or (tiers as Dictionary).is_empty():
+		report.error(at, "%s.tiers：要写「主属性 → 绿～金四个非负整数」（现在 %s）" % [path, JSON.stringify(tiers)])
+		return
+	for stat in tiers:
+		if not ItemAffixes.STATS.has(StringName(String(stat))):
+			report.error(at, "%s.tiers.%s：主属性不认识" % [path, stat])
+		_validate_four(report, at, "%s.tiers.%s" % [path, stat], tiers[stat])
+	if d.has("price"):
+		_validate_four(report, at, "%s.price" % path, d["price"])
+	var w: Variant = d.get("weight", 1)
+	if not (w is int or w is float) or float(w) <= 0.0:
+		report.error(at, "%s.weight：要正数（现在 %s）" % [path, JSON.stringify(w)])
+
+
+static func _validate_four(report: ImportReport, at: String, path: String, list: Variant) -> void:
+	if not (list is Array) or (list as Array).size() != ItemAffixes.RED - 1 or not (list as Array).all(_nonneg_int):
+		report.error(at, "%s：要绿～金四个非负整数（现在 %s）" % [path, JSON.stringify(list)])
 
 
 ## P05-1：品类推主属性表和来源白名单的形状（两样都可以不写：不写照 P04）
@@ -1702,7 +1802,7 @@ static func _validate_affix_sources(report: ImportReport, r: Dictionary) -> void
 
 
 ## P04：运行时认得的候选 id（[ItemAffixes]）
-const AFFIX_CANDIDATES: Array[String] = ["flat", "pct", "edge", "room"]
+const AFFIX_CANDIDATES: Array[String] = ["flat", "pct", "edge", "room", "grip", "abreast", "physic", "counter", "seam", "laden", "bulky", "thin"]
 
 
 ## JSON 的数都是浮点：整数值才算整数（1.5 不算，不截断）
@@ -1761,6 +1861,13 @@ static func _validate_item_faith(def: ItemDef, ctx: Context, report: ImportRepor
 	# 赐福效果只对信仰道具有意义（作者 2026-11-30：不再分阶 / 按信力份数，奉着这位神就生效）
 	if not def.faith_bonuses.is_empty() and not def.has_faith():
 		report.error("faith_bonuses", "只有信仰道具才有赐福效果")
+	for i in def.placement_bonuses.size():     # GEAR-01
+		var pb := def.placement_bonuses[i]
+		if pb == null or (pb.mods.is_empty() and pb.rules.is_empty()):
+			report.error("placement_bonuses[%d]" % i, "摆法条件得有修饰或规则")
+	for i in def.weapon_auras.size():     # ARMOR-01
+		if def.weapon_auras[i] == null or def.weapon_auras[i].mods.is_empty():
+			report.error("weapon_auras[%d]" % i, "武器加成得写修饰")
 	for i in def.faith_bonuses.size():
 		var b := def.faith_bonuses[i] as FaithBonus
 		if b == null:
@@ -2316,6 +2423,10 @@ static func import_achievement(data: Dictionary, ctx: Context, report: ImportRep
 		report.error("amount", "要达到的数至少 1")
 	if (def.kind == &"codex_has" or def.kind == &"keepsake") and not ctx.items.is_empty() and not ctx.items.has(def.target):
 		report.error("target", "道具库里没有 %s" % def.target)
+	if def.kind == &"feat" and not Feats.IDS.has(def.target):
+		report.error("target", "没有这件事 '%s'（可用：%s）" % [def.target, ", ".join(Feats.IDS)])
+	if def.kind == &"marks" and not Feats.SETS.has(def.target):
+		report.error("target", "没有这一组 '%s'（可用：%s）" % [def.target, ", ".join(Feats.SETS)])
 	for i in def.grants.size():
 		if def.grants[i] == &"":
 			report.error("grants[%d]" % i, "空的解锁 id")
@@ -2363,6 +2474,13 @@ static func import_tech(data: Dictionary, ctx: Context, report: ImportReport) ->
 	for i in def.requires.size():
 		if def.requires[i] == def.id:
 			report.error("requires[%d]" % i, "前置不能是自己")
+	for id in def.needs:     # TECH-FOLD-01
+		if not (def.needs[id] is int or def.needs[id] is float) or int(def.needs[id]) < 1 or float(def.needs[id]) != floorf(float(def.needs[id])):
+			report.error("needs.%s" % id, "级数得是正整数")
+		else:
+			def.needs[id] = int(def.needs[id])
+	if def.deed != &"" and not TechDef.DEEDS.has(def.deed):
+		report.error("deed", "没有这件要做的事：%s（可用 %s）" % [def.deed, ", ".join(TechDef.DEEDS)])
 	check_text_refs(def.description, "description", ctx, report)
 	# 118：每级给一条局外 buff —— 条数等于级数，每条得存在且是局外（META）的
 	if def.effect is TechRunBuff:
@@ -2375,8 +2493,45 @@ static func import_tech(data: Dictionary, ctx: Context, report: ImportReport) ->
 				report.error("effect.buffs[%d]" % i, "没有局外 buff %s（data/authoring/run_buffs）" % rb.buffs[i])
 			elif b != null and not b.is_meta():
 				report.error("effect.buffs[%d]" % i, "buff %s 不是局外的（scope 得是 META）" % rb.buffs[i])
+	_check_tech_alts(def, ctx, report)
 	ctx.register_tech(def)
 	return def
+
+
+## TECH-TREE-02：另一种选法 —— id 不重、从第几级起在级数以内、说明或效果至少有一样；带 buff 的每条都得是局外的
+static func _check_tech_alts(def: TechDef, ctx: Context, report: ImportReport) -> void:
+	var seen := {}
+	for i in def.alts.size():
+		var alt := def.alts[i]
+		var at := "alts[%d]" % i
+		if alt == null:
+			report.error(at, "空的一种")
+			continue
+		if alt.id == &"" or seen.has(alt.id):
+			report.error(at + ".id", "得有自己的 id：%s" % alt.id)
+		seen[alt.id] = true
+		if alt.display_name.strip_edges() == "":
+			report.error(at + ".display_name", "得有名字")
+		if alt.from_level < 1 or alt.from_level > def.tiers.size():
+			report.error(at + ".from_level", "科技一共 %d 级" % def.tiers.size())
+		if alt.effect == null and alt.description.strip_edges() == "":
+			report.error(at, "effect 和 description 至少写一样")
+		check_text_refs(alt.description, at + ".description", ctx, report)
+		var buffs: Array[StringName] = []
+		if alt.effect is TechRunBuff:
+			buffs = (alt.effect as TechRunBuff).buffs
+			if buffs.size() != def.tiers.size():
+				report.error(at + ".effect.buffs", "每一级给一条 buff：写了 %d 条，科技有 %d 级" % [buffs.size(), def.tiers.size()])
+		elif alt.effect is TechRunMode:
+			buffs = (alt.effect as TechRunMode).buffs
+			if not TechRunMode.MODES.has((alt.effect as TechRunMode).mode):
+				report.error(at + ".effect.mode", "没有这种规则：%s" % (alt.effect as TechRunMode).mode)
+			if (alt.effect as TechRunMode).amounts.is_empty():
+				report.error(at + ".effect.amounts", "至少写一个数")
+		for id in buffs:
+			var b: RunBuffDef = ctx.run_buffs.get(id, null)
+			if not ctx.run_buffs.is_empty() and (b == null or not b.is_meta()):
+				report.error(at + ".effect.buffs", "没有局外 buff %s（data/authoring/run_buffs）" % id)
 
 
 ## 118：全部科技导完后查树：前置存在、没有环；同列同深度撞位只警告（按 order 左右排）
@@ -2389,6 +2544,12 @@ static func validate_techs(ctx: Context, report: ImportReport) -> void:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 不存在" % d.requires[i])
 			elif (ctx.techs[d.requires[i]] as TechDef).tree != d.tree:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 在另一棵树上（两棵树互不做前置）" % d.requires[i])     # 319
+		for id in d.needs:     # TECH-FOLD-01：条件里的科技得有、级数够
+			for one in TechService.gate_techs(String(id)):
+				var other := ctx.techs.get(one, null) as TechDef
+				if other != null and other.max_level() >= int(d.needs[id]):
+					continue
+				report.error("techs/%s.needs.%s" % [d.id, id], "没有这项科技，或者它没有 %d 级" % int(d.needs[id]))
 	var loop := TechService.cycle_members(defs)
 	if not loop.is_empty():
 		report.error("techs", "科技的前置成环：%s" % ", ".join(loop))
@@ -2465,6 +2626,11 @@ static func import_help_page(data: Dictionary, ctx: Context, report: ImportRepor
 	check_text_refs(def.text, "text", ctx, report)
 	for lang in def.texts:
 		check_text_refs(String(def.texts[lang]), "texts.%s" % lang, ctx, report)
+	check_text_refs(def.where, "where", ctx, report)
+	if def.met != &"" and not CodexMet.ALL.has(def.met):
+		report.error("met", "不认识 %s（只认 %s）" % [def.met, ", ".join(CodexMet.ALL)])
+	if def.met != &"" and def.where == "":
+		report.error("where", "没遇到过时只给看「在哪遇到」，不能空着")
 	for i in def.shots.size():     # 377：截图中英各一套（tools/help_shots.gd 出）
 		for lang in ["zh", "en"]:
 			if not ResourceLoader.exists(def.shot_paths(lang)[i]) or not def.shot_paths(lang)[i].contains("/%s/" % lang):
@@ -2619,6 +2785,9 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(at, "空的后果")
 			elif o is GrantBelt:
 				check_belt_ref((o as GrantBelt).skill, at, ctx, report)
+			elif o is GivePickItem:     # CHAIN-02
+				if (o as GivePickItem).slot < 0 or (o as GivePickItem).key == &"":
+					report.error(at, "几件里挑一件：要有 key，第几件从 0 数")
 			elif o is GivePoolItem:
 				var gp := o as GivePoolItem
 				if gp.count < 1:
@@ -2627,8 +2796,22 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 					report.error(at, "找不到奖励池 '%s'" % gp.pool)
 			elif o is ChangeMoney and (o as ChangeMoney).reward_key != &"" and not _event_has_reward(def, (o as ChangeMoney).reward_key):
 				report.error(at, "按奖励定价的钱：这个事件里没有 key 为 '%s' 的池奖励" % (o as ChangeMoney).reward_key)
+			elif o is LoseItem and (o as LoseItem).even_kept:
+				if (o as LoseItem).pick != LoseItem.Pick.BY_ID or not ctx.items.is_empty() and not ctx.items.has((o as LoseItem).item):
+					report.error(at, "连锁着的也交，只能指定一件认得的道具")     # CHAIN-02
 			elif o is LoseItem and not _option_checks_takeable(opt, o as LoseItem):
 				report.error(at, "失去道具前得有一条 takeable 的 has_item 挡着（锁定、独一的拿不走，条件和扣除要看同一批）")
+			elif o is ChangeReputation:     # EVENT-MORE-02
+				if (o as ChangeReputation).amount == 0:
+					report.error(at, "声望加减不能是 0")
+				if Commissions.faction((o as ChangeReputation).faction) == null:
+					report.error(at, "找不到阵营 '%s'" % (o as ChangeReputation).faction)
+			elif o is TakeSide:     # DISPUTE-01
+				var ts := o as TakeSide
+				if ts.gain < 1 or ts.lose < 1:
+					report.error(at, "帮一边：加的、减的都至少 1")
+				if Sides.event_of(ts.faction, ts.against) != def.id:
+					report.error(at, "这一则争的不是 '%s' 和 '%s'（core/run/sides.gd 的 ABOUT）" % [ts.faction, ts.against])
 			elif o is GiveItem and not ctx.items.is_empty() and not ctx.items.has((o as GiveItem).item):
 				report.error(at, "找不到道具 '%s'" % (o as GiveItem).item)
 			elif o is GiveItem and not ctx.items.is_empty() and (ctx.items[(o as GiveItem).item] as ItemDef).is_sealed():
@@ -2679,6 +2862,11 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(cat, "空的条件")
 			elif cond is HasItem and (cond as HasItem).item != &"" and not ctx.items.is_empty() and not ctx.items.has((cond as HasItem).item):
 				report.error(cat, "找不到道具 '%s'" % (cond as HasItem).item)
+			elif cond is CharacterIs:
+				if (cond as CharacterIs).character == &"" or (not ctx.characters.is_empty() and not ctx.characters.has((cond as CharacterIs).character)):
+					report.error(cat, "找不到角色 '%s'" % (cond as CharacterIs).character)
+				if not opt.hide_when_locked:
+					report.error(cat, "角色专属的选项要勾「条件不满足时隐藏」：换了人不该看见它")
 			elif cond is NodeTypeIs:
 				if (cond as NodeTypeIs).types.is_empty():
 					report.error(cat, "节点类型名单是空的：永远不满足")
@@ -2702,6 +2890,8 @@ static func import_meta_rules(data: Dictionary, ctx: Context, report: ImportRepo
 	_require_id(rules.id, "局外规则", report)
 	if rules.warehouse_size.x < 1 or rules.warehouse_size.y < 1:
 		report.error("warehouse_size", "仓库至少 1×1")
+	if rules.vault_per_chance < 0:
+		report.error("vault_per_chance", "宝库门槛不能为负")
 	if rules.first_kit != &"" and not ctx.loadouts.is_empty() and not ctx.loadouts.has(rules.first_kit):
 		report.error("first_kit", "找不到开局装备 '%s'" % rules.first_kit)
 	ctx.register_meta_rules(rules)
@@ -2839,6 +3029,12 @@ static func _validate_node_rules(rules: NodeRules, ctx: Context, report: ImportR
 			report.error("event_max_per_map", "'%s' 的上限至少 1（不想出现就别写进 events_by_type）" % eid)
 		if not ctx.events.is_empty() and not ctx.events.has(StringName(String(eid))):
 			report.error("event_max_per_map", "找不到事件 '%s'" % eid)
+	for eid in rules.event_factions:     # EVENT-MORE-02
+		if not ctx.events.is_empty() and not ctx.events.has(StringName(String(eid))):
+			report.error("event_factions", "找不到事件 '%s'" % eid)
+		for who in NodeRules.factions_of(rules.event_factions[eid]):
+			if Commissions.faction(who) == null:
+				report.error("event_factions", "找不到阵营 '%s'" % who)
 	for gname in rules.event_groups:
 		var g = rules.event_groups[gname]
 		if not (g is Dictionary) or not ((g as Dictionary).get("events", null) is Dictionary):
@@ -2987,6 +3183,9 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 	for b in def.immune_buffs:     # 210
 		if not ctx.buffs.is_empty() and not ctx.buffs.has(b):
 			report.error("immune_buffs", "找不到状态 '%s'" % b)
+	for b in def.traits:     # HOUR-ENEMY-01
+		if not ctx.run_buffs.is_empty() and not ctx.run_buffs.has(b):
+			report.error("traits", "找不到一局 buff '%s'" % b)
 	if not def.loot_filler.is_empty() and not def.is_wild():
 		report.warn("loot_filler", "只有不是人的（魔兽 / 机关）才用替身；人照旧掷携带品")
 	# 165：相邻组合 —— 每组至少两件道具 id
@@ -3043,6 +3242,8 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 	for bid in def.loot_bonus:     # 388
 		if not ctx.items.has(bid):
 			report.error("loot_bonus", "找不到道具 '%s'" % bid)
+	if def.trick != &"" and not FoeTrick.ALL.has(def.trick):     # HUNTER-02
+		report.error("trick", "认不得的本事 '%s'（只认 %s）" % [def.trick, ", ".join(PackedStringArray(FoeTrick.ALL.keys()))])
 	for oid in def.loot_chance:     # 394
 		if not ctx.items.has(StringName(String(oid))):
 			report.error("loot_chance", "找不到道具 '%s'" % oid)
@@ -3272,6 +3473,16 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 		var tk: ItemDef = ctx.items.get(def.boss_ticket, null)
 		if tk == null or not tk.is_ticket():
 			report.error("boss_ticket", "'%s' 不是券（得是带 ticket 标签的道具）" % def.boss_ticket)
+	for raw in def.map_drops:     # UNIQUE-01：专属掉落
+		if not ctx.items.is_empty() and not ctx.items.has(StringName(String(raw))):
+			report.error("map_drops", "找不到道具 '%s'" % raw)
+		var row = def.map_drops[raw]
+		if not (row is Dictionary):
+			report.error("map_drops.%s" % raw, "得是 {elite / core: 概率}")
+			continue
+		for k in row:
+			if String(k) not in ["elite", "core"] or float(row[k]) < 0.0 or float(row[k]) > 1.0:
+				report.error("map_drops.%s.%s" % [raw, k], "只认 elite / core，概率 0～1")
 	if def.carry_rule != &"" and not ctx.carry_rules.is_empty() and not ctx.carry_rules.has(def.carry_rule):
 		report.error("carry_rule", "找不到携带规则 '%s'（已知：%s）" % [def.carry_rule, ", ".join(ctx.carry_rules.keys())])
 	if def.encumbrance_rules != &"" and not ctx.encumbrance_rules.is_empty() and not ctx.encumbrance_rules.has(def.encumbrance_rules):
@@ -3291,6 +3502,14 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 	for i in def.characters.size():
 		if not ctx.characters.is_empty() and not ctx.characters.has(def.characters[i]):
 			report.error("characters[%d]" % i, "找不到角色 '%s'（已知：%s）" % [def.characters[i], ", ".join(ctx.characters.keys())])
+	if def.local_hunter != &"" and not ctx.enemies.is_empty() and not ctx.enemies.has(def.local_hunter):     # HUNTER-02
+		report.error("local_hunter", "找不到敌人 '%s'" % def.local_hunter)
+	for i in def.local_items.size():     # HOUR-ITEM-01：章节特产得存在、得标「不进随机来源」（没标的本来就到处出，写这里没意义）
+		var lid := def.local_items[i]
+		if not ctx.items.is_empty() and not ctx.items.has(lid):
+			report.error("local_items[%d]" % i, "找不到道具 '%s'" % lid)
+		elif ctx.items.has(lid) and not (ctx.items[lid] as ItemDef).is_no_random_source():
+			report.error("local_items[%d]" % i, "'%s' 没标 no_random_source，本来就进所有随机来源" % lid)
 	# 088：开局发的特殊道具得存在、得是特殊道具
 	for i in def.starting_belt.size():
 		check_belt_ref(def.starting_belt[i], "starting_belt[%d]" % i, ctx, report)
@@ -3334,6 +3553,43 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 					report.warn("map_source.generator_config", "材料节点一共 %d 个，每章至少 %d 个（283：地图自带材料，出征页不再选倾向）" % [mats, MIN_MATERIAL_NODES])
 
 
+## BAG-PACK-01：[member ItemDef.pack] 的字段、格子和档位
+static func _check_pack(def: ItemDef, report: ImportReport) -> void:
+	var kind := String(def.pack.get("kind", ""))
+	if not PackRules.KINDS.has(kind):
+		report.error("pack.kind", "认不得的包（%s）" % " / ".join(PackRules.KINDS))
+		return
+	if not def.is_bag:
+		report.error("pack.kind", "得是包")
+	for k in def.pack:
+		if String(k) != "kind" and not (PackRules.FIELDS[kind] as Array).has(String(k)):
+			report.error("pack.%s" % k, "%s 没有这个字段" % kind)
+	var cells: Array = def.pack.get("cells", [])
+	if kind == PackRules.MIRROR:
+		for pair in def.pack.get("pairs", []):
+			if not pair is Array or (pair as Array).size() != 2:
+				report.error("pack.pairs", "每对写两格")
+				return
+			cells = cells + (pair as Array)
+	if kind in [PackRules.MIRROR, PackRules.RIFT]:
+		if cells.is_empty():
+			report.error("pack.cells", "至少指定一格")
+		for c in cells:
+			if not c is Array or (c as Array).size() != 2 or def.shape == null or not def.shape.cells_rotated(0).has(Vector2i(int(c[0]), int(c[1]))):
+				report.error("pack.cells", "%s 不在这只包上" % str(c))
+	elif kind == PackRules.PATCH:
+		var steps: Array = def.pack.get("steps", [])
+		if steps.is_empty() or steps.any(func(s: Variant) -> bool: return not s is Array or (s as Array).size() != 2 or int(s[0]) < 1 or int(s[1]) < 1):
+			report.error("pack.steps", "每档写 [几类, 护甲]，都是正数")
+	elif kind == PackRules.SHUTTLE:
+		if def.shape == null or def.shape.size_rotated(0) != Vector2i(3, 2) or def.cell_count() != 6:
+			report.error("pack.kind", "穿梭匣得是 3×2（左一列、右两列）")
+	else:
+		for k: String in PackRules.FIELDS[kind]:
+			if int(def.pack.get(k, 0)) < 1:
+				report.error("pack.%s" % k, "得是正整数")
+
+
 ## 比引擎严格（10.3）：引擎能接受的半成品，这里一律拒绝。
 static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 	_require_id(def.id, "物品", report)
@@ -3349,16 +3605,36 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 			report.warn("bag_accept_tags", "不是包，准入标签不会生效")
 		if not def.bag_mods.is_empty():
 			report.warn("bag_mods", "不是包，包体效果不会生效")
-		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or def.bag_entrust_uses != 0 or def.bag_sacrifice or def.bag_homing or not def.bag_target_tags.is_empty() or not def.bag_solo.is_empty() or def.bag_exhibit:
+		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or def.bag_entrust_uses != 0 or def.bag_sacrifice or def.bag_homing or not def.bag_target_tags.is_empty() or not def.bag_solo.is_empty() or def.bag_exhibit or def.bag_new_place_every != 0:
 			report.warn("bag_wear_free", "不是包，包体效果不会生效")     # 209：三个包体字段同一句
 	elif def.bag_value_mult < 0.0 or def.bag_weight_mult < 0.0 or def.bag_amount_mult < 0.0 or def.bag_give_mult < 0.0:
 		report.error("bag_value_mult", "倍率不能为负")
+	if def.bag_new_place_every < 0 or def.bag_new_place_every == 1:
+		report.error("bag_new_place_every", "写 0（没有）或至少 2")     # PAGES-01
 	if def.bag_extra_uses < 0:
 		report.error("bag_extra_uses", "多用次数不能为负")
 	if def.bag_entrust_uses < 0:
 		report.error("bag_entrust_uses", "远程托付次数不能为负")     # P06-1
 	if def.bag_homing and not def.is_unique():
 		report.error("bag_homing", "回包架的包要带 unique（每档唯一、不卖、不当材料）")     # P06-2
+	if def.bag_escape and not def.is_bag:
+		report.error("bag_escape", "只有包能当逃生袋")     # ESCAPE-BAG-01
+	if not def.haul.is_empty():     # BAG-HAUL-01
+		var hk := String(def.haul.get("kind", ""))
+		if not HaulRelief.KINDS.has(hk):
+			report.error("haul.kind", "认不得的搬货器具（rack / strap / return / escort）")
+		elif (hk == HaulRelief.STRAP) == def.is_bag:
+			report.error("haul.kind", "运输架、折返包、护送夹袋得是包；肩带不能是包")
+		for k in def.haul:
+			if String(k) == "kind":
+				continue
+			var v = def.haul[k]
+			if not ["cut", "count", "tolerance"].has(String(k)):
+				report.error("haul.%s" % k, "认不得的字段（cut / count / tolerance）")
+			elif not (v is int or v is float) or float(v) != floorf(float(v)) or float(v) < 0.0:
+				report.error("haul.%s" % k, "得是非负整数")
+	if not def.pack.is_empty():     # BAG-PACK-01
+		_check_pack(def, report)
 	for k in def.bag_solo:     # P04 孤王行囊
 		if not ItemAffixes.STATS.has(StringName(String(k))):
 			report.error("bag_solo.%s" % k, "认不得的主属性（damage / block / max_armor）")
@@ -3383,7 +3659,7 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 
 	if def.adjacency != null:
 		var ap := def.adjacency
-		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty():
+		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty() and ap.grant_push <= 0.0 and ap.grant_early <= 0.0 and not ap.grant_link:
 			report.warn("adjacency.grant", "标了增益格却没有加成也没有附加规则，不会点亮任何东西")
 		if not ap.grant_rules.is_empty() and ap.grant_cells.is_empty():
 			report.warn("adjacency.grant_rules", "写了附加规则却没有增益格，挂不到任何邻居身上")

@@ -1,0 +1,32 @@
+{
+  "id": "rift_bag_master",
+  "display_name": "贯通裂隙双袋",
+  "display_names": {
+    "en": "Through Rift Bags"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 4,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "rift",
+    "cells": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ]
+  }
+}

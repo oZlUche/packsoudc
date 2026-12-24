@@ -1,0 +1,79 @@
+{
+  "id": "storm_rod",
+  "display_name": "采雷杆",
+  "display_names": {
+    "en": "Storm Rod"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "weapon",
+    "melee",
+    "staff",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "damage": 2.0
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cycle",
+          "seconds": 3.0,
+          "step_seconds": 3.0
+        },
+        "costs": [
+          {
+            "type": "uses",
+            "max_uses": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "fire_loaded"
+          },
+          {
+            "type": "fire_loaded"
+          },
+          {
+            "type": "fire_loaded"
+          },
+          {
+            "type": "fire_loaded"
+          },
+          {
+            "type": "fire_loaded"
+          }
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "load_cells": [
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ]
+  }
+}

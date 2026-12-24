@@ -173,6 +173,11 @@ static func _typed(token: String, ctx: Dictionary) -> Variant:
 			if lv == null:
 				return null
 			return _paint(str(lv), String(TYPED_STYLES["item_stat"]))
+		"rule":     # CODEX-01：规则常量里的数（[RuleNumbers]）
+			var num_of: Variant = RuleNumbers.of(arg)
+			if num_of == null:
+				return null
+			return _paint(num(num_of) if num_of is float else str(num_of), String(TYPED_STYLES["item_stat"]))
 		"faith_deed", "faith_offer", "faith_perk":
 			var n: Variant = _faith_stat(kind, arg, ctx)
 			if n == null:
@@ -415,7 +420,15 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		# 112：输一场普通战斗扣几点体力（节点规则的 loss_cost.battle）
 		ctx["loss_cost"] = int(run.node_rules.loss_cost.get("battle", 1)) if run.node_rules != null else 1
 		# 193：休息点照类型发生回几点体力（节点规则的 rest_restore + 局内效果的 rest_bonus）；扎营这类选项的总数见 [method rest_total]
-		ctx["rest_restore"] = (run.node_rules.rest_restore + run.hooks.run_context().rest_bonus) if run.node_rules != null else 0
+		var shelf := ShelfModule.of(run)     # FACTION-04：公灶留的两份饭叫什么
+		for i in 2:
+			ctx["shelf_%d" % (i + 1)] = shelf.title(i) if shelf != null else ""
+		var notes := CommissionModule.of(run)     # NOTE-02：「留给晚到的人」会留下哪一份
+		var meal := notes.spare_meal() if notes != null else null
+		ctx.merge(FellMark.words(run))     # FELL-01
+		ctx.merge(OldMapEvents.words(run))     # EVENT-MORE-03
+		ctx["note_meal"] = Names.of(meal.def) if meal != null else ""
+		ctx["rest_restore"] = (run.node_rules.rest_restore + run.hooks.run_context().rest_bonus + MendedPlaces.rest_extra(run, node)) if run.node_rules != null else 0
 		# 248：被缠上了逃跑的成功率（百分数，节点规则的 flee.chance + 逃跑加成）
 		ctx["flee_chance"] = int(roundf(run.events.flee_chance() * 100.0)) if run.events != null else 50
 	if node != null:
@@ -423,9 +436,18 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		var type := NodeEvents.effective_type(node)
 		ctx["node_type"] = NodeText.label_of(type)
 		ctx["node_danger"] = node.danger
-		ctx["extract_fee"] = PaidExtracts.fee_of(node) if NodeEvents.effective_type(node) == &"extract" else 0
+		ctx["extract_fee"] = (run.events.extract_fee(node) if run != null and run.events != null else PaidExtracts.fee_of(node)) if NodeEvents.effective_type(node) == &"extract" else 0
 		# 336 修（游戏测试 v6.58）：撤离费那一行 —— 钱画金币图（`[coin=N]`，事件屏换成图），免费的点整行不写
 		ctx["extract_fee_line"] = UiText.t("event.extract_fee_line") % int(ctx["extract_fee"]) if int(ctx["extract_fee"]) > 0 else ""
+		ctx["extract_way_line"] = ""     # NOTE-02：带着「返程路标」，写这里是不是指定的那一处
+		var notes := CommissionModule.of(run) if type == &"extract" else null
+		var ways: Array[Dictionary] = []
+		if notes != null:
+			ways = notes.ways()
+		if not ways.is_empty():
+			ctx["extract_way_line"] = UiText.t("event.way_other" if int(ways[0]["to"]) != node.id else "event.way_here" if ways[0]["rested"] else "event.way_no_rest")
+		if HandsTable.kind_at(node) == HandsTable.SCALE:
+			ctx["hands_weight"] = HandsTable.weight_words(node)     # HANDS-01
 		var content: Dictionary = node.content
 		if EnemyKit.has_enemy(content):
 			_enemy_into(ctx, content, run)
@@ -445,7 +467,7 @@ static func _enemy_into(ctx: Dictionary, content: Dictionary, run: RunState) -> 
 		return
 	ctx["enemy_name"] = EnemyKit.title_of(content, def)     # 360 A10：强化版首领换名
 	ctx["enemy_strength"] = int(content.get("strength", 0))
-	var spec := EnemyKit.spec_of(content, run.enemies, run.pool, run.items, true)     # QA-Enemy-Preview-UID：浮窗只读，不占正式编号
+	var spec := EnemyKit.spec_of(run.hooks.enemy_content(content), run.enemies, run.pool, run.items, true)     # QA-Enemy-Preview-UID：浮窗只读，不占正式编号
 	var names: Array[String] = []
 	for raw in content.get("items", []):
 		var idef := run.items.get_def(StringName(String((raw as Dictionary).get("id", ""))))
@@ -455,9 +477,9 @@ static func _enemy_into(ctx: Dictionary, content: Dictionary, run: RunState) -> 
 	if spec != null:
 		ctx["enemy_hp"] = spec.max_hp_int()
 		ctx["enemy_dps"] = "%.1f" % spec.rough_dps()
-		ctx["battle_data"] = UiText.tn("tip.battle_data", names.size()) % [Names.of(def), spec.max_hp_int(), names.size(), UiText.t("tip.list_sep").join(names)]
+		ctx["battle_data"] = UiText.tn("tip.battle_data", names.size()) % [ctx["enemy_name"], spec.max_hp_int(), names.size(), UiText.t("tip.list_sep").join(names)]
 	else:
-		ctx["battle_data"] = Names.of(def)
+		ctx["battle_data"] = ctx["enemy_name"]
 
 
 ## 175：罗马数字（Ⅰ 到 Ⅻ，和 167 的倍速同一套字形）—— 法杖轮读到第几颗；超出的写阿拉伯数字

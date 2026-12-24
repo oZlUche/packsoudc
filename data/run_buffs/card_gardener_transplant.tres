@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_dfcd4"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_p60lu"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_yw3n4"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_723v6"]
+
+[resource]
+script = ExtResource("4_723v6")
+id = &"card_gardener_transplant"
+display_name = "移栽"
+display_names = {
+"en": "Transplant"
+}
+tags = Array[StringName]([&"card_gardener_transplant"])

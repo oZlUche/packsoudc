@@ -76,6 +76,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		if Showcase.shown(board, item):     # ROLE-COLLECTOR-01：展示柜里的是展品，不参战
 			continue
+		if not ClearAbove.lit(board, item) or not Fuel.hot(board, item):     # MAP04-D：矿灯头顶被占就熄；MAP05-E：手炉头顶没有燃料就凉。都不参战
+			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
@@ -87,6 +89,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 				dormant[item.uid] = true
 		fighters.append(item.uid)
 	fighters.sort()
+	spec.top_metal = ThunderFall.target_of(board, fighters)     # MAP03-C：落雷会劈哪件
 
 	# --- 2. 基础值 ---
 	var stats: Dictionary = {}  # uid -> StatSet
@@ -103,6 +106,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 3b. P04：永久词条、孤王行囊（[BuildLayers]，试摆与提示共用）---
 	BuildLayers.apply_affixes(board, fighters, stats)
 	BuildLayers.apply_solo_bags(board, fighters, stats)
+	HandleShape.apply(board, fighters, stats)     # TECH-NEW-01：折短、加长
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---
 	for uid in fighters:
@@ -160,15 +164,34 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			merged.append_array(grown)
 			bonus_rules[uid] = merged
 
+	# --- 4d. GEAR-01：摆法条件（[PlacementBonus]）—— 现在的摆法满足就并进来；休眠的不算、魔兽持有的不算 ---
+	for uid in fighters:
+		if inp.wild or dormant.has(uid):
+			continue
+		var placed_rules: Array[AbilityRule] = []
+		for pb in board.get_item(uid).def.placement_bonuses:
+			if pb == null or not pb.met(board, uid):
+				continue
+			for mod in pb.mods:
+				(mod as StatModifier).apply_to(stats[uid], 1)
+			placed_rules.append_array(pb.rules)
+		if not placed_rules.is_empty():
+			var with_place: Array[AbilityRule] = []
+			with_place.append_array(bonus_rules.get(uid, [] as Array[AbilityRule]))
+			with_place.append_array(placed_rules)
+			bonus_rules[uid] = with_place
+
 	# --- 5. 邻接标记。顺带记下连结关系，供 OnItemFired 的 LINKED 来源使用 ---
 	var links: Dictionary = {}  # uid -> {uid: true}
 	var social: Array[int] = []     # 参与邻接的：休眠的不给也不收
 	for uid in fighters:
-		if not dormant.has(uid) and not inp.wild:     # 212：魔兽的棋盘不跑邻接
+		if not dormant.has(uid) and not inp.wild and uid != inp.adjacency_without:     # 212：魔兽的棋盘不跑邻接
 			social.append(uid)
 	var attach_pending: Dictionary = {}     # uid -> [[rule, origin], ...]（108：邻居给我挂的规则，第 6 步打包时挂上）
 	var fed: Dictionary = {}     # 148：这一场真的供给了的（魔晶石点亮了法杖）uid -> true，耐久按它扣
-	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith)
+	var early := {}     # MINE-BOSS-03：uid → 头几秒急速加百分之几
+	var pushes := {}     # WEAPON-01：uid → 它命中后推动的邻居
+	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith, inp.adjacency_without, pushes, early)
 	var fed_list: Array[int] = []
 	for f in fed:
 		fed_list.append(int(f))
@@ -187,6 +210,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		var profile := profile_of(def, inp.wild)
 		if profile != null:
 			item.rules = quality_rules(profile.rules, board.get_item(uid).quality_power())     # 279 补充二：有品质的改副本；P05-2：新品质不改
+			item.rules = AffixKinds.shift_cost(item.rules, AffixKinds.cost_shift(board, board.get_item(uid), fighters))     # AFFIX-01：配重、坠铁
 			var in_bag := bag_fx_of(board, uid)
 			if in_bag != null:
 				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多
@@ -195,7 +219,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		if bonus_rules.has(uid):
 			item.rules.append_array(bonus_rules[uid])
 		for pair in attach_pending.get(uid, []):
-			_attach(item, pair[0], pair[1])
+			_attach(item, pair[0], pair[1], int(pair[2]) if pair.size() > 2 else 0)
 		# 175 补充五：道具自己的「造成伤害后施加」简写，也走附加入口（来源是道具自己 → 直接来源，130 的「施加时」听得到）
 		var applies := def.wild_applies if inp.wild else def.applies     # 212：魔兽咬人施加的是 wild_applies
 		if not applies.is_empty():
@@ -209,14 +233,34 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			linked.append(other)
 		linked.sort()  # 顺序稳定，编译结果才可复现
 		item.linked_uids = linked
+		if pushes.has(uid):
+			(pushes[uid] as Array).sort()
+			item.push = {"uids": pushes[uid], "delta": StatMath.from_float(GrowthProfile.adjacency_of(board.get_item(uid)).grant_push)}     # WEAPON-01
+		item.early = StatMath.from_float(float(early.get(uid, 0.0)) / 100.0)
 		item.loaded = cycle_order(board, uid, spec.loads)
 		if not item.loaded.is_empty():
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	Brews.compile_into(spec)     # BREW-01
+	if board != null and not inp.wild:
+		Stagger.compile_into(spec, board)     # STAGGER-01
+	if board != null:
+		FlaskToss.compile_into(spec, board)     # FLASK-01
+	if board != null and board.requires_bag:
+		ShuttleCase.compile_into(spec, board)     # BAG-PACK-03
+	if not inp.wild:
+		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
+		Gloves.compile_into(spec, board)     # GLOVE-01
+		ItemChange.compile_into(spec, board)     # TRANSFORM-01
+		Outfits.compile_into(spec, board)     # SET-01
+		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
+
+	Terrain.compile_into(spec, board, inp.terrain)     # TERRAIN-01
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
+	BoardStack.compile_into(spec, board)     # STACK-01：被压着的按露出来的面积折减，放在加成都算完之后
 
 	# --- 8. 整单位 ---
 	for mod in inp.baseline_mods:     # 基线修饰（食物护甲、`stat_mod(baseline)`）
@@ -287,6 +331,10 @@ static func _quality_effect(e: Resource, q: int) -> void:
 			d.amount += q
 	elif e is PrimeNextHit:
 		(e as PrimeNextHit).amount += q
+	elif e is GainArmor:
+		(e as GainArmor).amount += q
+	elif e is RaiseOwnBlock:
+		(e as RaiseOwnBlock).amount += q
 
 
 ## 212：这件道具这一边用哪份战斗定义 —— 魔兽持有（[param wild]）且写了 `wild` 就用它，否则 `combat`
@@ -294,6 +342,19 @@ static func profile_of(def: ItemDef, wild: bool) -> CombatProfile:
 	if def == null:
 		return null
 	return def.wild if wild and def.wild != null else def.combat
+
+
+## ARMOR-01：[WeaponAura] —— 每件带着它的道具（休眠的不算）给自己这一边合条件的武器各加一份
+static func _apply_weapon_auras(spec: CombatantSpec, board: GridInventory, dormant: Dictionary) -> void:
+	for giver in spec.items:
+		var inst := board.get_item(giver.source_uid)
+		if inst == null or dormant.has(giver.source_uid):
+			continue
+		for aura in inst.def.weapon_auras:
+			for item in spec.items:
+				if aura != null and aura.fits(item, giver.source_uid):
+					for mod in aura.mods:
+						mod.apply_to(item.stats, aura.times(board, giver.source_uid))
 
 
 ## 第 7 步：按件修饰。逐条按下标顺序 —— 随机挑选的种子里带着下标，所以两条都挑 3 把时挑的不是同一批
@@ -339,18 +400,26 @@ static func _apply_scope_to(item: CompiledItem, scope: ScopedMod) -> void:
 ## 108（作者定）：**附加规则的唯一入口** —— 把 [param rule] 挂到宿主 [param item] 上：深拷贝、把 [OnItemFired] 绑成只听宿主、记来源。
 ## 邻接的增益规则（[member AdjacencyProfile.grant_rules]）和按件修饰（[member ScopedMod.rules]，日神附魔）都从这里进。
 ## 挂上去之后它就是宿主的一条规则：以宿主身份跑（`item_stat` 读宿主、伤害来源是宿主 → 直接伤害，106 §八）
-static func _attach(item: CompiledItem, rule: AbilityRule, origin: StringName) -> void:
+## PET-01：[param giver] = 邻接里给这条规则的那件（0 = 没有）；写了 [member OnItemFired.from_giver] 的就绑成只听它
+static func _attach(item: CompiledItem, rule: AbilityRule, origin: StringName, giver: int = 0) -> void:
 	if item == null or rule == null:
 		return
 	var copy := rule.duplicate(true) as AbilityRule
 	# 挂到单件上的规则里的「有道具出手」绑成只听宿主 —— 否则一件附魔会被全场出手都触发
 	if copy.trigger is OnItemFired:
 		var trig := copy.trigger as OnItemFired
-		trig.include_self = true
-		trig.source_uids = [item.source_uid] as Array[int]
+		if trig.from_giver and giver != 0 and giver != item.source_uid:
+			trig.include_self = false
+			trig.source_uids = [giver] as Array[int]
+		else:
+			trig.include_self = true
+			trig.source_uids = [item.source_uid] as Array[int]
 	item.rules.append(copy)
 	if origin != &"":
-		item.attached.append({"rule_index": item.rules.size() - 1, "origin": origin})
+		var note := {"rule_index": item.rules.size() - 1, "origin": origin}
+		if giver != 0:
+			note["from"] = giver
+		item.attached.append(note)
 
 
 ## 包只作用于自己**整件**装着的东西。横跨两个包的物品 bag_of() 为空，两边的加成都拿不到 ——
@@ -459,9 +528,10 @@ static func extra_uses_rules(rules: Array[AbilityRule], extra: int) -> Array[Abi
 ##
 ## 连结是**对称**的 —— 「我给你加成」和「你给我加成」都算连着。
 ## 非对称会让内容作者踩坑：把配件贴在武器旁边，却只有一边听得见对方出手。
+## [param without] 那件当不在（RIDGE-BOSS-02；它自己已不在 [param fighters] 里）
 static func _apply_adjacency(
 	board: GridInventory, fighters: Array[int], stats: Dictionary, links: Dictionary,
-	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?"
+	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?", without := 0, pushes: Dictionary = {}, early: Dictionary = {}
 ) -> Dictionary:
 	for uid in fighters:
 		var holder := board.get_item(uid)
@@ -473,23 +543,33 @@ static func _apply_adjacency(
 		if profile.has_grant():
 			var give := give_mult_of(board, uid)
 			var receivers := _lit_neighbors(
-				board, holder, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, active_faith
+				board, holder, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, active_faith, true
 			)
+			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
+				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
+			if not profile.grant_met(board, receivers):     # TRINKET-01：两头得凑成一对才给
+				receivers = [] as Array[int]
+			receivers.erase(without)     # 名额不让给别人：它只走开几秒
 			for other in receivers:
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
 				_link(links, uid, other)
+				if profile.grant_push > 0.0 or profile.grant_link:
+					(pushes.get_or_add(uid, []) as Array).append(other)     # WEAPON-01
+				if profile.grant_early > 0.0:
+					early[other] = float(early.get(other, 0.0)) + profile.grant_early
 				for mod in profile.grant_mods:
 					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多
 				for r in profile.grant_rules:     # 108：规则等第 6 步宿主打包好再挂（holder 按 uid 升序，挂的顺序稳定）
 					if r != null:
-						(attach_pending.get_or_add(other, []) as Array).append([r, holder.def.id])
+						(attach_pending.get_or_add(other, []) as Array).append([r, holder.def.id, uid])
 
 		# 受益：点亮几个格，本物品就得几份
 		if not profile.receive_cells.is_empty():
 			var providers := _lit_neighbors(
-				board, holder, profile.receive_cells, profile.receive_filter, [] as Array[StringName], active_faith
+				board, holder, profile.receive_cells, profile.receive_filter, [] as Array[StringName], active_faith, true
 			)
+			providers.erase(without)
 			if profile.has_receive():
 				for other in providers:
 					if stats.has(other):
@@ -501,7 +581,7 @@ static func _apply_adjacency(
 					var giver := board.get_item(other)
 					for r in profile.receive_rules:
 						if r != null and giver != null:
-							(attach_pending.get_or_add(uid, []) as Array).append([r, giver.def.id])
+							(attach_pending.get_or_add(uid, []) as Array).append([r, giver.def.id, other])
 	# 148 / 171 供给：装载格上的晶石把自己带的「给宿主的东西」交给宿主。一颗晶石只给一把（[method load_assignments]）；一把一颗一份；用坏了的不给
 	var social := {}
 	for uid in fighters:
@@ -523,9 +603,9 @@ static func _apply_adjacency(
 			scaled_mod(mod as StatModifier, feed_mult).apply_to(stats[uid], 1)
 		for r in fp.feed_rules:
 			if r != null:
-				if cycler and (convert_to(r) != &"" or not applies_of(r).is_empty()):
+				if cycler and (convert_to(r) != &"" or not applies_of(r).is_empty() or ArrowTrick.of_rule(r) != null):
 					continue     # 175：换型也一样，轮到它那一下才换；补充五：施加元素也是，轮到它那一下才施加
-				(attach_pending.get_or_add(uid, []) as Array).append([r, feeder.def.id])
+				(attach_pending.get_or_add(uid, []) as Array).append([r, feeder.def.id, other])
 	return loads
 
 
@@ -588,12 +668,13 @@ static func cycle_order(board: GridInventory, holder_uid: int, loads: Dictionary
 	keyed.sort()
 	for k in keyed:
 		var feeder := board.get_item(int(k[2]))
-		out.append(loaded_entry_of(feeder.def, feeder.uid, give_mult_of(board, feeder.uid)))
+		out.append(loaded_entry_of(feeder.def, feeder.uid, give_mult_of(board, feeder.uid), ArrowTrick.beside(board, holder)))
 	return out
 
 
 ## 一颗晶石 / 一捆箭在轮读表里的那一条（按定义算；台架给弓弩装箭也用它）。410：[param mult] = 它所在的包给出去的倍率（箭囊）
-static func loaded_entry_of(def: ItemDef, uid: int, mult: float = 1.0) -> Dictionary:
+## ARROW-01：[param beside] = 挨着宿主的武器，只有哨箭用
+static func loaded_entry_of(def: ItemDef, uid: int, mult: float = 1.0, beside: Array[int] = []) -> Dictionary:
 	var fp: AdjacencyProfile = def.adjacency
 	var dmg := StatSet.new()
 	for mod in fp.feed_mods:
@@ -601,15 +682,22 @@ static func loaded_entry_of(def: ItemDef, uid: int, mult: float = 1.0) -> Dictio
 			scaled_mod(mod as StatModifier, mult).apply_to(dmg, 1)
 	var type := &""
 	var applies := {}
+	var trick := {}
 	for r in fp.feed_rules:
+		var own := ArrowTrick.of_rule(r as AbilityRule)
+		if own != null:
+			trick = own.entry(beside)
 		var to := convert_to(r as AbilityRule)
 		if to != &"":
 			type = to
 		var app := applies_of(r as AbilityRule)
 		if not app.is_empty():
 			applies = app
-	return {"uid": uid, "id": def.id, "type": type if type != &"" else DamageTypes.PHYSICAL, "damage": dmg.total_of(BattleStats.DAMAGE),
+	var out := {"uid": uid, "id": def.id, "type": type if type != &"" else DamageTypes.PHYSICAL, "damage": dmg.total_of(BattleStats.DAMAGE),
 		"applies": applies, "true": dmg.total_of(BattleStats.TRUE_DAMAGE)}
+	if not trick.is_empty():
+		out["trick"] = trick
+	return out
 
 
 static func _abs_cells(inst: ItemInstance) -> Array[Vector2i]:
@@ -688,13 +776,15 @@ static func _link(links: Dictionary, a: int, b: int) -> void:
 ## 去重直接来自「一件物品最多只能填另一件的一个格」这条规则：一件物品压住多个标记格
 ## 也只算一次。正因为是去重计数而不是匹配，结果才与遍历顺序无关。
 ## 排序只为调试时可读，对结果无影响。
+## [param bridge]（UNIQUE-01、BAG-PACK-01）：增益 / 受益格把【搭桥镜】【镜面背囊】【裂隙双袋】连上的也算进来，过滤条件照查；装载格不算
 static func _lit_neighbors(
 	board: GridInventory,
 	holder: ItemInstance,
 	marker_cells: Array[Vector2i],
 	filter: Array[StringName],
 	filter_all: Array[StringName] = [],
-	p_active: StringName = &"?"
+	p_active: StringName = &"?",
+	bridge: bool = false
 ) -> Array[int]:
 	var found: Array[int] = []
 	if holder.def.shape == null:
@@ -702,14 +792,19 @@ static func _lit_neighbors(
 
 	var seen := {}
 	var active: StringName = p_active     # `?` = 还没查过（界面路径：读棋盘上记着的选择）
+	var near: Array[int] = []
 	for cell in holder.absolute_cells(marker_cells):
-		var other := board.cell_uid(cell)
+		near.append(board.cell_uid(cell))
+	if bridge:
+		near.append_array(RuleBreakers.bridged(board, holder, marker_cells))
+		near.append_array(PackRules.linked(board, holder, marker_cells))
+	for other in near:
 		if other == GridInventory.EMPTY_UID or other == holder.uid or seen.has(other):
 			continue
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(board, other_inst, filter)) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":
@@ -720,6 +815,18 @@ static func _lit_neighbors(
 		found.append(other)
 	found.sort()
 	return found
+
+
+## HOUR-ITEM-01：[member AdjacencyProfile.grant_limit] —— 从点亮的邻居里按标记格的先后挑前 [param limit] 件（同一件占几格按它最先出现的那格算）
+static func _first_by_cells(board: GridInventory, holder: ItemInstance, marker_cells: Array[Vector2i], lit: Array[int], limit: int) -> Array[int]:
+	var out: Array[int] = []
+	for cell in holder.absolute_cells(marker_cells):
+		var other := board.cell_uid(cell)
+		if lit.has(other) and not out.has(other):
+			out.append(other)
+			if out.size() >= limit:
+				break
+	return out
 
 
 ## P04-4（Q66/67，测试配置）：规则里带 [CallItem] 的件，调用占着它原点左边一格的那件参战物（不是它自己）。

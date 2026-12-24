@@ -18,6 +18,11 @@ const MODULES := {
 	&"altar": ["神坛与赐福 / Altars", "暂停献祭、赐福和神坛提供的信仰效果，保留信仰选择。", "Pause offerings, blessings and altar perks. Keep the selected faith."],
 	&"meal": ["食堂餐 / Canteen meal", "暂停出征前用餐的加成和饱腹消耗。局内吃道具另设。", "Freeze pre-run meal bonuses and satiety. Eating items uses a separate switch."],
 	&"food": ["局内进食 / Eating items", "暂停吃道具，已吃食物的效果和剩余步数一起冻结。", "Pause eating during a run. Freeze active food effects and their remaining duration."],
+	&"garden": ["田地与野炊 / Gardening", "暂停园丁的田地、种子和料理，种下的、装着的都保留，停着的时候不长。", "Pause the gardener's fields, seeds and dishes. Everything planted or carried is kept and stops growing."],
+	&"kits": ["局内器具 / Kits", "暂停餐套、封蜡秤和四件赶路器具，已用的次数、已封的价、标出的点都保留。", "Pause sleeves, seals and the four travel tools. Used charges, sealed prices and map marks are kept."],
+	&"field_bags": ["路上用途的背包 / Field bags", "暂停带着走的步数和各自的用途，已走的步数和已用的次数保留。", "Pause their step counts and uses. Steps walked and uses spent are kept."],
+	&"pack_bags": ["炼金、无底、日志、救援背包 / Utility packs", "暂停这四种背包的用途，已走的步数、折着的材料和已用的次数保留。", "Pause these four packs. Steps walked, folded materials and uses spent are kept."],
+	&"trade_kits": ["换猎获和作物的器具 / Trading kits", "暂停分猎包、接穗剪和育苗匣，已走的步数、已用的次数和做过的标记保留。", "Pause the share pack, graft shears and seedling case. Steps walked, uses spent and marks are kept."],
 }
 
 var _flow: GameFlow

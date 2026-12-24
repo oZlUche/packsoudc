@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_61xhi"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_3esif"]
+
+[sub_resource type="Resource" id="Resource_u2wuy"]
+script = ExtResource("1_61xhi")
+key = &"open"
+text = "抬头。"
+texts = {
+"en": "Look up."
+}
+
+[sub_resource type="Resource" id="Resource_pj7c2"]
+script = ExtResource("1_61xhi")
+key = &"status"
+text = "山顶的风，比这疼。"
+texts = {
+"en": "The wind up here hurts more."
+}
+
+[sub_resource type="Resource" id="Resource_fj8ji"]
+script = ExtResource("1_61xhi")
+key = &"reaction"
+text = "你也敢打雷？"
+texts = {
+"en": "You dare thunder at me?"
+}
+
+[sub_resource type="Resource" id="Resource_tobjx"]
+script = ExtResource("1_61xhi")
+key = &"armor_break"
+text = "无妨，天还是我的。"
+texts = {
+"en": "No matter. The sky is still mine."
+}
+
+[sub_resource type="Resource" id="Resource_y32pa"]
+script = ExtResource("1_61xhi")
+key = &"hp_half"
+text = "终于，有点响动了。"
+texts = {
+"en": "At last, a proper sound."
+}
+
+[sub_resource type="Resource" id="Resource_rflf4"]
+script = ExtResource("1_61xhi")
+key = &"hp_low"
+text = "雷……还没停……"
+texts = {
+"en": "The thunder... has not stopped..."
+}
+
+[sub_resource type="Resource" id="Resource_xx6ae"]
+script = ExtResource("1_61xhi")
+key = &"foe_low"
+text = "金属越高，死得越快。"
+texts = {
+"en": "The higher the metal, the sooner the end."
+}
+
+[sub_resource type="Resource" id="Resource_u4hjk"]
+script = ExtResource("1_61xhi")
+key = &"win"
+text = "风会带你下山。"
+texts = {
+"en": "The wind will carry you down."
+}
+
+[sub_resource type="Resource" id="Resource_to08n"]
+script = ExtResource("1_61xhi")
+key = &"lose"
+text = "听……安静了……"
+texts = {
+"en": "Listen... it's quiet..."
+}
+
+[resource]
+script = ExtResource("2_3esif")
+id = &"thunder_sovereign"
+lines = Array[ExtResource("1_61xhi")]([SubResource("Resource_u2wuy"), SubResource("Resource_pj7c2"), SubResource("Resource_fj8ji"), SubResource("Resource_tobjx"), SubResource("Resource_y32pa"), SubResource("Resource_rflf4"), SubResource("Resource_xx6ae"), SubResource("Resource_u4hjk"), SubResource("Resource_to08n")])

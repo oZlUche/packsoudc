@@ -47,12 +47,13 @@ static func board_of(content: Dictionary, items: ItemDatabase, find_room: bool =
 		board.set_meta(WILD_META, true)
 	var seq := 0
 	for pair in order:
-		var def: ItemDef = pair[0]
 		var entry: Dictionary = pair[1]
+		var def := IceTwin.def_of(MimicWeapon.def_of(pair[0], entry, items), entry, items)     # ELITE-01：仿剑客学来的那把；FORD-BOSS-03：照来的翻一面
 		seq += 1
 		var inst := ItemInstance.create_preview(def, int(entry.get("rot", 0)), seq) if preview else ItemInstance.create(def, int(entry.get("rot", 0)))
 		CrystalRoll.restore(inst, entry)     # 246 补充二：魔晶石剩几次跟着内容
 		inst.set_quality(int(entry.get(ItemInstance.QUALITY_KEY, 0)))     # 360 第二批：A8 起敌人武器带品质
+		IceTwin.dress(inst, entry)     # FORD-BOSS-03
 		if not entry.has("at"):
 			if not board.try_add(inst):
 				push_warning("敌人的道具摆不下：%s（棋盘 %s）" % [def.id, size])
@@ -132,20 +133,41 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		return null
 	var tier := pool.tier_of(int(content.get("strength", 0))) if pool != null else null
 	var inp := CompileInput.of(baseline_of(def, tier, content))
-	inp.wild = def.is_wild()     # 212：魔兽 / 机关用道具的 wild 面
+	var twin := def.id == IceTwin.ENEMY     # FORD-BOSS-03：手里是玩家那几件，用平常那一面；它不奉神
+	inp.wild = def.is_wild() and not twin     # 212：魔兽 / 机关用道具的 wild 面
 	inp.immune_buffs = def.immune_buffs     # 210
 	inp.element_body = def.element_body     # 426
 	inp.element_body_taken = def.element_body_taken
 	inp.only_damage_type = StringName(String(content.get(JimiePath.ONLY_KEY, "")))     # 281：寂灭的试炼
+	inp.terrain = Terrain.of(content)     # TERRAIN-01
 	var board := board_of(content, items, true, preview)
-	inp.faith = FaithState.assembled_tag(board)     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
+	inp.faith = FaithState.assembled_tag(board) if not twin else &""     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
 	var spec := BattleCompiler.compile(board, inp)
+	if twin:
+		IceTwin.weaken(spec)
 	scale_hp(spec, content)
 	scale_stamina(spec, content)
 	scale_damage(spec, content)
 	scale_speed(spec, content)
+	apply_traits(spec, def)
 	apply_reinforce(spec, content)
+	EliteOrigin.configure(spec, content)     # ELITE-MOD-01
 	GuardianReserve.configure_spec(spec, content)
+	if def.id == &"mycelium_mother":     # MAP04-C
+		spec.mother_revive = true
+	elif def.id == &"counterweight_colossus":
+		spec.colossus = true
+	elif def.id == &"white_elk":     # MAP05-D
+		for it: CompiledItem in spec.items:
+			if it.def_id == &"elk_king_antler":
+				spec.elk_antler = it.source_uid
+				break
+	elif def.id == &"frost_crown":
+		spec.frost_crown = true
+	elif def.id == BranchSnare.BOSS:     # MAP06-D
+		spec.snares = true
+	elif def.id == HiveSwarm.BOSS:
+		spec.hive_sting = StatMath.from_float(HiveSwarm.STING * float(content.get(DMG_MULT, 1.0)))
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 		spec.pendulum_reverse = _pendulum_reverse_of(content)
@@ -156,6 +178,25 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		spec.clock_vent_valves = ClockVent.valid_valve_uids(spec)
 		if not spec.clock_vent_valves.is_empty():
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
+	spec.trick = def.trick     # HUNTER-02
+	if def.id == MissingHour.BOSS:
+		spec.trick_value = MissingHour.start_of(int(content.get(MissingHour.KEY, 0)))     # HOUR-BOSS-03：少掉的是哪一段
+	if twin:
+		IceTwin.arm(spec, board)
+	FoeVariant.configure(spec, content, def.id, items)     # FOE-VARIANT-01
+	if def.id == ThunderFall.BOSS:
+		spec.thunder_damage = ThunderFall.damage_of(spec)
+	elif def.id == FeatherSnatch.BOSS:     # RIDGE-BOSS-02
+		spec.snatcher = true
+	elif def.id == BeatClash.ENEMY:     # ELITE-01
+		spec.beat = true
+	elif def.id == OreCarts.ENEMY:
+		spec.ore_cart = StatMath.from_float(OreCarts.FIRST * float(content.get(DMG_MULT, 1.0)))
+	elif def.id == MimicWeapon.ENEMY:
+		spec.mimic = true
+		spec.mimic_of = MimicWeapon.learned_in(content, items)
+	elif def.id == TollKeeper.ENEMY:     # ELITE-02
+		spec.toll = int(content.get(TollKeeper.KEY, 0))
 	return spec
 
 
@@ -169,6 +210,18 @@ static func _pendulum_reverse_of(content: Dictionary) -> bool:
 
 ## 360 A12：守卫还活着，首领带着增援 —— 那份一局的 buff 的战斗规则并到首领身上（和套装规则同一条路）。打赢守卫时内容里的这一条就撤了
 const REINFORCE_KEY := "reinforce"
+
+
+## HOUR-ENEMY-01：自带的本事（[member EnemyDef.traits]）—— 规则并到单位上，名字与说明进特殊能力和 buff 栏
+static func apply_traits(spec: CombatantSpec, def: EnemyDef) -> void:
+	if spec == null or def == null:
+		return
+	for id in def.traits:
+		var buff := reinforce_buff({"buff": String(id)})
+		if buff != null:
+			spec.set_rules.append_array(buff.rules)
+			var told := BrazierFire.note(buff)     # ELITE-02：几条规则合起来才是一件事
+			spec.passives.append(PassiveNote.make(buff.id, Names.of(buff), 1, [], told if told != "" else buff.summary()))
 
 
 static func apply_reinforce(spec: CombatantSpec, content: Dictionary) -> void:
@@ -254,7 +307,11 @@ static func stamp_speed(content: Dictionary, k: float) -> void:
 
 
 static func scale_speed(spec: CombatantSpec, content: Dictionary) -> void:
-	var k := float(content.get(SPEED_MULT, 1.0))
+	speed_by(spec, float(content.get(SPEED_MULT, 1.0)), true)
+
+
+## 每件的触发速度乘 [param k]；[param regen] 真 = 耐力回复也乘
+static func speed_by(spec: CombatantSpec, k: float, regen: bool) -> void:
 	if spec == null or k <= 0.0 or k == 1.0:
 		return
 	var f := StatMath.from_float(k)
@@ -263,7 +320,7 @@ static func scale_speed(spec: CombatantSpec, content: Dictionary) -> void:
 			var v := it.stats.ensure(BattleStats.HASTE)
 			v.base = StatMath.mul(v.base, f)
 			v.flat = StatMath.mul(v.flat, f)
-	if spec.baseline != null and spec.baseline.has(BattleStats.REGEN_STAMINA):
+	if regen and spec.baseline != null and spec.baseline.has(BattleStats.REGEN_STAMINA):
 		var r := spec.baseline.ensure(BattleStats.REGEN_STAMINA)
 		r.base = StatMath.mul(r.base, f)
 		r.flat = StatMath.mul(r.flat, f)
@@ -275,12 +332,14 @@ static func scale_hp(spec: CombatantSpec, content: Dictionary) -> void:
 		spec.max_hp = roundi(float(spec.max_hp) * k)
 
 
-## 360 A10：名牌上的名字 —— 强化版首领的内容里写了 `title`（别的语言 `titles`）就用它，否则用敌人定义的名字
-static func title_of(content: Dictionary, def: EnemyDef) -> String:
+## 360 A10：名牌上的名字 —— 强化版首领的内容里写了 `title`（别的语言 `titles`）就用它，否则用敌人定义的名字。
+## ELITE-MOD-01：精英的来头写在最前面，[param rank] = 夹在中间的品阶（[method EnemyRank.prefix]）
+static func title_of(content: Dictionary, def: EnemyDef, rank: String = "") -> String:
+	var head := EliteOrigin.prefix(content) + rank
 	if String(content.get("title", "")) != "":
 		var titles: Variant = content.get("titles", {})
-		return Names.pick(titles as Dictionary if titles is Dictionary else {}, String(content["title"]))
-	return Names.of(def) if def != null else ""
+		return head + Names.pick(titles as Dictionary if titles is Dictionary else {}, String(content["title"]))
+	return head + Names.of(def) if def != null else ""
 
 
 ## 一行给人看的摘要：名字、生命、几件、都是什么（2026-10-17：档位、流派键、DPS 是内部读数，不给玩家看）
@@ -303,4 +362,9 @@ static func summary(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	var reserve_line: String = GuardianReserve.display_text(spec, content)
 	if reserve_line != "":
 		line += "\n" + reserve_line
+	if content.has(FoeVariant.KEY) and FoeTrick.intel(spec) != "":     # FOE-VARIANT-01
+		line += "\n" + FoeTrick.intel(spec)
+	var origin := EliteOrigin.intel(content)     # ELITE-MOD-01
+	if origin != "":
+		line += "\n" + origin
 	return line

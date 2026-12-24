@@ -1,0 +1,18 @@
+{
+  "id": "god_skill_hundred",
+  "display_name": "百器成招",
+  "display_names": {
+    "en": "Hundred Arms"
+  },
+  "effects": [
+    {
+      "type": "god_card",
+      "values": {
+        "sec": 4.8,
+        "gap": 0.6,
+        "stamina": 2,
+        "finish": 3
+      }
+    }
+  ]
+}

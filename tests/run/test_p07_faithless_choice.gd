@@ -120,7 +120,9 @@ static func run_who(t: TestCase) -> void:
 		t.eq([o.slot_now()["kind"], o.slot_now()["open"], o.slot_now()["reason"]], [F.K_SLOT, false, F.F_OTHER], "马库斯 6 级质变位：照原样，只给通用牌")
 		t.eq(o.card_rows().filter(func(r): return String(r["state"]) == F.C_HIDDEN).size(), 8, "马库斯没有偷袭和求饶：八张都隐藏")
 		t.eq(o.take_card(F.NEG)["reason"], F.X_CARD, "马库斯选谈判：拒绝")
-		t.check(o.generic_ids().size() == 3 and String(o.take_generic(0)["reason"]) == "", "马库斯拿通用牌照常")
+		var mlv := o.practice_level()     # MARCUS-03：马库斯的质变牌会随卡增多，按演练里此刻还能拿的张数算，不写死 3
+		var open_quals := mlv.rules().card_ids().filter(func(cid): return mlv.rules().is_qual(cid) and mlv.eligible(cid)).size()
+		t.check(o.generic_ids().size() == open_quals and open_quals >= 3 and String(o.take_generic(0)["reason"]) == "", "马库斯拿通用牌照常（%d 张，已拿 %s）" % [open_quals, mlv.taken])
 		o.close()
 		m.dispose()
 	src.dispose()

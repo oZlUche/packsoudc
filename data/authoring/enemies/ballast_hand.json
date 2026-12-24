@@ -1,0 +1,37 @@
+{
+  "id": "ballast_hand",
+  "display_name": "压舱工",
+  "display_names": {
+    "en": "Ballast Hand"
+  },
+  "strength": 1,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 185,
+    "block": 2
+  },
+  "signature": [
+    "ballast_hook"
+  ],
+  "item_tags": [
+    "burst",
+    "remedy",
+    "food",
+    "material"
+  ],
+  "loadout": {
+    "common_tags": [
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  },
+  "loot_chance": {
+    "ship_nail": 0.5
+  },
+  "trick": "ballast_load"
+}

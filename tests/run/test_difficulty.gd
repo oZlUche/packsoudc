@@ -216,7 +216,7 @@ static func frame_run_screens(t: TestCase, root: Window) -> void:
 	setup.set_pact(Pact.legacy(3))
 	var want: DifficultyDef = setup.difficulty()
 	t.eq(want.points, Pact.points(Pact.legacy(3)), "摆上的点数")
-	t.eq(setup._pact_plate.flipper.label.text, str(want.points), "计数器跟着变")
+	t.eq(setup._pact_plate.flipper.label.text, PactPlate.counter_text(want.points), "计数器跟着变")
 	var went := false
 	for seed_ in range(1, 30):
 		setup.choose_scale(&"")     # 180：种子是按章节默认配置找的（开局屏默认第一档规模）

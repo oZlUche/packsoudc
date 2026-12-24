@@ -1,0 +1,13 @@
+{
+  "id": "run_only",
+  "display_name": "仅本趟",
+  "display_names": {
+    "en": "This run only"
+  },
+  "description": "只在这一趟有用，不能出售、托付，也带不回基地。",
+  "descriptions": {
+    "en": "Only useful during this run. It can't be sold, entrusted or taken home."
+  },
+  "tip": false,
+  "category": "kind"
+}

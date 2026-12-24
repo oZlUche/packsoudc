@@ -104,9 +104,14 @@ static func _commit_prepared(board: GridInventory, ground: ItemStash, bag: ItemI
 		board.get_item(it.uid).origin = it.origin
 	var box: ItemInstance = draft.get_item(bag.uid)
 	bag.def = box.def
-	bag.state["gear_dims"] = box.state["gear_dims"]
+	bag.rotation = box.rotation
+	for key in ["gear_dims", "case_dims"]:     # case_dims：COLLECTOR-07 展示柜走同一条发布路
+		if box.state.has(key):
+			bag.state[key] = box.state[key]
 	board._occ = draft._occ
+	board._under = draft._under
 	board._bag_owner = draft._bag_owner
+	board._roots = draft._roots
 	board.touch()
 	ground.end_batch()
 	return true
@@ -159,7 +164,7 @@ static func _cells_in_board(board: GridInventory, cells: Array, origin: Vector2i
 	return true
 
 static func _has_blocking_pin(board: GridInventory, bag_uid: int, cells: Array, origin: Vector2i) -> bool:
-	var inside := board.contents_of(bag_uid)
+	var inside := board.packed_in(bag_uid)
 	for inst in board.items():
 		if inst.uid == bag_uid:
 			continue
@@ -190,7 +195,7 @@ static func _collect_drops(board: GridInventory, bag_uid: int, cells: Array, ori
 			conflict_bags[inst.uid] = true
 	for uid in conflict_bags:
 		drops[uid] = true
-		for content_uid in board.contents_of(uid):
+		for content_uid in board.packed_in(uid):
 			drops[content_uid] = true
 		for strad_uid in board.straddlers_of(uid):
 			drops[strad_uid] = true
@@ -278,7 +283,7 @@ static func _prepare_dims(board: GridInventory, bag: ItemInstance, new_dims: Vec
 
 static func _collect_drops_all(board: GridInventory, bag_uid: int, cells: Array, origin: Vector2i) -> Array:
 	var excluded: Dictionary = {}
-	for uid_value in board.contents_of(bag_uid):
+	for uid_value in board.packed_in(bag_uid):
 		excluded[int(uid_value)] = true
 	for uid_value in board.straddlers_of(bag_uid):
 		excluded[int(uid_value)] = true
@@ -292,7 +297,7 @@ static func _collect_drops_all(board: GridInventory, bag_uid: int, cells: Array,
 			continue
 		drops[inst.uid] = true
 		if board.acts_as_bag(inst.def):
-			for content_uid in board.contents_of(inst.uid):
+			for content_uid in board.packed_in(inst.uid):
 				drops[int(content_uid)] = true
 			for strad_uid in board.straddlers_of(inst.uid):
 				drops[int(strad_uid)] = true

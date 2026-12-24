@@ -1,0 +1,4 @@
+# 变异 old_retype：core/run/node_events.gd 回到修复前（只清 enemy/items/strength/bags/bag/board）
+失败  2 / 8 项断言未通过，另有 0 项未覆盖
+  ✗ [retype-enemy-keys · 战斗点（带魔兽的战利品、套路、魔兽标记与倍率）改成休息：敌人写进内容的键全清；再改回战斗：内容与新造的敌人一致，没有旧战利品] 改成休息：enemy、strength、board、items、spoils、build、wild 与两项倍率都不留
+  ✗ [retype-enemy-keys · 战斗点（带魔兽的战利品、套路、魔兽标记与倍率）改成休息：敌人写进内容的键全清；再改回战斗：内容与新造的敌人一致，没有旧战利品] 改回战斗：敌人那几项和新造的一模一样（旧战利品、套路、魔兽标记都不在）

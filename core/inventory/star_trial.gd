@@ -2,6 +2,9 @@
 extends RefCounted
 
 const Matcher := preload("res://core/inventory/star_match.gd")
+const Numbers := preload("res://core/inventory/star_numbers.gd")
+## 细流、蓄燃、顺风在这张试摆桌上还是「每场第一次」的头一版（STAR-LINES-01 以前），正式战斗的在 [code]star_lines.gd[/code]
+const FIRST := {"BB": [3, 2], "CC": [20, 10], "DD": [1, 1]}
 const NAMES := {"AA": "石座", "BB": "细流", "CC": "蓄燃", "DD": "顺风", "ABA": "负重前行", "BAB": "硬撑"}
 var disabled := {}
 var armor := 0.0
@@ -30,13 +33,16 @@ func start(hits: Array, weight: float, limit: float) -> void:
 			continue
 		var extra: Dictionary = hit.extra
 		match hit.id:
-			"AA": armor += 8 + 4 * extra.get("A", 0)
-			"BB": heal_bonus += 3 + 2 * extra.get("B", 0)
-			"CC": hit_percent += 20 + 10 * extra.get("C", 0)
-			"DD": refund += 1 + extra.get("D", 0)
+			"AA": armor += Numbers.main("AA", extra)
+			"BB": heal_bonus += _first("BB", extra)
+			"CC": hit_percent += _first("CC", extra)
+			"DD": refund += _first("DD", extra)
 			"ABA":
-				var percent: int = 30 + 10 * extra.get("A", 0) + 5 * extra.get("B", 0)
-				armor += maxf(0.0, minf(weight, limit)) * percent / 100.0
+				armor += maxf(0.0, minf(weight, limit)) * Numbers.main("ABA", extra) / 100.0
+
+
+static func _first(id: String, extra: Dictionary) -> int:
+	return FIRST[id][0] + FIRST[id][1] * int(extra.get(id[0], 0))
 
 
 func heal(amount: int, missing: int) -> int:

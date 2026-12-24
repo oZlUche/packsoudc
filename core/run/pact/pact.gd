@@ -170,6 +170,11 @@ static func rank_text(rk: PactRank, lang: String = "") -> String:
 	return s
 
 
+## 陈列、战利品记的难度：契约难度带上点数（`pact:14`），别的就是 id
+static func record_id(difficulty_id: StringName, p_points: int) -> String:
+	return "%s:%d" % [ID, p_points] if difficulty_id == ID else String(difficulty_id)
+
+
 ## 拼成这一局的难度。全 0 = 原来的 normal 定义
 static func compose(sel: Variant) -> DifficultyDef:
 	var c := clean(sel)

@@ -15,8 +15,21 @@ extends ContainerView
 signal cell_px_changed
 ## 268：勾选模式里单击了一件（勾 / 取消由持有方定）
 signal item_picked(view: InventoryView, uid: int)
+## BAG-FIELD-01：点了包右上角的记号
+signal bag_mark_pressed(view: InventoryView, uid: int)
+## MAP06-B：点了一格根须；点到别处发 (−1, −1)。没人接的屏上，点根须就是点它底下的包
+signal root_pressed(cell: Vector2i)
+
+## 根须长到几步算老（画深色），点中的那一片描边
+var root_old := 6
+var root_picked: Array[Vector2i] = []:
+	set(v):
+		root_picked = v
+		queue_redraw()
 
 ## 087（作者定）：格子放大
+const StarGrid := preload("res://core/run/star_grid.gd")
+const StarItems := preload("res://core/inventory/star_items.gd")
 const CELL := 60.0
 
 const COLOR_BG := Color("1b1e24")
@@ -36,6 +49,8 @@ const COLOR_BAD := Color(0.9, 0.3, 0.3, 0.35)
 ## 放得下，但会把别人顶出来。必须和「放不下」区分开 —— 都画成红的，
 ## 玩家会以为这一下没生效；都画成绿的，东西就会不声不响地被挤走。
 const COLOR_DISPLACE := Color(0.95, 0.72, 0.25, 0.38)
+## STACK-01：被压住的格
+const COLOR_COVERED := Color(0.05, 0.05, 0.08, 0.62)
 ## 即将被顶出来的那几件，描一圈边，让人看清代价
 const COLOR_VICTIM := Color(0.98, 0.62, 0.25)
 ## 239 → 作者 10-27：拿起时占格不描框，整格铺一层淡的稀有度色（格与格之间不留缝）；包只铺一层更淡的包灰
@@ -66,6 +81,9 @@ var cell_px: float = CELL:
 		queue_redraw()
 
 var _preview_cells: Array[Vector2i] = []
+## MARCUS-03：授勋位（军功牌正上方一格）。拖东西经过这块棋盘时描一圈金框；返回 (-1, -1) = 不画。由背包面板按角色和牌接上
+var award_slot: Callable
+const COLOR_AWARD := Color("e8c46a")
 var _preview_origin: Vector2i = Vector2i.ZERO
 var _preview_valid: bool = false
 var _preview_on: bool = false
@@ -103,6 +121,19 @@ const GROUND_WAREHOUSE := {
 @export var show_adjacency: bool = true
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
+## STAGGER-01：调过第一次的那几件，下沿写它第几秒动（uid → 字）
+## TECH-NEW-01【活结】：这一场先放地上的那件（没有 = −1）
+var aside_uid := -1:
+	set(v):
+		if v != aside_uid:
+			aside_uid = v
+			queue_redraw()
+
+var first_marks: Dictionary = {}:
+	set(v):
+		if v != first_marks:
+			first_marks = v
+			queue_redraw()
 ## 集市（作者 2026-12-05）：追踪的科技还缺的材料（道具 id → true），左上角画追踪标记
 var tracked_ids: Dictionary = {}
 ## 281：先不画的物品（uid → true）—— 寂灭的黑洞动画自己画那件，演完再交回来。持有方设，改了 queue_redraw
@@ -115,6 +146,9 @@ var dim_filter: Callable = Callable()
 ## 只改画法，不动道具、不改规则。持有方设
 const VIEW_NORMAL := &""
 const VIEW_LINKS := &"links"
+## GARDENER-03：手上那件试着放下去时用的编号；围住的道具描边的颜色
+const HELD_UID := -3
+const FENCED := Color("f0dca0")
 const VIEW_EROSION := &"erosion"
 var view_mode: StringName = VIEW_NORMAL:
 	set(v):
@@ -143,6 +177,44 @@ var doom_uid := -1:
 			doom_uid = v
 			queue_redraw()
 const DOOM_COLOR := Color("e0574f")
+## MAP06-D 合抱老树：第一下会缠住的那把武器（-1 = 没有）：描绿框、贴「枝条」牌
+var snare_uid := -1:
+	set(v):
+		if snare_uid != v:
+			snare_uid = v
+			queue_redraw()
+## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
+var snare_key := "snare.mark"
+const SNARE_COLOR := Color("7fae4a")
+## HOUR-BOSS-03：每件武器头两圈各出手几次，uid → [次数…]（[method MissingHour.preview]）；空 = 不写
+var foe_counts: Dictionary = {}:
+	set(v):
+		if foe_counts != v:
+			foe_counts = v
+			queue_redraw()
+## TERRAIN-01：这一场的地形（[TerrainMark]）；空 = 平地
+var terrain: Dictionary = {}:
+	set(v):
+		if terrain != v:
+			terrain = v
+			queue_redraw()
+## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
+var foe_zone: StringName = &"":
+	set(v):
+		if foe_zone != v:
+			foe_zone = v
+			queue_redraw()
+## MINE-BOSS-03：监工几秒一镐（定点），灯路上的秒数按它算
+var foe_swing := 0:
+	set(v):
+		if foe_swing != v:
+			foe_swing = v
+			queue_redraw()
+var foe_low := BoardSlide.FLAT:
+	set(v):
+		if foe_low != v:
+			foe_low = v
+			queue_redraw()
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
 	set(v):
@@ -185,6 +257,8 @@ static func draw_fuse_mark(ci: CanvasItem, box: Rect2, cell: float, hot: bool) -
 
 ## 作者 10-21：只有最后点中的那件画增益槽 / 受益槽 / 装载槽（不点就都不画）；所有棋盘共用这一件
 static var focused: ItemInstance = null
+## MAP07-A：这块画的是另一块棋盘的副本（滑过以后的摆法）—— 点中的那件按 uid 认
+var mirrors_focus := false
 
 
 ## 点中一件（null = 都不点）：开着的棋盘都重画
@@ -295,6 +369,52 @@ static func idle_tone(def: ItemDef, rarity: int = -1) -> Color:
 	if def == null or def.is_bag:
 		return Color(0, 0, 0, 0)
 	return Color(footprint_color(def, rarity), FOOTPRINT_IDLE_FILL)
+
+
+## MAP06-E：点过【留着】的格子，扎一道红绳
+var root_kept: Array[Vector2i] = []:
+	set(v):
+		root_kept = v
+		queue_redraw()
+const ROOT_TIE := Color("c8452f")
+const ROOT_YOUNG := Color("9aa860")
+const ROOT_OLD := Color("4b2f1c")
+const ROOT_BED := Color(0.13, 0.1, 0.06, 0.42)
+
+
+## MAP06-B：根须。一格里几根弯的，和旁边那格的根须连上；新的浅绿，老的深褐更粗
+func _draw_roots() -> void:
+	for c in inventory.root_cells():
+		var old := inventory.root_age(c) >= root_old
+		var col := ROOT_OLD if old else ROOT_YOUNG
+		var w := cell_px * (0.11 if old else 0.075)
+		var o := cell_origin_px(c)
+		var mid := o + Vector2.ONE * cell_px * 0.5
+		draw_rect(Rect2(o, Vector2.ONE * cell_px).grow(-1.0), ROOT_BED, true)
+		var bend := 1.0 if (c.x + c.y) % 2 == 0 else -1.0
+		for i in 4:
+			var d: Vector2 = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT][i]
+			var joined := inventory.root_age(c + Vector2i(d)) >= 0
+			_draw_root_arm(mid, d, cell_px * (0.5 if joined else 0.36), bend, col, w if joined else w * 0.7)
+		for i in 4:
+			var d := Vector2.RIGHT.rotated(PI * 0.25 + PI * 0.5 * i)
+			_draw_root_arm(mid, d, cell_px * 0.42, -bend, col.darkened(0.12), w * 0.5)
+		draw_circle(mid, w * 0.85, col)
+		if root_kept.has(c):
+			draw_arc(mid, cell_px * 0.17, 0.0, TAU, 20, ROOT_TIE, cell_px * 0.07, true)
+			for k: float in [-1.0, 1.0]:
+				draw_line(mid + Vector2(0, cell_px * 0.17), mid + Vector2(k * cell_px * 0.13, cell_px * 0.36), ROOT_TIE, cell_px * 0.06, true)
+	for c in root_picked:
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if root_picked.has(c + d):
+				continue
+			var a := cell_origin_px(c) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
+			draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, COLOR_AWARD, 3.0)
+
+
+func _draw_root_arm(from: Vector2, dir: Vector2, length: float, bend: float, col: Color, w: float) -> void:
+	var side := dir.orthogonal() * bend * length * 0.22
+	draw_polyline(PackedVector2Array([from, from + dir * length * 0.35 + side, from + dir * length * 0.7 - side * 0.5, from + dir * length]), col, w, true)
 
 
 ## 299：平时的淡底：每件道具（不含包）逐格铺 [constant FOOTPRINT_IDLE_FILL] 的稀有度色
@@ -500,9 +620,9 @@ func cell_at_local(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / cell_px), floori(p.y / cell_px))
 
 
-## 全局像素坐标 → 格坐标。
+## 全局像素坐标 → 格坐标。按完整变换换算（棋盘在缩放的面板里也对，QA-Trial-Viewport P2）；不缩放时等于减去 global_position
 func cell_at_global(p: Vector2) -> Vector2i:
-	return cell_at_local(p - global_position)
+	return cell_at_local(get_global_transform().affine_inverse() * p)
 
 
 ## 作者 10-26：一件占的格子的外框（本控件内像素）—— 悬浮窗贴着它摆；不在这块棋盘上 = 空
@@ -550,11 +670,19 @@ func set_held(def: ItemDef, rot: int) -> void:
 	queue_redraw()
 
 
+const WEAPON_ONLY: Array[StringName] = [&"weapon"]
+
+
 ## 193 §4：一件道具在 [param rot] 朝向下的格位标记（相对它的锚点，和 [method ItemInstance.absolute_cells] 同一套旋转）：
 ## `[[格, 种类, 过滤, 全要过滤]]`，种类 grant / receive / load。拖拽层在棋盘外也按它画
 static func marker_offsets(def: ItemDef, rot: int) -> Array:
 	var out := []
-	if def == null or def.adjacency == null or def.shape == null:
+	if def == null or def.shape == null:
+		return out
+	if FlaskToss.follows(def):     # FLASK-01：头顶那格，不跟着转
+		for o in FlaskToss.cells_over(def, rot):
+			out.append([o, "receive", WEAPON_ONLY, [] as Array[StringName]])
+	if def.adjacency == null:
 		return out
 	var p := def.adjacency
 	if p.has_grant():
@@ -578,12 +706,22 @@ func preview_markers() -> Array:
 		var cell: Vector2i = _preview_origin + (m[0] as Vector2i)
 		if inventory.in_bounds(cell):
 			out.append([cell, String(m[1]), _cell_lit(-1, cell, m[2], m[3])])
+	for link: Array in bridge_marks(_held, _held_rot, _preview_origin):     # UNIQUE-01：放下去会因搭桥镜新连上的
+		out.append([link[0], link[1], true])
 	return out
 
 
 ## 157：现在画着的落点预览是不是能放（拖拽层按它切光标）
 func preview_ok() -> bool:
 	return _preview_on and _preview_valid
+
+
+## MARCUS-03：现在要描的授勋位；没接或不该画 = (-1, -1)
+func award_cell() -> Vector2i:
+	if not award_slot.is_valid() or inventory == null:
+		return Vector2i(-1, -1)
+	var c: Vector2i = award_slot.call()
+	return c if inventory.in_bounds(c) else Vector2i(-1, -1)
 
 
 func clear_preview() -> void:
@@ -612,7 +750,7 @@ func uid_at_cell(c: Vector2i, whole_bag := false) -> int:
 	if whole_bag and not select_mode and bag != GridInventory.EMPTY_UID:
 		return bag
 	var uid := inventory.cell_uid(c)
-	return uid if uid != GridInventory.EMPTY_UID else bag
+	return uid if uid > GridInventory.EMPTY_UID else bag     # 根须也不是道具：算它底下的包
 
 
 ## 274：鼠标停在哪个包上（按着 Ctrl 时描它的边）
@@ -656,8 +794,18 @@ func _gui_input(event: InputEvent) -> void:
 			box_cancel()     # 409 第 3 条：框着时右键 = 撤掉这个框
 			accept_event()
 			return
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not mb.double_click and _bag_mark_at(mb.position) != GridInventory.EMPTY_UID:
+			bag_mark_pressed.emit(self, _bag_mark_at(mb.position))
+			accept_event()
+			return
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var c := cell_at_local(mb.position)
+			if mb.button_index == MOUSE_BUTTON_LEFT and not root_pressed.get_connections().is_empty():
+				var on_root := inventory.root_age(c) >= 0 and not InputKeys.held_with(mb, InputKeys.WHOLE_BAG)
+				root_pressed.emit(c if on_root else Vector2i(-1, -1))
+				if on_root:
+					accept_event()
+					return
 			var uid := uid_at_cell(c, InputKeys.held_with(mb, InputKeys.WHOLE_BAG))
 			if box_select and mb.button_index == MOUSE_BUTTON_LEFT and not mb.double_click and box_starts_at(c, InputKeys.held_with(mb, InputKeys.BOX_SELECT)):
 				box_press(mb.position)     # 402 第 80 条：按住 Shift 从包的空处起拖也是框选
@@ -722,20 +870,31 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	_draw_roots()
+	if not terrain.is_empty():
+		TerrainMark.draw_floor(self, terrain)
 	if idle_tint:
 		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
 	var active_faith := FaithState.board_tag(inventory) if show_adjacency else &""
 	var linked: Dictionary = link_marks()["uids"] if view_mode == VIEW_LINKS else {}     # §6 联动：连上了的道具
-	for inst in inventory.items():
+	var order := inventory.items()
+	var tops := order.filter(func(x: ItemInstance) -> bool: return x.state.has(BoardStack.KEY)) if inventory.shared_count() > 0 else []
+	if not tops.is_empty():     # STACK-01：叠在上面的后画
+		order = order.filter(func(x: ItemInstance) -> bool: return not tops.has(x)) + tops
+	for inst in order:
 		var item := inst as ItemInstance
 		if inventory.acts_as_bag(item.def) or veiled.has(item.uid):
 			continue
+		if not tops.is_empty() and item == tops[0]:
+			_draw_covered()
 		var cells := item.cells()
 		var anchor := cell_origin_px(item.origin)
 		var dormant := show_adjacency and FaithState.is_inert(item.def, active_faith)     # 信仰重构 B：派生赐福版基础层还在，不压灰
 		# 2026-10-22（作者）：标了「不参战」的也压灰、写小字 —— 不然看不出这一场为什么没算它
-		var benched := item.is_benched()
+		var aside := item.uid == aside_uid
+		var benched := item.is_benched() or aside
+		dormant = dormant or Boots.idle(inventory, item)     # GLOVE-01：没穿上的靴子变淡
 		var muted := dim_filter.is_valid() and not bool(dim_filter.call(item))
 		if view_mode == VIEW_EROSION:
 			muted = muted or erosion_note(item) == ""     # §6 侵蚀：没被侵蚀的压灰
@@ -755,14 +914,17 @@ func _draw() -> void:
 			text_color = COLOR_TEXT.darkened(0.35)
 		# 201：有图就画图、不写名字（170：名字在悬浮窗）；休眠 / 不参战的压到 55 % 灰；不参战再写一行小字（作者 10-26：休眠只压灰，不写「休眠」）
 		var tint := FILTERED_ART if muted else (DORMANT_ART if (dormant or benched) else Color.WHITE)
-		var note := status_note(dormant, benched)
+		var note := UiText.t("inv.staked") if item.is_staked() else ("" if FoldedGoods.held(item) else (UiText.t("knack.aside_note") if aside else status_note(dormant, benched)))
 		var note_color := COLOR_TEXT
 		if view_mode == VIEW_EROSION and erosion_note(item) != "":
 			note = erosion_note(item)     # §6 侵蚀：最要紧的那条（快毁了的侵蚀红字）
 			tint = Color.WHITE
 			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
-		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
-		if ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
+		var erosion_plate := aside or (view_mode == VIEW_EROSION and erosion_note(item) != "")     # 【活结】「放地上」也垫一块牌
+		if GardenerSeeds.is_seed(item):     # GARDENER-02
+			ItemPainter.draw_item(self, cells, anchor, cell_px, body, edge)
+			ItemPainter.draw_seed(self, item, anchor, cell_px, tint)
+		elif ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
 			if earth_stones.has(item.uid):
 				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, EarthHeaven.STONE, tint, ItemPainter.variant_of(item))     # 419：基石
 			elif earth_roles.has(item.uid):
@@ -791,6 +953,8 @@ func _draw() -> void:
 		ItemPainter.draw_quality(self, item, item.rotation, anchor, cell_px, tint)     # 279 补充二：品质：右下角小菱形
 		if picked:
 			ItemPainter.draw_check(self, item, item.rotation, anchor, cell_px)     # 268：勾了的
+		if first_marks.has(item.uid) and not erosion_plate:
+			_draw_erosion_plate(cells, anchor, String(first_marks[item.uid]), COLOR_TEXT)
 		if badges.has(item.uid):
 			var badge := String(badges[item.uid])
 			var box := item.def.shape.size_rotated(item.rotation)
@@ -815,6 +979,12 @@ func _draw() -> void:
 		_draw_marks(link_marks()["marks"])     # §6 联动：全棋盘点亮了的格位
 	elif show_adjacency:
 		_draw_adjacency()
+	_draw_pack_marks()
+	_draw_straps()
+	_draw_star_turns()
+	_draw_garden()
+	_draw_fungus()
+	_draw_ghosts()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
 	if _preview_on:
@@ -836,6 +1006,10 @@ func _draw() -> void:
 			for i in list.size():
 				_draw_marker(cell, String(list[i][1]), bool(list[i][2]), i, list.size())
 
+		var award := award_cell()
+		if award.x >= 0:
+			draw_rect(Rect2(cell_origin_px(award) + Vector2(3, 3), Vector2(cell_px - 6, cell_px - 6)), COLOR_AWARD, false, 2.0)
+
 		# 被顶的那几件描一圈，让人放手前就知道要付什么代价
 		for uid in _preview_victims:
 			var victim := inventory.get_item(uid)
@@ -852,9 +1026,109 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if not terrain.is_empty():
+		TerrainMark.draw_edge(self, terrain)
+	if not foe_counts.is_empty() and inventory != null:
+		FoeZone.draw_counts(self, foe_counts)
+	if foe_zone != &"" and inventory != null:
+		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
+	_draw_bottom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
+	_draw_bag_marks()
+
+
+## STACK-01：被压住的那几格压暗，看得出下面还有一件
+func _draw_covered() -> void:
+	for low in inventory.items():
+		for c in inventory.shared_cells((low as ItemInstance).uid):
+			draw_rect(Rect2(cell_origin_px(c), Vector2.ONE * cell_px), COLOR_COVERED, true)
+
+
+## BAG-FIELD-01：现在有事可办的包（uid 数组；持有方给），右上角亮一枚铜记号，点它展开选择
+var bag_marks: Callable = Callable()
+
+
+func _bag_mark_uids() -> Array:
+	return bag_marks.call() if bag_marks.is_valid() and inventory != null and not select_mode else []
+
+
+## 记号的位置：压在包外框的右上角（没落在这只包上 = 空矩形）
+func bag_mark_rect(uid: int) -> Rect2:
+	var box := item_rect(uid)
+	if box.size == Vector2.ZERO:
+		return Rect2()
+	var side := maxf(18.0, cell_px * 0.34)
+	return Rect2(Vector2(box.end.x - side - 1.0, box.position.y + 1.0), Vector2.ONE * side)
+
+
+func _bag_mark_at(p: Vector2) -> int:
+	for uid in _bag_mark_uids():
+		if bag_mark_rect(int(uid)).has_point(p):
+			return int(uid)
+	return GridInventory.EMPTY_UID
+
+
+## STRAP-01：系着穿带的那件，在两只包相接的地方横一道皮带，扣子在主包那一侧
+func _draw_straps() -> void:
+	for raw in inventory.items():
+		var it := raw as ItemInstance
+		if not it.state.has(BagStrap.KEY):
+			continue
+		var home := BagStrap.home_of(inventory, it)
+		if home == GridInventory.EMPTY_UID:
+			continue
+		for s: Array in BagStrap.seams(inventory, it, home):
+			var a := cell_origin_px(s[0]) + Vector2.ONE * cell_px * 0.5
+			var b := cell_origin_px(s[1]) + Vector2.ONE * cell_px * 0.5
+			var dir := (b - a).normalized()
+			var side := dir.orthogonal()
+			var mid := (a + b) * 0.5
+			var reach := dir * cell_px * 0.34
+			draw_line(mid - reach, mid + reach, Color("2a1a10"), cell_px * 0.24, true)
+			draw_line(mid - reach * 0.94, mid + reach * 0.94, Color("8a5a34"), cell_px * 0.17, true)
+			draw_circle(mid + reach * 0.7, cell_px * 0.035, Color("e8c67a"), true, -1, true)
+			var k := mid - reach * 0.45
+			var w := side * cell_px * 0.13
+			var h := dir * cell_px * 0.09
+			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
+
+
+## TECH-NEW-01：夹层那一行，一圈铜线脚
+func _draw_bottom() -> void:
+	var bag := FalseBottom.bag_on(inventory)
+	if bag != null:
+		_draw_rim(FalseBottom.cells_of(bag), Color("e8c67a"), cell_px * 0.16)
+
+
+## STAR-TUNE-01：星轨盘上排读完，拐到正下方那一格的一小段弯线（五枚的线才用得到）
+func _draw_star_turns() -> void:
+	for raw in inventory.bags():
+		var bag := raw as ItemInstance
+		if not bag.is_pinned() or not StarItems.READERS.has(bag.def.id):
+			continue
+		var turn := StarGrid.turn_of(bag, "ruler")
+		var half := Vector2.ONE * cell_px * 0.5
+		var out := Vector2(turn[2])
+		var a := cell_origin_px(turn[0]) + half + out * cell_px * 0.3
+		var b := cell_origin_px(turn[1]) + half + out * cell_px * 0.3
+		var points := PackedVector2Array()
+		for i in 13:
+			points.append(a.bezier_interpolate(a + out * cell_px * 0.22, b + out * cell_px * 0.22, b, i / 12.0))
+		draw_polyline(points, Color("2a1a10"), cell_px * 0.09, true)
+		draw_polyline(points, Color("e8c67a"), cell_px * 0.045, true)
+		draw_circle(b, cell_px * 0.055, Color("e8c67a"), true, -1, true)
+
+
+func _draw_bag_marks() -> void:
+	for uid in _bag_mark_uids():
+		var r := bag_mark_rect(int(uid))
+		var c := r.get_center()
+		var k := r.size.x * 0.5
+		draw_circle(c, k, Color("503523"), true, -1, true)
+		draw_circle(c, k * 0.86, Color("d9a441"), true, -1, true)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -k * 0.55), c + Vector2(k * 0.4, 0), c + Vector2(0, k * 0.55), c + Vector2(-k * 0.4, 0)]), Color("503523"))
 
 
 ## 314：能合的那几件身上画小锤（勾选模式下不画）
@@ -882,14 +1156,171 @@ func _draw_pickup_fuse() -> void:
 		draw_texture_rect(tex, Rect2(Vector2(box.end.x - side - 2.0, box.position.y + 2.0), Vector2.ONE * side), false, Color(1, 1, 1, PICKUP_FUSE_ALPHA))
 
 
-## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」
+## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
-	var it := inventory.get_item(doom_uid) if inventory != null and doom_uid >= 0 else null
+	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
+	_draw_fate(snare_uid, SNARE_COLOR, snare_key)
+
+
+func _draw_fate(uid: int, color: Color, key: String) -> void:
+	var it := inventory.get_item(uid) if inventory != null and uid >= 0 else null
 	if it == null:
 		return
 	var box := item_rect(it.uid)
-	draw_rect(box.grow(-2.0), DOOM_COLOR, false, 3.0)
-	ItemPainter.draw_badge(self, UiText.t("pre.jade_mark"), box)
+	draw_rect(box.grow(-2.0), color, false, 3.0)
+	ItemPainter.draw_badge(self, UiText.t(key), box)
+
+
+## BAG-PACK-01：镜面背囊、裂隙双袋指定的格子各画一枚小菱形：空心 = 没连上，实心 = 现在算作相邻
+func _draw_pack_marks() -> void:
+	var r := maxf(4.0, cell_px * 0.11)
+	for m in PackRules.marks(inventory):
+		var c := cell_origin_px(m["cell"]) + Vector2(cell_px - r - 3.0, r + 3.0)
+		var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
+		if m["on"]:
+			draw_colored_polygon(pts, UiPalette.GOOD)
+		pts.append(pts[0])
+		draw_polyline(pts, UiPalette.GOOD if m["on"] else Color(1, 1, 1, 0.55), 1.5, true)
+
+
+## GARDENER-03：手上这件要是能放，就按放下去之后的摆法算；没在拖就是现在的摆法
+func garden_marks() -> Dictionary:
+	if inventory == null or not inventory.garden.is_valid():
+		return {}
+	if not _preview_on or not _preview_valid or _held == null or _preview_costly or inventory.acts_as_bag(_held):
+		return _garden_cells(inventory)
+	var trial := inventory.layout_copy()
+	var held := ItemInstance.new()
+	held.uid = HELD_UID
+	held.def = _held
+	trial.place(held, _preview_origin, _held_rot)
+	return _garden_cells(trial)
+
+
+## `clusters` 每一丛占的格、`exempt` 每件不计负重的占的格
+static func _garden_cells(board: GridInventory) -> Dictionary:
+	var seen := board.garden_view()
+	var out := {"clusters": [], "exempt": []}
+	for cluster: Array in seen.get("clusters", []):
+		var cells := {}
+		for uid: int in cluster:
+			for c in board.get_item(uid).cells():
+				cells[board.get_item(uid).origin + c] = true
+		(out["clusters"] as Array).append(cells)
+	for uid: int in seen.get("exempt", {}):
+		var cells := {}
+		for c in board.get_item(uid).cells():
+			cells[board.get_item(uid).origin + c] = true
+		(out["exempt"] as Array).append(cells)
+	return out
+
+
+## 连根：一丛作物外沿描一圈绿线；篱笆：不计负重的那几件描虚线，角上画一个划掉的秤砣
+func _draw_garden() -> void:
+	var marks := garden_marks()
+	for cells: Dictionary in marks.get("clusters", []):
+		_draw_rim(cells, UiPalette.GOOD, 0.0)
+	var icon := UiTheme.art_cached("tip/weight")
+	for cells: Dictionary in marks.get("exempt", []):
+		_draw_rim(cells, FENCED, cell_px * 0.16)
+		var corner: Vector2i = cells.keys()[0]
+		for c: Vector2i in cells:
+			if c.y < corner.y or (c.y == corner.y and c.x < corner.x):
+				corner = c
+		var side := clampf(cell_px * 0.34, 12.0, 22.0)
+		var box := Rect2(cell_origin_px(corner) + Vector2(3, 3), Vector2(side, side))
+		if icon != null:
+			draw_circle(box.get_center(), side * 0.62, Color(0, 0, 0, 0.6))
+			draw_texture_rect(icon, box, false, FENCED)
+		draw_line(box.position + Vector2(0, side), box.position + Vector2(side, 0), UiPalette.GOOD, 2.0, true)
+
+
+## 沿 [param cells] 的外沿往里收一点描一圈；[param dash] > 0 画虚线
+func _draw_rim(cells: Dictionary, color: Color, dash: float) -> void:
+	for c: Vector2i in cells:
+		var o := cell_origin_px(c)
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if cells.has(c + d):
+				continue
+			var shift := -Vector2(d) * 2.0
+			var a := o + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px + shift
+			var b := a + Vector2(absi(d.y), absi(d.x)) * cell_px
+			if dash > 0.0:
+				draw_dashed_line(a, b, color, 2.0, dash)
+			else:
+				draw_line(a, b, color, 2.5)
+
+
+## GARDENER-04：每只菌袋前面那一格会怎样（[method GardenerFungus.plans]；持有方给，空 = 不画）
+var fungus_plans: Callable = Callable()
+
+
+## 会长到的格画绿虚线；会被寄生的包整只描绿；长不出去的那条边描红
+func _draw_fungus() -> void:
+	if not fungus_plans.is_valid() or select_mode or inventory == null:
+		return
+	for p: Dictionary in fungus_plans.call():
+		var cell: Vector2i = p["cell"]
+		match p["kind"]:
+			GardenerFungus.GROW:
+				var box := Rect2(cell_origin_px(cell), Vector2.ONE * cell_px).grow(-3.0)
+				draw_rect(box, Color(UiPalette.GOOD, 0.12), true)
+				var at := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+				for i in 4:
+					draw_dashed_line(at[i], at[(i + 1) % 4], UiPalette.GOOD, 2.0, 6.0)
+			GardenerFungus.HOST:
+				_draw_bag_ring(int(p["host"]), UiPalette.GOOD, 0.16)
+			_:
+				for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					if inventory.bag_at(cell + d) == int(p["uid"]):
+						var a := cell_origin_px(cell) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
+						draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, Color(COLOR_BAD, 1.0), 4.0)
+
+
+#region BOOK-01 摆法册的影子
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+const GHOST_ALPHA := 0.35
+const GHOST_LIT := 0.6
+## 正看着的那一页（行号同 [LayoutBook]）；空 = 没在看。已经摆对的那几行不画
+var ghost_rows: Array = []
+var _ghosts: Array[ItemInstance] = []
+## 手里拿着的那种东西：它该去的地方亮起来
+var ghost_held: StringName = &""
+
+
+## 看 [param rows] 的影子，空 = 收起
+func show_ghosts(rows: Array, db: ItemDatabase) -> void:
+	ghost_rows = rows.filter(func(r: Dictionary) -> bool: return db.get_def(StringName(r["id"])) != null)
+	_ghosts.assign(ghost_rows.map(func(r: Dictionary) -> ItemInstance: return LayoutBook.ghost(r, db)))
+	queue_redraw()
+
+
+## 拿起、放下时换亮的那几格
+func follow_drag(drag: DragLayer) -> void:
+	drag.drag_started.connect(func(_uid: int) -> void: _light_ghosts(drag.held_id()))
+	drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void: _light_ghosts(&""))
+
+
+func _light_ghosts(id: StringName) -> void:
+	ghost_held = id
+	queue_redraw()
+
+
+func _draw_ghosts() -> void:
+	if ghost_rows.is_empty() or inventory == null:
+		return
+	for i in LayoutBook.gaps(inventory, ghost_rows):
+		var item := _ghosts[i]
+		var lit := item.def.id == ghost_held
+		var anchor := cell_origin_px(item.origin)
+		for c in item.cells():
+			var box := Rect2(cell_origin_px(item.origin + c), Vector2.ONE * cell_px).grow(-2.0)
+			draw_rect(box, Color(UiPalette.GOOD if lit else UiPalette.FG, 0.3 if lit else 0.1), true)
+			if lit:
+				draw_rect(box, UiPalette.GOOD, false, 2.0)
+		if not item.state.has(BagFold.KEY) and not ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, Color(1, 1, 1, GHOST_LIT if lit else GHOST_ALPHA)):
+			draw_string(ThemeDB.fallback_font, anchor + Vector2(4, 16), Names.of(item.def), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiPalette.FG, 0.7))
+#endregion
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）
@@ -898,12 +1329,19 @@ func _draw_bag_outline(bag: int) -> void:
 	if item == null:
 		return
 	var col := ItemPainter.rarity_color(item.def, item.rarity()).lightened(0.2)
+	_draw_bag_ring(bag, col)
+
+
+## 沿一只包的外缘描一圈，[param wash] > 0 时格子上再铺一层淡色
+func _draw_bag_ring(bag: int, col: Color, wash: float = 0.0) -> void:
 	for y in inventory.size.y:
 		for x in inventory.size.x:
 			var c := Vector2i(x, y)
 			if inventory.bag_at(c) != bag:
 				continue
 			var o := cell_origin_px(c)
+			if wash > 0.0:
+				draw_rect(Rect2(o, Vector2.ONE * cell_px), Color(col, wash), true)
 			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 				if inventory.bag_at(c + d) == bag:
 					continue
@@ -1024,8 +1462,9 @@ func _draw_adjacency() -> void:
 	var loads := {}     # 171：晶石 uid → 拿到它的法杖（被别的法杖抢走的那把，装载格按空画）
 	for inst in inventory.items():
 		var item := inst as ItemInstance
-		if item != focused or item.def == null:
+		if focused == null or (item != focused and (not mirrors_focus or item.uid != focused.uid)) or item.def == null:
 			continue
+		_collect_overhead(marks, item)
 		var profile := GrowthProfile.adjacency_of(item)     # 256：军功牌的增益圈跟着阶走
 		if profile == null or inventory.acts_as_bag(item.def):
 			continue
@@ -1038,7 +1477,27 @@ func _draw_adjacency() -> void:
 				loads = BattleCompiler.load_assignments(inventory)
 				loads[-1] = -1     # 算过了（空表也只算一次）
 			_collect_markers(marks, item, profile.load_cells, profile.load_tags(), [] as Array[StringName], "load", loads)
+	if focused != null:
+		for link: Array in bridge_marks():     # UNIQUE-01：选中搭桥镜看它搭起的全部；选中别的只看和它有关的
+			if focused.def.id == RuleBreakers.MIRROR or link[2] == focused.uid:
+				_add_bridge_mark(marks, link[0], link[1])
 	_draw_marks(marks)
+
+
+## UNIQUE-01：搭桥镜新连上的 `[格, 种类, 标记归哪件]` —— 标记画在对方占的第一格上，和真站在标记格上是同一个图标
+func bridge_marks(held: ItemDef = null, rot: int = 0, origin: Vector2i = Vector2i.ZERO) -> Array:
+	var out := []
+	for link: Array in RuleBreakers.bridge_links(inventory, held, rot, origin):
+		var other := inventory.get_item(int(link[1])) if int(link[1]) != -1 else null
+		var cell := (other.origin + other.cells()[0]) if other != null else (origin + held.cells_rotated(rot)[0])
+		out.append([cell, String(link[2]), int(link[0])])
+	return out
+
+
+func _add_bridge_mark(marks: Dictionary, cell: Vector2i, kind: String) -> void:
+	var row: Array = marks.get_or_add(cell, [])
+	if not row.has([kind, true]):
+		row.append([kind, true])
 
 
 func _draw_marks(marks: Dictionary) -> void:
@@ -1060,9 +1519,12 @@ func link_marks() -> Dictionary:
 		if item.def == null or inventory.acts_as_bag(item.def):
 			continue
 		var profile := GrowthProfile.adjacency_of(item)
-		if profile == null:
-			continue
 		var all := {}
+		_collect_overhead(all, item)
+		if profile == null and all.is_empty():
+			continue
+		if profile == null:
+			profile = AdjacencyProfile.new()
 		if profile.has_grant():
 			_collect_markers(all, item, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, "grant")
 		if profile.has_receive():
@@ -1079,6 +1541,10 @@ func link_marks() -> Dictionary:
 				(marks.get_or_add(cell, []) as Array).append(m)
 				uids[item.uid] = true
 				uids[inventory.cell_uid(cell)] = true
+	for link: Array in bridge_marks():     # UNIQUE-01
+		_add_bridge_mark(marks, link[0], link[1])
+		uids[int(link[2])] = true
+		uids[inventory.cell_uid(link[0])] = true
 	return {"marks": marks, "uids": uids}
 
 
@@ -1122,7 +1588,25 @@ func _collect_markers(
 		var lit := _marker_lit(item, cell, filter, filter_all)
 		if kind == "load":
 			lit = lit and int(loads.get(inventory.cell_uid(cell), -2)) == item.uid
+		if kind == "grant" and lit and not GrowthProfile.adjacency_of(item).grant_met(inventory, _grant_lit(item)):
+			lit = false     # TRINKET-01：两头没凑成一对，两格都不亮
 		marks[cell].append([kind, lit])
+
+
+## FLASK-01：瓶罐头顶那格
+func _collect_overhead(marks: Dictionary, item: ItemInstance) -> void:
+	if not FlaskToss.follows(item.def):
+		return
+	for o in FlaskToss.cells_over(item.def, item.rotation):
+		var cell := item.origin + o
+		if inventory.in_bounds(cell):
+			(marks.get_or_add(cell, []) as Array).append(["receive", _marker_lit(item, cell, WEAPON_ONLY)])
+
+
+func _grant_lit(item: ItemInstance) -> Array[int]:
+	var p := GrowthProfile.adjacency_of(item)
+	var none: Array[int] = []
+	return none if p.grant_need == "" else BattleCompiler._lit_neighbors(inventory, item, p.grant_cells, p.grant_filter, p.grant_filter_all)
 
 
 ## 193 补充二（作者 2026-10-18 21:39 定 40）：格位图标的边长 —— 40，格子小了按格宽的 0.67 缩（格 60 时正好 40）
@@ -1160,7 +1644,7 @@ func _cell_lit(self_uid: int, cell: Vector2i, filter: Array[StringName], filter_
 	if other == GridInventory.EMPTY_UID or other == self_uid:
 		return false
 	var other_inst := inventory.get_item(other)
-	return other_inst != null and AdjacencyProfile.accepts(filter, other_inst.def) and AdjacencyProfile.accepts_all(filter_all, other_inst.def)
+	return other_inst != null and (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(inventory, other_inst, filter)) and AdjacencyProfile.accepts_all(filter_all, other_inst.def)
 #endregion
 
 

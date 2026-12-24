@@ -1,0 +1,68 @@
+{
+  "id": "ridge_oathkeeper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "誓约在此，止步。",
+      "texts": {
+        "en": "The oath stands here. Go no further."
+      }
+    },
+    {
+      "key": "status",
+      "text": "这点伤，盾记着。",
+      "texts": {
+        "en": "The shield will remember that."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "山不怕这点动静。",
+      "texts": {
+        "en": "The mountain does not fear a little noise."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲可以碎，誓不可以。",
+      "texts": {
+        "en": "Armor may break. Oaths do not."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "我还站着。",
+      "texts": {
+        "en": "I am still standing."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "再守……一刻……",
+      "texts": {
+        "en": "One more... moment..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "回头还来得及。",
+      "texts": {
+        "en": "You can still turn back."
+      }
+    },
+    {
+      "key": "win",
+      "text": "路，还封着。",
+      "texts": {
+        "en": "The road stays closed."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "上面……别去……",
+      "texts": {
+        "en": "Up there... don't..."
+      }
+    }
+  ]
+}

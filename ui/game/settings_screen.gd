@@ -10,7 +10,24 @@ var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
 var _p06_btn: Button = null     # P06-1 托付试验开关（开发区）
 var _pace_btn: Button = null
+## 开发区里大地六项的签（字段名见 [constant GameSettings.EARTH_SWITCHES]）；标「下一趟起」的出发时定
+const EARTH_NAMES := {
+	&"earth_free_trial": "大地 · 万神院免费试摆",
+	&"earth_battle_facts": "大地 · 战后写守护给了谁",
+	&"earth_share": "大地 · 选牌试用分担防护（下一趟起）",
+	&"earth_convert_preview": "大地 · 神坛改信预览",
+	&"earth_drag_preview": "大地 · 背包拖盾预览（下一趟起）",
+	&"earth_pack_layout": "大地 · 质变选牌用背包试摆（下一趟起）",
+}
+## 一线（P07-L1）候选的开关（[member GameSettings.P07_SWITCHES]）
+const P07_NAMES := {
+	&"p07_faith_runs": "一线 · 诸神线索与试用（下一趟起）",
+	&"p07_encounter": "一线 · 战前行动与偷取（下一趟起）",
+}
 var _earth_trial_btn: Button = null
+var _bags_btn: Button = null
+var _earth_btns: Dictionary = {}     # 大地六项各自的签：字段名 → 键
+var _p07_btns: Dictionary = {}     # 一线三项各自的签：字段名 → 键
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
 var _plate: Control = null
@@ -19,6 +36,8 @@ var _scroll: ScrollContainer = null
 var _export_btn: Control = null
 ## 2026-10-22：名字全显（百科不遮没点亮的道具名）
 var _reveal_names_btn: Button = null
+## HINT-01
+var _first_hints_btn: Button = null
 ## 117：开发区的「战斗日志」开关（导出包里整块不画）
 var _trace_btn: Button = null
 ## 150 补 2：调试模式开关
@@ -97,6 +116,9 @@ func open(_payload: Dictionary) -> void:
 	col.add_child(_dial_btn)
 	_ground_btn = StoneChip.toggle(UiText.t("settings.ground_warn"), _flip.bind(&"leave_ground_warn"))     # 作者 2026-11-19：离开时提醒地上的东西
 	col.add_child(_ground_btn)
+	_first_hints_btn = StoneChip.toggle(UiText.t("settings.first_hints"), _flip.bind(&"first_hints"))
+	_first_hints_btn.tooltip_text = UiText.t("settings.first_hints_desc")
+	col.add_child(_first_hints_btn)
 	var cursor_row := _hbox(8)
 	cursor_row.add_child(HeaderTag.new(UiText.t("settings.cursor")))     # 226：「光标」上段头签
 	for skin in UiCursor.SKINS:
@@ -131,8 +153,16 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_debug_btn)
 		_pace_btn = StoneChip.toggle("信力记录", _flip.bind(&"faith_pace_shown"))     # 301：结算页左下角那一行
 		dev.add_child(_pace_btn)
-		_earth_trial_btn = StoneChip.toggle("大地试摆入口", _flip.bind(&"earth_trial"))     # P07-0 试验开关：万神院页给「免费试摆」
+		_earth_trial_btn = StoneChip.toggle("大地试验：六项一起", _flip.bind(&"earth_trial"))
 		dev.add_child(_earth_trial_btn)
+		_bags_btn = StoneChip.toggle("每趟借包", _flip.bind(&"expedition_bags"))     # P07-L1-19 候选开关
+		dev.add_child(_bags_btn)
+		for key in EARTH_NAMES:
+			_earth_btns[key] = StoneChip.toggle(EARTH_NAMES[key], _flip.bind(key))
+			dev.add_child(_earth_btns[key])
+		for key in P07_NAMES:
+			_p07_btns[key] = StoneChip.toggle(P07_NAMES[key], _flip.bind(key))     # 一线候选：各拨各的，不跟大地六项
+			dev.add_child(_p07_btns[key])
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
@@ -422,6 +452,12 @@ func _refresh() -> void:
 		_debug_btn.set_pressed_no_signal(flow.settings.debug_mode)
 		if _earth_trial_btn != null:
 			_earth_trial_btn.set_pressed_no_signal(flow.settings.earth_trial)
+		if _bags_btn != null:
+			_bags_btn.set_pressed_no_signal(flow.settings.expedition_bags)
+		for key in _earth_btns:
+			(_earth_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
+		for key in _p07_btns:
+			(_p07_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)
@@ -445,6 +481,9 @@ func _refresh() -> void:
 	if _unlock_all_btn != null:
 		_unlock_all_btn.set_pressed_no_signal(flow.settings.unlock_all)
 		_unlock_all_btn.text = UiText.t("settings.unlock_all_state") % (UiText.t("settings.unlock_all_on") if flow.settings.unlock_all else UiText.t("settings.off"))
+	if _first_hints_btn != null:
+		_first_hints_btn.set_pressed_no_signal(flow.settings.first_hints)
+		_first_hints_btn.text = UiText.t("settings.first_hints_state") % (UiText.t("settings.on") if flow.settings.first_hints else UiText.t("settings.off"))
 	if _reveal_names_btn != null:
 		_reveal_names_btn.set_pressed_no_signal(flow.settings.reveal_names)
 		_reveal_names_btn.text = UiText.t("settings.reveal_names_state") % (UiText.t("settings.on") if flow.settings.reveal_names else UiText.t("settings.off"))

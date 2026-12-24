@@ -61,6 +61,8 @@ const LESSER := &"lesser"
 const TICKET := &"ticket"
 ## 336：委托物（任务信这类）—— 只从委托里发：不能卖、不能献祭、不受赐福、不参与合成、不进随机来源，不带回仓库（[method is_commission]）
 const COMMISSION := &"commission"
+## GARDENER-02：只在这一趟有用的（园丁的种子、野炊料理）—— 和委托物一样不卖、不托付、不带回，[method is_commission] 一并算
+const RUN_ONLY := &"run_only"
 ## 244 补充一 / 250：贵重品（类别：金银、工艺摆件……）—— 值钱是它的本分，基地回收按面值全额（[method is_valuable]）
 const VALUABLE := &"valuable"
 ## 250：魔晶石（类别）—— 244 起按面值回收，类别恰好一个后不再另带贵重品，[method is_valuable] 照算它
@@ -72,6 +74,8 @@ const CRYSTAL := &"crystal"
 ## 250：材质 —— 不再是标签，十选一（[ItemMaterials.IDS]），不显示。重量（[ItemWeight]）、音效（[SfxMaterial]）、
 ## 铸炉的材质行（[ForgeTable]）读它；素材类必填，其余可空（空 = 按「其余」算）
 @export_enum("metal", "wood", "leather", "cloth", "bone", "stone", "gem", "clay", "flesh", "herb") var material: String = ""
+## NIGHT-01：打造时能当哪一类材料用（写标签，比如 `plant`）；空 = 只当自己
+@export var stands_for: StringName = &""
 ## 250：特殊道具代表的能力 id（望远镜写 `node_tooltips`：地图上点的情报）
 @export var keepsake_abilities: Array[StringName] = []
 
@@ -132,7 +136,12 @@ func is_ticket() -> bool:
 
 ## 336：委托物（[constant COMMISSION]）
 func is_commission() -> bool:
-	return tags.has(COMMISSION)
+	return tags.has(COMMISSION) or is_run_only()
+
+
+## GARDENER-02：只在这一趟有用（[constant RUN_ONLY]）
+func is_run_only() -> bool:
+	return tags.has(RUN_ONLY)
 
 
 func is_lesser() -> bool:
@@ -154,7 +163,7 @@ func is_blessed() -> bool:
 func has_effect() -> bool:
 	if combat != null and (not combat.base_stats.is_empty() or not combat.rules.is_empty()):
 		return true
-	if adjacency != null or is_bag:
+	if adjacency != null or is_bag or not weapon_auras.is_empty():
 		return true
 	if not effects.is_empty() or not bag_mods.is_empty() or not faith_bonuses.is_empty() or growth != null:
 		return true
@@ -211,8 +220,29 @@ func faith_tag() -> StringName:
 @export var bag_solo: Dictionary = {}
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
+## MAP04-D 矿灯：头顶（屏幕上方，不跟着转）一格空着才亮，熄着不参战（[ClearAbove]）
+@export var needs_clear_above: bool = false
+## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
+@export var needs_fuel_above: bool = false
+## MAP07-E 船歪着开战时什么不滑（[BoardSlide]）：`beside` 油缆 —— 它自己和贴边挨着的（斜对角不算）；`inside` 货网（仅 is_bag 为真时有效）——
+## 里面的，外面的也滑不进来。空 = 不管
+@export var slide_hold: StringName = &""
+## MAP07-E 系缆棒：开战时每滑过一格，这一场伤害加多少，最多加到 [member slide_damage_max]（[HullModule]）
+@export var slide_damage: float = 0.0
+@export var slide_damage_max: float = 0.0
+## PAGES-01 巡路员的挎包：仅 is_bag 为真时有效。带在棋盘上时，每第几次步行走到没去过的地方，那一步不花行动点（[MapTravel]）。0 = 没有
+@export var bag_new_place_every: int = 0
 ## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
 @export var bag_exhibit: bool = false
+## BAG-HAUL-01 搬货器具（[HaulRelief]）。空 = 不是。`kind`：`rack` 运输架（包，3 列：两侧列材料重量差 ≤ `tolerance` 时，
+## 中列 `count` 件材料各减 `cut`）、`strap` 活扣肩带（非包：同包贴边的 `count` 件材料各减 `cut`）、`return` 折返包（包：走回头路时
+## 袋内重量按一半算这一步的超重）。同一件只取减得最多的那个，最低 0
+@export var haul: Dictionary = {}
+## ESCAPE-BAG-01 逃生者的背袋：仅 is_bag 为真时有效。能连里面的东西一起扔掉换一次脱身（[EscapeBag]）
+@export var bag_escape: bool = false
+
+## BAG-PACK-01 改变摆法的包（[PackRules]）：仅 is_bag 为真时有效。空 = 不是。`kind` 是 `mirror` / `rift` / `patch` / `greed`，其余字段见 [constant PackRules.FIELDS]
+@export var pack: Dictionary = {}
 
 
 ## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）
@@ -251,6 +281,11 @@ func bag_targets(item: ItemDef) -> bool:
 ## 邻接标记（增益／受益）。为空表示本物品与邻居无互动。
 @export var adjacency: AdjacencyProfile
 
+## GEAR-01：摆法条件 —— 在整块棋盘上摆成某个样子才有的加成（右边空着、占着最上一行），见 [PlacementBonus]
+@export var placement_bonuses: Array[PlacementBonus] = []
+## ARMOR-01：给自己这一边每一把合条件的武器的加成，见 [WeaponAura]
+@export var weapon_auras: Array[WeaponAura] = []
+
 ## 175 补充五：「造成伤害后施加」的简写 —— `[{"buff": "scorch", "stacks": 1}]`：这件道具每打中一下，给对手叠这几层。
 ## 编译时拼成一条 on_damage 规则挂上（[method ElementApply.rule_of]，来源 `applies`）。【造成伤害】和【施加元素】是两件事，
 ## 道具带哪种元素只看它施加什么（[method ReactionResolver.elements_of_item]）
@@ -264,6 +299,8 @@ func bag_targets(item: ItemDef) -> bool:
 @export var eat_steps: int = 0
 ## 458 补充（作者 12-06，酒水等）：吃下后每场开战带的标准轴层数 {轴: 层}（[StatAxes]，可正可负：酒是加攻也易伤）
 @export var eat_axes: Dictionary = {}
+## DISH-01：饱腹期间只在走图时有用的效果 {键: 数}，键见 [DishRoad]。空 = 没有
+@export var eat_road: Dictionary = {}
 
 @export_group("魔兽持有")
 ## 212：**一件道具两套逻辑** —— 魔兽（[member EnemyDef.species] 不是 human）自己持有这件时用它代替 [member combat]；
@@ -287,6 +324,11 @@ func bag_targets(item: ItemDef) -> bool:
 @export_group("生长")
 ## 207：自然系专属的生长（种子 → 茎叶 → 绽放）。为空 = 不会长。走到哪一阶记在实例上（[GrowthProfile]）
 @export var growth: GrowthProfile
+
+@export_group("主属性")
+## MARCUS-03：这件的【主属性】（授勋与军械保养读它）。空 = 按类型取：武器是直接伤害 `damage`，盾是格挡 `block`，其余没有；
+## 写 `none` = 明确不可授勋（纯材料、没有可调强度的规则物）；写一项属性键 = 指定这一项（[MarcusAward.primary_of]）
+@export var primary_stat: StringName = &""
 
 
 ## 定义是否完整可用。资产批量校验与单元测试用。

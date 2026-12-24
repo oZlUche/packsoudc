@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_dg3xv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_sx8pl"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ph1yg"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_j2pap"]
+
+[resource]
+script = ExtResource("4_j2pap")
+id = &"card_gambler_high"
+display_name = "大赌局"
+display_names = {
+"en": "High Stakes"
+}
+tags = Array[StringName]([&"card_gambler_high"])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_svxkx"]
+
+[resource]
+script = ExtResource("1_svxkx")
+id = &"smith_struck_staff"
+output = &"struck_staff"
+inputs = {
+"lightning_crystal_low": 1,
+"struck_timber": 2
+}
+funds = 90
+group = "staff"
+needs_brought = Array[StringName]([&"struck_timber"])

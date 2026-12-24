@@ -1,0 +1,47 @@
+{
+  "id": "stump_walker",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘎吱。",
+      "texts": {
+        "en": "Creak."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咔！",
+      "texts": {
+        "en": "Crack!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘎……吱……",
+      "texts": {
+        "en": "Creeeak..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔嚓……",
+      "texts": {
+        "en": "Splinter..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咚。",
+      "texts": {
+        "en": "Thud."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}

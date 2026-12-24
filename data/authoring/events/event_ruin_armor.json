@@ -1,0 +1,87 @@
+{
+  "id": "event_ruin_armor",
+  "title": "坐着的铠甲",
+  "titles": {
+    "en": "The Seated Armor"
+  },
+  "text": "一副铠甲靠墙坐着，头盔低垂，手里还握着东西。灰积得很厚，只有护手是干净的。",
+  "texts": {
+    "en": "A suit of armor sits against the wall, helmet bowed, still gripping something. The dust is thick everywhere except on the gauntlets."
+  },
+  "options": [
+    {
+      "label": "拆下肩甲（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Take the pauldrons (Countdown −{pass_time_actions}, metal material ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "metal_salvage",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "铆钉锈死了，拆了好一阵。肩甲下面是空的。",
+          "texts": {
+            "en": "The rivets have rusted solid and it takes a while. Under the pauldrons, the armor is empty."
+          }
+        }
+      ]
+    },
+    {
+      "label": "扳开它的手（五成得一件金属旧物，五成当场打一场）",
+      "labels": {
+        "en": "Pry its hand open (even odds: a metal curio, or a fight right now)"
+      },
+      "outcomes": [
+        {
+          "type": "next_event_random",
+          "events": {
+            "event_ruin_armor_grip": 1,
+            "event_ruin_armor_wake": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "敬礼（倒计时 −{pass_time_actions}，{change_money_amount} 金）",
+      "labels": {
+        "en": "Salute (Countdown −{pass_time_actions}, {change_money_amount} gold)"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "marcus"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "change_money",
+          "amount": 25
+        },
+        {
+          "type": "say",
+          "text": "你站直了。过了一会儿才发觉，自己在等它先放下手。",
+          "texts": {
+            "en": "You stand at attention. It takes you a while to notice you are waiting for it to lower its hand first."
+          }
+        }
+      ]
+    },
+    {
+      "label": "替它把头盔扶正，离开",
+      "labels": {
+        "en": "Straighten its helmet, then leave"
+      }
+    }
+  ]
+}

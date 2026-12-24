@@ -4,11 +4,11 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [MAP04-A](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-a) | 入口、地图、撤离 | fix-04 | `collab/map04-a-r1` | 已指定，待开工 |
-> | [MAP04-B](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-b) | 三种普通敌人 | claude-3 | `collab/map04-b-r1` | 已指定，待开工 |
-> | [MAP04-C](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-c) | 两名首领 | claude-2 | `collab/map04-c-r1` | 已指定，待开工 |
-> | [MAP04-D](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-d) | 材料与矿灯 | fix-05 | `collab/map04-d-r1` | 已指定，待开工 |
-> | [MAP04-E](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-e) | 三则事件 | fix-06 | `collab/map04-e-r1` | 已指定，待开工 |
+> | [MAP04-A](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-a) | 入口、地图、撤离 | fix-04 | `collab/map04-a-r1` | 已入 main #3056 |
+> | [MAP04-B](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-b) | 三种普通敌人 | claude-3 | `collab/map04-b-enemies-r1` | 已入 main #3067 |
+> | [MAP04-C](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-c) | 两名首领 | claude-2 | `collab/map04-c-r1` | 已入 main #3068 |
+> | [MAP04-D](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-d) | 材料与矿灯 | fix-05 | `collab/map04-d-items-r1` | 已交件，待整合 |
+> | [MAP04-E](../collaboration/推进/发布/2026-12-23-内容第四批.md#map04-e) | 三则事件 | fix-06 | `collab/map04-e-r1` | 已入 main #3066 |
 >
 > 全稿都已接手。
 

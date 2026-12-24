@@ -77,7 +77,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"brutus":
 		for i in 4:
 			r.travel.entering.emit(MoveIntent.step(i, i + 1, 1), true, true)
-		t.eq(r.compile_player().ration_pct, 5, "存前四步")
+		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 5, "存前四步")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
 		return
@@ -90,17 +90,17 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"marcus":
 		var spec := r.compile_player()
 		for key in keys:
-			t.eq(spec.marcus_team.get(key, 0), 1, "出战带入 %s" % key)
+			t.eq(MarcusBattle.of(spec).team.get(key, 0), 1, "出战带入 %s" % key)
 		var a := CombatantRuntime.from_spec(spec, 0)
 		var b := CombatantRuntime.from_spec(spec, 1)
-		a.marcus_team["rotation"] = 0
-		t.eq(b.marcus_team.rotation, 1, "运行时互不污染")
+		MarcusBattle.of(a).team["rotation"] = 0
+		t.eq(MarcusBattle.of(b).team.rotation, 1, "运行时互不污染")
 	else:
 		t.check(r.travel.entering.is_connected(r._role_arrival), "读档恢复抵达接线")
 	if id == &"scavenger":
 		Roles._scavenge(t, r)
 	if id == &"brutus":
-		t.eq(r.compile_player().ration_pct, 5, "读档后仍有一份口粮")
+		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 5, "读档后仍有一份口粮")
 		preload("res://core/run/brutus_road.gd").consume(r)
 		preload("res://tests/run/road_64_checks.gd").check_run(t, r)
 	if id == &"astrologer":

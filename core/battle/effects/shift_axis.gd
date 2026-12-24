@@ -22,6 +22,9 @@ func apply(ctx: RuleContext) -> void:
 		return
 	var n := delta * (ctx.source_stacks() if per_stack else 1)
 	for who in resolve_targets(ctx, target):
+		if RuleBreakers.harms(axis, n) and RuleBreakers.turns(ctx, who):
+			RuleBreakers.turn(ctx, who, func(back: RuleContext, foe: CombatantRuntime) -> void: shift(back.battle, foe, axis, n, false))     # UNIQUE-02 反面镜
+			continue
 		var spill := 0
 		if overflow_to != &"" and StatAxes.has(overflow_to) and n > 0:
 			spill = maxi(0, n - room(who, axis))
@@ -63,7 +66,7 @@ func describe() -> String:
 	if not StatAxes.has(axis):
 		return UiText.t("fx.axis_unknown") % axis
 	var key := "fx.axis_opp" if target == Target.OPPONENT else ("fx.axis_both" if target == Target.BOTH else "fx.axis_self")
-	var head := UiText.t(key) % [absi(delta), StatAxes.name_of(axis, delta)]
+	var head := UiText.t(key) % [StatAxes.name_of(axis, delta), absi(delta)]     # 作者 12-12：「【加速】×3」
 	if overflow_to != &"" and StatAxes.has(overflow_to):
 		head += UiText.t("fx.axis_overflow") % [StatAxes.what_of(axis), StatAxes.name_of(overflow_to, 1)]
 	return UiText.t("fx.per_stack") % head if per_stack else head     # 288

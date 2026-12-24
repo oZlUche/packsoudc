@@ -3,6 +3,9 @@ extends RefCounted
 const LANE_COUNT: int = 3
 const COOLDOWNS: Dictionary = {2: 2, 3: 4, 4: 6, 5: 10, 6: 15}
 
+## 存档里认的名字：普通十一条、渎神的四条
+const NAMES: Array[String] = ["AA", "BB", "CC", "DD", "ABA", "BAB", "CDC", "DCD", "ADBD", "ABCDA", "ADCBA", "BADA", "DACA", "CABDC", "CDBAC"]
+
 var _last_ids: Array[String] = ["", "", ""]
 var _remaining: Array[int] = [0, 0, 0]
 
@@ -64,6 +67,11 @@ func _cooldown(length: int, rank: int) -> int:
 	var scaled: int = (base * (100 - 15 * rank) + 99) / 100
 	return maxi(1, scaled)
 
+## 这条线上一次记的名字（没记过 = 空）
+func locked_name(lane: int) -> String:
+	return _last_ids[lane]
+
+
 func locked_id(lane: int) -> String:
 	return _last_ids[lane] if remaining(lane) > 0 else ""
 
@@ -80,7 +88,7 @@ func restore(data: Dictionary) -> void:
 	if not ids is Array or not steps is Array or ids.size() != LANE_COUNT or steps.size() != LANE_COUNT:
 		return
 	for i in LANE_COUNT:
-		if not ids[i] is String or ids[i] not in ["AA", "ABA"]:
+		if not ids[i] is String or ids[i] not in NAMES:
 			continue
 		var n: Variant = steps[i]
 		if (n is int or n is float) and n >= 0 and n <= COOLDOWNS[ids[i].length()] and n == floorf(n):

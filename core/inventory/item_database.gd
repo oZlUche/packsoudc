@@ -10,17 +10,57 @@ const DEFAULT_DIR := "res://data/items"
 var _defs: Dictionary = {}  # StringName -> ItemDef
 ## 091：现在锁着的道具（`requires_unlock` 还没解锁）。[GameFlow] 开局前按局外算好设进来；没设 = 都没锁（测试、沙盒照旧）
 var _locked: Dictionary = {}
+## HOUR-ITEM-01：这一局章节的特产（[member ChapterDef.local_items]）—— 标了「不进随机来源」的，在这里的照样进 [method ids]。
+## [RunState] 开局、读档时按章节设，回营地清空（[method GameFlow.finish_result]）。没设 = 没有特产
+var _local: Dictionary = {}
 
 
 ## 091：设一批锁着的道具 id（[method ids] 不再给它们）
 func set_locked(p_ids: Array) -> void:
 	_locked.clear()
+	_ids_kept.clear()
 	for id in p_ids:
 		_locked[StringName(String(id))] = true
 
 
+## HOUR-ITEM-01：设这一局的章节特产（盖掉上一份；空 = 清掉）
+func set_local(p_ids: Array) -> void:
+	_local.clear()
+	_ids_kept.clear()
+	for id in p_ids:
+		_local[StringName(String(id))] = true
+
+
+func is_local(id: StringName) -> bool:
+	return _local.has(id)
+
+
 func is_locked(id: StringName) -> bool:
 	return _locked.has(id)
+
+
+## KIT-01：这一局的地图让某些道具没意义（本图只有一家店时的封蜡秤）—— 由局内模块设、局终清。和 [method set_locked] 分开记，开局重设锁不会冲掉它
+var _run_hidden: Dictionary = {}
+
+
+func set_run_hidden(p_ids: Array) -> void:
+	_run_hidden.clear()
+	_ids_kept.clear()
+	for id in p_ids:
+		_run_hidden[StringName(String(id))] = true
+
+
+## SET-01：这一刻某几件更容易出现（id → 机会乘几）：身上带着一套旧行头里的一件时，同一套的另外几件。
+## [RunState] 按背包设，回营地清空。只动同一档里怎么分，不动那一档的总机会
+var _favored: Dictionary = {}
+
+
+func set_favored(p_mults: Dictionary) -> void:
+	_favored = p_mults
+
+
+func favor_of(id: StringName) -> float:
+	return float(_favored.get(id, 1.0))
 
 
 ## 091：带解锁要求的道具（不管解没解锁）
@@ -60,6 +100,7 @@ func register(def: ItemDef) -> bool:
 		push_warning("ItemDatabase: id 重复 '%s'，保留先登记的那条" % def.id)
 		return false
 	_defs[def.id] = def
+	_ids_kept.clear()
 	return true
 
 
@@ -84,13 +125,28 @@ func has_def(id: StringName) -> bool:
 ## 能用的道具：**封存的不在里面**（[constant ItemDef.SEALED]）。搜索、掉落、商店、敌人装备、图鉴、编辑器都从这里拿候选 ——
 ## 封存只在这一处拦，别处不必各查一遍。要全部（导出、存档校对）用 [method all_ids]。
 ## 091：锁着的（成就还没解锁）也不给；图鉴要连锁着的一起列，传 [param include_locked]（279：只能锻造的也一样）
+##
+## 结果记着，登记、清空、换锁时重算 —— 开一局要给每个敌人各问几遍，每遍都把全部道具过一次太慢。给出去的是副本，调用方可以随便改
 func ids(include_locked: bool = false) -> Array:
+	if _ids_of != _defs.size():
+		_ids_kept.clear()
+		_ids_of = _defs.size()
+	if not _ids_kept.has(include_locked):
+		_ids_kept[include_locked] = _ids_now(include_locked)
+	return (_ids_kept[include_locked] as Array).duplicate()
+
+
+var _ids_kept: Dictionary = {}     # include_locked → 上次算的
+var _ids_of: int = 0     # 上次算的时候有几件
+
+
+func _ids_now(include_locked: bool) -> Array:
 	var out: Array = []
 	for id in _defs:
 		var d := _defs[id] as ItemDef
-		if d.is_sealed() or d.is_keepsake() or d.is_blessed() or d.is_token() or d.is_signature() or d.is_commission():     # 336：委托物只从委托发；088：特殊道具也不能生成；095：赐福版只从赐福来；175：铸牌只从铸炉来；256：随身之物只从角色来
+		if d.is_sealed() or d.is_keepsake() or d.is_blessed() or d.is_token() or d.is_signature() or d.is_commission() or Relics.is_piece(d):     # RELIC-01：旧物碎块有自己的一页；336：委托物只从委托发；088：特殊道具也不能生成；095：赐福版只从赐福来；175：铸牌只从铸炉来；256：随身之物只从角色来
 			continue
-		if not include_locked and (_locked.has(id) or d.is_no_random_source() or d.is_unique() or d.is_lesser() or d.is_ticket()):     # 279 / 310：不进随机来源的只从合成或打造来；281：红武与劣化版只走专属来路；图鉴（include_locked）照列
+		if not include_locked and (_locked.has(id) or _run_hidden.has(id) or (d.is_no_random_source() and not _local.has(id)) or d.is_unique() or d.is_lesser() or d.is_ticket()):     # 279 / 310：不进随机来源的只从合成或打造来；281：红武与劣化版只走专属来路；图鉴（include_locked）照列
 			continue
 		out.append(id)
 	return out
@@ -136,3 +192,4 @@ func size() -> int:
 
 func clear() -> void:
 	_defs.clear()
+	_ids_kept.clear()

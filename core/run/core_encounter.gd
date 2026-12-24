@@ -52,7 +52,7 @@ static func _is_chapter(v: Variant) -> bool:
 	if not _is_id(v):
 		return false
 	var s: String = v
-	return s == "free_mode" or s == "clockwork_hourglass"
+	return s == "free_mode" or s == "clockwork_hourglass" or s == "sunken_mine" or s == "frozen_ford" or s == "tangled_wood" or s == "stranded_hulk"
 
 
 static func _block(v: Variant) -> int:

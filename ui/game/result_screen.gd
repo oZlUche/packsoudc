@@ -47,6 +47,8 @@ const TITLE_PLATE_AT := Vector2(608, 92)
 const TITLE_PLATE_SIZE := Vector2(384, 72)
 const TITLE_PLATE_ORIGIN := Vector2(-7, -7)
 const TITLE_SIZE := 43
+## NIGHT-01：日出的底边压在标题牌上沿
+const DAWN_AT := Vector2(640, 6)
 ## 228（作者 17:33 选第三案）：第二页是回到基地的木头库间 —— 整屏一幅画（tone dark），标题刻在挂着的浅木牌上（墨字），「继续」换琥珀木牌
 const STOREROOM_ART := "result/bg_storeroom"
 const STORE_CONTINUE_ART := "result/btn_wood_continue"
@@ -61,6 +63,8 @@ func open(payload: Dictionary) -> void:
 	_r = payload.get("result", flow.result)
 	_step = 1
 	_build()
+	if _r != null and _r.pawn_lost > 0:
+		say(UiText.tn("pawn.lost", _r.pawn_lost) % _r.pawn_lost)     # PAWN-01
 	show_map_notice()
 
 
@@ -235,6 +239,8 @@ func _build_summary() -> void:
 	add_child(page)
 	UiTheme.set_tone(page, UiTheme.TONE_LIGHT)     # 石板是浅底：标题墨字
 	# 作者 16:32「去掉所有界面里的裸露文字」：标题刻进标题牌（半透明，直接画在石板上），副标题（章节 · 结局）删掉
+	if r.dawn:
+		page.add_child(_place(DawnSun.new(), DAWN_AT, DawnSun.SIZE))     # NIGHT-01：夜里打赢了首领，标题牌后面升起太阳
 	var plate := UiTheme.picture(UiTheme.art_cached(TITLE_PLATE_ART), TextureRect.STRETCH_SCALE)     # 补充二：图是 2 倍分辨率，按牌的 1x 大小缩着画
 	plate.name = "TitlePlate"
 	page.add_child(_place(plate, TITLE_PLATE_AT + TITLE_PLATE_ORIGIN, TITLE_PLATE_SIZE - TITLE_PLATE_ORIGIN * 2.0))
@@ -389,13 +395,135 @@ func _add_insight(page: Control) -> void:
 	page.add_child(_place(_side, INSIGHT_AT, Vector2(INSIGHT_W, 0)))
 	var rules := ScoreRules.load_rules()
 	var sheet := side_sheet(_r if not rules.insight_ladder.is_empty() else null, rules, flow.meta.insight, flow.tech_target_line(),
-		flow.last_commissions, flow.meta)     # 统一教程 D2：切片也发见识
+		flow.last_commissions.merged({"cargo": flow.last_cargo}), flow.meta)     # 统一教程 D2：切片也发见识
 	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
 		_side.add_child(sheet)
+	_add_mark()
+	_add_trophy()
+	_add_closing()
+	_add_statue()
 	var reward := tutorial_reward_panel(flow.last_tutorial_reward, flow.items)
 	if reward != null:
 		_side.add_child(reward)
+
+
+## RULE-RUN-01：守住了规矩，写一句
+func _add_mark() -> void:
+	if _r == null or _r != flow.result or flow.last_mark == &"":
+		return
+	var box := side_box(PanelContainer.new())
+	box.name = "RuleMark"
+	box.add_child(UiTheme.make_wrapped(UiText.t("rule.kept") % BoardVow.name_of(flow.last_mark), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(box)
+
+
+## TROPHY-01：搬回来的大件
+func _add_trophy() -> void:
+	if _r == null or _r != flow.result:
+		return
+	var rows: Array[String] = []
+	if _r.first.has("trophy"):     # 接着走之前先送回营的
+		rows.append(_trophy_text(String(_r.first["trophy"]), int(_r.first.get("trophy_gold", 0))))
+	if not flow.last_trophy.is_empty():
+		rows.append(_trophy_text(String(flow.last_trophy["id"]), int(flow.last_trophy["gold"])))
+	if rows.is_empty():
+		return
+	var box := side_box(PanelContainer.new())
+	box.name = "TrophyHome"
+	box.add_child(UiTheme.make_wrapped("\n".join(rows), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(box)
+
+
+func _trophy_text(id: String, gold: int) -> String:
+	return UiText.t("trophy.home") % [Names.of(flow.items.get_def(StringName(id))), gold] + ("\n" + UiText.t("trophy.placed") if gold == Trophies.FIRST else "")
+
+
+const StatuePick := preload("res://ui/game/statue_pick.gd")
+const GallerySheet := preload("res://ui/game/gallery_sheet.gd")
+var _statue: PanelContainer = null
+var _statue_sheet: Control = null
+
+
+## GALLERY-01「做成雕像」：一局最多一座，不点就是跳过
+func _add_statue() -> void:
+	_statue = null
+	if _r == null or _r != flow.result or not flow.statue_open():
+		return
+	_statue = side_box(PanelContainer.new())
+	_statue.name = "Statue"
+	var col := UiTheme.vbox(6)
+	_statue.add_child(col)
+	var w := INSIGHT_W - 2.0 * INSIGHT_PAD_X
+	var price: int = flow.meta.gallery.cost()
+	var b := UiTheme.make_stone_button(UiText.t("gallery.make"), open_statue_pick, true, Vector2(w, 44), 20)
+	b.name = "Make"
+	b.disabled = flow.meta.funds < price
+	col.add_child(b)
+	if price == 0:
+		var free := UiTheme.make_wrapped(UiText.t("gallery.free"), 17, LedgerView.INK_LABEL, w)
+		free.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(free)
+	else:
+		var coin := CoinLabel.make(price, 17, LedgerView.INK_LABEL)
+		coin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(coin)
+	_side.add_child(_statue)
+
+
+func open_statue_pick() -> void:
+	var pick := StatuePick.new()
+	pick.setup(flow.statue_options, flow.items)
+	pick.chosen.connect(choose_statue)
+	_statue_sheet = GallerySheet.open(self, UiText.t("gallery.make"), pick)
+
+
+func choose_statue(from: Dictionary) -> void:
+	var why := flow.make_statue(from)
+	if is_instance_valid(_statue_sheet):
+		_statue_sheet.close()
+	var text := why
+	if why == "":
+		var made: Dictionary = flow.meta.gallery.statues[-1]
+		text = UiText.t("gallery.made" if MetaState.Gallery.placed(made) else "gallery.made_shelf")
+	var w := INSIGHT_W - 2.0 * INSIGHT_PAD_X
+	if why == "":
+		UiTheme.clear_children(_statue)
+	var done := UiTheme.make_wrapped(text, 18 if why == "" else 15, LedgerView.INK_TOTAL, w)
+	done.name = "StatueDone"
+	var into: Node = _statue if why == "" else _statue.get_child(0)
+	into.add_child(done)
+
+
+const VaultPanelScript := preload("res://ui/game/vault_panel.gd")
+var _closing: PanelContainer = null
+
+
+## VAULT-01：闭展的二选一（[code]CollectorVault[/code]）。不选也能走，营地的宝库页里接着选
+func _add_closing() -> void:
+	_closing = null
+	if _r == null or _r.exhibit_total <= 0 or flow.meta.vault.closings.is_empty():
+		return
+	_closing = side_box(PanelContainer.new())
+	_closing.name = "Closing"
+	_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(_closing)
+
+
+func choose_closing(path: String) -> void:
+	var auction := int(flow.meta.vault.closings[0]["auction"]) if not flow.meta.vault.closings.is_empty() else 0
+	var why := flow.settle_closing(path)
+	var text := why
+	if why == "":
+		text = UiText.t("vault.kept") if path == MetaState.CollectorVault.PATH_VAULT else UiText.t("vault.sold") % auction
+	UiTheme.clear_children(_closing)
+	if why != "":
+		_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+		(_closing.get_child(0) as Control).add_child(UiTheme.make_wrapped(why, 15, LedgerView.INK_DIM, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+		return
+	var done := UiTheme.make_wrapped(text, 18, LedgerView.INK_TOTAL, INSIGHT_W - 2.0 * INSIGHT_PAD_X)
+	done.name = "ClosingDone"
+	_closing.add_child(done)
 
 
 ## 见识段 + 刻线 + 委托段放在一张纸上；[param r] 为 null（不发见识）只摆委托；两段都没有返回 null
@@ -488,6 +616,10 @@ static func _commission_row(row: Dictionary) -> HBoxContainer:
 	h.add_child(nm)
 	if String(row["state"]) == "ready":
 		h.add_child(_stamp(UiText.t("result.com_ready")))
+	elif String(row["state"]) == "void":
+		h.add_child(_stamp(UiText.t("result.com_void")))     # NOTE-02
+	elif String(row["state"]).begins_with("cargo."):
+		h.add_child(_stamp(UiText.t(String(row["state"]))))     # CARGO-01
 	else:
 		h.add_child(_ink(UiText.t("commission.progress") % [int(row["done"]), int(row["need"])], 15, LedgerView.INK_DIM))
 	return h
@@ -526,7 +658,7 @@ static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionar
 		if not rows.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == String(cid)):
 			continue     # 这一局没进展：不列
 		var need := maxi(1, d.stages[0].count)
-		var row := {"id": cid, "name": Names.of(d), "faction": String(d.faction), "state": "progress", "done": 0, "need": need}
+		var row := {"id": cid, "name": Names.of(d), "faction": String(d.faction) if d.partner == &"" else "gold", "state": "progress", "done": 0, "need": need}
 		if Commissions.is_ready(meta.commissions, cid):
 			row["state"] = "ready"
 			row["done"] = need
@@ -535,6 +667,12 @@ static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionar
 		else:
 			continue     # 已结案（营地交货当场结案，出征里碰不到）
 		out.append(row)
+	for v: Dictionary in got.get("void", []):     # NOTE-02：借的货捆没带回来
+		out.append(v.merged({"state": "void", "done": 0, "need": 1}))
+	var goods: Dictionary = got.get("cargo", {})     # CARGO-01：捎的货怎么了
+	if not goods.is_empty():
+		var id := StringName(String(goods["id"]))
+		out.append({"id": id, "name": String(goods["name"]), "faction": String(Cargo.faction_of(id)), "state": "cargo.end_" + String(goods["end"]), "done": 0, "need": 1})
 	return out
 
 

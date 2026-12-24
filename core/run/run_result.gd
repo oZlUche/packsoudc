@@ -10,6 +10,8 @@ extends RefCounted
 var outcome: StringName = &""       # &"extracted" / &"defeated"
 var reason: StringName = &""        # RunState.end_reason：extract / vitality_depleted / boss_lost
 var run_seed: int = 0
+## PAWN-01：打倒首领直接离开时押台上还有几件没赎（那时没有撤离确认框，结算页说一次）；别的走法、战败都是 0
+var pawn_lost := 0
 ## 319：这一局的 [member RunState.run_id] —— 局外按它认「这一局结算过没有」（空 = 不查重：测试造的局）
 var run_id: String = ""
 var chapter_id: StringName = &""
@@ -21,6 +23,8 @@ var ended_at: int = 0
 ## 261：地图规模（对局记录的详情写）；信力最高的那位神与到达的信力 {id, power}（没信仰空）
 var scale_id: StringName = &""
 var faith_top: Dictionary = {}
+## GIFT-01：这一局改信过（万神院回礼的落款看它，[method FactionGifts.signature]）
+var faith_converted := false
 ## 372：这一局到了第几级、拿了哪些牌 [{id, count}]（结算页列出来；「成长」分按等级算）
 var run_level: int = 1
 var cards: Array[Dictionary] = []
@@ -64,6 +68,12 @@ var board_size: Vector2i = Vector2i.ZERO
 var value: int = 0
 ## 091：这一局击败了核心（BOSS）没有 —— 成就的条件看它
 var boss_cleared: bool = false
+## NIGHT-01：夜里走的，打赢首领时天亮了
+var dawn := false
+## ROLE-MERCHANT-01：行商付钱谈判过关（不算击败核心；开下一张主图，不推进难度）
+var core_negotiated: bool = false
+## ACH-01：成就要记的事（[method Feats.of_run]）
+var feats: Dictionary = {}
 ## 092（作者定）：保险箱里的 —— **不管撤离还是战败都带出**；结算屏单独一格画它们（layout 记每件的定义 / 位置 / 朝向）
 var safe_items: Array[ItemInstance] = []
 var safe_size: Vector2i = Vector2i(3, 3)
@@ -75,6 +85,8 @@ var sacrifice_items: Array[ItemInstance] = []
 var homed_items: Array[ItemInstance] = []
 ## P06-2：战败时消耗掉的那只牺牲匣的定义 id（没有 &""）；空匣也消耗
 var box_used: StringName = &""
+## TECH-NEW-01：[member sacrifice_items] 里有几件是夹层带回来的（不是牺牲匣）
+var tucked := 0
 ## P06-3 r2：这一局没保住的实物（destinations 里 target 为 lost 的，按结算顺序）；[P06MapParcels] 再分入包 / 不可保留 / 暂缓
 var lost_items: Array[ItemInstance] = []
 ## P06-3 r2：这次包裹怎么变（[method P06MapParcels.plan]）；不参与为空
@@ -106,6 +118,8 @@ var exhibit_delivered: Array = []
 var exhibit_total: int = 0
 var exhibit_auction: int = 0
 var collector_cut: int = 0
+## LINK-01：接着走的一趟，第一张图的账（[method LinkedTrip.record]）；平常的一局空。上面的步数、点数、场数都是两张图合计
+var first: Dictionary = {}
 
 
 ## 结束了的一局才算得出账；没结束返回 null
@@ -118,9 +132,12 @@ static func settle(state: RunState) -> RunResult:
 	if state == null or not state.is_over():
 		return null
 	var r := _count(state, state.phase == RunState.Phase.EXTRACTED)
+	StoryLedger.settle(state, r)     # ITEM-STORY-01：真结算才写，估分（[method estimate]）不动身上的东西
 	if r.outcome == &"extracted":
 		r.extracted_found = certify(state, r)
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
+	GardenerFungus.revert_all(state, [r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # GARDENER-04：清单定好了再还原
+	MovedAffix.revert_all([r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # SCAV-MOVE-01：离场复原
 	r.compute_score()
 	return r
 
@@ -158,6 +175,8 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	var r := RunResult.new()
 	r.outcome = &"extracted" if extracted else &"defeated"
 	r.reason = state.end_reason
+	if extracted and r.reason in [&"boss", &"negotiated"]:
+		r.pawn_lost = PawnBoard.left(state)
 	r.run_seed = state.run_seed
 	r.run_id = state.run_id
 	r.chapter_id = state.chapter.id if state.chapter != null else &""
@@ -173,6 +192,13 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		r.discoveries = maxi(0, state.travel.arrivals.size() - 1)
 		r.exploration = state.travel.exploration
 	r.visited = arrived_count(state)
+	if LinkedTrip.second(state):
+		r.first = state.link["first"]
+		r.steps += int(r.first["steps"])
+		r.distance += int(r.first["distance"])
+		r.discoveries += int(r.first["discoveries"])
+		r.exploration += int(r.first["exploration"])
+		r.visited += int(r.first["visited"])
 	r.battles_won = int(state.tally.get("battles_won", 0))
 	r.battles_lost = int(state.tally.get("battles_lost", 0))
 	r.elite_won = int(state.tally.get("elite_won", 0))
@@ -191,7 +217,11 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.found.sort()
 	r.board_size = state.board.size if state.board != null else Vector2i.ZERO
 	r.boss_cleared = state.boss_cleared
+	r.dawn = Night.chosen(state) and not Night.dark(state)
+	r.core_negotiated = state.core_negotiated
+	r.feats = Feats.of_run(state, extracted)
 	r.scale_id = state.scale_id()
+	r.faith_converted = state.faith_converted
 	var lv := LevelModule.of(state)
 	if lv != null:
 		r.run_level = lv.level()
@@ -215,24 +245,34 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	var boxed := {}
 	for uid in P06Protection.boxed(state.board):
 		boxed[uid] = true
+	var hidden := {}
+	if not extracted:
+		for inst in FalseBottom.inside(state.board):     # TECH-NEW-01：夹层里的，没撤离成也带得回来
+			hidden[inst.uid] = true
+	var all_home := extracted and r.reason == SideAreaDef.HOME     # AREA-01：灯灭了，放在地上的也一起回营地
 	for inst: ItemInstance in actual:
 		if inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
 		if inst.is_issued() or state.issued_by_record(inst):
 			target = TARGET_RECLAIMED     # QA-Entrust-Gift：配发的本体先回收（不入账、不变现、不当遗失），包里的东西各自结算
-		elif inst.def.bag_homing and not (extracted and state.board.has_item(inst.uid)):
+		elif inst.def.bag_homing and not (extracted and (all_home or state.board.has_item(inst.uid))):
 			target = "homed"     # P06-2：旧背包丢在地上或战败，包体回包架
 		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
 			target = "entrusted"
-		elif extracted and state.board.has_item(inst.uid):
+		elif extracted and (all_home or state.board.has_item(inst.uid)):
 			target = "carried"
 		elif boxed.has(inst.uid) and MetaState.keeps(inst.def):
 			target = "sacrificed"     # P06-2：战败时完整在生效的匣里
+		elif hidden.has(inst.uid) and MetaState.keeps(inst.def):
+			target = "sacrificed"
 		elif box != null and inst == box:
 			target = "box_used"     # P06-2：匣子消耗（空匣也一样）
 		var record: Dictionary = state.item_sources.get(str(inst.uid), {"source": "found"}).duplicate(true)
 		record["target"] = target
+		if hidden.has(inst.uid) and target == "sacrificed" and not boxed.has(inst.uid):
+			record["by"] = FalseBottom.KEY
+			r.tucked += 1
 		r.destinations[inst.uid] = record
 	for inst: ItemInstance in actual:
 		match String(r.destinations.get(inst.uid, {}).get("target", "")):
@@ -246,19 +286,11 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.lost_items.append(inst)
 			TARGET_RECLAIMED:
 				r.reclaimed_items.append(inst)
+	preload("res://core/run/scavenger_make.gd").settle(state, r, actual, extracted, boxed)     # SCAV-MAKE-01：拼装成品拆回原件
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
-		if state.character_id == &"collector":
-			var close := preload("res://core/run/roles/collector_exhibit.gd").close_out(state.board, r.balance)
-			r.exhibit_delivered = close.delivered
-			r.exhibit_total = int(close.total)
-			r.exhibit_auction = int(close.auction)
-			r.collector_cut = int(close.collector)
-			r.balance = int(close.player)
-			for uid in r.exhibit_delivered:
-				if r.destinations.has(uid):
-					r.destinations[uid]["target"] = "delivered"     # 交给收藏家：不进带回棋盘、仓库、托付
-		for inst in state.board.items():
+		RoleRun.of(state).closing(state, r)     # 478
+		for inst in actual if all_home else state.board.items():
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "carried":
 				continue
@@ -271,6 +303,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 			if not item.def.is_bullion():     # 244：金银是花钱买的，不算搜刮成绩（钱照样回仓库）
 				r.value += ItemValue.of_in(item, state.board)     # 209：百宝囊里的按倍率
 				r.loot_net += ItemValue.net_in(item, state.board)     # 319：扣掉本金
+		_redeem_loans(state, r)
 	if safe != null and safe.inventory != null:
 		r.safe_size = safe.inventory.size
 		for inst in safe.inventory.items():
@@ -285,13 +318,25 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	return r
 
 
+## FACTION-01：阵营专精借来的箱子本体回收；还在棋盘上的，封着的东西兑成实物带回（来源账照原编号接）
+static func _redeem_loans(state: RunState, r: RunResult) -> void:
+	for box: ItemInstance in state.board.items():
+		for unit in SpecialtyModule.redeem(state, box):
+			var source: Dictionary = state.item_sources.get(str(unit.uid), {"source": "found"}).duplicate(true)
+			source["target"] = "carried"
+			r.destinations[unit.uid] = source
+			r.carried.append(unit)
+			r.value += ItemValue.of_in(unit, null) * unit.stack_count()
+			r.loot_net += ItemValue.net_in(unit, null)
+
+
 ## 269：按 [ScoreRules] 算总分与三项；[param lit] = 图鉴新点亮几件（[method MetaState.absorb] 记完再调一次，账单拿同一个数）
 func compute_score(lit: int = 0, rules: ScoreRules = null) -> int:
 	if rules == null:
 		rules = ScoreRules.load_rules()
 	var loot := 0
 	if rules.loot_counts:     # 319：按本局新得的算（带进带出、买来带出不得分）
-		loot = safe_net + (loot_net if is_extracted() else 0)
+		loot = safe_net + int(first.get("sent_net", 0)) + (loot_net if is_extracted() else 0)
 	var normal := maxi(0, battles_won - elite_won - boss_won)
 	var battle := normal * rules.kill_points("normal") + elite_won * rules.kill_points("elite") + boss_won * rules.kill_points("boss")
 	var explore := visited * rules.explore_points("visited") + searches * rules.explore_points("search") \
@@ -340,6 +385,10 @@ func to_dict() -> Dictionary:
 		"faith": faith_top, "score": score, "score_parts": score_parts.duplicate(),
 		"score_v": ScoreRules.load_rules().version, "insight": insight, "run_id": run_id,     # 319
 	}
+	if not first.is_empty():
+		d["first"] = {"chapter": first["chapter"], "sent": (first["sent"] as Array).size(), "sent_value": first["sent_value"]}     # LINK-01
+	if faith_converted:
+		d["converted"] = true
 	if run_level > 1:
 		d["level"] = run_level     # 372
 	if difficulty_points >= 0:

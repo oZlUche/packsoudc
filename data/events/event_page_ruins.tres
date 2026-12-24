@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_g53rm"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_e3nay"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_5cksh"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_txxcy"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_8i0jb"]
+
+[sub_resource type="Resource" id="Resource_3jwgn"]
+script = ExtResource("3_5cksh")
+flag = &"event_page_ruins"
+
+[sub_resource type="Resource" id="Resource_y4tvw"]
+script = ExtResource("1_g53rm")
+label = "收起来"
+labels = {
+"en": "Keep it"
+}
+outcomes = Array[ExtResource("2_e3nay")]([SubResource("Resource_3jwgn")])
+
+[sub_resource type="Resource" id="Resource_fnj46"]
+script = ExtResource("1_g53rm")
+label = "放回原处"
+labels = {
+"en": "Put it back"
+}
+
+[resource]
+script = ExtResource("5_8i0jb")
+id = &"event_page_ruins"
+title = "巡路员的日志"
+titles = {
+"en": "The Warden's Log"
+}
+text = "「第一天。路标都还在，字也认得。有个孩子问我这条路通到哪儿，我说通到头。」"
+texts = {
+"en": "\"Day one. The signposts are all standing, and I can still read them. A child asked me where this road goes. To the end, I said.\""
+}
+options = Array[ExtResource("1_g53rm")]([SubResource("Resource_y4tvw"), SubResource("Resource_fnj46")])

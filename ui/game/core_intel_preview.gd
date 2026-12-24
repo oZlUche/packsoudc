@@ -12,6 +12,12 @@ static func describe(run: RunState, node: MapNode) -> String:
 	var spec := EnemyKit.spec_of(node.content, run.enemies, run.pool, run.items, true)
 	if spec == null:
 		return ""
+	if spec.snatcher:
+		spec.snatch_aim = run.snatch_aim()     # RIDGE-BOSS-02：按此刻的背包现算
+	if spec.snares:     # MAP06-D：同上
+		var snared := BranchSnare.target_of(run.battle_board(), run.compile_player(true))
+		spec.snare_aim = Names.of_item(run.board.get_item(snared)) if snared > 0 else ""
+	run.hooks.prepare_foe(spec)     # MAP07-D：司锚人砸哪一列、哪几把会泡水，按此刻的背包现算
 	var lines: Array[String] = []
 	const Signs := preload("res://ui/game/core_signs.gd")
 	var stage := Signs.stage(run, node)
@@ -19,12 +25,15 @@ static func describe(run: RunState, node: MapNode) -> String:
 		var clue := Signs.message(run, node, stage, spec)
 		if clue != "":
 			lines.append(clue)
-	for line in [defenses(spec), GuardianReserve.display_text(spec, node.content), ClockVentStation.intel_text(run, node), MagusLamp.intel(spec) if MagusLamp._identity_public(run,node.id) or run.current_node() == node else "", reinforcement(run, node, spec)]:
+	for line in [defenses(spec), GuardianReserve.display_text(spec, node.content), ClockVentStation.intel_text(run, node), MagusLamp.intel(spec) if MagusLamp._identity_public(run,node.id) or run.current_node() == node else "", reinforcement(run, node, spec), FoeTrick.intel(spec)]:
 		if line != "" and not "\n".join(lines).contains(line):
 			lines.append(line)
 	var pendulum := pendulum_rule(spec)
 	if pendulum != "":
 		lines.append(pendulum)
+	for ridge: String in [ThunderFall.intel(spec), FeatherSnatch.intel(spec), BranchSnare.intel(spec), HiveSwarm.intel(spec)]:
+		if ridge != "":
+			lines.append(ridge)
 	if run.chapter.id == &"free_mode" and node.content.get("enemy") == "grand_magus":
 		var cycle: Array[String] = []
 		for entry in RuinsCore.crystals(spec, run.items):

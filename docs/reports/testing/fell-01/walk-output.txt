@@ -1,0 +1,32 @@
+图：0-result
+真打输的这一场：{ "free_mode": { "why": "boss_lost", "char": "", "depth": 1.0, "fight": { "enemy": "warden", "type": "core", "sec": 1, "how": "hit", "by": "shortsword" } } }
+图：1-map
+第 1 秒，被看守的制式短剑打倒了。
+图：2-foe
+图：3-remember
+图：4-back-on-map
+图：5-mine-map
+没赶上。
+图：6-late
+图：7-sit
+图：8-one-more-card
+图：9-ridge-map
+和看守打到最后，没能赢下来。
+图：10-plain
+ERROR: 3 shaders of type CanvasShaderGLES3 were never freed
+图：0-result
+真打输的这一场：{ "free_mode": { "why": "boss_lost", "char": "", "depth": 1.0, "fight": { "enemy": "warden", "type": "core", "sec": 1, "how": "hit", "by": "shortsword" } } }
+图：1-map
+1 s in, struck down by Warden (Issue Shortsword).
+图：2-foe
+图：3-remember
+图：4-back-on-map
+图：5-mine-map
+You ran out of time.
+图：6-late
+图：7-sit
+图：8-one-more-card
+图：9-ridge-map
+You fought Warden to the end and could not win.
+图：10-plain
+ERROR: 3 shaders of type CanvasShaderGLES3 were never freed

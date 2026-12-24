@@ -22,6 +22,8 @@ static func frame_ruins(t: TestCase, root: Window) -> void:
 
 static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -> void:
 	var f: GameFlow = game.flow
+	preload("res://tests/run/p04_formal.gd").hold_later(f.items)     # 固定种子：后来才进随机池的道具先拿掉
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(f.enemies)     # RUINS-BOSS-03
 	if mode == "before":
 		f.meta.core_journal = CoreEncounter.merge({}, {"chapter":"free_mode","enemy":"grand_magus"})
 	if mode != "before":
@@ -46,7 +48,9 @@ static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -
 	for id in r.map.node_ids():
 		var x := r.map.get_node(id)
 		if x != n:
-			other.append([x.id, x.type, x.content])
+			var c: Dictionary = x.content.duplicate(true)
+			c.erase(PuzzleSpot.KEY)     # SEARCH-01：首胜后首领的机关占住几个点，那几个点不换成架子、枯井、兽窝
+			other.append([x.id, x.type, c])
 	var digest := JSON.stringify(other).sha256_text()
 	samples.append(digest)
 	var preview := Q._read(t, r, n)
@@ -107,7 +111,11 @@ static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -
 	var cycle := RuinsCore.crystals(spec, r.items)
 	print("Q30 block=",block," fired=",fired," cycle=",cycle," winner=",fights[0].winner)
 	if mage:
-		t.check(cycle.size() == 3 and not preview.contains("火焰") and preview.contains("清明") and preview.contains("闪电"), "真实装载不含备用火晶")
+		var owned: int = actual.filter(func(e: Dictionary) -> bool: return r.items.get_def(StringName(String(e["id"]))).has_tag(&"crystal")).size()
+		t.check(cycle.size() == 3 and owned > 3, "杖上三颗，身上另有备用晶石（共 %d 颗）" % owned)
+		t.eq(preview.count(" → "), 3, "预告只列装在杖上的三颗，不列备用的")
+		for one in cycle:
+			t.check(preview.contains("%s → %s" % [r.items.get_def(one.id).display_name, DamageTypes.name_of(one.type)]), "预告有装着的 %s" % one.id)
 		t.check(not fired.is_empty() and not cycle.is_empty() and fired[0] == cycle[0].type and preview.contains(DamageTypes.name_of(fired[0])), "命中与预告")
 	else:
 		t.check(block > 0, "实战格挡")

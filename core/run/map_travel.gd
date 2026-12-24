@@ -44,6 +44,8 @@ var held: Dictionary = {}
 
 ## 占星师「赴约」：实时层数 provider（CountdownModule 设，不缓存等级）
 var road_provider: Callable
+## 478：真走了这一步，把 [member road_provider] 给的凭据交回去记账
+var road_taken: Callable
 var appointment_rank_provider: Callable = Callable()
 ## 已经兑现的次数（跟着存档）
 var appointment_used: int = 0
@@ -58,8 +60,32 @@ var settlement_hook: Callable = Callable()
 var action_cost_mult: int = 1
 ## 136（熟门熟路）：每走几步下一步不花行动点（0 = 没有）。[RunState] 按 RunContext.free_step_every 写
 var free_step_every: int = 0
+## BAG-HAUL-01：按这一步改走路倍数（折返包走回头路）。无效时用 [member action_cost_mult]。[RunState] 写
+var step_mult: Callable = Callable()
+## BELL-01：`func(intent: MoveIntent) -> int`，这一步顺带还几点欠着的时间（[BellModule] 设）。不算这一步自己的花费（[member last_cost]）
+var debt_due: Callable = Callable()
+## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total) -> int`，total = 迈这一步时的行动钟）。免费的一步连它也免。[HullModule] 写
+var step_extra: Callable = Callable()
+## HUNTER-04：羊群占着的点，走过去多花几点（`func(to_id) -> int`）。免费的一步连它也免。[HunterSystem] 写
+var crowd: Callable = Callable()
+## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
+var step_spare: Callable = Callable()
+## CARGO-01（庙里的钟）：超重多花的里面免几点（`func(多花几点, 付过几步) -> int`）。[CargoModule] 写
+var step_waive: Callable = Callable()
+var spare_spent: Callable = Callable()
+## GLOVE-01（毡靴）：超重多付的行动点还能少付几次（`func() -> int`，每次少 1）；真少付了一次叫 [member cut_spent]。[RunState] 写
+var load_cuts: Callable = Callable()
+var cut_spent: Callable = Callable()
+## WEATHER-02（上升风）：这一步是不是登高一层、不花时间（`func(intent) -> bool`）。[RunState] 设
+var climb_free: Callable = Callable()
+## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
+var walked: Dictionary = {}
 ## 136：上一次免费之后付过行动点的步数（走一步 / 传送都算；原地等待不算）。跟着存档
 var paid_steps: int = 0
+## PAGES-01（巡路员的挎包）：每第几次步行走到没去过的地方，那一步不花行动点（0 = 没带）。[RunState] 按棋盘写
+var new_place_every: int = 0
+## PAGES-01：上一次免之后走到过几处新地方（步行才算；没带挎包不数，走回头路不变）。跟着存档
+var new_places: int = 0
 ## 136：最近一次移动真正花了几点（日志读；不存档）
 var last_cost: int = 0
 
@@ -128,13 +154,20 @@ func apply(intent: MoveIntent) -> bool:
 	var bill := quote(intent, paid_steps)
 	last_cost = bill.actions
 	paid_steps = bill.paid
+	new_places = bill.new_places
 	distance += int(bill.distance)
 	# 出发负重与已访问状态只在获准移动后、扣费前取一次。
 	var road: Dictionary = {}
 	if road_provider.is_valid():
 		road = road_provider.call(intent, not arrivals.has(intent.to_id), start_total, start_total + last_cost)
 	clock.spend(last_cost, intent.kind)
+	if bill.spared and spare_spent.is_valid():
+		spare_spent.call()
+	if int(bill.cut) > 0 and cut_spent.is_valid():
+		cut_spent.call()
 	var end_total := clock.total if clock != null else 0
+	if debt_due.is_valid():
+		clock.spend(int(debt_due.call(intent)), &"bell")     # BELL-01：早于侵蚀推进，返还（赴约等）不看它
 
 	# 3. 侵蚀推进 —— 必须在惩罚结算之前
 	if erosion != null:
@@ -143,6 +176,10 @@ func apply(intent: MoveIntent) -> bool:
 	# 4. 目的地（与途经点）的惩罚
 	current_id = intent.to_id
 	history.append(intent.to_id)
+	if intent.kind == MoveIntent.STEP:
+		var chain := _chain(intent)
+		for i in chain.size() - 1:
+			walked[seg_key(chain[i], chain[i + 1])] = true
 	if erosion != null:
 		for id in intent.passes_through:
 			_settle_penalty(graph.get_node(id))
@@ -171,9 +208,7 @@ func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool, appointment: 
 			appointment_refund_countdown += refund
 		appointment_used += 1
 	if appointment.has("road"):
-		var state: Dictionary = graph.layout_meta.get("brutus_refund", {})
-		if preload("res://core/run/brutus_refund.gd").commit(state, appointment.road):
-			graph.layout_meta["brutus_refund"] = state
+		road_taken.call(appointment.road)
 	exploration += register_arrival(intent, arrivals)
 	entering.emit(intent, fresh, first_visit)
 	if first_visit:
@@ -225,12 +260,74 @@ func cost_of(intent: MoveIntent) -> int:
 	return int(quote(intent, paid_steps).actions) if intent != null else 0
 
 
+## 这一步不管船身时花几点（找路时的下界用）
+func least_cost_of(intent: MoveIntent) -> int:
+	var extra := step_extra
+	var herd := crowd
+	step_extra = Callable()
+	crowd = Callable()
+	var out := cost_of(intent)
+	step_extra = extra
+	crowd = herd
+	return out
+
+
 ## 一段实际路线算一条边（含直达传送），不按耗时或两点直线间隔计。
 ## 免费步影响时间，不影响移动。探索行为只计步行首次落地，传送只发现终点。
-func quote(intent: MoveIntent, paid: int) -> Dictionary:
+## PAGES-01：连着算几步的预览要自己带上 [param places]（走到过几处新地方）与 [param seen]（预览里已经到过的点）；不给就按现在的
+## GLOVE-01：[param cuts] = 预览里已经少付过几次（毡靴）；账单里的 `cut` = 这一步少付的
+## MAP07-A：[param at] = 迈这一步时的行动钟（连着算几步的预览要给），不给就是现在
+func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0) -> Dictionary:
+	var had := new_places if places < 0 else places
+	var fresh := new_place_every > 0 and intent.kind == MoveIntent.STEP and not arrivals.has(intent.to_id) and not seen.has(intent.to_id)
+	var gift := fresh and had + 1 >= new_place_every
+	if climb_free.is_valid() and climb_free.call(intent):     # 天候免的这一步不用掉别的免费步，新地方照数
+		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": had + int(fresh), "spared": false, "cut": 0}
+	var now := 0 if gift else had + int(fresh)
+	if gift:     # 这一步由挎包免，不动「熟门熟路」的计数，两样不会挤在同一步上
+		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": false, "cut": 0}
 	var free := next_step_free(paid)
-	return {"actions": 0 if free else intent.action_cost * maxi(1, action_cost_mult),
-		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size()}
+	var mult := action_cost_mult
+	if step_mult.is_valid():
+		mult = int(step_mult.call(intent))
+	var spared: bool = not free and mult > 1 and step_spare.is_valid() and step_spare.call(intent)
+	if spared:
+		mult = 1
+	var more := 0
+	if step_extra.is_valid() and not free:
+		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0)))
+	if crowd.is_valid() and not free and intent.kind == MoveIntent.STEP:
+		more += int(crowd.call(intent.to_id))
+	var cut := 0
+	if not free and mult > 1 and intent.action_cost > 0 and load_cuts.is_valid() and int(load_cuts.call()) > cuts:
+		cut = 1
+	if step_waive.is_valid() and not free and intent.action_cost * (mult - 1) > cut:     # CARGO-01：靴子免掉的那一点先算
+		more -= int(step_waive.call(intent.action_cost * (mult - 1) - cut, paid))
+	return {"actions": 0 if free else intent.action_cost * maxi(1, mult) - cut + more,
+		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": spared, "cut": cut}
+
+
+## BAG-HAUL-01：路段的键（不分方向）
+static func seg_key(a: int, b: int) -> String:
+	return "%d:%d" % [mini(a, b), maxi(a, b)]
+
+
+static func _chain(intent: MoveIntent) -> Array[int]:
+	var chain: Array[int] = [intent.from_id]
+	chain.append_array(intent.passes_through)
+	chain.append(intent.to_id)
+	return chain
+
+
+## BAG-HAUL-01：这一步是不是走回头路 —— 步行，两端都到过，沿途每一段都实际走过
+func walks_back(intent: MoveIntent) -> bool:
+	if intent == null or intent.kind != MoveIntent.STEP or not arrivals.has(intent.to_id) or not arrivals.has(intent.from_id):
+		return false
+	var chain := _chain(intent)
+	for i in chain.size() - 1:
+		if not walked.has(seg_key(chain[i], chain[i + 1])):
+			return false
+	return true
 
 
 ## 实走与预览共用，后者只传地点表副本。返回本次新增探索步数。
@@ -248,6 +345,16 @@ func accepts(intent: MoveIntent) -> bool:
 ## 136：下一步是不是免费的（熟门熟路：付过 free_step_every 步之后的那一步）
 func next_step_free(paid: int = -1) -> bool:
 	return free_step_every > 0 and (paid_steps if paid < 0 else paid) >= free_step_every
+
+
+## PAGES-01：还要走到几处新地方才轮到免的那一处（1 = 下一处就是）；没带挎包返回 0
+func new_places_left() -> int:
+	return maxi(1, new_place_every - new_places) if new_place_every > 0 else 0
+
+
+## 有没有会让某一步不花行动点的东西（找路估下界时用）
+func may_step_free() -> bool:
+	return free_step_every > 0 or new_place_every > 0 or climb_free.is_valid()
 
 
 ## 是否满足「赴约」：付费徒步首访自己改过的节点。refund 按 CountdownModule 提供的前后实差。
@@ -334,6 +441,12 @@ func to_dict() -> Dictionary:
 	out["exploration"] = exploration
 	if paid_steps > 0:
 		out["paid_steps"] = paid_steps     # 136
+	if new_places > 0:
+		out["new_places"] = new_places     # PAGES-01
+	if not walked.is_empty():
+		var keys: Array = walked.keys()
+		keys.sort()
+		out["walked"] = keys
 	if appointment_used > 0:
 		out["appointment_used"] = appointment_used
 	if appointment_refund_countdown > 0:
@@ -357,6 +470,9 @@ static func from_dict(d: Dictionary, p_graph: MapGraph) -> MapTravel:
 	t.distance = int(d.get("distance", maxi(0, t.history.size() - 1)))
 	t.exploration = int(d.get("exploration", 0))
 	t.paid_steps = int(d.get("paid_steps", 0))
+	t.new_places = maxi(0, int(d.get("new_places", 0)))
+	for k in d.get("walked", []):
+		t.walked[String(k)] = true
 	t.appointment_used = int(d.get("appointment_used", 0))
 	t.appointment_refund_countdown = int(d.get("appointment_refund_countdown", 0))
 	var h = d.get("held", {})

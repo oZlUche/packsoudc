@@ -1,0 +1,10 @@
+{
+  "id": "smith_miners_lamp",
+  "output": "miners_lamp",
+  "inputs": {
+    "rootsilver_ore": 1,
+    "mycelium_cord": 1
+  },
+  "funds": 40,
+  "group": "trinket"
+}

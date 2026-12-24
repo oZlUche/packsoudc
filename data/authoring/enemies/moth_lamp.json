@@ -1,0 +1,34 @@
+{
+  "id": "moth_lamp",
+  "display_name": "扑灯蛾群",
+  "display_names": {
+    "en": "Lamp Moths"
+  },
+  "strength": 1,
+  "schools": [
+    "nature"
+  ],
+  "base_stats": {
+    "max_hp": 80
+  },
+  "signature": [
+    "moth_dust",
+    "moth_dust"
+  ],
+  "item_tags": [
+    "nature"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true,
+  "trick": "lamp_dim"
+}

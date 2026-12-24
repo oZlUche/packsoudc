@@ -12,10 +12,11 @@ static func is_tutorial(run: RunState) -> bool:
 	return run != null and run.chapter != null and run.chapter.hidden_by_unlock != &""
 
 
-static func _busy(run: RunState) -> bool:
+## 地图上有没有事等着：挂起的进点、事件、战斗、天平、搜刮、店
+static func busy(run: RunState) -> bool:
 	if run.travel == null or run.events == null:
 		return true
-	if run.travel.is_holding() or run.events.over:
+	if run.travel.is_holding() or run.events.over or SignalSmoke.burning(run):
 		return true
 	if not run.events.pending.is_empty() or not run.events.held_option.is_empty():
 		return true
@@ -42,7 +43,7 @@ static func preview(run: RunState) -> Dictionary:
 	if run.vitality == null or run.vitality.maximum <= 0 or run.vitality.is_full():
 		out["reason"] = &"full"
 		return out
-	if _busy(run):
+	if busy(run):
 		out["reason"] = &"busy"
 		return out
 	var node := run.current_node()
@@ -73,11 +74,7 @@ static func preview(run: RunState) -> Dictionary:
 	if left_after <= 0:
 		out["reason"] = &"time_exhausted"
 		return out
-	var closing := cd.closing_extract_id()
-	if closing >= 0 and run.map != null and run.map.has_node(closing):
-		var at := PaidExtracts.closes_at(run.map.get_node(closing))
-		if at >= 0 and left > at and left_after <= at:
-			out["closing_extract"] = closing
+	out["closing_extract"] = cd.closes_between(left, left_after)
 	out["enabled"] = true
 	out["reason"] = &""
 	return out

@@ -4,11 +4,13 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ROLE-MERCHANT-01](../collaboration/推进/发布/2026-12-23-内容第二批.md#role-merchant-01) | 行商条目，以及第 5 节样本的低档 | claude-1 | `collab/role-merchant-01-r1` | 已指定，待开工 |
+> | [ROLE-MERCHANT-01](../collaboration/推进/发布/2026-12-23-内容第二批.md#role-merchant-01) | 行商条目，以及第 5 节样本的低档 | claude-1 | `collab/role-merchant-01-r1` | 已入 main #3083 |
+> | [MERCHANT-02](../collaboration/推进/发布/2026-12-23-内容第十一批.md#merchant-02) | 行商的无信者牌，另写新稿 | claude-1 | `collab/merchant-02-r1` | 已指定，待开工 |
+> | [TRADE-01](../collaboration/推进/发布/2026-12-23-内容第十九批.md#trade-01) | 行商的异地行情、其他地图 | fix-05 | `collab/trade-01-r1` | 已入 main #3198 |
 > | [ROLE-GAMBLER-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-gambler-01) | 赌徒属性 | fix-01 | `collab/role-gambler-01-r1` | 已入 main #3044 |
 > | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 收藏家属性 | fix-02 | `collab/role-collector-01-r1` | 已入 main #3039 |
 >
-> 未接：信使、学者等其余角色，行商的区域差价、询价、贸易订单和专属牌。
+> 未接：信使、学者等其余角色，行商的询价。
 
 2026-12-15 · 资料基线 34098cc30。纯文字试案，未实装、未实测。前四人承接 [P08](2026-12-15-p08-packs.md)，另取[总纲 Q74～79、Q111](2026-12-13-game-design-roadmap.md)的赌徒、收藏家、行商、信使、学者。学者暂按可操作角色候选，与营地学者 NPC 分开。所有数值均可单独撤回。优先试占星师与机关师，其余不提前下发。
 

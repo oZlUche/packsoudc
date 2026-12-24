@@ -51,7 +51,7 @@ const KNOWN_TARGETS := ["carried", "entrusted", "lost", "sacrificed", "homed", "
 #region 哪些局参与
 ## 正式地图（有持久战利品）：教程、试玩切片不参与
 static func map_of(chapter: ChapterDef, tutorials: Array) -> StringName:
-	if chapter == null or chapter.id == &"" or tutorials.has(chapter) or chapter.profile == &"slice":
+	if chapter == null or chapter.id == &"" or tutorials.has(chapter) or chapter.profile == &"slice" or SideAreas.is_side(chapter):
 		return &""
 	return chapter.id
 
@@ -166,6 +166,7 @@ static func entry_of(run_id: String, inst: ItemInstance) -> Dictionary:
 	copy.def = inst.def
 	copy.state = inst.state.duplicate(true)
 	GrowthProfile.on_leave(copy)
+	LivingBand.shrink(copy)
 	copy.set_benched(false)
 	copy.state.erase(ItemInstance.STONE_KEY)
 	copy.state.erase(TempLayers.MARK_KEY)

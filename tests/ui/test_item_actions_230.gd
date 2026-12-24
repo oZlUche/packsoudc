@@ -3,6 +3,7 @@
 extends RefCounted
 
 const Support := preload("res://tests/run/flow_support.gd")
+const Formal := preload("res://tests/run/p04_formal.gd")
 const A087 := preload("res://tests/run/test_author_087.gd")
 const PREFIX := "item_actions_230"
 
@@ -162,6 +163,7 @@ static func frame_pin_and_lock(t: TestCase, root: Window) -> void:
 static func frame_shop_buttons(t: TestCase, _root: Window) -> void:
 	t.begin("230 / 290 · 商店：他的货「拿上秤」画售价；棋盘上的东西 放上秤（画收购价）| 锁定；锁着的不上秤、不丢地上")
 	var c := A087._content()
+	Formal.hold_later(c.items)     # 固定种子：后来才进随机池的道具先拿掉，商人的货和以前一样，桌上有空位
 	var f := Support.flow(c, PREFIX)
 	var run := f.begin(c.chapter, A087._kit(c), 3)
 	if run == null:
@@ -213,7 +215,8 @@ static func frame_shop_buttons(t: TestCase, _root: Window) -> void:
 	var want := ["offer", "lock"]
 	if mine.def.combat != null and not mine.is_pinned():
 		want.append("bench")
-	t.eq(acts.map(func(a: ItemActions.Action) -> String: return String(a.id)), want, "放上秤、锁定、（不参战）")
+	want.append("pawn")     # PAWN-01：身上的东西都能押，排在最后
+	t.eq(acts.map(func(a: ItemActions.Action) -> String: return String(a.id)), want, "放上秤、锁定、（不参战）、押")
 	var by_id := {}
 	for a in acts:
 		by_id[String((a as ItemActions.Action).id)] = a

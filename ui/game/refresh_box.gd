@@ -18,6 +18,8 @@ var font: Font = null
 var uid := -1
 ## 选中看报价的那一位（-1 = 没看）
 var slot := -1
+## FACTION-05：这次报价用不用【对照试验】
+var twin := false
 ## 正显示的报价指纹（[method AffixRefresh.plan]）
 var quote := ""
 var _body: VBoxContainer = null
@@ -53,6 +55,7 @@ static func make(p_flow: GameFlow, p_font: Font) -> RefreshBox:
 func pick_item(p_uid: int) -> void:
 	uid = -1 if uid == p_uid else p_uid
 	slot = -1
+	twin = false
 	quote = ""
 	rebuild()
 
@@ -60,18 +63,26 @@ func pick_item(p_uid: int) -> void:
 ## 看第 [param i] 条的报价（预览不推进操作号、不抽取）
 func pick_slot(i: int) -> void:
 	slot = i
+	twin = false
+	rebuild()
+
+
+## 【对照试验】开 / 关：只换报价，不抽取
+func set_twin(on: bool) -> void:
+	twin = on
 	rebuild()
 
 
 func cancel() -> void:
 	slot = -1
+	twin = false
 	quote = ""
 	rebuild()
 
 
 ## 【付费刷新】：交给 [method GameFlow.refresh_affix]（带着玩家看到的报价）。返回空串 = 付了
 func confirm() -> String:
-	var why := flow.refresh_affix(uid, slot, quote)
+	var why := flow.refresh_affix(uid, slot, quote, twin)
 	if why != "":
 		said.emit(why)
 	rebuild()
@@ -79,12 +90,13 @@ func confirm() -> String:
 
 
 ## 【保留原词条】/【换用新词条】
-func choose(take_new: bool) -> String:
+func choose(take_new: bool, alt := false) -> String:
 	var op := int(flow.meta.process_pending.get("op", -1))
-	var why := flow.choose_refresh(op, take_new)
+	var why := flow.choose_refresh(op, take_new, alt)
 	said.emit(why if why != "" else UiText.t("refresh.took" if take_new else "refresh.kept"))
 	if why == "":
 		slot = -1
+		twin = false
 		quote = ""
 	rebuild()
 	return why
@@ -159,22 +171,21 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	if slot < 0 or slot >= rolls.size():
 		return
 	_body = right
-	var p := AffixRefresh.plan(meta, uid, slot, flow.items)
+	var p := AffixRefresh.plan(meta, uid, slot, flow.items, ItemAffixes.rules(), twin)
 	quote = String(p["key"])
-	var cands: Array = p["cands"]
-	if not cands.is_empty():
-		_line(UiText.t("refresh.cands"), SMALL)
-		for id in cands:
-			var pct := roundi(float((p["odds"] as Dictionary)[id]) * 100.0)
-			_line("  " + UiText.t("refresh.chance") % [AffixRefresh.line_text(inst.def, String(data.get("src", "")), String(id), int((p["values"] as Dictionary)[id])), pct], SMALL)
-			var need := AffixRefresh.need_text(String(id))
-			if need != "":
-				_line("    " + UiText.t("refresh.need") % need, SMALL, UiTheme.INK_WARN_DEFAULT)
 	# 确认区：费用、余额、（首次）锁位 / 留旧也收费的提示，然后才是【付费刷新】—— 先看到限制再看到付款键（QA-Refresh-Warn）
 	var area := UiTheme.vbox(6)
 	area.name = "ConfirmArea"
 	_body.add_child(area)
 	_body = area
+	if TwinTrial.ready(meta) and AffixRefresh.drawable(p["cands"]) >= 2:     # FACTION-05：没有第二种结果就不摆
+		var tw := UiTheme.make_stone_button(UiText.t("refresh.twin"), func(): set_twin(not twin))
+		tw.toggle_mode = true
+		tw.set_pressed_no_signal(twin)
+		tw.tooltip_text = UiText.t("refresh.twin_tip")
+		tw.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_buttons["twin"] = tw
+		_body.add_child(tw)
 	var f: Dictionary = p["fee"]
 	if not f.is_empty():
 		_line(UiText.t("refresh.fee") % [int(f["funds"]), int(f["dust"])], FONT)
@@ -195,6 +206,16 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	var tail := Control.new()     # 底边留几像素：滚动值取整会少滚不到 1 像素，别让付款键底边被裁
 	tail.custom_minimum_size = Vector2(0, 6)
 	_body.add_child(tail)
+	_body = right     # 候选列在确认区下面：八条新词缀后最多七条，列在上面会把付款键挤出视口（AFFIX-01，和补一条同一排法）
+	var cands: Array = p["cands"]
+	if not cands.is_empty():
+		_line(UiText.t("refresh.cands"), SMALL)
+		for id in cands:
+			var pct := roundi(float((p["odds"] as Dictionary)[id]) * 100.0)
+			_line("  " + UiText.t("refresh.chance") % [AffixRefresh.line_text(inst.def, String(data.get("src", "")), String(id), int((p["values"] as Dictionary)[id])), pct], SMALL)
+			var need := AffixRefresh.need_text(String(id))
+			if need != "":
+				_line("    " + UiText.t("refresh.need") % need, SMALL, UiTheme.INK_WARN_DEFAULT)
 	_area = area
 	_want_reveal = true
 	_gen += 1
@@ -240,7 +261,11 @@ func _show_pending() -> void:
 	var why := AffixRefresh.pending_why(meta, flow.items)
 	var src := String((pend.get("before", {}) as Dictionary).get("src", ""))
 	var cols := UiTheme.hbox(16)
-	for pair in [["old", "refresh.old", "refresh.src_orig"], ["new", "refresh.new", "refresh.src_process"]]:
+	var twins := pend.has(AffixRefresh.ALT)     # FACTION-05：原词条和两条新的并排，各自一颗键
+	var shown := [["old", "refresh.old", "refresh.src_orig"], ["new", "refresh.new_a" if twins else "refresh.new", "refresh.src_process"]]
+	if twins:
+		shown.append([AffixRefresh.ALT, "refresh.new_b", "refresh.src_process"])
+	for pair in shown:
 		var col := UiTheme.vbox(4)
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var roll: Dictionary = pend.get(String(pair[0]), {})
@@ -262,10 +287,15 @@ func _show_pending() -> void:
 	var keep := UiTheme.make_stone_button(UiText.t("refresh.keep"), func(): choose(false))
 	_buttons["keep"] = keep
 	keys.add_child(keep)
-	var take := UiTheme.make_stone_button(UiText.t("refresh.take"), func(): choose(true), true)
+	var take := UiTheme.make_stone_button(UiText.t("refresh.take_a" if twins else "refresh.take"), func(): choose(true), true)
 	take.disabled = why != ""
 	_buttons["take"] = take
 	keys.add_child(take)
+	if twins:
+		var other := UiTheme.make_stone_button(UiText.t("refresh.take_b"), func(): choose(true, true), true)
+		other.disabled = why != ""
+		_buttons["take_b"] = other
+		keys.add_child(other)
 	_body.add_child(keys)
 
 

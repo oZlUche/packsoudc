@@ -99,6 +99,11 @@ entries = {
 "flat": 3,
 "satiety": 0
 },
+"glowcap": {
+"category": "veg",
+"flat": 0.1,
+"satiety": 0
+},
 "golden_wheat": {
 "category": "staple",
 "flat": 4,
@@ -225,6 +230,11 @@ entries = {
 "wild_berry": {
 "category": "fruit",
 "flat": 1,
+"satiety": 0
+},
+"wild_honey": {
+"category": "fruit",
+"flat": 6,
 "satiety": 0
 },
 "wild_scallion": {

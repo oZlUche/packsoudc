@@ -56,7 +56,7 @@ static func copy_run(src: RunState, layout: GridInventory = null) -> RunState:
 	var s := RunState.new()
 	for k in [&"run_seed", &"run_id", &"items", &"sets", &"chapter", &"difficulty", &"character", &"buff_defs",
 			&"meta_buffs", &"selected_faith", &"faith_defs", &"faith_power", &"opening_extra_choice", &"faith_rerolls",
-			&"faith_skips"]:
+			&"faith_skips", &"faith_still", &"faith_late"]:
 		s.set(k, src.get(k))
 	s.board = (layout if layout != null else src.board).layout_copy()
 	s.storage = ItemStash.new(RunState.STORAGE_ID, 0)

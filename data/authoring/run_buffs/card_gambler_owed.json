@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_owed",
+  "display_name": "记着这笔",
+  "display_names": {
+    "en": "Remember This One"
+  },
+  "tags": [
+    "card_gambler_owed"
+  ]
+}

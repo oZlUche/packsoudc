@@ -44,6 +44,8 @@ var _last_said := ""
 var _selected: StringName = &""
 ## 材料行的【交 k】按钮：道具 id（字符串）→ Button（138；只有选中节点、前置满足、拥有且还差的才有）
 var _submit_buttons: Dictionary = {}
+## TECH-TREE-02：选法那几颗键（[method alt_keys]）
+var _alt_keys: Dictionary = {}
 ## 319：树区上面两枚页签（数值成长 / 机制成长）—— 树 id → Button；现在看哪一棵
 var _tabs: Dictionary = {}
 var _tree_id: StringName = TechDef.TREE_STAT
@@ -172,7 +174,7 @@ func submit_many(item_id: StringName, k: int) -> int:
 	var uids: Array[int] = []
 	for inst in _meta.warehouse.items():
 		var it := inst as ItemInstance
-		if uids.size() < k and it.def != null and it.def.id == item_id:
+		if uids.size() < k and it.def != null and it.def.id == item_id and not it.is_prepped():
 			uids.append(it.uid)
 	var done := 0
 	for uid in uids:
@@ -294,11 +296,12 @@ func _refresh() -> void:
 	var desc := Names.description_of(def)
 	if desc.strip_edges() != "":
 		_effect.add_child(UiTheme.make_wrapped(TextTemplate.plain(desc, {}), BODY_SIZE, UiPalette.FG, TEXT_WIDTH))
+	_alt_row(def, lv)
 	if def.effect != null:
 		if lv >= 1:
-			_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.now") % def.effect.describe_level(lv, _flow.buff_defs), LINE_SIZE, UiPalette.GOOD, TEXT_WIDTH))
+			_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.now") % _effect_text(def, lv), LINE_SIZE, UiPalette.GOOD, TEXT_WIDTH))
 		if tier != null:
-			_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.next") % def.effect.describe_level(lv + 1, _flow.buff_defs), LINE_SIZE, UiPalette.FG, TEXT_WIDTH))
+			_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.next") % _effect_text(def, lv + 1), LINE_SIZE, UiPalette.FG, TEXT_WIDTH))
 			if def.effect.applies_next_run():     # 319：开局才定的效果，买了下一局才看得到
 				_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.next_run"), SMALL_SIZE, UiPalette.DIM, TEXT_WIDTH))
 
@@ -313,6 +316,11 @@ func _refresh() -> void:
 		for m in missing:
 			names.append(Names.of(m))
 		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.needs_prereq") % UiText.t("hud.buff_sep").join(names), LINE_SIZE, UiPalette.DIM, TEXT_WIDTH))
+	for gate in TechService.gates_left(_meta, def):     # TECH-FOLD-01
+		var need_tech := TechService.find(_flow.tech_defs, gate.get("tech", &""))
+		var need_names := (gate.get("any", [gate.get("tech", &"")]) as Array).map(func(id: StringName) -> String: return Names.of(TechService.find(_flow.tech_defs, id)))
+		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.needs_level") % [UiText.t("tech.needs_or").join(need_names), gate["level"]] if need_tech != null else UiText.t("tech.deed_%s" % gate.get("deed", "")),
+			LINE_SIZE, UiPalette.DIM, TEXT_WIDTH))
 	_cost.add_child(_rule())
 	if def.is_mechanism():     # 319：机制树只花见识
 		_cost.add_child(_ledger_row(UiText.t("tech.insight"), str(tier.insight), UiText.t("tech.owned") % _meta.insight,
@@ -347,6 +355,66 @@ func _refresh() -> void:
 	_action.visible = true
 	_action.text = UiText.t("tech.light_up") if def.max_level() <= 1 else UiText.t("tech.upgrade")     # 单级「点亮」、多级「升级」
 	_action.disabled = not TechService.ready(_meta, def)
+
+
+## 到 [param at] 级时，按现在的选法给什么
+func _effect_text(def: TechDef, at: int) -> String:
+	var alt := TechService.alt_of(_meta, def, at)
+	return alt.describe_level(at, _flow.buff_defs) if alt != null else def.effect.describe_level(at, _flow.buff_defs)
+
+
+## TECH-TREE-02：有另一种选法的科技多一排键，在用的那颗是主档。级数不够或人还在外面时灰着，悬停说为什么
+func _alt_row(def: TechDef, lv: int) -> void:
+	_alt_keys.clear()
+	if def.alts.is_empty():
+		return
+	var row := UiTheme.hflow(6)     # 英文名字长，一行放不下就折行，不把右板撑宽
+	row.name = "Alts"
+	_effect.add_child(row)
+	var on := TechService.alt_of(_meta, def)
+	var locked := _flow.tech_choice_locked()
+	var choices: Array[TechAlt] = [null]
+	choices.append_array(def.alts)
+	for alt in choices:
+		var id: StringName = alt.id if alt != null else &""
+		var key := UiTheme.make_stone_button(Names.of(alt) if alt != null else UiText.t("tech.standard"), choose_alt.bind(id), alt == on, Vector2.ZERO, 16)
+		var from := alt.from_level if alt != null else 1
+		var at := maxi(lv, from)
+		key.disabled = locked or lv < from
+		var tip := alt.describe_level(at, _flow.buff_defs) if alt != null else (def.effect.describe_level(at, _flow.buff_defs) if def.effect != null else "")
+		if alt != null and alt.effect is TechRunMode and (alt.effect as TechRunMode).mode == TechRunMode.LISTEN:
+			var first := _first_hunted()
+			if first != null:
+				tip += "\n" + UiText.t("tech.listen_when") % Names.of(first)
+		if locked:
+			tip += "\n" + UiText.t("tech.alt_locked")
+		elif lv < from:
+			tip += "\n" + UiText.t("tech.alt_from") % from
+		key.tooltip_text = tip
+		row.add_child(key)
+		_alt_keys[id] = key
+
+
+## 最低哪一档难度有猎手
+func _first_hunted() -> DifficultyDef:
+	var best: DifficultyDef = null
+	for d in _flow.difficulties:
+		if d.mechanics.any(func(m: RunMechanic) -> bool: return m is HunterMechanic) and (best == null or d.level < best.level):
+			best = d
+	return best
+
+
+## 换成 [param alt] 那一种（空 = 标准的）
+func choose_alt(alt: StringName) -> bool:
+	var ok := _flow.choose_tech(_selected, alt)
+	if ok:
+		changed.emit()
+	return ok
+
+
+## 选法那几颗键（测试看）：选法 id → 键，标准的是空 id
+func alt_keys() -> Dictionary:
+	return _alt_keys
 
 
 ## 226 §1.5 账目行：名称（左）｜数（右对齐，数字字体）｜拥有 n；行下一道淡墨线。[param done] = 这一项够了（数写成绿）

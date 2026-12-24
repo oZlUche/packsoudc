@@ -12,6 +12,7 @@
     "node_types",
     "countdown_and_closing",
     "staging_zone",
-    "teleport"
+    "teleport",
+    "side_areas"
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "id": "twin_sack_2",
+  "display_name": "对开货囊",
+  "display_names": {
+    "en": "Twin Cargo Sack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "material": "leather",
+  "is_bag": true
+}

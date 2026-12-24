@@ -19,6 +19,8 @@ signal entry_pressed(id: int)
 signal blank_pressed
 ## 出生点悬浮窗（作者 11-28）：停到的入口变了（鼠标停上去 / 手柄焦点挪到它；-1 = 移开了）
 signal entry_hovered(id: int)
+## RELIC-01【画错的地图】：点了一个还不知道是什么的点
+signal place_pressed(id: int)
 
 const SHADER := preload("res://ui/map/ink_reveal.gdshader")
 ## 化开半径：× 自己较短边的一半
@@ -51,6 +53,8 @@ var canvas: Rect2 = Rect2()
 var rect_frame: bool = false
 ## 作者 12-05 (4)：终点（核心点）离画布中心几个环距（和入口的 rel 一样，和尺寸无关）
 var ends: Array[Vector2] = []
+## SLUICE-01：挑了闸 —— 新开的路、淹掉的路（[method Sluice.gates] 里的一道；空 = 没开）
+var gate: Dictionary = {}
 var _veil: Color = Color(0, 0, 0, 0)
 ## 目标半径与现在的半径（都是 × 较短边一半）
 var target_frac: float = 0.0
@@ -93,6 +97,8 @@ const FRAME_MARGIN := SOFTNESS + 12.0
 const FRAME_CORNER := 18.0
 ## 格阵的路上每个点画一个小圆点（只标出路口，不分类型）
 const PATH_DOT := 2.5
+## SLUICE-01：淹掉的路
+const FLOOD := Color("5fb4e6")
 
 ## 383 第七节：出生点的材料偏向 {出生点 id: 方向}（开局屏填）；旗子右边挂这一系的标签图，选中的加一圈黄铜边（UI设计 v2-5）
 var biases: Dictionary = {}:
@@ -178,17 +184,30 @@ func show_graph(skin_id: StringName, p_graph: MapGraph, scale_id: StringName, an
 	elif layout is LatticeMapLayout:
 		levels = LatticeMapLayout.rows_of(p_graph)
 		scale_id = LATTICE_SCALE
+	elif layout is LineMapLayout:     # AREA-01：小街没有层，照路画全
+		levels = 1
+		scale_id = LATTICE_SCALE
 	else:
 		levels = 0
 	canvas = Rect2(Vector2.ZERO, layout.canvas_size(p_graph)) if levels > 0 else Rect2()
 	rect_frame = levels > 0 and layout.preview_shape() == &"rect"
 	ends.clear()
+	places.clear()
 	if levels > 0:
 		var pos := layout.positions(p_graph, canvas)
 		for id in p_graph.node_ids():
+			if pos.has(id) and not p_graph.entry_ids.has(id) and not p_graph.get_node(id).type in [&"core", &"junction", &"spawn"]:
+				places[id] = ((pos[id] as Vector2) - canvas.get_center()) / RingLayoutBase.RING_STEP
 			if p_graph.get_node(id).type == &"core" and pos.has(id):
 				ends.append(((pos[id] as Vector2) - canvas.get_center()) / RingLayoutBase.RING_STEP)
 	_open(skin_id, scale_id, animate)
+
+
+## SLUICE-01：点没动、只换了路：不重新化开，挑好的出生点也留着
+func reroute(p_graph: MapGraph, p_gate: Dictionary) -> void:
+	graph = p_graph
+	gate = p_gate
+	queue_redraw()
 
 
 func _open(skin_id: StringName, scale_id: StringName, animate: bool) -> void:
@@ -223,9 +242,11 @@ func clear() -> void:
 	levels = 0
 	layout = null
 	graph = null
+	gate = {}
 	canvas = Rect2()
 	rect_frame = false
 	ends.clear()
+	places.clear()
 	target_frac = 0.0
 	radius_frac = 0.0
 	set_entries(null)
@@ -268,7 +289,7 @@ func preview_zoom() -> float:
 		if room.x <= 0.0 or room.y <= 0.0:
 			return 0.0
 		return minf(room.x / canvas.size.x, room.y / canvas.size.y)
-	if layout is LatticeMapLayout:
+	if layout is LatticeMapLayout or layout is LineMapLayout:
 		return LATTICE_FIT * 2.0 * target_radius() / maxf(canvas.size.x, canvas.size.y)
 	return target_radius() / float(levels) / RingLayoutBase.RING_STEP
 
@@ -327,6 +348,58 @@ static func ring_style(scale_id: StringName) -> Dictionary:
 	}
 
 
+#region RELIC-01【画错的地图】：挑一个点看它是什么
+## 能挑的点：点 → 离画布中心几个环距
+var places: Dictionary = {}
+## 还能挑（画出每个点）；挑过的那个（-1 = 没有）
+var peeking := false:
+	set(v):
+		peeking = v
+		_redraw_marks()
+var peeked: int = -1:
+	set(v):
+		peeked = v
+		_redraw_marks()
+var _place_hover := -1
+const PLACE_R := 6.0
+const PLACE_SLOP := 14.0
+const PLACE_ICON := 34.0
+
+
+func place_point(id: int) -> Vector2:
+	return to_view(center() + (places[id] as Vector2) * ring_gap())
+
+
+func place_at(at: Vector2) -> int:
+	var best := -1
+	var near := PLACE_SLOP
+	if peeking and marks_alpha() > 0.0:
+		for id: int in places:
+			var d := at.distance_to(place_point(id))
+			if d <= near and alpha_at(place_point(id)) >= 0.5:
+				best = id
+				near = d
+	return best
+
+
+func _draw_places() -> void:
+	if peeking:
+		for id: int in places:
+			var p := place_point(id)
+			var a := alpha_at(p)
+			_marks.draw_circle(p, PLACE_R, Color(MARK_PAPER, a))
+			_marks.draw_arc(p, PLACE_R, 0.0, TAU, 20, Color(RING_HOVER, a), 2.0, true)
+			if id == _place_hover:
+				_draw_glow(p, GLOW_HOVER, 8.0, a)
+	if places.has(peeked) and graph != null and graph.has_node(peeked):
+		var p := place_point(peeked)
+		var a := alpha_at(p)
+		if a > 0.5:
+			var type := graph.get_node(peeked).type
+			MapNodeStyle.draw_seal(_marks, p, PLACE_ICON * 0.5, MapNodeStyle.of(type)["color"], MapNodeStyle.icon(type))
+#endregion
+
+
 #region 182：入口印记与微放大
 ## 换上这张图的入口（[param p_graph] 的 `entry_ids`，位置按它的布局真算：同心环、格阵）；null / 别的布局 = 不画入口。选择、放大一并清掉。
 ## 位置记成「离画布中心几个环距」（rel），和预览尺寸无关
@@ -336,7 +409,7 @@ func set_entries(p_graph: MapGraph) -> void:
 	hovered = -1
 	zoom_reset(false)
 	var lay := MapLayout.for_graph(p_graph) if p_graph != null else null
-	if lay is RingLayoutBase or lay is LatticeMapLayout:
+	if lay is RingLayoutBase or lay is LatticeMapLayout or lay is LineMapLayout:
 		var area := Rect2(Vector2.ZERO, lay.canvas_size(p_graph))
 		var pos := lay.positions(p_graph, area)
 		for i in p_graph.entry_ids.size():
@@ -465,7 +538,11 @@ func _tween_view(animate: bool) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var h := entry_at((event as InputEventMouseMotion).position)
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if h >= 0 else Control.CURSOR_ARROW
+		var place := place_at((event as InputEventMouseMotion).position) if h < 0 else -1
+		if place != _place_hover:
+			_place_hover = place
+			_redraw_marks()
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if h >= 0 or place >= 0 else Control.CURSOR_ARROW
 		set_hovered(h)
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -473,6 +550,8 @@ func _gui_input(event: InputEvent) -> void:
 			var hit := entry_at(mb.position)
 			if hit >= 0:
 				entry_pressed.emit(hit)
+			elif place_at(mb.position) >= 0:
+				place_pressed.emit(place_at(mb.position))
 			else:
 				blank_pressed.emit()
 			accept_event()
@@ -518,6 +597,7 @@ func _draw_marks() -> void:
 	if marks_alpha() <= 0.0:
 		return
 	_draw_ends()
+	_draw_places()
 	for e in entries:
 		var id := int(e["id"])
 		var p := entry_point(id)
@@ -613,7 +693,7 @@ func _draw() -> void:
 		return
 	var ink := line_color()
 	var width := ring_width()
-	if layout is LatticeMapLayout:
+	if layout is LatticeMapLayout or layout is LineMapLayout:
 		_draw_paths(ink, width)
 		return
 	var at := to_view(center())
@@ -632,13 +712,40 @@ func line_color() -> Color:
 ## 作者 12-05 (1)：格阵把图上每一条路画成虚线（和局内同一个位置），每个点一个小圆点标出路口；不分类型、不画传送门
 func _draw_paths(ink: Color, width: float) -> void:
 	var pos := layout.positions(graph, canvas)
+	if layout is GladeMapLayout:     # MAP06-A：空地的圆斑和偏向小牌垫在路底下
+		var k := preview_zoom() * view_zoom
+		for b in (layout as GladeMapLayout).blobs(graph, canvas):
+			GladeMapLayout.draw_blob(self, canvas_to_view(b["center"]), float(b["radius"]) * k, b["bias"], k)
+	if layout is DeckMapLayout:     # MAP07-A：每层一条甲板线
+		for p: Array in (layout as DeckMapLayout).planks(graph, canvas):
+			DeckMapLayout.draw_plank(self, canvas_to_view(p[0]), canvas_to_view(p[1]), preview_zoom() * view_zoom)
 	for e in graph.edges:
 		if e.is_portal() or not pos.has(e.from_id) or not pos.has(e.to_id):
 			continue
 		_dashed_line(canvas_to_view(pos[e.from_id]), canvas_to_view(pos[e.to_id]), ink, width)
+	_draw_gate(pos, width)
 	var dot := maxf(PATH_DOT, width) * view_zoom
 	for id in pos:
 		draw_circle(canvas_to_view(pos[id]), dot, ink)
+
+
+## SLUICE-01：新开的路画金色实线，淹掉的路画蓝色水纹
+func _draw_gate(pos: Dictionary, width: float) -> void:
+	if gate.is_empty():
+		return
+	var a := canvas_to_view(pos[int(gate["open"][0])])
+	var b := canvas_to_view(pos[int(gate["open"][1])])
+	draw_line(a, b, Color(UiTheme.INK, 0.8), width + 5.0, true)
+	draw_line(a, b, GLOW_HOVER, width + 2.0, true)
+	a = canvas_to_view(pos[int(gate["flood"][0])])
+	b = canvas_to_view(pos[int(gate["flood"][1])])
+	var side := (b - a).orthogonal().normalized()
+	var wave := PackedVector2Array()
+	var steps := maxi(8, int(a.distance_to(b) / 3.0))
+	for i in steps + 1:
+		wave.append(a.lerp(b, float(i) / steps) + side * sin(float(i) * 3.0 / 14.0 * TAU) * 4.0)
+	draw_polyline(wave, Color(UiTheme.INK, 0.8), width + 5.0, true)
+	draw_polyline(wave, FLOOD, width + 2.0, true)
 
 
 ## 画布上一点 → 预览上画在哪（本地像素，含微放大）

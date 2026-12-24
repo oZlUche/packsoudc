@@ -1,0 +1,36 @@
+{
+  "id": "society_storm_record",
+  "display_name": "登记雷击木",
+  "display_names": {
+    "en": "Log the Timber"
+  },
+  "faction": "society",
+  "order": 6,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "society_storm_sample"
+  ],
+  "stages": [
+    {
+      "goal": "hand_in",
+      "where": "camp",
+      "params": {
+        "id": "struck_timber"
+      },
+      "text": "把雷击木交给协会",
+      "texts": {
+        "en": "Hand the timber over to the Society"
+      }
+    }
+  ],
+  "funds": 40,
+  "quote": "趁它还噼啪响，快拿来。",
+  "quotes": {
+    "en": "Bring it over while it still crackles."
+  },
+  "client": "协会研究员",
+  "clients": {
+    "en": "Society researcher"
+  }
+}

@@ -32,10 +32,13 @@ signal log_toggled(open: bool)
 ## 平衡检测方案 §8.1：玩家跳到底 / 拖了时间轴（观看记录用；[method seek] 里重放那一遍不算播放）
 signal skipped
 signal seeked(t: float)
+## 回放正要放到 [param t] 秒，这一刻的事件还没上屏
+signal advancing(t: float)
 ## 435：伤害统计变了（喂进一条我方造成的伤害、或者从头重放清零了）
 signal meter_changed
 
 const SPEEDS := GameSettings.BATTLE_SPEEDS
+const ECHO_FLASH := 0.4     # RIDGE-BOSS-03
 ## 167：倍速的罗马数字（悬浮窗写它；不写阿拉伯数字）
 const SPEED_NUMERALS := {1: "Ⅰ", 2: "Ⅱ", 4: "Ⅳ"}
 ## 167：原来底下那行常驻说明，挪进播放键的悬浮窗
@@ -61,6 +64,8 @@ const BOARD_SCALE := 1.0
 const LOG_BOARD_SCALE := 2.0 / 3.0
 ## 272：铜面板里战记栏的高（面板仍放得进 1000 高）
 const LOG_HEIGHT := 106.0
+## 星轨触发时那条线亮多久（秒）
+const STAR_FLASH := 0.8
 ## 451（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
 const LOG_FONT_SIZE := 16
 const LOG_PAD_Y := 4
@@ -177,6 +182,7 @@ func play(result: BattleResult, names: Array = []) -> void:
 		for uid in raw:
 			secs[uid] = StatMath.to_float(int(raw[uid]))
 		_overlays[i].reset(secs)
+		_overlays[i].missing_from = MissingHour.seen_in(result.log) if i == 1 else -1     # HOUR-BOSS-03
 		_overlays[i].now = 0.0
 	_line_next = 0
 	if _ticker != null:
@@ -267,7 +273,9 @@ static func block_tip(p_panel: CombatantPanel) -> String:
 
 static func block_tip_parts(p_panel: CombatantPanel) -> Dictionary:
 	var lines: Array[String] = []
-	for i in p_panel.block_layers.size():
+	if not p_panel.block_pick.is_empty():     # P07-L1-20：马库斯协防 —— 主盾、副盾折算、其他来源、生效
+		lines.append_array(P07MarcusGuardRun.lines(p_panel.block_pick, p_panel.item_names))
+	for i in (0 if not p_panel.block_pick.is_empty() else p_panel.block_layers.size()):
 		var l: Dictionary = p_panel.block_layers[i]
 		var who := UiText.t("battle.innate") if String(l["id"]) == "innate" else String(p_panel.item_names.get(int(l["uid"]), l["id"]))
 		lines.append("%s %d%s" % [who, int(l["value"]), UiText.t("battle.block_active") if i == 0 else UiText.t("battle.block_spare")])
@@ -301,11 +309,12 @@ func _on_buff_unhovered() -> void:
 
 ## 103 第 7 条：把一方的棋盘交给回放（只读展示）。uid 和日志里的一致（就是编译它的那张，[member CombatantSpec.board]）。
 ## 冷却遮罩盖在上面，跟着回放时刻（含倍速）转
-func set_board(side: int, board: GridInventory) -> void:
+func set_board(side: int, board: GridInventory, terrain := {}) -> void:
 	if side < 0 or side >= _board_slots.size() or board == null:
 		return
 	var view := _boards[side]
 	view.inventory = board
+	view.terrain = terrain
 	_board_slots[side].custom_minimum_size = view.custom_minimum_size * board_scale()
 	view.scale = Vector2.ONE * board_scale()
 	_board_slots[side].visible = true
@@ -327,6 +336,12 @@ func log_box() -> PanelContainer:
 func add_bar_button(c: Control) -> void:
 	if _bar != null:
 		_bar.add_child(c)
+
+
+## 时间轴旁边再摆一样（赌徒的反押键）
+func add_beside_timeline(c: Control) -> void:
+	_bar.add_child(c)
+	_bar.move_child(c, _timeline.get_index() + 1)
 
 
 func log_button() -> IconButton:
@@ -652,6 +667,7 @@ func _process(delta: float) -> void:
 	if not _playing or _result == null:
 		return
 	_now += delta * SPEEDS[_speed_idx]
+	advancing.emit(_now)
 	_drain_until(_now)
 	_sync_overlays()
 	_clock.text = UiText.t("battle.clock") % _now
@@ -798,6 +814,11 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("steps") and e.side < _overlays.size():
 					_overlays[e.side].note_step(e.get_int(&"uid"), e.get_int(&"next"), e.get_int(&"steps"))     # 175：法杖轮读到第几颗
 		BattleEvent.EFFECT_RESOLVED:
+			if e.get_name(&"effect") == Terrain.EFFECT and e.payload.has("moved"):     # TERRAIN-01：地板转了一下
+				var moved: Dictionary = e.payload["moved"]
+				for uid: Variant in moved:
+					_overlays[e.side].hurry_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(int(moved[uid])))
+				return
 			if e.get_name(&"effect") == &"marcus_relay_rotation":
 				if e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].shorten_cycle(
@@ -805,10 +826,110 @@ func _apply(e: BattleEvent) -> void:
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
 				return
+			if String(e.payload.get("effect", "")) == StarLines.EFFECT:     # STAR-LINES-01：那条线上的几件一起亮
+				if e.side >= 0 and e.side < _overlays.size():
+					if e.payload.has("previous_ready"):
+						_overlays[e.side].shorten_cycle(e.get_int(&"target"), StatMath.to_float(e.get_int(&"previous_ready")), StatMath.to_float(e.get_int(&"ready_at")))
+					if not _suppress_popups:
+						for uid: int in e.payload.get("uids", []):
+							_overlays[e.side].flash(uid, StatMath.to_float(e.time), STAR_FLASH)
+				return
+			if e.get_name(&"effect") == Gloves.FALCON and e.side >= 0 and e.side < _overlays.size():     # GLOVE-01：手套上转着歇的那几秒
+				_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
+				return
+			if e.get_name(&"effect") in [RuleBreakers.CLASP, RuleBreakers.TURNED, RuleBreakers.FLAME]:     # UNIQUE-02
+				if e.payload.has("ready_at") and e.payload.has("uid") and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
+				var word := RuleBreakers.popup(e)
+				if word != "" and not _suppress_popups and e.side >= 0 and e.side < _panels.size():
+					_panels[e.side].popup_text(word, Color.PALE_GREEN, _popup_scale())
+				return
+			if String(e.payload.get("effect", "")) == Instruments.EFFECT:     # INSTR-01：合上时亮一条线；推迟、提前的那把冷却跟着挪
+				var rung := Instruments.target_side(e)
+				if e.payload.has("target") and rung >= 0 and rung < _overlays.size():
+					match String(e.payload.get("phase", "")):
+						Instruments.PAIR:
+							if not _suppress_popups:
+								_overlays[rung].link(e.get_int(&"uid"), e.get_int(&"target"), StatMath.to_float(e.time))
+						Instruments.DELAY:
+							_overlays[rung].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+						Instruments.HURRY:
+							_overlays[rung].hurry_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"fp")))
+				return
+			if String(e.payload.get("effect", "")) == FlaskToss.EFFECT:     # FLASK-01：扔中了没用，飘在对手那边
+				var fizzled := FlaskToss.popup(e)
+				if fizzled != "" and not _suppress_popups and e.side >= 0 and 1 - e.side < _panels.size():
+					_panels[1 - e.side].popup_text(fizzled, Color.LIGHT_GRAY, _popup_scale())
+				return
+			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT, ElkAntler.EFFECT, FrostCrown.EFFECT, HiveSwarm.EFFECT]:     # MAP04-C、MAP05-D、MAP06-D
+				if not _suppress_popups and e.side >= 0 and e.side < _panels.size() and e.get_name(&"phase") != &"charge":
+					var text := _boss_line(e)
+					_panels[e.side].popup_text(text, Color.PALE_GREEN, _popup_scale())
+				return
 			if e.get_name(&"effect") == MagusMirror.EFFECT:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(MagusMirror.message(e), Color.SKY_BLUE, _popup_scale())
 				return
+			if String(e.payload.get("effect", "")) == StaggerWeapons.EFFECT:     # TRINKET-01：被停的每把武器冷却往后推
+				var hit_side := e.get_int(&"target_side")
+				if hit_side >= 0 and hit_side < _overlays.size():
+					for held: int in e.payload.get("targets", []):
+						_overlays[hit_side].delay_cycle(held, StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"amount")))
+			if e.get_name(&"effect") == ThunderFall.EFFECT:     # MAP03-C：预告时目标亮起，劈中后那件的冷却往后推
+				if e.side >= 0 and e.side < _overlays.size() and e.get_int(&"target") > 0:
+					var target := e.get_int(&"target")
+					if e.get_name(&"phase") == &"hit":
+						_overlays[e.side].delay_cycle(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.HOLD))
+					if not _suppress_popups:
+						_overlays[e.side].flash(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.WARN))
+				return
+			if e.get_name(&"effect") == BranchSnare.EFFECT:     # MAP06-D：缠住的那把亮着、冷却往后推
+				if e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(BranchSnare.HOLD))
+					if not _suppress_popups:
+						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(BranchSnare.HOLD))
+				return
+			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
+				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
+				if e.payload.has("gap"):     # HOUR-BOSS-03：到点的等这一段过完
+					for i in _overlays.size():
+						var late: Dictionary = e.payload["late"][i]
+						for uid in late:
+							_overlays[i].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(int(late[uid])))
+				if e.payload.has("listed") and e.side >= 0 and e.side < _overlays.size():     # RUINS-BOSS-03
+					_overlays[e.side].listed[e.get_int(&"round")] = e.payload["listed"]
+					_overlays[e.side].queue_redraw()
+				if e.payload.has("lamp") and e.side >= 0 and e.side < _overlays.size():     # MINE-BOSS-03
+					var lit: Array = e.payload["lamp"]
+					_overlays[e.side].lamp = Rect2i(int(lit[0]), int(lit[1]), int(lit[2]), int(lit[3]))
+				if e.payload.has("phase") and e.payload.has("weapon") and not _suppress_popups and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].flash(e.get_int(&"weapon"), StatMath.to_float(e.time), ECHO_FLASH)     # RIDGE-BOSS-03：回声用的是哪件
+				for uid in e.payload.get("stopped", []):
+					if e.side >= 0 and e.side < _overlays.size():
+						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来
+							_overlays[e.side].fall(int(uid), StatMath.to_float(e.time))
+							continue
+						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
+						if not _suppress_popups:
+							_overlays[e.side].flash(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
+				return
+			if e.get_name(&"effect") == FeatherSnatch.EFFECT:     # RIDGE-BOSS-02：抓走的那件亮着、冷却停到丢回来
+				if e.get_name(&"phase") == &"grab" and e.get_int(&"target") > 0 and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))
+					if not _suppress_popups:
+						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))
+				return
+			if e.get_name(&"effect") == BeatClash.EFFECT:     # ELITE-01：停下的那一方，每把武器的冷却往后推
+				var loser := e.get_int(&"loser", -1)
+				if loser >= 0 and loser < _overlays.size():
+					for uid: int in e.payload.get("stopped", []):
+						_overlays[loser].delay_cycle(uid, StatMath.to_float(e.time), StatMath.to_float(BeatClash.HOLD))
+						if not _suppress_popups:
+							_overlays[loser].flash(uid, StatMath.to_float(e.time), StatMath.to_float(BeatClash.HOLD))
+				return
+			if e.get_name(&"effect") == OreCarts.EFFECT:
+				return     # 伤害数字自己会跳，战报有「第几车」
 			if e.get_name(&"effect") == BattleEvent.EFFECT_CLOCK_VENT:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					if e.get_name(&"phase") == &"hold" and e.get_int(&"request") == 2:
@@ -1161,6 +1282,9 @@ func _build_footer() -> void:
 	add_child(_report)     # 不进排版，一直藏着
 
 
+## P07-L1-15：底栏右半（「继续」右边那一块，宿主摆战后的余额行；没有底栏 = null）
+func footer_right() -> Control:
+	return _footer.get_child(_footer.get_child_count() - 1) as Control if _footer != null and _footer.get_child_count() >= 2 else null
 ## QA-Earth-Facts（主 Codex 裁定 A 为主、B 兜底）：一块事实装进本侧的卷框 —— 宽到「继续」边上留 [constant FACTS_GAP]、
 ## 高到底栏高为止；超出只在本侧竖着卷，点击也只落在卷框里（不压时间轴和播放键）。没有事实整块藏着、不接输入
 func _frame_facts(half: Control, box: BattleFactsBox, left: bool) -> void:
@@ -1256,3 +1380,19 @@ func set_header_visible(v: bool) -> void:
 
 func header_visible() -> bool:
 	return _header != null and _header.visible
+
+
+## MAP04-C、MAP05-D 首领规则的战斗飘字
+static func _boss_line(e: BattleEvent) -> String:
+	match e.get_name(&"effect"):
+		MotherRevive.EFFECT:
+			return MotherRevive.message(e)
+		ColossusWeigh.EFFECT:
+			return ColossusWeigh.message(e)
+		ElkAntler.EFFECT:
+			return ElkAntler.message(e)
+		FrostCrown.EFFECT:
+			return FrostCrown.message(e)
+		HiveSwarm.EFFECT:
+			return HiveSwarm.message(e)
+	return ""

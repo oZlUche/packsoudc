@@ -18,6 +18,7 @@ static func _start(t: TestCase, game, value: int) -> RunState:
 	var s = game.base()
 	for i in s._chapters.size():
 		if s._chapters[i].id == &"free_mode":
+			s._chapters[i] = preload("res://tests/run/p04_formal.gd").route_chapter(s._chapters[i])     # 路线与耗时写死了：后加的事件先不算
 			s.choose_chapter(i)
 	s.next_page()
 	s.next_page()
@@ -130,6 +131,7 @@ static func _trip(t: TestCase, game, mode: String) -> void:
 
 static func frame_edges(t: TestCase, root: Window) -> void:
 	t.begin("Q84 商队、灾变与异常回退")
+	RoadWagon.allowed = false     # EXTRACT-01：有货车的局没有商队，这几个种子验的是商队
 	for value in [1,6,17]:
 		var game = Setup._game(root, "q84edge")
 		var r := _start(t,game,value)
@@ -146,6 +148,7 @@ static func frame_edges(t: TestCase, root: Window) -> void:
 			_edges(t,r)
 		game.free()
 		S.cleanup("q84edge")
+	RoadWagon.allowed = true
 
 
 static func _edges(t: TestCase, r: RunState) -> void:

@@ -1,0 +1,61 @@
+{
+  "id": "ring_counter",
+  "lines": [
+    {
+      "key": "open",
+      "text": "一圈，一年。让我数数你。",
+      "texts": {
+        "en": "One ring, one year. Let me count yours."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别打岔，数到哪了……",
+      "texts": {
+        "en": "Do not interrupt. Where was I..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "林子里不许见火！",
+      "texts": {
+        "en": "No fire in the wood!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "中间空了一圈。",
+      "texts": {
+        "en": "There is a hollow ring in the middle."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "不数了。",
+      "texts": {
+        "en": "No more counting."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的圈，快到头了。",
+      "texts": {
+        "en": "Your rings are nearly done."
+      }
+    },
+    {
+      "key": "win",
+      "text": "数完了。",
+      "texts": {
+        "en": "Counted."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "还差……一圈……",
+      "texts": {
+        "en": "One ring... short..."
+      }
+    }
+  ]
+}

@@ -28,6 +28,13 @@ cards = {
 "qual": false,
 "role_text": "确认三解后，可单独刷新一张候选，每级一次。仅出现本轮未见类型，没有后备时不可刷新。"
 },
+"card_astrologer_borrow": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "星轨线尾多读盘外紧挨着的一件，开战再按它的元素给一种增益：地加护甲，水加首次治疗，火加首次命中，风缩短首次等待。"
+},
 "card_astrologer_colors": {
 "character": "astrologer",
 "kind": "explore",
@@ -71,12 +78,26 @@ cards = {
 "qual": false,
 "role_text": "武器自主出手时，每件同元素的其他物品降低百分之二耐力消耗。每级再降百分之二，最多计五件。"
 },
+"card_astrologer_god": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "四件或五件道具按次序接进一条星轨，就借来神明的一张牌，仍算无信者。"
+},
 "card_astrologer_guide": {
 "character": "astrologer",
 "kind": "explore",
 "max": 0,
 "qual": true,
 "role_text": "每图选择归航或征途，沿星路每步叠加3%生命护甲或5%直伤，最多六步。第3、6星归航有机会获得材料，征途加快首次出手。归航终点可取回一件沿路遗物，征途核心开场额外出手。偏航暂停。"
+},
+"card_astrologer_join": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "三件不同元素的道具紧挨着排成一行或一列，中间那件主属性提高百分之二十。三件都在同一条星轨上时，中间那件每战首次生效再加百分之五十。"
 },
 "card_astrologer_oracle": {
 "character": "astrologer",
@@ -178,6 +199,13 @@ cards = {
 "qual": false,
 "role_text": "每实际失去一颗探索体力，最大生命和每秒回耐各增加5%／10%／15%。战内立即生效，战外留给下一战。"
 },
+"card_brutus_harden": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
+},
 "card_brutus_haul": {
 "character": "brutus",
 "kind": "explore",
@@ -226,13 +254,6 @@ cards = {
 "max": 5,
 "qual": false,
 "role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
-},
-"card_brutus_harden": {
-"character": "brutus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
 },
 "card_brutus_recover": {
 "character": "brutus",
@@ -301,6 +322,225 @@ cards = {
 "card_carry": {
 "kind": "explore"
 },
+"card_collector_annex": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展示柜最大可以调到7×7，还能继续加宽、加高。在背包里调整大小。",
+"weight": 80
+},
+"card_collector_bounty": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "战前可以在私人商店雇佣射手，每名 80 金，最多三名。下一战第 1、3、5 秒各射一箭，每箭造成敌人最大生命 12% 的物理伤害。提前打完不退钱。",
+"weight": 80
+},
+"card_collector_catalog": {
+"after": "card_collector_opening",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级再开放六种展柜组合。",
+"weight": 85
+},
+"card_collector_column": {
+"after": "card_collector_annex",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "展示柜的最大宽度+1，最多到棋盘边。",
+"weight": 65,
+"when": "collector_column"
+},
+"card_collector_craft": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里紫色及以上的工艺品和装备，巡展得到的金币多 25%，每级再加 25%。",
+"weight": 85
+},
+"card_collector_crowd": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里所有展品，巡展得到的金币多 10%，每级再加 10%。",
+"weight": 100
+},
+"card_collector_dazzle": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里蓝色及以上的材料和零件，巡展得到的金币多 20%，每级再加 20%。",
+"weight": 80
+},
+"card_collector_demo": {
+"after": "card_collector_opening",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展示柜外正在使用的武器、盾牌、护甲和饰品，也把自己的材质算进战斗组合。它们照常战斗，不计入展柜估值。",
+"weight": 85
+},
+"card_collector_dividend": {
+"after": "card_collector_invest",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每到一处，得到累计投资额 0.1% 的金币，每级再加 0.1%。",
+"weight": 70
+},
+"card_collector_gilded": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "开战时，获得相当于身上金币 1% 的【护甲】，每级再加 1%，不扣钱。",
+"weight": 85
+},
+"card_collector_handbook": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "依次开放三种展览。武备展：武器、盾牌各1件，金币+20%。百工展：零件2件、工艺品1件，金币和经验各+15%。自然展：自然物3件，经验+30%。",
+"weight": 100
+},
+"card_collector_invest": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "私人商店里可以花金币投资，逐级换上更好的货，最高一级能买到红色武器。",
+"weight": 95
+},
+"card_collector_light": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展示柜里的展品总重依次降低50%、75%、100%。取出来就恢复原重。",
+"weight": 90
+},
+"card_collector_opening": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。",
+"weight": 95
+},
+"card_collector_order": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "私人商店可以选定一类货，下一批里同样稀有度的货中，这一类出现的机会依次变为 2、3、5 倍。",
+"weight": 85
+},
+"card_collector_pass": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "借来一张贵宾通行证。放在展示柜外的包里，战斗前可以付钱绕过对手：普通敌人60金，精英180金。对首领和猎手无效。离开时归还。",
+"weight": 100
+},
+"card_collector_plain": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里白色和绿色的展品，巡展得到的金币多 30%，每级再加 30%。",
+"weight": 95
+},
+"card_collector_pomp": {
+"after": "card_collector_wealth",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "财大气粗的比例依次提高到 7%、9%、11%。",
+"weight": 85
+},
+"card_collector_regular": {
+"after": "card_collector_pass",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "用贵宾通行证绕行的费用依次降低15%、30%、45%。",
+"weight": 75
+},
+"card_collector_row": {
+"after": "card_collector_annex",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "展示柜的最大高度+1，最多到棋盘边。",
+"weight": 65,
+"when": "collector_row"
+},
+"card_collector_squander": {
+"after": "card_collector_wealth",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "本趟花掉的金币，有一半也计入财大气粗的伤害。拿到这张牌之前花的也算。",
+"weight": 80
+},
+"card_collector_throw": {
+"after": "card_collector_wealth",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "战前可以花掉一部分金币，造成同样多的【真实伤害】。第一级可花 10%，之后依次再开放 25%、50%。也可以不花。",
+"weight": 80
+},
+"card_collector_tour": {
+"character": "collector",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "依次开放两种展览。远行展：补给1件、材料2件，金币+20%。猎获展：野兽部位2件，金币+15%，经验+10%。",
+"weight": 85
+},
+"card_collector_wealth": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "开战时，造成相当于身上金币 5% 的物理伤害，不扣钱。",
+"weight": 100
+},
+"card_collector_wild": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里的自然类展品，巡展得到的金币多 20%，每级再加 20%。",
+"weight": 80
+},
+"card_collector_worth": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展柜里展品的总价值也算作身上的金币，用来计算财大气粗的伤害和金甲的护甲。不能拿来付钱。",
+"weight": 90
+},
 "card_crit_chance": {
 "kind": "stat",
 "requires": "weapon"
@@ -326,6 +566,301 @@ cards = {
 "once": true,
 "requires": "element"
 },
+"card_gambler_alternate": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "连续两手换一种玩法，后一手猜中时，额外获得金币上限5%的金币。每张地图最多3次。"
+},
+"card_gambler_boost": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "从下一手起，押金币和体力猜中时，净赚的金币变为1.25倍。"
+},
+"card_gambler_change": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每打开一个宝箱，多得6金。最多三次。"
+},
+"card_gambler_eye": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "每张图第一次猜大小时，桌上多扣一张底牌：少算1件、照实算或者多算1件。押之前先告诉你哪一张不会开。"
+},
+"card_gambler_flip": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "赌输赢的战斗播放到一半之前，可以改押另一边，每手一次。改押后猜中只赚一半。押道具时不能用。从下一手起可用。"
+},
+"card_gambler_grit": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每输一手，此后每战开场获得6点临时护甲，最多30点。"
+},
+"card_gambler_high": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押4点体力、4件道具，金币上限变为最初的3倍多。每手最多押2件蓝色道具，其中1件可以换成紫色。本趟最多赢得1件紫色道具。",
+"when": "gambler_high"
+},
+"card_gambler_learn": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每手分出胜负得2点基础经验，猜中再加2点。"
+},
+"card_gambler_lining": {
+"character": "gambler",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "押之前现钱不到30金，赌输退回押金的20%。最多两次。"
+},
+"card_gambler_lucky": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "赌赢以后，下一场战斗自己的武器直接伤害+8%。两场之间赌了几手，只看最后一手的输赢。最多三次。"
+},
+"card_gambler_owed": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "赌输以后，下一场战斗开战多24点护甲。两场之间赌了几手，只看最后一手的输赢。最多三次。"
+},
+"card_gambler_quit": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "拿到这张牌以后的头三次赌赢，每次多得5点基础经验。最多三次。"
+},
+"card_gambler_raise": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押3点体力、3件道具，金币上限变为最初的2倍。可以押蓝色道具，每手1件。",
+"when": "gambler_raise"
+},
+"card_gambler_step": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "赌赶路步数用完、只差1步时，可以多走1步，每手一次。从下一手起可用。"
+},
+"card_gambler_streak": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每连续猜中一手，武器直接伤害提高4个百分点，不设上限。输掉任何真实赌注就清零。"
+},
+"card_gambler_swap": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "猜大小揭晓后，可以把件数多算或少算1件，每手一次。换成猜中时，净赚最多是押金的一半。只改赌局，不改搜到的东西，押道具时不能用。从下一手起可用。"
+},
+"card_gardener_botany": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每种作物本趟第一次搜到时，依次得到1点、2点、3点经验。",
+"weight": 100
+},
+"card_gardener_bounty": {
+"after": "card_gardener_saveseed",
+"also": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "移栽收获的每件作物，有25%的概率多给一份同种种子。每多选一次，概率再加25%，最多四次。"
+},
+"card_gardener_campfire": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "在背包旁开锅。放入1、2、3件食物，花1、2、3步做出一份料理。合上菜谱的可以带出，其余做成一格野炊料理，吃下后持续3、5、7步。"
+},
+"card_gardener_chew": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "吃过东西后，下一场战斗开场依次获得最大生命3%、6%、9%的护甲。连着吃不叠加。",
+"weight": 90
+},
+"card_gardener_fence": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "被作物围住的道具不计负重，也可以借棋盘或背包的一条边封口。",
+"weight": 80
+},
+"card_gardener_fungus": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "得到一只2×2的菌袋。里面装着完整作物或种子时，每徒步走到3个新地点，菌袋就往前长1格。转动菌袋可以换方向。菌袋不带回营地。"
+},
+"card_gardener_graft": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "武器出手时轮流触发挨着它的作物。主食返还三成耐力，蔬菜把两成伤害变成护甲，水果按伤害的15%治疗，药材把三成伤害变成毒素，三秒内发作。",
+"weight": 100
+},
+"card_gardener_herbalist": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "可以直接服用药材作物，清除一个持续的负面效果。没有可清除的，就在下一场战斗生命首次降到一半时，恢复已损生命的25%。药材也能当蔬菜下锅。"
+},
+"card_gardener_herbs": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "包里没有的作物，搜到的机会依次提高50%、100%、150%。搜到作物的总机会不变。",
+"weight": 85
+},
+"card_gardener_hypha": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "装着作物或种子的菌袋，每走到一个新地点，有20%的概率多攒1点生长。每多选一次，概率再加20%，最多三次。"
+},
+"card_gardener_light": {
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "携带的作物重量依次降低10%、20%、30%、40%。",
+"weight": 100
+},
+"card_gardener_parasite": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "菌袋长到普通背包跟前时，把那只包也变成菌袋，格子和里面的东西都不变。被寄生的包每格多1点负重，撤离后恢复原样。"
+},
+"card_gardener_pluck": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每个搜索点第一次搜到东西时，依次有15%、30%、45%的机会多得一件水果。",
+"weight": 95
+},
+"card_gardener_prune": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "挨着作物的武器，每场第一次出手的等待依次缩短15%、30%、45%。",
+"weight": 90
+},
+"card_gardener_resow": {
+"after": "card_gardener_saveseed",
+"also": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "首次选择一种方式：收获后在原地再种一轮，或把这一轮带到下一处空白地点种下。之后每多选一次，收获时包里的种子多长1步，最多四次。"
+},
+"card_gardener_saveseed": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每生吃、下锅或亲手移栽一件完整作物，得到一份同种种子。种子装在包里会慢慢长回原作物，也可以拿去移栽。"
+},
+"card_gardener_sides": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "包里每有一种能直接吃的水果，每场第一次耗耐力的武器出手依次少耗5%、10%、15%，最多算三种。",
+"weight": 85
+},
+"card_gardener_spirit": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每只菌袋每3秒发射一次孢子，不耗耐力，伤害随菌袋的格数提高。袋里的作物决定怎么发射，武器、盾牌、配件和种子各附加一种效果。"
+},
+"card_gardener_stroll": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每吃满4件、3件、2件食物，返还1点倒计时。",
+"weight": 75
+},
+"card_gardener_thorn": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "带着作物时，每场第一次被攻击打掉护甲，依次按掉甲量的25%、50%、75%反击。",
+"weight": 80
+},
+"card_gardener_transplant": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "站在已经结清的空白地点，花1步种下一件完整作物或一份种子，再走3步成熟。回来搜索一次，得到1件原作物和1件其他作物。同一地点可以一直种。"
+},
+"card_gardener_weave": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "连在一起的作物算一丛，贴着同一丛的道具彼此算相邻。武器能嫁接整丛作物。",
+"weight": 90
+},
+"card_gardener_woods": {
+"after": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "当前地图每有一处林地或农田，直接伤害和耐力回复各提高2%。没去过的林地、没收过的成熟农田算两处。"
+},
 "card_hp_flat": {
 "kind": "stat"
 },
@@ -339,6 +874,20 @@ cards = {
 "qual": false,
 "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
 },
+"card_marcus_array": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "圈内每面盾自身格挡铜至桂冠加1／1／1.5／2／2.5点，每次复选再加0.5点。持有守纪时，连上的盾阵也算圈内。"
+},
+"card_marcus_banner": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "军功牌正上方一格为授勋位。开战时，授勋位上的武器主属性按军功牌铜、银、金、鎏金、桂冠提高10%、15%、20%、25%、30%。"
+},
 "card_marcus_combined": {
 "character": "marcus",
 "kind": "explore",
@@ -346,19 +895,34 @@ cards = {
 "qual": false,
 "role_text": "近战和远程武器交替自主出手，后者的直接伤害每层提高10%。双标签或无类别武器中断。"
 },
-"card_marcus_formation": {
+"card_marcus_cover": {
 "character": "marcus",
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "不同武器连续成功自主出手，返还后一件实付耐力的25%，与磨合相加。"
+"role_text": "军功牌正交对侧为另一件武器或盾牌时，本侧武器直接伤害提高15%。两端都是武器时双方都受益，同件只计一次。"
 },
-"card_marcus_relay": {
+"card_marcus_cross": {
 "character": "marcus",
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。后续普通升级可选轮番上阵。"
+"role_text": "军功牌所在的行和列延伸到棋盘边，线上的武器获得当前军功圈加成的一半；与原圈重叠时取高。"
+},
+"card_marcus_discipline": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "整组盾里只要有一面贴牌，副盾计入比例由40%改为80%，并以最强贴牌盾自身格挡的120%保底，与组值取高。与贴牌盾直接或间接共边相连的盾都算圈内。后续普通升级可选盾墙。"
+},
+"card_marcus_each": {
+"after": "card_marcus_banner",
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "需要旗手。授勋位上的非武器也按同档授勋与留勋，每次复选非武器再加5个百分点。"
 },
 "card_marcus_fit": {
 "character": "marcus",
@@ -367,6 +931,13 @@ cards = {
 "qual": false,
 "role_text": "连续自主发动不同武器，后者每层返还实付耐力的5%。"
 },
+"card_marcus_formation": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "不同武器连续成功自主出手，返还后一件实付耐力的25%，与磨合相加。"
+},
 "card_marcus_hold": {
 "character": "marcus",
 "kind": "explore",
@@ -374,12 +945,48 @@ cards = {
 "qual": false,
 "role_text": "每次实际格挡后，每层恢复格挡量10%的耐力。庇护不计。"
 },
+"card_marcus_line": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "实际格挡量的40%储为反攻，储至有效格挡的200%时自动释放，或由下一次武器命中提前释放，造成等于储备的普通物理伤害。不耗耐、不算轮击、不连锁。庇护、护甲、闪避不积累。"
+},
 "card_marcus_march": {
 "character": "marcus",
 "kind": "explore",
 "max": 5,
 "qual": false,
 "role_text": "武器、盾牌和防具在操练折算后每层减重百分之五，最多五层。"
+},
+"card_marcus_merit": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "军功牌正上方一格为授勋位。每次晋阶，授勋位上的武器主属性留下提高，银、金、鎏金、桂冠依次为7.5%、10%、12.5%、15%，本趟内挪动也保留。授勋位空着时，之后每胜补发一笔。"
+},
+"card_marcus_opening": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "与军功牌共边的武器，首次等待统一至其中最短值，同刻按上、右、下、左顺序。后续冷却照旧。"
+},
+"card_marcus_rearguard": {
+"after": "card_marcus_discipline",
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "需要守纪。与阵内盾共边的武器获得军功牌当前阶的完整原生圈增益，不传授勋或贴牌资格。"
+},
+"card_marcus_relay": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。后续普通升级可选轮番上阵。"
 },
 "card_marcus_relay_rotation": {
 "after": "card_marcus_relay",
@@ -396,13 +1003,6 @@ cards = {
 "qual": false,
 "role_text": "每件武器本战首次自主发动后，每层提高基础每秒回耐的3%，最多计三件。"
 },
-"card_marcus_opening": {
-"character": "marcus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "与军功牌共边的武器，首次等待统一至其中最短值，同刻按上、右、下、左顺序。后续冷却照旧。"
-},
 "card_marcus_steady": {
 "character": "marcus",
 "kind": "explore",
@@ -410,12 +1010,27 @@ cards = {
 "qual": false,
 "role_text": "与军功牌共边的每件武器，本战首次直接攻击每层提高10%伤害。"
 },
+"card_marcus_upkeep": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "每携带一种不同的武器或盾牌，所有装备的主属性提高2%，每次复选每种再加2个百分点。同名只计一次。"
+},
 "card_marcus_veteran": {
 "character": "marcus",
 "kind": "explore",
 "max": 0,
 "qual": true,
 "role_text": "本趟每首次击败一个敌种，最大生命增加2%，精英增加3%，首领增加5%。已击败的敌种也计入，同种只计一次。"
+},
+"card_marcus_wall": {
+"after": "card_marcus_discipline",
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "需要守纪。阵内每面盾每有一面共边的阵内友盾，自身格挡提高10%，每选一次再加10%。同一邻盾只计一次。"
 },
 "card_mechanist_amplify": {
 "after": "card_mechanist_train",
@@ -585,6 +1200,104 @@ cards = {
 "qual": false,
 "role_text": "每级降低从动件调用耐力消耗百分之八。"
 },
+"card_merchant_choice": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "开新单时，从两个目的地里挑一个，远的那个多十五金。"
+},
+"card_merchant_double": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "可以同时接两单。整张图的单数上限不变。"
+},
+"card_merchant_fed": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "手上有运输单时，耐力回复 +2。可以反复选。"
+},
+"card_merchant_haggle": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每交一单，本趟在商店买东西便宜百分之四，最多百分之十六。"
+},
+"card_merchant_hug": {
+"character": "merchant",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "背包里挨着承运货的道具，急速 +10%。每级再加 10%。"
+},
+"card_merchant_keep": {
+"character": "merchant",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "每家店第一次成交后，店里多摆出 1 件稀有以上的货。每级再加 1 件。"
+},
+"card_merchant_porter": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "承运货不计重。开战时，背包里每件承运货给十二点护甲。"
+},
+"card_merchant_ramp": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "本趟第二单起，每单报酬比上一单多十金。"
+},
+"card_merchant_regular": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每走进一家没去过的商店，得八金和五点经验。"
+},
+"card_merchant_rush": {
+"character": "merchant",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "交货时行动钟还剩一半以上，多得 12 金。每级再加 12 金。"
+},
+"card_merchant_sample": {
+"character": "merchant",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "这一趟头一次卖出的东西，每种多得 4 金。每级再加 4 金。"
+},
+"card_merchant_split": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "承运货拆成两个单格包，两个都送到才算交货。"
+},
+"card_merchant_waiver": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每张图第一次绕行或打发猎手不花代价。"
+},
+"card_merchant_weigh": {
+"character": "merchant",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "开战时身上每有 50 金，武器伤害 +1%，最多 +8%。每级再加一份。"
+},
 "card_next_search": {
 "kind": "explore",
 "oneshot": "search"
@@ -603,6 +1316,13 @@ cards = {
 "qual": false,
 "role_text": "持有回头捡时，每次有效回访有25%、50%或75%概率再捡一件同池材料或零件。"
 },
+"card_scavenger_assemble": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "休息点可用三件材料或零件拼出一件临时装备，离场时变回原件。立即学会单手武器、小盾牌和配件三张蓝图。"
+},
 "card_scavenger_ballast": {
 "character": "scavenger",
 "kind": "explore",
@@ -616,6 +1336,15 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "每级增加白色每摞上限两件、绿色一件。"
+},
+"card_scavenger_book": {
+"after": "card_scavenger_assemble",
+"character": "scavenger",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "随机学会两张没学过的蓝图：双手武器、远程武器、护甲、特殊装备。",
+"weight": 0.8
 },
 "card_scavenger_bundle": {
 "character": "scavenger",
@@ -668,6 +1397,15 @@ cards = {
 "qual": true,
 "role_text": "整理时消耗亚麻布卷、羊毛呢或熟皮革，在包边缝一格。本趟有效。"
 },
+"card_scavenger_polish": {
+"after": "card_scavenger_assemble",
+"character": "scavenger",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "拼装时品质最低的一件按高一档／两档换算，最高算红色。实物不变。",
+"weight": 0.75
+},
 "card_scavenger_pressure": {
 "after": "card_scavenger_launcher",
 "character": "scavenger",
@@ -675,6 +1413,14 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "单发伤害或护身弹抵挡上限提高15%／30%／45%。"
+},
+"card_scavenger_retain": {
+"after": "card_scavenger_transfer",
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "取词条时有25%、50%或75%概率留下一件纯零件。"
 },
 "card_scavenger_return": {
 "character": "scavenger",
@@ -722,11 +1468,116 @@ cards = {
 "qual": false,
 "role_text": "已开放堆叠的物品覆盖补丁格时上限增加1／2／3。移出时超额落地。"
 },
+"card_scavenger_transfer": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "拆装备时可放弃全部产物，把它的一条普通词条临时移到另一件同类装备上，占空位或盖住一条。每件只留一条，离场复原。"
+},
 "card_stamina_flat": {
 "kind": "stat"
 },
 "card_stamina_pct": {
 "kind": "stat"
+},
+"card_tamer_both": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "带走幼崽以后，仍可从这场的战利品里拿走一件。"
+},
+"card_tamer_cage": {
+"character": "tamer",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "兽栏外的宠物计重减少一半。"
+},
+"card_tamer_fed": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "本趟每带走一只幼崽，所有宠物直接伤害加百分之四。选牌前带走的也算。可以重复选择。"
+},
+"card_tamer_gnaw": {
+"character": "tamer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "宠物每自主出手四次，自己的下一次直接伤害加百分之四十。最多三次。"
+},
+"card_tamer_guard": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "开战时，每只宠物给你六点护甲。可以重复选择。"
+},
+"card_tamer_lead": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "棋盘上位置最高的宠物是头狼，同高取靠左的一只。它每次自主出手，其余宠物的冷却各推进自身间隔的百分之十。"
+},
+"card_tamer_litter": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "互相占住伙伴格的两只宠物，直接伤害各加百分之十。可以重复选择。"
+},
+"card_tamer_lone": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "棋盘上只有一只宠物时，它的直接伤害变为三倍，并视为自己的伙伴格已被占住。"
+},
+"card_tamer_mixed": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "伙伴格也认武器。宠物按自己的配合效果生效，武器当作那只伙伴。"
+},
+"card_tamer_romp": {
+"character": "tamer",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "打赢一场以后，下一场宠物首次出手提前零点五秒，最早为开战时。最多两次。"
+},
+"card_tamer_share": {
+"character": "tamer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "在休息点休息后，下一场开战时每只宠物给你八点护甲。最多三次。"
+},
+"card_tamer_swap": {
+"character": "tamer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "开战十秒时，出手最少的宠物立刻出手一次。一样少时取靠上靠左的。最多三次。"
+},
+"card_tamer_trail": {
+"character": "tamer",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "带着两只以上宠物时，每张图头两步不花倒计时。最多两次。"
+},
+"card_tamer_whistle": {
+"character": "tamer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "所有宠物首次出手提前零点四秒，最早为开战时。最多三次。"
 },
 "card_vitality": {
 "kind": "explore"
@@ -1330,6 +2181,7 @@ cards = {
 "once": true
 },
 "god_skill_fist": {
+"excludes": ["god_skill_hundred"],
 "god": "skill",
 "kind": "god",
 "qual": true
@@ -1383,6 +2235,66 @@ cards = {
 "god": "skill",
 "kind": "god",
 "upgrade_of": "god_skill_guard"
+},
+"god_skill_heavy": {
+"after": "god_skill_hundred",
+"excludes": ["god_skill_juggle", "god_skill_hold"],
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.8,
+"when": "skill_heavy"
+},
+"god_skill_heavy_up": {
+"after": "god_skill_heavy",
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.5
+},
+"god_skill_hold": {
+"after": "god_skill_hundred",
+"excludes": ["god_skill_juggle", "god_skill_heavy"],
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.8,
+"when": "skill_hold"
+},
+"god_skill_hold_up": {
+"after": "god_skill_hold",
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.5
+},
+"god_skill_hundred": {
+"excludes": ["god_skill_fist"],
+"god": "skill",
+"kind": "god",
+"qual": true,
+"when": "skill_hundred"
+},
+"god_skill_hundred_up": {
+"god": "skill",
+"kind": "god",
+"upgrade_of": "god_skill_hundred",
+"weight": 0.7
+},
+"god_skill_juggle": {
+"after": "god_skill_hundred",
+"excludes": ["god_skill_heavy", "god_skill_hold"],
+"god": "skill",
+"kind": "god",
+"once": true,
+"when": "skill_juggle"
+},
+"god_skill_juggle_up": {
+"after": "god_skill_juggle",
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.5
 },
 "god_skill_parry": {
 "god": "skill",

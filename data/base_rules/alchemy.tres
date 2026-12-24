@@ -6,3 +6,4 @@
 script = ExtResource("1_rhg8c")
 id = &"alchemy"
 display_name = "炼金术"
+refuse_ids = Array[StringName]([&"wet_letter", &"named_envelope", &"lent_umbrella", &"child_button"])

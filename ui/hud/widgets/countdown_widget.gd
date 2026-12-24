@@ -71,6 +71,9 @@ func watch() -> Array[Signal]:
 	var f := _erosion()
 	if f != null:
 		sigs.append(f.advanced)
+	var food := FoodModule.of(run)
+	if food != null:
+		sigs.append(food.food_changed)     # 吃东西也可能拨回倒计时
 	return sigs
 
 
@@ -323,7 +326,7 @@ func erosion_marks() -> Array[float]:
 	if f == null or cd == null or f.is_total() or f.mechanic == null:
 		return out
 	var pct := run.difficulty.countdown_percent if run.difficulty != null else 0
-	var at := f.next_at_action
+	var at := f.next_at_action + BorrowedUmbrella.saved_steps(run)     # CHAIN-03
 	for i in f.max_band - f.eroded_bands:
 		@warning_ignore("integer_division")
 		if at * (100 + maxi(0, pct)) / 100 > cd.limit():
@@ -420,6 +423,9 @@ func tip_parts() -> Dictionary:
 			lines.append(UiText.t("hud.nearest_closed") % p)
 		else:
 			lines.append(UiText.t("hud.nearest_closes") % (num % PaidExtracts.closes_at(node)))
+	var bell := BellModule.of(run)
+	if bell != null and bell.owed() > 0:
+		lines.append(UiText.t("bell.owed") % [bell.owed(), BellModule.plan_text(bell.parts)])     # BELL-01
 	var ero := erosion_line()
 	if ero != "":     # 11-30：侵蚀一句，粗体红字（悬浮窗是深底，用调色板里随底色变的红，不用刻痕那种暗红）
 		lines.append("[b][color=%shp]%s[/color][/b]" % [p, ero])

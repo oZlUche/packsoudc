@@ -59,6 +59,200 @@
     {
       "bag": "war_pack",
       "weight": 0.15
+    },
+    {
+      "bag": "cargo_rack"
+    },
+    {
+      "bag": "cargo_rack_braced",
+      "weight": 0.4
+    },
+    {
+      "bag": "cargo_rack_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "return_pack"
+    },
+    {
+      "bag": "escort_pouch"
+    },
+    {
+      "bag": "shuttle_case"
+    },
+    {
+      "bag": "lab_case_2",
+      "weight": 1.1
+    },
+    {
+      "bag": "lab_case_3",
+      "weight": 0.44
+    },
+    {
+      "bag": "lab_case_4",
+      "weight": 0.165
+    },
+    {
+      "bag": "map_folder_2",
+      "weight": 1.1
+    },
+    {
+      "bag": "map_folder_3",
+      "weight": 0.44
+    },
+    {
+      "bag": "map_folder_4",
+      "weight": 0.165
+    },
+    {
+      "bag": "prayer_pouch_2",
+      "weight": 0.8
+    },
+    {
+      "bag": "prayer_pouch_3",
+      "weight": 0.32
+    },
+    {
+      "bag": "prayer_pouch_4",
+      "weight": 0.12
+    },
+    {
+      "bag": "twin_sack_2",
+      "weight": 0.9
+    },
+    {
+      "bag": "twin_sack_3",
+      "weight": 0.36
+    },
+    {
+      "bag": "twin_sack_4",
+      "weight": 0.135
+    },
+    {
+      "bag": "mirror_pack"
+    },
+    {
+      "bag": "mirror_pack_fine",
+      "weight": 0.4
+    },
+    {
+      "bag": "mirror_pack_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "rift_bag"
+    },
+    {
+      "bag": "rift_bag_long",
+      "weight": 0.4
+    },
+    {
+      "bag": "rift_bag_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "patch_bag"
+    },
+    {
+      "bag": "patch_bag_fine",
+      "weight": 0.4
+    },
+    {
+      "bag": "patch_bag_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "greed_pouch"
+    },
+    {
+      "bag": "greed_pouch_thick",
+      "weight": 0.4
+    },
+    {
+      "bag": "greed_pouch_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "alchemy_pack_2",
+      "weight": 0.8
+    },
+    {
+      "bag": "alchemy_pack_3",
+      "weight": 0.4
+    },
+    {
+      "bag": "alchemy_pack_4",
+      "weight": 0.2
+    },
+    {
+      "bag": "bottomless_sack_2"
+    },
+    {
+      "bag": "bottomless_sack_3",
+      "weight": 0.4
+    },
+    {
+      "bag": "bottomless_sack_4",
+      "weight": 0.15
+    },
+    {
+      "bag": "journal_bag_2",
+      "weight": 0.8
+    },
+    {
+      "bag": "journal_bag_3",
+      "weight": 0.3
+    },
+    {
+      "bag": "journal_bag_4",
+      "weight": 0.1
+    },
+    {
+      "bag": "rescue_pack_2",
+      "weight": 0.9
+    },
+    {
+      "bag": "rescue_pack_3",
+      "weight": 0.36
+    },
+    {
+      "bag": "rescue_pack_4",
+      "weight": 0.135
+    },
+    {
+      "bag": "escape_pack"
+    },
+    {
+      "bag": "escape_pack_wide",
+      "weight": 0.4
+    },
+    {
+      "bag": "escape_pack_large",
+      "weight": 0.15
+    },
+    {
+      "bag": "share_pack_2",
+      "weight": 1.1
+    },
+    {
+      "bag": "share_pack_3",
+      "weight": 0.44
+    },
+    {
+      "bag": "share_pack_4",
+      "weight": 0.165
+    },
+    {
+      "bag": "seedling_case_2",
+      "weight": 1.1
+    },
+    {
+      "bag": "seedling_case_3",
+      "weight": 0.44
+    },
+    {
+      "bag": "seedling_case_4",
+      "weight": 0.165
     }
   ]
 }

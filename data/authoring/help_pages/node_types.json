@@ -5,9 +5,9 @@
     "en": "Node Types"
   },
   "category": "map",
-  "text": "从出生点出发，越往深处走，危险越大，收获也往往越好。拿到望远镜后，悬停查看地点详情。\n\n战斗点和精英点都有敌人把守。打赢精英会留下宝箱，可以稍后回来开。击败最深处的核心首领就能撤离。\n\n搜索点可以反复搜索，次数有限。资源点出产当地材料。解锁材料倾向后，每次搜索都能从当地材料中选择一种。\n\n长按宝箱或按住确认键开锁。品质越高，耗时越久。开箱不会引发搜索遭遇，里面可能藏着珍宝。\n\n商店可以买卖，休息点能恢复体力。事件点会遇到故事和选择，随机点要等抵达才揭晓。撤离点能带你离开，免费撤离点还能托付道具。",
+  "text": "从出生点出发，越往深处走，危险越大，收获也往往越好。拿到望远镜后，悬停查看地点详情。\n\n战斗点和精英点都有敌人把守。打赢精英会留下宝箱，可以稍后回来开。击败最深处的核心首领就能撤离。\n\n搜索点可以反复搜索，次数有限。资源点出产当地材料。解锁材料倾向后，每次搜索都能从当地材料中选择一种。\n\n长按宝箱或按住确认键开锁。品质越高，耗时越久。开箱不会引发搜索遭遇，里面可能藏着珍宝。有的箱子拴着铃、带夹层，或是装着秤盘，走到旁边的点就认得出。\n\n商店可以买卖，休息点能恢复体力。事件点会遇到故事和选择，随机点要等抵达才揭晓。撤离点能带你离开，免费撤离点还能托付道具。",
   "texts": {
-    "en": "You begin at a starting point. Deeper rings tend to hold greater dangers and richer rewards. With the Spyglass, hover over a node to scout it.\n\nBattle and elite nodes have guards. Defeat an elite to leave a chest you can open later. Defeat the boss at the Core to extract.\n\nSearch spots allow several attempts. Resource nodes yield local materials. Once you unlock material selection, choose a local material on each search.\n\nHold down the mouse button on a chest or hold Confirm to unlock it. Better chests take longer. Chests can contain treasures and never trigger search encounters.\n\nTrade at shops and recover Vitality at rest spots. Events offer choices. Random nodes reveal their type on arrival. Extract at exits or entrust items at free exits."
+    "en": "You begin at a starting point. Deeper rings tend to hold greater dangers and richer rewards. With the Spyglass, hover over a node to scout it.\n\nBattle and elite nodes have guards. Defeat an elite to leave a chest you can open later. Defeat the boss at the Core to extract.\n\nSearch spots allow several attempts. Resource nodes yield local materials. Once you unlock material selection, choose a local material on each search.\n\nHold down the mouse button on a chest or hold Confirm to unlock it. Better chests take longer. Chests can contain treasures and never trigger search encounters. Some are belled, have a false bottom or work by scale, and you can tell from the next node.\n\nTrade at shops and recover Vitality at rest spots. Events offer choices. Random nodes reveal their type on arrival. Extract at exits or entrust items at free exits."
   },
   "related": [
     "random_node",
@@ -15,7 +15,8 @@
     "rest_point",
     "safe_box",
     "search_point",
-    "extraction_and_defeat"
+    "extraction_and_defeat",
+    "odd_chests"
   ],
   "see_items": [
     "spyglass"

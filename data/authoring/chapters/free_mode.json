@@ -500,7 +500,13 @@
   "chapter_events": {
     "event": {
       "event_cracked_foundry": 1,
-      "event_ward_recess": 1
+      "event_ward_recess": 1,
+      "event_ruin_well": 1,
+      "event_ruin_toll": 1,
+      "event_ruin_armor": 1,
+      "event_guild_drying": 1,
+      "event_envoy_seal": 1,
+      "event_side_medicine": 1
     }
   },
   "economy_rules": "standard",
@@ -509,10 +515,19 @@
   "main_role": "entry",
   "main_successor": "clockwork_hourglass",
   "boss_ticket": "ticket_standard",
+  "map_drops": {
+    "snapped_string": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  },
   "coaches": {
     "map": "free_mode_map"
   },
   "departure_event": "briefing_legion",
+  "spot_share": 0.2,
+  "hands_share": 0.2,
+  "old_event_share": 0.35,
   "step_limit": 36,
   "build_sample": true,
   "chest_skin": "imperial_camp"

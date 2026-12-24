@@ -1,0 +1,14 @@
+{
+  "id": "mended_all",
+  "display_name": "都修好了",
+  "display_names": {
+    "en": "All Mended"
+  },
+  "description": "把主图上坏掉的 {amount} 处都修好。",
+  "descriptions": {
+    "en": "Mend all {amount} broken places on the main maps."
+  },
+  "order": 32,
+  "kind": "mended",
+  "amount": 6
+}

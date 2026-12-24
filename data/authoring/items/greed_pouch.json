@@ -1,0 +1,24 @@
+{
+  "id": "greed_pouch",
+  "display_name": "贪婪之囊",
+  "display_names": {
+    "en": "Greedy Pouch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "greed",
+    "per": 30,
+    "armor": 4,
+    "cap": 8
+  }
+}

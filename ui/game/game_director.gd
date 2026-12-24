@@ -30,6 +30,16 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.FORGE: "res://ui/game/forge_screen.gd",     # 175：铸炉（叠层）
 	GameFlow.Screen.RANSOM: "res://ui/game/ransom_screen.gd",     # 256：求饶的天平（叠层）
 	GameFlow.Screen.MESSENGER: "res://ui/game/messenger_screen.gd",     # P06-1：信使托付（叠层）
+	GameFlow.Screen.FIRE: "res://ui/game/fire_screen.gd",     # MAP05-B：火堆（叠层）
+	GameFlow.Screen.CART: "res://ui/game/cart_screen.gd",     # HIDDEN-04：矿车的车斗（叠层）
+	GameFlow.Screen.WAGON: "res://ui/game/wagon_screen.gd",     # EXTRACT-01：货车的车厢（叠层）
+	GameFlow.Screen.SPOT: "res://ui/game/spot_screen.gd",     # SEARCH-01：架子、枯井、兽窝（叠层）
+	GameFlow.Screen.HANDS: "res://ui/game/hands_screen.gd",     # HANDS-01：事件里动手摆的小板子（叠层）
+	GameFlow.Screen.LINK: "res://ui/game/link_screen.gd",     # LINK-01：回营还是接着走（叠层）
+	GameFlow.Screen.TROPHY: "res://ui/game/trophy_screen.gd",     # TROPHY-01：首领留下的大件，搬不搬（叠层）
+	GameFlow.Screen.MOVING: "res://ui/game/moving_screen.gd",     # AREA-02：板车（叠层）
+	GameFlow.Screen.TENDER: "res://ui/game/tender_screen.gd",     # HUNTER-04：收拾的人的板车（叠层）
+	GameFlow.Screen.WELL: "res://ui/game/well_screen.gd",     # AREA-03：井（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
@@ -75,12 +85,18 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON, GameFlow.Screen.SPOT, GameFlow.Screen.TENDER, GameFlow.Screen.LINK, GameFlow.Screen.HANDS, GameFlow.Screen.TROPHY,
 ]
 
 
 func _ready() -> void:
 	_font = UiPalette.cjk_font()
+	var trial := MapPlaytest.take()     # 476：从地图制作器试玩 —— 用试玩自己的存档，每次从新档开始
+	if trial != "":
+		save_path = MapPlaytest.RUN_PATH
+		meta_path = MapPlaytest.META_PATH
+		RunSave.remove(save_path)
+		MetaSave.remove(meta_path)
 	var items := ItemDatabase.new()
 	items.load_dir()
 	var enemies := EnemyDatabase.new()
@@ -110,6 +126,8 @@ func _ready() -> void:
 	flow.help_pages = GameFlow.load_help_pages()     # 114：百科
 	# 校准记录（073）：正式游戏每走一步记一份玩家配置到 user://calibration/，木桩工具吃它
 	flow.recorder = CalibrationRecorder.new() if flow.profile == &"" else CalibrationRecorder.new(SliceProfile.CALIBRATION + "/snapshots.jsonl", SliceProfile.CALIBRATION + "/runs.jsonl")
+	if trial != "":
+		flow.recorder = CalibrationRecorder.new(MapPlaytest.LOG_DIR + "/snapshots.jsonl", MapPlaytest.LOG_DIR + "/runs.jsonl")
 	flow.save_path = save_path
 	flow.meta_path = meta_path
 	flow.settings_path = SliceProfile.settings_path(flow.profile, settings_path)
@@ -155,11 +173,35 @@ func _ready() -> void:
 	ItemTooltip.recipe_probe = flow.knows_recipe     # 305：悬浮窗只列玩家知道的配方
 	ItemTooltip.item_probe = flow.has_met
 	flow.run_changed.connect(_on_run_changed)     # 101 第 5 刀：只属于一局的 UI 接线（信仰探针）
+	ItemTooltip.new_place_probe = _tooltip_new_place     # PAGES-02：挎包变好后悬浮窗跟着写；营地里也要
 	flow.derive_techs()     # 110 / 120：新档也按进度表推算科技派生值
 	flow.check_achievements()     # 091：读档后补算（老存档、新加的成就）
 	flow.apply_item_locks()
 	flow.to_main_menu()
 	warm_up()
+	if trial != "":
+		_begin_trial(trial)
+
+
+## 476：试玩制作器手上的那张图。规则、敌人、事件借 [param chapter_id] 那一章，教程当作已通，带一套标准行装
+func _begin_trial(chapter_id: String) -> void:
+	if not MapPlaytest.spec.is_empty():
+		var why := NodeTrial.enter(flow, MapPlaytest.spec)     # 477：试用台挑的一个环节
+		if why != "":
+			push_error("试用开不了：%s" % why)
+		return
+	var chapter := ContentPaths.load_asset("chapters", chapter_id) as ChapterDef
+	if chapter == null:
+		return
+	chapter = chapter.on_fixed_map(MapPlaytest.MAP_PATH)
+	flow.skip_prologue()
+	var kit: LoadoutDef = null
+	for l in flow.loadouts:
+		if l.id == &"standard":
+			kit = l
+	var who := flow.characters_for(chapter)
+	if flow.begin(chapter, kit, randi_range(1, 1_000_000), [] as Array[int], who[0] if not who.is_empty() else null) == null:
+		push_error("试玩开不了局：%s" % chapter_id)
 
 
 #region 启动预热（236 第七项）
@@ -327,11 +369,48 @@ func overlay() -> GameScreen:
 ## 101 第 5 刀：接线在这边 —— [GameFlow] 只发 [signal GameFlow.run_changed] 并提供 [method GameFlow.faith_status]，不认识 ui
 func _on_run_changed(state: RunState) -> void:
 	HeartBreak.owed = 0
+	if is_instance_valid(_heart_break):     # 换局 / 回主菜单：还在演的劈心一起摘掉（落点体力条也要没了）
+		_heart_break.skip()
+	_heart_break = null
 	if state != null and not state.vitality.changed.is_connected(_on_vitality_changed):
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
+	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
+	ItemTooltip.star_probe = Callable() if state == null else func() -> GridInventory: return state.board
+	ItemTooltip.boots_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return BootsRun.tip_line(state, inst)     # GLOVE-01
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
+	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
+		var kits := KitModule.of(state)
+		var field := FieldBagModule.of(state)
+		var line := field.tip_line(inst) if field != null else ""
+		var packs := PackBagModule.of(state)
+		if line == "" and packs != null:
+			line = packs.tip_line(inst)
+		if GardenerSeeds.is_seed(inst):     # GARDENER-02
+			line = GardenerSeeds.tip_line(state, inst)
+		if FungusBag.is_fungus(inst):     # GARDENER-04
+			line = GardenerFungus.tip(state, inst)
+		if line == "" and kits != null:
+			line = kits.tip_line(inst)
+		var trade := TradeKitModule.of(state)     # KIT-03
+		if line == "" and trade != null:
+			line = trade.tip_line(inst)
+		if line == "":
+			line = Night.lamp_line(state, inst)     # NIGHT-01
+		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
+		var more := spec.tip(inst) if spec != null else ""
+		return "\n".join([line, more]).strip_edges() if more != "" else line
+	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
+	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+func _tooltip_new_place(def: ItemDef) -> int:
+	return LogPages.every_of(def, flow.meta) if flow != null else def.bag_new_place_every
+
+
+func _tooltip_flesh(inst: ItemInstance) -> Dictionary:
+	return BruteRagePerk.tip_row(flow.run, inst, flow.sell_ratio()) if flow != null and flow.run != null else {}
 
 
 func _tooltip_player_spec(board: GridInventory) -> CombatantSpec:
@@ -516,7 +595,7 @@ func close_codex() -> void:
 
 
 ## 472：本局回放簿（同百科：一层盖在最上面，叉 / Esc 关）；[param path] = 选中哪一场（空 = 最近一场）
-func open_replays(path: String = "") -> void:
+func open_replays(path: String = "", dir: String = "") -> void:
 	close_replays()
 	_replays = ReplayBookScreen.new()
 	_replays.screen = -1
@@ -525,7 +604,7 @@ func open_replays(path: String = "") -> void:
 	_replays.back = close_replays
 	_replays.z_index = CODEX_Z - 1     # 词条小窗里点开的百科压在它上面
 	add_child(_replays)
-	_replays.open({"path": path})
+	_replays.open({"path": path, "dir": dir})
 
 
 func close_replays() -> void:
@@ -566,6 +645,7 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 		_overlay.z_index = OVERLAY_Z
 		add_child(_overlay)
 		_overlay.open(payload)
+		_overlay.hint_first()     # HINT-01
 		var tw: Tween = null
 		if prev != null:
 			_overlay.call("intro_from", prev)
@@ -589,10 +669,10 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 	else:
 		_drop_overlay()
 		_drop_minimized()     # 换了屏（走了一步、结算……）：藏着的那一屏也过期了
-	if _base != null and _base.screen == screen:
+	if _base != null and _base.screen == screen and not bool(payload.get("rebuild", false)):
 		_base.refresh()
 		return
-	if _base != null:
+	if _base != null:     # QA-Action-Ledger ten-write：payload 带 rebuild = 这一局整个换过（写档没成功退回），同一屏也得重造
 		_base.queue_free()
 		_base = null
 	_base = _make(screen, payload)

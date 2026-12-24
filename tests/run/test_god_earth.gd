@@ -139,6 +139,23 @@ static func run_myriad_and_rock(t: TestCase) -> void:
 	for uid in EarthHeaven.uids_of(got, EarthHeaven.GROUND):
 		extra += ItemWeight.of_in(run.board.get_item(uid), run.board) * 0.5
 	t.eq(run.carry_weight(), w0 + roundi(extra), "磐石：大地加重一半（+%d）" % roundi(extra))
+	# 408（作者 12-12）：选牌窗按现在的背包预览 —— 开场护甲 = 大地格数 × 8（升级 16），负重 = 上面多出来的
+	for id in [&"leather_armor", &"round_shield", &"iron_spear"]:
+		run.board.try_add(ItemInstance.create(run.items.get_def(id)))
+	extra = 0.0
+	for uid in EarthHeaven.uids_of(EarthHeaven.roles(run.board), EarthHeaven.GROUND):
+		extra += ItemWeight.of_in(run.board.get_item(uid), run.board) * 0.5
+	var cells := 0
+	for uid in EarthHeaven.uids_of(EarthHeaven.roles(run.board, true), EarthHeaven.GROUND):
+		cells += run.board.get_item(uid).def.cell_count()
+	var pv := EarthHeavenPerk.rock_preview(lv, &"god_earth_rock")
+	t.check(cells > 0, "背包里有大地（%d 格）" % cells)
+	t.eq(int(pv["armor"]), cells * 8, "磐石预览：开场护甲 %d 格 × 8" % cells)
+	t.eq(int(pv["weight"]), roundi(extra), "磐石预览：负重和真加的一样")
+	t.eq(int(EarthHeavenPerk.rock_preview(lv, &"god_earth_rock_up")["armor"]), cells * 16, "升级：× 16")
+	t.eq(int(EarthHeavenPerk.effect_for(lv, run.board, run).armor_gain), int(pv["armor"]) + roundi(float(EarthHeavenPerk.stone_bonus(lv, run.board)["armor"])), "预览和开战真给的护甲一致")
+	t.check(LevelPickPanel.preview_text(lv, &"god_earth_rock").contains(str(cells * 8)), "牌面那一行：%s" % LevelPickPanel.preview_text(lv, &"god_earth_rock"))
+	t.eq(LevelPickPanel.preview_text(lv, &"god_earth_sky"), "", "别的牌没有这一行")
 	run.dispose()
 
 
@@ -509,7 +526,7 @@ static func frame_dig_from_map(t: TestCase, root: Window) -> void:
 	# 回到地图
 	flow.screen = GameFlow.Screen.MAP
 	var src := FileAccess.get_file_as_string("res://ui/game/map_screen.gd")
-	t.check(src.contains("if s == GameFlow.Screen.MAP:\n\t\t\t_maybe_dig.call_deferred()"), "回到地图那一下接着试发掘")
+	t.check(src.contains("if s == GameFlow.Screen.MAP:\n\t\t\t_maybe_changed.call_deferred()\n\t\t\t_maybe_dig.call_deferred()"), "回到地图那一下接着试发掘")
 	map._maybe_dig()
 	t.eq(flow.screen, GameFlow.Screen.SEARCH, "回到地图：进了搜索屏")
 	var s := run.events.current_search

@@ -25,7 +25,7 @@ static func run_pool(t: TestCase) -> void:
 	t.not_null(pool, "standard 包池在")
 	if pool == null:
 		return
-	t.eq(pool.entries.size(), 15, "十五个包（刻符布袋）")
+	t.eq(pool.entries.size(), 66, "六十六个包（刻符布袋；BAG-HAUL-01 三档运输架与折返包；BAG-FIELD-01 四种三档；BAG-PACK-01、BAG-PACK-02 各四种三档；BAG-PACK-03 两只；ESCAPE-BAG-01 三档；KIT-03 分猎包、育苗匣各三档）")
 	for e in pool.entries:
 		t.check(c.items.get_def(e.bag) != null and c.items.get_def(e.bag).is_bag and e.weight > 0.0, "%s 是包、权重 > 0" % e.bag)
 	t.eq(c.chapter.bag_pool, &"standard", "第一章用 standard")

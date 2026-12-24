@@ -47,6 +47,17 @@ var _trying_strip: FrameStrip = null
 var _open_strip: FrameStrip = null
 var _closed_tex: Texture2D = null
 var _open_tex: Texture2D = null
+## CHEST-01：特别的箱子（[ChestTemper]）：箱子底下那一条（缠铃的键 / 夹层的轮廓和撬开键）、秤盘箱的两块棋盘
+var temper: StringName = &""
+var lower_open := false     # 上层拿完了，箱子开着，看得见夹层
+var act_key: ScrollKey = null
+var lower_view: LootView = null
+var pan: GridInventory = null
+var picked: Array[int] = []     # 放上秤盘的，背包里的编号
+var _pan_view: InventoryView = null
+var _bag_view: InventoryView = null
+var _pan_uids := {}     # 秤盘上的预览编号 → 背包里的编号
+const PAN_SIZE := Vector2i(6, 5)
 ## 背景图（作者 2026-10-17）：原图大小、宝箱落地线（原图像素，0 = 没写，居中排）、深浅
 var _bg_size := Vector2.ZERO
 var _foot_y := 0.0
@@ -66,6 +77,8 @@ func open(payload: Dictionary) -> void:
 		node = flow.run.current_node()
 	rarity = ChestPlacer.rarity_of(node)
 	skin = _load_skin(ChestPlacer.skin_of(node))
+	temper = ChestTemper.of(node)
+	lower_open = ChestTemper.lower_waiting(node)
 	var seconds := 1.0
 	var decay := 2.0
 	if flow != null and flow.run != null:
@@ -101,10 +114,15 @@ func open(payload: Dictionary) -> void:
 	view.custom_minimum_size = _closed_tex.get_size() * ART_SCALE if _closed_tex != null else PLACEHOLDER_SIZE
 	center.add_child(view)
 
+	if temper == ChestTemper.SCALE:
+		_center.visible = false
+		_build_scale()
+	elif temper != &"":
+		_build_strip()
 	_close_corner(UiText.t("chest.back_tip"), leave)     # 作者 12-05：右上角 ×（不抢焦点：确认键是开锁键），左下的「回地图」删了
 	resized.connect(place_chest)
 	place_chest()
-	say(UiText.t(TEXT_IDLE))
+	say(UiText.t("chest.%s_say" % ("lower" if lower_open else String(temper))) if temper != &"" else UiText.t(TEXT_IDLE))
 
 
 ## 背景图写了落地线：把宝箱那一列上下挪，让箱底（[constant FOOT_SHARE]）落在图上那块亮处（背景按 cover 铺，跟着窗口算）。
@@ -139,7 +157,7 @@ static func _load_skin(id: StringName) -> ChestSkinDef:
 #region 公开动作（测试直接调）
 ## 按下（鼠标在宝箱上按下 / 确认键按下）
 func press(by_key: bool = false) -> bool:
-	if hold == null or opening:
+	if hold == null or opening or lower_open or temper == ChestTemper.SCALE:
 		return false
 	if by_key:
 		_by_key = true
@@ -193,6 +211,173 @@ func leave() -> bool:
 	if hold == null or not hold.can_leave() or opening:
 		return false
 	return flow.leave_chest()
+#endregion
+
+
+#region CHEST-01 特别的箱子
+func first_things() -> Array:
+	match temper:
+		ChestTemper.BELL:
+			return [[&"chest_bell", FirstMetNote.rect_of.bind(act_key)]]
+		ChestTemper.SCALE:
+			return [[&"chest_scale", FirstMetNote.rect_of.bind(_pan_view)]]
+		&"":
+			return []
+	return [] if lower_open else [[&"chest_twin", FirstMetNote.rect_of.bind(view)]]
+
+
+## 箱子底下那一条：拴着铃的 = 缠铃的键；有夹层的上层拿完了 = 两件的轮廓和撬开键
+func _build_strip() -> void:
+	var row := _hbox(16)
+	row.name = "TemperStrip"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	row.offset_top = -120.0
+	row.offset_bottom = -20.0
+	if temper == ChestTemper.BELL:
+		act_key = ScrollKey.make("", muffle)
+		_sync_bell()
+	elif lower_open:
+		var box := GridInventory.new(PAN_SIZE, 0, false)
+		var ids := ChestTemper.lower(node)
+		for i in ids.size():
+			var def := flow.items.get_def(ids[i])
+			if def != null:
+				box.try_add(ItemInstance.create_preview(def, 0, i + 1), true)
+		lower_view = LootView.new()     # 没亮出来的只画轮廓
+		lower_view.label_font = font
+		lower_view.inventory = _fit(box)
+		lower_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)     # 箱子右边：底下那点地方摆不下两件的轮廓
+		row.anchor_left = 0.5
+		row.offset_left = PLACEHOLDER_SIZE.x * 0.5
+		row.offset_right = 0.0
+		row.alignment = BoxContainer.ALIGNMENT_BEGIN
+		row.offset_top = 40.0
+		row.offset_bottom = 280.0
+		lower_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(lower_view)
+		act_key = ScrollKey.primary(UiText.t("chest.pry"), pry, true)
+		act_key.sub = UiText.t("chest.pry_cost") % flow.run.events.chest_rules().pry_cost
+		act_key.custom_minimum_size.y = 64.0
+	if act_key != null:
+		act_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(act_key)
+
+
+## 按里面的东西裁到刚好
+func _fit(box: GridInventory) -> GridInventory:
+	var far := Vector2i.ONE
+	for raw in box.items():
+		for c in (raw as ItemInstance).cells():
+			far = far.max(c + (raw as ItemInstance).origin + Vector2i.ONE)
+	var out := GridInventory.new(far, 0, false)
+	for raw in box.items():
+		var inst := raw as ItemInstance
+		out.place(inst, inst.origin, inst.rotation)
+	return out
+
+
+func _sync_bell() -> void:
+	var cloth := ChestTemper.cloth(flow.run)
+	act_key.disabled = cloth == null or not ChestTemper.will_ring(node)
+	if not ChestTemper.will_ring(node):
+		act_key.text = UiText.t("chest.quiet" if ChestTemper.flag(node, "muffled") else "chest.rung")
+	else:
+		act_key.text = UiText.t("chest.muffle") % Names.of(cloth.def) if cloth != null else UiText.t("chest.no_cloth")
+
+
+## 用一件布缠住铃
+func muffle() -> bool:
+	var ok := not opening and flow.muffle_chest(node)
+	_sync_bell()
+	return ok
+
+
+## 撬开夹层
+func pry() -> bool:
+	return lower_open and flow.pry_chest(node)
+
+
+## 秤盘箱：左边秤盘，右边背包。点一件放上去，再点拿回来；按了「放进去」才算数，在那之前背包一件都不动
+func _build_scale() -> void:
+	var panel := _centered_panel(Vector2.ZERO)
+	var row := _hbox(24)
+	panel.add_child(row)
+	var left := _vbox(10)
+	row.add_child(left)
+	pan = GridInventory.new(PAN_SIZE, 0, false)
+	_pan_view = InventoryView.make(pan, font)
+	_pan_view.select_mode = true
+	_pan_view.item_picked.connect(func(_v: InventoryView, uid: int) -> void: put_on(int(_pan_uids.get(uid, -1))))
+	left.add_child(_pan_view)
+	BoardFrame.wrap(_pan_view)
+	act_key = ScrollKey.primary(UiText.t("chest.scale_put"), weigh)
+	left.add_child(act_key)
+	_bag_view = InventoryView.make(flow.run.board, font, true)
+	_bag_view.select_mode = true
+	_bag_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_bag_view.dim_filter = func(it: ItemInstance) -> bool: return flow.run != null and ChestTemper.refusal(flow.run, it) == ""
+	_bag_view.item_picked.connect(func(_v: InventoryView, uid: int) -> void: put_on(uid))
+	row.add_child(_bag_view)
+	BoardFrame.wrap(_bag_view, "player")
+	BoardFrame.brown(_bag_view)
+	_sync_scale()
+
+
+## 背包里 [param uid] 这一件：没放就放上秤盘，放着就拿回来。返回秤盘变了没有
+func put_on(uid: int) -> bool:
+	var inst := flow.run.board.get_item(uid)
+	if inst == null:
+		return false
+	if picked.has(uid):
+		picked.erase(uid)
+	else:
+		var why := ChestTemper.refusal(flow.run, inst)
+		if why != "":
+			say(UiText.t("chest.x_full") if why == "x_full" else EscapeBag.tx(why))
+			return false
+		picked.append(uid)
+		if not _fill_pan():
+			picked.erase(uid)
+			say(UiText.t("chest.scale_no_room"))
+			_sync_scale()
+			return false
+	_sync_scale()
+	return true
+
+
+## 按 [member picked] 重摆秤盘；摆不下返回 false
+func _fill_pan() -> bool:
+	for raw in pan.items().duplicate():
+		pan.remove((raw as ItemInstance).uid)
+	_pan_uids.clear()
+	for i in picked.size():
+		var shown := ItemInstance.create_preview(flow.run.board.get_item(picked[i]).def, 0, i + 1)
+		if not pan.try_add(shown, true):
+			return false
+		_pan_uids[shown.uid] = picked[i]
+	return true
+
+
+func _sync_scale() -> void:
+	_fill_pan()
+	var need := ChestTemper.needs(node, flow.run.events.chest_rules())
+	var now := ChestTemper.total(flow.run, picked)
+	_overlay_frame.set_title(UiText.t("chest.scale_weight") % [now, need])
+	act_key.disabled = now < need
+	_bag_view.selected = {}
+	for uid in picked:
+		_bag_view.selected[uid] = true
+	_bag_view.queue_redraw()
+	_pan_view.queue_redraw()
+
+
+## 放进去，开箱
+func weigh() -> bool:
+	return flow.pay_scale(node, picked)
 #endregion
 
 
@@ -262,7 +447,7 @@ class ChestView extends Control:
 		var hold: LockHold = screen.hold
 		if hold == null:
 			return
-		var opened: bool = screen.opening
+		var opened: bool = screen.opening or screen.lower_open
 		var shake := Vector2.ZERO
 		var trying: FrameStrip = screen._trying_strip
 		if hold.is_holding() and trying.is_empty():

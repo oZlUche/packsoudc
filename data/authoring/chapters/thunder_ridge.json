@@ -105,18 +105,30 @@
       }
     }
   },
+  "local_hunter": "rope_cutter",
   "enemy_pool": "thunder_ridge",
   "drop_rule": "standard",
   "carry_rule": "standard",
   "encumbrance_rules": "standard",
   "node_rules": "standard",
+  "spot_share": 0.2,
+  "hands_share": 0.2,
+  "old_event_share": 0.35,
   "chapter_events": {
-    "event": {}
+    "event": {
+      "event_ridge_shrine": 1,
+      "event_ridge_cornice": 1,
+      "event_ridge_rods": 1,
+      "event_ridge_hut": 1,
+      "event_ridge_kite": 1,
+      "event_guild_drying": 1
+    }
   },
   "economy_rules": "standard",
   "order": 5,
   "requires_unlock": "prologue2_done",
   "main_role": "stage",
+  "main_successor": "sunken_mine",
   "boss_ticket": "ticket_elite",
   "rules": [
     "那边是一座只能往上爬的山。登上一层就回不了头，同一层可以来回走。",
@@ -125,5 +137,15 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 30,
-  "map_skin": "thunder_ridge"
+  "map_skin": "thunder_ridge",
+  "map_drops": {
+    "hollow_ring": {
+      "elite": 0.08,
+      "core": 0.3
+    },
+    "late_clasp": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

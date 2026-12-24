@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_weigh",
+  "display_name": "压秤",
+  "display_names": {
+    "en": "Weight on the Scale"
+  },
+  "tags": [
+    "card_merchant_weigh"
+  ]
+}

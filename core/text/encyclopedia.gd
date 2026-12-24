@@ -57,10 +57,17 @@ var _links: Dictionary = {}
 var items: ItemDatabase = null
 ## 图鉴点亮了没有：`func(id: StringName) -> bool`；无效 = 全当亮了
 var lit: Callable = Callable()
+## DISH-01：`func(配方 id) -> bool` 学会了没；要在某张图学会的配方，没学会不列
+var learned: Callable = Callable()
 ## 140：全部配方（「合成」页列出来）
 var recipes: Array[RecipeDef] = []
 ## 175：反应引发过没有：`func(id: StringName) -> bool`；无效 = 全当引发过。没引发过的反应页只写两种元素，不写效果
 var reaction_lit: Callable = Callable()
+## 跟着玩家走的几句，接在一页正文后面：`func(页 id) -> Array[String]`（DISPUTE-01 选过哪一边）
+var extra_lines: Callable = Callable()
+## CODEX-01：遇到过没有：`func(HelpPageDef.met) -> bool`；无效 = 全当遇到过。没遇到过的页只写在哪遇到
+var met: Callable = Callable()
+const FACTION_PAGE := "commissions"
 
 
 ## 造一本：手写的机制页 + 按当前内容生成的词条页
@@ -85,7 +92,7 @@ static func build(help: Array, item_db: ItemDatabase, p_recipes: Array = []) -> 
 			continue
 		var id := String(def.id)
 		e._pages[id] = {"id": id, "title": Names.of(def), "category": String(def.category), "group": "", "order": def.order,
-			"text": def.text_for(), "related": Array(def.related, TYPE_STRING, "", null), "items": Array(def.see_items, TYPE_STRING_NAME, "", null)}
+			"text": def.text_for(), "where": def.where_for(), "met": def.met, "related": Array(def.related, TYPE_STRING, "", null), "items": Array(def.see_items, TYPE_STRING_NAME, "", null)}
 		head.append(id)
 		e._links[Names.of(def)] = id     # 机制页的标题压过同名词条（「合成」先跳那一页）
 	head.append_array(e._order)
@@ -208,7 +215,7 @@ func _all_buffs() -> Dictionary:
 	for bid in ContentLibrary.buffs():
 		out[bid] = {"def": ContentLibrary.buffs()[bid], "from": [] as Array[StringName]}
 	var ids_: Array[StringName] = []
-	ids_.assign(items.ids())
+	ids_.assign(items.ids(true))
 	Ids.sort(ids_)
 	for id in ids_:
 		var found := Glossary.buffs_in_item(items.get_def(id))
@@ -301,6 +308,8 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 			var to := page_for(w)
 			return "[url=%s]%s[/url]" % [to, w] if to != "" and to != id else w,
 			func(w: String) -> String: return link_words(w, id))
+	if hidden(id):
+		return body
 	var tail: Array[String] = []
 	var rel: Array[String] = []
 	for r in p.get("related", []):
@@ -332,7 +341,23 @@ func _shown_text(id: String, p: Dictionary) -> String:
 	if String(p.get("group", "")) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
 		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
 		return (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
-	return String(p.get("text", ""))
+	var where := String(p.get("where", ""))
+	if where != "":
+		where = UiText.t("codex.where") % where
+	if hidden(id):
+		return where
+	var own: Array[String] = []
+	if where != "":
+		own.append(where)
+	if extra_lines.is_valid():
+		own.append_array(extra_lines.call(id))
+	return String(p.get("text", "")) + ("\n\n" + "\n".join(own) if not own.is_empty() else "")
+
+
+## CODEX-01：这一页讲的东西还没遇到过
+func hidden(id: String) -> bool:
+	var key := StringName(String((_pages.get(id, {}) as Dictionary).get("met", "")))
+	return key != &"" and met.is_valid() and not bool(met.call(key))
 
 
 ## 指向一页的链接（标题）
@@ -391,7 +416,7 @@ func recipe_lines() -> Array[String]:
 		return out
 	out.append(UiText.t("codex.recipes"))
 	for r in recipes:
-		if r.inputs.size() != 2:
+		if r.inputs.size() != 2 or (r.learned_at != &"" and learned.is_valid() and not bool(learned.call(r.id))):
 			continue
 		var ids_: Array[StringName] = [r.inputs[0], r.inputs[1], r.output]
 		var names: Array[String] = []

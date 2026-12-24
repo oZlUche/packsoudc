@@ -54,7 +54,7 @@ static func _trip(t: TestCase,game,mode: int,value: int) -> void:
 				if s.is_empty() or r.pending_loot==null or not r.pending_loot.has_item(received):
 					t.check(false,"原箱原物")
 					return
-				t.check(f.take_loot(received) and r.equip(received),"取货装包")
+				t.check(f.take_loot(received) and _equip_making_room(r,received),"取货装包")
 			elif dest==path.back() and f.screen==GameFlow.Screen.EVENT:
 				print("exit ",r.current_node().type," ",r.travel.current_id," ", CountdownModule.of(r).left()," ",PaidExtracts.closes_at(r.current_node()), " ", r.board.has_item(received))
 				t.check(f.extract(),"免费撤离")
@@ -66,7 +66,11 @@ static func _trip(t: TestCase,game,mode: int,value: int) -> void:
 		print("move ",dest," cost=",arrival-start," now=",arrival," settled=",r.travel.clock.total)
 		if mode==0 and dest==s.sites[0] or mode==1 and dest==s.sites[2] and received<0:
 			print("checkpoint ",dest," ",s.stage," key=",s.key_id," at=",s.key_at)
-			t.eq(game.base()._view.store_labels,LockedStoreView.labels(r),"实走刷新标记")
+			var shown: Dictionary = game.base()._view.store_labels.duplicate()
+			for id: int in shown.keys():
+				if PuzzleSpot.on(r.map.get_node(id)):
+					shown.erase(id)     # SEARCH-01：枯井这些点自己的字，不归仓库管
+			t.eq(shown,LockedStoreView.labels(r),"实走刷新标记")
 			t.check(f.save_and_quit() and f.continue_run(),"中途重读")
 			r = f.run
 			s = r.locked_store
@@ -85,3 +89,15 @@ static func _trip(t: TestCase,game,mode: int,value: int) -> void:
 	t.check(f.result.is_extracted() and delivered==(mode!=2) and s.opened==(mode!=2),"撤离带回")
 	t.eq(s.method,["key","back",""][mode],"方式")
 	f.finish_result()
+
+
+## 沿路捡的东西可能把包塞满：装不下就一件件扔掉散件腾地方
+static func _equip_making_room(r: RunState,uid: int) -> bool:
+	if r.equip(uid):
+		return true
+	for inst: ItemInstance in r.board.items():
+		if not inst.def.is_bag and inst.uid!=uid:
+			r.board.remove(inst.uid)
+			if r.equip(uid):
+				return true
+	return false

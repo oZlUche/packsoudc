@@ -95,103 +95,28 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	for rt in ctx.sides:
 		(rt as CombatantRuntime).bind_context(ctx)
 	ctx.refresh_event_index()
-	# 拾光：对持有 glimmer_pct 的一方，按其原定时最早自主武器缩短首次等待
-	for rt in ctx.sides:
-		var owner := rt as CombatantRuntime
-		if owner.glimmer_pct <= 0:
-			continue
-		var best_t := 9223372036854775807
-		var best_rt: RuleRuntime = null
-		for rule_rt in owner.rules:
-			var rrt := rule_rt as RuleRuntime
-			if rrt.source_uid == 0 or rrt.rule == null or not rrt.rule.is_valid() or owner.stopped_uids.has(rrt.source_uid) or not rrt.rule.trigger.is_self_driven():
-				continue
-			if not owner.tags_of(rrt.source_uid).has(&"weapon"):
-				continue
-			if not rrt.rule.cadence is CooldownCadence:
-				continue
-			var t := rrt.rule.cadence.next_time(RuleContext.create(ctx, owner, rrt), 0)
-			if t == Cadence.NEVER:
-				continue
-			if t < best_t or (t == best_t and best_rt != null and rrt.order < best_rt.order):
-				best_t = t
-				best_rt = rrt
-		if best_rt != null:
-			var pct := clampi(int(owner.glimmer_pct), 0, 100)
-			if pct > 0:
-				var reduced := maxi(0, roundi(float(best_t) * (100.0 - float(pct)) / 100.0))
-				best_rt.state[CooldownCadence.READY_AT] = reduced
+	for side in ctx.sides:
+		if (side as CombatantRuntime).role != null:
+			(side as CombatantRuntime).role.opening(ctx, side)     # 478
+		if (side as CombatantRuntime).trick != null:
+			(side as CombatantRuntime).trick.opening(ctx, side)     # MINE-BOSS-03
 
 	for side in ctx.sides:
-		preload("res://core/battle/guide_battle.gd").haste(ctx, side)
-
+		if not (side as CombatantRuntime).shuttle.is_empty():
+			ShuttleCase.prime(ctx, side)     # BAG-PACK-03
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime
 		ctx._schedule_opening(owner)
+	Terrain.open(ctx)     # TERRAIN-01
 	return ctx
 
 
-func _opening_team(owner: CombatantRuntime) -> Array:
-	var directions := owner.marcus_opening_directions
-	var by_weapon := {}
-	if directions.size() > 1:
-		for rule_rt: RuleRuntime in owner.rules:
-			var uid := rule_rt.source_uid
-			if not directions.has(uid) or owner.stopped_uids.has(uid) or rule_rt.buff != null:
-				continue
-			if rule_rt.rule == null or not rule_rt.rule.is_valid() or not rule_rt.rule.trigger.is_self_driven():
-				continue
-			var cadence := rule_rt.rule.cadence as CooldownCadence
-			if cadence == null:
-				continue
-			var at := cadence.next_time(RuleContext.create(self, owner, rule_rt), now)
-			if at == Cadence.NEVER:
-				continue
-			if not by_weapon.has(uid) or at < int(by_weapon[uid].at):
-				by_weapon[uid] = {"at": at, "rule": rule_rt}
-
-	var team: Array = by_weapon.values()
-	team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var da := int(directions[a.rule.source_uid])
-		var db := int(directions[b.rule.source_uid])
-		return da < db or (da == db and a.rule.order < b.rule.order)
-	)
-	return team
-
-
-## 只从新建战斗单位读取首拍候选，不开战、不模拟支付。
-static func marcus_opening_preview(spec: CombatantSpec) -> Array[int]:
-	var result: Array[int] = []
-	if spec == null or spec.marcus_opening_directions.size() < 2:
-		return result
-	var ctx := BattleContext.new()
-	var owner := CombatantRuntime.from_spec(spec, 0)
-	var team := ctx._opening_team(owner)
-	if team.size() > 1:
-		for pick: Dictionary in team:
-			result.append(int(pick.rule.source_uid))
-	return result
-
-
 func _schedule_opening(owner: CombatantRuntime) -> void:
-	var team := _opening_team(owner)
-	var opening_orders := {}
-	if team.size() > 1:
-		var earliest := int(team[0].at)
-		var orders: Array[int] = []
-		for pick: Dictionary in team:
-			earliest = mini(earliest, int(pick.at))
-			orders.append(pick.rule.order)
-		orders.sort()
-		for i in team.size():
-			var rule_rt: RuleRuntime = team[i].rule
-			rule_rt.state[CooldownCadence.READY_AT] = earliest
-			opening_orders[rule_rt] = orders[i]
-
+	var orders := owner.role.line_up(self, owner) if owner.role != null else {}     # 478
 	for rule_rt: RuleRuntime in owner.rules:
 		var original_order := rule_rt.order
-		rule_rt.order = int(opening_orders.get(rule_rt, original_order))
+		rule_rt.order = int(orders.get(rule_rt, original_order))
 		schedule_rule(owner, rule_rt)
 		rule_rt.order = original_order
 
@@ -301,6 +226,16 @@ func seed_value() -> int:
 
 
 #region 事件
+## UNIQUE-01：正在做【空心环】的第二次结算（> 0）
+var echoing: int = 0
+## UNIQUE-02：正在把一次减益照给对手（> 0）；这一次不再被对面的【反面镜】照回来
+var turning: int = 0
+## ELITE-03 听冰人：同一下冰裂两边都倒，算哪一方赢（-1 = 照旧比）
+var tie_to: int = -1
+## WEAPON-01：扔出去还没飞回来的（[method WeaponHabits.send_back]）
+var flying_back: Array[Dictionary] = []
+
+
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。
 func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	var seq := event_seq
@@ -311,7 +246,7 @@ func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	if trace != null:     # 117：每一条都记，不看回放要不要、有没有人听
 		trace.record(now, side, BattleTrace.EVENT, {"name": String(name), "payload": payload.duplicate(true)})
 	var for_view := BattleEvent.is_view_event(name)
-	var for_rules := is_listening(name)
+	var for_rules := is_listening(name) and (echoing == 0 or name == BattleEvent.DIED)     # UNIQUE-01：空心环的第二次结算不引连锁
 	if not for_view and not for_rules:
 		return
 	var e := BattleEvent.make(name, now, side, payload)

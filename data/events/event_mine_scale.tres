@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_2assw"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_tjqqp"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_oprq1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="4_jfkqw"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_e45vi"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_a8w84"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_vc1jr"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="8_rvkgw"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="9_l38um"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_anpog"]
+
+[sub_resource type="Resource" id="Resource_ket0o"]
+script = ExtResource("3_oprq1")
+item = &"iron_ore"
+
+[sub_resource type="Resource" id="Resource_38tju"]
+script = ExtResource("4_jfkqw")
+amount = 45
+
+[sub_resource type="Resource" id="Resource_t3kqs"]
+script = ExtResource("5_e45vi")
+text = "秤杆抬了一下又落稳。你照账本上的价数出工钱，把矿石留在秤上。"
+texts = {
+"en": "The beam lifts, then settles. You count out the wage at the ledger's rate and leave the ore on the scale."
+}
+
+[sub_resource type="Resource" id="Resource_yx344"]
+script = ExtResource("7_vc1jr")
+item = &"iron_ore"
+takeable = true
+
+[sub_resource type="Resource" id="Resource_xipll"]
+script = ExtResource("1_2assw")
+label = "把{item:iron_ore}放上去，按规矩领钱（交出 ×{lose_item_count}，+{change_money_amount}）"
+labels = {
+"en": "Put {item:iron_ore} on the scale and draw the wage by the rules (hand over ×{lose_item_count}, +{change_money_amount})"
+}
+requires = Array[ExtResource("6_a8w84")]([SubResource("Resource_yx344")])
+outcomes = Array[ExtResource("2_tjqqp")]([SubResource("Resource_ket0o"), SubResource("Resource_38tju"), SubResource("Resource_t3kqs")])
+
+[sub_resource type="Resource" id="Resource_3iqwl"]
+script = ExtResource("8_rvkgw")
+
+[sub_resource type="Resource" id="Resource_k5o6b"]
+script = ExtResource("4_jfkqw")
+amount = 25
+
+[sub_resource type="Resource" id="Resource_7xy4x"]
+script = ExtResource("5_e45vi")
+text = "你伸手去够账本，脚下的木板塌了一块。钱拿到了，腿也撞青了。"
+texts = {
+"en": "As you reach for the ledger, a board gives way under your foot. You get the money, and a bruised leg with it."
+}
+
+[sub_resource type="Resource" id="Resource_8v3b3"]
+script = ExtResource("9_l38um")
+
+[sub_resource type="Resource" id="Resource_fibue"]
+script = ExtResource("1_2assw")
+label = "直接拿走工钱（地板塌了一块：体力 −{spend_vitality_amount}，+{change_money_amount}）"
+labels = {
+"en": "Just take the wages (the floor gives way: Vitality −{spend_vitality_amount}, +{change_money_amount})"
+}
+requires = Array[ExtResource("6_a8w84")]([SubResource("Resource_8v3b3")])
+outcomes = Array[ExtResource("2_tjqqp")]([SubResource("Resource_3iqwl"), SubResource("Resource_k5o6b"), SubResource("Resource_7xy4x")])
+
+[sub_resource type="Resource" id="Resource_j1faf"]
+script = ExtResource("1_2assw")
+label = "合上账本，离开"
+labels = {
+"en": "Close the ledger and leave"
+}
+
+[resource]
+script = ExtResource("10_anpog")
+id = &"event_mine_scale"
+title = "过磅房"
+titles = {
+"en": "The Weighing House"
+}
+text = "磅秤上积了一层灰。记账本翻在最后一页，写着：「今日无人上来。照常发工钱。」钱还压在本子底下。"
+texts = {
+"en": "The scale is under a layer of dust. The ledger lies open to its last page: “No one came up today. Pay wages as usual.” The money is still pinned under the book."
+}
+options = Array[ExtResource("1_2assw")]([SubResource("Resource_xipll"), SubResource("Resource_fibue"), SubResource("Resource_j1faf")])

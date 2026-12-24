@@ -1,0 +1,16 @@
+{
+  "id": "smith_lightning_rod",
+  "output": "lightning_rod",
+  "inputs": {
+    "struck_timber": 1
+  },
+  "material_slots": [
+    {
+      "material": "metal",
+      "min": 1,
+      "count": 1
+    }
+  ],
+  "funds": 60,
+  "group": "part"
+}

@@ -735,6 +735,12 @@ static func gaps(c: Control, h: int, v: int) -> Control:
 	return c
 
 
+## 键上的图最宽多少（原图多大都缩到这么宽）
+static func icon_width(b: Button, px: int) -> Button:
+	b.add_theme_constant_override("icon_max_width", px)
+	return b
+
+
 ## 已经造好的容器（分栏、列表、自己有类名的折行排）补上间距：布局常量，同 [method vbox]
 static func spacing(c: Control, gap: int) -> Control:
 	if c is BoxContainer or c is SplitContainer:
@@ -744,6 +750,16 @@ static func spacing(c: Control, gap: int) -> Control:
 	else:
 		c.add_theme_constant_override("h_separation", gap)
 		c.add_theme_constant_override("v_separation", gap)
+	return c
+
+
+## 直接写在纸上的输入框和无框按钮：墨字，占位字淡一些
+static func on_paper(c: Control, font_size: int) -> Control:
+	c.add_theme_font_size_override("font_size", sz(font_size))
+	for part in ["font_color", "font_uneditable_color", "caret_color"] if c is LineEdit else ["font_color", "font_hover_color", "font_pressed_color"]:
+		c.add_theme_color_override(part, INK)
+	if c is LineEdit:
+		c.add_theme_color_override("font_placeholder_color", Color(INK, 0.4))
 	return c
 
 

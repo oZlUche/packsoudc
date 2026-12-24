@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_iqdef"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_a3saa"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_qxl8g"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_mltl0"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_h0b0b"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_ut3oh"]
+[ext_resource type="Script" path="res://core/battle/effects/remove_status.gd" id="7_r6w81"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_7qu60"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_vrmpy"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_vgnv6"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_73qp0"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="12_eiiwe"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="13_xdlgu"]
+
+[sub_resource type="Resource" id="Resource_g3ds4"]
+script = ExtResource("4_mltl0")
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_m1oqx"]
+script = ExtResource("7_r6w81")
+buff_id = &"poison"
+
+[sub_resource type="Resource" id="Resource_2ssx6"]
+script = ExtResource("8_7qu60")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_fbaad"]
+script = ExtResource("3_qxl8g")
+trigger = SubResource("Resource_2ssx6")
+cadence = SubResource("Resource_g3ds4")
+effects = Array[ExtResource("6_ut3oh")]([SubResource("Resource_m1oqx")])
+
+[sub_resource type="Resource" id="Resource_q4eq0"]
+script = ExtResource("9_vrmpy")
+base_stats = {
+"max_armor": 12
+}
+rules = Array[ExtResource("3_qxl8g")]([SubResource("Resource_fbaad")])
+
+[sub_resource type="Resource" id="Resource_wy5vp"]
+script = ExtResource("13_xdlgu")
+
+[resource]
+script = ExtResource("12_eiiwe")
+id = &"miners_lamp"
+display_name = "矿灯"
+display_names = {
+"en": "Miner's Lamp"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_wy5vp")
+rarity = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "metal"
+needs_clear_above = true
+combat = SubResource("Resource_q4eq0")

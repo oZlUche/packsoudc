@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_r1qsj"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_dtoa0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="3_tu3mi"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_2sf3g"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_cfcj8"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_8j30r"]
+[ext_resource type="Script" path="res://core/run/events/conditions/can_afford.gd" id="7_pfe37"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/start_battle.gd" id="8_8ag57"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/win_money.gd" id="9_nrfpj"]
+[ext_resource type="Script" path="res://core/run/events/conditions/character_is.gd" id="10_ypgns"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_aq1v1"]
+
+[sub_resource type="Resource" id="Resource_53c7r"]
+script = ExtResource("3_tu3mi")
+amount = -20
+
+[sub_resource type="Resource" id="Resource_p5e2v"]
+script = ExtResource("4_2sf3g")
+pool = &"mechanism_parts"
+
+[sub_resource type="Resource" id="Resource_nerm7"]
+script = ExtResource("5_cfcj8")
+text = "人偶咔哒一声低头，从柜台下推出{reward_name}。"
+texts = {
+"en": "The automaton bows with a click and slides the {reward_name} out from under the counter."
+}
+
+[sub_resource type="Resource" id="Resource_f43di"]
+script = ExtResource("7_pfe37")
+amount = 20
+
+[sub_resource type="Resource" id="Resource_36inc"]
+script = ExtResource("1_r1qsj")
+label = "投币（{change_money_amount|abs}，机关零件 ×{give_pool_item_count}）"
+labels = {
+"en": "Insert coins ({change_money_amount|abs}, mechanism part ×{give_pool_item_count})"
+}
+requires = Array[ExtResource("6_8j30r")]([SubResource("Resource_f43di")])
+outcomes = Array[ExtResource("2_dtoa0")]([SubResource("Resource_53c7r"), SubResource("Resource_p5e2v"), SubResource("Resource_nerm7")])
+
+[sub_resource type="Resource" id="Resource_17w04"]
+script = ExtResource("8_8ag57")
+
+[sub_resource type="Resource" id="Resource_5t260"]
+script = ExtResource("5_cfcj8")
+text = "钱箱刚撬开一条缝，柜台后面的机关就动了。"
+texts = {
+"en": "The cashbox barely cracks open before the machinery behind the counter starts to move."
+}
+
+[sub_resource type="Resource" id="Resource_f73sq"]
+script = ExtResource("1_r1qsj")
+label = "撬它的钱箱（立刻打一场）"
+labels = {
+"en": "Pry open its cashbox (fight right now)"
+}
+outcomes = Array[ExtResource("2_dtoa0")]([SubResource("Resource_17w04"), SubResource("Resource_5t260")])
+
+[sub_resource type="Resource" id="Resource_hgoq8"]
+script = ExtResource("3_tu3mi")
+amount = -10
+
+[sub_resource type="Resource" id="Resource_td38l"]
+script = ExtResource("9_nrfpj")
+amount = 25
+
+[sub_resource type="Resource" id="Resource_33k8f"]
+script = ExtResource("5_cfcj8")
+text = "它出的总是同一样。你输了一次，因为你不信。"
+texts = {
+"en": "It always throws the same thing. You lose once, because you don't believe it."
+}
+
+[sub_resource type="Resource" id="Resource_kcu7b"]
+script = ExtResource("10_ypgns")
+character = &"gambler"
+
+[sub_resource type="Resource" id="Resource_f7bfy"]
+script = ExtResource("7_pfe37")
+
+[sub_resource type="Resource" id="Resource_fkte6"]
+script = ExtResource("1_r1qsj")
+label = "跟它猜拳（{change_money_amount|abs} 金，五成赢 {win_money_amount} 金）"
+labels = {
+"en": "Throw hands with it ({change_money_amount|abs} gold; half the time, win {win_money_amount})"
+}
+hide_when_locked = true
+requires = Array[ExtResource("6_8j30r")]([SubResource("Resource_kcu7b"), SubResource("Resource_f7bfy")])
+outcomes = Array[ExtResource("2_dtoa0")]([SubResource("Resource_hgoq8"), SubResource("Resource_td38l"), SubResource("Resource_33k8f")])
+
+[sub_resource type="Resource" id="Resource_uctww"]
+script = ExtResource("1_r1qsj")
+label = "离开"
+labels = {
+"en": "Leave"
+}
+
+[resource]
+script = ExtResource("11_aq1v1")
+id = &"event_clock_vendor"
+title = "投币人偶"
+titles = {
+"en": "The Coin Automaton"
+}
+text = "铁皮柜台后坐着一只人偶，胸口有道投币口。牌子上写着「先付钱」，字迹被人划掉，又描了回去。"
+texts = {
+"en": "An automaton sits behind a tin counter, a coin slot in its chest. The sign reads “No Credit.” Someone scratched the words out, and someone else painted them back in."
+}
+options = Array[ExtResource("1_r1qsj")]([SubResource("Resource_36inc"), SubResource("Resource_f73sq"), SubResource("Resource_fkte6"), SubResource("Resource_uctww")])

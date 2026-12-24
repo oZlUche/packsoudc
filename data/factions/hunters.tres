@@ -10,7 +10,8 @@ display_names = {
 "en": "Northern Hunters' League"
 }
 order = 5
-listed = false
+arrives = &"core_clear"
+arrive_chapter = &"thunder_ridge"
 nodes = Array[Dictionary]([{
 "effect": "inquiry",
 "id": "inquiry",
@@ -21,6 +22,42 @@ nodes = Array[Dictionary]([{
 "id": "finale",
 "kind": "open",
 "rep": 25
+}, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "追迹者",
+"names": {
+"en": "Tracker"
+},
+"text": "出发时挑一种这张图上的野兽，知道最近一处踪迹在哪边。头一回打赢它，能把一件兽材换成同稀有度的另一种。先搜的那个搜索点少搜 {fewer} 次。",
+"texts": {
+"en": "Pick a beast on this map and set out knowing its nearest trail. Your first win against it lets you swap one beast material for another of the same rarity. Your opening search spot allows {fewer} fewer search."
+},
+"trial": 10
+}
+}, {
+"effect": "trail_sense",
+"id": "trail_sense",
+"kind": "boost",
+"rep": 50
+}, {
+"effect": "bait_house",
+"id": "bait_house",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "full_dress",
+"id": "full_dress",
+"kind": "open",
+"rep": 75
+}, {
+"effect": "release_log",
+"id": "release_log",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3
@@ -30,4 +67,114 @@ gift_pool = Array[Dictionary]([{
 "tag": "beast_part",
 "tilt": [0, 0, 0.5, 1.5, 3],
 "weights": [10, 8, 3, 1, 0.2]
+}])
+gift_rows = Array[Dictionary]([{
+"id": "tanner_share",
+"items": {
+"beast_fang": 1,
+"beast_hide": 2
+},
+"name": "皮匠份额",
+"names": {
+"en": "Tanner's Share"
+},
+"weights": [45, 30, 20]
+}, {
+"id": "winter_meat",
+"items": {
+"boar_belly": 2,
+"wolf_shank": 4
+},
+"name": "冬猎分肉",
+"names": {
+"en": "Winter Hunt Meat"
+},
+"weights": [35, 30, 25]
+}, {
+"each": 2,
+"from": ["antler", "beast_claw", "fine_fur"],
+"id": "bone_pack",
+"name": "骨作包",
+"names": {
+"en": "Bonework Pack"
+},
+"pick": 2,
+"weights": [20, 30, 35]
+}, {
+"each": 3,
+"extracted": true,
+"from": ["fire_gland", "frost_gland", "shock_sac"],
+"id": "strange_beast",
+"name": "异兽标本",
+"names": {
+"en": "Strange Beast Specimen"
+},
+"pick": 1,
+"weights": [0, 10, 20]
+}])
+permit = &"hunters_first_lead"
+regular = Array[Dictionary]([{
+"goal": "defeat_enemies",
+"name": "驱兽",
+"names": {
+"en": "Beasts Afield"
+},
+"params": {
+"kind": "beast"
+},
+"text": "打赢 {n} 场野兽战斗",
+"texts": {
+"en": "Win {n} battles against beasts"
+},
+"u": 12
+}, {
+"cap": 2,
+"goal": "hand_in",
+"name": "收兽材",
+"names": {
+"en": "Beast Parts Wanted"
+},
+"params": {
+"tag": "beast_part"
+},
+"text": "交 {n} 件兽材",
+"texts": {
+"en": "Hand in beast materials: {n}"
+},
+"u": 10
+}, {
+"goal": "visit_tracks",
+"name": "认路标",
+"names": {
+"en": "Follow the Signs"
+},
+"text": "查看 {n} 处标出的足迹",
+"texts": {
+"en": "Check marked tracks: {n}"
+},
+"u": 15
+}, {
+"fresh": true,
+"goal": "near_beast",
+"name": "辨认足迹",
+"names": {
+"en": "Read the Prints"
+},
+"text": "到访标出的野兽旁边的 {n} 个点",
+"texts": {
+"en": "Visit spots next to marked beasts: {n}"
+},
+"u": 15
+}, {
+"fresh": true,
+"goal": "watch_beast",
+"name": "脚下留痕",
+"names": {
+"en": "Light Footprints"
+},
+"text": "观察 {n} 头标出的野兽，每头看旁边两处，不必打它",
+"texts": {
+"en": "Observe marked beasts from two spots beside each, no fight needed: {n}"
+},
+"u": 25
 }])

@@ -1,0 +1,10 @@
+{
+  "id": "card_tamer_gnaw",
+  "display_name": "磨牙",
+  "display_names": {
+    "en": "Teething"
+  },
+  "tags": [
+    "card_tamer_gnaw"
+  ]
+}

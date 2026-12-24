@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_37w1d"]
+
+[resource]
+script = ExtResource("1_37w1d")
+id = &"other_boss"
+display_name = "换个对手"
+display_names = {
+"en": "A Different Foe"
+}
+description = "在同一张地图击败过 {amount} 名不同的核心首领。"
+descriptions = {
+"en": "Defeat {amount} different core bosses on the same map."
+}
+order = 11
+kind = &"core_pair"
+amount = 2

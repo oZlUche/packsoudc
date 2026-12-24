@@ -236,15 +236,43 @@ kinds = Array[StringName]([&"depths", &"core_ring", &"inner"])
 
 [sub_resource type="Resource" id="Resource_jy7p4"]
 script = ExtResource("1_78rxq")
+enemy = &"coin_snatcher"
+node_types = Array[StringName]([&"battle"])
+
+[sub_resource type="Resource" id="Resource_hqa2t"]
+script = ExtResource("1_78rxq")
+enemy = &"tally_man"
+node_types = Array[StringName]([&"battle"])
+
+[sub_resource type="Resource" id="Resource_vlcrq"]
+script = ExtResource("1_78rxq")
+enemy = &"door_jammer"
+node_types = Array[StringName]([&"battle"])
+
+[sub_resource type="Resource" id="Resource_28vda"]
+script = ExtResource("1_78rxq")
 enemy = &"spear_charger"
 kinds = Array[StringName]([&"ruins", &"depths"])
 node_types = Array[StringName]([&"battle"])
 
-[sub_resource type="Resource" id="Resource_hqa2t"]
+[sub_resource type="Resource" id="Resource_d1opv"]
+script = ExtResource("1_78rxq")
+enemy = &"mimic_duelist"
+weight = 1.5
+kinds = Array[StringName]([&"ruins", &"depths", &"core_ring", &"inner"])
+node_types = Array[StringName]([&"elite"])
+
+[sub_resource type="Resource" id="Resource_b817k"]
+script = ExtResource("1_78rxq")
+enemy = &"candle_keeper"
+share = 0.2
+node_types = Array[StringName]([&"elite"])
+
+[sub_resource type="Resource" id="Resource_rsjot"]
 script = ExtResource("2_60qvx")
 common_tags = Array[StringName]([&"armor", &"shield", &"remedy", &"food", &"part"])
 
-[sub_resource type="Resource" id="Resource_vlcrq"]
+[sub_resource type="Resource" id="Resource_k4nqu"]
 script = ExtResource("4_f422k")
 type_bonus = {
 "core": 1,
@@ -256,7 +284,7 @@ by_scale = {
 steps_per_tier = 12
 searches_per_tier = 4
 
-[sub_resource type="Resource" id="Resource_28vda"]
+[sub_resource type="Resource" id="Resource_qrm00"]
 script = ExtResource("5_v0xwg")
 board = Vector2i(5, 3)
 stat_scale = {
@@ -266,7 +294,7 @@ rarity_cap = 1
 weapon_rarity_cap = 0
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_d1opv"]
+[sub_resource type="Resource" id="Resource_u1khm"]
 script = ExtResource("5_v0xwg")
 strength = 1
 item_count = Vector2i(3, 4)
@@ -279,7 +307,7 @@ rarity_cap = 2
 weapon_rarity_cap = 1
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_b817k"]
+[sub_resource type="Resource" id="Resource_fbewv"]
 script = ExtResource("5_v0xwg")
 strength = 2
 item_count = Vector2i(4, 6)
@@ -292,7 +320,7 @@ bag_count = Vector2i(2, 3)
 weapon_rarity_cap = 2
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_rsjot"]
+[sub_resource type="Resource" id="Resource_erqhi"]
 script = ExtResource("5_v0xwg")
 strength = 3
 item_count = Vector2i(6, 8)
@@ -308,7 +336,7 @@ weapon_rarity_cap = 3
 script = ExtResource("3_sjn6r")
 id = &"standard_ruins"
 display_name = "标准废墟（占位）"
-entries = Array[ExtResource("1_78rxq")]([SubResource("Resource_vx45e"), SubResource("Resource_hbwg7"), SubResource("Resource_432bk"), SubResource("Resource_e4v6v"), SubResource("Resource_8jd65"), SubResource("Resource_ratu2"), SubResource("Resource_vnoua"), SubResource("Resource_gowdh"), SubResource("Resource_baqq6"), SubResource("Resource_kda3q"), SubResource("Resource_4ni8y"), SubResource("Resource_woeue"), SubResource("Resource_inwvc"), SubResource("Resource_5sm3v"), SubResource("Resource_h5gnx"), SubResource("Resource_6c3lu"), SubResource("Resource_srhy2"), SubResource("Resource_llhlc"), SubResource("Resource_j2dpq"), SubResource("Resource_a1gkl"), SubResource("Resource_kif4a"), SubResource("Resource_ocont"), SubResource("Resource_hvcg6"), SubResource("Resource_rsrlk"), SubResource("Resource_r2v6f"), SubResource("Resource_tj0wd"), SubResource("Resource_74hwf"), SubResource("Resource_ecqng"), SubResource("Resource_vb4c7"), SubResource("Resource_qvi4u"), SubResource("Resource_i3x4d"), SubResource("Resource_5t5s1"), SubResource("Resource_bhfkd"), SubResource("Resource_mohfq"), SubResource("Resource_sj0ok"), SubResource("Resource_7t4yl"), SubResource("Resource_m2x60"), SubResource("Resource_v4jf1"), SubResource("Resource_opkoc"), SubResource("Resource_c5nxa"), SubResource("Resource_igb3u"), SubResource("Resource_jy7p4")])
-tiers = Array[ExtResource("5_v0xwg")]([SubResource("Resource_28vda"), SubResource("Resource_d1opv"), SubResource("Resource_b817k"), SubResource("Resource_rsjot")])
-strength_rule = SubResource("Resource_vlcrq")
-loadout = SubResource("Resource_hqa2t")
+entries = Array[ExtResource("1_78rxq")]([SubResource("Resource_vx45e"), SubResource("Resource_hbwg7"), SubResource("Resource_432bk"), SubResource("Resource_e4v6v"), SubResource("Resource_8jd65"), SubResource("Resource_ratu2"), SubResource("Resource_vnoua"), SubResource("Resource_gowdh"), SubResource("Resource_baqq6"), SubResource("Resource_kda3q"), SubResource("Resource_4ni8y"), SubResource("Resource_woeue"), SubResource("Resource_inwvc"), SubResource("Resource_5sm3v"), SubResource("Resource_h5gnx"), SubResource("Resource_6c3lu"), SubResource("Resource_srhy2"), SubResource("Resource_llhlc"), SubResource("Resource_j2dpq"), SubResource("Resource_a1gkl"), SubResource("Resource_kif4a"), SubResource("Resource_ocont"), SubResource("Resource_hvcg6"), SubResource("Resource_rsrlk"), SubResource("Resource_r2v6f"), SubResource("Resource_tj0wd"), SubResource("Resource_74hwf"), SubResource("Resource_ecqng"), SubResource("Resource_vb4c7"), SubResource("Resource_qvi4u"), SubResource("Resource_i3x4d"), SubResource("Resource_5t5s1"), SubResource("Resource_bhfkd"), SubResource("Resource_mohfq"), SubResource("Resource_sj0ok"), SubResource("Resource_7t4yl"), SubResource("Resource_m2x60"), SubResource("Resource_v4jf1"), SubResource("Resource_opkoc"), SubResource("Resource_c5nxa"), SubResource("Resource_igb3u"), SubResource("Resource_jy7p4"), SubResource("Resource_hqa2t"), SubResource("Resource_vlcrq"), SubResource("Resource_28vda"), SubResource("Resource_d1opv"), SubResource("Resource_b817k")])
+tiers = Array[ExtResource("5_v0xwg")]([SubResource("Resource_qrm00"), SubResource("Resource_u1khm"), SubResource("Resource_fbewv"), SubResource("Resource_erqhi")])
+strength_rule = SubResource("Resource_k4nqu")
+loadout = SubResource("Resource_rsjot")

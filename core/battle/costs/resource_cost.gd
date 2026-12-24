@@ -24,12 +24,17 @@ func _amount_fp(ctx: RuleContext) -> int:
 			v = from_stats
 	elif resource_key == BattleStats.RES_STAMINA:
 		v = StatMath.mul(v, ctx.owner.item_cost_factor(ctx.runtime.source_uid))     # 256：写死的耐力消耗也吃打折与灵巧轴
-	if ctx.kind == RuleEngine.KIND_CALL and not ctx.outer_drive and resource_key == BattleStats.RES_STAMINA:
-		v = roundi(v * (100 - ctx.owner.gear_discount) / 100.0 * pow(0.9, int(ctx.owner.gear_cards.get("energy", 0))))
-	if ctx.kind == RuleEngine.KIND_AUTO and resource_key == BattleStats.RES_STAMINA and not ctx.owner.star_discount.is_empty():
-		var discount := int(ctx.owner.star_discount.get(ctx.source_uid(), 0))
-		v = roundi(v * (100 - discount) / 100.0)
+	if ctx.owner.role != null:
+		v = ctx.owner.role.price(ctx, resource_key, v)     # 478
+	if _first_cut(ctx):
+		v = roundi(v * (100 - ctx.owner.first_cost_pct) / 100.0)
 	return _numbed(ctx, v)
+
+
+## GARDENER-02：这一笔是不是「首件耗耐武器的首次出手」
+func _first_cut(ctx: RuleContext) -> bool:
+	return ctx.owner.first_cost_pct > 0 and ctx.kind == RuleEngine.KIND_AUTO and resource_key == BattleStats.RES_STAMINA \
+		and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon")
 
 
 ## 175 补充四：麻痹 —— 付耐力时 × (1 + 层数 × 每层%)（[member BuffDef.decay_halve_on] = `stamina_paid` 的状态）；
@@ -60,7 +65,7 @@ func can_pay_total(ctx: RuleContext, total: int) -> bool:
 ## 蛮神【竭力】（作者 11-28 选 B）：耐力不够时差多少（定点；不走竭力 = 0）
 func _shortfall(ctx: RuleContext, v: int) -> int:
 	var me := ctx.owner
-	if resource_key != BattleStats.RES_STAMINA or not me.stamina_from_hp or v <= 0 or not me.resources.has(resource_key):
+	if resource_key != BattleStats.RES_STAMINA or not (me.stamina_from_hp or RuleBreakers.pays_in_blood(ctx)) or v <= 0 or not me.resources.has(resource_key):
 		return 0
 	return maxi(0, v - maxi(0, me.resources.current(resource_key)))
 
@@ -69,6 +74,8 @@ func _shortfall(ctx: RuleContext, v: int) -> int:
 func _from_hp(ctx: RuleContext, v: int) -> bool:
 	var gap := _shortfall(ctx, v)
 	var res := ctx.owner.resources
+	if gap > 0 and not ctx.owner.stamina_from_hp:
+		return res.has(BattleStats.RES_HP) and RuleBreakers.blood_enough(ctx, gap)     # UNIQUE-01 断弦
 	return gap > 0 and res.has(BattleStats.RES_HP) and res.current(BattleStats.RES_HP) > gap
 
 
@@ -83,28 +90,21 @@ func pay(ctx: RuleContext) -> void:
 		if have > 0:
 			paid_stamina = -ctx.owner.resources.change(resource_key, -have, BattleEvent.REASON_COST)
 		ctx.owner.resources.change(BattleStats.RES_HP, -gap, BattleEvent.REASON_COST)
-		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
-			"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
+		if ctx.owner.stamina_from_hp:
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
+				"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
+		else:
+			RuleBreakers.note_blood(ctx, gap)     # UNIQUE-01 断弦
 	else:
 		paid_stamina = -ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
+	if paid_stamina > 0 and _first_cut(ctx):
+		ctx.owner.first_cost_pct = 0
 	if resource_key == BattleStats.RES_STAMINA:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
-		if paid_stamina > 0 and ctx.owner.ration_pct > 0 and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon"):
-			var gain := StatMath.mul(ctx.owner.resources.maximum(resource_key), StatMath.from_percent(ctx.owner.ration_pct))
-			ctx.owner.ration_pct = 0
-			ctx.owner.resources.change(resource_key, gain, &"brutus_road_ration")
-		if ctx.kind == RuleEngine.KIND_AUTO and paid_stamina > 0 and not ctx.owner.brutus_swing.is_empty():
-			var pct := int(ctx.owner.brutus_swing.get(ctx.source_uid(), 0))
-			if pct > 0:
-				var refund := StatMath.mul(paid_stamina, StatMath.from_percent(pct))
-				ctx.owner.resources.change(resource_key, refund, &"brutus_swing")
-		if ctx.kind == RuleEngine.KIND_AUTO and paid_stamina > 0 and ctx.owner.unload_fp > 0 and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon"):
-			var unload_gain := ctx.owner.unload_fp
-			ctx.owner.unload_fp = 0
-			var room := maxi(0, ctx.owner.resources.maximum(resource_key) - ctx.owner.resources.current(resource_key))
-			if room > 0:
-				ctx.owner.resources.change(resource_key, mini(unload_gain, room), &"brutus_road_unload")
-
+		if paid_stamina > 0 and ctx.owner.role != null:
+			ctx.owner.role.paid(ctx, resource_key, paid_stamina)     # 478
+		if not ctx.owner.terrain.is_empty():
+			Terrain.paid(ctx, paid_stamina)     # TERRAIN-01
 
 func trace_info(ctx: RuleContext) -> Dictionary:
 	var out := {"cost": "ResourceCost", "resource": String(resource_key), "need": summed if summed >= 0 else _amount_fp(ctx),

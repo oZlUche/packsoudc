@@ -86,6 +86,8 @@ var _guide: PanelContainer = null
 func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 	if flow.meta == null or flow.meta.flag(flag) != 0 or not is_visible_in_tree():
 		return
+	if FirstMetNote.showing() or (flow.settings != null and not flow.settings.first_hints):     # HINT-01：同时最多一句；关了就不说
+		return
 	close_guide()
 	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 8, 16, 8)
 	_guide = paper
@@ -110,6 +112,21 @@ func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 		keys.add_child(ScrollKey.short(UiText.t("guide.read"), HoverTip.open_codex.bind(help_page)))
 	keys.add_child(ScrollKey.short(UiText.t("coach.ok"), close_guide))
 	flow.meta.set_flag(flag, 1)
+
+
+## HINT-01：这一屏上可能头一回见到的东西，要紧的在前（[member FirstMetNote.things]）
+func first_things() -> Array:
+	return []
+
+
+## 有没见过的就在旁边说一句
+func hint_first(avoid: Callable = Callable()) -> FirstMetNote:
+	return FirstMetNote.offer(self, flow, first_things(), avoid)
+
+
+## 首次操作的纸签开着吗
+func guiding() -> bool:
+	return _guide != null
 
 
 func close_guide() -> void:
@@ -197,6 +214,31 @@ func _ground_to_bag(uid: int) -> bool:
 	return true
 
 
+## ESCAPE-BAG-01：事件屏、战前屏共用的「抛包」确认框；扔成了 [method GameFlow.throw_bag] 自己换屏，[param on_close] 收框
+func escape_bag_modal(on_close: Callable) -> ColorRect:
+	var shade := _shade(0.7, true)
+	shade.name = "EscapeBag"
+	var panel := _modal_panel(EscapeBag.tx("title"), 20)
+	shade.get_child(0).add_child(panel)
+	var box := EscapeBagBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(on_close)
+	box.thrown.connect(func(_line: String) -> void: on_close.call())
+	return shade
+
+
+## SCAV-MAKE-01：营地、地图共用的【拼装】台面；[param on_close] 收框
+func assemble_modal(on_close: Callable) -> ColorRect:
+	var shade := _shade(0.7, true)
+	shade.name = "Assemble"
+	var panel := _modal_panel(AssembleBox.Make.tx("title"), 20)
+	shade.get_child(0).add_child(panel)
+	var box := AssembleBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(on_close)
+	return shade
+
+
 ## 背包整理面板叠在这一屏上，再按一次收起：有背包浮窗的屏各自写（开、收时各屏另有自己的事），开走 [method _open_bag]、收走 [method _close_bag]
 func toggle_bag() -> void:
 	pass
@@ -210,6 +252,8 @@ func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Call
 	_bag.add_child(win)
 	_bag_panel = win.setup_bag(run, font, toggle_bag, drag, hint_sink)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程
+	if not CoachOverlay.due(flow, BagWindow.coach_id(flow)):
+		FirstMetNote.offer(_bag, flow, FirstMetNote.board_things(flow, run.board, win.panel.board_view, false))     # HINT-01
 
 
 ## 收起背包浮窗
@@ -217,6 +261,18 @@ func _close_bag() -> void:
 	_bag.hide()     # 134：先藏起来 —— 这一帧里它的拖拽层就不再算「接地上的面板」
 	_bag.queue_free()
 	_bag = null
+	var garden := GardenModule.of(flow.run)     # GARDENER-02：腾出了地方，熟了的种子再试一次
+	if garden != null:
+		garden.tidy()
+
+
+## BOOK-01：摆法册翻开着就先合上它
+func _close_book() -> bool:
+	for win: Node in (_bag.get_children() if _bag != null else []):
+		if win is BagWindow and win.book_sheet != null:
+			win.book_sheet.close()
+			return true
+	return false
 
 
 func bag_open() -> bool:
@@ -281,10 +337,12 @@ func _take_to_player(from: ItemContainer, uid: int) -> String:
 
 ## 对手叫什么（战前准备、战斗回放共用）：从这一场的敌人内容（点里的，或搜索遭遇现造的）查定义；查不到就「敌人」。档位是内部数，不写
 func _enemy_name(content: Dictionary) -> String:
+	if content.has("puzzle"):
+		return UiText.t("puzzle.dummy")     # PUZZLE-01
 	var def := flow.enemies.enemy(StringName(String(content.get("enemy", "")))) if not content.is_empty() else null
 	if def == null:
 		return UiText.t("screen.enemy")
-	return EnemyRank.prefix(def, _enemy_metal(content)) + EnemyKit.title_of(content, def)     # 360 A10 title, 365 age prefix
+	return EnemyKit.title_of(content, def, EnemyRank.prefix(def, _enemy_metal(content)))     # 360 A10 title, 365 age prefix
 
 
 ## 365: this fight's rank (difficulty level + node type; a guard flag in the content is always gold)
@@ -301,12 +359,12 @@ func _enemy_plate(content: Dictionary) -> Nameplate:
 	var id := StringName(String(content.get("enemy", ""))) if not content.is_empty() else &""
 	var def := flow.enemies.enemy(id) if id != &"" else null
 	if def == null:
-		var blank := Nameplate.new().setup(UiText.t("screen.enemy"), "", null, Nameplate.COMPACT_PORTRAIT)
+		var blank := Nameplate.new().setup(_enemy_name(content), "", null, Nameplate.COMPACT_PORTRAIT)
 		blank.portrait_slot.set_mirrored(true)
 		return blank
 	var metal := _enemy_metal(content)
 	var art := Nameplate.enemy_layers(id, metal)
-	var plate := Nameplate.new().setup(EnemyRank.prefix(def, metal) + EnemyKit.title_of(content, def), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
+	var plate := Nameplate.new().setup(EnemyKit.title_of(content, def, EnemyRank.prefix(def, metal)), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
 	plate.portrait_slot.set_mirrored(true)     # author 2026-11-21: the opponent stands on the right, so it faces left
 	if def.element_body != &"":     # 426: the body icon (white, tinted by element) sits in the badge slot, hover explains the trait
 		plate.set_badge(Nameplate.body_icon(def.element_body), StatsStrip.element_body_line(def.element_body, def.element_body_taken),
@@ -446,6 +504,37 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 	var frame := OverlayFrame.new(margin)
 	frame.set_title(title)
 	return frame
+
+
+## 「获得」弹窗（作者 12-05）：直接给的东西一件一行，写明已经放在地上。返回整张遮罩（已经加进本屏）
+func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "", said: String = "") -> Control:
+	var page := _shade(0.6, true)
+	page.name = "GiftPopup"
+	var panel := _modal_panel(title if title != "" else UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	page.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	for inst in items:
+		var row := _hbox(12)
+		row.name = "Gift"
+		var icon := TextureRect.new()
+		icon.texture = ItemPainter.seed_art(inst, 56.0) if GardenerSeeds.is_seed(inst) else ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var name_l := _label(Names.of_item(inst), 18, UiPalette.rarity_color(inst.def.rarity))
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		col.add_child(row)
+	var note := _label(said if said != "" else UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), on_ok, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+	return page
 
 
 ## 统一教程（方案 §8.2）：「跳过剩余教程」的确认页 —— 基地出征页和局内暂停菜单共用一张：说明、要补的金币和道具、【跳过】【接着学】。

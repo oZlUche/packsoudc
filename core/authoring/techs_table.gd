@@ -49,8 +49,20 @@ static func fields(sheets: Dictionary, problems: Array[String] = []) -> Dictiona
 			"params": XlsxReader.json_cell(row.get("构件参数（JSON）", null), "%s 的构件参数" % where, problems),
 			"template": XlsxReader.cell_text(row.get("每级说明模板", "")).strip_edges(),
 			"tree": XlsxReader.cell_text(row.get("树", "")).strip_edges(),
-			"tiers": [],
+			"tiers": [], "needs": {}, "deed": "",
+			"alts": XlsxReader.json_cell(row.get("另一种选法（JSON）", null), "%s 的另一种选法" % where, problems),     # TECH-TREE-02
 		}
+		_check_alts(f, where, problems)
+		for part in XlsxReader.cell_text(row.get("条件", "")).replace(";", "；").split("；", false):     # TECH-FOLD-01
+			var kv := part.replace("：", ":").split(":", true, 1)
+			var gate := kv[0].strip_edges()
+			var lv: Variant = _int(kv[1].strip_edges()) if kv.size() == 2 else null
+			if kv.size() == 2 and lv != null and int(lv) >= 1:
+				f["needs"][gate] = int(lv)
+			elif kv.size() == 1 and TechDef.DEEDS.has(StringName(gate)):
+				f["deed"] = gate
+			elif gate != "":
+				problems.append("%s：条件看不懂（写成「科技 id: 级数」或 %s 之一）：%s" % [where, "、".join(PackedStringArray(TechDef.DEEDS)), part.strip_edges()])
 		if not TREE_NAMES.has(f["tree"]):
 			problems.append("%s：树得写「数值」或「机制」：%s" % [where, f["tree"]])
 		if f["name"] == "":
@@ -116,19 +128,9 @@ static func generate(f: Dictionary, problems: Array[String] = []) -> Dictionary:
 		if t["effect"] == "tech_run_buff":
 			var buffs: Array = []
 			for k in (t["tiers"] as Array).size():
-				var bid := "%s%s_%d" % [BUFF_PREFIX, id, k + 1]
-				var e := ((t["tiers"][k] as Dictionary)["params"] as Dictionary).duplicate(true)
-				e["type"] = XlsxReader.cell_text(t["params"].get("effect", ""))
-				var buff := {"id": bid, "display_name": "%s（科技）" % t["name"], "description": t["template"], "scope": "META", "effects": [e]}
-				if t["en"] != "":
-					buff["display_names"] = {"en": "%s (Tech)" % t["en"]}
-				var report_ := ImportReport.new()
-				var def_ := ContentImporter.import_run_buff(buff, ctx, report_)
-				if not report_.ok():
-					problems.append("run_buffs/%s：按表生成的 JSON 导入不了：%s" % [bid, report_.to_text()])
-					continue
-				out[ContentPaths.authoring_file("run_buffs", bid)] = ContentExporter.dump(def_)
-				buffs.append(bid)
+				var bid := _buff_id(id, k + 1)
+				if _make_buff(bid, t["name"], t["en"], t["template"], XlsxReader.cell_text(t["params"].get("effect", "")), (t["tiers"][k] as Dictionary)["params"], out, ctx, problems):
+					buffs.append(bid)
 			effect["buffs"] = buffs
 		var tiers: Array = []
 		for tier in t["tiers"]:
@@ -141,6 +143,12 @@ static func generate(f: Dictionary, problems: Array[String] = []) -> Dictionary:
 		var node := {"id": id, "display_name": t["name"], "order": t["order"], "requires": (t["requires"] as Array).duplicate(),
 			"column": t["column"], "lift": t.get("lift", 0), "description": t["description"], "effect": effect, "tiers": tiers,
 			"tree": String(TREE_NAMES.get(t.get("tree", ""), TechDef.TREE_STAT))}
+		if not (t.get("needs", {}) as Dictionary).is_empty():
+			node["needs"] = (t["needs"] as Dictionary).duplicate()
+		if t.get("deed", "") != "":
+			node["deed"] = t["deed"]
+		if not (t.get("alts", {}) as Dictionary).is_empty():
+			node["alts"] = _alts(id, t, out, ctx, problems)
 		if t["en"] != "":
 			node["display_names"] = {"en": t["en"]}
 		if t["description_en"] != "":
@@ -152,6 +160,80 @@ static func generate(f: Dictionary, problems: Array[String] = []) -> Dictionary:
 			continue
 		out[ContentPaths.authoring_file("techs", id)] = ContentExporter.dump(def)
 	return out
+
+
+static func _buff_id(id: String, level: int, alt: String = "") -> String:
+	return "%s%s%s_%d" % [BUFF_PREFIX, id, "_" + alt if alt != "" else "", level]
+
+
+## 生成一条局外 buff 放进 [param out]；导入不了写进 [param problems]、返回 false
+static func _make_buff(bid: String, name_: String, en: String, template: String, type: String, params: Dictionary, out: Dictionary, ctx: ContentImporter.Context, problems: Array[String]) -> bool:
+	var e := params.duplicate(true)
+	e["type"] = type
+	var buff := {"id": bid, "display_name": "%s（科技）" % name_, "description": template, "scope": "META", "effects": [e]}
+	if en != "":
+		buff["display_names"] = {"en": "%s (Tech)" % en}
+	var report := ImportReport.new()
+	var def := ContentImporter.import_run_buff(buff, ctx, report)
+	if not report.ok():
+		problems.append("run_buffs/%s：按表生成的 JSON 导入不了：%s" % [bid, report.to_text()])
+		return false
+	out[ContentPaths.authoring_file("run_buffs", bid)] = ContentExporter.dump(def)
+	return true
+
+
+## TECH-TREE-02：「另一种选法」那一格 = {选法 id: {name, en, from, description, description_en, effect, params, template, levels}}。
+## effect 空 = 效果照标准的，规则由用它的地方问 [method TechService.alt_on]；effect 是 tech_run_buff 时按 levels（{"级": 参数}）
+## 生成 `tech_<科技>_<选法>_<级>`，from 之前的级沿用标准的那几条
+const ALT_KEYS: Array[String] = ["name", "en", "from", "description", "description_en", "effect", "params", "template", "levels"]
+
+
+static func _check_alts(f: Dictionary, where: String, problems: Array[String]) -> void:
+	for id in f["alts"]:
+		var at := "%s 的另一种选法 %s" % [where, id]
+		if not XlsxReader.is_id(String(id)) or not (f["alts"][id] is Dictionary):
+			problems.append("%s：写成 {id: {…}}，id 只能是英文小写、数字、下划线" % at)
+			continue
+		var a: Dictionary = f["alts"][id]
+		for key in a:
+			if not ALT_KEYS.has(String(key)):
+				problems.append("%s：不认得 %s（可用 %s）" % [at, key, "、".join(PackedStringArray(ALT_KEYS))])
+		if a.has("effect") and not RunRegistry.TECH_EFFECTS.has(StringName(String(a["effect"]))):
+			problems.append("%s：效果构件「%s」不在 RunRegistry.TECH_EFFECTS 里" % [at, a["effect"]])
+		for key in ["description", "description_en", "template"]:
+			if TextLint.has_bare_number(String(a.get(key, ""))):
+				problems.append("%s：说明里有写死的数字：%s" % [at, a[key]])
+
+
+static func _alts(id: String, t: Dictionary, out: Dictionary, ctx: ContentImporter.Context, problems: Array[String]) -> Array:
+	var list: Array = []
+	for alt_id in t["alts"]:
+		var a: Dictionary = t["alts"][alt_id]
+		var from := int(a.get("from", 1))
+		var made := {"id": alt_id, "display_name": String(a.get("name", "")), "from_level": from}
+		if String(a.get("en", "")) != "":
+			made["display_names"] = {"en": a["en"]}
+		if String(a.get("description", "")) != "":
+			made["description"] = a["description"]
+		if String(a.get("description_en", "")) != "":
+			made["descriptions"] = {"en": a["description_en"]}
+		if a.has("effect"):
+			var effect: Dictionary = (a.get("params", {}) as Dictionary).duplicate(true)
+			if a["effect"] == "tech_run_buff":
+				var type := String(effect.get("effect", ""))
+				effect = {"buffs": []}
+				for lv in range(1, (t["tiers"] as Array).size() + 1):
+					var bid := _buff_id(id, lv)
+					if lv >= from:
+						bid = _buff_id(id, lv, alt_id)
+						if not _make_buff(bid, String(a.get("name", "")), String(a.get("en", "")), String(a.get("template", t["template"])), type,
+								(a.get("levels", {}) as Dictionary).get(str(lv), {}), out, ctx, problems):
+							continue
+					(effect["buffs"] as Array).append(bid)
+			effect["type"] = a["effect"]
+			made["effect"] = effect
+		list.append(made)
+	return list
 
 
 ## 读表 → 生成。任何一处有错返回空字典（全有或全无），问题进 [param problems]；[param f] 给了就把读出来的字段也放进去（生成镜像用）
@@ -217,13 +299,13 @@ static func markdown(f: Dictionary) -> String:
 		"",
 		"## 节点",
 		"",
-		"| id | 名称 | 英文名 | 树 | 列 | 排序 | 上移 | 前置 | 说明 | 英文说明 | 效果构件 | 构件参数 | 每级说明模板 |",
-		"|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+		"| id | 名称 | 英文名 | 树 | 列 | 排序 | 上移 | 前置 | 条件 | 说明 | 英文说明 | 效果构件 | 构件参数 | 每级说明模板 | 另一种选法 |",
+		"|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
 	]
 	for id in f:
 		var t: Dictionary = f[id]
-		lines.append(_row([id, t["name"], t["en"], t.get("tree", ""), str(t["column"]), str(t["order"]), str(t.get("lift", 0)), "、".join(PackedStringArray(t["requires"])),
-			t["description"], t["description_en"], t["effect"], _json_text(t["params"]), t["template"]]))
+		lines.append(_row([id, t["name"], t["en"], t.get("tree", ""), str(t["column"]), str(t["order"]), str(t.get("lift", 0)), "、".join(PackedStringArray(t["requires"])), _gates_text(t),
+			t["description"], t["description_en"], t["effect"], _json_text(t["params"]), t["template"], _json_text(t.get("alts", {}))]))
 	lines.append_array(["", "## 等级", "", "| 科技 id | 级 | 钱 | 见识 | 材料 | 效果参数 |", "|---|---|---|---|---|---|"])
 	for id in f:
 		var tiers: Array = f[id]["tiers"]
@@ -322,6 +404,15 @@ static func _int(v: Variant) -> Variant:
 		return int(v)
 	return null
 #endregion
+
+
+static func _gates_text(t: Dictionary) -> String:
+	var out: Array[String] = []
+	for id in t.get("needs", {}):
+		out.append("%s: %d" % [id, t["needs"][id]])
+	if t.get("deed", "") != "":
+		out.append(t["deed"])
+	return "；".join(PackedStringArray(out))
 
 
 ## 镜像里的 JSON 格：整数值的数写成整数（xlsx 读出来全是浮点）

@@ -1,33 +1,34 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/warehouse_pages.gd" id="1_ibvh2"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_m03nu"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_kfasi"]
-
-[sub_resource type="Resource" id="Resource_u1l1s"]
-script = ExtResource("1_ibvh2")
-
-[sub_resource type="Resource" id="Resource_h55m7"]
-script = ExtResource("3_kfasi")
-funds = 100
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_m03nu"]
+[ext_resource type="Script" path="res://core/meta/techs/warehouse_pages.gd" id="2_kfasi"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_u1l1s"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_h55m7"]
 
 [sub_resource type="Resource" id="Resource_44tsh"]
-script = ExtResource("3_kfasi")
-funds = 200
+script = ExtResource("2_kfasi")
 
 [sub_resource type="Resource" id="Resource_11jn4"]
-script = ExtResource("3_kfasi")
-funds = 400
+script = ExtResource("4_h55m7")
+funds = 100
 
 [sub_resource type="Resource" id="Resource_lq7uq"]
-script = ExtResource("3_kfasi")
+script = ExtResource("4_h55m7")
+funds = 200
+
+[sub_resource type="Resource" id="Resource_byk3s"]
+script = ExtResource("4_h55m7")
+funds = 400
+
+[sub_resource type="Resource" id="Resource_mneyu"]
+script = ExtResource("4_h55m7")
 funds = 600
 items = {
 "steel_ingot": 2
 }
 
-[sub_resource type="Resource" id="Resource_byk3s"]
-script = ExtResource("3_kfasi")
+[sub_resource type="Resource" id="Resource_7k0xv"]
+script = ExtResource("4_h55m7")
 funds = 900
 items = {
 "hardwood_plank": 2,
@@ -35,8 +36,8 @@ items = {
 "steel_ingot": 3
 }
 
-[sub_resource type="Resource" id="Resource_mneyu"]
-script = ExtResource("3_kfasi")
+[sub_resource type="Resource" id="Resource_roqm2"]
+script = ExtResource("4_h55m7")
 funds = 1300
 items = {
 "hardwood_plank": 3,
@@ -46,7 +47,7 @@ items = {
 }
 
 [resource]
-script = ExtResource("2_m03nu")
+script = ExtResource("3_u1l1s")
 id = &"warehouse"
 display_name = "仓库扩建"
 display_names = {
@@ -56,5 +57,5 @@ description = "增加仓库页数。用左侧的页签切换，每页独立存�
 descriptions = {
 "en": "Add storage pages to your Warehouse. Switch between them using the tabs on the left."
 }
-effect = SubResource("Resource_u1l1s")
-tiers = Array[ExtResource("3_kfasi")]([SubResource("Resource_h55m7"), SubResource("Resource_44tsh"), SubResource("Resource_11jn4"), SubResource("Resource_lq7uq"), SubResource("Resource_byk3s"), SubResource("Resource_mneyu")])
+effect = SubResource("Resource_44tsh")
+tiers = Array[ExtResource("4_h55m7")]([SubResource("Resource_11jn4"), SubResource("Resource_lq7uq"), SubResource("Resource_byk3s"), SubResource("Resource_mneyu"), SubResource("Resource_7k0xv"), SubResource("Resource_roqm2")])

@@ -253,6 +253,7 @@ static func run_chain(t: TestCase) -> void:
 	var fixed: Dictionary = EconomyCheck.run(_inputs(items))["fixed"]
 	var bow: Dictionary = {}
 	var horn: Dictionary = {}
+	var best := 0.0
 	var loops: Array = (fixed["loops"] as Array).duplicate()
 	loops.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["ratio"]) > float(b["ratio"]))
 	for lp in loops:     # 无限供给里最高的那条：造弓卖 + 买角弓炼尘
@@ -261,15 +262,20 @@ static func run_chain(t: TestCase) -> void:
 		for r in lp["routes"]:
 			if String(r["id"]) == "flame_composite_bow" and String((r["exit"] as Dictionary)["op"]) == "sell":
 				b = r
-			elif String(r["id"]) == "horn_bow" and String((r["exit"] as Dictionary)["op"]) != "sell":
+			elif String((r["exit"] as Dictionary)["op"]) == "dissolve":
 				h = r
 		if not b.is_empty() and not h.is_empty():
 			bow = b
 			horn = h
+			best = float(lp["ratio"])
 			break
-	t.check(not bow.is_empty() and not horn.is_empty(), "校验器最高的无限闭环就是这两条路线（造弓卖、买角弓炼尘）")
+	t.check(not bow.is_empty() and not horn.is_empty(), "校验器最高的无限闭环就是这两条路线（造弓卖、买兵器炼尘）")
 	if bow.is_empty() or horn.is_empty():
 		return
+	# 炼尘那头有好几样并列（角弓 4 把一批、骨巨斧 1 把一批，每点尘一个价），校验器报哪样随内容变；下面固定用角弓走
+	horn = {"ops": [{"op": "buy", "id": "horn_bow", "stall": "arms"}]}
+	t.check(is_equal_approx(best, 1800.0 / 2010.0), "角弓这条的回收率就是校验器报的最高值")
+	t.check(is_equal_approx(best, float((loops[0] as Dictionary)["ratio"])), "造弓卖就在最高的那条里")
 	var rules := Market.load_rules()
 	var horn_op: Dictionary = (horn["ops"] as Array)[0]
 	var horn_stall := Market.stall(StringName(horn_op["stall"]))

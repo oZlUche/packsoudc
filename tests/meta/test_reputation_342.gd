@@ -119,7 +119,7 @@ static func frame_panel(t: TestCase, root: Window) -> void:
 	p.show_sub("regular")
 	t.not_null(p.find_child("Regular_legion", true, false), "常规页每方一块")
 	var subs: Dictionary = s.sub_tab_buttons("commissions")     # 作者 2026-11-28：三个子页挂到左列「委托」底下
-	t.eq(subs.keys(), ["commission_story", "commission_regular", "commission_reputation"], "左列委托底下三颗小键")
+	t.eq(subs.keys(), ["commission_story", "commission_regular", "commission_cargo", "commission_reputation"], "左列委托底下四颗小键")
 	t.check(subs.has("commission_regular") and (subs["commission_regular"] as Button).button_pressed, "页里翻到告示栏：左列那颗跟着按下")
 	s.show_tab("commission_reputation")
 	t.check(s.tab() == "commissions" and p.sub() == "reputation", "点左列「阵营」：委托页 + 阵营子页")
@@ -330,6 +330,8 @@ static func run_board(t: TestCase) -> void:
 	t.check(ids.all(func(id: String) -> bool: return String(book.notes[id]["faction"]) == "legion"), "都是后勤部队的")
 	t.check(ids.all(func(id: String) -> bool:
 		var n: Dictionary = book.notes[id]
+		if SecondNotes.ROWS.values().any(func(r: Dictionary) -> bool: return String(r["goal"]) == String(n["goal"])):
+			return int(n["count"]) == 1 and int(n["funds"]) > 0     # NOTE-02 的新纸条不分档
 		var span: Array = NoticeBoard.BANDS[StringName(String(n["goal"]))][int(n["band"])]
 		return int(n["count"]) >= int(span[0]) and int(n["count"]) <= int(span[1]) and int(n["funds"]) > 0), "件数落在档里、有酬金")
 	var m2 := MetaState.new(GameFlow.load_meta_rules())

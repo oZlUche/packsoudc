@@ -1,0 +1,138 @@
+
+STEP 1/24 start
+     Chapter 1 · uses left 2 · at 0 · time 0
+   ok  opens on the full map: 2 uses, at the start
+   ok  the weights read from standard.json: battle 3 search 2 event 2 shop 1 rest 1 chest 1
+   ok  only 1, 5 and 6 may be changed
+   ok  the only shop says why
+   ok  three edges away says it needs Far Reach
+   ok  the one-way road: 19 is three edges away
+   ok  five slots, none taken; eight cards and the generic fallback offered
+STEP 2/24 look_1
+     Chapter 1 · uses left 2 · at 0 · time 0
+     1 · Battle · edges 1
+     Event 2/7 (29%) · Search spot 2/7 (29%) · Chest 1/7 (14%) · Rest area 1/7 (14%) · Shop 1/7 (14%)
+   ok  1: battle, 1 edge; search 2/7, event 2/7, shop 1/7, rest 1/7, chest 1/7
+   ok  looking spends nothing
+STEP 3/24 look_6
+     Chapter 1 · uses left 2 · at 0 · time 0
+     6 · Battle · edges 2
+     Event 2/6 (33%) · Search spot 2/6 (33%) · Chest 1/6 (17%) · Shop 1/6 (17%)
+   ok  6 touches the rest at 9: no rest; 2/6, 2/6, 1/6, 1/6
+STEP 4/24 change_1
+     Chapter 1 · uses left 1 · at 0 · time 0
+     1 changed from Battle to Rest area. Uses left this chapter: 1.
+     1 · Rest area: changed this chapter
+   ok  1 becomes a rest area; 1 use left
+   ok  the message says it
+   ok  1 is locked this chapter
+STEP 5/24 look_5
+     Chapter 1 · uses left 1 · at 0 · time 0
+     1 changed from Battle to Rest area. Uses left this chapter: 1.
+     5 · Event · edges 2
+     Battle 3/7 (43%) · Search spot 2/7 (29%) · Chest 1/7 (14%) · Shop 1/7 (14%)
+   ok  5 now touches the new rest at 1: battle 3/7, search 2/7, chest 1/7, shop 1/7
+STEP 6/24 battle_only
+     Chapter 1 · uses left 2 · at 0 · time 0
+ERROR: String formatting error: not all arguments converted during string formatting.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _do (res://tools/p07/p07_star_reroll.gd:227)
+       [1] tick (res://tools/p07/p07_star_reroll.gd:118)
+       [2] _process (res://tools/cli_tool.gd:111)
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+STEP 7/24 special_only
+     Chapter 1 · uses left 2 · at 0 · time 0
+   ok  special points only: nothing to change
+STEP 8/24 fail
+     Chapter 1 · uses left 2 · at 0 · time 0
+     10 did not change this time.
+     10 · Chest · edges 3
+     Battle 3/8 (38%) · Event 2/8 (25%) · Search spot 2/8 (25%) · Shop 1/8 (13%)
+   ok  10 would be a battle, no foe can be placed: not changed, nothing spent
+STEP 9/24 trip_a
+     Chapter 1 · uses left 2 · at 0 · time 0
+     Level 30 took 【Star Shift】.
+   ok  five slots: Far Reach, Two Readings, Take Back, Pathfinding, Star Shift
+   ok  all five slots taken
+STEP 10/24 far_9
+     Chapter 1 · uses left 2 · at 0 · time 0
+     Level 30 took 【Star Shift】.
+     9 · Rest area · edges 3
+     Battle 3/9 (33%) · Event 2/9 (22%) · Search spot 2/9 (22%) · Chest 1/9 (11%) · Shop 1/9 (11%)
+   ok  Far Reach: 9 (three edges) shows battle 3/9, event 2/9, search 2/9, chest 1/9, shop 1/9
+STEP 11/24 two_6
+     Chapter 1 · uses left 1 · at 0 · time 0
+     6 · Battle · edges 2
+     Event 2/6 (33%) · Search spot 2/6 (33%) · Chest 1/6 (17%) · Shop 1/6 (17%)
+     6 may become Search spot or Shop: pick one (no way back)
+   ok  two results: search or shop; one use spent; nothing changed yet
+   ok  waiting: no keep-the-old key
+STEP 12/24 choose_6
+     Chapter 1 · uses left 1 · at 0 · time 0
+     6 changed from Battle to Shop. Uses left this chapter: 1.
+     6 · Shop: changed this chapter
+   ok  6 becomes a shop
+   ok  two edges away: a marker for 6
+STEP 13/24 regret_5
+     Chapter 1 · uses left 0 · at 0 · time 0
+     5 · Event · edges 2
+     Battle 3/8 (38%) · Search spot 2/8 (25%) · Chest 1/8 (13%) · Rest area 1/8 (13%) · Shop 1/8 (13%)
+     5 is revealed as Search spot: take it, or keep the old Event (the use still counts)
+   ok  revealed: search spot, or keep the event
+     Chapter 1 · uses left 0 · at 0 · time 0
+     5 keeps Event; the use counts and it stays as it is this chapter.
+     5 · Event: both uses of this chapter are spent
+   ok  5 stays an event; both uses spent; locked
+STEP 14/24 step_3
+     Chapter 1 · uses left 0 · at 3 · time 0
+     Walked to 3, 0 time spent. Closer to a marker: 1 time less.
+   ok  the step closer to 6 uses the marker: no time spent
+STEP 15/24 step_6
+     Chapter 1 · uses left 0 · at 6 · time 1
+     Walked to 6, 1 time spent. A changed node reached.
+   ok  6 reached: Pathfinding 1 layer, +4
+STEP 16/24 fight_7
+     Chapter 1 · uses left 0 · at 7 · time 2
+     Walked to 7, 1 time spent. A fight here: first own hit +4.
+   ok  a fight at 7: first own hit +4, no shield card
+STEP 17/24 trip_b
+     Chapter 1 · uses left 2 · at 0 · time 0
+     Level 30 took Generic.
+   ok  Forbear, Hold Fast, Stargazing and two generic
+STEP 18/24 avoid_1
+     Chapter 1 · uses left 2 · at 0 · time 0
+     Level 30 took Generic.
+     1 · Battle · edges 1
+     Search spot 2/5 (40%) · Chest 1/5 (20%) · Rest area 1/5 (20%) · Shop 1/5 (20%)
+     Before striking: Event 2/7 (29%) · Search spot 2/7 (29%) · Chest 1/7 (14%) · Rest area 1/7 (14%) · Shop 1/7 (14%)
+   ok  event struck: search 2/5, chest 1/5, rest 1/5, shop 1/5
+   ok  before striking still shown
+STEP 19/24 change_avoid
+     Chapter 1 · uses left 1 · at 0 · time 0
+     1 changed from Battle to Search spot. Uses left this chapter: 1.
+     1 · Search spot: changed this chapter
+   ok  1 becomes a search spot (no event); 1 use left
+STEP 20/24 arrive_1
+     Chapter 1 · uses left 1 · at 1 · time 1
+     Walked to 1, 1 time spent. A changed node reached.
+   ok  1 reached: Stargazing 4 exp
+STEP 21/24 fight_6
+     Chapter 1 · uses left 1 · at 6 · time 4
+     Walked to 6, 1 time spent. A fight here: shield 8 at the start.
+   ok  the chapter's first fight with 1 use left: 8 shield
+STEP 22/24 chapter_2
+     Chapter 2 · uses left 2 · at 1 · time 1
+     Walked to 1, 1 time spent. A fight here: shield 16 at the start.
+   ok  chapter 2: 2 uses; its first fight: 16 shield
+STEP 23/24 restart
+     Chapter 1 · uses left 2 · at 0 · time 0
+   ok  back to the full map, no cards, 2 uses
+STEP 24/24 close_window
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 24 steps · 0 mismatches

@@ -126,6 +126,14 @@ static func run(t: TestCase) -> void:
 		for key in item.combat.base_stats:
 			var declared := float(item.combat.base_stats[key])
 			var actual := StatMath.to_float(stats.total_of(StringName(key)))
+			for pb in item.placement_bonuses:     # GEAR-01：这个摆法正好满足条件的，拿走加成再比
+				if pb.met(board, inst.uid) and not pb.mods.is_empty():
+					var plain := item.duplicate(false) as ItemDef
+					plain.placement_bonuses = [] as Array[PlacementBonus]
+					var bare := _board()
+					var twin := ItemInstance.create(plain)
+					bare.place(twin, CENTER, 0)
+					actual = StatMath.to_float(BattleCompiler.compile_board(bare, _generous_baseline(plain)).stats_of(twin.uid).total_of(StringName(key)))
 			t.check(is_equal_approx(actual, declared),
 				"%s 的 %s：配的是 %.2f，编译出来是 %.2f" % [item.id, key, declared, actual])
 
@@ -159,6 +167,9 @@ static func run_rules_fire(t: TestCase) -> void:
 		board.place(inst, CENTER, 0)
 		if board.acts_as_bag(item):
 			continue
+		if item.needs_fuel_above:     # MAP05-E：手炉头顶得有能烧的
+			var wood := ItemInstance.create(load("res://data/items/slowburn_wood.tres"))
+			board.place(wood, CENTER - Vector2i(0, wood.def.shape.size_rotated(0).y), 0)
 
 		var spec := BattleCompiler.compile_board(board, _generous_baseline(item))
 		var rng := RandomNumberGenerator.new()
@@ -187,6 +198,14 @@ static func run_adjacency_grant(t: TestCase) -> void:
 		# 改哪一项就给它种哪一项，否则加成落在一个不存在的属性上，看不出差别
 		var neighbor := _synthetic_neighbor(item.adjacency.grant_filter,
 			item.adjacency.grant_mods)
+		for tag in item.adjacency.grant_filter_all:     # GEAR-02：还要全都带上的那几个标签
+			if not neighbor.tags.has(tag):
+				neighbor.tags.append(tag)
+		if item.adjacency.grant_need == AdjacencyProfile.SAME_TEMPO:     # TRINKET-01：得是会自己出手的
+			var beat := AbilityRule.new()
+			beat.trigger = OnSchedule.new()
+			beat.cadence = CooldownCadence.new()
+			neighbor.combat.rules = [beat] as Array[AbilityRule]
 		var cell: Vector2i = item.adjacency.grant_cells[0]
 
 		var near := _compile_pair(item, neighbor, CENTER + cell)
@@ -202,6 +221,10 @@ static func run_adjacency_grant(t: TestCase) -> void:
 				changed = true
 		if int(near["attached"]) > int(far["attached"]):
 			changed = true     # 108：只挂规则不加属性（毒箭）也算真的给到了
+		if near["pushed"] and not far["pushed"]:
+			changed = true     # WEAPON-01：赶车鞭只推动邻居
+		if int(near["early"]) > int(far["early"]):
+			changed = true     # MINE-BOSS-03：监工的灯只让邻居开战头几秒更快
 		t.check(changed,
 			"%s 的增益格 %s：邻居站上去属性没有任何变化" % [item.id, cell])
 
@@ -237,8 +260,11 @@ static func run_adjacency_receive(t: TestCase) -> void:
 			var key := (mod as StatModifier).stat
 			if near["self"].total_of(key) != far["self"].total_of(key):
 				changed = true
+		# 受益规则不改属性，挂没挂上看本件身上多出来几条
+		if not item.adjacency.receive_rules.is_empty() and int(near["own_attached"]) == int(far["own_attached"]) + item.adjacency.receive_rules.size():
+			changed = true
 		t.check(changed,
-			"%s 的受益格 %s：邻居站上去自己的属性没有任何变化" % [item.id, cell])
+			"%s 的受益格 %s：邻居站上去自己的属性、规则都没有变化" % [item.id, cell])
 
 
 ## 掉落上下文里战利品效果会改到的量（140 删了 LootContext.snapshot，这里自己列）
@@ -309,6 +335,10 @@ static func _compile_pair(item: ItemDef, neighbor: ItemDef, at: Vector2i) -> Dic
 	var other := ItemInstance.create(neighbor)
 	if not board.place(other, at, 0):
 		return {}
+	if item.adjacency.grant_need != "":     # TRINKET-01：要凑成一对的，另外几格也站上同一件
+		for cell in item.adjacency.grant_cells.slice(1):
+			if not board.place(ItemInstance.create(neighbor), CENTER + cell, 0):
+				return {}
 
 	var spec := BattleCompiler.compile_board(board, _generous_baseline(item))
 	var mine := spec.stats_of(me.uid)
@@ -316,6 +346,9 @@ static func _compile_pair(item: ItemDef, neighbor: ItemDef, at: Vector2i) -> Dic
 	if theirs == null:
 		return {}
 	var their_item := spec.item_of(other.uid)
-	return {"self": mine if mine != null else StatSet.new(), "neighbor": theirs,
+	var my_item := spec.item_of(me.uid)
+	return {"own_attached": my_item.attached.size() if my_item != null else 0, "self": mine if mine != null else StatSet.new(), "neighbor": theirs,
+		"pushed": my_item != null and (my_item.push.get("uids", []) as Array).has(other.uid),     # WEAPON-01：命中后推动它
+		"early": their_item.early if their_item != null else 0,     # MINE-BOSS-03：头几秒的急速
 		"attached": their_item.attached.size() if their_item != null else 0}     # 108：增益格挂的规则
 #endregion

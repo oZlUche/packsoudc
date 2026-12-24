@@ -14,6 +14,17 @@ extends RefCounted
 signal sensed(h: Hunter)
 signal player_expelled(to_id: int)
 signal changed()
+## BAG-PACK-01：贪婪之囊到了上限，[param h] 下一步会多走一步
+signal hurried(h: Hunter)
+## CHEST-01：听见铃响，往那个点去了
+signal heard(h: Hunter)
+## HUNTER-04：不追人的猎手那儿有事要说一声（文案键）；翻他的板车
+@warning_ignore("unused_signal")     # 由 ErrandHunter 发
+signal told(key: String)
+@warning_ignore("unused_signal")     # 同上
+signal cart_opened()
+## HUNTER-04：背着的羊把这件往外拱了一格
+signal nudged(inst: ItemInstance)
 
 const STREAM := &"hunters"
 const ENCOUNTER_PREFIX := "hunter_encounter:"
@@ -33,6 +44,14 @@ var last_loss_id: StringName = &""
 ## 423: which hunter def the last fight was against (the bubble lines are keyed by it)
 var last_fought: StringName = &""
 var _next_uid: int = 1
+## 正在和哪一名打
+var _fighting: Hunter = null
+## BAG-PACK-01 贪婪之囊：空 = 没到上限；due = 预告过，玩家下一步时最近的猎手多走一步；done = 这张图用过了
+var greed: String = ""
+const GREED_DUE := "due"
+const GREED_DONE := "done"
+## RIDGE-HUNTER-01：图上有单向路（雷鸣山径）。只有这时出生、移动、驻守才按「到不到得了」处理；双向图照旧
+var one_way: bool = false
 
 
 func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> void:
@@ -40,8 +59,15 @@ func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> voi
 	config = p_config
 	defs = p_defs
 	metric = MapMetric.new(run.map, config.metric if config != null else MapMetric.STEPS)
+	one_way = has_one_way_roads(run.map)
 	run.hooks.register(&"fight_hunter", fight)
 	run.hooks.register(&"flee_hunter", flee)
+	run.hooks.register(&"hunter_hear", hear)
+	run.hooks.register(&"errand_deal", func(act: StringName) -> String: return ErrandHunter.deal(self, act))
+	if run.travel != null:
+		run.travel.crowd = func(to_id: int) -> int: return ErrandHunter.squeeze(run, to_id)
+	if run.events != null and not run.events.battle_finished.is_connected(_on_battle):
+		run.events.battle_finished.connect(_on_battle)
 	if run.events != null:
 		for id in defs:
 			for o in (defs[id] as HunterDef).options():
@@ -111,6 +137,11 @@ func by_uid(uid: int) -> Hunter:
 	return null
 
 
+func _on_battle(node: MapNode, _result: BattleResult, won: bool) -> void:
+	if won and not paused() and node != null and run.map.has_node(node.id):
+		ErrandHunter.fought(run, node.id)
+
+
 func alive() -> Array[Hunter]:
 	var out: Array[Hunter] = []
 	for h in hunters:
@@ -133,13 +164,14 @@ func senses_player(h: Hunter) -> bool:
 	return distance_to_player(h) <= sense_range(h)
 
 
-## 玩家现在看得见的：一直可见的、进了 near_range 的、进了侦察距离的（上下文的 scout_range）
+## 追你的猎手里玩家现在看得见的：一直可见的、进了 near_range 的、进了侦察距离的（上下文的 scout_range）。
+## 不追人的一直看得见，用 [method ErrandHunter.of] 取
 func visible_hunters() -> Array[Hunter]:
 	var out: Array[Hunter] = []
 	var scout := run.buff_context().scout_range
 	for h in alive():
 		var def := def_of(h)
-		if def == null:
+		if def == null or h.is_errand():
 			continue
 		var d := distance_to_player(h)
 		match def.visibility:
@@ -186,6 +218,8 @@ func allowed_moves(h: Hunter) -> Array[int]:
 	for id in run.map.neighbors(h.node_id):
 		if not h.territory.is_empty() and not h.territory.has(id):
 			continue
+		if one_way and (_off_limits(id) or metric.distance(id, player_node()) >= float(1 << 20)):
+			continue     # RIDGE-HUNTER-01：单向图上不走到首领、撤离点，也不走到再也追不上玩家的地方
 		var blocked := false
 		for other in alive():
 			if other == h:
@@ -193,7 +227,7 @@ func allowed_moves(h: Hunter) -> Array[int]:
 			if other.node_id == id or (not other.territory.is_empty() and other.territory.has(id)):
 				blocked = true
 				break
-		if not blocked:
+		if not blocked and not ErrandHunter.scared_off(self, h, id):
 			out.append(id)
 	return out
 #endregion
@@ -215,12 +249,27 @@ func on_player_step() -> void:
 			h.cooldown = maxi(0,h.cooldown-1)
 			sync_race()
 			continue
+		if h.is_errand():
+			ErrandHunter.step(self, h)
+			continue
 		if h.cooldown > 0:
 			h.cooldown -= 1
 			continue
+		if h.stalled > 0:
+			h.stalled -= 1     # ESCAPE-BAG-01：扔包引开了，这一次不走
+			continue
+		if SignalSmoke.burning(run) or TrophyModule.hunted(run):
+			_close_in(h)
+			continue
+		if Night.hunter_rests(run, h, senses_player(h)):
+			continue     # NIGHT-01
 		_move(h)
 		if not fresh:
 			_chase(h)
+	var pushed := ErrandHunter.nudge(run)
+	if pushed != null:
+		nudged.emit(pushed)
+	_greed_step()
 	_update_sense()
 	check_engagement()
 	changed.emit()
@@ -254,12 +303,18 @@ func spawn() -> void:
 		h.home_id = home
 		h.territory = _territory_around(home, def.territory_radius)
 		h.loss_id = def.pick_option(self)     # 134：战败结果档生成时就定，跟着存档
+		h.local = LocalHunter.pick(run, h.uid)     # HUNTER-02
+		var who := ErrandHunter.pick(run, def, h.uid) if h.local == &"" else &""     # HUNTER-04
+		if who != &"":
+			ErrandHunter.begin(self, h, who)
 		hunters.append(h)
 		taken.append(home)
 
 
 ## 离 [param taken] 里每个点都最远的点（比较的是到它们的最小距离），且离玩家至少 [param min_from_player]；没有满足的就放宽
 func _farthest_node(taken: Array[int], min_from_player: float) -> int:
+	if one_way:
+		return _reachable_spawn(taken, min_from_player)
 	var best := -1
 	var best_d := -1.0
 	var relaxed := -1
@@ -299,10 +354,82 @@ func _move(h: Hunter) -> void:
 		h.moved += 1
 
 
+## CHEST-01：[param node_id] 那个点响了一声 —— 最近的、走得动的猎手过去看，领地不再拦它。没有这样的猎手返回 false
+func hear(node_id: int) -> bool:
+	if paused():
+		return false
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.guarding or h.is_errand() or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or metric.distance(h.node_id, node_id) < metric.distance(best.node_id, node_id):
+			best = h
+	if best == null:
+		return false
+	best.heard = node_id
+	best.territory.clear()
+	heard.emit(best)
+	return true
+
+
+## 听见铃响的朝那个点走；到了、或者感知到玩家了，就照自己的行动逻辑来
+func _toward_noise(h: Hunter, options: Array[int]) -> int:
+	if h.heard >= 0 and (h.heard == h.node_id or senses_player(h)):
+		h.heard = -1
+	if h.heard < 0:
+		return -1
+	var best := h.node_id
+	for id in options:
+		if metric.distance(id, h.heard) < metric.distance(best, h.heard):
+			best = id
+	return best
+
+
+## EXTRACT-01：信号烟点着了 —— 不管领地和行动逻辑，抄近路朝玩家走一步。够得着了就不走；本来就不动的照旧不动
+func _close_in(h: Hunter) -> void:
+	var def := def_of(h)
+	if def == null or h.guarding or def.speed <= 0 or distance_to_player(h) <= def.engage_range:
+		return
+	var home := h.territory
+	h.territory = [] as Array[int]
+	var options := allowed_moves(h)
+	h.territory = home
+	var next := closest_to_player(options, h.node_id)
+	if next != h.node_id:
+		h.node_id = next
+		h.moved += 1
+
+
+## CARGO-01：狗叫了一声 —— 最近的、走得动的猎手朝玩家走近一步
+func lure_one() -> void:
+	if paused():
+		return
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.guarding or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or distance_to_player(h) < distance_to_player(best):
+			best = h
+	if best != null:
+		_close_in(best)
+		changed.emit()
+
+
+## EXTRACT-01：信号烟点着的那一刻，每名猎手都知道人在哪
+func see_player() -> void:
+	if not paused():
+		_update_sense()
+		changed.emit()
+
+
 ## 按行动逻辑走一小步（只走合法的相邻点）。没走成返回 false
 func _step(h: Hunter, def: HunterDef) -> bool:
 	var options := allowed_moves(h)
-	var next := def.behavior.next_node(h, self, options) if def.behavior != null else h.node_id
+	var next := _toward_noise(h, options)
+	if next < 0:
+		next = def.behavior.next_node(h, self, options) if def.behavior != null else h.node_id
 	if next == h.node_id or not options.has(next):
 		return false
 	h.node_id = next
@@ -334,9 +461,49 @@ func _chase(h: Hunter) -> void:
 		h.chased += 1
 
 
+## 贪婪之囊催得动的猎手：离玩家最近、没在歇、没驻守、不是抢补给的；没有 = null
+func greed_target() -> Hunter:
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.cooldown > 0 or h.guarding or h.is_errand() or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or distance_to_player(h) < distance_to_player(best):
+			best = h
+	return best
+
+
+func _greed_full() -> bool:
+	return PackRules.greed_full(run.board, run.wallet.balance if run.wallet != null else 0)
+
+
+## 预告的那一步到了就让它多走一步；钱花下去、把包收起来就不算数，下次到上限再预告。没有猎手就什么都不发生
+func _greed_step() -> void:
+	if greed == GREED_DONE:
+		return
+	var target := greed_target() if _greed_full() else null
+	if target == null:
+		greed = ""
+	elif greed == GREED_DUE:
+		var def := def_of(target)
+		if distance_to_player(target) > def.engage_range:
+			_step(target, def)
+		greed = GREED_DONE
+	else:
+		greed = GREED_DUE
+		hurried.emit(target)
+
+
+## 猎手提示里的那一行；不是它 = 空串
+func greed_hint(h: Hunter) -> String:
+	return UiText.t("hunter.greed") if greed == GREED_DUE and _greed_full() and greed_target() == h else ""
+
+
 func _update_sense() -> void:
 	for h in alive():
-		var now := senses_player(h)
+		if h.is_errand():
+			continue
+		var now := senses_player(h) or SignalSmoke.burning(run) or TrophyModule.hunted(run)
 		if now and not h.sensed:
 			sensed.emit(h)
 		h.sensed = now
@@ -371,7 +538,7 @@ func check_engagement() -> bool:
 		return false     # 局内技能「躲避」（082）：这几步够不着
 	for h in alive():
 		var def := def_of(h)
-		if def == null or h.cooldown > 0:
+		if def == null or h.cooldown > 0 or h.errand.has("met"):
 			continue
 		if distance_to_player(h) <= def.engage_range:
 			_engage(h, def)
@@ -382,6 +549,10 @@ func check_engagement() -> bool:
 func _engage(h: Hunter, def: HunterDef) -> void:
 	h.chase = 0     # 320 A10：撞上一次就清掉攒的，打完 / 逃掉不能立刻再追上来
 	var node := run.current_node()
+	if h.is_errand():
+		h.errand["met"] = true
+		run.events.set_pending(node, ErrandHunter.encounter(self, h), TYPE, {"hunter": h.uid})
+		return
 	var ev := _encounter_def(def, loss_option_of(h))
 	run.events.set_pending(node, ev, TYPE, {"hunter": h.uid})
 
@@ -390,7 +561,8 @@ func _engage(h: Hunter, def: HunterDef) -> void:
 ## 134：每一档一份（id 带档名），正文写「输了会怎样」，让「迎战还是逃跑」有依据（140：不带档的那份删了，老存档由 RunMigrations v3 → v4 处理）
 func _encounter_def(def: HunterDef, option: HunterLossOption = null) -> EventDef:
 	var id := StringName(ENCOUNTER_PREFIX + String(def.id) + ("/" + String(option.id) if option != null else ""))
-	if run.events.extra_defs.has(id):
+	var own := RoleRun.of(run).hunter_options(run)     # 478：角色自己的办法
+	if run.events.extra_defs.has(id) and own.is_empty():
 		return run.events.extra_defs[id]
 	var ev := EventDef.new()
 	ev.id = id
@@ -419,6 +591,7 @@ func _encounter_def(def: HunterDef, option: HunterLossOption = null) -> EventDef
 		out.skill = slip.id
 		slip_opt.outcomes.append(out)
 		ev.options.append(slip_opt)
+	ev.options.append_array(own)
 	run.events.extra_defs[id] = ev
 	return ev
 #endregion
@@ -451,16 +624,20 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 	var loot_ctx := run._loot_context()
 	loot_ctx.drop_mult *= def.drop_mult
 	last_loss_id = &""
-	last_fought = def.id
+	last_fought = h.local if h.local != &"" and BarkDef.get_def(h.local) != null else def.id     # 本地的、不追人的说自己的话
 	var racing: bool = uid == run.race.get("uid",-1)
 	if racing:
 		run.events.race_wounded = false
 		run.events.race_cargo = run.race
+	_fighting = h
 	var won := run.events.fight_content(node, TYPE, content, loot_ctx, loss_cost_of(def))
+	_fighting = null
 	if racing:
 		run.events.race_cargo = {}
 	if won:
 		h.alive = false
+		if h.is_errand():
+			ErrandHunter.beaten(run, h)
 	else:
 		var option := loss_option_of(h)
 		last_loss_id = option.id if option != null else &""
@@ -476,6 +653,12 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 	return won
 
 
+## 打赢猎手的尸体：不追人的那两位多掉自己的东西（[method RunState._won_corpse]）
+func on_loot(corpse: GridInventory) -> void:
+	if _fighting != null and _fighting.is_errand():
+		ErrandHunter.spoils(run, _fighting, corpse)
+
+
 ## 逃跑：掷成功率。逃掉它歇几步；没逃掉扣体力、背虚弱（248），调用方接着开打。返回逃没逃掉
 func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
 	if paused():
@@ -484,6 +667,10 @@ func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
 	var def := def_of(h) if h != null else null
 	if h == null or def == null:
 		return false
+	var own := RoleRun.of(run).flee_hunter(run, uid, ctx.flee_skill) if ctx != null else -1     # 478
+	if own >= 0:
+		changed.emit()
+		return own == 1
 	var chance := clampf(def.flee_chance + run.buff_context().flee_bonus, 0.0, 1.0)
 	if ctx != null and ctx.flee_skill != &"" and run.skills != null and run.skills.consume(ctx.flee_skill) == "":
 		chance = 1.0     # 136：脱身
@@ -497,6 +684,16 @@ func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
 	changed.emit()
 	return escaped
 
+
+
+## ESCAPE-BAG-01：扔掉逃生袋甩掉撞上来的这一名 —— 和逃跑掷成了一样歇几步，不掷、不扣体力；挂起的进点由之后的 [method RunState.poke_hunters] 接着进
+func shake_off(h: Hunter) -> void:
+	if h == null:
+		return
+	run.events.pending = {}
+	var def := def_of(h)
+	h.cooldown = maxi(1, def.flee_cooldown if def != null else 1)
+	changed.emit()
 
 
 ## 360 第二批 A8：和猎手打输扣的体力 = 猎手定义的 + 难度多扣的（必死、不扣的不加）
@@ -518,11 +715,14 @@ func build_content(h: Hunter, node: MapNode) -> Dictionary:
 	view.type = &"battle"
 	var wanted := strength_for(def, pool, view)
 	var r := rng()
-	var entry := EnemyPlacer.pick(pool, run.enemies, view, wanted, r)
-	if entry == null:
-		return {}
+	var who: StringName = h.local if run.enemies.enemy(h.local) != null else &""     # HUNTER-02：本地猎手
+	if who == &"":
+		var entry := EnemyPlacer.pick(pool, run.enemies, view, wanted, r)
+		if entry == null:
+			return {}
+		who = entry.enemy
 	var boost := {"quality": run.difficulty.enemy_weapon_quality} if run.difficulty != null and run.difficulty.enemy_weapon_quality > 0 else {}     # 360 第二批：A8 起
-	var built := EnemyPlacer.build_content(run.enemies.enemy(entry.enemy), pool, run.items, wanted, r, null, null, boost)
+	var built := EnemyPlacer.build_content(run.enemies.enemy(who), pool, run.items, wanted, r, null, null, boost, ErrandHunter.armed_with(h))
 	var content: Dictionary = built.get("content", {})     # build_content 的回报是 {content, dropped}，和 NodeEvents._enemy_for 一样只取内容
 	EnemyKit.stamp_hp(content, hp_mult())
 	EnemyKit.stamp_stamina(content, run.enemy_stamina_mult())     # 454
@@ -579,6 +779,9 @@ func expel_player() -> void:
 	run.travel.current_id = to
 	hist.append(to)
 	player_expelled.emit(to)
+	var bell := BellModule.of(run)
+	if bell != null:
+		bell.settle(false)     # BELL-01：败退当场结清
 #endregion
 
 
@@ -587,16 +790,20 @@ func to_dict() -> Dictionary:
 	var list: Array = []
 	for h in hunters:
 		list.append(h.to_dict())
-	return {"spawned": has_spawned, "next_uid": _next_uid, "hunters": list}
+	return {"spawned": has_spawned, "next_uid": _next_uid, "hunters": list, "greed": greed}
 
 
 func restore(d: Dictionary) -> void:
 	has_spawned = bool(d.get("spawned", false))
 	_next_uid = int(d.get("next_uid", 1))
+	greed = String(d.get("greed", ""))
 	hunters.clear()
 	for row in d.get("hunters", []):
 		if row is Dictionary:
-			hunters.append(Hunter.from_dict(row))
+			var h := Hunter.from_dict(row)
+			hunters.append(h)
+			if h.is_errand():
+				ErrandHunter.wake(self, h, row)
 #endregion
 
 
@@ -607,3 +814,73 @@ static func load_all() -> Dictionary:
 		if res is HunterDef:
 			out[(res as HunterDef).id] = res
 	return out
+
+
+#region RIDGE-HUNTER-01 单向路
+## 图上有没有单向路
+static func has_one_way_roads(graph: MapGraph) -> bool:
+	if graph == null:
+		return false
+	for e in graph.edges:
+		if e.directed:
+			return true
+	return false
+
+
+## 单向图上猎手不站的点：首领、撤离点
+func _off_limits(id: int) -> bool:
+	var n := run.map.get_node(id)
+	return n == null or n.type in [&"core", &"extract"]
+
+
+## 单向图的出生点：顺着路走得到玩家、不是首领和撤离点；离玩家和已出现的猎手都尽量远（猎手之间不分方向），
+## 离玩家至少 [param min_from_player]，没有满足的就放宽；同样远取低一层、再取 id 小的
+func _reachable_spawn(taken: Array[int], min_from_player: float) -> int:
+	var best := -1
+	var best_key := []
+	var relaxed := -1
+	var relaxed_key := []
+	var cap := float(1 << 20)
+	for id in run.map.node_ids():
+		if taken.has(id) or _off_limits(id):
+			continue
+		var to_player := metric.distance(id, player_node())
+		if to_player >= cap:
+			continue
+		var d := to_player
+		for t in taken:
+			if t != player_node():
+				d = minf(d, minf(metric.distance(id, t), metric.distance(t, id)))
+		var key := [d, -int(run.map.get_node(id).layout.get("row", 0)), -id]
+		if relaxed < 0 or key > relaxed_key:
+			relaxed = id
+			relaxed_key = key
+		if to_player >= min_from_player and (best < 0 or key > best_key):
+			best = id
+			best_key = key
+	return best if best >= 0 else relaxed
+
+
+## 能不能在 [param node] 驻守：单向图上守在这里时玩家脚下还得走得到首领（不守死唯一的上山路）。双向图恒为真
+func may_guard(node: int) -> bool:
+	if not one_way:
+		return true
+	var core := -1
+	for id in run.map.node_ids():
+		if run.map.get_node(id).type == &"core":
+			core = id
+	var from := player_node()
+	if core < 0 or from < 0 or from == node:
+		return true
+	var seen := {from: true, node: true}
+	var queue: Array[int] = [from]
+	while not queue.is_empty():
+		var at: int = queue.pop_front()
+		if at == core:
+			return true
+		for nb in run.map.neighbors(at):
+			if not seen.has(nb):
+				seen[nb] = true
+				queue.append(nb)
+	return false
+#endregion

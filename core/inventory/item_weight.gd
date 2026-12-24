@@ -27,7 +27,7 @@ const WEIGHT_MULT_KEY := "weight_mult"
 
 
 static func of(def: ItemDef) -> int:
-	if def == null or def.is_bag:
+	if def == null or def.is_bag or not def.haul.is_empty():     # BAG-HAUL-01：搬货器具同包，不算重
 		return 0
 	if def.weight > 0:
 		return def.weight
@@ -122,8 +122,12 @@ static func of_in_scaled(inst: ItemInstance, c: ItemContainer, rules: Array) -> 
 
 ## 209：放在 [param c] 上的这一件有多重 —— 整件在一个包里就乘包的 [member ItemDef.bag_weight_mult]（四舍五入），其余同 [method of]
 static func of_in(inst: ItemInstance, c: ItemContainer) -> int:
-	var w := of(inst.def) + int(inst.state.get(ItemInstance.WEIGHT_ADD_KEY, 0))     # 大地之神【提炼】
+	if FalseBottom.holds(c, inst, 2):
+		return 0     # TECH-NEW-01：二级夹层里的不算
+	var w := of(inst.def) + int(inst.state.get(ItemInstance.WEIGHT_ADD_KEY, 0)) + AffixKinds.weight_add(inst)     # 大地之神【提炼】；AFFIX-01【笨重】
 	w *= inst.stack_count()     # 【压缩】的大地结晶：一摞几个
+	w += FungusBag.host_weight(inst)     # GARDENER-04：被寄生的包
+	w += LoanCase.weight(inst)     # FACTION-01：借来的箱子里封着的，重量不减
 	if inst.state.has(WEIGHT_MULT_KEY):
 		w = roundi(w * float(inst.state[WEIGHT_MULT_KEY]))     # 大地之神【宝石化】：这一件的重量翻倍
 	var bag := bag_def_of(inst, c)

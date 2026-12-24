@@ -1,0 +1,44 @@
+{
+  "id": "rusty_sword",
+  "display_name": "生锈的剑",
+  "display_names": {
+    "en": "Rusty Sword"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "weapon",
+    "melee",
+    "rapid",
+    "one_hand"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 12
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": "@cooldown_1s",
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 6.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

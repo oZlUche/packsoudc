@@ -3,7 +3,55 @@ class_name CombatantSpec
 extends RefCounted
 
 var magus_mirror := false
+## MAP04-C：菌床母体的复苏（[MotherRevive]）
+var mother_revive := false
+## MAP04-C：秤砣巨像（[ColossusWeigh]）；[member colossus_load] = 开战称包时的超重档（0..2），-1 = 还没称
+var colossus := false
+var colossus_load: int = -1
+## MAP05-D：白角鹿王顶角的编号（[ElkAntler]；-1 = 没有）；霜冠的冷风（[FrostCrown]）
+var elk_antler: int = -1
+var frost_crown := false
+## MAP06-D：合抱老树会不会伸枝条（[BranchSnare]），战前敌情写会缠哪把（只给人看）；挨缠的一方缠哪把（uid；0 = 没得缠）
+var snares := false
+var snare_aim := ""
+var snare_target: int = 0
+## MAP06-D：驮蜂巢的熊，一群蜂一下多少（定点；0 = 没有蜂，[HiveSwarm]）
+var hive_sting: int = 0
 var magus_short := false
+
+## MAP03-C 落雷（[ThunderFall]）：这一方落雷一下多少（定点；0 = 不会）
+var thunder_damage: int = 0
+## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
+var top_metal: int = 0
+
+## HUNTER-02 敌人自带的一手本事（[FoeTrick]）：哪一手；开战前按玩家的背包算好的数、几件东西；名字只给敌情看
+var trick: StringName = &""
+var trick_value := 0
+var trick_uids: Array[int] = []
+var trick_names: Array[String] = []
+## MAP07-D 涨潮夫人：和 [member trick_uids] 一一对应，水涨到第几行碰到它（[TideRise]）
+var trick_rows: Array[int] = []
+## MINE-BOSS-03 提灯的监工：灯依次照哪几块（[method LampSweep.plan]）
+var trick_blocks: Array[Array] = []
+
+## RIDGE-BOSS-02 俯冲（[FeatherSnatch]）：这一方会不会抓东西；战前敌情写第一次抓哪件（只给人看）
+var snatcher := false
+var snatch_aim := ""
+## 挨抓的一方：抓哪件、没有它时别的东西差多少（[method FeatherSnatch.plan]；空 = 没得抓）
+var snatch_plan: Dictionary = {}
+## RUINS-BOSS-03 挨登记的一方：每一次登记之后，那类东西给别的东西的加成少多少（[method BagCatalog.plan]）
+var catalog_plan: Array[Dictionary] = []
+## TERRAIN-01：这一方脚下的地形，[method Terrain.compile_into] 写；空 = 平地
+var terrain: Dictionary = {}
+
+## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
+var beat := false
+var ore_cart: int = 0
+## 仿剑客，和它学到的那把（空 = 没得学，用自己的长剑）—— 只给战前敌情看，打的时候照编译好的道具
+var mimic := false
+var mimic_of: ItemDef = null
+## ELITE-02：收路钱的这一场多了几点护甲（-1 = 不是它），也只给战前敌情看
+var toll := -1
 
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
@@ -52,36 +100,20 @@ var axes: Dictionary = {}
 var baseline: StatSet = null
 ## 按 source_uid 升序，顺序稳定
 var items: Array[CompiledItem] = []
-var star_discount := {}
-var stream_heal := 0
-var brutus_mend := 0
-var brutus_weight: Dictionary = {}
-var toss: Dictionary = {}
-var launcher: Dictionary = {}
-var brutus_recover := false
-var brutus_harden := false
-var brutus_burn := false
-var brutus_ember := 0
-var brutus_grit := 0
-var brutus_grit_open := 0
-var brutus_last := false
-var brutus_fury := 0
-var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
-var unload_fp := 0
-var ration_pct := 0
-var glimmer_pct := 0
-var hold_rank := 0
-var steady_uids := {}
-var marcus_team := {}
-var marcus_opening_directions := {}
-var orion := false
-var libra := false
-var gear_cards := {}
-var gear_drives: Dictionary = {}
-var gear_period: Dictionary = {}
-var gear_bonus: Dictionary = {}
-var gear_preload := false
-var gear_discount := 0
+## 独立伤害增幅器（报告 478）：角色牌、道具给的独立加成都放这里，[DamageAmp] 在伤害管线里一次读完
+var amps: Array[DamageAmp] = []
+## 角色专属的战斗部分（报告 478）；没有 = null
+var role: RoleBattle = null
+## 星轨（STAR-LINES-01）；没有一条成形 = null
+var stars: StarLines = null
+## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
+var first_cost_pct := 0
+## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）
+var hundred: HundredArms = null
+## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
+var breakers: Dictionary = {}
+## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid
+var shuttle: Dictionary = {}
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []
@@ -101,6 +133,10 @@ var loads: Dictionary = {}
 var earth_grants: Array = []
 ## P07-1E：算大地守护时的参战与休眠（{fighters: Array[int], dormant: {uid: true}}），选牌时给 1A 预览当前摆法用；不是有效奉大地为空
 var earth_input: Dictionary = {}
+
+## P07-L1-20：这个单位的格挡怎么从各层里取（马库斯协防）。空 = 原规则（只取最高一层）。
+## 由一局那一侧在编译后挂上：`func(rt: CombatantRuntime) -> {value: 定点, uid: 生效来源编号, ...}`，结算内核只调用、不认规则
+var block_rule: Callable = Callable()
 
 var _by_uid: Dictionary = {}
 
@@ -131,6 +167,11 @@ static func item_names(spec: CombatantSpec, p_items: ItemDatabase) -> Dictionary
 			continue
 		var def := p_items.get_def(item.def_id)
 		out[item.source_uid] = Names.of(def) if def != null else String(item.def_id)
+	if spec.hundred != null and spec.board != null:     # 百器：不参战的东西也会出招
+		for raw in spec.board.items():
+			var one := raw as ItemInstance
+			if one != null and one.def != null and not out.has(one.uid):
+				out[one.uid] = Names.of_item(one)
 	return out
 
 

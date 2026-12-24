@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_3q6y2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_txpg0"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_biayb"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_jahpi"]
+
+[resource]
+script = ExtResource("4_jahpi")
+id = &"card_gambler_alternate"
+display_name = "交替下注"
+display_names = {
+"en": "Mix It Up"
+}
+tags = Array[StringName]([&"card_gambler_alternate"])

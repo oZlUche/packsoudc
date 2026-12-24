@@ -40,6 +40,8 @@ func install(run: RunState) -> void:
 	run.hooks.register(&"has_map_buff", has)
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
+	if run.events != null and not run.events.battle_finished.is_connected(_on_battle):
+		run.events.battle_finished.connect(_on_battle)
 
 
 ## 给一个地图 buff（事件的后果）。不认识的 id、局外的 buff 给不了；已经有的刷新时限
@@ -94,15 +96,15 @@ func defs() -> Array:
 	return out
 
 
-## 花掉了行动点：有时限的少一步，到 0 就没了
-func tick() -> void:
+## 花掉了行动点：有时限的少一步，到 0 就没了。[param up] = 这是往上走的一步（EVENT-MORE-03：带 [constant OldMapEvents.UPHILL] 的只认这种）
+func tick(up: bool = false) -> void:
 	if paused:
 		return
 	var changed_any := false
 	var i := entries.size() - 1
 	while i >= 0:
 		var left := int(entries[i]["left"])
-		if left > 0:
+		if left > 0 and (up or not _uphill_only(entries[i])):
 			left -= 1
 			if left == 0:
 				entries.remove_at(i)
@@ -124,5 +126,17 @@ func restore(d: Dictionary) -> void:
 			entries.append({"id": String((entry as Dictionary).get("id", "")), "left": int((entry as Dictionary).get("left", -1))})
 
 
-func _on_stepped(_node_id: int, _reason: StringName) -> void:
-	tick()
+func _uphill_only(entry: Dictionary) -> bool:
+	var def: RunBuffDef = _run.buff_defs.get(StringName(String(entry["id"])), null) if _run != null else null
+	return def != null and def.tags.has(OldMapEvents.UPHILL)
+
+
+func _on_stepped(_node_id: int, reason: StringName) -> void:
+	tick(reason != &"wait" and OldMapEvents.went_up(_run))
+
+
+## 只管一场的（[member RunBuffDef.one_battle]）：打完就没
+func _on_battle(_node: MapNode, _r: BattleResult, _won: bool) -> void:
+	for def in defs():
+		if (def as RunBuffDef).one_battle:
+			remove((def as RunBuffDef).id)

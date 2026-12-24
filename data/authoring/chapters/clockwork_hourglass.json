@@ -115,14 +115,25 @@
       }
     }
   },
+  "local_hunter": "spring_tender",
   "enemy_pool": "clockwork",
   "drop_rule": "standard",
   "carry_rule": "standard",
   "encumbrance_rules": "standard",
   "node_rules": "standard",
+  "spot_share": 0.2,
+  "hands_share": 0.2,
+  "old_event_share": 0.35,
   "chapter_events": {
     "event": {
-      "event_clock_oiler": 1
+      "event_clock_oiler": 1,
+      "event_clock_pinned": 1,
+      "event_clock_vendor": 1,
+      "event_clock_lockers": 1,
+      "event_clock_windup": 1,
+      "event_clock_choir": 1,
+      "event_clock_ledger": 1,
+      "event_envoy_seal": 1
     }
   },
   "economy_rules": "standard",
@@ -139,5 +150,21 @@
   "departure_event": "briefing_legion",
   "step_limit": 40,
   "chest_skin": "clockwork",
-  "map_skin": "clockwork"
+  "map_skin": "clockwork",
+  "local_items": [
+    "escapement",
+    "flywheel",
+    "ratchet_clasp",
+    "relief_valve"
+  ],
+  "map_drops": {
+    "bridge_mirror": {
+      "elite": 0.08,
+      "core": 0.3
+    },
+    "blank_tag": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

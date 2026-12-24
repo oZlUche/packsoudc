@@ -1,0 +1,60 @@
+{
+  "id": "event_clock_choir",
+  "title": "对拍子的人偶",
+  "titles": {
+    "en": "The Dolls Keeping Time"
+  },
+  "text": "六只人偶围成一圈，各敲各的。差半拍。谁都不肯先停。",
+  "texts": {
+    "en": "Six dolls sit in a ring, each drumming its own beat. Half a beat apart. None of them will stop first."
+  },
+  "options": [
+    {
+      "label": "站进去，陪它们敲到齐（倒计时 −{pass_time_actions}，{item:mainspring} ×{give_item_count}）",
+      "labels": {
+        "en": "Step in and drum until they match (Countdown −{pass_time_actions}, {item:mainspring} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 3
+        },
+        {
+          "type": "give_item",
+          "item": "mainspring"
+        },
+        {
+          "type": "say",
+          "text": "最后一下敲在了一起。六只人偶同时停手，中间那只的胸口弹开了。",
+          "texts": {
+            "en": "The last beat lands together. All six stop at once, and the chest of the middle one springs open."
+          }
+        }
+      ]
+    },
+    {
+      "label": "按住敲得最响的那只（立刻打一场）",
+      "labels": {
+        "en": "Hold down the loudest one (fight right now)"
+      },
+      "outcomes": [
+        {
+          "type": "start_battle"
+        },
+        {
+          "type": "say",
+          "text": "它停了。别的也停了，齐刷刷转过头来。",
+          "texts": {
+            "en": "It stops. So do the others, and every head turns your way."
+          }
+        }
+      ]
+    },
+    {
+      "label": "退出去",
+      "labels": {
+        "en": "Back out"
+      }
+    }
+  ]
+}

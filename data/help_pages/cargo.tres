@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_7y2s7"]
+
+[resource]
+script = ExtResource("1_7y2s7")
+id = &"cargo"
+display_name = "捎货"
+display_names = {
+"en": "Deliveries"
+}
+category = &"meta"
+order = 10
+text = "接下一件货，出征前摆进背包，送到地图上标出的交货点。货要占地方，每件还有自己的脾气，路上没照顾好就会坏。
+
+坏得越少，金币越多。只要没坏到底，还能从三样东西里挑一样。不想带了可以退，没有代价。"
+texts = {
+"en": "Take on a parcel, pack it before you set out, and carry it to the delivery point marked on the map. It takes up room, and each kind has a temper. Handle it badly on the road and it gets damaged.
+
+The less damage, the more Gold. Unless it's completely ruined, you also choose one of three items. You can give it back at no cost."
+}
+related = Array[String](["commissions", "bags"])
+where = "营地的委托页，「捎货」一栏。"
+wheres = {
+"en": "On the camp's commission page, under Deliveries."
+}
+met = &"cargo"

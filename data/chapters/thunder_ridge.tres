@@ -93,14 +93,36 @@ carry_rule = &"standard"
 encumbrance_rules = &"standard"
 node_rules = &"standard"
 chapter_events = {
-"event": {}
+"event": {
+"event_guild_drying": 1,
+"event_ridge_cornice": 1,
+"event_ridge_hut": 1,
+"event_ridge_kite": 1,
+"event_ridge_rods": 1,
+"event_ridge_shrine": 1
+}
 }
 economy_rules = &"standard"
 order = 5
 requires_unlock = &"prologue2_done"
+local_hunter = &"rope_cutter"
 main_role = &"stage"
+main_successor = &"sunken_mine"
 boss_ticket = &"ticket_elite"
+map_drops = {
+"hollow_ring": {
+"core": 0.3,
+"elite": 0.08
+},
+"late_clasp": {
+"core": 0.3,
+"elite": 0.08
+}
+}
 rules = Array[String](["那边是一座只能往上爬的山。登上一层就回不了头，同一层可以来回走。", "雷云从山脚一层层往上升。半山有一处免费的撤离点，过了它往上只剩山顶下面那处要付钱的。", "山上多是野兽和雷电化成的东西，山顶那位会劈人身上的金属。"])
 departure_event = &"briefing_legion"
+spot_share = 0.2
+hands_share = 0.2
+old_event_share = 0.35
 step_limit = 30
 map_skin = &"thunder_ridge"

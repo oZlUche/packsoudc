@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_transfer",
+  "display_name": "拆东补西",
+  "display_names": {
+    "en": "Rob Peter, Pay Paul"
+  },
+  "tags": [
+    "card_scavenger_transfer"
+  ]
+}

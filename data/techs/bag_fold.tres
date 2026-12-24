@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_qa205"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_bag_fold.gd" id="2_6u323"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_e4ejl"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_23i1a"]
+
+[sub_resource type="Resource" id="Resource_vs8pm"]
+script = ExtResource("2_6u323")
+
+[sub_resource type="Resource" id="Resource_4alil"]
+script = ExtResource("4_23i1a")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_nqvbn"]
+script = ExtResource("4_23i1a")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_5tfn4"]
+script = ExtResource("4_23i1a")
+insight = 2
+
+[resource]
+script = ExtResource("3_e4ejl")
+id = &"bag_fold"
+display_name = "折角背架"
+display_names = {
+"en": "Folding Pack Frame"
+}
+column = 3
+lift = 2
+description = "整理背包时，能把普通矩形包的角格挪到外边，给奇形的东西让位。格数不变，随时能折回来。"
+descriptions = {
+"en": "While arranging your pack, move corner cells of a plain rectangular bag to its outside to fit odd shapes. The bag keeps its size, and you can unfold it any time."
+}
+tree = &"mechanism"
+needs = {
+"hauling": 2
+}
+deed = &"turn_bag"
+effect = SubResource("Resource_vs8pm")
+tiers = Array[ExtResource("4_23i1a")]([SubResource("Resource_4alil"), SubResource("Resource_nqvbn"), SubResource("Resource_5tfn4")])

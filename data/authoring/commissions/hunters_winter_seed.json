@@ -1,0 +1,44 @@
+{
+  "id": "hunters_winter_seed",
+  "display_name": "留种的冬天",
+  "display_names": {
+    "en": "Seed for the Winter"
+  },
+  "faction": "hunters",
+  "order": 5,
+  "tier": "finale",
+  "reputation": 5,
+  "min_rep": 25,
+  "requires": [
+    "hunters_first_lead",
+    "hunters_upwind_fire"
+  ],
+  "stages": [
+    {
+      "goal": "wild_family",
+      "text": "找到地图上标出的母兽，放走或打猎",
+      "texts": {
+        "en": "Find the marked mother beast. Spare her or hunt her"
+      }
+    }
+  ],
+  "funds": 80,
+  "quote": "锅里缺肉，山里也缺崽。你看见它，自己拿主意。",
+  "quotes": {
+    "en": "The pots need meat and the hills need young. When you find her, you decide."
+  },
+  "replies": {
+    "spare": {
+      "zh": "足迹拓得很全。等开春，那片山还有活物。",
+      "en": "A full set of prints. Come spring, those hills will still be alive."
+    },
+    "hunt": {
+      "zh": "肉分下去了，锅边没人说话。够吃到开春。",
+      "en": "The meat is shared out. No one spoke at the pots. It'll last till spring."
+    }
+  },
+  "client": "猎盟领队",
+  "clients": {
+    "en": "League huntmaster"
+  }
+}

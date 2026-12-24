@@ -1,0 +1,13 @@
+图：1-broken
+图：2-handed-in
+图：3-last
+图：4-mended
+图：4b-longest
+图：5-free_mode
+图：6-clockwork_hourglass
+图：7-thunder_ridge-before
+图：8-thunder_ridge
+图：9-sunken_mine
+图：10-frozen_ford
+图：11-tangled_wood
+图：12-plaque

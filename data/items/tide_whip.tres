@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4as54"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_btsau"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_7aetv"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_3ad31"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_7c2c1"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_31oha"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_b4w7j"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_dbynl"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_4pngq"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_y5b30"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_8fja5"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_852ec"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_tpr1p"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_p6cve"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_ockff"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_a1h5f"]
+
+[sub_resource type="Resource" id="Resource_hore3"]
+script = ExtResource("4_3ad31")
+
+[sub_resource type="Resource" id="Resource_5epo2"]
+script = ExtResource("6_31oha")
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_nf7gj"]
+script = ExtResource("8_dbynl")
+damage_type = &"ice"
+
+[sub_resource type="Resource" id="Resource_gtckd"]
+script = ExtResource("9_4pngq")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_0q1kv"]
+script = ExtResource("3_7aetv")
+trigger = SubResource("Resource_gtckd")
+cadence = SubResource("Resource_hore3")
+costs = Array[ExtResource("5_7c2c1")]([SubResource("Resource_5epo2")])
+effects = Array[ExtResource("7_b4w7j")]([SubResource("Resource_nf7gj")])
+
+[sub_resource type="Resource" id="Resource_2ubiu"]
+script = ExtResource("10_y5b30")
+base_stats = {
+"damage": 20
+}
+rules = Array[ExtResource("3_7aetv")]([SubResource("Resource_0q1kv")])
+
+[sub_resource type="Resource" id="Resource_csw3k"]
+script = ExtResource("15_ockff")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("14_p6cve")
+id = &"tide_whip"
+display_name = "水鞭"
+display_names = {
+"en": "Water Whip"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_csw3k")
+rarity = 3
+weight = 2
+tags = Array[StringName]([&"weapon", &"melee", &"magic", &"ice", &"one_hand", &"no_random_source"])
+material = "cloth"
+combat = SubResource("Resource_2ubiu")

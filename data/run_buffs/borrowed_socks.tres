@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_8rpio"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_s6rlw"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_wjtug"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ulw07"]
+
+[resource]
+script = ExtResource("4_ulw07")
+id = &"borrowed_socks"
+display_name = "借来的袜子"
+display_names = {
+"en": "Borrowed Socks"
+}
+description = "往上走的时候不受雷云影响，只有往上走的步数才算"
+descriptions = {
+"en": "Storm clouds don't affect you while climbing. Only steps up are counted."
+}
+duration_steps = 3
+tags = Array[StringName]([&"uphill"])

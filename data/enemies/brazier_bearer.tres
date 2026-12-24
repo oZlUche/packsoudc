@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_ocv8c"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_pb1xx"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_gmhxf"]
+
+[sub_resource type="Resource" id="Resource_0pkyk"]
+script = ExtResource("2_pb1xx")
+common_tags = Array[StringName]([&"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_gmhxf")
+id = &"brazier_bearer"
+display_name = "抱炉人"
+display_names = {
+"en": "Brazier Bearer"
+}
+strength = 2
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 2,
+"max_hp": 245
+}
+signature = Array[StringName]([&"brazier_hook"])
+item_tags = Array[StringName]([&"burst", &"food"])
+loadout = SubResource("Resource_0pkyk")
+immune_buffs = Array[StringName]([&"chill"])
+traits = Array[StringName]([&"brazier_fire"])

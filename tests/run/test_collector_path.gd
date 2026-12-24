@@ -105,6 +105,7 @@ static func run(t: TestCase) -> void:
 		{"g": int(rem.get("gold_rem", 0)), "x": int(rem.get("xp_rem", 0))}, "余数跨存档保留")
 
 	# 撤离：柜内交付拍卖，柜外带回，钱包分账
+	rs.vitality.current = maxi(rs.vitality.current, 20)     # 柜里的不参战、路上遇敌必输；这里只看撤离结账，别让半路的遭遇把局打没
 	var exit_id := _nearest_free_exit(rs)
 	t.check(exit_id >= 0 and Support.walk_to(flow, exit_id, GameFlow.Screen.EVENT), "走到免费撤离点")
 	var shown_uids: Array = X.appraise(rs.board).uids
@@ -130,10 +131,14 @@ static func run(t: TestCase) -> void:
 	t.eq([res.balance, res.collector_cut], [purse - cut, cut], "钱包五五分账，奇数归玩家")
 	t.check(res.carried.all(func(i: ItemInstance) -> bool: return not shown_uids.has(i.uid)), "交付的不进带回棋盘")
 	flow.finish_result()
+	t.eq(flow.meta.funds - funds_before, res.balance, "没选去向前只入账玩家那一半")
+	t.eq(flow.meta.vault.closings.size(), 1, "一笔闭展等着选")
+	t.eq(flow.settle_closing("auction"), "", "选拍卖")
 	t.eq(flow.meta.funds - funds_before, res.balance + res.exhibit_auction, "营地入账 = 玩家那一半 + 拍卖款，各一次")
 	var again := flow.meta.absorb(res)
 	t.check(again.is_empty() or int(again.get("funds", 0)) == 0, "同一局重复结算不再发")
 	t.eq(flow.meta.funds - funds_before, res.balance + res.exhibit_auction, "读档 / 重开结算不再领")
+	t.eq(flow.meta.vault.closings.size(), 0, "也不再多一笔待选")
 	flow.store_all()
 	for id in [&"linen_bolt", &"wool_cloth", &"brass_gear"]:
 		t.check(not flow.meta.warehouse.items().any(func(i: ItemInstance) -> bool: return i.def.id == id), "%s 交给了收藏家" % id)

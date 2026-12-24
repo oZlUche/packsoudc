@@ -1,0 +1,24 @@
+{
+  "id": "event_ruin_armor_wake",
+  "title": "坐着的铠甲",
+  "titles": {
+    "en": "The Seated Armor"
+  },
+  "text": "你刚碰到护手，铠甲后面就有人站了起来。原来一直有人坐在它身后。",
+  "texts": {
+    "en": "The moment you touch the gauntlet, someone stands up behind the armor. They'd been sitting back there the whole time."
+  },
+  "options": [
+    {
+      "label": "迎战",
+      "labels": {
+        "en": "Fight"
+      },
+      "outcomes": [
+        {
+          "type": "start_battle"
+        }
+      ]
+    }
+  ]
+}

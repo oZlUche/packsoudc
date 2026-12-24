@@ -39,12 +39,24 @@ extends CombatEffect
 @export var pure: bool = false
 ## 305（作者 2026-11-11 17:12）：穿透 —— 这一下只跳过护甲（[member DamagePacket.penetration]），别的照算。默认不穿
 @export var penetration: bool = false
+## GEAR-01：每打中第 N 次，那一下无视格挡（只数打中的；0 = 没有）。计数在这条规则自己的战斗状态里，每场从头数
+@export var pierce_block_every: int = 0
+## GEAR-02：对手身上每有 1 层这个状态，这一下多打 [member stack_bonus] 点（加在属性伤害上，跟着暴击一起放大）；空 = 没有
+@export var stack_bonus_of: StringName = &""
+## 每层多几点
+@export var stack_bonus: float = 1.0
+## 最多算几层（0 = 不封顶）
+@export var stack_bonus_max: int = 0
+
+const HITS_KEY := &"pierce_hits"
 
 const PERCENT_OF := [&"max_hp", &"current_hp", &"missing_hp"]
 
 
 func apply(ctx: RuleContext) -> void:
-	deal(ctx, damage_type, primed(ctx))
+	ctx.landed = deal(ctx, damage_type, primed(ctx))
+	if ctx.landed and not pure:     # 「其中 N 点真实伤害」和主伤害是同一下
+		WeaponHabits.after_hit(ctx)     # WEAPON-01 赶车鞭
 
 
 ## 279：从属性取伤害的那一下吃掉这件攒着的「下一下 +N」（[PrimeNextHit]）；固定值 / 真实伤害那段不吃
@@ -73,6 +85,7 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 			from_stat = true
 			if mult != StatMath.ONE:
 				raw = floor_points(StatMath.mul(raw, mult))
+	raw += stack_extra(ctx)
 	if per_stack:
 		raw *= ctx.source_stacks()
 	var by_hp := percent_of != &"" and percent > 0
@@ -94,18 +107,22 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 			dmg *= victim.stacks_of(per_target_stack)
 		if dmg <= 0:
 			continue
-		if ctx.marcus_bonus > 0 and not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
-			dmg += roundi(dmg * ctx.marcus_bonus / 100.0)
 		if not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
-			dmg = preload("res://core/battle/guide_battle.gd").damage(ctx.owner, dmg)
+			dmg = DamageAmp.swing(ctx.owner, dmg, ctx.amps)     # 478：出手那一刻的独立加成
 		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure
 		packet.origin = origin_of(ctx)     # 435
 		packet.fire_seq = ctx.fire_seq
+		packet.auto_weapon = ctx.kind == RuleEngine.KIND_AUTO and ctx.event == null and ctx.runtime.buff == null \
+			and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon")     # MARCUS-02
+		if pierce_block_every > 0:
+			packet.pierce_block = (int(ctx.state().get(HITS_KEY, 0)) + 1) % pierce_block_every == 0
 		DamageResolver.resolve(ctx.battle, packet)
 		if not packet.cancelled:
 			landed = true
+			if pierce_block_every > 0:
+				ctx.state()[HITS_KEY] = int(ctx.state().get(HITS_KEY, 0)) + 1
 	return landed
 
 
@@ -118,6 +135,24 @@ static func true_hit(ctx: RuleContext, raw: int) -> void:
 	packet.pure = true
 	packet.fire_seq = ctx.fire_seq
 	DamageResolver.resolve(ctx.battle, packet)
+
+
+## GEAR-02：对手身上那几层状态给这一下加几点（定点）
+func stack_extra(ctx: RuleContext) -> int:
+	var foe := ctx.opponent() if stack_bonus_of != &"" else null
+	return StatMath.from_float(stack_bonus) * _counted(foe.stacks_of(stack_bonus_of)) if foe != null else 0
+
+
+## 「对手每有 1 层【寒冷】，伤害 +1，最多 +10」；没有 = 空串
+func stack_line() -> String:
+	if stack_bonus_of == &"":
+		return ""
+	var line := UiText.t("fx.stack_bonus") % [Glossary.status_name(stack_bonus_of), TextTemplate.num(stack_bonus)]
+	return line + (UiText.t("fx.stack_bonus_max") % TextTemplate.num(stack_bonus * stack_bonus_max) if stack_bonus_max > 0 else "")
+
+
+func _counted(n: int) -> int:
+	return mini(n, stack_bonus_max) if stack_bonus_max > 0 else n
 
 
 ## 132：按生命比例的那部分（定点）
@@ -145,6 +180,8 @@ func hp_part(ctx: RuleContext, victim: CombatantRuntime) -> int:
 
 ## 掷一次暴击：暴击率按定点万分比（0.10 = 1000），≤ 0 永不、≥ 1 必中 —— 两头都不消耗随机数
 static func roll_crit(ctx: RuleContext) -> bool:
+	if ItemChange.first_strike(ctx):
+		return true     # TRANSFORM-01 露出刃的剑
 	var chance := ctx.item_stat(BattleStats.CRIT_CHANCE, BattleStats.default_base(BattleStats.CRIT_CHANCE))
 	if chance <= 0:
 		return false
@@ -174,6 +211,8 @@ func estimated_value(ctx: PowerContext) -> float:
 		dmg = estimated_damage(ctx.stats) if target != Target.SELF else StatMath.to_float(ctx.stats.total_of(damage_stat))
 	if percent_of != &"" and percent > 0:
 		dmg += ctx.weights.assumed_hp * (1.0 if percent_of == &"max_hp" else 0.5) * percent / 100.0
+	if stack_bonus_of != &"":
+		dmg += stack_bonus * _counted(roundi(ctx.stacks_or_assumed()))
 	if per_stack or per_target_stack != &"":
 		dmg *= ctx.stacks_or_assumed()
 	return dmg * side_sign(target)
@@ -204,6 +243,10 @@ func describe() -> String:
 		line = UiText.t("fx.deal_type") % type_name
 	else:
 		line = UiText.t("fx.deal_pct" if pct else "fx.deal") % [what, type_name]
+	if pierce_block_every > 0:
+		line = UiText.t("fx.pierce_every") % [line, pierce_block_every]
+	if stack_bonus_of != &"":
+		line += UiText.t("tip.sep") + stack_line()
 	if per_target_stack != &"":
 		return UiText.t("fx.per_target_stack") % [Glossary.status_name(per_target_stack), line]
 	if per_stack:

@@ -1,0 +1,21 @@
+{
+  "id": "rope_gloves",
+  "display_name": "麻绳手套",
+  "display_names": {
+    "en": "Rope Gloves"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth"
+}

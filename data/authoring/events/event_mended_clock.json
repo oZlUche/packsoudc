@@ -1,0 +1,19 @@
+{
+  "id": "event_mended_clock",
+  "title": "报时钟",
+  "titles": {
+    "en": "The Striking Clock"
+  },
+  "text": "钟响了四下，又补了一下。长椅上的伞不见了。",
+  "texts": {
+    "en": "The clock strikes four, then once more to catch up. The umbrella is gone from the bench."
+  },
+  "options": [
+    {
+      "label": "继续赶路",
+      "labels": {
+        "en": "Move on"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_h8y2a"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_3wbgx"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_18tks"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_bqy3a"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_l3khw"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_ufnbf"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_4xn25"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="8_ovrra"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_resource_below.gd" id="9_j44vs"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="10_g0ii6"]
+
+[sub_resource type="Resource" id="Resource_s0ua5"]
+script = ExtResource("4_bqy3a")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_8ee3x"]
+script = ExtResource("6_ufnbf")
+
+[sub_resource type="Resource" id="Resource_k3cnn"]
+script = ExtResource("8_ovrra")
+amount = 30.0
+
+[sub_resource type="Resource" id="Resource_geeqe"]
+script = ExtResource("9_j44vs")
+percent = 20
+
+[sub_resource type="Resource" id="Resource_cyi1k"]
+script = ExtResource("3_18tks")
+trigger = SubResource("Resource_geeqe")
+cadence = SubResource("Resource_s0ua5")
+costs = Array[ExtResource("5_l3khw")]([SubResource("Resource_8ee3x")])
+effects = Array[ExtResource("7_4xn25")]([SubResource("Resource_k3cnn")])
+
+[resource]
+script = ExtResource("10_g0ii6")
+id = &"mirror_nod"
+display_name = "慢半拍的人"
+display_names = {
+"en": "The Late Reflection"
+}
+description = "战败以前，生命头一次低于 {on_resource_below_percent}% 时回 {change_resource_amount} 点"
+descriptions = {
+"en": "Before your next defeat, the first time your HP falls below {on_resource_below_percent}%, heal {change_resource_amount}"
+}
+rules = Array[ExtResource("3_18tks")]([SubResource("Resource_cyi1k")])

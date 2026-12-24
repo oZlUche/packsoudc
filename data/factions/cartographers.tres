@@ -21,6 +21,47 @@ nodes = Array[Dictionary]([{
 "id": "finale",
 "kind": "open",
 "rep": 25
+}, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "勘探员",
+"names": {
+"en": "Surveyor"
+},
+"text": "出发时就知道最近的休息点、资源点或商店在哪边。先搜的那个搜索点少搜 {fewer} 次。",
+"texts": {
+"en": "Set out knowing where the nearest rest spot, resource spot or shop lies. Your opening search spot allows {fewer} fewer search."
+},
+"trial": 10
+}
+}, {
+"effect": "terrain_legend",
+"id": "terrain_legend",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "map_rubbing",
+"id": "map_rubbing",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "road_sketch",
+"id": "road_sketch",
+"kind": "open",
+"rep": 75
+}, {
+"effect": "sluice",
+"id": "sluice",
+"kind": "open",
+"rep": 75
+}, {
+"effect": "second_map",
+"id": "second_map",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3
@@ -30,6 +71,51 @@ gift_pool = Array[Dictionary]([{
 "tag": "mineral",
 "tilt": [0, 0.5, 1.5],
 "weights": [10, 6, 3]
+}])
+gift_rows = Array[Dictionary]([{
+"id": "old_claim",
+"items": {
+"copper_ore": 4,
+"flint": 2
+},
+"name": "旧矿标",
+"names": {
+"en": "Old Claim Marker"
+},
+"weights": [45, 35, 25]
+}, {
+"id": "survey_samples",
+"items": {
+"dense_basalt": 1,
+"iron_ore": 2
+},
+"name": "测绘样本",
+"names": {
+"en": "Survey Samples"
+},
+"weights": [35, 30, 25]
+}, {
+"id": "salt_rubbing",
+"items": {
+"iron_ore": 2,
+"raw_salt": 4
+},
+"name": "盐脉拓片",
+"names": {
+"en": "Salt Vein Rubbing"
+},
+"weights": [20, 25, 30]
+}, {
+"id": "silver_report",
+"items": {
+"copper_ore": 2,
+"silver_ore": 2
+},
+"name": "银脉报告",
+"names": {
+"en": "Silver Vein Report"
+},
+"weights": [0, 10, 20]
 }])
 facilities = {
 "bias": "cartographers_redraw"
@@ -76,6 +162,21 @@ regular = Array[Dictionary]([{
 "text": "赢得 {n} 场普通战斗",
 "texts": {
 "en": "Win {n} normal battles"
+},
+"u": 10
+}, {
+"fresh": true,
+"goal": "visit_kinds",
+"name": "叉路口",
+"names": {
+"en": "Crossroads"
+},
+"params": {
+"one_run": true
+},
+"text": "同一局到访 {n} 种不同的地点",
+"texts": {
+"en": "Visit {n} different kinds of places in one run"
 },
 "u": 10
 }])

@@ -44,7 +44,7 @@ static func run_content(t: TestCase) -> void:
 	t.begin("355 · 内容：食材表导得进来、带「食材」标签的都在表里；成品食物不是食材；锅 4/4/4/5/6、仓库 6×6/8×8/10×8；《开伙》要受托、开食堂")
 	var r := Canteen.load_rules()
 	t.eq(r.id, CanteenRules.ID, "规矩资产导出来了")
-	t.eq(r.entries.size(), 48, "48 件（报告 355 第五节 32 件 + 报告 394 的 12 件肉和狼心 + 395 的三件腺体）")
+	t.eq(r.entries.size(), 50, "50 件（报告 355 第五节 32 件 + 报告 394 的 12 件肉和狼心 + 395 的三件腺体 + 沉没矿洞的夜光菌盖 + 缠根林海的野蜂蜜）")
 	var db := T110._db()
 	var tagged: Array = []
 	for id in db.ids(true):
@@ -56,7 +56,7 @@ static func run_content(t: TestCase) -> void:
 	t.eq(tagged, keys, "带「食材」标签的 = 表里的")
 	for id in [&"ration", &"salted_meat", &"field_rations", &"dried_herbs"]:
 		t.check(not Canteen.is_ingredient(db.get_def(id)), "%s 不是食材" % id)
-	var want := {CanteenRules.STAPLE: [4, 4], CanteenRules.MEAT: [15, 6], CanteenRules.VEG: [4, 3], CanteenRules.FRUIT: [3, 3]}
+	var want := {CanteenRules.STAPLE: [4, 4], CanteenRules.MEAT: [15, 6], CanteenRules.VEG: [5, 3], CanteenRules.FRUIT: [4, 3]}
 	for cat in CanteenRules.CATEGORIES:
 		var flat := 0
 		var pct := 0
@@ -243,7 +243,7 @@ static func run_blessed(t: TestCase) -> void:
 		t.check(is_equal_approx(float((meal["flat"] as Dictionary).get(String(BattleStats.REGEN_STAMINA), 0.0)), 0.15), "赐福野葱下锅：耐力回复 0.1 × 1.5 = 0.15")
 	var heart := db.get_def(Blessings.variant_id(&"wolf_heart", &"nature"))
 	if heart != null:
-		t.check(is_equal_approx(float(heart.eat_trait.get("damage", heart.eat_trait.get(&"damage", 0.0))), 12.0), "赐福狼心：造成的伤害 8%% × 1.5 = 12%%（%s）" % str(heart.eat_trait))
+		t.check(is_equal_approx(float(heart.eat_trait.get("damage", heart.eat_trait.get(&"damage", 0.0))), 4.5), "赐福狼心：【强攻】3 层 × 1.5 = 4.5（开战取整 5 层）（%s）" % str(heart.eat_trait))
 	for id in [&"wolf_heart", &"meat_scrap", &"fire_gland", &"fowl_wing"]:
 		t.check(TagRegistry.first_per_category(db.get_def(id).tags).has(&"ingredient"), "%s 的标签行画食材（面包），压过素材" % id)
 	for pair in [[&"ingredient", "food"], [&"plant", "herb"], [&"blood_flesh", "flesh"]]:

@@ -12,6 +12,15 @@ static func _content() -> TestSupport.Content:
 			"recipes", "characters", "hunter_defs", "difficulties", "meta_rules", "brutus"])
 
 
+## 同 [method _content]，给固定种子的路线用：后来才进随机池的道具先拿掉（见 p04_formal.gd 的 LATER）
+static func _route_content() -> TestSupport.Content:
+	var c := _content()
+	preload("res://tests/run/p04_formal.gd").hold_later(c.items)
+	c.chapter = preload("res://tests/run/p04_formal.gd").route_chapter(c.chapter)
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(c.enemies)
+	return c
+
+
 static func _load(t: TestCase, c: TestSupport.Content, key: String, local: String = "") -> GameFlow:
 	var f := S.flow(c, SLOT, 0.0)
 	f.chapters = GameFlow.load_chapters()

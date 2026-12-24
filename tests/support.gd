@@ -107,6 +107,35 @@ static func load_content(chapter_id: String = "free_mode", wants: PackedStringAr
 	return c
 
 
+## 476：这一章换成 `tests/fixtures/maps/` 里的一张固定地图（用地图制作器画，存放位置选「只给测试」）。
+## 测试要的局面画在图上，不必一个个种子开局去碰；点里没写明的东西仍按局的种子随机
+static func on_map(chapter: ChapterDef, map_name: String) -> ChapterDef:
+	return chapter.on_fixed_map(MapPreset.path_for(map_name, MapPreset.TEST_DIR))
+
+
+## 开一局，出生点旁边的事件点挂着事件 [param eid]，人站在出生点上：`{run, next}`（next = 事件点 id）
+static func event_run(c: Content, eid: StringName, run_seed: int = 1) -> Dictionary:
+	var s := RunState.start(on_map(c.chapter, "event_beside_spawn"), run_seed, c.items, c.enemies, c.sets,
+		[&"bag_leather", &"shortsword", &"knife"] as Array[StringName])
+	if s == null:
+		return {}
+	s.event_defs = c.events.duplicate()
+	var entry: int = s.map.entry_ids[0]
+	s.pick_spawn(entry)
+	var next: int = s.map.neighbors(entry)[0]
+	s.map.get_node(next).content["event"] = String(eid)
+	return {"run": s, "next": next}
+
+
+## 只留 P04 那四条词缀的规则表：考旧抽法、旧流程的用例用它，后来加的词条不搅进来（AFFIX-01）
+static func p04_affix_rules() -> Dictionary:
+	var r := (ItemAffixes.load_rules(ItemAffixes.PATH) as Dictionary).duplicate(true)
+	for id in AffixKinds.ALL:
+		(r["candidates"] as Dictionary).erase(String(id))
+	r["category_weights"] = {"numeric": 40, "space": 25}
+	return r
+
+
 ## 敌人目录里的全部敌人 id（`EnemyDatabase.load_all` 装的就是这些；140 删了库上只有测试用的 enemy_ids）
 static func enemy_ids() -> Array:
 	return _ids_in(EnemyDatabase.ENEMY_DIR, EnemyDef)

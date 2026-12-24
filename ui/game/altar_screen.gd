@@ -45,6 +45,7 @@ func open(payload: Dictionary) -> void:
 	row.add_child(left)
 	left.add_child(HeaderTag.new(UiText.t("altar.table")))     # 226 批二：段头签
 	_table = GridInventory.new(Vector2i(4, 4), TABLE_ID, false)
+	_table.transit = true
 	_table_view = InventoryView.make(_table, font)
 	_table_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(_table_view)
@@ -61,6 +62,7 @@ func open(payload: Dictionary) -> void:
 		_compress_btn.tooltip_text = UiText.t("altar.compress_tip") % EarthHeavenPerk.CRYSTAL_VALUE
 		buttons.add_child(_compress_btn)
 	left.add_child(buttons)
+	_add_joint_key(buttons)
 	# 特殊操作（按等级刷；献祭升了级当场多出来）
 	_actions_box = _vbox(6)
 	left.add_child(_actions_box)
@@ -78,7 +80,86 @@ func open(payload: Dictionary) -> void:
 		return d != null and (d.accepts_offering(inst.def) or EarthHeavenPerk.can_compress(flow.run, inst)) and _altar_open() and not inst.is_locked_by_player()     # 230：锁住的不献
 	_table.changed.connect(_refresh)
 	run.faith_power.changed.connect(func(_id: StringName, _p: int): _refresh())
+	var field := FieldBagModule.of(run)
+	if field != null:
+		field.prayed.connect(_prayed)     # BAG-FIELD-01：行愿袋挑好了赐福
 	_refresh()
+
+
+## 行愿袋赐福落定：台上的东西先回背包，和神坛自己的赐福一样收屏
+func _prayed(line: String) -> void:
+	for inst in _table.items().duplicate():
+		take_back((inst as ItemInstance).uid)
+	say(line)
+	flow.save()
+	flow.close_altar()
+
+
+#region JOINT-03 神坛上的联合服务
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+
+
+## 「献祭」旁边那颗：这一趟带的是晶石献仪或灯下施食、还没用过时在
+func _add_joint_key(row: Control) -> void:
+	var mod := JointModule.of(flow.run)
+	if mod == null or not mod.alive() or not JointServices.is_altar(mod.service):
+		return
+	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
+	_joint_key.name = "JointKey"
+	row.add_child(_joint_key)
+	flow.run.board.changed.connect(_sync_joint)
+
+
+func _sync_joint() -> void:
+	if _joint_key == null:
+		return
+	_close_joint()     # 背包动过了，挑好的可能已经不在
+	var mod := JointModule.of(flow.run)
+	var why := mod.why_not()
+	_joint_key.visible = mod.alive()
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
+
+
+## 翻开小纸片（再点合上）。台上的东西先回背包，晶石和食物才挑得到
+func use_joint() -> void:
+	if _joint_panel != null:
+		_close_joint()
+		return
+	for inst in _table.items().duplicate():
+		take_back((inst as ItemInstance).uid)
+	var mod := JointModule.of(flow.run)
+	if mod.why_not() != "":
+		return
+	_joint_panel = JointPanel.new(mod)
+	_joint_panel.done.connect(_joint_done)
+	add_child(_joint_panel)
+	_joint_panel.global_position = _table_view.global_position - Vector2(24, 28)     # 盖在空着的祭品台上，背包看得全
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func _close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+
+
+func _joint_done(said: String) -> void:
+	_close_joint()
+	if said == "":
+		return
+	if not _altar_open():     # 晶石献仪占掉了这座神坛的机会：和神坛自己的赐福一样收屏
+		_prayed(said)
+		return
+	say(said)
+	flow.save()
+	_rebuild_actions()
+	_refresh()
+#endregion
 
 
 #region 公开动作
@@ -204,6 +285,10 @@ func special(perk: FaithPerk) -> String:
 	if line != "":
 		say(line)
 		flow.save()
+		if not perk.altar_spends():     # FACTION-02：不占机会的做完还留在神坛上
+			_rebuild_actions()
+			_refresh()
+			return line
 		flow.close_altar()
 	return line
 
@@ -238,6 +323,9 @@ func to_map() -> bool:
 
 
 func escape() -> bool:
+	if _joint_panel != null:
+		_close_joint()
+		return true
 	if altar_preview() != null:
 		altar_preview().cancel()     # P07-1N：先收起预览
 		return true
@@ -265,7 +353,8 @@ func _rebuild_actions() -> void:
 	_add_convert_row()
 	for p in actions:
 		var perk := p as FaithPerk
-		var arow := _hbox(6)
+		var beside := _actions_box.get_node_or_null("ConvertRow") as HBoxContainer if perk is PilgrimPerk else null
+		var arow := beside if beside != null else _hbox(6)     # FACTION-02：巡礼并进【改信】那一行，不再往下加一行（会顶出屏幕）
 		var b := StoneChip.make(perk.altar_label(), func(): special(perk))     # 乙 石刻：特殊操作是石签（不切换，点了就做）
 		b.toggle_mode = false
 		if b is StoneChip:
@@ -287,7 +376,8 @@ func _rebuild_actions() -> void:
 			arow.add_child(pick)
 			b.set_meta("pick", pick)
 		_action_btns.append(b)
-		_actions_box.add_child(arow)
+		if beside == null:
+			_actions_box.add_child(arow)
 
 
 ## 【改信】那一行：石签 + 能改成的神（下拉）；不能改时灰着，悬浮窗写原因
@@ -364,6 +454,7 @@ func altar_preview() -> P07AltarPreview:
 
 
 func _refresh() -> void:
+	_sync_joint()
 	var run := flow.run
 	var def := run.active_faith()
 	if _actions_box != null and run.active_faith_id() != _actions_faith:

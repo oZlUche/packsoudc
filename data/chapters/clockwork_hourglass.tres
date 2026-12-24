@@ -104,17 +104,39 @@ encumbrance_rules = &"standard"
 node_rules = &"standard"
 chapter_events = {
 "event": {
-"event_clock_oiler": 1
+"event_clock_choir": 1,
+"event_clock_ledger": 1,
+"event_clock_lockers": 1,
+"event_clock_oiler": 1,
+"event_clock_pinned": 1,
+"event_clock_vendor": 1,
+"event_clock_windup": 1,
+"event_envoy_seal": 1
 }
 }
 economy_rules = &"standard"
 order = 4
 requires_unlock = &"prologue2_done"
+local_items = Array[StringName]([&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve"])
+local_hunter = &"spring_tender"
 main_role = &"stage"
 main_successor = &"thunder_ridge"
 boss_ticket = &"ticket_elite"
+map_drops = {
+"blank_tag": {
+"core": 0.3,
+"elite": 0.08
+},
+"bridge_mirror": {
+"core": 0.3,
+"elite": 0.08
+}
+}
 rules = Array[String](["那边是口横着的沙漏，从左边或右边进，穿过中间两条窄道到对面。出口只在对面那一列，中途没有。", "里面的东西不是人，是机关。刀砍上去先被弹掉一截，毒和放血对它们没用，火、冰、雷照常。", "拆下来的零件带回来：齿轮臂、蒸汽阀、护板。护板拿在手里就是一面小盾。"])
 departure_event = &"briefing_legion"
+spot_share = 0.2
+hands_share = 0.2
+old_event_share = 0.35
 step_limit = 40
 chest_skin = &"clockwork"
 map_skin = &"clockwork"

@@ -20,18 +20,33 @@ extends Resource
 ## 同一类可以写两格不同的门槛（帝国佩剑「金属 ≥金 ×1 + 金属 ≥紫 ×1」）。写了它的配方出件**固定品质 0**（高档材料只满足资格）。
 ## 和 [member material_inputs]（一类一件）一起要；界面与扣料都走 [method slots]
 @export var material_slots: Array[Dictionary] = []
+## MAP04-D：一次出几件（根银矿炼出银锭 ×2）。只给冶炼用（导入器查）；多出来的和第一件同品质，一起进仓库
+@export var output_count: int = 1
 ## 要的钱
 @export var funds: int = 0
 ## 251 补充一：铁匠铺左列的大类（刀剑 / 斧锤 / 弓 / 法杖 / 盾 / 护甲），导入器必填；252：冶炼 `smelt`（产物是素材）
-@export_enum("blade", "hammer", "bow", "staff", "shield", "armor", "smelt") var group: String = ""
+@export_enum("blade", "hammer", "bow", "staff", "shield", "armor", "part", "trinket", "smelt") var group: String = ""
 ## 铁匠铺几级才会打（1 ～ 3）
 @export_range(1, 3) var level: int = 1
 ## 252：要先点出哪项科技才会打（空 = 不要科技）；[member tech_level] = 那项科技要几级
 @export var tech: StringName = &""
 @export var tech_level: int = 1
+## GEAR-01：要先撤离带回过这些素材，这张配方才出现（空 = 一直在）。得是 [member inputs] 里点名的
+@export var needs_brought: Array[StringName] = []
 ## 给界面看的一句
 @export var note: String = ""
 @export var notes: Dictionary = {}
+
+
+## 给玩家看的名字：配方自己的名字，没写用产物的；一次出好几件的后面带「×2」
+func shown_name(out: ItemDef) -> String:
+	var name_ := Names.pick(display_names, display_name) if display_name != "" else (Names.of(out) if out != null else String(output))
+	return name_ + count_text()
+
+
+## 一次出几件：「 ×2」；一件为空
+func count_text() -> String:
+	return " ×%d" % output_count if output_count > 1 else ""
 
 
 ## 资产目录里的全部配方，按文件名排
@@ -42,7 +57,7 @@ static func load_all() -> Array[SmithRecipeDef]:
 
 
 ## 251 补充一：左列大类的先后（法杖暂无配方也列着）；252 末尾加冶炼
-const GROUPS: Array[String] = ["blade", "hammer", "bow", "staff", "shield", "armor", "smelt"]
+const GROUPS: Array[String] = ["blade", "hammer", "bow", "staff", "shield", "armor", "part", "trinket", "smelt"]     # MAP03-D：part = 零件（避雷针）；MAP04-D：trinket = 饰物（矿灯）
 ## 252：冶炼这一类的产物是素材，不是武器 / 防具
 const SMELT := "smelt"
 
@@ -77,6 +92,21 @@ static func slot_fits(slot: Dictionary, def: ItemDef) -> bool:
 	if is_crystal_key(material):
 		return def.tags.has(&"crystal") and String(def.crystal_family) == material.substr(CRYSTAL_PREFIX.length())
 	return def.tags.has(&"material") and def.material == material
+
+
+## NIGHT-01：[param def] 自己写着能当哪一类材料用（[member ItemDef.stands_for]），[param wanted] 正是那一类的一种，就不看稀有度、材质，都能顶
+static func stands_in(wanted: ItemDef, def: ItemDef) -> bool:
+	return wanted != null and def != null and def.stands_for != &"" and wanted.id != def.id and wanted.tags.has(&"material") \
+		and wanted.tags.has(def.stands_for) and not wanted.is_unique()
+
+
+## 同上，材料格：这一格收的材质是不是那一类
+static func stands_in_slot(slot: Dictionary, def: ItemDef) -> bool:
+	return def != null and STAND_INS.get(def.stands_for, []).has(String(slot.get("material", "")))
+
+
+## 能当的那一类 → 材料格收的是哪几种材质
+const STAND_INS := {&"plant": ["wood", "herb"]}
 
 
 ## 279 第二批：魔晶石那一格的键前缀（后面跟元素家族）

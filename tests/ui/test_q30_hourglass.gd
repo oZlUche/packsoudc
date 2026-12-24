@@ -22,6 +22,7 @@ static func frame_hourglass(t: TestCase, root: Window) -> void:
 
 static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -> void:
 	var f: GameFlow = game.flow
+	preload("res://tests/run/p04_formal.gd").hold_later(f.items)     # 固定种子：后来才进随机池的道具先拿掉
 	if mode == "before":
 		f.meta.core_journal = CoreEncounter.merge({}, {"chapter":"clockwork_hourglass","enemy":"pendulum_foreman"})
 	if mode != "before":
@@ -46,7 +47,9 @@ static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -
 	for id in r.map.node_ids():
 		var x := r.map.get_node(id)
 		if x != n:
-			other.append([x.id, x.type, x.content])
+			var c: Dictionary = x.content.duplicate(true)
+			c.erase(PuzzleSpot.KEY)     # SEARCH-01：首胜后首领的机关占住几个点，那几个点不换成架子、枯井、兽窝
+			other.append([x.id, x.type, c])
 	var digest := JSON.stringify(other).sha256_text()
 	samples.append(digest)
 	var preview := Q._read(t, r, n)

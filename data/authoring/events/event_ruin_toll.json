@@ -1,0 +1,136 @@
+{
+  "id": "event_ruin_toll",
+  "title": "两张马扎",
+  "titles": {
+    "en": "Two Folding Stools"
+  },
+  "text": "两个人坐在路中间，中间摆着一只瓷碗。「过路不收钱。」左边那个说。右边那个补了一句：「药收钱。」",
+  "texts": {
+    "en": "Two people sit in the middle of the road with an enamel bowl between them. “No toll for passing,” says the one on the left. The one on the right adds, “Medicine costs.”"
+  },
+  "options": [
+    {
+      "label": "买一份药（{change_money_amount|abs}，药品 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Buy some medicine ({change_money_amount|abs}, medicine ×{give_pool_item_count})"
+      },
+      "requires": [
+        {
+          "type": "can_afford",
+          "amount": 15
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": -15
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "medicine"
+        },
+        {
+          "type": "say",
+          "text": "右边那个从马扎底下摸出{reward_name}，钱收进碗里。",
+          "texts": {
+            "en": "The one on the right pulls the {reward_name} from under the stool and drops your coins in the bowl."
+          }
+        }
+      ]
+    },
+    {
+      "label": "拿吃的换（交出{lose_name}，药品和轻便材料各一件）",
+      "labels": {
+        "en": "Trade some food (hand over {lose_name}, a medicine and a light material)"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "takeable": true,
+          "tags": [
+            "food"
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "LEAST_VALUABLE",
+          "tags": [
+            "food"
+          ]
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "medicine",
+          "key": "medicine"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "light_salvage",
+          "key": "light"
+        },
+        {
+          "type": "say",
+          "text": "左边那个接过吃的，分了一半递给右边那个，然后把药和一卷料子推给你。",
+          "texts": {
+            "en": "The one on the left takes the food, breaks it in half for the one on the right, then pushes the medicine and a bundle of material your way."
+          }
+        }
+      ]
+    },
+    {
+      "label": "掀了他们的碗（立刻打一场）",
+      "labels": {
+        "en": "Kick over their bowl (fight right now)"
+      },
+      "outcomes": [
+        {
+          "type": "start_battle"
+        },
+        {
+          "type": "say",
+          "text": "碗翻在地上，两张马扎同时往后一倒。",
+          "texts": {
+            "en": "The bowl clatters to the ground. Both stools tip back at once."
+          }
+        }
+      ]
+    },
+    {
+      "label": "搬一张自己的过来坐下（倒计时 −{pass_time_actions}，{change_money_amount} 金）",
+      "labels": {
+        "en": "Pull up your own stool (Countdown −{pass_time_actions}, {change_money_amount} gold)"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "merchant"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "change_money",
+          "amount": 25
+        },
+        {
+          "type": "say",
+          "text": "三个人都没卖出东西，聊了很久。走的时候每人口袋里都多了点钱，谁也说不清。",
+          "texts": {
+            "en": "None of the three of you sells a thing, and you talk for a long time. When you leave, everyone has a little more money, and no one can say how."
+          }
+        }
+      ]
+    },
+    {
+      "label": "从旁边绕过去",
+      "labels": {
+        "en": "Go around them"
+      }
+    }
+  ]
+}

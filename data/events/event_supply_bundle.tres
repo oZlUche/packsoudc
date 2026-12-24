@@ -1,71 +1,99 @@
 [gd_resource type="Resource" script_class="EventDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_vukap"]
-[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_hd8nn"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_6kmoh"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_20dn0"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_ji4er"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_ufieh"]
-[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_qf4gs"]
-
-[sub_resource type="Resource" id="Resource_1g3vj"]
-script = ExtResource("3_6kmoh")
-
-[sub_resource type="Resource" id="Resource_i5eow"]
-script = ExtResource("4_20dn0")
-pool = &"food_supply"
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_hd8nn"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_6kmoh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_20dn0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_ji4er"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_ufieh"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_qf4gs"]
+[ext_resource type="Script" path="res://core/run/events/conditions/character_is.gd" id="7_1g3vj"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_i5eow"]
 
 [sub_resource type="Resource" id="Resource_b3fum"]
-script = ExtResource("5_ji4er")
+script = ExtResource("3_20dn0")
+
+[sub_resource type="Resource" id="Resource_gc2cq"]
+script = ExtResource("4_ji4er")
+pool = &"food_supply"
+
+[sub_resource type="Resource" id="Resource_22ivb"]
+script = ExtResource("5_ufieh")
 text = "你剥去受潮的外层，取出了{reward_name}。四周的滴水声没有停过。"
 texts = {
 "en": "You peel away the damp outer layer and take out the {reward_name}. The dripping around you never stops."
 }
 
-[sub_resource type="Resource" id="Resource_gc2cq"]
-script = ExtResource("1_vukap")
+[sub_resource type="Resource" id="Resource_xx4yp"]
+script = ExtResource("1_hd8nn")
 label = "拆开内层（倒计时 −{pass_time_actions}，食物补给 ×{give_pool_item_count}）"
 labels = {
 "en": "Open the pack (Countdown −{pass_time_actions}, food ×{give_pool_item_count})"
 }
-outcomes = Array[ExtResource("2_hd8nn")]([SubResource("Resource_1g3vj"), SubResource("Resource_i5eow"), SubResource("Resource_b3fum")])
+outcomes = Array[ExtResource("2_6kmoh")]([SubResource("Resource_b3fum"), SubResource("Resource_gc2cq"), SubResource("Resource_22ivb")])
 
-[sub_resource type="Resource" id="Resource_22ivb"]
-script = ExtResource("4_20dn0")
+[sub_resource type="Resource" id="Resource_yqdlg"]
+script = ExtResource("4_ji4er")
 pool = &"wrapping_material"
 
-[sub_resource type="Resource" id="Resource_xx4yp"]
-script = ExtResource("5_ji4er")
+[sub_resource type="Resource" id="Resource_xrapl"]
+script = ExtResource("5_ufieh")
 text = "你收起还能使用的{reward_name}，留下没有拆开的内包。"
 texts = {
 "en": "You keep the {reward_name} that's still usable and leave the inner pack unopened."
 }
 
-[sub_resource type="Resource" id="Resource_yqdlg"]
-script = ExtResource("1_vukap")
+[sub_resource type="Resource" id="Resource_2a650"]
+script = ExtResource("1_hd8nn")
 label = "回收外层（绳布材料 ×{give_pool_item_count}）"
 labels = {
 "en": "Keep the wrapping (rope or cloth ×{give_pool_item_count})"
 }
-outcomes = Array[ExtResource("2_hd8nn")]([SubResource("Resource_22ivb"), SubResource("Resource_xx4yp")])
+outcomes = Array[ExtResource("2_6kmoh")]([SubResource("Resource_yqdlg"), SubResource("Resource_xrapl")])
 
-[sub_resource type="Resource" id="Resource_xrapl"]
-script = ExtResource("5_ji4er")
+[sub_resource type="Resource" id="Resource_kgtnd"]
+script = ExtResource("4_ji4er")
+pool = &"wrapping_material"
+key = &"oilcloth"
+count = 2
+
+[sub_resource type="Resource" id="Resource_vc41v"]
+script = ExtResource("5_ufieh")
+text = "你把补给重新码好，用石头压住。油布是真好。"
+texts = {
+"en": "You stack the supplies again and weigh them down with stones. It really is good oilcloth."
+}
+
+[sub_resource type="Resource" id="Resource_ka377"]
+script = ExtResource("7_1g3vj")
+character = &"scavenger"
+
+[sub_resource type="Resource" id="Resource_gh4pu"]
+script = ExtResource("1_hd8nn")
+label = "只要那块油布（绳布材料 ×{give_pool_item_count}）"
+labels = {
+"en": "Take only the oilcloth (rope or cloth ×{give_pool_item_count})"
+}
+hide_when_locked = true
+requires = Array[ExtResource("6_qf4gs")]([SubResource("Resource_ka377")])
+outcomes = Array[ExtResource("2_6kmoh")]([SubResource("Resource_kgtnd"), SubResource("Resource_vc41v")])
+
+[sub_resource type="Resource" id="Resource_y5t4t"]
+script = ExtResource("5_ufieh")
 text = "你把刻有姓名的木牌翻回正面，继续赶路。"
 texts = {
 "en": "You turn the name tag face up again and move on."
 }
 
-[sub_resource type="Resource" id="Resource_2a650"]
-script = ExtResource("1_vukap")
+[sub_resource type="Resource" id="Resource_g85hs"]
+script = ExtResource("1_hd8nn")
 label = "保持原样"
 labels = {
 "en": "Leave it as it is"
 }
-outcomes = Array[ExtResource("2_hd8nn")]([SubResource("Resource_xrapl")])
+outcomes = Array[ExtResource("2_6kmoh")]([SubResource("Resource_y5t4t")])
 
 [resource]
-script = ExtResource("7_qf4gs")
+script = ExtResource("8_i5eow")
 id = &"event_supply_bundle"
 title = "油布下的补给"
 titles = {
@@ -79,4 +107,4 @@ texts = {
 
 Keeping the food sealed against damp will take time."
 }
-options = Array[ExtResource("1_vukap")]([SubResource("Resource_gc2cq"), SubResource("Resource_yqdlg"), SubResource("Resource_2a650")])
+options = Array[ExtResource("1_hd8nn")]([SubResource("Resource_xx4yp"), SubResource("Resource_2a650"), SubResource("Resource_gh4pu"), SubResource("Resource_g85hs")])

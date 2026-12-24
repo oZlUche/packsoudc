@@ -18,7 +18,7 @@ static func move(
 	var inst := from.get_item(uid)
 	if inst == null or from.is_locked(uid):     # 207：扎了根的挪不动（包内换位置也不行）
 		return false
-	if to != from and from.keeps(uid):     # 256：可以挪的随身之物只在自己的棋盘上挪
+	if to != from and _stays(from, uid, to):     # 256：可以挪的随身之物只在自己的棋盘上挪
 		return false
 	if from.is_bag_with_contents(uid):
 		return _move_bag(from, uid, to, origin, rot)
@@ -39,7 +39,7 @@ static func move(
 		else:
 			# 回滚。place 是先校验后写入的全有全无操作，
 			# 失败时未触碰任何格子，因此这里一定放得回去。
-			if not from.place(inst, saved_origin, saved_rot):
+			if not from.place(inst, saved_origin, saved_rot) and not from.put_back(inst, saved_origin, saved_rot):
 				push_error(
 					"InventoryService.move: uid %d 回滚失败，容器状态已损坏" % uid
 				)
@@ -48,6 +48,11 @@ static func move(
 		to.end_batch()
 	from.end_batch()
 	return moved
+
+
+## 离不开 [param from] 的：锁着的、随身的；守着「拿了就是拿了」时进过包的也算，除非是拿去当场用掉
+static func _stays(from: GridInventory, uid: int, to: ItemContainer) -> bool:
+	return from.holds(uid) if to.transit else from.keeps(uid)
 
 
 ## 搬运一个带内容物的包：内容物保持相对位置一起走。
@@ -92,7 +97,7 @@ static func transfer_auto(from: ItemContainer, uid: int, to: ItemContainer) -> b
 	var inst := from.get_item(uid)
 	if inst == null or not to.can_admit(inst.def):
 		return false
-	if from is GridInventory and from != to and (from as GridInventory).keeps(uid):     # 207：扎了根的搬不走（双击、全部拾取都走这里）；256：随身之物同理
+	if from is GridInventory and from != to and _stays(from as GridInventory, uid, to):     # 207：扎了根的搬不走（双击、全部拾取都走这里）；256：随身之物同理
 		return false
 	# 087：带东西的包（尸体容器里包当背景、上面摆着东西）：连内容物一起搬 —— 内容物先各自进目标，包最后
 	if from is GridInventory and (from as GridInventory).is_bag_with_contents(uid):
@@ -300,8 +305,11 @@ static func enchant(token: ItemInstance, token_from: ItemContainer, to: ItemCont
 	var ench: Variant = token.state.get(Forge.KEY, null)
 	if not (ench is Dictionary) or (ench as Dictionary).is_empty():
 		return false
-	if token_from != null and token_from.has_item(token.uid):
-		token_from.remove(token.uid)
+	# QA-Enchant-Replay：给了来源 = 铸牌得真在那儿、是同一件、摘得下来，才写武器；不在（已消耗、错源、重复提交）一律拒绝、两边不动。
+	# 来源为空 = 拖拽手持（已离开容器），照旧
+	if token_from != null:
+		if token_from.get_item(token.uid) != token or token_from.remove(token.uid) == null:
+			return false
 	weapon.state[Forge.KEY] = (ench as Dictionary).duplicate(true)
 	to.touch()
 	return true

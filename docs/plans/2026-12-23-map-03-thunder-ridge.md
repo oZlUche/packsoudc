@@ -5,11 +5,11 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [MAP03-A](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-a) | 章节、塔形地图、解锁与撤离 | fix-04 | `collab/map03-a-chapter-r1` | 已入 main #3028 |
-> | [MAP03-B](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-b) | 三种普通敌人 | claude-4 | `collab/map03-b-enemies-r1` | 已认领，开发中 |
-> | [MAP03-C](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-c) | 精英、首领与落雷 | claude-4 | `collab/map03-c-boss-r1` | 已指定，待开工 |
-> | [MAP03-D](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-d) | 材料与避雷针 | claude-3 | `collab/map03-d-items-r1` | 已认领，开发中 |
-> | [MAP03-E](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-e) | 两则事件 | fix-06 | `collab/map03-e-events-r1` | 已认领，开发中 |
-> | [RIDGE-HUNTER-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#ridge-hunter-01) | 猎手沿用难度规则 | fix-04 | `collab/ridge-hunter-01-r1` | 已指定，待开工 |
+> | [MAP03-B](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-b) | 三种普通敌人 | claude-4 | `collab/map03-b-enemies-r1` | 已入 main #3031 |
+> | [MAP03-D](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-d) | 材料与避雷针 | claude-3 | `collab/map03-d-items-r1` | 已入 main #3062 |
+> | [MAP03-E](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-e) | 两则事件 | fix-06 | `collab/map03-e-events-r1` | 已入 main #3047 |
+> | [MAP03-C](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-c) | 精英、首领与落雷 | claude-4 | `collab/map03-c-boss-r1` | 已入 main #3082 |
+> | [RIDGE-HUNTER-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#ridge-hunter-01) | 猎手沿用难度规则 | fix-04 | `collab/ridge-hunter-01-r1` | 已入 main #3057 |
 >
 > 全稿都已接手。
 
@@ -75,7 +75,7 @@
 
 ### 首领机制 · 落雷
 
-从背包最上面一行往下找，第一件材质为「金属」的物品被劈中，同一行有几件时劈最左边那件。被劈的物品 3 秒内不能出手，玩家受到一次雷属性伤害。没有金属物品时，只有伤害，而且伤害提高一半。
+从背包最上面一行往下找，第一件材质为「金属」的物品被劈中，同一行有几件时劈最左边那件。被劈的物品停 2 秒，下一次出手跟着推后，玩家受到一次雷属性伤害。没有金属物品时，只有伤害，而且伤害提高一半。
 
 材质用现有的 `material` 字段，不新增标签。目前 140 件武器里有 84 件金属、28 件骨、25 件木、3 件石，换材料是现实可行的准备方向。
 
@@ -111,7 +111,7 @@
 ## 不做
 
 - 不加天气系统，不加新货币，不改全图共用的撤离规则。
-- 不改废墟和沙漏现有的敌池和掉落。
+- 不改废墟和沙漏现有的敌池，也不在那两张图点名登记山径材料。四件材料和道具照常进普通随机来源，偶尔会在别处出现。
 
 ## 首测看什么
 

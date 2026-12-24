@@ -1,0 +1,77 @@
+{
+  "id": "sled_hound",
+  "display_name": "雪橇犬",
+  "display_names": {
+    "en": "Sled Hound"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 145
+  },
+  "signature": [
+    "sled_fangs"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "remedy"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "build_chance": 1.0
+  },
+  "builds": [
+    {
+      "id": "tusked",
+      "strength": [
+        1,
+        1
+      ],
+      "items": [
+        "beast_hide",
+        "beast_fang",
+        "beast_fang"
+      ],
+      "note": "第一档：皮厚一层，多两颗兽牙"
+    },
+    {
+      "id": "pack",
+      "strength": [
+        2,
+        2
+      ],
+      "items": [
+        "sled_fangs",
+        "sled_fangs"
+      ],
+      "note": "第二档：三副犬牙，咬得密"
+    },
+    {
+      "id": "lead",
+      "strength": [
+        3,
+        3
+      ],
+      "items": [
+        "sled_fangs",
+        "lead_fangs",
+        "lead_fangs",
+        "beast_hide"
+      ],
+      "note": "最高一档：头犬，下口重，穿得过厚甲"
+    }
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_filler": [
+    "meat_scrap",
+    "game_meat"
+  ],
+  "trick": "cold_bite"
+}

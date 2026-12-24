@@ -271,8 +271,9 @@ static func bounty_candidates(rule: DropRule, items: ItemDatabase, rarity: int) 
 	return out
 
 
-## 319：额外奖励抽一件（有放回：抽了不从池里拿走）。这类点没配返回空；配了的档位一件合格的都没有，返回空并报错（发布前就该被测试拦下）
-static func bounty_pick(rule: DropRule, items: ItemDatabase, node_type: StringName, rng: RandomNumberGenerator) -> StringName:
+## 319：额外奖励抽一件（有放回：抽了不从池里拿走）。这类点没配返回空；配了的档位一件合格的都没有，返回空并报错（发布前就该被测试拦下）。
+## [param deeper]：更深一层（LINK-01），稀有的更容易出
+static func bounty_pick(rule: DropRule, items: ItemDatabase, node_type: StringName, rng: RandomNumberGenerator, deeper: float = 0.0) -> StringName:
 	if rule == null or items == null or rule.bounty_rarities(node_type).is_empty():
 		return &""     # 413：这类点没配（切片、序章不给）就不给，不算错
 	var rarities: Array[int] = []
@@ -280,7 +281,7 @@ static func bounty_pick(rule: DropRule, items: ItemDatabase, node_type: StringNa
 	var pools: Array = []
 	for r in rule.bounty_rarities(node_type):
 		var cands := bounty_candidates(rule, items, r)
-		var w := rule.bounty_weight(node_type, r)
+		var w := rule.bounty_weight(node_type, r) * (1.0 + deeper * r)
 		if cands.is_empty() or w <= 0.0:
 			continue
 		rarities.append(r)
@@ -317,7 +318,7 @@ static func _pick_weighted(cands: Array[StringName], ctx: LootContext, items: It
 		if ctx != null:
 			for tag in items.get_def(id).tags:
 				w += float(ctx.category_bias.get(tag, 0)) / 100.0
-		weights.append(maxf(0.0, w))
+		weights.append(maxf(0.0, w) * items.favor_of(id))
 	var i := MapRng.pick_index(weights, rng)
 	return cands[i if i >= 0 else rng.randi_range(0, cands.size() - 1)]
 
@@ -430,8 +431,9 @@ static func roll_bags(
 			own.append(e["id"])
 	while true:
 		var id := BagPool.pick(cands, rng, own, pool.own_bag_weight_mult)
-		out.append(id)
-		room += items.get_def(id).cell_count()
+		for _n in PackRules.copies(items.get_def(id)):     # BAG-PACK-01：裂隙双袋一次两只
+			out.append(id)
+			room += items.get_def(id).cell_count()
 		if room >= need or out.size() >= pool.max_bags or rng.randf() >= pool.extra_bag_chance:
 			break
 	return out

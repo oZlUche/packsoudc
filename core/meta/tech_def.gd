@@ -9,6 +9,8 @@ extends Resource
 ## 319：两棵树 —— 数值成长（钱 + 材料）与机制成长（只花见识），两树之间不许有前置
 const TREE_STAT := &"stat"
 const TREE_MECHANISM := &"mechanism"
+## [member deed] 的种类：`turn_bag` = 整理背包时把一只普通矩形包转过一次
+const DEEDS: Array[StringName] = [&"turn_bag"]
 const TREES: Array[StringName] = [TREE_STAT, TREE_MECHANISM]
 
 @export var id: StringName = &""
@@ -29,10 +31,16 @@ const TREES: Array[StringName] = [TREE_STAT, TREE_MECHANISM]
 @export var descriptions: Dictionary = {}
 ## 319：属于哪棵树（[constant TREES]）
 @export var tree: StringName = TREE_STAT
+## TECH-FOLD-01：另一棵树上的科技要先到几级（科技 id 字符串 → 级数；`a|b` = 有一样就行）。只当条件，不连线
+@export var needs: Dictionary = {}
+## TECH-FOLD-01：先做过一次的事（[constant DEEDS]；[member MetaState.deeds] 记着）。空 = 不要
+@export var deed: StringName = &""
 ## 每升一级做什么
 @export var effect: TechEffect = null
 ## 各级要什么：下标 0 = 升到第 1 级；有几项就有几级
 @export var tiers: Array[TechTier] = []
+## TECH-TREE-02：另外几种选法，任选其一顶替 [member effect]；默认都是标准的
+@export var alts: Array[TechAlt] = []
 
 
 ## 一共几级

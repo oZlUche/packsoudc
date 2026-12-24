@@ -36,6 +36,8 @@ const ClassCache := preload("res://tools/class_cache.gd")
 const ImportCheck := preload("res://tools/import_check.gd")
 ## 200：开发版 / 玩家版只认一把门。按路径 preload（DevGate 是全局类，这个脚本不许按类名引用）
 const DevGateScript := preload("res://core/dev_gate.gd")
+## 476 / 477：地图制作器、试用台的试玩 —— 试玩时「返回」回那个工具
+const Playtest := preload("res://ui/map/map_playtest.gd")
 ## 158：后台导新素材的进程（-1 = 没在导）；导完不重开，只撤掉右上角那行小字
 var _asset_import_pid: int = -1
 var _asset_note: Label = null
@@ -108,7 +110,8 @@ func _request_back() -> void:
 		_relabel()
 		return
 	_armed = false
-	if get_tree().change_scene_to_file(LAUNCHER) != OK:
+	var to := Playtest.back if Playtest.playing else LAUNCHER
+	if get_tree().change_scene_to_file(to) != OK:
 		push_error("DevNav: 回不去启动选择器")
 
 
@@ -354,5 +357,5 @@ func _relabel() -> void:
 		_button.text = "有未保存的改动 · 再按一次 F1 离开"
 		_button.add_theme_color_override("font_color", WARN_COLOR)
 	else:
-		_button.text = "← 主界面　F1"
+		_button.text = "← 回工具　F1" if Playtest.playing else "← 主界面　F1"
 		_button.remove_theme_color_override("font_color")

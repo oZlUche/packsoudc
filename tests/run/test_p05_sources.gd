@@ -28,7 +28,7 @@ static func _rules() -> Dictionary:
 
 static func run_legacy_roundtrip(t: TestCase) -> void:
 	t.begin("P05-1 · 旧物跨容器往返：样本仓库 → 局内 → 仓库，品质 / 词条 / 旧赐福 / 附魔 / 锁定跟着实物走，编号重排")
-	var c := P00._content()
+	var c := P00._route_content()
 	var f := S.flow(c, SLOT, 0.0)
 	f.chapters = GameFlow.load_chapters()
 	t.eq(AtomicFile.write(f.meta_path, FileAccess.get_file_as_string(SAMPLE)), OK, "样本副本")
@@ -74,6 +74,7 @@ static func run_legacy_roundtrip(t: TestCase) -> void:
 
 static func run_golden_unchanged(t: TestCase) -> void:
 	t.begin("P05-1 · 随机序列不变：P04 普通搜索 20 件 × 120 个派生种子，和动手前的金标准逐字节相同")
+	ItemAffixes.set_rules_for_test(TestSupport.p04_affix_rules())     # 金标准是四条词缀时存的：抽法没变就逐行相同
 	var db := _db()
 	var lines := FileAccess.get_file_as_string(GOLDEN).split("\n", false)
 	t.check(lines.size() == 2401, "金标准 1 行说明 + 2400 行（%d）" % lines.size())
@@ -90,6 +91,7 @@ static func run_golden_unchanged(t: TestCase) -> void:
 		elif first_diff.is_empty():
 			first_diff = "%s\n      现在 %s" % [lines[i], JSON.stringify(now)]
 	t.eq(same, lines.size() - 1, "逐行相同%s" % ("" if first_diff.is_empty() else "；第一处不同：" + first_diff))
+	ItemAffixes.set_rules_for_test({})
 
 
 static func run_source_whitelist(t: TestCase) -> void:

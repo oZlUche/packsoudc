@@ -1,6 +1,9 @@
 class_name HourglassCore
 extends RefCounted
 
+## HOUR-BOSS-03：少掉的一小时和原来两位按人数平分
+const HEADCOUNT := 3
+
 
 ## 仅正式准备页传入非空资格，空见闻也可参加。续玩不会经过这里。
 static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
@@ -25,9 +28,14 @@ static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
 			if chosen.enemy == "pendulum_foreman":
 				chosen["pendulum_cut"] = PendulumPhase.reduction(gear.level)
 			elif chosen.enemy == "great_clock" and gear.level == 0:
-				chosen["clock_vent_active"] = true
+				var variant := FoeVariant.roll(run, chosen)     # FOE-VARIANT-01：同一场最多一种变体
+				if variant != &"":
+					chosen[FoeVariant.KEY] = String(variant)
+				else:
+					chosen["clock_vent_active"] = true
 			n.content = chosen
-			run.core_reward = CoreRewards.selected(run, n)
+			if chosen.enemy != String(MissingHour.BOSS):     # 他另有自己的掉落
+				run.core_reward = CoreRewards.selected(run, n)
 			if gear != null and gear.intel_range <= 0:
 				run.sign_node = n.id
 				run.sign_enemy = String(chosen.enemy)
@@ -47,7 +55,17 @@ static func clock_weight(seen: Dictionary) -> int:
 		return 70
 
 
+## 三位各占一份：掷中他就是他（少掉的是哪一段另掷），否则照原来那两位的办法挑，用的随机数和原来一样，没掷中的种子结果不变
 static func build(run: RunState, n: MapNode, gear: DifficultyDef, seen: Dictionary) -> Dictionary:
+	if run.enemies.enemy(MissingHour.BOSS) != null and _make_rng(run, n, &"third").randi_range(1, HEADCOUNT) == HEADCOUNT:
+		var third := _build_choice(run, n, gear, MissingHour.BOSS)
+		if not third.is_empty():
+			third[MissingHour.KEY] = MissingHour.STARTS[_make_rng(run, n, &"missing").randi_range(0, MissingHour.STARTS.size() - 1)]
+			return third
+	return build_pair(run, n, gear, seen)
+
+
+static func build_pair(run: RunState, n: MapNode, gear: DifficultyDef, seen: Dictionary) -> Dictionary:
 	var clock_content: Dictionary = _build_choice(run, n, gear, &"great_clock")
 	var foreman_content: Dictionary = _build_choice(run, n, gear, &"pendulum_foreman")
 
@@ -115,6 +133,8 @@ static func valid(run: RunState, content: Dictionary) -> bool:
 	var spec := EnemyKit.spec_of(content, run.enemies, run.pool, run.items, true)
 	if spec == null:
 		return false
+	if String(content.get("enemy", "")) == String(MissingHour.BOSS):
+		return spec.trick == MissingHour.ID and not spec.items.is_empty()
 	for it in spec.items:
 		if it.def_id == &"pendulum_blade" and it.tags.has(&"weapon"):
 			for rule in it.rules:
