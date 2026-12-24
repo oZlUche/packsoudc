@@ -8,7 +8,7 @@
   "order": 2,
   "text": "双击{zone:地上}的道具，自动在棋盘上找空位。双击棋盘上的道具会把它移到当前打开的容器。没有容器时，道具落到地上。\n\n战利品亮起后才能双击拾取。包里放不下时，道具会落到地上。\n\n在商店，双击可把货物放上秤或收回。点【成交】才会交易。\n\n回到基地，双击带回的道具可存入仓库。还有带回的棋盘时，也能双击仓库道具把它放回棋盘。",
   "texts": {
-    "en": "Double-click an item on the {zone:地上} to find space on the Board. Double-click a packed item to move it to the open container, or to the Ground if none is open.\n\nWait for loot to light up, then double-click to take it. If it won't fit, it goes on the Ground.\n\nIn a shop, double-click to put goods on the scales or take them back. Select Deal to complete the trade.\n\nAt base, double-click an item you brought home to store it in the Warehouse. While the returning Board is still there, double-click a stored item to move it back."
+    "en": "Double-click an item on the {zone:地上} to find space on the Board. Double-click a packed item to move it to the open container, or to the Ground if none is open.\n\nWait for loot to light up, then double-click to take it. If it won't fit, it goes on the Ground.\n\nIn a shop, double-click to put goods on the scales or take them back. Select Deal to complete the trade.\n\nAt camp, double-click an item you brought home to store it in the Warehouse. While the returning Board is still there, double-click a stored item to move it back."
   },
   "related": [
     "drag_and_rotate",

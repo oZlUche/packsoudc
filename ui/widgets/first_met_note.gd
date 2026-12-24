@@ -123,7 +123,7 @@ func _init() -> void:
 	name = "FirstMetNote"
 	theme_type_variation = UiTheme.PANEL_PARCHMENT
 	visible = false
-	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 14, 6, 14, 6)
+	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 26, 8, 26, 8)
 
 
 func _process(_delta: float) -> void:

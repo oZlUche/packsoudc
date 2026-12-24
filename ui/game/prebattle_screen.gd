@@ -875,7 +875,7 @@ func _show_wealth() -> void:
 func _show_remedy() -> void:
 	var zh := UiText.lang == "zh"
 	var value := ("默认" if zh else "Auto") if _threshold == 0 else "≤%d%%" % _threshold
-	_remedy.text = ("用药 " if zh else "Heal ") + value
+	_remedy.text = ("用药 " if zh else "Healing: ") + value
 	_remedy.tooltip_text = ("本场自用治疗药的生命触发线。点击切换默认、60%、25%。药效和次数不变。" if zh
 			else "This fight only. Cycle self-healing remedies between default, 60% and 25% HP. Same strength and uses.")
 

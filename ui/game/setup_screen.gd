@@ -1953,7 +1953,7 @@ func _hand_meal() -> void:
 
 ## 左栏小悬浮窗（[method _show_side_tip]）：建一次，挂在屏上（top_level）
 func _build_side_tip() -> void:
-	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
+	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 20, 14, 20, 14)
 	_bias_tip.name = "BiasTip"
 	_bias_tip.top_level = true
 	_bias_tip.z_index = 20
@@ -2042,7 +2042,7 @@ func show_preset_hint() -> void:
 		_preset_hint_box.top_level = true
 		_preset_hint_box.z_index = 20
 		_preset_hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
+		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 20, 14, 20, 14)
 		paper.name = "Paper"
 		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		paper.position = Vector2(0, PRESET_HINT_ARROW)
@@ -4455,6 +4455,7 @@ func _refresh() -> void:
 	if _why != null:
 		_why.text = why if _page == PAGE_MAP else ""     # 同一时间只写第一条
 		_why.visible = _why.text != ""
+		TextFit.shrink_label(_why, _why.custom_minimum_size.x - 36.0, UiTheme.sz(16), 14)     # LANG-HOUR-01：键的右沿在纸外，字居中也要让开纸边
 	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
 	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）

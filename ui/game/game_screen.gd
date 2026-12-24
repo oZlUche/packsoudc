@@ -89,7 +89,7 @@ func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 	if FirstMetNote.showing() or (flow.settings != null and not flow.settings.first_hints):     # HINT-01：同时最多一句；关了就不说
 		return
 	close_guide()
-	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 8, 16, 8)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 28, 12, 28, 10)
 	_guide = paper
 	paper.name = "FirstUseGuide"
 	paper.z_index = 25

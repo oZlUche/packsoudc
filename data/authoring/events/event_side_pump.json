@@ -12,7 +12,7 @@
     {
       "label": "接着抽。（后勤部队声望 +{take_side_gain}，魔法师协会声望 −{take_side_lose}）",
       "labels": {
-        "en": "Keep pumping. (Corps Standing +{take_side_gain}, Society Standing −{take_side_lose})"
+        "en": "Keep pumping. (Standing: Corps +{take_side_gain}, Society −{take_side_lose})"
       },
       "outcomes": [
         {
@@ -25,7 +25,7 @@
     {
       "label": "停了听听。（魔法师协会声望 +{take_side_gain}，后勤部队声望 −{take_side_lose}）",
       "labels": {
-        "en": "Stop it and listen. (Society Standing +{take_side_gain}, Corps Standing −{take_side_lose})"
+        "en": "Stop it and listen. (Standing: Society +{take_side_gain}, Corps −{take_side_lose})"
       },
       "outcomes": [
         {

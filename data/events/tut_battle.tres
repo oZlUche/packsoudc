@@ -34,9 +34,9 @@ text = "前面有人守着。
 texts = {
 "en": "A guard blocks the way.
 
-In {ui:战前准备}, check the enemy's gear and stats on the right. Arrange your own gear in the bags on the left.
+In {ui:战前准备}, check the enemy's gear on the right, then arrange yours on the left.
 
-Select {ui:开战}. Combat unfolds automatically. The timeline records each exchange.
+Select {ui:开战}. Combat runs by itself, and the timeline records it.
 
 Health refills each battle. Only a loss here costs Vitality."
 }
