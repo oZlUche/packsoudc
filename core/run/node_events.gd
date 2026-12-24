@@ -1503,6 +1503,9 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 	_bless_rolled(node, rolled)
 	if node != null and type == &"elite":     # ELITE-MOD-01：有来头的多掉一两件，随机数另起一条
 		(rolled["treasure"] as Array).append_array(EliteOrigin.extra_drops(content, rolled["dropped"], drop_rule, items, _rng_for(node, "elite_origin")))
+		var in_dark := hooks.night_more(node, content, rolled["dropped"])     # NIGHT-02
+		if in_dark != &"":
+			(rolled["treasure"] as Array).append(in_dark)
 	if node != null and node.content.has(GateCallers.MORE_KEY):     # GATE-01：老猎人说的那个多掉一件
 		var told := DropResolver.bounty_pick(drop_rule, items, &"elite", _rng_for(node, "gate_more"))
 		if told != &"":

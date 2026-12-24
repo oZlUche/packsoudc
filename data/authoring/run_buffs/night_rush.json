@@ -1,0 +1,23 @@
+{
+  "id": "night_rush",
+  "display_name": "趁黑",
+  "display_names": {
+    "en": "In the Dark"
+  },
+  "tags": [
+    "enemy_trait"
+  ],
+  "rules": [
+    {
+      "trigger": "@on_battle_start",
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "apply_status",
+          "target": "self",
+          "buff": "night_rush"
+        }
+      ]
+    }
+  ]
+}

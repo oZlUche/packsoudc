@@ -309,7 +309,7 @@ func _build() -> void:
 	board_view.item_double_clicked.connect(quick_move)
 	var field := FieldBagModule.of(_run)
 	var packs := PackBagModule.of(_run)
-	if (field != null or packs != null or TradeKitModule.of(_run) != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
+	if (field != null or packs != null or TradeKitModule.of(_run) != null or Night.chosen(_run)) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
 		board_view.bag_marks = _bag_marks
 		board_view.bag_mark_pressed.connect(tip.pin_actions)
 	if _run != null and _run.character_id == GardenerForage.CHARACTER:     # GARDENER-04
@@ -596,6 +596,12 @@ func board_actions(uid: int) -> Array:
 			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
 	if ground_exit_notice == "":
 		out.append_array(_guild_actions(inst))
+	if inst.def.id == Night.LAMP and _run.board.has_item(inst.uid) and Night.can_snuff(_run):     # NIGHT-02
+		var snuff_act := ItemActions.make(&"night_snuff", UiText.t("night.snuff"), func():
+			Night.snuff(_run)
+			board_view.queue_redraw())
+		snuff_act.reason = Night.snuff_tip(_run)
+		out.append(snuff_act)
 	if inst.def.id == CountdownModule.SPARE_HOUR and _run.board.has_item(inst.uid) and ground_exit_notice == "":     # HOUR-BOSS-03
 		var clock := CountdownModule.of(_run)
 		var not_now := clock.spare_hour_why() if clock != null else "spare_hour.no_clock"
@@ -629,6 +635,8 @@ func _bag_marks() -> Array:
 	for m in [FieldBagModule.of(_run), PackBagModule.of(_run), TradeKitModule.of(_run)]:
 		if m != null:
 			out.append_array(m.ready_uids())
+	if Night.can_snuff(_run):     # NIGHT-02：站在搜索点上，提灯能吹灭
+		out.append(Night.lamp_on(_run.board).uid)
 	return out
 
 

@@ -104,6 +104,12 @@ func _open_options() -> void:
 		col.add_child(bell)
 		if bell.disabled:
 			col.add_child(_label("　" + BellKey.why(flow), 13, UiPalette.DIM))
+	if not is_briefing() and Night.can_snuff(flow.run):     # NIGHT-02：不用开背包也能吹灭
+		var snuff := InkOption.make(UiText.t("night.snuff"), _snuff)
+		snuff.name = "SnuffKey"
+		snuff.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		col.add_child(snuff)
+		col.add_child(_wrapped(Night.snuff_tip(flow.run), 13, UiPalette.DIM, 420))
 	# 083：事件屏上也能整理背包（教程的「先整理再开打」要在这里做；15 节第 7 项的尾巴）
 	if flow.run != null and not is_briefing():     # 218 补充一：交代时局还没开
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
@@ -497,6 +503,12 @@ func is_options_page() -> bool:
 ## 218 补充一：这一屏是开局屏「出发」之前的交代（[method GameFlow.show_briefing]）—— 局还没开，选项都是「知道了，出发」
 func is_briefing() -> bool:
 	return bool(_payload.get("briefing", false))
+
+
+## NIGHT-02：吹灭提灯；按过就灰着，这一屏的别的选项不动
+func _snuff() -> void:
+	if Night.snuff(flow.run):
+		(find_child("SnuffKey", true, false) as InkOption).disabled = true
 
 
 ## 背包整理面板叠在事件上；收起时重画选项（条件可能因为整理过了而满足）

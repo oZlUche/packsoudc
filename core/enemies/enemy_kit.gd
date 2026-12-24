@@ -159,7 +159,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_damage(spec, content, own_hit(def, content))
 	scale_main_damage(spec, def)
 	scale_speed(spec, content)
-	apply_traits(spec, def)
+	apply_traits(spec, def, content)
 	apply_reinforce(spec, content)
 	EliteOrigin.configure(spec, content)     # ELITE-MOD-01
 	GuardianReserve.configure_spec(spec, content)
@@ -222,11 +222,15 @@ static func _pendulum_reverse_of(content: Dictionary) -> bool:
 const REINFORCE_KEY := "reinforce"
 
 
+## NIGHT-02：这一场临时多带的本事（一局 buff 的 id），和自带的走同一条路
+const TRAITS_KEY := "extra_traits"
+
+
 ## HOUR-ENEMY-01：自带的本事（[member EnemyDef.traits]）—— 规则并到单位上，名字与说明进特殊能力和 buff 栏
-static func apply_traits(spec: CombatantSpec, def: EnemyDef) -> void:
+static func apply_traits(spec: CombatantSpec, def: EnemyDef, content: Dictionary = {}) -> void:
 	if spec == null or def == null:
 		return
-	for id in def.traits:
+	for id: Variant in Array(def.traits) + (content.get(TRAITS_KEY, []) as Array):
 		var buff := reinforce_buff({"buff": String(id)})
 		if buff != null:
 			spec.set_rules.append_array(buff.rules)
