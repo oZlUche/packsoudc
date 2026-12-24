@@ -92,6 +92,8 @@ const LABELS := {
 	"side_area": "小型区域", "requires_core": "要先击败哪张图的核心", "reopen_after": "再完成几次主图出征才又开", "advances_main": "推不推进主图", "clock_returns_home": "行动钟走完回营地",     # AREA-01
 	"lantern_rule": "没有人的集市", "kinds": "外围各摊卖哪一类", "goods": "每摊几件货", "table": "台面几列几行", "goods_cells": "一摊的货最多占几格", "rarity_from": "外围最低档", "rarity_to": "外围最高档",
 	"centre_rarity": "中间那摊必有的一档", "chance_each": "每直接拿一件遇敌加几（%）", "chance_max": "遇敌最高（%）", "foe_hp_percent": "对手生命多几成（%）",
+	"moving_rule": "帮人搬家", "cart": "板车几列几行", "floor_size": "屋里地面几列几行", "per_room": "一间屋几件家当", "notes": "纸条写几条", "load_min": "至少装几格纸条才算",
+	"pick_rarity": "第几条挑哪一档", "pick_choices": "每次几件里挑", "row_coins": "装满一排几金", "coins_max": "装满排最多几金",     # AREA-02
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 

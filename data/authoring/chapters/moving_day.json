@@ -1,0 +1,33 @@
+{
+  "id": "moving_day",
+  "display_name": "帮人搬家",
+  "display_names": {
+    "en": "Moving Day"
+  },
+  "map_source": {
+    "mode": "PRESET",
+    "preset_path": "res://data/maps/moving_day.json"
+  },
+  "enemy_pool": "standard_ruins",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "node_rules": "standard",
+  "economy_rules": "standard",
+  "order": 51,
+  "requires_unlock": "prologue2_done",
+  "auto_spawn": true,
+  "intro_event": "moving_door",
+  "opening_qual_pick": false,
+  "side_area": {
+    "requires_core": "sunken_mine"
+  },
+  "step_limit": 12,
+  "closing_extract": false,
+  "map_skin": "imperial_camp",
+  "moving_rule": {
+    "cart": [
+      6,
+      5
+    ]
+  }
+}

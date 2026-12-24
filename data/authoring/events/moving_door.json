@@ -1,0 +1,19 @@
+{
+  "id": "moving_door",
+  "title": "帮人搬家",
+  "titles": {
+    "en": "Moving Day"
+  },
+  "text": "她把钥匙挂在脖子上，看了看车，又看了看房子。",
+  "texts": {
+    "en": "She hangs the key around her neck, looks at the cart, then at the house."
+  },
+  "options": [
+    {
+      "label": "进门",
+      "labels": {
+        "en": "Go in"
+      }
+    }
+  ]
+}

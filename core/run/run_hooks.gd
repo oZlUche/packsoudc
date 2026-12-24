@@ -32,6 +32,8 @@ const NAMES := {
 	&"entrust_open": "SafeModule：站在这个撤离点上能不能托付（287：免费、出口没关、托付没关）",
 	&"extract_out_of_reach": "HullModule：船歪着，这处绳梯现在够不着（MAP07-A）",
 	&"lantern_arrive": "LanternModule：踩上、回到一个没有人的摊子（或那儿的遇敌打完了）；返回这个点归不归它（AREA-01）",
+	&"moving_arrive": "MovingModule：走进老房子的一间屋；返回这个点归不归它（AREA-02）",
+	&"moving_leave": "MovingModule：要离开老房子了，还有账没结就先结账、返回 true（AREA-02）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
 	&"move_rep": "RunState：一方的声望加减，返回真的动了多少（EVENT-MORE-02）",
@@ -350,6 +352,16 @@ func extract_out_of_reach(node: MapNode) -> bool:
 ## AREA-01：这个商店点是没有人的摊子就由它开，返回 true。[param fought] = 遇敌刚打完
 func lantern_arrive(node: MapNode, fought: bool = false) -> bool:
 	return bool(_at(&"lantern_arrive").call(node, fought)) if has(&"lantern_arrive") else false
+
+
+## AREA-02：这个搜索点是老房子的屋子就由它开，返回 true
+func moving_arrive(node: MapNode) -> bool:
+	return bool(_at(&"moving_arrive").call(node)) if has(&"moving_arrive") else false
+
+
+## AREA-02：离开老房子之前先结账。返回 true = 账还没结完，这一下先不走
+func moving_leave() -> bool:
+	return bool(_at(&"moving_leave").call()) if has(&"moving_leave") else false
 
 
 func extract_closed(node: MapNode) -> bool:

@@ -1014,6 +1014,8 @@ func try_extract() -> bool:
 		return false     # 092：倒计时过半关掉的撤离点
 	if hooks.extract_out_of_reach(node):
 		return false     # MAP07-A：船往右歪，绳梯够不着
+	if hooks.moving_leave():
+		return false     # AREA-02：先结账
 	if not events.pay_extract_fee(node):
 		return false
 	_abandon_sessions()
@@ -1308,6 +1310,8 @@ func install_modules() -> void:
 		install_module(HullModule.make(chapter.hull_rule))     # MAP07-A：写了船身规则的章节才有
 	if chapter != null and chapter.lantern_rule != null:
 		install_module(LanternModule.make(chapter.lantern_rule))     # AREA-01
+	if chapter != null and chapter.moving_rule != null:
+		install_module(MovingModule.make(chapter.moving_rule))     # AREA-02
 	if SideAreas.is_side(chapter):
 		install_module(SideAreaModule.new())     # AREA-01：排在摊子后面，遇敌先掷完才看钟
 	if SpecialtyModule.wanted(self):

@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, MOVING }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -218,7 +218,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.MOVING]
 
 
 #region 底屏之间
@@ -5001,9 +5001,57 @@ func step_to(id: int, passing := false) -> bool:
 ## 在撤离点上撤离。付不起、不在撤离点返回 false
 func extract() -> bool:
 	if run == null or not run.try_extract():
+		if MovingModule.of(run) != null and MovingModule.of(run).tally:     # AREA-02：转去结账
+			_flush()
+			return true
 		return false
 	_flush()
 	return true
+
+
+#region 帮人搬家（AREA-02，规则在 [MovingModule]）
+## 收起搬家屏回地图；行动钟走完了就转去结账
+func moving_close() -> bool:
+	if run == null or screen != Screen.MOVING or MovingModule.of(run) == null or MovingModule.of(run).tally:
+		return false
+	MovingModule.of(run).close()
+	_flush()
+	return true
+
+
+## 站在门口说走就走：先结账
+func moving_depart() -> bool:
+	var moving := MovingModule.of(run)
+	if screen != Screen.MOVING or moving == null or not moving.at_door() or not moving.start_tally():
+		return false
+	_flush()
+	return true
+
+
+## 挑第 [param i] 件报酬。做完存档
+func moving_pick(i: int) -> ItemInstance:
+	var got := MovingModule.of(run).pick(i) if screen == Screen.MOVING and MovingModule.of(run) != null else null
+	if got != null:
+		save()
+	return got
+
+
+## 没上车的家当里挑 [param key] 换成材料；空 = 都不要
+func moving_gift(key: String) -> Array[ItemInstance]:
+	var got: Array[ItemInstance] = []
+	if screen == Screen.MOVING and MovingModule.of(run) != null:
+		got = MovingModule.of(run).take_gift(key)
+		save()
+	return got
+
+
+## 账结完了，回营地
+func moving_go() -> bool:
+	if run == null or MovingModule.of(run) == null or not MovingModule.of(run).settled() or not run.leave_early(SideAreaDef.HOME):
+		return false
+	_flush()
+	return true
+#endregion
 
 
 ## 叠层看完了（战斗回放、事件、休息）：看下一个，没有就回地图
@@ -5126,6 +5174,8 @@ func _reopen_entry() -> Dictionary:
 	if SignalSmoke.burning(run):
 		return {}     # EXTRACT-01：等人来接的时候不能搜、不能做这个点上的事
 	var here := run.current_node()
+	if MovingModule.of(run) != null and (MovingModule.of(run).ground() != null or MovingModule.of(run).at_door()):
+		return {"screen": Screen.MOVING, "node": here}     # AREA-02：脚下这间屋，或者门口的板车
 	var exit_here := here != null and NodeEvents.effective_type(here) == &"extract"
 	var exit_closed := exit_here and run.hooks.extract_closed(here)     # 反馈 11-21：关了的撤离点不再弹（地图屏说已关闭）
 	if here != null and bool(here.content.get("revisit_event", false)) and not exit_closed:
@@ -6004,6 +6054,10 @@ func _flush() -> void:
 	if run != null and _boss_extracts() and run.extract_after_boss():
 		# 087（作者定）：BOSS 倒下、战利品收完 → 直接撤离结算
 		_show_result()
+		return
+	if MovingModule.of(run) != null and MovingModule.of(run).open():
+		save()
+		_go(Screen.MOVING, {"node": run.current_node()})     # AREA-02
 		return
 	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
 	IceRoad.notice(run)     # HIDDEN-03
