@@ -330,6 +330,8 @@ static func run_board(t: TestCase) -> void:
 	t.check(ids.all(func(id: String) -> bool: return String(book.notes[id]["faction"]) == "legion"), "都是后勤部队的")
 	t.check(ids.all(func(id: String) -> bool:
 		var n: Dictionary = book.notes[id]
+		if SecondNotes.ROWS.values().any(func(r: Dictionary) -> bool: return String(r["goal"]) == String(n["goal"])):
+			return int(n["count"]) == 1 and int(n["funds"]) > 0     # NOTE-02 的新纸条不分档
 		var span: Array = NoticeBoard.BANDS[StringName(String(n["goal"]))][int(n["band"])]
 		return int(n["count"]) >= int(span[0]) and int(n["count"]) <= int(span[1]) and int(n["funds"]) > 0), "件数落在档里、有酬金")
 	var m2 := MetaState.new(GameFlow.load_meta_rules())

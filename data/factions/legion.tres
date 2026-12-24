@@ -42,6 +42,11 @@ nodes = Array[Dictionary]([{
 "kind": "open",
 "rep": 50
 }, {
+"effect": "rack_rental",
+"id": "rack_rental",
+"kind": "open",
+"rep": 50
+}, {
 "effect": "return_cart",
 "id": "return_cart",
 "kind": "open",

@@ -1,0 +1,13 @@
+{
+  "id": "smith_belaying_pin",
+  "output": "belaying_pin",
+  "inputs": {
+    "ship_nail": 2,
+    "tarred_rope": 1
+  },
+  "funds": 60,
+  "group": "hammer",
+  "needs_brought": [
+    "tarred_rope"
+  ]
+}

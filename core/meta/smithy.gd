@@ -1,6 +1,6 @@
 ## 251：基地铁匠铺（作者 2026-10-24：「有特定配方，可以通过素材和金钱合成武器、防具」）—— 262 起默认 1 级、科技「高级配方」再升，级数 = 能打哪一档配方（[member SmithRecipeDef.level]）。
 ##
-## 只吃**仓库**里的素材（不碰保险箱、包架），锁住的（230）不算有；产物进仓库按页序第一处空位，放不下不打（不扣素材、不扣钱）。
+## 只吃**仓库**里的素材（不碰保险箱、包架），锁住的（230）不算有；产物进仓库按页序第一处空位，放不下不打（不扣素材、不扣钱）；包进包架，不占仓库（MAP07-E）。
 ## 扣素材按仓库顺序先扣前面的。产物是局外号段的新实例，图鉴点亮。纯逻辑，存盘由 [GameFlow] 做
 class_name Smithy
 extends RefCounted
@@ -249,7 +249,7 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 			return UiText.t("smithy.missing")
 	if meta.funds < LogisticsDeals.fee(meta, recipe, items):
 		return UiText.t("smithy.no_funds")
-	if meta.warehouse.room_for(items.get_def(recipe.output), maxi(1, recipe.output_count)) < maxi(1, recipe.output_count):     # MAP04-D：一次出几件就得放得下几件
+	if not BagRack.holds(items.get_def(recipe.output)) and meta.warehouse.room_for(items.get_def(recipe.output), maxi(1, recipe.output_count)) < maxi(1, recipe.output_count):     # MAP04-D：一次出几件就得放得下几件
 		return UiText.t("smithy.full")
 	return ""
 
@@ -284,7 +284,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 			left[key] = int(left[key]) - 1
 			q = maxi(q, it.quality())
 	_stamp_quality(out, q, recipe, items)
-	var placed := meta.warehouse.try_add(out, true) and _add_extras(meta, recipe, out)
+	var placed := (meta.rack.insert(out) if BagRack.holds(out.def) else meta.warehouse.try_add(out, true)) and _add_extras(meta, recipe, out)
 	meta.warehouse.end_batch()
 	if not placed:
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)
@@ -321,7 +321,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 		out.set_new_quality(q)
 	else:
 		_stamp_quality(out, q, recipe, items)
-	var placed := meta.warehouse.try_add(out, true) and _add_extras(meta, recipe, out)
+	var placed := (meta.rack.insert(out) if BagRack.holds(out.def) else meta.warehouse.try_add(out, true)) and _add_extras(meta, recipe, out)
 	meta.warehouse.end_batch()
 	if not placed:
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)

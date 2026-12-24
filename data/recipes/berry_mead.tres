@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_f3dp3"]
+
+[resource]
+script = ExtResource("1_f3dp3")
+id = &"berry_mead"
+display_name = "莓子蜜"
+display_names = {
+"en": "Berry Mead"
+}
+inputs = Array[StringName]([&"candied_fruit", &"wild_berry"])
+output = &"berry_mead"
+adjacent = true
+learned_at = &"tangled_wood"
+note = "把蜜饯拖到野莓上。"
+notes = {
+"en": "Drag Candied Fruit onto Wild Berries."
+}

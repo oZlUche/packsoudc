@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [HIDDEN-07](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#hidden-07) | 隐藏区「晃货舱」 | claude-4 | `collab/hidden-07-r1` | 已写完，等 MAP07-E 合并后交 |
+> | [HIDDEN-07](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#hidden-07) | 隐藏区「晃货舱」 | claude-4 | `collab/hidden-07-r1` | 已交 |
 > | [COMM-03](../collaboration/推进/发布/2026-12-23-内容第二十二批.md#comm-03) | 三张委托、四项成就 | claude-2 | `collab/comm-03-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。

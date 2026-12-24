@@ -222,6 +222,12 @@ func faith_tag() -> StringName:
 @export var needs_clear_above: bool = false
 ## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
 @export var needs_fuel_above: bool = false
+## MAP07-E 船歪着开战时什么不滑（[BoardSlide]）：`beside` 油缆 —— 它自己和贴边挨着的（斜对角不算）；`inside` 货网（仅 is_bag 为真时有效）——
+## 里面的，外面的也滑不进来。空 = 不管
+@export var slide_hold: StringName = &""
+## MAP07-E 系缆棒：开战时每滑过一格，这一场伤害加多少，最多加到 [member slide_damage_max]（[HullModule]）
+@export var slide_damage: float = 0.0
+@export var slide_damage_max: float = 0.0
 ## PAGES-01 巡路员的挎包：仅 is_bag 为真时有效。带在棋盘上时，每第几次步行走到没去过的地方，那一步不花行动点（[MapTravel]）。0 = 没有
 @export var bag_new_place_every: int = 0
 ## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
@@ -291,6 +297,8 @@ func bag_targets(item: ItemDef) -> bool:
 @export var eat_steps: int = 0
 ## 458 补充（作者 12-06，酒水等）：吃下后每场开战带的标准轴层数 {轴: 层}（[StatAxes]，可正可负：酒是加攻也易伤）
 @export var eat_axes: Dictionary = {}
+## DISH-01：饱腹期间只在走图时有用的效果 {键: 数}，键见 [DishRoad]。空 = 没有
+@export var eat_road: Dictionary = {}
 
 @export_group("魔兽持有")
 ## 212：**一件道具两套逻辑** —— 魔兽（[member EnemyDef.species] 不是 human）自己持有这件时用它代替 [member combat]；

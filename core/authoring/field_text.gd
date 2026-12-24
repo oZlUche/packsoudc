@@ -88,7 +88,7 @@ const LABELS := {
 	"fire_size": "火堆几格大", "cells_per_level": "每占几格降一级", "fire_cost": "点一次火花几点行动钟", "fuel_materials": "能烧的材质", "fuel_items": "点名能烧的道具", "fixed_fuel": "每件固定降几级",     # MAP05-B
 	"root_rule": "根须规则", "steps_per_root": "每走几步长一格", "old_after": "长出来几步后变老", "cells_per_knot": "一片里几格老根换一块", "knot_item": "老根换成什么",
 	"pull_cost": "拔一片花几点行动钟", "root_weight": "每格根须多重", "root_haste": "每格让挨着的武器急速变多少（%）", "root_spares": "不受影响的武器材质",     # MAP06-B
-	"hull_rule": "船身规则", "period": "每几点行动钟换一次", "climb_cost": "往高处走多花几点", "search_shift": "低舷多搜、高舷少搜几次", "slide_limit": "开战最多滑几格",     # MAP07-A
+	"hull_rule": "船身规则", "period": "每几点行动钟换一次", "climb_cost": "往高处走多花几点", "search_shift": "低舷多搜、高舷少搜几次", "slide_limit": "开战最多滑几格", "low_find": "低舷头一次搜多翻出哪件", "low_find_chance": "翻出的机会", "slide_hold": "船歪时拴住什么", "slide_damage": "每滑一格加多少伤害", "slide_damage_max": "滑动加伤上限",     # MAP07-A
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 
@@ -108,6 +108,7 @@ const TYPE_LABELS := {
 	"extra_rolls": "额外掉落次数", "rarity_bias": "稀有度偏移", "category_bias": "类别偏移", "drop_owned_chance": "掉身上有的概率",
 	"vitality_max_bonus": "体力上限加成", "god_card": "神的牌（数）", "keep_on_death": "战败保住钱", "extra_searches": "额外搜索次数", "shop_price_mult": "商店价格倍率", "shop_refresh": "商店换货",
 	"luck_bonus": "幸运加成", "scout_range": "侦察范围", "stealth": "潜行", "flee_bonus": "逃跑加成", "free_losses": "免扣体力次数", "loss_discount": "败仗少扣体力", "stat_bonus": "属性加成", "carry_capacity_bonus": "负重上限加成", "damage_amp": "独立伤害加成",
+	"shop_first_discount": "商店首件折扣", "keep_small": "战败保小钱",
 	"passive": "被动", "assault": "突击", "evade": "躲避",
 	# 136：角色的套装
 	"slip": "脱身", "second_wind": "咬牙", "travel_discount": "熟门熟路（免费步）", "rest_bonus": "休息多回体力", "erosion_resist": "侵蚀少扣体力",
@@ -135,12 +136,12 @@ const TYPE_LABELS := {
 	"nothing": "没事", "kill": "击杀", "vanish": "消失", "retreat": "撤退", "expel_and_guard": "驱逐并守卫", "expel": "驱逐（退回上一步）", "random": "按权重随机", "fixed": "固定一档",
 	"damage_item": "损坏道具", "item_layer": "道具侵蚀层数", "drain_money": "掉钱",
 	"warehouse_pages": "仓库加页",     # 110 / 163：局外科技的效果
-	"level_rerolls": "升级选牌可重选次数", "level_removals": "升级选牌可禁用次数", "prayers_left": "神坛还能祷告", "altar_pray": "神坛祷告", "gain_xp": "给经验值",     # 372
+	"level_rerolls": "升级选牌可重选次数", "level_removals": "升级选牌可禁用次数", "level_defers": "升级选牌可暂缓次数", "haul_frame": "驮架", "prayers_left": "神坛还能祷告", "altar_pray": "神坛祷告", "gain_xp": "给经验值",     # 372
 	"belt_slots_bonus": "腰带扩格", "smoke_escape": "烟雾：这一场不打", "mend_vitality": "回体力（随身）", "earth_walk": "穿行（随身）", "earth_camp": "扎营（随身）",     # 147
 	"starting_belt": "开局发随身技能", "tech_belt_grant": "开局发随身技能（科技）", "grant_belt": "给随身技能",     # 160 补一
 	"tech_run_buff": "每级给一条局外 buff", "tech_safe_size": "托付格子扩格",     # 118
 	"tech_board_size": "角色背包扩格",     # 432
-	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板",     # TECH-FOLD-01 / TECH-TUNE-01
+	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板", "tech_run_mode": "这一局的探索规则",     # TECH-FOLD-01 / TECH-TUNE-01
 	"tech_facility": "基地铺子（集市 / 铁匠铺）",     # 251
 	"tech_recipes": "解锁铁匠铺配方",     # 252
 }
@@ -161,7 +162,8 @@ const ENUM_LABELS := {
 	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲", "trinket": "饰物", "output_count": "一次出几件（只给冶炼）",     # 251 补充一：铁匠铺配方的大类
 	# 468：独立道具编辑器里还显示成英文字段名的
 	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_new_place_every": "每第几次到新地方免一步", "bag_exhibit": "展示柜（里面的东西停用）",
-	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
+	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数", "eat_road": "饱腹期间的走图效果", "learned_at": "从哪一章撤离学会",
+	"rest_vitality": "第一次休息多回体力", "free_search": "免时间的搜索次数", "carry_pct": "负重百分比", "scout": "看得见的距离", "chill_calm": "头几步寒意不涨", "root_calm": "头几步根须不长",
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
 	"grant_need": "增益格要凑成一对（same_tempo 间隔相近 / same_name 同名）", "weapons_only": "只作用于武器", "weapon_auras": "给自己武器的加成",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",
@@ -179,7 +181,7 @@ const CLASS_LABELS := {
 	"ChapterDef": "章节", "CharacterDef": "角色", "EnemyDef": "敌人", "DifficultyDef": "难度", "HunterDef": "猎手", "HunterLossOption": "战败结果档", "FaithDef": "信仰", "RecipeDef": "配方",
 	"AchievementDef": "成就", "TagDef": "标签", "DamageTypeDef": "伤害类型", "LoadoutDef": "开局装备", "NodeRules": "节点规则", "DropRule": "掉落规则", "EconomyRules": "经济规则", "MetaRules": "局外规则",
 	"SearchRules": "搜索规则", "ItemSetDef": "套装", "SetTier": "套装档位", "RunBuffDef": "局外 / 地图增益", "EnemyPool": "敌人池", "StrengthRule": "档位规则",
-	"TechDef": "局外科技", "TechTier": "科技一级", "TechEffect": "科技效果",
+	"TechDef": "局外科技", "TechTier": "科技一级", "TechAlt": "另一种选法", "TechEffect": "科技效果",
 	"BuffAxis": "带标准轴",     # 152
 	"BeltUse": "随身用法", "BeltEffect": "随身效果", "WearProfile": "耐久", "GrowthProfile": "生长", "GrowthStage": "生长的一阶", "GrowthBonus": "额外效果",     # 147 / 148 / 207
 	"ChestRules": "宝箱规则", "ChestSkinDef": "宝箱皮肤",     # 154

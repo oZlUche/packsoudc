@@ -15,6 +15,8 @@ extends Resource
 @export var output: StringName = &""
 ## 279 起的「拼接」标记。310 起必须是 true（导入与内容测试都拦 false）；314 起合成只有一种，这一项只剩兼容旧数据
 @export var adjacent: bool = false
+## DISH-01：第一次从这一章成功撤离才学会；没学会合不了，也不提示。空 = 谁都能合
+@export var learned_at: StringName = &""
 ## 给界面看的一句（悬浮窗 / 事件文本里引用）
 @export var note: String = ""
 ## 221 F5: note in other languages, {"en": ...}

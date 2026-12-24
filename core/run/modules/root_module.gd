@@ -77,8 +77,14 @@ func _on_walking(intent: MoveIntent) -> void:
 	if paused or intent.kind != MoveIntent.STEP or _run.is_over():
 		return
 	var out: Array[Vector2i] = []
+	var food := FoodModule.of(_run)     # DISH-01 莓子蜜：头几步不长
+	var calm := food.road_left(DishRoad.ROOTS) if food != null else 0
+	if calm > 0:
+		food.use_road(DishRoad.ROOTS, intent.passes_through.size() + 1)
 	for i in intent.passes_through.size() + 1:
 		_run.board.age_roots(1)
+		if i < calm:
+			continue
 		steps += 1
 		if steps < maxi(1, rule.steps_per_root):
 			continue

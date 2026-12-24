@@ -147,8 +147,12 @@ static func _expected_no_random() -> Array[String]:
 	out.append("merchant_crate")
 	# PAGES-01：五页日志凑齐才送
 	out.append("wardens_satchel")
+	# RACK-01：出征时租的三种背架
+	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# DISH-01 六道地方菜：只能自己合
+	out.append_array(["ash_yam", "spring_toffee", "cliff_wing", "lamp_soup", "ferry_eel", "berry_mead"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	# 缠根林海首领身上的
@@ -178,6 +182,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
+	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
+	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
 	return out
 
 
@@ -236,6 +242,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/tangled_wood.json": ["wild_honey"],
 	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
 	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
+	# MAP07-E：船钉是船骸的特产，油缆在低舷翻出来
+	"res://data/authoring/chapters/stranded_hulk.json": ["tarred_rope", "ship_nail"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap", "wild_honey"],
 }

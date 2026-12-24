@@ -13,6 +13,8 @@ func apply(ctx: EventContext) -> void:
 		var name := Names.of(Commissions.def(StringName(String((row as Dictionary).get("id", "")))))
 		if action == &"deliver":
 			ctx.log.append(UiText.t("notice.delivered") % name)
+		elif action == CommissionModule.DONATE:
+			ctx.log.append(UiText.t("notice.meal_left"))
 		elif action == &"inspect" and not bool(row.get("finished", false)):
 			ctx.log.append(UiText.t("notice.inspected"))
 		if bool(row.get("finished", false)):

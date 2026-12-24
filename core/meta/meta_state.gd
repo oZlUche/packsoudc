@@ -72,6 +72,8 @@ var chapter_extractions: Dictionary = {}
 var boss_kills: int = 0
 ## P01：按章实证首胜与待确认的开图提示。旧档可以有入口而没有首胜。
 var core_clears: Array[StringName] = []
+## WEATHER-01：每张主图下一趟的天候 {图: 种类}，空串 = 晴天，没记 = 还没定过（也是晴天）
+var weather: Dictionary = {}
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
@@ -98,6 +100,12 @@ var tech_deposits: Dictionary = {}
 var tech_buffs: Array[StringName] = []
 ## 118：科技给保险箱加的列 / 行（[TechSafeSize]），开局 `GameFlow.safe_size()` 加上
 var safe_bonus: Vector2i = Vector2i.ZERO
+## TECH-TREE-02：科技页上选了另一种的（科技 id → [member TechAlt.id]，都是字符串）；没写 = 标准的
+var tech_modes: Dictionary = {}
+## 同上，真的在用的那些（级数够了才算）。由 [method TechService.derive] 推算，不入档
+var tech_alts_on: Dictionary = {}
+## 同上，给一局的探索规则（[TechRunMode.mode] → 数）。推算出来的，不入档
+var tech_run_modes: Dictionary = {}
 ## TECH-FOLD-01：折角背架几级（0 = 没研究，看不到折角）。由科技等级推算，不入档
 var fold_level: int = 0
 ## TECH-TUNE-01：配重扣、转向衬板几级；同上
@@ -116,6 +124,8 @@ var market_stock: Array[Dictionary] = []
 var market_seed: int = 0
 ## 270：散货摊这次在家花钱换了几次货（换货价跟着涨，回一局归零）与集市页上次看的摊（[member StallDef.id]，空 = 第一个）
 var market_refreshes: int = 0
+## TECH-TREE-01：订货格要哪一类（[method Market.set_order]）；空 = 不订，不写键
+var market_order: StringName = &""
 var library_learned := false
 var loft_learned := false     # HIDDEN-02：进过停摆夹层
 var ice_road_learned := false     # HIDDEN-03：走过冰下的路
@@ -157,6 +167,8 @@ var last_carry: Array = []
 var last_carry_funds: int = 0
 ## BENCH-01 试阵台存下的那一套：{character, rows: [{uid, id, origin, rot}]}，先包后物；出征页【试阵台那套】读它。空 = 没存过，不写键
 var bench_carry: Dictionary = {}
+## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
+var last_trip: Dictionary = {}
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
@@ -494,7 +506,7 @@ func sell_bag(uid: int, ratio: float = 0.5) -> int:
 #region 一局结束
 ## 一局结束了进来。返回这次进了什么：{"items": 带回棋盘的件数, "value", "funds", "lit": 新点亮的图鉴条目数, "score": 这一局的总分（269）}
 ## 319：[param grant_insight] = 按总分阶梯发见识（试玩切片不发）；这一局结算过了（[member settled_runs]）返回 `{"duplicate": true}`，什么也不动
-func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: bool = true) -> Dictionary:
+func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: bool = true, refund_least: int = 0) -> Dictionary:
 	var got := {"items": 0, "value": 0, "funds": 0, "lit": 0, "safe": 0, "score": 0, "insight": 0}
 	if result == null:
 		return got
@@ -564,6 +576,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
 		# 底是「战败那一刻剩下的钱」，不是带进来的原始金额：中途花掉的钱已经花掉了，按原始金额退等于凭空造钱
 		var refund := floori(float(maxi(0, result.balance)) * clampf(float(death_refund_percent), 0.0, 100.0) / 100.0)
+		refund = clampi(maxi(refund, refund_least), 0, maxi(0, result.balance))     # TECH-TREE-01【保小钱】：[method RunContext.death_refund] 算好的
 		if refund > 0:
 			funds += refund
 			got["funds"] = refund
@@ -728,6 +741,7 @@ func _adopt(inst: ItemInstance) -> bool:
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
 	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
 	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
+	inst.state.erase(TradeKits.TOUCHED)     # KIT-03：「换过」只管这一局；接穗标记留到种下
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有
@@ -1226,6 +1240,7 @@ func to_dict() -> Dictionary:
 		"coach_done": coach_done.duplicate(),     # 统一教程 C
 		"briefing_seen": _names_of(briefing_seen),     # 218 补充一
 		"flags": flags.duplicate(),
+		"weather": weather.duplicate(),     # WEATHER-01：只加带默认值的字段，不升版
 		"tech_levels": tech_levels.duplicate(),
 		"tech_deposits": tech_deposits.duplicate(true),
 		"market_stock": market_stock.duplicate(true),     # 251
@@ -1260,6 +1275,8 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if not tech_modes.is_empty():
+		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
 	if not bench_carry.is_empty():
@@ -1288,6 +1305,8 @@ func to_dict() -> Dictionary:
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
 		out["core_journal"] = core_journal.duplicate(true)
+	if market_order != &"":
+		out["market_order"] = String(market_order)     # TECH-TREE-01
 	if not market_wishes.is_empty():
 		out["market_wishes"] = market_wishes.duplicate()
 	if craft_ops > 0:
@@ -1314,6 +1333,8 @@ func to_dict() -> Dictionary:
 		out["bag_tunes"] = tunes     # TECH-TUNE-01：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
+	if not last_trip.is_empty():
+		out["last_trip"] = last_trip.duplicate(true)     # STEWARD-01：同上
 	P06MapParcels.to_save(self, out)     # P06-3 r2
 	return out
 
@@ -1359,6 +1380,10 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	# 1. 进度表
 	for key in d.get("tech_levels", {}):
 		m.tech_levels[String(key)] = int((d["tech_levels"] as Dictionary)[key])
+	var modes: Variant = d.get("tech_modes", {})     # TECH-TREE-02
+	if modes is Dictionary:
+		for key in modes:
+			m.tech_modes[String(key)] = String(modes[key])
 	for key in d.get("tech_deposits", {}):
 		var got := {}
 		var src = (d["tech_deposits"] as Dictionary)[key]
@@ -1403,6 +1428,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:
 		for k in d.get(key, {}):
 			(m.get(key) as Dictionary)[String(k)] = int((d[key] as Dictionary)[k])
+	for k in d["weather"] if d.get("weather") is Dictionary else {}:
+		m.weather[String(k)] = String(d["weather"][k])     # WEATHER-01
 	for key in ["score", "runs", "extractions", "deaths", "best_value", "boss_kills", "battles_won", "market_seed",
 			"insight", "insight_earned", "insight_spent"]:
 		m.set(key, int(d.get(key, 0)))
@@ -1465,6 +1492,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
+	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
@@ -1486,6 +1514,9 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if items != null and items.get_def(id) == null:
 			continue
 		m.market_stock.append({"id": String(id), "sold": bool((row as Dictionary).get("sold", false)), "locked": bool((row as Dictionary).get("locked", false))})     # 270：老档没锁
+		if (row as Dictionary).get("order", false) is bool and (row as Dictionary).get("order", false):
+			m.market_stock[-1]["order"] = true     # TECH-TREE-01
+	m.market_order = StringName(String(d.get("market_order", "")))
 	m.market_refreshes = maxi(0, int(d.get("market_refreshes", 0)))
 	m.departed_run = String(d.get("departed_run", ""))
 	m.old_pack_claimed = d.get("old_pack_claimed", false) is bool and bool(d.get("old_pack_claimed", false))     # P06-2A：只认 true
