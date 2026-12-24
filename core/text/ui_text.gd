@@ -2160,6 +2160,7 @@ const TEXT := {
 	"event.pray": {"zh": "祷告", "en": "Pray"},     # 372
 	"event.vitality_down": {"zh": "体力 -%d", "en": "Vitality -%d"},
 	"event.money": {"zh": "钱 %+d", "en": "Coins %+d"},
+	"event.rep": {"zh": "%s的声望 %+d", "en": "%s: Standing %+d"},     # EVENT-MORE-02
 	"event.buff_gained": {"zh": "获得「%s」", "en": "Gained \"%s\""},
 	"event.buff_lost": {"zh": "失去「%s」", "en": "Lost \"%s\""},
 	"event.belt_got": {"zh": "腰带里多了 %s", "en": "Added to your Belt: %s"},

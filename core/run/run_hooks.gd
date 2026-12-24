@@ -33,6 +33,7 @@ const NAMES := {
 	&"extract_out_of_reach": "HullModule：船歪着，这处绳梯现在够不着（MAP07-A）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
+	&"move_rep": "RunState：一方的声望加减，返回真的动了多少（EVENT-MORE-02）",
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
 	&"belt_grant": "BeltModule：往腰带里放几个随身技能（160 补一：事件发的；返回放进了几个）",
 	&"has_faith": "RunState：现在奉着一位神（联系正常）",
@@ -341,6 +342,11 @@ func extract_closed(node: MapNode) -> bool:
 ## MAP06-F：再花几点倒计时还有剩的吗。没人接（没有倒计时）= 够
 func time_enough(actions: int) -> bool:
 	return bool(_at(&"time_enough").call(actions)) if has(&"time_enough") else true
+
+
+## EVENT-MORE-02：一方的声望加减，返回真的动了多少。没人接 = 不动
+func move_rep(faction: StringName, amount: int) -> int:
+	return int(_at(&"move_rep").call(faction, amount)) if has(&"move_rep") else 0
 
 
 ## 147：用腰带里的一个（160 补一：按随身技能 id）。空串 = 用了

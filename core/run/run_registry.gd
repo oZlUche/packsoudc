@@ -139,6 +139,7 @@ const EVENT_OUTCOMES := {
 	&"jimie_ascend": "res://core/run/events/outcomes/jimie_ascend.gd",     # 281
 	&"give_pool_item": "res://core/run/events/outcomes/give_pool_item.gd",     # 事件方案 2026-11-11 §8.4
 	&"refill_ammo": "res://core/run/events/outcomes/refill_ammo.gd",     # 453：休息点削箭
+	&"change_reputation": "res://core/run/events/outcomes/change_reputation.gd",     # EVENT-MORE-02
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击
