@@ -3273,6 +3273,8 @@ func show_encyclopedia(page: String = "") -> void:
 func encyclopedia() -> Encyclopedia:
 	var faith := faith_open()
 	var pages := visible_help_pages()     # CHAIN-02：故事走到了会多出一页
+	if meta != null and not meta.twin_layout.is_empty():
+		pages.append(TwinPage.page())     # FORD-BOSS-03：赢过冰下的人才有那一页
 	if _encyclopedia == null or _encyclopedia_pages != pages.size() or _encyclopedia_lang != UiText.lang or _encyclopedia_faith != faith:     # 221 F4：标题、正文、链接都按语言，切了语言重造
 		_encyclopedia = Encyclopedia.build(pages, items, recipes)
 		_encyclopedia_pages = pages.size()
@@ -6118,6 +6120,7 @@ func _adopt(state: RunState) -> void:
 			speaker = &""
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if won and meta != null:
+			TwinPage.record(meta, StringName(String(b_content.get("enemy", ""))), ev.last_battle.get("player") as CombatantSpec)     # FORD-BOSS-03
 			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))

@@ -80,6 +80,8 @@ var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
 var core_kills: Dictionary = {}
+## FORD-BOSS-03：第一次打赢冰下的人时背包的摆法 `{size, layout}`（[method RunState.layout_of]）；空 = 还没赢过
+var twin_layout: Dictionary = {}
 var extracted_faces: Array[StringName] = []
 var feats: Dictionary = {}
 ## DISPUTE-01（[Sides]）：遇到过的「两边都有道理」：事件 id → 帮了哪一方（空串 = 没帮谁）
@@ -1336,6 +1338,8 @@ func to_dict() -> Dictionary:
 		out["library_learned"] = true
 	if loft_learned:
 		out["loft_learned"] = true
+	if not twin_layout.is_empty():
+		out["twin_layout"] = twin_layout.duplicate(true)
 	if not core_kills.is_empty():
 		out["core_kills"] = core_kills.duplicate(true)     # ACH-01：只加带默认值的字段，不升版
 	if not extracted_faces.is_empty():
@@ -1525,6 +1529,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))
+	m.twin_layout = TwinPage.clean(d.get("twin_layout"))
 	for id in d.get("extracted_faces", []):
 		Feats._add_face(m, String(id))
 	for id in d.get("feats", {}):

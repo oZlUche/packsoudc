@@ -1446,6 +1446,8 @@ func snatch_plan() -> Dictionary:
 
 ## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
 func fought_content(content: Dictionary) -> Dictionary:
+	if String(content.get("enemy", "")) == String(IceTwin.ENEMY):     # FORD-BOSS-03：照着此刻的背包翻一面
+		return IceTwin.learn(content, battle_board())
 	return TollKeeper.charge(MimicWeapon.learn(content, battle_board(), FaithTags.tag_of(active_faith_id())), wallet.balance)     # ELITE-02：收路钱的按现钱算护甲
 
 

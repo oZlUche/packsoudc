@@ -254,6 +254,7 @@
     "clay_bowls": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "clay_figure": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "clay_pot": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[1,0],[1,1]],"size":[2,2]},
+    "clear_ice": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "cleaver": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[1,0]],"size":[2,2]},
     "cleaver_brute": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[1,0]],"size":[2,2]},
     "cleaver_sun": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[1,0]],"size":[2,2]},

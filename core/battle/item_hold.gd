@@ -15,6 +15,8 @@ static func stop(ctx: BattleContext, owner: CombatantRuntime, uid: int, delta: i
 static func holds(owner: CombatantRuntime, rt: RuleRuntime, now: int) -> bool:
 	if rt.buff != null:
 		return false
+	if not owner.fallen.is_empty() and (owner.fallen.has(rt.source_uid) or owner.fallen.has(rt.giver)):
+		return true     # 掉到冰下的（[IceFall]）
 	if owner.away_uid != 0 and now < owner.away_until and (rt.source_uid == owner.away_uid or rt.giver == owner.away_uid):
 		return true     # 被抓走的那件，和它挂在邻居身上的规则（[FeatherSnatch]）
 	return not owner.held.is_empty() and now < int(owner.held.get(rt.source_uid, 0))

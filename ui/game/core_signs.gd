@@ -36,7 +36,7 @@ static func stage(run: RunState, node: MapNode) -> int:
 		if StringName(enemy) not in MineCore.BOSSES:
 			return 0
 	elif chapter_id == &"frozen_ford":     # MAP05-D
-		if enemy != "white_elk" and enemy != "frost_crown":
+		if StringName(enemy) not in FordCore.BOSSES:
 			return 0
 	elif chapter_id == WoodCore.CHAPTER:     # MAP06-D
 		if StringName(enemy) not in WoodCore.BOSSES:
@@ -113,6 +113,8 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "雪地上成对的深蹄印", "en": "Paired deep hoofprints in the snow"}
 		"frost_crown":
 			return {"zh": "沿路的火盆全灭了", "en": "Every brazier along the way is out"}
+		"ice_reflection":     # FORD-BOSS-03
+			return {"zh": "冰下面有灯，和你手里这盏晃得一样。你停下，它晚了一点才停", "en": "There is a lamp under the ice, swaying just like yours. You stop. It stops a moment late"}
 		"elder_tree":     # MAP06-D
 			return {"zh": "小路两边的树都往一个方向歪", "en": "The trees along the path all lean one way"}
 		"hive_bear":
@@ -242,6 +244,11 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "霜冠：每 7 秒吹冷风给你 %d 层【寒冷】，护甲变成你身上【寒冷】层数 × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
 				"en": "Frost Crown: every 7s its wind gives you %d Chill, and its armor becomes your Chill × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
+			}
+		"ice_reflection":     # FORD-BOSS-03
+			return {
+				"zh": "冰下的人：背着你的包，左右翻过来，威力只有 %d%%；每 %d 秒从边上掉一列" % [IceFall.PCT, StatMath.to_int(IceFall.EVERY)],
+				"en": "The One Under the Ice: carries your pack flipped, at %d%% power; loses an outer column every %ds" % [IceFall.PCT, StatMath.to_int(IceFall.EVERY)],
 			}
 		"elder_tree":     # MAP06-D
 			if not spec.snares:
