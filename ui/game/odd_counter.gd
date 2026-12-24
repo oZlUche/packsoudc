@@ -18,13 +18,11 @@ func setup(p_screen, p_session: ShopSession, frame: String) -> void:
 	screen = p_screen
 	session = p_session
 	name = "OddCounter"
-	add_theme_constant_override("separation", 10)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
+	UiTheme.spacing(self, 10)
+	var row := UiTheme.hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in session.offers.size():
-		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 6)
+		var cell := UiTheme.vbox(6)
 		row.add_child(cell)
 		_cells.append(cell)
 		if session.odd == OddShop.SLAB:
@@ -74,8 +72,7 @@ func _add_guess(cell: Control, i: int) -> void:
 	var v := _view_of(board, minf(CELL, floorf(GOODS_BOX / maxi(board.size.x, board.size.y))))
 	v.name = "Goods%d" % i
 	box.add_child(v)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 2)
+	var row := UiTheme.hbox(2)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	cell.add_child(row)
 	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 4, 0, 4, 0) as PanelContainer
@@ -86,10 +83,7 @@ func _add_guess(cell: Control, i: int) -> void:
 	edit.flat = true
 	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	edit.custom_minimum_size.x = 44
-	edit.add_theme_font_size_override("font_size", UiTheme.sz(16))
-	for part in ["font_color", "font_uneditable_color", "caret_color"]:
-		edit.add_theme_color_override(part, UiTheme.INK)
-	edit.add_theme_color_override("font_placeholder_color", Color(UiTheme.INK, 0.4))
+	UiTheme.on_paper(edit, 16)
 	edit.text_submitted.connect(func(_text: String) -> void: bid(i))
 	paper.add_child(edit)
 	for step: int in [-STEP, STEP]:
@@ -98,9 +92,7 @@ func _add_guess(cell: Control, i: int) -> void:
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size.x = 24
-		b.add_theme_font_size_override("font_size", UiTheme.sz(20))
-		for part in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(part, UiTheme.INK)
+		UiTheme.on_paper(b, 20)
 		b.pressed.connect(nudge.bind(i, step))
 		row.add_child(b)
 	row.add_child(paper)
