@@ -628,8 +628,8 @@ func _sync_cargo() -> void:
 	panel.content.add_child(col)
 	col.add_child(UiTheme.make_wrapped(Cargo.line_of(mod.cargo, mod.tier), 19, UiPalette.FG, 412))
 	var got := _hbox(16)
-	got.add_child(CoinLabel.make(Cargo.pay_of(mod.tier), 18))
-	got.add_child(_label(UiText.t("commission.reward_rep") % Cargo.rep_for(mod.tier), 18, UiPalette.FG))
+	got.add_child(CoinLabel.make(Cargo.pay_of(mod.tier, mod.grade), 18))
+	got.add_child(_label(UiText.t("commission.reward_rep") % Cargo.rep_for(mod.tier, mod.grade), 18, UiPalette.FG))
 	col.add_child(got)
 	if mod.pool.is_empty():
 		var ok := _button(UiText.t("arrive.ok"), pick_cargo.bind(-1), 14)

@@ -83,7 +83,7 @@ static func _plan_cells(flow: GameFlow, place: StringName, out: Dictionary) -> v
 	for id: StringName in want:
 		var miss := int(lack.get(id, 0))
 		_row(out, id, want[id], miss)
-		if miss > 0 and place != SameAgain.STALL and stall_of(flow, id) != null:     # 小摊不补：当天买的客人不要
+		if miss > 0 and place != SameAgain.STALL and stall_of(flow, id) != null:     # 小摊不补：买来再摆，最多卖回本钱
 			out["fill"][id] = miss
 	if place == SameAgain.BREW and c.barrel.is_sealed():
 		out["why"] = UiText.t("brew.why_%s" % BrewBarrel.WHY_SEALED)

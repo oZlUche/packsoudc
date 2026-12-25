@@ -1,5 +1,5 @@
 ## STALL-01：后勤「小摊」页（规则在 [MetaState.FrontStall]）。上面一张 5×4 的桌子，右边仓库的东西拖进来、双击进来；
-## 下面写着下一趟来的三位、照现在的摆法各买什么，再下面是上一趟卖掉的
+## 下面一种东西一行，减价加价，写着这个价一趟卖出的机会；再下面是上一趟卖掉的
 extends ScrollContainer
 
 signal changed()
@@ -9,8 +9,9 @@ const CELL := 64.0
 const WIDE := 400.0
 const PANTRY_CELL := 38.0
 const ART := Vector2(44, 44)
-const SHAKE := Vector2(44, 36)
+const KEY := Vector2(36, 36)
 const TALK := 15
+const Stall := preload("res://core/meta/front_stall.gd")
 const AgainCard := preload("res://ui/widgets/again_card.gd")
 
 var flow: GameFlow = null
@@ -38,7 +39,6 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, font: Font) -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	flow.meta.stall.ensure(flow.meta)
 	var pad := UiTheme.margins(MarginContainer.new(), 12, 12, 12, 12)
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(pad)
@@ -114,7 +114,7 @@ func grid() -> GridInventory:
 func _ask(inst: ItemInstance) -> String:
 	if inst.uid != _asked:
 		_asked = inst.uid
-		_why = MetaState.FrontStall.why_not(flow.meta, inst)
+		_why = Stall.why_not(flow.meta, inst)
 	return _why
 
 
@@ -142,7 +142,7 @@ func put(uid: int, from: ItemContainer = flow.meta.warehouse) -> bool:
 	var inst := from.get_item(uid)
 	if inst == null:
 		return false
-	var why := MetaState.FrontStall.why_not(flow.meta, inst)
+	var why := Stall.why_not(flow.meta, inst)
 	if why == "" and not InventoryService.transfer_auto(from, uid, grid()):
 		why = "full"
 	if why != "":
@@ -162,7 +162,7 @@ func take_back(uid: int) -> bool:
 	return false
 
 
-#region 客人
+#region 定价
 func refresh() -> void:
 	if flow == null or flow.meta == null:
 		return
@@ -170,73 +170,114 @@ func refresh() -> void:
 	again.refresh()
 	_ghosts.show_cells(stall.gaps_of(AgainDesk.cells(flow, SameAgain.STALL)) if again.armed else [], flow.items)
 	UiTheme.clear_children(_notes)
-	if stall.grid.items().any(func(i: ItemInstance) -> bool: return stall.fresh.has(i.uid)):
-		var l := UiTheme.make_wrapped(UiText.t("stall.fresh"), TALK, StoneKit.DIM, WIDE)
-		l.name = "Fresh"
-		_notes.add_child(l)
-	_group("Next", "stall.next", stall.visits(flow.meta, flow.sell_ratio()).map(func(v: Dictionary) -> Array:
-		return [v["who"], (v["items"] as Array).map(func(i: ItemInstance) -> ItemDef: return i.def), v["pay"]]), true)
+	var col := _slab("Prices", "stall.prices")
+	var kinds := _kinds()
+	if kinds.is_empty():
+		col.add_child(UiTheme.make_wrapped(UiText.t("stall.empty"), TALK, StoneKit.DIM, WIDE))
+	for key: Array in kinds:
+		col.add_child(_price_row(kinds[key]))
 	if not stall.last.is_empty():
-		_group("Last", "stall.last", stall.last.map(func(v: Dictionary) -> Array:
-			return [v["who"], (v["got"] as Array).map(func(id: String) -> ItemDef: return flow.items.get_def(StringName(id))), v["pay"]]), false)
+		var sold := _slab("Last", "stall.last")
+		for row: Dictionary in stall.last:
+			sold.add_child(StoneKit.row(Names.of(flow.items.get_def(StringName(String(row["id"])))), UiText.t("stall.pay") % int(row["pay"]), StoneKit.GOLD, 17))
 
 
-## 一块石板，一位一行：[param rows] = [[谁, [买的], 出多少]…]
-func _group(node_name: String, head: String, rows: Array, wants: bool) -> void:
+func _slab(node_name: String, head: String) -> VBoxContainer:
 	var slab := StoneKit.slate(14)
 	slab.name = node_name
 	_notes.add_child(slab)
 	var col := UiTheme.vbox(8)
 	slab.add_child(col)
 	col.add_child(StoneKit.head(UiText.t(head)))
-	for row: Array in rows:
-		var line := UiTheme.hbox(10)
-		line.name = String(row[0])
-		col.add_child(line)
-		var words := UiTheme.vbox(0)
-		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		line.add_child(words)
-		words.add_child(UiTheme.make_label(UiText.t("stall.who_" + row[0]), 19, StoneKit.TEXT))
-		if wants:
-			words.add_child(UiTheme.make_wrapped(UiText.t("stall.want_" + row[0]), TALK, StoneKit.DIM, 210.0))
-		if (row[1] as Array).is_empty():
-			line.add_child(_shake())
-			continue
-		for def: ItemDef in row[1]:
-			line.add_child(_art(def))
-		var price := UiTheme.make_label(UiText.t("stall.pay") % int(row[2]), 18, StoneKit.GOLD)
-		price.name = "Pay"
-		price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		line.add_child(price)
+	return col
+
+
+## 桌上的东西，同一种、价钱一样、能不能卖也一样的并成一行：{[id, 最低, 最高, 标价, 为什么卖不掉]: [几件]}
+func _kinds() -> Dictionary:
+	var out := {}
+	var ratio := flow.sell_ratio()
+	for inst: ItemInstance in grid().items():
+		var key := [inst.def.id, Stall.base_of(inst, ratio), Stall.most_of(inst, ratio), flow.meta.stall.ask_of(inst, ratio), Stall.why_held(flow.meta, inst)]
+		(out.get_or_add(key, []) as Array).append(inst)
+	return out
+
+
+func _price_row(insts: Array) -> Control:
+	var first: ItemInstance = insts[0]
+	var ratio := flow.sell_ratio()
+	var line := UiTheme.hbox(8)
+	line.name = "Price_%s_%d" % [first.def.id, first.uid]
+	line.add_child(_art(first.def))
+	var words := UiTheme.vbox(0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(words)
+	words.add_child(UiTheme.make_wrapped(Names.of(first.def) if insts.size() == 1 else "%s ×%d" % [Names.of(first.def), insts.size()], 17, StoneKit.TEXT, 120.0))
+	var held := Stall.why_held(flow.meta, first)
+	if held != "":
+		words.add_child(UiTheme.make_wrapped(UiText.t("stall.why_" + held), TALK, StoneKit.DIM, 120.0))
+		return line
+	var low := Stall.base_of(first, ratio)
+	var top := Stall.most_of(first, ratio)
+	var span := UiTheme.make_label(UiText.t("stall.range") % [low, top], TALK, StoneKit.DIM)
+	if Stall.forged(first):
+		span.tooltip_text = UiText.t("stall.forged") % roundi((Stall.FORGED_MOST - 1.0) * 100.0)
+		span.mouse_filter = Control.MOUSE_FILTER_STOP
+	words.add_child(span)
+	var step := Stall.step_of(first, ratio)
+	var less := UiTheme.make_stone_button("−", func() -> void: pass, false, KEY, 20)
+	less.name = "Less"
+	var coin := CoinLabel.make(0, 18, StoneKit.GOLD)
+	coin.name = "Ask"
+	var slot := CenterContainer.new()     # 数字长短不一，加减两颗键照样对齐
+	slot.custom_minimum_size.x = 76.0
+	slot.add_child(coin)
+	var more := UiTheme.make_stone_button("+", func() -> void: pass, false, KEY, 20)
+	more.name = "More"
+	var odds := UiTheme.make_label("", 18, StoneKit.TEXT)
+	odds.name = "Odds"
+	odds.custom_minimum_size.x = 46.0
+	odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	odds.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	odds.tooltip_text = UiText.t("stall.chance_tip")
+	odds.mouse_filter = Control.MOUSE_FILTER_STOP
+	for c: Control in [less, slot, more, odds]:
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(c)
+	var sync := func() -> void:
+		var ask := flow.meta.stall.ask_of(first, ratio)
+		coin.amount = ask
+		odds.text = UiText.t("stall.chance") % roundi(Stall.chance(first, ask, ratio) * 100.0)
+		less.disabled = ask <= low
+		more.disabled = ask >= top
+	less.pressed.connect(func() -> void:
+		reprice(insts, -step)
+		sync.call())
+	more.pressed.connect(func() -> void:
+		reprice(insts, step)
+		sync.call())
+	sync.call()
+	return line
+
+
+## 这几件一起加减 [param by]，当场存；存不上退回原价
+func reprice(insts: Array, by: int) -> void:
+	var stall := flow.meta.stall
+	var ratio := flow.sell_ratio()
+	var was := [stall.asks.duplicate(), stall.habit.duplicate()]
+	var to := stall.ask_of(insts[0], ratio) + by
+	for inst: ItemInstance in insts:
+		stall.set_ask(inst, to, ratio)
+	if not flow.save_meta():
+		stall.asks = was[0]
+		stall.habit = was[1]
+		said.emit(UiText.t("brew.why_save"), true)
 
 
 func _art(def: ItemDef) -> Control:
 	var tex := ItemPainter.art_of(def, ART.x) if def != null else null
-	if tex == null:
-		var l := UiTheme.make_label(Names.of(def) if def != null else "?", TALK, StoneKit.TEXT)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		return l
 	var pic := UiTheme.picture(tex, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 	pic.custom_minimum_size = ART
 	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pic.tooltip_text = Names.of(def)
 	return pic
-
-
-## 没有合心意的：摇头（占位图形）
-func _shake() -> Control:
-	var c := Control.new()
-	c.name = "Shake"
-	c.custom_minimum_size = SHAKE
-	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	c.tooltip_text = UiText.t("stall.none")
-	c.draw.connect(func() -> void:
-		var mid := c.size / 2.0
-		c.draw_circle(mid, 9.0, StoneKit.DIM, false, 2.0, true)
-		for side: float in [-1.0, 1.0]:
-			var a := 0.0 if side > 0.0 else PI
-			c.draw_arc(mid, 15.0, a - 0.6, a + 0.6, 10, StoneKit.DIM, 2.0, true)
-			c.draw_arc(mid, 19.0, a - 0.35, a + 0.35, 8, StoneKit.DIM, 2.0, true))
-	return c
 #endregion

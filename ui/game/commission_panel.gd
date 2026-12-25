@@ -541,10 +541,17 @@ func _build_cargo() -> void:
 	col.add_child(UiTheme.make_label(UiText.t("cargo.size") % [box.x, box.y, def.weight], 16, INK))
 	var reward := UiTheme.hbox(10)
 	reward.add_child(UiTheme.make_label(UiText.t("commission.reward") + "：", 16, INK))
-	reward.add_child(CoinLabel.make(Cargo.PAY, 16, INK))
-	reward.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Cargo.REP, 16, INK))
+	var grade := Cargo.grade_of(flow.meta, fid)
+	reward.add_child(CoinLabel.make(Cargo.PAYS[grade], 16, INK))
+	reward.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Cargo.REPS[grade], 16, INK))
 	reward.add_child(UiTheme.make_label(UiText.t("cargo.reward_pick"), 16, INK))
 	col.add_child(reward)
+	var up := UiText.t("cargo.grade") % TextTemplate.roman(grade + 1)
+	if grade + 1 < Cargo.GRADES.size():
+		up += UiText.t("cargo.grade_next") % Cargo.GRADES[grade + 1]
+	var grade_l := UiTheme.make_label(up, 16, INK)
+	grade_l.name = "Grade"
+	col.add_child(grade_l)
 	var keys := UiTheme.hbox(10)
 	col.add_child(keys)
 	if on:

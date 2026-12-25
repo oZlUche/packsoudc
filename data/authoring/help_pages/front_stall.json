@@ -6,9 +6,9 @@
   },
   "category": "meta",
   "order": 6,
-  "text": "一张 {rule:stall_size} 的桌子，把仓库里的东西摆上去卖。每出征一次来 {rule:stall_visits} 位客人，每人最多买一件，下次来谁提前写着。\n\n每位客人看的地方不一样：有的挑桌边的，有的要四边空着，有的要两件挨着。没卖掉的一直在，随时能收回。\n\n刚从集市买来的，头一趟没人要。",
+  "text": "一张 {rule:stall_size} 的桌子，把仓库里的东西摆上去，自己定价。最低标营地收购价，最高标集市卖价。标得越高，卖出的机会越小。\n\n每出征一趟回来，桌上每件各看一次有没有人买，卖掉的钱直接到手。没卖掉的一直在，随时能改价、能收回。\n\n自己打的装备最多加价 {rule:stall_forged}%。",
   "texts": {
-    "en": "A {rule:stall_size} table where you lay out items from the warehouse to sell. {rule:stall_visits} customers come each run, each buys one thing at most, and the next ones are listed ahead of time.\n\nEach looks for something different: items near the edge, items with clear sides, or two that touch. Unsold goods stay and can be taken back at any time.\n\nGoods fresh from the market won't sell on the first run."
+    "en": "A {rule:stall_size} table where you lay out items from the warehouse and set your own prices, from the camp's buying price up to the Market's selling price. The higher the price, the lower the chance to sell.\n\nAfter each run, every item on the table gets one chance to sell, and the gold is yours at once. Unsold goods stay. Change the price or take them back at any time.\n\nGear you forged yourself can be marked up by {rule:stall_forged}% at most."
   },
   "related": [
     "market",

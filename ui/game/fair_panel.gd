@@ -27,6 +27,8 @@ var pile: GridInventory = null
 var ground: Control = null
 var _views: Array[InventoryView] = []
 var _list: VBoxContainer
+## 什么时候散、下一回什么时候来
+var _when: VBoxContainer
 var _card: StonePanel
 var _body: VBoxContainer
 
@@ -43,7 +45,12 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	add_child(left)
 	_list = UiTheme.vbox(10)
-	left.add_child(_list)
+	var col := UiTheme.vbox(12)
+	left.add_child(col)
+	col.add_child(_list)
+	_when = UiTheme.vbox(2)
+	_when.name = "When"
+	col.add_child(_when)
 	_card = StoneKit.slate(20)
 	_card.name = "Stall"
 	_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -92,6 +99,12 @@ func _fill() -> void:
 		mark.name = "Done"
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(mark)
+	UiTheme.clear_children(_when)
+	if not CampFair.stalls(flow.meta).is_empty():
+		for text: String in [UiText.t("fair.leaves"), UiText.t("fair.again") % CampFair.runs_left(flow.meta)]:
+			var l := UiTheme.make_label(text, 15, StoneKit.DIM)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_when.add_child(l)
 	for v in [board, pile]:
 		if v != null and v.changed.is_connected(_lifted_soon):
 			v.changed.disconnect(_lifted_soon)
