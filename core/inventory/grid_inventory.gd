@@ -174,7 +174,11 @@ func soak(c: Vector2i) -> void:
 		_notify_changed()
 
 
-## AREA-03：没搬成，放回刚才压着的地方。那几格湿了也算数（只有搬运失败的退回用它）
+## 正在把刚拿起的放回原处：本来就在那儿，不再问规矩（[member vow]）许不许
+var returning := false
+
+
+## AREA-03：没搬成，放回刚才压着的地方。那几格湿了也算数，规矩也不拦（只有搬运失败的退回用它）
 func put_back(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 	var wet: Array[int] = []
 	for c in inst.def.cells_rotated(rot):
@@ -182,7 +186,9 @@ func put_back(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 			wet.append(_idx(origin + c))
 	for i in wet:
 		_blocked[i] = 0
+	returning = true
 	var ok := place(inst, origin, rot)
+	returning = false
 	for i in wet:
 		_blocked[i] = 1
 	return ok
@@ -451,7 +457,7 @@ func open_mask(def: ItemDef) -> int:
 func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 	if inst == null or inst.def == null:
 		return false
-	if vow != null and not vow.may_place(self, inst, origin, rot):
+	if vow != null and not returning and not vow.may_place(self, inst, origin, rot):
 		return false
 	if inst.kept_rotation() >= 0 and rot != inst.kept_rotation():
 		return false     # CARGO-01
@@ -589,7 +595,7 @@ func place_displacing(inst: ItemInstance, origin: Vector2i, rot: int = 0):
 func _put_back(p_items: Array[ItemInstance], homes: Array[Vector2i], rots: Array[int]) -> void:
 	for i in p_items.size():
 		p_items[i].container_id = id     # 原样放回，不算重新置入
-		if not place(p_items[i], homes[i], rots[i]):
+		if not place(p_items[i], homes[i], rots[i]) and not put_back(p_items[i], homes[i], rots[i]):
 			push_error("GridInventory: uid %d 放不回原位，物品已丢失" % p_items[i].uid)
 #endregion
 
@@ -1004,7 +1010,7 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 	var bag: ItemInstance = payload["bag"]
 	var contents: Array = payload["contents"]
 	var straddlers: Array = payload.get("straddlers", [])
-	if vow != null and not vow.may_place(self, bag, origin, rot):
+	if vow != null and not returning and not vow.may_place(self, bag, origin, rot):
 		return failed
 	if not requires_bag:
 		# 自由容器收不下带内容物的包：它没有覆盖概念，内容物无处安放
@@ -1029,7 +1035,7 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 			if not covered.has(p) or _occ[_idx(p)] != EMPTY_UID or (taken.has(p) and not _stacked_pair(taken[p], inst)):
 				return failed     # 按本地坐标转过来还落在包外，说明载荷本身不对
 			taken[p] = inst
-		if vow != null and not vow.may_place(self, inst, g["origin"], int(g["rot"])):
+		if vow != null and not returning and not vow.may_place(self, inst, g["origin"], int(g["rot"])):
 			return failed
 
 	var fallen: Array = []
@@ -1048,7 +1054,7 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 				ok = false
 			if not ok:
 				break
-		if not ok or (vow != null and not vow.may_place(self, inst, s["origin"], int(s["rot"]))):
+		if not ok or (vow != null and not returning and not vow.may_place(self, inst, s["origin"], int(s["rot"]))):
 			fallen.append(inst)
 	if vow != null and vow.on(BoardVow.NO_DROP) and fallen.any(BoardVow.is_kept):
 		return failed     # RULE-RUN-01：挪包也不能把拿了的抖掉
@@ -1247,7 +1253,7 @@ func replace_bag(victim_uid: int, bag: ItemInstance, payload: Dictionary, origin
 		ok = res["ok"]
 		shed.append_array(res["fallen"])
 	if not ok:
-		if not attach_bag(old_payload, old_home, old_rot):
+		if not put_bag_back(old_payload, old_home, old_rot):
 			push_error("GridInventory.replace_bag: 换包失败后旧包放不回原位")
 		end_batch()
 		return {"ok": false, "old": null, "shed": []}
@@ -1271,6 +1277,14 @@ func attach_bag(payload: Dictionary, origin: Vector2i, rot: int) -> bool:
 	if not report["ok"] or not (report["fallen"] as Array).is_empty():
 		return false
 	return attach_bag_shedding(payload, origin, rot)["ok"]
+
+
+## 带着东西的包没搬成，整个放回刚才的地方：同 [method put_back]，规矩不拦
+func put_bag_back(payload: Dictionary, origin: Vector2i, rot: int) -> bool:
+	returning = true
+	var ok := attach_bag(payload, origin, rot)
+	returning = false
+	return ok
 #endregion
 
 
@@ -1557,7 +1571,7 @@ func layout_copy() -> GridInventory:
 	grid._occ = _occ.duplicate()
 	grid._under = _under.duplicate()
 	grid.stack_quota = stack_quota
-	grid.vow = vow
+	grid.vow = vow.copy() if vow != null else null     # 空手出门时，在副本上放一只包不能算真的带上了
 	grid._bag_owner = _bag_owner.duplicate()
 	grid._roots = _roots.duplicate()
 	grid.place_seq = place_seq

@@ -495,7 +495,8 @@ func toggle_stacking() -> void:
 
 ## 选了叠放、这儿压着东西：照叠放的规矩看。返回空 = 照平常
 func _stack_try(inv: GridInventory, origin: Vector2i) -> Dictionary:
-	if inv == null or inv.stack_quota <= 0 or _inst == null or not _payload.is_empty() or inv.acts_as_bag(_inst.def):
+	if inv == null or inv.stack_quota <= 0 or _inst == null or not _payload.is_empty() or inv.acts_as_bag(_inst.def) \
+			or (inv.vow != null and not inv.vow.may_place(inv, _inst, origin, _rot)):
 		return {}
 	var low := []
 	var why := BoardStack.why(inv, _inst, origin, _rot, low)
@@ -826,17 +827,23 @@ func _preview_group(view: InventoryView, global_pos: Vector2) -> void:
 	view.set_preview(cells, Vector2i.ZERO, _group_fits(inv, origin))
 
 
-## 402：整组放到 [param inv] 的 [param origin]（领头那件的落点）上 —— 每件都放得进空位、每件都许放
+## 402：整组放到 [param inv] 的 [param origin]（领头那件的落点）上 —— 每件都许放，而且一件接一件全放得进空位。
+## 在副本上真放一遍：单独问每件放不放得下不够，同组的几件会互相挡（叠着的、守「一样一件」时同名的）
 func _group_fits(inv: GridInventory, origin: Vector2i) -> bool:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
 		if not _allowed_for(it, inv) or not inv.can_place_item(it, origin + (e["off"] as Vector2i), int(e["rot"])):     # QA-Honor-Placement：同 place
 			return false
-	return true
+	var trial := inv.layout_copy()
+	return _group.all(func(e: Dictionary) -> bool: return trial.place((e["inst"] as ItemInstance).layout_copy(), origin + (e["off"] as Vector2i), int(e["rot"])))
 
 
-## 402：[member drop_filter] 对任意一件（不只是领头那件）
+## 这一件许不许放到 [param target]：随身的、「拿了就是拿了」的出不去，再问 [member drop_filter]。整组拖时每件都问
 func _allowed_for(inst: ItemInstance, target: ItemContainer) -> bool:
+	if inst.is_pinned() and target != _source:
+		return false     # 256：可以挪的随身之物只在自己的棋盘上挪
+	if target != _source and not _home_board(target) and not target.transit and BoardVow.is_kept(inst):
+		return false     # RULE-RUN-01：拿了就是拿了
 	return not drop_filter.is_valid() or bool(drop_filter.call(inst, target))
 
 
@@ -869,15 +876,9 @@ func _drop_group(global_pos: Vector2) -> bool:
 		var inv := gv.inventory
 		var origin := target_origin(gv, global_pos)
 		if _group_fits(inv, origin):
-			inv.begin_batch()
-			for e in _group:
-				var it: ItemInstance = e["inst"]
-				if inv == _source:
-					it.container_id = inv.id     # 099：同一块棋盘里挪位置不算重新置入
-				inv.place(it, origin + (e["off"] as Vector2i), int(e["rot"]))
-			inv.end_batch()
-			dropped = true
-			landed = gv
+			dropped = _place_group(inv, origin)
+			if dropped:
+				landed = gv
 	else:
 		var dest := _group_ground(target)
 		if dest != null:
@@ -891,7 +892,7 @@ func _drop_group(global_pos: Vector2) -> bool:
 				var spot := ground.spot_for_drop(at, it, it.rotation) if ground != null else ItemStash.NO_SPOT
 				if dest.insert(it, -1, spot):
 					dest.landing_from[it.uid] = at     # 162 补充二：各从自己残影的位置掉下去
-				elif not (_source as GridInventory).place(it, e["origin"] as Vector2i, int(e["rot"])):
+				elif not (_source as GridInventory).put_back(it, e["origin"] as Vector2i, int(e["rot"])) and not _source.admit(it):
 					push_error("DragLayer: uid %d 落不了地也放不回原位，物品已丢失" % it.uid)
 			dest.end_batch()
 			dropped = true
@@ -912,6 +913,23 @@ func _drop_group(global_pos: Vector2) -> bool:
 				(v as InventoryView).set_selection(_uids_of(moved))
 	drag_finished.emit(lead.uid, dropped)
 	return dropped
+
+
+## 整组放进格子：有一件没放成就全部拿回手上（随后整组弹回），返回假
+func _place_group(inv: GridInventory, origin: Vector2i) -> bool:
+	var done: Array[ItemInstance] = []
+	inv.begin_batch()
+	for e in _group:
+		var it: ItemInstance = e["inst"]
+		if inv == _source:
+			it.container_id = inv.id     # 099：同一块棋盘里挪位置不算重新置入
+		if not inv.place(it, origin + (e["off"] as Vector2i), int(e["rot"])):
+			for put in done:
+				inv.remove(put.uid)
+			break
+		done.append(it)
+	inv.end_batch()
+	return done.size() == _group.size()
 
 
 static func _uids_of(items: Array[ItemInstance]) -> Array[int]:
@@ -936,11 +954,7 @@ func _vow_says(target: ContainerView, inst: ItemInstance) -> String:
 
 
 func _drop_allowed(target: ItemContainer) -> bool:
-	if _inst != null and _inst.is_pinned() and target != _source:
-		return false     # 256：可以挪的随身之物只在自己的棋盘上挪
-	if _inst != null and target != _source and not _home_board(target) and not target.transit and BoardVow.is_kept(_inst):
-		return false     # RULE-RUN-01：拿了就是拿了
-	return not drop_filter.is_valid() or _inst == null or bool(drop_filter.call(_inst, target))
+	return _inst == null or _allowed_for(_inst, target)
 
 
 ## 现在这一下放到外面会不会到地上（开着开关、有地上）。带东西的包也行（087）：包和内容物都进去
@@ -1458,22 +1472,21 @@ func _drop_displacing(inv: GridInventory, inst: ItemInstance, at: Vector2i) -> D
 		if v != null:
 			homes[uid] = [v.origin, v.rotation]
 
+	inv.begin_batch()     # 成没成定下来才整理：中途整理会擦掉手上这件「压着谁」的记号，退不回原位
 	var victims = inv.place_displacing(inst, at, _rot)
 	if victims == null:
+		inv.end_batch()
 		return failed
-	if victims.size() < 2:
-		return {"ok": true, "victims": victims}
-
 	# 多于一件：全部到地上，进不去就整件事作废。
 	# 只塞进去一半、另一半留在手上，玩家根本追不过来。
-	if stash != null and displace_to_stash and _admit_all(stash, victims):
+	if victims.size() < 2 or (stash != null and displace_to_stash and _admit_all(stash, victims)):
+		inv.end_batch()
 		return {"ok": true, "victims": victims}
 
-	inv.begin_batch()
 	inv.remove(inst.uid)
 	for v in victims:
 		var h: Array = homes[(v as ItemInstance).uid]
-		if not inv.place(v, h[0], h[1]):
+		if not inv.place(v, h[0], h[1]) and not inv.put_back(v, h[0], h[1]):
 			push_error("DragLayer: uid %d 放不回原位，物品已丢失" % (v as ItemInstance).uid)
 	inv.end_batch()
 	return failed
@@ -1516,7 +1529,7 @@ func _displaceable(inv: GridInventory, origin: Vector2i) -> Array[int]:
 	if not inv.terrain_allows(_inst.def, origin, _rot):
 		return none
 	var victims := inv.displaced_by(_inst.def, origin, _rot, _inst.uid)
-	if victims.size() >= 2 and (stash == null or not displace_to_stash):
+	if victims.size() >= 2 and (stash == null or not displace_to_stash or not stash.room_for(victims.size())):
 		return none
 	if inv.any_locked(victims) or victims.any(inv.vow_keeps):
 		return none     # 207：扎了根的顶不动
@@ -1615,7 +1628,7 @@ func _restore() -> void:
 		push_error("DragLayer: uid %d 放不回地上，物品已丢失" % _inst.uid)
 		return
 	if not _payload.is_empty():
-		if not (_source as GridInventory).attach_bag(_payload, _src_origin, _src_rot):
+		if not (_source as GridInventory).put_bag_back(_payload, _src_origin, _src_rot):
 			_scatter_payload()
 		return
 	_inst.container_id = (_source as GridInventory).id     # 099：原样放回不算重新置入（取消拖拽不切信仰、不记信力）
