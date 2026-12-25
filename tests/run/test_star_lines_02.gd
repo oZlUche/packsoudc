@@ -256,7 +256,7 @@ static func _dig(r: RunState, node: MapNode) -> Array[StringName]:
 	s.searched.connect(r._search_found.bind(node))
 	r.events.current_search = s
 	var got: Array[StringName] = []
-	got.assign(s.search()["found"])
+	got.assign((s.search()["found"] as Array).filter(func(id: StringName) -> bool: return not OldCharm.DUSTY.has(id)))     # 蒙尘的护符另抽、排在最后，不算这一次翻的
 	r.events.current_search = null
 	return got
 

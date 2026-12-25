@@ -8,9 +8,9 @@ const ENVOY := [&"event_envoy_seal", &"event_envoy_toast"]
 ## 事件 → 有它的图
 const WHERE := {
 	&"event_guild_drying": ["thunder_ridge", "tangled_wood", "free_mode"],
-	&"event_guild_fire": ["free_mode", "clockwork_hourglass", "thunder_ridge", "sunken_mine", "frozen_ford", "tangled_wood", "stranded_hulk"],
+	&"event_guild_fire": ["free_mode", "clockwork_hourglass", "thunder_ridge", "sunken_mine", "frozen_ford", "tangled_wood", "stranded_hulk", "post_road"],
 	&"event_envoy_seal": ["clockwork_hourglass", "free_mode", "frozen_ford"],
-	&"event_envoy_toast": ["free_mode", "clockwork_hourglass", "thunder_ridge", "sunken_mine", "frozen_ford", "tangled_wood", "stranded_hulk"],
+	&"event_envoy_toast": ["free_mode", "clockwork_hourglass", "thunder_ridge", "sunken_mine", "frozen_ford", "tangled_wood", "stranded_hulk", "post_road"],
 }
 ## [事件, 选项, 带什么, 要哪一方, 钱, 体力, 倒计时, 声望, 落地的东西, 按钮上写着]
 const WALKS := [
