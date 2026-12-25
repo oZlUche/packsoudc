@@ -408,6 +408,10 @@ func _process(delta: float) -> void:
 		if _land_t >= LAND_SEC:
 			_land_t = -1.0
 			settled.emit()
+	for id: int in bursts.keys():
+		bursts[id] = float(bursts[id]) - delta
+		if bursts[id] <= 0.0:
+			bursts.erase(id)
 	_skipped = throttled and not _skipped
 	if not _skipped:
 		queue_redraw()
@@ -1084,21 +1088,31 @@ func _draw() -> void:
 	_draw_player_layer(pos, grow, rect)
 	if grow.is_empty():
 		_draw_guide(pos, rect)
-		for id in star_forecast:
-			if not pos.has(id):
-				continue
-			var kinds: Array = star_forecast[id]
-			var start := Vector2(NODE_RADIUS, -NODE_RADIUS - 16) if kinds.size() == 1 else Vector2(-11 * kinds.size(), NODE_RADIUS + 7)
-			for i in kinds.size():
-				var icon := MapNodeStyle.icon(kinds[i])
-				if icon != null:
-					var point := to_screen(pos[id]) + start + Vector2(i * 22, 0)
-					draw_circle(point + Vector2(10, 10), 11, Color("182230"))
-					draw_texture_rect(icon, Rect2(point, Vector2(20, 20)), false)
 	for q in _tag_queue:
 		_draw_tag(String(q[0]), q[1], _node_tags, q[2])
 	if spawn_mask:
 		_draw_spawn_mask(pos, grow)
+	if grow.is_empty():
+		if picker != null:
+			picker.paint(pos)
+		_draw_forecast(pos)
+		for id: int in bursts:
+			if pos.has(id):
+				MapPick.burst(self, to_screen(pos[id]), bursts[id])
+
+
+## 点旁边画它会变成的几种：一种在右上角，几种在底下排开
+func _draw_forecast(pos: Dictionary) -> void:
+	const R := 14.0
+	for id: int in star_forecast:
+		if not pos.has(id):
+			continue
+		var kinds: Array = star_forecast[id]
+		var at := to_screen(pos[id]) + (Vector2(NODE_RADIUS + 14.0, -NODE_RADIUS - 8.0) if kinds.size() == 1 else Vector2(-(R + 1.0) * (kinds.size() - 1), NODE_RADIUS + 28.0))
+		for i in kinds.size():
+			var c := at + Vector2(i * (R + 1.0) * 2.0, 0.0)
+			draw_circle(c, R + 2.0, MapPick.GOLD, true, -1, true)
+			MapNodeStyle.draw_seal(self, c, R, MapNodeStyle.of(kinds[i])["color"], MapNodeStyle.icon(kinds[i]))
 
 
 func _draw_erosion(pos: Dictionary, rect: Rect2) -> void:
@@ -1312,6 +1326,10 @@ var bet_goal: Dictionary = {}:
 			bet_goal = value
 			queue_redraw()
 var star_forecast: Dictionary = {}
+## 正在图上选点（[MapPick]）：别的点压暗、能选的亮着；null = 没在选
+var picker: MapPick = null
+## 刚被改过的点（id → 还剩几秒）：散开一圈星光
+var bursts: Dictionary = {}
 ## WEATHER-01 起雾：现在看不清是什么的点 {点 id: true}（[method Weather.hidden]），画成看不透的样子
 var fogged: Dictionary = {}:
 	set(value):
@@ -1440,7 +1458,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
 		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
 		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
-	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
+	var type := NodeEvents.effective_type(n) if n.content.has("recharted") else n.type     # 改过星的按改后的画
+	var key := MapNodeStyle.kind_key(n) if type == n.type else type     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type
 	if n.id == boss_exit:
@@ -1491,10 +1510,10 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	# 「这里有可看的内容」的标记位（5.10，内容归 M4）：random 没有 —— 那是地图上唯一看不透的点
 	if not blind and n.type != &"random" and not n.is_visited() and not MapNodeTypes.STRUCTURAL.has(n.type):
 		draw_circle(p + Vector2(-NODE_RADIUS + 3.0, -NODE_RADIUS + 3.0), 2.0, Color(_ink(UiPalette.FG), 0.6))
-	if not blind and n.type in [&"battle", &"elite"] and not n.is_visited():     # TERRAIN-01
+	if not blind and type in [&"battle", &"elite"] and not n.is_visited():     # TERRAIN-01
 		TerrainMark.badge(self, Terrain.id_of(Terrain.of(n.content)), p + Vector2(NODE_RADIUS, NODE_RADIUS) * 0.72, NODE_RADIUS * 0.5)
 	# 127：进阶搜索点 —— 左下角一个琥珀色角标
-	if not blind and n.type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
+	if not blind and type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
 		var c := p + Vector2(-NODE_RADIUS + 2.0, NODE_RADIUS - 2.0)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 4), c + Vector2(4, 4), c + Vector2(0, -4)]), UiPalette.STAMINA)
 	# 092：倒计时过半关闭的撤离点 —— 关了画红叉 + 「已关闭」，没关写着「倒计时剩 n 时关闭」（193 补充一：n 是关闭时倒计时的读数）
