@@ -204,7 +204,7 @@ const SCROLL_GUTTER := 16
 const PAGE_MARGIN := 36
 ## 底栏离屏边
 const NAV_BOTTOM := 28.0
-const NAV_ROOM := 140
+const NAV_ROOM := 166
 const PAGE_SEP := 14
 ## 180 定稿：第二页两块框的内边距、页签挂牌高、地图条目 / 规模条目高、右下两颗按钮高（280 B：三页按钮组同一个位置，第三页不再跟纸沿左挪）
 const FRAME_INSET := 30
@@ -216,12 +216,12 @@ const PRESET_TAG_GAP := 6
 ## 285：第二页一行三块（行囊板 | 预设挂牌 | 仓库框）的间距（两块时是 36；中间多了一列挂牌，收窄免得仓库框出屏）
 const KIT_ROW_GAP := 20
 const MAP_SUB_H := 44.0
-## 右下两颗大键（草图 preparation.html 的底栏，作者 12-25 开工）：和三步导航一起收矮，让出来的高给上面的内容
-const NAV_BTN_H := 84.0
-const GO_BTN_W := 240.0
+## 右下两颗大键（作者 12-25：「三个界面要保持一致大小尺寸，不能有任何变化，且尽量显眼」）：三页同一位置、同一尺寸、同一字号
+const NAV_BTN_H := 124.0
+const GO_BTN_W := 330.0
 ## 作者 12-06（样图 R1）：「返回」= 同高的方框，框里只有一个左三角
-const BACK_BTN_W := 84.0
-const BACK_ARROW_R := 22
+const BACK_BTN_W := 124.0
+const BACK_ARROW_R := 34
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
 var _pages: Array[Control] = []
@@ -2193,7 +2193,7 @@ func show_page(i: int) -> void:
 		_enter_btn.text = UiText.t("setup.depart") if _page == last_page() else UiText.t("menu.continue")
 	if _back_btn != null:
 		_back_btn.tooltip_text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都是「返回」，第一页回基地；作者 12-06 R1：键上只画左三角，字进悬浮窗
-	TextFit.shrink_button(_enter_btn)     # 255 补充一：右下定宽（英文缩字），不往左伸到角色卡上
+	TextFit.shrink_button_same(_enter_btn, [UiText.t("menu.continue"), UiText.t("setup.depart")])     # 255 补充一：右下定宽（英文缩字）；三页字号一样
 	_sync_preview()
 	_refresh()
 	if _page == PAGE_MAP and _extras.row_ids().has(&"rule"):
@@ -3713,11 +3713,15 @@ func _build_nav() -> void:
 	_why.set_meta(&"exempt_bare_text", "ink")     # 226 守门：规格就是墨字直接写在纸上、键的正上方（作者 11-28）
 	_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_why.custom_minimum_size.x = _enter_btn.custom_minimum_size.x     # 对准「出发」那颗键居中（右边是纸边，贴右会被压）
-	_why.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_why.visible = false
-	box.add_child(_why)
 	box.add_child(row)
 	_area.add_child(box)
+	_area.add_child(_why)     # 不和键装在一起：这句出没，两颗键一个像素不动
+	_why.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_why.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_why.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_why.offset_right = -36
+	_why.offset_bottom = -NAV_BOTTOM - NAV_BTN_H - 6.0
 	_build_trip_line()
 
 
