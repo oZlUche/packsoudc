@@ -1096,6 +1096,11 @@ func _maybe_hint() -> void:
 		_hinted_at = _run.travel.current_id
 
 
+## 地图上面开着别的界面（[FirstMetNote] 先收起来）
+func hint_covered() -> bool:
+	return GameFlow.is_overlay(flow.screen)
+
+
 func first_things() -> Array:
 	var out: Array = []
 	var m := WagonModule.of(_run)

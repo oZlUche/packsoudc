@@ -112,58 +112,28 @@ static func _to_battle(t: TestCase, root: Window, tag: String) -> Dictionary:
 
 
 static func frame_loot_row(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-15 · A2 战利品页：玩家棋盘下、三张签上独占一行（金币图 + 余额 + 本战 +N + 已入账），首次亮一次；花钱只改余额；收起后重开只见余额；战果页有战利品时不写")
-	for lang in ["zh", "en"]:
-		var keep := UiText.lang
-		var d := _to_battle(t, root, "loot_" + lang)
-		if d.is_empty():
-			return
-		UiText.lang = lang
-		var g: Node = d["g"]
-		var flow: GameFlow = d["flow"]
-		var run: RunState = d["run"]
-		var got := int(d["delta"])
-		var battle = g.overlay()
-		t.check(battle != null and flow.screen == GameFlow.Screen.BATTLE and flow.queued(GameFlow.Screen.LOOT), "%s：先战果页，后面排着战利品页" % lang)
-		if battle != null and battle.has_method("receipt_row"):
-			battle._view.skip_to_end()
-			t.check(battle.receipt_row() == null, "%s：有战利品页：战果页不写（留给战利品页）" % lang)
-			battle.proceed()
-		var loot = g.overlay()
-		t.check(loot != null and flow.screen == GameFlow.Screen.LOOT and loot.has_method("receipt_row"), "%s：到了战利品页" % lang)
-		if loot == null or not loot.has_method("receipt_row"):
-			R._free(g)
-			UiText.lang = keep
-			return
-		var row: P07BattleReceiptRow = loot.receipt_row()
+	t.begin("P07-L1-15 · 战利品页不再写金币（作者 12-25：顶端栏已经有了）：顶端栏的数是现在的余额；收起 = 这一笔已离开，钱包不动")
+	var d := _to_battle(t, root, "loot")
+	if d.is_empty():
+		return
+	var g: Node = d["g"]
+	var flow: GameFlow = d["flow"]
+	var run: RunState = d["run"]
+	var battle = g.overlay()
+	battle._view.skip_to_end()
+	t.check(battle.receipt_row() == null, "有战利品页：战果页不写")
+	battle.proceed()
+	var loot = g.overlay()
+	t.check(loot != null and flow.screen == GameFlow.Screen.LOOT, "到了战利品页")
+	if loot != null and flow.screen == GameFlow.Screen.LOOT:
+		t.check(loot.find_child("BattleReceipt", true, false) == null, "没有金币那一行")
 		var id := String(B.current(run)["id"])
-		t.check(row != null and row.receipt_id == id and String(flow.last_payload.get("receipt", "")) == id, "%s：这一页认这一笔（按结算身份）" % lang)
-		if row == null:
-			R._free(g)
-			UiText.lang = keep
-			return
-		t.eq(row.text(), "　".join([SaveReport.COIN + str(88 + got), B.tx("gain") % str(got), B.tx("paid")]), "%s：金币图 + %d、本战 +%d、已入账" % [lang, 88 + got, got])
-		t.check(bool(B.entry(run, id)["lit"]), "%s：第一次展示亮过一次（记下了）" % lang)
-		t.check(not row.light_once(), "%s：再开不重亮" % lang)
-		var strip: Control = loot._strip
-		var frame: Control = loot._player_frame
-		t.check(row.position.y >= frame.position.y + frame.size.y - loot.FRAME_BLEED - 0.5 and row.position.y + row.size.y <= strip.position.y + 0.5,
-			"%s：在玩家棋盘外框下、三张签上（%.0f ～ %.0f，签在 %.0f）" % [lang, row.position.y, row.position.y + row.size.y, strip.position.y])
-		run.wallet.spend(10, &"shop")
-		row.refresh()
-		t.eq(row.text(), "　".join([SaveReport.COIN + str(78 + got), B.tx("gain") % str(got), B.tx("paid")]), "%s：花 10：只改余额" % lang)
+		t.eq(String(flow.last_payload.get("receipt", "")), id, "这一页认这一笔（按结算身份）")
 		var before := run.wallet.balance
+		t.eq(before, 88 + int(d["delta"]), "钱已经进了钱包")
 		loot.to_map()
-		t.eq([B.entry(run, id)["state"], run.wallet.balance], [B.LEFT, before], "%s：收起 = 这一笔已离开；钱包不动" % lang)
-		if run.pending_loot != null:
-			t.check(flow.reopen_node(), "%s：地图上再开这个点（尸体还有东西）" % lang)
-			var again = g.overlay()
-			var row2: P07BattleReceiptRow = again.receipt_row() if again != null and again.has_method("receipt_row") else null
-			if row2 != null:
-				row2.refresh()
-			t.check(row2 != null and row2.text() == SaveReport.COIN + str(before), "%s：重开尸体只见余额" % lang)
-		R._free(g)
-		UiText.lang = keep
+		t.eq([B.entry(run, id)["state"], run.wallet.balance], [B.LEFT, before], "收起 = 这一笔已离开；钱包不动")
+	R._free(g)
 
 
 static func frame_battle_row(t: TestCase, root: Window) -> void:

@@ -25,19 +25,30 @@ const SOURCE_EDGE := 56.0
 const RIM := 24.0 - BoardFrame.RECESS_INSET
 const TOP := 108.0
 const GAP := 22.0
-const FOOT := 166.0
+const FOOT := 148.0
 const LEFT_MIN := 364.0
 ## 双窗按两个满宽棋盘预留格径，容器变化只改变窗口和滚动范围。
 const SOURCE_COLS := CharacterDef.BOARD_MAX_W
-## 给顶部拾取结果通知和下沿各留出空间。
-const SCREEN_GAP := 88.0
+## 上下合起来留的空：上面是提手（高出底板 90），下面是皮边（32）。所以整屏往下挪 [constant DROP]
+const SCREEN_GAP := 120.0
+const DROP := 28.0
 var _source_panel: Control
 var _pack_panel: Control
 var _fitting := false
 ## 「全部拾取」切图里看得见的那块从切图上沿往下多少、多高（铜面板切图 307 × 104，放大 1.3；字由代码写）
 const TAKE_INSET := 8.0
 const TAKE_VISIBLE := 85.0
-const CLOSE_AT := Vector2(-34.0, 34.0)
+const CLOSE_AT := Vector2(-40.0, 6.0)
+## 火漆大键上写字的那段多宽（图里的像素）；两颗并排时隔多远
+const WAX_LABEL_W := 180.0
+const WAX_GAP := 6.0
+## 代价小图在深底上放大到几倍
+const COST_SCALE := 1.5
+## 背包那一侧的底板
+const SATCHEL_DIR := "res://assets/ui/bag/"
+## 翻盖看得见那块的中线（离底板上沿）；名牌离底板左沿
+const FLAP_MID := 6.0
+const PLATE_X := 40.0
 ## 216：玩家棋盘下的数值栏，和「全部拾取」看得见的那块同一行（中线对齐）；上沿至少离棋盘格子下沿这么多
 const STRIP_GAP := 22.0
 
@@ -66,10 +77,6 @@ var _swap: HBoxContainer = null
 var _swap_box: Control = null
 ## 267：材料节点的搜索屏，收获框左上角一枚段头签写节点种类（矿脉 / 林地 / 遗骸 / 符文堆）；普通搜索点没有
 var kind_tag: HeaderTag = null
-## P07-L1-15：玩家棋盘下、三张签上独占的余额行（候选开着才有；没有 = null）
-var _receipt: P07BattleReceiptRow = null
-## 余额行离玩家棋盘外框的空隙
-const RECEIPT_GAP := 4.0
 
 
 func open(payload: Dictionary) -> void:
@@ -115,14 +122,8 @@ func open(payload: Dictionary) -> void:
 	_loot_box = ScrollBox.wrap(_loot, flow.run.board.size.y)     # 反馈：容器太高时竖向滚动，不撑出窗口
 	_stage.add_child(_loot_box)
 	# 090：长说明在悬浮提示里，按钮上只写动作（棋盘美术：字画在火漆签上）
-	_take_btn = IconButton.make_art(BRONZE_DIR, "take_all", UiText.t("loot.take_all"), UiText.t("loot.take_all_tip"), take_all)
+	_take_btn = _wax_key("loot.take_all", UiText.t("loot.take_all_tip"), take_all)
 	KeyWalk.home(_take_btn)
-	var take_label: Dictionary = ((BoardFrame.layout().get("loot_screen", {}) as Dictionary).get("take_all", {}) as Dictionary).get("label", {})
-	_take_btn.art_label = UiText.t("loot.take_all")     # 铜面板那张图上不带字（英文界面也就不用另出图）
-	_take_btn.art_label_center = _v2(take_label.get("center_in_image", [185, 51]))
-	_take_btn.art_label_size = int(take_label.get("size", 29))
-	_take_btn.art_label_color = Color(String(take_label.get("color", "#f3e6c8")))
-	_take_btn.set_meta(AudioHub.META_KEY, &"")     # 206：响 loot.take_all（搬走了才响），不叠按钮声
 	_stage.add_child(_take_btn)
 	if _session == null and flow.run != null and TamerTame.why(flow.run) == "":
 		var pup := TamerTame.pup_def(flow.run)
@@ -144,10 +145,6 @@ func open(payload: Dictionary) -> void:
 	_strip.use_player_row()
 	_stage.add_child(_strip)
 	BoardFrame.dress_player(_inv.board_view, _player_frame)
-	if P07BattleReceipt.mine(flow.run):     # P07-L1-15：战利品页认这一场的那一笔（payload 带结算身份），宝箱、搜索、离开后重开只见余额
-		var rid := String(payload.get("receipt", P07BattleReceipt.page_id(flow.run))) if _session == null else ""
-		_receipt = P07BattleReceiptRow.make(flow.run, rid)
-		_stage.add_child(_receipt)
 	_stage.move_child(_inv, _player_frame.get_index() + 1)
 	# 084：容器里双击 → 试着放进背包（没空间就到地上）；没亮的不动。
 	# 玩家自己的东西放回容器不会变成「未知」：LootView 把绑定之后才出现的都当亮过
@@ -247,19 +244,57 @@ func _window(key: String, with_paper: bool) -> Control:
 	var back := Panel.new() if with_paper else Control.new()
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if with_paper:
-		var paper := StyleBoxFlat.new()
-		paper.bg_color = Color("efdbb6")
-		paper.set_corner_radius_all(8)
-		UiTheme.box_panel(back, paper)
+		var hide := StyleBoxTexture.new()     # 作者 12-25：换回 232 那只皮囊，整套（翻盖、提手、扣带、侧环）
+		hide.texture = EventImage.load_texture(SATCHEL_DIR + "bag_body.png")
+		for side: Array in [[SIDE_LEFT, 72, 30], [SIDE_RIGHT, 72, 30], [SIDE_TOP, 70, 18], [SIDE_BOTTOM, 90, 32]]:
+			hide.set_texture_margin(side[0], side[1])
+			hide.set_expand_margin(side[0], side[2])
+		UiTheme.box_panel(back, hide)
 	_stage.add_child(back)
+	if with_paper:
+		_dress_satchel(back)
 	# 标题坐在名牌上（没有裸字）
 	var plate := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_NAMEPLATE) as PanelContainer
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.add_child(UiTheme.make_title_label(UiText.t(key), 24))
+	plate.add_child(UiTheme.typeface(UiTheme.make_label(UiText.t(key), 24, Color("fff0cc")), UiPalette.cjk_font_bold(), 24))     # 作者 12-25：和这一屏别的字同一种宋体
 	back.add_child(plate)
-	plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	plate.position.y = 4.0
+	if with_paper:     # 正中是提手和扣带，名牌坐在翻盖左边
+		plate.position = Vector2(PLATE_X, FLAP_MID - plate.get_combined_minimum_size().y * 0.5).floor()
+	else:
+		plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		plate.position.y = 4.0
 	return back
+
+
+## 皮囊的配件，都按底板左上角摆（`assets/ui/bag/layout.json`）：侧环、翻盖、提手连扣带。跟着底板伸缩，不接鼠标
+func _dress_satchel(back: Control) -> void:
+	var lay := UiTheme.art_meta("bag/layout")
+	var parts: Dictionary = {}
+	for id: String in ["tab", "flap", "crest"]:
+		parts[id] = EventImage.load_texture(SATCHEL_DIR + String((lay[id] as Dictionary)["file"]))
+	var rings: Array[TextureRect] = []
+	for right in [false, true]:
+		var ring := TextureRect.new()
+		ring.texture = parts["tab"]
+		ring.flip_h = right
+		rings.append(ring)
+	var flap := UiTheme.nine_rect(parts["flap"], 0)
+	flap.patch_margin_left = int(lay["flap"]["patch_margin"][0])
+	flap.patch_margin_right = int(lay["flap"]["patch_margin"][2])
+	var crest := TextureRect.new()
+	crest.texture = parts["crest"]
+	for piece: Control in [rings[0], rings[1], flap, crest]:
+		piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		back.add_child(piece)
+	var place := func() -> void:
+		var w := back.size.x
+		rings[0].position = _v2(lay["tab"]["left_at"])
+		rings[1].position = Vector2(w - 6.0, rings[0].position.y)
+		flap.position = _v2(lay["flap"]["at"])
+		flap.size = Vector2(w + float(lay["flap"]["grow_x"]), flap.texture.get_height())
+		crest.position = Vector2(floorf(w * 0.5) - 150.0, -100.0)
+	back.resized.connect(place)
+	place.call()
 
 
 func _fit_cells() -> void:
@@ -296,16 +331,7 @@ func _source_width() -> float:
 func panel_size() -> Vector2:
 	var slot := _player_slot()
 	var right := maxf(slot.x, _strip.span_for(slot.x)) + EDGE * 2
-	return Vector2(_source_width() + GAP + right, TOP + maxf(slot.y + receipt_room(), _loot_cells_size().y) + FOOT)
-
-
-## P07-L1-15：余额行占的高（没有这一行 = 0）
-func receipt_room() -> float:
-	return P07BattleReceiptRow.H + RECEIPT_GAP if _receipt != null else 0.0
-
-
-func receipt_row() -> P07BattleReceiptRow:
-	return _receipt
+	return Vector2(_source_width() + GAP + right, TOP + maxf(slot.y, _loot_cells_size().y) + FOOT)
 
 
 ## 255 补充一（作者 10:51）：背包那块位子的格子区 —— 宽永远九格（窄的棋盘在里面居中），高照棋盘
@@ -336,7 +362,7 @@ func _layout() -> void:
 	var want := panel_size()
 	if _overlay_frame.custom_minimum_size != want:
 		_overlay_frame.custom_minimum_size = want
-	var off := _stage.global_position - _overlay_frame.global_position
+	var off := _stage.global_position - _overlay_frame.global_position - Vector2(0, DROP)
 	var lp := RIM
 	var pp := frame_pad("player")
 	var split := _source_width()
@@ -360,16 +386,13 @@ func _layout() -> void:
 	if _swap != null:     # 收获框底下正中
 		var wide := _swap.get_combined_minimum_size()
 		_swap.position = Vector2(loot_cells.x + (loot_size.x - wide.x) * 0.5, loot_cells.y + loot_size.y + lp + 10.0).floor()
-	for beside: Control in [_quick, tame_btn]:     # CLICKS-01：【全部拾取】右边一列；幼崽的【驯服】同一处
-		if beside != null:
-			beside.position = (_take_btn.position + Vector2(_take_btn.get_combined_minimum_size().x + 14.0, (_take_btn.get_combined_minimum_size().y - beside.get_combined_minimum_size().y) * 0.5)).floor()
+	if tame_btn != null:     # 幼崽的【驯服】在【全部拾取】右边
+		tame_btn.position = (_take_btn.position + Vector2(_take_btn.get_combined_minimum_size().x + 14.0, (_take_btn.get_combined_minimum_size().y - tame_btn.get_combined_minimum_size().y) * 0.5)).floor()
+	_place_quick(Vector2(split * 0.5, want.y - trim - take_mid()) - off, split - SOURCE_EDGE)
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
 		_strip.set_width(slot.x)
 		var x := _pack_panel.position.x + (_pack_panel.size.x - _strip.span_for(slot.x)) * 0.5
 		_strip.position = Vector2(x, want.y - take_mid() - _strip.strip_height() * 0.5 - off.y).floor()
-	if _receipt != null:     # P07-L1-15：玩家棋盘外框下沿、三张签上面，按九格的位子宽
-		_receipt.position = Vector2(slot_cells.x, player_cells.y + player_size.y + pp + RECEIPT_GAP).floor()
-		_receipt.size = Vector2(slot.x, P07BattleReceiptRow.H)
 	# 最右那个位置：搜索屏是【关闭】，战利品屏是【收起】（一屏只有一颗）
 	var right := _close_btn if _close_btn != null else _minimize_btn
 	var side := right.custom_minimum_size
@@ -544,10 +567,10 @@ func is_search() -> bool:
 
 
 #region 少点几下（CLICKS-01，规则在 [QuickSteps]）
-var _quick: VBoxContainer = null
+var _quick: Control = null
 
 
-## 搜索：【都拿，再搜】【都拿，离开】；战利品：【都拿，离开】，搜索时招来的那一场后面还能再搜的也两颗都有。原来的【全部拾取】和右上角那颗照旧。
+## 搜索：【都拿，再搜】【都拿，离开】；战利品：【都拿，离开】，搜索时招来的那一场后面还能再搜的也两颗都有。有它们就不摆【全部拾取】（作者 12-25：重复），右上角那颗照旧。
 ## 不给的：首领的战利品（收起以后问撤不撤离）、能带走幼崽的（要先选）、教程里自己写的那几次搜索
 func _make_quick() -> void:
 	if flow.run == null or _boss or tame_btn != null:
@@ -560,15 +583,16 @@ func _make_quick() -> void:
 	var rows: Array = [["QuickLeave", quick_leave.bind(false)]]
 	if next["again"] != null:
 		rows.push_front(["QuickAgain", quick_leave.bind(true)])
-	_quick = UiTheme.vbox(6)
+	_quick = Control.new()
 	_quick.name = "Quick"
+	_quick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for row in rows:
-		var b := UiTheme.make_stone_button("", row[1], false, Vector2(0, 38), 15)
+		var b := _wax_key("", UiText.t("loot.take_all_tip"), row[1])
 		b.name = row[0]
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_quick.add_child(b)
 		if row[0] == "QuickAgain":
-			EventCostIcons.attach(b, next["again"])
+			_show_cost(b, next["again"])
+	KeyWalk.home(_quick.get_child(0) as Control, 3)
 	_stage.add_child(_quick)
 	_sync_quick()
 
@@ -579,9 +603,73 @@ func _sync_quick() -> void:
 		return
 	_quick.visible = _session == null or _session.choices.is_empty()
 	var empty := _container == null or _container.item_count() == 0
-	for b: Button in _quick.get_children():
+	for b: IconButton in _quick.get_children():
 		var key := "loot.quick_again" if b.name == "QuickAgain" else "loot.quick_leave"
-		b.text = UiText.t(key + "_empty" if empty else key)
+		b.art_label = UiText.t(key + "_empty" if empty else key)
+	_even_labels()
+
+
+## 两颗的字一样大：谁放不下就都跟着缩
+func _even_labels() -> void:
+	var keys := _quick.get_children()
+	for b: IconButton in keys:
+		b.art_label_size = roundi(_take_btn.art_label_size * b.art_scale)
+	var fs: int = keys.map(func(b: IconButton) -> int: return b.art_label_font_size()).min()
+	for b: IconButton in keys:
+		b.art_label_size = fs
+		b.queue_redraw()
+
+
+## 火漆大键：图同【全部拾取】，字写在签上，放不下就缩
+func _wax_key(key: String, tip: String, act: Callable) -> IconButton:
+	var b := IconButton.make_art(BRONZE_DIR, "take_all", UiText.t(key) if key != "" else "", tip, act)
+	var spec: Dictionary = ((BoardFrame.layout().get("loot_screen", {}) as Dictionary).get("take_all", {}) as Dictionary).get("label", {})
+	b.art_label = b.fallback     # 图上不带字（英文界面也就不用另出图）
+	b.art_label_center = _v2(spec.get("center_in_image", [185, 51]))
+	b.art_label_rect = Rect2(b.art_label_center - Vector2(WAX_LABEL_W, 40.0) * 0.5, Vector2(WAX_LABEL_W, 40.0))
+	b.art_label_size = int(spec.get("size", 29))
+	b.art_label_color = Color(String(spec.get("color", "#f3e6c8")))
+	b.set_meta(AudioHub.META_KEY, &"")     # 206：响 loot.take_all（搬走了才响），不叠按钮声
+	return b
+
+
+## 再搜要花的代价画在字前面，字往右让
+func _show_cost(b: IconButton, opt: EventOption) -> void:
+	var kinds := EventCostIcons.kinds_of(opt)
+	b.set_meta("costs", kinds)
+	var tex := EventCostIcons.strip(kinds)
+	if tex == null:
+		return
+	b.tooltip_text += "\n" + EventCostIcons.describe(kinds)
+	var mark := TextureRect.new()
+	mark.name = "Cost"
+	mark.texture = tex
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.size = tex.get_size() * COST_SCALE
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(mark)
+	var room := b.art_label_rect
+	var shift := mark.size.x + 4.0
+	b.art_label_rect = Rect2(room.position.x + shift, room.position.y, room.size.x - shift, room.size.y)
+
+
+## 两颗并排居中，窄了一起缩；一颗就和【全部拾取】一样大、同一个位置
+func _place_quick(mid: Vector2, room: float) -> void:
+	if _quick == null:
+		return
+	var n := _quick.get_child_count()
+	var one := (_quick.get_child(0) as IconButton).icon.get_size()
+	var k := minf(1.0, (room - WAX_GAP * (n - 1)) / (one.x * n))
+	var x := mid.x - (one.x * k * n + WAX_GAP * (n - 1)) * 0.5
+	for b: IconButton in _quick.get_children():
+		b.art_scale = k
+		b.size = one * k
+		b.position = Vector2(x, mid.y - (TAKE_INSET + TAKE_VISIBLE * 0.5) * k).floor()
+		x += one.x * k + WAX_GAP
+		var mark := b.get_node_or_null("Cost") as TextureRect
+		if mark != null:
+			mark.position = Vector2(b.art_label_rect.position.x * k - mark.size.x, b.art_label_center.y * k - mark.size.y * 0.5).floor()
+	_even_labels()
 
 
 ## 都拿（放不下的落在地上，同【全部拾取】），然后收起、接着搜或离开
@@ -755,13 +843,13 @@ func _on_container_changed() -> void:
 
 ## 棋盘美术：状态行去掉了，揭示与拿走都画在棋盘上；容器长大了（搜索收获箱换大的）外框跟着摆
 func _refresh() -> void:
+	_sync_quick()
 	if _take_btn != null:
-		_take_btn.visible = _container != null and _container.item_count() > 0
+		_take_btn.visible = _container != null and _container.item_count() > 0 and (_quick == null or not _quick.visible)
 	if _loot != null and _container != null and _loot.inventory != _container:
 		_loot.inventory = _container
 	_sync_swap()
 	_sync_pickup_fuse()
-	_sync_quick()
 
 
 func _loot_actions(uid: int) -> Array:
