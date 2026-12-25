@@ -35,9 +35,9 @@ static func lies_flat(def: ItemDef) -> bool:
 	return plain(def).shape.size_rotated(0).y == 1
 
 
-## 形状已经被别的规则改过的不折：改过长短的、镜子翻过的、拼出来的
+## 形状已经被别的规则改过的不折：改过长短的、拼出来的。镜子只翻得了折着的（直的一条左右一样），翻过的照样能展开，再折还是翻着的
 static func can(inst: ItemInstance) -> bool:
-	return inst != null and def_ok(plain(inst.def)) and not inst.state.has(HandleShape.KEY) and not inst.state.has(Relics.FLIP_KEY) and not Makeshift.is_product(inst)
+	return inst != null and def_ok(plain(inst.def)) and not inst.state.has(HandleShape.KEY) and not Makeshift.is_product(inst)
 #endregion
 
 
@@ -109,11 +109,18 @@ static func _marks(from: Array[Vector2i], off: Vector2i, cells: Array[Vector2i],
 static func turn(inst: ItemInstance, on: bool) -> void:
 	if inst == null or (on and not can(inst)):
 		return
-	inst.def = folded_def(inst.def) if on else plain(inst.def)
+	inst.def = _turned(inst, on)
 	if on:
 		inst.state[KEY] = true
 	else:
 		inst.state.erase(KEY)
+
+
+static func _turned(inst: ItemInstance, on: bool) -> ItemDef:
+	if not on:
+		return plain(inst.def)
+	var out := folded_def(inst.def)
+	return Relics.turned_def(out, true) if inst.state.has(Relics.FLIP_KEY) and not Relics.is_flipped(out) else out
 
 
 ## 在原地换：新样子要压着原来占的格，越靠近原来的位置越先。放不下返回 false，什么都不动
@@ -122,7 +129,7 @@ static func turn_in_place(box: GridInventory, inst: ItemInstance, on: bool) -> b
 		return false
 	if BoardStack.in_stack(box, inst.uid):
 		return false     # 叠着的先拿到手上
-	var to := folded_def(inst.def) if on else plain(inst.def)
+	var to := _turned(inst, on)
 	var at: Variant = _spot(box, inst, to)
 	if at == null:
 		return false

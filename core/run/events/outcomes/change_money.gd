@@ -16,6 +16,11 @@ func delta(ctx: EventContext) -> int:
 	return amount
 
 
+## 这一笔是付出去的
+func spends() -> bool:
+	return reward_key != &"" or amount < 0
+
+
 func apply(ctx: EventContext) -> void:
 	var d := delta(ctx)
 	if ctx.wallet == null or d == 0:
