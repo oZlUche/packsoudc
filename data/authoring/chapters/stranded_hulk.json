@@ -127,6 +127,14 @@
     "船每 4 时换一次：左倾、放平、右倾、放平。歪着时，往高的一边走多花 1 时；低舷多搜 1 次，还常能翻出油缆；高舷少搜 1 次。",
     "歪着时开战，背包里的东西往低的一边滑，最多 2 格，碰到别的东西就停。打完回到原位。"
   ],
+  "rule_texts": {
+    "en": [
+      "Decks stacked from top to bottom, each split into port, midship and starboard. Two or three ladders join each deck to the next. You enter on the top deck; the boss is on the lowest.",
+      "On the second deck, the port side has a free rope ladder. It closes halfway through the Countdown and is out of reach during a starboard list. The starboard side has a paid crane that always works.",
+      "The ship shifts every 4 Countdown: port list, level, starboard list, level. While it lists, moving uphill costs 1 more Countdown. The low side gives 1 extra search and often turns up tarred rope; the high side gives 1 fewer.",
+      "If a battle starts while the ship lists, items in your pack slide up to 2 cells toward the low side and stop when they hit something. They return to their places afterward."
+    ]
+  },
   "departure_event": "briefing_legion",
   "hull_rule": {
     "low_find": "tarred_rope",

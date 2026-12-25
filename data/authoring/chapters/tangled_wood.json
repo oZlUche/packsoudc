@@ -196,6 +196,14 @@
     "入口隔壁那块有免费撤离点，过半关闭；另一边半路上有付费撤离点，一直开着。",
     "每走 3 步，背包空格里长出一格根须，占位置、有重量，还拖慢挨着的武器。没有空格就不长，也可以花 1 点倒计时拔掉一片。"
   ],
+  "rule_texts": {
+    "en": [
+      "The glades form a ring, with a single trail between neighbors, so there are always two ways around. The boss is in the farthest glade.",
+      "There are three kinds of glade: Hunting Grounds have more battles, Herb Gardens more plants, and Old Camps more chests and search spots. You can see which is which before you take the trail.",
+      "The glade next to the entrance has a free extraction point that closes halfway through the Countdown. Halfway along the other side is a paid one that stays open.",
+      "Every 3 steps, a root grows in an empty cell of your pack. Roots take up space, add weight and slow the weapons they touch. With no empty cell, none grow. You can also spend 1 Countdown to pull a patch."
+    ]
+  },
   "departure_event": "briefing_legion",
   "step_limit": 34,
   "local_items": [

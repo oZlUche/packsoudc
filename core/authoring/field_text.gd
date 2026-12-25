@@ -27,7 +27,7 @@ const LABELS := {
 	"broken_value_ratio": "破碎后卖价几成", "charge_band": "一档几次", "art_levels": "按次数换的图几张", "broken_rarity_drop": "破碎后稀有度低几档", "crystal_family": "魔晶石家族", "own_only": "只认这件自己打出的", "feed_mods": "供给的加成", "feed_rules": "供给的规则", "feed_filter": "只供给", "faith_bonuses": "信仰加成", "dormant_keeps_combat": "休眠仍保留战斗效果", "requires_unlock": "需要的解锁", "vanish_when_empty": "用完就没了", "ammo": "射箭",
 	"growth": "生长", "stages": "各阶", "stage0_name": "还没长时叫什么", "stage0_names": "别的语言的（还没长）", "reset_on_leave": "离开棋盘就清零",     # 207
 	"name": "名字", "names_by_lang": "别的语言的名字", "prefix": "前缀", "after": "再走几步", "lock": "锁什么", "bonus_pool": "额外效果池", "bonus_count": "抽几条",
-	"combat": "战斗", "adjacency": "邻接", "base_stats": "基础属性", "rules": "规则", "trigger": "触发", "cadence": "节奏", "costs": "消耗",
+	"combat": "战斗", "adjacency": "邻接", "base_stats": "基础属性", "rules": "规则", "rule_texts": "别的语言的规则", "trigger": "触发", "cadence": "节奏", "costs": "消耗",
 	"use_haste": "受急速影响", "cooldown": "冷却", "resource_key": "资源", "damage_type": "伤害类型", "damage_stat": "伤害用的属性", "amount_stat": "数量改从属性取（留空 = 用上面的数量）",
 	"stat": "属性", "stat_scale": "属性系数", "direct_override": "算攻击（−1 按来源定）", "source_filter": "造成者", "route_filter": "途径", "armor_absorbable": "可被护甲吸收", "provokes": "招致反应", "on_self": "对自己", "same_side": "同一边",
 	"buff": "增益", "buff_id": "增益 id", "stacks": "叠层", "stackable": "可叠层（不限层）", "per_stack": "按叠层", "duration_sec": "持续秒数",

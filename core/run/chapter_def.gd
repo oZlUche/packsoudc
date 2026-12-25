@@ -111,6 +111,8 @@ const SHARED := &"shared"
 @export var outro_event: StringName = &""
 ## 091（作者定 10.2 第 3 条）：这一章的「本图规则」卡（≤ 3 条）—— 第一次进图弹一页（局外记住看过了），暂停菜单里能再看。空 = 不弹
 @export var rules: Array[String] = []
+## [member rules] 的别的语言：`{语言: [一条一句]}`，条数和中文一样
+@export var rule_texts: Dictionary = {}
 ## 166（作者定）/ 218 补充一（217 批三）：这一章的界面教程，按屏放 —— `{"map": 地图, "battle": 战斗回放, "bag": 背包窗, "prebattle": 战前准备}` → `data/authoring/coach/<id>.json` 的步骤
 ## （阴影里挖洞指着那一屏的控件，点哪都下一步）。各在那一屏第一次露出来时放一次（[member MetaState.coach_seen] 按教程 id 记），调试台能重放。
 ## 缺的键 = 那一屏不放；序章一四份都有，自由模式只有 `map`
@@ -217,3 +219,8 @@ func on_fixed_map(path: String) -> ChapterDef:
 	out.map_source.mode = MapSource.Mode.PRESET
 	out.map_source.preset_path = path
 	return out
+
+
+## 现在这种语言的「本图规则」；没写的语言用中文
+func rule_lines() -> Array:
+	return rule_texts.get(UiText.lang, rules)

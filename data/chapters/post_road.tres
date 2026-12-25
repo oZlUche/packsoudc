@@ -106,6 +106,9 @@ requires_unlock = &"prologue2_done"
 main_role = &"stage"
 boss_ticket = &"ticket_elite"
 rules = Array[String](["一片横竖相通的旧驿道，上下都能走。首领在最远的那头。", "沿路只有一处撤离点，要付钱，一直开着。", "驿站的车夫丢了车轴。帮他拿回来、装到车场的货车上，过 6 点倒计时，就能随时回车场坐车离开，不收钱。"])
+rule_texts = {
+"en": ["Old post roads that cross and connect. You can go up or down them freely. The boss is at the far end.", "There is only one extraction point along the way. It costs Gold and stays open.", "The driver at the post station has lost an axle. Get it back and fit it to the wagon at the wagon yard. After 6 Countdown, you can return to the yard and leave by wagon at any time, free of charge."]
+}
 departure_event = &"briefing_legion"
 spot_share = 0.2
 hands_share = 0.2
