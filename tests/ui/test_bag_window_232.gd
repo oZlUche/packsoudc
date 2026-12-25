@@ -2,6 +2,7 @@
 extends RefCounted
 
 const CS := preload("res://tests/run/test_character_skills.gd")
+const Astro := preload("res://tests/run/test_astro_more_01.gd")
 
 
 static func frame_satchel(t: TestCase, root: Window) -> void:
@@ -69,6 +70,35 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 		t.eq(journal.body_board.visible, mode != BagWindow.Sidebar.STATS, "身体显示状态")
 		t.eq(journal.card.visible, mode != BagWindow.Sidebar.BODY, "属性显示状态")
 	host.free()
+
+
+static func frame_star_page(t: TestCase, root: Window) -> void:
+	t.begin("占星师右栏有【星轨】页：成了的能停能开，停上去棋盘跟着亮；拆开就挪去别的段")
+	var run := Astro._start(t, [])
+	for x in 2:
+		Astro._put(t, run, &"bandage", Vector2i(x, 0))
+	var host := Control.new()
+	host.size = Vector2(1600, 1000)
+	root.add_child(host)
+	var win := BagWindow.new()
+	host.add_child(win)
+	win.setup_bag(run, UiPalette.cjk_font(), func(): pass)
+	var shown := win._tabs.get_children().filter(func(b: Control) -> bool: return b.visible)
+	t.eq(shown.size(), 2, "普通难度只有属性和星轨两签")
+	(shown[1] as Button).pressed.emit()
+	t.eq([win.stars.visible, win.card.visible, win.nameplate.visible], [true, false, false], "切过去只剩星轨")
+	t.eq(win.stars.ids("on"), ["BB"], "两枚水成了")
+	var line := win.stars.find_child("StarBB", true, false) as Control
+	line.mouse_entered.emit()
+	t.eq((win.panel.board_view.star_line.get("uids", []) as Array).size(), 2, "棋盘亮这两件")
+	for off in [true, false]:
+		(win.stars.find_child("StarBB", true, false).find_child("Flip", true, false) as Button).pressed.emit()
+		t.eq(run.star_core.disabled.has("BB"), off, "停用再恢复")
+	run.board.remove(run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"bandage")[1].uid)
+	win._refresh_views(run)
+	t.eq([win.stars.ids("on"), win.stars.ids("near").has("BB")], [[], true], "拿走一枚：差一枚")
+	host.free()
+	Astro._end(run)
 
 
 static func frame_curved_belt(t: TestCase, root: Window) -> void:

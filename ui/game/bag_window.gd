@@ -38,7 +38,6 @@ var views: HBoxContainer = null
 var _view_btns: Dictionary = {}
 var _tools_open := false
 var _trial_button: Button
-var _god_keys: Array[StoneChip] = []
 ## 381：页签离棋盘框左边多远、压进框上沿多少
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
@@ -64,7 +63,7 @@ var _spec: Dictionary = {}
 ## 窗口唯一的纸面底图
 var _back: NinePatchRect = null
 
-enum Sidebar { STATS, BODY, BOTH }
+enum Sidebar { STATS, BODY, BOTH, STARS }
 const PAGE := preload("res://assets/ui/board/journal_page.png")
 var sidebar := Sidebar.STATS
 var show_fold := true:
@@ -73,15 +72,19 @@ var show_fold := true:
 		if _canvas != null:
 			_canvas.queue_redraw()
 var _tabs: HBoxContainer
+## 右栏【星轨】页：占星师、已经会看星轨又带着经尺的角色才有
+var stars: StarPanel = null
 
 
 func set_sidebar(mode: Sidebar) -> void:
-	if body_board == null:
+	if _tabs == null or body_board == null and mode in [Sidebar.BODY, Sidebar.BOTH]:
 		return
 	sidebar = mode
-	card.visible = mode != Sidebar.BODY
+	card.visible = mode in [Sidebar.STATS, Sidebar.BOTH]
 	nameplate.visible = card.visible
-	body_board.visible = mode != Sidebar.STATS
+	stars.visible = mode == Sidebar.STARS
+	if body_board != null:
+		body_board.visible = mode in [Sidebar.BODY, Sidebar.BOTH]
 	for i in _tabs.get_child_count():
 		(_tabs.get_child(i) as Button).set_pressed_no_signal(i == mode)
 	_layout()
@@ -91,13 +94,33 @@ func _build_sidebar() -> void:
 	_tabs = UiTheme.hbox(4)
 	var group := ButtonGroup.new()
 	_canvas.add_child(_tabs)
-	for key_ in ["pack.tab_stats", "pack.tab_body", "pack.tab_all"]:
+	for key_ in ["pack.tab_stats", "pack.tab_body", "pack.tab_all", "pack.tab_stars"]:
 		var tab := StoneChip.make(UiText.t(key_), set_sidebar.bind(_tabs.get_child_count())) as StoneChip
 		tab.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 		tab.button_group = group
+		tab.visible = body_board != null or key_ == "pack.tab_stats"
 		_tabs.add_child(tab)
-	_tabs.reset_size()
 
+
+## 会不会看星轨、带没带着盘，摆着摆着会变
+func _refresh_stars(run: RunState) -> void:
+	if close_button == null:     # 窗还没搭完
+		return
+	var shows := StarHint.shows_chart(run)
+	if _tabs == null and (shows or body_board != null):
+		_build_sidebar()
+		set_sidebar(sidebar)
+	if _tabs == null:
+		return
+	var tab := _tabs.get_child(Sidebar.STARS) as Control
+	if tab.visible != shows:
+		tab.visible = shows
+		_tabs.visible = shows or body_board != null
+		if not shows and sidebar == Sidebar.STARS:
+			set_sidebar(Sidebar.STATS)
+		_layout()
+	if shows:
+		stars.refresh(run)
 
 
 ## 搭好整块窗并返回里面的面板。[param drag] 同 [method InventoryPanelScript.setup]；[param hint_sink] 是面板回话的去处
@@ -158,6 +181,15 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	if run.difficulty != null and run.difficulty.level > 0:
 		body_board = BodyPanel.new().setup(font)
 		_canvas.add_child(body_board)
+	stars = StarPanel.new()
+	stars.name = "Stars"
+	stars.visible = false
+	stars.tip = panel.tip
+	stars.pointed.connect(func(row: Dictionary) -> void: panel.board_view.star_line = row)
+	stars.flipped.connect(func(id: String) -> void:
+		run.star_core.set_enabled(id, run.star_core.disabled.has(id))
+		run.board.changed.emit())     # 数值栏、空心星跟着重算
+	_canvas.add_child(stars)
 	favor = FavorPanel.new()     # 388：奉神时右边加一栏神恩
 	favor.name = "Favor"
 	favor.tip = panel.tip
@@ -179,9 +211,6 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		_trial_button.toggle_mode = false
 		_trial_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 		views.add_child(_trial_button)
-	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
-		for id in ["AA", "ABA"]:
-			views.add_child(_star_key(run, id, StarLines.name_of(id)))
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
@@ -212,10 +241,8 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	resized.connect(_clamp)
 	if not is_inside_tree():
 		tree_entered.connect(_layout, CONNECT_ONE_SHOT)
-	if body_board != null:
-		_build_sidebar()
-		set_sidebar(sidebar)
-	else:
+	_refresh_stars(run)
+	if _tabs == null:
 		_layout()
 	return panel
 
@@ -412,6 +439,7 @@ func _layout() -> void:
 	var inset := body_width() * 0.5 if sidebar != Sidebar.BOTH else 0.0
 	var zoom := _info_scale()
 	if _tabs != null:
+		_tabs.reset_size()
 		_tabs.position = Vector2(col_x, 23)
 	var plate: Dictionary = col.get("nameplate", {})
 	nameplate.position = Vector2(col_x + inset, frame.position.y + BoardFrame.RECESS_INSET + 10.0)
@@ -424,6 +452,9 @@ func _layout() -> void:
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
 	card.position = Vector2(col_x + inset, nameplate.position.y + want_plate.y * zoom + CARD_GAP)
+	stars.scale = Vector2.ONE * zoom
+	stars.position = attribute_rect().position
+	stars.size = attribute_rect().size / zoom
 	if panel.guard_note != null and panel.guard_note.get_parent() == _canvas:
 		panel.guard_note.position = card.position + Vector2(0.0, card.get_combined_minimum_size().y * card.scale.y + CARD_GAP)
 	if _held_note != null and is_instance_valid(_held_note):
@@ -536,45 +567,9 @@ func set_view(mode: StringName) -> void:
 	_sync_tools()
 
 
-## 星轨线路的开关：跟查看方式那排签同一副样子，按下 = 开着
-func _star_key(run: RunState, id: String, text: String) -> StoneChip:
-	var chip := StoneChip.make(text, _flip_star.bind(run, id)) as StoneChip
-	chip.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
-	chip.set_pressed_no_signal(not run.star_core.disabled.has(id))
-	return chip
-
-
-func _flip_star(run: RunState, id: String) -> void:
-	run.star_core.set_enabled(id, run.star_core.disabled.has(id))
-
-
-## ASTRO-GOD-01：摆出了渎神的次序才有一个开关，关掉就用回普通星轨
-func _refresh_gods(run: RunState) -> void:
-	for old in _god_keys:
-		views.remove_child(old)
-		old.queue_free()
-	_god_keys.clear()
-	for id in StarLinesFill.laid_out(run):     # STAR-LINES-01：摆成了哪条才出哪条的开关
-		if run.star_core.borrowed_uid > 0 and id in ["AA", "ABA"]:
-			continue
-		var line := _star_key(run, id, StarLines.name_of(id))
-		line.name = "Star" + id
-		line.tooltip_text = StarRoad.tip(run, id)
-		views.add_child(line)
-		_god_keys.append(line)
-	for row in StarGods.laid_out(run):
-		var order := String(row[0])
-		if _god_keys.any(func(k: StoneChip) -> bool: return k.name == "God" + order):
-			continue
-		var chip := _star_key(run, order, StarGods.god_name(run, order))
-		chip.name = "God" + order
-		views.add_child(chip)
-		_god_keys.append(chip)
-
-
 ## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
 func _refresh_views(run: RunState) -> void:
-	_refresh_gods(run)
+	_refresh_stars(run)
 	if demo_flow != null and is_visible_in_tree() and FirstMetNote.due(demo_flow, StarHint.FORMED):     # STAR-READ-01
 		FirstMetNote.offer(get_parent() as Control, demo_flow, FirstMetNote.board_things(demo_flow, run.board, panel.board_view).filter(
 			func(x: Array) -> bool: return x[0] == StarHint.FORMED))
@@ -598,7 +593,7 @@ func attribute_rect() -> Rect2:
 
 
 func _draw_divider() -> void:
-	if card != null and card.visible:
+	if card != null and (card.visible or stars.visible):
 		var slate := StyleBoxFlat.new()
 		slate.bg_color = Color("352d28")
 		slate.set_corner_radius_all(8)
