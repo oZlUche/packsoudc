@@ -36,8 +36,8 @@ extends Resource
 @export var shop_sell_ratio: float = 0.5
 ## 不上架的道具标签（珍宝只从敌人身上掉）
 @export var shop_exclude_tags: Array[StringName] = [&"treasure"]
-## 209：每次上货有多大概率把一格换成包（从章节的包池按权重 × 稀有度权重抽）；0 = 不卖包
-@export var shop_bag_slot_chance: float = 0.3
+## 作者 2026-12-25 包架：开张挂两只包，多大概率再挂第三只（从章节的包池按权重 × 稀有度权重抽）；0 = 不卖包
+@export var shop_bag_slot_chance: float = 0.5
 ## 244：每次上货有多大概率把一格换成金银（一次最多一格）；0 = 不卖
 @export var bullion_slot_chance: float = 0.35
 ## 244 补充一：金银那一格从哪几件里抽 —— 最外（深度 0）的权重表 id → 权重，和最内（深度 1）的那张按深度线性混合：外环见银、内环见金

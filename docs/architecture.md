@@ -2969,7 +2969,7 @@ M2 定下的四个量各有归宿：`rolls` = 珍宝尝试次数，`rarity_bias`
 **敌人开战用的包也从包池抽**：档位不再列 `bags`，改 `bag_count`；`EnemyPlacer.roll_enemy_bags` 抽完后保证有一个包装得下最大的那件（按包围盒长边），
 再按格数补包（最多补 `BAG_TOPUP` = 2 个），只抽「至少收得下一件已抽道具」的包。摆完招牌或唯一的武器没摆上就整套重抽（最多 `BAG_ROLLS` = 6 次，取差得最少的）。写死 `bags` 的敌人（神射手）照旧。种子 `hash([rng.state, def.id, strength, "bags"])`，与东西的抽法互不影响。
 
-**商店包槽**：`ShopSession` 进货时按 `EconomyRules.shop_bag_slot_chance` 把最后一格换成包池里的包（权重 = 条目权重 × 商店稀有度权重），种子流 `shop_bag`。
+**商店包架**（12-25，原来的商店包槽取消）：`ShopSession.rack` 一格一块小棋盘挂一只包，不占商人的棋盘。开张挂两只，`EconomyRules.shop_bag_slot_chance` 决定有没有第三只（0 = 这套规则不卖包）；头一只最高优良，同一种包的几个档次不一起挂，权重 = 条目权重 × 商店稀有度权重，种子流 `shop_bag`。存在 `node.content["shop"]["rack"]`，换货不动。设计稿 [包架](plans/2026-12-25-bag-rack.md)。
 
 ### 6.2 搜索点与随机点（M4-3）
 

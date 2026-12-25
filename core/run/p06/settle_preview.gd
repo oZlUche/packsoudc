@@ -86,7 +86,7 @@ static func _duplicate_uid(state: RunState) -> int:
 			all.append_array(contents)
 	var shop: ShopSession = state.events.current_shop if state.events != null else null
 	if shop != null and shop.active:
-		all.append_array(shop.board.items())
+		all.append_array(shop.display_items())
 	var dups: Array[int] = []
 	for raw in all:
 		var uid := (raw as ItemInstance).uid

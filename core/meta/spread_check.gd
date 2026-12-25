@@ -227,7 +227,7 @@ static func _buys(inp: Inputs) -> Dictionary:
 		for id in ids:
 			var d := inp.items.get_def(StringName(String(id)))
 			out["%s/%s/%s" % [BUY_RUN, er.id, id]] = {"def": d, "channel": "%s·%s" % [BUY_RUN, er.id], "price": ShopSession.price_for(d, er, inp.shop_mult),
-				"repeatable": false, "supply": "局内每家店 %d 件（另有包、金银各一格），换货 %d 金币，买价按最大折扣 ×%.3f" % [er.shop_stock, er.shop_refresh_price, inp.shop_mult]}
+				"repeatable": false, "supply": "局内每家店 %d 件（另有包架和一格金银），换货 %d 金币，买价按最大折扣 ×%.3f" % [er.shop_stock, er.shop_refresh_price, inp.shop_mult]}
 		# SHOP-KIND-01 三种怪店：论斤的按重量，另两种按能谈到的最低价（猜价的底价下限也低过整板的七折）
 		for wd in OddShop.weigh_pool(er, inp.items):
 			out["%s/%s/%s/%s" % [BUY_RUN, BUY_WEIGH, er.id, wd.id]] = {"def": wd, "channel": "%s·%s·%s" % [BUY_RUN, BUY_WEIGH, er.id], "price": OddShop.weigh_price(wd),
@@ -241,7 +241,7 @@ static func _buys(inp: Inputs) -> Dictionary:
 				if bd != null:
 					out["%s/%s/%s/%s" % [BUY_RUN, BUY_BAG, er.id, bd.id]] = {"def": bd, "channel": "%s·%s·%s" % [BUY_RUN, BUY_BAG, er.id],
 						"price": ShopSession.price_for(bd, er, inp.shop_mult), "repeatable": false,
-						"supply": "局内每家店开张时 %.0f%% 概率一个包位，不随换货重抽" % (er.shop_bag_slot_chance * 100.0)}
+						"supply": "局内每家店包架两只，%.0f%% 概率再加一只，不随换货重抽" % (er.shop_bag_slot_chance * 100.0)}
 		for sh in inp.shelves:
 			for raw in (sh as Dictionary).get("ids", []):
 				var fd := inp.items.get_def(StringName(String(raw)))
