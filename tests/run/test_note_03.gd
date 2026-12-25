@@ -82,7 +82,7 @@ static func _buy(s: ShopSession, r: RunState) -> ItemInstance:
 	var inst := ItemInstance.create(r.items.get_def(&"copper_ore"))
 	s.board.grow_rows(3)
 	s.board.try_add(inst, true)
-	s._owned[inst.uid] = [inst.origin, inst.rotation, inst.def]
+	s._owned[inst.uid] = [inst.origin, inst.rotation, inst.def, s.board]
 	s.board.remove(inst.uid)
 	r.board.try_add(inst, true)
 	s.sync()
