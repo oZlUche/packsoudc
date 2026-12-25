@@ -2200,10 +2200,20 @@ func show_page(i: int) -> void:
 		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
 
 
-## 头一次选到包少的地图：提醒自己多带包（一张图说一次）
+var _few_bags_note: PanelContainer = null
+
+
+## 头一次选到包少的地图：提醒自己多带包（一张图说一次）。换到不缺包的图就收起来
 func _warn_few_bags() -> void:
-	if _page == PAGE_MAP and chapter() != null and chapter().few_bags and chapter().allow_carry_in:
+	if chapter() == null or not chapter().few_bags or not chapter().allow_carry_in:
+		if _guide != null and _guide == _few_bags_note:
+			close_guide()
+		_few_bags_note = null
+	elif _page == PAGE_MAP:
+		var before := _guide
 		say_once(StringName("guide_few_bags_" + String(chapter().id)), UiText.t("guide.few_bags"), "bags")
+		if _guide != before:
+			_few_bags_note = _guide
 
 
 ## 继续（最后一页 = 出发）。第一页没角色走不了
