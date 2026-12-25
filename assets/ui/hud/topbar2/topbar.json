@@ -11,15 +11,21 @@
   "center_x": 36,
   "center_y": 32
  },
- "gap": 12,
+ "gap": 16,
  "tile": {
   "file": "bar_tile",
   "width": 640,
   "phase": "tile from x = 0 across the whole width; dial_base drawn on top"
  },
+ "plate": {
+  "file": "plate_b",
+  "height": 48,
+  "pad": 12,
+  "end": 14
+ },
  "divider": {
   "file": "divider",
-  "gap": 28,
+  "gap": 32,
   "center_y": 32
  },
  "dial": {
@@ -30,6 +36,7 @@
   "pivot": [122, 16],
   "radius": 96,
   "face_radius": 104,
+  "face_top": 36,
   "sweep": "lower semicircle: 180° = left end, 90° = straight down, 0° = right end; point = pivot + (cos a, +sin a) * r (y down). size / pivot / radius in design px (art is 2x); hand / hub pivots in art px",
   "hand": {
    "files": {

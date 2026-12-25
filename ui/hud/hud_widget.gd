@@ -193,6 +193,11 @@ func set_in_bar(on: bool) -> void:
 	_bar_changed()
 
 
+## 子类可改：在顶端栏里要不要垫一块石牌
+func wants_plate() -> bool:
+	return true
+
+
 ## 子类可改：进出栏之后（日晷在栏里画在栏皮的晷面上）
 func _bar_changed() -> void:
 	pass

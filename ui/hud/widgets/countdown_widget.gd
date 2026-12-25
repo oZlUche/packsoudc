@@ -277,7 +277,8 @@ func _draw_on_bar(pivot: Vector2) -> void:
 		for i in steps + 1:
 			var deg := deg_to_rad(lerpf(180.0, a, float(i) / float(steps)))
 			pts.append(pivot + Vector2(cos(deg), sin(deg)) * radius)
-		draw_colored_polygon(pts, wash)
+		for part in _under_bar(pts, pivot):
+			draw_colored_polygon(part, wash)
 	_draw_erosion(pivot, radius, 1.0)     # 11-30：雾与红刻痕压在走过的扇面上、指针底下
 	var hand_meta: Dictionary = d.get("hand", {})
 	var hand := UiTheme.art_cached(SKIN + String((hand_meta.get("files", {}) as Dictionary).get(String(st), "dial_hand_" + String(st))))
@@ -389,7 +390,23 @@ func _draw_band(pivot: Vector2, radius: float, up: float, from: float, to: float
 		pts.append(pivot + _dir(lerpf(from, to, float(i) / float(steps)), up) * radius * FOG_OUT)
 	for i in steps + 1:
 		pts.append(pivot + _dir(lerpf(to, from, float(i) / float(steps)), up) * radius * FOG_IN)
-	draw_colored_polygon(pts, c)
+	for part in (_under_bar(pts, pivot) if up > 0.0 else [pts]):
+		draw_colored_polygon(part, c)
+
+
+## 栏里的晷面从栏下沿才开始（`face_top`）：扇面和雾只画下沿以下那部分，不染到栏的石面上
+func _under_bar(pts: PackedVector2Array, pivot: Vector2) -> Array[PackedVector2Array]:
+	var d := _dial()
+	if not d.has("face_top"):
+		return [pts]
+	var y := pivot.y + float(d["face_top"]) - float((d.get("pivot", [0, 0]) as Array)[1])
+	var r := float(d.get("face_radius", 104)) + 8.0
+	var clip := PackedVector2Array([Vector2(pivot.x - r, y), Vector2(pivot.x + r, y), Vector2(pivot.x + r, y + r), Vector2(pivot.x - r, y + r)])
+	var out: Array[PackedVector2Array] = []
+	for part in Geometry2D.intersect_polygons(pts, clip):
+		if part.size() >= 3 and not Geometry2D.is_polygon_clockwise(part):
+			out.append(part)
+	return out
 
 
 ## 悬浮窗最后那句侵蚀（没有侵蚀 = 空）
