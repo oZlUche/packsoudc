@@ -49,6 +49,12 @@ var max_w := 0.0:
 		max_w = v
 		_fit()
 		queue_redraw()
+## 签至少多宽（0 = 照字撑开）：集市格子里铺满一格宽，货名和价钱居中
+var min_w := 0.0:
+	set(v):
+		min_w = v
+		_fit()
+		queue_redraw()
 ## 卖掉了：盖已售戳
 var sold := false:
 	set(v):
@@ -62,6 +68,7 @@ var poor := false:
 const POOR_INK := Color("b0261c")
 
 var _box: StyleBoxTexture = null
+var _price_w := 0.0
 
 
 func _init(p_text: String = "") -> void:
@@ -97,7 +104,8 @@ func _fit() -> void:
 		title_h = TITLE_H
 		if max_w > 0.0:
 			tw = minf(tw, max_w - LEFT - RIGHT - 2 * padding)     # 缩到最小还长：签不再加宽，字压在签里
-	custom_minimum_size = Vector2(ceilf(maxf(w, tw) + LEFT + RIGHT + 2 * padding), ceilf(BODY_TOP + title_h + ink_height + 2 * padding))
+	_price_w = w
+	custom_minimum_size = Vector2(maxf(min_w, ceilf(maxf(w, tw) + LEFT + RIGHT + 2 * padding)), ceilf(BODY_TOP + title_h + ink_height + 2 * padding))
 	size = custom_minimum_size
 
 
@@ -128,13 +136,14 @@ func _draw() -> void:
 	if box != null:
 		draw_style_box(box, Rect2(Vector2.ZERO, size))
 	var f := UiPalette.cjk_font_bold()
-	var left := LEFT + UiTheme.sz(6)
+	var left := roundf((size.x - _price_w) * 0.5) if min_w > 0.0 else LEFT + UiTheme.sz(6)
 	var top := BODY_TOP
 	if title != "":
 		var ts := _title_size()
 		var tf := UiPalette.cjk_font()
 		var ty := BODY_TOP + 4.0 + (TITLE_H + tf.get_ascent(ts) - tf.get_descent(ts)) * 0.5
-		draw_string(tf, Vector2(LEFT, ty), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - LEFT - RIGHT, ts, INK)
+		var from := RIGHT if min_w > 0.0 else LEFT
+		draw_string(tf, Vector2(from, ty), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - from - RIGHT, ts, INK)
 		top += TITLE_H
 	var mid := top + (size.y - top) * 0.5
 	var y := mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
