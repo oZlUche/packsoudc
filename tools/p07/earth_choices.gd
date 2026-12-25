@@ -20,8 +20,8 @@ const P := preload("res://tools/p07/earth_pool.gd")
 const SAMPLES: Array[String] = ["opening", "same_level", "upgrade", "pillar", "exhausted", "select"]
 const BOARD := Vector2i(7, 7)
 ## Borrowed pieces: [item id, cell, rotation]. Start layers: shield + knife on the edge (ground),
-## longsword + twin blades in the middle rings (pillar), leather armor over the centre (dome)
-const KIT := [[&"round_shield", Vector2i(0, 0), 0], [&"longsword", Vector2i(1, 2), 0], [&"twin_blades", Vector2i(4, 1), 0],
+## longsword + twin axes (6 cells; twin blades are 4 since v14.67) in the middle rings (pillar), leather armor over the centre (dome)
+const KIT := [[&"round_shield", Vector2i(0, 0), 0], [&"longsword", Vector2i(1, 2), 0], [&"twin_axes", Vector2i(4, 1), 0],
 	[&"leather_armor", Vector2i(2, 3), 1], [&"knife", Vector2i(6, 5), 0]]
 const UID_BASE := 1_600_000_000
 const STEPS: Array[String] = ["start", "look_a", "look_b", "look_b_again", "look_a2", "stale", "confirm_a", "confirm_again",
@@ -332,7 +332,7 @@ func _do(step: String) -> void:
 		"confirm_again":
 			_expect("a second confirm is refused, still one card", p.reason == P07EarthChoices.R_DONE and lv.count_of(_b) == 0 and lv.count_of(_a) == 1)
 		"move_out":
-			_expect("twin blades to the edge: pillar -> ground, listed as changed", _role(kit_uid(2)) == EarthHeaven.GROUND and _has("r_changed"))
+			_expect("twin axes to the edge: pillar -> ground, listed as changed", _role(kit_uid(2)) == EarthHeaven.GROUND and _has("r_changed"))
 		"illegal":
 			_expect("longsword off the board edge refused, layout unchanged", _w.practice().reason == "trial.invalid"
 				and _w.practice().board.get_item(kit_uid(1)).origin == Vector2i(2, 1) and _role(kit_uid(2)) == EarthHeaven.GROUND)

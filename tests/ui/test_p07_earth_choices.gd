@@ -78,7 +78,7 @@ static func frame_choices_flow(t: TestCase, root: Window) -> void:
 		(w.card_keys[PILLAR] as Button).pressed.emit()
 		text = w._report.text
 		t.check(p.shown == PILLAR and not (w.card_keys[ROCK] as Button).button_pressed and (w.card_keys[PILLAR] as Button).button_pressed, "%s：点支柱换成支柱的预览" % lang)
-		t.check(_has(text, "r_boons") and _has(text, "r_maybe") and text.contains(w._name(TWIN)) and not text.contains("+48"), "%s：支柱写随机增益、可能是哪些，点名双刃" % lang)
+		t.check(_has(text, "r_boons") and _has(text, "r_maybe") and text.contains(w._name(TWIN)) and not text.contains("+48"), "%s：支柱写随机增益、可能是哪些，点名双斧" % lang)
 		(w.card_keys[PILLAR] as Button).pressed.emit()
 		t.check(p.shown == &"" and _has(w._report.text, "r_pick_hint") and w.confirm_key.disabled, "%s：再点支柱收起" % lang)
 		t.eq(p.level().draws, 1, "%s：看了三次，抽牌计数还是 1" % lang)
@@ -91,10 +91,10 @@ static func frame_choices_flow(t: TestCase, root: Window) -> void:
 			"%s：磐石键亮着，别的牌和确认键灰" % lang)
 		t.eq([w.confirm_card(PILLAR), w.flash], [false, W.tx("f_done")], "%s：再确认：拒绝，提示按重练" % lang)
 		t.check(_has(w._report.text, "r_same") and w.keep_key.disabled, "%s：刚确认：没有变化，保留键灰" % lang)
-		t.check(w.move_piece(TWIN, Vector2i(5, 0)), "%s：确认后挪双刃到边上" % lang)
+		t.check(w.move_piece(TWIN, Vector2i(5, 0)), "%s：确认后挪双斧到边上" % lang)
 		text = w._report.text
 		t.check(_has(text, "r_changed") and text.contains(W.tx("r_d_armor") % [0, 48]) and text.contains(W.tx("r_total").split("%")[0]) and not w.keep_key.disabled,
-			"%s：右栏写双刃护甲 0 → 48 和合计" % lang)
+			"%s：右栏写双斧护甲 0 → 48 和合计" % lang)
 		t.check(text.find(W.tx("r_changed")) < text.find(w.card_text(ROCK)) and text.find(W.tx("r_total").split("%")[0]) < text.find(w.card_text(ROCK)),
 			"%s：变化与合计写在牌面前，大字号不用往下翻" % lang)
 		w.keep_key.pressed.emit()
