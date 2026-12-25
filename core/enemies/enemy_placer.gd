@@ -397,6 +397,8 @@ static func _bag_candidates(pool: BagPool, picks: Array[StringName], items: Item
 		var bag := items.get_def(e.bag)
 		if HaulRelief.kind_of(bag) == HaulRelief.ESCORT:     # 护送夹袋里的东西不参战，敌人背了会把自己的武器收起来
 			continue
+		if PackRules.kind_of(bag) == PackRules.RACK:     # 井字形占 5×5，敌人的棋盘只剩一条边：别的包摆不下，武器也填不满它
+			continue
 		if _bag_takes_any(bag, picks, items) and not PackRules.is_paired(bag):     # BAG-PACK-01：成对的敌人不背
 			out.append(e)
 	return out

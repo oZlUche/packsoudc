@@ -64,7 +64,7 @@ static func run_turns(t: TestCase) -> void:
 	var db := _db()
 	var g := _grid(db)
 	var right := _put(g, db, &"ratchet_hammer", Vector2i(3, 0))     # 1.8 秒，先放的在右边
-	var left := _put(g, db, &"knife", Vector2i(0, 1))     # 0.6 秒
+	var left := _put(g, db, &"knife", Vector2i(1, 0))     # 0.6 秒
 	var spec := _spec(g)
 	t.eq(spec.racks, [[left, right] as Array[int]] as Array[Array], "按最左一格排，不看先放后放")
 	t.eq(PackRules.turns(g), {left: 1, right: 2} as Dictionary[int, int], "棋盘上写 1、2")
@@ -84,9 +84,9 @@ static func run_order(t: TestCase) -> void:
 	var db := _db()
 	var g := GridInventory.new(Vector2i(12, 8), 1, true)
 	_put(g, db, RACK, Vector2i.ZERO, 1)
-	var low := _put(g, db, &"knife", Vector2i(0, 3))
-	var high := _put(g, db, &"knife", Vector2i(0, 0))
-	var far := _put(g, db, &"knife", Vector2i(2, 0))
+	var low := _put(g, db, &"knife", Vector2i(1, 3))
+	var high := _put(g, db, &"knife", Vector2i(1, 0))
+	var far := _put(g, db, &"knife", Vector2i(3, 0))
 	var want := [[high, low, far] as Array[int]] as Array[Array]
 	var spec := _spec(g)
 	t.eq(spec.racks, want, "先上后下，再往右")
@@ -104,12 +104,13 @@ static func run_follow(t: TestCase) -> void:
 	t.begin("轮转架 · 接着别的武器的那一下 +15%，头一下没有；只放一件时间隔、伤害都照原样")
 	var db := _db()
 	var g := _grid(db)
-	var a := _put(g, db, &"warhammer", Vector2i(0, 0), 1)
-	t.check(a != 0, "战锤横着放得下")
+	_put(g, db, &"bag_leather", Vector2i(5, 0))
+	var a := _put(g, db, &"warhammer", Vector2i(1, 0), 3)
+	t.check(a != 0, "战锤横着放，柄尾伸进旁边的包")
 	var alone := _fight(_spec(g), 9.0)
 	var b := 0
-	for y in 3:
-		for x in 5:
+	for y in 5:
+		for x in 4:
 			if b == 0:
 				b = _put(g, db, &"knife", Vector2i(x, y), 1)
 	t.check(b != 0, "旁边还放得下匕首")
@@ -126,8 +127,8 @@ static func run_stamina(t: TestCase) -> void:
 	t.begin("轮转架 · 耐力不够原地等到够，轻的抢不走重的；怎么等都不够的让过去")
 	var db := _db()
 	var g := _grid(db)
-	var knife := _put(g, db, &"knife", Vector2i(0, 0))
-	var hammer := _put(g, db, &"ratchet_hammer", Vector2i(2, 0))
+	var knife := _put(g, db, &"knife", Vector2i(1, 0))
+	var hammer := _put(g, db, &"ratchet_hammer", Vector2i(3, 0))
 	var ctx := _fight(_spec(g, 12.0, 2.0), 30.0)     # 匕首 4、锤 8：一圈 12，回满要 6 秒
 	var shots := _shots(ctx)
 	t.check(shots.size() >= 9, "三十秒 %d 下" % shots.size())
@@ -142,9 +143,9 @@ static func run_gone(t: TestCase) -> void:
 	t.begin("轮转架 · 正轮到的那件掉了：换下一件，不卡住；被停住的等到放开")
 	var db := _db()
 	var g := _grid(db)
-	var a := _put(g, db, &"knife", Vector2i(0, 0))
-	var b := _put(g, db, &"knife", Vector2i(1, 0))
-	var c := _put(g, db, &"knife", Vector2i(2, 0))
+	var a := _put(g, db, &"knife", Vector2i(1, 0))
+	var b := _put(g, db, &"knife", Vector2i(2, 1), 1)
+	var c := _put(g, db, &"knife", Vector2i(3, 2))
 	var ctx := _ctx(_spec(g))
 	ctx.sides[0].fallen[a] = true
 	ctx.schedule.delay_item(0, a, 100000 * StatMath.ONE, true)
@@ -165,8 +166,8 @@ static func run_late(t: TestCase) -> void:
 	t.begin("轮转架 · 第一次出手要晚的（折着的长武器）：轮到它那一次整整晚那么多，之后照常")
 	var db := _db()
 	var g := _grid(db)
-	_put(g, db, &"knife", Vector2i(0, 0))
 	_put(g, db, &"knife", Vector2i(1, 0))
+	_put(g, db, &"knife", Vector2i(3, 0))
 	var plain := _shots(_fight(_spec(g), 4.0))
 	var spec := _spec(g)
 	spec.item_of(spec.racks[0][1]).late = StatMath.ONE
@@ -179,10 +180,38 @@ static func run_estimate(t: TestCase) -> void:
 	t.begin("轮转架 · 每秒伤害、每秒耗耐力的估算和真打对得上")
 	var db := _db()
 	var g := _grid(db)
-	var knife := _put(g, db, &"knife", Vector2i(0, 0))
-	var hammer := _put(g, db, &"ratchet_hammer", Vector2i(2, 0))
+	var knife := _put(g, db, &"knife", Vector2i(1, 0))
+	var hammer := _put(g, db, &"ratchet_hammer", Vector2i(3, 0))
 	var spec := _spec(g)
 	var shots := _who(_shots(_fight(spec, 24.0)))
 	t.eq([shots.count(knife), shots.count(hammer)], [20, 20], "一圈 1.2 秒")
 	t.check(absf(spec.rack_pace(knife) - 0.5) < 0.01 and absf(spec.rack_pace(hammer) - 1.5) < 0.01, "匕首慢一半，锤快一半")
 	t.check(absf(float(StaminaEstimate.of(spec)["cost"]) - 10.0) < 0.05, "一圈耗 12：每秒 10（%.2f）" % float(StaminaEstimate.of(spec)["cost"]))
+
+
+static func run_reach(t: TestCase) -> void:
+	t.begin("轮转架 · 井字形：空着的格子放不了；大半在架上、一头伸进旁边的包也算上架，不跳过")
+	var db := _db()
+	var g := _grid(db)
+	t.eq(_put(g, db, &"knife", Vector2i(0, 0)), 0, "角上是空的")
+	var hammer := _put(g, db, &"warhammer", Vector2i(1, 0), 3)
+	t.eq(hammer, 0, "旁边没有包，柄尾悬空：放不下")
+	_put(g, db, &"bag_leather", Vector2i(5, 0))
+	hammer = _put(g, db, &"warhammer", Vector2i(1, 0), 3)
+	var knife := _put(g, db, &"knife", Vector2i(2, 3), 1)
+	var spec := _spec(g, 110.0, 8.0)
+	t.eq(spec.racks, [[hammer, knife] as Array[int]] as Array[Array], "战锤排第一")
+	t.eq(PackRules.turns(g), {hammer: 1, knife: 2} as Dictionary[int, int], "棋盘上写 1、2")
+	var who := _who(_shots(_fight(spec, 20.0)))
+	t.eq(who, range(who.size()).map(func(i: int) -> int: return hammer if i % 2 == 0 else knife), "一锤一刀，没有连着两刀")
+
+
+static func run_twins(t: TestCase) -> void:
+	t.begin("轮转架 · 两件同名的，名字前写第几个；名字不重的照旧")
+	var db := _db()
+	var g := _grid(db)
+	var axe := _put(g, db, &"battle_axe", Vector2i(1, 0))
+	var a := _put(g, db, &"knife", Vector2i(3, 0))
+	var b := _put(g, db, &"knife", Vector2i(3, 2))
+	var names := CombatantSpec.item_names(_spec(g), db)
+	t.eq([names[axe], names[a], names[b]], ["战斧", "2号匕首", "3号匕首"], "和棋盘角上的数字一样")
