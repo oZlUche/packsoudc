@@ -32,6 +32,7 @@
     {"id": "terrain", "target": "terrain_line", "text": "淡色的格子有讲究，先挪挪东西再打。", "texts": {"en": "The tinted cells matter. Move things around before you fight."}},
     {"id": "throwing", "target": "item", "text": "扔出去以后，它的格子就空出来了。", "texts": {"en": "Once thrown, it leaves its cells empty."}},
     {"id": "changing", "target": "item", "text": "它会变样，停上去看还差多少。", "texts": {"en": "This one changes. Hover to see how far along it is."}},
+    {"id": "old_charms", "target": "item", "text": "挨着武器或盾打几场，就知道它是什么了。", "texts": {"en": "Fight with it beside a weapon or shield to learn what it is."}},
     {"id": "bee_slope", "target": "fire", "text": "火气高了会蜇人，放回一块就降。", "texts": {"en": "Angry bees sting. Put a comb back."}},
     {"id": "front_stall", "target": "notes", "text": "先看下次谁来，再照他想要的摆。", "texts": {"en": "See who comes next, then lay out what they want."}},
     {"id": "home_tidy", "target": "home_go", "text": "一次全收好，离开前还能退回。", "texts": {"en": "Sort it all at once. You can undo until you leave."}},

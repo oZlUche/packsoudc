@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ppgra"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qadju"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_7v8sh"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_gnyca"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_up2ni"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_l3pun"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_lwv5t"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_nsg4p"]
+
+[sub_resource type="Resource" id="Resource_vghqr"]
+script = ExtResource("7_lwv5t")
+
+[resource]
+script = ExtResource("6_l3pun")
+id = &"old_charm_2"
+display_name = "旧护符"
+display_names = {
+"en": "Old Charm"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_vghqr")
+rarity = 2
+value = 60
+weight = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "stone"

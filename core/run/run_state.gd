@@ -2182,11 +2182,12 @@ func look_session(node: MapNode) -> SearchSession:
 
 
 ## P04：一次普通搜索刚翻出来的实物。宝箱、发掘不算普通搜索（[member SearchSession.kind]）
-func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -> void:
+func _search_found(found: Array[StringName], _met: Dictionary, node: MapNode) -> void:
 	var session := events.current_search if events != null else null
 	if session == null or session.kind != SearchSession.KIND_SEARCH:
 		return
 	StarRoad.found(self, session)     # STAR-LINES-02
+	OldCharmRun.searched(self, session, node.id if node != null else -1, found)     # CHARM-ID-01
 	for inst in session.last_new:
 		record_source(inst, "search")
 		note_found(inst)
@@ -2753,6 +2754,7 @@ func _wire_events() -> void:
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
 		if events.last_battle.erase("core_reward_settled"):
 			core_reward_box = corpse
+		OldCharmRun.looted(self, corpse, _n.id if _n != null else -1)     # CHARM-ID-01
 		var always := RoleRun.of(self).loot_ready(self, corpse)     # 478
 		if always and corpse != null and corpse.item_count() == 0 and pending_loot == null:
 			pending_loot = corpse
@@ -2843,6 +2845,7 @@ func _wire_events() -> void:
 	board.changed.connect(refresh_encumbrance)     # 129
 	board.changed.connect(_watch_changes)     # TRANSFORM-01：腾出地方来了
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
+	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): OldCharmRun.on_battle(self, r))     # CHARM-ID-01
 	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
 	stepped.connect(func(_id: int, _why: StringName): settle_changes())
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): CursedRun.on_battle(self, r))     # CURSE-01

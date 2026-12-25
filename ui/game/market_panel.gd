@@ -98,6 +98,7 @@ var _keys: VBoxContainer = null
 var _keys_top: Control = null
 var _stall_keys: Dictionary = {}
 var _stall: StallView = null
+var _charm_key: Button = null
 var _body: Control = null
 var _stall_id: StringName = &""
 ## 开着的「按数量买」小窗（测试看）
@@ -134,6 +135,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 		var key := CatKey.make(Names.of(st), show_stall.bind(st.id))
 		_keys.add_child(key)
 		_stall_keys[st.id] = key
+	_charm_key = CatKey.make(UiText.t("old_charm.stall"), open_charms)     # CHARM-ID-01
+	(_charm_key as CatKey).toggle_mode = false
+	_keys.add_child(_charm_key)
 	_body = Control.new()
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -256,6 +260,11 @@ func show_stall(id: StringName) -> void:
 	rebuild(not changed_stall)
 
 
+## CHARM-ID-01：见过蒙尘的护符，左列才多这一颗
+func open_charms() -> CharmStallModal:
+	return CharmStallModal.open(self, flow, font)
+
+
 func stall_id() -> StringName:
 	return _stall_id
 
@@ -319,6 +328,7 @@ func rebuild(keep_page: bool = true) -> void:
 		var key := _stall_keys[id] as Button
 		key.set_pressed_no_signal(id == _stall_id)
 		key.queue_redraw()
+	_charm_key.visible = not flow.dusty_charms().is_empty() or CodexMet.has(CodexMet.OLD_CHARM, flow.meta, null, flow.chapters)
 	var loose := on_loose()
 	_stage.visible = loose
 	_stall.visible = not loose
@@ -517,6 +527,7 @@ func _place() -> void:
 			var key := _stall_keys[id] as Button
 			if key is CatKey:
 				(key as CatKey).scale_k = kk
+		(_charm_key as CatKey).scale_k = kk
 	_place_again()
 	if _stage.size.x <= 0.0:
 		return

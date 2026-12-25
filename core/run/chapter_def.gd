@@ -128,6 +128,8 @@ const SHARED := &"shared"
 
 ## LINE-01：普通搜索点里换成流水线的份额（[LineTable]），一局至多一处；0 = 不换
 @export var line_share: float = 0.0
+## CHARM-ID-01：捡到蒙尘的护符的机会乘几倍（[OldCharmRun]）；0 = 没有。固定路线的测试把它关掉
+@export var charm_share: float = 1.0
 
 ## LATER-01：这一局有一则普通事件换成撤离时才知道结果的那三则之一的机会（[LaterEvents]）；0 = 不换
 @export var later_share: float = 0.0

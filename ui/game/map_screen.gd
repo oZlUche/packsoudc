@@ -4214,7 +4214,7 @@ func _maybe_changed() -> void:
 		_maybe_changed.call_deferred()
 		return
 	if row["inst"] != null:
-		_gift_popup = _gift_page([row["inst"]] as Array[ItemInstance], close_gifts, UiText.t("change.title"), "%s → %s" % [Names.of(row["was"]), Names.of((row["inst"] as ItemInstance).def)])
+		_gift_popup = _gift_page([row["inst"]] as Array[ItemInstance], close_gifts, row.get("title", UiText.t("change.title")), "%s → %s" % [Names.of(row["was"]), Names.of((row["inst"] as ItemInstance).def)])
 	else:
 		_gift_popup = _gift_page(row["gifts"], close_gifts, row.get("title", ""), row.get("said", ""))
 
