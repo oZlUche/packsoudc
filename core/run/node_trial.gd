@@ -290,7 +290,7 @@ static func _kit(f: GameFlow, text: Variant) -> LoadoutDef:
 	return kit
 
 
-## 点名要带的包被角色自带的包占了地方、没摆上：棋盘腾空，点名的包先摆，再摆原来的包（放不下就不带了），最后摆东西
+## 点名要带的包被角色自带的包占了地方、没摆上：棋盘腾空，点名的包先摆，再摆原来的包（放不下就不带了，随身包除外），最后摆东西
 static func _bags_first(run: RunState, kit: LoadoutDef) -> void:
 	var board := run.board
 	var held: Array[ItemInstance] = []
@@ -311,6 +311,12 @@ static func _bags_first(run: RunState, kit: LoadoutDef) -> void:
 		rest.append(run.storage.remove(inst.uid))
 	for inst: ItemInstance in bags + old:
 		board.try_add(inst, true)
+	if old.any(func(i: ItemInstance) -> bool: return i.is_pinned() and not board.has_item(i.uid)):     # 随身包不能没有（收藏家的展示柜占大半张棋盘）：它先摆，点名的往后排
+		for inst: ItemInstance in bags + old:
+			if board.has_item(inst.uid):
+				board.remove(inst.uid)
+		for inst: ItemInstance in old.filter(func(i: ItemInstance) -> bool: return i.is_pinned()) + bags + old.filter(func(i: ItemInstance) -> bool: return not i.is_pinned()):
+			board.try_add(inst, true)
 	for inst: ItemInstance in rest:
 		if not board.try_add(inst, true):
 			run.storage.admit(inst)
