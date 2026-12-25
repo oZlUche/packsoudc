@@ -2,6 +2,7 @@
 ## 这一章第一场战斗淡入后放一次，期间回放停着；看过记在局外；调试台能让下一场再放
 extends RefCounted
 
+const Panels := preload("res://tests/ui/test_panels_nine_255.gd")
 const CS := preload("res://tests/run/test_character_skills.gd")
 const GF := preload("res://tests/run/test_game_flow.gd")
 const Support := preload("res://tests/run/flow_support.gd")
@@ -82,17 +83,17 @@ static func frame_battle_coach(t: TestCase, root: Window) -> void:
 		t.is_null(pre.coach(), "三步点完：收掉")
 		t.check(flow.meta.coach_seen.has("prologue_prebattle"), "战前教程记在局外")
 		t.check(not CoachOverlay.due(flow, &"prologue_prebattle"), "看过了：下一次不放")
-	var flag: IconButton = pre._start_btn as IconButton if pre != null else null
-	t.check(flag != null and flag.has_art() and flag.text == "", "作者 2026-10-21：「开战」是战旗图（字画在图里）")
-	if flag != null:
-		t.eq(flag.custom_minimum_size, Vector2(216, 134), "战旗 216 × 134")
-		t.check(flag._has_point(Vector2(100, 60)) and not flag._has_point(Vector2(4, 4)) and not flag._has_point(Vector2(210, 60)), "可点的是旗面，挂杆两头不算")
-		t.check(not flag.disabled and flag.icon == flag._states[""], "能开战：正常那一态")
-		flag.disabled = true
-		flag.sync_art()
-		t.eq(flag.icon, flag._states.get("_disabled", null), "灰着：换灰的那一态")
-		flag.disabled = false
-		flag.sync_art()
+	if pre != null:     # 作者 12-25：没有旗子，点铜章就是开战；两块棋盘和铜章的中心在一条横线上，各在自己那一栏正中
+		Panels._lay_out(pre)
+		var lane: PrebattleLane = pre.lane()
+		t.eq(lane.key_spots().size(), 1, "键盘停得到铜章")
+		var mine: Rect2 = pre._inv.board_view.get_global_rect()
+		var foe: Rect2 = pre._enemy_view.get_global_rect()
+		var mid := lane.medal_rect().get_center()
+		t.check(absf(mine.get_center().y - mid.y) <= 2.0 and absf(foe.get_center().y - mid.y) <= 2.0, "三个中心同高：%s / %s / %s" % [mine.get_center(), mid, foe.get_center()])
+		for pair: Array in [[mine, pre._right], [foe, pre._left]]:
+			t.check(absf((pair[0] as Rect2).get_center().x - (pair[1] as Control).get_global_rect().get_center().x) <= 2.0, "棋盘在自己那一栏正中")
+		t.check(not GameDirector.GROUND_SCREENS.has(GameFlow.Screen.PREBATTLE), "战前不画地上的东西")
 	t.check(pre != null and pre.start_battle(), "战前准备 → 开战")
 	var screen = game.overlay()
 	if screen == null or screen.screen != GameFlow.Screen.BATTLE:

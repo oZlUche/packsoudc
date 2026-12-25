@@ -71,6 +71,7 @@ const METER_TOP := 0.42
 func open(payload: Dictionary) -> void:
 	# 铜面板三屏（UI替换美术 bronze3，作者 2026-10-21 16:15）：铜面板，斗技场图铺满面板里面；高按内容（103 第 7 条：放得下双方棋盘）
 	var panel := _bronze_panel(Vector2(0, 0), PANEL_MARGIN)
+	overlay_frame().use_wide_bronze()
 	var col := _vbox(8)
 	panel.add_child(col)
 	var result: BattleResult = payload.get("result", null)
@@ -112,6 +113,7 @@ func open(payload: Dictionary) -> void:
 	_medal = DuelMedal.new()
 	_medal.rate = _view.speed()
 	_next_slot.add_child(_medal)
+	_center_slot.call_deferred()     # 没有过场时也要居中
 	_view.event_applied.connect(_on_event)
 	# 作者 10-22：开打前两把剑先拉开 —— 有开战过场就等它演完再拉（_end_intro），没有就开场拉
 	if _motion:
@@ -446,10 +448,11 @@ func intro_from(prev: Control) -> void:
 	if from.size != Vector2.ZERO and _medal != null:
 		_next_slot.remove_child(_medal)
 		add_child(_medal)     # 本屏铺满全屏，放最上面；位置按屏幕坐标给
-		_medal.global_position = from.position
+		_medal.scale = from.size / _medal.size     # 战前那枚大一些，飞过来的路上缩回原大
+		_medal.position = from.get_center() - _medal.size * 0.5
 		var fly := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		fly.tween_interval(INTRO_MEDAL_AT)
-		fly.tween_method(_fly_medal.bind(from.position), 0.0, 1.0, INTRO_MEDAL)
+		fly.tween_method(_fly_medal.bind(_medal.position, _medal.scale), 0.0, 1.0, INTRO_MEDAL)
 		fly.tween_callback(_land_medal)
 	var done := create_tween()
 	done.tween_interval(INTRO_CONTENT_AT + INTRO_CONTENT)
@@ -481,14 +484,16 @@ func _swap_in(prev: Control) -> void:
 
 
 ## 铜章飞到一半：目标每一步重算（排版可能还在变）
-func _fly_medal(t: float, start: Vector2) -> void:
-	_medal.global_position = start.lerp(_next_slot.global_position + _slot_spot(_medal), t)
+func _fly_medal(t: float, start: Vector2, big: Vector2) -> void:
+	_medal.position = start.lerp(_next_slot.global_position - global_position + _slot_spot(_medal), t)
+	_medal.scale = big.lerp(Vector2.ONE, t)
 
 
 func _land_medal() -> void:
 	if _medal == null or _medal.get_parent() == _next_slot:
 		return
 	remove_child(_medal)
+	_medal.scale = Vector2.ONE
 	_next_slot.add_child(_medal)
 	_next_slot.move_child(_medal, 0)
 	_center_slot()

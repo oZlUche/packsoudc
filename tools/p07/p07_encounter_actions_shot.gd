@@ -81,7 +81,7 @@ func _process(_d: float) -> bool:
 		var target := Flow._nearest(_run)
 		print("WALK ", target, " ", Support.walk_to(_flow, target, GameFlow.Screen.PREBATTLE))
 		_pre = _g.overlay()
-		print("NARROW ", _pre.get_viewport_rect().size, " ", _pre.narrow())
+		print("NARROW ", _pre.get_viewport_rect().size)
 	if _f == 25:
 		shot("1_prebattle")
 		print("ESCAPE ", _pre.escape_try())
@@ -97,8 +97,6 @@ func _process(_d: float) -> bool:
 		if stay != null:
 			print("AGAIN ", stay.again())
 		_pre = _g.overlay()
-	if _f == 55 and _pre != null and _pre.actions_menu() != null:
-		_pre.actions_menu().toggle()     # A2：大字号时偷袭收在「行动」里：展开拍
 	if _f == 65:
 		shot("3_again")
 		print("AMBUSH ", _pre.ambush())

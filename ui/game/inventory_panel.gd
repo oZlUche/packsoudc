@@ -121,7 +121,7 @@ func _queue_fuse_hint() -> void:
 ## 棋盘和地上眼下能合的一对（两件都看得见、许拿去合、没锁、不是随身之物）：先找两件都在棋盘上的，再找一件在地上的；同档按 uid 小的。没有 = 空
 func fuse_hint_pair() -> Array:
 	var pool: Array = []
-	for c in [_run.board, _run.storage]:
+	for c in [_run.board, _run.storage if ground_exit_notice == "" else null]:     # 战前屏看不见地上
 		if c == null:
 			continue
 		for raw in c.items():
@@ -482,6 +482,7 @@ func _guard_ground_exit() -> void:
 func detach_strip() -> StatsStrip:
 	if _strip_box != null:
 		_strip_box.remove_child(strip)
+		_strip_box.get_parent().remove_child(_strip_box)     # 当帧就不占高
 		_strip_box.queue_free()
 		_strip_box = null
 	return strip

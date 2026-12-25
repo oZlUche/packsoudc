@@ -30,6 +30,14 @@ static func _page(t: TestCase, root: Window, on: bool = true) -> Array:
 	return [g, tgt, g.overlay()]
 
 
+## 估算那一块：12-25 起只在探察页摆，这里挂在战前屏上试它自己的规则
+static func _panel(pre: Node, run: RunState, tgt: MapNode) -> P07FourSecondPanel:
+	var four := P07FourSecondPanel.for_page(run, tgt, pre._inv.drag_layer())
+	if four != null:
+		pre.add_child(four)
+	return four
+
+
 ## 重算一次，并且这一次不占正式物品编号
 static func _refresh(t: TestCase, four: P07FourSecondPanel) -> void:
 	var uid0 := ItemInstance._next_uid
@@ -66,7 +74,8 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	var run := flow.run
 	var tgt: MapNode = got[1]
 	var pre = got[2]
-	var four: P07FourSecondPanel = pre.four_second()
+	t.is_null(pre.find_child("FourSecond*", true, false), "作者 12-25：战前屏不摆估算")
+	var four := _panel(pre, run, tgt)
 	t.not_null(four, "安德烈乌斯、开关开、固定战点：有「前 4 秒」")
 	if four == null:
 		R._free(g)
@@ -149,7 +158,7 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	t.begin("LIVE-SIGHT-01 · 试用开关关着也有「前 4 秒」；别的角色也有，十牌那几项不出现")
 	var got := _page(t, root, false)
 	if not got.is_empty():
-		t.check((got[2].four_second() if got[2] != null else null) != null, "开关关：照样有")
+		t.check(got[2] != null and _panel(got[2], (got[0].flow as GameFlow).run, got[1]) != null, "开关关：照样有")
 		R._free(got[0])
 	var f := E._begin(TT._content(), &"marcus", true)
 	if f != null:
@@ -167,7 +176,7 @@ static func frame_en(t: TestCase, root: Window) -> void:
 	if got.is_empty():
 		return
 	UiText.lang = "en"
-	var four: P07FourSecondPanel = got[2].four_second()
+	var four := _panel(got[2], (got[0].flow as GameFlow).run, got[1])
 	four.set_expanded(true)
 	var rows := _texts(four)
 	t.eq(four.toggle_button().text, "First 4 s · estimate ▼", "开关")

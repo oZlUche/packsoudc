@@ -556,7 +556,6 @@ const TEXT := {
 	"zh": {
 		"escape": "逃跑 %d%%", "escape_tip": "成功后可继续移动，敌人仍在。失败立即开战",
 		"slip": "溜走 %d%%", "slip_tip": "带着已拿到的东西离开，耗 1 次随机应变。敌人仍在",
-		"actions": "行动 %d/%d", "actions_tip": "偷袭在这里",
 		"escape_sure_tip": "必定脱身，不耗随机应变。成功后可继续移动，敌人仍在",
 		"stayed": "已脱身 · 敌人仍在", "again": "再次挑战", "chances": "随机应变 %d/%d",
 		"keep": "留一手", "keep_body": "随机应变上限和剩余各加一\n%d/%d → %d/%d",
@@ -568,7 +567,6 @@ const TEXT := {
 	},
 	"en": {
 		"slip": "Slip %d%%", "slip_tip": "Leave with what you took for 1 Wits. The enemy stays",
-		"actions": "Act %d/%d", "actions_tip": "Ambush is here",
 		"escape": "Flee %d%%", "escape_tip": "Get away and keep moving; the enemy stays. Fail and the fight starts at once",
 		"escape_sure_tip": "A sure escape, no Wits spent. Keep moving after; the enemy stays",
 		"stayed": "Got away · the enemy is still here", "again": "Challenge again", "chances": "Wits %d/%d",

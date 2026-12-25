@@ -114,7 +114,7 @@ static func frame_prebattle_and_replay(t: TestCase, root: Window) -> void:
 		return
 	t.eq(pre.find_children("*", "OverlayFrame", true, false).size(), 1, "一块面板")
 	t.check(pre.overlay_frame().bronze and pre.overlay_frame().title() == "", "铜面板，顶上不写标题（bronze3：两行字都删）")
-	t.check(pre.lane() != null and pre.lane().center_on == pre.overlay_frame(), "中缝铜章对着整块面板居中")
+	t.check(pre.lane() != null and pre.lane().center_on == pre._inv.nine, "铜章和自己那块棋盘的中心同高")
 	t.eq(pre.find_children("*", "BoardFrame", true, false).size(), 2, "两块棋盘都套外框")
 	# 复测 v3.79：面板在顶端栏下面居中，高度放得进 1000 高的画面减去顶端栏（不压红心和金币）
 	var bar := HudHost.bar_height_in(root.get_tree())
@@ -124,8 +124,9 @@ static func frame_prebattle_and_replay(t: TestCase, root: Window) -> void:
 	var es: StatsStrip = pre.enemy_strip()
 	var ps: StatsStrip = pre.player_strip()
 	t.eq([es.inlay(), ps.inlay()], ["narrow", "narrow"], "两排都是窄嵌槽签")
-	t.eq(es.shown(), StatsStrip.ORDER_ENEMY, "敌人：生命 / 耐力 / 耗气 / DPS / 特殊能力")
-	t.eq(ps.shown(), StatsStrip.ORDER_PLAYER, "自己：生命 / 耐力 / 耗气 / DPS / 负重")
+	t.eq(es.shown(), pre.ENEMY_TAGS, "敌人：耗气 / DPS / 特殊能力（生命、耐力是上面两条）")
+	t.eq(ps.shown(), pre.PLAYER_TAGS, "自己：耗气 / DPS / 负重")
+	t.eq([pre._player_bars.resource_max("hp"), pre._enemy_bars.resource_max("hp")], [int(ps.texts(StatsStrip.HP)[0]), int(es.texts(StatsStrip.HP)[0])], "两条血的上限和签上算的一样")
 	var spec := run.events.pending_battle_spec()
 	t.eq(es.texts(StatsStrip.HP)[0], str(spec.max_hp_int()), "敌人生命签 = 生命上限")
 	t.eq(es.texts(StatsStrip.DPS)[0], "%.1f" % spec.rough_dps(), "敌人 DPS 签")

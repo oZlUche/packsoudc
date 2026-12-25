@@ -109,8 +109,6 @@ static func frame_english_screens(t: TestCase, root: Window) -> void:
 	t.check(pre != null and pre.screen == GameFlow.Screen.PREBATTLE, "到了战前准备")
 	if pre != null and pre.screen == GameFlow.Screen.PREBATTLE:
 		_no_han(t, "战前屏", _texts(pre))
-		var flag: IconButton = pre._start_btn
-		t.check(flag.has_art() and flag.icon_id == "fight_en", "the Fight banner uses the English art (%s)" % flag.icon_id)
 		t.check(pre.start_battle(), "战前准备 → 开战")
 		var screen = game.overlay()
 		t.check(screen != null and screen.screen == GameFlow.Screen.BATTLE, "到了回放屏")

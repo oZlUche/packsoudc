@@ -119,6 +119,30 @@ func _event() -> void:
 			await _shot("event_result", 40)
 
 
+## 战前：精英（大棋盘）、两种角色的键最多的样子
+func _prebattle() -> void:
+	for row: Array in [["elite", "tusk_boar", "andreus"], ["elite", "butcher", "andreus"], ["battle", "", "marcus"], ["elite", "", "collector"]]:
+		var spec := {"kind": row[0], "character": row[2], "coins": 85}
+		if row[1] != "":
+			spec["id"] = row[1]
+		await _enter(spec)
+		print("SCREEN ", flow.screen)
+		await _shot("prebattle_%s_%s" % [row[2], row[1]], 30)
+
+
+## 开战过场和战斗中
+func _battle() -> void:
+	await _enter({"kind": "elite", "id": "tusk_boar", "character": "andreus", "coins": 85})
+	GameDirector.fades_allowed = true
+	game.overlay().start_battle()
+	GameDirector.fades_allowed = false
+	for i in 4:
+		await _shot("battle_intro%d" % i, 6)
+	await _shot("battle_start", 20)
+	print("MEDAL ", game.overlay().medal().get_global_rect(), game.overlay()._next_slot.get_global_rect(), game.overlay().medal().get_parent())
+	await _shot("battle_run", 150)
+
+
 ## 结算：撤离、战败（倒在一场精英战上）
 func _result() -> void:
 	await _enter({"kind": "extract", "coins": 85, "faith": "earth"})

@@ -83,7 +83,9 @@ func _process(_d: float) -> bool:
 	if _f == 15:
 		print("WALK ", _tgt.id, " ", Support.walk_to(_flow, _tgt.id, GameFlow.Screen.PREBATTLE))
 		_pre = _g.overlay()
-		_four = _pre.four_second() if _pre != null else null
+		_four = P07FourSecondPanel.for_page(_run, _tgt) if _pre != null else null     # 战前屏不摆它了，挂上去单拍
+		if _four != null:
+			_pre.add_child(_four)
 		print("FOUR ", _four != null)
 	if _f == 35:
 		shot("1_collapsed")
