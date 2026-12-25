@@ -10,16 +10,18 @@ static func run_tally(t: TestCase) -> void:
 	t.begin("神牌战绩：一局选几次只算一局；撤离、打赢首领撤离各记；不是神牌的不记；存档读回一样")
 	var rules := LevelRules.load_rules()
 	var book := {}
-	var one := func(outcome: StringName, reason: StringName, cards: Array[Dictionary]) -> void:
+	var one := func(outcome: StringName, reason: StringName, cards: Array[Dictionary], cleared := false) -> void:
 		var r := RunResult.new()
 		r.outcome = outcome
 		r.reason = reason
+		r.boss_cleared = cleared
 		r.cards = cards
 		CardTally.add(book, r, rules)
-	one.call(&"extracted", &"boss", [{"id": &"god_sun_noon", "count": 3}, {"id": &"card_carry", "count": 1}] as Array[Dictionary])
+	one.call(&"extracted", &"boss", [{"id": &"god_sun_noon", "count": 3}, {"id": &"card_carry", "count": 1}] as Array[Dictionary], true)
 	one.call(&"extracted", &"extract", [{"id": &"god_sun_noon", "count": 1}] as Array[Dictionary])
+	one.call(&"extracted", &"extract", [{"id": &"god_sun_noon", "count": 1}] as Array[Dictionary], true)     # CHK-1225-25：暂不撤离，从别的撤离点出去
 	one.call(&"defeated", &"boss_lost", [{"id": &"god_sun_noon", "count": 1}] as Array[Dictionary])
-	t.eq(CardTally.of(book, &"god_sun_noon"), [5, 3, 2, 1] as Array[int], "选 5 次、3 局、撤离 2、通关 1")
+	t.eq(CardTally.of(book, &"god_sun_noon"), [6, 4, 3, 2] as Array[int], "选 6 次、4 局、撤离 3、通关 2")
 	t.eq(book.size(), 1, "只记神牌")
 	t.eq(CardTally.from_save(JSON.parse_string(JSON.stringify(book))), book, "读回一样")
 
