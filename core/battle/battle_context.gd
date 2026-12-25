@@ -108,6 +108,7 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime
 		ctx._schedule_opening(owner)
+		RotaryRack.prime(ctx, owner)
 	Terrain.open(ctx)     # TERRAIN-01
 	return ctx
 
@@ -164,6 +165,8 @@ func schedule_rule(owner: CombatantRuntime, rt: RuleRuntime) -> void:
 		return
 	if rt.source_uid != 0 and owner.stopped_uids.has(rt.source_uid):
 		return     # P04-4（Q66）：被调用的那件停掉自主，只在被调用时出手
+	if RotaryRack.of(owner, rt) != null:
+		return     # 轮转架自己排
 	var t := rule.cadence.next_time(RuleContext.create(self, owner, rt), now)
 	if t == Cadence.NEVER:
 		return

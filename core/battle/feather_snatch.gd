@@ -128,6 +128,7 @@ func _grab(ctx: BattleContext, victim: CombatantRuntime) -> void:
 		victim.away_uid = carried
 		victim.away_until = back_at
 		ctx.schedule.delay_item(victim.side, carried, AWAY, true)
+		RotaryRack.gone(ctx, victim, carried)
 		Throws.aside(victim, _take_out.bind(victim))
 	ctx.emit(BattleEvent.EFFECT_RESOLVED, victim.side, {"effect": String(EFFECT), "phase": "grab", "target": carried})
 

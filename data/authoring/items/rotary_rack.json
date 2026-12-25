@@ -1,0 +1,22 @@
+{
+  "id": "rotary_rack",
+  "display_name": "轮转架",
+  "display_names": {
+    "en": "Rotary Rack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11111",
+    "11111",
+    "11111"
+  ],
+  "rarity": 2,
+  "material": "wood",
+  "is_bag": true,
+  "pack": {
+    "kind": "rack"
+  }
+}

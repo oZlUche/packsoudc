@@ -7,6 +7,8 @@
 ##
 ## - 穿梭匣 `shuttle`（BAG-PACK-03）：3×2，左边一列那件由右边的武器带着出手，规则在 [ShuttleCase]
 ##
+## - 轮转架 `rack`：5×3，里面的武器从左到右轮流出手，规则在 [RotaryRack]
+##
 ## - 棋盘布袋、井口袋、分水袋、套娃袋（BAG-PACK-04）：规则在 [OddBags]
 ##
 ## 连上的只满足「相邻」：本来就挨着的不连，指定方向的标记格照旧要真的占住，也不从连上的那件再往下传。同一种包里一件东西只连一次
@@ -18,8 +20,9 @@ const RIFT := "rift"
 const PATCH := "patch"
 const GREED := "greed"
 const SHUTTLE := "shuttle"
-const KINDS: Array[String] = [MIRROR, RIFT, PATCH, GREED, SHUTTLE, OddBags.CHECKER, OddBags.WELL, OddBags.TIDE, OddBags.NESTING]
-const FIELDS := {MIRROR: ["pairs", "active", "haste"], RIFT: ["cells", "haste"], PATCH: ["steps"], GREED: ["per", "armor", "cap"], SHUTTLE: [],
+const RACK := "rack"
+const KINDS: Array[String] = [MIRROR, RIFT, PATCH, GREED, SHUTTLE, RACK, OddBags.CHECKER, OddBags.WELL, OddBags.TIDE, OddBags.NESTING]
+const FIELDS := {MIRROR: ["pairs", "active", "haste"], RIFT: ["cells", "haste"], PATCH: ["steps"], GREED: ["per", "armor", "cap"], SHUTTLE: [], RACK: [],
 	OddBags.CHECKER: ["cut"], OddBags.WELL: ["hole", "sides"], OddBags.TIDE: ["line", "fast", "save"], OddBags.NESTING: ["damage"]}
 
 const DIRS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
@@ -175,6 +178,17 @@ static func marks(board: ItemContainer) -> Array[Dictionary]:
 		for c in bag.absolute_cells([Vector2i(0, 0), Vector2i(0, 1)] as Array[Vector2i]):
 			out.append({"cell": c, "on": int(pair["left"]) != 0 and not (pair["right"] as Array).is_empty() and g.cell_uid(c) == int(pair["left"])})
 	return out
+
+
+## 轮转架上每件武器排第几（uid → 1、2、3…）；只有一件的不标
+static func turns(board: ItemContainer) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	for bag in bags(board, RACK):
+		var on := RotaryRack.order_of(board as GridInventory, bag, RotaryRack.self_acting)
+		if on.size() > 1:
+			for i in on.size():
+				out[on[i]] = i + 1
+	return out
 #endregion
 
 
@@ -282,6 +296,10 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.pack_shuttle_now") % [UiText.t("tip.sep").join((pair["right"] as Array).map(func(u: int) -> String: return Names.of_item(g.get_item(u)))), Names.of_item(left)]))
 				else:
 					out.append("[color=@dim]%s[/color]" % UiText.t("tip.pack_shuttle_none" if left == null else "tip.pack_shuttle_idle"))
+		RACK:
+			out.append(UiText.t("tip.pack_rack"))
+			out.append(UiText.t("tip.pack_rack_wait"))
+			out.append(UiText.t("tip.pack_rack_follow") % RotaryRack.FOLLOW_PCT)
 	if inst != null and OddBags.kind_of(inst.def) != "":
 		out.append_array(OddBags.tip_lines(inst, g, laid))
 	if laid and (kind == MIRROR or kind == RIFT):

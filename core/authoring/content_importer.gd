@@ -3608,6 +3608,9 @@ static func _check_pack(def: ItemDef, report: ImportReport) -> void:
 	elif kind == PackRules.SHUTTLE:
 		if def.shape == null or def.shape.size_rotated(0) != Vector2i(3, 2) or def.cell_count() != 6:
 			report.error("pack.kind", "穿梭匣得是 3×2（左一列、右两列）")
+	elif kind == PackRules.RACK:
+		if def.shape == null:
+			report.error("pack.kind", "轮转架得有形状")
 	elif kind == OddBags.WELL:
 		var hole: Variant = def.pack.get("hole")
 		if not hole is Array or (hole as Array).size() != 4 or int(hole[2]) < 1 or int(hole[3]) < 1 or def.shape == null:
