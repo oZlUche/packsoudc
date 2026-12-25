@@ -248,7 +248,7 @@ static func run_sources(t: TestCase) -> void:
 	n.type = &"shop"
 	n.content_seed = 5
 	var shop := ShopSession.new(n, eco, db, Wallet.new(9999), 1.0, 1.0, only)
-	var halves := shop.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"rift_bag")
+	var halves := shop.display_items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"rift_bag")
 	t.eq(halves.size(), 2, "货架上两只")
 	if halves.size() == 2:
 		var mine := _grid()
@@ -267,7 +267,7 @@ static func run_sources(t: TestCase) -> void:
 
 
 static func _take_from(shop: ShopSession, mine: GridInventory, inst: ItemInstance) -> void:
-	shop.board.remove(inst.uid)
+	(shop.pocket_of(inst.uid) if not shop.board.has_item(inst.uid) else shop.board).remove(inst.uid)
 	mine.try_add(inst, true)
 	shop.sync()
 

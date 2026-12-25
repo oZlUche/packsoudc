@@ -3422,16 +3422,14 @@ func meta_buff_ids() -> Array:
 ## 读回来。章节、内容库由调用方给（[RunSave] 按 id 取章节）。开着的商店 / 搜索会话不存：
 ## 存档那一刻视为离开了那个点（随时可以离开，5.4）
 ## 173：[param report] 给了就记下放不回原位、挪到地上（或折钱）的道具；模块读档时也用它（[member repair]）
-## 290：节点里存着的商人棋盘（[ShopSession] 的 v2 存档），把里面的 uid 都占上
+## 290：节点里存着的商人棋盘和包架（[ShopSession] 的 v2 存档），把里面的 uid 都占上
 static func _reserve_shop_uids(p_map: MapGraph) -> void:
 	if p_map == null:
 		return
 	for k in p_map.nodes:
 		var node := p_map.nodes[k] as MapNode
-		var saved: Variant = node.content.get("shop", null) if node != null else null
-		if saved is Dictionary and (saved as Dictionary).get("board", null) is Dictionary:
-			for raw in (saved["board"] as Dictionary).get("items", []):
-				ItemInstance.reserve_uid_above(int((raw as Dictionary).get("uid", 0)))
+		for raw: Dictionary in ShopSession.saved_items(node.content.get("shop", null) if node != null else null):
+			ItemInstance.reserve_uid_above(int(raw.get("uid", 0)))
 
 
 static func from_dict(
