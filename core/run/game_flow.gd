@@ -2981,6 +2981,18 @@ func dissolve_items(uids: Array) -> Dictionary:
 	return got
 
 
+## 炼金「转换」（[Transmute]）：和炼化同一个开关。返回换来的几件（空 = 没做），做了就存档
+func transmute_items(uids: Array) -> Array[ItemInstance]:
+	if not alchemy_open() or camp_why("alchemy.dissolve") != "":
+		return []
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var got := Transmute.run(meta, uids, items, rng)
+	if not got.is_empty():
+		save_meta()
+	return got
+
+
 ## 355：灰灯食堂开了没有（灰灯 25 声望、办成《开伙》）
 func canteen_open() -> bool:
 	return facility_open(Canteen.ID)

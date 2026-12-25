@@ -1,10 +1,10 @@
 ## 北境猎盟 · 追迹者：出发时挑一种这张图的普通战斗里真有的野兽，开局就知道它最近在哪个战斗点活动。
-## 本局头一回打赢它，尸体里的每件兽材都备好两样同稀有度的兽材，能换其中一样，只换一次（在背包里点那件兽材）。
-## 代价同勘探员：先搜的那个普通搜索点少一次基础搜索。这张图没有野兽、没有能扣的次数就不能选。
+## 每次打赢它，尸体里的每件兽材都备好两样同稀有度的兽材，每件都能换成其中一样，不限次数（在背包里点那件兽材）。
+## 打完接着指下一处。这张图没有野兽就不能选。
 ##
 ## 声望到 50 的【辨迹】：状态牌多一行，写它的一种抗性和一种可能掉的兽材；
 ## 没有抗性好写的，改为再标一处最近的同类
-extends "res://core/run/specialties/cartographers.gd"
+extends SpecialtyEffect
 
 const TRAIL := &"trail"
 const PART := &"beast_part"
@@ -54,8 +54,6 @@ func pick_label(p: StringName) -> String:
 
 
 func why(ctx: Dictionary, p: StringName) -> String:
-	if not deductible(ctx.get("graph"), ctx.get("rules")):
-		return UiText.t("spec.no_search")
 	var all := picks_in(ctx)
 	if all.is_empty():
 		return UiText.t("spec.no_beast")
@@ -64,17 +62,30 @@ func why(ctx: Dictionary, p: StringName) -> String:
 
 func start(m: SpecialtyModule) -> String:
 	var run := m.run()
-	if not deductible(run.map, run.events.rules if run.events != null else null):
-		return UiText.t("spec.no_search")
-	var hint := _nearest(run, m.pick)
-	if hint.is_empty():
-		return UiText.t("spec.no_beast") if m.pick == &"" else UiText.t("spec.no_target") % pick_label(m.pick)
 	if bool(run.module_input(SpecialtyModule.ID).get("keen", false)):
 		m.data["keen"] = true     # 出征时的声望：跟局存，读档还在
-	m.add_hint(hint)
-	if keen(m) and _resist(run, m.pick) == "":
-		m.add_hint(_nearest(run, m.pick, [int(hint["to"])]))
+	_point(m)
+	if m.hints.is_empty():
+		return UiText.t("spec.no_beast") if m.pick == &"" else UiText.t("spec.no_target") % pick_label(m.pick)
 	return ""
+
+
+func on_moved(m: SpecialtyModule, _node: MapNode) -> void:
+	_point(m)
+
+
+## 指着的还没走到就更新步数；走到了、走不到了的，补上下一处（辨迹没有抗性好写时标两处）
+func _point(m: SpecialtyModule) -> void:
+	var run := m.run()
+	var want := 2 if keen(m) and _resist(run, m.pick) == "" else 1
+	var told := SpecialtyRoute.still_ahead(run, m.hints)
+	while told.size() < want:
+		var next := _nearest(run, m.pick, told.map(func(h: Dictionary) -> int: return int(h["to"])))
+		if next.is_empty():
+			break
+		told.append(next)
+	m.hints = told
+	m.updated.emit()
 
 
 ## 最近一个还没去过、守着 [param beast] 的普通战斗点
@@ -93,19 +104,18 @@ static func _nearest(run: RunState, beast: StringName, skip: Array = []) -> Dict
 	return best
 
 
-#region 头一回打赢：兽材二选一
+#region 每次打赢：兽材二选一
 func on_loot(m: SpecialtyModule, _node: MapNode, corpse: GridInventory) -> void:
 	var run := m.run()
 	var content: Dictionary = run.events.last_battle.get("content", {})
-	if m.data.has("swap") or corpse == null or m.pick == &"" or String(content.get("enemy", "")) != String(m.pick):
+	if corpse == null or m.pick == &"" or String(content.get("enemy", "")) != String(m.pick):
 		return
-	var swap := {}
+	var swap: Dictionary = m.data.get_or_add("swap", {})
 	for inst: ItemInstance in corpse.items():
 		if _is_part(inst.def):
 			var two := _choices(run, inst)
 			if not two.is_empty():
 				swap[str(inst.uid)] = two
-	m.data["swap"] = swap     # 空的也记：头一回就这一次
 
 
 static func _is_part(def: ItemDef) -> bool:
@@ -130,7 +140,7 @@ static func _choices(run: RunState, inst: ItemInstance) -> Array:
 
 func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if m.data.has("swapped") or TradeKits.touched(inst):     # KIT-03：分猎包换过的那件不再换
+	if TradeKits.touched(inst):     # KIT-03：分猎包换过的那件不再换
 		return out
 	for id in (m.data.get("swap", {}) as Dictionary).get(str(inst.uid), []):
 		var def := m.run().items.get_def(StringName(String(id)))
@@ -143,11 +153,11 @@ func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 ## 换掉这一件：原位摆得下就在原位，不然另找地方；都放不下就不换、不扣这一次
 func swap_part(m: SpecialtyModule, inst: ItemInstance, def: ItemDef) -> String:
 	var run := m.run()
-	if m.data.has("swapped") or TradeKits.touched(inst) or not run.board.has_item(inst.uid):
+	if not (m.data.get("swap", {}) as Dictionary).has(str(inst.uid)) or TradeKits.touched(inst) or not run.board.has_item(inst.uid):
 		return ""
 	if not replace(run, inst, def):
 		return UiText.t("spec.trail_full") % Names.of(def)
-	m.data["swapped"] = String(def.id)
+	(m.data["swap"] as Dictionary).erase(str(inst.uid))     # 换来的那件不再换
 	m.updated.emit()
 	return UiText.t("spec.trail_done") % [Names.of(inst.def), Names.of(def)]
 

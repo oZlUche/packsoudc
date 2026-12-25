@@ -40,25 +40,31 @@ static func is_filled(inst: ItemInstance) -> bool:
 	return inst != null and inst.state.get(KEY) is Dictionary
 
 
-## 把 [param packed] 从 [param board] 上收进箱子。箱子得是借来的、空的、和它们在同一块棋盘上；有一件不在就整笔不做
+## 把 [param packed] 从 [param board] 上收进箱子。箱子得是借来的、和它们在同一块棋盘上（已经装着东西就接着装）；有一件不在就整笔不做
 static func fill(box: ItemInstance, packed: Array[ItemInstance], board: GridInventory) -> bool:
-	if not is_loan(box) or is_filled(box) or packed.is_empty() or board == null or board.get_item(box.uid) != box:
+	if not is_loan(box) or packed.is_empty() or board == null or board.get_item(box.uid) != box:
 		return false
 	for m in packed:
 		if m == null or m == box or board.get_item(m.uid) != m:
 			return false
-	var rows: Array = []
-	var heavy := 0
-	for m in packed:
-		rows.append(m.to_dict())
-		heavy += ItemWeight.of_in(m, null)
 	board.begin_batch()
 	for m in packed:
 		board.remove(m.uid)
-	box.state[KEY] = {"items": rows, "weight": heavy}
+	pack(box, packed)
 	board.end_batch()
 	board.touch()
 	return true
+
+
+## 把已经拿下棋盘的 [param packed] 写进箱子
+static func pack(box: ItemInstance, packed: Array[ItemInstance]) -> void:
+	var was: Dictionary = box.state.get(KEY, {})
+	var rows: Array = (was.get("items", []) as Array).duplicate()
+	var heavy := int(was.get("weight", 0))
+	for m in packed:
+		rows.append(m.to_dict())
+		heavy += ItemWeight.of_in(m, null)
+	box.state[KEY] = {"items": rows, "weight": heavy}
 
 
 ## 封着的东西有多重（没封 = 0）。箱子自己的重量另算

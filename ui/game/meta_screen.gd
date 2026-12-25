@@ -420,10 +420,34 @@ func _build_alchemy_page() -> void:     # 354：炼金页 —— 仓库挪到左
 		else:
 			say(text))
 	_alchemy.confirm_asked.connect(func(batch: Array[Dictionary], go: Callable): show_precious(batch, go, "alchemy"))
+	_alchemy.gifted.connect(_show_transmuted)
+	_alchemy.transmute_opened.connect(func(): say_once(&"guide.transmute", UiText.t("guide.transmute"), "transmute"))
 	al_page.add_child(_alchemy)
 	_shelf_title.get_parent().add_child(_alchemy.tools)
 	_alchemy.tools.visible = false
 	_pages["alchemy"] = al_page
+
+
+## 转换换来的：每种一张图，几件写在下面
+func _show_transmuted(got: Array) -> void:
+	var n := {}
+	for it: ItemInstance in got:
+		n[it.def] = int(n.get(it.def, 0)) + 1
+	var grid := GridContainer.new()
+	grid.columns = mini(5, n.size())
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 10)
+	for def: ItemDef in n:
+		var cell := _vbox(2)
+		var icon := _gift_icon(def)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cell.add_child(icon)
+		var name_ := _label("%s ×%d" % [Names.of(def), n[def]], 16, UiPalette.rarity_color(def.rarity))
+		name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(name_)
+		grid.add_child(cell)
+	_camp_gift_page(null, grid, UiText.t("letters.stored"))
+	_refresh()
 
 
 func _build_pantheon_page() -> void:     # 377：万神院页（只看：已解锁的神、各档；占位，等 UI设计 的样张 B）
@@ -724,7 +748,7 @@ func sell_strip() -> SellStrip:
 ## 点了一件勾不上的：告示说为什么
 func _on_pick_refused(item: ItemInstance) -> void:
 	if alchemy_mode():     # 354
-		say(UiText.t("alchemy.why_" + Alchemy.why_not(item)) % Names.of(item.def))
+		say(_alchemy.refusal(item))
 		return
 	say(UiText.t("sell.no_locked" if item.is_locked_by_player() else "sell.no_fav") % Names.of(item.def))
 #endregion
@@ -2457,7 +2481,7 @@ func show_tab(p_name: String) -> void:
 		_fill_locked(StringName(shown))     # 342 B2：没开放 —— 入口照常，页里换成说明板
 		shown = "locked"
 	if _shelf != null and _alchemy != null and (shown == "alchemy") != alchemy_mode():     # 354：进炼金页勾素材，离开清掉
-		_shelf.set_select_mode(shown == "alchemy", AlchemyPanelScript.rule() if shown == "alchemy" else Callable())
+		_shelf.set_select_mode(shown == "alchemy", _alchemy.rule() if shown == "alchemy" else Callable())
 	if shown == "tech":
 		_ensure_tech()
 	if _tab != "" and shown != was:

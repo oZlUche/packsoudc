@@ -60,6 +60,8 @@ var more_stock: int = 0
 ## NIGHT-01：开张时另外摆几件史诗
 var epics: int = 0
 var sell_mult: float = 1.0
+## 行商执照：`func(inst) -> int`，这一件卖价多百分之几；没接 = 不加
+var found_bonus: Callable = Callable()
 ## 209：章节的包池（开张时可能摆一个包）；null = 不卖包
 var bag_pool: BagPool = null
 ## 160 补一：往腰带里放（`func(id, count) -> int`，[NodeEvents] 接 `belt_grant` hook）；没接 = 随身格上不了桌
@@ -211,10 +213,15 @@ static func price_of_value(def: ItemDef, v: int, p_rules: EconomyRules, p_mult: 
 ## 246 补充二：给了 [param inst] 且它碎了，单件定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
+	var price := 0
 	if odd == OddShop.WEIGH and def != null:
-		return OddShop.WEIGH_PAYS * (OddShop.weight(inst) if inst != null else maxi(1, ItemWeight.of(def)))
-	var plain := _plain_sell_price(def, inst)
-	return plain if sell_mult == 1.0 else floori(plain * sell_mult + 0.000001)
+		price = OddShop.WEIGH_PAYS * (OddShop.weight(inst) if inst != null else maxi(1, ItemWeight.of(def)))
+	else:
+		price = _plain_sell_price(def, inst)
+		if sell_mult != 1.0:
+			price = floori(price * sell_mult + 0.000001)
+	var more := int(found_bonus.call(inst)) if inst != null and found_bonus.is_valid() else 0
+	return price if more == 0 else floori(price * (100 + more) / 100.0)
 
 
 func _plain_sell_price(def: ItemDef, inst: ItemInstance) -> int:

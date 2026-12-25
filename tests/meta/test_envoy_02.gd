@@ -101,39 +101,16 @@ static func run_order(t: TestCase) -> void:
 
 
 static func run_pact(t: TestCase) -> void:
-	t.begin("ENVOY-02 · 关税协定：99 声望只有一种交法；协定交货多一成、箱子留着；第二件也一成；合计不过 30 金；存读一样")
-	t.eq([Licence.bonus_of(100, 10), Licence.bonus_of(500, 10), Licence.bonus_of(500, 10, 25), Licence.bonus_of(500, 10, 30)], [10, 30, 5, 0], "一成，两回合计封顶")
+	t.begin("ENVOY-02 · 关税协定：100 声望起捡到的货多卖三成；开了就跟着局存")
 	var c := TestSupport.load_content("free_mode")
 	for rep: int in [99, 100]:
 		var got := E1._trade(c, rep)
+		var f: GameFlow = got[0]
 		var s: RunState = got[1]
-		var m := SpecialtyModule.of(s)
-		var eff = m.effect()
-		s.board.try_add(LoanCase.make(s.items.get_def(Licence.CRATE)), true)
-		var box := Licence.crate_of(s)
 		var one := E1._give(s, &"wooden_idol")
 		var shop := E1._open(s, int(got[2][0]))
-		var p1 := shop.sell_price_of(one.def, one)
-		eff.seal(m, one)
-		E1._open(s, int(got[2][1]))
-		t.eq(m.actions(box).size(), 1 if rep == 99 else 2, "%d 声望几种交法" % rep)
-		if rep == 99:
-			t.eq(eff.deliver(m, true), "", "没开协定")
-			Support.cleanup(E1.PREFIX)
-			continue
-		var had := s.wallet.balance
-		t.check(eff.deliver(m, true) != "", "按协定交")
-		t.eq([s.wallet.balance - had, Licence.crate_of(s) == box, LoanCase.is_filled(box)], [p1 + Licence.bonus_of(p1, 10), true, false], "多一成，箱子空着留下")
-		var two := E1._give(s, &"stone_figurine")
-		var p2 := s.events.current_shop.sell_price_of(two.def, two)
-		t.check(eff.seal(m, two) != "", "再封一件")
-		var f: GameFlow = got[0]
+		t.eq(int(shop.found_bonus.call(one)), 20 if rep == 99 else 30, "%d 声望多几成" % rep)
 		var back := RunSave.from_text(RunSave.to_text(s), f.items, f.enemies, f.sets)
-		t.eq(SpecialtyModule.of(back).data, m.data, "存读一样")
+		t.eq(Licence.pct_of(SpecialtyModule.of(back)), 20 if rep == 99 else 30, "存读一样")
 		back.dispose()
-		E1._open(s, int(got[2][0]))
-		t.eq(m.actions(box).size(), 1, "第二回只有一种交法")
-		had = s.wallet.balance
-		t.check(eff.deliver(m) != "", "交第二件")
-		t.eq([s.wallet.balance - had, Licence.crate_of(s)], [p2 + Licence.bonus_of(p2, 10, int(m.data[Licence.PACT_GOT])), null], "也只多一成，箱子交走")
 		Support.cleanup(E1.PREFIX)

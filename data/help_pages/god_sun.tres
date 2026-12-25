@@ -10,7 +10,7 @@ display_names = {
 "en": "The Sun God"
 }
 category = &"faith"
-order = 9
+order = 10
 text = "{faith:sun}掌管太阳、月亮与周而复始的秩序，西方蛮族信奉祂。
 
 【日月】从白昼开始，每隔 {faith_perk:sun:sun_cycle:base_sec} 秒昼夜交替。白昼造成的伤害提高 {faith_perk:sun:sun_cycle:day_damage}%，黑夜急速提高 {faith_perk:sun:sun_cycle:night_haste}%。

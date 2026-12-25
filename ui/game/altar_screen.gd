@@ -286,7 +286,7 @@ func special(perk: FaithPerk) -> String:
 	if line != "":
 		say(line)
 		flow.save()
-		if not perk.altar_spends():     # FACTION-02：不占机会的做完还留在神坛上
+		if not perk.altar_spends() or AltarModule.of(flow.run).pilgrim_left():     # FACTION-02：不占机会的做完、巡礼那一次还没用，都留在神坛上
 			_rebuild_actions()
 			_refresh()
 			return line
@@ -361,7 +361,8 @@ func _rebuild_actions() -> void:
 		if b is StoneChip:
 			(b as StoneChip).set_state_ink("disabled", STELE_DISABLED_INK)
 		var why := perk.altar_available(run, _node)
-		b.disabled = why != "" or not _altar_open()
+		b.disabled = why != "" or not AltarModule.of(run).can_do(perk)
+		b.set_meta("perk", perk)
 		b.tooltip_text = why if why != "" else perk.describe() + "\n" + UiText.t("altar.actions")     # 226 批二：「特殊操作（二选一……）」那行删了，括号里的话进按钮悬浮窗
 		arow.add_child(b)
 		if not perk.altar_options().is_empty():
@@ -482,7 +483,7 @@ func _refresh() -> void:
 	if _compress_btn != null:
 		_compress_btn.disabled = not open_ or not _table.items().any(func(i: ItemInstance) -> bool: return EarthHeavenPerk.can_compress(run, i))
 	for b in _action_btns:
-		(b as Button).disabled = (b as Button).disabled or not open_     # 【改信】不在这里面：用过的神坛也能改
+		(b as Button).disabled = (b as Button).disabled or not AltarModule.of(run).can_do((b as Button).get_meta("perk"))     # 【改信】不在这里面：用过的神坛也能改
 
 
 ## 101：神坛是一局的模块（没装 = 这一局没有神坛）

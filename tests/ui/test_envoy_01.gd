@@ -77,16 +77,16 @@ static func frame_camp(t: TestCase, root: Window) -> void:
 
 
 static func frame_licence(t: TestCase, root: Window) -> void:
-	t.begin("ENVOY-01 · 出征页：选行商执照，货箱摆上棋盘；带进局里")
+	t.begin("ENVOY-01 · 出征页：选行商执照，不占背包；带进局里")
 	var game = _game(root, 50, M.EARLY)
 	var flow: GameFlow = game.flow
 	var setup = F._setup(game)
 	setup.open_bar(setup.BAR_SPECIALTY)
 	t.check(setup._spec_picker.find_child("Spec_envoy", true, false) != null, "列出来")
 	t.check(setup.choose_specialty(M.ENVOY), "选上：%s" % setup.specialty_why(M.ENVOY, &""))
-	t.eq(setup._loan_box().def.id, &"envoy_crate", "借一只封签货箱")
+	t.check(setup._loan_box() == null, "不占背包")
 	var run: RunState = F._depart(t, game, setup)
-	t.check(M.Licence.crate_of(run) != null and RouteQuoteModule.of(run) != null, "进局：箱子在，50 声望能打听")
+	t.check(SpecialtyModule.of(run) != null and RouteQuoteModule.of(run) != null, "进局：50 声望能打听")
 	var shops: Array = M.Licence._shops(run.map, run.travel.current_id)
 	run.travel.current_id = shops[0]
 	run.events._open_shop(run.map.get_node(shops[0]))

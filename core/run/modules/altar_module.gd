@@ -28,7 +28,7 @@ var stat_bonus: Dictionary = {}
 ## 105：特殊操作攒的**标准轴层数**（轴 → 累计层数；日神祈祷攒的「炽烈」）。
 ## 开战时由 [method RunState.compile_player] 填进 [member CompileInput.axes]，种在系统层（常驻，净化洗不掉）
 var axis_bonus: Dictionary = {}
-## JOINT-03：这座神坛上用过哪一种从外面带来的赐福办法（点号 → 名字）。同一座只能用一种：晶石献仪、行愿袋、抄经夹、巡礼
+## JOINT-03：这座神坛上用过哪一种从外面带来的赐福办法（点号 → 名字）。同一座只能用一种：晶石献仪、行愿袋、抄经夹
 var aided: Dictionary = {}
 
 
@@ -148,9 +148,19 @@ func actions() -> Array[FaithPerk]:
 	return out
 
 
+## 神坛的机会还在，或者 [param p] 是巡礼多出来的那一次（机会用掉了也能做，人还在这儿就行）
+func can_do(p: FaithPerk) -> bool:
+	return is_open() or (p is PilgrimPerk and not paused and _run != null and _run.travel != null and node >= 0 and _run.travel.current_id == node and _run.active_faith() != null)
+
+
+## 巡礼那一次还没用、而且有东西可给：神坛先别关
+func pilgrim_left() -> bool:
+	return actions().any(func(p: FaithPerk) -> bool: return p is PilgrimPerk and can_do(p) and p.altar_available(_run, null) == "")
+
+
 ## 做一个神坛特殊操作：这一次机会用掉（这个点上不能再献祭 / 再操作）。返回给日志的一句；空 = 没做
 func special(p: FaithPerk, at_node: MapNode, option: StringName = &"") -> String:
-	if p == null or not is_open() or not actions().has(p) or p.altar_available(_run, at_node) != "":
+	if p == null or not can_do(p) or not actions().has(p) or p.altar_available(_run, at_node) != "":
 		return ""
 	var line := p.altar_apply(_run, at_node, option)
 	if line == "":

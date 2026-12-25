@@ -174,9 +174,9 @@ script = ExtResource("20_pyyvh")
 
 [sub_resource type="Resource" id="Resource_e3q0n"]
 script = ExtResource("1_upvsa")
-label = "把封好的口粮给伤员，问下一处歇脚的地方"
+label = "帮伤员包扎，问下一处歇脚的地方"
 labels = {
-"en": "Give the sealed ration to the wounded, ask for the next rest spot"
+"en": "Tend the wounded, ask for the next rest spot"
 }
 hide_when_locked = true
 requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_6d8to")])
@@ -192,9 +192,9 @@ kind = &"extract"
 
 [sub_resource type="Resource" id="Resource_7kdo0"]
 script = ExtResource("1_upvsa")
-label = "把封好的口粮给伤员，问撤离点"
+label = "帮伤员包扎，问撤离点"
 labels = {
-"en": "Give the sealed ration to the wounded, ask for an extraction point"
+"en": "Tend the wounded, ask for an extraction point"
 }
 hide_when_locked = true
 requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_arr24")])

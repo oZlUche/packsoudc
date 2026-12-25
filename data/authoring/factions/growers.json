@@ -36,9 +36,9 @@
         "names": {
           "en": "Seed Keeper"
         },
-        "text": "借一只占 {cells} 格的种袋。途中得到的作物能封进 {count} 件，带出去后留着它，或换成另一种同档的作物。",
+        "text": "途中捡到的作物，带出去时每件多得 {count} 件，件数不限。",
         "texts": {
-          "en": "Borrow a {cells}-cell seed bag. Seal {count} crop found on the run, then extract to keep it or swap it for another of the same rarity."
+          "en": "Each crop found on the way brings {count} more of its kind when you extract. No limit."
         }
       }
     },

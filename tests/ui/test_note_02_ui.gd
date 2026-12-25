@@ -48,9 +48,9 @@ static func frame_trip(t: TestCase, root: Window) -> void:
 		return
 	t.eq(parcel.def.cell_count(), 2, "占 2 格")
 	t.check(not setup.carried().has(parcel) and not setup.carry_out(parcel.uid) and not setup._allow_drop(parcel, flow.meta.warehouse), "不算自己带的，进不了仓库")
-	t.check(setup.choose_specialty(&"legion") and setup._loan_box() != null and setup._parcel() == parcel, "和工具箱各占各的")
+	t.check(setup.choose_specialty(&"legion") and setup._parcel() == parcel, "带专精不影响货捆")
 	setup.choose_specialty(&"")
-	t.check(setup._loan_box() == null and setup._parcel() == parcel, "专精换掉，货捆还在")
+	t.check(setup._parcel() == parcel, "专精换掉，货捆还在")
 	var meal := TF._bring(setup, &"dried_fruit")
 	t.not_null(meal, "带上一份普通餐食")
 	var run := TF._depart(t, game, setup)

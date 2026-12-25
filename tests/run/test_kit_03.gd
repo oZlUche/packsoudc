@@ -121,7 +121,10 @@ static func run_shears(t: TestCase) -> void:
 			t.check(trade.pick(cut, _offer(trade, cut, a.uid, true)) and trade.confirm(cut), "标记黑豆")
 			t.check(trade._offers(cut).all(func(o: Dictionary) -> bool: return o["to"] == &""), "标过就不能换种")
 			t.eq(trade.why(cut), "field.used" if tier == 3 else "", "紫一种、金两种")
-			t.check(not (preload("res://core/run/specialties/growers.gd").new() as SwapCaseEffect).fits(run, a), "采种人不收")
+			var spec := SpecialtyModule.new()
+			spec._run = run
+			run.record_source(a, "search")
+			t.eq(Specialties.effect_of(&"growers").extra_of(spec, a), null, "采种人不算这件")
 			if tier == 4:
 				t.check(trade.pick(cut, _offer(trade, cut, b.uid, true)) and trade.confirm(cut), "再标薄荷")
 				t.eq(trade.why(cut), "field.used", "两种标满")

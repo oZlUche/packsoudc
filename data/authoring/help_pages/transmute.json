@@ -1,0 +1,33 @@
+{
+  "id": "transmute",
+  "display_name": "炼金转换",
+  "display_names": {
+    "en": "Transmutation"
+  },
+  "category": "meta",
+  "order": 8,
+  "text": "把作物或晶石随机变成同稀有度的另一种，一次能放很多件，食材仓库里的也算。\n\n每件付一些万物之尘，至少是它价值的 {rule:transmute_min}。平均会变得更值钱的，收得更多。晶石剩的次数跟过去。",
+  "texts": {
+    "en": "Turn crops or crystals into a random other of the same rarity, many at once. Your pantry counts too.\n\nEach costs Omnires, at least {rule:transmute_min} of its value, and more if the result is worth more on average. Crystals keep their remaining charges."
+  },
+  "related": [
+    "camp_facilities",
+    "warehouse"
+  ],
+  "where": "后勤的炼金页，点【转换】。",
+  "wheres": {
+    "en": "On the Alchemy page in Logistics, under Transmute."
+  },
+  "aliases": [
+    "转换",
+    "换作物",
+    "换晶石",
+    "变成别的",
+    "随机换",
+    "同稀有度",
+    "convert",
+    "swap crops",
+    "reroll"
+  ],
+  "group": "camp_place"
+}

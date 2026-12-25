@@ -10,7 +10,7 @@ display_names = {
 "en": "Brewing Barrel"
 }
 category = &"meta"
-order = 8
+order = 9
 text = "食材放进桶里，过几趟出征再开，能得几瓶酒水。酿成什么只看怎么摆，不看先后。
 
 摆满 {rule:brew_cells} 格才封得上，一次开出 {rule:brew_bottles} 瓶。没到时候就开，只有普通的一瓶。放满两倍的时间是陈酿，效果更强。
