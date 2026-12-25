@@ -99,7 +99,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 
 
 static func frame_dial(t: TestCase, root: Window) -> void:
-	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 52，托座嵌进石面），倒计时那件在栏里只画扇面 / 指针 / 轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
+	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 52，晷面从栏下沿挂出来），倒计时那件在栏里只画扇面 / 指针 / 轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)

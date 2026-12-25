@@ -36,6 +36,7 @@
   "pivot": [122, 16],
   "radius": 96,
   "face_radius": 104,
+  "face_top": 36,
   "sweep": "lower semicircle: 180° = left end, 90° = straight down, 0° = right end; point = pivot + (cos a, +sin a) * r (y down). size / pivot / radius in design px (art is 2x); hand / hub pivots in art px",
   "hand": {
    "files": {
