@@ -1049,6 +1049,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	_draw_rack_turns()
 	OddBagMarks.over(self)     # BAG-PACK-04
 	if show_adjacency:
 		CharmMarks.over(self)     # CHARM-01
@@ -1269,6 +1270,20 @@ func _draw_pack_marks() -> void:
 			draw_colored_polygon(pts, UiPalette.GOOD)
 		pts.append(pts[0])
 		draw_polyline(pts, UiPalette.GOOD if m["on"] else Color(1, 1, 1, 0.55), 1.5, true)
+
+
+## 轮转架：每件武器最左最上那一格的左上角写它第几个出手
+func _draw_rack_turns() -> void:
+	var turns := PackRules.turns(inventory)
+	var f := UiPalette.cjk_font()
+	var px := clampi(roundi(cell_px * 0.3), 13, 22)
+	for uid in turns:
+		var c := cell_origin_px(RotaryRack.first_cell(inventory.get_item(uid))) + Vector2.ONE * px * 0.8
+		draw_circle(c, px * 0.68, EROSION_PLATE)
+		draw_arc(c, px * 0.68, 0.0, TAU, 24, UiPalette.GOOD, 1.5, true)
+		var text := str(turns[uid])
+		var wide := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		draw_string(f, c + Vector2(-wide * 0.5, (f.get_ascent(px) - f.get_descent(px)) * 0.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, EROSION_PLATE_INK)
 
 
 ## GARDENER-03：手上这件要是能放，就按放下去之后的摆法算；没在拖就是现在的摆法

@@ -32,6 +32,7 @@ func resolve(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	for uid in gone:
 		owner.fallen[uid] = true
 		ctx.schedule.delay_item(owner.side, uid, FOREVER, true)
+		RotaryRack.gone(ctx, owner, uid)
 		owner.block_layers = owner.block_layers.filter(func(l: Dictionary) -> bool: return int(l["uid"]) != uid)
 		owner.aegis_layers = owner.aegis_layers.filter(func(l: Dictionary) -> bool: return int(l["uid"]) != uid)
 	owner.mark_dirty()

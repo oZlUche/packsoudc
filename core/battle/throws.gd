@@ -94,6 +94,8 @@ func throw_away(ctx: RuleContext, uid: int, flight: int, delay: int = 0) -> void
 		battle.schedule.delay_item(who.side, uid, flight, true)
 		if ready != null and rt.state[CooldownCadence.READY_AT] == ready:
 			rt.state[CooldownCadence.READY_AT] = int(ready) + flight     # 正在出手的这条还没排回去
+	if ctx.source_uid() != uid or ctx.kind != RuleEngine.KIND_AUTO:
+		RotaryRack.gone(battle, who, uid)
 	_shift(who, _wanted())
 	battle.emit(BattleEvent.EFFECT_RESOLVED, who.side, {"effect": EFFECT, "phase": OUT, "uid": ctx.source_uid(), "target": uid, "fp": flight})
 

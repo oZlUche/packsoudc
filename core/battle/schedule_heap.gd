@@ -62,6 +62,17 @@ func pop() -> Array:
 	return top
 
 
+## 拿掉某条规则排着的那一条；没排着就什么也不做
+func drop(rt: RuleRuntime) -> void:
+	var left := _items.filter(func(it: Array) -> bool: return it[RULE] != rt)
+	if left.size() == _items.size():
+		return
+	_items = left
+	@warning_ignore("integer_division")
+	for i in range(_items.size() / 2 - 1, -1, -1):
+		_sift_down(i)
+
+
 func _sift_down(start: int) -> void:
 	var i := start
 	var n := _items.size()

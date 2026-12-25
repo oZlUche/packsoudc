@@ -275,6 +275,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	BoardStack.compile_into(spec, board)     # STACK-01：被压着的按露出来的面积折减，放在加成都算完之后
 	if board != null and not inp.wild:
 		Charms.compile_into(spec, board)     # CHARM-01
+	if board != null and board.requires_bag:
+		RotaryRack.compile_into(spec, board)     # 排在最后：迟到扣、穿梭匣、机关匣、封字符管着的不上架
 
 	# --- 8. 整单位 ---
 	for mod in inp.baseline_mods:     # 基线修饰（食物护甲、`stat_mod(baseline)`）

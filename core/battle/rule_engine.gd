@@ -35,6 +35,9 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	rc.kind = KIND_AUTO
 	if LateClasp.hold(ctx, owner, rt, rc):
 		return false     # UNIQUE-02：攒着，到第 4 秒再打
+	var rack := RotaryRack.of(owner, rt)
+	if rack != null and rack.waits(ctx, owner, rt, rc):
+		return false
 
 	if not rule.cadence.can_fire(rc, ctx.now):
 		# 理论上不该发生（是按就绪时刻弹出的）。保险起见也要重新入堆，
@@ -45,6 +48,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 		return false
 	rule.cadence.commit(rc, ctx.now)
 	LateClasp.after_commit(ctx, rt, rc)
+	if rack != null:
+		rack.committed(ctx, owner, rt, rc)
 	var fired := _settle(ctx, owner, rt, rc, null)
 	LateClasp.after_settle(ctx, owner, rt, fired)
 	if fired and rt.buff == null and owner.role != null:
@@ -55,7 +60,10 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
 	if rc.opponent() != null and rc.opponent().trick != null:
 		rc.opponent().trick.foe_fired(rc)     # HUNTER-03
-	_reschedule(ctx, rt, rc)
+	if rack != null:
+		rack.pass_on(ctx, owner, rt, fired)
+	else:
+		_reschedule(ctx, rt, rc)
 	if fired and rt.buff == null and owner.role != null:
 		owner.role.fired(rc)     # 478
 	# 175 补充四：流血这类「每次结算后减半」的状态 —— 自己的周期规则跳完一次就减半（扣层那条不算）

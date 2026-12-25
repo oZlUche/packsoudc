@@ -62,6 +62,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["throws"] = spec.throws.data()
 	if not spec.shuttle.is_empty():     # BAG-PACK-03：同上
 		out["shuttle"] = spec.shuttle.duplicate()
+	if not spec.racks.is_empty():     # 轮转架：同上
+		out["racks"] = spec.racks.duplicate(true)
 	if spec.colossus:
 		out["colossus_load"] = spec.colossus_load
 	if spec.thunder_damage > 0:     # MAP03-C
@@ -136,6 +138,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	var shuttle: Dictionary = d.get("shuttle", {})
 	for k in shuttle:
 		spec.shuttle[int(k)] = int(shuttle[k])
+	for on: Array in d.get("racks", []):
+		spec.racks.append(on.map(func(u: Variant) -> int: return int(u)))
 	if d.has("colossus_load"):
 		spec.colossus = true
 		spec.colossus_load = int(d["colossus_load"])

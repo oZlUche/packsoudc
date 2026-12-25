@@ -120,6 +120,8 @@ var throws: ThrowPlan = null
 var shuttle: Dictionary = {}
 ## 穿梭匣里自己不再出手的左件 uid（右边没有武器的也在内）。只给每秒伤害的估算用，结算不读
 var shuttled: Array[int] = []
+## 轮转架（[RotaryRack]）：每只架上的武器 uid，按出手先后
+var racks: Array[Array] = []
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []
@@ -272,7 +274,14 @@ func stats_with_opening(it: CompiledItem) -> StatSet:
 ## 一件道具的预估 DPS（算上开战 buff）
 func estimated_dps_of(it: CompiledItem) -> float:
 	var dps := it.estimated_dps(stats_with_opening(it))
+	if dps > 0.0 and not racks.is_empty():
+		dps *= RotaryRack.pace(self, it.source_uid, _self_hz) * RotaryRack.follow_mult(self, it.source_uid)
 	return dps * _shuttle_pace(it) if dps > 0.0 and shuttled.has(it.source_uid) else dps
+
+
+## 架上这件每秒出手几次，是它自己出手时的几倍；不在架上 = 1（耐力估算读它）
+func rack_pace(uid: int) -> float:
+	return RotaryRack.pace(self, uid, _self_hz) if not racks.is_empty() else 1.0
 
 
 ## 穿梭匣左件的每秒伤害是它自己出手时的几成：等右边哪把武器出手时它正好冷却完，带出来的那一下更疼。右边没有武器 = 0
