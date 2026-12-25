@@ -5,9 +5,9 @@
   "display_names": {
     "en": "Mechanist"
   },
-  "description": "机关匣右侧的匕首出手时带动左侧的棘轮锤。两件各付耐力。另配皮革包和伤药。",
+  "description": "自带机关匣和棘轮锤。匣内右侧的武器出手时，带动左侧的武器，两件各付耐力。记得自带武器。",
   "descriptions": {
-    "en": "The knife on the right drives the ratchet hammer on the left. Both spend stamina. Also carries a leather bag and salve."
+    "en": "Always carries a gear case and a ratchet hammer. A weapon on the right of the case drives the one on the left. Both spend stamina. Bring your own weapon."
   },
   "base_stats": {
     "max_hp": 170,
@@ -15,6 +15,9 @@
     "regen_stamina": 9
   },
   "vitality_max": 4,
+  "starting_bags": [
+    "bag_leather"
+  ],
   "loan_kit": [
     {
       "id": "gear_case",
@@ -22,23 +25,8 @@
       "y": 0
     },
     {
-      "id": "bag_leather",
-      "x": 3,
-      "y": 0
-    },
-    {
       "id": "ratchet_hammer",
       "x": 0,
-      "y": 0
-    },
-    {
-      "id": "knife",
-      "x": 1,
-      "y": 0
-    },
-    {
-      "id": "salve",
-      "x": 3,
       "y": 0
     }
   ],

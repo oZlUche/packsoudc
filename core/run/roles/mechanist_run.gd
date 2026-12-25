@@ -11,6 +11,10 @@ func card_art() -> String:
 	return "level/card_weapon_haste"
 
 
+func bags_were_lent() -> bool:
+	return true
+
+
 func kit_skill() -> Dictionary:
 	return {"active": false,
 		"name": {"zh":"随身机关匣", "en":"Gear Case"},

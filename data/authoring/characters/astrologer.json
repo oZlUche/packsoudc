@@ -5,44 +5,22 @@
   "display_names": {
     "en": "Astrologer"
   },
-  "description": "每趟携带星轨仪、皮革包、制式短剑、纱布、伤药和磨刀石。可在地图上改星，改变前路。",
+  "description": "自带星轨仪。可在地图上改星，改变前路。记得自带武器。",
   "descriptions": {
-    "en": "Carries a star chart, leather bag, sword, bandage, salve and whetstone. Change upcoming encounters on the map."
+    "en": "Always carries a star chart. Change upcoming encounters on the map. Bring your own weapon."
   },
   "base_stats": {
     "max_hp": 185,
     "max_stamina": 110,
     "regen_stamina": 8
   },
+  "starting_bags": [
+    "bag_leather"
+  ],
   "loan_kit": [
     {
       "id": "star_ruler",
       "x": 0,
-      "y": 0
-    },
-    {
-      "id": "bag_leather",
-      "x": 4,
-      "y": 0
-    },
-    {
-      "id": "bandage",
-      "x": 0,
-      "y": 0
-    },
-    {
-      "id": "salve",
-      "x": 1,
-      "y": 0
-    },
-    {
-      "id": "whetstone",
-      "x": 2,
-      "y": 0
-    },
-    {
-      "id": "shortsword",
-      "x": 4,
       "y": 0
     }
   ],

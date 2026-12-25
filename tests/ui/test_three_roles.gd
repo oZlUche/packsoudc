@@ -66,6 +66,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var loans := r.board.items().filter(func(it: ItemInstance) -> bool: return it.is_pinned())
 	print(id, " loans=", loans.map(func(it): return it.def.id))
 	t.eq(loans.size(), ch.loan_kit.size(), "配发唯一")
+	S.fill_kit(t, r)
 	var lv := LevelModule.of(r)
 	_check_pool(t, r, lv)
 	var cards := lv.offer()

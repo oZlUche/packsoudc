@@ -117,6 +117,12 @@ static func run_meta_rack(t: TestCase) -> void:
 	t.eq(back.rack.to_save(), m.rack.to_save(), "包架读回来一样")
 	t.check(back.bag_grants.has(&"t_225"), "发过的不再发")
 	t.eq(JSON.stringify(back.to_dict()), JSON.stringify(d), "整份存档逐字节一样")
+	var old := d.duplicate(true)
+	old.erase(MetaState.KIT_BAGS)
+	old["bag_grants"] = ["t_225", "astrologer", "brutus"]
+	t.eq(MetaState.from_dict(old, db, m.rules).bag_grants, [&"t_225", &"brutus"] as Array[StringName], "老档：占星师的皮革包原先是借的，下次选他补发")
+	old[MetaState.KIT_BAGS] = 1
+	t.check(MetaState.from_dict(old, db, m.rules).bag_grants.has(&"astrologer"), "新档：发过的不再发")
 	t.check(back.allocate_uid() > m.rack.items().map(func(i): return (i as ItemInstance).uid).max(), "局外号段在包架的 uid 后面")
 
 

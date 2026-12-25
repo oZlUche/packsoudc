@@ -21,6 +21,10 @@ func card_art() -> String:
 	return "level/card_element_echo"
 
 
+func bags_were_lent() -> bool:
+	return true
+
+
 func kit_skill() -> Dictionary:
 	return {"active": true,
 		"name": {"zh":"改星 · 星轨仪", "en":"Rechart · Star Chart"},
