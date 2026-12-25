@@ -33,6 +33,7 @@
   "bagless": true,
   "loot_chance": {
     "boar_belly": 0.5,
-    "pet_tusk_piglet": 0.05
+    "pet_tusk_piglet": 0.05,
+    "husk_boar": 0.6
   }
 }
