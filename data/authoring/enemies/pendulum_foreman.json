@@ -37,7 +37,6 @@
     5
   ],
   "species": "construct",
-  "main_damage": 0.878,
   "bagless": true,
   "immune_buffs": [
     "bleed",
@@ -47,5 +46,6 @@
   ],
   "loot_filler": [
     "brass_gear"
-  ]
+  ],
+  "main_damage": 0.878
 }
