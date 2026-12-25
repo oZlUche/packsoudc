@@ -22,6 +22,10 @@ const PANEL_MARGIN := 40
 const DECK_H := 88.0
 const KEY_SIZE := Vector2(100, 40)
 const KEY_FONT := 17
+const KEY_FONT_MIN := 13
+const KEY_ROW_GAP := 6
+var _leave: HFlowContainer = null
+var _prep: HFlowContainer = null
 const COL_GAP := 8
 const BARS_H := 64.0
 ## 生命和耐力画成条了，签只剩这几张
@@ -48,6 +52,7 @@ var _missing_dial: MissingDial     # HOUR-BOSS-03
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在铜章下面的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
+const REHEARSAL_W := 300.0     # 一次一行，不折
 var _slip_btn: Button = null
 ## COLLECTOR-03 收藏家【私人商店】
 var _shop_btn: Button = null
@@ -141,7 +146,7 @@ func open(payload: Dictionary) -> void:
 	var under := _hbox(0)     # 棋盘下面的几行字：两边一样高，不把哪块棋盘顶歪
 	col.add_child(under)
 	var my_notes := _side_column(under)
-	var between := Control.new()
+	var between := _vbox(0)
 	between.custom_minimum_size.x = _lane.custom_minimum_size.x
 	between.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	between.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -225,6 +230,7 @@ func open(payload: Dictionary) -> void:
 	var deck := _hbox(0)
 	deck.custom_minimum_size.y = DECK_H
 	var leave := _key_zone(deck, "KeysLeave")
+	_leave = leave
 	var opening := _vbox(6)
 	opening.custom_minimum_size.x = _lane.custom_minimum_size.x
 	opening.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -233,6 +239,7 @@ func open(payload: Dictionary) -> void:
 	var starts := _key_flow("KeysStart")
 	opening.add_child(starts)
 	var prep := _key_zone(deck, "KeysReady")
+	_prep = prep
 	if bool(_escape_view.get("shown", false)):
 		var sure := bool(_escape_view["sure"])
 		var slip_away := String(_escape_view["act"]) == P07ActionLedger.A_SLIP     # A2：这次偷到了东西 = 保证溜走，耗 1
@@ -402,29 +409,27 @@ func open(payload: Dictionary) -> void:
 			_detour_btn = _key(Curation.detour_label(flow.run), func(): detour())
 			_detour_btn.name = "CollectorDetour"
 			leave.add_child(_detour_btn)
-		# COLLECTOR-05：键和那一行叠在一起，不另占高度
-		var stake_box := _vbox(4)
+		# COLLECTOR-05：那两行写在中间、和展柜那两行并排，键那几块不长高
 		if not CollectorWealth.tiers(flow.run).is_empty():
 			_throw_btn = _key("", cycle_throw)
 			_throw_btn.name = "ThrowKey"
 			_throw_btn.tooltip_text = UiText.t("role.throw_tip")
-			stake_box.add_child(_throw_btn)
-		_wealth = _wrapped("", 13, UiTheme.INK, WEALTH_W)
+			prep.add_child(_throw_btn)
+		_wealth = _wrapped("", 13, UiTheme.INK, minf(WEALTH_W, _middle_width()))
 		_wealth.name = "CollectorWealth"
-		stake_box.add_child(_wealth)
-		prep.add_child(stake_box)
-	if KnackModule.level_of(flow.run, KnackModule.REHEARSE) > 0:     # TECH-NEW-01【预演】：算过的写在键上面
-		var box := _vbox(4)
-		_rehearsal = _wrapped("", 13, UiTheme.INK, WHY_W)
+		_wealth.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		between.add_child(_wealth)
+	if KnackModule.level_of(flow.run, KnackModule.REHEARSE) > 0:     # TECH-NEW-01【预演】：算过的写在铜章下面的便条上，键那几块不长高
+		_rehearsal = _wrapped("", 13, UiTheme.INK, minf(REHEARSAL_W, _middle_width() - 24.0))
 		_rehearsal.name = "RehearsalRows"
 		_rehearsal_box = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 12, 18, 12, 8)
 		UiTheme.apply_tone(_rehearsal_box, UiTheme.PANEL_SUMMARY_NOTE)
 		_rehearsal_box.add_child(_rehearsal)
-		box.add_child(_rehearsal_box)
+		_rehearsal_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		notes.add_child(_rehearsal_box)
 		_rehearse_btn = UiTheme.make_stone_button("", rehearse, false, Vector2(100, 36), 16)     # 和旁边【偷袭】【退回】同一种平石键
 		_rehearse_btn.name = "RehearseKey"
-		box.add_child(_rehearse_btn)
-		prep.add_child(box)
+		prep.add_child(_rehearse_btn)
 	var guild := GuildModule.of(flow.run)
 	if guild != null and guild.can_release():     # GUILD-02：纸条标着的野兽，能放它走
 		_release_btn = _key(UiText.t("guild.release"), func(): flow.release_beast())
@@ -510,7 +515,42 @@ func _key_flow(id: String) -> HFlowContainer:
 	flow_box.name = id
 	flow_box.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow_box.add_theme_constant_override("v_separation", KEY_ROW_GAP)
 	return flow_box
+
+
+## 一块里的键排起来比 [constant DECK_H] 高：字一号一号缩，让它们少占一行，面板不往下长
+func _fit_keys(zone: HFlowContainer) -> void:
+	if zone == null:
+		return
+	var keys := zone.find_children("*", "Button", true, false)
+	for k: Button in keys:
+		k.add_theme_font_size_override("font_size", k.get_meta(&"key_px", k.get_theme_font_size("font_size")))
+		k.set_meta(&"key_px", k.get_theme_font_size("font_size"))
+	var px := UiTheme.sz(KEY_FONT)
+	while px > KEY_FONT_MIN and _rows_height(zone) > DECK_H:
+		px -= 1
+		for k: Button in keys:
+			k.add_theme_font_size_override("font_size", mini(px, k.get_meta(&"key_px")))
+
+
+## 按一栏的宽从左往右排，一共多高
+static func _rows_height(zone: HFlowContainer) -> float:
+	var gap := float(zone.get_theme_constant("h_separation"))
+	var x := 0.0
+	var tall := 0.0
+	var total := 0.0
+	for c: Control in zone.get_children():
+		if not c.visible:
+			continue
+		var need := c.get_combined_minimum_size()
+		if x > 0.0 and x + gap + need.x > DuelLayout.SIDE_W:
+			total += tall + KEY_ROW_GAP
+			x = 0.0
+			tall = 0.0
+		x += need.x + (gap if x > 0.0 else 0.0)
+		tall = maxf(tall, need.y)
+	return total + tall
 
 
 ## 最下面左右两块的键：和上面那一栏同宽、同中轴
@@ -605,9 +645,14 @@ func smite(option: StringName) -> bool:
 
 ## 277 第 1 条：确认键 = 「开战」（灰着不接）
 func confirm_key(_space: bool) -> bool:
-	if _toss_shade != null:
+	if picking():
 		return false
 	return start_battle()
+
+
+## 屏上开着一扇窗：先选完或关上，确认键才算「开战」
+func picking() -> bool:
+	return [_toss_shade, _theft_page, _hunt_page, _sun_page, _yield_page].any(func(page: Variant) -> bool: return page != null)
 
 
 ## 现在能不能开战：空串 = 能，否则是原因
@@ -866,6 +911,7 @@ func _refresh_belt() -> void:
 		b.tooltip_text = def.describe()
 		b.disabled = why != ""
 		_belt_row.add_child(b)
+	_fit_keys.call_deferred(_leave)     # 旧的几颗这一帧末才拿掉
 
 
 ## 【百器】小窗：开 / 收
@@ -1008,6 +1054,8 @@ func _refresh() -> void:
 		_ambush_btn.disabled = aw != ""
 		_ambush_btn.queue_redraw()
 		_ambush_btn.tooltip_text = amb.describe() if aw == "" else aw
+	_fit_keys(_leave)
+	_fit_keys(_prep)
 
 
 ## FOE-READ-01：【详细】开合原来那段字
