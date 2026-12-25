@@ -99,7 +99,7 @@ static func frame_brief(t: TestCase, root: Window) -> void:
 		t.check(_key(game, "QuickAgain") == null and _key(game, "QuickLeave") != null, "搜满了只剩【离开】")
 		NoticeLayer._history.clear()
 		_over(game).take_all()
-		t.eq((_key(game, "QuickLeave") as IconButton).art_label, UiText.t("loot.quick_leave_empty"), "空了就不写「都拿」")
+		t.eq((_key(game, "QuickLeave") as IconButton).art_label, UiText.t("loot.quick_leave"), "只写【离开】")
 		_over(game).close_search()
 		if seen:
 			t.eq(f.screen, Screen_.MAP, "直接回地图")
@@ -114,7 +114,7 @@ static func frame_brief(t: TestCase, root: Window) -> void:
 
 
 static func frame_loot(t: TestCase, root: Window) -> void:
-	t.begin("CLICKS-01 · 战利品：【都拿，离开】一下收完；放不下的落在地上，走的时候照样问")
+	t.begin("CLICKS-01 · 战利品：【离开】一下收完；放不下的落在地上，走的时候照样问")
 	var game := _enter(root, {"kind": "battle", "id": "raider", "seed": 3})
 	var f: GameFlow = game.flow
 	f.run.events.smite_pending_battle()
@@ -130,7 +130,7 @@ static func frame_loot(t: TestCase, root: Window) -> void:
 			if not f.run.board.try_add(ItemInstance.create(f.items.get_def(id)), true):
 				break
 	t.check(_key(game, "QuickAgain") == null, "没有「再搜」")
-	t.check(not _over(game)._take_btn.visible, "有【都拿，离开】就不摆【全部拾取】")
+	t.check(not _over(game)._take_btn.visible, "有【离开】就不摆【全部拾取】")
 	_key(game, "QuickLeave").pressed.emit()
 	t.eq(f.screen, Screen_.MAP, "回地图")
 	t.check(f.run.pending_loot == null, "没有没收的战利品")
@@ -140,7 +140,7 @@ static func frame_loot(t: TestCase, root: Window) -> void:
 
 
 static func frame_loot_in_search(t: TestCase, root: Window) -> void:
-	t.begin("CLICKS-01 · 搜索时招来的那一场打赢了：战利品上就能【都拿，再搜】，和原来三下的结果一样")
+	t.begin("CLICKS-01 · 搜索时招来的那一场打赢了：战利品上就能【再搜】，和原来三下的结果一样")
 	var ends := []
 	for quick in 2:
 		var game := _enter(root, {"kind": "search", "seed": 3})
@@ -162,6 +162,7 @@ static func frame_loot_in_search(t: TestCase, root: Window) -> void:
 		if f.screen == Screen_.LOOT:
 			var key := _key(game, "QuickAgain")
 			t.check(key != null and _key(game, "QuickLeave") != null, "两颗都有")
+			t.eq((key as IconButton).icon_id if key != null else "", "search_again", "花时间的那颗是沙漏")
 			if quick == 1 and key != null:
 				key.pressed.emit()
 			else:
