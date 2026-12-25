@@ -7,6 +7,7 @@ extends RefCounted
 static func apply(run: RunState, foe: CombatantSpec) -> void:
 	if run == null or foe == null:
 		return
+	foe.taken_by_type = RainSnow.taken(Weather.now(run))     # RAIN-SNOW-02：玩家那份在 [method RunState.compile_player]
 	match foe.trick:
 		&"cold_bite":
 			var cold := ChillModule.of(run)

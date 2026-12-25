@@ -331,7 +331,7 @@ func enemy_content(content: Dictionary) -> Dictionary:
 
 ## HUNTER-02：没人接 = 不填
 func prepare_foe(foe: CombatantSpec) -> void:
-	if foe != null and foe.trick != &"" and has(&"prepare_foe"):
+	if foe != null and has(&"prepare_foe"):
 		_at(&"prepare_foe").call(foe)
 
 

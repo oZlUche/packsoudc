@@ -1676,6 +1676,7 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	if roots != null:
 		roots.compile_into(input)     # MAP06-B：挨着武器的根须拖慢它
 	TrophyModule.compile_into(input, self)     # TROPHY-01：挨着雷打过的砧的金属
+	input.taken_by_type = RainSnow.taken(Weather.now(self))     # RAIN-SNOW-02：对手那份在 [method FoePrepare.apply]
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)

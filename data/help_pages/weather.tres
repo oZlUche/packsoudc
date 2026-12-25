@@ -15,11 +15,15 @@ text = "每次出征回来，天候重新定一次：晴天、下雨或下雪，
 
 下雪时，每走几步就多花一点倒计时。选路时看到的花费已经算进去了。
 
+战斗里，下雨时双方的火焰伤害变低、雷电伤害变高；下雪时双方的寒冰伤害变高。
+
 沉根矿井在地下，没有天候。"
 texts = {
 "en": "The weather is set anew each time you return: clear, rain or snow. You can see it before you leave, and it lasts the whole run.
 
 In snow, every few steps cost a little more Countdown. Route previews already include it.
+
+In battle, rain lowers Fire damage and raises Lightning damage for both sides; snow raises Ice damage for both sides.
 
 The Sunken Mine is underground and has no weather."
 }

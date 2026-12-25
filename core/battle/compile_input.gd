@@ -39,6 +39,8 @@ var notes: Array = []
 var undying_sec: float = 0.0
 ## 395：受到的伤害另加百分之几（器官的特性）
 var taken_pct: float = 0.0
+## RAIN-SNOW-02：受到的某种伤害另加百分之几（伤害类型 → 百分数，可以是负的；天候 [method RainSnow.taken]）
+var taken_by_type: Dictionary = {}
 
 ## 212：魔兽的棋盘 —— 道具用 [member ItemDef.wild] 那一面，不跑信仰、邻接、`applies`，跑 `wild_applies`
 var wild: bool = false
