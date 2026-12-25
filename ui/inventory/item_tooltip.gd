@@ -378,6 +378,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
 	if boot_line != "":
 		lines.append(boot_line)
+	lines.append_array(OldCharm.tip_lines(inst, board))     # CHARM-ID-01
 	lines.append_array(ItemChange.tip_lines(inst, board))     # TRANSFORM-01
 	lines.append_array(Cursed.tip_lines(inst, board))     # CURSE-01
 	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03

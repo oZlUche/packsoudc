@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_gqpjg"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_fxyi5"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_g8wcy"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_uxwfi"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_ejj67"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_o1kh7"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_64oxo"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_05ias"]
+
+[sub_resource type="Resource" id="Resource_cikhn"]
+script = ExtResource("7_64oxo")
+
+[resource]
+script = ExtResource("6_o1kh7")
+id = &"dusty_charm_3"
+display_name = "蒙尘的护符"
+display_names = {
+"en": "Dusty Charm"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_cikhn")
+rarity = 3
+value = 120
+weight = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "stone"

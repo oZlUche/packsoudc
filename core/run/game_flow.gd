@@ -1852,6 +1852,66 @@ func refresh_affix(uid: int, at: int, quote: String, twin := false, clue := "") 
 	return UiText.t("refresh.save_failed")
 
 
+#region 集市的鉴定摊（CHARM-ID-01）
+## 仓库和身上背包里蒙尘的护符；付过钱还没挑的在前
+func dusty_charms() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for it: ItemInstance in meta.warehouse.items() + (meta.board.items() if meta.board != null else []):
+		if OldCharm.is_dusty(it.def):
+			out.append(it)
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
+		var pa := OldCharm.data(a).has("paid")
+		return pa if pa != OldCharm.data(b).has("paid") else a.uid < b.uid)
+	return out
+
+
+func _dusty_charm(uid: int) -> ItemInstance:
+	for it in dusty_charms():
+		if it.uid == uid:
+			return it
+	return null
+
+
+## 付钱开两枚。存不上就当没付。返回为什么不行
+func pay_charm(uid: int) -> String:
+	var inst := _dusty_charm(uid)
+	if inst == null or OldCharm.data(inst).has("paid"):
+		return UiText.t("old_charm.none")
+	var fee: int = OldCharm.FEES[inst.def.rarity]
+	if meta.funds < fee:
+		return UiText.t("old_charm.poor")
+	var was := inst.state.duplicate(true)
+	OldCharm.seed_it(inst, hash([meta.market_seed, uid, meta.extractions]), false)
+	var d := OldCharm.data(inst).duplicate()
+	d["paid"] = true
+	inst.state[OldCharm.KEY] = d
+	meta.funds -= fee
+	if save_meta():
+		meta.changed.emit()
+		return ""
+	meta.funds += fee
+	inst.state = was
+	return UiText.t("old_charm.save_failed")
+
+
+## 两枚里留第 [param i] 枚
+func keep_charm(uid: int, i: int) -> String:
+	var inst := _dusty_charm(uid)
+	if inst == null or not OldCharm.data(inst).has("paid") or i < 0 or i >= OldCharm.OFFERS:
+		return UiText.t("old_charm.none")
+	var was := inst.state.duplicate(true)
+	var def := inst.def
+	var worn := meta.board != null and meta.board.get_item(uid) == inst
+	OldCharm.identify(meta.board if worn else meta.warehouse.page(meta.warehouse.page_of(uid)), inst, OldCharm.offer(inst, i), items)
+	if save_meta():
+		meta.changed.emit()
+		return ""
+	inst.state = was
+	inst.def = def
+	return UiText.t("old_charm.save_failed")
+#endregion
+
+
 #region 营地陈列室（GALLERY-01）
 const GalleryLog := preload("res://core/meta/gallery_log.gd")
 ## 这一局结算时能做成雕像的（[method GalleryLog.candidates]）：结算页列出来挑

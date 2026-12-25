@@ -19,7 +19,7 @@ texts = {
 
 If it would grow and there is no room, it waits until you clear the cells beside it."
 }
-related = Array[String](["bags", "item_actions"])
+related = Array[String](["bags", "item_actions", "old_charms"])
 see_items = Array[StringName]([&"rusty_sword", &"closed_bud", &"cracked_shield", &"heavy_sack", &"stray_pup", &"blank_book"])
 where = "搜索时可能捡到。"
 wheres = {

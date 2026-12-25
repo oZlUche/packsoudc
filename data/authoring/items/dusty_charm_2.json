@@ -1,0 +1,22 @@
+{
+  "id": "dusty_charm_2",
+  "display_name": "蒙尘的护符",
+  "display_names": {
+    "en": "Dusty Charm"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "value": 50,
+  "weight": 2,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "stone"
+}

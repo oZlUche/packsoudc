@@ -27,6 +27,7 @@ const TROPHY := &"trophies"
 const TERRAIN := &"terrain"
 const THROW := &"throwing"
 const CHANGE := &"changing"
+const OLD_CHARM := &"old_charms"
 const BEE := &"bee_slope"
 const STALL := &"front_stall"
 const HOME := &"home_tidy"
@@ -35,7 +36,7 @@ const LINE := &"moving_line"
 const CHARM := &"paper_charms"
 const SIGN := &"road_signs"
 const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STAGGER, BREW, RULE, RELIC, CARGO, TROPHY,
-	TERRAIN, THROW, CHANGE, BEE, STALL, HOME, BOOK, LINE, CHARM, SIGN]
+	TERRAIN, THROW, CHANGE, OLD_CHARM, BEE, STALL, HOME, BOOK, LINE, CHARM, SIGN]
 ## 和分批表（[Pace]）里的编号不同名的
 const PACE_IDS := {RULE: "rule_run"}
 ## 研究了那一项就算
@@ -81,6 +82,8 @@ static func has(id: StringName, meta: MetaState, run: RunState, chapters: Array)
 			return meta.extractions >= HomeTidy.NEED
 		BOOK:
 			return LayoutBook.unlocked(meta)
+		OLD_CHARM:
+			return OldCharm.DUSTY.any(meta.codex_lit)
 		CHARM:
 			return Charms.IDS.any(meta.codex_lit)
 		SIGN:
@@ -134,6 +137,8 @@ static func in_run(run: RunState) -> Array[StringName]:
 			out.append(THROW)
 		if box != null and not out.has(CHANGE) and box.items().any(func(i: ItemInstance) -> bool: return i.def != null and ItemChange.TABLE.has(i.def.id)):
 			out.append(CHANGE)
+		if box != null and not out.has(OLD_CHARM) and box.items().any(func(i: ItemInstance) -> bool: return OldCharm.is_dusty(i.def)):
+			out.append(OLD_CHARM)
 		if box != null and not out.has(CHARM) and box.items().any(func(i: ItemInstance) -> bool: return Charms.is_charm(i.def)):
 			out.append(CHARM)
 	if not RoadSigns.spots(run).is_empty() or RoadSigns.why_put(run) == "":
