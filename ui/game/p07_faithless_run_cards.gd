@@ -37,32 +37,32 @@ static func make(cid: String, on_press: Callable) -> Button:
 	icon.size = Vector2.ONE * LevelPickPanel.ICON
 	medal.add_child(icon)
 	var col := UiTheme.vbox(6)
-	col.position = Vector2(14, LevelPickPanel.MEDALLION_TOP + LevelPickPanel.MEDALLION + 8)
-	col.size = Vector2(w - 28, 0)
+	col.position = Vector2(LevelPickPanel.CARD_PAD, LevelPickPanel.MEDALLION_TOP + LevelPickPanel.MEDALLION + 8)
+	col.size = Vector2(w - LevelPickPanel.CARD_PAD * 2.0, 0)
 	UiTheme.set_tone(col, UiTheme.TONE_LIGHT)
 	btn.add_child(col)
-	var title := UiTheme.make_display(P07FaithlessRun.card_name(cid), 22)
+	var title := UiTheme.make_display(P07FaithlessRun.card_name(cid), LevelPickPanel.NAME_SIZE)
 	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.custom_minimum_size.x = w - 28
+	title.custom_minimum_size.x = w - LevelPickPanel.CARD_PAD * 2.0
 	col.add_child(title)
-	var kind := UiTheme.make_label(P07FaithlessRun.card_kind(cid), 13, LevelPickPanel.LAYER_INK)
+	var kind := UiTheme.make_label(P07FaithlessRun.card_kind(cid), LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)
 	kind.name = "Kind"
 	kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	kind.custom_minimum_size.x = w - 28
+	kind.custom_minimum_size.x = w - LevelPickPanel.CARD_PAD * 2.0
 	col.add_child(kind)
-	var body := UiTheme.make_label(P07FaithlessRun.card_rules(cid), 12, UiTheme.INK)
+	var body := UiTheme.make_label(P07FaithlessRun.card_rules(cid), 20, UiTheme.INK)
 	body.name = "Body"
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size.x = w - 28
+	body.custom_minimum_size.x = w - LevelPickPanel.CARD_PAD * 2.0
 	col.add_child(body)
 	var ribbon := PanelContainer.new()
 	ribbon.name = "Ribbon"
 	UiTheme.box_panel(ribbon, UiTheme.art_box("level/ribbon_explore"))
 	ribbon.position = Vector2((w - LevelPickPanel.RIBBON.x) / 2.0, -LevelPickPanel.RIBBON_OUT)
 	ribbon.custom_minimum_size = LevelPickPanel.RIBBON
-	var tag := UiTheme.make_label(P07FaithlessRun.tx("ribbon"), 14, Color.WHITE)
+	var tag := UiTheme.make_label(P07FaithlessRun.tx("ribbon"), LevelPickPanel.TAG_SIZE, Color.WHITE)
 	tag.name = "Tag"
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
