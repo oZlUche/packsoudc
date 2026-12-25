@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"combat"
 group = &"combat_play"
-order = 19
+order = 20
 text = "研究以后，开战前能把一件东西先放到地上。这一场它不算重量，也不起作用。打完原样回到原来的格子。
 
 每张图的次数有限，再研究一级会多几次。"

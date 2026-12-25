@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"meta"
 group = &"camp_place"
-order = 22
+order = 23
 text = "隔几次出征，营地门口会来一回大集，下次出征就散。集市页写着还要等几次。
 
 每回来 {rule:fair_picks} 个摊子，不一定是哪几个：磨刀的能换词条，换种子的有你没种过的，还有套圈、抬重、说书、卖糖的。每个摊子一回只能逛一次，想好再下手。"

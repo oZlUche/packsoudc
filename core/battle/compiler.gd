@@ -111,6 +111,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	BuildLayers.apply_solo_bags(board, fighters, stats)
 	PackRules.hurry(board, fighters, stats)     # BAG-EVEN-02：镜面、裂隙
 	OddBags.apply(board, fighters, stats)     # BAG-PACK-04：分水袋、套娃袋
+	OldCharm.apply(board, fighters, stats)     # CHARM-ID-01
 	HandleShape.apply(board, fighters, stats)     # TECH-NEW-01：折短、加长
 	LineMarks.apply(board, fighters, stats)     # LINE-01：冲过孔的
 

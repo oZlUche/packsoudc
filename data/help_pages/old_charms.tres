@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_yg2wb"]
+
+[resource]
+script = ExtResource("1_yg2wb")
+id = &"old_charms"
+display_name = "蒙尘的护符"
+display_names = {
+"en": "Dusty Charms"
+}
+category = &"combat"
+group = &"combat_play"
+order = 18
+text = "看得见稀有度和形状，看不见效果。鉴定以后，随机得到一到三条效果，稀有度也可能变高。
+
+{b}用出来{/b}：放在武器或盾旁边去打。武器打够了，第一条是攻击的；盾挡够了，第一条是防守的。
+{b}付钱{/b}：带回营地，去集市的鉴定摊。开出两枚，留一枚。
+
+箭头指着哪边，就只管贴着那条边的东西。护符转了，箭头跟着转。"
+texts = {
+"en": "You can see its rarity and shape, but not what it does. Once identified it gains one to three random effects, and its rarity may rise.
+
+{b}Use it{/b}: fight with it beside a weapon or a shield. Enough hits and the first effect is offensive. Enough blocking and it is defensive.
+{b}Pay{/b}: take it to the appraisal stall in the camp market. You see two results and keep one.
+
+An arrow marks the side an effect works on. Only items touching that side benefit. Rotate the charm and the arrows turn with it."
+}
+related = Array[String](["changing", "drag_and_rotate"])
+see_items = Array[StringName]([&"dusty_charm_1", &"dusty_charm_2", &"dusty_charm_3"])
+where = "搜索时可能翻出来，打赢精英和首领也会掉。"
+wheres = {
+"en": "Found while searching, or dropped by elites and bosses."
+}
+met = &"old_charms"

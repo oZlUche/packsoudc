@@ -24,3 +24,4 @@ where = "出征页的【阵营专精】。"
 wheres = {
 "en": "Under Faction specialty on the departure page."
 }
+aliases = Array[String](["专精", "随队工匠", "勘探员", "随行救护", "采种人", "标本研究", "行商执照", "关税协定", "追迹者", "巡礼", "阵营能力", "perk", "faction perk"])

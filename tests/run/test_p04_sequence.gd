@@ -85,6 +85,7 @@ static func play(t: TestCase, root: Window, route: Dictionary, times: int, noisy
 		flow = g.flow
 		t.check(flow.continue_run(), "换场景读回")
 		run = flow.run
+		run.chapter = Formal.chapter_of(flow, run.chapter.id)     # 读档从盘上重新取章节：换回这条固定路线用的那份（CHARM-ID-01）
 		_watch(run, out)
 		t.eq(run.travel.current_id, node_id, "还站在这个搜索点")
 		t.eq(flow.screen, GameFlow.Screen.EVENT, "读回来还是「再搜 / 走」")
@@ -115,6 +116,7 @@ static func play(t: TestCase, root: Window, route: Dictionary, times: int, noisy
 		flow = g.flow
 		t.check(flow.continue_run(), "读回")
 		run = flow.run
+		run.chapter = Formal.chapter_of(flow, run.chapter.id)     # 读档从盘上重新取章节：换回这条固定路线用的那份（CHARM-ID-01）
 		_watch(run, out)
 		t.eq(flow.screen, GameFlow.Screen.PREBATTLE, "读回来还是这场遭遇的战前准备")
 		session = run.events.current_search

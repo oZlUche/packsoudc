@@ -10,7 +10,8 @@ display_names = {
 "en": "Transmutation"
 }
 category = &"meta"
-order = 8
+group = &"camp_place"
+order = 15
 text = "把作物或晶石随机变成同稀有度的另一种，一次能放很多件，食材仓库里的也算。
 
 每件付一些万物之尘，至少是它价值的 {rule:transmute_min}。平均会变得更值钱的，收得更多。晶石剩的次数跟过去。"
@@ -24,3 +25,4 @@ where = "后勤的炼金页，点【转换】。"
 wheres = {
 "en": "On the Alchemy page in Logistics, under Transmute."
 }
+aliases = Array[String](["转换", "换作物", "换晶石", "变成别的", "随机换", "同稀有度", "convert", "swap crops", "reroll"])

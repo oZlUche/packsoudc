@@ -1,0 +1,22 @@
+{
+  "id": "old_charm_4",
+  "display_name": "旧护符",
+  "display_names": {
+    "en": "Old Charm"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "value": 360,
+  "weight": 2,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "stone"
+}

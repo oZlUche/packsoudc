@@ -6,7 +6,7 @@
   },
   "category": "meta",
   "group": "camp_place",
-  "order": 20,
+  "order": 21,
   "text": "主界面门前有一块 {rule:yard_size} 的地，能摆你做过的事换来的东西。撤离、收成、做菜、养的宠物，都可能多出一样。\n\n有些东西挨在一起会有动静，摆摆看。这里没有数值，也不影响出征。",
   "texts": {
     "en": "The ground outside your door is {rule:yard_size}. Fill it with things earned by what you've done: extractions, harvests, meals, pets.\n\nSome things come alive when they touch. Try moving them around. Nothing here has numbers or affects a run."
