@@ -368,15 +368,15 @@ static func body_bbcode(text: String, terms: Array = []) -> String:
 
 
 ## 437：按这块富文本现在的字体字号，把说明按分句折好（「，」「；」后断，数和单位不拆，几行长短接近）
-static func wrap_body(body: RichTextLabel, text: String, size: int = 0) -> String:
+static func wrap_body(body: RichTextLabel, text: String, font_px: int = 0) -> String:
 	if text.contains("["):
 		return text     # 自带标签的（图标等）不量，交给自动折行
 	var font := body.get_theme_font(&"normal_font")
-	var px := UiTheme.sz(size) if size > 0 else body.get_theme_font_size(&"normal_font_size")
+	var px := UiTheme.sz(font_px) if font_px > 0 else body.get_theme_font_size(&"normal_font_size")
 	if font == null:
 		return text
 	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	return ClauseWrap.wrap(text, (minf(body.size.x, CARD_W - CARD_PAD * 2.0) if body.size.x > 0.0 else CARD_W - CARD_PAD * 2.0) - (FACE_SLACK if size > 0 else WRAP_SLACK), measure)
+	return ClauseWrap.wrap(text, (minf(body.size.x, CARD_W - CARD_PAD * 2.0) if body.size.x > 0.0 else CARD_W - CARD_PAD * 2.0) - (FACE_SLACK if font_px > 0 else WRAP_SLACK), measure)
 
 
 ## 牌面说明按大数字式排好（作者 12-25）；[param px] = 正文字号，别的字号跟着它走
@@ -384,7 +384,7 @@ static func lay_body(body: RichTextLabel, px: int, tile: bool = false) -> void:
 	var raw := String(body.get_meta(&"card_text", ""))
 	if raw == "":
 		return
-	var fold := func(text: String, size: int) -> String: return wrap_body(body, text, size)
+	var fold := func(text: String, font_px: int) -> String: return wrap_body(body, text, font_px)
 	UiTheme.set_rich(body, CardFaceText.build(raw, body.get_meta(&"card_terms", []), px, int(body.get_meta(&"card_step", 0)), int(body.get_meta(&"card_most", 0)), tile, Callable() if tile else fold))
 
 
@@ -443,7 +443,6 @@ func _now_plate(btn: Control, cid: StringName, width: float, px: int, terms: Arr
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var line := UiTheme.rich_block(width - NOW_PAD * 2.0, px, "")
 	line.name = "NowText"
-	line.add_theme_color_override("default_color", NOW_INK)
 	_hook_terms(line, btn)
 	plate.add_child(line)
 	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
@@ -558,7 +557,7 @@ static func _lay_now(line: RichTextLabel, px: int) -> void:
 	var font := line.get_theme_font(&"normal_font")
 	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(px)).x
 	var said := ClauseWrap.wrap(String(line.get_meta(&"now_text")), line.custom_minimum_size.x - WRAP_SLACK, measure)
-	UiTheme.set_rich(line, "[center]%s[/center]" % Glossary.mark_rich(said, line.get_meta(&"card_terms")))
+	UiTheme.set_rich(line, "[center][color=#%s]%s[/color][/center]" % [NOW_INK.to_html(false), Glossary.mark_rich(said, line.get_meta(&"card_terms"))])
 
 
 func _hook_terms(body: RichTextLabel, btn: Control) -> void:
@@ -720,7 +719,7 @@ func _fit_tiles() -> void:
 				_lay_now(now, maxi(n - TILE_NOW_LESS, BODY_MIN))
 		need = _row_needs()
 	for i in _cards.get_child_count():
-		(_cards.get_child(i) as Control).custom_minimum_size.y = need[i / _cards.columns]
+		(_cards.get_child(i) as Control).custom_minimum_size.y = need[floori(float(i) / _cards.columns)]
 
 
 ## 每一行最高的那张要多高

@@ -38,7 +38,7 @@ static func build(text: String, terms: Array, px: int, step: int, most: int, til
 			"pair":
 				out.append(_pair(b, px, terms, tile, fold))
 			"tiers":
-				out.append(_tiers(b.list, px, tile))
+				out.append(_tiers(b.list, px))
 			"note":
 				out.append(_piece(b.text, SMALL, px, terms, fold, SOFT))
 			_:
@@ -107,7 +107,7 @@ static func _pair(b: Dictionary, px: int, terms: Array, tile: bool, fold: Callab
 
 
 ## 几档：「铜 10%」一档一组，每行三组
-static func _tiers(list: Array, px: int, tile: bool) -> String:
+static func _tiers(list: Array, px: int) -> String:
 	var lines: Array[String] = []
 	var line: Array[String] = []
 	for t in list:
