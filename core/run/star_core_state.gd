@@ -19,7 +19,7 @@ func _init() -> void:
 
 
 ## 占星师随身带的经尺（作者 12-25：开局就带，不再试借）。[code]star_loan[/code] = 改之前出发、还没走完的那一局里试借的
-static func lent(bag: ItemInstance) -> bool:
+func lent(bag: ItemInstance) -> bool:
 	return bag != null and bag.def.id == &"bag_star_ruler" and bag.is_pinned() and (bag.state.has("role_loan") or bag.state.get("star_loan") == true)
 
 
