@@ -45,7 +45,7 @@ static func make() -> ForgeDrawer:
 
 func _build() -> void:
 	name = "ForgeDrawer"
-	UiTheme.stone(self, UiTheme.ART_STONE_FRAME, 16)
+	StoneKit.dress_frame(self, 16)
 	custom_minimum_size.y = HEIGHT
 	var row := UiTheme.hbox(14)
 	add_child(row)

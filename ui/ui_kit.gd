@@ -22,6 +22,8 @@ const FADED_LINE := Color("a59c8a")
 const ON_BRONZE := Color("fff6dc")
 const ON_VERMILION := Color("ffe9dc")
 const PRESSED_INK := Color("f0d58a")
+const PRIMARY_OFF := Color("b99d68")
+const PRIMARY_OFF_INK := Color("4a3516")
 #endregion
 
 #region 字号（「小」档的基准，设置里的三档照旧按倍率放大）
@@ -120,7 +122,9 @@ static func _key(t: Theme, name: StringName, fill_color: Color, line: Color, ink
 	_pad(pressed, px, py)
 	pressed.content_margin_top = py + 1
 	pressed.content_margin_bottom = maxi(py - 1, 0)
-	var off := _flat(FADED, FADED_LINE, border, radius)
+	# CHK-1225-34：主键不可用时留一点青铜底色，和褪色的次键分得开（科技页「正在用的做法」就是一颗不可用的主键）
+	var is_primary := name == BUTTON_PRIMARY
+	var off := _flat(PRIMARY_OFF if is_primary else FADED, BRONZE_DARK if is_primary else FADED_LINE, border, radius)
 	_pad(off, px, py)
 	t.set_stylebox("normal", name, normal)
 	t.set_stylebox("hover", name, hover)
@@ -130,7 +134,7 @@ static func _key(t: Theme, name: StringName, fill_color: Color, line: Color, ink
 	t.set_stylebox("focus", name, StyleBoxEmpty.new())
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		t.set_color(state, name, ink)
-	t.set_color("font_disabled_color", name, FADED_INK)
+	t.set_color("font_disabled_color", name, PRIMARY_OFF_INK if is_primary else FADED_INK)
 	t.set_constant("h_separation", name, 6)
 
 

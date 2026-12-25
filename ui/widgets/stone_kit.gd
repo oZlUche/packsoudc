@@ -19,15 +19,20 @@ const ROW_FONT := 16
 ## 浅石框（窗、页的外框）；内边距 [param content]，-1 = 按图边
 static func frame(content: int = -1) -> StonePanel:
 	var p := StonePanel.new()
-	if UiTheme.has_art(WOOD_FRAME):     # 界面统一（作者 12-25）：营地各页的外框换成木板，木纹平铺不拉伸
-		UiTheme.stone(p, WOOD_FRAME, content)
-		var box := p.get_theme_stylebox("panel") as StyleBoxTexture
-		if box != null:
-			box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-			box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		return p
-	UiTheme.stone(p, UiTheme.ART_STONE_FRAME, content)
+	dress_frame(p, content)
 	return p
+
+
+## 给一块现成的面板套上营地的木板框（界面统一，作者 12-25 通过）：木纹平铺不拉伸；缺图退回浅石框
+static func dress_frame(p: PanelContainer, content: int = -1) -> void:
+	if not UiTheme.has_art(WOOD_FRAME):
+		UiTheme.stone(p, UiTheme.ART_STONE_FRAME, content)
+		return
+	UiTheme.stone(p, WOOD_FRAME, content)
+	var box := p.get_theme_stylebox("panel") as StyleBoxTexture
+	if box != null:
+		box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+		box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 
 
 ## 深石板卡（数据区）

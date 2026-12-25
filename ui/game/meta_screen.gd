@@ -700,7 +700,7 @@ func _sync_sub_pages() -> void:
 
 
 func _cloth() -> PanelContainer:
-	var cloth := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)
+	var cloth: PanelContainer = StoneKit.frame(22)     # 界面统一（作者 12-25 通过）：各页的底板从米色布换成木板
 	cloth.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cloth.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_middle.add_child(cloth)

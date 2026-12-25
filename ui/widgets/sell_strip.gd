@@ -32,7 +32,7 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages, say: Callable = Callable()
 	flow = p_flow
 	shelf = p_shelf
 	_say = say
-	UiTheme.stone(self, UiTheme.ART_STONE_FRAME, 14)     # 作者 11-23 选 B：小木牌换浅石框；导航稿：横成一条，顶替仓库下面那排整理键
+	StoneKit.dress_frame(self, 14)     # 作者 11-23 选 B：小木牌换浅石框；导航稿：横成一条，顶替仓库下面那排整理键
 	var col := UiTheme.hbox(10)
 	add_child(col)
 	var row1 := UiTheme.vbox(0)
