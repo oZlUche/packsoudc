@@ -25,5 +25,5 @@ descriptions = {
 shape = SubResource("Resource_hikil")
 rarity = 2
 value = 36
-tags = Array[StringName]([&"nature", &"plant", &"nursery_seed"])
+tags = Array[StringName]([&"nature", &"plant", &"nursery_seed", &"no_random_source"])
 material = "herb"

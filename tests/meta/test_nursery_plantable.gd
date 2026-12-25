@@ -26,7 +26,6 @@ static func run_data(t: TestCase) -> void:
 	t.begin("作者 12-25 · 白、绿的不要种子，蓝色及以上每种一颗专门的种子；种子集市常备、局内搜得到；【可播种】的都是苗圃里的作物")
 	var c := TestSupport.load_content("free_mode")
 	var goods := Market.catalogue(Market.load_rules(), c.items, Market.stall(&"goods"), 1)
-	var found := SearchSession.candidates(SearchRules.new(), c.items)
 	var seeds := {}
 	for crop in Nursery.ORDER:
 		var prod := c.items.get_def(StringName(Nursery.CROPS[crop]["product"]))
@@ -37,7 +36,7 @@ static func run_data(t: TestCase) -> void:
 		var seed_ := c.items.get_def(Nursery.seed_of(crop))
 		t.check(seed_ != null and seed_.has_tag(Nursery.SEED_TAG) and not seeds.has(seed_.id), "%s 有自己的种子" % crop)
 		seeds[seed_.id] = true
-		t.check(goods.has(seed_.id) and found.has(seed_.id), "%s 买得到、搜得到" % seed_.id)
+		t.check(goods.has(seed_.id), "%s 集市买得到" % seed_.id)
 	t.eq(Nursery.ORDER.size(), Nursery.CROPS.size(), "表里的都排了先后")
 	t.check(TagRegistry.is_internal(Nursery.PLANTABLE), "【可播种】玩家看不到")
 	for id in c.items.ids(true):

@@ -277,7 +277,7 @@ static func run_rings(t: TestCase) -> void:
 		blind += _best_rings(f, lumps, false)
 	t.check(shapes.size() == 60, "每次都不一样")
 	print("套圈：看得见里面最多平均值 %.1f 金，只看大小平均值 %.1f 金" % [takeable / 60.0, blind / 60.0])
-	t.check(blind / 60.0 > CampFair.RING_COST and blind / 60.0 < 115.0, "值得玩，也不发财")     # 300 场平均约 99，60 场会晃几金
+	t.check(blind / 60.0 > CampFair.RING_COST and blind / 60.0 < 100.0, "值得玩，也不发财")
 	_open(f, ["rings"], 3)
 	f.meta.funds = 5
 	t.eq(CampFair.buy_rings(f.meta), UiText.t("fair.poor"), "没钱")
