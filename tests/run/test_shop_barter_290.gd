@@ -78,6 +78,8 @@ static func run_stock(t: TestCase) -> void:
 	var seen := {}
 	for v in s.board.items():
 		var inst := v as ItemInstance
+		if inst.def.has_tag(Nursery.SEED_TAG):     # 苗圃种子照概率另加，不占这几件
+			continue
 		t.check(cands.has(inst.def.id), "'%s' 能上架" % inst.def.id)
 		t.check(not seen.has(inst.def.id), "'%s' 不重复" % inst.def.id)
 		seen[inst.def.id] = true

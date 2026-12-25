@@ -992,6 +992,7 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 			if gold != null:
 				picks.append(gold)
 			picks.append_array(CharmDrops.in_shop(seed_, items))     # CHARM-01
+			picks.append_array(SeedDrops.in_shop(seed_, items))
 			var smoke := _roll_smoke(seed_)
 			if smoke != null:
 				picks.append(smoke)

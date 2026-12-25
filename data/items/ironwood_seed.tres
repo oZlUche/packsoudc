@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_qpuao"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_7h78f"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_7hdu8"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_mlkae"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_gqwwv"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_ki85u"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_sx5ad"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_vblvp"]
+
+[sub_resource type="Resource" id="Resource_qsy62"]
+script = ExtResource("7_sx5ad")
+
+[resource]
+script = ExtResource("6_ki85u")
+id = &"ironwood_seed"
+display_name = "铁木种子"
+display_names = {
+"en": "Ironwood Seed"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_qsy62")
+rarity = 2
+value = 72
+tags = Array[StringName]([&"nature", &"plant", &"nursery_seed", &"no_random_source"])
+material = "herb"

@@ -15,7 +15,10 @@
     "hardwood_plank",
     "seasoned_timber",
     "tanned_leather",
-    "beast_tail"
+    "beast_tail",
+    "datura_seed",
+    "ironwood_seed",
+    "struck_timber_seed"
   ],
   "staple_from": {
     "steel_ingot": 2

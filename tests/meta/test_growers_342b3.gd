@@ -49,7 +49,7 @@ static func run_cycle(t: TestCase) -> void:
 	t.check(f.facility_open(&"nursery"), "办成《第一片地》：苗圃开了")
 	t.eq(f.meta.commissions.rep_of(&"growers"), 10, "+10")
 	t.eq(f.meta.commissions.state_of(&"growers_trial_sow"), CommissionBook.TAKEN, "《试种》自动接上")
-	t.eq(f.sow_crop(0, &"bitter_leaf"), Nursery.WHY_SEED, "苦叶草要一束干草药，仓库没有")
+	t.eq(f.sow_crop(0, &"datura_flower"), Nursery.WHY_SEED, "曼陀罗花要一颗种子，仓库没有")
 	t.eq(f.sow_crop(0, &"rope_hemp"), "", "绳麻：种上")
 	t.check(Commissions.is_ready(f.meta.commissions, &"growers_trial_sow"), "《试种》办成了，等点【完成】")
 	t.eq(f.meta.commissions.state_of(&"growers_first_harvest"), "", "没点完成：下一份还没出来")
@@ -75,8 +75,9 @@ static func run_cycle(t: TestCase) -> void:
 	var herb := ItemInstance.create(c.items.get_def(&"dried_herbs"))
 	herb.uid = f.meta.allocate_uid()
 	f.meta.warehouse.try_add(herb)
-	t.eq(f.sow_crop(0, &"bitter_leaf"), "", "苦叶草：扣一束干草药种上")
-	t.eq(_count(f.meta, &"dried_herbs"), 0, "种苗扣了")
+	f.meta.funds += 10     # 种苗钱
+	t.eq(f.sow_crop(0, &"bitter_leaf"), "", "苦叶草：直接种上")
+	t.eq(_count(f.meta, &"dried_herbs"), 1, "仓库里那束没动")
 	f.claim_commission(&"growers_permit")
 	t.check(f.meta.commissions.is_done(&"growers_permit"), "《登记留种》办成")
 	t.eq(f.meta.commissions.rep_of(&"growers"), 25, "垦户社到受托")
@@ -186,11 +187,9 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	t.check(p != null and p.find_child("Harvest_0", true, false) != null, "有【收获】")
 	t.eq(s.backdrop_name(), "nursery/scene", "作者 11-27：农田背景铺满整屏")
 	t.check(p.find_child("Pick_bitter_leaf", true, false) == null, "作者 11-27：没有【选中】键")
-	var why_l := p.find_child("Why_bitter_leaf", true, false) as Label
-	var seedless: bool = Nursery.seed_picks(f.meta, &"bitter_leaf").is_empty()
-	t.eq(why_l != null, seedless, "缺种苗才在纸条上写原因")
-	if why_l != null:
-		t.check(why_l.text.contains("干草药束"), "写明缺哪样：%s" % why_l.text)
+	t.check(p.find_child("Why_bitter_leaf", true, false) == null, "不要种子的不写原因")
+	var why_l := p.find_child("Why_datura_flower", true, false) as Label
+	t.check(why_l != null and why_l.text.contains("曼陀罗种子"), "缺种子：写明缺哪样")
 	t.eq(Bare.audit(p, "nursery342"), [] as Array[String], "字不裸")
 	p.harvest(0)
 	t.check(not (tab.get_node("RipeMark") as Control).visible, "收了：小图摘掉")

@@ -16,7 +16,7 @@ static func _wait(f: GameFlow, id: String, runs: int) -> void:
 
 
 static func run_no_profit(t: TestCase) -> void:
-	t.begin("苗圃 · 每种作物：净得的按卖价卖掉，连偶尔多收的期望算上，也抵不回种苗钱；种苗钱比去集市买便宜")
+	t.begin("苗圃 · 每种作物：收成按卖价卖掉，连偶尔多收的期望算上，也抵不回成本（种苗钱，或一颗种子的买价）；成本比去集市买收成便宜")
 	var db := ItemDatabase.new()
 	db.load_dir()
 	var ratio := GameFlow.load_meta_rules().sell_ratio
@@ -24,13 +24,14 @@ static func run_no_profit(t: TestCase) -> void:
 	for crop in Nursery.ORDER:
 		var spec: Dictionary = Nursery.CROPS[crop]
 		var product := db.get_def(StringName(spec["product"]))
-		var net := int(spec["yield"]) - int((spec["seed"] as Dictionary).get(product.id, 0))
+		var net := int(spec["yield"])
+		var cost := Nursery.fee(crop) if Nursery.is_free(crop) else Market.price_of(market, db.get_def(Nursery.seed_of(crop)))
 		var back := float(net * MetaState.sell_price_of(ItemInstance.create(product, 0), ratio))
 		var bonus: Dictionary = spec.get("bonus", {})
 		if not bonus.is_empty():
 			back += float(bonus["chance"]) * MetaState.sell_price_of(ItemInstance.create(db.get_def(StringName(bonus["id"])), 0), ratio)
-		t.check(back < Nursery.fee(crop), "%s：卖回 %.1f，种苗钱 %d" % [crop, back, Nursery.fee(crop)])
-		t.check(Nursery.fee(crop) < net * Market.price_of(market, product), "%s：比买便宜" % crop)
+		t.check(back < cost, "%s：卖回 %.1f，成本 %d" % [crop, back, cost])
+		t.check(cost < net * Market.price_of(market, product), "%s：比买便宜" % crop)
 
 
 static func run_fill(t: TestCase) -> void:
@@ -84,7 +85,6 @@ static func run_partial(t: TestCase) -> void:
 static func run_old_save(t: TestCase) -> void:
 	t.begin("苗圃 · 4×4 的老存档：地变成 8×8，作物、摆件都在原位，还差几局不变")
 	var f := _flow(t)
-	f.meta.stash_item(M._inst(f, &"turnip"))
 	t.eq(f.sow_crop(0, &"turnip", Vector2i(2, 2)), "", "种在右下角")
 	t.eq([f.field_gear(&"buy", FieldGear.JAR, 0), f.field_gear(&"put", FieldGear.JAR, 0, 0, Vector2i(0, 3))], ["", ""], "水缸")
 	var d: Dictionary = JSON.parse_string(JSON.stringify(f.meta.nursery.to_dict()))

@@ -18,9 +18,9 @@
         "crop": "bitter_leaf"
       },
       "where": "camp",
-      "text": "用自己的干草药束留种，种一株苦叶草",
+      "text": "种一株苦叶草",
       "texts": {
-        "en": "Plant bitterleaf using a bundle of your own dried herbs"
+        "en": "Plant bitterleaf"
       }
     }
   ],

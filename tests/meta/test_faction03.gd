@@ -164,29 +164,35 @@ static func run_cart(t: TestCase) -> void:
 
 
 static func run_keep(t: TestCase) -> void:
-	t.begin("FACTION-03 · 留种册：从实收里扣 1 件，单独放着；先用它播种；放回仓库；读档还在")
+	t.begin("FACTION-03 · 留种册：要种子的作物从实收里扣 1 件，单独放着；先用它播种、不扣种子；放回仓库；读档还在；不要种子的不留")
 	var f := _flow(t, {}, 0, 50)
 	var m := f.meta
 	var n := m.nursery
-	t_add(f, &"turnip")
-	t.eq(f.sow_crop(0, &"turnip"), "", "种大头菜")
+	t_add(f, &"datura_seed")
+	t.eq(f.sow_crop(0, &"datura_flower"), "", "种曼陀罗花")
 	t.check(f.nursery_perk(&"keep", 1) and f.nursery_perk(&"keep", 0), "记号能挪")
 	t.eq(P.keep_plot(n), 0, "只有一块地有记号")
 	for i in 4:
 		Nursery.advance(m, "k%d" % i)
 	var got := f.harvest_crop(0)
-	t.eq([got.get("kept", ""), _count(f, &"turnip"), P.seed_id(n)], ["turnip", 1, &"turnip"], "收 2 件：1 件进仓库、1 件作种")
+	t.eq([got.get("kept", ""), _count(f, &"datura_flower"), P.seed_id(n)], ["datura_flower", 1, &"datura_flower"], "收 2 件：1 件进仓库、1 件作种")
 	t.check(not f.nursery_perk(&"keep", 0), "留着种时不能再做记号")
 	var back := Nursery.from_dict(JSON.parse_string(JSON.stringify(n.to_dict())), f.items)
-	t.eq(P.seed_id(back), &"turnip", "读档还在")
+	t.eq(P.seed_id(back), &"datura_flower", "读档还在")
 	for it in m.canteen.store.items() + m.warehouse.items():
 		Nursery._take(m, (it as ItemInstance).uid)
-	t.eq(f.sow_crop(1, &"turnip"), "", "仓库里一件没有，用留着的种")
+	t.eq(f.sow_crop(1, &"datura_flower"), "", "一颗种子没有，用留着的种")
 	t.eq(P.seed_id(n), &"", "用掉了")
-	n.perks[P.SEED] = "turnip"
+	n.perks[P.SEED] = "datura_flower"
 	t.check(f.nursery_perk(&"release"), "放回仓库")
-	t.eq([_count(f, &"turnip"), P.seed_id(n)], [1, &""], "原件回来")
+	t.eq([_count(f, &"datura_flower"), P.seed_id(n)], [1, &""], "原件回来")
 	t.check(not f.nursery_perk(&"release"), "不能再放一次")
+	n.perks.erase(P.SEED)
+	f.sow_crop(0, &"wild_scallion")
+	f.nursery_perk(&"keep", 0)
+	for i in 2:
+		Nursery.advance(m, "w%d" % i)
+	t.eq([f.harvest_crop(0).has("kept"), P.keep_plot(n)], [false, 0], "野葱不要种子：不留，记号还在")
 	Support.cleanup(PREFIX)
 
 
@@ -236,7 +242,7 @@ static func run_rotation(t: TestCase) -> void:
 	for i in 3:
 		Nursery.advance(m, "r%d" % i)
 	var got := f.harvest_crop(0)
-	t.eq([got.get("swapped", ""), _count(f, &"turnip"), _count(f, &"mint_bundle"), int(got["items"])], ["turnip", 1, 1, 2], "2 束薄荷里 1 束换成大头菜，总数不变")
+	t.eq([got.get("swapped", ""), _count(f, &"turnip"), _count(f, &"mint_bundle"), int(got["items"])], ["turnip", 1, 3, 2], "2 束薄荷里 1 束换成大头菜，总数不变")
 	t.eq([P.rotate_plot(n), P.last_crop(n, 0)], [-1, &"mint_bundle"], "收完：床空出来，记下这一批")
 	t.check(not P.swappable(&"mint_bundle", &"honeydew", f.items), "不同档不换")
 	t.check(not P.swappable(&"turnip", &"turnip", f.items), "同种不换")
@@ -264,7 +270,7 @@ static func run_replant(t: TestCase) -> void:
 		Nursery.advance(m, "p%d" % i)
 	var quote := Nursery.replant_quote(m, 0, f.items)
 	var got := f.harvest_replant(0, quote)
-	t.eq([String(got["why"]), int(got["items"]), _count(f, &"turnip")], ["", int(quote["net"]), 1], "净入库和报价一样")
+	t.eq([String(got["why"]), int(got["items"]), _count(f, &"turnip")], ["", int(quote["net"]), 3], "入库和报价一样，手上那件没动")
 	t.eq([P.keep_plot(m.nursery), P.seed_id(m.nursery), P.last_crop(m.nursery, 0)], [0, &"", &"turnip"], "记号留到下次单独收获")
 	Support.cleanup(PREFIX)
 

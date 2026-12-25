@@ -1,6 +1,6 @@
 ## FACTION-03（docs/plans/2026-12-15-faction-rewards.md 第一节）：河滩垦户社 50、75、100 声望的三项。
 ##
-## - 留种册（50，`seed_book`）：给一块地做记号，下次收获从实收里留 1 件作种，单独放着，卖不掉也不会被下锅；种同一种作物时先用它，随时能放回仓库。
+## - 留种册（50，`seed_book`）：给一块地做记号，下次收获要种子的作物时从实收里留 1 件作种，单独放着；再种同一种先用它，省一颗种子，随时能放回仓库。
 ## - 催熟床（75，`hasten_bed`）：一次只管一块地，让正在长的每一株少等 1 局，至少还要 1 局。标过的那一批收完才能再指定。
 ## - 轮作（100，`crop_rotation`）：催熟床改作轮作，播种前在空地上选；这一批和上一批不同时，收获可把 1 件换成上一批的作物，只换同档。
 ##
@@ -65,8 +65,7 @@ static func release_seed(meta: MetaState, items: ItemDatabase) -> bool:
 ## 留着的种能不能种 [param crop]
 static func seed_for(n: Nursery, crop: StringName) -> bool:
 	var id := seed_id(n)
-	var need: Dictionary = (Nursery.CROPS.get(crop, {}) as Dictionary).get("seed", {})
-	return id != &"" and need.size() == 1 and int(need.get(id, 0)) == 1
+	return id != &"" and not Nursery.is_free(crop) and StringName(String((Nursery.CROPS.get(crop, {}) as Dictionary).get("product", ""))) == id
 #endregion
 
 
@@ -191,7 +190,7 @@ static func after_harvest(meta: MetaState, i: int, items: ItemDatabase, regular:
 		n.perks.erase(SWAP)
 	if keep_plot(n) == i and has(meta, SEED_BOOK):
 		for it in regular:
-			if Nursery.crop_for_seed(it.def) != &"":
+			if not Nursery.seed_of(Nursery.crop_of_product(it.def)).is_empty():
 				Nursery._take(meta, it.uid)
 				n.perks[SEED] = String(it.def.id)
 				n.perks.erase(KEEP)

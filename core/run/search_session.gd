@@ -310,6 +310,7 @@ func _draw_ids(k: int) -> Dictionary:
 		got.append_array(CharmDrops.in_search(node.content_seed, k, items))     # CHARM-01
 		if k == 0:
 			got.append_array(bag_find())
+		got.append_array(SeedDrops.in_search(node.content_seed, k, items))
 	# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
 	var crng := RandomNumberGenerator.new()
 	crng.seed = hash([rng.state, searches_done, "crystal"])

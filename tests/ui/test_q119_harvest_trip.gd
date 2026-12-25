@@ -89,7 +89,7 @@ static func run_mixed(t: TestCase) -> void:
 	t.eq(Q._row(f).harvest_gain, 2, "苦叶草两束")
 	var quote := Nursery.replant_quote(m, 0, f.items)
 	t.eq(f.harvest_replant(0, quote).why, "", "复种")
-	t.eq(Q._row(f).need, 2, "扣种实得一束")
+	t.eq(Q._row(f).need, 0, "带来一束、收两束，够了")
 	for i in 3:
 		Nursery.advance(m, "next%d" % i)
 	m.market_wishes = {"rope_coil": 3}

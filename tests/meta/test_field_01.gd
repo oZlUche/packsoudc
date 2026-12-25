@@ -19,8 +19,8 @@ static func _put(t: TestCase, f: GameFlow, id: StringName, at: Vector2i, rot: in
 
 
 static func _sow(t: TestCase, f: GameFlow, crop: StringName, at: Vector2i, rot: int = 0, plot: int = 0) -> int:
-	for id in Nursery.CROPS[crop]["seed"]:
-		M.t_add(f, StringName(id))
+	if not Nursery.is_free(crop):
+		M.t_add(f, Nursery.seed_of(crop))
 	t.eq(f.sow_crop(plot, crop, at, rot), "", "种 %s 在 %s" % [crop, at])
 	return _at(f, at, plot)
 

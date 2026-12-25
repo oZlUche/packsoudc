@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Plantable"
   },
-  "description": "可在苗圃用作种苗。从仓库拖到空地上即可种下。",
+  "description": "能在苗圃种出来的作物。",
   "descriptions": {
-    "en": "Use as a seedling in the Nursery. Drag it from the Warehouse to an empty plot."
+    "en": "A crop that can be grown in the Nursery."
   },
   "tip": false,
   "category": "internal",

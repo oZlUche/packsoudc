@@ -291,7 +291,7 @@ static func run_audit(t: TestCase) -> void:
 
 
 static func run_nursery(t: TestCase) -> void:
-	t.begin("355 第三批 / 389 · 苗圃：垦户社 50 声望开第二片、100 开第三片；每片 8×8 棋盘按形状摆；各作物成熟局数不同；主食蔬菜水果灰灯食堂开了才种、种苗白给；收成进食材仓库、偶尔多收优良的；三片存读一样")
+	t.begin("355 第三批 / 389 · 苗圃：垦户社 50 声望开第二片、100 开第三片；每片 8×8 棋盘按形状摆；各作物成熟局数不同；主食蔬菜水果灰灯食堂开了才种、不用种子；收成进食材仓库、偶尔多收优良的；三片存读一样")
 	var pb := CommissionBook.new()
 	var plots := func(r: int) -> int:
 		pb.rep["growers"] = r
@@ -309,9 +309,8 @@ static func run_nursery(t: TestCase) -> void:
 	t.eq(f.meta.nursery.fields.size(), 2, "信赖：两片")
 	_open(f)
 	for k in 4:
-		t.eq(f.sow_crop(1, &"sour_wheat"), "", "食堂开了：第二片种酸麦（种苗白给）#%d" % k)
-	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(0, 0)), Nursery.WHY_SEED, "作者 11-28：蜜柚不是默认作物，要一件蜜柚当种苗")
-	give(f, &"honey_pomelo", 2)
+		t.eq(f.sow_crop(1, &"sour_wheat"), "", "食堂开了：第二片种酸麦（不用种子）#%d" % k)
+	f.meta.funds += 100     # 种苗钱
 	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(0, 0)), "", "第一片左上角种蜜柚（2×2）")
 	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(1, 1)), Nursery.WHY_ROOM, "压着别的那株：摆不下")
 	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(2, 2)), "", "右下角再种一株")
@@ -587,7 +586,7 @@ static func frame_nursery(t: TestCase, root: Window) -> void:
 	var s: Control = W178._screen(f, root)
 	s.show_tab("nursery")
 	var p = s.nursery_panel()
-	t.check(p.find_child("PlotTabs", true, false) == null and p.find_child("GroupTabs", true, false) == null, "一片、食堂没开：和原来一样")
+	t.check(p.find_child("PlotTabs", true, false) == null and p.groups() == [Nursery.GROUP_HERB, Nursery.GROUP_WOOD], "一片、食堂没开：没有片键，只有药材、木料两栏")
 	t.check(p.find_child("Slip_bitter_leaf", true, false) != null, "药材纸条在")
 	s.queue_free()
 	f.meta.commissions.rep["growers"] = 50
