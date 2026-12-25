@@ -33,6 +33,9 @@
   "loot_filler": [
     "crystal_shards"
   ],
+  "loot_chance": {
+    "husk_crystal": 0.6
+  },
   "element_body": "lightning",
   "signature_only": true
 }
