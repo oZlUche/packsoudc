@@ -21,6 +21,7 @@ const X_CAP := "cap"           ## 下面那件遮不了这么多
 const X_WHOLE := "whole"       ## 多格的上层得留至少一格在外面
 const X_THIRD := "third"       ## 最多两层，也不能同时参加两组
 const X_MANY := "many"         ## 两件一起压只许都是单格
+const X_PAIR := "pair"         ## 上面压着两件，不能换层
 const X_BAG := "bag"           ## 得在同一只普通包里
 const X_SHUT := "shut"         ## 这张图不能新叠（船身会歪）
 const X_SPOT := "spot"         ## 地形放不下、压着两件以上、压着不能动的
@@ -311,7 +312,7 @@ static func swap(board: GridInventory, uid: int) -> bool:
 static func swap_why(board: GridInventory, uid: int) -> String:
 	var pair := _pair(board, uid)
 	if pair.is_empty():
-		return X_NONE if not in_stack(board, uid) else X_MANY
+		return X_NONE if not in_stack(board, uid) else X_PAIR
 	var low: ItemInstance = pair[0]
 	var up: ItemInstance = pair[1]
 	return group_why(board, up, _at(up.def, up.origin, up.rotation), [[low, _at(low.def, low.origin, low.rotation)]], board.stack_quota - board.shared_count() + _hides(board, low, up))
@@ -322,8 +323,10 @@ static func _pair(board: GridInventory, uid: int) -> Array[ItemInstance]:
 	var low := lower_of(board, uid)
 	if low == null:
 		low = board.get_item(uid) if board != null else null
-	var ups := uppers_of(board, low.uid) if low != null else [] as Array[ItemInstance]
-	return [low, ups[0]] as Array[ItemInstance] if ups.size() == 1 else [] as Array[ItemInstance]
+	var ups := uppers_of(board, low.uid) if low != null else ([] as Array[ItemInstance])
+	if ups.size() != 1:
+		return []
+	return [low, ups[0]]
 
 
 ## 摆法变完之后对一遍：已经不压着了的，记号擦掉。下面那件暂时不在这块棋盘上的留着，放回原处还是它垫着

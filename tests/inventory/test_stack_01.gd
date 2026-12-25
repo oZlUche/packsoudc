@@ -276,5 +276,5 @@ static func run_neighbours(t: TestCase) -> void:
 	t.check(_move(b, top, Vector2i(2, 2), 0, true), "原来那对拿起来能放回去")
 	b.remove(top.uid)
 	t.eq(_why(c, b, &"salve", Vector2i(2, 2)), BoardStack.X_SHUT, "别的不能新叠")
-	for key in [BoardStack.X_LEVEL, BoardStack.X_QUOTA, BoardStack.X_LOWER, BoardStack.X_SMALL, BoardStack.X_CAP, BoardStack.X_WHOLE, BoardStack.X_THIRD, BoardStack.X_MANY, BoardStack.X_BAG, BoardStack.X_SHUT, BoardStack.X_SPOT]:
+	for key in [BoardStack.X_LEVEL, BoardStack.X_QUOTA, BoardStack.X_LOWER, BoardStack.X_SMALL, BoardStack.X_CAP, BoardStack.X_WHOLE, BoardStack.X_THIRD, BoardStack.X_MANY, BoardStack.X_PAIR, BoardStack.X_BAG, BoardStack.X_SHUT, BoardStack.X_SPOT]:
 		t.check(not UiText.t("stack.why_" + key).begins_with("stack."), "%s 有文案" % key)

@@ -1616,7 +1616,7 @@ func _restore() -> void:
 		return
 	if not _payload.is_empty():
 		if not (_source as GridInventory).attach_bag(_payload, _src_origin, _src_rot):
-			push_error("DragLayer: 包 uid %d 连内容物放不回源容器，已丢失" % _inst.uid)
+			_scatter_payload()
 		return
 	_inst.container_id = (_source as GridInventory).id     # 099：原样放回不算重新置入（取消拖拽不切信仰、不记信力）
 	if (_source as GridInventory).place(_inst, _src_origin, _src_rot) or (_source as GridInventory).put_back(_inst, _src_origin, _src_rot):     # AREA-03：压着湿格子的也回得去
@@ -1633,9 +1633,18 @@ func _restore() -> void:
 	push_error("DragLayer: uid %d 放不回源容器，物品已丢失" % _inst.uid)
 
 
+## 带着东西的包回不了原位（不该走到这里）：包和里面的东西一件件另找地方，不能丢
+func _scatter_payload() -> void:
+	push_error("DragLayer: 包 uid %d 连内容物放不回原位，改为逐件安置" % _inst.uid)
+	for inst: ItemInstance in [_inst] + _payload_items():
+		if not _source.admit(inst) and not (stash != null and stash.admit(inst)):
+			push_error("DragLayer: uid %d 放不回源容器，物品已丢失" % inst.uid)
+
+
 ## MOD-668：手上这件放到 [param target] 要顶替时，先记下此刻的样子，退回时用。手上的（连同包里的）记在一个临时的容器里
 func _swap_point(target: ItemContainer) -> Dictionary:
 	var held := ItemStash.new()
+	held.begin_batch()     # 一直不结束：这里只记样子，不能让 [method BoardStack.sync] 这类整理擦掉手上东西的记号
 	var boxes: Array = [target, held]
 	for c: ItemContainer in [_source, stash]:
 		if c != null and not boxes.has(c):

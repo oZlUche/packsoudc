@@ -5704,6 +5704,7 @@ const TEXT := {
 	"stack.why_whole": {"zh": "上面这件至少要留一格在外面", "en": "The top item must leave at least one cell outside"},
 	"stack.why_third": {"zh": "最多叠两层", "en": "Two layers at most"},
 	"stack.why_many": {"zh": "一件东西上要压两件，只能都是一格的", "en": "Only one-cell items can share the same item below"},
+	"stack.why_pair": {"zh": "上面压着两件，不能换层", "en": "Two items are on top, so layers cannot swap"},
 	"stack.why_bag": {"zh": "两件得在同一只没改过的普通包里", "en": "Both must be in the same plain, unmodified bag"},
 	"stack.why_shut": {"zh": "船一直在晃，这里叠不住", "en": "The ship sways too much to stack here"},
 	"stack.why_spot": {"zh": "这里放不下", "en": "It does not fit here"},
