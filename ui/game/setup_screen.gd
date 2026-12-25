@@ -1008,7 +1008,8 @@ func _build_map_page() -> Control:
 	_spawn_line.name = "SpawnLine"
 	_spawn_line.set_meta(&"exempt_bare_text", "ink")     # 墨字直接写在地图纸上，同「出发」上面那行
 	_spawn_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_spawn_line.custom_minimum_size.y = 30.0     # 没挑时也占着：挑上了地图不跳
+	_spawn_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 英文长：折行，不把整页撑宽
+	_spawn_line.custom_minimum_size.y = 30.0 if UiText.lang == "zh" else 64.0     # 没挑时也占着（英文两行）：挑上了地图不跳
 	middle.add_child(_spawn_line)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
