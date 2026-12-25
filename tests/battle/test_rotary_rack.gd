@@ -161,6 +161,20 @@ static func run_gone(t: TestCase) -> void:
 	t.check(absf(late[1][0] - 2.0) < 0.002, "放开那一刻出手（%.3f）" % late[1][0])
 
 
+static func run_late(t: TestCase) -> void:
+	t.begin("轮转架 · 第一次出手要晚的（折着的长武器）：轮到它那一次整整晚那么多，之后照常")
+	var db := _db()
+	var g := _grid(db)
+	_put(g, db, &"knife", Vector2i(0, 0))
+	_put(g, db, &"knife", Vector2i(1, 0))
+	var plain := _shots(_fight(_spec(g), 4.0))
+	var spec := _spec(g)
+	spec.item_of(spec.racks[0][1]).late = StatMath.ONE
+	var late := _shots(_fight(spec, 5.0))
+	for i in 5:
+		t.check(absf(late[i][0] - plain[i][0] - (0.0 if i == 0 else 1.0)) < 0.002, "第 %d 下 %.2f → %.2f 秒" % [i + 1, plain[i][0], late[i][0]])
+
+
 static func run_estimate(t: TestCase) -> void:
 	t.begin("轮转架 · 每秒伤害、每秒耗耐力的估算和真打对得上")
 	var db := _db()

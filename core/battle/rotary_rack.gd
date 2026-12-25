@@ -18,6 +18,8 @@ const LOOK := StatMath.ONE / 4
 ## 规则状态里：这件自己的一整个间隔、上一次写进就绪时刻的估计值
 const FULL := &"rack_full"
 const SHOWN := &"rack_shown"
+## 第一次出手另外要晚多少（[member CompiledItem.late]）：不跟着间隔一起除，用过就没了
+const LATE := &"rack_late"
 
 ## 架上的，先后就是出手顺序
 var uids: Array[int] = []
@@ -133,10 +135,11 @@ static func prime(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	for rack in owner.racks:
 		for uid in rack.uids:
 			var rt := rack._rule(owner, uid)
-			rt.state[FULL] = maxi(CooldownCadence.MIN_PERIOD, rt.rule.cadence.next_time(RuleContext.create(ctx, owner, rt), ctx.now) - ctx.now)
+			rt.state[LATE] = int(owner.item_late.get(uid, 0))
+			rt.state[FULL] = maxi(CooldownCadence.MIN_PERIOD, rt.rule.cadence.next_time(RuleContext.create(ctx, owner, rt), ctx.now) - ctx.now - int(rt.state[LATE]))
 		var due := ctx.now
 		for uid in rack.uids:
-			due += rack._share(owner, uid)
+			due += rack._share(owner, uid) + int(rack._rule(owner, uid).state[LATE])
 			_show(rack._rule(owner, uid), due)
 		rack._start(ctx, owner, 0)
 
@@ -200,7 +203,8 @@ func _start(ctx: BattleContext, owner: CombatantRuntime, from: int) -> void:
 		at = (from + i) % uids.size()
 		var rt := _rule(owner, uids[at])
 		if not _away(owner, rt):
-			_push(ctx, rt, maxi(ctx.now + _share(owner, uids[at]), int(owner.held.get(uids[at], 0))))
+			_push(ctx, rt, maxi(ctx.now + _share(owner, uids[at]) + int(rt.state[LATE]), int(owner.held.get(uids[at], 0))))
+			rt.state[LATE] = 0
 			return
 	at = from % uids.size()
 	_push(ctx, _rule(owner, uids[at]), ctx.now + LOOK)
