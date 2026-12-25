@@ -16,7 +16,6 @@
     {"id": "pawn_board", "after": 2, "name": "商店的押台"},
     {"id": "brewing", "after": 2, "name": "食堂的酿桶", "camp": "canteen", "commissions": ["greylamp_slow_barrel", "greylamp_brew_road"]},
     {"id": "cargo", "after": 2, "name": "捎货", "camp": "commission_cargo"},
-    {"id": "star_loan", "after": 2, "name": "试借经尺"},
     {"id": "side_areas", "after": 3, "name": "小型区域", "camp": "expedition", "commissions": ["cartographers_small_places"]},
     {"id": "hidden_places", "after": 3, "name": "各图藏着的地方"},
     {"id": "letters", "after": 3, "name": "守夜人的信"},

@@ -4,9 +4,10 @@ extends RefCounted
 static func run_star(t: TestCase) -> void:
 	t.begin("经尺 · 正式布局开局与开战提交")
 	var c := TestSupport.load_content()
-	var layout := [{"id":"bag_star_ruler","origin":[0,0],"state":{"star_loan":true}},
-		{"id":"whetstone","origin":[0,0]}, {"id":"whetstone","origin":[2,0]}]
-	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, layout)
+	var who := CharacterDef.new()     # 只随身带经尺
+	who.loan_kit = [{"id": "bag_star_ruler", "x": 0, "y": 0}] as Array[Dictionary]
+	var layout := [{"id":"whetstone","origin":[0,0]}, {"id":"whetstone","origin":[2,0]}]
+	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], who, layout)
 	t.check(s.pick_spawn(s.map.entry_ids[0]), "出生")
 	t.check(not c.items.ids().has(&"bag_star_ruler"), "不投放")
 	var core := s.star_core

@@ -166,8 +166,10 @@ static func run_plate(t: TestCase) -> void:
 
 
 static func _star_run(c: Dictionary) -> RunState:
-	var layout := [{"id": "bag_star_ruler", "origin": [0, 0], "state": {"star_loan": true}}, {"id": "whetstone", "origin": [0, 0]}]
-	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, layout)
+	var who := CharacterDef.new()     # 只随身带经尺
+	who.loan_kit = [{"id": "bag_star_ruler", "x": 0, "y": 0}] as Array[Dictionary]
+	var layout := [{"id": "whetstone", "origin": [0, 0]}]
+	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], who, layout)
 	s.pick_spawn(s.map.entry_ids[0])
 	return s
 

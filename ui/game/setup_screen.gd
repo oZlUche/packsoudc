@@ -457,10 +457,8 @@ func _build_kit_page() -> Control:
 	_rebuild_presets()
 	_board_host = _vbox(6)
 	left.add_child(_board_host)
-	_star_button = UiTheme.make_stone_button("", _toggle_star, false, Vector2(140, 34), 15)     # LIVE-STAR-09：试借经尺，正式入口
 	_loan_row = UiTheme.hflow(8)
 	_loan_row.name = "LoanRow"
-	_loan_row.add_child(_star_button)
 	_book_key = UiTheme.make_stone_button(UiText.t("book.title"), toggle_book, false, Vector2(112, 34), 15)     # BOOK-01
 	_book_key.name = "BookKey"
 	_book_key.toggle_mode = true
@@ -807,8 +805,6 @@ func _record_trip() -> void:
 		trip["bags"] = own.map(RepeatTrip.row_of)
 	if _spec_effect() != null and Specialties.status(flow.meta.commissions, Commissions.faction(spec_faction)) != Specialties.OPEN:
 		trip["trial"] = String(spec_faction)
-	if _star_loan() != null:
-		trip["star"] = true
 	if second_map:
 		trip["second"] = true     # DEPART-TIDY-01：下回接着用
 	flow.meta.last_trip = trip
@@ -3624,9 +3620,6 @@ func carry_out(uid: int) -> bool:
 ## 094：现在带上的东西的总价值（预算按它算）
 func carry_value() -> int:
 	var v := flow.preset_value(preset())     # 285：收费预设也是带进去的东西（免费的照旧不算）
-	var loan := _star_loan()
-	if loan != null:
-		v += ItemValue.of(loan.def)
 	for inst in carried():
 		v += ItemValue.of(inst.def)
 	if board != null:
@@ -3678,8 +3671,6 @@ func set_run_seed(v: int) -> void:
 func can_depart() -> String:
 	if chapter() == null:
 		return UiText.t("setup.no_chapter")
-	if _star_loan() != null and not _star_allowed(carry_value()):
-		return UiText.t("setup.star_return_first")
 	if needs_spawn():
 		return UiText.t("setup.pick_spawn_flag")
 	var ch := character()
@@ -3928,7 +3919,7 @@ func _go_now() -> bool:
 	var keep := reserved()     # FACTION-01：封存只写进带出去的那一份，仓库里的不动
 	if keep != null:
 		keep.state[ItemInstance.RESERVED_KEY] = true
-	var layout := _star_layout(sources)
+	var layout := RunState.layout_of(board, _supply_uids, sources)
 	if keep != null:
 		keep.state.erase(ItemInstance.RESERVED_KEY)
 	flow.joint = joint_now()     # JOINT-02
@@ -4652,10 +4643,6 @@ func stamina_strip() -> StatsStrip:
 
 
 func _refresh() -> void:
-	_star_offer = Vector2i(-1, -1)
-	if _star_button != null:
-		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0 and Pace.open(flow.meta, "star_loan"))
-		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	_sync_book()
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
@@ -4711,68 +4698,9 @@ func _refresh() -> void:
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）
 
 
-var _star_button: Button
-## 试借经尺、摆法册、驮具作坊那几颗键
+## 摆法册、驮具作坊那几颗键
 var _loan_row: HFlowContainer = null
 var _fold_box: BagFoldBox = null
-var _star_offer := Vector2i(-1, -1)
-
-
-func _star_loan() -> ItemInstance:
-	if _star_button != null and board != null:
-		for item in board.items():
-			if item.def.id == &"bag_star_ruler" and item.state.get("star_loan") == true and item.is_pinned():
-				return item
-	return null
-
-
-func _star_allowed(value: int) -> bool:
-	if chapter() == null or not chapter().allow_carry_in or flow.tutorial_number(chapter()) != 0:
-		return false
-	var limit := CountdownModule.budget_for(chapter(), scale_id)
-	return limit <= 0 or value <= limit
-
-
-func _toggle_star() -> void:
-	var loan := _star_loan()
-	if loan != null:
-		if board.is_bag_with_contents(loan.uid):
-			warn(UiText.t("setup.star_empty_first"))
-			return
-		board.remove(loan.uid)
-		_refresh()
-		return
-	var def := flow.items.get_def(&"bag_star_ruler")
-	if def == null or not _star_allowed(carry_value() + ItemValue.of(def)):
-		warn(UiText.t("setup.star_not_allowed"))
-		return
-	for y in board.size.y:
-		for x in board.size.x:
-			var at := Vector2i(x, y)
-			if not board.can_place_def(def, at, 0):
-				continue
-			if at != _star_offer:
-				_star_offer = at
-				_star_button.text = UiText.t("setup.star_confirm") % [x+1, y+1]
-				return
-			var item := ItemInstance.create(def)
-			item.uid = flow.meta.allocate_uid()
-			item.state["star_loan"] = true
-			item.set_pinned(true, true)
-			board.place(item, at)
-			_star_offer = Vector2i(-1, -1)
-			_refresh()
-			return
-	warn(UiText.t("setup.star_no_room"))
-
-
-func _star_layout(sources: Dictionary) -> Array:
-	var layout := RunState.layout_of(board, _supply_uids, sources)
-	var loan := _star_loan()
-	if loan != null:
-		layout.push_front({"id": "bag_star_ruler", "origin": [loan.origin.x, loan.origin.y],
-			"rot": loan.rotation, "state": loan.state.duplicate(true), "source": "loan"})
-	return layout
 
 
 #region P06-2A 牺牲匣出发前预告

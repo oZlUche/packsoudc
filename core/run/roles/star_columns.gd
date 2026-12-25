@@ -70,7 +70,7 @@ static func plates(run: RunState) -> Array[ItemInstance]:
 	if own != null:
 		out.append(own)
 	var loan := run.board.get_item(run.star_core.active_uid) if run.star_core.borrowed_uid > 0 and run.star_core.borrowed_uid == run.star_core.active_uid else null
-	if loan != null and loan.is_pinned() and loan.state.get("star_loan") == true:
+	if run.star_core.lent(loan):
 		out.append(loan)
 	return out
 
