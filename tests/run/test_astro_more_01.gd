@@ -267,3 +267,18 @@ static func _state(run: RunState, uid: int) -> Array:
 	var spec := run.compile_player(true)
 	var n := int(_amp(spec, StarColumns.BORROW) != null) + int(_amp(spec, StarColumns.JOIN) != null)
 	return [n, snappedf(StatMath.to_float(spec.item_of(uid).stats.total_of(BattleStats.DAMAGE)), 0.01)]
+
+
+static func run_across(t: TestCase) -> void:
+	t.begin("跨着星轨仪和别的包：压得多的那只算。随身的、借来的盘都照这条")
+	var run := _start(t, [])
+	var plate := StarColumns.plates(run)[0]
+	_put(t, run, &"knife", Vector2i(1, 0))
+	var sword := _put(t, run, &"shortsword", Vector2i(0, 0))
+	t.eq([run.board.whole_in(sword), run.board.bag_of(sword)], [GridInventory.EMPTY_UID, plate.uid], "两格在星轨仪、一格在下面：算星轨仪的")
+	t.eq(StarHint.formed(run).map(func(h: Dictionary) -> String: return h["id"]), ["DD"], "接成顺风")
+	run.board.remove(sword)
+	sword = _put(t, run, &"shortsword", Vector2i(0, 1))
+	t.check(run.board.bag_of(sword) != plate.uid, "只有一格在星轨仪：算下面的")
+	t.check(BagStrap.bag_def_ok(run.items.get_def(&"bag_star_ruler")), "借来的经尺一样")
+	_end(run)
