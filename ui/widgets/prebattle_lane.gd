@@ -1,8 +1,8 @@
-## 战前准备屏两列中间的那条中缝（UI替换美术 bronze3 `prebattle_lane`，作者 2026-10-21 16:15；替掉 157 的天平）：
-## 两道刻线（各一暗一亮）+ 每 [constant STUD_STEP] 一颗铜钉，从铭牌上沿到属性签下沿；
-## 交叉双剑铜章 `bronze/medal_swords` 压在整块面板正中（[member center_on] 的中线），刻线在铜章上下断开。
+## 战前准备屏的中间一栏（UI替换美术 bronze3 `prebattle_lane`，作者 2026-10-21 16:15；替掉 157 的天平）：
+## 两道刻线（各一暗一亮）+ 每 [constant STUD_STEP] 一颗铜钉；
+## 交叉双剑铜章 `bronze/medal_swords` 和两块棋盘的中心同高（[member center_on] 的中线），刻线在铜章上下断开。
 ##
-## 作者 2026-10-22：这枚铜章看着能按，就该能按 —— 点它等于按「开战」（发 [signal pressed]，屏幕侧接）。
+## 作者 2026-12-25：没有旗子也没有「开战」字样，点这枚铜章就是开战（发 [signal pressed]，屏幕侧接）。
 ## 只有铜章那块方框接鼠标，中缝的其余部分照旧穿透（[method _has_point]）；铜章交给战斗屏之后
 ## （[member medal_hidden]）和「开战」灰着时都不接点击。
 class_name PrebattleLane
@@ -15,7 +15,8 @@ const MEDAL_ART := "bronze/medal_swords"
 const WIDTH := 126.0
 const STUD_STEP := 70.0
 const STUD_R := 4.5
-const MEDAL_SIDE := 132.0
+## 比原图（132）大一些：它是这一屏唯一的开战处
+const MEDAL_SIDE := 176.0
 ## 刻线在铜章上下各让开这么多
 const MEDAL_GAP := 6.0
 ## 没有排版文件时的刻线（dx 相对中线）
@@ -26,12 +27,12 @@ const LINES := [
 	{"dx": 5, "color": "#e8c886", "alpha": 0.6, "w": 1.2},
 ]
 
-## 铜章竖直居中对着谁（面板）；没给 = 自己的中线
+## 铜章竖直居中对着谁（自己那块棋盘）；没给 = 自己的中线
 var center_on: Control = null:
 	set(c):
 		center_on = c
 		if c != null:
-			c.resized.connect(queue_redraw)
+			c.item_rect_changed.connect(queue_redraw)
 var _lines: Array = LINES
 ## 231：开战过场把铜章交给战斗屏的 [DuelMedal]（同一个位置接着画）—— 这边不再画
 var medal_hidden := false:
@@ -67,6 +68,11 @@ func medal_rect() -> Rect2:
 ## 铜章在本控件坐标系里的框（[method _draw] 用的同一个中心，命中判定也用它）
 func _medal_local_rect() -> Rect2:
 	return Rect2(Vector2(floorf(size.x * 0.5), _medal_y()) - Vector2.ONE * MEDAL_SIDE * 0.5, Vector2.ONE * MEDAL_SIDE)
+
+
+## KEYS-01：键盘走到铜章上，回车 / 确认就是点它
+func key_spots() -> Array[Rect2]:
+	return [_medal_local_rect()] as Array[Rect2] if _clickable() else [] as Array[Rect2]
 
 
 ## 现在能不能按：铜章还画着、并且「开战」没灰

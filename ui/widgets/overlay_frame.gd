@@ -21,6 +21,8 @@ var bronze := false
 ## 铜面板（UI替换美术 甲 铜战板，作者 2026-10-21 16:07）：九宫边 83、边段 TILE_FIT（铆钉每 70 一颗），内容从 [constant BRONZE_INSET] 起；
 ## 没有标题条（作者 16:01 去掉顶上的空白条）；铜面偏深 = 深底浅字
 const BRONZE_ART := "bronze/panel_bronze"
+## 战前、战斗那两块宽铜面板：同一张图接上自己的镜像，正中没有接缝
+const BRONZE_WIDE_ART := "bronze/panel_bronze_wide"
 const BRONZE_MARGIN := 83
 const BRONZE_INSET := 40
 ## 232（作者 19:23 选 1）：事件屏是一本摊开的书 —— 一整张图（`event/event_book`，433 / 12-09 起是平摊的厚书，书脊居中）不拉伸，图左上 = 框左上 − `panel_at`；
@@ -173,6 +175,10 @@ func _init_bronze(margin: int) -> void:
 	var pad := maxi(0, margin - BRONZE_INSET) if margin >= 0 else 0
 	UiTheme.margins(content, pad, pad, pad, pad)
 	col.add_child(content)
+
+
+func use_wide_bronze() -> void:
+	(get_theme_stylebox("panel") as StyleBoxTexture).texture = UiTheme.art(BRONZE_WIDE_ART)
 
 
 func _init_book() -> void:

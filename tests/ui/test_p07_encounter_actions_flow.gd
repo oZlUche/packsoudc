@@ -4,6 +4,7 @@
 ## 展开是「留一手」（2/3 → 3/4）和六张闪避牌（A2：只给预览），拿「留一手」：这一次算选过、不发普通牌。另：开关关着仍是「退回」、没有角色牌。
 extends RefCounted
 
+const Panels := preload("res://tests/ui/test_panels_nine_255.gd")
 const Formal := preload("res://tests/run/p04_formal.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const R := preload("res://tests/ui/test_p07_1e_share_route.gd")
@@ -166,46 +167,32 @@ static func frame_off(t: TestCase, root: Window) -> void:
 
 
 static func frame_narrow(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-16 A2 · 窄版面（大字号）：偷袭收进「行动 3/3」，逃跑留在角上；中字号不收（中英各一次）")
+	t.begin("P07-L1-16 A2 · 大字号的窄窗口：键不收起来，都看得见、不出面板（中英各一次）")
 	var was := UiText.lang
-	var scale_was := UiTheme.text_scale
+	var text_was := UiTheme.text_size
 	for lang in ["zh", "en"]:
-		for wide in [false, true]:
-			var g := _start(root, true)
-			if g == null:
-				t.check(false, "出发")
-				continue
-			# QA-Action-Menu：建场时窗口按设置重设（图形环境 1600×900，逻辑宽 1777，大字号也算宽）—— 建好再定窗口、核实际有效宽度
-			var size_was := root.size
-			root.size = Vector2i(1600, 1000)
-			UiText.lang = lang
-			UiTheme.text_scale = 1.125 if wide else 1.25     # 只改版面判断用的倍率（不重填主题）
-			var eff := root.get_visible_rect().size.x / UiTheme.text_scale
-			t.eq(eff < NARROW_W, not wide, "%s：有效宽 %.0f（%s 1400）" % [lang, eff, "≥" if wide else "<"])
-			var flow: GameFlow = g.flow
-			var target := _nearest(flow.run)
-			t.check(target >= 0 and Support.walk_to(flow, target, GameFlow.Screen.PREBATTLE), "走到战斗点")
-			var pre = g.overlay()
-			t.eq(pre.narrow() if pre != null else wide, not wide, "%s：战前屏按实际宽度判窄 = %s" % [lang, not wide])
-			var menu: P07EncounterActionsMenu = pre.actions_menu() if pre != null else null
-			var esc: IconButton = pre.escape_button() if pre != null else null
-			if wide:
-				t.is_null(menu, "%s 中字号：不收" % lang)
-				t.check(pre != null and pre.ambush_button() != null and pre.ambush_button().get_parent().name != "ActionList", "偷袭在原处")
-			else:
-				t.not_null(menu, "%s 大字号：有「行动」" % lang)
-				if menu != null:
-					t.eq([menu.key().text, menu.opened(), menu.held().size()], [P07EncounterActions.tx("actions") % [3, 3], false, 2], "「行动 3/3」收着，里面两个（L1-17 起有偷取）")
-					t.eq(menu.held(), [pre.steal_button(), pre.ambush_button()] as Array[Control], "里面是偷取、偷袭")
-					t.check(esc != null and esc.get_parent() == menu.get_parent() and esc.get_parent().get_child(0) == menu, "逃跑留在角上，「行动」在它上面")
-					t.check(not (pre.chances_label() as Label).get_parent().visible, "随机应变那一行让位")
-					menu.key().pressed.emit()
-					t.check(menu.opened(), "按下展开")
-			UiTheme.text_scale = scale_was
-			R._free(g)
-			root.size = size_was
-	UiTheme.text_scale = scale_was
+		var g := _start(root, true)
+		if g == null:
+			t.check(false, "出发")
+			continue
+		var size_was := root.size
+		root.size = Vector2i(1600, 1000)
+		UiText.lang = lang
+		UiTheme.set_text_size(&"large")
+		var flow: GameFlow = g.flow
+		var target := _nearest(flow.run)
+		t.check(target >= 0 and Support.walk_to(flow, target, GameFlow.Screen.PREBATTLE), "走到战斗点")
+		var pre = g.overlay()
+		if pre != null:
+			Panels._lay_out(pre)
+			var room: Rect2 = pre.overlay_frame().get_global_rect()
+			for key: Array in [[pre.escape_button(), "KeysLeave"], [pre.ambush_button(), "KeysStart"], [pre.steal_button(), "KeysReady"]]:
+				var b := key[0] as Control
+				t.check(b != null and b.is_visible_in_tree() and b.get_parent().name == key[1], "%s：%s 里有它" % [lang, key[1]])
+				t.check(b != null and room.encloses(b.get_global_rect()), "%s：在面板里" % lang)
+		UiTheme.set_text_size(text_was)
+		R._free(g)
+		root.size = size_was
 	UiText.lang = was
 
 
-const NARROW_W := 1400.0

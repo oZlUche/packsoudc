@@ -66,6 +66,14 @@ func setup(display_name: String, sub: String, face: Texture2D = null, portrait_s
 	return self
 
 
+## 头像和名字作为一组放在正中（战前、战斗：每一边都以自己的中轴对称）；没有徽记时不留那一格
+func centred() -> Nameplate:
+	_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_col.size_flags_horizontal = Control.SIZE_FILL
+	badge_slot.visible = badge_slot.picture != null
+	return self
+
+
 ## 255：名字与副行下面加一句说明（13 号、折行，[param width] 是最小宽度）
 func set_blurb(text: String, width: float) -> Nameplate:
 	if text == "" or _col == null:
