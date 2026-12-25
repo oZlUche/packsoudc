@@ -81,8 +81,8 @@ func _open_options() -> void:
 		var label := TextTemplate.plain(opt.label_for(), octx)
 		if flow.run != null and _searches(opt):
 			label = GamblerPanel.search_label(flow.run, _node, label)
-		var spends := opt.outcomes.any(func(o: Variant) -> bool: return o is ChangeMoney and (o as ChangeMoney).amount < 0)
-		var deal := EventDeal.read(label, spends, String(octx.get("lose_name", "")))
+		var spends := opt.outcomes.any(func(o: Variant) -> bool: return o is ChangeMoney and (o as ChangeMoney).spends())
+		var deal := EventDeal.read(label, spends, TextTemplate.plain(String(octx.get("lose_name", "")), octx))
 		deal.title = BellKey.label(flow, i, deal.title, _owe)
 		var b := _option_button(deal.title, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok

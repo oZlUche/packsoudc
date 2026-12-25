@@ -465,23 +465,24 @@ static func turn_over(inst: ItemInstance) -> void:
 		inst.state.erase(FLIP_KEY)
 	else:
 		inst.state[FLIP_KEY] = true
-	_install(inst, inst.state.has(FLIP_KEY))
+	inst.def = turned_def(inst.def, inst.state.has(FLIP_KEY))
 
 
-static func _install(inst: ItemInstance, on: bool) -> void:
-	var def := inst.def.duplicate() as ItemDef
-	def.shape = flipped(inst.def.shape)
+## 左右对调过的一份定义
+static func turned_def(from: ItemDef, on: bool) -> ItemDef:
+	var def := from.duplicate() as ItemDef
+	def.shape = flipped(from.shape)
 	if on:
 		def.set_meta(FLIP_KEY, true)
 	elif def.has_meta(FLIP_KEY):
 		def.remove_meta(FLIP_KEY)
-	inst.def = def
+	return def
 
 
-## 读档：翻过的那件把形状装回去
+## 读档：翻过的那件把形状装回去。直的长武器先不动，折回去时一起翻（[method WeaponFold.turn]）
 static func restore(inst: ItemInstance) -> void:
-	if inst != null and inst.state.has(FLIP_KEY) and not inst.def.is_bag and not inst.def.has_meta(FLIP_KEY):
-		_install(inst, true)
+	if inst != null and inst.state.has(FLIP_KEY) and not inst.def.is_bag and not inst.def.has_meta(FLIP_KEY) and not WeaponFold.def_ok(inst.def):
+		inst.def = turned_def(inst.def, true)
 
 
 static func is_flipped(def: ItemDef) -> bool:

@@ -69,11 +69,34 @@ func fit_name(room: float) -> void:
 	if face == null or face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size")).x <= room:
 		clip_text = true
 		return
+	if room < deal_w:     # 行尾那段比名字还占地方：挪到下一行，名字照样写一整行
+		_drop_deal()
+		fit_name(room + _dropped)
+		return
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var box := get_theme_stylebox("normal").duplicate() as StyleBox
 	box.content_margin_right = box.content_margin_right + deal_w
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		add_theme_stylebox_override(state, box)
+
+
+var _dropped := 0.0
+
+
+func _drop_deal() -> void:
+	_dropped = deal_w
+	deal_w = 0.0
+	var line := get_node("Deal") as Control
+	var tall := line.get_combined_minimum_size().y
+	line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	line.offset_right = -6.0
+	line.offset_bottom = -RULE_GAP - 4.0
+	line.offset_top = line.offset_bottom - tall
+	var box := get_theme_stylebox("normal").duplicate() as StyleBox
+	box.content_margin_bottom = box.content_margin_bottom + tall
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(state, box)
+	remove_theme_font_size_override("font_size")
 
 
 ## 付出或得到的一样：图标 + 字
