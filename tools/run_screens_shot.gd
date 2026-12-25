@@ -117,3 +117,37 @@ func _event() -> void:
 		if id == "event_clock_vendor":
 			flow.choose_event(0)
 			await _shot("event_result", 40)
+
+
+## 结算：撤离、战败（倒在一场精英战上）
+func _result() -> void:
+	await _enter({"kind": "extract", "coins": 85, "faith": "earth"})
+	var lv := LevelModule.of(flow.run)
+	lv.gain(float(lv.rules().total_for(4)) + 1.0, &"shot")
+	flow.choose_event(0)
+	await _wait(400)
+	var page: Node = root.find_children("Page1", "", true, false)[0].get_parent()
+	var r: RunResult = flow.result
+	r.safe_items = [ItemInstance.create(flow.items.get_def(&"knife"))] as Array[ItemInstance]
+	r.safe_layout = [{"def": flow.items.get_def(&"knife"), "origin": Vector2i.ZERO, "rotation": 0}] as Array[Dictionary]
+	page.to_step(1)
+	await _wait(400)
+	await _shot("result_win")
+	page.to_step(2)
+	await _shot("result_store", 60)
+	game.queue_free()
+	await _wait(2)
+	var lang := UiText.lang
+	game = preload("res://tests/ui/test_loss_01.gd").fight(root, 90.0)
+	flow = game.flow
+	UiText.lang = lang
+	root.size = SIZE
+	NodeTrial.play(flow)
+	await _wait(400)
+	await _shot("result_lose")
+	flow.result.safe_items = r.safe_items
+	flow.result.safe_layout = r.safe_layout
+	page = root.find_children("Page1", "", true, false)[0].get_parent()
+	page.to_step(1)
+	await _wait(400)
+	await _shot("result_lose_safe")

@@ -41,7 +41,10 @@ static func frame_choose(t: TestCase, root: Node) -> void:
 	var r := f.result
 	var rows := LedgerView.rows_for(r, 0)
 	var keys := rows.map(func(x: Dictionary) -> String: return x["key"])
-	t.eq([keys[0], keys[-1], rows.size() <= LedgerView.VISIBLE_ROWS + 1], ["map", "total", true], "列头在最上，合计在最后，一屏放得下")
+	var sheet := LedgerView.new()
+	sheet.setup(r, 0)
+	t.eq([keys[0], keys[-1], sheet.max_scroll()], ["map", "total", 0], "列头在最上，合计在最后，一屏放得下")
+	sheet.free()
 	var visited: Dictionary = rows[keys.find("visited")]
 	t.eq(int(visited["values"][0]) + int(visited["first"]["values"][0]), r.visited, "两列加起来是合计")
 	t.eq(int(rows[keys.find("carried")]["first"]["values"][0]), 1, "先送回营的写在第一张图那列")
