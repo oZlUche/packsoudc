@@ -8,12 +8,7 @@
 .mid .panel{display:flex;flex-direction:column;gap:8px}
 .mid .panel>h3{padding-bottom:7px;border-bottom:1px solid #d3ddd4;display:flex;align-items:baseline;gap:8px}
 .guess{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:15px;margin:0}.guess dt{color:#5d7167}.guess dd{margin:0;font-weight:650;text-align:right}
-.acts{display:grid;gap:5px;align-content:start}.acts h4{margin:2px 0 0;font-size:14px;font-weight:400;color:#5d7167}
-.acts button{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:5px 10px;font-size:16px}.acts button small{white-space:nowrap}.acts button.active small{color:#dceae3}
-.deck{grid-column:1/-1;order:9;display:grid;grid-template-rows:42px 1fr;gap:6px;padding:7px 14px}
-.deck.calm{grid-template-rows:1fr}
-.deck.calm .line{gap:12px}
-.deck .primary{min-width:190px;height:52px;font-size:20px;font-weight:650}
+.deck{grid-column:1/-1;order:9;display:grid;grid-template-rows:36px 1fr;gap:0;padding:5px 14px 4px}
 .facts{display:flex;gap:8px;flex-wrap:wrap}.facts button{font-size:15px;padding:6px 11px}
 .speech{padding:5px 12px;border:1px solid #b9cbbf;border-radius:12px 12px 2px 12px;background:#f7f8f2;font-size:15px}
 .speech{white-space:nowrap}
@@ -32,3 +27,17 @@
 .row{display:grid;grid-template-columns:32px minmax(0,1fr) 48px 62px 48px 92px;gap:2px 8px;align-items:center;padding:5px 2px;min-height:44px;font-size:16px}.row>:nth-child(n+3):not(s){text-align:right}.row s{grid-column:2/-1;height:5px;border-radius:3px;background:#e1e8de}.row s::before{content:'';display:block;height:100%;width:var(--p);border-radius:3px;background:#437864}.detail:last-child .row s::before{background:#b8574a}
 .row.head{min-height:0;padding:0 2px 3px;font-size:14px;color:#5d7167;border-bottom:1px solid #d3ddd4}
 .life{width:100%;height:86px;border:1px solid #d3ddd4;border-radius:4px;background:#f7f8f2}.life path{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke}
+/* 每一边从上到下都以自己那一栏的中线对称，两块棋盘的中心也在同一条横线上 */
+.duel .plate{position:relative;justify-content:center}.duel .plate>i{display:none}.duel .plate .speech{position:absolute;right:0}
+.side .stats,.side .chips{justify-content:center}.stats button{padding:2px 10px;font-size:15px}
+.axis .side::after{content:'';position:absolute;z-index:4;top:0;bottom:0;left:50%;border-left:2px dashed #c2562f}
+.axis .field{background:linear-gradient(#c2562f,#c2562f) center/100% 1px no-repeat}
+.mid.plan{grid-template-rows:auto minmax(0,1fr) auto}
+.starts{gap:6px}.starts button{display:flex;justify-content:center;gap:7px;padding:7px 10px}.starts p{display:flex;gap:6px;justify-content:center;font-size:15px;color:#5d7167}
+.starts em,.split em{font-style:normal;color:#b67a38}
+.split{grid-column:1/-1;display:grid;grid-template-columns:510px minmax(0,1fr) 510px;gap:12px}
+.split .panel{display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center}.split .panel button{min-width:112px}.split em{margin-left:6px}.split .bare{border-color:transparent;background:none}
+.go{display:grid;place-items:center}.go .primary{width:100%;height:100%;border-radius:6px;font-size:30px;font-weight:650;letter-spacing:.2em;text-indent:.2em}
+.flagkey{padding:0;border:0;background:none}.flagkey img{display:block;height:122px}.after .flagkey img{height:76px;margin:-2px auto}
+.flagkey:hover:not(:disabled),.flagkey:focus-visible{outline:0;filter:brightness(1.12)}
+.after{display:grid;grid-template-columns:1fr 324px 1fr;align-items:center}.after .facts{flex-wrap:nowrap}.facts button{white-space:nowrap}

@@ -1,15 +1,15 @@
 // 战前、战斗中、打完，三种状态共用一副骨架：两边的铭牌、两条、棋盘始终在同一处
-const state={scene:query.get('scene')||'before',report:query.get('report')||'on',verdict:query.get('verdict')||'on'};
-toolbar([[['scene','before','战前'],['scene','many','战前 · 动作多'],['scene','fight','战斗中'],['scene','win','打赢'],['scene','lose','打输']],[['report','on','打完放大 · 开'],['report','off','关'],['verdict','on','评价 · 开'],['verdict','off','关']]]);
-let f,t,playing,speed=1,picked=null;
+const state={scene:query.get('scene')||'before',flag:query.get('flag')||'off',axis:query.get('axis')||'off',report:query.get('report')||'on',verdict:query.get('verdict')||'on'};
+toolbar([[['scene','before','战前'],['scene','many','战前 · 动作多'],['scene','big','战前 · 对手棋盘更大'],['scene','fight','战斗中'],['scene','win','打赢'],['scene','lose','打输']],[['flag','off','开战 · 不用旗'],['flag','on','用旗'],['axis','on','中轴线 · 开'],['axis','off','关']],[['report','on','打完放大 · 开'],['report','off','关'],['verdict','on','评价 · 开'],['verdict','off','关']]]);
+let f,t,playing,speed=1;
 // 战报：null 收着，'grow' 正在向两边展开，'open' 已展开
 let report=null,growing=0;
-const SCENES={before:[2,0],many:[2,0],fight:[2,5.4],win:[2,99],lose:[3,99]};
-function enter(){const [i,at]=SCENES[state.scene];f=fights[i];t=Math.min(at,f.dur);playing=false;picked=null;modal=null;report=null;clearTimeout(growing);if(t>=f.dur&&!before())finish();else render()}
+const SCENES={before:[2,0],many:[2,0],big:[3,0],fight:[2,5.4],win:[2,99],lose:[3,99]};
+function enter(){const [i,at]=SCENES[state.scene];f=fights[i];t=Math.min(at,f.dur);playing=false;modal=null;report=null;clearTimeout(growing);if(t>=f.dur&&!before())finish();else render()}
 // 打完先停一下，看清最后一击，再从中间那一栏向两边展开
 function finish(){t=f.dur;playing=false;report=null;render();clearTimeout(growing);if(state.report==='on')growing=setTimeout(()=>{report='grow';render();growing=setTimeout(()=>{report='open'},500)},650)}
 function jump(at){clearTimeout(growing);t=at;playing=false;report=null;render()}
-const before=()=>state.scene==='before'||state.scene==='many';
+const before=()=>['before','many','big'].includes(state.scene);
 // 两边用同一个格子大小，按大的那块棋盘定
 const cell=()=>Math.min(60,...f.boards.map(b=>Math.floor(Math.min(478/b.size[0],372/b.size[1]))));
 const loot=[['rope_coil','麻绳卷'],['whetstone','磨刀石']];
@@ -17,13 +17,12 @@ function side(s){
  const over=t>=f.dur&&!before(),down=over&&(f.win?s===1:s===0);
  const look=uid=>({veil:before()?0:down?0:veilOf(f,t,uid)});
  const bark=s===1&&!before()?said():'';
- const stats=s===0?['耐力 −10.9 / 秒','DPS 40.7','负重 40 / 48']:['耐力 −17 / 秒','DPS 37.2','特殊能力 无'];
- const more=before()&&s===1?`<button data-say="详细" data-text="棋盘上每个图标的说明，和现在【详细】展开的是同一段字。">详细</button>`:bark;
- return `<section class="panel side ${down?'down':''}">${plate(f,s,more)}${bars(f,before()?-1:t,s)}
- ${before()?`<div class="stats">${stats.map(x=>`<span>${x}</span>`).join('')}</div>`:chips(f,t,s)}${before()?'':floats(s)}
+ const stats=s===0?['耐力 −10.9 / 秒','DPS 40.7','负重 40 / 48']:state.scene==='big'?['耐力 −9.4 / 秒','DPS 28.8','特殊能力 无']:['耐力 −17 / 秒','DPS 37.2','特殊能力 无'];
+ return `<section class="panel side ${down?'down':''}">${plate(f,s,bark)}${bars(f,before()?-1:t,s)}
+ ${before()?`<div class="stats">${stats.map(x=>`<span>${x}</span>`).join('')}${s?'<button data-say="详细" data-text="棋盘上每个图标的说明，和现在【详细】展开的是同一段字。">详细</button>':''}</div>`:chips(f,t,s)}${before()?'':floats(s)}
  <div class="field">${boardHtml(f.boards[s],f.defs,{cell:cell(),look,side:s})}</div></section>`;
 }
-const ground=()=>`<small>地上</small><div class="ground">${loot.map(([id,n])=>`<span data-tip="${n}">${pic('items/'+id,36)}</span>`).join('')}</div>`;
+const ground=()=>`<div class="ground">${loot.map(([id,n])=>`<span data-tip="${n}">${pic('items/'+id,36)}</span>`).join('')}</div>`;
 // 气泡贴着对手的铭牌，在名字右边。战报展开后跟到战报上的铭牌
 const said=()=>t>=f.dur?`<span class="speech">${f.win?'吱…………':'哼。'}</span>`:f.foe==='tusk_boar'&&t>4.9&&t<7.5?'<span class="speech">呼哧……呼哧……</span>':'';
 const first=(rows,test)=>rows.find(test);
@@ -32,10 +31,21 @@ function guess(){
  const row=(n,r,x='')=>`<dt>${n}</dt><dd>${r?r[0].toFixed(1)+' 秒'+x:'前 4 秒未见'}</dd>`;
  return `<section class="panel"><h3>前 4 秒 · 估算</h3><dl class="guess">${row('敌方首动',foe)}${row('我方首动',mine)}${row('首次缺耐',short)}${row('首次掉血',hurt,`　<span class="bad">扣 ${hurt[3]}</span>`)}</dl></section>`;
 }
-// 动作按「打」「不打」分两组，右边只写代价和次数
-const ACTS={before:[['打',[['偷袭','剩 3 次']]]],many:[['打',[['偷袭','剩 3 次'],['抢先一步','随机应变 1'],['假退迎战',''],['偷取 45%','随机应变 1'],['烟雾弹','1 个']]],['不打',[['逃跑 60%','随机应变 1'],['抛包脱身','逃生袋']]]]};
-function acts(){
- return `<section class="panel"><h3>动作</h3><div class="acts scroll">${ACTS[state.scene].map(([name,list])=>`${state.scene==='many'?`<h4>${name}</h4>`:''}${list.map(([n,c])=>`<button data-act="${n}" class="${picked===n?'active':''}">${n}<small>${c}</small></button>`).join('')}`).join('')}</div></section>`;
+// 动作按按下去的后果分三处：不打了在左，开打在正中，先准备、不开打的在右。◆ 是要耗一次随机应变
+const ACTS={
+ before:{away:['退回'],go:['偷袭 ×3'],prep:[]},
+ many:{away:['逃跑 60%◆','趁乱脱身 35%','抛包脱身','用烟雾弹 ×1'],go:['偷袭◆','抢先一步◆','假退迎战'],prep:['偷取 45%◆','借明','让手','急救包 ×2'],pool:'3 / 3'}};
+ACTS.big=ACTS.before;
+const key=(n,cls='')=>`<button data-act="${n.replace('◆','')}" class="${cls}">${n.replace('◆','')}${n.includes('◆')?'<em>◆</em>':''}</button>`;
+const starts=()=>ACTS[state.scene].go;
+function opening(){
+ const a=ACTS[state.scene];
+ return `${guess()}<section class="panel"><h3>地上</h3>${ground()}</section><section class="panel starts">${a.pool?`<p><em>◆</em>随机应变<b>${a.pool}</b></p>`:''}${a.go.map(n=>key(n)).join('')}</section>`;
+}
+function readyDeck(){
+ const a=ACTS[state.scene];
+ const go=state.flag==='on'?`<button class="flagkey" data-start aria-label="开战"><img src="${A}ui/battle/fight.png" alt="开战"></button>`:'<button class="primary" data-start>开战</button>';
+ return `<div class="split"><section class="panel">${a.away.map(n=>key(n)).join('')}</section><div class="go">${go}</div><section class="panel ${a.prep.length?'':'bare'}">${a.prep.map(n=>key(n)).join('')}</section></div>`;
 }
 function meter(){
  const rows=dealt(f,t,0),all=sum(rows);
@@ -82,22 +92,22 @@ function reportHtml(){
  return `<div class="report ${report==='grow'?'grow':''}">${detail(0)}<div class="mid">${v?`<section class="panel verdict"><p>${v}</p></section>`:''}${log()}</div>${detail(1)}</div>`;
 }
 function deck(){
- if(before())return `<section class="panel deck calm"><div class="line"><button data-say="退回" data-text="退回上一个点，这一场留着。">退回</button><span style="width:14px"></span>${ground()}<i></i><button class="primary" data-start>${picked?picked.replace(/ \d+%/,'')+' · ':''}开战</button></div></section>`;
+ if(before())return readyDeck();
  const over=t>=f.dur;
  return `<section class="panel deck"><div class="line"><button data-play>${over?'重播':playing?'暂停':'播放'}</button>${timeline(f,t)}<span class="num">${t.toFixed(1)} / ${f.dur} 秒</span><button data-speed data-tip="倍速">${speed}×</button><button data-skip ${over?'disabled':''}>跳过</button></div>
- <div class="line"><div class="facts">${over?f.facts.map((x,i)=>`<button data-fact="${i}" data-tip="点一下，在战记里看这几下">${factText(f,x)}</button>`).join(''):''}</div><i></i>${over?`<button data-report>${report?'看棋盘':'看战报'}</button><a class="btn" href="replay.html?fight=${fights.indexOf(f)}">回放</a><button class="primary" data-say="继续" data-text="${f.win?'去战利品。':'这一局结束，去结算。'}">继续</button>`:''}</div></section>`;
+ <div class="after"><div class="facts">${over?f.facts.map((x,i)=>`<button data-fact="${i}" data-tip="点一下，在战记里看这几下">${factText(f,x)}</button>`).join(''):''}</div>${over?`<button class="flagkey" data-say="继续" data-text="${f.win?'去战利品。':'这一局结束，去结算。'}" aria-label="继续"><img src="${A}ui/battle/continue_${f.win?'win':'lose'}.png" alt="继续"></button><div class="line end"><button data-report>${report?'看棋盘':'看战报'}</button><a class="btn" href="replay.html?fight=${fights.indexOf(f)}">回放</a></div>`:''}</div></section>`;
 }
 function render(){
  markToolbar(state);
  const b=before();
- draw(hud({life:state.scene==='lose'?0:3,level:4})+`<article class="duel">${side(0)}<div class="mid">${b?guess()+acts():meter()+log()}</div>${side(1)}${deck()}${report?reportHtml():''}</article>`);
+ draw(hud({life:state.scene==='lose'?0:3,level:4})+`<article class="duel ${state.axis==='on'?'axis':''}">${side(0)}<div class="mid ${b?'plan':''}">${b?opening():meter()+log()}</div>${side(1)}${deck()}${report?reportHtml():''}</article>`);
  app.querySelectorAll('[data-log]').forEach(l=>l.scrollTop=l.scrollHeight);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.set){state[d.set]=d.value;if(d.set==='verdict'&&report){report='open';render()}else enter()}
- else if(d.act){picked=picked===d.act?null:d.act;render()}
- else if('start' in d){state.scene='fight';enter();t=0;playing=true;render()}
+ if(d.set){state[d.set]=d.value;if(d.set==='axis'||d.set==='flag')render();else if(d.set==='verdict'&&report){report='open';render()}else enter()}
+ else if('start' in d||(d.act&&starts().some(n=>n.replace('◆','')===d.act))){{const i=state.scene==='big'?3:2;state.scene='fight';enter();f=fights[i]}t=0;playing=true;render()}
+ else if(d.act)say(d.act,ACTS[state.scene].away.some(n=>n.replace('◆','')===d.act)?'这一场不打了。':'做完还停在这一页。');
  else if('play' in d){clearTimeout(growing);report=null;if(t>=f.dur){t=0;playing=true}else playing=!playing;render()}
  else if('speed' in d){speed=speed===4?1:speed*2;render()}
  else if('skip' in d)finish();
