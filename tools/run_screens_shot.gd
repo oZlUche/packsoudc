@@ -139,21 +139,38 @@ func _battle() -> void:
 	for i in 4:
 		await _shot("battle_intro%d" % i, 6)
 	await _shot("battle_start", 20)
-	await _shot("battle_run", 90)
+	await _shot("battle_run", 60)
 	var bubble: BarkBubble = game.overlay().bark_bubble()
 	if bubble != null:
 		bubble.say("又一个来讨教的？站远些，别弄乱我的阵图。" if UiText.lang == "zh" else "Another one here to learn? Keep back from my wards.")
 	await _shot("battle_bark", 3)
-	game.overlay().view().skip_to_end()
-	await _shot("battle_end", 60)
-	game.overlay().damage_meter().set_open(false)
-	await _shot("battle_meter_folded", 5)
-	game.overlay().view().set_log_open(false)
-	game.overlay().damage_meter().set_open(true)
-	await _shot("battle_log_folded", 5)
-	await _enter({"kind": "battle", "character": "collector", "coins": 85})
-	game.overlay().start_battle()
-	await _shot("battle_collector", 90)
+
+
+## 打完：战报拉开的过程、摊开、收回看棋盘；再看一场东西多的
+func _report() -> void:
+	root.size = SIZE
+	await _wait(3)
+	for lost: bool in [true, false]:
+		if game != null:
+			game.queue_free()
+			await _wait(2)
+		var lang := UiText.lang
+		game = preload("res://tests/ui/test_loss_01.gd").fight(root, 90.0 if lost else 900.0)
+		flow = game.flow
+		UiText.lang = lang
+		root.size = SIZE
+		await _wait(5)
+		var screen = game.overlay()
+		screen.view().skip_to_end()
+		await _wait(20)
+		screen.report().close()
+		screen.report().open(false)
+		screen.report()._slide(0.45)
+		await _shot("report_grow_%s" % ("lose" if lost else "win"), 3)
+		screen.report()._slide(1.0)
+		await _shot("report_%s" % ("lose" if lost else "win"), 3)
+	game.overlay().toggle_report()
+	await _shot("report_boards", 5)
 
 
 ## 结算：撤离、战败（倒在一场精英战上）
@@ -188,3 +205,20 @@ func _result() -> void:
 	page.to_step(1)
 	await _wait(400)
 	await _shot("result_lose_safe")
+
+
+## 设置页（战报的两个开关在里面）
+func _settings() -> void:
+	await _enter({"kind": "search", "character": "andreus", "coins": 85})
+	flow.choose_event(1)
+	await _wait(20)
+	var map: Node = root.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.has_method("pause_settings"))[0]
+	map.toggle_pause()
+	map.pause_settings()
+	await _wait(10)
+	var key: Control = map._pause_settings._verdict_btn
+	var up: Node = key.get_parent()
+	while not up is ScrollContainer:
+		up = up.get_parent()
+	(up as ScrollContainer).ensure_control_visible(key)
+	await _shot("settings", 30)

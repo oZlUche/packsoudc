@@ -45,6 +45,8 @@ var _trace_btn: Button = null
 var _debug_btn: Button = null
 ## 157：换屏淡入开关
 var _fades_btn: Button = null
+var _report_btn: Button = null
+var _verdict_btn: Button = null
 var _dial_btn: Button = null
 var _ground_btn: Button = null
 ## 157 补：光标材质的按钮（材质 id → 按钮）
@@ -113,6 +115,10 @@ func open(_payload: Dictionary) -> void:
 	col.add_child(bg_row)
 	_fades_btn = StoneChip.toggle(UiText.t("settings.fades"), _flip.bind(&"ui_fades"))     # 157
 	col.add_child(_fades_btn)
+	_report_btn = StoneChip.toggle("", _flip.bind(&"battle_report_grow"))     # 作者 2026-12-25：战报放大和评价各有开关
+	col.add_child(_report_btn)
+	_verdict_btn = StoneChip.toggle("", _flip.bind(&"battle_verdict"))
+	col.add_child(_verdict_btn)
 	_dial_btn = StoneChip.toggle(UiText.t("settings.dial_number"), _flip.bind(&"dial_number_always"))     # 局内界面布局方案 §4.1
 	col.add_child(_dial_btn)
 	_ground_btn = StoneChip.toggle(UiText.t("settings.ground_warn"), _flip.bind(&"leave_ground_warn"))     # 作者 2026-11-19：离开时提醒地上的东西
@@ -466,6 +472,11 @@ func _refresh() -> void:
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)
 		_pace_btn.text = "结算页信力记录：%s" % ("开" if flow.settings.faith_pace_shown else "关")
+	if _report_btn != null:
+		_report_btn.set_pressed_no_signal(flow.settings.battle_report_grow)
+		_report_btn.text = UiText.t("settings.report_grow_state") % UiText.t("settings.on" if flow.settings.battle_report_grow else "settings.off")
+		_verdict_btn.set_pressed_no_signal(flow.settings.battle_verdict)
+		_verdict_btn.text = UiText.t("settings.verdict_state") % UiText.t("settings.on" if flow.settings.battle_verdict else "settings.off")
 	if _dial_btn != null:
 		_dial_btn.set_pressed_no_signal(flow.settings.dial_number_always)
 		_dial_btn.text = UiText.t("settings.dial_number_state") % UiText.t("settings.dial_always" if flow.settings.dial_number_always else "settings.dial_low")

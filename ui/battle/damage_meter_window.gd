@@ -208,7 +208,7 @@ func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int
 	h.add_child(p)
 	cell.add_child(h)
 	if bar >= 0.0:
-		var b := _Bar.new()
+		var b := Bar.new()
 		b.ratio = clampf(bar / 100.0, 0.0, 1.0)
 		b.segments = bar_segments(types)
 		cell.add_child(b)
@@ -269,7 +269,7 @@ class _Knob:
 
 
 ## 行底下的占比细条（底是一道暗槽）：长度 = 占总伤害的比例，里面按伤害类型分段上跳字的伤害色（没分段的黄铜）
-class _Bar:
+class Bar:
 	extends Control
 	var ratio := 0.0
 	var segments: Array = []

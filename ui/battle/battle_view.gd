@@ -395,8 +395,14 @@ func _fit_ticker_rows() -> void:
 	var rows := ticker_rows()
 	if rows <= 0:
 		return
+	var high := rows * _ticker_line_height() + _ticker_pad()
+	if columns:
+		var well := _ticker.get_parent() as Control
+		_ticker.size = Vector2(well.size.x, high)
+		_ticker.position = Vector2(0.0, floorf((well.size.y - high) * 0.5))
+		return
 	_ticker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_ticker.custom_minimum_size.y = rows * _ticker_line_height() + _ticker_pad()
+	_ticker.custom_minimum_size.y = high
 
 
 ## 战记栏放得下几整行
@@ -434,6 +440,14 @@ func add_mid(c: Control) -> void:
 	_mid.move_child(c, 0)
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	c.size_flags_stretch_ratio = METER_SHARE / (1.0 - METER_SHARE)
+
+
+## 三栏：[param side] 那一栏里名牌下面的整块（生命条到棋盘），战报盖在这里（本控件坐标）
+func under_plate(side: int) -> Rect2:
+	var col := _plate_slots[side].get_parent() as Control
+	var r := col.get_global_rect()
+	var top := _plate_slots[side].get_global_rect().end.y + 6.0
+	return Rect2(Vector2(r.position.x, top) - global_position, Vector2(r.size.x, r.end.y - top))
 
 
 ## 棋盘现在的缩放（铜面板里一直缩，和战记开不开无关；三栏时和战前屏一样大）
@@ -623,6 +637,10 @@ func is_held() -> bool:
 ## 现在是谁压着（测试、调试用）
 func holders() -> Array[StringName]:
 	return _holders.duplicate()
+
+
+func at_end() -> bool:
+	return _result != null and _cursor >= _result.log.size()
 
 
 func is_playing() -> bool:
@@ -1236,8 +1254,17 @@ func _build() -> void:
 	UiTheme.rich_size(_ticker, LOG_FONT_SIZE)
 	_ticker.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(_ticker, UiTheme.TONE_DARK)
-	_log_box.add_child(_ticker)
-	_log_box.resized.connect(_fit_ticker_rows)
+	if columns:     # 中间一栏的高会来回变：字的高不能把栏撑住，隔一层不传最小高的
+		var well := Control.new()
+		well.clip_contents = true
+		well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_log_box.add_child(well)
+		well.add_child(_ticker)
+		well.resized.connect(_fit_ticker_rows)
+	else:
+		_log_box.add_child(_ticker)
+	if not columns:
+		_log_box.resized.connect(_fit_ticker_rows)
 	if bronze and not columns:
 		var spacer := Control.new()     # 157 补充一：剩下的高让给棋盘，控制条压在底下
 		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
