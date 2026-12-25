@@ -140,3 +140,9 @@ static func wipe(dir: String) -> void:
 	for f in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(f))
 	DirAccess.remove_absolute(dir)
+
+
+## 回放里存的那一边的道具名字：uid → 名字
+static func names_in(doc: Dictionary, side: int) -> Dictionary:
+	var table: Variant = doc.get("item_names")
+	return table[side] if table is Array and side < (table as Array).size() and table[side] is Dictionary else {}

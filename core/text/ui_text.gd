@@ -744,11 +744,7 @@ const TEXT := {
 	"rule.and": {"zh": "、", "en": " + "},
 	# DAILY-01 今天的路、这周的路
 	"recap.title": {"zh": "看看这一场", "en": "This Fight"},     # LOSS-01
-	"recap.power": {"zh": "谁出了力", "en": "Who hit"},
-	"recap.wait": {"zh": "谁在等耐力", "en": "Out of stamina"},
-	"recap.hurt": {"zh": "挨在哪里", "en": "What hit you"},
 	"recap.seconds": {"zh": "%.1f 秒", "en": "%.1fs"},
-	"recap.heaviest": {"zh": "最重的一下　第 %.1f 秒", "en": "Heaviest hit at %.1fs"},
 	"recap.rest": {"zh": "其余", "en": "The rest"},
 	"road.name_day": {"zh": "今天的路", "en": "Today's Road"},
 	"road.name_week": {"zh": "这周的路", "en": "This Week's Road"},
@@ -2435,8 +2431,10 @@ const TEXT := {
 	"replays.open_tip": {"zh": "重看这一局打过的每一场，战记可筛选", "en": "Rewatch every battle of this run; the log can be filtered"},
 	"replays.close": {"zh": "关闭", "en": "Close"},
 	"replays.none": {"zh": "这一局还没打过仗", "en": "No battles yet this run"},
-	"replays.row_free": {"zh": "%s　%s　%.1f 秒", "en": "%s  %s  %.1fs"},     # 不在一局里打的（试阵台）
-	"replays.row": {"zh": "第 %d 步　%s　%s　%.1f 秒", "en": "Step %d  %s  %s  %.1fs"},
+	"replays.step": {"zh": "第 %d 步", "en": "Step %d"},
+	"replays.view_play": {"zh": "回放", "en": "Replay"},
+	"replays.view_power": {"zh": "出力", "en": "Damage"},
+	"replays.view_wait": {"zh": "等耐力", "en": "Stamina waits"},
 	"replays.won": {"zh": "胜", "en": "Won"},
 	"replays.lost": {"zh": "败", "en": "Lost"},
 	"replays.both": {"zh": "两方", "en": "Both"},
@@ -2448,7 +2446,6 @@ const TEXT := {
 	"replays.kind_heal": {"zh": "治疗", "en": "Healing"},
 	"replays.kind_other": {"zh": "其他", "en": "Other"},
 	"replays.item": {"zh": "只看：%s", "en": "Only: %s"},
-	"replays.count": {"zh": "%d / %d 行　点一行，回放跳到那一刻；点棋盘上的道具只看它", "en": "%d / %d lines  Click a line to jump there; click an item on a board to see only it"},
 	# core/battle/battle_narrator.gd（272 战记；%s 处是已上色的名字 / 数字）
 	"log.time": {"zh": "%.1fs", "en": "%.1fs"},
 	"log.indent": {"zh": "　　", "en": "    "},

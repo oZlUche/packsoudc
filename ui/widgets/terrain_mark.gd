@@ -14,18 +14,23 @@ const BACK := Color("241f1a")
 
 var id: StringName = &""
 
+## 战前屏那一行的字号
+const LINE_FONT := 17
+
 
 ## 敌情里那一行：记号 + 一句话
 static func line(width: float) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "TerrainLine"
 	row.visible = false
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 在敌方棋盘下面居中
+	row.set_meta(&"room", width - 40.0)
 	var mark := TerrainMark.new()
 	mark.custom_minimum_size = Vector2(30, 30)
 	mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(mark)
-	row.add_child(UiTheme.make_wrapped("", 13, UiTheme.INK, width - 40.0))
+	row.add_child(UiTheme.make_wrapped("", LINE_FONT, UiTheme.INK, width - 40.0))
 	return row
 
 
@@ -35,7 +40,9 @@ static func show_on(row: HBoxContainer, content: Dictionary) -> void:
 	var mark := row.get_child(0) as TerrainMark
 	mark.id = Terrain.id_of(Terrain.of(content))
 	mark.queue_redraw()
-	(row.get_child(1) as Label).text = words
+	var said := row.get_child(1) as Label
+	said.text = words
+	UiTheme.hug_text(said, float(row.get_meta(&"room")))
 
 
 func _draw() -> void:
