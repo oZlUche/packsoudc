@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>天候、错峰装填、换柄 · 方案草图</title><link rel="stylesheet" href="sketch.css"><body><script src="timeline.js"></script><script src="sketch.js"></script><script>
+document.body.innerHTML=sheet('天候','三个方案',[
+{name:'天落在背包上',stage:rain(),eff:[['淋到的武器，耗耐','+10%','dn'],['淋到的种子、草药、食材，每走 6 步','×1','up'],['盾、伞、皮革','不怕淋','up']]},
+{name:'云从地图上过',stage:cloud(),eff:[['云里的搜索点','多搜 1 次','up'],['云里的撤离点','暂时关闭','dn']]},
+{name:'赶巧',stage:chance(),eff:[['这种天才有的去处','每趟 1 处','up']]}])
++sheet('错峰装填','三个方案',[
+{name:'留力',stage:keep(),eff:[['留力的那件','先用耐力','up'],['别的武器','给它让出耐力','dn']]},
+{name:'轮转架',stage:rack(),eff:[['架上的武器','从左到右轮流出手'],['接着上一件出手，伤害','+15%','up'],['架上各自的间隔','不再单独走','dn']]},
+{name:'自动留力',stage:auto(),eff:[['每场耗耐最高的武器','先用耐力','up'],['别的武器','给它让出耐力','dn']]}])
++sheet('换柄','三个方案',[
+{name:'接长',stage:ext(),eff:[['每接一节，伤害','+20%','up'],['每接一节，耗耐','+5%','dn'],['节数','不设上限','up']]},
+{name:'折起来',stage:fold(),eff:[['格数、伤害','不变'],['折着时，第一次出手','晚 1 秒','dn']]},
+{name:'头和柄分开',stage:split(),eff:[['头和柄挨着','算一整件','up'],['分开放，枪头当短武器，伤害','−40%','dn']]}])
+</script></body></html>

@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei","Noto Sans CJK SC",sans-serif}h1,h2,h3,p{margin:0}
+.ui{width:1600px;height:900px;margin:0 auto 24px;background:#f2f2ed;padding:0 32px 24px;display:grid;grid-template-rows:70px minmax(0,1fr);gap:18px}
+header{display:flex;align-items:center;gap:16px;border-bottom:1px solid #6c857b}h1{font-size:28px}h2{font-size:22px}small{font-size:16px;color:#5d7167}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-height:0}
+section{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}section.pick{border:2px solid #21574e}
+.head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #d3ddd4}.tag{background:#21574e;color:#fff;border-radius:4px;padding:3px 10px;font-size:16px;margin-left:auto}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:0;position:relative}
+.board{position:relative;border:1px solid #879e90;background:#e7ece3}.cell{position:absolute;border:1px solid #c1cdbf;background:#cbd9cc}
+.it{position:absolute;border:1px solid #778b72;background:#f3f5e8d0}.it img{position:absolute;left:50%;top:50%}.it.wet{background:#a9c7dbd0;border:2px solid #3f7899}.it.hot{border:3px solid #b67a38;background:#f7ead3}.it.good{border:2px solid #4d8a5e;background:#cfe3cbd8}.it.plain{display:grid;place-items:center;font-weight:650;font-size:17px}
+.badge{position:absolute;right:-9px;top:-9px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#b67a38;color:#fff;font-weight:650;font-size:16px;display:grid;place-items:center;z-index:5}
+.row{display:flex;gap:10px;align-items:center;justify-content:center}.chip{border:1px solid #aeb9b5;border-radius:4px;padding:8px 14px;background:#fffefa;text-align:center}.chip.on{background:#21574e;color:#fff;border-color:#21574e}.chip b{display:block;font-size:20px}.chip small{color:inherit}
+.menu{border:1px solid #6c857b;background:#fffefa;border-radius:4px;box-shadow:0 4px 12px #2033;position:absolute;z-index:9}.menu div{padding:9px 16px}.menu .on{background:#21574e;color:#fff}
+.cap{font-size:18px;line-height:1.5;text-align:center;color:#334e42}.eff{align-self:stretch;border-top:1px solid #d3ddd4;padding-top:12px;display:grid;gap:7px}.eff div{display:flex;justify-content:space-between}.eff b.up{color:#2f7350}.eff b.dn{color:#a2502d}
+.big{font-size:30px;color:#5d7167}svg{display:block}
+.side .badge{right:auto;left:58px;top:10px}
