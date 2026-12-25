@@ -118,8 +118,8 @@ Wind: a faster first strike"
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_note": "离开星路就结束。",
-"role_note_en": "Leaving the road ends it.",
+"role_note": "离开星路时加成暂停，回到断开的那一步可以接着走。",
+"role_note_en": "Off the road the bonus pauses; return to where you left it to carry on.",
 "role_text": "每张图选一条星路，最多计 6 步。
 归航：每步使开战时多获得生命上限 3% 的护甲；第 3、6 步可能得材料；终点取回一件沿路遗物。
 征途：每步直接伤害 +5%，出手更快；对首领开战时多出手一次。",

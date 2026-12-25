@@ -3923,9 +3923,9 @@ const TEXT := {
 	"gcard.god_brute_irate": {"zh": "获得的怒气 +{pct}%", "en": "Rage gained +{pct}%"},
 	# 388 第 2 批：日神的牌
 	"gcard.god_sun_sunbath": {"zh": "白昼时，使自身每秒获得【日光】×{stacks}\n非白昼时，使自身每秒失去【日光】×1", "en": "During Day, you gain Sunlight ×{stacks} per second\nOutside Day, you lose Sunlight ×1 per second"},
-	"gcard.god_sun_sunbath.note": {"zh": "【日光】每层：造成的伤害 +2%，生命回复 +1。", "en": "Each Sunlight stack: +2% damage, +1 Health regen."},
+	"gcard.god_sun_sunbath.note": {"zh": "【日光】每层：造成的伤害 +2%，生命回复 +1.8。", "en": "Each Sunlight stack: +2% damage, +1.8 Health regen."},
 	"gcard.god_sun_sunbath_up": {"zh": "白昼时，使自身每秒获得【日光】×{stacks}\n非白昼时，使自身每秒失去【日光】×1", "en": "During Day, you gain Sunlight ×{stacks} per second\nOutside Day, you lose Sunlight ×1 per second"},
-	"gcard.god_sun_sunbath_up.note": {"zh": "【日光】每层：造成的伤害 +2%，生命回复 +1。", "en": "Each Sunlight stack: +2% damage, +1 Health regen."},
+	"gcard.god_sun_sunbath_up.note": {"zh": "【日光】每层：造成的伤害 +2%，生命回复 +1.8。", "en": "Each Sunlight stack: +2% damage, +1.8 Health regen."},
 	"gcard.god_sun_moonbath": {"zh": "黑夜时，使自身每秒获得【月光】×{stacks}\n非黑夜时，使自身每秒失去【月光】×1", "en": "During Night, you gain Moonlight ×{stacks} per second\nOutside Night, you lose Moonlight ×1 per second"},
 	"gcard.god_sun_moonbath.note": {"zh": "【月光】每层：急速 +2%，耐力回复 +2。", "en": "Each Moonlight stack: +2% Haste, +2 Stamina regen."},
 	"gcard.god_sun_moonbath_up": {"zh": "黑夜时，使自身每秒获得【月光】×{stacks}\n非黑夜时，使自身每秒失去【月光】×1", "en": "During Night, you gain Moonlight ×{stacks} per second\nOutside Night, you lose Moonlight ×1 per second"},

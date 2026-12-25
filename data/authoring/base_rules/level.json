@@ -33,8 +33,8 @@
       "max": 0,
       "role_text": "每张图选一条星路，最多计 6 步。\n归航：每步使开战时多获得生命上限 3% 的护甲；第 3、6 步可能得材料；终点取回一件沿路遗物。\n征途：每步直接伤害 +5%，出手更快；对首领开战时多出手一次。",
       "role_text_en": "Each map, choose a star road; up to 6 steps count.\nHomeward: each step adds armor worth 3% of max health at battle start; steps 3 and 6 may give materials; the end returns one relic left on the way.\nConquest: each step gives +5% direct damage and faster first strikes; one extra opening strike at the boss.",
-      "role_note": "离开星路就结束。",
-      "role_note_en": "Leaving the road ends it."
+      "role_note": "离开星路时加成暂停，回到断开的那一步可以接着走。",
+      "role_note_en": "Off the road the bonus pauses; return to where you left it to carry on."
     },
     "card_brutus_roads": {
       "kind": "explore",
