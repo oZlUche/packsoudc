@@ -1,0 +1,23 @@
+{
+  "id": "husk_ram",
+  "display_name": "岩羊皮囊",
+  "display_names": {
+    "en": "Ram Hide Sling"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "101",
+    "111",
+    "111"
+  ],
+  "rarity": 1,
+  "value": 40,
+  "material": "leather",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}
