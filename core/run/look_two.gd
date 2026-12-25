@@ -1,7 +1,7 @@
 ## TECH-TREE-02 定搜：普通搜索点上，下一次搜之前先定下两份、看到各是哪一类，挑一类搜。
 ##
 ## 两份的内容写进 `node.content["look_two"]`，跟着图存：读档不变，遇敌、被猎手打断后挑好的那份还在。
-## 一份有好几件，说的是最值钱那件的类别。每个点一次；没挑的那份就此作废。
+## 一份有好几件，说的是最值钱那件的类别；两份都有的不算（[method own_part]）。每个点一次；没挑的那份就此作废。
 ## 选项是照原事件现合成的（同 [method NodeEvents.resource_variant]），要的东西全写在 id 里，读档按 id 重做。
 class_name LookTwo
 extends RefCounted
@@ -109,7 +109,6 @@ static func kind_name(kind: String, lang: String) -> String:
 ## 定下两份，写在 [param node] 上，每份在节点副本上另开一个会话抽。抽不出来返回 false
 static func draw(run: RunState, node: MapNode) -> bool:
 	var sets: Array = []
-	var kinds: Array = []
 	for i in 2:
 		var session := run.look_session(node)
 		var rng := _rng(node, "look:%d" % i)
@@ -122,7 +121,7 @@ static func draw(run: RunState, node: MapNode) -> bool:
 		if got.is_empty():
 			return false
 		sets.append(got.map(func(id: StringName) -> String: return String(id)))
-		kinds.append(lead_kind(got, run.items))
+	var kinds: Array = [lead_kind(own_part(sets[0], sets[1]), run.items), lead_kind(own_part(sets[1], sets[0]), run.items)]
 	node.content[KEY] = {"sets": sets, "kinds": kinds, "pick": -1, "taken": false}
 	return true
 
@@ -131,6 +130,20 @@ static func _rng(node: MapNode, tag: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%s" % [node.content_seed, tag])
 	return rng
+
+
+## 这一份里另一份没有的那几件：跟着点走的包、种子、纸符挑哪份都拿得到，不拿来定类别。没有自己的东西就照整份算
+static func own_part(mine: Array, other: Array) -> Array[StringName]:
+	var rest := other.duplicate()
+	var own: Array[StringName] = []
+	for id: String in mine:
+		if rest.has(id):
+			rest.erase(id)
+		else:
+			own.append(StringName(id))
+	if own.is_empty():
+		own.assign(mine.map(func(id: String) -> StringName: return StringName(id)))
+	return own
 
 
 ## 一份里稀有度最高（同档看价钱）那件的类别标签
