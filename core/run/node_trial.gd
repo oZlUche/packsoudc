@@ -353,7 +353,7 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 		GameFlow.Screen.SHOP:
 			var shop := e.current_shop
 			var goods := []
-			for inst in shop.board.items():
+			for inst in shop.display_items():
 				goods.append({"id": String(inst.def.id), "price": shop.price_of(inst.def)})
 			for offer in shop.offers:     # 怪店：一板一个价；猜价的写底价
 				goods.append({"id": "+".join((offer["board"] as GridInventory).items().map(func(i: ItemInstance) -> String: return String(i.def.id))), "price": int(offer.get("price", offer.get("floor", 0)))})

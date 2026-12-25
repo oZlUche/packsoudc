@@ -308,7 +308,7 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "至少占 4 格的武器，自身每 1 点重量使直接伤害 +1.6%。",
+      "role_text": "至少占 4 格的武器，自身每 1 点重量，直接伤害 +1.6%。",
       "role_text_en": "Weapons covering 4 cells or more deal +1.6% direct damage per point of their own weight.",
       "role_note": "开战时计算。",
       "role_note_en": "Counted at battle start."
@@ -1837,7 +1837,7 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "同一件主动件连续 3 轮全部带动成功时，返还这 3 轮从动件所消耗耐力的 25%。",
+      "role_text": "同一件主动件连续 3 轮全部带动成功时，返还这几轮从动件所消耗耐力的 25%。",
       "role_text_en": "When one driving item succeeds with every driven item 3 rounds in a row, refund 25% of the stamina they spent in those rounds."
     },
     "card_mechanist_shift": {
@@ -2455,7 +2455,7 @@
       "character": "tamer",
       "qual": false,
       "max": 2,
-      "role_text": "带着 2 只以上宠物时，每张图最初的几步不消耗倒计时，每层 2 步。",
+      "role_text": "带着 2 只以上宠物时，每张图开头不消耗倒计时的步数，每层 +2 步。",
       "role_text_en": "With 2 or more pets, your first steps on each map cost no countdown: 2 steps per stack."
     },
     "card_tamer_share": {
@@ -2826,7 +2826,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "每走进一家没去过的商店，得 8 金币和 5 点经验。",
+      "role_text": "每走进一家没去过的商店，金币 +8，经验 +5。",
       "role_text_en": "Each shop you enter for the first time gives 8 gold and 5 XP."
     },
     "card_merchant_waiver": {
@@ -2867,7 +2867,7 @@
       "qual": true,
       "max": 0,
       "weight": 1.0,
-      "role_text": "武器出手时，轮流用上挨着它的作物。\n主食：返还 30% 耐力\n蔬菜：20% 伤害变成护甲\n水果：按伤害的 15% 恢复生命\n药材：30% 伤害变成毒素伤害，3 秒内发作",
+      "role_text": "武器出手时，轮流用上挨着它的作物。\n主食：返还耐力 30%\n蔬菜：伤害变成护甲 20%\n水果：按伤害恢复生命 15%\n药材：伤害变成毒素 30%，3 秒内发作",
       "role_text_en": "Each weapon strike uses an adjacent crop in turn.\nStaples: refund 30% stamina\nVegetables: 20% of damage becomes armor\nFruit: heal for 15% of damage\nHerbs: 30% of damage becomes poison damage over 3s"
     },
     "card_gardener_weave": {

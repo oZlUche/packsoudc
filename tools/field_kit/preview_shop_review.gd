@@ -52,7 +52,7 @@ func run() -> void:
 	if _full:
 		var keg := ItemInstance.create(flow.run.items.get_def("ale"))
 		assert(_session.board.try_add(keg))
-		_session._owned[keg.uid] = [keg.origin, keg.rotation, keg.def]
+		_session._owned[keg.uid] = [keg.origin, keg.rotation, keg.def, _session.board]
 	_session.refreshes = _refreshes
 	_screen = load("res://ui/game/shop_screen.gd").new()
 	_screen.flow = flow

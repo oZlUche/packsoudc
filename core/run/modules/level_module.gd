@@ -970,6 +970,20 @@ func card_text(card_id: StringName) -> String:
 	return def.summary() if def != null else ""
 
 
+## 牌面正文，不带「现在有多少」那句（选牌窗把它单独摆，见 [method card_now]）
+func card_face(card_id: StringName) -> String:
+	return card_text(card_id).trim_suffix(_card_note(card_id)).strip_edges()
+
+
+## 角色牌的「现在有多少」；没有 = ""
+func card_now(card_id: StringName) -> String:
+	return _card_note(card_id).strip_edges()
+
+
+func _card_note(card_id: StringName) -> String:
+	return RoleRun.of(_run).card_note(_run, card_id) if rules().card(card_id).has("role_text") else ""     # 478
+
+
 ## 牌面放不下的细则（作者 12-25：牌面只留核心，细则进悬浮窗）；没有 = ""
 func card_fine(card_id: StringName) -> String:
 	var row := rules().card(card_id)

@@ -85,14 +85,11 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	r.events.rules.random_weights = original_weights
 	var charges := AstrologerChart.stars(r)
 	var pool := AstrologerChart.star_pool(r, r.map.get_node(target))
-	var prefix := "地点 %d　" % target
 	m._role_menu()
 	if not m.confirm_open():
 		t.check(false, "打开改星")
 		return
-	for b in m._confirm.find_children("*", "Button", true, false):
-		if b.text.begins_with(prefix):
-			t.check(b.text.ends_with("确认后选一"), "无观星不提前揭晓")
+	t.check(target in m._confirm.lit, "能改的点亮着")
 	t.check(m._view.star_forecast.is_empty(), "未选观星无图标")
 	m.cancel_extract()
 	lv.taken["card_astrologer_oracle"] = 1
@@ -103,8 +100,9 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	lv.taken.erase("card_astrologer_oracle")
 	t.eq(AstrologerChart.stars(r), charges, "取消不收费")
 	m._role_menu()
-	if not preload("res://tests/ui/test_roles_74.gd")._click(t, m._confirm, prefix):
-		return
+	m._confirm.press(target)
+	t.check(not r.map.layout_meta.has(AstrologerChart.REVEALED), "选中还没翻开")
+	m._confirm.press(target)
 	if not r.map.layout_meta.has(AstrologerChart.REVEALED):
 		t.check(false, "确认后锁定")
 		return

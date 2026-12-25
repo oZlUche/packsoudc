@@ -203,7 +203,5 @@ static func reserve_uids(exhibit: Dictionary) -> void:
 	var rec: Variant = exhibit.get(KEY, null)
 	if not rec is Dictionary or not (rec as Dictionary).get("content", null) is Dictionary:
 		return
-	var saved: Variant = (rec["content"] as Dictionary).get("shop", null)
-	if saved is Dictionary and (saved as Dictionary).get("board", null) is Dictionary:
-		for raw in (saved["board"] as Dictionary).get("items", []):
-			ItemInstance.reserve_uid_above(int((raw as Dictionary).get("uid", 0)))
+	for raw: Dictionary in ShopSession.saved_items((rec["content"] as Dictionary).get("shop", null)):
+		ItemInstance.reserve_uid_above(int(raw.get("uid", 0)))

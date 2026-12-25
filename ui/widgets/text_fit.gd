@@ -110,6 +110,23 @@ static func shrink_rows(zone: HFlowContainer, width: float, height: float, base:
 			k.add_theme_font_size_override("font_size", mini(px, k.get_meta(BASE_META)))
 
 
+## 一排键（[param row] 里的都算）比 [param width] 宽，就一起一号一号缩，最小 [param floor_size]；放得下的保持原字号
+static func shrink_line(row: Control, width: float, floor_size: int = 13) -> void:
+	if row == null or width <= 0.0:
+		return
+	var keys := row.find_children("*", "Button", true, false)
+	var px := 0
+	for k: Button in keys:
+		var was: int = k.get_meta(BASE_META, k.get_theme_font_size("font_size"))
+		k.set_meta(BASE_META, was)
+		k.add_theme_font_size_override("font_size", was)
+		px = maxi(px, was)
+	while px > floor_size and row.get_combined_minimum_size().x > width:
+		px -= 1
+		for k: Button in keys:
+			k.add_theme_font_size_override("font_size", mini(px, k.get_meta(BASE_META)))
+
+
 static func _rows_height(zone: HFlowContainer, width: float) -> float:
 	var gap := float(zone.get_theme_constant("h_separation"))
 	var x := 0.0

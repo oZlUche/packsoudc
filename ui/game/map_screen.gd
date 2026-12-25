@@ -1096,6 +1096,11 @@ func _maybe_hint() -> void:
 		_hinted_at = _run.travel.current_id
 
 
+## 地图上面开着别的界面（[FirstMetNote] 先收起来）
+func hint_covered() -> bool:
+	return GameFlow.is_overlay(flow.screen)
+
+
 func first_things() -> Array:
 	var out: Array = []
 	var m := WagonModule.of(_run)
@@ -2171,9 +2176,7 @@ func confirm_extract() -> bool:
 
 
 func cancel_extract() -> void:
-	if _view != null and not _view.star_forecast.is_empty():
-		_view.star_forecast.clear()
-		_view.queue_redraw()
+	_end_pick(true)
 	if _confirm != null:
 		_confirm.queue_free()
 		_confirm = null
@@ -2229,13 +2232,14 @@ func _open_confirm(node: MapNode) -> void:
 	if comm != null:
 		for w in comm.ways():     # NOTE-02：是不是指定的那一处
 			ledger.add_row(UiText.t("commission.way"), StatusSlate.way_text(self, w))
-	var left := _run.storage.item_count()
+	var ground := StorageWarning.left_behind(_run)
+	var left := ground.size()
 	if left > 0:
 		var rare := 0
-		for inst in _run.storage.items():
+		for inst in ground:
 			if (inst as ItemInstance).def.rarity >= 2:
 				rare += 1
-		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(_run.storage.items()), UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
+		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(ground), UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
 	var pawned := PawnBoard.left(_run)
 	if pawned > 0:     # PAWN-01：离开前提醒一次，没赎的归商人
 		ledger.add_row(UiText.t("map.row_pawn"), UiText.tn("map.row_items", pawned) % [pawned, PawnBoard.left_value(_run), ""], UiPalette.STAMINA)
@@ -2415,7 +2419,9 @@ func escape() -> bool:
 		toggle_pause()
 		return true
 	if _confirm != null:
-		if not _confirm.has_meta("triad"):
+		if _confirm is MapPick:
+			(_confirm as MapPick).back()
+		elif not _confirm.has_meta("triad"):
 			cancel_extract()
 		return true
 	if _bag != null:
@@ -3297,6 +3303,13 @@ func ground_go(to_id: int, never: bool = false) -> void:
 	_go_toward(to_id)
 
 
+func _tip_follow(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and _tip != null:
+		if not _tip.is_showing() and _view.hovered() >= 0:
+			_update_tooltip(_view.hovered())     # MOD-654：背包、暂停盖过之后收掉了，鼠标还在这个点上就再摆出来
+		_tip.follow(get_global_mouse_position())     # 084：浮窗跟着鼠标走，和道具悬浮窗一样
+
+
 func _on_node_hovered(id: int) -> void:
 	_update_tooltip(id)
 	_view.hover_trail = hover_trail(id)
@@ -3308,7 +3321,7 @@ func _on_node_hovered(id: int) -> void:
 func _update_tooltip(id: int) -> void:
 	if _tip == null:
 		return
-	if _bag != null or _confirm != null or _pause != null:
+	if _bag != null or (_confirm != null and not _confirm is MapPick) or _pause != null:     # 在图上选点时照样看得到每个点的说明
 		_tip.hide_tip()
 		return
 	if id < 0 or not _run.map.has_node(id):
@@ -3854,11 +3867,7 @@ func _build() -> void:
 	add_child(_marks)
 	_view.node_hovered.connect(_on_node_hovered)
 	_view.zoom_changed.connect(_remember_zoom)
-	_view.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseMotion and _tip != null:
-			if not _tip.is_showing() and _view.hovered() >= 0:
-				_update_tooltip(_view.hovered())     # MOD-654：背包、暂停盖过之后收掉了，鼠标还在这个点上就再摆出来
-			_tip.follow(get_global_mouse_position()))     # 084：浮窗跟着鼠标走，和道具悬浮窗一样
+	_view.gui_input.connect(_tip_follow)
 	# 226 批二：地图底边那两行（「→ 节点名　倒计时 −N」、敌人摘要）删了 —— 墨路签写步数，节点的事在悬浮窗里
 	_tip = HoverTip.new()
 	add_child(_tip)
@@ -4734,15 +4743,51 @@ func _on_refused(_intent: MoveIntent, why: String, code: StringName) -> void:
 
 
 const RoleRules = preload("res://core/run/role_rules.gd")
-const ROLE_TYPES := {&"chest": "宝箱", &"battle": "战斗", &"shop": "商店", &"search": "搜索", &"rest": "休息", &"event": "事件"}
+
+
+## 在地图上选点（[MapPick]）。读数暗下去：这时只有亮着的点和这一层的键按得动
+func _map_pick(go_text: String) -> MapPick:
+	if _tip != null:
+		_tip.hide_tip()
+	var pick := MapPick.open(self, _view, go_text)
+	pick.top = _hud_host.overhang()
+	_dim_hud(true)
+	_confirm = pick
+	pick.cancelled.connect(cancel_extract)
+	pick.gui_input.connect(_tip_follow)
+	return pick
+
+
+func _end_pick(back: bool) -> void:
+	if _confirm is MapPick:
+		(_confirm as MapPick).close(back)
+		_dim_hud(false)
+		if _tip != null:
+			_tip.hide_tip()
+
+
+## 栏压暗；两角的读数和图例收起来，不挡着后面亮起来的点
+func _dim_hud(on: bool) -> void:
+	_hud_host.modulate = Color(0.6, 0.6, 0.6) if on else Color.WHITE
+	for w: HudWidget in _hud_host.widgets.values():
+		if w.id != &"hud_bar" and not HudLayout.in_bar(String(_hud_host.layout.entry_of(w.id).get("anchor", ""))):
+			w.modulate.a = 0.0 if on else 1.0
+
+
+## 选定了，要动手：收掉这一层，镜头留在选的地方看结果
+func _pick_done() -> void:
+	_end_pick(false)
+	cancel_extract()
 
 
 func _role_menu() -> void:
 	if not _map_available():
 		return
-	var star := _run.character_id == &"astrologer"
+	if _run.character_id == &"astrologer":
+		_star_menu()
+		return
 	_confirm = _shade(0.7, true)
-	var panel := _modal_panel("改星 · 选择前路" if star else "拆分 · 零件留在脚下", 20)
+	var panel := _modal_panel("拆分 · 零件留在脚下", 20)
 	_confirm.get_child(0).add_child(panel)
 	var col := _vbox(8)
 	panel.content.add_child(col)
@@ -4752,36 +4797,18 @@ func _role_menu() -> void:
 	var list := _vbox(6)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
-	if star:
-		for id in AstrologerChart.targets(_run, true):
-			var node := _run.map.get_node(id)
-			var options := AstrologerChart.options(_run, node)
-			var labels: Array[String] = []
-			if RoleRules.rank(_run, "oracle") > 0:
-				for kind in options:
-					labels.append(ROLE_TYPES[kind])
-			var result := "／".join(labels) if not labels.is_empty() else ("三解 · 确认后选一" if RoleRules.rank(_run, "triad") > 0 else "随机替换")
-			var caption := "地点 %d　%s → %s" % [id, ROLE_TYPES[node.type], result]
-			var button := _button(caption, _star_confirm.bind(id, options), 14)
-			button.disabled = AstrologerChart.stars(_run) <= 0 and not AstrologerChart.route_free(_run)
-			if not labels.is_empty():
-				button.tooltip_text = caption
-				_view.star_forecast[id] = options
-				_view.queue_redraw()
-			list.add_child(button)
-	else:
-		list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
-		for it: ItemInstance in _run.board.items():
-			if ScavengerRun.can_salvage(_run, it):
-				var parts: Array[String] = []
-				for id in ScavengerRun.products(_run, it):
-					parts.append(Names.of(_run.items.get_def(id)))
-				var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
-				list.add_child(_button(caption, _role_apply.bind(false, it.uid, 0), 14))
-		for it in ScavengerRun.sources(_run):     # SCAV-MOVE-01
-			list.add_child(_button(UiText.t("move.open") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1], _move_menu.bind(it.uid), 18, UiTheme.TIER_PLAIN))
-	if list.get_child_count() == (0 if star else 1):
-		list.add_child(_label("没有可改的地点或次数已用完" if star else "背包内没有可拆分的自有物品", 14, UiPalette.DIM))
+	list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
+	for it: ItemInstance in _run.board.items():
+		if ScavengerRun.can_salvage(_run, it):
+			var parts: Array[String] = []
+			for id in ScavengerRun.products(_run, it):
+				parts.append(Names.of(_run.items.get_def(id)))
+			var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
+			list.add_child(_button(caption, _salvage.bind(it.uid), 14))
+	for it in ScavengerRun.sources(_run):     # SCAV-MOVE-01
+		list.add_child(_button(UiText.t("move.open") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1], _move_menu.bind(it.uid), 18, UiTheme.TIER_PLAIN))
+	if list.get_child_count() == 1:
+		list.add_child(_label("背包内没有可拆分的自有物品", 14, UiPalette.DIM))
 	col.add_child(_button("取消", cancel_extract, 14))
 
 
@@ -4836,29 +4863,51 @@ func _move_apply(source: int, target: int, source_index: int, target_index: int)
 	refresh()
 
 
+## 改星：能改的点在图上亮起来，点一下选中，再点一次（或点旁边的键）就改。有【观星】时会变成什么画在点旁边
+func _star_menu() -> void:
+	var ids := AstrologerChart.targets(_run, true)
+	var free := AstrologerChart.route_free(_run)
+	var usable := free or AstrologerChart.stars(_run) > 0
+	if ids.is_empty():
+		say(UiText.t("role.star_nowhere" if usable else "role.star_none"))
+		return
+	var quotes := {}
+	for id in ids:
+		quotes[id] = AstrologerChart.options(_run, _run.map.get_node(id))
+	var pick := _map_pick(UiText.t("role.star_free" if free else "role.star_go"))
+	pick.usable = usable
+	pick.offer = func(_chosen: Array) -> Array: return ids
+	if RoleRules.rank(_run, "oracle") > 0:
+		pick.preview = func(_chosen: Array) -> Dictionary: return quotes.duplicate()
+	pick.refused.connect(func() -> void: say(UiText.t("role.star_none")))
+	pick.confirmed.connect(func(chosen: Array[int]) -> void: _star_confirm(chosen[0], quotes[chosen[0]]))
+	pick.start()
+
+
 func _star_confirm(id: int, quote: Array) -> void:
-	if _confirm == null or _confirm.has_meta("triad") or flow.run != _run or _run.map.layout_meta.has(AstrologerChart.REVEALED):
+	if not _confirm is MapPick or _confirm.has_meta("triad") or flow.run != _run or _run.map.layout_meta.has(AstrologerChart.REVEALED):
 		return
 	if id not in AstrologerChart.targets(_run) or AstrologerChart.options(_run, _run.map.get_node(id)) != quote:
 		cancel_extract()
-		say("改星目标已变化，请重新选择")
+		say(UiText.t("role.star_gone"))
 		return
 	if RoleRules.rank(_run, "triad") == 0:
-		_role_apply(true, id, 0)
+		_star_apply(id)
 		return
 	var pool := AstrologerChart.star_pool(_run, _run.map.get_node(id))
 	var row := AstrologerChart.Redraw.start(pool, RoleRules.rank(_run, "avoid"))
 	if row.is_empty():
 		return
-	cancel_extract()
+	_pick_done()
 	_run.map.layout_meta[AstrologerChart.REVEALED] = {"id": id, "row": row}
 	if not flow.save():
 		_run.map.layout_meta.erase(AstrologerChart.REVEALED)
-		say("未能保存，未揭晓或扣次")
+		say(UiText.t("role.star_unsaved"))
 		return
 	_triad_panel()
 
 
+## 三解：翻出来的几种围着那个点摆，点一张就定。已经翻开，不能退
 func _triad_panel() -> void:
 	var meta := _run.map.layout_meta
 	var pending: Dictionary = meta.get(AstrologerChart.REVEALED, {})
@@ -4866,32 +4915,30 @@ func _triad_panel() -> void:
 	var row: Dictionary = pending.get("row", {})
 	if id not in AstrologerChart.targets(_run) or not AstrologerChart.Redraw.valid(AstrologerChart.star_pool(_run, _run.map.get_node(id)), row, RoleRules.rank(_run, "avoid")):
 		meta.erase(AstrologerChart.REVEALED)
-		say("改星条件已变化，未扣次数")
+		say(UiText.t("role.star_gone"))
 		return
-	_confirm = _shade(0.6, true)
-	_confirm.set_meta("triad", true)
-	var price := "免费机会" if AstrologerChart.route_free(_run) else "改星 1 次"
-	var panel := _modal_panel("三解 · 地点 %d %s · %s" % [id, ROLE_TYPES[_run.map.get_node(id).type], price], 18)
-	_confirm.get_child(0).add_child(panel)
-	var line := HBoxContainer.new()
-	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.content.add_child(line)
+	var pick_layer := _map_pick("")
+	pick_layer.set_meta("triad", true)
+	var line := _hbox(14)
+	line.name = "Cards"
 	for i in row.cards.size():
 		var col := _vbox(10)
 		line.add_child(col)
 		var kind := StringName(row.cards[i])
-		var label := String(ROLE_TYPES[kind])
+		var label := ""
 		var visits: Array = meta.get("sequence", {}).get("visits", [])
 		if RoleRules.rank(_run, "sequence") > 0 and visits.size() == 2:
 			var pair := String(visits[0]) == String(visits[1])
 			var same := String(kind) in visits
-			label += "\n" + ("猎户座" if pair and same else ("天秤座" if pair or same else "旅人座"))
+			label = ("猎户座" if pair and same else ("天秤座" if pair or same else "旅人座"))
 		var pick := _button(label, _triad_action.bind(_confirm, id, i, false), 16)
 		pick.icon = MapNodeStyle.icon(kind)
 		pick.expand_icon = true
+		UiTheme.icon_tint(pick, (MapNodeStyle.of(kind)["color"] as Color).lightened(0.35))
 		pick.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		pick.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		pick.custom_minimum_size = Vector2(142, 86)
+		pick.custom_minimum_size = Vector2(84, 84)
+		pick.tooltip_text = NodeText.label_of(kind)
 		pick.set_meta("pick", i)
 		col.add_child(pick)
 		if RoleRules.rank(_run, "avoid") > 0:
@@ -4899,6 +4946,7 @@ func _triad_panel() -> void:
 			roll.disabled = int(row.left) <= 0
 			roll.set_meta("roll", i)
 			col.add_child(roll)
+	pick_layer.fan(id, line)
 
 
 func _triad_action(panel: Control, id: int, index: int, redraw: bool) -> void:
@@ -4922,85 +4970,75 @@ func _triad_action(panel: Control, id: int, index: int, redraw: bool) -> void:
 		node.content = content
 		say("保存失败，已恢复候选和额度")
 		return
-	cancel_extract()
+	_pick_done()
 	if redraw:
 		_triad_panel()
 	else:
-		_say("地点 %d 改为%s" % [id, ROLE_TYPES[NodeEvents.effective_type(node)]])
+		_view.bursts[id] = MapPick.BURST_SEC
 		refresh()
 
 
-func _role_apply(star: bool, id: int, index: int) -> void:
+func _star_apply(id: int) -> void:
+	_pick_done()
+	if flow.screen != GameFlow.Screen.MAP or flow.run != _run or not AstrologerChart.rechart(_run, id, 0):
+		say(UiText.t("role.star_gone"))
+		return
+	_view.bursts[id] = MapPick.BURST_SEC
+	if not flow.save():
+		say(UiText.t("role.unsaved"))
+	refresh()
+
+
+func _salvage(uid: int) -> void:
 	cancel_extract()
 	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
 		return
-	var ok := AstrologerChart.rechart(_run, id, index) if star else ScavengerRun.salvage(_run, id)
-	if ok:
-		_say("地点 %d 改为%s" % [id, ROLE_TYPES[NodeEvents.effective_type(_run.map.get_node(id))]] if star else "拆分完成，零件已放在脚下")
-		if not flow.save():
-			_say("本次操作尚未保存，请重试保存")
-		refresh()
-	else:
+	if not ScavengerRun.salvage(_run, uid):
 		_say("当前无法操作")
+		return
+	_say("拆分完成，零件已放在脚下")
+	if not flow.save():
+		_say("本次操作尚未保存，请重试保存")
+	refresh()
 
 
-func _swap_menu(first := -1, second := -1) -> void:
-	if first >= 0:
-		cancel_extract()
+## 换命：先选近处一个，能和它对换的点接着亮；选了第二个，两点连上线、各画上换过来的样子，再确认
+func _swap_menu() -> void:
 	if not _map_available():
 		return
 	var pairs := AstrologerChart.swap_pairs(_run)
-	if pairs.is_empty() or (first >= 0 and not pairs.has(first)) or (second >= 0 and second not in pairs[first]):
-		_say("换命需要剩余次数及两处同档、不同类型的未访普通地点")
+	var free := AstrologerChart.route_free(_run) or bool(_run.map.layout_meta.get("star_credit", false))
+	if pairs.is_empty():
+		say(UiText.t("role.swap_nowhere" if free or AstrologerChart.stars(_run) > 0 else "role.star_none"))
 		return
-	_confirm = _shade(0.7, true)
-	var panel := _modal_panel("换命 · " + ("选择近处地点" if first < 0 else ("选择交换地点" if second < 0 else "确认交换")), 20)
-	_confirm.get_child(0).add_child(panel)
-	var col := _vbox(8)
-	panel.content.add_child(col)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(470, 270)
-	col.add_child(scroll)
-	var list := _vbox(6)
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	if first >= 0:
-		list.add_child(_label(_swap_caption(first), 16, UiPalette.DIM))
-	if second < 0:
-		var ids: Array = pairs.keys() if first < 0 else pairs[first]
-		for id: int in ids:
-			var action := _swap_menu.bind(id) if first < 0 else _swap_menu.bind(first, id)
-			list.add_child(_button(_swap_caption(id), action, 14))
-	else:
-		list.add_child(_label("↕  " + _swap_caption(second), 16, UiPalette.DIM))
-		for dest in [first, second]:
-			var path := preload("res://core/run/star_pair_graph.gd").path(_run.map, _run.travel.current_id, dest)
-			var steps := PackedStringArray()
-			for id in path.slice(1):
-				steps.append("%d（危险%d）" % [id, _run.map.get_node(id).danger])
-			var line := _label("前往 %d，下一站起  %s" % [dest, " → ".join(steps)], 14, UiPalette.DIM)
-			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.custom_minimum_size.x = 415
-			list.add_child(line)
-		var free := AstrologerChart.route_free(_run) or bool(_run.map.layout_meta.get("star_credit", false))
-		col.add_child(_button("确认交换并锁定两点 · " + ("使用免费机会" if free else "消耗 1 次改星"), _swap_confirm.bind(first, second), 14))
-	col.add_child(_button("取消", cancel_extract, 14))
+	var pick := _map_pick(UiText.t("role.swap_free" if free else "role.swap_go"))
+	pick.need = 2
+	pick.offer = func(chosen: Array) -> Array: return pairs.keys() if chosen.is_empty() else pairs[chosen[0]]
+	pick.preview = func(chosen: Array) -> Dictionary:
+		if chosen.size() < 2:
+			return {}
+		return {chosen[0]: [_seen_kind(chosen[1])], chosen[1]: [_seen_kind(chosen[0])]}
+	pick.confirmed.connect(func(chosen: Array[int]) -> void: _swap_confirm(chosen[0], chosen[1]))
+	pick.start()
 
 
-func _swap_caption(id: int) -> String:
+## 这个点现在看上去是什么：起雾、天黑看不清的不说破
+func _seen_kind(id: int) -> StringName:
 	var node := _run.map.get_node(id)
-	return "地点 %d　%s　危险 %d　奖励档 %d" % [id, ROLE_TYPES[node.type], node.danger, node.tier]
+	var kind := MapNodeStyle.kind_key(node)
+	return &"random" if _view.fogged.has(id) else (kind if kind != &"" else node.type)
 
 
 func _swap_confirm(first: int, second: int) -> void:
-	cancel_extract()
+	_pick_done()
 	if not _map_available():
 		return
 	if AstrologerChart.swap_sites(_run, first, second, flow.save):
+		for id in [first, second]:
+			_view.bursts[id] = MapPick.BURST_SEC
 		refresh()
-		_say("已交换地点 %d 和 %d，本章不能再次改动" % [first, second])
 	else:
-		_say("地点已变化或保存失败，未交换")
+		say(UiText.t("role.star_gone"))
 
 
 const Haul := preload("res://core/run/remote_haul.gd")
@@ -5080,12 +5118,15 @@ func _haul_menu() -> void:
 	_confirm = _shade(0.7, true)
 	var panel := _modal_panel("取货 · 只移到脚下，装包才能带走", 20)
 	_confirm.get_child(0).add_child(panel)
+	var sides := _hbox(16)
+	panel.content.add_child(sides)
+	var goods := _haul_map(rows) if not rows.is_empty() else null     # 货在哪几个点：亮着的点一下只看那里的，再点一下看全部
+	if goods != null:
+		sides.add_child(goods)
 	var col := _vbox(8)
-	panel.content.add_child(col)
+	sides.add_child(col)
 	var filters := _hbox(5)
 	col.add_child(filters)
-	var place := OptionButton.new()
-	place.add_item("全部地点")
 	var category := OptionButton.new()
 	category.add_item("全部类别")
 	var order := OptionButton.new()
@@ -5095,7 +5136,9 @@ func _haul_menu() -> void:
 	descending.text = "降序"
 	var selected := CheckBox.new()
 	selected.text = "仅已选"
-	for control in [place, category, order, descending, selected]:
+	for tick: CheckBox in [descending, selected]:
+		UiTheme.ink_box(tick)
+	for control in [category, order, descending, selected]:
 		filters.add_child(control)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(510, 280)
@@ -5106,7 +5149,6 @@ func _haul_menu() -> void:
 	var tip := HoverTip.new()
 	_confirm.add_child(tip)
 	scroll.get_v_scroll_bar().value_changed.connect(func(_v): tip.hide_tip())
-	var places_list := [-1]
 	var tags := [""]
 	var boxes: Array[CheckBox] = []
 	var chosen: Array = []
@@ -5125,7 +5167,7 @@ func _haul_menu() -> void:
 			var index := int(box.get_meta("index"))
 			var row: Dictionary = rows[index]
 			var it: ItemInstance = row.item
-			box.visible = (place.selected == 0 or row.node == places_list[place.selected]) and (category.selected == 0 or it.def.has_tag(tags[category.selected])) and (not selected.button_pressed or box.button_pressed)
+			box.visible = (goods == null or goods.selected_id in [-1, row.node]) and (category.selected == 0 or it.def.has_tag(tags[category.selected])) and (not selected.button_pressed or box.button_pressed)
 			if not box.visible and box.button_pressed:
 				hidden_n += 1
 		if hidden_n > 0:
@@ -5144,24 +5186,25 @@ func _haul_menu() -> void:
 	for row in rows:
 		var it: ItemInstance = row.item
 		var box := CheckBox.new()
+		UiTheme.ink_box(box)
 		var weight := ItemWeight.of_in(it, null)
 		var cells := it.def.cell_count()
 		var price := it.def.value * it.stack_count()
 		box.set_meta("index", boxes.size())
 		box.set_meta("values", [0, price, it.def.rarity, weight, cells, float(price) / cells if cells > 0 else INF, float(price) / weight if weight > 0 else INF])
 		boxes.append(box)
-		if not places_list.has(row.node):
-			places_list.append(row.node)
-			place.add_item("地点 %d" % row.node)
 		for tag in it.def.tags:
 			if not tags.has(tag):
 				tags.append(tag)
 				category.add_item(String(tag))
 		box.mouse_entered.connect(func():
+			goods.point_at(row.node)     # 图上圈出它在哪
 			if flow.tooltips_enabled():
 				tip.show_item(ItemTooltip.describe_full(it), get_global_mouse_position(), box.get_global_rect(), it.def))
-		box.mouse_exited.connect(tip.hide_tip)
-		box.text = "地点 %d　%s ×%d　价值 %d　重 %d　%d 格" % [row.node, Names.of(it.def), it.stack_count(),
+		box.mouse_exited.connect(func():
+			goods.clear_hover()
+			tip.hide_tip())
+		box.text = "%s ×%d　价值 %d　重 %d　%d 格" % [Names.of(it.def), it.stack_count(),
 			price, weight, cells]
 		box.toggled.connect(func(on: bool) -> void:
 			if on and chosen.size() >= limit:
@@ -5173,8 +5216,13 @@ func _haul_menu() -> void:
 				chosen.erase(row)
 			update.call())
 		list.add_child(box)
-	for menu in [place, category, order]:
+	for menu in [category, order]:
 		menu.item_selected.connect(func(_i): update.call())
+	if goods != null:
+		goods.node_pressed.connect(func(id: int, button: int, _shift: bool) -> void:
+			if button == MOUSE_BUTTON_LEFT and goods.pick_ids.has(id):
+				goods.selected_id = -1 if goods.selected_id == id else id
+				update.call())
 	descending.toggled.connect(func(_on): update.call())
 	selected.toggled.connect(func(_on): update.call())
 	if rows.is_empty():
@@ -5197,6 +5245,27 @@ func _haul_menu() -> void:
 	col.add_child(accept)
 	col.add_child(_button("取消", cancel_extract, 14))
 	update.call()
+
+
+## 取货窗左边的小地图：有货的点亮着，下面写几件
+func _haul_map(rows: Array) -> MapView:
+	var counts := {}
+	for row in rows:
+		counts[row.node] = int(counts.get(row.node, 0)) + 1
+	var view := MapView.new()
+	view.name = "HaulMap"
+	view.custom_minimum_size = Vector2(430, 400)
+	view.clip_contents = true
+	view.skin = _view.skin
+	view.graph = _run.map
+	view.current_id = _run.travel.current_id
+	view.fogged = _view.fogged
+	view.night = _view.night
+	view.pick_ids = counts
+	for id: int in counts:
+		view.store_labels[id] = UiText.t("role.haul_count") % counts[id]
+	view.resized.connect(view.frame_spawns.bind(counts.keys() + [view.current_id]))
+	return view
 
 
 func _haul_take(mode: String, chosen: Array, owner_panel: Control) -> void:

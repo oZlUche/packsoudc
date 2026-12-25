@@ -89,10 +89,14 @@ static func frame_pick_panel_lines(t: TestCase, root: Window) -> void:
 		title.size = title.get_combined_minimum_size()
 		panel._fit_body(body, title)
 		var lines := body.get_parsed_text().split("\n")
-		for b in _bad_lines(lines):
+		var said := PackedStringArray()
+		for l in lines:
+			if l != " ":     # 时机下面那条线在纯文字里是一个空格
+				said.append(l)
+		for b in _bad_lines(said):
 			bad.append("%s %s" % [cid, b])
 		if body.get_line_count() != lines.size():
-			extra.append("%s 折 %d 行、排出 %d 行" % [cid, lines.size(), body.get_line_count()])
+			extra.append("%s 折 %d 行、排出 %d 行：%s" % [cid, lines.size(), body.get_line_count(), " / ".join(lines)])
 		n += 1
 		panel._cards.remove_child(c)
 		c.queue_free()

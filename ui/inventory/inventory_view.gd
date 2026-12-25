@@ -1057,6 +1057,7 @@ func _draw() -> void:
 			var pointer := raw as ItemInstance
 			if shows_side(pointer.def):
 				ItemPainter.draw_side(self, pointer.def, pointer.rotation, cell_origin_px(pointer.origin), cell_px)
+	_draw_star_line()
 	_draw_star_turns()
 	_draw_star_hints()
 	_draw_garden()
@@ -1176,6 +1177,40 @@ var hides_stars := false
 
 static func star_hint() -> StarHint:
 	return star_probe.call() as StarHint if star_probe.is_valid() else null
+
+
+## 停在【星轨】页的一行上：那条线的几件描金边，别的压暗；差一枚的把空心星画在缺的那格。
+## {uids, cell, letter}，后两样只有差一枚的才有；空 = 没停在哪行上
+var star_line: Dictionary = {}:
+	set(value):
+		if star_line != value:
+			star_line = value
+			queue_redraw()
+
+
+func _draw_star_line() -> void:
+	if star_line.is_empty() or inventory == null:
+		return
+	var uids: Array = star_line["uids"]
+	for y in inventory.size.y:
+		for x in inventory.size.x:
+			var cell := Vector2i(x, y)
+			if inventory.is_covered(cell) and not uids.has(inventory.cell_uid(cell)) and cell != star_line.get("cell", Vector2i(-1, -1)):
+				draw_rect(Rect2(cell_origin_px(cell), Vector2.ONE * cell_px), Color(0, 0, 0, 0.5))
+	for uid: int in uids:
+		var it := inventory.get_item(uid)
+		if it == null:
+			continue
+		for local in it.cells():
+			var at := it.origin + local
+			var from := cell_origin_px(at)
+			for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+				if inventory.cell_uid(at + side) != uid:
+					var mid := from + (Vector2.ONE + Vector2(side)) * cell_px * 0.5
+					var along := Vector2(side.y, side.x).abs() * cell_px * 0.5
+					draw_line(mid - along, mid + along, UiTheme.STONE_BRASS, 3.0)
+	if star_line.has("cell"):
+		ItemPainter.draw_star(self, cell_origin_px(star_line["cell"]) + Vector2.ONE * cell_px * 0.5, cell_px * 0.36, UiPalette.star_color(star_line["letter"]), false)
 
 
 ## 差一枚就成的那格画一颗空心的星，颜色是缺的元素；手里（点中）的这件补得上，那颗就亮起来。补得上的东西角上一颗小的实心星

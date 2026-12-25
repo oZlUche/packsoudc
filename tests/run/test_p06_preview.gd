@@ -301,7 +301,7 @@ static func _ware(shop: ShopSession, items: ItemDatabase, id: StringName, n: int
 				shop.board.remove((raw as ItemInstance).uid)
 				shop._owned.erase((raw as ItemInstance).uid)
 		shop.board.try_add(inst, true)
-	shop._owned[inst.uid] = [inst.origin, inst.rotation, inst.def]     # 只记这一件是他的（别的已拿走的未付货照旧）
+	shop._owned[inst.uid] = [inst.origin, inst.rotation, inst.def, shop.board]     # 只记这一件是他的（别的已拿走的未付货照旧）
 	return inst
 
 
@@ -406,7 +406,7 @@ static func run_duplicate_uid(t: TestCase) -> void:
 	var shop := _open_shop(s)
 	var dup := ItemInstance.from_dict(c.to_dict(), s.items)
 	shop.board.try_add(dup, true)
-	shop._owned[dup.uid] = [dup.origin, dup.rotation, dup.def]
+	shop._owned[dup.uid] = [dup.origin, dup.rotation, dup.def, shop.board]
 	p = SettlePreview.preview(s, &"defeated", _sim(st))
 	t.eq(String(p["error"]), "duplicate_uid:%d" % c.uid, "货架与玩家同编号：报错")
 	t.check((p["rows"] as Array).is_empty(), "不出任何行")

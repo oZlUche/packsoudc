@@ -271,6 +271,39 @@ static func run_change(t: TestCase) -> void:
 	Support.cleanup(Link.PREFIX)
 
 
+static func run_left_on_road(t: TestCase) -> void:
+	t.begin("CHK-1225-26 · 放在半路，回首领那儿说不搬、又暂不撤离：半路那件还在，拿起来就接着算搬，带出去有奖励")
+	var c := _content()
+	var f := _won(t, c)
+	_pick_up(f)
+	TrophyModule.of(f.run).install(f.run)     # 【构造】上一句换了整块背包，重新接上
+	var core := f.run.travel.current_id
+	f.run.map.get_node(core).type = &"core"     # 【构造】没真走到核心
+	f.run.map.get_node(core).state = MapNode.State.VISITED
+	f.haul_trophy()
+	var it := TrophyModule.of(f.run).held()
+	var road: int = f.run.map.neighbors(core)[0]
+	f.run.board.remove(it.uid)
+	f.run.leave_on_node(road, [it])
+	t.check(f.reopen_node() and f.leave_trophy() and f.stay_after_boss(), "不搬，暂不撤离")
+	t.eq([TrophyModule.hauling(f.run), f.screen], [false, GameFlow.Screen.MAP], "不算搬着")
+	f.run.travel.current_id = road
+	f.run._arrived_again(road)
+	t.check(f.run.storage.has_item(it.uid), "半路那件还在地上")
+	var said: Array[String] = []
+	TrophyModule.of(f.run).notice.connect(func(text: String) -> void: said.append(text))
+	f.run.storage.remove(it.uid)
+	t.check(f.run.board.admit(it), "放进背包")
+	t.eq([TrophyModule.hauling(f.run), TrophyModule.clock(f.run), said.size()], [true, TrophyModule.CLOCK, 1], "接着算搬，说一句")
+	f.save()
+	var g := Link._reload(f, c)
+	t.check(TrophyModule.hauling(g.run), "读档还搬着")
+	g.run.force_extract()
+	g._flush()
+	t.eq(g.last_trophy, {"id": "trophy_throne", "gold": 200, "first": true}, "带出去照给")
+	Support.cleanup(Link.PREFIX)
+
+
 static func run_not_taken(t: TestCase) -> void:
 	t.begin("TROPHY-01 · 不搬：和没有大件时一样结算；教学、固定地图、谈判过关没有")
 	var c := _content()

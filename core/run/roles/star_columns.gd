@@ -283,11 +283,19 @@ static func now_text(run: RunState, id: StringName) -> String:
 			var rows := joined(run)
 			if rows.is_empty():
 				return _missing(run)
-			var parts: Array[String] = []
+			var kinds := {}     # 加成一样的写在一起，同名的写件数：不一件重复一遍
 			for row in rows:
-				parts.append(UiText.t("astro.join_line" if row["line"] and row["stat"] in [HEAL, BattleStats.DAMAGE] else "astro.join_one") \
-					% Names.of_item(run.board.get_item(int(row["uid"]))))
-			return UiText.t("astro.join_sep").join(parts)
+				var key := "astro.join_line" if row["line"] and row["stat"] in [HEAL, BattleStats.DAMAGE] else "astro.join_one"
+				var names: Dictionary = kinds.get_or_add(key, {})
+				var said := UiText.t("astro.join_name") % Names.of_item(run.board.get_item(int(row["uid"])))
+				names[said] = int(names.get(said, 0)) + 1
+			var parts: Array[String] = []
+			for key: String in kinds:
+				var list: Array[String] = []
+				for said: String in kinds[key]:
+					list.append(said if kinds[key][said] == 1 else "%s×%d" % [said, kinds[key][said]])
+				parts.append(UiText.t(key) % UiText.t("astro.join_names").join(list))
+			return "\n".join(parts)
 	return ""
 
 

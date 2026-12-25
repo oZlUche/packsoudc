@@ -29,6 +29,7 @@ board = Vector2i(4, 3)
 species = &"beast"
 bagless = true
 loot_chance = {
+"husk_swift": 0.6,
 "pet_swift_chick": 0.05
 }
 signature_only = true

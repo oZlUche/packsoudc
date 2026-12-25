@@ -1,4 +1,4 @@
-## 神牌战绩（万神院稿 · 神牌图鉴，作者 2026-12-24「继续做」）：每张神牌一共选过几次、带着它打完几局、撤离几局、打赢首领撤离几局。
+## 神牌战绩（万神院稿 · 神牌图鉴，作者 2026-12-24「继续做」）：每张神牌一共选过几次、带着它打完几局、撤离几局、打赢首领撤离几局（从哪儿走都算）。
 ## 一局里选几次都只算一局；原牌和升级版各记各的。跟着局外档存（[member MetaState.card_tally]），对局记录裁掉了也不丢
 class_name CardTally
 extends RefCounted
@@ -18,7 +18,7 @@ static func add(book: Dictionary, result: RunResult, rules: LevelRules) -> void:
 		row[RUNS] += 1
 		if result.outcome == &"extracted":
 			row[WINS] += 1
-			if result.reason == &"boss":
+			if result.boss_cleared:
 				row[CLEARS] += 1
 		book[id] = row
 

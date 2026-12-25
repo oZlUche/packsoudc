@@ -1,0 +1,23 @@
+{
+  "id": "husk_boar",
+  "display_name": "野猪皮囊",
+  "display_names": {
+    "en": "Boar Hide Sling"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1100",
+    "1110",
+    "0111"
+  ],
+  "rarity": 1,
+  "value": 40,
+  "material": "leather",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

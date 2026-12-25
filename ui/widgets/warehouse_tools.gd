@@ -36,6 +36,8 @@ var quick_btn: Button = null
 var ticket_plate: PanelContainer = null
 var ticket_row: HBoxContainer = null
 const TICKET_PX := 32
+## 这一排最宽多少（[method fit]）；0 = 不管
+var _room := 0.0
 
 
 func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
@@ -83,6 +85,12 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
 		_refresh_clear())
 	refresh()
 	return self
+
+
+## 整排放进 [param width]：放不下就缩键上的字，不把那一栏撑出屏
+func fit(width: float) -> void:
+	_room = width
+	TextFit.shrink_line(self, _room)
 
 
 ## 设筛选（标签已经不在仓库里了就回「不限」）
@@ -202,6 +210,7 @@ func _sync_picks() -> void:
 	sync_picks(shelf, tag_pick, rarity_pick)
 	fav_btn.set_pressed_no_signal(shelf.filter_fav)
 	now_btn.set_pressed_no_signal(shelf.filter_now.is_valid())
+	TextFit.shrink_line(self, _room)     # 标签下拉跟着选中的那项变宽
 
 
 func _refresh_clear() -> void:

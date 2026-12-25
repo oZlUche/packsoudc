@@ -1,11 +1,12 @@
-## 232（作者 19:23 选 2、6）：背包窗换成一只背包（385 又换成浅纸面），腰带 1–6 格换弯皮带（圆心读表，超过 6 格退回直圆槽）
+## 232（作者 19:23 选 2、6）：背包窗换成一只背包（385 换成浅纸面，作者 12-25 又要回皮囊），腰带 1–6 格换弯皮带（圆心读表，超过 6 格退回直圆槽）
 extends RefCounted
 
 const CS := preload("res://tests/run/test_character_skills.gd")
+const Astro := preload("res://tests/run/test_astro_more_01.gd")
 
 
 static func frame_satchel(t: TestCase, root: Window) -> void:
-	t.begin("背包窗 · 统一羊皮纸，普通难度只排属性，进阶难度可切换身体和双栏")
+	t.begin("背包窗 · 整套皮囊，普通难度只排属性，进阶难度可切换身体和双栏")
 	var c := CS._content()
 	var run := CS._start(c, CS._character(c, &"marcus"))
 	if run == null:
@@ -19,17 +20,16 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	var clicks := [0]
 	win.setup_bag(run, UiPalette.cjk_font(), func(): clicks[0] += 1)
 	var w := win.window_size()
-	t.check(win.show_fold, "统一纸面使用细折痕")
+	t.check(win.show_fold, "棋盘和右栏之间有细折痕")
 	t.check(win.panel.cell_px > 72.0 and w.x <= host.size.x and w.y <= host.size.y, "棋盘放大且不超出宿主")
-	var stone := win.get_node_or_null("Stone") as NinePatchRect
-	t.check(stone != null and stone.texture == BagWindow.PAGE, "单张羊皮纸")
-	if stone != null:
-		t.eq(Rect2(stone.position, stone.size), Rect2(Vector2.ZERO, w), "纸面跟窗一样大")
-		t.check(stone.get_index() < win._canvas.get_index(), "纸面在画布底下")
+	var leather := win.get_node_or_null("Satchel") as Satchel
+	t.check(leather != null and leather.flap.texture != null, "整套皮囊")
+	if leather != null:
+		t.eq(Rect2(leather.position, leather.size), Rect2(Vector2.ZERO, w), "皮囊跟窗一样大")
+		t.check(leather.get_index() < win._canvas.get_index(), "皮囊在画布底下")
 	t.eq(UiTheme.tone_at(win.card), UiTheme.TONE_DARK, "属性面板深底浅字")
 	t.eq(UiTheme.tone_at(win), UiTheme.TONE_LIGHT, "窗里是浅底（墨字）")
-	t.eq(Rect2(win._header.position, win._header.size), Rect2(0, 0, w.x, 52), "拖动把手 = 窗顶标题行")
-	t.eq(win.outset, Rect2(), "不凸出窗外")
+	t.eq(Rect2(win._header.position, win._header.size), Rect2(-40, -34, w.x + 80, 80), "拖动把手 = 整块翻盖")
 	t.check(win.nameplate.get_theme_stylebox("panel") is StyleBoxEmpty, "名牌不叠框")
 	t.check(win.body_board == null and win._tabs == null, "普通难度直接显示属性")
 	t.check(win.card.visible and win.nameplate.visible, "普通难度显示角色信息")
@@ -53,8 +53,8 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	win.close_button.pressed.emit()
 	t.eq(clicks[0], 1, "点击毛笔叉触发一次收起")
 	win.move_to(Vector2(-500, -500))
-	t.eq(win.position, Vector2.ZERO, "往左上拖出屏：贴屏边")
-	t.check(win.card.get_rect().end.y < w.y, "属性和技能都在纸面内")
+	t.eq(win.position, Vector2(50, 100), "往左上拖出屏：提手和侧环贴着屏边，不被裁掉")
+	t.check(win.card.get_rect().end.y < w.y, "属性和技能都在皮囊里")
 	win.free()
 	var advanced := DifficultyDef.new()
 	advanced.level = 1
@@ -69,6 +69,35 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 		t.eq(journal.body_board.visible, mode != BagWindow.Sidebar.STATS, "身体显示状态")
 		t.eq(journal.card.visible, mode != BagWindow.Sidebar.BODY, "属性显示状态")
 	host.free()
+
+
+static func frame_star_page(t: TestCase, root: Window) -> void:
+	t.begin("占星师右栏有【星轨】页：成了的能停能开，停上去棋盘跟着亮；拆开就挪去别的段")
+	var run := Astro._start(t, [])
+	for x in 2:
+		Astro._put(t, run, &"bandage", Vector2i(x, 0))
+	var host := Control.new()
+	host.size = Vector2(1600, 1000)
+	root.add_child(host)
+	var win := BagWindow.new()
+	host.add_child(win)
+	win.setup_bag(run, UiPalette.cjk_font(), func(): pass)
+	var shown := win._tabs.get_children().filter(func(b: Control) -> bool: return b.visible)
+	t.eq(shown.size(), 2, "普通难度只有属性和星轨两签")
+	(shown[1] as Button).pressed.emit()
+	t.eq([win.stars.visible, win.card.visible, win.nameplate.visible], [true, false, false], "切过去只剩星轨")
+	t.eq(win.stars.ids("on"), ["BB"], "两枚水成了")
+	var line := win.stars.find_child("StarBB", true, false) as Control
+	line.mouse_entered.emit()
+	t.eq((win.panel.board_view.star_line.get("uids", []) as Array).size(), 2, "棋盘亮这两件")
+	for off in [true, false]:
+		(win.stars.find_child("StarBB", true, false).find_child("Flip", true, false) as Button).pressed.emit()
+		t.eq(run.star_core.disabled.has("BB"), off, "停用再恢复")
+	run.board.remove(run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"bandage")[1].uid)
+	win._refresh_views(run)
+	t.eq([win.stars.ids("on"), win.stars.ids("near").has("BB")], [[], true], "拿走一枚：差一枚")
+	host.free()
+	Astro._end(run)
 
 
 static func frame_curved_belt(t: TestCase, root: Window) -> void:

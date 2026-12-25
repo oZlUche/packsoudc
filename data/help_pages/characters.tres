@@ -30,7 +30,7 @@ text = "角色的基础属性、起始背包和技能各不相同。科技对每
 
 {b}园丁{/b}每到一处，头一次搜索至少能搜到一件能播种的作物。背包和装备要自己带。
 
-{b}机关师{/b}的机关匣里，右边的匕首出手时带动左边的棘轮锤，两件各付耐力。
+{b}机关师{/b}的机关匣里，右边的武器出手时带动左边的棘轮锤，两件各付耐力。
 
 {b}拾荒者{/b}只带一只破袋。袋里放什么材料，就更容易搜到同一种。记得自带武器。"
 texts = {
@@ -54,7 +54,7 @@ texts = {
 
 {b}The Gardener{/b} always finds at least one plantable crop on the first search at each place. Bring your own bag and gear.
 
-{b}The Mechanist{/b} has a case where the knife on the right drives the ratchet hammer on the left. Each pays its own Stamina.
+{b}The Mechanist{/b} has a case where a weapon on the right drives the ratchet hammer on the left. Each pays its own Stamina.
 
 {b}The Scavenger{/b} has only a rag bag. Whatever material is inside turns up more often. Bring a weapon."
 }

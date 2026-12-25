@@ -4,6 +4,7 @@
 ## - 搬起来的那一刻：行动钟多给 [constant CLOCK] 点，猎手从此知道人在哪（[method hunted]），雷鸣山径的单向路能往下走
 ## - 路上：每件一种麻烦（[constant TROUBLE]），走一步算一步
 ## - 放下就留在那个点的地上，走回来能再拿；回到首领那儿可以改主意，留下它直接离开
+## - 说了不搬、又暂不撤离：先前放在半路的那件还在，拿起来就接着搬（[method _picked_up]）
 ## - 带出去的结算在 [Trophies]
 class_name TrophyModule
 extends RunModule
@@ -86,8 +87,11 @@ func install(run: RunState) -> void:
 	_run = run
 	if not run.walking.is_connected(_on_walking):
 		run.walking.connect(_on_walking)
+	if run.board != null and not run.board.changed.is_connected(_picked_up):
+		run.board.changed.connect(_picked_up)
 	if stage == HAUL:
 		_haul_on()
+	_picked_up()     # 旧档里不搬以后又捡起来的，接着算搬
 
 
 func to_dict() -> Dictionary:
@@ -137,12 +141,24 @@ static func clock(run: RunState) -> int:
 func haul() -> bool:
 	if stage != OFFERED or held() == null:
 		return false
+	_start()
+	return true
+
+
+func _start() -> void:
 	stage = HAUL
 	_run.open_way_down()
 	_haul_on()
 	if _run.hunters != null:
 		_run.hunters.see_player()
-	return true
+
+
+## CHK-1225-26：不搬以后，又把放在半路的那件拿进了背包：照样算搬着走，麻烦和奖励都跟着回来
+func _picked_up() -> void:
+	if stage != LEFT or held() == null or _run.is_over():
+		return
+	_start()
+	notice.emit(say("again"))
 
 
 func _haul_on() -> void:
@@ -154,7 +170,7 @@ func _haul_on() -> void:
 		_run.install_module(roots)
 
 
-## 不要了：还在的收走，照旧离开。背包里的要先拿出来
+## 不要了：脚下的收走，照旧离开。背包里的要先拿出来；放在别的点的留在原地
 func leave() -> bool:
 	if held() != null:
 		return false
@@ -307,6 +323,7 @@ const TROUBLE := {
 	ANCHOR: {"zh": "摆在哪一侧，船就往哪一侧多倾一档", "en": "The ship leans one step further toward the side you carry it on"},
 }
 const SAID := {
+	"again": {"zh": "又搬起来了，走到撤离点才算带走", "en": "Hauling it again. Reach an extraction point to bring it home."},
 	"swing": {"zh": "钟摆荡到了另一边", "en": "The pendulum swung to the other side"},
 	"bump": {"zh": "钟摆撞上了东西，多花 1 点钟", "en": "The pendulum hit something. That step cost 1 more action."},
 	"grow": {"zh": "根又长出一格", "en": "The root grew by one"},
