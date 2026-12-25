@@ -14,37 +14,41 @@ const LAYOUT_TEXT := {
 	"stale": {"zh": "牌或物品有变化，请重新试摆", "en": "Cards or items changed. Try the layout again."},
 }
 
-## 整页里面多大（选牌窗固定大小，换批、换质变都不变）
+## 整页里面多大：质变牌一屏摊开用大页；三选一用小页，牌和页一起收紧（作者 12-25：「三选一的牌太大了，加上稀少的文字内容，导致整个界面十分空洞」）
 const PAGE := Vector2(1500, 800)
-## 三张牌撑满整页中间（作者 12-25：背景放大了牌也要跟着大）；上限是三张牌再加「进化」键还排得下
-const CARD_W := 420.0
-const CARD_H := 568.0
-const CARD_GAP := 22
+const PAGE_ROW := Vector2(1120, 610)
+const CARD_W := 332.0
+const CARD_H := 440.0
+const CARD_GAP := 26
 const ART_CARD := "level/card_parchment"
 const ART_CARD_GOD := "level/card_parchment_god"
 const ART_MEDALLION := "level/medallion"
 ## 类别条，往上探出牌面
-const RIBBON := Vector2(124, 40)
-const RIBBON_OUT := 20.0
-const MEDALLION := 176.0
-const MEDALLION_TOP := 44.0
-const ICON := 122.0
+const RIBBON := Vector2(108, 34)
+const RIBBON_OUT := 17.0
+const MEDALLION := 92.0
+const MEDALLION_TOP := 26.0
+const ICON := 62.0
 ## 牌名、说明离牌边多远
-const CARD_PAD := 26.0
-const NAME_SIZE := 38
-const TAG_SIZE := 22
-const LAYER_SIZE := 21
+const CARD_PAD := 18.0
+const NAME_SIZE := 32
+const TAG_SIZE := 19
+const LAYER_SIZE := 17
 ## 说明的字号；放不下时最小缩到 [constant BODY_MIN]，再放不下卡片往下长
-const BODY_SIZE := 26
+const BODY_SIZE := 22
 const BODY_MIN := 12
 ## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
 const WRAP_SLACK := 4.0
-const LAYER_BOTTOM := 20.0
-const LAYER_H := 28.0
+## 大数字式排版（作者 12-25）：句子里的数字比量的时候大一点，再多留些
+const FACE_SLACK := 12.0
+## 说明离底部那行层数至少这么远
+const BODY_GAP := 6.0
+const LAYER_BOTTOM := 14.0
+const LAYER_H := 24.0
 const FINE_W := 36.0
 ## 普通选牌、二级选项都排成一行
 const ROW := 99
-## 质变牌一屏摊开（作者 12-24）：图标、牌名一行，说明左对齐。不到 11 张每行 5 张，再多每行 6 张；整屏一样高，由字最多的那张定
+## 质变牌一屏摊开（作者 12-24）：图标、牌名一行，说明左对齐。不到 11 张每行 5 张，再多每行 6 张；同一行一样高，由这一行字最多的那张定（12-25：免得字少的那行空着半张）
 const TILE_W := 284.0
 const TILE_W_SLIM := 236.0
 ## 只有三四张（角色专属、随机三选一）时放宽、加高，字也大一号
@@ -52,12 +56,14 @@ const TILE_W_FEW := 356.0
 const TILE_H_FEW := 440.0
 const TILE_FEW := 4
 const TILE_BODY_FEW := 23
-const TILE_MIN_H := 260.0
+const TILE_MIN_H := 200.0
 const TILE_PAD := 14.0
 const TILE_GAP := 14
 const TILE_MEDAL := 52.0
 const TILE_ICON := 36.0
 const TILE_BODY := 18
+## 「现在怎样」的牌子比说明小几号
+const TILE_NOW_LESS := 2
 ## 牌一共最多占这么高，超了先缩字
 const TILE_ROOM := 640.0
 ## 排版最多等几帧
@@ -73,6 +79,14 @@ const LAYER_INK := Color("7a5a30")
 const PREVIEW_H := 28.0
 const PREVIEW_SIZE := 15
 const PREVIEW_BIG := 20
+## 作者 12-25：「现在有多少」单独放在底部一块深色牌子上
+const NOW_BG := Color("4a3a28")
+const NOW_INK := Color("f6ead0")
+const NOW_SIZE := 16
+const NOW_PAD := 8
+const NOW_GAP := 8.0
+## 开头是时机的牌，时机那行离牌名多远（几张牌的线对齐）；没有时机的整段居中
+const WHEN_GAP := 8.0
 const KEY_SIZE := Vector2(150, 48)
 const KEY_FONT := 18
 const KEY_LINE := Color("b89a6a")
@@ -126,7 +140,7 @@ var _hover_t := 0.0
 func _init(p_level: LevelModule) -> void:
 	level = p_level
 	add_theme_constant_override("separation", 14)
-	custom_minimum_size = PAGE
+	custom_minimum_size = PAGE_ROW
 	steps = LevelSteps.new()
 	add_child(steps)
 	_title = UiTheme.make_label("", 22)
@@ -354,44 +368,88 @@ static func body_bbcode(text: String, terms: Array = []) -> String:
 
 
 ## 437：按这块富文本现在的字体字号，把说明按分句折好（「，」「；」后断，数和单位不拆，几行长短接近）
-static func wrap_body(body: RichTextLabel, text: String) -> String:
+static func wrap_body(body: RichTextLabel, text: String, size: int = 0) -> String:
 	if text.contains("["):
 		return text     # 自带标签的（图标等）不量，交给自动折行
 	var font := body.get_theme_font(&"normal_font")
-	var px := body.get_theme_font_size(&"normal_font_size")
+	var px := UiTheme.sz(size) if size > 0 else body.get_theme_font_size(&"normal_font_size")
 	if font == null:
 		return text
 	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	return ClauseWrap.wrap(text, body.size.x - WRAP_SLACK if body.size.x > 0.0 else CARD_W - CARD_PAD * 2.0 - WRAP_SLACK, measure)
+	return ClauseWrap.wrap(text, (minf(body.size.x, CARD_W - CARD_PAD * 2.0) if body.size.x > 0.0 else CARD_W - CARD_PAD * 2.0) - (FACE_SLACK if size > 0 else WRAP_SLACK), measure)
+
+
+## 牌面说明按大数字式排好（作者 12-25）；[param px] = 正文字号，别的字号跟着它走
+static func lay_body(body: RichTextLabel, px: int, tile: bool = false) -> void:
+	var raw := String(body.get_meta(&"card_text", ""))
+	if raw == "":
+		return
+	var fold := func(text: String, size: int) -> String: return wrap_body(body, text, size)
+	UiTheme.set_rich(body, CardFaceText.build(raw, body.get_meta(&"card_terms", []), px, int(body.get_meta(&"card_step", 0)), int(body.get_meta(&"card_most", 0)), tile, Callable() if tile else fold))
 
 
 ## 说明放不下（英文、大字号）就一号一号缩小，直到不压到下沿的层数那一行；缩到最小还不够就把卡片加高（测试报告 v8.73）
-## 437：每换一个字号都按分句重折一遍
+## 437：每换一个字号都按分句重折一遍；放得下时在剩下的地方居中
 func _fit_body(body: RichTextLabel, title: Control) -> void:
 	if not is_instance_valid(body) or not body.is_inside_tree():
 		return
 	var btn := body.get_parent().get_parent() as Control
 	var preview := btn.get_node_or_null("Preview") as Control if btn != null else null
-	var room := CARD_H - LAYER_BOTTOM - LAYER_H - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0 - (PREVIEW_H if preview != null else 0.0)
-	var raw := String(body.get_meta(&"card_text", ""))
-	var found: Array = body.get_meta(&"card_terms", [])
+	var now := btn.get_node_or_null("Now") as Control if btn != null else null
+	var foot := PREVIEW_H if preview != null else 0.0
+	if now != null:
+		foot += now.get_combined_minimum_size().y + NOW_GAP * 2.0     # 牌子上下都留空
+	var room := CARD_H - LAYER_BOTTOM - LAYER_H - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0 - foot - BODY_GAP
 	var n := BODY_SIZE
-	if raw != "":
-		UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
+	lay_body(body, n)
 	while n > BODY_MIN and body.get_content_height() > room:
 		n -= 1
 		UiTheme.rich_size(body, n)
-		if raw != "":
-			UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
+		lay_body(body, n)
 	var extra := ceilf(body.get_content_height() - room)
-	if extra > 0.0 and btn != null:
+	var tall := CARD_H + maxf(extra, 0.0)
+	if btn == null:
+		return
+	if extra > 0.0:
 		# 缩到最小还放不下：卡片往下长（一排三张跟着一样高），层数那行跟着挪，不压到下面的键
-		btn.custom_minimum_size.y = CARD_H + extra
+		btn.custom_minimum_size.y = tall
 		var layer := btn.get_node_or_null("Layer") as Control
 		if layer != null:
-			layer.position.y = CARD_H + extra - LAYER_BOTTOM - LAYER_H
-		if preview != null:
-			preview.position.y = CARD_H + extra - LAYER_BOTTOM - LAYER_H - PREVIEW_H
+			layer.position.y = tall - LAYER_BOTTOM - LAYER_H
+	else:
+		var gap := body.get_parent().get_node_or_null("Gap") as Control
+		if gap != null:
+			var blocks := CardFace.parse(String(body.get_meta(&"card_text", "")))
+			var timed: bool = not blocks.is_empty() and blocks[0].kind == "when"
+			gap.custom_minimum_size.y = minf(WHEN_GAP, -extra) if timed else floorf(-extra * 0.4)
+	if preview != null:
+		preview.position.y = tall - LAYER_BOTTOM - LAYER_H - PREVIEW_H
+	if now != null:
+		now.position.y = tall - LAYER_BOTTOM - LAYER_H - NOW_GAP - now.get_combined_minimum_size().y - (PREVIEW_H if preview != null else 0.0)
+
+
+## 「现在有多少」那块牌子；这张牌没有这句 = null。[param terms] 是整张牌认得的关键词，牌子上一样能停
+func _now_plate(btn: Control, cid: StringName, width: float, px: int, terms: Array) -> PanelContainer:
+	var text := level.card_now(cid)
+	if text == "":
+		return null
+	var plate := PanelContainer.new()
+	plate.name = "Now"
+	var box := StyleBoxFlat.new()
+	box.bg_color = NOW_BG
+	box.set_content_margin_all(NOW_PAD)
+	UiTheme.box_panel(plate, box)
+	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line := UiTheme.rich_block(width - NOW_PAD * 2.0, px, "")
+	line.name = "NowText"
+	line.add_theme_color_override("default_color", NOW_INK)
+	_hook_terms(line, btn)
+	plate.add_child(line)
+	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
+	line.set_meta(&"card_terms", terms)
+	line.ready.connect(_lay_now.bind(line, px))
+	return plate
 
 
 func _resolve_advance(ids: Array[StringName]) -> void:
@@ -443,7 +501,11 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 			raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
 		body.set_meta(&"card_text", raw)
 		body.set_meta(&"card_terms", [])
-		UiTheme.set_rich(body, tile_bbcode(raw) if _spread else body_bbcode(raw, []))
+		lay_body(body, _tile_body() if _spread else BODY_SIZE, _spread)
+		var now := btn.find_child("Now", true, false)     # 入口牌不是哪一张牌，不写「现在」
+		if now != null:
+			now.get_parent().remove_child(now)
+			now.queue_free()
 	var title := btn.find_child("Title", true, false) as Label
 	if title != null:
 		if scavenger:
@@ -484,13 +546,27 @@ func _body(btn: Control, cid: StringName, raw: String, width: float, font: int) 
 	var body := UiTheme.rich_block(width, font, "")
 	body.name = "Body"
 	body.set_meta(&"card_text", raw)     # 437：进树量得到字宽后按分句重折（[method _fit_body]）
-	body.set_meta(&"card_terms", CardTerms.found_in(raw, level, cid))
+	body.set_meta(&"card_terms", CardTerms.found_in(level.card_text(cid), level, cid))     # 连「现在」那句里的一起认
+	body.set_meta(&"card_step", level.count_of(cid) + 1)
+	body.set_meta(&"card_most", int(level.rules().card(cid).get("max", 0)))
+	_hook_terms(body, btn)
+	return body
+
+
+static func _lay_now(line: RichTextLabel, px: int) -> void:
+	UiTheme.rich_size(line, px)
+	var font := line.get_theme_font(&"normal_font")
+	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(px)).x
+	var said := ClauseWrap.wrap(String(line.get_meta(&"now_text")), line.custom_minimum_size.x - WRAP_SLACK, measure)
+	UiTheme.set_rich(line, "[center]%s[/center]" % Glossary.mark_rich(said, line.get_meta(&"card_terms")))
+
+
+func _hook_terms(body: RichTextLabel, btn: Control) -> void:
 	body.meta_underlined = false     # 下划线由 BBCode 自己写（[u]）
 	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), btn))
 	body.meta_hover_ended.connect(func(_meta): _term_left())
 	body.meta_clicked.connect(_term_clicked.bind(btn))
 	body.mouse_filter = Control.MOUSE_FILTER_PASS
-	return body
 
 
 func _layer_text(cid: StringName) -> String:
@@ -510,11 +586,13 @@ func _layer_text(cid: StringName) -> String:
 #region 质变牌一屏摊开（作者 12-24）
 func _lay_row() -> void:
 	_cards.modulate.a = 1.0
+	custom_minimum_size = PAGE_ROW
 	_cards.columns = ROW
 	UiTheme.grid_gap(_cards, CARD_GAP)
 
 
 func _lay_spread() -> void:
+	custom_minimum_size = PAGE if level.offer().size() > TILE_FEW else PAGE_ROW
 	var n := _cards.get_child_count()
 	_cards.columns = 5 if n <= 10 else 6
 	UiTheme.grid_gap(_cards, TILE_GAP)
@@ -593,10 +671,13 @@ func _fill_tile(btn: Button, cid: StringName) -> void:
 	if fine != null:
 		btn.remove_child(fine)
 		head.add_child(fine)
-	var raw := level.card_text(cid).strip_edges().replace("。 ", "。\n")     # 「现在……」那句另起一行
+	var raw := level.card_face(cid)
 	var body := _body(btn, cid, raw, w - TILE_PAD * 2.0, _tile_body())
-	UiTheme.set_rich(body, tile_bbcode(raw, body.get_meta(&"card_terms")))
+	lay_body(body, _tile_body(), true)
 	col.add_child(body)
+	var now := _now_plate(btn, cid, w - TILE_PAD * 2.0, _tile_body() - TILE_NOW_LESS, body.get_meta(&"card_terms"))
+	if now != null:
+		col.add_child(now)
 	var pv_text := preview_text(level, cid)
 	if pv_text != "":
 		var pv := UiTheme.rich_block(w - TILE_PAD * 2.0, PREVIEW_BIG if level.offer().size() <= TILE_FEW else PREVIEW_SIZE, tile_bbcode(pv_text))
@@ -619,34 +700,43 @@ func _fit_tiles() -> void:
 		await get_tree().process_frame
 		if not is_inside_tree() or not _spread or _cards.get_child_count() == 0:
 			return
-		var now := _tile_need()
+		var now := _sum(_row_needs())
 		if now == last:
 			break
 		last = now
 	_cards.modulate.a = 1.0
-	var rows := ceili(float(_cards.get_child_count()) / _cards.columns)
-	var room := (TILE_ROOM - TILE_GAP * (rows - 1)) / rows
-	var tall := _tile_need()
+	var need := _row_needs()
+	var gaps := TILE_GAP * (need.size() - 1)
 	for n in range(_tile_body() - 1, BODY_MIN - 1, -1):
-		if tall <= room:
+		if _sum(need) + gaps <= TILE_ROOM:
 			break
 		for card in _cards.get_children():
 			var body := card.find_child("Body", true, false) as RichTextLabel
 			if body != null:
 				UiTheme.rich_size(body, n)
-		tall = _tile_need()
-	for card: Control in _cards.get_children():
-		card.custom_minimum_size.y = maxf(_tile_h(), tall)
+				lay_body(body, n, true)
+			var now := card.find_child("NowText", true, false) as RichTextLabel
+			if now != null:
+				_lay_now(now, maxi(n - TILE_NOW_LESS, BODY_MIN))
+		need = _row_needs()
+	for i in _cards.get_child_count():
+		(_cards.get_child(i) as Control).custom_minimum_size.y = need[i / _cards.columns]
 
 
-## 最高的那张要多高
-func _tile_need() -> float:
-	var out := 0.0
-	for card in _cards.get_children():
-		var face := card.get_node_or_null("Face") as Control
+## 每一行最高的那张要多高
+func _row_needs() -> Array[float]:
+	var out: Array[float] = []
+	for i in _cards.get_child_count():
+		if i % _cards.columns == 0:
+			out.append(_tile_h())
+		var face := _cards.get_child(i).get_node_or_null("Face") as Control
 		if face != null:
-			out = maxf(out, face.get_combined_minimum_size().y)
-	return ceilf(out)
+			out[-1] = maxf(out[-1], ceilf(face.get_combined_minimum_size().y))
+	return out
+
+
+static func _sum(list: Array[float]) -> float:
+	return list.reduce(func(a: float, b: float) -> float: return a + b, 0.0)
 #endregion
 
 
@@ -711,9 +801,13 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 测试报告 v8.87：英文大字号的长牌名折行，不把这一栏撑出卡边
 	title.custom_minimum_size.x = CARD_W - CARD_PAD * 2.0
 	col.add_child(title)
-	var raw := level.card_text(cid)
+	var gap := Control.new()
+	gap.name = "Gap"
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(gap)
+	var raw := level.card_face(cid)
 	var body := _body(btn, cid, raw, CARD_W - CARD_PAD * 2.0, BODY_SIZE)
-	UiTheme.set_rich(body, body_bbcode(raw, body.get_meta(&"card_terms")))
+	lay_body(body, BODY_SIZE)
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
 	_fine(btn, cid, Vector2(CARD_W - CARD_PAD - FINE_W, CARD_H - LAYER_BOTTOM - LAYER_H), LAYER_SIZE)
@@ -725,6 +819,10 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	layer.position = Vector2(0, CARD_H - LAYER_BOTTOM - LAYER_H)
 	layer.size = Vector2(CARD_W, LAYER_H)
 	btn.add_child(layer)
+	var now := _now_plate(btn, cid, CARD_W - CARD_PAD * 2.0, NOW_SIZE, body.get_meta(&"card_terms"))
+	if now != null:
+		now.position = Vector2(CARD_PAD, CARD_H - LAYER_BOTTOM - LAYER_H - NOW_GAP - 44.0)
+		btn.add_child(now)
 	var pv_text := preview_text(level, cid)
 	if pv_text != "":
 		var pv := UiTheme.rich_block(CARD_W - CARD_PAD * 2.0, PREVIEW_BIG, body_bbcode(pv_text))
