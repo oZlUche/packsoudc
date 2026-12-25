@@ -209,7 +209,7 @@ func place() -> void:
 ## 这一屏上要点、要看的：键、棋盘、属性签、字
 func _in_the_way() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for kind in ["BaseButton", "InventoryView", "StatsStrip", "FoldBar", "Label", "RichTextLabel"]:
+	for kind in ["BaseButton", "InventoryView", "StatsStrip", "FoldCard", "Label", "RichTextLabel"]:
 		for c: Control in get_parent().find_children("*", kind, true, false):
 			if c.is_visible_in_tree() and not is_ancestor_of(c):
 				out.append(_shown(c))

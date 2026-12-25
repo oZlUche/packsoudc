@@ -19,7 +19,7 @@ var head: PanelContainer = null
 var paper: PanelContainer = null
 var open := false
 var _marks: HBoxContainer = null
-var _arrow: FoldBar.Chevron = null
+var _arrow: FoldCard.Chevron = null
 var _list: VBoxContainer = null
 var _rows: Array[Dictionary] = []
 ## 上次画的是哪几行哪几颗：没变就只改按下态，不重做（正点着的那颗还在）
@@ -45,8 +45,8 @@ func _init() -> void:
 	_marks.name = "Marks"
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(_marks)
-	_arrow = FoldBar.Chevron.new()
-	_arrow.custom_minimum_size = Vector2.ONE * FoldBar.ARROW
+	_arrow = FoldCard.Chevron.new()
+	_arrow.custom_minimum_size = Vector2.ONE * FoldCard.ARROW
 	_arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(_arrow)

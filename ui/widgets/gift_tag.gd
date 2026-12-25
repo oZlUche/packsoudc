@@ -4,12 +4,14 @@ extends PanelContainer
 
 const ART := "setup/charsel/tag_gift"
 const FONT := 18
+## 栏窄、英文长时最小缩到几号
+const FONT_MIN := 12
 const HEIGHT := 56.0
 
 var label: Label
 
 
-## [param max_w] > 0：签最宽多宽（258：字号放大后英文一句顶宽右栏 —— 字缩回小档为止）
+## [param max_w] > 0：签最宽多宽（258：字号放大后英文一句顶宽右栏 —— 字缩到 [constant FONT_MIN] 为止）
 static func make(text: String, max_w: float = 0.0) -> GiftTag:
 	var g := GiftTag.new()
 	g.name = "GiftTag"
@@ -22,6 +24,6 @@ static func make(text: String, max_w: float = 0.0) -> GiftTag:
 	g.label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if max_w > 0.0:
 		var pad := g.get_theme_stylebox("panel")
-		TextFit.shrink_label(g.label, max_w - (pad.get_margin(SIDE_LEFT) + pad.get_margin(SIDE_RIGHT) if pad != null else 0.0), UiTheme.sz(FONT), FONT)
+		TextFit.shrink_label(g.label, max_w - (pad.get_margin(SIDE_LEFT) + pad.get_margin(SIDE_RIGHT) if pad != null else 0.0), UiTheme.sz(FONT), FONT_MIN)
 	g.add_child(g.label)
 	return g

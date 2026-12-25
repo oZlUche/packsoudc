@@ -6,7 +6,7 @@ extends VBoxContainer
 signal picked(faction: StringName, pick: StringName)
 
 ## 再宽，展开时就把上面的横条顶出屏（右下角还要让开两颗键）
-const WIDTH := 1176.0
+const WIDTH := 1000.0
 const GAP := 24
 const KEY_H := 44.0
 ## 一行排得下时「不带」那颗收窄，宽度让给说明

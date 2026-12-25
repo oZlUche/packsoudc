@@ -7,7 +7,7 @@ extends VBoxContainer
 signal picked(service: StringName)
 
 const COLUMNS := 4
-const CARD_W := 270.0
+const CARD_W := 238.0
 ## 卡片最高占这么多，再多就在里面滚（往下是【继续】）
 const MAX_H := 270.0
 ## 说明那一段留两行的高，指来指去不跳
