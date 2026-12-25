@@ -104,8 +104,8 @@ func _fit() -> void:
 		title_h = _title_h()
 		if max_w > 0.0:
 			tw = minf(tw, _title_room())     # 缩到最小还长：签不再加宽，折成两行
-	var pad_y := padding if title_h > TITLE_H else 2 * padding     # 两行货名：上下少留一点，签不至于太高
 	_price_w = w
+	var pad_y := padding if title_h > TITLE_H else 2 * padding     # 两行货名：上下少留一点，签不至于太高
 	custom_minimum_size = Vector2(maxf(min_w, ceilf(maxf(w + 2 * padding, tw) + LEFT + RIGHT)), ceilf(BODY_TOP + title_h + ink_height + pad_y))
 	size = custom_minimum_size
 
@@ -125,7 +125,12 @@ func _title_size() -> int:
 
 
 func _title_room() -> float:
-	return max_w - LEFT - RIGHT
+	return max_w - _title_left() - RIGHT
+
+
+## 盖满格底的签（[member min_w]）货名左右一样宽，别的让开挂绳
+func _title_left() -> float:
+	return RIGHT if min_w > 0.0 else LEFT
 
 
 func _title_h() -> float:
@@ -135,7 +140,7 @@ func _title_h() -> float:
 ## 两行的货名：按词折，还放不下的省略
 func _title_paragraph() -> TextParagraph:
 	var p := TextParagraph.new()
-	p.width = size.x - LEFT - RIGHT
+	p.width = size.x - _title_left() - RIGHT
 	p.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.max_lines_visible = 2
 	p.line_spacing = -2.0
@@ -162,9 +167,9 @@ func _draw() -> void:
 	var top := BODY_TOP
 	if title != "":
 		var title_h := _title_h()
-		var from := RIGHT if min_w > 0.0 else LEFT
+		var from := _title_left()
 		if title_h > TITLE_H:
-			_title_paragraph().draw(get_canvas_item(), Vector2(from + (size.x - from - RIGHT - _title_room()) * 0.5, BODY_TOP + 2.0), INK)
+			_title_paragraph().draw(get_canvas_item(), Vector2(from, BODY_TOP + 2.0), INK)
 		else:
 			var ts := _title_size()
 			var tf := UiPalette.cjk_font()

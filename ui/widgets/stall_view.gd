@@ -294,12 +294,11 @@ func _place() -> void:
 	for j in _views.size():
 		var price := _prices[j]
 		var cell := stage.pocket(j)
-		var fit := 1.0
-		for _i in 2:     # 货名折成两行会变高：按新高再配一遍
-			fit = minf(k, 70.0 * k / price.size.y)
-			price.max_w = floorf(cell.size.x * k / fit)
-			price.min_w = price.max_w
+		price.max_w = 0.0     # 按一行货名的高定缩放：两行的签高一点，字一样大
+		var fit := minf(k, 70.0 * k / price.size.y)
 		price.scale = Vector2.ONE * fit
+		price.max_w = floorf(cell.size.x * k / fit)
+		price.min_w = price.max_w
 		_fit(_views[j], _defs[first_index() + j], j)
 		price.position = stage.at(Vector2(cell.position.x, cell.end.y)) - Vector2(0, price.size.y * fit)     # 盖满格子底部
 	stage.move_child(stage.marks, -1)
