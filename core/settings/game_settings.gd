@@ -87,7 +87,7 @@ var commissions_open: bool = true
 var leave_ground_warn: bool = true
 ## SEEN-01：见过的事件、箱子也照头一次那样慢慢来
 var seen_slow: bool = false
-## 435（作者 12-05）：战斗回放里的伤害统计悬浮窗展开着没有（默认展开；点标题右边的圆钮收成一条）
+## 435（作者 12-05）：战斗回放里的伤害统计展开着没有（默认展开；点标题右边的圆钮收成一条）
 var damage_meter_open: bool = true
 ## 大地之神六项试验各自的开关（原来共用 `earth_trial` 一个）。LIVE-EARTH-01（作者 12-24 选「六项都放行」）：都默认开；
 ## 只在开发包的设置里能拨，互不影响
@@ -123,8 +123,6 @@ var p07_faith_runs: bool = false
 ## 战前行动：固定战点逃跑与留点（L1-16）、偷取接真实掉落（L1-17）、安德烈乌斯十牌（L1-18）
 var p07_encounter: bool = false
 const P07_SWITCHES: Array[String] = ["p07_faith_runs", "p07_encounter"]
-## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
-var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
 const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "first_hints", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "seen_slow", "status_open", "commissions_open", "damage_meter_open", "expedition_bags", "p06_entrust",
@@ -198,7 +196,6 @@ func to_dict() -> Dictionary:
 		"earth_pack_layout": earth_pack_layout,
 		"p07_faith_runs": p07_faith_runs,
 		"p07_encounter": p07_encounter,
-		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
 	}
 
 
@@ -238,9 +235,6 @@ static func from_dict(d: Dictionary) -> GameSettings:
 	s.music_volume = clampf(float(d.get("music_volume", 0.6)), 0.0, 1.0)
 	var tier := StringName(String(d.get("text_size", "medium")))
 	s.text_size = tier if TEXT_SIZES.has(tier) else &"medium"
-	var mp = d.get("damage_meter_pos", [])
-	if mp is Array and (mp as Array).size() == 2:
-		s.damage_meter_pos = Vector2(float(mp[0]), float(mp[1]))
 	return s
 
 

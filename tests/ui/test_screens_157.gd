@@ -174,9 +174,10 @@ static func frame_prebattle_and_replay(t: TestCase, root: Window) -> void:
 	t.check(screen.overlay_frame().bronze and view.bronze and view.panel(0).bronze and view.panel(1).bronze, "铜面板三屏：回放是铜面板，条和状态小标压在斗技场图上")
 	t.eq(view.find_children("*", "BoardFrame", true, false).filter(func(n): return (n as Control).visible).size(), 2, "回放里两块棋盘也套外框")
 	t.check(view.ticker() != null and view.log_box().is_visible_in_tree(), "272：正式游戏的回放有战记栏（默认开）")
-	t.check(view.board_view(0) != null and is_equal_approx(view.board_view(0).scale.x, BattleView.LOG_BOARD_SCALE), "272 B：战记开着，棋盘缩到 2/3")
+	var side_scale := DuelLayout.cell_for([view.board_view(0).inventory.size.y, view.board_view(1).inventory.size.y]) / InventoryView.CELL
+	t.check(view.board_view(0) != null and is_equal_approx(view.board_view(0).scale.x, side_scale), "作者 12-25：棋盘和战前屏一样大")
 	view.toggle_log()
-	t.check(not view.log_box().visible and is_equal_approx(view.board_view(0).scale.x, BattleView.LOG_BOARD_SCALE), "作者 11-07：收起战记棋盘大小不变")
+	t.check(not view.log_box().visible and is_equal_approx(view.board_view(0).scale.x, side_scale), "作者 11-07：收起战记棋盘大小不变")
 	t.eq((screen.overlay_frame().get_parent() as Control).offset_top, pre_top, "作者 11-07：收起战记面板顶不动（贴着顶端栏，不再上下居中）")
 	var cbox := screen.overlay_frame().get_parent() as Control
 	t.check(cbox.offset_bottom - cbox.offset_top >= screen.overlay_frame().get_combined_minimum_size().y - 0.5, "居中区正好包住面板（%.0f）" % (cbox.offset_bottom - cbox.offset_top))

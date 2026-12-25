@@ -4,6 +4,8 @@ class_name BarkBubble
 extends PanelContainer
 
 const WIDTH := 260.0
+## the paper around the text, both sides together
+const PAD := 36.0
 const FONT := 17
 ## seconds a line stays up (real time, so it reads the same at 4x; the animation thread's 0.5 s floor is well under it)
 const HOLD := 2.6
@@ -30,13 +32,12 @@ func _init() -> void:
 	z_as_relative = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	custom_minimum_size.x = WIDTH
 	var nm := UiTheme.art_meta(NpcBadge.NOTE_ART)
 	var has_art := box_of("r") != null
 	UiTheme.set_tone(self, StringName(String(nm.get("tone", "light"))) if has_art else UiTheme.tone_of(UiTheme.PANEL_HOME_CHIP))
 	label = UiTheme.make_label("", FONT, Color(String(nm.get("ink", "#2e2219"))) if has_art else UiTheme.INK)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = WIDTH - 36.0
+	label.custom_minimum_size.x = WIDTH - PAD
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
 	set_process(false)
@@ -111,12 +112,18 @@ func _seat() -> void:
 	z_index = NpcBadge.abs_z(_anchor) + Z_OVER
 	var r := _anchor.get_global_rect()
 	_use("l")
-	var sz := get_combined_minimum_size()
 	# inside the plate's empty stretch: right of the name, tail pointing back at the face
 	var name_end := r.position.x + r.size.x * NAME_SHARE
 	var plate := _anchor as Nameplate
 	if plate != null and plate.name_label != null and plate.name_label.is_inside_tree():
 		var nr := plate.name_label.get_global_rect()
 		name_end = nr.position.x + plate.name_label.get_minimum_size().x
-	var x := minf(name_end + GAP + TAIL, r.end.x - sz.x - GAP)
+	# a short line stands right of the name; one that does not fit there starts at the face and covers the name while it is up
+	var said := ceilf(label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x) + 2.0
+	var x := name_end + GAP + TAIL
+	if x + said + PAD > r.end.x - GAP and plate != null and plate.portrait_slot != null:
+		x = plate.portrait_slot.get_global_rect().end.x + TAIL
+	label.custom_minimum_size.x = minf(minf(WIDTH, r.end.x - GAP - x) - PAD, said)
+	reset_size()
+	var sz := get_combined_minimum_size()
 	global_position = Vector2(maxf(r.position.x, x), r.position.y + (r.size.y - sz.y) * 0.5)
