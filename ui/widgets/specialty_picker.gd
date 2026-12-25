@@ -54,6 +54,8 @@ func show_choice(book: CommissionBook, faction: StringName, pick: StringName, wh
 		add_child(_detail)
 	for f in shown:
 		cards.add_child(_card(f, Specialties.status(book, f), faction == f.id, pick, why_of, picks_of))
+	for key: Button in cards.find_children("*", "Button", true, false):     # 摆进来以后才量得准皮的边
+		_fit(key, none.custom_minimum_size.x if key == none else _card_w)
 
 
 ## 自上而下：名字、哪一方、说明；试用和要挑的几样靠底，同一行的几张对得齐
@@ -77,8 +79,11 @@ func _card(f: FactionDef, st: StringName, on: bool, pick: StringName, why_of: Ca
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		title.custom_minimum_size.y = KEY_H
+		TextFit.shrink_label(title, _card_w, UiTheme.sz(18), 12)
 		col.add_child(title)
-	col.add_child(UiTheme.make_label(Names.of(f), 14, UiTheme.INK_SOFT_DEFAULT))
+	var side := UiTheme.make_label(Names.of(f), 14, UiTheme.INK_SOFT_DEFAULT)
+	TextFit.shrink_label(side, _card_w, UiTheme.sz(14), 12)
+	col.add_child(side)
 	if _detail == null:
 		var text := _line(Specialties.text_of(f), UiTheme.INK_DEFAULT)
 		text.size_flags_vertical = Control.SIZE_EXPAND_FILL     # 下面的靠底
@@ -125,6 +130,12 @@ func _key(text: String, on: bool, handler: Callable) -> Button:
 	b.toggle_mode = true
 	b.set_pressed_no_signal(on)
 	return b
+
+
+## 英文名比中文长：缩到不超过 [param width]，不把整张卡撑宽
+static func _fit(key: Button, width: float) -> void:
+	var skin := key.get_theme_stylebox("normal")
+	TextFit.shrink_button_to(key, width - (skin.get_minimum_size().x if skin != null else 0.0), 12)
 
 
 func _line(text: String, color: Color) -> Label:

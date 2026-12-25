@@ -40,5 +40,8 @@
   ],
   "loot_filler": [
     "brass_gear"
-  ]
+  ],
+  "loot_chance": {
+    "husk_doll": 0.3
+  }
 }

@@ -9,21 +9,22 @@ extends Control
 
 const PAPER := "notice/notice_scroll_paper"
 const ROLLER := "notice/notice_scroll_roller"
-const PAPER_H := 34.0
-const ROLLER_W := 18.0
-const ROLLER_H := 54.0
-const PAD := 26.0
-const ROLLER_OUT := 4.0
-const SIDE := 14.0
-const CLIP_IN := 6.0
+## 作者 12-25「外框尺寸扩大」：纸、轴等比放大三分之一（轴图 18 × 54 → 24 × 72），留白加宽；小纸签高 28 → 44
+const PAPER_H := 46.0
+const ROLLER_W := 24.0
+const ROLLER_H := 72.0
+const PAD := 40.0
+const ROLLER_OUT := 5.0
+const SIDE := 18.0
+const CLIP_IN := 8.0
 const FONT_SIZE := 18
 ## 字和后面那枚红金币之间
 const COIN_GAP := 6.0
 const INK := Color("2e2219")
 ## NOTICE-01 小纸签（回话、顺便说说的）：没有轴，窄一圈；做不成的用朱红字
-const SMALL_FONT := 15
-const SMALL_H := 28.0
-const SMALL_PAD := 16.0
+const SMALL_FONT := 17
+const SMALL_H := 44.0
+const SMALL_PAD := 32.0
 const SMALL_URGENT := Color("8e2a1c")
 const OPEN_SEC := 0.25
 const CLOSE_SEC := 0.22

@@ -68,6 +68,10 @@ const SHARED := &"shared"
 ## HOUR-ITEM-01：章节特产 —— 标了「不进随机来源」的道具，在这一章的随机来源（搜索、宝箱、掉落、局内商店、敌人装备）里照稀有度出现，别的章不出。
 ## 写在这里的都得带 `no_random_source`（导入器查）
 @export var local_items: Array[StringName] = []
+## 作者 12-25：普通搜索点头一次搜，另有多大机会多翻到一只包（从这一章的包池按稀有度抽，随机数另起一条）。0 = 搜索点不出包
+@export_range(0.0, 1.0) var search_bag_chance: float = 0.0
+## 作者 12-25：这张图捡到的包少 —— 头一次在出征界面选到它，提醒一句自己多带包
+@export var few_bags: bool = false
 ## HUNTER-02：这张图自己的猎手（敌人 id）；出现的猎手一半是他（[LocalHunter]）。空 = 全照猎手池抽
 @export var local_hunter: StringName = &""
 ## 160 补一：这一章开局发的随身技能 id（写几次发几个；进腰带，不是道具）

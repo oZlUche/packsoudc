@@ -2164,8 +2164,11 @@ func holder_of(uid: int) -> ItemContainer:
 	return null
 
 
-## 普通搜索额外放行的包（开了构筑小样入口的新局才有）
+## 普通搜索能翻到的包：这一章另掷的那只；开了构筑小样入口的新局额外放行的那几只
 func _search_extras(n: MapNode, s: SearchSession) -> void:
+	if chapter != null:
+		s.bag_chance = chapter.search_bag_chance
+		s.bag_pool = bag_pool
 	if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n) \
 			and item_on(Mod08ItemKeys.EXTRA_BAGS):     # MOD-10：额外背包关只停新投放，随机流续抽仍看原开关
 		s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包

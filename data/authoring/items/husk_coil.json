@@ -1,0 +1,24 @@
+{
+  "id": "husk_coil",
+  "display_name": "空线圈",
+  "display_names": {
+    "en": "Empty Coil"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "010",
+    "010",
+    "111"
+  ],
+  "rarity": 1,
+  "value": 40,
+  "material": "metal",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

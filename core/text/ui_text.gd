@@ -2662,7 +2662,6 @@ const TEXT := {
 	"pre.fight": {"zh": "开战", "en": "Fight"},
 	"pre.no_battle": {"zh": "没有等着开打的一场", "en": "There's no battle waiting"},
 	"pre.no_attacker": {"zh": "棋盘上一件会出手的东西都没有，开战后只能承受攻击。", "en": "Nothing on your Board can fight back. Start like this and you just take hits."},     # 222：只提醒，不灰「开战」
-	"setup.unarmed": {"zh": "包里一件能出手的都没有，进去后只能承受攻击。", "en": "Nothing in your pack can fight back. Go in like this and you just take hits."},
 	"pre.no_slip": {"zh": "没有能溜走的技能", "en": "You have no skill to slip away with"},
 	"pre.use_belt": {"zh": "用%s", "en": "Use %s"},
 	"pre.belt_blocked": {"zh": "%s：%s", "en": "%s: %s"},
@@ -3293,6 +3292,7 @@ const TEXT := {
 	"guide.challenge": {"zh": "点【开启挑战】打开铜板，九条选项各自加减。点数越高越难，奖励也越好；停在一行上能看每级效果。", "en": "Select Start challenge to open the plate and raise or lower each of the nine options. More points make the run harder and the rewards better; hover a row to see each rank."},
 	"guide.story": {"zh": "符合条件的剧情委托会自动接下。卡片上列有目标和办理地点。", "en": "You automatically accept Story commissions as you qualify. Each card shows your goal and where to go."},
 	"guide.regular": {"zh": "从告示栏接下委托。回营后在手头纸条上交货或完成委托，再到【阵营】查看声望。", "en": "Take a notice from the Notice Board. Back at camp, select Hand in or Complete on your notice. Check Factions for your Standing."},
+	"guide.few_bags": {"zh": "这里能捡到的包不多，出发前自己多带几只。", "en": "You will not find many bags here. Pack a few extra before you leave."},
 	"guide.stash": {"zh": "双击仓库道具装进初始包。双击包里的可带入道具放回仓库。", "en": "Double-click a Warehouse item to pack it. Double-click an eligible packed item to return it."},
 	"guide.role_andreus": {"zh": "能先手偷袭；打输普通战斗可用钱物求饶。", "en": "Can ambush foes and pay a ransom after losing a normal fight."},
 	"guide.role_brutus": {"zh": "生命和体力高，棋盘宽，能背更多东西。", "en": "High Health and Vitality, a wide board and room for a heavier load."},

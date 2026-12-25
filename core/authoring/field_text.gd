@@ -140,7 +140,7 @@ const TYPE_LABELS := {
 	"take_side": "两方争一件事，帮一边（一辈子一次）", "against": "另一方是谁", "gain": "帮的声望加几", "lose": "另一方声望减几",     # DISPUTE-01
 	"old_map_turn": "老图上才有的那件事", "what": "哪一件", "old_event_share": "老图事件出现的机会",     # EVENT-MORE-03
 	"sky_turn": "夜里、天候里才有的那件事", "open_buckets": "摆桶接雨", "sky_event_share": "夜里、天候事件出现的机会",     # NIGHT-EVENT-01
-	"later_promise": "撤离时才知道结果的事", "stake": "押几金", "prize": "赢了营地得几金", "later_share": "撤离时才知道结果的事出现的机会", "loot_depth": "收获按更深多少算",     # LATER-01
+	"later_promise": "撤离时才知道结果的事", "stake": "押几金", "prize": "赢了营地得几金", "later_share": "撤离时才知道结果的事出现的机会", "loot_depth": "收获按更深多少算", "search_bag_chance": "搜索点多翻到一只包的机会", "few_bags": "包少，出征时提醒",     # LATER-01
 	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
 	"give_pick_item": "几件里挑的一件", "slot": "第几件（0 起）", "even_kept": "锁着的也交", "any_of": "任意一样就行", "needs_flag": "立过这面旗标才列出",     # CHAIN-02
 	"character_is": "角色是谁", "character": "角色", "win_money": "碰运气赢钱",     # EVENT-ROLE-01

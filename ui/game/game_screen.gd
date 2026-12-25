@@ -96,7 +96,7 @@ func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 	if FirstMetNote.showing() or notice_layer().busy() or (flow.settings != null and not flow.settings.first_hints):     # HINT-01：同时最多一句；关了就不说
 		return
 	close_guide()
-	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 28, 12, 28, 10)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 40, 20, 40, 18)
 	_guide = paper
 	paper.name = "FirstUseGuide"
 	paper.z_index = 25
@@ -135,6 +135,10 @@ func hint_first(avoid: Callable = Callable()) -> FirstMetNote:
 
 ## 首次操作的纸签开着吗
 func guiding() -> bool:
+	return _guide != null
+
+
+func guide_showing() -> bool:
 	return _guide != null
 
 

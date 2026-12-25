@@ -1243,6 +1243,7 @@ func _head_line(text: String, px: int, ink: Color, node_name: String) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.custom_minimum_size.x = FoldCard.INNER_W
+	TextFit.shrink_words(l, FoldCard.INNER_W, UiTheme.sz(px), 12)
 	return l
 
 
@@ -1296,9 +1297,10 @@ func _fill_meal_head() -> void:
 
 
 func _add_chip(box: Control, text: String, kind: StringName = &"") -> void:
-	var chip: Control = MealChip.make(text) if kind == &"" else MealChip.make(text, kind)
+	var chip: MealChip = MealChip.make(text) if kind == &"" else MealChip.make(text, kind)
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	TextFit.shrink_label(chip.label, FoldCard.INNER_W - chip.get_theme_stylebox("panel").get_minimum_size().x, UiTheme.sz(15), 10)
 	box.add_child(chip)
 
 
@@ -2175,7 +2177,8 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
-	if _page == PAGE_MAP and flow.pact_open() and Pace.open(flow.meta, "challenge_note"):
+	_warn_few_bags()
+	if _page == PAGE_MAP and not guide_showing() and flow.pact_open() and Pace.open(flow.meta, "challenge_note"):
 		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == PAGE_MAP and loose != null and loose.visible:
 		FirstMetNote.offer(self, flow, [[&"loose_ends", FirstMetNote.rect_of.bind(loose)]])
@@ -2199,6 +2202,12 @@ func show_page(i: int) -> void:
 	_refresh()
 	if _page == PAGE_MAP and _extras.row_ids().has(&"rule"):
 		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
+
+
+## 头一次选到包少的地图：提醒自己多带包（一张图说一次）
+func _warn_few_bags() -> void:
+	if _page == PAGE_MAP and chapter() != null and chapter().few_bags and chapter().allow_carry_in:
+		say_once(StringName("guide_few_bags_" + String(chapter().id)), UiText.t("guide.few_bags"), "bags")
 
 
 ## 继续（最后一页 = 出发）。第一页没角色走不了
@@ -2372,6 +2381,7 @@ func choose_chapter(i: int) -> void:
 		_quick_note.hide()
 	chapter_index = clampi(i, 0, _chapters.size() - 1)
 	_sync_stack()
+	_warn_few_bags()
 	GameDirector.warm_backdrop(chapter())     # 203：挑了这张图，底图先在后台读着
 	# 083：这一章能选的角色、能不能从仓库带东西，都跟着章节变。
 	# 161：章节在第三页才挑 —— 已经挑好的角色这一章也能用就留着（棋盘上带的东西不动），不能用才换回第一个
@@ -3051,7 +3061,7 @@ func choose_preset(i: int) -> bool:
 	if def != null and not flow.preset_ticket_ok(def):
 		_color_presets()
 		return false
-	_hold_refresh += 1     # 作者 11-07：换预设时先拿掉旧的一套 —— 棋盘每变一下都 _refresh，中途空手就弹「一件能出手的都没有」
+	_hold_refresh += 1     # 作者 11-07：换预设时先拿掉旧的一套 —— 棋盘每变一下都 _refresh
 	_clear_preset()
 	preset_index = j
 	_preset_def = def
@@ -3781,11 +3791,6 @@ func _back_arrow() -> Control:
 		var r := float(UiTheme.sz(BACK_ARROW_R))
 		tri.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.9, 0.0), c + Vector2(r * 0.6, -r), c + Vector2(r * 0.6, r)]), UiTheme.INK))
 	return tri
-
-
-## 222（作者定「出发前有提示，空手也可以进战斗」）：棋盘上一件会出手的东西都没有 —— 「出发」上面常显一句接应者的话，不拦
-func unarmed() -> bool:
-	return board != null and BattleCompiler.compile_board(board).active_items().is_empty()
 
 
 ## 226 批一：「出发」上面那句（测试看）；空串 = 没话
@@ -4702,8 +4707,7 @@ func _refresh() -> void:
 		_why.text = why if _page == PAGE_MAP else ""     # 同一时间只写第一条
 		_why.visible = _why.text != ""
 		TextFit.shrink_label(_why, _why.custom_minimum_size.x - 36.0, UiTheme.sz(16), 14)     # LANG-HOUR-01：键的右沿在纸外，字居中也要让开纸边
-	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
-	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
+	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）
 
 

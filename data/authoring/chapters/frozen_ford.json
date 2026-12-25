@@ -200,5 +200,6 @@
       "core": 0.15
     }
   },
-  "loot_depth": 0.8
+  "loot_depth": 0.8,
+  "few_bags": true
 }

@@ -89,6 +89,9 @@ var foe_chest: int = -1
 ## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
 ## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
 var extra_ids: Array[StringName] = []
+## 作者 12-25：头一次搜另有多大机会多翻到一只包、从哪个包池抽（[member ChapterDef.search_bag_chance]）
+var bag_chance := 0.0
+var bag_pool: BagPool = null
 ## P06-2A：这次普通搜索按定义 id 显式放行的包 → 加进的档位（不看道具本身的稀有度）。和 [member extra_ids] 走同一条路：
 ## 普通搜索每一件的抽取（含按件数下限抽的那几件），基础权重 1，同档等权。资源点、选了材料类的那一次不放行。由 [RunState] 在开了候选来源的新局设
 var extra_tier: Dictionary = {}
@@ -306,10 +309,32 @@ func _draw_ids(k: int) -> Dictionary:
 	if drew and not detached and node != null and kind == KIND_SEARCH and only_tags.is_empty():
 		got.append_array(CharmDrops.in_search(node.content_seed, k, items))     # CHARM-01
 		got.append_array(SeedDrops.in_search(node.content_seed, k, items))
+		if k == 0:
+			got.append_array(bag_find())
 	# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
 	var crng := RandomNumberGenerator.new()
 	crng.seed = hash([rng.state, searches_done, "crystal"])
 	return {"got": CrystalRoll.reroll_ids(got, items, crng), "drew": drew, "crng": crng}
+
+
+## 这个点多翻到的那只包（空 = 没有）：包池权重 × 稀有度权重。随机数跟着点走，不动会话自己的
+func bag_find() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if bag_pool == null or bag_chance <= 0.0:
+		return out
+	var roll := RandomNumberGenerator.new()
+	roll.seed = hash("%d:search_bag" % node.content_seed)
+	if roll.randf() >= bag_chance:
+		return out
+	var cands := bag_pool.candidates(items)
+	var weights: Array[float] = []
+	for e in cands:
+		weights.append(e.weight * rules.rarity_weight(items.get_def(e.bag).rarity, depth, node.danger))
+	var at := MapRng.pick_index(weights, roll)
+	if at >= 0:
+		for _i in PackRules.copies(items.get_def(cands[at].bag)):     # BAG-PACK-01：裂隙双袋一次两只
+			out.append(cands[at].bag)
+	return out
 
 
 ## STAR-LINES-02：照这个点的规则另抽 [param n] 件，随机数用 [param roll]，不动会话自己的。独一的跳过；抽不满就少给

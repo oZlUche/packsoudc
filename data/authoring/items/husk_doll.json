@@ -1,0 +1,24 @@
+{
+  "id": "husk_doll",
+  "display_name": "发条空壳",
+  "display_names": {
+    "en": "Hollow Clockwork Body"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "010",
+    "111",
+    "111",
+    "101"
+  ],
+  "rarity": 1,
+  "value": 40,
+  "material": "metal",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}
