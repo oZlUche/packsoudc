@@ -15,6 +15,9 @@ var _row: HFlowContainer = null
 ## Cards a line (seven would not fit one: four, then three)
 const PER_LINE := 4
 const GAP := 16
+const CARD_W := 220.0
+const RIBBON := Vector2(72, 24)
+const RIBBON_OUT := 12.0
 ## Role cards have no picture: no medallion, a shorter face (seven of them in two lines fit the large text size)
 const TOP := 26.0
 const MIN_H := 150.0
@@ -32,7 +35,7 @@ func _init(p_panel: LevelPickPanel) -> void:
 	_row = UiTheme.hflow(GAP)
 	_row.name = "RoleRow"
 	_row.alignment = FlowContainer.ALIGNMENT_CENTER
-	_row.custom_minimum_size.x = PER_LINE * LevelPickPanel.CARD_W + (PER_LINE - 1) * GAP
+	_row.custom_minimum_size.x = PER_LINE * CARD_W + (PER_LINE - 1) * GAP
 	add_child(_row)
 	visible = false
 
@@ -80,7 +83,7 @@ func key() -> Button:
 ## One role card face (name Role_<card>); [param on_press] takes it
 static func make(run: RunState, card: String, on_press: Callable) -> Button:
 	var face_text := P07EncounterActions.card_face(run, card)
-	var w := LevelPickPanel.CARD_W
+	var w := CARD_W
 	var btn := Button.new()
 	btn.name = "Role_" + card
 	btn.custom_minimum_size = Vector2(w, MIN_H)
@@ -123,8 +126,8 @@ static func make(run: RunState, card: String, on_press: Callable) -> Button:
 	var ribbon := PanelContainer.new()
 	ribbon.name = "Ribbon"
 	UiTheme.box_panel(ribbon, UiTheme.art_box("level/ribbon_explore"))
-	ribbon.position = Vector2((w - LevelPickPanel.RIBBON.x) / 2.0, -LevelPickPanel.RIBBON_OUT)
-	ribbon.custom_minimum_size = LevelPickPanel.RIBBON
+	ribbon.position = Vector2((w - RIBBON.x) / 2.0, -RIBBON_OUT)
+	ribbon.custom_minimum_size = RIBBON
 	var tag := UiTheme.make_label(P07EncounterActions.tx("role_ribbon"), 14, Color.WHITE)
 	tag.name = "Tag"
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -2320,6 +2320,17 @@ func toggle_bag() -> void:
 		_maybe_changed.call_deferred()     # LATER-01：在背包里打开了盒子，收起背包再弹
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
+	var knob := _bag_knob()
+	if knob.has_area():     # 作者 12-25：背包钮再按一次收起；窗压在它上面时先归窗
+		var again := Button.new()
+		again.name = "BagAgain"
+		again.flat = true
+		again.focus_mode = Control.FOCUS_NONE
+		again.position = knob.position
+		again.size = knob.size
+		again.pressed.connect(toggle_bag)
+		_bag.add_child(again)
+		_bag.move_child(again, 0)
 	var panel := bag_panel() as InventoryPanelScript
 	if panel != null:
 		panel.vault = flow.meta.vault     # VAULT-01：展柜下面预览入藏能换几次
@@ -4153,7 +4164,11 @@ func show_level_pick() -> bool:
 	_level_pick_dismissed = 0
 	_level_pick = _shade(0.72, true)
 	_level_pick.name = "LevelPick"
-	var frame := _modal_panel(UiText.t("level.title") % lv.level() if lv.level() > 1 else UiText.t("level.title_opening"), 28)     # 388：开局那次质变
+	_clear_bag_key(_level_pick)
+	var frame := _modal_panel("", 28)     # 作者 12-25：第几级看页里那一排，不写标题
+	frame.title_bar.visible = false
+	frame.band = false
+	UiTheme.slab(frame, "slab_edge_plain")     # 没有标题刻线的板边
 	_level_pick.get_child(0).add_child(frame)
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
@@ -4217,6 +4232,28 @@ func _show_level_coach() -> void:
 ## 选牌框下附的那块（[param box]）选完牌跟着收。接的是它自己的 queue_free：它先没了（跳过、关掉选牌框）引擎就自己断开，不留抓着已释放节点的回调
 static func _close_on_pick(lv: LevelModule, box: Node) -> void:
 	lv.picked.connect(box.queue_free.unbind(1), CONNECT_ONE_SHOT)
+
+
+## 作者 12-25：选牌时顶端栏照样亮着，右头的背包钮能点；栏上别的键照旧挡住。[param shade] 从栏下沿开始压暗
+func _clear_bag_key(shade: Control) -> void:
+	var top := HudHost.strip_height_in(get_tree()) if is_inside_tree() else 0.0
+	var knob := _bag_knob()
+	if top <= 0.0 or not knob.has_area():
+		return
+	shade.offset_top = top
+	for span: Vector2 in [Vector2(0.0, knob.position.x), Vector2(knob.end.x, size.x)]:
+		var guard := Control.new()
+		guard.name = "BarGuard"
+		guard.position = Vector2(span.x, -top)
+		guard.size = Vector2(maxf(0.0, span.y - span.x), top)
+		shade.add_child(guard)
+
+
+## 顶端栏右头那颗背包钮在这一屏里的位置；没有 = 空
+func _bag_knob() -> Rect2:
+	var bar := _hud_host.widget(&"hud_bar") if _hud_host != null else null
+	var key: Control = bar.call("end_key", &"right") if bar != null and bar.has_method("end_key") else null
+	return Rect2(key.global_position - global_position, key.size) if key != null and key.is_visible_in_tree() else Rect2()
 
 
 func close_level_pick() -> void:
