@@ -488,14 +488,14 @@ func allocate_uid() -> int:
 	return _next_uid - 1
 
 
-## 把一件东西放回仓库（开局屏取消带入）。保留它的 uid；放不下返回 false
+## 把一件东西放回仓库（开局屏取消带入）。保留它的 uid；原来的空位被占了就临时加页，东西不丢（CHK-1225-12）
 func take_back(inst: ItemInstance) -> bool:
 	if inst == null or not keeps(inst.def):
 		return false
 	if pocket(inst):
 		return true
 	_next_uid = maxi(_next_uid, inst.uid + 1)
-	return warehouse.try_add(inst, true)
+	return warehouse.try_add(inst, true) or warehouse.rescue(inst) >= 0
 
 #region 包架（225）
 ## 包架上各种包几只：包 id（字符串）→ 只数

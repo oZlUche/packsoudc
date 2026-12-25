@@ -310,3 +310,36 @@ static func frame_supplement_two(t: TestCase, root: Window) -> void:
 	t.check(setup._back_btn.get_theme_font_size("font_size") < setup._enter_btn.get_theme_font_size("font_size"), "仍比「出发」小")
 	game.queue_free()
 	Support.cleanup("setup180f")
+
+
+static func frame_full_warehouse(t: TestCase, root: Window) -> void:
+	t.begin("CHK-1225-12 · 仓库塞满、带上那件的空位又被占了：换角色、回营地都不丢")
+	var game = _game(root, "setup180full")
+	var setup = game.base()
+	var flow: GameFlow = game.flow
+	var ware: Warehouse = flow.meta.warehouse
+	var shield := ItemInstance.create(flow.items.get_def(&"tower_shield"), flow.meta.allocate_uid())
+	t.check(ware.try_add(shield, true), "塔盾进仓库")
+	while true:
+		var roll := ItemInstance.create(flow.items.get_def(&"bandage"), flow.meta.allocate_uid())
+		if not ware.try_add(roll, true):
+			break
+	var there := func() -> int: return (1 if setup.board != null and setup.board.has_item(shield.uid) else 0) + (1 if ware.has_item(shield.uid) else 0)
+	var at := shield.origin
+	var page := ware.page_of(shield.uid)
+	ware.remove(shield.uid)
+	t.check(setup.board.try_add(shield, true), "带上")
+	var moved: ItemInstance = ware.items().back()
+	ware.remove(moved.uid)
+	t.check(ware.place(moved, at, 0, page), "纱布挪进它的空位")
+	var n := ware.items().size()
+	setup.choose_character(setup.character_index + 1)
+	t.eq(there.call(), 1, "换角色：还在，只有一件")
+	if ware.has_item(shield.uid):
+		ware.remove(shield.uid)
+		setup.board.try_add(shield, true)
+	setup.cancel()
+	t.check(ware.has_item(shield.uid), "回营地：在仓库里")
+	t.eq(ware.items().size(), n + 1, "别的也一件没少")
+	game.queue_free()
+	Support.cleanup("setup180full")
