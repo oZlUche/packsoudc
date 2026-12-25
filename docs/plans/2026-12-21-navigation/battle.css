@@ -1,0 +1,19 @@
+.duel{display:grid;grid-template-columns:510px minmax(0,1fr) 510px;grid-template-rows:minmax(0,1fr) 122px;gap:12px;min-height:0}
+.duel.at-rail{grid-template-columns:510px 510px minmax(0,1fr)}.duel.at-rail .mid{order:3}
+.side{display:flex;flex-direction:column;gap:7px;padding:9px 14px}
+.side.down .plate,.side.down .field{opacity:.45}
+.field{flex:1;min-height:0;display:grid;place-items:center}
+.ground{display:flex;gap:6px;flex-wrap:wrap}.ground span{width:46px;height:46px;display:grid;place-items:center;border:1px dashed #9db0a2;border-radius:4px;background:#f2f5ee}
+.stats{display:flex;gap:7px;height:30px;align-items:center;font-size:15px}.stats span{padding:3px 9px;border:1px solid #c5d3c7;border-radius:4px;background:#f2f5ee;white-space:nowrap}
+.mid{display:grid;gap:12px;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+.mid .panel{display:flex;flex-direction:column;gap:8px}
+.mid .panel>h3{padding-bottom:7px;border-bottom:1px solid #d3ddd4;display:flex;align-items:baseline;gap:8px}
+.guess{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:15px;margin:0}.guess dt{color:#5d7167}.guess dd{margin:0;font-weight:650;text-align:right}
+.acts{display:grid;gap:5px;align-content:start}.acts h4{margin:2px 0 0;font-size:14px;font-weight:400;color:#5d7167}
+.acts button{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:5px 10px;font-size:16px}.acts button small{white-space:nowrap}.acts button.active small{color:#dceae3}
+.deck{grid-column:1/-1;order:9;display:grid;grid-template-rows:42px 1fr;gap:6px;padding:7px 14px}
+.deck.calm{grid-template-rows:1fr}
+.deck.calm .line{gap:12px}
+.deck .primary{min-width:190px;height:52px;font-size:20px;font-weight:650}
+.facts{display:flex;gap:8px;flex-wrap:wrap}.facts button{font-size:15px;padding:6px 11px}
+.speech{padding:5px 12px;border:1px solid #b9cbbf;border-radius:12px 12px 2px 12px;background:#f7f8f2;font-size:15px}
