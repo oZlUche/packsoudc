@@ -200,7 +200,6 @@ static func _button(text: String, handler: Callable, variation: StringName) -> B
 	var b := Button.new()
 	b.text = text
 	b.theme_type_variation = variation
-	b.focus_mode = Control.FOCUS_NONE
 	if handler.is_valid():
 		b.pressed.connect(handler)
 	return b

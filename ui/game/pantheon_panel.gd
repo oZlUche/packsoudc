@@ -387,7 +387,7 @@ func _unlock_bar() -> Control:
 	pad.add_child(row)
 	var n := Pantheon.chances(flow.meta)
 	if flow.meta.temples.has(selected) and not GodCardsWindow.groups(selected).is_empty():
-		var book_key := UiTheme.make_stone_button(UiText.t("pantheon.cards"), open_book, false, Vector2(180, 56), 20)
+		var book_key := _kit_key(UiKit.secondary(UiText.t("pantheon.cards"), open_book, UiKit.STONE), Vector2(180, 56))
 		book_key.name = "Cards"
 		row.add_child(book_key)
 	if flow.meta.visiting != &"":
@@ -413,20 +413,28 @@ func _unlock_bar() -> Control:
 		hv.custom_minimum_size.x = 260.0
 		row.add_child(hv)
 	if play_open():     # P07-L1-06：候选开关开着时，各身份的免费演练目录
-		var pk := UiTheme.make_stone_button(P07PantheonPlay.tx("open"), open_play, false, Vector2(200, 64), 22)
+		var pk := _kit_key(UiKit.secondary(P07PantheonPlay.tx("open"), open_play, UiKit.STONE), Vector2(200, 56))
 		pk.name = "PlayKey"
 		row.add_child(pk)
 	if trial_open():     # P07-0：试验开关开着时，大地之神的免费试摆（不要求奉神、抽到牌或读剧情）
-		var tb := UiTheme.make_stone_button(UiText.t("earth_trial.open"), open_trial, false, Vector2(200, 64), 22)
+		var tb := _kit_key(UiKit.secondary(UiText.t("earth_trial.open"), open_trial, UiKit.STONE), Vector2(200, 56))
 		tb.name = "EarthTrial"
 		row.add_child(tb)
-	var b := UiTheme.make_stone_button(UiText.t("pantheon.unlock"), confirm, true, Vector2(200, 64), 22)
+	var b := _kit_key(UiKit.primary(UiText.t("pantheon.unlock"), confirm), Vector2(200, 56))     # 界面统一：这一页唯一的青铜主键
 	KeyWalk.risky(b)
 	b.name = "Unlock"
 	b.disabled = selected == &"" or not flow.can_visit(selected)
 	b.tooltip_text = "" if not b.disabled or selected != &"" else (UiText.t("pantheon.pick_temple") if n > 0 else UiText.t("pantheon.no_chance"))
 	row.add_child(b)
 	return p
+
+
+## 界面统一（作者 12-25）：统一规范的键，给个最小尺寸、靠中
+func _kit_key(b: Button, min_size: Vector2) -> Button:
+	b.custom_minimum_size = min_size
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return b
 
 
 ## 点一座神殿：底下换成它的资料
