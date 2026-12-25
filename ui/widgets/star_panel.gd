@@ -115,14 +115,20 @@ func _add_short(row: Dictionary) -> void:
 			tip.release())
 
 
-func _title(row: Dictionary, miss: int) -> HBoxContainer:
-	var line := UiTheme.hbox(6)
+## 次序、名字，右头再接字或键；一行放不下就落到下一行
+func _title(row: Dictionary, miss: int) -> HFlowContainer:
+	var line := HFlowContainer.new()
+	UiTheme.spacing(line, 6)
 	var order := UiTheme.rich_line(ItemTooltip.star_order(row["id"], miss), NAME_PX, UiPalette.FG)
 	order.mouse_filter = Control.MOUSE_FILTER_PASS
 	line.add_child(order)
 	var called := UiTheme.make_label(String(row["name"]), NAME_PX)
 	called.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	called.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 英文名长的折一行
+	var font := called.get_theme_font("font")
+	var px := called.get_theme_font_size("font_size")
+	for word in called.text.split(" "):     # 至少放得下最长的那个词，不从词中间断开
+		called.custom_minimum_size.x = maxf(called.custom_minimum_size.x, ceilf(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x))
 	line.add_child(called)
 	return line
 
