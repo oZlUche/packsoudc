@@ -1243,6 +1243,7 @@ func _head_line(text: String, px: int, ink: Color, node_name: String) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.custom_minimum_size.x = FoldCard.INNER_W
+	TextFit.shrink_words(l, FoldCard.INNER_W, UiTheme.sz(px), 12)
 	return l
 
 
@@ -1296,9 +1297,10 @@ func _fill_meal_head() -> void:
 
 
 func _add_chip(box: Control, text: String, kind: StringName = &"") -> void:
-	var chip: Control = MealChip.make(text) if kind == &"" else MealChip.make(text, kind)
+	var chip: MealChip = MealChip.make(text) if kind == &"" else MealChip.make(text, kind)
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	TextFit.shrink_label(chip.label, FoldCard.INNER_W - chip.get_theme_stylebox("panel").get_minimum_size().x, UiTheme.sz(15), 10)
 	box.add_child(chip)
 
 
