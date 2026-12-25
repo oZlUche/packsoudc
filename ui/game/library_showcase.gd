@@ -213,6 +213,7 @@ func _filled(i: int) -> Control:
 func _empty(i: int) -> Control:
 	var b := UiTheme.make_stone_button("+", start_picking.bind(i), false, SLOT, 44)
 	b.name = "Slot%d" % i
+	b.theme_type_variation = UiKit.BUTTON_NICHE     # 空位是凹进去的深木格，不是一大块木键
 	b.tooltip_text = UiText.t("show.add")
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL

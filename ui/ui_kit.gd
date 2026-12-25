@@ -22,6 +22,7 @@ const FADED_LINE := Color("a59c8a")
 const ON_BRONZE := Color("fff6dc")
 const ON_VERMILION := Color("ffe9dc")
 const PRESSED_INK := Color("f0d58a")
+const NICHE := Color("4a2f1b")
 const PRIMARY_OFF := Color("b99d68")
 const PRIMARY_OFF_INK := Color("4a3516")
 #endregion
@@ -64,6 +65,7 @@ const BUTTON_LEATHER := &"ButtonKitLeather"
 const BUTTON_PAPER := &"ButtonKitPaper"
 const BUTTON_SMALL := &"ButtonKitSmall"          ## 小键：浅底上用
 const BUTTON_SMALL_DARK := &"ButtonKitSmallDark" ## 小键：深底上用
+const BUTTON_NICHE := &"ButtonKitNiche"          ## 空位：凹进去的深木格（陈列柜的空格）
 const BUTTON_KNOB := &"ButtonKitKnob"            ## 图标键：圆铜钮
 const PLATE_WOOD := &"PanelKitPlateWood"         ## 标题牌：木挂牌、皮签、纸签（石刻题额用 StoneKit.tag，铜名牌用 UiTheme.PANEL_NAMEPLATE）
 const PLATE_LEATHER := &"PanelKitPlateLeather"
@@ -75,7 +77,7 @@ const LABEL_BODY := &"LabelKitBody"
 const LABEL_NOTE := &"LabelKitNote"
 const LABEL_BIG := &"LabelKitBig"
 const LABEL_READOUT := &"LabelKitReadout"
-const VARIATIONS := [BUTTON_PRIMARY, BUTTON_DANGER, BUTTON_STONE, BUTTON_WOOD, BUTTON_LEATHER, BUTTON_PAPER, BUTTON_SMALL, BUTTON_SMALL_DARK, BUTTON_KNOB,
+const VARIATIONS := [BUTTON_PRIMARY, BUTTON_DANGER, BUTTON_STONE, BUTTON_WOOD, BUTTON_LEATHER, BUTTON_PAPER, BUTTON_SMALL, BUTTON_SMALL_DARK, BUTTON_KNOB, BUTTON_NICHE,
 	PLATE_WOOD, PLATE_LEATHER, PLATE_PAPER, LABEL_TITLE, LABEL_SUBTITLE, LABEL_NAME, LABEL_BODY, LABEL_NOTE, LABEL_BIG, LABEL_READOUT]
 const SECONDARY := {STONE: BUTTON_STONE, WOOD: BUTTON_WOOD, LEATHER: BUTTON_LEATHER, PAPER: BUTTON_PAPER}
 const PLATES := {WOOD: PLATE_WOOD, LEATHER: PLATE_LEATHER, PAPER: PLATE_PAPER, BRONZE_PLATE: UiTheme.PANEL_NAMEPLATE}
@@ -92,6 +94,7 @@ static func fill(t: Theme) -> void:
 		_key(t, SECONDARY[m], MATERIALS[m][0], LINE, MATERIALS[m][1], SIZE_NAME, 2, 3, bold)
 	_key(t, BUTTON_SMALL, Color("e4d9bd"), LINE, INK, SIZE_KEY, 1, 3, bold)
 	_key(t, BUTTON_SMALL_DARK, MATERIALS[DARK][0], Color("211c17"), LIGHT, SIZE_KEY, 1, 3, bold)
+	_key(t, BUTTON_NICHE, NICHE, LINE, PRESSED_INK, SIZE_NAME, 3, 3, bold)
 	_key(t, BUTTON_KNOB, BRONZE, BRONZE_DARK, ON_BRONZE, SIZE_KEY, 2, int(KNOB_SIDE), bold, 0)
 	for m in [WOOD, LEATHER, PAPER]:
 		t.set_type_variation(PLATES[m], "PanelContainer")
