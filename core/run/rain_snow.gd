@@ -4,7 +4,8 @@
 ## - 记在 [member MetaState.weather] 的 [constant CAMP]，进图时写进 [member RunState.weather]，整局不变。
 ##   两种的 id 和旧的下雨分开，带着旧天候在走的那一局不受影响。
 ## - 下雪：付过行动点的步子，每第 [constant SNOW_EVERY] 步多花 1 点（[member MapTravel.slow_every]），预览和真走同一处算。
-## - 第 1 步：战斗里的元素增减还没做，等轮转架进了 main 再接。
+## - 战斗里：下雨火焰伤害减、雷电伤害加，下雪寒冰伤害加，双方一样（[constant TAKEN]）。编战斗单位时写进双方的
+##   [member CombatantSpec.taken_by_type]，战前估计和真打同一份；真实伤害不受影响。
 class_name RainSnow
 extends RefCounted
 
@@ -18,6 +19,8 @@ const INDOORS: Array[StringName] = [&"sunken_mine"]
 const RAIN_CHANCE := 0.25
 const SNOW_CHANCE := 0.25
 const SNOW_EVERY := 3
+## 战斗里某种伤害增减百分之几
+const TAKEN := {RAIN: {"fire": -30.0, "lightning": 30.0}, SNOW: {"ice": 30.0}}
 
 
 ## 这张图现在是什么天；空 = 晴天
@@ -50,9 +53,24 @@ static func slow_every(kind: StringName) -> int:
 	return SNOW_EVERY if kind == SNOW else 0
 
 
+## 战斗里双方受到的各种伤害另加百分之几（伤害类型 → 百分数）；晴天和旧天候 = 空
+static func taken(kind: StringName) -> Dictionary:
+	return TAKEN.get(kind, {})
+
+
+## 战斗里的效果，一行一条；没有 = 空
+static func battle_text(kind: StringName) -> String:
+	var rows := PackedStringArray()
+	var by_type := taken(kind)
+	for type: String in by_type:
+		rows.append(UiText.t("weather.taken_%s" % type) % int(by_type[type]))
+	return "\n".join(rows)
+
+
 ## 名字和效果，一行一条
 static func tip(kind: StringName) -> String:
-	var out := UiText.t("weather.%s" % kind)
+	var rows := PackedStringArray([UiText.t("weather.%s" % kind)])
 	if kind == SNOW:
-		out += "\n" + UiText.t("weather.snowfall_steps") % SNOW_EVERY
-	return out
+		rows.append(UiText.t("weather.snowfall_steps") % SNOW_EVERY)
+	rows.append(battle_text(kind))
+	return "\n".join(rows)

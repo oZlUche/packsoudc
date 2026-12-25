@@ -27,6 +27,29 @@ func _init(p_kind: StringName = &"") -> void:
 		s.connect(queue_redraw)
 
 
+## RAIN-SNOW-02 战前敌情里那一行：图标 + 这种天在战斗里的效果
+static func battle_line(width: float) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "WeatherLine"
+	row.visible = false
+	var mark := WeatherMark.new()
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.focus_mode = Control.FOCUS_NONE
+	row.add_child(mark)
+	row.add_child(UiTheme.make_wrapped("", 13, UiTheme.INK, width - SIDE - 10.0))
+	return row
+
+
+static func show_battle(row: HBoxContainer, p_kind: StringName) -> void:
+	var words := RainSnow.battle_text(p_kind)
+	row.visible = words != ""
+	var mark := row.get_child(0) as WeatherMark
+	mark.kind = p_kind
+	mark.queue_redraw()
+	(row.get_child(1) as Label).text = words
+
+
 func _draw() -> void:
 	draw_kind(self, kind, Rect2(Vector2.ZERO, size), MapPlaque.GLOW if is_hovered() or has_focus() else MapPlaque.INK)
 

@@ -51,6 +51,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	spec.axes = inp.axes.duplicate()
 	spec.undying_sec = inp.undying_sec
 	spec.taken_pct = inp.taken_pct     # 395
+	spec.taken_by_type = inp.taken_by_type.duplicate()     # RAIN-SNOW-02
 	spec.immune_buffs = inp.immune_buffs.duplicate()     # 210
 	spec.halved_buffs = inp.halved_buffs.duplicate()     # AILMENT-01
 	spec.only_damage_type = inp.only_damage_type     # 281

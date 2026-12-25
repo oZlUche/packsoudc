@@ -61,6 +61,8 @@ var max_hp: int = 0                  ## 定点
 var undying_sec: float = 0.0
 ## 395：受到的伤害另加百分之几（器官狼心的坏处），在易伤之后和按类型的易伤一起算
 var taken_pct: float = 0.0
+## RAIN-SNOW-02：受到的某种伤害另加百分之几（伤害类型 → 百分数），和上一条加在一起
+var taken_by_type: Dictionary = {}
 ## 逆摆监工正摆固定减伤（整点生命），零表示未启用。
 var pendulum_cut: int = 0
 ## 校时台：本局逆摆监工开场先反摆（默认正摆）。
