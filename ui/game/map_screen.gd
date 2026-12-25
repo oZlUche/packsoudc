@@ -2201,7 +2201,7 @@ func _open_confirm(node: MapNode) -> void:
 	var ledger := LedgerRows.new()
 	ledger.name = "ExtractLedger"
 	if _haul_mode() == "star" and not Haul.options(_run, "star").is_empty():
-		col.add_child(_button("归航 · 取回一件遗留物，再整理撤离", _recover_star.bind(_confirm), 14))
+		col.add_child(_button(UiText.t("role.guide_recover"), _recover_star.bind(_confirm), 14))
 	col.add_child(ledger)
 	if fee > 0:
 		ledger.add_row(UiText.t("map.row_fee"), (UiText.t("rule.fee_goods") % goods if goods > 0 else UiText.t("map.row_fee_value") % fee) + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
@@ -3036,7 +3036,7 @@ func _after_move() -> void:
 	_refresh_hunter_marks()
 	if _run.character_id == &"astrologer":
 		if _has_guide() and _map_available() and GuideRoute.on_map(_run) and not flow.save():
-			_say("路线尚未保存，请重试保存")
+			_say(UiText.t("role.route_unsaved"))
 	_refresh_skills()     # ROLE-ACTIONS-01：取货额度、星路进度跟着每一步变（原来只有占星师跟着刷）
 	_refresh_parcel_clue()
 	_maybe_level_pick()     # 372：走进更深一环升了级
@@ -3347,21 +3347,21 @@ func node_tip_text(id: int) -> String:
 	var path := _view.guide_path
 	if path.size() > 1 and id != path[1] and id in _run.map.neighbors(_run.travel.current_id):
 		if not MapGenerator.reachable_from(_run.map, [id]).has(path[0]):
-			stash = "单向路无法回到星路断点，本图指引将终止。" + ("\n" + stash if not stash.is_empty() else "")
+			stash = UiText.t("role.guide_oneway") + ("\n" + stash if not stash.is_empty() else "")
 	if path.size() > 1 and id in [path[1], path[-1]]:
 		var state: Dictionary = _run.map.layout_meta.star_guide
 		var preview := ActionPreview.of(_run, path.slice(1))
 		var target := _run.map.get_node(path[-1])
 		var next_star := int(state.get("stars", 0)) + 1
 		var home: bool = state.kind == "extract"
-		var reward := "护甲 +%d%%，末站取回一件" % (mini(next_star, 6) * 3) if home else "直伤 +%d%%，核心额外出手" % (mini(next_star, 6) * 5)
-		var tip := "下一站累计%s · 余程步费 %d" % [reward, preview.get(ActionPreview.ACTIONS, 0)]
+		var reward := UiText.t("role.guide_home_gain") % (mini(next_star, 6) * 3) if home else UiText.t("role.guide_core_gain") % (mini(next_star, 6) * 5)
+		var tip := UiText.t("role.guide_next") % [reward, preview.get(ActionPreview.ACTIONS, 0)]
 		if home and target != null:
-			tip += " · 撤离费 %d" % _run.events.extract_fee(target)
+			tip += UiText.t("role.guide_fee") % _run.events.extract_fee(target)
 			var cd := CountdownModule.of(_run)
 			var left := int(preview.get(ActionPreview.COUNTDOWN, -1))
 			if cd != null and left >= 0:
-				tip += " · 到达余量 %d" % (cd.left() - left - maxi(0, PaidExtracts.closes_at(target)))
+				tip += UiText.t("role.guide_spare") % (cd.left() - left - maxi(0, PaidExtracts.closes_at(target)))
 		stash = tip if stash.is_empty() else tip + "\n" + stash
 	var oneway := oneway_line(OneWayExits.cut_off(_run, id)) if id in _run.travel.available_moves() else ""
 	if oneway != "":
@@ -4787,29 +4787,31 @@ func _role_menu() -> void:
 		_star_menu()
 		return
 	_confirm = _shade(0.7, true)
-	var panel := _modal_panel("拆分 · 零件留在脚下", 20)
+	var panel := _modal_panel(UiText.t("role.salvage_title"), 20)
 	_confirm.get_child(0).add_child(panel)
 	var col := _vbox(8)
 	panel.content.add_child(col)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(600 if ScavengerRun.open(_run) else 430, 280)
+	scroll.custom_minimum_size = Vector2(600, 280)
 	col.add_child(scroll)
 	var list := _vbox(6)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
-	list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
+	list.add_child(_label(UiText.t("role.salvage_cost"), 14, UiPalette.DIM))
 	for it: ItemInstance in _run.board.items():
 		if ScavengerRun.can_salvage(_run, it):
 			var parts: Array[String] = []
 			for id in ScavengerRun.products(_run, it):
 				parts.append(Names.of(_run.items.get_def(id)))
-			var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
-			list.add_child(_button(caption, _salvage.bind(it.uid), 14))
+			var caption := "%s %s → %s" % [Names.of(it.def), it.origin, UiText.t("role.worth_join").join(parts)]
+			var pick := _button(caption, _salvage.bind(it.uid), 14)
+			pick.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 英文名字长，折行，不横着滚
+			list.add_child(pick)
 	for it in ScavengerRun.sources(_run):     # SCAV-MOVE-01
 		list.add_child(_button(UiText.t("move.open") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1], _move_menu.bind(it.uid), 18, UiTheme.TIER_PLAIN))
 	if list.get_child_count() == 1:
-		list.add_child(_label("背包内没有可拆分的自有物品", 14, UiPalette.DIM))
-	col.add_child(_button("取消", cancel_extract, 14))
+		list.add_child(_label(UiText.t("role.salvage_none"), 14, UiPalette.DIM))
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
 
 
 ## SCAV-MOVE-01【拆东补西】：放弃这件，选一条词条移到哪件的哪一位。每行写着盖住什么、数值从多少到多少，点了就移
@@ -4930,7 +4932,7 @@ func _triad_panel() -> void:
 		if RoleRules.rank(_run, "sequence") > 0 and visits.size() == 2:
 			var pair := String(visits[0]) == String(visits[1])
 			var same := String(kind) in visits
-			label = ("猎户座" if pair and same else ("天秤座" if pair or same else "旅人座"))
+			label = (UiText.t("role.orion") if pair and same else (UiText.t("role.libra") if pair or same else UiText.t("role.traveler")))
 		var pick := _button(label, _triad_action.bind(_confirm, id, i, false), 16)
 		pick.icon = MapNodeStyle.icon(kind)
 		pick.expand_icon = true
@@ -4942,7 +4944,7 @@ func _triad_panel() -> void:
 		pick.set_meta("pick", i)
 		col.add_child(pick)
 		if RoleRules.rank(_run, "avoid") > 0:
-			var roll := _button("刷新 · 余 %d" % int(row.left), _triad_action.bind(_confirm, id, i, true), 14)
+			var roll := _button(UiText.t("role.redraw") % int(row.left), _triad_action.bind(_confirm, id, i, true), 14)
 			roll.disabled = int(row.left) <= 0
 			roll.set_meta("roll", i)
 			col.add_child(roll)
@@ -4968,7 +4970,7 @@ func _triad_action(panel: Control, id: int, index: int, redraw: bool) -> void:
 		meta.clear()
 		meta.merge(prior)
 		node.content = content
-		say("保存失败，已恢复候选和额度")
+		say(UiText.t("role.redraw_unsaved"))
 		return
 	_pick_done()
 	if redraw:
@@ -4994,11 +4996,11 @@ func _salvage(uid: int) -> void:
 	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
 		return
 	if not ScavengerRun.salvage(_run, uid):
-		_say("当前无法操作")
+		_say(UiText.t("role.not_now"))
 		return
-	_say("拆分完成，零件已放在脚下")
+	_say(UiText.t("role.salvage_done"))
 	if not flow.save():
-		_say("本次操作尚未保存，请重试保存")
+		_say(UiText.t("move.unsaved"))
 	refresh()
 
 
@@ -5060,29 +5062,29 @@ func _guide_controls() -> void:
 	if not _has_guide() or _run.travel.is_holding():
 		return
 	if _haul_mode() == "star" and not Haul.options(_run, "star").is_empty():
-		_guide_rows.append(["归航 · 撤离前整理", extract])
+		_guide_rows.append([UiText.t("role.guide_tidy"), extract])
 	var state: Dictionary = _run.map.layout_meta.get("star_guide", {})
 	if _view != null and not state.is_empty() and not state.get("deviation", false) and not state.get("switch_ready", false):
 		var path: Array = state.get("path", [])
 		_view.guide_path.assign(path.slice(int(state.get("lit", 0))))
-	_guide_tip = preload("res://core/run/star_guide.gd").hint(state) if not state.is_empty() else "选择星路，首步后锁定"
+	_guide_tip = preload("res://core/run/star_guide.gd").hint(state) if not state.is_empty() else UiText.t("role.guide_pick")
 	if (state.get("locked", false) and not state.get("switch_ready", false)) or state.get("arrived", false):
 		return
 	var choices := GuideRoute.choices(_run)
 	for kind in ["extract", "core"]:
 		if choices.has(kind):
 			var plan: Dictionary = choices[kind]
-			var title := "归航" if kind == "extract" else "征途"
-			_guide_rows.append(["%s · %d步费 · 收费%d" % [title, plan.cost, plan.fee], _select_guide.bind(kind, plan)])
+			var title := UiText.t("role.guide_home") if kind == "extract" else UiText.t("role.guide_core")
+			_guide_rows.append([UiText.t("role.guide_row") % [title, plan.cost, plan.fee], _select_guide.bind(kind, plan)])
 
 
 func _select_guide(kind: String, quote: Dictionary) -> void:
 	if not _map_available() or not _has_guide():
 		return
 	if GuideRoute.choices(_run).get(kind, {}) != quote or not GuideRoute.choose(_run, kind):
-		_say("路线已变化，请重新选择")
+		_say(UiText.t("role.route_changed"))
 	elif not flow.save():
-		_say("路线尚未保存，请重试保存")
+		_say(UiText.t("role.route_unsaved"))
 	refresh()
 
 
@@ -5116,7 +5118,7 @@ func _haul_menu() -> void:
 	var rows := Haul.options(_run, mode)
 	var limit := rows.size() if mode == "all" else (1 if mode == "star" else int(_run.map.layout_meta.haul_left))
 	_confirm = _shade(0.7, true)
-	var panel := _modal_panel("取货 · 只移到脚下，装包才能带走", 20)
+	var panel := _modal_panel(UiText.t("role.fetch_title"), 20)
 	_confirm.get_child(0).add_child(panel)
 	var sides := _hbox(16)
 	panel.content.add_child(sides)
@@ -5128,14 +5130,14 @@ func _haul_menu() -> void:
 	var filters := _hbox(5)
 	col.add_child(filters)
 	var category := OptionButton.new()
-	category.add_item("全部类别")
+	category.add_item(UiText.t("role.fetch_all_tags"))
 	var order := OptionButton.new()
-	for title in ["原顺序", "价值", "稀有度", "负重", "格数", "每格价值", "每重价值"]:
-		order.add_item(title)
+	for title in ["none", "value", "rarity", "weight", "cells", "per_cell", "per_weight"]:
+		order.add_item(UiText.t("role.sort_" + title))
 	var descending := CheckBox.new()
-	descending.text = "降序"
+	descending.text = UiText.t("role.fetch_desc")
 	var selected := CheckBox.new()
-	selected.text = "仅已选"
+	selected.text = UiText.t("role.fetch_only_picked")
 	for tick: CheckBox in [descending, selected]:
 		UiTheme.ink_box(tick)
 	for control in [category, order, descending, selected]:
@@ -5153,13 +5155,13 @@ func _haul_menu() -> void:
 	var boxes: Array[CheckBox] = []
 	var chosen: Array = []
 	var info := _label("", 14, UiPalette.DIM)
-	var accept := _button("取到脚下", _haul_take.bind(mode, chosen, _confirm), 14)
+	var accept := _button(UiText.t("role.fetch_take"), _haul_take.bind(mode, chosen, _confirm), 14)
 	var update := func() -> void:
 		var places := {}
 		for row in chosen:
 			places[row.node] = true
 		var amount := str(chosen.size()) if mode == "all" else "%d/%d" % [chosen.size(), limit]
-		info.text = "已选 %s 件 · 来自 %d 处" % [amount, places.size()]
+		info.text = UiText.t("role.fetch_info") % [amount, places.size()]
 		accept.disabled = chosen.is_empty()
 		var hidden_n := 0
 		var sorted := boxes.duplicate()
@@ -5171,7 +5173,7 @@ func _haul_menu() -> void:
 			if not box.visible and box.button_pressed:
 				hidden_n += 1
 		if hidden_n > 0:
-			info.text += " · 筛选外 %d 件" % hidden_n
+			info.text += UiText.t("role.fetch_hidden") % hidden_n
 		sorted.sort_custom(func(a: CheckBox, b: CheckBox) -> bool:
 			var x: float = a.get_meta("values")[order.selected]
 			var y: float = b.get_meta("values")[order.selected]
@@ -5196,7 +5198,7 @@ func _haul_menu() -> void:
 		for tag in it.def.tags:
 			if not tags.has(tag):
 				tags.append(tag)
-				category.add_item(String(tag))
+				category.add_item(Glossary.tag_name(tag))
 		box.mouse_entered.connect(func():
 			goods.point_at(row.node)     # 图上圈出它在哪
 			if flow.tooltips_enabled():
@@ -5204,7 +5206,7 @@ func _haul_menu() -> void:
 		box.mouse_exited.connect(func():
 			goods.clear_hover()
 			tip.hide_tip())
-		box.text = "%s ×%d　价值 %d　重 %d　%d 格" % [Names.of(it.def), it.stack_count(),
+		box.text = UiText.t("role.fetch_row") % [Names.of(it.def), it.stack_count(),
 			price, weight, cells]
 		box.toggled.connect(func(on: bool) -> void:
 			if on and chosen.size() >= limit:
@@ -5226,16 +5228,16 @@ func _haul_menu() -> void:
 	descending.toggled.connect(func(_on): update.call())
 	selected.toggled.connect(func(_on): update.call())
 	if rows.is_empty():
-		list.add_child(_label("已到访的可取地点没有遗留物品", 14, UiPalette.DIM))
+		list.add_child(_label(UiText.t("role.fetch_none"), 14, UiPalette.DIM))
 	if mode == "all" and not rows.is_empty():
 		var tools := _hbox(6)
 		col.add_child(tools)
-		for caption in ["全选", "取消选择", "反选"]:
-			tools.add_child(_button(caption, func() -> void:
+		for how in ["all", "clear", "flip"]:
+			tools.add_child(_button(UiText.t("role.fetch_" + how), func() -> void:
 				for box: CheckBox in boxes:
 					if not box.visible:
 						continue
-					box.set_pressed_no_signal(not box.button_pressed if caption == "反选" else caption == "全选")
+					box.set_pressed_no_signal(not box.button_pressed if how == "flip" else how == "all")
 				chosen.clear()
 				for i in boxes.size():
 					if boxes[i].button_pressed:
@@ -5243,7 +5245,7 @@ func _haul_menu() -> void:
 				update.call()))
 	col.add_child(info)
 	col.add_child(accept)
-	col.add_child(_button("取消", cancel_extract, 14))
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
 	update.call()
 
 
@@ -5273,9 +5275,9 @@ func _haul_take(mode: String, chosen: Array, owner_panel: Control) -> void:
 		return
 	cancel_extract()
 	if not _map_available() or mode != _haul_mode() or not Haul.commit(_run, mode, chosen):
-		_say("来源或额度已变化，请重新选择")
+		_say(UiText.t("role.fetch_changed"))
 		return
-	_say("已将 %d 件物品移到脚下" % chosen.size())
+	_say(UiText.t("role.fetch_done") % chosen.size())
 	if not flow.save():
-		_say("取货后尚未保存，请重试保存")
+		_say(UiText.t("role.fetch_unsaved"))
 	refresh()

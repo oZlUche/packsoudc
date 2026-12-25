@@ -287,26 +287,26 @@ static func arrive(state: Dictionary, intent: MoveIntent) -> Dictionary:
 
 static func hint(state: Dictionary) -> String:
 	if state.is_empty() or not state.has('path'):
-		return '没有可用星路'
+		return UiText.t("role.road_none")
 	var path: Array = state['path'] as Array
 	if path.size() < 2:
-		return '星路不完整'
+		return UiText.t("role.road_broken")
 	var lit: int = int(state.get('lit', 0))
 	var stars: int = int(state.get('stars', 0))
 	var break_node: int = int(path[lit]) if lit < path.size() else int(path.back())
 	var kind: String = String(state.get('kind', ''))
-	var kind_name: String = '征途' if kind == 'core' else '归航'
+	var kind_name: String = UiText.t("role.guide_core" if kind == "core" else "role.guide_home")
 	var locked: bool = bool(state.get('locked', false))
-	var prefix: String = '' if locked else '可切换；'
+	var prefix: String = '' if locked else UiText.t("role.road_free")
 	var pos: int = int(state.get('pos', break_node))
 	if lit + 1 < path.size():
 		var next_node: int = int(path[lit + 1])
 		if pos == break_node:
-			return '%s下一站 %d；断点 %d；已点亮 %d 星（%s）' % [prefix, next_node, break_node, stars, kind_name]
-		return '偏航：回到 %d；下一站 %d；已点亮 %d 星（%s）' % [break_node, next_node, stars, kind_name]
+			return UiText.t("role.road_on") % [prefix, next_node, break_node, stars, kind_name]
+		return UiText.t("role.road_off") % [break_node, next_node, stars, kind_name]
 	if state.get('deviation', false):
-		return '已离开终点 %d，星路加成暂停' % break_node
-	return '已抵达终点 %d；已点亮 %d 星（%s）' % [break_node, stars, kind_name]
+		return UiText.t("role.road_left") % break_node
+	return UiText.t("role.road_end") % [break_node, stars, kind_name]
 
 
 static func _sort_candidates(cands: Array) -> void:
