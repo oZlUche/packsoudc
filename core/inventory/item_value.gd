@@ -24,7 +24,7 @@ static func of(def: ItemDef) -> int:
 	return BASE_PER_CELL[tier] * cells
 
 
-## 209：放在 [param board] 上的这一件值多少 —— 整件在一个包里就乘那个包的 [member ItemDef.bag_value_mult]（百宝囊），其余同 [method of_instance]
+## 209：放在 [param board] 上的这一件值多少 —— 算在一个包里就乘那个包的 [member ItemDef.bag_value_mult]（百宝囊），其余同 [method of_instance]
 static func of_in(inst: ItemInstance, board: ItemContainer) -> int:
 	var base := of_instance(inst)
 	var bag := ItemWeight.bag_def_of(inst, board)

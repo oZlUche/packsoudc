@@ -116,7 +116,7 @@ static func settle(run: RunState, r: RunResult) -> void:
 	for inst in r.safe_items:
 		_write(run, inst, map, ItemStory.EXTRACTED if r.is_extracted() else ItemStory.ENTRUSTED)
 	for inst in r.sacrifice_items:
-		_write(run, inst, map, ItemStory.TUCKED if String(r.destinations.get(inst.uid, {}).get("by", "")) == FalseBottom.KEY else ItemStory.SACRIFICED)
+		_write(run, inst, map, ItemStory.SACRIFICED)
 	for inst in r.lost_items:
 		_write(run, inst, map, "")
 

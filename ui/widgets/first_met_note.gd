@@ -68,8 +68,8 @@ static func offer(host: Control, p_flow: GameFlow, p_things: Array, p_avoid: Cal
 	return note
 
 
-## 一块棋盘上的几样：旧物碎块、研究好了的摆法、乐器、星轨仪。[param camp] = 营地里整备（改包只在那里）
-static func board_things(p_flow: GameFlow, board: GridInventory, view: InventoryView, camp: bool) -> Array:
+## 一块棋盘上的几样：旧物碎块、研究好了的摆法、乐器、星轨仪。
+static func board_things(p_flow: GameFlow, board: GridInventory, view: InventoryView) -> Array:
 	var out: Array = []
 	if p_flow == null or p_flow.meta == null or board == null or view == null:
 		return out
@@ -104,11 +104,6 @@ static func board_things(p_flow: GameFlow, board: GridInventory, view: Inventory
 			out.push_front([StarHint.FORMED, item_rect.bind(view, int(hit["uids"][0]))])
 	if p_flow.meta.stack_level > 0 and not board.stack_shut and board.items().size() > 1:
 		out.append([CodexMet.STACK, rect_of.bind(view)])
-	if camp and p_flow.meta.strap_level > 0:
-		for bag: ItemInstance in board.bags():
-			if BagStrap.bag_ok(bag):
-				out.append([CodexMet.STRAP, item_rect.bind(view, bag.uid)])
-				break
 	if weapon != null:
 		out.append([CodexMet.STAGGER, item_rect.bind(view, weapon.uid)])
 	return out

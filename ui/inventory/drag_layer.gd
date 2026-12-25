@@ -68,9 +68,6 @@ static func refused_notice(inv: ItemContainer, uid: int) -> String:
 		return UiText.t(PIN_STAYS_NOTICE) % Names.of(inst.def)
 	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_pinned(uid):
 		return UiText.t(PIN_BAG_NOTICE)
-	var strapped := BagStrap.loosens(inv, uid)     # STRAP-01：第一下先说会松开什么，再按一下才拿起
-	if strapped != null and not (inv as GridInventory).is_locked(uid):
-		return UiText.t("strap.loosen") % Names.of_item(strapped)
 	return UiText.t(PINNED_NOTICE if inst != null and inst.is_pinned() else ROOTED_NOTICE)
 
 @export var label_font: Font
@@ -116,8 +113,6 @@ var fuse_veto: Callable = Callable()
 ## AREA-04：`func(inst: ItemInstance, from: ItemContainer) -> bool`，返回假 = 现在拿不起来，发 [signal grab_refused]。不给 = 都能拿
 var grab_filter: Callable = Callable()
 var _views: Array[ContainerView] = []
-## STRAP-01：刚提示过「拿起会松开穿带」的那只包
-var _strap_told: int = GridInventory.EMPTY_UID
 
 var _inst: ItemInstance = null
 var _source: ItemContainer = null
@@ -245,12 +240,6 @@ func _on_grab_requested(view: ContainerView, uid: int, local_pos: Vector2) -> vo
 		return
 	if from is GridInventory and (from as GridInventory).is_locked(uid):
 		grab_refused.emit(uid)     # 207：扎了根的拿不起来（包被钉住同理）
-		return
-	var told := _strap_told == uid
-	_strap_told = GridInventory.EMPTY_UID
-	if not told and BagStrap.loosens(from, uid) != null:
-		_strap_told = uid
-		grab_refused.emit(uid)     # STRAP-01：拿起系着穿带的包，先提示一次
 		return
 	if view is InventoryView and from is GridInventory:
 		var members := (view as InventoryView).group_for(uid)

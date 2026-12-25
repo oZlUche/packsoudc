@@ -1,4 +1,4 @@
-## CODEX-01：百科里的小棋盘图（叠放、穿带、星轨、地形、纸符、流水线），用正式棋盘画，不写字，中英共用；纸符和流水线的机器上有字，两种语言各一张。棋盘改了样子就重跑：
+## CODEX-01：百科里的小棋盘图（叠放、星轨、地形、纸符、流水线），用正式棋盘画，不写字，中英共用；纸符和流水线的机器上有字，两种语言各一张。棋盘改了样子就重跑：
 ##
 ##     xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/help_boards.gd
 extends SceneTree
@@ -9,7 +9,7 @@ const GAP := 48
 const LINE_SEED := 20     # 压机和染缸，路要拐弯
 
 var _db := ItemDatabase.new()
-var _names := ["codex_stack", "codex_strap", "codex_star", "codex_terrain", "codex_charm", "codex_charm:en", "codex_line", "codex_line:en"]
+var _names := ["codex_stack", "codex_star", "codex_terrain", "codex_charm", "codex_charm:en", "codex_line", "codex_line:en"]
 var _at := -1
 var _grounds := {}     # 棋盘 → 地形
 var _wait := 0
@@ -91,20 +91,6 @@ func _codex_stack() -> Array:
 		b.place(ItemInstance.create(bag), Vector2i.ZERO, 0)
 		_put(b, &"round_shield", Vector2i(2 if on else 3, 0))
 		_put(b, &"shortsword", Vector2i.ZERO, 1, on)
-		out.append(b)
-	return out
-
-
-## 左：跨着两只包；右：系好了
-func _codex_strap() -> Array:
-	var out := []
-	for on: bool in [false, true]:
-		var b := _board(Vector2i(6, 3))
-		var home := _put(b, &"bag_leather", Vector2i.ZERO)
-		_put(b, &"bag_leather", Vector2i(3, 0))
-		var pole := _put(b, &"iron_spear", Vector2i(1, 1), 1)
-		if on and not BagStrap.apply(b, home, pole, 1)["ok"]:
-			push_error("系不上")
 		out.append(b)
 	return out
 

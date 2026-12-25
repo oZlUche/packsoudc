@@ -36,7 +36,7 @@ static func run_replace(t: TestCase) -> void:
 
 
 static func run_cross(t: TestCase) -> void:
-	t.begin("P03 · 旋转跨包丢失挎包格挡，非法落点与旧预览")
+	t.begin("P03 · 挪到另一只包丢失挎包格挡，非法落点与旧预览")
 	var c := Base._content()
 	var s := Preview._run(c, 5)
 	s.board.clear()
@@ -49,13 +49,13 @@ static func run_cross(t: TestCase) -> void:
 	t.check(not trial.move(armor.uid, Vector2i(-1, 0), 1), "越界")
 	t.eq(trial.reason, "trial.invalid", "拒绝有原因")
 	t.check(not trial.undo(), "非法操作不入历史")
-	t.check(trial.move(armor.uid, Vector2i(1, 1), 1), "旋转后横跨两包")
+	t.check(trial.move(armor.uid, Vector2i(2, 0), 1), "旋转后挪到小包")
 	var bill := trial.measure()
 	t.check(trial.original.links.has(["bag", armor.uid, bag.uid]), "原包内")
-	t.check(not bill.links.has(["bag", armor.uid, bag.uid]), "不再整件属于挎包")
+	t.check(not bill.links.has(["bag", armor.uid, bag.uid]), "不再属于挎包")
 	t.eq(bill.values[armor.uid][BattleStats.BLOCK], before - 2 * StatMath.ONE, "少两点格挡")
 	t.eq(RunSave.to_text(s), old, "试摆未改变正式局")
-	t.check(trial.confirm(), "确认跨包")
+	t.check(trial.confirm(), "确认")
 	t.eq(s.compile_player().item_of(armor.uid).stats.total_of(BattleStats.BLOCK), bill.values[armor.uid][BattleStats.BLOCK], "真实格挡")
 	t.eq(armor.rotation, 1, "原物旋转")
 	var stale := Trial.new(s)

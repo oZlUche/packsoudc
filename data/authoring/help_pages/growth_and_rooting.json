@@ -6,9 +6,9 @@
   },
   "category": "bag",
   "order": 10,
-  "text": "把{faith:nature}的种子或树苗完整放进棋盘上的一个包里，它就会{b}生长{/b}。行走和等待都会促进生长，战斗不会。每升一阶，名字和效果都会变化。\n\n{b}扎根{/b}后，种子或树苗不能再移动。到了最后一阶还会{b}连包扎根{/b}，连包也移不动。\n\n扎根前可以在棋盘上换位置。取下棋盘放到{zone:地上}则会失去生长进度。改奉别的神时，种子或树苗会{b}休眠{/b}。进度和根系保留，但会停止生长，也不再提供加成。",
+  "text": "把{faith:nature}的种子或树苗放进棋盘上的包里，它就会{b}生长{/b}。行走和等待都会促进生长，战斗不会。每升一阶，名字和效果都会变化。\n\n{b}扎根{/b}后，种子或树苗不能再移动。到了最后一阶还会{b}连包扎根{/b}，连包也移不动。\n\n扎根前可以在棋盘上换位置。取下棋盘放到{zone:地上}则会失去生长进度。改奉别的神时，种子或树苗会{b}休眠{/b}。进度和根系保留，但会停止生长，也不再提供加成。",
   "texts": {
-    "en": "Keep a seed or sapling of {faith:nature} entirely inside one bag on your Board to let it {b}grow{/b}. Walking and waiting advance growth. Battles don't. Its name and effects change at each stage.\n\nOnce it {b}takes root{/b}, you can't move the plant. At the final stage it {b}roots its bag{/b} as well.\n\nBefore rooting, you can move it around the Board. Putting it on the {zone:地上} resets its growth. If you change gods, the plant goes {b}dormant{/b}. It keeps its progress and roots but stops growing and granting bonuses."
+    "en": "Keep a seed or sapling of {faith:nature} in a bag on your Board to let it {b}grow{/b}. Walking and waiting advance growth. Battles don't. Its name and effects change at each stage.\n\nOnce it {b}takes root{/b}, you can't move the plant. At the final stage it {b}roots its bag{/b} as well.\n\nBefore rooting, you can move it around the Board. Putting it on the {zone:地上} resets its growth. If you change gods, the plant goes {b}dormant{/b}. It keeps its progress and roots but stops growing and granting bonuses."
   },
   "related": [
     "god_nature",

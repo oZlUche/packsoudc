@@ -812,19 +812,17 @@ func any_locked(uids: Array) -> bool:
 #region 包与容纳关系
 ## 该物品所属的包 uid：**整件**落在哪个包里。
 ##
-## 横跨两个包的物品不属于任何包（返回 [constant EMPTY_UID]）—— 它只是「摆在棋盘上」。
-## 包的效果只给自己整件装着的东西，拿起包时也只带走这些；跨包的那件谁也不带走。
-## 归属因此仍然无歧义，只是多了一种「谁的都不是」。
-## STRAP-01：跨着的那件系了穿带（[BagStrap]）就算主包的；格子在不在一个包里问 [method whole_in]
+## 横跨几个包的算压得最多的那只（[method BagStrap.home_of]），吃它的加成；都不收才谁的都不是（[constant EMPTY_UID]）。
+## 拿起包时只带走整件在里面的，跨着的那件谁也不带走；格子在不在一个包里问 [method whole_in]
 func bag_of(uid: int) -> int:
 	var inst: ItemInstance = _items.get(uid, null)
 	if inst == null or not requires_bag or acts_as_bag(inst.def):
 		return EMPTY_UID
 	var owner := whole_in(uid)
-	return BagStrap.home_of(self, inst) if owner == EMPTY_UID and inst.state.has(BagStrap.KEY) else owner
+	return BagStrap.home_of(self, inst) if owner == EMPTY_UID else owner
 
 
-## 每一格都落在同一只包里的话是哪只；跨着的不看穿带，一律 [constant EMPTY_UID]
+## 每一格都落在同一只包里的话是哪只；跨着的一律 [constant EMPTY_UID]
 func whole_in(uid: int) -> int:
 	var inst: ItemInstance = _items.get(uid, null)
 	if inst == null or not requires_bag or acts_as_bag(inst.def):
@@ -855,7 +853,7 @@ func bags_touching(uid: int) -> Array[int]:
 	return out
 
 
-## 该包内的所有物品 uid（整件在包里的、系给它的），按 uid 升序 ——
+## 该包内的所有物品 uid（整件在包里的、跨着算它的），按 uid 升序 ——
 ## 顺序必须稳定，否则战斗编译结果会随之抖动。
 func contents_of(bag_uid: int) -> Array[int]:
 	var out: Array[int] = []
@@ -868,7 +866,7 @@ func contents_of(bag_uid: int) -> Array[int]:
 	return out
 
 
-## 每一格都在该包里的物品，uid 升序。连包一起搬、按本地坐标算的地方用它（系着穿带的那件有几格在外面）；
+## 每一格都在该包里的物品，uid 升序。连包一起搬、按本地坐标算的地方用它（跨着的那件有几格在外面）；
 ## 和 [method straddlers_of] 合起来正好是压着这只包的全部，不重复
 func packed_in(bag_uid: int) -> Array[int]:
 	var out: Array[int] = []

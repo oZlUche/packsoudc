@@ -128,13 +128,13 @@ static func art_of(def: ItemDef, cell_px: float = ART_CELL, variant: StringName 
 	if Relics.is_piece(def):
 		return RelicArt.of(def.id)
 	var id := art_id_of(def)
-	if def != null and def.id == SpareHandle.ITEM and id == &"":
+	if def != null and def.id == HandleShape.ITEM and id == &"":
 		return _stick_art()     # TECH-NEW-01：还没有图，先画一根
 	if def == null or def.shape == null or id == &"":
 		return null
 	var file := variant_file(def, variant)
 	var path := ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png"
-	if def.has_meta(SpareHandle.META):
+	if def.has_meta(HandleShape.META):
 		return _handled_art(def, path)     # TECH-NEW-01
 	return _folded_art(def, path) if def.has_meta(BagFold.META) else _cached(path)
 
@@ -165,7 +165,7 @@ static func _handled_art(def: ItemDef, path: String) -> Texture2D:
 			if src.is_compressed():
 				src.decompress()
 			src.convert(Image.FORMAT_RGBA8)
-			var was := SpareHandle.plain(def).shape.size_rotated(0)
+			var was := HandleShape.plain(def).shape.size_rotated(0)
 			var now := def.shape.size_rotated(0)
 			@warning_ignore("integer_division")
 			var px := src.get_width() / was.x

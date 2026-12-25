@@ -74,8 +74,8 @@ static func run_lone_edges(t: TestCase) -> void:
 	t.not_null(plating, "横放跨两包")
 	if plating != null:
 		t.check(board.straddlers_of(lone.uid).has(plating.uid), "是跨包件")
-		t.eq(BuildLayers.solo_of(board, lone.uid, [plating.uid] as Array[int]).get("why"), "straddle", "跨包不生效")
-		t.eq(_block(board, plating.uid), 2, "跨包只剩本体 2")
+		t.eq(BuildLayers.solo_of(board, lone.uid, [plating.uid] as Array[int]).get("uid"), plating.uid, "两边各一格：算左边的孤王")
+		t.eq(_block(board, plating.uid), 7, "本体 2，空五格 +5")
 		board.remove(plating.uid)
 	var buckler := Bags._put(board, db, &"riposte_buckler", Vector2i.ZERO)
 	var gauze := Bags._put(board, db, &"bandage", Vector2i(2, 1))

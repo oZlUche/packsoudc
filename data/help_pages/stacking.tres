@@ -23,7 +23,7 @@ texts = {
 
 The one on top works in full. The one below works by the share of its cells left showing. Stamina costs and weight stay the same."
 }
-related = Array[String](["bags", "drag_and_rotate", "strapping"])
+related = Array[String](["bags", "drag_and_rotate"])
 where = "科技里研究了这一项以后，摆东西的时候。"
 wheres = {
 "en": "When placing items, once you research this in Tech."

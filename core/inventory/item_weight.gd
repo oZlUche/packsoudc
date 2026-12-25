@@ -52,7 +52,7 @@ static func formula(def: ItemDef) -> int:
 	return maxi(1, cells)
 
 
-## 一块容器里所有东西的重量之和（161：包是 0，所以棋盘上就是不含包）。209：整件在一个包里的乘那个包的 [member ItemDef.bag_weight_mult]
+## 一块容器里所有东西的重量之和（161：包是 0，所以棋盘上就是不含包）。209：算在一个包里的乘那个包的 [member ItemDef.bag_weight_mult]
 static func total(c: ItemContainer) -> int:
 	var sum := 0
 	if c == null:
@@ -120,10 +120,8 @@ static func of_in_scaled(inst: ItemInstance, c: ItemContainer, rules: Array) -> 
 	return roundi(float(w) * _scale_factor(inst.def, rules))
 
 
-## 209：放在 [param c] 上的这一件有多重 —— 整件在一个包里就乘包的 [member ItemDef.bag_weight_mult]（四舍五入），其余同 [method of]
+## 209：放在 [param c] 上的这一件有多重 —— 算哪只包的就乘那只包的 [member ItemDef.bag_weight_mult]（四舍五入），其余同 [method of]
 static func of_in(inst: ItemInstance, c: ItemContainer) -> int:
-	if FalseBottom.holds(c, inst, 2):
-		return 0     # TECH-NEW-01：二级夹层里的不算
 	var w := of(inst.def) + int(inst.state.get(ItemInstance.WEIGHT_ADD_KEY, 0)) + AffixKinds.weight_add(inst) + Cursed.extra_weight(inst)     # 大地之神【提炼】；AFFIX-01【笨重】
 	w = LineMarks.weigh(inst, w)     # LINE-01：染过的轻一些
 	w *= inst.stack_count()     # 【压缩】的大地结晶：一摞几个

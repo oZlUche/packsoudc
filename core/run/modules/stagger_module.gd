@@ -9,7 +9,7 @@ var level := 1
 
 static func level_of(run: RunState) -> int:
 	var m := run.module(ID) as StaggerModule if run != null else null
-	return m.level if m != null and not m.paused else 0
+	return m.level if Stagger.enabled and m != null and not m.paused else 0
 
 
 static func wanted(run: RunState) -> bool:

@@ -30,13 +30,10 @@
 | bag_lining | 转向衬板 | Turning Liner | 机制 | 2 | 0 | 2 | smithy |  | 给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。 | Fit a liner under one item in a bag to turn its arrows without turning the item. | tech_bag_tune | {"kind": "lining"} |  |  |
 | pattern_lab | 拆样制模 | Pattern Workshop | 机制 | 2 | 0 | 3 | smithy | smithy: 2 | 给一张配方把料先留出来；缺一份普通辅料时，还能拿两份差不多的抵上。 | Set aside materials for a recipe, and stand in for a missing common material with two similar ones. | tech_rule | {"rule": "pattern_lab"} |  |  |
 | waymark | 路标拓印 | Waymark Rubbings | 机制 | 0 | 0 | 1 | scouting |  | 在岔路上留个标记，回来时就知道离开以后哪里变了。 | Leave a mark at a fork and learn what changed when you return. | tech_rule | {"rule": "waymark"} |  |  |
-| bag_strap | 穿带工艺 | Strapwork | 机制 | 3 | 0 | 4 |  | warehouse: 2 | 一件东西跨在两只包上时，能指定算进其中一只，吃它的加成。 | An item lying across two bags can count as inside one of them and gain its bonuses. | tech_bag_tune | {"kind": "strap"} |  |  |
 | stagger | 错峰装填 | Staggered Start | 机制 | 1 | 0 | 1 | shop_refresh |  | 让几件兵器的第一下错开，免得挤在同一刻抢耐力。 | Space out opening strikes so your weapons don't drain stamina all at once. | tech_rule | {"rule": "stagger"} |  |  |
 | board_stack | 叠放工艺 | Overlap Packing | 机制 | 3 | 0 | 5 |  | board_cols\|board_rows: 1 | 同一只普通包里的两件东西能共用格子。压在上面的照常，垫在下面的按露出来的格数打折。 | Two items in one plain bag can share cells. The one on top works in full; the one below works by the share of its cells left showing. | tech_board_stack |  |  |  |
-| false_bottom | 夹层 | False Bottom | 机制 | 0 | 0 | 5 |  | warehouse: 2 | 给一只包藏一行夹层，撤离失败时里面的东西也带得回来，这一趟那只包的加成全都不生效。 | Hide a false bottom in one bag. What's inside comes home even if you don't, but the bag loses its bonuses for the run. | tech_rule | {"rule": "false_bottom"} |  |  |
 | rehearsal | 预演 | Rehearsal | 机制 | 0 | 0 | 2 | scouting |  | 遇到看得见敌情的对手，能用现在的摆法先算一遍。 | When you have intel on a foe, work out how a fight with your current layout would go. | tech_rule | {"rule": "rehearsal"} |  |  |
 | quick_release | 活结 | Slipknot | 机制 | 3 | 0 | 0 | level_remove |  | 战斗开始前能把一件东西放在地上，打完原样回到原来的格子。 | Set an item on the ground before a fight. It goes back to its exact spot afterward. | tech_rule | {"rule": "quick_release"} |  |  |
-| spare_handles | 换柄 | Spare Handles | 机制 | 2 | 0 | 4 | smithy | smithy: 2 | 局内休息点能把一件长条形的武器折短一格，下次休息能装回去。 | Shorten a long weapon by one cell at a rest stop, and refit it at the next. | tech_rule | {"rule": "spare_handles"} |  |  |
 
 ## 等级
 
@@ -96,9 +93,6 @@
 | waymark | 1 | 0 | 1 |  |  |
 | waymark | 2 | 0 | 2 |  |  |
 | waymark | 3 | 0 | 2 |  |  |
-| bag_strap | 1 | 0 | 1 |  |  |
-| bag_strap | 2 | 0 | 2 |  |  |
-| bag_strap | 3 | 0 | 3 |  |  |
 | stagger | 1 | 0 | 1 |  |  |
 | stagger | 2 | 0 | 2 |  |  |
 | stagger | 3 | 0 | 3 |  |  |
@@ -106,11 +100,7 @@
 | board_stack | 2 | 0 | 2 |  |  |
 | board_stack | 3 | 0 | 3 |  |  |
 | board_stack | 4 | 0 | 3 |  |  |
-| false_bottom | 1 | 0 | 1 |  |  |
-| false_bottom | 2 | 0 | 2 |  |  |
 | rehearsal | 1 | 0 | 1 |  |  |
 | rehearsal | 2 | 0 | 2 |  |  |
 | quick_release | 1 | 0 | 1 |  |  |
 | quick_release | 2 | 0 | 2 |  |  |
-| spare_handles | 1 | 0 | 1 |  |  |
-| spare_handles | 2 | 0 | 2 |  |  |

@@ -1,4 +1,4 @@
-## TECH-NEW-01：【预演】【活结】【换柄】这一局各几级、这张图用了几次。规则分别在 [Rehearsal]、本文件、[SpareHandle]；【夹层】在出发前就定了，记在包上（[FalseBottom]）。
+## TECH-NEW-01：【预演】【活结】这一局各几级、这张图用了几次。规则分别在 [Rehearsal]、本文件。
 ##
 ## 活结：开战前把一件东西先放地上。东西仍在原来的格子里（谁也占不了），只是这一场的摆法里没有它：
 ## [method RunState.battle_board] 给的那份棋盘不含它，编译、敌情、称包都看那一份；打完记号去掉，就还在原处
@@ -8,9 +8,8 @@ extends RunModule
 const ID := &"knacks"
 const REHEARSE := "rehearse"
 const LOOSE := "loose"
-const HANDLE := "handle"
 ## 哪项科技给哪一样
-const TECHS := {REHEARSE: &"rehearsal", LOOSE: &"quick_release", HANDLE: &"spare_handles"}
+const TECHS := {REHEARSE: &"rehearsal", LOOSE: &"quick_release"}
 const MAX_LEVEL := 2
 ## 每张图几次，按级
 const USES := {REHEARSE: [0, 1, 2], LOOSE: [0, 1, 3]}

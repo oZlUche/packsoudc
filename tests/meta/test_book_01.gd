@@ -1,4 +1,4 @@
-## BOOK-01 摆法册：记、改名、删；照着摆回来（叠放、穿带、折角都在内）；缺件、放不回、锁定、借来的；「上次赢的」；存读
+## BOOK-01 摆法册：记、改名、删；照着摆回来（叠放、折角都在内）；缺件、放不回、锁定、借来的；「上次赢的」；存读
 extends RefCounted
 
 const Book := preload("res://core/meta/layout_book.gd")
@@ -24,18 +24,17 @@ static func _put(db: ItemDatabase, m: MetaState, b: GridInventory, id: StringNam
 	return it if BoardStack.put(b, it, at, rot, top) else null
 
 
-## 两只皮包并排、一只折过角的皮包在下面；右下一只里小刀叠在圆盾上；短剑跨着两只包、系给左边
+## 两只皮包并排、一只折过角的皮包在下面；右下一只里小刀叠在圆盾上；短剑跨着两只包
 static func _packed(db: ItemDatabase, m: MetaState) -> GridInventory:
 	var b := _board()
-	var left := _put(db, m, b, &"bag_leather", Vector2i(0, 0))
+	_put(db, m, b, &"bag_leather", Vector2i(0, 0))
 	_put(db, m, b, &"bag_leather", Vector2i(3, 0))
 	var low := _put(db, m, b, &"bag_leather", Vector2i(0, 4))
 	BagFold.apply(b, low, [[Vector2i(2, 0), Vector2i(3, 1)]], 3)
 	_put(db, m, b, &"bag_leather", Vector2i(5, 5))
 	_put(db, m, b, &"round_shield", Vector2i(6, 6))
 	_put(db, m, b, &"knife", Vector2i(6, 5), 0, true)
-	var sword := _put(db, m, b, &"shortsword", Vector2i(2, 0), 1)
-	BagStrap.apply(b, left, sword, 3)
+	_put(db, m, b, &"shortsword", Vector2i(2, 0), 1)
 	_put(db, m, b, &"ration", Vector2i(0, 4))
 	return b
 
@@ -60,7 +59,7 @@ static func _unpack(m: MetaState, b: GridInventory) -> void:
 
 
 static func _lay(m: MetaState, b: GridInventory, rows: Array, mine: Dictionary = {}, items_ok := true, level := 3) -> Dictionary:
-	return Book.lay(m, b, rows, mine, null, items_ok, {BagTune.FOLD: level, BagTune.STRAP: level})
+	return Book.lay(m, b, rows, mine, null, items_ok, {BagTune.FOLD: level})
 
 
 static func _ids(list: Array) -> Array:
@@ -110,18 +109,18 @@ static func run_save(t: TestCase) -> void:
 	for raw: Variant in [null, 3, [], {"pages": 4, "won": []}, {"pages": [null, {"name": "a", "rows": [{"id": 3}, 5]}, {"name": 4, "rows": [{"id": "knife", "origin": [0, 0], "rot": 0}]}]}]:
 		t.check(Book.from_dict(raw).untouched(), "读不懂当没有")
 	var odd: RefCounted = Book.from_dict({"pages": [{"name": "a", "rows": [{"id": 3}, {"id": "bag_leather", "origin": [0, 0], "rot": 0}, {"id": "knife", "origin": [0, 0], "rot": 0, "strap": 1.0}]}]})
-	t.eq([odd.pages[0]["rows"].size(), odd.pages[0]["rows"][1].get("strap")], [2, 0], "坏行拿掉，穿带跟着换行号")
+	t.eq([odd.pages[0]["rows"].size(), odd.pages[0]["rows"][1].has("strap")], [2, false], "坏行拿掉，以前记的穿带也不留")
 
 
 static func run_round(t: TestCase) -> void:
-	t.begin("BOOK-01 · 照着摆：叠放、穿带、折角都摆回原样；再摆一次什么也不动")
+	t.begin("BOOK-01 · 照着摆：叠放、折角都摆回原样；再摆一次什么也不动")
 	var db := _db()
 	var m := _meta()
 	var b := _packed(db, m)
 	t.eq(b.items().size(), 8, "摆好了八件")
 	var rows := Book.rows_of(b)
-	t.eq([rows.filter(func(r: Dictionary) -> bool: return r.has("top")).size(), rows.filter(func(r: Dictionary) -> bool: return r.has("strap")).size(),
-		rows.filter(func(r: Dictionary) -> bool: return r.has("fold")).size()], [1, 1, 1], "叠放、穿带、折角各一行")
+	t.eq([rows.filter(func(r: Dictionary) -> bool: return r.has("top")).size(),
+		rows.filter(func(r: Dictionary) -> bool: return r.has("fold")).size()], [1, 1], "叠放、折角各一行")
 	t.check(not rows.any(func(r: Dictionary) -> bool: return r.has("mark")), "不记词条")
 	var kept: Array = JSON.parse_string(JSON.stringify(Book.from_dict({"pages": [{"name": "a", "rows": rows}]}).pages[0]["rows"]))
 	kept = Book.from_dict({"pages": [{"name": "a", "rows": kept}]}).pages[0]["rows"]
