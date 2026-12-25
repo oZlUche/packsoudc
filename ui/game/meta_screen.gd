@@ -2314,7 +2314,7 @@ func _build_shelf_windows() -> void:
 	_shelf_windows.clear()
 	for pair in [["codex", _build_codex], ["records", _build_records], ["keepsakes", _build_keepsakes], ["achievements", _build_achievements]]:
 		var key: String = pair[0]
-		var cloth := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)
+		var cloth: PanelContainer = StoneKit.frame(22)     # 界面统一（作者 12-25 通过）：图书馆子页的底板也是木板
 		cloth.name = "ShelfWindow_" + key
 		cloth.set_anchors_preset(Control.PRESET_FULL_RECT)
 		cloth.visible = false
