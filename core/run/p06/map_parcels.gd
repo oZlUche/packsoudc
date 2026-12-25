@@ -266,6 +266,10 @@ static func from_save(m: MetaState, d: Dictionary, items: ItemDatabase) -> void:
 	if raw is Dictionary:
 		for k in raw:
 			var p: Variant = raw[k]
+			if p is Dictionary and (p as Dictionary).get("items", null) is Array and not (p["items"] as Array).is_empty():
+				p["items"] = (p["items"] as Array).filter(func(e: Variant) -> bool: return not _emptied(e))
+				if (p["items"] as Array).is_empty():
+					continue     # 整包都折成钱了
 			var why := why_bad(p, String(k), items)
 			if why == "":
 				m.map_parcels[String(k)] = normalize(p as Dictionary, items)
@@ -277,9 +281,28 @@ static func from_save(m: MetaState, d: Dictionary, items: ItemDatabase) -> void:
 			for v in arr:
 				if v is Dictionary:
 					(m.parcel_holds if key == HOLDS_KEY else m.parcel_history).append(_ints((v as Dictionary).duplicate(true)))
+	_reopen(m, items)
 	var legacy: Variant = d.get(LEGACY_KEY, null)
 	if legacy is Dictionary and not (legacy as Dictionary).is_empty():
 		migrate_legacy(m, legacy as Dictionary, items)
+
+
+## CHK-1225-30：以前因为里面有退役道具而收进历史的包，现在里面每一件都认得了，就放回原图；那张图已有更新的包就不动
+static func _reopen(m: MetaState, items: ItemDatabase) -> void:
+	for row: Dictionary in m.parcel_history.duplicate():
+		var p: Variant = row.get("raw", null)
+		if String(row.get("why", "")) != "bad_def" or not (p is Dictionary):
+			continue
+		var map_id := String((p as Dictionary).get("map", ""))
+		if m.map_parcels.has(map_id) or why_bad(p, map_id, items) != "":
+			continue
+		m.map_parcels[map_id] = normalize(p as Dictionary, items)
+		m.parcel_history.erase(row)
+
+
+## 对账层折了钱、清空的那一件（[SaveReconcile]）
+static func _emptied(e: Variant) -> bool:
+	return e is Dictionary and (e as Dictionary).get("item", null) is Dictionary and SaveReconcile.is_item(e["item"]) and String(e["item"]["def"]) == ""
 
 
 ## 一份包哪里不对（空串 = 能用）

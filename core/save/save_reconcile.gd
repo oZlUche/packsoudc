@@ -9,11 +9,16 @@ class_name SaveReconcile
 extends RefCounted
 
 
-## 局外档里归玩家的道具在哪：仓库、带回来的背包
-const META_ROOTS := [["warehouse"], ["board"]]
-## 一局档里归玩家的道具在哪：棋盘、地上、各点留着的地、保险箱、待拾取 / 搜索收获。
-## 敌人的棋盘、节点内容不在这里 —— 那是内容，不是玩家的东西，查不到定义由内容那一侧跳过（[EnemyKit]）
-const RUN_ROOTS := [["board"], ["storage"], ["modules", "node_storage"], ["modules", "safe"], ["pending_loot"], ["events", "search_haul"]]
+## 局外档里归玩家的道具在哪：仓库、带回来的背包、门口小摊、待入库、食堂。遗失行囊另走 [constant PARCEL_ROOTS]
+const META_ROOTS := [["warehouse"], ["board"], ["stall"], ["reward_pending"], ["canteen"]]
+## 遗失行囊：同上，只是哪张表都查不到的原样留着，由 [P06MapParcels] 收进历史
+const PARCEL_ROOTS := [["map_parcels"], ["parcel_holds"]]
+## 一局档里归玩家的道具在哪：棋盘、地上、各点留着的地、保险箱、待拾取 / 搜索收获、押台、矿车、打开的行囊。
+## 敌人的棋盘、节点内容不在这里 —— 那是内容，不是玩家的东西，不折钱；有接班的照样换（[method heirs]）
+const RUN_ROOTS := [["board"], ["storage"], ["modules", "node_storage"], ["modules", "safe"], ["pending_loot"], ["events", "search_haul"],
+	["pawn"], ["cart"], ["parcel_box"]]
+## 带校验和的那一段不能动，动了整段作废（[SupplyRace]）
+const SEALED_KEYS: Array[String] = ["supply"]
 
 ## 作废的一局能捞回仓库的地方（待定 2 A）：棋盘、地上、保险箱
 const SALVAGE_ROOTS := [["board"], ["storage"], ["modules", "safe", "inventory"]]
@@ -32,6 +37,9 @@ static func items(d: Dictionary, db: ItemDatabase, report: SaveReport = null, ro
 ## 局外档：对账并把折的钱加进 `funds`
 static func meta(d: Dictionary, db: ItemDatabase, report: SaveReport = null) -> int:
 	var refund := items(d, db, report, META_ROOTS)
+	for path in PARCEL_ROOTS if db != null else []:
+		refund += _walk(_dig(d, path), db, report, ".".join(path), true)
+	heirs(d, db)
 	if refund > 0:
 		d["funds"] = int(d.get("funds", 0)) + refund
 	return refund
@@ -41,11 +49,41 @@ static func meta(d: Dictionary, db: ItemDatabase, report: SaveReport = null) -> 
 static func run(d: Dictionary, db: ItemDatabase, report: SaveReport = null) -> int:
 	node_types(d, report)
 	var refund := items(d, db, report, RUN_ROOTS)
+	heirs(d, db)
 	if refund > 0:
 		var w: Dictionary = d.get("wallet", {}) if d.get("wallet", {}) is Dictionary else {}
 		w["balance"] = int(w.get("balance", 0)) + refund
 		d["wallet"] = w
 	return refund
+
+
+## 改了名、或退役表写了换件的，接班的是哪一件；没有接班的是空
+static func heir(id: StringName, db: ItemDatabase) -> StringName:
+	for to: StringName in [IdAliases.item(id), StringName(String((IdAliases.RETIRED_ITEMS.get(id, {}) as Dictionary).get("replace", "")))]:
+		if to != &"" and to != id and db.has_exact(to):
+			return to
+	return &""
+
+
+## 整份档扫一遍：不管放在哪，有接班的都换上（原地改）。上面几张表漏了的位置、以后新加的位置靠它兜底；
+## 只换件，不折钱、不丢、不进报告 —— 那一处是不是玩家的东西，这里分不出
+static func heirs(node: Variant, db: ItemDatabase) -> void:
+	if db == null:
+		return
+	if node is Array:
+		for v in node:
+			heirs(v, db)
+	elif node is Dictionary:
+		var d := node as Dictionary
+		if is_item(d):
+			var id := StringName(String(d["def"]))
+			if id != &"" and not db.has_exact(id):
+				var to := heir(id, db)
+				if to != &"":
+					d["def"] = String(to)
+		for key in d:
+			if not SEALED_KEYS.has(str(key)):
+				heirs(d[key], db)
 
 
 ## 175 补充二：地图上撤掉的节点类型按 [constant IdAliases.NODE_TYPES] 改成接班的（铸炉点 → 休息点）：
@@ -152,16 +190,21 @@ static func _shatter(raw: Dictionary, id: StringName, db: ItemDatabase, report: 
 		report.replace(id, def.wear.broken_into, from)
 
 
-static func _walk(node: Variant, db: ItemDatabase, report: SaveReport, from: String) -> int:
+## [param keep_unknown]：哪张表都查不到的不动它
+static func _walk(node: Variant, db: ItemDatabase, report: SaveReport, from: String, keep_unknown: bool = false) -> int:
 	var total := 0
 	if node is Array:
 		for v in node:
-			total += _walk(v, db, report, from)
+			total += _walk(v, db, report, from, keep_unknown)
 	elif is_item(node):
-		total += item(node as Dictionary, db, report, from)
+		var raw := node as Dictionary
+		total += _walk(raw.get("state", null), db, report, from, keep_unknown)     # 封在箱子、拼装成品里的
+		var id := StringName(String(raw["def"]))
+		if not keep_unknown or db.has_exact(id) or IdAliases.RETIRED_ITEMS.has(id) or heir(id, db) != &"":
+			total += item(raw, db, report, from)
 	elif node is Dictionary:
 		for key in node:
-			total += _walk((node as Dictionary)[key], db, report, from)
+			total += _walk((node as Dictionary)[key], db, report, from, keep_unknown)
 	return total
 
 
