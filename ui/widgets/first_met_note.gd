@@ -134,7 +134,16 @@ func _init() -> void:
 	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 14, 6, 14, 6)
 
 
+## 底下那一屏的话：上面开着别的界面时先收起来，关了再接着说
+func _covered() -> bool:
+	return get_parent().has_method("hint_covered") and bool(get_parent().call("hint_covered"))
+
+
 func _process(_delta: float) -> void:
+	if _covered():
+		hide()
+		_waited = 0
+		return
 	if id == &"":
 		_waited += 1
 		if _waited > 1 and speak():
@@ -184,7 +193,7 @@ func speak() -> bool:
 ## 贴着目标摆：右、左、上、下里挑压住东西最少的一边。目标不见了就先藏起来
 func place() -> void:
 	var at: Rect2 = _target.call() if _target.is_valid() else Rect2()
-	visible = at.has_area()
+	visible = at.has_area() and not _covered()
 	if not visible or at == _at:
 		return
 	_at = at

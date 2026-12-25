@@ -98,7 +98,7 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	var want := Vector2(right.end.x - left.position.x, left.size.y)
 	t.eq(screen.overlay_frame().custom_minimum_size, want, "双窗按实际内容居中")
 	var side: Vector2 = screen._minimize_btn.custom_minimum_size
-	var off: Vector2 = screen._stage.global_position - screen.overlay_frame().global_position
+	var off: Vector2 = screen._stage.global_position - screen.overlay_frame().global_position - Vector2(0, CS.DROP)
 	t.eq(screen._minimize_btn.position, Vector2(want.x, 0.0) + CS.CLOSE_AT - side * 0.5 - off, "最小化钮在原关闭钮的位置（最右）")
 	screen.take_all()
 	t.eq(box.item_count(), 0, "全部拾取照旧拿完")
