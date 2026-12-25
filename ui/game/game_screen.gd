@@ -892,24 +892,7 @@ func _reopen(payload: Dictionary = {}) -> void:
 #endregion
 
 
-#region 看看这一场（LOSS-01）
-## 开着的那页（没开 null）
-var recap: FightRecapSheet = null
-
-
-## 打开回放簿里的一场（[param path]）；读不了返回 null
-func open_recap(path: String) -> FightRecapSheet:
-	var doc := RunReplays.read(path)
-	var result := RunReplays.result_of(path, doc, _known_buffs()) if not doc.is_empty() else null
-	if result == null:
-		return null
-	if is_instance_valid(recap):
-		recap.close()
-	recap = FightRecapSheet.open(self, doc, result, [_side_name(doc), _enemy_name(doc.get("enemy_content", {}))], flow.items if flow != null else null)
-	recap.closed.connect(func() -> void: recap = null)
-	return recap
-
-
+#region 读回来的场次
 ## 我方名字：存的那一局的角色（没有角色写「我」）
 func _side_name(doc: Dictionary) -> String:
 	var ch := flow.character_of(StringName(String(doc.get("character", "")))) if flow != null else null

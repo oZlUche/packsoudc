@@ -115,8 +115,6 @@ func ledger() -> LedgerView:
 func confirm_key(_space: bool) -> bool:
 	if home_sheet() != null:     # RETURN-01：单子开着，不替他点「继续」
 		return false
-	if recap != null:
-		return true     # LOSS-01：正开着【看看这一场】
 	if _continue == null or _continue.disabled or not _continue.is_visible_in_tree():
 		return false
 	_continue.pressed.emit()
@@ -457,16 +455,17 @@ func _fill_loss(path: String) -> void:
 	var top := FightRecap.of(result).heaviest(result.duration)
 	if not top.is_empty():
 		line.add_child(UiTheme.make_label(UiText.t("settle.heaviest"), 17, LedgerView.INK_DIM))
-		line.add_child(UiTheme.make_label(DamageMeter.label(DamageMeter.ITEM, int(top[1]), FightRecapSheet.names_in(doc, 1), result.buffs), 19, LedgerView.INK_LABEL))
+		line.add_child(UiTheme.make_label(DamageMeter.label(DamageMeter.ITEM, int(top[1]), RunReplays.names_in(doc, 1), result.buffs), 19, LedgerView.INK_LABEL))
 		line.add_child(UiTheme.make_label(str(StatMath.to_int(int(top[2]))), 21, LedgerView.INK_TOTAL))
 	_loss.add_child(line)
 
 
-func escape() -> bool:
-	if recap == null:
-		return super.escape()
-	recap.close()
-	return true
+## 去回放簿看输掉的那一场，先看谁出了力、挨在哪里
+func open_recap(path: String) -> void:
+	if not ReplayBookScreen.opener.is_valid():
+		return
+	ReplayBookScreen.opener.call(path)
+	ReplayBookScreen.current.show_view(FightRecap.POWER)
 
 
 ## P06-3 r2：战败页「逐件去向」，右边一栏最下面一段（[P06ParcelLedger] 分组）。只读；没有可列的（空手倒下）不摆
