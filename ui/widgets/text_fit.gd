@@ -26,6 +26,8 @@ static func shrink_button_same(b: Button, texts: Array[String]) -> void:
 		px = mini(px, b.get_theme_font_size("font_size"))
 	b.text = shown
 	b.add_theme_font_size_override("font_size", px)
+	if b.get_parent() is Container:     # 试字时键被大字号撑宽过，前后最小宽一样，容器不会自己重排（CHK-1225-14）
+		(b.get_parent() as Container).queue_sort()
 
 
 ## 同上，但字区宽直接给（[param room]）：皮上两头有装饰、没留边距的美术按钮（难度铜牌）用
