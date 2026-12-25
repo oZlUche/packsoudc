@@ -14,6 +14,20 @@ static func shrink_button(b: Button, floor_size: int = 14) -> void:
 	shrink_button_to(b, b.custom_minimum_size.x - (box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT) if box != null else 0.0), floor_size)
 
 
+## 同一颗键会换字（继续 / 出发）：几种字各缩一遍、都用最小的那号，换字时大小不变
+static func shrink_button_same(b: Button, texts: Array[String]) -> void:
+	if b == null:
+		return
+	var shown := b.text
+	var px := 1000
+	for text in texts:
+		b.text = text
+		shrink_button(b)
+		px = mini(px, b.get_theme_font_size("font_size"))
+	b.text = shown
+	b.add_theme_font_size_override("font_size", px)
+
+
 ## 同上，但字区宽直接给（[param room]）：皮上两头有装饰、没留边距的美术按钮（难度铜牌）用
 static func shrink_button_to(b: Button, room: float, floor_size: int = 14) -> void:
 	if b == null or room <= 0.0:
