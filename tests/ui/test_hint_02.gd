@@ -78,6 +78,8 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	t.check(not s._extras.row_ids().has(&"rule") and not _due(s, CodexMet.RULE), "没有这一行：不开口")
 	s.show_page(1)
 	s.close_guide()
+	for n in root.find_children("*", "FirstMetNote", true, false):     # 占星师自带星轨仪，这一页会先说它；同时只说一句
+		n.free()
 	game.flow.meta.core_clears.append(s.chapter().id)
 	game.flow.meta.pace = {}
 	s.show_page(2)
