@@ -249,7 +249,7 @@ static func build_content(
 	var best_miss := -1
 	var must := signature.size() + skeleton.size()
 	var best_bare := -1     # 招牌、骨架里差几件
-	for attempt in (BAG_ROLLS_MORE if rolled else 1):
+	for attempt in (BAG_ROLLS_MORE + BAG_ROLLS_PACKED if rolled else 1):
 		if attempt >= BAG_ROLLS and best_bare == 0:
 			break
 		var ids: Array[StringName] = roll_enemy_bags(tier, picks, items, bpool, cap, brng) if rolled else bag_ids
@@ -259,6 +259,8 @@ static func build_content(
 			var bdef := items.get_def(bag_id)
 			if bdef != null and bdef.is_bag:
 				_try_place(b, bdef, p)
+		if attempt >= BAG_ROLLS_MORE:
+			_pack_out(b, p, bpool, picks, items, cap, brng)
 		var n_bags := p.size()
 		# 165：相邻组合整组摆、散件随机摆（顺序仍是招牌 → 流派 → 其余：散件按这个先后挑位置）
 		var g := _arrange(b, defs, groups, rng, {}, must, true)
@@ -353,6 +355,19 @@ const BAG_TOPUP := 2
 const BAG_ROLLS := 6
 ## 六套都摆不下招牌或套路骨架（守山誓者 1 档的塔盾加石锤占 18 格，棋盘才 24 格）：接着重抽到这么多套，都摆上了就停
 const BAG_ROLLS_MORE := 60
+## 还是摆不上（莽汉 2 档两把 T 形战锤咬在一起要 5×5，棋盘才 6×5）：再抽这么多套，每套都拿别的包把空着的地方铺满
+const BAG_ROLLS_PACKED := 30
+
+
+## 棋盘上还空着的地方，用包池里放得下的包铺上，直到一只也放不下
+static func _pack_out(
+	board: GridInventory, placed: Array, pool: BagPool, picks: Array[StringName], items: ItemDatabase, rarity_cap: int, rng: RandomNumberGenerator
+) -> void:
+	var cands := _bag_candidates(pool, picks, items, rarity_cap)
+	while not cands.is_empty():
+		var id := BagPool.pick(cands, rng)
+		if not _try_place(board, items.get_def(id), placed):
+			cands = cands.filter(func(e: BagPoolEntry) -> bool: return e.bag != id)
 
 
 ## 一盘摆下来差多少：差一件招牌记 100、差了唯一的武器记 10、其余每件记 1（越小越好，0 = 全摆上）
@@ -375,19 +390,25 @@ static func _arrange_miss(left: Array, defs: Array[ItemDef], sig: Array[StringNa
 	return miss
 
 
+## 敌人能背的包：稀有度不超上限，挑好的东西里有它收的
+static func _bag_candidates(pool: BagPool, picks: Array[StringName], items: ItemDatabase, rarity_cap: int) -> Array[BagPoolEntry]:
+	var out: Array[BagPoolEntry] = []
+	for e in pool.candidates(items, rarity_cap):
+		var bag := items.get_def(e.bag)
+		if HaulRelief.kind_of(bag) == HaulRelief.ESCORT:     # 护送夹袋里的东西不参战，敌人背了会把自己的武器收起来
+			continue
+		if _bag_takes_any(bag, picks, items) and not PackRules.is_paired(bag):     # BAG-PACK-01：成对的敌人不背
+			out.append(e)
+	return out
+
+
 static func roll_enemy_bags(
 	tier: StrengthTier, picks: Array[StringName], items: ItemDatabase, bag_pool: BagPool, rarity_cap: int, rng: RandomNumberGenerator
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if bag_pool == null or tier == null:
 		return out
-	var cands: Array[BagPoolEntry] = []
-	for e in bag_pool.candidates(items, rarity_cap):
-		var bag := items.get_def(e.bag)
-		if HaulRelief.kind_of(bag) == HaulRelief.ESCORT:     # 护送夹袋里的东西不参战，敌人背了会把自己的武器收起来
-			continue
-		if _bag_takes_any(bag, picks, items) and not PackRules.is_paired(bag):     # BAG-PACK-01：成对的敌人不背
-			cands.append(e)
+	var cands := _bag_candidates(bag_pool, picks, items, rarity_cap)
 	if cands.is_empty():
 		return out
 	var n := rng.randi_range(maxi(0, tier.bag_count.x), maxi(tier.bag_count.x, tier.bag_count.y))
