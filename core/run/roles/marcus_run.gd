@@ -41,7 +41,7 @@ func modify(run: RunState, ctx: RunContext) -> void:
 func card_note(run: RunState, card_id: StringName) -> String:
 	var lv := LevelModule.of(run)
 	if card_id == &"card_marcus_relay" and lv != null and lv.picks_done >= lv.rules().level_cap - 1:
-		return " 本趟普通选牌已用完，无法再选轮番上阵。"
+		return UiText.t("role.relay_done")
 	return ""
 
 

@@ -82,7 +82,7 @@ func weight_relief(run: RunState, rules: Array) -> int:
 
 
 func load_note(run: RunState) -> String:
-	return " · 负重前行 +%s 甲" % str(StatMath.to_float(Road.load_armor(run)))
+	return UiText.t("role.load_armor") % str(StatMath.to_float(Road.load_armor(run)))
 #endregion
 
 

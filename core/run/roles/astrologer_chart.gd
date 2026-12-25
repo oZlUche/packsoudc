@@ -140,32 +140,30 @@ static func sequence_hint(run: RunState) -> String:
 	var visits: Array = []
 	if not seq.is_empty():
 		visits = seq["visits"]
-	var reward_labels := {"orion": "猎户座", "libra": "天秤座", "traveler": "旅人座"}
 	var pending := ""
 	for key in ["orion", "libra", "traveler"]:
 		var remaining := Echo.remaining(seq, key)
 		if remaining > 0:
 			if pending != "":
-				pending += "、"
-			pending += String(reward_labels[key])
+				pending += UiText.t("role.worth_join")
+			pending += UiText.t("role." + key)
 			if remaining > 1:
 				pending += "×%d" % remaining
 	if not enabled and visits.is_empty() and pending == "":
 		return ""
 	var progress := "0/3"
 	if not visits.is_empty():
-		var type_labels := {"battle": "战斗", "search": "搜索", "event": "事件", "shop": "商店", "rest": "休息", "chest": "宝箱"}
 		var path := ""
 		for raw in visits:
 			var type_key := String(raw)
-			var label := String(type_labels.get(type_key, type_key))
+			var label := NodeText.label_of(StringName(type_key))
 			if path != "":
 				path += "→"
 			path += label
-		progress = path + "（%d/3）" % visits.size()
-	var result := ("连星：" if enabled else "连星（停用）：") + progress
+		progress = path + UiText.t("role.sequence_count") % visits.size()
+	var result := UiText.t("role.sequence" if enabled else "role.sequence_off") + progress
 	if pending != "":
-		result += "；待用：" + pending
+		result += UiText.t("role.sequence_ready") + pending
 	return result
 #endregion
 

@@ -177,7 +177,7 @@ func open(payload: Dictionary) -> void:
 	keys.alignment = FlowContainer.ALIGNMENT_CENTER
 	talk.add_child(keys)
 	if _session != null and _session.market != null:     # TRADE-01：这家店想要什么
-		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6) as PanelContainer
+		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 24, 6, 24, 6) as PanelContainer
 		slip.name = "Wants"
 		slip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		slip.tooltip_text = _session.market.tip()
@@ -373,7 +373,7 @@ func _make_pawn() -> Control:
 	var box := _vbox(6)
 	box.name = "Pawn"
 	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 4, 12, 4) as PanelContainer
+	var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 24, 4, 24, 4) as PanelContainer
 	slip.name = "PawnSlip"
 	slip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	slip.tooltip_text = UiText.t("pawn.tip") % [PawnBoard.SHARE_PCT, PawnBoard.FEE_PCT]
@@ -1529,7 +1529,7 @@ func _show_stall() -> void:
 	if _stall_row == null or _session == null:
 		return
 	UiTheme.clear_children(_stall_row)
-	_stall_row.add_child(_label("破烂摊", 14, Color.WHITE))
+	_stall_row.add_child(_label(UiText.t("junk.title"), 14, Color.WHITE))
 	var selected: Dictionary = {}
 	for row: Dictionary in _session.stall_offer_list():
 		if row.count <= 0:
@@ -1540,11 +1540,11 @@ func _show_stall() -> void:
 		if _stall_id == key:
 			selected = row
 		var btn := _button("%s ×%d" % [Names.of(row.def), row.count], _select_stall.bind(key), 13)
-		btn.tooltip_text = "单价 %d · 全部 %d" % [row.price_each, row.price_total]
+		btn.tooltip_text = UiText.t("junk.price") % [row.price_each, row.price_total]
 		btn.disabled = _stall_id == key
 		_stall_row.add_child(btn)
 	if selected.is_empty():
-		_stall_row.add_child(_label("已售罄", 14, Color.WHITE))
+		_stall_row.add_child(_label(UiText.t("junk.sold_out"), 14, Color.WHITE))
 		return
 	var goods: ItemDef = selected.def
 	_stall_qty = clampi(_stall_qty, 1, int(selected.count))
@@ -1555,10 +1555,10 @@ func _show_stall() -> void:
 		var more := _button("+", _adjust_stall.bind(1), 14)
 		more.disabled = _stall_qty >= selected.count
 		_stall_row.add_child(more)
-	var buy := _button("买 %d 件 · %d 金" % [_stall_qty, selected.price_each * _stall_qty], _buy_stall, 14)
+	var buy := _button(UiText.t("junk.buy") % [_stall_qty, selected.price_each * _stall_qty], _buy_stall, 14)
 	buy.name = "BuyStall"
 	_stall_row.add_child(buy)
-	var info := "单价 %d · 放入前需 %d 格 · 重 %d" % [selected.price_each, goods.cell_count() * _stall_qty, ItemWeight.of(goods) * _stall_qty]
+	var info := UiText.t("junk.info") % [selected.price_each, goods.cell_count() * _stall_qty, ItemWeight.of(goods) * _stall_qty]
 	if ScavengerRun.SALVAGE.has(goods.id):
 		var parts: Array[String] = []
 		for id in ScavengerRun.SALVAGE[goods.id]:
@@ -1566,8 +1566,8 @@ func _show_stall() -> void:
 			for it: ItemInstance in flow.run.board.items():
 				if it.def.id == id:
 					owned += it.stack_count()
-			parts.append("%s(有%d)" % [Names.of(flow.run.items.get_def(id)), owned])
-		info += " · 每件可拆 " + "、".join(parts)
+			parts.append(UiText.t("junk.part") % [Names.of(flow.run.items.get_def(id)), owned])
+		info += UiText.t("junk.parts") + UiText.t("role.worth_join").join(parts)
 	buy.tooltip_text = info
 	_stall_row.add_child(_label(info, 12, Color.WHITE))
 
@@ -1595,7 +1595,7 @@ func _buy_stall() -> void:
 	for prior: ItemInstance in board.items():
 		previous[prior.uid] = true
 	if not _session.buy_stall_item(_stall_id, _stall_qty, board):
-		say("背包放不下，请先腾出空间。")
+		say(UiText.t("junk.no_room"))
 		return
 	const Bundle := preload("res://core/run/scavenger_bundle.gd")
 	for it: ItemInstance in board.items().duplicate():

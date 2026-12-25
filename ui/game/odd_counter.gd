@@ -39,7 +39,7 @@ func setup(p_screen, p_session: ShopSession, frame: String) -> void:
 		else:
 			_add_guess(cell, i)
 	if session.offers.is_empty():
-		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6) as PanelContainer
+		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 30, 6, 30, 6) as PanelContainer
 		paper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_slip = UiTheme.label(Label.new(), 15, UiPalette.FG)
 		paper.add_child(_slip)
