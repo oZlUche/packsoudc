@@ -276,7 +276,9 @@ func show_stall(id: StringName) -> void:
 
 ## CHARM-ID-01：见过蒙尘的护符，左列才多这一颗
 func open_charms() -> CharmStallModal:
-	return CharmStallModal.open(self, flow, font)
+	var stall := CharmStallModal.open(self, flow, font)
+	FirstWindow.offer(stall, flow, &"charm_stall")
+	return stall
 
 
 func stall_id() -> StringName:

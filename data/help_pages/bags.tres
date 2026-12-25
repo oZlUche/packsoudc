@@ -29,4 +29,4 @@ Extract to keep bags on your Board. Store them on the Bag Rack at camp. You can'
 }
 related = Array[String](["drag_and_rotate", "grant_receive_slots", "warehouse", "stacking", "bag_work"])
 see_items = Array[StringName]([&"bag_small", &"bag_leather", &"bag_long", &"belt_potion"])
-aliases = Array[String](["背包", "袋子", "扩容", "格子", "行囊", "backpack", "inventory space"])
+aliases = Array[String](["背包", "袋子", "扩容", "格子", "行囊", "backpack", "inventory space", "穿带", "跨包", "横跨", "算在哪个包", "straddle", "strapwork"])

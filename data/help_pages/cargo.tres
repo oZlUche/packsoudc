@@ -10,7 +10,7 @@ display_names = {
 "en": "Deliveries"
 }
 category = &"meta"
-order = 11
+order = 10
 text = "接下一件货，出征前摆进背包，送到地图上标出的交货点。货要占地方，每件还有自己的脾气，路上没照顾好就会坏。
 
 坏得越少，金币越多。只要没坏到底，还能从三样东西里挑一样。不想带了可以退，没有代价。
@@ -29,3 +29,4 @@ wheres = {
 "en": "On the camp's commission page, under Deliveries."
 }
 met = &"cargo"
+aliases = Array[String](["送货", "托货", "运货", "带货", "delivery"])

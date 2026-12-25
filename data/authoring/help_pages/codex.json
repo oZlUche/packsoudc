@@ -5,7 +5,7 @@
     "en": "Collection"
   },
   "category": "meta",
-  "order": 12,
+  "order": 11,
   "text": "图鉴记录你带回过哪些道具。成功撤离时，棋盘上的每件道具各记一次，赐福版和已托付的道具也算。右上角显示累计带回的件数，和仓库当前的库存无关。\n\n道具按稀有度排列。尚未收集的道具呈灰色，悬停可查看属性。望远镜等特殊道具单独列出，获得时就会点亮。\n\n部分成就需要点亮指定道具，或收集足够多种道具。",
   "texts": {
     "en": "The Collection records items you've brought home. Each item on your Board counts once when you extract. Blessed and entrusted items count too. The number in the corner shows your lifetime total, regardless of what's in your Warehouse now.\n\nItems are sorted by Rarity. Uncollected items appear gray. Hover to inspect their stats. Keepsakes such as the Spyglass have their own section and light up as soon as you acquire them.\n\nSome achievements require specific entries or a certain number of different items."

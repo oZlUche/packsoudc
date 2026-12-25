@@ -6,7 +6,7 @@
   },
   "category": "meta",
   "group": "camp_people",
-  "order": 24,
+  "order": 25,
   "text": "{b}守夜人的信{/b}：成功撤离几次以后，营地偶尔会收到信。每封有两种回法，回了会得到一点小东西，下一封也会提到。\n\n{b}巡路员的日志{/b}：主图上各藏着一页，收齐了回营地看看。收过的页在图鉴里能重读。",
   "texts": {
     "en": "{b}The watchman's letters{/b} start arriving now and then after a few extractions. Each has two possible replies. Answering earns a small gift, and the next letter remembers.\n\n{b}The road warden's log{/b} is scattered across the main maps, one page each. Come back to camp when you have them all. Pages you've found can be read again in your Collection."

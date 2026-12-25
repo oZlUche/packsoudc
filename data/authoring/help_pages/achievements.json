@@ -5,7 +5,7 @@
     "en": "Achievements"
   },
   "category": "meta",
-  "order": 13,
+  "order": 12,
   "text": "成就记录你跨局达成的目标，例如成功撤离、击败核心、收集特殊道具，或在一局内带出足够高的价值。部分成就还会解锁道具、地图或进阶难度。\n\n在成就页查看条件和进度。可以按全部、已解锁或未解锁筛选。隐藏成就在达成前只显示问号。开启【全部解锁】时不计成就。",
   "texts": {
     "en": "Achievements track milestones across runs, from extracting and defeating the Core to collecting Keepsakes or bringing home a valuable haul in one run. Some unlock items, maps or Ascension tiers.\n\nOpen Achievements to see requirements and progress. Filter by all, unlocked or locked. Hidden achievements show question marks until earned. Unlock All disables achievement tracking."

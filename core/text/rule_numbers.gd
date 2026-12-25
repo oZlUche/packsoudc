@@ -108,6 +108,8 @@ static func of(key: String) -> Variant:
 			return HullRule.new().period
 		"hull_slide":
 			return HullRule.new().slide_limit
+		"fair_picks":
+			return preload("res://core/meta/camp_fair.gd").PICKS
 		"gallery_size":
 			return _size(preload("res://core/meta/gallery.gd").SIZE)
 		"yard_size":
