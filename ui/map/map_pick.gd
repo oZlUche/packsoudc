@@ -79,8 +79,8 @@ func fan(id: int, cards: Control) -> void:
 	_frame()
 
 
-## 收掉。[param back] = 镜头还原到进来时（玩家自己拖过、缩放过就不动）
-func close(back: bool) -> void:
+## 收掉。[param restore] = 镜头还原到进来时（玩家自己拖过、缩放过就不动）
+func close(restore: bool) -> void:
 	if view == null:
 		return
 	if _move != null:
@@ -89,7 +89,7 @@ func close(back: bool) -> void:
 	view.remove_meta(&"key_skip")
 	view.picker = null
 	view.star_forecast.clear()
-	if back and not _put.is_empty() and is_equal_approx(view.zoom, _put[0]) and view.pan.is_equal_approx(_put[1]):
+	if restore and not _put.is_empty() and is_equal_approx(view.zoom, _put[0]) and view.pan.is_equal_approx(_put[1]):
 		view.zoom = _before[0]
 		view.pan = _before[1]
 	view.queue_redraw()
