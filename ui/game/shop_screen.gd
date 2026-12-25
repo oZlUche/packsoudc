@@ -129,6 +129,7 @@ func open(payload: Dictionary) -> void:
 	_right_col = right
 	_inv = _mount_bag(right, _view, _session.board if _session != null else null)
 	_inv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_add_satchel(_inv.board_view.get_parent() as BoardFrame)
 	if _session != null and not _session.rack.is_empty():
 		_add_rack(row)
 	if _session != null and _session.odd != &"":
@@ -1154,6 +1155,18 @@ func _mark(view: ContainerView) -> Control:
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.add_child(m)
 	return m
+
+
+## 自己的棋盘装在皮囊里（12-25，和搜索屏、背包窗同一只），垫在棋盘框后面、不占位置
+func _add_satchel(frame: BoardFrame) -> void:
+	if UiTheme.art_meta("bag/layout").is_empty():     # 没有美术目录：只留棋盘框
+		return
+	var satchel := Satchel.new()
+	satchel.show_behind_parent = true
+	frame.add_child(satchel)
+	frame.sort_children.connect(func() -> void:
+		satchel.position = Vector2.ZERO
+		satchel.size = frame.size)
 
 
 ## 包架立在最左边，两栏让出缩进的空处，整块面板不变宽
