@@ -1539,6 +1539,8 @@ func shift(uid: int, by: Vector2i) -> bool:
 	inst.origin += by
 	for c in cells:
 		_occ[_idx(inst.origin + c)] = uid
+	if vow != null:
+		vow.note_placed(inst)     # 自己挪的，不是玩家挪的：定下的位置跟着换，不然拿起来就放不回去
 	return true
 
 
