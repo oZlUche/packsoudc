@@ -37,6 +37,7 @@ static func _damage(spec: CombatantSpec, id: StringName) -> float:
 static func run_numbers(t: TestCase) -> void:
 	t.begin("BOSS-TUNE-01 · 十三名首领的生命和主武器伤害")
 	var c := TestSupport.load_content("free_mode", ["carry"])
+	c.items._defs.erase(&"rotary_rack")     # 固定种子：后来才进随机池的包先拿掉，随身小件和定数时一样
 	for id: StringName in NUMBERS:
 		var spec := _spec(c, id)
 		var main := c.enemies.enemy(id).signature[0]
