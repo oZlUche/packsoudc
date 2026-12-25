@@ -35,7 +35,7 @@ static func frame_expedition_page(t: TestCase, root: Window) -> void:
 	t.eq(Bare.audit(page, "expedition"), [] as Array[String], "出征页没有裸字")
 	# 作者 11-23 选 B（UI设计 基地例图 1）：浅石框 + 一枚浅石小签「上回出征」+ 深石板卡
 	var frame_box := board.last_plate.get_theme_stylebox("panel") as StyleBoxTexture
-	t.check(frame_box != null and frame_box.texture == UiTheme.art_cached(UiTheme.ART_STONE_FRAME), "浅石框")
+	t.check(frame_box != null and frame_box.texture == UiTheme.art_cached(StoneKit.WOOD_FRAME), "营地外框是木板（作者 12-25 通过）")
 	var tags: Array = board.find_children("StoneTag", "PanelContainer", true, false)
 	t.check(tags.size() == 1 and ((tags[0] as Node).get_node("Text") as Label).text == UiText.t("meta.prepare"), "标题是一枚浅石小签")
 	var card := board.last_plate.find_child("Card", true, false) as PanelContainer
@@ -143,7 +143,7 @@ static func frame_warehouse_tools(t: TestCase, root: Window) -> void:
 	t.not_null(tools, "有工具列")
 	t.check(not "_tab_mark" in screen and not ResourceLoader.exists("res://assets/ui/home/tab_mark.png"), "作者 10-31：选中页签不挂五角小木牌")
 	t.check(not tools.find_children("*", "HeaderTag", true, false).any(func(h): return h.text == "账目" or h.text == "Ledger"), "作者 10-31：没有账目栏")
-	t.eq((tools.filter_plate.get_theme_stylebox("panel") as StyleBoxTexture).texture, UiTheme.art_cached(UiTheme.ART_STONE_FRAME), "作者 11-23 选 B：浅石框")
+	t.eq((tools.filter_plate.get_theme_stylebox("panel") as StyleBoxTexture).texture, UiTheme.art_cached(StoneKit.WOOD_FRAME), "营地外框是木板（作者 12-25 通过）")
 	var shelf: WarehousePages = screen.shelf()
 	t.check(not shelf.filtering() and tools.clear_btn.disabled, "起手不筛，「清除」灰")
 	var ore_tag: StringName = &""

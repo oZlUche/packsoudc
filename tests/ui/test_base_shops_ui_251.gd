@@ -152,7 +152,7 @@ static func frame_smithy_page(t: TestCase, root: Window) -> void:
 	var cells: Array = p._grid.get_children()
 	t.check(cells.size() >= 15 and cells.size() % 5 == 0 and p._grid.columns == 5, "格子区 5 列、至少 3 行，空位补格线（%d 格）" % cells.size())
 	t.check(cells.all(func(c) -> bool: return (c as Control).custom_minimum_size.is_equal_approx(cell.custom_minimum_size)), "每格一样大")
-	t.eq((p._shelf.get_theme_stylebox("panel") as StyleBoxTexture).texture, UiTheme.art_cached(RecipeCell.FRAME), "格子区套深铁框九宫格")
+	t.eq((p._shelf.get_theme_stylebox("panel") as StyleBoxTexture).texture, UiTheme.art_cached(RecipeCell.WOOD_FRAME), "格子区是木板架（作者 12-25 通过）")
 	t.check(not cell.lit and cell.tooltip_text.contains(UiText.t("smithy.missing")), "缺素材：压灰、悬浮窗写原因")
 	t.check(not p.drawer().visible, "没点格子：详情收着")
 	var b: Button = p.forge_button(&"smith_shortsword")

@@ -21,6 +21,7 @@ const FADED_INK := Color("9a917f")
 const FADED_LINE := Color("a59c8a")
 const ON_BRONZE := Color("fff6dc")
 const ON_VERMILION := Color("ffe9dc")
+const PRESSED_INK := Color("f0d58a")
 #endregion
 
 #region 字号（「小」档的基准，设置里的三档照旧按倍率放大）
@@ -148,6 +149,33 @@ static func _pad(s: StyleBox, x: int, y: int) -> void:
 	s.content_margin_right = x
 	s.content_margin_top = y
 	s.content_margin_bottom = y
+#endregion
+
+
+#region 营地的小主题
+static var _camp_theme: Theme = null
+
+
+## 挂在营地根上的一份小主题：营地里现成的石键（[constant UiTheme.BUTTON_STONE] 和主档）在这棵树下画成木键和青铜主键。
+## 变体名不变，各页不用逐个改；局内的石键不在这棵树下，照旧是石的。字号沿用石键原来登记的
+static func camp_theme() -> Theme:
+	if _camp_theme != null:
+		return _camp_theme
+	var base := UiTheme.current()
+	var t := Theme.new()
+	for pair in [[UiTheme.BUTTON_STONE, BUTTON_WOOD], [UiTheme.BUTTON_STONE_PRIMARY, BUTTON_PRIMARY]]:
+		var to: StringName = pair[0]
+		var from: StringName = pair[1]
+		t.set_type_variation(to, "Button")
+		for state in base.get_stylebox_list(from):
+			t.set_stylebox(state, to, base.get_stylebox(state, from))
+		for key in base.get_color_list(from):
+			t.set_color(key, to, base.get_color(key, from))
+		t.set_font("font", to, base.get_font("font", from))
+		for key in ["font_pressed_color", "font_hover_pressed_color"]:
+			t.set_color(key, to, PRESSED_INK)     # 按着的页签、选中的筛选键：亮黄铜字
+	_camp_theme = t
+	return t
 #endregion
 
 
