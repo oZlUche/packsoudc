@@ -28,7 +28,7 @@ class PreviewStallView extends StallView:
 			view.item_double_clicked.connect(func(_v: ContainerView, _uid: int): if on_buy.is_valid(): on_buy.call(id))
 			view.actions_for = func(_uid: int) -> Array: return actions_for.call(id) if actions_for.is_valid() else []
 			stage.add_child(view)
-			view.idle_tint = true
+			view.idle_tint = false
 			BoardFrame.mark(view, stage, StallView.CLEAR_SEAMS)
 			var price_n: int = _price_of.call(def) if _price_of.is_valid() else 0
 			var price := PriceTag.coins(price_n)
@@ -262,7 +262,13 @@ func _place_capacity() -> void:
 	_capacity.size = _capacity.get_combined_minimum_size()
 	_capacity.position = (surface.position + Vector2(funds.position.x - 18 - _capacity.size.x, funds.get_center().y - _capacity.size.y * 0.5)).round()
 	_fair_note.size = _fair_note.get_combined_minimum_size()
-	_fair_note.position = _capacity.position - Vector2(_fair_note.size.x + 12, 0)
+	if on_loose() or not _fair_note.visible:
+		_fair_note.position = _capacity.position - Vector2(_fair_note.size.x + 12, 0)
+		return
+	# 固定摊的横梁左边是分类键，并排会盖住最后一颗，两块牌上下叠着放
+	var half := (_capacity.size.y + 4) * 0.5
+	_fair_note.position = Vector2(_capacity.get_rect().end.x - _fair_note.size.x, _capacity.position.y - half).round()
+	_capacity.position.y = roundf(_capacity.position.y + half)
 
 
 func show_stall(id: StringName) -> void:

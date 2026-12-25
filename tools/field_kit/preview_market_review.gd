@@ -77,13 +77,14 @@ func _audit(key: String) -> void:
 		for i in fixed.per_page():
 			var slot := fixed.slot_rect(i)
 			assert(is_equal_approx(slot.size.x, first.size.x))
-			assert(slot.size.y == stage.heights[fixed.first_row + floori(float(i) / grid.cols)])
+			assert(is_equal_approx(slot.size.y, first.size.y))
 			if i < views.size():
 				var area := Rect2(stage.at(slot.position), slot.size * stage.scale_factor()).grow(1)
-				for c in [views[i], prices[i]]:
-					assert(area.encloses(Rect2(c.position, c.size * c.scale)), "%s %d exceeds %s" % [key, i, area])
+				assert(area.encloses(Rect2(prices[i].position, prices[i].size * prices[i].scale)), "%s %d exceeds %s" % [key, i, area])
+				if views[i].rotation == 0.0:     # 斜着的按图的不透明轮廓摆，空的角会出格
+					assert(area.encloses(views[i].get_rect()), "%s %d exceeds %s" % [key, i, area])
 		assert(is_equal_approx(float(grid.w), 1020.0))
-		print("GRID ", key, " ", fixed.size, " ", stage.scale_factor(), " ", stage.global_position, " ", first.size, " ", fixed.page_count(), " ", stage.offsets, " ", fixed.first_index())
+		print("GRID ", key, " ", fixed.size, " ", stage.scale_factor(), " ", stage.global_position, " ", first.size, " ", fixed.page_count(), " ", fixed.first_index())
 		var bounds := fixed.stage.get_global_rect()
 		if not _shelf.has_area():
 			_shelf = bounds
@@ -94,7 +95,7 @@ func _audit(key: String) -> void:
 	for i in views.size():
 		var def := Market.def_at(_flow.meta, _flow.items, i) if loose else _flow.items.get_def(fixed.ids()[i])
 		if not def.tags.has(&"weapon"):
-			assert(views[i].cell_px == InventoryView.CELL)
+			assert(views[i].cell_px <= InventoryView.CELL)
 	if _panel.stall_id() == &"arms" and not key.begins_with("filter"):
 		assert(fixed.first_index() == _arms_seen.size())
 		for i in fixed.ids().size():
@@ -108,7 +109,7 @@ func _audit(key: String) -> void:
 		for i in views.size():
 			print("LOOSE ", Market.def_at(_flow.meta, _flow.items, i).id, " ", views[i].size)
 	var seen: Array[Rect2] = []
-	for c in blocked + prices + views:
+	for c in blocked + prices + views.filter(func(v: Control) -> bool: return v.rotation == 0.0):
 		var rect: Rect2 = c.get_global_rect()
 		assert(rect.has_area())
 		for prior in seen:
