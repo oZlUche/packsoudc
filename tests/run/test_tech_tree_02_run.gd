@@ -114,6 +114,36 @@ static func run_look_same(t: TestCase) -> void:
 	_done(f)
 
 
+## CHK-1225-46：机关沙漏的点会多翻到一只包，两份里是同一只 —— 挑哪份都拿得到，不拿它定类别
+static func run_look_shared_bag(t: TestCase) -> void:
+	t.begin("定搜 · 两份都有的那只包不改类别：有包没包，两份写的类别一样")
+	var f := _flow({"thorough_search": 2}, {"thorough_search": "look"})
+	var node := _at_search(t, f)
+	var plain := f.run.chapter
+	var kinds: Array = []
+	var shared := 0
+	for chance: float in [0.0, 1.0]:
+		f.run.chapter = plain.duplicate()
+		f.run.chapter.search_bag_chance = chance
+		var row: Array = []
+		for i in 60:
+			node.content_seed = 1000 + i
+			node.content.erase(LookTwo.KEY)
+			t.check(LookTwo.draw(f.run, node), "抽得出两份")
+			var d := LookTwo.state_of(node)
+			row.append(d["kinds"])
+			var is_bag := func(id: String) -> bool: return f.run.items.get_def(StringName(id)).is_bag
+			if chance > 0.0 and (d["sets"] as Array).all(func(ids: Array) -> bool: return ids.any(is_bag)):
+				shared += 1
+		kinds.append(row)
+	f.run.chapter = plain
+	t.eq(shared, 60, "机会拉满：每个点两份都有包")
+	t.eq(kinds[1], kinds[0], "类别和没有包时一样")
+	t.eq(LookTwo.own_part(["a", "b", "b"], ["b", "c"]), [&"a", &"b"] as Array[StringName], "一件抵一件")
+	t.eq(LookTwo.own_part(["b"], ["b", "c"]), [&"b"] as Array[StringName], "没有自己的就照整份算")
+	_done(f)
+
+
 static func run_look_encounter(t: TestCase) -> void:
 	t.begin("TECH-TREE-02 · 定搜：挑好以后遇敌，打赢了接着搜，拿到的还是挑好的那份")
 	var f := _flow({"thorough_search": 1}, {"thorough_search": "look"})

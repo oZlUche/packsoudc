@@ -37,6 +37,38 @@ static func _free_mode(setup) -> bool:
 	return false
 
 
+## CHK-1225-45：包少的提醒说的是正挑着的那张图，换到不缺包的图就收起来
+static func frame_few_bags_note(t: TestCase, root: Window) -> void:
+	t.begin("出征 · 包少的提醒：换到不缺包的图就收起，别的纸签不动")
+	var game = _game(root)
+	var flow: GameFlow = game.flow
+	flow.settings.first_hints = true
+	for flag in ["guide_challenge_seen", "loose_ends"]:
+		flow.meta.set_flag(StringName(flag), 1)
+	for c in flow.chapters:
+		flow.meta.grant_unlock(StringName("main:" + String(c.id)))
+	flow.new_run()
+	var setup = game.base()
+	var at := func(few: bool) -> int:
+		for i in setup._chapters.size():
+			if setup._chapters[i].few_bags == few and setup._chapters[i].allow_carry_in:
+				return i
+		return -1
+	t.check(at.call(true) >= 0 and at.call(false) >= 0, "两种图都有")
+	setup.choose_chapter(at.call(false))
+	setup.show_page(2)
+	setup.close_guide()
+	setup.choose_chapter(at.call(true))
+	t.check(setup.guide_showing(), "包少的图：提醒")
+	setup.choose_chapter(at.call(false))
+	t.check(not setup.guide_showing(), "换到不缺包的图：收起")
+	setup.say_once(&"test_slip", "试一句")
+	setup.choose_chapter(at.call(false))
+	t.check(setup.guide_showing(), "别的纸签留着")
+	game.free()
+	Support.cleanup("char")
+
+
 static func frame_three_screens_and_bars(t: TestCase, root: Window) -> void:
 	t.begin("383 · 三屏；第一屏角色竖卡进来就展开；收着时卡身写头像和角色名；没开的食物 / 信仰不出；顶上三步能点")
 	var game = _game(root)
