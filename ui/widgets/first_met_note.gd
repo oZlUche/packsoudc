@@ -16,6 +16,8 @@ const PATIENCE := 30
 
 static var _current: FirstMetNote = null
 
+## 一行字最宽多少，更长就折行（旁边窄的那一屏收窄些）
+var max_width := MAX_WIDTH
 var flow: GameFlow = null
 ## 这一屏有哪几样，要紧的在前：[[id, func() -> Rect2（全局坐标，空 = 现在指不着）], …]
 var things: Array = []
@@ -169,8 +171,8 @@ func speak() -> bool:
 		_target = thing[1]
 		var text := text_of(step)
 		var line := UiTheme.make_label(text, FONT_SIZE, UiTheme.INK)
-		if line.get_minimum_size().x > MAX_WIDTH:
-			line = UiTheme.make_wrapped(text, FONT_SIZE, UiTheme.INK, MAX_WIDTH)
+		if line.get_minimum_size().x > max_width:
+			line = UiTheme.make_wrapped(text, FONT_SIZE, UiTheme.INK, max_width)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var row_box := UiTheme.hbox(10)
@@ -190,7 +192,7 @@ func speak() -> bool:
 	return false
 
 
-## 贴着目标摆：右、左、上、下里挑压住东西最少的一边，四边都压着就看四个角。目标不见了就先藏起来
+## 贴着目标摆：右、左、上、下里挑压住东西最少的一边，四边都压着就看四个角，再看底下左对齐。目标不见了就先藏起来
 func place() -> void:
 	var at: Rect2 = _target.call() if _target.is_valid() else Rect2()
 	visible = at.has_area() and not _covered()
@@ -207,7 +209,8 @@ func place() -> void:
 	for p: Vector2 in [Vector2(at.end.x + GAP, mid.y), Vector2(at.position.x - GAP - size.x, mid.y),
 			Vector2(mid.x, at.position.y - GAP - size.y), Vector2(mid.x, at.end.y + GAP),
 			Vector2(at.position.x - GAP - size.x, at.end.y + GAP), at.end + Vector2.ONE * GAP,
-			Vector2(at.position.x - GAP - size.x, at.position.y - GAP - size.y), Vector2(at.end.x + GAP, at.position.y - GAP - size.y)]:
+			Vector2(at.position.x - GAP - size.x, at.position.y - GAP - size.y), Vector2(at.end.x + GAP, at.position.y - GAP - size.y),
+			Vector2(at.position.x, at.end.y + GAP)]:
 		var r := Rect2(p.clamp(room.position, (room.end - size).max(room.position)), size)
 		var covered := 0.0
 		for k in keep:

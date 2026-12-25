@@ -8,6 +8,9 @@ signal asked(step: int)
 const HEIGHT := 60.0
 const NOTE_SIZE := 16
 const PAD := 20.0
+## 左边的名字和右头那句之间至少隔多少；右头那句最小缩到几号
+const GAP := 10.0
+const NOTE_FLOOR := 10
 
 var keys: Array[Button] = []
 var notes: Array[Label] = []
@@ -31,14 +34,30 @@ func setup(titles: Array[String]) -> StepBar:
 		note.name = "Note"
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		key.add_child(note)
 		note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		note.anchor_left = 0.45
 		note.offset_right = -PAD
 		notes.append(note)
+		key.resized.connect(_fit_note.bind(i))
 	return self
+
+
+## 右头那句让开左边的名字：一行放不下就折行，再放不下才缩字
+func _fit_note(i: int) -> void:
+	var key := keys[i]
+	var note := notes[i]
+	var left := key.get_theme_stylebox("normal").get_margin(SIDE_LEFT) \
+			+ key.get_theme_font("font").get_string_size(key.text, HORIZONTAL_ALIGNMENT_LEFT, -1, key.get_theme_font_size("font_size")).x + GAP
+	note.offset_left = left
+	var room := key.size.x - left - PAD
+	TextFit.shrink_words(note, room, UiTheme.sz(NOTE_SIZE), NOTE_FLOOR)
+	var px := note.get_theme_font_size("font_size")
+	while px > NOTE_FLOOR and note.get_theme_font("font").get_multiline_string_size(note.text, HORIZONTAL_ALIGNMENT_RIGHT, room, px).y > HEIGHT - GAP:
+		px -= 1
+	TextFit.set_size(note, px)
 
 
 ## 按下的那颗自己弹回原样：换没换页由出征页说了算（[method show_step]）
@@ -53,4 +72,5 @@ func show_step(at: int, reached: int, texts: Array[String]) -> void:
 		keys[i].set_pressed_no_signal(i == at)
 		keys[i].disabled = i > reached
 		notes[i].text = texts[i] if i <= reached else ""
+		_fit_note(i)
 		UiTheme.fixed_color(notes[i], UiPalette.FG if i == at else UiTheme.INK)
