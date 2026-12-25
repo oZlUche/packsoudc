@@ -165,6 +165,9 @@ func _build() -> void:
 	# 177 第 2 步：带回来的棋盘（靠左）与仓库（贴右上角）；不写说明字。224 补充二：保险箱挪到第一页，中间那道分隔线删了
 	_add_warehouse(col)
 	_add_proceed(outer)
+	var stored := int(flow.last_absorbed.get("stored", 0))     # 这一页的棋盘上看不到的
+	if stored > 0:
+		_wh.say.call_deferred(UiText.t("result.to_store") % stored)
 	_black_hole()
 
 

@@ -211,9 +211,10 @@ func refresh() -> void:
 		left.show_page(0 if right.current() != 0 else 1)
 	if flow.meta.board != null:
 		var bags := 0
-		for it in flow.meta.board.items():
-			bags += 1 if BagRack.holds((it as ItemInstance).def) else 0
-		(_intake_count.get_node("Text") as Label).text = UiText.t("wh.incoming_n") % [flow.meta.board.item_count() - bags, bags]
+		var haul: Array[ItemInstance] = flow.meta.haul()
+		for it in haul:
+			bags += 1 if BagRack.holds(it.def) else 0
+		(_intake_count.get_node("Text") as Label).text = UiText.t("wh.incoming_n") % [haul.size() - bags, bags]
 	if _dual != was:
 		_fit()
 

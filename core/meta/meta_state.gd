@@ -629,10 +629,16 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				continue
 			if _adopt(inst):
 				kept.append(inst)
-		var with_bags := kept.any(func(i: ItemInstance) -> bool: return BagRack.holds(i.def))
+		var with_bags := not result.lent_bags.is_empty() or kept.any(func(i: ItemInstance) -> bool: return BagRack.holds(i.def))
 		kept.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.def.is_bag and not b.def.is_bag)     # 包先铺
 		var back := GridInventory.new(size, BOARD_ID, with_bags)
 		back.begin_batch()
+		for bag in result.lent_bags:     # 随身包先摆回原位，里面的东西才有地方落
+			var lent := ItemInstance.create(bag.def, bag.rotation)
+			lent.uid = allocate_uid()
+			lent.state = bag.state.duplicate(true)
+			if not back.place(lent, bag.origin, bag.rotation):
+				push_warning("MetaState.absorb: 随身包 %s 摆不回 %s" % [bag.def.id, bag.origin])
 		for inst in kept:
 			if back.place(inst, inst.origin, inst.rotation) or back.try_add(inst, true):
 				got["items"] = int(got["items"]) + 1
@@ -640,13 +646,14 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				got["items"] = int(got["items"]) + 1
 			elif keeps(inst.def) and warehouse.rescue(inst) >= 0:
 				got["items"] = int(got["items"]) + 1
+				got["stored"] = int(got.get("stored", 0)) + 1     # 棋盘上看不到的，结算页说一声
 			elif P07ExpeditionBags.is_loan(inst):
 				pass     # P07-L1-19：铺不回的借包直接还回去（不进包架、仓库）
 			elif _park(inst, got):     # QA-Entrust-Overflow：还放不下进待入库，不丢
 				got["items"] = int(got["items"]) + 1
 		back.end_batch()
 		P07ExpeditionBags.sweep(back)     # P07-L1-19：空借包当场收回；装着东西的留着垫货，货搬走再收
-		if board != null and board.item_count() > 0:
+		if has_pending_board():
 			# 上一次带回来的还没清（正常流程不会：没清空开不了新局）；并进去，一件不丢
 			InventoryService.transfer_all(board, back)
 		board = back if back.item_count() > 0 else null
@@ -918,7 +925,17 @@ func _pocket_placed() -> void:
 
 ## 带回来的棋盘还没清空：清空前不能开下一局（作者：提示玩家清空背包再配置）
 func has_pending_board() -> bool:
-	return board != null and board.item_count() > 0
+	return not haul().is_empty()
+
+
+## 带回来的棋盘上归玩家的东西；钉着的随身包只是摆着看，不算（[member RunResult.lent_bags]）
+func haul() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	if board != null:
+		for inst: ItemInstance in board.items():
+			if not inst.is_pinned():
+				out.append(inst)
+	return out
 
 
 ## 一键置入：按栏位顺序逐件往仓库里放。177 补 1.1（作者 2026-10-16「当某个道具卡住时跳到下一个」）：放不下的跳过，后面的照放。
@@ -927,7 +944,7 @@ func store_all() -> Dictionary:
 	var out := {"moved": 0, "left": 0, "stuck": "", "stuck_names": [] as Array[String]}
 	if board == null:
 		return out
-	var order: Array = board.items()
+	var order := haul()
 	order.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		if a.def.is_bag != b.def.is_bag:
 			return b.def.is_bag     # 225：货先走、包最后（包上的货搬空了包才收得起来）
@@ -950,7 +967,7 @@ func store_all() -> Dictionary:
 				out["stuck"] = name
 			if not (out["stuck_names"] as Array).has(name):
 				(out["stuck_names"] as Array).append(name)
-	out["left"] = board.item_count()
+	out["left"] = haul().size()
 	# 作者 2026-10-13（一键置入后左边的棋盘消失、仓库跳到左边）：搬空了棋盘也留着（空的），离开结算屏才丢（[method drop_empty_board]）
 	changed.emit()
 	return out
@@ -972,7 +989,7 @@ func stash_item(inst: ItemInstance) -> bool:
 
 ## 离开结算屏：带回来的棋盘搬空了就丢掉（还有东西的留着，局外屏照旧提示置入）
 func drop_empty_board() -> void:
-	if board != null and board.item_count() == 0:
+	if board != null and not has_pending_board():
 		board = null
 		changed.emit()
 
@@ -980,7 +997,7 @@ func drop_empty_board() -> void:
 ## 带回来的棋盘上剩下的不要了。225：包不白丢 —— 棋盘上的包收进包架，货才没了
 func discard_board() -> void:
 	if board != null:
-		for inst in board.items():
+		for inst in haul():
 			if BagRack.holds((inst as ItemInstance).def):
 				rack.insert(inst)
 	board = null
@@ -1190,7 +1207,7 @@ func take_board_to_stash(stash: ItemStash) -> Dictionary:
 	var pending := {}
 	if stash == null or board == null:
 		return pending
-	var order: Array = board.items()
+	var order := haul()
 	order.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return not a.def.is_bag and b.def.is_bag)     # 先拿货、再收包
 	for inst in order:
 		var it := inst as ItemInstance
@@ -1598,6 +1615,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		m.board = GridInventory.from_dict(b, items, Vector2i.ZERO, lost_board)
 		m.board.id = BOARD_ID
 		for inst in lost_board:
+			if inst.is_pinned():
+				continue     # 随身包本来就要还
 			if m.board.try_add(inst):
 				if report != null:
 					report.rehome(inst.def.id, "board", "board")

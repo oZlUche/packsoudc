@@ -5695,6 +5695,7 @@ const TEXT := {
 	"wh.sort_rarity": {"zh": "稀有度", "en": "Rarity"},
 	"setup.repeat_last": {"zh": "照上回带", "en": "Same as last"},     # 277 第 2 条
 	"setup.repeat_missed": {"zh": "上回带的有 %d 件仓库里没有了或放不下", "en": "%d item(s) from last time are gone or don't fit"},
+	"result.to_store": {"zh": "有 %d 件放进了仓库", "en": "Sent to storage: %d"},
 	"wh.stored": {"zh": "放进 %d 件", "en": "Put away: %d"},
 	"rack.title": {"zh": "包架", "en": "Bag Rack"},
 	"rack.count": {"zh": "×%d", "en": "×%d"},
