@@ -19,6 +19,10 @@ const PAIR_LONG_EN := 26
 const TIERS_ROW := 3
 const BASE_SIZE := 1.15
 const SMALL := 0.84
+## 没有数字的牌（【轻笼】）：字越少排得越大，[最多几个字, 倍数]；西文两个字母算一个字
+const PROSE := [[8, 1.8], [14, 1.5], [26, 1.3], [40, 1.15]]
+const PUNCH_MAX := 8     # 「兽栏外的宠物，重量减半」：后半句不超过这么多字就单独放大，前半句当时机
+const PUNCH_NOT: Array[String] = ["或", "不", "最多", "但", "并", "也", "且", "只"]     # 这些开头的是补充，不单独放大
 
 
 ## [param step] = 拿了是第几层（从 1 起），[param most] = 最多几层；[param fold] = 按字号折行（一段纯文字, 字号 → 折好的），没有就交给自动折行
@@ -26,13 +30,20 @@ static func build(text: String, terms: Array, px: int, step: int, most: int, til
 	var blocks := CardFace.parse(text)
 	var rows := CardFace.row_count(blocks)
 	var out: Array[String] = []
+	var top := ""
+	var prose := 0.0 if tile else _prose_scale(blocks)
+	if prose > 0.0:
+		blocks = _punch(blocks)
+		prose = _prose_scale(blocks)
+		if blocks[0].kind != "when":
+			top = _rule() + "\n"     # 放在 [center] 外面：紧跟在它后面，引擎会先空出一行
 	for i in blocks.size():
 		var b: Dictionary = blocks[i]
 		match String(b.kind):
 			"when":
 				out.append(_piece(b.text, SMALL, px, terms, fold, SOFT))
 				if i == 0 and not tile and blocks.size() > 1:
-					out.append("[hr width=78%% height=2 color=#%s align=center]" % LINE.to_html(false))
+					out.append(_rule())
 			"row":
 				out.append(_row(b, rows, px, step, most, terms, tile, fold))
 			"pair":
@@ -42,9 +53,37 @@ static func build(text: String, terms: Array, px: int, step: int, most: int, til
 			"note":
 				out.append(_piece(b.text, SMALL, px, terms, fold, SOFT))
 			_:
-				out.append(_piece(b.text, 1.0, px, terms, fold))
+				out.append(_piece(b.text, maxf(prose, 1.0), px, terms, fold))
 	var all := "\n".join(out)
-	return all if tile else "[center]%s[/center]" % all
+	return all if tile else "%s[center]%s[/center]" % [top, all]
+
+
+static func _rule() -> String:
+	return "[hr width=78%% height=2 color=#%s align=center]" % LINE.to_html(false)
+
+
+## 整张牌都没有数字行时，正文放大几倍；有数字行、分支、几档的 = 0，照原来排
+static func _prose_scale(blocks: Array[Dictionary]) -> float:
+	var ems := 0.0
+	for b in blocks:
+		if b.kind == "text":
+			ems += _ems(b.text)
+		elif b.kind != "when":
+			return 0.0
+	for row: Array in PROSE:
+		if ems <= row[0]:
+			return row[1] if ems > 0.0 else 0.0
+	return 0.0 if ems == 0.0 else 1.0
+
+
+## 只有一句、两个分句、后半句很短：前半句当时机，后半句单独放大
+static func _punch(blocks: Array[Dictionary]) -> Array[Dictionary]:
+	if blocks.size() != 1 or blocks[0].kind != "text":
+		return blocks
+	var parts := String(blocks[0].text).split("，")
+	if parts.size() != 2 or parts[1].length() > PUNCH_MAX or PUNCH_NOT.any(func(w: String) -> bool: return parts[1].begins_with(w)):
+		return blocks
+	return [{"kind": "when", "text": parts[0]}, {"kind": "text", "text": parts[1]}]
 
 
 static func _row(b: Dictionary, rows: int, px: int, step: int, most: int, terms: Array, tile: bool, fold: Callable) -> String:
@@ -124,7 +163,7 @@ static func _tiers(list: Array, px: int) -> String:
 static func _piece(text: String, scale: float, px: int, terms: Array, fold: Callable, color: Variant = null) -> String:
 	var size := _px(px, scale)
 	var laid: String = fold.call(text, size) if fold.is_valid() else text
-	var out := _numbers(laid, 1.2, px, terms) if color == null else Glossary.mark_rich(laid, terms)
+	var out := _numbers(laid, 1.2 * maxf(scale, 1.0), px, terms) if color == null else Glossary.mark_rich(laid, terms)
 	if color != null:
 		out = "[color=#%s]%s[/color]" % [(color as Color).to_html(false), out]
 	return out if scale == 1.0 else "[font_size=%d]%s[/font_size]" % [size, out]
