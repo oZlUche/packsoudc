@@ -257,6 +257,10 @@ static func from_dict(raw: Variant, items: ItemDatabase, per: int = PER_CHANCE) 
 		if c is Dictionary and int(c.get("total", 0)) > 0:
 			v.closings.append({"run": String(c.get("run", "")), "total": int(c["total"]), "auction": maxi(0, int(c.get("auction", 0)))})
 	for row in d.get("rows", []):
+		if row is Array and items != null:     # 退役了、有接班的换上
+			row = (row as Array).map(func(id: Variant) -> String:
+				var to := SaveReconcile.heir(StringName(String(id)), items) if not items.has_exact(StringName(String(id))) else &""
+				return String(to) if to != &"" else String(id))
 		var kept: Array = (row as Array).filter(func(id: Variant) -> bool: return items == null or items.get_def(StringName(String(id))) != null) if row is Array else []
 		if kept.is_empty():
 			v.chances += 1

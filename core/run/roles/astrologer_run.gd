@@ -222,7 +222,7 @@ static func _offer_traveler(session: SearchSession) -> void:
 		return
 	var draw := RandomNumberGenerator.new()
 	draw.seed = hash([session.rng.state, session.searches_done, "traveler"])
-	session.choice_from = "旅人座"
+	session.choice_from = UiText.t("role.traveler")
 	for i in 2:
 		var idx := MapRng.pick_index(weights, draw)
 		session.choices.append(pool[idx])

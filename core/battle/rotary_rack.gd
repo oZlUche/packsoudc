@@ -1,6 +1,6 @@
 ## 轮转架（[member ItemDef.pack] 的 `rack`，设计稿 docs/plans/2026-12-25-weather-stagger-handle.md）：架上的武器从左到右轮流出手。
 ##
-## 整件在这只包里、自己按间隔出手的武器都上架；按棋盘上最左边那一格排先后，一样左看谁靠上。带动别件的、被带动的不上架。
+## 算在这只包里的（伸出去的看 [BagStrap]：压着哪只包的格子最多就算哪只）、自己按间隔出手的武器都上架；按棋盘上最左边那一格排先后，一样左看谁靠上。带动别件的、被带动的不上架。
 ## 一件打完才轮到下一件：轮到的那件等「自己的间隔 ÷ 架上几件」就出手。耐力不够就原地等到够，不跳过；
 ## 缺的是别的（条件、次数），或者要的耐力比上限还多，照常算轮过一次。
 ## 接着别的武器出手的那一下，伤害 +[constant FOLLOW_PCT]%。
@@ -78,6 +78,15 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 				and part.rules.any(_timed) and not part.rules.any(_drives))
 		if not on.is_empty():
 			spec.racks.append(on)
+
+
+## 架上有同名的，名字前写上它第几个出手（和棋盘角上的数字一样）：不然战报里两把匕首分不清是谁打的
+static func number_twins(spec: CombatantSpec, names: Dictionary) -> void:
+	for on: Array in spec.racks:
+		var plain := on.map(func(uid: int) -> String: return String(names.get(uid, "")))
+		for i in on.size():
+			if plain[i] != "" and plain.count(plain[i]) > 1:
+				names[on[i]] = UiText.t("battle.rack_twin").format({"n": i + 1, "name": plain[i]})
 
 
 ## 估算：架上这件每秒出手的次数，是它自己出手时的几倍

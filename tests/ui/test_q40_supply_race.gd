@@ -35,6 +35,13 @@ static func frame_race(t: TestCase, root: Window) -> void:
 		S.cleanup("q40")
 
 
+## 背包装不下这件时，从后往前丢掉路上捡的东西，直到放得下；包和辅助武器不动
+static func _make_room(r: RunState, def: ItemDef) -> void:
+	var picked := r.board.items().filter(func(i: ItemInstance) -> bool: return not i.def.is_bag and not i.def.id in [&"chana", &"shortsword"])
+	while not r.board.can_admit(def) and not picked.is_empty():
+		r.board.remove((picked.pop_back() as ItemInstance).uid)
+
+
 static func _trip(t: TestCase,game,mode: String) -> void:
 	var f: GameFlow = game.flow
 	var r := _start(t,game,4)
@@ -111,6 +118,7 @@ static func _trip(t: TestCase,game,mode: String) -> void:
 						f.discard_loot()
 						t.check(r.board.get_item(uid)==null,"放弃")
 					else:
+						_make_room(r, rewards[0].def)     # 【构造】路上捡的随种子变，可能先把包塞满了
 						f.take_all_loot()
 						t.check(r.board.get_item(uid)!=null,"奖励占格")
 						t.check(f.save_and_quit() and f.continue_run(),"取货后存退")

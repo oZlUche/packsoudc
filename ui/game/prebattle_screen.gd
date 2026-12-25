@@ -1352,7 +1352,8 @@ func first_things() -> Array:
 		return out
 	var fight: Dictionary = flow.run.events.pending_battle.get("content", {})
 	if EliteOrigin.of(fight) != &"":
-		out.append([CodexMet.ELITE, FirstMetNote.rect_of.bind(_colossus_note)])
+		out.append([CodexMet.ELITE, func() -> Rect2:     # 那段字收在【详细】里时，指着【详细】
+			return FirstMetNote.rect_of((_colossus_note as Control) if _colossus_note.visible else (_detail_btn as Control))])
 	if not Terrain.of(fight).is_empty():
 		out.append([CodexMet.TERRAIN, FirstMetNote.rect_of.bind(_terrain_line)])
 	return out
