@@ -741,6 +741,8 @@ func _draw() -> void:
 	var at := to_view(center())
 	for lv in range(1, levels + 1):
 		_dashed_circle(at, gap * float(lv) * view_zoom, ink, width)
+	if layout != null and graph != null:     # 出征草图：环形图也看得见路怎么走；淡一些，不写类型
+		_draw_paths(Color(ink, ink.a * 0.55), width * 0.75)
 
 
 ## 圈 / 层线的颜色：美术给的墨色；213：底图是深底（机关沙漏）时换成纸色，墨色压在深底上看不见（UI 深浅规则）

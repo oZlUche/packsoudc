@@ -32,15 +32,14 @@ static func frame_character_page(t: TestCase, root: Window) -> void:
 	t.is_null(setup.screen_slab(), "不再是整块石板")
 	t.not_null(setup.get_node_or_null(^"PaintedContent"), "内容区铺满全屏（大厅背景上）")
 	t.eq(setup._grooves.size(), 3, "三栏三块板")
-	for i in setup._grooves.size():     # 选人页 B（作者 10-31 11:56）：左中两栏基地木框羊皮纸；补充一：棋盘栏照 #393 不垫底
-		t.eq((setup._grooves[i] as PanelContainer).theme_type_variation, UiTheme.PANEL_BARE if i == 2 else UiTheme.PANEL_HOME_PLAQUE, "第 %d 栏的板" % (i + 1))
+	for i in setup._grooves.size():     # 出征草图：三栏都直接坐在竖卡的纸上，不再各垫一块
+		t.eq((setup._grooves[i] as PanelContainer).theme_type_variation, UiTheme.PANEL_BARE, "第 %d 栏的板" % (i + 1))
 	t.check(not setup._character_btns.is_empty() and setup._character_btns.all(func(b: Button) -> bool:
 		return b.theme_type_variation == UiTheme.BUTTON_SETUP_CHAR and b.toggle_mode and b.custom_minimum_size.y == setup.CHAR_KEY_H), "选人页 B：角色名单是基地平头木键")
 	t.check(setup._character_btns[setup.character_index].button_pressed, "选中的那颗按下（深色木）")
 	t.check(setup._preset_btns.all(func(b: Button) -> bool: return b.theme_type_variation == UiTheme.BUTTON_PRESET_TAG and b.custom_minimum_size.y == PresetTag.H), "285：预设是中栏一列挂牌（同仓库页签一副皮）")
-	t.eq(setup._grooves[1].size_flags_horizontal, Control.SIZE_SHRINK_BEGIN, "255：中栏定宽，不再撑满")
-	t.eq(setup._grooves[1].custom_minimum_size.x, setup.mid_width(), "255：中栏宽 = 设计宽减页边、两栏与栏距")
-	t.eq(setup._grooves[2].size_flags_horizontal, Control.SIZE_SHRINK_END, "棋盘栏贴右")
+	t.eq(setup._grooves.map(func(g: Control) -> float: return g.custom_minimum_size.x), [setup.ROSTER_W, setup.STATS_W, setup.SKILL_W], "名单、属性两栏定宽，技能栏至少这么宽")
+	t.eq(setup._grooves[2].size_flags_horizontal, Control.SIZE_EXPAND_FILL, "技能栏吃掉剩下的宽")
 	t.eq((setup._grooves[0].get_parent() as HBoxContainer).get_theme_constant("separation"), setup.COL_GAP, "三栏间距一律 %d（10-27 左栏拓宽后 36 → 24）" % setup.COL_GAP)
 	# 作者 2026-10-17：选人大厅白天版定稿 —— 浅底；直接写在背景上的标题墨字，凹槽板里照旧浅色字
 	t.eq(setup.find_children("PaintedBackdrop", "TextureRect", true, false).size(), 1, "大厅背景画铺上了")
@@ -61,7 +60,8 @@ static func frame_character_page(t: TestCase, root: Window) -> void:
 			t.eq((pics[0] as TextureRect).texture, UiTheme.art(art_name), "第 %d 页是自己那幅" % (page + 1))
 		var tone := UiTheme.art_tone(art_name) if has_art else UiTheme.TONE_DARK
 		t.eq(UiTheme.tone_at(setup._area), tone, "第 %d 页内容区按画的深浅" % (page + 1))
-		t.eq(setup._title.text, UiText.t(setup.PAGE_TITLES[page]), "第 %d 页标题牌跟着换字（石牌浅底墨字，不随画变）" % (page + 1))
+		t.eq(setup._title.text, UiText.t("setup.page_1"), "第 %d 页：标题牌三页一样" % (page + 1))
+		t.eq(setup._steps.keys.map(func(b: Button) -> bool: return b.button_pressed), range(3).map(func(k: int) -> bool: return k == page), "顶上三步：按下的是第 %d 步" % (page + 1))
 	var groove_label := UiTheme.make_label("x", 15, UiPalette.DIM)
 	setup._grooves[0].add_child(groove_label)
 	t.check(groove_label.get_theme_color("font_color") != UiPalette.DIM, "选人页 B：木框羊皮纸里的字换墨色")
@@ -70,9 +70,9 @@ static func frame_character_page(t: TestCase, root: Window) -> void:
 	for i in flow.characters.size():
 		setup.choose_character(i)
 		var ch: CharacterDef = setup.character()
-		t.eq(setup._grooves[2].custom_minimum_size.x, 9 * InventoryView.CELL + 2.0 * (setup.RIGHT_PAD + BoardFrame.box("player", false).content_margin_left), "%s：255 棋盘栏按九格定宽（227：加皮带框两边的缩进）" % ch.id)
+		t.eq(setup._grooves[1].custom_minimum_size.x, setup.STATS_W, "%s：棋盘在中栏，栏宽不跟着变" % ch.id)
 		var texts: Array[String] = []
-		for l in _labels(setup._card) + _labels(setup._preview_host):
+		for l in _labels(setup._card) + _labels(setup._skill_box) + _labels(setup._preview_host):
 			texts.append(l.text)
 		t.check(not texts.has(Names.description_of(ch)), "%s：选人页 B（作者 11:29）角色说明删了" % ch.id)
 		t.check(not texts.has(UiText.t("setup.character")), "%s：铭牌不写「角色」" % ch.id)

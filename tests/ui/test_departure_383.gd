@@ -1,4 +1,4 @@
-## 报告 383（作者 2026-11-22 23:49）：出征三屏 —— 一 选人 / 吃饭 / 选神三条折叠横条（默认折叠、沿用上一局、同一时间只展开一条），
+## 报告 383（作者 2026-11-22 23:49）：出征三屏 —— 一 选人 / 吃饭 / 选神几张并排的竖卡（12-25 照草图从横条改来；进来展开角色、沿用上一局、同一时间只展开一条），
 ## 二 配道具（多了科技发的随身技能），三 地图、难度、材料倾向；原第四页取消；军需牌删了，局外加成并进角色卡的数字
 extends RefCounted
 
@@ -37,7 +37,7 @@ static func _free_mode(setup) -> bool:
 
 
 static func frame_three_screens_and_bars(t: TestCase, root: Window) -> void:
-	t.begin("383 · 三屏；第一屏只有角色一条时也是折叠横条，头上写头像和角色名；点开是原来的三栏；没开的食物 / 信仰不出")
+	t.begin("383 · 三屏；第一屏角色竖卡进来就展开；收着时卡身写头像和角色名；没开的食物 / 信仰不出；顶上三步能点")
 	var game = _game(root)
 	var flow: GameFlow = game.flow
 	flow.new_run()
@@ -46,23 +46,32 @@ static func frame_three_screens_and_bars(t: TestCase, root: Window) -> void:
 	t.eq(setup._pages.size(), 3, "三页")
 	t.eq(setup.last_page(), 2, "第三页是最后一页")
 	t.eq(setup._title.text, "出征准备", "第一页标题「出征准备」")
-	var ch_bar: FoldBar = setup.bar(setup.BAR_CHARACTER)
-	t.check(ch_bar != null and ch_bar.visible and not ch_bar.open, "角色横条在、默认折叠")
+	var ch_bar: FoldCard = setup.bar(setup.BAR_CHARACTER)
+	t.check(ch_bar != null and ch_bar.visible and ch_bar.open and setup._char_row.is_visible_in_tree(), "角色卡在、进来就展开")
 	t.check(not setup.bar(setup.BAR_MEAL).visible and not setup.bar(setup.BAR_FAITH).visible, "食堂没开、万神院没到：只有角色一条")
 	var head := ch_bar.summary.find_child("HeadText", true, false) as Label
-	t.check(head != null and head.text == Names.of(setup.character()), "折叠时写角色名（%s）" % [head.text if head != null else ""])
+	t.check(head != null and head.text == Names.of(setup.character()), "收着时写角色名（%s）" % [head.text if head != null else ""])
 	t.eq(ch_bar.summary.find_children("*", "PortraitSlot", true, false).size(), 1, "和头像")
-	t.check(not setup._char_row.is_visible_in_tree(), "三栏收着")
-	ch_bar.press()
-	t.check(ch_bar.open and setup._char_row.is_visible_in_tree(), "点头展开：角色列表、角色卡、棋盘预览")
 	setup.choose_character(1 if setup._characters.size() > 1 else 0)
 	t.eq((ch_bar.summary.find_child("HeadText", true, false) as Label).text, Names.of(setup.character()), "换了角色，头上的名字跟着变")
 	ch_bar.press()
-	t.check(not ch_bar.open and not setup._char_row.is_visible_in_tree(), "再点收起")
+	t.check(ch_bar.open, "再点不收：总有一张开着")
+	var stops := func() -> Array: return setup._steps.keys.map(func(b: Button) -> bool: return not b.disabled)
+	t.eq(stops.call(), [true, false, false], "没去过的步点不了")
+	setup.go_step(2)
+	t.eq(setup.page(), 0, "也跳不过去")
 	t.eq(Bare.audit(setup._pages[0], "setup383"), [] as Array[String], "第一屏不裸字")
 	t.check(setup.next_page() and setup.page() == 1, "继续到配道具")
 	t.check(setup.next_page() and setup.page() == 2, "继续到地图")
 	t.eq(setup._enter_btn.text, UiText.t("setup.depart"), "第三页是「出发」")
+	var entry: int = setup.preview().entry_ids()[0]
+	setup.pick_spawn(entry)
+	var seed_was: int = setup.run_seed
+	(setup._steps.keys[0] as Button).pressed.emit()
+	t.eq(setup.page(), 0, "点第一步回到第一页")
+	t.eq(stops.call(), [true, true, true], "去过的步都能点")
+	(setup._steps.keys[2] as Button).pressed.emit()
+	t.eq([setup.page(), setup.run_seed, setup.spawn_id], [2, seed_was, entry], "再点第三步：同一张图、挑的出生点还在")
 	game.queue_free()
 	Support.cleanup("char")
 
@@ -76,30 +85,54 @@ static func frame_all_bars_fit(t: TestCase, root: Window) -> void:
 	flow.new_run()
 	var setup = game.base()
 	for id in [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH]:
-		t.check(setup.bar(id).visible and not setup.bar(id).open, "%s：在、折叠" % id)
+		t.eq([setup.bar(id).visible, setup.bar(id).open], [true, id == setup.BAR_CHARACTER], "%s：在；进来开着的是角色" % id)
 	t.eq(setup.meal_head_text(), UiText.t("canteen.empty_chip"), "锅空：食物横条写空锅")
 	t.eq(setup.faith_head_text(), "无信者", "没选过神：无信者")
 	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
 	var top: float = setup.PAGE_MARGIN + setup._title.get_parent().get_combined_minimum_size().y + setup.PAGE_SEP
-	var nav_top: float = design_h - 36.0 - setup.NAV_BTN_H - setup.BAR_GAP
+	var nav_top: float = design_h - setup.NAV_BOTTOM - setup.NAV_BTN_H
 	for id in [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH]:
 		setup.open_bar(id)
-		setup._fit_bars_beside_nav()
 		var opened: Array = [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH].filter(func(k): return setup.bar(k).open)
 		t.eq(opened, [id], "只展开 %s" % id)
 		var h: float = (setup._bar_col as Control).get_combined_minimum_size().y
-		t.check(top + h <= design_h - 36.0, "%s 展开：不越出屏（%.0f ≤ %.0f）" % [id, top + h, design_h - 36.0])
-		# 作者 12-10 横条加高到 96：落到右下大键那么低的横条右端让开键，没落到的满宽
-		var y: float = top
-		for k in [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH]:
-			var b: FoldBar = setup.bar(k)
-			var bh: float = b.get_combined_minimum_size().y
-			var want := int(setup.NAV_SIDE) if y + bh > nav_top else 0
-			t.eq(b.right_room(), want, "%s 展开时 %s：%s" % [id, k, "让开右下的键" if want > 0 else "满宽"])
-			y += bh + setup.BAR_GAP
-		if id == setup.BAR_CHARACTER:
-			t.check(setup.bar(setup.BAR_FAITH).right_room() > 0, "展开角色那条：最下面的信仰横条落到键那么低，右端让开")
-	t.eq(setup.bar(setup.BAR_FAITH).right_room(), 0, "信仰展开时它在最下、头在上面：满宽")
+		t.check(top + h <= nav_top, "%s 展开：不压右下的键（%.0f ≤ %.0f）" % [id, top + h, nav_top])
+		var w: float = (setup._bar_col as Control).get_combined_minimum_size().x
+		t.check(w <= 1600.0 - 2.0 * setup.PAGE_MARGIN, "%s 展开：设计宽摆得下（%.0f；三栏 %s）" % [id, w, setup._grooves.map(func(g: Control) -> float: return g.get_combined_minimum_size().x)])
+	game.queue_free()
+	Support.cleanup("char")
+
+
+## 出征草图：点名单换角色，带上的留着；仓库上面的分类只压灰、翻页还在
+static func frame_keep_on_switch(t: TestCase, root: Window) -> void:
+	t.begin("出征草图 · 换角色时放得下的道具留在身上、放不下的回仓库；仓库四类筛选")
+	var game = _game(root)
+	var flow: GameFlow = game.flow
+	var small := ItemInstance.create(flow.items.get_def(&"bandage"))
+	flow.meta.warehouse.try_add(small)
+	flow.new_run()
+	var setup = game.base()
+	var total: int = flow.meta.warehouse.items().size() + setup.carried().size()
+	t.check(setup.carry_in(small.uid), "带上一件")
+	var from: Vector2i = small.origin
+	setup.switch_character(1)
+	t.eq(setup.character_index, 1, "换了人")
+	t.check(setup.board.get_item(small.uid) != null, "带上的还在身上")
+	t.eq(small.origin, from, "还在原来那格")
+	setup.choose_character(0)
+	t.check(setup.board.get_item(small.uid) == null and flow.meta.warehouse.get_item(small.uid) != null, "脚本换人照旧清空，回仓库")
+	var big := ItemInstance.create(flow.items.get_def(&"tower_shield"))
+	flow.meta.warehouse.try_add(big)
+	var lost: Array[String] = setup._lay_kept({big.uid: {"id": "tower_shield", "origin": [99, 99], "rot": 0}, small.uid: RepeatTrip.row_of(small)})
+	t.eq(setup.carried().size() + lost.size(), 2, "每件要么在身上、要么报出来")
+	t.eq(flow.meta.warehouse.items().size() + setup.carried().size(), total + 1, "一件不多、一件不少")
+	setup.show_page(1)
+	setup.choose_filter(1)
+	t.check(setup._warehouse_pages.filter_now.call(big.def) and not setup._warehouse_pages.filter_now.call(small.def), "装备：盾亮着、绷带压灰")
+	setup.choose_filter(2)
+	t.check(setup._warehouse_pages.filter_now.call(small.def), "消耗品：绷带亮着")
+	setup.choose_filter(0)
+	t.check(not setup._warehouse_pages.filter_now.is_valid(), "全部：不筛")
 	game.queue_free()
 	Support.cleanup("char")
 
@@ -112,8 +145,8 @@ static func frame_faith_bar(t: TestCase, root: Window) -> void:
 	t.check(Pantheon.unlock(flow.meta, &"brute"), "396：先在万神院解锁蛮神的神殿")
 	flow.new_run()
 	var setup = game.base()
-	var fb: FoldBar = setup.bar(setup.BAR_FAITH)
-	t.check(fb.visible and not fb.open, "信仰横条在、折叠")
+	var fb: FoldCard = setup.bar(setup.BAR_FAITH)
+	t.check(fb.visible and not fb.open, "信仰卡在、收着")
 	t.check(setup.open_bar(setup.BAR_FAITH) and setup.faith_panel() != null, "展开：神龛一排")
 	var gods := Pantheon.gods(flow.faith_defs)
 	var open_god: StringName = &""

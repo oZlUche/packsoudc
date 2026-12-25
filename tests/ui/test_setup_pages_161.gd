@@ -62,7 +62,7 @@ static func frame_three_pages(t: TestCase, root: Window) -> void:
 	var big: PortraitSlot = setup._portrait
 	t.check(big != null and big.get_parent().get_parent() == setup._card and big.get_parent().get_index() == 0 and big.get_index() == 0, "角色卡第一行打头是大头像")
 	t.check(big != null and big.get_parent().get_child(1) is StatSealPlate, "铭牌在它右边")
-	t.check(big != null and big.custom_minimum_size == Vector2(160, 160), "大头像 160×160")
+	t.check(big != null and big.custom_minimum_size == Vector2.ONE * setup.CARD_PORTRAIT, "大头像 %d 见方" % setup.CARD_PORTRAIT)
 	t.check(big != null and (big.picture.texture if big.picture != null else null) == Nameplate.character_face(ch.id), "大头像 = 这个角色的肖像")
 
 	# 换角色：卡和预览跟着变

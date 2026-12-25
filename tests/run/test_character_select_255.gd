@@ -267,7 +267,6 @@ static func frame_select_screen(t: TestCase, root: Window) -> void:
 			flow.meta.grant_unlock(gch.grants_unlock)
 	flow.new_run()
 	var setup = game.base()
-	setup.open_bar(setup.BAR_CHARACTER)     # 383：角色那条默认折叠，点开才是三栏
 	_lay_out(game)
 	var rects: Array = []
 	var widths := {}
@@ -278,10 +277,10 @@ static func frame_select_screen(t: TestCase, root: Window) -> void:
 		widths[ch.board_size.x] = true
 		rects.append(setup._grooves.map(func(g: Control) -> Rect2: return g.get_global_rect()))     # 补充一（游戏测试 v4.48）：高也算
 		var frame: Control = setup._preview_view.get_parent()
-		var col: Control = setup._grooves[2]
+		var col: Control = setup._grooves[1]
 		var left_pad: float = frame.global_position.x - col.global_position.x
 		var right_pad: float = col.global_position.x + col.size.x - (frame.global_position.x + frame.size.x)
-		t.check(absf(left_pad - right_pad) <= 1.0, "%s（%d 格）：棋盘在右栏里居中（左 %.0f / 右 %.0f）" % [ch.id, ch.board_size.x, left_pad, right_pad])
+		t.check(absf(left_pad - right_pad) <= 1.0, "%s（%d 格）：棋盘在中栏里居中（左 %.0f / 右 %.0f）" % [ch.id, ch.board_size.x, left_pad, right_pad])
 		t.eq((setup._stat_plate as StatSealPlate).captions(), ["生命", "耐力", "耐力回复", "体力"], "%s：铭牌里四格属性" % ch.id)
 		var entries: Array = setup._entries
 		var pins := ch.fixed_items.size()     # 256：马库斯带军功牌
@@ -342,11 +341,11 @@ static func frame_select_screen(t: TestCase, root: Window) -> void:
 	t.eq(setup._preview_view.inventory.bags().size(), 0, "预览只画形状不画包")
 	t.eq(_pinned(setup.board).size(), 1, "第二页的棋盘上也钉着随身之物")
 	t.check(not setup.carried().any(func(i: ItemInstance) -> bool: return i.is_pinned()), "它不算带入")
-	# 卡装得下：中栏的板子底边不压到右下角那两颗石键上沿
-	var mid: Control = setup._grooves[1]
-	var bottom := mid.global_position.y + mid.size.y
+	# 卡装得下：角色卡底边不压到右下角那两颗键上沿
+	var mid: Control = setup.bar(setup.BAR_CHARACTER)     # 三样全有的在卡里竖着滚，卡自己不变高
+	var bottom: float = setup.PAGE_MARGIN + setup._title.get_combined_minimum_size().y + setup.PAGE_SEP + mid.get_combined_minimum_size().y
 	var vh := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
-	t.check(bottom <= vh - setup.PAGE_MARGIN, "三样全有的卡装得下（底边 %.0f ≤ %.0f）" % [bottom, vh - setup.PAGE_MARGIN])
+	t.check(bottom <= vh - setup.NAV_ROOM, "三样全有的卡装得下（底边 %.0f ≤ %.0f）" % [bottom, vh - setup.NAV_ROOM])
 	game.queue_free()
 	Support.cleanup("setup255")
 

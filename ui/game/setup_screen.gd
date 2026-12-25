@@ -24,7 +24,7 @@
 ## 挑一套就把它的道具免费放进初始包：不从仓库拿、不算带入预算与件数上限、拖不进仓库 / 地上（只能在棋盘上挪），出发时带着走。
 ## 预设是底线（094）：仓库空也有一套能打的
 ##
-## **383（作者 2026-11-22 23:49 定）**：还是三屏、顺序照旧 —— 一 出征准备（选人、吃饭、选神三条折叠横条 [FoldBar]，进来都折叠、
+## **383（作者 2026-11-22 23:49 定）**：还是三屏、顺序照旧 —— 一 出征准备（选人、吃饭、选神三条折叠横条 [FoldCard]，进来都折叠、
 ## 沿用上一局的选择，同一时间只展开一条）→ 二 配道具（多了科技每局发的随身技能，原在基地军需牌上）→ 三 地图、难度、材料倾向
 ##（材料倾向从原第四页「本次准备」挪来，仍跟着选中的地图变）。原第四页取消；科技的局外加成并进角色卡的数字，悬停看来源
 extends GameScreen
@@ -116,6 +116,8 @@ var _preview_key: String = ""
 ## 182：点入口时屏幕正中弹的提示窗
 ## 出生点悬浮窗（作者 11-28）：停到旗上出的小纸签（[SpawnTip]）；「出发」上面那行原因
 var _spawn_tip: SpawnTip = null
+## 地图底下那行：挑的是哪个出生点
+var _spawn_line: Label = null
 var _why: Label = null
 ## 180：上次挑的图 / 规模记在局外旗标里（旗标只存整数：图记 order + 1、规模记下标 + 1）；466 起难度记 [member MetaState.last_pact]
 const FLAG_LAST_MAP := &"last_map"
@@ -149,25 +151,23 @@ var _stamina: StatsStrip = null
 ## 226 批一：「出发」上面那句常显的话（出发不了的原因、空手提示、军需官发的）—— 本地红字行删了：
 ## 变了才走一次告示卷轴，平时写在「出发」的悬浮窗里（[method status_text]）
 var _status := ""
-## 标题前面那段空（第三页 = [constant PAPER_INSET]，让开地图纸的毛边）
-var _title_indent: Control = null
 ## 161：右下角「继续 / 出发」与「返回」
 var _enter_btn: Button
 var _back_btn: Button
 ## 161：三页（0 选角色、1 配道具、2 选地图与难度）与现在是哪页
-## 221 F1：每页的标题（UiText 键，用时按当前语言取）
-const PAGE_TITLES: Array[String] = ["setup.page_1", "setup.page_2", "setup.page_3"]
+## 三步导航上各步的名目（UiText 键，用时按当前语言取）；页标题三页都是「出征准备」
+const STEP_TITLES: Array[String] = ["setup.step_1", "setup.step_2", "setup.step_3"]
 const PAGE_MAP := 2
 ## 出生点悬浮窗 §2（作者 11-28）：「出发」上面那行原因的颜色（深黄铜）
 const WHY_COLOR := Color("6d4a1c")
-## 383：第一屏的三条折叠横条（id → [FoldBar]）与它们所在的那一列
+## 383：第一屏的三条折叠横条（id → [FoldCard]）与它们所在的那一列
 const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
 const BAR_SPECIALTY := &"specialty"     # FACTION-01
-const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
+const BAR_GAP := 12
 var _bars: Dictionary = {}
-var _bar_col: VBoxContainer = null
+var _bar_col: HBoxContainer = null
 ## 角色那条展开后的三栏（原第一页）
 var _char_row: HBoxContainer = null
 var _faith_box: VBoxContainer = null
@@ -175,7 +175,7 @@ var _faith_panel = null
 ## 配道具页棋盘板里那一行随身技能
 var _belt_row: HBoxContainer = null
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
-const HEAD_PORTRAIT := 64     # 作者 12-10 横条加高到 96：头像 56 → 64
+const HEAD_PORTRAIT := 88     # 收着的卡身正中那张头像 / 神徽
 ## 左栏小悬浮窗（规模章、预设等停上去时摆在右边那张；456 前也给材料倾向签用，变量名沿用）
 var _bias_tip: PanelContainer = null
 var _bias_tip_label: Label = null
@@ -202,10 +202,12 @@ const SCALE_SEAL_GAP := 10
 const SCROLL_GUTTER := 16
 ## 整屏内容区的边距、底下留给两颗大按钮的高、标题与页之间的空
 const PAGE_MARGIN := 36
+## 底栏离屏边
+const NAV_BOTTOM := 28.0
 const NAV_ROOM := 140
 const PAGE_SEP := 14
 ## 180 定稿：第二页两块框的内边距、页签挂牌高、地图条目 / 规模条目高、右下两颗按钮高（280 B：三页按钮组同一个位置，第三页不再跟纸沿左挪）
-const FRAME_INSET := 44
+const FRAME_INSET := 30
 const TAB_TAG_H := 60.0
 const MAP_ENTRY_H := 60.0
 ## 285：中栏挂牌一屏放几块（不带 + 7 套）、块间距
@@ -214,27 +216,27 @@ const PRESET_TAG_GAP := 6
 ## 285：第二页一行三块（行囊板 | 预设挂牌 | 仓库框）的间距（两块时是 36；中间多了一列挂牌，收窄免得仓库框出屏）
 const KIT_ROW_GAP := 20
 const MAP_SUB_H := 44.0
-## 作者 12-06（样图 C2）：「继续 / 出发」窄而高、更醒目 290 × 150
-const NAV_BTN_H := 150.0
-const GO_BTN_W := 290.0
-## 作者 12-06（样图 R1）：「返回」= 同高的竖框，框里只有一个左三角
-const BACK_BTN_W := 96.0
-## 右下两颗大键连键距、再空一道：落到键那么低的横条右端让出这么宽（作者 12-10 横条加高）
-const NAV_SIDE := BACK_BTN_W + 16.0 + GO_BTN_W + 16.0
-## QA-Departure-Funds：携款便条下沿离两颗键上沿至少留多少
-const NAV_CLEAR := 12.0
+## 右下两颗大键（草图 preparation.html 的底栏，作者 12-25 开工）：和三步导航一起收矮，让出来的高给上面的内容
+const NAV_BTN_H := 84.0
+const GO_BTN_W := 240.0
+## 作者 12-06（样图 R1）：「返回」= 同高的方框，框里只有一个左三角
+const BACK_BTN_W := 84.0
 const BACK_ARROW_R := 22
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
 var _pages: Array[Control] = []
 var _page: int = 0
 var _title: TitlePlate = null
+## 顶上三步导航，与去到过的最后一步
+var _steps: StepBar = null
+var _reached := 0
 ## 161：第一页的角色卡与棋盘预览；第三页右上只写角色名（180 补二）
 var _card: VBoxContainer = null
 ## 214：角色卡顶上的大头像
 var _portrait: PortraitSlot = null
-const CARD_PORTRAIT := 160
+const CARD_PORTRAIT := 104
 var _preview_host: VBoxContainer = null
+var _skill_box: VBoxContainer = null
 var _preview_view: InventoryView = null
 var _summary: Label = null
 ## 179：整屏的内容区（[method GameScreen._painted_screen]：场地背景上，不再是石板）
@@ -260,23 +262,19 @@ var _gifted: Dictionary = {}
 ## P07-L1-19：这一页卸下的借包（只留在这一页，不进包架、仓库、地上；换角色、离开就没了）
 var _loans_off: Array = []
 var _loans_box: P07ExpeditionBagsBox = null
-## 179：右栏板的内边距（作者 10-31：不垫底）
-const RIGHT_PAD := 10
-## 选人页 B（作者 10-31 11:56）：左、中两栏木框羊皮纸板（[constant UiTheme.PANEL_HOME_PLAQUE]）的内边距
-const HALL_INSET := 30
-## 255（作者 2026-10-26 10:51）：三栏定宽，不随棋盘宽窄变 —— 左按角色名纸条（连皮框 312；稿子的 260 放不下「安德烈乌斯」）、右按最宽的九格棋盘、中栏是剩下的；不足九格的棋盘在右栏里居中
-const LEFT_W := 308     # 选人页 B：名单换木键、字小了，让出的 28 给中栏
-const COL_GAP := 24     # 作者 10-27「太窄了，向右拓宽一些」：左栏 312 → 336，让出的 24 来自两道栏距（中栏宽不变，英文最长的卡照样装得下）
+## 第一页角色卡展开后三栏：名单 | 属性和棋盘 | 技能。前两栏定宽，换角色不动；技能吃掉剩下的
+const ROSTER_W := 216.0
+const STATS_W := 424.0
+const COL_GAP := 16
 const BOARD_MAX_W := CharacterDef.BOARD_MAX_W
+## 技能说明至少这么宽就能排（再宽自己撑开）
+const SKILL_W := 324.0
 ## 255 补充二：第二页棋盘下的包架横排几格（九种以内一行）
 const RACK_COLUMNS := 9
-## 255 补充一：中栏（角色卡）定高 —— 英文最长的那张（游戏测试 v4.49：安德烈乌斯 / 布鲁图斯 814）放得下、底边不过页边；
-## 内容再长栏会被顶高，`test_character_select_255` 中英文都比一遍会红
-const CARD_H := 760     # 选人页 B：铭牌并进属性、那排蜡板删了
-## 255 补充一：右栏（棋盘预览）定高 —— 六行棋盘、题字、图例、首次赠包签都在时那么高（七行以上的棋盘才再长）；258：按大档字号算（原 560）
-const PREVIEW_H := 576
+## 棋盘预览（连皮带框）最高占这么多，格子按它和栏宽取小
+const PREVIEW_H := 270.0
 ## 383：棋盘预览缩格子最小到几
-const PREVIEW_MIN_CELL := 36.0
+const PREVIEW_MIN_CELL := 24.0
 ## 255：角色卡里的几样尺寸 —— 小牌间 10；小牌 ≤ 180 宽；条目行间 8
 const STAT_GAP := 10
 const TILE_MAX_W := 180.0
@@ -316,12 +314,16 @@ func open(_payload: Dictionary) -> void:
 	_area.add_child(margin)
 	var col := _vbox(PAGE_SEP)
 	margin.add_child(col)
-	_title = TitlePlate.new()     # 226 批二：页标题刻在标题牌上（页码去掉，翻页计数在右下角按钮上）
-	_title.wood = true     # 选人页 B（作者 11:56「左上角跟着更新」）：三页的标题牌都是木框羊皮纸
-	var title_row := _hbox(0)
-	_title_indent = Control.new()     # 180 定稿：第三页让开地图纸的毛边
-	title_row.add_child(_title_indent)
+	_title = TitlePlate.new(UiText.t("setup.page_1"))
+	_title.wood = true     # 选人页 B（作者 11:56「左上角跟着更新」）：木框羊皮纸
+	var title_row := _hbox(20)
 	title_row.add_child(_title)
+	var step_names: Array[String] = []
+	for key in STEP_TITLES:
+		step_names.append(UiText.t(key))
+	_steps = StepBar.new().setup(step_names)
+	_steps.asked.connect(go_step)
+	title_row.add_child(_steps)
 	col.add_child(title_row)
 	_chapters = map_chapters()
 	_pages.clear()
@@ -338,6 +340,7 @@ func open(_payload: Dictionary) -> void:
 	joint_service = JointServices.IMPRINT if ImprintSample.used(flow.meta) else JointServices.last(flow.meta.commissions)     # JOINT-02
 	_sync_bars()
 	_refresh()
+	bar(BAR_CHARACTER).set_open(true)
 	show_page(0)
 	if _payload.get("quick_depart", false):
 		_payload.erase("quick_depart")
@@ -362,110 +365,71 @@ static func fit_cell(cols: int) -> float:
 	return floorf(BOARD_MAX_W * InventoryView.CELL / float(cols))
 
 
-## 255：右栏宽 = 九格棋盘 + 皮带框两边的缩进 + 凹槽内边距（作者 10:51：最宽九格定死，窄的棋盘居中）
-static func right_width() -> float:
-	return BOARD_MAX_W * InventoryView.CELL + 2.0 * (RIGHT_PAD + BoardFrame.box("player", false).content_margin_left)
-
-
-## 255：中栏宽 = 设计宽减去页边、左右两栏与两道栏距（定死，不撑不缩）
-static func mid_width() -> float:
-	var w := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1600))
-	return w - 2.0 * PAGE_MARGIN - LEFT_W - right_width() - 2.0 * COL_GAP
-
-
-## 角色卡里面能用的宽（中栏减两边木框）
-static func card_width() -> float:
-	return mid_width() - 2.0 * HALL_INSET
-
-
-## 选人页 B：第一页三栏的木框羊皮纸板（浅底墨字）
-static func _hall_board(inset: int) -> PanelContainer:
-	return UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_HOME_PLAQUE, inset, inset, inset, inset)
-
-
-## 161 第一页：角色列表 | 角色卡 | 棋盘预览（只看不拖）。
-## 179：三栏各坐一块凹槽板、间距 36；中栏撑满左右两栏之间，右栏（棋盘）贴右边
+## 角色卡展开的三栏（草图第一页）：名单 | 头像、属性和棋盘形状 | 技能。都直接坐在卡纸上
 func _build_char_row() -> HBoxContainer:
 	var row := _hbox(COL_GAP)
 	_grooves.clear()
-	var left_board := _hall_board(HALL_INSET)     # 选人页 B（作者 10-31 11:56）：三栏都是基地木框羊皮纸，不再垫皮
-	left_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(left_board)
-	var left := _vbox(8)
-	left.custom_minimum_size.x = LEFT_W - 2 * HALL_INSET     # 255 补充一：左栏连皮框共 260（原来里面就 232、整栏 320，三栏加起来顶出屏右沿）
-	left_board.add_child(left)
-	_char_scroll = ScrollContainer.new()     # 角色多到一栏放不下：名单自己滚，左栏不比角色卡高
+	var boards: Array[PanelContainer] = []
+	for w in [ROSTER_W, STATS_W, SKILL_W]:
+		var b := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_BARE, 0, 0, 0, 0)
+		b.custom_minimum_size.x = w
+		row.add_child(b)
+		boards.append(b)
+	boards[2].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_char_scroll = ScrollContainer.new()     # 角色多到一栏放不下：名单自己滚
 	_char_scroll.name = "RosterScroll"
 	_char_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_char_scroll.follow_focus = true
-	left.add_child(_char_scroll)
+	_char_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	boards[0].add_child(_char_scroll)
 	_char_box = _vbox(8)     # 226 批二：段头「角色」与缺数据那句删了
 	_char_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_char_scroll.add_child(_char_box)
-	var mid_board := _hall_board(HALL_INSET)
-	mid_board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # 255：定宽，不再撑满
-	mid_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	mid_board.custom_minimum_size = Vector2(mid_width(), CARD_H)     # 255 补充一（游戏测试 v4.48）：高也不随角色 / 语言变
-	row.add_child(mid_board)
+	var stats := _vbox(12)
+	boards[1].add_child(stats)
 	_card = _vbox(CARD_SEP)
-	_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mid_board.add_child(_card)
-	var right_board := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_BARE, RIGHT_PAD, RIGHT_PAD, RIGHT_PAD, RIGHT_PAD)     # 作者 10-31：去掉黑底，棋盘直接立在底上（选人页 B 补充一：照旧）
-	right_board.size_flags_horizontal = Control.SIZE_SHRINK_END
-	right_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	right_board.custom_minimum_size = Vector2(right_width(), PREVIEW_H)     # 255：按九格定宽；补充一：高按六行棋盘 + 题字 + 图例 + 赠包签定死
-	row.add_child(right_board)
+	stats.add_child(_card)
 	_preview_host = _vbox(8)
-	right_board.add_child(_preview_host)
-	_grooves.append_array([left_board, mid_board, right_board])
+	stats.add_child(_preview_host)
+	_skill_box = _vbox(ENTRY_GAP)
+	boards[2].add_child(_skill_box)
+	_grooves.append_array(boards)
 	return row
 
 
-## 383 第一屏：三条折叠横条 —— 角色（总有）、食物（食堂开了才有）、信仰（万神院到了才有）；进来都折叠，同一时间只展开一条
+## 第一页：并排几张竖卡 —— 角色（总有）、食物（食堂开了才有）、信仰（万神院到了才有）、阵营专精；进来展开角色，同一时间只展开一张
 func _build_character_page() -> Control:
-	_bar_col = _vbox(BAR_GAP)
-	_bar_col.name = "Bars"
+	_bar_col = _hbox(BAR_GAP)
+	_bar_col.name = "Cards"
 	_bars.clear()
 	_char_row = _build_char_row()
-	_add_bar(BAR_CHARACTER, _char_row)
+	_add_bar(BAR_CHARACTER, UiText.t("setup.character"), _char_row)
 	_meal_box = _vbox(6)     # 355 第二批：这一锅（原第四页）
 	_meal_box.name = "MealBlock"
-	_add_bar(BAR_MEAL, _bar_paper(_meal_box))
-	_faith_box = _vbox(10)
+	_add_bar(BAR_MEAL, UiText.t("setup.card_meal"), _meal_box)
+	_faith_box = _vbox(16)
 	_faith_box.name = "FaithBlock"
-	_add_bar(BAR_FAITH, _faith_box)
+	_add_bar(BAR_FAITH, UiText.t("setup.card_faith"), _faith_box)
 	_spec_picker = SpecialtyPicker.new()     # FACTION-01：阵营专精
 	_spec_picker.custom_minimum_size.x = SPEC_W
 	_spec_picker.picked.connect(choose_specialty)
-	_joint_picker = JointPicker.new()     # JOINT-02：同一条的第二页
+	_joint_picker = JointPicker.new()     # JOINT-02：同一张的第二页
 	_joint_picker.custom_minimum_size.x = SPEC_W
 	_joint_picker.picked.connect(choose_joint)
 	_joint_tabs = _hbox(8)
 	var spec_box := _vbox(14)
 	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
 		spec_box.add_child(c)
-	var spec_paper := _bar_paper(spec_box)
-	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 56, 24)     # 两边的毛边都让开
-	_add_bar(BAR_SPECIALTY, spec_paper)
+	_add_bar(BAR_SPECIALTY, UiText.t("spec.title"), spec_box)
 	return _bar_col
 
 
-func _add_bar(id: StringName, body: Control) -> FoldBar:
-	var fb := FoldBar.new().setup(id, body)
+func _add_bar(id: StringName, title: String, inner: Control) -> FoldCard:
+	var fb := FoldCard.new().setup(id, title, inner)
 	fb.toggled.connect(func(on: bool): _on_bar_toggled(id, on))
 	_bar_col.add_child(fb)
 	_bars[id] = fb
 	return fb
-
-
-## 展开内容垫一张羊皮纸（浅底墨字），按内容宽
-func _bar_paper(inner: Control) -> Control:
-	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 28, 18, 28, 18)
-	UiTheme.set_tone(paper, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
-	paper.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	paper.add_child(inner)
-	return paper
-
 
 
 ## 161 第二页：预设装备一行 + 棋盘（可拖）/ 地上 / 仓库，拖拽层盖在下面那一块上
@@ -481,7 +445,6 @@ func _build_kit_page() -> Control:
 
 	var board_panel := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PACK_LEATHER, FRAME_INSET, FRAME_INSET, FRAME_INSET, FRAME_INSET)     # 180 定稿：背包皮框
 	board_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(board_panel)
 	var left := _vbox(12)
 	board_panel.add_child(left)
 	# 285：预设从行囊板顶上那一排搬到中栏（行囊板与仓库框之间那块空木板），竖排一列挂牌，同仓库页签一副皮
@@ -489,25 +452,22 @@ func _build_kit_page() -> Control:
 	_preset_scroll.name = "PresetColumn"
 	_preset_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_preset_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(_preset_scroll)
 	_preset_box = _vbox(PRESET_TAG_GAP)
 	_preset_scroll.add_child(_preset_box)
 	_rebuild_presets()
 	_board_host = _vbox(6)
 	left.add_child(_board_host)
-	_star_button = Button.new()     # LIVE-STAR-09：试借经尺，正式入口
-	_star_button.pressed.connect(_toggle_star)
-	var loan_row := _hbox(12)
-	left.add_child(loan_row)
-	_star_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	loan_row.add_child(_star_button)
+	_star_button = UiTheme.make_stone_button("", _toggle_star, false, Vector2(140, 34), 15)     # LIVE-STAR-09：试借经尺，正式入口
+	_loan_row = UiTheme.hflow(8)
+	_loan_row.name = "LoanRow"
+	_loan_row.add_child(_star_button)
 	_book_key = UiTheme.make_stone_button(UiText.t("book.title"), toggle_book, false, Vector2(112, 34), 15)     # BOOK-01
 	_book_key.name = "BookKey"
 	_book_key.toggle_mode = true
-	loan_row.add_child(_book_key)
+	_loan_row.add_child(_book_key)
 	_rent_row = RackRentRow.new().setup(flow.items)     # RACK-01：驮具作坊
 	_rent_row.picked.connect(rent_rack)
-	loan_row.add_child(_rent_row)
+	_loan_row.add_child(_rent_row)
 	# 255 补充二：两栏 —— 中栏拆了。包架（225）挪进棋盘板、棋盘正下方横一行（九种以内一行），拖包上棋盘只隔一道缝
 	_rack_box = BagRackView.boxed(flow.meta.rack, font, RACK_COLUMNS)
 	_rack_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -520,12 +480,14 @@ func _build_kit_page() -> Control:
 		_belt_row.add_child(BeltGrantSlot.new(BeltSkillDef.find(pair[0]), int(pair[1])))
 	_belt_row.visible = _belt_row.get_child_count() > 0
 	left.add_child(_belt_row)
+	_board_panel = board_panel
+	board_panel.minimum_size_changed.connect(_fit_board)
+	_area.resized.connect(_fit_board)
 
 	# 作者 10-31「仓库的界面背景不该是纯黑色的，应该和基地里的仓库一样」：不再垫铁角黑框，格子套基地那副木架（PANEL_SHELF）、棕底；
 	# 「右边的仓库棋盘应该右对齐」：整块贴页面右边
 	var ware_panel := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_BARE)
 	ware_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	ware_panel.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	row.add_child(ware_panel)
 	_warehouse_box = ware_panel
 	_no_carry_note = UiTheme.panel(PanelContainer.new(), 12, UiTheme.PANEL_PARCHMENT)
@@ -539,8 +501,13 @@ func _build_kit_page() -> Control:
 	_no_carry_note.add_child(note_l)
 	_no_carry_note.visible = false
 	row.add_child(_no_carry_note)
+	# 草图第二页：左仓库、右随身棋盘，两块挨着；预设那一列在最右，点一下就换进旁边的棋盘
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(board_panel)
+	row.add_child(_preset_scroll)
 	var right := _vbox(6)
 	ware_panel.add_child(right)
+	right.add_child(_build_filters())
 	var w := flow.meta.warehouse
 
 	_drag = DragLayer.new()
@@ -604,6 +571,33 @@ func _build_kit_page() -> Control:
 	_fit_warehouse()
 	_build_stash()
 	return play
+
+
+#region 仓库上面那排分类（草图第二页）
+## 全部 / 装备 / 消耗品 / 材料：不合的压灰、留在原位，翻页也还在。各类收 [method GridTidy.kind_of] 的哪几类
+const FILTERS := [["meta.all", []], ["setup.filter_gear", [0, 1, 2]], ["setup.filter_use", [3, 4]], ["setup.filter_mat", [5]]]
+var _filter_keys: Array[Button] = []
+
+
+func _build_filters() -> HBoxContainer:
+	var line := _hbox(8)
+	line.name = "Filters"
+	line.alignment = BoxContainer.ALIGNMENT_END
+	_filter_keys.clear()
+	for i in FILTERS.size():
+		var chip := StoneChip.toggle(UiText.t(FILTERS[i][0]), func(_on = false): choose_filter(i))
+		chip.set_pressed_no_signal(i == 0)
+		line.add_child(chip)
+		_filter_keys.append(chip)
+	return line
+
+
+func choose_filter(i: int) -> void:
+	_mark_choice(_filter_keys, i)
+	var kinds: Array = FILTERS[i][1]
+	_warehouse_pages.filter_now = Callable() if kinds.is_empty() else func(def: ItemDef) -> bool: return kinds.has(GridTidy.kind_of(def))
+	_warehouse_pages.set_filter(&"", -1, false)
+#endregion
 
 
 ## 作者 10-31：整理仓库（[GridTidy]，同基地仓库；302 起整个仓库一起排）；排不开就原样不动、说一句
@@ -926,21 +920,41 @@ func _refresh_cash() -> void:
 func _fit_warehouse() -> void:
 	var room := -1.0
 	if _area != null and _area.size.y > 0.0 and _title != null:
-		room = _area.size.y - PAGE_MARGIN - NAV_ROOM - _title.get_combined_minimum_size().y - PAGE_SEP - nav_cut()
+		room = _area.size.y - PAGE_MARGIN - NAV_ROOM - _title.get_combined_minimum_size().y - PAGE_SEP
 	fit_warehouse_to(room)
 
 
-## QA-Departure-Funds：右下两颗键（离屏边 36、高 [constant NAV_BTN_H]）比内容区底（留 [constant NAV_ROOM]）高出的那段，
-## 再加一道空 [constant NAV_CLEAR]。仓库框底下的携款便条正好在两颗键的正上方：框让出这么多，便条和快捷金额不被键压住（仓库照旧能滚）
-func nav_cut() -> float:
-	var key_h := maxf(NAV_BTN_H, _back_btn.get_combined_minimum_size().y) if _back_btn != null else NAV_BTN_H
-	return maxf(0.0, 36.0 + key_h + NAV_CLEAR - NAV_ROOM)
+## 告示卷排在标题和三步导航下面，不压着字
+func notice_top() -> float:
+	return _title.get_global_rect().end.y + NoticeLayer.GAP if _title != null and _title.is_inside_tree() else 0.0
+
+
+## 随身棋盘那块板（棋盘、负重、包架、随身技能）
+var _board_panel: PanelContainer = null
+const BOARD_MIN_CELL := 40.0
+var _fitting := false
+
+
+## 棋盘行数多、底下东西多的时候格子收小，板底不伸进底栏（最小 [constant BOARD_MIN_CELL]）
+func _fit_board() -> void:
+	if _fitting or _board_panel == null or _board_view == null or board == null or _area.size.y <= 0.0:
+		return
+	_fitting = true
+	var room := _area.size.y - PAGE_MARGIN - NAV_ROOM - _title.get_combined_minimum_size().y - PAGE_SEP
+	var rest := _board_panel.get_combined_minimum_size().y - _board_view.cell_px * board.size.y
+	var px := clampf(floorf((room - rest) / board.size.y), BOARD_MIN_CELL, fit_cell(board.size.x))
+	if not is_equal_approx(px, _board_view.cell_px):
+		_board_view.cell_px = px
+	_fitting = false
 
 
 ## [param page_h]：这一页能占多高（负 = 不知道，按格子全高）
 func fit_warehouse_to(page_h: float) -> void:
 	if _warehouse_scroll == null or _warehouse_pages == null:
 		return
+	if page_h > 0.0 and _warehouse_pages.view != null:     # 上面多了一排分类：格子收小一点整页摆得下，不滚
+		var taken := _warehouse_box.get_combined_minimum_size().y - _warehouse_scroll.custom_minimum_size.y
+		_warehouse_pages.fit(10000.0, minf(page_h - taken, InventoryView.CELL * _warehouse_pages.warehouse.size.y + _warehouse_pages.frame_pad().y))
 	var want := _warehouse_pages.get_combined_minimum_size()
 	var room := want.y
 	if page_h > 0.0:
@@ -963,12 +977,15 @@ func _build_map_page() -> Control:
 	var left := _vbox(8)
 	left.custom_minimum_size.x = 300 - 32
 	left_board.add_child(left)
+	var maps := ScrollContainer.new()     # 地图越开越多：这一列自己滚
+	maps.name = "MapScroll"
+	maps.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	maps.follow_focus = true
+	maps.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(maps)
 	_map_list = _vbox(MAP_PLAQUE_GAP)     # 226 批二：小标题「地图」与缺数据那句删了
-	left.add_child(_map_list)
-	var push := Control.new()
-	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	left.add_child(push)
+	_map_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	maps.add_child(_map_list)
 	_build_side_tip()
 	_build_extras()
 
@@ -978,8 +995,21 @@ func _build_map_page() -> Control:
 	var middle := _vbox(8)
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(middle)
+	_extras_slot = Control.new()     # 【这趟另外】折起时占的那一条；展开了往下盖住地图上头
+	_extras_slot.name = "ExtrasSlot"
+	_extras_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_extras_slot.hide()
+	_extras_slot.item_rect_changed.connect(_place_extras)
+	_extras_slot.visibility_changed.connect(func(): _place_extras.call_deferred())
+	middle.add_child(_extras_slot)
 	middle.add_child(_build_loose())
 	middle.add_child(_preview)
+	_spawn_line = _label("", 18, UiTheme.INK)
+	_spawn_line.name = "SpawnLine"
+	_spawn_line.set_meta(&"exempt_bare_text", "ink")     # 墨字直接写在地图纸上，同「出发」上面那行
+	_spawn_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_spawn_line.custom_minimum_size.y = 30.0     # 没挑时也占着：挑上了地图不跳
+	middle.add_child(_spawn_line)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
 	_preview.end_hovered.connect(_on_end_hovered)
@@ -1108,8 +1138,8 @@ func bar_shown(id: StringName) -> bool:
 	return true
 
 
-func bar(id: StringName) -> FoldBar:
-	return _bars.get(id, null) as FoldBar
+func bar(id: StringName) -> FoldCard:
+	return _bars.get(id, null) as FoldCard
 
 
 ## 点开 / 收起一条（测试与教练层用；同点木牌头）
@@ -1126,7 +1156,7 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 	if on:
 		for k in _bars:
 			if k != id:
-				(_bars[k] as FoldBar).set_open(false)
+				(_bars[k] as FoldCard).set_open(false)
 	match id:
 		BAR_MEAL:
 			if on:
@@ -1140,36 +1170,16 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 			if on:
 				_fill_specialty()
 				FirstMetNote.offer(self, flow, [[&"faction_specialties", FirstMetNote.rect_of.bind(_spec_picker)]])
-	_fit_bars_beside_nav.call_deferred()
-
-
-## 作者 12-10 横条加高到 96：展开一条后，排在它下面的横条会落到右下两颗大键那么低 ——
-## 落到那儿的横条右端收到键的左边（不压键），没落到的照旧满宽
-func _fit_bars_beside_nav() -> void:
-	if _back_btn == null or _bar_col == null or _title == null or _title.get_parent() == null:
-		return
-	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
-	var nav_top := design_h - 36.0 - maxf(NAV_BTN_H, _back_btn.size.y) - BAR_GAP     # 两颗键贴屏右下、离边 36
-	var y: float = PAGE_MARGIN + _title.get_parent().get_combined_minimum_size().y + PAGE_SEP     # 同 [method body_room]：不等排版，按设计量
-	for c in _bar_col.get_children():
-		var b := c as FoldBar
-		if b == null or not b.visible:
-			continue
-		var h := b.get_combined_minimum_size().y
-		b.set_right_room(NAV_SIDE if y + h > nav_top else 0.0)
-		y += h + BAR_GAP
 
 
 ## 各条的显隐与头上的大致信息
 func _sync_bars() -> void:
 	for id in _bars:
-		var b := _bars[id] as FoldBar
+		var b := _bars[id] as FoldCard
 		b.visible = bar_shown(id)
 		if not b.visible:
 			b.set_open(false)
-		b.set_head_h(_head_h())
 	_sync_bar_heads()
-	_fit_bars_beside_nav.call_deferred()
 
 
 func _sync_bar_heads() -> void:
@@ -1186,7 +1196,7 @@ func _sync_bar_heads() -> void:
 		_fill_specialty()
 
 
-func _clear_head(id: StringName) -> HBoxContainer:
+func _clear_head(id: StringName) -> VBoxContainer:
 	var s := bar(id).summary
 	UiTheme.clear_children(s)
 	return s
@@ -1198,18 +1208,18 @@ func _fill_character_head() -> void:
 	var ch := character()
 	if ch == null:
 		return
-	s.add_child(PortraitSlot.new(HEAD_PORTRAIT, Nameplate.character_face(ch.id)))
-	var col := _vbox(-4)     # 字行自带上下留白：收紧，横条头正好 HEAD_H
-	col.name = "HeadCol"
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.add_child(col)
-	var n := UiTheme.make_label(Names.of(ch), 22, UiTheme.INK)
-	n.name = "HeadText"
-	col.add_child(n)
+	var face := PortraitSlot.new(HEAD_PORTRAIT, Nameplate.character_face(ch.id))
+	face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(face)
+	var who := _head_line(Names.of(ch), 22, UiTheme.INK, "HeadText")
+	who.autowrap_mode = TextServer.AUTOWRAP_OFF     # 名字不折行，长了缩字号
+	TextFit.shrink_label(who, FoldCard.INNER_W, UiTheme.sz(22), 12)
+	s.add_child(who)
 	# 报告 428 第 4 条（作者 12-03 选 A）：名字下面一排特性徽记（技能图标），停上去出效果；不写句子
 	var badges := _hbox(6)
 	badges.name = "HeadBadges"
+	badges.alignment = BoxContainer.ALIGNMENT_CENTER
 	badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for e in ch.skill_entries():
 		var sk := e.get("skill", null) as RunSkill
@@ -1221,8 +1231,18 @@ func _fill_character_head() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_PASS     # 点一下照样传给木牌头（展开）
 		icon.tooltip_text = "%s\n%s" % [String(e["name"]), String(e["text"])]
 		badges.add_child(icon)
-	badges.custom_minimum_size.y = HEAD_BADGE     # 没有特性的角色也留着这一行高：换角色横条头不跳
-	col.add_child(badges)
+	s.add_child(badges)
+
+
+## 收着的卡身里的一行字：居中、按卡宽折行
+func _head_line(text: String, px: int, ink: Color, node_name: String) -> Label:
+	var l := UiTheme.make_label(text, px, ink)
+	l.name = node_name
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.custom_minimum_size.x = FoldCard.INNER_W
+	return l
 
 
 ## 383（作者 2026-11-23）：食物横条现在是哪一种 —— [constant Canteen.PLAN_EATEN] 等七种；在横条里确认了没开饭的那一锅算 &"confirmed"
@@ -1251,39 +1271,34 @@ func _fill_meal_head() -> void:
 	var s := _clear_head(BAR_MEAL)
 	var st := meal_state()
 	var meal := meal_effect()
-	var b := bar(BAR_MEAL)
-	b.set_locked(st == Canteen.PLAN_EATEN)
+	bar(BAR_MEAL).set_locked(st == Canteen.PLAN_EATEN)
 	if st == Canteen.PLAN_EMPTY:
-		s.add_child(MealChip.make(UiText.t("canteen.empty_chip"), MealChip.EMPTY))
+		_add_chip(s, UiText.t("canteen.empty_chip"), MealChip.EMPTY)
 		return
-	var names := _vbox(0)
-	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	names.custom_minimum_size.x = 200
-	s.add_child(names)
-	var title := UiTheme.make_label(meal_title(), 22, UiTheme.INK)
-	title.name = "HeadText"
-	names.add_child(title)
+	s.add_child(_head_line(meal_title(), 20, UiTheme.INK, "HeadText"))
 	var sub := meal_sub_text()
 	if sub != "":
-		var red := st == Canteen.PLAN_FREE_SHORT
-		var sl := UiTheme.make_label(sub, 14, Color("b8432f") if red else MEAL_SUB_INK)
-		sl.name = "HeadSub"
-		names.add_child(sl)
+		s.add_child(_head_line(sub, 14, Color("b8432f") if st == Canteen.PLAN_FREE_SHORT else MEAL_SUB_INK, "HeadSub"))
 	if st == Canteen.PLAN_MENU_SHORT:
-		s.add_child(MealChip.make(UiText.t("canteen.short_mark"), MealChip.SHORT))
-		var n := UiTheme.make_label(UiText.t("canteen.short_note"), 15, MEAL_SUB_INK)
-		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		s.add_child(n)
+		_add_chip(s, UiText.t("canteen.short_mark"), MealChip.SHORT)
+		s.add_child(_head_line(UiText.t("canteen.short_note"), 14, MEAL_SUB_INK, "ShortNote"))
 		return
 	for stat in Canteen.STATS:
 		var t := Canteen.line_of(meal, stat)
 		if t != "":
-			s.add_child(MealChip.make(t))
+			_add_chip(s, t)
 	var no_ware := Cookware.missing_text(_meal.get("wares", []))     # POT-01：缺的锅具，出发前写明
 	if no_ware != "":
-		s.add_child(MealChip.make(no_ware, MealChip.PENDING))
+		s.add_child(_head_line(no_ware, 14, MEAL_SUB_INK, "NoWareHead"))
 	if st == Canteen.PLAN_UNCONFIRMED:
-		s.add_child(MealChip.make(UiText.t("canteen.unconfirmed"), MealChip.PENDING))
+		_add_chip(s, UiText.t("canteen.unconfirmed"), MealChip.PENDING)
+
+
+func _add_chip(box: Control, text: String, kind: StringName = &"") -> void:
+	var chip: Control = MealChip.make(text) if kind == &"" else MealChip.make(text, kind)
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(chip)
 
 
 ## 横条头上的大名：配方名，没照配方就是【自由组合】
@@ -1338,12 +1353,10 @@ func _fill_faith_head() -> void:
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.custom_minimum_size = Vector2.ONE * HEAD_PORTRAIT
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pic.visible = pic.texture != null
 	s.add_child(pic)
-	var t := UiTheme.make_label(faith_head_text(), 22, UiTheme.INK)
-	t.name = "HeadText"
-	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.add_child(t)
+	s.add_child(_head_line(faith_head_text(), 22, UiTheme.INK, "HeadText"))
 
 
 func faith_head_text() -> String:
@@ -1361,10 +1374,27 @@ func _sync_faith() -> void:
 	if _faith_panel == null:
 		_faith_panel = PantheonPanelScript.new()
 		_faith_panel.setup(flow, PantheonPanelScript.PICK)
-		_faith_panel.picked.connect(func(_fid: StringName): _sync_bar_heads())
+		_faith_panel.picked.connect(func(_fid: StringName):
+			_sync_bar_heads()
+			_sync_faith_note())
 		_faith_box.add_child(_faith_panel)
+		_faith_note = _head_line("", 18, UiTheme.INK, "FaithNote")
+		_faith_box.add_child(_faith_note)
 	else:
 		_faith_panel.refresh()
+	_sync_faith_note()
+
+
+## 神龛下面那段：奉着的这位是什么样的神
+var _faith_note: Label = null
+
+
+func _sync_faith_note() -> void:
+	if _faith_note == null:
+		return
+	var fid := flow.faith_choice()
+	var def := flow.faith_defs.get(fid, null) as FaithDef
+	_faith_note.text = "" if def == null else (Pantheon.blurb(fid) if Pantheon.blurb(fid) != "" else Names.description_of(def))
 
 
 #region FACTION-01 阵营专精
@@ -1690,12 +1720,9 @@ func _fill_specialty() -> void:
 			parts.append(Names.of(reserved().def))
 		text = " · ".join(parts)
 	var joints := flow.joint_open(chapter())     # JOINT-02
+	s.add_child(_head_line(text, 20, UiTheme.INK, "HeadText"))
 	if joints:
-		text += "　　%s%s%s" % [UiText.t("joint.title"), UiText.t("tip.colon"), JointServices.name_of(joint_now()) if joint_now() != &"" else UiText.t("joint.none")]
-	var t := UiTheme.make_label(UiText.t("spec.title") + UiText.t("tip.colon") + text, 22, UiTheme.INK)
-	t.name = "HeadText"
-	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.add_child(t)
+		s.add_child(_head_line("%s%s%s" % [UiText.t("joint.title"), UiText.t("tip.colon"), JointServices.name_of(joint_now()) if joint_now() != &"" else UiText.t("joint.none")], 15, MEAL_SUB_INK, "JointText"))
 	if bar(BAR_SPECIALTY).open:
 		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden, specialty_picks)
 		_fill_joint(joints)
@@ -2064,6 +2091,7 @@ func _preset_hint() -> void:
 const PRESET_HINT_SECONDS := 10.0
 const PRESET_HINT_ARROW := 12.0
 var _preset_hint_box: Control = null
+var _preset_hint_x := 0.0
 
 
 func show_preset_hint() -> void:
@@ -2087,7 +2115,7 @@ func show_preset_hint() -> void:
 		paper.add_child(line)
 		_preset_hint_box.add_child(paper)
 		_preset_hint_box.draw.connect(func():     # 指向上面预设牌的小三角
-			var x := PRESET_HINT_ARROW + 14.0
+			var x := _preset_hint_x
 			_preset_hint_box.draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x - PRESET_HINT_ARROW * 0.8, PRESET_HINT_ARROW + 1.0),
 				Vector2(x + PRESET_HINT_ARROW * 0.8, PRESET_HINT_ARROW + 1.0)]), BIAS_TIP_INK))
 		add_child(_preset_hint_box)
@@ -2104,7 +2132,10 @@ func _place_preset_hint() -> void:
 	paper.reset_size()
 	_preset_hint_box.size = paper.size + Vector2(0, PRESET_HINT_ARROW)
 	var col := _preset_scroll.get_global_rect()
-	_preset_hint_box.global_position = Vector2(col.get_center().x - PRESET_HINT_ARROW - 14.0, col.end.y + 4.0).round()     # 挂在预设那一列正下方，箭头朝上指着它
+	var tip := col.get_center().x     # 箭头指着预设那一列的正中；那一列在最右边，纸条往左收，不出屏
+	var left := minf(tip - PRESET_HINT_ARROW - 14.0, get_global_rect().end.x - PAGE_MARGIN - paper.size.x)
+	_preset_hint_x = tip - left
+	_preset_hint_box.global_position = Vector2(left, col.end.y + 4.0).round()
 	_preset_hint_box.queue_redraw()
 
 
@@ -2124,13 +2155,14 @@ func show_page(i: int) -> void:
 		_quick_note.hide()
 	var was := _page
 	_page = clampi(i, 0, last_page())
+	_reached = maxi(_reached, _page)
 	if was != _page:
 		close_guide()
 		KeyWalk.anew()
 	if _page == PAGE_MAP:
 		_sync_loose()     # ENDS-01
-	if _page == PAGE_MAP and was != PAGE_MAP:
-		_reroll_seed()     # 180：种子玩家看不见，每次进这一页随机取（调试台指定了就用那个）
+	if _page == PAGE_MAP and flow.next_run_seed >= 0 and flow.next_run_seed != run_seed:
+		_reroll_seed()     # 种子进开局屏时取一次，几步之间来回都是同一张图、挑的出生点也留着；调试台中途指定了才换
 	if _page != PAGE_MAP:
 		close_hint()
 		hide_bias_tip()
@@ -2153,13 +2185,10 @@ func show_page(i: int) -> void:
 		if flow.book_open():
 			things.append([CodexMet.BOOK, FirstMetNote.rect_of.bind(_book_key)])
 		FirstMetNote.offer(self, flow, things)
+		_fit_board()
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])
-	if _title_indent != null:
-		_title_indent.custom_minimum_size.x = float(PAPER_INSET) if _page == PAGE_MAP else 0.0
-	if _title != null:
-		_title.text = UiText.t(PAGE_TITLES[_page])
 	if _enter_btn != null:
 		_enter_btn.text = UiText.t("setup.depart") if _page == last_page() else UiText.t("menu.continue")
 	if _back_btn != null:
@@ -2185,6 +2214,24 @@ func next_page() -> bool:
 		return false
 	show_page(_page + 1)
 	return true
+
+
+## 点顶上的第 [param i] 步：往回直接走；往前和一下下按【继续】一样，拦得住就停在拦下的那一页
+func go_step(i: int) -> void:
+	if i > _reached:
+		return
+	if i < _page:
+		show_page(i)
+	while _page < i and next_page():
+		pass
+
+
+func _sync_steps() -> void:
+	if _steps == null:
+		return
+	var c := chapter()
+	var texts: Array[String] = [summary_text(), UiText.t("setup.step_items") % carried().size(), Names.of(c) if c != null else ""]
+	_steps.show_step(_page, _reached, texts)
 
 
 func _notice_up() -> bool:
@@ -2481,6 +2528,7 @@ func scale_options() -> Array:
 
 #region DEPART-TIDY-01 这趟另外
 var _extras: TripExtras = null
+var _extras_slot: Control = null
 ## 出发摘要里这几样各一行
 var _extra_note: Label = null
 
@@ -2537,7 +2585,6 @@ func _build_extras() -> void:
 	_extras.hinted.connect(_show_extra_tip)
 	_extras.opened.connect(close_guide)     # 头一次的说明也摆在这一带，展开就让开
 	_area.add_child(_extras)
-	_area.resized.connect(_place_extras)
 
 
 func _sync_extras() -> void:
@@ -2547,16 +2594,18 @@ func _sync_extras() -> void:
 		_extras.hide()
 		return
 	_extras.show_rows(extra_rows())
+	_extras_slot.visible = _extras.visible
+	_extras_slot.custom_minimum_size.y = _extras.head.get_combined_minimum_size().y
 	var text := "\n".join(extra_lines())
 	_extra_note.text = text
 	_extra_note.visible = text != ""
 	_place_extras.call_deferred()
 
 
-## 接在页标题右边，展开时往下盖住地图上头
+## 摆在地图那一栏最上面，展开时往下盖住地图上头
 func _place_extras() -> void:
-	if _extras != null and _title != null and _title.is_inside_tree():
-		_extras.position = Vector2(_title.get_global_rect().end.x - _area.global_position.x + 24.0, PAGE_MARGIN + 6.0)
+	if _extras != null and _extras_slot != null and _extras_slot.is_visible_in_tree():
+		_extras.position = _extras_slot.global_position - _area.global_position
 
 
 ## 说明写在展开的那张纸下面，不挡着别的选择
@@ -2891,14 +2940,14 @@ func _rebuild_characters() -> void:
 		var n := Names.of(ch) if ch.display_name != "" else String(ch.id)
 		var why := lock_reason(ch)
 		names.append(n + ("\n" + UiText.t("setup.locked_character") % why if why != "" else ""))
-	_character_btns = _choice_column(_char_box, names, choose_character, 16)
+	_character_btns = _choice_column(_char_box, names, switch_character, 16)
 	var ch_def := chapter()
 	if ch_def != null and ch_def.profile != &"" and _characters.size() < flow.characters_for(null).size():     # 未解锁的角色不算章节限选
 		var roster := Label.new()     # 切片 v6.14 D：试玩档案的章节只开放点了名的角色，说一句（羊皮纸栏里，不是裸字）
 		roster.name = "RosterNote"
 		roster.text = UiText.t("setup.roster_one" if _characters.size() == 1 else "setup.roster_some")
 		roster.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		roster.custom_minimum_size.x = LEFT_W - 2 * HALL_INSET
+		roster.custom_minimum_size.x = ROSTER_W - 16.0
 		_char_box.add_child(roster)
 	for b in _character_btns:     # 选人页 B：平头木键、字居中，选中 = 按下态（深色木），不压蜡封
 		b.theme_type_variation = UiTheme.BUTTON_SETUP_CHAR
@@ -3146,6 +3195,65 @@ func preset_items() -> Array[ItemInstance]:
 		if _preset_uids.has((inst as ItemInstance).uid):
 			out.append(inst)
 	return out
+
+
+#region 玩家点名单换角色：带上的留在身上
+## 重摆棋盘时先摆这几只包（[method RepeatTrip.row_of]），再摆新角色自己的初始包；平时是空的
+var _keep_bags: Array = []
+
+
+## 名单上点了第 [param i] 位：原来带上的、连同垫在底下的自己的包，照原位搬到新角色的棋盘上；
+## 摆不下、新角色带不了的留在它来的地方，一句话列出来。脚本换人走 [method choose_character]（照旧清空重摆）
+func switch_character(i: int) -> void:
+	if i == character_index:
+		_mark_choice(_character_btns, character_index)
+		return
+	var c := chapter()
+	var kept := {}     # uid → 原来那一行
+	if board != null and (c == null or c.allow_carry_in):
+		for inst in carried():
+			kept[inst.uid] = RepeatTrip.row_of(inst)
+			for bag_uid in board.bags_touching(inst.uid):
+				var bag := board.get_item(bag_uid)
+				var row := RepeatTrip.row_of(bag)
+				if RepeatTrip.own_bag(bag) and not _preset_uids.has(bag_uid) and not _keep_bags.has(row):
+					_keep_bags.append(row)
+	_hold_refresh += 1
+	choose_character(i)
+	_keep_bags.clear()
+	var lost := _lay_kept(kept)
+	_hold_refresh -= 1
+	_refresh()
+	if not lost.is_empty():
+		warn(UiText.t("setup.not_kept") % UiText.t("setup.list_sep").join(lost))
+
+
+## 把 [param kept] 里的一件件从仓库 / 地上搬回棋盘；返回没搬成的名字
+func _lay_kept(kept: Dictionary) -> Array[String]:
+	var lost: Array[String] = []
+	var uids := kept.keys().filter(func(u: int) -> bool: return kept[u].get("top") != true)     # 叠在上面的最后摆
+	uids.append_array(kept.keys().filter(func(u: int) -> bool: return kept[u].get("top") == true))
+	for uid: int in uids:
+		var from: Variant = flow.meta.warehouse
+		var inst := flow.meta.warehouse.get_item(uid)
+		if inst == null and stash != null:
+			from = stash
+			inst = stash.get_item(uid)
+		if inst == null:
+			continue
+		var defs := carried().map(func(it: ItemInstance) -> ItemDef: return it.def)
+		var ok := board != null and character().carry_problem(defs + [inst.def]) == ""
+		if ok and from == stash:
+			stash.remove(uid)
+			ok = RepeatTrip.put(board, inst, kept[uid])
+			if not ok:
+				stash.insert(inst)
+		elif ok:
+			ok = RepeatTrip.move_in(flow.meta, board, inst, kept[uid])
+		if not ok:
+			lost.append(Names.of(inst.def))
+	return lost
+#endregion
 
 
 ## 换角色：带上的先放回仓库，按新角色的棋盘尺寸与初始包重摆
@@ -3583,7 +3691,7 @@ func _build_nav() -> void:
 	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	box.offset_right = -36
-	box.offset_bottom = -36
+	box.offset_bottom = -NAV_BOTTOM
 	var row := _hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	_back_btn = UiTheme.make_button(UiText.t("setup.back"), prev_page, UiTheme.TIER_PLAIN)     # 选人页 B：字号在变体里（30，仍比「出发」小）
@@ -3610,6 +3718,40 @@ func _build_nav() -> void:
 	box.add_child(_why)
 	box.add_child(row)
 	_area.add_child(box)
+	_build_trip_line()
+
+
+## 第三页左下角一行：这趟带了几件、多少钱（草图的出发摘要；角色和地图顶上写着）
+var _trip_line: PanelContainer = null
+var _trip_items: Label = null
+var _trip_coin: CoinLabel = null
+
+
+func _build_trip_line() -> void:
+	_trip_line = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_HOME_PLAQUE_SMALL, 22, 10, 22, 10)
+	_trip_line.name = "TripLine"
+	var line := _hbox(20)
+	_trip_line.add_child(line)
+	_trip_items = UiTheme.make_label("", 18, UiTheme.INK)
+	line.add_child(_trip_items)
+	_trip_coin = CoinLabel.new()
+	_trip_coin.font_size = 18
+	_trip_coin.ink = UiTheme.INK
+	_trip_coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(_trip_coin)
+	_area.add_child(_trip_line)
+	_trip_line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_trip_line.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_trip_line.offset_left = PAGE_MARGIN + PAPER_INSET
+	_trip_line.offset_bottom = -NAV_BOTTOM - 14.0
+
+
+func _sync_trip_line() -> void:
+	if _trip_line == null:
+		return
+	_trip_line.visible = _page == PAGE_MAP
+	_trip_items.text = UiText.t("setup.trip_items") % carried().size()
+	_trip_coin.amount = carry_funds
 
 
 ## 作者 12-06 R1：「返回」框里的左三角（墨色，按键大小居中）
@@ -3832,6 +3974,7 @@ func pick_spawn(id: int) -> bool:
 		return false
 	spawn_id = id
 	_preview.selected = id
+	_sync_spawn_line()
 	_refresh()
 	if not _enter_btn.disabled:
 		KeyWalk.turn_to(_enter_btn)
@@ -3903,7 +4046,19 @@ func _forget_spawn() -> void:
 	spawn_id = -1
 	if _preview != null:
 		_preview.selected = -1
+	_sync_spawn_line()
 	close_hint()
+
+
+## 挑好的出生点写在地图底下：名字和路线特点（悬浮窗里那两句）
+func _sync_spawn_line() -> void:
+	if _spawn_line == null:
+		return
+	if spawn_id < 0:
+		_spawn_line.text = ""
+		return
+	var parts := spawn_tip_text(spawn_id)
+	_spawn_line.text = "　".join([parts["title"], String(parts["route"]).replace("\n", "　")]).strip_edges()
 #endregion
 
 
@@ -4007,6 +4162,8 @@ func _restore_pending() -> void:
 ## 225（补充二 §11.2）：第一次选这个角色先把初始包发进包架；再从包架把初始包摆上来（包架里有几只摆几只，拖回包架即收起）；
 ## 棋盘上一只包都没有、包架也空、又没挑预设 → 军需官发一只粗麻袋（[method ensure_bag]）
 func _rebuild_board() -> void:
+	if _loan_row != null and _loan_row.get_parent() != null:
+		_loan_row.get_parent().remove_child(_loan_row)     # 这一排跟着整页，不随棋盘重建
 	UiTheme.clear_children(_board_host)
 	if _board_view != null and _drag != null:
 		_drag.unregister_view(_board_view)
@@ -4033,7 +4190,20 @@ func _rebuild_board() -> void:
 		P07ExpeditionBags.lay(board, ch, flow.items, flow.meta.allocate_uid, P07ExpeditionBags.next_trip(flow.meta, ch), _loans_off)
 	board.begin_batch()
 	var rack := flow.meta.rack
+	var held: Array[StringName] = []     # 跟着道具一起搬过来的包（[method switch_character]）：同名的初始包不再多摆一只
+	for row: Dictionary in ([] if loans else _keep_bags):
+		var bag: ItemInstance = RepeatTrip.pick(rack.items(), row)["item"]
+		if bag == null:
+			continue
+		rack.remove(bag.uid)
+		if RepeatTrip.put(board, bag, row):
+			held.append(bag.def.id)
+		else:
+			flow.meta.put_bag(bag)
 	for id in ([] if loans else ch.starting_bags):
+		if held.has(id):
+			held.erase(id)
+			continue
 		var inst := rack.first_of(id)
 		if inst == null:
 			continue
@@ -4074,6 +4244,8 @@ func _rebuild_board() -> void:
 	_box_note.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_box_note.visible = false
 	reads.add_child(_box_note)
+	if _loan_row != null:
+		reads.add_child(_loan_row)     # 摆在负重条底下、耐力签左边那块空里：省下一行高给棋盘
 	_stamina = StatsStrip.new()     # 作者 11-11：配装备时就看得到耐力预估
 	_stamina.name = "StaminaEstimate"
 	_stamina.set_kinds([StatsStrip.STAMINA] as Array[StringName])
@@ -4120,6 +4292,7 @@ func _rebuild_card() -> void:
 	if _card == null:
 		return
 	UiTheme.clear_children(_card)
+	UiTheme.clear_children(_skill_box)
 	UiTheme.clear_children(_preview_host)
 	_preview_view = null
 	_preview_board = null
@@ -4133,7 +4306,7 @@ func _rebuild_card() -> void:
 	var ch := character()
 	if ch == null:
 		return
-	var inner := card_width()
+	var inner := STATS_W
 	# 214：开局是玩家唯一盯着角色看的地方 —— 一张大头像，放在名牌左边同一行；255：名牌里不再放小头像，放回角色说明那一句
 	var head := _hbox(16)
 	_card.add_child(head)
@@ -4160,8 +4333,7 @@ func _rebuild_card() -> void:
 		tiles.add_child(tile)
 		_cap_tiles.append(tile)
 	# 255（作者 11:07 选甲）：技能 / 随身之物 / 短板同一种行；随身之物先写功效，「拿不下、丢不掉」只作末尾灰小字；短板永远最后
-	var rows := _vbox(ENTRY_GAP)
-	_card.add_child(rows)
+	var rows := _skill_box
 	for e in ch.skill_entries():
 		var icon := EntryIcon.skill(e.get("skill", null) as RunSkill)
 		if not e.has("skill"):
@@ -4184,35 +4356,17 @@ func _rebuild_card() -> void:
 	_build_preview(ch)
 
 
-func _bars_shown() -> int:
-	return _bars.keys().filter(func(id: StringName) -> bool: return bar_shown(id)).size()
-
-
-## 木牌头的高：四条都在时收矮
-func _head_h() -> float:
-	return FoldBar.HEAD_H if _bars_shown() < 4 else FoldBar.HEAD_H_TIGHT
-
-
-## 383：第一屏角色那条展开后三栏能有多高 —— 设计高减页边、标题、右下按钮的位置、各条木牌头与间距；放得下就照原来的 [constant CARD_H]
+## 第一页的卡展开后里面能有多高：设计高减页边、标题、底栏和卡自己的头
 func body_room() -> float:
 	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
 	var title_h: float = _title.get_parent().get_combined_minimum_size().y if _title != null and _title.get_parent() != null else 0.0
-	var bars := _bars_shown()
-	return design_h - PAGE_MARGIN - NAV_ROOM - title_h - PAGE_SEP - bars * _head_h() - (bars - 1) * BAR_GAP - FoldBar.BODY_GAP
+	return design_h - PAGE_MARGIN - NAV_ROOM - title_h - PAGE_SEP - FoldCard.HEAD_H - FoldCard.GAP - 2.0 * FoldCard.PAD
 
 
-## 角色卡（中栏）定高：原来的 [constant CARD_H]，第一屏条数多了按 [method body_room] 收
-func card_h() -> float:
-	return minf(CARD_H, body_room())
-
-
-## 258：字号放大后英文最长的卡（马库斯）顶过定高 —— 说明句、功能句、末尾小字一起一号一号缩，最小缩回小档；中文放得下不动
+## 258：技能写得长的角色（英文更长）—— 说明句、末尾小字一起一号一号缩，最小缩回小档；还放不下就在卡里竖着滚
 func _fit_card() -> void:
-	var board_: Control = _grooves[1]
 	var shrunk := true
-	board_.custom_minimum_size.y = card_h()
-	_char_scroll.custom_minimum_size.y = minf(_char_box.get_combined_minimum_size().y, card_h() - 2 * HALL_INSET)
-	while shrunk and board_.get_minimum_size().y > card_h():
+	while shrunk and _skill_box.get_combined_minimum_size().y > body_room():
 		shrunk = false
 		for pair in _fit_labels:
 			shrunk = TextFit.step_down(pair[0], pair[1]) or shrunk
@@ -4229,7 +4383,7 @@ func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron
 	col.add_child(name_)
 	row.set_meta(&"name_label", name_)
 	if text != "":
-		var body := _wrapped(text, UiTheme.SKILL_TEXT_SIZE, UiPalette.FG, card_width() - EntryIcon.SIDE - 12)
+		var body := _wrapped(text, UiTheme.SKILL_TEXT_SIZE, UiPalette.FG, SKILL_W - EntryIcon.SIDE - 12)
 		body.theme_type_variation = UiTheme.LABEL_SKILL_TEXT
 		_fit_labels.append([body, UiTheme.SKILL_TEXT_SIZE])
 		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4263,8 +4417,6 @@ func _kit_strip(ch: CharacterDef) -> Control:
 
 ## 255：右栏 —— 只画形状的棋盘（缺格 + 随身之物，不画包），居中；下面题字、图例、首次赠包小签
 func _build_preview(ch: CharacterDef) -> void:
-	_grooves[2].custom_minimum_size.x = right_width()
-	_grooves[2].custom_minimum_size.y = minf(PREVIEW_H, body_room())     # 383：第一屏条数多了跟着收
 	_preview_board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：含科技加的行列
 	ch.shape_board(_preview_board, flow.items, Callable(), false)
 	var loans := loans_on(ch)
@@ -4274,10 +4426,11 @@ func _build_preview(ch: CharacterDef) -> void:
 			n[0] += 1
 			return int(n[0]), 1, [])
 	_preview_view = InventoryView.make(_preview_board, font)
-	_preview_view.cell_px = fit_cell(_preview_board.size.x)
 	_preview_host.add_child(_preview_view)     # 179：底下不再列有哪些背包
 	var frame := BoardFrame.wrap(_preview_view)     # 227：皮带框 + 格缝；255：有缺格时框沿轮廓走
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 255：不足九格居中，差额是左右内距
+	var edge := 2.0 * frame.inset()
+	_preview_view.cell_px = clampf(floorf(minf((STATS_W - edge) / _preview_board.size.x, (PREVIEW_H - edge) / _preview_board.size.y)), PREVIEW_MIN_CELL, InventoryView.CELL)
 	var counts := ch.board_counts(flow.items, flow.board_bonus())
 	# 作者 10-31（能画出来的就不写字）：棋盘画出来了，「棋盘 N × M 格」那行字删了
 	var legend := _hbox(10)
@@ -4294,17 +4447,19 @@ func _build_preview(ch: CharacterDef) -> void:
 		var plan := P07ExpeditionBags.plan_rows(ch)
 		var lines: Array[String] = [P07ExpeditionBags.tx("plan") + " · " + P07ExpeditionBags.tx("room") % int(plan["cap"]), P07ExpeditionBags.tx("no_stack")]
 		lines.append_array(P07ExpeditionBags.advanced_lines(ch))
-		var plan_tag := GiftTag.make("\n".join(lines), right_width() - 2.0 * RIGHT_PAD)
+		var plan_tag := GiftTag.make("\n".join(lines), STATS_W)
 		plan_tag.name = "LoanPlan"
 		plan_tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_preview_host.add_child(plan_tag)
 	var gift := first_gift_text(ch)
 	if not loans and gift != "" and _gifted.has(ch.id):
-		_gift_tag = GiftTag.make(gift, right_width() - 2.0 * RIGHT_PAD)
+		_gift_tag = GiftTag.make(gift, STATS_W)
 		_gift_tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_preview_host.add_child(_gift_tag)
-	while _grooves[2].get_combined_minimum_size().y > minf(PREVIEW_H, body_room()) and _preview_view.cell_px > PREVIEW_MIN_CELL:
-		_preview_view.cell_px -= 4.0     # 383：第一屏条数多了，只看的棋盘格子缩一点（不缩字）
+	# 图例、赠包签都在时：棋盘的格子收小，整栏不出卡
+	var over := (_card.get_parent() as Control).get_combined_minimum_size().y - body_room()
+	if over > 0.0:
+		_preview_view.cell_px = maxf(PREVIEW_MIN_CELL, _preview_view.cell_px - ceilf(over / _preview_board.size.y))
 
 
 ## 255：图例一枚小签（色块 + 字），坐在小牌底上
@@ -4511,6 +4666,8 @@ func _refresh() -> void:
 	_sync_stash_tab()
 	if _summary != null:
 		_summary.text = summary_text()
+	_sync_steps()
+	_sync_trip_line()
 	_sync_summary_preset()
 	_sync_extras()
 	if _preset_box != null and _presets_signature(_preset_list()) != _preset_sig:
@@ -4530,6 +4687,8 @@ func _refresh() -> void:
 
 
 var _star_button: Button
+## 试借经尺、摆法册、驮具作坊那几颗键
+var _loan_row: HFlowContainer = null
 var _fold_box: BagFoldBox = null
 var _star_offer := Vector2i(-1, -1)
 

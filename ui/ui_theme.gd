@@ -1849,13 +1849,13 @@ static func _setup_art(t: Theme) -> void:
 		var m: Array = art_meta(spec[1]).get("margin", [16, 8, 16, 8])
 		if _art_button(t, spec[0], spec[1], m, {"normal": "normal", "hover": "hover", "pressed": "on", "hover_pressed": "on", "disabled": "normal"}):
 			_button_ink(t, spec[0], INK)
-	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号；作者 12-06：「继续 / 出发」放大到 64 号
-	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 64], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
+	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号；出征草图（作者 12-25 开工）：「继续 / 出发」跟着底栏收矮，64 → 42 号
+	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 42], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
 		t.set_type_variation(spec[0], spec[1])
 		t.set_font_size("font_size", spec[0], spec[2])
 	# 作者 12-06：右下「返回 / 出发」两颗去掉左右两侧的椭圆钉（同一套木牌图，钉抹掉了）
 	_wood_states(t, BUTTON_SETUP_BACK, false, ART_HOME_BTN_PLAIN, 30)
-	_wood_states(t, BUTTON_SETUP_GO, true, ART_HOME_BTN_PLAIN, 64)
+	_wood_states(t, BUTTON_SETUP_GO, true, ART_HOME_BTN_PLAIN, 42)
 	# 作者 10-31 17:48：右下两颗（返回 / 继续 / 出发）的字换粗体
 	for v in [BUTTON_SETUP_BACK, BUTTON_SETUP_GO]:
 		t.set_font("font", v, _font_bold)

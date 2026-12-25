@@ -72,9 +72,9 @@ func refresh() -> void:
 		if not Pantheon.gods().has(selected):
 			selected = _first()
 		_body.add_child(_head())
-	var row := UiTheme.hbox(14)
+	var row := UiTheme.hflow(14)     # 出征页的卡窄：神龛一行摆不下就折行
 	row.name = "Shrines"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	_body.add_child(row)
 	if mode == PICK:
 		row.add_child(_shrine(&""))

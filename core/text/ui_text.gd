@@ -2540,9 +2540,18 @@ const TEXT := {
 	"ransom.paid": {"zh": "成交：这一回不失去体力", "en": "Deal: no Vitality lost"},
 	# —— 221 F1：screens ——
 	# ui/game/setup_screen.gd
-	"setup.page_1": {"zh": "出征准备", "en": "Preparations"},     # 383：选人、吃饭、选神三条折叠横条
-	"setup.page_2": {"zh": "配道具", "en": "Pack Your Gear"},
-	"setup.page_3": {"zh": "选地图与难度", "en": "Map & Difficulty"},
+	"setup.page_1": {"zh": "出征准备", "en": "Preparations"},     # 三页同一个标题，右边接三步导航
+	"setup.step_1": {"zh": "角色与开局", "en": "Character"},
+	"setup.step_2": {"zh": "随身道具", "en": "Gear"},
+	"setup.step_3": {"zh": "地图与难度", "en": "Map & Difficulty"},
+	"setup.step_items": {"zh": "%d 件", "en": "%d items"},
+	"setup.trip_items": {"zh": "随身道具 %d 件", "en": "Carrying %d items"},
+	"setup.card_meal": {"zh": "食物", "en": "Meal"},
+	"setup.card_faith": {"zh": "信仰", "en": "Faith"},
+	"setup.filter_gear": {"zh": "装备", "en": "Gear"},
+	"setup.filter_use": {"zh": "消耗品", "en": "Supplies"},
+	"setup.filter_mat": {"zh": "材料", "en": "Materials"},
+	"setup.not_kept": {"zh": "换角色后放不下的已送回：%s", "en": "No room after switching, sent back: %s"},
 	"setup.stat_source": {"zh": "基础 %s · 局外加成 %s", "en": "Base %s · Lasting bonus %s"},     # 383：角色卡数字的来源
 	"bias.title": {"zh": "材料倾向", "en": "Material Focus"},
 	"alchemy.title": {"zh": "炼金", "en": "Alchemy"},

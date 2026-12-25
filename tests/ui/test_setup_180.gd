@@ -293,7 +293,7 @@ static func frame_supplement_two(t: TestCase, root: Window) -> void:
 	t.check(setup._warehouse_box is PanelContainer and (setup._warehouse_box as PanelContainer).theme_type_variation == UiTheme.PANEL_BARE and setup._warehouse_pages.frame != null and setup._warehouse_pages.frame.theme_type_variation == UiTheme.PANEL_SHELF, "作者 10-31：仓库不垫黑框，格子套基地那副木架")
 	t.check(setup._board_view != null and setup._board_view.seams.has("pad"), "作者 10-31：开局棋盘铺局内背包那块棕底")
 	t.check(setup._tidy_btn != null and setup._warehouse_box.is_ancestor_of(setup._tidy_btn), "作者 10-31：仓库下面有【整理】")
-	t.eq(setup._warehouse_box.size_flags_horizontal & Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_END, "作者 10-31：仓库贴右")
+	t.check(setup._warehouse_box.get_index() < setup._board_panel.get_index() and setup._board_panel.get_index() < setup._preset_scroll.get_index(), "出征草图：左仓库、右棋盘，预设一列在最右")
 	t.check(setup._warehouse_box.get_parent() != setup._board_host.get_parent(), "和棋盘不在同一块板里")
 	t.eq(setup._warehouse_box.size_flags_vertical, Control.SIZE_SHRINK_BEGIN, "按内容高、顶边对齐")
 	# 一屏放不下：这一页只剩 300 高 → 滚动区夹在剩下的高里
