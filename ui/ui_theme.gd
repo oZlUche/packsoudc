@@ -1532,6 +1532,7 @@ static func _fill(t: Theme, bg: Color) -> void:
 	_difficulty_buttons(t)
 	_home_buttons(t)
 	_stone_buttons(t)
+	UiKit.fill(t)     # 界面统一（作者 12-25）：四种按钮、标题牌、字号阶梯
 	_menu_styles(t)
 	_ink_option_styles(t)
 	# 150：读数组件（原来地图屏那条 HUD 的无边窄底，搬成变体）

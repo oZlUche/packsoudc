@@ -35,6 +35,10 @@ static func run(t: TestCase) -> void:
 	t.eq(th.default_font_size, UiTheme.sz(UiTheme.FONT_SIZE), "默认字号 14（258：按档）")
 	for v in UiTheme.VARIATIONS:
 		t.check(th.is_type_variation(v, th.get_type_variation_base(v)) and th.get_type_variation_base(v) != &"", "变体 %s 在" % v)
+	for v in UiKit.VARIATIONS:
+		t.check(th.get_type_variation_base(v) != &"", "统一规范的变体 %s 在" % v)
+	t.eq((th.get_stylebox("normal", UiKit.BUTTON_PRIMARY) as StyleBoxFlat).bg_color, UiKit.BRONZE, "统一规范：主键是青铜底")
+	t.eq((th.get_stylebox("hover", UiKit.BUTTON_SMALL) as StyleBoxFlat).border_color, UiKit.BRASS, "统一规范：悬停是黄铜边")
 	t.eq(th.get_type_variation_base(UiTheme.BUTTON_PRIMARY), &"Button", "按钮变体基于 Button")
 	t.eq(th.get_type_variation_base(UiTheme.PANEL_DARK), &"PanelContainer", "面板变体基于 PanelContainer")
 	t.eq((th.get_stylebox("normal", UiTheme.BUTTON_PRIMARY) as StyleBoxFlat).bg_color, UiPalette.BTN_PRIMARY, "主按钮琥珀底")
