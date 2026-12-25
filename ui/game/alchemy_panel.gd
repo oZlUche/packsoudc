@@ -40,6 +40,8 @@ var flow: GameFlow = null
 var transmuting := false
 ## 转换时能转的：道具 id → [ItemInstance]（[method Transmute.stock]）
 var _stocked: Dictionary = {}
+## 转换要用的分组（[method Transmute.groups]），一次刷新算一遍
+var _groups: Dictionary = {}
 var _mode_btns: Array[Button] = []
 var _title: Label = null
 var _last_col: Label = null
@@ -264,7 +266,8 @@ func set_mode(on: bool) -> void:
 
 
 func _restock() -> void:
-	_stocked = Transmute.stock(flow.meta, flow.items) if transmuting else {}
+	_groups = Transmute.groups(flow.items, flow.meta) if transmuting else {}
+	_stocked = Transmute.stock(flow.meta, flow.items, _groups) if transmuting else {}
 
 
 ## 主仓库加食材仓库（355：筛「食材」也能一键炼）
@@ -432,7 +435,7 @@ class PickRow extends HBoxContainer:
 		title.tooltip_text = panel.pool_text(def)
 		step.show_count(n, more > 0)
 		drop.disabled = n == 0
-		sell.text = str(Transmute.fee(def, Transmute.pool(def, panel.flow.items, panel.flow.meta)))
+		sell.text = str(Transmute.fee(def, Transmute.pool(def, panel.flow.items, panel.flow.meta, panel._groups)))
 
 	func show_items(items: Array, more: int, risky: bool) -> void:
 		var first := items[0] as ItemInstance
@@ -447,7 +450,7 @@ class PickRow extends HBoxContainer:
 
 ## 转换的悬停：会变成哪几种
 func pool_text(def: ItemDef) -> String:
-	return UiText.t("transmute.pool") % UiText.t("setup.list_sep").join(Transmute.pool(def, flow.items, flow.meta).map(func(d: ItemDef) -> String: return Names.of(d)))
+	return UiText.t("transmute.pool") % UiText.t("setup.list_sep").join(Transmute.pool(def, flow.items, flow.meta, _groups).map(func(d: ItemDef) -> String: return Names.of(d)))
 
 
 ## 名字的悬停：各页选了几件；拿不回来的再写一句
@@ -601,7 +604,7 @@ func _refresh_transmute() -> void:
 	var now := picked()
 	_sync_rows(now, [] as Array[ItemInstance])
 	var n := shelf.selected.size()
-	var price := Transmute.cost(flow.meta, shelf.selected.keys(), flow.items)
+	var price := Transmute.cost(flow.meta, shelf.selected.keys(), flow.items, _groups)
 	var short := price > flow.meta.dust
 	_sum.text = UiText.t("alchemy.sum") % [now.size(), n] if n > 0 else (UiText.t("transmute.none") if _stocked.is_empty() else "")
 	_have.text = "%d → %d" % [flow.meta.dust, flow.meta.dust - price] if n > 0 and not short else str(flow.meta.dust)

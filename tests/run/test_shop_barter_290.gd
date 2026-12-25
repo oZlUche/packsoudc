@@ -349,3 +349,28 @@ static func run_save(t: TestCase) -> void:
 	var restock := ShopSession.new(old, _rules(), items, Wallet.new(0), 0.3)
 	t.eq(restock.board.items().size(), s.board.items().size(), "老档：按种子摆一次")
 	t.eq(int(old.content["shop"]["v"]), ShopSession.SAVE_VERSION, "老档改写成 v2")
+
+
+static func run_leave_swapped(t: TestCase) -> void:
+	t.begin("290 · 背包塞满时拿自己的换他的，没成交就走：两边都回原位，地上一件不落")
+	var items := _items()
+	var s := _shop(items, Wallet.new(0), _node(6))
+	s.home_board = GridInventory.new(Vector2i(2, 2), 1, false)
+	var own: Array[ItemInstance] = []
+	for i in 4:
+		own.append(_own(s, items, &"bandage"))
+	s.sync()
+	var spots := own.map(func(i: ItemInstance) -> Vector2i: return i.origin)
+	var ware: ItemInstance = null
+	for v in s.board.items():
+		if (v as ItemInstance).cells().size() == 1:
+			ware = v
+	t.not_null(ware, "店里有一格的货")
+	if ware == null:
+		return
+	t.check(_give(s, own[0]) and _give(s, own[3]), "自己的两件放上桌")
+	t.check(_take(s, ware), "他的货占了空出来的格")
+	s.cancel_table()
+	t.eq(own.map(func(i: ItemInstance) -> Vector2i: return i.origin if s.home_board.has_item(i.uid) else Vector2i(-1, -1)), spots, "四件都在原位")
+	t.eq(s.home_ground.items().size(), 0, "地上没有")
+	t.check(s.board.has_item(ware.uid), "他的货回去了")

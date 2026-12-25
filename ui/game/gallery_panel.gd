@@ -88,7 +88,7 @@ func setup(p_flow: GameFlow) -> void:
 
 
 static func _paper(p_name: String) -> PanelContainer:
-	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 34, 12, 34, 12)
+	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 52, 12, 52, 12)     # 两边是毛边，纸越高毛边越宽
 	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
 	p.name = p_name
 	return p

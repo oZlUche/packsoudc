@@ -11,6 +11,7 @@ const TEXT := {
 	"yard_axle": {"zh": "车场 · 装上车轴", "en": "Wagon Yard · fit the axle"},
 	"yard_wait": {"zh": "货车 · 还要 %d", "en": "Wagon · ready in %d"},
 	"yard_ready": {"zh": "货车 · 能走了", "en": "Wagon · ready to leave"},
+	"yard_lost": {"zh": "车场 · 货车走不了", "en": "Wagon Yard · the wagon can't leave"},
 	"key_take": {"zh": "和车夫说话", "en": "Talk to the driver"},
 	"key_start": {"zh": "装上车轴 · 过 %d 能走", "en": "Fit the axle · ready in %d"},
 	"key_leave": {"zh": "坐货车离开", "en": "Leave on the wagon"},
@@ -22,6 +23,7 @@ const TEXT := {
 	"no_leave": {"zh": "再逛逛", "en": "Stay a while"},
 	"said_take": {"zh": "抢车轴的人和车场都标在地图上了", "en": "The thief and the wagon yard are marked on your map"},
 	"said_axle": {"zh": "拿回了车轴，送到车场去", "en": "You got the axle back. Take it to the wagon yard."},
+	"said_lost": {"zh": "抢车轴的人跑了，货车走不了", "en": "The axle thief got away. The wagon can't leave."},
 	"said_start": {"zh": "车轴装上了，过 %d 点倒计时就能走", "en": "The axle is on. The wagon can leave after %d countdown."},
 	"said_ready": {"zh": "货车能走了，在车场等你", "en": "The wagon is ready and waiting in the yard"},
 	"smoke": {"zh": "信号烟", "en": "Signal Smoke"},
@@ -43,13 +45,13 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT[key], key)
 
 
-## 货车那三个点在地图上写什么：点 id → 字。抢车轴的人接了活才标，打赢就不标了
+## 货车那三个点在地图上写什么：点 id → 字。抢车轴的人接了活才标，打赢、让他跑了就不标了
 static func wagon_tags(m: WagonModule) -> Dictionary:
 	var out := {}
 	if m == null:
 		return out
-	out[int(m.spots[WagonModule.POST])] = tx("post" if m.taken else "post_new")
-	if m.taken and not m.won:
+	out[int(m.spots[WagonModule.POST])] = tx("post" if m.taken or m.lost() else "post_new")
+	if m.taken and not m.won and not m.lost():
 		out[int(m.spots[WagonModule.FOE])] = tx("foe")
 	var yard := tx("yard")
 	if m.left() > 0:
@@ -58,6 +60,8 @@ static func wagon_tags(m: WagonModule) -> Dictionary:
 		yard = tx("yard_ready")
 	elif m.taken and m.won:
 		yard = tx("yard_axle")
+	elif m.lost():
+		yard = tx("yard_lost")
 	out[int(m.spots[WagonModule.YARD])] = yard
 	return out
 

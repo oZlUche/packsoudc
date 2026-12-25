@@ -1060,7 +1060,7 @@ func _sync_ways_out() -> void:
 		if act != "":
 			_wagon_button.text = WaysOutText.tx("key_start") % m.rule.wait if act == "start" else WaysOutText.tx("key_" + act)
 	if m != null and free:
-		var now := "ready" if m.left() == 0 else ("axle" if m.taken and m.won and m.left() < 0 else "none")
+		var now := "ready" if m.left() == 0 else ("axle" if m.taken and m.won and m.left() < 0 else ("lost" if m.lost() else "none"))
 		if _wagon_told != "" and now != _wagon_told and now != "none":
 			say(WaysOutText.tx("said_" + now))
 			_note("　" + WaysOutText.tx("said_" + now))
@@ -1099,7 +1099,7 @@ func _maybe_hint() -> void:
 func first_things() -> Array:
 	var out: Array = []
 	var m := WagonModule.of(_run)
-	if m != null and not m.taken:
+	if m != null and not m.taken and not m.lost():
 		out.append([CodexMet.WAYS_OUT, _view.node_rect.bind(int(m.spots[WagonModule.POST]))])
 	if _smoke_button != null and _smoke_button.visible:
 		out.append([&"smoke", FirstMetNote.rect_of.bind(_smoke_button)])

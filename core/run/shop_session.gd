@@ -67,7 +67,10 @@ var bag_pool: BagPool = null
 ## 160 补一：往腰带里放（`func(id, count) -> int`，[NodeEvents] 接 `belt_grant` hook）；没接 = 随身格上不了桌
 var belt_grant: Callable = Callable()
 ## 自己这边的容器：[0] 棋盘，[1] 地上（[RunState] 开店时接上；测试直开的店自己给）。退回东西往这里放
-var home_board: GridInventory = null
+var home_board: GridInventory = null:
+	set(v):
+		home_board = v
+		_note_spots()
 var home_ground: ItemStash = null
 
 var active: bool = true
@@ -88,6 +91,8 @@ var belt_sold: Array[int] = []
 
 ## 商人的东西（成交过的才算）：uid → [origin, rotation, def]（他棋盘上的原位，退回时放回去）
 var _owned: Dictionary = {}
+## 你自己的东西最后摆在背包哪儿：uid → [origin, rotation]（[method cancel_table] 照着放回）
+var _spots: Dictionary = {}
 ## 桌上：你拿的货 uid → 价；你给的东西 uid → 价
 var taken: Dictionary = {}
 var given: Dictionary = {}
@@ -382,6 +387,7 @@ func sold_offer(got: Array, paid: int) -> void:
 #region 桌上
 ## 拖拽 / 双击 / 按钮挪完东西之后叫：按「谁的、在哪」重算桌上两份清单（价在这里定）
 func sync() -> void:
+	_note_spots()
 	taken.clear()
 	given.clear()
 	for uid in _owned:
@@ -397,6 +403,15 @@ func sync() -> void:
 		taken[first_uid] = first_price(_find_home(first_uid))
 	settle()
 	table_changed.emit()
+
+
+func _note_spots() -> void:
+	if home_board == null:
+		return
+	for v in home_board.items():
+		var inst := v as ItemInstance
+		if not _owned.has(inst.uid):
+			_spots[inst.uid] = [inst.origin, inst.rotation]
 
 
 ## 你放上他棋盘的东西
@@ -585,9 +600,8 @@ func cancel_table() -> void:
 		var inst := v as ItemInstance
 		if _owned.has(inst.uid):
 			continue
-		if board.remove(inst.uid) == null:
-			continue
-		_to_player(inst)
+		if board.remove(inst.uid) != null:
+			mine.append(inst)
 	for uid in _owned:
 		if board.has_item(uid):
 			continue
@@ -598,10 +612,14 @@ func cancel_table() -> void:
 		if not board.place(inst, at[0], int(at[1])) and not board.try_add(inst):
 			if home_ground != null:
 				home_ground.admit(inst)
-	for inst in mine:
-		if home_board == null or not home_board.try_add(inst, true):
-			if home_ground != null:
-				home_ground.admit(inst)
+	mine.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.def.is_bag and not b.def.is_bag)     # 包先回，里面的才有地方放
+	var moved: Array[ItemInstance] = []
+	for inst in mine:     # 原来的位置空着的先各归各位，剩下的再另找地方
+		var spot: Array = _spots.get(inst.uid, [])
+		if home_board == null or spot.is_empty() or not home_board.place(inst, spot[0], int(spot[1])):
+			moved.append(inst)
+	for inst in moved:
+		_to_player(inst)
 	belt_on.clear()
 	my_coins = 0
 	his_coins = 0

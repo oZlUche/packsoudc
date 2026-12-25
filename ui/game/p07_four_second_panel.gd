@@ -171,7 +171,7 @@ func _on_board() -> void:
 ## 读已落定的摆法重算（拖着的时候不算，放下再算）。换了对手 = 新参照
 func refresh() -> void:
 	_dirty = false
-	if run == null:
+	if run == null or run.is_over():     # 这一局收尾时背包里的东西已经搬去局外、换了编号，这里不能再读
 		return
 	if _drag != null and _drag.is_dragging():
 		return

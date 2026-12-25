@@ -6,9 +6,9 @@
   },
   "group": "map_region",
   "order": 41,
-  "text": "这张图上有一辆不收钱的货车，得先帮车夫修好它。三处地方都标在地图上。\n\n{b}驿站{/b}　挨着出发的地方，和车夫说话，接下活。\n{b}抢车轴的人{/b}　打赢他，拿回车轴。没接活先打赢了也算。\n{b}车场{/b}　装上车轴，过 {rule:wagon_wait} 点倒计时就能走。这段时间不用守着。\n\n车修好以后一直停在车场，什么时候回去都能坐，东西全带走。另有一处撤离点在首领下面一层，要付钱。",
+  "text": "这张图上有一辆不收钱的货车，得先帮车夫修好它。三处地方都标在地图上。\n\n{b}驿站{/b}　挨着出发的地方，和车夫说话，接下活。\n{b}抢车轴的人{/b}　打赢他，拿回车轴。没接活先打赢了也算。只有一次机会：输了或躲开了，这一局的货车就走不了。\n{b}车场{/b}　装上车轴，过 {rule:wagon_wait} 点倒计时就能走。这段时间不用守着。\n\n车修好以后一直停在车场，什么时候回去都能坐，东西全带走。另有一处撤离点在首领下面一层，要付钱。",
   "texts": {
-    "en": "There is a free wagon on this map, but its driver needs help fixing it first. All three stops are marked on the map.\n\n{b}Post station{/b}: next to where you start. Talk to the driver and take the job.\n{b}Axle thief{/b}: beat them to get the axle back. It counts even if you win before taking the job.\n{b}Wagon yard{/b}: fit the axle and the wagon is ready after {rule:wagon_wait} Countdown. You don't have to wait there.\n\nOnce fixed, the wagon stays at the yard. Come back whenever you like and leave with everything you carry. The only extraction point is one level below the boss, and it costs Gold."
+    "en": "There is a free wagon on this map, but its driver needs help fixing it first. All three stops are marked on the map.\n\n{b}Post station{/b}: next to where you start. Talk to the driver and take the job.\n{b}Axle thief{/b}: beat them to get the axle back. It counts even if you win before taking the job. You only get one chance: if you lose or dodge the fight, the wagon can't leave this run.\n{b}Wagon yard{/b}: fit the axle and the wagon is ready after {rule:wagon_wait} Countdown. You don't have to wait there.\n\nOnce fixed, the wagon stays at the yard. Come back whenever you like and leave with everything you carry. The only extraction point is one level below the boss, and it costs Gold."
   },
   "related": [
     "ways_out",

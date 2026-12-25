@@ -3,7 +3,7 @@
 ## 驿站接活（[method take]）→ 打赢抢车轴的人 → 到车场装上车轴（[method start]）→ 过 [member WagonRule.wait] 点倒计时 →
 ## 之后随时回车场坐车离开（[method leave]）：不收钱，东西全带走，算成功撤离。不用守着等。
 ## 三个点站上出生点那一刻挑（[method place]）：驿站挨着出生点，另两个分在左右两头。固定地图可以在点的 `layout` 里写明（[constant KEY]）。
-## 没接活先打赢了也算数，接下来就直接有车轴
+## 没接活先打赢了也算数，接下来就直接有车轴。只有一次机会（作者 12-25）：输了或躲开了，人就跑了，这一局的货车走不了（[method lost]）
 class_name WagonModule
 extends RunModule
 
@@ -142,8 +142,13 @@ func at(as_what: String) -> bool:
 	return _run.travel != null and _run.travel.current_id == int(spots.get(as_what, -1)) and StillLoft.settled(_run)
 
 
+## 抢车轴的人那一场已经了结、又没打赢：车轴拿不回来了。从点的状态推，不另存（旧存档照样认）
+func lost() -> bool:
+	return not won and _run.map != null and _run.map.has_node(int(spots.get(FOE, -1))) and _run.map.get_node(int(spots[FOE])).is_visited()
+
+
 func can_take() -> bool:
-	return not taken and at(POST)
+	return not taken and not lost() and at(POST)
 
 
 func can_start() -> bool:

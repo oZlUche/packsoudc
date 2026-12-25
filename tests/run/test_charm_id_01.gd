@@ -161,3 +161,20 @@ static func run_sources(t: TestCase) -> void:
 		else:
 			t.eq(n, 0, "关掉就没有")
 	U._done(f)
+
+
+static func run_layout(t: TestCase) -> void:
+	t.begin("出征带进来：蒙尘的、开了的都照原来占几格摆，箭头指着的那件没变")
+	var db := ItemDatabase.new()
+	db.load_dir()
+	for id: StringName in [&"dusty_charm_2", &"old_charm_2"]:
+		var from := GridInventory.new(Vector2i(6, 6), 1, false)
+		var charm := ItemInstance.create(db.get_def(id))
+		_give(charm, [] if OldCharm.is_dusty(charm.def) else [{"id": "damage", "step": 1, "side": 0}], 2)
+		OldCharm.restore(charm)
+		t.check(from.place(charm, AT, 0), "%s 摆上" % id)
+		var to := GridInventory.new(Vector2i(6, 6), 1, false)
+		RunState.place_layout(to, RunState.layout_of(from), db)
+		var got := to.items()[0] as ItemInstance
+		t.eq([got.def.id, got.origin, got.cells()], [id, charm.origin, charm.cells()], "%s 占的格一样" % id)
+		t.check(got.cells().size() > 1, "不是缩成一格的")

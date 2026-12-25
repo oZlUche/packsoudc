@@ -63,7 +63,7 @@ func refresh() -> void:
 
 
 static func _paper(p_name: String) -> PanelContainer:
-	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 44, 14, 44, 14)     # 两边是毛边，字离远些
+	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 64, 14, 64, 14)     # 两边是毛边，字离远些
 	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
 	p.name = p_name
 	return p

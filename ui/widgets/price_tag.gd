@@ -16,7 +16,7 @@ const SUFFIX_SIZE := 14
 const STAMP := 56.0
 const INK := Color("2a1d0c")
 const TITLE_FONT := 13
-const TITLE_MIN := 10
+const TITLE_MIN := 13
 ## 货名那一行多高
 const TITLE_H := 18.0
 
@@ -43,7 +43,7 @@ var title := "":
 		title = v
 		_fit()
 		queue_redraw()
-## 价签最宽多少（0 = 不限）：货名太长按这个缩字号（最小 [constant TITLE_MIN]）
+## 价签最宽多少（0 = 不限）：货名太长先缩字号（最小 [constant TITLE_MIN]），还放不下就折成两行
 var max_w := 0.0:
 	set(v):
 		max_w = v
@@ -94,10 +94,11 @@ func _fit() -> void:
 	var title_h := 0.0
 	if title != "":
 		tw = _title_w(_title_size())
-		title_h = TITLE_H
+		title_h = _title_h()
 		if max_w > 0.0:
-			tw = minf(tw, max_w - LEFT - RIGHT - 2 * padding)     # 缩到最小还长：签不再加宽，字压在签里
-	custom_minimum_size = Vector2(ceilf(maxf(w, tw) + LEFT + RIGHT + 2 * padding), ceilf(BODY_TOP + title_h + ink_height + 2 * padding))
+			tw = minf(tw, _title_room())     # 缩到最小还长：签不再加宽，折成两行
+	var pad_y := padding if title_h > TITLE_H else 2 * padding     # 两行货名：上下少留一点，签不至于太高
+	custom_minimum_size = Vector2(ceilf(maxf(w + 2 * padding, tw) + LEFT + RIGHT), ceilf(BODY_TOP + title_h + ink_height + pad_y))
 	size = custom_minimum_size
 
 
@@ -110,9 +111,30 @@ func _title_size() -> int:
 	var fs := UiTheme.sz(TITLE_FONT)
 	if max_w <= 0.0:
 		return fs
-	while fs > TITLE_MIN and _title_w(fs) > max_w - LEFT - RIGHT - 2 * UiTheme.sz(6):
+	while fs > TITLE_MIN and _title_w(fs) > _title_room():
 		fs -= 1
 	return fs
+
+
+func _title_room() -> float:
+	return max_w - LEFT - RIGHT
+
+
+func _title_h() -> float:
+	return TITLE_H if max_w <= 0.0 or _title_w(_title_size()) <= _title_room() else TITLE_H + UiPalette.cjk_font().get_height(TITLE_MIN) - 2.0
+
+
+## 两行的货名：按词折，还放不下的省略
+func _title_paragraph() -> TextParagraph:
+	var p := TextParagraph.new()
+	p.width = size.x - LEFT - RIGHT
+	p.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.max_lines_visible = 2
+	p.line_spacing = -2.0
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	p.add_string(title, UiPalette.cjk_font(), TITLE_MIN)
+	return p
 
 
 ## 戳的矩形（价签坐标）
@@ -131,11 +153,15 @@ func _draw() -> void:
 	var left := LEFT + UiTheme.sz(6)
 	var top := BODY_TOP
 	if title != "":
-		var ts := _title_size()
-		var tf := UiPalette.cjk_font()
-		var ty := BODY_TOP + 4.0 + (TITLE_H + tf.get_ascent(ts) - tf.get_descent(ts)) * 0.5
-		draw_string(tf, Vector2(LEFT, ty), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - LEFT - RIGHT, ts, INK)
-		top += TITLE_H
+		var title_h := _title_h()
+		if title_h > TITLE_H:
+			_title_paragraph().draw(get_canvas_item(), Vector2(LEFT, BODY_TOP + 2.0), INK)
+		else:
+			var ts := _title_size()
+			var tf := UiPalette.cjk_font()
+			var ty := BODY_TOP + 4.0 + (TITLE_H + tf.get_ascent(ts) - tf.get_descent(ts)) * 0.5
+			draw_string(tf, Vector2(LEFT, ty), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - LEFT - RIGHT, ts, INK)
+		top += title_h
 	var mid := top + (size.y - top) * 0.5
 	var y := mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
 	if coin >= 0:

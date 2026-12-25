@@ -10,6 +10,10 @@ extends Control
 signal selected(id: StringName)
 
 const NODE_SIZE := Vector2(160, 60)
+## 名字长（英文）先把这棵树的木牌一起加宽到写得下 [constant NAME_SIZE] 号，整棵最宽 [constant FIT_W]（羊皮内框）；还不够再缩到 [constant NAME_MIN]
+const NAME_SIZE := 14
+const NAME_MIN := 12
+const FIT_W := 800.0
 ## 木牌左右各有一颗钉子：字两头让开这么宽（游戏测试 10-22：Warehouse Expansion 压到钉子）
 const PEG_ROOM := 20.0
 ## 列与列、同格并排的节点之间
@@ -46,6 +50,8 @@ var _rects: Dictionary = {}
 ## 科技 id → 节点的底框（可点亮的那几个要呼吸）
 var _boxes: Dictionary = {}
 var _selected: StringName = &""
+## 这棵树的木牌多大
+var _node := NODE_SIZE
 var _t: float = 0.0
 ## 列号 → 那一列的中线 x（列头签对着它）
 var _col_mid: Dictionary = {}
@@ -93,7 +99,7 @@ func rebuild() -> void:
 		b.pressed.connect(func(): select(id))
 		add_child(b)
 		# 名字长（英文）放不下就把字号往下收，别被截掉（游戏测试 10-21：Warehouse Expansion 截成 Expansio）
-		TextFit.shrink_button_to(b, r.size.x - 2.0 * PEG_ROOM, 10)     # 木牌：让开两头的钉子
+		TextFit.shrink_button_to(b, r.size.x - 2.0 * PEG_ROOM, NAME_MIN)     # 木牌：让开两头的钉子
 		_nodes[def.id] = b
 	var tags: Dictionary = {}
 	var widest := 0.0
@@ -179,6 +185,9 @@ func tree_of_defs() -> String:
 ## 列手写、深度按前置算（作者定）。同列同深度的几个按 order、id 并排；每列宽 = 那列最多并排几个。
 ## 229：列与列之间一道 [constant H_GAP]（原来每列两侧各垫一道）；顶上留 [constant HEADER_H] 放列头签
 func _place() -> void:
+	_node = NODE_SIZE
+	for def in defs:
+		_node.x = maxf(_node.x, ceilf(UiPalette.cjk_font().get_string_size(Names.of(def), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x) + 2.0 * PEG_ROOM + 2.0)
 	var lay := TechService.layout(defs)
 	var slots := {}     # Vector2i(列, 深度) → [def…]
 	var max_col := 0
@@ -196,27 +205,31 @@ func _place() -> void:
 		list.sort_custom(func(a: TechDef, b: TechDef) -> bool:
 			return a.order < b.order if a.order != b.order else String(a.id) < String(b.id))
 		widths[at.x] = maxi(widths[at.x], list.size())
+	var across := 0
+	for n in widths:
+		across += maxi(1, n)
+	_node.x = maxf(NODE_SIZE.x, minf(_node.x, floorf((FIT_W - MARGIN * 2 - (across - 1) * H_GAP) / across)))
 	var col_x: Array[float] = []
 	var x := MARGIN
 	_col_mid.clear()
 	for c in max_col + 1:
 		col_x.append(x)
 		var n := maxi(1, widths[c])
-		var w := n * NODE_SIZE.x + (n - 1) * H_GAP
+		var w := n * _node.x + (n - 1) * H_GAP
 		_col_mid[c] = x + w * 0.5
 		x += w + H_GAP
-	var v_gap := V_GAP if max_depth == 0 else minf(V_GAP, floorf((FIT_H - MARGIN * 2 - HEADER_H - (max_depth + 1) * NODE_SIZE.y) / max_depth))
+	var v_gap := V_GAP if max_depth == 0 else minf(V_GAP, floorf((FIT_H - MARGIN * 2 - HEADER_H - (max_depth + 1) * _node.y) / max_depth))
 	for key in slots:
 		var at: Vector2i = key
 		var list: Array = slots[at]
 		var n := maxi(1, widths[at.x])
-		var col_w := n * NODE_SIZE.x + (n - 1) * H_GAP
-		var row_w := list.size() * NODE_SIZE.x + (list.size() - 1) * H_GAP
+		var col_w := n * _node.x + (n - 1) * H_GAP
+		var row_w := list.size() * _node.x + (list.size() - 1) * H_GAP
 		var start: float = col_x[at.x] + (col_w - row_w) / 2.0
-		var y := MARGIN + HEADER_H + (max_depth - at.y) * (NODE_SIZE.y + v_gap)     # 深度 0 在最下面
+		var y := MARGIN + HEADER_H + (max_depth - at.y) * (_node.y + v_gap)     # 深度 0 在最下面
 		for i in list.size():
-			_rects[(list[i] as TechDef).id] = Rect2(Vector2(start + i * (NODE_SIZE.x + H_GAP), y), NODE_SIZE)
-	custom_minimum_size = Vector2(x - H_GAP + MARGIN, MARGIN * 2 + HEADER_H + (max_depth + 1) * NODE_SIZE.y + max_depth * v_gap)
+			_rects[(list[i] as TechDef).id] = Rect2(Vector2(start + i * (_node.x + H_GAP), y), _node)
+	custom_minimum_size = Vector2(x - H_GAP + MARGIN, MARGIN * 2 + HEADER_H + (max_depth + 1) * _node.y + max_depth * v_gap)
 #endregion
 
 

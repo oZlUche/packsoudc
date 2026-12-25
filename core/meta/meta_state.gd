@@ -451,10 +451,15 @@ func _claim_refund(raw: Variant, items: ItemDatabase, report: SaveReport = null)
 ## （和撤离一样，包不带回），换局外的 uid，按页序找空位、再不行临时加页；还放不下的按价值折进 funds 并记报告。返回进了几件
 func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int:
 	var n := 0
-	warehouse.begin_batch()
+	var list: Array[ItemInstance] = []
 	for raw in raws:
-		var inst := ItemInstance.from_dict(raw as Dictionary, items) if raw is Dictionary and items != null else null
-		if inst == null or not keeps(inst.def) or LoanCase.is_exhibit(inst):     # ENVOY-02：展品收回，不进仓库
+		var one := ItemInstance.from_dict(raw as Dictionary, items) if raw is Dictionary and items != null else null
+		if one != null:
+			list.append(one)
+			list.append_array(LoanCase.members(one, items))     # 借来的箱子收回，封着的是玩家自己的东西
+	warehouse.begin_batch()
+	for inst in list:
+		if not keeps(inst.def) or inst.is_issued():     # 展品、捎的货、借来的箱子：收回，不进仓库
 			continue
 		inst.uid = allocate_uid()
 		if warehouse.rescue(inst) >= 0:
