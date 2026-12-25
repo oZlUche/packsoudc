@@ -107,3 +107,13 @@ func _level10() -> void:
 	lv.offer_ids.assign(lv.rules().card_ids().filter(func(c: StringName) -> bool: return lv.rules().is_qual(c) and lv.rules().god_of(c) == &"earth").slice(0, 10).map(func(c: StringName) -> String: return String(c)))
 	game.base().show_level_pick()
 	await _shot("level10", 30)
+
+
+## 节点事件：祭坛、投币人偶、两种长字的、撤离点、一页结果
+func _event() -> void:
+	for id: String in ["event_altar", "event_clock_vendor", "event_wood_ring", "event_letter_home", ""]:
+		await _enter({"kind": "event", "id": id, "coins": 85} if id != "" else {"kind": "extract"})
+		await _shot("event_" + (id if id != "" else "extract"))
+		if id == "event_clock_vendor":
+			flow.choose_event(0)
+			await _shot("event_result", 40)

@@ -64,6 +64,8 @@ func _open_options() -> void:
 	if at_risk + hearts + staked > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
 		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_items") % staked if staked > 0 else (UiText.t("bet.extract_hearts") % hearts if hearts > 0 else UiText.t("bet.extract_line") % at_risk), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
+	var columns := _deal_head()
+	col.add_child(columns)
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
 		var state := {"ok": true, "why": ""} if is_briefing() else BellKey.state(flow, i, flow.run.events.option_state(i), _owe)
@@ -81,10 +83,13 @@ func _open_options() -> void:
 		var label := TextTemplate.plain(opt.label_for(), octx)
 		if flow.run != null and _searches(opt):
 			label = GamblerPanel.search_label(flow.run, _node, label)
-		label = BellKey.label(flow, i, label, _owe)
-		var b := _option_button(label, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
+		var spends := opt.outcomes.any(func(o: Variant) -> bool: return o is ChangeMoney and (o as ChangeMoney).amount < 0)
+		var deal := EventDeal.read(label, spends, String(octx.get("lose_name", "")))
+		deal.title = BellKey.label(flow, i, deal.title, _owe)
+		var b := _option_button(deal.title, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
-		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
+		if deal.pay.is_empty() and ok:
+			EventCostIcons.attach(b, opt)     # 157：字里没写的代价照旧在前面画图标
 		_foe_chest(b, opt)
 		_option_btns.append(b)
 		if not is_briefing():     # SEEN-01
@@ -93,28 +98,43 @@ func _open_options() -> void:
 			if was != "":
 				b.tooltip_text = was if b.tooltip_text == "" else b.tooltip_text + "\n" + was
 		col.add_child(b)     # 先挂进界面再量字号：挂进去之前读不到主题字号，只拿到默认 16 号并被锁死（首次进游戏「出发」看着像小标题）
+		var why := "" if ok else (hint if hint != "" else String(state["why"]))
+		var lack := why if why.length() <= LACK_CHARS else ""     # 短的缺什么写进付出那一栏
+		if not (deal.pay.is_empty() and deal.gain.is_empty() and lack == ""):
+			b.set_deal(deal.pay, deal.gain, lack)
+			columns.show()
+			if not (deal.pay.is_empty() and lack == ""):
+				(columns.get_node(^"Pay") as Label).self_modulate.a = 1.0
+			if not deal.gain.is_empty():
+				(columns.get_node(^"Gain") as Label).self_modulate.a = 1.0
 		_fit_option(b)
-		if not ok:
-			col.add_child(_label("　" + (hint if hint != "" else String(state["why"])), 13, UiPalette.DIM))
+		if deal.note != "":
+			col.add_child(_under(deal.note))
+		if why != "" and lack == "":
+			col.add_child(_under(why))
 	for line in _hints:
 		col.add_child(_wrapped(line, 13, UiPalette.DIM, 420))
+	# 作者 12-25：不走流程的几件事（校钟、吹灯、整理背包、抛包）固定排在页底一行
+	var tools := UiTheme.hflow(6)
+	tools.name = "Tools"
+	col.add_child(tools)
 	if not is_briefing() and BellKey.offered(flow, _node):
 		var bell := BellKey.dress(InkOption.make(BellKey.text(_owe), toggle_bell), flow)
 		bell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		col.add_child(bell)
+		tools.add_child(bell)
 		if bell.disabled:
 			col.add_child(_label("　" + BellKey.why(flow), 13, UiPalette.DIM))
 	if not is_briefing() and Night.can_snuff(flow.run):     # NIGHT-02：不用开背包也能吹灭
 		var snuff := InkOption.make(UiText.t("night.snuff"), _snuff)
 		snuff.name = "SnuffKey"
 		snuff.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		col.add_child(snuff)
+		tools.add_child(snuff)
 		col.add_child(_wrapped(Night.snuff_tip(flow.run), 13, UiPalette.DIM, 420))
 	# 083：事件屏上也能整理背包（教程的「先整理再开打」要在这里做；15 节第 7 项的尾巴）
 	if flow.run != null and not is_briefing():     # 218 补充一：交代时局还没开
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
 		sort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		col.add_child(sort)
+		tools.add_child(sort)
 		if not _option_btns.is_empty() and (_option_btns[0] as Button).disabled:
 			var open_ones := _option_btns.filter(func(b: Button) -> bool: return not b.disabled)
 			KeyWalk.turn_to(sort if open_ones.is_empty() or _def.options[0].hint_when_hidden != "" else open_ones[0])     # 头一条灰着：别停在它上面
@@ -122,7 +142,35 @@ func _open_options() -> void:
 			var toss := InkOption.make(EscapeBag.tx("key"), open_escape_bag)
 			toss.name = "EscapeBagKey"
 			toss.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			col.add_child(toss)
+			tools.add_child(toss)
+
+
+## 缺的东西不超过这么多字就写进「付出」那一栏
+const LACK_CHARS := 7
+
+
+## 选项上面那一行小字：付出、得到。没有一条选项写得失时藏着
+func _deal_head() -> Control:
+	var row := UiTheme.hbox(0)
+	row.name = "DealHead"
+	row.hide()
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(space)
+	for key: String in ["event.pay", "event.gain"]:
+		var l := _label(UiText.t(key), 14, UiPalette.DIM)
+		l.name = "Pay" if key == "event.pay" else "Gain"
+		l.self_modulate.a = 0.0     # 那一栏有东西才写栏名，位置照留
+		l.custom_minimum_size.x = InkOption.PAY_W if key == "event.pay" else InkOption.GAIN_W
+		row.add_child(l)
+	return row
+
+
+## 选项下面的一行小字，和选项的字对齐
+func _under(text: String) -> Control:
+	var pad := UiTheme.margins(MarginContainer.new(), UiTheme.INK_OPTION_INDENT, 0, 0, 0)
+	pad.add_child(_wrapped(text, 15, UiPalette.DIM, _page_w - UiTheme.INK_OPTION_INDENT))
+	return pad
 
 
 ## 一次结果里的得失，每样一行（东西另写）
@@ -206,7 +254,7 @@ func _open_result(payload: Dictionary) -> void:
 	if _node != null and flow.event_defs != null:
 		var def: EventDef = flow.event_defs.get(StringName(String(_node.content.get("event", ""))), null)
 		image = EventArt.path_for(def)
-	var col := _frame(image, String(payload.get("outcome", UiText.t("event.default_title"))), "\n".join(lines))
+	var col := _frame(image, EventDeal.read(String(payload.get("outcome", UiText.t("event.default_title")))).title, "\n".join(lines))
 	_harvest = null
 	if not harvest.is_empty():
 		# 226 批二：「收获　拖进背包，或双击……」那行删了（格上的悬浮窗说双击进包）
@@ -409,8 +457,9 @@ func _fit_option(b: Button) -> void:
 		room -= float(mini(b.icon.get_width(), most) if most > 0 else b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
 	if (b as InkOption).stepped:
 		room -= InkOption.STEP_W
-	TextFit.shrink_button_to(b, room)
-	b.clip_text = true
+	if b.has_node(^"Pay"):
+		room -= InkOption.PAY_W + InkOption.GAIN_W
+	(b as InkOption).fit_name(room)
 
 
 #region 公开动作

@@ -3367,6 +3367,9 @@ const TEXT := {
 	"event.cost_item": {"zh": "交出道具", "en": "an item"},
 	"event.cost_time": {"zh": "耗" + Glossary.COUNTDOWN_WORD, "en": "Countdown"},
 	"event.cost_faith": {"zh": "要信仰", "en": "Faith"},
+	"event.deal_sep": {"zh": "，", "en": "; "},
+	"event.pay": {"zh": "付出", "en": "Cost"},
+	"event.gain": {"zh": "得到", "en": "Gain"},
 	"event.costs": {"zh": "代价：%s", "en": "Cost: %s"},
 	# ui/game/rest_camp_screen.gd
 	"camp.fire": {"zh": "篝火", "en": "Campfire"},
