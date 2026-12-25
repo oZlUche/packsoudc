@@ -91,3 +91,38 @@ static func fit_wrapped_height(l: Label, height: float, base: int, floor_size: i
 	l.add_theme_font_size_override("font_size", base)
 	while l.get_minimum_size().y > height and step_down(l, floor_size):
 		pass
+
+
+## 从左往右排、排满换行的一块键：按 [param width] 排起来高过 [param height]，就从 [param base] 号一号一号缩，最小 [param floor_size]。
+## 原来就比那号小的键不放大
+static func shrink_rows(zone: HFlowContainer, width: float, height: float, base: int, floor_size: int) -> void:
+	if zone == null:
+		return
+	var keys := zone.find_children("*", "Button", true, false)
+	for k: Button in keys:
+		var was: int = k.get_meta(BASE_META, k.get_theme_font_size("font_size"))
+		k.set_meta(BASE_META, was)
+		k.add_theme_font_size_override("font_size", was)
+	var px := base
+	while px > floor_size and _rows_height(zone, width) > height:
+		px -= 1
+		for k: Button in keys:
+			k.add_theme_font_size_override("font_size", mini(px, k.get_meta(BASE_META)))
+
+
+static func _rows_height(zone: HFlowContainer, width: float) -> float:
+	var gap := float(zone.get_theme_constant("h_separation"))
+	var x := 0.0
+	var tall := 0.0
+	var total := 0.0
+	for c: Control in zone.get_children():
+		if not c.visible:
+			continue
+		var need := c.get_combined_minimum_size()
+		if x > 0.0 and x + gap + need.x > width:
+			total += tall + zone.get_theme_constant("v_separation")
+			x = 0.0
+			tall = 0.0
+		x += need.x + (gap if x > 0.0 else 0.0)
+		tall = maxf(tall, need.y)
+	return total + tall

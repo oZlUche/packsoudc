@@ -66,6 +66,7 @@ static func frame_route(t: TestCase, root: Window) -> void:
 		R._free(g)
 		UiText.lang = was
 		return
+	t.eq([pre.confirm_key(false), flow.screen, pre.steal_pick() == pick], [false, GameFlow.Screen.PREBATTLE, true], "还没选：回车不开战")
 	var tiles := pick.tiles()
 	t.eq(tiles.size(), 1, "没有眼力：一件")
 	var stolen_key := String(tiles[0].get_meta(&"key"))
