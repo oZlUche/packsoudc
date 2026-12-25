@@ -20,7 +20,7 @@
 ##   (the brief names the minimal hook a real entry would use instead).
 ##
 ## [P07EarthPoolPlan] itself is one practice session: a sample run (read only), the preference and the
-## trip on a copy of the sample. Made by tools/p07/earth_pool_plan.gd, tests and the practice window.
+## trip on a copy of the sample. Samples: tools/p07/earth_pool_plan.gd (tests only).
 class_name P07EarthPoolPlan
 extends RefCounted
 
@@ -532,7 +532,7 @@ static func level_up(lv: LevelModule) -> void:
 	lv.level_seen = maxi(lv.level_seen, to)
 
 
-## An independent copy through the save format ([P07EarthPoolDraw.clone_run], item uids from [constant UID_BASE])
+## An independent copy through the save format (item uids from [constant UID_BASE])
 static func copy_run(from: RunState) -> RunState:
 	if from == null:
 		return null

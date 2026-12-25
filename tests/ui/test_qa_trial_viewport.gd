@@ -2,8 +2,6 @@
 ## 改成面板按设计尺寸排、自己带倍率（[WindowFit]）；棋盘「全局坐标 → 格」按完整变换算
 extends RefCounted
 
-const CONVERT_TOOL := preload("res://tools/p07/earth_convert.gd")
-
 
 ## 面板画出来的框装得进 [param box]（无头跑时子窗不真弹出，窗尺寸用 WindowFit 算出的那个）
 static func _inside(box: Vector2, c: Control) -> bool:
@@ -61,7 +59,7 @@ static func frame_cell_under_scale(t: TestCase, root: Window) -> void:
 
 
 static func frame_windows_use_fit(t: TestCase, root: Window) -> void:
-	t.begin("单盾试摆窗、三趟对照窗、大地转换演练窗都走 WindowFit：窗不用内容缩放，第一块面板按 1180×740 排")
+	t.begin("单盾试摆窗走 WindowFit：窗不用内容缩放，第一块面板按 1180×740 排")
 	var host := Control.new()
 	root.add_child(host)
 	var db := ItemDatabase.new()
@@ -73,17 +71,4 @@ static func frame_windows_use_fit(t: TestCase, root: Window) -> void:
 		t.check(w.panel == w.get_child(0) and w.panel.size == Vector2(w.DESIGN), "试摆窗面板按设计尺寸排")
 		t.check(_inside(_box(w.DESIGN, w.panel.scale.x), w.panel) and w.panel.scale.x <= 1.0, "试摆窗面板整块在窗内（倍率 %.3f）" % w.panel.scale.x)
 		w._close()
-	var c := P07AndreusCombosWindow.open(host)
-	t.check(c != null, "开出三趟对照窗")
-	if c != null:
-		t.eq(c.content_scale_mode, Window.CONTENT_SCALE_MODE_DISABLED, "三趟对照窗不用内容缩放")
-		t.check(c.panel == c.get_child(0) and c.panel.size == Vector2(c.DESIGN), "三趟对照窗面板按设计尺寸排")
-		t.check(_inside(_box(c.DESIGN, c.panel.scale.x), c.panel) and c.panel.scale.x <= 1.0, "三趟对照窗面板整块在窗内（倍率 %.3f）" % c.panel.scale.x)
-		c.close_window()
-	var v := P07EarthConvertWindow.open(host, CONVERT_TOOL.make_samples())
-	t.check(v != null, "开出大地转换演练窗")
-	if v != null:
-		t.eq(v.content_scale_mode, Window.CONTENT_SCALE_MODE_DISABLED, "转换演练窗不用内容缩放")
-		t.check(v.panel == v.get_child(0) and v.panel.size == Vector2(v.DESIGN), "转换演练窗面板按设计尺寸排")
-		v.close_practice()
 	host.free()
