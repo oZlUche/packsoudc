@@ -13,6 +13,7 @@ const TRIOS := [
 	["card_collector_handbook", "card_marcus_array", "card_gardener_sides"],
 	["god_brute_haste", "god_nature_cycle", "god_sun_dawnlight"],
 	["card_scavenger_retain", "card_tamer_cage", "card_brutus_last"],
+	["card_mechanist_expand_driven", "card_brutus_recover", "card_scavenger_guard"],
 ]
 
 var _out := "user://card_face"

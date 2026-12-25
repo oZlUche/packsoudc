@@ -37,6 +37,9 @@ const LAYER_SIZE := 17
 ## 说明的字号；放不下时最小缩到 [constant BODY_MIN]，再放不下卡片往下长
 const BODY_SIZE := 22
 const BODY_MIN := 12
+## 缩到这一号先不再缩，让卡片长高，最多 [constant GROW]；长这么高还放不下才接着缩
+const BODY_GROW := 20
+const GROW := 40.0
 ## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
 const WRAP_SLACK := 4.0
 ## 大数字式排版（作者 12-25）：句子里的数字比量的时候大一点，再多留些
@@ -87,6 +90,7 @@ const NOW_PAD := 8
 const NOW_GAP := 8.0
 ## 开头是时机的牌，时机那行离牌名多远（几张牌的线对齐）；没有时机的整段居中
 const WHEN_GAP := 8.0
+const PROSE_GAP := 0.25     # 不以时机开头的：空出来的地方上面占几成
 const KEY_SIZE := Vector2(150, 48)
 const KEY_FONT := 18
 const KEY_LINE := Color("b89a6a")
@@ -399,33 +403,51 @@ func _fit_body(body: RichTextLabel, title: Control) -> void:
 	var foot := PREVIEW_H if preview != null else 0.0
 	if now != null:
 		foot += now.get_combined_minimum_size().y + NOW_GAP * 2.0     # 牌子上下都留空
-	var room := CARD_H - LAYER_BOTTOM - LAYER_H - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0 - foot - BODY_GAP
+	var room := CARD_H - LAYER_BOTTOM - LAYER_H - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0 - foot - BODY_GAP + _unused_foot(btn)
 	var n := BODY_SIZE
 	lay_body(body, n)
-	while n > BODY_MIN and body.get_content_height() > room:
+	while n > BODY_MIN and body.get_content_height() > room + (GROW if n <= BODY_GROW else 0.0):
 		n -= 1
 		UiTheme.rich_size(body, n)
 		lay_body(body, n)
-	var extra := ceilf(body.get_content_height() - room)
-	var tall := CARD_H + maxf(extra, 0.0)
 	if btn == null:
 		return
-	if extra > 0.0:
-		# 缩到最小还放不下：卡片往下长（一排三张跟着一样高），层数那行跟着挪，不压到下面的键
-		btn.custom_minimum_size.y = tall
-		var layer := btn.get_node_or_null("Layer") as Control
-		if layer != null:
-			layer.position.y = tall - LAYER_BOTTOM - LAYER_H
-	else:
-		var gap := body.get_parent().get_node_or_null("Gap") as Control
-		if gap != null:
-			var blocks := CardFace.parse(String(body.get_meta(&"card_text", "")))
-			var timed: bool = not blocks.is_empty() and blocks[0].kind == "when"
-			gap.custom_minimum_size.y = minf(WHEN_GAP, -extra) if timed else floorf(-extra * 0.4)
+	var over := body.get_content_height() - room
+	btn.set_meta(&"spare", -over)     # 按 [constant CARD_H] 算还空多少；负数 = 要长高多少
+	btn.custom_minimum_size.y = CARD_H + maxf(ceilf(over), 0.0)     # 一排里有一张长高，另外几张跟着一样高（[method _settle]）
+	_settle(btn)
+
+
+## 不写层数、也没有细则点的牌（质变牌）：下沿那一行让给说明和「现在」牌子
+static func _unused_foot(btn: Control) -> float:
+	var layer := btn.get_node_or_null("Layer") as Label if btn != null else null
+	return LAYER_H if layer != null and layer.text == "" and btn.get_node_or_null("Fine") == null else 0.0
+
+
+## 按卡片现在多高摆好：层数、细则点、「现在」牌子、预览贴着下沿，说明在中间空出来的地方偏上
+func _settle(btn: Control) -> void:
+	var tall := maxf(btn.size.y, btn.custom_minimum_size.y)
+	var foot := tall - LAYER_BOTTOM - LAYER_H
+	for key in ["Layer", "Fine"]:
+		var line := btn.get_node_or_null(key) as Control
+		if line != null:
+			line.position.y = foot
+	foot += _unused_foot(btn)
+	var preview := btn.get_node_or_null("Preview") as Control
 	if preview != null:
-		preview.position.y = tall - LAYER_BOTTOM - LAYER_H - PREVIEW_H
+		foot -= PREVIEW_H
+		preview.position.y = foot
+	var now := btn.get_node_or_null("Now") as Control
 	if now != null:
-		now.position.y = tall - LAYER_BOTTOM - LAYER_H - NOW_GAP - now.get_combined_minimum_size().y - (PREVIEW_H if preview != null else 0.0)
+		now.position.y = foot - NOW_GAP - now.get_combined_minimum_size().y
+	var gap := btn.find_child("Gap", true, false) as Control
+	var body := btn.find_child("Body", true, false) as Control
+	if gap == null or body == null or not btn.has_meta(&"spare"):
+		return
+	var spare := maxf(float(btn.get_meta(&"spare")) + tall - CARD_H, 0.0)
+	var blocks := CardFace.parse(String(body.get_meta(&"card_text", "")))
+	var timed: bool = not blocks.is_empty() and blocks[0].kind == "when"
+	gap.custom_minimum_size.y = minf(WHEN_GAP, spare) if timed else floorf(spare * PROSE_GAP)
 
 
 ## 「现在有多少」那块牌子；这张牌没有这句 = null。[param terms] 是整张牌认得的关键词，牌子上一样能停
@@ -783,7 +805,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		icon.texture = tex
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.modulate = Color.WHITE if tex.resource_path.contains("/faith/") else UiTheme.INK     # 神徽是彩色的，不染墨
+		icon.modulate = Color.WHITE if _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
 		icon.position = Vector2.ONE * (MEDALLION - ICON) / 2.0
 		icon.size = Vector2.ONE * ICON
 		medal.add_child(icon)
@@ -809,6 +831,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	lay_body(body, BODY_SIZE)
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
+	btn.resized.connect(_settle.bind(btn))
 	_fine(btn, cid, Vector2(CARD_W - CARD_PAD - FINE_W, CARD_H - LAYER_BOTTOM - LAYER_H), LAYER_SIZE)
 	var layer_text := _layer_text(cid)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
@@ -1002,6 +1025,11 @@ func _icon_of(cid: StringName) -> Texture2D:
 static func role_icon(role: String) -> Texture2D:
 	var art := RoleRun.by_id(StringName(role)).card_art()
 	return UiTheme.art_cached(art) if art != "" else null
+
+
+## 彩色的图不染墨：神徽、赌徒先用着的钱币（染了就糊成一团黑）
+static func _colored(tex: Texture2D) -> bool:
+	return tex.resource_path.contains("/faith/") or tex.resource_path.contains("cost_money")
 
 
 static func card_icon(p_level: LevelModule, cid: StringName) -> Texture2D:
