@@ -29,7 +29,7 @@ const BAR_PAD := 4.0
 ## 没有栏时三个槽退回哪个锚点
 const BAR_FALLBACK := {"bar_left": "top_left", "bar_center": "top", "bar_right": "top_right", "bar_growth": "top"}
 ## 382：日晷右边那一组离日晷多远
-const GROWTH_GAP := 48.0
+const GROWTH_GAP := 58.0
 const HudBarScript := preload("res://ui/hud/widgets/hud_bar.gd")
 
 var layout: HudLayout = null
