@@ -51,6 +51,105 @@ static func run_drag(t: TestCase) -> void:
 	view.free()
 
 
+## 左上角一只皮包，圆盾上叠着小刀；旁边再放几只空皮包
+static func _table(c: Object, full: bool) -> Array:
+	var b := GridInventory.new(Vector2i(9, 9), RunState.BOARD_ID, true)
+	b.stack_quota = 4
+	for at: Vector2i in [Vector2i(0, 0), Vector2i(3, 0), Vector2i(3, 3), Vector2i(0, 5)]:
+		Rules._put(c, b, &"bag_leather", at)
+	var shield := Rules._put(c, b, &"round_shield", Vector2i(0, 1))
+	var knife := Rules._put(c, b, &"knife", Vector2i(0, 0), 0, true)
+	if full:
+		while b.try_add(ItemInstance.create(c.items.get_def(&"ration"))):
+			pass
+	return [b, shield, knife]
+
+
+static func _look(b: GridInventory) -> Dictionary:
+	var out := {}
+	for it: ItemInstance in b.items():
+		out[it.uid] = [it.origin, it.rotation, it.state.duplicate(true)]
+	return out
+
+
+static func run_drop_back(t: TestCase) -> void:
+	t.begin("STACK-01 · 清单 36：拖着有叠放的包、叠在上面的那件，在放不下的地方松手，都回原位、照旧叠着，一件不少")
+	var c := Rules._content()
+	for ground: bool in [false, true]:
+		for full: bool in [false, true]:
+			for lead: bool in [true, false]:     # 拖包 / 拖小刀
+				for to: Vector2i in [Vector2i(8, 8), Vector2i(4, 1)]:
+					if not lead and to != Vector2i(8, 8):
+						continue
+					var got := _table(c, full)
+					var b: GridInventory = got[0]
+					var view := Drag._view(b, Vector2.ZERO)
+					var drag := DragLayer.new()
+					if ground:
+						drag.stash = ItemStash.new(9, 0)
+					drag.register_view(view)
+					var was := _look(b)
+					var uid: int = b.bag_at(Vector2i.ZERO) if lead else (got[2] as ItemInstance).uid
+					view.grab_requested.emit(view, uid, Drag._center(view, Vector2i.ZERO))
+					var word := "%s，%s，%s，松手在 %s" % ["包" if lead else "小刀", "有地面" if ground else "没地面", "塞满" if full else "有空", to]
+					t.check(drag.is_dragging() and not drag.drop_at(Drag._center(view, to)), word)
+					t.eq([_look(b), BoardStack.lower_of(b, (got[2] as ItemInstance).uid), drag.is_dragging()], [was, got[1], false], word)
+					t.check(not ground or drag.stash.item_count() == 0, "没掉到地上")
+					drag.free()
+					view.free()
+
+
+static func run_swap_back(t: TestCase) -> void:
+	t.begin("STACK-01 · 有叠放的包换掉别的包，换下来的那只再放回：一件不少，叠放照旧；没处放就整个退回")
+	var c := Rules._content()
+	for ground: bool in [false, true]:
+		for tight: bool in [false, true]:
+			var got := _table(c, false)
+			var b: GridInventory = got[0]
+			if tight:     # 只剩这几只包的地方，换下来的那只没处放
+				for y in 9:
+					for x in 9:
+						if b.bag_at(Vector2i(x, y)) == GridInventory.EMPTY_UID:
+							b.set_blocked(Vector2i(x, y), true)
+			var view := Drag._view(b, Vector2.ZERO)
+			var drag := DragLayer.new()
+			if ground:
+				drag.stash = ItemStash.new(9, 0)
+			drag.register_view(view)
+			var was := _look(b)
+			var uid := b.bag_at(Vector2i.ZERO)
+			view.grab_requested.emit(view, uid, Drag._center(view, Vector2i.ZERO))
+			t.check(drag.drop_at(Drag._center(view, Vector2i(1, 0))) == drag.is_dragging(), "换得下就拿着换下来的那只")
+			drag.cancel()
+			var after := _look(b)
+			var left: int = drag.stash.item_count() if ground else 0
+			t.eq([after.size() + left, BoardStack.lower_of(b, (got[2] as ItemInstance).uid)], [was.size(), got[1]], "一件不少，还叠着（%s，%s）" % ["有地面" if ground else "没地面", "挤" if tight else "空"])
+			if tight and not ground:
+				t.eq(after, was, "没处放：整个退回")
+			drag.free()
+			view.free()
+
+
+static func run_swap_two(t: TestCase) -> void:
+	t.begin("STACK-01 · 清单 37：上面压着两件时【换层】灰掉、写原因；选中哪一件都一样")
+	var c := Rules._content()
+	var b := Rules._board(c, 4)
+	var hide := Rules._put(c, b, &"beast_hide", Vector2i(1, 1))
+	var tops: Array[ItemInstance] = []
+	for at: Vector2i in hide.cells():
+		if tops.size() < 2:
+			var it := Rules._put(c, b, &"ration", hide.origin + at, 0, true)
+			if it != null:
+				tops.append(it)
+	t.eq(tops.size(), 2, "两份口粮各压一格")
+	var was := _look(b)
+	for it: ItemInstance in [hide] + tops:
+		var act := ItemActions.swap_layers(b, it.uid)
+		t.check(act != null and not act.enabled and act.reason == UiText.t("stack.why_pair"), "灰掉、有原因")
+		t.check(not BoardStack.swap(b, it.uid), "换不了")
+	t.eq(_look(b), was, "什么也没动")
+
+
 static func frame_flow(t: TestCase, root: Window) -> void:
 	t.begin("STACK-01 · 开局屏叠好出征，局里还叠着，打一场按折过的算；存读不变")
 	Support.cleanup("stack01")

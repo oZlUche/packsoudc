@@ -102,7 +102,7 @@ static func _snap(rooms: Array) -> Dictionary:
 				var row := {"box": c, "at": inst.origin, "rot": inst.rotation, "fold": BagFold.clean(inst.state.get(BagFold.KEY)),
 					"half": WeaponFold.is_folded(inst.def), "over": low.uid if low != null else 0}
 				if ground != null:
-					row.merge({"at": ground.index_of(inst.uid), "spot": ground.spot_of(inst.uid), "tilt": ground.tilt_of(inst.uid)}, true)
+					row.merge({"over": int(inst.state.get(BoardStack.KEY, 0)), "at": ground.index_of(inst.uid), "spot": ground.spot_of(inst.uid), "tilt": ground.tilt_of(inst.uid)}, true)
 				rows[_key(r, inst)] = row
 				if grid != null and BagTune.kind_of(inst) == BagTune.LINING:
 					linings[_key(r, inst)] = (inst.state[BagTune.KEY] as Dictionary).duplicate(true)
@@ -190,7 +190,7 @@ static func _move(rooms: Array, to: Dictionary, hand: Dictionary) -> bool:
 
 ## 先放包，叠在别人上面的最后；地上的按原来的先后放
 static func _rank(inst: ItemInstance, row: Dictionary) -> Array:
-	return [0 if inst.def.is_bag else (1 if row["over"] == 0 else 2), row["at"] if row.has("spot") else 0, inst.uid]
+	return [0 if inst.def.is_bag else (1 if row["over"] == 0 or row.has("spot") else 2), row["at"] if row.has("spot") else 0, inst.uid]
 
 
 static func _set_down(box: ItemContainer, inst: ItemInstance, row: Dictionary, lining: Dictionary) -> bool:
