@@ -270,7 +270,11 @@ static func star_line(inst: ItemInstance, board: GridInventory) -> String:
 	var letter := StarItems.letter_of(inst.def, inst.rotation)
 	if letter == "":
 		return ""
-	return "[color=#%s]★[/color] %s" % [UiPalette.star_color(letter).to_html(false), star_icon(letter, TAG_ICON_SIZE)]
+	return "[color=#%s]★[/color] %s" % [UiPalette.star_color(letter).to_html(false), star_icon(letter, ELEMENT_ICON_SIZE)]
+
+
+static func star_texture(letter: String) -> Texture2D:
+	return load(TagRegistry.icon_path(StringName(String(STAR_ICONS[letter])))) as Texture2D
 
 
 static func star_icon(letter: String, side: int, dim: bool = false) -> String:
@@ -1936,6 +1940,8 @@ static func compiled_for(inst: ItemInstance, board: GridInventory) -> CompiledIt
 ## 096：标签给人看（数据里的名字，按当前语言）
 ## 193 补充三：标签图标的边长（和献祭栏一样，[constant FaithTooltip.ICON_SIZE]）
 const TAG_ICON_SIZE := FaithTooltip.ICON_SIZE
+## 星轨元素单独占一行，画得比标签大（作者 12-25）
+const ELEMENT_ICON_SIZE := 46
 
 
 ## 193 补充三（作者定）：副行的标签画成图标 —— 有图的 `[url=term:tag:<id>][img]…[/img][/url]`（钉住后停上去开子窗写名字），

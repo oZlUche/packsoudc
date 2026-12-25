@@ -48,6 +48,67 @@ static func frame_board(t: TestCase, root: Window) -> void:
 	TF._close(game)
 
 
+## 自己的包：棋盘上的和包架上的（发的、借的不算）
+static func _my_bags(setup) -> Array:
+	var out := []
+	for it: ItemInstance in setup.board.items() + setup.flow.meta.rack.items():
+		if RepeatTrip.own_bag(it) and not setup._preset_uids.has(it.uid):
+			out.append(it.uid)
+	out.sort()
+	return out
+
+
+static func frame_bags_back(t: TestCase, root: Window) -> void:
+	t.begin("清单 42 · 货自动摆进了自己的包：换角色、点【返回】，借来的收走，包一只不少")
+	for stuffed: bool in [false, true]:
+		for how: String in ["点名单", "直接换", "返回"]:
+			var game = TF._game(root, {})
+			var flow: GameFlow = game.flow
+			_open(flow)
+			var setup = TF._setup(game)
+			if stuffed:     # 先把包塞满，再接货：货摆不进来，东西一拿下来它就想进来
+				for _i in 60:
+					var full := ItemInstance.create(flow.items.get_def(&"bandage"))
+					full.uid = flow.meta.allocate_uid()
+					if not setup.board.try_add(full, true):
+						break
+			flow.meta.cargo = {"id": "cargo_eggs", "chapter": "free_mode"}
+			setup._refresh()
+			var tag := "塞满=%s %s" % [stuffed, how]
+			t.eq(_goods(setup) != null, not stuffed, "%s：货在包里" % tag)
+			var bags := _my_bags(setup)
+			t.check(not bags.is_empty(), "%s：有自己的包" % tag)
+			var carried: int = setup.carried().size()
+			var stored := flow.meta.warehouse.items().size()
+			var to: int = (setup.character_index + 1) % setup._characters.size()
+			match how:
+				"点名单":
+					setup.switch_character(to)
+				"直接换":
+					setup.choose_character(to)
+				"返回":
+					setup._restore_pending()
+			var now := _my_bags(setup) if how != "返回" else flow.meta.rack.items().map(func(it: ItemInstance) -> int: return it.uid)     # 回营地以后棋盘就不要了
+			t.check(bags.all(func(uid: int) -> bool: return now.has(uid)), "%s：包都在（%s → %s）" % [tag, bags, now])
+			t.eq(setup.carried().size() + flow.meta.warehouse.items().size(), carried + stored, "%s：带的东西也都在" % tag)
+			TF._close(game)
+
+
+static func frame_loans_back(t: TestCase, root: Window) -> void:
+	t.begin("清单 42 · 借来的剑、钱袋、货捆放在自己的包里：收包时一样收走，包回包架")
+	for id: StringName in Regulars.LOANS + [SecondNotes.PARCEL]:
+		var game = TF._game(root, {})
+		var flow: GameFlow = game.flow
+		var setup = TF._setup(game)
+		var bags := _my_bags(setup)
+		setup._hold_refresh += 1
+		t.check(setup.board.try_add(LoanCase.make(flow.items.get_def(id), flow.meta.allocate_uid()), true), "%s 摆上了" % id)
+		setup._return_bags()
+		setup._hold_refresh -= 1
+		t.eq([bags.all(func(uid: int) -> bool: return flow.meta.rack.get_item(uid) != null), setup.board.items().any(LoanCase.is_loan)], [true, false], "%s" % id)
+		TF._close(game)
+
+
 static func frame_trip(t: TestCase, root: Window) -> void:
 	t.begin("CARGO-01 · 出征页摆着货，换张图就收走；送到弹出来挑一样，掉在地上；结算页一条")
 	var game = TF._game(root, {})

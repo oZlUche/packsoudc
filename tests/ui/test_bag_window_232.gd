@@ -87,6 +87,7 @@ static func frame_star_page(t: TestCase, root: Window) -> void:
 	(shown[1] as Button).pressed.emit()
 	t.eq([win.stars.visible, win.card.visible, win.nameplate.visible], [true, false, false], "切过去只剩星轨")
 	t.eq(win.stars.ids("on"), ["BB"], "两枚水成了")
+	t.eq(win.panel.board_view.element_of.call(run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"bandage")[0]), "B", "棋盘上盖元素圆章")
 	var line := win.stars.find_child("StarBB", true, false) as Control
 	line.mouse_entered.emit()
 	t.eq((win.panel.board_view.star_line.get("uids", []) as Array).size(), 2, "棋盘亮这两件")

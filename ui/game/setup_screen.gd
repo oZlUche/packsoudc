@@ -4148,12 +4148,16 @@ func _send_back(inst: ItemInstance) -> void:
 
 
 ## 225：这块棋盘不要了（换角色、返回基地）—— 带上的先下来（[method _return_carried]），预设套与发的袋子拿掉（重摆时再发），
-## 剩下的包都回包架（包里这时已经空了）
+## 借来的东西收走，剩下的包都回包架（包里这时已经空了）
 func _return_bags() -> void:
-	_return_carried()
 	if board == null:
 		return
+	_hold_refresh += 1     # 收到一半别刷新：一刷新借来的又摆进空出来的包里
+	_return_carried()
 	_clear_preset()
+	for inst: ItemInstance in board.items():     # 借来的、捎的货先收走，还挪进包里的随身之物也拿出来：包空了才收得回
+		if LoanCase.is_loan(inst) or (inst.is_pinned() and not inst.def.is_bag and board.bag_of(inst.uid) != GridInventory.EMPTY_UID):
+			board.remove(inst.uid)
 	for inst in board.items():
 		var it := inst as ItemInstance
 		if P07ExpeditionBags.is_loan(it):
@@ -4161,6 +4165,7 @@ func _return_bags() -> void:
 		elif not it.is_pinned() and BagRack.holds(it.def) and not board.is_bag_with_contents(it.uid):
 			board.remove(it.uid)
 			flow.meta.put_bag(it)
+	_hold_refresh -= 1
 
 
 ## 090：返回基地 —— 上一局带回来的（不管还在地上还是已经拖上了棋盘）按原位放回带回来的棋盘；

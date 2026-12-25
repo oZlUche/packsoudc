@@ -35,7 +35,7 @@ static func run_order(t: TestCase) -> void:
 		[&"flame_fang", "C", "火武器"], [&"frost_wand", "B", "冰武器"], [&"thunder_maul", "D", "没有标签、自己打雷电伤害的武器"],
 		[&"ember_box", "C", "火饰物"], [&"kite_shield", "A", "盾"], [&"leather_armor", "A", "护甲"],
 		[&"antidote_kit", "B", "药品"], [&"jimie", "", "三种都带的武器"], [&"shortbow", "", "不轻不重的普通武器"],
-		[&"fire_gland", "", "带火标签的素材"], [&"ration", "", "口粮"], [&"bag_leather", "", "包"],
+		[&"fire_gland", "C", "带火的食材"], [&"permafrost_marrow", "B", "带冰的材料"], [&"arc_coil_core", "D", "带雷的零件"], [&"fire_arrows", "C", "火箭"], [&"iron_ore", "", "普通材料"], [&"ration", "", "口粮"], [&"bag_leather", "", "包"],
 	]:
 		var def := db.get_def(row[0])
 		t.not_null(def, String(row[0]))
@@ -51,7 +51,7 @@ static func run_lines(t: TestCase) -> void:
 	var db := TestSupport.load_content().items as ItemDatabase
 	var core := Core.new()
 	core.borrow(1)
-	var pool: Array[StringName] = [&"whetstone", &"round_shield", &"bandage", &"salve", &"knife", &"kite_shield", &"antidote_kit", &"flame_fang", &"frost_fang", &"ember_box", &"broadsword"]
+	var pool: Array[StringName] = [&"whetstone", &"round_shield", &"bandage", &"salve", &"knife", &"kite_shield", &"antidote_kit", &"flame_fang", &"frost_fang", &"ember_box", &"broadsword", &"permafrost_marrow", &"undying_ember"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 26
 	var old_lines := 0
@@ -117,7 +117,7 @@ static func run_tip(t: TestCase) -> void:
 	ItemTooltip.star_probe = Callable()
 	var fang := ItemInstance.create(r.items.get_def(&"flame_fang"))
 	var sword := ItemInstance.create(r.items.get_def(&"shortbow"))
-	var said := "★[/color] " + ItemTooltip.star_icon("C", ItemTooltip.TAG_ICON_SIZE)     # STAR-READ-01：一颗星加元素图标，不写字
+	var said := "★[/color] " + ItemTooltip.star_icon("C", ItemTooltip.ELEMENT_ICON_SIZE)     # STAR-READ-01：一颗星加元素图标，不写字
 	t.check(not said in String(ItemTooltip.describe_full(fang)["body"]), "没有盘：不写")
 	t.check(said in String(ItemTooltip.describe_full(fang, r.board)["body"]), "自己棋盘上：写")
 	ItemTooltip.star_probe = func() -> GridInventory: return r.board

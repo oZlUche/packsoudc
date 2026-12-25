@@ -124,8 +124,8 @@ static func near(run: RunState) -> Array[Dictionary]:
 				var hit := _hit(run, plate, {cell: [letter, false]})
 				if not _counts(hit, now):
 					continue
-				# 看轻重认出来的武器读法略有不同：两种都成同一条，才敢标
-				if letter in "CD" and _hit(run, plate, {cell: [letter, true]}).get("id", "") != hit["id"]:
+				# 后来才认得的（看轻重的武器、带元素的材料）读法略有不同：两种都成同一条，才敢标
+				if letter in "BCD" and _hit(run, plate, {cell: [letter, true]}).get("id", "") != hit["id"]:
 					continue
 				all.append({"id": hit["id"], "cell": cell, "letter": letter, "at": (hit["uids"] as Array).find(Grid.GHOST), "plate": bag.uid,
 					"uids": (hit["uids"] as Array).filter(func(uid: int) -> bool: return uid != Grid.GHOST), "extra": hit["extra"], "order": all.size()})

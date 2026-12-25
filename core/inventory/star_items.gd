@@ -36,7 +36,7 @@ static func carried(board: GridInventory) -> bool:
 
 
 ## 这件道具算哪一种，最多一种，从上往下先符合哪条算哪条；不算 = 空。[param listed] = 名单（试摆和测试可以换一份）。
-## [param weighed] = false：不看轻重，照加这一条以前的认法。
+## [param weighed] = false：不看轻重、不认武器饰物以外带元素的，照加这两条以前的认法。
 ## 只看定义：词条、附魔和临时给的元素都在实例上，进不来
 static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LISTED, weighed: bool = true) -> String:
 	if def == null or def.is_bag:
@@ -53,7 +53,12 @@ static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LIST
 			return "C" if ItemWeight.of(def) >= HEAVY else "D"
 	if def.has_tag(&"shield") or def.has_tag(&"armor"):
 		return "A"
-	return "B" if def.has_tag(&"remedy") else ""
+	if def.has_tag(&"remedy"):
+		return "B"
+	if not weighed:
+		return ""
+	var kept := born_with(def)     # 材料、零件、箭、食材：本来带着哪一种就算哪一种（作者 12-25）
+	return BORN[kept[0]] if kept.size() == 1 else ""
 
 
 ## 这件道具本来带着火、冰、雷里的哪几种：标签、自己造成的伤害、自己施加的状态（连同给相邻道具的）

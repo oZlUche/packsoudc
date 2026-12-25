@@ -73,6 +73,7 @@ var show_fold := true:
 var _tabs: HBoxContainer
 ## 右栏【星轨】页：占星师、已经会看星轨又带着经尺的角色才有
 var stars: StarPanel = null
+var _element_of: Callable = Callable()
 
 
 func set_sidebar(mode: Sidebar) -> void:
@@ -82,6 +83,7 @@ func set_sidebar(mode: Sidebar) -> void:
 	card.visible = mode in [Sidebar.STATS, Sidebar.BOTH]
 	nameplate.visible = card.visible
 	stars.visible = mode == Sidebar.STARS
+	panel.board_view.element_of = _element_of if stars.visible else Callable()
 	if body_board != null:
 		body_board.visible = mode in [Sidebar.BODY, Sidebar.BOTH]
 	for i in _tabs.get_child_count():
@@ -184,6 +186,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	stars.name = "Stars"
 	stars.visible = false
 	stars.tip = panel.tip
+	_element_of = func(it: ItemInstance) -> String: return StarColumns.letter_of(run, it)
 	stars.pointed.connect(func(row: Dictionary) -> void: panel.board_view.star_line = row)
 	stars.flipped.connect(func(id: String) -> void:
 		run.star_core.set_enabled(id, run.star_core.disabled.has(id))

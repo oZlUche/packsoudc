@@ -1058,6 +1058,7 @@ func _draw() -> void:
 			var pointer := raw as ItemInstance
 			if shows_side(pointer.def):
 				ItemPainter.draw_side(self, pointer.def, pointer.rotation, cell_origin_px(pointer.origin), cell_px)
+	_draw_elements()
 	_draw_star_line()
 	_draw_star_hints()
 	_draw_garden()
@@ -1188,6 +1189,31 @@ var star_line: Dictionary = {}:
 			queue_redraw()
 
 
+## 右栏翻到【星轨】页时给：`func(it: ItemInstance) -> String`，这件算哪种元素；空 = 不画（作者 12-25 选 B 左下角圆章）
+var element_of: Callable = Callable():
+	set(value):
+		element_of = value
+		queue_redraw()
+
+
+## 元素圆章盖在每件最上一排、最左那格的左下角：星轨仪上排横着看就是次序
+func _draw_elements() -> void:
+	if not element_of.is_valid() or inventory == null:
+		return
+	var r := cell_px * 0.21
+	for it: ItemInstance in inventory.items():
+		var letter: String = element_of.call(it)
+		if letter == "":
+			continue
+		var top := Vector2i.MAX
+		for c in it.cells():
+			if c.y < top.y or c.y == top.y and c.x < top.x:
+				top = c
+		var at := cell_origin_px(it.origin + top) + Vector2(r + 3.0, cell_px - r - 3.0)
+		draw_circle(at, r + 2.5, Color("1d1712"), true, -1, true)
+		draw_texture_rect(ItemTooltip.star_texture(letter), Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), false)
+
+
 func _draw_star_line() -> void:
 	if star_line.is_empty() or inventory == null:
 		return
@@ -1225,16 +1251,16 @@ func _draw_star_hints() -> void:
 			var c := cell_origin_px(stars[i]["cell"]) + Vector2.ONE * cell_px * 0.5
 			ItemPainter.draw_star(self, c, cell_px * (0.36 if hand.has(i) else 0.3), UiPalette.star_color(stars[i]["letter"]), hand.has(i))
 	for raw in inventory.items():
-		draw_star_mark(self, raw as ItemInstance, item_rect((raw as ItemInstance).uid), cell_px)
+		draw_star_mark(self, raw as ItemInstance, item_rect((raw as ItemInstance).uid), cell_px, element_of.is_valid())
 
 
-## 补得上哪一颗，就在这件的左下角画那种颜色的小星
-static func draw_star_mark(ci: CanvasItem, it: ItemInstance, box: Rect2, cell: float) -> void:
+## 补得上哪一颗，就在这件的左下角画那种颜色的小星；[param right] = 左下角有元素圆章，挪到右下角
+static func draw_star_mark(ci: CanvasItem, it: ItemInstance, box: Rect2, cell: float, right: bool = false) -> void:
 	var hint := star_hint()
 	if hint == null or hint.fits(it).is_empty():
 		return
 	var r := maxf(7.0, cell * 0.15)
-	var c := Vector2(box.position.x + r + 2.0, box.end.y - r - 2.0)
+	var c := Vector2(box.end.x - r - 2.0 if right else box.position.x + r + 2.0, box.end.y - r - 2.0)
 	ci.draw_circle(c, r, Color("1d1712", 0.85), true, -1, true)
 	ItemPainter.draw_star(ci, c, r * 0.86, UiPalette.star_color(hint.stars()[hint.fits(it)[0]]["letter"]), true)
 
