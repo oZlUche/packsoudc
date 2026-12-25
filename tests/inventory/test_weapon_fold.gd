@@ -56,6 +56,35 @@ static func run_place(t: TestCase) -> void:
 	t.eq([WeaponFold.turn_in_place(tight, held, false), WeaponFold.is_folded(held.def), tight.get_item(held.uid)], [false, true, held], "展不开：原样")
 
 
+static func run_still_hands(t: TestCase) -> void:
+	t.begin("折起来：守着【定了不动】，折了要挪地方的就不折，说明原因，哪个位置都不丢")
+	var db := U1._db()
+	for rot in 2:
+		for i in 6:
+			var g := GridInventory.new(Vector2i(6, 6), 0, false)
+			g.vow = BoardVow.new(BoardVow.STILL)
+			var it := ItemInstance.create(db.get_def(&"longsword"))
+			var at := Vector2i(i, 1) if rot == 0 else Vector2i(1, i)
+			g.place(it, at, rot)
+			var on := WeaponFold.turn_in_place(g, it, true)
+			t.eq([on, WeaponFold.is_folded(it.def), g.get_item(it.uid), it.origin], [i < 5, i < 5, it, at], "朝向 %d 第 %d 格" % [rot, i])
+			if on:
+				t.check(WeaponFold.turn_in_place(g, it, false) and it.origin == at, "原地展开")
+	var edge := GridInventory.new(Vector2i(6, 6), 0, false)
+	edge.vow = BoardVow.new(BoardVow.STILL)
+	var sword := ItemInstance.create(db.get_def(&"longsword"))
+	edge.place(sword, Vector2i(5, 1))
+	var drag := DragLayer.new()
+	var said: Array[String] = []
+	drag.fuse_refused.connect(func(text: String) -> void: said.append(text))
+	(drag.fold_action(edge, sword).run as Callable).call()
+	t.eq([drag.is_dragging(), said, edge.get_item(sword.uid)], [false, [edge.vow.refusal(edge, sword)], sword], "说清原因，留在原处")
+	edge.vow.calm = func() -> bool: return true
+	(drag.fold_action(edge, sword).run as Callable).call()
+	t.eq([WeaponFold.is_folded(sword.def), edge.get_item(sword.uid), sword.origin], [true, sword, Vector2i(4, 1)], "休息点能折")
+	drag.free()
+
+
 static func run_hand(t: TestCase) -> void:
 	t.begin("折起来：展不开就拿在手上；取消、放错都折回去放回原处，放好了才算展开")
 	var db := U1._db()

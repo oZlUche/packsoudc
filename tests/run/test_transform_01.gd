@@ -310,3 +310,44 @@ static func run_sealed(t: TestCase) -> void:
 	var st2 := {ItemChange.KEY: 7.0, ItemChange.FOES_KEY: ["a", "a", 3, ""]}
 	ItemChange.normalize_state(st2)
 	t.eq(st2, {ItemChange.KEY: 7, ItemChange.FOES_KEY: ["a"]}, "还原")
+
+
+static func run_vows(t: TestCase) -> void:
+	t.begin("守着规矩出征：自己变样的东西不丢 —— 定了不动照样变；一样一件时已经有成品的先不变，种子先留着")
+	var db := U._db()
+	for id: StringName in ItemChange.TABLE:
+		if id == ItemChange.SACK:
+			continue
+		var to := db.get_def(ItemChange.TABLE[id]["to"])
+		for rule: StringName in [BoardVow.STILL, BoardVow.EACH_ONCE]:
+			for corner in 2:
+				var g := GridInventory.new(Vector2i(8, 8), 0, false)
+				g.vow = BoardVow.new(rule)
+				var it := ItemInstance.create(db.get_def(id))
+				g.place(it, (g.size - it.def.shape.size_rotated(0)) * corner)
+				if rule == BoardVow.EACH_ONCE:
+					var twin := ItemInstance.create(to)
+					t.check(g.try_add(twin, true), "%s 先有一件" % to.id)
+				var turned := ItemChange.change(g, it, to)
+				t.eq([turned, g.get_item(it.uid), it.def.id], [rule == BoardVow.STILL, it, to.id if rule == BoardVow.STILL else id], "%s %s 角 %d" % [id, rule, corner])
+				if turned:
+					t.check(g.vow.may_place(g, it, it.origin, it.rotation), "新位置就是定下的位置")
+	var bed := GridInventory.new(Vector2i(8, 8), 0, false)
+	bed.vow = BoardVow.new(BoardVow.EACH_ONCE)
+	var crop := U._put(bed, db, &"big_pumpkin", Vector2i.ZERO)
+	var seed_ := U._put(bed, db, &"iron_spear", Vector2i(5, 0))
+	t.eq(GardenerSeeds._spot(bed, crop.def, seed_), {}, "已经有这种作物：种子先留着")
+	bed.remove(crop.uid)
+	t.check(not GardenerSeeds._spot(bed, crop.def, seed_).is_empty(), "拿走以后长得回来")
+	# 自己挪了地方的：拿起来照样放得回去
+	var box := GridInventory.new(Vector2i(8, 8), 0, true)
+	box.vow = BoardVow.new(BoardVow.STILL)
+	var bag := ItemInstance.create(db.get_def(&"bag_leather"))
+	box.place(bag, Vector2i(3, 3), 2)     # 倒着放：往左长
+	FungusBag.seed_state(bag)
+	var ring := U._put(box, db, Cursed.RING, Vector2i(3, 3))
+	t.check(FungusBag.grow(box, bag) and bag.origin != Vector2i(3, 3), "菌袋往左长了一格")
+	t.check(box.shift(ring.uid, Vector2i(1, 0)), "戒指自己挪了一格")
+	t.check(box.vow.may_place(box, ring, ring.origin, ring.rotation), "戒指放得回现在这格")
+	var held := box.detach_bag(bag.uid)
+	t.check(box.attach_bag(held, bag.origin, bag.rotation) and box.has_item(ring.uid), "菌袋连里面的一起拿起来，放得回去")
