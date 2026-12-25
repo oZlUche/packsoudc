@@ -117,7 +117,7 @@ static func run_tip(t: TestCase) -> void:
 	ItemTooltip.star_probe = Callable()
 	var fang := ItemInstance.create(r.items.get_def(&"flame_fang"))
 	var sword := ItemInstance.create(r.items.get_def(&"shortbow"))
-	var said := "★[/color] " + ItemTooltip.star_icon("C", ItemTooltip.TAG_ICON_SIZE)     # STAR-READ-01：一颗星加元素图标，不写字
+	var said := "★[/color] " + ItemTooltip.star_icon("C", ItemTooltip.ELEMENT_ICON_SIZE)     # STAR-READ-01：一颗星加元素图标，不写字
 	t.check(not said in String(ItemTooltip.describe_full(fang)["body"]), "没有盘：不写")
 	t.check(said in String(ItemTooltip.describe_full(fang, r.board)["body"]), "自己棋盘上：写")
 	ItemTooltip.star_probe = func() -> GridInventory: return r.board
