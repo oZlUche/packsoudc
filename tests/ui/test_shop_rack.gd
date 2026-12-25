@@ -65,7 +65,7 @@ static func _close(screen: Variant) -> void:
 	screen.free()
 
 
-static func run_trade(t: TestCase, root: Window) -> void:
+static func frame_trade(t: TestCase, root: Window) -> void:
 	t.begin("包架 · 拿、撤、拖错地方、成交、换货、离店再来、读档")
 	var o := _open(root)
 	var screen = o["screen"]
