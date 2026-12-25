@@ -777,8 +777,6 @@ static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
 	var row := {"value": result.value, "score": result.score, "chapter": String(result.chapter_id), "outcome": String(result.outcome),
 		"character": String(result.character_id), "difficulty": String(result.difficulty_id), "run_no": run_no,
 		"steps": result.steps, "battles_won": result.battles_won, "ended_at": result.ended_at}
-	if result.reason == RoadWagon.REASON:
-		row["wagon"] = true     # EXTRACT-01：搭货车走的不补难度解锁
 	if result.core_negotiated:
 		row["negotiated"] = true     # ROLE-MERCHANT-01：谈判过关的这一局不补难度解锁
 	if result.difficulty_points >= 0:

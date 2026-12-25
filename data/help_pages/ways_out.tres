@@ -11,22 +11,22 @@ display_names = {
 }
 group = &"map_way"
 order = 10
-text = "撤离点以外的两种离开办法，都算成功撤离。
+text = "撤离点以外的两种离开办法，都算成功撤离，东西全带走。
 
-{b}货车{/b}不收钱，但只带得走摆进 {rule:wagon_bed} 车厢的东西。停到时候就开走。
+{b}货车{/b}在旧驿道上，不收钱。先到驿站接活，打赢抢车轴的人，再去车场装上车轴。过 {rule:wagon_wait} 点倒计时，之后随时能回车场坐车离开。
 
-{b}信号烟{/b}能把东西全带走。点着后在原地等 {rule:smoke_wait} 点倒计时，没有猎手的图等 {rule:smoke_quiet} 点。猎手会朝你走来，中途走开就作废。"
+{b}信号烟{/b}点着后在原地等 {rule:smoke_wait} 点倒计时，没有猎手的图等 {rule:smoke_quiet} 点。猎手会朝你走来，中途走开就作废。"
 texts = {
-"en": "Two ways to extract without an extraction point.
+"en": "Two ways to extract without an extraction point. Both save everything you carry.
 
-{b}The wagon{/b} is free, but you only keep what fits in its {rule:wagon_bed} bed. It leaves when its time is up.
+{b}The wagon{/b} is on the Old Post Road and is free. Take the job at the post station, beat the axle thief, then fit the axle at the wagon yard. After {rule:wagon_wait} Countdown it is ready, and you can return to the yard and leave at any time.
 
-{b}Signal Smoke{/b} saves everything you carry. Light it and wait in place for {rule:smoke_wait} Countdown, or {rule:smoke_quiet} on maps without Hunters. Hunters will head for you, and leaving voids it."
+{b}Signal Smoke{/b}: light it and wait in place for {rule:smoke_wait} Countdown, or {rule:smoke_quiet} on maps without Hunters. Hunters will head for you, and leaving voids it."
 }
 related = Array[String](["extraction_and_defeat", "countdown_and_closing", "hunters"])
 see_items = Array[StringName]([&"signal_smoke"])
-where = "货车有时停在主图半路的休息点。信号烟在铁匠铺打。"
+where = "货车只在旧驿道。信号烟在铁匠铺打。"
 wheres = {
-"en": "The wagon sometimes stops at a rest spot partway into a main map. Signal Smoke is made at the smithy."
+"en": "The wagon is only on the Old Post Road. Signal Smoke is made at the smithy."
 }
 met = &"ways_out"

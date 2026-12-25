@@ -5,7 +5,7 @@ extends Control
 
 const SIDE_WIDTH := 300
 const LABELS := {"event": "事件", "battle": "战斗", "elite": "精英战斗", "search": "搜索点", "shop": "商店",
-	"chest": "宝箱", "rest": "休息区", "extract": "撤离结算", "core": "首领"}
+	"chest": "宝箱", "rest": "休息区", "extract": "撤离结算", "core": "首领", "wagon": "货车"}
 ## 这两类有名单可挑；其余环节直接按章节规则来
 const LISTED := {"event": "events", "battle": "enemies", "elite": "enemies", "core": "enemies"}
 

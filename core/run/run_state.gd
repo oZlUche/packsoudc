@@ -70,8 +70,7 @@ var cart: MineCart = null
 var cloud_learned := false
 ## MARK-01：玩家在这张图上插的旗、画的路
 var pen := MapPen.new()
-## EXTRACT-01：顺路的货车（[RoadWagon]）、点着的信号烟（[SignalSmoke]）；没有为空
-var wagon := {}
+## EXTRACT-01：点着的信号烟（[SignalSmoke]）；没有为空
 var smoke := {}
 ## 这一局有没有这两种离开的办法。开局时由 [GameFlow] 打开
 var ways_out := false
@@ -666,10 +665,11 @@ func pick_spawn(id: int) -> bool:
 		RoleRun.of(self).departed(self)     # AREA-01：小型区域不放主图上的那些特殊点
 		_new_departure = false
 	if _new_departure:
-		if ways_out and Pace.on(self, "ways_out"):
-			wagon = RoadWagon.offer(self)     # EXTRACT-01：先挑，后面的特殊点避开它
-		if wagon.is_empty() and Pace.on(self, "caravan"):
-			CaravanStop.register(self)     # 商队和货车不在同一局
+		var wagon := module(WagonModule.ID) as WagonModule
+		if wagon != null:
+			wagon.place()     # WAGON-01：先挑，后面的特殊点避开它
+		if Pace.on(self, "caravan"):
+			CaravanStop.register(self)
 		if Pace.on(self, "disaster_eve"):
 			DisasterEve.offer(self)
 		if library_enabled and Pace.on(self, "hidden_places"):
@@ -1142,7 +1142,7 @@ func leave_by_bag(exit_id: int) -> bool:
 	return true
 
 
-## EXTRACT-01：搭货车、等到信号烟 —— 人不在撤离点上，不收钱，照撤离结算。[param why] 进结算与战绩
+## EXTRACT-01、WAGON-01：坐货车、等到信号烟 —— 人不在撤离点上，不收钱，照撤离结算。[param why] 进结算与战绩
 func leave_early(why: StringName) -> bool:
 	if phase != Phase.ON_MAP or (why == SideAreaDef.HOME and SidePick.holds_home(self)):
 		return false
@@ -1387,6 +1387,8 @@ func install_modules() -> void:
 		board.stack_shut = chapter != null and chapter.hull_rule != null     # STACK-01：会歪的船上不能新叠
 	if chapter != null and chapter.hull_rule != null:
 		install_module(HullModule.make(chapter.hull_rule))     # MAP07-A：写了船身规则的章节才有
+	if chapter != null and chapter.wagon_rule != null:
+		install_module(WagonModule.make(chapter.wagon_rule))     # WAGON-01
 	if chapter != null and chapter.lantern_rule != null:
 		install_module(LanternModule.make(chapter.lantern_rule))     # AREA-01
 	if chapter != null and chapter.moving_rule != null:
@@ -3275,8 +3277,6 @@ func to_dict() -> Dictionary:
 		out["rolling_hold"] = rolling_hold.duplicate(true)
 	if not cloud.is_empty():
 		out["cloud"] = cloud.duplicate(true)
-	if not wagon.is_empty():
-		out["wagon"] = wagon.duplicate(true)
 	if not smoke.is_empty():
 		out["smoke"] = smoke.duplicate(true)
 	if ways_out:
@@ -3841,8 +3841,6 @@ static func from_dict(
 		s.side_pick = SidePick.read(s, d.side_pick)
 	if d.has("cloud"):
 		s.cloud = CloudStation.read(s, d.cloud)
-	if d.has("wagon"):
-		s.wagon = RoadWagon.read(s, d.wagon)
 	if d.has("smoke"):
 		s.smoke = SignalSmoke.read(s, d.smoke)
 	s.ways_out = d.get("ways_out") is bool and d.ways_out
