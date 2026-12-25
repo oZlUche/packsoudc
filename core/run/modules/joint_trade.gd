@@ -85,25 +85,35 @@ static func assay_why(run: RunState, tier: int) -> String:
 	return "" if mine.any(func(c: ItemInstance) -> bool: return not offers(run, c, tier).is_empty()) else UiText.t("joint.no_stock")
 
 
+## [param mine] 换成 [param want] 放不进背包的原因（空 = 放得下）：先原位，再另找空处
+static func fit_why(run: RunState, mine: ItemInstance, want: StringName) -> String:
+	var got := ItemInstance.create_preview(run.items.get_def(want), 0, 1)
+	var trial := run.board.layout_copy()
+	var ok := BoardStack.land(trial, BoardStack.lift(trial, trial.get_item(mine.uid)), got)
+	if ok:
+		return ""
+	var why := run.board.vow.refusal(run.board, got) if run.board.vow != null else ""
+	return why if why != "" else UiText.t("stack.why_spot")
+
+
 ## 换。返回说给玩家的一句，空 = 没成
 static func assay(run: RunState, tier: int, crystal_uid: int, want: StringName) -> String:
 	var mine := run.board.get_item(crystal_uid)
 	if assay_why(run, tier) != "" or not JointAltar.crystals(run).has(mine):
 		return ""
 	for row in offers(run, mine, tier):
-		if row["id"] != want or not run.wallet.can_afford(int(row["pay"])):
+		if row["id"] != want or not run.wallet.can_afford(int(row["pay"])) or fit_why(run, mine, want) != "":
 			continue
 		if int(row["pay"]) > 0 and not run.wallet.spend(int(row["pay"]), &"shop"):
 			return ""
-		var at := [mine.origin, mine.rotation]
 		run.board.begin_batch()
-		run.board.remove(mine.uid)
+		var home := BoardStack.lift(run.board, mine)
 		var got := shop_of(run).barter(int(row["uid"]), mine, int(row["pay"]))
 		if got == null:
 			got = ItemInstance.create(run.items.get_def(want))
 		if mine.has_basis() or int(row["pay"]) > 0:
 			got.set_basis(mini(ItemValue.of_instance(got), mine.basis() + int(row["pay"])))     # 319：带进来的本金和补的钱不算战利分
-		run.board.place(got, at[0], at[1])     # 三种晶石一个形状，原位一定放得下
+		BoardStack.land(run.board, home, got)     # 放不放得下，收钱之前问过了（[method fit_why]）
 		run.board.end_batch()
 		run.record_source(got, "shop")
 		run.refresh_encumbrance()
@@ -171,10 +181,10 @@ static func split(run: RunState, tier: int, uid: int, want: StringName) -> Strin
 		return ""
 	var fresh := ItemInstance.create(run.items.get_def(want))
 	run.board.begin_batch()
-	run.board.remove(uid)
-	var ok := run.board.place(fresh, gland.origin, gland.rotation) or run.board.try_add(fresh, true)
+	var home := BoardStack.lift(run.board, gland)
+	var ok := BoardStack.land(run.board, home, fresh)
 	if not ok:
-		run.board.place(gland, gland.origin, gland.rotation)
+		BoardStack.undo_lift(run.board, home)
 	run.board.end_batch()
 	if not ok:
 		return ""

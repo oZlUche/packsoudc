@@ -171,7 +171,7 @@ static func replace(run: RunState, inst: ItemInstance, def: ItemDef) -> bool:
 	var fresh := ItemInstance.create(def, 0)
 	var ok := run.board.place(fresh, at, 0) or run.board.try_add(fresh, true)
 	if not ok:
-		run.board.place(inst, at, rot)
+		run.board.put_back(inst, at, rot)
 	run.board.end_batch()
 	if ok:
 		run.refresh_encumbrance()

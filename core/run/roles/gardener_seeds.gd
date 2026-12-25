@@ -94,23 +94,35 @@ static func settle(run: RunState) -> Array[ItemInstance]:
 		if left_of(it) > 0:
 			continue
 		var def := run.items.get_def(crop_of(it))
-		var at := _spot(run.board, def, it) if def != null else {}
-		if at.is_empty():
+		if def == null or _spot(run.board, def, it).is_empty():
 			continue
-		run.board.remove(it.uid)
 		var crop := ItemInstance.create(def)
-		run.board.place(crop, at["origin"], at["rotation"])
-		run.record_source(crop, "garden")
-		out.append(crop)
+		run.board.begin_batch()
+		var home := BoardStack.lift(run.board, it)
+		var ok := BoardStack.land(run.board, home, crop, _over(def, it))     # 种子叠着的话，拿起来才看得见它压着什么
+		if not ok:
+			BoardStack.undo_lift(run.board, home)
+		run.board.end_batch()
+		if ok:
+			run.record_source(crop, "garden")
+			out.append(crop)
+	return out
+
+
+## 盖住种子那一格的摆法：[原点, 朝向]
+static func _over(def: ItemDef, seed_: ItemInstance) -> Array:
+	var out := []
+	for rot in 4:
+		for c in def.cells_rotated(rot):
+			out.append([seed_.origin - c, rot])
 	return out
 
 
 static func _spot(board: GridInventory, def: ItemDef, seed_: ItemInstance) -> Dictionary:
 	if board.vow != null and board.vow.has_twin(board, def, seed_.uid):
 		return {}     # 一样一件：包里已经有这种作物，先留着种子
-	for rot in 4:
-		for c in def.cells_rotated(rot):
-			if board.can_place_def(def, seed_.origin - c, rot, seed_.uid):
-				return {"origin": seed_.origin - c, "rotation": rot}
+	for s: Array in _over(def, seed_):
+		if board.can_place_def(def, s[0], int(s[1]), seed_.uid):
+			return {"origin": s[0], "rotation": s[1]}
 	var fit := board.find_first_fit(def, true, seed_.uid)
 	return fit if fit["found"] else {}

@@ -213,7 +213,7 @@ func _land_on_board(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, out
 		ok = board.try_add(out, true)
 	if not ok:
 		for h in homes:
-			board.place(h[0], h[1], h[2])
+			board.put_back(h[0], h[1], h[2])
 		board.end_batch()
 		return false
 	board.end_batch()

@@ -100,7 +100,7 @@ static func make(run: RunState, slots: Array, blue: String) -> Dictionary:
 		return {"why": "x_changed", "item": null}
 	run.board.begin_batch()
 	for owner_uid: int in used:
-		_take(run.board, run.board.get_item(owner_uid), used[owner_uid])
+		_take(run, run.board.get_item(owner_uid), used[owner_uid])
 	run.board.end_batch()
 	run.board.touch()
 	run.record_source(inst, "makeshift", parents)
@@ -108,20 +108,21 @@ static func make(run: RunState, slots: Array, blue: String) -> Dictionary:
 
 
 ## 从一摞里拿走 [param uids]；头一件也被拿走、还有剩的，剩下的原地接着摆
-static func _take(board: GridInventory, owner: ItemInstance, uids: Array) -> void:
+static func _take(run: RunState, owner: ItemInstance, uids: Array) -> void:
 	var left: Array = [owner.uid]
 	left.append_array(owner.state.get(Bundle.KEY, []))
 	left = left.filter(func(u: Variant) -> bool: return not uids.has(int(u)))
 	if not left.is_empty() and int(left[0]) == owner.uid:
 		Bundle.set_members(owner, left.slice(1))
 		return
-	var at := owner.origin
-	var rot := owner.rotation
-	board.remove(owner.uid)
-	if not left.is_empty():
-		var rest := Bundle.single(owner, int(left[0]))
-		Bundle.set_members(rest, left.slice(1))
-		board.place(rest, at, rot)
+	if left.is_empty():
+		run.board.remove(owner.uid)
+		return
+	var rest := Bundle.single(owner, int(left[0]))
+	Bundle.set_members(rest, left.slice(1))
+	var home := BoardStack.lift(run.board, owner)
+	if not BoardStack.land(run.board, home, rest):
+		run.storage.admit(rest)     # 盘上放不回去就落在脚下，别丢
 
 
 ## 从这里走，地图上看得到的、还能用的下一个休息点有几步；没有 = -1。不算脚下这个

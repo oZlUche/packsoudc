@@ -278,7 +278,7 @@ func replace(g: GridInventory, it: ItemInstance, def: ItemDef) -> bool:
 	it.def = def
 	if not g.place(it, to["origin"], int(to["rotation"])):
 		it.def = back["def"]
-		g.place(it, back["origin"], int(back["rotation"]))
+		g.put_back(it, back["origin"], int(back["rotation"]))
 		return false
 	it.state[TradeKits.TOUCHED] = true
 	var row: Dictionary = _run.item_sources.get(str(it.uid), {})

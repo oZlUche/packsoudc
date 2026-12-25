@@ -326,7 +326,7 @@ func undo_remote(undo: Dictionary) -> bool:
 
 func _put_back(inst: ItemInstance, undo: Dictionary) -> bool:
 	if String(undo["from"]) == "board":
-		return _run.board.place(inst, undo["origin"], int(undo["rot"]))
+		return _run.board.put_back(inst, undo["origin"], int(undo["rot"]))
 	var ok := _run.storage.insert(inst, int(undo.get("index", -1)), undo.get("spot", ItemStash.NO_SPOT))
 	if ok and undo.has("tilt"):
 		_run.storage.set_tilt(inst.uid, float(undo["tilt"]))
