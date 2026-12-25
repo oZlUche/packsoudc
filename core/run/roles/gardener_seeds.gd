@@ -106,6 +106,8 @@ static func settle(run: RunState) -> Array[ItemInstance]:
 
 
 static func _spot(board: GridInventory, def: ItemDef, seed_: ItemInstance) -> Dictionary:
+	if board.vow != null and board.vow.has_twin(board, def, seed_.uid):
+		return {}     # 一样一件：包里已经有这种作物，先留着种子
 	for rot in 4:
 		for c in def.cells_rotated(rot):
 			if board.can_place_def(def, seed_.origin - c, rot, seed_.uid):

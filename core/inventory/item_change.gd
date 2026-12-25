@@ -129,7 +129,7 @@ const FOOD := &"food"
 
 ## 变成 [param to] 时放哪：盖住原来占的每一格，越靠近原来的左上角越先。一个地方都放不下 = 空
 static func spot(board: GridInventory, inst: ItemInstance, to: ItemDef) -> Dictionary:
-	if board == null or inst == null or to == null or not board.has_item(inst.uid):
+	if board == null or inst == null or to == null or not board.has_item(inst.uid) or (board.vow != null and board.vow.has_twin(board, to, inst.uid)):
 		return {}
 	var mine: Array[Vector2i] = []
 	for c in inst.cells():
@@ -161,6 +161,7 @@ static func change(board: GridInventory, inst: ItemInstance, to: ItemDef) -> boo
 	inst.container_id = home     # 原地变样，不算重新放进来
 	inst.def = to
 	inst.state.erase(KEY)
+	inst.state.erase(BoardVow.SPOT_KEY)     # 自己变的，不是玩家挪的
 	board.place(inst, found["at"], inst.rotation)
 	board.restore_order(order)
 	board.end_batch()

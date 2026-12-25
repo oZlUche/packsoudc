@@ -128,12 +128,15 @@ static func turn_in_place(box: GridInventory, inst: ItemInstance, on: bool) -> b
 		return false
 	var order := box.order_snapshot()
 	var home := inst.container_id
+	var was := inst.origin
 	box.begin_batch()
 	box.remove(inst.uid)
 	inst.container_id = home     # 原地换样子，不算重新放进来
 	turn(inst, on)
 	if not box.place(inst, at, inst.rotation):
 		push_error("WeaponFold: %s 问过放得下，却没放下" % inst.def.id)
+		turn(inst, not on)     # 变回去放回原处，不能丢
+		box.place(inst, was, inst.rotation)
 	box.restore_order(order)
 	box.end_batch()
 	return true
@@ -154,7 +157,8 @@ static func _spot(box: GridInventory, inst: ItemInstance, to: ItemDef) -> Varian
 	tries.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return [a.distance_squared_to(inst.origin), a] < [b.distance_squared_to(inst.origin), b])
 	for at in tries:
-		if to.cells_rotated(inst.rotation).any(func(c: Vector2i) -> bool: return mine.has(at + c)) and box.can_place_def(to, at, inst.rotation, inst.uid):
+		if to.cells_rotated(inst.rotation).any(func(c: Vector2i) -> bool: return mine.has(at + c)) and box.can_place_def(to, at, inst.rotation, inst.uid) \
+				and (box.vow == null or box.vow.may_place(box, inst, at, inst.rotation)):     # 守着规矩的，换样子也不能挪地方
 			return at
 	return null
 #endregion

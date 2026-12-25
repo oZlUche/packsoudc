@@ -67,6 +67,8 @@ static func grow(board: GridInventory, bag: ItemInstance) -> bool:
 	((bag.state[KEY] as Dictionary)[CELLS] as Array).append([local.x, local.y])
 	_reshape(bag, bag.def.shape.cells + ([local] as Array[Vector2i]))
 	bag.origin += corner     # 往左、往上长时左上角跟着挪，格子在棋盘上的位置不变
+	if board.vow != null:
+		board.vow.note_placed(bag)     # 定下的位置跟着左上角换
 	board.cover_cell(at, bag.uid)
 	return true
 

@@ -393,6 +393,8 @@ func fold_action(box: GridInventory, inst: ItemInstance, after: Callable = Calla
 		if WeaponFold.turn_in_place(box, inst, on):
 			if after.is_valid():
 				after.call()
+		elif box.vow != null and box.vow.is_set(inst):
+			fuse_refused.emit(box.vow.refusal(box, inst))     # 定了不动：拿起来也没处放，说一声就好
 		else:
 			grab_reshaped(inst, box, WeaponFold.turn.bind(inst, on), WeaponFold.turn.bind(inst, not on)))
 	if on:
