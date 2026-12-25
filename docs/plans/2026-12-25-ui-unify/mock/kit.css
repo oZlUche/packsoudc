@@ -1,0 +1,47 @@
+/* 统一界面样张用的公共样式。贴图底纹在 tex/，字体和图标直接读仓库里的。 */
+@font-face{font-family:Body;src:url(../../../../assets/fonts/serif_regular.otf)}
+@font-face{font-family:Bold;src:url(../../../../assets/fonts/serif_bold.otf)}
+@font-face{font-family:Display;src:url(../../../../assets/fonts/display_heavy.otf)}
+@font-face{font-family:Fang;src:url(../../../../assets/fonts/zhuque_fangsong.ttf)}
+:root{
+  --ink:#2e2219;--ink-soft:#5a4433;--ink-faint:#8a7860;
+  --line:#3b2f25;
+  --bronze:#a8782f;--bronze-d:#6e4a1c;--brass:#d4a84f;--brass-l:#f0d58a;
+  --coin:#e2a92c;--danger:#a8322a;--danger-l:#c9483a;--good:#4f7a3a;
+  --marble:#ebe8e1;--marble-d:#bdb8ad;--marble-s:#8f897e;
+  --paper:#efe3c2;--paper-d:#d8c596;
+  --wood:#a06c3c;--wood-d:#5e3d24;--wood-dd:#3a2414;
+  --leather:#9c4d38;--iron:#4a4744;--basalt:#3a3632;
+  --light:#f3ead6;--light-dim:#b9ab90;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#111;font-family:Body;color:var(--ink);-webkit-font-smoothing:antialiased}
+.screen{position:relative;width:1600px;height:900px;overflow:hidden}
+.abs{position:absolute}
+.backdrop{position:absolute;left:0;top:0;width:1600px;height:900px}
+.display{font-family:Display}.bold{font-family:Bold}
+/* 材质 */
+.marble{background:url(tex/marble.svg)}
+.papyrus{background:url(tex/papyrus.svg)}
+.wood{background:url(tex/wood.svg)}.wood-d{background:url(tex/wood_dark.svg)}.wood-l{background:url(tex/wood_light.svg)}
+.leather{background:url(tex/leather.svg)}
+.bronze{background:url(tex/bronze.svg)}
+.basalt{background:url(tex/basalt.svg)}
+.iron{background:url(tex/iron.svg)}
+/* 凸起 / 凹下：凸的左上亮右下暗，凹的相反 */
+.raised{box-shadow:inset 2px 2px 0 rgba(255,255,255,.55),inset -2px -2px 0 rgba(0,0,0,.22)}
+.sunken{box-shadow:inset 2px 2px 0 rgba(0,0,0,.28),inset -2px -2px 0 rgba(255,255,255,.5)}
+.ink{border:2px solid var(--line)}
+/* 铆钉 */
+.rivet{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2dc9a 0 18%,#b98d45 45%,#5e3f16 100%);border:1px solid #3b2a12;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.rivet.iron{background:radial-gradient(circle at 35% 30%,#b9b6b0 0 18%,#6a6661 45%,#25221f 100%);border-color:#1c1917}
+/* 小按钮：平的。一块平色，一条细线，状态只换颜色 */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 18px;font-family:Bold;font-size:17px;border-radius:3px;border:1px solid var(--line);background:#e4d9bd;color:var(--ink);white-space:nowrap}
+.btn.primary{background:var(--bronze);color:#fff6dc;border-color:var(--bronze-d)}
+.btn.danger{background:var(--danger);color:#ffe9dc;border-color:#6e1c16}
+.btn.hover{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.btn.off{background:#cfc8b8;color:#9a917f;border-color:#a59c8a}
+.btn.dark{background:#4a433b;color:var(--light);border-color:#211c17}
+.coin{display:inline-block;width:20px;height:20px;background:url(../../../../assets/ui/hud/topbar2/coin.png) center/contain no-repeat;vertical-align:-3px;margin-right:4px}
+.coinnum{font-family:Bold;color:#7a4d08}
+.on-dark .coinnum{color:#f3c75a}
