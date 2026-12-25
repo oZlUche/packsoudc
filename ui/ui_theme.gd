@@ -113,7 +113,7 @@ const PANEL_BARE := &"PanelBare"
 ## 182：点节点时屏幕正中弹的提示窗（[NodeHintCard]）—— 浅底纸签
 const PANEL_NODE_HINT := &"PanelNodeHint"
 ## 226 批四守门（tests/ui/test_no_bare_text_226.gd）：算「控件」的底 —— 字的祖先里有这些变体之一就算坐在控件上（牌、纸、签、板、提示框）
-const PLATE_VARIANTS: Array[StringName] = [PANEL_NAMEPLATE, PANEL_PARCHMENT, PANEL_SUMMARY_NOTE, PANEL_NODE_HINT, PANEL_TOOLTIP,
+const PLATE_VARIANTS: Array[StringName] = [&"PanelKitPlateWood", &"PanelKitPlateLeather", &"PanelKitPlatePaper", PANEL_NAMEPLATE, PANEL_PARCHMENT, PANEL_SUMMARY_NOTE, PANEL_NODE_HINT, PANEL_TOOLTIP,
 	PANEL_DIFF_TITLE, PANEL_FLIP_COUNTER, PANEL_DARK, PANEL_PACK_LEATHER, PANEL_HOME_BOX,
 	PANEL_HOME_PLAQUE, PANEL_HOME_PLAQUE_SMALL, PANEL_HOME_CHIP,
 	PANEL_CAP_TILE, PANEL_HUD, PANEL_HUD_WELL, PANEL_HUD_CARVED, &"TooltipPanel"]
