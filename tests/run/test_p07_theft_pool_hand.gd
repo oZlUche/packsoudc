@@ -3,13 +3,12 @@
 ## misses; 84 / 85; 94 / 95; the fifth hand 9 / 10), one item without Eye for Loot and two with it, the unpicked one
 ## staying and showing up again, a miss taking nothing, an empty pool or too few chances paying nothing, the same
 ## request again, a read-back while picking, facing the same enemy again after slipping away, five items down to the
-## floor, a new enemy's first hand, a batch paused when its identity is unclear, what L2-14 / L2-16 / L1-17 read, the practice,
+## floor, a new enemy's first hand, a batch paused when its identity is unclear, what L2-14 / L2-16 / L1-17 read,
 ## and that nothing outside is touched.
 extends RefCounted
 
 const P := preload("res://core/run/faith/p07_theft_pool.gd")
 const H := preload("res://core/run/faith/p07_theft_pool_hand.gd")
-const R := preload("res://core/run/faith/p07_theft_pool_practice.gd")
 const BATCH := "s1:R1:m1:E1:loot"
 
 
@@ -240,48 +239,6 @@ static func run_handoff(t: TestCase) -> void:
 		"the page's rate line")
 
 
-static func run_practice(t: TestCase) -> void:
-	var pr := R.open()
-	t.eq([R.fits("E1", pr.pool("E1")), R.fits("E2", pr.pool("E2"))], [true, true], "the sample seeds give the route's outcomes")
-	pr.face("E1")
-	pr.toggle_eye()
-	var r := pr.steal()
-	t.eq([r["ok"], pr.left, (r["res"]["offer"] as Array).size()], [true, 2, 2], "practice: the first steal pays 1 and shows two")
-	pr.save()
-	var k := String(r["res"]["offer"][1])
-	pr.pick(k)
-	var after := pr.to_dict()
-	pr.load_saved()
-	t.eq([H.open_hand(pr.cur()), pr.left], [1, 2], "load: back to picking")
-	pr.pick(k)
-	var again := pr.to_dict()
-	after.erase("log")
-	again.erase("log")
-	t.eq(again, after, "the same pick after loading: the same state")
-	t.eq([pr.leave()["res"]["pay"], pr.left], [1, 1], "slipping away after a theft pays 1")
-	pr.face("E1")
-	t.eq([H.next_hand(pr.cur()), pr.steal()["res"]["pct"]], [2, 70], "facing E1 again: the second hand at 70%")
-	var e := R.open()
-	e.face("E3")
-	t.eq([e.steal()["why"], e.left], [H.X_EMPTY, 3], "E3 has nothing to steal: nothing paid")
-	# Codex pool-a1 #8: the win takes away only what was stolen; everything else of the original loot settles as usual
-	var w := R.open()
-	w.face("E1")
-	var won := w.steal()
-	var got := String(won["res"]["offer"][0])
-	w.pick(got)
-	w.drop_last()
-	w.win()
-	var want: Array = []
-	for key in w.cur()["order"]:
-		if String(key) != got:
-			want.append(String(key))
-	var keys: Array = []
-	for row in w.won_loot:
-		keys.append(String((row as Dictionary)["key"]))
-	t.eq([keys, keys.size()], [want, 3], "won: the original loot less the stolen one (dropped or not), the bag that was never in the pool included")
-
-
 static func run_clean(t: TestCase) -> void:
 	var files := _user_files()
 	var uid0 := ItemInstance._next_uid
@@ -293,9 +250,6 @@ static func run_clean(t: TestCase) -> void:
 	var r := H.request(s, _q(s, 1, {"eye": true}))
 	H.pick(r["state"], 1, String(r["res"]["offer"][0]))
 	H.snapshot(s)
-	var pr := R.open()
-	pr.face("E2")
-	pr.steal()
 	t.eq(s, keep, "the state passed in is never changed")
 	t.eq(randi(), r0, "the global random stream is not drawn")
 	t.eq(ItemInstance._next_uid, uid0, "no item uid is taken")

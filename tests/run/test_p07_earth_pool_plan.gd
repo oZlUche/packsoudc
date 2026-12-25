@@ -11,7 +11,6 @@
 extends RefCounted
 
 const TOOL := preload("res://tools/p07/earth_pool_plan.gd")
-const L1 := preload("res://tools/p07/earth_pool_draw.gd")
 const PLAN := preload("res://core/run/faith/p07_earth_pool_plan.gd")
 
 
@@ -149,7 +148,7 @@ static func run_groups(t: TestCase) -> void:
 	seed(1616)
 	var r0 := randi()
 	seed(1616)
-	var files := L1.user_files()
+	var files := TOOL.user_files()
 	var out := {}
 	for key in TOOL.GROUPS:
 		var g := TOOL.group(src, TOOL.prefs_of(key), TOOL.BATCHES)
@@ -217,7 +216,7 @@ static func run_groups(t: TestCase) -> void:
 	t.eq(_snap(src), before, "样例没动")
 	t.eq(ItemInstance._next_uid, uid, "物品编号计数没动（拿牌给的物品用演练自己的编号段）")
 	t.eq(randi(), r0, "全局随机流没动")
-	t.eq(L1.user_files(), files, "user:// 下文件没动")
+	t.eq(TOOL.user_files(), files, "user:// 下文件没动")
 	src.dispose()
 
 
