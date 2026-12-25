@@ -103,6 +103,14 @@ var _loads := [{}, {}]
 ## 铜面板三屏（UI替换美术 bronze3 `battle_arena`，作者 2026-10-21 16:15；进树之前设，战斗屏给）：斗技场图整张铺满（cover、顶对齐，看台在铭牌背后），
 ## 条与状态小标直接压在图上（[member CombatantPanel.bronze]），两块棋盘套深色外框（[BoardFrame]），时间轴贴着场地下沿
 var bronze: bool = false
+## 作者 2026-12-25：三栏（进树之前设，战斗屏给；同战前屏的骨架 [DuelLayout]）—— 两边是双方，伤害统计和战记在中间一栏
+var columns: bool = false
+## 三栏：棋盘能占多高（战前屏给收藏家让出两行，这里照样让）
+var board_room := DuelLayout.BOARD_ROOM
+## 三栏：中间一栏，伤害统计占上面几成、离两边多少
+const METER_SHARE := 0.42
+const MID_PAD := 12
+var _mid: VBoxContainer = null
 ## RAIN-SNOW-01：场地上下雨、下雪（进树之前设；空 = 晴天）
 var sky: StringName = &""
 ## 铜面板：内容离场地边
@@ -319,8 +327,7 @@ func set_board(side: int, board: GridInventory, terrain := {}) -> void:
 	var view := _boards[side]
 	view.inventory = board
 	view.terrain = terrain
-	_board_slots[side].custom_minimum_size = view.custom_minimum_size * board_scale()
-	view.scale = Vector2.ONE * board_scale()
+	_apply_board_scale()     # 三栏：两块用同样大的格子，后给的那块更高时先给的也跟着缩
 	_board_slots[side].visible = true
 	if _board_slots[side].get_parent() is BoardFrame:
 		(_board_slots[side].get_parent() as Control).visible = true
@@ -421,8 +428,19 @@ func toggle_log() -> void:
 	set_log_open(not log_open, true)
 
 
-## 棋盘现在的缩放（铜面板里一直缩，和战记开不开无关）
+## 三栏：中间一栏最上面摆一块（战斗屏的伤害统计）
+func add_mid(c: Control) -> void:
+	_mid.add_child(c)
+	_mid.move_child(c, 0)
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.size_flags_stretch_ratio = METER_SHARE / (1.0 - METER_SHARE)
+
+
+## 棋盘现在的缩放（铜面板里一直缩，和战记开不开无关；三栏时和战前屏一样大）
 func board_scale() -> float:
+	if columns:
+		var rows: Array = _boards.map(func(b: InventoryView) -> int: return b.inventory.size.y if b.inventory != null else 1)
+		return DuelLayout.cell_for(rows, board_room) / InventoryView.CELL
 	return LOG_BOARD_SCALE if bronze else BOARD_SCALE     # 作者 11-07：战记开关不改棋盘大小 —— 铜面板里一直是 2/3
 
 
@@ -1145,12 +1163,19 @@ func _build() -> void:
 	_verdict = UiTheme.make_label("", 16, UiPalette.FG)
 	header.add_child(_verdict)
 
-	var arena := UiTheme.hbox(16)
+	var arena := UiTheme.hbox(0 if columns else 16)
 	root.add_child(arena)
+	if columns:
+		arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for i in 2:
-		var col := UiTheme.vbox(6 if bronze else 8)
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var col := UiTheme.vbox(6 if bronze and not columns else 8)
+		if columns:
+			col.custom_minimum_size.x = DuelLayout.SIDE_W
+		else:
+			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		arena.add_child(col)
+		if columns and i == 0:
+			_build_mid(arena)
 		var plate_slot := MarginContainer.new()     # 157：名牌（战斗屏给了才有）
 		plate_slot.visible = false
 		col.add_child(plate_slot)
@@ -1168,7 +1193,14 @@ func _build() -> void:
 		var slot := Control.new()
 		slot.visible = false
 		slot.mouse_filter = Control.MOUSE_FILTER_PASS
-		col.add_child(slot)
+		if columns:     # 棋盘在这一栏里居中
+			var seat := CenterContainer.new()
+			seat.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			seat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			col.add_child(seat)
+			seat.add_child(slot)
+		else:
+			col.add_child(slot)
 		var board := InventoryView.new()
 		board.label_font = label_font
 		board.hides_stars = true
@@ -1190,12 +1222,12 @@ func _build() -> void:
 	# 实底深色（和悬浮窗同一块底）：压在沙地上也读得清。451：上下内边距收窄，栏里多放几行
 	UiTheme.panel_margins(_log_box, UiTheme.PANEL_TOOLTIP, UiTheme.TOOLTIP_MARGIN + 4, LOG_PAD_Y, UiTheme.TOOLTIP_MARGIN, LOG_PAD_Y)
 	_log_box.clip_contents = true
-	if bronze:
+	if bronze and not columns:
 		_log_box.custom_minimum_size = Vector2(0, LOG_HEIGHT)
 	else:
 		_log_box.custom_minimum_size = Vector2(0, 90)
 		_log_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(_log_box)
+	(_mid if columns else root).add_child(_log_box)
 	_ticker = RichTextLabel.new()
 	_ticker.bbcode_enabled = true
 	_ticker.scroll_following = true
@@ -1206,7 +1238,7 @@ func _build() -> void:
 	UiTheme.set_tone(_ticker, UiTheme.TONE_DARK)
 	_log_box.add_child(_ticker)
 	_log_box.resized.connect(_fit_ticker_rows)
-	if bronze:
+	if bronze and not columns:
 		var spacer := Control.new()     # 157 补充一：剩下的高让给棋盘，控制条压在底下
 		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1260,6 +1292,18 @@ func _build() -> void:
 	_tip = HoverTip.new()
 	add_child(_tip)
 	_sync_buttons()
+
+
+## 三栏的中间一栏：上面伤害统计（[method add_mid]），下面战记
+func _build_mid(arena: Container) -> void:
+	var room := UiTheme.margins(MarginContainer.new(), MID_PAD, 0, MID_PAD, 0)
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.custom_minimum_size.x = DuelLayout.middle_width(get_viewport_rect().size.x) - 2.0 * BRONZE_PAD
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arena.add_child(room)
+	_mid = UiTheme.vbox(8)
+	_mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room.add_child(_mid)
 
 
 var _dial_tip := false

@@ -18,17 +18,10 @@ var _lane: PrebattleLane = null
 var _enemy_strip: StatsStrip = null
 var _player_strip: StatsStrip = null
 const PANEL_MARGIN := 40
-## 左右两栏的宽（九格的棋盘连框）、棋盘能占多高、最下面那排键多高
-const SIDE_W := 590.0
-const BOARD_ROOM := 416.0
+## 最下面那排键多高
 const DECK_H := 88.0
 const KEY_SIZE := Vector2(100, 40)
 const KEY_FONT := 17
-## 中间一栏最窄、最宽；两边以外（铜框、内缩、离屏边）一共让出多少
-const MID_W := Vector2(280, 420)
-const AROUND := 150.0
-## 收藏家棋盘下面那两行（估值、组合）占的高
-const EXHIBIT_H := 48.0
 const COL_GAP := 8
 const BARS_H := 64.0
 ## 生命和耐力画成条了，签只剩这几张
@@ -132,7 +125,7 @@ func open(payload: Dictionary) -> void:
 
 	# 作者 2026-12-25：自己在左、对手在右，各栏从上到下（名牌、条、签、棋盘）都以自己的中轴对称；两块棋盘的中心和双剑铜章在同一条横线上
 	var foe_board := flow.run.events.pending_battle_board() if not flow.run.events.pending_battle.is_empty() else EnemyKit.board_of(_content, flow.items, true, true)
-	var cell := cell_for([flow.run.board.size.y, foe_board.size.y], BOARD_ROOM - (EXHIBIT_H if InventoryPanelScript.Exhibit.is_collector(flow.run) else 0.0))
+	var cell := DuelLayout.cell_for([flow.run.board.size.y, foe_board.size.y], DuelLayout.BOARD_ROOM - (DuelLayout.EXHIBIT_H if InventoryPanelScript.Exhibit.is_collector(flow.run) else 0.0))
 	var row := _hbox(0)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(row)
@@ -466,14 +459,8 @@ func open(payload: Dictionary) -> void:
 		open_steal_pick(waiting)     # P07-L1-17：偷中了还没选（读档回来）：先选
 
 
-## 棋盘一格多大：两边用同一个大小，按行数多的那块定 —— 八行的棋盘也不把铜面板顶出屏
-static func cell_for(rows: Array, room: float = BOARD_ROOM) -> float:
-	return minf(InventoryView.CELL, floorf(room / float(rows.max())))
-
-
-## 中间一栏：窗口宽就宽一些，窄窗口也放得下两颗键并排
 func _middle_width() -> float:
-	return clampf(get_viewport_rect().size.x - 2.0 * SIDE_W - AROUND, MID_W.x, MID_W.y) if is_inside_tree() else MID_W.x
+	return DuelLayout.middle_width(get_viewport_rect().size.x) if is_inside_tree() else DuelLayout.MID_W.x
 
 
 func _key(text: String, handler: Callable) -> Button:
@@ -483,7 +470,7 @@ func _key(text: String, handler: Callable) -> Button:
 ## 左右两栏一样宽，里面的东西都居中
 func _side_column(row: Container) -> VBoxContainer:
 	var side := _vbox(8)
-	side.custom_minimum_size.x = SIDE_W
+	side.custom_minimum_size.x = DuelLayout.SIDE_W
 	row.add_child(side)
 	return side
 

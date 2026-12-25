@@ -1,19 +1,17 @@
-## 435（作者 12-05）：战斗回放里的伤害统计悬浮窗 —— 半透明深石板（局内石刻），默认展开、拖标题挪位置。
+## 435（作者 12-05）：战斗回放里的伤害统计 —— 半透明深石板（局内石刻），默认展开。作者 2026-12-25：不再浮在屏上，摆在战斗屏中间一栏、战记上面。
 ##
 ## 读 [member BattleView.meter]（我方造成的伤害，跟着回放走）：标题行写合计与每秒伤害；
 ## 下面三节「道具」「元素反应」「技能效果」，节标题写这一类的合计和占比，每行写名字、绝对值、占总伤害的百分比。
-## 某一节没有伤害整节不显示。标题右边一枚圆钮收起（只剩标题行）。位置、收起与否记进设置（[member GameSettings.damage_meter_pos] / [member GameSettings.damage_meter_open]），下一场照旧
+## 某一节没有伤害整节不显示；高由外面给，行多了在里面卷。标题右边一枚圆钮收起（只剩标题行，让出的高给战记）；
+## 收起与否记进设置（[member GameSettings.damage_meter_open]），下一场照旧
 class_name DamageMeterWindow
 extends PanelContainer
 
-## 拖完了（新的左上角，父控件坐标）
-signal moved(pos: Vector2)
 ## 收起 / 展开了
 signal toggled(open: bool)
 
-const WIDTH := 280.0
 ## 底板的不透明度（半透明：底下的战场还看得见；字不跟着淡）
-const BG_ALPHA := 0.78
+const BG_ALPHA := 0.94
 const KNOB := 22.0
 const INK_LIGHT := Color("f4efe4")
 const INK_DIM := Color("a89f8a")
@@ -33,15 +31,13 @@ var _title: Label
 var _sum: Label
 var _knob: _Knob
 var _body: VBoxContainer
+var _scroll: ScrollContainer
 var _dirty := true
-var _dragging := false
-var _grab := Vector2.ZERO
 
 
 func _init() -> void:
 	name = "DamageMeter"
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size.x = WIDTH
 	set_meta(&"tone", UiTheme.TONE_DARK)
 	var style: StyleBox = UiTheme.art_box(UiTheme.ART_STONE_SLATE)
 	if style == null:
@@ -61,9 +57,7 @@ func _init() -> void:
 	add_child(col)
 	_head = UiTheme.hbox(8)
 	_head.mouse_filter = Control.MOUSE_FILTER_PASS
-	_head.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	_head.tooltip_text = UiText.t("meter.fold")
-	_head.gui_input.connect(_on_head_input)
 	col.add_child(_head)
 	_title = _label(UiText.t("meter.title"), HEAD_SIZE, GOLD)
 	_head.add_child(_title)
@@ -76,7 +70,12 @@ func _init() -> void:
 	_head.add_child(_knob)
 	_body = UiTheme.vbox(4)
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(_body)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_body)
+	col.add_child(_scroll)
 
 
 ## 接上回放：之后每喂进一条我方伤害就重写（一帧最多一次）
@@ -111,9 +110,9 @@ func refresh() -> void:
 	_knob.queue_redraw()
 	_sum.text = "%s · %s" % [_num(m.total), UiText.t("meter.dps") % _fmt(m.dps())]
 	UiTheme.clear_children(_body)
-	_body.visible = open
+	_scroll.visible = open
+	size_flags_vertical = Control.SIZE_EXPAND_FILL if open else Control.SIZE_FILL
 	if not open:
-		reset_size()
 		return
 	if m.is_empty():
 		_body.add_child(_label(UiText.t("meter.empty"), ROW_SIZE, INK_DIM))
@@ -144,9 +143,6 @@ func refresh() -> void:
 		for r in silent:
 			flow.add_child(_label(UiText.t("meter.times") % [DamageMeter.label(DamageMeter.REACTION, r["key"]), int(r["count"])], ROW_SIZE, INK_LIGHT))
 		_body.add_child(flow)
-	reset_size()
-	if is_inside_tree():
-		place.call_deferred(position)     # 变高了也别伸出屏幕底下
 
 
 ## 435 补充：图例 —— 这一场出现过的伤害类型，色块 + 名字 + 占比，多的在前
@@ -238,30 +234,6 @@ static func _fmt(v: float) -> String:
 static func _pct(v: float) -> String:
 	return "%.1f%%" % v
 
-
-#region 拖动
-func _on_head_input(event: InputEvent) -> void:
-	var mb := event as InputEventMouseButton
-	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
-		if mb.pressed:
-			_dragging = true
-			_grab = get_global_mouse_position() - global_position
-		elif _dragging:
-			_dragging = false
-			moved.emit(position)
-		accept_event()
-		return
-	var mm := event as InputEventMouseMotion
-	if mm != null and _dragging:
-		place(get_global_mouse_position() - _grab - (get_parent_control().global_position if get_parent_control() != null else Vector2.ZERO))
-		accept_event()
-
-
-## 摆到 [param p]（父控件坐标），夹在父控件里面（拖不出屏）
-func place(p: Vector2) -> void:
-	var area := get_parent_control().size if get_parent_control() != null else get_viewport_rect().size
-	position = Vector2(clampf(p.x, 0.0, maxf(0.0, area.x - size.x)), clampf(p.y, 0.0, maxf(0.0, area.y - size.y)))
-#endregion
 
 
 ## 收起钮（同地图左上石板的圆钮）：展开尖朝下、收起尖朝右
