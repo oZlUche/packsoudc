@@ -98,11 +98,11 @@ static func run_drop(t: TestCase) -> void:
 	G342._open(f)
 	f.meta.funds = 100
 	var had := f.meta.funds
-	var log := Nursery.ghost(f.meta, &"oak_log", c.items)
-	t.check(_drop(f, log, Vector2i(3, 3)), "拖进地里")
+	var oak := Nursery.ghost(f.meta, &"oak_log", c.items)
+	t.check(_drop(f, oak, Vector2i(3, 3)), "拖进地里")
 	t.eq([f.plant_dropped(), had - f.meta.funds], [1, Nursery.fee(&"oak_log")], "种下一株，付种苗钱")
-	t.eq([f.meta.nursery.crop_of(log.uid), f.meta.nursery.left_of(log.uid), log.origin, Nursery.is_ghost(log)], [&"oak_log", 4, Vector2i(3, 3), false], "就在放手的那格")
-	t.check(f.meta.nursery.field(0).is_locked(log.uid), "种下的拿不出来")
+	t.eq([f.meta.nursery.crop_of(oak.uid), f.meta.nursery.left_of(oak.uid), oak.origin, Nursery.is_ghost(oak)], [&"oak_log", 4, Vector2i(3, 3), false], "就在放手的那格")
+	t.check(f.meta.nursery.field(0).is_locked(oak.uid), "种下的拿不出来")
 	t.eq(f.plant_dropped(), 0, "再查一遍：没有新的")
 	var none := Nursery.ghost(f.meta, &"datura_flower", c.items)
 	var stone := _new(f, &"flint")

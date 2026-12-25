@@ -6,7 +6,7 @@ extends RefCounted
 ## 搜一次翻到种子的机会；开一家店摆种子的机会
 const SEARCH_CHANCE := 0.1
 const SHOP_CHANCE := 0.35
-## 稀有度 → 权重（粗糙、普通不用种子）
+## 稀有度 → 权重（普通、优良不用种子）
 const WEIGHTS: Array[float] = [0.0, 0.0, 2.0, 1.0, 0.5]
 
 
