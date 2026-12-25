@@ -30,6 +30,7 @@ board = Vector2i(5, 4)
 species = &"beast"
 bagless = true
 loot_chance = {
+"husk_ram": 0.6,
 "pet_ram_lamb": 0.05,
 "ram_horn": 0.5
 }

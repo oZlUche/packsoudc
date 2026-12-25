@@ -278,7 +278,12 @@ func open(payload: Dictionary) -> void:
 		_hundred.name = "HundredKey"
 		_hundred.tooltip_text = UiText.t("hundred.key_tip")
 		prep.add_child(_hundred)
-	# 铜章下面的便条：为什么开不了 / 空棋盘那句，写档没成功那句；平时不占地方
+	# 铜章上面的便条：为什么开不了 / 空棋盘那句，写档没成功那句；平时不占地方
+	var warnings := _vbox(8)
+	warnings.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lane.add_child(warnings)
+	_lane.above = warnings
+	# 铜章下面只留【预演】那张，两边都不盖住铜章
 	var notes := _vbox(8)
 	notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notes.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -287,11 +292,11 @@ func open(payload: Dictionary) -> void:
 	_lane.add_child(notes)
 	_why_note = _pinned_note("WhyNote")
 	_why = _why_note.get_child(0)
-	notes.add_child(_why_note)
+	warnings.add_child(_why_note)
 	_save_box = _pinned_note("SaveNoteBox")     # QA-Action-Ledger ten-write
 	_save_note = _save_box.get_child(0)
 	_save_note.name = "SaveNote"
-	notes.add_child(_save_box)
+	warnings.add_child(_save_box)
 	# 093（蛮神 3 级）：信仰级效果给的额外动作。188 补充一：一条效果可以给几个（耗体力 / 耗信力立即击败），不够的灰着、写原因
 	var altar := AltarModule.of(flow.run)     # 101：信仰级效果在神坛模块里取
 	for p in (altar.perks() if altar != null else []):
