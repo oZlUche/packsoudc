@@ -1,5 +1,5 @@
 ## BOARD-SAME-01 小棋盘的【撤回】：每变一次记一份「谁在哪儿」，一步一步退回去，至少十步。
-## 只搬位置，不碰别的。东西多了、少了（吃掉、成交、放桶下去）就说明那一步不能反悔，从那里重新记起。
+## 只搬位置、朝向、折法和叠放，不碰别的。东西多了、少了（吃掉、成交、放桶下去）就说明那一步不能反悔，从那里重新记起。
 ## 快照的样子：{rows: {编号: 位置}, …}。背包那一类用 [method of_items]；院子、旧物桌自己给读和写
 class_name BoardUndo
 extends RefCounted
@@ -85,91 +85,147 @@ static func _ids(at: Dictionary) -> Array:
 
 
 #region 背包那一类
+## 每件记一行：[code]{box: 第几个容器, at, rot, fold: 包的折角, half: 长武器折没折, over: 压着谁}[/code]；地上的 at 是第几个，多记 spot、tilt
 static func _snap(rooms: Array) -> Dictionary:
 	var rows := {}
 	var orders := []
+	var linings := {}
 	for r in rooms.size():
 		var seats := []
 		for c in (rooms[r] as Array).size():
 			var box: ItemContainer = rooms[r][c]
-			seats.append((box as GridInventory).order_snapshot() if box is GridInventory else {})
+			var grid := box as GridInventory
+			var ground := box as ItemStash
+			seats.append(grid.order_snapshot() if grid != null else {})
 			for inst: ItemInstance in box.items():
-				var ground := box as ItemStash
-				rows["%d:%d" % [r, inst.uid]] = [c, inst.origin, inst.rotation] if ground == null \
-					else [c, ground.index_of(inst.uid), inst.rotation, ground.spot_of(inst.uid), ground.tilt_of(inst.uid)]
+				var low := BoardStack.lower_of(grid, inst.uid)
+				var row := {"box": c, "at": inst.origin, "rot": inst.rotation, "fold": BagFold.clean(inst.state.get(BagFold.KEY)),
+					"half": WeaponFold.is_folded(inst.def), "over": low.uid if low != null else 0}
+				if ground != null:
+					row.merge({"at": ground.index_of(inst.uid), "spot": ground.spot_of(inst.uid), "tilt": ground.tilt_of(inst.uid)}, true)
+				rows[_key(r, inst)] = row
+				if grid != null and BagTune.kind_of(inst) == BagTune.LINING:
+					linings[_key(r, inst)] = (inst.state[BagTune.KEY] as Dictionary).duplicate(true)
 		orders.append(seats)
-	return {"rows": rows, "orders": orders}
+	return {"rows": rows, "orders": orders, "linings": linings}
 
 
+static func _key(room: int, inst: ItemInstance) -> String:
+	return "%d:%d" % [room, inst.uid]
+
+
+## 做不成就全部搬回原样，中途放不下的一直拿在手上，不找别处塞
 static func _lay(rooms: Array, to: Dictionary) -> bool:
 	var from := _snap(rooms)
-	if _ids(from) != _ids(to):
+	if _ids(from) != _ids(to) or not _can_reshape(rooms, to):
 		return false
-	if _move(rooms, from, to):
-		return true
-	if not _move(rooms, _snap(rooms), from):
+	for boxes: Array in rooms:
+		for box: ItemContainer in boxes:
+			box.begin_batch()
+	var hand := {}
+	var ok := _move(rooms, to, hand)
+	if not ok and not _move(rooms, from, hand):
 		push_error("BoardUndo: 没退成，也没能搬回原样")
-	return false
+		for inst: ItemInstance in hand:
+			if not (rooms[hand[inst]] as Array).any(func(b: ItemContainer) -> bool: return b.admit(inst)):
+				push_error("BoardUndo: uid %d 没处放" % inst.uid)
+	for boxes: Array in rooms:
+		for box: ItemContainer in boxes:
+			box.end_batch()
+	return ok
 
 
-## 先把要动的都拿起来（东西在前、包在后），再照 [param to] 放下（包在前）。哪件放不下就近收着，返回假
-static func _move(rooms: Array, from: Dictionary, to: Dictionary) -> bool:
+## 折法变过的，现在还变不变得回去（比如折角的包后来改装了配重扣，就不行）
+static func _can_reshape(rooms: Array, to: Dictionary) -> bool:
+	for r in rooms.size():
+		for box: ItemContainer in rooms[r]:
+			for inst: ItemInstance in box.items():
+				var row: Dictionary = to["rows"][_key(r, inst)]
+				if BagFold.clean(inst.state.get(BagFold.KEY)) != row["fold"] \
+						and not (BagTune.kind_of(inst) in ["", BagTune.FOLD] and (row["fold"].is_empty() or BagFold.can_remake(inst, row["fold"], BagFold.MAX_MOVES.size() - 1))):
+					return false
+				if WeaponFold.is_folded(inst.def) != row["half"] and not WeaponFold.can(inst):
+					return false
+	return true
+
+
+## 先把要动的都拿起来（东西在前、包在后），再照 [param to] 放下（包在前，叠在上面的最后）。
+## [param hand] = 拿在手上的：件 → 哪一组；放不下的留在里面，返回假
+static func _move(rooms: Array, to: Dictionary, hand: Dictionary) -> bool:
 	var ok := true
+	var now: Dictionary = _snap(rooms)["rows"]
 	for r in rooms.size():
 		var boxes: Array = rooms[r]
-		var lift := {}
-		for c in boxes.size():
-			var box: ItemContainer = boxes[c]
-			box.begin_batch()
+		var bag_in_hand := hand.keys().any(func(i: ItemInstance) -> bool: return hand[i] == r and i.def.is_bag)
+		for box: ItemContainer in boxes:
 			var moved := {}
 			for inst: ItemInstance in box.items():
-				var key := "%d:%d" % [r, inst.uid]
-				if from["rows"][key] != to["rows"][key]:
+				if now[_key(r, inst)] != to["rows"][_key(r, inst)]:
 					moved[inst] = true
-			if moved.keys().any(func(i: ItemInstance) -> bool: return i.def.is_bag):
+			if bag_in_hand or moved.keys().any(func(i: ItemInstance) -> bool: return i.def.is_bag):
 				for inst: ItemInstance in box.items():     # 包一动，压在上面的先都拿开
 					if not inst.is_pinned() and not inst.def.is_bag:
 						moved[inst] = true
 			for bags: bool in [false, true]:
 				for inst: ItemInstance in moved:
-					if inst.def.is_bag == bags:
-						lift[inst] = box
-		for inst: ItemInstance in lift.keys():
-			if (lift[inst] as ItemContainer).remove(inst.uid) == null:
-				lift.erase(inst)
-				ok = false
-		var order := lift.keys()
-		order.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _rank(a, to["rows"]["%d:%d" % [r, a.uid]]) < _rank(b, to["rows"]["%d:%d" % [r, b.uid]]))
+					if inst.def.is_bag != bags:
+						continue
+					if box.remove(inst.uid) != null:
+						hand[inst] = r
+					else:
+						ok = false
+		var order := hand.keys().filter(func(i: ItemInstance) -> bool: return hand[i] == r)
+		order.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _rank(a, to["rows"][_key(r, a)]) < _rank(b, to["rows"][_key(r, b)]))
 		for inst: ItemInstance in order:
-			var row: Array = to["rows"]["%d:%d" % [r, inst.uid]]
-			var box: ItemContainer = boxes[row[0]] if int(row[0]) < boxes.size() else null
-			if box != null and _set_down(box, inst, row):
-				continue
-			ok = false
-			if not (lift[inst] as ItemContainer).admit(inst) and not boxes.any(func(b: ItemContainer) -> bool: return b.admit(inst)):
-				push_error("BoardUndo: uid %d 没处放" % inst.uid)
+			var row: Dictionary = to["rows"][_key(r, inst)]
+			if int(row["box"]) < boxes.size() and _set_down(boxes[row["box"]], inst, row, to["linings"].get(_key(r, inst), {})):
+				hand.erase(inst)
+			else:
+				ok = false
 		for c in boxes.size():
 			if boxes[c] is GridInventory and c < (to["orders"][r] as Array).size() and not (to["orders"][r][c] as Dictionary).is_empty():
 				(boxes[c] as GridInventory).restore_order(to["orders"][r][c])
-			(boxes[c] as ItemContainer).end_batch()
 	return ok
 
 
-## 先放包；地上的按原来的先后放
-static func _rank(inst: ItemInstance, row: Array) -> Array:
-	return [0 if inst.def.is_bag else 1, row[1] if row.size() > 3 else 0, inst.uid]
+## 先放包，叠在别人上面的最后；地上的按原来的先后放
+static func _rank(inst: ItemInstance, row: Dictionary) -> Array:
+	return [0 if inst.def.is_bag else (1 if row["over"] == 0 else 2), row["at"] if row.has("spot") else 0, inst.uid]
 
 
-static func _set_down(box: ItemContainer, inst: ItemInstance, row: Array) -> bool:
+static func _set_down(box: ItemContainer, inst: ItemInstance, row: Dictionary, lining: Dictionary) -> bool:
+	_reshape(inst, row)
 	inst.container_id = box.id     # 退回去不算重新置入
-	if box is GridInventory:
-		return row.size() == 3 and ((box as GridInventory).place(inst, row[1], row[2]) or (box as GridInventory).put_back(inst, row[1], row[2]))
-	if not box is ItemStash or row.size() < 5:
+	var grid := box as GridInventory
+	if grid != null:
+		if row.has("spot") or not (BoardStack.put(grid, inst, row["at"], row["rot"], row["over"] != 0) or grid.put_back(inst, row["at"], row["rot"])):
+			return false
+		if not lining.is_empty() and BagTune.kind_of(inst) == "" and _linings_on(grid) < BagTune.lining_limit(int(lining["lv"])):
+			inst.state[BagTune.KEY] = lining.duplicate(true)     # 收进包架时拆掉的衬板装回来
+		return true
+	var ground := box as ItemStash
+	if ground == null or not row.has("spot"):
 		return false
-	inst.rotation = row[2]
-	if not (box as ItemStash).insert(inst, row[1], row[3]):
+	inst.rotation = row["rot"]
+	if not ground.insert(inst, row["at"], row["spot"]):
 		return false
-	(box as ItemStash).landing_from[inst.uid] = false
-	(box as ItemStash).set_tilt(inst.uid, row[4])
+	ground.landing_from[inst.uid] = false
+	ground.set_tilt(inst.uid, row["tilt"])
 	return true
+
+
+## 手上这件换回那时的折法和叠放记号
+static func _reshape(inst: ItemInstance, row: Dictionary) -> void:
+	if BagFold.clean(inst.state.get(BagFold.KEY)) != row["fold"]:
+		BagFold.remake(inst, row["fold"])
+	if WeaponFold.is_folded(inst.def) != row["half"]:
+		WeaponFold.turn(inst, row["half"])
+	if row["over"] != 0:
+		inst.state[BoardStack.KEY] = row["over"]
+	else:
+		inst.state.erase(BoardStack.KEY)
+
+
+static func _linings_on(board: GridInventory) -> int:
+	return board.bags().filter(func(b: ItemInstance) -> bool: return BagTune.kind_of(b) == BagTune.LINING).size()
 #endregion
