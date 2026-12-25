@@ -33,6 +33,12 @@ var center_on: Control = null:
 		center_on = c
 		if c != null:
 			c.item_rect_changed.connect(queue_redraw)
+## 贴着铜章上沿、往上长的便条（战前屏给）；跟着铜章走，不盖住它
+var above: Control = null:
+	set(c):
+		above = c
+		if c != null:
+			c.minimum_size_changed.connect(queue_redraw)
 var _lines: Array = LINES
 ## 231：开战过场把铜章交给战斗屏的 [DuelMedal]（同一个位置接着画）—— 这边不再画
 var medal_hidden := false:
@@ -150,7 +156,17 @@ func _medal_y() -> float:
 	return size.y * 0.5
 
 
+## 和铜章用同一个中心，画铜章时一起摆
+func _place_above() -> void:
+	if above == null:
+		return
+	var need := above.get_combined_minimum_size()
+	above.size = need
+	above.position = Vector2(floorf((size.x - need.x) * 0.5), _medal_local_rect().position.y - MEDAL_GAP - need.y)
+
+
 func _draw() -> void:
+	_place_above()
 	var cx := floorf(size.x * 0.5)
 	var my := _medal_y()
 	var cut_top := my - MEDAL_SIDE * 0.5 - MEDAL_GAP
