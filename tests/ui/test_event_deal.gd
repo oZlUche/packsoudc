@@ -6,7 +6,7 @@ static func _texts(list: Array[Dictionary]) -> Array:
 	return list.map(func(d: Dictionary) -> String: return d["text"])
 
 
-static func test_split(t: TestCase) -> void:
+static func run_split(t: TestCase) -> void:
 	t.begin("事件选项拆栏")
 	var d := EventDeal.read("投币（20，机关零件 ×2）", true)
 	t.eq([d.title, _texts(d.pay), _texts(d.gain), d.note], ["投币", ["20"], ["机关零件 ×2"], ""], "付钱拿东西")
