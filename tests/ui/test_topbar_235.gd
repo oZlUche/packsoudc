@@ -34,7 +34,7 @@ static func _host(root: Window, screen: Control) -> Array:
 
 
 static func frame_skin(t: TestCase, root: Window) -> void:
-	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 72（石面 64 + 线脚 8）；组左右各让 76（圆钮外沿 + 12）、在圆钮上下沿 4～60 之间居中；栏里的件不套方格；两头是 56 的圆钮，中心离屏边 36")
+	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 72（石面 64 + 线脚 8）；组左右各让 80（圆钮外沿 + 16）、在圆钮上下沿 4～60 之间居中；栏里的件不套方格；两头是 56 的圆钮，中心离屏边 36")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)
@@ -46,12 +46,12 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	var host: HudHost = got[0]
 	var bar := host.widget(&"hud_bar")
 	t.eq(host.bar_height(), 72.0, "栏高 = 石面 64 + 线脚 8（日晷下凸不占布局）")
-	t.eq(host.bar_side(), 76.0, "左右各让 76")
+	t.eq(host.bar_side(), 80.0, "左右各让 80")
 	t.eq(bar.get_theme_stylebox("panel").get_class(), "StyleBoxEmpty", "栏的底空着（皮由栏自己画）")
 	var vit := host.widget(&"vitality")
-	t.check(absf(vit.position.x - 76.0) < 0.5, "心从 x 76 开始（%s）" % vit.position.x)
+	t.check(absf(vit.position.x - 80.0) < 0.5, "心从 x 80 开始（%s）" % vit.position.x)
 	t.check(absf(vit.position.y + vit.size.y * 0.5 - 32.0) <= 1.0, "左组和圆钮一条中线 y 32（%s）" % (vit.position.y + vit.size.y * 0.5))
-	t.eq(host._bar_frame(), Rect2(76, 4, HOST_SIZE.x - 152.0, 56), "栏里排组的那块：x 76 ～ 屏宽 − 76，y 4 ～ 60")
+	t.eq(host._bar_frame(), Rect2(80, 4, HOST_SIZE.x - 160.0, 56), "栏里排组的那块：x 80 ～ 屏宽 − 80，y 4 ～ 60")
 	var wallet := host.widget(&"wallet")
 	t.eq(wallet.theme_type_variation, UiTheme.PANEL_HUD_CARVED, "栏里的件不套方格（473 排版 A）")
 	t.eq(UiTheme.tone_at(wallet), UiTheme.TONE_LIGHT, "浅底墨字")
@@ -67,7 +67,11 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	var left: IconButton = bar.call("end_button", HudBarScript.LEFT)
 	var right: IconButton = bar.call("end_button", HudBarScript.RIGHT)
 	t.check(left != null and right != null and left.has_art(), "两头是按钮，左头是菜单圆钮的图（背包圆钮等第二批图）")
-	t.check(bar.call("dividers").size() >= 1, "竖刻槽：左槽看得见的件之间各一道、右槽前一道（%s）" % [bar.call("dividers")])
+	var plates: Array[Rect2] = bar.call("plates")
+	t.check(plates.any(func(r: Rect2) -> bool: return r.encloses(vit.get_rect())), "体力底下垫着一块牌（%s）" % [plates])
+	for i in range(1, plates.size()):
+		t.check(plates[i].position.x >= plates[i - 1].end.x, "牌与牌不叠（%s，%s）" % [plates[i - 1], plates[i]])
+	t.check((bar.call("dividers") as Array).all(func(x: float) -> bool: return x > HOST_SIZE.x * 0.5), "有牌以后左边不再画竖刻槽（%s）" % [bar.call("dividers")])
 	if left == null or right == null:
 		host.queue_free()
 		screen.queue_free()

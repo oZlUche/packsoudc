@@ -29,7 +29,7 @@ const BAR_PAD := 4.0
 ## 没有栏时三个槽退回哪个锚点
 const BAR_FALLBACK := {"bar_left": "top_left", "bar_center": "top", "bar_right": "top_right", "bar_growth": "top"}
 ## 382：日晷右边那一组离日晷多远
-const GROWTH_GAP := 14.0
+const GROWTH_GAP := 32.0
 const HudBarScript := preload("res://ui/hud/widgets/hud_bar.gd")
 
 var layout: HudLayout = null
@@ -327,9 +327,13 @@ func arrange() -> void:
 		var growth := Rect2(from_x, bf.position.y, maxf(0.0, bf.end.x - from_x), bf.size.y)
 		for key in order:
 			if String(groups[key]["anchor"]) == HudLayout.BAR_GROWTH:
-				_place_group(groups[key], growth, HudLayout.BAR_ANCHORS[HudLayout.BAR_GROWTH])
+				_place_group(groups[key], growth, HudLayout.BAR_ANCHORS[HudLayout.BAR_GROWTH], cut_gap if not HudBarScript.plate_meta().is_empty() else 0.0)
 		if bar.has_method("set_dividers"):
+			var plates := _plates_for(groups)
+			if not plates.is_empty():     # 有石牌：件与件已经分开，只留右边按钮前面那道刻槽
+				cuts = cuts.filter(func(x: float) -> bool: return x > size.x * 0.5)
 			bar.call("set_dividers", cuts)
+			bar.call("set_plates", plates)
 	_place_xp_bar()
 	# 再摆右边那一条，量出它占多宽；其余的在剩下那块里摆
 	_right = 0.0
@@ -345,6 +349,25 @@ func arrange() -> void:
 		if not on_right(a) and not HudLayout.in_bar(a):
 			_place_group(groups[key], _frame(a), HudLayout.ANCHORS.get(a, Vector2.ZERO))
 	arranged.emit()
+
+
+## 左槽与成长组里每件读数一块石牌（右槽是按钮，自己有底；空着的信仰槽不垫）
+func _plates_for(groups: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var m := HudBarScript.plate_meta()
+	if m.is_empty():
+		return out
+	var pad := float(m.get("pad", 10))
+	var high := float(m.get("height", 48))
+	for g in groups.values():
+		if String(g["anchor"]) not in ["bar_left", HudLayout.BAR_GROWTH]:
+			continue
+		for ws in (g["lines"] as Dictionary).values():
+			for w in ws:
+				var hw := w as HudWidget
+				if hw.wants_plate():
+					out.append(Rect2(hw.position.x - pad, roundf(hw.position.y + (hw.size.y - high) * 0.5), hw.size.x + pad * 2.0, high))
+	return out
 
 
 ## 顶端栏这一条（栏 + 贴在下沿的经验值条）占到多低；日晷下凸不算。没有读数层 / 藏着 = 0。
