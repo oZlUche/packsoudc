@@ -44,8 +44,6 @@ const WAX_LABEL_W := 180.0
 const WAX_GAP := 6.0
 ## 代价小图在深底上放大到几倍
 const COST_SCALE := 1.5
-## 背包那一侧的底板
-const SATCHEL_DIR := "res://assets/ui/bag/"
 ## 翻盖看得见那块的中线（离底板上沿）；名牌离底板左沿
 const FLAP_MID := 6.0
 const PLATE_X := 40.0
@@ -241,18 +239,9 @@ func _corner(art: String, fallback: String, tip: String, on_press: Callable) -> 
 
 func _window(key: String, with_paper: bool) -> Control:
 	# 左侧沿用容器自带框底，右侧底板承载玩家棋盘与统计栏。
-	var back := Panel.new() if with_paper else Control.new()
+	var back := Satchel.new() if with_paper else Control.new()     # 作者 12-25：换回 232 那只皮囊，整套
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if with_paper:
-		var leather := StyleBoxTexture.new()     # 作者 12-25：换回 232 那只皮囊，整套（翻盖、提手、扣带、侧环）
-		leather.texture = EventImage.load_texture(SATCHEL_DIR + "bag_body.png")
-		for side: Array in [[SIDE_LEFT, 72, 30], [SIDE_RIGHT, 72, 30], [SIDE_TOP, 70, 18], [SIDE_BOTTOM, 90, 32]]:
-			leather.set_texture_margin(side[0], side[1])
-			leather.set_expand_margin(side[0], side[2])
-		UiTheme.box_panel(back, leather)
 	_stage.add_child(back)
-	if with_paper:
-		_dress_satchel(back)
 	# 标题坐在名牌上（没有裸字）
 	var plate := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_NAMEPLATE) as PanelContainer
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -264,37 +253,6 @@ func _window(key: String, with_paper: bool) -> Control:
 		plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 		plate.position.y = 4.0
 	return back
-
-
-## 皮囊的配件，都按底板左上角摆（`assets/ui/bag/layout.json`）：侧环、翻盖、提手连扣带。跟着底板伸缩，不接鼠标
-func _dress_satchel(back: Control) -> void:
-	var lay := UiTheme.art_meta("bag/layout")
-	var parts: Dictionary = {}
-	for id: String in ["tab", "flap", "crest"]:
-		parts[id] = EventImage.load_texture(SATCHEL_DIR + String((lay[id] as Dictionary)["file"]))
-	var rings: Array[TextureRect] = []
-	for right in [false, true]:
-		var ring := TextureRect.new()
-		ring.texture = parts["tab"]
-		ring.flip_h = right
-		rings.append(ring)
-	var flap := UiTheme.nine_rect(parts["flap"], 0)
-	flap.patch_margin_left = int(lay["flap"]["patch_margin"][0])
-	flap.patch_margin_right = int(lay["flap"]["patch_margin"][2])
-	var crest := TextureRect.new()
-	crest.texture = parts["crest"]
-	for piece: Control in [rings[0], rings[1], flap, crest]:
-		piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		back.add_child(piece)
-	var place := func() -> void:
-		var w := back.size.x
-		rings[0].position = _v2(lay["tab"]["left_at"])
-		rings[1].position = Vector2(w - 6.0, rings[0].position.y)
-		flap.position = _v2(lay["flap"]["at"])
-		flap.size = Vector2(w + float(lay["flap"]["grow_x"]), flap.texture.get_height())
-		crest.position = Vector2(floorf(w * 0.5) - 150.0, -100.0)
-	back.resized.connect(place)
-	place.call()
 
 
 func _fit_cells() -> void:
