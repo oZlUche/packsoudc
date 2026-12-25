@@ -62,5 +62,5 @@ static func apply(run: RunState) -> Dictionary:
 			return {"from": String(inst.def.id), "to": String(to.id)}
 		if run.board.try_add(fresh):
 			return {"from": String(inst.def.id), "to": String(to.id)}
-		run.board.place(inst, at, rot)     # 放不下：这件不换，试下一件
+		run.board.put_back(inst, at, rot)     # 放不下：这件不换，试下一件
 	return {}

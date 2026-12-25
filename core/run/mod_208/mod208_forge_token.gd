@@ -268,7 +268,7 @@ func _put_back(h: Dictionary) -> void:
 	var c := h["c"] as ItemContainer
 	var inst := h["inst"] as ItemInstance
 	if c is GridInventory:
-		if not (c as GridInventory).place(inst, h["origin"], int(h["rot"])):
+		if not (c as GridInventory).put_back(inst, h["origin"], int(h["rot"])):
 			c.admit(inst)
 	elif c is ItemStash:
 		(c as ItemStash).insert(inst, int(h["at"]), h["spot"])

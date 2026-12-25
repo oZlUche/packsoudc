@@ -144,7 +144,8 @@ static func spot(board: GridInventory, inst: ItemInstance, to: ItemDef) -> Dicti
 		var covers := {}
 		for c in to.cells_rotated(inst.rotation):
 			covers[at + c] = true
-		if mine.all(func(c: Vector2i) -> bool: return covers.has(c)) and board.can_place_def(to, at, inst.rotation, inst.uid):
+		if mine.all(func(c: Vector2i) -> bool: return covers.has(c)) and board.can_place_def(to, at, inst.rotation, inst.uid) \
+				and BoardStack.stays(board, inst, to, at, inst.rotation):
 			return {"at": at}
 	return {}
 

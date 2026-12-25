@@ -91,7 +91,7 @@ static func _swap_in(run: RunState, group: Array[ItemInstance], box: ItemInstanc
 		box.state[LoanCase.KEY]["weight"] -= ItemWeight.of(box.def)     # 捆本身不添重（至少两件，不会减成负的）
 	else:
 		for s: Array in spots:
-			run.board.place(s[0], s[1], s[2])
+			run.board.put_back(s[0], s[1], s[2])
 	run.board.end_batch()
 	if ok:
 		run.board.touch()
@@ -117,7 +117,7 @@ func unpack(m: SpecialtyModule, box: ItemInstance) -> String:
 	if not ok:
 		for i in placed:
 			run.board.remove(i.uid)
-		run.board.place(box, at, rot)
+		run.board.put_back(box, at, rot)
 	run.board.end_batch()
 	if not ok:
 		return UiText.t("spec.unpack_full")

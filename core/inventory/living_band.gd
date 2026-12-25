@@ -35,7 +35,7 @@ static func room(board: GridInventory, inst: ItemInstance) -> Array[Vector2i]:
 			if own.has(to) or out.has(to) or board.cell_uid(to) != GridInventory.EMPTY_UID or board.bag_at(to) != board.bag_at(at):
 				continue
 			var next := _with(inst, to)
-			if board.can_place_def(next["def"], next["origin"], inst.rotation, inst.uid):
+			if board.can_place_def(next["def"], next["origin"], inst.rotation, inst.uid) and BoardStack.stays(board, inst, next["def"], next["origin"], inst.rotation):
 				out.append(to)
 	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	return out

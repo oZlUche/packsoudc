@@ -101,5 +101,5 @@ static func shatter(board: GridInventory, inst: ItemInstance, items: ItemDatabas
 		return shard
 	if ground != null and ground.insert(shard):
 		return shard
-	board.place(inst, at, inst.rotation)     # 哪都放不下：原件放回去，什么都不换
+	board.put_back(inst, at, inst.rotation)     # 哪都放不下：原件放回去，什么都不换
 	return null

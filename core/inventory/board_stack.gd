@@ -281,14 +281,60 @@ static func rejoins(board: GridInventory, inst: ItemInstance, origin: Vector2i, 
 	if over.is_empty():
 		return false
 	if over.size() == 1 and int(inst.state.get(KEY, 0)) == int(over.keys()[0]):
-		return why(board, inst, origin, rot) == ""
+		return board.returning or why(board, inst, origin, rot) == ""
 	var uppers := []
 	for uid: int in over:
 		var u := board.get_item(uid)
 		if int(u.state.get(KEY, 0)) != inst.uid or in_stack(board, uid):
 			return false
 		uppers.append([u, _at(u.def, u.origin, u.rotation)])
-	return group_why(board, inst, cells, uppers, board.stack_quota - board.shared_count()) == ""
+	return board.returning or group_why(board, inst, cells, uppers, board.stack_quota - board.shared_count()) == ""
+
+
+## 原地换成另一件的头一步：把 [param inst] 拿下来，记着它在哪、压着谁、谁压着它。
+## 接着 [method land] 摆上新的，摆不上就 [method undo_lift]；三步包在同一次 begin_batch / end_batch 里
+static func lift(board: GridInventory, inst: ItemInstance) -> Dictionary:
+	var low := lower_of(board, inst.uid)
+	var home := {"inst": inst, "at": inst.origin, "rot": inst.rotation, "low": low.uid if low != null else 0,
+		"ups": uppers_of(board, inst.uid), "order": board.order_snapshot()}
+	board.remove(inst.uid)
+	return home
+
+
+## 把 [param fresh] 摆到 [method lift] 让出来的地方：先照 [param spots]（每项 [原点, 朝向]，空 = 原位原朝向），原来怎么叠还怎么叠；
+## 都不行就另找空处。返回摆上没有
+static func land(board: GridInventory, home: Dictionary, fresh: ItemInstance, spots: Array = []) -> bool:
+	for u: ItemInstance in home["ups"]:
+		u.state[KEY] = fresh.uid
+	if int(home["low"]) != 0:
+		fresh.state[KEY] = int(home["low"])
+	else:
+		fresh.state.erase(KEY)
+	for s: Array in (spots if not spots.is_empty() else [[home["at"], home["rot"]]]):
+		if board.place(fresh, s[0], int(s[1])):
+			return true
+	for u: ItemInstance in home["ups"]:
+		u.state[KEY] = (home["inst"] as ItemInstance).uid
+	fresh.state.erase(KEY)
+	return board.try_add(fresh, true)
+
+
+## 新的没摆上：原来那件放回原处，先后也照旧
+static func undo_lift(board: GridInventory, home: Dictionary) -> void:
+	var inst: ItemInstance = home["inst"]
+	inst.container_id = board.id
+	board.put_back(inst, home["at"], int(home["rot"]))
+	board.restore_order(home["order"])
+
+
+## 同一件原地变成 [param to]、摆在 [param at]，叠着的还叠不叠得住（没叠着 = 行）
+static func stays(board: GridInventory, inst: ItemInstance, to: ItemDef, at: Vector2i, rot: int) -> bool:
+	if not in_stack(board, inst.uid):
+		return true
+	var trial := board.layout_copy()
+	var copy := trial.remove(inst.uid)
+	copy.def = to
+	return trial.place(copy, at, rot)
 
 
 ## 上下对换：只有一件上层、换过来仍合规矩才换。返回换成没有

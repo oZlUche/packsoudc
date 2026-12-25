@@ -217,6 +217,9 @@ func _fill_assay(col: Control) -> void:
 		if not run.wallet.can_afford(int(row["pay"])):
 			key.disabled = true
 			key.tooltip_text = UiText.t("shop.refresh_poor")
+		elif JointTrade.fit_why(run, mine, row["id"]) != "":
+			key.disabled = true
+			key.tooltip_text = JointTrade.fit_why(run, mine, row["id"])
 		col.add_child(key)
 	var other := mod.other_shop()
 	if other.is_empty():
