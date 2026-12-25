@@ -1,4 +1,4 @@
-## 同一张羊皮纸承载玩家棋盘和属性。进阶难度额外提供身体页签。
+## 一只皮囊（[Satchel]）承载玩家棋盘和属性，提手和侧环凸出窗外。进阶难度额外提供身体页签。
 ## 棋盘一格 72 px，至少预留九列，名牌和属性随棋盘宽度右移。
 class_name BagWindow
 extends FloatingWindow
@@ -13,7 +13,7 @@ const DEFAULTS := {
 	"cell": 72, "board": [8, 6], "window_size": [984, 620], "window_center": [800, 510], "gap": 26, "header_h": 52,
 	"board_cells_topleft_rel_window": [42, 82],
 	"board_frame": {"file": "frame_player_72.png", "margin": 54, "cells_offset": 24},
-	"minimize": {"scale": 0.72, "topleft_rel_window": [918, 13]},     # 221 F1：tooltip 没写 = UiText「bag.minimize」
+	"minimize": {"scale": 0.72, "topleft_rel_window": [914, -6]},     # 221 F1：tooltip 没写 = UiText「bag.minimize」
 	"divider_v": {"x": 660, "y0": 66, "y1": 606},
 	"col": {"x": 686, "width": 272, "nameplate": {"y": 78, "size": [272, 112]}, "card": {"y": 202, "size": [272, 228]}},
 }
@@ -60,11 +60,10 @@ var exhibit: VBoxContainer = null
 const EXHIBIT_W := 440.0
 var _font: Font = null
 var _spec: Dictionary = {}
-## 窗口唯一的纸面底图
-var _back: NinePatchRect = null
+## 皮囊底板，画在 [member _canvas] 底下（作者 12-25 要回 232 的整套）
+var _back: Satchel = null
 
 enum Sidebar { STATS, BODY, BOTH, STARS }
-const PAGE := preload("res://assets/ui/board/journal_page.png")
 var sidebar := Sidebar.STATS
 var show_fold := true:
 	set(value):
@@ -291,24 +290,23 @@ func control_rect(id: StringName) -> Rect2:
 	return strip.get_global_transform() * strip.tag_rect(kind)
 
 
-## 封皮和内页都位于窗口控件下方。
+## 皮囊垫在窗口控件下方；提手、侧环凸出窗外，夹边时算进去
 func _build_back() -> void:
-	_back = UiTheme.nine_rect(PAGE, 36)
-	_back.name = "Stone"
+	_back = Satchel.new()
 	add_child(_back)
+	outset = Satchel.overhang()
 	UiTheme.set_tone(self, UiTheme.art_tone(UiTheme.ART_STONE_FRAME))
 
 
-## 窗框随窗大小（W、H = [method window_size]）
+## 皮囊随窗大小（W、H = [method window_size]）
 func _layout_back(want: Vector2) -> void:
 	if _back != null:
-		_back.position = Vector2.ZERO
 		_back.size = want
 
 
-## 拖动把手：窗顶标题行（精修稿 `header_h` 高，整行空着）
+## 拖动把手：整块翻盖
 func grip_rect() -> Rect2:
-	return Rect2(Vector2.ZERO, Vector2(window_size().x, float(_spec.get("header_h", 52))))
+	return Rect2(Satchel.FLAP_AT, Vector2(window_size().x - Satchel.FLAP_AT.x * 2.0, Satchel.FLAP_H))
 
 
 ## 精修稿的 `bag_window`（缺的键按 [constant DEFAULTS]）
@@ -331,7 +329,8 @@ func _fit_cells() -> void:
 	if favor != null and favor.visible:
 		extra += FavorPanel.W + FAVOR_GAP
 	var slot := board_slot()
-	var room := area - Vector2(532 + extra, 268)
+	var out := Satchel.overhang()
+	var room := area - Vector2(532 + extra, 268) - out.position - out.size
 	var cell := clampf(floorf(minf(room.x / slot.x, room.y / slot.y)), 60, 96)
 	if panel.cell_px == cell:
 		return
@@ -600,8 +599,8 @@ func _draw_divider() -> void:
 		_canvas.draw_style_box(slate, attribute_rect())
 	if show_fold:
 		var x := divider_v()[0].x
-		_canvas.draw_line(Vector2(x, 20), Vector2(x, size.y - 20), Color("733e2140"), 2)
-		_canvas.draw_line(Vector2(x + 2, 20), Vector2(x + 2, size.y - 20), Color("fff7dc99"), 2)
+		_canvas.draw_line(Vector2(x, 66), Vector2(x, size.y - 20), Color("733e2140"), 2)
+		_canvas.draw_line(Vector2(x + 2, 66), Vector2(x + 2, size.y - 20), Color("fff7dc99"), 2)
 
 
 ## 223：竖分隔线的两端（窗里的设计像素）
