@@ -30,3 +30,4 @@ wheres = {
 "en": "The wagon is only on the Old Post Road. Signal Smoke is made at the smithy."
 }
 met = &"ways_out"
+aliases = Array[String](["信号弹", "烟雾", "点烟", "离开的办法", "撤离方式", "smoke", "signal", "flare"])
