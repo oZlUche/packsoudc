@@ -1,0 +1,23 @@
+{
+  "id": "husk_swift",
+  "display_name": "飓燕羽兜",
+  "display_names": {
+    "en": "Swift Wing Sling"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "10001",
+    "11011",
+    "01110"
+  ],
+  "rarity": 1,
+  "value": 45,
+  "material": "leather",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

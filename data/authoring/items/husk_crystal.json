@@ -1,0 +1,23 @@
+{
+  "id": "husk_crystal",
+  "display_name": "空心晶壳",
+  "display_names": {
+    "en": "Hollow Crystal Shell"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "101",
+    "111"
+  ],
+  "rarity": 1,
+  "value": 40,
+  "material": "gem",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

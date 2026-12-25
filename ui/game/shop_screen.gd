@@ -201,6 +201,7 @@ func open(payload: Dictionary) -> void:
 	var rsec := _hbox(14)
 	rsec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rsec.alignment = BoxContainer.ALIGNMENT_END
+	rsec.mouse_filter = Control.MOUSE_FILTER_IGNORE     # 这一栏的空处压着「临时放置」，不能接鼠标：接了那里的东西就拿不起来
 	bottom.add_child(rsec)
 	if _session != null and _session.service_rows.is_valid():     # COLLECTOR-03 私人商店的服务页
 		_services_btn = ScrollKey.make(UiText.t("shop.services"), open_services)
@@ -497,6 +498,7 @@ class PawnShade extends Control:
 func _bottom_hold(c: Control) -> Control:
 	var hold := CenterContainer.new()
 	hold.size_flags_vertical = Control.SIZE_SHRINK_END
+	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hold.add_child(c)
 	return hold
 
