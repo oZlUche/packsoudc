@@ -1743,6 +1743,7 @@ func _sync_sign() -> void:
 	if _sign_key == null and (can or gather):
 		_sign_key = ScrollKey.make("", func(): _sign_act())
 		_sign_key.name = "RoadSign"
+		_sign_key.hide()
 		add_child(_sign_key)
 		_sign_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)     # 随身格和那一排角色、委托的键上面
 		_sign_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -1750,6 +1751,8 @@ func _sync_sign() -> void:
 		_sign_key.offset_right = -12
 		_sign_key.offset_bottom = -192
 	if _sign_key != null:
+		if can and not _sign_key.visible:
+			_maybe_hint.call_deferred()     # HINT-01：键亮出来才指得着
 		_sign_key.visible = can or gather
 		if _sign_key.visible:
 			var text := RoadSignBox.gather_text(_run) if gather else UiText.t("sign.key")

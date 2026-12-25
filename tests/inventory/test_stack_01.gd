@@ -278,3 +278,19 @@ static func run_neighbours(t: TestCase) -> void:
 	t.eq(_why(c, b, &"salve", Vector2i(2, 2)), BoardStack.X_SHUT, "别的不能新叠")
 	for key in [BoardStack.X_LEVEL, BoardStack.X_QUOTA, BoardStack.X_LOWER, BoardStack.X_SMALL, BoardStack.X_CAP, BoardStack.X_WHOLE, BoardStack.X_THIRD, BoardStack.X_MANY, BoardStack.X_PAIR, BoardStack.X_BAG, BoardStack.X_SHUT, BoardStack.X_SPOT]:
 		t.check(not UiText.t("stack.why_" + key).begins_with("stack."), "%s 有文案" % key)
+
+
+## CHK-1225-49：头一次说叠放要等背包里真有两件能叠的
+static func run_any_pair(t: TestCase) -> void:
+	t.begin("STACK-01 · 有没有能叠的两件：包、挪不动的不算，垫底的得两格起")
+	var c := _content()
+	var b := _board(c, 1, 2)
+	t.check(not BoardStack.any_pair(b), "只有两只包")
+	_put(c, b, &"round_shield", Vector2i(3, 0))
+	t.check(not BoardStack.any_pair(b), "只有一件")
+	var knife := _put(c, b, &"shortsword", Vector2i(0, 0), 1)
+	t.check(BoardStack.any_pair(b), "圆盾和短剑：能叠")
+	b.remove(knife.uid)
+	var pin := _put(c, b, &"shortsword", Vector2i(0, 0), 1)
+	pin.state[ItemInstance.PINNED_KEY] = true
+	t.check(not BoardStack.any_pair(b), "另一件挪不动")
