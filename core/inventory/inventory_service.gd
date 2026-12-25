@@ -75,7 +75,7 @@ static func _move_bag(
 	if not payload.is_empty():
 		if to.attach_bag(payload, origin, rot):
 			moved = true
-		elif not from.attach_bag(payload, saved_origin, saved_rot):
+		elif not from.put_bag_back(payload, saved_origin, saved_rot):
 			push_error("InventoryService._move_bag: 包 uid %d 回滚失败，容器状态已损坏" % uid)
 
 	if to != from:
@@ -142,7 +142,7 @@ static func _transfer_bag(from: GridInventory, uid: int, to: ItemContainer) -> b
 		for inst in done:
 			to.remove((inst as ItemInstance).uid)
 		to.end_batch()
-		if not from.attach_bag(payload, home, rot):
+		if not from.put_bag_back(payload, home, rot):
 			push_error("InventoryService: 包 uid %d 搬不动又放不回，物品已丢失" % uid)
 		return false
 	to.end_batch()
@@ -265,7 +265,7 @@ static func _take_bag_apart(from: GridInventory, uid: int, first: ItemContainer,
 	elif fallback != null and fallback.can_admit(bag.def) and fallback.admit(bag):
 		out["storage"] += 1
 	else:
-		if not from.attach_bag(payload, home, rot):
+		if not from.put_bag_back(payload, home, rot):
 			push_error("InventoryService: 包 uid %d 搬不动又放不回，物品已丢失" % uid)
 		return
 	loose.append_array(_payload_items(payload))

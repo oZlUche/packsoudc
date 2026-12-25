@@ -37,6 +37,13 @@ func _init(p_rule: StringName = &"") -> void:
 		_on[part] = true
 
 
+func copy() -> BoardVow:
+	var out := BoardVow.new(rule)
+	out.calm = calm
+	out.open = open
+	return out
+
+
 #region 一次守几条
 static func parts(p_rule: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
