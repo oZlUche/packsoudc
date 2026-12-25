@@ -1,6 +1,6 @@
 ## 270：集市的固定摊（药铺 / 粮铺 / 兵器铺 / 甲胄铺 / 杂货铺）—— UI替换美术 B 格子柜定稿：通用底图 `market/stall`（1100 × 760，浅面）
-## + `market/stall.json` 的货格（每个摊都是 7 × 3、一样大；一格一件，放不下的缩小、放得下的照背包原尺寸，不放大；长柄和单手武器斜着摆，作者 12-25；格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
-## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。超出柜高时按行滚动。左上角的小方块是占格形状，稀有度底色铺在格子上（底图画）。棋盘透明（作者 10-31：集市的物品格子不套框、不画格缝）。
+## + `market/stall.json` 的货格（每个摊都是 7 × 3、一样大；一格一件，放不下的缩小、放得下的照背包原尺寸，不放大；长柄和单手武器斜着摆，作者 12-25；金币价签 [PriceTag] 盖满格子底部）、右上钱牌（金币 + 数）；
+## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。超出柜高时按行滚动。左上角的小方块是占格形状，稀有度颜色染满整格。棋盘透明（作者 10-31：集市的物品格子不套框、不画格缝）。
 ## 买法由持有方给：[member on_buy]（`func(id)`）双击买，[member actions_for]（`func(id) -> Array`）右键菜单
 class_name StallView
 extends Control
@@ -287,19 +287,20 @@ func _place() -> void:
 	funds.position = fr.position
 	funds.size = fr.size
 	funds.font_size = maxi(12, roundi(UiTheme.sz(FUNDS_FONT) * k))
-	var gap := float(lay.get("price_gap", 4)) * k
 	if filters.visible:
 		filters.size = filters.get_combined_minimum_size()
 		filters.position = stage.at(Vector2(40, 78))
 		filters.scale = Vector2.ONE * minf(k, 575 * k / maxf(filters.size.x, 1))
 	for j in _views.size():
 		var price := _prices[j]
-		var cr := cell_rect(j)
-		price.max_w = floorf(slot_rect(j).size.x - 12)
-		price.scale = Vector2.ONE * minf(k, 78.0 * k / price.size.y)
-		var box := Rect2(stage.at(cr.position), cr.size * k)
+		var cell := stage.pocket(j)
+		price.max_w = 0.0     # 按一行货名的高定缩放：两行的签高一点，字一样大
+		var fit := minf(k, 70.0 * k / price.size.y)
+		price.scale = Vector2.ONE * fit
+		price.max_w = floorf(cell.size.x * k / fit)
+		price.min_w = price.max_w
 		_fit(_views[j], _defs[first_index() + j], j)
-		price.position = Vector2(box.get_center().x - price.size.x * price.scale.x * 0.5, box.end.y + gap)
+		price.position = stage.at(Vector2(cell.position.x, cell.end.y)) - Vector2(0, price.size.y * fit)     # 盖满格子底部
 	stage.move_child(stage.marks, -1)
 	for p in _prices:
 		stage.move_child(p, -1)
@@ -357,7 +358,8 @@ class ShelfStage extends MarketStage:
 	const MARK_PITCH := 6.0
 	const MARK_INK := Color("4a3020")
 	const MARK_EDGE := Color("f3e6c8")
-	const TINT_ALPHA := 0.32
+	## 稀有度颜色染多深
+	const TINT := 0.6
 
 	## 占格形状画在货上面、价签下面
 	var marks := Control.new()
@@ -383,6 +385,12 @@ class ShelfStage extends MarketStage:
 	func slot(slot_index: int) -> Rect2:
 		var extent := Vector2(INNER_WIDTH / COLS, INNER_HEIGHT / ROWS)
 		return Rect2(Vector2(40, TOP) + Vector2(slot_index % COLS, floori(float(slot_index) / COLS)) * extent, extent)
+
+
+	## 这一格画出来的框（设计像素），格和格之间露出柜子的木头
+	func pocket(slot_index: int) -> Rect2:
+		var rect := slot(slot_index)
+		return Rect2(rect.position + Vector2(4, 3), rect.size - Vector2(8, 8))
 
 
 	## 这一格摆的货，空格 → null
@@ -420,14 +428,13 @@ class ShelfStage extends MarketStage:
 		draw_texture_rect_region(texture, Rect2(start + Vector2(40 * k, 0), Vector2(body.size.x, h)), Rect2(183, 166, 5, 170))
 		draw_texture_rect_region(texture, Rect2(start + Vector2(0, h), Vector2(body.size.x + 80 * k, BASE * k)), Rect2(0, 720, 1100, 40))
 		for i in COLS * ROWS:
-			var rect := slot(i)
-			_draw_slot(texture, at(rect.position), rect.size * k, k, _good(i))
+			var rect := pocket(i)
+			_draw_pocket(texture, Rect2(at(rect.position), rect.size * k), 40 * k, _good(i))
 
 
-	func _draw_slot(texture: Texture2D, origin_px: Vector2, extent: Vector2, k: float, def: ItemDef) -> void:
-		var pos := origin_px + Vector2(4, 3) * k
-		var upper := Vector2(extent.x - 8 * k, extent.y - 48 * k)
-		draw_texture_rect_region(texture, Rect2(pos, upper), Rect2(44, 161, 138, 122))
-		draw_texture_rect_region(texture, Rect2(pos + Vector2(0, upper.y), Vector2(upper.x, 40 * k)), Rect2(44, 283, 138, 57))
-		if def != null and def.rarity > 0:
-			draw_rect(Rect2(pos + Vector2(5, 6) * k, upper - Vector2(10, 7) * k), Color(UiPalette.rarity_color(def.rarity), TINT_ALPHA))
+	## 稀有度颜色乘在整格的纹理上，边框一起染，不留米色边
+	func _draw_pocket(texture: Texture2D, box: Rect2, band: float, def: ItemDef) -> void:
+		var tint := Color.WHITE.lerp(UiPalette.rarity_color(def.rarity), TINT) if def != null else Color.WHITE
+		var upper := Vector2(box.size.x, box.size.y - band)
+		draw_texture_rect_region(texture, Rect2(box.position, upper), Rect2(44, 161, 138, 122), tint)
+		draw_texture_rect_region(texture, Rect2(box.position + Vector2(0, upper.y), Vector2(upper.x, band)), Rect2(44, 283, 138, 57), tint)
