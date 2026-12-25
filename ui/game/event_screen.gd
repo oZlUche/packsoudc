@@ -64,8 +64,6 @@ func _open_options() -> void:
 	if at_risk + hearts + staked > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
 		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_items") % staked if staked > 0 else (UiText.t("bet.extract_hearts") % hearts if hearts > 0 else UiText.t("bet.extract_line") % at_risk), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
-	var columns := _deal_head()
-	col.add_child(columns)
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
 		var state := {"ok": true, "why": ""} if is_briefing() else BellKey.state(flow, i, flow.run.events.option_state(i), _owe)
@@ -99,14 +97,9 @@ func _open_options() -> void:
 				b.tooltip_text = was if b.tooltip_text == "" else b.tooltip_text + "\n" + was
 		col.add_child(b)     # 先挂进界面再量字号：挂进去之前读不到主题字号，只拿到默认 16 号并被锁死（首次进游戏「出发」看着像小标题）
 		var why := "" if ok else (hint if hint != "" else String(state["why"]))
-		var lack := why if why.length() <= LACK_CHARS else ""     # 短的缺什么写进付出那一栏
+		var lack := why if why.length() <= LACK_CHARS else ""     # 短的缺什么写在行尾
 		if not (deal.pay.is_empty() and deal.gain.is_empty() and lack == ""):
 			b.set_deal(deal.pay, deal.gain, lack)
-			columns.show()
-			if not (deal.pay.is_empty() and lack == ""):
-				(columns.get_node(^"Pay") as Label).self_modulate.a = 1.0
-			if not deal.gain.is_empty():
-				(columns.get_node(^"Gain") as Label).self_modulate.a = 1.0
 		_fit_option(b)
 		if deal.note != "":
 			col.add_child(_under(deal.note))
@@ -145,25 +138,8 @@ func _open_options() -> void:
 			tools.add_child(toss)
 
 
-## 缺的东西不超过这么多字就写进「付出」那一栏
+## 缺的东西不超过这么多字就写在行尾
 const LACK_CHARS := 7
-
-
-## 选项上面那一行小字：付出、得到。没有一条选项写得失时藏着
-func _deal_head() -> Control:
-	var row := UiTheme.hbox(0)
-	row.name = "DealHead"
-	row.hide()
-	var space := Control.new()
-	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(space)
-	for key: String in ["event.pay", "event.gain"]:
-		var l := _label(UiText.t(key), 14, UiPalette.DIM)
-		l.name = "Pay" if key == "event.pay" else "Gain"
-		l.self_modulate.a = 0.0     # 那一栏有东西才写栏名，位置照留
-		l.custom_minimum_size.x = InkOption.PAY_W if key == "event.pay" else InkOption.GAIN_W
-		row.add_child(l)
-	return row
 
 
 ## 选项下面的一行小字，和选项的字对齐
@@ -457,8 +433,7 @@ func _fit_option(b: Button) -> void:
 		room -= float(mini(b.icon.get_width(), most) if most > 0 else b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
 	if (b as InkOption).stepped:
 		room -= InkOption.STEP_W
-	if b.has_node(^"Pay"):
-		room -= InkOption.PAY_W + InkOption.GAIN_W
+	room -= (b as InkOption).deal_w
 	(b as InkOption).fit_name(room)
 
 
