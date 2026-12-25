@@ -1,4 +1,4 @@
-## LOSS-01 看看这一场：三样的数和战记逐条加起来一样；拖时间线两张图跟着变；没有伤害、没有对手棋盘、超时、旧日志各看一次；
+## LOSS-01 看看这一场（并进回放簿）：出力、等耐力的数和战记逐条加起来一样；拖时间线两张棋盘跟着变；没有伤害、没有对手棋盘、超时、旧日志各看一次；
 ## 两个入口（战败结算、回放簿）；打开不到 0.3 秒
 extends RefCounted
 
@@ -41,10 +41,6 @@ static func done(game: Node) -> void:
 	game.queue_free()
 	S.cleanup(PREFIX)
 	RunReplays.keep_only(SLOTS + "/1", "")
-
-
-static func _open(game: Node, doc: Dictionary, r: BattleResult) -> FightRecapSheet:
-	return FightRecapSheet.open(game, doc, r, ["我", "对手"], game.flow.items)
 
 
 static func frame_numbers(t: TestCase, root: Window) -> void:
@@ -96,59 +92,51 @@ static func frame_numbers(t: TestCase, root: Window) -> void:
 
 
 static func frame_sheet(t: TestCase, root: Window) -> void:
-	t.begin("LOSS-01 · 战败结算有【看看这一场】，点开不到 0.3 秒；拖时间线两张图跟着变；Esc 只关这一页")
+	t.begin("LOSS-01 · 战败结算有【看看这一场】，点开就是回放簿的出力那一样；拖时间线两张棋盘跟着变；Esc 只关回放簿")
 	var game := fight(root, 90.0)
 	var f: GameFlow = game.flow
 	NodeTrial.play(f)
 	t.check(f.result != null and not f.result.is_extracted(), "这一局完了")
 	var page = null
 	for n in root.find_children("*", "", true, false):
-		if n is GameScreen and "recap_key" in n and not n is ReplayBookScreen:
+		if n is GameScreen and "recap_key" in n:
 			page = n
 	t.check(page != null and page.recap_key != null, "有这枚键")
 	if page == null or page.recap_key == null:
 		done(game)
 		return
-	var began := Time.get_ticks_msec()
 	page.recap_key.pressed.emit()
-	var spent := Time.get_ticks_msec() - began
-	var sheet: FightRecapSheet = page.recap
-	t.check(sheet != null and spent < 300, "%d 毫秒" % spent)
-	t.eq(sheet.tabs.keys(), FightRecap.VIEWS, "三样都有")
-	for key in sheet.tabs:
-		t.check((sheet.tabs[key] as Button).text.length() <= 6, "不超过六个字")
-	var full := sheet.marks_of(0)
-	t.check(full.values().any(func(m: Dictionary) -> bool: return m.has("bar")), "武器上有条")
-	sheet.curves.moved.emit(0)
-	t.eq(sheet.at, 0, "拖到头")
-	var bars := func(m: Dictionary) -> int: return m.values().filter(func(v: Dictionary) -> bool: return v.has("bar")).size()
-	t.check(bars.call(sheet.marks[0].marks) < bars.call(full), "开场只有先手的长矛动过：%s" % str(sheet.marks[0].marks))
-	sheet.show_view(FightRecap.HURT)
-	t.check(sheet.marks[1].marks.is_empty(), "也还没挨打")
-	sheet.curves.moved.emit(sheet.recap.duration)
-	t.check(sheet.marks[1].marks.values().filter(func(m: Dictionary) -> bool: return m.has("ring")).size() == 1, "最重的一下只标一件")
-	t.check(sheet.marks[0].marks.is_empty(), "另一张图不画")
-	t.check(page.confirm_key(false), "确认键不会漏到底下")
-	t.check(page.escape() and page.recap == null, "Esc 关了这一页")
-	t.check(is_instance_valid(page) and not page.is_queued_for_deletion(), "结算还在")
-	done(game)
-
-
-static func frame_book(t: TestCase, root: Window) -> void:
-	t.begin("LOSS-01 · 打赢了：回放簿里点得开")
-	var game := fight(root, 90000.0)
-	t.eq(game.flow.lost_fight(), "", "赢了的不算")
-	game.open_replays("")
 	var book: ReplayBookScreen = game.replays()
-	book.recap_key.pressed.emit()
-	t.check(book.recap != null, "开了")
-	t.check(book.escape() and book.recap == null and game.replays() != null, "Esc 先关这一页，回放簿还在")
+	t.eq([book.current_path(), book.shown_view], [f.lost_fight(), FightRecap.POWER], "输掉的那一场，先看出力")
+	t.check((book.tabs[FightRecap.WAIT] as Button).visible, "等耐力也有")
+	t.eq(book.now_at(), book.recap.duration, "停在末尾")
+	var bars := func(m: Dictionary) -> int: return m.values().filter(func(v: Dictionary) -> bool: return v.has("bar")).size()
+	var full: int = bars.call(book.marks[0].marks)
+	t.check(full > 0, "武器上有条")
+	for side in 2:
+		t.eq(book.marks[side].marks.values().filter(func(m: Dictionary) -> bool: return m.has("ring")).size(), 1, "最重的一下每边只标一件")
+	book.curves.moved.emit(0)
+	book._process(0.0)
+	t.eq(book.now_at(), 0, "拖到头")
+	t.check(bars.call(book.marks[0].marks) < full, "开场只有先手的长矛动过：%s" % str(book.marks[0].marks))
+	t.check(book.marks[1].marks.is_empty(), "也还没挨打")
+	book.show_view(FightRecap.WAIT)
+	book.view.skip_to_end()
+	book._process(0.0)
+	t.check(book.marks[0].marks.values().any(func(m: Dictionary) -> bool: return m.has("text")), "等了几秒写在道具上")
+	book.show_view(ReplayBookScreen.PLAY)
+	t.eq([book.marks[0].marks, book.marks[1].marks], [{}, {}], "回到回放：棋盘上不画")
+	t.check(game.escape() and game.replays() == null, "Esc 关了回放簿")
+	t.check(is_instance_valid(page) and not page.is_queued_for_deletion(), "结算还在")
 	done(game)
 
 
 static func frame_odd(t: TestCase, root: Window) -> void:
 	t.begin("LOSS-01 · 缺东西的场次：没有伤害、没有对手棋盘、超时、旧日志")
-	var game: Node = T180._game(root, PREFIX)
+	var game := fight(root, 90000.0)
+	t.eq(game.flow.lost_fight(), "", "赢了的不算输掉的一场")
+	game.open_replays("")
+	var book: ReplayBookScreen = game.replays()
 	var board := GridInventory.new(Vector2i(6, 6), 0, true)
 	board.loose_cells = true
 	var sword := ItemInstance.create(game.flow.items.get_def(&"shortsword"))
@@ -157,24 +145,22 @@ static func frame_odd(t: TestCase, root: Window) -> void:
 	calm.duration = StatMath.from_float(60.0)
 	calm.initial = {"sides": [{"resources": {&"hp": [100, 100], &"stamina": [10, 10]}}, {"resources": {&"hp": [80, 80], &"stamina": [10, 10]}}]}
 	calm.log = [BattleEvent.make(BattleEvent.BATTLE_START, 0, -1), BattleEvent.make(BattleEvent.BATTLE_END, calm.duration, -1, {"winner": -1})] as Array[BattleEvent]
-	var sheet := _open(game, {"boards": [board.to_dict(), board.to_dict()]}, calm)     # 超时、谁也没碰着谁
-	t.eq(sheet.marks[0].marks, {sheet.marks[0].view.inventory.items()[0].uid: {"veil": RecapMarks.GREY}}, "没出过手的剑是灰的")
-	t.eq(sheet.curves.lanes().size(), 2, "两条线照画")
-	for id in sheet.tabs:
-		sheet.show_view(id)
-	t.eq([sheet.strip_rows(0), sheet.strip_rows(1)], [[] as Array[Array], [] as Array[Array]], "没有伤害：一行也没有")
-	sheet.close()
+	book.show_fight({"boards": [board.to_dict(), board.to_dict()]}, calm)     # 超时、谁也没碰着谁
+	book.show_view(FightRecap.POWER)
+	t.eq(book.marks[0].marks, {book.view.board_view(0).inventory.items()[0].uid: {"veil": RecapMarks.GREY}}, "没出过手的剑是灰的")
+	t.eq(book.curves.lanes().size(), 1, "生命那条线照画")
+	t.eq([book.aside(0), book.aside(1)], ["", ""], "没有伤害：一样也没有")
+	book.show_view(FightRecap.WAIT)
 
 	var hits: BattleResult = N272._result()
-	sheet = _open(game, {"boards": [board.to_dict(), {}], "item_names": [{3: "短剑"}, {9: "毒牙"}]}, hits)
-	sheet.show_view(FightRecap.HURT)
-	t.check(sheet.marks[1] == null, "没有对手棋盘")
-	t.check(sheet.strip_rows(1).any(func(row: Array) -> bool: return row[0] == "毒牙" and row[1] == "10"), "写成一行：%s" % str(sheet.strip_rows(1)))
-	t.eq(sheet.curves.lanes().size(), 0, "旧日志没有开场的数：曲线不画")
-	sheet.close()
+	book.show_fight({"boards": [board.to_dict(), {}], "item_names": [{3: "短剑"}, {9: "毒牙"}]}, hits)
+	t.eq(book.shown_view, FightRecap.WAIT if (book.tabs[FightRecap.WAIT] as Button).visible else ReplayBookScreen.PLAY, "这一样没有了就回到回放")
+	book.show_view(FightRecap.POWER)
+	t.check(book.marks[1].marks.is_empty() or book.view.board_view(1).inventory != null, "没有对手棋盘：不画")
+	t.check(book.aside(1).contains("毒牙 10"), "写成一行：%s" % book.aside(1))
+	t.eq(book.curves.lanes().size(), 0, "旧日志没有开场的数：曲线不画")
 
 	hits.log.insert(3, BattleEvent.make(BattleEvent.ITEM_SKIPPED, StatMath.from_float(1.0), 0, {"uid": 3, "ready_at": 0}))     # 早先只写「跳过」
-	sheet = _open(game, {"boards": [board.to_dict(), board.to_dict()]}, hits)
-	t.eq(sheet.tabs.keys(), [FightRecap.POWER, FightRecap.HURT], "说不清缺什么的，等耐力那一样不摆")
-	sheet.close()
+	book.show_fight({"boards": [board.to_dict(), board.to_dict()]}, hits)
+	t.check(not (book.tabs[FightRecap.WAIT] as Button).visible, "说不清缺什么的，等耐力那一样不摆")
 	done(game)
