@@ -54,7 +54,7 @@ func _open_options() -> void:
 	var body := CoinLabel.inline_bbcode(TextTemplate.render(_def.text_for(), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))     # 336 修：正文里的钱画金币（撤离费）
 	if _def.id == &"extract_default" and flow.run != null and flow.run.character_id == &"astrologer" and preload("res://core/run/role_rules.gd").rank(flow.run, "guide") > 0:
 		if not preload("res://core/run/remote_haul.gd").options(flow.run, "star").is_empty():
-			body += "\n归航可取回一件遗留物。选「再看看」返回地图，点「归航 · 撤离前整理」，装包后再撤离。"
+			body += UiText.t("role.guide_exit")
 	var local := _local_intel()
 	if local != "":
 		body += "\n\n" + local     # HUNTER-02：这张图自己的猎手，这一场的实际数
