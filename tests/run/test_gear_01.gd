@@ -22,7 +22,7 @@ static func _board(db: ItemDatabase, kit: Array) -> GridInventory:
 	for row: Array in kit:
 		var it := ItemInstance.create(db.get_def(StringName(String(row[0]))))
 		if not (g.try_add(it, true) if row[1] == null else g.place(it, row[1], 0)):
-			push_error("摆不下 %s" % row[0])
+			TestCase.misplaced(row[0])
 	return g
 
 

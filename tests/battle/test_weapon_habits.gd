@@ -10,7 +10,7 @@ static func _kit(db: ItemDatabase, rows: Array, hp: float = 100000.0, stamina: f
 	var board := U1._board()
 	for r: Array in rows:
 		if U1._put(board, db, r[0], r[1], r[2] if r.size() > 2 else 0) == null:
-			push_error("摆不下 %s" % r[0])
+			TestCase.misplaced(r[0])
 	return U1._spec(board, hp, stamina, regen)
 
 
@@ -79,7 +79,7 @@ static func run_whip(t: TestCase) -> void:
 	var led: Array = first.call([whip, [&"granite_maul", Vector2i(3, 0)]])
 	t.eq([plain[0], led[0]], [2.6, 2.1], "2.6 秒的锤，1.2 秒那一鞭让它提前 0.5")
 	t.check(led.size() > plain.size(), "九秒里多出手：%d 比 %d" % [led.size(), plain.size()])
-	t.eq(first.call([[&"granite_maul", Vector2i(0, 0)], whip]), plain, "锤在鞭子左边：不动")
+	t.eq(first.call([[&"granite_maul", Vector2i(0, 0)], [&"drover_whip", Vector2i(3, 0)]]), plain, "锤在鞭子左边：不动")
 	t.eq(first.call([whip, [&"granite_maul", Vector2i(4, 0)]]), plain, "隔一格：不动")
 	var poor := _kit(db, [whip, [&"granite_maul", Vector2i(3, 0)]], 100000.0, 5.0, 0.0)
 	t.eq(_fires(U1._fight(poor, U1._dummy(), 9.0), poor, &"granite_maul"), [], "付不起锤自己的耐力：推到零也打不出来")
@@ -102,7 +102,7 @@ static func run_two_whips(t: TestCase) -> void:
 static func run_net(t: TestCase) -> void:
 	t.begin("WEAPON-01 · 抛网：命中后对手最快就绪的那把推迟 0.8 秒，别的不动；已走的冷却不清")
 	var db := U1._db()
-	var foe := _kit(db, [[&"granite_maul", Vector2i(0, 0)], [&"decapitator_blade", Vector2i(2, 0)]])
+	var foe := _kit(db, [[&"granite_maul", Vector2i(0, 0)], [&"decapitator_blade", Vector2i(3, 0)]])
 	var me := _kit(db, [[&"casting_net", Vector2i(0, 0)]])
 	var r := U1._fight(me, foe, 4.6)
 	t.eq(_fires(r, foe, &"granite_maul", 1).slice(0, 1), [3.4], "2.0 秒的网：2.6 秒的锤改到 3.4")

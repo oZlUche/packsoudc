@@ -12,9 +12,8 @@ const WarehousePanelScript := preload("res://ui/game/warehouse_panel.gd")
 var _wh = null
 var _safe_view: InventoryView = null
 ## 224 补充二：撤离第一页的保险箱 —— 框左上（账单右边），框最宽到石板内沿，格子最大 [constant SAFE_CELL]
-const SAFE_AT := Vector2(1280, 160)
-const SAFE_MAX_W := 218.0
-const SAFE_CELL := 60.0
+const SAFE_ROOM := Vector2(420, 150)
+const SAFE_CELL := 46.0
 ## 224 补充二：第二页带回来的棋盘格子（同背包窗）
 const BOARD_CELL := 72.0
 ## 224 补充二：结算屏两页的板边（没有顶上那道标题刻线）
@@ -32,7 +31,15 @@ var _r: RunResult = null
 var _ledger: LedgerView = null
 var _continue: Button = null
 ## 224：设计稿（1600 × 1000）上的摆位 —— 账面左上。补充二按美术 v2 `layout.json`（×1.2）
-const LEDGER_AT := Vector2(368, 210)
+## 第一页三栏（作者 12-25，草图 result.html）：左账单，中间带回来的棋盘，右边见识、委托和这一趟别的事；一样高
+const LEDGER_AT := Vector2(64, 176)
+const HAUL_AT := Vector2(502, 176)
+const HAUL_SIZE := Vector2(644, 708)
+const HAUL_ROOM := Vector2(600, 580)
+const SIDE_AT := Vector2(1160, 176)
+const SIDE_SIZE := Vector2(376, 708)
+const STEPS_AT := Vector2(1160, 92)
+const FOOT_AT := Vector2(64, 906)
 ## SETTLE-01：两页都贴着右下角同一处，一路点过去手不用挪（原来第一页在账单下居中 674, 834）
 const CONTINUE_MARGIN := Vector2(29, 32)
 const CONTINUE_SIZE := Vector2(252, 77)
@@ -44,12 +51,12 @@ const CONTINUE_LABEL_AT_EN := Vector2(100, 38)
 const CONTINUE_BLEED := 7.0
 ## 224（作者 16:32）：第一页的标题牌 —— 牌左上、大小；图比牌四周各大 7（2 倍分辨率，按图的 1x 大小缩着画）
 const TITLE_PLATE_ART := "result/title_plate"
-const TITLE_PLATE_AT := Vector2(608, 92)
+const TITLE_PLATE_AT := Vector2(608, 74)
 const TITLE_PLATE_SIZE := Vector2(384, 72)
 const TITLE_PLATE_ORIGIN := Vector2(-7, -7)
 const TITLE_SIZE := 43
 ## NIGHT-01：日出的底边压在标题牌上沿
-const DAWN_AT := Vector2(640, 6)
+const DAWN_AT := Vector2(640, -12)
 ## 228（作者 17:33 选第三案）：第二页是回到基地的木头库间 —— 整屏一幅画（tone dark），标题刻在挂着的浅木牌上（墨字），「继续」换琥珀木牌
 const STOREROOM_ART := "result/bg_storeroom"
 const STORE_CONTINUE_ART := "result/btn_wood_continue"
@@ -195,11 +202,13 @@ func _build_road() -> void:
 	_continue = _continue_button(proceed)
 	KeyWalk.home(_continue)
 	page.add_child(_corner(_continue))
-	_side = SettleRow.new()
-	page.add_child(_place(_side, ROAD_KEYS_AT, Vector2(INSIGHT_W, 0)))
+	var keys := SettleRow.new()
+	page.add_child(_place(keys, ROAD_KEYS_AT, Vector2(INSIGHT_W, 0)))
 	if _r.is_extracted():
-		_side.add_act(&"copy", UiText.t("settle.copy"), _copy_road.bind(row)).name = "RoadCopy"
-	_add_recap(true)
+		keys.add_act(&"copy", UiText.t("settle.copy"), _copy_road.bind(row)).name = "RoadCopy"
+	var path := flow.lost_fight() if not _r.is_extracted() else ""
+	if path != "":
+		recap_key = keys.add_act(&"loss", UiText.t("settle.loss"), open_recap.bind(path))
 
 
 func _copy_road(row: Dictionary) -> void:
@@ -290,8 +299,7 @@ static func _fit_plank(box: Control, title: Label, n: NinePatchRect, rect: Array
 	title.size = plank
 
 
-## 177 第 1 步（撤离）/ 唯一一步（战败）：标题牌，下面账单（224），账单下居中「继续」（全显之前不可点）。
-## 224 补充二：撤离时保险箱摆在账单右边；战败只有这三样
+## 177 第 1 步（撤离）/ 唯一一步（战败）：账单全显了才露右边一栏、「继续」才可点
 func _build_summary() -> void:
 	var r := _r
 	var extracted := r.is_extracted()
@@ -302,24 +310,107 @@ func _build_summary() -> void:
 		var pace_row := _hbox(12)
 		pace_row.set_meta(&"exempt_bare_text", "dev")     # 226 守门：开发量尺
 		pace_row.add_child(_label(r.faith_pace, 13, LedgerView.INK_DIM))
-		page.add_child(_place(pace_row, Vector2(80, 900), Vector2(1160, 40)))
+		page.add_child(_place(pace_row, Vector2(300, 906), Vector2(900, 40)))
+	if _has_store_step():
+		page.add_child(_place(_steps(), STEPS_AT, Vector2(SIDE_SIZE.x, 40)))
 	_ledger = LedgerView.new()
 	_ledger.setup(r, int(flow.last_absorbed.get("lit", 0)))
 	page.add_child(_place(_ledger, LEDGER_AT, LedgerView.LEDGER_SIZE))
-	if extracted:
-		_add_safe(page)
-	_add_insight(page)
+	_add_haul(page)
+	_add_notes(page)
+	_add_replays(page)
 	_continue = _continue_button(to_step.bind(2) if _has_store_step() else proceed)
 	KeyWalk.home(_continue)
 	page.add_child(_corner(_continue))
-	_continue.disabled = not _ledger.is_revealed()
-	_ledger.revealed.connect(func():
-		if is_instance_valid(_side):
-			_side.visible = true
-			_side.open_first([&"feats", &"later"])     # SETTLE-01：最多一样自动展开
-		if is_instance_valid(_continue):
-			_continue.disabled = false)
-	_side.visible = _ledger.is_revealed()
+	if _ledger.is_revealed():
+		_on_revealed()
+	else:
+		_continue.disabled = true
+		_side.visible = false
+		_ledger.revealed.connect(_on_revealed)
+
+
+func _on_revealed() -> void:
+	if is_instance_valid(_side):
+		_side.visible = true
+	if is_instance_valid(_continue):
+		_continue.disabled = false
+	if is_instance_valid(_loss):
+		_fill_loss(flow.lost_fight())
+
+
+## 第几步：1 结算 — 2 置入仓库
+func _steps() -> Control:
+	var row := UiTheme.hbox(10)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 2:
+		var well := PanelContainer.new()
+		UiTheme.art_panel(well, SIDE_INSET, 12)
+		well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		well.add_child(UiTheme.make_label(UiText.t("settle.step%d" % (i + 1)), 18, LedgerView.INK_LABEL if i == 0 else LedgerView.INK_DIM))
+		row.add_child(well)
+	return row
+
+
+#region 中间：带回来的棋盘；战败是输在哪，丢掉的变灰、保住的留颜色
+func _add_haul(page: Control) -> void:
+	recap_key = null
+	_loss = null
+	var box := side_box(PanelContainer.new())
+	box.name = "Haul"
+	page.add_child(_place(box, HAUL_AT, HAUL_SIZE))
+	var col := UiTheme.vbox(10)
+	box.add_child(col)
+	var lost := not _r.is_extracted()
+	var path := flow.lost_fight() if lost else ""
+	if path != "":
+		col.add_child(_loss_head(path))
+	else:
+		col.add_child(_section_head(UiText.t("loss_ledger.lost" if lost else "settle.haul"), 22))
+	col.add_child(_rule_line())
+	var middle := CenterContainer.new()
+	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(middle)
+	var board := _haul_board()
+	if board != null:
+		var room := HAUL_ROOM - Vector2(0, (170.0 if not _r.safe_items.is_empty() else 0.0) + (40.0 if _loss != null else 0.0))     # 给底下的托付、上面的输在哪让出来
+		var frame := RoadSheet.board_view(board, room)
+		frame.name = "HaulFrame"
+		if lost:
+			(frame.get_child(0) as InventoryView).dim_filter = _kept
+		middle.add_child(frame)
+	_add_safe(col)
+
+
+## 撤离的是第 2 步要置入的那块；战败的是倒下时背着的那块
+func _haul_board() -> GridInventory:
+	if _r.is_extracted():
+		return flow.meta.board
+	return flow.run.board if flow.run != null and flow.run.run_id == _r.run_id else null
+
+
+## 战败时这一件保住了没有
+func _kept(item: ItemInstance) -> bool:
+	return not String((_r.destinations.get(item.uid, {}) as Dictionary).get("target", "")) in ["lost", RunResult.TARGET_RECLAIMED]
+
+
+## LOSS-01：倒在谁手里、最重的一下（账单全显了再读回放），右边【看看这一场】
+func _loss_head(path: String) -> Control:
+	var row := UiTheme.hbox(14)
+	row.name = "Loss"
+	_loss = UiTheme.vbox(2)
+	_loss.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_loss.add_child(_section_head(UiText.t("settle.loss"), 22))
+	row.add_child(_loss)
+	recap_key = UiTheme.make_stone_button(UiText.t("recap.title"), open_recap.bind(path), true, Vector2(170, 48), 20)
+	recap_key.name = "RecapKey"
+	recap_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(recap_key)
+	row.custom_minimum_size.y = 72.0
+	return row
+#endregion
 
 
 ## 石板上的一页：标题牌（撤离 / 战败），夜里打赢了首领的上面升起太阳
@@ -344,44 +435,31 @@ func _titled_page(extracted: bool) -> Control:
 	return page
 
 
-## LOSS-01：倒在一场战斗上的 ——【输在哪】展开写倒在谁手里、最重的一下，【看看这一场】再开整页
 var recap_key: Button = null
 var _loss: VBoxContainer = null
 
 
-## [param direct] = 今天的路那一页没有地方展开，图标直接开【看看这一场】
-func _add_recap(direct: bool = false) -> void:
-	recap_key = null
-	var path := flow.lost_fight() if flow != null and not _r.is_extracted() else ""
-	if path == "":
-		return
-	if direct:
-		recap_key = _side.add_act(&"loss", UiText.t("settle.loss"), open_recap.bind(path))
-		return
-	var box := side_box(PanelContainer.new())
-	box.name = "Loss"
-	_loss = UiTheme.vbox(8)
-	box.add_child(_loss)
-	recap_key = UiTheme.make_stone_button(UiText.t("recap.title"), open_recap.bind(path), true, Vector2(INSIGHT_W - 2.0 * SIDE_PAD, 44), 20)
-	recap_key.name = "RecapKey"
-	_loss.add_child(recap_key)
-	_side.add(&"loss", UiText.t("settle.loss"), box, _fill_loss.bind(path))
-
-
-## 要读回放，点开才读
+## 对手的头像、名字，最重的一下是哪件、多少
 func _fill_loss(path: String) -> void:
 	var doc := RunReplays.read(path)
 	var result := RunReplays.result_of(path, doc, _known_buffs()) if not doc.is_empty() else null
 	if result == null:
 		return
-	var w := INSIGHT_W - 2.0 * SIDE_PAD
-	var lines: Array[Label] = [UiTheme.make_wrapped(_enemy_name(doc.get("enemy_content", {})), 20, LedgerView.INK_TOTAL, w)]
+	var foe: Dictionary = doc.get("enemy_content", {})
+	var face := Nameplate.enemy_face(StringName(String(foe.get("enemy", ""))))
+	if face != null:
+		var pic := UiTheme.picture(face, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		pic.custom_minimum_size = Vector2.ONE * 68.0
+		_loss.get_parent().add_child(pic)
+		_loss.get_parent().move_child(pic, 0)
+	var line := UiTheme.hflow(14)     # 英文大字号一行放不下就折行，不把这一栏撑宽
+	line.add_child(UiTheme.make_label(_enemy_name(foe), 19, LedgerView.INK_LABEL))
 	var top := FightRecap.of(result).heaviest(result.duration)
 	if not top.is_empty():
-		lines.append(UiTheme.make_wrapped(UiText.t("recap.heaviest") % StatMath.to_float(int(top[0])) + "\n" + str(StatMath.to_int(int(top[2]))), 16, LedgerView.INK_LABEL, w))
-	for i in lines.size():
-		_loss.add_child(lines[i])
-		_loss.move_child(lines[i], i)
+		line.add_child(UiTheme.make_label(UiText.t("settle.heaviest"), 17, LedgerView.INK_DIM))
+		line.add_child(UiTheme.make_label(DamageMeter.label(DamageMeter.ITEM, int(top[1]), FightRecapSheet.names_in(doc, 1), result.buffs), 19, LedgerView.INK_LABEL))
+		line.add_child(UiTheme.make_label(str(StatMath.to_int(int(top[2]))), 21, LedgerView.INK_TOTAL))
+	_loss.add_child(line)
 
 
 func escape() -> bool:
@@ -391,65 +469,29 @@ func escape() -> bool:
 	return true
 
 
-## P06-3 r2（沿用 3B 的展示）：战败页「逐件去向」—— 一颗图标，展开是可滚动的明细（[P06ParcelLedger] 分组）。
-## 只读：展开、收起、滚动都不碰账目；没有可列的（空手倒下）不摆
-const DETAIL_ROW_PX := 17
-const DETAIL_HEAD_PX := 20
-const DETAIL_H := 470.0
-var _detail_toggle: Button = null
-var _detail: PanelContainer = null
+## P06-3 r2：战败页「逐件去向」，右边一栏最下面一段（[P06ParcelLedger] 分组）。只读；没有可列的（空手倒下）不摆
+var _detail: VBoxContainer = null
 var _detail_groups: Array = []
 
 
 func _add_detail() -> void:
-	_detail_toggle = null
 	_detail = null
 	_detail_groups = P06ParcelLedger.groups(_r, flow.items)
 	if _detail_groups.is_empty():
 		return
-	_detail = detail_sheet(_detail_groups)
-	_detail_toggle = _side.add(&"items", UiText.t("loss_ledger.show"), _detail)
-
-
-## 明细的那块凹槽：组头一行，下面每行「名字 ×N · 说明」，超出就滚动
-static func detail_sheet(groups: Array) -> PanelContainer:
-	var box := side_box(PanelContainer.new())
-	box.name = "LossDetail"
-	var scroll := ScrollContainer.new()
-	scroll.name = "Scroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	box.add_child(scroll)
-	var col := UiTheme.vbox(6)
-	col.name = "Rows"
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(col)
-	var width := INSIGHT_W - 2.0 * SIDE_PAD - 16.0
-	scroll.custom_minimum_size.y = DETAIL_H
-	var first := true
-	for g: Dictionary in groups:
-		if not first:
-			col.add_child(_rule_line())
-		first = false
-		var head := _section_head(UiText.t("loss_ledger." + String(g["key"])), DETAIL_HEAD_PX)
+	_detail = _note("LossDetail", UiText.t("loss_ledger.show"))
+	for g: Dictionary in _detail_groups:
+		var head := _section_head(UiText.t("loss_ledger." + String(g["key"])), 18)
 		head.set_meta(&"group", String(g["key"]))
-		col.add_child(head)
+		_detail.add_child(head)
 		for row: Dictionary in g["rows"]:
-			var line := UiTheme.make_wrapped(P06ParcelLedger.row_text(row), DETAIL_ROW_PX, LedgerView.INK_LABEL, width)
+			var line := UiTheme.make_wrapped(P06ParcelLedger.row_text(row), NOTE_PX, LedgerView.INK_LABEL, NOTE_W)
 			line.set_meta(&"group", String(g["key"]))
-			col.add_child(line)
-	return box
+			_detail.add_child(line)
 
 
-func detail_toggle() -> Button:
-	return _detail_toggle
-
-
-func detail_panel() -> PanelContainer:
+func detail() -> VBoxContainer:
 	return _detail
-
-
-func detail_scroll() -> ScrollContainer:
-	return _detail.find_child("Scroll", true, false) as ScrollContainer if _detail != null else null
 
 
 func detail_groups() -> Array:
@@ -459,84 +501,95 @@ func detail_groups() -> Array:
 ## 明细里显示的字，按行（组头 + 各行）
 func detail_texts() -> PackedStringArray:
 	var out := PackedStringArray()
-	if _detail == null:
-		return out
-	var col := _detail.find_child("Rows", true, false)
-	for c in col.get_children():
-		if c is Label:
-			out.append((c as Label).text)
+	if _detail != null:
+		for c in _detail.get_children():
+			if c is Label and c.has_meta(&"group"):
+				out.append((c as Label).text)
 	return out
 
 
-## 319：账单左边一列 —— 见识和这一局的委托合成一张纸（作者 2026-12-03 选 C：见识画成一根分数尺，档位刻在尺上；
-## 委托一单一行，阵营图钉 + 名字 + 右边的状态）；教程奖励小纸照旧另起一张。试玩切片不发见识；账单全显了才露
-const INSIGHT_AT := Vector2(96, 210)
-const INSIGHT_W := 240.0
+## 319：右边一栏。最上面见识和这一局的委托合成一张（作者 2026-12-03 选 C：见识画成一根分数尺，档位刻在尺上；
+## 委托一单一行，阵营图钉 + 名字 + 右边的状态），下面这一趟有什么写什么；一栏放不下时整栏滚
+const INSIGHT_W := 364.0
+const NOTE_W := INSIGHT_W - 2.0 * SIDE_PAD
+const NOTE_PX := 17
 var _insight: Control = null
-## SETTLE-01：账单左边一排小图标，点一颗在下面展开一样；账单全显了才露
-var _side: SettleRow = null
+var _side: ScrollContainer = null
+var _notes: VBoxContainer = null
 ## 作者 2026-12-04 选 D：纸签换成刻进石板的浅凹槽（`inset`），字换成账单同款宋体（作者 12-04「和结算面板字体统一」）
 const SIDE_INSET := "inset"
 const SIDE_PAD := 18
 
 
-func _add_insight(page: Control) -> void:
+func _add_notes(page: Control) -> void:
 	_insight = null
-	_side = SettleRow.new()
-	page.add_child(_place(_side, INSIGHT_AT, Vector2(INSIGHT_W, 0)))
+	_side = UiTheme.vscroll()
+	_side.name = "Side"
+	page.add_child(_place(_side, SIDE_AT, SIDE_SIZE))
+	_notes = UiTheme.vbox(14)
+	_notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_side.add_child(_notes)
 	var rules := ScoreRules.load_rules()
 	var sheet := side_sheet(_r if not rules.insight_ladder.is_empty() else null, rules, flow.meta.insight, flow.tech_target_line(),
 		flow.last_commissions.merged({"cargo": flow.last_cargo}), flow.meta)     # 统一教程 D2：切片也发见识
-	if sheet != null and (_r.insight > 0 or sheet.find_child("Commissions", true, false) != null):     # 什么都没得到就不摆
+	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
-		_side.add(&"insight", UiText.t("settle.insight"), sheet)
-	_add_feats()
-	_add_later()
-	if not _r.is_extracted():
-		_add_recap()
-		_add_detail()
-	_add_mark()
-	_add_trophy()
-	_add_closing()
+		_notes.add_child(sheet)
 	_add_statue()
+	_add_closing()
 	var reward := tutorial_reward_panel(flow.last_tutorial_reward, flow.items)
 	if reward != null:
-		_side.add(&"reward", UiText.t("result.tutorial_reward"), reward)
+		_notes.add_child(reward)
+	_add_feats()
+	_add_later()
+	_add_mark()
+	_add_trophy()
+	_add_detail()
+
+
+## 右边一栏加一段，返回往里写字的那一列
+func _note(id: String, title: String) -> VBoxContainer:
+	var box := side_box(PanelContainer.new())
+	box.name = id
+	var col := UiTheme.vbox(6)
+	box.add_child(col)
+	if title != "":
+		col.add_child(_section_head(title, 20))
+	_notes.add_child(box)
+	return col
+
+
+## 左下角：回放这一局打过的仗
+func _add_replays(page: Control) -> void:
+	if not ReplayBookScreen.opener.is_valid() or RunReplays.count(flow.replays_dir()) == 0:
+		return
+	var b := UiTheme.make_stone_button(UiText.t("replays.open"), func() -> void: ReplayBookScreen.opener.call(""), true, Vector2(130, 50), 20)
+	b.name = "Replays"
+	page.add_child(_place(b, FOOT_AT, Vector2(130, 50)))
 
 
 ## 这一趟头一回得到的成就
 func _add_feats() -> void:
 	if _r == null or _r != flow.result or flow.last_feats.is_empty():
 		return
-	var box := side_box(PanelContainer.new())
-	box.name = "Feats"
-	var col := UiTheme.vbox(6)
-	box.add_child(col)
-	var w := INSIGHT_W - 2.0 * SIDE_PAD
+	var col := _note("Feats", UiText.t("meta.sub_achievements"))
 	for def in flow.last_feats:
-		col.add_child(UiTheme.make_wrapped(Names.of(def), 20, LedgerView.INK_TOTAL, w))
-		col.add_child(UiTheme.make_wrapped(Names.description_of(def), 16, LedgerView.INK_LABEL, w))
-	_side.add(&"feats", UiText.t("meta.sub_achievements"), box)
+		col.add_child(UiTheme.make_wrapped(Names.of(def), 19, LedgerView.INK_LABEL, NOTE_W))
+		col.add_child(UiTheme.make_wrapped(Names.description_of(def), 16, LedgerView.INK_DIM, NOTE_W))
 
 
 ## RULE-RUN-01：守住了规矩，写一句
 func _add_mark() -> void:
 	if _r == null or _r != flow.result or flow.last_mark == &"":
 		return
-	var box := side_box(PanelContainer.new())
-	box.name = "RuleMark"
-	box.add_child(UiTheme.make_wrapped(UiText.t("rule.kept") % BoardVow.name_of(flow.last_mark), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
-	_side.add(&"mark", UiText.t("settle.mark"), box)
+	_note("RuleMark", UiText.t("settle.mark")).add_child(UiTheme.make_wrapped(UiText.t("rule.kept") % BoardVow.name_of(flow.last_mark), NOTE_PX, LedgerView.INK_LABEL, NOTE_W))
 
 
 ## LATER-01：撤离时才知道结果的那件事
 func _add_later() -> void:
 	if _r == null or _r.later == "":
 		return
-	var box := side_box(PanelContainer.new())
-	box.name = "LaterLine"
-	box.add_child(UiTheme.make_wrapped(_r.later, 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
-	_side.add(&"later", UiText.t("settle.later"), box)
+	_note("LaterLine", UiText.t("settle.later")).add_child(UiTheme.make_wrapped(_r.later, NOTE_PX, LedgerView.INK_LABEL, NOTE_W))
 
 
 ## TROPHY-01：搬回来的大件
@@ -550,10 +603,7 @@ func _add_trophy() -> void:
 		rows.append(_trophy_text(String(flow.last_trophy["id"]), int(flow.last_trophy["gold"])))
 	if rows.is_empty():
 		return
-	var box := side_box(PanelContainer.new())
-	box.name = "TrophyHome"
-	box.add_child(UiTheme.make_wrapped("\n".join(rows), 17, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
-	_side.add(&"trophy", UiText.t("settle.trophy"), box)
+	_note("TrophyHome", UiText.t("settle.trophy")).add_child(UiTheme.make_wrapped("\n".join(rows), NOTE_PX, LedgerView.INK_LABEL, NOTE_W))
 
 
 func _trophy_text(id: String, gold: int) -> String:
@@ -575,7 +625,7 @@ func _add_statue() -> void:
 	_statue.name = "Statue"
 	var col := UiTheme.vbox(6)
 	_statue.add_child(col)
-	var w := INSIGHT_W - 2.0 * INSIGHT_PAD_X
+	var w := NOTE_W
 	var price: int = flow.meta.gallery.cost()
 	var b := UiTheme.make_stone_button(UiText.t("gallery.make"), open_statue_pick, true, Vector2(w, 44), 20)
 	b.name = "Make"
@@ -589,7 +639,7 @@ func _add_statue() -> void:
 		var coin := CoinLabel.make(price, 17, LedgerView.INK_LABEL)
 		coin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(coin)
-	_side.add(&"statue", UiText.t("gallery.make"), _statue)
+	_notes.add_child(_statue)
 
 
 func open_statue_pick() -> void:
@@ -607,7 +657,7 @@ func choose_statue(from: Dictionary) -> void:
 	if why == "":
 		var made: Dictionary = flow.meta.gallery.statues[-1]
 		text = UiText.t("gallery.made" if MetaState.Gallery.placed(made) else "gallery.made_shelf")
-	var w := INSIGHT_W - 2.0 * INSIGHT_PAD_X
+	var w := NOTE_W
 	if why == "":
 		UiTheme.clear_children(_statue)
 	var done := UiTheme.make_wrapped(text, 18 if why == "" else 15, LedgerView.INK_TOTAL, w)
@@ -627,8 +677,8 @@ func _add_closing() -> void:
 		return
 	_closing = side_box(PanelContainer.new())
 	_closing.name = "Closing"
-	_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
-	_side.add(&"closing", UiText.t("settle.closing"), _closing)
+	_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, NOTE_W))
+	_notes.add_child(_closing)
 
 
 func choose_closing(path: String) -> void:
@@ -639,10 +689,10 @@ func choose_closing(path: String) -> void:
 		text = UiText.t("vault.kept") if path == MetaState.CollectorVault.PATH_VAULT else UiText.t("vault.sold") % auction
 	UiTheme.clear_children(_closing)
 	if why != "":
-		_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
-		(_closing.get_child(0) as Control).add_child(UiTheme.make_wrapped(why, 15, LedgerView.INK_DIM, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+		_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, NOTE_W))
+		(_closing.get_child(0) as Control).add_child(UiTheme.make_wrapped(why, 15, LedgerView.INK_DIM, NOTE_W))
 		return
-	var done := UiTheme.make_wrapped(text, 18, LedgerView.INK_TOTAL, INSIGHT_W - 2.0 * INSIGHT_PAD_X)
+	var done := UiTheme.make_wrapped(text, 18, LedgerView.INK_TOTAL, NOTE_W)
 	done.name = "ClosingDone"
 	_closing.add_child(done)
 
@@ -826,13 +876,8 @@ static func tutorial_reward_panel(got: Dictionary, items: ItemDatabase) -> Panel
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(pic)
 	if int(got.get("pending", 0)) > 0:
-		col.add_child(UiTheme.make_wrapped(UiText.t("result.tutorial_pending") % int(got["pending"]), 15, LedgerView.INK_DIM, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+		col.add_child(UiTheme.make_wrapped(UiText.t("result.tutorial_pending") % int(got["pending"]), 15, LedgerView.INK_DIM, NOTE_W))
 	return box
-
-
-## 纸的内边距（左右是毛边，字要离开）
-const INSIGHT_PAD_X := 26
-const INSIGHT_PAD_Y := 16
 
 
 ## 见识段：「见识 +N」右边是余额，下面一根分数尺（[ResultScoreRule]：到了的档菱形填红），追踪的科技另起一行。
@@ -857,7 +902,7 @@ static func insight_panel(r: RunResult, rules: ScoreRules, balance: int, target:
 	bar.setup(r.score, rules.insight_ladder)
 	col.add_child(bar)
 	if target != "":     # 319 D：追踪的科技
-		var t := UiTheme.make_wrapped(target, 15, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X)
+		var t := UiTheme.make_wrapped(target, 15, LedgerView.INK_LABEL, NOTE_W)
 		t.name = "Target"
 		col.add_child(t)
 	return col
@@ -913,20 +958,22 @@ func _fit_shelf(area: Control) -> void:
 	_wh.shelf().fit(w, h)
 
 
-## 092：保险箱单独一格（放进去的视为已带出，战败也在）。224 补充二：只在撤离的第一页、账单右边，
-## 皮带框 + 格缝同背包棋盘（227 清单那行 `plain` → `player`）；格子按框能占的宽缩（最大 [constant SAFE_CELL]）
-func _add_safe(page: Control) -> void:
-	var r := _r
-	if r.safe_items.is_empty():
+## 092：托付（保险箱）里的单独一格，摆在棋盘下面，战败也在。皮带框 + 格缝同背包棋盘（227）
+func _add_safe(col: VBoxContainer) -> void:
+	if _r.safe_items.is_empty():
 		return
-	_safe_view = InventoryView.make(_safe_display(r), font)
-	var pad := 2.0 * WarehousePanelScript.BOARD_FRAME_PAD
-	_safe_view.cell_px = minf(SAFE_CELL, floorf((SAFE_MAX_W - pad) / float(maxi(1, r.safe_size.x))))
+	col.add_child(_rule_line())
+	var row := UiTheme.hbox(26)
+	col.add_child(row)
+	row.add_child(_section_head(UiText.t("loss_ledger.entrusted"), 20))
+	_safe_view = InventoryView.make(_safe_display(_r), font)
+	var pad := Vector2.ONE * 2.0 * WarehousePanelScript.BOARD_FRAME_PAD
+	var fit := (SAFE_ROOM - pad) / Vector2(_r.safe_size.max(Vector2i.ONE))
+	_safe_view.cell_px = minf(SAFE_CELL, floorf(minf(fit.x, fit.y)))
 	var frame := WarehousePanelScript.framed(_safe_view, "SafeFrame")
 	BoardFrame.mark(_safe_view, frame)     # 227：皮带框 + 浅色格缝
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sz := Vector2(_safe_view.cell_px * r.safe_size.x, _safe_view.cell_px * r.safe_size.y) + Vector2(pad, pad)
-	page.add_child(_place(frame, SAFE_AT, sz))
+	row.add_child(frame)
 
 
 ## 「继续」（[method proceed]）：224 起放进仓库面板按钮行的右端（作者 16:32：序章之间那句「下面直接进…」也删了）

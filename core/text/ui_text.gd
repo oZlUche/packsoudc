@@ -2599,7 +2599,6 @@ const TEXT := {
 	"ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
 	"ledger.homed_fmt": {"zh": "%d 只", "en": "%d"},
 	"loss_ledger.show": {"zh": "逐件去向", "en": "Item by item"},     # P06-3 r2 战败明细
-	"loss_ledger.hide": {"zh": "收起", "en": "Hide"},
 	"loss_ledger.kept": {"zh": "已保住", "en": "Kept"},
 	"loss_ledger.lost": {"zh": "遗失", "en": "Lost"},
 	"loss_ledger.unkept": {"zh": "不可保留", "en": "Can't be kept"},
@@ -3282,9 +3281,12 @@ const TEXT := {
 	"setup.ground_count": {"zh": "地上　%d 件", "en": "Ground · %d items"},
 	"setup.ground_count_one": {"zh": "地上　%d 件", "en": "Ground · %d item"},
 	# ui/game/result_screen.gd
-	"settle.insight": {"zh": "见识和委托", "en": "Insight and jobs"},     # SETTLE-01：账单旁边的小图标
+	"settle.haul": {"zh": "带回来的", "en": "Brought home"},
+	"settle.step1": {"zh": "1　结算", "en": "1  Results"},
+	"settle.step2": {"zh": "2　置入仓库", "en": "2  Stow away"},
 	"settle.later": {"zh": "后来怎么样了", "en": "What came of it"},
 	"settle.loss": {"zh": "输在哪", "en": "What went wrong"},
+	"settle.heaviest": {"zh": "最重的一下", "en": "Heaviest hit"},
 	"settle.trophy": {"zh": "搬回来的大件", "en": "The big haul"},
 	"settle.mark": {"zh": "守住的规矩", "en": "Rule kept"},
 	"settle.closing": {"zh": "闭展", "en": "Closing the show"},
@@ -3304,23 +3306,25 @@ const TEXT := {
 	"result.tutorial_pending": {"zh": "仓库放不下 %d 件，先记着，腾出地方就放进去", "en": "%d won't fit in the warehouse yet. They go in once there is room."},
 	"result.store_title": {"zh": "置入仓库", "en": "Into the Warehouse"},     # 228：第二页标题木牌
 	# —— 224：结算第一页的账单 ——
+	"ledger.loot": {"zh": "战利", "en": "Loot"},     # 账单四组的组头 = 总分的四项
+	"ledger.battle": {"zh": "战绩", "en": "Battles"},
+	"ledger.explore": {"zh": "探索", "en": "Exploration"},
+	"ledger.growth": {"zh": "成长", "en": "Growth"},
+	"ledger.searches": {"zh": "翻过的搜索点", "en": "Places searched"},
+	"ledger.crafts": {"zh": "合成", "en": "Crafts"},
 	"ledger.visited": {"zh": "走过的点", "en": "Places visited"},
 	"ledger.steps": {"zh": "走了多少步", "en": "Steps taken"},
 	"ledger.defeated": {"zh": "击败的敌人", "en": "Enemies defeated"},
 	"ledger.elite": {"zh": "击败的精英", "en": "Elites defeated"},
 	"ledger.boss": {"zh": "击败的首领", "en": "Bosses defeated"},
 	"ledger.lost": {"zh": "打输的仗", "en": "Battles lost"},
-	"ledger.search_craft": {"zh": "翻过的搜索点 · 合成", "en": "Places searched · crafts"},
 	"ledger.lit": {"zh": "图鉴新点亮", "en": "New in Collection"},
 	"ledger.carried": {"zh": "带出的东西", "en": "Brought out"},
 	"ledger.rarity": {"zh": "最高稀有度", "en": "Rarest find"},
 	"ledger.coins": {"zh": "带出金币", "en": "Coins carried out"},
 	"ledger.total": {"zh": "总分", "en": "Score"},
-	"ledger.score_parts": {"zh": "战利 %d · 战绩 %d · 探索 %d", "en": "Loot %d · Battles %d · Exploration %d"},
 	"ledger.level": {"zh": "等级", "en": "Level"},     # 372
-	"ledger.score_growth": {"zh": " · 成长 %d", "en": " · Growth %d"},
-	"ledger.score_mult": {"zh": " · 难度 ×%s", "en": " · Difficulty ×%s"},
-	"ledger.dot": {"zh": "%d · %d", "en": "%d · %d"},
+	"ledger.score_mult": {"zh": "难度 ×%s", "en": "Difficulty ×%s"},
 	"ledger.items": {"zh": "%d 件", "en": "%d items"},
 	"ledger.items_one": {"zh": "%d 件", "en": "%d item"},
 	"ledger.items_safe": {"zh": "%d 件 · 托付 %d 件", "en": "%d items · %d entrusted"},
@@ -3370,6 +3374,7 @@ const TEXT := {
 	"event.cost_item": {"zh": "交出道具", "en": "an item"},
 	"event.cost_time": {"zh": "耗" + Glossary.COUNTDOWN_WORD, "en": "Countdown"},
 	"event.cost_faith": {"zh": "要信仰", "en": "Faith"},
+	"event.deal_sep": {"zh": "，", "en": "; "},
 	"event.costs": {"zh": "代价：%s", "en": "Cost: %s"},
 	# ui/game/rest_camp_screen.gd
 	"camp.fire": {"zh": "篝火", "en": "Campfire"},

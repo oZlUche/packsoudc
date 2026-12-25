@@ -38,13 +38,17 @@ static func open(host: Control, doc: Dictionary, result: BattleResult, names: Ar
 	s.mouse_filter = Control.MOUSE_FILTER_STOP
 	s.z_index = 30
 	s.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var table: Variant = doc.get("item_names")
 	for side in 2:
-		if table is Array and side < (table as Array).size() and table[side] is Dictionary:
-			s._item_names[side] = table[side]
+		s._item_names[side] = names_in(doc, side)
 	host.add_child(s)
 	s._build(doc, items)
 	return s
+
+
+## 回放里存的那一边的道具名字：uid → 名字
+static func names_in(doc: Dictionary, side: int) -> Dictionary:
+	var table: Variant = doc.get("item_names")
+	return table[side] if table is Array and side < (table as Array).size() and table[side] is Dictionary else {}
 
 
 func _build(doc: Dictionary, items: ItemDatabase) -> void:

@@ -12,7 +12,7 @@ static func _spec(c: TestSupport.Content, kit: Array, size: Vector2i = Vector2i(
 		var it := ItemInstance.create(c.items.get_def(StringName(String(row[0]))))
 		var ok := g.try_add(it, true) if row[1] == null else g.place(it, row[1], 0)
 		if not ok:
-			push_error("摆不下 %s" % row[0])
+			TestCase.misplaced(row[0])
 	var spec := BattleCompiler.compile_board(g)
 	spec.max_hp = StatMath.from_float(HP)
 	return spec

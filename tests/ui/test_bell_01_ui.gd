@@ -41,6 +41,11 @@ static func frame_search(t: TestCase, root: Window) -> void:
 	s.toggle_bell()
 	t.eq(s._option_btns[0].text, plain, "松开就回去")
 	s.toggle_bell()
+	var host := root.get_tree().get_first_node_in_group(HudHost.GROUP) as HudHost
+	s._bar_shade.offset_top = -7.0
+	host.arranged.emit()
+	t.eq(s._bar_shade.offset_top, HudHost.strip_height_in(root.get_tree()), "重画过几次，遮罩照样跟着顶栏走")
+	t.check(s._bar_shade.is_inside_tree() and not s._bar_shade.is_queued_for_deletion(), "跟着走的是现在这块")
 	var was: int = game.flow.run.travel.clock.total
 	t.check(s.choose(0), "搜")
 	t.eq(game.flow.run.travel.clock.total, was, "钟没走")

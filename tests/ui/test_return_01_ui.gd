@@ -22,7 +22,7 @@ static func come_home(root: Window, extractions: int):
 			f.meta.codex[String(id)] = 30
 		var it := ItemInstance.create(f.run.items.get_def(id), 0)
 		if not f.run.board.try_add(it, true):
-			push_error("摆不下 %s" % id)
+			TestCase.misplaced(id)
 	f.run.force_extract()
 	f.resume()
 	if game.base().step() == 1:

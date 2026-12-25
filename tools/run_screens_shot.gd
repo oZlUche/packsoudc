@@ -107,3 +107,47 @@ func _level10() -> void:
 	lv.offer_ids.assign(lv.rules().card_ids().filter(func(c: StringName) -> bool: return lv.rules().is_qual(c) and lv.rules().god_of(c) == &"earth").slice(0, 10).map(func(c: StringName) -> String: return String(c)))
 	game.base().show_level_pick()
 	await _shot("level10", 30)
+
+
+## 节点事件：祭坛、投币人偶、两种长字的、撤离点、一页结果
+func _event() -> void:
+	for id: String in ["event_altar", "event_clock_vendor", "event_wood_ring", "event_letter_home", ""]:
+		await _enter({"kind": "event", "id": id, "coins": 85} if id != "" else {"kind": "extract"})
+		await _shot("event_" + (id if id != "" else "extract"))
+		if id == "event_clock_vendor":
+			flow.choose_event(0)
+			await _shot("event_result", 40)
+
+
+## 结算：撤离、战败（倒在一场精英战上）
+func _result() -> void:
+	await _enter({"kind": "extract", "coins": 85, "faith": "earth"})
+	var lv := LevelModule.of(flow.run)
+	lv.gain(float(lv.rules().total_for(4)) + 1.0, &"shot")
+	flow.choose_event(0)
+	await _wait(400)
+	var page: Node = root.find_children("Page1", "", true, false)[0].get_parent()
+	var r: RunResult = flow.result
+	r.safe_items = [ItemInstance.create(flow.items.get_def(&"knife"))] as Array[ItemInstance]
+	r.safe_layout = [{"def": flow.items.get_def(&"knife"), "origin": Vector2i.ZERO, "rotation": 0}] as Array[Dictionary]
+	page.to_step(1)
+	await _wait(400)
+	await _shot("result_win")
+	page.to_step(2)
+	await _shot("result_store", 60)
+	game.queue_free()
+	await _wait(2)
+	var lang := UiText.lang
+	game = preload("res://tests/ui/test_loss_01.gd").fight(root, 90.0)
+	flow = game.flow
+	UiText.lang = lang
+	root.size = SIZE
+	NodeTrial.play(flow)
+	await _wait(400)
+	await _shot("result_lose")
+	flow.result.safe_items = r.safe_items
+	flow.result.safe_layout = r.safe_layout
+	page = root.find_children("Page1", "", true, false)[0].get_parent()
+	page.to_step(1)
+	await _wait(400)
+	await _shot("result_lose_safe")

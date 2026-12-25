@@ -16,35 +16,41 @@ const LAYOUT_TEXT := {
 
 ## 整页里面多大（选牌窗固定大小，换批、换质变都不变）
 const PAGE := Vector2(1500, 800)
-const CARD_W := 300.0
-const CARD_H := 392.0
+## 三张牌撑满整页中间（作者 12-25：背景放大了牌也要跟着大）；上限是三张牌再加「进化」键还排得下
+const CARD_W := 420.0
+const CARD_H := 568.0
 const CARD_GAP := 22
 const ART_CARD := "level/card_parchment"
 const ART_CARD_GOD := "level/card_parchment_god"
 const ART_MEDALLION := "level/medallion"
 ## 类别条，往上探出牌面
-const RIBBON := Vector2(92, 30)
-const RIBBON_OUT := 15.0
-const MEDALLION := 116.0
-const MEDALLION_TOP := 36.0
-const ICON := 80.0
+const RIBBON := Vector2(124, 40)
+const RIBBON_OUT := 20.0
+const MEDALLION := 176.0
+const MEDALLION_TOP := 44.0
+const ICON := 122.0
+## 牌名、说明离牌边多远
+const CARD_PAD := 26.0
+const NAME_SIZE := 38
+const TAG_SIZE := 22
+const LAYER_SIZE := 21
 ## 说明的字号；放不下时最小缩到 [constant BODY_MIN]，再放不下卡片往下长
-const BODY_SIZE := 19
+const BODY_SIZE := 26
 const BODY_MIN := 12
 ## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
 const WRAP_SLACK := 4.0
-const LAYER_BOTTOM := 14.0
-const LAYER_H := 22.0
+const LAYER_BOTTOM := 20.0
+const LAYER_H := 28.0
 ## 普通选牌、二级选项都排成一行
 const ROW := 99
 ## 质变牌一屏摊开（作者 12-24）：图标、牌名一行，说明左对齐。不到 11 张每行 5 张，再多每行 6 张；整屏一样高，由字最多的那张定
 const TILE_W := 284.0
 const TILE_W_SLIM := 236.0
 ## 只有三四张（角色专属、随机三选一）时放宽、加高，字也大一号
-const TILE_W_FEW := 340.0
-const TILE_H_FEW := 300.0
+const TILE_W_FEW := 356.0
+const TILE_H_FEW := 440.0
 const TILE_FEW := 4
-const TILE_BODY_FEW := 18
+const TILE_BODY_FEW := 23
 const TILE_MIN_H := 260.0
 const TILE_PAD := 14.0
 const TILE_GAP := 14
@@ -63,8 +69,9 @@ const SCAVENGER_SALVO := &"card_scavenger_salvo"
 const SCAVENGER_GUARD := &"card_scavenger_guard"
 const LAYER_INK := Color("7a5a30")
 ## 408（作者 12-12）：磐石牌面底部按现在的背包算出的那一行（开场护甲、负重）
-const PREVIEW_H := 20.0
+const PREVIEW_H := 28.0
 const PREVIEW_SIZE := 15
+const PREVIEW_BIG := 20
 const KEY_SIZE := Vector2(150, 48)
 const KEY_FONT := 18
 const KEY_LINE := Color("b89a6a")
@@ -354,7 +361,7 @@ static func wrap_body(body: RichTextLabel, text: String) -> String:
 	if font == null:
 		return text
 	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	return ClauseWrap.wrap(text, body.size.x - WRAP_SLACK if body.size.x > 0.0 else CARD_W - 28 - WRAP_SLACK, measure)
+	return ClauseWrap.wrap(text, body.size.x - WRAP_SLACK if body.size.x > 0.0 else CARD_W - CARD_PAD * 2.0 - WRAP_SLACK, measure)
 
 
 ## 说明放不下（英文、大字号）就一号一号缩小，直到不压到下沿的层数那一行；缩到最小还不够就把卡片加高（测试报告 v8.73）
@@ -513,7 +520,7 @@ func _lay_spread() -> void:
 
 func _tile_w() -> float:
 	var n := level.offer().size()
-	return TILE_W_FEW if n <= TILE_FEW else TILE_W if n <= 10 else TILE_W_SLIM
+	return CARD_W if n <= 3 else TILE_W_FEW if n <= TILE_FEW else TILE_W if n <= 10 else TILE_W_SLIM
 
 
 func _tile_h() -> float:
@@ -565,14 +572,14 @@ func _fill_tile(btn: Button, cid: StringName) -> void:
 		icon.size = Vector2.ONE * TILE_ICON
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		medal.add_child(icon)
-	var title := UiTheme.make_display(level.title_of(cid), 22)
+	var title := UiTheme.make_display(level.title_of(cid), 30 if level.offer().size() <= TILE_FEW else 22)
 	title.name = "Title"
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(title)
-	var layer := UiTheme.make_label(_layer_text(cid), 13, LAYER_INK)
+	var layer := UiTheme.make_label(_layer_text(cid), 17 if level.offer().size() <= TILE_FEW else 13, LAYER_INK)
 	layer.name = "Layer"
 	layer.visible = layer.text != ""
 	layer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -584,7 +591,7 @@ func _fill_tile(btn: Button, cid: StringName) -> void:
 	col.add_child(body)
 	var pv_text := preview_text(level, cid)
 	if pv_text != "":
-		var pv := UiTheme.rich_block(w - TILE_PAD * 2.0, PREVIEW_SIZE, tile_bbcode(pv_text))
+		var pv := UiTheme.rich_block(w - TILE_PAD * 2.0, PREVIEW_BIG if level.offer().size() <= TILE_FEW else PREVIEW_SIZE, tile_bbcode(pv_text))
 		pv.name = "Preview"
 		pv.set_meta(&"card", cid)
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -685,25 +692,25 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		medal.add_child(icon)
 	# 牌名、效果
 	var col := UiTheme.vbox(6)
-	col.position = Vector2(14, MEDALLION_TOP + MEDALLION + 8)
-	col.size = Vector2(CARD_W - 28, 0)
+	col.position = Vector2(CARD_PAD, MEDALLION_TOP + MEDALLION + 8)
+	col.size = Vector2(CARD_W - CARD_PAD * 2.0, 0)
 	btn.add_child(col)
 	UiTheme.set_tone(col, UiTheme.TONE_LIGHT)
 	var def: RunBuffDef = level.run_state().buff_defs.get(cid, null) if level.run_state() != null else null
-	var title := UiTheme.make_display(Names.of(def) if def != null else String(cid), 28)
+	var title := UiTheme.make_display(Names.of(def) if def != null else String(cid), NAME_SIZE)
 	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 测试报告 v8.87：英文大字号的长牌名折行，不把这一栏撑出卡边
-	title.custom_minimum_size.x = CARD_W - 28
+	title.custom_minimum_size.x = CARD_W - CARD_PAD * 2.0
 	col.add_child(title)
 	var raw := level.card_text(cid)
-	var body := _body(btn, cid, raw, CARD_W - 28, BODY_SIZE)
+	var body := _body(btn, cid, raw, CARD_W - CARD_PAD * 2.0, BODY_SIZE)
 	UiTheme.set_rich(body, body_bbcode(raw, body.get_meta(&"card_terms")))
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
 	var layer_text := _layer_text(cid)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
-	var layer := UiTheme.make_label(layer_text, 16, LAYER_INK)
+	var layer := UiTheme.make_label(layer_text, LAYER_SIZE, LAYER_INK)
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layer.position = Vector2(0, CARD_H - LAYER_BOTTOM - LAYER_H)
@@ -711,10 +718,10 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	btn.add_child(layer)
 	var pv_text := preview_text(level, cid)
 	if pv_text != "":
-		var pv := UiTheme.rich_block(CARD_W - 28, PREVIEW_SIZE, body_bbcode(pv_text))
+		var pv := UiTheme.rich_block(CARD_W - CARD_PAD * 2.0, PREVIEW_BIG, body_bbcode(pv_text))
 		pv.name = "Preview"
 		pv.set_meta(&"card", cid)
-		pv.position = Vector2(14, CARD_H - LAYER_BOTTOM - LAYER_H - PREVIEW_H)
+		pv.position = Vector2(CARD_PAD, CARD_H - LAYER_BOTTOM - LAYER_H - PREVIEW_H)
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
 		btn.add_child(pv)
@@ -726,7 +733,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	ribbon.position = Vector2((CARD_W - RIBBON.x) / 2.0, -RIBBON_OUT)
 	ribbon.custom_minimum_size = RIBBON
 	ribbon.size = RIBBON
-	var tag := UiTheme.make_label(ribbon_text(level, cid), 17, Color.WHITE)
+	var tag := UiTheme.make_label(ribbon_text(level, cid), TAG_SIZE, Color.WHITE)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if tag.has_meta(&"dark_color"):
