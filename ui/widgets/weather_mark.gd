@@ -31,7 +31,7 @@ func _draw() -> void:
 	draw_kind(self, kind, Rect2(Vector2.ZERO, size), MapPlaque.GLOW if is_hovered() or has_focus() else MapPlaque.INK)
 
 
-## 雾 = 三道波纹；雨 = 云和雨丝；赶集 = 挑起的布棚；兽群 = 爪印；
+## 雾 = 三道波纹；雨 = 云和雨丝；雪 = 六角雪花；赶集 = 挑起的布棚；兽群 = 爪印；
 ## 旧阵回光 = 圈里一道光；钟走慢了 = 钟面；上升风 = 往上的两道箭头；水退了 = 水面和往下的箭头；暖冬 = 冰面上一道裂口；汁水旺 = 一滴汁水
 static func draw_kind(on: CanvasItem, p_kind: StringName, r: Rect2, ink: Color) -> void:
 	var u := r.size.x / 32.0
@@ -44,13 +44,21 @@ static func draw_kind(on: CanvasItem, p_kind: StringName, r: Rect2, ink: Color) 
 				for k in 13:
 					line.append(o + Vector2(4 + k * 2, 9 + i * 7 + sin(k * 0.9 + i) * 2.0) * u)
 				on.draw_polyline(line, ink, w, true)
-		Weather.RAIN:
+		Weather.RAIN, RainSnow.RAIN:
 			on.draw_circle(o + Vector2(11, 12) * u, 5.0 * u, ink)
 			on.draw_circle(o + Vector2(18, 10) * u, 6.5 * u, ink)
 			on.draw_circle(o + Vector2(23, 13) * u, 4.5 * u, ink)
 			for i in 3:
 				var top := o + Vector2(11 + i * 6, 20) * u
 				on.draw_line(top, top + Vector2(-2.5, 7) * u, ink, w, true)
+		RainSnow.SNOW:
+			for i in 3:
+				var arm := Vector2.from_angle(PI / 6.0 + i * PI / 3.0)
+				on.draw_line(o + (Vector2(16, 16) - arm * 12.0) * u, o + (Vector2(16, 16) + arm * 12.0) * u, ink, w, true)
+				for way: float in [-1.0, 1.0]:
+					var knot := Vector2(16, 16) + arm * 7.0 * way
+					for turn: float in [-0.9, 0.9]:
+						on.draw_line(o + knot * u, o + (knot + arm.rotated(turn) * 5.0 * way) * u, ink, w * 0.8, true)
 		Weather.FAIR:
 			on.draw_colored_polygon(PackedVector2Array([o + Vector2(4, 14) * u, o + Vector2(9, 5) * u, o + Vector2(23, 5) * u, o + Vector2(28, 14) * u]), ink)
 			for i in 4:

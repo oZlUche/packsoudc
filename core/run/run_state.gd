@@ -2797,6 +2797,7 @@ func _wire_events() -> void:
 	if weather == Weather.MILD:
 		travel.entering.connect(_melt_ice)     # WEATHER-02：被猎手拦在路上的不算走过
 	wire_free_steps()
+	travel.slow_every = RainSnow.slow_every(weather)     # RAIN-SNOW-01
 	travel.steps_given = func() -> int: return SkyEvents.steps_given(self)     # NIGHT-EVENT-01
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool):
@@ -3550,7 +3551,7 @@ static func from_dict(
 	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
-	if d.get("weather") is Dictionary and Weather.ALL.has(StringName(String(d.weather.get("kind", "")))):     # WEATHER-01
+	if d.get("weather") is Dictionary and Weather.known(StringName(String(d.weather.get("kind", "")))):     # WEATHER-01
 		s.weather = StringName(String(d.weather["kind"]))
 		for raw in d.weather.get("seen", []):
 			s.fog_seen[int(raw)] = true

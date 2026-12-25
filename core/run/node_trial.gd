@@ -12,7 +12,7 @@ extends RefCounted
 ## 环节 → 点的类型
 const KINDS := {
 	"event": &"event", "battle": &"battle", "elite": &"elite", "search": &"search", "shop": &"shop",
-	"chest": &"chest", "rest": &"rest", "extract": &"extract", "core": &"core", "wagon": &"rest",
+	"chest": &"chest", "rest": &"rest", "extract": &"extract", "core": &"core", "wagon": &"rest", "walk": &"search",
 }
 const DEFAULTS := {
 	"kind": "event",
@@ -29,7 +29,7 @@ const DEFAULTS := {
 	"spot": "",          # 搜索点换成哪一种：shelf / dry_well / den；空 = 普通搜索
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
-	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
+	"weather": "",       # 天候：rainfall 下雨、snowfall 下雪；空 = 晴天
 	"shop": "",          # 商店是哪种怪店：weigh / slab / guess；空 = 普通商店
 	"night": false,      # 夜里（[Night]）
 	"temper": "",        # 宝箱点是哪种箱子：bell_chest / twin_chest / scale_chest；空 = 普通箱子
@@ -119,7 +119,7 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有难度 %s" % s["difficulty"]
 	if String(s["faith"]) != "" and not f.faith_defs.has(StringName(String(s["faith"]))):
 		return "没有信仰 %s" % s["faith"]
-	if String(s["weather"]) != "" and not Weather.ALL.has(StringName(String(s["weather"]))):
+	if String(s["weather"]) != "" and not Weather.known(StringName(String(s["weather"]))):
 		return "没有天候 %s" % s["weather"]
 	if String(s["temper"]) != "" and not ChestTemper.ALL.has(StringName(String(s["temper"]))):
 		return "没有 %s 这种箱子" % s["temper"]
@@ -153,7 +153,7 @@ static func item_id(f: GameFlow, word: StringName) -> StringName:
 	return &""
 
 
-## 小地图：三个点一条线（货车是六个）
+## 小地图：三个点一条线（货车是六个，走图是八个）
 static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 	var s := full(spec)
 	var g := MapGraph.new()
@@ -161,6 +161,8 @@ static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 	var types: Array[StringName] = [&"spawn", KINDS[String(s["kind"])], &"extract"]
 	if String(s["kind"]) == "wagon":
 		types = [&"spawn", &"rest", &"battle", &"rest", &"search", &"extract"]
+	elif String(s["kind"]) == "walk":     # RAIN-SNOW-01：连着六处搜索点，看走路的花费
+		types = [&"spawn", &"search", &"search", &"search", &"search", &"search", &"search", &"extract"]
 	for i in types.size():
 		var n := MapNode.new()
 		n.id = i + 1

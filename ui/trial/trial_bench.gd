@@ -5,7 +5,7 @@ extends Control
 
 const SIDE_WIDTH := 300
 const LABELS := {"event": "事件", "battle": "战斗", "elite": "精英战斗", "search": "搜索点", "shop": "商店",
-	"chest": "宝箱", "rest": "休息区", "extract": "撤离结算", "core": "首领", "wagon": "货车"}
+	"chest": "宝箱", "rest": "休息区", "extract": "撤离结算", "core": "首领", "wagon": "货车", "walk": "走图"}
 ## 这两类有名单可挑；其余环节直接按章节规则来
 const LISTED := {"event": "events", "battle": "enemies", "elite": "enemies", "core": "enemies"}
 
@@ -164,10 +164,11 @@ func _build_settings() -> Control:
 func _weather_choice() -> Control:
 	var pick := OptionButton.new()
 	pick.add_item("晴天")
-	for kind in Weather.ALL:
+	var kinds := Weather.current()
+	for kind in kinds:
 		pick.add_item(Weather.title(kind))
-	pick.select(Weather.ALL.find(StringName(String(spec["weather"]))) + 1)
-	pick.item_selected.connect(func(i: int) -> void: spec["weather"] = String(Weather.ALL[i - 1]) if i > 0 else "")
+	pick.select(kinds.find(StringName(String(spec["weather"]))) + 1)
+	pick.item_selected.connect(func(i: int) -> void: spec["weather"] = String(kinds[i - 1]) if i > 0 else "")
 	return _pair("天候", pick)
 
 

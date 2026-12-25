@@ -26,7 +26,7 @@ godot --headless --path . --script res://tools/trial.gd -- --list=events
 
 | 写法 | 意思 |
 |---|---|
-| `--kind` | event、battle、elite、search、shop、chest、rest、extract |
+| `--kind` | event、battle、elite、search、shop、chest、rest、extract、walk（走图：连着六处搜索点） |
 | `--id` | 事件或敌人 id，不写就随机 |
 | `--shop` | 配 `--kind=shop`：weigh 论斤、slab 一板一板、guess 猜价，不写是普通商店 |
 | `--pick=0,1` | 事件依次选第几项，从 0 数；选不了就挑第一个能选的 |

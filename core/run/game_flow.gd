@@ -110,7 +110,7 @@ var playtest_all_characters: bool = ProjectSettings.get_setting("playtest/unlock
 var difficulties: Array[DifficultyDef] = []
 ## 180：调试台指定的下一局种子（-1 = 开局屏第三页随机取）；出发一次就还原，不进存档
 var next_run_seed: int = -1
-## WEATHER-01：试用、测试点名下一局的天候（[constant Weather.ALL]），开局用掉；空 = 照局外记的
+## WEATHER-01：试用、测试点名下一局的天候（[method Weather.current]），开局用掉；空 = 照局外记的
 var next_weather: StringName = &""
 ## 180 §4：开局第三页出发时写（预览的圆心、半径、圈距、环数），[method begin] 交给地图屏做入局转场，用一次就清。只是画面
 var map_reveal: Dictionary = {}
@@ -5739,6 +5739,8 @@ func _settle_run() -> void:
 		FellMark.after_run(meta, run, result)     # FELL-01：同一次落盘
 		RoadSigns.after_run(meta, run)     # SIGN-01：同上
 		Weather.after_run(meta, run, result.visited, available_chapters(), enemies)     # WEATHER-01：和结算同一次落盘
+		if not Weather.enabled:
+			RainSnow.after_run(meta, run, result.visited)     # RAIN-SNOW-01
 		last_mark = RuleMarks.settle(meta, run, result)     # RULE-RUN-01
 		last_trophy = Trophies.settle(meta, run, result)     # TROPHY-01
 		if run != null:

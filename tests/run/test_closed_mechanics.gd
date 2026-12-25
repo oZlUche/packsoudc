@@ -15,7 +15,7 @@ static func _switch(on: bool) -> void:
 
 
 static func run_weather(t: TestCase) -> void:
-	t.begin("天候关着：记着的天候不出现、不再换；百科页、成就、晴天事件都没有；带着天候走的那一局不变")
+	t.begin("天候关着：记着的天候不出现、不再换；成就、晴天事件都没有；带着天候走的那一局不变")
 	var c := TestSupport.load_content("free_mode", ["characters", "meta_rules"])
 	var meta := MetaState.new()
 	meta.weather = {String(RUINS): "fog"}
@@ -23,10 +23,9 @@ static func run_weather(t: TestCase) -> void:
 		c.characters[0], [], null, {}, &"", {Weather.INPUT: "fog"})
 	t.eq([Weather.of(meta, c.chapter), GameFlow.load_achievements().any(func(d: AchievementDef) -> bool: return d.target == Feats.WEATHERS)], [Weather.FOG, true], "开着时都在")
 	_switch(false)
-	t.eq(Weather.of(meta, c.chapter), &"", "出发是晴天")
+	t.check(not Weather.ALL.has(Weather.of(meta, c.chapter)), "旧天候不出现")
 	Weather.after_run(meta, run, 5, [c.chapter] as Array[ChapterDef], c.enemies)
 	t.eq(meta.weather, {String(RUINS): "fog"}, "一趟结束不换")
-	t.check(CodexMet.shut(CodexMet.WEATHER), "百科页收起来")
 	t.check(not GameFlow.load_achievements().any(func(d: AchievementDef) -> bool: return d.target == Feats.WEATHERS), "成就不列")
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), c.chapter, c.items, c.enemies, c.sets)
 	t.eq(back.weather, Weather.FOG, "正在走的那一局照旧")
@@ -36,18 +35,18 @@ static func run_weather(t: TestCase) -> void:
 
 
 static func run_pages(t: TestCase) -> void:
-	t.begin("关着时百科里没有天候、错峰两页，名字全显也没有；别的页连过去的那几条不会点空")
+	t.begin("关着时百科里没有错峰那一页（天候那页改写下雨和下雪），名字全显也没有；别的页连过去的那几条不会点空")
 	var f := S.flow(TestSupport.load_content(), "closed_mech")
 	f.help_pages = GameFlow.load_help_pages()
 	f.settings.reveal_names = true
 	var ids := func() -> Array: return f.visible_help_pages().map(func(h: HelpPageDef) -> StringName: return h.id)
 	t.check(ids.call().has(&"weather") and ids.call().has(&"staggering"), "开着时有")
 	_switch(false)
-	t.check(not ids.call().has(&"weather") and not ids.call().has(&"staggering"), "关着时没有")
+	t.check(ids.call().has(&"weather") and not ids.call().has(&"staggering"), "关着时没有")
 	var book := f.encyclopedia()
 	for id: String in ids.call():
 		var said := book.render(id)
-		t.check(not said.contains("[url=weather]") and not said.contains("[url=staggering]"), "%s 不连过去" % id)
+		t.check(not said.contains("[url=staggering]"), "%s 不连过去" % id)
 	_switch(true)
 	S.cleanup("closed_mech")
 
