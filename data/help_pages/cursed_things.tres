@@ -21,5 +21,5 @@ texts = {
 They come from bosses, elites and the deepest chests. Whether to carry one, and how to pack around it, is up to you."
 }
 related = Array[String](["bags", "odd_chests", "codex"])
-aliases = Array[String](["诅咒", "遗物", "妒刃", "饿匣子", "坏处", "curse", "cursed", "drawback"])
+aliases = Array[String](["诅咒", "遗物", "吃醋的剑", "饿匣子", "坏处", "curse", "cursed", "drawback"])
 pace = &"curses"

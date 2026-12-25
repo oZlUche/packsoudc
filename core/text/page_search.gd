@@ -12,7 +12,7 @@ const LOOSE_MOST := 12
 const ASKING := ["有什么用", "是什么意思", "在什么地方", "是干什么的", "什么时候", "为什么", "是什么", "在哪里", "怎么样", "怎么办", "怎么用", "什么是",
 	"怎么", "怎样", "如何", "哪里", "在哪", "干嘛", "能不能", "可不可以", "可以", "为何", "请问", "吗", "呢", "了", "？", "?", "！", "，", "。"]
 const ASKING_EN := ["what is", "what are", "what does", "how to", "how do i", "how does", "how do", "where is", "where are", "where do i", "why does", "why is", "can i", "the", "a", "an"]
-## 分不清的声母、韵母当一样的
+## 常分不清的读音当一样的
 const BLUR := [["zh", "z"], ["ch", "c"], ["sh", "s"], ["ng", "n"]]
 
 ## 字 → 读音（已经过 [constant BLUR]）

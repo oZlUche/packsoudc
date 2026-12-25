@@ -11,7 +11,7 @@ display_names = {
 }
 group = &"map_region"
 order = 38
-text = "这里冷。每走 {rule:chill_steps} 步，寒意升一级，最多 {rule:chill_max} 级。到了最高还接着走，就扣体力。开战时，每级寒意给自己带来几层【寒冷】。
+text = "这里冷。每走 {rule:chill_steps} 步，寒意升一级，最多 {rule:chill_max} 级。到了最高还接着走，就失去体力。开战时，每级寒意给自己带来几层【寒冷】。
 
 路上有火堆，火堆是一块 {rule:chill_fire} 的小板。把木头和布料放进去烧，占的格子越多，寒意降得越多。松脂和慢燃木更耐烧。"
 texts = {
