@@ -563,6 +563,16 @@ static func make_wrapped(text: String, font_size: int, color: Color, width: floa
 	return l
 
 
+## [method make_wrapped] 的字换了以后收窄：放得下就只占字那么宽（好居中），放不下才折到 [param width]。没进场景树量不准，进了再量
+static func hug_text(l: Label, width: float) -> void:
+	if not l.is_inside_tree():
+		if not l.ready.is_connected(hug_text):
+			l.ready.connect(hug_text.bind(l, width), CONNECT_ONE_SHOT)
+		return
+	var need := l.get_theme_font(&"font").get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size(&"font_size")).x
+	l.custom_minimum_size.x = minf(ceilf(need) + 2.0, width)
+
+
 ## 一个按钮。090（作者定）：按重要性分三档（[enum UiPalette.Tier]），字号是 [param font_size] 的 300% / 200% / 150%，颜色也各不同，
 ## 不写档就是次要（200%）；[constant TIER_PLAIN] = 不上样式（字号不是默认的 14 才覆写）
 static func make_button(text: String, handler: Callable, tier: int = UiPalette.Tier.SECONDARY, font_size: int = FONT_SIZE) -> Button:

@@ -9,6 +9,10 @@ const SIDE := 32.0
 var kind: StringName = &""
 
 
+## 战前屏那一行的字号
+const LINE_FONT := 17
+
+
 func _init(p_kind: StringName = &"") -> void:
 	kind = p_kind
 	name = "WeatherMark"
@@ -32,12 +36,14 @@ static func battle_line(width: float) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "WeatherLine"
 	row.visible = false
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 在敌方棋盘下面居中
+	row.set_meta(&"room", width - SIDE - 10.0)
 	var mark := WeatherMark.new()
 	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mark.focus_mode = Control.FOCUS_NONE
 	row.add_child(mark)
-	row.add_child(UiTheme.make_wrapped("", 13, UiTheme.INK, width - SIDE - 10.0))
+	row.add_child(UiTheme.make_wrapped("", LINE_FONT, UiTheme.INK, width - SIDE - 10.0))
 	return row
 
 
@@ -47,7 +53,9 @@ static func show_battle(row: HBoxContainer, p_kind: StringName) -> void:
 	var mark := row.get_child(0) as WeatherMark
 	mark.kind = p_kind
 	mark.queue_redraw()
-	(row.get_child(1) as Label).text = words
+	var said := row.get_child(1) as Label
+	said.text = words
+	UiTheme.hug_text(said, float(row.get_meta(&"room")))
 
 
 func _draw() -> void:

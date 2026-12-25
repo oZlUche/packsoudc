@@ -165,9 +165,9 @@ func open(payload: Dictionary) -> void:
 	_left.add_child(_centre_row(_enemy_strip))
 	_board_seat(_left).add_child(_enemy_view)
 	BoardFrame.around(_enemy_view, ENEMY_FRAME)
-	_terrain_line = TerrainMark.line(WHY_W)
+	_terrain_line = TerrainMark.line(DuelLayout.SIDE_W)
 	foe_notes.add_child(_terrain_line)
-	_weather_line = WeatherMark.battle_line(WHY_W)
+	_weather_line = WeatherMark.battle_line(DuelLayout.SIDE_W)
 	foe_notes.add_child(_weather_line)
 	_colossus_note = _wrapped("", 13, UiTheme.INK, WHY_W)
 	_colossus_note.name = "ColossusWeigh"

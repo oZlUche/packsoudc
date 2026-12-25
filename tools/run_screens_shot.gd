@@ -130,6 +130,13 @@ func _prebattle() -> void:
 		await _shot("prebattle_%s_%s" % [row[2], row[1]], 30)
 
 
+## 战前：下雨、下雪那一行（英文长，会折行）
+func _weather() -> void:
+	for kind in ["rainfall", "snowfall"]:
+		await _enter({"kind": "elite", "id": "tusk_boar", "character": "andreus", "weather": kind})
+		await _shot("prebattle_" + kind, 30)
+
+
 ## 开战过场和战斗中
 func _battle() -> void:
 	await _enter({"kind": "elite", "id": "tusk_boar", "character": "andreus", "coins": 85})
