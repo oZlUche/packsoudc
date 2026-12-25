@@ -3175,7 +3175,7 @@ const TEXT := {
 	"guide.role_merchant": {"zh": "接单送货赚钱，敌人能绕开，也能花钱打发。", "en": "Hauls goods for pay, and can avoid foes or pay them off."},
 	"guide.role_tamer": {"zh": "打赢野兽后，可以不要战利品，带走它的幼崽。", "en": "After beating a beast, can leave the spoils and take its cub."},
 	"guide.role_gardener": {"zh": "每到一处，头一次搜索必有能播种的作物，装备要自己带。", "en": "The first search at each place always finds a plantable crop. Bring your own gear."},
-	"guide.role_mechanist": {"zh": "机关匣里，右边的匕首出手会带动左边的棘轮锤。", "en": "In the case, the knife on the right drives the ratchet hammer on the left."},
+	"guide.role_mechanist": {"zh": "机关匣里，右边的武器出手会带动左边的棘轮锤。", "en": "In the case, a weapon on the right drives the ratchet hammer on the left."},
 	"guide.role_scavenger": {"zh": "破袋里放什么材料，就更容易搜到同一种。记得自带武器。", "en": "Whatever material is in the rag bag turns up more often. Bring a weapon."},
 	"guide.material": {"zh": "发现【%s】。%s。右键可查看合成教程；拾取后把两件拖到一起。", "en": "Found %s. %s. Right-click for the crafting guide. After pickup, drag the two together."},
 	"setup.preset_hint": {"zh": "预设任选一套，点一下就换上棋盘；再点「不带预设」换回", "en": "Click a preset to pack it. \"No preset\" puts it back."},

@@ -22,6 +22,8 @@ extends RefCounted
 ## P01：v10 继承旧地图入口并单独记录核心首胜。
 ## 466：v11 进阶阶梯换成契约铜板（ascension_N → pact_open、last_difficulty → last_pact、撤离过的最高点数 pact_best）
 const SAVE_VERSION := 11
+## 存档里有这一项 = 占星师、机关师的皮革包已经按「首次见面礼」发（[method RoleRun.bags_were_lent]）
+const KIT_BAGS := "kit_bags"
 ## 319：记住最近结算过的几局（[member settled_runs]），重复结算不再发东西
 const SETTLED_MAX := 64
 ## 262（作者 14:19）：集市、铁匠铺默认就有 —— 没点科技也是 1 级，科技每点一级铺子再升一级
@@ -1337,6 +1339,7 @@ func to_dict() -> Dictionary:
 		"keepsakes": _names_of(keepsakes),
 		"bags": rack.to_save(),     # 225：包架只记包 id 与 uid
 		"bag_grants": _names_of(bag_grants),
+		KIT_BAGS: 1,
 		"favorites": _names_of(favorites),     # 265
 		"next_uid": _next_uid,
 		"funds": funds, "score": score, "runs": runs, "extractions": extractions, "deaths": deaths,
@@ -1612,6 +1615,10 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["active_buffs", "unlocks", "core_clears", "pending_maps", "keepsakes", "bag_grants", "seen_rules", "briefing_seen", "reactions_seen", "forged_recipes", "gods_worshipped", "temples"]:
 		for id in d.get(key, []):
 			(m.get(key) as Array).append(StringName(String(id)))
+	if not d.has(KIT_BAGS):     # 初始包原先每趟借、后来才改成送的角色：老档选过他也没领到，下次选他补发
+		for id: StringName in RoleRun.ALL:
+			if RoleRun.by_id(id).bags_were_lent():
+				m.bag_grants.erase(id)
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:
 		for k in d.get(key, {}):
 			(m.get(key) as Dictionary)[String(k)] = int((d[key] as Dictionary)[k])

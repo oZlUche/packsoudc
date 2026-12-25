@@ -46,6 +46,11 @@ func kit_skill() -> Dictionary:
 	return {}
 
 
+## 初始包是不是原先每趟借给他、后来才改成首次见面礼的（老档要补发一次，见 [constant MetaState.KIT_BAGS]）
+func bags_were_lent() -> bool:
+	return false
+
+
 #region 一局的头尾
 ## 选人页能不能选
 func unlocked(_flow: GameFlow) -> bool:

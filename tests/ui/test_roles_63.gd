@@ -46,6 +46,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		return
 	var r := f.run
 	t.eq(r.character_id, id, "出征角色")
+	S.fill_kit(t, r)
 	var lv := LevelModule.of(r)
 	var gear := id == &"mechanist"
 	if gear:
