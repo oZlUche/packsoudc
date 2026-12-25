@@ -3286,7 +3286,7 @@ const TEXT := {
 	"intro.go": {"zh": "去看看", "en": "Take a look"},
 	"guide.read": {"zh": "查看教程", "en": "Read guide"},
 	"guide.crafting_page": {"zh": "查看合成教程", "en": "Crafting guide"},
-	"guide.nursery": {"zh": "选一块空地，查看种苗要求和成熟所需局数。作物成熟后，回苗圃收获。", "en": "Choose an empty plot. Check the seedlings required and runs until harvest. Return to the Nursery when the crop is ripe."},
+	"guide.nursery": {"zh": "选一块空地，挑一种作物种下。蓝色以上的作物要对应的种子。作物成熟后，回苗圃收获。", "en": "Choose an empty plot and a crop to plant. Rare or better crops need a matching seed. Return to the Nursery when the crop is ripe."},
 	"guide.alchemy": {"zh": "先看能炼出多少万物之尘、折损多少。确认炼化后，选中的材料就会消耗。", "en": "Check the Omnires yield and loss first. Confirming consumes the selected materials."},
 	"guide.transmute": {"zh": "选几件作物或晶石，付万物之尘，每件随机变成同稀有度的另一种。停在名字上看会变成什么。", "en": "Pick crops or crystals and pay Omnires. Each turns into a random other of the same rarity. Hover a name to see what it can become."},
 	"guide.canteen": {"zh": "选好食材，查看这一锅的效果。确认开饭后，下次出征就吃这一锅。", "en": "Choose ingredients and check the effects. Confirm the meal to save it for your next expedition."},

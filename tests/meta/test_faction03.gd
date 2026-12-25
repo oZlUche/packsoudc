@@ -242,7 +242,7 @@ static func run_rotation(t: TestCase) -> void:
 	for i in 3:
 		Nursery.advance(m, "r%d" % i)
 	var got := f.harvest_crop(0)
-	t.eq([got.get("swapped", ""), _count(f, &"turnip"), _count(f, &"mint_bundle"), int(got["items"])], ["turnip", 1, 1, 2], "2 束薄荷里 1 束换成大头菜，总数不变")
+	t.eq([got.get("swapped", ""), _count(f, &"turnip"), _count(f, &"mint_bundle"), int(got["items"])], ["turnip", 1, 3, 2], "2 束薄荷里 1 束换成大头菜，总数不变")
 	t.eq([P.rotate_plot(n), P.last_crop(n, 0)], [-1, &"mint_bundle"], "收完：床空出来，记下这一批")
 	t.check(not P.swappable(&"mint_bundle", &"honeydew", f.items), "不同档不换")
 	t.check(not P.swappable(&"turnip", &"turnip", f.items), "同种不换")
@@ -270,7 +270,7 @@ static func run_replant(t: TestCase) -> void:
 		Nursery.advance(m, "p%d" % i)
 	var quote := Nursery.replant_quote(m, 0, f.items)
 	var got := f.harvest_replant(0, quote)
-	t.eq([String(got["why"]), int(got["items"]), _count(f, &"turnip")], ["", int(quote["net"]), 1], "净入库和报价一样")
+	t.eq([String(got["why"]), int(got["items"]), _count(f, &"turnip")], ["", int(quote["net"]), 3], "入库和报价一样，手上那件没动")
 	t.eq([P.keep_plot(m.nursery), P.seed_id(m.nursery), P.last_crop(m.nursery, 0)], [0, &"", &"turnip"], "记号留到下次单独收获")
 	Support.cleanup(PREFIX)
 

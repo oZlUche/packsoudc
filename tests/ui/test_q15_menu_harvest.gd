@@ -97,7 +97,7 @@ static func frame_trip(t: TestCase, root: Window) -> void:
 		if take:
 			t.eq(mod.satiety, 5, "豆葱饱腹")
 			t.eq(mod.meal.ids, {"black_bean":1, "wild_scallion":1}, "各吃一次")
-		t.eq([c.store.item_count(), c.pot.item_count()], [0,0], "食材无重复")
+		t.eq([c.store.item_count(), c.pot.item_count()], [1 if take else 0, 0], "只剩多收的那一豆")
 		S.skip_opening_pick(game.base(), f.run)
 		var r := f.run
 		var dist := MapNavigator.distance_map(r.map, r.travel.current_id)
@@ -126,13 +126,16 @@ static func frame_limits(t: TestCase, root: Window) -> void:
 	t.check(not Plan.offer(f, 0).is_empty(), "可补齐")
 	t.eq(MetaSave.to_text(f.meta), before, "预览不变")
 	cells.append(cells[0].duplicate())
-	t.check(Plan.offer(f, 0).is_empty(), "重复缺两豆")
-	f.meta.funds += 200     # 种苗钱
+	t.check(not Plan.offer(f, 0).is_empty(), "缺两豆：一株正好两件")
+	cells.append(cells[0].duplicate())
+	t.check(Plan.offer(f, 0).is_empty(), "缺三豆：不够")
+	C.give(f, &"black_bean", 1)
 	var item: ItemInstance = c.store.items()[0]
 	t.check(not Plan.offer(f, 0).is_empty(), "已有一豆")
 	item.set_locked(true)
 	t.check(Plan.offer(f, 0).is_empty(), "锁定不抵扣")
 	c.store.remove(item.uid)
+	cells.pop_back()
 	cells.pop_back()
 	for y in c.store.size.y:
 		for x in c.store.size.x:
@@ -172,8 +175,8 @@ static func frame_limits(t: TestCase, root: Window) -> void:
 	f.meta_path = path
 	p.refresh()
 	(p.find_child("Harvest0", true, false) as Button).pressed.emit()
-	t.eq(c.store.item_count(), 2, "重试")
-	if c.store.item_count() == 2:
+	t.eq(c.store.item_count(), 3, "重试")
+	if c.store.item_count() == 3:
 		var v: InventoryView = p.store_view
 		var it: ItemInstance = c.store.items()[0]
 		v.grab_requested.emit(v, it.uid, v.cell_origin_px(it.origin) + Vector2(8,8))

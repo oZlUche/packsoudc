@@ -46,6 +46,13 @@ static func run_data(t: TestCase) -> void:
 			t.check(Nursery.crop_for_seed(d) != &"", "%s 苗圃里种得出" % d.id)
 		if d != null and d.has_tag(Nursery.SEED_TAG):
 			t.check(seeds.has(d.id), "%s 有作物用它" % d.id)
+	var finds := {}
+	var hits := 0
+	for k in 3000:
+		for id in SeedDrops.in_search(k, 0, c.items):
+			finds[id] = true
+			hits += 1
+	t.check(absf(hits / 3000.0 - SeedDrops.SEARCH_CHANCE) < 0.02 and finds.size() == seeds.size(), "搜 3000 次翻到 %d 颗，%d 种都有" % [hits, finds.size()])
 	t.eq([Nursery.crop_for_seed(c.items.get_def(&"stone_coil")), Nursery.crop_for_seed(c.items.get_def(&"oak_log"))], [&"", &""], "没有【可播种】的，局里不当作物")
 
 
@@ -90,6 +97,7 @@ static func run_drop(t: TestCase) -> void:
 	var f := Support.flow(c, PREFIX)
 	Support.pass_tutorials(f)
 	G342._open(f)
+	f.meta.funds = 100
 	var had := f.meta.funds
 	var log := Nursery.ghost(f.meta, &"oak_log", c.items)
 	t.check(_drop(f, log, Vector2i(3, 3)), "拖进地里")

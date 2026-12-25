@@ -75,6 +75,7 @@ static func run_cycle(t: TestCase) -> void:
 	var herb := ItemInstance.create(c.items.get_def(&"dried_herbs"))
 	herb.uid = f.meta.allocate_uid()
 	f.meta.warehouse.try_add(herb)
+	f.meta.funds += 10     # 种苗钱
 	t.eq(f.sow_crop(0, &"bitter_leaf"), "", "苦叶草：直接种上")
 	t.eq(_count(f.meta, &"dried_herbs"), 1, "仓库里那束没动")
 	f.claim_commission(&"growers_permit")

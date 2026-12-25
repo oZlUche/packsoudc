@@ -586,7 +586,7 @@ static func frame_nursery(t: TestCase, root: Window) -> void:
 	var s: Control = W178._screen(f, root)
 	s.show_tab("nursery")
 	var p = s.nursery_panel()
-	t.check(p.find_child("PlotTabs", true, false) == null and p.find_child("GroupTabs", true, false) == null, "一片、食堂没开：和原来一样")
+	t.check(p.find_child("PlotTabs", true, false) == null and p.groups() == [Nursery.GROUP_HERB, Nursery.GROUP_WOOD], "一片、食堂没开：没有片键，只有药材、木料两栏")
 	t.check(p.find_child("Slip_bitter_leaf", true, false) != null, "药材纸条在")
 	s.queue_free()
 	f.meta.commissions.rep["growers"] = 50
