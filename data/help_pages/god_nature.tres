@@ -10,7 +10,7 @@ display_names = {
 "en": "God of Nature"
 }
 category = &"faith"
-order = 10
+order = 11
 text = "{faith:nature}掌管回归与容纳，与生命息息相关，信徒遍布各地。
 
 敌人每失去一点生命，就获得一层【枯萎】。你每恢复一点生命，就获得一层【新生】。持续伤害和持续恢复也算。开局和 {level:qual} 级时选择质变牌，决定如何利用这两种状态。

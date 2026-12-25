@@ -1,0 +1,21 @@
+{
+  "id": "faction_specialties",
+  "display_name": "阵营专精",
+  "display_names": {
+    "en": "Faction Specialties"
+  },
+  "category": "faith",
+  "order": 3,
+  "text": "出征时可以带一项，不花钱，也不占格子。和一方的声望到 {rule:spec_trial} 能试用一次，到 {rule:spec_open} 一直能带。每趟都能换。\n\n带上以后，指出来的方向和多得的东西写在地图左上的状态里。",
+  "texts": {
+    "en": "Bring a specialty on a run, free and without taking up cells. Try it once at {rule:spec_trial} standing with a faction, then keep it from {rule:spec_open}. Switch before any run.\n\nDirections and extra gains are listed under Status at the top left of the map."
+  },
+  "related": [
+    "commissions",
+    "map_and_steps"
+  ],
+  "where": "出征页的【阵营专精】。",
+  "wheres": {
+    "en": "Under Faction specialty on the departure page."
+  }
+}

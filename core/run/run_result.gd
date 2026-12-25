@@ -352,6 +352,11 @@ static func _redeem_loans(state: RunState, r: RunResult) -> void:
 			r.carried.append(unit)
 			r.value += ItemValue.of_in(unit, null) * unit.stack_count()
 			r.loot_net += ItemValue.net_in(unit, null)
+	for unit in SpecialtyModule.extras(state):     # 采种人、标本研究多得的
+		r.destinations[unit.uid] = {"source": "specialty", "def": String(unit.def.id), "target": "carried"}
+		r.carried.append(unit)
+		r.value += ItemValue.of_in(unit, null)
+		r.loot_net += ItemValue.net_in(unit, null)
 
 
 ## 269：按 [ScoreRules] 算总分与三项；[param lit] = 图鉴新点亮几件（[method MetaState.absorb] 记完再调一次，账单拿同一个数）

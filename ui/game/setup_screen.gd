@@ -1138,6 +1138,7 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 		BAR_SPECIALTY:
 			if on:
 				_fill_specialty()
+				FirstMetNote.offer(self, flow, [[&"faction_specialties", FirstMetNote.rect_of.bind(_spec_picker)]])
 	_fit_bars_beside_nav.call_deferred()
 
 

@@ -5,7 +5,7 @@
     "en": "Brewing Barrel"
   },
   "category": "meta",
-  "order": 8,
+  "order": 9,
   "text": "食材放进桶里，过几趟出征再开，能得几瓶酒水。酿成什么只看怎么摆，不看先后。\n\n摆满 {rule:brew_cells} 格才封得上，一次开出 {rule:brew_bottles} 瓶。没到时候就开，只有普通的一瓶。放满两倍的时间是陈酿，效果更强。\n\n带上的酒水每场战斗自己喝掉一瓶，一趟最多带 {rule:brew_carry} 瓶。",
   "texts": {
     "en": "Put ingredients in the barrel, come back a few trips later and open it for brews. What you get depends only on how they are laid out, not on the order.\n\nIt can be sealed once {rule:brew_cells} cells are filled and gives {rule:brew_bottles} bottles. Opened too early, it gives a single plain one. Left for twice the time, the brew ages and grows stronger.\n\nYou drink one brew in each battle and can carry up to {rule:brew_carry} per trip."

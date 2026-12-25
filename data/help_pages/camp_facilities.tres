@@ -13,14 +13,14 @@ category = &"meta"
 order = 7
 text = "{b}苗圃{/b}　选地后查看种苗要求和成熟所需局数。出征回来，记得收获。仓库放不下的作物先留在地里。
 
-{b}炼金{/b}　炼化会消耗选中的材料。先比较卖价、折损和能得到的万物之尘。一键炼金需先选标签，会跳过收藏、锁定和受保护的道具。
+{b}炼金{/b}　炼化会消耗选中的材料。先比较卖价、折损和能得到的万物之尘。一键炼金需先选标签，会跳过收藏、锁定和受保护的道具。点【转换】能把作物和晶石换成别的种类。
 
 {b}食堂{/b}　用食材仓库里的食材配锅。套用菜单时，缺的食材会空着。开饭前检查饱食度和效果，确认后这锅饭就留给下次出征。"
 texts = {
 "en": "{b}Nursery{/b} — Select a plot to check seedling requirements and runs until harvest. Ripe crops stay in the field if your Warehouse is full.
 
-{b}Alchemy{/b} — Dissolving consumes the selected materials. Compare the sale price, loss and Omnires yield first. Auto-dissolve uses your chosen tag and skips favorites, locked items and protected items.
+{b}Alchemy{/b} — Dissolving consumes the selected materials. Compare the sale price, loss and Omnires yield first. Auto-dissolve uses your chosen tag and skips favorites, locked items and protected items. Transmute turns crops and crystals into other kinds.
 
 {b}Canteen{/b} — Fill the pot from your pantry. Saved menus omit missing ingredients. Check satiety and effects before confirming the meal for your next expedition."
 }
-related = Array[String](["commissions", "warehouse", "brewing", "relics"])
+related = Array[String](["commissions", "warehouse", "brewing", "relics", "transmute"])

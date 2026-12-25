@@ -1,4 +1,4 @@
-## FACTION-01：「最近的某类点在哪边」—— 勘探员和随行救护共用。
+## FACTION-01：「最近的某类点在哪边」—— 勘探员、随行救护、巡礼共用。
 ##
 ## 地图上本来就看得见各点是什么，看不透的只有随机点。所以先找藏在随机点里的（指过的那个随机点当场揭开），没有藏着的才指看得见的最近那个。
 ## 这里只给点号和步数；方位由界面按图上的位置写（数据层不知道点画在哪儿，见 [MapNode]）
@@ -53,6 +53,20 @@ static func point(m: SpecialtyModule, hint: Dictionary) -> void:
 		m.run().events.reveal(m.run().map.get_node(int(hint["to"])))
 	hint.erase("hidden")
 	m.add_hint(hint)
+
+
+## 指过的路里还没走到的，步数和起点改成从脚下算。去过的、踩着的、走不到的去掉
+static func still_ahead(run: RunState, hints: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if run == null or run.map == null or run.travel == null:
+		return out
+	var from := run.travel.current_id
+	var dist := MapNavigator.distance_map(run.map, from)
+	for h in hints:
+		var to := int(h["to"])
+		if to != from and dist.has(to) and not run.map.get_node(to).is_visited():
+			out.append(h.merged({"from": from, "steps": int(dist[to])}, true))
+	return out
 
 
 ## 这条路指的是什么：「休息点」「石甲蟹的踪迹」

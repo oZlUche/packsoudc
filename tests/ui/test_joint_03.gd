@@ -131,7 +131,7 @@ static func frame_rite_staff(t: TestCase, root: Window) -> void:
 
 
 static func frame_one_aid(t: TestCase, root: Window) -> void:
-	t.begin("JOINT-03 · 同一座神坛只用一种：行愿袋、抄经夹、巡礼、晶石献仪；下一座照常")
+	t.begin("JOINT-03 · 同一座神坛只用一种：行愿袋、抄经夹、晶石献仪；下一座照常")
 	var got := _go(t, root, 55, J.RITE)
 	var run: RunState = got[1]
 	var mod := JointModule.of(run)
@@ -143,7 +143,7 @@ static func frame_one_aid(t: TestCase, root: Window) -> void:
 	var rests := T4._rests(run)
 	_visit(run, rests[0])
 	t.eq(mod.why_not(), "", "能用")
-	for what: String in [FieldBags.PRAYER, KitTools.FOLDER, String(load("res://core/run/specialties/pantheon.gd").BOOK)]:
+	for what: String in [FieldBags.PRAYER, KitTools.FOLDER]:
 		altar.aided.clear()
 		altar.aid(StringName(what))
 		t.eq(mod.why_not(), UiText.t("altar.aided"), "%s 用过：献不了" % what)

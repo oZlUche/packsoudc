@@ -47,9 +47,9 @@
         "names": {
           "en": "Pilgrimage"
         },
-        "text": "带一本占 {cells} 格的巡礼册。第一座神坛的赐福能留到下一座再领。神坛还不能赐福时，改为指出最近的神坛在哪边。",
+        "text": "一直知道最近的神坛在哪边。每座神坛都多一次赐福，自己挑一件。",
         "texts": {
-          "en": "Carry a {cells}-cell pilgrim book. Save the blessing of your first altar for the next one. If altars cannot bless yet, it points to the nearest altar instead."
+          "en": "Always know where the nearest altar lies. Every altar grants one extra blessing for an item you choose."
         }
       }
     },

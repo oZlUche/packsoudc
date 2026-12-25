@@ -30,9 +30,9 @@ nodes = Array[Dictionary]([{
 "names": {
 "en": "Company Artificer"
 },
-"text": "借一只占 {cells} 格的工具箱。途中能把同种材料最多 {max} 件压成一件货捆，重量不变，带出去才能拆开。",
+"text": "途中随时能把同种材料打成一捆，一捆占 {cells} 格，件数和捆数不限，重量不变。随时能拆，带出去自动拆开。",
 "texts": {
-"en": "Borrow a {cells}-cell toolbox. On the way, pack up to {max} of the same material into a bundle. Same weight, opens only once you extract."
+"en": "Bundle any number of the same material into {cells} cells at any time. Weight stays the same. Unpack whenever you like, or automatically when you extract."
 },
 "trial": 10
 }

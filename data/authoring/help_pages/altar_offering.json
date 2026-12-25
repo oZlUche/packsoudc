@@ -5,7 +5,7 @@
     "en": "Altar Offerings"
   },
   "category": "faith",
-  "order": 5,
+  "order": 6,
   "text": "在休息点的神坛上，你可以献出道具换取经验值。每位神对祭品的标签、大小或属性各有偏好。无信者不能献祭，但可以祷告获得少量经验值。\n\n一件祭品满足多项条件时，每项都会贡献经验值。收益取决于稀有度和对应倍率。确认前先看预览，查看能获得多少经验值、能否升级。每座神坛都有经验值上限，超出的祭品仍会消耗。\n\n点【返回】可取回尚未献出的道具。献祭和特殊操作共用一次机会，不影响歇脚。",
   "texts": {
     "en": "Offer items at an Altar at a rest spot to earn XP. Each god favors certain tags, sizes or stats. The Faithless can pray for a little XP instead.\n\nEach matching condition contributes XP based on Rarity and its multiplier. Check the preview for XP and possible level-ups before confirming. Each Altar has an XP cap. Excess offerings are still consumed.\n\nSelect Back to reclaim unoffered items. An offering and a special rite use the same opportunity. You can still rest separately."

@@ -20,7 +20,7 @@ const HOME_SIZE := Vector2i(3, 3)
 const HEAL := &"linked_trip"
 const SCALING := "mod171_scaling"     # = GameFlow.SCALING_KEY
 ## 阵营专精记着的「头一个点」
-const SPEC_NODES := ["paid", "rest", "first", "from"]
+const SPEC_NODES := ["first_search"]
 
 ## 整趟的：原样搬
 const TRIP: Array[String] = ["version", "run_id", "departed", "character", "resource_pick", "difficulty", "difficulty_rules", "wallet", "board",
@@ -310,8 +310,8 @@ static func _mix_modules(a: Dictionary, d: Dictionary) -> void:
 		for k in SPEC_NODES:
 			if data.has(k):
 				data[k] = -1     # 「一局里头一个」已经过了：认的点换成不在图上的号
-		if data.get("kept") is Dictionary:
-			data["kept"]["at"] = -1
+		for k in ["helped", "blessed"]:
+			data.erase(k)     # 新图上的休息点、神坛重新算
 	if a.get(SCALING) is Dictionary:
 		d[SCALING] = {"cfg": a[SCALING]["cfg"], "written": {}}     # 敌人倍率的开关是整趟的，写过哪些点不是
 	if d.get("cargo") is Dictionary and not bool(d["cargo"]["delivered"]):

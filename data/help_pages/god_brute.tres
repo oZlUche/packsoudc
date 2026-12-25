@@ -10,7 +10,7 @@ display_names = {
 "en": "The Brute"
 }
 category = &"faith"
-order = 8
+order = 9
 text = "{faith:brute}是暴力与杀戮本身。连石头砸落也是祂的力量。北境蛮族信奉祂。
 
 对手打掉你的生命时，你会积累【怒气】。每批怒气各自持续 {faith_perk:brute:brute_rage:duration_sec} 秒，层数没有上限。怒气本身不提高属性。开局和 {level:qual} 级时，用质变牌决定如何运用它。

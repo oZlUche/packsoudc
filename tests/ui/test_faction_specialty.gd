@@ -1,6 +1,6 @@
 ## FACTION-01（docs/plans/2026-12-15-faction-rewards.md 第一节 25 声望）：从真实出征准备页选专精，三项各走完一趟。
-## 随队工匠：货捆重量不变、带出原样还原、战败丢失；勘探员：没目标 / 没次数不能选、第一个搜索点少一次；随行救护：给了换路，没给照常带回；
-## 试用确认出征才扣；不带时和没有专精完全一样；读档不能重选
+## 随队工匠：打捆不限件数、重量不变、随时能拆、带出原样还原、战败丢失；勘探员：三类点都指、头一个搜索点多一次；
+## 随行救护：每个休息点一次，问路又得口粮；试用确认出征才扣；不带时和没有专精完全一样；读档不能重选；旧档的空箱子收走
 extends RefCounted
 
 const GAME := "res://ui/game/game.tscn"
@@ -89,7 +89,7 @@ static func _first(run: RunState, id: StringName) -> ItemInstance:
 
 
 static func frame_entry(t: TestCase, root: Window) -> void:
-	t.begin("FACTION-01 · 入口：声望不够没有这一条；10 能试用；25 常驻；借来的箱子跟着选择走")
+	t.begin("FACTION-01 · 入口：声望不够没有这一条；10 能试用；25 常驻；都不用借箱子、不用封东西")
 	var game = _game(root, {})
 	var setup = _setup(game)
 	t.check(not setup.bar(setup.BAR_SPECIALTY).visible, "哪一方都没到 10：没有这一条")
@@ -106,16 +106,11 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 	t.eq(Specialties.status(flow.meta.commissions, Commissions.faction(&"cartographers")), Specialties.OPEN, "25 声望 = 常驻")
 	t.check(not setup.choose_specialty(&"greylamp"), "声望不够选不上")
 	t.check(setup.choose_specialty(&"legion"), "选随队工匠")
-	var box: ItemInstance = setup._loan_box()
-	t.check(box != null and box.def.cell_count() == 2, "棋盘上多一只占 2 格的工具箱")
-	if box != null:
-		t.check(not setup.carried().has(box) and not setup.carry_out(box.uid) and not setup._allow_drop(box, flow.meta.warehouse), "不算带上的，也进不了仓库")
+	t.check(setup._loan_box() == null and setup.reserved() == null, "不占背包，也不封东西")
 	t.check(flow.meta.commissions.trials.is_empty(), "选上不算用掉试用")
-	t.check(setup.choose_specialty(&"cartographers", &"shop"), "换成勘探员")
-	t.check(setup._loan_box() == null, "工具箱收走")
+	t.check(setup.choose_specialty(&"cartographers"), "换成勘探员，不用另挑")
 	setup.choose_specialty(&"legion")
 	setup.cancel()
-	t.eq(_count(flow, &"legion_toolbox"), 0, "返回基地：仓库里没有箱子")
 	t.check(flow.meta.commissions.trials.is_empty() and flow.meta.commissions.last_specialty.is_empty(), "没出征：试用还在")
 	_close(game)
 
@@ -162,158 +157,149 @@ static func frame_legion(t: TestCase, root: Window) -> void:
 		setup.choose_specialty(&"legion")
 		var run := _depart(t, game, setup)
 		t.check(flow.meta.commissions.trials.has("legion"), "确认出征：试用用掉")
-		var ores: Array[ItemInstance] = []
 		for it: ItemInstance in run.board.items():
-			if not run.board.acts_as_bag(it.def) and not LoanCase.is_loan(it):
+			if not run.board.acts_as_bag(it.def):
 				run.board.remove(it.uid)
-		for i in 4:
+		var ores: Array[ItemInstance] = []
+		for i in 5:
 			var ore := ItemInstance.create(run.items.get_def(&"iron_ore"))
-			if run.board.try_add(ore, true):
+			if i < 4 and run.board.try_add(ore, true):
 				run.record_source(ore, "search")
-				ores.append(ore)
-		t.check(ores.size() == 4, "四块铁矿石放得下")
+			ores.append(ore)
+		t.check(run.board.has_item(ores[3].uid), "四块铁矿石放得下")
+		ores[0].state["probe"] = "kept"
 		var spec := SpecialtyModule.of(run)
 		var before := ItemWeight.total(run.board)
+		var used := _cells(run)
 		var acts := spec.actions(ores[0])
-		t.eq(acts.size(), 1, "材料上有「压进工具箱」")
+		t.eq(acts.size(), 1, "材料上有「打捆」")
 		if acts.is_empty():
 			_close(game)
 			continue
-		var uids := [ores[0].uid, ores[1].uid, ores[2].uid]
-		ores[0].state["probe"] = "kept"
-		t.check(String((acts[0]["run"] as Callable).call()) != "", "压成了")
+		t.check(String((acts[0]["run"] as Callable).call()) != "", "捆成了")
 		var box := _first(run, &"legion_toolbox")
-		t.check(LoanCase.is_filled(box), "在工具箱里")
+		t.check(LoanCase.is_filled(box) and box.def.cell_count() == 2, "一捆占 2 格")
 		t.eq(ItemWeight.total(run.board), before, "总重不变")
-		t.eq(run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"iron_ore").size(), 1, "棋盘上只剩一块")
-		t.eq(spec.actions(ores[3]).size(), 0, "一局一次")
-		t.check(spec.tip(box).contains("×3"), "悬浮窗写封着什么")
+		t.check(_cells(run) < used and _first(run, &"iron_ore") == null, "四块都进了捆，腾出格子")
+		t.check(spec.tip(box).contains("×4"), "悬浮窗写捆着什么")
+		t.check(run.board.try_add(ores[4], true), "又捡到一块")
+		t.check(String((spec.actions(ores[4])[0]["run"] as Callable).call()) != "" and spec.tip(box).contains("×5"), "并进同一捆")
 		var again := RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
-		t.check(again != null and SpecialtyModule.of(again) != null, "读档还是这一项")
-		if again != null:
-			t.eq(LoanCase.members(_first(again, &"legion_toolbox"), flow.items).map(func(i: ItemInstance) -> int: return i.uid), uids, "读档：封着的还是那三件")
-			t.eq(ItemWeight.total(again.board), before, "读档：重量不变")
-			again.dispose()
+		t.eq(LoanCase.members(_first(again, &"legion_toolbox"), flow.items).size(), 5, "读档：还是那五件")
+		again.dispose()
+		t.check(String((spec.actions(box)[0]["run"] as Callable).call()) != "" and _first(run, &"legion_toolbox") == null, "拆得开")
+		t.eq(run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"iron_ore").size(), 5, "五块都回来了")
+		t.check(String((spec.actions(_first(run, &"iron_ore"))[0]["run"] as Callable).call()) != "", "再捆，不限次数")
 		var had := _count(flow, &"iron_ore")
 		var r := _end(t, game, extracted)
 		var got := r.carried.filter(func(i: ItemInstance) -> bool: return i.def.id == &"iron_ore")
-		t.eq(got.size(), 4 if extracted else 0, "带出 4 块 / 战败全丢")
+		t.eq(got.size(), 5 if extracted else 0, "带出 5 块 / 战败全丢")
 		t.eq(got.filter(func(i: ItemInstance) -> bool: return i.state.get("probe") == "kept").size(), 1 if extracted else 0, "原样还原")
-		t.eq(r.lost_items.filter(func(i: ItemInstance) -> bool: return LoanCase.is_loan(i)).size(), 0, "箱子不进遗失包裹")
+		t.eq(r.lost_items.filter(func(i: ItemInstance) -> bool: return LoanCase.is_loan(i)).size(), 0, "捆不进遗失包裹")
 		flow.finish_result()
 		flow.store_all()
-		t.eq(_count(flow, &"iron_ore"), had + (4 if extracted else 0), "仓库里的数对得上")
-		t.eq(_count(flow, &"legion_toolbox"), 0, "箱子不带回家")
+		t.eq([_count(flow, &"iron_ore"), _count(flow, &"legion_toolbox")], [had + (5 if extracted else 0), 0], "仓库里的数对得上，没有空捆")
 		t.eq(Specialties.status(flow.meta.commissions, Commissions.faction(&"legion")), Specialties.USED, "试用过了")
 		flow.meta.commissions.rep["legion"] = 25
 		t.eq(Specialties.status(flow.meta.commissions, Commissions.faction(&"legion")), Specialties.OPEN, "到 25 常驻")
 		_close(game)
 
 
+static func _cells(run: RunState) -> int:
+	var n := 0
+	for it: ItemInstance in run.board.items():
+		if not run.board.acts_as_bag(it.def):
+			n += it.def.cell_count()
+	return n
+
+
+## 旧档：专精还要借箱子、封口粮的时候存的局
+static func frame_old_save(t: TestCase, root: Window) -> void:
+	t.begin("FACTION-01 · 旧档：空箱子收走，封着的口粮能吃，装着的照原样带出")
+	var game = _game(root, {"greylamp": 25})
+	var flow: GameFlow = game.flow
+	var setup = _setup(game)
+	setup.choose_specialty(&"greylamp")
+	var run := _depart(t, game, setup)
+	for it: ItemInstance in run.board.items():
+		if not run.board.acts_as_bag(it.def):
+			run.board.remove(it.uid)
+	var food := ItemInstance.create(run.items.get_def(&"ration"))
+	food.state[ItemInstance.RESERVED_KEY] = true
+	t.check(run.board.try_add(food, true) and run.board.try_add(LoanCase.make(run.items.get_def(&"envoy_crate")), true), "摆上")
+	var bag := LoanCase.make(run.items.get_def(&"growers_seedbag"))
+	LoanCase.pack(bag, [ItemInstance.create(run.items.get_def(&"cabbage"))] as Array[ItemInstance])
+	t.check(run.board.try_add(bag, true), "种袋")
+	var back := RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
+	t.eq([_first(back, &"envoy_crate"), _first(back, &"ration").is_reserved(), LoanCase.is_filled(_first(back, &"growers_seedbag"))], [null, false, true], "空的收走，口粮解封，装着的留着")
+	SpecialtyModule.of(back).data["swap"] = "turnip"
+	var got := SpecialtyModule.redeem(back, _first(back, &"growers_seedbag"))
+	t.eq(got.map(func(i: ItemInstance) -> StringName: return i.def.id), [&"turnip"], "选好换的照选的给")
+	back.dispose()
+	_close(game)
+
+
 static func frame_survey(t: TestCase, root: Window) -> void:
-	t.begin("FACTION-01 · 勘探员走一趟：开局指一个，第一个普通搜索点少一次，读档不重选")
+	t.begin("FACTION-01 · 勘探员走一趟：三类点都指，走到就指下一处；第一个普通搜索点多一次；读档不重指")
 	var game = _game(root, {"cartographers": 25})
 	var flow: GameFlow = game.flow
 	var setup = _setup(game)
-	t.check(setup.choose_specialty(&"cartographers", &"shop"), "挑商店")
+	t.check(setup.choose_specialty(&"cartographers"), "选上")
 	var run := _depart(t, game, setup)
 	var spec := SpecialtyModule.of(run)
-	t.eq(spec.hints.size(), 1, "指了一个")
-	var h: Dictionary = spec.hints[0]
-	t.eq(NodeEvents.effective_type(run.map.get_node(int(h["to"]))), &"shop", "真是商店")
-	t.check(int(h["steps"]) > 0, "写了几步")
-	t.check(SpecialtyBearing.text(game.base(), h) != "", "地图屏写得出方位：%s" % SpecialtyBearing.text(game.base(), h))
+	t.check(spec.hints.size() >= 2, "指了 %d 处" % spec.hints.size())
+	for h in spec.hints:
+		t.check(SpecialtyRoute.is_kind(run.map.get_node(int(h["to"])), StringName(String(h["kind"]))) and int(h["steps"]) > 0, "真是%s，写了几步" % h["kind"])
+		t.check(SpecialtyBearing.text(game.base(), h) != "", "地图屏写得出方位")
+	var first: Dictionary = spec.hints[0].duplicate()
+	run.travel.current_id = int(first["to"])
+	run.map.get_node(int(first["to"])).state = MapNode.State.VISITED
+	spec.effect().on_moved(spec, run.map.get_node(int(first["to"])))
+	t.check(not spec.hints.any(func(h: Dictionary) -> bool: return h["to"] == first["to"]), "到了就不再指它")
+	t.check(spec.hints.all(func(h: Dictionary) -> bool: return h["from"] == first["to"]), "步数从脚下算")
 	var rules := run.events.rules.search
 	var ids: Array = run.map.node_ids().filter(func(id: int) -> bool:
-		return run.map.get_node(id).type == &"search" and not ResourceNodes.is_resource(run.map.get_node(id)) and id != run.travel.current_id)
-	var seen: Array[int] = []
+		return spec.effect().is_plain_search(run.map.get_node(id)) and id != run.travel.current_id)
+	var more: Array[int] = []
 	for id in [ids[0], ids[1], ids[0]]:
 		var s := SearchSession.new(run.map.get_node(id), rules, run.items, RandomNumberGenerator.new())
 		run.events.search_opened.emit(run.map.get_node(id), s)
-		seen.append(s.max_total() - s.extra_searches)
-	t.eq(seen, [rules.max_searches - 1, rules.max_searches, rules.max_searches - 1] as Array[int], "第一个少一次，第二个照旧，回到第一个还是少")
+		more.append(s.extra_searches)
+	t.eq([more[0] - more[1], more[2]], [1, more[0]], "第一个多一次，第二个照旧，回到第一个还是多")
 	var again := RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
 	var back := SpecialtyModule.of(again)
-	t.check(back != null and back.started and back.faction == &"cartographers" and back.pick == &"shop" and back.hints == spec.hints and back.data == spec.data, "读档原样，不重选、不重指")
+	t.check(back != null and back.started and back.faction == &"cartographers" and back.hints == spec.hints and back.data == spec.data, "读档原样，不重指")
 	again.dispose()
 	_end(t, game, true)
 	flow.finish_result()
 	flow.new_run()
 	t.eq(game.base().spec_faction, &"cartographers", "下一局默认沿用")
-	t.eq(game.base().spec_pick, &"shop", "连挑的那种")
 	_close(game)
-
-	t.begin("FACTION-01 · 勘探员：没有目标、没有能扣的次数就不能选")
-	var eff := Specialties.effect_of(&"cartographers")
-	var g := MapGraph.new()
-	var node := MapNode.new()
-	node.id = 1
-	node.type = &"search"
-	g.add_node(node)
-	var r := NodeRules.new()
-	r.search = SearchRules.new()
-	r.search.max_searches = 3
-	t.check(eff.why({"graph": g, "rules": r}, &"shop") != "", "没有商店")
-	var shop := MapNode.new()
-	shop.id = 2
-	shop.type = &"shop"
-	g.add_node(shop)
-	t.eq(eff.why({"graph": g, "rules": r}, &"shop"), "", "有商店就行")
-	r.search.max_searches = 1
-	t.check(eff.why({"graph": g, "rules": r}, &"shop") != "", "只能搜一次的不能扣")
-	r.search.max_searches = 3
-	node.type = &"battle"
-	t.check(eff.why({"graph": g, "rules": r}, &"shop") != "", "没有普通搜索点")
-	var s1 := SearchSession.new(node, SearchRules.new(), null, RandomNumberGenerator.new())
-	s1.rules.max_searches = 1
-	s1.fewer_searches = 1
-	t.eq(s1.max_total(), 1, "最少留一次")
 
 
 static func frame_rescue(t: TestCase, root: Window) -> void:
-	for give in [true, false]:
-		t.begin("FACTION-01 · 随行救护走一趟（%s）" % ("给了" if give else "没给"))
-		var game = _game(root, {"greylamp": 25})
-		var flow: GameFlow = game.flow
-		var setup = _setup(game)
-		t.check(setup.choose_specialty(&"greylamp"), "选随行救护")
-		t.eq(setup.can_depart() != "" or setup.needs_spawn(), true, "没带口粮")
-		var food := _bring(setup, &"ration")
-		t.check(food != null and setup.reserved() == food, "带上口粮就封它")
-		var had := _count(flow, &"ration")
-		var run := _depart(t, game, setup)
-		t.check(food == null or not food.state.has(ItemInstance.RESERVED_KEY) or run.board.get_item(food.uid) == food, "局外的那份不留记号")
-		var kept := _first(run, &"ration")
-		t.check(kept != null and kept.is_reserved(), "局内封着")
-		if kept == null:
-			_close(game)
-			continue
-		t.check(not FoodModule.can_eat(run, kept), "不能吃")
-		t.check(kept.is_locked_by_player(), "不能卖、不能丢")
-		var rests: Array = run.map.node_ids().filter(func(id: int) -> bool: return run.map.get_node(id).type == &"rest")
-		t.check(rests.size() >= 2, "图上有两处休息点")
-		var here := run.map.get_node(rests[0])
-		if give:
-			t.check(run.hooks.rescue_ready(here, &"extract"), "第一处休息点能给")
-			SpecialtyModule.of(run).effect().on_moved(SpecialtyModule.of(run), here)
-			t.check(not run.hooks.rescue_ready(run.map.get_node(rests[1]), &"extract"), "第二处就不行了")
-			t.check(run.hooks.rescue_give(here, &"extract"), "给出去")
-			t.check(_first(run, &"ration") == null, "口粮没了")
-			t.eq(NodeEvents.effective_type(run.map.get_node(int(SpecialtyModule.of(run).hints[0]["to"]))), &"extract", "指的是撤离点")
-			t.check(not run.hooks.rescue_ready(here, &"rest"), "只能换一次")
-		else:
-			t.eq(SpecialtyModule.of(run).rows().size(), 1, "状态里写着封存的口粮")
-		_end(t, game, true)
-		flow.finish_result()
-		flow.store_all()
-		t.eq(_count(flow, &"ration"), had + (0 if give else 1), "没给的照常带回")
-		for it: ItemInstance in flow.meta.warehouse.items():
-			t.check(not it.is_reserved(), "回了营地没有记号")
-		_close(game)
+	t.begin("FACTION-01 · 随行救护走一趟：不用带口粮，每个休息点帮一次")
+	var game = _game(root, {"greylamp": 25})
+	var setup = _setup(game)
+	t.check(setup.choose_specialty(&"greylamp"), "选随行救护")
+	t.check(not setup.can_depart().contains(Names.of(game.flow.items.get_def(&"ration"))), "没带口粮也能走")
+	var run := _depart(t, game, setup)
+	var rests: Array = run.map.node_ids().filter(func(id: int) -> bool: return run.map.get_node(id).type == &"rest" and id != run.travel.current_id)
+	t.check(rests.size() >= 2, "图上有两处休息点")
+	var m := SpecialtyModule.of(run)
+	for i in 2:
+		var here := run.map.get_node(rests[i])
+		t.check(run.hooks.rescue_ready(here, &"extract") and run.hooks.rescue_give(here, &"extract"), "第 %d 处：帮了" % (i + 1))
+		t.eq(NodeEvents.effective_type(run.map.get_node(int(m.hints[0]["to"]))), &"extract", "指的是撤离点")
+		t.eq(m.hints.size(), 1, "只留最新问来的")
+		t.check(not run.hooks.rescue_ready(here, &"rest"), "同一处只有一次")
+	var other := run.map.get_node(run.map.node_ids().filter(func(id: int) -> bool: return NodeEvents.effective_type(run.map.get_node(id)) != &"rest")[0])
+	t.check(not run.hooks.rescue_ready(other, &"extract"), "别的点没有")
+	_close(game)
 
 
 static func frame_rest_options(t: TestCase, root: Window) -> void:
-	t.begin("FACTION-01 · 休息点的选项：带着口粮第一次到才出现两条，不带专精没有")
+	t.begin("FACTION-01 · 休息点的选项：带着专精第一次到就有两条，选完得 1 份口粮；不带专精没有")
 	var game = _game(root, {"greylamp": 25})
 	var flow: GameFlow = game.flow
 	var def: EventDef = flow.event_defs[&"rest_default"]
@@ -321,7 +307,6 @@ static func frame_rest_options(t: TestCase, root: Window) -> void:
 		var setup = _setup(game)
 		if with:
 			setup.choose_specialty(&"greylamp")
-		_bring(setup, &"ration")
 		var run := _depart(t, game, setup)
 		var id: int = run.map.node_ids().filter(func(i: int) -> bool: return run.map.get_node(i).type == &"rest")[0]
 		run.map.get_node(id).content["event"] = "rest_default"
@@ -332,6 +317,7 @@ static func frame_rest_options(t: TestCase, root: Window) -> void:
 		if with:
 			t.check(run.events.choose(def.options.find(open[1])), "选「问撤离点」")
 			t.eq(SpecialtyModule.of(run).hints.size(), 1, "记下了")
+			t.check((run.board.items() + run.storage.items()).any(func(i: ItemInstance) -> bool: return i.def.id == &"ration"), "得了口粮")
 			t.check(not NodeEvents.rest_part_used(run.map.get_node(id), &"rest"), "不算用掉休息")
 		run.fail(&"time_out")
 		flow.resume()
