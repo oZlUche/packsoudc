@@ -46,7 +46,7 @@ func todo() -> Array:
 	var out: Array = []
 	var m := flow.meta
 	if m.has_pending_board():
-		out.append([UiText.t("meta.todo_loot"), UiText.count(m.board.item_count(), "unit.item"), "warehouse"])
+		out.append([UiText.t("meta.todo_loot"), UiText.count(m.haul().size(), "unit.item"), "warehouse"])
 	if not flow.commissions_visible():
 		return out
 	if flow.nursery_ripe():

@@ -279,6 +279,8 @@ func _fit() -> void:
 	var side := floorf((_room.x - rack_w - 2.0 * GAP) * 0.5)
 	_left_col.custom_minimum_size.x = side
 	_right_col.custom_minimum_size.x = side
+	tools.fit(side)
+	TextFit.shrink_line(panel.tidy_row(), side)
 	var box := _right_frame.get_theme_stylebox("panel")
 	var pad := Vector2(box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT), box.get_margin(SIDE_TOP) + box.get_margin(SIDE_BOTTOM))
 	var feet := FOOT_H + ROW_GAP + (0.0 if _dual else FOOT_H + ROW_GAP)
