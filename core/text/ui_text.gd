@@ -2242,13 +2242,7 @@ const TEXT := {
 	"card.desc_carry": {"zh": "负重上限越高，能背的东西越多。进入吃力状态后，耐力回复会变慢。", "en": "A higher Load limit lets you carry more. Becoming Burdened slows Stamina recovery."},
 	"card.desc_vitality": {"zh": "体力在各场战斗之间保留。战斗失利可能损失体力，体力耗尽就会战败。", "en": "Vitality carries over between battles. Losing a fight can cost Vitality. If it runs out, your run ends in defeat."},
 	# ui/game/level_up_panel.gd、ui/hud/widgets/level_widget.gd（372）
-	"level.title": {"zh": "升到 %d 级", "en": "Level %d"},
-	"level.title_opening": {"zh": "选一张质变牌", "en": "Pick a Transformation"},
-	"level.pick_of": {"zh": "这一张是第 %d 级的", "en": "This pick is for level %d"},
 	"level.convert_pick": {"zh": "改信重选：还剩 %d 次", "en": "Conversion repick: %d left"},
-	"level.left": {"zh": "还要选 %d 次", "en": "%d more to pick"},
-	"level.qual_opening": {"zh": "进入对局：选一张质变牌", "en": "Run start: pick a Transformation"},
-	"level.qual_of": {"zh": "第 %d 级：选一张质变牌", "en": "Level %d: pick a Transformation"},
 	"level.qual_faithless": {"zh": "无信者：这一次改为多选一张通用牌", "en": "Faithless: pick one more general card instead"},
 	"level.qual_none": {"zh": "没有能选的质变牌：这一次改为多选一张通用牌", "en": "No Transformation available: pick one more general card instead"},
 	"level.kind_qual": {"zh": "质变", "en": "Transformation"},

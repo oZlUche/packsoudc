@@ -255,14 +255,14 @@ static func frame_pick_cards(t: TestCase, root: Window) -> void:
 	title.size = title.get_combined_minimum_size()
 	body.size.x = LevelPickPanel.CARD_W - 28
 	UiTheme.set_rich(body, "[center]After taking damage, record all damage taken for 3 seconds, then gain Armor equal to 50% of it; 10 second cooldown[/center]")
-	var room := LevelPickPanel.CARD_H - LevelPickPanel.LAYER_BOTTOM - 18.0 - (LevelPickPanel.MEDALLION_TOP + LevelPickPanel.MEDALLION + 8.0) - title.size.y - 6.0
+	var room := LevelPickPanel.CARD_H - LevelPickPanel.LAYER_BOTTOM - LevelPickPanel.LAYER_H - (LevelPickPanel.MEDALLION_TOP + LevelPickPanel.MEDALLION + 8.0) - title.size.y - 6.0
 	var before := body.get_content_height()
 	panel._fit_body(body, title)
 	var card := panel.find_child("Card0", true, false) as Control
 	var layer := card.get_node("Layer") as Control
 	var grown := card.custom_minimum_size.y - LevelPickPanel.CARD_H
 	t.check(body.get_content_height() < before and body.get_content_height() <= room + grown, "长说明先缩字号、还不够卡片加高（%d → %d，可用 %.0f + 加高 %.0f）" % [before, body.get_content_height(), room, grown])
-	t.check(is_equal_approx(layer.position.y + 18.0 + LevelPickPanel.LAYER_BOTTOM, card.custom_minimum_size.y), "层数那行跟着挪到新的下沿")
+	t.check(is_equal_approx(layer.position.y + LevelPickPanel.LAYER_H + LevelPickPanel.LAYER_BOTTOM, card.custom_minimum_size.y), "层数那行跟着挪到新的下沿")
 	# 测试报告 v8.87：英文大字号下长牌名（Break Momentum+、Work at Sunrise+）横向撑出卡边 —— 牌名折行，这一栏不比卡里的宽
 	var wide: Array[String] = []
 	for cid in lv.rules().card_ids():

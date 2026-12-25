@@ -1,0 +1,109 @@
+extends SceneTree
+## 局内几处界面的截图（升级、节点事件、结算、战斗、回放），一次一种，直接进那个环节（[NodeTrial]），不跑整局：
+##     xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --rendering-driver opengl3 -s res://tools/run_screens_shot.gd -- <输出目录> <要截的，用 , 隔开> [zh|en]
+## 存档写在自己的一份里
+
+const PREFIX := "user://run_screens_shot"
+const SIZE := Vector2i(1600, 900)
+var out := ""
+var game: Node = null
+var flow: GameFlow = null
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	out = args[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	if args.size() > 2:
+		UiText.lang = args[2]
+	var text := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if text != "":
+		UiTheme.pinned_text_size = StringName(text)
+		UiTheme.set_text_size(StringName(text))
+	GameDirector.preloads_allowed = false
+	GameDirector.fades_allowed = false
+	_go.call_deferred(args[1].split(","))
+
+
+func _go(names: PackedStringArray) -> void:
+	for n in names:
+		await call("_" + n)
+	quit()
+
+
+func _wait(k: int) -> void:
+	for i in k:
+		await process_frame
+
+
+func _shot(name: String, k := 20) -> void:
+	await _wait(k)
+	root.get_texture().get_image().save_jpg("%s/%s.jpg" % [out, name], 0.9)
+	print("SHOT ", name)
+
+
+## 开一次试用，人站在那个点上（教程都算看过）
+func _enter(spec: Dictionary) -> void:
+	if game != null:
+		game.queue_free()
+		await _wait(2)
+	for path in ["_run.json", "_meta.json", "_settings.json"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(PREFIX + path))
+	game = load("res://ui/game/game.tscn").instantiate()
+	game.save_path = PREFIX + "_run.json"
+	game.meta_path = PREFIX + "_meta.json"
+	game.settings_path = PREFIX + "_settings.json"
+	var lang := UiText.lang
+	root.add_child(game)
+	current_scene = game
+	UiText.lang = lang
+	root.size = SIZE
+	await _wait(3)
+	flow = game.flow
+	flow.meta.pace = {}
+	for d in DirAccess.get_files_at("res://data/authoring/coach"):
+		flow.meta.coach_seen.append(d.get_basename())
+	var why := NodeTrial.enter(flow, spec)
+	if why != "":
+		push_error(why)
+	await _wait(20)
+
+
+## 地图上升级：平常一次、连升几级、质变一屏摊开、选牌时开着背包
+func _level() -> void:
+	await _enter({"kind": "search", "faith": "earth"})
+	flow.choose_event(1)
+	await _wait(10)
+	print("SCREEN ", flow.screen)
+	var lv := LevelModule.of(flow.run)
+	var map: Control = game.base()
+	lv.gain(float(lv.rules().total_for(4)) + 1.0, &"shot")
+	map.show_level_pick()
+	await _shot("level_normal")
+	map.toggle_bag()
+	await _shot("level_bag")
+	map.toggle_bag()
+	lv.gain(float(lv.rules().total_for(7)) - lv.xp + 1.0, &"shot")
+	for i in 5:
+		var panel: LevelPickPanel = map._level_pick_panel
+		if panel == null or bool(lv.current_pick().get("qual", false)):
+			break
+		panel.choose(0)
+		await _wait(3)
+		if i == 1:
+			await _shot("level_queue")
+	await _shot("level_qual")
+
+
+## 开局那次质变摊开十张（字号照 PACKSDC_TEXT_SIZE）
+func _level10() -> void:
+	await _enter({"kind": "search", "faith": "earth"})
+	flow.choose_event(1)
+	await _wait(10)
+	var lv := LevelModule.of(flow.run)
+	lv.gain(float(lv.rules().total_for(6)) + 1.0, &"shot")
+	lv.picks_done = 5
+	lv.offer_qual = true
+	lv.offer_ids.assign(lv.rules().card_ids().filter(func(c: StringName) -> bool: return lv.rules().is_qual(c) and lv.rules().god_of(c) == &"earth").slice(0, 10).map(func(c: StringName) -> String: return String(c)))
+	game.base().show_level_pick()
+	await _shot("level10", 30)
