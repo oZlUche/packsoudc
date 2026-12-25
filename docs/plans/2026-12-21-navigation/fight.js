@@ -33,8 +33,7 @@ const who=(f,side)=>side?f.name:'安德烈乌斯';
 function plate(f,side,extra=''){return `<div class="plate">${pic(face(f,side),46)}<div><h2>${who(f,side)}</h2></div><i></i>${extra}</div>`}
 function bars(f,t,side){
  const hp=now(f,t,side,'hp'),st=now(f,t,side,'stamina'),[mh,ms]=f.max[side];
- const hit=f.dmg.filter(d=>d[1]===side&&d[0]<=t&&d[0]>t-.45&&d[3]>0).slice(-3).map(d=>`−${d[3]}`).join('　');
- return `<div class="bar hp"><span style="width:${hp/mh*100}%"></span><b>${hp} / ${mh}</b><em>${t>0&&t<f.dur?hit:''}</em></div><div class="bar st"><span style="width:${st/ms*100}%"></span><b>${st} / ${ms}</b></div>`;
+ return `<div class="bar hp"><span style="width:${hp/mh*100}%"></span><b>${hp} / ${mh}</b></div><div class="bar st"><span style="width:${st/ms*100}%"></span><b>${st} / ${ms}</b></div>`;
 }
 function chips(f,t,side){
  const own=f.block[side]?`<span class="chip" data-tip="格挡 ${f.block[side]}">${pic('ui/effects/axis_block_pos',24)}${f.block[side]}</span>`:'';
