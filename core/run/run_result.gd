@@ -65,6 +65,8 @@ var camp_coins: int = 0
 var tickets: Dictionary = {}
 ## 背出去的：撤离时棋盘上的全部（含包）。战败为空
 var carried: Array[ItemInstance] = []
+## 归还的随身包（星轨仪、机关匣……）：不归玩家，结算棋盘上照原位摆着，托着里面的东西（[method MetaState.absorb]）。战败为空
+var lent_bags: Array[ItemInstance] = []
 ## 棋盘多大（带回局外时原样重建）
 var board_size: Vector2i = Vector2i.ZERO
 ## carried 的价值之和（6.4）
@@ -317,6 +319,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.value += ItemValue.of_in(item, state.board)     # 209：百宝囊里的按倍率
 				r.loot_net += ItemValue.net_in(item, state.board)     # 319：扣掉本金
 		_redeem_loans(state, r)
+		r.lent_bags = _lent_bags(state)
 	if safe != null and safe.inventory != null:
 		r.safe_size = safe.inventory.size
 		for inst in safe.inventory.items():
@@ -329,6 +332,21 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.safe_net += ItemValue.net_in(item, null)     # 319
 			r.safe_layout.append({"def": item.def, "origin": item.origin, "rotation": item.rotation})
 	return r
+
+
+## 要还的包各抄一份，钉在原位；不动这一局的实例
+static func _lent_bags(state: RunState) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for bag: ItemInstance in state.board.bags():
+		if state._merchant_owns(bag.uid) or not (_set_aside(state, bag) or _on_loan(state, bag)):
+			continue
+		var copy := ItemInstance.create(bag.def, bag.rotation)
+		copy.origin = bag.origin
+		copy.state = bag.state.duplicate(true)
+		copy.state.erase(ItemInstance.BASIS_KEY)
+		copy.set_pinned(true)
+		out.append(copy)
+	return out
 
 
 ## FACTION-01：阵营专精借来的箱子本体回收；还在棋盘上的，封着的东西兑成实物带回（来源账照原编号接）

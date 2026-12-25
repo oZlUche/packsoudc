@@ -2232,13 +2232,14 @@ func _open_confirm(node: MapNode) -> void:
 	if comm != null:
 		for w in comm.ways():     # NOTE-02：是不是指定的那一处
 			ledger.add_row(UiText.t("commission.way"), StatusSlate.way_text(self, w))
-	var left := _run.storage.item_count()
+	var ground := StorageWarning.left_behind(_run)
+	var left := ground.size()
 	if left > 0:
 		var rare := 0
-		for inst in _run.storage.items():
+		for inst in ground:
 			if (inst as ItemInstance).def.rarity >= 2:
 				rare += 1
-		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(_run.storage.items()), UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
+		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, StorageWarning.worth(ground), UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
 	var pawned := PawnBoard.left(_run)
 	if pawned > 0:     # PAWN-01：离开前提醒一次，没赎的归商人
 		ledger.add_row(UiText.t("map.row_pawn"), UiText.tn("map.row_items", pawned) % [pawned, PawnBoard.left_value(_run), ""], UiPalette.STAMINA)

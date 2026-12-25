@@ -214,6 +214,11 @@ func choose_sort(mode: int) -> void:
 
 
 ## 226 批一：回话 —— 告示卷轴（本地那行字删了）
+## 结算页也借它说一句
+func say(text: String) -> void:
+	_say(text)
+
+
 func _say(text: String) -> void:
 	_last_said = text
 	NoticeLayer.post(self, text)
@@ -415,7 +420,7 @@ func tidy() -> bool:
 func quick_move(view: ContainerView, uid: int) -> bool:
 	var from := view.container() if view != null else null
 	var inst := from.get_item(uid) if from != null else null
-	if inst == null:
+	if inst == null or from == _meta.board and inst.is_pinned():     # 随身包要还，留在原位
 		return false
 	var ok := false
 	if from == _meta.board and BagRack.holds(inst.def):     # 225：包 → 包架（空包才行）
@@ -444,7 +449,7 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 ## 带回来的背包上一件：置入仓库 / 收进包架（包）→ 锁定
 func board_actions(uid: int) -> Array:
 	var inst := _meta.board.get_item(uid) if _meta.board != null else null
-	if inst == null:
+	if inst == null or inst.is_pinned():
 		return []
 	var bag := BagRack.holds(inst.def)
 	var quick := ItemActions.make(&"quick", UiText.t("act.to_rack" if bag else "act.store"), func(): quick_move(_board_view, uid))

@@ -12,9 +12,8 @@ static func _messengers(m: MetaState) -> int:
 	var n := m.rack.count_of(GameFlow.MESSENGER_ID) if m.rack != null else 0
 	for raw in m.warehouse.items() + m.reward_pending:
 		n += 1 if (raw as ItemInstance).def.id == GameFlow.MESSENGER_ID else 0
-	if m.board != null:
-		for raw in m.board.items():
-			n += 1 if (raw as ItemInstance).def.id == GameFlow.MESSENGER_ID else 0
+	for inst in m.haul():     # 钉在结算棋盘上给里面的东西垫着的不归玩家
+		n += 1 if inst.def.id == GameFlow.MESSENGER_ID else 0
 	return n
 
 

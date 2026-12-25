@@ -50,7 +50,7 @@ static func piles(meta: MetaState, tech_defs: Array) -> Dictionary:
 		return out
 	var needed := _needed(meta, tech_defs)
 	var by := {}
-	for it: ItemInstance in meta.board.items():
+	for it: ItemInstance in meta.haul():
 		var why := keep_why(meta, it, needed)
 		if why != "":
 			(out["keep"] as Array).append({"inst": it, "why": why})
@@ -80,13 +80,13 @@ static func keep_why(meta: MetaState, inst: ItemInstance, needed: Dictionary) ->
 ## 图鉴里的次数全是这一趟带回来的这几件 = 以前没见过
 static func _first_seen(meta: MetaState, def: ItemDef) -> bool:
 	var seen := int(meta.codex.get(String(def.id), 0))
-	return seen > 0 and seen <= meta.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == def.id).size()
+	return seen > 0 and seen <= meta.haul().filter(func(i: ItemInstance) -> bool: return i.def.id == def.id).size()
 
 
 ## 追踪着的科技还缺的、手上委托这一步要交的：uid → true。仓库里已经有的先算上，只留还差的那几件（便宜的先留）
 static func _needed(meta: MetaState, tech_defs: Array) -> Dictionary:
 	var out := {}
-	var pool: Array = meta.board.items()
+	var pool: Array = meta.haul()
 	pool.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		var va := ItemValue.of_instance(a)
 		var vb := ItemValue.of_instance(b)
@@ -172,7 +172,7 @@ static func remember(meta: MetaState, ways: Dictionary) -> void:
 ## 仓库放不下 = 不 ok，什么也没动
 static func run(meta: MetaState, ways: Dictionary, ratio: float, items: ItemDatabase, tech_defs: Array) -> Dictionary:
 	var out := {"ok": false, "short": 0, "stored": 0, "sold": 0, "funds": 0, "dusted": 0, "dust": 0, "fed": 0}
-	if meta.board == null or meta.board.item_count() == 0:
+	if not meta.has_pending_board():
 		return out
 	var sorted := piles(meta, tech_defs)
 	var undo := {"board": meta.board.to_dict(), "funds": 0, "dust": 0, "uids": [], "warehouse": meta.warehouse.order_snapshot(), "store": meta.canteen.store.order_snapshot()}
@@ -222,7 +222,7 @@ static func run(meta: MetaState, ways: Dictionary, ratio: float, items: ItemData
 	if int(out["short"]) > 0:
 		revert(meta, undo, items)
 		return {"ok": false, "short": out["short"], "stored": 0, "sold": 0, "funds": 0, "dusted": 0, "dust": 0, "fed": 0}
-	for it: ItemInstance in meta.board.items():     # 货都走了，剩下全是空包
+	for it: ItemInstance in meta.haul():     # 货都走了，剩下全是空包
 		meta.board.remove(it.uid)
 		if not meta.put_bag(it):
 			push_warning("HomeTidy.run: %s 收不进包架" % it.def.id)

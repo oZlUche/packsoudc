@@ -141,8 +141,7 @@ static func frame_extract(t: TestCase, root: Window) -> void:
 
 static func _home(flow: GameFlow, id: StringName) -> bool:
 	var there := flow.meta.warehouse.items()
-	if flow.meta.board != null:
-		there.append_array(flow.meta.board.items())
+	there.append_array(flow.meta.haul())     # 钉在结算棋盘上垫着的背架要还，不算
 	return there.any(func(i: ItemInstance) -> bool: return i.def.id == id) and not there.any(R.is_rack)
 
 
