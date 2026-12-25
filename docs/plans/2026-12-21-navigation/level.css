@@ -1,0 +1,17 @@
+.lift{position:relative;display:grid;grid-template-rows:74px minmax(0,1fr) 66px;gap:14px;min-height:0}
+.steps{display:flex;align-items:center;justify-content:center;gap:0;padding:8px 18px}
+.steps span{display:grid;place-items:center;width:46px;height:46px;border:2px solid #aebfae;border-radius:50%;background:#fffefa;font-weight:650;color:#5d7167}
+.steps span.big{border-radius:6px;transform:rotate(45deg);width:40px;height:40px;margin:0 6px}.steps span.big b{transform:rotate(-45deg)}
+.steps span.done{background:#dce7dc;color:#2e6951}.steps span.on{background:#21574e;border-color:#21574e;color:#fff}
+.steps u{width:54px;height:2px;background:#bccabd}
+.cards{display:grid;gap:16px;align-items:center;justify-content:center;grid-template-columns:repeat(3,290px);min-height:0}
+.cards.spread,.lift.bag .cards.spread{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-items:stretch;gap:12px}
+.pick{height:390px;padding:0 0 14px;display:grid;grid-template-rows:36px 142px auto minmax(0,1fr) 24px;justify-items:center;text-align:center;border-radius:6px;border-color:#b9c8bc;overflow:hidden}
+.pick .kind{align-self:stretch;justify-self:stretch;display:grid;place-items:center;font-size:15px;background:var(--k);border-bottom:1px solid #0001}
+.pick>img{align-self:center}.pick>img.pale{padding:20px;border-radius:50%;background:#3b5950}.pick strong{font-size:23px;padding-bottom:8px}.pick p{padding:0 18px;line-height:1.55}
+.k属性{--k:#e7e0c9}.k武器{--k:#ecd6cb}.k探索{--k:#d2e1e4}.k大地之神{--k:#dde3c4}
+.spread .pick{height:auto;grid-template-rows:auto minmax(0,1fr) auto;padding:12px 12px 9px;text-align:left;justify-items:start;gap:7px}
+.spread .pick>div{display:flex;align-items:center;gap:8px}.spread .pick strong{font-size:20px;padding:0}.spread .pick p{padding:0;font-size:16px;line-height:1.5}
+.pick.held{outline:3px solid #21574e;outline-offset:-3px}
+.keys{display:flex;align-items:center;justify-content:center;gap:10px}.keys button b{margin-left:6px}
+.bag-shade{position:absolute;inset:-13px -36px -20px;z-index:6;display:grid;place-items:center;background:#152b2480}.bag{display:grid;gap:12px;padding:12px 18px 18px}
