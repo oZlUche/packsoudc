@@ -32,7 +32,7 @@ var _syncing := false
 func setup(flow: GameFlow, font: Font) -> ForgePicker:
 	_flow = flow
 	name = "ForgePicker"
-	UiTheme.stone(self, UiTheme.ART_STONE_FRAME, 16)
+	StoneKit.dress_frame(self, 16)
 	custom_minimum_size.x = WIDTH
 	var col := UiTheme.vbox(10)
 	add_child(col)

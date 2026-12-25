@@ -19,7 +19,7 @@ var _rows: VBoxContainer = null
 func setup(p_flow: GameFlow) -> CampTodo:
 	flow = p_flow
 	name = "CampTodo"
-	UiTheme.stone(self, UiTheme.ART_STONE_FRAME, 18)
+	StoneKit.dress_frame(self, 18)
 	custom_minimum_size.x = WIDTH
 	var col := UiTheme.vbox(8)
 	add_child(col)
@@ -73,8 +73,8 @@ func refresh() -> void:
 		b.name = "Todo_" + key
 		b.size_flags_horizontal = Control.SIZE_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var n := UiTheme.make_label(String(row[1]), 18, StoneKit.GOLD if i == 0 else UiTheme.STONE_INK)
-		UiTheme.fixed_color(n, StoneKit.GOLD if i == 0 else UiTheme.STONE_INK)
+		var n := UiTheme.make_label(String(row[1]), 18, UiKit.ON_BRONZE if i == 0 else UiKit.LIGHT)     # 数写在青铜键和木键上：浅字
+		UiTheme.fixed_color(n, UiKit.ON_BRONZE if i == 0 else UiKit.LIGHT)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
