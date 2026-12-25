@@ -96,6 +96,7 @@ func refresh() -> void:
 	for fid in Pantheon.gods(flow.faith_defs):
 		row.add_child(_shrine(fid) if mode == PICK else _temple(fid))
 	if mode == VIEW:
+		_body.add_child(_gap("Ledge", 6.0))     # CHK-1225-32：给资料板上面那道石棱让出位置
 		_body.add_child(_info())
 		_body.add_child(_unlock_bar())
 		_body.add_child(_gap("Steps", PantheonFacade.FOOT - 18.0))     # 台阶占的高
@@ -305,7 +306,8 @@ func _temple(fid: StringName) -> Control:
 	b.name = "Temple_" + String(fid)
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(TEMPLE_W, TEMPLE_H + NAME_H + STATE_H)
+	# CHK-1225-32：名字和状态两行的高跟字号档走，大字号不再压到下面的石棱
+	b.custom_minimum_size = Vector2(TEMPLE_W, TEMPLE_H + maxf(NAME_H, UiTheme.sz(22) * 1.5 + 2.0) + maxf(STATE_H, UiTheme.sz(15) * 1.5 + 6.0))
 	b.tooltip_text = temple_tip(fid)
 	b.pressed.connect(select.bind(fid))
 	var col := UiTheme.vbox(4)
@@ -348,6 +350,7 @@ func _temple(fid: StringName) -> Control:
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(nm)
+	TextFit.shrink_label(nm, TEMPLE_W + 24.0, UiTheme.sz(22), 14)     # CHK-1225-32：长名字缩到神龛宽以内
 	if not open:     # 能拜访 / 还没落成
 		var built := flow.temple_ready(fid)
 		var st := UiTheme.make_label(UiText.t("pantheon.can_visit") if built and flow.can_visit(fid) else ("" if built else UiText.t("pantheon.not_built_short")), 15, NAME_PICKED if built else NAME_LOCKED)

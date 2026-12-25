@@ -18,6 +18,7 @@ var extras: HBoxContainer = null
 var tabs: HBoxContainer = null
 var tab_keys: Dictionary = {}
 var _title: Label = null
+var _keys: Array[Button] = []
 var _camp: Callable
 var _up: Callable
 
@@ -59,7 +60,24 @@ func setup(on_back: Callable, on_nav: Callable, on_system: Callable) -> CampBar:
 	_title.name = "Text"
 	_title.theme_type_variation = UiKit.LABEL_SUBTITLE
 	sort_children.connect(queue_redraw)
+	ready.connect(func() -> void: get_viewport().size_changed.connect(fit))
 	return self
+
+
+## CHK-1225-31：一排牌比屏宽（英文、图书馆五个页签、大字号）就一起缩字，先缩键再缩页名，缩到放得下或最小 12 号
+func fit() -> void:
+	if not is_inside_tree():
+		return
+	var room := get_viewport_rect().size.x - 2.0 * maxf(global_position.x, 16.0)
+	var base := UiTheme.sz(UiKit.SIZE_KEY)
+	_title.theme_type_variation = UiKit.LABEL_SUBTITLE
+	for fs in range(base, 11, -1):
+		for b: Button in _keys:
+			b.add_theme_font_size_override("font_size", fs)
+		if fs <= base - 3:
+			_title.theme_type_variation = UiKit.LABEL_NAME
+		if get_combined_minimum_size().x <= room:
+			return
 
 
 ## 一块木挂牌（读数、钱袋）
@@ -96,6 +114,7 @@ func _key(text: String, handler: Callable) -> Button:
 	b.custom_minimum_size = Vector2(0, 46)
 	b.add_theme_font_size_override("font_size", UiTheme.sz(UiKit.SIZE_KEY))
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_keys.append(b)
 	return b
 
 
@@ -103,6 +122,7 @@ func _key(text: String, handler: Callable) -> Button:
 func show_page(p_title: String, at_camp: bool) -> void:
 	_title.text = p_title
 	back_btn.visible = not at_camp
+	fit.call_deferred()
 
 
 func title() -> String:
@@ -137,9 +157,11 @@ func show_tabs(key: String, up: Callable, up_name: String) -> void:
 	tabs.visible = true
 	for k: String in tab_keys:
 		(tab_keys[k] as Button).set_pressed_no_signal(k == key)
+	fit.call_deferred()
 
 
 func hide_tabs() -> void:
 	_up = Callable()
 	back_btn.text = "◂ " + UiText.t("meta.camp")
 	tabs.visible = false
+	fit.call_deferred()
