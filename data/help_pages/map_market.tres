@@ -10,7 +10,7 @@ display_names = {
 "en": "The Empty Market"
 }
 group = &"map_region"
-order = 41
+order = 42
 text = "摊子都在，人不在。看中什么，把自己的东西放到台面上，价钱够了就能拿走。多放不找零。
 
 也可以直接拿走。拿得越多，离开的路上越容易碰上东西。"

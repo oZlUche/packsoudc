@@ -1,0 +1,138 @@
+{
+  "id": "post_road",
+  "display_name": "旧驿道",
+  "display_names": {
+    "en": "Old Post Road"
+  },
+  "map_source": {
+    "generator_id": "tower",
+    "generator_config": {
+      "type": "TowerMapConfig",
+      "base_width": 5,
+      "one_way": false,
+      "danger_by_row": [
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "rules": {
+        "type_weights": {
+          "battle": 3.6,
+          "search": 3.6,
+          "event": 2,
+          "random": 2,
+          "elite": 1.44,
+          "chest": 1
+        },
+        "quota": {
+          "shop": [
+            0,
+            1
+          ],
+          "rest": [
+            0,
+            1
+          ],
+          "elite": [
+            0,
+            2
+          ]
+        },
+        "coverage": {
+          "rest": 4,
+          "shop": 6
+        },
+        "no_adjacent": [
+          [
+            "elite",
+            "elite"
+          ],
+          [
+            "shop",
+            "shop"
+          ]
+        ],
+        "extract_min_distance": 2,
+        "mandatory_types": [
+          "elite",
+          "shop",
+          "rest"
+        ],
+        "extract_rows": [
+          3
+        ],
+        "extract_count": [
+          1,
+          1
+        ]
+      },
+      "scales": [
+        {
+          "id": "small",
+          "display_name": "小型",
+          "display_names": {
+            "en": "Small"
+          },
+          "base_width": 4,
+          "step_limit": 24
+        },
+        {
+          "id": "medium",
+          "display_name": "中型",
+          "display_names": {
+            "en": "Medium"
+          },
+          "step_limit": 38,
+          "base_width": 5
+        },
+        {
+          "id": "large",
+          "display_name": "大型",
+          "display_names": {
+            "en": "Large"
+          },
+          "base_width": 7,
+          "coverage": {
+            "rest": 5,
+            "shop": 7
+          },
+          "step_limit": 54
+        }
+      ],
+      "produce": {
+        "crafted": 1.5,
+        "beast_part": 1.2
+      },
+      "material_nodes": {
+        "remains": 2
+      },
+      "shrink_per_row": 0,
+      "floors": 5,
+      "entry_count": 1
+    }
+  },
+  "enemy_pool": "post_road",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "encumbrance_rules": "standard",
+  "node_rules": "standard",
+  "spot_share": 0.2,
+  "hands_share": 0.2,
+  "sky_event_share": 0.6,
+  "later_share": 0.3,
+  "economy_rules": "standard",
+  "order": 10,
+  "requires_unlock": "prologue2_done",
+  "main_role": "stage",
+  "boss_ticket": "ticket_elite",
+  "rules": [
+    "一片横竖相通的旧驿道，上下都能走。首领在最远的那头。",
+    "沿路只有一处撤离点，要付钱，一直开着。",
+    "驿站的车夫丢了车轴。帮他拿回来、装到车场的货车上，过 6 点倒计时，就能随时回车场坐车离开，不收钱。"
+  ],
+  "departure_event": "briefing_legion",
+  "step_limit": 38,
+  "wagon_rule": {}
+}

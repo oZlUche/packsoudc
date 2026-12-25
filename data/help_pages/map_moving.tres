@@ -10,7 +10,7 @@ display_names = {
 "en": "Moving Day"
 }
 group = &"map_region"
-order = 42
+order = 43
 text = "屋里的家当装上板车，运走。车上贴着几张纸条，写着主人想怎么放。
 
 照做的纸条越多，挑谢礼时能挑的越好。装满整排还有零钱。"

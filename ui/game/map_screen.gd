@@ -728,8 +728,7 @@ func _sync_station() -> void:
 			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
 			if house_tag != "":
 				tags[int(_run.root_house.node)] = house_tag
-		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
-			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
+		tags.merge(WaysOutText.wagon_tags(WagonModule.of(_run)), true)     # WAGON-01
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		tags.merge(ErrandHunter.labels(_run))     # HUNTER-04
 		tags.merge(FellMark.marks(_run))     # FELL-01
@@ -1022,11 +1021,13 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	_hud_host.notice(line)
 
 
-#region EXTRACT-01 顺路的货车、信号烟
-var _ways_out: VBoxContainer = null     # 「搭车」「点信号烟」上下排在一起
+#region WAGON-01 旧驿道的货车、EXTRACT-01 信号烟
+var _ways_out: VBoxContainer = null     # 货车、信号烟的键上下排在一起
 var _wagon_button: Button = null
 var _smoke_button: Button = null
 var _smoke_note := -1
+## 货车说到哪一步了（拿回车轴、能走了各说一声）；空 = 刚进这一屏，先记下不说
+var _wagon_told := ""
 
 
 func _ways_out_key(key_name: String, act: Callable) -> Button:
@@ -1046,15 +1047,24 @@ func _ways_out_key(key_name: String, act: Callable) -> Button:
 	return b
 
 
-## 站在货车旁亮出「搭车」；带着信号烟、点得着时亮出「点信号烟」，点着以后换成「接着等」
+## 货车三个点上各有一颗键：接活、装车轴、坐车离开；带着信号烟、点得着时亮出「点信号烟」，点着以后换成「接着等」
 func _sync_ways_out() -> void:
 	var free := _map_available() and _coach == null
-	var ride := free and RoadWagon.can_board(_run)
-	if ride and _wagon_button == null:
-		_wagon_button = _ways_out_key("WagonKey", open_wagon)
-		_wagon_button.text = WaysOutText.tx("ride")
+	var m := WagonModule.of(_run)
+	var act := "" if m == null or not free else ("take" if m.can_take() else ("start" if m.can_start() else ("leave" if m.can_leave() else "")))
+	if act != "" and _wagon_button == null:
+		_wagon_button = _ways_out_key("WagonKey", wagon_act)
 	if _wagon_button != null:
-		_wagon_button.visible = ride
+		_wagon_button.visible = act != ""
+		_wagon_button.disabled = not flow.writable()
+		if act != "":
+			_wagon_button.text = WaysOutText.tx("key_start") % m.rule.wait if act == "start" else WaysOutText.tx("key_" + act)
+	if m != null and free:
+		var now := "ready" if m.left() == 0 else ("axle" if m.taken and m.won and m.left() < 0 else "none")
+		if _wagon_told != "" and now != _wagon_told and now != "none":
+			say(WaysOutText.tx("said_" + now))
+			_note("　" + WaysOutText.tx("said_" + now))
+		_wagon_told = now
 	var lit := SignalSmoke.burning(_run)
 	var p := SignalSmoke.preview(_run) if free and not lit else {}
 	var show_smoke: bool = free and (SignalSmoke.can_wait(_run) if lit else p["shown"])
@@ -1088,8 +1098,9 @@ func _maybe_hint() -> void:
 
 func first_things() -> Array:
 	var out: Array = []
-	if RoadWagon.visible_to_player(_run):
-		out.append([CodexMet.WAYS_OUT, _view.node_rect.bind(int(_run.wagon.node))])
+	var m := WagonModule.of(_run)
+	if m != null and not m.taken:
+		out.append([CodexMet.WAYS_OUT, _view.node_rect.bind(int(m.spots[WagonModule.POST]))])
 	if _smoke_button != null and _smoke_button.visible:
 		out.append([&"smoke", FirstMetNote.rect_of.bind(_smoke_button)])
 	if SideAreas.is_side(_run.chapter):
@@ -1103,8 +1114,45 @@ func first_things() -> Array:
 	return out
 
 
-func open_wagon() -> bool:
-	return _map_available() and flow.open_wagon()
+## 货车的键：装车轴直接做，接活和离开先问一声
+func wagon_act() -> bool:
+	var m := WagonModule.of(_run)
+	if m == null or not _map_available():
+		return false
+	if m.can_start():
+		return wagon_do()
+	var act := "take" if m.can_take() else ("leave" if m.can_leave() else "")
+	if act == "":
+		return false
+	_confirm = _shade(0.7, true)
+	_confirm.name = "WagonAsk"
+	var panel := _modal_panel(WaysOutText.tx("post" if act == "take" else "wagon"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(12)
+	panel.content.add_child(col)
+	col.add_child(_wrapped(WaysOutText.tx("ask_" + act), 16, UiPalette.FG, 420))
+	var keys := _hbox(8)
+	col.add_child(keys)
+	var go := ScrollKey.primary(WaysOutText.tx("yes_take" if act == "take" else "key_leave"), wagon_do)
+	go.name = "Go"
+	keys.add_child(go)
+	keys.add_child(ScrollKey.make(WaysOutText.tx("no_" + act), cancel_extract))
+	return true
+
+
+func wagon_do() -> bool:
+	cancel_extract()
+	var m := WagonModule.of(_run)
+	var did := flow.wagon_act()
+	if did == "":
+		return false
+	if did != "leave" and is_inside_tree():
+		_wagon_told = ""     # 这一步的话在下面说过了
+		var line := WaysOutText.tx("said_start") % m.rule.wait if did == "start" else WaysOutText.tx("said_axle" if m.won else "said_take")
+		_after_move()
+		say(line)
+		_note("　" + line)
+	return true
 
 
 ## 点烟先问一声（写明等多久、走开就作废）；已经点着就接着等
@@ -3306,8 +3354,8 @@ func node_tip_text(id: int) -> String:
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
 	if library == "":
 		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
-	if library == "" and RoadWagon.visible_to_player(_run) and int(_run.wagon.node) == id:
-		library = WaysOutText.wagon_tip(_run)     # EXTRACT-01
+	if library == "":
+		library = String(WaysOutText.wagon_tags(WagonModule.of(_run)).get(id, ""))     # WAGON-01
 	if library == "":
 		library = RollingHoldBox.label(_run, id, true)     # HIDDEN-07
 	if library == "":

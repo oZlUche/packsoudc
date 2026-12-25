@@ -11,7 +11,8 @@ const RIDGE := &"thunder_ridge"
 const MINE := &"sunken_mine"
 const FORD := &"frozen_ford"
 const WOOD := &"tangled_wood"     # MAP06-A：渡口首胜开放
-const HULK := &"stranded_hulk"     # MAP07-A：林海首胜开放，现在的末图
+const HULK := &"stranded_hulk"     # MAP07-A：林海首胜开放
+const ROAD := &"post_road"     # 船骸首胜开放，现在的末图
 const MOVING := &"moving_day"     # AREA-02：沉根矿井首胜多出来的
 const WELL := &"old_well"     # AREA-03：缠根林海首胜多出来的
 const BEES := &"bee_slope"     # AREA-04：雷鸣山径首胜多出来的
@@ -35,7 +36,7 @@ static func run_gate(t: TestCase) -> void:
 	var f := _fresh(c)
 	t.eq(_ids(f), [RUINS], "新档首图")
 	f.settings.unlock_all = true
-	t.eq(_ids(f), [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK, MARKET, MOVING, WELL, BEES], "老手开关临时直达")
+	t.eq(_ids(f), [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK, ROAD, MARKET, MOVING, WELL, BEES], "老手开关临时直达")
 	f.settings.unlock_all = false
 	t.eq(_ids(f), [RUINS], "没有写进正常档")
 	t.check(f.start_refusal(f.chapter_of(CLOCK), [], null) != "", "直接出发也不能绕过首杀")
@@ -70,20 +71,22 @@ static func run_matrix(t: TestCase) -> void:
 	levels.sort()
 	t.eq(levels, range(13), "普通与十二档进阶，每档恰好一次")
 	for d in all:
-		for id: StringName in [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK]:
+		for id: StringName in [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK, ROAD]:
 			var f := _fresh(c)
 			if id != RUINS:
 				f.meta.grant_unlock(&"main:clockwork_hourglass")
-			if id in [RIDGE, MINE, FORD, WOOD, HULK]:
+			if id in [RIDGE, MINE, FORD, WOOD, HULK, ROAD]:
 				f.meta.grant_unlock(&"main:thunder_ridge")
-			if id in [MINE, FORD, WOOD, HULK]:
+			if id in [MINE, FORD, WOOD, HULK, ROAD]:
 				f.meta.grant_unlock(&"main:sunken_mine")
-			if id in [FORD, WOOD, HULK]:
+			if id in [FORD, WOOD, HULK, ROAD]:
 				f.meta.grant_unlock(&"main:frozen_ford")
-			if id in [WOOD, HULK]:
+			if id in [WOOD, HULK, ROAD]:
 				f.meta.grant_unlock(&"main:tangled_wood")
-			if id == HULK:
+			if id in [HULK, ROAD]:
 				f.meta.grant_unlock(&"main:stranded_hulk")
+			if id == ROAD:
+				f.meta.grant_unlock(&"main:post_road")
 			var n := _start(f, id, d, [&"small", &"medium", &"large"][d.level % 3])
 			var label := "%s %s" % [id, d.id]
 			t.not_null(n, label + " 存在核心")
@@ -108,8 +111,8 @@ static func run_matrix(t: TestCase) -> void:
 				_win(copy, node)
 				var msg := label + " " + String(entry.enemy)
 				t.eq(copy.meta.core_clears, [id], msg)
-				t.eq(copy.meta.pending_maps, {RUINS: [CLOCK], CLOCK: [RIDGE], RIDGE: [MINE, BEES], MINE: [FORD, MOVING], FORD: [WOOD, MARKET], WOOD: [HULK, WELL], HULK: []}[id], msg + " 首胜提示")
-				t.eq(_ids(copy), [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK].slice(0, {RUINS: 2, CLOCK: 3, RIDGE: 4, MINE: 5, FORD: 6, WOOD: 7, HULK: 7}[id]) + ([MARKET] if id == FORD else [MOVING] if id == MINE else [WELL] if id == WOOD else [BEES] if id == RIDGE else []), msg + " 可回旧图")
+				t.eq(copy.meta.pending_maps, {RUINS: [CLOCK], CLOCK: [RIDGE], RIDGE: [MINE, BEES], MINE: [FORD, MOVING], FORD: [WOOD, MARKET], WOOD: [HULK, WELL], HULK: [ROAD], ROAD: []}[id], msg + " 首胜提示")
+				t.eq(_ids(copy), [RUINS, CLOCK, RIDGE, MINE, FORD, WOOD, HULK, ROAD].slice(0, {RUINS: 2, CLOCK: 3, RIDGE: 4, MINE: 5, FORD: 6, WOOD: 7, HULK: 8, ROAD: 8}[id]) + ([MARKET] if id == FORD else [MOVING] if id == MINE else [WELL] if id == WOOD else [BEES] if id == RIDGE else []), msg + " 可回旧图")
 				t.eq(copy.meta.runs, 0, msg + " 尚未撤离")
 				t.eq(int(state.tally.get("ticket:" + String(state.chapter.boss_ticket), 0)), 1, msg + " 一张券")
 				state.dispose()

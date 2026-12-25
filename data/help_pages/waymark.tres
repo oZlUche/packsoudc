@@ -10,7 +10,7 @@ display_names = {
 "en": "Waymark Rubbings"
 }
 group = &"map_met"
-order = 49
+order = 50
 text = "研究以后，在岔路口点【拓印】，给一条走过的路留个标记。再走回这个路口，就写明那条路上哪些地方变了。
 
 再研究一级能同时留两处。最后一级每局能比一次，看沿哪条路回去更省。"

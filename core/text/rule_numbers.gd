@@ -12,8 +12,8 @@ static func of(key: String) -> Variant:
 			return _size(LinkedTrip.HOME_SIZE)
 		"side_wait":
 			return SideAreaDef.new().reopen_after
-		"wagon_bed":
-			return _size(WagonBed.SIZE)
+		"wagon_wait":
+			return WagonRule.new().wait
 		"smoke_wait":
 			return SignalSmoke.WAIT
 		"smoke_quiet":

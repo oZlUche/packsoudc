@@ -44,7 +44,6 @@ static func _on_map(r: RunState) -> Dictionary:
 		if yes:
 			out[id] = true
 	mark.call("weather", r.weather != &"")
-	mark.call("ways_out", not r.wagon.is_empty())
 	mark.call("locked_store", not r.locked_store.is_empty())
 	mark.call("supply_race", not r.race.is_empty())
 	mark.call("hidden_places", [r.library, r.loft, r.ice_road, r.bunkhouse, r.cloud].any(func(d: Dictionary) -> bool: return not d.is_empty()))
@@ -115,7 +114,6 @@ static func run_tiers(t: TestCase) -> void:
 	t.check(ever[1].has("weather") and ever[1].has("search_spots") and ever[1].has("elite_origins"), "第二趟：%s" % [ever[1].keys()])
 	for id in ["hands", "odd_chests", "odd_shops"]:
 		t.check(ever[2].has(id), "第三趟有 %s" % id)
-	t.check(ever[4].has("ways_out"), "第五趟有货车")
 	NodeTrial.leave(old)
 
 

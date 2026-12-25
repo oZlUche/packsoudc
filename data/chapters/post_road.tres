@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="ChapterDef" format=3]
+
+[ext_resource type="Script" path="res://core/map/generators/lattice_type_rules.gd" id="1_0xa26"]
+[ext_resource type="Script" path="res://core/map/generators/tower_scale.gd" id="2_xsh8q"]
+[ext_resource type="Script" path="res://core/map/generators/tower_map_config.gd" id="3_h543b"]
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="4_rq56h"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="5_5w4dh"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="6_kaxkm"]
+[ext_resource type="Script" path="res://core/run/wagon_rule.gd" id="7_xe7e8"]
+
+[sub_resource type="Resource" id="Resource_oxsog"]
+script = ExtResource("1_0xa26")
+type_weights = {
+"battle": 3.6,
+"chest": 1,
+"elite": 1.44,
+"event": 2,
+"random": 2,
+"search": 3.6
+}
+quota = {
+"elite": [0, 2],
+"rest": [0, 1],
+"shop": [0, 1]
+}
+extract_rows = Array[int]([3])
+extract_count = Vector2i(1, 1)
+extract_min_distance = 2
+
+[sub_resource type="Resource" id="Resource_54ehq"]
+script = ExtResource("2_xsh8q")
+id = &"small"
+display_name = "小型"
+display_names = {
+"en": "Small"
+}
+base_width = 4
+step_limit = 24
+
+[sub_resource type="Resource" id="Resource_l7yc4"]
+script = ExtResource("2_xsh8q")
+id = &"medium"
+display_name = "中型"
+display_names = {
+"en": "Medium"
+}
+base_width = 5
+step_limit = 38
+
+[sub_resource type="Resource" id="Resource_4mfjx"]
+script = ExtResource("2_xsh8q")
+id = &"large"
+display_name = "大型"
+display_names = {
+"en": "Large"
+}
+base_width = 7
+coverage = {
+"rest": 5,
+"shop": 7
+}
+step_limit = 54
+
+[sub_resource type="Resource" id="Resource_rxp1m"]
+script = ExtResource("3_h543b")
+base_width = 5
+shrink_per_row = 0
+floors = 5
+entry_count = 1
+one_way = false
+danger_by_row = Array[int]([0, 1, 1, 2, 2])
+rules = SubResource("Resource_oxsog")
+scales = Array[ExtResource("2_xsh8q")]([SubResource("Resource_54ehq"), SubResource("Resource_l7yc4"), SubResource("Resource_4mfjx")])
+produce = {
+"beast_part": 1.2,
+"crafted": 1.5
+}
+material_nodes = {
+"remains": 2
+}
+
+[sub_resource type="Resource" id="Resource_e8m8b"]
+script = ExtResource("4_rq56h")
+generator_id = &"tower"
+generator_config = SubResource("Resource_rxp1m")
+
+[sub_resource type="Resource" id="Resource_73jyq"]
+script = ExtResource("7_xe7e8")
+
+[resource]
+script = ExtResource("6_kaxkm")
+id = &"post_road"
+display_name = "旧驿道"
+display_names = {
+"en": "Old Post Road"
+}
+map_source = SubResource("Resource_e8m8b")
+enemy_pool = &"post_road"
+drop_rule = &"standard"
+carry_rule = &"standard"
+encumbrance_rules = &"standard"
+node_rules = &"standard"
+economy_rules = &"standard"
+order = 10
+requires_unlock = &"prologue2_done"
+main_role = &"stage"
+boss_ticket = &"ticket_elite"
+rules = Array[String](["一片横竖相通的旧驿道，上下都能走。首领在最远的那头。", "沿路只有一处撤离点，要付钱，一直开着。", "驿站的车夫丢了车轴。帮他拿回来、装到车场的货车上，过 6 点倒计时，就能随时回车场坐车离开，不收钱。"])
+departure_event = &"briefing_legion"
+spot_share = 0.2
+hands_share = 0.2
+sky_event_share = 0.6
+later_share = 0.3
+wagon_rule = SubResource("Resource_73jyq")
+step_limit = 38

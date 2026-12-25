@@ -1,23 +1,29 @@
-## EXTRACT-01 顺路的货车、信号烟给玩家看的字。规则在 [RoadWagon]、[SignalSmoke]
+## 旧驿道的货车（WAGON-01）、信号烟（EXTRACT-01）给玩家看的字。规则在 [WagonModule]、[SignalSmoke]
 class_name WaysOutText
 extends RefCounted
 
 const TEXT := {
 	"wagon": {"zh": "货车", "en": "Wagon"},
-	"ride": {"zh": "搭车", "en": "Ride the wagon"},
-	"go": {"zh": "搭车离开", "en": "Leave on the wagon"},
-	"label": {"zh": "货车 · 还停 %d", "en": "Wagon · leaves in %d"},
-	"tip": {"zh": "顺路的货车，倒计时再走 %d 就开走。搭车算成功撤离，不收钱，只带得走摆进 4×4 车厢的东西。",
-		"en": "A wagon going your way. It leaves after %d more countdown. Riding it counts as extracting and is free, but you only keep what fits in its 4×4 bed."},
-	"bed": {"zh": "只带得走摆进车厢的东西。", "en": "You only keep what you put in the bed."},
-	"left": {"zh": "还没装上 %d 件，值 %d", "en": "%d not loaded, worth %d"},
-	"all_in": {"zh": "都装上了", "en": "Everything is loaded"},
-	"lose": {"zh": "这些会丢掉", "en": "You will lose these"},
-	"total": {"zh": "合计", "en": "Total"},
-	"lose_go": {"zh": "丢下，离开", "en": "Leave them behind"},
-	"back": {"zh": "再理一理", "en": "Keep packing"},
-	"gone": {"zh": "车已经走了", "en": "The wagon has left"},
-	"readonly": {"zh": "这份存档只能看", "en": "This save is read-only"},
+	"post": {"zh": "驿站", "en": "Post Station"},
+	"post_new": {"zh": "驿站 · 车夫在等人", "en": "Post Station · the driver needs help"},
+	"foe": {"zh": "抢车轴的人", "en": "Axle thief"},
+	"yard": {"zh": "车场", "en": "Wagon Yard"},
+	"yard_axle": {"zh": "车场 · 装上车轴", "en": "Wagon Yard · fit the axle"},
+	"yard_wait": {"zh": "货车 · 还要 %d", "en": "Wagon · ready in %d"},
+	"yard_ready": {"zh": "货车 · 能走了", "en": "Wagon · ready to leave"},
+	"key_take": {"zh": "和车夫说话", "en": "Talk to the driver"},
+	"key_start": {"zh": "装上车轴 · 过 %d 能走", "en": "Fit the axle · ready in %d"},
+	"key_leave": {"zh": "坐货车离开", "en": "Leave on the wagon"},
+	"ask_take": {"zh": "「车轴让人抢了，车停在车场动不了。你帮我拿回来装上，我捎你一程，不要钱。」",
+		"en": "\"Someone stole my axle, and the wagon's stuck in the yard. Bring it back and fit it, and I'll take you home for free.\""},
+	"ask_leave": {"zh": "坐上货车回营地，东西全带走。", "en": "Ride back to camp with everything you carry."},
+	"yes_take": {"zh": "我去拿", "en": "I'll get it"},
+	"no_take": {"zh": "先不了", "en": "Not now"},
+	"no_leave": {"zh": "再逛逛", "en": "Stay a while"},
+	"said_take": {"zh": "抢车轴的人和车场都标在地图上了", "en": "The thief and the wagon yard are marked on your map"},
+	"said_axle": {"zh": "拿回了车轴，送到车场去", "en": "You got the axle back. Take it to the wagon yard."},
+	"said_start": {"zh": "车轴装上了，过 %d 点倒计时就能走", "en": "The axle is on. The wagon can leave after %d countdown."},
+	"said_ready": {"zh": "货车能走了，在车场等你", "en": "The wagon is ready and waiting in the yard"},
 	"smoke": {"zh": "信号烟", "en": "Signal Smoke"},
 	"light": {"zh": "点着", "en": "Light it"},
 	"no": {"zh": "先不点", "en": "Not now"},
@@ -37,12 +43,23 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT[key], key)
 
 
-static func wagon_label(run: RunState) -> String:
-	return tx("label") % RoadWagon.left(run)
-
-
-static func wagon_tip(run: RunState) -> String:
-	return tx("tip") % RoadWagon.left(run)
+## 货车那三个点在地图上写什么：点 id → 字。抢车轴的人接了活才标，打赢就不标了
+static func wagon_tags(m: WagonModule) -> Dictionary:
+	var out := {}
+	if m == null:
+		return out
+	out[int(m.spots[WagonModule.POST])] = tx("post" if m.taken else "post_new")
+	if m.taken and not m.won:
+		out[int(m.spots[WagonModule.FOE])] = tx("foe")
+	var yard := tx("yard")
+	if m.left() > 0:
+		yard = tx("yard_wait") % m.left()
+	elif m.left() == 0:
+		yard = tx("yard_ready")
+	elif m.taken and m.won:
+		yard = tx("yard_axle")
+	out[int(m.spots[WagonModule.YARD])] = yard
+	return out
 
 
 static func light_key(p: Dictionary) -> String:

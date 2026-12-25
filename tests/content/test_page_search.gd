@@ -14,7 +14,7 @@ static func run_ways(t: TestCase) -> void:
 	var cases := {
 		"摆法册": "layout_book", "小题册": "puzzle_book", "合成台": "crafting", "折角": "bag_work", "拾荒者": "characters", "寒意": "map_ford",
 		"背包 旋转": "drag_and_rotate", "怎么撤离": "extraction_and_defeat", "仓库满了": "warehouse", "背包怎么转？": "drag_and_rotate",
-		"摆法侧": "layout_book", "穿戴": "bags", "营地大集": "camp_fair", "摆摊": "front_stall", "鉴定": "old_charms", "换晶石": "transmute", "行商执照": "faction_specialties", "小提册": "puzzle_book", "小题": "puzzle_book", "宝酷": "vault",
+		"摆法侧": "layout_book", "穿戴": "bags", "营地大集": "camp_fair", "摆摊": "front_stall", "货车": "map_post_road", "车轴": "map_post_road", "鉴定": "old_charms", "换晶石": "transmute", "行商执照": "faction_specialties", "小提册": "puzzle_book", "小题": "puzzle_book", "宝酷": "vault",
 		"cangku": "warehouse", "baifa": "layout_book", "xtc": "puzzle_book",
 		"extracton": "extraction_and_defeat", "how to forge": "smithy", "Puzzle Book": "puzzle_book",
 	}

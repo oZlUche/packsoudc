@@ -21,7 +21,8 @@ static func run_kinds(t: TestCase) -> void:
 	var f := NodeTrial.new_flow(PREFIX)
 	var want := {"event": GameFlow.Screen.EVENT, "battle": GameFlow.Screen.PREBATTLE, "elite": GameFlow.Screen.PREBATTLE,
 		"search": GameFlow.Screen.EVENT, "shop": GameFlow.Screen.SHOP, "chest": GameFlow.Screen.CHEST,
-		"rest": GameFlow.Screen.EVENT, "extract": GameFlow.Screen.EVENT, "core": GameFlow.Screen.PREBATTLE}
+		"rest": GameFlow.Screen.EVENT, "extract": GameFlow.Screen.EVENT, "core": GameFlow.Screen.PREBATTLE,
+		"wagon": GameFlow.Screen.EVENT}
 	t.eq(want.size(), NodeTrial.KINDS.size(), "每一种都看了")
 	for kind: String in want:
 		var spec := {"kind": kind}

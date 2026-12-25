@@ -1,7 +1,7 @@
 {
   "id": "first_met",
   "steps": [
-    {"id": "ways_out", "target": "wagon", "text": "货车只拉得走 {rule:wagon_bed}，先挑要紧的。", "texts": {"en": "The wagon only takes {rule:wagon_bed}. Pick what matters most."}},
+    {"id": "ways_out", "target": "wagon", "text": "先去驿站帮车夫，回程有车坐。", "texts": {"en": "Help the driver at the post station and you get a ride home."}},
     {"id": "smoke", "page": "ways_out", "target": "smoke_key", "text": "点着后守在原地，走开就白点了。", "texts": {"en": "Once it's lit, stay put. Walk away and it's wasted."}},
     {"id": "side_areas", "target": "here", "text": "这里没有首领，拿够了就撤离。", "texts": {"en": "No boss here. Extract once you have enough."}},
     {"id": "night", "target": "bag", "text": "提灯四边空出来，能看得更远。", "texts": {"en": "Keep the cells around your lantern empty to see further."}},

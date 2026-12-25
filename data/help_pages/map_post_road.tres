@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_bkstr"]
+
+[resource]
+script = ExtResource("1_bkstr")
+id = &"map_post_road"
+display_name = "旧驿道"
+display_names = {
+"en": "Old Post Road"
+}
+group = &"map_region"
+order = 41
+text = "这张图上有一辆不收钱的货车，得先帮车夫修好它。三处地方都标在地图上。
+
+{b}驿站{/b}　挨着出发的地方，和车夫说话，接下活。
+{b}抢车轴的人{/b}　打赢他，拿回车轴。没接活先打赢了也算。
+{b}车场{/b}　装上车轴，过 {rule:wagon_wait} 点倒计时就能走。这段时间不用守着。
+
+车修好以后一直停在车场，什么时候回去都能坐，东西全带走。另有一处撤离点在首领下面一层，要付钱。"
+texts = {
+"en": "There is a free wagon on this map, but its driver needs help fixing it first. All three stops are marked on the map.
+
+{b}Post station{/b}: next to where you start. Talk to the driver and take the job.
+{b}Axle thief{/b}: beat them to get the axle back. It counts even if you win before taking the job.
+{b}Wagon yard{/b}: fit the axle and the wagon is ready after {rule:wagon_wait} Countdown. You don't have to wait there.
+
+Once fixed, the wagon stays at the yard. Come back whenever you like and leave with everything you carry. The only extraction point is one level below the boss, and it costs Gold."
+}
+related = Array[String](["ways_out", "extraction_and_defeat", "countdown_and_closing"])
+aliases = Array[String](["货车", "驿站", "驿道", "车夫", "车轴", "车场", "修车", "马车", "坐车", "wagon", "axle", "post station", "driver"])

@@ -12,7 +12,7 @@ extends RefCounted
 ## 环节 → 点的类型
 const KINDS := {
 	"event": &"event", "battle": &"battle", "elite": &"elite", "search": &"search", "shop": &"shop",
-	"chest": &"chest", "rest": &"rest", "extract": &"extract", "core": &"core",
+	"chest": &"chest", "rest": &"rest", "extract": &"extract", "core": &"core", "wagon": &"rest",
 }
 const DEFAULTS := {
 	"kind": "event",
@@ -40,6 +40,9 @@ const DEFAULTS := {
 const SPAWN := 1
 const TARGET := 2
 const EXIT := 3
+## WAGON-01：货车从接活到坐车走 —— 人站在驿站，后面依次是抢车轴的人、车场、一个搜索点、撤离点。总在旧驿道上试
+const WAGON_CHAPTER := &"post_road"
+const WAGON_ROAD := {3: WagonModule.FOE, 4: WagonModule.YARD}
 
 
 ## 一个装好全部内容的 [GameFlow]，存档写在 [param prefix] 开头的文件里，每次从新档开始
@@ -150,12 +153,14 @@ static func item_id(f: GameFlow, word: StringName) -> StringName:
 	return &""
 
 
-## 小地图：三个点一条线
+## 小地图：三个点一条线（货车是六个）
 static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 	var s := full(spec)
 	var g := MapGraph.new()
 	g.layout_kind = &"line"
 	var types: Array[StringName] = [&"spawn", KINDS[String(s["kind"])], &"extract"]
+	if String(s["kind"]) == "wagon":
+		types = [&"spawn", &"rest", &"battle", &"rest", &"search", &"extract"]
 	for i in types.size():
 		var n := MapNode.new()
 		n.id = i + 1
@@ -165,10 +170,14 @@ static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 		n.layout = {"col": i, "row": 0}
 		n.content_seed = hash([int(s["seed"]), i])     # 随机的部分跟种子走
 		g.add_node(n)
-	g.connect_nodes(SPAWN, TARGET)
-	g.connect_nodes(TARGET, EXIT)
+	for i in range(1, types.size()):
+		g.connect_nodes(i, i + 1)
 	g.entry_ids = [SPAWN] as Array[int]
-	g.goal_ids = [EXIT] as Array[int]
+	g.goal_ids = [types.size()] as Array[int]
+	if String(s["kind"]) == "wagon":
+		g.get_node(TARGET).layout[WagonModule.KEY] = WagonModule.POST
+		for id: int in WAGON_ROAD:
+			g.get_node(id).layout[WagonModule.KEY] = WAGON_ROAD[id]
 	var at := g.get_node(TARGET).content
 	if String(s["id"]) != "":
 		at["event" if String(s["kind"]) == "event" else "enemy"] = String(s["id"])
@@ -199,7 +208,7 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	var path := f.save_path.get_basename() + "_map.json"
 	if MapPreset.save(map_of(f, s), path) != OK:
 		return "试用的小地图写不了"
-	var chapter := f.chapter_of(StringName(String(s["chapter"]))).on_fixed_map(path)
+	var chapter := f.chapter_of(WAGON_CHAPTER if String(s["kind"]) == "wagon" else StringName(String(s["chapter"]))).on_fixed_map(path)
 	chapter.intro_event = &""
 	chapter.departure_event = &""
 	chapter.side_area = null     # AREA-01：试一个环节，不管这张小图开没开、钟走完去哪

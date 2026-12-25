@@ -120,7 +120,7 @@ static func in_run(run: RunState) -> Array[StringName]:
 		out.append(SIDE)
 	if run.chapter != null and run.chapter.bee_rule != null:
 		out.append(BEE)
-	if bool(run.wagon.get("seen", false)) or not run.smoke.is_empty():
+	if WagonModule.of(run) != null or not run.smoke.is_empty():
 		out.append(WAYS_OUT)
 	if TrophyModule.of(run) != null:
 		out.append(TROPHY)

@@ -14,7 +14,7 @@ const ROOTS_KEPT := &"roots_kept"     # COMM-02：长根须的图里从头到尾
 const STEADY_DECK := &"steady_deck"     # COMM-03：船歪着打赢核心首领，背包里一件都没滑
 const PIN_FINISH := &"pin_finish"     # COMM-03：最后一击是滑过的系缆棒打的，记它滑了几格
 const HOLD_CRATES := &"hold_crates"     # HIDDEN-07：在晃货舱里拿到几只箱子
-const LAST_CART := &"last_cart"     # ACH-02：坐顺路的货车撤离
+const LAST_CART := &"last_cart"     # ACH-02：坐货车撤离
 const SMOKE_SEEN := &"smoke_seen"     # ACH-02：等到接应撤离
 const PAWN_BACK := &"pawn_back"     # ACH-02：押出去的东西同一局赎了回来
 const THIRD_DONKEY := &"third_donkey"     # ACH-02：掉队的驴走完第三段
@@ -32,7 +32,7 @@ const DISHES := &"dishes"     # 吃过哪几道地方菜
 const CHESTS := &"chests"     # 打开过哪几种特别的箱子
 const SETS: Array[StringName] = [WEATHERS, DISHES, CHESTS]
 ## 撤离的由头 → 算哪件
-const BY_REASON := {RoadWagon.REASON: LAST_CART, SignalSmoke.REASON: SMOKE_SEEN}
+const BY_REASON := {WagonModule.REASON: LAST_CART, WagonModule.OLD_REASON: LAST_CART, SignalSmoke.REASON: SMOKE_SEEN}
 const MARK_TALLY := "mark:"
 ## 驴的最后一段：喂过、没喂过各一则。它们只由前两段接出来，走到这里就是三段都走了
 const DONKEY_LAST: Array[StringName] = [&"event_donkey_home", &"event_donkey_home_fed"]

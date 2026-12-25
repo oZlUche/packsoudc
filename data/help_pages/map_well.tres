@@ -10,7 +10,7 @@ display_names = {
 "en": "The Old Well"
 }
 group = &"map_region"
-order = 43
+order = 44
 text = "只能往下走。每层放着几件东西，袋子却很小。
 
 拉铃会放下吊桶，把一部分东西先送上去。再往下水渗进来，也没有光。时间走完，手里只留得住几格东西，其余的都沉在井里。"

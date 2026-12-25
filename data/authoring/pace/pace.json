@@ -33,7 +33,7 @@
     {"id": "supply_race", "after": 3, "name": "和猎手抢补给"},
     {"id": "night", "after": 4, "name": "夜里出发", "camp": "expedition", "commissions": ["growers_night_moths"]},
     {"id": "rule_run", "after": 4, "name": "守规矩的出征", "camp": "expedition"},
-    {"id": "ways_out", "after": 4, "name": "货车和信号烟"},
+    {"id": "ways_out", "after": 4, "name": "信号烟"},
     {"id": "repeat_trip", "after": 4, "name": "照上回再来", "camp": "expedition"},
     {"id": "terrain", "after": 4, "name": "战场的地形"},
     {"id": "errand_hunters", "after": 4, "name": "有自己事的猎手"},

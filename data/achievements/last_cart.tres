@@ -9,9 +9,9 @@ display_name = "搭了一程"
 display_names = {
 "en": "A Lift Home"
 }
-description = "坐顺路的货车撤离一次。"
+description = "坐旧驿道的货车撤离一次。"
 descriptions = {
-"en": "Extract once by riding a passing cart."
+"en": "Extract once on the Old Post Road wagon."
 }
 order = 26
 kind = &"feat"
