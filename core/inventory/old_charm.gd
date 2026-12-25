@@ -160,15 +160,36 @@ static func offer(inst: ItemInstance, i: int) -> Dictionary:
 	return result(inst, "%s%d" % [STALL, i])
 
 
-## 变成鉴定好的：形状、朝向、位置、编号都不动。[param board] = 它在的那块棋盘（没有就空着）
-static func identify(board: GridInventory, inst: ItemInstance, got: Dictionary, db: ItemDatabase) -> void:
+## 用出来的是哪一类：命中、挡下，两样都满算命中的；没满 = ""
+static func used_as(inst: ItemInstance) -> String:
+	for group: String in [ATTACK, GUARD]:
+		if count(inst, group) >= int(NEED[group]):
+			return group
+	return ""
+
+
+## 一样一件：开出来的 [param got] 和包里哪一件同名，得等那件离开才鉴定（没有 = null）
+static func waits_for(board: GridInventory, inst: ItemInstance, got: Dictionary) -> ItemInstance:
+	if board == null or board.vow == null or not board.vow.on(BoardVow.EACH_ONCE):
+		return null
+	for it: ItemInstance in board.items():
+		if it.uid != inst.uid and it.def.id == FOUND[int(got["rarity"]) - 1]:
+			return it
+	return null
+
+
+## 变成鉴定好的：形状、朝向、位置、编号都不动。[param board] = 它在的那块棋盘（没有就空着）。
+## 包里已经有同名的（[method waits_for]）就先不变，返回 false
+static func identify(board: GridInventory, inst: ItemInstance, got: Dictionary, db: ItemDatabase) -> bool:
+	if waits_for(board, inst, got) != null:
+		return false
 	var shape := int(data(inst).get("shape", 0))
 	var to := shaped_def(db.get_def(FOUND[int(got["rarity"]) - 1]), shape)
 	var next := {"shape": shape, "rolls": (got["rolls"] as Array).duplicate(true)}
 	if board == null or not board.has_item(inst.uid):
 		inst.def = to
 		inst.state[KEY] = next
-		return
+		return true
 	var order := board.order_snapshot()
 	var home := inst.container_id
 	var at := inst.origin
@@ -180,6 +201,7 @@ static func identify(board: GridInventory, inst: ItemInstance, got: Dictionary, 
 	board.place(inst, at, inst.rotation)
 	board.restore_order(order)
 	board.end_batch()
+	return true
 
 
 static func _rng(parts: Array) -> RandomNumberGenerator:
@@ -261,12 +283,16 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var out: Array[String] = []
 	if inst == null:
 		return out
+	var grid := board as GridInventory
 	if is_dusty(inst.def):
 		out.append(UiText.t("old_charm.unknown"))
 		for group: String in NEED:
 			out.append("%s [color=@dim]%d / %d[/color]" % [UiText.t("old_charm.by_" + group) % int(NEED[group]), count(inst, group), int(NEED[group])])
+		var group_used := used_as(inst)
+		var twin := waits_for(grid, inst, result(inst, group_used, group_used)) if group_used != "" else null
+		if twin != null:
+			out.append(UiText.t("rule.stop_each_once") % Names.of(twin.def))     # 数满了还没鉴定：说一声为什么
 		return out
-	var grid := board as GridInventory
 	for r: Dictionary in rolls(inst):
 		var on := grid == null or not grid.requires_bag or not grid.has_item(inst.uid) or not targets(grid, inst, r).is_empty()
 		out.append("[color=@%s]%s[/color]" % ["grant" if on else "dim", roll_text(r, inst.rotation)])
