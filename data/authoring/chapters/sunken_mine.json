@@ -158,5 +158,6 @@
       "core": 0.3
     }
   },
-  "loot_depth": 0.3
+  "loot_depth": 0.3,
+  "few_bags": true
 }

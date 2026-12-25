@@ -33,3 +33,6 @@ bagless = true
 immune_buffs = Array[StringName]([&"bleed", &"poison", &"fungal_blood", &"scorched_blood"])
 traits = Array[StringName]([&"chest_mirror"])
 loot_filler = Array[StringName]([&"brass_gear"])
+loot_chance = {
+"husk_golem": 0.3
+}

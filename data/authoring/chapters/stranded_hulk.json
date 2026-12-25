@@ -137,5 +137,6 @@
   "sky_event_share": 0.45,
   "later_share": 0.3,
   "step_limit": 34,
-  "loot_depth": 0.8
+  "loot_depth": 0.8,
+  "few_bags": true
 }

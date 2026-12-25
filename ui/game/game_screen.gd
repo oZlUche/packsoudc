@@ -138,6 +138,10 @@ func guiding() -> bool:
 	return _guide != null
 
 
+func guide_showing() -> bool:
+	return _guide != null
+
+
 func close_guide() -> void:
 	if _guide != null:
 		_guide.hide()

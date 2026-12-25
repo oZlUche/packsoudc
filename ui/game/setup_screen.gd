@@ -2177,7 +2177,8 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
-	if _page == PAGE_MAP and flow.pact_open() and Pace.open(flow.meta, "challenge_note"):
+	_warn_few_bags()
+	if _page == PAGE_MAP and not guide_showing() and flow.pact_open() and Pace.open(flow.meta, "challenge_note"):
 		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == PAGE_MAP and loose != null and loose.visible:
 		FirstMetNote.offer(self, flow, [[&"loose_ends", FirstMetNote.rect_of.bind(loose)]])
@@ -2201,6 +2202,12 @@ func show_page(i: int) -> void:
 	_refresh()
 	if _page == PAGE_MAP and _extras.row_ids().has(&"rule"):
 		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
+
+
+## 头一次选到包少的地图：提醒自己多带包（一张图说一次）
+func _warn_few_bags() -> void:
+	if _page == PAGE_MAP and chapter() != null and chapter().few_bags and chapter().allow_carry_in:
+		say_once(StringName("guide_few_bags_" + String(chapter().id)), UiText.t("guide.few_bags"), "bags")
 
 
 ## 继续（最后一页 = 出发）。第一页没角色走不了
@@ -2374,6 +2381,7 @@ func choose_chapter(i: int) -> void:
 		_quick_note.hide()
 	chapter_index = clampi(i, 0, _chapters.size() - 1)
 	_sync_stack()
+	_warn_few_bags()
 	GameDirector.warm_backdrop(chapter())     # 203：挑了这张图，底图先在后台读着
 	# 083：这一章能选的角色、能不能从仓库带东西，都跟着章节变。
 	# 161：章节在第三页才挑 —— 已经挑好的角色这一章也能用就留着（棋盘上带的东西不动），不能用才换回第一个

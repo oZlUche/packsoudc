@@ -88,6 +88,9 @@ static func _own_drops() -> Array[String]:
 	return ["res://data/authoring/reward_pools/paper_charms.json: charm_haste", "res://data/authoring/reward_pools/paper_charms.json: charm_double", "res://data/authoring/reward_pools/paper_charms.json: charm_silence", "res://data/authoring/reward_pools/paper_charms.json: charm_borrow", "res://data/authoring/reward_pools/paper_charms.json: charm_guard", "res://data/authoring/reward_pools/paper_charms.json: charm_blank", "res://data/authoring/reward_pools/ridge_offerings.json: charm_guard",     # CHARM-01 祭坛、神龛
 		"res://data/authoring/enemies/crag_ram.json: husk_ram", "res://data/authoring/enemies/tusk_boar.json: husk_boar", "res://data/authoring/enemies/squall_swift.json: husk_swift",     # HUSK-01：空壳包
 		"res://data/authoring/enemies/static_wisp.json: husk_crystal", "res://data/authoring/enemies/lightning_spirit.json: husk_crystal",
+		"res://data/authoring/enemies/clockwork_sentry.json: husk_doll", "res://data/authoring/enemies/winding_doll.json: husk_doll", "res://data/authoring/enemies/arc_coil.json: husk_coil",
+		"res://data/authoring/enemies/steam_turret.json: husk_boiler", "res://data/authoring/enemies/condenser_automaton.json: husk_boiler",
+		"res://data/authoring/enemies/gear_golem.json: husk_golem", "res://data/authoring/enemies/mirror_automaton.json: husk_golem",
 		"res://data/authoring/enemies/shieldbearer.json: charm_guard",     # 盾兵的一套配装也叫这个编号，不是纸符
 		"res://data/authoring/events/event_later_sealed_box.json: sealed_box",     # LATER-01：封好的盒子只从那一则事件来
 		"res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
@@ -202,7 +205,7 @@ static func _expected_no_random() -> Array[String]:
 	# RACK-01：出征时租的三种背架
 	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HUSK-01：不背包的敌人倒下后留下的空壳，只从它们身上掉
-	out.append_array(["husk_ram", "husk_boar", "husk_swift", "husk_crystal"])
+	out.append_array(["husk_ram", "husk_boar", "husk_swift", "husk_crystal", "husk_doll", "husk_boiler", "husk_golem", "husk_coil"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# BREW-01 酿桶里酿出来的七种酒水和陈酿
