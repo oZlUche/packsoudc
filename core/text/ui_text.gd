@@ -3548,10 +3548,8 @@ const TEXT := {
 	# ui/game/container_screen.gd
 	"loot.take_all": {"zh": "全部拾取", "en": "Take all"},
 	"loot.take_all_tip": {"zh": "全部拾取\n先进背包，放不下的到地上", "en": "Take all\nInto your pack first; whatever doesn't fit goes to the Ground"},
-	"loot.quick_again": {"zh": "都拿，再搜", "en": "Take all, search on"},     # CLICKS-01
-	"loot.quick_again_empty": {"zh": "再搜", "en": "Search on"},
-	"loot.quick_leave": {"zh": "都拿，离开", "en": "Take all, leave"},
-	"loot.quick_leave_empty": {"zh": "离开", "en": "Leave"},
+	"loot.quick_again": {"zh": "再搜", "en": "Search on"},     # CLICKS-01；都是先全部拿走再走，字里不写（作者 12-25）
+	"loot.quick_leave": {"zh": "离开", "en": "Leave"},
 	"event.take_on": {"zh": "都拿，继续", "en": "Take all, continue"},
 	"loot.took_partial": {"zh": "装进背包 %d 件；%d 件背包放不下，落在地上", "en": "%d into the bag; %d didn't fit and landed on the ground"},
 	"loot.close_tip": {"zh": "关闭\n回到事件：再搜 / 走", "en": "Close\nBack to the event: search again / leave"},

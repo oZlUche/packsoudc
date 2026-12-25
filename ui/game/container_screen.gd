@@ -528,7 +528,7 @@ func is_search() -> bool:
 var _quick: Control = null
 
 
-## 搜索：【都拿，再搜】【都拿，离开】；战利品：【都拿，离开】，搜索时招来的那一场后面还能再搜的也两颗都有。有它们就不摆【全部拾取】（作者 12-25：重复），右上角那颗照旧。
+## 都是先全部拿走再走：搜索有【再搜】【离开】；战利品有【离开】，搜索时招来的那一场后面还能再搜的也两颗都有。有它们就不摆【全部拾取】（作者 12-25：重复），右上角那颗照旧。
 ## 不给的：首领的战利品（收起以后问撤不撤离）、能带走幼崽的（要先选）、教程里自己写的那几次搜索
 func _make_quick() -> void:
 	if flow.run == null or _boss or tame_btn != null:
@@ -545,26 +545,20 @@ func _make_quick() -> void:
 	_quick.name = "Quick"
 	_quick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for row in rows:
-		var b := _wax_key("", UiText.t("loot.take_all_tip"), row[1])
+		var again: bool = row[0] == "QuickAgain"
+		var b := _wax_key("loot.quick_again" if again else "loot.quick_leave", UiText.t("loot.take_all_tip"), row[1])
 		b.name = row[0]
 		_quick.add_child(b)
-		if row[0] == "QuickAgain":
+		if again:
 			_show_cost(b, next["again"])
 	KeyWalk.home(_quick.get_child(0) as Control, 3)
 	_stage.add_child(_quick)
 	_sync_quick()
 
 
-## 里面空了就不写「都拿」
 func _sync_quick() -> void:
-	if _quick == null:
-		return
-	_quick.visible = _session == null or _session.choices.is_empty()
-	var empty := _container == null or _container.item_count() == 0
-	for b: IconButton in _quick.get_children():
-		var key := "loot.quick_again" if b.name == "QuickAgain" else "loot.quick_leave"
-		b.art_label = UiText.t(key + "_empty" if empty else key)
-	_even_labels()
+	if _quick != null:
+		_quick.visible = _session == null or _session.choices.is_empty()
 
 
 ## 两颗的字一样大：谁放不下就都跟着缩
@@ -591,14 +585,20 @@ func _wax_key(key: String, tip: String, act: Callable) -> IconButton:
 	return b
 
 
-## 再搜要花的代价画在字前面，字往右让
+## 再搜要花的代价：花时间的把火漆换成大沙漏（作者 12-25），别的画在字前面，字往右让
 func _show_cost(b: IconButton, opt: EventOption) -> void:
 	var kinds := EventCostIcons.kinds_of(opt)
 	b.set_meta("costs", kinds)
-	var tex := EventCostIcons.strip(kinds)
+	if kinds.is_empty():
+		return
+	var tip := b.tooltip_text + "\n" + EventCostIcons.describe(kinds)
+	if kinds.has("time"):
+		b.set_art("search_again", b.art_label, tip)
+	b.tooltip_text = tip
+	var rest: Array[String] = kinds.filter(func(k: String) -> bool: return k != "time")
+	var tex := EventCostIcons.strip(rest)
 	if tex == null:
 		return
-	b.tooltip_text += "\n" + EventCostIcons.describe(kinds)
 	var mark := TextureRect.new()
 	mark.name = "Cost"
 	mark.texture = tex
