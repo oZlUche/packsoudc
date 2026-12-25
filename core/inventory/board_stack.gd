@@ -56,6 +56,12 @@ static func lower_ok(inst: ItemInstance) -> bool:
 		and (inst.def.combat == null or _plain_combat(inst.def.combat))
 
 
+## 盘上有没有能叠的两件：一件垫得了底（两格起），另有一件挪得动的
+static func any_pair(board: GridInventory) -> bool:
+	var loose := board.items().filter(func(i: ItemInstance) -> bool: return not i.def.is_bag and not i.is_anchored())
+	return loose.size() > 1 and loose.any(func(i: ItemInstance) -> bool: return i.def.cells_rotated(0).size() > 1 and lower_ok(i))
+
+
 static func _plain_def(def: ItemDef) -> bool:
 	if def.adjacency != null and (def.adjacency.has_grant() or def.adjacency.has_load() or def.adjacency.has_feed() or not def.adjacency.receive_cells.is_empty()):
 		return false
