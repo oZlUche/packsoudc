@@ -2373,6 +2373,7 @@ const TEXT := {
 	"battle.kind_passive": {"zh": "常驻", "en": "Passive"},
 	"battle.missing_paren": {"zh": "（数据缺失）", "en": "(missing data)"},
 	"battle.innate": {"zh": "天生", "en": "Innate"},
+	"battle.rack_twin": {"zh": "{n}号{name}", "en": "{name} #{n}"},
 	"battle.block_active": {"zh": "　← 生效", "en": "  ← active"},
 	"battle.block_spare": {"zh": "（备用）", "en": " (backup)"},
 	"battle.block_source": {"zh": "%s ×%d（%s）", "en": "%s ×%d (%s)"},

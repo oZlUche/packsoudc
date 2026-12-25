@@ -5,8 +5,8 @@
 class_name BagStrap
 extends RefCounted
 
-## 里面的格子各有讲究的（镜面、裂隙、机梭、轮转架的先后），别的格子进来就乱了
-const CELL_PACKS: Array[String] = ["mirror", "rift", "shuttle", "rack"]
+## 里面的格子各有讲究的（镜面、裂隙、机梭），别的格子进来就乱了
+const CELL_PACKS: Array[String] = ["mirror", "rift", "shuttle"]
 
 
 ## 跨着的东西能不能算进这种包：自己有一套摆法、放进去就不参战（护送夹袋、井口袋）、有寄存规矩、只归某个角色的不行，其余的都行

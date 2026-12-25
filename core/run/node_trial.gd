@@ -229,9 +229,11 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	var hard := f.difficulty_of(StringName(String(s["difficulty"])))
 	if hard != null and hard.requires_unlock != &"":
 		f.meta.grant_unlock(hard.requires_unlock)
-	if f.begin(chapter, _kit(f, s["items"]), int(s["seed"]), [] as Array[int], who, [], hard, &"", 0, SPAWN) == null:
+	var kit := _kit(f, s["items"])
+	if f.begin(chapter, kit, int(s["seed"]), [] as Array[int], who, [], hard, &"", 0, SPAWN) == null:
 		return "开不了局"
 	var run := f.run
+	_bags_first(run, kit)
 	if String(s["faith"]) != "":
 		run.choose_starting_faith(StringName(String(s["faith"])))
 	if int(s["coins"]) >= 0:
@@ -252,7 +254,14 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 			ChestTemper.put(node, "rarity", clampi(int(s["rarity"]), 0, 5))
 		if String(s["temper"]) != "":
 			ChestTemper.put(node, ChestTemper.KEY, String(s["temper"]))
-	return "" if f.step_to(TARGET) else "走不到那个点"
+	var spare := run.storage.items().duplicate()     # 背不下的留在出生点就捡不回来了，跟着放到要试的点上
+	for inst: ItemInstance in spare:
+		run.storage.remove(inst.uid)
+	if not f.step_to(TARGET):
+		return "走不到那个点"
+	for inst: ItemInstance in spare:
+		run.storage.admit(inst)
+	return ""
 
 
 ## 收掉手上这一局（再开一局之前、退出之前都要调）：战斗日志还在后台写、信号没断开就退出，引擎收尾会崩
@@ -279,6 +288,32 @@ static func _kit(f: GameFlow, text: Variant) -> LoadoutDef:
 		else:
 			kit.items.append(item_id(f, w))
 	return kit
+
+
+## 点名要带的包被角色自带的包占了地方、没摆上：棋盘腾空，点名的包先摆，再摆原来的包（放不下就不带了），最后摆东西
+static func _bags_first(run: RunState, kit: LoadoutDef) -> void:
+	var board := run.board
+	var held: Array[ItemInstance] = []
+	held.assign(board.items())
+	var here := held.map(func(i: ItemInstance) -> StringName: return i.def.id)
+	var bags: Array[ItemInstance] = []
+	for id in kit.items:
+		var def := run.items.get_def(id)
+		if def != null and def.is_bag:
+			bags.append(ItemInstance.create(def, 0))
+	if bags.all(func(b: ItemInstance) -> bool: return here.count(b.def.id) >= bags.filter(func(o: ItemInstance) -> bool: return o.def.id == b.def.id).size()):
+		return
+	var old := held.filter(func(i: ItemInstance) -> bool: return i.def.is_bag and not kit.items.has(i.def.id))
+	var rest := held.filter(func(i: ItemInstance) -> bool: return not i.def.is_bag)
+	for inst: ItemInstance in rest + held.filter(func(i: ItemInstance) -> bool: return i.def.is_bag):
+		board.remove(inst.uid)
+	for inst: ItemInstance in run.storage.items().duplicate():     # 刚才没处放的也再试一次
+		rest.append(run.storage.remove(inst.uid))
+	for inst: ItemInstance in bags + old:
+		board.try_add(inst, true)
+	for inst: ItemInstance in rest:
+		if not board.try_add(inst, true):
+			run.storage.admit(inst)
 
 
 ## 不开界面把这个环节走完，返回每一屏发生了什么：`[{screen, ...}]`。
