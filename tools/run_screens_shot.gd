@@ -139,8 +139,21 @@ func _battle() -> void:
 	for i in 4:
 		await _shot("battle_intro%d" % i, 6)
 	await _shot("battle_start", 20)
-	print("MEDAL ", game.overlay().medal().get_global_rect(), game.overlay()._next_slot.get_global_rect(), game.overlay().medal().get_parent())
-	await _shot("battle_run", 150)
+	await _shot("battle_run", 90)
+	var bubble: BarkBubble = game.overlay().bark_bubble()
+	if bubble != null:
+		bubble.say("又一个来讨教的？站远些，别弄乱我的阵图。" if UiText.lang == "zh" else "Another one here to learn? Keep back from my wards.")
+	await _shot("battle_bark", 3)
+	game.overlay().view().skip_to_end()
+	await _shot("battle_end", 60)
+	game.overlay().damage_meter().set_open(false)
+	await _shot("battle_meter_folded", 5)
+	game.overlay().view().set_log_open(false)
+	game.overlay().damage_meter().set_open(true)
+	await _shot("battle_log_folded", 5)
+	await _enter({"kind": "battle", "character": "collector", "coins": 85})
+	game.overlay().start_battle()
+	await _shot("battle_collector", 90)
 
 
 ## 结算：撤离、战败（倒在一场精英战上）

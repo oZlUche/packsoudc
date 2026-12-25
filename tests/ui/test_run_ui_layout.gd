@@ -120,9 +120,10 @@ static func frame_bag_views(t: TestCase, root: Window) -> void:
 		game.queue_free()
 		return
 	map.toggle_bag()
-	var win = map._bag.get_child(0) if map._bag != null and map._bag.get_child_count() > 0 else null
-	t.check(win != null and win.has_method("set_view"), "背包窗开了、有查看方式")
-	if win == null or not win.has_method("set_view"):
+	var windows: Array = map._bag.get_children().filter(func(c: Node) -> bool: return c.has_method("set_view")) if map._bag != null else []
+	var win = windows[0] if not windows.is_empty() else null
+	t.check(win != null, "背包窗开了、有查看方式")
+	if win == null:
 		game.queue_free()
 		return
 	var view: InventoryView = win.panel.board_view

@@ -18,9 +18,8 @@ var _coach: CoachOverlay = null
 var _fresh_reactions: Array[StringName] = []
 ## 309（E03）：等着讲的反应（这一刻还没放完）；空 = 没在等
 var _reaction_wait: StringName = &""
-## 铜面板：斗技场图从面板内缩（40）处铺起；场地宽
+## 铜面板：斗技场图从面板内缩（40）处铺起
 const PANEL_MARGIN := 40
-const VIEW_WIDTH := 1100.0
 ## 继续旗的可点区（同战前「开战」旗）
 const FLAG_HIT := Rect2(22, 10, 156, 108)
 ## 231：双剑铜章（回放中在「继续」那一格里随出手对攻，看完分胜负、让位给继续旗）
@@ -52,20 +51,19 @@ const MEDAL_OUT := 0.25
 ## 231：「继续」那一格的高（旗 134、铜章 132 上下伸出去；往下多伸一点 —— 旗底有 8 px 留白）。235 补：顶端栏 86 → 100，格子 102 → 88，面板仍放得进 1000 高
 const SLOT_HEIGHT := 88.0
 const SLOT_DROP := 4.0
+## 作者 2026-12-25：开战后铜章缩小，停在底栏正中
+const MEDAL_REST := 0.7
 ## 美术设计 v4.17 补：顶端栏加高后「继续」旗尾尖压进面板内沿；整组旗（旗杆连旗）往上挪到尾尖离内沿 8 px，铜章不动
 const FLAG_RAISE := 18.0
 ## 423: what the opponent says during this replay ([BarkScript.plan]) and the bubble beside its nameplate; empty plan = it never talks
 var _barks: Array[Dictionary] = []
 var _bark_at := -1
 var _bubble: BarkBubble = null
-## 435：伤害统计悬浮窗（叠在整屏上，拖得到哪都行）
+## 435：伤害统计（作者 2026-12-25：摆在中间一栏，战记上面）
 var _meter: DamageMeterWindow = null
 ## 472：这一场存在本局回放簿里的文件（空 = 没存）与战后的「回放」键
 var _replay_path := ""
 var _book: IconButton = null
-## 435：悬浮窗没拖过时的默认位置：贴屏左边 [constant METER_MARGIN]，上沿在屏高的 [constant METER_TOP] 处（避开我方名牌和血条）
-const METER_MARGIN := 16.0
-const METER_TOP := 0.42
 
 
 func open(payload: Dictionary) -> void:
@@ -86,11 +84,13 @@ func open(payload: Dictionary) -> void:
 
 	_view = BattleView.new()
 	_view.bronze = true
+	_view.columns = true     # 作者 2026-12-25：同战前屏的三栏，伤害统计和战记在中间
+	if flow.run != null and InventoryPanelScript.Exhibit.is_collector(flow.run):
+		_view.board_room -= DuelLayout.EXHIBIT_H
 	_view.sky = Weather.now(flow.run)     # RAIN-SNOW-01
 	_view.log_open = flow.settings == null or flow.settings.battle_log_open     # 272：战记开合跨局继承
 	_view.label_font = font
 	_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_view.custom_minimum_size = Vector2(VIEW_WIDTH, 0)
 	col.add_child(_view)
 	_view.set_header_visible(false)
 	_view.finished.connect(_on_finished)
@@ -112,6 +112,7 @@ func open(payload: Dictionary) -> void:
 	_view.add_coach_target(&"next_button", _next_slot)
 	_medal = DuelMedal.new()
 	_medal.rate = _view.speed()
+	_medal.scale = Vector2.ONE * MEDAL_REST
 	_next_slot.add_child(_medal)
 	_center_slot.call_deferred()     # 没有过场时也要居中
 	_view.event_applied.connect(_on_event)
@@ -133,8 +134,10 @@ func open(payload: Dictionary) -> void:
 				_view.opening_stars.append_array(hit["uids"])
 		_view.play(result, [_my_name(), enemy_name])     # 272：战记里我方写角色名
 		# 157：名牌和战前准备屏同一份控件、同一个位置（面板顶上）
-		_view.set_nameplate(0, _player_plate())
-		var foe_plate := _enemy_plate(payload.get("enemy_content", {}))
+		var my_plate := _player_plate().centred()
+		my_plate.sub_label.visible = false
+		_view.set_nameplate(0, my_plate)
+		var foe_plate := _enemy_plate(payload.get("enemy_content", {})).centred()
 		_view.set_nameplate(1, foe_plate)
 		_setup_barks(payload, foe_plate)
 		_view.set_item_names(0, CombatantSpec.item_names(payload.get("player", null), flow.items))
@@ -166,38 +169,22 @@ func open(payload: Dictionary) -> void:
 		_maybe_coach.call_deferred()
 
 
-## 435（作者 12-05）：伤害统计悬浮窗 —— 默认展开，位置和收起与否跟着设置走
+## 435（作者 12-05）：伤害统计 —— 默认展开，收起与否跟着设置走
 func _add_meter(payload: Dictionary) -> void:
 	_meter = DamageMeterWindow.new()
 	_meter.item_names = CombatantSpec.item_names(payload.get("player", null), flow.items)
 	_meter.buff_defs = _result.buffs
 	_meter.open = flow.settings == null or flow.settings.damage_meter_open
-	add_child(_meter)
+	_view.add_mid(_meter)
 	_meter.attach(_view)
 	_meter.refresh()
-	_meter.moved.connect(func(p: Vector2) -> void:
-		if flow.settings != null:
-			flow.settings.damage_meter_pos = p
-			flow.save_settings())
 	_meter.toggled.connect(func(is_open: bool) -> void:
 		if flow.settings != null:
 			flow.settings.damage_meter_open = is_open
 			flow.save_settings())
-	_place_meter.call_deferred()
 
 
-func _place_meter() -> void:
-	if _meter == null or not is_instance_valid(_meter):
-		return
-	var saved := flow.settings.damage_meter_pos if flow.settings != null else Vector2(-1, -1)
-	if saved.x >= 0.0 and saved.y >= 0.0:
-		_meter.place(saved)
-	else:
-		var high := size.y if size.y > 0.0 else get_viewport_rect().size.y
-		_meter.place(Vector2(METER_MARGIN, high * METER_TOP))
-
-
-## 435：伤害统计悬浮窗（测试、截图用）
+## 435：伤害统计（测试、截图用）
 func damage_meter() -> DamageMeterWindow:
 	return _meter
 
@@ -321,19 +308,15 @@ func _add_book_button() -> void:
 	_view.add_bar_button(_book)
 
 
-## 472：开回放簿；伤害统计悬浮窗压在最上面，回放簿开着时先收起来，关了再露
+## 472：开回放簿，这一场的回放停住，关了再接着放
 func open_book() -> void:
 	if not ReplayBookScreen.opener.is_valid():
 		return
 	_view.hold(&"replays")
 	ReplayBookScreen.opener.call(_replay_path)
 	var book = ReplayBookScreen.current
-	if _meter != null:
-		_meter.visible = false
 	if book != null:
 		book.tree_exited.connect(func() -> void:
-			if is_instance_valid(self) and _meter != null and is_instance_valid(_meter):
-				_meter.visible = true
 			if is_instance_valid(self) and _view != null:
 				_view.release(&"replays"))
 
@@ -364,7 +347,7 @@ func _center_slot() -> void:
 
 func _slot_spot(c: Control) -> Vector2:
 	var sz := c.get_combined_minimum_size().max(c.size)
-	var drop := SLOT_DROP - (FLAG_RAISE if c == _next else 0.0)
+	var drop := SLOT_DROP - FLAG_RAISE if c == _next else 0.0
 	return ((_next_slot.size - sz) * 0.5 + Vector2(0, drop)).floor()
 
 
@@ -448,7 +431,7 @@ func intro_from(prev: Control) -> void:
 	if from.size != Vector2.ZERO and _medal != null:
 		_next_slot.remove_child(_medal)
 		add_child(_medal)     # 本屏铺满全屏，放最上面；位置按屏幕坐标给
-		_medal.scale = from.size / _medal.size     # 战前那枚大一些，飞过来的路上缩回原大
+		_medal.scale = from.size / _medal.size     # 战前那枚大一些，飞过来的路上一直缩到停下时的大小
 		_medal.position = from.get_center() - _medal.size * 0.5
 		var fly := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		fly.tween_interval(INTRO_MEDAL_AT)
@@ -486,14 +469,14 @@ func _swap_in(prev: Control) -> void:
 ## 铜章飞到一半：目标每一步重算（排版可能还在变）
 func _fly_medal(t: float, start: Vector2, big: Vector2) -> void:
 	_medal.position = start.lerp(_next_slot.global_position - global_position + _slot_spot(_medal), t)
-	_medal.scale = big.lerp(Vector2.ONE, t)
+	_medal.scale = big.lerp(Vector2.ONE * MEDAL_REST, t)
 
 
 func _land_medal() -> void:
 	if _medal == null or _medal.get_parent() == _next_slot:
 		return
 	remove_child(_medal)
-	_medal.scale = Vector2.ONE
+	_medal.scale = Vector2.ONE * MEDAL_REST
 	_next_slot.add_child(_medal)
 	_next_slot.move_child(_medal, 0)
 	_center_slot()

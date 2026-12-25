@@ -147,15 +147,12 @@ static func run_file(t: TestCase) -> void:
 
 
 static func run_settings(t: TestCase) -> void:
-	t.begin("435 · 悬浮窗默认展开；拖到的位置和收起与否存进设置")
+	t.begin("435 · 伤害统计默认展开；收起与否存进设置")
 	var s := GameSettings.new()
 	t.check(s.damage_meter_open, "默认展开")
-	t.eq(s.damage_meter_pos, Vector2(-1, -1), "默认没拖过")
 	s.damage_meter_open = false
-	s.damage_meter_pos = Vector2(40, 120)
 	var back := GameSettings.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	t.check(not back.damage_meter_open, "收起记住了")
-	t.eq(back.damage_meter_pos, Vector2(40, 120), "位置记住了")
 
 
 static func run_window(t: TestCase) -> void:
