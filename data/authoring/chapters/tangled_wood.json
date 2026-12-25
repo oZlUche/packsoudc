@@ -209,5 +209,6 @@
       "leather"
     ]
   },
-  "loot_depth": 0.1
+  "loot_depth": 0.1,
+  "few_bags": true
 }

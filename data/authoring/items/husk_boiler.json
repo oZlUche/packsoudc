@@ -1,0 +1,23 @@
+{
+  "id": "husk_boiler",
+  "display_name": "空锅炉",
+  "display_names": {
+    "en": "Empty Boiler"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1100",
+    "1111",
+    "1100"
+  ],
+  "rarity": 1,
+  "value": 40,
+  "material": "metal",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

@@ -238,3 +238,32 @@ static func run_haul_box(t: TestCase) -> void:
 	t.eq((r["board"] as GridInventory).size, Vector2i(2, 2), "2×1 加到 2×2 就停")
 	t.eq((r["board"] as GridInventory).item_count(), 1, "装进一件 2×2 的方块")
 	t.eq((r["left"] as Array).size(), 2, "另两件报回来")
+
+
+## 作者 12-25：机关沙漏的普通搜索点头一次搜另有机会多翻到一只包；别的图照旧不出
+static func run_bag_find(t: TestCase) -> void:
+	t.begin("搜索 · 多翻到一只包：开了机会才有、只在头一次、同一个点每次都一样、不挪别的东西")
+	var items := _items()
+	var with_bag := 0
+	var moved := 0
+	for sd in 60:
+		var got := {}
+		for chance: float in [0.0, 1.0, 1.0]:
+			var n := MapNode.new()
+			n.type = &"search"
+			n.content_seed = sd
+			var s := SearchSession.new(n, _rules(), items, _rng(sd), 0.5)
+			s.bag_chance = chance
+			s.bag_pool = BagPool.standard()
+			var drawn: Array = s._draw_ids(0)["got"]
+			var bags := drawn.filter(func(id: StringName) -> bool: return items.get_def(id).is_bag)
+			if chance == 0.0:
+				t.check(bags.is_empty(), "种子 %d：没开就不出包" % sd)
+				got["plain"] = drawn
+				continue
+			with_bag += 1 if not bags.is_empty() else 0
+			if drawn.slice(0, got["plain"].size()) != got["plain"] or got.get("bags", bags) != bags:
+				moved += 1
+			got["bags"] = bags
+			t.check(s._draw_ids(1)["got"].all(func(id: StringName) -> bool: return not items.get_def(id).is_bag), "种子 %d：第二次搜不再出包" % sd)
+	t.eq([with_bag, moved], [120, 0], "机会拉满时每个点都有包，原来的东西一件没变")

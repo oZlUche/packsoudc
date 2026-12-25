@@ -177,5 +177,7 @@
       "elite": 0.08,
       "core": 0.15
     }
-  }
+  },
+  "few_bags": true,
+  "search_bag_chance": 0.7
 }

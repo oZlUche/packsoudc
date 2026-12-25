@@ -41,5 +41,8 @@
   ],
   "loot_filler": [
     "brass_gear"
-  ]
+  ],
+  "loot_chance": {
+    "husk_boiler": 0.3
+  }
 }

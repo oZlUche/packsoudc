@@ -1,0 +1,22 @@
+{
+  "id": "husk_golem",
+  "display_name": "傀儡胸壳",
+  "display_names": {
+    "en": "Golem Chest Shell"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11011",
+    "11111"
+  ],
+  "rarity": 1,
+  "value": 40,
+  "material": "metal",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

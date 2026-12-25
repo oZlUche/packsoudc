@@ -3294,6 +3294,7 @@ const TEXT := {
 	"guide.challenge": {"zh": "点【开启挑战】打开铜板，九条选项各自加减。点数越高越难，奖励也越好；停在一行上能看每级效果。", "en": "Select Start challenge to open the plate and raise or lower each of the nine options. More points make the run harder and the rewards better; hover a row to see each rank."},
 	"guide.story": {"zh": "符合条件的剧情委托会自动接下。卡片上列有目标和办理地点。", "en": "You automatically accept Story commissions as you qualify. Each card shows your goal and where to go."},
 	"guide.regular": {"zh": "从告示栏接下委托。回营后在手头纸条上交货或完成委托，再到【阵营】查看声望。", "en": "Take a notice from the Notice Board. Back at camp, select Hand in or Complete on your notice. Check Factions for your Standing."},
+	"guide.few_bags": {"zh": "这里能捡到的包不多，出发前自己多带几只。", "en": "You will not find many bags here. Pack a few extra before you leave."},
 	"guide.stash": {"zh": "双击仓库道具装进初始包。双击包里的可带入道具放回仓库。", "en": "Double-click a Warehouse item to pack it. Double-click an eligible packed item to return it."},
 	"guide.role_andreus": {"zh": "能先手偷袭；打输普通战斗可用钱物求饶。", "en": "Can ambush foes and pay a ransom after losing a normal fight."},
 	"guide.role_brutus": {"zh": "生命和体力高，棋盘宽，能背更多东西。", "en": "High Health and Vitality, a wide board and room for a heavier load."},

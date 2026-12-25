@@ -42,5 +42,8 @@
   ],
   "loot_filler": [
     "brass_gear"
-  ]
+  ],
+  "loot_chance": {
+    "husk_golem": 0.3
+  }
 }
