@@ -759,6 +759,20 @@ static func gaps(c: Control, h: int, v: int) -> Control:
 	return c
 
 
+## 按钮图标几种状态都染成一个颜色（画布上的点色，不是主题变体）
+static func icon_tint(b: Button, c: Color) -> Button:
+	for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		b.add_theme_color_override("icon_%s_color" % state, c)
+	return b
+
+
+## 勾选框摆在浅色石板上：字用墨色
+static func ink_box(b: CheckBox) -> CheckBox:
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, INK)
+	return b
+
+
 ## 键上的图最宽多少（原图多大都缩到这么宽）
 static func icon_width(b: Button, px: int) -> Button:
 	b.add_theme_constant_override("icon_max_width", px)

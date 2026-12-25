@@ -4928,8 +4928,7 @@ func _triad_panel() -> void:
 		var pick := _button(label, _triad_action.bind(_confirm, id, i, false), 16)
 		pick.icon = MapNodeStyle.icon(kind)
 		pick.expand_icon = true
-		for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
-			pick.add_theme_color_override("icon_%s_color" % state, (MapNodeStyle.of(kind)["color"] as Color).lightened(0.35))
+		UiTheme.icon_tint(pick, (MapNodeStyle.of(kind)["color"] as Color).lightened(0.35))
 		pick.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		pick.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		pick.custom_minimum_size = Vector2(84, 84)
@@ -5132,7 +5131,7 @@ func _haul_menu() -> void:
 	var selected := CheckBox.new()
 	selected.text = "仅已选"
 	for tick: CheckBox in [descending, selected]:
-		_ink_box(tick)
+		UiTheme.ink_box(tick)
 	for control in [category, order, descending, selected]:
 		filters.add_child(control)
 	var scroll := ScrollContainer.new()
@@ -5181,7 +5180,7 @@ func _haul_menu() -> void:
 	for row in rows:
 		var it: ItemInstance = row.item
 		var box := CheckBox.new()
-		_ink_box(box)
+		UiTheme.ink_box(box)
 		var weight := ItemWeight.of_in(it, null)
 		var cells := it.def.cell_count()
 		var price := it.def.value * it.stack_count()
@@ -5240,12 +5239,6 @@ func _haul_menu() -> void:
 	col.add_child(accept)
 	col.add_child(_button("取消", cancel_extract, 14))
 	update.call()
-
-
-## 勾选框的字在浅色石板上用墨色
-func _ink_box(box: CheckBox) -> void:
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		box.add_theme_color_override(state, UiTheme.INK)
 
 
 ## 取货窗左边的小地图：有货的点亮着，下面写几件
