@@ -83,12 +83,17 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	screen.refresh()
 	if not _click(t, screen._role_box, "换命"):
 		return
-	if not _click(t, screen._confirm, "地点 %d　" % first):
-		return
-	if not _click(t, screen._confirm, "地点 %d　" % second):
-		return
+	var pick: MapPick = screen._confirm
+	t.check(first in pick.lit, "近处能换的点亮着")
+	pick.press(first)
+	t.check(second in pick.lit and not first in pick.lit, "选了第一个，能和它换的接着亮")
+	pick.press(second)
+	t.eq(screen._view.star_forecast, {first: [b.type], second: [a.type]}, "两点旁边画着换过来的样子")
+	screen.escape()
+	t.eq(pick.chosen, [first] as Array[int], "退一步只松开第二个")
+	pick.press(second)
 	t.eq(AstrologerChart.stars(r), charges, "预览未扣")
-	if not _click(t, screen._confirm, "确认交换"):
+	if not _click(t, screen._confirm, "换命"):
 		return
 	t.eq([a.type, b.type, a.content_seed, b.content_seed, a.danger, b.danger, r.travel.current_id], [before[1], before[0], before[3], before[2], before[4], before[5], before[6]], "交换身份不移动")
 	t.eq(AstrologerChart.stars(r), charges - 1, "共享扣一次")

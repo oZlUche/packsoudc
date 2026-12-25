@@ -202,10 +202,14 @@ static func _execute(t: TestCase, game: Variant, id: StringName) -> void:
 	var r: RunState = game.flow.run
 	if id == &"astrologer":
 		var left := AstrologerChart.stars(r)
-		for b in m._confirm.find_children("*", "Button", true, false):
-			if (b as Button).text.begins_with("地点 ") and not (b as Button).disabled:
-				(b as Button).pressed.emit()
-				break
+		var pick: MapPick = m._confirm
+		var id_ := pick.lit[0]
+		pick.press(id_)
+		t.eq(AstrologerChart.stars(r), left, "选中不扣")
+		m.escape()
+		t.check(m.confirm_open() and pick.chosen.is_empty(), "退一步松开选中的点")
+		pick.press(id_)
+		pick.press(id_)
 		if m.confirm_open():     # 三解：再选一项
 			for b in m._confirm.find_children("*", "Button", true, false):
 				if not (b as Button).text.begins_with("取消") and not (b as Button).disabled:
