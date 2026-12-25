@@ -1,6 +1,6 @@
 ## 270：集市的固定摊（药铺 / 粮铺 / 兵器铺 / 甲胄铺 / 杂货铺）—— UI替换美术 B 格子柜定稿：通用底图 `market/stall`（1100 × 760，浅面）
-## + `market/stall.json` 的货格（同摊的格一样宽一样高，按这一摊最宽、最高的那件定；一格一件，都按背包里的原尺寸画、居中留白，作者 12-24；格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
-## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。超出柜高时按行滚动。格子透明（作者 10-31：集市的物品格子不套框、不画格缝）。
+## + `market/stall.json` 的货格（每个摊都是 7 × 3、一样大；一格一件，放不下的缩小、放得下的照背包原尺寸，不放大；长柄和单手武器斜着摆，作者 12-25；格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
+## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。超出柜高时按行滚动。左上角的小方块是占格形状，稀有度底色铺在格子上（底图画）。棋盘透明（作者 10-31：集市的物品格子不套框、不画格缝）。
 ## 买法由持有方给：[member on_buy]（`func(id)`）双击买，[member actions_for]（`func(id) -> Array`）右键菜单
 class_name StallView
 extends Control
@@ -101,8 +101,8 @@ func _update_listing() -> void:
 	stage.configure(_defs)
 	scroll.visible = page_count() > 1
 	scroll.set_block_signals(true)
-	scroll.max_value = stage.heights.size()
-	scroll.page = stage.heights.size() - stage.starts[-1]
+	scroll.max_value = stage.row_count
+	scroll.page = stage.row_count - stage.starts[-1]
 	scroll.set_block_signals(false)
 	_show_row(first_row)
 
@@ -140,8 +140,7 @@ func show_stall(defs: Array[ItemDef], price_of: Callable, coins: int, keep_page:
 
 
 func per_page() -> int:
-	var g: Dictionary = stage.layout().get("grid", {})
-	return maxi(1, int(g.get("cols", 7)) * int(g.get("rows", 3)))
+	return ShelfStage.COLS * ShelfStage.ROWS
 
 
 func page_count() -> int:
@@ -169,7 +168,7 @@ func _show_row(row: int) -> void:
 
 
 func first_index() -> int:
-	return first_row * int(stage.layout().grid.cols)
+	return first_row * ShelfStage.COLS
 
 
 func _build_page() -> void:
@@ -190,7 +189,7 @@ func _build_page() -> void:
 		view.item_double_clicked.connect(func(_v: ContainerView, _uid: int): if on_buy.is_valid(): on_buy.call(id))
 		view.actions_for = func(_uid: int) -> Array: return actions_for.call(id) if actions_for.is_valid() else []
 		stage.add_child(view)
-		view.idle_tint = true     # 作者 2026-12-05：货下面铺稀有度底色（只铺货占的格，格缝照旧不画）
+		view.idle_tint = false     # 稀有度底色铺满格子，由底图画
 		BoardFrame.mark(view, stage, CLEAR_SEAMS)     # 格子透明：底图的格子柜就是底（227 守门认它）
 		var price_n: int = _price_of.call(def) if _price_of.is_valid() else 0
 		var price := PriceTag.coins(price_n)
@@ -210,9 +209,71 @@ func slot_rect(slot: int) -> Rect2:
 	return stage.slot(slot)
 
 
+## 竖着摆的货待的地方（设计像素），下面留给价签
 func cell_rect(slot: int) -> Rect2:
 	var rect := slot_rect(slot)
-	return Rect2(rect.position + Vector2(10, 12), rect.size - Vector2(20, 94))
+	return Rect2(rect.position + Vector2(15, 12), rect.size - Vector2(30, 88))
+
+
+## 斜着摆的货待的地方：柄尾往价签两边的空处伸，价签压在上面
+func tilt_rect(slot: int) -> Rect2:
+	var rect := slot_rect(slot)
+	return Rect2(rect.position + Vector2(13, 13), rect.size - Vector2(26, 67))
+
+
+## 斜着摆的角度，刃朝右上
+const TILT := deg_to_rad(42.0)
+
+## 作者 2026-12-25：长柄和单手武器斜着摆，看得更大。外形偏宽的（剁刀、弯刀）斜了反而更小，没有图的只有色块，都竖着
+static func tilted(def: ItemDef) -> bool:
+	if not def.tags.has(&"weapon") or not weapon_group(def) in [&"pole", &"single"] or def.shape == null:
+		return false
+	var cells := def.shape.size_rotated(0)
+	return cells.y >= cells.x * 2 and ItemPainter.art_id_of(def) != &""
+
+
+static var _outlines: Dictionary = {}
+
+## 斜过来以后，图上不透明的部分占多大：以货的中心为原点，单位是背包格
+static func tilt_outline(def: ItemDef) -> Rect2:
+	if _outlines.has(def.id):
+		return _outlines[def.id]
+	var cells := Vector2(def.shape.size_rotated(0))
+	var points := PackedVector2Array()
+	var tex := ItemPainter.art_of(def)
+	var img := tex.get_image() if tex != null else null
+	if img != null:
+		if img.is_compressed():
+			img.decompress()
+		var art := ItemPainter.art_rect(def, 1.0)
+		var full := Vector2(img.get_size())
+		for y in range(0, img.get_height(), OUTLINE_STEP):
+			for x in range(0, img.get_width(), OUTLINE_STEP):
+				if img.get_pixel(x, y).a > 0.3:
+					points.append(art.position + Vector2(x, y) / full * art.size - cells * 0.5)
+	if points.is_empty():
+		points = [-cells * 0.5, cells * 0.5, Vector2(cells.x, -cells.y) * 0.5, Vector2(-cells.x, cells.y) * 0.5]
+	var box := Rect2(points[0].rotated(TILT), Vector2.ZERO)
+	for p in points:
+		box = box.expand(p.rotated(TILT))
+	_outlines[def.id] = box
+	return box
+
+const OUTLINE_STEP := 2
+
+
+## 把一件货摆进它的格子：只缩小，不超过背包里的原尺寸
+func _fit(view: InventoryView, def: ItemDef, slot: int) -> void:
+	var lean := tilted(def)
+	var design := tilt_rect(slot) if lean else cell_rect(slot)
+	var k := stage.scale_factor()
+	var box := Rect2(stage.at(design.position), design.size * k)
+	var shape := tilt_outline(def) if lean else Rect2(Vector2(view.inventory.size) * -0.5, view.inventory.size)
+	view.cell_px = maxf(1.0, minf(InventoryView.CELL, minf(box.size.x / shape.size.x, box.size.y / shape.size.y)))
+	view.size = view.get_combined_minimum_size()
+	view.pivot_offset = view.size * 0.5
+	view.rotation = TILT if lean else 0.0
+	view.position = (box.get_center() - shape.get_center() * view.cell_px - view.size * 0.5).round()
 
 
 func _place() -> void:
@@ -221,9 +282,6 @@ func _place() -> void:
 	stage.position = Vector2.ZERO
 	stage.size = Vector2(maxf(0.0, size.x - SCROLL_MARGIN), size.y)
 	var k := stage.scale_factor()
-	if not _defs.is_empty() and not is_equal_approx(k, stage.fitted_k):
-		_update_listing()     # 格子的设计尺寸跟着整棚缩放走，窗口变了重排（排完会再进来一次）
-		return
 	var lay := stage.layout()
 	var fr := stage.to_local_rect(lay.get("funds", {}))
 	funds.position = fr.position
@@ -240,11 +298,9 @@ func _place() -> void:
 		price.max_w = floorf(slot_rect(j).size.x - 12)
 		price.scale = Vector2.ONE * minf(k, 78.0 * k / price.size.y)
 		var box := Rect2(stage.at(cr.position), cr.size * k)
-		var view := _views[j]
-		view.cell_px = stage.cell_px
-		view.size = view.get_combined_minimum_size()
-		view.position = (box.get_center() - view.size * 0.5).round()
+		_fit(_views[j], _defs[first_index() + j], j)
 		price.position = Vector2(box.get_center().x - price.size.x * price.scale.x * 0.5, box.end.y + gap)
+	stage.move_child(stage.marks, -1)
 	for p in _prices:
 		stage.move_child(p, -1)
 	var interior := stage.interior()
@@ -270,8 +326,15 @@ class ShelfStage extends MarketStage:
 	func _init() -> void:
 		super("market/stall", "market/stall")
 		_layout = _layout.duplicate(true)
+		_layout.grid = {"cols": COLS, "rows": ROWS, "x": 40, "y": TOP, "w": INNER_WIDTH, "h": INNER_HEIGHT}
+		marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marks.draw.connect(_draw_marks)
+		add_child(marks)
 
 
+	## 每个摊都是这么多格（底图画的就是 7 × 3）
+	const COLS := 7
+	const ROWS := 3
 	const INNER_WIDTH := 1020.0
 	## 柜子上沿（顶棚和横梁）、底座的高
 	const TOP := 160.0
@@ -289,66 +352,63 @@ class ShelfStage extends MarketStage:
 		return Vector2(super.origin().x, 0.0)
 
 
-	## 货单里最宽、最高的那件决定每一格的宽高。只绘制能完整放下的行。
-	const MIN_TAG_WIDTH := 126.0
-	const PADDING := Vector2(24, 96)
-	var heights: Array[float] = []
-	var starts: Array[int] = []
-	var offsets: Array[float] = []
+	## 占格小方块的边长和间距（设计像素）
+	const MARK := 5.0
+	const MARK_PITCH := 6.0
+	const MARK_INK := Color("4a3020")
+	const MARK_EDGE := Color("f3e6c8")
+	const TINT_ALPHA := 0.32
 
-	## 货的格子边长（控件像素）：背包里的原尺寸；窗口小到最高的一件放不下时，全摊一起缩
-	var cell_px: float = InventoryView.CELL
-	## 上次排格子时的整棚缩放
-	var fitted_k := 0.0
+	## 占格形状画在货上面、价签下面
+	var marks := Control.new()
+	var row_count := 0
+	## 每页从第几行开始
+	var starts: Array[int] = [0]
+	var _defs: Array[ItemDef] = []
+	var _first := 0
 
 
 	func configure(defs: Array[ItemDef]) -> void:
-		fitted_k = scale_factor()
-		var most := Vector2.ONE
-		for def in defs:
-			if def.shape != null:
-				most = most.max(Vector2(def.shape.size_rotated(0)))
-		var room := (Vector2(INNER_WIDTH, INNER_HEIGHT) - PADDING) * fitted_k / most
-		cell_px = maxf(1.0, floorf(minf(InventoryView.CELL, minf(room.x, room.y))))
-		var box := most * cell_px / fitted_k + PADDING
-		var cols := maxi(1, floori(INNER_WIDTH / maxf(MIN_TAG_WIDTH, box.x)))
-		_layout.grid = {"cols": cols, "x": 40, "y": 160, "w": INNER_WIDTH}
-		heights.clear()
-		for i in ceili(float(defs.size()) / cols):
-			heights.append(box.y)
-		starts.assign([0])
-		var used := 0.0
-		for row in heights.size():
-			if used + heights[row] > INNER_HEIGHT and used > 0:
-				starts.append(row)
-				used = 0.0
-			used += heights[row]
+		_defs = defs
+		row_count = ceili(float(defs.size()) / COLS)
+		starts.assign(range(0, maxi(1, row_count), ROWS))
 
 
 	func show_rows(first: int) -> void:
-		offsets.assign([0.0])
-		for i in range(first, heights.size()):
-			var bottom := offsets[-1] + heights[i]
-			if bottom > INNER_HEIGHT:
-				break
-			offsets.append(bottom)
-		_layout.grid.rows = offsets.size() - 1
-		_layout.grid.h = offsets[-1]
+		_first = first * COLS
 		queue_redraw()
+		marks.queue_redraw()
 
 
 	func slot(slot_index: int) -> Rect2:
-		var cols := int(_layout.grid.cols)
-		var row := floori(float(slot_index) / cols)
-		var width := INNER_WIDTH / cols
-		return Rect2(40 + slot_index % cols * width, 160 + offsets[row], width, offsets[row + 1] - offsets[row])
+		var extent := Vector2(INNER_WIDTH / COLS, INNER_HEIGHT / ROWS)
+		return Rect2(Vector2(40, TOP) + Vector2(slot_index % COLS, floori(float(slot_index) / COLS)) * extent, extent)
+
+
+	## 这一格摆的货，空格 → null
+	func _good(slot_index: int) -> ItemDef:
+		var i := _first + slot_index
+		return _defs[i] if i < _defs.size() else null
+
+
+	## 货缩小以后看不出原来占几格，左上角画出形状
+	func _draw_marks() -> void:
+		var k := scale_factor()
+		for i in COLS * ROWS:
+			var def := _good(i)
+			if def == null or def.shape == null:
+				continue
+			var from := at(slot(i).position + Vector2(14, 14))
+			for ink in [MARK_EDGE, MARK_INK]:
+				for c in def.cells_rotated(0):
+					var box := Rect2(from + Vector2(c) * MARK_PITCH * k, Vector2.ONE * MARK * k)
+					marks.draw_rect(box.grow(k) if ink == MARK_EDGE else box, ink)
 
 
 	func _draw() -> void:
 		var texture := UiTheme.art_cached(_bg)
 		if texture == null:
 			return
-		var grid: Dictionary = _layout.grid
 		var k := scale_factor()
 		# 保留顶棚和横梁，柜体和底座独立于商品行数。
 		draw_texture_rect_region(texture, Rect2(origin(), Vector2(1100, 140) * k), Rect2(0, 0, 1100, 140))
@@ -359,15 +419,15 @@ class ShelfStage extends MarketStage:
 		draw_texture_rect_region(texture, Rect2(start + Vector2(body.size.x + 40 * k, 0), Vector2(40 * k, h)), Rect2(1060, 140, 40, 580))
 		draw_texture_rect_region(texture, Rect2(start + Vector2(40 * k, 0), Vector2(body.size.x, h)), Rect2(183, 166, 5, 170))
 		draw_texture_rect_region(texture, Rect2(start + Vector2(0, h), Vector2(body.size.x + 80 * k, BASE * k)), Rect2(0, 720, 1100, 40))
-		for y in grid.rows:
-			for x in grid.cols:
-				var rect := slot(y * int(grid.cols) + x)
-				_draw_slot(texture, at(rect.position), rect.size * k, k)
+		for i in COLS * ROWS:
+			var rect := slot(i)
+			_draw_slot(texture, at(rect.position), rect.size * k, k, _good(i))
 
 
-	func _draw_slot(texture: Texture2D, origin_px: Vector2, extent: Vector2, k: float) -> void:
-		var pos := origin_px + Vector2(4, 1) * k
-		var w := extent.x - 8 * k
-		var h := extent.y - 62 * k
-		draw_texture_rect_region(texture, Rect2(pos, Vector2(w, h)), Rect2(44, 161, 138, 122))
-		draw_texture_rect_region(texture, Rect2(pos + Vector2(0, h), Vector2(w, 54 * k)), Rect2(44, 283, 138, 57))
+	func _draw_slot(texture: Texture2D, origin_px: Vector2, extent: Vector2, k: float, def: ItemDef) -> void:
+		var pos := origin_px + Vector2(4, 3) * k
+		var upper := Vector2(extent.x - 8 * k, extent.y - 48 * k)
+		draw_texture_rect_region(texture, Rect2(pos, upper), Rect2(44, 161, 138, 122))
+		draw_texture_rect_region(texture, Rect2(pos + Vector2(0, upper.y), Vector2(upper.x, 40 * k)), Rect2(44, 283, 138, 57))
+		if def != null and def.rarity > 0:
+			draw_rect(Rect2(pos + Vector2(5, 6) * k, upper - Vector2(10, 7) * k), Color(UiPalette.rarity_color(def.rarity), TINT_ALPHA))
