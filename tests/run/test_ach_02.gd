@@ -133,7 +133,7 @@ static func _dishes(t: TestCase, c: TestSupport.Content) -> void:
 
 static func _ways(t: TestCase, c: TestSupport.Content) -> void:
 	t.begin("ACH-02 · 搭了一程、有人看见了：只认那两种走法")
-	for row in [[RoadWagon.REASON, &"last_cart"], [SignalSmoke.REASON, &"smoke_seen"]]:
+	for row in [[WagonModule.REASON, &"last_cart"], [SignalSmoke.REASON, &"smoke_seen"]]:
 		var meta := MetaState.new()
 		t.eq(_end(_begin(c, meta)), [], "从撤离点走：不算")
 		t.eq(_end(_begin(c, meta), true, row[0]), [row[1]], "%s：达成" % row[1])

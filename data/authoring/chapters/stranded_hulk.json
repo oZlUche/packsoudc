@@ -119,6 +119,7 @@
     "ship_nail"
   ],
   "main_role": "stage",
+  "main_successor": "post_road",
   "boss_ticket": "ticket_elite",
   "rules": [
     "几层甲板从上往下叠，每层分左舷、船中、右舷，层与层之间有两到三处舷梯。入口在最上层，首领在最底层。",

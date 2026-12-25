@@ -149,6 +149,8 @@ const SHARED := &"shared"
 @export var root_rule: RootRule = null
 ## MAP07-A：船身怎么歪；没写 = 这一章的地不会歪
 @export var hull_rule: HullRule = null
+## WAGON-01：驿站接活、修好货车再撤离；没写 = 这一章没有货车
+@export var wagon_rule: WagonRule = null
 
 @export_group("小型区域（AREA-01）")
 ## 这一章是小型区域：入口条件、隔几趟再开、推不推进主图。空 = 主图或教程

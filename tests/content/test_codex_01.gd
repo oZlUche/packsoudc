@@ -105,7 +105,6 @@ static func run_met(t: TestCase) -> void:
 	f.pick_spawn(r.map.entry_ids[0])
 	Support.settle(f)
 	r.weather = &""
-	r.wagon = {}
 	for id in r.map.node_ids():
 		for key in [OddShop.KEY, PuzzleSpot.KEY, EliteOrigin.KEY, Terrain.KEY]:
 			r.map.get_node(id).content.erase(key)
@@ -136,13 +135,12 @@ static func run_met(t: TestCase) -> void:
 		near.content = kept[1]
 		far.type = kept[2]
 		far.content = kept[3]
-	r.wagon = {"node": far.id, "until": 9, "seen": false}
-	t.check(not CodexMet.in_run(r).has(CodexMet.WAYS_OUT), "车还没看见")
-	r.wagon["seen"] = true
-	t.check(CodexMet.in_run(r).has(CodexMet.WAYS_OUT), "看见车了")
+	t.check(not CodexMet.in_run(r).has(CodexMet.WAYS_OUT), "没点过信号烟")
+	r.smoke = {"node": here, "left": -1}
+	t.check(CodexMet.in_run(r).has(CodexMet.WAYS_OUT), "点过了")
 	r.weather = Weather.FOG
 	r.storage.insert(ItemInstance.create(f.items.get_def(&"bone_flute")))
-	t.eq(CodexMet.in_run(r), [CodexMet.WEATHER, CodexMet.WAYS_OUT, CodexMet.INSTRUMENT] as Array[StringName], "天候、货车、乐器")
+	t.eq(CodexMet.in_run(r), [CodexMet.WEATHER, CodexMet.WAYS_OUT, CodexMet.INSTRUMENT] as Array[StringName], "天候、信号烟、乐器")
 	var book := f.encyclopedia()
 	t.check(not book.hidden("instruments") and book.hidden("pawn_board"), "路上打开百科就看得到")
 	for id: StringName in CodexMet.TECHS:

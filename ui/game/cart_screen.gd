@@ -62,7 +62,7 @@ func open(_payload: Dictionary) -> void:
 	_refresh()
 
 
-#region 货车的车厢（[code]wagon_screen.gd[/code]）换掉的几处
+#region 标题、键、说明（子类换掉的几处）
 func _title() -> String:
 	return UiText.pick({"zh": "矿车", "en": "Mine Cart"})
 
