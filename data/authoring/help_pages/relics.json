@@ -18,5 +18,11 @@
   "wheres": {
     "en": "At search points in the deepest part of a main map, though not on every trip."
   },
-  "met": "relics"
+  "met": "relics",
+  "aliases": [
+    "碎片",
+    "拼图",
+    "碎块",
+    "fragment"
+  ]
 }

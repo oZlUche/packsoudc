@@ -14,5 +14,14 @@
     "drag_and_rotate",
     "map_and_steps",
     "quick_place"
+  ],
+  "aliases": [
+    "快捷键",
+    "键盘",
+    "手柄",
+    "操作",
+    "hotkey",
+    "controls",
+    "shortcut"
   ]
 }

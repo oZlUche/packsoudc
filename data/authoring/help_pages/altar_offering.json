@@ -20,6 +20,13 @@
     "bone_charm_bits"
   ],
   "needs_faith": true,
+  "aliases": [
+    "祭坛",
+    "献祭",
+    "上供",
+    "altar",
+    "sacrifice"
+  ],
   "shots": [
     "altar_camp"
   ]

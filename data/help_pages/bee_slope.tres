@@ -29,3 +29,4 @@ wheres = {
 "en": "On the departure page, after you beat the boss of a certain main map."
 }
 met = &"bee_slope"
+aliases = Array[String](["蜂箱", "蜂蜜", "蜜蜂", "hive", "honey"])

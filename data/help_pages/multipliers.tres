@@ -29,3 +29,4 @@ Each damage type also has its own unit-level multiplier: Physical Honed, Fire Bl
 With Elemental Body, you take extra damage from the other two elements. Apply the Elemental Body multiplier after Vulnerable and Virulent."
 }
 related = Array[String](["haste", "buffs_and_stacks", "direct_damage_and_block"])
+aliases = Array[String](["加成", "增伤", "伤害计算", "damage formula"])

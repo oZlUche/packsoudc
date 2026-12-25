@@ -25,4 +25,5 @@ You need no token. Following a god adds their cards to your level-up choices and
 }
 related = Array[String](["altar_offering", "faith_power_and_tiers"])
 needs_faith = true
+aliases = Array[String](["信仰", "神", "选神", "万神院", "god", "faith"])
 shots = Array[String](["pantheon_pick"])

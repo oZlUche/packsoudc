@@ -34,3 +34,4 @@ wheres = {
 "en": "At search spots and shops during a run, often two at a time. The camp smithy can make a few kinds."
 }
 met = &"paper_charms"
+aliases = Array[String](["符咒", "符纸", "贴纸", "charm", "talisman"])

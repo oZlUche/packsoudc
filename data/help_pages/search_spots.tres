@@ -29,3 +29,4 @@ wheres = {
 "en": "Some search spots on main maps are one of these three."
 }
 met = &"search_spots"
+aliases = Array[String](["谜题", "小游戏", "minigame"])

@@ -24,3 +24,4 @@ Once you arrive, hover over the node to see its details. Returning won't reroll 
 If a fight breaks out, your opponent is chosen when you arrive. Local danger, steps taken and searches made can all influence how tough a foe you face."
 }
 related = Array[String](["node_types", "battle_and_prebattle", "search_point"])
+aliases = Array[String](["问号", "未知", "question mark", "unknown"])

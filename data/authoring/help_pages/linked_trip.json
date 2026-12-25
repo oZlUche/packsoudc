@@ -20,5 +20,10 @@
   "wheres": {
     "en": "After you beat a main map's boss and collect the loot."
   },
-  "met": "linked_trip"
+  "met": "linked_trip",
+  "aliases": [
+    "连续出征",
+    "下一张图",
+    "next map"
+  ]
 }

@@ -31,3 +31,4 @@ wheres = {
 "en": "The Astrologer brings a star chart on every run."
 }
 met = &"star_lines"
+aliases = Array[String](["星图", "占星", "连线", "constellation"])

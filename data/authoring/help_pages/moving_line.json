@@ -19,5 +19,10 @@
   "wheres": {
     "en": "On main maps with machinery, a search spot is sometimes one of these."
   },
-  "met": "moving_line"
+  "met": "moving_line",
+  "aliases": [
+    "传送带",
+    "流水线",
+    "conveyor"
+  ]
 }

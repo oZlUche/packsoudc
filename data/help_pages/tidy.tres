@@ -24,3 +24,4 @@ Items are grouped by kind. Large pieces go first, then smaller ones fill the gap
 If even one item won't fit, everything returns to its original position."
 }
 related = Array[String](["warehouse", "quick_place", "layout_book"])
+aliases = Array[String](["排序", "自动整理", "一键整理", "auto sort"])

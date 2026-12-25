@@ -23,5 +23,6 @@ Items are sorted by Rarity. Uncollected items appear gray. Hover to inspect thei
 
 Some achievements require specific entries or a certain number of different items."
 }
-related = Array[String](["warehouse", "achievements", "settlement_and_warehouse"])
+related = Array[String](["warehouse", "achievements", "settlement_and_warehouse", "letters"])
 see_items = Array[StringName]([&"spyglass"])
+aliases = Array[String](["收集", "图鉴", "发现", "collection"])

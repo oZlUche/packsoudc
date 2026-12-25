@@ -25,3 +25,4 @@ where = "战败的结算页，或者战斗回放里。"
 wheres = {
 "en": "On the results page after a defeat, or in a battle replay."
 }
+aliases = Array[String](["战斗记录", "战报", "回放", "replay", "battle log"])

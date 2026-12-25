@@ -18,5 +18,9 @@
   "wheres": {
     "en": "Among the shops on main maps. You can tell which kind from the next node."
   },
-  "met": "odd_shops"
+  "met": "odd_shops",
+  "aliases": [
+    "奇怪的店",
+    "特殊商店"
+  ]
 }

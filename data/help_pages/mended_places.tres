@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_v4etl"]
+
+[resource]
+script = ExtResource("1_v4etl")
+id = &"mended_places"
+display_name = "修得好的旧地方"
+display_names = {
+"en": "Places to Mend"
+}
+group = &"map_met"
+order = 46
+text = "每张主图都有一样坏掉的东西。从那张图成功撤离过一次，它就会出现，直到修好。
+
+材料可以分几趟交，交过的都算数。修好以后，那张图从此多一处方便。"
+texts = {
+"en": "Each main map has something broken. After your first extraction there, it shows up every run until it's mended.
+
+Hand over materials a few at a time. What you've given stays given. Once mended, that map is a little kinder for good."
+}
+related = Array[String](["node_types", "map_marks"])
+aliases = Array[String](["修好的地方", "修桥", "木桥", "报时钟", "绳梯", "通风井", "灯塔", "路牌", "repair", "bridge", "lighthouse"])
+pace = &"mended_places"

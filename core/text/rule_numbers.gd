@@ -88,6 +88,24 @@ static func of(key: String) -> Variant:
 			return BrewBarrel.BOTTLES
 		"brew_carry":
 			return Brews.CARRY
+		"chill_steps":
+			return ChillRule.new().steps_per_level
+		"chill_max":
+			return ChillRule.new().max_level
+		"chill_fire":
+			return _size(ChillRule.new().fire_size)
+		"root_steps":
+			return RootRule.new().steps_per_root
+		"root_knot":
+			return RootRule.new().cells_per_knot
+		"hull_period":
+			return HullRule.new().period
+		"hull_slide":
+			return HullRule.new().slide_limit
+		"gallery_size":
+			return _size(preload("res://core/meta/gallery.gd").SIZE)
+		"yard_size":
+			return _size(preload("res://core/meta/yard.gd").SIZE)
 	return null
 
 

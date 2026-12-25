@@ -19,5 +19,11 @@
   "wheres": {
     "en": "On the expedition page, when heading for a main map."
   },
-  "met": "rule_runs"
+  "met": "rule_runs",
+  "aliases": [
+    "规矩",
+    "限制",
+    "自我挑战",
+    "challenge run"
+  ]
 }

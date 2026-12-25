@@ -19,5 +19,10 @@
   "wheres": {
     "en": "After an extraction and on the warehouse page, once you've had several successful extractions."
   },
-  "met": "home_tidy"
+  "met": "home_tidy",
+  "aliases": [
+    "收拾",
+    "一键入库",
+    "一键收好"
+  ]
 }

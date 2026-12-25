@@ -25,3 +25,4 @@ A Crystal loses one use after any battle in which it powered a staff. It fades f
 }
 related = Array[String](["grant_receive_slots", "bags", "stamina_and_cooldown"])
 see_items = Array[StringName]([&"magic_staff", &"fire_crystal", &"crystal_shards", &"rune_pouch"])
+aliases = Array[String](["晶石", "充能", "弹药", "charge", "gem"])

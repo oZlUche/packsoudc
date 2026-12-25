@@ -24,4 +24,5 @@ During Battle Playback, the timeline records each hit and fall as the fight unfo
 
 Win to claim loot. Losing a normal battle costs Vitality. Elites cost more, and losing at the Core ends your run in defeat. You can't retry a spent battle node. In a search encounter, a loss costs no Vitality and a win lets you keep searching."
 }
-related = Array[String](["auto_battle", "vitality", "extraction_and_defeat", "terrain", "fight_recap"])
+related = Array[String](["auto_battle", "vitality", "extraction_and_defeat", "terrain", "fight_recap", "rehearsal"])
+aliases = Array[String](["开战", "战前", "敌情", "prepare"])

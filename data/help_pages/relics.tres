@@ -25,3 +25,4 @@ wheres = {
 "en": "At search points in the deepest part of a main map, though not on every trip."
 }
 met = &"relics"
+aliases = Array[String](["碎片", "拼图", "碎块", "fragment"])

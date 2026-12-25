@@ -26,3 +26,4 @@ wheres = {
 "en": "On the departure page, for main maps whose boss you have beaten. Small maps have no night."
 }
 met = &"night"
+aliases = Array[String](["晚上", "夜晚", "黑夜"])

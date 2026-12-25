@@ -18,5 +18,11 @@
   ],
   "see_items": [
     "plate_cuirass"
+  ],
+  "aliases": [
+    "甲",
+    "防具",
+    "护甲值",
+    "defence"
   ]
 }

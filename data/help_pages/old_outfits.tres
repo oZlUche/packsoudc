@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_mfsdy"]
+
+[resource]
+script = ExtResource("1_mfsdy")
+id = &"old_outfits"
+display_name = "旧行头"
+display_names = {
+"en": "Old Outfits"
+}
+category = &"bag"
+group = &"bag_more"
+order = 18
+text = "有几套旧行头，一套三件。三件都在背包里才起作用，怎么摆都行。
+
+散件单独也能用，只是没有整套的好处。"
+texts = {
+"en": "There are a few old outfits of three pieces each. All three must be in your pack to work together, in any position.
+
+Single pieces are still useful, just without the outfit's bonus."
+}
+related = Array[String](["bags", "search_point", "codex"])
+aliases = Array[String](["套装", "行头", "送葬人", "杂耍艺人", "守井人", "set", "outfit set"])

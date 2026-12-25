@@ -19,5 +19,12 @@
     "ironwood_sapling",
     "moonherb_seed",
     "thorn_seed"
+  ],
+  "aliases": [
+    "种子",
+    "植物",
+    "成长",
+    "plant",
+    "grow"
   ]
 }

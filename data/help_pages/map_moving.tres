@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_u4ng4"]
+
+[resource]
+script = ExtResource("1_u4ng4")
+id = &"map_moving"
+display_name = "帮人搬家"
+display_names = {
+"en": "Moving Day"
+}
+group = &"map_region"
+order = 42
+text = "屋里的家当装上板车，运走。车上贴着几张纸条，写着主人想怎么放。
+
+照做的纸条越多，挑谢礼时能挑的越好。装满整排还有零钱。"
+texts = {
+"en": "Load the household onto the cart. Notes on the cart say how the owner wants things placed.
+
+The more notes you follow, the better the thank-you gifts to pick from. Full rows earn a little extra coin."
+}
+related = Array[String](["side_areas", "drag_and_rotate"])
+aliases = Array[String](["搬家", "板车", "家当", "纸条", "cart", "furniture"])
+pace = &"side_areas"

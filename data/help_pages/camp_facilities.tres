@@ -23,4 +23,5 @@ texts = {
 
 {b}Canteen{/b} — Fill the pot from your pantry. Saved menus omit missing ingredients. Check satiety and effects before confirming the meal for your next expedition."
 }
-related = Array[String](["commissions", "warehouse", "brewing", "relics"])
+related = Array[String](["commissions", "warehouse", "brewing", "relics", "smithy"])
+aliases = Array[String](["种地", "农田", "炼化", "做饭", "做菜", "食物", "farm", "cook", "food"])

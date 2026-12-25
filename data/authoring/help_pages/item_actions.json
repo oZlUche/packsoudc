@@ -15,5 +15,13 @@
     "shop",
     "warehouse",
     "changing"
+  ],
+  "aliases": [
+    "上锁",
+    "右键",
+    "使用道具",
+    "丢弃",
+    "lock",
+    "discard"
   ]
 }

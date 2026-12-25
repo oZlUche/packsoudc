@@ -29,3 +29,4 @@ wheres = {
 "en": "When placing items, once you research this in Tech."
 }
 met = &"stacking"
+aliases = Array[String](["重叠", "压着放", "overlap"])

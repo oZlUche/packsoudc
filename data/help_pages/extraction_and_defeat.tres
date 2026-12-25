@@ -27,4 +27,5 @@ Paid extraction points charge a fee. Halfway through the Countdown, the free ext
 
 You lose the run if you run out of Vitality, lose at the Core or let the Countdown reach zero. Entrusted items still reach your Warehouse. You lose everything else you carried, including gear from the Warehouse. You normally lose all remaining coins, but the Travel Pack tech saves a share."
 }
-related = Array[String](["vitality", "safe_box", "countdown_and_closing", "settlement_and_warehouse", "ways_out", "linked_trip"])
+related = Array[String](["vitality", "safe_box", "countdown_and_closing", "settlement_and_warehouse", "ways_out", "linked_trip", "boss_stay"])
+aliases = Array[String](["死亡", "输了", "逃跑", "回家", "撤退", "离开地图", "失败惩罚", "die", "lose", "escape", "exit"])

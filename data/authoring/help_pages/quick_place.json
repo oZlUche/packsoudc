@@ -15,5 +15,9 @@
     "shop",
     "safe_box",
     "tidy"
+  ],
+  "aliases": [
+    "快速放入",
+    "自动放"
   ]
 }

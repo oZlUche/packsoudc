@@ -24,3 +24,4 @@ Automatic items try to activate whenever their cooldown ends. Other effects requ
 In Overtime, both sides take progressively more damage. Later, maximum Health also starts to drop. If both sides fall at once, whoever had more Health just beforehand wins. If tied, the side that dealt more damage wins. If both figures match, you win."
 }
 related = Array[String](["stamina_and_cooldown", "buffs_and_stacks", "multipliers", "battle_and_prebattle", "自发"])
+aliases = Array[String](["自动打", "战斗怎么打", "战斗速度", "倍速", "auto fight", "speed"])

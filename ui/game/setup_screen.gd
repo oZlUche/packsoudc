@@ -703,6 +703,7 @@ func toggle_book() -> void:
 		_sync_book()
 		return
 	book_sheet = LayoutBookSheet.open(self, flow, board, character(), UiText.t("book.use"), _laid.size())
+	FirstWindow.offer(self, flow, &"layout_book")
 	book_sheet.chosen.connect(use_layout)
 	book_sheet.undone.connect(undo_layout)
 	book_sheet.closed.connect(func() -> void:
@@ -1766,6 +1767,8 @@ func choose_joint(service: StringName) -> bool:
 func show_joint_page(on: bool) -> void:
 	joint_page = on
 	_fill_specialty()
+	if on:
+		FirstWindow.offer(self, flow, &"joint_services")
 
 
 func _fill_joint(joints: bool) -> void:
@@ -3410,6 +3413,7 @@ func open_fold(uid: int) -> BagFoldBox:
 	_fold_box = BagFoldBox.open(self, board, uid, tune_levels(), font, _refresh)
 	if _fold_box != null:
 		_fold_box.closed.connect(func(): _fold_box = null)
+		FirstWindow.offer(self, flow, &"bag_work")
 	return _fold_box
 
 

@@ -1,13 +1,13 @@
 {
   "id": "characters",
-  "display_name": "三个角色",
+  "display_name": "角色",
   "display_names": {
-    "en": "The Three Characters"
+    "en": "Characters"
   },
   "category": "faith",
-  "text": "角色的基础属性、起始背包和技能各不相同。科技对每个角色都生效，还能与角色技能叠加。出征带的钱由你从仓库拨出。\n\n{b}安德烈乌斯{/b}的生命和体力最低。战前选择【偷袭】，对手开战时就会失去三成生命。次数有限，抵达休息点可补充。失利后若能【求饶】，用金币和道具凑足对方的开价即可免去这次体力损失。核心点不能求饶。\n\n{b}布鲁图斯{/b}没有特殊技能，却拥有最高的生命、体力和负重上限，棋盘也最宽。\n\n{b}马库斯{/b}的耐力回复最快。【操练】让所有武器的重量和耐力消耗降低两成。胜利为军功牌积累军功，击败精英和核心获得更多。军功牌从铜章升至桂冠，能强化周围更大范围的武器，提高伤害和急速，降低耐力消耗。军功牌可移动，不能丢弃。",
+  "text": "角色的基础属性、起始背包和技能各不相同。科技对每个角色都生效，还能与角色技能叠加。出征带的钱由你从仓库拨出。\n\n{b}安德烈乌斯{/b}的生命和体力最低。战前选择【偷袭】，对手开战时就会失去三成生命。次数有限，抵达休息点可补充。失利后若能【求饶】，用金币和道具凑足对方的开价即可免去这次体力损失。核心点不能求饶。\n\n{b}布鲁图斯{/b}没有特殊技能，却拥有最高的生命、体力和负重上限，棋盘也最宽。\n\n{b}马库斯{/b}的耐力回复最快。【操练】让所有武器的重量和耐力消耗降低两成。胜利为军功牌积累军功，击败精英和核心获得更多。军功牌从铜章升至桂冠，能强化周围更大范围的武器，提高伤害和急速，降低耐力消耗。军功牌可移动，不能丢弃。\n\n{b}占星师{/b}带着星轨仪，能在地图上改星，换掉前面要遇到的东西。\n\n{b}赌徒{/b}押金币，猜下一次搜到几件，或者押下一场的输赢，押自己输也行。装备要自己带。\n\n{b}收藏家{/b}带一只展示柜。柜里的东西不能用，但每到一处都按总价换来金币和经验，撤离后送进{link:vault}。\n\n{b}行商{/b}带一只分栏货箱，接单送货赚钱。普通敌人能绕开，猎手能用钱打发，赚够了还能付钱让首领放行。\n\n{b}驯兽师{/b}带着兽栏和一只焰狼崽。打赢野兽后，可以不要战利品，带走它的幼崽。\n\n{b}园丁{/b}每到一处，头一次搜索至少能搜到一件能播种的作物。背包和装备要自己带。\n\n{b}机关师{/b}的机关匣里，右边的匕首出手时带动左边的棘轮锤，两件各付耐力。\n\n{b}拾荒者{/b}只带一只破袋。袋里放什么材料，就更容易搜到同一种。记得自带武器。",
   "texts": {
-    "en": "Characters differ in base stats, starting bags and skills. Tech bonuses stack with character skills. You choose how many coins to bring from the Warehouse.\n\n{b}Andreus{/b} has the least Health and Vitality. Choose Ambush before battle to strip away thirty percent of the enemy's Health at the start. Rest spots replenish limited uses. If offered a chance to Beg for Mercy after a loss, pay the asking price in coins and items to avoid losing Vitality. You can't bargain at the Core.\n\n{b}Brutus{/b} has no special skills. He has the most Health and Vitality, the highest Load limit and the widest Board.\n\n{b}Marcus{/b} recovers Stamina fastest. Drill cuts weapon weight and Stamina costs by a fifth. Wins earn Honor for his Phalera, especially against elites and the Core. As it rises from Bronze to Laurel, it reaches more weapons, boosting damage and speed while lowering Stamina costs. You can move the Phalera but can't discard it."
+    "en": "Characters differ in base stats, starting bags and skills. Tech bonuses stack with character skills. You choose how many coins to bring from the Warehouse.\n\n{b}Andreus{/b} has the least Health and Vitality. Choose Ambush before battle to strip away thirty percent of the enemy's Health at the start. Rest spots replenish limited uses. If offered a chance to Beg for Mercy after a loss, pay the asking price in coins and items to avoid losing Vitality. You can't bargain at the Core.\n\n{b}Brutus{/b} has no special skills. He has the most Health and Vitality, the highest Load limit and the widest Board.\n\n{b}Marcus{/b} recovers Stamina fastest. Drill cuts weapon weight and Stamina costs by a fifth. Wins earn Honor for his Phalera, especially against elites and the Core. As it rises from Bronze to Laurel, it reaches more weapons, boosting damage and speed while lowering Stamina costs. You can move the Phalera but can't discard it.\n\n{b}The Astrologer{/b} carries a star chart and can change the stars on the map, replacing what lies ahead.\n\n{b}The Gambler{/b} bets coins on how much the next search turns up or who wins the next fight, even against themselves. Bring your own gear.\n\n{b}The Collector{/b} brings a display case. Exhibits can't be used, but their total value earns coins and experience at every stop. After extraction they go to {link:vault}.\n\n{b}The Merchant{/b} hauls goods in a divided crate for pay, walks around ordinary foes and pays off hunters. With enough earned, even the boss can be paid to step aside.\n\n{b}The Beast Tamer{/b} starts with a kennel and an ember pup. After beating a beast, you may leave the spoils and take its cub.\n\n{b}The Gardener{/b} always finds at least one plantable crop on the first search at each place. Bring your own bag and gear.\n\n{b}The Mechanist{/b} has a case where the knife on the right drives the ratchet hammer on the left. Each pays its own Stamina.\n\n{b}The Scavenger{/b} has only a rag bag. Whatever material is inside turns up more often. Bring a weapon."
   },
   "related": [
     "vitality",
@@ -15,5 +15,36 @@
     "hunters",
     "rest_point",
     "star_lines"
+  ],
+  "aliases": [
+    "人物",
+    "职业",
+    "英雄",
+    "安德烈乌斯",
+    "布鲁图斯",
+    "马库斯",
+    "占星师",
+    "赌徒",
+    "收藏家",
+    "行商",
+    "驯兽师",
+    "园丁",
+    "机关师",
+    "拾荒者",
+    "偷袭",
+    "求饶",
+    "操练",
+    "军功牌",
+    "character",
+    "hero",
+    "class",
+    "astrologer",
+    "gambler",
+    "collector",
+    "merchant",
+    "tamer",
+    "gardener",
+    "mechanist",
+    "scavenger"
   ]
 }

@@ -25,3 +25,4 @@ Stamina recovers steadily. Weapons share the same supply, so a fast weapon can l
 A missed chance roll, insufficient charges or a battle use limit can also cause an item to skip an activation. Its cooldown still restarts."
 }
 related = Array[String](["haste", "auto_battle", "耐力", "耐力消耗", "冷却", "staggering", "instruments"])
+aliases = Array[String](["精力", "体能", "cd", "没有耐力", "不出手", "energy"])

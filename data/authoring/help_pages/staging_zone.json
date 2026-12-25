@@ -14,5 +14,12 @@
     "drag_and_rotate",
     "quick_place",
     "settlement_and_warehouse"
+  ],
+  "aliases": [
+    "地面",
+    "丢下",
+    "捡东西",
+    "floor",
+    "pick up"
   ]
 }

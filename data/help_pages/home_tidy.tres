@@ -29,3 +29,4 @@ wheres = {
 "en": "After an extraction and on the warehouse page, once you've had several successful extractions."
 }
 met = &"home_tidy"
+aliases = Array[String](["收拾", "一键入库", "一键收好"])

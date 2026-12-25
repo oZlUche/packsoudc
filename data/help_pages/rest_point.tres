@@ -24,3 +24,4 @@ Resting and using the Altar are separate opportunities. You can use one and retu
 Check your Vitality before entering a high-risk zone. You won't find rest spots inside."
 }
 related = Array[String](["altar_offering", "vitality", "node_types"])
+aliases = Array[String](["休息", "营火", "过夜", "campfire", "camp"])

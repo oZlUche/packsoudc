@@ -15,5 +15,13 @@
     "settlement_and_warehouse",
     "codex",
     "layout_book"
+  ],
+  "aliases": [
+    "储物",
+    "仓库满",
+    "存东西",
+    "库存",
+    "storage",
+    "stash"
   ]
 }

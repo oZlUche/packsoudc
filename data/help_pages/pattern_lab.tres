@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_nv7u4"]
+
+[resource]
+script = ExtResource("1_nv7u4")
+id = &"pattern_lab"
+display_name = "拆样制模"
+display_names = {
+"en": "Pattern Workshop"
+}
+category = &"bag"
+group = &"bag_more"
+order = 16
+text = "研究以后，能给一张配方把料先留出来，留着的料别处不会动用。
+
+再研究一级，缺一份普通辅料时，可以拿两份同档、同类的顶上。"
+texts = {
+"en": "Once researched, you can set aside materials for a recipe so nothing else uses them.
+
+At the next level, two similar materials of the same grade can stand in for one missing common material."
+}
+related = Array[String](["smithy", "tech_tree", "crafting"])
+aliases = Array[String](["留料", "替料", "缺材料", "模子", "reserve materials", "substitute"])

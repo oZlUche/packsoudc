@@ -14,5 +14,13 @@
     "extraction_and_defeat",
     "quick_place",
     "tech_tree"
+  ],
+  "aliases": [
+    "保险",
+    "保险箱",
+    "安全箱",
+    "寄回",
+    "safe",
+    "insurance"
   ]
 }

@@ -24,3 +24,4 @@ Continue resumes the current slot. Use Load game to switch slots or delete a sav
 The game saves as you travel. You can resume from screens such as Pre-battle or an event. Unreadable old saves are backed up before you start over."
 }
 related = Array[String](["achievements", "warehouse"])
+aliases = Array[String](["存档", "读档", "删除存档", "save", "load"])

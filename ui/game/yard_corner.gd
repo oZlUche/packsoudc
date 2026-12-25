@@ -78,6 +78,8 @@ func fit(s: float) -> void:
 func toggle() -> void:
 	shed.visible = not shed.visible
 	_fill()
+	if shed.visible:
+		FirstWindow.offer(self, flow, &"yard")
 
 
 ## 坐一下：看见一个人走远，椅子进了棚子

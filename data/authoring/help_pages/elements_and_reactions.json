@@ -16,5 +16,14 @@
     "direct_damage_and_block",
     "enemy_kinds",
     "stamina_and_cooldown"
+  ],
+  "aliases": [
+    "元素",
+    "属性伤害",
+    "火",
+    "冰",
+    "雷",
+    "毒",
+    "element"
   ]
 }

@@ -16,5 +16,14 @@
     "poisoned_knife",
     "salted_meat",
     "bandage_roll"
+  ],
+  "aliases": [
+    "合成台",
+    "配方",
+    "融合",
+    "组合",
+    "recipe",
+    "combine",
+    "fuse"
   ]
 }

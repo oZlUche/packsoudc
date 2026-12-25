@@ -797,7 +797,7 @@ func _mark_roots() -> void:
 func _explain_roots() -> void:
 	var m := RootModule.of(_run)
 	if m != null and not _run.board.root_cells().is_empty() and flow.meta != null and flow.meta.flag(&"guide_roots") == 0 and _coach == null and _map_available():
-		say_once(&"guide_roots", UiText.t("root.first") % m.rule.steps_per_root)
+		say_once(&"guide_roots", UiText.t("root.first") % m.rule.steps_per_root, "map_wood")
 		if _guide != null:
 			_guide.offset_top = notice_top()
 
@@ -971,7 +971,7 @@ func hold_do(act: StringName, dir: int = 0) -> bool:
 func _explain_chill() -> void:
 	var chill := ChillModule.of(_run)
 	if chill != null and flow.meta != null and flow.meta.flag(&"guide_chill") == 0 and _coach == null and _map_available():
-		say_once(&"guide_chill", UiText.t("chill.first") % [chill.rule.steps_per_level, chill.rule.stacks_per_level])
+		say_once(&"guide_chill", UiText.t("chill.first") % [chill.rule.steps_per_level, chill.rule.stacks_per_level], "map_ford")
 		if _guide != null:
 			_guide.offset_top = notice_top()     # 让开顶端栏的日晷
 
@@ -980,9 +980,15 @@ func _explain_chill() -> void:
 func _explain_hull() -> void:
 	var hull := HullModule.of(_run)
 	if hull != null and flow.meta != null and flow.meta.flag(&"guide_hull") == 0 and _coach == null and _map_available():
-		say_once(&"guide_hull", UiText.t("hull.first") % hull.rule.period)
+		say_once(&"guide_hull", UiText.t("hull.first") % hull.rule.period, "map_hulk")
 		if _guide != null:
 			_guide.offset_top = notice_top()
+
+
+## 头一回进有自己规矩的图（只能往上、只能往下、以物换物……）：地图空下来时开说明窗
+func _explain_map() -> void:
+	if _run != null and _run.chapter != null and _coach == null and _guide == null and _map_available():
+		FirstWindow.offer(self, flow, _run.chapter.id)
 
 
 func _on_chilled(level: int, was: int, vitality: int) -> void:
@@ -1084,7 +1090,7 @@ var _hinted_at := -1
 
 
 func _maybe_hint() -> void:
-	if _run == null or _coach != null or _hinted_at == _run.travel.current_id or not _map_available():
+	if _run == null or _coach != null or FirstWindow.showing() or _hinted_at == _run.travel.current_id or not _map_available():
 		return
 	if hint_first(_view.node_rects) != null:
 		_hinted_at = _run.travel.current_id
@@ -1671,6 +1677,7 @@ func _process(_delta: float) -> void:
 	_explain_chill()
 	_explain_roots()
 	_explain_hull()
+	_explain_map()
 
 
 func _dismiss_sign() -> void:
@@ -4012,7 +4019,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key != null and key.keycode == KEY_SPACE and not key.pressed:
 		_view.lock_on_player = false     # 作者 10-27：松开空格就不锁
 		return
-	if key == null or not key.pressed or key.echo:
+	if key == null or not key.pressed or key.echo or FirstWindow.showing():
 		return
 	if InputKeys.is_key_of(key, InputKeys.MAP_FIT):     # 切片 v6.14 D：看全图走改键表
 		_view.fit()

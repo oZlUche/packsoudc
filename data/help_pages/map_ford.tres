@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_bpo0y"]
+
+[resource]
+script = ExtResource("1_bpo0y")
+id = &"map_ford"
+display_name = "冰封渡口"
+display_names = {
+"en": "Frozen Ford"
+}
+group = &"map_region"
+order = 38
+text = "这里冷。每走 {rule:chill_steps} 步，寒意升一级，最多 {rule:chill_max} 级。到了最高还接着走，就失去体力。开战时，每级寒意给自己带来几层【寒冷】。
+
+路上有火堆，火堆是一块 {rule:chill_fire} 的小板。把木头和布料放进去烧，占的格子越多，寒意降得越多。松脂和慢燃木更耐烧。"
+texts = {
+"en": "It is cold here. Chill rises one level every {rule:chill_steps} steps, up to level {rule:chill_max}. Past that, walking costs Vitality. Each level starts you with a few stacks of Chill in battle.
+
+Fire pits along the way are {rule:chill_fire} boards. Burn wood and cloth in them. The more cells you fill, the more the chill drops. Pine resin and slow-burning wood last longer."
+}
+related = Array[String](["vitality", "buffs_and_stacks", "map_and_steps"])
+aliases = Array[String](["寒意", "火堆", "寒冷", "冷", "取暖", "烧火", "chill", "fire", "cold", "freeze"])

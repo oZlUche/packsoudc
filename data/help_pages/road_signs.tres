@@ -29,3 +29,4 @@ wheres = {
 "en": "At an ordinary location you've cleared on a main map, while carrying wood."
 }
 met = &"road_signs"
+aliases = Array[String](["木牌", "牌子", "立牌", "sign"])

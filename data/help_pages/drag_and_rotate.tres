@@ -27,3 +27,4 @@ Hold {key:Ctrl} and click an item to pick up its whole bag. When replacing a bag
 A small hammer marks a crafting match. Drop your item onto the marked item and confirm to fuse them."
 }
 related = Array[String](["bags", "quick_place", "staging_zone", "合成"])
+aliases = Array[String](["背包", "转动", "旋转道具", "摆放", "移动道具", "rotate", "backpack"])

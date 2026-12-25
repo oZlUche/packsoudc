@@ -24,3 +24,4 @@ Drag items into the {zone:仓库} or select Put all away. The Warehouse needs no
 At Setup, unstored items appear on the Ground and bags return to the rack. Pack what you want to take. Anything still on the Ground when you set out is lost."
 }
 related = Array[String](["warehouse", "codex", "safe_box", "staging_zone", "home_tidy"])
+aliases = Array[String](["结果", "收获", "奖励", "带回来", "rewards"])

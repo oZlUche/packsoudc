@@ -24,3 +24,4 @@ Select Fuse to consume both items. The result takes the lower item's place if it
 Crafting is only available during a run. Items on the Board and the {zone:地上} can be used. Locked and pinned items are protected."
 }
 see_items = Array[StringName]([&"knife", &"poison_vial", &"poisoned_knife", &"salted_meat", &"bandage_roll"])
+aliases = Array[String](["合成台", "配方", "融合", "组合", "recipe", "combine", "fuse"])

@@ -352,6 +352,7 @@ func open(payload: Dictionary) -> void:
 	_maybe_tour()
 	_maybe_pantheon_arrival()
 	_light_news()
+	_explain_puzzles.call_deferred()
 
 
 #region 新露面的亮一下（PACE-01）
@@ -1873,6 +1874,7 @@ func _build_smithy(root: Control) -> Control:
 	_smithy = SmithyPanelScript.new()
 	_smithy.setup(flow, font)
 	_smithy.changed.connect(_refresh)
+	_smithy.group_shown.connect(_explain_affixes)
 	_smithy.compare_requested.connect(func(a: StringName, b: StringName) -> void: show_compare(a, b))     # TECH-TREE-03
 	root.add_child(_smithy)
 	return _smithy
@@ -2492,7 +2494,34 @@ func show_tab(p_name: String) -> void:
 	elif shown in ["nursery", "alchemy", "canteen"]:
 		var key := "guide." + shown
 		say_once(StringName(key), UiText.t(key), "camp_facilities")
+	_explain_page.call_deferred(shown)
 	layout.call_deferred()     # 中列换了页，最窄宽度可能变了
+
+
+## 第一次翻到这一页：说明窗（[FirstWindow]）。键是页，值是那一条的 id
+const PAGE_INTROS := {"bench": &"array_bench", "puzzles": &"puzzle_book", "gallery": &"gallery", "vault": &"vault", "smithy": &"smithy"}
+
+
+func _explain_page(shown: String) -> void:
+	if PAGE_INTROS.has(shown) and page() == shown and not _busy_talking():
+		FirstWindow.offer(self, flow, PAGE_INTROS[shown])
+
+
+## 铁匠铺翻到改词条的那几类
+func _explain_affixes(group: String) -> void:
+	if group in [_smithy.REFRESH, _smithy.FILL, _smithy.TRANSFER] and page() == "smithy" and not _busy_talking():
+		FirstWindow.offer(self, flow, &"affix_work")
+
+
+## 小题册刚开放：回到营地就说，点一下过去
+func _explain_puzzles() -> void:
+	if Pace.paced(flow.meta) and page() == "expedition" and _sub_btns.has("puzzles") and not _busy_talking():
+		FirstWindow.offer(self, flow, &"puzzle_book", [UiText.t("intro.go"), show_tab.bind("puzzles")])
+
+
+## 导览、阵营到来、声望节点正说着：这一回不说，下次翻到再说
+func _busy_talking() -> bool:
+	return tour_due() or _tour != null or _arrival != null or arrival_due() != &"" or not node_news_due().is_empty()
 
 
 func _commission_guide() -> void:

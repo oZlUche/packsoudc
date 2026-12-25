@@ -16,5 +16,12 @@
     "teleport",
     "side_areas",
     "map_marks"
+  ],
+  "aliases": [
+    "移动",
+    "走路",
+    "地图",
+    "move",
+    "walk"
   ]
 }

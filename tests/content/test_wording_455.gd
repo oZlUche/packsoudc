@@ -24,7 +24,7 @@ static func _strings(v: Variant, out: Array[String]) -> void:
 		out.append(v)
 	elif v is Dictionary:
 		for k in v:
-			if String(k) == "en" or String(k) == "texts":     # 英文不查
+			if String(k) in ["en", "texts", "aliases"]:     # 英文不查；别名只给搜索用、不显示，正该收玩家的口语叫法
 				continue
 			_strings(v[k], out)
 	elif v is Array:

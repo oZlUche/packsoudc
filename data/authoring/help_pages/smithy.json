@@ -1,0 +1,37 @@
+{
+  "id": "smithy",
+  "display_name": "铁匠铺",
+  "display_names": {
+    "en": "Smithy"
+  },
+  "category": "meta",
+  "group": "camp_place",
+  "order": 14,
+  "text": "在营地打造装备。左边选一张配方，看清要什么料，再点打造。能做哪些，由科技和你见过的东西决定。\n\n同一张配方可以全用真料，也可以拿万物之尘补上缺的。{b}全用真料{/b}会多带一条初始词条。稀有的那些，要先在路上见过才做得了。\n\n【补箭】把用剩的箭捆补满，缺得越多越贵。",
+  "texts": {
+    "en": "Make gear at camp. Pick a recipe on the left, check what it needs, then forge it. Tech and what you've come across decide what you can make.\n\nYou can use real materials only, or let Omnires cover what's missing. Using {b}only real materials{/b} adds a starting affix. Rarer gear must be found on the road before you can make it.\n\nArrows refills a used bundle. The emptier it is, the more it costs."
+  },
+  "related": [
+    "warehouse",
+    "tech_tree",
+    "affix_work",
+    "enchanting",
+    "forge"
+  ],
+  "aliases": [
+    "打造",
+    "锻造",
+    "制作装备",
+    "补箭",
+    "箭",
+    "箭矢",
+    "标准制作",
+    "万物之尘",
+    "做武器",
+    "craft",
+    "forge gear",
+    "arrows",
+    "ammo",
+    "blacksmith"
+  ]
+}

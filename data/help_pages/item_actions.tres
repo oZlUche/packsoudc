@@ -28,3 +28,4 @@ Locked items can move and extract with you. You can't sell, drop, offer or melt 
 Locking or selling matching items affects only items of the same name in that container."
 }
 related = Array[String](["quick_place", "shop", "warehouse", "changing"])
+aliases = Array[String](["上锁", "右键", "使用道具", "丢弃", "lock", "discard"])

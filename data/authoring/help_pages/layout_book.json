@@ -19,5 +19,15 @@
   "wheres": {
     "en": "On the preparation page and in your pack during runs, after researching the warehouse tech."
   },
-  "met": "layout_book"
+  "met": "layout_book",
+  "aliases": [
+    "摆法",
+    "布局",
+    "预设",
+    "阵容",
+    "保存摆法",
+    "layout",
+    "preset",
+    "loadout"
+  ]
 }

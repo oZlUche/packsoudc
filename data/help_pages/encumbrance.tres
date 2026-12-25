@@ -32,3 +32,4 @@ Above {load:2} times your limit, you're {b}Overloaded{/b}. Stamina recovery fall
 Above {load:3} times your limit, you're {b}Immobile{/b}. The {load:regen2}% recovery penalty still applies. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
 }
 related = Array[String](["bags", "staging_zone", "stamina_and_cooldown", "haste", "tech_tree"])
+aliases = Array[String](["重量", "超重", "太重", "背不动", "weight", "overweight"])

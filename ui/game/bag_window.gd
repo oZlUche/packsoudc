@@ -516,6 +516,7 @@ func _toggle_book(run: RunState) -> void:
 		view.show_ghosts([], demo_flow.items)
 		return
 	book_sheet = LayoutBookSheet.open(get_parent() as Control, demo_flow, run.board, run.character, UiText.t("book.look"))
+	FirstWindow.offer(get_parent() as Control, demo_flow, &"layout_book")
 	book_sheet.chosen.connect(func(rows: Array) -> void: view.show_ghosts(rows, demo_flow.items))
 	book_sheet.closed.connect(func() -> void:
 		book_sheet = null

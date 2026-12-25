@@ -1,0 +1,30 @@
+{
+  "id": "array_bench",
+  "display_name": "试阵台",
+  "display_names": {
+    "en": "Test Bench"
+  },
+  "category": "meta",
+  "group": "camp_place",
+  "order": 16,
+  "text": "魔法师协会给的地方。拿仓库里自己的东西摆成 A、B 两套，对同一个打赢过的敌人各打一场，看哪套强。\n\n东西不会少，箭和药也不消耗。满意的那套可以存成预设，出征页一键摆上。",
+  "texts": {
+    "en": "A gift from the Mages' Society. Lay out two builds, A and B, from your own Warehouse and fight the same defeated enemy with each.\n\nNothing is used up, not even arrows or medicine. Save the better build as a preset and lay it out in one click when departing."
+  },
+  "related": [
+    "commissions",
+    "layout_book",
+    "puzzle_book",
+    "rehearsal"
+  ],
+  "aliases": [
+    "试摆法",
+    "对比摆法",
+    "测试伤害",
+    "测试装备",
+    "木桩",
+    "compare builds",
+    "test build",
+    "dps test"
+  ]
+}

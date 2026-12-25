@@ -20,3 +20,4 @@ texts = {
 Hover over a row to see what each rank does, or over the total to see the score multiplier. Clear returns you to Normal. Your choices are kept for the next expedition."
 }
 related = Array[String](["hunters", "erosion", "extraction_and_defeat"])
+aliases = Array[String](["进阶", "难度", "契约", "hard mode", "ascension"])

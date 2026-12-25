@@ -24,3 +24,4 @@ Watch the map log for signs that a Hunter has detected you. If caught, fight or 
 Win to eliminate the Hunter and claim loot. If you lose, the Hunter may retreat, vanish or drive you back to the previous node and stand guard. Vitality loss depends on the Hunter."
 }
 related = Array[String](["vitality", "battle_and_prebattle", "erosion"])
+aliases = Array[String](["追兵", "追杀", "追我的人", "被追", "chase"])

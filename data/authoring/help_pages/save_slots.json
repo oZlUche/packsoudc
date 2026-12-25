@@ -13,5 +13,12 @@
   "related": [
     "achievements",
     "warehouse"
+  ],
+  "aliases": [
+    "存档",
+    "读档",
+    "删除存档",
+    "save",
+    "load"
   ]
 }

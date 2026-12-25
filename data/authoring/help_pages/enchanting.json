@@ -13,5 +13,12 @@
   "related": [
     "forge",
     "rest_point"
+  ],
+  "aliases": [
+    "铸牌",
+    "附魔",
+    "附魔铭牌",
+    "enchant",
+    "token"
   ]
 }

@@ -14,5 +14,11 @@
     "node_types",
     "battle_and_prebattle",
     "search_point"
+  ],
+  "aliases": [
+    "问号",
+    "未知",
+    "question mark",
+    "unknown"
   ]
 }

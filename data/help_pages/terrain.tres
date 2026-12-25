@@ -46,3 +46,4 @@ wheres = {
 "en": "Some normal and elite battles on main maps. A small mark on the map shows which."
 }
 met = &"terrain"
+aliases = Array[String](["地形", "场地"])

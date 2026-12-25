@@ -14,6 +14,18 @@
     "commissions",
     "warehouse",
     "brewing",
-    "relics"
+    "relics",
+    "smithy"
+  ],
+  "aliases": [
+    "种地",
+    "农田",
+    "炼化",
+    "做饭",
+    "做菜",
+    "食物",
+    "farm",
+    "cook",
+    "food"
   ]
 }

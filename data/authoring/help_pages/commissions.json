@@ -15,5 +15,15 @@
     "warehouse",
     "cargo",
     "loose_ends"
+  ],
+  "aliases": [
+    "任务",
+    "声望",
+    "阵营",
+    "告示栏",
+    "好感",
+    "quest",
+    "reputation",
+    "faction"
   ]
 }

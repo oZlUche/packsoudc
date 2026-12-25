@@ -14,5 +14,8 @@
     "faith_power_and_tiers",
     "altar_offering"
   ],
-  "needs_faith": true
+  "needs_faith": true,
+  "aliases": [
+    "技巧"
+  ]
 }

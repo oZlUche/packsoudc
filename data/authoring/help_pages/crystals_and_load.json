@@ -20,5 +20,12 @@
     "fire_crystal",
     "crystal_shards",
     "rune_pouch"
+  ],
+  "aliases": [
+    "晶石",
+    "充能",
+    "弹药",
+    "charge",
+    "gem"
   ]
 }

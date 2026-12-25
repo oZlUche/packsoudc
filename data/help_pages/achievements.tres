@@ -20,3 +20,4 @@ texts = {
 Open Achievements to see requirements and progress. Filter by all, unlocked or locked. Hidden achievements show question marks until earned. Unlock All disables achievement tracking."
 }
 related = Array[String](["codex", "save_slots"])
+aliases = Array[String](["奖杯", "成就点", "trophy"])

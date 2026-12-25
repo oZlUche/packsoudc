@@ -28,3 +28,4 @@ In a shop, double-click to put goods on the scales or take them back. Select Dea
 At camp, double-click an item you brought home to store it in the Warehouse. While the returning Board is still there, double-click a stored item to move it back."
 }
 related = Array[String](["drag_and_rotate", "shop", "safe_box", "tidy"])
+aliases = Array[String](["快速放入", "自动放"])

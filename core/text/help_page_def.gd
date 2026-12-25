@@ -14,11 +14,17 @@ const CATEGORY_NAMES := {
 	"meta": {"zh": "营地", "en": "Camp"}, "faith": {"zh": "人和阵营", "en": "People and Factions"},
 }
 ## CODEX-03：一类太长时再分的小组，先后即目录顺序；没列的分类不分组
-const GROUPS := {"map": ["map_way", "map_place", "map_start"], "combat": ["combat_rule", "combat_foe", "combat_play"]}
+const GROUPS := {
+	"map": ["map_way", "map_place", "map_start", "map_region", "map_met"], "combat": ["combat_rule", "combat_foe", "combat_play"],
+	"bag": ["bag_more"], "meta": ["camp_place", "camp_people"],
+}
 const GROUP_NAMES := {
 	"map_way": {"zh": "赶路和撤离", "en": "Travel and Extraction"}, "map_place": {"zh": "路上的地点", "en": "Places on the Map"},
 	"map_start": {"zh": "出发以前", "en": "Before You Leave"},
+	"map_region": {"zh": "各张图", "en": "The Maps"}, "map_met": {"zh": "路上碰见的", "en": "Met on the Road"},
 	"combat_rule": {"zh": "规则", "en": "Rules"}, "combat_foe": {"zh": "对手和场地", "en": "Foes and Ground"}, "combat_play": {"zh": "特别的打法", "en": "Other Ways to Fight"},
+	"bag_more": {"zh": "改包和特别的东西", "en": "Bag Work and Oddities"},
+	"camp_place": {"zh": "几处设施", "en": "Facilities"}, "camp_people": {"zh": "来客和信", "en": "Visitors and Letters"},
 }
 
 @export var id: StringName = &""
@@ -50,6 +56,10 @@ const GROUP_NAMES := {
 @export var wheres: Dictionary = {}
 ## CODEX-01：这一页讲的东西玩家遇到过才给看正文，之前只有名字和 [member where]。[constant CodexMet.ALL] 之一；空 = 一直能看
 @export var met: StringName = &""
+## 别的叫法，中英文写在一起，搜索时用（「背包」页也认「行囊」）；不给玩家看
+@export var aliases: Array[String] = []
+## 分批露面的编号（[Pace]）：还没轮到的这一页不列；空 = 一直列
+@export var pace: StringName = &""
 ## 377：页头的截图（名字；图在 [constant SHOT_DIR]`<语言>/<名字>.png`，中英各一套，`tools/help_shots.gd` 出）
 @export var shots: Array[String] = []
 

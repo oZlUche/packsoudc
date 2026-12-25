@@ -36,3 +36,4 @@ texts = {
 {b}Regular upgrades{/b}: Hide, Vanish in the Fuss and Peek each bring out a follow-up: Afterimage, Soft Hands and Clear Eye. Afterimage makes Dodge last longer, Soft Hands makes stolen goods count as fewer cells, and Clear Eye makes insight delay foes for longer."
 }
 related = Array[String](["characters", "battle_and_prebattle", "pantheon_choose"])
+aliases = Array[String](["安德烈", "专属牌", "偷袭"])

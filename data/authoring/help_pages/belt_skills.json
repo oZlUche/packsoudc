@@ -15,5 +15,11 @@
     "vitality",
     "rest_point",
     "battle_and_prebattle"
+  ],
+  "aliases": [
+    "药水",
+    "消耗品",
+    "腰包",
+    "potion"
   ]
 }

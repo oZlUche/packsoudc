@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_ut1cw"]
+
+[resource]
+script = ExtResource("1_ut1cw")
+id = &"boss_stay"
+display_name = "暂不撤离"
+display_names = {
+"en": "Staying After the Boss"
+}
+group = &"map_met"
+order = 48
+text = "打赢首领以后，可以马上撤离，也可以【暂不撤离】，回去把没搜完的地方搜完。
+
+首领那一处从此就是撤离点，走回去再问一次。倒计时和侵蚀照走，别耽搁太久。"
+texts = {
+"en": "After beating the boss you can leave at once, or choose Stay for now and finish exploring.
+
+The boss's spot becomes an extraction point. Walk back to it when you're ready. The countdown and erosion keep going, so don't linger."
+}
+related = Array[String](["extraction_and_defeat", "linked_trip", "trophies"])
+aliases = Array[String](["打完首领", "首领以后", "继续探索", "留下", "after boss", "stay"])

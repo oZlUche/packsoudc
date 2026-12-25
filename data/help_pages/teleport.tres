@@ -20,3 +20,4 @@ texts = {
 Those steps still advance Erosion. The destination event triggers as usual. Items on the {zone:地上} stay where you left them. Some maps have no teleport routes."
 }
 related = Array[String](["map_and_steps", "staging_zone"])
+aliases = Array[String](["传送", "传送门", "portal"])

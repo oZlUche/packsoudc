@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_2ti5t"]
+
+[resource]
+script = ExtResource("1_2ti5t")
+id = &"quick_release"
+display_name = "活结"
+display_names = {
+"en": "Slipknot"
+}
+category = &"combat"
+group = &"combat_play"
+order = 19
+text = "研究以后，开战前能把一件东西先放到地上。这一场它不算重量，也不起作用。打完原样回到原来的格子。
+
+每张图的次数有限，再研究一级会多几次。"
+texts = {
+"en": "Once researched, you can set one item on the ground before a fight. It has no weight and no effect in that battle, then returns to its exact cell.
+
+Uses are limited on each map. The next level gives more."
+}
+related = Array[String](["battle_and_prebattle", "tech_tree", "encumbrance"])
+aliases = Array[String](["先放地上", "卸下一件", "临时拿掉", "put down", "set aside"])

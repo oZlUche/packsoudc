@@ -26,3 +26,4 @@ wheres = {
 "en": "At elite nodes on main maps."
 }
 met = &"elite_origins"
+aliases = Array[String](["精英怪", "词缀怪"])

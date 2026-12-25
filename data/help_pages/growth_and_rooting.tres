@@ -25,3 +25,4 @@ Before rooting, you can move it around the Board. Putting it on the {zone:地上
 }
 related = Array[String](["god_nature", "countdown_and_closing", "switch_and_dormant"])
 see_items = Array[StringName]([&"ironwood_sapling", &"moonherb_seed", &"thorn_seed"])
+aliases = Array[String](["种子", "植物", "成长", "plant", "grow"])

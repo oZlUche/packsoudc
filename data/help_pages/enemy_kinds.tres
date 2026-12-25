@@ -26,3 +26,4 @@ Clockwork enemies and Beasts use wild item stats without adjacency or faith bonu
 }
 related = Array[String](["battle_and_prebattle", "direct_damage_and_block", "elements_and_reactions", "elite_origins"])
 see_items = Array[StringName]([&"brass_gear", &"beast_fang", &"fire_gland"])
+aliases = Array[String](["怪物", "敌人", "首领", "精英", "boss", "monster"])
