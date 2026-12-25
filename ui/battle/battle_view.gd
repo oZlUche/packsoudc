@@ -444,6 +444,11 @@ func add_mid(c: Control) -> void:
 	c.size_flags_stretch_ratio = METER_SHARE / (1.0 - METER_SHARE)
 
 
+## 三栏：中间一栏现在多宽（战记收没收起都一样）
+func mid_width() -> float:
+	return _mid.size.x
+
+
 ## 棋盘下面加一样（回放簿：不在哪一格上的那几样伤害）
 func add_under_board(side: int, c: Control) -> void:
 	_plate_slots[side].get_parent().add_child(c)

@@ -63,7 +63,8 @@ static func make(p_view: BattleView, result: BattleResult, names: Array, meter: 
 		var room := Control.new()     # 高按中间一栏的宽先算好：折行还没排时不把铜面板撑高
 		var font := line.get_theme_font("font")
 		var px := line.get_theme_font_size("font_size")
-		var lines := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, maxf(100.0, p_view.log_box().size.x - 2.0 * PAD - 4.0), px).y
+		var lines := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, maxf(100.0, p_view.mid_width() - 2.0 * PAD - 4.0), px).y
+		lines += (roundf(lines / font.get_height(px)) - 1.0) * line.get_theme_constant("line_spacing")     # 量字不带行距，不补末行会被切掉一截
 		room.custom_minimum_size.y = maxf(2.0 * font.get_height(px), lines + 4.0)
 		room.clip_contents = true
 		room.add_child(line)
