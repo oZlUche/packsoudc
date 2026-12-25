@@ -191,6 +191,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append("winding_arm")
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
 	out.append("slit_shield")
+	out.append_array(["datura_seed", "ironwood_seed", "struck_timber_seed"])     # 苗圃种子：集市常备，局内另有一条来源
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
 	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
