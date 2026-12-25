@@ -284,7 +284,7 @@ static func room_possible(def: ItemDef, db: ItemDatabase, min_free: int) -> bool
 	var need := def.shape.cell_count() + min_free
 	for id in db.all_ids():
 		var bag := db.get_def(id)
-		if bag == null or not bag.is_bag or bag.shape == null or bag.is_unique() or bag.is_sealed() or bag.bag_exhibit or RENTED_BAGS.has(id) or OddBags.kind_of(bag) != "" or PackRules.kind_of(bag) == "rack":     # 展示柜里的不参战，留白在那儿成立不了；BAG-PACK-04 四种怪包和轮转架有自己的放法，不拿它们当「有包能成立」
+		if bag == null or not bag.is_bag or bag.shape == null or bag.is_unique() or bag.is_sealed() or bag.bag_exhibit or RENTED_BAGS.has(id) or bag.has_tag(&"no_random_source") or OddBags.kind_of(bag) != "" or PackRules.kind_of(bag) == "rack":     # 展示柜里的不参战，留白在那儿成立不了；BAG-PACK-04 四种怪包和轮转架有自己的放法，不拿它们当「有包能成立」；不进随机来源的（只从一种敌人身上掉的空壳包）平时遇不到，也不算
 			continue
 		if not bag.bag_accept_tags.is_empty() and not def.has_any_tag(bag.bag_accept_tags):
 			continue     # 只收别的东西的包（箭囊、药水带）装不进它

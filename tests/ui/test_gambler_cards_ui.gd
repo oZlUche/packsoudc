@@ -113,6 +113,8 @@ static func frame_swap(t: TestCase, root: Window) -> void:
 	var f: GameFlow = game.flow
 	var r := f.run
 	var node := Bet._nearest(r, &"search")
+	while not SeedDrops.in_search(r.map.get_node(node).content_seed, 0, r.items).is_empty():     # 正好多翻到一颗种子的点，件数就不是两件了
+		r.map.get_node(node).content_seed += 1
 	r.map.get_node(node).content["search_curve"] = [0.0, 0.0, 0.0]
 	t.check(S.walk_to(f, node, GameFlow.Screen.EVENT), "走到搜索点")
 	r.map.get_node(node).content["search_curve"] = [0.1, 0.1, 0.1]
