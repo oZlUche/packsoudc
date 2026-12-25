@@ -21,6 +21,7 @@ const NAME_H := 34.0
 const STATE_H := 24.0
 ## 神徽嵌在山墙的圆位里（美术给的数：190 × 250 图上的圆心，圆位内径 30）
 const MEDAL := 30.0
+const STATUE_MEDAL_AT := Vector2(95.0, 192.0)
 const MEDAL_AT := {&"": Vector2(95.0, 77.0), &"brute": Vector2(95.0, 77.0), &"nature": Vector2(95.0, 76.0), &"sun": Vector2(95.0, 77.0),
 	&"skill": Vector2(95.0, 78.0), &"hunt": Vector2(95.0, 77.0), &"earth": Vector2(95.0, 81.0)}
 ## 选中的光：3 像素描边 + 12 像素 #FFD776 发光
@@ -315,7 +316,7 @@ func _temple(fid: StringName) -> Control:
 	pic.name = "Image"
 	var look := "" if open else "_sil"     # 剪影是美术另画的一套，不把亮图压黑
 	pic.set_meta(&"look", look)
-	pic.texture = UiTheme.art_cached("pantheon/temple_%s%s" % [fid, look])
+	pic.texture = UiTheme.art_cached("pantheon/statue_%s%s" % [fid, look])     # 作者 12-25：一座殿里立着各位神的像，不是殿里套殿
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.custom_minimum_size = Vector2(TEMPLE_W, TEMPLE_H)
@@ -324,7 +325,7 @@ func _temple(fid: StringName) -> Control:
 	if fid == selected:     # 选中：外面描一圈黄铜光
 		var halo := Halo.new()
 		halo.name = "Halo"
-		halo.texture = UiTheme.art_cached("pantheon/temple_%s_sil" % fid)
+		halo.texture = UiTheme.art_cached("pantheon/statue_%s_sil" % fid)
 		halo.set_anchors_preset(Control.PRESET_FULL_RECT)
 		halo.show_behind_parent = true
 		halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -337,7 +338,7 @@ func _temple(fid: StringName) -> Control:
 		medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		medal.size = Vector2(MEDAL, MEDAL)
-		medal.position = (MEDAL_AT.get(fid, MEDAL_AT[&""]) as Vector2) - Vector2(MEDAL, MEDAL) * 0.5
+		medal.position = STATUE_MEDAL_AT - Vector2(MEDAL, MEDAL) * 0.5     # 嵌在像座正面
 		medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pic.add_child(medal)
 	var ink := NAME_INK if open else (NAME_PICKED if fid == selected else NAME_LOCKED)
