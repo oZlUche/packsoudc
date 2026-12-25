@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"meta"
 group = &"camp_place"
-order = 21
+order = 22
 text = "两个阵营都和你有些交情时，会一起给你一项服务。每趟最多选一项，也可以不选。
 
 看的是两边里声望低的那一个。它越高，服务越好。下一趟默认还是上回选的那项。每项一局用一次。"

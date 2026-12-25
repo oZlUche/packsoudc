@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"meta"
 group = &"camp_place"
-order = 20
+order = 21
 text = "主界面门前有一块 {rule:yard_size} 的地，能摆你做过的事换来的东西。撤离、收成、做菜、养的宠物，都可能多出一样。
 
 有些东西挨在一起会有动静，摆摆看。这里没有数值，也不影响出征。"

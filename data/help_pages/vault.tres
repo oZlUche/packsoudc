@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"meta"
 group = &"camp_place"
-order = 19
+order = 20
 text = "用收藏家撤离时，展示柜里的展品会交到这里。每一批选一种去处：
 
 {b}入藏{/b}：价值攒起来，攒够了换一次看货。

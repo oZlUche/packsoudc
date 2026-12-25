@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"meta"
 group = &"camp_place"
-order = 18
+order = 19
 text = "把打赢过的敌人和立过功的装备做成雕像，摆在 {rule:gallery_size} 的地台上。一局最多做一座，头一座不收钱。
 
 敌人挨着打赢它的那件装备，中间会连一条金线。【出征墙】挂着过去几趟出发时的背包。

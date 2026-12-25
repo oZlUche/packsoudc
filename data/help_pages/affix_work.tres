@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"meta"
 group = &"camp_place"
-order = 15
+order = 16
 text = "都在铁匠铺，花金币和万物之尘，越稀有越贵。
 
 {b}词条刷新{/b}：重抽一条，抽完可以留旧的，也可以换新的。刷过哪一条，这件以后就只能刷那一条。
