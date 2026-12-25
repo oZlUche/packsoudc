@@ -43,6 +43,7 @@ var _detail_btn: Button = null
 var _detail_open := false
 var _echo_line: EchoLine     # RIDGE-BOSS-03
 var _terrain_line: HBoxContainer     # TERRAIN-01
+var _weather_line: HBoxContainer
 var _missing_dial: MissingDial     # HOUR-BOSS-03
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在铜章下面的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
@@ -166,6 +167,8 @@ func open(payload: Dictionary) -> void:
 	BoardFrame.around(_enemy_view, ENEMY_FRAME)
 	_terrain_line = TerrainMark.line(WHY_W)
 	foe_notes.add_child(_terrain_line)
+	_weather_line = WeatherMark.battle_line(WHY_W)
+	foe_notes.add_child(_weather_line)
 	_colossus_note = _wrapped("", 13, UiTheme.INK, WHY_W)
 	_colossus_note.name = "ColossusWeigh"
 	_colossus_note.visible = false
@@ -969,6 +972,7 @@ func _refresh() -> void:
 		(bv as InventoryView).foe_counts = flow.run.events.hour_preview(spec) if flow.run != null else {}
 	var fight: Dictionary = flow.run.events.pending_battle.get("content", {}) if flow.run != null else {}
 	TerrainMark.show_on(_terrain_line, fight)     # TERRAIN-01
+	WeatherMark.show_battle(_weather_line, Weather.now(flow.run))     # RAIN-SNOW-02
 	_enemy_view.terrain = Terrain.of(fight)
 	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
 	if origin != "":

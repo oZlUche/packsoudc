@@ -238,6 +238,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.block_rule = spec.block_rule     # P07-L1-20
 	rt.undying_sec = StatMath.from_float(spec.undying_sec)     # 093：蛮神 4 级
 	rt.taken_pct = spec.taken_pct     # 395
+	rt.taken_by_type = spec.taken_by_type.duplicate()     # RAIN-SNOW-02
 	rt.pendulum_cut = spec.pendulum_cut
 	rt.pendulum_reverse = spec.pendulum_reverse
 	if spec.magus_mirror:
@@ -869,7 +870,7 @@ func guard_buff(ctx: BattleContext, def: BuffDef, n: int) -> int:
 
 ## 175 补充四：受到 [param type] 伤害时合计加几成（百分数，[member BuffDef.damage_taken_by_type] × 层数；剧毒）
 func taken_by_type_percent(type: StringName) -> float:
-	var pct := taken_pct     # 395：器官的「受到的伤害 +%」不分类型
+	var pct := taken_pct + float(taken_by_type.get(String(type), 0.0))     # 395：器官的「受到的伤害 +%」不分类型；RAIN-SNOW-02：天候
 	for b in buffs:
 		if not b.def.damage_taken_by_type.is_empty():
 			pct += b.stacks * float(b.def.damage_taken_by_type.get(String(type), b.def.damage_taken_by_type.get(type, 0.0)))
@@ -1079,6 +1080,8 @@ var stamina_from_hp: bool = false
 var undying_sec: int = 0
 ## 395：受到的伤害另加百分之几（器官），并进 [method taken_by_type_percent]
 var taken_pct: float = 0.0
+## RAIN-SNOW-02：受到的某种伤害另加百分之几（天候），也并进去
+var taken_by_type: Dictionary = {}
 var undying_until: int = -1
 var undying_used: bool = false
 ## UNIQUE-02【借命灯】：借来的时间到几时（定点；-1 = 没在借）

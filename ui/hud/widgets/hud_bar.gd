@@ -9,7 +9,7 @@
 ## 作者 10-22 13:31「两头的浮雕和下方边缘重合了，扩张顶端栏的下缘」：石面 86 → 100，回纹带挪到 y 87～95 整条贯通；
 ## 两头石块与读数仍在 y 8～78（[method band_margins] 按石块上下沿算，不按石面居中）
 ## 473（作者 2026-12-12：排版 A + 浅色石刻，GPT 画分件）：新皮在 `hud/topbar2/`，2 倍图按 `art_scale` 0.5 画 —— 石面 64 + 线脚 8，
-## 横栏从 x 0 起整条平铺；日晷底座的托座嵌进石面（`dial.top`），下半圆挂在栏下；两头不再是石块，是两颗圆钮（左菜单、右背包）；
+## 横栏从 x 0 起整条平铺；日晷托座的顶边贴着屏幕上缘（作者 12-25，`dial.top` 0，顶上不留描边），下半圆压过栏挂到栏下；两头不再是石块，是两颗圆钮（左菜单、右背包）；
 ## 组与组之间一道竖刻槽（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
 extends HudWidget
 
@@ -25,6 +25,7 @@ var _ends: Dictionary = {}
 var _meta: Dictionary = {}
 ## 473：竖刻槽的横坐标（栏的坐标，槽的中线）
 var _dividers: Array[float] = []
+var _plates: Array[Rect2] = []
 
 
 func _init() -> void:
@@ -154,6 +155,39 @@ func set_dividers(xs: Array[float]) -> void:
 
 func dividers() -> Array[float]:
 	return _dividers
+
+
+## 每件读数底下的一块石牌（栏的坐标；宿主摆完组以后给）
+func set_plates(rects: Array[Rect2]) -> void:
+	if rects == _plates:
+		return
+	_plates = rects.duplicate()
+	queue_redraw()
+
+
+func plates() -> Array[Rect2]:
+	return _plates
+
+
+## 有石牌的图就给读数垫牌
+static func plate_meta() -> Dictionary:
+	var d: Dictionary = skin().get("plate", {})
+	return d if not d.is_empty() and UiTheme.has_art(SKIN + String(d.get("file", "plate"))) else {}
+
+
+## 石牌三段画：两头照原样，中间横着拉
+func _draw_plates(k: float) -> void:
+	var m := plate_meta()
+	if m.is_empty():
+		return
+	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "plate")))
+	var cap := float(m.get("end", 14))
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	for r in _plates:
+		draw_texture_rect_region(tex, Rect2(r.position, Vector2(cap, r.size.y)), Rect2(0, 0, cap / k, th))
+		draw_texture_rect_region(tex, Rect2(r.position.x + cap, r.position.y, r.size.x - cap * 2.0, r.size.y), Rect2(cap / k, 0, tw - cap * 2.0 / k, th))
+		draw_texture_rect_region(tex, Rect2(r.end.x - cap, r.position.y, cap, r.size.y), Rect2(tw - cap / k, 0, cap / k, th))
 #endregion
 
 
@@ -198,6 +232,7 @@ func _draw() -> void:
 		var ds := div.get_size() * k
 		for dx in _dividers:
 			draw_texture_rect(div, Rect2(Vector2(dx - ds.x * 0.5, float(dm.get("center_y", 32)) - ds.y * 0.5).round(), ds), false)
+	_draw_plates(k)
 	var dial := UiTheme.art_cached(SKIN + String(dial_meta().get("file", "dial_base")))
 	if dial != null:
 		var x0 := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 122))

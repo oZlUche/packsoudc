@@ -163,6 +163,38 @@ static func run_save(t: TestCase) -> void:
 	t.check(WeaponFold.is_folded(it.def), "回营不会自己展开")
 
 
+static func run_flip(t: TestCase) -> void:
+	t.begin("折起来：折着用镜子翻过来，存读、带进局、赐福都不变；展开再折还是翻着的")
+	var db := U1._db()
+	for id: StringName in [&"short_spear", &"siege_spear"]:
+		var g := GridInventory.new(Vector2i(2, 4), 0, false)     # 刚好装下：读回来变样就摆不下
+		var it := ItemInstance.create(db.get_def(id))
+		WeaponFold.turn(it, true)
+		var straight := it.cells()
+		t.check(Relics.lopsided(it.def.shape), "%s 折着左右不一样" % id)
+		Relics.turn_over(it)
+		t.check(g.place(it, Vector2i.ZERO) and it.cells() != straight, "翻过来摆下")
+		var back := GridInventory.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())), db)
+		var same := back.get_item(it.uid)
+		t.check(same != null, "读回来还在背包里")
+		if same != null:
+			t.eq([same.cells(), WeaponFold.is_folded(same.def), Relics.is_flipped(same.def), JSON.stringify(back.to_dict())], [it.cells(), true, true, JSON.stringify(g.to_dict())], "存读一样")
+		var into := GridInventory.new(Vector2i(2, 4), 0, false)
+		RunState.place_layout(into, RunState.layout_of(g), db)
+		t.eq([into.item_count(), into.items()[0].cells() if into.item_count() > 0 else []], [1, it.cells()], "带进局")
+		var wide := GridInventory.new(Vector2i(9, 9), 0, false)
+		wide.place(same, Vector2i(3, 0))
+		t.check(WeaponFold.can(same) and WeaponFold.turn_in_place(wide, same, false), "能展开")
+		t.eq(same.def, WeaponFold.plain(same.def), "展开是原来那份")
+		var long := ItemInstance.from_dict(JSON.parse_string(JSON.stringify(same.to_dict())), db)
+		t.eq(long.cells(), same.cells(), "展开着存读")
+		for one: ItemInstance in [same, long]:
+			WeaponFold.turn(one, true)
+			t.eq(one.cells(), it.cells(), "再折还是翻着的")
+		if Blessings.bless_instance(it, db, &"sun") != null:
+			t.eq(it.cells(), long.cells(), "赐福以后还翻着")
+
+
 static func run_late(t: TestCase) -> void:
 	t.begin("折起来：第一次出手晚 1 秒，间隔和伤害照旧")
 	var db := U1._db()

@@ -98,7 +98,7 @@ func tip_text(i: int) -> String:
 	var head := Names.of(def) if def != null else String(cid)
 	if int(_slots[i]["count"]) > 1:
 		head += "  ×%d" % int(_slots[i]["count"])
-	var raw := level.card_text(cid)
+	var raw := level.card_text_full(cid)
 	return head + "\n" + Glossary.mark_rich(Glossary.bonus_numbers(raw), CardTerms.found_in(raw, level, cid))     # 作者 12-05：关键词标出来，钉住后停上去开说明
 
 

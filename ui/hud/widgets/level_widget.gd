@@ -2,8 +2,10 @@
 ## 停上去开悬浮窗：这一级的经验值与怎么涨。经验值本身画在栏下沿的透明条上（[code]xp_bar_widget.gd[/code]）
 extends HudWidget
 
-const STAR := 26.0
-const BRASS := Color("c9a04e")
+const STAR := 32.0
+const BRASS := Color("e8b84a")
+const BRASS_DARK := Color("b9812c")
+const STAR_LINE := Color("5a3a18")
 const DOT := 18.0
 const DOT_RED := Color("c8302a")
 
@@ -15,6 +17,7 @@ func _init() -> void:
 	_star = Control.new()
 	_star.custom_minimum_size = Vector2.ONE * STAR
 	_star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_star.draw.connect(_draw_star)
 	_prepend_icon(_star)
 
@@ -82,6 +85,11 @@ func _draw_star() -> void:
 		var a := -PI / 2.0 + PI * float(i) / 5.0
 		pts.append(c + Vector2(cos(a), sin(a)) * r)
 	_star.draw_colored_polygon(pts, BRASS)
+	for i in 10:     # 每个角背光那半压深，勾一圈边
+		if i % 2 == 0:
+			_star.draw_colored_polygon(PackedVector2Array([c, pts[i], pts[i + 1]]), BRASS_DARK)
+	pts.append(pts[0])
+	_star.draw_polyline(pts, STAR_LINE, 1.5, true)
 
 
 func _draw() -> void:

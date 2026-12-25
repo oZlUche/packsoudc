@@ -67,6 +67,7 @@ func text_of() -> String:
 func _paint() -> void:
 	icon.texture = art_of(run.selected_faith) if run != null else null
 	icon.visible = icon.texture != null or run == null or run.selected_faith == &""     # 缺图退回文字时不占那一格
+	_text.visible = _text.text != ""     # 空字也占一道间隙，徽记会偏左
 	_sync_empty()
 	_sync_favor()
 
@@ -130,7 +131,7 @@ func _favor_input(event: InputEvent) -> void:
 		tip.release()
 		return
 	var def: RunBuffDef = run.buff_defs.get(_favor_ids[i], null)
-	var raw := lv.card_text(_favor_ids[i])
+	var raw := lv.card_text_full(_favor_ids[i])
 	var found := CardTerms.found_in(raw, lv, _favor_ids[i])     # 作者 12-05：关键词标出来，钉住后停上去开说明
 	tip.show_text((Names.of(def) if def != null else String(_favor_ids[i])) + "\n" + Glossary.mark_rich(Glossary.bonus_numbers(raw), found),
 		favor.global_position + Vector2(i * FAVOR, FAVOR + 6.0), null, CardTerms.dict(found))
@@ -139,6 +140,11 @@ func _favor_input(event: InputEvent) -> void:
 ## 没信仰：位置留着，底也不画（真的空着；摆读数时照常画出来好拖）
 func _sync_empty() -> void:
 	self_modulate.a = 0.0 if not editing and run != null and run.selected_faith == &"" else 1.0
+
+
+## 空槽不垫牌
+func wants_plate() -> bool:
+	return run != null and run.selected_faith != &""
 
 
 ## 没信仰也占着位置（一个空槽），不藏

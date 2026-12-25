@@ -29,9 +29,19 @@ static func read(label: String, spends: bool = false, lose: String = "") -> Even
 		if tail == null:
 			break
 		out.title = tail.get_string(1)
+		var standing := false     # 英文「Standing: Growers +2, League −2」：后一项省掉了 standing
 		for raw: String in tail.get_string(2).replace("；", "，").replace("; ", "，").replace(", ", "，").split("，", false):
-			if not out._take(raw.strip_edges(), spends, lose):
-				rest.append(raw.strip_edges())
+			var s := raw.strip_edges()
+			standing = standing or s.begins_with("Standing: ")
+			var side := _find("^(?:Standing: )?(.+) ([−+]\\d+)$", s) if standing else null
+			if side != null:
+				s = "%s standing %s" % [side.get_string(1), side.get_string(2)]
+			var hurt := _find("^(.+)[：:] ?((?:体力|Vitality) [−\\-]\\d+)$", s)
+			if hurt != null:     # 「地板塌了一块：体力 −1」：前面那句写在下面
+				rest.append(hurt.get_string(1))
+				s = hurt.get_string(2)
+			if not out._take(s, spends, lose):
+				rest.append(s)
 	out.note = UiText.t("event.deal_sep").join(rest)
 	if out.pay.is_empty() and out.gain.is_empty() and out.note.length() <= SHORT:
 		out.title = label.strip_edges()     # 「（60%）」这样短的留在名字后面
@@ -53,7 +63,8 @@ func _take(s: String, spends: bool, lose: String) -> bool:
 		return _add(true, FIGHT, s)
 	m = _find("^(?:交出：?|give up: |hand over )(.+)$", s)
 	if m != null:
-		return _add(true, "", m.get_string(1).strip_edges())
+		var what := m.get_string(1).strip_edges()
+		return _add(true, "", "%s %s" % [lose, what] if what.begins_with("×") and lose != "" else what)     # 只写了几件：补上名字
 	if lose != "" and s == lose:
 		return _add(true, "", s)
 	m = _find("^(.+) −(\\d+)$", s)

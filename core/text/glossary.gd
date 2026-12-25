@@ -29,6 +29,7 @@ const TERMS := {
 	"施加时": {"text": "施加状态并增加层数时触发。叠满后只刷新时长不算。默认只计算自己施加的状态。", "tip": false, "en": {"name": "On apply", "text": "Triggers when applying a status adds stacks. Refreshing its duration at the cap doesn't count. By default, only statuses you apply count."}},
 	"资源低于时": {"text": "生命、耐力等资源降到指定值以下时触发。", "tip": false, "en": {"name": "Below threshold", "text": "Triggers when a resource such as Health or Stamina falls below the stated value."}},
 	"冷却": {"text": "道具两次出手之间需要等待的时间，以秒计。急速越高，冷却越短。", "tip": false, "en": {"name": "Cooldown", "text": "Time in seconds between activations. Higher Haste shortens the wait."}},
+	"额外攻击": {"text": "立即多攻击一次：不消耗耐力，也不影响这件武器的冷却。", "en": {"name": "extra attack", "text": "An immediate bonus attack. It costs no Stamina and doesn't affect the weapon's cooldown."}},     # 作者 12-25：牌面反复写的括号收进词条
 	"耐力": {"text": "道具出手时消耗的资源，随时间自动恢复。冷却结束时若耐力不足，道具会跳过本次出手，重新开始冷却。", "tip": false, "en": {"name": "Stamina", "text": "Items spend Stamina to activate. It recovers over time. If you lack Stamina when an item's cooldown ends, it skips that activation and starts a new cooldown."}},
 	"耐力消耗": {"text": "道具每次出手需要的耐力。", "tip": false, "en": {"name": "Stamina cost", "text": "Stamina required for each activation."}},
 	# 372：信力改名经验值（作者 2026-11-21），一局一池

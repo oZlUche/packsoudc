@@ -61,6 +61,11 @@ var _bark_at := -1
 var _bubble: BarkBubble = null
 ## 435：伤害统计（作者 2026-12-25：摆在中间一栏，战记上面）
 var _meter: DamageMeterWindow = null
+## 作者 2026-12-25：打完后战报放大盖住两边的棋盘；[constant REPORT_AFTER] 秒后自己展开（设置里能关），控制条右头的键来回切
+var _report: DuelReport = null
+var _report_btn: Button = null
+var _names: Array = [{}, {}]
+const REPORT_AFTER := 0.65
 ## 472：这一场存在本局回放簿里的文件（空 = 没存）与战后的「回放」键
 var _replay_path := ""
 var _book: IconButton = null
@@ -140,8 +145,9 @@ func open(payload: Dictionary) -> void:
 		var foe_plate := _enemy_plate(payload.get("enemy_content", {})).centred()
 		_view.set_nameplate(1, foe_plate)
 		_setup_barks(payload, foe_plate)
-		_view.set_item_names(0, CombatantSpec.item_names(payload.get("player", null), flow.items))
-		_view.set_item_names(1, CombatantSpec.item_names(payload.get("enemy", null), flow.items))
+		for side in 2:
+			_names[side] = CombatantSpec.item_names(payload.get("player" if side == 0 else "enemy", null), flow.items)
+			_view.set_item_names(side, _names[side])
 		for side in 2:
 			_view.set_loads(side, CombatantSpec.loads_of(payload.get("player" if side == 0 else "enemy", null)))
 		# 087 / 103：双方上过身的 buff（图标 + 悬浮说明）在 result.buffs 里，play 已经接上
@@ -156,7 +162,7 @@ func open(payload: Dictionary) -> void:
 		_view.add_beside_timeline(_flip)
 	_fit_duel_panel()     # 作者 10-21：和战前那块一样大
 	if result != null:
-		_add_meter(payload)
+		_add_meter()
 	if result != null and BattleDiagnostics.on():
 		_viewing = ViewingSession.new()
 		_viewing.start(String(payload.get("battle_id", "")), result.duration_sec(), _view.speed(), Time.get_ticks_msec(), _view.is_playing(),
@@ -170,9 +176,9 @@ func open(payload: Dictionary) -> void:
 
 
 ## 435（作者 12-05）：伤害统计 —— 默认展开，收起与否跟着设置走
-func _add_meter(payload: Dictionary) -> void:
+func _add_meter() -> void:
 	_meter = DamageMeterWindow.new()
-	_meter.item_names = CombatantSpec.item_names(payload.get("player", null), flow.items)
+	_meter.item_names = _names[0]
 	_meter.buff_defs = _result.buffs
 	_meter.open = flow.settings == null or flow.settings.damage_meter_open
 	_view.add_mid(_meter)
@@ -273,6 +279,7 @@ func _on_finished() -> void:
 		_center_slot()
 		_settle_medal()
 	_add_book_button()
+	_add_report()
 	_add_receipt()
 	_seen_end = true     # 157：拖时间轴拖到头会再「看完」一次
 
@@ -298,6 +305,41 @@ func _add_receipt() -> void:
 
 func receipt_row() -> P07BattleReceiptRow:
 	return _receipt
+
+
+## 打完了：建好战报，控制条右头出【战报 / 棋盘】键；头一次看完自己展开
+func _add_report() -> void:
+	if _report != null or _result == null:
+		return
+	_report = DuelReport.make(_view, _result, _names, _meter, flow.settings == null or flow.settings.battle_verdict)
+	_report_btn = UiTheme.make_stone_button(UiText.t("report.show"), toggle_report, false, Vector2(84, 40), 17)
+	_report_btn.name = "ReportKey"
+	_view.add_bar_button(_report_btn)
+	_report.toggled.connect(func(on: bool) -> void: _report_btn.text = UiText.t("report.hide" if on else "report.show"))
+	if flow.settings != null and not flow.settings.battle_report_grow:
+		return
+	if not _motion:
+		_report.open.call_deferred(false)
+		return
+	var tw := create_tween()
+	tw.tween_interval(REPORT_AFTER)
+	tw.tween_callback(func() -> void:
+		if _view.at_end():     # 这一会儿里又往回拖了：不弹
+			_report.open(true))
+
+
+## 来回切：战报、棋盘（回放停在半路时先跳到末尾）
+func toggle_report() -> void:
+	if _report.is_open:
+		_report.close()
+		return
+	if not _view.at_end():
+		_view.skip_to_end()
+	_report.open(_motion)
+
+
+func report() -> DuelReport:
+	return _report
 
 
 ## 472（作者 12-12）：打完了，控制条右头出一颗「回放」—— 按了开本局回放簿、选中这一场（不自动弹）

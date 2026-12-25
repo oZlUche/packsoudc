@@ -18,3 +18,13 @@ static func run_split(t: TestCase) -> void:
 	t.eq([d.title, d.note], ["试一试（60%）", ""], "短的留在名字后面")
 	d = EventDeal.read("离开")
 	t.eq([d.title, d.pay.size() + d.gain.size()], ["离开", 0], "没有括号")
+	d = EventDeal.read("放上去（交出 ×1，+45）", false, "铁矿石")
+	t.eq([_texts(d.pay), _texts(d.gain)], [["铁矿石 ×1"], ["45"]], "只写了几件的补上名字")
+	d = EventDeal.read("直接拿走工钱（地板塌了一块：体力 −1，+25）")
+	t.eq([d.pay, _texts(d.gain), d.note], [[{"icon": EventDeal.HEART, "text": "1"}], ["25"], "地板塌了一块"], "体力前面的话写在下面")
+	d = EventDeal.read("Dig it out. (Standing: Growers +2, League −2)")
+	t.eq([_texts(d.pay), _texts(d.gain)], [["League standing −2"], ["Growers standing +2"]], "英文声望两项都认得")
+	var price := ChangeMoney.new()
+	t.check(not price.spends(), "得钱")
+	price.reward_key = &"drug"
+	t.check(price.spends(), "按奖励定价的是付钱")
