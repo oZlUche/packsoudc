@@ -85,6 +85,7 @@ func open(payload: Dictionary) -> void:
 
 	_view = BattleView.new()
 	_view.bronze = true
+	_view.sky = Weather.now(flow.run)     # RAIN-SNOW-01
 	_view.log_open = flow.settings == null or flow.settings.battle_log_open     # 272：战记开合跨局继承
 	_view.label_font = font
 	_view.size_flags_vertical = Control.SIZE_EXPAND_FILL

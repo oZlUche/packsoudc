@@ -3822,6 +3822,9 @@ func _build() -> void:
 	_view = MapView.new()
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.add_child(_view)
+	var fall := SkyFall.make(Weather.now(_run), UiMotion.enabled(flow.settings))     # RAIN-SNOW-01：盖在地图上、读数层底下
+	if fall != null:
+		area.add_child(fall)
 	_hud_host = HudHost.new()
 	_hud_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud_host.arranged.connect(func():

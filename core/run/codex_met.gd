@@ -98,7 +98,7 @@ static func paced_out(id: StringName, meta: MetaState) -> bool:
 
 ## 关着的机制：百科里整页收起来，名字全显也不列
 static func shut(id: StringName) -> bool:
-	return id == WEATHER and not Weather.enabled or id == STAGGER and not Stagger.enabled
+	return id == STAGGER and not Stagger.enabled
 
 
 static func throws(def: ItemDef) -> bool:

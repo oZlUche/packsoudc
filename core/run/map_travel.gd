@@ -84,6 +84,8 @@ var backs_given: Callable = Callable()
 var back_spent: Callable = Callable()
 ## WEATHER-02（上升风）：这一步是不是登高一层、不花时间（`func(intent) -> bool`）。[RunState] 设
 var climb_free: Callable = Callable()
+## RAIN-SNOW-01（下雪）：付过行动点的步子，每第几步多花 1 点（0 = 不多花）。免费的一步连它也免。[RunState] 按天气写
+var slow_every: int = 0
 ## NIGHT-EVENT-01：还有几步不花行动钟：`() -> int`。连着算几步的预览自己减掉前面走过的
 var steps_given: Callable = Callable()
 ## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
@@ -276,11 +278,14 @@ func cost_of(intent: MoveIntent) -> int:
 func least_cost_of(intent: MoveIntent) -> int:
 	var extra := step_extra
 	var herd := crowd
+	var slow := slow_every
+	slow_every = 0
 	step_extra = Callable()
 	crowd = Callable()
 	var out := cost_of(intent)
 	step_extra = extra
 	crowd = herd
+	slow_every = slow
 	return out
 
 
@@ -321,6 +326,8 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0)))
 	if crowd.is_valid() and not free and intent.kind == MoveIntent.STEP:
 		more += int(crowd.call(intent.to_id))
+	if slow_every > 0 and not free and intent.kind == MoveIntent.STEP and (paid + 1) % slow_every == 0:
+		more += 1
 	var cut := 0
 	if not free and mult > 1 and intent.action_cost > 0 and load_cuts.is_valid() and int(load_cuts.call()) > cuts:
 		cut = 1

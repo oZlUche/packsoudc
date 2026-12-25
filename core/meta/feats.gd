@@ -135,7 +135,7 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 			var part := String(key).trim_prefix(MARK_TALLY).split(":")
 			marks[part[0]] = marks.get(part[0], []) + [part[1]]
 	if extracted:
-		if run.weather != &"":
+		if Weather.ALL.has(run.weather):
 			marks[String(WEATHERS)] = [String(run.weather)]
 		if BY_REASON.has(run.end_reason):
 			did[String(BY_REASON[run.end_reason])] = 1

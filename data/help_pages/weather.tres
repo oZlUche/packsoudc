@@ -11,13 +11,17 @@ display_names = {
 }
 group = &"map_start"
 order = 31
-text = "同一张主图，每一趟的天候可能不同。每种天候带来一样好处和一样坏处，整趟不变。
+text = "每次出征回来，天候重新定一次：晴天、下雨或下雪，出发前就看得见，整趟不变。
 
-去过一张图，它的天候才会换。放着不去，下次还是这个。"
+下雪时，每走几步就多花一点倒计时。选路时看到的花费已经算进去了。
+
+沉根矿井在地下，没有天候。"
 texts = {
-"en": "The weather on a main map can change between runs. Each kind brings one benefit and one drawback for the whole run.
+"en": "The weather is set anew each time you return: clear, rain or snow. You can see it before you leave, and it lasts the whole run.
 
-A map's weather only changes after you visit it. Leave it alone and the weather stays."
+In snow, every few steps cost a little more Countdown. Route previews already include it.
+
+The Sunken Mine is underground and has no weather."
 }
 related = Array[String](["night", "node_types"])
 where = "出发页的图名旁边。"
@@ -25,3 +29,4 @@ wheres = {
 "en": "Beside the map name on the departure page."
 }
 met = &"weather"
+aliases = Array[String](["天气", "雨", "雪", "rain", "snow"])

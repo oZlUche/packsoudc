@@ -103,6 +103,8 @@ var _loads := [{}, {}]
 ## 铜面板三屏（UI替换美术 bronze3 `battle_arena`，作者 2026-10-21 16:15；进树之前设，战斗屏给）：斗技场图整张铺满（cover、顶对齐，看台在铭牌背后），
 ## 条与状态小标直接压在图上（[member CombatantPanel.bronze]），两块棋盘套深色外框（[BoardFrame]），时间轴贴着场地下沿
 var bronze: bool = false
+## RAIN-SNOW-01：场地上下雨、下雪（进树之前设；空 = 晴天）
+var sky: StringName = &""
 ## 铜面板：内容离场地边
 const BRONZE_PAD := 4
 ## 两块棋盘的外框（自己素皮带、对手生皮）
@@ -1120,6 +1122,9 @@ func _build() -> void:
 	var pic := UiTheme.dress_backdrop(bg, UiTheme.ART_BATTLE_BG, "BattleBackdrop")
 	if bronze and pic != null:
 		_cover_top(pic)
+	var fall := SkyFall.make(sky, UiMotion.enabled(null))
+	if fall != null:
+		bg.add_child(fall)     # 在场地图上面，棋盘和名牌底下
 	var on_bg := UiTheme.art_tone(UiTheme.ART_BATTLE_BG)
 
 	var root := VBoxContainer.new()

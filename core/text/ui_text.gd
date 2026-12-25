@@ -1398,6 +1398,9 @@ const TEXT := {
 	"map.no_layout": {"zh": "没有登记布局：%s", "en": "No layout registered: %s"},
 	"map.pick_spawn": {"zh": "挑一个出生点", "en": "Pick a starting point"},
 	# WEATHER-01 天候：名字、一好、一坏
+	"weather.rainfall": {"zh": "下雨", "en": "Rain"},
+	"weather.snowfall": {"zh": "下雪", "en": "Snow"},
+	"weather.snowfall_steps": {"zh": "每走 %d 步，多花 1 点倒计时", "en": "Every %d steps cost 1 more countdown"},
 	"weather.fog": {"zh": "起雾", "en": "Fog"},
 	"weather.fog_good": {"zh": "搜索点多搜 %d 次", "en": "Search spots: %d more search"},
 	"weather.fog_bad": {"zh": "只看得清相邻的点", "en": "You see only adjacent spots"},
