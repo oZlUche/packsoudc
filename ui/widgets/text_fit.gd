@@ -50,6 +50,17 @@ static func shrink_label(l: Label, width: float, base: int, floor_size: int) -> 
 	set_size(l, size_for(l.get_theme_font("font"), l.text, base, width, floor_size))
 
 
+## 会折行的一段字：最长的那个词一行放不下 [param width] 就缩字号，免得从词中间拆开。只管用空格分词的字，中文随处能折
+static func shrink_words(l: Label, width: float, base: int, floor_size: int) -> void:
+	if l == null:
+		return
+	var px := base
+	for word in l.text.split(" ", false):
+		if word.unicode_at(0) < 0x2e80:
+			px = mini(px, size_for(l.get_theme_font("font"), word, base, width, floor_size))
+	set_size(l, px)
+
+
 ## 定死一个字号（几行共用一个字号时，先量出来再一起贴）
 static func set_size(l: Label, px: int) -> void:
 	if l != null:
