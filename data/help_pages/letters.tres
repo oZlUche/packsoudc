@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_c6nmf"]
+
+[resource]
+script = ExtResource("1_c6nmf")
+id = &"letters"
+display_name = "守夜人的信和日志"
+display_names = {
+"en": "Letters and Log Pages"
+}
+category = &"meta"
+group = &"camp_people"
+order = 23
+text = "{b}守夜人的信{/b}：成功撤离几次以后，营地偶尔会收到信。每封有两种回法，回了会得到一点小东西，下一封也会提到。
+
+{b}巡路员的日志{/b}：主图上各藏着一页，收齐了回营地看看。收过的页在图鉴里能重读。"
+texts = {
+"en": "{b}The watchman's letters{/b} start arriving now and then after a few extractions. Each has two possible replies. Answering earns a small gift, and the next letter remembers.
+
+{b}The road warden's log{/b} is scattered across the main maps, one page each. Come back to camp when you have them all. Pages you've found can be read again in your Collection."
+}
+related = Array[String](["codex", "undelivered_letter"])
+aliases = Array[String](["守夜人", "信", "回信", "巡路员", "日志", "纸页", "挎包", "letter", "log", "diary", "journal"])
+pace = &"letters"

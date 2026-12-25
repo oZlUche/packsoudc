@@ -1,6 +1,6 @@
 ## HINT-01：第一次遇到一样新东西时，旁边的一句话。点一下就没，每个存档只出一次（记在 [member MetaState.coach_seen]）。
 ##
-## 句子是 `data/authoring/coach/first_met.json`，写法同教程（[method CoachOverlay.load_steps]），多一个 `id`；指着哪里由那一屏给。
+## 句子是 `data/authoring/coach/first_met.json`，写法同教程（[method CoachOverlay.load_steps]），多一个 `id`，百科页和它不同名的再写 `page`；指着哪里由那一屏给。
 ## 不压暗、不暂停、不抢焦点。同一时刻最多一句，没轮到的等下一次遇到。设置里能关掉（[member GameSettings.first_hints]）
 class_name FirstMetNote
 extends PanelContainer
@@ -43,6 +43,11 @@ static func lines() -> Dictionary:
 
 static func text_of(step: Dictionary) -> String:
 	return TextTemplate.strip_bbcode(TextTemplate.render(UiText.pick({"zh": step.get("text", ""), "en": (step.get("texts", {}) as Dictionary).get("en", "")})))
+
+
+## 这一句讲的东西在百科哪一页：写了 `page` 用它，没写就是同名那页
+static func page_of(step: Dictionary) -> String:
+	return String(step.get("page", step.get("id", "")))
 
 
 static func due(p_flow: GameFlow, p_id: StringName) -> bool:
@@ -161,7 +166,16 @@ func speak() -> bool:
 		if line.get_minimum_size().x > MAX_WIDTH:
 			line = UiTheme.make_wrapped(text, FONT_SIZE, UiTheme.INK, MAX_WIDTH)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(line)
+		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var row_box := UiTheme.hbox(10)
+		row_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row_box.add_child(line)
+		add_child(row_box)
+		var page := page_of(step)
+		if HoverTip.open_codex.is_valid() and flow.help_page(StringName(page)) != null:
+			row_box.add_child(ScrollKey.short(UiText.t("intro.codex"), func() -> void:
+				close()
+				HoverTip.open_codex.call(page)))
 		flow.meta.coach_seen.append(SEEN + String(id))
 		flow.save_meta()
 		reset_size()

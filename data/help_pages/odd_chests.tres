@@ -29,3 +29,4 @@ wheres = {
 "en": "Some chests on the road are one of these three. You can tell from the next node."
 }
 met = &"odd_chests"
+aliases = Array[String](["宝箱", "开锁", "chest", "lock"])

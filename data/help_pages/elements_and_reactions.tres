@@ -29,3 +29,4 @@ Applying a different element to the same target can trigger a {b}Reaction{/b}. U
 Clockwork enemies are immune to Poison and Bleed, so reactions involving either can't occur on them. Discover reactions in battle to reveal their entries."
 }
 related = Array[String](["buffs_and_stacks", "direct_damage_and_block", "enemy_kinds", "stamina_and_cooldown"])
+aliases = Array[String](["元素", "属性伤害", "火", "冰", "雷", "毒", "element"])

@@ -24,3 +24,4 @@ Each location has its own Ground. You see the same items in your Pack, Loot, Pre
 Pack up before extracting. Items left on the Ground won't go to the Warehouse or earn you coins."
 }
 related = Array[String](["drag_and_rotate", "quick_place", "settlement_and_warehouse"])
+aliases = Array[String](["地面", "丢下", "捡东西", "floor", "pick up"])

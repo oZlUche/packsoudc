@@ -1,0 +1,26 @@
+{
+  "id": "map_mine",
+  "display_name": "沉根矿井",
+  "display_names": {
+    "en": "Sunken Mine"
+  },
+  "group": "map_region",
+  "order": 37,
+  "text": "越往下路越窄，矿越值钱，也越重。能往下，也能往回走。\n\n水从最深的一层漫上来。想挖深处的矿，得赶在水上来以前下去，还要背得动、走得回来。",
+  "texts": {
+    "en": "The mine narrows as it goes down. Deeper ore is worth more and weighs more. You can walk back up.\n\nWater rises from the deepest level. To take the deep ore, get there before the water does, and keep enough strength to carry it back."
+  },
+  "related": [
+    "erosion",
+    "encumbrance",
+    "map_and_steps"
+  ],
+  "aliases": [
+    "淹水",
+    "涨水",
+    "矿石",
+    "往下走",
+    "flood",
+    "ore"
+  ]
+}

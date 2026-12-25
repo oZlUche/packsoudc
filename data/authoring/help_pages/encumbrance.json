@@ -16,5 +16,13 @@
     "stamina_and_cooldown",
     "haste",
     "tech_tree"
+  ],
+  "aliases": [
+    "重量",
+    "超重",
+    "太重",
+    "背不动",
+    "weight",
+    "overweight"
   ]
 }

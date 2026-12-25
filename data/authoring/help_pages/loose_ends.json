@@ -17,5 +17,11 @@
   "where": "出发页，挑地图的那一页。",
   "wheres": {
     "en": "On the departure page, where you pick a map."
-  }
+  },
+  "aliases": [
+    "待办",
+    "提醒",
+    "没做完的",
+    "todo"
+  ]
 }

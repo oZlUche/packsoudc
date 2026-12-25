@@ -24,3 +24,4 @@ Timing controls when and how often the effect triggers. Effect determines its ti
 A token fits in one cell and can go into the Warehouse. Drag it onto a {b}weapon{/b} to consume it and enchant the weapon permanently. A new enchantment replaces the old one."
 }
 related = Array[String](["enchanting", "rest_point", "crafting", "altar_offering"])
+aliases = Array[String](["强化", "升级装备", "upgrade"])

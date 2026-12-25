@@ -2644,6 +2644,8 @@ static func import_help_page(data: Dictionary, ctx: Context, report: ImportRepor
 		report.error("met", "不认识 %s（只认 %s）" % [def.met, ", ".join(CodexMet.ALL)])
 	if def.met != &"" and def.where == "":
 		report.error("where", "没遇到过时只给看「在哪遇到」，不能空着")
+	if def.pace != &"" and Pace.row_of(String(def.pace)).is_empty():
+		report.error("pace", "分批表里没有 %s" % def.pace)
 	for i in def.shots.size():     # 377：截图中英各一套（tools/help_shots.gd 出）
 		for lang in ["zh", "en"]:
 			if not ResourceLoader.exists(def.shot_paths(lang)[i]) or not def.shot_paths(lang)[i].contains("/%s/" % lang):

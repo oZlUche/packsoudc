@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_eoi5m"]
+
+[resource]
+script = ExtResource("1_eoi5m")
+id = &"rehearsal"
+display_name = "预演"
+display_names = {
+"en": "Rehearsal"
+}
+category = &"combat"
+group = &"combat_play"
+order = 18
+text = "研究以后，碰上看得见敌情的对手，战前可以先照现在的摆法算一遍。
+
+只说大约能撑几秒、对方还剩多少，不是保证。改了摆法再算，要再用一次。每张图的次数有限。"
+texts = {
+"en": "Once researched, you can work out a fight in advance when you have intel on the foe.
+
+It tells you roughly how long you'd last and how much the foe would have left. It is an estimate. Checking a new layout uses another try. Tries are limited on each map."
+}
+related = Array[String](["battle_and_prebattle", "tech_tree", "array_bench"])
+aliases = Array[String](["试算", "模拟战斗", "能不能打赢", "胜算", "simulate", "predict"])

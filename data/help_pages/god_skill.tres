@@ -29,3 +29,4 @@ Building Combo and finding each kind of Crafted item for the first time in a run
 }
 related = Array[String](["faith_power_and_tiers", "altar_offering"])
 needs_faith = true
+aliases = Array[String](["技巧"])

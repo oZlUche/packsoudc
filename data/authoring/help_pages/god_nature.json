@@ -18,5 +18,8 @@
   "see_items": [
     "ration"
   ],
-  "needs_faith": true
+  "needs_faith": true,
+  "aliases": [
+    "自然"
+  ]
 }

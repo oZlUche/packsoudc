@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_f50bp"]
+
+[resource]
+script = ExtResource("1_f50bp")
+id = &"hidden_places"
+display_name = "藏着的地方"
+display_names = {
+"en": "Hidden Places"
+}
+group = &"map_met"
+order = 45
+text = "好几张图上都有平时看不见的地方。做对了某件事，路才会接过去。
+
+留意说得古怪的事件，和手里看着没用的东西。"
+texts = {
+"en": "Several maps have places that aren't shown. Do the right thing and a road opens to it.
+
+Watch for events that sound odd and items that seem useless."
+}
+related = Array[String](["map_marks", "node_types", "map_and_steps"])
+aliases = Array[String](["隐藏区", "隐藏地点", "秘密", "密室", "secret", "hidden area"])
+pace = &"hidden_places"

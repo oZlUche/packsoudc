@@ -1,0 +1,30 @@
+{
+  "id": "cursed_things",
+  "display_name": "有代价的东西",
+  "display_names": {
+    "en": "Things with a Price"
+  },
+  "category": "bag",
+  "group": "bag_more",
+  "order": 19,
+  "text": "有几件传说道具，本事很大，脾气也很大。每件都有一条改不掉的坏处，写在说明里。\n\n它们从首领、精英和最深处的箱子里来。带不带、怎么摆才不吃亏，由你决定。",
+  "texts": {
+    "en": "A few legendary items are very strong and very demanding. Each has a drawback you can't remove, written in its details.\n\nThey come from bosses, elites and the deepest chests. Whether to carry one, and how to pack around it, is up to you."
+  },
+  "related": [
+    "bags",
+    "odd_chests",
+    "codex"
+  ],
+  "aliases": [
+    "诅咒",
+    "遗物",
+    "妒刃",
+    "饿匣子",
+    "坏处",
+    "curse",
+    "cursed",
+    "drawback"
+  ],
+  "pace": "curses"
+}

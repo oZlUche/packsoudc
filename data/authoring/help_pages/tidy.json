@@ -14,5 +14,11 @@
     "warehouse",
     "quick_place",
     "layout_book"
+  ],
+  "aliases": [
+    "排序",
+    "自动整理",
+    "一键整理",
+    "auto sort"
   ]
 }

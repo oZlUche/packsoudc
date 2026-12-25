@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_xxrxc"]
+
+[resource]
+script = ExtResource("1_xxrxc")
+id = &"map_well"
+display_name = "一口旧井"
+display_names = {
+"en": "The Old Well"
+}
+group = &"map_region"
+order = 43
+text = "只能往下走。每层放着几件东西，袋子却很小。
+
+拉铃会放下吊桶，把一部分东西先送上去。再往下水渗进来，也没有光。时间走完，手里只留得住几格东西，其余的都沉在井里。"
+texts = {
+"en": "The only way is down. Each level holds a few things, but your sack is small.
+
+Ring the bell and a bucket comes down to take some of them up. Further down, water seeps in and the light is gone. When time runs out you keep only a few cells of what you hold. The well keeps the rest."
+}
+related = Array[String](["side_areas", "bags"])
+aliases = Array[String](["井", "吊桶", "拉铃", "下井", "bucket", "bell"])
+pace = &"side_areas"

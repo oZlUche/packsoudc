@@ -3789,7 +3789,7 @@ func encyclopedia() -> Encyclopedia:
 func visible_help_pages() -> Array[HelpPageDef]:
 	var out: Array[HelpPageDef] = []
 	for h in help_pages:
-		if h != null and (faith_open() or not h.needs_faith) and (h.needs_flag == &"" or names_revealed() or (meta != null and meta.flag(h.needs_flag) > 0)) and (names_revealed() or not CodexMet.paced_out(h.met, meta)):     # CODEX-03：还没露面的不列
+		if h != null and (faith_open() or not h.needs_faith) and (h.needs_flag == &"" or names_revealed() or (meta != null and meta.flag(h.needs_flag) > 0)) and (names_revealed() or not (CodexMet.paced_out(h.met, meta) or h.pace != &"" and not Pace.open(meta, String(h.pace)))):     # CODEX-03：还没露面的不列
 			out.append(h)
 	return out
 

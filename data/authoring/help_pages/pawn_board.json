@@ -18,5 +18,12 @@
   "wheres": {
     "en": "In shops on the road, beside the merchant's board."
   },
-  "met": "pawn_board"
+  "met": "pawn_board",
+  "aliases": [
+    "当铺",
+    "抵押",
+    "借钱",
+    "典当",
+    "loan"
+  ]
 }

@@ -40,3 +40,4 @@ Use {key:Enter} or {key:Space} to start a fight, take all loot or continue from 
 {b}Cancel{/b} — Right-click before releasing the left button to undo a click, selection or drag. Right-click to cancel a pending confirmation. Press {key:Esc} to go back, minimize or pause. Press {key:F11} for fullscreen."
 }
 related = Array[String](["drag_and_rotate", "map_and_steps", "quick_place"])
+aliases = Array[String](["快捷键", "键盘", "手柄", "操作", "hotkey", "controls", "shortcut"])

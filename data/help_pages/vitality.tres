@@ -28,3 +28,4 @@ Rest to recover Vitality. Camping restores more but costs more time. Your charac
 When Beg for Mercy is available, Andreus can pay in coins and items to avoid losing Vitality. Undaunted reduces the cost of a lost battle to a minimum of one."
 }
 related = Array[String](["battle_and_prebattle", "rest_point", "erosion", "hunters"])
+aliases = Array[String](["生命", "血", "回血", "恢复", "heal", "health"])

@@ -24,3 +24,4 @@ Each card shows your goal and where to go. For deliveries, select Hand in, choos
 Open Factions to check your Standing, see upcoming rewards and unlocked facilities, or claim gifts."
 }
 related = Array[String](["settlement_and_warehouse", "warehouse", "cargo", "loose_ends"])
+aliases = Array[String](["任务", "声望", "阵营", "告示栏", "好感", "quest", "reputation", "faction"])

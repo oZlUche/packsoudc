@@ -16,6 +16,13 @@
     "vitality",
     "extraction_and_defeat",
     "terrain",
-    "fight_recap"
+    "fight_recap",
+    "rehearsal"
+  ],
+  "aliases": [
+    "开战",
+    "战前",
+    "敌情",
+    "prepare"
   ]
 }

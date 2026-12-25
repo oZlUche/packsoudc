@@ -25,5 +25,12 @@
   "wheres": {
     "en": "In the camp canteen, next to the pot."
   },
-  "met": "brewing"
+  "met": "brewing",
+  "aliases": [
+    "酿酒",
+    "酒",
+    "酒桶",
+    "beer",
+    "wine"
+  ]
 }

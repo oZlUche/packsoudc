@@ -29,3 +29,4 @@ Your god's gifts and matching item Blessings take effect immediately. Hover over
 }
 related = Array[String](["altar_offering", "经验值"])
 needs_faith = true
+aliases = Array[String](["信仰等级", "升级", "经验", "level up"])

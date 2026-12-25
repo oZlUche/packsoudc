@@ -15,6 +15,14 @@
     "faith_power_and_tiers"
   ],
   "needs_faith": true,
+  "aliases": [
+    "信仰",
+    "神",
+    "选神",
+    "万神院",
+    "god",
+    "faith"
+  ],
   "shots": [
     "pantheon_pick"
   ]

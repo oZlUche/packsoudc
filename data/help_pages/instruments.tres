@@ -27,3 +27,4 @@ wheres = {
 "en": "From searches and shops."
 }
 met = &"instruments"
+aliases = Array[String](["乐器", "笛子", "鼓", "音乐", "music"])

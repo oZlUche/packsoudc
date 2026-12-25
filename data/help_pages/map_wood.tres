@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_qyxiw"]
+
+[resource]
+script = ExtResource("1_qyxiw")
+id = &"map_wood"
+display_name = "缠根林海"
+display_names = {
+"en": "Tangled Wood"
+}
+group = &"map_region"
+order = 39
+text = "每走 {rule:root_steps} 步，背包的空格里长出一格根须。根须占地方，还拖慢挨着它的武器。木、骨、草药和皮革做的武器不受影响。
+
+点一片根须就能拔掉，花一点倒计时，不管这片多大。留到长老了再拔，每 {rule:root_knot} 格老根能换一块根结。"
+texts = {
+"en": "Every {rule:root_steps} steps, a root grows in an empty cell of your pack. Roots take up room and slow the weapons they touch. Weapons of wood, bone, herbs or leather don't mind.
+
+Click a patch to pull it. It costs a little countdown, whatever its size. Leave roots to grow old and every {rule:root_knot} old cells give a root knot when pulled."
+}
+related = Array[String](["bags", "haste", "map_and_steps"])
+aliases = Array[String](["根须", "拔根", "老根", "长根", "roots", "pull roots"])

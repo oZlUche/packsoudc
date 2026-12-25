@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_icqqn"]
+
+[resource]
+script = ExtResource("1_icqqn")
+id = &"map_mine"
+display_name = "沉根矿井"
+display_names = {
+"en": "Sunken Mine"
+}
+group = &"map_region"
+order = 37
+text = "越往下路越窄，矿越值钱，也越重。能往下，也能往回走。
+
+水从最深的一层漫上来。想挖深处的矿，得赶在水上来以前下去，还要背得动、走得回来。"
+texts = {
+"en": "The mine narrows as it goes down. Deeper ore is worth more and weighs more. You can walk back up.
+
+Water rises from the deepest level. To take the deep ore, get there before the water does, and keep enough strength to carry it back."
+}
+related = Array[String](["erosion", "encumbrance", "map_and_steps"])
+aliases = Array[String](["淹水", "涨水", "矿石", "往下走", "flood", "ore"])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_2021p"]
+
+[resource]
+script = ExtResource("1_2021p")
+id = &"repeat_trip"
+display_name = "照上回再来"
+display_names = {
+"en": "Same Again"
+}
+group = &"map_start"
+order = 35
+text = "出发页点【照上回再来】，上一趟带的包和东西照原样摆好。
+
+它只从仓库和包架里拿，不买、不花钱，也不碰锁着的。少了的会列出来，连着断掉的联动也一起写明。"
+texts = {
+"en": "On the departure page, Same Again packs the bags and items you took last time, each in its old place.
+
+It only uses your Warehouse and bag rack. It never buys anything or touches locked items. Anything missing is listed, along with the links that break without it."
+}
+related = Array[String](["layout_book", "warehouse", "bags"])
+aliases = Array[String](["重复出征", "一键出发", "上次的装备", "same loadout", "repeat trip"])
+pace = &"repeat_trip"

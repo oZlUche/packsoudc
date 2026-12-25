@@ -28,3 +28,4 @@ where = "任何一张图上。"
 wheres = {
 "en": "On any map."
 }
+aliases = Array[String](["图例", "标记", "图标", "legend", "icon"])

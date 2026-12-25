@@ -29,3 +29,4 @@ Your layout determines bonuses before battle. Items on the {zone:地上} don't c
 }
 related = Array[String](["bags", "auto_battle", "multipliers", "增益槽", "受益槽"])
 see_items = Array[StringName]([&"poison_arrows", &"longbow"])
+aliases = Array[String](["箭头", "相邻", "邻接", "联动", "三角", "adjacent", "arrow", "synergy"])

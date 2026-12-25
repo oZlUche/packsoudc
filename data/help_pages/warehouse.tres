@@ -23,3 +23,4 @@ When you can bring gear, drag it from the Warehouse into your bags. Fixed-supply
 Quick sell skips locked items and favorites. Sell bags separately from the Bag Rack."
 }
 related = Array[String](["tidy", "tech_tree", "settlement_and_warehouse", "codex", "layout_book"])
+aliases = Array[String](["储物", "仓库满", "存东西", "库存", "storage", "stash"])

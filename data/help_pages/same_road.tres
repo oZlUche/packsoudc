@@ -28,3 +28,4 @@ where = "营地委托页，地图协会的木牌。"
 wheres = {
 "en": "On the camp's commission page, at the map society's board."
 }
+aliases = Array[String](["每日", "每周", "种子", "daily", "weekly", "seed"])

@@ -15,5 +15,11 @@
     "haste",
     "buffs_and_stacks",
     "direct_damage_and_block"
+  ],
+  "aliases": [
+    "加成",
+    "增伤",
+    "伤害计算",
+    "damage formula"
   ]
 }

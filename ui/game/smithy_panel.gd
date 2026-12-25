@@ -7,6 +7,8 @@
 extends HBoxContainer
 
 signal changed()
+## 翻到了这一类（左列的键）
+signal group_shown(group: String)
 ## TECH-TREE-03【并排】：两件成品放在一起看
 signal compare_requested(a: StringName, b: StringName)
 
@@ -188,6 +190,7 @@ func show_group(g: String) -> void:
 		_pane.scroll_vertical = 0
 	_group = g
 	rebuild()
+	group_shown.emit(g)
 
 
 func selected_group() -> String:

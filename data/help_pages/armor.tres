@@ -26,3 +26,4 @@ Unused Armor doesn't carry over to the next battle."
 }
 related = Array[String](["direct_damage_and_block", "buffs_and_stacks", "护甲"])
 see_items = Array[StringName]([&"plate_cuirass"])
+aliases = Array[String](["甲", "防具", "护甲值", "defence"])

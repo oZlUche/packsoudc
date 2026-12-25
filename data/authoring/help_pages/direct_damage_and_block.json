@@ -23,5 +23,12 @@
     "tower_shield",
     "poisoned_knife",
     "warding_charm"
+  ],
+  "aliases": [
+    "防御",
+    "减伤",
+    "盾",
+    "defense",
+    "shield"
   ]
 }

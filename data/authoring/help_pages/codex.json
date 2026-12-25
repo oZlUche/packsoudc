@@ -13,9 +13,16 @@
   "related": [
     "warehouse",
     "achievements",
-    "settlement_and_warehouse"
+    "settlement_and_warehouse",
+    "letters"
   ],
   "see_items": [
     "spyglass"
+  ],
+  "aliases": [
+    "收集",
+    "图鉴",
+    "发现",
+    "collection"
   ]
 }

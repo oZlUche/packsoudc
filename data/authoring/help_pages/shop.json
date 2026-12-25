@@ -15,5 +15,14 @@
     "node_types",
     "pawn_board",
     "odd_shops"
+  ],
+  "aliases": [
+    "买东西",
+    "卖东西",
+    "商人",
+    "讨价还价",
+    "buy",
+    "sell",
+    "store"
   ]
 }

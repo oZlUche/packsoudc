@@ -18,5 +18,15 @@
     "steel_ingot",
     "hardwood_plank",
     "rivet_box"
+  ],
+  "aliases": [
+    "研究",
+    "升级",
+    "天赋",
+    "解锁",
+    "research",
+    "upgrade",
+    "talent",
+    "skill tree"
   ]
 }

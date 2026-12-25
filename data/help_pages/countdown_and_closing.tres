@@ -24,3 +24,4 @@ Halfway through, the free extraction point nearest your starting point closes. C
 Larger maps generally give you more time. Exceeding your carry budget shortens the starting Countdown. Check the penalty at Setup."
 }
 related = Array[String](["map_and_steps", "extraction_and_defeat", "safe_box"])
+aliases = Array[String](["时间", "剩余时间", "关门", "timer", "time left"])

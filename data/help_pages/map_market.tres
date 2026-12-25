@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_q6arf"]
+
+[resource]
+script = ExtResource("1_q6arf")
+id = &"map_market"
+display_name = "没有人的集市"
+display_names = {
+"en": "The Empty Market"
+}
+group = &"map_region"
+order = 41
+text = "摊子都在，人不在。看中什么，把自己的东西放到台面上，价钱够了就能拿走。多放不找零。
+
+也可以直接拿走。拿得越多，离开的路上越容易碰上东西。"
+texts = {
+"en": "The stalls are here but the people aren't. If you like something, put your own things on the counter until they're worth enough, then take it. No change is given.
+
+You can also just take it. The more you take, the likelier something finds you on the way out."
+}
+related = Array[String](["side_areas", "shop", "cursed_things"])
+aliases = Array[String](["空集市", "以物换物", "不付钱", "barter", "trade"])
+pace = &"side_areas"

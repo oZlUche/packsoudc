@@ -24,3 +24,4 @@ You can enter eroded locations at the cost of Vitality. Deeper Erosion costs mor
 Check the route preview for the Vitality cost. Erosion resistance reduces this cost to a minimum of zero. Erosion does not destroy carried items."
 }
 related = Array[String](["vitality", "countdown_and_closing", "extraction_and_defeat"])
+aliases = Array[String](["缩圈", "毒圈", "腐蚀", "shrink", "zone"])

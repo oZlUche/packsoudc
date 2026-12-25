@@ -20,5 +20,15 @@
   "see_items": [
     "poison_arrows",
     "longbow"
+  ],
+  "aliases": [
+    "箭头",
+    "相邻",
+    "邻接",
+    "联动",
+    "三角",
+    "adjacent",
+    "arrow",
+    "synergy"
   ]
 }

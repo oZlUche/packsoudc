@@ -15,5 +15,11 @@
     "staging_zone",
     "node_types",
     "search_spots"
+  ],
+  "aliases": [
+    "搜刮",
+    "翻找",
+    "找东西",
+    "loot"
   ]
 }

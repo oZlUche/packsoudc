@@ -42,3 +42,4 @@ For a normal attack, damage type and its multiplier come first. Before-damage ef
 }
 related = Array[String](["armor", "buffs_and_stacks", "multipliers", "直接伤害", "格挡", "庇护"])
 see_items = Array[StringName]([&"tower_shield", &"poisoned_knife", &"warding_charm"])
+aliases = Array[String](["防御", "减伤", "盾", "defense", "shield"])

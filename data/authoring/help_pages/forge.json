@@ -15,5 +15,10 @@
     "rest_point",
     "crafting",
     "altar_offering"
+  ],
+  "aliases": [
+    "强化",
+    "升级装备",
+    "upgrade"
   ]
 }

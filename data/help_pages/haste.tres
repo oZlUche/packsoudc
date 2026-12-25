@@ -25,3 +25,4 @@ Each cooldown keeps the duration it started with. Haste gained partway through a
 Bags, adjacent items, faith and potions can modify Haste. Add percentage bonuses together, apply them to the base, then add flat bonuses. Opposing speed bonuses and penalties cancel stack for stack before modifying the result."
 }
 related = Array[String](["stamina_and_cooldown", "multipliers", "急速", "冷却"])
+aliases = Array[String](["攻速", "攻击速度", "加速", "变快", "attack speed"])

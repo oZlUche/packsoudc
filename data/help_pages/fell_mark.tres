@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_mjgcn"]
+
+[resource]
+script = ExtResource("1_mjgcn")
+id = &"fell_mark"
+display_name = "上回倒下的地方"
+display_names = {
+"en": "Where You Fell"
+}
+group = &"map_met"
+order = 47
+text = "在一张图上战败，下次再去，差不多深的地方会插着一根木棍。走上去能看到上回是怎么倒下的，再从几样东西里挑一样带走。
+
+看过，或者从这张图撤离过，木棍就没了。"
+texts = {
+"en": "If you fall on a map, a stick marks a spot of about the same depth next time. Walk up to see how it happened, then pick one of a few things to take.
+
+The mark is gone once you've read it, or once you extract from that map."
+}
+related = Array[String](["extraction_and_defeat", "node_types"])
+aliases = Array[String](["木棍", "战败的地方", "死亡地点", "尸体", "corpse", "grave", "death"])
+pace = &"fell_mark"

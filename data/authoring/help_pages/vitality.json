@@ -15,5 +15,13 @@
     "rest_point",
     "erosion",
     "hunters"
+  ],
+  "aliases": [
+    "生命",
+    "血",
+    "回血",
+    "恢复",
+    "heal",
+    "health"
   ]
 }

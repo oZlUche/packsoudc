@@ -15,5 +15,8 @@
     "altar_offering",
     "hunters"
   ],
-  "needs_faith": true
+  "needs_faith": true,
+  "aliases": [
+    "猎神"
+  ]
 }

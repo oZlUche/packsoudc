@@ -19,5 +19,11 @@
   "wheres": {
     "en": "Some chests on the road are one of these three. You can tell from the next node."
   },
-  "met": "odd_chests"
+  "met": "odd_chests",
+  "aliases": [
+    "宝箱",
+    "开锁",
+    "chest",
+    "lock"
+  ]
 }

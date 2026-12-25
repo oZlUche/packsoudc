@@ -24,3 +24,4 @@ texts = {
 All free extraction points share one grid per run. Use any open one to fill spare cells. Upgrade Rescue Team's Pack for more room. Paid extraction points don't accept items."
 }
 related = Array[String](["extraction_and_defeat", "quick_place", "tech_tree"])
+aliases = Array[String](["保险", "保险箱", "安全箱", "寄回", "safe", "insurance"])

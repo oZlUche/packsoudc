@@ -16,6 +16,20 @@
     "countdown_and_closing",
     "settlement_and_warehouse",
     "ways_out",
-    "linked_trip"
+    "linked_trip",
+    "boss_stay"
+  ],
+  "aliases": [
+    "死亡",
+    "输了",
+    "逃跑",
+    "回家",
+    "撤退",
+    "离开地图",
+    "失败惩罚",
+    "die",
+    "lose",
+    "escape",
+    "exit"
   ]
 }

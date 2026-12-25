@@ -27,3 +27,4 @@ wheres = {
 "en": "Searches and shops may have them."
 }
 met = &"throwing"
+aliases = Array[String](["投掷", "丢", "throw"])

@@ -28,3 +28,4 @@ Use an {b}Aid Pack{/b} on the map to restore missing Vitality. {b}Make Camp{/b} 
 Use a {b}Smoke Bomb{/b} before battle to avoid a fight without losing Vitality or earning loot. You can't skip the Core battle."
 }
 related = Array[String](["shop", "vitality", "rest_point", "battle_and_prebattle"])
+aliases = Array[String](["药水", "消耗品", "腰包", "potion"])

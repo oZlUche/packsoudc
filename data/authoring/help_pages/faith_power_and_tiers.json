@@ -14,5 +14,11 @@
     "altar_offering",
     "经验值"
   ],
-  "needs_faith": true
+  "needs_faith": true,
+  "aliases": [
+    "信仰等级",
+    "升级",
+    "经验",
+    "level up"
+  ]
 }

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_jct0v"]
+
+[resource]
+script = ExtResource("1_jct0v")
+id = &"map_ridge"
+display_name = "雷鸣山径"
+display_names = {
+"en": "Thunder Ridge"
+}
+group = &"map_region"
+order = 36
+text = "山路只往上走，下不来。雷云从山脚往上追，待得越久，退路越少。
+
+同一层可以来回走，登上一层就回不了头。半山腰有一处不收钱的撤离点，再往上只剩山顶下面那处要付钱的。"
+texts = {
+"en": "The path only goes up. Storm clouds chase you from the foot of the ridge, so waiting leaves you fewer ways on.
+
+You can move along a level, but never back down one. There is a free extraction point halfway up. Beyond it, the only other one is a paid point just below the summit."
+}
+related = Array[String](["map_and_steps", "erosion", "extraction_and_defeat"])
+aliases = Array[String](["雷云", "山路", "单向", "往上走", "storm", "mountain", "one way"])

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_uqiet"]
+
+[resource]
+script = ExtResource("1_uqiet")
+id = &"gallery"
+display_name = "陈列室"
+display_names = {
+"en": "Gallery"
+}
+category = &"meta"
+group = &"camp_place"
+order = 18
+text = "把打赢过的敌人和立过功的装备做成雕像，摆在 {rule:gallery_size} 的地台上。一局最多做一座，头一座不收钱。
+
+敌人挨着打赢它的那件装备，中间会连一条金线。【出征墙】挂着过去几趟出发时的背包。
+
+这里只摆着看，不影响出征。"
+texts = {
+"en": "Turn enemies you've beaten and gear that earned it into statues, and place them on the {rule:gallery_size} floor. One statue per run, and the first is free.
+
+Put an enemy beside the gear that beat it and a gold line joins them. The Departures wall shows the packs you set out with.
+
+It's only for looking at. Nothing here affects a run."
+}
+related = Array[String](["codex", "achievements", "trophies"])
+aliases = Array[String](["雕像", "出征墙", "底座", "展示", "statue", "wall", "display"])

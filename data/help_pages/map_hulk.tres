@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_baqig"]
+
+[resource]
+script = ExtResource("1_baqig")
+id = &"map_hulk"
+display_name = "搁浅船骸"
+display_names = {
+"en": "Stranded Hulk"
+}
+group = &"map_region"
+order = 40
+text = "船身会歪。每过 {rule:hull_period} 点倒计时换一次：往左歪、放平、往右歪、再放平。
+
+歪着时往高处走更费倒计时，低处的搜索点能多搜一次，高处的少一次。开战时背包里的东西会朝低处滑，最多 {rule:hull_slide} 格。把要紧的东西靠住包边，就滑不动。"
+texts = {
+"en": "The ship leans. It changes every {rule:hull_period} countdown: left, level, right, level again.
+
+While it leans, walking uphill costs more countdown. Search spots on the low side give an extra search, and those on the high side one fewer. When battle starts, items in your pack slide downhill by up to {rule:hull_slide} cells. Brace what matters against the side of a bag."
+}
+related = Array[String](["bags", "search_point", "map_and_steps"])
+aliases = Array[String](["倾斜", "歪", "船", "滑动", "低舷", "高舷", "tilt", "ship", "slide"])

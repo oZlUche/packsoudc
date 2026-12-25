@@ -29,3 +29,4 @@ Opposing statuses such as Haste and Slow or Might and Weak cancel stack for stac
 Some items grow stronger when you inflict Bleed or Poison. Others consume stacks for a burst of damage or hit bleeding enemies harder. Try combining these effects."
 }
 related = Array[String](["auto_battle", "direct_damage_and_block", "叠层", "永续", "中毒", "流血"])
+aliases = Array[String](["增益", "减益", "状态", "层数", "叠层", "status", "debuff"])

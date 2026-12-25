@@ -1,0 +1,26 @@
+{
+  "id": "quick_release",
+  "display_name": "活结",
+  "display_names": {
+    "en": "Slipknot"
+  },
+  "category": "combat",
+  "group": "combat_play",
+  "order": 19,
+  "text": "研究以后，开战前能把一件东西先放到地上。这一场它不算重量，也不起作用。打完原样回到原来的格子。\n\n每张图的次数有限，再研究一级会多几次。",
+  "texts": {
+    "en": "Once researched, you can set one item on the ground before a fight. It has no weight and no effect in that battle, then returns to its exact cell.\n\nUses are limited on each map. The next level gives more."
+  },
+  "related": [
+    "battle_and_prebattle",
+    "tech_tree",
+    "encumbrance"
+  ],
+  "aliases": [
+    "先放地上",
+    "卸下一件",
+    "临时拿掉",
+    "put down",
+    "set aside"
+  ]
+}

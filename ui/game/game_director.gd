@@ -559,6 +559,10 @@ func _sync_ground() -> void:
 func _on_ground_double(_view: ContainerView, uid: int) -> void:
 	if ground.top_drag() != null:
 		return
+	if FirstWindow.showing():
+		FirstWindow.shut()
+		get_viewport().set_input_as_handled()
+		return
 	var top := _overlay if _overlay != null else _base
 	if top != null:
 		top.ground_double_clicked(uid)
@@ -863,6 +867,9 @@ func escape() -> bool:
 		return _codex.escape()
 	if _replays != null:
 		return _replays.escape()
+	if FirstWindow.showing():
+		FirstWindow.shut()
+		return true
 	if _overlay != null:
 		return _overlay.escape()
 	return _base != null and _base.escape()

@@ -25,3 +25,4 @@ wheres = {
 "en": "On the departure page, after you beat the boss of certain main maps."
 }
 met = &"side_areas"
+aliases = Array[String](["小地图", "支线地图", "小型地图", "side map"])

@@ -18,5 +18,8 @@
   "see_items": [
     "tibia_violence"
   ],
-  "needs_faith": true
+  "needs_faith": true,
+  "aliases": [
+    "战神"
+  ]
 }

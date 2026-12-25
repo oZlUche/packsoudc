@@ -19,5 +19,10 @@
   "wheres": {
     "en": "When placing items, once you research this in Tech."
   },
-  "met": "stacking"
+  "met": "stacking",
+  "aliases": [
+    "重叠",
+    "压着放",
+    "overlap"
+  ]
 }

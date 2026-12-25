@@ -26,5 +26,12 @@
   "wheres": {
     "en": "From searches and shops."
   },
-  "met": "instruments"
+  "met": "instruments",
+  "aliases": [
+    "乐器",
+    "笛子",
+    "鼓",
+    "音乐",
+    "music"
+  ]
 }

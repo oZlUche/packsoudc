@@ -14,5 +14,12 @@
     "altar_offering",
     "vitality",
     "node_types"
+  ],
+  "aliases": [
+    "休息",
+    "营火",
+    "过夜",
+    "campfire",
+    "camp"
   ]
 }

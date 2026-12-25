@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_socl4"]
+
+[resource]
+script = ExtResource("1_socl4")
+id = &"puzzle_book"
+display_name = "小题册"
+display_names = {
+"en": "Puzzle Book"
+}
+category = &"meta"
+group = &"camp_place"
+order = 17
+text = "每道题给你一块棋盘和几件样品，摆好了打一场，做到题目写的就算过。
+
+样品不是你的东西，用坏了也不心疼。过关得一颗星，用的件数不多于标准再得一颗。一组全做完，送一件装备进仓库。
+
+后面两组要先打赢一位首领。"
+texts = {
+"en": "Each puzzle gives you a board and some samples. Pack them, fight, and meet the goal.
+
+Samples aren't yours, so nothing is lost. Solving a puzzle earns a star, and using no more items than the standard earns another. Finish a set and a piece of gear goes to your Warehouse.
+
+The last two sets open after you beat a boss."
+}
+related = Array[String](["array_bench", "grant_receive_slots", "drag_and_rotate"])
+aliases = Array[String](["题", "谜题", "解谜", "练习", "木桩", "教学关", "puzzle", "practice", "training"])
+pace = &"puzzles"

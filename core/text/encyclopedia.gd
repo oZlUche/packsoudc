@@ -92,7 +92,7 @@ static func build(help: Array, item_db: ItemDatabase, p_recipes: Array = []) -> 
 			continue
 		var id := String(def.id)
 		e._pages[id] = {"id": id, "title": Names.of(def), "category": String(def.category), "group": String(def.group), "order": def.order,
-			"text": def.text_for(), "where": def.where_for(), "met": def.met, "related": Array(def.related, TYPE_STRING, "", null), "items": Array(def.see_items, TYPE_STRING_NAME, "", null)}
+			"names": [Names.of(def), def.display_name] + def.display_names.values(), "aliases": def.aliases, "text": def.text_for(), "where": def.where_for(), "met": def.met, "related": Array(def.related, TYPE_STRING, "", null), "items": Array(def.see_items, TYPE_STRING_NAME, "", null)}
 		head.append(id)
 		e._links[Names.of(def)] = id     # 机制页的标题压过同名词条（「合成」先跳那一页）
 	head.append_array(e._order)
@@ -277,21 +277,15 @@ static func group_name(g: String) -> String:
 	return UiText.pick(GROUPS.get(g, HelpPageDef.GROUP_NAMES.get(g, null)), g) if g != "" else ""
 
 
-## 搜索：标题或正文（去掉记号）里有这段字的页，标题命中的排前面。空查询返回空
+## 搜索（[PageSearch]）：标题、别名、正文（去掉记号），标题命中的排前面；一页都没有时放宽到问话、同音、拼音和错字。空查询返回空。
+## MOD-395：搜的是玩家看得到的正文；没遇到过的页只认标题
 func search(query: String, ctx: Dictionary = {}) -> Array[String]:
-	var q := query.strip_edges().to_lower()
-	var by_title: Array[String] = []
-	var by_text: Array[String] = []
-	if q == "":
-		return by_title
+	var pages: Array = []
 	for id in _order:
 		var p: Dictionary = _pages[id]
-		if String(p["title"]).to_lower().contains(q):
-			by_title.append(id)
-		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(_shown_text(id, p)), ctx)).to_lower().contains(q):     # MOD-395：搜的是玩家看得到的正文
-			by_text.append(id)
-	by_title.append_array(by_text)
-	return by_title
+		pages.append({"id": id, "names": p.get("names", [p["title"]]), "aliases": [] if hidden(id) else p.get("aliases", []),
+			"text": func() -> String: return TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(_shown_text(id, p)), ctx))})
+	return PageSearch.find(query, pages)
 #endregion
 
 

@@ -14,5 +14,12 @@
     "map_and_steps",
     "extraction_and_defeat",
     "safe_box"
+  ],
+  "aliases": [
+    "时间",
+    "剩余时间",
+    "关门",
+    "timer",
+    "time left"
   ]
 }

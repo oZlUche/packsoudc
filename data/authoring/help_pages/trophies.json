@@ -19,5 +19,11 @@
   "wheres": {
     "en": "After you beat a main map's boss and collect the loot."
   },
-  "met": "trophies"
+  "met": "trophies",
+  "aliases": [
+    "战利品",
+    "大件",
+    "首领掉落",
+    "loot"
+  ]
 }

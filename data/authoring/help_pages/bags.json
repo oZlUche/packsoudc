@@ -15,12 +15,22 @@
     "grant_receive_slots",
     "warehouse",
     "stacking",
-    "strapping"
+    "strapping",
+    "bag_work"
   ],
   "see_items": [
     "bag_small",
     "bag_leather",
     "bag_long",
     "belt_potion"
+  ],
+  "aliases": [
+    "背包",
+    "袋子",
+    "扩容",
+    "格子",
+    "行囊",
+    "backpack",
+    "inventory space"
   ]
 }

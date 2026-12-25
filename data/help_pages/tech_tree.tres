@@ -25,3 +25,4 @@ Tech can add Warehouse pages, expand the Entrust grid or improve starting stats.
 }
 related = Array[String](["warehouse", "safe_box"])
 see_items = Array[StringName]([&"steel_ingot", &"hardwood_plank", &"rivet_box"])
+aliases = Array[String](["研究", "升级", "天赋", "解锁", "research", "upgrade", "talent", "skill tree"])

@@ -33,3 +33,4 @@ Trade at shops and recover Vitality at rest spots. Events offer choices. Random 
 }
 related = Array[String](["random_node", "shop", "rest_point", "safe_box", "search_point", "extraction_and_defeat", "odd_chests"])
 see_items = Array[StringName]([&"spyglass"])
+aliases = Array[String](["地点", "点的种类", "图标意思", "location"])

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_hcek4"]
+
+[resource]
+script = ExtResource("1_hcek4")
+id = &"road_troubles"
+display_name = "路上的急事"
+display_names = {
+"en": "Trouble on the Road"
+}
+group = &"map_met"
+order = 44
+text = "有些事过时不候，地图上会标出来。
+
+{b}商队{/b}只停一阵，倒计时到了就走。
+{b}上锁的仓房{/b}要先去别处拿钥匙，或者绕到后门进去。
+{b}求救的人{/b}托你带一件包裹到休息点，送到了换一件材料。
+{b}抢补给{/b}时猎手也在往那边赶，谁先到归谁。
+{b}灾变前夜{/b}会标出一处敌人，赶在时限前打赢，多得一份写明的材料。
+
+不管哪一样，不接都没有代价。"
+texts = {
+"en": "Some things won't wait. They are marked on the map.
+
+{b}Caravans{/b} stop for a while and leave when their time is up.
+{b}Locked stores{/b} need a key found elsewhere, or a detour to the back door.
+{b}People in need{/b} ask you to carry a parcel to a rest spot, and pay with a material.
+{b}Supply races{/b} have a hunter heading for the same prize. First one there takes it.
+{b}The eve of disaster{/b} marks one fight. Win it in time for an extra helping of the material shown.
+
+Passing any of them by costs nothing."
+}
+related = Array[String](["node_types", "countdown_and_closing", "hunters"])
+aliases = Array[String](["商队", "锁门仓", "上锁的仓房", "仓门", "灾变前夜", "抢补给", "求救包裹", "救援", "包裹", "caravan", "locked store", "rescue", "parcel", "supply race"])
+pace = &"caravan"

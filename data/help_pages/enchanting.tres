@@ -24,3 +24,4 @@ Drag a token over a {b}weapon{/b} to preview the enchantment. Release to consume
 An enchanted weapon gains a name prefix. Hover over it to see the effect."
 }
 related = Array[String](["forge", "rest_point"])
+aliases = Array[String](["铸牌", "附魔", "附魔铭牌", "enchant", "token"])
