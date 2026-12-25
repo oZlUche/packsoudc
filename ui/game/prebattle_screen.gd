@@ -515,42 +515,13 @@ func _key_flow(id: String) -> HFlowContainer:
 	flow_box.name = id
 	flow_box.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flow_box.add_theme_constant_override("v_separation", KEY_ROW_GAP)
+	UiTheme.gaps(flow_box, 4, KEY_ROW_GAP)
 	return flow_box
 
 
-## 一块里的键排起来比 [constant DECK_H] 高：字一号一号缩，让它们少占一行，面板不往下长
+## 一块里的键排起来比 [constant DECK_H] 高：字缩一点，让它们少占一行，面板不往下长
 func _fit_keys(zone: HFlowContainer) -> void:
-	if zone == null:
-		return
-	var keys := zone.find_children("*", "Button", true, false)
-	for k: Button in keys:
-		k.add_theme_font_size_override("font_size", k.get_meta(&"key_px", k.get_theme_font_size("font_size")))
-		k.set_meta(&"key_px", k.get_theme_font_size("font_size"))
-	var px := UiTheme.sz(KEY_FONT)
-	while px > KEY_FONT_MIN and _rows_height(zone) > DECK_H:
-		px -= 1
-		for k: Button in keys:
-			k.add_theme_font_size_override("font_size", mini(px, k.get_meta(&"key_px")))
-
-
-## 按一栏的宽从左往右排，一共多高
-static func _rows_height(zone: HFlowContainer) -> float:
-	var gap := float(zone.get_theme_constant("h_separation"))
-	var x := 0.0
-	var tall := 0.0
-	var total := 0.0
-	for c: Control in zone.get_children():
-		if not c.visible:
-			continue
-		var need := c.get_combined_minimum_size()
-		if x > 0.0 and x + gap + need.x > DuelLayout.SIDE_W:
-			total += tall + KEY_ROW_GAP
-			x = 0.0
-			tall = 0.0
-		x += need.x + (gap if x > 0.0 else 0.0)
-		tall = maxf(tall, need.y)
-	return total + tall
+	TextFit.shrink_rows(zone, DuelLayout.SIDE_W, DECK_H, UiTheme.sz(KEY_FONT), KEY_FONT_MIN)
 
 
 ## 最下面左右两块的键：和上面那一栏同宽、同中轴
