@@ -47,8 +47,8 @@ static func _bend(side: int, t: int, half: int) -> Vector2i:
 	return Vector2i(side, t) if t < half else Vector2i(1 - side, 2 * half - 1 - t)
 
 
-@warning_ignore("integer_division")
 static func half_of(def: ItemDef) -> int:
+	@warning_ignore("integer_division")
 	return (plain(def).shape.cell_count() + 1) / 2
 
 
