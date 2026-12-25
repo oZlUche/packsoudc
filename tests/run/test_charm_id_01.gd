@@ -53,6 +53,27 @@ static func run_use(t: TestCase) -> void:
 	U._done(f)
 
 
+static func run_twin(t: TestCase) -> void:
+	t.begin("守着【一样一件】：包里已经有同名的，数满了先不鉴定，也不丢；那件离开以后再鉴定")
+	var f := U._trial({"kind": "event"})
+	var charm := U._hold(f, &"dusty_charm_2")
+	U._put(f, &"knife", AT + Vector2i.RIGHT)
+	OldCharm.seed_it(charm, 12345, false)
+	OldCharm.add(charm, OldCharm.GUARD, 1)
+	var rarity: int = OldCharm.result(charm, OldCharm.ATTACK, OldCharm.ATTACK)["rarity"]
+	var twin := U._put(f, OldCharm.FOUND[rarity - 1], Vector2i(4, 4))
+	OldCharm.add(charm, OldCharm.ATTACK, 40)
+	f.run.board.vow = BoardVow.new(BoardVow.EACH_ONCE)
+	var none: Array[BattleEvent] = [U._hit(1, twin.uid)]
+	OldCharmRun.on_battle(f.run, _result(none))
+	t.eq([f.run.board.get_item(charm.uid), charm.def.id, charm.origin, f.run.change_news.size()], [charm, &"dusty_charm_2", AT, 0], "还在原处，不弹结果")
+	t.check(OldCharm.tip_lines(charm, f.run.board).has(UiText.t("rule.stop_each_once") % Names.of(twin.def)), "说明上写着为什么")
+	f.run.board.remove(twin.uid)
+	OldCharmRun.on_battle(f.run, _result(none))
+	t.eq([f.run.board.get_item(charm.uid), charm.def.id, f.run.change_news.size()], [charm, OldCharm.FOUND[rarity - 1], 1], "那件离开以后，打完下一场就鉴定")
+	U._done(f)
+
+
 static func run_battle(t: TestCase) -> void:
 	t.begin("真打一场：匕首打中的几下算进去，打完就开了")
 	var f := U._trial({"kind": "battle", "id": "raider", "items": "knife"})

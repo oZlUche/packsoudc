@@ -71,11 +71,12 @@ static func on_battle(run: RunState, result: BattleResult) -> void:
 		for uid in RuleBreakers.touching(run.board, inst):
 			hits += int((tally["hits"] as Dictionary).get(uid, 0))
 			blocked += int((tally["blocked"] as Dictionary).get(uid, 0))
-		var by_hits := OldCharm.add(inst, OldCharm.ATTACK, hits)
-		var by_block := OldCharm.add(inst, OldCharm.GUARD, StatMath.to_int(blocked))
-		if not by_hits and not by_block:
+		OldCharm.add(inst, OldCharm.ATTACK, hits)
+		OldCharm.add(inst, OldCharm.GUARD, StatMath.to_int(blocked))
+		var group := OldCharm.used_as(inst)
+		if group == "":
 			continue
-		var group := OldCharm.ATTACK if by_hits else OldCharm.GUARD
 		var was := inst.def
-		OldCharm.identify(run.board, inst, OldCharm.result(inst, group, group), run.items)
+		if not OldCharm.identify(run.board, inst, OldCharm.result(inst, group, group), run.items):
+			continue
 		run.change_news.append({"inst": inst, "was": was, "gifts": [] as Array[ItemInstance], "title": UiText.t("old_charm.title")})
