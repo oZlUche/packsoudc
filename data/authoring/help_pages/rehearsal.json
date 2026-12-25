@@ -6,7 +6,7 @@
   },
   "category": "combat",
   "group": "combat_play",
-  "order": 18,
+  "order": 19,
   "text": "研究以后，碰上看得见敌情的对手，战前可以先照现在的摆法算一遍。\n\n只说大约能撑几秒、对方还剩多少，不是保证。改了摆法再算，要再用一次。每张图的次数有限。",
   "texts": {
     "en": "Once researched, you can work out a fight in advance when you have intel on the foe.\n\nIt tells you roughly how long you'd last and how much the foe would have left. It is an estimate. Checking a new layout uses another try. Tries are limited on each map."

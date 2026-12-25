@@ -6,7 +6,7 @@
   },
   "category": "meta",
   "group": "camp_place",
-  "order": 19,
+  "order": 20,
   "text": "用收藏家撤离时，展示柜里的展品会交到这里。每一批选一种去处：\n\n{b}入藏{/b}：价值攒起来，攒够了换一次看货。\n{b}拍卖{/b}：马上得一半的钱。\n\n【看货】摆出三件，挑一件带走。连着很多次没有红色，之后必有一次。",
   "texts": {
     "en": "When the Collector extracts, the exhibits in the display case come here. Choose what to do with each batch:\n\n{b}Donate{/b} them to build up value and earn viewings.\n{b}Auction{/b} them for half their worth at once.\n\nEach viewing shows three items. Take one. After a long run without a red item, one is certain."

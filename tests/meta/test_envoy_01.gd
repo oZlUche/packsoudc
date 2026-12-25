@@ -1,5 +1,5 @@
 ## ENVOY-01 · 诸族元老院边境使团登场（docs/collaboration/推进/发布/2026-12-23-内容第十八批.md）：打赢机关沙漏的首领才来，旧存档回营补一次；
-## 五张剧情委托从接到交各走一遍，取实物和拓印、两种裁决都走；行商执照走不到两家店不能选、封好的货不能用不能换；沿途报价和真店对得上
+## 五张剧情委托从接到交各走一遍，取实物和拓印、两种裁决都走；行商执照：捡到的货多卖两成，不封顶；沿途报价和真店对得上
 extends RefCounted
 
 const Support := preload("res://tests/run/flow_support.gd")
@@ -221,59 +221,44 @@ static func _edge(a: int, b: int) -> MapEdge:
 
 
 static func run_licence(t: TestCase) -> void:
-	t.begin("ENVOY-01 · 行商执照：没有两家店写原因；店里封、别家交；加价封顶；封好不能用；没交掉原样归还；告示也算卖出")
+	t.begin("ENVOY-01 · 行商执照：图上没店写原因；捡到的在哪家都多两成、件数和金额不封顶；带来的不加；报价和成交一样")
 	var eff: SpecialtyEffect = Specialties.effect_of(ENVOY)
 	var line := MapGraph.new()
 	for i in 3:
 		var n := MapNode.new()
 		n.id = i
-		n.type = &"shop" if i > 0 else &"battle"
+		n.type = &"battle"
 		line.add_node(n)
+	t.check(eff.hidden({"graph": line}) and eff.why({"graph": line}, &"") != "", "没有店：不列")
+	line.get_node(1).type = &"shop"
+	t.eq(eff.why({"graph": line}, &""), "", "有一家就行")
+	line.get_node(2).type = &"shop"
 	line.entry_ids = [0] as Array[int]
-	t.eq(eff.why({"graph": line, "from": 0}, &""), UiText.t("spec.two_shops"), "走不到店：写原因")
 	line.add_edge(_edge(0, 1))
-	t.eq(eff.why({"graph": line, "from": -1}, &""), UiText.t("spec.two_shops"), "只有一家")
+	t.check(not Licence.two_shops(line, 0), "【联合服务】只走得到一家")
 	line.add_edge(_edge(1, 2))
-	t.eq(eff.why({"graph": line, "from": 0}, &""), "", "两家了")
-	t.eq([Licence.bonus_of(50), Licence.bonus_of(149), Licence.bonus_of(1000)], [10, 29, 30], "两成，最多 30")
+	t.check(Licence.two_shops(line, 0), "【联合服务】两家")
 	var c := TestSupport.load_content("free_mode")
 	var got := _trade(c)
 	t.check(not got.is_empty(), "找得到带两家店的图")
 	if got.is_empty():
 		return
-	var f: GameFlow = got[0]
 	var s: RunState = got[1]
-	var shops: Array = got[2]
-	var m := SpecialtyModule.of(s)
-	s.board.try_add(LoanCase.make(s.items.get_def(Licence.CRATE)), true)     # 出征页摆的那一只
-	var box := Licence.crate_of(s)
-	t.check(box != null, "借来的箱子在棋盘上")
-	var goods := _give(s, &"wooden_idol")
+	var goods := _give(s, &"golden_colossus")
+	var other := _give(s, &"wooden_idol", "loot")
 	var carried := _give(s, &"clay_figure", "departure")
-	t.eq(m.actions(goods), [] as Array[Dictionary], "不在店里不能封")
-	var shop := _open(s, int(shops[0]))
-	t.eq(m.actions(carried), [] as Array[Dictionary], "带来的不收")
-	t.eq(m.actions(goods).size(), 1, "捡到的能封")
-	var kits := KitModule.of(s)
-	if kits != null:
-		kits.seals[str(goods.uid)] = {"node": 0, "price": 1}
-		t.eq(m.actions(goods), [] as Array[Dictionary], "封蜡记过价的不收")
-		kits.seals.erase(str(goods.uid))
-	var price := shop.sell_price_of(goods.def, goods)
-	t.check(String((m.actions(goods)[0]["run"] as Callable).call()) != "", "封")
-	t.check(not s.board.has_item(goods.uid) and LoanCase.is_filled(box) and m.actions(carried).is_empty(), "进了箱子，不能再封第二件")
-	t.check(shop.refuse_reason(box) != "", "箱子不能卖")
-	t.check(String(m.actions(box)[0]["why"]) != "" and m.effect().deliver(m) == "", "同一家不能交")
-	var back := RunSave.from_text(RunSave.to_text(s), f.items, f.enemies, f.sets)
-	t.eq([SpecialtyModule.of(back).data, LoanCase.members(Licence.crate_of(back), f.items)[0].uid], [m.data, goods.uid], "存读后一样")
-	back.dispose()
-	t.eq(m.effect().redeem(s, box)[0].uid, goods.uid, "带出去原样归还")
-	_open(s, int(shops[1]))
-	var had := s.wallet.balance
-	t.check(String(m.actions(box)[0]["why"]) == "" and String((m.actions(box)[0]["run"] as Callable).call()) != "", "另一家：交货")
-	t.eq(s.wallet.balance - had, price + Licence.bonus_of(price), "正常卖价加两成")
-	t.check(Licence.crate_of(s) == null and m.actions(_give(s, &"stone_figurine")).is_empty(), "一局一次")
-	t.eq(m.rows()[0]["side"], UiText.t("spec.crate_done"), "状态写已交货")
+	for id: int in got[2].slice(0, 2):
+		var shop := _open(s, id)
+		for it: ItemInstance in [goods, other, carried]:
+			var with := shop.sell_price_of(it.def, it)
+			var bonus := shop.found_bonus
+			shop.found_bonus = Callable()
+			var plain := shop.sell_price_of(it.def, it)
+			shop.found_bonus = bonus
+			@warning_ignore("integer_division")
+			t.eq(with, plain if it == carried else plain * 120 / 100, "%s：%d → %d" % [it.def.id, plain, with])
+			t.check(it != goods or with - plain > 30, "不封顶")
+	t.eq(SpecialtyModule.of(s).rows().size(), 1, "状态里写着")
 	Support.cleanup(PREFIX)
 
 

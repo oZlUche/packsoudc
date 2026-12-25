@@ -81,7 +81,7 @@ const NAMES := {
 	&"level_pray": "LevelModule：在这座神坛前祷告一次，返回加了几点经验值（372）",
 	&"level_prayers_left": "LevelModule：这座神坛还能祷告几次（372）",
 	&"level_gain": "LevelModule：事件直接给经验值，返回实际加了几点（372）",
-	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
+	&"rescue_ready": "SpecialtyModule：随行救护在这处还能不能帮伤员、问出这种点的方位（FACTION-01）",
 	&"free_search": "FoodModule：这次搜索免不免时间（DISH-01 发条糖；true = 当场用掉）",
 	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
@@ -97,7 +97,7 @@ const NAMES := {
 	&"sky_turn": "SkyEvents：做夜里、天候里的这件事（NIGHT-EVENT-01）",
 	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"later_promise": "LaterEvents：答应一件撤离时才知道结果的事（LATER-01）",
-	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
+	&"rescue_give": "SpecialtyModule：帮伤员，返回成没成（FACTION-01）",
 }
 
 var _fns: Dictionary = {}

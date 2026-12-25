@@ -54,6 +54,12 @@ static func of(key: String) -> Variant:
 			return MapPen.FLAGS
 		"pen_steps":
 			return MapPen.STEPS
+		"spec_trial":
+			return Specialties.trial_rep(Commissions.faction(&"legion"))
+		"spec_open":
+			return Specialties.rep(Commissions.faction(&"legion"))
+		"transmute_min":
+			return "%d%%" % Transmute.MIN_PCT
 		"book_pages":
 			return preload("res://core/meta/layout_book.gd").PAGES
 		"ends_most":

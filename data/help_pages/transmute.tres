@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_u1sjv"]
+
+[resource]
+script = ExtResource("1_u1sjv")
+id = &"transmute"
+display_name = "炼金转换"
+display_names = {
+"en": "Transmutation"
+}
+category = &"meta"
+order = 8
+text = "把作物或晶石随机变成同稀有度的另一种，一次能放很多件，食材仓库里的也算。
+
+每件付一些万物之尘，至少是它价值的 {rule:transmute_min}。平均会变得更值钱的，收得更多。晶石剩的次数跟过去。"
+texts = {
+"en": "Turn crops or crystals into a random other of the same rarity, many at once. Your pantry counts too.
+
+Each costs Omnires, at least {rule:transmute_min} of its value, and more if the result is worth more on average. Crystals keep their remaining charges."
+}
+related = Array[String](["camp_facilities", "warehouse"])
+where = "后勤的炼金页，点【转换】。"
+wheres = {
+"en": "On the Alchemy page in Logistics, under Transmute."
+}

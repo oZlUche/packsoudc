@@ -36,9 +36,9 @@ nodes = Array[Dictionary]([{
 "names": {
 "en": "Field Aid"
 },
-"text": "从带的口粮里封存 {count} 份。头一回到休息点时可以交给伤员，问出下一处休息点或撤离点在哪边。没给就原样带回。",
+"text": "每个休息点都能帮一次伤员，问出下一处休息点或撤离点在哪边，再得 {count} 份口粮。",
 "texts": {
-"en": "Seal {count} ration from your pack. At the first rest spot, trade it to the wounded for the way to the next rest spot or an extraction point. Otherwise it comes home."
+"en": "Tend the wounded once at every rest spot. Learn the way to the next rest spot or an extraction point, and get {count} ration."
 },
 "trial": 10
 }

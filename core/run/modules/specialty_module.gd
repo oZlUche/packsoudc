@@ -4,6 +4,7 @@ class_name SpecialtyModule
 extends RunModule
 
 const ID := &"specialty"
+const OLD_BOXES: Array[StringName] = [&"legion_toolbox", &"envoy_crate", &"growers_seedbag", &"society_case", &"pantheon_pilgrim_book"]
 
 ## 状态那几行变了（开局、救了人、装了箱）
 signal updated()
@@ -51,8 +52,22 @@ func install(state: RunState) -> void:
 		state.travel.moved.connect(_on_moved)
 	if state.events != null and not state.events.search_opened.is_connected(_on_search_opened):
 		state.events.search_opened.connect(_on_search_opened)
+	if state.events != null and not state.events.shop_opened.is_connected(_on_shop_opened):
+		state.events.shop_opened.connect(_on_shop_opened)
+	_tidy_old()
 	if effect() != null:
 		effect().wire(self)
+
+
+## 旧档（专精还要借箱子、封口粮的时候存的局）：空箱子收走，封着的口粮解封。装着东西的箱子留着，撤离时原样还（[method redeem]）
+func _tidy_old() -> void:
+	if not started or _run.board == null:
+		return
+	for inst: ItemInstance in _run.board.items().duplicate():
+		if OLD_BOXES.has(inst.def.id) and LoanCase.is_loan(inst) and not LoanCase.is_filled(inst):
+			_run.board.remove(inst.uid)
+		elif inst.is_reserved():
+			inst.state.erase(ItemInstance.RESERVED_KEY)
 
 
 ## 开局站上出生点之后叫一次（[method GameFlow.begin]）；读档不会再叫。返回做不成的原因
@@ -82,6 +97,11 @@ func _on_search_opened(node: MapNode, session: SearchSession) -> void:
 		effect().on_search(self, node, session)
 
 
+func _on_shop_opened(_node: MapNode, session: ShopSession) -> void:
+	if not paused and session != null and effect() != null:
+		effect().on_shop(self, session)
+
+
 func rows() -> Array[Dictionary]:
 	if effect() == null:
 		return []
@@ -103,9 +123,27 @@ static func redeem(state: RunState, box: ItemInstance) -> Array[ItemInstance]:
 	if state == null or not LoanCase.is_loan(box) or not LoanCase.is_filled(box):
 		return []
 	var m := state.modules.get(ID) as SpecialtyModule
-	if m != null and m.effect() != null:
-		return m.effect().redeem(state, box)
-	return LoanCase.members(box, state.items)
+	var out := m.effect().redeem(state, box) if m != null and m.effect() != null else LoanCase.members(box, state.items)
+	var old := state.items.get_def(StringName(String(m.data.get("swap", "")))) if m != null and m.data.get("swap") is String else null
+	for it in out:
+		if old != null and old.rarity == it.def.rarity:
+			it.def = old     # 旧档：种袋、封盒里已经选好换成另一种的，照选的给
+	return out
+
+
+## 撤离时另外多得的东西（采种人、标本研究），每次现造
+static func extras(state: RunState) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	var m := of(state)
+	if m == null or m.paused or m.effect() == null or state.board == null:
+		return out
+	for inst: ItemInstance in state.board.items():
+		if inst.is_issued() or inst.is_pinned() or state._merchant_owns(inst.uid):
+			continue
+		var def := m.effect().extra_of(m, inst)
+		for i in (inst.stack_count() if def != null else 0):
+			out.append(ItemInstance.create(def, 0))
+	return out
 
 
 func to_dict() -> Dictionary:
@@ -128,4 +166,6 @@ func dispose() -> void:
 		_run.travel.moved.disconnect(_on_moved)
 	if _run != null and _run.events != null and _run.events.search_opened.is_connected(_on_search_opened):
 		_run.events.search_opened.disconnect(_on_search_opened)
+	if _run != null and _run.events != null and _run.events.shop_opened.is_connected(_on_shop_opened):
+		_run.events.shop_opened.disconnect(_on_shop_opened)
 	super()

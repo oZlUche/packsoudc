@@ -324,7 +324,7 @@ static func _done_all(f: GameFlow) -> void:
 
 
 static func run_tracker(t: TestCase) -> void:
-	t.begin("GUILD-01 · 追迹者：预览列的就是开局图上有的；没有野兽的图写原因；头一回打赢换一件同稀有度兽材，只换一次；辨迹多一行")
+	t.begin("GUILD-01 · 追迹者：预览列的就是开局图上有的；没有野兽的图写原因；每次打赢的兽材都能换同稀有度的；辨迹多一行")
 	var eff := Specialties.effect_of(HUNTERS)
 	var f_def := Commissions.faction(HUNTERS)
 	t.eq([Specialties.rep(f_def), Specialties.trial_rep(f_def), Specialties.name_of(f_def)], [25, 10, "追迹者"], "25 开放，10 试用")
@@ -349,14 +349,14 @@ static func run_tracker(t: TestCase) -> void:
 			for p in shown:
 				seen[p] = true
 			t.check(eff.why(ctx, &"storm_matriarch") != "", "不在图上的不能选")
-			t.eq(eff.why(ctx, &"") != "", shown.is_empty() or not eff.deductible(ctx["graph"], rules), "挑不出来时有原因")
+			t.eq(eff.why(ctx, &"") != "", shown.is_empty(), "挑不出来时有原因")
 		t.check(not seen.is_empty(), "%s：有得追" % ch)
 	var clock := TestSupport.load_content("clockwork_hourglass")
 	t.eq(eff.why({"graph": null, "rules": null, "chapter": clock.chapter, "enemies": clock.enemies, "scale": &""}, &""), UiText.t("spec.no_beast"), "钟楼没有野兽：写原因")
 
 
 static func run_tracker_swap(t: TestCase) -> void:
-	t.begin("GUILD-01 · 追迹者一局：指最近的踪迹、标在图上；头一回打赢才备好两样，只换一次；存读后还在；辨迹")
+	t.begin("GUILD-01 · 追迹者一局：指最近的踪迹、标在图上；打赢它的每件兽材都备好两样，一件换一次，回回都有；存读后还在；辨迹")
 	var c := TestSupport.load_content("thunder_ridge")
 	var f := _flow(c)
 	f.meta.commissions.rep["hunters"] = 50
@@ -381,7 +381,7 @@ static func run_tracker_swap(t: TestCase) -> void:
 	t.eq(String(s.map.get_node(int(m.hints[0]["to"])).content.get("enemy", "")), String(beast), "那个点真有它")
 	t.check(SpecialtyRoute.marks(m).has(int(m.hints[0]["to"])), "标在图上")
 	t.eq(m.rows().size(), 1, "辨迹：状态多一行 %s" % str(m.rows()))
-	t.check(_win(s, &"raider") != null and not m.data.has("swap"), "打赢别的不算头一回")
+	t.check(_win(s, &"raider") != null and not m.data.has("swap"), "打赢别的不算")
 	var box := _win(s, beast)
 	var ready: Array = (m.data["swap"] as Dictionary).keys()
 	t.check(not ready.is_empty(), "兽材备好了两样")
@@ -399,9 +399,10 @@ static func run_tracker_swap(t: TestCase) -> void:
 	var want := StringName(String(acts[0]["id"]).trim_prefix("trail_"))
 	t.check(String((acts[0]["run"] as Callable).call()) != "", "换")
 	t.check(not s.board.has_item(part.uid) and _find(s.board, want) != null, "原来那件没了，换来的在包里")
-	t.check((acts[1]["run"] as Callable).call() == "" and m.actions(_find(s.board, want)).is_empty(), "只换一次")
+	t.check((acts[1]["run"] as Callable).call() == "" and m.actions(_find(s.board, want)).is_empty(), "换来的不再换")
+	var left := (m.data["swap"] as Dictionary).size()
 	_win(s, beast)
-	t.eq((m.data["swap"] as Dictionary).keys(), ready, "第二回打赢不再备")
+	t.check((m.data["swap"] as Dictionary).size() > left, "第二回打赢照样备")
 	Support.cleanup(PREFIX)
 
 

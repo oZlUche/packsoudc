@@ -6,7 +6,7 @@
   },
   "category": "meta",
   "group": "camp_place",
-  "order": 15,
+  "order": 16,
   "text": "都在铁匠铺，花金币和万物之尘，越稀有越贵。\n\n{b}词条刷新{/b}：重抽一条，抽完可以留旧的，也可以换新的。刷过哪一条，这件以后就只能刷那一条。\n{b}补一条{/b}：还有空位的装备，随机添一条。\n{b}词条转移{/b}：把一件上的一条搬到另一件上。两件要同类、同稀有度，搬出去的那件会消失。",
   "texts": {
     "en": "All at the Smithy, for coins and Omnires. Rarer gear costs more.\n\n{b}Reroll{/b} draws a new affix for one line. Keep the old or take the new. From then on, only that line can be rerolled on this item.\n{b}Add affix{/b} puts a random affix in an empty slot.\n{b}Transfer{/b} moves one affix to another item of the same kind and rarity. The item it came from is lost."

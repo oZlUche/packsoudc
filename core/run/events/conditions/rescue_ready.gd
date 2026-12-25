@@ -1,4 +1,4 @@
-## 条件（FACTION-01 随行救护）：第一次走到的休息点、封存的口粮还在，而且找得到 [member kind] 那种点。平时藏起来（配 hide_when_locked）
+## 条件（FACTION-01 随行救护）：这处休息点还没帮过，而且找得到 [member kind] 那种点。平时藏起来（配 hide_when_locked）
 class_name RescueReady
 extends EventCondition
 

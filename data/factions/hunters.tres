@@ -32,9 +32,9 @@ nodes = Array[Dictionary]([{
 "names": {
 "en": "Tracker"
 },
-"text": "出发时挑一种这张图上的野兽，知道最近一处踪迹在哪边。头一回打赢它，能把一件兽材换成同稀有度的另一种。先搜的那个搜索点少搜 {fewer} 次。",
+"text": "出发时挑一种这张图上的野兽，一直知道最近一处踪迹在哪边。每次打赢它，兽材都能逐件换成同稀有度的另一种。",
 "texts": {
-"en": "Pick a beast on this map and set out knowing its nearest trail. Your first win against it lets you swap one beast material for another of the same rarity. Your opening search spot allows {fewer} fewer search."
+"en": "Pick a beast on this map and always know its nearest trail. After every win against it, each beast material can be swapped for another of the same rarity."
 },
 "trial": 10
 }

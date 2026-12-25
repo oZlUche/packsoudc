@@ -30,9 +30,9 @@ nodes = Array[Dictionary]([{
 "names": {
 "en": "Specimen Study"
 },
-"text": "借一只占 {cells} 格的封盒。途中得到的火焰、冰霜或闪电晶石能封进 {count} 枚，带出去后留着它，或换成另一系的晶石。",
+"text": "途中捡到的晶石，带出去时每枚多得 {count} 枚同稀有度的另一种，枚数不限。",
 "texts": {
-"en": "Borrow a {cells}-cell case. Seal {count} lesser fire, frost or lightning crystal found on the run, then extract to keep it or swap its element."
+"en": "Each crystal found on the way brings {count} more of a different kind and the same rarity when you extract. No limit."
 },
 "trial": 10
 }

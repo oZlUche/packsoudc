@@ -6,7 +6,7 @@
   },
   "category": "meta",
   "group": "camp_place",
-  "order": 17,
+  "order": 18,
   "text": "每道题给你一块棋盘和几件样品，摆好了打一场，做到题目写的就算过。\n\n样品不是你的东西，用坏了也不心疼。过关得一颗星，用的件数不多于标准再得一颗。一组全做完，送一件装备进仓库。\n\n后面两组要先打赢一位首领。",
   "texts": {
     "en": "Each puzzle gives you a board and some samples. Pack them, fight, and meet the goal.\n\nSamples aren't yours, so nothing is lost. Solving a puzzle earns a star, and using no more items than the standard earns another. Finish a set and a piece of gear goes to your Warehouse.\n\nThe last two sets open after you beat a boss."

@@ -6,7 +6,7 @@
   },
   "category": "bag",
   "group": "bag_more",
-  "order": 17,
+  "order": 16,
   "text": "武器、盾、防具和饰物会记着自己的事：从哪里得到，最出彩的一场，上回怎么回来的。在道具说明里看【刻痕】。\n\n它不改变属性和价钱。同名的两件各记各的。",
   "texts": {
     "en": "Weapons, shields, armor and trinkets remember where you found them, their finest fight and how they last came home. Look for Marks in the item's details.\n\nMarks change neither stats nor price. Two items of the same name keep separate marks."

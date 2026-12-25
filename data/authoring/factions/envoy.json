@@ -31,9 +31,9 @@
         "names": {
           "en": "Trade Licence"
         },
-        "text": "带一只占 {cells} 格的封签货箱。在一家店封进一件本局捡到的货，到另一家店交掉，多得 {pct}% 的钱，最多多 {cap} 金。封好就不能取用。",
+        "text": "途中捡到的货，在哪家局内商店卖都多得 {pct}% 的钱，不设上限。",
         "texts": {
-          "en": "Carry a sealed crate of {cells} cells. Seal one find at a shop and deliver it at another for {pct}% more, up to {cap} extra gold. Once sealed it can't be used."
+          "en": "Sell goods found on the way for {pct}% more at any shop during the run. No cap."
         }
       }
     },

@@ -81,6 +81,11 @@ func on_search(_m: SpecialtyModule, _node: MapNode, _session: SearchSession) -> 
 	pass
 
 
+## 进了一家局内商店
+func on_shop(_m: SpecialtyModule, _session: ShopSession) -> void:
+	pass
+
+
 ## 打赢了、尸体还没交出去
 func on_loot(_m: SpecialtyModule, _node: MapNode, _corpse: GridInventory) -> void:
 	pass
@@ -111,7 +116,25 @@ func tip(_m: SpecialtyModule, inst: ItemInstance) -> String:
 ## 撤离时借来的箱子还在棋盘上：封着的东西兑成什么。默认原样还原（原编号，来源账接得上）
 func redeem(run: RunState, box: ItemInstance) -> Array[ItemInstance]:
 	return LoanCase.members(box, run.items)
+
+
+## 撤离时因为带出 [param _inst] 每个多得一件什么（null = 没有）
+func extra_of(_m: SpecialtyModule, _inst: ItemInstance) -> ItemDef:
+	return null
 #endregion
+
+
+## 是不是途中捡到的（搜索、战利品、地上；买来的、带来的不算）
+static func found(run: RunState, inst: ItemInstance) -> bool:
+	return KitModule.SEAL_FROM.has(String((run.item_sources.get(str(inst.uid), {}) as Dictionary).get("source", "")))
+
+
+## 状态里那一行：现在撤离多得几件（没有就不写）
+static func extra_rows(m: SpecialtyModule, faction: StringName) -> Array[Dictionary]:
+	var n := SpecialtyModule.extras(m.run()).size()
+	if n <= 0:
+		return []
+	return [{"name": Specialties.name_of(Commissions.faction(faction)), "side": UiText.t("spec.extra_side") % n, "def": null}]
 
 
 ## 箱子里封着什么那一句：「铁锭 ×3」
