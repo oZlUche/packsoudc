@@ -934,6 +934,7 @@ func _draw() -> void:
 		)
 
 	OddBagMarks.under(self)     # BAG-PACK-04
+	_draw_star_turns()     # 印在包面上，道具压在它上面
 	_draw_roots()
 	if not terrain.is_empty():
 		TerrainMark.draw_floor(self, terrain)
@@ -1059,7 +1060,6 @@ func _draw() -> void:
 				ItemPainter.draw_side(self, pointer.def, pointer.rotation, cell_origin_px(pointer.origin), cell_px)
 	_draw_elements()
 	_draw_star_line()
-	_draw_star_turns()
 	_draw_star_hints()
 	_draw_garden()
 	_draw_fungus()
