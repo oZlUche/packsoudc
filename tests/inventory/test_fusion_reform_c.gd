@@ -206,6 +206,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HUSK-01：不背包的敌人倒下后留下的空壳，只从它们身上掉
 	out.append_array(["husk_ram", "husk_boar", "husk_swift", "husk_crystal", "husk_doll", "husk_boiler", "husk_golem", "husk_coil"])
+	# 苗圃的种子：只从局里的搜索、商店和营地杂货铺另掷一次来（SeedDrops）
+	out.append_array(["datura_seed", "ironwood_seed", "struck_timber_seed"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# BREW-01 酿桶里酿出来的七种酒水和陈酿
