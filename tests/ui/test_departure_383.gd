@@ -5,6 +5,7 @@ extends RefCounted
 const CS := preload("res://tests/run/test_character_setup.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const Bare := preload("res://tests/ui/test_no_bare_text_226.gd")
+const SelectScreen := preload("res://tests/run/test_character_select_255.gd")
 const C355 := preload("res://tests/meta/test_canteen_355.gd")
 
 
@@ -133,6 +134,28 @@ static func frame_keep_on_switch(t: TestCase, root: Window) -> void:
 	t.check(setup._warehouse_pages.filter_now.call(small.def), "消耗品：绷带亮着")
 	setup.choose_filter(0)
 	t.check(not setup._warehouse_pages.filter_now.is_valid(), "全部：不筛")
+	game.queue_free()
+	Support.cleanup("char")
+
+
+## 作者 12-25：「继续和返回的重点在于三个界面要保持一致大小尺寸，不能有任何变化」
+static func frame_nav_keys_same(t: TestCase, root: Window) -> void:
+	t.begin("作者 12-25 · 「返回」「继续 / 出发」三页同一位置、尺寸、字号，中英文都是；尺寸就是定的那个数")
+	var game = _game(root)
+	var flow: GameFlow = game.flow
+	flow.new_run()
+	var setup = game.base()
+	game.size = Vector2(1600, 1000)
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		var seen: Array = []
+		for page in [0, 1, 2, 0]:
+			setup.show_page(page)
+			SelectScreen._lay_out(game)
+			seen.append([setup._back_btn.get_global_rect(), setup._enter_btn.get_global_rect(), setup._enter_btn.get_theme_font_size("font_size")])
+		t.check(seen.all(func(s: Array) -> bool: return s == seen[0]), "%s：三页一个像素不差（%s）" % [lang, seen])
+		t.eq([seen[0][0].size, seen[0][1].size], [Vector2(setup.BACK_BTN_W, setup.NAV_BTN_H), Vector2(setup.GO_BTN_W, setup.NAV_BTN_H)], "%s：尺寸照定的数" % lang)
+	UiText.lang = "zh"
 	game.queue_free()
 	Support.cleanup("char")
 

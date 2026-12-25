@@ -3,7 +3,6 @@
 .bar{position:relative;height:22px;border:1px solid #9fb2a6;border-radius:4px;background:#dfe6dc;overflow:hidden}
 .bar span{position:absolute;inset:0 auto 0 0}.bar.hp span{background:#b8574a}.bar.st{height:18px}.bar.st span{background:#c59a45}
 .bar b{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:14px;color:#1d322b;background:#fffefac9;padding:0 6px;border-radius:3px;line-height:15px}
-.bar em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:650;font-size:15px;color:#7c2f22}
 .chip img{padding:2px;border-radius:3px;background:#3b5950}
 .chips{display:flex;gap:7px;height:30px;align-items:center}
 .chip{display:flex;align-items:center;gap:3px;padding:1px 7px 1px 3px;border:1px solid #c5d3c7;border-radius:4px;background:#f2f5ee;font-size:15px;font-variant-numeric:tabular-nums}

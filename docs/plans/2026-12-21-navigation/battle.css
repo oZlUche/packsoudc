@@ -1,6 +1,5 @@
-.duel{display:grid;grid-template-columns:510px minmax(0,1fr) 510px;grid-template-rows:minmax(0,1fr) 122px;gap:12px;min-height:0}
-.duel.at-rail{grid-template-columns:510px 510px minmax(0,1fr)}.duel.at-rail .mid{order:3}
-.side{display:flex;flex-direction:column;gap:7px;padding:9px 14px}
+.duel{position:relative;display:grid;grid-template-columns:510px minmax(0,1fr) 510px;grid-template-rows:minmax(0,1fr) 122px;gap:12px;min-height:0}
+.side{position:relative;display:flex;flex-direction:column;gap:7px;padding:9px 14px}
 .side.down .plate,.side.down .field{opacity:.45}
 .field{flex:1;min-height:0;display:grid;place-items:center}
 .ground{display:flex;gap:6px;flex-wrap:wrap}.ground span{width:46px;height:46px;display:grid;place-items:center;border:1px dashed #9db0a2;border-radius:4px;background:#f2f5ee}
@@ -17,3 +16,19 @@
 .deck .primary{min-width:190px;height:52px;font-size:20px;font-weight:650}
 .facts{display:flex;gap:8px;flex-wrap:wrap}.facts button{font-size:15px;padding:6px 11px}
 .speech{padding:5px 12px;border:1px solid #b9cbbf;border-radius:12px 12px 2px 12px;background:#f7f8f2;font-size:15px}
+.speech{white-space:nowrap}
+.float{position:absolute;z-index:4;font-weight:750;color:#a3392b;text-shadow:0 0 3px #fffefa,0 0 3px #fffefa,0 0 3px #fffefa;pointer-events:none;font-variant-numeric:tabular-nums}.float.bleed{color:#8c1f3a}.float.poison{color:#4d7a2c}
+/* 战报：和下面三栏同样的列，内容一开始就在最后的位置，只是从中间那一栏的宽度向两边露出来 */
+.report{position:absolute;inset:0 0 134px;z-index:5;display:grid;grid-template-columns:510px minmax(0,1fr) 510px;gap:12px;background:#f2f2ed}
+.report.grow{animation:grow .42s cubic-bezier(.2,.75,.25,1)}
+.report.grow .detail:first-child{animation:from-right .42s cubic-bezier(.2,.75,.25,1)}.report.grow .detail:last-child{animation:from-left .42s cubic-bezier(.2,.75,.25,1)}
+@keyframes grow{from{clip-path:inset(0 522px)}to{clip-path:inset(0)}}
+@keyframes from-right{from{transform:translateX(120px)}}@keyframes from-left{from{transform:translateX(-120px)}}
+@media(prefers-reduced-motion:reduce){.report.grow,.report.grow .detail:first-child,.report.grow .detail:last-child{animation:none}}
+.report .mid{position:relative;z-index:1;background:#f2f2ed;grid-template-rows:auto minmax(0,1fr)}.report .mid>:only-child{grid-row:1/3}
+.verdict{padding:15px 14px}.verdict p{font-size:19px;line-height:1.5;font-weight:650;text-align:center}
+.detail{display:grid;grid-template-rows:50px auto minmax(0,1fr) 86px;gap:11px;padding:9px 14px 14px}
+.sums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sums div{padding:7px 10px;border:1px solid #c5d3c7;border-radius:4px;background:#f2f5ee}.sums small{display:block}.sums b{font-size:23px;color:#244b40}
+.row{display:grid;grid-template-columns:32px minmax(0,1fr) 48px 62px 48px 92px;gap:2px 8px;align-items:center;padding:5px 2px;min-height:44px;font-size:16px}.row>:nth-child(n+3):not(s){text-align:right}.row s{grid-column:2/-1;height:5px;border-radius:3px;background:#e1e8de}.row s::before{content:'';display:block;height:100%;width:var(--p);border-radius:3px;background:#437864}.detail:last-child .row s::before{background:#b8574a}
+.row.head{min-height:0;padding:0 2px 3px;font-size:14px;color:#5d7167;border-bottom:1px solid #d3ddd4}
+.life{width:100%;height:86px;border:1px solid #d3ddd4;border-radius:4px;background:#f7f8f2}.life path{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke}
