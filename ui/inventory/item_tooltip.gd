@@ -227,17 +227,11 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 	elif BagTune.kind_of(inst) == BagTune.LINING:
 		var on := BagTune.lined_item(board as GridInventory, inst)
 		out.append(UiText.t("tune.tip_lined") % Names.of_item(on) if on != null else UiText.t("tune.empty"))
-	elif BagTune.kind_of(inst) == BagTune.STRAP:     # STRAP-01
-		out.append(BagFoldBox.strap_text(board as GridInventory, BagStrap.item_of(board as GridInventory, inst)))
 	elif given > 0:
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_given") % given))
-	if FalseBottom.is_on(inst):     # TECH-NEW-01
-		out.append("[color=@grant]%s[/color]" % UiText.t("bottom.on_%d" % FalseBottom.level_of(inst)))
-		out.append("[color=@dim]%s[/color]" % UiText.t("bottom.cost"))
-	elif FalseBottom.holds(board, inst):
-		out.append("[color=@grant]%s[/color]" % UiText.t("bottom.inside"))
-	if inst.state.has(BagStrap.KEY) and board is GridInventory and BagStrap.home_of(board, inst) != GridInventory.EMPTY_UID:
-		out.append("[color=@grant]%s[/color]" % BagFoldBox.strap_text(board as GridInventory, inst))
+	var grid := board as GridInventory
+	if grid != null and grid.bags_touching(inst.uid).size() > 1 and grid.bag_of(inst.uid) != GridInventory.EMPTY_UID:     # 跨着几只包：算哪只的
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.across") % Names.of_item(grid.get_item(grid.bag_of(inst.uid)))))
 	if inst.def.has_meta(BagTune.META):
 		out.append("[color=@grant]%s[/color]" % UiText.t("tune.tip_item"))
 	if cuts.has(inst.uid):
@@ -620,8 +614,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % made)
 	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
-	if SpareHandle.tip_line(inst) != "":     # TECH-NEW-01
-		lines.append("[color=@grant]%s[/color]" % SpareHandle.tip_line(inst))
+	if HandleShape.tip_line(inst) != "":     # 换柄下线前那一局里改过的
+		lines.append("[color=@grant]%s[/color]" % HandleShape.tip_line(inst))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
@@ -1258,25 +1252,26 @@ static func recipe_full(recipe_id: StringName) -> Dictionary:
 	return {}
 
 
-## ITEM-STORY-01：三道刻痕 —— 哪里得到、最出彩的一场、怎么带回来的；名字查不到的那行不写
-static func story_lines(inst: ItemInstance) -> Array[String]:
-	var out: Array[String] = []
+## ITEM-STORY-01：三道刻痕，一行一道 [哪一道, 在哪张图 / 对谁, 怎么来的 / 多少]；名字查不到的那行不写
+static func story_rows(inst: ItemInstance) -> Array:
+	var out: Array = []
 	var story := ItemStory.of(inst)
 	var from := String(story.get("from", ""))
-	if ItemStory.FROM_CAMP.has(from):
-		out.append(UiText.t("tip.story_" + from))
-	elif from != "":
-		var map := _named(ContentPaths.CHAPTERS, String(story.get("map", "")))
-		if map != "":
-			out.append(UiText.t("tip.story_" + from) % map)
+	var place := UiText.t("tip.story_camp") if ItemStory.FROM_CAMP.has(from) else _named(ContentPaths.CHAPTERS, String(story.get("map", "")))
+	if from != "" and place != "":
+		out.append([UiText.t("tip.story_row_from"), place, UiText.t("tip.story_" + from)])
 	var best := ItemStory.clean_best(story.get("best", null))
 	if not best.is_empty():
 		var foe := _named(ContentPaths.ENEMIES, String(best[2]))
 		if foe != "":
-			out.append(UiText.t("tip.story_best_" + String(best[0])) % [foe, int(best[1])])
+			out.append([UiText.t("tip.story_row_best"), foe, UiText.t("tip.story_best_" + String(best[0])) % Glossary.val(str(int(best[1])))])
 	if String(story.get("back", "")) != "":
-		out.append(UiText.t("tip.story_" + String(story["back"])))
+		out.append([UiText.t("tip.story_row_back"), "", UiText.t("tip.story_" + String(story["back"]))])
 	return out
+
+
+## 小标题、地点或对手、靠右的那一格
+const STORY_WIDTHS: Array[int] = [60, 157, 130]
 
 
 static func story_title() -> String:
@@ -1284,8 +1279,10 @@ static func story_title() -> String:
 
 
 static func story_section(inst: ItemInstance) -> String:
-	var rows := story_lines(inst)
-	return "" if rows.is_empty() else "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, "\n".join(rows)]
+	var rows := story_rows(inst)
+	for row: Array in rows:
+		row[0] = "[color=@tip_meta]%s[/color]" % row[0]
+	return "" if rows.is_empty() else "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.columns(rows, STORY_WIDTHS)]
 
 
 ## 按 id 取一份内容的显示名；定义没了返回空

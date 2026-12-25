@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"bag"
 group = &"bag_more"
-order = 18
+order = 17
 text = "有几套旧行头，一套三件。三件都在背包里才起作用，怎么摆都行。
 
 散件单独也能用，只是没有整套的好处。"

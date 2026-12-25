@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"bag"
 group = &"bag_more"
-order = 15
+order = 14
 text = "各自研究以后，在备战页右键一只普通的矩形包，点【改包】。一只包只能用一种，随时能换回来。
 
 {b}折角{/b}：把一个角格挪到包的外侧，给形状古怪的东西让位。格数不变。

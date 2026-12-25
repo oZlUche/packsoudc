@@ -1056,7 +1056,6 @@ func _draw() -> void:
 			var pointer := raw as ItemInstance
 			if shows_side(pointer.def):
 				ItemPainter.draw_side(self, pointer.def, pointer.rotation, cell_origin_px(pointer.origin), cell_px)
-	_draw_straps()
 	_draw_star_turns()
 	_draw_star_hints()
 	_draw_garden()
@@ -1111,7 +1110,6 @@ func _draw() -> void:
 	if foe_zone != &"" and inventory != null:
 		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
-	_draw_bottom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
 	_draw_bag_marks()
@@ -1146,38 +1144,6 @@ func _bag_mark_at(p: Vector2) -> int:
 		if bag_mark_rect(int(uid)).has_point(p):
 			return int(uid)
 	return GridInventory.EMPTY_UID
-
-
-## STRAP-01：系着穿带的那件，在两只包相接的地方横一道皮带，扣子在主包那一侧
-func _draw_straps() -> void:
-	for raw in inventory.items():
-		var it := raw as ItemInstance
-		if not it.state.has(BagStrap.KEY):
-			continue
-		var home := BagStrap.home_of(inventory, it)
-		if home == GridInventory.EMPTY_UID:
-			continue
-		for s: Array in BagStrap.seams(inventory, it, home):
-			var a := cell_origin_px(s[0]) + Vector2.ONE * cell_px * 0.5
-			var b := cell_origin_px(s[1]) + Vector2.ONE * cell_px * 0.5
-			var dir := (b - a).normalized()
-			var side := dir.orthogonal()
-			var mid := (a + b) * 0.5
-			var reach := dir * cell_px * 0.34
-			draw_line(mid - reach, mid + reach, Color("2a1a10"), cell_px * 0.24, true)
-			draw_line(mid - reach * 0.94, mid + reach * 0.94, Color("8a5a34"), cell_px * 0.17, true)
-			draw_circle(mid + reach * 0.7, cell_px * 0.035, Color("e8c67a"), true, -1, true)
-			var k := mid - reach * 0.45
-			var w := side * cell_px * 0.13
-			var h := dir * cell_px * 0.09
-			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
-
-
-## TECH-NEW-01：夹层那一行，一圈铜线脚
-func _draw_bottom() -> void:
-	var bag := FalseBottom.bag_on(inventory)
-	if bag != null:
-		_draw_rim(FalseBottom.cells_of(bag), Color("e8c67a"), cell_px * 0.16)
 
 
 ## STAR-TUNE-01：星轨盘上排读完，拐到正下方那一格的一小段弯线（五枚的线才用得到）

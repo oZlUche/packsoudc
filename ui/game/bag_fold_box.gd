@@ -1,11 +1,10 @@
-## 改包（TECH-FOLD-01 折角、TECH-TUNE-01 配重扣与衬板、STRAP-01 穿带）：开局整理背包时盖在页面上的一块。一只包四种里选一种，研究过几种上面就有几页。
+## 改包（TECH-FOLD-01 折角、TECH-TUNE-01 配重扣与衬板）：开局整理背包时盖在页面上的一块。一只包三种里选一种，研究过几种上面就有几页。
 ##
 ## - 折角：点一个角、再点一格外侧
 ## - 配重：看现在哪两件在配重、减几；Ⅲ 级能选留着不减重
 ## - 衬板：点包里一件带方向的，再点「转箭头」
-## - 穿带：点一件跨在两只包上的，算进这只包。有加成的包只有这一页
 ##
-## 样子是棋盘的副本（[method GridInventory.layout_copy]），真棋盘到 [method confirm] 才动；成不成、为什么都问 [BagFold]、[BagTune]、[BagStrap]
+## 样子是棋盘的副本（[method GridInventory.layout_copy]），真棋盘到 [method confirm] 才动；成不成、为什么都问 [BagFold]、[BagTune]
 class_name BagFoldBox
 extends Control
 
@@ -28,7 +27,7 @@ var levels: Dictionary = {}
 var mode := BagTune.FOLD
 ## 配重页：Ⅲ 级「留着」选没选
 var spare := false
-## 衬板页、穿带页：点着哪一件；衬板转几下（0 = 没转）
+## 衬板页：点着哪一件；衬板转几下（0 = 没转）
 var lined := -1
 var turn := 0
 ## 现在看着的折法（同 [method BagFold.moves_of]）
@@ -74,28 +73,21 @@ static func open(host: Control, p_board: GridInventory, uid: int, p_levels: Dict
 ## 这种包有没有哪一页能开（研究过、包也对）
 static func offers(def: ItemDef, p_levels: Dictionary) -> bool:
 	return BagTune.KINDS.any(func(k: String) -> bool:
-		return int(p_levels.get(k, 0)) > 0 and (BagStrap.bag_def_ok(def) if k == BagTune.STRAP else BagFold.plain_def(def)))
+		return int(p_levels.get(k, 0)) > 0 and BagFold.plain_def(def))
 
 
 ## 这一只现在能开哪几页
 static func pages(it: ItemInstance, p_levels: Dictionary) -> Array[String]:
 	var plain := it != null and BagFold.bag_why(it) == ""
 	return BagTune.KINDS.filter(func(k: String) -> bool:
-		return int(p_levels.get(k, 0)) > 0 and (BagStrap.bag_ok(it) if k == BagTune.STRAP else plain))
-
-
-## 穿带那一句：哪件算在哪只包里；[param it] 空 = 松着
-static func strap_text(b: GridInventory, it: ItemInstance) -> String:
-	if it == null:
-		return UiText.t("strap.loose")
-	return UiText.t("strap.on") % [Names.of_item(it), Names.of_item(b.get_item(b.bag_of(it.uid)))]
+		return int(p_levels.get(k, 0)) > 0 and plain)
 
 
 ## 原因写成一句（[param r] = [method BagFold.check] 的结果）
 static func why_text(r: Dictionary) -> String:
 	if bool(r["ok"]):
 		return ""
-	var page := String(r.get("page", "fold"))     # 穿带的原因和折角的有重名，自己带着哪一页
+	var page := "fold"
 	if [BagTune.X_LINE, BagTune.X_TURN, BagTune.X_LIMIT].has(r["why"]):
 		page = "tune"
 	var t := UiText.t("%s.why_%s" % [page, r["why"]])
@@ -157,12 +149,6 @@ func _load() -> void:
 	var it := BagTune.lined_item(board, bag)
 	lined = it.uid if it != null else -1
 	turn = BagTune.turn_of(it)
-	if mode == BagTune.STRAP:
-		var able := BagStrap.candidates(board, bag, int(levels[mode]))
-		it = BagStrap.item_of(board, bag)
-		if it == null and able.size() == 1:
-			it = able[0]     # 只有一件能系：替玩家先点上
-		lined = it.uid if it != null else -1
 
 
 #region 动作
@@ -186,7 +172,7 @@ func extra() -> void:
 
 ## 点棋盘上的一格：没挪的角 = 拿起来，挪出去的那格 = 放回去，拿着角时点外侧 = 挪过去
 func press(cell: Vector2i) -> void:
-	if mode == BagTune.LINING or mode == BagTune.STRAP:
+	if mode == BagTune.LINING:
 		_pick_item(cell)
 		return
 	if mode != BagTune.FOLD:
@@ -229,8 +215,6 @@ func _apply_to(b: GridInventory, target: ItemInstance) -> Dictionary:
 			return BagTune.set_ballast(b, target, int(levels[mode]), spare)
 		BagTune.LINING:
 			return BagTune.set_lining(b, target, b.get_item(lined), turn, int(levels[mode]))
-		BagTune.STRAP:
-			return BagStrap.apply(b, target, b.get_item(lined), int(levels[mode]))
 	if target.state.has(BagTune.KEY) and not moves.is_empty():
 		var r := BagFold.check(b, target, moves, level)
 		if not r["ok"]:
@@ -245,14 +229,6 @@ func _pick_item(cell: Vector2i) -> void:
 		return
 	lined = it.uid
 	turn = 0
-	if mode == BagTune.STRAP:
-		var why := BagStrap.why_not(board, bag, it, int(levels[mode]))
-		if why != "":
-			lined = -1
-			_show(why_text({"ok": false, "why": why, "item": it, "page": "strap"}))
-			return
-		_show()
-		return
 	var all := BagTune.turns_for(it.def, int(levels[mode]))
 	if board.bag_of(it.uid) != bag.uid or all.is_empty():
 		lined = -1
@@ -321,7 +297,7 @@ func _try(next: Array) -> void:
 
 func _show(why: String = "") -> void:
 	var draft := board.layout_copy()
-	if mode == BagTune.FOLD or mode == BagTune.BALLAST or turn > 0 or (mode == BagTune.STRAP and lined >= 0):
+	if mode == BagTune.FOLD or mode == BagTune.BALLAST or turn > 0:
 		var r := _apply_to(draft, draft.get_item(bag.uid))
 		if not r["ok"] and why == "":
 			why = why_text(r)
@@ -359,8 +335,6 @@ func _same() -> bool:
 		return moves == BagFold.moves_of(bag)
 	if mode == BagTune.BALLAST:
 		return BagTune.kind_of(bag) == mode and spare == BagTune.wants_spare(bag)
-	if mode == BagTune.STRAP:
-		return lined < 0 or (BagStrap.is_main(bag) and BagStrap.item_of(board, bag) == board.get_item(lined))
 	var it := BagTune.lined_item(board, bag)
 	return turn == 0 or (it != null and it.uid == lined and BagTune.turn_of(it) == turn)
 
@@ -370,8 +344,6 @@ func _hint(draft: GridInventory) -> String:
 		return UiText.t("fold.pick_spot" if picked != NONE else "fold.pick_corner")
 	if mode == BagTune.LINING:
 		return UiText.t("tune.pick_item") if lined < 0 else UiText.t("tune.lined") % Names.of(board.get_item(lined).def)
-	if mode == BagTune.STRAP:
-		return UiText.t("strap.pick") if lined < 0 else strap_text(draft, draft.get_item(lined))
 	return ballast_text(draft, draft.get_item(bag.uid))
 
 
@@ -408,10 +380,6 @@ func _draw_marks() -> void:
 		for it: ItemInstance in BagTune.ballast_of(view.inventory as GridInventory, view.inventory.get_item(bag.uid)).get("pair", []):
 			_ring_item(it)
 		return
-	if mode == BagTune.STRAP:
-		for it in BagStrap.candidates(board, bag, int(levels[mode])):     # 能点的描细边，点着的描粗
-			_ring_item(it, RING if it.uid != lined else MOVED)
-		return
 	if mode == BagTune.LINING:
 		if lined >= 0:
 			_ring_item(board.get_item(lined))
@@ -431,9 +399,9 @@ func _cell(c: Vector2i) -> Rect2:
 	return Rect2(view.cell_origin_px(c), Vector2.ONE * view.cell_px)
 
 
-func _ring_item(it: ItemInstance, color: Color = MOVED) -> void:
+func _ring_item(it: ItemInstance) -> void:
 	for c in it.cells():
-		_marks.draw_rect(_cell(it.origin + c).grow(-3.0), color, false, 3.0)
+		_marks.draw_rect(_cell(it.origin + c).grow(-3.0), MOVED, false, 3.0)
 
 
 ## 这件的箭头朝哪几格：每格画一个背着它的三角

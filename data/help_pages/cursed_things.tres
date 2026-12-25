@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"bag"
 group = &"bag_more"
-order = 19
+order = 18
 text = "有几件传说道具，本事很大，脾气也很大。每件都有一条改不掉的坏处，写在说明里。
 
 它们从首领、精英和最深处的箱子里来。带不带、怎么摆才不吃亏，由你决定。"

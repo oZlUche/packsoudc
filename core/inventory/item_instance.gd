@@ -149,8 +149,7 @@ func mark_run_in() -> void:
 ## 回了基地：带进去过的算一次完整进出
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
-	FalseBottom.drop(self)     # TECH-NEW-01：夹层、换柄只管一趟
-	HandleShape.drop(self)
+	HandleShape.drop(self)     # 换柄只管一趟
 	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
 	BoardVow.wipe(self)     # RULE-RUN-01：规矩只管这一趟
 	for k in ["merit_keep", "merit_seen", "merit_queue"]:     # MARCUS-03：留勋、补发队列只在这一趟（键见 MarcusAward）
@@ -441,8 +440,8 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	BagTune.normalize(inst)     # TECH-TUNE-01
 	Relics.restore(inst)     # RELIC-01：左右翻过来的
 	Stagger.normalize(inst)     # STAGGER-01
-	FalseBottom.restore(inst)     # TECH-NEW-01：装了夹层的包
-	HandleShape.restore(inst)     # TECH-NEW-01：折短、加长的武器
+	inst.state.erase("bottom")     # 夹层去掉以前装上的：包照原来的定义
+	HandleShape.restore(inst)     # 换柄下线以前折短、加长的武器：回营才变回原样
 	if inst.state.has("scav_patch_cells") and found.is_bag:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":

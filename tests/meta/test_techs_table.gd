@@ -34,11 +34,11 @@ static func run(t: TestCase) -> void:
 	var problems: Array[String] = []
 	var f := TechsTable.fields(_sheets(), problems)
 	t.eq(problems.size(), 0, "表里没问题：%s" % "；".join(PackedStringArray(problems)))
-	t.eq(f.size(), 30, "全部节点（TECH-NEW-01 加四项；STACK-01 加叠放、STRAP-01、STAGGER-01 各加一个；TECH-LAB-01 加两个；319：幸运删了，C 批加三个；372 加换牌、禁用；413 删精英 / 首领奖励；432 加两项背架；434 删重选）")
+	t.eq(f.size(), 27, "全部节点（12-24 去掉穿带、夹层、换柄；TECH-NEW-01 加四项；STACK-01 加叠放、STRAP-01、STAGGER-01 各加一个；TECH-LAB-01 加两个；319：幸运删了，C 批加三个；372 加换牌、禁用；413 删精英 / 首领奖励；432 加两项背架；434 删重选）")
 	var levels := 0
 	for id in f:
 		levels += (f[id]["tiers"] as Array).size()
-	t.eq(levels, 72, "总级数（TECH-NEW-01 加四项各两级；STACK-01 加叠放、STRAP-01、STAGGER-01 各加三级；TECH-LAB-01 加两项各三级；319：幸运三级删了、讨价并成一级，C 批加三级；372 换牌三级、禁用两级；413 删两级；432 两项背架各两级；434 删重选三级）")
+	t.eq(levels, 65, "总级数（12-24 去掉穿带三级、夹层和换柄各两级；TECH-NEW-01 加四项各两级；STACK-01 加叠放、STRAP-01、STAGGER-01 各加三级；TECH-LAB-01 加两项各三级；319：幸运三级删了、讨价并成一级，C 批加三级；372 换牌三级、禁用两级；413 删两级；432 两项背架各两级；434 删重选三级）")
 	t.eq(f["scouting"]["requires"], ["thorough_search"], "319：侦察的前置是细搜")
 	t.eq(f["scouting"]["tree"], "机制", "319：侦察在机制树")
 	t.eq(f["scouting"]["tiers"][0]["insight"], 2, "319：侦察花两点见识")
@@ -46,7 +46,7 @@ static func run(t: TestCase) -> void:
 	t.eq(f["warehouse"]["tree"], "数值", "仓库在数值树")
 	t.eq(f["safe_box"]["tiers"][1]["items"], {"nail_keg": 1, "steel_ingot": 1, "tanned_leather": 2}, "材料按「；」拆成道具 → 件数（122 改成铁钉桶）")
 	var out := TechsTable.build(_sheets(), problems)
-	t.eq(out.size(), 56, "生成 30 份科技 + 26 份 run_buff")
+	t.eq(out.size(), 53, "生成 27 份科技 + 26 份 run_buff")
 	var same := 0
 	for path in out:
 		var json := JSON.new()

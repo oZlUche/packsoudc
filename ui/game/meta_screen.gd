@@ -2499,7 +2499,7 @@ func show_tab(p_name: String) -> void:
 
 
 ## 第一次翻到这一页：说明窗（[FirstWindow]）。键是页，值是那一条的 id
-const PAGE_INTROS := {"bench": &"array_bench", "puzzles": &"puzzle_book", "gallery": &"gallery", "vault": &"vault", "smithy": &"smithy"}
+const PAGE_INTROS := {"bench": &"array_bench", "puzzles": &"puzzle_book", "gallery": &"gallery", "vault": &"vault", "stall": &"front_stall", "fair": &"camp_fair", "smithy": &"smithy"}
 
 
 func _explain_page(shown: String) -> void:

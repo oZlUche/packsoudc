@@ -266,7 +266,7 @@ func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Call
 	KeyWalk.home(win.panel.board_view, 1)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程
 	if not CoachOverlay.due(flow, BagWindow.coach_id(flow)):
-		FirstMetNote.offer(_bag, flow, FirstMetNote.board_things(flow, run.board, win.panel.board_view, false))     # HINT-01
+		FirstMetNote.offer(_bag, flow, FirstMetNote.board_things(flow, run.board, win.panel.board_view))     # HINT-01
 
 
 ## 收起背包浮窗

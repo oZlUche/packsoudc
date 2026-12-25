@@ -18,7 +18,6 @@ const ELITE := &"elite_origins"
 const INSTRUMENT := &"instruments"
 const STAR := &"star_lines"
 const STACK := &"stacking"
-const STRAP := &"strapping"
 const STAGGER := &"staggering"
 const BREW := &"brewing"
 const RULE := &"rule_runs"
@@ -35,12 +34,12 @@ const BOOK := &"layout_book"
 const LINE := &"moving_line"
 const CHARM := &"paper_charms"
 const SIGN := &"road_signs"
-const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER, BREW, RULE, RELIC, CARGO, TROPHY,
+const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STAGGER, BREW, RULE, RELIC, CARGO, TROPHY,
 	TERRAIN, THROW, CHANGE, BEE, STALL, HOME, BOOK, LINE, CHARM, SIGN]
 ## 和分批表（[Pace]）里的编号不同名的
 const PACE_IDS := {RULE: "rule_run"}
 ## 研究了那一项就算
-const TECHS := {STACK: &"board_stack", STRAP: &"bag_strap", STAGGER: &"stagger"}
+const TECHS := {STACK: &"board_stack", STAGGER: &"stagger"}
 
 const FrontStall := preload("res://core/meta/front_stall.gd")
 const LayoutBook := preload("res://core/meta/layout_book.gd")
@@ -92,6 +91,11 @@ static func has(id: StringName, meta: MetaState, run: RunState, chapters: Array)
 ## CODEX-03：分批露面的存档里还没轮到它：百科里连名字也不列（[method GameFlow.visible_help_pages]）
 static func paced_out(id: StringName, meta: MetaState) -> bool:
 	return id != &"" and not Pace.open(meta, PACE_IDS.get(id, String(id)))
+
+
+## 关着的机制：百科里整页收起来，名字全显也不列
+static func shut(id: StringName) -> bool:
+	return id == WEATHER and not Weather.enabled or id == STAGGER and not Stagger.enabled
 
 
 static func throws(def: ItemDef) -> bool:

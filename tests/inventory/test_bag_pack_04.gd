@@ -156,7 +156,6 @@ static func run_well_moves(t: TestCase) -> void:
 		t.check(g.attach_bag(load_, to[0], to[1]), "搬到 %s 转 %d" % to)
 		t.eq([OddBags.well_of(g, hung), OddBags.loose(g).size(), g.item_count()], [bag, 0, 6], "都跟着")
 	t.check(not g.can_place_bag(ItemShape.from_bits("11\n11").cells_rotated(0), Vector2i(1, 1)), "洞里放不下别的包")
-	t.check(not FalseBottom.bag_ok(bag) and FalseBottom.bag_ok(ItemInstance.create(db.get_def(&"tide_line_bag"))), "井口袋不能装夹层，分水袋能")
 
 	var real := _grid()
 	var well := _put(t, real, db.get_def(&"well_bag"), Vector2i(0, 0))
@@ -221,8 +220,7 @@ static func run_mixed(t: TestCase) -> void:
 	var bag := _put(t, g, db.get_def(&"checker_bag"), Vector2i(0, 0))
 	_put(t, g, db.get_def(&"bag_small"), Vector2i(4, 0))
 	var long := _put(t, g, _thing("111", false, 10), Vector2i(2, 0))
-	t.eq([OddBags.checker_gap(g, long), ItemWeight.of_in(long, g)], [-1, 10], "跨着：两只都不算")
-	t.check(BagStrap.apply(g, bag, long, 1)["ok"], "穿带系给棋盘布袋")
+	t.eq(g.bag_of(long.uid), bag.uid, "跨着：压着布袋的格子多，算在布袋里")
 	t.eq([OddBags.checker_gap(g, long), ItemWeight.of_in(long, g)], [0, 5], "只看压在布袋里的两格")
 
 	var g2 := _grid()

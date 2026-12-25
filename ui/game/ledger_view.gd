@@ -94,10 +94,8 @@ static func rows_for(r: RunResult, lit: int) -> Array[Dictionary]:
 		out.append(_num_row("carried", [safe], "ledger.safe_only"))
 	else:
 		out.append(_num_row("carried", [carried], UiText.key_for("ledger.items", carried)))
-	if r.tucked > 0:
-		out.append(_num_row("tucked", [r.tucked], "ledger.tucked_fmt"))     # TECH-NEW-01
-	if r.sacrifice_items.size() > r.tucked or r.box_used != &"":
-		out.append(_num_row("sacrificed", [r.sacrifice_items.size() - r.tucked], "ledger.sacrificed_fmt"))     # P06-2：牺牲匣送回几件（匣子消耗）
+	if not r.sacrifice_items.is_empty() or r.box_used != &"":
+		out.append(_num_row("sacrificed", [r.sacrifice_items.size()], "ledger.sacrificed_fmt"))     # P06-2：牺牲匣送回几件（匣子消耗）
 	if not r.homed_items.is_empty():
 		out.append(_num_row("homed", [r.homed_items.size()], "ledger.homed_fmt"))     # P06-2：旧背包回包架
 	var best := -1

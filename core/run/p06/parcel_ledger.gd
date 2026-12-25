@@ -22,7 +22,7 @@ static func groups(r: RunResult, items: ItemDatabase) -> Array:
 	for inst in r.safe_items:
 		_add(by[KEPT], inst, UiText.t("loss_ledger.entrusted"))
 	for inst in r.sacrifice_items:
-		_add(by[KEPT], inst, UiText.t("loss_ledger.tucked" if String(r.destinations.get(inst.uid, {}).get("by", "")) == FalseBottom.KEY else "loss_ledger.sacrificed"))
+		_add(by[KEPT], inst, UiText.t("loss_ledger.sacrificed"))
 	for inst in r.homed_items:
 		_add(by[KEPT], inst, UiText.t("loss_ledger.homed"))
 	var routes: Dictionary = r.parcel_plan.get("routes", {})

@@ -47,12 +47,12 @@ static func run_solo_rows(t: TestCase) -> void:
 		buckler.set_benched(false)
 		board.remove(buckler.uid)
 		Bags._put(board, db, &"bag_small", Vector2i(3, 0))
-		var plating := Bags._put(board, db, &"brass_plating", Vector2i(2, 0), 1)
+		var plating := Bags._put(board, db, &"shortsword", Vector2i(2, 0), 1)     # 一格在孤王，两格在小包
 		if plating != null:
 			text = _plain(BuildTip.rows(plating, board))
 			t.check(text.contains(UiText.t("build.why_straddle") % Names.of_item(plating)), "%s：跨包点名（%s）" % [code, text])
 		else:
-			t.check(false, "%s：放不下跨包护板" % code)
+			t.check(false, "%s：放不下跨包短剑" % code)
 	UiText.lang = lang
 
 

@@ -2148,7 +2148,7 @@ func show_page(i: int) -> void:
 	if _page == 1:
 		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
 			say_once(&"guide_stash_seen", UiText.t("guide.stash"), "warehouse")
-		var things := FirstMetNote.board_things(flow, board, _board_view, true)     # HINT-01
+		var things := FirstMetNote.board_things(flow, board, _board_view)     # HINT-01
 		if flow.book_open():
 			things.append([CodexMet.BOOK, FirstMetNote.rect_of.bind(_book_key)])
 		FirstMetNote.offer(self, flow, things)
@@ -3378,17 +3378,13 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 				_reserve_uid = uid
 				_sync_bar_heads())
 			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
-		if BagFoldBox.offers(inst.def, tune_levels()):     # TECH-FOLD-01 / TECH-TUNE-01 / STRAP-01：一项都没研究就没有这颗
+		if BagFoldBox.offers(inst.def, tune_levels()):     # TECH-FOLD-01 / TECH-TUNE-01：一项都没研究就没有这颗
 			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
 			if _preset_uids.has(uid):
 				ItemActions.disable(fold, UiText.t("fold.why_loan"))
 			elif BagFoldBox.pages(inst, tune_levels()).is_empty():
 				ItemActions.disable(fold, UiText.t("fold.why_" + (BagFold.bag_why(inst) if BagFold.bag_why(inst) != "" else BagFold.X_BAG)))
 			out.append(fold)
-		if not _preset_uids.has(uid):
-			var bottom := FalseBottom.action(board, inst, TechService.level(flow.meta, FalseBottom.TECH), save)     # TECH-NEW-01
-			if bottom != null:
-				out.append(bottom)
 		var late := Stagger.action(board, inst, TechService.level(flow.meta, Stagger.TECH))     # STAGGER-01
 		if late != null:
 			out.append(late)
@@ -3407,7 +3403,7 @@ func _sync_stack() -> void:
 
 ## 改包的三项各研究到几级
 func tune_levels() -> Dictionary:
-	return {BagTune.FOLD: flow.meta.fold_level, BagTune.BALLAST: flow.meta.ballast_level, BagTune.LINING: flow.meta.lining_level, BagTune.STRAP: flow.meta.strap_level}
+	return {BagTune.FOLD: flow.meta.fold_level, BagTune.BALLAST: flow.meta.ballast_level, BagTune.LINING: flow.meta.lining_level}
 
 
 ## TECH-FOLD-01：开改包那一块（没研究、不是能折的包 = 开不了）

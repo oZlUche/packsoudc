@@ -6,7 +6,7 @@
   },
   "category": "bag",
   "group": "bag_more",
-  "order": 15,
+  "order": 14,
   "text": "各自研究以后，在备战页右键一只普通的矩形包，点【改包】。一只包只能用一种，随时能换回来。\n\n{b}折角{/b}：把一个角格挪到包的外侧，给形状古怪的东西让位。格数不变。\n{b}配重扣{/b}：两件普通材料贴住包的相对两边，两件一起减重。轻重越接近，减得越多。\n{b}转向衬板{/b}：给包里一件东西垫上，只转它的箭头，东西不动。",
   "texts": {
     "en": "Each is researched on its own. On the preparation page, right-click a plain rectangular bag and choose Modify. A bag takes one at a time, and you can undo it freely.\n\n{b}Fold{/b} moves a corner cell to the outside of the bag to fit odd shapes. The bag keeps its size.\n{b}Counterweight Buckles{/b} lighten two ordinary materials set against opposite sides. The closer their weights, the more you save.\n{b}Turning Liner{/b} goes under one item and turns only its arrows."

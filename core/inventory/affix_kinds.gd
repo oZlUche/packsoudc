@@ -151,7 +151,7 @@ static func neighbours(board: GridInventory, uid: int, fighters: Array[int]) -> 
 	return out
 
 
-## 联动条现在成不成立：{ok, with 挨着的那一件的编号, why 差什么（`apart` 没挨着 / `loose` 自己不整个在一只包里 / `same` 挨着的在同一只包里 / `straddle` 挨着的不整个在一只包里）}
+## 联动条现在成不成立：{ok, with 挨着的那一件的编号, why 差什么（`apart` 没挨着 / `loose` 自己不算在哪只包里 / `same` 挨着的在同一只包里 / `straddle` 挨着的不算在哪只包里）}
 static func link(board: GridInventory, uid: int, id: StringName, fighters: Array[int]) -> Dictionary:
 	var home := board.bag_of(uid)
 	if id == SEAM and home == GridInventory.EMPTY_UID:

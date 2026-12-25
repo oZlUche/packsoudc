@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"bag"
 group = &"bag_more"
-order = 17
+order = 16
 text = "武器、盾、防具和饰物会记着自己的事：从哪里得到，最出彩的一场，上回怎么回来的。在道具说明里看【刻痕】。
 
 它不改变属性和价钱。同名的两件各记各的。"

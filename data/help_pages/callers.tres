@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"meta"
 group = &"camp_people"
-order = 22
+order = 23
 text = "出征回来，营地门口有时会站着一个人。点他，听他说完，再决定怎么办。
 
 有的要东西，有的留下点什么，有的会改变你下一趟。不理他也没关系，下次回来他就走了。"

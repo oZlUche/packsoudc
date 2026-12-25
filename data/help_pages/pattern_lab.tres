@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"bag"
 group = &"bag_more"
-order = 16
+order = 15
 text = "研究以后，能给一张配方把料先留出来，留着的料别处不会动用。
 
 再研究一级，缺一份普通辅料时，可以拿两份同档、同类的顶上。"

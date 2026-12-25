@@ -1,0 +1,37 @@
+{
+  "id": "camp_fair",
+  "display_name": "大集",
+  "display_names": {
+    "en": "Camp Fair"
+  },
+  "category": "meta",
+  "group": "camp_place",
+  "order": 22,
+  "text": "隔几次出征，营地门口会来一回大集，下次出征就散。集市页写着还要等几次。\n\n每回来 {rule:fair_picks} 个摊子，不一定是哪几个：磨刀的能换词条，换种子的有你没种过的，还有套圈、抬重、说书、卖糖的。每个摊子一回只能逛一次，想好再下手。",
+  "texts": {
+    "en": "Every few runs a fair sets up outside camp, and it leaves on your next run. The Market page shows how long until the next one.\n\n{rule:fair_picks} stalls come each time, never the same mix. The Grinder replaces an affix, the Seed Trader has seeds you've never planted, and there are ring toss, lifting, stories and candy. You get one go at each stall, so choose well."
+  },
+  "related": [
+    "market",
+    "front_stall",
+    "affix_work",
+    "gallery"
+  ],
+  "aliases": [
+    "营地大集",
+    "庙会",
+    "赶集",
+    "磨刀",
+    "换种子",
+    "套圈",
+    "抬重",
+    "说书",
+    "卖糖",
+    "画像",
+    "称重",
+    "festival",
+    "ring toss",
+    "fair"
+  ],
+  "pace": "camp_fair"
+}

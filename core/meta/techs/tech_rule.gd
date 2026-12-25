@@ -19,4 +19,4 @@ func describe_level(level: int, _buff_defs: Dictionary = {}) -> String:
 
 
 func applies_next_run() -> bool:
-	return rule in ["waymark", "stagger", "rehearsal", "quick_release", "spare_handles"]
+	return rule in ["waymark", "stagger", "rehearsal", "quick_release"]

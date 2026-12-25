@@ -11,6 +11,10 @@ const MAX_LEVEL := 3
 const STEP_SEC := 0.25
 const TAGS: Array[StringName] = [&"weapon", &"instrument"]
 
+## 作者 2026-12-24：暂时先关闭，重开就改回 true。关着时：科技树上没有这一项（研究过的退见识）、没有按钮、百科页收起来；
+## 调过的武器记号留着不动，但第一次照常出手。测试运行器打开它，各套件照旧测规则，关着的样子在 test_closed_mechanics.gd
+static var enabled := false
+
 
 ## [param level] 级最多挪几个 0.25 秒
 static func most(level: int) -> int:
@@ -23,7 +27,7 @@ static func limit(level: int) -> int:
 
 
 static func steps_of(inst: ItemInstance) -> int:
-	return int(inst.state[KEY]["n"]) if inst != null and inst.state.has(KEY) else 0
+	return int(inst.state[KEY]["n"]) if enabled and inst != null and inst.state.has(KEY) else 0
 
 
 static func seconds_of(inst: ItemInstance) -> float:
@@ -95,7 +99,7 @@ static func next_of(inst: ItemInstance, level: int) -> int:
 
 ## 悬浮窗上那一颗；不能调的件、没研究 = null。[param after] 改完叫（存档、刷新）
 static func action(c: ItemContainer, inst: ItemInstance, level: int, after: Callable = Callable()) -> ItemActions.Action:
-	if level <= 0 or inst == null or not fits(inst.def):
+	if not enabled or level <= 0 or inst == null or not fits(inst.def):
 		return null
 	var n := next_of(inst, level)
 	var a := ItemActions.make(&"stagger", UiText.t("stagger.normal") if n == 0 else UiText.t("stagger.late") % sec(n * STEP_SEC), func():
