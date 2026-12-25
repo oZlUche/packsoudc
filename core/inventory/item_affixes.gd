@@ -290,11 +290,24 @@ static func room_possible(def: ItemDef, db: ItemDatabase, min_free: int) -> bool
 			continue     # 只收别的东西的包（箭囊、药水带）装不进它
 		if bag.shape.cell_count() < need:
 			continue
-		var room := bag.shape.size_rotated(0)
-		for rot in 4:
-			var sz := def.shape.size_rotated(rot)
-			if sz.x <= room.x and sz.y <= room.y:
-				return true
+		if _fits_whole(def.shape, bag.shape):
+			return true
+	return false
+
+
+## 道具（任一朝向）能不能整件落在包的格子里。按真实格子比，不看外框：壳包外框够长，中间有缺口就放不下
+static func _fits_whole(item: ItemShape, bag: ItemShape) -> bool:
+	var has := {}
+	for c in bag.cells_rotated(0):
+		has[c] = true
+	var room := bag.size_rotated(0)
+	for rot in 4:
+		var sz := item.size_rotated(rot)
+		var cells := item.cells_rotated(rot)
+		for y in range(room.y - sz.y + 1):
+			for x in range(room.x - sz.x + 1):
+				if cells.all(func(c: Vector2i) -> bool: return has.has(c + Vector2i(x, y))):
+					return true
 	return false
 
 
