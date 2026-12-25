@@ -8,8 +8,7 @@ extends RefCounted
 
 const POWER := &"power"
 const WAIT := &"wait"
-const HURT := &"hurt"
-const VIEWS: Array[StringName] = [POWER, WAIT, HURT]
+const VIEWS: Array[StringName] = [POWER, WAIT]
 ## 画曲线的两种
 const POOLS: Array[StringName] = [BattleStats.RES_HP, BattleStats.RES_STAMINA]
 

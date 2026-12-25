@@ -107,6 +107,8 @@ var bronze: bool = false
 var columns: bool = false
 ## 三栏：棋盘能占多高（战前屏给收藏家让出两行，这里照样让）
 var board_room := DuelLayout.BOARD_ROOM
+## 回放簿给：每边棋盘最多占多宽多高（零 = 不管，照 [constant LOG_BOARD_SCALE]）。给了就在各自那一半里居中
+var board_box := Vector2.ZERO
 ## 三栏：中间一栏，伤害统计占上面几成、离两边多少
 const METER_SHARE := 0.42
 const MID_PAD := 12
@@ -442,6 +444,11 @@ func add_mid(c: Control) -> void:
 	c.size_flags_stretch_ratio = METER_SHARE / (1.0 - METER_SHARE)
 
 
+## 棋盘下面加一样（回放簿：不在哪一格上的那几样伤害）
+func add_under_board(side: int, c: Control) -> void:
+	_plate_slots[side].get_parent().add_child(c)
+
+
 ## 三栏：[param side] 那一栏里名牌下面的整块（生命条到棋盘），战报盖在这里（本控件坐标）
 func under_plate(side: int) -> Rect2:
 	var col := _plate_slots[side].get_parent() as Control
@@ -455,6 +462,12 @@ func board_scale() -> float:
 	if columns:
 		var rows: Array = _boards.map(func(b: InventoryView) -> int: return b.inventory.size.y if b.inventory != null else 1)
 		return DuelLayout.cell_for(rows, board_room) / InventoryView.CELL
+	if board_box != Vector2.ZERO:
+		var most := Vector2i.ONE
+		for b in _boards:
+			if b.inventory != null:
+				most = most.max(b.inventory.size)
+		return minf(1.0, floorf(minf(board_box.x / most.x, board_box.y / most.y)) / InventoryView.CELL)
 	return LOG_BOARD_SCALE if bronze else BOARD_SCALE     # 作者 11-07：战记开关不改棋盘大小 —— 铜面板里一直是 2/3
 
 
@@ -1183,7 +1196,7 @@ func _build() -> void:
 
 	var arena := UiTheme.hbox(0 if columns else 16)
 	root.add_child(arena)
-	if columns:
+	if columns or board_box != Vector2.ZERO:
 		arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for i in 2:
 		var col := UiTheme.vbox(6 if bronze and not columns else 8)
@@ -1211,7 +1224,7 @@ func _build() -> void:
 		var slot := Control.new()
 		slot.visible = false
 		slot.mouse_filter = Control.MOUSE_FILTER_PASS
-		if columns:     # 棋盘在这一栏里居中
+		if columns or board_box != Vector2.ZERO:     # 棋盘在这一栏里居中
 			var seat := CenterContainer.new()
 			seat.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			seat.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1265,7 +1278,7 @@ func _build() -> void:
 		_log_box.add_child(_ticker)
 	if not columns:
 		_log_box.resized.connect(_fit_ticker_rows)
-	if bronze and not columns:
+	if bronze and not columns and board_box == Vector2.ZERO:
 		var spacer := Control.new()     # 157 补充一：剩下的高让给棋盘，控制条压在底下
 		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -74,13 +74,14 @@ static func lines(result: BattleResult, names: Array, item_names: Array = [], lo
 	return out
 
 
-## 收尾战报：几秒、双方各造成多少（日志里伤害的数逐条累加，治疗不算）、谁打倒了谁
+## 收尾战报：几秒、双方各造成多少（日志里的伤害加起来，治疗不算）、谁打倒了谁
 static func report(result: BattleResult, names: Array) -> String:
 	var dealt := [0, 0]     # 下标 = 打出的一方
 	for e in result.log:
 		var ev := e as BattleEvent
 		if ev.name == BattleEvent.DAMAGE and ev.side >= 0 and ev.side <= 1 and ev.get_int(&"amount") > 0:
-			dealt[1 - ev.side] += StatMath.to_int(ev.get_int(&"amount"))
+			dealt[1 - ev.side] += ev.get_int(&"amount")
+	dealt = [StatMath.to_int(dealt[0]), StatMath.to_int(dealt[1])]     # 加完再取整：逐条取整会多出来，和统计、掉的血对不上
 	var end := UiText.t("battle.draw")
 	if not result.is_draw():
 		end = UiText.t("battle.defeated") % [names[result.winner], names[1 - result.winner]]

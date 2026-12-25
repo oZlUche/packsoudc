@@ -214,7 +214,8 @@ static func frame_prebattle_and_replay(t: TestCase, root: Window) -> void:
 	for e in result.log:
 		var ev := e as BattleEvent
 		if ev.name == BattleEvent.DAMAGE and ev.get_int(&"amount") > 0:
-			dealt[1 - ev.side] += StatMath.to_int(ev.get_int(&"amount"))
+			dealt[1 - ev.side] += ev.get_int(&"amount")
+	dealt = [StatMath.to_int(dealt[0]), StatMath.to_int(dealt[1])]
 	var report := view.report()
 	t.check(report.contains("我造成 %d、承受 %d" % [dealt[0], dealt[1]]) and report.contains("秒"), "战报：%s" % report)
 	t.check(screen.verdict_shown(), "胜负写上了")

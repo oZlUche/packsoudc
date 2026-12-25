@@ -1,4 +1,4 @@
-## LOSS-01 截图：战败结算的【看看这一场】、三样各一张、拖到一半、没有对手棋盘的一场
+## LOSS-01 截图：战败结算的【看看这一场】、回放、出力、等耐力各一张、拖到一半、没有对手棋盘的一场
 ##   xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --resolution 1600x900 --script res://tools/loss_01_shot.gd -- <目录> zh|en small|medium|large
 extends SceneTree
 
@@ -34,11 +34,12 @@ func _go(lang: String, size: String) -> void:
 	while not page is GameScreen:
 		page = page.get_parent()
 	page.recap_key.pressed.emit()
-	var sheet: FightRecapSheet = page.recap
-	for id in FightRecap.VIEWS:
-		sheet.show_view(id)
+	var book: ReplayBookScreen = game.replays()
+	for id in ReplayBookScreen.VIEWS:
+		book.show_view(id)
 		await _shot(String(id))
-	sheet.show_at(int(sheet.recap.duration * 0.5))
+	book.show_view(FightRecap.POWER)
+	book.view.seek(StatMath.to_float(book.recap.duration) * 0.5)
 	await _shot("half")
 	T.done(game)
 	quit()

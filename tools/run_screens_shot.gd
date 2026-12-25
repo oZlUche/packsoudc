@@ -130,6 +130,13 @@ func _prebattle() -> void:
 		await _shot("prebattle_%s_%s" % [row[2], row[1]], 30)
 
 
+## 战前：下雨、下雪那一行（英文长，会折行）
+func _weather() -> void:
+	for kind in ["rainfall", "snowfall"]:
+		await _enter({"kind": "elite", "id": "tusk_boar", "character": "andreus", "weather": kind})
+		await _shot("prebattle_" + kind, 30)
+
+
 ## 开战过场和战斗中
 func _battle() -> void:
 	await _enter({"kind": "elite", "id": "tusk_boar", "character": "andreus", "coins": 85})
@@ -160,6 +167,7 @@ func _report() -> void:
 		UiText.lang = lang
 		root.size = SIZE
 		await _wait(5)
+		game.base()._rules.hide()     # 新存档地图上那张规则卡垫在底下，会把顶端栏压暗
 		var screen = game.overlay()
 		screen.view().skip_to_end()
 		await _wait(20)
@@ -222,3 +230,27 @@ func _settings() -> void:
 		up = up.get_parent()
 	(up as ScrollContainer).ensure_control_visible(key)
 	await _shot("settings", 30)
+
+
+## 回放簿：回放、出力、等耐力
+func _replay() -> void:
+	root.size = SIZE
+	await _wait(3)
+	var lang := UiText.lang
+	game = preload("res://tests/ui/test_loss_01.gd").fight(root, 900.0)
+	flow = game.flow
+	UiText.lang = lang
+	root.size = SIZE
+	await _wait(5)
+	game.base()._rules.hide()
+	game.overlay().view().skip_to_end()
+	game.open_replays("")
+	var book: ReplayBookScreen = game.replays()
+	await _wait(10)
+	book.view.seek(5.4)
+	await _shot("replay_play", 5)
+	book.view.toggle_play()
+	book.show_view(FightRecap.POWER)
+	await _shot("replay_power", 5)
+	book.show_view(FightRecap.WAIT)
+	await _shot("replay_wait", 5)

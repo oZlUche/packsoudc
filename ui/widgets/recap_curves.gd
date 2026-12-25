@@ -22,6 +22,8 @@ var at := 0:
 		at = v
 		queue_redraw()
 var _dragging := false
+## 画哪几条（回放簿只画生命）
+var pools: Array[StringName] = FightRecap.POOLS
 
 
 func _init() -> void:
@@ -31,11 +33,11 @@ func _init() -> void:
 
 
 func lanes() -> Array[StringName]:
-	return FightRecap.POOLS.filter(func(k: StringName) -> bool: return recap != null and recap.has_pool(k))
+	return pools.filter(func(k: StringName) -> bool: return recap != null and recap.has_pool(k))
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2(720, lanes().size() * (LANE + GAP) + FOOT)
+	return Vector2(480, lanes().size() * (LANE + GAP) + FOOT)
 
 
 func _width() -> float:
