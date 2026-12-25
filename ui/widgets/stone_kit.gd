@@ -10,6 +10,7 @@ const BRASS := Color("c9a04e")
 const GOLD := Color("ffc928")
 const RED := Color("b8432f")
 const RULE := Color(0.788, 0.627, 0.306, 0.45)
+const WOOD_FRAME := "kit/unify/wood_frame"
 const TAG_FONT := 18
 const HEAD_FONT := 15
 const ROW_FONT := 16
@@ -18,6 +19,13 @@ const ROW_FONT := 16
 ## 浅石框（窗、页的外框）；内边距 [param content]，-1 = 按图边
 static func frame(content: int = -1) -> StonePanel:
 	var p := StonePanel.new()
+	if UiTheme.has_art(WOOD_FRAME):     # 界面统一（作者 12-25）：营地各页的外框换成木板，木纹平铺不拉伸
+		UiTheme.stone(p, WOOD_FRAME, content)
+		var box := p.get_theme_stylebox("panel") as StyleBoxTexture
+		if box != null:
+			box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+			box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+		return p
 	UiTheme.stone(p, UiTheme.ART_STONE_FRAME, content)
 	return p
 
