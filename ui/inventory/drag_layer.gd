@@ -141,6 +141,8 @@ const SNAP_BACK_CELLS := 0.5
 var _payload: Dictionary = {}
 ## MOD-668：手上这件是被顶出来的 —— 顶它的那一下怎么退回去（[method _swap_point]）；空 = 不是
 var _swap: Dictionary = {}
+## 手上这件是换了样子才拿起来的（[method grab_reshaped]）：放回原处之前先变回去
+var _reshaped: Callable = Callable()
 ## 402：整组拖（框选了两件以上、按在其中一件上）：`[{inst, origin, rot, off}]`，off = 这件落点 − 领头那件（[member _inst]）落点。
 ## 空 = 单件。整组只进格子（全都放得进空位才放，不顶替）或整组到地上；别处一律整组弹回
 var _group: Array = []
@@ -357,6 +359,45 @@ func grab_free(inst: ItemInstance, home: ItemContainer, home_at: Vector2i, home_
 	queue_redraw()
 	AudioHub.play(SfxMaterial.pick_cue(inst.def))     # 206
 	drag_started.emit(inst.uid)
+
+
+## 换个样子再上手：从 [param home] 拿下来，叫 [param reshape]，拿在手上；没放成就叫 [param undo]，照原样放回原处。
+## 新样子在原地放不下时用（[method fold_action]）
+func grab_reshaped(inst: ItemInstance, home: GridInventory, reshape: Callable, undo: Callable) -> bool:
+	if is_dragging() or not is_live(self) or inst == null or home == null or home.get_item(inst.uid) != inst or home.is_locked(inst.uid):
+		return false
+	if grab_filter.is_valid() and not bool(grab_filter.call(inst, home)):
+		grab_refused.emit(inst.uid)
+		return false
+	var at := inst.origin
+	var rot := inst.rotation
+	_inst = inst     # 同 [method _on_grab_requested]：先记「正在拖」再拿走
+	_source = home
+	var taken := home.remove(inst.uid)
+	_inst = null
+	_source = null
+	if taken == null:
+		return false
+	reshape.call()
+	grab_free(inst, home, at, rot, Vector2i.ZERO)
+	_reshaped = undo
+	return true
+
+
+## 【折起来】/【展开】那颗按钮；不能折的 = null。原地换得了就原地换，放不下拿在手上让玩家摆。[param after] 原地换完叫（存档、刷新）
+func fold_action(box: GridInventory, inst: ItemInstance, after: Callable = Callable()) -> ItemActions.Action:
+	if box == null or not WeaponFold.can(inst):
+		return null
+	var on := not WeaponFold.is_folded(inst.def)
+	var act := ItemActions.make(&"half", UiText.t("half.fold" if on else "half.unfold"), func():
+		if WeaponFold.turn_in_place(box, inst, on):
+			if after.is_valid():
+				after.call()
+		else:
+			grab_reshaped(inst, box, WeaponFold.turn.bind(inst, on), WeaponFold.turn.bind(inst, not on)))
+	if on:
+		act.reason = UiText.t("half.tip")
+	return ItemActions.disable(act, refused_notice(box, inst.uid)) if box.is_locked(inst.uid) else act
 
 
 func _input(event: InputEvent) -> void:
@@ -1560,6 +1601,9 @@ func _restore() -> void:
 	if not _group.is_empty():
 		_restore_group()
 		return
+	if _reshaped.is_valid():
+		_reshaped.call()
+		_reshaped = Callable()
 	if _source is ItemStash:
 		if (_source as ItemStash).insert(_inst, _src_index, _src_spot):
 			(_source as ItemStash).landing_from[_inst.uid] = false     # 134：放回原处不算落地
@@ -1604,7 +1648,7 @@ func _swap_point(target: ItemContainer) -> Dictionary:
 		row[0].origin = row[1]
 		row[0].container_id = row[2]
 	return {"undo": undo, "held": held, "inst": _inst, "payload": _payload, "source": _source, "origin": _src_origin, "rot": _src_rot,
-		"index": _src_index, "spot": _src_spot, "tilt": _src_tilt, "before": _swap}
+		"index": _src_index, "spot": _src_spot, "tilt": _src_tilt, "reshaped": _reshaped, "before": _swap}
 
 
 ## MOD-668：被顶出来的这件哪儿都放不下 —— 整个交换退回：它回原位，顶它的那件也回拿起前的地方。
@@ -1626,6 +1670,7 @@ func _undo_swap() -> bool:
 	_src_index = _swap["index"]
 	_src_spot = _swap["spot"]
 	_src_tilt = _swap["tilt"]
+	_reshaped = _swap["reshaped"]
 	_swap = _swap["before"]
 	_restore()
 	return true
@@ -1665,6 +1710,7 @@ func _end_drag() -> void:
 	_src_px = null
 	_payload = {}
 	_swap = {}
+	_reshaped = Callable()
 	set_process_input(false)
 	UiCursor.set_drag(false)     # 157：光标还原
 	_show_footprints(false)

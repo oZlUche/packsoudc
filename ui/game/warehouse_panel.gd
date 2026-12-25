@@ -450,7 +450,11 @@ func board_actions(uid: int) -> Array:
 	var quick := ItemActions.make(&"quick", UiText.t("act.to_rack" if bag else "act.store"), func(): quick_move(_board_view, uid))
 	if bag and _meta.board.is_bag_with_contents(uid):
 		ItemActions.disable(quick, UiText.t("act.bag_full"))
-	return [quick, ItemActions.lock(inst, _meta.board, _saved)]
+	var out := [quick, ItemActions.lock(inst, _meta.board, _saved)]
+	var half := _drag.fold_action(_meta.board, inst, _saved)
+	if half != null:
+		out.append(half)
+	return out
 
 
 ## 仓库里一件：（[param with_quick] 且有带回来的背包时）摆上背包 → 锁定 | 锁定同类 → 出售 | 出售同类
@@ -471,6 +475,9 @@ func warehouse_actions(uid: int, with_quick: bool) -> Array:
 	var price_of := func(i: ItemInstance) -> int: return MetaState.sell_price_of(i, _flow.sell_ratio())
 	out.append(ItemActions.sell(inst, price_of.call(inst), seller))
 	out.append(ItemActions.sell_same(inst, _meta.warehouse, price_of, seller))
+	var half := _drag.fold_action(into as GridInventory, inst, _saved) if _drag != null else null
+	if half != null:
+		out.append(half)
 	return out
 
 

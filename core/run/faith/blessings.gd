@@ -121,7 +121,7 @@ static func bless_instance(inst: ItemInstance, db: ItemDatabase, faith_id: Strin
 	var v := variant_of(db, inst.def.id, faith_id)
 	if v == null:
 		return null
-	inst.def = v
+	inst.def = WeaponFold.folded_def(v) if WeaponFold.is_folded(inst.def) else v
 	return v
 
 

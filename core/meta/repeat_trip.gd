@@ -13,7 +13,7 @@ const LIMIT := &"limit"
 ## 每趟都会变、认不出「是不是同一件」的状态
 const PASSING: Array[String] = [ItemStory.KEY, ItemInstance.LOCKED_KEY, ItemInstance.BENCHED_KEY, ItemInstance.STACK_KEY, ItemInstance.RUNS_KEY,
 	ItemInstance.RUN_IN_KEY, ItemInstance.BASIS_KEY, ItemInstance.RESERVED_KEY, WearProfile.CHARGES_KEY, GrowthProfile.TICKS_KEY,
-	GrowthProfile.STAGE_KEY, GrowthProfile.BONUS_KEY, GrowthProfile.HONOR_KEY, Stagger.KEY]
+	GrowthProfile.STAGE_KEY, GrowthProfile.BONUS_KEY, GrowthProfile.HONOR_KEY, Stagger.KEY, WeaponFold.KEY]
 ## 一件最多列几个替代
 const SUBS := 4
 
@@ -38,6 +38,8 @@ static func row_of(inst: ItemInstance) -> Dictionary:
 		row["mark"] = mark
 	if inst.state.has(BoardStack.KEY):
 		row["top"] = true     # STACK-01：叠在别人上面
+	if WeaponFold.is_folded(inst.def):
+		row[WeaponFold.KEY] = true
 	return row
 
 
@@ -84,6 +86,8 @@ static func clean_row(e: Variant) -> Dictionary:
 		row["mark"] = e["mark"]
 	if e.get("top") == true:
 		row["top"] = true
+	if e.get(WeaponFold.KEY) == true:
+		row[WeaponFold.KEY] = true
 	return row
 
 
@@ -169,10 +173,13 @@ static func move_in(meta: MetaState, board: GridInventory, inst: ItemInstance, r
 	var page := meta.warehouse.page_of(inst.uid)
 	var origin := inst.origin
 	var rot := inst.rotation
+	var folded := WeaponFold.is_folded(inst.def)
 	if meta.warehouse.remove(inst.uid) == null:
 		return false
+	WeaponFold.turn(inst, row.get(WeaponFold.KEY) == true)     # 上回折着就折着摆
 	if put(board, inst, row):
 		return true
+	WeaponFold.turn(inst, folded)
 	if not meta.warehouse.place(inst, origin, rot, maxi(0, page)) and not meta.take_back(inst):
 		push_error("RepeatTrip: %s 放不回仓库" % inst.def.id)
 	return false
@@ -189,6 +196,7 @@ static func broken_links(board: GridInventory, missing: Array[Dictionary], items
 		if def == null:
 			continue
 		var ghost := ItemInstance.create_preview(def, int(row["rot"]), i + 1)
+		WeaponFold.turn(ghost, row.get(WeaponFold.KEY) == true)
 		if full.place(ghost, Vector2i(int(row["origin"][0]), int(row["origin"][1])), int(row["rot"])):
 			ghosts[ghost.uid] = i
 	if ghosts.is_empty():

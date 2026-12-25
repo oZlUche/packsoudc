@@ -140,6 +140,8 @@ static func first_times(spec: CombatantSpec) -> Dictionary:
 	var me := ctx.sides[0] as CombatantRuntime
 	for r: RuleRuntime in me.rules:
 		var at := RuleEngine.ready_at_of(r, RuleContext.create(ctx, me, r)) if me.item_late.has(r.source_uid) and r.buff == null and r.rule.trigger.is_self_driven() else -1
+		if at < 0 and r.rule.cadence is OnceLater and me.item_late.has(r.source_uid):
+			at = StatMath.from_float((r.rule.cadence as OnceLater).seconds)     # 折着的长枪开战那一刺
 		if at >= 0:
 			out[r.source_uid] = minf(StatMath.to_float(at), float(out.get(r.source_uid, INF)))
 	return out

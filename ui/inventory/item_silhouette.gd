@@ -33,7 +33,7 @@ static func of(def: ItemDef, rot: int) -> Dictionary:
 	# 地上层每个鼠标事件、每帧重绘都走到这里，以前每次都读一回
 	var tex := ItemPainter.art_of(def) if ItemPainter.art_available() else null
 	if tex != null:
-		var akey := "art|%s%s|%d" % [def.id, def.get_meta(BagFold.META)["moves"] if def.has_meta(BagFold.META) else "", rot]     # TECH-FOLD-01：折过的包各有各的轮廓
+		var akey := "art|%s%s|%d" % [def.id, def.get_meta(BagFold.META)["moves"] if def.has_meta(BagFold.META) else ("|half" if WeaponFold.is_folded(def) else ""), rot]     # TECH-FOLD-01：折过的包各有各的轮廓
 		if not _cache.has(akey):
 			var img := tex.get_image()
 			if img != null:

@@ -1,6 +1,6 @@
 ## BOOK-01 摆法册（docs/plans/2026-12-24-layout-book.md）：记住背包怎么摆的，备战时照着摆回来，局内只给看影子。
 ##
-## 一页 {name, rows}，一行 {id, origin, rot, top?, fold?}：包在前、东西在后，不记词条和附魔。
+## 一页 {name, rows}，一行 {id, origin, rot, top?, fold?, half?}：包在前、东西在后，不记词条和附魔。
 ## `fold` = 折角（[member BagFold.KEY] 那份）。「上次赢的」（[member won]）另放，不占页数
 extends RefCounted
 
@@ -110,7 +110,15 @@ static func _spot(row: Dictionary) -> Vector2i:
 
 
 static func same_fold(inst: ItemInstance, row: Dictionary) -> bool:
-	return inst.state.get(BagFold.KEY, []) == row.get(FOLD, [])
+	return inst.state.get(BagFold.KEY, []) == row.get(FOLD, []) and WeaponFold.is_folded(inst.def) == bool(row.get(WeaponFold.KEY, false))
+
+
+## 换成这一行记的折法：包折角，长武器对折
+static func _refold(inst: ItemInstance, row: Dictionary) -> void:
+	if inst.def.is_bag:
+		BagFold.remake(inst, row.get(FOLD, []))
+	else:
+		WeaponFold.turn(inst, bool(row.get(WeaponFold.KEY, false)))
 
 
 ## 画影子用的那一件（不进任何容器）；这种东西已经没有了 = null
@@ -121,6 +129,7 @@ static func ghost(row: Dictionary, db: ItemDatabase) -> ItemInstance:
 	var inst := ItemInstance.create_preview(def, int(row["rot"]), 1)
 	if row.has(FOLD):
 		BagFold.set_moves(inst, row[FOLD])
+	WeaponFold.turn(inst, bool(row.get(WeaponFold.KEY, false)))
 	inst.origin = _spot(row)
 	inst.rotation = int(row["rot"])
 	return inst
@@ -188,7 +197,7 @@ static func _plan(meta: MetaState, board: GridInventory, rows: Array, movable: D
 			var copy := inst.layout_copy()
 			copy.state.erase(BoardStack.KEY)
 			if not same_fold(copy, row):
-				BagFold.remake(copy, row.get(FOLD, []))
+				_refold(copy, row)
 			if not BoardStack.put(trial, copy, _spot(row), int(row["rot"]), row.get(TOP, false)):
 				inst = null
 				why = RepeatTrip.NO_ROOM
@@ -236,6 +245,8 @@ static func _rank(inst: ItemInstance, row: Dictionary) -> Array:
 static func _can_fold(inst: ItemInstance, row: Dictionary, level: int) -> bool:
 	if same_fold(inst, row):
 		return true
+	if not inst.def.is_bag:
+		return WeaponFold.can(inst)
 	var want: Array = row.get(FOLD, [])
 	return want.is_empty() or BagTune.kind_of(inst) in ["", BagTune.FOLD] and BagFold.can_remake(inst, want, level)
 
@@ -268,8 +279,8 @@ static func _carry_out(meta: MetaState, board: GridInventory, plan: Dictionary) 
 			var inst: ItemInstance = plan["got"][i]
 			var row: Dictionary = plan["rows"][i]
 			if not same_fold(inst, row):
-				folds[inst] = (inst.state.get(BagFold.KEY, []) as Array).duplicate(true)
-				BagFold.remake(inst, row.get(FOLD, []))
+				folds[inst] = {FOLD: (inst.state.get(BagFold.KEY, []) as Array).duplicate(true), WeaponFold.KEY: WeaponFold.is_folded(inst.def)}
+				_refold(inst, row)
 			inst.state.erase(BoardStack.KEY)
 			if not BoardStack.put(board, inst, _spot(row), int(row["rot"]), row.get(TOP, false)):
 				push_error("LayoutBook: %s 副本上摆得下、真棋盘摆不下" % inst.def.id)
@@ -298,7 +309,7 @@ static func _undo(meta: MetaState, board: GridInventory, homes: Array[Dictionary
 			if c.has_item(inst.uid):
 				c.remove(inst.uid)
 	for inst: ItemInstance in folds:
-		BagFold.remake(inst, folds[inst])
+		_refold(inst, folds[inst])
 	for bags: bool in [true, false]:     # 包先回去，叠在上面的最后
 		for top: bool in [false, true]:
 			for h in homes:

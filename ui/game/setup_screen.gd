@@ -3456,6 +3456,7 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		out.append(ItemActions.lock_same(inst, flow.meta.warehouse, save))
 		out.append(ItemActions.sell(inst, MetaState.sell_price_of(inst, flow.sell_ratio()), _sell_one))
 		out.append(ItemActions.sell_same(inst, flow.meta.warehouse, func(i: ItemInstance) -> int: return MetaState.sell_price_of(i, flow.sell_ratio()), _sell_one))
+		_add_fold(out, from as GridInventory, inst)
 	elif from == stash:
 		quick.label = UiText.t("act.to_board")
 		if board != null and not _allow_drop(inst, board):
@@ -3494,12 +3495,22 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			elif BagFoldBox.pages(inst, tune_levels()).is_empty():
 				ItemActions.disable(fold, UiText.t("fold.why_" + (BagFold.bag_why(inst) if BagFold.bag_why(inst) != "" else BagFold.X_BAG)))
 			out.append(fold)
+		_add_fold(out, board, inst)
 		var late := Stagger.action(board, inst, TechService.level(flow.meta, Stagger.TECH))     # STAGGER-01
 		if late != null:
 			out.append(late)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
+
+
+## 长武器的【折起来】/【展开】
+func _add_fold(out: Array, box: GridInventory, inst: ItemInstance) -> void:
+	var act := _drag.fold_action(box, inst, func():
+		flow.save_meta()
+		_refresh())
+	if act != null:
+		out.append(act)
 
 
 ## STACK-01：这块棋盘能共用几格、挑的这张图让不让新叠
