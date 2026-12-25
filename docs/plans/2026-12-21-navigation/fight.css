@@ -1,0 +1,17 @@
+.plate>img{padding:3px;border-radius:50%;background:#7d9488}
+.plate{display:flex;align-items:center;gap:11px;height:50px}
+.bar{position:relative;height:22px;border:1px solid #9fb2a6;border-radius:4px;background:#dfe6dc;overflow:hidden}
+.bar span{position:absolute;inset:0 auto 0 0}.bar.hp span{background:#b8574a}.bar.st{height:18px}.bar.st span{background:#c59a45}
+.bar b{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:14px;color:#1d322b;background:#fffefac9;padding:0 6px;border-radius:3px;line-height:15px}
+.bar em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:650;font-size:15px;color:#7c2f22}
+.chip img{padding:2px;border-radius:3px;background:#3b5950}
+.chips{display:flex;gap:7px;height:30px;align-items:center}
+.chip{display:flex;align-items:center;gap:3px;padding:1px 7px 1px 3px;border:1px solid #c5d3c7;border-radius:4px;background:#f2f5ee;font-size:15px;font-variant-numeric:tabular-nums}
+.timeline{position:relative;flex:1;margin:0 10px;height:38px;cursor:pointer;touch-action:none}
+.timeline::before{content:'';position:absolute;left:0;right:0;top:16px;height:6px;border-radius:3px;background:#cfdacf}
+.timeline .done{position:absolute;left:0;top:16px;height:6px;border-radius:3px;background:#437864}
+.timeline .knob{position:absolute;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fffefa;border:4px solid #21574e}
+.timeline u{position:absolute;width:3px;margin-left:-1px}.timeline u.mine{bottom:23px;background:#45856b}.timeline u.foe{top:23px;background:#b8574a}.timeline u.ahead{opacity:.3}
+.meter{display:grid;gap:7px}.meter div{display:grid;grid-template-columns:minmax(0,1fr) 46px 56px;gap:3px 6px;font-size:15px}
+.meter span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meter b,.meter small{text-align:right}.meter s{grid-column:1/-1;height:4px;border-radius:2px;background:#e1e8de;text-decoration:none}.meter s::before{content:'';display:block;height:100%;width:var(--p);background:#437864;border-radius:2px}
+.log{font-size:14px;line-height:1.5}.log p{display:grid;grid-template-columns:42px 1fr;gap:4px;padding:3px 2px;border-bottom:1px solid #e6ebe2}.log time{color:#6d8176;font-variant-numeric:tabular-nums}

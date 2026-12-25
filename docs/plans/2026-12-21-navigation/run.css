@@ -1,0 +1,40 @@
+/* 局内五处草图共用：画板、顶栏、面板、棋盘。色板与 exploration.css、preparation.css 相同 */
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:17px "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+button,a.btn{font:inherit;color:inherit;background:#fffefa;border:1px solid #aeb9b5;border-radius:4px;padding:7px 13px;cursor:pointer;text-decoration:none}
+button:hover:not(:disabled),button:focus-visible,a.btn:hover{outline:2px solid #b67a38;outline-offset:-2px}
+button:disabled{color:#65776c;background:#e6ebe5;cursor:default}
+.primary,a.btn.primary,button.active{background:#21574e;color:#fff;border-color:#21574e}
+h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:19px}h3{font-size:16px}small{font-size:14px;color:#5d7167}i{flex:1}
+[hidden]{display:none!important}
+aside{padding:9px 2%;font-size:14px;color:#e3eae6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+aside button{background:#283631;border-color:#75867b;padding:5px 12px;color:#e3eae6}aside button.active{background:#e8eee8;color:#234039}
+#wrap{margin:auto;position:relative;overflow:hidden}
+#ui{position:relative;transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 20px;display:grid;grid-template-rows:80px minmax(0,1fr);gap:14px;overflow:hidden}
+#ui>header{display:grid;grid-template-columns:1fr 230px 1fr;align-items:center;gap:18px;border-bottom:1px solid #6c857b}
+.line{display:flex;align-items:center;gap:10px}.end{justify-content:flex-end}
+.num,b,strong{font-variant-numeric:tabular-nums}
+.reading{padding:5px 11px;border:1px solid #bbcbbf;border-radius:5px;background:#fffefa;white-space:nowrap}
+.reading b{font-size:21px;color:#244b40}.reading small{display:block}
+.reading.low{background:#f4e5d6;border-color:#c99e80}.reading.low b{color:#8f4329}
+.reading.time{text-align:center}.track{height:5px;margin-top:4px;background:#dce7dc;border-radius:3px;overflow:hidden}.track span{display:block;height:100%;background:#437864}
+.panel{border:1px solid #bdcbc3;border-radius:6px;background:#fffefa;min-width:0;min-height:0;padding:11px}
+.muted{color:#5d7167}.bad{color:#8e482b}.good{color:#2e6951}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#8ba999 transparent;min-height:0}
+.icon{object-fit:contain;vertical-align:middle}
+.coin{width:19px;height:19px;object-fit:contain;vertical-align:-3px}
+/* 稀有度只用名称颜色和格底，和图鉴草图一致 */
+.r0{--r:#e7e9e1}.r1{--r:#d3e5d0}.r2{--r:#cfdeec}.r3{--r:#e0d3ea}.r4{--r:#f0e2bd}.r5{--r:#efcfc7}
+.board{--c:52px;position:relative;width:calc(var(--w)*var(--c));height:calc(var(--h)*var(--c));border:1px solid #879e90;background-color:#e0e6dd;background-image:linear-gradient(#c1cdbf 1px,transparent 1px),linear-gradient(90deg,#c1cdbf 1px,transparent 1px);background-size:var(--c) var(--c);background-position:-1px -1px;box-sizing:content-box;flex-shrink:0}
+.piece{position:absolute;left:calc(var(--x)*var(--c));top:calc(var(--y)*var(--c));width:calc(var(--pw)*var(--c));height:calc(var(--ph)*var(--c));padding:0;border:0;background:none;border-radius:0}
+.piece .cell{position:absolute;width:var(--c);height:var(--c);background:var(--r);opacity:.82;box-shadow:inset 0 0 0 1px #8fa39466}
+.piece img{position:absolute;left:50%;top:50%;object-fit:contain;pointer-events:none}
+.piece .say{position:absolute;inset:2px;display:grid;place-items:center;font-size:13px;text-align:center;color:#40584d}
+.piece .veil{position:absolute;left:0;right:0;bottom:0;background:#20392f73;pointer-events:none}
+.bagpiece{position:absolute;left:calc(var(--x)*var(--c));top:calc(var(--y)*var(--c));width:calc(var(--pw)*var(--c));height:calc(var(--ph)*var(--c));pointer-events:none}
+.bagpiece .cell{position:absolute;width:var(--c);height:var(--c);background:#cdd6b6}
+.piece.picked{outline:3px solid #b07936;outline-offset:-1px;z-index:3}
+.piece .tag{position:absolute;right:1px;bottom:1px;padding:0 4px;border-radius:3px;background:#234e41;color:#fff;font-size:12px;line-height:17px;z-index:2}
+.piece .fill{position:absolute;left:0;right:0;bottom:0;background:#b0793699;pointer-events:none}
+.dim{opacity:.42}
+.dialog{position:absolute;inset:0;display:grid;place-items:center;background:#152b24a3;z-index:10}.dialog section{background:#fffefa;padding:24px;border:1px solid #b9cbbf;border-radius:6px;width:460px}.dialog p{margin:14px 0}
+#tip{position:absolute;z-index:20;max-width:300px;padding:9px 12px;border-radius:5px;background:#233e35;color:#fffefa;font-size:15px;line-height:1.5;pointer-events:none}
