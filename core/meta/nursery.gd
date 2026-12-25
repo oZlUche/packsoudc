@@ -5,11 +5,10 @@
 ##
 ## - 一次有实际探索的正式出征结算推进一格（胜败都算，[method advance]，和这一局的其他结果同一次并入，按局号防重复）；
 ##   重载、没走出起点的空跑、教程局、试玩切片不推进。
-## - 播种一次种一株（[method sow]），种苗按株扣（苦叶草一株一束干草药，别的垦户社给）。
+## - 播种一次种一株（[method sow]），种苗钱或种子按株扣。
 ## - 熟了留在地里；收获（[method harvest]）一次收这一片熟了的全部：仓库放得下才收，放不下整体退回，不多给也不吞。
-## - 作物是初值：苦叶草一株收两束干草药，别的一株收一件收成（食材作物偶尔多收一件优良的）
-## - 作者 11-28：只有几种**默认作物**（"seed" 空：绳麻、酸麦、野葱、野莓，每栏一种）不用持有就能种，一株收一件；
-##   别的要一件带【可播种】的种苗（就是收成本身，从仓库或食材仓库扣），一株收两件 —— 拖进地里也行，落在哪就长在哪。
+## - 作者 12-25：种什么都不用再拿一件原作物。白、绿的付种苗钱就能一直种；蓝色及以上的（带 "seed"）一株扣一颗专门的种子，
+##   种子局内能搜到、商店能买到。从表里拖进地里也行，落在哪就长在哪（[method ghost]、[method plant_dropped]）。
 ##   种下的动不了（[member GridInventory.lock_all]），只能收获
 class_name Nursery
 extends RefCounted
@@ -21,42 +20,58 @@ const MAX_PLOTS := 3
 const FIELD := Vector2i(8, 8)
 ## 地的格子盘编号（第 i 片 = FIELD_ID + i）
 const FIELD_ID := 110
-## 作物 → {"product": 收什么（也是摆在地里的形状）, "yield": 一株收几件, "runs": 几局成熟, "seed": {道具 id: 一株扣几件}（播种时从仓库扣）}；
-## "fee"：一株的种苗钱。比净得的那几件直接卖掉多 1 金，偶尔多收的也算进去，所以种来自己用划算，种来卖不赚（tests/meta/test_nursery_fee.gd 逐种验）；
+## 作物 → {"product": 收什么（也是摆在地里的形状）, "yield": 一株收几件, "runs": 几局成熟}；
+## "fee"：一株的种苗钱，比收成直接卖掉多一点，偶尔多收的也算进去，所以种来自己用划算，种来卖不赚（tests/meta/test_nursery_fee.gd 逐种验）；
+## "seed"：蓝色及以上的才有，一株扣一颗的种子（带 [constant SEED_TAG]），买价同样高过收成的卖价，所以不另收种苗钱；
+## "group"：在哪一栏（没写看 "food"，再没有就是药材）；
 ## 355：食材作物另带 "food": 类别（灰灯食堂开了才能种），"bonus": {"id": 少量额外收成, "chance": 一株多收一件的概率}
 const CROPS := {
-	&"bitter_leaf": {"product": &"dried_herbs", "yield": 2, "runs": 2, "fee": 3, "seed": {&"dried_herbs": 1}},
-	&"rope_hemp": {"product": &"rope_coil", "yield": 1, "runs": 3, "fee": 3, "seed": {}},
-	&"datura_flower": {"product": &"datura_flower", "yield": 2, "runs": 4, "fee": 16, "seed": {&"datura_flower": 1}},
-	&"sour_wheat": {"product": &"sour_wheat", "yield": 1, "runs": 2, "fee": 4, "seed": {}, "food": &"staple", "bonus": {"id": &"golden_wheat", "chance": 0.15}},
-	&"black_bean": {"product": &"black_bean", "yield": 2, "runs": 3, "fee": 3, "seed": {&"black_bean": 1}, "food": &"staple"},
-	&"mountain_yam": {"product": &"mountain_yam", "yield": 2, "runs": 3, "fee": 7, "seed": {&"mountain_yam": 1}, "food": &"staple", "bonus": {"id": &"jade_yam", "chance": 0.15}},
-	&"rice_sack": {"product": &"rice_sack", "yield": 2, "runs": 4, "fee": 6, "seed": {&"rice_sack": 1}, "food": &"staple"},
-	&"big_pumpkin": {"product": &"big_pumpkin", "yield": 2, "runs": 5, "fee": 11, "seed": {&"big_pumpkin": 1}, "food": &"staple"},
-	&"coarse_wheat_bundle": {"product": &"coarse_wheat_bundle", "yield": 2, "runs": 4, "fee": 14, "seed": {&"coarse_wheat_bundle": 1}, "food": &"staple", "bonus": {"id": &"golden_wheat", "chance": 0.25}},
-	&"wild_scallion": {"product": &"wild_scallion", "yield": 1, "runs": 2, "fee": 3, "seed": {}, "food": &"veg"},
-	&"fragrant_root": {"product": &"fragrant_root", "yield": 2, "runs": 2, "fee": 6, "seed": {&"fragrant_root": 1}, "food": &"veg"},
-	&"long_scallion": {"product": &"long_scallion", "yield": 2, "runs": 3, "fee": 8, "seed": {&"long_scallion": 1}, "food": &"veg"},
-	&"turnip": {"product": &"turnip", "yield": 2, "runs": 4, "fee": 11, "seed": {&"turnip": 1}, "food": &"veg"},
-	&"bitter_endive": {"product": &"bitter_endive", "yield": 2, "runs": 2, "fee": 6, "seed": {&"bitter_endive": 1}, "food": &"veg"},
-	&"cabbage": {"product": &"cabbage", "yield": 2, "runs": 5, "fee": 11, "seed": {&"cabbage": 1}, "food": &"veg"},
-	&"mint_bundle": {"product": &"mint_bundle", "yield": 2, "runs": 3, "fee": 3, "seed": {&"mint_bundle": 1}, "food": &"veg"},
-	&"wild_berry": {"product": &"wild_berry", "yield": 1, "runs": 2, "fee": 3, "seed": {}, "food": &"fruit"},
-	&"mountain_pear": {"product": &"mountain_pear", "yield": 2, "runs": 3, "fee": 6, "seed": {&"mountain_pear": 1}, "food": &"fruit"},
-	&"honeydew": {"product": &"honeydew", "yield": 2, "runs": 5, "fee": 11, "seed": {&"honeydew": 1}, "food": &"fruit"},
-	&"red_berry_cluster": {"product": &"red_berry_cluster", "yield": 2, "runs": 3, "fee": 6, "seed": {&"red_berry_cluster": 1}, "food": &"fruit"},
-	&"honey_pomelo": {"product": &"honey_pomelo", "yield": 2, "runs": 6, "fee": 11, "seed": {&"honey_pomelo": 1}, "food": &"fruit"},
+	&"bitter_leaf": {"product": &"dried_herbs", "yield": 2, "runs": 2, "fee": 5},
+	&"bitter_root": {"product": &"bitter_root", "yield": 2, "runs": 3, "fee": 13},
+	&"rope_hemp": {"product": &"rope_coil", "yield": 1, "runs": 3, "fee": 3},
+	&"datura_flower": {"product": &"datura_flower", "yield": 2, "runs": 4, "fee": 0, "seed": &"datura_seed"},
+	&"wooden_stick": {"product": &"wooden_stick", "yield": 2, "runs": 2, "fee": 11, "group": &"wood"},
+	&"pine_resin": {"product": &"pine_resin", "yield": 2, "runs": 3, "fee": 5, "group": &"wood"},
+	&"oak_log": {"product": &"oak_log", "yield": 2, "runs": 4, "fee": 15, "group": &"wood"},
+	&"straight_ash_branch": {"product": &"straight_ash_branch", "yield": 2, "runs": 4, "fee": 25, "group": &"wood"},
+	&"ironwood_branch": {"product": &"ironwood_branch", "yield": 2, "runs": 6, "fee": 0, "seed": &"ironwood_seed", "group": &"wood"},
+	&"struck_timber": {"product": &"struck_timber", "yield": 2, "runs": 6, "fee": 0, "seed": &"struck_timber_seed", "group": &"wood"},
+	&"sour_wheat": {"product": &"sour_wheat", "yield": 1, "runs": 2, "fee": 4, "food": &"staple", "bonus": {"id": &"golden_wheat", "chance": 0.15}},
+	&"black_bean": {"product": &"black_bean", "yield": 2, "runs": 3, "fee": 5, "food": &"staple"},
+	&"mountain_yam": {"product": &"mountain_yam", "yield": 2, "runs": 3, "fee": 12, "food": &"staple", "bonus": {"id": &"jade_yam", "chance": 0.15}},
+	&"rice_sack": {"product": &"rice_sack", "yield": 2, "runs": 4, "fee": 11, "food": &"staple"},
+	&"big_pumpkin": {"product": &"big_pumpkin", "yield": 2, "runs": 5, "fee": 21, "food": &"staple"},
+	&"coarse_wheat_bundle": {"product": &"coarse_wheat_bundle", "yield": 2, "runs": 4, "fee": 24, "food": &"staple", "bonus": {"id": &"golden_wheat", "chance": 0.25}},
+	&"golden_wheat": {"product": &"golden_wheat", "yield": 2, "runs": 4, "fee": 25, "food": &"staple"},
+	&"jade_yam": {"product": &"jade_yam", "yield": 2, "runs": 4, "fee": 25, "food": &"staple"},
+	&"wild_scallion": {"product": &"wild_scallion", "yield": 1, "runs": 2, "fee": 3, "food": &"veg"},
+	&"fragrant_root": {"product": &"fragrant_root", "yield": 2, "runs": 2, "fee": 11, "food": &"veg"},
+	&"long_scallion": {"product": &"long_scallion", "yield": 2, "runs": 3, "fee": 15, "food": &"veg"},
+	&"turnip": {"product": &"turnip", "yield": 2, "runs": 4, "fee": 21, "food": &"veg"},
+	&"bitter_endive": {"product": &"bitter_endive", "yield": 2, "runs": 2, "fee": 11, "food": &"veg"},
+	&"cabbage": {"product": &"cabbage", "yield": 2, "runs": 5, "fee": 21, "food": &"veg"},
+	&"mint_bundle": {"product": &"mint_bundle", "yield": 2, "runs": 3, "fee": 5, "food": &"veg"},
+	&"wild_berry": {"product": &"wild_berry", "yield": 1, "runs": 2, "fee": 3, "food": &"fruit"},
+	&"mountain_pear": {"product": &"mountain_pear", "yield": 2, "runs": 3, "fee": 11, "food": &"fruit"},
+	&"honeydew": {"product": &"honeydew", "yield": 2, "runs": 5, "fee": 21, "food": &"fruit"},
+	&"red_berry_cluster": {"product": &"red_berry_cluster", "yield": 2, "runs": 3, "fee": 11, "food": &"fruit"},
+	&"honey_pomelo": {"product": &"honey_pomelo", "yield": 2, "runs": 6, "fee": 21, "food": &"fruit"},
 }
-const ORDER: Array[StringName] = [&"rope_hemp", &"bitter_leaf", &"datura_flower",
-	&"sour_wheat", &"black_bean", &"mountain_yam", &"rice_sack", &"big_pumpkin", &"coarse_wheat_bundle",
+const ORDER: Array[StringName] = [&"rope_hemp", &"bitter_leaf", &"bitter_root", &"datura_flower",
+	&"wooden_stick", &"pine_resin", &"oak_log", &"straight_ash_branch", &"ironwood_branch", &"struck_timber",
+	&"sour_wheat", &"black_bean", &"mountain_yam", &"rice_sack", &"big_pumpkin", &"coarse_wheat_bundle", &"golden_wheat", &"jade_yam",
 	&"wild_scallion", &"fragrant_root", &"long_scallion", &"turnip", &"bitter_endive", &"cabbage", &"mint_bundle",
 	&"wild_berry", &"mountain_pear", &"honeydew", &"red_berry_cluster", &"honey_pomelo"]
-## 作者 11-28：隐藏标签【可播种】—— 带它的道具（药材、食材）能当种苗，从仓库拖进地里就种上（[method plant_dropped]）。
-## 它种出哪种作物看 [constant CROPS] 里谁的 "seed" 写着它；种苗就是收成本身（一件种下，熟了收两件）
+## 隐藏标签【可播种】：局里当作物看待的收成（园丁、接穗剪、换种子的、转换认它），见 [method crop_for_seed]
 const PLANTABLE := &"plantable"
-## 355：作物分几栏（后勤页一栏一排纸条）：药材（原来那两种）、主食、蔬菜、水果
+## 种子道具的标签（蓝色及以上作物的 "seed"）
+const SEED_TAG := &"nursery_seed"
+## 从表里拿起来、还没落地的那一株身上的记号（[method ghost]）：没种成就直接消失，不进仓库
+const GHOST := "sow_ghost"
+## 355：作物分几栏（后勤页一栏一排纸条）：药材、木料、主食、蔬菜、水果
 const GROUP_HERB := &"herb"
-const GROUPS: Array[StringName] = [&"herb", &"staple", &"veg", &"fruit"]
+const GROUP_WOOD := &"wood"
+const GROUPS: Array[StringName] = [&"herb", &"wood", &"staple", &"veg", &"fruit"]
 ## 种不了 / 收不了的原因（字表键 `nursery.why_<原因>`）
 const WHY_ROOM := "room"
 const WHY_SEED := "seed"
@@ -119,7 +134,8 @@ func fit(want: int) -> bool:
 
 ## 355：作物在哪一栏
 static func group_of(crop: StringName) -> StringName:
-	return StringName(String((CROPS.get(crop, {}) as Dictionary).get("food", GROUP_HERB)))
+	var spec: Dictionary = CROPS.get(crop, {})
+	return StringName(String(spec.get("group", spec.get("food", GROUP_HERB))))
 
 
 ## 355：这一栏的作物（按 [constant ORDER]）
@@ -187,38 +203,31 @@ func is_empty(i: int) -> bool:
 #endregion
 
 
-## 仓库里能当种苗的那几件（没锁的）；不够 = 空
+## 这种作物要的种子（道具 id）；空 = 不用种子
+static func seed_of(crop: StringName) -> StringName:
+	return StringName(String((CROPS.get(crop, {}) as Dictionary).get("seed", "")))
+
+
+## 仓库里能种 [param crop] 的种子（锁着的不算）
 static func seed_picks(meta: MetaState, crop: StringName) -> Array[ItemInstance]:
+	var id := seed_of(crop)
+	return _loose(meta, func(it: ItemInstance) -> bool: return id != &"" and it.def.id == id)
+
+
+## KIT-03：仓库里接穗剪标过的 [param crop]。种的时候先用它，不扣种苗钱也不扣种子；没有 = null
+static func graft_pick(meta: MetaState, crop: StringName) -> ItemInstance:
+	var got := _loose(meta, func(it: ItemInstance) -> bool: return TradeKits.grafted(it) and crop_of_product(it.def) == crop)
+	return got[0] if not got.is_empty() else null
+
+
+## 仓库、食材仓库里没锁、合 [param ok] 的
+static func _loose(meta: MetaState, ok: Callable) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
-	var need: Dictionary = (CROPS.get(crop, {}) as Dictionary).get("seed", {})
-	for id in need:
-		var got: Array[ItemInstance] = []
-		for inst in _seed_sources(meta):
-			var it := inst as ItemInstance
-			if it.def != null and it.def.id == StringName(id) and not it.is_locked_by_player():
-				got.append(it)
-		got.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return TradeKits.grafted(a) and not TradeKits.grafted(b))     # KIT-03：标过的先种
-		if got.size() < int(need[id]):
-			return [] as Array[ItemInstance]
-		out.append_array(got.slice(0, int(need[id])))
+	for inst in _seed_sources(meta):
+		var it := inst as ItemInstance
+		if it.def != null and not it.is_locked_by_player() and bool(ok.call(it)):
+			out.append(it)
 	return out
-
-
-## 仓库里能当 [param crop] 种苗的有几件（锁着的不算）
-static func seed_stock(meta: MetaState, crop: StringName) -> int:
-	var need: Dictionary = (CROPS.get(crop, {}) as Dictionary).get("seed", {})
-	return _seed_sources(meta).filter(func(it: ItemInstance) -> bool:
-		return it.def != null and need.has(it.def.id) and not it.is_locked_by_player()).size()
-
-
-## 这件种苗在哪块格子里（仓库的哪一页 / 食材仓库）；没有 = null
-static func seed_home(meta: MetaState, uid: int) -> GridInventory:
-	var k := meta.warehouse.page_of(uid)
-	if k >= 0:
-		return meta.warehouse.pages[k]
-	if meta.canteen != null and meta.canteen.store != null and meta.canteen.store.has_item(uid):
-		return meta.canteen.store
-	return null
 
 
 ## 种苗从哪扣：仓库，再是食材仓库（355：食堂开了食材先进那里）
@@ -241,39 +250,81 @@ static func fee(crop: StringName) -> int:
 	return int((CROPS.get(crop, {}) as Dictionary).get("fee", 0))
 
 
-## 默认作物：不用种苗
-static func is_default(crop: StringName) -> bool:
-	return CROPS.has(crop) and ((CROPS[crop] as Dictionary).get("seed", {}) as Dictionary).is_empty()
+## 不用种子、付种苗钱就能一直种的
+static func is_free(crop: StringName) -> bool:
+	return CROPS.has(crop) and seed_of(crop) == &""
 
 
-## 这件能当哪种作物的种苗（带【可播种】、且有作物的 "seed" 写着它）；不能 = 空
-static func crop_for_seed(def: ItemDef) -> StringName:
-	if def == null or not def.tags.has(PLANTABLE):
-		return &""
-	for c in ORDER:
-		if ((CROPS[c] as Dictionary).get("seed", {}) as Dictionary).has(def.id):
-			return c
+## 种出这件的是哪种作物；没有 = 空
+static func crop_of_product(def: ItemDef) -> StringName:
+	if def != null:
+		for c in ORDER:
+			if StringName(CROPS[c]["product"]) == def.id:
+				return c
 	return &""
 
 
-## 能不能把这件拖进地里种：空串 = 能（不看摆不摆得下，那是棋盘的事）
+## 这件【可播种】的收成是哪种作物（局里、集会上、转换都认它）；不是 = 空
+static func crop_for_seed(def: ItemDef) -> StringName:
+	return crop_of_product(def) if def != null and def.tags.has(PLANTABLE) else &""
+
+
+## 这件【可播种】的收成，苗圃现在种不种得了那种作物：空串 = 能（不看种子、钱、地方）
 static func why_not_seed(meta: MetaState, def: ItemDef) -> String:
-	var crop := crop_for_seed(def)
-	if meta == null or crop == &"":
+	return why_not_grow(meta, crop_for_seed(def))
+
+
+## 苗圃现在种不种得了 [param crop]：空串 = 能（不看种子、钱、地方）
+static func why_not_grow(meta: MetaState, crop: StringName) -> String:
+	if meta == null or not CROPS.has(crop):
 		return WHY_UNKNOWN
-	if (CROPS[crop] as Dictionary).has("food") and not meta.canteen_open():
-		return WHY_CANTEEN
-	return ""
+	return WHY_CANTEEN if (CROPS[crop] as Dictionary).has("food") and not meta.canteen_open() else ""
 
 
-## 现在能不能把这件拖进地里种下：[method why_not_seed]，再加付不付得起种苗钱
+## 再种一株 [param crop] 付不付得出：标过的、留着的种、种子、种苗钱，有一样就行。空串 = 付得出
+static func why_not_pay(meta: MetaState, crop: StringName) -> String:
+	if graft_pick(meta, crop) != null:
+		return ""
+	if seed_of(crop) != &"" and not NurseryPerks.seed_for(meta.nursery, crop) and seed_picks(meta, crop).is_empty():
+		return WHY_SEED
+	return "" if meta.funds >= fee(crop) else WHY_POOR
+
+
+## 付一株的种苗钱和种子。返回种下的是不是接穗剪标过的那件（早熟）
+static func _pay(meta: MetaState, crop: StringName) -> bool:
+	var graft := graft_pick(meta, crop)
+	if graft != null:
+		_take(meta, graft.uid)
+		return true
+	meta.spend_funds(fee(crop))
+	if NurseryPerks.seed_for(meta.nursery, crop):     # FACTION-03：先用留着的种
+		meta.nursery.perks.erase(NurseryPerks.SEED)
+	elif seed_of(crop) != &"":
+		_take(meta, seed_picks(meta, crop)[0].uid)
+	return false
+
+
+## 从表里拿在手上的一株：落进地里才付钱、扣种子（[method plant_dropped]），没种成就消失
+static func ghost(meta: MetaState, crop: StringName, items: ItemDatabase) -> ItemInstance:
+	var inst := ItemInstance.create(_product(crop, items), 0)
+	inst.uid = meta.allocate_uid()
+	inst.state[GHOST] = true
+	return inst
+
+
+static func is_ghost(inst: ItemInstance) -> bool:
+	return inst != null and bool(inst.state.get(GHOST, false))
+
+
+## 现在能不能把这件拖进地里种下（不看摆不摆得下，那是棋盘的事）
 static func why_not_plant(meta: MetaState, def: ItemDef) -> String:
-	var why := why_not_seed(meta, def)
-	return WHY_POOR if why == "" and meta.funds < fee(crop_for_seed(def)) else why
+	var crop := crop_of_product(def)
+	var why := why_not_grow(meta, crop)
+	return why if why != "" else why_not_pay(meta, crop)
 
 
-## 拖进地里的种苗（地里有、还没记生长的那几件）就地种下：它占着的格子就是这一株。
-## 认不得的（不该进来的）退回仓库。返回种下的作物，一株一项（委托记数用）
+## 拖进地里的（地里有、还没记生长的那几件）就地种下：它占着的格子就是这一株，付的和 [method sow] 一样。
+## 种不了的：手上那一株（[method ghost]）直接消失，别的退回仓库。返回种下的作物，一株一项（委托记数用）
 static func plant_dropped(meta: MetaState) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if meta == null:
@@ -286,14 +337,13 @@ static func plant_dropped(meta: MetaState) -> Array[StringName]:
 				continue
 			if why_not_plant(meta, it.def) != "":
 				g.remove(it.uid)
-				if not meta.stash_item(it):
-					push_error("Nursery: 退不回仓库的种苗 %s" % String(it.def.id))
+				if not is_ghost(it) and not meta.stash_item(it):
+					push_error("Nursery: 退不回仓库的 %s" % String(it.def.id))
 				continue
-			var crop := crop_for_seed(it.def)
-			meta.spend_funds(fee(crop))
-			n.growth[it.uid] = _start(crop, TradeKits.grafted(it))
+			var crop := crop_of_product(it.def)
+			n.growth[it.uid] = _start(crop, _pay(meta, crop))
 			n.sown[String(crop)] = true
-			it.state.erase(TradeKits.GRAFTED)
+			it.state.erase(GHOST)
 			n.seq += 1
 			out.append(crop)
 	if not out.is_empty():
@@ -317,17 +367,15 @@ static func why_not_sow(meta: MetaState, i: int, crop: StringName, items: ItemDa
 	var g := meta.nursery.field(i)
 	if g == null:
 		return WHY_UNKNOWN
-	if (CROPS[crop] as Dictionary).has("food") and not meta.canteen_open():
-		return WHY_CANTEEN
+	var closed := why_not_grow(meta, crop)
+	if closed != "":
+		return closed
 	var def := _product(crop, items)
 	if def == null:
 		return WHY_UNKNOWN
 	if not bool(spot(g, def, at, rot)["found"]):
 		return WHY_ROOM
-	var need: Dictionary = CROPS[crop]["seed"]
-	if not need.is_empty() and not NurseryPerks.seed_for(meta.nursery, crop) and seed_picks(meta, crop).is_empty():
-		return WHY_SEED
-	return "" if meta.funds >= fee(crop) else WHY_POOR
+	return why_not_pay(meta, crop)
 
 
 static func _product(crop: StringName, items: ItemDatabase) -> ItemDef:
@@ -339,22 +387,15 @@ static func _product(crop: StringName, items: ItemDatabase) -> ItemDef:
 	return ContentPaths.load_asset("items", String(id)) as ItemDef
 
 
-## 播种一株：扣种苗、摆进地里、记下还差几局。返回原因（空 = 种上了）
+## 播种一株：付种苗钱或种子、摆进地里、记下还差几局。返回原因（空 = 种上了）
 static func sow(meta: MetaState, i: int, crop: StringName, items: ItemDatabase = null, at: Vector2i = Vector2i(-1, -1), rot: int = 0) -> String:
 	var why := why_not_sow(meta, i, crop, items, at, rot)
 	if why != "":
 		return why
-	meta.spend_funds(fee(crop))
 	var def := _product(crop, items)
 	var g := meta.nursery.field(i)
 	var where := spot(g, def, at, rot)
-	var grafted := false
-	if NurseryPerks.seed_for(meta.nursery, crop):     # FACTION-03：先用留着的种
-		meta.nursery.perks.erase(NurseryPerks.SEED)
-	else:
-		for it in seed_picks(meta, crop):
-			grafted = grafted or TradeKits.grafted(it)
-			_take(meta, it.uid)
+	var grafted := _pay(meta, crop)
 	var inst := ItemInstance.create(def, int(where["rotation"]))
 	inst.uid = meta.allocate_uid()
 	g.place(inst, where["origin"], int(where["rotation"]))
@@ -400,7 +441,7 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase, compost: Dicti
 
 
 ## 普通收获与复种共用一个生成顺序。单独保留普通产物实物，额外收成不能用作种苗。
-## [param replant]：复种 —— 每株先留下种苗（在 [param regular] 里，不进仓库），剩下的整批放得下才算，放不下整体退回
+## [param replant]：复种 —— 整批放得下才算，放不下整体退回
 static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Array[ItemInstance], compost: Dictionary = {}, replant: bool = false) -> Dictionary:
 	var out := {"why": "", "crop": "", "crops": {}, "items": 0, "left": 0}
 	if meta == null or items == null or meta.nursery.field(i) == null:
@@ -431,8 +472,7 @@ static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Arra
 		var plain: Array[ItemInstance] = []
 		for _k in int(spec.get("yield", 1)):
 			plain.append(_made(meta, unit.def))
-		var keep := int((spec.get("seed", {}) as Dictionary).get(unit.def.id, 0)) if replant else 0
-		var store: Array[ItemInstance] = plain.slice(keep)
+		var store: Array[ItemInstance] = plain.duplicate()
 		if lucky:
 			store.append(_made(meta, bd))
 		if unit.uid == int(compost.get("to", 0)):
@@ -499,89 +539,62 @@ static func _unstash(meta: MetaState, list: Array[ItemInstance]) -> void:
 			meta.warehouse.remove(it.uid)
 
 
-## 预览只读，不分配 UID，不抽额外奖励。成熟株的身份、位置及朝向构成提交凭据。
+## 预览只读，不分配 UID，不抽额外奖励。成熟株的身份、位置及朝向构成提交凭据。"seeds" = 要用掉几颗种子
 static func replant_quote(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 	if meta == null or items == null or meta.nursery.field(i) == null:
 		return {"why": WHY_UNKNOWN}
 	var n := meta.nursery
 	var rows: Array[Dictionary] = []
 	var net := 0
-	var seeds := 0
 	var cost := 0
+	var need := {}     # 作物 → 要几颗种子
 	for unit in n.ripe_units(i):
 		var crop := n.crop_of(unit.uid)
 		var spec: Dictionary = CROPS.get(crop, {})
 		if spec.is_empty() or unit.def == null or unit.def != _product(crop, items):
 			return {"why": WHY_UNKNOWN}
-		if spec.has("food") and not meta.canteen_open():
-			return {"why": WHY_CANTEEN}
-		var need: Dictionary = spec["seed"]
-		var keep := int(need.get(unit.def.id, 0))
-		var amount := int(spec["yield"])
-		if amount < 1 or int(spec["runs"]) < 1 or keep > amount or (not need.is_empty() and (keep < 1 or need.size() != 1)):
-			return {"why": WHY_SEED}
-		seeds += keep
-		net += amount - keep
+		var closed := why_not_grow(meta, crop)
+		if closed != "":
+			return {"why": closed}
+		if not is_free(crop):
+			need[crop] = int(need.get(crop, 0)) + 1
+		net += int(spec["yield"])
 		cost += fee(crop)
-		rows.append({"uid": unit.uid, "crop": crop, "at": unit.origin, "rot": unit.rotation, "keep": keep})
+		rows.append({"uid": unit.uid, "crop": crop, "at": unit.origin, "rot": unit.rotation})
 	if rows.is_empty():
 		return {"why": WHY_UNRIPE}
+	var seeds := 0
+	for crop: StringName in need:
+		seeds += int(need[crop])
+		if seed_picks(meta, crop).size() < int(need[crop]):
+			return {"why": WHY_SEED, "crop": crop}
 	if meta.funds < cost:
 		return {"why": WHY_POOR}
 	return {"why": "", "plot": i, "seq": n.seq, "rows": rows, "net": net, "seeds": seeds, "fee": cost}
 
 
-## 仅在副本上执行。每株先留种，净得的整批放得下才算；种苗钱照付，不用种苗的作物也要复种。
+## 仅在副本上执行。收成整批放得下才算；种苗钱、种子照付，再原样种回去。
 static func apply_replant(meta: MetaState, i: int, items: ItemDatabase, expected: Dictionary, compost: Dictionary = {}) -> Dictionary:
 	var quote: Dictionary = replant_quote(meta, i, items)
 	if String(quote.get("why", "")) != "" or quote != expected:
 		return {"why": "stale"}
-	var rows: Array = quote.get("rows", [])
 	var regular: Array[ItemInstance] = []
 	var got: Dictionary = _harvest(meta, i, items, regular, compost, true)
 	if String(got.get("why", "")) != "":
 		return got
-	var cursor: int = 0
-	var seeds_total: int = 0
-	for row: Dictionary in rows:
-		var crop: StringName = row["crop"]
-		var spec: Dictionary = CROPS[crop]
-		var keep: int = row["keep"]
-		var yield_count := int(spec["yield"])
-		if cursor + yield_count > regular.size():
-			return {"why": WHY_SEED}
-		var product_id: StringName = StringName(spec["product"])
-		for k: int in range(cursor, cursor + yield_count):
-			var produced: ItemInstance = regular[k]
-			if produced == null or produced.def == null or StringName(produced.def.id) != product_id:
-				return {"why": WHY_SEED}
-		cursor += yield_count
-		seeds_total += keep
-	if cursor != regular.size():
-		return {"why": WHY_SEED}
-	if seeds_total != int(quote.get("seeds", -1)) or regular.size() - seeds_total != int(quote.get("net", -1)):
-		return {"why": WHY_SEED}
-	for entry: Dictionary in rows:
+	for entry: Dictionary in quote["rows"]:
 		var crop: StringName = entry["crop"]
-		var def := _product(crop, items)
-		var spec: Dictionary = CROPS[crop]
-		var at: Vector2i = entry["at"]
-		var rot: int = entry["rot"]
-		var inst: ItemInstance = ItemInstance.create(def, rot)
-		if inst == null:
-			return {"why": WHY_SEED}
+		var inst: ItemInstance = ItemInstance.create(_product(crop, items), int(entry["rot"]))
 		inst.uid = meta.allocate_uid()
-		if not meta.nursery.field(i).place(inst, at, rot):
+		if not meta.nursery.field(i).place(inst, entry["at"], int(entry["rot"])):
 			return {"why": WHY_ROOM}
-		meta.nursery.growth[inst.uid] = {"crop": String(crop), "left": int(spec["runs"])}
-	var gross: int = int(got.get("items", 0))
-	var bonus: int = gross + seeds_total - regular.size()
-	if bonus < 0:
-		return {"why": WHY_SEED}
+		if not is_free(crop):
+			_take(meta, seed_picks(meta, crop)[0].uid)
+		meta.nursery.growth[inst.uid] = {"crop": String(crop), "left": int(CROPS[crop]["runs"])}
 	meta.spend_funds(int(quote["fee"]))
-	got["bonus"] = bonus
-	got["seeds"] = seeds_total
-	got["plants"] = rows.size()
+	got["bonus"] = int(got["items"]) - regular.size()
+	got["seeds"] = int(quote["seeds"])
+	got["plants"] = (quote["rows"] as Array).size()
 	NurseryPerks.remember(meta.nursery, i, StringName(String(got["crop"])))
 	return got
 

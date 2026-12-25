@@ -696,8 +696,7 @@ func _harvest_ready() -> bool:
 func _add_harvest(plan: Dictionary) -> void:
 	var q: Dictionary = plan.quote
 	var caption := UiText.pick({"zh": "第 %d 片整片收获并复种 %d 株", "en": "Harvest plot %d & replant %d crops"}) % [q.plot + 1, q.rows.size()]
-	var detail := UiText.pick({"zh": "食材仓净入 %s · 留种 %s", "en": "To pantry %s · Seeds %s"}) % [
-		HarvestPlan.labels(flow.items, plan.net), HarvestPlan.labels(flow.items, plan.kept)]
+	var detail := UiText.pick({"zh": "食材仓入 %s", "en": "To pantry %s"}) % HarvestPlan.labels(flow.items, plan.net)
 	var version := _menu_version
 	var btn := UiTheme.make_stone_button(caption, func():
 		if version == _menu_version:

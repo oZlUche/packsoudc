@@ -164,29 +164,35 @@ static func run_cart(t: TestCase) -> void:
 
 
 static func run_keep(t: TestCase) -> void:
-	t.begin("FACTION-03 · 留种册：从实收里扣 1 件，单独放着；先用它播种；放回仓库；读档还在")
+	t.begin("FACTION-03 · 留种册：要种子的作物从实收里扣 1 件，单独放着；先用它播种、不扣种子；放回仓库；读档还在；不要种子的不留")
 	var f := _flow(t, {}, 0, 50)
 	var m := f.meta
 	var n := m.nursery
-	t_add(f, &"turnip")
-	t.eq(f.sow_crop(0, &"turnip"), "", "种大头菜")
+	t_add(f, &"datura_seed")
+	t.eq(f.sow_crop(0, &"datura_flower"), "", "种曼陀罗花")
 	t.check(f.nursery_perk(&"keep", 1) and f.nursery_perk(&"keep", 0), "记号能挪")
 	t.eq(P.keep_plot(n), 0, "只有一块地有记号")
 	for i in 4:
 		Nursery.advance(m, "k%d" % i)
 	var got := f.harvest_crop(0)
-	t.eq([got.get("kept", ""), _count(f, &"turnip"), P.seed_id(n)], ["turnip", 1, &"turnip"], "收 2 件：1 件进仓库、1 件作种")
+	t.eq([got.get("kept", ""), _count(f, &"datura_flower"), P.seed_id(n)], ["datura_flower", 1, &"datura_flower"], "收 2 件：1 件进仓库、1 件作种")
 	t.check(not f.nursery_perk(&"keep", 0), "留着种时不能再做记号")
 	var back := Nursery.from_dict(JSON.parse_string(JSON.stringify(n.to_dict())), f.items)
-	t.eq(P.seed_id(back), &"turnip", "读档还在")
+	t.eq(P.seed_id(back), &"datura_flower", "读档还在")
 	for it in m.canteen.store.items() + m.warehouse.items():
 		Nursery._take(m, (it as ItemInstance).uid)
-	t.eq(f.sow_crop(1, &"turnip"), "", "仓库里一件没有，用留着的种")
+	t.eq(f.sow_crop(1, &"datura_flower"), "", "一颗种子没有，用留着的种")
 	t.eq(P.seed_id(n), &"", "用掉了")
-	n.perks[P.SEED] = "turnip"
+	n.perks[P.SEED] = "datura_flower"
 	t.check(f.nursery_perk(&"release"), "放回仓库")
-	t.eq([_count(f, &"turnip"), P.seed_id(n)], [1, &""], "原件回来")
+	t.eq([_count(f, &"datura_flower"), P.seed_id(n)], [1, &""], "原件回来")
 	t.check(not f.nursery_perk(&"release"), "不能再放一次")
+	n.perks.erase(P.SEED)
+	f.sow_crop(0, &"wild_scallion")
+	f.nursery_perk(&"keep", 0)
+	for i in 2:
+		Nursery.advance(m, "w%d" % i)
+	t.eq([f.harvest_crop(0).has("kept"), P.keep_plot(n)], [false, 0], "野葱不要种子：不留，记号还在")
 	Support.cleanup(PREFIX)
 
 

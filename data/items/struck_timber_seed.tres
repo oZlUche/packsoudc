@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_0csw3"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_uxs0o"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_2bvbs"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_c8fx6"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_lmy0a"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_ocwwo"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_ncciw"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_kjhf2"]
+
+[sub_resource type="Resource" id="Resource_m5ili"]
+script = ExtResource("7_ncciw")
+
+[resource]
+script = ExtResource("6_ocwwo")
+id = &"struck_timber_seed"
+display_name = "雷击木种子"
+display_names = {
+"en": "Struck Timber Seed"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_m5ili")
+rarity = 2
+value = 72
+tags = Array[StringName]([&"nature", &"plant", &"nursery_seed"])
+material = "herb"

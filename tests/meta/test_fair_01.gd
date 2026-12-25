@@ -188,7 +188,7 @@ static func run_seeds(t: TestCase) -> void:
 	t.check(not left.is_empty() and not left.has(&"bitter_leaf"), "种过的不在里面")
 	t.eq(f.fair_step(func() -> String: return CampFair.swap_seeds(f.meta, uids.slice(0, 3), f.items)), "", "换了")
 	var got := f.items.get_def(StringName(String(CampFair.result(f.meta, "seeds")["def"])))
-	t.check(left.has(Nursery.crop_for_seed(got)), "是没种过的 %s" % got.id)
+	t.check(left.any(func(c: StringName) -> bool: return got.id in [Nursery.seed_of(c), StringName(Nursery.CROPS[c]["product"])]), "是没种过的 %s" % got.id)
 	t.check(uids.slice(0, 3).all(func(u: int) -> bool: return not f.meta.warehouse.has_item(u)), "三颗收走了")
 	t.check((f.meta.warehouse.items() + f.meta.canteen.store.items()).any(func(i: ItemInstance) -> bool: return i.def == got), "到手一颗")
 	_open(f, ["seeds"])

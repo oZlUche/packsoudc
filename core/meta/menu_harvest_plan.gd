@@ -19,15 +19,16 @@ static func offer(f: GameFlow, index: int) -> Dictionary:
 		var quote := Nursery.replant_quote(f.meta, plot, f.items)
 		if quote.why != "" or FieldGear.honey(f.meta.nursery, plot) > 0:     # 蜂箱里有蜜，收下的就不止配方要的
 			continue
-		var kept := {}
-		if _matches(f, quote, need, kept):
+		var net := _net(f, quote, need)
+		if not net.is_empty():
 			return {"meta": f.meta, "slot": f.slot, "path": f.meta_path, "index": index,
 				"menu": menu, "snapshot": menu.duplicate(true), "store": c.store.to_dict().duplicate(true),
-				"quote": quote, "net": need, "kept": kept}
+				"quote": quote, "net": net}
 	return {}
 
 
-static func _matches(f: GameFlow, quote: Dictionary, need: Dictionary, kept: Dictionary) -> bool:
+## 这片整片收下来会进食材仓的（id → 几件）：配方缺的都补得齐、没有配方不要的、也都放得下。不合 = 空
+static func _net(f: GameFlow, quote: Dictionary, need: Dictionary) -> Dictionary:
 	var layout := f.meta.canteen.store.layout_copy()
 	var net := {}
 	var serial := 0
@@ -36,16 +37,14 @@ static func _matches(f: GameFlow, quote: Dictionary, need: Dictionary, kept: Dic
 		var id: StringName = spec.product
 		var def := f.items.get_def(id)
 		if not need.has(id) or spec.has("bonus") or not Canteen.is_ingredient(def):
-			return false
-		# 留种的实物也要占位，整批装完才扣。任何外溢均不推荐。
+			return {}
+		# 任何外溢均不推荐。
 		for k in int(spec["yield"]):
 			serial += 1
 			if not layout.try_add(ItemInstance.create_preview(def, 0, serial), true):
-				return false
-		if row.keep > 0:
-			kept[id] = int(kept.get(id, 0)) + int(row.keep)
-		net[id] = int(net.get(id, 0)) + int(spec["yield"]) - int(row.keep)
-	return net == need
+				return {}
+		net[id] = int(net.get(id, 0)) + int(spec["yield"])
+	return net if need.keys().all(func(id: StringName) -> bool: return int(net.get(id, 0)) >= int(need[id])) else {}
 
 
 static func labels(items: ItemDatabase, counts: Dictionary) -> String:

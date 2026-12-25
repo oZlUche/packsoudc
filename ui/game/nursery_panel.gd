@@ -3,11 +3,11 @@
 ## [codeblock]
 ## 左：浅石框 —— 上面片键（两片以上，写这一片熟了几株；在地里滚滚轮也换片）；中间这一片地的棋盘，熟的描金边、没熟的右下角写还差几局；
 ##     下面堆肥和垦户社的手艺（有才摆），最底：空余几格｜【收获本片】【全部收获】【收获并复种】
-## 右：浅石框 —— 栏键（药材 / 主食 / 蔬菜 / 水果 / 摆件；食堂没开只有药材），一栏一张表：
-##     作物｜种苗库存｜种苗钱｜占格｜成熟｜每株收成｜【种下】【种满】；种不了的名字下面写原因
+## 右：浅石框 —— 栏键（药材 / 木料 / 主食 / 蔬菜 / 水果 / 摆件；食堂没开只有药材、木料），一栏一张表：
+##     作物｜种子（要种子的才写有几颗）｜种苗钱｜占格｜成熟｜每株收成｜【种下】【种满】；种不了的名字下面写原因
 ## [/codeblock]
-## 种法：【种下】摆进第一个空处（作者 2026-11-27），【种满】一直种到摆不下、没种苗或付不起；作者 11-28 的拖种照旧，改成从表里拖种苗图标进地里，落在哪就种在哪
-## （[method GameFlow.plant_dropped]），松手没落进地里就回仓库。种下的拿不出来
+## 种法：【种下】摆进第一个空处（作者 2026-11-27），【种满】一直种到摆不下、没种子或付不起；也能从表里拖作物图标进地里，落在哪就种在哪
+## （[method GameFlow.plant_dropped]），松手没落进地里就当没种。种下的拿不出来
 extends VBoxContainer
 
 signal changed()
@@ -20,6 +20,8 @@ const LIGHT := Color("f1e3c2")
 ## 深石板上「种不了」的原因、库存不够
 const LACK_INK := Color("ff8a70")
 const CELL := 70.0
+## [member _hand] 的盘编号
+const HAND_ID := 119
 ## 16:10 这样偏方的窗口：地里的格子小一圈，右边的表才放得下
 const CELL_NARROW := 62.0
 const NARROW := 1700.0
@@ -53,6 +55,8 @@ var shown_plot := 0
 var group: StringName = Nursery.GROUP_HERB
 var field_view: InventoryView = null
 var _overlay: Control = null
+## 从表里拿起来的那一株暂放在这（[method grab_seed]），松手没种成就清掉
+var _hand := GridInventory.new(Vector2i(4, 4), HAND_ID, false)
 var _narrow := false
 var _left: VBoxContainer = null     # 左框：片键、地、手艺、收获
 var _head: HBoxContainer = null     # 右框顶上一排：栏键、种到第几片
@@ -66,12 +70,14 @@ func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 	flow = p_flow
 	drag = p_drag
 	if drag != null:
-		var prev := drag.drop_filter     # 地里只收能种的种苗；别处照旧
+		var prev := drag.drop_filter     # 地里只收种得了的；别处照旧
 		drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
 			if FieldGear.is_gear(inst.def):
 				return field_view != null and target == field_view.inventory     # 摆件只在这片地里挪
 			if target != null and field_view != null and target == field_view.inventory:
 				return Nursery.why_not_plant(flow.meta, inst.def) == ""
+			if Nursery.is_ghost(inst):
+				return false     # 手上这一株只能进地里
 			return not prev.is_valid() or bool(prev.call(inst, target))
 		drag.drag_finished.connect(_on_drag_finished)
 	name = "NurseryPanel"
@@ -150,24 +156,20 @@ func crop_name(crop: StringName) -> String:
 	return UiText.t("nursery.crop_" + String(crop))
 
 
-## 一种作物的一行说明：种苗成本 → 收什么 × 几，几局（悬停字用）
+## 一种作物的一行说明：要的种子 → 收什么 × 几，几局（悬停字用）
 func crop_text(crop: StringName) -> String:
 	var spec: Dictionary = Nursery.CROPS.get(crop, {})
 	var product := _def(StringName(spec.get("product", &"")))
-	var seed_parts: Array[String] = []
-	var seed_: Dictionary = spec.get("seed", {})
-	for id in seed_:
-		var d := _def(StringName(id))
-		seed_parts.append("%s ×%d" % [Names.of(d) if d != null else String(id), int(seed_[id])])
-	var cost := UiText.t("nursery.seed_free") if seed_parts.is_empty() else ", ".join(seed_parts)
-	return UiText.t("nursery.crop_line") % [cost, Names.of(product) if product != null else "?", int(spec.get("yield", 1)), int(spec.get("runs", 0))]
+	var line := UiText.t("nursery.crop_line") % [Names.of(product) if product != null else "?", int(spec.get("yield", 1)), int(spec.get("runs", 0))]
+	var seed_ := _def(Nursery.seed_of(crop))
+	return line if seed_ == null else "%s ×1 → %s" % [Names.of(seed_), line]
 
 
-## 355：纸条能看哪几栏：药材总有；灰灯食堂开了才有主食、蔬菜、水果
+## 355：纸条能看哪几栏：药材、木料总有；灰灯食堂开了才有主食、蔬菜、水果
 func groups() -> Array[StringName]:
-	var out: Array[StringName] = [Nursery.GROUP_HERB]
+	var out: Array[StringName] = [Nursery.GROUP_HERB, Nursery.GROUP_WOOD]
 	if flow != null and flow.meta != null and flow.meta.canteen_open():
-		out.append_array(Nursery.GROUPS.filter(func(g: StringName) -> bool: return g != Nursery.GROUP_HERB))
+		out.append_array(Nursery.GROUPS.filter(func(g: StringName) -> bool: return not out.has(g)))
 	if flow != null and FieldGear.open(flow.meta):
 		out.append(GROUP_GEAR)
 	return out
@@ -235,7 +237,7 @@ func _add_field(i: int) -> void:
 	mid.add_child(field_view)
 	BoardFrame.wrap(field_view)     # 所有棋盘都画外框和格线
 	if drag != null:
-		drag.register_view(field_view)     # 作者 11-28：种苗拖进来就种
+		drag.register_view(field_view)     # 作者 11-28：拖进来就种
 	_overlay = Control.new()     # 还差几局、熟了的金边、悬停写名字
 	_overlay.name = "Growth"
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -290,9 +292,11 @@ func _add_harvest(i: int) -> void:
 	var note := UiText.pick({"zh": "只读存档", "en": "Read-only save"})
 	if flow.writable():
 		if quote["why"] == "":
-			note = UiText.pick({"zh": "复种：留种 %d 件，入库 %d 件", "en": "Replant: keep %d, store %d"}) % [quote.seeds, quote.net]
+			note = UiText.pick({"zh": "复种：入库 %d 件", "en": "Replant: store %d"}) % quote.net
+			if int(quote["seeds"]) > 0:
+				note += UiText.pick({"zh": "，用种子 %d 颗", "en": ", use %d seeds"}) % quote.seeds
 		else:
-			note = UiText.t("nursery.why_" + String(quote.why))
+			note = why_text(quote.get("crop", &""), String(quote.why))
 	var label := UiTheme.make_label(note, 16, INK)
 	label.name = "ReplantQuote"
 	info.add_child(label)
@@ -417,13 +421,11 @@ func _replant(i: int, quote: Dictionary) -> void:
 	var message := ""
 	match why:
 		"":
-			message = UiText.pick({"zh": "入库共 %d 件（含额外 %d 件），留种 %d 件，复种 %d 株", "en": "Stored %d (including %d bonus), kept %d for seed, replanted %d"}) % [got["items"], got.bonus, got.seeds, got.plants]
+			message = UiText.pick({"zh": "入库共 %d 件（含额外 %d 件），复种 %d 株", "en": "Stored %d (including %d bonus), replanted %d"}) % [got["items"], got.bonus, got.plants]
 		"save", "readonly":
 			message = UiText.pick({"zh": "无法保存，作物仍在地里", "en": "Could not save. Crops remain in the field."})
 		"stale":
 			message = UiText.pick({"zh": "地块已变化，请重新查看", "en": "Field changed. Check the new harvest."})
-		"seed":
-			message = UiText.pick({"zh": "本批普通收成不够留种", "en": "Not enough regular produce for seed."})
 		_:
 			message = UiText.t("nursery.why_" + why)
 	refresh()
@@ -644,7 +646,7 @@ func _gear_row(id: StringName) -> Control:
 	return row
 
 
-## 一种作物一行：图标（有种苗的能拖进地里）和名字、种苗库存、占格、几局、收几件（偶尔多收的画在旁边）、【种下】
+## 一种作物一行：图标（种得了就能拖进地里）和名字、种子几颗、占格、几局、收几件（偶尔多收的画在旁边）、【种下】
 func _crop_row(i: int, crop: StringName) -> Control:
 	var spec: Dictionary = Nursery.CROPS.get(crop, {})
 	var row := _row("Slip_" + String(crop))
@@ -655,7 +657,7 @@ func _crop_row(i: int, crop: StringName) -> Control:
 	pic.name = "Seed_" + String(crop)
 	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pic.mouse_filter = Control.MOUSE_FILTER_STOP
-	if not Nursery.seed_picks(flow.meta, crop).is_empty():
+	if why == "" or why == Nursery.WHY_ROOM:
 		pic.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pic.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -664,14 +666,19 @@ func _crop_row(i: int, crop: StringName) -> Control:
 	row.add_child(pic)
 	# 地里摆不下是看得见的，只写在【种下】的悬停里
 	row.add_child(_title(crop_name(crop), why_text(crop, why) if why != "" and why != Nursery.WHY_ROOM else "", LACK_INK, "Why_" + String(crop)))
-	var free := Nursery.is_default(crop) or NurseryPerks.seed_for(flow.meta.nursery, crop)
-	var stock := Nursery.seed_stock(flow.meta, crop)
-	row.add_child(_cell(UiText.t("nursery.no_seed") if free else str(stock), FONT if not free else 16, LACK_INK if not free and stock == 0 else StoneKit.TEXT, COL_SEED))
-	var fee := CoinLabel.make(Nursery.fee(crop), 16, StoneKit.TEXT)
-	fee.name = "Fee"
-	fee.short = flow.meta.funds < Nursery.fee(crop)
-	fee.custom_minimum_size.x = COL_FEE
-	row.add_child(fee)
+	if Nursery.is_free(crop):
+		row.add_child(_blank(COL_SEED))
+		var fee := CoinLabel.make(Nursery.fee(crop), 16, StoneKit.TEXT)
+		fee.name = "Fee"
+		fee.short = flow.meta.funds < Nursery.fee(crop)
+		fee.custom_minimum_size.x = COL_FEE
+		row.add_child(fee)
+	else:
+		var stock := Nursery.seed_picks(flow.meta, crop).size() + int(NurseryPerks.seed_for(flow.meta.nursery, crop))
+		var seeds := _cell(str(stock), FONT, LACK_INK if stock == 0 else StoneKit.TEXT, COL_SEED)
+		seeds.name = "Seeds"
+		row.add_child(seeds)
+		row.add_child(_blank(COL_FEE))
 	var shape := ShapePic.new()
 	shape.cells = product.cells_rotated(0) if product != null else ([] as Array[Vector2i])
 	shape.custom_minimum_size = Vector2(COL_SIZE, ROW_H)
@@ -711,19 +718,12 @@ func _crop_row(i: int, crop: StringName) -> Control:
 	return row
 
 
-## 从表里拿起一件种苗：先从它那块仓库里取出来再上手，没落进地里就回原处
+## 从表里拿起一株：落进地里才付钱、扣种子，没落进去就当没种
 func grab_seed(crop: StringName) -> bool:
-	var picks := Nursery.seed_picks(flow.meta, crop)
-	if drag == null or drag.is_dragging() or picks.is_empty() or not flow.writable():
+	if drag == null or drag.is_dragging() or not flow.writable() or Nursery.why_not_grow(flow.meta, crop) != "" or Nursery.why_not_pay(flow.meta, crop) != "":
 		return false
-	var it := picks[0]
-	var home := Nursery.seed_home(flow.meta, it.uid)
-	if home == null:
-		return false
-	var at := it.origin
-	var rot := it.rotation
-	home.remove(it.uid)
-	drag.grab_free(it, home, at, rot, Vector2i.ZERO)
+	_hand.clear()
+	drag.grab_free(Nursery.ghost(flow.meta, crop, flow.items), _hand, Vector2i.ZERO, 0, Vector2i.ZERO)
 	return true
 
 
@@ -746,20 +746,17 @@ class ShapePic extends Control:
 			draw_rect(r, StoneKit.TEXT, false, 1.0)
 
 
-## 种不了的原因写给玩家看：缺种苗时点名缺哪样（「仓库里没有干草药束」）
+## 种不了的原因写给玩家看：缺种子时点名缺哪样（「仓库里没有曼陀罗种子」）
 func why_text(crop: StringName, why: String) -> String:
-	if why == Nursery.WHY_SEED:
-		var names: Array[String] = []
-		var seed_: Dictionary = (Nursery.CROPS.get(crop, {}) as Dictionary).get("seed", {})
-		for id in seed_:
-			var d := _def(StringName(id))
-			names.append(Names.of(d) if d != null else String(id))
-		return UiText.t("nursery.why_seed_named") % "、".join(names)
+	var seed_ := _def(Nursery.seed_of(crop))
+	if why == Nursery.WHY_SEED and seed_ != null:
+		return UiText.t("nursery.why_seed_named") % Names.of(seed_)
 	return UiText.t("nursery.why_" + why)
 
 
-## 拖完一下：落进地里的种苗就地种下
+## 拖完一下：落进地里的就地种下
 func _on_drag_finished(uid: int, _dropped: bool) -> void:
+	_hand.clear()
 	if flow == null or flow.meta == null:
 		return
 	if flow.meta.nursery.gear.has(uid):

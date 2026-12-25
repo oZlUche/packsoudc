@@ -1,0 +1,22 @@
+{
+  "id": "datura_seed",
+  "display_name": "曼陀罗种子",
+  "display_names": {
+    "en": "Datura Seed"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "value": 36,
+  "tags": [
+    "nature",
+    "plant",
+    "nursery_seed"
+  ],
+  "material": "herb"
+}

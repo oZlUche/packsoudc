@@ -23,7 +23,6 @@ static func frame_replant(t: TestCase, root: Window) -> void:
 	f.meta.funds += 100     # 种苗钱
 	f.meta.commissions.rep["growers"] = 50
 	f.sync_commissions()
-	C.give(f, &"dried_herbs", 1)
 	t.eq(f.sow_crop(0, &"rope_hemp"), "", "绳麻")
 	f.claim_commission(&"growers_trial_sow")
 	t.eq(f.sow_crop(0, &"bitter_leaf"), "", "苦叶草")
@@ -39,7 +38,7 @@ static func frame_replant(t: TestCase, root: Window) -> void:
 	var b := p.find_child("Replant_0", true, false) as Button
 	t.check(b != null and b.is_visible_in_tree(), "后勤入口可见")
 	var quote := Nursery.replant_quote(f.meta, 0, f.items)
-	t.eq([quote.net, quote.seeds], [2, 1], "先看净得与留种")
+	t.eq([quote.net, quote.seeds], [3, 0], "先看入库几件、用几颗种子")
 	p.show_plot(1)
 	b.pressed.emit()
 	t.eq(_rows(f), before, "旧按钮不改原片")
@@ -49,7 +48,7 @@ static func frame_replant(t: TestCase, root: Window) -> void:
 	b.pressed.emit()
 	var after := _rows(f)
 	print("Q15 UI ", before, " -> ", after, " warehouse ", f.meta.warehouse.items().map(func(i): return [i.uid, i.def.id]))
-	t.eq([G._count(f.meta, &"rope_coil"), G._count(f.meta, &"dried_herbs")], [1, 1], "连击只结算一次")
+	t.eq([G._count(f.meta, &"rope_coil"), G._count(f.meta, &"dried_herbs")], [1, 2], "连击只结算一次")
 	t.eq(after.size(), 3, "三株")
 	for row in before:
 		var found := after.filter(func(r): return r[2] == row[2])
@@ -78,12 +77,12 @@ static func run_atomic(t: TestCase) -> void:
 	var c := TestSupport.load_content("free_mode")
 	var f := S.flow(c, PREFIX)
 	G._open(f)
-	C.give(f, &"dried_herbs", 2)
-	f.sow_crop(0, &"bitter_leaf")
-	var spare := Nursery.seed_picks(f.meta, &"bitter_leaf")[0]
+	C.give(f, &"datura_seed", 3)
+	f.sow_crop(0, &"datura_flower")
+	var spare := Nursery.seed_picks(f.meta, &"datura_flower")[0]
 	spare.set_locked(true)
-	Nursery.advance(f.meta, "a")
-	Nursery.advance(f.meta, "b")
+	for k in 4:
+		Nursery.advance(f.meta, "a%d" % k)
 	var q := Nursery.replant_quote(f.meta, 0, f.items)
 	var before := ""
 	var path := f.meta_path
@@ -109,7 +108,7 @@ static func run_atomic(t: TestCase) -> void:
 			break
 		fill.append(item.uid)
 	before = MetaSave.to_text(f.meta)
-	t.eq(f.harvest_replant(0, q).why, Nursery.WHY_FULL, "留完种，净得的也放不下")
+	t.eq(f.harvest_replant(0, q).why, Nursery.WHY_FULL, "收成放不下")
 	t.check(MetaSave.to_text(f.meta) == before, "满仓不改")
 	for uid in fill:
 		f.meta.warehouse.remove(uid)
@@ -123,7 +122,7 @@ static func run_atomic(t: TestCase) -> void:
 	var empty := f.begin_direct(c.chapter, 31)
 	empty.fail(&"time_out")
 	f._settle_run()
-	t.eq(f.meta.nursery.left_of(uid), 2, "空跑不推")
+	t.eq(f.meta.nursery.left_of(uid), 4, "空跑不推")
 	f.result = null
 	f._settled = false
 	var run := f.begin_direct(c.chapter, 32)
@@ -132,10 +131,10 @@ static func run_atomic(t: TestCase) -> void:
 	t.check(run.travel.step_to(run.travel.available_moves()[0]), "正式探索")
 	run.fail(&"time_out")
 	f._settle_run()
-	t.eq(f.meta.nursery.left_of(uid), 1, "回营推进")
+	t.eq(f.meta.nursery.left_of(uid), 3, "回营推进")
 	f._settled = false
 	f._settle_run()
-	t.eq(f.meta.nursery.left_of(uid), 1, "同局不重复")
+	t.eq(f.meta.nursery.left_of(uid), 3, "同局不重复")
 	S.cleanup(PREFIX)
 
 
@@ -146,7 +145,7 @@ static func run_food(t: TestCase) -> void:
 	S.pass_tutorials(f)
 	G._open(f)
 	C._open(f)
-	C.give(f, &"honey_pomelo", 1)
+	f.meta.funds += 100     # 种苗钱
 	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i.ZERO, 1), "", "旋转蜜柚")
 	t.eq(f.sow_crop(0, &"sour_wheat"), "", "酸麦")
 	var n := f.meta.nursery
@@ -171,8 +170,7 @@ static func run_food(t: TestCase) -> void:
 	var after := _rows(f)
 	var stock := f.meta.canteen.store.items().map(func(it): return it.def.id)
 	print("Q15 FOOD ", before, " -> ", after, " ", stock, " ", got)
-	t.eq([got["items"], got.seeds, got.bonus], [3, 1, 1], "净二另加一")
-	for id in [&"honey_pomelo", &"sour_wheat", &"golden_wheat"]:
-		t.eq(stock.count(id), 1, "食材仓 %s" % id)
+	t.eq([got["items"], got.seeds, got.bonus], [4, 0, 1], "三件另加一")
+	t.eq([stock.count(&"honey_pomelo"), stock.count(&"sour_wheat"), stock.count(&"golden_wheat")], [2, 1, 1], "食材仓")
 	t.eq(after[0].slice(1, 4), before[0].slice(1, 4), "多格朝向与位置")
 	S.cleanup(PREFIX)

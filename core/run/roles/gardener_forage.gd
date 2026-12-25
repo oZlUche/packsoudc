@@ -183,6 +183,6 @@ static func put(session: SearchSession, id: StringName, result: Dictionary) -> b
 
 static func _group(id: StringName) -> StringName:
 	for c in Nursery.ORDER:
-		if ((Nursery.CROPS[c] as Dictionary).get("seed", {}) as Dictionary).has(id):
+		if StringName(Nursery.CROPS[c]["product"]) == id:
 			return Nursery.group_of(c)
 	return &""

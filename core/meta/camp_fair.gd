@@ -305,8 +305,7 @@ static func seed_stock(meta: MetaState) -> Array[ItemInstance]:
 static func unsown(meta: MetaState) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for crop in Nursery.ORDER:
-		var row: Dictionary = Nursery.CROPS[crop]
-		if not (row["seed"] as Dictionary).is_empty() and not meta.nursery.sown.has(String(crop)) and (not row.has("food") or meta.canteen_open()):
+		if not meta.nursery.sown.has(String(crop)) and Nursery.why_not_grow(meta, crop) == "":
 			out.append(crop)
 	return out
 
@@ -322,7 +321,7 @@ static func swap_seeds(meta: MetaState, uids: Array, items: ItemDatabase) -> Str
 	if left.is_empty():
 		return UiText.t("fair.seeds_all")
 	var crop := left[_rng(_seed_of(meta), "seeds").randi_range(0, left.size() - 1)]
-	var def := items.get_def(StringName(String((Nursery.CROPS[crop]["seed"] as Dictionary).keys()[0])))
+	var def := items.get_def(StringName(Nursery.CROPS[crop]["product"]) if Nursery.is_free(crop) else Nursery.seed_of(crop))
 	if def == null:
 		return UiText.t("fair.gone")
 	for inst in give:

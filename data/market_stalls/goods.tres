@@ -11,7 +11,7 @@ display_names = {
 }
 order = 4
 tags = Array[StringName]([&"material", &"component"])
-staple_ids = Array[StringName]([&"iron_ore", &"copper_ingot", &"hardwood_plank", &"seasoned_timber", &"tanned_leather", &"beast_tail"])
+staple_ids = Array[StringName]([&"iron_ore", &"copper_ingot", &"hardwood_plank", &"seasoned_timber", &"tanned_leather", &"beast_tail", &"datura_seed", &"ironwood_seed", &"struck_timber_seed"])
 staple_from = {
 "steel_ingot": 2
 }

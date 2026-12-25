@@ -254,9 +254,7 @@ static func run_season(t: TestCase) -> void:
 	var a: StringName = crops[0]
 	var b: StringName = crops[1]
 	for crop in [a, b]:
-		for id in (Nursery.CROPS[crop] as Dictionary).get("seed", {}):
-			for _i in 4:
-				f.meta.stash_item(ItemInstance.create(f.items.get_def(StringName(String(id)))))
+		t.check(Nursery.is_free(crop), "%s 不用种子" % crop)
 	t.eq(f.sow_crop(1, b), "", "没种过的地种下")
 	t.eq(_state(f), CommissionBook.TAKEN, "头一茬不算")
 	NurseryPerks.remember(n, 0, a)

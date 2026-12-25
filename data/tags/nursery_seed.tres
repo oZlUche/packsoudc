@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TagDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/tag_def.gd" id="1_1j8q7"]
+
+[resource]
+script = ExtResource("1_1j8q7")
+id = &"nursery_seed"
+display_name = "苗圃种子"
+display_names = {
+"en": "Nursery Seed"
+}
+description = "在苗圃种一株对应的作物要用一颗。"
+descriptions = {
+"en": "Planting one of the matching crop in the Nursery takes one."
+}
+tip = false
+category = "kind"

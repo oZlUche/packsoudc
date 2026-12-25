@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_h2us5"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_vfcwd"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_uf01i"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_5mv12"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_eew7c"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_sxnm5"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_n7t8e"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_ypwwi"]
+
+[sub_resource type="Resource" id="Resource_hikil"]
+script = ExtResource("7_n7t8e")
+
+[resource]
+script = ExtResource("6_sxnm5")
+id = &"datura_seed"
+display_name = "曼陀罗种子"
+display_names = {
+"en": "Datura Seed"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_hikil")
+rarity = 2
+value = 36
+tags = Array[StringName]([&"nature", &"plant", &"nursery_seed"])
+material = "herb"
