@@ -189,3 +189,11 @@ static func offer_slot(lv: LevelModule, cid: StringName) -> int:
 		return -1
 	lv.offer_ids[0] = String(cid)
 	return 0
+
+
+## 占星师、机关师只带星轨仪、机关匣和棘轮锤出门；要试手法的测试自己把经尺、机关匣里的东西摆上
+static func fill_kit(t: TestCase, run: RunState) -> void:
+	var rows: Array = {&"mechanist": [[&"knife", Vector2i(1, 0)]],
+		&"astrologer": [[&"bandage", Vector2i(0, 0)], [&"salve", Vector2i(1, 0)], [&"whetstone", Vector2i(2, 0)]]}.get(run.character_id, [])
+	for row: Array in rows:
+		t.check(run.board.place(ItemInstance.create(run.items.get_def(row[0])), row[1]), "摆上 %s" % row[0])

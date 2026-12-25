@@ -177,6 +177,7 @@ static func item_names(spec: CombatantSpec, p_items: ItemDatabase) -> Dictionary
 			continue
 		var def := p_items.get_def(item.def_id)
 		out[item.source_uid] = Names.of(def) if def != null else String(item.def_id)
+	RotaryRack.number_twins(spec, out)
 	if spec.hundred != null and spec.board != null:     # 百器：不参战的东西也会出招
 		for raw in spec.board.items():
 			var one := raw as ItemInstance

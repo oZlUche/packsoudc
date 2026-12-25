@@ -204,6 +204,7 @@ static func _visible_ids(s: RunState) -> Array[String]:
 		boxes.append(s.events.current_search.haul())
 	if s.events.current_shop != null:
 		boxes.append(s.events.current_shop.board)
+		boxes.append_array(s.events.current_shop.rack)
 	for box in boxes:
 		if box == null:
 			continue

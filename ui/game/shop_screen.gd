@@ -1,5 +1,5 @@
 ## 商店（087；290 重做，作者 2026-11-07 15:11 定）：**左边商人的大棋盘，右边自己的背包**（棋盘 + 地上，[InventoryPanel]），
-## 同一层拖拽盖着全部；中下一座天秤（[ShopScale]），秤座就是「成交」键；关闭是右上角的 ×（作者 2026-12-05）。
+## 最左边一架包（[ShopRack]，作者 2026-12-25），同一层拖拽盖着全部；中下一座天秤（[ShopScale]），秤座就是「成交」键；关闭是右上角的 ×（作者 2026-12-05）。
 ##
 ## **放上桌 = 拖过去**：商人的货拖进自己的包 / 地上，自己的东西拖进商人的棋盘；挪过去的东西染「待成交」色（半透明金底 + 金色虚线边，
 ## UI设计 15:38 定）。拖回去、悬浮窗里的「收回」、双击都能撤。天秤：左盘 = 你拿的货的售价，右盘 = 你给的东西的收购价 + 你放上的钱；
@@ -24,6 +24,8 @@ var _session: ShopSession = null
 var _lantern: LanternStall = null
 var _grab_btn: Button = null
 var _view: InventoryView = null
+## 作者 2026-12-25：最左边的包架（这家店没有 = null）
+var _rack: ShopRack = null
 ## 160 补一：「随身」那几格（第 i 个 = [member ShopSession.belt_offers] 第 i 格）
 var _belt_row: HBoxContainer = null
 ## SHOP-KIND-01：怪店的柜面（普通商店 = null）
@@ -59,6 +61,8 @@ var _inv: InventoryPanelScript
 var npc: NpcBadge = null
 var _sync_queued := false
 const INSET := 88
+## 有包架时两栏加包架一共多宽
+const ROW_WIDTH := 1456.0
 var _tray: ShopTray
 ## SIGN-01：这家店收这一件给多少；不收的不写
 func _sell_price(inst: ItemInstance) -> int:
@@ -100,7 +104,7 @@ func open(payload: Dictionary) -> void:
 		npc.greet_on_enter = true     # 300 §2.2：进店问候一句
 		if _session != null and _session.odd != &"":
 			npc.greet_text = UiText.t("oddshop.%s_say" % _session.odd)
-		npc.greet_quiet = func() -> Array: return [_view, _inv.board_view if _inv != null else null]     # 指针进了哪块棋盘就收
+		npc.greet_quiet = func() -> Array: return [_view, _inv.board_view if _inv != null else null, _rack]     # 指针进了哪块棋盘就收
 		npc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # UI设计 11-07：随身格比头像宽时别把头像拉成横椭圆
 	_belt_row = _hbox(10)
 	pcol.add_child(_belt_row)
@@ -125,6 +129,9 @@ func open(payload: Dictionary) -> void:
 	_right_col = right
 	_inv = _mount_bag(right, _view, _session.board if _session != null else null)
 	_inv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_add_satchel(_inv.board_view.get_parent() as BoardFrame)
+	if _session != null and not _session.rack.is_empty():
+		_add_rack(row)
 	if _session != null and _session.odd != &"":
 		_odd = OddCounter.new()
 		_odd.setup(self, _session, SHOP_BOARD)
@@ -161,14 +168,22 @@ func open(payload: Dictionary) -> void:
 		npc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lsec.add_child(npc)
 	_his_pouch.visible = _lantern == null
+	var talk := _vbox(8)
+	talk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	talk.size_flags_vertical = Control.SIZE_SHRINK_END
+	lsec.add_child(talk)
+	var keys := HFlowContainer.new()     # 找店主办事的键都挨着店主（排在右边会压住「临时放置」），多了折行
+	keys.name = "ShopkeeperKeys"
+	keys.alignment = FlowContainer.ALIGNMENT_CENTER
+	talk.add_child(keys)
 	if _session != null and _session.market != null:     # TRADE-01：这家店想要什么
-		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6) as PanelContainer
+		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 24, 6, 24, 6) as PanelContainer
 		slip.name = "Wants"
-		slip.size_flags_vertical = Control.SIZE_SHRINK_END
+		slip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		slip.tooltip_text = _session.market.tip()
 		_wants = UiTheme.label(Label.new(), 15, UiPalette.FG)
 		slip.add_child(_wants)
-		lsec.add_child(slip)
+		talk.add_child(slip)
 	var pivot := Control.new()
 	pivot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(pivot)
@@ -192,28 +207,26 @@ func open(payload: Dictionary) -> void:
 	if _session != null and _session.service_rows.is_valid():     # COLLECTOR-03 私人商店的服务页
 		_services_btn = ScrollKey.make(UiText.t("shop.services"), open_services)
 		_services_btn.name = "ServicesKey"
-		_services_btn.size_flags_vertical = Control.SIZE_SHRINK_END
-		rsec.add_child(_services_btn)
+		keys.add_child(_services_btn)
 	if _session != null and _session.private and Invest.opened(flow.run):
 		_invest_btn = ScrollKey.make(UiText.t("shop.invest"), open_invest)
 		_invest_btn.name = "InvestKey"
-		_invest_btn.size_flags_vertical = Control.SIZE_SHRINK_END
-		rsec.add_child(_invest_btn)
+		keys.add_child(_invest_btn)
 	var quote := RouteQuoteModule.of(flow.run) if flow != null and flow.run != null else null
 	if quote != null and quote.can_ask():     # ENVOY-01 沿途报价：头一家店问一次
 		_quote_btn = ScrollKey.make(UiText.t("quote.key"), ask_quote)
 		_quote_btn.name = "QuoteKey"
 		_quote_btn.tooltip_text = UiText.t("quote.tip")
-		_quote_btn.size_flags_vertical = Control.SIZE_SHRINK_END
-		rsec.add_child(_quote_btn)
+		keys.add_child(_quote_btn)
 	var order := AdvanceOrderModule.of(flow.run) if flow != null and flow.run != null else null
 	if order != null and order.can_collect():     # ENVOY-02 代订
 		_collect_btn = ScrollKey.make(UiText.t("order.collect") % order.left, collect_order)
 		_collect_btn.name = "CollectKey"
 		_collect_btn.tooltip_text = UiText.t("order.tip") % Names.of(order.goods.def)
-		_collect_btn.size_flags_vertical = Control.SIZE_SHRINK_END
-		rsec.add_child(_collect_btn)
-	_add_joint_key(rsec)
+		keys.add_child(_collect_btn)
+	_add_joint_key(keys)
+	if npc != null and keys.get_child_count() > 0:
+		npc.note_above = true     # 店主说话别盖住旁边的键
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -258,13 +271,12 @@ func open(payload: Dictionary) -> void:
 		_pouch.visible = false
 		_grab_btn = ScrollKey.make(UiText.t("lantern.grab"), grab)
 		_grab_btn.name = "GrabKey"
-		_grab_btn.size_flags_vertical = Control.SIZE_SHRINK_END
-		rsec.add_child(_grab_btn)
+		keys.add_child(_grab_btn)
 
 	if _session != null:
 		_session.table_changed.connect(_refresh)
 		_session.dealt.connect(_on_dealt)
-		for c in [_session.board, flow.run.board, flow.run.storage]:
+		for c in [_session.board, flow.run.board, flow.run.storage] + _session.rack:
 			(c as ItemContainer).changed.connect(_queue_sync)
 		flow.run.wallet.changed.connect(func(_b: int, _d: int, _r: StringName): _queue_sync())     # 457：钱变了秤上的钱跟着重放
 	_rebuild_belt()
@@ -285,6 +297,12 @@ var _right_col: Control
 func _fit_board() -> void:
 	if not is_inside_tree() or _inv == null or _overlay_frame == null or size.y <= 0.0:
 		return
+	_fit_columns()
+	if _rack != null:
+		_rack.fit(_inv.board_view.cell_px)
+
+
+func _fit_columns() -> void:
 	var room := size.y - HudHost.bar_height_in(get_tree()) - _overlay_frame.outset_top() - _overlay_frame.outset_bottom()
 	var over := _overlay_frame.get_combined_minimum_size().y - room
 	if over <= 0.0:
@@ -355,7 +373,7 @@ func _make_pawn() -> Control:
 	var box := _vbox(6)
 	box.name = "Pawn"
 	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 4, 12, 4) as PanelContainer
+	var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 24, 4, 24, 4) as PanelContainer
 	slip.name = "PawnSlip"
 	slip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	slip.tooltip_text = UiText.t("pawn.tip") % [PawnBoard.SHARE_PCT, PawnBoard.FEE_PCT]
@@ -548,7 +566,6 @@ func _add_joint_key(row: Control) -> void:
 		return
 	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
 	_joint_key.name = "JointKey"
-	_joint_key.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_child(_joint_key)
 	_session.table_changed.connect(_sync_joint)
 	flow.run.board.changed.connect(_sync_joint)
@@ -643,14 +660,26 @@ func _first_sale_hint() -> String:
 #region 公开动作
 ## 把商人的一件拿过来（先进包、放不下到地上）。不是他的、店关了返回 false
 func take(uid: int) -> bool:
-	if _session == null or not _session.active or not _session.board.has_item(uid) or not _session.is_merchants(uid):
+	if _session == null or not _session.active or _session.on_display(uid) == null or not _session.is_merchants(uid):
 		return false
-	if not InventoryService.transfer_auto(_session.board, uid, flow.run.board):
-		var inst := _session.board.remove(uid)
-		if inst == null or not flow.run.storage.insert(inst, -1, _ground_spot(inst)):
+	var pocket := _session.pocket_of(uid)
+	if pocket == null:
+		if not _take_one(_session.board, uid):
 			return false
+	else:
+		for inst: ItemInstance in pocket.items().duplicate():     # 裂隙双袋两只一起拿
+			if not _take_one(pocket, inst.uid):
+				_session.sync()
+				return false
 	_session.sync()
 	return true
+
+
+func _take_one(from: GridInventory, uid: int) -> bool:
+	if InventoryService.transfer_auto(from, uid, flow.run.board):
+		return true
+	var inst := from.remove(uid)
+	return inst != null and flow.run.storage.insert(inst, -1, _ground_spot(inst))
 
 
 ## 包里放不下、落到地上的那件放在自己这边（UI设计 11-07）：天秤右边、钱袋左边那条空地的底上，别压住天秤和钱袋
@@ -694,15 +723,11 @@ func withdraw(uid: int) -> bool:
 	if _session == null or not _session.active:
 		return false
 	if _session.taken.has(uid):
-		var from := flow.run.holder_of(uid)
-		var inst := _session.take_back(uid)     # QA-Shop-Bag：装着东西的包先把里面的倒回你这边
-		if inst == null:
-			return false
-		var at: Array = _session._owned[uid]
-		if not _session.board.place(inst, at[0], int(at[1])) and not _session.board.try_add(inst):
-			if not (from is GridInventory and (from as GridInventory).place(inst, inst.origin, inst.rotation)):
-				flow.run.storage.admit(inst)
-			return false
+		var pocket := _session.home_pocket(uid)
+		for id: int in _session.taken.keys():
+			if (id == uid or (pocket != null and _session.home_pocket(id) == pocket)) and not _give_back(id):     # 裂隙双袋两只一起放回
+				_session.sync()
+				return false
 	elif _session.given.has(uid):
 		if not InventoryService.transfer_auto(_session.board, uid, flow.run.board):
 			var inst := _session.board.remove(uid)
@@ -712,6 +737,18 @@ func withdraw(uid: int) -> bool:
 		return false
 	_session.sync()
 	return true
+
+
+func _give_back(uid: int) -> bool:
+	var from := flow.run.holder_of(uid)
+	var inst := _session.take_back(uid)     # QA-Shop-Bag：装着东西的包先把里面的倒回你这边
+	if inst == null:
+		return false
+	if _session.put_home(inst):
+		return true
+	if not (from is GridInventory and (from as GridInventory).place(inst, inst.origin, inst.rotation)):
+		flow.run.storage.admit(inst)
+	return false
 
 
 ## 160 补一：随身第 i 格放上桌 / 撤下。返回原因（空串 = 动了）
@@ -779,6 +816,10 @@ func drag_layer() -> DragLayer:
 
 func merchant_view() -> InventoryView:
 	return _view
+
+
+func bag_rack() -> ShopRack:
+	return _rack
 
 
 func odd_counter() -> OddCounter:
@@ -1014,6 +1055,8 @@ func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 			say(why)
 			return false
 		return true
+	if target is GridInventory and _session.rack.has(target):     # 包架只收从那一格拿走的包
+		return _session.home_pocket(inst.uid) == target
 	return target == flow.run.board or target == flow.run.storage
 
 
@@ -1051,7 +1094,7 @@ func _merchant_actions(uid: int) -> Array:
 		return []
 	if _session.given.has(uid):
 		return [ItemActions.make(&"withdraw", UiText.t("shop.withdraw"), func(): withdraw(uid))]
-	var inst := _session.board.get_item(uid)
+	var inst := _session.on_display(uid)
 	if inst == null:
 		return []
 	var a := ItemActions.make(&"take", UiText.t("shop.take"), func(): take(uid))
@@ -1112,6 +1155,38 @@ func _mark(view: ContainerView) -> Control:
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.add_child(m)
 	return m
+
+
+## 自己的棋盘装在皮囊里（12-25，和搜索屏、背包窗同一只），垫在棋盘框后面、不占位置
+func _add_satchel(frame: BoardFrame) -> void:
+	if UiTheme.art_meta("bag/layout").is_empty():     # 没有美术目录：只留棋盘框
+		return
+	var satchel := Satchel.new()
+	satchel.show_behind_parent = true
+	frame.add_child(satchel)
+	frame.sort_children.connect(func() -> void:
+		satchel.position = Vector2.ZERO
+		satchel.size = frame.size)
+
+
+## 包架立在最左边，两栏让出缩进的空处，整块面板不变宽
+func _add_rack(row: HBoxContainer) -> void:
+	row.custom_minimum_size.x = ROW_WIDTH
+	for col: Control in [_left_col, _right_col]:
+		col.custom_minimum_size.x = 0
+		UiTheme.margins(col.get_parent() as MarginContainer, 0, 0, 0, 0)
+	_left_col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_rack = ShopRack.make(_session, font)
+	var box := UiTheme.margins(MarginContainer.new(), 26, 8, 0, 0)
+	box.add_child(_rack)
+	row.add_child(box)
+	row.move_child(box, 0)
+	for v in _rack.views:
+		_drag.register_view(v)
+		_tip.watch(v)
+		v.item_double_clicked.connect(func(_v: ContainerView, uid: int): take(uid))
+		v.actions_for = _merchant_actions
+		_mark(v)
 
 
 func _inset_column(row: HBoxContainer, column: Control, side: String) -> void:
@@ -1269,6 +1344,8 @@ func _refresh() -> void:
 			npc.remark(NpcLine.SHORT_MINE if short == &"mine" else NpcLine.SHORT_HIS)
 	if _odd != null:
 		_odd.refresh()
+	if _rack != null:
+		_rack.refresh()
 	if _refresh_btn != null:
 		_refresh_btn.disabled = _session.refresh_reason() != ""
 	_pouch.amount = flow.run.wallet.balance - _session.my_coins
@@ -1452,7 +1529,7 @@ func _show_stall() -> void:
 	if _stall_row == null or _session == null:
 		return
 	UiTheme.clear_children(_stall_row)
-	_stall_row.add_child(_label("破烂摊", 14, Color.WHITE))
+	_stall_row.add_child(_label(UiText.t("junk.title"), 14, Color.WHITE))
 	var selected: Dictionary = {}
 	for row: Dictionary in _session.stall_offer_list():
 		if row.count <= 0:
@@ -1463,11 +1540,11 @@ func _show_stall() -> void:
 		if _stall_id == key:
 			selected = row
 		var btn := _button("%s ×%d" % [Names.of(row.def), row.count], _select_stall.bind(key), 13)
-		btn.tooltip_text = "单价 %d · 全部 %d" % [row.price_each, row.price_total]
+		btn.tooltip_text = UiText.t("junk.price") % [row.price_each, row.price_total]
 		btn.disabled = _stall_id == key
 		_stall_row.add_child(btn)
 	if selected.is_empty():
-		_stall_row.add_child(_label("已售罄", 14, Color.WHITE))
+		_stall_row.add_child(_label(UiText.t("junk.sold_out"), 14, Color.WHITE))
 		return
 	var goods: ItemDef = selected.def
 	_stall_qty = clampi(_stall_qty, 1, int(selected.count))
@@ -1478,10 +1555,10 @@ func _show_stall() -> void:
 		var more := _button("+", _adjust_stall.bind(1), 14)
 		more.disabled = _stall_qty >= selected.count
 		_stall_row.add_child(more)
-	var buy := _button("买 %d 件 · %d 金" % [_stall_qty, selected.price_each * _stall_qty], _buy_stall, 14)
+	var buy := _button(UiText.t("junk.buy") % [_stall_qty, selected.price_each * _stall_qty], _buy_stall, 14)
 	buy.name = "BuyStall"
 	_stall_row.add_child(buy)
-	var info := "单价 %d · 放入前需 %d 格 · 重 %d" % [selected.price_each, goods.cell_count() * _stall_qty, ItemWeight.of(goods) * _stall_qty]
+	var info := UiText.t("junk.info") % [selected.price_each, goods.cell_count() * _stall_qty, ItemWeight.of(goods) * _stall_qty]
 	if ScavengerRun.SALVAGE.has(goods.id):
 		var parts: Array[String] = []
 		for id in ScavengerRun.SALVAGE[goods.id]:
@@ -1489,8 +1566,8 @@ func _show_stall() -> void:
 			for it: ItemInstance in flow.run.board.items():
 				if it.def.id == id:
 					owned += it.stack_count()
-			parts.append("%s(有%d)" % [Names.of(flow.run.items.get_def(id)), owned])
-		info += " · 每件可拆 " + "、".join(parts)
+			parts.append(UiText.t("junk.part") % [Names.of(flow.run.items.get_def(id)), owned])
+		info += UiText.t("junk.parts") + UiText.t("role.worth_join").join(parts)
 	buy.tooltip_text = info
 	_stall_row.add_child(_label(info, 12, Color.WHITE))
 
@@ -1518,7 +1595,7 @@ func _buy_stall() -> void:
 	for prior: ItemInstance in board.items():
 		previous[prior.uid] = true
 	if not _session.buy_stall_item(_stall_id, _stall_qty, board):
-		say("背包放不下，请先腾出空间。")
+		say(UiText.t("junk.no_room"))
 		return
 	const Bundle := preload("res://core/run/scavenger_bundle.gd")
 	for it: ItemInstance in board.items().duplicate():

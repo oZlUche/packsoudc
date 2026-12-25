@@ -2754,7 +2754,7 @@ func _embed_in_system(script: GDScript, screen_id: int, payload: Dictionary, on_
 func pending_text() -> String:
 	if not flow.meta.has_pending_board():
 		return ""
-	return UiText.t("meta.pending") % flow.meta.board.item_count()
+	return UiText.t("meta.pending") % flow.meta.haul().size()
 
 
 func toggle_buff(id: StringName) -> bool:

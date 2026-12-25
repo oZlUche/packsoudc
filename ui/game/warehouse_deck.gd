@@ -211,9 +211,10 @@ func refresh() -> void:
 		left.show_page(0 if right.current() != 0 else 1)
 	if flow.meta.board != null:
 		var bags := 0
-		for it in flow.meta.board.items():
-			bags += 1 if BagRack.holds((it as ItemInstance).def) else 0
-		(_intake_count.get_node("Text") as Label).text = UiText.t("wh.incoming_n") % [flow.meta.board.item_count() - bags, bags]
+		var haul: Array[ItemInstance] = flow.meta.haul()
+		for it in haul:
+			bags += 1 if BagRack.holds(it.def) else 0
+		(_intake_count.get_node("Text") as Label).text = UiText.t("wh.incoming_n") % [haul.size() - bags, bags]
 	if _dual != was:
 		_fit()
 
@@ -278,6 +279,8 @@ func _fit() -> void:
 	var side := floorf((_room.x - rack_w - 2.0 * GAP) * 0.5)
 	_left_col.custom_minimum_size.x = side
 	_right_col.custom_minimum_size.x = side
+	tools.fit(side)
+	TextFit.shrink_line(panel.tidy_row(), side)
 	var box := _right_frame.get_theme_stylebox("panel")
 	var pad := Vector2(box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT), box.get_margin(SIDE_TOP) + box.get_margin(SIDE_BOTTOM))
 	var feet := FOOT_H + ROW_GAP + (0.0 if _dual else FOOT_H + ROW_GAP)

@@ -1,7 +1,8 @@
 ## 在一个商店点上做买卖（架构文档 6.6，M4-5；290 重做，作者 2026-11-07 15:11 定）。
 ##
-## 商人一块大棋盘（[member board]，8 × 6），**开张一次摆满、不刷新**（[EconomyRules.shop_stock] 件，再按概率加一个包、一件金银，摆不下的丢掉）；
+## 商人一块大棋盘（[member board]，8 × 6），**开张一次摆满、不刷新**（[EconomyRules.shop_stock] 件，再按概率加一件金银，摆不下的丢掉）；
 ## 卖掉就空着，这一局这家店不再上货。棋盘整块和商人的钱袋存进 `node.content["shop"]`。
+## 包另挂在包架上（[member rack]，作者 2026-12-25），不占棋盘，换货时不动。
 ##
 ## **桌上的买卖**（以物易物）：拖过去就是放上桌 —— 商人的货拖进自己的棋盘 / 地上（[member taken]），自己的东西拖进商人的棋盘
 ## （[member given]）。东西真的挪过去，拖拽层挪、这里只认账：[method sync] 按「谁原来是谁的、现在在哪」算两份清单。
@@ -62,7 +63,7 @@ var epics: int = 0
 var sell_mult: float = 1.0
 ## 行商执照：`func(inst) -> int`，这一件卖价多百分之几；没接 = 不加
 var found_bonus: Callable = Callable()
-## 209：章节的包池（开张时可能摆一个包）；null = 不卖包
+## 209：章节的包池（开张时挂上包架）；null = 不卖包
 var bag_pool: BagPool = null
 ## 160 补一：往腰带里放（`func(id, count) -> int`，[NodeEvents] 接 `belt_grant` hook）；没接 = 随身格上不了桌
 var belt_grant: Callable = Callable()
@@ -77,6 +78,8 @@ var active: bool = true
 var returning := false
 ## 商人的棋盘
 var board: GridInventory = GridInventory.new(BOARD_SIZE, 0, false)
+## 包架（作者 2026-12-25）：一格一块刚好装下那只包的小棋盘（裂隙双袋两只并排挂一格），卖掉了就空着；没有包架的店是空的
+var rack: Array[GridInventory] = []
 ## 台面几列几行（[LanternStall] 的小一些）
 var board_size := BOARD_SIZE
 ## 07M06：是否开破烂摊（仅学牌时主程序传 true）
@@ -89,7 +92,7 @@ var purse: int = 0
 var belt_offers: Array[Dictionary] = []
 var belt_sold: Array[int] = []
 
-## 商人的东西（成交过的才算）：uid → [origin, rotation, def]（他棋盘上的原位，退回时放回去）
+## 商人的东西（成交过的才算）：uid → [origin, rotation, def, 原来在哪块（棋盘或包架的一格）]（退回时放回去）
 var _owned: Dictionary = {}
 ## 你自己的东西最后摆在背包哪儿：uid → [origin, rotation]（[method cancel_table] 照着放回）
 var _spots: Dictionary = {}
@@ -168,6 +171,8 @@ func _init(
 	var saved: Dictionary = node.content.get("shop", {}) if node != null else {}
 	if int(saved.get("v", 0)) >= SAVE_VERSION and saved.get("board", null) is Dictionary and items != null:
 		board = GridInventory.from_dict(saved["board"], items, _board_size())
+		for raw in saved.get("rack", []):
+			rack.append(GridInventory.from_dict(raw, items))
 		offers = OddShop.read(saved.get("offers", []), items)
 		weighed = int(saved.get("weighed", 0))
 		purse = int(saved.get("purse", 0))
@@ -321,6 +326,55 @@ func belt_price_of(skill_id: StringName) -> int:
 
 
 #region 谁的东西
+## 包架上装着 [param uid] 的那一格；不在包架上 = null
+func pocket_of(uid: int) -> GridInventory:
+	for g in rack:
+		if g.has_item(uid):
+			return g
+	return null
+
+
+## 他的 [param uid] 原来挂在包架哪一格（拿走没成交的也算）；不是包架上的 = null
+func home_pocket(uid: int) -> GridInventory:
+	var from: GridInventory = _owned[uid][3] if _owned.has(uid) else board
+	return from if from != board else null
+
+
+## 还在他那边（棋盘上或包架上）的一件；不在 = null
+func on_display(uid: int) -> ItemInstance:
+	var g := board if board.has_item(uid) else pocket_of(uid)
+	return g.get_item(uid) if g != null else null
+
+
+## 他那边摆着的全部：棋盘上的和包架上的
+func display_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	out.append_array(board.items())
+	for g in rack:
+		out.append_array(g.items())
+	return out
+
+
+## 他的一件放回原处（原位被占了就在他棋盘上另找地方）。都放不下返回 false
+func put_home(inst: ItemInstance) -> bool:
+	var at: Array = _owned[inst.uid]
+	return (at[3] as GridInventory).place(inst, at[0], int(at[1])) or board.try_add(inst)
+
+
+## 拖到他棋盘上的包自己回包架
+func _rehang() -> void:
+	for uid: int in _owned:
+		var pocket: GridInventory = _owned[uid][3]
+		if pocket == board or not board.has_item(uid):
+			continue
+		var inst := board.get_item(uid)
+		var at := inst.origin
+		var rot := inst.rotation
+		board.remove(uid)
+		if not pocket.place(inst, _owned[uid][0], int(_owned[uid][1])):
+			board.place(inst, at, rot)
+
+
 ## QA-Shop-Use：店开着时这件还没成交（他的货 —— 在他棋盘上或你拿着没付；你放上秤的）—— 不许吃、合成、附魔、叠堆
 func unsettled(uid: int) -> bool:
 	return active and (_owned.has(uid) or board.has_item(uid))
@@ -388,10 +442,11 @@ func sold_offer(got: Array, paid: int) -> void:
 ## 拖拽 / 双击 / 按钮挪完东西之后叫：按「谁的、在哪」重算桌上两份清单（价在这里定）
 func sync() -> void:
 	_note_spots()
+	_rehang()
 	taken.clear()
 	given.clear()
 	for uid in _owned:
-		if not board.has_item(uid):
+		if on_display(uid) == null:
 			var home := _find_home(uid)
 			taken[uid] = int(resale.get(uid, goods_price(home) if home != null else price_of(_owned[uid][2])))
 	for it in _offered():
@@ -603,15 +658,13 @@ func cancel_table() -> void:
 		if board.remove(inst.uid) != null:
 			mine.append(inst)
 	for uid in _owned:
-		if board.has_item(uid):
+		if on_display(uid) != null:
 			continue
 		var inst := take_back(uid)     # QA-Shop-Bag：装着东西的包先倒空；摘不下就不动（不许两边都有）
 		if inst == null:
 			continue
-		var at: Array = _owned[uid]
-		if not board.place(inst, at[0], int(at[1])) and not board.try_add(inst):
-			if home_ground != null:
-				home_ground.admit(inst)
+		if not put_home(inst) and home_ground != null:
+			home_ground.admit(inst)
 	mine.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.def.is_bag and not b.def.is_bag)     # 包先回，里面的才有地方放
 	var moved: Array[ItemInstance] = []
 	for inst in mine:     # 原来的位置空着的先各归各位，剩下的再另找地方
@@ -632,7 +685,7 @@ func cancel_table() -> void:
 ## 不在你这边（已经在他棋盘上、或找不到）也返回 null
 func take_back(uid: int) -> ItemInstance:
 	var holder := _home_of(uid)
-	if holder == null or holder == board:
+	if holder == null or on_display(uid) != null:
 		return null
 	var inst := holder.get_item(uid)
 	if inst == null:
@@ -885,7 +938,7 @@ func add_goods(n: int, min_rarity: int, seed_key: String) -> int:
 
 
 #region 开张
-## 一次摆满：候选按稀有度 × 深度权重不重复抽 [member EconomyRules.shop_stock] 件，再按概率加一个包、一件金银；大件先放，放不下的丢
+## 一次摆满：候选按稀有度 × 深度权重不重复抽 [member EconomyRules.shop_stock] 件，再按概率加一件金银；大件先放，放不下的丢。包另上包架
 func _stock() -> void:
 	board = GridInventory.new(_board_size(), 0, false)
 	if rules == null or items == null:
@@ -894,6 +947,8 @@ func _stock() -> void:
 		offers = OddShop.stock(self, odd)
 		return
 	_fill(board, "%d:shop" % (node.content_seed if node != null else 0), true)
+	if node == null or not node.content.has(FIXED_KEY):
+		_hang_bags()
 
 
 ## 往 [param into] 上摆一批货（开张与 319 刷新共用）：[param seed_key] 定随机数；[param first] = 开张（写死的货架只在开张时摆）。
@@ -932,11 +987,7 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 				picks.append(items.get_def(cands[k]))
 			cands.remove_at(k)
 			weights.remove_at(k)
-		if first:     # 319：刷新只换普通货，包和金银那一格不重抽
-			var bag := _roll_bag(seed_)
-			if bag != null:
-				for _n in PackRules.copies(bag):     # BAG-PACK-01：裂隙双袋两只一起上架
-					picks.append(bag)
+		if first:     # 319：刷新只换普通货，金银那一格不重抽
 			gold = _roll_bullion(seed_)
 			if gold != null:
 				picks.append(gold)
@@ -1022,21 +1073,44 @@ static func _weighted(rng: RandomNumberGenerator, weights: Array[float]) -> int:
 	return k if k >= 0 else rng.randi_range(0, weights.size() - 1)
 
 
-## 209：按 [member EconomyRules.shop_bag_slot_chance] 加一个包：包池权重 × 稀有度权重（随深度）。随机数另起一条
-func _roll_bag(seed_: int) -> ItemDef:
-	if bag_pool == null or rules == null or rules.shop_bag_slot_chance <= 0.0:
-		return null
+## 开张时挂上包架：头一只总是普通或优良的（买得起），第二只按包池权重 × 稀有度权重（随深度），
+## 第三只按 [member EconomyRules.shop_bag_slot_chance]；同一种包的几个档次不一起挂。随机数另起一条，货架不受影响
+func _hang_bags() -> void:
+	if bag_pool == null or odd != &"" or rules.shop_bag_slot_chance <= 0.0:
+		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:shop_bag" % seed_)
-	if rng.randf() >= rules.shop_bag_slot_chance:
-		return null
-	var cands := bag_pool.candidates(items)
-	var weights: Array[float] = []
-	for e in cands:
-		weights.append(e.weight * rules.shop_rarity_weight(items.get_def(e.bag).rarity, depth))
-	if cands.is_empty():
-		return null
-	return items.get_def(cands[_weighted(rng, weights)].bag)
+	rng.seed = hash("%d:shop_bag" % (node.content_seed if node != null else 0))
+	var n := 3 if rng.randf() < rules.shop_bag_slot_chance else 2
+	var lines := {}
+	for i in n:
+		var cands := bag_pool.candidates(items, RACK_CHEAP if i == 0 else -1).filter(func(e: BagPoolEntry) -> bool: return not lines.has(bag_line(e.bag)))
+		if cands.is_empty():
+			continue
+		var weights: Array[float] = []
+		for e: BagPoolEntry in cands:
+			weights.append(e.weight * rules.shop_rarity_weight(items.get_def(e.bag).rarity, depth))
+		var def := items.get_def((cands[_weighted(rng, weights)] as BagPoolEntry).bag)
+		lines[bag_line(def.id)] = true
+		var span := def.shape.size_rotated(0)
+		var pocket := GridInventory.new(Vector2i(span.x * PackRules.copies(def), span.y), 0, false)
+		for k in PackRules.copies(def):     # BAG-PACK-01：裂隙双袋两只一起卖
+			var inst := ItemInstance.create(def, 0)
+			inst.set_basis(ItemValue.of_instance(inst))     # 319：买走的带出去不算战利分
+			pocket.place(inst, Vector2i(span.x * k, 0), 0)
+		rack.append(pocket)
+
+
+## 包架头一只最高到哪一档
+const RACK_CHEAP := 1
+const LINE_TAILS := ["_2", "_3", "_4", "_fine", "_master", "_wide", "_long", "_thick", "_large", "_braced"]
+
+
+## 同一种包的几个档次算一种（`mirror_pack_fine` → `mirror_pack`）
+static func bag_line(id: StringName) -> String:
+	for tail: String in LINE_TAILS:
+		if String(id).ends_with(tail):
+			return String(id).trim_suffix(tail)
+	return String(id)
 
 
 ## EXTRACT-01：开张时按 [constant SMOKE_CHANCE] 加一支信号烟。随机数另起一条，没掷中的店货架不变
@@ -1391,15 +1465,18 @@ func _persist_stall() -> void:
 #endregion
 
 
-## 成交之后（与开张时）：他棋盘上的东西都是他的，记下原位
+## 成交之后（与开张时）：他棋盘和包架上的东西都是他的，记下原位
 func _commit_owned() -> void:
 	_owned.clear()
 	for v in board.items():
 		var inst := v as ItemInstance
-		_owned[inst.uid] = [inst.origin, inst.rotation, inst.def]
+		_owned[inst.uid] = [inst.origin, inst.rotation, inst.def, board]
+	for g in rack:
+		for inst: ItemInstance in g.items():
+			_owned[inst.uid] = [inst.origin, inst.rotation, inst.def, g]
 
 
-## 他的这件现在在哪（他棋盘、你的棋盘、地上）
+## 他的这件现在在哪（他棋盘、包架、你的棋盘、地上）
 func _home_of(uid: int) -> ItemContainer:
 	if board.has_item(uid):
 		return board
@@ -1407,7 +1484,7 @@ func _home_of(uid: int) -> ItemContainer:
 		return home_board
 	if home_ground != null and home_ground.has_item(uid):
 		return home_ground
-	return null
+	return pocket_of(uid)
 
 
 func _find_home(uid: int) -> ItemInstance:
@@ -1415,10 +1492,22 @@ func _find_home(uid: int) -> ItemInstance:
 	return c.get_item(uid) if c != null else null
 
 
+## 店的存档（`node.content["shop"]`）里摆着的每一件：棋盘上的和包架上的，原始字典
+static func saved_items(saved: Variant) -> Array:
+	if not (saved is Dictionary) or not ((saved as Dictionary).get("board", null) is Dictionary):
+		return []
+	var out: Array = (saved["board"] as Dictionary).get("items", []).duplicate()
+	for pocket: Dictionary in saved.get("rack", []):
+		out.append_array(pocket.get("items", []))
+	return out
+
+
 ## 存档只在桌上空着时写（开张、成交之后）：棋盘整块 + 钱袋 + 卖掉的随身格
 func _persist() -> void:
 	if node != null:
 		node.content["shop"] = {"v": SAVE_VERSION, "board": board.to_dict(), "purse": purse, "belt_sold": belt_sold.duplicate()}
+		if not rack.is_empty():
+			node.content["shop"]["rack"] = rack.map(func(g: GridInventory) -> Dictionary: return g.to_dict())     # 没有包架不写键
 		if refreshed > 0:
 			node.content["shop"]["refreshed"] = refreshed     # 319：没刷过不写键（老档逐字节不变）
 		if not offers.is_empty():

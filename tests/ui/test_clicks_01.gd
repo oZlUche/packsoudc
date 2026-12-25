@@ -69,7 +69,7 @@ static func frame_search_same(t: TestCase, root: Window) -> void:
 				var more := f.run.events.current_search.searches_done < 2
 				if quick == 1:
 					var key := _key(game, "QuickAgain" if more and _key(game, "QuickAgain") != null else "QuickLeave")
-					t.check(key != null and key.text != "", "有键")
+					t.check(key != null and (key as IconButton).art_label != "", "有键")
 					key.pressed.emit()
 					clicks[1] += 1
 				else:
@@ -99,7 +99,7 @@ static func frame_brief(t: TestCase, root: Window) -> void:
 		t.check(_key(game, "QuickAgain") == null and _key(game, "QuickLeave") != null, "搜满了只剩【离开】")
 		NoticeLayer._history.clear()
 		_over(game).take_all()
-		t.eq(_key(game, "QuickLeave").text, UiText.t("loot.quick_leave_empty"), "空了就不写「都拿」")
+		t.eq((_key(game, "QuickLeave") as IconButton).art_label, UiText.t("loot.quick_leave_empty"), "空了就不写「都拿」")
 		_over(game).close_search()
 		if seen:
 			t.eq(f.screen, Screen_.MAP, "直接回地图")
@@ -130,6 +130,7 @@ static func frame_loot(t: TestCase, root: Window) -> void:
 			if not f.run.board.try_add(ItemInstance.create(f.items.get_def(id)), true):
 				break
 	t.check(_key(game, "QuickAgain") == null, "没有「再搜」")
+	t.check(not _over(game)._take_btn.visible, "有【都拿，离开】就不摆【全部拾取】")
 	_key(game, "QuickLeave").pressed.emit()
 	t.eq(f.screen, Screen_.MAP, "回地图")
 	t.check(f.run.pending_loot == null, "没有没收的战利品")
@@ -201,4 +202,22 @@ static func frame_not_offered(t: TestCase, root: Window) -> void:
 	_over(game).choose(0)
 	if f.screen == Screen_.SEARCH:
 		t.check(_key(game, "QuickLeave") == null and _key(game, "QuickAgain") == null, "自己写的那几次不给")
+	_done(game)
+
+
+static func frame_map_note(t: TestCase, root: Window) -> void:
+	t.begin("地图上「第一次见到」的那句：开着别的界面时收起来，回到地图再说")
+	var game := _enter(root, {"kind": "search", "seed": 3})
+	var f: GameFlow = game.flow
+	f.settings.first_hints = true
+	f.meta.coach_seen.erase(FirstMetNote.SEEN + String(CodexMet.WEATHER))
+	var note := FirstMetNote.offer(game._base, f, [[CodexMet.WEATHER, func() -> Rect2: return Rect2(100, 100, 50, 50)]])
+	for i in FirstMetNote.PATIENCE + 5:
+		note._process(0.1)
+	t.check(not note.visible and note.id == &"" and not note.is_queued_for_deletion(), "盖着：不说，也不算说过")
+	f.choose_event(1)
+	t.eq(f.screen, Screen_.MAP, "回到地图")
+	for i in 5:
+		note._process(0.1)
+	t.check(note.visible and note.id == CodexMet.WEATHER, "回到地图就说")
 	_done(game)

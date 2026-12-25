@@ -111,8 +111,8 @@
    "piece": "assets/ui/board/btn_minimize_*",
    "scale": 0.72,
    "topleft_rel_window": [
-    918,
-    13
+    914,
+    -6
    ],
    "tooltip": "收起（B）"
   },

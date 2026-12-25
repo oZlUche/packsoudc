@@ -21,6 +21,10 @@ func card_art() -> String:
 	return "level/card_element_echo"
 
 
+func bags_were_lent() -> bool:
+	return true
+
+
 func kit_skill() -> Dictionary:
 	return {"active": true,
 		"name": {"zh":"改星 · 星轨仪", "en":"Rechart · Star Chart"},
@@ -218,7 +222,7 @@ static func _offer_traveler(session: SearchSession) -> void:
 		return
 	var draw := RandomNumberGenerator.new()
 	draw.seed = hash([session.rng.state, session.searches_done, "traveler"])
-	session.choice_from = "旅人座"
+	session.choice_from = UiText.t("role.traveler")
 	for i in 2:
 		var idx := MapRng.pick_index(weights, draw)
 		session.choices.append(pool[idx])

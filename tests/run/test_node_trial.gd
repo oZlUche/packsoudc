@@ -130,3 +130,15 @@ static func frame_bench(t: TestCase, root: Window) -> void:
 	MapPlaytest.spec = {}
 	MapPlaytest.back = MapPlaytest.EDITOR
 	MapPlaytest.playing = false
+
+
+static func run_named_bag(t: TestCase) -> void:
+	("477 · 点名的包比角色自带的先摆：自带的占满了就让位，东西一件不丢")
+	var f := _enter(t, {"kind": "battle", "id": "raider", "items": "rotary_rack, bag_small, warhammer, knife, knife", "seed": 3})
+	var on := NodeTrial.names_in(f.run.board)
+	t.check(on.has("rotary_rack") and on.has("bag_small"), "两只包都摆上了：%s" % [on])
+	var all := on + NodeTrial.names_in(f.run.storage)
+	t.check(all.has("warhammer") and all.count("knife") == 2, "武器都在：%s" % [all])
+	t.eq(NodeTrial.enter(f, {"kind": "battle", "id": "raider", "items": "rotary_rack, warhammer", "seed": 3}), "", "再进一次")
+	t.check(NodeTrial.names_in(f.run.storage).has("warhammer"), "背不下的在脚边")
+	_done(f)

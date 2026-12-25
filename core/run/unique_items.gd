@@ -69,16 +69,13 @@ static func _add_insts(out: Dictionary, insts: Array) -> void:
 
 ## 290：商人棋盘上的（你拿走还没成交的在你那边，另算）
 static func _add_shop(out: Dictionary, shop: ShopSession, _items: ItemDatabase) -> void:
-	_add_insts(out, shop.board.items())
+	_add_insts(out, shop.display_items())
 
 
 ## 290：存在节点里的商人棋盘（开过的店）
 static func _add_shop_save(out: Dictionary, content: Dictionary, items: ItemDatabase) -> void:
-	var saved: Variant = content.get("shop", null)
-	if not (saved is Dictionary) or not ((saved as Dictionary).get("board", null) is Dictionary) or items == null:
-		return
-	for raw in (saved["board"] as Dictionary).get("items", []):
-		_add_id(out, (raw as Dictionary).get("def", ""), items)
+	for raw: Dictionary in ShopSession.saved_items(content.get("shop", null)):
+		_add_id(out, raw.get("def", ""), items)
 
 
 static func _add_content(out: Dictionary, content: Variant, items: ItemDatabase) -> void:

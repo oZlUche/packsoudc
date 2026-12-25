@@ -13,6 +13,16 @@ static func worth(items: Array, board: ItemContainer = null) -> int:
 	return sum
 
 
+## 现在撤离带不走的：脚下地上的，加上走过的各个点留着的
+static func left_behind(run: RunState) -> Array:
+	var out: Array = run.storage.items()
+	var stored := NodeStorageModule.of(run)
+	if stored != null:
+		for id: int in stored.nodes:
+			out.append_array(stored.stored_at(id))
+	return out
+
+
 ## 一句话：几件（一摞算一件）、值多少、几件稀有以上
 static func describe(items: Array) -> String:
 	var rare := items.filter(func(i: ItemInstance) -> bool: return i.def.rarity >= 2).size()

@@ -85,7 +85,7 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	t.check(screen._loot_frame.get_global_rect().end.x < screen._player_frame.global_position.x, "左右外框分离")
 	t.check(not screen._inv.board_view.idle_tint, "搜索屏沿用玩家棋盘底色")
 	t.check(not (screen._source_panel is Panel), "左侧仅保留容器自身的框底")
-	t.check(screen._pack_panel is Panel and screen._pack_panel.has_theme_stylebox_override("panel"), "右侧背包保留底板")
+	t.check(screen._pack_panel is Satchel and not (screen._source_panel is Satchel), "右侧背包垫着整套皮囊")
 	t.check(screen._take_btn.get_parent() == screen._stage, "拾取按钮独立于容器底板")
 	var left: Rect2 = screen._source_panel.get_rect()
 	var right: Rect2 = screen._pack_panel.get_rect()
@@ -98,7 +98,7 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	var want := Vector2(right.end.x - left.position.x, left.size.y)
 	t.eq(screen.overlay_frame().custom_minimum_size, want, "双窗按实际内容居中")
 	var side: Vector2 = screen._minimize_btn.custom_minimum_size
-	var off: Vector2 = screen._stage.global_position - screen.overlay_frame().global_position
+	var off: Vector2 = screen._stage.global_position - screen.overlay_frame().global_position - Vector2(0, CS.DROP)
 	t.eq(screen._minimize_btn.position, Vector2(want.x, 0.0) + CS.CLOSE_AT - side * 0.5 - off, "最小化钮在原关闭钮的位置（最右）")
 	screen.take_all()
 	t.eq(box.item_count(), 0, "全部拾取照旧拿完")

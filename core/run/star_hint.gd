@@ -127,7 +127,8 @@ static func near(run: RunState) -> Array[Dictionary]:
 				# 看轻重认出来的武器读法略有不同：两种都成同一条，才敢标
 				if letter in "CD" and _hit(run, plate, {cell: [letter, true]}).get("id", "") != hit["id"]:
 					continue
-				all.append({"id": hit["id"], "cell": cell, "letter": letter, "at": (hit["uids"] as Array).find(Grid.GHOST), "plate": bag.uid, "order": all.size()})
+				all.append({"id": hit["id"], "cell": cell, "letter": letter, "at": (hit["uids"] as Array).find(Grid.GHOST), "plate": bag.uid,
+					"uids": (hit["uids"] as Array).filter(func(uid: int) -> bool: return uid != Grid.GHOST), "extra": hit["extra"], "order": all.size()})
 	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return [-String(a["id"]).length(), a["order"]] < [-String(b["id"]).length(), b["order"]])
 	var out: Array[Dictionary] = []
@@ -184,4 +185,45 @@ static func page(run: RunState) -> Array:
 	var close := near(run)
 	var seen := (done + close).map(func(r: Dictionary) -> String: return r["id"])
 	return [done, close, known(run).filter(func(id: String) -> bool: return not seen.has(id))]
+#endregion
+
+
+#region 背包窗的【星轨】页
+## 背包里带着读得了的盘，也已经会看星轨
+static func shows_chart(run: RunState) -> bool:
+	return learned(run) and not _plates(run).is_empty()
+
+
+## 三段：[code]on[/code] 摆成了的、[code]near[/code] 差一枚的、[code]rest[/code] 别的。每行 {id, name, text 效果, off 停用了, wait 还要走几点才换上}，
+## 摆成了的另有 uids，差一枚的另有 uids、cell、letter、at
+static func chart(run: RunState) -> Dictionary:
+	var off := run.star_core.disabled
+	var on: Array[Dictionary] = []
+	for hit in formed(run):
+		on.append(_row(run, hit["id"], hit["extra"]).merged({"uids": hit["uids"]}))
+	var laid := StarLinesFill.laid_out(run).filter(func(id: String) -> bool: return off.has(id)).map(func(id: String) -> Array: return [id, 0])
+	laid.append_array(StarGods.laid_out(run).filter(func(r: Array) -> bool: return off.has(r[0]) or int(r[1]) > 0))
+	for r: Array in laid:     # 摆成了但停用的、还在等换名的
+		if not _listed(on, r[0]):
+			on.append(_row(run, r[0]).merged({"uids": [], "wait": 0 if off.has(r[0]) else int(r[1])}, true))
+	var close: Array[Dictionary] = []
+	for star in near(run):
+		if not _listed(on, star["id"]):
+			close.append(_row(run, star["id"], star["extra"]).merged(star))
+	var rest: Array[Dictionary] = []
+	for id in known(run):
+		if not _listed(on, id) and not _listed(close, id):
+			rest.append(_row(run, id))
+	return {"on": on, "near": close, "rest": rest}
+
+
+static func _listed(rows: Array[Dictionary], id: String) -> bool:
+	return rows.any(func(r: Dictionary) -> bool: return r["id"] == id)
+
+
+static func _row(run: RunState, id: String, extra: Dictionary = {}) -> Dictionary:
+	var out := {"id": id, "off": run.star_core.disabled.has(id), "wait": 0}
+	if StarGods.has(run) and StarGods.ORDERS.has(id):
+		return out.merged({"name": StarGods.god_name(run, id), "text": LevelModule.of(run).card_text(StarGods.ORDERS[id])})
+	return out.merged({"name": StarLines.name_of(id), "text": StarRoad.tip(run, id) if StarRoad.active(run).has(id) else StarRoad.describe(id, extra)})
 #endregion

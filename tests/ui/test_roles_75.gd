@@ -46,6 +46,7 @@ static func _play(t: TestCase, game: Variant, id: StringName, branch: String) ->
 		return
 	var r := f.run
 	t.eq(r.character_id, id, "出征角色")
+	S.fill_kit(t, r)
 	var lv := LevelModule.of(r)
 	S.skip_opening_pick(game.base(), r)
 	var box := MechanistCase.Roles.bag(r, &"gear_case")

@@ -58,7 +58,11 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 				lv.pick(0)
 			var stage := MechanistCase.stage(lv.run_state())
 			if stage == 1:
-				t.check(MechanistCase.evolution_plan(lv, 4).is_empty(), "固定皮包阻挡横扩")
+				t.check(not MechanistCase.evolution_plan(lv, 4).is_empty(), "自己的皮革包会让开，可以横扩")
+				var pack: ItemInstance = r.board.items().filter(func(it: ItemInstance) -> bool: return it.def.id == &"bag_leather")[0]
+				pack.set_pinned(true)
+				t.check(MechanistCase.evolution_plan(lv, 4).is_empty(), "钉死的包阻挡横扩")
+				pack.set_pinned(false)
 			var panel := LevelPickPanel.new(lv)
 			game.add_child(panel)
 			panel._evolve_menu()

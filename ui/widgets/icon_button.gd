@@ -186,4 +186,4 @@ func art_label_font_size() -> int:
 	var fs := art_label_size
 	if not art_label_rect.has_area():
 		return fs
-	return TextFit.size_for(UiPalette.cjk_font_bold(), art_label, fs, art_label_rect.size.x, 10)
+	return TextFit.size_for(UiPalette.cjk_font_bold(), art_label, fs, art_label_rect.size.x * art_scale, 10)

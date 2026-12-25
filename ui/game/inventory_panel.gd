@@ -550,9 +550,9 @@ func board_actions(uid: int) -> Array:
 	if swap != null:
 		out.append(swap)
 	if _patch_enabled() and _run.board.acts_as_bag(inst.def):
-		out.append(ItemActions.make(&"sew", "缝补", _patch_select.bind(inst)))
+		out.append(ItemActions.make(&"sew", UiText.t("patch.sew"), _patch_select.bind(inst)))
 	if ground_exit_notice == "" and inst.state.has(Bundle.KEY) and Bundle.limit(_run, inst) > 0:
-		out.append(ItemActions.make(&"split_bundle", "拆出一件到地上", func(): Bundle.split(_run, inst)))
+		out.append(ItemActions.make(&"split_bundle", UiText.t("patch.split"), func(): Bundle.split(_run, inst)))
 	if remote_entrust.is_valid() and inst.def.bag_entrust_uses > 0 and _run.board.bags().has(inst):     # P06-1：右键生效的信使背囊
 		var why := String(remote_entrust_why.call()) if remote_entrust_why.is_valid() else ""
 		var send := ItemActions.make(&"remote_entrust", UiText.t("act.remote_entrust"), func(): remote_entrust.call())
@@ -1218,9 +1218,9 @@ func _patch_reset() -> void:
 		child.queue_free()
 	var lv := LevelModule.of(_run)
 	if lv != null and lv.count_of(&"card_scavenger_patch") > 0:
-		var open := _patch_button("补丁", _patch_select.bind(null))
+		var open := _patch_button(UiText.t("patch.key"), _patch_select.bind(null))
 		open.disabled = not _patch_enabled()
-		open.tooltip_text = "改信或禁止整理时暂停" if open.disabled else "选包后消耗一份材料扩展一格"
+		open.tooltip_text = UiText.t("patch.off") if open.disabled else UiText.t("patch.tip")
 
 
 func _patch_select(bag: ItemInstance) -> void:
@@ -1228,7 +1228,7 @@ func _patch_select(bag: ItemInstance) -> void:
 	if not _patch_enabled():
 		return
 	_patch_bar.get_child(0).hide()
-	_patch_button("取消", _patch_reset)
+	_patch_button(UiText.t("role.cancel"), _patch_reset)
 	_patch_mask = ColorRect.new()
 	_patch_mask.color = Color(0, 0, 0, 0.55)
 	board_view.add_child(_patch_mask)
@@ -1243,7 +1243,7 @@ func _patch_select(bag: ItemInstance) -> void:
 	var materials := Patch.materials(_run.board)
 	var edges := Patch.edges(_run.board, bag)
 	if materials.is_empty() or edges.is_empty():
-		_hint_text("缺少布卷、羊毛呢或熟皮革" if materials.is_empty() else "包边没有空格")
+		_hint_text(UiText.t("patch.no_material") if materials.is_empty() else UiText.t("patch.no_edge"))
 		_patch_reset()
 		return
 	var group := ButtonGroup.new()
@@ -1273,8 +1273,8 @@ func _patch_cell(cell: Vector2i, caption: String, action: Callable) -> void:
 
 func _patch_confirm(bag: ItemInstance, cell: Vector2i) -> void:
 	if _patch_material == null:
-		_hint_text("请先选择材料")
+		_hint_text(UiText.t("patch.pick"))
 		return
 	if not _patch_enabled() or not Patch.commit(_run.board, bag, cell, _patch_material):
-		_hint_text("材料或位置已失效")
+		_hint_text(UiText.t("patch.gone"))
 	_patch_reset()
