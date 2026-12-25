@@ -6,19 +6,19 @@ const Support := preload("res://tests/run/flow_support.gd")
 
 
 static func frame_scroll_geometry(t: TestCase, root: Window) -> void:
-	t.begin("226 批一 · 告示卷轴：纸宽 = 字宽 + 52、整卷宽 + 28、高 54；字在卷上居中；开卷从零展到全宽、轴贴着纸边；收卷完了回调")
+	t.begin("226 批一 · 告示卷轴：纸宽 = 字宽 + 80、整卷宽 + 36、高 72；字在卷上居中；开卷从零展到全宽、轴贴着纸边；收卷完了回调")
 	var s := NoticeScroll.make("那里走不过去")
 	root.add_child(s)
 	var tw := UiPalette.cjk_font().get_string_size("那里走不过去", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(NoticeScroll.FONT_SIZE)).x
-	t.eq(s.paper_rect().size.x, ceilf(tw) + 2.0 * NoticeScroll.PAD, "纸宽 = 字宽 + 2 × 26")
-	t.eq(s.custom_minimum_size, Vector2(s.paper_rect().size.x + 28.0, 54.0), "整卷宽 = 纸宽 + 28、高 54")
-	t.eq(s.paper_rect().position.y, 10.0, "纸在轴里垂直居中（上沿 10）")
+	t.eq(s.paper_rect().size.x, ceilf(tw) + 2.0 * NoticeScroll.PAD, "纸宽 = 字宽 + 2 × 40")
+	t.eq(s.custom_minimum_size, Vector2(s.paper_rect().size.x + 36.0, 72.0), "整卷宽 = 纸宽 + 36、高 72")
+	t.eq(s.paper_rect().position.y, 13.0, "纸在轴里垂直居中（上沿 13）")
 	t.check(s.label().get_parent().clip_contents, "字用纸的矩形裁切")
 	t.eq(s.label().label_settings.font_color, NoticeScroll.INK, "墨字（纸是浅色）")
 	var center := s.label().get_global_rect().get_center().x
 	s.amount = 0.3
 	t.check(is_equal_approx(s.label().get_global_rect().get_center().x, center), "展到一半：字仍在原处（不跟着纸挪）")
-	t.check(is_equal_approx(s.roller_x().x, s.paper_rect().position.x - NoticeScroll.ROLLER_OUT), "左轴贴着纸边外 4")
+	t.check(is_equal_approx(s.roller_x().x, s.paper_rect().position.x - NoticeScroll.ROLLER_OUT), "左轴贴着纸边外 5")
 	t.check(s.paper_rect().size.x < ceilf(tw), "展到一半：纸还没全开")
 	s.open(false)
 	t.eq(s.amount, 1.0, "动效关着：直接全开")

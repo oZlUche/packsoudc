@@ -3051,7 +3051,7 @@ func choose_preset(i: int) -> bool:
 	if def != null and not flow.preset_ticket_ok(def):
 		_color_presets()
 		return false
-	_hold_refresh += 1     # 作者 11-07：换预设时先拿掉旧的一套 —— 棋盘每变一下都 _refresh，中途空手就弹「一件能出手的都没有」
+	_hold_refresh += 1     # 作者 11-07：换预设时先拿掉旧的一套 —— 棋盘每变一下都 _refresh
 	_clear_preset()
 	preset_index = j
 	_preset_def = def
@@ -3781,11 +3781,6 @@ func _back_arrow() -> Control:
 		var r := float(UiTheme.sz(BACK_ARROW_R))
 		tri.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.9, 0.0), c + Vector2(r * 0.6, -r), c + Vector2(r * 0.6, r)]), UiTheme.INK))
 	return tri
-
-
-## 222（作者定「出发前有提示，空手也可以进战斗」）：棋盘上一件会出手的东西都没有 —— 「出发」上面常显一句接应者的话，不拦
-func unarmed() -> bool:
-	return board != null and BattleCompiler.compile_board(board).active_items().is_empty()
 
 
 ## 226 批一：「出发」上面那句（测试看）；空串 = 没话
@@ -4702,8 +4697,7 @@ func _refresh() -> void:
 		_why.text = why if _page == PAGE_MAP else ""     # 同一时间只写第一条
 		_why.visible = _why.text != ""
 		TextFit.shrink_label(_why, _why.custom_minimum_size.x - 36.0, UiTheme.sz(16), 14)     # LANG-HOUR-01：键的右沿在纸外，字居中也要让开纸边
-	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
-	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
+	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）
 
 

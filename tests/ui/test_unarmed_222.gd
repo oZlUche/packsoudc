@@ -1,5 +1,5 @@
 ## 222（作者 2026-10-21 13:05：「出发前有提示，空手也可以进战斗，就是正常结算（纯挨打）」）：
-## 开局屏棋盘上一件会出手的都没有 —— 「出发」上面常显一句接应者的话，不拦；战前屏「开战」不再灰，空手照常打、照常按打输结算
+## 开局屏不拦也不提醒（作者 12-25「直接去掉这个提醒」）；战前屏「开战」不再灰，空手照常打、照常按打输结算
 extends RefCounted
 
 const Setup := preload("res://tests/ui/test_setup_180.gd")
@@ -7,24 +7,26 @@ const Support := preload("res://tests/run/flow_support.gd")
 const PREFIX := "unarmed_222"
 
 
+static func _unarmed(setup: Node) -> bool:
+	return BattleCompiler.compile_board(setup.board).active_items().is_empty()
+
+
 static func frame_unarmed(t: TestCase, root: Window) -> void:
-	t.begin("222 · 空棋盘：开局屏有提示、放上武器提示消失、照样能出发；战前屏「开战」可点、只提醒一句；空手打一场输掉、扣体力")
+	t.begin("222 · 空棋盘：开局屏不提醒、照样能出发；战前屏「开战」可点、只提醒一句；空手打一场输掉、扣体力")
 	var game = Setup._game(root, PREFIX)
 	var flow: GameFlow = game.flow
 	var setup = game.base()
-	var hint := UiText.t("setup.unarmed")
 	setup.show_page(1)
 	setup.choose_preset(-1)     # 不带预设：只有角色的初始包
-	t.check(setup.unarmed(), "不带预设：棋盘上没有会出手的")
-	t.eq(setup.status_text(), hint, "「出发」上面一句提示")
+	t.check(_unarmed(setup), "不带预设：棋盘上没有会出手的")
+	t.eq(setup.status_text(), "", "空手不提醒")
 	var armed := -1
 	for i in flow.presets().size():
 		setup.choose_preset(i)
-		if not setup.unarmed():
+		if not _unarmed(setup):
 			armed = i
 			break
 	t.check(armed >= 0, "有一套预设带着武器")
-	t.eq(setup.status_text(), "", "放上武器：提示没了")
 	# 作者 11-11：配装备页棋盘下有一张耐力签，和背包窗同一套预估（角色基线 + 角色技能 + 棋盘）
 	var sta: StatsStrip = setup.stamina_strip()
 	t.check(sta != null and sta.is_inside_tree() and sta.shown() == ([StatsStrip.STAMINA] as Array[StringName]), "棋盘下只一张耐力签")
@@ -33,16 +35,9 @@ static func frame_unarmed(t: TestCase, root: Window) -> void:
 		t.eq(sta.texts(StatsStrip.STAMINA)[1], UiText.t("strip.stamina_sub") % [est["cost"], est["regen"]], "签上的消耗 / 回复 = 预估")
 		t.check(float(est["cost"]) > 0.0, "带武器：每秒耐力消耗大于 0（%s）" % est["cost"])
 		t.check(sta.tip != null and sta.tip_text(StatsStrip.STAMINA) != "", "停上去有说明")
-	# 作者 11-07：两套带武器的预设之间换，中途拿掉旧的那一下不算空手 —— 不弹提示
-	setup.notice_layer().clear()
-	for i in flow.presets().size():
-		setup.choose_preset(i)
-		setup.choose_preset(armed)
-	t.check(not setup.notice_layer().lines().has(hint), "带武器的预设之间换来换去：不弹空手提示（%s）" % [setup.notice_layer().lines()])
 	setup.choose_preset(-1)
 	setup.show_page(2)
 	setup.set_run_seed(7)     # 固定一张图，测试不随种子变
-	t.eq(setup.status_text(), hint, "第三页也常显")
 	var pv: MapPreview = setup.preview()
 	pv.size = Vector2(640, 600)
 	pv.finish()

@@ -2662,7 +2662,6 @@ const TEXT := {
 	"pre.fight": {"zh": "开战", "en": "Fight"},
 	"pre.no_battle": {"zh": "没有等着开打的一场", "en": "There's no battle waiting"},
 	"pre.no_attacker": {"zh": "棋盘上一件会出手的东西都没有，开战后只能承受攻击。", "en": "Nothing on your Board can fight back. Start like this and you just take hits."},     # 222：只提醒，不灰「开战」
-	"setup.unarmed": {"zh": "包里一件能出手的都没有，进去后只能承受攻击。", "en": "Nothing in your pack can fight back. Go in like this and you just take hits."},
 	"pre.no_slip": {"zh": "没有能溜走的技能", "en": "You have no skill to slip away with"},
 	"pre.use_belt": {"zh": "用%s", "en": "Use %s"},
 	"pre.belt_blocked": {"zh": "%s：%s", "en": "%s: %s"},
