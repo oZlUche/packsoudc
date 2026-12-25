@@ -970,6 +970,24 @@ func card_text(card_id: StringName) -> String:
 	return def.summary() if def != null else ""
 
 
+## 牌面放不下的细则（作者 12-25：牌面只留核心，细则进悬浮窗）；没有 = ""
+func card_fine(card_id: StringName) -> String:
+	var row := rules().card(card_id)
+	if row.has("role_note"):
+		return String(row.role_note if UiText.lang == "zh" else row.get("role_note_en", row.role_note))
+	var key := "gcard.%s.note" % String(card_id)
+	if not UiText.TEXT.has(key):
+		return ""
+	var gc := god_card_of(card_def(card_id))
+	return gc.fill(UiText.t(key)) if gc != null else UiText.t(key)
+
+
+## 悬浮窗里用的整段：牌面的字，细则另起一行
+func card_text_full(card_id: StringName) -> String:
+	var fine := card_fine(card_id)
+	return card_text(card_id) + ("\n" + fine if fine != "" else "")
+
+
 ## 388：[param def] 带的神的牌的数（没有 = null）
 static func god_card_of(def: RunBuffDef) -> GodCard:
 	if def == null:

@@ -41,6 +41,7 @@ const BODY_MIN := 12
 const WRAP_SLACK := 4.0
 const LAYER_BOTTOM := 20.0
 const LAYER_H := 28.0
+const FINE_W := 36.0
 ## 普通选牌、二级选项都排成一行
 const ROW := 99
 ## 质变牌一屏摊开（作者 12-24）：图标、牌名一行，说明左对齐。不到 11 张每行 5 张，再多每行 6 张；整屏一样高，由字最多的那张定
@@ -494,6 +495,9 @@ func _body(btn: Control, cid: StringName, raw: String, width: float, font: int) 
 
 func _layer_text(cid: StringName) -> String:
 	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
+	var most := int(level.rules().card(cid).get("max", 0))
+	if most > 0:
+		layer_text = UiText.t("level.layer_of") % [mini(level.count_of(cid) + 1, most), most]     # 作者 12-25：上限写在角标上，不进正文
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
 	if _tools() != null and _tools().kept(level) == String(cid):
@@ -585,6 +589,10 @@ func _fill_tile(btn: Button, cid: StringName) -> void:
 	layer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(layer)
+	var fine := _fine(btn, cid, Vector2.ZERO, 17 if level.offer().size() <= TILE_FEW else 13)
+	if fine != null:
+		btn.remove_child(fine)
+		head.add_child(fine)
 	var raw := level.card_text(cid).strip_edges().replace("。 ", "。\n")     # 「现在……」那句另起一行
 	var body := _body(btn, cid, raw, w - TILE_PAD * 2.0, _tile_body())
 	UiTheme.set_rich(body, tile_bbcode(raw, body.get_meta(&"card_terms")))
@@ -708,6 +716,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	UiTheme.set_rich(body, body_bbcode(raw, body.get_meta(&"card_terms")))
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
+	_fine(btn, cid, Vector2(CARD_W - CARD_PAD - FINE_W, CARD_H - LAYER_BOTTOM - LAYER_H), LAYER_SIZE)
 	var layer_text := _layer_text(cid)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
 	var layer := UiTheme.make_label(layer_text, LAYER_SIZE, LAYER_INK)
@@ -746,6 +755,23 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；普通文字点击传给牌（选牌）
 	return btn
+
+
+## 作者 12-25：牌面只留核心，细则停在牌上才出（[member Control.tooltip_text]）；有细则的牌角上点一个「…」
+func _fine(btn: Control, cid: StringName, at: Vector2, px: int) -> Label:
+	var text := level.card_fine(cid)
+	if text == "":
+		return null
+	btn.tooltip_text = text
+	var mark := UiTheme.make_label("…", px, LAYER_INK)
+	mark.name = "Fine"
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mark.position = at
+	mark.custom_minimum_size.x = FINE_W
+	mark.size = Vector2(FINE_W, LAYER_H)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(mark)
+	return mark
 
 
 #region 408（作者 12-12）：磐石按现在的背包预览
