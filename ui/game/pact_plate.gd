@@ -19,7 +19,7 @@ const WIDTH := 400.0
 ## 收起时多高、「开启挑战」铜牌多大
 const CLOSED_H := 104.0
 const FACE_SIZE := Vector2(304, 104)
-const PLATE_TEXT_FRAC := 0.78
+const PLATE_TEXT_FRAC := 0.7     # 铜板看得见的那块只有八成宽，字两边再各留一点
 ## 计数器：外框按大号翻页牌排好再整块缩小；宽按最长的罗马数字（XXXIII）定（作者 12-24）
 const COUNTER_FULL := Vector2(360, 166)
 const COUNTER_SIZE := Vector2(190, 88)

@@ -2197,7 +2197,9 @@ func show_page(i: int) -> void:
 	_sync_preview()
 	_refresh()
 	if _page == PAGE_MAP and _extras.row_ids().has(&"rule"):
-		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
+		var note := FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
+		if note != null:
+			note.max_width = RULE_NOTE_W
 
 
 var _few_bags_note: PanelContainer = null
@@ -2544,6 +2546,8 @@ func scale_options() -> Array:
 
 
 #region DEPART-TIDY-01 这趟另外
+## 头一次说规矩的那句最宽多少：夹在地图清单和挑战铜板中间，放得下才不压着【开启挑战】
+const RULE_NOTE_W := 230.0
 var _extras: TripExtras = null
 var _extras_slot: Control = null
 ## 出发摘要里这几样各一行
