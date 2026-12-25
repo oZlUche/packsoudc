@@ -105,14 +105,13 @@ func _process(_d: float) -> bool:
 		_screen.ledger().reveal_all()
 	if _f == 210:
 		shot("1_ledger")
-		_screen.detail_toggle().pressed.emit()
 	if _f == 220:
 		shot("2_detail")
-		var sc: ScrollContainer = _screen.detail_scroll()
+		var sc := _screen.find_child("Side", true, false) as ScrollContainer
 		sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
 	if _f == 230:
-		var sc: ScrollContainer = _screen.detail_scroll()
-		var rows: Node = _screen.detail_panel().find_child("Rows", true, false)
+		var sc := _screen.find_child("Side", true, false) as ScrollContainer
+		var rows: Node = _screen.detail()
 		var last := rows.get_child(rows.get_child_count() - 1) as Control
 		var seen := Rect2(sc.global_position, sc.size).grow(1.0).encloses(last.get_global_rect())
 		print("LAST_VISIBLE ", seen, " rows=", rows.get_child_count(), " text=", (last as Label).text)

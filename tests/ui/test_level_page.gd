@@ -35,6 +35,7 @@ static func frame_bag_while_picking(t: TestCase, root: Window) -> void:
 	t.check(map.show_level_pick() or map.level_pick_open(), "开选牌")
 	var panel: LevelPickPanel = map.level_pick_panel()
 	t.eq([panel.steps.current, panel.steps.top, panel.steps.levels.front()], [2, 4, 2], "正在选第 2 级，欠到第 4 级")
+	t.check(LevelPickPanel.CARD_W * 3.0 >= LevelPickPanel.PAGE.x * 0.8 and LevelPickPanel.CARD_H >= LevelPickPanel.PAGE.y * 0.7, "三张牌撑满页面中间")
 	var offer := lv.offer().duplicate()
 	var bar: Control = map._hud_host.widget(&"hud_bar")
 	var knob: Vector2 = (bar.call("end_key", &"right") as Control).get_global_rect().get_center()

@@ -43,11 +43,11 @@ static func frame_book(t: TestCase, root: Window) -> void:
 		t.check(frame.title_label.get_parent() == page and page.get_child(0) == frame.title_label, "标题在右页最上面")
 		var options := page.find_child("Options", false, false)
 		t.check(options != null and options.get_child_count() > 0, "选项在右页")
-		var first := options.get_child(0) if options != null and options.get_child_count() > 0 else null
+		var first := screen._option_btns[0] as Node if not screen._option_btns.is_empty() else null
 		t.check(first is InkOption and (first as InkOption).mark == "1" and first.theme_type_variation == UiTheme.BUTTON_INK_OPTION, "433（作者选 C1）：选项是墨线条目，圈里写数字键的编号")
 		# 首次进游戏反馈（12-12）：选项先挂进界面再量字号 —— 以前挂进去之前量，拿到默认 16 号锁死，「出发」比「整理背包」小一大截像小标题
 		var sort: InkOption = null
-		for n in options.get_children():
+		for n in options.find_child("Tools", false, false).get_children():     # 作者 12-25：固定在页底一行
 			if n is InkOption and (n as InkOption).mark == "":
 				sort = n
 		if first is InkOption and sort != null:
@@ -87,7 +87,7 @@ static func frame_book(t: TestCase, root: Window) -> void:
 static func frame_long_result_title(t: TestCase, root: Window) -> void:
 	t.begin("MAP06-F · 结果页标题不伸出书页")
 	var f := Support.flow(NodeScreens._content(), PREFIX + "_title")
-	for row in [["把信塞回去（倒计时 −1）", "把信塞回去（倒计时 −1）"],
+	for row in [["把信塞回去（倒计时 −1）", "把信塞回去"],
 			["撕走空白页（亚麻布卷 ×1，下一场敌人先有二十点护甲，再加几个字）", "撕走空白页"],
 			["Untie all the low ones (Countdown −2, Linen Bolt ×2, and a good deal more than that)", "Untie all the low ones"],
 			["一二三四五六七八九十一二三四五六七八九十一二三四五六七八", "一二三四五六七八九十一二三四五六七八九十一二三四五六七八"]]:

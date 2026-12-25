@@ -253,7 +253,7 @@ static func frame_pick_cards(t: TestCase, root: Window) -> void:
 	var body := panel.find_child("Card0", true, false).find_child("Body", true, false) as RichTextLabel
 	var title := body.get_parent().get_child(0) as Control
 	title.size = title.get_combined_minimum_size()
-	body.size.x = LevelPickPanel.CARD_W - 28
+	body.size.x = LevelPickPanel.CARD_W - LevelPickPanel.CARD_PAD * 2.0
 	UiTheme.set_rich(body, "[center]After taking damage, record all damage taken for 3 seconds, then gain Armor equal to 50% of it; 10 second cooldown[/center]")
 	var room := LevelPickPanel.CARD_H - LevelPickPanel.LAYER_BOTTOM - LevelPickPanel.LAYER_H - (LevelPickPanel.MEDALLION_TOP + LevelPickPanel.MEDALLION + 8.0) - title.size.y - 6.0
 	var before := body.get_content_height()
@@ -269,7 +269,7 @@ static func frame_pick_cards(t: TestCase, root: Window) -> void:
 		var c := panel._card(9, cid)
 		panel.add_child(c)
 		var col := (c.find_child("Body", true, false) as Control).get_parent() as Control
-		if col.get_combined_minimum_size().x > LevelPickPanel.CARD_W - 28 + 0.5:
+		if col.get_combined_minimum_size().x > LevelPickPanel.CARD_W - LevelPickPanel.CARD_PAD * 2.0 + 0.5:
 			wide.append("%s %.0f" % [cid, col.get_combined_minimum_size().x])
 		c.queue_free()
 	t.eq(wide, [] as Array[String], "每张牌的牌名和说明都不比卡里宽")

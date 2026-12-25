@@ -189,14 +189,15 @@ static func frame_result_steps(t: TestCase, root: Window) -> void:
 	var keys: Array = []
 	for row in ledger.rows():
 		keys.append(row["key"])
-	t.eq(keys, ["visited", "steps", "defeated", "elite", "boss", "lost", "search_craft", "lit", "carried", "rarity", "coins", "total"], "十一行 + 合计（224 补充二：击败的敌人 / 精英 / 首领分三行）")
+	t.eq(keys, ["loot", "carried", "rarity", "coins", "battle", "defeated", "elite", "boss", "lost", "explore", "visited", "steps", "searches", "crafts", "lit", "total"], "作者 12-25：按总分的几项分组，组头是小计")
 	var nums: Dictionary = screen.numbers()
 	t.eq(nums.get("走过的点"), "12", "走过的点")
 	t.eq(nums.get("走了多少步"), "37", "步数")
 	t.eq(nums.get("击败的敌人"), "4", "击败的敌人 = 5 场胜 − 1 精英 − 0 首领")
 	t.eq(nums.get("击败的精英"), "1", "精英一行")
 	t.eq(nums.get("击败的首领"), "0", "首领一行")
-	t.eq(nums.get("翻过的搜索点 · 合成"), "4 · 2", "搜索点 · 合成")
+	t.eq([nums.get("翻过的搜索点"), nums.get("合成")], ["4", "2"], "搜索点、合成")
+	t.eq(int(nums["战利"]) + int(nums["战绩"]) + int(nums["探索"]), int(nums["总分"]), "几组小计加起来是总分")
 	t.eq(nums.get("图鉴新点亮"), "7", "图鉴新点亮")
 	t.eq(nums.get("带出的东西"), "2 件 · 托付 1 件", "带出的东西一行写件数")
 	t.eq(nums.get("最高稀有度"), ItemTooltip.rarity_name(gun.rarity), "最高稀有度写稀有度名")
@@ -206,31 +207,33 @@ static func frame_result_steps(t: TestCase, root: Window) -> void:
 	var plate := screen.find_child("TitlePlate", true, false) as TextureRect
 	t.check(plate != null and plate.texture != null, "224（作者 16:32）：标题刻在标题牌上")
 	t.check(screen.continue_button() != null and screen.continue_button().disabled, "全显之前「继续」不可点")
-	t.eq(LedgerView.text_at(ledger._rows[0], 0.5), "6", "数字从零滚到实值（一半时 6）")
+	t.eq(LedgerView.text_at(ledger._rows[keys.find("visited")], 0.5), "6", "数字从零滚到实值（一半时 6）")
 	ledger.reveal_all()
-	t.check(ledger.is_revealed() and ledger.rows()[11]["shown"], "点一下：全显")
+	t.check(ledger.is_revealed() and ledger.rows()[-1]["shown"], "点一下：全显")
 	t.check(not screen.continue_button().disabled, "全显后「继续」可点")
 	t.eq(screen.get("_wh"), null, "第 1 步没有仓库面板")
-	t.check(screen.safe_view() != null and screen.find_child("SafeFrame", true, false) != null, "224 补充二：第 1 步账单右边有保险箱（皮带框）")
+	t.check(screen.safe_view() != null and screen.find_child("SafeFrame", true, false) != null, "224 补充二：第 1 步棋盘下面有保险箱（皮带框）")
 	t.eq(_buttons(screen, "继续").size(), 1, "一个「继续」")
-	# 作者 11-27：明细行多于 11 行（372 等级行）行高不变、只露 11 行，滚轮翻；合计固定在底下横带上；等级只写数（Cinzel 里没有 Lv. 字形）
+	# 作者 11-27：明细放不下时行高不变，滚轮一格翻一行；总分固定在底下；等级只写数
 	var lv := RunResult.new()
 	lv.outcome = &"extracted"
 	lv.run_level = 7
+	lv.box_used = &"box"
+	lv.homed_items = [ItemInstance.create(gun)] as Array[ItemInstance]
 	var lv_view := LedgerView.new()
 	lv_view.setup(lv, 0)
-	t.eq(lv_view.rows().size(), 13, "等级行：十二行明细 + 合计")
 	t.eq(lv_view.numbers().get("等级"), "7", "等级只写数")
-	t.eq(lv_view.max_scroll(), 1, "十二行明细露十一行，能往下翻一行")
-	lv_view._t = LedgerView.FIRST_DELAY + 11 * LedgerView.ROW_GAP
+	var most := lv_view.max_scroll()
+	t.check(most > 0, "最多的一份放不下，能往下翻（%d 行）" % most)
+	lv_view._t = LedgerView.FIRST_DELAY + lv_view.detail_count() * LedgerView.ROW_GAP
 	lv_view.follow_newest()
-	t.eq(lv_view.scroll_rows(), 1, "逐行显出：第十二行一出来就自动往下翻一行")
+	t.eq(lv_view.scroll_rows(), most, "逐行显出：最后一行一出来就翻到底")
 	lv_view.reveal_all()
-	t.eq(lv_view.scroll_rows(), 1, "全显（含点一下跳过）后停在底部")
-	t.check(not lv_view.scroll_by(1) and lv_view.scroll_rows() == 1, "到底了不再翻")
-	t.check(lv_view.scroll_by(-5) and lv_view.scroll_rows() == 0, "往上翻回顶")
-	t.check(lv_view.scroll_by(1) and lv_view.scroll_rows() == 1, "再翻回底")
-	t.eq(ledger.max_scroll(), 0, "十一行不滚")
+	t.eq(lv_view.scroll_rows(), most, "全显（含点一下跳过）后停在底部")
+	t.check(not lv_view.scroll_by(1) and lv_view.scroll_rows() == most, "到底了不再翻")
+	t.check(lv_view.scroll_by(-50) and lv_view.scroll_rows() == 0, "往上翻回顶")
+	t.check(lv_view.scroll_by(1) and lv_view.scroll_rows() == 1, "往下翻一行")
+	t.eq(ledger.max_scroll(), 0, "平常一份不滚")
 	lv_view.free()
 	var before: int = f.screen
 	_buttons(screen, "继续")[0].pressed.emit()
@@ -271,14 +274,14 @@ static func frame_result_steps(t: TestCase, root: Window) -> void:
 	t.eq(lost.numbers().get("带出的东西"), "托付 1 件", "224：战败同一张账单，带出的东西只有保险箱那半句")
 	t.eq(lost.numbers().get("总分"), "40", "总分 = 保险箱")
 	t.eq(lost.numbers().get("带出金币"), "0", "钱没了")
-	t.eq(lost.safe_view(), null, "224 补充二：战败不显示保险箱")
+	t.check(lost.safe_view() != null, "作者 12-25：战败也摆保住的那几件")
 	var said: Array = []
 	for l: Label in lost.find_children("*", "Label", true, false):
 		if l.text.contains("全都留在") or l.text.contains("保险箱带出"):
 			said.append(l.text)
 	t.eq(said, [], "224 补充二：战败没有「全丢了」「保险箱带出」那两句")
 	lost.to_step(2)
-	t.check(lost.ledger() != null and lost.safe_view() == null, "战败没有第 2 步：还是那一屏")
+	t.check(lost.ledger() != null and lost.get("_wh") == null, "战败没有第 2 步：还是那一屏")
 	lost.queue_free()
 	# 224 补充二：战败但带回来的背包里有东西（保险箱放不下仓库的）→ 也不开第 2 步，基地「仓库」页清
 	f.meta.board = GridInventory.new(Vector2i(3, 3), 0, false)

@@ -262,7 +262,7 @@ static func frame_other_overlays(t: TestCase, root: Window) -> void:
 
 
 static func frame_result_defeat(t: TestCase, root: Window) -> void:
-	t.begin("157 / 224 补充二 · 战败结算：有没有保险箱件都不画保险箱（作者 17:23：只有标题牌、账单、继续）")
+	t.begin("157 / 224 补充二 · 战败结算：托付的东西保住了就摆出来（作者 12-25 草图），没有就不摆空格")
 	var c = NodeScreens._content()
 	var f := Support.flow(c, "s157c")
 	var gun: ItemDef = c.items.get_def(StringName(String(c.items.ids()[0])))
@@ -279,7 +279,7 @@ static func frame_result_defeat(t: TestCase, root: Window) -> void:
 		screen.font = UiPalette.cjk_font()
 		root.add_child(screen)
 		screen.open({"result": r})
-		t.check(screen.safe_view() == null and screen.find_child("SafeFrame", true, false) == null, "保险箱%s：不画那一格" % ("有东西" if with_safe else "空"))
+		t.eq([screen.safe_view() != null, screen.find_child("SafeFrame", true, false) != null], [with_safe, with_safe], "保险箱%s" % ("有东西" if with_safe else "空"))
 		t.check(screen.ledger() != null and screen.continue_button() != null, "账单与「继续」在")
 		screen.queue_free()
 	Support.cleanup("s157c")

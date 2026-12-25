@@ -84,7 +84,7 @@ static func frame_pick_panel_lines(t: TestCase, root: Window) -> void:
 		var c := panel._card(0, cid)
 		panel._cards.add_child(c)
 		var body := c.find_child("Body", true, false) as RichTextLabel
-		body.size.x = LevelPickPanel.CARD_W - 28
+		body.size.x = LevelPickPanel.CARD_W - LevelPickPanel.CARD_PAD * 2.0
 		var title := body.get_parent().get_child(0) as Control
 		title.size = title.get_combined_minimum_size()
 		panel._fit_body(body, title)

@@ -38,8 +38,8 @@ static func run_screenshot_run(t: TestCase) -> void:
 	var rows := LedgerView.rows_for(r, 0)
 	var total: Dictionary = rows[rows.size() - 1]
 	t.eq(LedgerView.text_at(total), "353", "账单总分行写 353")
-	t.eq(String(total["parts"]), UiText.t("ledger.score_parts") % [0, 300, 53], "下面小字：战利 0 · 战绩 300 · 探索 53（普通难度不写难度）")
-	t.eq(rows.size(), 12, "十一行 + 总分，行数不变")
+	t.eq(["loot", "battle", "explore"].map(func(k: String) -> String: return LedgerView.text_at(rows.filter(func(x: Dictionary) -> bool: return x["key"] == k)[0])), ["0", "300", "53"], "三个组头写小计")
+	t.eq(String(total["mult"]), "", "普通难度不写系数")
 	r.safe_value = 30
 	r.safe_net = 30     # 319：结算按本局新得
 	r.value = 999     # 战败：棋盘上的不算
@@ -68,10 +68,10 @@ static func run_extract_and_difficulty(t: TestCase) -> void:
 	r.difficulty_level = 3
 	r.compute_score(3)
 	t.eq(r.score, floori((450 + 800 + 138) * 1.35 + 0.0001), "进阶三 ×1.35 向下取整（%d）" % r.score)
-	t.check(LedgerView.score_parts_text(r).ends_with(UiText.t("ledger.score_mult") % "1.35"), "小字末尾「 · 难度 ×1.35」（%s）" % LedgerView.score_parts_text(r))
+	t.check(LedgerView.mult_text(r) == UiText.t("ledger.score_mult") % "1.35", "总分旁边「难度 ×1.35」（%s）" % LedgerView.mult_text(r))
 	r.difficulty_level = 1
 	r.compute_score(3)
-	t.check(LedgerView.score_parts_text(r).ends_with(UiText.t("ledger.score_mult") % "1.05"), "进阶一 ×1.05（%s）" % LedgerView.score_parts_text(r))
+	t.check(LedgerView.mult_text(r) == UiText.t("ledger.score_mult") % "1.05", "进阶一 ×1.05（%s）" % LedgerView.mult_text(r))
 
 
 static func run_meta_score(t: TestCase) -> void:

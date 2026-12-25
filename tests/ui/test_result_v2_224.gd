@@ -73,9 +73,11 @@ static func frame_result_v2(t: TestCase, root: Window) -> void:
 	t.check(slab != null and slab.anchor_left == 0.0 and slab.anchor_top == 0.0 and slab.anchor_right == 1.0 and slab.anchor_bottom == 1.0,
 		"作者 2026-12-03：结算屏的大理石板铺满整屏，四周不露底色")
 	var ledger: LedgerView = screen.ledger()
-	t.eq(ledger.size, Vector2(864, 576), "账单 864 × 576")
-	t.eq(Vector2(ledger.offset_left, ledger.offset_top), Vector2(368, 210) - Vector2(800, 500), "账单摆在 368, 210")
-	t.eq(ledger.rows().size(), 12, "十一行 + 合计")
+	var haul := screen.find_child("Haul", true, false) as Control
+	var side := screen.find_child("Side", true, false) as Control
+	t.check(ledger.offset_right < haul.offset_left and haul.offset_right < side.offset_left, "作者 12-25：账单、棋盘、见识三栏，互不压着")
+	t.eq([ledger.offset_top, ledger.offset_bottom], [haul.offset_top, haul.offset_bottom], "一样高")
+	t.check(screen.find_child("HaulFrame", true, false) != null, "中间是带回来的棋盘")
 	var plate := screen.find_child("TitlePlate", true, false) as TextureRect
 	t.check(plate != null and plate.expand_mode == TextureRect.EXPAND_IGNORE_SIZE, "标题牌按 1x 大小缩着画（图是 2 倍）")
 	t.eq(plate.size, Vector2(398, 86), "标题牌图 398 × 86")
@@ -84,9 +86,7 @@ static func frame_result_v2(t: TestCase, root: Window) -> void:
 	t.eq(cont.custom_minimum_size, Vector2(252, 77), "继续 252 × 77")
 	t.eq(cont.get_theme_font_size("font_size"), UiTheme.sz(34), "继续字 34（258：按字号档）")
 	var safe := screen.find_child("SafeFrame", true, false) as PanelContainer
-	t.check(safe != null and is_equal_approx(safe.offset_left, 1280.0 - 800.0) and is_equal_approx(safe.offset_top, 160.0 - 500.0), "保险箱框摆在账单右边 1280, 160")
-	t.check(safe != null and safe.offset_left > ledger.offset_right, "不压账单")
-	t.check(safe != null and safe.offset_right <= 1498.0 - 800.0, "不出石板内沿")
+	t.check(safe != null and haul.is_ancestor_of(safe), "保险箱框在棋盘下面")
 	t.check(safe != null and safe.get_theme_stylebox("panel") is StyleBoxTexture, "皮带框（同背包棋盘）")
 	t.check(not screen.safe_view().seams.is_empty(), "有格缝")
 	ledger.reveal_all()
@@ -118,7 +118,7 @@ static func frame_result_v2(t: TestCase, root: Window) -> void:
 	UiText.lang = "en"
 	en.open({"result": r})
 	t.eq(en.continue_button().get_theme_font_size("font_size"), UiTheme.sz(28), "英文「Continue」小一号")
-	t.check(en.ledger().rows()[3]["label"] == "Elites defeated" and en.ledger().rows()[4]["label"] == "Bosses defeated", "英文精英 / 首领两行")
+	t.check(en.numbers().has("Elites defeated") and en.numbers().has("Bosses defeated"), "英文精英 / 首领两行")
 	en.queue_free()
 	UiText.lang = "zh"
 	f.meta.board = null

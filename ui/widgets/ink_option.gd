@@ -27,6 +27,76 @@ static func make(p_text: String, handler: Callable, p_mark: String = "") -> InkO
 	return b
 
 
+const GAIN_INK := Color("4a6a24")
+const DEAL_PX := 18
+const DEAL_ICON := 22
+const DEAL_GAP := 14.0
+
+## 行尾那一段（付出 → 得到）占多宽，没有是 0
+var deal_w := 0.0
+
+
+## 作者 12-25：付出（朱红）→ 得到（绿）写在这一行的末尾，靠右；[param lack] = 缺的那样东西，写在付出的位置
+func set_deal(pay: Array[Dictionary], gain: Array[Dictionary], lack: String = "") -> void:
+	var line := UiTheme.hbox(10)
+	line.name = "Deal"
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.alignment = BoxContainer.ALIGNMENT_END
+	if lack != "":
+		line.add_child(deal_bit({"icon": "", "text": lack}, UiTheme.INK_SOFT, DEAL_PX))
+	else:
+		for row in pay:
+			line.add_child(deal_bit(row, UiTheme.INK_CRIMSON, DEAL_PX))
+	if not gain.is_empty():
+		if line.get_child_count() > 0:
+			line.add_child(deal_bit({"icon": "", "text": "→"}, UiTheme.INK_SOFT, DEAL_PX))
+		for row in gain:
+			line.add_child(deal_bit(row, GAIN_INK, DEAL_PX))
+	add_child(line)
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	line.offset_right = -6.0
+	line.offset_bottom = -RULE_GAP
+	deal_w = line.get_combined_minimum_size().x + DEAL_GAP
+
+
+const NAME_MIN := 17
+
+
+## 名字放不下 [param room] 先缩字号，缩到 [constant NAME_MIN] 还不够就折成两行，不裁字
+func fit_name(room: float) -> void:
+	TextFit.shrink_button_to(self, room, NAME_MIN)
+	var face := get_theme_font("font")
+	if face == null or face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size")).x <= room:
+		clip_text = true
+		return
+	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var box := get_theme_stylebox("normal").duplicate() as StyleBox
+	box.content_margin_right = box.content_margin_right + deal_w
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(state, box)
+
+
+## 付出或得到的一样：图标 + 字
+static func deal_bit(row: Dictionary, ink: Color, px: int) -> Control:
+	var line := UiTheme.hbox(5)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tex: Texture2D = null
+	var art := String(row["icon"])
+	if art != "":
+		tex = MapNodeStyle.icon(StringName(art.trim_prefix("@"))) if art.begins_with("@") else UiTheme.art_cached(art)
+	if tex != null:
+		var pic := UiTheme.picture(tex, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		pic.custom_minimum_size = Vector2.ONE * DEAL_ICON
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if art.begins_with("@"):
+			pic.modulate = ink
+		line.add_child(pic)
+	var words := UiTheme.make_label(String(row["text"]), px, ink)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(words)
+	return line
+
+
 func _ready() -> void:
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
@@ -58,7 +128,7 @@ func _draw() -> void:
 		var r := 5.0
 		draw_colored_polygon(PackedVector2Array([mid + Vector2(0, -r), mid + Vector2(r, 0), mid + Vector2(0, r), mid + Vector2(-r, 0)]), col)
 	if stepped:
-		_step(Vector2(size.x - STEP_W * 0.5, mid.y), Color(col, col.a * 0.75))
+		_step(Vector2(size.x - STEP_W * 0.5 - deal_w, mid.y), Color(col, col.a * 0.75))
 	var x0 := float(UiTheme.INK_OPTION_INDENT)
 	var y := size.y - RULE_GAP
 	var line_col := col if lit() else Color(col, 0.35 if not disabled else 0.2)
