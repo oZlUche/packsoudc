@@ -376,7 +376,7 @@ func notice_top() -> float:
 func _reveal_export(text: String) -> void:
 	if _scroll == null or _export_btn == null or not is_instance_valid(_export_btn) or not _export_btn.is_inside_tree():
 		return
-	var probe := NoticeScroll.make(text)
+	var probe := NoticeScroll.make(text, false, true)     # 回话是小纸签，按小纸签量
 	var h := probe.custom_minimum_size.y
 	probe.free()
 	var btn := _export_btn.get_global_rect()
@@ -387,7 +387,7 @@ func _reveal_export(text: String) -> void:
 
 
 func notice_spot(text: String) -> Vector2:
-	var probe := NoticeScroll.make(text)
+	var probe := NoticeScroll.make(text, false, true)     # 回话是小纸签，按小纸签量
 	var sz := probe.custom_minimum_size
 	probe.free()
 	if _export_btn != null and is_instance_valid(_export_btn) and _export_btn.is_inside_tree():

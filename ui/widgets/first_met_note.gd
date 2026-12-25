@@ -131,7 +131,7 @@ func _init() -> void:
 	name = "FirstMetNote"
 	theme_type_variation = UiTheme.PANEL_PARCHMENT
 	visible = false
-	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 30, 6, 30, 6)     # 左右是毛边，字母要让开
+	UiTheme.panel_margins(self, UiTheme.PANEL_PARCHMENT, 38, 16, 38, 16)     # 左右是毛边，字母要让开
 
 
 ## 底下那一屏的话：上面开着别的界面时先收起来，关了再接着说
