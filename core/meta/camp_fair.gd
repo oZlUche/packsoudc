@@ -1,15 +1,18 @@
-## FAIR-01 营地大集（docs/plans/2026-12-24-camp-fair.md）：每 [constant EVERY] 次出征，回营时门前来一次，下次出征就散。
+## FAIR-01 营地大集（docs/plans/2026-12-24-camp-fair.md）：隔 [constant GAP] 次出征，回营时门前来一次，下次出征就散。
 ## 六个摊子从 [constant STALLS] 里抽，每个一次一件事。
 ##
 ## 状态整份在 [member MetaState.fair]，没有的键就是没碰过：
-## {"open": 开着, "n": 第几次, "seed", "stalls": [六个], "last": [上一次的六个], "told": 告诉过玩家了, "done": {摊子: 结果},
+## {"open": 开着, "n": 第几次, "due": 第几次出征回来时下一回开, "seed", "stalls": [六个], "last": [上一次的六个], "told": 告诉过玩家了, "done": {摊子: 结果},
 ##  "rings": {"laid": [[x, y]…]}, "lift": {"pack": 第几只, "moves", "rows": [[第几件, x, y, rot]…]},
 ##  "packs": {角色: {"size", "rows", "run_no"}}, "sugar": 还能甜几场, "coin": 1 贵 / -1 便宜}
 ## 后三样散场以后还留着。只改内存；付钱、存盘和存不上时整份退回去在 [method GameFlow.fair_step]
 class_name CampFair
 extends RefCounted
 
-const EVERY := 10
+## 两回大集之间隔几次出征（作者 2026-12-24：原来的 10 次太少见，改成 4 到 6 次）
+const GAP := Vector2i(4, 6)
+## 以前的存档没记下一回：照原来的每 10 次推上一回是什么时候
+const OLD_EVERY := 10
 const PICKS := 6
 ## 至少几个是上一次没来的
 const FRESH := 3
@@ -77,17 +80,44 @@ static func stalls(meta: MetaState) -> Array:
 	return state(meta).get("stalls", []) if is_open(meta) else []
 
 
-## 一次出征结束（[method MetaState.absorb] 里 runs 加过以后）：先散掉没散的，到了第十次就开一次
+## 一次出征结束（[method MetaState.absorb] 里 runs 加过以后）：先散掉没散的，到了那一次就开。
+## 分批露面的存档还没轮到大集时不来（来了也看不见）；轮到以后头一次回营就来
 static func after_run(meta: MetaState, run_id: String) -> void:
 	close(meta)
-	if meta == null or meta.runs <= 0 or meta.runs % EVERY != 0:
+	if meta == null or meta.runs <= 0 or not Pace.open(meta, "camp_fair"):
+		return
+	var due := due_at(meta, meta.runs - 1)
+	if meta.runs < due:
+		meta.fair["due"] = due
 		return
 	var n := int(meta.fair.get("n", 0)) + 1
 	meta.fair["n"] = n
 	meta.fair["open"] = true
 	meta.fair["seed"] = hash("camp_fair:%d:%s" % [n, run_id])
+	meta.fair["due"] = meta.runs + _gap(int(meta.fair["seed"]))
 	meta.fair["stalls"] = draw(meta.fair.get("last", []), int(meta.fair["seed"]))
 	meta.fair["done"] = {}
+
+
+static func _gap(p_seed: int) -> int:
+	return _rng(p_seed, "gap").randi_range(GAP.x, GAP.y)
+
+
+## 下一回开在第几次出征回来（[param runs] = 已经出征过几次）
+static func due_at(meta: MetaState, runs: int) -> int:
+	var fair := state(meta)
+	if fair.has("due"):
+		return int(fair["due"])
+	if Pace.paced(meta) and not fair.has("n"):
+		return runs + 1
+	@warning_ignore("integer_division")
+	var was := runs / OLD_EVERY * OLD_EVERY
+	return was + _gap(was)
+
+
+## 再出征几次，下一回大集来
+static func runs_left(meta: MetaState) -> int:
+	return maxi(1, due_at(meta, meta.runs) - meta.runs)
 
 
 ## 抽六个：至少 [constant FRESH] 个不在 [param last] 里
@@ -102,7 +132,7 @@ static func draw(last: Array, p_seed: int) -> Array:
 	return STALLS.filter(func(s: String) -> bool: return out.has(s))     # 摆出来照固定的次序，不让人猜哪个是新的
 
 
-## 散场：这一次的东西都收走，留下 "n"、"last" 和带得走的几样
+## 散场：这一次的东西都收走，留下 "n"、"due"、"last" 和带得走的几样
 static func close(meta: MetaState) -> void:
 	if not is_open(meta):
 		return

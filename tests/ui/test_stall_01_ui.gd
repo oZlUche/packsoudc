@@ -1,4 +1,4 @@
-## STALL-01 小摊页，从真实营地走：五次撤离才有这一页；仓库双击摆上、双击收回；不能摆的说一句；预告跟着摆法变；上次卖掉的；回来说一句
+## STALL-01 小摊页，从真实营地走：五次撤离才有这一页；仓库双击摆上、双击收回；不能摆的说一句；加价减价；上次卖掉的；回来说一句
 extends RefCounted
 
 const TF := preload("res://tests/ui/test_faction_specialty.gd")
@@ -13,7 +13,7 @@ static func _put(f: GameFlow, id: StringName) -> ItemInstance:
 
 
 static func frame_stall(t: TestCase, root: Window) -> void:
-	t.begin("STALL-01 · 小摊页：不到五次没有；双击摆、收；锁着的说一句；预告、上次、回来那句")
+	t.begin("STALL-01 · 小摊页：不到五次没有；双击摆、收；锁着的说一句；加价减价、卖出的机会、上次卖掉的、回来那句")
 	var game = TF._game(root, {})
 	var flow: GameFlow = game.flow
 	flow.meta.extractions = 4
@@ -25,11 +25,10 @@ static func frame_stall(t: TestCase, root: Window) -> void:
 	t.check(meta.sub_tab_buttons().has("stall"), "五次：有了")
 	var berry := _put(flow, &"bandage")
 	var sword := _put(flow, &"longsword")
-	flow.meta.stall.next.assign([Stall.CHILD, Stall.JUDGE, Stall.COOK])
 	meta.show_tab("stall")
 	var panel = meta.stall_panel()
 	t.check(meta._right.visible, "仓库露着")
-	t.not_null(panel.find_child("child", true, false).find_child("Shake", true, false), "桌子空着：摇头")
+	t.is_null(panel.find_child("More", true, false), "桌子空着：没有价")
 	meta._shelf.view.item_double_clicked.emit(meta._shelf.view, berry.uid)
 	t.check(flow.meta.stall.grid.has_item(berry.uid) and not flow.meta.warehouse.has_item(berry.uid), "双击：摆上去")
 	sword.set_locked(true)
@@ -39,23 +38,25 @@ static func frame_stall(t: TestCase, root: Window) -> void:
 	t.check(not panel._dirty, "存过了")
 	var on_disk := FileAccess.get_file_as_string(flow.meta_path)
 	t.check(on_disk.contains("\"stall\""), "在存档里")
-	flow.meta.stall.grid.remove(berry.uid)
-	flow.meta.stall.grid.place(berry, Vector2i(4, 3), 0)
-	var child: Node = panel.find_child("Next", true, false).find_child("child", true, false)
-	t.check(child.find_child("Pay", true, false) != null, "挪到最下面一排：小孩要了")
+	var line: Node = panel.find_child("Price_longsword_%d" % sword.uid, true, false)
+	t.not_null(line, "长剑有一行价")
+	var odds: String = line.find_child("Odds", true, false).text
+	var was: int = flow.meta.stall.ask_of(sword, flow.sell_ratio())
+	line.find_child("More", true, false).pressed.emit()
+	t.eq(flow.meta.stall.ask_of(sword, flow.sell_ratio()), was + Stall.step_of(sword, flow.sell_ratio()), "加价")
+	t.check(line.find_child("Odds", true, false).text != odds, "机会跟着变")
+	while not line.find_child("Less", true, false).disabled:
+		line.find_child("Less", true, false).pressed.emit()
+	t.eq(flow.meta.stall.ask_of(sword, flow.sell_ratio()), Stall.base_of(sword, flow.sell_ratio()), "减到收购价为止")
 	t.check(panel.take_back(sword.uid) and flow.meta.warehouse.has_item(sword.uid), "收回仓库")
-	t.is_null(panel.find_child("Last", true, false), "还没人来过")
-	flow.stall_sold = flow.meta.stall.after_run(flow.meta, "ui", flow.sell_ratio())
+	t.is_null(panel.find_child("Last", true, false), "还没卖过")
+	for n in 30:
+		if flow.meta.stall.grid.has_item(berry.uid):
+			flow.stall_sold = flow.meta.stall.after_run(flow.meta, "ui%d" % n, flow.sell_ratio())
 	t.eq(flow.stall_sold.x, 1, "卖了一件")
 	panel.refresh()
 	t.not_null(panel.find_child("Last", true, false), "写着上次的")
 	meta._refresh()
 	t.eq(flow.stall_sold, Vector2i.ZERO, "说过一句就清")
-	for lang in ["zh", "en"]:
-		UiText.lang = lang
-		for who in Stall.WHO:
-			for key in ["stall.who_", "stall.want_"]:
-				t.check(UiText.t(key + who) != key + who, key + who)
-	UiText.lang = "zh"
 	game.queue_free()
 	TF.Support.cleanup(TF.PREFIX)

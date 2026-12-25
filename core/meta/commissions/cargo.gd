@@ -22,9 +22,11 @@ const MELT_STEPS := 3
 const MELT_SPARE := 3
 const WORST := 3
 
-const PAY := 60
-const PAY_WORST := 15
-const REP := 5
+## 酬劳按那一方的声望分四档（作者 2026-12-24：奖励按档次升级）：到这些声望升一档；每档完好送到的金币、声望、挑的东西多几倍
+const GRADES: Array[int] = [0, 25, 50, 75]
+const PAYS: Array[int] = [60, 90, 120, 150]
+const REPS: Array[int] = [5, 6, 7, 8]
+const GOODS: Array[float] = [1.0, 1.5, 2.0, 2.5]
 const REP_WORST := 1
 ## 从最值钱的几样里抽，抽几样
 const POOL := 5
@@ -133,12 +135,23 @@ static func badge_of(inst: ItemInstance) -> String:
 	return str(most(inst.def.id) - hurt_of(inst))
 
 
-static func pay_of(tier: int) -> int:
-	return PAY_WORST if tier >= WORST else roundi(PAY * (4 - tier) / 4.0)
+## 现在接这一方的货算第几档（0 起）
+static func grade_of(meta: MetaState, faction: StringName) -> int:
+	var rep := meta.commissions.rep_of(faction) if meta != null else 0
+	var out := 0
+	for i in GRADES.size():
+		if rep >= GRADES[i]:
+			out = i
+	return out
 
 
-static func rep_for(tier: int) -> int:
-	return REP_WORST if tier >= WORST else REP
+## 坏一档少四分之一，坏到底还有四分之一
+static func pay_of(tier: int, grade: int = 0) -> int:
+	return roundi(PAYS[grade] * (4 - mini(tier, WORST)) / 4.0)
+
+
+static func rep_for(tier: int, grade: int = 0) -> int:
+	return REP_WORST if tier >= WORST else REPS[grade]
 
 
 ## 交货点那一句
@@ -228,7 +241,7 @@ static func from_save(raw: Variant) -> Dictionary:
 	return {"id": String(raw["id"]), "chapter": String(raw["chapter"])}
 
 
-## 送到以后从这几样里挑：[{"id", "n"}]。那一方回礼里现在给得出的，取最值钱的几样抽三样
+## 送到以后从这几样里挑：[{"id", "n"}]。那一方回礼里现在给得出的，取最值钱的几样抽三样，件数按这一方的档次加
 static func choices(meta: MetaState, faction: StringName, items: ItemDatabase, run_seed: int) -> Array[Dictionary]:
 	var f := Commissions.faction(faction)
 	var best := {}
@@ -248,10 +261,11 @@ static func choices(meta: MetaState, faction: StringName, items: ItemDatabase, r
 	ids = ids.slice(0, POOL)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:cargo_reward" % run_seed)
+	var more := GOODS[grade_of(meta, faction)]
 	var out: Array[Dictionary] = []
 	while out.size() < PICKS and not ids.is_empty():
 		var id: StringName = ids.pop_at(rng.randi_range(0, ids.size() - 1))
-		out.append({"id": String(id), "n": int(best[id])})
+		out.append({"id": String(id), "n": floori(int(best[id]) * more)})
 	return out
 
 
@@ -264,6 +278,6 @@ static func settle(meta: MetaState, run: RunState, extracted: bool, items: ItemD
 	meta.cargo = {}
 	var out := {"id": String(mod.cargo), "name": Names.of(items.get_def(mod.cargo)), "end": "delivered" if mod.delivered else ("returned" if extracted else "lost"), "rep": 0}
 	if mod.delivered:
-		out["rep"] = Commissions.move_rep(meta, faction_of(mod.cargo), rep_for(mod.tier), items)
+		out["rep"] = Commissions.move_rep(meta, faction_of(mod.cargo), rep_for(mod.tier, mod.grade), items)
 	return out
 #endregion

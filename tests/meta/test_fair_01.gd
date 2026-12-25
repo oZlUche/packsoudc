@@ -38,21 +38,43 @@ static func _result(n: int) -> RunResult:
 
 
 static func run_come_and_go(t: TestCase) -> void:
-	t.begin("FAIR-01 · 每 10 次出征来一回，出征一次就散；六个里至少三个是上回没有的；没来过不写存档")
+	t.begin("FAIR-01 · 隔 4 到 6 次出征来一回，还差几次说得准，出征一次就散；六个里至少三个是上回没有的")
 	var m := MetaState.new()
 	t.check(not m.to_dict().has("fair"), "没来过：不写键")
 	var last: Array = []
-	var came := 0
+	var gaps := {}
+	var was := 0
 	for n in range(1, 101):
+		var left := CampFair.runs_left(m)
 		m.absorb(_result(n))
-		t.eq(CampFair.is_open(m), n % 10 == 0, "第 %d 次" % n)
+		t.eq(CampFair.is_open(m), left == 1, "第 %d 次：说好的还差 %d 次" % [n, left])
 		if CampFair.is_open(m):
-			came += 1
+			gaps[n - was] = true
+			was = n
 			var now := CampFair.stalls(m)
 			t.eq(now.size(), 6, "六个摊子")
 			t.check(now.filter(func(s: String) -> bool: return not last.has(s)).size() >= 3, "至少三个新的")
 			last = now
-	t.eq(came, 10, "一百次来十回")
+	var kinds := gaps.keys()
+	kinds.sort()
+	t.eq(kinds, [4, 5, 6], "隔几次")
+	for runs in [10, 23, 49]:     # 以前的存档：没记下一回
+		var old := MetaState.new()
+		old.runs = runs
+		old.fair = {"n": 1, "last": []}
+		t.check(CampFair.runs_left(old) <= 6, "%d 次的旧存档：还差 %d 次" % [runs, CampFair.runs_left(old)])
+		var due := CampFair.runs_left(old)
+		for k in due:
+			old.absorb(_result(k))
+			t.eq(CampFair.is_open(old), k == due - 1, "旧存档再走 %d 次" % (k + 1))
+	var fresh := MetaState.new()     # 分批露面的新存档：没轮到不来，轮到了头一次就来
+	fresh.pace = {"runs": 5, "at": 0, "lit": []}
+	for k in 8:
+		fresh.absorb(_result(k))
+	t.check(fresh.fair.is_empty(), "没轮到：不来，也不记")
+	fresh.pace["runs"] = 6
+	fresh.absorb(_result(9))
+	t.check(CampFair.is_open(fresh), "轮到了就来")
 	var seen := {}
 	for s in 200:
 		for id: String in CampFair.draw([], s):

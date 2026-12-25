@@ -459,7 +459,6 @@ static func buy_listed_n(meta: MetaState, rules: MarketRules, items: ItemDatabas
 		ItemStory.begin(inst, ItemStory.MARKET)
 		if not (meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)):
 			break
-		meta.stall.note_bought(inst.uid)     # STALL-01
 		got += 1
 	for b in boxes:
 		b.end_batch()
@@ -490,8 +489,6 @@ static func _take(meta: MetaState, rules: MarketRules, def: ItemDef) -> ItemInst
 		var twin := ItemInstance.create(def, 0)
 		twin.uid = meta.allocate_uid()
 		meta.rack.insert(twin)
-	else:
-		meta.stall.note_bought(inst.uid)     # STALL-01：今天买的，小摊上这一轮没人要
 	meta.spend_funds(price_of(rules, def))
 	meta.changed.emit()
 	return inst

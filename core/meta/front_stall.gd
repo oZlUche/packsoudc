@@ -1,33 +1,26 @@
-## STALL-01 门口的小摊（docs/plans/2026-12-24-little-stall.md）：营地门口一张 5×4 的桌子。仓库里的东西照原来的大小摆上去，
-## 每出征一次来三位客人，各买一件；来的是谁提前写着（[member next]）。没卖掉的留在桌上，随时能收回仓库。
+## 门口的小摊（作者 2026-12-24：改成拍卖行的样子）：营地门口一张 5×4 的桌子。仓库里的东西照原来的大小摆上去，每件自己定价；
+## 每出征一次回来，桌上每件各掷一次（[method chance]），卖掉的当场进账，没卖掉的留着，随时能收回仓库。
 ##
-## 谁买哪件只看桌上怎么摆（[method choose]），不掷骰子。集市上刚买的这一轮没人要（[member fresh]）；
-## 贵重品和金银按面值收，客人不加价 —— 集市只加价一成多，加了就能来回倒卖；
-## 自己打的，识货的也只给平常价 —— 多给三成就能一直打了卖
+## 定价从营地收购价（[method base_of]）到集市卖价（[method market_of]）：越靠近集市价越难卖，到顶也只等于集市价，买来再摆不赚。
+## 自己打的装备最多加价一成（[constant FORGED_MOST]）：放开了买料、打、卖就回得了本还有赚（[EconomyCheck]）
 extends RefCounted
 
 const SIZE := Vector2i(5, 4)
 const GRID_ID := 111
 ## 成功撤离几次才有桌子
 const OPENS_AT := 5
-const VISITS := 3
 
-const WALKER := "walker"
-const JUDGE := "judge"
-const PAIRS := "pairs"
-const CHILD := "child"
-const COOK := "cook"
-const RAGS := "rags"
-const WHO: Array[String] = [WALKER, JUDGE, PAIRS, CHILD, COOK, RAGS]
-
-const PAY := 1.1
-const PAY_JUDGE := 1.3
-const PAY_RAGS := 1.0
-const COOK_STEP := 0.05
-const COOK_MOST := 0.2
+## 标收购价时卖出的机会；标集市价时的
+const CHANCE_MOST := 0.9
+const CHANCE_LEAST := 0.08
+const CHANCE_BEND := 1.5
+## 没定过价的先标在两头之间的这一处
+const START := 0.2
+## 从头到顶分几下
+const STEPS := 10
+const FORGED_MOST := 1.1
 ## 传说以上不能摆
 const RARITY_MOST := 3
-const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
 
 const WHY_LOCKED := "locked"
 const WHY_FAVORITE := "favorite"
@@ -36,14 +29,12 @@ const WHY_RARE := "rare"
 const WHY_KEEP := "keep"
 
 var grid: GridInventory = null
-## 下一趟来的三位，按先后
-var next: Array[String] = []
-## 集市上买的，这一轮没人要（uid）
-var fresh: Array[int] = []
-## 上一趟来过的：[{"who", "got": [道具 id], "pay"}]；"got" 空 = 空手走的
+## 定过的价：{uid: 金币}；没有的照 [member habit]
+var asks: Dictionary = {}
+## 每种东西上一次标在两头之间的哪一处：{道具 id: 百分之几}，下回摆同样的就照它
+var habit: Dictionary = {}
+## 上一趟卖掉的：[{"id", "pay"}]
 var last: Array[Dictionary] = []
-## 算到第几位时已经被前面的人买走的（uid）
-var _gone: Array[int] = []
 
 
 func _init() -> void:
@@ -75,7 +66,7 @@ static func why_not(meta: MetaState, inst: ItemInstance) -> String:
 	return why
 
 
-## 摆上去以后才锁上、收藏的，客人也不买
+## 摆上去以后才锁上、收藏的，也不卖
 static func _why_kept(meta: MetaState, inst: ItemInstance) -> String:
 	if inst == null or inst.def == null or inst.is_loan() or P07ExpeditionBags.is_loan(inst) or inst.is_staked():
 		return WHY_KEEP
@@ -87,168 +78,93 @@ static func _why_kept(meta: MetaState, inst: ItemInstance) -> String:
 #endregion
 
 
-#region 客人
-## 还没写过下一趟来谁就写上。只看存档里的数，读几次都一样
-func ensure(meta: MetaState) -> void:
-	if next.is_empty() and open(meta):
-		_draw("first:%d:%d:%d" % [meta.runs, meta.score, meta.deaths])
+#region 定价
+## 营地收购价：最低标到这里
+static func base_of(inst: ItemInstance, ratio: float) -> int:
+	return maxi(1, MetaState.sell_price_of(inst, ratio))
 
 
-func _draw(key: String) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("stall:" + key)
-	var pool := WHO.duplicate()
-	next.clear()
-	for i in VISITS:
-		next.append(String(pool.pop_at(rng.randi_range(0, pool.size() - 1))))
+## 集市卖这一件要多少
+static func market_of(inst: ItemInstance, ratio: float) -> int:
+	var rules := Market.load_rules()
+	var mult := 1.0
+	if rules != null:
+		mult = rules.valuable_price_mult if inst.def.is_valuable() else rules.price_mult
+	return maxi(base_of(inst, ratio), floori(ItemValue.of_instance(inst) * mult + 0.0001))
 
 
-## 集市上买进一件
-func note_bought(uid: int) -> void:
-	fresh.append(uid)
+## 最高标到多少
+static func most_of(inst: ItemInstance, ratio: float) -> int:
+	var top := market_of(inst, ratio)
+	return mini(top, floori(base_of(inst, ratio) * FORGED_MOST + 0.0001)) if forged(inst) else top
 
 
-## 出征一趟回来：三位先后来过，钱当场进账，再写下一趟来谁。返回 (卖了几件, 收了多少)
+static func forged(inst: ItemInstance) -> bool:
+	return ItemStory.of(inst).get("from", "") == ItemStory.FORGE
+
+
+## 点一下加减多少
+static func step_of(inst: ItemInstance, ratio: float) -> int:
+	return maxi(1, roundi((market_of(inst, ratio) - base_of(inst, ratio)) / float(STEPS)))
+
+
+## 这一件现在标多少
+func ask_of(inst: ItemInstance, ratio: float) -> int:
+	var low := base_of(inst, ratio)
+	var at := float(habit.get(String(inst.def.id), START * 100.0)) / 100.0
+	return clampi(int(asks.get(inst.uid, low + roundi(at * (market_of(inst, ratio) - low)))), low, most_of(inst, ratio))
+
+
+func set_ask(inst: ItemInstance, price: int, ratio: float) -> void:
+	var low := base_of(inst, ratio)
+	var ask := clampi(price, low, most_of(inst, ratio))
+	asks[inst.uid] = ask
+	var room := market_of(inst, ratio) - low
+	if room > 0:
+		habit[String(inst.def.id)] = roundi(100.0 * (ask - low) / room)
+
+
+## 标 [param ask] 一趟卖出的机会
+static func chance(inst: ItemInstance, ask: int, ratio: float) -> float:
+	var low := base_of(inst, ratio)
+	var room := market_of(inst, ratio) - low
+	var at := clampf(float(ask - low) / room, 0.0, 1.0) if room > 0 else 0.0
+	return CHANCE_LEAST + (CHANCE_MOST - CHANCE_LEAST) * pow(1.0 - at, CHANCE_BEND)
+
+
+## 摆着但卖不掉的（摆上去以后才锁上、收藏的）；空串 = 能卖
+static func why_held(meta: MetaState, inst: ItemInstance) -> String:
+	return _why_kept(meta, inst)
+
+
+## 出征一趟回来：每件各掷一次，只看是哪一局、哪一件，读档重来也一样。返回 (卖了几件, 收了多少)
 func after_run(meta: MetaState, run_id: String, ratio: float) -> Vector2i:
 	last.clear()
 	if run_id == "" or not open(meta):
 		return Vector2i.ZERO
-	SameAgain.note_stall(meta.same, layout())     # AGAIN-01：客人来之前桌上的样子
+	SameAgain.note_stall(meta.same, layout())     # AGAIN-01：卖掉以前桌上的样子
 	var sum := Vector2i.ZERO
-	for sale in visits(meta, ratio):
-		var got: Array[String] = []
-		for inst: ItemInstance in sale["items"]:
-			got.append(String(inst.def.id))
-			grid.remove(inst.uid)
-		meta.funds += int(sale["pay"])
-		sum += Vector2i(got.size(), int(sale["pay"]))
-		last.append({"who": sale["who"], "got": got, "pay": int(sale["pay"])})
-	fresh.clear()
-	_draw(run_id)
+	for inst: ItemInstance in grid.items():
+		if _why_kept(meta, inst) != "":
+			continue
+		var ask := ask_of(inst, ratio)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("stall:%s:%d" % [run_id, inst.uid])
+		if rng.randf() >= chance(inst, ask, ratio):
+			continue
+		grid.remove(inst.uid)
+		meta.funds += ask
+		sum += Vector2i(1, ask)
+		last.append({"id": String(inst.def.id), "pay": ask})
+	_tidy()
 	return sum
 
 
-## 照桌上现在的样子，三位先后各买什么：[{"who", "items", "pay"}]。只算，不动桌子
-func visits(meta: MetaState, ratio: float) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	_gone.clear()
-	for who in next:
-		var sale := choose(meta, who, ratio)
-		sale["who"] = who
-		out.append(sale)
-		for inst: ItemInstance in sale["items"]:
-			_gone.append(inst.uid)
-	_gone.clear()
-	return out
-
-
-## 这位现在会买走什么：{"items": [ItemInstance]（空 = 没有合心意的）, "pay"}
-func choose(meta: MetaState, who: String, ratio: float) -> Dictionary:
-	var all: Array[ItemInstance] = []
-	for raw in grid.items():
-		var inst := raw as ItemInstance
-		if not _gone.has(inst.uid) and not fresh.has(inst.uid) and _why_kept(meta, inst) == "":
-			all.append(inst)
-	all.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _spot(a) < _spot(b))
-	var got: Array[ItemInstance] = []
-	var rate := PAY
-	match who:
-		WALKER:
-			got = _least(all, func(i: ItemInstance) -> Array: return [_depth(i), i.def.weight])
-		JUDGE:
-			var top := 0
-			for i in all:
-				top = maxi(top, i.rarity())
-			got = _least(all.filter(func(i: ItemInstance) -> bool: return i.rarity() == top and touching(i).is_empty()),
-				func(i: ItemInstance) -> Array: return [-pay(i, _judged(i), ratio)])
-			if not got.is_empty():
-				rate = _judged(got[0])
-		PAIRS:
-			var best := -1
-			for a in all:
-				for b in touching(a):
-					if all.has(b) and alike(a, b) and pay(a, PAY, ratio) + pay(b, PAY, ratio) > best:
-						best = pay(a, PAY, ratio) + pay(b, PAY, ratio)
-						got = [a, b]
-		CHILD:
-			got = _least(all.filter(func(i: ItemInstance) -> bool: return i.cells().size() == 1 and _spot(i)[0] == SIZE.y - 1), func(_i: ItemInstance) -> Array: return [0])
-		COOK:
-			got = _least(all.filter(func(i: ItemInstance) -> bool: return edible(i.def)),
-				func(i: ItemInstance) -> Array: return [-_beside(i), -pay(i, 1.0, ratio)])
-			if not got.is_empty():
-				rate = PAY * (1.0 + minf(COOK_MOST, COOK_STEP * _beside(got[0])))
-		RAGS:
-			rate = PAY_RAGS
-			got = _least(all, func(i: ItemInstance) -> Array: return [pay(i, 1.0, ratio)])
-	var sum := 0
-	for i in got:
-		sum += pay(i, rate, ratio)
-	return {"items": got, "pay": sum}
-
-
-static func pay(inst: ItemInstance, rate: float, ratio: float) -> int:
-	var base := MetaState.sell_price_of(inst, ratio)
-	return base if inst.def.is_valuable() or inst.def.is_bullion() else floori(base * rate + 0.0001)
-
-
-static func _judged(inst: ItemInstance) -> float:
-	return PAY if ItemStory.of(inst).get("from", "") == ItemStory.FORGE else PAY_JUDGE
-
-
-## 挨着的（上下左右）
-func touching(inst: ItemInstance) -> Array[ItemInstance]:
-	var out: Array[ItemInstance] = []
-	for c in inst.absolute_cells(inst.cells()):
-		for d in SIDES:
-			var other := grid.get_item(grid.cell_uid(c + d)) if grid.in_bounds(c + d) else null
-			if other != null and other != inst and not out.has(other) and not _gone.has(other.uid):
-				out.append(other)
-	return out
-
-
-## 同类：和整理背包时分的类一样；食材自成一类
-static func alike(a: ItemInstance, b: ItemInstance) -> bool:
-	return _kind(a.def) == _kind(b.def)
-
-
-static func _kind(def: ItemDef) -> int:
-	return -1 if Canteen.is_ingredient(def) else GridTidy.kind_of(def)
-
-
-static func edible(def: ItemDef) -> bool:
-	return Canteen.is_ingredient(def) or def.has_tag(&"remedy")
-
-
-func _beside(inst: ItemInstance) -> int:
-	return touching(inst).filter(func(o: ItemInstance) -> bool: return edible(o.def) and alike(inst, o)).size()
-
-
-## 离桌边几格；挨着边 = 0
-static func _depth(inst: ItemInstance) -> int:
-	var out := SIZE.x
-	for c in inst.absolute_cells(inst.cells()):
-		out = mini(out, mini(mini(c.x, c.y), mini(SIZE.x - 1 - c.x, SIZE.y - 1 - c.y)))
-	return out
-
-
-## [行, 列]：分不出高下时，上面的先、左边的先
-static func _spot(inst: ItemInstance) -> Array:
-	var out := [SIZE.y, SIZE.x]
-	for c in inst.absolute_cells(inst.cells()):
-		if [c.y, c.x] < out:
-			out = [c.y, c.x]
-	return out
-
-
-static func _least(from: Array[ItemInstance], rank: Callable) -> Array[ItemInstance]:
-	var out: Array[ItemInstance] = []
-	var best: Array = []
-	for i in from:
-		var r: Array = rank.call(i)
-		if out.is_empty() or r < best:
-			best = r
-			out = [i]
-	return out
+## 不在桌上的不记价
+func _tidy() -> void:
+	for uid: int in asks.keys():
+		if not grid.has_item(uid):
+			asks.erase(uid)
 #endregion
 
 
@@ -272,11 +188,11 @@ func gaps_of(cells: Array) -> Array:
 	return cells.filter(func(c: Dictionary) -> bool: return not here.has(c))
 
 
-## 照 [param cells] 摆要用哪几件：{"items": 一格一件（没有 = null）, "miss", "gaps"}。桌上的先用；这一轮没人要的不拿来凑
+## 照 [param cells] 摆要用哪几件：{"items": 一格一件（没有 = null）, "miss", "gaps"}。桌上的先用
 func supply(meta: MetaState, cells: Array) -> Dictionary:
 	var pool := {}
 	for it: ItemInstance in grid.items() + meta.canteen.store.items() + meta.warehouse.items():
-		if grid.has_item(it.uid) or not fresh.has(it.uid) and why_not(meta, it) == "":
+		if grid.has_item(it.uid) or why_not(meta, it) == "":
 			(pool.get_or_add(String(it.def.id), []) as Array).append(it)
 	var out := {"items": [], "miss": 0, "gaps": [] as Array[Dictionary]}
 	for c: Dictionary in cells:
@@ -315,28 +231,33 @@ func lay_out(meta: MetaState, cells: Array) -> void:
 
 #region 存读
 func untouched() -> bool:
-	return grid.item_count() == 0 and next.is_empty() and fresh.is_empty() and last.is_empty()
+	return grid.item_count() == 0 and habit.is_empty() and last.is_empty()
 
 
 func to_dict() -> Dictionary:
-	return {"grid": grid.to_dict(), "next": next.duplicate(), "fresh": fresh.duplicate(), "last": last.duplicate(true)}
+	_tidy()
+	var priced := {}
+	for uid: int in asks:
+		priced[str(uid)] = asks[uid]
+	return {"grid": grid.to_dict(), "asks": priced, "habit": habit.duplicate(), "last": last.duplicate(true)}
 
 
+## 以前的存档（写着下次来的客人）：桌上的东西照样在，没有定价的先照 [constant START]
 static func from_dict(d: Variant, items: ItemDatabase) -> RefCounted:
 	var s := new()
 	if not d is Dictionary:
 		return s
 	if d.get("grid") is Dictionary and items != null:
 		s._take_grid(GridInventory.from_dict(d["grid"], items, SIZE))
-	for who in d["next"] if d.get("next") is Array else []:
-		if WHO.has(String(who)) and s.next.size() < VISITS:
-			s.next.append(String(who))
-	if s.next.size() < VISITS:
-		s.next.clear()
-	for uid in d["fresh"] if d.get("fresh") is Array else []:
-		s.fresh.append(int(uid))
-	for row in d["last"] if d.get("last") is Array else []:
-		if row is Dictionary and WHO.has(String(row.get("who", ""))):
-			s.last.append({"who": String(row["who"]), "got": (row["got"] as Array).map(func(x: Variant) -> String: return String(x)) if row.get("got") is Array else [], "pay": maxi(0, int(row.get("pay", 0)))})
+	var asks_raw: Dictionary = d["asks"] if d.get("asks") is Dictionary else {}
+	for uid: Variant in asks_raw:
+		if s.grid.has_item(int(uid)):
+			s.asks[int(uid)] = maxi(1, int(asks_raw[uid]))
+	var habit_raw: Dictionary = d["habit"] if d.get("habit") is Dictionary else {}
+	for id: Variant in habit_raw:
+		s.habit[String(id)] = clampi(int(habit_raw[id]), 0, 100)
+	for row: Variant in d["last"] if d.get("last") is Array else []:
+		if row is Dictionary and row.has("id"):
+			s.last.append({"id": String(row["id"]), "pay": maxi(0, int(row.get("pay", 0)))})
 	return s
 #endregion

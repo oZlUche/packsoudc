@@ -221,8 +221,10 @@ static func run_bell(t: TestCase) -> void:
 
 static func run_tiers(t: TestCase) -> void:
 	t.begin("坏了几档：金币 60、45、30、15；坏到底声望只有 1；鸡蛋两颗一档；每件每种结局都有话，中英都有")
-	t.eq(range(4).map(Cargo.pay_of), [60, 45, 30, 15], "金币")
-	t.eq(range(4).map(Cargo.rep_for), [5, 5, 5, 1], "声望")
+	t.eq(range(4).map(func(n: int) -> int: return Cargo.pay_of(n)), [60, 45, 30, 15], "金币")
+	t.eq(range(4).map(func(n: int) -> int: return Cargo.rep_for(n)), [5, 5, 5, 1], "声望")
+	t.eq(range(4).map(func(g: int) -> Array: return [Cargo.pay_of(0, g), Cargo.rep_for(0, g), Cargo.pay_of(3, g), Cargo.rep_for(3, g)]),
+		[[60, 5, 15, 1], [90, 6, 23, 1], [120, 7, 30, 1], [150, 8, 38, 1]], "酬劳四档")
 	t.eq(range(7).map(func(n: int) -> int: return Cargo.tier_of(Cargo.EGGS, n)), [0, 1, 1, 2, 2, 3, 3], "鸡蛋")
 	t.eq(range(7).map(func(n: int) -> int: return Cargo.tier_of(Cargo.FISH, n)), [0, 0, 0, 0, 1, 2, 3], "鱼")
 	for id: StringName in [Cargo.GLASS, Cargo.HOUND, Cargo.SEAL]:
@@ -410,3 +412,37 @@ static func run_guards(t: TestCase) -> void:
 	plain.pick_spawn(1)
 	t.check(CargoModule.of(plain) == null and not (plain.to_dict()["modules"] as Dictionary).has("cargo"), "没带货：没有模块")
 	S.cleanup(N2.SLOT)
+
+
+static func run_grades(t: TestCase) -> void:
+	t.begin("酬劳按那一方的声望升档：0、25、50、75；挑的东西跟着多；出发时定下，读档不变，旧的局内存档算头一档")
+	var f := _camp()
+	var worth := 0
+	for row: Array in [[0, 0], [24, 0], [25, 1], [50, 2], [75, 3], [100, 3]]:
+		f.meta.commissions.rep["growers"] = row[0]
+		t.eq(Cargo.grade_of(f.meta, &"growers"), row[1], "声望 %d" % row[0])
+	var last := 0
+	for g in 4:
+		f.meta.commissions.rep["growers"] = Cargo.GRADES[g]
+		worth = 0
+		for c in Cargo.choices(f.meta, &"growers", f.items, 3):
+			worth += int(c["n"]) * ItemValue.of(f.items.get_def(StringName(String(c["id"]))))
+		t.check(worth > last, "第 %d 档值 %d" % [g + 1, worth])
+		last = worth
+	var r := Comm._run(f, &"free_mode", 3)
+	Comm._give(r, &"bag_leather")
+	r.board.try_add(Cargo.make(f.items.get_def(Cargo.EGGS)), true)
+	r.module_inputs[CargoModule.ID] = {"pool": [], "grade": 2}
+	r.install_module(CargoModule.new())
+	var mod := CargoModule.of(r)
+	var d := mod.to_dict()
+	var back := CargoModule.new()
+	back.restore(d)
+	d.erase("grade")
+	var old := CargoModule.new()
+	old.restore(d)
+	t.eq([mod.grade, back.grade, old.grade], [2, 2, 0], "定下的档")
+	mod.to = r.travel.current_id
+	var coins := r.wallet.balance
+	mod._arrive(mod.to)
+	t.eq(r.wallet.balance - coins, 120, "照第三档给")
