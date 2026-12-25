@@ -985,7 +985,7 @@ func _explain_hull() -> void:
 			_guide.offset_top = notice_top()
 
 
-## 头一回进有自己规矩的图（只能往上、只能往下、以物换物……）：地图空下来时开说明窗
+## 头一回进有自己规矩的小图（以物换物、装车、只能往下……）：地图空下来时开说明窗。主图已有「本图规则」卡，不再开
 func _explain_map() -> void:
 	if _run != null and _run.chapter != null and _coach == null and _guide == null and _map_available():
 		FirstWindow.offer(self, flow, _run.chapter.id)
@@ -2545,6 +2545,10 @@ const REPLAY_LATER := {&"battle": "战斗", &"bag": "背包", &"prebattle": "战
 ## 226 批四：规则纸的内边距（左右让开纸的毛边）
 
 
+## 有规则卡的图 → 它的百科页，卡上多一颗【看百科】
+const RULE_PAGES := {&"thunder_ridge": "map_ridge", &"sunken_mine": "map_mine", &"frozen_ford": "map_ford", &"tangled_wood": "map_wood", &"stranded_hulk": "map_hulk", &"post_road": "map_post_road"}
+
+
 ## 091：「本图规则」卡：章节写的 ≤ 3 条，一页；[param first] = 第一次进这一章弹的（关掉时记住看过了）
 func show_rules(first: bool = false) -> void:
 	if _rules != null or _run == null or _run.chapter == null or _run.chapter.rules.is_empty():
@@ -2566,8 +2570,13 @@ func show_rules(first: bool = false) -> void:
 		lines.add_child(UiTheme.rich_block(560, 15, "%d. %s" % [i + 1, TextTemplate.render(_run.chapter.rules[i], ctx)]))
 	# 226 批二：末尾那两句（「看不懂的词……百科」「暂停菜单里能再看」）删了
 	var ok := ScrollKey.primary(UiText.t("map.rules_ok"), close_rules)     # 乙 石刻：主键（纸卷 + 蜡封）
-	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(ok)
+	var keys := UiTheme.hbox(24)
+	keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(keys)
+	var page: String = RULE_PAGES.get(_run.chapter.id, "")
+	if page != "" and HoverTip.open_codex.is_valid():
+		keys.add_child(ScrollKey.make(UiText.t("intro.codex"), HoverTip.open_codex.bind(page)))
+	keys.add_child(ok)
 
 
 func close_rules() -> void:

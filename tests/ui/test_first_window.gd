@@ -15,6 +15,9 @@ static func run_rows(t: TestCase) -> void:
 		t.check(ids.has(String(row["page"])), "%s 的页 %s" % [id, row["page"]])
 		var zh := TextTemplate.strip_bbcode(TextTemplate.render(row["text"]))
 		t.check(zh != "" and zh.length() <= 110 and String(row["texts"]["en"]) != "", "%s 中英文都有，%d 个字" % [id, zh.length()])
+	var ruled := preload("res://ui/game/map_screen.gd").RULE_PAGES
+	for id: StringName in ruled:
+		t.check(ids.has(ruled[id]) and not FirstWindow.rows().has(id), "%s 的规则卡翻得到百科页，不再另开说明窗" % id)
 	for id: StringName in FirstMetNote.lines():
 		t.check(ids.has(FirstMetNote.page_of(FirstMetNote.lines()[id])), "%s 翻得到百科页" % id)
 

@@ -10,7 +10,7 @@ display_names = {
 "en": "Where You Fell"
 }
 group = &"map_met"
-order = 47
+order = 48
 text = "在一张图上战败，下次再去，差不多深的地方会插着一根木棍。走上去能看到上回是怎么倒下的，再从几样东西里挑一样带走。
 
 看过，或者从这张图撤离过，木棍就没了。"

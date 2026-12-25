@@ -10,7 +10,7 @@ display_names = {
 "en": "Staying After the Boss"
 }
 group = &"map_met"
-order = 48
+order = 49
 text = "打赢首领以后，可以马上撤离，也可以【暂不撤离】，回去把没搜完的地方搜完。
 
 首领那一处从此就是撤离点，走回去再问一次。倒计时和侵蚀照走，别耽搁太久。"

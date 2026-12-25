@@ -23,10 +23,11 @@ texts = {
 
 {b}Signal Smoke{/b}: light it and wait in place for {rule:smoke_wait} Countdown, or {rule:smoke_quiet} on maps without Hunters. Hunters will head for you, and leaving voids it."
 }
-related = Array[String](["extraction_and_defeat", "countdown_and_closing", "hunters"])
+related = Array[String](["extraction_and_defeat", "countdown_and_closing", "hunters", "map_post_road"])
 see_items = Array[StringName]([&"signal_smoke"])
 where = "货车只在旧驿道。信号烟在铁匠铺打。"
 wheres = {
 "en": "The wagon is only on the Old Post Road. Signal Smoke is made at the smithy."
 }
 met = &"ways_out"
+aliases = Array[String](["信号弹", "烟雾", "点烟", "离开的办法", "撤离方式", "smoke", "signal", "flare"])

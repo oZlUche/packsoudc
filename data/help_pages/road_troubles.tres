@@ -10,7 +10,7 @@ display_names = {
 "en": "Trouble on the Road"
 }
 group = &"map_met"
-order = 44
+order = 45
 text = "有些事过时不候，地图上会标出来。
 
 {b}商队{/b}只停一阵，倒计时到了就走。
