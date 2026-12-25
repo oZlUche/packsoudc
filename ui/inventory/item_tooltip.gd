@@ -615,6 +615,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % made)
 	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
+	if WeaponFold.is_folded(def) and not wild:
+		lines.append("[color=@dim]%s[/color]" % UiText.t("half.tip"))
 	if HandleShape.tip_line(inst) != "":     # 换柄下线前那一局里改过的
 		lines.append("[color=@grant]%s[/color]" % HandleShape.tip_line(inst))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么

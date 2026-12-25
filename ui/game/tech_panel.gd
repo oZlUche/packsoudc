@@ -243,9 +243,10 @@ func ask_submit(want: Dictionary) -> void:
 	var tally := {}
 	for key: String in want:
 		for inst: ItemInstance in TechService.payable(_meta, key, _pay_with.get(key, &"")).slice(0, int(want[key])):
-			tally[inst.def] = int(tally.get(inst.def, 0)) + 1
+			var def := WeaponFold.plain(inst.def)
+			tally[def] = int(tally.get(def, 0)) + 1
 	for def: ItemDef in tally:
-		batch.append({"def": def, "n": tally[def], "own": _meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def == def).size()})
+		batch.append({"def": def, "n": tally[def], "own": _meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return WeaponFold.plain(i.def) == def).size()})
 	var go := func() -> void:
 		for key: String in want:
 			submit_many(StringName(key), int(want[key]))

@@ -414,7 +414,7 @@ func to_dict() -> Dictionary:
 		"rot": rotation,
 		"origin": [origin.x, origin.y],
 		"seq": placed_seq,
-		"state": state.duplicate(true),
+		"state": WeaponFold.saved(self),
 	}
 
 
@@ -459,6 +459,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		reserve_uid_above(int(member))
 	LoanCase.reserve_uids(inst)     # FACTION-01：借来的箱子里封着的
 	Makeshift.restore(inst)     # SCAV-MAKE-01：拼出来的成品
+	WeaponFold.restore(inst)     # 对折着的长武器
 	if inst.state.has(WearProfile.CHARGES_KEY):     # 148：JSON 读回来是 3.0，存回去得还是 3（存档逐字节往返）
 		inst.state[WearProfile.CHARGES_KEY] = int(inst.state[WearProfile.CHARGES_KEY])
 	if inst.state.has(BASIS_KEY):     # 319：本金同理

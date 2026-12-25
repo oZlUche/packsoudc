@@ -2337,6 +2337,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			BagTune.normalize(inst)
 			Relics.restore(inst)     # RELIC-01：翻过来的那件
 			OldCharm.restore(inst)     # CHARM-ID-01：占几格跟着带进来
+			WeaponFold.restore(inst)
 		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:

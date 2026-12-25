@@ -136,6 +136,8 @@ static func art_of(def: ItemDef, cell_px: float = ART_CELL, variant: StringName 
 	var path := ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png"
 	if def.has_meta(HandleShape.META):
 		return _handled_art(def, path)     # TECH-NEW-01
+	if WeaponFold.is_folded(def):
+		return _half_art(def, path)
 	return _folded_art(def, path) if def.has_meta(BagFold.META) else _cached(path)
 
 
@@ -176,6 +178,47 @@ static func _handled_art(def: ItemDef, path: String) -> Texture2D:
 			tex = ImageTexture.create_from_image(img)
 		_art[key] = tex
 	return _art[key]
+
+
+## 对折的长武器：前一半照原图，后一半转半圈贴到右边，折的地方画一道铁箍。图比格子宽的（[method art_rect] 两侧留边）照样留边
+static func _half_art(def: ItemDef, path: String) -> Texture2D:
+	var key := path + "|half"
+	if _art.has(key):
+		return _art[key]
+	var tex := _cached(path)
+	var src := tex.get_image() if tex != null else null
+	if src != null:
+		if src.is_compressed():
+			src.decompress()
+		src.convert(Image.FORMAT_RGBA8)
+		var flat := WeaponFold.lies_flat(def)
+		if flat:
+			_swap_axes(src)
+		var length := WeaponFold.plain(def).shape.cell_count()
+		var half := WeaponFold.half_of(def)
+		var wide := src.get_width()
+		@warning_ignore("integer_division")
+		var px := src.get_height() / length
+		var img := Image.create_empty(wide + px, half * px, false, Image.FORMAT_RGBA8)
+		img.blit_rect(src, Rect2i(0, 0, wide, half * px), Vector2i.ZERO)
+		var tail := src.get_region(Rect2i(0, half * px, wide, (length - half) * px))
+		tail.rotate_180()
+		img.blend_rect(tail, Rect2i(Vector2i.ZERO, tail.get_size()), Vector2i(px, (2 * half - length) * px))
+		var u := px / 48.0
+		for bar: Array in [[-6.0, 14.0, Color("2e2219")], [-4.0, 10.0, Color("8c8f94")], [-4.0, 3.0, Color("c3c6ca")]]:     # 两截的中线之间
+			var reach := px - 2.0 * float(bar[0]) * u
+			img.fill_rect(Rect2i(roundi(wide / 2.0 + float(bar[0]) * u), roundi(half * px - (17.0 + float(bar[0])) * u), roundi(reach), roundi(float(bar[1]) * u)), bar[2])
+		if flat:
+			_swap_axes(img)
+		tex = ImageTexture.create_from_image(img)
+	_art[key] = tex
+	return tex
+
+
+## 横竖对调
+static func _swap_axes(img: Image) -> void:
+	img.rotate_90(CLOCKWISE)
+	img.flip_x()
 
 
 ## 单独一截柄（还没有图时现画一根）
@@ -355,7 +398,7 @@ static func draw_role_mask(canvas: CanvasItem, def: ItemDef, rot: int, anchor: V
 
 
 static func role_mask(def: ItemDef, role: StringName, variant: StringName = &"") -> Texture2D:
-	var key := "%s|%s|%s" % [def.id if def != null else &"", role, variant]
+	var key := "%s|%s|%s%s" % [def.id if def != null else &"", role, variant, "|half" if WeaponFold.is_folded(def) else ""]
 	if _role_masks.has(key):
 		return _role_masks[key]
 	var out: Texture2D = null

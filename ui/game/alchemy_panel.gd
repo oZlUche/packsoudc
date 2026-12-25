@@ -514,11 +514,11 @@ func transmute() -> Array[ItemInstance]:
 func _batch_of(risky: Array[ItemInstance]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for it in risky:
-		var at := out.find_custom(func(b: Dictionary) -> bool: return b["def"] == it.def)
+		var at := out.find_custom(func(b: Dictionary) -> bool: return b["def"] == WeaponFold.plain(it.def))
 		if at >= 0:
 			out[at]["n"] += 1
 		else:
-			out.append({"def": it.def, "n": 1, "own": _stock().filter(func(o: ItemInstance) -> bool: return o.def == it.def).size()})
+			out.append({"def": WeaponFold.plain(it.def), "n": 1, "own": _stock().filter(func(o: ItemInstance) -> bool: return WeaponFold.plain(o.def) == WeaponFold.plain(it.def)).size()})
 	return out
 
 

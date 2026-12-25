@@ -625,6 +625,9 @@ func board_actions(uid: int) -> Array:
 	var late := Stagger.action(_run.board, inst, StaggerModule.level_of(_run))     # STAGGER-01
 	if late != null:
 		out.append(late)
+	var half := _drag.fold_action(_run.board, inst) if _drag != null else null
+	if half != null:
+		out.append(half)
 	var knacks := KnackModule.of(_run)     # TECH-NEW-01
 	var aside := knacks.action(inst) if knacks != null and _run.board.has_item(inst.uid) else null
 	if aside != null:

@@ -253,6 +253,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	Brews.compile_into(spec)     # BREW-01
 	if board != null and not inp.wild:
 		Stagger.compile_into(spec, board)     # STAGGER-01
+		WeaponFold.compile_into(spec, board)
 	if board != null:
 		FlaskToss.compile_into(spec, board)     # FLASK-01
 	if board != null and board.requires_bag:
