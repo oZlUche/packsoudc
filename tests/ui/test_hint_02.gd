@@ -84,6 +84,6 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	t.check(s._extras.row_ids().has(&"rule") and _due(s, CodexMet.RULE), "有了：准备说")
 	t.eq(s._extras.head.is_visible_in_tree(), true, "指着【这趟另外】")     # DEPART-TIDY-01
 	s.board.try_add(ItemInstance.create(game.flow.items.get_def(&"relic_plate_1")), true)
-	var things := FirstMetNote.board_things(game.flow, s.board, s._board_view, true)
+	var things := FirstMetNote.board_things(game.flow, s.board, s._board_view)
 	t.eq(things[0][0] if not things.is_empty() else &"", CodexMet.RELIC, "碎块最先说")
 	game.queue_free()

@@ -253,7 +253,7 @@ func _hints() -> void:
 	await _wait(50)
 	game.base().close_guide()
 	game.flow.meta.set_flag(&"guide_stash_seen", 1)
-	for id: String in ["relics", "stacking", "strapping", "staggering", "instruments", "star_lines", "throwing", "changing"]:
+	for id: String in ["relics", "stacking", "instruments", "star_lines", "throwing", "changing"]:
 		game.flow.meta.coach_seen.append("met_" + id)
 	game.flow.meta.coach_seen.erase("met_" + String(CodexMet.BOOK))     # 上面摆场子时已经翻过一回这一页
 	game.base().show_page(1)

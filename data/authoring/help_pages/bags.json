@@ -6,16 +6,15 @@
   },
   "category": "bag",
   "order": 1,
-  "text": "先在棋盘上放包，再放道具。包之间不能重叠。道具占用的每一格都要有包覆盖，而且每个包都得接受这类道具。\n\n道具可以横跨几个包，但这样就拿不到任何一个包的加成。移动包时，只有完全装在里面的道具才会跟着走。\n\n包本身不计负重。{item:rune_pouch}能保护包里的魔晶石，让它们不损失耐久。{item:treasure_satchel}能提高包内道具的售价，并让它们的负重减半。\n\n撤离时可以带走棋盘上的包，回基地后放在包架上。包不能托付，战败后会丢失。",
+  "text": "先在棋盘上放包，再放道具。包之间不能重叠。道具占用的每一格都要有包覆盖，而且每个包都得接受这类道具。\n\n道具可以横跨几个包，压着哪个包的格子最多，就算在哪个包里，吃它的加成；一样多时算上面的，再一样算左边的。移动包时，只有完全装在里面的道具才会跟着走。\n\n包本身不计负重。{item:rune_pouch}能保护包里的魔晶石，让它们不损失耐久。{item:treasure_satchel}能提高包内道具的售价，并让它们的负重减半。\n\n撤离时可以带走棋盘上的包，回基地后放在包架上。包不能托付，战败后会丢失。",
   "texts": {
-    "en": "Place bags on the Board first. Bags can't overlap. Every cell an item occupies needs a bag underneath it, and each bag must accept that kind of item.\n\nAn item can span several bags, but it gets no bonus from any of them. Moving a bag carries only items that fit entirely inside it.\n\nBags add no Load. Crystals in a {item:rune_pouch} keep their Durability. A {item:treasure_satchel} raises the sale price of its contents and halves their Load.\n\nExtract to keep bags on your Board. Store them on the Bag Rack at camp. You can't entrust bags, and defeat costs you the bags you carry."
+    "en": "Place bags on the Board first. Bags can't overlap. Every cell an item occupies needs a bag underneath it, and each bag must accept that kind of item.\n\nAn item can span several bags, and counts as inside the one it covers most, gaining that bag's bonuses. On a tie, the upper bag wins, then the left. Moving a bag carries only items that fit entirely inside it.\n\nBags add no Load. Crystals in a {item:rune_pouch} keep their Durability. A {item:treasure_satchel} raises the sale price of its contents and halves their Load.\n\nExtract to keep bags on your Board. Store them on the Bag Rack at camp. You can't entrust bags, and defeat costs you the bags you carry."
   },
   "related": [
     "drag_and_rotate",
     "grant_receive_slots",
     "warehouse",
-    "stacking",
-    "strapping"
+    "stacking"
   ],
   "see_items": [
     "bag_small",

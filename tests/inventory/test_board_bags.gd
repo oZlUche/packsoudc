@@ -93,15 +93,14 @@ static func run(t: TestCase) -> void:
 	t.check(board.place(b2, Vector2i(2, 0), 0), "错开后可以放第二个包")
 	t.eq(board.usable_cell_count(), 12, "两个 2x3 的包共 12 格")
 
-	# --- 可以横跨两个包，但谁的内容物都不算 ---
+	# --- 可以横跨两个包，压得多的那只算它的，一样多算左上的 ---
 	board.remove(overhang.uid)   # 它占着 (1,2)，先挪开腾出跨包的位置
 	var straddle := ItemInstance.create(wide)
 	t.check(board.place(straddle, Vector2i(1, 2), 0),
 		"2x1 横跨两个相邻的包，放得下 —— 每格有包覆盖就行")
-	t.eq(board.bag_of(straddle.uid), GridInventory.EMPTY_UID,
-		"**跨包的物品不属于任何包**：两边的加成都拿不到，这是用空间换加成的取舍")
+	t.eq(board.bag_of(straddle.uid), b1.uid, "两边各一格：算左边那个包的")
 	t.eq(board.bags_touching(straddle.uid), [b1.uid, b2.uid] as Array[int], "但碰到了两个包")
-	t.check(not board.contents_of(b1.uid).has(straddle.uid), "不在第一个包的内容物里")
+	t.check(board.contents_of(b1.uid).has(straddle.uid) and not board.contents_of(b2.uid).has(straddle.uid), "只在第一个包的内容物里")
 	t.eq(board.straddlers_of(b1.uid), [straddle.uid] as Array[int], "在第一个包的跨包名单里")
 	t.eq(board.straddlers_of(b2.uid), [straddle.uid] as Array[int], "也在第二个包的")
 	board.remove(straddle.uid)
@@ -332,7 +331,7 @@ static func run_rotate_shedding(t: TestCase) -> void:
 	board.remove(column.uid)
 	var bridge := ItemInstance.create(_def("tall", ["1", "1"]))
 	t.check(board.place(bridge, Vector2i(2, 3), 0), "竖 1x2 横跨两个包放得下：(2,3) 在上面的包，(2,4) 在下面的包")
-	t.eq(board.bag_of(bridge.uid), GridInventory.EMPTY_UID, "它谁的都不是")
+	t.eq([board.bag_of(bridge.uid), board.whole_in(bridge.uid)], [bag.uid, GridInventory.EMPTY_UID], "算上面的包，但不是整件在里面")
 
 	var payload := board.detach_bag(bag.uid)
 	t.eq((payload["contents"] as Array).size(), 1, "内容物只有整件在里面的方块")

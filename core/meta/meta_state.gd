@@ -149,8 +149,6 @@ var fold_level: int = 0
 ## TECH-TUNE-01：配重扣、转向衬板几级；同上
 var ballast_level: int = 0
 var lining_level: int = 0
-## STRAP-01：穿带工艺几级；同上
-var strap_level: int = 0
 ## STACK-01：叠放工艺几级；同上
 var stack_level: int = 0
 ## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
@@ -1526,15 +1524,20 @@ static func _names_of(ids: Array[StringName]) -> Array:
 
 ## 413（作者 11-28）：删掉的科技 → 每一级花的洞察。点过的读档时自动退，从已学里拿掉（不弹窗）
 ## 434（作者 12-05 选 A）：【重选】只归万神院，科技 level_reroll 删掉、退洞察
-const RETIRED_TECHS := {"elite_bounty": [2], "boss_bounty": [3], "level_reroll": [1, 2, 3]}
+## 作者 12-24：穿带改成默认效果，夹层去掉，换柄下线待重新设计
+const RETIRED_TECHS := {"elite_bounty": [2], "boss_bounty": [3], "level_reroll": [1, 2, 3],
+	"bag_strap": [1, 2, 3], "false_bottom": [1, 2], "spare_handles": [1, 2]}
+## 错峰装填先关着（[member Stagger.enabled]）：同样退，重开以后重新研究
+const CLOSED_STAGGER := {"stagger": [1, 2, 3]}
 
 
 static func _refund_retired_techs(m: MetaState) -> void:
-	for id in RETIRED_TECHS:
+	var gone := RETIRED_TECHS if Stagger.enabled else RETIRED_TECHS.merged(CLOSED_STAGGER)
+	for id in gone:
 		if not m.tech_levels.has(id):
 			continue
 		var lv := int(m.tech_levels[id])
-		var cost: Array = RETIRED_TECHS[id]
+		var cost: Array = gone[id]
 		var back := 0
 		for i in clampi(lv, 0, cost.size()):
 			back += int(cost[i])

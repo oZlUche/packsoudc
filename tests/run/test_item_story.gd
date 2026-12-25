@@ -9,6 +9,14 @@ const Shop := preload("res://tests/run/test_shop_barter_290.gd")
 const PREFIX := "item_story"
 
 
+## 每行三格用空格连起来
+static func _lines(inst: ItemInstance) -> Array[String]:
+	var out: Array[String] = []
+	for row: Array in ItemTooltip.story_rows(inst):
+		out.append(Glossary.strip_bbcode(" ".join(row)))
+	return out
+
+
 static func _begin(f: GameFlow, c: TestSupport.Content, p_seed: int = 4) -> RunState:
 	var run := f.begin(load("res://data/chapters/free_mode.tres") as ChapterDef, NodeScreens._kit(c), p_seed)
 	f.pick_spawn(run.map.entry_ids[0])
@@ -77,7 +85,7 @@ static func run_sources(t: TestCase) -> void:
 	var f := Support.flow(c, PREFIX + "_a")
 	var run := _begin(f, c)
 	var want := {}
-	for pair in [["search", "搜索所得"], ["loot", "战斗掉落"], ["shop", "商店买下"], ["craft", "合成所得"]]:
+	for pair in [["search", "搜索"], ["loot", "战斗掉落"], ["shop", "商店买下"], ["craft", "合成"]]:
 		want[_put(t, run, &"knife", pair[0])] = pair[1]
 	var odd := _put(t, run, &"knife", "found")
 	var food := _put(t, run, &"bandage", "search")
@@ -85,9 +93,9 @@ static func run_sources(t: TestCase) -> void:
 	f._settle_run()
 	var map := Names.of(run.chapter)
 	for inst: ItemInstance in want:
-		t.eq(ItemTooltip.story_lines(inst), ["%s，%s" % [map, want[inst]], "经撤离入库"] as Array[String], want[inst])
+		t.eq(_lines(inst), ["来历 %s %s" % [map, want[inst]], "归来  撤离"] as Array[String], want[inst])
 		t.check(not _find(f.meta, inst).has("missing"), "进了营地")
-	t.eq(ItemTooltip.story_lines(odd), ["经撤离入库"] as Array[String], "来历不明：只写怎么回来的")
+	t.eq(_lines(odd), ["归来  撤离"] as Array[String], "来历不明：只写怎么回来的")
 	t.eq(ItemStory.of(food), {}, "绷带不记")
 	Support.cleanup(PREFIX + "_a")
 
@@ -98,7 +106,7 @@ static func run_given(t: TestCase) -> void:
 	var f := Support.flow(c, PREFIX + "_g")
 	var run := _begin(f, c)
 	var want := {}
-	for pair in [[SearchSession.KIND_CHEST, "宝箱里找到"], [SearchSession.KIND_DIG, "发掘所得"]]:
+	for pair in [[SearchSession.KIND_CHEST, "宝箱"], [SearchSession.KIND_DIG, "发掘"]]:
 		var node := MapNode.new()
 		node.id = 960 + want.size()
 		node.type = &"search"
@@ -115,7 +123,7 @@ static func run_given(t: TestCase) -> void:
 		ss.leave()
 	var detail := {"items": ["knife", "bandage"]}
 	run.events.event_resolved.emit(run.current_node(), &"", detail)
-	want[run.storage.get_item(int(detail["item_uids"][0]))] = "事件中得到"
+	want[run.storage.get_item(int(detail["item_uids"][0]))] = "事件"
 	t.eq(want.size(), 3, "三把刀")
 	t.check(not run.item_story.has(str(int(detail["item_uids"][1]))), "绷带不记")
 	t.eq(RunSave.from_text(RunSave.to_text(run), run.items, run.enemies, run.sets).item_story, run.item_story, "存读一致")
@@ -125,7 +133,7 @@ static func run_given(t: TestCase) -> void:
 	t.check(run.force_extract(), "撤离")
 	f._settle_run()
 	for inst: ItemInstance in want:
-		t.eq(ItemTooltip.story_lines(inst), ["%s，%s" % [Names.of(run.chapter), want[inst]], "经撤离入库"] as Array[String], want[inst])
+		t.eq(_lines(inst), ["来历 %s %s" % [Names.of(run.chapter), want[inst]], "归来  撤离"] as Array[String], want[inst])
 	Support.cleanup(PREFIX + "_g")
 
 
@@ -177,7 +185,7 @@ static func run_real_paths(t: TestCase) -> void:
 	run.force_extract()
 	f._settle_run()
 	var map := Names.of(run.chapter)
-	t.eq(ItemTooltip.story_lines(old), ["%s，商店买下" % map, "对%s的那一战，它打出 12 伤害" % Names.of(run.enemies.enemy(&"core_guardian")), "经撤离入库"] as Array[String], "买回的按新的一件从头记")
+	t.eq(_lines(old), ["来历 %s 商店买下" % map, "战绩 %s 伤害 12" % Names.of(run.enemies.enemy(&"core_guardian")), "归来  撤离"] as Array[String], "买回的按新的一件从头记")
 	if goods != null:
 		t.eq(String(ItemStory.of(goods).get("from", "")), "shop", "%s 商店买下" % goods.def.id)
 	Support.cleanup(PREFIX + "_b")
@@ -200,11 +208,11 @@ static func run_camp(t: TestCase) -> void:
 	var made := Smithy.forge(f.meta, recipe, c.items)
 	t.not_null(made, "打出来了 %s" % Smithy.can_forge(f.meta, recipe, c.items))
 	if made != null:
-		t.eq(ItemTooltip.story_lines(made), ["营地铁匠铺打造"] as Array[String], "打造")
+		t.eq(_lines(made), ["来历 营地 铁匠铺打造"] as Array[String], "打造")
 	var bought := Market._take(f.meta, MarketRules.new(), c.items.get_def(&"knife"))
 	t.not_null(bought, "买到")
 	if bought != null:
-		t.eq(ItemTooltip.story_lines(bought), ["营地集市买下"] as Array[String], "集市")
+		t.eq(_lines(bought), ["来历 营地 集市买下"] as Array[String], "集市")
 	Support.cleanup(PREFIX + "_c")
 
 
@@ -274,7 +282,7 @@ static func run_second_trip(t: TestCase) -> void:
 	f._settle_run()
 	var want := {"from": "search", "map": "slice_ruins", "best": ["damage", 61, "core_guardian"], "back": "entrusted"}
 	t.eq(ItemStory.of(a), want, "纪录更新，来处不变")
-	t.eq(ItemTooltip.story_lines(a)[-1], "由托付送回", "第三行")
+	t.eq(_lines(a)[-1], "归来  托付送回", "第三行")
 	t.eq(ItemStory.of(lost), {"from": "forge"}, "没回来的那件不再写着经撤离入库")
 	StoryLedger.settle(run, f.result)
 	t.eq(ItemStory.of(a), want, "再结一次一样")
@@ -288,7 +296,7 @@ static func run_old_and_plain(t: TestCase) -> void:
 	t.begin("ITEM-STORY-01 旧东西没有刻痕、坏记录拿掉、价值不变、只有刻痕的仍算普通东西")
 	var c = NodeScreens._content()
 	var inst := ItemInstance.create(c.items.get_def(&"knife"))
-	t.eq(ItemTooltip.story_lines(inst), [] as Array[String], "旧东西不写")
+	t.eq(_lines(inst), [] as Array[String], "旧东西不写")
 	t.eq(String(ItemTooltip.describe_full(inst)["story"]), "", "没有这一节")
 	var value := ItemValue.of_instance(inst)
 	ItemStory.begin(inst, ItemStory.FORGE)
@@ -303,7 +311,7 @@ static func run_old_and_plain(t: TestCase) -> void:
 	t.check(not ItemStory.is_plain(inst.state), "另有状态：照旧")
 	var gone := ItemInstance.create(c.items.get_def(&"knife"))
 	gone.state[ItemStory.KEY] = {"from": "search", "map": "no_such", "best": ["damage", 3, "no_such"], "back": "extracted"}
-	t.eq(ItemTooltip.story_lines(gone), ["经撤离入库"] as Array[String], "地图、对手查不到名字：那行不写")
+	t.eq(_lines(gone), ["归来  撤离"] as Array[String], "地图、对手查不到名字：那行不写")
 
 
 static func frame_tip(t: TestCase, root: Window) -> void:
@@ -320,7 +328,7 @@ static func frame_tip(t: TestCase, root: Window) -> void:
 	t.check(not w.story_body.visible and not w.story_dash.visible, "平时收着")
 	t.check(not w.text().contains("212"), "没展开就不写")
 	tip.pin(w)
-	t.check(w.story_body.visible and w.text().contains("它打出 212 伤害"), "固定后展开")
+	t.check(w.story_body.visible and Glossary.strip_bbcode(w.story_body.text).contains("伤害 212"), "固定后展开")
 	t.check(w.story_body.get_index() > w.foot_row.get_index(), "在价值与重量下面")
 	tip.show_item(ItemTooltip.describe_full(ItemInstance.create(inst.def)), Vector2(50, 50), Rect2(), inst.def)
 	tip.pin(w)

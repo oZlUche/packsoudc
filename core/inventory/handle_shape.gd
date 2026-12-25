@@ -1,9 +1,8 @@
-## TECH-NEW-01【换柄】：在休息点把一件长条形的武器折短一格，伤害 −15%，下次休息能装回去；二级时折下来的那一格留作柄（1×1），
-## 能装在另一件长条武器上，它伤害 +10%、长一格，下次休息能卸下来。
+## 【换柄】留下的形状：作者 2026-12-24 把这项下线，等重新设计（docs/todo/2026-12-24-spare-handles.md）。现在没有地方能再改，
+## 只让下线前已经改过的武器在那一局里照旧：折短一格伤害 −15%，加长一格伤害 +10%。
 ##
 ## 记在武器的 [code]state["handle"] = {"by": -1 折短 / 1 加长, "at": 哪一次休息}[/code]，形状装在它私有的定义上，
-## 原来的定义留在 [constant META] 里；回营变回原样（[method drop]）。
-## 这里只管武器和形状；休息点里怎么折、怎么装在 一局那边
+## 原来的定义留在 [constant META] 里；回营变回原样（[method drop]）
 class_name HandleShape
 extends RefCounted
 
@@ -31,11 +30,6 @@ static func def_ok(def: ItemDef) -> bool:
 		return false
 	var size := def.shape.size_rotated(0)
 	return mini(size.x, size.y) == 1
-
-
-static func weapon_ok(inst: ItemInstance) -> bool:
-	return inst != null and def_ok(plain(inst.def)) and not inst.is_pinned() and not inst.is_loan() and not inst.is_issued() and not inst.is_staked() \
-		and not inst.state.has(BagTune.LINING_KEY) and not inst.state.has(Makeshift.KEY)
 #endregion
 
 

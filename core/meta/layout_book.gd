@@ -1,7 +1,7 @@
 ## BOOK-01 摆法册（docs/plans/2026-12-24-layout-book.md）：记住背包怎么摆的，备战时照着摆回来，局内只给看影子。
 ##
-## 一页 {name, rows}，一行 {id, origin, rot, top?, fold?, strap?}：包在前、东西在后，不记词条和附魔。
-## `fold` = 折角（[member BagFold.KEY] 那份），`strap` = 系给第几行的包。「上次赢的」（[member won]）另放，不占页数
+## 一页 {name, rows}，一行 {id, origin, rot, top?, fold?}：包在前、东西在后，不记词条和附魔。
+## `fold` = 折角（[member BagFold.KEY] 那份）。「上次赢的」（[member won]）另放，不占页数
 extends RefCounted
 
 const PAGES := 12
@@ -10,7 +10,6 @@ const TECH := &"warehouse"
 const MAX_ROWS := 200
 const TOP := "top"
 const FOLD := "fold"
-const STRAP := "strap"
 ## 少的原因（[RepeatTrip] 已有的沿用）：不许带东西的去处
 const BARRED := &"barred"
 
@@ -33,19 +32,14 @@ static func rows_of(board: GridInventory) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if board == null:
 		return out
-	var at := {}
 	for bags: bool in [true, false]:
 		for inst: ItemInstance in board.items():
 			if board.acts_as_bag(inst.def) != bags or not keeps(inst):
 				continue
 			var row := RepeatTrip.row_of(inst)
 			row.erase("mark")
-			if bags:
-				at[inst.uid] = out.size()
-				if inst.state.has(BagFold.KEY):
-					row[FOLD] = (inst.state[BagFold.KEY] as Array).duplicate(true)
-			elif inst.state.has(BagStrap.KEY) and at.has(BagStrap.home_of(board, inst)):
-				row[STRAP] = at[BagStrap.home_of(board, inst)]
+			if bags and inst.state.has(BagFold.KEY):
+				row[FOLD] = (inst.state[BagFold.KEY] as Array).duplicate(true)
 			out.append(row)
 	return out
 
@@ -150,7 +144,6 @@ static func lay(meta: MetaState, board: GridInventory, rows: Array, mine: Dictio
 			for inst: ItemInstance in board.items():     # 锁着的、放不回的：不在这一页上才说
 				if mine.has(inst.uid) and not movable.has(inst.uid) and not (plan["kept"] as Dictionary).has(inst.uid):
 					stuck.append(inst)
-			_tie(board, rows, plan["got"], int(levels.get(BagTune.STRAP, 0)))
 			board.restore_order({"order": range(rows.size()).filter(func(i: int) -> bool: return plan["got"].has(i)).map(func(i: int) -> int: return plan["got"][i].uid)})     # 先后也照旧
 			return {"placed": (plan["got"] as Dictionary).size(), "missing": plan["missing"], "stuck": stuck}
 		movable.erase(blocked.uid)     # 这一件没处放：留在原地，重新排一遍
@@ -244,7 +237,7 @@ static func _can_fold(inst: ItemInstance, row: Dictionary, level: int) -> bool:
 	if same_fold(inst, row):
 		return true
 	var want: Array = row.get(FOLD, [])
-	return want.is_empty() or BagTune.kind_of(inst) in ["", BagTune.FOLD, BagTune.STRAP] and BagFold.can_remake(inst, want, level)
+	return want.is_empty() or BagTune.kind_of(inst) in ["", BagTune.FOLD] and BagFold.can_remake(inst, want, level)
 
 
 ## 照 [param plan] 真的搬。收起来的哪件没处放就全部退回原样，返回那一件；成了返回 null
@@ -276,8 +269,6 @@ static func _carry_out(meta: MetaState, board: GridInventory, plan: Dictionary) 
 			var row: Dictionary = plan["rows"][i]
 			if not same_fold(inst, row):
 				folds[inst] = (inst.state.get(BagFold.KEY, []) as Array).duplicate(true)
-				if BagTune.kind_of(inst) == BagTune.STRAP:
-					inst.state.erase(BagTune.KEY)
 				BagFold.remake(inst, row.get(FOLD, []))
 			inst.state.erase(BoardStack.KEY)
 			if not BoardStack.put(board, inst, _spot(row), int(row["rot"]), row.get(TOP, false)):
@@ -320,17 +311,6 @@ static func _undo(meta: MetaState, board: GridInventory, homes: Array[Dictionary
 				elif not BoardStack.put(h["from"], inst, h["at"], h["rot"], top):
 					push_error("LayoutBook: %s 退不回原处" % inst.def.id)
 
-
-## 穿带的重新系上。包上有别的改法就不动它
-static func _tie(board: GridInventory, rows: Array, got: Dictionary, level: int) -> void:
-	for i in rows.size():
-		if not (rows[i] as Dictionary).has(STRAP) or not got.has(i) or not got.has(int(rows[i][STRAP])) or level <= 0:
-			continue
-		var item: ItemInstance = got[i]
-		var bag: ItemInstance = got[int(rows[i][STRAP])]
-		var touched := board.bags_touching(item.uid)
-		if BagStrap.home_of(board, item) != bag.uid and touched.all(func(uid: int) -> bool: return BagTune.kind_of(board.get_item(uid)) in ["", BagTune.STRAP]):
-			BagStrap.apply(board, bag, item, level)
 #endregion
 
 
@@ -364,7 +344,6 @@ static func _clean(raw: Variant) -> Dictionary:
 	if not raw is Dictionary or not raw.get("rows") is Array:
 		return {}
 	var rows: Array[Dictionary] = []
-	var at := {}     # 拿掉几行以后，穿带指着的行号跟着变
 	var list: Array = (raw["rows"] as Array).slice(0, MAX_ROWS)
 	for i in list.size():
 		var row := RepeatTrip.clean_row(list[i])
@@ -374,10 +353,6 @@ static func _clean(raw: Variant) -> Dictionary:
 		var fold := BagFold.clean(list[i].get(FOLD))
 		if not fold.is_empty():
 			row[FOLD] = fold
-		var strap: Variant = list[i].get(STRAP)
-		if (strap is int or strap is float) and at.has(int(strap)):
-			row[STRAP] = at[int(strap)]
-		at[i] = rows.size()
 		rows.append(row)
 	var name_: Variant = raw.get("name")
 	return {"name": String(name_).left(NAME_MAX) if name_ is String else "", "rows": rows} if not rows.is_empty() else {}

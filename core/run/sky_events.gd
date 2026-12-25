@@ -51,7 +51,7 @@ static func fitting(run: RunState) -> Array[StringName]:
 			out.append(FOG)
 		Weather.RAIN:
 			out.append(RAIN)
-		&"" when not Night.chosen(run):
+		&"" when Weather.enabled and not Night.chosen(run):
 			out.append(CLEAR)
 	return out
 

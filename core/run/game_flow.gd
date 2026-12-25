@@ -3794,7 +3794,7 @@ func encyclopedia() -> Encyclopedia:
 func visible_help_pages() -> Array[HelpPageDef]:
 	var out: Array[HelpPageDef] = []
 	for h in help_pages:
-		if h != null and (faith_open() or not h.needs_faith) and (h.needs_flag == &"" or names_revealed() or (meta != null and meta.flag(h.needs_flag) > 0)) and (names_revealed() or not CodexMet.paced_out(h.met, meta)):     # CODEX-03：还没露面的不列
+		if h != null and not CodexMet.shut(h.met) and (faith_open() or not h.needs_faith) and (h.needs_flag == &"" or names_revealed() or (meta != null and meta.flag(h.needs_flag) > 0)) and (names_revealed() or not CodexMet.paced_out(h.met, meta)):     # CODEX-03：还没露面的不列
 			out.append(h)
 	return out
 
@@ -3966,7 +3966,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
 	if TechService.level(meta, WaymarkModule.TECH) > 0 and _long_trip(chapter):
 		inputs[WaymarkModule.ID] = {"level": TechService.level(meta, WaymarkModule.TECH)}     # TECH-LAB-01
-	if TechService.level(meta, Stagger.TECH) > 0 and not tutorial_chapters().has(chapter):
+	if Stagger.enabled and TechService.level(meta, Stagger.TECH) > 0 and not tutorial_chapters().has(chapter):
 		inputs[StaggerModule.ID] = {"level": TechService.level(meta, Stagger.TECH)}     # STAGGER-01
 	if not tutorial_chapters().has(chapter) and not KnackModule.input_of(meta).is_empty():
 		inputs[KnackModule.ID] = KnackModule.input_of(meta)     # TECH-NEW-01
@@ -7631,6 +7631,8 @@ static func load_help_pages() -> Array[HelpPageDef]:
 static func load_techs() -> Array[TechDef]:
 	var out: Array[TechDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.TECHS, TechDef))
+	if not Stagger.enabled:
+		out = out.filter(func(d: TechDef) -> bool: return d.id != Stagger.TECH)     # 错峰装填先关着
 	out.sort_custom(_by_order)
 	return out
 
@@ -7639,6 +7641,8 @@ static func load_techs() -> Array[TechDef]:
 static func load_achievements() -> Array[AchievementDef]:
 	var out: Array[AchievementDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.ACHIEVEMENTS, AchievementDef))
+	if not Weather.enabled:
+		out = out.filter(func(d: AchievementDef) -> bool: return d.target != Feats.WEATHERS)     # 天候先关着，拿不到的不列
 	out.sort_custom(_by_order)
 	return out
 

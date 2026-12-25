@@ -629,10 +629,6 @@ func board_actions(uid: int) -> Array:
 	var aside := knacks.action(inst) if knacks != null and _run.board.has_item(inst.uid) else null
 	if aside != null:
 		out.append(aside)
-	out.append_array(SpareHandle.actions(_run, inst, func(said: String) -> void:
-		if said != "":
-			_hint_text(said)
-		board_view.queue_redraw()))
 	if extra_actions.is_valid():
 		out.append_array(extra_actions.call(inst))
 	return out

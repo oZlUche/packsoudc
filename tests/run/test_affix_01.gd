@@ -181,8 +181,10 @@ static func run_seam(t: TestCase) -> void:
 	g.remove(b.uid)
 	g.remove(a.uid)
 	t.check(g.place(a, Vector2i(3, 0)), "甲跨在两只包上")
-	_near(t, _stat(g, &"chain_mail", BattleStats.MAX_ARMOR), 140.0, 0.001, "跨包的不算")
-	t.eq(String(_row(g, &"chain_mail")["why"]), UiText.t("affix.why_loose"), "写它自己跨着包")
+	t.check(g.bag_of(a.uid) == g.bag_at(Vector2i(4, 0)) and g.whole_in(a.uid) == GridInventory.EMPTY_UID, "算右边那只的")
+	_near(t, _stat(g, &"chain_mail", BattleStats.MAX_ARMOR), 140.0, 0.001, "没挨着甲或盾")
+	t.check(g.place(b, Vector2i(1, 0)), "盾整件在左边那只，挨着甲")
+	_near(t, _stat(g, &"chain_mail", BattleStats.MAX_ARMOR), 154.0, 0.001, "跨着的也算在自己那只包里")
 
 
 static func run_price(t: TestCase) -> void:

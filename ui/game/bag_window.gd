@@ -575,7 +575,7 @@ func _refresh_gods(run: RunState) -> void:
 func _refresh_views(run: RunState) -> void:
 	_refresh_gods(run)
 	if demo_flow != null and is_visible_in_tree() and FirstMetNote.due(demo_flow, StarHint.FORMED):     # STAR-READ-01
-		FirstMetNote.offer(get_parent() as Control, demo_flow, FirstMetNote.board_things(demo_flow, run.board, panel.board_view, false).filter(
+		FirstMetNote.offer(get_parent() as Control, demo_flow, FirstMetNote.board_things(demo_flow, run.board, panel.board_view).filter(
 			func(x: Array) -> bool: return x[0] == StarHint.FORMED))
 	var b: Button = _view_btns.get(InventoryView.VIEW_EROSION)
 	if b == null:

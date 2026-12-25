@@ -24,6 +24,10 @@ const ALL: Array[StringName] = [FOG, RAIN, FAIR, HERDS, GLOW, SLOW, UPDRAFT, LOW
 ## 开局的输入（[member RunState.module_inputs]）：这一趟是哪种；没有 = 晴天
 const INPUT := &"weather"
 
+## 作者 2026-12-24：先关掉，重新规划以后再开。关着时新的一趟一律晴天，天候的事件、百科页、成就也收起来；
+## 已经带着天候在走的那一局照旧走完。测试运行器打开它，各套件照旧测规则
+static var enabled := false
+
 const CLEAR_CHANCE := 0.5
 ## 地图 `layout_meta` 里的键：暖冬断掉的冰面 [[一头, 另一头], …]
 const MELTED := "melted_ice"
@@ -65,7 +69,7 @@ static func applies(chapter: ChapterDef) -> bool:
 
 ## 这张图下一趟的天候；空 = 晴天
 static func of(meta: MetaState, chapter: ChapterDef) -> StringName:
-	if meta == null or not applies(chapter) or not Pace.open(meta, "weather"):
+	if not enabled or meta == null or not applies(chapter) or not Pace.open(meta, "weather"):
 		return &""
 	var kind := StringName(String(meta.weather.get(String(chapter.id), "")))
 	return kind if ALL.has(kind) else &""
@@ -73,7 +77,7 @@ static func of(meta: MetaState, chapter: ChapterDef) -> StringName:
 
 ## 一趟出征结束（和结算同一次落盘）。[param visited] = 到过几个点，只到过出生点的不算。种子只看这一局，重新结算出来的也一样
 static func after_run(meta: MetaState, run: RunState, visited: int, open: Array[ChapterDef], enemies: EnemyDatabase) -> void:
-	if meta == null or run == null or visited <= 1 or not applies(run.chapter):
+	if not enabled or meta == null or run == null or visited <= 1 or not applies(run.chapter):
 		return
 	for c in open:
 		# 别的图天候不变；还没定过的（刚开放的、旧存档的）趁这时定第一次

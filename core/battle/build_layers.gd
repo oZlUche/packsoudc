@@ -2,7 +2,7 @@
 ## 全是纯函数，只读棋盘与实例，正式编译、P03 试摆和提示共用这一份（[BattleCompiler.compile] 调用）。
 ##
 ## - 词条（[ItemAffixes]）：固定、比例照加；贴边要有一格贴棋盘边界或缺格（和【天地】分层的「大地」同一判定），
-##   留白要整件在一个包里且这个包至少还空 `min_free` 格。条件不满足只休眠。
+##   留白要算在一个包里且这个包至少还空 `min_free` 格。条件不满足只休眠。
 ## - 孤王行囊（[member ItemDef.bag_solo]）：碰到这个包的东西（整件在里面的 + 跨在上面的 + 不参战的）去重后恰好一件、
 ##   整件在包里、参战、在词条清单里 → 这件每有一个空格加一份。零空格没有。
 ## - 大地守护（[TempLayers]）：奉大地时，挂着它的盾按分层：大地自身格挡 +2；支柱自身 +1，再给四邻接触的另一面合格参战盾 +1
@@ -65,7 +65,7 @@ static func touches_edge(inst: ItemInstance, deep: Dictionary) -> bool:
 	return false
 
 
-## 留白：整件在一个包里，这个包还空着至少 [param need] 格
+## 留白：算在一个包里，这个包还空着至少 [param need] 格
 static func room_ok(board: GridInventory, uid: int, need: int) -> bool:
 	var bag_uid := board.bag_of(uid)
 	return bag_uid != GridInventory.EMPTY_UID and free_cells(board, bag_uid) >= need

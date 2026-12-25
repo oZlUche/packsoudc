@@ -80,5 +80,6 @@ static func run_grid(t: TestCase) -> void:
 	t.check(g.place(ItemInstance.create(c.items.get_def(&"knife")), Vector2i(3, 1), 1), "跨包匕首")
 	var lines := Grid.read(g, fork.uid, "fork", Items.ELEMENTS, {})
 	t.eq(lines.size(), 3, "三线")
-	for line in lines:
-		t.eq(line.text, "A", "各线去重且排除跨包")
+	var texts := lines.map(func(l: Variant) -> String: return l.text)
+	texts.sort()
+	t.eq(texts, ["A", "A", "AD"], "各线去重；跨着的匕首算在三岔盘里，只接它压着的那条线")
