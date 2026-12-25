@@ -26,17 +26,32 @@ static func kind_of(def: ItemDef) -> StringName:
 	return CRYSTAL if def.has_tag(&"crystal") else &""
 
 
-## 能变成的几种：同一类、同稀有度、不是它自己，按编号排。给了 [param meta] 就只算苗圃现在种得了的作物
-static func pool(def: ItemDef, items: ItemDatabase, meta: MetaState = null) -> Array[ItemDef]:
+## 能转的道具按类、稀有度分好组（组里按编号排）：道具表只翻这一遍。同一次要问好几件时先算好它，传给下面几个的 [param sorted]。
+## 给了 [param meta] 就只算苗圃现在种得了的作物
+static func groups(items: ItemDatabase, meta: MetaState = null) -> Dictionary:
+	var out := {}
+	if items == null:
+		return out
+	for id in items.ids():
+		var d := items.get_def(id)
+		var kind := kind_of(d)
+		if kind != &"" and (meta == null or kind != CROP or Nursery.why_not_seed(meta, d) == ""):
+			(out.get_or_add([kind, d.rarity], []) as Array).append(d)
+	for list: Array in out.values():
+		list.sort_custom(func(a: ItemDef, b: ItemDef) -> bool: return String(a.id) < String(b.id))
+	return out
+
+
+## 能变成的几种：同一类、同稀有度、不是它自己，按编号排
+static func pool(def: ItemDef, items: ItemDatabase, meta: MetaState = null, sorted: Dictionary = {}) -> Array[ItemDef]:
 	var out: Array[ItemDef] = []
 	var kind := kind_of(def)
 	if kind == &"" or items == null:
 		return out
-	for id in items.ids():
-		var d := items.get_def(id)
-		if d.id != def.id and d.rarity == def.rarity and kind_of(d) == kind and (meta == null or kind != CROP or Nursery.why_not_seed(meta, d) == ""):
+	var from := sorted if not sorted.is_empty() else groups(items, meta)
+	for d: ItemDef in from.get([kind, def.rarity], []):
+		if d.id != def.id:
 			out.append(d)
-	out.sort_custom(func(a: ItemDef, b: ItemDef) -> bool: return String(a.id) < String(b.id))
 	return out
 
 
@@ -52,7 +67,7 @@ static func fee(def: ItemDef, to: Array[ItemDef]) -> int:
 
 
 ## 仓库里这一件能不能转：空串 = 能。[param hand_in] = [method Alchemy.hand_in_uids] 算好的
-static func why_not(meta: MetaState, inst: ItemInstance, items: ItemDatabase, hand_in: Dictionary = {}) -> String:
+static func why_not(meta: MetaState, inst: ItemInstance, items: ItemDatabase, hand_in: Dictionary = {}, sorted: Dictionary = {}) -> String:
 	if inst == null or kind_of(inst.def) == &"":
 		return WHY_KIND
 	if inst.is_locked_by_player():
@@ -61,31 +76,34 @@ static func why_not(meta: MetaState, inst: ItemInstance, items: ItemDatabase, ha
 		return WHY_CHANGED     # 碎了的、提炼过的：换成新的一件就把这些抹掉了
 	if hand_in.has(inst.uid):
 		return WHY_NEEDED
-	return WHY_ALONE if pool(inst.def, items, meta).is_empty() else ""
+	return WHY_ALONE if pool(inst.def, items, meta, sorted).is_empty() else ""
 
 
 ## 主仓库和食材仓库里现在能转的，按道具种类归拢：id → [ItemInstance]
-static func stock(meta: MetaState, items: ItemDatabase) -> Dictionary:
+static func stock(meta: MetaState, items: ItemDatabase, sorted: Dictionary = {}) -> Dictionary:
 	var out := {}
+	var all := sorted if not sorted.is_empty() else groups(items, meta)
 	var hand_in := Alchemy.hand_in_uids(meta)
 	for it: ItemInstance in meta.warehouse.items() + (meta.canteen.store.items() if meta.canteen_open() else []):
-		if why_not(meta, it, items, hand_in) == "":
+		if why_not(meta, it, items, hand_in, all) == "":
 			(out.get_or_add(it.def.id, []) as Array).append(it)
 	return out
 
 
-static func cost(meta: MetaState, uids: Array, items: ItemDatabase) -> int:
+static func cost(meta: MetaState, uids: Array, items: ItemDatabase, sorted: Dictionary = {}) -> int:
 	var n := 0
-	for inst in _picks(meta, uids, items):
-		n += fee(inst.def, pool(inst.def, items, meta))
+	var all := sorted if not sorted.is_empty() else groups(items, meta)
+	for inst in _picks(meta, uids, items, all):
+		n += fee(inst.def, pool(inst.def, items, meta, all))
 	return n
 
 
 ## 转换：付尘、逐件掷。尘不够就整笔不做。晶石剩的次数跟过去，不会转一下就满。返回换来的几件（空 = 没做）
 static func run(meta: MetaState, uids: Array, items: ItemDatabase, rng: RandomNumberGenerator) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
-	var price := cost(meta, uids, items)
-	var picks := _picks(meta, uids, items)
+	var all := groups(items, meta)
+	var price := cost(meta, uids, items, all)
+	var picks := _picks(meta, uids, items, all)
 	if picks.is_empty() or price > meta.dust:
 		return out
 	meta.dust -= price
@@ -93,7 +111,7 @@ static func run(meta: MetaState, uids: Array, items: ItemDatabase, rng: RandomNu
 	meta.warehouse.begin_batch()
 	pantry.begin_batch()
 	for inst in picks:
-		var to := pool(inst.def, items, meta)
+		var to := pool(inst.def, items, meta, all)
 		var got := ItemInstance.create(to[rng.randi_range(0, to.size() - 1)], 0)
 		if got.def.wear != null and inst.def.wear != null:
 			got.state[WearProfile.CHARGES_KEY] = clampi(ceili(float(inst.charges()) * got.def.wear.max_charges / inst.def.wear.max_charges), 1, got.def.wear.max_charges)
@@ -113,13 +131,13 @@ static func run(meta: MetaState, uids: Array, items: ItemDatabase, rng: RandomNu
 	return out
 
 
-static func _picks(meta: MetaState, uids: Array, items: ItemDatabase) -> Array[ItemInstance]:
+static func _picks(meta: MetaState, uids: Array, items: ItemDatabase, sorted: Dictionary) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
 	var hand_in := Alchemy.hand_in_uids(meta)
 	for uid in uids:
 		var inst := meta.warehouse.get_item(int(uid))
 		if inst == null and meta.canteen_open():
 			inst = meta.canteen.store.get_item(int(uid))
-		if inst != null and not out.has(inst) and why_not(meta, inst, items, hand_in) == "":
+		if inst != null and not out.has(inst) and why_not(meta, inst, items, hand_in, sorted) == "":
 			out.append(inst)
 	return out

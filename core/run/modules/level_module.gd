@@ -803,7 +803,7 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	if not use_quals and not generic_only:
 		_ensure_role(out, role, gods, avoid if filling else ([] as Array[String]), rng)
 	if not use_quals and not generic_only and not out.is_empty():
-		_ensure_guaranteed(out, pool, rng)
+		_ensure_guaranteed(out, pool, avoid if filling else ([] as Array[String]), rng)
 	return out
 
 
@@ -822,15 +822,21 @@ func _ensure_role(out: Array[String], role: Array[String], gods: Array[String], 
 	out[at] = role[_weighted(role, rng)]
 
 
-## 作者 11-26：拿了某张牌（[code]guaranteed_by[/code]，如徒手大师）以后，每次普通选牌至少有一张这类牌（换掉最后一张；这类牌本身是神的牌，神的保底不受影响）
-func _ensure_guaranteed(out: Array[String], pool: Array[String], rng: RandomNumberGenerator) -> void:
+## 作者 11-26：拿了某张牌（[code]guaranteed_by[/code]，如徒手大师）以后，每次普通选牌至少有一张这类牌（换掉最后一张；这类牌本身是神的牌，神的保底不受影响）。
+## 最后一张是唯一的专属牌就换前一张。[param shown] 同 [method _ensure_role]
+func _ensure_guaranteed(out: Array[String], pool: Array[String], shown: Array[String], rng: RandomNumberGenerator) -> void:
 	var r := rules()
-	var want: Array[String] = pool.filter(func(c: String) -> bool:
+	var is_wanted := func(c: String) -> bool:
 		var by := String(r.card(StringName(c)).get("guaranteed_by", ""))
-		return by != "" and count_of(StringName(by)) > 0)
-	if want.is_empty() or out.any(func(c: String) -> bool: return want.has(c)):
+		return by != "" and count_of(StringName(by)) > 0
+	var want: Array[String] = pool.filter(is_wanted)
+	if want.is_empty() or out.any(is_wanted) or shown.any(is_wanted):
 		return
-	out[out.size() - 1] = want[_weighted(want, rng)]
+	var is_mine := func(c: String) -> bool: return r.card(StringName(c)).has("character")
+	var at := out.size() - 1
+	if at > 0 and is_mine.call(out[at]) and out.filter(is_mine).size() == 1 and not shown.any(is_mine):
+		at -= 1
+	out[at] = want[_weighted(want, rng)]
 
 
 ## 396【改信】：只从奉的神的基础牌里抽

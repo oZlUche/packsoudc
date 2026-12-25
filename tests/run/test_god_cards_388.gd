@@ -843,6 +843,14 @@ static func run_exclusive_1126(t: TestCase) -> void:
 		if not cards.any(func(c: String) -> bool: return c.begins_with("god_skill_fist_")):
 			all_fist = false
 	t.check(all_fist, "拿了徒手大师：每一批至少一张拳头牌")
+	var mine := func(c: String) -> bool: return r.card(StringName(c)).has("character")
+	var was := run.character_id
+	run.character_id = &"brutus"
+	var all_mine := true
+	for i in 40:
+		all_mine = all_mine and lv._draw(3, [] as Array[String]).any(mine)
+	t.check(all_mine, "拿了徒手大师：角色专属牌照样每一批至少一张")
+	run.character_id = was
 	lv.taken["god_skill_fist_flow"] = 5
 	t.check(not lv.eligible(&"god_skill_fist_flow"), "拳势 5 张（100%）不再出")
 	lv.taken["god_skill_fist_edge"] = 2

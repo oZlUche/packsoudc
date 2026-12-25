@@ -340,3 +340,17 @@ static func run_real_saves(t: TestCase) -> void:
 			got.append_array(rr.refunded.map(func(row): return String(row["id"])))
 		got.sort()
 		t.eq(got, want, "%s：折钱的道具和 expected.json 一致" % name)
+
+
+static func run_salvage_loan(t: TestCase) -> void:
+	t.begin("173 · 作废局里借来的箱子收回，封着的自己东西进仓库；空箱子不进")
+	var c = NodeScreens._content()
+	FlowSupport.cleanup("s173b")
+	var f := FlowSupport.flow(c, "s173b")
+	var box := LoanCase.make(c.items.get_def(&"legion_toolbox"))
+	var empty := LoanCase.make(c.items.get_def(&"legion_toolbox"))
+	var knife := ItemInstance.create(c.items.get_def(&"knife"))
+	LoanCase.pack(box, [knife] as Array[ItemInstance])
+	t.eq(f.meta.salvage([box.to_dict(), empty.to_dict()], c.items), 1, "只进一件")
+	t.eq(f.meta.warehouse.items().map(func(i): return (i as ItemInstance).def.id), [&"knife"], "是封着的那把刀")
+	FlowSupport.cleanup("s173b")

@@ -85,6 +85,7 @@ func open(payload: Dictionary) -> void:
 	left.custom_minimum_size.x = COLUMN_WIDTH - INSET
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inset_column(row, left, "margin_left")
+	_left_col = left
 	var shelf := UiTheme.margins(MarginContainer.new(), 0, 8, 0, 0)
 	shelf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	left.add_child(shelf)
@@ -121,6 +122,7 @@ func open(payload: Dictionary) -> void:
 	right.custom_minimum_size.x = COLUMN_WIDTH - INSET
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inset_column(row, right, "margin_right")
+	_right_col = right
 	_inv = _mount_bag(right, _view, _session.board if _session != null else null)
 	_inv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if _session != null and _session.odd != &"":
@@ -272,17 +274,28 @@ func open(payload: Dictionary) -> void:
 	_fit_board()
 
 
-## COLLECTOR-03：八行的棋盘（收藏家）按 60 的格子摆，会把底下的天秤、【成交】顶出屏幕 —— 高出去多少就把自己棋盘的格子收小多少。
-## 只收不放；六行的棋盘放得下，格子不变
+## COLLECTOR-03：两栏太高会把底下的天秤、【成交】顶出屏幕 —— 高出去多少，就把高过目标的那一栏的格子收小多少。
+## 只收不放；本来就放得下的那一栏，格子不变
 const MIN_CELL := 34.0
+var _left_col: Control
+var _right_col: Control
 
 
 func _fit_board() -> void:
 	if not is_inside_tree() or _inv == null or _overlay_frame == null or size.y <= 0.0:
 		return
-	var view := _inv.board_view
 	var room := size.y - HudHost.bar_height_in(get_tree()) - _overlay_frame.outset_top() - _overlay_frame.outset_bottom()
 	var over := _overlay_frame.get_combined_minimum_size().y - room
+	if over <= 0.0:
+		return
+	var left := _left_col.get_combined_minimum_size().y
+	var right := _right_col.get_combined_minimum_size().y
+	var goal := maxf(left, right) - over
+	_shrink_cells(_view, left - goal)
+	_shrink_cells(_inv.board_view, right - goal)
+
+
+func _shrink_cells(view: InventoryView, over: float) -> void:
 	if over <= 0.0 or view.inventory == null or view.cell_px <= MIN_CELL:
 		return
 	view.cell_px = maxf(MIN_CELL, floorf(view.cell_px - over / float(maxi(1, view.inventory.size.y))))
@@ -309,7 +322,17 @@ func _first_visit_hint() -> bool:
 	flow.meta.coach_seen.append(seen)
 	notice_layer().push(_visit_hint(), false, notice_cap(), notice_beside(), (get_viewport_rect().size.y if is_inside_tree() else 1000.0) * 0.91, VISIT_HINT_SEC)
 	_visit_hint_up = true
+	if is_inside_tree():
+		get_tree().process_frame.connect(_seat_visit_hint, CONNECT_ONE_SHOT)
 	return true
+
+
+## 说明排在天秤右边的空处：居中会盖住【成交】。等这一屏排好版才知道天秤在哪
+func _seat_visit_hint() -> void:
+	if not _visit_hint_up or _scale == null:
+		return
+	var at := _scale.get_global_rect()
+	notice_layer().seat(notice_cap(), at.end.x - get_viewport_rect().size.x * 0.5 + 12.0, at.position.y)
 
 
 func _input(event: InputEvent) -> void:

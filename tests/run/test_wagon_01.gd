@@ -121,3 +121,27 @@ static func run_early(t: TestCase) -> void:
 	stand(f.run, m.spots["yard"])
 	t.check(m.can_start(), "直接能装")
 	_done(f)
+
+
+static func run_one_chance(t: TestCase) -> void:
+	t.begin("WAGON-01 · 只有一次机会：输了或躲开以后不标抢匪，车场写明走不了，也不能再接活；还没了结的不算")
+	var f := _flow()
+	NodeTrial.enter(f, {"kind": "wagon"})
+	f.resume()
+	stand(f.run, NodeTrial.TARGET)
+	var m := WagonModule.of(f.run)
+	var foe := f.run.map.get_node(m.spots["foe"])
+	t.check(m.take(), "接活")
+	m._on_battle(foe, null, false)
+	t.check(not m.lost() and WaysOutText.wagon_tags(m).has(foe.id), "点还没了结：照旧标着")
+	foe.state = MapNode.State.VISITED
+	t.check(m.lost(), "了结了又没打赢 = 没机会了")
+	var tags := WaysOutText.wagon_tags(m)
+	t.check(not tags.has(foe.id), "抢匪不标了")
+	t.eq(tags[int(m.spots["yard"])], WaysOutText.tx("yard_lost"), "车场写明走不了")
+	m.taken = false
+	t.check(not m.can_take(), "没接活就输了：不能再接")
+	t.eq(WaysOutText.wagon_tags(m)[int(m.spots["post"])], WaysOutText.tx("post"), "驿站不再写在等人")
+	m.won = true
+	t.check(not m.lost() and m.can_take(), "打赢了的照旧能接")
+	_done(f)

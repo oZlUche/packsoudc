@@ -296,7 +296,7 @@ func _place() -> void:
 		var price := _prices[j]
 		var cr := cell_rect(j)
 		price.max_w = floorf(slot_rect(j).size.x - 12)
-		price.scale = Vector2.ONE * minf(k, 70.0 * k / price.size.y)
+		price.scale = Vector2.ONE * minf(k, 78.0 * k / price.size.y)
 		var box := Rect2(stage.at(cr.position), cr.size * k)
 		_fit(_views[j], _defs[first_index() + j], j)
 		price.position = Vector2(box.get_center().x - price.size.x * price.scale.x * 0.5, box.end.y + gap)

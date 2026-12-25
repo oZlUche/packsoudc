@@ -3591,7 +3591,7 @@ const TEXT := {
 	"lantern.grab": {"zh": "直接拿走", "en": "Just take it"},
 	"lantern.grab_tip": {"zh": "不放东西，拿走台面外的那一件。灯会灭，这一摊不能再换；打赢下一场之前，每走一步遇敌概率 %d%%", "en": "Take the one item without leaving anything. The lantern goes out and this stall closes. Until you win a battle, each step has a %d%% chance of an ambush"},
 	"lantern.grab_how": {"zh": "先从台面上拿一件，自己什么都不放", "en": "Pick exactly one item off the table and leave nothing of yours"},
-	"lantern.first": {"zh": "拿下想要的货，再放上自己的东西。放够价钱就能成交，多放不找。", "en": "Pick what you want, then leave your own items. Match the price to trade; no change is given."},
+	"lantern.first": {"zh": "拿下想要的货，再放上自己的东西。放够价钱就能成交，多放不找。", "en": "Take goods, leave your own to match. No change given."},
 	"lantern.left": {"zh": "你把东西放下，转身的工夫，它已经摆正了。", "en": "You set it down. By the time you turn back, it has been straightened."},
 	"lantern.taken": {"zh": "没有人喊你。", "en": "No one calls after you."},
 	"lantern.leave_tip": {"zh": "离开；没成交的各回各处（Esc）", "en": "Leave; anything not traded goes back (Esc)"},
@@ -4147,7 +4147,7 @@ const TEXT := {
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
 	"shop.gap_short": {"zh": "你还差", "en": "Short by"},
-	"shop.first_visit": {"zh": "双击挑选商品，双方自动补差价。点【成交】确认交易。", "en": "Double-click to select goods. Coins balance the scales automatically. Select Deal to trade."},     # 309 E05；457 自动补差
+	"shop.first_visit": {"zh": "双击挑选商品，双方自动补差价。点【成交】确认交易。", "en": "Double-click goods. Coins balance themselves. Then Deal."},     # 309 E05；457 自动补差
 	"shop.gap_even": {"zh": "够了", "en": "Even"},
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
 	"shop.gap_cant_pay": {"zh": "他只付得起", "en": "He only has"},

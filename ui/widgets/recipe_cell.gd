@@ -21,6 +21,8 @@ const INK := Color("2e2219")
 const INK_OFF := Color("5a5145")
 const NAME_SIZE := 20
 const SUB_SIZE := 16
+## 细线宽。小窗口下整屏缩到 0.7 左右，1 像素宽的线会有几条画不出来（CHK-1225-08）
+const LINE_W := 1.5
 const SELECT := Color("d4401c")
 const SELECT_W := 3.0
 ## 压灰的道具图
@@ -141,9 +143,9 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if line_right:
-		draw_line(Vector2(size.x - 0.5, 0), Vector2(size.x - 0.5, size.y), LINE, 1.0)
+		draw_rect(Rect2(size.x - LINE_W, 0, LINE_W, size.y), LINE)
 	if line_bottom:
-		draw_line(Vector2(0, size.y - 0.5), Vector2(size.x, size.y - 0.5), LINE, 1.0)
+		draw_rect(Rect2(0, size.y - LINE_W, size.x, LINE_W), LINE)
 	if is_blank():
 		return
 	var tint := (Color.WHITE if lit else DIM) * _glow
@@ -154,8 +156,8 @@ func _draw() -> void:
 	elif def != null:
 		draw_rect(ar.grow(-ar.size.x * 0.1), ItemPainter.body_color(def) * tint)
 	var pr := plate_rect()
-	draw_rect(pr, PLATE if lit else PLATE_OFF)
-	draw_rect(pr.grow(-0.5), INK, false, 1.0)
+	draw_rect(pr, INK)
+	draw_rect(pr.grow(-LINE_W), PLATE if lit else PLATE_OFF)
 	var room := pr.size.x - 8.0 * _k
 	var caption := name_paragraph(room)
 	caption.draw(get_canvas_item(), Vector2(pr.position.x + 4.0 * _k, pr.get_center().y - (caption.get_size().y + _sub_h()) * 0.5), INK if lit else INK_OFF)
