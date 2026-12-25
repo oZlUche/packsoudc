@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.bg{position:absolute;left:0;top:0;width:1600px;height:900px;object-fit:cover;filter:saturate(.85) brightness(.9)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 40%,rgba(20,10,4,.55) 100%)}
+/* 营地顶栏：一根横梁，牌子挂在上面 */
+.beam{position:absolute;left:0;top:0;width:1600px;height:18px;border-bottom:2px solid #1e120a;box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,220,170,.18)}
+.hang{position:absolute;top:16px;width:5px;height:14px;background:#2a2622;border:1px solid #0e0c0a;border-left-color:#8a847c}
+.sign{position:absolute;top:28px;height:44px;padding:0 18px;display:flex;align-items:center;gap:6px;font-family:Bold;font-size:20px;color:#2a180b;border:2px solid #2a180b;border-radius:4px;box-shadow:inset 0 2px 0 rgba(255,230,180,.35),inset 0 -3px 0 rgba(40,20,6,.3),0 3px 0 rgba(0,0,0,.4)}
+.sign.title{top:26px;height:52px;font-family:Display;font-size:30px;letter-spacing:4px;padding:0 30px;color:#f6e7c4;text-shadow:0 2px 0 #1e120a}
+.band{position:absolute;top:-2px;bottom:-2px;width:12px;border:2px solid #17130f}
+.purse{color:#f6e7c4}
+.dot{position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--danger-l);border:2px solid #5a120c}
+/* 左边分类：一根立柱，钉着木牌 */
+.post{position:absolute;left:84px;top:84px;width:14px;height:720px;border:2px solid #1e120a;box-shadow:inset 2px 0 0 rgba(255,220,170,.2)}
+.cat{position:absolute;left:24px;width:136px;height:38px;display:flex;align-items:center;justify-content:center;font-family:Bold;font-size:18px;color:#d9c39b;border:2px solid #1e120a;border-radius:3px;box-shadow:inset 0 2px 0 rgba(255,220,170,.14),inset 0 -2px 0 rgba(0,0,0,.3),0 2px 0 rgba(0,0,0,.35)}
+.cat.on{left:24px;width:150px;height:44px;top:0;font-size:21px;color:#2a180b;clip-path:polygon(0 0,134px 0,100% 50%,134px 100%,0 100%);border:none;padding-right:14px}
+.catwrap{position:absolute;left:22px;top:88px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4)) drop-shadow(0 0 0 #1e120a)}
+.brand{position:absolute;left:0;top:0;width:8px;height:44px;background:var(--danger)}
+.nail{position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9c6c0,#3a3632 70%);border:1px solid #14110e}
+.nail.r{left:auto;right:7px}
+/* 工具墙 */
+.wall{position:absolute;left:192px;top:86px;width:1384px;height:790px;border:2px solid #1b110a;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.4),0 14px 26px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,220,170,.2)}
+.inner{position:absolute;left:16px;top:16px;right:16px;bottom:16px;border:2px solid #1b110a;overflow:hidden;box-shadow:inset 0 5px 8px rgba(30,14,4,.55)}
+.inner:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 124px,rgba(50,26,8,.55) 124px 126px,rgba(255,232,190,.35) 126px 127px)}
+.bracket{position:absolute;width:44px;height:44px}
+.cell{position:absolute;width:250px;height:236px}
+.niche{position:absolute;left:18px;top:0;width:214px;height:136px;border:2px solid #1b110a;border-radius:4px 4px 0 0;box-shadow:inset 0 8px 10px rgba(0,0,0,.55),inset 4px 0 6px rgba(0,0,0,.3),inset -4px 0 6px rgba(0,0,0,.3)}
+.ledge{position:absolute;left:-10px;right:-10px;bottom:-12px;height:14px;border:2px solid #1b110a;border-radius:2px;box-shadow:inset 0 2px 0 rgba(255,226,180,.4),0 3px 0 rgba(0,0,0,.35)}
+.it{position:absolute;left:14px;top:10px;width:186px;height:112px;object-fit:contain;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.sketch{position:absolute;left:62px;top:16px;width:90px;height:104px;border:1.5px solid #6b4a22;transform:rotate(-2deg);box-shadow:0 3px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.sketch img{width:52px;height:52px;opacity:.55;filter:sepia(1) saturate(.6) brightness(.55)}
+.pin{position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2dc9a,#8a5a14 75%);border:1px solid #3b2a12}
+.plate{position:absolute;left:26px;top:158px;width:198px;height:66px;border:2px solid #3b2a12;border-radius:3px;text-align:center;box-shadow:inset 2px 2px 0 rgba(255,238,180,.6),inset -2px -2px 0 rgba(70,44,8,.45),0 3px 0 rgba(0,0,0,.35)}
+.plate .rv{position:absolute;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c0,#6e4a1c 75%);border:1px solid #3b2a12}
+.nm{font-family:Bold;font-size:22px;line-height:26px;margin-top:6px;color:#2a1a08;text-shadow:0 1px 0 rgba(255,240,190,.6)}
+.sub{font-size:16px;line-height:22px;color:#4a3210}
+.sep{display:inline-block;width:1px;height:12px;background:#6e4a1c;margin:0 10px;vertical-align:-1px}
+.sub .coin{width:17px;height:17px}
+.sub .coinnum{color:#3d2604}
+.cell.sel .niche{box-shadow:inset 0 8px 10px rgba(0,0,0,.35),0 0 0 3px var(--brass),0 0 16px 3px rgba(240,200,110,.6)}
+.cell.sel .niche:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(255,190,90,.35),transparent 70%)}
+.rail{position:absolute;right:5px;top:22px;bottom:22px;width:6px;border-radius:3px;background:#2a1a0e;box-shadow:inset 1px 1px 0 #000,1px 0 0 rgba(255,220,170,.25)}
+.bead{position:absolute;right:1px;top:24px;width:14px;height:150px;border-radius:7px;border:2px solid #3b2a12;box-shadow:inset 2px 0 0 rgba(255,238,180,.6)}
+.smith{position:absolute;left:22px;top:776px;width:104px;height:104px;border-radius:50%;border:2px solid #3b2a12;box-shadow:inset 3px 3px 0 rgba(255,238,180,.6),inset -3px -3px 0 rgba(70,44,8,.5),0 4px 0 rgba(0,0,0,.4)}
+.smith img{position:absolute;left:9px;top:9px;width:86px;height:86px;border-radius:50%;border:2px solid #3b2a12}
+</style>
+<div class="screen">
+<img class="bg" src="../../../../assets/ui/smithy/scene.png"><div class="vig"></div>
+<div class="beam wood-d"></div>
+<i class="hang" style="left:44px"></i><i class="hang" style="left:84px"></i>
+<div class="sign wood-l" style="left:24px">◂ 基地</div>
+<i class="hang" style="left:142px"></i><i class="hang" style="left:236px"></i>
+<div class="sign wood-l" style="left:122px">快捷导航 ▾<i class="dot"></i></div>
+<i class="hang" style="left:1200px"></i><i class="hang" style="left:1270px"></i>
+<div class="sign wood-d purse" style="left:1172px"><span class="coin" style="width:24px;height:24px"></span><span style="color:#f3c75a;font-size:24px">2997</span></div>
+<i class="hang" style="left:1320px"></i><i class="hang" style="left:1358px"></i>
+<div class="sign wood-l" style="left:1302px">系统</div>
+<i class="hang" style="left:1408px"></i><i class="hang" style="left:1548px"></i>
+<div class="sign title wood-d" style="left:1388px"><i class="band iron" style="left:8px"></i>铁匠铺<i class="band iron" style="right:8px"></i></div>
+<div class="post wood-d"></div>
+<div class="catwrap"><div class="cat on wood-l"><i class="brand"></i>全部配方</div></div>
+<div style="position:absolute;left:0;top:88px"><div class="cat wood-d" style="top:52px"><b class="nail"></b>刀剑<b class="nail r"></b></div><div class="cat wood-d" style="top:98px"><b class="nail"></b>斧锤<b class="nail r"></b></div><div class="cat wood-d" style="top:144px"><b class="nail"></b>弓<b class="nail r"></b></div><div class="cat wood-d" style="top:190px"><b class="nail"></b>法杖<b class="nail r"></b></div><div class="cat wood-d" style="top:236px"><b class="nail"></b>盾<b class="nail r"></b></div><div class="cat wood-d" style="top:282px"><b class="nail"></b>护甲<b class="nail r"></b></div><div class="cat wood-d" style="top:328px"><b class="nail"></b>零件<b class="nail r"></b></div><div class="cat wood-d" style="top:374px"><b class="nail"></b>饰物<b class="nail r"></b></div><div class="cat wood-d" style="top:420px"><b class="nail"></b>写符<b class="nail r"></b></div><div class="cat wood-d" style="top:466px"><b class="nail"></b>冶炼<b class="nail r"></b></div><div class="cat wood-d" style="top:512px"><b class="nail"></b>补箭<b class="nail r"></b></div><div class="cat wood-d" style="top:558px"><b class="nail"></b>词条刷新<b class="nail r"></b></div><div class="cat wood-d" style="top:604px"><b class="nail"></b>补一条<b class="nail r"></b></div><div class="cat wood-d" style="top:650px"><b class="nail"></b>词条转移<b class="nail r"></b></div></div>
+<div class="wall wood-d">
+  <div class="inner wood-l"><div class="cell" style="left:22px;top:20px"><div class="niche wood-d"><img class="it" src="../../../../assets/items/@2x/shortsword.png"><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">制式短剑</div><div class="sub">刀剑<span class="sep"></span><span class="coin"></span><span class="coinnum">40</span></div></div></div><div class="cell" style="left:284px;top:20px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/trinket.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">骨笛</div><div class="sub">饰物<span class="sep"></span><span class="coin"></span><span class="coinnum">30</span></div></div></div><div class="cell" style="left:546px;top:20px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/trinket.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">铁蒺藜</div><div class="sub">饰物<span class="sep"></span><span class="coin"></span><span class="coinnum">20</span></div></div></div><div class="cell" style="left:808px;top:20px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/magic.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">守字符 ×2</div><div class="sub">写符<span class="sep"></span><span class="coin"></span><span class="coinnum">0</span></div></div></div><div class="cell" style="left:1070px;top:20px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/magic.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">快字符 ×2</div><div class="sub">写符<span class="sep"></span><span class="coin"></span><span class="coinnum">0</span></div></div></div><div class="cell" style="left:22px;top:272px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/magic.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">静字符 ×2</div><div class="sub">写符<span class="sep"></span><span class="coin"></span><span class="coinnum">0</span></div></div></div><div class="cell sel" style="left:284px;top:272px"><div class="niche wood-d"><img class="it" src="../../../../assets/items/@2x/cleaver.png"><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">剁刀</div><div class="sub">刀剑<span class="sep"></span><span class="coin"></span><span class="coinnum">30</span></div></div></div><div class="cell" style="left:546px;top:272px"><div class="niche wood-d"><img class="it" src="../../../../assets/items/@2x/copper_ingot.png"><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">铜锭</div><div class="sub">冶炼<span class="sep"></span><span class="coin"></span><span class="coinnum">10</span></div></div></div><div class="cell" style="left:808px;top:272px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/trinket.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">毡靴</div><div class="sub">饰物<span class="sep"></span><span class="coin"></span><span class="coinnum">40</span></div></div></div><div class="cell" style="left:1070px;top:272px"><div class="niche wood-d"><img class="it" src="../../../../assets/items/@2x/arrows.png"><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">碎石箭</div><div class="sub">弓<span class="sep"></span><span class="coin"></span><span class="coinnum">20</span></div></div></div><div class="cell" style="left:22px;top:524px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/trinket.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">皮鼓</div><div class="sub">饰物<span class="sep"></span><span class="coin"></span><span class="coinnum">40</span></div></div></div><div class="cell" style="left:284px;top:524px"><div class="niche wood-d"><img class="it" src="../../../../assets/items/@2x/leather_armor.png"><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">皮甲</div><div class="sub">护甲<span class="sep"></span><span class="coin"></span><span class="coinnum">40</span></div></div></div><div class="cell" style="left:546px;top:524px"><div class="niche wood-d"><div class="sketch papyrus"><i class="pin"></i><img src="../../../../assets/ui/tags/trinket.png"></div><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">石灰包</div><div class="sub">饰物<span class="sep"></span><span class="coin"></span><span class="coinnum">30</span></div></div></div><div class="cell" style="left:808px;top:524px"><div class="niche wood-d"><img class="it" src="../../../../assets/items/@2x/longsword.png"><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">长剑</div><div class="sub">刀剑<span class="sep"></span><span class="coin"></span><span class="coinnum">60</span></div></div></div><div class="cell" style="left:1070px;top:524px"><div class="niche wood-d"><img class="it" src="../../../../assets/items/@2x/mage_staff.png"><div class="ledge wood"></div></div>
+<div class="plate bronze"><b class="rv" style="left:6px"></b><b class="rv" style="right:6px"></b><div class="nm">魔法杖</div><div class="sub">法杖<span class="sep"></span><span class="coin"></span><span class="coinnum">30</span></div></div></div><div class="rail"></div><div class="bead bronze"></div></div>
+  <svg class="bracket" style="left:-4px;top:-4px" viewBox="0 0 44 44"><path d="M2 2 H42 V14 H14 V42 H2 Z" fill="#3f3b37" stroke="#14110e" stroke-width="2"/><circle cx="8" cy="8" r="3" fill="#9a968f" stroke="#14110e"/><circle cx="34" cy="8" r="2.500" fill="#9a968f" stroke="#14110e"/><circle cx="8" cy="34" r="2.500" fill="#9a968f" stroke="#14110e"/></svg>
+  <svg class="bracket" style="right:-4px;top:-4px;transform:scaleX(-1)" viewBox="0 0 44 44"><path d="M2 2 H42 V14 H14 V42 H2 Z" fill="#3f3b37" stroke="#14110e" stroke-width="2"/><circle cx="8" cy="8" r="3" fill="#9a968f" stroke="#14110e"/><circle cx="34" cy="8" r="2.500" fill="#9a968f" stroke="#14110e"/><circle cx="8" cy="34" r="2.500" fill="#9a968f" stroke="#14110e"/></svg>
+  <svg class="bracket" style="left:-4px;bottom:-4px;transform:scaleY(-1)" viewBox="0 0 44 44"><path d="M2 2 H42 V14 H14 V42 H2 Z" fill="#3f3b37" stroke="#14110e" stroke-width="2"/><circle cx="8" cy="8" r="3" fill="#9a968f" stroke="#14110e"/><circle cx="34" cy="8" r="2.500" fill="#9a968f" stroke="#14110e"/><circle cx="8" cy="34" r="2.500" fill="#9a968f" stroke="#14110e"/></svg>
+  <svg class="bracket" style="right:-4px;bottom:-4px;transform:scale(-1)" viewBox="0 0 44 44"><path d="M2 2 H42 V14 H14 V42 H2 Z" fill="#3f3b37" stroke="#14110e" stroke-width="2"/><circle cx="8" cy="8" r="3" fill="#9a968f" stroke="#14110e"/><circle cx="34" cy="8" r="2.500" fill="#9a968f" stroke="#14110e"/><circle cx="8" cy="34" r="2.500" fill="#9a968f" stroke="#14110e"/></svg>
+</div>
+<div class="smith bronze"><img src="../../../../assets/portraits/npcs/npc_blacksmith.png"></div>
+</div>

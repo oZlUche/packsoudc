@@ -21,6 +21,7 @@ const NAME_H := 34.0
 const STATE_H := 24.0
 ## 神徽嵌在山墙的圆位里（美术给的数：190 × 250 图上的圆心，圆位内径 30）
 const MEDAL := 30.0
+const STATUE_MEDAL_AT := Vector2(95.0, 192.0)
 const MEDAL_AT := {&"": Vector2(95.0, 77.0), &"brute": Vector2(95.0, 77.0), &"nature": Vector2(95.0, 76.0), &"sun": Vector2(95.0, 77.0),
 	&"skill": Vector2(95.0, 78.0), &"hunt": Vector2(95.0, 77.0), &"earth": Vector2(95.0, 81.0)}
 ## 选中的光：3 像素描边 + 12 像素 #FFD776 发光
@@ -32,7 +33,10 @@ const BAR_INK := Color("e8dcc0")
 const NOT_BUILT := Color("e8a08a")
 const ICON := 72.0
 ## 声望条、资料、底下那条一样宽
-const STAGE_W := 1230.0
+const STAGE_W := 1440.0
+## 界面统一样张：营地页画成一座神殿的正面（[PantheonFacade]）；这几个是石面上用的字色
+const ON_MARBLE := Color("8a4a12")
+const ON_MARBLE_WARN := Color("a8322a")
 const DIM := Color(1, 1, 1, 0.45)
 const PICK := &"pick"
 const VIEW := &"view"
@@ -43,6 +47,7 @@ var _body: VBoxContainer = null
 ## 396：营地页上点中的那座（还没确认）
 var selected: StringName = &""
 var book: GodCardsWindow = null
+var _facade: PantheonFacade = null
 
 
 func setup(p_flow: GameFlow, p_mode: StringName = VIEW) -> void:
@@ -54,11 +59,17 @@ func setup(p_flow: GameFlow, p_mode: StringName = VIEW) -> void:
 	var pad := UiTheme.margins(MarginContainer.new(), 16, 12, 16, 12)
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(pad)
+	if mode == VIEW:
+		_facade = PantheonFacade.new()
+		_facade.name = "Facade"
+		pad.add_child(_facade)
 	_body = UiTheme.vbox(18)
 	_body.name = "Stage"
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(_body, UiTheme.TONE_DARK)
 	pad.add_child(_body)
+	if _facade != null:
+		_facade.body = _body
 	refresh()
 
 
@@ -71,8 +82,12 @@ func refresh() -> void:
 	if mode == VIEW:
 		if not Pantheon.gods().has(selected):
 			selected = _first()
+		_body.add_child(_gap("Gable", PantheonFacade.GABLE - 18.0))     # 山花占的高
 		_body.add_child(_head())
-	var row := UiTheme.hflow(14)     # 出征页的卡窄：神龛一行摆不下就折行
+		if _facade != null:
+			_facade.selected = selected
+			_facade.queue_redraw()
+	var row := UiTheme.hflow(40 if mode == VIEW else 14)     # 出征页的卡窄：神龛一行摆不下就折行
 	row.name = "Shrines"
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	_body.add_child(row)
@@ -83,6 +98,7 @@ func refresh() -> void:
 	if mode == VIEW:
 		_body.add_child(_info())
 		_body.add_child(_unlock_bar())
+		_body.add_child(_gap("Steps", PantheonFacade.FOOT - 18.0))     # 台阶占的高
 		var prefs := UiTheme.vbox(10)     # P07-L1-01：「推荐分担」与「下次暂避」并列（上下两块，暂避的牌多，横排放不下）
 		prefs.name = "EarthPrefs"
 		prefs.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -106,9 +122,18 @@ func refresh() -> void:
 			prefs.free()
 
 
+func _gap(p_name: String, height: float) -> Control:
+	var g := Control.new()
+	g.name = p_name
+	g.custom_minimum_size.y = maxf(height, 0.0)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return g
+
+
 ## 顶上一条：徽、声望条、解锁了几座、还能拜访几次（拜访着的时候不写次数，底下那句写着）
 func _head() -> Control:
-	var p := StoneKit.strip([20, 8, 24, 8])
+	var p := UiTheme.margins(MarginContainer.new(), 34, 10, 38, 14)     # 底是 [PantheonFacade] 画的檐部
+	UiTheme.set_tone(p, UiTheme.TONE_LIGHT)
 	p.name = "Head"
 	p.custom_minimum_size.x = STAGE_W
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -291,7 +316,7 @@ func _temple(fid: StringName) -> Control:
 	pic.name = "Image"
 	var look := "" if open else "_sil"     # 剪影是美术另画的一套，不把亮图压黑
 	pic.set_meta(&"look", look)
-	pic.texture = UiTheme.art_cached("pantheon/temple_%s%s" % [fid, look])
+	pic.texture = UiTheme.art_cached("pantheon/statue_%s%s" % [fid, look])     # 作者 12-25：一座殿里立着各位神的像，不是殿里套殿
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.custom_minimum_size = Vector2(TEMPLE_W, TEMPLE_H)
@@ -300,7 +325,7 @@ func _temple(fid: StringName) -> Control:
 	if fid == selected:     # 选中：外面描一圈黄铜光
 		var halo := Halo.new()
 		halo.name = "Halo"
-		halo.texture = UiTheme.art_cached("pantheon/temple_%s_sil" % fid)
+		halo.texture = UiTheme.art_cached("pantheon/statue_%s_sil" % fid)
 		halo.set_anchors_preset(Control.PRESET_FULL_RECT)
 		halo.show_behind_parent = true
 		halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -313,7 +338,7 @@ func _temple(fid: StringName) -> Control:
 		medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		medal.size = Vector2(MEDAL, MEDAL)
-		medal.position = (MEDAL_AT.get(fid, MEDAL_AT[&""]) as Vector2) - Vector2(MEDAL, MEDAL) * 0.5
+		medal.position = STATUE_MEDAL_AT - Vector2(MEDAL, MEDAL) * 0.5     # 嵌在像座正面
 		medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pic.add_child(medal)
 	var ink := NAME_INK if open else (NAME_PICKED if fid == selected else NAME_LOCKED)
@@ -350,9 +375,9 @@ func temple_tip(fid: StringName) -> String:
 ## 底下一条：左边【神牌图鉴】（解锁了的神才有），右边【确认拜访】（396 第十节：拜访 → 下一局奉祂 → 打完永久解锁）；
 ## 选中没落成的神殿时键灰着、键左边写「神殿尚未落成」；拜访着的时候写「正在拜访某神」那一句
 func _unlock_bar() -> Control:
-	var p := PanelContainer.new()
+	var p := MarginContainer.new()     # 底是 [PantheonFacade] 画的石阶
 	p.name = "UnlockBar"
-	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	UiTheme.set_tone(p, UiTheme.TONE_LIGHT)
 	p.custom_minimum_size = Vector2(STAGE_W, 88)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var pad := UiTheme.margins(MarginContainer.new(), 28, 10, 28, 10)
@@ -362,12 +387,12 @@ func _unlock_bar() -> Control:
 	pad.add_child(row)
 	var n := Pantheon.chances(flow.meta)
 	if flow.meta.temples.has(selected) and not GodCardsWindow.groups(selected).is_empty():
-		var book_key := UiTheme.make_stone_button(UiText.t("pantheon.cards"), open_book, false, Vector2(180, 56), 20)
+		var book_key := _kit_key(UiKit.secondary(UiText.t("pantheon.cards"), open_book, UiKit.STONE), Vector2(180, 56))
 		book_key.name = "Cards"
 		row.add_child(book_key)
 	if flow.meta.visiting != &"":
 		var d := flow.faith_defs.get(flow.meta.visiting, null) as FaithDef
-		var vis := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.visiting") % (Names.of(d) if d != null else String(flow.meta.visiting)), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+		var vis := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.visiting") % (Names.of(d) if d != null else String(flow.meta.visiting)), 20, ON_MARBLE), ON_MARBLE)
 		vis.name = "Visiting"
 		vis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # v8.99 测试：英文大字号一行放不下，撑出屏幕
 		vis.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -378,30 +403,38 @@ func _unlock_bar() -> Control:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(gap)
 	if selected != &"" and not flow.temple_ready(selected):
-		var nb := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.not_built"), 20, NOT_BUILT), NOT_BUILT)
+		var nb := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.not_built"), 20, ON_MARBLE_WARN), ON_MARBLE_WARN)
 		nb.name = "NotBuilt"
 		row.add_child(nb)
 	if selected == P07HuntRun.HUNT and flow.can_visit(selected):     # P07-L1-06：拜访狩猎前说清它用通用选牌（机会照常在左边）
-		var hv := UiTheme.fixed_color(UiTheme.make_label(P07PantheonPlay.tx("hunt_visit"), 18, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+		var hv := UiTheme.fixed_color(UiTheme.make_label(P07PantheonPlay.tx("hunt_visit"), 18, ON_MARBLE), ON_MARBLE)
 		hv.name = "HuntVisitNote"
 		hv.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hv.custom_minimum_size.x = 260.0
 		row.add_child(hv)
 	if play_open():     # P07-L1-06：候选开关开着时，各身份的免费演练目录
-		var pk := UiTheme.make_stone_button(P07PantheonPlay.tx("open"), open_play, false, Vector2(200, 64), 22)
+		var pk := _kit_key(UiKit.secondary(P07PantheonPlay.tx("open"), open_play, UiKit.STONE), Vector2(200, 56))
 		pk.name = "PlayKey"
 		row.add_child(pk)
 	if trial_open():     # P07-0：试验开关开着时，大地之神的免费试摆（不要求奉神、抽到牌或读剧情）
-		var tb := UiTheme.make_stone_button(UiText.t("earth_trial.open"), open_trial, false, Vector2(200, 64), 22)
+		var tb := _kit_key(UiKit.secondary(UiText.t("earth_trial.open"), open_trial, UiKit.STONE), Vector2(200, 56))
 		tb.name = "EarthTrial"
 		row.add_child(tb)
-	var b := UiTheme.make_stone_button(UiText.t("pantheon.unlock"), confirm, true, Vector2(200, 64), 22)
+	var b := _kit_key(UiKit.primary(UiText.t("pantheon.unlock"), confirm), Vector2(200, 56))     # 界面统一：这一页唯一的青铜主键
 	KeyWalk.risky(b)
 	b.name = "Unlock"
 	b.disabled = selected == &"" or not flow.can_visit(selected)
 	b.tooltip_text = "" if not b.disabled or selected != &"" else (UiText.t("pantheon.pick_temple") if n > 0 else UiText.t("pantheon.no_chance"))
 	row.add_child(b)
 	return p
+
+
+## 界面统一（作者 12-25）：统一规范的键，给个最小尺寸、靠中
+func _kit_key(b: Button, min_size: Vector2) -> Button:
+	b.custom_minimum_size = min_size
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return b
 
 
 ## 点一座神殿：底下换成它的资料

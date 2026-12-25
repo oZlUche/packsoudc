@@ -451,7 +451,10 @@ func _show_transmuted(got: Array) -> void:
 
 
 func _build_pantheon_page() -> void:     # 377：万神院页（只看：已解锁的神、各档；占位，等 UI设计 的样张 B）
-	var pt_page := _cloth()
+	var pt_page := MarginContainer.new()     # 界面统一样张：不垫米黄板，整页是 [PantheonFacade] 画的神殿正面
+	pt_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pt_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_middle.add_child(pt_page)
 	_pantheon = PantheonPanelScript.new()
 	_pantheon.setup(flow)
 	_pantheon.unlocked.connect(_refresh)     # 396：解锁了一座，红点跟着变

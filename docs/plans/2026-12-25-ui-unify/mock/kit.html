@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+body{background:#2a2622}
+.sheet{position:relative;width:1600px;height:1210px;background:#2a2622;color:var(--light)}
+h2{position:absolute;margin:0;font-family:Display;font-weight:normal;font-size:28px;letter-spacing:4px;color:var(--brass)}
+h2:after{content:"";display:block;width:60px;height:2px;background:var(--bronze);margin-top:4px}
+.sw{position:absolute;top:70px;width:206px;height:250px;border:2px solid #17130f;border-radius:4px;overflow:hidden}
+.sw .t{position:absolute;left:0;right:0;top:0;height:132px}
+.sw .n{position:absolute;left:0;right:0;top:132px;bottom:0;background:#1d1a17;padding:10px 12px;border-top:2px solid #17130f}
+.sw .n b{display:block;font-family:Bold;font-weight:normal;font-size:22px;color:var(--light)}
+.sw .n span{display:block;font-size:15px;line-height:21px;color:var(--light-dim);margin-top:4px}
+.sw .n em{display:block;font-style:normal;font-size:15px;line-height:21px;color:var(--brass);margin-top:4px}
+.lab{position:absolute;font-size:15px;color:var(--light-dim)}
+.row{position:absolute;display:flex;gap:14px;align-items:center}
+/* 大键：青铜主键 / 材质次键 */
+.key{height:52px;padding:0 34px;display:inline-flex;align-items:center;font-family:Display;font-size:26px;letter-spacing:4px;border:2px solid #4b453c;border-radius:4px;white-space:nowrap}
+.key.go{color:#fff6dc;border-color:#4a3210;text-shadow:0 2px 0 #5e3f16;box-shadow:inset 3px 3px 0 rgba(255,238,180,.7),inset -3px -3px 0 rgba(70,44,8,.5),0 4px 0 #6e4a1c,0 6px 0 #2a1a08}
+.key.go.hover{box-shadow:inset 3px 3px 0 rgba(255,238,180,.7),inset -3px -3px 0 rgba(70,44,8,.5),0 4px 0 #6e4a1c,0 6px 0 #2a1a08,0 0 0 3px var(--brass-l),0 0 14px 2px rgba(240,200,110,.6)}
+.key.go.down{transform:translateY(4px);filter:brightness(.86);box-shadow:inset 3px 3px 0 rgba(70,44,8,.5),inset -2px -2px 0 rgba(255,238,180,.4),0 2px 0 #2a1a08}
+.key.off{filter:grayscale(1) brightness(.9);opacity:.6}
+.key.stone{color:var(--ink);box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 rgba(90,84,74,.45),0 4px 0 #8f897e,0 6px 0 #4b453c}
+.key.woodk{color:#2a180b;border-color:#2a180b;box-shadow:inset 0 3px 0 rgba(255,230,180,.4),inset 0 -3px 0 rgba(40,20,6,.3),0 4px 0 #5e3d24,0 6px 0 #1e120a}
+.key.leath{color:#fbe9cf;border-color:#3d1a10;box-shadow:inset 0 0 0 4px #9c4d38,inset 0 0 0 5px rgba(255,226,180,.55),0 4px 0 #5e2a1c,0 6px 0 #25100a;outline:0}
+.key.red{color:#ffe9dc;background:var(--danger);border-color:#5a120c;text-shadow:0 2px 0 #5a120c;box-shadow:inset 3px 3px 0 rgba(255,190,170,.45),inset -3px -3px 0 rgba(60,8,4,.45),0 4px 0 #6e1c16,0 6px 0 #2a0a06}
+.knob{width:46px;height:46px;border-radius:50%;border:2px solid #4a3210;display:inline-flex;align-items:center;justify-content:center;font-family:Bold;font-size:22px;color:#2a1a08;box-shadow:inset 2px 2px 0 rgba(255,238,180,.7),inset -2px -2px 0 rgba(70,44,8,.5),0 3px 0 #2a1a08}
+/* 标题牌 */
+.t-stone{height:56px;padding:0 44px;display:inline-flex;align-items:center;font-family:Display;font-size:32px;letter-spacing:8px;color:var(--ink);border:2px solid #4b453c;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 rgba(90,84,74,.45);position:relative}
+.t-stone:before,.t-stone:after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;background:var(--bronze);transform:rotate(45deg);border:1px solid #4a3210}
+.t-stone:before{left:16px}.t-stone:after{right:16px}
+.t-wood{height:52px;padding:0 34px;display:inline-flex;align-items:center;font-family:Display;font-size:30px;letter-spacing:4px;color:#f6e7c4;text-shadow:0 2px 0 #1e120a;border:2px solid #1e120a;border-radius:4px;position:relative;box-shadow:inset 0 2px 0 rgba(255,230,180,.25),0 3px 0 rgba(0,0,0,.4)}
+.t-wood i{position:absolute;top:-2px;bottom:-2px;width:12px;border:2px solid #17130f}
+.t-bronze{height:44px;padding:0 30px;display:inline-flex;align-items:center;font-family:Bold;font-size:24px;color:#2a1a08;text-shadow:0 1px 0 rgba(255,240,190,.6);border:2px solid #3b2a12;border-radius:3px;position:relative;box-shadow:inset 2px 2px 0 rgba(255,238,180,.6),inset -2px -2px 0 rgba(70,44,8,.45),0 3px 0 rgba(0,0,0,.35)}
+.t-paper{height:40px;padding:0 26px;display:inline-flex;align-items:center;font-family:Bold;font-size:22px;color:var(--ink);border:1.5px solid #6b4a22;transform:rotate(-1.5deg);box-shadow:0 3px 0 rgba(0,0,0,.35);position:relative}
+.t-leather{height:44px;padding:0 28px;display:inline-flex;align-items:center;font-family:Bold;font-size:22px;color:#fbe9cf;border:2px solid #3d1a10;border-radius:22px;box-shadow:inset 0 0 0 4px #9c4d38,inset 0 0 0 5px rgba(255,226,180,.55),0 3px 0 rgba(0,0,0,.4)}
+/* 字 */
+.type{position:absolute;left:40px;top:932px;width:740px;height:250px;border:2px solid #6b4a22;border-radius:4px;color:var(--ink);box-shadow:inset 0 0 28px rgba(150,105,40,.28)}
+.type div{position:absolute;left:28px;white-space:nowrap}
+.type small{position:absolute;right:28px;font-size:15px;color:var(--ink-faint)}
+/* 颜色 */
+.col{position:absolute;top:980px;width:86px;height:196px}
+.col i{display:block;width:86px;height:86px;border:2px solid #17130f;border-radius:4px}
+.col b{display:block;font-family:Bold;font-weight:normal;font-size:18px;margin-top:8px;color:var(--light)}
+.col span{display:block;font-size:14px;line-height:19px;color:var(--light-dim)}
+.tc{display:flex;flex-direction:column;align-items:center;gap:14px;height:100px;justify-content:space-between}.tc em{font-style:normal;font-size:15px;color:var(--light-dim)}
+</style>
+<div class="sheet">
+<h2 style="left:40px;top:18px">材质分工</h2>
+<div class="sw" style="left:40px"><div class="t marble raised"></div><div class="n"><b>大理石</b><span>局内叠层窗、结算、设置、弹窗、万神院</span><em>帝国的、要你下决定的</em></div></div>
+<div class="sw" style="left:260px"><div class="t" style="background:url(now/level.png) -6px 0;background-size:1600px 900px"></div><div class="n"><b>浅石凹槽</b><span>顶端栏和里面的日晷、读数</span><em>常驻，不抢眼</em></div></div>
+<div class="sw" style="left:480px"><div class="t wood"></div><div class="n"><b>木头</b><span>营地各页、营地顶栏、货架、仓库、铁匠铺</span><em>营地是人搭起来的</em></div></div>
+<div class="sw" style="left:700px"><div class="t leather"></div><div class="n"><b>皮革</b><span>背包、整理窗、腰带、包架</span><em>带在身上的东西</em></div></div>
+<div class="sw" style="left:920px"><div class="t papyrus"></div><div class="n"><b>纸</b><span>升级牌、事件书、地图、委托、便条</span><em>要读的字都写在纸上</em></div></div>
+<div class="sw" style="left:1140px"><div class="t bronze raised"></div><div class="n"><b>青铜</b><span>战前和战斗、主键、名牌、徽章、铆钉</span><em>要动手的、要紧的</em></div></div>
+<div class="sw" style="left:1360px"><div class="t basalt sunken"></div><div class="n"><b>深石板</b><span>悬浮窗、凹下去的读数区、碑文</span><em>深底浅字，放数据</em></div></div>
+
+<h2 style="left:40px;top:350px">按钮只留四种</h2>
+<div class="lab" style="left:40px;top:410px">主键　一屏最多一个，青铜牌</div>
+<div class="row" style="left:40px;top:438px"><span class="key go bronze">确认拜访</span><span class="key go bronze hover">确认拜访</span><span class="key go bronze down">确认拜访</span><span class="key go bronze off">确认拜访</span></div>
+<div class="lab" style="left:40px;top:520px">次键　跟所在界面的材质走</div>
+<div class="row" style="left:40px;top:548px"><span class="key stone marble">免费试摆</span><span class="key woodk wood-l">一键置入</span><span class="key leath leather">全部拾取</span><span class="key stone marble off">免费试摆</span><span class="key red">放弃本局</span></div>
+<div class="lab" style="left:1090px;top:410px">小键　平的，状态只换颜色</div>
+<div class="row" style="left:1090px;top:438px;height:52px"><span class="btn">整理</span><span class="btn hover">整理</span><span class="btn primary">成交</span><span class="btn danger">丢弃</span><span class="btn off">整理</span></div>
+<div class="lab" style="left:1090px;top:520px">图标键　圆铜钮</div>
+<div class="row" style="left:1090px;top:548px;height:52px"><span class="knob bronze">✕</span><span class="knob bronze">◂</span><span class="knob bronze">▸</span><span class="knob bronze" style="filter:grayscale(1);opacity:.55">▸</span></div>
+<div class="lab" style="left:40px;top:618px">常态　悬停（黄铜亮边）　按下（下沉变暗）　不可用（褪色）　危险（朱红）</div>
+
+<h2 style="left:40px;top:670px">标题牌跟材质走</h2>
+<div class="row" style="left:40px;top:736px;gap:44px;align-items:flex-start">
+<div class="tc"><span class="t-stone marble">撤离成功</span><em>石刻题额</em></div>
+<div class="tc"><span class="t-wood wood-d"><i class="iron" style="left:8px"></i>铁匠铺<i class="iron" style="right:8px"></i></span><em>木挂牌</em></div>
+<div class="tc"><span class="t-bronze bronze">安德烈乌斯</span><em>铜名牌</em></div>
+<div class="tc"><span class="t-leather leather">我的背包</span><em>皮签</em></div>
+<div class="tc"><span class="t-paper papyrus">祭坛</span><em>纸签</em></div></div>
+<h2 style="left:40px;top:870px">字和字号</h2>
+<div class="type papyrus">
+  <div class="display" style="top:14px;font-size:40px;letter-spacing:4px">撤离成功</div><small style="top:32px">标题　40 / 30</small>
+  <div class="bold" style="top:76px;font-size:24px">制式短剑　安德烈乌斯</div><small style="top:84px">名字和按钮　24 / 20</small>
+  <div style="top:118px;font-size:20px">石台中央刻着一枚掌印，指缝里积满了灰。</div><small style="top:122px">正文　20</small>
+  <div style="top:154px;font-size:16px;color:var(--ink-soft)">开战时　挨着军功牌的每件武器</div><small style="top:156px">注　16</small>
+  <div class="bold" style="top:176px;font-size:56px;color:#8a4a12;line-height:64px">+12%　<span style="font-size:28px;color:var(--ink)">160　8.4　12 / 48</span></div><small style="top:206px">大数字 56　读数 28</small>
+</div>
+<h2 style="left:830px;top:870px">颜色</h2>
+<div class="lab" style="left:830px;top:932px">浅底用墨字，深底用米白字；强调只用一种青铜色</div>
+<div class="col" style="left:830px"><i style="background:#2e2219"></i><b>墨</b><span>浅底正文</span></div>
+<div class="col" style="left:926px"><i style="background:#f3ead6"></i><b>米白</b><span>深底正文</span></div>
+<div class="col" style="left:1022px"><i style="background:#a8782f"></i><b>青铜</b><span>主色、主键</span></div>
+<div class="col" style="left:1118px"><i style="background:#d4a84f"></i><b>黄铜</b><span>悬停、选中</span></div>
+<div class="col" style="left:1214px"><i style="background:#a8322a"></i><b>朱红</b><span>危险、亏损</span></div>
+<div class="col" style="left:1310px"><i style="background:#e2a92c"></i><b>金币</b><span>只跟着金币图标</span></div>
+<div class="col" style="left:1406px"><i style="background:#4f7a3a"></i><b>草绿</b><span>增益、完成</span></div>
+<div class="col" style="left:1502px"><i style="background:#cfc8b8"></i><b>褪色</b><span>不可用</span></div>
+</div>

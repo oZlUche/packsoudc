@@ -6,6 +6,7 @@ extends HBoxContainer
 const HEIGHT := 56.0
 const KEY_FONT := 19
 const TITLE_FONT := 26
+const ROPE := Color("2b1e14")
 
 var back_btn: Button = null
 var nav_btn: Button = null
@@ -41,25 +42,59 @@ func setup(on_back: Callable, on_nav: Callable, on_system: Callable) -> CampBar:
 	add_child(gap)
 	extras = UiTheme.hbox(14)
 	add_child(extras)
-	var purse := StoneKit.strip([16, 6, 18, 6])
+	var purse := _sign()
 	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	purse.tooltip_text = UiText.t("hud.wallet")
 	add_child(purse)
-	funds = CoinLabel.make(0, UiTheme.sz(22), UiTheme.STONE_INK)
+	funds = CoinLabel.make(0, UiTheme.sz(22), UiKit.LIGHT)
 	purse.add_child(funds)
 	system_btn = _key(UiText.t("meta.system_title"), on_system)
 	system_btn.name = "System"
 	add_child(system_btn)
-	var plate := StoneKit.tag("", TITLE_FONT)
+	var plate := UiKit.plate("", UiKit.WOOD)     # 界面统一（作者 12-25）：营地顶栏是一排木挂牌
 	plate.name = "Title"
 	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_child(plate)
-	_title = plate.get_node("Text")
+	_title = plate.get_child(0)
+	_title.name = "Text"
+	_title.theme_type_variation = UiKit.LABEL_SUBTITLE
+	sort_children.connect(queue_redraw)
 	return self
 
 
+## 一块木挂牌（读数、钱袋）
+func _sign() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.theme_type_variation = UiKit.PLATE_WOOD
+	UiTheme.set_tone(p, UiTheme.TONE_DARK)
+	return p
+
+
+## 每块牌上面两根挂绳，从屏幕顶上垂下来
+func _draw() -> void:
+	for c in get_children():
+		var one := c as Control
+		if one == null or not one.visible or not (one is Button or one is PanelContainer):
+			continue
+		_ropes(one.get_rect())
+	for box: HBoxContainer in [tabs, extras]:
+		if box == null or not box.visible:
+			continue
+		for c in box.get_children():
+			if c is Control and (c as Control).visible:
+				_ropes(Rect2(box.position + (c as Control).position, (c as Control).size))
+
+
+func _ropes(r: Rect2) -> void:
+	var inset := minf(14.0, r.size.x * 0.25)
+	for x: float in [r.position.x + inset, r.end.x - inset]:
+		draw_line(Vector2(x, -40.0), Vector2(x, r.position.y), ROPE, 3.0)
+
+
 func _key(text: String, handler: Callable) -> Button:
-	var b := UiTheme.make_stone_button(text, handler, false, Vector2(0, 50), KEY_FONT)
+	var b := UiKit.secondary(text, handler, UiKit.WOOD)
+	b.custom_minimum_size = Vector2(0, 46)
+	b.add_theme_font_size_override("font_size", UiTheme.sz(UiKit.SIZE_KEY))
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return b
 
@@ -76,13 +111,13 @@ func title() -> String:
 
 ## 一块读数牌：左边小字、右边数，摆进 [member extras]；返回写数的标签
 func add_reading(label_text: String) -> Label:
-	var plate := StoneKit.strip([16, 8, 18, 8])
+	var plate := _sign()
 	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	extras.add_child(plate)
 	var row := UiTheme.hbox(10)
 	plate.add_child(row)
-	row.add_child(UiTheme.make_label(label_text, 17, UiTheme.STONE_INK))
-	var value := UiTheme.make_label("", 20, UiTheme.STONE_INK)
+	row.add_child(UiTheme.make_label(label_text, UiKit.SIZE_NOTE, UiKit.LIGHT))
+	var value := UiTheme.make_label("", UiKit.SIZE_BODY, UiKit.LIGHT)
 	row.add_child(value)
 	return value
 

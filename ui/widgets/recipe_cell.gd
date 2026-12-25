@@ -10,6 +10,14 @@ signal clicked(cell: RecipeCell)
 
 const FRAME := "smithy/grid_frame"
 const FRAME_EDGE := 22
+const WOOD_FRAME := "kit/unify/wood_board"
+const WOOD_META := &"wood_shelf"
+const WOOD_SEAM := Color("5e3d24")
+const NICHE := Color("4a2f1b")
+const NICHE_SHADE := Color("2f1c0f")
+const NICHE_LIP := Color("b07a45")
+const BRASS_PLATE := Color("d2aa5a")
+const NOTE_PAPER := Color("efe6d2")
 const LINE := Color("8a7a62")
 ## 名牌：比格窄这么多、多高、离格底多远（原尺寸；整页按 k 缩）
 const PLATE_INSET := 40.0
@@ -73,10 +81,16 @@ static func blank(size_px: Vector2) -> RecipeCell:
 
 
 ## 补充二：铁匠铺的格子区（深铁框九宫格）
-static func shelf() -> PanelContainer:
+## 界面统一（作者 12-25）：[param wood] = 营地的木板架，木纹平铺不拉伸，里面的格子画成木格和铜名牌
+static func shelf(wood: bool = false) -> PanelContainer:
 	var p := PanelContainer.new()
 	var edge := [FRAME_EDGE, FRAME_EDGE, FRAME_EDGE, FRAME_EDGE]
-	p.add_theme_stylebox_override("panel", UiTheme.nine_box(UiTheme.art_cached(FRAME), edge, edge))
+	var box := UiTheme.nine_box(UiTheme.art_cached(WOOD_FRAME if wood else FRAME), edge, edge)
+	if wood and box != null:
+		box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+		box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+		p.set_meta(WOOD_META, true)
+	p.add_theme_stylebox_override("panel", box)
 	UiTheme.set_tone(p, UiTheme.TONE_LIGHT)
 	return p
 
@@ -141,23 +155,49 @@ func _gui_input(event: InputEvent) -> void:
 		clicked.emit(self)
 
 
+## 是不是摆在木板架上
+func _on_wood() -> bool:
+	var n := get_parent()
+	for i in 4:
+		if n == null:
+			return false
+		if n.has_meta(WOOD_META):
+			return true
+		n = n.get_parent()
+	return false
+
+
 func _draw() -> void:
+	var wood := _on_wood()
 	if line_right:
-		draw_rect(Rect2(size.x - LINE_W, 0, LINE_W, size.y), LINE)
+		draw_rect(Rect2(size.x - LINE_W, 0, LINE_W, size.y), WOOD_SEAM if wood else LINE)
 	if line_bottom:
-		draw_rect(Rect2(0, size.y - LINE_W, size.x, LINE_W), LINE)
+		draw_rect(Rect2(0, size.y - LINE_W, size.x, LINE_W), WOOD_SEAM if wood else LINE)
 	if is_blank():
 		return
+	if wood:     # 木格：一块凹进去的深木，上沿一道暗影，下面一条亮木搁板
+		var top := PLATE_GAP * _k
+		var niche := Rect2(Vector2(PLATE_INSET * _k * 0.5, top), Vector2(size.x - PLATE_INSET * _k, plate_rect().position.y - top * 2.0))
+		draw_rect(niche, NICHE)
+		draw_rect(Rect2(niche.position, Vector2(niche.size.x, 5.0 * _k)), NICHE_SHADE)
+		draw_rect(niche, INK, false, 2.0)
+		draw_rect(Rect2(niche.position.x - 6.0 * _k, niche.end.y, niche.size.x + 12.0 * _k, 5.0 * _k), NICHE_LIP)
+		draw_rect(Rect2(niche.position.x - 6.0 * _k, niche.end.y, niche.size.x + 12.0 * _k, 5.0 * _k), INK, false, 1.5)
 	var tint := (Color.WHITE if lit else DIM) * _glow
 	var ar := art_rect()
 	var tex := ItemPainter.art_of(def, ar.size.y / maxf(1.0, float(def.shape.size_rotated(0).y)) if def != null and def.shape != null else ItemPainter.ART_CELL)
 	if tex != null:
 		draw_texture_rect(tex, ar, false, tint)
+	elif def != null and wood:     # 还没有图的：钉一张纸条，不画色块
+		var note := ar.grow(-ar.size.x * 0.14)
+		draw_rect(note, NOTE_PAPER if lit else NOTE_PAPER.darkened(0.18))
+		draw_rect(note, INK, false, 1.5)
+		draw_circle(Vector2(note.get_center().x, note.position.y + 6.0 * _k), 3.0 * _k, UiKit.BRONZE)
 	elif def != null:
 		draw_rect(ar.grow(-ar.size.x * 0.1), ItemPainter.body_color(def) * tint)
 	var pr := plate_rect()
 	draw_rect(pr, INK)
-	draw_rect(pr.grow(-LINE_W), PLATE if lit else PLATE_OFF)
+	draw_rect(pr.grow(-LINE_W), (BRASS_PLATE if wood else PLATE) if lit else PLATE_OFF)
 	var room := pr.size.x - 8.0 * _k
 	var caption := name_paragraph(room)
 	caption.draw(get_canvas_item(), Vector2(pr.position.x + 4.0 * _k, pr.get_center().y - (caption.get_size().y + _sub_h()) * 0.5), INK if lit else INK_OFF)

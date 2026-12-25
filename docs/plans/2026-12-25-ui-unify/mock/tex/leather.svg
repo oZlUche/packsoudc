@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<filter id="p" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feTurbulence type="turbulence" baseFrequency="0.22" numOctaves="2" seed="8" stitchTiles="stitch"/>
+<feColorMatrix values="0 0 0 0 .22  0 0 0 0 .08  0 0 0 0 .04  1.8 0 0 0 -0.35"/></filter>
+<filter id="q" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="2" stitchTiles="stitch"/>
+<feColorMatrix values="0 0 0 0 1  0 0 0 0 .7  0 0 0 0 .5  1.4 0 0 0 -0.6"/></filter>
+<rect width="100%" height="100%" fill="#9c4d38"/>
+<rect width="100%" height="100%" filter="url(#p)" opacity=".32"/>
+<rect width="100%" height="100%" filter="url(#q)" opacity=".16"/></svg>

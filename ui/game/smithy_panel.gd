@@ -114,7 +114,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	var upper := UiTheme.hbox(int(GAP))
 	upper.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main.add_child(upper)
-	_shelf = RecipeCell.shelf()     # 格子区：铁框 + 浅内垫（227 规矩）
+	_shelf = RecipeCell.shelf(true)     # 格子区：铁框 + 浅内垫（227 规矩）
 	_shelf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	upper.add_child(_shelf)
 	_pane = UiTheme.vscroll()

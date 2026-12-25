@@ -1,0 +1,101 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="kit.css">
+<style>
+.bgc{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#5a3a2a 0,#2a1a14 55%,#120b08 100%)}
+/* 营地顶栏：一根横梁，牌子挂在上面 */
+.beam{position:absolute;left:0;top:0;width:1600px;height:18px;border-bottom:2px solid #1e120a;box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,220,170,.18)}
+.hang{position:absolute;top:16px;width:5px;height:14px;background:#2a2622;border:1px solid #0e0c0a;border-left-color:#8a847c}
+.sign{position:absolute;top:28px;height:44px;padding:0 18px;display:flex;align-items:center;gap:6px;font-family:Bold;font-size:20px;color:#2a180b;border:2px solid #2a180b;border-radius:4px;box-shadow:inset 0 2px 0 rgba(255,230,180,.35),inset 0 -3px 0 rgba(40,20,6,.3),0 3px 0 rgba(0,0,0,.4)}
+.sign.title{top:26px;height:52px;font-family:Display;font-size:30px;letter-spacing:4px;padding:0 30px;color:#f6e7c4;text-shadow:0 2px 0 #1e120a}
+.band{position:absolute;top:-2px;bottom:-2px;width:12px;border:2px solid #17130f}
+.purse{color:#f6e7c4}
+.dot{position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--danger-l);border:2px solid #5a120c}
+
+.temple{position:absolute;left:64px;top:92px;width:1472px;height:790px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.3)) drop-shadow(0 16px 24px rgba(0,0,0,.5))}
+.ped{position:absolute;left:0;top:0;width:1472px;height:78px}
+.ent{position:absolute;left:14px;top:76px;width:1444px;height:58px;border:2px solid #4b453c;box-shadow:inset 0 3px 0 #fff,inset 0 -3px 0 rgba(90,84,74,.4)}
+.ent:after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1px;background:#9c968a;box-shadow:0 1px 0 #fff}
+.icon-t{position:absolute;left:20px;top:9px;width:36px;height:36px}
+.socks{position:absolute;left:74px;top:14px;display:flex;gap:12px}
+.sock{width:26px;height:26px;border-radius:50%;background:#cfcabe;box-shadow:inset 2px 2px 2px rgba(60,54,46,.6),1px 1px 0 #fff}
+.ent .txt{position:absolute;right:26px;top:10px;font-size:20px;line-height:32px;color:var(--ink)}
+.ent .txt b{font-family:Bold;font-size:30px;color:#8a4a12;margin:0 6px;vertical-align:-3px}
+.ent .txt i{display:inline-block;width:1px;height:18px;background:#8f897e;margin:0 16px;vertical-align:-3px}
+.wallm{position:absolute;left:28px;top:134px;width:1416px;height:420px;border:2px solid #4b453c;border-top:none;box-shadow:inset 3px 0 0 #fff,inset -3px 0 0 rgba(90,84,74,.4)}
+.pil{position:absolute;top:20px;width:28px;height:330px;border:2px solid #4b453c;background-blend-mode:multiply;box-shadow:inset 3px 0 0 #fff,inset -3px 0 0 rgba(90,84,74,.35)}
+.pil:before{content:"";position:absolute;inset:16px 5px 14px 5px;background:repeating-linear-gradient(90deg,rgba(90,84,74,.5) 0 1px,transparent 1px 3px,#fff 3px 4px,transparent 4px 7px)}
+.cap,.base{position:absolute;left:-8px;right:-8px;height:14px;border:2px solid #4b453c;border-radius:2px;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(90,84,74,.4)}
+.cap{top:-4px}.base{bottom:-4px}
+.niche{position:absolute;top:22px;width:190px;height:326px;border:2px solid #4b453c;border-radius:95px 95px 0 0;background:linear-gradient(180deg,#8d877c 0,#b7b1a5 35%,#cdc8bd 100%);box-shadow:inset 6px 8px 0 rgba(60,54,46,.35),inset -3px 0 0 rgba(255,255,255,.5);overflow:hidden}
+.niche img{position:absolute;left:8px;bottom:22px;width:172px;opacity:.82;filter:drop-shadow(3px 0 0 rgba(255,255,255,.35))}
+.niche .floor{position:absolute;left:0;right:0;bottom:0;height:24px;background:#e4e0d7;border-top:2px solid #4b453c;box-shadow:inset 0 2px 0 #fff}
+.niche.sel{background:radial-gradient(ellipse at 50% 70%,#ffe9a8 0,#f1c466 45%,#b9853a 100%);box-shadow:inset 6px 8px 0 rgba(110,70,10,.35),0 0 0 3px var(--brass),0 0 22px 6px rgba(240,200,110,.55)}
+.niche.sel img{opacity:1;filter:drop-shadow(0 0 6px rgba(255,236,170,.9))}
+.niche.off img{opacity:.35}
+.tag{position:absolute;top:362px;width:190px;height:50px;text-align:center}
+.q{font-family:Bold;font-size:22px;letter-spacing:4px;color:#6f685c;text-shadow:0 1px 0 #fff}
+.st{display:inline-block;margin-top:1px;padding:0 12px;height:22px;line-height:20px;font-size:15px;color:#4a3210;border:1px solid #6e4a1c;border-radius:2px;background:#e2c98f}
+.tag.sel .q{color:#8a4a12}
+.tag.sel .st{background:var(--bronze);color:#fff6dc;border-color:#4a3210}
+.tag.off .st{background:#d5d0c5;color:#8f897e;border-color:#a59f93}
+.tablet{position:absolute;left:64px;top:572px;width:1344px;height:112px;border:2px solid #17130f;border-radius:3px;box-shadow:inset 3px 3px 0 rgba(0,0,0,.5),inset -2px -2px 0 rgba(255,255,255,.12),0 0 0 4px #d9d5cb,0 0 0 6px #4b453c;color:var(--light)}
+.tablet h4{margin:0;font-family:Bold;font-weight:normal;font-size:17px;color:var(--brass);letter-spacing:2px}
+.tablet p{margin:8px 0 0;font-size:20px;line-height:28px}
+.tablet .c1{position:absolute;left:28px;top:16px;width:420px}
+.tablet .c2{position:absolute;left:560px;top:16px;width:740px}
+.tablet .dv{position:absolute;left:520px;top:18px;bottom:18px;width:1px;background:#6a6258;box-shadow:1px 0 0 #1a1612}
+.step{position:absolute;height:30px;border:2px solid #4b453c;border-radius:2px;box-shadow:inset 0 3px 0 #fff,inset 0 -3px 0 rgba(90,84,74,.4)}
+.key{position:absolute;top:702px;height:56px;padding:0 40px;display:flex;align-items:center;font-family:Display;font-size:28px;letter-spacing:4px;border:2px solid #4b453c;border-radius:4px}
+.key.stone{color:var(--ink);box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 rgba(90,84,74,.45),0 4px 0 #8f897e,0 6px 0 #4b453c}
+.key.go{color:#fff6dc;border-color:#4a3210;text-shadow:0 2px 0 #5e3f16;box-shadow:inset 3px 3px 0 rgba(255,238,180,.7),inset -3px -3px 0 rgba(70,44,8,.5),0 4px 0 #6e4a1c,0 6px 0 #2a1a08}
+</style>
+<div class="screen"><div class="bgc"></div>
+<div class="beam wood-d"></div>
+<i class="hang" style="left:44px"></i><i class="hang" style="left:84px"></i>
+<div class="sign wood-l" style="left:24px">◂ 基地</div>
+<i class="hang" style="left:142px"></i><i class="hang" style="left:236px"></i>
+<div class="sign wood-l" style="left:122px">快捷导航 ▾<i class="dot"></i></div>
+<i class="hang" style="left:1200px"></i><i class="hang" style="left:1270px"></i>
+<div class="sign wood-d purse" style="left:1172px"><span class="coin" style="width:24px;height:24px"></span><span style="color:#f3c75a;font-size:24px">2997</span></div>
+<i class="hang" style="left:1320px"></i><i class="hang" style="left:1358px"></i>
+<div class="sign wood-l" style="left:1302px">系统</div>
+<i class="hang" style="left:1408px"></i><i class="hang" style="left:1548px"></i>
+<div class="sign title wood-d" style="left:1388px"><i class="band iron" style="left:8px"></i>万神院<i class="band iron" style="right:8px"></i></div>
+
+<div class="temple">
+  <svg class="ped" viewBox="0 0 1472 78"><defs><pattern id="m" width="640" height="640" patternUnits="userSpaceOnUse"><image href="tex/marble.svg" width="640" height="640"/></pattern></defs>
+    <path d="M2 77 V66 L736 3 L1470 66 V77 Z" fill="url(#m)" stroke="#4b453c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M8 66 L736 8 L1464 66" fill="none" stroke="#fff" stroke-width="3"/>
+    <path d="M120 66 L736 18 L1352 66 Z" fill="rgba(120,112,98,.18)" stroke="#8f897e" stroke-width="1.2"/>
+    <g fill="none" stroke="#6f685c" stroke-width="2" stroke-linecap="round"><circle cx="736" cy="46" r="15" fill="url(#m)"/>
+    <path d="M712 54 q-24 -4 -46 8 M706 60 q-22 0 -38 6 M716 46 q-12 -8 -28 -6 M760 54 q24 -4 46 8 M766 60 q22 0 38 6 M756 46 q12 -8 28 -6"/></g>
+    <path d="M729 40 h14 M727 44 h18 M730 44 v9 M736 44 v9 M742 44 v9 M727 54 h18" stroke="#5e3f16" stroke-width="2" fill="none"/>
+  </svg>
+  <div class="ent marble">
+    <div class="socks"><b class="sock"></b><b class="sock"></b><b class="sock"></b><b class="sock"></b><b class="sock"></b><b class="sock"></b></div>
+    <div class="txt">已解锁 <b>0</b>/ 6<i></i>还可以拜访<b>1</b>次神殿</div>
+  </div>
+  <div class="wallm marble"><div class="pil marble" style="left:18px"><i class="cap marble"></i><i class="base marble"></i></div>
+<div class="niche sel" style="left:51px"><img src="../../../../assets/ui/pantheon/@2x/temple_brute_sil.png"><div class="floor"></div></div>
+<div class="tag sel" style="left:51px"><div class="q">？？？？</div><div class="st">可拜访</div></div><div class="pil marble" style="left:243px"><i class="cap marble"></i><i class="base marble"></i></div>
+<div class="niche" style="left:276px"><img src="../../../../assets/ui/pantheon/@2x/temple_earth_sil.png"><div class="floor"></div></div>
+<div class="tag" style="left:276px"><div class="q">？？？？</div><div class="st">可拜访</div></div><div class="pil marble" style="left:468px"><i class="cap marble"></i><i class="base marble"></i></div>
+<div class="niche" style="left:501px"><img src="../../../../assets/ui/pantheon/@2x/temple_sun_sil.png"><div class="floor"></div></div>
+<div class="tag" style="left:501px"><div class="q">？？？？</div><div class="st">可拜访</div></div><div class="pil marble" style="left:693px"><i class="cap marble"></i><i class="base marble"></i></div>
+<div class="niche" style="left:726px"><img src="../../../../assets/ui/pantheon/@2x/temple_nature_sil.png"><div class="floor"></div></div>
+<div class="tag" style="left:726px"><div class="q">？？？？</div><div class="st">可拜访</div></div><div class="pil marble" style="left:918px"><i class="cap marble"></i><i class="base marble"></i></div>
+<div class="niche off" style="left:951px"><img src="../../../../assets/ui/pantheon/@2x/temple_hunt_sil.png"><div class="floor"></div></div>
+<div class="tag off" style="left:951px"><div class="q">？？？？</div><div class="st">尚未落成</div></div><div class="pil marble" style="left:1143px"><i class="cap marble"></i><i class="base marble"></i></div>
+<div class="niche" style="left:1176px"><img src="../../../../assets/ui/pantheon/@2x/temple_skill_sil.png"><div class="floor"></div></div>
+<div class="tag" style="left:1176px"><div class="q">？？？？</div><div class="st">可拜访</div></div><div class="pil marble" style="left:1368px"><i class="cap marble"></i><i class="base marble"></i></div></div>
+  <div class="tablet basalt">
+    <i class="rivet" style="left:6px;top:6px"></i><i class="rivet" style="right:6px;top:6px"></i><i class="rivet" style="left:6px;bottom:6px"></i><i class="rivet" style="right:6px;bottom:6px"></i>
+    <div class="c1"><h4>神殿线索</h4><p>热衷战斗、牺牲与鲜血之神</p></div><div class="dv"></div>
+    <div class="c2"><h4>如何解锁</h4><p>用掉一次拜访机会，下一局奉这位神出征；撤离或战败都算，打完就永久解锁</p></div>
+  </div>
+  <div class="step marble" style="left:14px;right:14px;top:554px;height:14px"></div>
+  <div class="key stone marble" style="left:960px">免费试摆</div>
+  <div class="key go bronze" style="left:1200px">确认拜访</div>
+  <div class="step marble" style="left:14px;right:14px;top:696px;height:72px;z-index:-1"></div>
+  <div class="step marble" style="left:0;right:0;top:766px;height:24px"></div>
+</div>
+</div>
