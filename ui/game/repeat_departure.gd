@@ -143,8 +143,6 @@ func lay() -> void:
 	RepeatTrip.broken_links(board, missing, flow.items, _input)
 	if trip.get("trial", "") != "":
 		notes.append(UiText.t("again.trial") % Specialties.name_of(Commissions.faction(StringName(trip["trial"]))))
-	if trip.get("star", false):
-		notes.append(UiText.t("again.star"))
 
 
 ## 上回的包丢了：角色自己的初始包还在包架上就先用着

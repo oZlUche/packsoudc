@@ -18,6 +18,11 @@ func _init() -> void:
 	_rebuild()
 
 
+## 占星师随身带的经尺（作者 12-25：开局就带，不再试借）。[code]star_loan[/code] = 改之前出发、还没走完的那一局里试借的
+func lent(bag: ItemInstance) -> bool:
+	return bag != null and bag.def.id == &"bag_star_ruler" and bag.is_pinned() and (bag.state.has("role_loan") or bag.state.get("star_loan") == true)
+
+
 func borrow(uid: int) -> bool:
 	if uid <= 0 or borrowed_uid != 0:
 		return false
@@ -172,7 +177,7 @@ func ready_for(run: RunState) -> bool:
 	if borrowed_uid <= 0 or borrowed_uid != active_uid:
 		return false
 	var bag := run.board.get_item(active_uid)
-	if bag == null or not bag.is_pinned() or bag.state.get("star_loan") != true:
+	if not lent(bag):
 		return false
 	sealed = StarColumns.shut_uids(run)     # BAG-PACK-02：折着的不供星轨
 	var kits := KitModule.of(run)

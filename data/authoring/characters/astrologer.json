@@ -5,9 +5,9 @@
   "display_names": {
     "en": "Astrologer"
   },
-  "description": "自带星轨仪。可在地图上改星，改变前路。记得自带武器。",
+  "description": "自带星轨仪和经尺。可在地图上改星，改变前路。记得自带武器。",
   "descriptions": {
-    "en": "Always carries a star chart. Change upcoming encounters on the map. Bring your own weapon."
+    "en": "Always carries a star chart and a Star Ruler. Change upcoming encounters on the map. Bring your own weapon."
   },
   "base_stats": {
     "max_hp": 185,
@@ -21,6 +21,11 @@
     {
       "id": "star_ruler",
       "x": 0,
+      "y": 0
+    },
+    {
+      "id": "bag_star_ruler",
+      "x": 4,
       "y": 0
     }
   ],

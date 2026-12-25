@@ -1,4 +1,4 @@
-## LIVE-STAR-09：试借经尺接成正式功能 —— 从真实出征准备页借、还，摆地地线开战有护甲，续玩不变，撤离 / 失败都收回经尺，自己的东西照原规则
+## LIVE-STAR-09：占星师随身的经尺（作者 12-25：不再试借，开局就带） —— 从真实出征准备页带上，摆地地线开战有护甲，续玩不变，撤离 / 失败都收回经尺，自己的东西照原规则
 extends RefCounted
 
 const GAME := "res://ui/game/game.tscn"
@@ -7,38 +7,22 @@ const PREFIX := "live_star09"
 
 
 static func frame_loan_page(t: TestCase, root: Window) -> void:
-	t.begin("LIVE-STAR-09 · 准备页借还：不开开关就有入口，借件不进仓库 / 包架，返回基地不留下")
+	t.begin("占星师准备页：星轨仪和经尺都在棋盘上，没有试借按钮；经尺不进仓库 / 包架，返回基地不留下")
 	var game = _game(root)
 	var flow: GameFlow = game.flow
 	var setup = _kit_page(game)
-	t.check(setup._star_button != null and setup._star_button.is_visible_in_tree(), "入口在配道具页（没有命令行开关）")
-	t.eq(setup._star_button.text, "试借经尺", "按钮文字")
-	var before := setup.carry_value() as int
-	setup._star_button.pressed.emit()
-	t.check(setup._star_loan() == null, "第一下只给落点，不借")
-	t.check(setup._star_button.text.begins_with("确认试借：第 "), "确认文字：%s" % setup._star_button.text)
-	setup._star_button.pressed.emit()
-	var loan: ItemInstance = setup._star_loan()
-	t.check(loan != null, "第二下借到")
-	if loan == null:
-		_close(game)
-		return
-	t.check(loan.is_pinned() and loan.state.get("star_loan") == true, "借件钉住、带借件标记")
-	t.eq(setup.carry_value(), before + ItemValue.of(loan.def), "借件计入带入价值")
-	t.eq(setup._star_button.text, "归还经尺", "借后可还")
+	t.eq(setup.board.items().filter(func(i: ItemInstance) -> bool: return i.is_pinned()).map(func(i: ItemInstance) -> StringName: return i.def.id),
+		[&"star_ruler", &"bag_star_ruler"], "随身两块")
+	t.eq(setup.board.bags().size(), 3, "皮革包也摆得下")
+	t.eq(setup._loan_row.get_children().filter(func(n: Node) -> bool: return n is Button).size(), 1, "那一排只剩摆法册")
+	var ruler := _ruler(setup)
 	var wh_before: int = flow.meta.warehouse.item_count()
-	t.check(not setup.carry_out(loan.uid), "不能放回仓库")
-	t.check(not setup.rack_bag(loan.uid), "不能收进包架")
-	t.check(not setup.carried().has(loan), "不算从仓库带上的东西")
-	var acts: Array = setup.item_actions(loan.uid, setup._board_view)
+	t.check(not setup.carry_out(ruler.uid), "不能放回仓库")
+	t.check(not setup.rack_bag(ruler.uid), "不能收进包架")
+	t.check(not setup.carried().has(ruler), "不算从仓库带上的东西")
+	var acts: Array = setup.item_actions(ruler.uid, setup._board_view)
 	t.eq(acts.filter(func(a) -> bool: return a.id == &"sell").size(), 0, "悬浮窗没有出售")
 	t.eq(flow.meta.warehouse.item_count(), wh_before, "仓库件数不变")
-	setup._star_button.pressed.emit()
-	t.check(setup._star_loan() == null and not setup.board.has_item(loan.uid), "空的经尺能还")
-	setup._star_button.pressed.emit()
-	setup._star_button.pressed.emit()
-	loan = setup._star_loan()
-	t.check(loan != null, "还了能再借")
 	setup.cancel()
 	t.eq(_ruler_count(flow), 0, "返回基地：仓库和包架里都没有经尺")
 	_close(game)
@@ -47,15 +31,13 @@ static func frame_loan_page(t: TestCase, root: Window) -> void:
 static func frame_loan_run(t: TestCase, root: Window) -> void:
 	for extracted in [true, false]:
 		var branch := "撤离" if extracted else "失败"
-		t.begin("LIVE-STAR-09 · 借经尺出征（%s）：地地线开战有护甲、续玩不变、结算收回经尺" % branch)
+		t.begin("LIVE-STAR-09 · 带经尺出征（%s）：地地线开战有护甲、续玩不变、结算收回经尺" % branch)
 		var game = _game(root)
 		var flow: GameFlow = game.flow
 		var setup = _kit_page(game)
-		setup._star_button.pressed.emit()
-		setup._star_button.pressed.emit()
-		var loan: ItemInstance = setup._star_loan()
+		var loan := _ruler(setup)
 		if loan == null:
-			t.check(false, "借到经尺")
+			t.check(false, "带着经尺")
 			_close(game)
 			continue
 		var stones: Array[int] = []
@@ -66,8 +48,7 @@ static func frame_loan_run(t: TestCase, root: Window) -> void:
 			setup.board.remove(stone.uid)
 			t.check(setup.board.place(stone, loan.origin + Vector2i(x, 0)), "磨刀石竖放首行第 %d 列" % (x + 1))
 			stones.append(stone.uid)
-		setup._star_button.pressed.emit()
-		t.check(setup._star_loan() == loan, "装着东西的经尺不能还")
+		t.check(not setup.return_loan(loan.uid), "装着东西的经尺不能还")
 		var stone_before := _count(flow, &"whetstone")
 		flow.next_run_seed = 5
 		setup.show_page(2)
@@ -82,8 +63,8 @@ static func frame_loan_run(t: TestCase, root: Window) -> void:
 		Support.skip_opening_pick(game.base(), run)
 		var core := run.star_core
 		var bag := run.board.get_item(core.active_uid)
-		t.check(bag != null and bag.def.id == &"bag_star_ruler" and bag.is_pinned(), "经尺是本趟核心")
-		t.check(core.borrowed_uid == core.active_uid, "借件身份带进局内")
+		t.check(bag != null and bag.def.id == &"bag_star_ruler" and bag.is_pinned(), "星轨核心认得经尺")
+		t.check(core.borrowed_uid == core.active_uid, "随身身份带进局内")
 		# 预估：同一套行装，停用石座前后差 8 甲（不写锁）
 		var with_rule := _armor(run, true)
 		core.set_enabled("AA", false)
@@ -100,7 +81,7 @@ static func frame_loan_run(t: TestCase, root: Window) -> void:
 		var again := RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
 		t.check(again != null and again.star_core.to_dict() == core.to_dict(), "续玩后经尺状态一样")
 		if again != null:
-			t.check(again.board.get_item(core.active_uid) != null and again.board.get_item(core.active_uid).is_pinned(), "续玩后经尺仍是借件")
+			t.check(again.board.get_item(core.active_uid) != null and again.board.get_item(core.active_uid).is_pinned(), "续玩后经尺仍是随身包")
 			again.dispose()
 		if extracted:
 			run.force_extract()
@@ -139,13 +120,20 @@ static func _kit_page(game):
 	var flow: GameFlow = game.flow
 	flow.new_run()
 	var setup = game.base()
-	setup.choose_character(0)
+	setup.choose_character(setup._characters.find_custom(func(c: CharacterDef) -> bool: return c.id == &"astrologer"))
 	for i in setup._chapters.size():
 		if setup._chapters[i].allow_carry_in and flow.tutorial_number(setup._chapters[i]) == 0:
 			setup.choose_chapter(i)
 			break
 	setup.show_page(1)
 	return setup
+
+
+static func _ruler(setup) -> ItemInstance:
+	for it: ItemInstance in setup.board.items():
+		if it.def.id == &"bag_star_ruler":
+			return it
+	return null
 
 
 static func _armor(run: RunState, preview: bool) -> int:

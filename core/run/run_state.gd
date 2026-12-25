@@ -600,7 +600,9 @@ static func start(
 	s.board = GridInventory.new(board_size, BOARD_ID, true)
 	s.board.stack_quota = BoardStack.quota_for(int((p_module_inputs.get(BOARD_INPUT, {}) as Dictionary).get("stack", 0)))
 	if p_character != null:
-		p_character.shape_board(s.board, p_items)     # 255：缺格与随身之物在开局屏的摆盘之前（它们不进 layout_of）
+		for inst in p_character.shape_board(s.board, p_items):     # 255：缺格与随身之物在开局屏的摆盘之前（它们不进 layout_of）
+			if s.star_core.lent(inst):
+				s.star_core.borrow(inst.uid)
 	s.storage = ItemStash.new(STORAGE_ID, 0)
 	s._bind_faith_watch()     # 信仰重构 A：新局默认不奉神（开局屏选的由 GameFlow.begin 接着奉）
 	s._bind_tracker()
@@ -2345,9 +2347,6 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
-			if d.id == &"bag_star_ruler" and inst.state.get("star_loan") == true and board_.has_item(inst.uid):
-				inst.set_pinned(true, true)
-				owner.star_core.borrow(inst.uid)
 			var source := "supply" if row.has(SUPPLY_KEY) else String(row.get("source", "layout"))
 			owner.record_source(inst, source, [], int(row.get("source_uid", -1)))
 	board_.rehanging = false
