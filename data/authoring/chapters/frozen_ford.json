@@ -165,6 +165,13 @@
     "左边林岸木料多、野兽多；右边冰岸宝箱和搜索点多，没有木料。",
     "入口上一层有免费撤离点，过半关闭；中间层的冰岸有付费渡船，一直开着。"
   ],
+  "rule_texts": {
+    "en": [
+      "A great frozen river. You can walk either bank, but only a few ice bridges cross it. The boss is at the very top, within reach of both banks.",
+      "The wooded left bank has more wood and more beasts. The icy right bank has more chests and search spots, but no wood.",
+      "The free extraction point is one level above the entrance and closes halfway through the Countdown. On the icy bank, the middle level has a paid ferry that stays open."
+    ]
+  },
   "departure_event": "briefing_legion",
   "step_limit": 34,
   "map_skin": "frozen_ford",

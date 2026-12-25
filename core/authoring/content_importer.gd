@@ -3470,6 +3470,15 @@ static func import_chapter(data: Dictionary, ctx: Context, report: ImportReport)
 				report.error("chapter_events", "'%s' 里找不到事件 '%s'" % [type, eid])
 	for i in def.rules.size():     # 112：规则卡也认 {item:} {enemy:}
 		check_text_refs(def.rules[i], "rules[%d]" % i, ctx, report)
+	for lang in UiText.LANGS:
+		if lang == "zh" or def.rules.is_empty():
+			continue
+		var lines: Variant = def.rule_texts.get(lang, null)
+		if not lines is Array or (lines as Array).size() != def.rules.size() or not (lines as Array).all(func(x: Variant) -> bool: return x is String and x != ""):
+			report.warn("rule_texts", "本图规则卡缺 '%s'：得和中文一样 %d 条" % [lang, def.rules.size()])
+			continue
+		for i in def.rules.size():
+			check_text_refs(lines[i], "rule_texts.%s[%d]" % [lang, i], ctx, report)
 	return def
 
 

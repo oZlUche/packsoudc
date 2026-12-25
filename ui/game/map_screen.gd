@@ -2583,8 +2583,9 @@ func show_rules(first: bool = false) -> void:
 	var lines := _vbox(12)
 	paper.add_child(lines)
 	var ctx := TextTemplate.context_for(_run)     # 112：规则卡也过占位符（{item:…} 按稀有度上色）
-	for i in _run.chapter.rules.size():
-		lines.add_child(UiTheme.rich_block(560, 15, "%d. %s" % [i + 1, TextTemplate.render(_run.chapter.rules[i], ctx)]))
+	var rules := _run.chapter.rule_lines()
+	for i in rules.size():
+		lines.add_child(UiTheme.rich_block(560, 15, "%d. %s" % [i + 1, TextTemplate.render(rules[i], ctx)]))
 	# 226 批二：末尾那两句（「看不懂的词……百科」「暂停菜单里能再看」）删了
 	var ok := ScrollKey.primary(UiText.t("map.rules_ok"), close_rules)     # 乙 石刻：主键（纸卷 + 蜡封）
 	var keys := UiTheme.hbox(24)
