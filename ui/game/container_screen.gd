@@ -244,12 +244,12 @@ func _window(key: String, with_paper: bool) -> Control:
 	var back := Panel.new() if with_paper else Control.new()
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if with_paper:
-		var hide := StyleBoxTexture.new()     # 作者 12-25：换回 232 那只皮囊，整套（翻盖、提手、扣带、侧环）
-		hide.texture = EventImage.load_texture(SATCHEL_DIR + "bag_body.png")
+		var leather := StyleBoxTexture.new()     # 作者 12-25：换回 232 那只皮囊，整套（翻盖、提手、扣带、侧环）
+		leather.texture = EventImage.load_texture(SATCHEL_DIR + "bag_body.png")
 		for side: Array in [[SIDE_LEFT, 72, 30], [SIDE_RIGHT, 72, 30], [SIDE_TOP, 70, 18], [SIDE_BOTTOM, 90, 32]]:
-			hide.set_texture_margin(side[0], side[1])
-			hide.set_expand_margin(side[0], side[2])
-		UiTheme.box_panel(back, hide)
+			leather.set_texture_margin(side[0], side[1])
+			leather.set_expand_margin(side[0], side[2])
+		UiTheme.box_panel(back, leather)
 	_stage.add_child(back)
 	if with_paper:
 		_dress_satchel(back)
