@@ -62,8 +62,8 @@ func _walk(way: String, salt: int) -> Dictionary:
 		_go(meta, way, done, from)
 		var cargo := Cargo.faction_of(StringName(String(Cargo.offer(meta, [&"forest"] as Array[StringName]).get("id", "")))) if Pace.open(meta, "cargo") else &""
 		if cargo != &"" and out and (way == "" or way == String(cargo)):
-			_count(from, cargo, "cargo", Cargo.REP)
-			Commissions.move_rep(meta, cargo, Cargo.REP, items)
+			_count(from, cargo, "cargo", Cargo.REPS[Cargo.grade_of(meta, cargo)])
+			Commissions.move_rep(meta, cargo, Cargo.REPS[Cargo.grade_of(meta, cargo)], items)
 		if CLEARS.has(run):
 			meta.core_clears.append(CLEARS[run])
 		if out:

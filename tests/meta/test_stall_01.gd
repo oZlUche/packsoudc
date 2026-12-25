@@ -1,4 +1,4 @@
-## STALL-01 门口的小摊（docs/plans/2026-12-24-little-stall.md）：六种客人、提前写的客人、读档不重抽、当天买的没人要、不能摆的、经济
+## STALL-01 门口的小摊（docs/plans/2026-12-24-little-stall.md）：定价和卖出的机会、读档不重抽、旧存档、不能摆的、经济
 extends RefCounted
 
 const Support := preload("res://tests/support.gd")
@@ -31,127 +31,81 @@ static func _put(f: GameFlow, id: StringName) -> ItemInstance:
 	return inst
 
 
-## 只来这一位，回来看看买走了谁
-static func _visit(f: GameFlow, who: String) -> Array:
-	var s := f.meta.stall
-	s.next.assign([who])
-	var before := f.meta.funds
-	var had: Array = s.grid.items().map(func(i: ItemInstance) -> int: return i.uid)
-	s.after_run(f.meta, "visit", RATIO)
-	return [had.filter(func(u: int) -> bool: return not s.grid.has_item(u)), f.meta.funds - before]
-
-
 static func _again(f: GameFlow) -> MetaState:
 	return MetaState.from_dict(JSON.parse_string(JSON.stringify(f.meta.to_dict())), f.items, f.meta_rules, f.tech_defs)
 
 
-static func _worth(inst: ItemInstance, rate: float) -> int:
-	return floori(MetaState.sell_price_of(inst, RATIO) * rate + 0.0001)
-
-
-static func run_six(t: TestCase) -> void:
-	t.begin("STALL-01 · 六种客人各买一次、各空手走一次")
-	var f := _flow("six")
-	var g := f.meta.stall.grid
-	for who in Stall.WHO:
-		t.eq(_visit(f, who), [[], 0], "%s：桌子空着，空手走" % who)
-		t.eq(f.meta.stall.last, [{"who": who, "got": [] as Array[String], "pay": 0}], "%s：记着来过" % who)
-	# 赶路的：里面那件更轻也不要
-	var mid := _lay(f, &"bandage", 2, 1)
-	var edge := _lay(f, &"longsword", 0, 0)
-	t.eq(_visit(f, Stall.WALKER), [[edge.uid], _worth(edge, 1.1)], "赶路的：挨着边的")
-	t.eq(_visit(f, Stall.WALKER), [[mid.uid], _worth(mid, 1.1)], "边上没了才往里看")
-	# 识货的：最稀有的被挤着就走，挪开就买
+static func run_price(t: TestCase) -> void:
+	t.begin("STALL-01 · 定价：收购价到集市价，越高越难卖；同一种记得上次的；自己打的最多加一成")
+	var f := _flow("price")
+	var s := f.meta.stall
 	var sword := _lay(f, &"longsword", 0, 0)
-	var next_to := _lay(f, &"bandage", 1, 0)
-	t.eq(_visit(f, Stall.JUDGE), [[], 0], "识货的：旁边有东西，嫌挤")
-	g.remove(next_to.uid)
-	g.place(next_to, Vector2i(2, 0), 0)
-	t.eq(_visit(f, Stall.JUDGE), [[sword.uid], _worth(sword, 1.3)], "四边空着：买，多给三成")
-	g.clear()
-	# 成双的：不同类不要，隔一格不要，挨着一起走
-	var a := _lay(f, &"bandage", 0, 0)
-	var ore := _lay(f, &"iron_ore", 1, 0)
-	var b := _lay(f, &"bandage_roll", 3, 0)
-	t.eq(_visit(f, Stall.PAIRS), [[], 0], "成双的：同类的隔着")
-	g.remove(ore.uid)
-	g.remove(b.uid)
-	g.place(b, Vector2i(1, 0), 0)
-	t.eq(_visit(f, Stall.PAIRS), [[a.uid, b.uid], _worth(a, 1.1) + _worth(b, 1.1)], "挨着：两件一起")
-	t.eq((f.meta.stall.last[0]["got"] as Array).size(), 2, "记着两件")
-	# 小孩：最下面一排、只占一格
-	var high := _lay(f, &"bandage", 0, 2)
-	var big := _lay(f, &"iron_ore", 1, 2)
-	t.eq(_visit(f, Stall.CHILD), [[], 0], "小孩：够不着，大的也不要")
-	var low := _lay(f, &"bandage", 4, 3)
-	t.eq(_visit(f, Stall.CHILD), [[low.uid], _worth(low, 1.1)], "最下面一排的")
-	g.clear()
-	t.check(high != null and big != null, "摆得下")
-	# 厨子：不吃铁矿；挨着的同类越多出价越高，到两成为止
-	_lay(f, &"iron_ore", 0, 0)
-	t.eq(_visit(f, Stall.COOK), [[], 0], "厨子：没有吃的")
-	g.clear()
-	var heart := _lay(f, &"honey_jar", 1, 1)
-	t.eq(f.meta.stall.choose(f.meta, Stall.COOK, 10.0)["pay"], Stall.pay(heart, 1.1, 10.0), "单独一件")
-	var spots: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(2, 1), Vector2i(1, 2)]
-	for n in 4:
-		_lay(f, &"wild_berry", spots[n].x, spots[n].y)
-		t.eq(f.meta.stall.choose(f.meta, Stall.COOK, 10.0), {"items": [heart] as Array[ItemInstance], "pay": Stall.pay(heart, 1.1 * (1.05 + 0.05 * n), 10.0)}, "挨着 %d 件" % (n + 1))
-	g.clear()
-	var herb := _lay(f, &"honey_jar", 0, 0)
-	_lay(f, &"bandage", 1, 0)
-	t.eq(f.meta.stall.choose(f.meta, Stall.COOK, 10.0)["pay"], Stall.pay(herb, 1.1, 10.0), "食材挨着药剂不算同类")
-	g.clear()
-	# 收旧货的：什么都要，最便宜的
-	var dear := _lay(f, &"longsword", 0, 0)
-	var cheap := _lay(f, &"wild_berry", 2, 1)
-	t.check(_worth(cheap, 1.0) < _worth(dear, 1.0), "价钱分得开")
-	t.eq(_visit(f, Stall.RAGS), [[cheap.uid], _worth(cheap, 1.0)], "收旧货的")
+	var low := Stall.base_of(sword, RATIO)
+	var top := Stall.most_of(sword, RATIO)
+	t.eq([low, top], [MetaState.sell_price_of(sword, RATIO), Market.price_of(f.market(), sword.def)], "两头")
+	t.eq(s.ask_of(sword, RATIO), low + roundi((top - low) * Stall.START), "没定过：收购价往上两成")
+	var before := 1.0
+	for ask in range(low, top + 1, Stall.step_of(sword, RATIO)):
+		var now := Stall.chance(sword, ask, RATIO)
+		t.check(now < before, "%d 金 %.2f" % [ask, now])
+		before = now
+	t.eq([snappedf(Stall.chance(sword, low, RATIO), 0.01), snappedf(Stall.chance(sword, top, RATIO), 0.01)], [0.9, 0.08], "两头的机会")
+	s.set_ask(sword, 1, RATIO)
+	t.eq(s.ask_of(sword, RATIO), low, "不低于收购价")
+	s.set_ask(sword, top * 9, RATIO)
+	t.eq(s.ask_of(sword, RATIO), top, "不高过集市价")
+	var twin := _lay(f, &"longsword", 2, 0)
+	t.eq(s.ask_of(twin, RATIO), top, "再摆一把：照上次的价")
+	var back := _again(f).stall
+	t.eq([back.ask_of(back.grid.get_item(sword.uid), RATIO), back.habit], [top, s.habit], "读档还在")
+	ItemStory.begin(sword, ItemStory.FORGE)
+	t.eq(s.ask_of(sword, RATIO), floori(low * 1.1 + 0.0001), "自己打的")
 	_bye(f)
 
 
-static func run_foretold(t: TestCase) -> void:
-	t.begin("STALL-01 · 提前写的客人和来的一致；读档不重抽；一趟卖出和预告的一样，钱和东西对得上")
-	var f := _flow("told")
+static func run_sell(t: TestCase) -> void:
+	t.begin("STALL-01 · 每趟每件掷一次：卖出的多少和写的机会对得上，钱和东西对得上，读档重来一样")
+	var f := _flow("sell")
 	var m := f.meta
 	var s := m.stall
-	s.ensure(m)
-	var first := s.next.duplicate()
-	t.eq(first.size(), 3, "三位")
-	var twin := Stall.new()
-	twin.ensure(m)
-	t.eq(twin.next, first, "头一回写的，重进不变")
-	var faces := {}
-	var goods: Array[StringName] = [&"bandage", &"iron_ore", &"honey_jar", &"longsword", &"wild_berry", &"knife", &"bandage_roll"]
-	for n in 60:
-		for k in 3:
-			var inst := ItemInstance.create(f.items.get_def(goods[(n * 3 + k) % goods.size()]), 0)
-			inst.uid = m.allocate_uid()
-			s.grid.try_add(inst)
-		var told := s.visits(m, RATIO)
-		var names := s.next.duplicate()
-		var loaded := _again(f)
-		t.eq(loaded.stall.next, names, "读档：还是这三位")
-		t.eq(loaded.stall.visits(loaded, RATIO).map(func(v: Dictionary) -> Array: return [v["who"], v["pay"], v["items"].map(func(i: ItemInstance) -> int: return i.uid)]),
-			told.map(func(v: Dictionary) -> Array: return [v["who"], v["pay"], v["items"].map(func(i: ItemInstance) -> int: return i.uid)]), "读档：买的也一样")
-		var funds := m.funds
-		var count := s.grid.item_count()
-		var sum := s.after_run(m, "run-%d" % n, RATIO)
-		t.eq(s.last.map(func(v: Dictionary) -> String: return v["who"]), names, "来的就是写的")
-		t.eq(s.last.map(func(v: Dictionary) -> int: return v["pay"]), told.map(func(v: Dictionary) -> int: return v["pay"]), "钱也一样")
-		t.eq([m.funds - funds, count - s.grid.item_count()], [sum.y, sum.x], "进账、少了几件")
-		t.eq(s.next.size(), 3, "又写了三位")
-		for who in s.next:
-			faces[who] = true
-			t.eq(s.next.count(who), 1, "三位不重样")
-		loaded.stall.after_run(loaded, "run-%d" % n, RATIO)
-		t.eq(loaded.stall.next, s.next, "读档后再走这一趟：下一批也一样")
-	t.eq(faces.size(), 6, "六种都来过")
+	for at: float in [0.0, 0.5, 1.0]:
+		var sold := 0
+		var odds := 0.0
+		for n in 60:
+			for x in 5:
+				var inst := _lay(f, &"bandage", x, 0)
+				s.set_ask(inst, roundi(lerpf(Stall.base_of(inst, RATIO), Stall.most_of(inst, RATIO), at)), RATIO)
+				odds += Stall.chance(inst, s.ask_of(inst, RATIO), RATIO) / 300.0
+			var loaded := _again(f) if n < 3 else null
+			var funds := m.funds
+			var sum := s.after_run(m, "run-%s-%d" % [at, n], RATIO)
+			t.eq([m.funds - funds, 5 - s.grid.item_count(), s.last.size()], [sum.y, sum.x, sum.x], "对账")
+			if loaded != null:
+				t.eq([loaded.stall.after_run(loaded, "run-%s-%d" % [at, n], RATIO), loaded.stall.last], [sum, s.last], "读档重来一样")
+			sold += sum.x
+			s.grid.clear()
+		t.check(absf(sold / 300.0 - odds) < 0.1, "标在 %s：卖了 %d / 300，写的 %.2f" % [at, sold, odds])
+	_bye(f)
+
+
+static func run_old_save(t: TestCase) -> void:
+	t.begin("STALL-01 · 旧存档：桌上的东西一件不少、位置不动，照样能卖能收")
+	var f := _flow("old")
+	var a := _lay(f, &"longsword", 0, 0)
+	var b := _lay(f, &"bandage", 4, 3)
+	var d := f.meta.to_dict()
+	d["stall"] = {"grid": f.meta.stall.grid.to_dict(), "next": ["cook", "rags", "child"], "fresh": [b.uid], "last": [{"who": "cook", "got": ["honey_jar"], "pay": 9}]}
+	var m := MetaState.from_dict(JSON.parse_string(JSON.stringify(d)), f.items, f.meta_rules, f.tech_defs)
+	t.eq(m.stall.grid.items().map(func(i: ItemInstance) -> Array: return [i.uid, i.origin]), [[a.uid, Vector2i(0, 0)], [b.uid, Vector2i(4, 3)]], "都在原处")
+	t.eq(m.stall.last, [] as Array[Dictionary], "以前的客人不留")
+	var got := m.stall.grid.get_item(a.uid)
+	t.check(m.stall.ask_of(got, RATIO) > Stall.base_of(got, RATIO), "有价")
+	t.check(InventoryService.transfer_auto(m.stall.grid, a.uid, m.warehouse), "收得回")
 	_bye(f)
 
 
 static func run_limits(t: TestCase) -> void:
-	t.begin("STALL-01 · 不能摆的：锁着、收藏、传说以上、委托要交的、借来的；摆上去再锁的也不卖；东西算进仓外的账")
+	t.begin("STALL-01 · 不能摆的：锁着、收藏、传说以上、包；摆上去再锁的不卖；东西算进仓外的账")
 	var f := _flow("limits")
 	var m := f.meta
 	var it := _put(f, &"bandage")
@@ -164,12 +118,13 @@ static func run_limits(t: TestCase) -> void:
 	m.toggle_favorite(&"bandage")
 	var gold := f.items.get_def(&"frigid_tear")
 	t.eq([gold.rarity, Stall.why_not_kind(gold), m.stall.grid.accepts(gold)], [4, Stall.WHY_RARE, false], "传说")
-	var bag := f.items.get_def(&"rescue_pack_2")
-	t.check(not m.stall.grid.accepts(bag), "包")
+	t.check(not m.stall.grid.accepts(f.items.get_def(&"rescue_pack_2")), "包")
 	var laid := _lay(f, &"bandage", 0, 3)
+	m.stall.set_ask(laid, 1, RATIO)
 	laid.set_locked(true)
-	for who in Stall.WHO:
-		t.eq(_visit(f, who)[0], [], "%s：锁着的不买" % who)
+	for n in 20:
+		m.stall.after_run(m, "locked%d" % n, RATIO)
+	t.check(m.stall.grid.has_item(laid.uid), "锁着的不卖")
 	t.eq(m.uid_count(laid.uid), 1, "桌上的也算一件")
 	var back := _again(f)
 	t.check(back.allocate_uid() > laid.uid, "读档后编号不撞")
@@ -177,114 +132,69 @@ static func run_limits(t: TestCase) -> void:
 	_bye(f)
 
 
-static func run_bought(t: TestCase) -> void:
-	t.begin("STALL-01 · 集市上当天买的这一轮没人要，下一轮照常")
-	var f := _flow("bought")
-	var m := f.meta
-	m.funds = 100000
-	var st: StallDef = null
-	var id := &""
-	for s in Market.stalls():
-		for c: StringName in Market.catalogue(f.market(), f.items, s, Market.level(m)):
-			if id == &"" and Stall.why_not_kind(f.items.get_def(c)) == "" and not BagRack.holds(f.items.get_def(c)):
-				st = s
-				id = c
-	t.check(id != &"", "集市有货")
-	var one := Market.buy_listed(m, f.market(), f.items, st, id)
-	t.eq(Market.buy_listed_n(m, f.market(), f.items, st, id, 2), 2, "一次买两件")
-	t.eq(m.stall.fresh.size(), 3, "三件都记着")
-	m.warehouse.remove(one.uid)
-	t.check(m.stall.grid.try_add(one), "摆得上")
-	t.eq(_again(f).stall.fresh, m.stall.fresh, "读档还记着")
-	m.stall.next.assign([Stall.RAGS])
-	m.stall.after_run(m, "x", RATIO)
-	t.eq([m.stall.last[0]["got"], m.stall.fresh], [[], []], "没人要；过了这一趟就不算刚买的")
-	t.eq(_visit(f, Stall.RAGS)[0], [one.uid], "下一趟卖掉")
-	_bye(f)
-
-
 static func run_closed(t: TestCase) -> void:
-	t.begin("STALL-01 · 撤离不到五次没有桌子，存档不变；不摆摊，出征一趟营地别的都不变；坏存档照样打得开")
+	t.begin("STALL-01 · 撤离不到五次没有桌子；不摆摊，存档一样不差；坏存档照样打得开")
 	var f := _flow("closed")
 	var m := f.meta
 	m.extractions = 4
-	m.stall.ensure(m)
-	t.eq(m.stall.after_run(m, "a", RATIO), Vector2i.ZERO, "没有客人")
-	t.check(not f.stall_open() and not m.to_dict().has("stall"), "不写存档")
+	t.eq(m.stall.after_run(m, "a", RATIO), Vector2i.ZERO, "没开")
+	t.check(not f.stall_open(), "四次")
 	m.extractions = 5
 	t.check(f.stall_open(), "第五次")
-	var before := m.to_dict()
-	m.stall.ensure(m)
+	var before := JSON.stringify(m.to_dict())
 	t.eq(m.stall.after_run(m, "b", RATIO), Vector2i.ZERO, "桌子空着")
-	var after := m.to_dict()
-	t.check(after.has("stall"), "记着客人")
-	after.erase("stall")
-	t.eq(JSON.stringify(after), JSON.stringify(before), "别的一样不差")
-	for bad: Variant in [null, 3, [], {"next": "x", "grid": 1, "fresh": {}, "last": [4]}, {"next": ["cook"], "last": [{"who": "nobody"}]}]:
-		var s := Stall.from_dict(bad, f.items)
-		t.check(s.untouched(), "坏存档：%s" % str(bad))
+	t.eq(JSON.stringify(m.to_dict()), before, "一样不差")
+	for bad: Variant in [null, 3, [], {"grid": 1, "asks": [], "habit": 2, "last": [4]}, {"asks": {"7": 3}, "last": [{"who": "nobody"}]}]:
+		t.check(Stall.from_dict(bad, f.items).untouched(), "坏存档：%s" % str(bad))
 	_bye(f)
 
 
 static func run_settle(t: TestCase) -> void:
 	t.begin("STALL-01 · 真从结算走一遍：钱进账、东西没了、存档里也是；同一局结算两次只卖一次")
 	var f := _flow("settle")
-	var m := f.meta
-	m.stall.ensure(m)
-	m.stall.next.assign([Stall.RAGS, Stall.CHILD, Stall.WALKER])
-	_lay(f, &"bandage", 0, 3)
-	_lay(f, &"longsword", 2, 0)
-	var told := m.stall.visits(m, f.sell_ratio())
-	var sum := 0
-	for v in told:
-		sum += int(v["pay"])
+	for x in 5:
+		for y in 4:
+			f.meta.stall.set_ask(_lay(f, &"bandage", x, y), 1, f.sell_ratio())
 	NodeTrial.enter(f, {"kind": "rest"})
-	m = f.meta
-	t.eq(m.stall.grid.item_count(), 2, "出征：桌上的还在")
+	var m := f.meta
+	t.eq(m.stall.grid.item_count(), 20, "出征：桌上的还在")
 	f.run.travel.clock.total = maxi(1, f.run.travel.clock.total)
 	f.run.fail(&"abandoned")
 	if f.result == null:
 		f._settle_run()
 	t.check(f.formal_run(), "算一次出征")
-	t.eq([m.stall.grid.item_count(), f.stall_sold], [0, Vector2i(2, sum)], "两件都卖了")
+	t.check(f.stall_sold.x > 0 and f.stall_sold.y > 0, "卖了 %s" % f.stall_sold)
+	t.eq(m.stall.grid.item_count(), 20 - f.stall_sold.x, "卖掉的没了")
 	var funds := m.funds
+	var left := m.stall.grid.item_count()
 	var disk := MetaSave.read(f.items, f.meta_path, f.meta_rules, f.tech_defs)
-	t.eq([disk.funds, disk.stall.grid.item_count(), disk.stall.next], [funds, 0, m.stall.next], "和结算一起落了盘")
+	t.eq([disk.funds, disk.stall.grid.item_count(), disk.stall.last], [funds, left, m.stall.last], "和结算一起落了盘")
 	f._settle_run()
 	f._settled = false
 	f.result = null
 	f._settle_run()
-	t.eq(m.funds, funds, "再结算一次：不多卖")
+	t.eq([m.funds, m.stall.grid.item_count()], [funds, left], "再结算一次：不多卖")
 	_bye(f)
 
 
 static func run_economy(t: TestCase) -> void:
-	t.begin("STALL-01 · 来回倒卖不赚：集市买来的，出价最高的客人也给不到本钱")
+	t.begin("STALL-01 · 来回倒卖不赚：标到顶也不高过集市价；买料、打、照最高价卖回不了本")
 	var f := _flow("eco")
-	var rules := f.market()
 	var bad: Array[String] = []
 	for id in f.items.ids():
 		var def := f.items.get_def(id)
-		if Stall.why_not_kind(def) != "":
-			continue
-		var inst := ItemInstance.create(def, 0)
-		var most := maxi(Stall.pay(inst, Stall.PAY_JUDGE, f.sell_ratio()), Stall.pay(inst, Stall.PAY * (1.0 + Stall.COOK_MOST), f.sell_ratio()))
-		if most > Market.price_of(rules, def):
-			bad.append("%s %d>%d" % [id, most, Market.price_of(rules, def)])
+		if Stall.why_not_kind(def) == "":
+			var most := Stall.most_of(ItemInstance.create(def, 0), f.sell_ratio())
+			if most > Market.price_of(f.market(), def):
+				bad.append("%s %d>%d" % [id, most, Market.price_of(f.market(), def)])
 	t.eq(bad, [] as Array[String], "没有一件赚")
 	var inp := EconomyCheck.from_disk(f.items)
-	inp.sell_ratio = f.sell_ratio() * Stall.PAY
-	t.check(EconomyCheck.run(inp)["ok"], "买料、打、照平常价卖：回不了本")
-	inp.sell_ratio = f.sell_ratio() * Stall.PAY * (1.0 + Stall.COOK_MOST)
-	inp.recipes = inp.recipes.filter(func(r: SmithRecipeDef) -> bool: return not ItemStory.tracks(f.items.get_def(r.output)))
-	t.check(EconomyCheck.run(inp)["ok"], "不是装备的，照最高价也回不了本")
-	var sword := _lay(f, &"longsword", 0, 0)
-	ItemStory.begin(sword, ItemStory.FORGE)
-	t.eq(f.meta.stall.choose(f.meta, Stall.JUDGE, RATIO)["pay"], _worth(sword, 1.1), "自己打的装备，识货的只给平常价")
+	inp.sell_ratio = f.sell_ratio() * Stall.FORGED_MOST
+	t.check(EconomyCheck.run(inp)["ok"], "自己打的装备")
 	_bye(f)
 
 
-## AGAIN-01：同一样摆法带着出征三次才有【照上回】；缺的空着，别的不挡就不动；当天买的、锁着的、武器不拿来凑；读档还在；存不上原样放回
+## AGAIN-01：同一样摆法带着出征三次才有【照上回】；缺的空着，别的不挡就不动；锁着的、武器不拿来凑；读档还在；存不上原样放回
 static func run_again(t: TestCase) -> void:
 	t.begin("AGAIN-01 · 小摊照上回摆")
 	var f := _flow("again")
@@ -302,16 +212,14 @@ static func run_again(t: TestCase) -> void:
 	t.eq(cells.map(func(c: Dictionary) -> String: return c["id"]), ["bandage", "iron_ore"], "长剑不记")
 	t.eq(MetaState.from_dict(JSON.parse_string(JSON.stringify(f.meta.to_dict())), f.items, GameFlow.load_meta_rules()).same, f.meta.same, "读档还记得")
 	var ore := _put(f, &"iron_ore")
-	var fresh := _put(f, &"bandage")
-	s.note_bought(fresh.uid)
 	var stick := _lay(f, &"wooden_stick", 0, 0)
 	var p := AgainDesk.plan(f, SameAgain.STALL)
-	t.eq([p["miss"], p["fill"]], [1, {}], "绷带是当天买的，算缺；不出【补齐】")
+	t.eq([p["miss"], p["fill"]], [1, {}], "缺一卷绷带；不出【补齐】")
 	t.check(f.stall_again(), "照着摆")
 	t.check(s.grid.has_item(ore.uid) and ore.origin == Vector2i(2, 1) and s.grid.has_item(stick.uid), "矿石回到老位置，木棍不挡就不动")
 	t.eq(s.gaps_of(cells).size(), 1, "绷带那格还空着")
-	s.fresh.clear()
-	t.check(f.stall_again() and s.gaps_of(cells).is_empty(), "绷带能卖了：补上")
+	_put(f, &"bandage")
+	t.check(f.stall_again() and s.gaps_of(cells).is_empty(), "有绷带了：补上")
 	t.check(not s.grid.has_item(stick.uid) and f.meta.warehouse.has_item(stick.uid), "挡着的木棍收回仓库")
 	_bye(f)
 

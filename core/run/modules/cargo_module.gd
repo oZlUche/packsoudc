@@ -26,6 +26,8 @@ var steps := 0
 var spot: Array = []
 var delivered := false
 var tier := 0
+## 酬劳第几档，出发时定下（[method Cargo.grade_of]）
+var grade := 0
 ## 送到以后能挑的：[{"id", "n"}]
 var pool: Array[Dictionary] = []
 ## 交货的那张纸还没收起来
@@ -72,6 +74,7 @@ func _pick_up(run: RunState) -> void:
 			break
 	for row in run.module_input(ID).get("pool", []):
 		pool.append(row)
+	grade = clampi(int(run.module_input(ID).get("grade", 0)), 0, Cargo.GRADES.size() - 1)
 
 
 func _on_phase(phase: int, _why: StringName) -> void:
@@ -264,7 +267,7 @@ func _arrive(node_id: int) -> void:
 	if tier >= Cargo.WORST:
 		pool.clear()
 	_run.board.remove(uid)
-	_run.wallet.earn(Cargo.pay_of(tier), &"cargo")
+	_run.wallet.earn(Cargo.pay_of(tier, grade), &"cargo")
 	changed_state.emit()
 
 
@@ -288,7 +291,7 @@ func pick(at: int) -> Array[ItemInstance]:
 
 func to_dict() -> Dictionary:
 	return {"cargo": String(cargo), "uid": uid, "to": to, "steps": steps, "spot": spot.duplicate(), "delivered": delivered,
-		"tier": tier, "pool": pool.duplicate(true), "waiting": waiting}
+		"tier": tier, "grade": grade, "pool": pool.duplicate(true), "waiting": waiting}
 
 
 func restore(d: Dictionary) -> void:
@@ -300,6 +303,7 @@ func restore(d: Dictionary) -> void:
 		else [bool(d["spot"][0]), int(d["spot"][1]), int(d["spot"][2]), int(d["spot"][3])]
 	delivered = bool(d.get("delivered", false))
 	tier = clampi(int(d.get("tier", 0)), 0, Cargo.WORST)
+	grade = clampi(int(d.get("grade", 0)), 0, Cargo.GRADES.size() - 1)
 	waiting = bool(d.get("waiting", false))
 	pool.clear()
 	for row in d.get("pool", []):

@@ -328,7 +328,7 @@ func _fixed() -> void:
 		var row: Dictionary = JointNotes.ROWS[id]
 		_row(row["names"]["zh"], StringName(String(row["factions"][0])), "1", _joint(row), row["funds"], JointNotes.REP, 0.0, StringName(String(row["factions"][1])))
 	for id: StringName in Cargo.ROWS:
-		_row(Names.of(items.get_def(id)), Cargo.ROWS[id]["faction"], "1", {"trips": 1.3, "detour": 0.0, "meet": 1.0, "cost": 0.0, "how": "估：占地方，要撤离；坏到底只给 %d" % Cargo.PAY_WORST}, Cargo.PAY, Cargo.REP, 0.0)
+		_row(Names.of(items.get_def(id)), Cargo.ROWS[id]["faction"], "1", {"trips": 1.3, "detour": 0.0, "meet": 1.0, "cost": 0.0, "how": "估：占地方，要撤离；坏到底只给 %d" % Cargo.pay_of(Cargo.WORST)}, Cargo.PAYS[0], Cargo.REPS[0], 0.0)
 
 
 ## 联合委托一趟做齐：能从模拟里看的几样一起看，剩下的照手估的机会乘

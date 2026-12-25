@@ -84,7 +84,7 @@ static func frame_trip(t: TestCase, root: Window) -> void:
 	t.check(flow.step_to(mod.to), "走到收货点")
 	TF.Support.settle(flow)
 	map = game.base()
-	t.eq([mod.delivered, run.wallet.balance - coins], [true, 60], "送到")
+	t.eq([mod.delivered, run.wallet.balance - coins], [true, 90], "送到：声望 25，第二档")
 	t.not_null(map.cargo_sheet(), "弹出来")
 	if map.cargo_sheet() != null:
 		t.eq(range(3).map(func(i: int) -> bool: return map.cargo_sheet().find_child("Pick_%d" % i, true, false) != null), [true, true, true], "三样")
@@ -97,7 +97,7 @@ static func frame_trip(t: TestCase, root: Window) -> void:
 	run.force_extract()
 	flow.resume()
 	t.eq(flow.screen, GameFlow.Screen.RESULT, "→ 结算")
-	t.eq([flow.last_cargo["end"], flow.last_cargo["rep"]], ["delivered", 5], "送到，5 声望")
+	t.eq([flow.last_cargo["end"], flow.last_cargo["rep"]], ["delivered", 6], "送到，6 声望")
 	flow.finish_result()
 	setup = TF._setup(game)
 	t.check(_goods(setup) == null, "交完就不再摆")

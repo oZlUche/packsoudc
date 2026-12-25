@@ -46,8 +46,8 @@ static func of(key: String) -> Variant:
 			return TrophyModule.CLOCK
 		"pass_sec":
 			return Terrain.PASS_SEC
-		"stall_visits":
-			return preload("res://core/meta/front_stall.gd").VISITS
+		"stall_forged":
+			return roundi((preload("res://core/meta/front_stall.gd").FORGED_MOST - 1.0) * 100.0)
 		"stall_size":
 			return _size(preload("res://core/meta/front_stall.gd").SIZE)
 		"pen_flags":

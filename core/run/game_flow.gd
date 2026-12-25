@@ -1882,9 +1882,14 @@ func puzzles_listed() -> bool:
 
 
 #region 营地大集（FAIR-01）
-## 大集开着没有。试玩切片没有
+## 营地有没有大集这回事：试玩切片没有，分批露面的存档得轮到它
+func fair_listed() -> bool:
+	return profile != SliceProfile.SLICE and items != null and Pace.open(meta, "camp_fair")
+
+
+## 大集开着没有
 func fair_open() -> bool:
-	return profile != SliceProfile.SLICE and items != null and CampFair.is_open(meta) and Pace.open(meta, "camp_fair")
+	return fair_listed() and CampFair.is_open(meta)
 
 
 ## 在大集上做一件事（[CampFair] 的一个方法，返回空串 = 成了），当场存盘；存不上整份退回去
@@ -3969,7 +3974,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if not guild.is_empty() and _long_trip(chapter):
 		inputs[GuildModule.ID] = guild     # GUILD-02
 	if layout.any(is_cargo_row):
-		inputs[CargoModule.ID] = {"pool": Cargo.choices(meta, Cargo.faction_of(StringName(String(meta.cargo["id"]))), items, p_seed)}     # CARGO-01
+		var from := Cargo.faction_of(StringName(String(meta.cargo["id"])))
+		inputs[CargoModule.ID] = {"pool": Cargo.choices(meta, from, items, p_seed), "grade": Cargo.grade_of(meta, from)}     # CARGO-01
 	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and _long_trip(chapter):
 		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
 	if BellModule.has(meta) and _long_trip(chapter):

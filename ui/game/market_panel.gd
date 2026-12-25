@@ -85,6 +85,9 @@ var _capacity: PanelContainer
 var _capacity_text: Label
 var _note: PanelContainer = null
 var _restock: PanelContainer = null
+## 离下一回大集还有几次出征（作者 2026-12-24）
+var _fair_note: PanelContainer = null
+var _fair_text: Label = null
 var _views: Array[InventoryView] = []
 var _frames: Array[Control] = []
 ## 作者 2026-12-05：每件货摆在哪个货位（[method spot_order]）
@@ -156,6 +159,11 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_capacity_text = Label.new()
 	_capacity.add_child(_capacity_text)
 	_body.add_child(_capacity)
+	_fair_note = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 4, 12, 4)
+	_fair_note.name = "FairNote"
+	_fair_text = Label.new()
+	_fair_note.add_child(_fair_text)
+	_body.add_child(_fair_note)
 	flow.meta.warehouse.changed.connect(_update_capacity)
 	_stall.stage.resized.connect(_place_capacity)
 	_funds = CoinLabel.make(0, 18)
@@ -235,6 +243,10 @@ func _update_capacity() -> void:
 		free += page.free_cell_count()
 		total += page.usable_cell_count()
 	_capacity_text.text = UiText.t("market.capacity") % [free, total]
+	_fair_note.visible = flow.fair_listed()
+	if _fair_note.visible:
+		var left := CampFair.runs_left(flow.meta)
+		_fair_text.text = UiText.t("fair.on") if flow.fair_open() else UiText.t("fair.until_1") if left == 1 else UiText.t("fair.until") % left
 	_place_capacity()
 
 
@@ -245,6 +257,8 @@ func _place_capacity() -> void:
 	var funds := surface.to_local_rect(surface.layout().get("funds", {}))
 	_capacity.size = _capacity.get_combined_minimum_size()
 	_capacity.position = (surface.position + Vector2(funds.position.x - 18 - _capacity.size.x, funds.get_center().y - _capacity.size.y * 0.5)).round()
+	_fair_note.size = _fair_note.get_combined_minimum_size()
+	_fair_note.position = _capacity.position - Vector2(_fair_note.size.x + 12, 0)
 
 
 func show_stall(id: StringName) -> void:
