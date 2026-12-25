@@ -20,16 +20,21 @@ const LIGHT := Color("f1e3c2")
 ## 深石板上「种不了」的原因、库存不够
 const LACK_INK := Color("ff8a70")
 const CELL := 70.0
-const FIELD_WIDTH := 640.0
+## 16:10 这样偏方的窗口：地里的格子小一圈，右边的表才放得下
+const CELL_NARROW := 62.0
+const NARROW := 1700.0
 ## 表里各列的宽（作物那列占满）：种苗库存、种苗钱、占格、成熟、每株收成、键
-const COL_SEED := 96.0
-const COL_SIZE := 84.0
-const COL_RUNS := 84.0
-const COL_YIELD := 130.0
+const COL_SEED := 84.0
+const COL_SIZE := 72.0
+const COL_RUNS := 72.0
+const COL_YIELD := 112.0
 const COL_FEE := 64.0
+## 名称那列至少多宽：再长就折行，不把别的列挤出屏（16:10 只剩这么多）
+const COL_NAME := 110.0
+const COL_GAP := 8
 const COL_KEY := 118.0
 ## 【种下】【种满】各多宽
-const SOW_W := 84.0
+const SOW_W := 78.0
 const ROW_H := 74.0
 const ICON := 48.0
 const FONT := 18
@@ -48,6 +53,7 @@ var shown_plot := 0
 var group: StringName = Nursery.GROUP_HERB
 var field_view: InventoryView = null
 var _overlay: Control = null
+var _narrow := false
 var _left: VBoxContainer = null     # 左框：片键、地、手艺、收获
 var _head: HBoxContainer = null     # 右框顶上一排：栏键、种到第几片
 var _table: VBoxContainer = null
@@ -75,7 +81,6 @@ func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(row)
 	var field_box := StoneKit.frame(20)
-	field_box.custom_minimum_size.x = FIELD_WIDTH
 	field_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(field_box)
 	_left = UiTheme.vbox(12)
@@ -99,6 +104,13 @@ func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 	_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_table)
 	refresh()
+	resized.connect(func() -> void:     # 换了窗口比例
+		if _narrow != _is_narrow():
+			refresh.call_deferred())
+
+
+func _is_narrow() -> bool:
+	return is_inside_tree() and get_viewport_rect().size.x < NARROW
 
 
 ## 右边那张表滚到哪了（[MetaScreen] 离开再回来要还原）
@@ -117,6 +129,7 @@ func refresh() -> void:
 			c.queue_free()
 	field_view = null
 	_overlay = null
+	_narrow = _is_narrow()
 	var n := flow.meta.nursery
 	shown_plot = clampi(shown_plot, 0, n.fields.size() - 1)
 	if not groups().has(group):
@@ -218,7 +231,7 @@ func _add_field(i: int) -> void:
 	_left.add_child(mid)
 	field_view = InventoryView.make(g, null)
 	field_view.name = "FieldView"
-	field_view.cell_px = CELL
+	field_view.cell_px = CELL_NARROW if _narrow else CELL
 	mid.add_child(field_view)
 	BoardFrame.wrap(field_view)     # 所有棋盘都画外框和格线
 	if drag != null:
@@ -539,7 +552,7 @@ func _add_table(i: int) -> void:
 		for id in FieldGear.ORDER:
 			_table.add_child(_gear_row(id))
 		return
-	var head := UiTheme.hbox(12)
+	var head := UiTheme.hbox(COL_GAP)
 	_table.add_child(head)
 	head.add_child(_cell(UiText.t("nursery.col_crop"), 16, StoneKit.BRASS, 0.0))
 	head.add_child(_cell(UiText.t("nursery.col_seed"), 16, StoneKit.BRASS, COL_SEED))
@@ -554,7 +567,7 @@ func _add_table(i: int) -> void:
 
 ## 表里一行的底：上沿一道细线
 func _row(row_name: String) -> HBoxContainer:
-	var row := UiTheme.hbox(12)
+	var row := UiTheme.hbox(COL_GAP)
 	row.name = row_name
 	row.custom_minimum_size.y = ROW_H
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -587,7 +600,10 @@ func _title(text: String, sub: String, sub_ink: Color, sub_name: String) -> VBox
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(_cell(text, FONT, StoneKit.TEXT, 0.0))
+	col.custom_minimum_size.x = COL_NAME
+	var title := _cell(text, FONT, StoneKit.TEXT, 0.0)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(title)
 	if sub != "":
 		var l := _cell(sub, 15, sub_ink, 0.0)
 		l.name = sub_name

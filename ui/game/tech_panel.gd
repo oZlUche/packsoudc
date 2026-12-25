@@ -15,7 +15,7 @@ signal changed()
 ## 要交的里面有史诗以上的：[MetaScreen] 弹窗问一声，点了确认调 [param go]。[param batch]：`[{"def", "n", "own"}]`
 signal confirm_asked(batch: Array[Dictionary], go: Callable)
 
-const PANEL_WIDTH := 720.0
+const PANEL_WIDTH := 650.0
 ## 详情里正文的宽（框的左右内边距让掉）
 const TEXT_WIDTH := PANEL_WIDTH - 60.0
 ## 作者 10-26：说明板的字大一号、标题加粗
@@ -367,6 +367,8 @@ func _refresh() -> void:
 	_name.text = Names.of(def)
 	_level.text = TechTreeView.level_text(_meta, def)
 	_chip.tooltip_text = _ladder(def, lv)
+	var room := TEXT_WIDTH - 2.0 - _chip.get_combined_minimum_size().x - (14.0 + _track.get_combined_minimum_size().x if _track.visible else 0.0)
+	TextFit.shrink_label(_name, room, UiTheme.sz(NAME_SIZE), BODY_SIZE)     # 英文名长：缩字号，不把板撑出屏
 	_fill_effect(def, lv, tier)
 	_action.visible = tier != null
 	if tier == null:
@@ -710,8 +712,8 @@ class TreeArea:
 	const MAX_SCALE := 1.18
 	const PAPER_SIZE := Vector2(936, 700)
 	const INSET := 72.0
-	## 最小：原大的九成
-	const MIN_SCALE := 0.9
+	## 最小：原大的近九成，16:10 的窗口也放得下右边那块板
+	const MIN_SCALE := 0.89
 
 	var paper: TextureRect
 	var scroll: ScrollContainer
