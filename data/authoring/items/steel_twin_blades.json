@@ -10,12 +10,9 @@
   },
   "shape": [
     "11",
-    "11",
     "11"
   ],
   "rarity": 2,
-  "value": 120,
-  "weight": 16,
   "tags": [
     "weapon",
     "melee",
@@ -25,7 +22,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "damage": 7
+      "damage": 6.0
     },
     "rules": [
       {
