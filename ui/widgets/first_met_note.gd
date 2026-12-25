@@ -190,7 +190,7 @@ func speak() -> bool:
 	return false
 
 
-## 贴着目标摆：右、左、上、下里挑压住东西最少的一边。目标不见了就先藏起来
+## 贴着目标摆：右、左、上、下里挑压住东西最少的一边，四边都压着就看四个角。目标不见了就先藏起来
 func place() -> void:
 	var at: Rect2 = _target.call() if _target.is_valid() else Rect2()
 	visible = at.has_area() and not _covered()
@@ -205,7 +205,9 @@ func place() -> void:
 	var mid := at.get_center() - size * 0.5
 	var best := INF
 	for p: Vector2 in [Vector2(at.end.x + GAP, mid.y), Vector2(at.position.x - GAP - size.x, mid.y),
-			Vector2(mid.x, at.position.y - GAP - size.y), Vector2(mid.x, at.end.y + GAP)]:
+			Vector2(mid.x, at.position.y - GAP - size.y), Vector2(mid.x, at.end.y + GAP),
+			Vector2(at.position.x - GAP - size.x, at.end.y + GAP), at.end + Vector2.ONE * GAP,
+			Vector2(at.position.x - GAP - size.x, at.position.y - GAP - size.y), Vector2(at.end.x + GAP, at.position.y - GAP - size.y)]:
 		var r := Rect2(p.clamp(room.position, (room.end - size).max(room.position)), size)
 		var covered := 0.0
 		for k in keep:
@@ -215,10 +217,10 @@ func place() -> void:
 			global_position = r.position
 
 
-## 这一屏上要点、要看的：键、棋盘、属性签、字
+## 这一屏上要点、要看的：键、棋盘、价签、天秤、店主、属性签、字
 func _in_the_way() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for kind in ["BaseButton", "InventoryView", "StatsStrip", "FoldCard", "Label", "RichTextLabel"]:
+	for kind in ["BaseButton", "InventoryView", "PriceTag", "ShopScale", "NpcBadge", "StatsStrip", "FoldCard", "Label", "RichTextLabel"]:
 		for c: Control in get_parent().find_children("*", kind, true, false):
 			if c.is_visible_in_tree() and not is_ancestor_of(c):
 				out.append(_shown(c))
