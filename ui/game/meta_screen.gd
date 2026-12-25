@@ -135,6 +135,7 @@ func open(payload: Dictionary) -> void:
 	_home_bg = UiTheme.dress_backdrop(_backdrop(), _home_bg_name, "HomeBackdrop", true)     # 每次回基地都要它：留着不重读（重读一张整屏图约 50 ms）
 	_margin = MarginContainer.new()
 	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_margin.theme = UiKit.camp_theme()     # 界面统一（作者 12-25 通过）：营地里的石键画成木键，主档是青铜
 	for side in ["left", "right", "top", "bottom"]:
 		_margin.add_theme_constant_override("margin_" + side, int(MARGIN))
 	add_child(_margin)
