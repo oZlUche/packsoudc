@@ -8,6 +8,8 @@ var skips: Array[String] = []
 var gaps: Array[String] = []
 var failures: Array[String] = []
 var _suite: String = ""
+## 正在跑的这一份：没有收到 t 的摆棋盘帮手也能报失败
+static var _now: TestCase = null
 ## 还在跑真实帧的用例数（wait_ 用例里起协程等帧时 hold()，收尾 release()；运行器等它归零再跑下一个 / 出报告）
 var waiting: int = 0
 
@@ -21,6 +23,7 @@ func release() -> void:
 
 
 func begin(suite: String) -> void:
+	_now = self
 	_suite = suite
 
 
@@ -28,6 +31,14 @@ func check(cond: bool, msg: String) -> void:
 	checks += 1
 	if not cond:
 		failures.append("[%s] %s" % [_suite, msg])
+
+
+## 摆法里有一件摆不下（多半是改了占格）：当场算失败，不许少一件照样往下跑
+static func misplaced(what: Variant) -> void:
+	if _now != null:
+		_now.check(false, "摆不下 %s" % [what])
+	else:
+		push_error("摆不下 %s" % [what])
 
 
 func eq(actual: Variant, expected: Variant, msg: String) -> void:

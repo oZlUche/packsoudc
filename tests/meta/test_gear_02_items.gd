@@ -184,9 +184,9 @@ static func run_balance(t: TestCase) -> void:
 		t.check(absi(mine - peer) <= 10, "%s：%d 胜，对照 %d 胜" % [row[0], mine, peer])
 
 
-## [名字, 带新装备的一套, 带对照的一套]
+## [名字, 带新装备的一套, 带对照的一套]；位置写 null = 自己找地方（长枪横过来才放得下）
 const PAIRS := [
-	["雪绒背心 / 皮甲", [["long_spear", Vector2i.ZERO], ["down_vest", Vector2i(3, 0)]], [["long_spear", Vector2i.ZERO], ["leather_armor", Vector2i(3, 0)]]],
+	["雪绒背心 / 皮甲", [["long_spear", null], ["down_vest", Vector2i(3, 1)]], [["long_spear", null], ["leather_armor", Vector2i(3, 1)]]],
 	["鹿角枪 / 决斗细剑", [["antler_pike", Vector2i.ZERO], ["round_shield", Vector2i(3, 0)]], [["duelist_rapier", Vector2i.ZERO], ["round_shield", Vector2i(3, 0)]]],
 	["鹿角护手 / 反击小盾", [["shortsword", Vector2i.ZERO], ["antler_guard", Vector2i(1, 0)]], [["shortsword", Vector2i.ZERO], ["riposte_buckler", Vector2i(1, 0)]]],
 	["霜杖 / 魔导杖", [["frost_wand", Vector2i.ZERO], ["round_shield", Vector2i(3, 0)]], [["magus_staff", Vector2i.ZERO], ["round_shield", Vector2i(3, 0)]]],

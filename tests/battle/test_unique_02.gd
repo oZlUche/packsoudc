@@ -16,7 +16,7 @@ static func _kit(db: ItemDatabase, rows: Array, hp: float = 200.0, stamina: floa
 	var board := U1._board()
 	for r: Array in rows:
 		if U1._put(board, db, r[0], r[1], r[2] if r.size() > 2 else 0) == null:
-			push_error("摆不下 %s" % r[0])
+			TestCase.misplaced(r[0])
 	return U1._spec(board, hp, stamina, regen)
 
 
@@ -250,7 +250,7 @@ static func run_flame(t: TestCase) -> void:
 static func run_flame_cost(t: TestCase) -> void:
 	t.begin("UNIQUE-02 · 借命灯：一局里靠它打赢扣 1 点体力；剩 1 点时用完就归零战败；没用到、打输了都不多扣")
 	var db := U1._db()
-	var kit := [[&"greatsword", Vector2i(0, 0)], [&"greatsword", Vector2i(2, 0)], [&"greatsword", Vector2i(4, 0)], [&"borrowed_flame", Vector2i(7, 0)]]
+	var kit := [[&"greatsword", Vector2i(0, 0)], [&"greatsword", Vector2i(3, 0)], [&"borrowed_flame", Vector2i(7, 0)]]
 	var c := TestSupport.load_content()
 	for row: Array in [[1.0, true, 5, 4, false], [1.0, true, 1, 0, true], [5000.0, false, 5, 5, false]]:
 		var run := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets, [] as Array[StringName])

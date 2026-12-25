@@ -23,7 +23,7 @@ static func _board(db: ItemDatabase, rows: Array, size: Vector2i = Vector2i(6, 6
 	var g := GridInventory.new(size, 1, false)
 	for r: Array in rows:
 		if not g.place(ItemInstance.create(db.get_def(r[0])), r[1], r[2]):
-			push_error("摆不下 %s" % r[0])
+			TestCase.misplaced(r[0])
 	return g
 
 
