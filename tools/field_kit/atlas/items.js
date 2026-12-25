@@ -398,7 +398,7 @@ const inventory = [
   {"id":"treasure_satchel","name":"百宝囊","kind":"背包","r":3,"mask":"###/###","alts":[]},
   {"id":"turnip","name":"大头菜","kind":"食材","r":0,"mask":"##/##","alts":[]},
   {"id":"twin_axes","name":"双斧","kind":"武器","r":1,"mask":"##/##/##","alts":[],"weight":14,"value":54},
-  {"id":"twin_blades","name":"双刀","kind":"武器","r":1,"mask":"##/##/##","alts":[],"weight":16,"value":61},
+  {"id":"twin_blades","name":"双刀","kind":"武器","r":1,"mask":"##/##","alts":[],"weight":12,"value":48},
   {"id":"unclotting_blood","name":"不凝之血","kind":"素材","r":4,"mask":"#","alts":[]},
   {"id":"undying_ember","name":"不熄余烬","kind":"素材","r":4,"mask":"#","alts":[]},
   {"id":"vanguard_greatsword","name":"压阵巨剑","kind":"武器","r":3,"mask":".#./.#./.#./.#./###/.#.","alts":[],"weight":35,"value":645},

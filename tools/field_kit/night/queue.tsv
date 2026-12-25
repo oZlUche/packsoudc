@@ -379,6 +379,6 @@ batch	id	name	mask	x	y	fill
 057	flaying_hooks	剥皮双钩	##/##/##	0	0	0.95
 057	thunder_bloodthirst_twin_blades	雷纹噬血双刀	##/##/##	2	0	0.95
 057	twin_axes	双斧	##/##/##	4	0	0.95
-057	twin_blades	双刀	##/##/##	6	0	0.95
+057	twin_blades	双刀	##/##	6	0	0.95
 058	viper_twin_stingers	蛇信双刺	##/##/##	0	0	0.95
 058	bone_twin_axes	兽骨双斧	##/##/##	2	0	0.95

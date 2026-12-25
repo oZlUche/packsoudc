@@ -24,6 +24,7 @@ const RETIRED_ITEMS := {
 	&"imperial_sword_earth": {"replace": "imperial_sword"},
 	&"mithril_sword_earth": {"replace": "mithril_sword"},
 	&"bloodletter_earth": {"replace": "bloodletter"},     # 放血刀收成 3 格，不再满足大地赐福的 5 格门槛
+	&"twin_blades_earth": {"replace": "twin_blades"},     # 双刀收回 4 格（作者 12-25），同上
 	# 作者 10-31「棉甲……一件甲的图怎么可能才 1×1，而且也不该给护盾增加护甲，删除这种错误定位的道具」
 	&"gambeson": {"refund": true, "value": 12},
 	&"gambeson_nature": {"refund": true, "value": 30},
@@ -268,9 +269,9 @@ const RESHAPED := {
 	&"twin_axes": "武器长度分档，##/## → ##/##/##",
 	&"twin_axes_brute": "武器长度分档，##/## → ##/##/##",
 	&"twin_axes_sun": "武器长度分档，##/## → ##/##/##",
-	&"twin_blades": "武器长度分档，##/## → ##/##/##",
-	&"twin_blades_brute": "武器长度分档，##/## → ##/##/##",
-	&"twin_blades_sun": "武器长度分档，##/## → ##/##/##",
+	&"twin_blades": "两把匕首交叉（作者 12-25），##/##/## → ##/##",
+	&"twin_blades_brute": "两把匕首交叉（作者 12-25），##/##/## → ##/##",
+	&"twin_blades_sun": "两把匕首交叉（作者 12-25），##/##/## → ##/##",
 	&"veteran_twin_blades": "武器长度分档，##/## → ##/##/##/##",
 	&"veteran_twin_blades_brute": "武器长度分档，##/## → ##/##/##/##",
 	&"veteran_twin_blades_sun": "武器长度分档，##/## → ##/##/##/##",
