@@ -24,7 +24,7 @@ static func _board(db: ItemDatabase, ids: Array) -> GridInventory:
 	var g := GridInventory.new(Vector2i(12, 6), 1, false)
 	for id: String in ids:
 		if not g.try_add(ItemInstance.create(db.get_def(StringName(id))), true):
-			push_error("摆不下 %s" % id)
+			TestCase.misplaced(id)
 	return g
 
 

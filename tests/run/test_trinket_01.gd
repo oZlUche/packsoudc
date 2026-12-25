@@ -25,7 +25,7 @@ static func _board(db: ItemDatabase, rows: Array) -> GridInventory:
 	var g := GridInventory.new(Vector2i(8, 6), 1, false)
 	for r: Array in rows:
 		if not g.place(ItemInstance.create(db.get_def(StringName(String(r[0])))), Vector2i(r[1], r[2]), int(r[3]) if r.size() > 3 else 0):
-			push_error("摆不下 %s" % [r])
+			TestCase.misplaced(r)
 	return g
 
 
@@ -161,7 +161,7 @@ static func run_bell(t: TestCase) -> void:
 	var db := _db()
 	var mine := _board(db, [["leather_armor", 0, 0], ["cracked_bell", 7, 5]])
 	var bare := _board(db, [["leather_armor", 0, 0]])
-	var foe := _board(db, [["greatsword", 0, 0], ["knife", 5, 0], ["leather_armor", 0, 3]])
+	var foe := _board(db, [["greatsword", 0, 0], ["knife", 3, 0], ["leather_armor", 4, 0]])
 	var res := _fight(mine, foe, 60.0)
 	var rings := res.log.filter(func(e: BattleEvent) -> bool: return String(e.payload.get("effect", "")) == StaggerWeapons.EFFECT)
 	t.eq(rings.size(), 1, "只响一次")

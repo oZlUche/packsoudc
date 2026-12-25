@@ -526,25 +526,31 @@ func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 	return shade
 
 
+var _bar_shade: Control = null
+var _bar_guard: Control = null
+
+
 ## 叠层压暗底下的地图：从顶端栏下沿开始压，栏里的读数照样亮着；栏那一条另铺一块透明的挡住鼠标（栏上的键在叠层开着时按不到）。
 ## 界面本身画在栏之上，日晷伸下来的部分会被面板挡住（作者 12-24）
 func _shade_below_bar(alpha: float) -> void:
-	var shade := _shade(alpha)
-	var guard := Control.new()
-	guard.name = "BarGuard"
-	guard.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	guard.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(guard)
-	_fit_shade(shade, guard)
+	_bar_shade = _shade(alpha)
+	_bar_guard = Control.new()
+	_bar_guard.name = "BarGuard"
+	_bar_guard.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_bar_guard.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_bar_guard)
+	_fit_shade()
 	var host := get_tree().get_first_node_in_group(HudHost.GROUP) as HudHost if is_inside_tree() else null
-	if host != null:
-		host.arranged.connect(_fit_shade.bind(shade, guard))     # 栏高跟着内容变；方法 Callable：屏先释放时自己作废
+	if host != null and not host.arranged.is_connected(_fit_shade):     # 同一屏重画（[method _reopen]）只连一次，跟着走的是新的那块遮罩
+		host.arranged.connect(_fit_shade)     # 栏高跟着内容变；方法 Callable：屏先释放时自己作废
 
 
-func _fit_shade(shade: Control, guard: Control) -> void:
+func _fit_shade() -> void:
+	if not is_instance_valid(_bar_shade) or not is_instance_valid(_bar_guard):
+		return
 	var top := HudHost.strip_height_in(get_tree()) if is_inside_tree() else 0.0
-	shade.offset_top = top
-	guard.offset_bottom = top
+	_bar_shade.offset_top = top
+	_bar_guard.offset_bottom = top
 
 
 ## 作者 2026-10-13（地图上的规则卡、暂停、撤离确认没了底，透出地图）：底屏自己弹的小窗也是一块完整石板（[OverlayFrame]），

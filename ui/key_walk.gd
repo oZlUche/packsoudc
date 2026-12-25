@@ -67,6 +67,12 @@ static func _join(tree: SceneTree) -> void:
 		tree.root.add_child(_now)
 
 
+## 还没接上就要退出了：不接了（场景正在拆，根节点接不了新的）
+static func drop_join() -> void:
+	if is_instance_valid(_now) and _now.get_parent() == null:
+		uninstall()
+
+
 ## 拆下来（测试：上一个套件开过整个游戏，别管到下一个套件的键）
 static func uninstall() -> void:
 	if is_instance_valid(_now):
