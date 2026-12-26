@@ -336,6 +336,7 @@ func _on_revealed() -> void:
 		_side.visible = true
 	if is_instance_valid(_continue):
 		_continue.disabled = false
+		KeyWalk.turn_to(_continue)     # 数账时它灰着，框停在了别处
 	if is_instance_valid(_loss):
 		_fill_loss(flow.lost_fight())
 
