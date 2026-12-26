@@ -82,7 +82,7 @@ static func _plates(run: RunState) -> Array[Dictionary]:
 	var core := run.star_core
 	var own := Rules.bag(run, &"star_ruler")
 	if own != null:
-		out.append({"bag": own.uid, "elements": Items.LISTED, "sealed": StarColumns.shut_uids(run), "recolor": {}, "tail": StarColumns.tail(run, own.uid),
+		out.append({"bag": own.uid, "elements": Items.LISTED, "sealed": StarColumns.shut_uids(run), "recolor": StarColumns.prism(run), "tail": StarColumns.tail(run, own.uid),
 			"rows": StarGods.rows(run) + core.plain_rows(), "dist": core.own if StarGods.has(run) else core.Distance.new()})
 	if core.ready_for(run):
 		out.append({"bag": core.active_uid, "elements": core.elements, "sealed": core.sealed, "recolor": core.recolor, "tail": core.tail,

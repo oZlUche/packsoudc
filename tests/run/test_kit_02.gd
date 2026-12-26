@@ -3,6 +3,7 @@
 ## 分光镜挪开立即还原、不动冷却；抄经夹照扣重选次数；整局存读一致；用不上的不进随机池
 extends RefCounted
 
+const Grid := preload("res://core/run/star_grid.gd")
 const K1 := preload("res://tests/run/test_kit_01.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const PREFIX := "kit_02"
@@ -234,6 +235,36 @@ static func run_prism(t: TestCase) -> void:
 	t.eq(tools.tip_line(crystal), UiText.t("kit.prism_away") % UiText.t("kit.star_C"), "悬停写还是火")
 	t.check(s.board.place(prism, spot_, rot_), "放回去")
 	t.eq(_armor(s), lit, "放回去照旧，不用再指定")
+	s.dispose()
+
+
+static func run_prism_plates(t: TestCase) -> void:
+	t.begin("KIT-02 分光镜：占星师的星轨仪和经尺都认，拿开就还原")
+	var c := TestSupport.load_content()
+	var stars := load("res://data/characters/astrologer.tres") as CharacterDef
+	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], stars, [])
+	s.pick_spawn(s.map.entry_ids[0])
+	var plates := StarColumns.plates(s)
+	t.eq(plates.map(func(p: ItemInstance) -> StringName: return p.def.id), [&"star_ruler", &"bag_star_ruler"], "两块盘")
+	t.check(s.items.ids().has(&"split_prism_4"), "分光镜能掉落")
+	var tools := KitModule.of(s).tools
+	for plate in plates:
+		var put: Array[ItemInstance] = []
+		for row: Array in [[&"fire_crystal", Vector2i(0, 0)], [&"ice_crystal", Vector2i(2, 0)], [&"split_prism_4", Vector2i(0, 1)]]:
+			var it := ItemInstance.create(s.items.get_def(row[0]))
+			t.check(s.board.place(it, plate.origin + row[1], 1 if row[0] == &"split_prism_4" else 0), "%s 上放 %s" % [plate.def.id, row[0]])
+			put.append(it)
+		var text := func() -> String: return StarHint._plates(s).filter(func(p: Dictionary) -> bool: return p["bag"] == plate.uid).map(func(p: Dictionary) -> String:
+			return Grid.read(s.board, p["bag"], "ruler", p["elements"], p["sealed"], p["recolor"])[0]["text"])[0]
+		t.eq(text.call(), "CB", "%s：原来火水" % plate.def.id)
+		t.check(tools.set_prism(put[0], "B"), "%s：火改成水" % plate.def.id)
+		t.eq(text.call(), "BB", "%s：读成水水" % plate.def.id)
+		t.check(StarLinesFill.laid_out(s).has("BB"), "%s：【细流】成形" % plate.def.id)
+		s.board.remove(put[2].uid)
+		t.eq(text.call(), "CB", "%s：拿开分光镜还原" % plate.def.id)
+		for it in [put[0], put[1]]:
+			s.board.remove(it.uid)
+		tools.prism_uid = 0     # 一局只认一枚，换下一块盘重来
 	s.dispose()
 
 

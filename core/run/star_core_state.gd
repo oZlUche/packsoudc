@@ -180,8 +180,7 @@ func ready_for(run: RunState) -> bool:
 	if not lent(bag):
 		return false
 	sealed = StarColumns.shut_uids(run)     # BAG-PACK-02：折着的不供星轨
-	var kits := KitModule.of(run)
-	recolor = kits.tools.prism_map() if kits != null and not kits.paused else {}     # KIT-02 分光镜
+	recolor = StarColumns.prism(run)     # KIT-02 分光镜
 	tail = StarColumns.tail(run, active_uid)     # ASTRO-MORE-01 借星
 	_rebuild()
 	recipes.append_array(StarGods.rows(run))     # ASTRO-GOD-01 渎神

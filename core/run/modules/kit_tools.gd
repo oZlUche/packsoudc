@@ -92,7 +92,7 @@ func restore(d: Dictionary) -> void:
 ## 这一局用不上、不该进商店和掉落的：没带星轨仪 → 分光镜；没开【重选】→ 抄经夹
 func hidden_ids(items: ItemDatabase) -> Array:
 	var off: Array[String] = []
-	if _run == null or _run.star_core.borrowed_uid <= 0:
+	if _run == null or StarColumns.plates(_run).is_empty():
 		off.append(PRISM)
 	if _rerolls() <= 0:
 		off.append(FOLDER)
@@ -322,7 +322,7 @@ const StarItems := preload("res://core/inventory/star_items.gd")
 ## 悬停晶石时能改成哪几种（空 = 不列）：带着星轨仪、挨着分光镜、这一局还没指定过
 func prism_options(crystal: ItemInstance) -> Array[String]:
 	var out: Array[String] = []
-	if crystal == null or _run == null or _run.star_core.borrowed_uid <= 0 or prism_uid != 0:
+	if crystal == null or _run == null or StarColumns.plates(_run).is_empty() or prism_uid != 0:
 		return out
 	var own := crystal_letter(crystal.def)
 	var tier := prism_tier_near(crystal)
@@ -334,16 +334,15 @@ func prism_options(crystal: ItemInstance) -> Array[String]:
 	return out
 
 
-## 这枚晶石在星轨上的第几条线（不在 = -1）
+## 这枚晶石在星轨上的第几条线（不在 = -1）。星轨仪、经尺都认（作者 12-26）；一枚晶石只会在一块盘里
 func prism_lane(crystal: ItemInstance) -> int:
-	var core := _run.star_core
-	var bag := _run.board.get_item(core.active_uid)
-	if crystal == null or bag == null:
+	if crystal == null:
 		return -1
-	var lines := Grid.read(_run.board, core.active_uid, String(core.models.get(bag.def.id, "")), core.elements, core.sealed)
-	for i in lines.size():
-		if (lines[i]["uids"] as Array).has(crystal.uid):
-			return i
+	for plate in StarColumns.plates(_run):
+		var lines := Grid.read(_run.board, plate.uid, String(_run.star_core.models.get(plate.def.id, "ruler")), StarItems.LISTED, StarColumns.shut_uids(_run))
+		for i in lines.size():
+			if (lines[i]["uids"] as Array).has(crystal.uid):
+				return i
 	return -1
 
 
@@ -466,7 +465,7 @@ func tip_line(inst: ItemInstance) -> String:
 		PLATE:
 			return UiText.t("kit.used_up") if PLATE_TIERS.has(tier) and rubbed.size() >= int(PLATE_TIERS[tier][1]) else ""
 		PRISM:
-			if _run.star_core.borrowed_uid <= 0:
+			if StarColumns.plates(_run).is_empty():
 				return UiText.t("kit.prism_no_star")
 		FOLDER:
 			if _rerolls() <= 0:
