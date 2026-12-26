@@ -79,4 +79,4 @@
 - [Desktop-3334-83fff9995](Desktop-3334-83fff9995.md) · 星轨加强
 - [Desktop-3362-8eb818a5a](Desktop-3362-8eb818a5a.md) · 六条五枚星轨
 - [Desktop-3393-6c0ce534c](Desktop-3393-6c0ce534c.md) · 部分通过
-- [Desktop-3440-693f1e54f](Desktop-3440-693f1e54f.md) · 选牌复验通过，强度待补
+- [Desktop-3440-693f1e54f](Desktop-3440-693f1e54f.md) · 选牌复验通过，已补战斗胜率
