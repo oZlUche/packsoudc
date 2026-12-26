@@ -75,6 +75,12 @@ static func plates(run: RunState) -> Array[ItemInstance]:
 	return out
 
 
+## 分光镜改过属性的晶石（两块盘都认）：uid → [第几条线, 字母]；读线时传给 [code]star_grid.gd[/code]
+static func prism(run: RunState) -> Dictionary:
+	var kits := KitModule.of(run)
+	return kits.tools.prism_map() if kits != null and not kits.paused else {}
+
+
 ## 盘上的每条线：按顺序的棋盘格
 static func lines(run: RunState, plate: ItemInstance) -> Array:
 	var out: Array = []
