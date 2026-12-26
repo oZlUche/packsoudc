@@ -2611,8 +2611,11 @@ static func tempers_chests(p_chapter: ChapterDef) -> bool:
 
 ## 不花钟的步子：上升风（WEATHER-02）、牌子上的「往前走」（SIGN-01）
 func wire_free_steps() -> void:
-	if weather == Weather.UPDRAFT or map.layout_meta.has(RoadSigns.KEY):
-		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i) or RoadSigns.free_step(self, i)
+	if weather == Weather.UPDRAFT:
+		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i)
+	if map.layout_meta.has(RoadSigns.KEY):
+		travel.sign_free = func(i: MoveIntent) -> bool: return RoadSigns.free_step(self, i)
+		travel.sign_spent = func(i: MoveIntent) -> void: RoadSigns.set_out(self, i)
 
 
 func _wire_events() -> void:
@@ -2812,6 +2815,7 @@ func _wire_events() -> void:
 		RoadSigns.arrive(self, i.to_id)
 		_reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, true))     # 478
+	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoadSigns.turned_back(self, i))
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, false))
 	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: RoleRun.of(self).shop_opened(self, n, s))
 	# 082：技能与信力
