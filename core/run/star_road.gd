@@ -116,6 +116,14 @@ static func step(run: RunState, intent: MoveIntent, mult: int, stars: int) -> Di
 	return out
 
 
+## 前几步的账里往后还有用的那部分：轻着的几件都恢复了，再多走几步也一样
+static func fold(map: MapGraph, stars: int) -> int:
+	var most := 0
+	for row: Array in map.layout_meta.get(LIGHT, []):
+		most = maxi(most, int(row[2]))
+	return mini(floori(stars / float(STEP)), most) * STEP + stars % STEP
+
+
 ## [param cuts] = uid → 轻百分之几。运输架这些已经减过的不再减一遍，只补差的那一截
 static func _relief(run: RunState, cuts: Dictionary) -> int:
 	if cuts.is_empty():

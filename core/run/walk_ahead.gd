@@ -53,7 +53,8 @@ static func from(travel: MapTravel, run: RunState = null) -> WalkAhead:
 	return w
 
 
-func copy() -> WalkAhead:
+## [param travel] 不给就还照原来那份规矩算
+func copy(travel: MapTravel = null) -> WalkAhead:
 	var w := WalkAhead.new()
 	w.total = total
 	w.gone = gone
@@ -65,7 +66,7 @@ func copy() -> WalkAhead:
 	w.star_cut = star_cut
 	w.refund = refund
 	w._from = _from
-	w._travel = _travel
+	w._travel = travel if travel != null else _travel
 	w._run = _run
 	w._cd = _cd
 	w._appointments = _appointments
@@ -74,6 +75,22 @@ func copy() -> WalkAhead:
 	w.debt = debt.duplicate()
 	w._road = _road.duplicate(true)
 	return w
+
+
+## 往后每一步怎么收钱，只看这几样：两份账的 outlook 一样，接着走同样的路就花一样多（没到过的点、没用过的牌子也一样时）。
+## [method step] 多记一样，这里也要多一样；不会再变的数收成同一个，免得同样的账分成许多份
+func outlook() -> Array:
+	var every := _travel.free_step_every
+	var turn := maxi(1, _travel.slow_every) * (2 if _travel.step_waive.is_valid() else 1)
+	return [mini(paid, every) if every > 0 else paid % turn, mini(places, maxi(0, _travel.new_place_every - 1)), cuts, StarRoad.fold(_travel.graph, stars),
+		mini(gone, int(_travel.steps_given.call())) if _travel.steps_given.is_valid() else 0, backs, debt.duplicate()]
+
+
+## 不走回头路时，预览里走过的点和用过的牌子往后都碰不到，忘掉，复制起来也轻。
+## 真到过的点 [method MapTravel.quote] 自己会查；忘掉以后 [method step] 报的探索数不能用
+func forget() -> void:
+	seen.clear()
+	signs.clear()
 
 
 ## 走一步，返回 [method MapTravel.quote] 的账单；多两项：`debt` = 这一步还校钟的，`exploration` = 这一步的探索

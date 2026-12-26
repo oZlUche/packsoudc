@@ -1,10 +1,11 @@
 extends RefCounted
 
+const Roads := preload("res://core/run/guide_roads.gd")
 const MAX_COST: int = 1 << 30
 const MAX_EXPAND: int = 20000
 
 
-static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int, delta: Callable, preferred: int = -1) -> Dictionary:
+static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int, delta: Callable, preferred: int = -1, roads: Roads = null) -> Dictionary:
 	if travel == null or travel.graph == null or not travel.graph.has_node(travel.current_id):
 		return {}
 	var graph: MapGraph = travel.graph
@@ -22,11 +23,13 @@ static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int
 	if targets.is_empty():
 		return {}
 	var candidates: Array[Dictionary] = []
+	if roads == null:
+		roads = Roads.new(travel)
 	for target in targets:
 		var target_node: MapNode = graph.get_node(target)
 		var fee: int = int(target_node.content.get('fee', 0))
 		var shortfall: int = maxi(0, fee - funds) if funds >= 0 else 0
-		var paths: Array[Dictionary] = _collect_paths(travel, travel.current_id, target, MAX_COST, 48, delta, remaining, target_node)
+		var paths: Array[Dictionary] = _collect_paths(travel, target, 48, delta, remaining, target_node, roads)
 		for p in paths:
 			var cand: Dictionary = p.duplicate()
 			cand['fee'] = fee
@@ -70,93 +73,92 @@ static func _public_route(best: Dictionary) -> Dictionary:
 	return result
 
 
-static func _collect_paths(travel: MapTravel, start: int, target: int, budget: int, max_paths: int, delta: Callable, remaining: int, target_node: MapNode) -> Array[Dictionary]:
-	var graph: MapGraph = travel.graph
+## 从现在脚下到 [param target] 最省的几条路，花费不超过最省那条的 1.3 倍，照花费从少到多。
+## 先只找最省的一条定下预算，再正式找；[param roads] 是几个终点共用的路网
+static func _collect_paths(travel: MapTravel, target: int, max_paths: int, delta: Callable, remaining: int, target_node: MapNode, roads: Roads = null) -> Array[Dictionary]:
+	if roads == null:
+		roads = Roads.new(travel)
+	var lead := roads.lead(target)
+	if lead[0] >= Roads.FAR:
+		return []
+	var best := _walk(roads, target, MAX_COST, lead, lead, 1)
+	if best.is_empty() or not _arrival_feasible(travel, best[0]['path'], int(best[0]['cost']), remaining, delta, target_node):
+		return []
 	var out: Array[Dictionary] = []
-	var heap: Array[Dictionary] = []
-	var bounds := _bounds(travel, target)
-	if not bounds.has(start):
-		return out
-	heap.append({'estimate': 0, 'path': [start], 'cost': 0, 'walk': WalkAhead.from(travel)})
-	var expansions: int = 0
-	while not heap.is_empty() and out.size() < max_paths and expansions < MAX_EXPAND:
-		var cur: Dictionary = heap.pop_back()
-		var cur_path: Array = cur['path'] as Array
-		var node: int = int(cur_path.back())
-		if int(cur.estimate) > budget:
+	for found in _walk(roads, target, floori(float(best[0]['cost']) * 1.3), lead, _ranks(travel, roads, target), max_paths):
+		if not _arrival_feasible(travel, found['path'], int(found['cost']), remaining, delta, target_node):
 			break
-		if node == target:
-			var unvisited := _path_unvisited(graph, cur_path)
-			if _arrival_feasible(travel, cur_path, int(cur['cost']), remaining, delta, target_node):
-				budget = mini(budget, floori(float(cur.cost) * 1.3))
-				out.append({'path': cur_path.duplicate(), 'cost': int(cur['cost']), 'unvisited': unvisited})
-			else:
-				break
-			continue
-		for next in _ordinary_neighbors(graph, node):
-			if cur_path.has(next):
-				continue
-			if _is_core_obstacle(graph, next, target):
-				continue
-			var intent: MoveIntent = MapNavigator.resolve_step(graph, node, next)
-			if intent == null or intent.kind != MoveIntent.STEP:
-				continue
-			if not bounds.has(next) or int(cur['cost']) + int(bounds[next]) > budget:
-				continue
-			var walk: WalkAhead = (cur['walk'] as WalkAhead).copy()
-			walk.step(intent)
-			var new_cost := walk.actions()
-			var estimate := new_cost + int(bounds[next])
-			if estimate > budget:
-				continue
-			var new_path: Array = cur_path.duplicate()
-			new_path.append(next)
-			var entry := {'estimate': estimate, 'path': new_path, 'cost': new_cost, 'walk': walk}
-			var slot := heap.bsearch_custom(entry, func(a: Dictionary, b: Dictionary) -> bool: return a.estimate > b.estimate)
-			heap.insert(slot, entry)
-		expansions += 1
+		found['unvisited'] = _path_unvisited(travel.graph, found['path'])
+		out.append(found)
 	return out
 
 
-# 反向计算到终点的下界，只按正向通行规则认边。有免费步时仅用可达性剪枝。
+## 一条条往外走，先走「已花 + [param rank]」少的，同样多的先到先走。[param lead] = 至少还要花几点，超出预算的不走
+static func _walk(roads: Roads, target: int, budget: int, lead: PackedInt32Array, rank: PackedInt32Array, max_paths: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var queues := {rank[0]: [[PackedInt32Array([roads.nodes[0]]), 0, 0]]}
+	var now := rank[0]
+	var expansions := 0
+	while not queues.is_empty() and expansions < MAX_EXPAND:
+		if not queues.has(now):
+			now = int(queues.keys().min())
+		var queue: Array = queues[now]
+		for cur: Array in queue:     # 走着走着同一档又添了，接着往后轮
+			var path: PackedInt32Array = cur[0]
+			var at: int = cur[1]
+			var spent: int = cur[2]
+			if roads.nodes[at] == target:
+				out.append({'path': Array(path), 'cost': spent})
+				if out.size() >= max_paths:
+					return out
+				continue
+			for way: Array in roads.ways[at]:
+				var to: int = way[1]
+				if lead[to] >= Roads.FAR or path.has(way[0]) or roads.blocks(way[0], target):
+					continue
+				var sum := spent + roads.cost_of(at, way, spent)
+				if sum + lead[to] > budget:
+					continue
+				var further := path.duplicate()
+				further.append(way[0])
+				var key := sum + rank[to]
+				if not queues.has(key):
+					queues[key] = []
+				queues[key].append([further, to, sum])
+			expansions += 1
+			if expansions >= MAX_EXPAND:
+				break
+		queues.erase(now)
+	return out
 
-static func _bounds(travel: MapTravel, target: int) -> Dictionary:
-	var graph := travel.graph
+
+## 先走哪条：没有免费步时加上照现在的收法到终点还要几点，有免费步时只看已经花的。
+## 48 条满了就停，所以这个先后会影响指哪条路，不能拿 lead 代替
+static func _ranks(travel: MapTravel, roads: Roads, target: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(roads.nodes.size())
+	if travel.may_step_free():
+		return out
 	var dist := {target: 0}
+	var back := {}
+	for node in travel.graph.node_ids():
+		for intent: MoveIntent in roads.steps_from(node):
+			if not back.has(intent.to_id):
+				back[intent.to_id] = []
+			back[intent.to_id].append([node, roads.least_cost_of(intent)])
 	var pending: Array[int] = [target]
 	while not pending.is_empty():
-		var node: int = pending.pop_back()
-		for edge in graph.edges_of(node):
-			var prev := edge.other(node)
-			if prev != travel.current_id and _is_core_obstacle(graph, prev, target):
+		var node: int = pending.pop_front()
+		for road: Array in back.get(node, []):
+			if road[0] != travel.current_id and roads.blocks(road[0], target):
 				continue
-			var step := MapNavigator.resolve_step(graph, prev, node)
-			if step == null or step.kind != MoveIntent.STEP:
-				continue
-			var cost := int(dist[node])
-			if not travel.may_step_free():
-				cost += travel.least_cost_of(step)
-			if cost < int(dist.get(prev, MAX_COST)):
-				dist[prev] = cost
-				pending.append(prev)
-	return dist
-
-
-static func _ordinary_neighbors(graph: MapGraph, node: int) -> Array[int]:
-	var out: Array[int] = []
-	for next in graph.neighbors(node):
-		var intent: MoveIntent = MapNavigator.resolve_step(graph, node, next)
-		if intent != null and intent.kind == MoveIntent.STEP:
-			out.append(next)
-	out.sort()
+			var cost := int(dist[node]) + int(road[1])
+			if cost < int(dist.get(road[0], MAX_COST)):
+				dist[road[0]] = cost
+				pending.append(road[0])
+	for i in out.size():
+		out[i] = int(dist.get(roads.nodes[i], MAX_COST))
 	return out
-
-
-static func _is_core_obstacle(graph: MapGraph, node: int, target: int) -> bool:
-	if node == target:
-		return false
-	var n: MapNode = graph.get_node(node)
-	return n != null and n.type == StringName('core')
 
 
 static func _path_unvisited(graph: MapGraph, path: Array) -> int:
