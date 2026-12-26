@@ -3,6 +3,7 @@
 extends RefCounted
 
 const PREFIX := "user://night_event_01"
+const Guide := preload("res://core/run/star_guide.gd")
 const M4 := preload("res://tests/run/test_map04_events.gd")
 const E3 := preload("res://tests/run/test_event_more_03.gd")
 const S := preload("res://core/run/sky_events.gd")
@@ -391,3 +392,46 @@ static func run_clear(t: TestCase) -> void:
 	t.eq([_has(run, S.EASY), _spec_hp(run, foe)], [false, hp], "打完一场就没了")
 	NodeTrial.leave(f)
 	NodeTrial.remove_saves(f)
+
+
+## CHK-1225-58：连着算几步的都只免剩下的那几步
+static func run_far_counts(t: TestCase) -> void:
+	t.begin("NIGHT-EVENT-01 · 数星星、折返包、挎包只免那几步：星路和日志袋写的钟，和画路、真走一样")
+	var f := _flow()
+	for s in 6:
+		for kind: String in ["none", "counted", "backs", "fresh"]:
+			var run := _begin(f, RUINS, 0.0, false, &"", 20 + s)
+			run.travel.arrival_gate = Callable()
+			run.travel.on_node_event = Callable()
+			run.travel.new_place_every = 0
+			for i in 6:     # 先走出去几步，留下回头路
+				var next := run.travel.available_moves().filter(func(id: int) -> bool: return not run.map.get_node(id).type in [&"core", &"extract"] and not run.travel.arrivals.has(id))
+				if next.is_empty():
+					break
+				run.step_to(next[0])
+			var used := [0]
+			match kind:
+				"counted":
+					BuffModule.of(run).grant(S.COUNTED)
+				"backs":
+					run.travel.backs_given = func() -> int: return 2 - int(used[0])
+					run.travel.back_spent = func() -> void: used[0] += 1
+				"fresh":
+					run.travel.new_place_every = 3
+					run.travel.new_places = 2
+			var plan := Guide.plan(run.travel, &"extract", -1, -1, Callable())
+			if plan.is_empty():
+				t.check(false, "种子 %d %s：没有路" % [s, kind])
+				continue
+			var path: Array[int] = []
+			path.assign((plan["path"] as Array).slice(1))
+			var drawn := int(ActionPreview.of(run, path)[ActionPreview.ACTIONS])
+			var bag := PackBagModule.new()
+			bag._run = run
+			var least: Dictionary = bag._costs()
+			var best := Guide._collect_paths(run.travel, run.travel.current_id, int(plan["target"]), Guide.MAX_COST, 1, Callable(), -1, run.map.get_node(int(plan["target"])))
+			var from := run.travel.clock.total
+			for id in path:
+				run.step_to(id)
+			t.eq([int(plan["cost"]), run.travel.clock.total - from], [drawn, drawn], "种子 %d %s：星路写的、真走的都和画路一样" % [s, kind])
+			t.eq(int(least[int(plan["target"])]), int(best[0]["cost"]), "种子 %d %s：日志袋写的是最省那条真要花的" % [s, kind])

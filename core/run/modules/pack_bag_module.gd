@@ -445,15 +445,20 @@ func exits() -> Array[Dictionary]:
 	return out
 
 
+## 花得少的在前；一样多时步子少的在前（只免前几步的，步子也是钱）
+static func _nearer(a: Dictionary, b: Dictionary) -> bool:
+	return int(a["cost"]) < int(b["cost"]) or (int(a["cost"]) == int(b["cost"]) and int(a["gone"]) < int(b["gone"]))
+
+
 ## 从脚下到每个点最省的倒计时（按现在的负重和免费步算）
 func _costs() -> Dictionary:
 	var travel := _run.travel
-	var best := {travel.current_id: {"cost": 0, "paid": travel.paid_steps}}
+	var best := {travel.current_id: {"cost": 0, "paid": travel.paid_steps, "places": travel.new_places, "seen": {}, "gone": 0}}
 	var done := {}
 	while true:
 		var at := -1
 		for k: int in best:
-			if not done.has(k) and (at < 0 or int(best[k]["cost"]) < int(best[at]["cost"])):
+			if not done.has(k) and (at < 0 or _nearer(best[k], best[at])):
 				at = k
 		if at < 0:
 			break
@@ -462,10 +467,14 @@ func _costs() -> Dictionary:
 			var intent := MapNavigator.resolve_step(_run.map, at, next)
 			if intent == null or done.has(next):
 				continue
-			var bill := travel.quote(intent, int(best[at]["paid"]), -1, {}, travel.clock.total + int(best[at]["cost"]), int(best[at].get("cuts", 0)), int(best[at].get("stars", 0)))
-			var sum := int(best[at]["cost"]) + int(bill["actions"])
-			if not best.has(next) or sum < int(best[next]["cost"]):
-				best[next] = {"cost": sum, "paid": int(bill["paid"]), "cuts": int(best[at].get("cuts", 0)) + int(bill["cut"]), "stars": int(bill["stars"])}
+			var here: Dictionary = best[at]
+			var bill := travel.quote(intent, int(here["paid"]), int(here["places"]), here["seen"], travel.clock.total + int(here["cost"]), int(here.get("cuts", 0)), int(here.get("stars", 0)), int(here["gone"]), int(here.get("backs", 0)))
+			var seen: Dictionary = (here["seen"] as Dictionary).duplicate()
+			seen[next] = true
+			var there := {"cost": int(here["cost"]) + int(bill["actions"]), "paid": int(bill["paid"]), "cuts": int(here.get("cuts", 0)) + int(bill["cut"]), "stars": int(bill["stars"]),
+				"places": int(bill["new_places"]), "seen": seen, "gone": int(here["gone"]) + 1, "backs": int(bill["backs"])}
+			if not best.has(next) or _nearer(there, best[next]):
+				best[next] = there
 	var out := {}
 	for k: int in best:
 		out[k] = int(best[k]["cost"])
