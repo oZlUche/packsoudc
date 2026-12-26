@@ -80,6 +80,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var cuts := 0
 	var stars := 0
 	var backs := 0
+	var signs := {}     # 前面已经用掉「往前走」的点
 	var star_cut := 0
 	var field: ErosionField = travel.erosion
 	var bands := field.eroded_bands if field != null else -1
@@ -112,7 +113,9 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var dest_node := run.map.get_node(to)
 			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
 			var step_start := total
-			var bill := travel.quote(intent, paid, places, seen, total, cuts, stars, i, backs)
+			var bill := travel.quote(intent, paid, places, seen, total, cuts, stars, i, backs, signs)
+			if bill.get("sign", false):
+				signs[intent.from_id] = true
 			backs = int(bill.backs)
 			stars = int(bill.stars)
 			star_cut += int(bill.star_cut)

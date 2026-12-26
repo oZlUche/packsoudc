@@ -176,6 +176,53 @@ static func run_each(t: TestCase) -> void:
 	FS.cleanup(PREFIX)
 
 
+static func run_onward(t: TestCase) -> void:
+	t.begin("SIGN-01 · 「往前走」只免一次：画的路两次从牌子出发，第二次照收钟；数星星免掉的步不用掉它；被赶回去不褪色")
+	for s in 4:
+		for sky: bool in [false, true]:
+			var f := _flow()
+			var run := _begin(f, CH, s)
+			run.travel.arrival_gate = Callable()
+			run.travel.on_node_event = Callable()
+			var foot := run.travel.current_id
+			var to: int = run.travel.available_moves()[0]
+			var row := {"i": 0, "node": foot, "tiles": [[RoadSigns.ONWARD, 0]], "used": [], "read": true, "reply": "", "char": "marcus"}
+			run.map.layout_meta[RoadSigns.KEY] = {"up": [row]}
+			run.wire_free_steps()
+			for id: int in [foot, to]:
+				run.map.get_node(id).state = MapNode.State.VISITED
+			if sky:
+				run.buff_defs = RunBuffs.load_all()
+				BuffModule.of(run).grant(SkyEvents.COUNTED)
+			run.pen.start(foot)
+			for i in 6:
+				run.pen.add(run.map, to if i % 2 == 0 else foot)
+			var told: Array = run.pen.bill(run)["clock"]
+			var from := run.travel.clock.total
+			var real := []
+			for i in 6:
+				run.step_to(to if i % 2 == 0 else foot)
+				real.append(run.travel.clock.total - from)
+				if i == 0:
+					t.eq((row["used"] as Array).has(RoadSigns.ONWARD), not sky, "种子 %d 头一步：%s" % [s, "数星星免的，木片还在" if sky else "褪色"])
+			t.eq(told, real, "种子 %d：画的和真走一样 %s" % [s, real])
+			t.eq(real, [0, 0, 0, 1, 1, 2] if sky else [0, 1, 2, 3, 4, 5], "种子 %d：各免各的" % s)
+			_end(f)
+	var g := _flow()
+	var back := _begin(g, CH, 1)
+	var at := back.travel.current_id
+	var line := {"i": 0, "node": at, "tiles": [[RoadSigns.ONWARD, 0]], "used": [], "read": true, "reply": "", "char": "marcus"}
+	back.map.layout_meta[RoadSigns.KEY] = {"up": [line]}
+	back.wire_free_steps()
+	back.travel.arrival_gate = func(_i: MoveIntent, _f: bool) -> bool: return true
+	back.travel.step_to(back.travel.available_moves()[0])
+	t.check(back.travel.is_holding() and line["used"] == [], "拦在半路：还没褪")
+	back.travel.cancel_arrival()
+	t.check(line["used"] == [] and not line.has(RoadSigns.GOING), "被赶回去：木片还在")
+	_end(g)
+	FS.cleanup(PREFIX)
+
+
 static func run_care(t: TestCase) -> void:
 	t.begin("SIGN-01 · 「小心」：牌子周围 1 步的「？」写着是什么，揭开和写的一样")
 	var f := _flow()

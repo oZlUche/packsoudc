@@ -11,6 +11,8 @@ extends RefCounted
 const KEY := "road_signs"
 ## 这一趟立过了（接着走下一张图也带着）
 const SPENT := "road_sign_spent"
+## 牌子那一行里：正走着「往前走」免的那一步（猎手拦在半路时跟着存档）
+const GOING := "going"
 const WIDTH := 5
 const KEEP := 2
 const CARE := "care"
@@ -276,15 +278,25 @@ static func take_say(run: RunState) -> Dictionary:
 	return {}
 
 
-## 「往前走」：从牌子这里出发的头一步不花钟。天候已经免了的那一步不算，留给下一步
+## 「往前走」：从牌子这里出发的头一步不花钟
 static func free_step(run: RunState, intent: MoveIntent) -> bool:
 	var row := at(run, intent.from_id)
-	return intent.kind == MoveIntent.STEP and not row.is_empty() and _live(row, ONWARD) and not Weather.climbs(run, intent)
+	return intent.kind == MoveIntent.STEP and not row.is_empty() and _live(row, ONWARD)
+
+
+## 这一步真靠它免了（天候、数星星先免的不算，见 [method MapTravel.quote]）：先记在路上，走到了才褪色，被赶回去不褪
+static func set_out(run: RunState, intent: MoveIntent) -> void:
+	at(run, intent.from_id)[GOING] = true
 
 
 static func moved(run: RunState, intent: MoveIntent) -> void:
-	if free_step(run, intent):
-		(at(run, intent.from_id)["used"] as Array).append(ONWARD)
+	var row := at(run, intent.from_id)
+	if row.erase(GOING):
+		(row["used"] as Array).append(ONWARD)
+
+
+static func turned_back(run: RunState, intent: MoveIntent) -> void:
+	at(run, intent.from_id).erase(GOING)
 
 
 ## 「别信他」：看过牌子以后头一家店，写着每样东西的收购价。同一家店重进还写着

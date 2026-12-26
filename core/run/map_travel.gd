@@ -84,6 +84,9 @@ var backs_given: Callable = Callable()
 var back_spent: Callable = Callable()
 ## WEATHER-02（上升风）：这一步是不是登高一层、不花时间（`func(intent) -> bool`）。[RunState] 设
 var climb_free: Callable = Callable()
+## SIGN-01（牌子上的「往前走」）：从这里出发的这一步免不免（`func(intent) -> bool`）；真靠它免了一次叫 [member sign_spent]。[RunState] 设
+var sign_free: Callable = Callable()
+var sign_spent: Callable = Callable()
 ## RAIN-SNOW-01（下雪）：付过行动点的步子，每第几步多花 1 点（0 = 不多花）。免费的一步连它也免。[RunState] 按天气写
 var slow_every: int = 0
 ## NIGHT-EVENT-01：还有几步不花行动钟：`() -> int`。连着算几步的预览自己减掉前面走过的
@@ -177,6 +180,8 @@ func apply(intent: MoveIntent) -> bool:
 		cut_spent.call()
 	if int(bill.backs) > 0 and back_spent.is_valid():
 		back_spent.call()
+	if bill.get("sign", false) and sign_spent.is_valid():
+		sign_spent.call(intent)
 	if star_taken.is_valid():
 		star_taken.call(intent, bool(bill.star_used))
 	var end_total := clock.total if clock != null else 0
@@ -296,14 +301,17 @@ func least_cost_of(intent: MoveIntent) -> int:
 ## NIGHT-EVENT-01：[param gone] = 预览里这一步之前已经走了几步
 ## STAR-LINES-02：[param stars] = 前几步星轨的账（账单里的 `stars` 接着往下传），`star_cut` = 这一步星轨少花的
 ## BAG-EVEN-02：[param backs] = 前几步已经免过几步回头路（账单里的 `backs` 接着往下传）
+## SIGN-01：[param signs] = 前几步已经用掉牌子的点（账单里的 `sign` = 这一步靠牌子免的）
 ## MAP07-A：[param at] = 迈这一步时的行动钟（连着算几步的预览要给），不给就是现在
-func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0, stars: int = 0, gone: int = 0, backs: int = 0) -> Dictionary:
+func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0, stars: int = 0, gone: int = 0, backs: int = 0, signs: Dictionary = {}) -> Dictionary:
 	var had := new_places if places < 0 else places
 	var fresh := new_place_every > 0 and intent.kind == MoveIntent.STEP and not arrivals.has(intent.to_id) and not seen.has(intent.to_id)
 	var gift := fresh and had + 1 >= new_place_every
 	var led := intent.kind == MoveIntent.STEP and steps_given.is_valid() and int(steps_given.call()) > gone
-	if led or (climb_free.is_valid() and climb_free.call(intent)):     # 天候免的这一步不用掉别的免费步，新地方照数
-		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": had + int(fresh), "spared": false, "cut": 0, "star_used": false, "star_cut": 0, "stars": stars + StarRoad.STEP, "backs": backs}
+	var given: bool = led or (climb_free.is_valid() and climb_free.call(intent))
+	var signed: bool = not given and sign_free.is_valid() and not signs.has(intent.from_id) and sign_free.call(intent)
+	if given or signed:     # 天候、数星星、牌子免的这一步不用掉别的免费步，新地方照数
+		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": had + int(fresh), "spared": false, "cut": 0, "star_used": false, "star_cut": 0, "stars": stars + StarRoad.STEP, "backs": backs, "sign": signed}
 	var now := 0 if gift else had + int(fresh)
 	if gift:     # 这一步由挎包免，不动「熟门熟路」的计数，两样不会挤在同一步上
 		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": false, "cut": 0, "star_used": false, "star_cut": 0, "stars": stars + StarRoad.STEP, "backs": backs}
@@ -385,7 +393,7 @@ func new_places_left() -> int:
 
 ## 有没有会让某一步不花行动点的东西（找路估下界时用）
 func may_step_free() -> bool:
-	return free_step_every > 0 or new_place_every > 0 or climb_free.is_valid() or (backs_given.is_valid() and int(backs_given.call()) > 0) or (steps_given.is_valid() and int(steps_given.call()) > 0)
+	return free_step_every > 0 or new_place_every > 0 or climb_free.is_valid() or sign_free.is_valid() or (backs_given.is_valid() and int(backs_given.call()) > 0) or (steps_given.is_valid() and int(steps_given.call()) > 0)
 
 
 ## 是否满足「赴约」：付费徒步首访自己改过的节点。refund 按 CountdownModule 提供的前后实差。

@@ -183,6 +183,8 @@ static func _updraft_sign(t: TestCase) -> void:
 			r.wire_free_steps()
 			var up := Weather.climbs(r, walk)
 			var cost := int(r.travel.cost_of(walk))
+			if r.travel.quote(walk, r.travel.paid_steps).get("sign", false):
+				RoadSigns.set_out(r, walk)
 			RoadSigns.moved(r, walk)
 			if cost != 0 or (row["used"] as Array).is_empty() != up:
 				t.check(false, "%d → %d：花 %d，用掉 %s" % [id, to, cost, row["used"]])
