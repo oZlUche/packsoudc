@@ -348,6 +348,24 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 		"star_used": star["used"], "star_cut": star_cut, "stars": star["stars"], "backs": backs}
 
 
+## 找路专用的定格：账和现在一样，各处给的规矩同样的问题只问一次。只能拿来 [method quote]，不能走
+func still() -> MapTravel:
+	var out := MapTravel.new(graph, clock, current_id)
+	for p in get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var value: Variant = get(p["name"])
+			out.set(p["name"], _asked_once(value) if value is Callable and (value as Callable).is_valid() else value)
+	return out
+
+
+static func _asked_once(ask: Callable) -> Callable:
+	var told := {}
+	return func(...args: Array) -> Variant:
+		if not told.has(args):
+			told[args] = ask.callv(args)
+		return told[args]
+
+
 ## BAG-HAUL-01：路段的键（不分方向）
 static func seg_key(a: int, b: int) -> String:
 	return "%d:%d" % [mini(a, b), maxi(a, b)]

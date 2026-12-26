@@ -1,6 +1,7 @@
 extends RefCounted
 
 const StarGuide = preload("res://core/run/star_guide.gd")
+const Roads = preload("res://core/run/guide_roads.gd")
 
 const STATE_KEY: String = "star_guide"
 const KIND_EXTRACT: String = "extract"
@@ -11,10 +12,11 @@ static func choices(run: RunState) -> Dictionary:
 	var out: Dictionary = {}
 	if not _eligible(run):
 		return out
-	var extract_plan: Dictionary = AstrologerChart.guide_plan(run, &"extract", -1)
+	var roads := Roads.new(run.travel)
+	var extract_plan: Dictionary = AstrologerChart.guide_plan(run, &"extract", -1, roads)
 	if not extract_plan.is_empty():
 		out[KIND_EXTRACT] = extract_plan
-	var core_plan: Dictionary = AstrologerChart.guide_plan(run, &"core", -1)
+	var core_plan: Dictionary = AstrologerChart.guide_plan(run, &"core", -1, roads)
 	if not core_plan.is_empty():
 		out[KIND_CORE] = core_plan
 	return out

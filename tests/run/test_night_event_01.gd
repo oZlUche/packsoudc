@@ -438,7 +438,7 @@ static func run_far_counts(t: TestCase) -> void:
 			var bag := PackBagModule.new()
 			bag._run = run
 			var least: Dictionary = bag._costs()
-			var best := Guide._collect_paths(run.travel, run.travel.current_id, int(plan["target"]), Guide.MAX_COST, 1, Callable(), -1, run.map.get_node(int(plan["target"])))
+			var best := Guide._collect_paths(run.travel, int(plan["target"]), 1, Callable(), -1, run.map.get_node(int(plan["target"])))
 			var short: Array[int] = []
 			short.assign((best[0]["path"] as Array).slice(1))
 			t.eq(int(least[int(plan["target"])]), int(ActionPreview.of(run, short)[ActionPreview.COUNTDOWN]), "种子 %d %s：日志袋写的是最省那条真扣的倒计时" % [s, kind])
@@ -453,6 +453,58 @@ static func _owe(run: RunState) -> void:
 	var bell := BellModule.new()
 	run.install_module(bell)
 	bell.parts = [2, 1] as Array[int]
+
+
+## 星路找路改快以后，和老老实实把每条路走一遍挑出来的一样
+static func run_far_same(t: TestCase) -> void:
+	t.begin("星路找路：剪掉走不到的岔路，指的路和写的钟不变")
+	var f := _flow()
+	for s in 2:
+		for kind: String in ["none", "every", "fresh", "climb"]:
+			var run := _begin(f, &"thunder_ridge", 0.0, false, &"", 20 + s)
+			run.travel.free_step_every = 3 if kind == "every" else 0
+			run.travel.new_place_every = 3 if kind in ["fresh", "climb"] else 0
+			if kind == "climb":     # 免费的一步也数新地方：来回走不会没完没了
+				run.travel.climb_free = func(i: MoveIntent) -> bool: return (i.from_id + i.to_id) % 3 == 0
+			var most := -1
+			var best: Array[Dictionary] = []
+			while best.is_empty() and most < 60:
+				most += 1
+				_every_way(run, [run.travel.current_id], WalkAhead.from(run.travel), most, best)
+			most = floori(most * 1.3)
+			best.clear()
+			_every_way(run, [run.travel.current_id], WalkAhead.from(run.travel), most, best)
+			t.check(best.size() > 0 and best.size() <= 48, "种子 %d %s：有路，也没多到要截断" % [s, kind])
+			if best.is_empty():
+				continue
+			for way in best:
+				way["fee_shortfall"] = 0
+			Guide._sort_candidates(best)
+			var plan := Guide.plan(run.travel, &"extract", -1, -1, Callable())
+			t.eq([plan.get("path"), plan.get("cost")], [best[0]["path"], best[0]["cost"]], "种子 %d %s" % [s, kind])
+
+
+static func _every_way(run: RunState, path: Array, walk: WalkAhead, most: int, out: Array[Dictionary]) -> void:
+	var here: int = path.back()
+	if run.map.get_node(here).type == &"extract" and path.size() > 1:
+		out.append({"path": path, "cost": walk.actions(), "unvisited": Guide._path_unvisited(run.map, path)})
+	for next in run.map.neighbors(here):
+		var way := MapNavigator.resolve_step(run.map, here, next)
+		if path.has(next) or way == null or way.kind != MoveIntent.STEP or run.map.get_node(next).type == &"core":
+			continue
+		var on := walk.copy()
+		on.step(way)
+		if on.actions() <= most:
+			_every_way(run, path + [next], on, most, out)
+
+
+## 岔路多的图上，以前走到一半就放弃，会说没有路
+static func run_far_reach(t: TestCase) -> void:
+	t.begin("星路找路：岔路多、有免费步时也找得完")
+	var f := _flow()
+	var run := _begin(f, &"clockwork_hourglass", 0.0, false, &"", 22)
+	run.travel.free_step_every = 3
+	t.check(not Guide.plan(run.travel, &"extract", 12, 0, Callable()).is_empty(), "时间够走到出口，指得出路")
 
 
 ## 时间只够走到、不够还校钟的出口，星路不再指过去
