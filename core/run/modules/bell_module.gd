@@ -45,6 +45,7 @@ func install(run: RunState) -> void:
 	run.hooks.register(&"owe_time", owe)
 	if run.travel != null:
 		run.travel.debt_due = pay_step
+		run.travel.debt_parts = parts_left
 
 
 ## 欠 [param n] 点怎么分
@@ -57,6 +58,10 @@ static func split(n: int) -> Array[int]:
 	if second > 0:
 		out.append(second)
 	return out
+
+
+func parts_left() -> Array[int]:
+	return parts
 
 
 func owed() -> int:
@@ -153,4 +158,5 @@ func restore(d: Dictionary) -> void:
 func dispose() -> void:
 	if _run != null and _run.travel != null:
 		_run.travel.debt_due = Callable()
+		_run.travel.debt_parts = Callable()
 	super()

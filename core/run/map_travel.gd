@@ -64,6 +64,8 @@ var free_step_every: int = 0
 var step_mult: Callable = Callable()
 ## BELL-01：`func(intent: MoveIntent) -> int`，这一步顺带还几点欠着的时间（[BellModule] 设）。不算这一步自己的花费（[member last_cost]）
 var debt_due: Callable = Callable()
+## 还欠着的分几步还（`func() -> Array[int]`），[WalkAhead] 预告用
+var debt_parts: Callable = Callable()
 ## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total) -> int`，total = 迈这一步时的行动钟）。免费的一步连它也免。[HullModule] 写
 var step_extra: Callable = Callable()
 ## HUNTER-04：羊群占着的点，走过去多花几点（`func(to_id) -> int`）。免费的一步连它也免。[HunterSystem] 写

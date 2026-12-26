@@ -394,12 +394,12 @@ static func run_clear(t: TestCase) -> void:
 	NodeTrial.remove_saves(f)
 
 
-## CHK-1225-58：连着算几步的都只免剩下的那几步
+## CHK-1225-58、59：连着算几步的都用 [WalkAhead]，写的钟和真走一样
 static func run_far_counts(t: TestCase) -> void:
-	t.begin("NIGHT-EVENT-01 · 数星星、折返包、挎包只免那几步：星路和日志袋写的钟，和画路、真走一样")
+	t.begin("NIGHT-EVENT-01 · 数星星、折返包、挎包只免那几步，校钟室欠的头两步还，进阶多扣：星路和日志袋写的钟，和画路、真走一样")
 	var f := _flow()
 	for s in 6:
-		for kind: String in ["none", "counted", "backs", "fresh"]:
+		for kind: String in ["none", "counted", "backs", "fresh", "bell", "hard", "all"]:
 			var run := _begin(f, RUINS, 0.0, false, &"", 20 + s)
 			run.travel.arrival_gate = Callable()
 			run.travel.on_node_event = Callable()
@@ -419,19 +419,52 @@ static func run_far_counts(t: TestCase) -> void:
 				"fresh":
 					run.travel.new_place_every = 3
 					run.travel.new_places = 2
+				"bell":
+					_owe(run)
+				"hard":
+					run.difficulty = f.difficulty_of(&"ascension_10")
+				"all":
+					run.difficulty = f.difficulty_of(&"ascension_10")
+					_owe(run)
+					BuffModule.of(run).grant(S.COUNTED)
 			var plan := Guide.plan(run.travel, &"extract", -1, -1, Callable())
 			if plan.is_empty():
 				t.check(false, "种子 %d %s：没有路" % [s, kind])
 				continue
 			var path: Array[int] = []
 			path.assign((plan["path"] as Array).slice(1))
-			var drawn := int(ActionPreview.of(run, path)[ActionPreview.ACTIONS])
+			var told := ActionPreview.of(run, path)
+			var drawn := int(told[ActionPreview.ACTIONS])
 			var bag := PackBagModule.new()
 			bag._run = run
 			var least: Dictionary = bag._costs()
 			var best := Guide._collect_paths(run.travel, run.travel.current_id, int(plan["target"]), Guide.MAX_COST, 1, Callable(), -1, run.map.get_node(int(plan["target"])))
+			var short: Array[int] = []
+			short.assign((best[0]["path"] as Array).slice(1))
+			t.eq(int(least[int(plan["target"])]), int(ActionPreview.of(run, short)[ActionPreview.COUNTDOWN]), "种子 %d %s：日志袋写的是最省那条真扣的倒计时" % [s, kind])
 			var from := run.travel.clock.total
+			var left := CountdownModule.of(run).left()
 			for id in path:
 				run.step_to(id)
-			t.eq([int(plan["cost"]), run.travel.clock.total - from], [drawn, drawn], "种子 %d %s：星路写的、真走的都和画路一样" % [s, kind])
-			t.eq(int(least[int(plan["target"])]), int(best[0]["cost"]), "种子 %d %s：日志袋写的是最省那条真要花的" % [s, kind])
+			t.eq([int(plan["cost"]), run.travel.clock.total - from, left - CountdownModule.of(run).left()], [drawn, drawn, int(told[ActionPreview.COUNTDOWN])], "种子 %d %s：星路写的、真走的都和画路一样" % [s, kind])
+
+
+static func _owe(run: RunState) -> void:
+	var bell := BellModule.new()
+	run.install_module(bell)
+	bell.parts = [2, 1] as Array[int]
+
+
+## 时间只够走到、不够还校钟的出口，星路不再指过去
+static func run_far_closes(t: TestCase) -> void:
+	t.begin("CHK-1225-59 · 还了校钟就赶不上关门的出口，星路不指")
+	var f := _flow()
+	var run := _begin(f, RUINS, 0.0, false, &"", 21)
+	for id in run.map.node_ids():
+		run.map.get_node(id).content.erase("closes_at")
+	var plan := Guide.plan(run.travel, &"extract", 99, -1, Callable())
+	var cost := int(plan["cost"])
+	t.eq(int(Guide.plan(run.travel, &"extract", cost + 1, -1, Callable()).get("cost", -1)), cost, "没欠：刚好赶得上")
+	_owe(run)
+	t.check(Guide.plan(run.travel, &"extract", cost + 1, -1, Callable()).is_empty(), "欠 3 点：赶不上，不指")
+	t.eq(int(Guide.plan(run.travel, &"extract", cost + 4, -1, Callable()).get("cost", -1)), cost + 3, "多 3 点又赶得上，花的也多 3 点")

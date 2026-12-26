@@ -101,29 +101,13 @@ static func _escape(r: RunState, prefix: Array, exits: Array, blocked: Array) ->
 		if leg.is_empty():
 			continue
 		var path := prefix+leg.slice(1)
-		var at := r.travel.clock.total
-		var paid := r.travel.paid_steps
-		var places := r.travel.new_places
-		var cuts := 0
-		var stars := 0
-		var backs := 0
-		var signs := {}
-		var seen := {}
+		var walk := WalkAhead.from(r.travel)
 		for i in range(1,path.size()):
-			var bill := r.travel.quote(MapNavigator.resolve_step(r.map,path[i-1],path[i]),paid,places,seen,at,cuts,stars,i-1,backs,signs)
-			backs = int(bill.backs)
-			if bill.get("sign", false):
-				signs[path[i-1]] = true
-			stars = int(bill.stars)
-			cuts += int(bill.cut)
-			at += int(bill.actions)
+			walk.step(MapNavigator.resolve_step(r.map,path[i-1],path[i]))
 			# 为首次到访的普通遭遇预留一行动，不从玩家实际余额扣除。
 			if i < path.size()-1 and path.find(path[i]) == i:
-				at += 1
-			paid = bill.paid
-			places = bill.new_places
-			seen[path[i]] = true
-		if cd != null and cd.has_countdown() and cd.spent_at(at) >= cd.limit()-maxi(0,PaidExtracts.closes_at(r.map.get_node(id))):
+				walk.wait(1)
+		if cd != null and cd.has_countdown() and cd.spent_at(walk.total) >= cd.limit()-maxi(0,PaidExtracts.closes_at(r.map.get_node(id))):
 			continue
 		return path
 	return []

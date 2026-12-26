@@ -73,15 +73,7 @@ static func waiting(run: RunState, actions: int) -> Dictionary:
 
 static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int], wait_cost: int = 0) -> Dictionary:
 	var travel := run.travel
-	var seen := travel.arrivals.duplicate()
-	var total := travel.clock.total if travel.clock != null else 0
-	var paid := travel.paid_steps
-	var places := travel.new_places
-	var cuts := 0
-	var stars := 0
-	var backs := 0
-	var signs := {}     # 前面已经用掉「往前走」的点
-	var star_cut := 0
+	var walk := WalkAhead.from(travel, run)
 	var field: ErosionField = travel.erosion
 	var bands := field.eroded_bands if field != null else -1
 	var next_at := field.next_at_action if field != null else 0
@@ -89,56 +81,25 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var vit_left := run.vitality.current if run.vitality != null else 0
 	var out := {COUNTDOWN: -1, ACTIONS: 0, STEPS: intents.size(), DISTANCE: 0, DISCOVERIES: 0, EXPLORATION: 0, LOAD_MULT: maxi(1, travel.action_cost_mult), VITALITY: 0, VITALITY_MAYBE: 0,
 		MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0, HUNTERS: [] as Array[String], CHILL: [], BURNED: [] as Array[String]}
-	var start_total := total
 	var cd := CountdownModule.of(run)
-	var appointment_used := travel.appointment_used
-	var road: Dictionary = RoleRun.of(run).step_state(run)
-	var arrival_refund := 0
 	var chill := ChillModule.of(run)
-	var bell := BellModule.of(run)
-	var debt: Array[int] = []
-	if bell != null:
-		debt.assign(bell.parts)
 	var cold := {}
 	var cold_cost := 0
 	var socks := OldMapEvents.sock_steps(run)
 	var soles := BootsRun.dry_left(run) if wait_cost == 0 else 0     # FUSE-01：踩水靴
 	var cover := run.vitality.cover if run.vitality != null else 0     # TECH-TREE-02：余粮先抵
-	total += wait_cost
+	walk.wait(wait_cost)
 	for i in path.size():
 		var to := path[i]
 		var stops: Array[int] = []
 		if wait_cost == 0:
 			var intent := intents[i]
-			var dest_node := run.map.get_node(to)
-			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
-			var step_start := total
-			var bill := travel.quote(intent, paid, places, seen, total, cuts, stars, i, backs, signs)
-			if bill.get("sign", false):
-				signs[intent.from_id] = true
-			backs = int(bill.backs)
-			stars = int(bill.stars)
-			star_cut += int(bill.star_cut)
-			cuts += int(bill.cut)
-			paid = bill.paid
+			var bill := walk.step(intent)
 			if (bill.spared or bill.star_used) and intents.size() == 1:
 				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了；STAR-LINES-02：压舱
-			places = bill.new_places
-			total += int(bill.actions)
-			var step_end := total
-			var repay := BellModule.due(debt, intent)
-			debt.assign(repay[1])
-			total += int(repay[0])
-			out[BELL] = int(out.get(BELL, 0)) + int(repay[0])
-			if cd != null:
-				var ticket := cd.road_quote(intent, not seen.has(to), step_start, step_end, road)
-				if not ticket.is_empty():
-					arrival_refund += maxi(0, RoleRun.of(run).step_commit(road, ticket))
-			if cd != null and cd.has_countdown() and dest_node != null and intent.kind == MoveIntent.STEP and first_visit and dest_node.content != null and dest_node.content.get("recharted", false) == true and int(bill.actions) > 0 and appointment_used < cd.appointment_rank():
-				arrival_refund += int(cd.spent_delta(step_start, step_end))
-				appointment_used += 1
+			out[BELL] = int(out.get(BELL, 0)) + int(bill.debt)
 			out[DISTANCE] += int(bill.distance)
-			out[EXPLORATION] += MapTravel.register_arrival(intent, seen)
+			out[EXPLORATION] += int(bill.exploration)
 			stops.append_array(intent.passes_through)
 			if chill != null:
 				cold = chill.forecast(intent, cold)
@@ -146,7 +107,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				cover -= spared
 				cold_cost += int(cold["vitality"]) - spared
 		if field != null and field.mechanic != null:
-			while bands < field.max_band and field.counted(total) >= next_at:
+			while bands < field.max_band and field.counted(walk.total) >= next_at:
 				bands += 1
 				next_at += maxi(1, field.mechanic.interval_actions)
 			stops.append(to)
@@ -170,15 +131,15 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				vit_left -= int(hit[VITALITY])
 				out[ITEM_LAYER] = maxi(int(out[ITEM_LAYER]), int(hit[ITEM_LAYER]))
 				out[ITEM_LOSS] = maxi(int(out[ITEM_LOSS]), int(hit[ITEM_LOSS]))
-	out[DISCOVERIES] = seen.size() - travel.arrivals.size()
-	out[CUTS] = cuts
-	out[STARS] = star_cut
+	out[DISCOVERIES] = walk.seen.size() - travel.arrivals.size()
+	out[CUTS] = walk.cuts
+	out[STARS] = walk.star_cut
 	if wait_cost > 0:
 		out[ITEM_LAYER] = 0
 		out[LOAD_MULT] = 1
-	out[ACTIONS] = total - start_total
+	out[ACTIONS] = walk.actions()
 	if cd != null and cd.has_countdown():
-		out[COUNTDOWN] = maxi(0, cd.spent_at(total) - cd.spent_at(start_total) - arrival_refund)
+		out[COUNTDOWN] = walk.countdown()
 	if not cold.is_empty() and (int(cold["level"]) != chill.level or cold_cost > 0):
 		out[CHILL] = [chill.level, int(cold["level"]), cold_cost]
 	if int(cold.get("spared", 0)) > 0:
