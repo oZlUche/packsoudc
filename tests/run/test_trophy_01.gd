@@ -2,6 +2,8 @@
 ## 不搬时打完首领和以前一样；接着走之前先送回营
 extends RefCounted
 
+const Guide := preload("res://core/run/star_guide.gd")
+
 const Link := preload("res://tests/run/test_link_01.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 
@@ -94,6 +96,93 @@ static func run_pendulum(t: TestCase) -> void:
 	_add(mid, &"knife", Vector2i(0, 0))
 	_step(mid, 4)
 	t.eq([TrophyModule.of(mid).held().origin, TrophyModule.of(mid).swing_blocked()], [Vector2i(4, 0), false], "正中不动，也不算撞")
+
+
+## 真走：侵蚀、地点事件、猎手都关掉，只留「走了」那一下
+static func _bare(r: RunState) -> void:
+	r.travel.retained_erosion = null
+	r.travel.on_node_event = Callable()
+	r.travel.arrival_gate = func(i: MoveIntent, _first: bool) -> bool:
+		r.walking.emit(i)
+		return false
+
+
+## 几条 [param n] 步、不走回头路、不进首领的路；岔口从 [param turn] 挑起
+static func _road(r: RunState, n: int, turn: int, path: Array[int] = []) -> Array[int]:
+	if path.size() == n:
+		return path
+	var at: int = path.back() if not path.is_empty() else r.travel.current_id
+	var nexts := r.map.neighbors(at)
+	for i in nexts.size():
+		var to: int = nexts[(i + turn) % nexts.size()]
+		if path.has(to) or to == r.travel.current_id or r.map.get_node(to).type == &"core":
+			continue
+		var got := _road(r, n, turn, path + ([to] as Array[int]))
+		if not got.is_empty():
+			return got
+	return [] as Array[int]
+
+
+static func run_pendulum_ahead(t: TestCase) -> void:
+	t.begin("CHK-1225-60 · 钟摆被挡住：画路、星路、日志袋只在真会撞的那几步多算 1 点，和真走一样")
+	var c := _content()
+	for steps in 4:
+		for turn in 3:
+			var r := _haul(t, c, &"clockwork_hourglass")
+			_add(r, &"knife", Vector2i(8, 0))
+			_bare(r)
+			TrophyModule.of(r).steps = steps
+			var path := _road(r, 7, turn)
+			if turn > 0:
+				var plan := Guide.plan(r.travel, &"extract", -1, -1, Callable())
+				path.assign((plan["path"] as Array).slice(1))
+				var bag := PackBagModule.new()
+				bag._run = r
+				if turn == 1:
+					t.eq(int(plan["cost"]), int(ActionPreview.of(r, path)[ActionPreview.ACTIONS]), "攒了 %d 步：星路和画路一样" % steps)
+				else:
+					var target := r.map.get_node(int(plan["target"]))
+					var best := Guide._collect_paths(r.travel, target.id, 1, Callable(), -1, target)
+					path.assign((best[0]["path"] as Array).slice(1))
+					t.eq(int(bag._costs()[target.id]), int(ActionPreview.of(r, path)[ActionPreview.COUNTDOWN]), "攒了 %d 步：日志袋写的是最省那条" % steps)
+			var told := int(ActionPreview.of(r, path)[ActionPreview.ACTIONS])
+			var from := r.travel.clock.total
+			for id in path:
+				r.travel.step_to(id)
+			t.eq(told, r.travel.clock.total - from, "攒了 %d 步，第 %d 条路" % [steps, turn])
+			@warning_ignore("integer_division")
+			t.check(told >= path.size() + (steps + path.size()) / 4, "撞的那几下算进去了")
+
+
+static func run_slab_ahead(t: TestCase) -> void:
+	t.begin("CHK-1225-62 · 搬着冰：走之前就说清寒意会到几级、扣几点体力，满级和路过休息点也对")
+	var c := _content()
+	var top := 0
+	var hurt := 0
+	for steps in 4:
+		for level in [0, 2, 99]:
+			for turn in 2:
+				var r := _haul(t, c, &"frozen_ford")
+				_bare(r)
+				var chill := ChillModule.of(r)
+				chill.level = mini(level, chill.rule.max_level)
+				TrophyModule.of(r).steps = steps
+				var was := chill.level
+				var path := _road(r, 6, turn)
+				for id in path:
+					r.map.get_node(id).type = &"combat"
+				if turn == 1:
+					r.map.get_node(path[3]).type = &"rest"
+				var told: Array = ActionPreview.of(r, path)[ActionPreview.CHILL]
+				var vit := r.vitality.current
+				for id in path:
+					r.travel.step_to(id)
+					chill._on_arrived(id, true)
+				var real: Array = [was, chill.level, vit - r.vitality.current]
+				t.eq(told if not told.is_empty() else [was, was, 0], real, "攒了 %d 步，寒意 %d 级，第 %d 条路" % [steps, was, turn])
+				top = maxi(top, chill.level - was)
+				hurt = maxi(hurt, int(real[2]))
+	t.check(top >= 3 and hurt >= 3, "真的连升过几级，也扣过体力")
 
 
 static func run_anvil(t: TestCase) -> void:

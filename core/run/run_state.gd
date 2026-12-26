@@ -1909,7 +1909,7 @@ func refresh_encumbrance() -> void:
 
 ## TECH-TUNE-01：配重扣Ⅲ —— 有一只包平衡着、留着没减重时，从脚下走出的下一次超重移动不多花（每趟一次）
 func _step_spare(intent: MoveIntent) -> bool:
-	return not ballast_spent and intent != null and travel != null and intent.from_id == travel.current_id and BagTune.spare_ready(board)
+	return not ballast_spent and intent != null and BagTune.spare_ready(board)
 
 
 func _spend_spare() -> void:

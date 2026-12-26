@@ -66,8 +66,11 @@ var step_mult: Callable = Callable()
 var debt_due: Callable = Callable()
 ## 还欠着的分几步还（`func() -> Array[int]`），[WalkAhead] 预告用
 var debt_parts: Callable = Callable()
-## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total) -> int`，total = 迈这一步时的行动钟）。免费的一步连它也免。[HullModule] 写
+## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total, foot) -> int`，total = 迈这一步时的行动钟，foot = 预览里前面已经走过几段）。
+## 免费的一步连它也免。[HullModule]、[TrophyModule] 写
 var step_extra: Callable = Callable()
+## [member step_extra] 按走过几段轮着来的，几段一轮（0 = 不看走过几段）。[TrophyModule] 写
+var extra_every: int = 0
 ## HUNTER-04：羊群占着的点，走过去多花几点（`func(to_id) -> int`）。免费的一步连它也免。[HunterSystem] 写
 var crowd: Callable = Callable()
 ## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
@@ -93,6 +96,9 @@ var sign_spent: Callable = Callable()
 var slow_every: int = 0
 ## NIGHT-EVENT-01：还有几步不花行动钟：`() -> int`。连着算几步的预览自己减掉前面走过的
 var steps_given: Callable = Callable()
+## 预览里前几步到过的点、走过的路段：见 [method suppose]，[method walks_back] 当成已经走过
+var _ahead_seen: Dictionary = {}
+var _ahead_walked: Dictionary = {}
 ## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
 var walked: Dictionary = {}
 ## 136：上一次免费之后付过行动点的步数（走一步 / 传送都算；原地等待不算）。跟着存档
@@ -197,10 +203,7 @@ func apply(intent: MoveIntent) -> bool:
 	# 4. 目的地（与途经点）的惩罚
 	current_id = intent.to_id
 	history.append(intent.to_id)
-	if intent.kind == MoveIntent.STEP:
-		var chain := _chain(intent)
-		for i in chain.size() - 1:
-			walked[seg_key(chain[i], chain[i + 1])] = true
+	tread(intent, walked)
 	if erosion != null:
 		for id in intent.passes_through:
 			_settle_penalty(graph.get_node(id))
@@ -304,8 +307,10 @@ func least_cost_of(intent: MoveIntent) -> int:
 ## STAR-LINES-02：[param stars] = 前几步星轨的账（账单里的 `stars` 接着往下传），`star_cut` = 这一步星轨少花的
 ## BAG-EVEN-02：[param backs] = 前几步已经免过几步回头路（账单里的 `backs` 接着往下传）
 ## SIGN-01：[param signs] = 前几步已经用掉牌子的点（账单里的 `sign` = 这一步靠牌子免的）
+## TECH-TUNE-01：[param spares] = 预览里已经靠配重扣抵过几次超重（一趟只抵一次）
+## TROPHY-01：[param foot] = 预览里这一步之前步行过几段
 ## MAP07-A：[param at] = 迈这一步时的行动钟（连着算几步的预览要给），不给就是现在
-func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0, stars: int = 0, gone: int = 0, backs: int = 0, signs: Dictionary = {}) -> Dictionary:
+func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0, stars: int = 0, gone: int = 0, backs: int = 0, signs: Dictionary = {}, spares: int = 0, foot: int = 0) -> Dictionary:
 	var had := new_places if places < 0 else places
 	var fresh := new_place_every > 0 and intent.kind == MoveIntent.STEP and not arrivals.has(intent.to_id) and not seen.has(intent.to_id)
 	var gift := fresh and had + 1 >= new_place_every
@@ -328,12 +333,12 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 		star = star_step.call(intent, 1 if free else mult, stars)
 	var star_cut: int = 0 if free else intent.action_cost * (mult - int(star["mult"]))
 	mult = mult if free else int(star["mult"])
-	var spared: bool = not free and mult > 1 and step_spare.is_valid() and step_spare.call(intent)
+	var spared: bool = not free and mult > 1 and spares == 0 and step_spare.is_valid() and step_spare.call(intent)
 	if spared:
 		mult = 1
 	var more := 0
 	if step_extra.is_valid() and not free:
-		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0)))
+		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0), foot))
 	if crowd.is_valid() and not free and intent.kind == MoveIntent.STEP:
 		more += int(crowd.call(intent.to_id))
 	if slow_every > 0 and not free and intent.kind == MoveIntent.STEP and (paid + 1) % slow_every == 0:
@@ -380,13 +385,32 @@ static func _chain(intent: MoveIntent) -> Array[int]:
 
 ## BAG-HAUL-01：这一步是不是走回头路 —— 步行，两端都到过，沿途每一段都实际走过
 func walks_back(intent: MoveIntent) -> bool:
-	if intent == null or intent.kind != MoveIntent.STEP or not arrivals.has(intent.to_id) or not arrivals.has(intent.from_id):
+	if intent == null or intent.kind != MoveIntent.STEP:
 		return false
+	for id: int in [intent.from_id, intent.to_id]:
+		if not arrivals.has(id) and not _ahead_seen.has(id):
+			return false
 	var chain := _chain(intent)
 	for i in chain.size() - 1:
-		if not walked.has(seg_key(chain[i], chain[i + 1])):
+		var key := seg_key(chain[i], chain[i + 1])
+		if not walked.has(key) and not _ahead_walked.has(key):
 			return false
 	return true
+
+
+## 接下来问的 [method quote] 把预览里前几步到过的点 [param seen]、走过的路段 [param trod] 也当成走过；问完要用空的还回来
+func suppose(seen: Dictionary = {}, trod: Dictionary = {}) -> void:
+	_ahead_seen = seen
+	_ahead_walked = trod
+
+
+## 一步走过的路段记进 [param into]
+static func tread(intent: MoveIntent, into: Dictionary) -> void:
+	if intent.kind != MoveIntent.STEP:
+		return
+	var chain := _chain(intent)
+	for i in chain.size() - 1:
+		into[seg_key(chain[i], chain[i + 1])] = true
 
 
 ## 实走与预览共用，后者只传地点表副本。返回本次新增探索步数。

@@ -272,3 +272,40 @@ static func run_free_backs(t: TestCase) -> void:
 	s.travel.apply(MoveIntent.step(to, here, 1))
 	t.eq(s.travel.last_cost, 1, "第三步照付")
 	s.dispose()
+
+
+static func run_backs_ahead(t: TestCase) -> void:
+	t.begin("CHK-1225-61 · 折返包：画来回走的路，前面画过的也算走过；免的用完了，背得重也照一半算")
+	for heavy in [false, true]:
+		var s := _run(t)
+		if s == null:
+			return
+		var db := s.items
+		s.travel.retained_erosion = null
+		s.travel.on_node_event = Callable()
+		s.travel.arrival_gate = Callable()
+		s.board.clear()
+		_put(s.board, db, &"return_pack", Vector2i(0, 0))
+		_put(s.board, db, &"iron_ore", Vector2i(0, 0))
+		if heavy:
+			_put(s.board, db, &"iron_ore", Vector2i(1, 0))
+			_put(s.board, db, &"copper_ore", Vector2i(0, 2))
+			_put(s.board, db, &"copper_ore", Vector2i(1, 2))
+			s.character.weight_capacity = 6
+			s.map.layout_meta[HaulRelief.BACKS_KEY] = 2
+		s.refresh_encumbrance()
+		var here := s.travel.current_id
+		var to: int = s.travel.available_moves()[0]
+		var path := [to, here, to] as Array[int]
+		var told: Array[int] = []
+		for n in 3:
+			told.append(int(ActionPreview.of(s, path.slice(0, n + 1))[ActionPreview.ACTIONS]))
+		t.check(s.travel.walked.is_empty(), "看预告不记走过的路")
+		var from := s.travel.clock.total
+		var real: Array[int] = []
+		for id in path:
+			s.travel.step_to(id)
+			real.append(s.travel.clock.total - from)
+		t.eq(told, real, "%s：写的和真走一样" % ("背得重" if heavy else "不重"))
+		t.eq(real, [2, 3, 4] if heavy else [1, 1, 1], "回头路真的便宜")
+		s.dispose()

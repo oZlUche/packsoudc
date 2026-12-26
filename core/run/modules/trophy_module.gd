@@ -164,6 +164,7 @@ func _picked_up() -> void:
 func _haul_on() -> void:
 	if trophy == PENDULUM and _run.travel != null:
 		_run.travel.step_extra = _swing_cost
+		_run.travel.extra_every = int(EVERY[PENDULUM])
 	if trophy == HEART and _run.module(RootModule.ID) == null:
 		var roots := RootModule.make(RootRule.new())     # 这张图本来不长根须：只有这件大件会长（[method _grow]）
 		roots.only_grown = true
@@ -244,11 +245,23 @@ func _swing() -> void:
 
 
 ## 走这一段路里撞上几次，每次多花 1 点（预览和真走同一处）
-func _swing_cost(intent: MoveIntent, _total: int) -> int:
-	if stage != HAUL or trophy != PENDULUM or intent == null or intent.kind != MoveIntent.STEP or not swing_blocked():
+func _swing_cost(intent: MoveIntent, _total: int, foot: int = 0) -> int:
+	return _times(intent, foot) if trophy == PENDULUM and swing_blocked() else 0
+
+
+## 预告：再走这一步，冰让寒意升几次。[param foot] = 预览里前面已经走过几段
+static func chills(run: RunState, intent: MoveIntent, foot: int) -> int:
+	var m := of(run)
+	return m._times(intent, foot) if m != null and m.trophy == SLAB else 0
+
+
+## 走完 [param foot] 段以后再走这一步，会出几次事
+func _times(intent: MoveIntent, foot: int) -> int:
+	if stage != HAUL or held() == null or intent == null or intent.kind != MoveIntent.STEP:
 		return 0
+	var each := int(EVERY[trophy])
 	@warning_ignore("integer_division")
-	return (steps + intent.passes_through.size() + 1) / int(EVERY[PENDULUM])
+	return ((steps + foot) % each + intent.passes_through.size() + 1) / each
 
 
 func _grow() -> void:
