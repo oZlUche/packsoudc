@@ -77,7 +77,7 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 	var bounds := _bounds(travel, target)
 	if not bounds.has(start):
 		return out
-	heap.append({'estimate': 0, 'path': [start], 'visited': {start: true}, 'cost': 0, 'paid': travel.paid_steps, 'places': travel.new_places})
+	heap.append({'estimate': 0, 'path': [start], 'cost': 0, 'walk': WalkAhead.from(travel)})
 	var expansions: int = 0
 	while not heap.is_empty() and out.size() < max_paths and expansions < MAX_EXPAND:
 		var cur: Dictionary = heap.pop_back()
@@ -93,29 +93,25 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 			else:
 				break
 			continue
-		var cur_visited: Dictionary = cur['visited'] as Dictionary
 		for next in _ordinary_neighbors(graph, node):
-			if cur_visited.has(next):
+			if cur_path.has(next):
 				continue
 			if _is_core_obstacle(graph, next, target):
 				continue
 			var intent: MoveIntent = MapNavigator.resolve_step(graph, node, next)
 			if intent == null or intent.kind != MoveIntent.STEP:
 				continue
-			var quote: Dictionary = travel.quote(intent, int(cur['paid']), int(cur['places']), cur_visited, (travel.clock.total if travel.clock != null else 0) + int(cur['cost']), int(cur.get('cuts', 0)), int(cur.get('stars', 0)), cur_path.size() - 1, int(cur.get('backs', 0)))
-			var actions: int = int(quote.get('actions', 0))
-			var new_cost: int = int(cur['cost']) + actions
-			if not bounds.has(next):
+			if not bounds.has(next) or int(cur['cost']) + int(bounds[next]) > budget:
 				continue
+			var walk: WalkAhead = (cur['walk'] as WalkAhead).copy()
+			walk.step(intent)
+			var new_cost := walk.actions()
 			var estimate := new_cost + int(bounds[next])
 			if estimate > budget:
 				continue
-			var new_paid: int = int(quote.get('paid', 0))
-			var new_visited: Dictionary = cur_visited.duplicate()
-			new_visited[next] = true
 			var new_path: Array = cur_path.duplicate()
 			new_path.append(next)
-			var entry := {'estimate': estimate, 'path': new_path, 'visited': new_visited, 'cost': new_cost, 'paid': new_paid, 'places': int(quote.get('new_places', 0)), 'cuts': int(cur.get('cuts', 0)) + int(quote.cut), 'stars': int(quote.stars), 'backs': int(quote.backs)}
+			var entry := {'estimate': estimate, 'path': new_path, 'cost': new_cost, 'walk': walk}
 			var slot := heap.bsearch_custom(entry, func(a: Dictionary, b: Dictionary) -> bool: return a.estimate > b.estimate)
 			heap.insert(slot, entry)
 		expansions += 1
