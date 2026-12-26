@@ -39,7 +39,7 @@ static func _row(id: String, on: bool) -> Dictionary:
 ## 自己的星轨仪这一刻的线；没带 = 空
 static func own_lines(run: RunState) -> Array:
 	var chart := Rules.bag(run, &"star_ruler")
-	return Core.with_tail(Grid.read(run.board, chart.uid, "ruler", Items.LISTED, StarColumns.shut_uids(run)), StarColumns.tail(run, chart.uid)) if chart != null else []
+	return Core.with_tail(Grid.read(run.board, chart.uid, "ruler", Items.LISTED, StarColumns.shut_uids(run), StarColumns.prism(run)), StarColumns.tail(run, chart.uid)) if chart != null else []
 
 
 ## 自己星轨仪上每条线对上谁。拿了渎神就跟着换名冷却走，借成神牌的那条不再算普通的
