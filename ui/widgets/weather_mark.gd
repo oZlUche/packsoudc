@@ -7,6 +7,8 @@ signal asked()
 const SIDE := 32.0
 
 var kind: StringName = &""
+var tone := MapPlaque.INK
+var lit := MapPlaque.GLOW
 
 
 ## 战前屏那一行的字号
@@ -58,8 +60,28 @@ static func show_battle(row: HBoxContainer, p_kind: StringName) -> void:
 	UiTheme.hug_text(said, float(row.get_meta(&"room")))
 
 
+## 出发页右上便条里那一块：图标 + 名字 + 效果
+static func trip_note(width: float, p_ink: Color) -> HBoxContainer:
+	var row := battle_line(width)
+	row.name = "TripWeather"
+	var mark := row.get_child(0) as WeatherMark
+	mark.tone = UiTheme.INK     # 便条是浅底
+	var words := UiTheme.make_wrapped("", 16, p_ink, width - SIDE - 10.0)
+	row.get_child(1).free()
+	row.add_child(words)
+	return row
+
+
+static func show_trip(row: HBoxContainer, p_kind: StringName) -> void:
+	row.visible = p_kind != &""
+	var mark := row.get_child(0) as WeatherMark
+	mark.kind = p_kind
+	mark.queue_redraw()
+	(row.get_child(1) as Label).text = Weather.tip(p_kind) if p_kind != &"" else ""
+
+
 func _draw() -> void:
-	draw_kind(self, kind, Rect2(Vector2.ZERO, size), MapPlaque.GLOW if is_hovered() or has_focus() else MapPlaque.INK)
+	draw_kind(self, kind, Rect2(Vector2.ZERO, size), lit if is_hovered() or has_focus() else tone)
 
 
 ## 雾 = 三道波纹；雨 = 云和雨丝；雪 = 六角雪花；赶集 = 挑起的布棚；兽群 = 爪印；

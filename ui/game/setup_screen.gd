@@ -239,6 +239,8 @@ var _preview_host: VBoxContainer = null
 var _skill_box: VBoxContainer = null
 var _preview_view: InventoryView = null
 var _summary: Label = null
+## 选中的图这一趟的天候（作者 12-26）；没有就不占地方
+var _trip_weather: HBoxContainer = null
 ## 179：整屏的内容区（[method GameScreen._painted_screen]：场地背景上，不再是石板）
 var _area: Control = null
 ## 179：第一页三栏的凹槽板（左、中、右）
@@ -1036,6 +1038,8 @@ func _build_map_page() -> Control:
 	var lines := _vbox(2)
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.add_child(_summary)
+	_trip_weather = WeatherMark.trip_note(PactPlate.WIDTH - 52.0, UiPalette.FG)
+	lines.add_child(_trip_weather)
 	_quick_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quick_note.hide()
 	_extra_note = _label("", 16, UiPalette.FG)
@@ -4693,6 +4697,7 @@ func _refresh() -> void:
 	_sync_stash_tab()
 	if _summary != null:
 		_summary.text = summary_text()
+		WeatherMark.show_trip(_trip_weather, Weather.of(flow.meta, c))
 	_sync_steps()
 	_sync_trip_line()
 	_sync_summary_preset()

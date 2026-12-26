@@ -24,7 +24,7 @@ const ALL: Array[StringName] = [FOG, RAIN, FAIR, HERDS, GLOW, SLOW, UPDRAFT, LOW
 ## 开局的输入（[member RunState.module_inputs]）：这一趟是哪种；没有 = 晴天
 const INPUT := &"weather"
 
-## 作者 2026-12-24：先关掉。关着时换成下雨和下雪（[RainSnow]，作者 12-25），旧天候的事件、成就收起来；
+## 作者 2026-12-24：先关掉。关着时换成下雨、下雪和各图专属的（[RainSnow]，作者 12-25、12-26），旧天候的事件、成就收起来；
 ## 已经带着天候在走的那一局照旧走完。测试运行器打开它，各套件照旧测规则
 static var enabled := false
 
@@ -70,7 +70,7 @@ static func applies(chapter: ChapterDef) -> bool:
 ## 这张图下一趟的天候；空 = 晴天
 static func of(meta: MetaState, chapter: ChapterDef) -> StringName:
 	if not enabled:
-		return RainSnow.of(meta, chapter)     # RAIN-SNOW-01：关着时换成下雨和下雪
+		return RainSnow.of(meta, chapter)     # RAIN-SNOW-01
 	if meta == null or not applies(chapter) or not Pace.open(meta, "weather"):
 		return &""
 	var kind := StringName(String(meta.weather.get(String(chapter.id), "")))
@@ -123,7 +123,7 @@ static func _beasts(pool: EnemyPool, enemies: EnemyDatabase) -> Array[EnemyPoolE
 
 ## 现在会出现的几种（试用台列这些）
 static func current() -> Array[StringName]:
-	return ALL if enabled else RainSnow.KINDS
+	return ALL if enabled else RainSnow.all()
 
 
 ## 认得的：旧的十种，加下雨、下雪

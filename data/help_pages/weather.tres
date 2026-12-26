@@ -11,26 +11,26 @@ display_names = {
 }
 group = &"map_start"
 order = 31
-text = "每次出征回来，天候重新定一次：晴天、下雨或下雪，出发前就看得见，整趟不变。
+text = "每次出征回来，每张图的天候各自重新定一次。一半的时候没有天候；有的话，是这张图能遇上的几种里的一种。出发前就看得见，整趟不变。
 
 下雪时，每走几步就多花一点倒计时。选路时看到的花费已经算进去了。
 
 战斗里，下雨时双方的火焰伤害变低、雷电伤害变高；下雪时双方的寒冰伤害变高。
 
-沉根矿井在地下，没有天候。"
+有些天候只在一张图上出现，会改动那张图自己的规矩，一好一坏。沉根矿井在地下，不下雨也不下雪。"
 texts = {
-"en": "The weather is set anew each time you return: clear, rain or snow. You can see it before you leave, and it lasts the whole run.
+"en": "Each time you return, every map rolls its own weather. Half the time there is none; otherwise it is one of the kinds that map can have. You can see it before you leave, and it lasts the whole run.
 
 In snow, every few steps cost a little more Countdown. Route previews already include it.
 
 In battle, rain lowers Fire damage and raises Lightning damage for both sides; snow raises Ice damage for both sides.
 
-The Sunken Mine is underground and has no weather."
+Some weather appears on one map only and changes that map's own rules, one for better and one for worse. The Sunken Mine is underground, so it never rains or snows there."
 }
 related = Array[String](["night", "node_types"])
-where = "出发页的图名旁边。"
+where = "出发页第三步，图名旁边和右上角的便条。"
 wheres = {
-"en": "Beside the map name on the departure page."
+"en": "Step three of departure: beside the map name and on the note at the top right."
 }
 met = &"weather"
-aliases = Array[String](["天气", "雨", "雪", "rain", "snow"])
+aliases = Array[String](["天气", "雨", "雪", "上升风", "暖冬", "水退了", "汁水旺", "旧阵回光", "钟走慢了", "rain", "snow"])
