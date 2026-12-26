@@ -77,7 +77,7 @@ func stock_kind(shop: MapNode) -> int:
 	var uid := ItemInstance._next_uid
 	var ctx := ev.hooks.run_context()
 	var copy := MapNode.from_dict(shop.to_dict())
-	var session := ShopSession.new(copy, ev.economy, ev.items, Wallet.new(0), ev.depth_at(shop), ctx.shop_price_mult, ev.bag_pool, ctx.scrap_stall, Callable(), Sides.FORD_STOCK if Sides.helped(_run, Sides.STONE, &"envoy") else 0, ev.smoke_shop, ctx.shop_remedy)
+	var session := ShopSession.new(copy, ev.economy, ev.items, Wallet.new(0), ev.depth_at(shop), ctx.shop_price_mult, ev.bag_pool, ctx.scrap_stall, Callable(), ctx.fair_stock, ev.smoke_shop, ctx.shop_remedy, ctx.epic_stock)     # 和 NodeEvents._open_shop 同一组数
 	var count := {}
 	var goods := session.board.items()
 	for offer in session.offers:     # SHOP-KIND-01

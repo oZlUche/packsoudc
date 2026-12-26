@@ -47,11 +47,14 @@ static func of(run: RunState, path: Array[int]) -> Dictionary:
 		return {}
 	var intents: Array[MoveIntent] = []
 	var at := run.travel.current_id
+	var graph := Weather.ahead(run)     # 暖冬：前面几步踩断的冰面，后面就走不了
 	for to in path:
-		var step := MapNavigator.resolve_step(run.map, at, to)
+		var step := MapNavigator.resolve_step(graph, at, to)
 		if step == null or step.action_cost < 0:
 			return {}
 		intents.append(step)
+		if graph != run.map:
+			Weather.crack(graph, step)
 		at = to
 	return _preview(run, intents, path)
 

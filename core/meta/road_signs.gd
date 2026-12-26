@@ -276,10 +276,10 @@ static func take_say(run: RunState) -> Dictionary:
 	return {}
 
 
-## 「往前走」：从牌子这里出发的头一步不花钟
+## 「往前走」：从牌子这里出发的头一步不花钟。天候已经免了的那一步不算，留给下一步
 static func free_step(run: RunState, intent: MoveIntent) -> bool:
 	var row := at(run, intent.from_id)
-	return intent.kind == MoveIntent.STEP and not row.is_empty() and _live(row, ONWARD)
+	return intent.kind == MoveIntent.STEP and not row.is_empty() and _live(row, ONWARD) and not Weather.climbs(run, intent)
 
 
 static func moved(run: RunState, intent: MoveIntent) -> void:

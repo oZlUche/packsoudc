@@ -292,25 +292,45 @@ static func is_ice(graph: MapGraph, e: MapEdge) -> bool:
 ## 暖冬：真的走到了以后，刚走过的冰面断开。两头没有别的路连着的那条不断，所以谁也不会被困住。
 ## 断掉的记在图上（跟着存档），给地图画裂口。返回这一步断了哪几条
 static func melt(run: RunState, intent: MoveIntent) -> Array[MapEdge]:
+	if run.weather != MILD:
+		return [] as Array[MapEdge]
+	var out := crack(run.map, intent)
+	for e in out:
+		var gone: Array = run.map.layout_meta.get(MELTED, [])
+		gone.append([e.from_id, e.to_id])
+		run.map.layout_meta[MELTED] = gone
+	return out
+
+
+## 这一步踩断哪几条冰面，从 [param graph] 上拿掉
+static func crack(graph: MapGraph, intent: MoveIntent) -> Array[MapEdge]:
 	var out: Array[MapEdge] = []
-	if run.weather != MILD or intent.kind != MoveIntent.STEP:
+	if intent.kind != MoveIntent.STEP:
 		return out
 	var chain: Array[int] = [intent.from_id]
 	chain.append_array(intent.passes_through)
 	chain.append(intent.to_id)
 	for i in chain.size() - 1:
-		var e := run.map.edge_between(chain[i], chain[i + 1])
-		if not is_ice(run.map, e):
+		var e := graph.edge_between(chain[i], chain[i + 1])
+		if not is_ice(graph, e):
 			continue
-		run.map.remove_edge(e)
-		if not run.map.spread({e.from_id: 0}, [e.from_id] as Array[int]).has(e.to_id):
-			run.map.add_edge(e)
+		graph.remove_edge(e)
+		if not graph.spread({e.from_id: 0}, [e.from_id] as Array[int]).has(e.to_id):
+			graph.add_edge(e)
 			continue
-		var gone: Array = run.map.layout_meta.get(MELTED, [])
-		gone.append([e.from_id, e.to_id])
-		run.map.layout_meta[MELTED] = gone
 		out.append(e)
 	return out
+
+
+## 预告连走几步用的图：暖冬时是一份副本，走一步 [method crack] 一步，真的那张不动；别的天候就是原图
+static func ahead(run: RunState) -> MapGraph:
+	if run.weather != MILD:
+		return run.map
+	var copy := MapGraph.new()
+	copy.nodes = run.map.nodes
+	copy.edges = run.map.edges.duplicate()
+	copy.layout_meta = run.map.layout_meta
+	return copy
 #endregion
 
 
