@@ -15,6 +15,12 @@ var places := 0
 var cuts := 0
 var stars := 0
 var backs := 0
+## 配重扣抵过几次超重
+var spares := 0
+## 步行过几段（途经的点也各算一段）
+var foot := 0
+## 走过的路段（不含以前走过的）
+var trod := {}
 ## 星轨一共少花的
 var star_cut := 0
 ## 走到过的点（连同以前到过的）
@@ -63,6 +69,9 @@ func copy(travel: MapTravel = null) -> WalkAhead:
 	w.cuts = cuts
 	w.stars = stars
 	w.backs = backs
+	w.spares = spares
+	w.foot = foot
+	w.trod = trod.duplicate()
 	w.star_cut = star_cut
 	w.refund = refund
 	w._from = _from
@@ -83,19 +92,26 @@ func outlook() -> Array:
 	var every := _travel.free_step_every
 	var turn := maxi(1, _travel.slow_every) * (2 if _travel.step_waive.is_valid() else 1)
 	return [mini(paid, every) if every > 0 else paid % turn, mini(places, maxi(0, _travel.new_place_every - 1)), cuts, StarRoad.fold(_travel.graph, stars),
-		mini(gone, int(_travel.steps_given.call())) if _travel.steps_given.is_valid() else 0, backs, debt.duplicate()]
+		mini(gone, int(_travel.steps_given.call())) if _travel.steps_given.is_valid() else 0, backs, debt.duplicate(), spares, foot % _travel.extra_every if _travel.extra_every > 0 else 0]
 
 
 ## 不走回头路时，预览里走过的点和用过的牌子往后都碰不到，忘掉，复制起来也轻。
 ## 真到过的点 [method MapTravel.quote] 自己会查；忘掉以后 [method step] 报的探索数不能用
 func forget() -> void:
 	seen.clear()
+	trod.clear()
 	signs.clear()
 
 
 ## 走一步，返回 [method MapTravel.quote] 的账单；多两项：`debt` = 这一步还校钟的，`exploration` = 这一步的探索
 func step(intent: MoveIntent) -> Dictionary:
-	var bill := _travel.quote(intent, paid, places, seen, total, cuts, stars, gone, backs, signs)
+	_travel.suppose(seen, trod)
+	var bill := _travel.quote(intent, paid, places, seen, total, cuts, stars, gone, backs, signs, spares, foot)
+	_travel.suppose()
+	MapTravel.tread(intent, trod)
+	if intent.kind == MoveIntent.STEP:
+		foot += intent.passes_through.size() + 1
+	spares += int(bill.spared)
 	if bill.get("sign", false):
 		signs[intent.from_id] = true
 	gone += 1

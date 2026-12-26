@@ -159,6 +159,8 @@ static func run_spare(t: TestCase) -> void:
 	BagTune.set_ballast(run.board, run.board.bags()[0], 3, true)
 	t.eq(run.travel.cost_of(intent) * 2, full, "预览就按不加倍算")
 	t.check(not run.ballast_spent, "看预览不用掉")
+	var back := ActionPreview.of(run, [to, here, to] as Array[int])
+	t.eq(int(back[ActionPreview.ACTIONS]), intent.action_cost * 5, "CHK-1225-61 · 连着三步：只抵头一步，从脚下再出发也不再抵")
 	t.check(run.travel.apply(intent), "走一步")
 	t.eq([run.travel.last_cost * 2, run.ballast_spent], [full, true], "真走时抵掉，记下用过")
 	var next := MapNavigator.resolve_step(run.map, run.travel.current_id, here)

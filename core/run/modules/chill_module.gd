@@ -118,9 +118,26 @@ func forecast(intent: MoveIntent, from: Dictionary = {}) -> Dictionary:
 	if intent.kind != MoveIntent.STEP and _kind_of(intent.to_id) == &"rest":
 		kinds = [&"rest"] as Array[StringName]
 	var calm: int = from.get("calm", _calm())
+	var warm := not kinds.is_empty() and kinds[-1] == &"rest"     # 到了休息点才暖和过来，冰在那之前先冒寒气
+	if warm:
+		kinds.pop_back()
 	var out := rule.walk(at, done, _cold_kinds(kinds, calm), ask)
+	var foot: int = from.get("foot", 0)
+	var gone := intent.passes_through.size() + 1 if intent.kind == MoveIntent.STEP else 0
+	calm = maxi(0, calm - gone)
+	for i in TrophyModule.chills(_run, intent, foot):     # 搬着的冰，和 [method climb] 一样算
+		if calm > 0:
+			calm -= 1
+			continue
+		var got := _climb_from(int(out["level"]), ask)
+		out["level"] = got["level"]
+		out["vitality"] = int(out["vitality"]) + int(got["vitality"])
+	if warm:
+		out["level"] = 0
+		out["steps"] = 0
 	out["spared"] = asked[0]
-	out["calm"] = maxi(0, calm - (_kinds(intent).size() if intent.kind == MoveIntent.STEP else 0))
+	out["calm"] = calm
+	out["foot"] = foot + gone
 	return out
 
 

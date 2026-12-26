@@ -81,7 +81,7 @@ func _total() -> int:
 
 
 ## 行动钟在 [param total] 时走这一步多花几点
-func _step_extra(intent: MoveIntent, total: int) -> int:
+func _step_extra(intent: MoveIntent, total: int, _foot: int = 0) -> int:
 	var low_side := low_at(total)
 	if paused or low_side == BoardSlide.FLAT or intent == null or intent.kind != MoveIntent.STEP:
 		return 0
