@@ -794,33 +794,46 @@ func page(by: int) -> bool:
 	while n != null:
 		if n.has_method("key_page") and n.call("key_page", by):
 			return true
+		if n is HoverTip.TipWindow and (n as HoverTip.TipWindow).body.scroll_active:
+			return roll((n as HoverTip.TipWindow).body, by)     # 正读着的长说明：只翻它，底下那一屏不动
 		if n is ColorRect and (n as Control).mouse_filter == Control.MOUSE_FILTER_STOP and (n as Control).size.x >= (n as Control).get_viewport_rect().size.x:
 			break     # 弹窗的压暗层：底下那一屏的页不动
 		n = n.get_parent()
-	var scroll := _scroller(target) if is_instance_valid(target) else null
+	var scroll: Control = null
+	if is_instance_valid(target):
+		scroll = target if target is RichTextLabel and can_roll(target, by) else _scroller(target)
 	return roll(scroll if can_roll(scroll, by) else _big_scroll(by), by)
 
 
+## 能上下滚的那根条：滚动框的，或自己带滚动条的长文字（战记）的；没有就是 null
+static func _bar_of(c: Control) -> VScrollBar:
+	if c is ScrollContainer and (c as ScrollContainer).vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+		return (c as ScrollContainer).get_v_scroll_bar()
+	if c is RichTextLabel and (c as RichTextLabel).scroll_active:
+		return (c as RichTextLabel).get_v_scroll_bar()
+	return null
+
+
 ## 往 [param by] 那边还滚得动吗
-static func can_roll(scroll: ScrollContainer, by: int) -> bool:
-	if scroll == null or not scroll.is_visible_in_tree() or scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED:
+static func can_roll(c: Control, by: int) -> bool:
+	var bar := _bar_of(c)
+	if bar == null or not c.is_visible_in_tree():
 		return false
-	var bar := scroll.get_v_scroll_bar()
 	return bar.value > bar.min_value if by < 0 else bar.value + bar.page < bar.max_value - 1.0
 
 
-static func roll(scroll: ScrollContainer, by: int) -> bool:
-	if not can_roll(scroll, by):
+static func roll(c: Control, by: int) -> bool:
+	if not can_roll(c, by):
 		return false
-	scroll.scroll_vertical += int(by * scroll.size.y * 0.8)
+	_bar_of(c).value += int(by * c.size.y * 0.8)
 	return true
 
 
 ## 露在最上面、还滚得动的那块里最大的一块（里面没有键的长文字也滚得到）
-func _big_scroll(by: int) -> ScrollContainer:
-	var best: ScrollContainer = null
+func _big_scroll(by: int) -> Control:
+	var best: Control = null
 	for row: Dictionary in _stack:
-		var c := row["c"] as ScrollContainer
+		var c := row["c"] as Control
 		if not can_roll(c, by) or best != null and best.size.x * best.size.y >= c.size.x * c.size.y:
 			continue
 		var h: Node = _hit(c.get_global_transform_with_canvas() * (c.size * 0.5))
