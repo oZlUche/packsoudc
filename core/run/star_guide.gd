@@ -102,7 +102,7 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 			var intent: MoveIntent = MapNavigator.resolve_step(graph, node, next)
 			if intent == null or intent.kind != MoveIntent.STEP:
 				continue
-			var quote: Dictionary = travel.quote(intent, int(cur['paid']), int(cur['places']), cur_visited, (travel.clock.total if travel.clock != null else 0) + int(cur['cost']), int(cur.get('cuts', 0)), int(cur.get('stars', 0)))
+			var quote: Dictionary = travel.quote(intent, int(cur['paid']), int(cur['places']), cur_visited, (travel.clock.total if travel.clock != null else 0) + int(cur['cost']), int(cur.get('cuts', 0)), int(cur.get('stars', 0)), cur_path.size() - 1, int(cur.get('backs', 0)))
 			var actions: int = int(quote.get('actions', 0))
 			var new_cost: int = int(cur['cost']) + actions
 			if not bounds.has(next):
@@ -115,7 +115,7 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 			new_visited[next] = true
 			var new_path: Array = cur_path.duplicate()
 			new_path.append(next)
-			var entry := {'estimate': estimate, 'path': new_path, 'visited': new_visited, 'cost': new_cost, 'paid': new_paid, 'places': int(quote.get('new_places', 0)), 'cuts': int(cur.get('cuts', 0)) + int(quote.cut), 'stars': int(quote.stars)}
+			var entry := {'estimate': estimate, 'path': new_path, 'visited': new_visited, 'cost': new_cost, 'paid': new_paid, 'places': int(quote.get('new_places', 0)), 'cuts': int(cur.get('cuts', 0)) + int(quote.cut), 'stars': int(quote.stars), 'backs': int(quote.backs)}
 			var slot := heap.bsearch_custom(entry, func(a: Dictionary, b: Dictionary) -> bool: return a.estimate > b.estimate)
 			heap.insert(slot, entry)
 		expansions += 1

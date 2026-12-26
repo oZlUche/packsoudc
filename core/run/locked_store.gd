@@ -106,9 +106,14 @@ static func _escape(r: RunState, prefix: Array, exits: Array, blocked: Array) ->
 		var places := r.travel.new_places
 		var cuts := 0
 		var stars := 0
+		var backs := 0
+		var signs := {}
 		var seen := {}
 		for i in range(1,path.size()):
-			var bill := r.travel.quote(MapNavigator.resolve_step(r.map,path[i-1],path[i]),paid,places,seen,at,cuts,stars)
+			var bill := r.travel.quote(MapNavigator.resolve_step(r.map,path[i-1],path[i]),paid,places,seen,at,cuts,stars,i-1,backs,signs)
+			backs = int(bill.backs)
+			if bill.get("sign", false):
+				signs[path[i-1]] = true
 			stars = int(bill.stars)
 			cuts += int(bill.cut)
 			at += int(bill.actions)
