@@ -80,7 +80,8 @@ static func run_clock(t: TestCase) -> void:
 					real.append(cd.spent() - from)
 				routes += 1
 				steps += real.size()
-				if real.is_empty() or real != clock.slice(0, real.size()):
+				var stuck := real.size() < path.size() and run.phase == RunState.Phase.ON_MAP     # 暖冬：冰断了走不下去，算的也该停在这里
+				if real.is_empty() or real != clock.slice(0, real.size()) or (stuck and real.size() != clock.size()):
 					off.append([chapter, sky, 100 + turn, k, path, clock, real])
 	t.eq(off.slice(0, 3), [], "%d 条路、%d 步都一致（错 %d 条）" % [routes, steps, off.size()])
 	t.check(routes >= 200 and steps > routes * 3 and seen.has(0) and seen.size() >= 4, "一步扣几点出现过 %s" % [seen.keys()])
