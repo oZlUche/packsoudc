@@ -23,7 +23,7 @@ static func run_weather(t: TestCase) -> void:
 		c.characters[0], [], null, {}, &"", {Weather.INPUT: "fog"})
 	t.eq([Weather.of(meta, c.chapter), GameFlow.load_achievements().any(func(d: AchievementDef) -> bool: return d.target == Feats.WEATHERS)], [Weather.FOG, true], "开着时都在")
 	_switch(false)
-	t.check(not Weather.ALL.has(Weather.of(meta, c.chapter)), "旧天候不出现")
+	t.check(range(50).all(func(i: int) -> bool: return not Weather.COMMON.has(RainSnow.roll(RUINS, str(i)))) and Weather.of(meta, c.chapter) != Weather.FOG, "通用的四种不出现")
 	Weather.after_run(meta, run, 5, [c.chapter] as Array[ChapterDef], c.enemies)
 	t.eq(meta.weather, {String(RUINS): "fog"}, "一趟结束不换")
 	t.check(not GameFlow.load_achievements().any(func(d: AchievementDef) -> bool: return d.target == Feats.WEATHERS), "成就不列")

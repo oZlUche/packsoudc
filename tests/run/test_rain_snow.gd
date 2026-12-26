@@ -1,4 +1,4 @@
-## RAIN-SNOW-01 下雨和下雪：一半晴天、雨雪各四分之一；矿井没有；出征一次才换；下雪每三步多花 1 点，预览和真走一样，读档接得上；
+## RAIN-SNOW-01 天候：每张图一半没有、另一半在自己那几种里平分；出征一次才换；下雪每三步多花 1 点，预览和真走一样，读档接得上；
 ## RAIN-SNOW-02：雨雪在战斗里的元素增减，双方一样，真实伤害不变，战前和开战同一份，诊断包来回不丢
 extends RefCounted
 
@@ -18,32 +18,42 @@ static func run_sky(t: TestCase) -> void:
 
 
 static func _roll(t: TestCase) -> void:
-	t.begin("RAIN-SNOW-01 · 一半晴天，下雨、下雪各四分之一")
-	var seen := {}
-	for i in 800:
-		var k := RainSnow.roll("%d" % i)
-		seen[k] = int(seen.get(k, 0)) + 1
-	t.check(absi(int(seen[&""]) - 400) < 60 and absi(int(seen[RainSnow.RAIN]) - 200) < 50 and absi(int(seen[RainSnow.SNOW]) - 200) < 50, "%s" % seen)
+	t.begin("RAIN-SNOW-01 · 每张图一半无天候，另一半在自己那几种里平分；各图同一趟不一样")
+	var maps := ContentPaths.load_typed(ContentPaths.CHAPTERS, ChapterDef).filter(func(c: ChapterDef) -> bool: return Weather.applies(c))
+	t.check(not maps.is_empty(), "有生成的主图")
+	for c: ChapterDef in maps:
+		t.check(RainSnow.POOLS.has(c.id), "%s 配了天候" % c.id)
+		var pool: Array = RainSnow.POOLS.get(c.id, [])
+		var seen := {}
+		for i in 1000:
+			var k := RainSnow.roll(c.id, "%d" % i)
+			seen[k] = int(seen.get(k, 0)) + 1
+		t.check(absi(int(seen.get(&"", 0)) - 500) < 60, "%s 一半没有 %s" % [c.id, seen])
+		t.eq(seen.size(), pool.size() + 1, "%s 只有自己那几种" % c.id)
+		for k: StringName in pool:
+			t.check(absf(int(seen.get(k, 0)) - 500.0 / pool.size()) < 60.0 and Weather.known(k), "%s 平分" % k)
+	var differ := 0
+	for i in 100:
+		differ += int((RainSnow.roll(&"stranded_hulk", "%d" % i) == &"") != (RainSnow.roll(&"sunken_mine", "%d" % i) == &""))
+	t.check(differ > 25, "两张图各掷各的（%d）" % differ)
 
 
 static func _camp(t: TestCase) -> void:
-	t.begin("RAIN-SNOW-01 · 全营地同一片天，矿井没有；没走出起点不换；重新结算一样")
+	t.begin("RAIN-SNOW-01 · 没走出起点不换；回来换一次；重新结算、存读都一样；开局带进局里")
 	var c := TestSupport.load_content("free_mode", ["characters"])
-	var mine := TestSupport.load_content("sunken_mine").chapter
-	var hour := TestSupport.load_content("clockwork_hourglass").chapter
 	var meta := MetaState.new()
-	meta.weather = {RainSnow.CAMP: String(RainSnow.SNOW)}
-	t.eq([Weather.of(meta, c.chapter), Weather.of(meta, hour), Weather.of(meta, mine)], [RainSnow.SNOW, RainSnow.SNOW, &""], "同一片天")
+	meta.weather = {RainSnow.TRIP: "x"}
+	t.eq(Weather.of(meta, c.chapter), RainSnow.roll(RUINS, "x"), "照签掷")
 	var run := RunState.start(c.chapter, 7, c.items, c.enemies, c.sets, [&"bag_leather"] as Array[StringName], {}, [] as Array[StringName],
 		c.characters[0], [], null, {}, &"", {Weather.INPUT: String(RainSnow.SNOW)})
 	t.eq(run.weather, RainSnow.SNOW, "带进局里")
 	RainSnow.after_run(meta, run, 1)
-	t.eq(Weather.of(meta, c.chapter), RainSnow.SNOW, "没走出起点")
+	t.eq(meta.weather, {RainSnow.TRIP: "x"}, "没走出起点")
 	RainSnow.after_run(meta, run, 2)
-	var next: String = meta.weather[RainSnow.CAMP]
-	t.eq(next, String(RainSnow.roll("%d:%s" % [run.run_seed, run.run_id])), "回来换一次")
+	var next := meta.weather.duplicate()
+	t.check(next != {RainSnow.TRIP: "x"}, "回来换一次")
 	RainSnow.after_run(meta, run, 2)
-	t.eq(MetaState.from_dict(meta.to_dict(), c.items).weather, {RainSnow.CAMP: next}, "再结算、存读都一样")
+	t.eq(MetaState.from_dict(meta.to_dict(), c.items).weather, next, "再结算、存读都一样")
 	run.dispose()
 
 
