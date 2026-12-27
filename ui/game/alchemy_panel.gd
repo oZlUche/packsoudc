@@ -7,15 +7,14 @@
 ##               【清空】【炼化 n 件】
 ## [/codeblock]
 ## 清单按先后排，加减不换行序：加先拿当前页的，跳过锁定、收藏、独有、委托要交和出征携带的（[method Alchemy.auto_picks]）；减到零就去掉这一行。
-## 顶上两颗签【炼化】【转换】切换（[Transmute]）：转换时右边列出仓库和食材仓库里所有能转的，直接加减件数，下面写要付多少尘。
+## 顶上两颗签【炼化】【转换】切换（[Transmute]）：转换一次一件（作者 12-27）。左边点一件，右边清单换成一块棋盘摆着它（[member pad]，只摆样子，东西还在仓库里），
+## 下面写要付多少尘。转完棋盘上换成新的那件，写明「甲 变成了 乙」，新的接着选着，可以再转。食材仓库是左边多出的一个页签
 ## 【炼化】两步确认，改了清单就重来；里面有拿不回来的（第七节）改成弹窗一样样列出来（[signal confirm_asked]）
 extends MarginContainer
 
 signal changed()
 ## 有话要说（炼了多少；不能炼的原因）
 signal said(text: String, warn: bool)
-## 转换换来的几件
-signal gifted(got: Array)
 ## 头一回点开【转换】
 signal transmute_opened()
 ## 里面有拿不回来的：[MetaScreen] 弹窗列出来，点了确认调 [param go]。[param batch]：`[{"def", "n", "own"}]`
@@ -34,6 +33,11 @@ const TAG_W := 170.0
 const RARITY_W := 150.0
 const FILTER_H := 40.0
 const LOSS_RED := Color("ff8a70")
+## 转换那块棋盘：几格见方（能转的都放得下）、一格多大
+const PAD := Vector2i(4, 4)
+const PAD_CELL := 72.0
+## 转完等这么久才能再转：连点两下不会把刚换来的又转掉
+const AGAIN_SEC := 0.6
 
 var flow: GameFlow = null
 ## 正在转换（false = 炼化）
@@ -44,7 +48,18 @@ var _stocked: Dictionary = {}
 var _groups: Dictionary = {}
 var _mode_btns: Array[Button] = []
 var _title: Label = null
-var _last_col: Label = null
+var pad: InventoryView = null
+var _pad_box: Control = null
+var _table: Control = null
+## 「甲 变成了 乙」
+var _change: Label = null
+var _changed := ""
+var _pool: Label = null
+## 刚换来的那件：还选着它就一直写着变化
+var _fresh_uid := -1
+var _again_left := 0.0
+## 左边多出的那页：食材仓库（食堂没开、里面没东西就不出来）
+var pantry: InventoryView = null
 var _sell_row: Control = null
 var shelf: WarehousePages = null
 ## 仓库挂牌右边那一排：筛选和【一键炼金】
@@ -78,6 +93,7 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> void:
 	shelf.filter_changed.connect(refresh)
 	flow.meta.warehouse.changed.connect(_refresh_tags)
 	visibility_changed.connect(_reset_confirm)
+	visibility_changed.connect(_sync_pantry)
 	tree_exiting.connect(func():
 		if is_queued_for_deletion() and is_instance_valid(tools) and tools.get_parent() == null:
 			tools.queue_free())
@@ -154,12 +170,13 @@ func _build() -> void:
 	col.add_child(card)
 	var table := UiTheme.vbox(4)
 	card.add_child(table)
+	_table = table
+	card.add_child(_build_pad())
 	var cols := UiTheme.hbox(10)
 	table.add_child(cols)
 	cols.add_child(_cell(UiText.t("alchemy.col_item"), 16, StoneKit.BRASS, 0.0))
 	cols.add_child(_cell(UiText.t("alchemy.col_count"), 16, StoneKit.BRASS, COL_COUNT))
-	_last_col = _cell(UiText.t("alchemy.col_sell"), 16, StoneKit.BRASS, COL_SELL)
-	cols.add_child(_last_col)
+	cols.add_child(_cell(UiText.t("alchemy.col_sell"), 16, StoneKit.BRASS, COL_SELL))
 	cols.add_child(_cell("", 16, StoneKit.BRASS, COL_X))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -213,6 +230,38 @@ func _build() -> void:
 	foot.add_child(go_btn)
 
 
+func _build_pad() -> Control:
+	var col := UiTheme.vbox(14)
+	col.name = "TransmutePad"
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	_pad_box = col
+	pad = InventoryView.make(GridInventory.new(PAD, -1, false), null)
+	pad.cell_px = PAD_CELL
+	pad.select_mode = true
+	pad.auto_tooltip = true
+	pad.item_picked.connect(func(_v: InventoryView, _uid: int) -> void: shelf.clear_selection())     # 点棋盘上那件 = 放回去
+	col.add_child(pad)
+	BoardFrame.wrap(pad, "plain").size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_change = _wrapped(22, StoneKit.GOLD)
+	_change.name = "Change"
+	_change.custom_minimum_size.y = 34.0     # 出字时棋盘不跳
+	col.add_child(_change)
+	_pool = _wrapped(16, StoneKit.DIM)
+	_pool.name = "Pool"
+	_pool.custom_minimum_size.y = 46.0
+	_pool.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	col.add_child(_pool)
+	return col
+
+
+func _wrapped(font: int, ink: Color) -> Label:
+	var l := UiTheme.fixed_color(UiTheme.make_label("", font, ink), ink)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
 ## 一格字：[param w] = 0 占满、左对齐、放不下收成省略号；别的右对齐
 func _cell(text: String, font: int, ink: Color, w: float) -> Label:
 	var l := UiTheme.fixed_color(UiTheme.make_label(text, font, ink), ink)
@@ -260,6 +309,7 @@ func set_mode(on: bool) -> void:
 		_restock()
 		shelf.clear_selection()
 		shelf.set_select_mode(true, rule())
+		_sync_pantry()
 	refresh()
 	if on:
 		transmute_opened.emit()
@@ -332,8 +382,6 @@ func picked() -> Dictionary:
 
 ## 这一种还能再加哪几件（当前页的在前）
 func more_of(id: StringName) -> Array:
-	if transmuting:
-		return _near_first((_stocked.get(id, []) as Array).map(func(it: ItemInstance) -> int: return it.uid).filter(func(u: int) -> bool: return not shelf.selected.has(u)))
 	var same := _stock().filter(func(it: ItemInstance) -> bool: return it.def.id == id)
 	var out: Array = (Alchemy.auto_picks(flow.meta, same)["uids"] as Array).filter(func(u) -> bool: return not shelf.selected.has(int(u)))
 	return _near_first(out)
@@ -369,11 +417,6 @@ func row_of(id: StringName) -> PickRow:
 
 
 func _sync_rows(now: Dictionary, risky: Array[ItemInstance]) -> void:
-	if transmuting:     # 能转的都列着，没选的写 0
-		var all := {}
-		for id: StringName in _stocked:
-			all[id] = now.get(id, [])
-		now = all
 	for id: StringName in _rows.keys():
 		if not now.has(id):
 			(_rows[id] as PickRow).queue_free()
@@ -385,9 +428,6 @@ func _sync_rows(now: Dictionary, risky: Array[ItemInstance]) -> void:
 			_list.add_child(row)
 			_rows[id] = row
 		var items: Array = now[id]
-		if transmuting:
-			(_rows[id] as PickRow).show_stock((_stocked[id][0] as ItemInstance).def, items.size(), more_of(id).size())
-			continue
 		(_rows[id] as PickRow).show_items(items, more_of(id).size(), risky.any(func(it: ItemInstance) -> bool: return it.def.id == id))
 
 
@@ -399,7 +439,6 @@ class PickRow extends HBoxContainer:
 	var title: Label = null
 	var sell: Label = null
 	var icon: ForgeDrawer.MatIcon = null
-	var drop: Button = null
 
 	func build(p_panel: Object, p_id: StringName) -> void:
 		panel = p_panel
@@ -425,17 +464,6 @@ class PickRow extends HBoxContainer:
 		x.name = "Drop"
 		x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		add_child(x)
-		drop = x
-
-	## 转换：一件没选也列着
-	func show_stock(def: ItemDef, n: int, more: int) -> void:
-		icon.def = def
-		icon.queue_redraw()
-		title.text = Names.of(def)
-		title.tooltip_text = panel.pool_text(def)
-		step.show_count(n, more > 0)
-		drop.disabled = n == 0
-		sell.text = str(Transmute.fee(def, Transmute.pool(def, panel.flow.items, panel.flow.meta, panel._groups)))
 
 	func show_items(items: Array, more: int, risky: bool) -> void:
 		var first := items[0] as ItemInstance
@@ -448,7 +476,7 @@ class PickRow extends HBoxContainer:
 		sell.text = str(int(panel.flow.alchemy_preview(items.map(func(it: ItemInstance) -> int: return it.uid))["funds"]))
 
 
-## 转换的悬停：会变成哪几种
+## 棋盘下面：会变成哪几种
 func pool_text(def: ItemDef) -> String:
 	return UiText.t("transmute.pool") % UiText.t("setup.list_sep").join(Transmute.pool(def, flow.items, flow.meta, _groups).map(func(d: ItemDef) -> String: return Names.of(d)))
 
@@ -497,17 +525,72 @@ func dissolve() -> Dictionary:
 	return got
 
 
-## 勾着的都转了，换来的弹窗列出来
-func transmute() -> Array[ItemInstance]:
-	var got := flow.transmute_items(shelf.selected.keys())
-	if not got.is_empty():
-		_restock()
+## 棋盘上那件转了：左边翻到换来的那件，它接着选着。返回换来的（没做 = null）
+func transmute() -> ItemInstance:
+	if shelf.selected.is_empty() or _again_left > 0.0:
+		return null
+	var was := Alchemy.held(flow.meta, int(shelf.selected.keys()[0]))
+	var got := flow.transmute_items([shelf.selected.keys()[0]])
+	if got.is_empty():
+		return null
+	var now := got[0]
+	_again_left = AGAIN_SEC
+	_fresh_uid = now.uid
+	_changed = UiText.t("transmute.changed") % [Names.of(was.def), Names.of(now.def)]
+	_restock()
+	shelf.set_select_mode(true, rule())
+	shelf.select_only([now.uid])
+	_sync_pantry()
+	if not shelf.show_item(now.uid) and flow.meta.canteen.store.has_item(now.uid):
+		shelf.show_extra()
+	changed.emit()
+	return now
+
+
+## 摆在棋盘正中；横竖都摆不正就随便找个放得下的地方
+func _put_on_pad(it: ItemInstance) -> void:
+	for rot in 2:
+		var box := it.def.shape.size_rotated(rot)
+		@warning_ignore("integer_division")
+		if pad.inventory.place(it, (PAD - box) / 2, rot):
+			return
+	pad.inventory.try_add(it, true)
+
+
+## 食材仓库那一页：只在转换时出来
+func _sync_pantry() -> void:
+	if not is_instance_valid(shelf) or shelf.view == null:
+		return
+	var on := transmuting and is_visible_in_tree() and flow.meta.canteen_open() and flow.meta.canteen.store.item_count() > 0
+	if on and pantry == null:
+		pantry = InventoryView.make(null, null)
+		pantry.ground = InventoryView.GROUND_WAREHOUSE
+		pantry.select_mode = true
+		pantry.auto_tooltip = true
+		pantry.selected = shelf.selected
+		pantry.dim_filter = func(it: ItemInstance) -> bool: return shelf.matches(it) and bool(rule().call(it))
+		pantry.item_picked.connect(func(_v: InventoryView, uid: int) -> void: _pick_pantry(uid))
+		shelf.add_extra(pantry)
+	if pantry == null:
+		return
+	if on:
+		if pantry.inventory != flow.meta.canteen.store:
+			pantry.inventory = flow.meta.canteen.store
+		pantry.cell_px = shelf.view.cell_px
+		pantry.queue_redraw()
+	shelf.set_extra_tab(on, "%s\n%d" % [UiText.t("transmute.pantry"), flow.meta.canteen.store.item_count() if on else 0], UiText.t("canteen.store"))
+
+
+func _pick_pantry(uid: int) -> void:
+	var it := flow.meta.canteen.store.get_item(uid)
+	if it == null:
+		return
+	if shelf.selected.has(uid):
 		shelf.clear_selection()
-		shelf.set_select_mode(true, rule())
-		refresh()
-		changed.emit()
-		gifted.emit(got)
-	return got
+	elif bool(rule().call(it)):
+		shelf.select_only([uid])
+	else:
+		shelf.refused.emit(it)
 
 
 ## 弹窗里列的：拿不回来的几样，各炼几件、现有几件
@@ -535,6 +618,10 @@ func _process(delta: float) -> void:
 
 
 func tick(delta: float) -> void:
+	if _again_left > 0.0:
+		_again_left -= delta
+		if _again_left <= 0.0:
+			refresh()
 	if confirm_left <= 0.0:
 		return
 	confirm_left -= delta
@@ -545,8 +632,10 @@ func tick(delta: float) -> void:
 func _reset_confirm() -> void:
 	confirm_left = 0.0
 	if go_btn != null and shelf != null:
-		var key := "transmute.go" if transmuting else "alchemy.go"
-		go_btn.text = UiText.t(key + "_n") % shelf.selected.size() if not shelf.selected.is_empty() else UiText.t(key)
+		if transmuting:
+			go_btn.text = UiText.t("transmute.go")
+		else:
+			go_btn.text = UiText.t("alchemy.go_n") % shelf.selected.size() if not shelf.selected.is_empty() else UiText.t("alchemy.go")
 		TextFit.shrink_button(go_btn, 12)
 
 
@@ -556,6 +645,9 @@ func preview() -> Dictionary:
 
 ## 清单一变，等第二下的那次不算
 func _on_picked() -> void:
+	if transmuting and shelf.selected.size() > 1:     # 一次一件：点了别的就换成它
+		shelf.select_only([shelf.selected.keys()[-1]])
+		return
 	_reset_confirm()
 	refresh()
 
@@ -566,7 +658,8 @@ func refresh() -> void:
 	for i in 2:
 		_mode_btns[i].set_pressed_no_signal(transmuting == (i == 1))
 	_title.text = UiText.t("transmute.title" if transmuting else "alchemy.picked")
-	_last_col.text = UiText.t("transmute.col_fee" if transmuting else "alchemy.col_sell")
+	_table.visible = not transmuting
+	_pad_box.visible = transmuting
 	_sell_row.visible = not transmuting
 	go_btn.tooltip_text = ""
 	UiTheme.fixed_color(_gain, StoneKit.GOLD)
@@ -601,18 +694,23 @@ func refresh() -> void:
 
 func _refresh_transmute() -> void:
 	_restock()
-	var now := picked()
-	_sync_rows(now, [] as Array[ItemInstance])
-	var n := shelf.selected.size()
-	var price := Transmute.cost(flow.meta, shelf.selected.keys(), flow.items, _groups)
+	_sync_rows({}, [] as Array[ItemInstance])
+	var it := Alchemy.held(flow.meta, int(shelf.selected.keys()[0])) if not shelf.selected.is_empty() else null
+	pad.inventory.clear()
+	if it != null:
+		_put_on_pad(ItemInstance.from_dict(it.to_dict(), flow.items))
+	var price := Transmute.cost(flow.meta, [it.uid], flow.items, _groups) if it != null else 0     # 0 = 这件转不了（刚换来的正好委托要交）
 	var short := price > flow.meta.dust
-	_sum.text = UiText.t("alchemy.sum") % [now.size(), n] if n > 0 else (UiText.t("transmute.none") if _stocked.is_empty() else "")
-	_have.text = "%d → %d" % [flow.meta.dust, flow.meta.dust - price] if n > 0 and not short else str(flow.meta.dust)
-	_gain.text = "−%d" % price if n > 0 else ""
+	_change.text = _changed if it != null and it.uid == _fresh_uid else ""
+	_pool.text = pool_text(it.def) if price > 0 else ""
+	_sum.text = UiText.t("transmute.none") if _stocked.is_empty() else ""
+	_have.text = "%d → %d" % [flow.meta.dust, flow.meta.dust - price] if price > 0 and not short else str(flow.meta.dust)
+	_gain.text = "−%d" % price if price > 0 else ""
 	UiTheme.fixed_color(_gain, LOSS_RED if short else StoneKit.GOLD)
 	(_skip.get_parent() as Control).visible = false
 	WarehouseTools.sync_picks(shelf, tag_pick, rarity_pick)
-	go_btn.disabled = n == 0 or short
+	_sync_pantry()
+	go_btn.disabled = price == 0 or short or _again_left > 0.0
 	go_btn.tooltip_text = UiText.t("smithy.no_dust") if short else ""
-	clear_btn.disabled = n == 0
+	clear_btn.disabled = it == null
 	_reset_confirm()
