@@ -421,6 +421,7 @@ func _replant(i: int, quote: Dictionary) -> void:
 	var message := ""
 	match why:
 		"":
+			AudioHub.play(&"nursery.harvest")
 			message = UiText.pick({"zh": "入库共 %d 件（含额外 %d 件），复种 %d 株", "en": "Stored %d (including %d bonus), replanted %d"}) % [got["items"], got.bonus, got.plants]
 		"save", "readonly":
 			message = UiText.pick({"zh": "无法保存，作物仍在地里", "en": "Could not save. Crops remain in the field."})
@@ -653,7 +654,11 @@ func _crop_row(i: int, crop: StringName) -> Control:
 	row.tooltip_text = crop_text(crop)
 	var product := _def(StringName(spec.get("product", &"")))
 	var why := Nursery.why_not_sow(flow.meta, i, crop, flow.items)
-	var pic := _item_icon(StringName(spec.get("product", &"")), ICON)
+	# 左侧显示投入的种子，收成栏保留作物图。免种子的作物沿用原图。
+	var seed_id := Nursery.seed_of(crop)
+	var pic := _item_icon(seed_id if seed_id != &"" else StringName(spec.get("product", &"")), ICON)
+	if pic.texture == null and product != null:
+		pic.texture = ShelfView.item_art(product)
 	pic.name = "Seed_" + String(crop)
 	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pic.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -763,6 +768,8 @@ func _on_drag_finished(uid: int, _dropped: bool) -> void:
 		flow.save_meta()     # 摆件换了位置
 	elif flow.plant_dropped() == 0:
 		return
+	else:
+		AudioHub.play(&"nursery.sow")
 	refresh.call_deferred()
 	changed.emit()
 
@@ -770,7 +777,9 @@ func _on_drag_finished(uid: int, _dropped: bool) -> void:
 ## 【种下】：摆进第一个空处
 func sow(i: int, crop: StringName) -> String:
 	var why := flow.sow_crop(i, crop)
-	if why != "":
+	if why == "":
+		AudioHub.play(&"nursery.sow")
+	else:
 		said.emit(UiText.t("nursery.why_" + why), true)
 	refresh()
 	changed.emit()
@@ -780,6 +789,8 @@ func sow(i: int, crop: StringName) -> String:
 ## 【种满】：这一种在这一片一直种下去
 func sow_fill(i: int, crop: StringName) -> int:
 	var n := flow.sow_fill(i, crop)
+	if n > 0:
+		AudioHub.play(&"nursery.sow")
 	refresh()
 	changed.emit()
 	return n
@@ -795,6 +806,8 @@ func harvest_all() -> void:
 
 func harvest(i: int) -> Dictionary:
 	var got := flow.harvest_crop(i, compost)
+	if got["why"] == "":
+		AudioHub.play(&"nursery.harvest")
 	compost = {}
 	if String(got["why"]) != "":
 		said.emit(UiText.t("nursery.why_" + String(got["why"])), true)
