@@ -4,7 +4,7 @@
 ## - 音效：[method play_cue] 按 cue 名查 [CueTable]，8 个播放器轮用（都忙就抢最早那个）；不在表里的静默、记进 [member missing]。
 ## - 按钮音一处钩子：凡 [BaseButton] 进树就接它的 `pressed`（松开时发，拖出去不响），播按钮 meta `sfx`（默认 `ui.press`，空串 = 不响）。
 ##   要专属声在造按钮的地方 `set_meta("sfx", &"…")`，不加新钩子。
-## - 配乐：[method play_music] 换曲交叉淡入淡出（表先空着，等曲子）。
+## - 配乐：[method play_music] 换曲交叉淡入淡出（场景由 GameDirector 选择）。
 ## 无头跑测试是 Dummy 音频驱动，照常走一遍、静默；测试看 [member recent]
 ##
 ## 别处调静态的 [method play] / [method apply]（转给自动加载那一份）：`--script` 跑的主脚本先于自动加载编译，

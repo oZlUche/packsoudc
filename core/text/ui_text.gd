@@ -5612,6 +5612,7 @@ const TEXT := {
 	"settings.res_follow_screen": {"zh": "分辨率：随屏幕", "en": "Resolution: follows the screen"},
 	"settings.fullscreen_note": {"zh": "全屏按桌面分辨率", "en": "Fullscreen uses the desktop resolution"},
 	"settings.sound": {"zh": "声音", "en": "Sound"},
+	"settings.music_volume": {"zh": "音乐 %d%%", "en": "Music %d%%"},
 	"settings.sfx_volume": {"zh": "音效 %d%%", "en": "Sound effects %d%%"},
 	# —— 221 F5b：tech panel and tech effects ——
 	"tech.col_stat_0": {"zh": "营造", "en": "Works"},

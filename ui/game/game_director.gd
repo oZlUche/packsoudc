@@ -495,7 +495,28 @@ func held_screen() -> Array:
 	return _held_screen
 
 
+static func exploration_music(cd: CountdownModule) -> StringName:
+	if cd != null and not cd.paused and cd.has_countdown() and cd.left() <= 5:
+		return &"urgent"
+	return &"road"
+
+
+static func screen_music(screen: int, run: RunState, payload: Dictionary) -> StringName:
+	match screen:
+		GameFlow.Screen.MAIN_MENU, GameFlow.Screen.SLOTS, GameFlow.Screen.SETTINGS:
+			return &"menu"
+		GameFlow.Screen.META, GameFlow.Screen.SETUP, GameFlow.Screen.RESULT:
+			return &"camp"
+		GameFlow.Screen.BATTLE:
+			var node := payload.get("node") as MapNode
+			return &"boss" if node != null and node.type == &"core" else &"battle"
+		GameFlow.Screen.ENCYCLOPEDIA:
+			return &"camp" if run == null else exploration_music(CountdownModule.of(run))
+	return exploration_music(CountdownModule.of(run))
+
+
 func _show_screen(screen: int, payload: Dictionary) -> void:
+	AudioHub.music(screen_music(screen, flow.run, payload))
 	if screen != GameFlow.Screen.BATTLE:
 		HudHost.release_in(get_tree(), false)     # 231 补充二：离开战斗屏还按着的（秒杀直接回地图之类）兜底放开
 	# 128：先把地接到这一局的 storage 上（各屏开面板时要找它），换完屏再决定画不画、挪到最上面
@@ -591,6 +612,7 @@ func pick_up_all(uid: int) -> int:
 
 
 func _exit_tree() -> void:
+	AudioHub.music(&"", 0.25)
 	KeyWalk.drop_join()     # 下面等后台读完时，延后的那一步会跑起来
 	_preload_queue.clear()     # 203：后台正读着的那一份等它读完再走（留到引擎收尾的任务和 236 的写盘任务一样会出事）
 	if _preloading != "":

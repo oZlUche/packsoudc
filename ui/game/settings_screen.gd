@@ -60,6 +60,7 @@ var _res_btns: Dictionary = {}
 var _text_btns: Dictionary = {}
 ## 204：「声音」一节的音效音量（读数写在步进件的石牌上）
 var _sfx: StoneStepper = null
+var _music: StoneStepper = null
 ## 090：从地图的暂停菜单嵌进来时的「返回」（回暂停菜单，一局还在）；空 = 独立的一屏，回主菜单
 var back: Callable = Callable()
 
@@ -249,7 +250,7 @@ func _build_display(col: VBoxContainer) -> void:
 	col.add_child(size_row)
 
 
-## 204：「声音」一节 —— 音效音量一行（− / + 一步 10%，按钮本身响 `ui.press`，当场听到新音量）。音乐那行等第一首曲子再露出来（待定 4.2）
+## 204：「声音」一节 —— 音效音量一行（− / + 一步 10%，按钮本身响 `ui.press`，当场听到新音量）。音乐音量单独保存。
 func _build_sound(col: VBoxContainer) -> void:
 	col.add_child(HSeparator.new())
 	col.add_child(HeaderTag.new(UiText.t("settings.sound")))
@@ -257,6 +258,17 @@ func _build_sound(col: VBoxContainer) -> void:
 	_sfx = StoneStepper.new(func(): step_sfx_volume(-1), func(): step_sfx_volume(1))
 	_sfx.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(_sfx)
+	_music = StoneStepper.new(func(): step_music_volume(-1), func(): step_music_volume(1))
+	_music.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(_music)
+
+
+func step_music_volume(dir: int) -> void:
+	var steps := clampi(roundi(flow.settings.music_volume * 10.0) + dir, 0, 10)
+	flow.settings.music_volume = steps / 10.0
+	AudioHub.apply(flow.settings)
+	flow.save_settings()
+	_refresh()
 
 
 ## 204：音效音量调一步（[param dir] = ±1，一步 10%，夹在 0～100%）；当场套用、存盘
@@ -444,6 +456,8 @@ func toggle_unlock_all() -> void:
 
 func _refresh() -> void:
 	refresh_display()
+	if _music != null:
+		_music.set_text(UiText.t("settings.music_volume") % roundi(flow.settings.music_volume * 100.0))
 	if _sfx != null:
 		_sfx.set_text(UiText.t("settings.sfx_volume") % roundi(flow.settings.sfx_volume * 100.0))
 	if _p06_btn != null:
