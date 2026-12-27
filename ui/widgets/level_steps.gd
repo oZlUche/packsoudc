@@ -12,6 +12,11 @@ const LINE := Color("b89a6a")
 const DARK := Color("4a3520")
 const DONE := Color("dcc99c")
 const NODE := Color("f3e8cc")
+const NIGHT_NODE := Color("2a2538")
+const NIGHT_DONE := Color("8a6a34")
+const NIGHT_NOW := Color("e8bd5c")
+const NIGHT_LINE := Color("c79a4c")
+const NIGHT_TEXT := Color("f3e2b4")
 
 ## 摆着的几级，从小到大
 var levels: Array[int] = []
@@ -19,6 +24,11 @@ var current := 0
 ## 现在到几级了（欠着的到这一级为止）
 var top := 0
 var quals: Array[int] = []
+## 在夜空上：没到的深底浅字，现在这一张亮金
+var night := false:
+	set(v):
+		night = v
+		queue_redraw()
 
 
 func _init() -> void:
@@ -51,8 +61,9 @@ func _draw() -> void:
 		var lv := levels[i]
 		var at := Vector2(x0 + PITCH * i, y)
 		var owed := lv > current and lv <= top
-		var fill := DARK if lv == current else DONE if lv < current else NODE
-		var edge := DARK if lv == current or owed else LINE
+		var now := lv == current
+		var fill := (NIGHT_NOW if now else NIGHT_DONE if lv < current else NIGHT_NODE) if night else DARK if now else DONE if lv < current else NODE
+		var edge := (NIGHT_TEXT if now or owed else NIGHT_LINE) if night else DARK if now or owed else LINE
 		var pts := PackedVector2Array()
 		if quals.has(lv):
 			var r := RADIUS * 1.2
@@ -65,4 +76,4 @@ func _draw() -> void:
 		draw_polyline(pts, edge, 3.0 if owed else 1.5, true)
 		var text := str(lv)
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		draw_string(font, at + Vector2(-w * 0.5, (font.get_ascent(px) - font.get_descent(px)) * 0.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, NODE if lv == current else DARK)
+		draw_string(font, at + Vector2(-w * 0.5, (font.get_ascent(px) - font.get_descent(px)) * 0.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, (DARK if now else NIGHT_TEXT) if night else NODE if now else DARK)

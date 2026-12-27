@@ -95,18 +95,34 @@ func _level() -> void:
 	await _shot("level_qual")
 
 
-## 开局那次质变摊开十张（字号照 PACKSDC_TEXT_SIZE）
-func _level10() -> void:
-	await _enter({"kind": "search", "faith": "earth"})
-	flow.choose_event(1)
-	await _wait(10)
-	var lv := LevelModule.of(flow.run)
-	lv.gain(float(lv.rules().total_for(6)) + 1.0, &"shot")
-	lv.picks_done = 5
-	lv.offer_qual = true
-	lv.offer_ids.assign(lv.rules().card_ids().filter(func(c: StringName) -> bool: return lv.rules().is_qual(c) and lv.rules().god_of(c) == &"earth").slice(0, 10).map(func(c: StringName) -> String: return String(c)))
-	game.base().show_level_pick()
-	await _shot("level10", 30)
+## 质变选牌的两种背景：信仰（神殿）、角色（星空），各拍开局摊开和之后的三选一。`PACKSDC_PICKS` = 只拍哪几个（神或角色 id，用 , 隔开）
+func _picks() -> void:
+	var only := OS.get_environment("PACKSDC_PICKS").split(",", false)
+	if only.is_empty():
+		only = PackedStringArray(["earth", "sun", "skill", "nature", "brute", "gardener", "astrologer", "marcus", "tamer"])
+	for who in only:
+		var godly := ResourceLoader.exists("res://assets/ui/faith/%s.png" % who)
+		await _enter({"kind": "search", "faith": who} if godly else {"kind": "search", "character": who})
+		flow.choose_event(1)
+		await _wait(10)
+		var lv := LevelModule.of(flow.run)
+		var map: Control = game.base()
+		flow.run.chapter.opening_qual_pick = true     # 试用台关着开局那次
+		lv.qual_done = 0
+		lv.offer_ids.clear()
+		map.show_level_pick()
+		print(who, " ", lv.offer())
+		await _shot("pick_open_" + who, 12)
+		map._drop_level_pick()
+		var trio := lv.offer().slice(0, 3)
+		lv.gain(float(lv.rules().total_for(6)) + 1.0, &"shot")
+		lv.picks_done = 5
+		lv.qual_done = 1
+		lv.offer_qual = true
+		lv.offer_ids.assign(trio.map(func(c: StringName) -> String: return String(c)))
+		map.show_level_pick()
+		await _shot("pick_trio_" + who, 12)
+		map._drop_level_pick()
 
 
 ## 节点事件：祭坛、投币人偶、两种长字的、撤离点、一页结果
