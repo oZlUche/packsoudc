@@ -7,9 +7,9 @@
   "category": "meta",
   "group": "camp_place",
   "order": 15,
-  "text": "把作物或晶石随机变成同稀有度的另一种，一次能放很多件，食材仓库里的也算。\n\n每件付一些万物之尘，至少是它价值的 {rule:transmute_min}。平均会变得更值钱的，收得更多。晶石剩的次数跟过去。",
+  "text": "一次放一件作物或晶石，随机变成同稀有度的另一种，食材仓库里的也能放。\n\n每次付一些万物之尘，至少是它价值的 {rule:transmute_min}。平均会变得更值钱的，收得更多。晶石剩的次数跟过去。",
   "texts": {
-    "en": "Turn crops or crystals into a random other of the same rarity, many at once. Your pantry counts too.\n\nEach costs Omnires, at least {rule:transmute_min} of its value, and more if the result is worth more on average. Crystals keep their remaining charges."
+    "en": "Place one crop or crystal to turn it into a random other of the same rarity. Pantry items work too.\n\nEach time costs Omnires, at least {rule:transmute_min} of its value, and more if the result is worth more on average. Crystals keep their remaining charges."
   },
   "related": [
     "camp_facilities",
