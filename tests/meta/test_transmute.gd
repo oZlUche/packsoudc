@@ -68,35 +68,61 @@ static func run_transmute(t: TestCase) -> void:
 
 
 static func frame_page(t: TestCase, root: Window) -> void:
-	t.begin("转换 · 炼金页：切过去列出能转的（食材仓库里的作物也在）；加一件写要付的尘；尘不够暗着；按下弹窗列出换来的；切回炼化照旧；字不裸")
+	t.begin("转换 · 炼金页：左边点一件，右边棋盘摆着它；点别的就换；食材仓库在多出的页签；尘不够暗着；转完写明变成什么、新的接着选着，连点不会再转；切回炼化照旧；字不裸")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	Support.pass_tutorials(f)
 	A354._open(f)
 	f.meta.commissions.grants[String(Canteen.ID)] = true
-	T110._add(f.meta, f.items, &"iron_ore")
-	T110._add(f.meta, f.items, &"fire_crystal_low")
+	var ore := T110._add(f.meta, f.items, &"iron_ore")
+	var fire := T110._add(f.meta, f.items, &"fire_crystal_low")
+	var ice := T110._add(f.meta, f.items, &"ice_crystal_low")
 	var crop := ItemInstance.create(f.items.get_def(&"cabbage"))
 	crop.uid = f.meta.allocate_uid()
 	t.check(f.meta.canteen.store.try_add(crop, true), "卷心菜在食材仓库")
 	var s: Control = W178._screen(f, root)
 	s.show_tab("alchemy")
 	var p = s.alchemy_panel()
+	var shelf: WarehousePages = s.shelf()
+	t.check(p.pantry == null and p._table.visible and not p._pad_box.visible, "炼化：清单照旧，没有多的页签")
 	(p.find_child("ModeTransmute", true, false) as Button).pressed.emit()
-	t.check(p.transmuting and p.row_of(&"iron_ore") == null and p.row_of(&"fire_crystal_low") != null and p.row_of(&"cabbage") != null, "只列能转的")
+	t.check(p._pad_box.visible and not p._table.visible and p.go_btn.disabled and p.pad.inventory.items().is_empty(), "清单换成空棋盘")
+	t.check(not shelf.toggle_select(ore.uid), "铁矿石放不上")
+	for it: ItemInstance in [fire, ice]:
+		shelf.view.item_picked.emit(shelf.view, it.uid)
+		t.eq([shelf.selected.keys(), p.pad.inventory.items().map(func(i: ItemInstance) -> StringName: return i.def.id)], [[it.uid], [it.def.id]], "只放着 %s" % it.def.id)
+	p.pad.item_picked.emit(p.pad, ice.uid)
+	t.check(shelf.selected.is_empty() and p.pad.inventory.items().is_empty(), "点棋盘上的：放回去")
+	t.check(shelf._extra_tab.visible and shelf.show_extra(), "食材仓库那一页")
 	f.meta.dust = 0
-	t.eq(p.set_count(&"cabbage", 1), 1, "加一件")
+	p.pantry.item_picked.emit(p.pantry, crop.uid)
 	var price := Transmute.cost(f.meta, [crop.uid], f.items)
 	t.eq([p.go_btn.disabled, p._gain.text], [true, "−%d" % price], "尘不够：暗着")
 	f.meta.dust = 500
 	p.refresh()
-	t.check(not p.go_btn.disabled, "够了")
-	t.eq(Bare.audit(p, "transmute"), [] as Array[String], "字不裸")
+	t.check(not p.go_btn.disabled and p._change.text == "", "够了")
+	p.go_btn.pressed.emit()
 	p.go_btn.pressed.emit()
 	var crops: Array = (f.meta.warehouse.items() + f.meta.canteen.store.items()).filter(func(i: ItemInstance) -> bool: return Transmute.kind_of(i.def) == Transmute.CROP)
-	t.eq([f.meta.dust, crops.size()], [500 - price, 1], "付了尘，作物还是一件")
-	t.check(crops[0].def.id != &"cabbage" and f.meta.canteen.store.has_item(crops[0].uid) == Canteen.is_ingredient(crops[0].def), "换来 %s：食材回食材仓库，别的进仓库" % crops[0].def.id)
+	t.eq([f.meta.dust, crops.size()], [500 - price, 1], "只转了一次，作物还是一件")
+	var got: ItemInstance = crops[0]
+	t.check(got.def.id != &"cabbage" and f.meta.canteen.store.has_item(got.uid) == Canteen.is_ingredient(got.def), "换来 %s：食材回食材仓库，别的进仓库" % got.def.id)
+	t.check(p._change.text.contains(Names.of(crop.def)) and p._change.text.contains(Names.of(got.def)), "写着 %s" % p._change.text)
+	t.eq([shelf.selected.keys(), p.pad.inventory.items()[0].def.id, p.go_btn.disabled], [[got.uid], got.def.id, true], "新的摆在棋盘上、接着选着，先等一下")
+	t.eq(Bare.audit(p, "transmute"), [] as Array[String], "字不裸")
+	p.tick(1.0)
+	t.check(not p.go_btn.disabled, "能再转")
+	shelf.toggle_select(fire.uid)
+	t.check(p._change.text == "", "换了别的：那句收起")
 	(p.find_child("ModeDissolve", true, false) as Button).pressed.emit()
-	t.check(not p.transmuting and p._rows.is_empty() and p._sell_row.visible, "切回炼化")
+	t.check(not p.transmuting and p._rows.is_empty() and p._sell_row.visible and p._table.visible and not shelf._extra_tab.visible and not shelf.on_extra(), "切回炼化")
 	s.queue_free()
 	W178._cleanup()
+
+
+static func frame_pad_fits(t: TestCase, _root: Window) -> void:
+	t.begin("转换 · 能转的每一种都放得进那块棋盘")
+	var db := T110._db()
+	for id in db.ids():
+		if Transmute.kind_of(db.get_def(id)) != &"":
+			t.check(GridInventory.new(preload("res://ui/game/alchemy_panel.gd").PAD, -1, false).try_add(ItemInstance.create(db.get_def(id)), true), String(id))
