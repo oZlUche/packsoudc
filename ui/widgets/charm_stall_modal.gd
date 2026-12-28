@@ -108,7 +108,7 @@ func _offer(inst: ItemInstance, i: int) -> Control:
 
 
 func _paper(c: Control) -> PanelContainer:
-	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 14, 12, 14, 12)
+	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 26, 24, 26, 26)
 	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
 	p.add_child(c)
 	return p
