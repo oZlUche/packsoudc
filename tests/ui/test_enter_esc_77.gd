@@ -101,3 +101,70 @@ static func frame_focus_back(t: TestCase, root: Window) -> void:
 		t.eq([b.has_focus(), b.has_focus(true)], [true, not mouse], "鼠标开的 %s" % mouse)
 		w.free()
 		b.free()
+
+
+static func _press(root: Window, code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := _key(code)
+		e.pressed = down
+		Input.parse_input_event(e)
+		await root.get_tree().process_frame
+
+
+static func wait_map_dish(t: TestCase, root: Window) -> void:
+	t.begin("地图背包里弹着「换掉这一道？」：B 不收背包，【吃】照样算数（81）")
+	t.hold()
+	var game := _game(root)
+	NodeTrial.enter(game.flow, {"kind": "search"})
+	game.flow.choose_event(1)
+	for i in 5:
+		await root.get_tree().process_frame
+	FirstWindow.shut()
+	var s = game.base()
+	while s._coach != null:
+		s._coach.next()
+		await root.get_tree().process_frame
+	var foods: Array[ItemInstance] = []
+	for id: StringName in [&"cliff_wing", &"ration"]:
+		foods.append(ItemInstance.create(game.flow.items.get_def(id)))
+		game.flow.run.board.try_add(foods[-1], true)
+	await _press(root, KEY_B)
+	s.bag_panel().eat_food(foods[0])
+	s.bag_panel().eat_food(foods[1])
+	await _press(root, KEY_B)
+	t.check(s.bag_open() and NoticeModal.top_on(s) != null, "背包和窗都还开着")
+	(NoticeModal.top_on(s) as NoticeModal).key(UiText.t("dish.swap_yes")).pressed.emit()
+	t.check(not game.flow.run.board.has_item(foods[1].uid), "吃：换掉了")
+	await _press(root, KEY_B)
+	t.check(not s.bag_open(), "没窗了：B 照旧收背包")
+	NodeTrial.leave(game.flow)
+	_done(game)
+	t.release()
+
+
+static func wait_notice_tab(t: TestCase, root: Window) -> void:
+	t.begin("询问窗弹着：回车不按底下的键，Tab 只在窗里走，关窗回到原来那颗（82）")
+	t.hold()
+	var game := _game(root)
+	NodeTrial.enter(game.flow, {"kind": "battle", "id": "raider"})
+	await root.get_tree().process_frame
+	FirstWindow.shut()
+	var s = game.overlay()
+	var under := s.find_child("RemedyPolicy", true, false) as Button
+	under.grab_focus()
+	var was := under.text
+	var hit := [0]
+	var box := NoticeModal.open(s, "", "", [["A", func() -> void: hit[0] += 1], ["B", func() -> void: hit[0] += 10, true]])
+	await _press(root, KEY_ENTER)
+	t.eq([under.text, hit[0], NoticeModal.top_on(s)], [was, 0, box], "没停在键上：回车什么也不做")
+	var seen: Array[bool] = []
+	for i in 5:
+		await _press(root, KEY_TAB)
+		seen.append(box.is_ancestor_of(root.gui_get_focus_owner()))
+	t.check(false not in seen, "五下 Tab 都在窗里")
+	await _press(root, KEY_ENTER)
+	t.eq([hit[0], NoticeModal.top_on(s), under.text], [1, null, was], "回车按的是窗里那颗")
+	t.check(under.has_focus(), "回到原来那颗键")
+	NodeTrial.leave(game.flow)
+	_done(game)
+	t.release()
