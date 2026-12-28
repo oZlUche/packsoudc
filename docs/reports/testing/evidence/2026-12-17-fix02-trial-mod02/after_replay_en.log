@@ -1,0 +1,66 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+STEP 1/24 start
+   ok  opens on the Sun, nothing chosen, no foe yet: the plan is only kept
+STEP 2/24 choose_kb
+   ok  sword #2 chosen by the keyboard, focus kept
+STEP 3/24 meet1
+   ok  fight 1: the bag's sword #2
+STEP 4/24 start1
+   ok  started with one confirm, locked from the bag
+STEP 5/24 meet2
+   ok  fight 2: the same plan again, nothing to set
+STEP 6/24 change
+   ok  this fight only: sword #1
+STEP 7/24 start2
+   ok  fight 2 locked with the change; the change is gone after
+STEP 8/24 meet3
+     The plan now
+     Sun · Carry the Light · Usual rule: The night never comes in this fight.
+     Hunt · Split the Mark · Usual rule: Not available this run; the plan is kept
+     Fights started (1 confirm each)
+     Fight 1 Wolves · Sun · Carry the Light: Issue Shortsword #2 receives the light (Bag plan)
+     Fight 2 Golem · Sun · Carry the Light: Issue Shortsword #1 receives the light (Changed for this fight)
+   ok  fight 3: the night never comes, the original rule, said why
+STEP 9/24 start3
+   ok  fight 3 starts straight away; three fights done, three confirms
+STEP 10/24 retry
+   ok  retry: a fresh bag and trip
+STEP 11/24 swap
+   ok  swapped for a same-named sword: not used, said why
+STEP 12/24 undo
+   ok  cleared then undone: sword #1 again
+STEP 13/24 hunt
+   ok  faith changed: the Sun's plan kept, not used
+STEP 14/24 marks
+   ok  main regen; seconds armor then tempo
+STEP 15/24 hunt_meet1
+   ok  fight 1: regen first, armor second
+STEP 16/24 hunt_start1
+STEP 17/24 hunt_meet2
+   ok  fight 2: the golem has no regen: the original rule
+STEP 18/24 hunt_change
+   ok  this fight: armor, then tempo
+STEP 19/24 alt
+     The plan now
+     Sun · Carry the Light · Usual rule: Not available this run; the plan is kept
+     Hunt · Split the Mark · Bag plan: Main mark recovery; stage 2 takes apart attack tempo
+     Fights started (1 confirm each)
+     Fight 1 Wolves · Hunt · Split the Mark: Main mark recovery; stage 2 takes apart Armor (Bag plan)
+   ok  another foe here: the change no longer counts; regen then tempo from the bag
+STEP 20/24 hunt_start2
+   ok  locked from the bag
+STEP 21/24 save
+   ok  saved and read back: nothing changes
+STEP 22/24 close
+   ok  closed: the opener has its focus back
+STEP 23/24 reopen
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+   ok  reopened: a fresh start
+STEP 24/24 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 24 steps · 0 mismatches
