@@ -417,6 +417,14 @@ func _align() -> void:
 		return
 	for sheet in _side.get_children():
 		(sheet as PickSheet).fit(get_viewport_rect().size.y - TIP_EDGE * 2.0)
+	if not get_tree().process_frame.is_connected(_look_under_mouse):
+		get_tree().process_frame.connect(_look_under_mouse, CONNECT_ONE_SHOT)
+
+
+## 换了一批牌、鼠标没动（键盘走着时框就是鼠标）：新牌收不到进入，牌排好以后让引擎按现在的位置重新认一次
+func _look_under_mouse() -> void:
+	if is_inside_tree():
+		get_viewport().update_mouse_cursor_state()
 
 
 ## 这张牌的那一页；没有（机关匣进化那颗键）= null
