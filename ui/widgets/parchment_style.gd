@@ -1,14 +1,11 @@
 ## 羊皮纸的底（作者 12-27：「羊毛般淡黄色背景需要重新制作，作为 UI 组件的一部分」）。
 ## 以前是一张 264 × 64 的小条横着拉、竖着重复，上下还是齐的；现在纸多大都不拉伸：
 ## 纸身一张平铺，四边是一段一段接起来的毛边（每边 [constant KINDS] 段换着用），四角各一块。
-## 大纸才有装饰（[method dressed]），小纸签只有毛边，毛边按纸的大小一起缩。贴图由 `tools/gen_parchment.py` 画
+## 大纸才有手抄本的线框和角花（作者 12-28 选的，[method dressed]），小纸签只有毛边，毛边按纸的大小一起缩。贴图由 `tools/gen_parchment.py` 画
 class_name ParchmentStyle
 extends StyleBox
 
 const ART := "kit/parchment/"
-const TORN := &"torn"          ## 毛边
-const PAGE := &"page"          ## 手抄本：细线框加角花
-const STITCHED := &"stitched"  ## 皮绳缝边
 
 ## 下面几个和 tools/gen_parchment.py 里的一样（贴图按两倍画）
 const K := 2.0
@@ -28,9 +25,6 @@ const DRESS_PAD_Y := 18.0
 const RULE_AT := 14.0
 const CORNER := 36.0     # 角花画多大
 const RULE_INK := Color("7a4e24")
-
-@export var trim: StringName = PAGE
-
 
 static func has_all() -> bool:
 	return UiTheme.has_art(ART + "body") and UiTheme.has_art(ART + "torn")
@@ -56,10 +50,10 @@ func _draw(to: RID, rect: Rect2) -> void:
 	var rich := dressed(rect.size)
 	var k := edge_scale(rect.size)
 	_body(to, rect.grow(-INSET * k))
-	var edge := UiTheme.art_cached(ART + ("stitched" if rich and trim == STITCHED else "trimmed" if rich and trim == PAGE else "torn"))
+	var edge := UiTheme.art_cached(ART + ("trimmed" if rich else "torn"))
 	if edge != null:
 		_edges(to, rect, k, edge.get_rid())
-	if rich and trim == PAGE:
+	if rich:
 		_rules(to, rect)
 
 

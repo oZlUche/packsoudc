@@ -128,23 +128,7 @@ def grid(w, h, x0, y0):
     return np.meshgrid(xs, ys)
 
 
-def stitches(tile, x, y, along, depth_of):
-    """缝边：皮绳从针眼绕过纸边。along = 沿边的坐标，depth_of = 往里的深度"""
-    step = 12.0
-    u = (along % step) - step / 2
-    slant = u + (depth_of - 6) * 0.28
-    on = np.clip((1.9 - np.abs(slant)) * K + 0.5, 0, 1) * np.clip((depth_of + 1.5) * K, 0, 1) * np.clip((13 - depth_of) * K, 0, 1)
-    core = np.clip((1.1 - np.abs(slant + 0.3)) * K + 0.5, 0, 1)
-    cord = np.array([92, 52, 28.0]) * (1 - core[..., None]) + np.array([168, 104, 58.0]) * core[..., None]
-    hole = np.clip((2.0 - np.hypot(u + 1.96, depth_of - 13)) * K + 0.5, 0, 1)
-    for col, al in ((np.array([58, 34, 18.0]), hole), (cord, on)):
-        a = tile[..., 3] / 255
-        na = al + a * (1 - al)
-        tile[..., :3] = (col * al[..., None] + tile[..., :3] * (a * (1 - al))[..., None]) / np.maximum(na, 1e-6)[..., None]
-        tile[..., 3] = na * 255
-
-
-def edges(seed, amp, stitched=False):
+def edges(seed, amp):
     rng = np.random.default_rng(seed)
     lw, lh = SEG * K + 2 * GUT, (BAND + OUT) * K + 2 * GUT
     cw = (SEG + OUT) * K + 2 * GUT
@@ -160,8 +144,6 @@ def edges(seed, amp, stitched=False):
                 along, dep = y, (x if side == 2 else -x)
             d = dep - f(along)
             tile = paint(d, dep, np.full(d.shape, [0.0, 1.0, 0.15, 0.8][side]), s(along), rng)
-            if stitched:
-                stitches(tile, x, y, along, dep)
             r = [0, lh, 2 * lh, 2 * lh + lw][side]
             c = i * (lw if side < 2 else lh)
             sheet[r:r + tile.shape[0], c:c + tile.shape[1]] = tile
@@ -181,12 +163,6 @@ def edges(seed, amp, stitched=False):
         t = t * t * (3 - 2 * t)
         low = t * (1.0 if fy else 0.0) + (1 - t) * (0.8 if fx else 0.15)
         tile = paint(d, deep, low, np.ones(d.shape), rng)
-        if stitched:
-            m1, m2 = (u > 15) & (v < 16), (v > 15) & (u < 16)
-            for m, al, dp in ((m1, x, v), (m2, y, u)):
-                part = tile.copy()
-                stitches(part, x, y, al, dp)
-                tile[m] = part[m]
         top = 2 * lh + 2 * lw
         sheet[top:top + cw, i * cw:(i + 1) * cw] = tile
     return Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8), "RGBA")
@@ -246,8 +222,7 @@ if __name__ == "__main__":
     body(np.random.default_rng(7)).save(f"{out}/body.png")
     edges(11, 1.35).save(f"{out}/torn.png")
     edges(23, 0.55).save(f"{out}/trimmed.png")
-    edges(31, 0.22, True).save(f"{out}/stitched.png")
     flourish().save(f"{out}/flourish.png")
-    for name in ("body", "torn", "trimmed", "stitched", "flourish"):
+    for name in ("body", "torn", "trimmed", "flourish"):
         with open(f"{out}/{name}.json", "w") as fp:
             json.dump({"tone": "light"}, fp)

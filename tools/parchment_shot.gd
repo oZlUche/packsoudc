@@ -1,5 +1,5 @@
 ## 羊皮纸底的样板页：从小纸签到整页，几种大小排在一起看（接缝、毛边、装饰有没有压着字）
-##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/parchment_shot.gd -- <输出目录> <torn|page|stitched>
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/parchment_shot.gd -- <输出目录>
 extends SceneTree
 
 
@@ -21,11 +21,10 @@ func _go() -> void:
 		var r: Rect2 = spec[0]
 		var m: int = spec[1]
 		var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, m, m, m, m)
-		(p.get_theme_stylebox("panel") as ParchmentStyle).trim = StringName(a[1])
 		p.position = r.position
 		p.size = r.size
 		back.add_child(p)
 	for i in 6:
 		await process_frame
-	root.get_texture().get_image().save_png("%s/sheet_%s.png" % [a[0], a[1]])
+	root.get_texture().get_image().save_png(a[0] + "/sheet.png")
 	quit()
