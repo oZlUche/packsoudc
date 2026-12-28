@@ -91,6 +91,8 @@ func _draw() -> void:
 	var steps: Rect2 = back * (at["steps"] as Rect2)
 	var middle: Rect2 = back * (at["middle"] as Rect2)
 	if panel.look == TEMPLE:
+		if (at["sheet"] as Rect2).size.x > 0.0:
+			cards.append(back * (at["sheet"] as Rect2))     # 说明板也占一个龛
 		_temple(cards, steps, middle)
 	elif panel.look == STARS:
 		_stars(cards, steps)
@@ -126,7 +128,7 @@ func _temple(cards: Array[Rect2], steps: Rect2, middle: Rect2) -> void:
 ## 殿外正面：山花、门头、拱龛、台阶
 func _front(tex: Texture2D, cards: Array[Rect2], left: float, right: float, steps: Rect2, floor_y: float) -> void:
 	var half := LevelPickPanel.PILLAR_GAP * 0.5
-	var lintel := Rect2(left - half - 56.0, steps.position.y - 8.0, right - left + (half + 56.0) * 2.0, steps.size.y + 16.0)
+	var lintel := Rect2(left - half - 40.0, steps.position.y - 8.0, right - left + (half + 40.0) * 2.0, steps.size.y + 16.0)
 	var god := UiTheme.art_cached("pantheon/statue_" + String(panel.level.god()))
 	var tall := minf(400.0, (lintel.position.x - 24.0) / STATUE_RATIO)
 	if god != null and tall >= 150.0:

@@ -95,9 +95,9 @@ static func frame_pick_panel_hover(t: TestCase, root: Window) -> void:
 	host.add_child(panel.tip)
 	var card := panel._card(0, &"god_brute_burn")
 	panel._cards.add_child(card)
-	var body := card.find_child("Body", true, false) as RichTextLabel
-	t.eq(body.mouse_filter, Control.MOUSE_FILTER_PASS, "普通文字点击仍传给牌")
-	t.check(body.text.contains("[url=term:mech:rage]"), "牌面上怒气标成关键词")
+	var body := LevelPickPanel.sheet_of(card).body
+	panel._point(card)
+	t.check(body.text.contains("[url=term:mech:rage]"), "说明板上怒气标成关键词")
 	t.check(LevelPickPanel.card_terms(card).has("mech:rage"), "牌记着自己的词条")
 	panel._term_entered("term:mech:rage", card)
 	panel.hover_tick(0.1, Vector2(10, 10))
@@ -116,14 +116,11 @@ static func frame_pick_panel_hover(t: TestCase, root: Window) -> void:
 	t.check(panel.tip.is_showing(), "钉住了离开关键词还留着")
 	panel.tip.hide_tip()
 	var button := card as Button
-	button.button_down.emit()
 	body.meta_clicked.emit("term:buff:scorch")
-	button.pressed.emit()
 	t.eq(panel.choices, 0, "关键词点击不触发选牌或删除")
 	t.check(panel.tip.is_pinned() and panel.tip.showing_term() == "buff:scorch", "不等悬停就能点击钉住灼伤")
-	button.button_down.emit()
 	button.pressed.emit()
-	t.eq(panel.choices, 1, "下一次普通点击仍能选牌")
+	t.eq(panel.choices, 1, "点牌照样选牌")
 	panel.rebuild()
 	t.check(not panel.tip.is_showing(), "牌重排（选了 / 重选）收掉")
 	host.queue_free()

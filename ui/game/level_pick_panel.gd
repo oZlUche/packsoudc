@@ -17,21 +17,22 @@ const LAYOUT_TEXT := {
 }
 
 ## 整页里面多大：平时三选一是一块石板；质变铺满全屏（[PickBackdrop]），里面高 [constant LOOK_H]
-const PAGE_ROW := Vector2(1120, 610)
+const PAGE_ROW := Vector2(1240, 610)
 const LOOK_H := 850.0
-## 牌只有两种大小（作者 12-27：「没有上下对齐也没有统一每张牌的尺寸大小」）：平常一种，开局摊开五张以上用小的。字多就缩字，不撑大牌
-const CARD_W := 332.0
-const CARD_H := 440.0
-const CARD_GAP := 26.0
-const TILE_W := 300.0
-const TILE_H := 326.0
-const TILE_GAP := 22.0
+## 牌只有两种大小（作者 12-27：「没有上下对齐也没有统一每张牌的尺寸大小」）：平常一种，开局摊开五张以上用小的。
+## 牌面只有图和名字（作者 12-28），说明在右边那块板上（[PickSheet]）
+const CARD_W := 260.0
+const CARD_H := 430.0
+const CARD_GAP := 22.0
+const TILE_W := 216.0
+const TILE_H := 330.0
+const TILE_GAP := 16.0
 ## 摊开超过这么多张：牌窄一档，照样两行摆下（【技艺】之神有十二张）
 const TILES_MANY := 10
-const TILE_TIGHT_W := 250.0
+const TILE_TIGHT_W := 178.0
 const TILE_TIGHT_GAP := 12.0
 ## 神殿的牌之间立着柱子，隔开一点
-const PILLAR_GAP := 58.0
+const PILLAR_GAP := 50.0
 ## 到这么多张还用平常大小
 const CARDS_FEW := 4
 const ART_CARD := "level/card_parchment"
@@ -42,39 +43,27 @@ const RIBBON := Vector2(108, 34)
 const RIBBON_OUT := 17.0
 ## 牌四周镶边、发亮伸出去多少
 const EDGE := 14
-const MEDALLION := 92.0
-const MEDALLION_TOP := 26.0
-const ICON := 62.0
-## 牌名、说明离牌边多远
-const CARD_PAD := 18.0
-const NAME_SIZE := 32
+## 图离牌边、牌名离牌边多远；有类别条的牌，图从条下面起
+const CARD_PAD := 13.0
+const ART_TOP := 24.0
+const NAME_SIZE := 28
+const NAME_H := 56.0
+const TILE_NAME := 23
+const TILE_NAME_H := 48.0
+const NAME_MIN := 14
 const TAG_SIZE := 19
 const LAYER_SIZE := 17
-## 牌上几段的高度，同一种牌都一样：牌名、分隔线、说明从哪起；数字、「现在」、层数从下沿往上排（[method _align]）
-const NAME_Y := 124.0
-const NAME_H := 46.0
-const RULE_Y := 180.0
-const BODY_Y := 192.0
-const TILE_NAME_Y := 14.0
-const TILE_NAME := 27
-const TILE_RULE_Y := 66.0
-const TILE_BODY_Y := 78.0
-const NAME_MIN := 14
+## 说明板：离牌多远、里面留多宽的边
+const SHEET_GAP := 28
+const SHEET_PAD := 24
 ## 说明的字号；放不下就一号一号缩，最小 [constant BODY_MIN]
-const BODY_SIZE := 22
-const TILE_BODY := 19
+const BODY_SIZE := 23
 const BODY_MIN := 12
 const BREAK_TRIES := 4     # 为了不让引擎自己断行，最多缩几号
 ## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
 const WRAP_SLACK := 4.0
 ## 大数字式排版（作者 12-25）：句子里的数字比量的时候大一点，再多留些
 const FACE_SLACK := 12.0
-## 说明、数字、下沿那几行之间至少这么远
-const BODY_GAP := 6.0
-const VALUE_GAP := 26.0
-const LAYER_BOTTOM := 14.0
-const LAYER_H := 24.0
-const FINE_W := 36.0
 ## 普通选牌、二级选项都排成一行
 const ROW := 99
 const ADVANCE_PARALLEL := &"card_mechanist_parallel"
@@ -89,10 +78,8 @@ const PREVIEW_BIG := 20
 ## 作者 12-25：「现在有多少」单独放在底部一块深色牌子上
 const NOW_BG := Color("4a3a28")
 const NOW_INK := Color("f6ead0")
-const NOW_SIZE := 16
-const TILE_NOW := 14
+const NOW_SIZE := 17
 const NOW_PAD := 8
-const NOW_GAP := 8.0
 const KEY_SIZE := Vector2(150, 48)
 const KEY_FONT := 18
 const KEY_LINE := Color("b89a6a")
@@ -110,6 +97,9 @@ var _advance_open := false
 var steps: LevelSteps
 var _title: Label
 var _cards: CardRows
+## 右边那块说明板，每张牌一页，只露出指着的那张（[method _point]）
+var _side: PanelContainer
+var _pointed: Control = null
 ## 这一批用小牌（开局摊开五张以上）
 var _small := false
 var _tight := false
@@ -145,7 +135,6 @@ var _layout_note: Label
 var _layout_stale := false
 ## 鼠标停着的牌面关键词（词条 id）、哪张牌、停了多久
 var _hover_term := ""
-var _term_click := false
 var _hover_card: Control = null
 var _hover_t := 0.0
 
@@ -182,7 +171,21 @@ func _init(p_level: LevelModule) -> void:
 	scroll.add_child(pad)
 	_cards = CardRows.new()
 	_cards.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	middle.add_child(_cards)
+	_cards.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var stage := UiTheme.hbox(SHEET_GAP)
+	stage.name = "Stage"
+	stage.alignment = BoxContainer.ALIGNMENT_CENTER
+	stage.add_child(_cards)
+	_side = PanelContainer.new()
+	_side.name = "Side"
+	_side.custom_minimum_size = Vector2(PickSheet.WIDTH + SHEET_PAD * 2.0, CARD_H)
+	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiTheme.set_tone(_side, UiTheme.TONE_LIGHT)
+	_side.draw.connect(func():
+		if look != &"":
+			PickCardTrim.paper(_side))
+	stage.add_child(_side)
+	middle.add_child(stage)
 	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
 	middle.add_child(role_box)
 	_keys = UiTheme.hbox(16)
@@ -250,9 +253,7 @@ func rebuild() -> void:
 	_hover_card = null
 	if tip != null and is_instance_valid(tip):
 		tip.hide_tip()
-	for c in _cards.get_children():
-		_cards.remove_child(c)
-		c.queue_free()
+	_drop_cards()
 	if level == null or level.pending() <= 0:
 		_advance_dirs.clear()
 		_advance_entry = -1
@@ -330,7 +331,7 @@ func rebuild() -> void:
 	if own:     # 无信者安德烈乌斯：这一位只出他的专属牌
 		ordinary.clear()
 		for cid in P07FaithlessRun.shown(level.run_state()):
-			_cards.add_child(P07FaithlessRunCards.make(cid, choose_own.bind(cid)))
+			_cards.add_child(P07FaithlessRunCards.make(self, cid, choose_own.bind(cid)))
 	for i in ordinary:
 		_cards.add_child(_advance_card(i, ids) if i == _advance_entry else _card(i, ids[i]))
 	if not removing and MechanistCase.can_evolve(level):
@@ -418,77 +419,56 @@ func _lay_cards() -> void:
 	var n := _cards.get_child_count()
 	_cards.per_row = ROW if not _small or n <= 5 else ceili(n / 2.0)
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
+	(_side.get_parent() as BoxContainer).add_theme_constant_override("separation", int(PILLAR_GAP) if look == PickBackdrop.TEMPLE and not _small else SHEET_GAP)
+	UiTheme.box_panel(_side, _sheet_box())
+	_side.queue_redraw()
+	_side.visible = false
+	for c in _cards.get_children():
+		if sheet_of(c) != null:
+			_side.visible = true
+			_point(c)
+			break
 	_align.call_deferred()
 
 
-## 这一批每张牌一样大，牌名、分隔线、说明首行、数字、「现在」、层数各在同一高度。说明放不下先缩字；
-## 缩到最小还放不下（大字号的英文长牌），整批一起长高
+func _sheet_box() -> StyleBox:
+	var box: StyleBox = StyleBoxEmpty.new() if look != &"" else UiTheme.art_box(ART_CARD).duplicate()
+	box.set_content_margin_all(SHEET_PAD)
+	return box
+
+
+## 每一页按说明板的高定字号
 func _align() -> void:
 	if not is_inside_tree():
 		return
-	var all: Array[Control] = []
+	var room := maxf(_side.custom_minimum_size.y, _cards.get_combined_minimum_size().y) - SHEET_PAD * 2.0
+	for sheet in _side.get_children():
+		(sheet as PickSheet).fit(room)
+
+
+## 这张牌的那一页；没有（机关匣进化那颗键）= null
+static func sheet_of(card: Control) -> PickSheet:
+	return card.get_meta(&"sheet") as PickSheet if card != null and card.has_meta(&"sheet") else null
+
+
+## 指到一张牌：它亮着，右边换成它的说明。离开了不收，留着最后指的那张
+func _point(card: Control) -> void:
+	_pointed = card
 	for c in _cards.get_children():
-		if c.has_node("Value"):
-			all.append(c)
-	if all.is_empty():
-		return
-	var layer_h := 0.0
-	var plate_h := 0.0
-	var value_h := 0.0
-	var px := TILE_BODY if _small else BODY_SIZE
-	for c in all:
-		if (c.get_node("Layer") as Label).text != "":
-			layer_h = LAYER_H
-		for plate: Control in _plates(c):
-			plate_h = maxf(plate_h, plate.get_combined_minimum_size().y + BODY_GAP)
-		lay_body(c.get_node("Body"), px, c.get_node("Value"), px)
-		if (c.get_node("Value") as RichTextLabel).text != "":
-			value_h = maxf(value_h, (c.get_node("Value") as RichTextLabel).get_content_height())
-	var tall := TILE_H if _small else CARD_H
-	var top := TILE_BODY_Y if _small else BODY_Y
-	var over := 0.0
-	var said := 0.0
-	for c in all:
-		var body := c.get_node("Body") as RichTextLabel
-		var room := tall - top - LAYER_BOTTOM - layer_h - BODY_GAP
-		if (c.get_node("Value") as RichTextLabel).text != "":
-			room -= plate_h + value_h
-		else:
-			for plate: Control in _plates(c):
-				room -= plate.get_combined_minimum_size().y + BODY_GAP
-		var at := px
-		while at > BODY_MIN and (body.get_content_height() > room or (at > px - BREAK_TRIES and _broken(body))):
-			at -= 1
-			lay_body(body, at)
-		over = maxf(over, ceilf(body.get_content_height() - room))
-		if (c.get_node("Value") as RichTextLabel).text != "":
-			said = maxf(said, body.get_content_height())
-	tall += over
-	var foot := tall - LAYER_BOTTOM - layer_h
-	var value_y := minf(foot - plate_h - value_h, top + said + VALUE_GAP)     # 说明都短：数字跟上来，不和说明隔半张牌
-	for c in all:
-		c.custom_minimum_size.y = tall
-		(c.get_node("Layer") as Control).position.y = foot
-		var fine := c.get_node_or_null("Fine") as Control
-		if fine != null and (c.get_node("Layer") as Label).text != "":
-			fine.position.y = foot
-		for plate: Control in _plates(c):
-			plate.position.y = foot - plate.get_combined_minimum_size().y
-		var value := c.get_node("Value") as RichTextLabel
-		value.position.y = value_y + (value_h - value.get_content_height()) * 0.5
+		var trim := c.get_node_or_null("Trim") as PickCardTrim
+		if trim != null:
+			trim.light(c == card)
+		if sheet_of(c) != null:
+			sheet_of(c).visible = c == card
+	_term_left()
 
 
-## 句子里放大的数字把一行撑过了宽，引擎自己又断了一次
-static func _broken(body: RichTextLabel) -> bool:
-	return body.get_line_count() > body.get_parsed_text().count("\n") + 1
-
-
-static func _plates(card: Control) -> Array[Control]:
-	var out: Array[Control] = []
-	for key in ["Now", "Preview"]:
-		if card.has_node(key):
-			out.append(card.get_node(key))
-	return out
+func _drop_cards() -> void:
+	_pointed = null
+	for box: Control in [_cards, _side]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
 
 
 ## 换背景。质变铺满全屏，等级排在门头或天上，中间让牌
@@ -501,17 +481,17 @@ func _dress(p_look: StringName) -> void:
 	dressed.emit()
 
 
-## [PickBackdrop] 照着画的地方（全局坐标）：等级那排、每张牌、中间那一格
+## [PickBackdrop] 照着画的地方（全局坐标）：等级那排、每张牌、说明板、中间那一格
 func stage_rects() -> Dictionary:
 	var cards: Array[Rect2] = []
 	for c in _cards.get_children():
 		cards.append((c as Control).get_global_rect())
-	return {"steps": steps.get_global_rect(), "cards": cards, "middle": _middle.get_global_rect()}
+	return {"steps": steps.get_global_rect(), "cards": cards, "sheet": _side.get_global_rect() if _side.visible else Rect2(), "middle": _middle.get_global_rect()}
 #endregion
 
 
 ## 「现在有多少」那块牌子；这张牌没有这句 = null。[param terms] 是整张牌认得的关键词，牌子上一样能停
-func _now_plate(btn: Control, cid: StringName, width: float, px: int, terms: Array) -> PanelContainer:
+func _now_plate(cid: StringName, terms: Array) -> PanelContainer:
 	var text := level.card_now(cid)
 	if text == "":
 		return null
@@ -523,13 +503,13 @@ func _now_plate(btn: Control, cid: StringName, width: float, px: int, terms: Arr
 	UiTheme.box_panel(plate, box)
 	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var line := UiTheme.rich_block(width - NOW_PAD * 2.0, px, "")
+	var line := UiTheme.rich_block(PickSheet.WIDTH - NOW_PAD * 2.0, NOW_SIZE, "")
 	line.name = "NowText"
-	_hook_terms(line, btn)
+	_hook_terms(line)
 	plate.add_child(line)
 	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
 	line.set_meta(&"card_terms", terms)
-	line.ready.connect(_lay_now.bind(line, px))
+	line.ready.connect(lay_now.bind(line, NOW_SIZE))
 	return plate
 
 
@@ -575,20 +555,17 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 		btn.tooltip_text = UiText.pick({"zh":"点开并排预览散装齐射与护身弹两个方向", "en":"Open a side-by-side preview of Salvo and Guard"})
 	else:
 		btn.tooltip_text = UiText.pick({"zh":"点开并排预览并联与串联两个方向", "en":"Open a side-by-side preview of Parallel and Series"})
-	var body := btn.find_child("Body", true, false) as RichTextLabel
-	if body != null:
-		var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
-		if not scavenger:
-			raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
-		body.set_meta(&"card_text", raw)
-		body.set_meta(&"card_terms", [])
-		lay_body(body, TILE_BODY if _small else BODY_SIZE)
-		var now := btn.find_child("Now", true, false)     # 入口牌不是哪一张牌，不写「现在」
-		if now != null:
-			now.get_parent().remove_child(now)
-			now.queue_free()
-	var title := btn.find_child("Title", true, false) as Label
-	if title != null:
+	var sheet := sheet_of(btn)
+	var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
+	if not scavenger:
+		raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
+	sheet.body.set_meta(&"card_text", raw)
+	sheet.body.set_meta(&"card_terms", [])
+	var now := sheet.get_node_or_null("Now")     # 入口牌不是哪一张牌，不写「现在」
+	if now != null:
+		sheet.remove_child(now)
+		now.queue_free()
+	for title: Label in [btn.get_node("Title"), sheet.title]:
 		if scavenger:
 			title.text = UiText.pick({"zh":"废料投射进阶", "en":"Scrap Projectile Upgrade"})
 		else:
@@ -601,10 +578,7 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 				tag.text = UiText.pick({"zh":"投射进阶", "en":"Projectile"})
 			else:
 				tag.text = UiText.pick({"zh":"传动进阶", "en":"Advance"})
-	var layer := btn.find_child("Layer", true, false) as Label
-	if layer != null:
-		layer.visible = true
-		layer.text = UiText.pick({"zh":"点开预览", "en":"Open preview"})
+	sheet.layer.text = UiText.pick({"zh":"点开预览", "en":"Open preview"})
 	return btn
 
 
@@ -622,19 +596,26 @@ func _close_advance() -> void:
 	rebuild()
 
 
-## 牌上的一块说明：认得关键词（停住开说明窗、点了钉住），普通文字的点击传给牌
-func _body(btn: Control, cid: StringName, raw: String, width: float, font: int) -> RichTextLabel:
-	var body := UiTheme.rich_block(width, font, "")
-	body.name = "Body"
-	body.set_meta(&"card_text", raw)     # 437：进树量得到字宽后按分句重折（[method _align]）
+## 一张牌的说明：认得关键词（停住开说明窗、点了钉住）
+func _body(cid: StringName, raw: String) -> RichTextLabel:
+	var body := plain_body(raw)     # 437：进树量得到字宽后按分句重折（[method _align]）
 	body.set_meta(&"card_terms", CardTerms.found_in(level.card_text(cid), level, cid))     # 连「现在」那句里的一起认
 	body.set_meta(&"card_step", level.count_of(cid) + 1)
 	body.set_meta(&"card_most", int(level.rules().card(cid).get("max", 0)))
-	_hook_terms(body, btn)
+	_hook_terms(body)
 	return body
 
 
-static func _lay_now(line: RichTextLabel, px: int) -> void:
+## 不认关键词的说明（安德烈乌斯的专属牌）
+func plain_body(raw: String) -> RichTextLabel:
+	var body := UiTheme.rich_block(PickSheet.WIDTH, BODY_SIZE, "")
+	body.name = "Body"
+	body.set_meta(&"card_text", raw)
+	body.set_meta(&"card_terms", [])
+	return body
+
+
+static func lay_now(line: RichTextLabel, px: int) -> void:
 	UiTheme.rich_size(line, px)
 	var font := line.get_theme_font(&"normal_font")
 	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(px)).x
@@ -642,12 +623,12 @@ static func _lay_now(line: RichTextLabel, px: int) -> void:
 	UiTheme.set_rich(line, "[center][color=#%s]%s[/color][/center]" % [NOW_INK.to_html(false), Glossary.mark_rich(said, line.get_meta(&"card_terms"))])
 
 
-func _hook_terms(body: RichTextLabel, btn: Control) -> void:
+func _hook_terms(body: RichTextLabel) -> void:
 	body.meta_underlined = false     # 下划线由 BBCode 自己写（[u]）
-	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), btn))
+	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), _side))
 	body.meta_hover_ended.connect(func(_meta): _term_left())
-	body.meta_clicked.connect(_term_clicked.bind(btn))
-	body.mouse_filter = Control.MOUSE_FILTER_PASS
+	body.meta_clicked.connect(_term_clicked.bind(_side))
+	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 滚轮照样归外面的滚动框
 
 
 func _layer_text(cid: StringName) -> String:
@@ -657,147 +638,150 @@ func _layer_text(cid: StringName) -> String:
 		layer_text = UiText.t("level.layer_of") % [mini(level.count_of(cid) + 1, most), most]     # 作者 12-25：上限写在角标上，不进正文
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
-	if _tools() != null and _tools().kept(level) == String(cid):
-		layer_text = UiText.t("kit.folder_held")
+	var held := _held_text(cid)
+	return held if held != "" else layer_text
+
+
+## 这张牌被夹住、留着：写在牌面上，不用指着才看见；没有 = 空
+func _held_text(cid: StringName) -> String:
 	if StillPick.marking(level) and StillPick.card(level) == String(cid):
-		layer_text = UiText.t("still.held_late" if bool(level.still.get(StillPick.LATE, false)) else "still.held")
-	return layer_text
+		return UiText.t("still.held_late" if bool(level.still.get(StillPick.LATE, false)) else "still.held")
+	if _tools() != null and _tools().kept(level) == String(cid):
+		return UiText.t("kit.folder_held")
+	return ""
 
 
 func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
+	var press := func():
+		if handler.is_valid():
+			handler.call()
+		else:
+			choose(i)
+	var tex := _icon_of(cid)
+	var ink := Color.WHITE if tex == null or _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
+	var face := ART_CARD_GOD if level.rules().god_of(cid) != &"" and UiTheme.has_art(ART_CARD_GOD) else ART_CARD     # 388：神的牌换神牌底
+	var btn := make_card("Card%d" % i, press, level.title_of(cid), PickArt.new(String(cid), tex, ink, look), face)
+	if not _small:
+		btn.add_child(_ribbon(cid))
+	var held := _held_text(cid)
+	if held != "":
+		_hold_mark(btn, held)
+	var body := _body(cid, level.card_face(cid))
+	var sheet := add_sheet(btn, level.title_of(cid), body, _layer_text(cid), PickArt.new(String(cid), tex, ink, look) if _small else null)
+	var now := _now_plate(cid, body.get_meta(&"card_terms"))
+	if now != null:
+		sheet.add_plate(now)
+	var pv_text := preview_text(level, cid)
+	if pv_text != "":
+		var pv := UiTheme.rich_block(PickSheet.WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
+		pv.name = "Preview"
+		pv.set_meta(&"card", cid)
+		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
+		sheet.add_plate(pv)
+	_fine(sheet, cid)
+	return btn
+
+
+## 一张牌的牌面：底、镶边、图、牌名（作者 12-28：牌上只有名字，图的位置先占着）。安德烈乌斯的专属牌也用它
+func make_card(p_name: String, press: Callable, title_text: String, art: PickArt, face_art: String = ART_CARD) -> Button:
 	var btn := Button.new()
-	btn.name = "Card%d" % i
+	btn.name = p_name
 	KeyWalk.home(btn, 1)
 	btn.custom_minimum_size = Vector2(TILE_TIGHT_W if _tight else TILE_W, TILE_H) if _small else Vector2(CARD_W, CARD_H)
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE
-	# 富文本在松开时先发 meta_clicked。让按钮也收到松开、恢复外观，只跳过这一次选牌。
-	btn.button_down.connect(func(): _term_click = false)
-	btn.pressed.connect(func():
-		if not _term_click:
-			if handler.is_valid():
-				handler.call()
-			else:
-				choose(i)
-	)
-	_fill(btn, cid)
-	return btn
-
-
-## 一张牌的几块，都直接挂在牌上；竖着摆在哪由 [method _align] 按整批定
-func _fill(btn: Button, cid: StringName) -> void:
-	var w := btn.custom_minimum_size.x
-	var inner := w - CARD_PAD * 2.0
-	var px := TILE_BODY if _small else BODY_SIZE
-	var face := PanelContainer.new()
-	face.name = "Face"
-	UiTheme.box_panel(face, UiTheme.art_box(ART_CARD_GOD if look == &"" and level.rules().god_of(cid) != &"" and UiTheme.has_art(ART_CARD_GOD) else ART_CARD))     # 388：神的牌换神牌底
-	UiTheme.set_tone(face, UiTheme.TONE_LIGHT)
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.set_anchors_preset(Control.PRESET_FULL_RECT)
-	btn.add_child(face)
-	if look != &"":
-		btn.add_child(PickCardTrim.new(btn))
-	if not _small:     # 小牌不摆圆章（作者 12-24：没画好之前不摆，免得一排同一个图标）
-		btn.add_child(_medal(cid))
-	var title := UiTheme.make_display(level.title_of(cid), TILE_NAME if _small else NAME_SIZE)
+	btn.pressed.connect(press)
+	btn.mouse_entered.connect(_point.bind(btn))
+	btn.add_child(PickCardTrim.new(look != &""))
+	if look == &"":
+		var face := PanelContainer.new()
+		face.name = "Face"
+		UiTheme.box_panel(face, UiTheme.art_box(face_art))
+		UiTheme.set_tone(face, UiTheme.TONE_LIGHT)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.set_anchors_preset(Control.PRESET_FULL_RECT)
+		btn.add_child(face)
+	var box := btn.custom_minimum_size
+	var name_h := TILE_NAME_H if _small else NAME_H
+	var top := CARD_PAD if _small else ART_TOP
+	art.position = Vector2(CARD_PAD, top)
+	art.size = Vector2(box.x - CARD_PAD * 2.0, box.y - top - name_h - CARD_PAD * 0.5)
+	btn.add_child(art)
+	var title := UiTheme.make_display(title_text, TILE_NAME if _small else NAME_SIZE)
 	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.clip_text = true
-	title.position = Vector2(CARD_PAD, TILE_NAME_Y if _small else NAME_Y)
-	title.size = Vector2(inner, NAME_H)
+	var band := Rect2(CARD_PAD, art.position.y + art.size.y, box.x - CARD_PAD * 2.0, name_h - 4.0)     # 牌名在图和下面那道镶边之间居中
+	title.size = band.size
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiTheme.set_tone(title, UiTheme.TONE_LIGHT)
 	btn.add_child(title)
-	_fit_name(title)
-	title.ready.connect(_fit_name.bind(title))     # 进树后主题的字体才定
-	var rule := PickCardTrim.Rule.new()
-	rule.name = "Rule"
-	rule.position = Vector2(CARD_PAD * 2.0, TILE_RULE_Y if _small else RULE_Y)
-	rule.size = Vector2(w - CARD_PAD * 4.0, 1.0)
-	btn.add_child(rule)
-	var body := _body(btn, cid, level.card_face(cid), inner, px)
-	body.position = Vector2(CARD_PAD, TILE_BODY_Y if _small else BODY_Y)
-	UiTheme.set_tone(body, UiTheme.TONE_LIGHT)
-	btn.add_child(body)
-	var value := UiTheme.rich_block(inner, px, "")
-	value.name = "Value"
-	value.position.x = CARD_PAD
-	UiTheme.set_tone(value, UiTheme.TONE_LIGHT)
-	_hook_terms(value, btn)
-	btn.add_child(value)
-	lay_body(body, px, value, px)
-	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
-	var layer := UiTheme.make_label(_layer_text(cid), LAYER_SIZE, LAYER_INK)
-	layer.name = "Layer"
-	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layer.size = Vector2(w, LAYER_H)
-	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(layer)
-	_fine(btn, cid, Vector2(w - CARD_PAD - FINE_W, CARD_PAD), LAYER_SIZE)     # 不写层数的牌点在右上角，写层数的跟着那一行（[method _align]）
-	var now := _now_plate(btn, cid, inner, TILE_NOW if _small else NOW_SIZE, body.get_meta(&"card_terms"))
-	if now != null:
-		now.position.x = CARD_PAD
-		btn.add_child(now)
-	var pv_text := preview_text(level, cid)
-	if pv_text != "":
-		var pv := UiTheme.rich_block(inner, PREVIEW_BIG, body_bbcode(pv_text))
-		pv.name = "Preview"
-		pv.set_meta(&"card", cid)
-		pv.position.x = CARD_PAD
-		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
-		btn.add_child(pv)
-	if not _small:
-		btn.add_child(_ribbon(cid))
+	title.ready.connect(func():     # 进树后主题的字体才定
+		fit_name(title, band.size.x)
+		title.size = Vector2(band.size.x, 0.0)
+		title.position = Vector2(band.position.x, band.get_center().y - title.size.y * 0.5))
+	return btn
+
+
+## 给 [param card] 在说明板上添一页
+func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String, art: PickArt = null) -> PickSheet:
+	var sheet := PickSheet.new(title_text, body, layer_text, art)
+	_hook_terms(sheet.value)
+	sheet.visible = false
+	card.set_meta(&"sheet", sheet)
+	_side.add_child(sheet)
+	return sheet
+
+
+## 夹住、留着的那张：图的下沿压一条深底的字
+func _hold_mark(btn: Control, text: String) -> void:
+	var art := btn.get_node("Art") as Control
+	var plate := PanelContainer.new()
+	plate.name = "Held"
+	var box := StyleBoxFlat.new()
+	box.bg_color = NOW_BG
+	box.set_content_margin_all(NOW_PAD * 0.5)
+	UiTheme.box_panel(plate, box)
+	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line := UiTheme.make_label(text, LAYER_SIZE, NOW_INK)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plate.add_child(line)
+	btn.add_child(plate)
+	plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	plate.custom_minimum_size.x = art.size.x
+	plate.position = Vector2(art.position.x, art.position.y + art.size.y - 36.0)
 
 
 ## 牌名只占一行：太长（英文、大字号）就缩小，几张牌的分隔线才对得上
-static func _fit_name(title: Label) -> void:
+static func fit_name(title: Label, room: float) -> void:
+	title.remove_theme_font_size_override("font_size")
 	var font := title.get_theme_font(&"font")
 	var px := title.get_theme_font_size(&"font_size")
-	while px > NAME_MIN and font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > title.size.x:
+	while px > NAME_MIN and font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 		px -= 1
 	title.add_theme_font_size_override("font_size", px)
 
 
-## 圆章，图标放在里面
-func _medal(cid: StringName) -> TextureRect:
-	var medal := TextureRect.new()
-	medal.name = "Medallion"
-	medal.texture = UiTheme.art_cached(ART_MEDALLION)
-	medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	medal.position = Vector2((CARD_W - MEDALLION) / 2.0, MEDALLION_TOP)
-	medal.size = Vector2.ONE * MEDALLION
-	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tex := _icon_of(cid)
-	if tex != null:
-		var icon := TextureRect.new()
-		icon.texture = tex
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.modulate = Color.WHITE if _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
-		icon.position = Vector2.ONE * (MEDALLION - ICON) / 2.0
-		icon.size = Vector2.ONE * ICON
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		medal.add_child(icon)
-	return medal
-
-
 ## 类别条：压在上沿正中，往上探出
 func _ribbon(cid: StringName) -> PanelContainer:
-	var ribbon := PanelContainer.new()
-	ribbon.name = "Ribbon"
 	var strip: StyleBox = PickCardTrim.ribbon_box(look)
 	if look == &"":
 		strip = UiTheme.art_box("level/ribbon_" + _ribbon_of(String(level.rules().kind_of(cid))))
+	return make_ribbon(strip, ribbon_text(level, cid))
+
+
+static func make_ribbon(strip: StyleBox, text: String) -> PanelContainer:
+	var ribbon := PanelContainer.new()
+	ribbon.name = "Ribbon"
 	UiTheme.box_panel(ribbon, strip)
 	ribbon.position = Vector2((CARD_W - RIBBON.x) / 2.0, -RIBBON_OUT)
 	ribbon.custom_minimum_size = RIBBON
 	ribbon.size = RIBBON
 	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tag := UiTheme.make_label(ribbon_text(level, cid), TAG_SIZE, Color.WHITE)
+	var tag := UiTheme.make_label(text, TAG_SIZE, Color.WHITE)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if tag.has_meta(&"dark_color"):
@@ -809,25 +793,22 @@ func _ribbon(cid: StringName) -> PanelContainer:
 	return ribbon
 
 
-## 作者 12-25：牌面只留核心，细则停在牌上才出（[member Control.tooltip_text]）；有细则的牌角上点一个「…」
-func _fine(btn: Control, cid: StringName, at: Vector2, px: int) -> Label:
+## 作者 12-25：说明只留核心，细则停在说明板上才出（[member Control.tooltip_text]）；有细则的右下角点一个「…」
+func _fine(sheet: PickSheet, cid: StringName) -> void:
 	var text := level.card_fine(cid)
 	if text == "":
-		return null
-	btn.tooltip_text = text
-	var mark := UiTheme.make_label("…", px, LAYER_INK)
+		return
+	sheet.tooltip_text = text
+	sheet.mouse_filter = Control.MOUSE_FILTER_PASS
+	var mark := UiTheme.make_label("…", LAYER_SIZE, LAYER_INK)
 	mark.name = "Fine"
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	mark.position = at
-	mark.custom_minimum_size.x = FINE_W
-	mark.size = Vector2(FINE_W, LAYER_H)
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(mark)
-	return mark
+	sheet.add_child(mark)
 
 
 #region 408（作者 12-12）：磐石按现在的背包预览
-## 牌面底部那一行；不是磐石返回空
+## 说明板上那一行；不是磐石返回空
 static func preview_text(p_level: LevelModule, cid: StringName) -> String:
 	if p_level == null or not EarthHeavenPerk.is_rock(cid):
 		return ""
@@ -835,10 +816,10 @@ static func preview_text(p_level: LevelModule, cid: StringName) -> String:
 	return UiText.t("level.rock_preview") % [int(got["armor"]), int(got["weight"])]
 
 
-## 背包变了：只换磐石那一行的字，不重排三张牌
+## 背包变了：只换磐石那一行的字，不重排
 func refresh_previews() -> void:
-	for card in _cards.get_children():
-		var pv := (card as Node).find_child("Preview", true, false) as RichTextLabel
+	for sheet in _side.get_children():
+		var pv := sheet.get_node_or_null("Preview") as RichTextLabel
 		if pv != null:
 			var text := preview_text(level, StringName(pv.get_meta(&"card", &"")))
 			UiTheme.set_rich(pv, body_bbcode(text))
@@ -848,7 +829,7 @@ func refresh_previews() -> void:
 #region 作者 12-05：牌面关键词的说明窗
 ## 这张牌牌面上认得的关键词（`{id: {"name", "text"}}`，给说明窗）
 static func card_terms(card: Control) -> Dictionary:
-	var body := card.find_child("Body", true, false) as RichTextLabel if card != null else null
+	var body := sheet_of(card).body if sheet_of(card) != null else null
 	return CardTerms.dict(body.get_meta(&"card_terms", [])) if body != null else {}
 
 
@@ -864,13 +845,12 @@ func _term_clicked(meta: Variant, card: Control) -> void:
 	var link := String(meta)
 	if not link.begins_with("term:"):
 		return
-	_term_click = true
 	var t := _tip()
 	if t == null or t.is_pinned():
 		return
 	var id := link.trim_prefix("term:")
 	if t.showing_term() != id:
-		t.show_term(card_terms(card), id, card.get_global_rect(), get_global_mouse_position())
+		t.show_term(card_terms(_pointed), id, card.get_global_rect(), get_global_mouse_position())
 	if t.showing_term() == id:
 		t.pin(t.windows()[0])
 
@@ -902,7 +882,7 @@ func hover_tick(delta: float, mouse: Vector2) -> void:
 	var t := _tip()
 	if t == null or _hover_t < HoverTip.TERM_SEC or t.showing_term() == _hover_term or t.is_pinned():
 		return
-	t.show_term(card_terms(_hover_card), _hover_term, _hover_card.get_global_rect(), mouse)
+	t.show_term(card_terms(_pointed), _hover_term, _hover_card.get_global_rect(), mouse)
 #endregion
 
 
@@ -994,13 +974,15 @@ func _key(handler: Callable) -> Button:
 ## 点第 [param i] 张：删除模式下删掉它，否则拿它
 ## 换成二级选项：牌收掉，回到一行
 func _clear_cards() -> void:
-	for child in _cards.get_children():
-		_cards.remove_child(child)
-		child.queue_free()
+	_drop_cards()
+	_side.visible = false
 	_small = false
+	_tight = false
 	grand = false
 	_cards.per_row = ROW
 	_cards.gap = CARD_GAP
+	_title.visible = true     # CHK-1225-64：这几页的标题、说明平时藏着，要露出来
+	_note.visible = true
 	_dress(&"")     # 二级选项是字和小棋盘，回到石板上看得清
 
 
@@ -1072,7 +1054,7 @@ func _resow_ways(i: int) -> void:
 	_clear_cards()
 	_keys.hide()
 	_title.text = UiText.t("garden.pick_way")
-	_note.text = ""
+	_note.visible = false
 	for way in [GardenerField.STAY, GardenerField.CARRY_ON]:
 		var column := UiTheme.vbox(10)
 		column.custom_minimum_size.x = 300

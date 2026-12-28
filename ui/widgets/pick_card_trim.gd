@@ -1,4 +1,4 @@
-## 质变牌的纸面和镶边（作者 12-27 看样图定）：草纸、铜边、四角菱形；鼠标停在牌上时四周发亮
+## 选牌的纸面和镶边（作者 12-27 看样图定）：质变牌是草纸、铜边、四角菱形，平时的牌只有四周的影子；指着的那张四周发亮
 class_name PickCardTrim
 extends Control
 
@@ -9,33 +9,45 @@ const GLOW := Color("ffd678")
 const CORNER := 8.0
 
 var _lit := false
+var _papered := true
 
 
-func _init(card: Control) -> void:
+func _init(papered: bool) -> void:
 	name = "Trim"
+	_papered = papered
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	card.mouse_entered.connect(_light.bind(true))
-	card.mouse_exited.connect(_light.bind(false))
 
 
-func _light(on: bool) -> void:
+func light(on: bool) -> void:
 	_lit = on
 	queue_redraw()
 
 
 func _draw() -> void:
-	var r := Rect2(Vector2.ZERO, size)
+	if _papered:
+		paper(self, _lit)
+	else:
+		_edge(self, _lit)
+
+
+static func _edge(on: Control, lit: bool) -> void:
 	for k in 5:
-		draw_rect(r.grow(2.0 + k * 3.0), Color(GLOW, 0.30 - k * 0.055) if _lit else Color(0, 0, 0, 0.13 - k * 0.025), true)
-	var paper := UiTheme.art_cached(PAPER)
-	if paper != null:
-		draw_texture_rect(paper, r, false)
-	draw_rect(r, INK, false, 2.0)
-	draw_rect(r.grow(-6.0), BRONZE, false, 2.0)
-	draw_rect(r.grow(-11.0), Color(BRONZE, 0.55), false, 1.0)
+		on.draw_rect(Rect2(Vector2.ZERO, on.size).grow(2.0 + k * 3.0), Color(GLOW, 0.30 - k * 0.055) if lit else Color(0, 0, 0, 0.13 - k * 0.025), true)
+
+
+## 一块草纸：牌和右边的说明板都用
+static func paper(on: Control, lit: bool = false) -> void:
+	var r := Rect2(Vector2.ZERO, on.size)
+	_edge(on, lit)
+	var tex := UiTheme.art_cached(PAPER)
+	if tex != null:
+		on.draw_texture_rect(tex, r, false)
+	on.draw_rect(r, INK, false, 2.0)
+	on.draw_rect(r.grow(-6.0), BRONZE, false, 2.0)
+	on.draw_rect(r.grow(-11.0), Color(BRONZE, 0.55), false, 1.0)
 	for at: Vector2 in [r.position, Vector2(r.end.x, 0), Vector2(0, r.end.y), r.end]:
-		diamond(self, at, CORNER, BRONZE, INK)
+		diamond(on, at, CORNER, BRONZE, INK)
 
 
 static func diamond(on: CanvasItem, at: Vector2, radius: float, fill: Color, edge: Color) -> void:
