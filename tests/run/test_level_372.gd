@@ -250,27 +250,32 @@ static func frame_pick_cards(t: TestCase, root: Window) -> void:
 		ribbon.size = ribbon.get_combined_minimum_size()     # 进树后字宽才定：这里先撑一下（游戏里下一帧自己撑）
 		t.check(absf(ribbon.position.x + ribbon.size.x * 0.5 - LevelPickPanel.CARD_W * 0.5) < 1.0, "第 %d 张的类别条居中（x %.1f，宽 %.1f）" % [i, ribbon.position.x, ribbon.size.x])
 	# 测试报告 v8.73：英文大字号下长说明（血甲）溢出卡片下沿 —— 放不下就缩字号
-	var body := panel.find_child("Card0", true, false).find_child("Body", true, false) as RichTextLabel
-	var title := body.get_parent().get_child(0) as Control
-	title.size = title.get_combined_minimum_size()
-	body.size.x = LevelPickPanel.CARD_W - LevelPickPanel.CARD_PAD * 2.0
-	UiTheme.set_rich(body, "[center]After taking damage, record all damage taken for 3 seconds, then gain Armor equal to 50% of it; 10 second cooldown[/center]")
-	var room := LevelPickPanel.CARD_H - LevelPickPanel.LAYER_BOTTOM - LevelPickPanel.LAYER_H - (LevelPickPanel.MEDALLION_TOP + LevelPickPanel.MEDALLION + 8.0) - title.size.y - 6.0
+	var body := panel.find_child("Card0", true, false).get_node("Body") as RichTextLabel
+	body.set_meta(&"card_text", "After taking damage, record all damage taken for 3 seconds, then gain Armor equal to half of it, then rest for 10 seconds before this can happen again")
+	LevelPickPanel.lay_body(body, LevelPickPanel.BODY_SIZE)
 	var before := body.get_content_height()
-	panel._fit_body(body, title)
-	var card := panel.find_child("Card0", true, false) as Control
-	var layer := card.get_node("Layer") as Control
-	var grown := card.custom_minimum_size.y - LevelPickPanel.CARD_H
-	t.check(body.get_content_height() < before and body.get_content_height() <= room + grown, "长说明先缩字号、还不够卡片加高（%d → %d，可用 %.0f + 加高 %.0f）" % [before, body.get_content_height(), room, grown])
-	t.check(is_equal_approx(layer.position.y + LevelPickPanel.LAYER_H + LevelPickPanel.LAYER_BOTTOM, card.custom_minimum_size.y), "层数那行跟着挪到新的下沿")
+	panel._align()
+	var layer := panel.find_child("Card0", true, false).get_node("Layer") as Control
+	t.check(body.get_content_height() < before and body.position.y + body.get_content_height() <= layer.position.y, "长说明缩字号，压不到层数（%d → %d，层数在 %.0f）" % [before, body.get_content_height(), layer.position.y])
+	# 作者 12-27：上下没对齐、每张牌大小不一
+	for part in ["", "Title", "Rule", "Body", "Layer"]:
+		var seen := {}
+		for i in 3:
+			var c := panel.find_child("Card%d" % i, true, false) as Control
+			if part == "":
+				seen[c.custom_minimum_size] = true
+			else:
+				seen[(c.get_node(part) as Control).position.y] = true
+		t.eq(seen.size(), 1, "三张牌的%s一致" % ("大小" if part == "" else part + " 高度"))
 	# 测试报告 v8.87：英文大字号下长牌名（Break Momentum+、Work at Sunrise+）横向撑出卡边 —— 牌名折行，这一栏不比卡里的宽
 	var wide: Array[String] = []
 	for cid in lv.rules().card_ids():
 		var c := panel._card(9, cid)
 		panel.add_child(c)
-		var col := (c.find_child("Body", true, false) as Control).get_parent() as Control
-		if col.get_combined_minimum_size().x > LevelPickPanel.CARD_W - LevelPickPanel.CARD_PAD * 2.0 + 0.5:
-			wide.append("%s %.0f" % [cid, col.get_combined_minimum_size().x])
+		for part in ["Title", "Body", "Value"]:
+			var w := (c.get_node(part) as Control).get_combined_minimum_size().x
+			if w > LevelPickPanel.CARD_W - LevelPickPanel.CARD_PAD * 2.0 + 0.5:
+				wide.append("%s %s %.0f" % [cid, part, w])
 		c.queue_free()
 	t.eq(wide, [] as Array[String], "每张牌的牌名和说明都不比卡里宽")
 	panel.queue_free()
