@@ -58,6 +58,8 @@ var _pool: Label = null
 ## 刚换来的那件：还选着它就一直写着变化
 var _fresh_uid := -1
 var _again_left := 0.0
+## 正在转：中途仓库的变动不刷新，转完一起刷
+var _running := false
 ## 左边多出的那页：食材仓库（食堂没开、里面没东西就不出来）
 var pantry: InventoryView = null
 var _sell_row: Control = null
@@ -92,6 +94,7 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> void:
 	shelf.selection_changed.connect(_on_picked)
 	shelf.filter_changed.connect(refresh)
 	flow.meta.warehouse.changed.connect(_refresh_tags)
+	flow.meta.warehouse.changed.connect(_on_stock_changed)     # 锁定、解锁、卖掉
 	visibility_changed.connect(_reset_confirm)
 	visibility_changed.connect(_sync_pantry)
 	tree_exiting.connect(func():
@@ -298,7 +301,8 @@ func rule() -> Callable:
 ## 勾不上的那件说一句为什么
 func refusal(it: ItemInstance) -> String:
 	if transmuting:
-		return UiText.t("transmute.why_" + Transmute.why_not(flow.meta, it, flow.items, Alchemy.hand_in_uids(flow.meta))) % Names.of(it.def)
+		var why := Transmute.why_not(flow.meta, it, flow.items, Alchemy.hand_in_uids(flow.meta))
+		return UiText.t("transmute.why_" + why) % Names.of(it.def) if why != "" else ""
 	return UiText.t("alchemy.why_" + Alchemy.why_not(it)) % Names.of(it.def)
 
 
@@ -313,6 +317,17 @@ func set_mode(on: bool) -> void:
 	refresh()
 	if on:
 		transmute_opened.emit()
+
+
+## 仓库里动过：能转的重算；棋盘上那件锁上了就放回去
+func _on_stock_changed() -> void:
+	if not transmuting or not is_visible_in_tree() or _running:
+		return
+	var it := Alchemy.held(flow.meta, int(shelf.selected.keys()[0])) if not shelf.selected.is_empty() else null
+	if it != null and it.is_locked_by_player():
+		shelf.clear_selection()     # 里面会 refresh
+	else:
+		refresh()
 
 
 func _restock() -> void:
@@ -530,7 +545,9 @@ func transmute() -> ItemInstance:
 	if shelf.selected.is_empty() or _again_left > 0.0:
 		return null
 	var was := Alchemy.held(flow.meta, int(shelf.selected.keys()[0]))
+	_running = true
 	var got := flow.transmute_items([shelf.selected.keys()[0]])
+	_running = false
 	if got.is_empty():
 		return null
 	var now := got[0]
