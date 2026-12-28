@@ -4202,7 +4202,7 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
-	var backdrop := PickBackdrop.new(panel, frame)     # 作者 12-27：质变铺满全屏，信仰的神殿、角色的星空
+	var backdrop := PickBackdrop.new(panel, frame)     # 作者 12-27：质变铺满全屏，信仰的神殿、角色的石料
 	_level_pick.add_child(backdrop)
 	_level_pick.move_child(backdrop, 0)
 	panel.layout_run = _run     # P07-1R：质变选牌时可拿本局背包试摆（入口由面板按 1M 的判断给）
