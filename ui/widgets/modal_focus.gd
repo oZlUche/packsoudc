@@ -7,7 +7,8 @@ var _previous: WeakRef
 var _by_mouse := false     # 开窗前那颗键是鼠标点的：还焦点时不亮框（清单 69）
 
 
-static func open(root: Control) -> void:
+## [param stop_first] = 一开就停在第一颗键上；false = 先不停（按 Tab 才停），免得回车误选
+static func open(root: Control, stop_first: bool = true) -> void:
 	if not root.is_inside_tree():
 		return     # 无场景树的内容检查不读取视口；真正开窗时再接焦点。
 	var guard := root.get_node_or_null("ModalFocus") as ModalFocus
@@ -19,7 +20,10 @@ static func open(root: Control) -> void:
 	var was := root.get_viewport().gui_get_focus_owner()
 	guard._previous = weakref(was)
 	guard._by_mouse = was != null and not was.has_focus(true)
-	guard.focus_first.call_deferred()
+	if stop_first:
+		guard.focus_first.call_deferred()
+	elif was != null:
+		was.release_focus()     # 底下那颗键不再收回车（清单 82）
 
 
 static func close(root: Control) -> void:

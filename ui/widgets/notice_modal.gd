@@ -52,6 +52,7 @@ static func open(anchor: Control, title: String, body: String, buttons: Array) -
 		m.keys.append(b)
 		row.add_child(b)
 	host.add_child(m)
+	ModalFocus.open(m, false)     # Tab 只在窗里走（清单 82）
 	if NoticeLayer.current() != null:
 		NoticeLayer.current().hold_while(m)
 	return m
@@ -60,6 +61,8 @@ static func open(anchor: Control, title: String, body: String, buttons: Array) -
 func close() -> void:
 	if is_queued_for_deletion():
 		return
+	if is_inside_tree():
+		ModalFocus.close(self)
 	if get_parent() != null:
 		get_parent().remove_child(self)
 	queue_free()

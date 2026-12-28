@@ -4062,7 +4062,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key != null and key.keycode == KEY_SPACE and not key.pressed:
 		_view.lock_on_player = false     # 作者 10-27：松开空格就不锁
 		return
-	if key == null or not key.pressed or key.echo or FirstWindow.showing():
+	if key == null or not key.pressed or key.echo or FirstWindow.showing() or NoticeModal.top_on(self) != null:     # 弹着窗：B 不收背包（清单 81）
 		return
 	if InputKeys.is_key_of(key, InputKeys.MAP_FIT):     # 切片 v6.14 D：看全图走改键表
 		_view.fit()
