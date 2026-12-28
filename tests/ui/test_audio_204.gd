@@ -32,7 +32,7 @@ class TestClock extends CountdownModule:
 
 
 static func run_cue_table(t: TestCase) -> void:
-	t.begin("204 · cue 表：三个界面 cue 都在、字段齐、文件都在且是 .ogg；六首配乐循环；不认识的字段、坏类型报出来")
+	t.begin("204 · cue 表：三个界面 cue 都在、字段齐、文件都在且是 .ogg；场景曲与环境音循环；不认识的字段、坏类型报出来")
 	var table := CueTable.load_default()
 	t.eq(table.errors, [], "默认表没有问题")
 	for name in [&"ui.press", &"ui.open", &"ui.close"]:
@@ -52,7 +52,15 @@ static func run_cue_table(t: TestCase) -> void:
 		t.check(not table.cue(cue).is_empty(), "%s 在表里" % cue)
 	var cd := TestClock.new()
 	t.eq(GameDirector.exploration_music(cd), &"road", "六点时仍在探索")
+	var chapter := ChapterDef.new()
+	for id in GameDirector.MAP_MUSIC:
+		chapter.id = id
+		t.eq(GameDirector.exploration_music(cd, chapter), id, "探索使用章节曲")
+		for track in [id, StringName("air_" + String(id))]:
+			var clip := load(CueTable.ASSET_ROOT + String(table.track(track).get("file", ""))) as AudioStreamOggVorbis
+			t.check(clip != null and clip.loop and clip.get_length() > 20.0, "%s 可循环" % track)
 	cd.remaining = 5
+	t.eq(GameDirector.exploration_music(cd, chapter), &"urgent", "撤离覆盖章节曲")
 	t.eq(GameDirector.exploration_music(cd), &"urgent", "最后五点切到撤离")
 	cd.paused = true
 	t.eq(GameDirector.exploration_music(cd), &"road", "停用倒计时时不报警")
@@ -116,6 +124,15 @@ static func frame_apply_and_buttons(t: TestCase, root: Window) -> void:
 	t.check(sfx >= 0 and AudioServer.get_bus_index(&"Music") >= 0, "两条总线")
 	t.check(absf(AudioServer.get_bus_volume_db(sfx) - linear_to_db(0.5)) < 0.001 and not AudioServer.is_bus_mute(sfx), "音效 50%% = %.2f dB" % linear_to_db(0.5))
 	t.check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Music")), "音乐单独静音")
+	audio.play_music(&"free_mode", 0.0)
+	var air := audio._ambience
+	t.check(air != null and air.playing and air.bus == &"SFX", "音乐静音时保留环境音")
+	audio.play_music(&"free_mode", 0.0)
+	t.eq(audio._ambience, air, "同图不重开环境音")
+	audio.play_music(&"frozen_ford", 0.0)
+	t.check(audio._ambience != null and audio._ambience != air, "换图更换环境音")
+	audio.play_music(&"battle", 0.0)
+	t.check(audio._ambience == null, "战斗淡出环境音")
 	audio.play_music(&"camp", 0.0)
 	var first := audio._music
 	audio.play_music(&"camp", 0.0)

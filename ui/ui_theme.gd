@@ -1584,7 +1584,7 @@ static func _fill(t: Theme, bg: Color) -> void:
 	# 输入框、数字框、树（编辑器里反复贴的那几组）
 	for type in ["LineEdit", "TextEdit"]:
 		t.set_stylebox("normal", type, _box(panel_bg.darkened(0.2), UiPalette.LINE, 6))
-		t.set_stylebox("focus", type, _box(panel_bg.darkened(0.2), UiPalette.BTN_SECONDARY_EDGE, 6))
+		t.set_stylebox("focus", type, UiKit.focus_ring())
 		t.set_color("font_color", type, UiPalette.FG)
 	t.set_stylebox("panel", "Tree", _box(panel_bg, UiPalette.LINE, 4))
 	t.set_color("font_color", "Tree", UiPalette.FG)
@@ -1647,9 +1647,9 @@ static func _kit_bar_box(name: String, horizontal: bool, along: float) -> StyleB
 
 ## 按钮三档各自的 底 / 悬停的底 / 边 / 字（没登记的档按次档）
 const TIER_COLORS := {
-	UiPalette.Tier.PRIMARY: [UiPalette.BTN_PRIMARY, UiPalette.BTN_PRIMARY_HOVER, UiPalette.BTN_PRIMARY_HOVER, UiPalette.BTN_PRIMARY_TEXT],
-	UiPalette.Tier.MINOR: [UiPalette.BTN_MINOR, UiPalette.BTN_MINOR_HOVER, UiPalette.BTN_MINOR_EDGE, UiPalette.FG],
-	UiPalette.Tier.SECONDARY: [UiPalette.BTN_SECONDARY, UiPalette.BTN_SECONDARY_HOVER, UiPalette.BTN_SECONDARY_EDGE, UiPalette.FG],
+	UiPalette.Tier.PRIMARY: [UiPalette.BTN_PRIMARY, UiPalette.BTN_PRIMARY_HOVER, UiKit.BRONZE_DARK, UiPalette.BTN_PRIMARY_TEXT],
+	UiPalette.Tier.MINOR: [UiPalette.BTN_MINOR, UiPalette.BTN_MINOR_HOVER, UiPalette.BTN_MINOR_EDGE, UiKit.LIGHT],
+	UiPalette.Tier.SECONDARY: [UiPalette.BTN_SECONDARY, UiPalette.BTN_SECONDARY_HOVER, UiPalette.BTN_SECONDARY_EDGE, UiKit.LIGHT],
 }
 
 
@@ -1663,12 +1663,14 @@ static func _button_variation(t: Theme, name: StringName, tier: int) -> void:
 	var pad := Vector2i(int(round(size * 0.6)), int(round(size * 0.3)))
 	t.set_type_variation(name, "Button")
 	t.set_font_size("font_size", name, size)
-	t.set_stylebox("normal", name, _button_box(bg, edge, pad))
-	t.set_stylebox("hover", name, _button_box(hover, edge.lightened(0.2), pad))
-	t.set_stylebox("pressed", name, _button_box(hover, Color.WHITE.lerp(edge, 0.3), pad))
-	t.set_stylebox("hover_pressed", name, _button_box(hover, Color.WHITE.lerp(edge, 0.2), pad))
+	var border := 1 if tier == UiPalette.Tier.MINOR else 2
+	var down := bg.darkened(0.22)
+	t.set_stylebox("normal", name, _button_box(bg, edge, pad, border))
+	t.set_stylebox("hover", name, _button_box(hover, UiKit.BRASS, pad, border + 1))
+	t.set_stylebox("pressed", name, _button_box(down, edge, pad, border, true))
+	t.set_stylebox("hover_pressed", name, _button_box(down, UiKit.BRASS, pad, border + 1, true))
 	t.set_stylebox("disabled", name, _button_box(UiPalette.BTN_DISABLED, UiPalette.LINE, pad))
-	t.set_stylebox("focus", name, StyleBoxEmpty.new())
+	t.set_stylebox("focus", name, UiKit.focus_ring())
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		t.set_color(state, name, text)
 	t.set_color("font_disabled_color", name, UiPalette.DIM)
@@ -1683,7 +1685,7 @@ static func _home_buttons(t: Theme) -> void:
 	for pair in [[BUTTON_HOME, HOME_BUTTON_SIZE], [BUTTON_HOME_PRIMARY, HOME_PRIMARY_SIZE]]:
 		var name: StringName = pair[0]
 		t.set_type_variation(name, "Button")
-		t.set_stylebox("focus", name, StyleBoxEmpty.new())
+		t.set_stylebox("focus", name, UiKit.focus_ring())
 		t.set_font_size("font_size", name, pair[1])
 		if not _wood_states(t, name, name == BUTTON_HOME_PRIMARY, ART_HOME_BTN, pair[1]):
 			continue
@@ -1710,10 +1712,7 @@ static func _wood_states(t: Theme, name: StringName, primary: bool, art_base: St
 			box.modulate_color = Color(1.08, 1.08, 1.08)
 		if box == null:
 			continue
-		box.content_margin_left = pad.x
-		box.content_margin_right = pad.x
-		box.content_margin_top = pad.y
-		box.content_margin_bottom = pad.y
+		UiKit.key_padding(box, pad, state in ["pressed", "hover_pressed"])
 		t.set_stylebox(state, name, box)
 	return true
 
@@ -1724,7 +1723,7 @@ static func _stone_buttons(t: Theme) -> void:
 		var name: StringName = pair[0]
 		var primary: bool = name == BUTTON_STONE_PRIMARY
 		t.set_type_variation(name, "Button")
-		t.set_stylebox("focus", name, StyleBoxEmpty.new())
+		t.set_stylebox("focus", name, UiKit.focus_ring())
 		t.set_font_size("font_size", name, pair[1])
 		t.set_constant("h_separation", name, 6)
 		var light := _art_box(ART_STONE_TAB)
@@ -1732,26 +1731,28 @@ static func _stone_buttons(t: Theme) -> void:
 		if light == null or dark == null:
 			continue
 		var lit := light.duplicate() as StyleBoxTexture
-		lit.modulate_color = Color(1.06, 1.06, 1.06)
+		lit.modulate_color = Color(1.08, 1.03, 0.89)
 		var dark_lit := dark.duplicate() as StyleBoxTexture
-		dark_lit.modulate_color = Color(1.15, 1.15, 1.15)
+		dark_lit.modulate_color = Color(1.18, 1.12, 1.02)
+		# 按下态独立一份，避免下沉的字区影响常态和悬停态。
+		var down := dark.duplicate() as StyleBoxTexture
+		down.modulate_color = Color(0.78, 0.78, 0.78)
+		var down_lit := dark.duplicate() as StyleBoxTexture
+		down_lit.modulate_color = Color(0.95, 0.88, 0.78)
 		var dim := (dark if primary else light).duplicate() as StyleBoxTexture
-		dim.modulate_color = Color(0.85, 0.85, 0.85, 0.6)
+		dim.modulate_color = Color(0.87, 0.87, 0.87, 0.85)
 		var pad := Vector2i(int(round(pair[1] * 0.9)), int(round(pair[1] * 0.4)))
-		var states := {"normal": dark if primary else light, "hover": dark_lit if primary else lit, "pressed": dark,
-			"hover_pressed": dark_lit, "disabled": dim}
+		var states := {"normal": dark if primary else light, "hover": dark_lit if primary else lit, "pressed": down,
+			"hover_pressed": down_lit, "disabled": dim}
 		for state in states:
 			var box: StyleBoxTexture = states[state]
-			box.content_margin_left = pad.x
-			box.content_margin_right = pad.x
-			box.content_margin_top = pad.y
-			box.content_margin_bottom = pad.y
+			UiKit.key_padding(box, pad, state in ["pressed", "hover_pressed"])
 			t.set_stylebox(state, name, box)
 		for state in ["font_color", "font_hover_color", "font_focus_color"]:
 			t.set_color(state, name, STONE_GOLD if primary else STONE_INK)
 		for state in ["font_pressed_color", "font_hover_pressed_color"]:
 			t.set_color(state, name, STONE_GOLD)
-		t.set_color("font_disabled_color", name, Color(STONE_GOLD, 0.5) if primary else INK_SOFT)
+		t.set_color("font_disabled_color", name, UiKit.FADED if primary else UiKit.FADED_INK)
 
 
 ## 433：事件屏的墨线条目（编号圈与墨线由 [InkOption] 自己画；这里只给字色和留白）
@@ -1806,16 +1807,13 @@ static func _menu_styles(t: Theme) -> void:
 		t.set_color(state, BUTTON_MENU_FOOT, UiPalette.FG)
 
 
-static func _button_box(bg: Color, edge: Color, pad: Vector2i) -> StyleBoxFlat:
+static func _button_box(bg: Color, edge: Color, pad: Vector2i, border: int = 1, down: bool = false) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = edge
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = pad.x
-	s.content_margin_right = pad.x
-	s.content_margin_top = pad.y
-	s.content_margin_bottom = pad.y
+	s.set_border_width_all(border)
+	s.set_corner_radius_all(3)
+	UiKit.key_padding(s, pad, down)
 	return s
 
 
@@ -1897,7 +1895,7 @@ static func _art_button(t: Theme, variation: StringName, base: String, margin: A
 		var box := _tex_box(base + "_" + String(states[state]), margin, content)
 		if box != null:
 			t.set_stylebox(state, variation, box)
-	t.set_stylebox("focus", variation, StyleBoxEmpty.new())
+	t.set_stylebox("focus", variation, UiKit.focus_ring())
 	return true
 
 

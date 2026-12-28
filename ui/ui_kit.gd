@@ -9,7 +9,7 @@ const INK := Color("2e2219")          ## 浅底上的字
 const INK_SOFT := Color("5a4433")
 const LIGHT := Color("f3ead6")        ## 深底上的字
 const LINE := Color("3b2f25")         ## 墨线
-const BRONZE := Color("a8782f")       ## 强调只用它
+const BRONZE := Color("94611e")       ## 强调只用它
 const BRONZE_DARK := Color("6e4a1c")
 const BRASS := Color("d4a84f")        ## 悬停和选中
 const VERMILION := Color("a8322a")    ## 危险和亏损
@@ -17,14 +17,14 @@ const VERMILION_DARK := Color("6e1c16")
 const GREEN := Color("4f7a3a")        ## 增益和完成
 const COIN := Color("e2a92c")         ## 只跟着金币图标出现
 const FADED := Color("cfc8b8")        ## 不可用的底
-const FADED_INK := Color("9a917f")
+const FADED_INK := Color("594f42")
 const FADED_LINE := Color("a59c8a")
 const ON_BRONZE := Color("fff6dc")
 const ON_VERMILION := Color("ffe9dc")
 const PRESSED_INK := Color("f0d58a")
 const NICHE := Color("4a2f1b")
 const PRIMARY_OFF := Color("b99d68")
-const PRIMARY_OFF_INK := Color("4a3516")
+const PRIMARY_OFF_INK := Color("453115")
 #endregion
 
 #region 字号（「小」档的基准，设置里的三档照旧按倍率放大）
@@ -48,7 +48,7 @@ const DARK := &"dark"
 ## 每种材质的 [底色, 字色]
 const MATERIALS := {
 	STONE: [Color("ebe8e1"), INK],
-	WOOD: [Color("a06c3c"), LIGHT],
+	WOOD: [Color("89572f"), LIGHT],
 	LEATHER: [Color("9c4d38"), LIGHT],
 	PAPER: [Color("efe3c2"), INK],
 	BRONZE_PLATE: [BRONZE, ON_BRONZE],
@@ -121,10 +121,11 @@ static func _key(t: Theme, name: StringName, fill_color: Color, line: Color, ink
 	_pad(normal, px, py)
 	var hover := _flat(fill_color, BRASS, border + 1, radius)     # 悬停：黄铜亮边
 	_pad(hover, px, py)
-	var pressed := _flat(fill_color.darkened(0.22), line, border, radius)     # 按下：变暗，字下沉 1 像素
-	_pad(pressed, px, py)
-	pressed.content_margin_top = py + 1
-	pressed.content_margin_bottom = maxi(py - 1, 0)
+	var pressed := _flat(fill_color.darkened(0.22), line, border, radius)
+	key_padding(pressed, Vector2i(px, py), true)
+	var hover_pressed := pressed.duplicate() as StyleBoxFlat
+	hover_pressed.border_color = BRASS
+	hover_pressed.set_border_width_all(border + 1)
 	# CHK-1225-34：主键不可用时留一点青铜底色，和褪色的次键分得开（科技页「正在用的做法」就是一颗不可用的主键）
 	var is_primary := name == BUTTON_PRIMARY
 	var off := _flat(PRIMARY_OFF if is_primary else FADED, BRONZE_DARK if is_primary else FADED_LINE, border, radius)
@@ -132,13 +133,29 @@ static func _key(t: Theme, name: StringName, fill_color: Color, line: Color, ink
 	t.set_stylebox("normal", name, normal)
 	t.set_stylebox("hover", name, hover)
 	t.set_stylebox("pressed", name, pressed)
-	t.set_stylebox("hover_pressed", name, pressed)
+	t.set_stylebox("hover_pressed", name, hover_pressed)
 	t.set_stylebox("disabled", name, off)
-	t.set_stylebox("focus", name, StyleBoxEmpty.new())
+	t.set_stylebox("focus", name, focus_ring(radius))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		t.set_color(state, name, ink)
 	t.set_color("font_disabled_color", name, PRIMARY_OFF_INK if is_primary else FADED_INK)
 	t.set_constant("h_separation", name, 6)
+
+
+## 原生焦点与手柄导航同色。只画边，不盖键面或图标。
+static func focus_ring(radius: int = 3) -> StyleBoxFlat:
+	var ring := _flat(Color.TRANSPARENT, KeyWalk.RING, 3, radius)
+	ring.draw_center = false
+	ring.set_content_margin_all(0)
+	return ring
+
+
+## 按下后把下沿的一个像素让给上沿，按钮总高度不变。圆钮没有内边距。
+static func key_padding(box: StyleBox, pad: Vector2i, down: bool) -> void:
+	_pad(box, pad.x, pad.y)
+	if down and pad.y > 0:
+		box.content_margin_top += 1
+		box.content_margin_bottom -= 1
 
 
 static func _flat(bg: Color, line: Color, border: int, radius: int) -> StyleBoxFlat:

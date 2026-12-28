@@ -3575,7 +3575,7 @@ func _refresh_countdown() -> void:
 	var cd := CountdownModule.of(_run)
 	# 移动和归还行动点不会总是换屏。战斗期间底图刷新不能盖过战斗曲。
 	if flow != null and flow.screen == GameFlow.Screen.MAP:
-		AudioHub.music(GameDirector.exploration_music(cd))
+		AudioHub.music(GameDirector.exploration_music(cd, _run.chapter))
 	var closing := cd.closing_extract_id() if cd != null and cd.has_countdown() else -1
 	if closing < 0:
 		_view.closing = {}

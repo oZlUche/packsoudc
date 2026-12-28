@@ -40,6 +40,7 @@ var clock_override: float = -1.0
 ## 路径 → AudioStream（读不到的记 null，不再试）
 var _streams: Dictionary = {}
 var _music: AudioStreamPlayer = null
+var _ambience: AudioStreamPlayer = null
 var _music_track: StringName = &""
 ## 自动加载的那一份（没有 = 什么都不做）
 static var _inst: AudioHub = null
@@ -151,25 +152,36 @@ func play_music(track: StringName, fade: float = 0.8) -> void:
 		if not missing.has(track):
 			missing.append(track)
 		return
+	# 章节同名的 air_ 轨走音效总线。非地图曲目和停播都清掉旧环境声。
+	var air := table.track(StringName("air_" + String(track))) if not m.is_empty() else {}
 	_music_track = track
-	if _music != null:
-		var old := _music
-		_music = null
+	_music = _crossfade(_music, m, MUSIC_BUS, fade)
+	_ambience = _crossfade(_ambience, air, SFX_BUS, fade)
+
+
+func _crossfade(old: AudioStreamPlayer, entry: Dictionary, bus: StringName, fade: float) -> AudioStreamPlayer:
+	if old != null:
+		var previous := old.get_meta(&"fade_in") as Tween
+		if previous != null and previous.is_valid():
+			previous.kill()
 		var out := old.create_tween()
 		out.tween_property(old, "volume_db", -60.0, fade)
 		out.tween_callback(old.queue_free)
-	if m.is_empty():
-		return
-	var stream := _stream(CueTable.ASSET_ROOT + String(m["file"]))
+	if entry.is_empty():
+		return null
+	var stream := _stream(CueTable.ASSET_ROOT + String(entry["file"]))
 	if stream == null:
-		return
-	_music = AudioStreamPlayer.new()
-	_music.bus = MUSIC_BUS
-	_music.stream = stream
-	_music.volume_db = -60.0
-	add_child(_music)
-	_music.play()
-	_music.create_tween().tween_property(_music, "volume_db", float(m["volume_db"]), fade)
+		return null
+	var player := AudioStreamPlayer.new()
+	player.bus = bus
+	player.stream = stream
+	player.volume_db = -60.0
+	add_child(player)
+	player.play()
+	var incoming := player.create_tween()
+	player.set_meta(&"fade_in", incoming)
+	incoming.tween_property(player, "volume_db", float(entry["volume_db"]), fade)
+	return player
 
 
 func _on_node_added(n: Node) -> void:
