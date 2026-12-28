@@ -581,6 +581,7 @@ const TEXT := {
 	"commission.sub_reputation": {"zh": "阵营", "en": "Factions"},     # 作者 2026-11-28：「声望」改「阵营」
 	"commission.rep_word": {"zh": "声望", "en": "Standing"},
 	"commission.regular_locked": {"zh": "声望达到 %d 并完成《%s》后开放常规委托。", "en": "Reach %d Standing and complete “%s” to unlock regular commissions."},
+	"commission.regular_locked_rep": {"zh": "声望达到 %d 后开放常规委托。", "en": "Reach %d Standing to unlock regular commissions."},
 	"commission.regular_soon": {"zh": "告示栏上还没有这一方的纸条", "en": "No notices from them on the board yet"},
 	"commission.facility_open": {"zh": "%s：已开放", "en": "%s: open"},
 	"commission.facility_locked": {"zh": "%s：办成《%s》后开放", "en": "%s: opens after \"%s\""},
