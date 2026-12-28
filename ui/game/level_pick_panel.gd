@@ -450,17 +450,38 @@ func _unpoint(card: Control) -> void:
 		_point(null)
 
 
-## 说明贴着牌的右边，右边没地方就放左边；上下不出屏幕
+## 优先放在整组牌外。窄屏比较遮住的面积，先保住正在看的牌，再保住邻牌。
 func _place_side() -> void:
 	if not _side.visible or not is_instance_valid(_pointed) or not is_inside_tree():
 		return
 	_side.reset_size()
 	var at := _pointed.get_global_rect()
-	var room := get_viewport_rect().size
-	var x := at.end.x + TIP_GAP
-	if x + _side.size.x > room.x - TIP_EDGE:
-		x = at.position.x - TIP_GAP - _side.size.x
-	_side.position = Vector2(maxf(x, TIP_EDGE), clampf(at.position.y, TIP_EDGE, maxf(TIP_EDGE, room.y - TIP_EDGE - _side.size.y)))
+	var group := _cards.get_global_rect()
+	var room := get_viewport_rect().grow(-TIP_EDGE)
+	var extent := _side.size
+	var limit := (room.end - extent).max(room.position)
+	# 两侧不足时贴角放，给中间的等级条、试摆键和顶栏留空。
+	var top := maxf(84.0, group.position.y - TIP_GAP - extent.y)
+	var bottom := group.end.y + TIP_GAP
+	var left := group.position.x - TIP_GAP - extent.x
+	var right := group.end.x + TIP_GAP
+	var prefer_left := at.get_center().x > group.get_center().x
+	var best := INF
+	for pos: Vector2 in [
+		Vector2(left if prefer_left else right, at.position.y),
+		Vector2(right if prefer_left else left, at.position.y),
+		Vector2(room.position.x if prefer_left else limit.x, top),
+		Vector2(limit.x if prefer_left else room.position.x, top),
+		Vector2(room.position.x, bottom), Vector2(limit.x, bottom)]:
+		var box := Rect2(pos.clamp(room.position, limit), extent)
+		var cost := box.intersection(group).get_area()
+		if box.intersects(at):
+			cost += extent.x * extent.y + box.intersection(at).get_area()
+		if cost < best:
+			best = cost
+			_side.position = box.position
+			if is_zero_approx(cost):
+				break
 
 
 func _drop_cards() -> void:
@@ -547,29 +568,20 @@ static func train_upgrade_hint(p_level: LevelModule, pick_level: int, ids: Array
 
 func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 	var scavenger := _advance_kind == &"scavenger"
-	var btn := _card(entry_index, ids[_advance_dirs[0]], _open_advance)
-	btn.name = "AdvanceEntry"
+	var cid := ids[_advance_dirs[0]]
+	var title := UiText.pick({"zh":"废料投射进阶", "en":"Scrap Projectile Upgrade"}) if scavenger else UiText.pick({"zh":"传动进阶", "en":"Transmission Upgrade"})
+	var art := PickArt.new("advance_" + String(_advance_kind), _icon_of(cid), UiTheme.INK, look)
+	var btn := make_card("AdvanceEntry", _open_advance, title, art)
 	btn.set_meta(&"offer_index", entry_index)
 	btn.set_meta(&"advance_indices", _advance_dirs.duplicate())
-	if scavenger:
-		btn.tooltip_text = UiText.pick({"zh":"点开并排预览散装齐射与护身弹两个方向", "en":"Open a side-by-side preview of Salvo and Guard"})
-	else:
-		btn.tooltip_text = UiText.pick({"zh":"点开并排预览并联与串联两个方向", "en":"Open a side-by-side preview of Parallel and Series"})
-	var sheet := sheet_of(btn)
+	if not _small:
+		btn.add_child(_ribbon(cid))
 	var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
 	if not scavenger:
 		raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
-	sheet.body.set_meta(&"card_text", raw)
-	sheet.body.set_meta(&"card_terms", [])
-	var now := sheet.get_node_or_null("Now")     # 入口牌不是哪一张牌，不写「现在」
-	if now != null:
-		sheet.remove_child(now)
-		now.queue_free()
-	for title: Label in [btn.get_node("Title"), sheet.title]:
-		if scavenger:
-			title.text = UiText.pick({"zh":"废料投射进阶", "en":"Scrap Projectile Upgrade"})
-		else:
-			title.text = UiText.pick({"zh":"传动进阶", "en":"Transmission Upgrade"})
+	# 入口只负责打开选择，不继承任一方向的细则、关键词或当前值。
+	var sheet := add_sheet(btn, title, plain_body(raw), UiText.pick({"zh":"点开预览", "en":"Open preview"}))
+	sheet.finish("", {})
 	var ribbon := btn.get_node_or_null("Ribbon") as Control
 	if ribbon != null and ribbon.get_child_count() > 0:
 		var tag := ribbon.get_child(0) as Label
@@ -578,7 +590,6 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 				tag.text = UiText.pick({"zh":"投射进阶", "en":"Projectile"})
 			else:
 				tag.text = UiText.pick({"zh":"传动进阶", "en":"Advance"})
-	sheet.layer.text = UiText.pick({"zh":"点开预览", "en":"Open preview"})
 	return btn
 
 
@@ -669,6 +680,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		pv.set_meta(&"card", cid)
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
+		sheet.preview = pv
 		sheet.add_plate(pv)
 	sheet.finish(level.card_fine(cid), CardTerms.dict(body.get_meta(&"card_terms")))
 	return btn
@@ -798,8 +810,8 @@ static func preview_text(p_level: LevelModule, cid: StringName) -> String:
 
 ## 背包变了：只换磐石那一行的字，不重排
 func refresh_previews() -> void:
-	for sheet in _side.get_children():
-		var pv := sheet.get_node_or_null("Preview") as RichTextLabel
+	for sheet: PickSheet in _side.get_children():
+		var pv := sheet.preview
 		if pv != null:
 			var text := preview_text(level, StringName(pv.get_meta(&"card", &"")))
 			UiTheme.set_rich(pv, body_bbcode(text))

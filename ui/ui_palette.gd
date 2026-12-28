@@ -463,6 +463,7 @@ const BTN_MINOR := Color("292b2e")
 const BTN_MINOR_HOVER := Color("393937")
 const BTN_MINOR_EDGE := Color("77684f")
 const BTN_DISABLED := Color("242423")
+const BTN_DISABLED_TEXT := Color("ab9f8c")
 ## 251 补充二 §12.2（作者 10-25 14:21「铁匠铺的合成界面应该是铁砧配色的」）：打造界面铁砧底上的浅字（定稿 layout 的 `text_light`），
 ## 深底上缺素材的暖红（`text_missing`；浅底的铁红 a8331a 在铁灰上看不清）
 const ANVIL_INK := Color("f0e8d8")

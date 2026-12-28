@@ -1371,14 +1371,22 @@ static func flat_key(text: String, fill: Color, line: Color, hover_line: Color, 
 	b.custom_minimum_size = key_size
 	b.add_theme_font_override("font", UiPalette.cjk_font_bold())
 	b.add_theme_font_size_override("font_size", sz(font_size))
-	for st in ["normal", "hover", "pressed", "hover_pressed"]:
+	# 透明签不能用默认灰底。按下加粗墨线，显式锁住原来 1px 的内边距，文字不移动。
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var s := StyleBoxFlat.new()
 		s.bg_color = fill
 		s.border_color = hover_line if st.begins_with("hover") else line
-		s.set_border_width_all(1)
+		s.set_border_width_all(2 if st.ends_with("pressed") else 1)
+		s.set_content_margin_all(1)
 		s.set_corner_radius_all(3)
+		var text_color := ink
+		if st == "disabled":
+			s.border_color = Color(line, line.a * 0.55)
+			text_color = Color(ink, ink.a * 0.65)
 		b.add_theme_stylebox_override(st, s)
-		b.add_theme_color_override("font_color" if st == "normal" else "font_%s_color" % st, ink)
+		b.add_theme_color_override("font_color" if st == "normal" else "font_%s_color" % st, text_color)
+	b.add_theme_stylebox_override("focus", UiKit.focus_ring())
+	b.add_theme_color_override("font_focus_color", ink)
 	return b
 
 
@@ -1661,7 +1669,7 @@ static func _button_variation(t: Theme, name: StringName, tier: int) -> void:
 	t.set_type_variation(name, "Button")
 	t.set_font_size("font_size", name, size)
 	var border := 1 if tier == UiPalette.Tier.MINOR else 2
-	var down := bg.darkened(0.22)
+	var down := bg.darkened(UiKit.PRESS_SHADE)
 	t.set_stylebox("normal", name, _button_box(bg, edge, pad, border))
 	t.set_stylebox("hover", name, _button_box(hover, UiKit.BRASS, pad, border + 1))
 	t.set_stylebox("pressed", name, _button_box(down, edge, pad, border, true))
@@ -1670,7 +1678,7 @@ static func _button_variation(t: Theme, name: StringName, tier: int) -> void:
 	t.set_stylebox("focus", name, UiKit.focus_ring())
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		t.set_color(state, name, text)
-	t.set_color("font_disabled_color", name, UiPalette.DIM)
+	t.set_color("font_disabled_color", name, UiPalette.BTN_DISABLED_TEXT)
 
 
 ## 164：家的木牌按钮：五态九宫格（常态 / 悬停 / 按下 / 禁用 + 主档一张），浅木墨字
@@ -1706,7 +1714,9 @@ static func _wood_states(t: Theme, name: StringName, primary: bool, art_base: St
 		var box: StyleBoxTexture = states[state]
 		if primary and state == "hover":
 			box = _art_box(art_base + "_primary")
-			box.modulate_color = Color(1.08, 1.08, 1.08)
+			box.modulate_color = Color(1.10, 1.06, 0.95)
+		elif state == "hover_pressed" and box != null:
+			box.modulate_color = Color(1.10, 1.04, 0.92)
 		if box == null:
 			continue
 		UiKit.key_padding(box, pad, state in ["pressed", "hover_pressed"])
