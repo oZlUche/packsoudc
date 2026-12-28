@@ -4,6 +4,7 @@ extends Node
 
 var _root: Control
 var _previous: WeakRef
+var _by_mouse := false     # 开窗前那颗键是鼠标点的：还焦点时不亮框（清单 69）
 
 
 static func open(root: Control) -> void:
@@ -15,7 +16,9 @@ static func open(root: Control) -> void:
 		guard.name = "ModalFocus"
 		guard._root = root
 		root.add_child(guard)
-	guard._previous = weakref(root.get_viewport().gui_get_focus_owner())
+	var was := root.get_viewport().gui_get_focus_owner()
+	guard._previous = weakref(was)
+	guard._by_mouse = was != null and not was.has_focus(true)
 	guard.focus_first.call_deferred()
 
 
@@ -26,7 +29,15 @@ static func close(root: Control) -> void:
 	var previous = guard._previous.get_ref()
 	guard._previous = null
 	if is_instance_valid(previous) and previous.is_visible_in_tree():
-		previous.grab_focus()
+		previous.grab_focus(guard._by_mouse)
+
+
+## 键盘正停在 [param root] 里的一颗键上：这一下回车归那颗键，不当整屏的确认。鼠标点过的不算
+static func on_key(root: Control) -> bool:
+	if not root.is_inside_tree():
+		return false
+	var at := root.get_viewport().gui_get_focus_owner() as BaseButton
+	return at != null and not at.disabled and at.has_focus(true) and root.is_ancestor_of(at)
 
 
 func _controls(node: Node, out: Array[Control]) -> void:

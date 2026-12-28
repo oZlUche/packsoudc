@@ -32,6 +32,7 @@ static func open(host: Control, p_flow: GameFlow, p_kind: StringName) -> RoadShe
 	s.color = NoticeModal.SHADE
 	s.mouse_filter = Control.MOUSE_FILTER_STOP
 	s.z_index = 30
+	s.add_to_group(NoticeModal.GROUP)
 	s.set_anchors_preset(Control.PRESET_FULL_RECT)
 	host.add_child(s)
 	s._build()
