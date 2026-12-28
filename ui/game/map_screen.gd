@@ -2411,6 +2411,9 @@ func escape() -> bool:
 	if _case_panel != null:
 		close_case()     # ENVOY-01
 		return true
+	if _bag != null and ModalFocus.top_in(self) == _bag:
+		toggle_bag()     # 清单 86：选牌时翻开的背包盖在上面，先收它
+		return true
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true
