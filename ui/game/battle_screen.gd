@@ -88,6 +88,7 @@ func open(payload: Dictionary) -> void:
 	# 作者 2026-10-17：顶端的「战斗　X —— 赢了」和计时行都不给玩家看（胜负看地图日志与结算屏）；看完没看完记在 _seen_end
 
 	_view = BattleView.new()
+	_view.impact_motion = _motion
 	_view.bronze = true
 	_view.columns = true     # 作者 2026-12-25：同战前屏的三栏，伤害统计和战记在中间
 	if flow.run != null and InventoryPanelScript.Exhibit.is_collector(flow.run):
