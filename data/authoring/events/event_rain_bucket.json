@@ -35,7 +35,7 @@
     {
       "label": "「把屋顶补上。」（交出{sky_patch}，这里能再休息一次）",
       "labels": {
-        "en": "\"Let's patch it.\" ({sky_patch}; rest here once)"
+        "en": "\"Let's patch it.\" (give up: {sky_patch}; rest here once)"
       },
       "outcomes": [
         {

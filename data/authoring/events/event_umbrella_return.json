@@ -31,9 +31,9 @@
       ]
     },
     {
-      "label": "「陪你站一会儿。」（倒计时 −{pass_time_actions}，也还伞、挑史诗，体力 +{restore_vitality_amount}）",
+      "label": "「陪你站一会儿。」（倒计时 −{pass_time_actions}，交出{item:lent_umbrella}，三件史诗里挑一件，体力 +{restore_vitality_amount}）",
       "labels": {
-        "en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}; same, Vitality +{restore_vitality_amount})"
+        "en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}; give up: {item:lent_umbrella}; choose one of three Epics; Vitality +{restore_vitality_amount})"
       },
       "requires": [
         {

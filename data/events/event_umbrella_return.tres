@@ -58,9 +58,9 @@ actions = 2
 
 [sub_resource type="Resource" id="Resource_3dc7o"]
 script = ExtResource("1_bv811")
-label = "「陪你站一会儿。」（倒计时 −{pass_time_actions}，也还伞、挑史诗，体力 +{restore_vitality_amount}）"
+label = "「陪你站一会儿。」（倒计时 −{pass_time_actions}，交出{item:lent_umbrella}，三件史诗里挑一件，体力 +{restore_vitality_amount}）"
 labels = {
-"en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}; same, Vitality +{restore_vitality_amount})"
+"en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}; give up: {item:lent_umbrella}; choose one of three Epics; Vitality +{restore_vitality_amount})"
 }
 requires = Array[ExtResource("6_gaw8x")]([SubResource("Resource_lxtiy")])
 outcomes = Array[ExtResource("2_tut86")]([SubResource("Resource_eqr5t"), SubResource("Resource_kxrpj"), SubResource("Resource_sopeq"), SubResource("Resource_uu3to"), SubResource("Resource_6at4p")])
