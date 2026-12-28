@@ -28,7 +28,7 @@ script = ExtResource("6_jkxli")
 script = ExtResource("1_pnulr")
 label = "走进去（倒计时 −{pass_time_actions}，一半得一件稀有以上，一半立刻开打）"
 labels = {
-"en": "Step inside (Countdown −{pass_time_actions}; even odds: a Rare+ item or a fight)"
+"en": "Step inside (Countdown −{pass_time_actions}; even odds: a Rare+ item, or a fight right now)"
 }
 requires = Array[ExtResource("5_8j0po")]([SubResource("Resource_i01s6")])
 outcomes = Array[ExtResource("2_ir3qv")]([SubResource("Resource_152a1"), SubResource("Resource_0ibnf")])

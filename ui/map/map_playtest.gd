@@ -14,6 +14,8 @@ const RUN_PATH := "user://map_playtest_run.json"
 const META_PATH := "user://map_playtest_meta.json"
 const LOG_DIR := "user://map_playtest_calibration"
 
+## 这次打开程序以来，试过的事件选过哪几项（[member MetaState.event_seen]）：试玩每次用新存档，这一样留着，才看得到「选过以后」的样子
+static var seen := {}
 ## 要试玩的章节 id；空 = 这次不是试玩。游戏一进来就拿走
 static var chapter: String = ""
 ## 离开制作器时手上的那张图：{graph: Dictionary, name, dir, dirty, chapter}；回到制作器就接着改

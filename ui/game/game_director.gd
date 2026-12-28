@@ -112,6 +112,8 @@ func _ready() -> void:
 	var meta := MetaSave.read(items, meta_path, rules, techs)
 	if meta == null:
 		meta = GameFlow.new_meta(rules)
+	if trial != "":
+		meta.event_seen = MapPlaytest.seen     # 同一份字典：选过哪一项，回试用台再进还记得
 	flow = GameFlow.new(items, enemies, sets, meta)
 	flow.meta_rules = rules
 	flow.buff_defs = RunBuffs.load_all()

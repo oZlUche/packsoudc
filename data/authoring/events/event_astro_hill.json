@@ -10,9 +10,9 @@
   },
   "options": [
     {
-      "label": "「那我就拿走了。」（得到{reward_name}，这一趟走完归还）",
+      "label": "「那我就拿走了。」（得到{reward_name}）",
       "labels": {
-        "en": "\"Then I'll take it.\" (Gain {reward_name}, returned when the trip ends)"
+        "en": "\"Then I'll take it.\" (Gain {reward_name})"
       },
       "outcomes": [
         {
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "label": "「照背面写的改一改。」（本图【改星】 +{role_event_turn_here}，之后每张图 +{role_event_turn_later}）",
+      "label": "「照背面写的改一改。」（这张地图【改星】 +{role_event_turn_here}，之后每张地图 +{role_event_turn_later}）",
       "labels": {
         "en": "\"Do as the back says.\" (Restar this map +{role_event_turn_here}, each later map +{role_event_turn_later})"
       },
@@ -43,7 +43,7 @@
     {
       "label": "「写上几点来的，压回去。」（经验 +{gain_xp_amount}，下一趟再来，三块星盘任选）",
       "labels": {
-        "en": "Write down the time and put it back. (XP +{gain_xp_amount}. Come back next trip and choose any of the three charts)"
+        "en": "Write down the time and put it back. (XP +{gain_xp_amount}, come back next trip and choose any of the three charts)"
       },
       "outcomes": [
         {

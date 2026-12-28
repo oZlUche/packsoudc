@@ -6059,6 +6059,7 @@ const TEXT := {
 	"tip.stone_xp": {"zh": "基石：经验值 +%s%%", "en": "Cornerstone: XP +%s%%"},
 	"tip.stone_none": {"zh": "基石：这一类道具没有加成", "en": "Cornerstone: no bonus for this kind of item"},
 	"tip.role_pillar_text": {"zh": "既不是大地也不是穹顶的道具（夹在中间那几圈）。", "en": "An item that is neither Earth nor Dome (in the rings between)."},
+	"tip.trip_loan": {"zh": "走完这一趟归还", "en": "Returned when the trip ends"},     # ROLE-EVENT-01
 	"tip.pinned": {"zh": "随身：拿不下、丢不掉", "en": "Kit: can't be removed or dropped"},     # 255：悬浮窗最后一行灰小字
 	# USE-01：悬浮窗「哪里用得到」展开的那一列、仓库筛选
 	"uses.short": {"zh": "差 %d 份", "en": "%d short"},
