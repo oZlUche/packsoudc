@@ -663,8 +663,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 			choose(i)
 	var tex := _icon_of(cid)
 	var ink := Color.WHITE if tex == null or _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
-	var face := ART_CARD_GOD if level.rules().god_of(cid) != &"" and UiTheme.has_art(ART_CARD_GOD) else ART_CARD     # 388：神的牌换神牌底
-	var btn := make_card("Card%d" % i, press, level.title_of(cid), PickArt.new(String(cid), tex, ink, look), face)
+	var btn := make_card("Card%d" % i, press, level.title_of(cid), PickArt.new(String(cid), tex, ink, look))
 	if not _small:
 		btn.add_child(_ribbon(cid))
 	var held := _held_text(cid)
@@ -689,7 +688,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 
 
 ## 一张牌的牌面：底、镶边、图、压在图上的牌名（作者 12-28：牌上只有名字，图的位置先占着）。安德烈乌斯的专属牌也用它
-func make_card(p_name: String, press: Callable, title_text: String, art: PickArt, face_art: String = ART_CARD) -> Button:
+func make_card(p_name: String, press: Callable, title_text: String, art: PickArt) -> Button:
 	var btn := Button.new()
 	btn.name = p_name
 	KeyWalk.home(btn, 1)
@@ -699,15 +698,7 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	btn.pressed.connect(press)
 	btn.mouse_entered.connect(_point.bind(btn))
 	btn.mouse_exited.connect(_unpoint.bind(btn))
-	btn.add_child(PickCardTrim.new(look != &""))
-	if look == &"":
-		var face := PanelContainer.new()
-		face.name = "Face"
-		UiTheme.box_panel(face, UiTheme.art_box(face_art))
-		UiTheme.set_tone(face, UiTheme.TONE_LIGHT)
-		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		face.set_anchors_preset(Control.PRESET_FULL_RECT)
-		btn.add_child(face)
+	btn.add_child(PickCardTrim.new(look))
 	var box := btn.custom_minimum_size
 	art.position = Vector2.ONE * CARD_PAD
 	art.size = box - art.position * 2.0

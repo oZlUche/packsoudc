@@ -1,4 +1,4 @@
-## 选牌的纸面和镶边（作者 12-27 看样图定）：质变牌是草纸、铜边、四角菱形，平时的牌只有四周的影子；指着的那张四周发亮
+## 选牌共用象牙纸，普通铜边、个人质变星纹、信仰质变金色回纹。
 class_name PickCardTrim
 extends Control
 
@@ -9,12 +9,12 @@ const GLOW := Color("ffd678")
 const CORNER := 8.0
 
 var _lit := false
-var _papered := true
+var _look: StringName
 
 
-func _init(papered: bool) -> void:
+func _init(look: StringName) -> void:
 	name = "Trim"
-	_papered = papered
+	_look = look
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -25,10 +25,52 @@ func light(on: bool) -> void:
 
 
 func _draw() -> void:
-	if _papered:
-		paper(self, _lit)
+	_edge(self, _lit)
+	var rect := Rect2(Vector2.ZERO, size)
+	var tex := UiTheme.art_cached("level/card_ivory")
+	if tex != null:
+		draw_texture_rect(tex, rect, false)
 	else:
-		_edge(self, _lit)
+		draw_rect(rect, Color("fff1d6"))
+	if _look == &"":
+		draw_rect(rect, INK, false, 2.0)
+		draw_rect(rect.grow(-6), BRONZE, false, 1.0)
+		for p: Vector2 in _corners(6):
+			diamond(self, p, 4, Color("dfbb7c"), INK)
+		return
+
+	var stars := _look == PickBackdrop.STARS
+	var dark := Color("242049") if stars else Color("533116")
+	var body := Color("504b91") if stars else Color("b37626")
+	var light := Color("d9e3ff") if stars else Color("ffe296")
+	draw_rect(rect.grow(-5), body, false, 12.0)
+	draw_rect(rect, dark, false, 2.0)
+	draw_rect(rect.grow(-3), light, false, 1.0)
+	draw_rect(rect.grow(-10), dark, false, 2.0)
+	for p: Vector2 in _corners(5):
+		if stars:
+			diamond(self, p, 13, dark, light)
+			var points := PackedVector2Array()
+			for i in 8:
+				points.append(p + Vector2.UP.rotated(i * PI / 4) * (10 if i % 2 == 0 else 3))
+			draw_colored_polygon(points, light)
+			for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+				var inward := axis if p.dot(axis) < size.dot(axis) / 2 else -axis
+				draw_circle(p + inward * 22, 2.5, light)
+				draw_circle(p + inward * 32, 1.5, light)
+		else:
+			# 转角回纹沿两条金边向内收束。
+			var d := (size / 2 - p).sign()
+			var path := PackedVector2Array()
+			for offset: Vector2 in [Vector2(29, 0), Vector2(0, 0), Vector2(0, 16), Vector2(9, 16), Vector2(9, 8)]:
+				path.append(p + d * offset)
+			draw_polyline(path, dark, 9.0)
+			draw_polyline(path, light, 4.0)
+			diamond(self, p + d * Vector2(0, 32), 5, light, dark)
+
+
+func _corners(pad: float) -> Array[Vector2]:
+	return [Vector2(pad, pad), Vector2(size.x - pad, pad), size - Vector2.ONE * pad, Vector2(pad, size.y - pad)]
 
 
 static func _edge(on: Control, lit: bool) -> void:
@@ -36,7 +78,7 @@ static func _edge(on: Control, lit: bool) -> void:
 		on.draw_rect(Rect2(Vector2.ZERO, on.size).grow(2.0 + k * 3.0), Color(GLOW, 0.30 - k * 0.055) if lit else Color(0, 0, 0, 0.13 - k * 0.025), true)
 
 
-## 一块草纸：牌和右边的说明板都用
+## 悬浮说明板保留原草纸
 static func paper(on: Control, lit: bool = false) -> void:
 	var r := Rect2(Vector2.ZERO, on.size)
 	_edge(on, lit)
