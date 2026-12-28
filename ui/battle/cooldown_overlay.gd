@@ -68,6 +68,7 @@ func _ready() -> void:
 
 ## 回放从头开始：清空，按开战时的首个就绪时刻起算（第一轮从 0 秒开始）
 func reset(initial: Dictionary) -> void:
+	clear_duel()
 	cycles.clear()
 	_flash.clear()
 	steps.clear()
@@ -258,11 +259,118 @@ func _draw() -> void:
 			var fade := 1.0 - (now - float(l[2])) / LINK_SEC
 			draw_line(a, b, Color(0.0, 0.0, 0.0, 0.5 * fade), LINK_W + 4.0, true)
 			draw_line(a, b, Color(FLASH, fade), LINK_W, true)
+	_draw_duel(Vector2(view.inventory.size) * cell)
 	_draw_steps(int(cell))
 	var signed := view.inventory.get_item(int(_sign[0])) if signing() else null
 	if signed != null:
 		var middle := (Vector2(signed.origin) + Vector2(signed.size()) * 0.5) * cell
 		FoeSignLayer.paint(self, Rect2(middle - Vector2.ONE * SIGN_PX * 0.5, Vector2.ONE * SIGN_PX), _sign[1], int(_sign[2]))
+
+
+#region AV3：两块棋盘各自的内沿朝向战记，动效不越过棋盘。出手和受击可以同时发生。
+const GOLD := Color("ffbe51")
+const GUARD := Color("6fd9ff")
+const HIT := Color("ff6640")
+var right_side := false
+var _opening := 1.0
+var _attack := 1.0
+var _hit := 1.0
+var _source_uid := 0
+var _shield_uid := 0
+var _blocked := false
+
+
+func open_duel() -> void:
+	_opening = 0.0
+	queue_redraw()
+
+
+func strike(uid: int) -> void:
+	_source_uid = uid
+	_attack = 0.0
+	queue_redraw()
+
+
+func receive_hit(blocked: bool, shield_uid: int) -> void:
+	_blocked = blocked
+	_shield_uid = shield_uid if blocked else 0
+	_hit = 0.0
+	queue_redraw()
+
+
+func clear_duel() -> void:
+	_opening = 1.0
+	_attack = 1.0
+	_hit = 1.0
+	queue_redraw()
+
+
+func advance_duel(seconds: float) -> void:
+	if _opening >= 1.0 and _attack >= 1.0 and _hit >= 1.0:
+		return
+	_opening = minf(1.0, _opening + seconds / 0.56)
+	_attack = minf(1.0, _attack + seconds / 0.36)
+	_hit = minf(1.0, _hit + seconds / 0.31)
+	queue_redraw()
+
+
+func _draw_duel(board: Vector2) -> void:
+	var inward := 1.0 if right_side else -1.0
+	var edge := Vector2(4.0 if right_side else board.x - 4.0, board.y * 0.5)
+	if _opening < 1.0:
+		# 进场的两点金光沿上下两道包边相向而行，到内侧收住。
+		var phase := ease(_opening, 0.45)
+		var fade := 1.0 - _opening * _opening
+		for y: float in [5.0, board.y - 5.0]:
+			var tip := Vector2(edge.x + inward * (board.x - 10.0) * (1.0 - phase), y)
+			var tail := tip + Vector2(inward * minf(132.0, phase * (board.x - 10.0)), 0)
+			draw_line(tip, tail, Color(GOLD, 0.35 * fade), 8.0, true)
+			draw_line(tip, tail, Color("fff3be", fade), 2.0, true)
+			draw_circle(tip, 4.0, Color("fff6d5", fade), true, -1.0, true)
+	if _attack < 1.0:
+		var fade := 1.0 - _attack * _attack
+		_trace_item(_source_uid, GOLD, fade)
+		# 双箭头朝向对手。只在内沿上移动，战记和道具本体始终可读。
+		for i in 2:
+			var tip := edge + Vector2(inward * (16.0 * (1.0 - _attack) + i * 12.0), 0)
+			var mark := PackedVector2Array([tip + Vector2(11 * inward, -15), tip, tip + Vector2(11 * inward, 15)])
+			draw_polyline(mark, Color("472306", fade), 7.0, true)
+			draw_polyline(mark, Color(GOLD, fade), 4.0, true)
+			draw_polyline(mark, Color("fff5cb", fade), 1.5, true)
+	if _hit < 1.0:
+		var tint := GUARD if _blocked else HIT
+		var fade := (1.0 - _hit) * (1.0 - _hit)
+		_trace_item(_shield_uid, tint, 1.0 - _hit * _hit)
+		var reach := Vector2(0, minf(board.y * 0.48, 52.0 + 100.0 * _hit))
+		var inset := Vector2(inward * (16.0 + 18.0 * _hit), 0)
+		# 受击涟漪向里散开，渐隐到透明，避免整块背包闪屏。
+		var clear := Color(tint, 0.0)
+		for end: Vector2 in [edge - reach, edge + reach]:
+			draw_polygon(PackedVector2Array([end, edge, edge + inset]), PackedColorArray([clear, Color(tint, fade), clear]))
+		draw_line(edge - reach * 0.42, edge + reach * 0.42, Color(tint, fade), 6.0, true)
+		draw_line(edge - reach * 0.34, edge + reach * 0.34, Color(Color.WHITE, fade), 2.0, true)
+
+
+## 按实际占格描外轮廓。凹口留空，不画相邻两格之间的缝。
+func _trace_item(uid: int, tint: Color, fade: float) -> void:
+	if uid <= 0 or is_fallen(uid) or is_thrown(uid):
+		return
+	var item := view.inventory.get_item(uid)
+	if item == null:
+		return
+	var cells := item.cells()
+	var half := InventoryView.CELL * 0.5
+	for c in cells:
+		var center := (Vector2(item.origin + c) + Vector2(0.5, 0.5)) * InventoryView.CELL
+		for direction: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			if cells.has(c + direction):
+				continue
+			var mid := center + Vector2(direction) * (half - 3.0)
+			var span := Vector2(direction).orthogonal() * (half - 1.0)
+			draw_line(mid - span, mid + span, Color(tint, fade * 0.32), 8.0, true)
+			draw_line(mid - span, mid + span, Color(tint, fade), 4.0, true)
+			draw_line(mid - span, mid + span, Color("fff8df", fade), 1.5, true)
+#endregion
 
 
 ## 175：法杖第一格左上角的罗马数字（Ⅰ Ⅱ …，和倍速同一套字形）
