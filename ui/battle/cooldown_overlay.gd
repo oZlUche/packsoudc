@@ -343,7 +343,7 @@ func _draw_duel(board: Vector2) -> void:
 		_trace_item(_shield_uid, tint, 1.0 - _hit * _hit)
 		var reach := Vector2(0, minf(board.y * 0.48, 52.0 + 100.0 * _hit))
 		var inset := Vector2(inward * (16.0 + 18.0 * _hit), 0)
-		# 受击涟漪向里散开，渐隐到透明，避免整块背包闪屏。
+		# 受击波纹向里散开，渐隐到透明，避免整块背包闪屏。
 		var clear := Color(tint, 0.0)
 		for end: Vector2 in [edge - reach, edge + reach]:
 			draw_polygon(PackedVector2Array([end, edge, edge + inset]), PackedColorArray([clear, Color(tint, fade), clear]))
