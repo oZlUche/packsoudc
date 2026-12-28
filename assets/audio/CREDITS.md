@@ -123,3 +123,19 @@
 | music/boss.ogg | 核心节点战斗 |
 | sfx/nursery_sow.ogg | 播种 |
 | sfx/nursery_find.ogg | 收获及收获并复种 |
+
+## 第二批视听优化（AV2）
+
+Sound 为本项目生成以下独立素材。探索曲在 `music/`，同名环境音在 `ambience/`，均为 44.1 kHz Vorbis。音乐首尾交叉淡化 240 毫秒，环境音为 1.3 秒。环境音走 SFX，进入战斗、撤离紧张段或离开地图会淡出。
+
+| 文件名 | 地图 | 配乐 | 环境 |
+|---|---|---|---|
+| free_mode.ogg | 魔法废墟 | 竖琴、长笛与玻璃音色 | 石拱风声和玻璃风铃 |
+| clockwork_hourglass.ogg | 机关沙漏 | 木琴、拨弦与节拍 | 摆锤、齿轮、落沙 |
+| thunder_ridge.ogg | 雷鸣山径 | 圆号、低弦和鼓 | 山风与远雷 |
+| sunken_mine.ogg | 沉根矿井 | 金属敲击和低音提琴声部 | 洞穴滴水和远处敲击 |
+| frozen_ford.ogg | 冰封渡口 | 钢琴、冷色泛音 | 冰面、水流和寒风 |
+| tangled_wood.ogg | 缠根林海 | 木笛、拨弦和沙锤 | 叶声、鸟鸣和树枝 |
+| stranded_hulk.ogg | 搁浅船骸 | 手风琴与摇摆的弦乐 | 船板、绳索与海浪 |
+
+另有 `sfx/battle_crit_av2.ogg`、`sfx/battle_block_av2.ogg`、`sfx/battle_spark_av2.ogg`，分别作为暴击、格挡和雷系第四组反应的单次变体，保留原有音效及限频。

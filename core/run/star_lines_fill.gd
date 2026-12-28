@@ -70,8 +70,8 @@ static func _places(run: RunState) -> Dictionary:
 static func laid_out(run: RunState) -> Array[String]:
 	var core := run.star_core
 	var read: Array = StarGods.own_lines(run)
-	if core.ready_for(run):
-		read.append_array(core.lines(run))
+	for plate in core.readings(run):
+		read.append_array(StarGods.Core.read_plate(run, plate))
 	var out: Array[String] = []
 	for all: bool in [true, false]:
 		for line: Dictionary in read:

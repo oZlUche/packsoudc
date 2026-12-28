@@ -280,6 +280,7 @@ func icon_texture(id: String) -> Texture2D:
 
 #region 由回放驱动
 func reset(snapshot: Dictionary) -> void:
+	clear_impacts()
 	_resources.clear()
 	_stacks.clear()
 	guards.clear()
@@ -715,6 +716,100 @@ func _draw() -> void:
 		else:
 			_draw_text_chip(id, group, text, drawn, k)
 		_draw_timer_ring(id, drawn, EffectIcons.tint_of(id, def, group))
+	_draw_impacts()
+
+
+#region AV2：受击一侧的三种短促反馈。固定占用条槽右侧，避开左端读数和下方状态栏。
+# 同类覆盖，异类并排；只记三段进度，不为连击创建节点或独立时钟。
+var _crit_t := 1.0
+var _block_t := 1.0
+var _reaction_t := 1.0
+var _elements: Array[Color] = []
+
+
+func impact_crit() -> void:
+	_crit_t = 0.0
+	queue_redraw()
+
+
+func impact_block() -> void:
+	_block_t = 0.0
+	queue_redraw()
+
+
+func impact_reaction(colors: Array[Color]) -> void:
+	if colors.size() >= 2:
+		_elements = colors
+		_reaction_t = 0.0
+		queue_redraw()
+
+
+func clear_impacts() -> void:
+	_crit_t = 1.0
+	_block_t = 1.0
+	_reaction_t = 1.0
+	queue_redraw()
+
+
+func advance_impacts(seconds: float) -> void:
+	if _crit_t >= 1.0 and _block_t >= 1.0 and _reaction_t >= 1.0:
+		return
+	_crit_t = minf(1.0, _crit_t + seconds / 0.34)
+	_block_t = minf(1.0, _block_t + seconds / 0.38)
+	_reaction_t = minf(1.0, _reaction_t + seconds / 0.48)
+	queue_redraw()
+
+
+func _draw_impacts() -> void:
+	var end := Vector2(size.x - ART_RIGHT, ART_BAR_H + ART_BAR_GAP * 0.5 + (26.0 if show_title else 0.0))
+	if _crit_t < 1.0:
+		_draw_slash(end - Vector2(87, 0), _crit_t)
+	if _block_t < 1.0:
+		_draw_guard(end - Vector2(29, 0), _block_t)
+	if _reaction_t < 1.0:
+		_draw_orbit(end - Vector2(145, 0), _reaction_t)
+
+
+func _draw_slash(at: Vector2, t: float) -> void:
+	var alpha := 1.0 - t * t
+	var blade := Vector2(22, -20)
+	var tip := at + blade * ease(minf(t * 3.5, 1.0), 0.35)
+	var tail := at + blade * (2.0 * t * t - 1.0)
+	draw_line(tail, tip, Color("502410", alpha), 8.0, true)
+	draw_line(tail, tip, Color("ffac36", alpha), 5.0, true)
+	draw_line(tail, tip, Color("fff7cb", alpha), 2.0, true)
+	# 两束金屑向切线两边散开，再随重力落下。
+	for i in 8:
+		var ray := Vector2.from_angle(0.35 + i * TAU / 8.0)
+		var p := at + ray * (5.0 + (14.0 + (i % 3) * 3.0) * t) + Vector2(0, 9.0 * t * t)
+		draw_line(p, p + ray * (1.0 - t) * 9.0, Color("ffe790", alpha), 2.0, true)
+
+
+func _draw_guard(at: Vector2, t: float) -> void:
+	var alpha := 1.0 - t * t
+	var rim := PackedVector2Array()
+	for offset in [Vector2(0, -16), Vector2(14, -11), Vector2(12, 4), Vector2(7, 12), Vector2(0, 17), Vector2(-7, 12), Vector2(-12, 4), Vector2(-14, -11)]:
+		rim.append(at + offset)
+	draw_colored_polygon(rim, Color("173550", alpha))
+	draw_colored_polygon(PackedVector2Array([rim[0], rim[1], rim[2], rim[3], rim[4]]), Color("347fa1", alpha))
+	rim.append(rim[0])
+	draw_polyline(rim, Color("bdf8ff", alpha), 2.0, true)
+	draw_line(at + Vector2(0, -10), at + Vector2(0, 10), Color("ffecb3", alpha), 2.0, true)
+	for angle in [0.0, PI]:
+		draw_arc(at, 17.0 + t * 10.0, angle - 0.8, angle + 0.8, 16, Color("83ddff", alpha), 2.0, true)
+
+
+func _draw_orbit(at: Vector2, t: float) -> void:
+	var alpha := 1.0 - t * t
+	var radius := 10.0 + 14.0 * ease(t, 0.35)
+	for i in 2:
+		var angle := PI * i + t * 3.8
+		var tip := at + Vector2.from_angle(angle) * radius
+		draw_arc(at, radius, angle - 2.5, angle, 24, Color("291b1c", alpha), 7.0, true)
+		draw_arc(at, radius, angle - 2.5, angle, 24, Color(_elements[i], alpha), 4.0, true)
+		draw_circle(tip, 4.5, Color(_elements[i], alpha), true, -1.0, true)
+		draw_circle(tip, 2.5, Color("fff8e4", alpha), true, -1.0, true)
+#endregion
 
 
 ## 图标格的矩形（不画）：从 y 往下排，排满一行换行；[member _chips] = [rect, id]

@@ -53,7 +53,7 @@ func _draw() -> void:
 	var left := head.position.x
 	var right := head.end.x
 	var wall := Rect2(left + OVERHANG, head.end.y, right - left - OVERHANG * 2.0, bar.end.y - head.end.y)
-	_slab(tex, wall)
+	slab(self, tex, wall)
 	# 拱龛和壁柱
 	var prev_end := -1.0
 	for t in temples:
@@ -69,14 +69,14 @@ func _draw() -> void:
 			_pillar(tex, niche.end.x + 8.0 + PILLAR * 0.5, niche)
 	# 檐部
 	var ent := Rect2(left, head.position.y, right - left, head.size.y)
-	_slab(tex, ent)
+	slab(self, tex, ent)
 	draw_line(Vector2(ent.position.x + 3.0, ent.end.y - 8.0), Vector2(ent.end.x - 3.0, ent.end.y - 8.0), CARVE, 1.0)
 	draw_line(Vector2(ent.position.x + 3.0, ent.end.y - 7.0), Vector2(ent.end.x - 3.0, ent.end.y - 7.0), HI, 1.0)
 	# 山花
 	var apex := Vector2((left + right) * 0.5, ent.position.y - GABLE)
 	var pts := PackedVector2Array([Vector2(left - 12.0, ent.position.y + 1.0), Vector2(left - 12.0, ent.position.y - 9.0), apex,
 		Vector2(right + 12.0, ent.position.y - 9.0), Vector2(right + 12.0, ent.position.y + 1.0)])
-	_textured(tex, pts)
+	textured(self, tex, pts)
 	draw_polyline(PackedVector2Array([pts[1] + Vector2(4, 1), apex + Vector2(0, 5), pts[3] + Vector2(-4, 1)]), HI, 3.0, true)
 	var inner := PackedVector2Array([Vector2(left + 110.0, ent.position.y - 8.0), apex + Vector2(0, 15), Vector2(right - 110.0, ent.position.y - 8.0)])
 	draw_colored_polygon(inner, Color(0.47, 0.44, 0.38, 0.16))
@@ -96,28 +96,28 @@ func _draw() -> void:
 	# 资料那块石板上下各一道棱，台阶
 	if info.has_area():
 		var ledge := Rect2(left, info.position.y - 10.0, right - left, 7.0)
-		_slab(tex, ledge)
+		slab(self, tex, ledge)
 	var step := Rect2(left - 12.0, bar.end.y, right - left + 24.0, FOOT)
-	_slab(tex, step)
+	slab(self, tex, step)
 	draw_line(Vector2(step.position.x + 8.0, step.position.y + 9.0), Vector2(step.end.x - 8.0, step.position.y + 9.0), CARVE, 1.0)
 	draw_line(Vector2(step.position.x + 8.0, step.position.y + 10.0), Vector2(step.end.x - 8.0, step.position.y + 10.0), HI, 1.0)
 
 
 ## 一块凸起的石面：铺纹理，左上亮、右下暗，外面一圈墨线
-func _slab(tex: Texture2D, r: Rect2) -> void:
-	draw_texture_rect_region(tex, r, Rect2(r.position, r.size))
-	draw_line(r.position + Vector2(1, 2), Vector2(r.end.x - 1.0, r.position.y + 2.0), HI, 3.0)
-	draw_line(r.position + Vector2(2, 1), Vector2(r.position.x + 2.0, r.end.y - 1.0), HI, 3.0)
-	draw_line(Vector2(r.position.x + 1.0, r.end.y - 2.0), r.end - Vector2(1, 2), LO, 3.0)
-	draw_line(Vector2(r.end.x - 2.0, r.position.y + 1.0), r.end - Vector2(2, 1), LO, 3.0)
-	draw_rect(r, INK, false, 2.0)
+static func slab(on: CanvasItem, tex: Texture2D, r: Rect2) -> void:
+	on.draw_texture_rect_region(tex, r, Rect2(r.position, r.size))
+	on.draw_line(r.position + Vector2(1, 2), Vector2(r.end.x - 1.0, r.position.y + 2.0), HI, 3.0)
+	on.draw_line(r.position + Vector2(2, 1), Vector2(r.position.x + 2.0, r.end.y - 1.0), HI, 3.0)
+	on.draw_line(Vector2(r.position.x + 1.0, r.end.y - 2.0), r.end - Vector2(1, 2), LO, 3.0)
+	on.draw_line(Vector2(r.end.x - 2.0, r.position.y + 1.0), r.end - Vector2(2, 1), LO, 3.0)
+	on.draw_rect(r, INK, false, 2.0)
 
 
-func _textured(tex: Texture2D, pts: PackedVector2Array) -> void:
+static func textured(on: CanvasItem, tex: Texture2D, pts: PackedVector2Array) -> void:
 	var uvs := PackedVector2Array()
 	for p in pts:
 		uvs.append(p / tex.get_size())
-	draw_colored_polygon(pts, Color.WHITE, uvs, tex)
+	on.draw_colored_polygon(pts, Color.WHITE, uvs, tex)
 
 
 ## 一个拱龛：凹进去，上暗下亮；选中的那座里面点着灯
@@ -155,10 +155,10 @@ func _niche(r: Rect2, lit: bool) -> void:
 ## 一根壁柱：柱身带凹槽，上下各一块柱头
 func _pillar(tex: Texture2D, cx: float, beside: Rect2) -> void:
 	var shaft := Rect2(cx - PILLAR * 0.5, beside.position.y + 4.0, PILLAR, beside.size.y - 4.0)
-	_slab(tex, shaft)
+	slab(self, tex, shaft)
 	for k in 3:
 		var x := shaft.position.x + 6.0 + k * 6.0
 		draw_line(Vector2(x, shaft.position.y + 16.0), Vector2(x, shaft.end.y - 14.0), LO, 1.0)
 		draw_line(Vector2(x + 1.0, shaft.position.y + 16.0), Vector2(x + 1.0, shaft.end.y - 14.0), HI, 1.0)
-	_slab(tex, Rect2(shaft.position.x - 6.0, shaft.position.y - 4.0, PILLAR + 12.0, 12.0))
-	_slab(tex, Rect2(shaft.position.x - 6.0, shaft.end.y - 10.0, PILLAR + 12.0, 12.0))
+	slab(self, tex, Rect2(shaft.position.x - 6.0, shaft.position.y - 4.0, PILLAR + 12.0, 12.0))
+	slab(self, tex, Rect2(shaft.position.x - 6.0, shaft.end.y - 10.0, PILLAR + 12.0, 12.0))

@@ -174,7 +174,7 @@ static func route_free(run: RunState) -> bool:
 
 
 static func stars(run: RunState) -> int:
-	return maxi(0, 2 + Roles.rank(run, "renew") - int(run.map.layout_meta.get("stars_used", 0)))
+	return maxi(0, 2 + Roles.rank(run, "renew") + RoleEvents.extra_stars(run) - int(run.map.layout_meta.get("stars_used", 0)))
 
 
 static func targets(run: RunState, preview := false) -> Array[int]:

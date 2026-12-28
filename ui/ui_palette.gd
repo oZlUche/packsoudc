@@ -455,13 +455,14 @@ const BTN_PRIMARY_HOVER := Color("f5bd5a")
 ## 255：短板名的铁灰（技能名是 [constant BTN_PRIMARY_HOVER] 亮黄铜）
 const FLAW_IRON := Color("a3a9ae")
 const BTN_PRIMARY_TEXT := Color("15171c")
-const BTN_SECONDARY := Color("2f3a4c")
-const BTN_SECONDARY_HOVER := Color("3d4a60")
-const BTN_SECONDARY_EDGE := Color("6f83a8")
-const BTN_MINOR := Color("232932")
-const BTN_MINOR_HOVER := Color("2f3641")
-const BTN_MINOR_EDGE := Color("454d5c")
-const BTN_DISABLED := Color("1b1f26")
+## 次档和辅助沿用深浅石板，边缘改为旧铜色，悬停统一亮黄铜。
+const BTN_SECONDARY := Color("394047")
+const BTN_SECONDARY_HOVER := Color("494d4e")
+const BTN_SECONDARY_EDGE := Color("a18a62")
+const BTN_MINOR := Color("292b2e")
+const BTN_MINOR_HOVER := Color("393937")
+const BTN_MINOR_EDGE := Color("77684f")
+const BTN_DISABLED := Color("242423")
 ## 251 补充二 §12.2（作者 10-25 14:21「铁匠铺的合成界面应该是铁砧配色的」）：打造界面铁砧底上的浅字（定稿 layout 的 `text_light`），
 ## 深底上缺素材的暖红（`text_missing`；浅底的铁红 a8331a 在铁灰上看不清）
 const ANVIL_INK := Color("f0e8d8")

@@ -129,6 +129,7 @@ func _build_scene(cols: Container, wide: float) -> void:
 		tabs[id] = b
 		row.add_child(b)
 	view = BattleView.new()
+	view.impact_motion = flow != null and UiMotion.enabled(flow.settings)
 	view.bronze = true
 	view.facts_enabled = false     # P04-4（A9）：事实摆在右栏（[member _facts]），回放里那块不出
 	view.log_open = false     # 全部战记在右边，回放里那一小栏不要

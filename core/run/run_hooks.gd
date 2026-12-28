@@ -97,6 +97,8 @@ const NAMES := {
 	&"sky_turn": "SkyEvents：做夜里、天候里的这件事（NIGHT-EVENT-01）",
 	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"later_promise": "LaterEvents：答应一件撤离时才知道结果的事（LATER-01）",
+	&"role_event": "RoleEvents：这个点马上要弹一则事件，要不要换成这个角色自己的（ROLE-EVENT-01）",
+	&"role_event_turn": "RoleEvents：做专属事件里的这件事（ROLE-EVENT-01）",
 	&"rescue_give": "SpecialtyModule：帮伤员，返回成没成（FACTION-01）",
 }
 
@@ -302,6 +304,16 @@ func spare_loss(cost: int) -> int:
 func later_promise(o: LaterPromise, ctx: EventContext) -> void:
 	if has(&"later_promise"):
 		_at(&"later_promise").call(o, ctx)
+
+
+func role_event(node: MapNode, type: StringName) -> void:
+	if has(&"role_event"):
+		_at(&"role_event").call(node, type)
+
+
+func role_event_turn(o: RoleEventTurn) -> void:
+	if has(&"role_event_turn"):
+		_at(&"role_event_turn").call(o)
 
 
 func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:

@@ -76,23 +76,26 @@ static func learned(run: RunState) -> bool:
 
 
 #region 读
-## 能读的两块盘：{bag, elements, sealed, recolor, tail, rows, dist, calibration}；没带、读不了的不在里面
+## 能读的几块盘：{bag, model, elements, sealed, recolor, tail, rows, dist, calibration}；没带、读不了的不在里面
 static func _plates(run: RunState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var core := run.star_core
 	var own := Rules.bag(run, &"star_ruler")
 	if own != null:
-		out.append({"bag": own.uid, "elements": Items.LISTED, "sealed": StarColumns.shut_uids(run), "recolor": StarColumns.prism(run), "tail": StarColumns.tail(run, own.uid),
+		out.append({"bag": own.uid, "model": "ruler", "elements": Items.LISTED, "sealed": StarColumns.shut_uids(run), "recolor": StarColumns.prism(run), "tail": StarColumns.tail(run, own.uid),
 			"rows": StarGods.rows(run) + core.plain_rows(), "dist": core.own if StarGods.has(run) else core.Distance.new()})
-	if core.ready_for(run):
-		out.append({"bag": core.active_uid, "elements": core.elements, "sealed": core.sealed, "recolor": core.recolor, "tail": core.tail,
-			"rows": core.recipes, "dist": core.distance})
+	out.append_array(core.readings(run))
 	return out
 
 
-static func _hit(run: RunState, plate: Dictionary, ghost: Dictionary = {}) -> Dictionary:
-	var read := StarGods.Core.with_tail(Grid.read(run.board, plate["bag"], "ruler", plate["elements"], plate["sealed"], plate["recolor"], ghost), plate["tail"])
-	return run.star_core.name_lines(read, plate["rows"], plate["dist"], false, run.board)[0] if not read.is_empty() else {}
+## 这块盘每条线对上谁，没成的那条是空的
+static func _hits(run: RunState, plate: Dictionary, ghost: Dictionary = {}) -> Array:
+	return run.star_core.name_lines(StarGods.Core.read_plate(run, plate, ghost), plate["rows"], plate["dist"], false, run.board)
+
+
+static func _hit(run: RunState, plate: Dictionary, lane: int, ghost: Dictionary = {}) -> Dictionary:
+	var all := _hits(run, plate, ghost)
+	return all[lane] if lane < all.size() else {}
 
 
 static func _length(hit: Dictionary) -> int:
@@ -103,9 +106,9 @@ static func _length(hit: Dictionary) -> int:
 static func formed(run: RunState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for plate in _plates(run):
-		var hit := _hit(run, plate)
-		if not hit.is_empty():
-			out.append(hit)
+		for hit: Dictionary in _hits(run, plate):
+			if not hit.is_empty():
+				out.append(hit)
 	return out
 
 
@@ -115,20 +118,9 @@ static func near(run: RunState) -> Array[Dictionary]:
 	var all: Array[Dictionary] = []
 	for plate in _plates(run):
 		var bag := run.board.get_item(plate["bag"])
-		var now := _length(_hit(run, plate))
-		for local: Vector2i in (Grid.lanes_of("ruler")[0] as Array) + [Grid.TURNS["ruler"]]:
-			var cell: Vector2i = bag.origin + bag.def.shape.transform_point(local, bag.rotation)
-			if run.board.cell_uid(cell) != GridInventory.EMPTY_UID or run.board.bag_at(cell) != bag.uid or not run.board.is_covered(cell):
-				continue
-			for letter in LETTERS:
-				var hit := _hit(run, plate, {cell: [letter, false]})
-				if not _counts(hit, now):
-					continue
-				# 后来才认得的（看轻重的武器、带元素的材料）读法略有不同：两种都成同一条，才敢标
-				if letter in "BCD" and _hit(run, plate, {cell: [letter, true]}).get("id", "") != hit["id"]:
-					continue
-				all.append({"id": hit["id"], "cell": cell, "letter": letter, "at": (hit["uids"] as Array).find(Grid.GHOST), "plate": bag.uid,
-					"uids": (hit["uids"] as Array).filter(func(uid: int) -> bool: return uid != Grid.GHOST), "extra": hit["extra"], "order": all.size()})
+		var lanes := Grid.lanes_of(plate["model"])
+		for lane in lanes.size():
+			_near_lane(run, plate, bag, lane, (lanes[lane] as Array) + ([Grid.TURNS[plate["model"]]] if lane == 0 and Grid.TURNS.has(plate["model"]) else []), all)
 	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return [-String(a["id"]).length(), a["order"]] < [-String(b["id"]).length(), b["order"]])
 	var out: Array[Dictionary] = []
@@ -136,6 +128,23 @@ static func near(run: RunState) -> Array[Dictionary]:
 		if not out.any(func(o: Dictionary) -> bool: return o["id"] == row["id"] or o["cell"] == row["cell"]):
 			out.append(row)
 	return out
+
+
+static func _near_lane(run: RunState, plate: Dictionary, bag: ItemInstance, lane: int, locals: Array, all: Array[Dictionary]) -> void:
+	var now := _length(_hit(run, plate, lane))
+	for local: Vector2i in locals:
+		var cell: Vector2i = bag.origin + bag.def.shape.transform_point(local, bag.rotation)
+		if run.board.cell_uid(cell) != GridInventory.EMPTY_UID or run.board.bag_at(cell) != bag.uid or not run.board.is_covered(cell):
+			continue
+		for letter in LETTERS:
+			var hit := _hit(run, plate, lane, {cell: [letter, false]})
+			if not _counts(hit, now):
+				continue
+			# 后来才认得的（看轻重的武器、带元素的材料）读法略有不同：两种都成同一条，才敢标
+			if letter in "BCD" and _hit(run, plate, lane, {cell: [letter, true]}).get("id", "") != hit["id"]:
+				continue
+			all.append({"id": hit["id"], "cell": cell, "letter": letter, "at": (hit["uids"] as Array).find(Grid.GHOST), "plate": bag.uid, "lane": lane,
+				"uids": (hit["uids"] as Array).filter(func(uid: int) -> bool: return uid != Grid.GHOST), "extra": hit["extra"], "order": all.size()})
 
 
 static func _counts(hit: Dictionary, now: int) -> bool:
@@ -147,7 +156,7 @@ static func fills(run: RunState, it: ItemInstance, star: Dictionary) -> bool:
 	var plates := _plates(run).filter(func(p: Dictionary) -> bool: return p["bag"] == star["plate"])
 	if plates.is_empty() or (plates[0]["sealed"] as Dictionary).has(it.uid):
 		return false
-	var now := _length(_hit(run, plates[0]))
+	var now := _length(_hit(run, plates[0], star["lane"]))
 	for turn in 4:
 		if Items.letter_of(it.def, turn, plates[0]["elements"]) != star["letter"]:
 			continue
@@ -160,7 +169,7 @@ static func fills(run: RunState, it: ItemInstance, star: Dictionary) -> bool:
 			var ghost := {}
 			for d in cells:
 				ghost[origin + d] = [star["letter"], weighed]
-			var hit := _hit(run, plates[0], ghost)
+			var hit := _hit(run, plates[0], star["lane"], ghost)
 			if _counts(hit, now) and hit["id"] == star["id"]:
 				return true
 	return false

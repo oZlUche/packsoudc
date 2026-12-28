@@ -495,9 +495,17 @@ func held_screen() -> Array:
 	return _held_screen
 
 
-static func exploration_music(cd: CountdownModule) -> StringName:
+const MAP_MUSIC: Array[StringName] = [
+	&"free_mode", &"clockwork_hourglass", &"thunder_ridge", &"sunken_mine",
+	&"frozen_ford", &"tangled_wood", &"stranded_hulk",
+]
+
+
+static func exploration_music(cd: CountdownModule, chapter: ChapterDef = null) -> StringName:
 	if cd != null and not cd.paused and cd.has_countdown() and cd.left() <= 5:
 		return &"urgent"
+	if chapter != null and chapter.id in MAP_MUSIC:
+		return chapter.id
 	return &"road"
 
 
@@ -511,8 +519,8 @@ static func screen_music(screen: int, run: RunState, payload: Dictionary) -> Str
 			var node := payload.get("node") as MapNode
 			return &"boss" if node != null and node.type == &"core" else &"battle"
 		GameFlow.Screen.ENCYCLOPEDIA:
-			return &"camp" if run == null else exploration_music(CountdownModule.of(run))
-	return exploration_music(CountdownModule.of(run))
+			return &"camp" if run == null else exploration_music(CountdownModule.of(run), run.chapter)
+	return exploration_music(CountdownModule.of(run), run.chapter if run != null else null)
 
 
 func _show_screen(screen: int, payload: Dictionary) -> void:

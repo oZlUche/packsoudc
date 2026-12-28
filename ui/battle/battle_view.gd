@@ -54,6 +54,8 @@ var label_font: Font
 var _result: BattleResult = null
 var _names := [UiText.t("battle.side_mine"), UiText.t("battle.side_enemy")]
 var _panels: Array[CombatantPanel] = []
+## AV2：宿主按玩家动效设置启用。回放工具未指定时沿用原样。
+var impact_motion := false
 ## 103 第 7 条：双方棋盘（只读展示）与盖在上面的冷却遮罩；没给棋盘的一方不画
 var _boards: Array[InventoryView] = []
 ## STAR-READ-01：开战就给了护甲的那几条星轨（石座、负重前行）上的东西，一开场亮一下。[method play] 之前给
@@ -542,6 +544,9 @@ func skip_to_end() -> void:
 	if _result == null:
 		return
 	_now = _result.duration_sec() + 0.001
+	for p in _panels:
+		if is_instance_valid(p):
+			p.clear_impacts()
 	skipped.emit()
 	ended_by_jump = true
 	_suppress_popups = true
@@ -722,6 +727,11 @@ func speed() -> float:
 
 func _process(delta: float) -> void:
 	_sync_popup_pause()
+	# 先推进旧效果，再放这一帧的新命中。播放完毕后让最后一击自然消退。
+	if impact_motion and not _popups_paused:
+		for p in _panels:
+			if is_instance_valid(p):
+				p.advance_impacts(delta * speed())
 	if not _playing or _result == null:
 		return
 	_now += delta * SPEEDS[_speed_idx]
@@ -1089,6 +1099,8 @@ func _show_damage(e: BattleEvent) -> void:
 	var amount := e.get_int(&"amount")
 	if e.get_int(&"block") > 0:
 		_sfx(&"battle.block")     # 206：格挡减了伤（负数是破绽，不算）
+		if impact_motion:
+			_panels[e.side].impact_block()
 	if e.get_bool(&"immune"):
 		# 426：元素之躯免疫的那一下 —— 飘「免疫」，用那种伤害的颜色
 		_panels[e.side].popup_text(UiText.t("battle.immune"), UiPalette.damage_color(e.get_name(&"type")), _popup_scale())
@@ -1100,6 +1112,8 @@ func _show_damage(e: BattleEvent) -> void:
 		_sfx(StringName("battle.hit." + String(e.get_name(&"type"))))
 		if e.get_bool(&"crit"):
 			_sfx(&"battle.crit")     # 叠在命中上
+			if impact_motion:
+				_panels[e.side].impact_crit()
 	# amount 为负表示这一下最终是治疗（受伤前效果把它反转了）
 	# 339：反应打的那一下（带 reaction）用两种元素色渐变，一眼看出是反应打的
 	_panels[e.side].popup(
@@ -1112,7 +1126,10 @@ func _show_damage(e: BattleEvent) -> void:
 func _on_reaction(e: BattleEvent) -> void:
 	if _suppress_popups or e.side < 0 or e.side >= _panels.size():
 		return
-	_reaction_label = _panels[e.side].popup_text(reaction_label(e), reaction_color(e), _popup_scale(), reaction_colors(e))
+	var colors := reaction_colors(e)
+	if impact_motion:
+		_panels[e.side].impact_reaction(colors)
+	_reaction_label = _panels[e.side].popup_text(reaction_label(e), reaction_color(e), _popup_scale(), colors)
 	_sfx(StringName("battle.reaction." + String(e.get_name(&"reaction"))))
 	reaction_shown.emit(e.get_name(&"reaction"), e.side)
 

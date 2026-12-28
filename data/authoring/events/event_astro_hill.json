@@ -1,0 +1,60 @@
+{
+  "id": "event_astro_hill",
+  "title": "空着的山头",
+  "titles": {
+    "en": "The Empty Hilltop"
+  },
+  "text": "山头上架着一块星盘，没有人。底下压着张纸条：「算到你会来。没算到几点。」",
+  "texts": {
+    "en": "A star chart stands on the hilltop. No one is here. A note is tucked under it: \"I worked out that you would come. Not what time.\""
+  },
+  "options": [
+    {
+      "label": "「那我就拿走了。」（得到{reward_name}，这一趟走完归还）",
+      "labels": {
+        "en": "\"Then I'll take it.\" (Gain {reward_name}, returned when the trip ends)"
+      },
+      "outcomes": [
+        {
+          "type": "give_trip_item",
+          "weights": {
+            "bag_star_ruler": 50,
+            "bag_star_cross": 35,
+            "bag_star_fork": 15
+          },
+          "key": "plate"
+        }
+      ]
+    },
+    {
+      "label": "「照背面写的改一改。」（本图【改星】 +{role_event_turn_here}，之后每张图 +{role_event_turn_later}）",
+      "labels": {
+        "en": "\"Do as the back says.\" (Rechart this map +{role_event_turn_here}, Rechart each later map +{role_event_turn_later})"
+      },
+      "outcomes": [
+        {
+          "type": "role_event_turn",
+          "what": "stars",
+          "here": 2,
+          "later": 1
+        }
+      ]
+    },
+    {
+      "label": "「写上几点来的，压回去。」（经验 +{gain_xp_amount}，下一趟再来，三块星盘任选）",
+      "labels": {
+        "en": "Write down the time and put it back. (XP +{gain_xp_amount}. Come back next trip and choose any of the three charts)"
+      },
+      "outcomes": [
+        {
+          "type": "gain_xp",
+          "amount": 15
+        },
+        {
+          "type": "role_event_turn",
+          "what": "promise"
+        }
+      ]
+    }
+  ]
+}

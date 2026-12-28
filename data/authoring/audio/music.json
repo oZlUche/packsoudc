@@ -22,5 +22,61 @@
   "urgent": {
     "file": "music/urgent.ogg",
     "volume_db": -9
+  },
+  "free_mode": {
+    "file": "music/free_mode.ogg",
+    "volume_db": -9
+  },
+  "air_free_mode": {
+    "file": "ambience/free_mode.ogg",
+    "volume_db": -15
+  },
+  "clockwork_hourglass": {
+    "file": "music/clockwork_hourglass.ogg",
+    "volume_db": -9
+  },
+  "air_clockwork_hourglass": {
+    "file": "ambience/clockwork_hourglass.ogg",
+    "volume_db": -15
+  },
+  "thunder_ridge": {
+    "file": "music/thunder_ridge.ogg",
+    "volume_db": -9
+  },
+  "air_thunder_ridge": {
+    "file": "ambience/thunder_ridge.ogg",
+    "volume_db": -15
+  },
+  "sunken_mine": {
+    "file": "music/sunken_mine.ogg",
+    "volume_db": -9
+  },
+  "air_sunken_mine": {
+    "file": "ambience/sunken_mine.ogg",
+    "volume_db": -15
+  },
+  "frozen_ford": {
+    "file": "music/frozen_ford.ogg",
+    "volume_db": -9
+  },
+  "air_frozen_ford": {
+    "file": "ambience/frozen_ford.ogg",
+    "volume_db": -15
+  },
+  "tangled_wood": {
+    "file": "music/tangled_wood.ogg",
+    "volume_db": -9
+  },
+  "air_tangled_wood": {
+    "file": "ambience/tangled_wood.ogg",
+    "volume_db": -15
+  },
+  "stranded_hulk": {
+    "file": "music/stranded_hulk.ogg",
+    "volume_db": -9
+  },
+  "air_stranded_hulk": {
+    "file": "ambience/stranded_hulk.ogg",
+    "volume_db": -15
   }
 }

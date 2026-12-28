@@ -729,7 +729,9 @@ func sell_strip() -> SellStrip:
 ## 点了一件勾不上的：告示说为什么
 func _on_pick_refused(item: ItemInstance) -> void:
 	if alchemy_mode():     # 354
-		say(_alchemy.refusal(item))
+		var why: String = _alchemy.refusal(item)
+		if why != "":
+			say(why)
 		return
 	say(UiText.t("sell.no_locked" if item.is_locked_by_player() else "sell.no_fav") % Names.of(item.def))
 #endregion

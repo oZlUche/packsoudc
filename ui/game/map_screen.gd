@@ -3575,7 +3575,7 @@ func _refresh_countdown() -> void:
 	var cd := CountdownModule.of(_run)
 	# 移动和归还行动点不会总是换屏。战斗期间底图刷新不能盖过战斗曲。
 	if flow != null and flow.screen == GameFlow.Screen.MAP:
-		AudioHub.music(GameDirector.exploration_music(cd))
+		AudioHub.music(GameDirector.exploration_music(cd, _run.chapter))
 	var closing := cd.closing_extract_id() if cd != null and cd.has_countdown() else -1
 	if closing < 0:
 		_view.closing = {}
@@ -4189,6 +4189,9 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
+	var backdrop := PickBackdrop.new(panel, frame)     # 作者 12-27：质变铺满全屏，信仰的神殿、角色的星空
+	_level_pick.add_child(backdrop)
+	_level_pick.move_child(backdrop, 0)
 	panel.layout_run = _run     # P07-1R：质变选牌时可拿本局背包试摆（入口由面板按 1M 的判断给）
 	panel._refresh_layout()
 	panel.tip = HoverTip.new()     # 作者 12-05：牌面关键词的说明窗，压在遮罩上（地图自己那扇在遮罩底下）
