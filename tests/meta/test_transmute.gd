@@ -120,6 +120,36 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	W178._cleanup()
 
 
+static func frame_page_lock(t: TestCase, root: Window) -> void:
+	t.begin("转换 · 清单 63：页上解锁，马上放得上；锁上棋盘上那件，它放回去、【转换】暗着；锁着的说「锁着」")
+	ItemInstance.reset_uid_counter()
+	var f := W178._flow()
+	Support.pass_tutorials(f)
+	A354._open(f)
+	f.meta.dust = 1000
+	var fire := T110._add(f.meta, f.items, &"fire_crystal_low")
+	fire.set_locked(true)
+	var s: Control = W178._screen(f, root)
+	s.show_tab("alchemy")
+	var p = s.alchemy_panel()
+	var shelf: WarehousePages = s.shelf()
+	(p.find_child("ModeTransmute", true, false) as Button).pressed.emit()
+	t.eq([shelf.toggle_select(fire.uid), p.refusal(fire)], [false, UiText.t("transmute.why_locked") % Names.of(fire.def)], "锁着：放不上")
+	_press_lock(shelf, fire)
+	t.check(shelf.toggle_select(fire.uid) and not p.go_btn.disabled, "解锁：放得上，能转")
+	_press_lock(shelf, fire)
+	t.eq([shelf.selected.keys(), p.pad.inventory.items().size(), p.go_btn.disabled, p._gain.text], [[], 0, true, ""], "锁上：放回去")
+	s.queue_free()
+	W178._cleanup()
+
+
+## 悬浮窗上的【锁定】【解锁】
+static func _press_lock(shelf: WarehousePages, it: ItemInstance) -> void:
+	for a: ItemActions.Action in shelf.view.actions_for.call(it.uid):
+		if a.id == &"lock":
+			a.run.call()
+
+
 static func frame_pad_fits(t: TestCase, _root: Window) -> void:
 	t.begin("转换 · 能转的每一种都放得进那块棋盘")
 	var db := T110._db()
