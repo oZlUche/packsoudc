@@ -19,6 +19,12 @@ static func run_split(t: TestCase) -> void:
 	d = EventDeal.read("打开来吃（一半对一半：体力加二，或者体力减一）")
 	d.hide_gains()
 	t.eq(d.note, "可能体力减一", "半句风险单独成句")
+	for row: Array in [["关上门（往下一层，倒计时不动）", "往下一层"], ["Close the door (Down one level; no countdown used)", "Down one level"],
+			["「跟着慢的那个走。」（直接到相邻的一个没去过的点）", "直接到相邻的一个没去过的点"], ["\"Follow the slow one.\" (To an adjacent unvisited point)", "To an adjacent unvisited point"],
+			["「跨过去。」（直接到下一块空地，背包里长 2 格根须）", "直接到下一块空地，背包里长 2 格根须"], ["\"Step over it.\" (To the next clearing; +2 root cells)", "To the next clearing"]]:
+		d = EventDeal.read(row[0])
+		d.hide_gains()
+		t.check(d.note.begins_with(row[1]), "会挪地方的，没选过也写：%s" % row[1])
 	d = EventDeal.read("试一试（60%）")
 	t.eq([d.title, d.note], ["试一试（60%）", ""], "短的留在名字后面")
 	d = EventDeal.read("离开")

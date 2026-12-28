@@ -38,7 +38,7 @@ what = &"roof"
 script = ExtResource("1_jr6gu")
 label = "「把屋顶补上。」（交出{sky_patch}，这里能再休息一次）"
 labels = {
-"en": "\"Let's patch it.\" ({sky_patch}; rest here once)"
+"en": "\"Let's patch it.\" (give up: {sky_patch}; rest here once)"
 }
 outcomes = Array[ExtResource("2_m3r8j")]([SubResource("Resource_34yeu")])
 
