@@ -14,6 +14,7 @@ const FINE_SIZE := 16
 var title: Label
 var body: RichTextLabel
 var value: RichTextLabel
+var preview: RichTextLabel
 var layer: Label
 var _page: VBoxContainer
 var _paper: PanelContainer

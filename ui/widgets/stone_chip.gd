@@ -120,8 +120,8 @@ func restone(art: String, on_art: String) -> void:
 		box.set_expand_margin_all(0.0)
 		var light := UiTheme.art_tone(name_) == UiTheme.TONE_LIGHT
 		_colors[state] = UiTheme.STONE_INK if light else UiTheme.TENT_SIGN_INK
-	_colors["hover"] = Color(UiTheme.STONE_INK, 0.85)
-	_colors["disabled"] = Color(UiTheme.STONE_INK, 0.45)
+	_colors["hover"] = _colors["normal"]
+	_colors["disabled"] = Color(_colors["normal"], 0.64)
 	queue_redraw()
 
 
@@ -222,6 +222,12 @@ func _draw() -> void:
 		return
 	if _ring.a > 0.0 and has_focus():
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-1.5), _ring, false, 2.0)
+	elif not disabled and is_hovered():
+		# 选中签保留底图和朱线，鼠标只点亮两端的铜角，不和键盘焦点叠两圈。
+		for d in [Vector2.ONE, Vector2(-1, 1), Vector2(1, -1), -Vector2.ONE]:
+			var corner: Vector2 = size * 0.5 - (size * 0.5 - Vector2(4, 4)) * d
+			draw_line(corner, corner + Vector2(8 * d.x, 0), UiKit.BRASS, 2.0)
+			draw_line(corner, corner + Vector2(0, 6 * d.y), UiKit.BRASS, 2.0)
 	var st := _state()
 	var at := text_layout()
 	var f: Font = at["font"]

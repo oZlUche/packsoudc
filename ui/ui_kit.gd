@@ -16,6 +16,7 @@ const VERMILION := Color("a8322a")    ## 危险和亏损
 const VERMILION_DARK := Color("6e1c16")
 const GREEN := Color("4f7a3a")        ## 增益和完成
 const COIN := Color("e2a92c")         ## 只跟着金币图标出现
+const PRESS_SHADE := 0.22
 const FADED := Color("cfc8b8")        ## 不可用的底
 const FADED_INK := Color("594f42")
 const FADED_LINE := Color("a59c8a")
@@ -85,6 +86,50 @@ const KNOB_SIDE := 40.0
 #endregion
 
 
+## 只在墨线内铺材质的中段，不把原图的框、倒角也带进来。共用主题里的纹理，仍由底色控制明暗。
+class MaterialFace extends StyleBox:
+	@export_storage var base: StyleBoxFlat
+	@export_storage var grain: Texture2D
+	@export_storage var tint: Color
+
+	func _draw(to: RID, rect: Rect2) -> void:
+		base.draw(to, rect)
+		var area := rect.grow(-maxi(2, base.border_width_left))
+		if not area.has_area():
+			return
+		var span := grain.get_size() * 0.6
+		var sample := area.size * minf(2.0, minf(span.x / area.size.x, span.y / area.size.y))
+		var src := Rect2((grain.get_size() - sample) * 0.5, sample)
+		RenderingServer.canvas_item_add_texture_rect_region(to, area, grain.get_rid(), src, tint)
+
+
+static func _surface(base: StyleBoxFlat, variation: StringName, down: bool = false) -> StyleBox:
+	var art: String
+	var strength: float
+	match variation:
+		BUTTON_WOOD, PLATE_WOOD:
+			art = "kit/unify/wood_board"
+			strength = 0.42
+		BUTTON_PAPER, PLATE_PAPER:
+			art = "kit/parchment/body"
+			strength = 0.54
+		BUTTON_STONE:
+			art = UiTheme.ART_STONE_TAB
+			strength = 0.32
+		_:
+			return base
+	var tex := UiTheme.art_cached(art)
+	if tex == null:
+		return base
+	var face := MaterialFace.new()
+	face.base = base
+	face.grain = tex
+	face.tint = Color(Color.WHITE.darkened(PRESS_SHADE) if down else Color.WHITE, strength)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		face.set_content_margin(side, base.get_margin(side))
+	return face
+
+
 #region 登记进主题（[method UiTheme._fill] 调）
 static func fill(t: Theme) -> void:
 	var bold := UiPalette.cjk_font_bold()
@@ -100,7 +145,7 @@ static func fill(t: Theme) -> void:
 		t.set_type_variation(PLATES[m], "PanelContainer")
 		var box := _flat(MATERIALS[m][0], LINE, 2, 3)
 		_pad(box, 22, 6)
-		t.set_stylebox("panel", PLATES[m], box)
+		t.set_stylebox("panel", PLATES[m], _surface(box, PLATES[m]))
 	for row in [[LABEL_TITLE, SIZE_TITLE, UiPalette.display_font()], [LABEL_SUBTITLE, SIZE_SUBTITLE, UiPalette.display_font()],
 			[LABEL_NAME, SIZE_NAME, bold], [LABEL_BODY, SIZE_BODY, null], [LABEL_NOTE, SIZE_NOTE, null],
 			[LABEL_BIG, SIZE_BIG, bold], [LABEL_READOUT, SIZE_READOUT, bold]]:
@@ -121,7 +166,7 @@ static func _key(t: Theme, name: StringName, fill_color: Color, line: Color, ink
 	_pad(normal, px, py)
 	var hover := _flat(fill_color, BRASS, border + 1, radius)     # 悬停：黄铜亮边
 	_pad(hover, px, py)
-	var pressed := _flat(fill_color.darkened(0.22), line, border, radius)
+	var pressed := _flat(fill_color.darkened(PRESS_SHADE), line, border, radius)
 	key_padding(pressed, Vector2i(px, py), true)
 	var hover_pressed := pressed.duplicate() as StyleBoxFlat
 	hover_pressed.border_color = BRASS
@@ -130,10 +175,10 @@ static func _key(t: Theme, name: StringName, fill_color: Color, line: Color, ink
 	var is_primary := name == BUTTON_PRIMARY
 	var off := _flat(PRIMARY_OFF if is_primary else FADED, BRONZE_DARK if is_primary else FADED_LINE, border, radius)
 	_pad(off, px, py)
-	t.set_stylebox("normal", name, normal)
-	t.set_stylebox("hover", name, hover)
-	t.set_stylebox("pressed", name, pressed)
-	t.set_stylebox("hover_pressed", name, hover_pressed)
+	t.set_stylebox("normal", name, _surface(normal, name))
+	t.set_stylebox("hover", name, _surface(hover, name))
+	t.set_stylebox("pressed", name, _surface(pressed, name, true))
+	t.set_stylebox("hover_pressed", name, _surface(hover_pressed, name, true))
 	t.set_stylebox("disabled", name, off)
 	t.set_stylebox("focus", name, focus_ring(radius))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
