@@ -1153,9 +1153,11 @@ func _bag_mark_at(p: Vector2) -> int:
 func _draw_star_turns() -> void:
 	for raw in inventory.bags():
 		var bag := raw as ItemInstance
-		if not bag.is_pinned() or not StarItems.READERS.has(bag.def.id):
+		if not StarItems.reads(bag):
 			continue
-		var turn := StarGrid.turn_of(bag, "ruler")
+		var turn := StarGrid.turn_of(bag, StarItems.READERS[bag.def.id])
+		if turn.is_empty():
+			continue
 		var half := Vector2.ONE * cell_px * 0.5
 		var out := Vector2(turn[2])
 		var a := cell_origin_px(turn[0]) + half + out * cell_px * 0.3

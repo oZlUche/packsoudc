@@ -63,7 +63,7 @@ static func element_name(letter: String) -> String:
 
 
 #region 盘和线
-## 带着的星轨盘：占星师的星轨仪在前，借来的经尺在后
+## 带着的星轨盘：占星师的星轨仪在前，随身的经尺在后，事件里拿到的排最后
 static func plates(run: RunState) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
 	var own := Rules.bag(run, &"star_ruler")
@@ -72,6 +72,9 @@ static func plates(run: RunState) -> Array[ItemInstance]:
 	var loan := run.board.get_item(run.star_core.active_uid) if run.star_core.borrowed_uid > 0 and run.star_core.borrowed_uid == run.star_core.active_uid else null
 	if run.star_core.lent(loan):
 		out.append(loan)
+	var found := run.star_core.found_plate(run)
+	if found != null:
+		out.append(found)
 	return out
 
 

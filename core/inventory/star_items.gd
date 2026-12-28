@@ -26,13 +26,18 @@ const BORN := {&"fire": "C", &"ice": "B", &"lightning": "D"}
 const HEAVY := 8
 const LIGHT := 3
 
-## 能读星轨的两块盘：占星师的星轨仪、借来的经尺
-const READERS: Array[StringName] = [&"star_ruler", &"bag_star_ruler"]
+## 能读星轨的盘 → 哪一种（[code]star_grid.gd[/code]）：占星师的星轨仪、经尺，专属事件里拿到的十字盘、三岔盘
+const READERS: Dictionary[StringName, String] = {&"star_ruler": "ruler", &"bag_star_ruler": "ruler", &"bag_star_cross": "cross", &"bag_star_fork": "fork"}
+
+
+## 这块盘现在读得了星轨吗：随身的，或者这一趟在事件里拿到的（ROLE-EVENT-01）
+static func reads(bag: ItemInstance) -> bool:
+	return bag != null and READERS.has(bag.def.id) and (bag.is_pinned() or bag.is_issued())
 
 
 ## 棋盘上带着能读星轨的东西吗（悬停说明写不写元素）
 static func carried(board: GridInventory) -> bool:
-	return board != null and board.bags().any(func(b: ItemInstance) -> bool: return b.is_pinned() and READERS.has(b.def.id))
+	return board != null and board.bags().any(func(b: ItemInstance) -> bool: return reads(b))
 
 
 ## 这件道具算哪一种，最多一种，从上往下先符合哪条算哪条；不算 = 空。[param listed] = 名单（试摆和测试可以换一份）。

@@ -32,8 +32,7 @@ static func active(run: RunState, commit: bool = false) -> Dictionary:
 	if run == null or run.board == null or run.star_core == null:
 		return out
 	var hits := StarGods.own_hits(run, commit)
-	if run.star_core.ready_for(run):
-		hits.append_array(run.star_core.hits(run, commit))
+	hits.append_array(run.star_core.other_hits(run, commit))
 	for hit: Dictionary in hits:
 		var id := String(hit.get("id", ""))
 		if not Numbers.ROAD.has(id):

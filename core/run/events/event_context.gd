@@ -85,6 +85,8 @@ var owed_actions: int = 0
 
 ## 后果做了什么（给结果页与日志）
 var items_given: Array[StringName] = []
+## ROLE-EVENT-01：[member items_given] 里哪几件只管这一趟
+var trip_items: Array[StringName] = []
 ## 160 补一：放进腰带的随身技能（「烟雾弹 ×1」，给 detail 与日志）
 var belts_given: Array[String] = []
 var items_lost: Array[String] = []
@@ -154,6 +156,8 @@ func detail() -> Dictionary:
 		for id in items_given:
 			ids.append(String(id))
 		d["items"] = ids
+	if not trip_items.is_empty():
+		d["trip_items"] = trip_items.map(func(id: StringName) -> String: return String(id))
 	if not belts_given.is_empty():
 		d["belt"] = belts_given.duplicate()
 	if not items_lost.is_empty():

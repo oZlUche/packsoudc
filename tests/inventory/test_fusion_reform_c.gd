@@ -92,6 +92,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/steam_turret.json: husk_boiler", "res://data/authoring/enemies/condenser_automaton.json: husk_boiler",
 		"res://data/authoring/enemies/gear_golem.json: husk_golem", "res://data/authoring/enemies/mirror_automaton.json: husk_golem",
 		"res://data/authoring/enemies/shieldbearer.json: charm_guard",     # 盾兵的一套配装也叫这个编号，不是纸符
+		"res://data/authoring/events/event_astro_hill.json: bag_star_ruler", "res://data/authoring/events/event_astro_hill.json: bag_star_cross", "res://data/authoring/events/event_astro_hill.json: bag_star_fork", "res://data/authoring/events/event_astro_hill_back.json: bag_star_ruler", "res://data/authoring/events/event_astro_hill_back.json: bag_star_cross", "res://data/authoring/events/event_astro_hill_back.json: bag_star_fork",     # ROLE-EVENT-01：占星师的星盘只从专属事件来
 		"res://data/authoring/events/event_later_sealed_box.json: sealed_box",     # LATER-01：封好的盒子只从那一则事件来
 		"res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
 		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
@@ -185,7 +186,7 @@ static func _expected_no_random() -> Array[String]:
 	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
-	out.append_array(["display_case", "vip_pass", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
+	out.append_array(["display_case", "vip_pass", "bag_star_ruler", "bag_star_cross", "bag_star_fork", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
 		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling", "pet_echo_chick", "pet_rope_ratling"])
 	# 沙漏人偶身上的弦臂
 	out.append("winding_arm")

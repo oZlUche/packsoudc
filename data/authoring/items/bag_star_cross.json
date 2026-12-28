@@ -1,0 +1,22 @@
+{
+  "id": "bag_star_cross",
+  "display_name": "十字盘",
+  "display_names": {
+    "en": "Cross Chart"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111",
+    "111"
+  ],
+  "material": "leather",
+  "is_bag": true,
+  "rarity": 3,
+  "tags": [
+    "no_random_source"
+  ]
+}

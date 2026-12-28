@@ -228,6 +228,7 @@ func handle(node: MapNode) -> void:
 	if node.content.has(Night.SHUT):     # NIGHT-01：关着门，什么也没发生，天亮了再来还能逛
 		shop_shut.emit(node)
 		return
+	hooks.role_event(node, type)     # ROLE-EVENT-01
 	var def := _event_for(node, type)
 	if def != null:
 		last_handled_id = node.id

@@ -31,6 +31,10 @@ func kit_skill() -> Dictionary:
 		"text": {"zh":"每章可改写两处附近未访地点。经尺上排左起连放两件治疗品，首疗额外恢复三点。", "en":"Rechart two nearby unvisited stops per chapter. Two remedies at the top left of the chart add three to the first heal."}}
 
 
+func own_events(promised: bool) -> Array[StringName]:
+	return [&"event_astro_hill_back"] if promised else [&"event_astro_hill"]
+
+
 ## 借星、合相的牌面后面写着现在借到哪件、哪件吃到
 func card_note(run: RunState, card_id: StringName) -> String:
 	var now := StarColumns.now_text(run, card_id) + StarGods.now_text(run, card_id)

@@ -2803,6 +2803,10 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 			elif o is GivePickItem:     # CHAIN-02
 				if (o as GivePickItem).slot < 0 or (o as GivePickItem).key == &"":
 					report.error(at, "几件里挑一件：要有 key，第几件从 0 数")
+				if o is GiveTripItem:     # ROLE-EVENT-01
+					var odds := (o as GiveTripItem).weights
+					if odds.is_empty() or odds.keys().any(func(id: Variant) -> bool: return float(odds[id]) <= 0.0 or not ctx.items.is_empty() and not ctx.items.has(StringName(String(id)))):
+						report.error(at, "借一件：至少写一件认得的道具，权重要大于 0")
 			elif o is GivePoolItem:
 				var gp := o as GivePoolItem
 				if gp.count < 1:
