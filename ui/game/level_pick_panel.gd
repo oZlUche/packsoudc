@@ -46,7 +46,9 @@ const EDGE := 14
 ## 图离牌边多远
 const CARD_PAD := 13.0
 ## 牌名压在图的下沿（作者 12-28：「让牌名放在半透明黑色遮罩上，盖住卡面的底部」）
-const BAND := Color(0.0, 0.0, 0.0, 0.58)
+## 遮罩从上往下由浅到深（作者 12-28），比牌名那条高出一截，淡进图里
+const BAND := Color(0.0, 0.0, 0.0, 0.85)
+const BAND_FADE := 1.8
 const BAND_INK := Color("fff6df")
 const BAND_H := 72.0
 const TILE_BAND_H := 56.0
@@ -710,12 +712,16 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	art.position = Vector2.ONE * CARD_PAD
 	art.size = box - art.position * 2.0
 	btn.add_child(art)
-	var band := ColorRect.new()
+	var band := TextureRect.new()
 	band.name = "Band"
-	band.color = BAND
+	band.texture = band_shade()
+	band.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	band.stretch_mode = TextureRect.STRETCH_SCALE
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	band.size = Vector2(art.size.x, TILE_BAND_H if _small else BAND_H)
-	art.covered = band.size.y
+	var strip := Rect2(CARD_PAD, 0.0, art.size.x, TILE_BAND_H if _small else BAND_H)     # 牌名占的那条
+	strip.position.y = art.position.y + art.size.y - strip.size.y
+	art.covered = strip.size.y
+	band.size = Vector2(strip.size.x, strip.size.y * BAND_FADE)
 	band.position = art.position + Vector2(0.0, art.size.y - band.size.y)
 	btn.add_child(band)
 	var title := UiTheme.fixed_color(UiTheme.make_display(title_text, TILE_NAME if _small else NAME_SIZE), BAND_INK)
@@ -728,8 +734,25 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	title.ready.connect(func():     # 进树后主题的字体才定
 		fit_name(title, band.size.x - NAME_PAD * 2.0)
 		title.size = Vector2(band.size.x - NAME_PAD * 2.0, 0.0)
-		title.position = band.get_rect().get_center() - title.size * 0.5)
+		title.position = strip.get_center() - title.size * 0.5)
 	return btn
+
+
+static var _shade: GradientTexture2D
+
+
+## 牌名底下那层：顶上全透，匀着加深到 [constant BAND]
+static func band_shade() -> GradientTexture2D:
+	if _shade == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(BAND, 0.0))
+		g.set_color(1, BAND)
+		_shade = GradientTexture2D.new()
+		_shade.gradient = g
+		_shade.width = 4
+		_shade.height = 128
+		_shade.fill_to = Vector2(0.0, 1.0)
+	return _shade
 
 
 ## 给 [param card] 备一页说明
@@ -743,7 +766,7 @@ func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_tex
 
 ## 夹住、留着的那张：牌名上面压一条深底的字
 func _hold_mark(btn: Control, text: String) -> void:
-	var band := btn.get_node("Band") as Control
+	var art := btn.get_node("Art") as PickArt
 	var plate := PanelContainer.new()
 	plate.name = "Held"
 	var box := StyleBoxFlat.new()
@@ -757,8 +780,8 @@ func _hold_mark(btn: Control, text: String) -> void:
 	plate.add_child(line)
 	btn.add_child(plate)
 	plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	plate.custom_minimum_size.x = band.size.x
-	plate.position = band.position - Vector2(0.0, 36.0)
+	plate.custom_minimum_size.x = art.size.x
+	plate.position = art.position + Vector2(0.0, art.size.y - art.covered - 36.0)
 
 
 ## 牌名只占一行：太长（英文、大字号）就缩小，几张牌的分隔线才对得上
