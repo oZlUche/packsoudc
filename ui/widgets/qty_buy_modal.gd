@@ -199,6 +199,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		close()
 	elif key.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
-		var at := get_viewport().gui_get_focus_owner()
-		if not (at is BaseButton and is_ancestor_of(at)):     # 停在哪颗键上就归哪颗键
+		if not ModalFocus.on_key(self):     # 停在哪颗键上就归哪颗键
 			confirm()

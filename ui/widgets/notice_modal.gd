@@ -5,6 +5,8 @@ extends ColorRect
 
 const SHADE := Color(0.04, 0.05, 0.07, 0.6)
 const TEXT_W := 520.0
+## 盖在一屏上、Esc 先关它、回车不越过它的窗（都有 `close()`）
+const GROUP := &"over_screen"
 
 var frame: OverlayFrame = null
 var keys: Array[Button] = []
@@ -26,6 +28,7 @@ static func open(anchor: Control, title: String, body: String, buttons: Array) -
 	m.color = SHADE
 	m.mouse_filter = Control.MOUSE_FILTER_STOP
 	m.z_index = 20
+	m.add_to_group(GROUP)
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -60,6 +63,17 @@ func close() -> void:
 	if get_parent() != null:
 		get_parent().remove_child(self)
 	queue_free()
+
+
+## [param screen] 上最上面那扇开着的窗；没有就 null
+static func top_on(screen: Control) -> Control:
+	if screen == null or not screen.is_inside_tree():
+		return null
+	var top: Control = null
+	for w: Control in screen.get_tree().get_nodes_in_group(GROUP):
+		if screen.is_ancestor_of(w) and w.is_visible_in_tree() and not w.is_queued_for_deletion():
+			top = w
+	return top
 
 
 ## 按字找键（测试用）
