@@ -27,8 +27,8 @@ func bags_were_lent() -> bool:
 
 func kit_skill() -> Dictionary:
 	return {"active": true,
-		"name": {"zh":"改星 · 星轨仪", "en":"Rechart · Star Chart"},
-		"text": {"zh":"每章可改写两处附近未访地点。经尺上排左起连放两件治疗品，首疗额外恢复三点。", "en":"Rechart two nearby unvisited stops per chapter. Two remedies at the top left of the chart add three to the first heal."}}
+		"name": {"zh":"改星 · 星轨仪", "en":"Restar · Star Chart"},
+		"text": {"zh":"每章可改写两处附近未访地点。经尺上排左起连放两件治疗品，首疗额外恢复三点。", "en":"Restar two nearby unvisited stops per chapter. Two remedies at the top left of the chart add three to the first heal."}}
 
 
 func own_events(promised: bool) -> Array[StringName]:

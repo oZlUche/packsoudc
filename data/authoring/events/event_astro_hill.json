@@ -29,7 +29,7 @@
     {
       "label": "「照背面写的改一改。」（本图【改星】 +{role_event_turn_here}，之后每张图 +{role_event_turn_later}）",
       "labels": {
-        "en": "\"Do as the back says.\" (Rechart this map +{role_event_turn_here}, Rechart each later map +{role_event_turn_later})"
+        "en": "\"Do as the back says.\" (Restar this map +{role_event_turn_here}, each later map +{role_event_turn_later})"
       },
       "outcomes": [
         {

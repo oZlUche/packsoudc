@@ -60,6 +60,8 @@ func set_deal(pay: Array[Dictionary], gain: Array[Dictionary], lack: String = ""
 
 
 const NAME_MIN := 17
+## 名字缩到原来的几成以下，就和别的选项明显不一样大了
+const NAME_KEEP := 0.9
 
 
 ## 名字放不下 [param room] 先缩字号，缩到 [constant NAME_MIN] 还不够就折成两行，不裁字
@@ -70,17 +72,37 @@ func fit_name(room: float) -> void:
 		clip_text = true
 		return
 	if room < deal_w:     # 行尾那段比名字还占地方：挪到下一行，名字照样写一整行
-		_drop_deal()
-		fit_name(room + _dropped)
+		give_line(room)
 		return
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_kept = deal_w
 	var box := get_theme_stylebox("normal").duplicate() as StyleBox
 	box.content_margin_right = box.content_margin_right + deal_w
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		add_theme_stylebox_override(state, box)
 
 
+## 名字给行尾那段让得太多时，挪下去要多占几高；不用挪是 0（CHK-1225-67）
+func cramped() -> float:
+	var full := int(get_meta(TextFit.BASE_META, 0))
+	var now := get_theme_font_size("font_size")
+	if deal_w <= 0.0 or now >= full * NAME_KEEP:
+		return 0.0
+	var face := get_theme_font("font")
+	var taller := face.get_height(full) - face.get_height(now) if face != null else 0.0     # 字也跟着变高
+	return (get_node("Deal") as Control).get_combined_minimum_size().y + taller
+
+
+## 行尾那段挪到下一行，名字独占一整行。[param room] = 原先留给名字的宽
+func give_line(room: float) -> void:
+	_drop_deal()
+	autowrap_mode = TextServer.AUTOWRAP_OFF
+	fit_name(room + _dropped)
+
+
 var _dropped := 0.0
+## 折成两行时给行尾那段空出的右边距，挪走时要还回来
+var _kept := 0.0
 
 
 func _drop_deal() -> void:
@@ -94,6 +116,8 @@ func _drop_deal() -> void:
 	line.offset_top = line.offset_bottom - tall
 	var box := get_theme_stylebox("normal").duplicate() as StyleBox
 	box.content_margin_bottom = box.content_margin_bottom + tall
+	box.content_margin_right -= _kept
+	_kept = 0.0
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		add_theme_stylebox_override(state, box)
 	remove_theme_font_size_override("font_size")

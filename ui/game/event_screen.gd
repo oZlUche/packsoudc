@@ -107,6 +107,7 @@ func _open_options() -> void:
 			col.add_child(_under(why))
 	for line in _hints:
 		col.add_child(_wrapped(line, 13, UiPalette.DIM, 420))
+	_loosen_options.call_deferred(LAYOUT_WAITS)     # 排完版才知道正文底下剩多少
 	# 作者 12-25：不走流程的几件事（校钟、吹灯、整理背包、抛包）固定排在页底一行
 	var tools := UiTheme.hflow(6)
 	tools.name = "Tools"
@@ -434,7 +435,31 @@ func _fit_option(b: Button) -> void:
 	if (b as InkOption).stepped:
 		room -= InkOption.STEP_W
 	room -= (b as InkOption).deal_w
+	b.set_meta(&"room", room)
 	(b as InkOption).fit_name(room)
+
+
+const LAYOUT_WAITS := 6
+
+
+## CHK-1225-67：行尾那段把名字挤小了的，正文底下还有空就挪到下一行；没空的照旧缩字，不去挤正文
+func _loosen_options(waits: int) -> void:
+	if waits > 0:     # 一层套一层的容器分几轮才排完；都在这一帧里，看不到跳动
+		_loosen_options.call_deferred(waits - 1)
+		return
+	if _option_btns.is_empty():
+		return
+	var page := _option_btns[0].get_parent().get_parent()     # 重画时旧的一页可能还没走，不按名字找
+	var scroll := page.get_children().filter(func(c: Node) -> bool: return c is ScrollContainer)[0] as ScrollContainer
+	var spare := scroll.size.y
+	for c in scroll.get_children():
+		if c is RichTextLabel:
+			spare -= (c as RichTextLabel).get_content_height()
+	for b: InkOption in _option_btns:
+		var tall := b.cramped()
+		if tall > 0.0 and tall <= spare:
+			spare -= tall
+			b.give_line(float(b.get_meta(&"room")))
 
 
 #region 公开动作
