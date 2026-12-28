@@ -84,7 +84,7 @@ static func frame_pick_panel_lines(t: TestCase, root: Window) -> void:
 		var c := panel._card(0, cid)
 		panel._cards.add_child(c)
 		var body := LevelPickPanel.sheet_of(c).body
-		panel._align()
+		LevelPickPanel.sheet_of(c).fit(900.0)     # 只排这一张：几百张都挂着，一起排会越来越慢
 		var lines := body.get_parsed_text().split("\n")
 		var said := PackedStringArray()
 		for l in lines:
