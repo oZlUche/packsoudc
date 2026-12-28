@@ -140,7 +140,7 @@ func _open_options() -> void:
 
 
 ## 缺的东西不超过这么多字就写在行尾
-const LACK_CHARS := 7
+const LACK_CHARS := 8     # 「需要 100 币」也写得下
 
 
 ## 选项下面的一行小字，和选项的字对齐

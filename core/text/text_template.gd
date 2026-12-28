@@ -382,6 +382,8 @@ static func _find_field(obj: Variant, key: String, depth: int) -> Variant:
 static func option_context(ctx: Dictionary, opt: Object, node: MapNode = null) -> Dictionary:
 	var out := ctx.merged(TextParams.of(opt))
 	out["rest_total"] = int(ctx.get("rest_restore", 0)) + int(out.get("restore_vitality_amount", 0))
+	out["bet_mult"] = LaterEvents.BET_MULT     # LATER-01「有人押你」：押中赔几倍
+	out["boss_mult"] = LaterEvents.BOSS_MULT
 	if node != null and opt is EventOption:
 		out.merge(EventRewards.params(node, opt as EventOption, ctx.get("_items", null) as ItemDatabase), true)
 	return out
