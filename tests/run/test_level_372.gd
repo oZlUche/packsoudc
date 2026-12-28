@@ -256,13 +256,18 @@ static func frame_pick_cards(t: TestCase, root: Window) -> void:
 	LevelPickPanel.lay_body(sheet.body, LevelPickPanel.BODY_SIZE)
 	var before := sheet.body.get_content_height()
 	sheet.fit(300.0)
-	t.check(sheet.body.get_content_height() < before and sheet._need() <= 300.0, "长说明缩字号，放得进说明板（%d → %d，整页 %.0f）" % [before, sheet.body.get_content_height(), sheet._need()])
-	# 作者 12-28：牌上只有名字和图，说明在右边那块板上，指着哪张写哪张
+	t.check(sheet.body.get_content_height() < before and PickSheet._tall(sheet._page) <= 300.0, "长说明缩字号，放得进屏幕（%d → %d，整页 %.0f）" % [before, sheet.body.get_content_height(), PickSheet._tall(sheet._page)])
+	# 作者 12-28：牌上只有名字和图，停在牌上才在旁边弹出说明
 	t.check(card0.find_child("Body", true, false) == null and card0.get_node("Title") is Label and card0.get_node("Art") is PickArt, "牌面只有名字和图")
 	var shown := func() -> Array: return range(3).map(func(i: int) -> bool: return LevelPickPanel.sheet_of(panel.find_child("Card%d" % i, true, false)).visible)
-	t.eq(shown.call(), [true, false, false], "先写第一张")
+	t.eq([shown.call(), panel._side.visible], [[false, false, false], false], "没停在牌上，什么都不弹")
 	panel.find_child("Card2", true, false).emit_signal("mouse_entered")
-	t.eq(shown.call(), [false, false, true], "指到第三张就换成它")
+	t.eq([shown.call(), panel._side.visible], [[false, false, true], true], "停在第三张，弹出它的说明")
+	panel._point(card0)
+	panel.find_child("Card2", true, false).emit_signal("mouse_exited")
+	t.eq(shown.call(), [true, false, false], "已经换到别的牌，旧牌的离开不会把它收掉")
+	card0.emit_signal("mouse_exited")
+	t.check(not panel._side.visible, "离开就收")
 	# 作者 12-27：上下没对齐、每张牌大小不一
 	for part in ["", "Title", "Art"]:
 		var seen := {}
@@ -283,8 +288,8 @@ static func frame_pick_cards(t: TestCase, root: Window) -> void:
 		var name_ := c.get_node("Title") as Label
 		if name_.get_theme_font(&"font").get_string_size(name_.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_.get_theme_font_size(&"font_size")).x > LevelPickPanel.CARD_W - LevelPickPanel.CARD_PAD * 2.0 + 0.5:
 			wide.append("%s Title" % cid)
-		if page.get_combined_minimum_size().x > PickSheet.WIDTH + 0.5:
-			wide.append("%s 说明板 %.0f" % [cid, page.get_combined_minimum_size().x])
+		if page._page.get_combined_minimum_size().x > PickSheet.WIDTH + 0.5:
+			wide.append("%s 说明 %.0f" % [cid, page._page.get_combined_minimum_size().x])
 		c.queue_free()
 	t.eq(wide, [] as Array[String], "每张牌的牌名和说明都不比卡里宽")
 	panel.queue_free()

@@ -12,6 +12,8 @@ const STARS: Array[Color] = [Color("6f79c4"), Color("23265c")]
 const MEDAL := 0.56     # 占位的圆章占短边几成
 const ICON := 0.67     # 图标占圆章几成
 
+## 牌名遮住下沿多高：占位的圆章放在露出来的那块正中
+var covered := 0.0
 var _face: Texture2D
 var _icon: Texture2D
 var _icon_ink := Color.WHITE
@@ -55,4 +57,4 @@ func _draw() -> void:
 
 func _centered(tex: Texture2D, wide: Vector2, color: Color) -> void:
 	if tex != null:
-		draw_texture_rect(tex, Rect2((size - wide) * 0.5, wide), false, color)
+		draw_texture_rect(tex, Rect2((size - Vector2(0.0, covered) - wide) * 0.5, wide), false, color)

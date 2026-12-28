@@ -17,22 +17,22 @@ const LAYOUT_TEXT := {
 }
 
 ## 整页里面多大：平时三选一是一块石板；质变铺满全屏（[PickBackdrop]），里面高 [constant LOOK_H]
-const PAGE_ROW := Vector2(1240, 610)
+const PAGE_ROW := Vector2(1120, 610)
 const LOOK_H := 850.0
 ## 牌只有两种大小（作者 12-27：「没有上下对齐也没有统一每张牌的尺寸大小」）：平常一种，开局摊开五张以上用小的。
-## 牌面只有图和名字（作者 12-28），说明在右边那块板上（[PickSheet]）
-const CARD_W := 260.0
-const CARD_H := 430.0
-const CARD_GAP := 22.0
-const TILE_W := 216.0
+## 牌面只有图和名字（作者 12-28），停在牌上才在旁边弹出说明（[PickSheet]）
+const CARD_W := 332.0
+const CARD_H := 440.0
+const CARD_GAP := 26.0
+const TILE_W := 262.0
 const TILE_H := 330.0
-const TILE_GAP := 16.0
+const TILE_GAP := 22.0
 ## 摊开超过这么多张：牌窄一档，照样两行摆下（【技艺】之神有十二张）
 const TILES_MANY := 10
-const TILE_TIGHT_W := 178.0
+const TILE_TIGHT_W := 230.0
 const TILE_TIGHT_GAP := 12.0
 ## 神殿的牌之间立着柱子，隔开一点
-const PILLAR_GAP := 50.0
+const PILLAR_GAP := 58.0
 ## 到这么多张还用平常大小
 const CARDS_FEW := 4
 const ART_CARD := "level/card_parchment"
@@ -43,19 +43,23 @@ const RIBBON := Vector2(108, 34)
 const RIBBON_OUT := 17.0
 ## 牌四周镶边、发亮伸出去多少
 const EDGE := 14
-## 图离牌边、牌名离牌边多远；有类别条的牌，图从条下面起
+## 图离牌边多远
 const CARD_PAD := 13.0
-const ART_TOP := 24.0
-const NAME_SIZE := 28
-const NAME_H := 56.0
-const TILE_NAME := 23
-const TILE_NAME_H := 48.0
+## 牌名压在图的下沿（作者 12-28：「让牌名放在半透明黑色遮罩上，盖住卡面的底部」）
+const BAND := Color(0.0, 0.0, 0.0, 0.58)
+const BAND_INK := Color("fff6df")
+const BAND_H := 72.0
+const TILE_BAND_H := 56.0
+const NAME_SIZE := 32
+const TILE_NAME := 26
+const NAME_PAD := 8.0
 const NAME_MIN := 14
 const TAG_SIZE := 19
 const LAYER_SIZE := 17
-## 说明板：离牌多远、里面留多宽的边
-const SHEET_GAP := 28
-const SHEET_PAD := 24
+## 弹出来的说明离牌、离屏幕边多远，里面留多宽的边
+const TIP_GAP := 10.0
+const TIP_EDGE := 14.0
+const TIP_PAD := 24
 ## 说明的字号；放不下就一号一号缩，最小 [constant BODY_MIN]
 const BODY_SIZE := 23
 const BODY_MIN := 12
@@ -97,8 +101,8 @@ var _advance_open := false
 var steps: LevelSteps
 var _title: Label
 var _cards: CardRows
-## 右边那块说明板，每张牌一页，只露出指着的那张（[method _point]）
-var _side: PanelContainer
+## 停在牌上弹出的说明，每张牌一页，只露出指着的那张（[method _point]）。不接鼠标，盖住的牌照样点得到
+var _side: BoxContainer
 var _pointed: Control = null
 ## 这一批用小牌（开局摊开五张以上）
 var _small := false
@@ -121,8 +125,6 @@ var _still: Button
 var stilling := false
 var _late: Button
 var _note: Label
-## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
-var tip: HoverTip = null
 ## P07-1R：试摆用的本局（选牌宿主填；null = 不给入口）、那颗键、开着的试摆窗（null = 没开）
 var layout_run: RunState = null
 var layout_key: Button = null
@@ -133,10 +135,6 @@ var _layout_row: HBoxContainer
 var _layout_note: Label
 ## 上一次因为本局有变化关掉了试摆：这一行写「请重新试摆」（下一次开窗或换批就清掉）
 var _layout_stale := false
-## 鼠标停着的牌面关键词（词条 id）、哪张牌、停了多久
-var _hover_term := ""
-var _hover_card: Control = null
-var _hover_t := 0.0
 
 
 func _init(p_level: LevelModule) -> void:
@@ -172,20 +170,15 @@ func _init(p_level: LevelModule) -> void:
 	_cards = CardRows.new()
 	_cards.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_cards.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var stage := UiTheme.hbox(SHEET_GAP)
-	stage.name = "Stage"
-	stage.alignment = BoxContainer.ALIGNMENT_CENTER
-	stage.add_child(_cards)
-	_side = PanelContainer.new()
+	middle.add_child(_cards)
+	_side = BoxContainer.new()
 	_side.name = "Side"
-	_side.custom_minimum_size = Vector2(PickSheet.WIDTH + SHEET_PAD * 2.0, CARD_H)
+	_side.top_level = true
+	_side.z_index = 50
+	_side.visible = false
 	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiTheme.set_tone(_side, UiTheme.TONE_LIGHT)
-	_side.draw.connect(func():
-		if look != &"":
-			PickCardTrim.paper(_side))
-	stage.add_child(_side)
-	middle.add_child(stage)
+	_side.resized.connect(_place_side)
+	add_child(_side)
 	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
 	middle.add_child(role_box)
 	_keys = UiTheme.hbox(16)
@@ -249,10 +242,6 @@ static func _plate(label: Label) -> PanelContainer:
 
 func rebuild() -> void:
 	_keys.show()
-	_hover_term = ""
-	_hover_card = null
-	if tip != null and is_instance_valid(tip):
-		tip.hide_tip()
 	_drop_cards()
 	if level == null or level.pending() <= 0:
 		_advance_dirs.clear()
@@ -419,31 +408,15 @@ func _lay_cards() -> void:
 	var n := _cards.get_child_count()
 	_cards.per_row = ROW if not _small or n <= 5 else ceili(n / 2.0)
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
-	(_side.get_parent() as BoxContainer).add_theme_constant_override("separation", int(PILLAR_GAP) if look == PickBackdrop.TEMPLE and not _small else SHEET_GAP)
-	UiTheme.box_panel(_side, _sheet_box())
-	_side.queue_redraw()
-	_side.visible = false
-	for c in _cards.get_children():
-		if sheet_of(c) != null:
-			_side.visible = true
-			_point(c)
-			break
 	_align.call_deferred()
 
 
-func _sheet_box() -> StyleBox:
-	var box: StyleBox = StyleBoxEmpty.new() if look != &"" else UiTheme.art_box(ART_CARD).duplicate()
-	box.set_content_margin_all(SHEET_PAD)
-	return box
-
-
-## 每一页按说明板的高定字号
+## 每一页定好字号
 func _align() -> void:
 	if not is_inside_tree():
 		return
-	var room := maxf(_side.custom_minimum_size.y, _cards.get_combined_minimum_size().y) - SHEET_PAD * 2.0
 	for sheet in _side.get_children():
-		(sheet as PickSheet).fit(room)
+		(sheet as PickSheet).fit(get_viewport_rect().size.y - TIP_EDGE * 2.0)
 
 
 ## 这张牌的那一页；没有（机关匣进化那颗键）= null
@@ -451,7 +424,7 @@ static func sheet_of(card: Control) -> PickSheet:
 	return card.get_meta(&"sheet") as PickSheet if card != null and card.has_meta(&"sheet") else null
 
 
-## 指到一张牌：它亮着，右边换成它的说明。离开了不收，留着最后指的那张
+## 停在一张牌上：它亮着，旁边弹出它的说明；null = 离开了，收起来
 func _point(card: Control) -> void:
 	_pointed = card
 	for c in _cards.get_children():
@@ -460,11 +433,31 @@ func _point(card: Control) -> void:
 			trim.light(c == card)
 		if sheet_of(c) != null:
 			sheet_of(c).visible = c == card
-	_term_left()
+	_side.visible = sheet_of(card) != null
+	_place_side()
+
+
+func _unpoint(card: Control) -> void:
+	if _pointed == card:
+		_point(null)
+
+
+## 说明贴着牌的右边，右边没地方就放左边；上下不出屏幕
+func _place_side() -> void:
+	if not _side.visible or not is_instance_valid(_pointed) or not is_inside_tree():
+		return
+	_side.reset_size()
+	var at := _pointed.get_global_rect()
+	var room := get_viewport_rect().size
+	var x := at.end.x + TIP_GAP
+	if x + _side.size.x > room.x - TIP_EDGE:
+		x = at.position.x - TIP_GAP - _side.size.x
+	_side.position = Vector2(maxf(x, TIP_EDGE), clampf(at.position.y, TIP_EDGE, maxf(TIP_EDGE, room.y - TIP_EDGE - _side.size.y)))
 
 
 func _drop_cards() -> void:
 	_pointed = null
+	_side.visible = false
 	for box: Control in [_cards, _side]:
 		for c in box.get_children():
 			box.remove_child(c)
@@ -481,12 +474,12 @@ func _dress(p_look: StringName) -> void:
 	dressed.emit()
 
 
-## [PickBackdrop] 照着画的地方（全局坐标）：等级那排、每张牌、说明板、中间那一格
+## [PickBackdrop] 照着画的地方（全局坐标）：等级那排、每张牌、中间那一格
 func stage_rects() -> Dictionary:
 	var cards: Array[Rect2] = []
 	for c in _cards.get_children():
 		cards.append((c as Control).get_global_rect())
-	return {"steps": steps.get_global_rect(), "cards": cards, "sheet": _side.get_global_rect() if _side.visible else Rect2(), "middle": _middle.get_global_rect()}
+	return {"steps": steps.get_global_rect(), "cards": cards, "middle": _middle.get_global_rect()}
 #endregion
 
 
@@ -505,7 +498,6 @@ func _now_plate(cid: StringName, terms: Array) -> PanelContainer:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var line := UiTheme.rich_block(PickSheet.WIDTH - NOW_PAD * 2.0, NOW_SIZE, "")
 	line.name = "NowText"
-	_hook_terms(line)
 	plate.add_child(line)
 	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
 	line.set_meta(&"card_terms", terms)
@@ -596,13 +588,12 @@ func _close_advance() -> void:
 	rebuild()
 
 
-## 一张牌的说明：认得关键词（停住开说明窗、点了钉住）
+## 一张牌的说明：认得的关键词跟着写在下面
 func _body(cid: StringName, raw: String) -> RichTextLabel:
 	var body := plain_body(raw)     # 437：进树量得到字宽后按分句重折（[method _align]）
 	body.set_meta(&"card_terms", CardTerms.found_in(level.card_text(cid), level, cid))     # 连「现在」那句里的一起认
 	body.set_meta(&"card_step", level.count_of(cid) + 1)
 	body.set_meta(&"card_most", int(level.rules().card(cid).get("max", 0)))
-	_hook_terms(body)
 	return body
 
 
@@ -621,14 +612,6 @@ static func lay_now(line: RichTextLabel, px: int) -> void:
 	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(px)).x
 	var said := ClauseWrap.wrap(String(line.get_meta(&"now_text")), line.custom_minimum_size.x - WRAP_SLACK, measure)
 	UiTheme.set_rich(line, "[center][color=#%s]%s[/color][/center]" % [NOW_INK.to_html(false), Glossary.mark_rich(said, line.get_meta(&"card_terms"))])
-
-
-func _hook_terms(body: RichTextLabel) -> void:
-	body.meta_underlined = false     # 下划线由 BBCode 自己写（[u]）
-	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), _side))
-	body.meta_hover_ended.connect(func(_meta): _term_left())
-	body.meta_clicked.connect(_term_clicked.bind(_side))
-	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 滚轮照样归外面的滚动框
 
 
 func _layer_text(cid: StringName) -> String:
@@ -667,7 +650,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	if held != "":
 		_hold_mark(btn, held)
 	var body := _body(cid, level.card_face(cid))
-	var sheet := add_sheet(btn, level.title_of(cid), body, _layer_text(cid), PickArt.new(String(cid), tex, ink, look) if _small else null)
+	var sheet := add_sheet(btn, level.title_of(cid), body, _layer_text(cid))
 	var now := _now_plate(cid, body.get_meta(&"card_terms"))
 	if now != null:
 		sheet.add_plate(now)
@@ -679,11 +662,11 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
 		sheet.add_plate(pv)
-	_fine(sheet, cid)
+	sheet.finish(level.card_fine(cid), CardTerms.dict(body.get_meta(&"card_terms")))
 	return btn
 
 
-## 一张牌的牌面：底、镶边、图、牌名（作者 12-28：牌上只有名字，图的位置先占着）。安德烈乌斯的专属牌也用它
+## 一张牌的牌面：底、镶边、图、压在图上的牌名（作者 12-28：牌上只有名字，图的位置先占着）。安德烈乌斯的专属牌也用它
 func make_card(p_name: String, press: Callable, title_text: String, art: PickArt, face_art: String = ART_CARD) -> Button:
 	var btn := Button.new()
 	btn.name = p_name
@@ -693,6 +676,7 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.pressed.connect(press)
 	btn.mouse_entered.connect(_point.bind(btn))
+	btn.mouse_exited.connect(_unpoint.bind(btn))
 	btn.add_child(PickCardTrim.new(look != &""))
 	if look == &"":
 		var face := PanelContainer.new()
@@ -703,41 +687,43 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 		face.set_anchors_preset(Control.PRESET_FULL_RECT)
 		btn.add_child(face)
 	var box := btn.custom_minimum_size
-	var name_h := TILE_NAME_H if _small else NAME_H
-	var top := CARD_PAD if _small else ART_TOP
-	art.position = Vector2(CARD_PAD, top)
-	art.size = Vector2(box.x - CARD_PAD * 2.0, box.y - top - name_h - CARD_PAD * 0.5)
+	art.position = Vector2.ONE * CARD_PAD
+	art.size = box - art.position * 2.0
 	btn.add_child(art)
-	var title := UiTheme.make_display(title_text, TILE_NAME if _small else NAME_SIZE)
+	var band := ColorRect.new()
+	band.name = "Band"
+	band.color = BAND
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.size = Vector2(art.size.x, TILE_BAND_H if _small else BAND_H)
+	art.covered = band.size.y
+	band.position = art.position + Vector2(0.0, art.size.y - band.size.y)
+	btn.add_child(band)
+	var title := UiTheme.fixed_color(UiTheme.make_display(title_text, TILE_NAME if _small else NAME_SIZE), BAND_INK)
 	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.clip_text = true
-	var band := Rect2(CARD_PAD, art.position.y + art.size.y, box.x - CARD_PAD * 2.0, name_h - 4.0)     # 牌名在图和下面那道镶边之间居中
-	title.size = band.size
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiTheme.set_tone(title, UiTheme.TONE_LIGHT)
 	btn.add_child(title)
 	title.ready.connect(func():     # 进树后主题的字体才定
-		fit_name(title, band.size.x)
-		title.size = Vector2(band.size.x, 0.0)
-		title.position = Vector2(band.position.x, band.get_center().y - title.size.y * 0.5))
+		fit_name(title, band.size.x - NAME_PAD * 2.0)
+		title.size = Vector2(band.size.x - NAME_PAD * 2.0, 0.0)
+		title.position = band.get_rect().get_center() - title.size * 0.5)
 	return btn
 
 
-## 给 [param card] 在说明板上添一页
-func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String, art: PickArt = null) -> PickSheet:
-	var sheet := PickSheet.new(title_text, body, layer_text, art)
-	_hook_terms(sheet.value)
+## 给 [param card] 备一页说明
+func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String) -> PickSheet:
+	var sheet := PickSheet.new(title_text, body, layer_text)
 	sheet.visible = false
 	card.set_meta(&"sheet", sheet)
 	_side.add_child(sheet)
 	return sheet
 
 
-## 夹住、留着的那张：图的下沿压一条深底的字
+## 夹住、留着的那张：牌名上面压一条深底的字
 func _hold_mark(btn: Control, text: String) -> void:
-	var art := btn.get_node("Art") as Control
+	var band := btn.get_node("Band") as Control
 	var plate := PanelContainer.new()
 	plate.name = "Held"
 	var box := StyleBoxFlat.new()
@@ -751,8 +737,8 @@ func _hold_mark(btn: Control, text: String) -> void:
 	plate.add_child(line)
 	btn.add_child(plate)
 	plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	plate.custom_minimum_size.x = art.size.x
-	plate.position = Vector2(art.position.x, art.position.y + art.size.y - 36.0)
+	plate.custom_minimum_size.x = band.size.x
+	plate.position = band.position - Vector2(0.0, 36.0)
 
 
 ## 牌名只占一行：太长（英文、大字号）就缩小，几张牌的分隔线才对得上
@@ -793,20 +779,6 @@ static func make_ribbon(strip: StyleBox, text: String) -> PanelContainer:
 	return ribbon
 
 
-## 作者 12-25：说明只留核心，细则停在说明板上才出（[member Control.tooltip_text]）；有细则的右下角点一个「…」
-func _fine(sheet: PickSheet, cid: StringName) -> void:
-	var text := level.card_fine(cid)
-	if text == "":
-		return
-	sheet.tooltip_text = text
-	sheet.mouse_filter = Control.MOUSE_FILTER_PASS
-	var mark := UiTheme.make_label("…", LAYER_SIZE, LAYER_INK)
-	mark.name = "Fine"
-	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sheet.add_child(mark)
-
-
 #region 408（作者 12-12）：磐石按现在的背包预览
 ## 说明板上那一行；不是磐石返回空
 static func preview_text(p_level: LevelModule, cid: StringName) -> String:
@@ -826,63 +798,11 @@ func refresh_previews() -> void:
 #endregion
 
 
-#region 作者 12-05：牌面关键词的说明窗
+#region 作者 12-05：关键词的说明，跟着牌的说明一起弹出
 ## 这张牌牌面上认得的关键词（`{id: {"name", "text"}}`，给说明窗）
 static func card_terms(card: Control) -> Dictionary:
 	var body := sheet_of(card).body if sheet_of(card) != null else null
 	return CardTerms.dict(body.get_meta(&"card_terms", [])) if body != null else {}
-
-
-func _term_entered(meta: String, card: Control) -> void:
-	if not meta.begins_with("term:"):
-		return
-	_hover_term = meta.trim_prefix("term:")
-	_hover_card = card
-	_hover_t = 0.0
-
-
-func _term_clicked(meta: Variant, card: Control) -> void:
-	var link := String(meta)
-	if not link.begins_with("term:"):
-		return
-	var t := _tip()
-	if t == null or t.is_pinned():
-		return
-	var id := link.trim_prefix("term:")
-	if t.showing_term() != id:
-		t.show_term(card_terms(_pointed), id, card.get_global_rect(), get_global_mouse_position())
-	if t.showing_term() == id:
-		t.pin(t.windows()[0])
-
-
-func _term_left() -> void:
-	_hover_term = ""
-	_hover_card = null
-	_hover_t = 0.0
-	var t := _tip()
-	if t != null and t.showing_term() != "":
-		t.release()
-
-
-func _tip() -> HoverTip:
-	if tip == null or not is_instance_valid(tip):
-		tip = HoverTip.host_for(self)
-	return tip
-
-
-func _process(delta: float) -> void:
-	hover_tick(delta, get_global_mouse_position())
-
-
-## 停在关键词上满 [constant HoverTip.TERM_SEC] 秒开说明窗（测试直接喂时间）
-func hover_tick(delta: float, mouse: Vector2) -> void:
-	if _hover_term == "" or not is_instance_valid(_hover_card):
-		return
-	_hover_t += delta
-	var t := _tip()
-	if t == null or _hover_t < HoverTip.TERM_SEC or t.showing_term() == _hover_term or t.is_pinned():
-		return
-	t.show_term(card_terms(_pointed), _hover_term, _hover_card.get_global_rect(), mouse)
 #endregion
 
 
@@ -975,7 +895,6 @@ func _key(handler: Callable) -> Button:
 ## 换成二级选项：牌收掉，回到一行
 func _clear_cards() -> void:
 	_drop_cards()
-	_side.visible = false
 	_small = false
 	_tight = false
 	grand = false
