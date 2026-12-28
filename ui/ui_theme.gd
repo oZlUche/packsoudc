@@ -256,8 +256,8 @@ const ART_SETUP_MAP_BG := "setup/bg_map"
 const ART_FLIP_COUNTER := "setup/diff_counter_frame"
 const ART_FLIP_CARD := "setup/diff_flip_card"
 const ART_FLIP_SPLIT := "setup/diff_flip_split"
-## 180 补三：挑战说明的羊皮纸条（纵向平铺）与上下卷轴（同一张图）；补五：「开启挑战」铜牌（四态 `_normal/_hover/_pressed/_disabled`）
-const ART_PARCHMENT_STRIP := "setup/diff_parch"
+## 羊皮纸（[ParchmentStyle]）；180 补三：上下卷轴（同一张图）；补五：「开启挑战」铜牌（四态 `_normal/_hover/_pressed/_disabled`）
+const ART_PARCHMENT := ParchmentStyle.ART + "body"
 const ART_SCROLL_ROD_TOP := "setup/diff_roller"
 const ART_SCROLL_ROD_BOTTOM := "setup/diff_roller"
 const ART_DIFFICULTY_PLATE := "setup/diff_open_plate"
@@ -959,7 +959,7 @@ const PANEL_TONES := {
 const PANEL_ART := {PANEL_DARK: ART_INSET, PANEL_LINE: ART_INSET, PANEL_HUD: ART_INSET, PANEL_OVERLAY: ART_SLAB_EDGE, PANEL_TOOLTIP: ART_TOOLTIP,
 	PANEL_NAMEPLATE: ART_NAMEPLATE, PANEL_HOME_BOX: ART_HOME_BOX, PANEL_SHELF: ART_SHELF, PANEL_HUD_BAR: ART_SLAB_BAR,
 	PANEL_WINDOW: ART_SLAB_EDGE, PANEL_FLIP_COUNTER: ART_FLIP_COUNTER,
-	PANEL_PARCHMENT: ART_PARCHMENT_STRIP, PANEL_DIFF_TITLE: ART_DIFF_TITLE, PANEL_PACK_LEATHER: ART_PACK_LEATHER,
+	PANEL_PARCHMENT: ART_PARCHMENT, PANEL_DIFF_TITLE: ART_DIFF_TITLE, PANEL_PACK_LEATHER: ART_PACK_LEATHER,
 	PANEL_SUMMARY_NOTE: ART_SUMMARY_NOTE, PANEL_NODE_HINT: ART_NODE_HINT, PANEL_HUD_WELL: ART_HUD_WELL,
 	PANEL_HOME_PLAQUE: ART_HOME_PLAQUE, PANEL_HOME_PLAQUE_SMALL: ART_HOME_PLAQUE_SMALL, PANEL_HOME_CHIP: ART_HOME_CHIP}
 ## 浅底上的字色（美术规范的墨、褐墨，警示用压暗的铜褐）；浅底本身是亮纸。
@@ -1524,11 +1524,8 @@ static func _fill(t: Theme, bg: Color) -> void:
 	# 180 补二：难度翻页计数器
 	_panel_variation(t, PANEL_FLIP_COUNTER, _art_box(ART_FLIP_COUNTER))
 	_label_variation(t, LABEL_FLIP_NUM, FLIP_NUM_SIZE, Color.WHITE)
-	# 180 补三：羊皮纸；定稿图 264 宽、纵向平铺，左右是毛边不切九宫格
-	var parchment := _tex_box(ART_PARCHMENT_STRIP, [0, 0, 0, 0])
-	if parchment != null:
-		parchment.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE     # 竖着平铺，纸多长都不拉花
-	_panel_variation(t, PANEL_PARCHMENT, parchment)
+	# 羊皮纸（作者 12-27 重做）：[ParchmentStyle]，多大都不拉伸
+	_panel_variation(t, PANEL_PARCHMENT, ParchmentStyle.new() if ParchmentStyle.has_all() else null)
 	_difficulty_buttons(t)
 	_home_buttons(t)
 	_stone_buttons(t)
