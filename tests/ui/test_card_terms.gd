@@ -1,6 +1,6 @@
 ## 作者 12-05：「给带关键词的效果牌（包括质变牌）也加入悬浮窗」，尤其是额外机制 ——
 ## 效果牌文字里的机制词（怒气、连击、白昼、黑夜、枯萎、新生、大地、穹顶、支柱、基石）、状态、固定词条、别的神牌名都认得；
-## 选牌窗牌面上标下划线，停上去开说明窗；神恩区的悬浮窗也带词条
+## 选牌时停在牌上，说明下面跟着它们各是什么意思；神恩区的悬浮窗也带词条
 extends RefCounted
 
 
@@ -84,48 +84,29 @@ static func frame_pick_panel_hover(t: TestCase, root: Window) -> void:
 	ids = _ids(CardTerms.found_in("%s：%s" % [cornered_name, lv.card_text(&"god_brute_cornered")], lv, &"god_brute_cornered"))
 	t.check(not ids.has("card:god_brute_cornered"), "困兽牌自己的名字不标")
 
-	t.begin("效果牌关键词 · 选牌窗：停在牌面关键词上 0.25 秒开说明窗，贴着牌；离开关键词收")
+	t.begin("效果牌关键词 · 选牌窗：停在牌上，说明和里面的关键词一起弹出；离开就收")
 	lv.gain(float(lv.rules().total_for(2)), LevelModule.SRC_BATTLE)
 	var host := Control.new()
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
 	var panel := PickProbe.new(lv)
 	host.add_child(panel)
-	panel.tip = HoverTip.new()
-	host.add_child(panel.tip)
 	var card := panel._card(0, &"god_brute_burn")
 	panel._cards.add_child(card)
-	var body := card.find_child("Body", true, false) as RichTextLabel
-	t.eq(body.mouse_filter, Control.MOUSE_FILTER_PASS, "普通文字点击仍传给牌")
-	t.check(body.text.contains("[url=term:mech:rage]"), "牌面上怒气标成关键词")
+	var body := LevelPickPanel.sheet_of(card).body
+	panel._point(card)
+	t.check(body.text.contains("[url=term:mech:rage]"), "说明板上怒气标成关键词")
 	t.check(LevelPickPanel.card_terms(card).has("mech:rage"), "牌记着自己的词条")
-	panel._term_entered("term:mech:rage", card)
-	panel.hover_tick(0.1, Vector2(10, 10))
-	t.check(not panel.tip.is_showing(), "停不够 0.25 秒不开")
-	panel.hover_tick(0.2, Vector2(10, 10))
-	t.check(panel.tip.is_showing(), "停够了开说明窗")
-	t.eq(panel.tip.showing_term(), "mech:rage", "写的是怒气")
-	t.check(panel.tip.text().contains(CardTerms.mechanic_text("rage").left(6)), "说明是核心效果那句：%s" % panel.tip.text())
-	panel._term_left()
-	t.check(not panel.tip.is_showing(), "没钉住时离开关键词就收")
-	panel._term_entered("term:mech:rage", card)
-	panel.hover_tick(0.3, Vector2(10, 10))
-	body.meta_clicked.emit("term:mech:rage")
-	t.check(panel.tip.is_pinned(), "点击已预览的关键词立刻钉住")
-	panel._term_left()
-	t.check(panel.tip.is_showing(), "钉住了离开关键词还留着")
-	panel.tip.hide_tip()
-	var button := card as Button
-	button.button_down.emit()
-	body.meta_clicked.emit("term:buff:scorch")
-	button.pressed.emit()
-	t.eq(panel.choices, 0, "关键词点击不触发选牌或删除")
-	t.check(panel.tip.is_pinned() and panel.tip.showing_term() == "buff:scorch", "不等悬停就能点击钉住灼伤")
-	button.button_down.emit()
-	button.pressed.emit()
-	t.eq(panel.choices, 1, "下一次普通点击仍能选牌")
+	var terms := LevelPickPanel.sheet_of(card).find_child("Terms", true, false)
+	var said := "\n".join(terms.find_children("*", "RichTextLabel", true, false).map(func(l: RichTextLabel) -> String: return l.get_parsed_text()))
+	t.check(panel._side.visible and said.contains("怒气") and said.contains(CardTerms.mechanic_text("rage").left(6)), "说明下面写着怒气的核心效果：%s" % said)
+	t.eq(terms.get_child_count(), LevelPickPanel.card_terms(card).size(), "每个关键词各一条")
+	var catching := LevelPickPanel.sheet_of(card).find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return c.mouse_filter != Control.MOUSE_FILTER_IGNORE)
+	t.eq(catching.size(), 0, "说明不接鼠标，盖住的牌照样点得到")
+	(card as Button).pressed.emit()
+	t.eq(panel.choices, 1, "点牌照样选牌")
 	panel.rebuild()
-	t.check(not panel.tip.is_showing(), "牌重排（选了 / 重选）收掉")
+	t.check(not panel._side.visible, "牌重排（选了 / 重选）收掉")
 	host.queue_free()
 	r.dispose()
 

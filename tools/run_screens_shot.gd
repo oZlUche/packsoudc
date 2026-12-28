@@ -80,6 +80,7 @@ func _level() -> void:
 	lv.gain(float(lv.rules().total_for(4)) + 1.0, &"shot")
 	map.show_level_pick()
 	await _shot("level_normal")
+	await _hover("level_normal_hover", 1)
 	map.toggle_bag()
 	await _shot("level_bag")
 	map.toggle_bag()
@@ -93,6 +94,14 @@ func _level() -> void:
 		if i == 1:
 			await _shot("level_queue")
 	await _shot("level_qual")
+
+
+## 停在第 [param i] 张牌上：旁边弹出说明
+func _hover(name: String, i: int) -> void:
+	var panel: LevelPickPanel = game.base().level_pick_panel()
+	panel._point(panel._cards.get_child(i))
+	await _shot(name, 3)
+	panel._point(null)
 
 
 ## 质变选牌的两种背景：信仰（神殿）、角色（星空），各拍开局摊开和之后的三选一。`PACKSDC_PICKS` = 只拍哪几个（神或角色 id，用 , 隔开）
@@ -113,6 +122,7 @@ func _picks() -> void:
 		map.show_level_pick()
 		print(who, " ", lv.offer())
 		await _shot("pick_open_" + who, 12)
+		await _hover("pick_open_%s_hover" % who, lv.offer().size() - 1)
 		map._drop_level_pick()
 		var trio := lv.offer().slice(0, 3)
 		lv.gain(float(lv.rules().total_for(6)) + 1.0, &"shot")
@@ -122,6 +132,11 @@ func _picks() -> void:
 		lv.offer_ids.assign(trio.map(func(c: StringName) -> String: return String(c)))
 		map.show_level_pick()
 		await _shot("pick_trio_" + who, 12)
+		await _hover("pick_trio_%s_hover" % who, 0)
+		if who == "mechanist":     # 机关匣进化：标题、说明和两块小棋盘
+			var page: LevelPickPanel = map.level_pick_panel()
+			page._expand_options(-1, MechanistCase.EXPANSIONS[0])
+			await _shot("pick_evolve", 12)
 		map._drop_level_pick()
 
 
