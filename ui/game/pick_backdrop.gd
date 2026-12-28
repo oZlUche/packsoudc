@@ -123,7 +123,7 @@ func _temple(cards: Array[Rect2], steps: Rect2, middle: Rect2) -> void:
 		_front(tex, cards, left, right, steps, minf(floor_y, size.y - 84.0))
 
 
-## 殿外正面：山花、门楣、拱龛、台阶
+## 殿外正面：山花、门头、拱龛、台阶
 func _front(tex: Texture2D, cards: Array[Rect2], left: float, right: float, steps: Rect2, floor_y: float) -> void:
 	var half := LevelPickPanel.PILLAR_GAP * 0.5
 	var lintel := Rect2(left - half - 56.0, steps.position.y - 8.0, right - left + (half + 56.0) * 2.0, steps.size.y + 16.0)
@@ -153,7 +153,7 @@ func _front(tex: Texture2D, cards: Array[Rect2], left: float, right: float, step
 		wide += 34.0
 
 
-## 殿内：整面的门楣和地面，两旁大柱，后面一排暗拱和斜照进来的光
+## 殿内：整面的门头和地面，两旁大柱，后面一排暗拱和斜照进来的光
 func _hall(tex: Texture2D, left: float, steps: Rect2, floor_y: float) -> void:
 	var lintel := Rect2(-4.0, -4.0, size.x + 8.0, steps.end.y + 12.0)
 	var god := UiTheme.art_cached("pantheon/statue_" + String(panel.level.god()) + "_sil")
@@ -183,7 +183,7 @@ static func _hall_columns(side: float) -> Array[float]:
 	return [side * 0.5] if side < 230.0 else [64.0, 186.0]
 
 
-## 门楣两头的回纹，不碰中间那排等级
+## 门头两头的回纹，不碰中间那排等级
 func _meanders(lintel: Rect2, steps: Rect2) -> void:
 	var from := steps.get_center().x - (panel.steps.levels.size() * 0.5) * LevelSteps.PITCH - 6.0
 	var room := from - lintel.position.x - 16.0

@@ -491,7 +491,7 @@ static func _plates(card: Control) -> Array[Control]:
 	return out
 
 
-## 换背景。质变铺满全屏，等级排在门楣或天上，中间让牌
+## 换背景。质变铺满全屏，等级排在门头或天上，中间让牌
 func _dress(p_look: StringName) -> void:
 	look = p_look
 	steps.night = look == PickBackdrop.STARS
