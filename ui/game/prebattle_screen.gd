@@ -1077,6 +1077,7 @@ func open_sun_pick() -> P07SunRunPick:
 	if _sun_page != null:
 		return sun_pick()
 	_sun_page = _shade(0.72, true)
+	ModalFocus.esc(_sun_page, close_sun_pick)
 	_sun_page.name = "SunRunPage"
 	_sun_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
 	var frame := _modal_panel(P07SunRun.tx("plan_title"), 28)
@@ -1120,6 +1121,7 @@ func open_yield_pick() -> P07SkillYieldRunPick:
 	if _yield_page != null:
 		return yield_pick()
 	_yield_page = _shade(0.72, true)
+	ModalFocus.esc(_yield_page, close_yield_pick)
 	_yield_page.name = "SkillYieldRunPage"
 	_yield_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
 	var frame := _modal_panel(P07SkillYieldRun.tx("pick_title"), 28)
@@ -1292,6 +1294,7 @@ func open_hunt_pick() -> P07HuntRunPick:
 	if foe == null:
 		return null
 	_hunt_page = _shade(0.72, true)
+	ModalFocus.esc(_hunt_page, close_hunt_pick)
 	_hunt_page.name = "HuntRunPage"
 	_hunt_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
 	var frame := _modal_panel(P07HuntRun.tx("plan_title"), 28)

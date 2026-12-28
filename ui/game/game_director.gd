@@ -654,6 +654,7 @@ func open_codex(page: String) -> void:
 	_codex.z_index = CODEX_Z
 	add_child(_codex)
 	_codex.open({"page": page})
+	ModalFocus.open(_codex, false)
 
 
 func close_codex() -> void:
@@ -673,6 +674,7 @@ func open_replays(path: String = "", dir: String = "") -> void:
 	_replays.z_index = CODEX_Z - 1     # 词条小窗里点开的百科压在它上面
 	add_child(_replays)
 	_replays.open({"path": path, "dir": dir})
+	ModalFocus.open(_replays, false)
 
 
 func close_replays() -> void:
@@ -863,8 +865,8 @@ func _shortcut_input(event: InputEvent) -> void:
 	if _codex != null or _replays != null or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		return
 	var top := _overlay if _overlay != null else _base
-	if NoticeModal.top_on(top) != null or (top != null and ModalFocus.on_key(top)):
-		return     # 弹着窗、键盘停在一颗键上：这一下归它们（清单 77、79）
+	if ModalFocus.top_in(top) != null or (top != null and ModalFocus.on_key(top)):
+		return     # 弹着窗、键盘停在一颗键上：这一下归它们（清单 77、79、85）
 	if top != null and top.visible and top.confirm_key(key.keycode == KEY_SPACE):
 		get_viewport().set_input_as_handled()
 
@@ -905,6 +907,10 @@ func escape() -> bool:
 	var over := NoticeModal.top_on(_overlay if _overlay != null else _base)
 	if over != null:     # 清单 78、79：先关最上面那扇，页面不动
 		over.call("close")
+		return true
+	var page := ModalFocus.top_in(_overlay if _overlay != null else _base)
+	if page != null and page.has_meta(ModalFocus.ESC):     # 清单 83
+		(page.get_meta(ModalFocus.ESC) as Callable).call()
 		return true
 	if _overlay != null:
 		return _overlay.escape()

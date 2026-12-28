@@ -1850,6 +1850,7 @@ func _open_god_book() -> void:
 	_god_book = book
 	add_child(book)
 	book.open({"page": GOD_PAGE})
+	ModalFocus.open(book, false)
 
 
 ## 合上翻开的那页，接着放教练层
@@ -2285,7 +2286,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null or repeat_sheet != null or book_sheet != null or loose_sheet != null or FirstWindow.showing():
+	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null or repeat_sheet != null or book_sheet != null or loose_sheet != null or ModalFocus.top_in(get_viewport()) != null:
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
 	var focused := get_viewport().gui_get_focus_owner()
 	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):

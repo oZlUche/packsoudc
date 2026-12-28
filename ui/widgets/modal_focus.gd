@@ -2,6 +2,13 @@
 class_name ModalFocus
 extends Node
 
+const GROUP := &"modal_focus"
+## 挂在窗上的回调：Esc 关这扇窗时调它（[method esc]）；没挂的由所在那一屏的 `escape()` 管
+const ESC := &"modal_esc"
+
+## 看不见的热区：Tab 不停在上面
+const SKIP := &"modal_skip"
+
 var _root: Control
 var _previous: WeakRef
 var _by_mouse := false     # 开窗前那颗键是鼠标点的：还焦点时不亮框（清单 69）
@@ -16,10 +23,12 @@ static func open(root: Control, stop_first: bool = true) -> void:
 		guard = ModalFocus.new()
 		guard.name = "ModalFocus"
 		guard._root = root
+		guard.add_to_group(GROUP)
 		root.add_child(guard)
 	var was := root.get_viewport().gui_get_focus_owner()
-	guard._previous = weakref(was)
-	guard._by_mouse = was != null and not was.has_focus(true)
+	if was != null or guard._previous == null:     # 同一扇窗接了两遍：头一遍记下的那颗键不丢
+		guard._previous = weakref(was)
+		guard._by_mouse = was != null and not was.has_focus(true)
 	if stop_first:
 		guard.focus_first.call_deferred()
 	elif was != null:
@@ -36,6 +45,55 @@ static func close(root: Control) -> void:
 		previous.grab_focus(guard._by_mouse)
 
 
+## [param screen] 上收键的那扇窗：盖在最上面、看得见的一扇（弹窗遮罩、背包窗、各种小页）；没有就 null
+static func top_in(screen: Node) -> Control:
+	if screen == null or not screen.is_inside_tree():
+		return null
+	var top: Control = null
+	for guard: ModalFocus in screen.get_tree().get_nodes_in_group(GROUP):
+		var root := guard._root
+		if not is_instance_valid(root) or root.is_queued_for_deletion() or not root.is_visible_in_tree() \
+				or root.get_viewport() != screen.get_viewport() or not (screen is Viewport or screen.is_ancestor_of(root)):
+			continue
+		if top == null or _height(root) >= _height(top):     # 一样高的，树里靠后的在上面
+			top = root
+	return top
+
+
+static func _height(c: Control) -> int:
+	var z := 0
+	var at: Node = c
+	while at is CanvasItem:
+		z += (at as CanvasItem).z_index
+		if not (at as CanvasItem).z_as_relative:
+			break
+		at = at.get_parent()
+	var layer := c.get_canvas_layer_node()
+	return z + (layer.layer * 10000 if layer != null else 0)
+
+
+## Esc 关 [param root] 时调 [param shut]
+static func esc(root: Control, shut: Callable) -> void:
+	root.set_meta(ESC, shut)
+
+
+## 窗被直接删掉、没走 [method close]：这一帧收完再把焦点还回去。这时已经有别的键接着、或又开了别的窗，就不还
+func _exit_tree() -> void:
+	if _previous == null or not _root.is_queued_for_deletion():
+		return
+	_give_back.call_deferred(_previous, _by_mouse)
+	_previous = null
+
+
+static func _give_back(to: WeakRef, by_mouse: bool) -> void:
+	var c := to.get_ref() as Control
+	if c == null or not c.is_visible_in_tree() or c.get_viewport().gui_get_focus_owner() != null:
+		return
+	var top := top_in(c.get_viewport())
+	if top == null or top.is_ancestor_of(c):
+		c.grab_focus(by_mouse)
+
+
 ## 键盘正停在 [param root] 里的一颗键上：这一下回车归那颗键，不当整屏的确认。鼠标点过的不算
 static func on_key(root: Control) -> bool:
 	if not root.is_inside_tree():
@@ -49,6 +107,8 @@ func _controls(node: Node, out: Array[Control]) -> void:
 		if child is Control:
 			var c := child as Control
 			if not c.is_visible_in_tree():
+				continue
+			if c.has_meta(SKIP):
 				continue
 			if c is BaseButton and not (c as BaseButton).disabled:
 				c.focus_mode = Control.FOCUS_ALL
@@ -90,16 +150,9 @@ func _input(event: InputEvent) -> void:
 	if not _root.is_visible_in_tree() or not event is InputEventKey:
 		return
 	var key := event as InputEventKey
-	if not key.pressed or key.keycode != KEY_TAB:
+	if not key.pressed or key.keycode != KEY_TAB or top_in(get_viewport()) != _root:
 		return
-	# 嵌套设置/百科拥有自己的环，外层菜单让出按键。
 	var focused := _root.get_viewport().gui_get_focus_owner()
-	if focused != null:
-		var p := focused.get_parent()
-		while p != null and p != _root:
-			if p.has_node("ModalFocus"):
-				return
-			p = p.get_parent()
 	var controls: Array[Control] = []
 	_controls(_root, controls)
 	if controls.is_empty():

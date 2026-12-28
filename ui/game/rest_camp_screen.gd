@@ -477,7 +477,10 @@ func escape() -> bool:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or _bench != null:
+	if key == null or not key.pressed or key.echo:
+		return
+	var modal := ModalFocus.top_in(get_viewport())
+	if modal != null and modal != _bag:
 		return
 	if key.keycode == KEY_B:
 		toggle_bag()

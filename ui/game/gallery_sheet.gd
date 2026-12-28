@@ -20,10 +20,12 @@ static func open(host: Control, title: String, content: Control) -> ColorRect:
 	mid.add_child(s.frame)
 	s.frame.content.add_child(content)
 	host.add_child(s)
+	ModalFocus.open(s, false)
 	return s
 
 
 func close() -> void:
+	ModalFocus.close(self)
 	if get_parent() != null:
 		get_parent().remove_child(self)
 	queue_free()
