@@ -46,8 +46,14 @@ static func open(anchor: Control, def: ItemDef, p_price: int, limits: Dictionary
 	m._build(def, limits, font)
 	host.add_child(m)
 	ModalFocus.open(m)
-	m.buy_key.grab_focus.call_deferred()     # 一开就能回车买下（排在 ModalFocus 停第一颗之后）
+	m._focus_buy.call_deferred()     # 排在 ModalFocus 停第一颗之后
 	return m
+
+
+## 一开就能回车买下。当帧就关掉的不管
+func _focus_buy() -> void:
+	if is_inside_tree():
+		buy_key.grab_focus()
 
 
 func _build(def: ItemDef, limits: Dictionary, font: Font) -> void:
