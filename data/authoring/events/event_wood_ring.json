@@ -12,7 +12,7 @@
     {
       "label": "走进去（倒计时 −{pass_time_actions}，一半得一件稀有以上，一半立刻开打）",
       "labels": {
-        "en": "Step inside (Countdown −{pass_time_actions}; even odds: a Rare+ item or a fight)"
+        "en": "Step inside (Countdown −{pass_time_actions}; even odds: a Rare+ item, or a fight right now)"
       },
       "requires": [
         {

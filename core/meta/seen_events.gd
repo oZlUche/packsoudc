@@ -58,6 +58,13 @@ static func last(meta: MetaState, event: StringName) -> int:
 	return int((meta.event_seen.get(_key(event), {}) as Dictionary).get("last", -1)) if marks(event) else -1
 
 
+## 第 [param i] 项的奖励要不要写出来：以前选过才写（作者 12-28）。路上反复出现的过场不记选过什么，照旧写
+static func knows(meta: MetaState, event: StringName, i: int) -> bool:
+	if meta == null or not marks(event):
+		return true
+	return ((meta.event_seen.get(_key(event), {}) as Dictionary).get("got", {}) as Dictionary).has(str(i))
+
+
 ## 第 [param i] 项上回的得失；没选过是空的
 static func got(meta: MetaState, event: StringName, i: int) -> Dictionary:
 	var all: Dictionary = (meta.event_seen.get(_key(event), {}) as Dictionary).get("got", {})

@@ -8,8 +8,10 @@ var title := ""
 ## 每样 {icon: 图名（空 = 不画）, text}
 var pay: Array[Dictionary] = []
 var gain: Array[Dictionary] = []
-## 认不出来的那几句
+## 认不出来的那几句：风险、条件
 var note := ""
+## 认不出来的那几句：好处
+var won: Array[String] = []
 
 const HEART := "hud/topbar2/heart_full"
 const COIN := "hud/topbar2/coin"
@@ -17,6 +19,9 @@ const TIME := "cost_time"
 ## 这么短的一句不另起一行
 const SHORT := 6
 const FIGHT := "@battle"     # 地图上「战斗」点的图标
+## 写成句子的付出、风险和条件；括号里别的句子都算好处。选之前就得知道的写在这里
+const RISK := "体力减|开打|打一场|掉到地上|寒意升|敌人先|敌人攻击|地板塌|带着|用掉|落点|岔口|边$|一步$|石换|换 \\d+ 件|会断|长 \\d+ 格|可以买|^\\d+%$" \
+	+ "|lose |fight|gives way|falls out|Chill rises|enemy starts|faster$|landing|road|rightmost|^farther$|Ore for|for \\d+ remedies|root cells$|^Buy|keep the rope|breaks your|^[Gg]ive "
 
 
 ## [param spends] = 这个选项的钱是花出去的（字里只写数，不写正负）；[param lose] = 会被拿走的那件的名字
@@ -42,11 +47,25 @@ static func read(label: String, spends: bool = false, lose: String = "") -> Even
 				s = hurt.get_string(2)
 			if not out._take(s, spends, lose):
 				rest.append(s)
-	out.note = UiText.t("event.deal_sep").join(rest)
-	if out.pay.is_empty() and out.gain.is_empty() and out.note.length() <= SHORT:
+	var risks: Array[String] = []
+	for s in rest:
+		if _find(RISK, s) != null:
+			risks.append(s)
+		else:
+			out.won.append(s)
+	out.note = UiText.t("event.deal_sep").join(risks)
+	if out.won.is_empty() and out.pay.is_empty() and out.gain.is_empty() and out.note.length() <= SHORT:
 		out.title = label.strip_edges()     # 「（60%）」这样短的留在名字后面
 		out.note = ""
 	return out
+
+
+## 不写奖励（这一项还没选过）：「或者体力减一」单独成句，写成「可能体力减一」
+func hide_gains() -> void:
+	if not won.is_empty():
+		note = RegEx.create_from_string("^(?:or|else) ").sub(note.replace("或者", "可能"), "maybe ")
+	gain.clear()
+	won.clear()
 
 
 func _take(s: String, spends: bool, lose: String) -> bool:

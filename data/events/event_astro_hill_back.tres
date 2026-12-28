@@ -60,7 +60,7 @@ later = 1
 
 [sub_resource type="Resource" id="Resource_tvvsd"]
 script = ExtResource("1_2juae")
-label = "「照背面写的改一改。」（本图【改星】 +{role_event_turn_here}，之后每张图 +{role_event_turn_later}）"
+label = "「照背面写的改一改。」（这张地图【改星】 +{role_event_turn_here}，之后每张地图 +{role_event_turn_later}）"
 labels = {
 "en": "\"Do as the back says.\" (Restar this map +{role_event_turn_here}, each later map +{role_event_turn_later})"
 }
@@ -73,8 +73,8 @@ title = "空着的山头"
 titles = {
 "en": "The Empty Hilltop"
 }
-text = "还是没有人。纸条翻了个面：「准时。这一趟走完还我。」星盘擦过了，三块都在。"
+text = "还是没有人。纸条翻了个面：「准时。」星盘擦过了，三块都在。"
 texts = {
-"en": "Still no one. The note has been turned over: \"On time. Return it when the trip ends.\" The charts have been wiped clean. All three are here."
+"en": "Still no one. The note has been turned over: \"On time.\" The charts have been wiped clean. All three are here."
 }
 options = Array[ExtResource("1_2juae")]([SubResource("Resource_tghak"), SubResource("Resource_ge3m2"), SubResource("Resource_crwvo"), SubResource("Resource_tvvsd")])

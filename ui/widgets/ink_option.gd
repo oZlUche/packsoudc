@@ -101,6 +101,8 @@ func give_line(room: float) -> void:
 
 
 var _dropped := 0.0
+## 挪下去的那一行多高：脚印跟着名字那一行，不压在它上面
+var _line_h := 0.0
 ## 折成两行时给行尾那段空出的右边距，挪走时要还回来
 var _kept := 0.0
 
@@ -110,6 +112,7 @@ func _drop_deal() -> void:
 	deal_w = 0.0
 	var line := get_node("Deal") as Control
 	var tall := line.get_combined_minimum_size().y
+	_line_h = tall
 	line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	line.offset_right = -6.0
 	line.offset_bottom = -RULE_GAP - 4.0
@@ -175,7 +178,7 @@ func _draw() -> void:
 		var r := 5.0
 		draw_colored_polygon(PackedVector2Array([mid + Vector2(0, -r), mid + Vector2(r, 0), mid + Vector2(0, r), mid + Vector2(-r, 0)]), col)
 	if stepped:
-		_step(Vector2(size.x - STEP_W * 0.5 - deal_w, mid.y), Color(col, col.a * 0.75))
+		_step(Vector2(size.x - STEP_W * 0.5 - deal_w, mid.y - _line_h * 0.5), Color(col, col.a * 0.75))
 	var x0 := float(UiTheme.INK_OPTION_INDENT)
 	var y := size.y - RULE_GAP
 	var line_col := col if lit() else Color(col, 0.35 if not disabled else 0.2)

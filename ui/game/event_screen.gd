@@ -83,6 +83,12 @@ func _open_options() -> void:
 			label = GamblerPanel.search_label(flow.run, _node, label)
 		var spends := opt.outcomes.any(func(o: Variant) -> bool: return o is ChangeMoney and (o as ChangeMoney).spends())
 		var deal := EventDeal.read(label, spends, TextTemplate.plain(String(octx.get("lose_name", "")), octx))
+		if not is_briefing() and not SeenEvents.knows(flow.meta, _def.id, i):     # 作者 12-28：没选过的不写奖励，付出和风险照写
+			deal.hide_gains()
+		var won := UiText.t("event.deal_sep").join(deal.won)
+		if won != "" and won.length() <= WON_CHARS:     # 短的和别的奖励一起写在行尾
+			deal.gain.append({"icon": "", "text": won})
+			won = ""
 		deal.title = BellKey.label(flow, i, deal.title, _owe)
 		var b := _option_button(deal.title, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
@@ -103,6 +109,8 @@ func _open_options() -> void:
 		_fit_option(b)
 		if deal.note != "":
 			col.add_child(_under(deal.note))
+		if won != "":
+			col.add_child(_under(won, true))
 		if why != "" and lack == "":
 			col.add_child(_under(why))
 	for line in _hints:
@@ -143,10 +151,18 @@ func _open_options() -> void:
 const LACK_CHARS := 8     # 「需要 100 币」也写得下
 
 
-## 选项下面的一行小字，和选项的字对齐
-func _under(text: String) -> Control:
+## 写成句子的奖励不超过这么多字就写在行尾
+const WON_CHARS := 12
+
+
+## 选项下面的一行小字，和选项的字对齐；[param gain] = 写的是奖励：绿字、靠右，和行尾的奖励对齐
+func _under(text: String, gain: bool = false) -> Control:
 	var pad := UiTheme.margins(MarginContainer.new(), UiTheme.INK_OPTION_INDENT, 0, 0, 0)
-	pad.add_child(_wrapped(text, 15, UiPalette.DIM, _page_w - UiTheme.INK_OPTION_INDENT))
+	var line := _wrapped(text, 15, InkOption.GAIN_INK if gain else UiPalette.DIM, _page_w - UiTheme.INK_OPTION_INDENT - (6.0 if gain else 0.0))
+	if gain:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		pad.add_theme_constant_override("margin_right", 6)
+	pad.add_child(line)
 	return pad
 
 
