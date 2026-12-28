@@ -54,6 +54,7 @@ func _go() -> void:
 	flow.finish_result()
 	A354._open(flow)
 	flow.meta.dust = 120
+	flow.meta.canteen.store.try_add(ItemInstance.create(flow.items.get_def(&"turnip")), true)
 	for id: StringName in [&"fire_crystal_low", &"fire_crystal_low", &"ice_crystal", &"cabbage", &"red_berry_cluster", &"iron_ore"]:
 		var it := ItemInstance.create(flow.items.get_def(id))
 		it.uid = flow.meta.allocate_uid()
@@ -65,9 +66,11 @@ func _go() -> void:
 	var panel = camp.alchemy_panel()
 	flow.meta.coach_seen.append("guide.transmute")
 	panel.set_mode(true)
-	panel.set_count(&"fire_crystal_low", 2)
+	camp.shelf().select_only([flow.meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"fire_crystal_low")[0].uid])
 	await _shot("transmute", 80)
 	panel.go_btn.pressed.emit()
 	await _shot("transmuted", 80)
+	camp.shelf().show_extra()
+	await _shot("pantry", 40)
 	F._close(game)
 	quit()

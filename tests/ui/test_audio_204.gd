@@ -21,8 +21,18 @@ static func _fresh(audio: AudioHub) -> void:
 	audio.recent.clear()
 
 
+class TestClock extends CountdownModule:
+	var remaining := 6
+
+	func limit() -> int:
+		return 60
+
+	func left() -> int:
+		return remaining
+
+
 static func run_cue_table(t: TestCase) -> void:
-	t.begin("204 · cue 表：三个界面 cue 都在、字段齐、文件都在且是 .ogg；配乐表先空；不认识的字段、坏类型报出来")
+	t.begin("204 · cue 表：三个界面 cue 都在、字段齐、文件都在且是 .ogg；六首配乐循环；不认识的字段、坏类型报出来")
 	var table := CueTable.load_default()
 	t.eq(table.errors, [], "默认表没有问题")
 	for name in [&"ui.press", &"ui.open", &"ui.close"]:
@@ -34,7 +44,25 @@ static func run_cue_table(t: TestCase) -> void:
 			var path := CueTable.ASSET_ROOT + String(f)
 			t.check(path.ends_with(".ogg") and ResourceLoader.exists(path), "%s 的 %s 在、是 .ogg" % [name, path])
 	t.check((table.cue(&"ui.press").get("files", []) as Array).size() >= 2, "按钮音有几个变体")
-	t.eq(table.music, {}, "配乐表先空着")
+	for track in [&"menu", &"camp", &"road", &"battle", &"boss", &"urgent"]:
+		var path := CueTable.ASSET_ROOT + String(table.track(track).get("file", ""))
+		var song := load(path) as AudioStreamOggVorbis
+		t.check(song != null and song.loop and song.get_length() > 20.0, "%s 是循环配乐" % track)
+	for cue in [&"nursery.sow", &"nursery.harvest"]:
+		t.check(not table.cue(cue).is_empty(), "%s 在表里" % cue)
+	var cd := TestClock.new()
+	t.eq(GameDirector.exploration_music(cd), &"road", "六点时仍在探索")
+	cd.remaining = 5
+	t.eq(GameDirector.exploration_music(cd), &"urgent", "最后五点切到撤离")
+	cd.paused = true
+	t.eq(GameDirector.exploration_music(cd), &"road", "停用倒计时时不报警")
+	var node := MapNode.new()
+	node.type = &"core"
+	t.eq(GameDirector.screen_music(GameFlow.Screen.BATTLE, null, {"node": node}), &"boss", "核心战斗")
+	node.type = &"elite"
+	t.eq(GameDirector.screen_music(GameFlow.Screen.BATTLE, null, {"node": node}), &"battle", "精英战斗")
+	t.eq(GameDirector.screen_music(GameFlow.Screen.MAP, null, {}), &"road", "没有倒计时")
+	t.eq(GameDirector.screen_music(GameFlow.Screen.META, null, {}), &"camp", "营地")
 	t.eq(table.cue(&"nope"), {}, "不在表里的是空")
 	var f := FileAccess.open(TMP_CUES, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"a.b": {"files": ["x.ogg"], "loud": 3}, "a.c": {"files": "x.ogg", "volume_db": "大"}}))
@@ -81,11 +109,18 @@ static func frame_apply_and_buttons(t: TestCase, root: Window) -> void:
 	if audio == null:
 		return
 	var s := GameSettings.new()
+	s.music_volume = 0.0
 	s.sfx_volume = 0.5
 	audio.apply_settings(s)
 	var sfx := AudioServer.get_bus_index(&"SFX")
 	t.check(sfx >= 0 and AudioServer.get_bus_index(&"Music") >= 0, "两条总线")
 	t.check(absf(AudioServer.get_bus_volume_db(sfx) - linear_to_db(0.5)) < 0.001 and not AudioServer.is_bus_mute(sfx), "音效 50%% = %.2f dB" % linear_to_db(0.5))
+	t.check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Music")), "音乐单独静音")
+	audio.play_music(&"camp", 0.0)
+	var first := audio._music
+	audio.play_music(&"camp", 0.0)
+	t.check(first != null and audio._music == first and first.playing, "同一首不重开")
+	audio.play_music(&"", 0.0)
 	s.sfx_volume = 0.0
 	audio.apply_settings(s)
 	t.check(AudioServer.is_bus_mute(sfx), "0 = 静音")

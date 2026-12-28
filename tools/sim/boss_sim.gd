@@ -45,7 +45,7 @@ const KITS := [
 	["细剑·短刃", &"brutus", &"duelist_rapier", &"silent_blade", &"steel_round_shield", &"chain_mail", &"strong_salve", &"strong_salve", &"healing_draught", &"field_rations", &"salted_meat"],
 	["毒刀毒刺", &"andreus", &"poisoned_knife", &"viper_twin_stingers", &"envenomed_gauntlet", &"steel_round_shield", &"chain_mail", &"strong_salve", &"strong_salve", &"field_rations", &"salted_meat"],
 	["流血双斧", &"brutus", &"bloodoath_axe", &"bone_battle_axe", &"bloodlust_bracer", &"bloodhound_sigil", &"steel_round_shield", &"chain_mail", &"strong_salve", &"strong_salve", &"field_rations", &"salted_meat"],
-	["骑士板甲·塔盾", &"marcus", &"knight_plate", &"kite_shield", &"steel_broadsword", &"ironwood_steel_sword", &"strong_salve", &"salve"],
+	["骑士板甲·鸢盾", &"marcus", &"knight_plate", &"kite_shield", &"steel_broadsword", &"ironwood_steel_sword", &"strong_salve", &"salve"],
 	["反击小盾·守誓剑", &"marcus", &"riposte_buckler", &"steel_round_shield", &"oathkeeper_sword", &"chain_mail", &"strong_salve", &"salve"],
 ]
 const LEVEL := 6
@@ -80,7 +80,7 @@ func _go() -> void:
 		for k in kits:
 			var f := _stand(StringName(String(boss)), int(k))
 			if f == null:
-				out.store_line(JSON.stringify({"boss": String(boss), "kit": int(k), "error": "没抽到这名首领"}))
+				out.store_line(JSON.stringify({"boss": String(boss), "kit": int(k), "error": "未能生成首领或完整行装"}))
 				continue
 			for way in ways:
 				var row := {"boss": String(boss), "map": String(BOSSES[StringName(String(boss))]), "kit": int(k), "name": KITS[int(k)][0], "way": int(way)}
@@ -135,9 +135,17 @@ func _stand(boss: StringName, k: int) -> GameFlow:
 		r.board.clear()
 		for at in BAGS:
 			r.board.place(ItemInstance.create(f.items.get_def(&"bag_leather")), at)
+		# 龙骨破城矛长七格。安德烈乌斯的第七列用无战斗加成的长包补齐。
+		if kit.has(&"dragonbone_siege_spear"):
+			if not r.board.place(ItemInstance.create(f.items.get_def(&"bag_long")), Vector2i(6, 0), 1):
+				push_error("破城矛行装无法铺长包")
+				r.dispose()
+				return null
 		for i in range(2, kit.size()):
 			if f.items.get_def(kit[i]) == null or not r.board.try_add(ItemInstance.create(f.items.get_def(kit[i])), true):
-				printerr("放不下：", kit[0], " ", kit[i])
+				push_error("放不下：", kit[0], " ", kit[i])
+				r.dispose()
+				return null
 		var lv := LevelModule.of(r)
 		lv.gain(lv.rules().total_for(LEVEL), &"battle")
 		while lv.pending() > 0 and lv.pick(0) != &"":

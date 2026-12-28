@@ -1,1 +1,26 @@
-{}
+{
+  "menu": {
+    "file": "music/menu.ogg",
+    "volume_db": -7
+  },
+  "camp": {
+    "file": "music/camp.ogg",
+    "volume_db": -7
+  },
+  "road": {
+    "file": "music/road.ogg",
+    "volume_db": -9
+  },
+  "battle": {
+    "file": "music/battle.ogg",
+    "volume_db": -9
+  },
+  "boss": {
+    "file": "music/boss.ogg",
+    "volume_db": -9
+  },
+  "urgent": {
+    "file": "music/urgent.ogg",
+    "volume_db": -9
+  }
+}

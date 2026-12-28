@@ -108,3 +108,18 @@
 | 文件 | 用途 |
 |---|---|
 | depart.ogg | 开局页点【出征】成功出发时：直号起头，大弯号应和 |
+
+## 场景配乐和苗圃音效
+
+本项目使用 Sound 生成六首器乐曲和两个独立音效。配乐在首尾做了 200 毫秒交叉淡化，以 Ogg Vorbis 44.1 kHz 导入并循环。苗圃音效单次播放。
+
+| 文件 | 使用位置 |
+|---|---|
+| music/menu.ogg | 主菜单、存档与设置 |
+| music/camp.ogg | 营地、出征准备与结算 |
+| music/road.ogg | 探索 |
+| music/urgent.ogg | 倒计时剩余五点及以内 |
+| music/battle.ogg | 普通与精英战斗 |
+| music/boss.ogg | 核心节点战斗 |
+| sfx/nursery_sow.ogg | 播种 |
+| sfx/nursery_find.ogg | 收获及收获并复种 |
