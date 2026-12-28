@@ -766,6 +766,7 @@ func show_old_pack() -> void:
 	var def := flow.items.get_def(P06BagAccess.OLD_PACK)
 	var sheet := _shade(0.72, true)
 	sheet.name = "OldPackConfirm"
+	ModalFocus.esc(sheet, close_old_pack)
 	sheet.z_index = 10
 	var panel := _modal_panel(Names.of(def), 28)
 	sheet.get_child(0).add_child(panel)
@@ -1365,6 +1366,9 @@ func _stone_notice(faction_id: StringName, mid: Control, text: String, keys: Arr
 	_arrival = _shade(0.72, true)
 	_arrival.name = "Arrival"
 	_arrival.z_index = 10
+	for k: Array in keys:     # Esc = 【取消】【关闭】；只有一颗键的就是它
+		if keys.size() == 1 or k[0] == UiText.t("hand_in.cancel") or k[0] == UiText.t("gift.close"):
+			ModalFocus.esc(_arrival, k[1])
 	var col := _vbox(16)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	_arrival.get_child(0).add_child(col)
@@ -2829,6 +2833,7 @@ func _camp_gift_page(icon: Control, title: Control, note_text: String) -> void:
 	close_camp_gift()
 	_camp_gift_popup = _shade(0.6, true)
 	_camp_gift_popup.name = "CampGift"
+	ModalFocus.esc(_camp_gift_popup, close_camp_gift)
 	_camp_gift_popup.z_index = 10
 	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
 	panel.custom_minimum_size.x = 360

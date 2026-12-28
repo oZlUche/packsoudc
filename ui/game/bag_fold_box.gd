@@ -139,6 +139,7 @@ func _ready() -> void:
 	ok_key = UiTheme.make_stone_button(UiText.t("fold.confirm"), confirm, true, Vector2.ZERO, 18)
 	keys.add_child(ok_key)
 	_show()
+	ModalFocus.open(self, false)
 
 
 ## 翻到一页，从这只包现在的样子看起

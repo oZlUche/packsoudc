@@ -152,6 +152,7 @@ static func open(host: Node, target: StringName) -> P07AltarPreview:
 	host.add_child(layer)
 	layer.add_child(p)
 	p._build()
+	ModalFocus.open(p, false)     # 清单 85
 	p.look()
 	return p
 

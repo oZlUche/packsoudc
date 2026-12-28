@@ -267,6 +267,7 @@ func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Call
 	win.demo_flow = flow     # P04：「试试留空」重看要记账号
 	_bag.add_child(win)
 	_bag_panel = win.setup_bag(run, font, toggle_bag, drag, hint_sink)
+	ModalFocus.open(_bag, false)
 	KeyWalk.home(win.panel.board_view, 1)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程
 	if not CoachOverlay.due(flow, BagWindow.coach_id(flow)):
@@ -527,6 +528,7 @@ func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 		var layer := NoticeLayer.current() if NoticeLayer.current() != null else _own_notices
 		if is_instance_valid(layer):
 			layer.hold_while(shade)     # NOTICE-01：等你选的时候，别的先不说
+		ModalFocus.open(shade, false)     # 清单 85：弹窗都从这里来，Tab、回车只归它
 	return shade
 
 
@@ -648,6 +650,7 @@ func close_home_tidy() -> void:
 func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "", said: String = "") -> Control:
 	var page := _shade(0.6, true)
 	page.name = "GiftPopup"
+	ModalFocus.esc(page, on_ok)
 	var panel := _modal_panel(title if title != "" else UiText.t("card_gift.title"), 20)
 	panel.custom_minimum_size.x = 360
 	page.get_child(0).add_child(panel)
@@ -706,6 +709,7 @@ const SKIP_REWARD_W := 440.0
 func skip_tutorial_page(on_yes: Callable, on_no: Callable, in_run: bool = false) -> Control:
 	var page := _shade(0.72, true)
 	page.name = "SkipTutorial"
+	ModalFocus.esc(page, on_no)
 	page.z_index = 10     # 出征页木牌的挂牌 z = 1，确认页要压在它们上面
 	var panel := _modal_panel(UiText.t("skip_tut.title"), 28)
 	page.get_child(0).add_child(panel)

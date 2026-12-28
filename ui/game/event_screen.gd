@@ -669,7 +669,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _bet != null or _escape_shade != null:
+	var modal := ModalFocus.top_in(get_viewport())
+	if modal != null and modal != _bag:     # 弹着窗：数字键、B 都不动底下
 		return
 	if _bag == null and is_options_page() and key.keycode >= KEY_1 and key.keycode <= KEY_9:
 		var i := int(key.keycode - KEY_1)     # 277 第 1 条：数字键按选项序（同营地）；灰着的不选

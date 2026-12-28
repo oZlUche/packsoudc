@@ -303,6 +303,7 @@ func ask_rule() -> void:
 		return
 	_rule_page = _shade(0.6, true)
 	_rule_page.name = "RulePage"
+	ModalFocus.esc(_rule_page, close_rule)
 	var panel := _modal_panel(BoardVow.name_of(rule), 24)
 	_rule_page.get_child(0).add_child(panel)
 	var col := _vbox(16)
@@ -2336,6 +2337,7 @@ func toggle_bag() -> void:
 		again.name = "BagAgain"
 		again.flat = true
 		again.focus_mode = Control.FOCUS_NONE
+		again.set_meta(ModalFocus.SKIP, true)
 		again.position = knob.position
 		again.size = knob.size
 		again.pressed.connect(toggle_bag)
@@ -2558,6 +2560,7 @@ func _embed_in_pause(script: GDScript, screen_id: int, payload: Dictionary, on_c
 	s.back = on_close
 	_pause.add_child(s)
 	s.open(payload)
+	ModalFocus.open(s, false)
 	return s
 
 
@@ -4062,7 +4065,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key != null and key.keycode == KEY_SPACE and not key.pressed:
 		_view.lock_on_player = false     # 作者 10-27：松开空格就不锁
 		return
-	if key == null or not key.pressed or key.echo or FirstWindow.showing() or NoticeModal.top_on(self) != null:     # 弹着窗：B 不收背包（清单 81）
+	if key == null or not key.pressed or key.echo or FirstWindow.showing():
+		return
+	var modal := ModalFocus.top_in(get_viewport())
+	if modal != null and modal != _bag and modal != _level_pick:     # 弹着窗：B 不收背包，也不动地图（清单 81）；选牌时照样能翻背包
 		return
 	if InputKeys.is_key_of(key, InputKeys.MAP_FIT):     # 切片 v6.14 D：看全图走改键表
 		_view.fit()

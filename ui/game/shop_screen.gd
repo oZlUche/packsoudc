@@ -861,6 +861,7 @@ func open_services() -> bool:
 	if _session == null or not _session.service_rows.is_valid() or _services != null:
 		return false
 	_services = _shade(0.7, true)
+	ModalFocus.esc(_services, close_services)     # 清单 83
 	_services.name = "Services"
 	var panel := _modal_panel(UiText.t("shop.services_title"), 20)
 	_services.get_child(0).add_child(panel)
@@ -887,6 +888,7 @@ func open_pick(id: StringName) -> void:
 	close_services()
 	var rows: Array = _session.service_options.call(id)
 	_services = _shade(0.7, true)
+	ModalFocus.esc(_services, close_services)     # 清单 83
 	_services.name = "ServicePick"
 	var title := UiText.t("shop.%s_title" % String(id))
 	if id == ServicePages.Services.INTEL:
@@ -942,6 +944,7 @@ func open_invest() -> bool:
 	if _session == null or not Invest.opened(flow.run) or _services != null:
 		return false
 	_services = _shade(0.7, true)
+	ModalFocus.esc(_services, close_services)     # 清单 83
 	_services.name = "InvestPage"
 	var panel := _modal_panel(UiText.t("shop.invest"), 20)
 	_services.get_child(0).add_child(panel)
