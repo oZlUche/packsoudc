@@ -19,5 +19,5 @@
 ## 在哪里
 
 - 背景 `ui/game/pick_backdrop.gd`，牌边和条幅 `ui/widgets/pick_card_trim.gd`，对齐 `LevelPickPanel._align`。
-- 看图：`PACKSDC_PICKS=earth,gardener godot --path . -s res://tools/run_screens_shot.gd -- picks zh /tmp/out`
+- 看图：`PACKSDC_PICKS=earth,gardener godot --path . -s res://tools/run_screens_shot.gd -- /tmp/out picks zh`
 - 安德烈乌斯自己的开局牌（`p07_faithless_run_cards.gd`）另有排法，这次没动。
