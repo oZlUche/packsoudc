@@ -43,6 +43,7 @@ const EDGE_W := 2.4
 ## 这一章的手绘底图（[MapSkin]；空 = 照旧石板 / 纯色底）。设了就按它的深浅换字色
 ## 布局的底纹（同心环布局的整圈辅助圆、格子布局的网格）画不画。作者 2026-10-17：局内只画路，不画不是路的圆弧；地图编辑器打开
 var show_backdrop: bool = false
+var chapter_motes := preload("res://ui/map/chapter_motes.gd").new()
 var skin: StringName = &"":
 	set(v):
 		skin = v
@@ -971,6 +972,7 @@ func _draw() -> void:
 
 	# 278：危险区域连成一片地画（A 红晕虚线），在路线和节点之下；按屏幕像素画
 	draw_set_transform(Vector2.ZERO)
+	chapter_motes.draw(self)
 	for shape in _zones(pos, rect):
 		DangerZones.draw_shape(self, shape, _skin_light, _zone_fade(shape, grow))
 	draw_set_transform(pan, 0.0, Vector2(zoom, zoom))

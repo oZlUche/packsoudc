@@ -547,6 +547,9 @@ func skip_to_end() -> void:
 	for p in _panels:
 		if is_instance_valid(p):
 			p.clear_impacts()
+	for o in _overlays:
+		if is_instance_valid(o):
+			o.clear_duel()
 	skipped.emit()
 	ended_by_jump = true
 	_suppress_popups = true
@@ -732,6 +735,9 @@ func _process(delta: float) -> void:
 		for p in _panels:
 			if is_instance_valid(p):
 				p.advance_impacts(delta * speed())
+		for o in _overlays:
+			if is_instance_valid(o):
+				o.advance_duel(delta * speed())
 	if not _playing or _result == null:
 		return
 	_now += delta * SPEEDS[_speed_idx]
@@ -1086,6 +1092,13 @@ func hit_delay(index: int) -> float:
 func _on_damage(e: BattleEvent) -> void:
 	if _suppress_popups or e.side < 0 or e.side >= _panels.size():
 		return
+	# 两块棋盘同时响应这一击。流血、反伤等没有直接攻击来源时，不猜是哪件武器。
+	var source := e.get_int(&"source_side", -1)
+	if impact_motion and _overlays.size() == 2 and e.get_bool(&"direct") and source == 1 - e.side and not e.get_bool(&"immune"):
+		var blocked := e.get_int(&"block") > 0
+		if blocked or e.get_int(&"amount") > 0 or e.get_int(&"absorbed") > 0:
+			_overlays[source].strike(e.get_int(&"uid"))
+			_overlays[e.side].receive_hit(blocked, e.get_int(DamageResolver.BLOCK_UID))
 	var delay := hit_delay(_hit_index(e))
 	if delay > 0.0 and is_inside_tree():
 		get_tree().create_timer(delay).timeout.connect(_show_damage.bind(e))
@@ -1264,6 +1277,7 @@ func _build() -> void:
 			board.seams = BoardFrame.dark_seams()
 		var o := CooldownOverlay.new()
 		o.view = board
+		o.right_side = i == 1
 		board.add_child(o)
 		_board_slots.append(slot)
 		_boards.append(board)

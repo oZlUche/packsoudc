@@ -75,6 +75,7 @@ var _swap: HBoxContainer = null
 var _swap_box: Control = null
 ## 267：材料节点的搜索屏，收获框左上角一枚段头签写节点种类（矿脉 / 林地 / 遗骸 / 符文堆）；普通搜索点没有
 var kind_tag: HeaderTag = null
+var _dragging_loot := GridInventory.EMPTY_UID
 
 
 func open(payload: Dictionary) -> void:
@@ -153,9 +154,18 @@ func open(payload: Dictionary) -> void:
 	# 只锁容器里没亮的那几件：自己棋盘上的包与道具随便挪（084 修：原来按 is_revealed 判，把玩家自己的东西也卡住了）
 	_drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
 		return not _loot.is_locked(inst.uid) or target == _container
+	_drag.drag_started.connect(func(uid: int):
+		_dragging_loot = uid if _drag.source() == _container else GridInventory.EMPTY_UID)
+	_drag.drag_finished.connect(func(uid: int, dropped: bool):
+		if dropped and uid == _dragging_loot:
+			_landed(uid)
+		_dragging_loot = GridInventory.EMPTY_UID)
 
 	_loot.item_revealed.connect(func(uid: int):
 		flow.seen_loot[uid] = true     # 084：收起再开不重新揭示
+		# 快速翻完时 current_uid 已清空，不同时闪满一整箱。
+		if _loot.current_uid() == uid and _loot.is_revealed(uid) and UiMotion.enabled(flow.settings):
+			LootFlash.show_at(_loot, uid, false)
 		_refresh())
 	_loot.reveal_finished.connect(_refresh)
 	if _session != null:
@@ -416,7 +426,15 @@ func quick_take(uid: int) -> String:
 		return ""
 	if _container.get_item(uid) == null:
 		return ""
-	return _take_to_player(_container, uid)
+	var where := _take_to_player(_container, uid)
+	if where == "board":
+		_landed(uid)
+	return where
+
+
+func _landed(uid: int) -> void:
+	if is_instance_valid(_inv) and UiMotion.enabled(flow.settings):
+		LootFlash.show_at(_inv.board_view, uid, true)
 
 
 func skip_reveal() -> void:
@@ -443,6 +461,8 @@ func take_all() -> void:
 	for uid in starts:
 		if not ground.has_item(uid):
 			ground.landing_from.erase(uid)
+			if int(got.get("board", 0)) > 0:
+				_landed(int(uid))
 	_refresh()
 	if _container.item_count() == 0:
 		KeyWalk.turn_to(_close_btn if _close_btn != null else _minimize_btn)
@@ -862,3 +882,69 @@ func corner_button() -> String:
 	return "minimize" if _minimize_btn != null and _minimize_btn.visible else ""
 
 
+## 搜出时沿实际轮廓扫过一道稀有度色光，进包时只在落点短暂打勾。
+## 挂在对应棋盘内，跟随缩放和裁剪，不接收输入，不让整块棋盘逐帧重画。
+class LootFlash extends Node2D:
+	var uid: int
+	var landed: bool
+	var phase := 0.0
+	var duration: float
+
+	static func show_at(view: InventoryView, id: int, pickup: bool) -> void:
+		if not is_instance_valid(view) or view.inventory == null or not view.inventory.has_item(id):
+			return
+		var inst := view.inventory.get_item(id)
+		var pulse := LootFlash.new()
+		pulse.uid = id
+		pulse.landed = pickup
+		pulse.duration = 0.32 if pickup else 0.36 + inst.rarity() * 0.08
+		view.add_child(pulse)
+
+	func _process(delta: float) -> void:
+		phase += delta / duration
+		if phase >= 1.0:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		var view := get_parent() as InventoryView
+		if phase >= 1.0 or view.inventory == null or not view.inventory.has_item(uid):
+			return
+		if view is LootView and not (view as LootView).is_revealed(uid):
+			return
+		var item := view.inventory.get_item(uid)
+		var cells := item.cells()
+		if cells.is_empty():
+			return
+		var unit := view.cell_px
+		var origin := view.cell_origin_px(item.origin)
+		var hue := Color("93e7ac") if landed else ItemPainter.rarity_color(item.def, item.rarity())
+		var fade := 1.0 - phase * phase
+		ItemPainter.draw_item(self, cells, origin, unit, Color(hue, fade * 0.12), Color(hue.lightened(0.3), fade))
+		if landed:
+			var at := origin + (Vector2(cells[0]) + Vector2(0.78, 0.24 - phase * 0.07)) * unit
+			var tick := PackedVector2Array([at + Vector2(-0.12, -0.02) * unit, at + Vector2(-0.04, 0.06) * unit, at + Vector2(0.11, -0.1) * unit])
+			draw_polyline(tick, Color(Color.BLACK, fade), unit * 0.09, true)
+			draw_polyline(tick, Color(hue, fade), unit * 0.05, true)
+			return
+		var bounds := view.item_rect(uid)
+		var sweep := lerpf(bounds.position.x, bounds.end.x, phase)
+		var shine := hue.lightened(0.75)
+		for c in cells:
+			var p := origin + Vector2(c) * unit
+			var x := sweep - p.x
+			# 光带按格截断，异形件的凹口保持透明。
+			for width in [0.23, 0.1, 0.025]:
+				var lo := maxf(0.0, x - width * unit)
+				var hi := minf(unit, x + width * unit)
+				if hi > lo:
+					draw_rect(Rect2(p + Vector2(lo, 0), Vector2(hi - lo, unit)), Color(shine, 0.12 * fade))
+			if item.rarity() >= 2 and x > 0.0 and x < unit:
+				var s := sin(PI * x / unit) * unit * 0.18
+				var star := p + Vector2(x, unit * (0.25 if (c.x + c.y) % 2 == 0 else 0.72))
+				draw_circle(star, s * 0.6, Color(hue, 0.45 * fade))
+				draw_colored_polygon(PackedVector2Array([
+					star + Vector2.UP * s, star + Vector2(0.14, -0.14) * s,
+					star + Vector2.RIGHT * s * 0.72, star + Vector2(0.14, 0.14) * s,
+					star + Vector2.DOWN * s, star + Vector2(-0.14, 0.14) * s,
+					star + Vector2.LEFT * s * 0.72, star + Vector2(-0.14, -0.14) * s]), Color(shine, fade))

@@ -1642,7 +1642,10 @@ func use_magus_lamp() -> bool:
 	return true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _view != null and flow != null and is_visible_in_tree():
+		var still := _pause != null or _view.throttled or flow.screen != GameFlow.Screen.MAP
+		_view.chapter_motes.advance(delta, UiMotion.enabled(flow.settings), still)
 	if _run != null and _run.map != null and _run.map.layout_meta.has(AstrologerChart.REVEALED) and _map_available():
 		_triad_panel()
 	_show_sign()
@@ -2674,6 +2677,7 @@ func _close_ask() -> void:
 #region 接线：RunState 与 NodeEvents 的信号写进日志
 func _adopt() -> void:
 	NoticeLayer.claim_history(_run.get_instance_id())     # §10：最近记录只记这一局的（读档 = 新实例，从空的开始）
+	_view.chapter_motes.select_chapter(_run.chapter.id if _run.chapter != null else &"")
 	_view.skin = _run.chapter.map_skin if _run.chapter != null else &""     # 每章一张手绘底图
 	_view.graph = _run.map
 	_view.current_id = _run.travel.current_id if _run.phase != RunState.Phase.PICK_SPAWN else -1
