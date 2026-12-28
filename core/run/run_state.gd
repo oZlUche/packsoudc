@@ -2704,6 +2704,8 @@ func _wire_events() -> void:
 			LaterEvents.open_now(self, ctx)
 		else:
 			LaterEvents.promise(self, String(o.what), o.stake, o.prize))
+	hooks.register(&"role_event", func(node: MapNode, type: StringName) -> void: RoleEvents.opening(self, node, type))     # ROLE-EVENT-01
+	hooks.register(&"role_event_turn", func(o: RoleEventTurn) -> void: RoleEvents.turn(self, o))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2786,6 +2788,8 @@ func _wire_events() -> void:
 			var d := items.get_def(StringName(String(id)))
 			if UniqueItems.can_give(d, meta, self):     # 281：独一的已经有了就不再给
 				var inst := ItemInstance.create(d, 0)
+				if id in detail.get("trip_items", []):
+					inst.state[ItemInstance.ISSUED_KEY] = "event"     # ROLE-EVENT-01：只管这一趟
 				if storage.admit(inst):
 					StoryLedger.note_from(self, inst, ItemStory.EVENT)     # ITEM-STORY-01
 					uids.append(inst.uid)
@@ -3119,6 +3123,7 @@ func _set_phase(p: int, reason: StringName) -> void:
 		if bell != null:
 			bell.settle(true)     # BELL-01：欠着的时间算进这一趟
 		RoleRun.of(self).ending(self, p == Phase.EXTRACTED)     # 478
+		RoleEvents.ending(self)     # ROLE-EVENT-01
 		var roots := module(RootModule.ID) as RootModule
 		if roots != null:
 			roots.settle(p == Phase.EXTRACTED)     # MAP06-B

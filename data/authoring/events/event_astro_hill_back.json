@@ -1,0 +1,72 @@
+{
+  "id": "event_astro_hill_back",
+  "title": "空着的山头",
+  "titles": {
+    "en": "The Empty Hilltop"
+  },
+  "text": "还是没有人。纸条翻了个面：「准时。」星盘擦过了，三块都在。",
+  "texts": {
+    "en": "Still no one. The note has been turned over: \"On time.\" The charts have been wiped clean. All three are here."
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}（这一趟走完归还）",
+      "labels": {
+        "en": "Take the {reward_name} (returned when the trip ends)"
+      },
+      "outcomes": [
+        {
+          "type": "give_trip_item",
+          "weights": {
+            "bag_star_ruler": 1
+          },
+          "key": "bag_star_ruler"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}（这一趟走完归还）",
+      "labels": {
+        "en": "Take the {reward_name} (returned when the trip ends)"
+      },
+      "outcomes": [
+        {
+          "type": "give_trip_item",
+          "weights": {
+            "bag_star_cross": 1
+          },
+          "key": "bag_star_cross"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}（这一趟走完归还）",
+      "labels": {
+        "en": "Take the {reward_name} (returned when the trip ends)"
+      },
+      "outcomes": [
+        {
+          "type": "give_trip_item",
+          "weights": {
+            "bag_star_fork": 1
+          },
+          "key": "bag_star_fork"
+        }
+      ]
+    },
+    {
+      "label": "「照背面写的改一改。」（本图【改星】 +{role_event_turn_here}，之后每张图 +{role_event_turn_later}）",
+      "labels": {
+        "en": "\"Do as the back says.\" (Rechart this map +{role_event_turn_here}, Rechart each later map +{role_event_turn_later})"
+      },
+      "outcomes": [
+        {
+          "type": "role_event_turn",
+          "what": "stars",
+          "here": 2,
+          "later": 1
+        }
+      ]
+    }
+  ]
+}

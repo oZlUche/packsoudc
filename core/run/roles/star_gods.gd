@@ -52,8 +52,7 @@ static func own_hits(run: RunState, commit: bool = false) -> Array:
 static func _named(run: RunState, commit: bool) -> Array[String]:
 	var core := run.star_core
 	var hits: Array = core.name_lines(own_lines(run), rows(run) + core.plain_rows(), core.own, commit, run.board)     # 没有神牌时线上是谁也记名，换过去才算换名
-	if core.ready_for(run):
-		hits.append_array(core.hits(run, commit))
+	hits.append_array(core.other_hits(run, commit))
 	var out: Array[String] = []
 	for hit: Dictionary in hits:
 		out.append(String(hit.get("id", "")))
@@ -78,8 +77,8 @@ static func laid_out(run: RunState) -> Array[Array]:
 		return out
 	var core := run.star_core
 	var pairs := [[own_lines(run), core.own]]
-	if core.ready_for(run):
-		pairs.append([core.lines(run), core.distance])
+	for plate in core.readings(run):
+		pairs.append([Core.read_plate(run, plate), plate["dist"]])
 	for pair: Array in pairs:
 		var found: Array = core.Matcher.resolve(pair[0], rows(run, true))
 		for i in found.size():

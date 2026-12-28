@@ -8,12 +8,15 @@ const MAX_UID: int = 2147483647
 var borrowed_uid: int = 0
 ## 占星师自己那块星轨仪的换名记录（借来的经尺用 [member distance]）
 var own := Distance.new()
+## 这一趟在专属事件里拿到的那块盘的换名记录（ROLE-EVENT-01；是哪一块看 [method found_plate]）
+var found := Distance.new()
 var learned: Dictionary[String, bool] = {}
 var disabled: Dictionary[String, bool] = {}
 
 
 func _init() -> void:
-	models = {&"bag_star_ruler": "ruler"}
+	models = STAR_ITEMS.READERS.duplicate()
+	models.erase(&"star_ruler")
 	elements = STAR_ITEMS.LISTED
 	_rebuild()
 
@@ -76,18 +79,25 @@ func to_dict() -> Dictionary:
 	}
 	if own.locked_name(0) != "":
 		out["own"] = own.to_dict()     # 没用过渎神不写键，旧档逐字节不变
+	if _named(found):
+		out["found"] = found.to_dict()
 	return out
 
 
 ## 有东西要存吗
 func used() -> bool:
-	return borrowed_uid > 0 or not learned.is_empty() or not disabled.is_empty() or own.locked_name(0) != ""
+	return borrowed_uid > 0 or not learned.is_empty() or not disabled.is_empty() or own.locked_name(0) != "" or _named(found)
+
+
+static func _named(dist: Distance) -> bool:
+	return range(Distance.LANE_COUNT).any(func(i: int) -> bool: return dist.locked_name(i) != "")
 
 
 ## 实走了 [param n] 点
 func travel(n: int) -> void:
 	distance.travel(n)
 	own.travel(n)
+	found.travel(n)
 
 
 func restore(data: Dictionary) -> void:
@@ -103,6 +113,7 @@ func restore(data: Dictionary) -> void:
 		var dist: Dictionary = dist_value if dist_value is Dictionary else {}
 		distance.restore(dist)
 	own.restore(data.get("own", {}) if data.get("own", {}) is Dictionary else {})
+	found.restore(data.get("found", {}) if data.get("found", {}) is Dictionary else {})
 	_rebuild()
 
 
@@ -151,13 +162,15 @@ var _found: Array = []
 
 func compile_run(input: CompileInput, run: RunState, commit: bool) -> void:
 	_found = []
-	if ready_for(run):
-		compile_into(input, run, commit, 0.0)
+	var got := other_hits(run, commit)
+	var amount := armor_of(got, run, 0.0)
+	if amount > 0.0:
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, amount))
 
 
-func armor_of(found: Array, run: RunState, native_armor: float) -> float:
-	_found = found
-	return super.armor_of(found, run, native_armor)
+func armor_of(hits_found: Array, run: RunState, native_armor: float) -> float:
+	_found = hits_found
+	return super.armor_of(hits_found, run, native_armor)
 
 
 ## 战斗单位编好以后：经尺上的线放进去
@@ -185,3 +198,39 @@ func ready_for(run: RunState) -> bool:
 	_rebuild()
 	recipes.append_array(StarGods.rows(run))     # ASTRO-GOD-01 渎神
 	return true
+
+
+#region 星轨仪以外的盘
+## 这一趟在专属事件里拿到、现在摆在背包里的那块盘；没有 = null
+func found_plate(run: RunState) -> ItemInstance:
+	for bag: ItemInstance in run.board.bags():
+		if not bag.is_pinned() and bag.is_issued() and models.has(bag.def.id):
+			return bag
+	return null
+
+
+## 星轨仪以外读得了的盘：随身的经尺在前，事件里拿到的在后。每块 {bag, model, elements, sealed, recolor, tail, rows 配方, dist 换名记录}
+func readings(run: RunState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if ready_for(run):
+		out.append({"bag": active_uid, "model": models[run.board.get_item(active_uid).def.id], "elements": elements, "sealed": sealed, "recolor": recolor, "tail": tail,
+			"rows": recipes, "dist": distance})
+	var more := found_plate(run)
+	if more != null:
+		out.append({"bag": more.uid, "model": models[more.def.id], "elements": elements, "sealed": StarColumns.shut_uids(run), "recolor": StarColumns.prism(run),
+			"tail": StarColumns.tail(run, more.uid), "rows": plain_rows() + StarGods.rows(run), "dist": found})
+	return out
+
+
+## 一块盘上的每条线；[param ghost] 见 [method StarGrid.read]
+static func read_plate(run: RunState, plate: Dictionary, ghost: Dictionary = {}) -> Array:
+	return with_tail(Grid.read(run.board, plate["bag"], plate["model"], plate["elements"], plate["sealed"], plate["recolor"], ghost), plate["tail"])
+
+
+## 这几块盘上每条线对上谁，接在一起
+func other_hits(run: RunState, commit: bool) -> Array:
+	var out: Array = []
+	for plate in readings(run):
+		out.append_array(name_lines(read_plate(run, plate), plate["rows"], plate["dist"], commit, run.board))
+	return out
+#endregion

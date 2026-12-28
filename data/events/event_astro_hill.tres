@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_hqr3x"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_tk4tb"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_trip_item.gd" id="3_tmwi2"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_pqt42"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/role_event_turn.gd" id="5_0mw0f"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/gain_xp.gd" id="6_l7o8r"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_lkrcl"]
+
+[sub_resource type="Resource" id="Resource_lnuwl"]
+script = ExtResource("3_tmwi2")
+weights = {
+"bag_star_cross": 35,
+"bag_star_fork": 15,
+"bag_star_ruler": 50
+}
+key = &"plate"
+
+[sub_resource type="Resource" id="Resource_dcw3f"]
+script = ExtResource("1_hqr3x")
+label = "「那我就拿走了。」（得到{reward_name}，这一趟走完归还）"
+labels = {
+"en": "\"Then I'll take it.\" (Gain {reward_name}, returned when the trip ends)"
+}
+outcomes = Array[ExtResource("2_tk4tb")]([SubResource("Resource_lnuwl")])
+
+[sub_resource type="Resource" id="Resource_r2ey1"]
+script = ExtResource("5_0mw0f")
+what = &"stars"
+here = 2
+later = 1
+
+[sub_resource type="Resource" id="Resource_rmb5m"]
+script = ExtResource("1_hqr3x")
+label = "「照背面写的改一改。」（本图【改星】 +{role_event_turn_here}，之后每张图 +{role_event_turn_later}）"
+labels = {
+"en": "\"Do as the back says.\" (Rechart this map +{role_event_turn_here}, Rechart each later map +{role_event_turn_later})"
+}
+outcomes = Array[ExtResource("2_tk4tb")]([SubResource("Resource_r2ey1")])
+
+[sub_resource type="Resource" id="Resource_if84b"]
+script = ExtResource("6_l7o8r")
+amount = 15
+
+[sub_resource type="Resource" id="Resource_xlpf0"]
+script = ExtResource("5_0mw0f")
+what = &"promise"
+
+[sub_resource type="Resource" id="Resource_6k4ev"]
+script = ExtResource("1_hqr3x")
+label = "「写上几点来的，压回去。」（经验 +{gain_xp_amount}，下一趟再来，三块星盘任选）"
+labels = {
+"en": "Write down the time and put it back. (XP +{gain_xp_amount}. Come back next trip and choose any of the three charts)"
+}
+outcomes = Array[ExtResource("2_tk4tb")]([SubResource("Resource_if84b"), SubResource("Resource_xlpf0")])
+
+[resource]
+script = ExtResource("7_lkrcl")
+id = &"event_astro_hill"
+title = "空着的山头"
+titles = {
+"en": "The Empty Hilltop"
+}
+text = "山头上架着一块星盘，没有人。底下压着张纸条：「算到你会来。没算到几点。」"
+texts = {
+"en": "A star chart stands on the hilltop. No one is here. A note is tucked under it: \"I worked out that you would come. Not what time.\""
+}
+options = Array[ExtResource("1_hqr3x")]([SubResource("Resource_dcw3f"), SubResource("Resource_rmb5m"), SubResource("Resource_6k4ev")])

@@ -92,6 +92,11 @@ func closing(_run: RunState, _result: RunResult) -> void:
 	pass
 
 
+## 只有他碰得到的事件（[RoleEvents]），[param promised] = 上一趟约好了再来。空 = 没有
+func own_events(_promised: bool) -> Array[StringName]:
+	return []
+
+
 ## 改动一局的规则：物价、重量、上限（每次现算，见 [method RunState.buff_context]）
 func modify(_run: RunState, _ctx: RunContext) -> void:
 	pass

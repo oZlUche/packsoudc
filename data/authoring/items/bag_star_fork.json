@@ -1,0 +1,23 @@
+{
+  "id": "bag_star_fork",
+  "display_name": "三岔盘",
+  "display_names": {
+    "en": "Fork Chart"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111",
+    "1111",
+    "1111"
+  ],
+  "material": "leather",
+  "is_bag": true,
+  "rarity": 4,
+  "tags": [
+    "no_random_source"
+  ]
+}
