@@ -26,6 +26,7 @@ const RULE_AT := 14.0
 const CORNER := 36.0     # 角花画多大
 const RULE_INK := Color("7a4e24")
 
+
 static func has_all() -> bool:
 	return UiTheme.has_art(ART + "body") and UiTheme.has_art(ART + "torn")
 
