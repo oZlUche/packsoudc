@@ -151,5 +151,7 @@ func close() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
+		if FirstWindow.showing():     # 说明窗盖在上面：这一下归它
+			return
+		get_viewport().set_input_as_handled()     # 先标再关：关了就不在树里，这一下会接着退出集市
 		close()
-		get_viewport().set_input_as_handled()

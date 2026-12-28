@@ -88,10 +88,32 @@ static func frame_qty_modal(t: TestCase, root: Window) -> void:
 	t.check(not is_instance_valid(m) or m.is_queued_for_deletion() or m.get_parent() == null, "买完关窗")
 	var act: ItemActions.Action = p._listed_action(id)
 	t.eq(act.label, UiText.t("act.buy_coin"), "右键菜单头一颗仍是「买下」（右键 = 它，300）")
+	f.meta.funds = price * 4     # 74、75、76：按键归停着的那颗键；Esc 只关小窗；拖条带着框里的数走
+	m = p.ask_qty(id)
+	n = f.meta.warehouse.item_count()
+	m.field.grab_focus()
+	m.field.text = "2"
+	m.slider.value = 3.0
+	t.eq([m.field.text, m.qty], ["3", 3], "打过字再拖条，框里的数跟着变")
+	for stop: Button in [m.cancel_key, m.buy_key]:
+		stop.focus_mode = Control.FOCUS_ALL
+		stop.grab_focus()
+		m._unhandled_key_input(_key(KEY_ENTER))
+		t.check(m.is_inside_tree() and f.meta.warehouse.item_count() == n, "停在键上，回车不越过它直接买")
+	m.buy_key.release_focus()
+	m._unhandled_key_input(_key(KEY_ESCAPE))
+	t.check(root.is_input_handled() and f.meta.warehouse.item_count() == n, "Esc 关窗，这一下不再往下传")
 	f.meta.funds = 0
 	t.eq(p.ask_qty(id), null, "钱不够一件：不弹，照旧说原因")
 	W178._cleanup()
 	s.queue_free()
+
+
+static func _key(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = true
+	return e
 
 
 static func frame_names_and_marks(t: TestCase, root: Window) -> void:

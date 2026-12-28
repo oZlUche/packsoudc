@@ -46,6 +46,7 @@ static func open(anchor: Control, def: ItemDef, p_price: int, limits: Dictionary
 	m._build(def, limits, font)
 	host.add_child(m)
 	ModalFocus.open(m)
+	m.buy_key.grab_focus.call_deferred()     # 一开就能回车买下（排在 ModalFocus 停第一颗之后）
 	return m
 
 
@@ -103,7 +104,9 @@ func _build(def: ItemDef, limits: Dictionary, font: Font) -> void:
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.custom_minimum_size.x = 260.0
-	slider.value_changed.connect(func(v: float) -> void: set_qty(roundi(v)))
+	slider.value_changed.connect(func(v: float) -> void:
+		field.release_focus()     # 拖条自己不拿焦点；输入框拿着焦点时不改字
+		set_qty(roundi(v)))
 	slide_row.add_child(slider)
 	slide_row.add_child(_chip("+", func() -> void: set_qty(qty + 1), 40.0))
 	field = StoneField.new("", false)
@@ -192,8 +195,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo:
 		return
 	if key.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()     # 先标再关：关了就不在树里，这一下会接着退出集市
 		close()
-		get_viewport().set_input_as_handled()
 	elif key.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-		confirm()
 		get_viewport().set_input_as_handled()
+		var at := get_viewport().gui_get_focus_owner()
+		if not (at is BaseButton and is_ancestor_of(at)):     # 停在哪颗键上就归哪颗键
+			confirm()

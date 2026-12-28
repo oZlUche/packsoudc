@@ -10,9 +10,9 @@
   },
   "options": [
     {
-      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）",
+      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离 ×{bet_mult}；首领 ×{boss_mult}）",
       "labels": {
-        "en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+        "en": "\"I'm in.\" (−{change_money_amount|abs}; Extract ×{bet_mult}; Boss ×{boss_mult})"
       },
       "requires": [
         {
@@ -33,9 +33,9 @@
       ]
     },
     {
-      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）",
+      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离 ×{bet_mult}；首领 ×{boss_mult}）",
       "labels": {
-        "en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+        "en": "\"I'm in.\" (−{change_money_amount|abs}; Extract ×{bet_mult}; Boss ×{boss_mult})"
       },
       "requires": [
         {
@@ -56,9 +56,9 @@
       ]
     },
     {
-      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离两倍，打赢首领三倍）",
+      "label": "「我也押一份。」（−{change_money_amount|abs}；撤离 ×{bet_mult}；首领 ×{boss_mult}）",
       "labels": {
-        "en": "\"I'm in.\" (−{change_money_amount|abs}; double if you extract, triple past a boss)"
+        "en": "\"I'm in.\" (−{change_money_amount|abs}; Extract ×{bet_mult}; Boss ×{boss_mult})"
       },
       "requires": [
         {
@@ -79,9 +79,9 @@
       ]
     },
     {
-      "label": "「我押出不去。」（−{change_money_amount|abs}；战败时营地得 {later_promise_prize} 金）",
+      "label": "「我押出不去。」（−{change_money_amount|abs}；战败时营地 +{later_promise_prize}）",
       "labels": {
-        "en": "\"I bet I won't.\" (−{change_money_amount|abs}; if defeated, camp gets {later_promise_prize})"
+        "en": "\"I bet I won't.\" (−{change_money_amount|abs}; Camp if defeated +{later_promise_prize})"
       },
       "requires": [
         {

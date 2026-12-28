@@ -280,6 +280,10 @@ static func run_bets(t: TestCase) -> void:
 		var vit := run.vitality.current
 		t.check(f.choose_event(4), "你们很闲")
 		t.eq([run.vitality.current - vit, run.later, _end(run, how).later], [1, {}, ""], "体力 +1，后来没有")
+	var opt := f.event_defs[BET_EVENT].options[0] as EventOption
+	var deal := EventDeal.read(TextTemplate.plain(opt.label_for(), TextTemplate.option_context({}, opt)), true)
+	t.eq([deal.pay.size(), deal.gain.size(), deal.note], [1, 2, ""], "赔几倍写在行尾，不另占一行，正文才放得下（70）")
+	t.check(deal.gain[0].text.ends_with("×%d" % L.BET_MULT) and deal.gain[1].text.ends_with("×%d" % L.BOSS_MULT), "倍数照规则写")
 	for coins in [0, 29, 59]:
 		var run := _at(f, BET_EVENT, coins)
 		for i in 4:
