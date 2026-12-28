@@ -42,22 +42,22 @@ func _draw() -> void:
 	var stars := _look == PickBackdrop.STARS
 	var dark := Color("242049") if stars else Color("533116")
 	var body := Color("504b91") if stars else Color("b37626")
-	var light := Color("d9e3ff") if stars else Color("ffe296")
+	var bright := Color("d9e3ff") if stars else Color("ffe296")
 	draw_rect(rect.grow(-5), body, false, 12.0)
 	draw_rect(rect, dark, false, 2.0)
-	draw_rect(rect.grow(-3), light, false, 1.0)
+	draw_rect(rect.grow(-3), bright, false, 1.0)
 	draw_rect(rect.grow(-10), dark, false, 2.0)
 	for p: Vector2 in _corners(5):
 		if stars:
-			diamond(self, p, 13, dark, light)
+			diamond(self, p, 13, dark, bright)
 			var points := PackedVector2Array()
 			for i in 8:
 				points.append(p + Vector2.UP.rotated(i * PI / 4) * (10 if i % 2 == 0 else 3))
-			draw_colored_polygon(points, light)
+			draw_colored_polygon(points, bright)
 			for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
 				var inward := axis if p.dot(axis) < size.dot(axis) / 2 else -axis
-				draw_circle(p + inward * 22, 2.5, light)
-				draw_circle(p + inward * 32, 1.5, light)
+				draw_circle(p + inward * 22, 2.5, bright)
+				draw_circle(p + inward * 32, 1.5, bright)
 		else:
 			# 转角回纹沿两条金边向内收束。
 			var d := (size / 2 - p).sign()
@@ -65,8 +65,8 @@ func _draw() -> void:
 			for offset: Vector2 in [Vector2(29, 0), Vector2(0, 0), Vector2(0, 16), Vector2(9, 16), Vector2(9, 8)]:
 				path.append(p + d * offset)
 			draw_polyline(path, dark, 9.0)
-			draw_polyline(path, light, 4.0)
-			diamond(self, p + d * Vector2(0, 32), 5, light, dark)
+			draw_polyline(path, bright, 4.0)
+			diamond(self, p + d * Vector2(0, 32), 5, bright, dark)
 
 
 func _corners(pad: float) -> Array[Vector2]:
