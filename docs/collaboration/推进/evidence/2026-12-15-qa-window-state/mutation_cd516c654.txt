@@ -1,0 +1,25 @@
+失败  24 / 823 项断言未通过，另有 0 项未覆盖
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / picked: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / picked: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / placed: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / placed: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / left: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / left: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / noop: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired with chances left / noop: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / picked: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / picked: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / placed: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / placed: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / left: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / left: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / noop: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] recovered never charged / noop: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / picked: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / picked: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / placed: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / placed: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / left: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / left: no writable state
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / noop: invalid
+  ✗ [QA-Window-State: contradictory closed records are invalid; legal closed records replay closed] expired never charged / noop: no writable state
