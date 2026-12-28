@@ -60,10 +60,12 @@ const TRAY_EDGES := [12, 12, 12, 18]
 const RECEIPTS_SHOWN := 20
 ## 389 定稿：声望页每行高、【赠礼】键大小
 const ROW_H := 112.0
-const REP_BAR := Vector2(420, 14)
+## 刻度条、下一档都只定最小宽，剩下的按比例分：窄窗口和英文也排得进一屏
+const REP_BAR := Vector2(160, 14)
 ## 悬浮窗出在这一行左边起多远
 const REP_TIP_X := 430.0
-const NEXT_W := 520.0
+const NEXT_W := 320.0
+const NEXT_SHARE := 1.5
 const GIFT_KEY := Vector2(100, 56)
 ## 342 B2：三个子页（键、字表键）
 const SUBS := [["story", "commission.sub_story"], ["regular", "commission.sub_regular"], ["cargo", "commission.sub_cargo"], ["reputation", "commission.sub_reputation"]]
@@ -608,7 +610,8 @@ func _build_regular() -> void:
 		var lock_row := UiTheme.hbox(6)
 		lock_row.add_child(_pic("lock", Vector2(20, 20)))
 		var permit := Commissions.def(f.permit)
-		lock_row.add_child(UiTheme.make_wrapped(UiText.t("commission.regular_locked") % [Commissions.effect_rep(f, Commissions.EFFECT_FINALE, Commissions.FINALE_REP), Names.of(permit) if permit != null else "—"],
+		var rep := Commissions.effect_rep(f, Commissions.EFFECT_FINALE, Commissions.FINALE_REP)
+		lock_row.add_child(UiTheme.make_wrapped(UiText.t("commission.regular_locked") % [rep, Names.of(permit)] if permit != null else UiText.t("commission.regular_locked_rep") % rep,
 			16, INK_DIM, STORY_W - 2.0 * PAD_X - 26.0))
 		col.add_child(lock_row)
 		col.add_child(UiTheme.make_label(UiText.t("commission.rep") % book.rep_of(f.id), 16, INK))
@@ -869,6 +872,8 @@ func _rep_next(f: FactionDef) -> Control:
 	col.name = "RepNext"
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.custom_minimum_size.x = NEXT_W
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_stretch_ratio = NEXT_SHARE
 	var book := flow.meta.commissions
 	var n := Commissions.next_perk(book, f)
 	if n.is_empty():
