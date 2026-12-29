@@ -34,7 +34,16 @@ static func frame_readings_follow_model(t: TestCase, root: Window) -> void:
 		var lw := host.widget(&"level")
 		var need := float(lv.progress().y)
 		lv.gain(need / maxf(0.01, lv.mult()) + 1.0, LevelModule.SRC_DEPTH)
-		t.eq(lw.text(), str(lv.level()), "加经验升了级：等级格立刻是新等级")
+		t.eq(lw.text(), TextTemplate.roman_letters(lv.level()), "加经验升了级：等级格立刻是新等级")
+		var original := TextTemplate.roman_on
+		for roman in [true, false]:
+			TextTemplate.roman_on = roman
+			lw.refresh()
+			var expected := TextTemplate.roman_letters(lv.level())
+			t.eq(lw.text(), expected, "等级跟随数字写法")
+			t.check(lw.tip_text().begins_with(UiText.t("hud.level") % expected), "等级悬浮窗与读数一致")
+		TextTemplate.roman_on = original
+		lw.refresh()
 	var wallet := host.widget(&"wallet")
 	run.wallet.earn(7)
 	t.eq(wallet.text(), "%d" % run.wallet.balance, "金币立刻变")

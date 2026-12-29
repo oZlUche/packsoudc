@@ -1,11 +1,9 @@
-## 382 A（作者定）：顶端栏日晷右边的等级格 —— 月桂枝环抱等级数；欠着选牌时右上角挂红点写张数（超过 9 写「9+」），点它打开选牌。
+## 月桂环抱等级数。悬停查看待选数，点击打开选牌。
 ## 停上去开悬浮窗：这一级的经验值与怎么涨。经验值本身画在栏下沿的透明条上（[code]xp_bar_widget.gd[/code]）
 extends HudWidget
 
 const LAUREL := preload("res://assets/ui/hud/topbar2/level_laurel.svg")
 const LEAF_WIDTH := 20
-const DOT := 18.0
-const DOT_RED := Color("a33021")
 
 
 func _init() -> void:
@@ -48,18 +46,7 @@ func watch() -> Array[Signal]:
 
 func text_of() -> String:
 	var lv := _module()
-	return str(lv.level()) if lv != null else ""
-
-
-## 欠着几次选牌（红点上写的数）
-func pending() -> int:
-	var lv := _module()
-	return lv.pending() if lv != null else 0
-
-
-## 红点上的字：超过 9 写「9+」
-static func dot_text(n: int) -> String:
-	return "9+" if n > 9 else str(n)
+	return TextTemplate.roman_letters(lv.level()) if lv != null else ""
 
 
 ## 这一级灌了几成（满级 = 满）
@@ -77,46 +64,10 @@ func tip_text() -> String:
 	if lv == null:
 		return ""
 	var p := lv.progress()
-	var head := UiText.t("hud.level") % lv.level() + UiText.t("tip.gap") + (UiText.t("hud.level_max") if p.y <= 0 else UiText.t("hud.level_xp") % [p.x, p.y])
+	var head := UiText.t("hud.level") % text_of() + UiText.t("tip.gap") + (UiText.t("hud.level_max") if p.y <= 0 else UiText.t("hud.level_xp") % [p.x, p.y])
 	if lv.pending() > 0:
 		head += UiText.t("tip.gap") + UiText.t("hud.level_pending") % lv.pending()
 	return head + "\n" + UiText.t("hud.level_tip")
-
-
-func refresh() -> void:
-	super()
-	queue_redraw()
-
-
-func _seal_center() -> Vector2:
-	if in_bar:
-		return Vector2(size.x + 10, maxf(10.0, size.y * 0.5 - 13.0))
-	return Vector2(size.x - DOT * 0.35, DOT * 0.35)
-
-
-## 封蜡移到桂叶外侧，点它和点等级数一样打开选牌。
-func _has_point(point: Vector2) -> bool:
-	if Rect2(Vector2.ZERO, size).has_point(point):
-		return true
-	return in_bar and not editing and point.distance_to(_seal_center()) <= DOT * 0.5 + 1.0 and pending() > 0
-
-
-func _draw() -> void:
-	super()
-	var n := pending()
-	if n <= 0 or editing:
-		return
-	var center := _seal_center()
-	var radius := DOT * 0.5
-	draw_circle(center + Vector2.DOWN, radius + 1.5, Color("61271a"), true, -1, true)
-	draw_circle(center, radius + 1.0, Color("e6bc73"), true, -1, true)
-	draw_circle(center, radius, DOT_RED, true, -1, true)
-	draw_arc(center, radius - 1.0, PI, TAU, 24, Color("e06942"), 1.2, true)
-	var f := UiPalette.cjk_font_bold()
-	var s := dot_text(n)
-	var px := 12 if s.length() == 1 else 10
-	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	draw_string(f, center + Vector2(-w * 0.5, px * 0.36), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color.WHITE)
 
 
 func _idle_mouse_filter() -> Control.MouseFilter:

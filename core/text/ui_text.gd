@@ -2412,7 +2412,7 @@ const TEXT := {
 	"level.echo_faster": {"zh": "元素回响间隔 −1 秒，最短 %d 秒（现在 %d 秒）", "en": "Element echo interval −1 s, down to %d s (now %d s)"},
 	"level.echo_stacks": {"zh": "元素回响多 1 层（现在 %d 层）", "en": "Element echo adds 1 more (now %d)"},
 	"level.next_search": {"zh": "下一个搜索点多搜 1 次", "en": "Your next search spot gives 1 extra search"},
-	"hud.level": {"zh": "Lv.%d", "en": "Lv.%d"},
+	"hud.level": {"zh": "Lv.%s", "en": "Lv.%s"},
 	"hud.level_xp": {"zh": "经验值 %d / %d", "en": "XP %d / %d"},
 	"hud.level_max": {"zh": "满级", "en": "Max level"},
 	"hud.level_pending": {"zh": "待选 %d", "en": "%d to pick"},
