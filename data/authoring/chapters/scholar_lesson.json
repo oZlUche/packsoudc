@@ -1,0 +1,23 @@
+{
+  "id": "scholar_lesson",
+  "profile": "shared",
+  "display_name": "学者的调查",
+  "display_names": {
+    "en": "The Scholar’s Survey"
+  },
+  "map_source": {
+    "mode": "PRESET",
+    "preset_path": "res://data/maps/scholar_lesson.json"
+  },
+  "order": 40,
+  "requires_unlock": "prologue2_done",
+  "node_rules": "scholar_lesson",
+  "bag_pool": "",
+  "characters": [
+    "brutus"
+  ],
+  "allow_carry_in": false,
+  "auto_spawn": true,
+  "closing_extract": false,
+  "opening_qual_pick": false
+}

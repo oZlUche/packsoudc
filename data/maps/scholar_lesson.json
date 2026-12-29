@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "layout_kind": "line",
+  "layout_meta": {},
+  "nodes": [
+    {
+      "id": 0,
+      "type": "spawn",
+      "danger": 0,
+      "zone": 0,
+      "tier": 0,
+      "content_seed": 100,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 0,
+        "row": 1
+      }
+    },
+    {
+      "id": 1,
+      "type": "search",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "content_seed": 101,
+      "content": {
+        "event": "scholar_lesson_intro",
+        "search_max": 1,
+        "search_curve": [
+          0.0
+        ],
+        "search_done_event": "scholar_lesson_done"
+      },
+      "state": 0,
+      "layout": {
+        "col": 1,
+        "row": 1
+      }
+    },
+    {
+      "id": 2,
+      "type": "extract",
+      "danger": 0,
+      "zone": 0,
+      "tier": 2,
+      "content_seed": 102,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 2,
+        "row": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": 0,
+      "to": 1,
+      "directed": false,
+      "action_cost": 1
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "directed": false,
+      "action_cost": 1
+    }
+  ],
+  "entry_ids": [
+    0
+  ],
+  "goal_ids": [
+    2
+  ],
+  "zones": [],
+  "routes": []
+}

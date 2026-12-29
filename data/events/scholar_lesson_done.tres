@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_b4pxa"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_j3ws6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_hfejb"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_ahy5e"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_3lr7g"]
+
+[sub_resource type="Resource" id="Resource_f42cl"]
+script = ExtResource("3_hfejb")
+flag = &"scholar_field_observation"
+
+[sub_resource type="Resource" id="Resource_mchwx"]
+script = ExtResource("1_b4pxa")
+label = "交给学者"
+labels = {
+"en": "Hand Over the Record"
+}
+outcomes = Array[ExtResource("2_j3ws6")]([SubResource("Resource_f42cl")])
+
+[resource]
+script = ExtResource("5_3lr7g")
+id = &"scholar_lesson_done"
+title = "水痕记录"
+titles = {
+"en": "Water Mark"
+}
+text = "你记下了最高的水痕。学者收好笔记，答应随你出征。"
+texts = {
+"en": "You record the highest water mark. The scholar puts away the notebook and agrees to join your expeditions."
+}
+options = Array[ExtResource("1_b4pxa")]([SubResource("Resource_mchwx")])

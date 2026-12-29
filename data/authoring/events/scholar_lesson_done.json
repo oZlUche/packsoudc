@@ -1,0 +1,25 @@
+{
+  "id": "scholar_lesson_done",
+  "title": "水痕记录",
+  "titles": {
+    "en": "Water Mark"
+  },
+  "text": "你记下了最高的水痕。学者收好笔记，答应随你出征。",
+  "texts": {
+    "en": "You record the highest water mark. The scholar puts away the notebook and agrees to join your expeditions."
+  },
+  "options": [
+    {
+      "label": "交给学者",
+      "labels": {
+        "en": "Hand Over the Record"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "scholar_field_observation"
+        }
+      ]
+    }
+  ]
+}

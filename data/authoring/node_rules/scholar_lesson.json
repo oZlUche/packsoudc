@@ -1,0 +1,14 @@
+{
+  "id": "scholar_lesson",
+  "display_name": "学者调查",
+  "search": {
+    "max_searches": 1,
+    "items_per_search": [
+      0,
+      0
+    ],
+    "encounter_curve": [
+      0.0
+    ]
+  }
+}

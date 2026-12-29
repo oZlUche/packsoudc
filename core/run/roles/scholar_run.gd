@@ -8,7 +8,7 @@ const UNLOCK := &"scholar_field_observation"
 
 
 func unlocked(flow: GameFlow) -> bool:
-	return flow.meta != null and flow.meta.has_unlock(UNLOCK)
+	return flow.meta != null and (flow.meta.has_unlock(UNLOCK) or flow.meta.flag(UNLOCK) > 0)
 
 
 func search_opened(run: RunState, session: SearchSession) -> void:

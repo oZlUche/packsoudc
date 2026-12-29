@@ -1,0 +1,30 @@
+{
+  "id": "scholar_lesson_intro",
+  "title": "学者的笔记",
+  "titles": {
+    "en": "The Scholar’s Notebook"
+  },
+  "text": "学者指了指石阶上的水痕。「记下水痕到了哪一级。下次来，我们就知道水涨了多少。」",
+  "texts": {
+    "en": "The scholar points to the water stains on the steps. “Mark the highest stain. Next time, we’ll know how far the water rose.”"
+  },
+  "options": [
+    {
+      "label": "调查",
+      "labels": {
+        "en": "Survey"
+      },
+      "outcomes": [
+        {
+          "type": "open_search"
+        }
+      ]
+    },
+    {
+      "label": "离开",
+      "labels": {
+        "en": "Leave"
+      }
+    }
+  ]
+}
