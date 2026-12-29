@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | ROLE-EVENT-01 | 第五节第 1 步：出现规则（第一节）和占星师这一则（第三节） | 写本方案的线程 | `claude/project-thread-a2in6w` | 第 1 步已入 main #3602，试玩反馈已入 main #3639 |
 >
-> | [ROLE-EVENT-01-BRUTUS](../collaboration/推进/发布/ROLE-EVENT-01-BRUTUS.md) | 第四节布鲁图斯「没人搬得动」首版：遇到事件、三选一、领取武器 | Claude Desktop 原专属事件线程（#3602） | `collab/role-event-01-brutus-r1` | 2026-12-29 已指定，待认领 |
+> | [ROLE-EVENT-01-BRUTUS](../collaboration/推进/发布/ROLE-EVENT-01-BRUTUS.md) | 第四节布鲁图斯「没人搬得动」首版：遇到事件、三选一、领取武器 | Claude Desktop 原专属事件线程（#3602） | `claude/project-thread-a2in6w`（本线程只能推这一条，代替卡上的 `collab/role-event-01-brutus-r1`） | 2026-12-29 已认领，开发中 |
 >
 > 未接：布鲁图斯的其余选项和第四节其余九名角色。[标注规则](../collaboration/推进/多线程接单方案.md#claim-mark)
 
