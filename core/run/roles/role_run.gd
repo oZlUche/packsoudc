@@ -14,6 +14,7 @@ const ALL := {
 	&"gardener": "res://core/run/roles/gardener_run.gd",
 	&"collector": "res://core/run/roles/collector_run.gd",
 	&"scavenger": "res://core/run/roles/scavenger_run.gd",
+	&"scholar": "res://core/run/roles/scholar_run.gd",
 	&"astrologer": "res://core/run/roles/astrologer_run.gd",
 	&"mechanist": "res://core/run/roles/mechanist_run.gd",
 	&"marcus": "res://core/run/roles/marcus_run.gd",

@@ -49,3 +49,46 @@ static func _site(map: MapGraph, id: int) -> SearchSession:
 	node.type = &"search"
 	map.add_node(node)
 	return SearchSession.new(node, null, null, null)
+
+
+static func run_search_callback(t: TestCase) -> void:
+	t.begin("学者调查 · 搜索回调和经验账")
+	var r := preload("res://tests/run/test_scav_move_01.gd")._run()
+	r.character_id = &"scholar"
+	r.chapter = r.chapter.duplicate()
+	r.chapter.map_source = MapSource.new()
+	r.board = GridInventory.new(Vector2i(9, 9), 0, true)
+	var case_def := r.items.get_def(&"bag_leather").duplicate() as ItemDef
+	case_def.id = &"scholar_case"
+	var record_def := r.items.get_def(&"bandage").duplicate() as ItemDef
+	record_def.id = &"scholar_record_board"
+	var case_item := ItemInstance.create(case_def)
+	t.check(r.board.place(case_item, Vector2i.ZERO), "放入考察匣")
+	var level := LevelModule.of(r)
+	var before := level.xp
+	_search(r, _site(r.map, 1001))
+	t.check(not r.map.layout_meta.has(Observation.KEY), "匣内缺记录板不记")
+	var record := ItemInstance.create(record_def)
+	t.check(r.board.place(record, Vector2i.ZERO), "记录板放入匣内")
+	t.eq(r.board.whole_in(record.uid), case_item.uid, "记录板完整归匣")
+	_search(r, _site(r.map, 1002))
+	t.eq(r.map.layout_meta.get(Observation.KEY, []), [1002], "第一处普通搜索记入")
+	t.eq(level.xp, before, "第一处不发奖励")
+	_search(r, _site(r.map, 1003))
+	t.eq(level.xp, before + 10.0 * level.mult(), "第二处正式回调计入基础经验")
+	_search(r, _site(r.map, 1004))
+	t.eq(level.xp, before + 10.0 * level.mult(), "第三处不重复发奖")
+	r.dispose()
+
+
+static func _search(r: RunState, session: SearchSession) -> void:
+	r.travel.current_id = session.node.id
+	session.rng = RandomNumberGenerator.new()
+	session.rng.seed = 1
+	session.items = r.items
+	session.rules = SearchRules.new()
+	session.node.content["search_max"] = 2
+	session.node.content["search_curve"] = []
+	session.given = [&"bandage"]
+	RoleRun.of(r).search_opened(r, session)
+	session.search()
