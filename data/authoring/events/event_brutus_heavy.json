@@ -1,0 +1,72 @@
+{
+  "id": "event_brutus_heavy",
+  "title": "没人搬得动",
+  "titles": {
+    "en": "Nobody Can Lift It"
+  },
+  "text": "四个人围着它看了一上午。",
+  "texts": {
+    "en": "Four people have stood around it all morning, looking."
+  },
+  "options": [
+    {
+      "label": "扛走{reward_name}",
+      "labels": {
+        "en": "Carry off the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_heavy_item",
+          "odds": {
+            "0": 5,
+            "1": 20,
+            "2": 40,
+            "3": 25,
+            "4": 10
+          },
+          "key": "heavy"
+        }
+      ]
+    },
+    {
+      "label": "扛走{reward_name}",
+      "labels": {
+        "en": "Carry off the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_heavy_item",
+          "odds": {
+            "0": 5,
+            "1": 20,
+            "2": 40,
+            "3": 25,
+            "4": 10
+          },
+          "slot": 1,
+          "key": "heavy"
+        }
+      ]
+    },
+    {
+      "label": "扛走{reward_name}",
+      "labels": {
+        "en": "Carry off the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_heavy_item",
+          "odds": {
+            "0": 5,
+            "1": 20,
+            "2": 40,
+            "3": 25,
+            "4": 10
+          },
+          "slot": 2,
+          "key": "heavy"
+        }
+      ]
+    }
+  ]
+}

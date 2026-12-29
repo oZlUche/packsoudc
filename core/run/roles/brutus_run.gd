@@ -20,6 +20,10 @@ func card_art() -> String:
 	return "level/card_vitality"
 
 
+func own_events(_promised: bool) -> Array[StringName]:
+	return [&"event_brutus_heavy"]
+
+
 #region 开战
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := BrutusBattle.of(spec)

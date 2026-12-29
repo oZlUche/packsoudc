@@ -77,7 +77,7 @@
 
 <a id="current-queues"></a>
 
-**2026-12-29 · Claude Desktop 新单**　[ROLE-EVENT-01-BRUTUS · 没人搬得动](发布/ROLE-EVENT-01-BRUTUS.md) 由Claude Desktop 原专属事件线程（#3602）接续，2026-12-29 已认领，分支 `claude/project-thread-a2in6w`。
+**2026-12-29 · Claude Desktop 新单**　[ROLE-EVENT-01-BRUTUS · 没人搬得动](发布/ROLE-EVENT-01-BRUTUS.md) 由Claude Desktop 原专属事件线程（#3602）接续，2026-12-29 首版已交件，等整合合入，分支 `claude/project-thread-a2in6w`。
 
 **2026-12-23 核对后的队列**　一到四线正在合 P06、P07 分支，合完再接新卡。五线和云端会话已停，不再派单。
 
