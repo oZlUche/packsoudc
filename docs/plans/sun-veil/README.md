@@ -1,6 +1,7 @@
 # 太阳神殿 · 柱廊与帷幕
 
 > **设计已交件 · Codex 视听**　S1 续稿，分支 `codex/veil-cinch`。供审看，未改动正式游戏。
+> **已接手 · 2026-12-29 · S1 帷幕实装**　Codex 视听负责七种简化主纹、预绕束绳开场及音效接入信仰质变，分支 `codex/faith-veil-live`。
 
 [有声开场](sun-veil.mp4) · [左侧束绳慢放，无声](cinch-slow.mp4) · [单独音效](veil.wav)
 
