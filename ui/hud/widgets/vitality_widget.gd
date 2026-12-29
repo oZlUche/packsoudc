@@ -1,7 +1,7 @@
 ## 顶栏固定宽度，按上限切换单排、双排、数字。栏外保留自由排版。
 extends HudWidget
 
-const BAR_SIZE := Vector2(130, 42)
+const BAR_SIZE := Vector2(154, 46)
 const BAR_COLS := 6
 const BAR_GAP := 2.0
 
@@ -66,8 +66,10 @@ func _numeric() -> bool:
 func cell_size() -> float:
 	if in_bar:
 		if _numeric() or _hearts.x <= 4:
-			return HEART_LARGE
-		return 20.0 if _hearts.x <= BAR_COLS else 19.0
+			return 32.0
+		if _hearts.x == 5:
+			return 28.0
+		return 24.0 if _hearts.x == BAR_COLS else 22.0
 	var s := heart_size()
 	var rows := grid().y
 	if rows <= FULL_ROWS:

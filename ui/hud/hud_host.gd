@@ -29,7 +29,7 @@ const BAR_PAD := 4.0
 ## 没有栏时三个槽退回哪个锚点
 const BAR_FALLBACK := {"bar_left": "top_left", "bar_center": "top", "bar_right": "top_right", "bar_growth": "top"}
 ## 382：日晷右边那一组离日晷多远
-const GROWTH_GAP := 58.0
+const GROWTH_GAP := 64.0
 const HudBarScript := preload("res://ui/hud/widgets/hud_bar.gd")
 
 var layout: HudLayout = null
@@ -304,12 +304,12 @@ func arrange() -> void:
 		bar.position = Vector2.ZERO
 		bar.size = Vector2(size.x, _bar_h)
 		var center_right := -1.0
-		var cut_gap := HudBarScript.divider_gap()     # 473：左槽的件之间、右槽前面各一道竖刻槽
+		var cut_gap := HudBarScript.divider_gap()     # 473：左槽的件之间、右槽前面各一根石柱
 		var cuts: Array[float] = []
 		for key in order:
 			var a := String(groups[key]["anchor"])
 			if HudLayout.in_bar(a) and a != HudLayout.BAR_GROWTH:
-				_place_group(groups[key], _bar_frame(), HudLayout.BAR_ANCHORS[a], cut_gap if a == "bar_left" else 0.0, cuts)
+				_place_group(groups[key], _bar_frame(), HudLayout.BAR_ANCHORS[a], _left_gap(groups[key], cut_gap) if a == "bar_left" else 0.0, cuts)
 				if a == "bar_right" and cut_gap > 0.0:
 					var left_x := INF
 					for ln in groups[key]["lines"]:
@@ -330,9 +330,18 @@ func arrange() -> void:
 				_place_group(groups[key], growth, HudLayout.BAR_ANCHORS[HudLayout.BAR_GROWTH], cut_gap if not HudBarScript.plate_meta().is_empty() else 0.0)
 		if bar.has_method("set_dividers"):
 			var plates := _plates_for(groups)
-			if not plates.is_empty():     # 有石牌：件与件已经分开，只留右边按钮前面那道刻槽
-				cuts = cuts.filter(func(x: float) -> bool: return x > size.x * 0.5)
-			bar.call("set_dividers", cuts)
+			var clear: Array[float] = []
+			for cut in cuts:
+				if absf(cut - roundf(size.x * 0.5)) < 136.0:
+					continue     # 日晷底座下凸，不让普通柱头穿过它
+				if _column_fits(cut, 14.0, plates) and clear.all(func(c: float) -> bool: return absf(cut - c) >= 28.0):
+					clear.append(cut)
+			var dial_columns: Array[float] = []
+			for side: float in [-1.0, 1.0]:
+				var x := roundf(size.x * 0.5) + side * HudBarScript.DIAL_COLUMN_OFFSET
+				if _column_fits(x, 16.0, plates) and clear.all(func(c: float) -> bool: return absf(x - c) > 32.0):
+					dial_columns.append(x)
+			bar.call("set_dividers", clear, dial_columns)
 			bar.call("set_plates", plates)
 	_place_xp_bar()
 	# 再摆右边那一条，量出它占多宽；其余的在剩下那块里摆
@@ -351,7 +360,37 @@ func arrange() -> void:
 	arranged.emit()
 
 
-## 左槽与成长组里每件读数一块石牌（右槽是按钮，自己有底；空着的信仰槽不垫）
+## 左槽的件隔多远：平时 [param gap]；整排会碰到日晷时一起收窄，停在晷盘外沿（16:10 的船骸图五件全亮就放不下）
+func _left_gap(g: Dictionary, gap: float) -> float:
+	var cd: HudWidget = widgets.get(&"countdown", null)
+	if gap <= 0.0 or cd == null or not cd.visible or not cd.in_bar:
+		return gap
+	var room := size.x * 0.5 - HudBarScript.dial_bottom() - BAR_PAD - bar_side()     # 晷盘是半圆，往下伸多少就往旁边伸多少
+	for ws: Array in (g["lines"] as Dictionary).values():
+		if ws.size() < 2:
+			continue
+		var wide := 0.0
+		for w: HudWidget in ws:
+			wide += w.get_combined_minimum_size().x
+		gap = minf(gap, floorf((room - wide) / (ws.size() - 1)))
+	return maxf(gap, GAP)
+
+
+## 窄屏、换行或自定义摆位时，柱头给读数和石牌让路。
+func _column_fits(x: float, half_width: float, plates: Array[Rect2]) -> bool:
+	var slot := Rect2(x - half_width, 4, half_width * 2, 60)
+	if slot.position.x < bar_side() or slot.end.x > size.x - bar_side():
+		return false
+	for w: HudWidget in widgets.values():
+		if w.in_bar and w.visible and slot.intersects(w.get_rect()):
+			return false
+	for plate in plates:
+		if slot.intersects(plate):
+			return false
+	return true
+
+
+## 左槽读数直接刻在石面上，成长组保留石牌（右槽是按钮，自己有底；空着的信仰槽不垫）
 func _plates_for(groups: Dictionary) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var m := HudBarScript.plate_meta()
@@ -360,7 +399,7 @@ func _plates_for(groups: Dictionary) -> Array[Rect2]:
 	var pad := float(m.get("pad", 10))
 	var high := float(m.get("height", 48))
 	for g in groups.values():
-		if String(g["anchor"]) not in ["bar_left", HudLayout.BAR_GROWTH]:
+		if String(g["anchor"]) != HudLayout.BAR_GROWTH:
 			continue
 		for ws in (g["lines"] as Dictionary).values():
 			for w in ws:
@@ -392,7 +431,7 @@ func _place_xp_bar() -> void:
 	xp.size = Vector2(size.x, xp.get_combined_minimum_size().y)
 	var bar := _bar()
 	if bar != null and xp.get_index() > bar.get_index():
-		move_child(xp, bar.get_index())     # 排在栏底下：日晷底座（栏皮画的）压在条上
+		move_child(xp, bar.get_index())     # 排在栏底下：独立日晷压在条上
 
 
 ## 一组的行（按 line 排好）与整组多大
@@ -417,7 +456,7 @@ func _rows(g: Dictionary, gap: float = 0.0) -> Array:
 
 
 ## 把一组按 [param pivot] 对齐摆进 [param frame]（锚点的那块，或者顶端栏的一个槽）
-## 473：[param gap] 大于 0 时同一行的件按这个间距排，间缝中线记进 [param cuts]（顶端栏的竖刻槽）
+## 473：[param gap] 大于 0 时同一行的件按这个间距排，间缝中线记进 [param cuts]（顶端栏的石柱）
 func _place_group(g: Dictionary, frame: Rect2, pivot: Vector2, gap: float = 0.0, cuts: Array[float] = []) -> void:
 	var got := _rows(g, gap)
 	var rows: Array = got[0]

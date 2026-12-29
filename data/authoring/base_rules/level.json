@@ -2158,10 +2158,10 @@
       "max": 3,
       "weight": 0.8,
       "after": "card_collector_wealth",
-      "role_text": "战前可以消耗一部分金币，造成等量的【真实伤害】。可选的比例依次开放：10% / 25% / 50%。",
-      "role_text_en": "Before a battle, you may spend part of your gold to deal that much true damage. Shares open in turn: 10% / 25% / 50%.",
-      "role_note": "也可以不花。",
-      "role_note_en": "Spending nothing is fine too."
+      "role_text": "下次开战时，对手受到【真实伤害】。伤害为消费金币的 10% / 25% / 50%。",
+      "role_text_en": "At the start of your next battle, deal true damage equal to 10% / 25% / 50% of gold spent.",
+      "role_note": "商品按净支出计算，退款扣除。",
+      "role_note_en": "Sales offset purchases. Refunds reduce spending."
     },
     "card_collector_squander": {
       "kind": "explore",

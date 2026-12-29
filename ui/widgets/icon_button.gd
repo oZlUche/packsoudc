@@ -33,6 +33,10 @@ var art_dir: String = ""
 var _states: Dictionary = {}
 var _hover := false
 var _down := false
+var _turn_frames: Array[AtlasTexture] = []
+var _turn_progress := 0.0
+var _turn_tween: Tween
+const TURN_SECONDS := 0.32
 ## 开战战旗：可点的只有旗面（按图里的像素，空 = 整张图都能点）
 var hit_rect := Rect2()
 ## 473：整图按钮的图按几倍画（顶端栏新皮是 2 倍图，显示一半：0.5）；按钮大小 = 图 × 这个数
@@ -89,6 +93,9 @@ func set_art(p_icon_id: String, p_fallback: String, tooltip: String) -> void:
 	icon_id = p_icon_id
 	fallback = p_fallback
 	tooltip_text = tooltip
+	if _turn_tween != null:
+		_turn_tween.kill()
+	_turn_frames.clear()
 	_states.clear()
 	for st in ["", "_hover", "_pressed", "_disabled"]:
 		var path: String = art_dir + p_icon_id + st + ".png"
@@ -106,8 +113,37 @@ func state() -> String:
 	return "_pressed" if _down else ("_hover" if _hover else "")
 
 
+## 横排方帧，从合拢到展开。鼠标折返时保留当前位置与播放速度。
+func set_hover_strip(strip: Texture2D) -> void:
+	_turn_frames.clear()
+	var side := strip.get_height()
+	@warning_ignore("integer_division")
+	var count := strip.get_width() / side
+	for i in range(count):
+		var frame := AtlasTexture.new()
+		frame.atlas = strip
+		frame.region = Rect2(i * side, 0, side, side)
+		_turn_frames.append(frame)
+	_show_turn(1.0 if _hover else 0.0)
+
+
+func _show_turn(progress: float) -> void:
+	_turn_progress = progress
+	_sync_state()
+
+
 func _set_hover(on: bool) -> void:
 	_hover = on
+	if not _turn_frames.is_empty():
+		if _turn_tween != null:
+			_turn_tween.kill()
+		var target := 1.0 if on else 0.0
+		var duration := absf(target - _turn_progress) * TURN_SECONDS
+		if duration > 0.0 and is_inside_tree():
+			_turn_tween = create_tween().set_ignore_time_scale(true)
+			_turn_tween.tween_method(_show_turn, _turn_progress, target, duration)
+		else:
+			_turn_progress = target
 	_sync_state()
 
 
@@ -119,6 +155,9 @@ func _set_down(on: bool) -> void:
 func _sync_state() -> void:
 	if _tex == null:
 		icon = null
+		return
+	if not _turn_frames.is_empty() and not disabled and not _down:
+		icon = _turn_frames[roundi(_turn_progress * (_turn_frames.size() - 1))]
 		return
 	icon = _states.get("_disabled" if disabled and _states.has("_disabled") else state(), _tex)
 

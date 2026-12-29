@@ -1,4 +1,4 @@
-## 个人质变在凿开的石面上选牌，信仰质变进入开着门的神殿。普通升级沿用窗口。
+## 个人质变在凿开的石面上选牌，信仰质变拉开神殿帷幕。普通升级翻开记录册。
 ## STARS 保留原场景标识，供等级条与卡框识别个人质变。
 class_name PickBackdrop
 extends Control
@@ -7,7 +7,20 @@ const TEMPLE := &"temple"
 const STARS := &"stars"
 const GABLE := 74.0
 const SKY := 30.0
-const STONE_ART := preload("res://assets/ui/level/pick_stone.png")
+## 记录册下沿留多宽。牌下面还有字和键时多留一截，都收在下面那条装饰线以上（CHK-1225-101）
+const PAGE_FOOT := 94
+const PAGE_FOOT_LINE := 156
+const Journal = preload("res://ui/game/journal/stage.gd")
+var _journal: Journal
+static var _opened := ""
+const StoneStage = preload("res://ui/game/carve/stage.gd")
+const FaithVeil = preload("res://ui/game/veil/stage.gd")
+var _veil: FaithVeil
+static var _unveiled := ""
+var _stone: StoneStage
+var _motion: bool
+## 放过雕石开场的那一次选牌：点进小页再回来、收起再打开都不重放（CHK-1225-95）
+static var _carved := ""
 const TEMPLE_ART := preload("res://assets/ui/level/pick_temple.png")
 const GOLD := Color("d9b670")
 
@@ -15,13 +28,13 @@ var panel: LevelPickPanel
 var frame: OverlayFrame
 var _slab_box: StyleBox
 var _pads: Array[int] = []
-var _glow: GradientTexture2D
 var _drawn := {}
 
 
-func _init(p_panel: LevelPickPanel, p_frame: OverlayFrame) -> void:
+func _init(p_panel: LevelPickPanel, p_frame: OverlayFrame, motion := false) -> void:
 	name = "PickBackdrop"
 	panel = p_panel
+	_motion = motion
 	frame = p_frame
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -31,20 +44,11 @@ func _init(p_panel: LevelPickPanel, p_frame: OverlayFrame) -> void:
 	_slab_box = frame.get_theme_stylebox("panel")
 	for side in ["left", "top", "right", "bottom"]:
 		_pads.append(frame.content.get_theme_constant("margin_" + side))
-	var fade := Gradient.new()
-	fade.set_color(0, Color.WHITE)
-	fade.set_color(1, Color(1, 1, 1, 0))
-	_glow = GradientTexture2D.new()
-	_glow.gradient = fade
-	_glow.fill = GradientTexture2D.FILL_RADIAL
-	_glow.fill_from = Vector2(0.5, 0.5)
-	_glow.fill_to = Vector2(1.0, 0.5)
-	_glow.width = 256
-	_glow.height = 256
 
 
 func _ready() -> void:
 	panel.dressed.connect(_follow)
+	panel.sort_children.connect(_fit_page)     # 键和试用那几块是窗口摆好以后才露出来的
 	_follow()
 
 
@@ -55,11 +59,80 @@ func _process(_delta: float) -> void:
 
 
 func _follow() -> void:
+	if panel.look == STARS:
+		var pick := _pick_key()
+		var fresh := pick != _carved
+		_carved = pick
+		if _stone == null:
+			_stone = StoneStage.new(frame)
+			add_child(_stone)
+			if _motion and fresh:
+				_stone.play()
+	elif _stone != null:
+		_stone._stop()
+		_stone.hide()
+		_stone.queue_free()
+		_stone = null
+	_follow_veil()
 	var on := panel.look != &""
 	visible = on
-	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if on else _slab_box)
+	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if on or panel.journal else _slab_box)
 	UiTheme.margins(frame.content, 0 if on else _pads[0], 0 if on else _pads[1], 0 if on else _pads[2], 0 if on else _pads[3])
+	_follow_journal()
 	queue_redraw()
+
+
+func _fit_page() -> void:
+	if not panel.journal:
+		return
+	var foot := PAGE_FOOT_LINE if panel.has_foot() else PAGE_FOOT
+	if foot != frame.content.get_theme_constant("margin_bottom") or frame.content.get_theme_constant("margin_top") != 82:
+		UiTheme.margins(frame.content, 72, 82, 14, foot)
+
+
+func _follow_journal() -> void:
+	var pick := _pick_key() if panel.journal else ""
+	_fit_page()
+	if _journal != null:
+		if _journal.key == pick:
+			return
+		_journal.finish()
+		_journal.hide()
+		_journal.queue_free()
+		_journal = null
+	if pick.is_empty():
+		return
+	_journal = Journal.new(frame, pick)
+	frame.add_child(_journal)
+	frame.move_child(_journal, 0)
+	if _motion and _opened != pick:
+		_journal.play(get_parent())
+	_opened = pick
+
+
+func _follow_veil() -> void:
+	var faith := panel.level.god() if panel.look == TEMPLE else &""
+	var pick := _pick_key() + "|" + String(faith) if FaithVeil.PALETTES.has(faith) else ""
+	if _veil != null:
+		if _veil.key == pick:
+			return
+		_veil.finish()
+		_veil.hide()
+		_veil.queue_free()
+		_veil = null
+	if pick.is_empty():
+		return
+	_veil = FaithVeil.new(faith, pick, panel.grand)
+	add_child(_veil)
+	if _motion and pick != _unveiled:
+		_veil.play()
+	_unveiled = pick
+
+
+## 哪一局的第几次选牌。升级、刷新、删牌都不算换了一次
+func _pick_key() -> String:
+	var lv := panel.level
+	return "%d|%d|%d|%d|%d" % [lv.run_state().get_instance_id() if lv.run_state() != null else 0, lv.qual_done, lv.picks_done, lv.sacrifice_due(), int(lv.god_state.get(LevelModule.REPICK_QUAL, 0))]
 
 
 func _draw() -> void:
@@ -67,24 +140,19 @@ func _draw() -> void:
 	_drawn = at
 	var back := get_global_transform().affine_inverse()
 	var temple := panel.look == TEMPLE
-	# 两侧门扇和下沿工具要同时看得见，整张画随窗口铺开。
-	draw_texture_rect(TEMPLE_ART if temple else STONE_ART, Rect2(Vector2.ZERO, size), false)
-	var steps: Rect2 = back * (at["steps"] as Rect2)
-	if temple:
-		if not panel.grand:
-			for r: Rect2 in at["cards"]:
-				_shrine(back * r)
-		var seal := UiTheme.art_cached("faith/" + String(panel.level.god()))
-		if seal != null and panel.steps.visible and steps.position.y >= 72:
-			draw_texture_rect(seal, Rect2(steps.get_center().x - 30, steps.position.y - 68, 60, 60), false)
-	if panel.steps.visible:
-		_light(Vector2(_now_x(steps), steps.get_center().y), Vector2.ONE * 62.0, Color("ffdf8f"), 0.85)
-
-
-## 现在这一级在那排里的横坐标
-func _now_x(steps: Rect2) -> float:
-	var s := panel.steps
-	return steps.get_center().x + (s.levels.find(s.current) - (s.levels.size() - 1) * 0.5) * LevelSteps.PITCH
+	# 两侧廊柱和下沿工具要同时看得见，整张画随窗口铺开。
+	if not temple:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.035,0.045,0.075,0.23))
+		return
+	draw_texture_rect(TEMPLE_ART, Rect2(Vector2.ZERO, size), false)
+	if not panel.grand:
+		for r: Rect2 in at["cards"]:
+			_shrine(back * r)
+		var head: Rect2 = back * (at["head"] as Rect2)
+		if head.size.y >= 60:
+			var seal := UiTheme.art_cached("faith/" + String(panel.level.god()))
+			if seal != null:
+				draw_texture_rect(seal, Rect2(head.get_center() - Vector2(30, 30), Vector2(60, 60)), false)
 
 
 ## 单排时按实际卡位画拱龛，多排开局留出行间空间。
@@ -116,8 +184,3 @@ static func _arch_points(r: Rect2) -> PackedVector2Array:
 		pts.append(Vector2(r.get_center().x + cos(a) * r.size.x * 0.5, r.position.y + rise + sin(a) * rise))
 	pts.append(r.end)
 	return pts
-
-
-## 一团光（或暗），[param radius] 横竖各多大
-func _light(at: Vector2, radius: Vector2, color: Color, alpha: float) -> void:
-	draw_texture_rect(_glow, Rect2(at - radius, radius * 2.0), false, Color(color, alpha))

@@ -1386,9 +1386,6 @@ const TEXT := {
 	"shop.invest_done": {"zh": "投入 %d 金", "en": "Invested %d gold"},
 	"shop.order": {"zh": "进货：%s", "en": "Stock: %s"},
 	"shop.order_tip": {"zh": "下一批货更容易出现这一类。点击更换", "en": "This kind shows up more in the next batch. Click to change"},
-	"role.throw_none": {"zh": "一掷千金 不投", "en": "Big Spender: none"},     # COLLECTOR-05
-	"role.throw_pct": {"zh": "一掷千金 %d%%（%d 金）", "en": "Big Spender: %d%% (%d gold)"},
-	"role.throw_tip": {"zh": "开战时花掉这些金币，造成同样多的【真实伤害】。点击换一档，每场重新选", "en": "Spend this much gold when the fight starts to deal that much true damage. Click to change. Chosen anew each fight"},
 	"role.wealth_cost": {"zh": "本场花费 %d 金", "en": "Cost %d gold"},
 	"role.wealth_left": {"zh": "余 %d 金", "en": "%d gold left"},
 	"role.wealth_armor": {"zh": "开场护甲 %d", "en": "Opening armor %d"},
@@ -2412,7 +2409,7 @@ const TEXT := {
 	"level.echo_faster": {"zh": "元素回响间隔 −1 秒，最短 %d 秒（现在 %d 秒）", "en": "Element echo interval −1 s, down to %d s (now %d s)"},
 	"level.echo_stacks": {"zh": "元素回响多 1 层（现在 %d 层）", "en": "Element echo adds 1 more (now %d)"},
 	"level.next_search": {"zh": "下一个搜索点多搜 1 次", "en": "Your next search spot gives 1 extra search"},
-	"hud.level": {"zh": "Lv.%d", "en": "Lv.%d"},
+	"hud.level": {"zh": "Lv.%s", "en": "Lv.%s"},
 	"hud.level_xp": {"zh": "经验值 %d / %d", "en": "XP %d / %d"},
 	"hud.level_max": {"zh": "满级", "en": "Max level"},
 	"hud.level_pending": {"zh": "待选 %d", "en": "%d to pick"},

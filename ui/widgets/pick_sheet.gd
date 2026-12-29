@@ -5,6 +5,7 @@ class_name PickSheet
 extends BoxContainer
 
 const WIDTH := 336.0
+const SLIP_WIDTH := 304.0
 const GAP := 8
 const TITLE := 32
 const TERM_PAD := 12
@@ -19,9 +20,17 @@ var layer: Label
 var _page: VBoxContainer
 var _paper: PanelContainer
 var _terms: VBoxContainer
+var _progress := 0.0
+var _journal: bool
+var _width := WIDTH
 
 
-func _init(p_title: String, p_body: RichTextLabel, p_layer: String) -> void:
+func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := false) -> void:
+	_journal = journal
+	if journal:
+		_width = SLIP_WIDTH
+		p_body.custom_minimum_size.x = _width
+		p_body.set_meta(&"journal_slip", true)
 	name = "Sheet"
 	vertical = true
 	add_theme_constant_override("separation", GAP)
@@ -32,30 +41,42 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String) -> void:
 	box.set_content_margin_all(LevelPickPanel.TIP_PAD)
 	UiTheme.box_panel(_paper, box)
 	UiTheme.set_tone(_paper, UiTheme.TONE_LIGHT)
-	_paper.draw.connect(func(): PickCardTrim.paper(_paper))
+	if journal:
+		_paper.draw.connect(preload("res://ui/game/journal/slip.gd").paper.bind(_paper))
+	else:
+		_paper.draw.connect(func(): PickCardTrim.paper(_paper))
 	add_child(_paper)
 	_page = UiTheme.vbox(GAP)
 	_paper.add_child(_page)
-	title = UiTheme.make_display(p_title, TITLE)
+	title = UiTheme.make_display(p_title, 30 if journal else TITLE)
 	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true
-	title.custom_minimum_size.x = WIDTH
+	title.custom_minimum_size.x = _width
 	UiTheme.set_tone(title, UiTheme.TONE_LIGHT)
-	_page.add_child(title)
+	if journal:
+		var head := UiTheme.hbox(GAP)
+		head.name = "Header"
+		_page.add_child(head)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		title.custom_minimum_size.x = 0
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(title)
+	else:
+		_page.add_child(title)
 	var rule := PickCardTrim.Rule.new()
 	rule.name = "Rule"
-	rule.custom_minimum_size = Vector2(WIDTH, 8.0)
+	rule.custom_minimum_size = Vector2(_width, 8.0)
 	_page.add_child(rule)
 	body = p_body
 	UiTheme.set_tone(body, UiTheme.TONE_LIGHT)
 	_page.add_child(body)
-	value = UiTheme.rich_block(WIDTH, LevelPickPanel.BODY_SIZE, "")
+	value = UiTheme.rich_block(_width, LevelPickPanel.BODY_SIZE, "")
 	value.name = "Value"
 	UiTheme.set_tone(value, UiTheme.TONE_LIGHT)
 	_page.add_child(value)
 	LevelPickPanel.lay_body(body, LevelPickPanel.BODY_SIZE, value, LevelPickPanel.BODY_SIZE)
-	layer = UiTheme.make_label(p_layer, LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)
+	layer = UiTheme.make_label(p_layer, 30 if journal and p_layer.is_valid_ascii_identifier() else LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)     # 层数跟牌名一样大；「留到下一次」这类字照旧小一号
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -68,17 +89,33 @@ func add_plate(plate: Control) -> void:
 ## 收尾：细则、第几层，和这张牌里的关键词（`{id: {"name", "text"}}`，[method CardTerms.dict]）
 func finish(fine: String, terms: Dictionary) -> void:
 	if fine != "":
-		var note := UiTheme.make_wrapped(fine, FINE_SIZE, LevelPickPanel.LAYER_INK, WIDTH)
+		var note := UiTheme.make_wrapped(fine, FINE_SIZE, LevelPickPanel.LAYER_INK, _width)
 		note.name = "Fine"
-		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if _journal else HORIZONTAL_ALIGNMENT_CENTER
 		_page.add_child(note)
-	_page.add_child(layer)
+	if _journal and layer.get_combined_minimum_size().x < _width * 0.45:
+		_page.get_node("Header").add_child(layer)
+	else:
+		_page.add_child(layer)
 	_terms = UiTheme.vbox(GAP)
 	_terms.name = "Terms"
 	_terms.visible = not terms.is_empty()
 	add_child(_terms)
 	for id: String in terms:
-		_terms.add_child(_term(HoverTip.term_parts(terms, id)))
+		var plate := _term(HoverTip.term_parts(terms, id))
+		_terms.add_child(plate)
+		if _journal:
+			var short := terms.duplicate()
+			short[id] = terms[id].duplicate()
+			var text := String(short[id]["text"])
+			var end := RegEx.create_from_string(r"。|[.!?](?=\s|$)|\n").search(text)
+			if end != null:
+				short[id]["text"] = text.left(end.get_end()).strip_edges()
+			var label := plate.get_child(0) as RichTextLabel
+			label.set_meta(&"full", label.text)
+			label.set_meta(&"brief", HoverTip.term_parts(short, id)["bb"])
+			UiTheme.set_rich(label, label.get_meta(&"brief"))
+			plate.draw.connect(_draw_progress.bind(plate))
 	_quiet(self)
 
 
@@ -89,10 +126,15 @@ func _term(parts: Dictionary) -> PanelContainer:
 	box.bg_color = Color("2c2620")
 	box.border_color = PickCardTrim.BRONZE
 	box.set_border_width_all(1)
+	if _journal:
+		box.bg_color = Color("403329")
+		box.border_color = Color("bb8752")
+		box.border_width_left = 4
+		box.shadow_size = 5
 	box.set_content_margin_all(TERM_PAD)
 	UiTheme.box_panel(plate, box)
 	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
-	plate.add_child(UiTheme.rich_block(WIDTH + (LevelPickPanel.TIP_PAD - TERM_PAD) * 2.0, TERM_SIZE, String(parts["bb"])))
+	plate.add_child(UiTheme.rich_block(_width + (LevelPickPanel.TIP_PAD - TERM_PAD) * 2.0, 16 if _journal else TERM_SIZE, String(parts["bb"])))
 	return plate
 
 
@@ -105,17 +147,22 @@ static func _quiet(node: Node) -> void:
 
 ## 定字号：说明放不下 [param height] 就一号一号缩；关键词接在下面还放得下就接着，放不下另起一栏
 func fit(height: float) -> void:
-	LevelPickPanel.fit_name(title, WIDTH)
 	layer.visible = layer.text != ""
+	var room_for_title := _width
+	if layer.visible and layer.get_parent() == title.get_parent():
+		room_for_title -= layer.get_combined_minimum_size().x + GAP
+	LevelPickPanel.fit_name(title, room_for_title)
+	if _journal:
+		title.add_theme_font_size_override("font_size", mini(UiTheme.sz(30), title.get_theme_font_size(&"font_size")))
 	var now := find_child("NowText", true, false) as RichTextLabel
 	if now != null:
 		LevelPickPanel.lay_now(now, LevelPickPanel.NOW_SIZE)
-	var px := LevelPickPanel.BODY_SIZE
+	var px := 20 if _journal else LevelPickPanel.BODY_SIZE
 	LevelPickPanel.lay_body(body, px, value, px)
 	value.visible = value.text != ""
 	var room := height - LevelPickPanel.TIP_PAD * 2.0
 	var at := px
-	while at > LevelPickPanel.BODY_MIN and (_tall(_page) > room or (at > px - LevelPickPanel.BREAK_TRIES and _broken())):
+	while at > LevelPickPanel.BODY_MIN and (_tall(_page) > room or (not _journal and at > px - LevelPickPanel.BREAK_TRIES and _broken())):
 		at -= 1
 		LevelPickPanel.lay_body(body, at)
 	vertical = _tall(_page) + _terms_tall() <= room
@@ -141,3 +188,28 @@ func _terms_tall() -> float:
 ## 句子里放大的数字把一行撑过了宽，引擎自己又断了一次
 func _broken() -> bool:
 	return body.get_line_count() > body.get_parsed_text().count("\n") + 1
+
+
+func has_terms() -> bool:
+	return _terms != null and _terms.visible
+
+
+func pin_progress(progress: float) -> void:
+	_progress = progress
+	for plate in _terms.get_children():
+		plate.queue_redraw()
+
+
+func _draw_progress(plate: Control) -> void:
+	if _progress > 0.0:
+		HoverTip.draw_pin_line(plate, HoverTip.ring_points(Rect2(Vector2.ZERO, plate.size), _progress))
+
+
+func pin_terms(pinned: bool) -> void:
+	if not _journal or not has_terms():
+		return
+	pin_progress(0.0)
+	for plate in _terms.get_children():
+		var label := plate.get_child(0) as RichTextLabel
+		UiTheme.set_rich(label, label.get_meta(&"full" if pinned else &"brief"))
+	fit(get_viewport_rect().size.y - LevelPickPanel.TIP_EDGE * 2.0)

@@ -1,5 +1,4 @@
-## COLLECTOR-05 收藏家持金流的战前屏：一掷千金键默认不投、点一下换一档；下面那行写花费、余款、开场伤害；
-## 退回不扣钱；按「开战」只扣一次
+## COLLECTOR-05 战前显示自动累计的真实伤害，不要求选档。
 extends RefCounted
 
 const Setup := preload("res://tests/ui/test_setup_180.gd")
@@ -10,7 +9,7 @@ const PREFIX := "collector_wealth_ui"
 
 
 static func frame_prebattle(t: TestCase, root: Window) -> void:
-	t.begin("COLLECTOR-05 · 战前屏：选投几成、看花费和伤害、开战扣一次")
+	t.begin("COLLECTOR-05 · 战前屏：消费自动累计、开战不再扣款")
 	S.cleanup(PREFIX)
 	var game: Variant = Setup._game(root, PREFIX, false)
 	var f: GameFlow = game.flow
@@ -57,28 +56,13 @@ static func _check(t: TestCase, game: Variant) -> void:
 	for id: StringName in [W.WEALTH, W.GILDED]:
 		lv.taken[String(id)] = 1
 	lv.taken[String(W.THROW)] = 2
+	r.wallet.spend(200, &"collector_invest")
 	pre = _screen(game)
-	var key := pre.find_child("ThrowKey", true, false) as Button
+	t.check(pre.find_child("ThrowKey", true, false) == null, "拿牌后也无需选档")
 	var line := pre.find_child("CollectorWealth", true, false) as Label
-	t.check(key != null and line.visible, "拿了就有键和那一行")
-	if key == null:
-		return
-	t.eq(key.text, "一掷千金 不投", "默认不投")
-	t.check(line.text.contains("余 1000 金") and line.text.contains("开场物理伤害 50") and line.text.contains("开场护甲 30"), "写余款、物理、护甲：%s" % line.text)
-	key.pressed.emit()
-	t.eq(key.text, "一掷千金 10%（100 金）", "一下：10%")
-	key.pressed.emit()
-	t.check(line.text.contains("本场花费 250 金") and line.text.contains("余 750 金") and line.text.contains("真实伤害 250"), "两下 25%%：%s" % line.text)
-	key.pressed.emit()
-	t.eq(key.text, "一掷千金 不投", "三下转回不投（50% 还没开放）")
-	t.eq(r.wallet.balance, 1000, "选来选去不扣钱")
-	key.pressed.emit()
-	var paid := [0]
-	r.wallet.changed.connect(func(_b: int, d: int, why: StringName) -> void:
-		if why == W.THROW_REASON:
-			paid[0] -= d)
+	t.check(line.visible and line.text.contains("余 800 金") and line.text.contains("开场物理伤害 40") and line.text.contains("开场护甲 24") and line.text.contains("真实伤害 50"), "预览：%s" % line.text)
 	t.check(pre.start_battle(), "开战")
-	t.eq([paid[0], r.collector_throw], [100, 0], "扣一次 100，选档清掉")
+	t.eq(W.pending_damage(r), 0, "自动结算一次")
 	var me := r.events.last_battle["player"] as CombatantSpec
-	t.eq(CollectorBattle.lit(me)["wealth"], {"armor": 30, "physical": 50, "stake": 100}, "打的就是战前写的")
+	t.eq(CollectorBattle.lit(me)["wealth"], {"armor": 24, "physical": 40, "stake": 50}, "打的就是战前写的")
 	pre.free()

@@ -254,7 +254,10 @@ func _place_bands() -> void:
 func refresh(path: String = "") -> void:
 	if _dir == "" and flow != null:
 		_dir = flow.replays_dir()
-	_entries = RunReplays.list(_dir) if _dir != "" else [] as Array[Dictionary]
+	if _dir.is_empty():
+		_entries = []
+	else:
+		_entries = RunReplays.list(_dir)
 	UiTheme.clear_children(_list)
 	if _entries.is_empty():
 		_list.add_child(_label(UiText.t("replays.none"), 14, UiPalette.DIM))

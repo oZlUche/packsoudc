@@ -200,7 +200,8 @@ func wants_plate() -> bool:
 
 ## 子类可改：进出栏之后（日晷在栏里画在栏皮的晷面上）
 func _bar_changed() -> void:
-	pass
+	if id in [&"wallet", &"level"]:
+		UiTheme.carved_ink(_text, in_bar)
 
 
 ## 子类可改：教程挖洞指的那块（屏幕坐标）；默认就是这一件的包围盒

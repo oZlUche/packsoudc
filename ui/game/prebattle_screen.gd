@@ -56,10 +56,8 @@ const REHEARSAL_W := 300.0     # 一次一行，不折
 var _slip_btn: Button = null
 ## COLLECTOR-03 收藏家【私人商店】
 var _shop_btn: Button = null
-## COLLECTOR-05 收藏家【一掷千金】这一场投几成，和写花费、余款、开场伤害的那一行
+## COLLECTOR-05 收藏家花费、余款、开场伤害的那一行
 const CollectorWealth := preload("res://core/run/roles/collector_wealth.gd")
-var _throw_btn: Button = null
-var _throw_pct := 0
 var _wealth: Label = null
 const WEALTH_W := 340.0
 ## 256：偷袭（安德烈乌斯）的平石键（作者 15:49 定稿：和「退回」同一种四态整图 `battle/ambush_key*`，字由代码写）
@@ -415,11 +413,6 @@ func open(payload: Dictionary) -> void:
 			_detour_btn.name = "CollectorDetour"
 			leave.add_child(_detour_btn)
 		# COLLECTOR-05：那两行写在中间、和展柜那两行并排，键那几块不长高
-		if not CollectorWealth.tiers(flow.run).is_empty():
-			_throw_btn = _key("", cycle_throw)
-			_throw_btn.name = "ThrowKey"
-			_throw_btn.tooltip_text = UiText.t("role.throw_tip")
-			prep.add_child(_throw_btn)
 		_wealth = _wrapped("", 13, UiTheme.INK, minf(WEALTH_W, _middle_width()))
 		_wealth.name = "CollectorWealth"
 		_wealth.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -593,10 +586,7 @@ func start_battle() -> bool:
 	HudHost.hold_in(get_tree())     # 231 补充二：结算是同步算完的，顶栏等回放看完再变
 	var skills := flow.run.skills
 	skills.remedy_percent = _threshold
-	var run := flow.run
-	run.collector_throw = _throw_pct
 	var started := flow.start_battle()
-	run.collector_throw = 0
 	skills.remedy_percent = 0
 	return started
 
@@ -706,10 +696,7 @@ func ambush() -> String:
 	HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
 	var skills := flow.run.skills
 	skills.remedy_percent = _threshold
-	var run := flow.run
-	run.collector_throw = _throw_pct
 	why = flow.ambush_battle()
-	run.collector_throw = 0
 	skills.remedy_percent = 0
 	if why != "":
 		HudHost.release_in(get_tree(), false)
@@ -918,20 +905,10 @@ func _cycle_remedy() -> void:
 	_show_remedy()
 
 
-## COLLECTOR-05：【一掷千金】换一档（不投 → 10% → 25% → 50% → 不投，只有开放的）
-func cycle_throw() -> void:
-	var options: Array[int] = [0]
-	options.append_array(CollectorWealth.tiers(flow.run))
-	_throw_pct = options[(options.find(_throw_pct) + 1) % options.size()]
-	_show_wealth()
-
-
 func _show_wealth() -> void:
-	if _throw_btn != null:
-		_throw_btn.text = CollectorWealth.throw_text(flow.run, _throw_pct)
 	if _wealth == null:
 		return
-	_wealth.text = CollectorWealth.summary(flow.run, _throw_pct)
+	_wealth.text = CollectorWealth.summary(flow.run)
 	_wealth.visible = _wealth.text != ""
 
 
