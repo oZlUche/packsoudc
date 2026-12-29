@@ -116,7 +116,7 @@ const MAX_REGEN_ROWS := 4
 ## 给悬浮窗的几行：每秒消耗 / 回复、评级；289：下面两段「消耗来源」「回复来源」（[param names] uid → 名字，[method CombatantSpec.item_names]；没给按棋盘上那件取）
 static func describe(spec: CombatantSpec, names: Dictionary = {}) -> String:
 	var e := breakdown(spec)
-	var cap := StatMath.to_float(CombatantRuntime.from_spec(spec, 0).stat(BattleStats.MAX_STAMINA)) if spec != null else 0.0
+	var cap := StatMath.to_int(CombatantRuntime.from_spec(spec, 0).stat(BattleStats.MAX_STAMINA)) if spec != null else 0     # CHK-1225-94：和战前屏、开战同一种取整
 	var lines: Array[String] = [UiText.t("stat.stamina_tip") % [
 		rating_label(String(e["rating"])), e["cost"], e["regen"], "" if e["regen"] > 0.0 else UiText.t("stat.no_regen"), cap]]
 	if spec == null:
