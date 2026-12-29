@@ -100,5 +100,21 @@ func _level() -> void:
 		back.frame.move_child(art, 0)
 		art.setup(back.frame, p, kind)
 		await _shot(kind, 10)
+		if kind == "CA":
+			for style in ["leather", "plate", "silk"]:
+				var tags = []
+				for card in p._cards.get_children():
+					var ribbon = card.get_node("Ribbon")
+					ribbon.hide()
+					var tag = load(get_script().resource_path.get_base_dir() + "/tag.gd").new()
+					tag.position = Vector2(card.size.x / 2, 4)
+					tag.caption = ribbon.get_child(0).text
+					tag.style = style
+					card.add_child(tag)
+					tags.append(tag)
+				await _shot(style, 4)
+				for tag in tags:
+					tag.queue_free()
+				await _wait(2)
 		art.queue_free()
 		await _wait(2)

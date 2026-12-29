@@ -19,3 +19,9 @@
 ```bash
 HOME="$(mktemp -d)" godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 1600x900 -s "$PWD/docs/plans/ordinary-pick/preview.gd" -- /tmp/ordinary-preview level zh
 ```
+
+## C+A 分类标签试样
+
+[局部对照](tags.png)从上到下依次为[原标签](CA.jpg)、[缝线皮签](leather.jpg)、[黄铜嵌牌](plate.jpg)和[燕尾折带](silk.jpg)。皮签呼应皮封，嵌牌延续卡框的双线和菱形装饰，折带呼应右下角的书签。
+
+三版均把字号从 19 调到 23，固定使用背负、调息和安歇，只展示中文的探索、属性两类。局部对照取自整窗截图的前两张牌。
