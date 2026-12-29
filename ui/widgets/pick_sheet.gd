@@ -76,7 +76,7 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 	UiTheme.set_tone(value, UiTheme.TONE_LIGHT)
 	_page.add_child(value)
 	LevelPickPanel.lay_body(body, LevelPickPanel.BODY_SIZE, value, LevelPickPanel.BODY_SIZE)
-	layer = UiTheme.make_label(p_layer, 30 if journal else LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)
+	layer = UiTheme.make_label(p_layer, 30 if journal and p_layer.is_valid_ascii_identifier() else LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)     # 层数跟牌名一样大；「留到下一次」这类字照旧小一号
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 

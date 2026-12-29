@@ -751,6 +751,9 @@ static func lay_now(line: RichTextLabel, px: int) -> void:
 
 
 func _layer_text(cid: StringName) -> String:
+	var held := _held_text(cid)
+	if held != "":
+		return held
 	if journal:
 		return TextTemplate.roman_letters(level.count_of(cid) + 1)
 	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
@@ -759,8 +762,7 @@ func _layer_text(cid: StringName) -> String:
 		layer_text = UiText.t("level.layer_of") % [mini(level.count_of(cid) + 1, most), most]     # 作者 12-25：上限写在角标上，不进正文
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
-	var held := _held_text(cid)
-	return held if held != "" else layer_text
+	return layer_text
 
 
 ## 这张牌被夹住、留着：写在牌面上，不用指着才看见；没有 = 空
