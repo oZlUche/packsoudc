@@ -200,7 +200,18 @@ func wants_plate() -> bool:
 
 ## 子类可改：进出栏之后（日晷在栏里画在栏皮的晷面上）
 func _bar_changed() -> void:
-	pass
+	if id not in [&"wallet", &"level"]:
+		return
+	if in_bar:
+		_text.add_theme_color_override("font_color", Color("503620"))
+		_text.add_theme_color_override("font_shadow_color", Color("f6dfb8"))
+		_text.add_theme_constant_override("shadow_offset_x", 0)
+		_text.add_theme_constant_override("shadow_offset_y", 1)
+	else:
+		_text.remove_theme_color_override("font_color")
+		_text.remove_theme_color_override("font_shadow_color")
+		_text.remove_theme_constant_override("shadow_offset_x")
+		_text.remove_theme_constant_override("shadow_offset_y")
 
 
 ## 子类可改：教程挖洞指的那块（屏幕坐标）；默认就是这一件的包围盒

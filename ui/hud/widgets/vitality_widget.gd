@@ -1,7 +1,7 @@
 ## 顶栏固定宽度，按上限切换单排、双排、数字。栏外保留自由排版。
 extends HudWidget
 
-const BAR_SIZE := Vector2(130, 42)
+const BAR_SIZE := Vector2(154, 46)
 const BAR_COLS := 6
 const BAR_GAP := 2.0
 
@@ -66,8 +66,10 @@ func _numeric() -> bool:
 func cell_size() -> float:
 	if in_bar:
 		if _numeric() or _hearts.x <= 4:
-			return HEART_LARGE
-		return 20.0 if _hearts.x <= BAR_COLS else 19.0
+			return 32.0
+		if _hearts.x == 5:
+			return 28.0
+		return 24.0 if _hearts.x == BAR_COLS else 22.0
 	var s := heart_size()
 	var rows := grid().y
 	if rows <= FULL_ROWS:
@@ -127,11 +129,6 @@ func _draw_cell(at: Vector2, side: float, full: bool) -> void:
 		var texture := UiTheme.art_cached("hud/topbar2/heart_full" if full else "hud/topbar2/heart_empty")
 		if texture != null:
 			draw_texture_rect(texture, Rect2(at, Vector2.ONE * side), false)
-			if full:
-				# 切面落在心形内部，空心保留原本的深色。
-				draw_colored_polygon(PackedVector2Array([at + Vector2(0.5, 0.35) * side,
-					at + Vector2(0.87, 0.40) * side, at + Vector2(0.5, 0.84) * side]), Color("82251eb0"))
-				draw_arc(at + Vector2(0.30, 0.35) * side, side * 0.13, PI, 1.65 * PI, 8, Color("ffbe89"), 1.2, true)
 			return
 	UiPalette.draw_heart(self, at, side, UiPalette.HP if full else UiPalette.HEART_LOST)
 

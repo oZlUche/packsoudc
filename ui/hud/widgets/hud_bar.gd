@@ -1,16 +1,8 @@
 ## 166（作者定）：顶端栏 —— 横贯顶部的一条底。它本身不写字：栏里摆什么由布局里锚在 `bar_left / bar_center / bar_right` 的条目决定（[HudHost] 排），
 ## 所以「摆读数」时照样能把东西拖进拖出、换槽，栏自己也能藏。大小由宿主定（整屏宽 × 栏高）；宿主把它排成第一个子节点，垫在栏里的组件下面
 ##
-## 235（作者 2026-10-22「按推荐来」）：石刻栏皮 —— 浅色石刻一整条，图与数值在 `hud/topbar/`（`topbar.json`）：
-## 中间平铺段从日晷底座左右两边往外铺、只铺在两头之间；正中下半圆日晷底座（刻度在图里，扇面 / 指针 / 轴心归倒计时那件画，
-## 底座下凸压在地图上、不占布局高度）；两头最后盖上去。两头是真按钮（[IconButton] 三态，热区是那块凸起的石块）：
-## 左 = 本局菜单（等同 Esc），右 = 背包（右槽的小背包钮并进来了）。按下发 [signal end_pressed]，接到所在屏的 `hud_end(side)`。
-## 两头不进 150 的布局（不能拖、不能藏）
-## 作者 10-22 13:31「两头的浮雕和下方边缘重合了，扩张顶端栏的下缘」：石面 86 → 100，回纹带挪到 y 87～95 整条贯通；
-## 两头石块与读数仍在 y 8～78（[method band_margins] 按石块上下沿算，不按石面居中）
-## 473（作者 2026-12-12：排版 A + 浅色石刻，GPT 画分件）：新皮在 `hud/topbar2/`，2 倍图按 `art_scale` 0.5 画 —— 石面 64 + 线脚 8，
-## 横栏从 x 0 起整条平铺；日晷贴着屏幕上缘（作者 12-25，`dial.top` 0）、和栏是同一块石头：刻度刻在石面上，晷面是凹进石面的浅盆，外缘一圈凸起的绳纹；两头不再是石块，是两颗圆钮（左菜单、右背包）；
-## 组与组之间一道竖刻槽（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
+## 浅石横栏画上檐、柱子、两端器物和读数底牌。独立日晷由倒计时组件承载，压在横栏与经验槽前。
+## 两端是本局菜单和背包，不进可拖动布局。两倍图按 topbar.json 的 art_scale 缩放。
 extends HudWidget
 
 ## 两头按下：[constant LEFT] / [constant RIGHT]
@@ -23,7 +15,10 @@ const RIGHT := &"right"
 ## side → 那一头的按钮
 var _ends: Dictionary = {}
 var _meta: Dictionary = {}
-## 473：竖刻槽的横坐标（栏的坐标，槽的中线）
+## 分隔柱与日晷两侧共用素面托斯卡纳柱。
+const COLUMN := preload("res://assets/ui/hud/topbar2/columns.svg")
+const DIAL_COLUMN_OFFSET := 134.0
+var _dial_columns: Array[float] = []
 var _dividers: Array[float] = []
 var _plates: Array[Rect2] = []
 
@@ -54,7 +49,7 @@ func _init() -> void:
 		_ends[side] = b
 
 
-## 两头的圆钮（left / right）
+## 两头的器物（left / right）
 func end_key(side: StringName) -> Control:
 	return _ends.get(side, null)
 
@@ -96,48 +91,48 @@ static func art_scale() -> float:
 
 ## 石面 + 线脚多高（栏在布局里占的高；投影与日晷下凸不算）
 static func design_height() -> float:
-	return float(skin().get("design_height", 72))
+	return float(skin().get("design_height", 82))
 
 
-## 圆钮多大（设计像素）
+## 器物多大（设计像素）
 static func end_size() -> float:
 	return float((skin().get("ends", {}) as Dictionary).get("size", 56))
 
 
-## 圆钮中心离屏边多远
+## 器物中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
-	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 35)))
+	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 40)))
 
 
-## 栏里的组左右各让多宽：圆钮外沿 + 间隙
+## 栏里的组左右各让多宽：器物外沿 + 间隙
 static func side_inset() -> float:
 	return _end_center().x + end_size() * 0.5 + float(skin().get("gap", 12))
 
 
-## 栏里的组竖向居中的那一段的上、下留白（圆钮的上下沿：组跟圆钮一条中线）
+## 栏里的组竖向居中的那一段的上、下留白（器物的上下沿：组跟器物一条中线）
 static func band_margins() -> Vector2:
 	var c := _end_center()
 	var top := c.y - end_size() * 0.5
 	return Vector2(top, design_height() - (c.y + end_size() * 0.5))
 
 
-## 473：组与组之间的竖刻槽要让多宽（没有槽图 = 0，照普通间距排）
+## 组与组之间留给柱头的间距
 static func divider_gap() -> float:
 	var d: Dictionary = skin().get("divider", {})
-	return float(d.get("gap", 0.0)) if not d.is_empty() and UiTheme.has_art(SKIN + String(d.get("file", "divider"))) else 0.0
+	return float(d.get("gap", 0.0))
 
 
 ## 日晷底座下凸的石面下沿（栏的坐标；下面还有一截投影）。告示卷排在它下面
 static func dial_bottom() -> float:
-	return float((skin().get("dial", {}) as Dictionary).get("bottom", 172))
+	return float((skin().get("dial", {}) as Dictionary).get("bottom", 120))
 
 
 ## 日晷轴心（栏的坐标）
 func dial_pivot() -> Vector2:
 	var d: Dictionary = _meta.get("dial", {})
-	var p: Array = d.get("pivot", [122, 23])
-	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 122)) + float(p[0]), float(d.get("top", 0)) + float(p[1]))
+	var p: Array = d.get("pivot", [132, 0])
+	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 132)) + float(p[0]), float(d.get("top", 0)) + float(p[1]))
 
 
 ## 日晷的数（`topbar.json` 的 `dial`）
@@ -145,11 +140,12 @@ func dial_meta() -> Dictionary:
 	return _meta.get("dial", {})
 
 
-## 473：宿主摆完组以后给竖刻槽的位置（栏的坐标）
-func set_dividers(xs: Array[float]) -> void:
-	if xs == _dividers:
+## 473：宿主摆完组以后给分隔柱和日晷侧柱的位置（栏的坐标）
+func set_dividers(xs: Array[float], dial_columns: Array[float]) -> void:
+	if xs == _dividers and dial_columns == _dial_columns:
 		return
 	_dividers = xs.duplicate()
+	_dial_columns = dial_columns.duplicate()
 	queue_redraw()
 
 
@@ -214,66 +210,63 @@ func _place_ends() -> void:
 		b.position = (Vector2(cx, c.y) - b.size * 0.5).round()
 
 
-## 作者 2026-12-29：贴着屏幕上缘一条凸起的绳纹，到日晷两侧拐下来沿外缘绕一圈（拐弯和绕晷那段画在日晷底座图里，两头的花对得上）；
-## 桂叶填满绳子围出的那一条，茎尾压在绳子底下，左右对称
+## 去掉原图顶部透明区，只露出绳纹下方约七成。
 func _draw_rope(k: float) -> void:
 	var m: Dictionary = _meta.get("rope", {})
 	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
 	if tex == null:
 		return
 	var mid := roundf(size.x * 0.5)
-	var bend := float(m.get("bend_half", 121))
-	var ts := tex.get_size() * k     # 图顶 = 屏幕上缘，下面留着影子
-	var x := mid - bend
-	while x > 0.0:
-		x -= ts.x
-		draw_texture_rect(tex, Rect2(Vector2(x, 0.0), ts), false)
-	x = mid + bend
+	var ts := tex.get_size() * k * Vector2(1.25, 1.5)
+	var x := mid - ceilf(mid / ts.x) * ts.x
 	while x < size.x:
-		draw_texture_rect(tex, Rect2(Vector2(x, 0.0), ts), false)
+		draw_texture_rect(tex, Rect2(Vector2(x, -4.5), ts), false)
 		x += ts.x
-	var laurel := UiTheme.art_cached(SKIN + String(m.get("laurel", "laurel")))
-	if laurel == null:
-		return
-	var ls := laurel.get_size() * k
-	var at := Rect2(Vector2(-float(m.get("laurel_half", 112)), float(m.get("laurel_y", 7.5)) - ls.y * 0.5), ls)
-	for side: float in [1.0, -1.0]:
-		draw_set_transform(Vector2(mid, 0.0), 0.0, Vector2(side, 1.0))
-		draw_texture_rect(laurel, at, false)
-	draw_set_transform(Vector2.ZERO)
 
 
-## 横栏整条平铺 → 上缘绳纹 → 竖刻槽 → 日晷底座（2 倍图按 [method art_scale] 缩着画）；两头是子节点，画在上面
+## 凹槽用不透明的暖灰石色盖住底纹，檐下阴影和下沿切面分色平涂。
+func _draw_recess(foot: float) -> void:
+	draw_rect(Rect2(0, 5, size.x, 2), Color("513a28"))
+	draw_rect(Rect2(0, 7, size.x, 4), Color("97795b"))
+	draw_rect(Rect2(0, 11, size.x, foot - 16), Color("c5ae91"))
+	draw_rect(Rect2(0, foot - 5, size.x, 2), Color("755539"))
+	draw_rect(Rect2(0, foot - 3, size.x, 3), Color("ecd7ae"))
+
+
+func _draw_column(x: float) -> void:
+	draw_texture_rect(COLUMN, Rect2(Vector2(x - 14, 4), COLUMN.get_size() * art_scale()), false)
+
+
+## 柱脚嵌入下沿斜面，柱头压在上檐下。
 func _draw() -> void:
 	var k := art_scale()
+	const TRIM := 8.0
+	var foot := design_height() - TRIM
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
 	if tile != null:
 		var tw := tile.get_width() * k
-		var th := tile.get_height() * k
+		# 只取上檐和底部回纹，石壁增高时保持两端纹样原尺寸。
+		var trim_y := tile.get_height() - TRIM / k
 		var x := 0.0
 		while x < size.x:
 			var w := minf(tw, size.x - x)
-			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w / k, tile.get_height()))
+			draw_texture_rect_region(tile, Rect2(x, 0, w, 5), Rect2(0, 0, w / k, 5 / k))
+			draw_texture_rect_region(tile, Rect2(x, foot, w, TRIM), Rect2(0, trim_y, w / k, TRIM / k))
 			x += tw
-	_draw_rope(k)
-	var dm: Dictionary = _meta.get("divider", {})
-	var div := UiTheme.art_cached(SKIN + String(dm.get("file", "divider"))) if not dm.is_empty() else null
-	if div != null:
-		var ds := div.get_size() * k
-		for dx in _dividers:
-			draw_texture_rect(div, Rect2(Vector2(dx - ds.x * 0.5, float(dm.get("center_y", 32)) - ds.y * 0.5).round(), ds), false)
+	_draw_recess(foot)
+	for x in _dividers:
+		_draw_column(x)
+	for x in _dial_columns:
+		_draw_column(x)
 	_draw_plates(k)
-	var dial := UiTheme.art_cached(SKIN + String(dial_meta().get("file", "dial_base")))
-	if dial != null:
-		var x0 := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 122))
-		draw_texture_rect(dial, Rect2(x0, float(dial_meta().get("top", 0)), dial.get_width() * k, dial.get_height() * k), false)
+	_draw_rope(k)
 	super()
 
 
 static var _key_theme: Theme
 
 
-## 角色短键和抽屉沿用两端浮雕的切角与石色，按下时翻转上下沿的明暗。
+## 角色短键和抽屉直接刻在石壁上，按下时文字下移。
 static func style_key(button: Button) -> void:
 	if _key_theme == null:
 		_key_theme = _make_key_theme()
@@ -283,38 +276,32 @@ static func style_key(button: Button) -> void:
 static func _make_key_theme() -> Theme:
 	var t := Theme.new()
 	t.set_type_variation(UiTheme.BUTTON_DIM, "Button")
+	t.set_color("font_shadow_color", UiTheme.BUTTON_DIM, Color("f6dfb8"))
+	t.set_constant("shadow_offset_x", UiTheme.BUTTON_DIM, 0)
+	t.set_constant("shadow_offset_y", UiTheme.BUTTON_DIM, 1)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var down: bool = state in ["pressed", "hover_pressed"]
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color("c5a67c") if down else (Color("fff0c8") if state == "hover" else Color("ecd9b6"))
-		box.border_color = Color("886344")
-		box.set_border_width_all(1)
-		box.border_width_top = 3 if down else 1
-		box.border_width_bottom = 1 if down else 3
-		box.set_corner_radius_all(7)
-		box.corner_detail = 1
+		var box := StyleBoxEmpty.new()
 		box.set_content_margin_all(7)
 		box.content_margin_top = 7 if down else 5
 		box.content_margin_bottom = 5 if down else 7
 		t.set_stylebox(state, UiTheme.BUTTON_DIM, box)
-		var ink := Color("90795c") if state == "disabled" else Color("503521")
+		var ink := Color("412916") if down else Color("5d412b")
+		if state == "hover":
+			ink = Color("a65c0d")
+		elif state == "disabled":
+			ink = Color("91795a")
 		t.set_color("font_" + state + "_color" if state != "normal" else "font_color", UiTheme.BUTTON_DIM, ink)
 	return t
 
 
-## 菜单、回放、背包两侧的铜钉与成长石牌的菱形刻纹呼应。
+## 沿用原热区，卷轴、书和皮袋播放可倒放的悬停动画。
 static func fit_knob(button: IconButton) -> void:
 	button.art_scale = art_scale()
-	if button.has_art():
-		button.draw.connect(_draw_studs.bind(button))
-
-
-static func _draw_studs(button: IconButton) -> void:
-	var center := button.size * 0.5
-	if button.state() == "_pressed":
-		center.y += 2.0
-	for side: float in [-1.0, 1.0]:
-		var c := center + Vector2(side * 18.0, 0)
-		button.draw_colored_polygon(PackedVector2Array([c + Vector2.LEFT * 2, c + Vector2.UP * 3,
-			c + Vector2.RIGHT * 2, c + Vector2.DOWN * 3]), Color("86522e"))
-		button.draw_circle(c, 1.0, Color("f6ca7e"), true, -1, true)
+	match button.icon_id:
+		"knob_menu":
+			button.set_hover_strip(preload("res://assets/ui/hud/topbar2/menu_motion.png"))
+		"knob_bag":
+			button.set_hover_strip(preload("res://assets/ui/hud/topbar2/bag_motion.png"))
+		"knob_replay":
+			button.set_hover_strip(preload("res://assets/ui/hud/topbar2/replay_motion.png"))
