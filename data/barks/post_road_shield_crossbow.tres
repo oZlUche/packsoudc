@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_0ssic"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_hb6qg"]
+
+[sub_resource type="Resource" id="Resource_aqytj"]
+script = ExtResource("1_0ssic")
+key = &"open"
+text = "站在盾前面说话。"
+texts = {
+"en": "Talk from the far side of the shield."
+}
+
+[sub_resource type="Resource" id="Resource_668ll"]
+script = ExtResource("1_0ssic")
+key = &"status"
+text = "手别抖，别抖。"
+texts = {
+"en": "Steady, hands. Steady."
+}
+
+[sub_resource type="Resource" id="Resource_vj160"]
+script = ExtResource("1_0ssic")
+key = &"reaction"
+text = "驿站里可没教过这个！"
+texts = {
+"en": "They never taught us that at the post!"
+}
+
+[sub_resource type="Resource" id="Resource_42gjf"]
+script = ExtResource("1_0ssic")
+key = &"armor_break"
+text = "还有盾，不慌。"
+texts = {
+"en": "Still got the shield. No panic."
+}
+
+[sub_resource type="Resource" id="Resource_4eb40"]
+script = ExtResource("1_0ssic")
+key = &"hp_half"
+text = "你怎么还站着？"
+texts = {
+"en": "Why are you still standing?"
+}
+
+[sub_resource type="Resource" id="Resource_twdeh"]
+script = ExtResource("1_0ssic")
+key = &"hp_low"
+text = "盾好沉……"
+texts = {
+"en": "Shield's so heavy..."
+}
+
+[sub_resource type="Resource" id="Resource_nh052"]
+script = ExtResource("1_0ssic")
+key = &"foe_low"
+text = "上弦，最后一支。"
+texts = {
+"en": "Loaded. Last one."
+}
+
+[sub_resource type="Resource" id="Resource_kfvoh"]
+script = ExtResource("1_0ssic")
+key = &"win"
+text = "过路费，收下了。"
+texts = {
+"en": "Toll collected."
+}
+
+[sub_resource type="Resource" id="Resource_k62xy"]
+script = ExtResource("1_0ssic")
+key = &"lose"
+text = "这条路……让给你。"
+texts = {
+"en": "The road... is yours."
+}
+
+[resource]
+script = ExtResource("2_hb6qg")
+id = &"post_road_shield_crossbow"
+lines = Array[ExtResource("1_0ssic")]([SubResource("Resource_aqytj"), SubResource("Resource_668ll"), SubResource("Resource_vj160"), SubResource("Resource_42gjf"), SubResource("Resource_4eb40"), SubResource("Resource_twdeh"), SubResource("Resource_nh052"), SubResource("Resource_kfvoh"), SubResource("Resource_k62xy")])

@@ -1,0 +1,68 @@
+{
+  "id": "post_road_shield_crossbow",
+  "lines": [
+    {
+      "key": "open",
+      "text": "站在盾前面说话。",
+      "texts": {
+        "en": "Talk from the far side of the shield."
+      }
+    },
+    {
+      "key": "status",
+      "text": "手别抖，别抖。",
+      "texts": {
+        "en": "Steady, hands. Steady."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "驿站里可没教过这个！",
+      "texts": {
+        "en": "They never taught us that at the post!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "还有盾，不慌。",
+      "texts": {
+        "en": "Still got the shield. No panic."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "你怎么还站着？",
+      "texts": {
+        "en": "Why are you still standing?"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "盾好沉……",
+      "texts": {
+        "en": "Shield's so heavy..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "上弦，最后一支。",
+      "texts": {
+        "en": "Loaded. Last one."
+      }
+    },
+    {
+      "key": "win",
+      "text": "过路费，收下了。",
+      "texts": {
+        "en": "Toll collected."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "这条路……让给你。",
+      "texts": {
+        "en": "The road... is yours."
+      }
+    }
+  ]
+}

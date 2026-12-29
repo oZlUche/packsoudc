@@ -42,6 +42,12 @@
       ]
     },
     {
+      "enemy": "post_road_shield_crossbow",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
       "enemy": "berserker",
       "node_types": [
         "battle",

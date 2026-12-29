@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_552i7"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_j81mq"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_3sh7u"]
+
+[sub_resource type="Resource" id="Resource_2ac5m"]
+script = ExtResource("2_j81mq")
+common_tags = Array[StringName]([&"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_3sh7u")
+id = &"post_road_shield_crossbow"
+display_name = "持盾驿匪"
+display_names = {
+"en": "Roadside Shieldbow"
+}
+strength = 1
+schools = Array[StringName]([&"ranged"])
+base_stats = {
+"max_hp": 75
+}
+damage_scale = 0.74
+signature = Array[StringName]([&"light_crossbow", &"round_shield", &"arrows"])
+item_tags = Array[StringName]([&"ranged", &"ammo", &"shield", &"remedy", &"food"])
+loadout = SubResource("Resource_2ac5m")
+board = Vector2i(7, 5)
+bags = Array[StringName]([&"bag_leather", &"bag_long", &"bag_small", &"bag_long"])

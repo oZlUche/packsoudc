@@ -1,0 +1,45 @@
+{
+  "id": "post_road_shield_crossbow",
+  "display_name": "持盾驿匪",
+  "display_names": {
+    "en": "Roadside Shieldbow"
+  },
+  "strength": 1,
+  "schools": [
+    "ranged"
+  ],
+  "base_stats": {
+    "max_hp": 75
+  },
+  "damage_scale": 0.74,
+  "signature": [
+    "light_crossbow",
+    "round_shield",
+    "arrows"
+  ],
+  "item_tags": [
+    "ranged",
+    "ammo",
+    "shield",
+    "remedy",
+    "food"
+  ],
+  "board": [
+    7,
+    5
+  ],
+  "bags": [
+    "bag_leather",
+    "bag_long",
+    "bag_small",
+    "bag_long"
+  ],
+  "loadout": {
+    "common_tags": [
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0
+  }
+}
