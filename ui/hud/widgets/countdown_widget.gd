@@ -162,7 +162,7 @@ func _place_face() -> void:
 	if bar == null:
 		return
 	var d := _dial()
-	var p: Array = d.get("pivot", [122, 23])
+	var p: Array = d.get("pivot", [132, 0])
 	_face.texture = UiTheme.art_cached(SKIN + String(d.get("file", "dial_base")))
 	_face.scale = Vector2.ONE * HudBarScript.art_scale()
 	_face.position = _skin_pivot(bar) - Vector2(float(p[0]), float(p[1]))
@@ -202,7 +202,7 @@ func _has_point(point: Vector2) -> bool:
 	if bar == null:
 		return Rect2(Vector2.ZERO, size).has_point(point)
 	var d := point - _skin_pivot(bar)
-	return d.y >= -float(_dial().get("pivot", [0, 6])[1]) and d.length() <= float(_dial().get("face_radius", 102))
+	return d.y >= -float(_dial().get("pivot", [0, 0])[1]) and d.length() <= float(_dial().get("face_radius", 102))
 
 
 func refresh() -> void:

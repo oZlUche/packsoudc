@@ -125,14 +125,14 @@ static func divider_gap() -> float:
 
 ## 日晷底座下凸的石面下沿（栏的坐标；下面还有一截投影）。告示卷排在它下面
 static func dial_bottom() -> float:
-	return float((skin().get("dial", {}) as Dictionary).get("bottom", 172))
+	return float((skin().get("dial", {}) as Dictionary).get("bottom", 120))
 
 
 ## 日晷轴心（栏的坐标）
 func dial_pivot() -> Vector2:
 	var d: Dictionary = _meta.get("dial", {})
-	var p: Array = d.get("pivot", [122, 23])
-	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 122)) + float(p[0]), float(d.get("top", 0)) + float(p[1]))
+	var p: Array = d.get("pivot", [132, 0])
+	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 132)) + float(p[0]), float(d.get("top", 0)) + float(p[1]))
 
 
 ## 日晷的数（`topbar.json` 的 `dial`）

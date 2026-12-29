@@ -55,7 +55,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	var wallet := host.widget(&"wallet")
 	t.eq(wallet.theme_type_variation, UiTheme.PANEL_HUD_CARVED, "栏里的件不套方格（473 排版 A）")
 	t.eq(UiTheme.tone_at(wallet), UiTheme.TONE_LIGHT, "浅底墨字")
-	t.eq(host.overhang(), 145.0, "栏往下伸到日晷下沿 145（告示卷排在它下面）")
+	t.eq(host.overhang(), 120.0, "栏往下伸到日晷下沿 120（告示卷排在它下面）")
 	host.layout.entry_of(&"wallet")["anchor"] = "top_left"
 	host.layout.entry_of(&"wallet")["offset"] = Vector2(0, 20)
 	host.arrange()
@@ -99,7 +99,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 
 
 static func frame_dial(t: TestCase, root: Window) -> void:
-	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 23，托座顶边贴着屏幕上缘），倒计时组件承载独立盘面、扇面、指针和轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
+	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 0，直径贴着屏幕上缘），倒计时组件承载独立盘面、扇面、指针和轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)
@@ -120,10 +120,10 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 		host.queue_free()
 		screen.queue_free()
 		return
-	t.eq(bar.call("dial_pivot"), Vector2(800, 23), "轴心在栏正中、y 23")
+	t.eq(bar.call("dial_pivot"), Vector2(800, 0), "轴心在栏正中、y 0")
 	t.eq(cd.theme_type_variation, UiTheme.PANEL_BARE, "栏里的日晷不带凹槽（画在栏皮的晷面上）")
 	var lim := cdm.limit()
-	var cases := [[0, Vector2(800 - 96, 23)], [lim / 2.0, Vector2(800, 119)], [lim, Vector2(800 + 96, 23)]]
+	var cases := [[0, Vector2(800 - 96, 0)], [lim / 2.0, Vector2(800, 96)], [lim, Vector2(800 + 96, 0)]]
 	for cs in cases:
 		run.travel.clock.total = int(cs[0])
 		cd.refresh()
@@ -133,7 +133,7 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 		t.check(tip.distance_to(cs[1]) < 1.0, "用掉 %s / %d：指针尖在 %s（%s）" % [cs[0], lim, cs[1], tip])
 	t.check(cd._has_point(Vector2(800, 96) - cd.global_position), "晷面下半圆算停在日晷上")
 	t.check(not cd._has_point(Vector2(800, 133) - cd.global_position), "晷面外不算")
-	t.eq(host.rect_of(&"countdown"), Rect2(800 - 104, 23, 208, 104), "教程指整块晷面")
+	t.eq(host.rect_of(&"countdown"), Rect2(800 - 104, 0, 208, 104), "教程指整块晷面")
 	run.travel.clock.total = 0
 	cd.refresh()
 	cd.open_tip()
