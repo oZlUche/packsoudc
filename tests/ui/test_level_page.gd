@@ -15,7 +15,7 @@ static func _click(root: Window, at: Vector2) -> void:
 
 
 static func frame_bag_while_picking(t: TestCase, root: Window) -> void:
-	t.begin("选牌页 · 一排等级；背包钮能开能收，栏上别的键挡着")
+	t.begin("选牌页 · 记录册；背包钮能开能收，栏上别的键挡着")
 	var game = load("res://ui/game/game.tscn").instantiate()
 	game.save_path = PREFIX + "_run.json"
 	game.meta_path = PREFIX + "_meta.json"
@@ -34,7 +34,7 @@ static func frame_bag_while_picking(t: TestCase, root: Window) -> void:
 	lv.gain(float(lv.rules().total_for(4)) + 1.0, &"test")
 	t.check(map.show_level_pick() or map.level_pick_open(), "开选牌")
 	var panel: LevelPickPanel = map.level_pick_panel()
-	t.eq([panel.steps.current, panel.steps.top, panel.steps.levels.front()], [2, 4, 2], "正在选第 2 级，欠到第 4 级")
+	t.check(panel.journal and not panel.steps.visible, "普通升级翻开记录册，不摆等级排")
 	t.check(LevelPickPanel.CARD_W * 3.0 >= LevelPickPanel.PAGE_ROW.x * 0.8 and LevelPickPanel.CARD_H >= LevelPickPanel.PAGE_ROW.y * 0.7, "三张牌撑满页面中间")
 	var offer := lv.offer().duplicate()
 	var bar: Control = map._hud_host.widget(&"hud_bar")
