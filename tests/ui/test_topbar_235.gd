@@ -120,10 +120,10 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 		host.queue_free()
 		screen.queue_free()
 		return
-	t.eq(bar.call("dial_pivot"), Vector2(800, 16), "轴心在栏正中、y 16")
+	t.eq(bar.call("dial_pivot"), Vector2(800, 23), "轴心在栏正中、y 23")
 	t.eq(cd.theme_type_variation, UiTheme.PANEL_BARE, "栏里的日晷不带凹槽（画在栏皮的晷面上）")
 	var lim := cdm.limit()
-	var cases := [[0, Vector2(800 - 96, 16)], [lim / 2.0, Vector2(800, 112)], [lim, Vector2(800 + 96, 16)]]
+	var cases := [[0, Vector2(800 - 96, 23)], [lim / 2.0, Vector2(800, 119)], [lim, Vector2(800 + 96, 23)]]
 	for cs in cases:
 		run.travel.clock.total = int(cs[0])
 		cd.refresh()
@@ -132,8 +132,8 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 			continue     # 奇数步数取不到正一半
 		t.check(tip.distance_to(cs[1]) < 1.0, "用掉 %s / %d：指针尖在 %s（%s）" % [cs[0], lim, cs[1], tip])
 	t.check(cd._has_point(Vector2(800, 96) - cd.global_position), "晷面下半圆算停在日晷上")
-	t.check(not cd._has_point(Vector2(800, 126) - cd.global_position), "晷面外不算")
-	t.eq(host.rect_of(&"countdown"), Rect2(800 - 104, 16, 208, 104), "教程指整块晷面")
+	t.check(not cd._has_point(Vector2(800, 133) - cd.global_position), "晷面外不算")
+	t.eq(host.rect_of(&"countdown"), Rect2(800 - 104, 23, 208, 104), "教程指整块晷面")
 	run.travel.clock.total = 0
 	cd.refresh()
 	cd.open_tip()
