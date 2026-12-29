@@ -336,12 +336,12 @@ func arrange() -> void:
 					continue     # 日晷底座下凸，不让普通柱头穿过它
 				if _column_fits(cut, 14.0, plates) and clear.all(func(c: float) -> bool: return absf(cut - c) >= 28.0):
 					clear.append(cut)
-			var ionic: Array[float] = []
+			var dial_columns: Array[float] = []
 			for side: float in [-1.0, 1.0]:
-				var x := roundf(size.x * 0.5) + side * HudBarScript.IONIC_OFFSET
+				var x := roundf(size.x * 0.5) + side * HudBarScript.DIAL_COLUMN_OFFSET
 				if _column_fits(x, 16.0, plates) and clear.all(func(c: float) -> bool: return absf(x - c) > 32.0):
-					ionic.append(x)
-			bar.call("set_dividers", clear, ionic)
+					dial_columns.append(x)
+			bar.call("set_dividers", clear, dial_columns)
 			bar.call("set_plates", plates)
 	_place_xp_bar()
 	# 再摆右边那一条，量出它占多宽；其余的在剩下那块里摆

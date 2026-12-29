@@ -15,10 +15,10 @@ const RIGHT := &"right"
 ## side → 那一头的按钮
 var _ends: Dictionary = {}
 var _meta: Dictionary = {}
-## 石柱图从左到右为多立克、爱奥尼。每格 80×120，按半尺寸绘制。
-const COLUMNS := preload("res://assets/ui/hud/topbar2/columns.svg")
-const IONIC_OFFSET := 134.0
-var _ionic: Array[float] = []
+## 分隔柱与日晷两侧共用素面托斯卡纳柱。
+const COLUMN := preload("res://assets/ui/hud/topbar2/columns.svg")
+const DIAL_COLUMN_OFFSET := 134.0
+var _dial_columns: Array[float] = []
 var _dividers: Array[float] = []
 var _plates: Array[Rect2] = []
 
@@ -140,12 +140,12 @@ func dial_meta() -> Dictionary:
 	return _meta.get("dial", {})
 
 
-## 473：宿主摆完组以后给两种石柱的位置（栏的坐标）
-func set_dividers(xs: Array[float], ionic: Array[float]) -> void:
-	if xs == _dividers and ionic == _ionic:
+## 473：宿主摆完组以后给分隔柱和日晷侧柱的位置（栏的坐标）
+func set_dividers(xs: Array[float], dial_columns: Array[float]) -> void:
+	if xs == _dividers and dial_columns == _dial_columns:
 		return
 	_dividers = xs.duplicate()
-	_ionic = ionic.duplicate()
+	_dial_columns = dial_columns.duplicate()
 	queue_redraw()
 
 
@@ -233,10 +233,8 @@ func _draw_recess() -> void:
 	draw_rect(Rect2(0, 61, size.x, 3), Color("ecd7ae"))
 
 
-func _draw_column(x: float, ionic: bool) -> void:
-	# 收细的浅刻柱身只留贴墙阴影，光暗集中在墙面和檐下。
-	var src := Rect2(80 if ionic else 0, 0, 80, 120)
-	draw_texture_rect_region(COLUMNS, Rect2(x - 14, 4, 28, 59), src)
+func _draw_column(x: float) -> void:
+	draw_texture_rect(COLUMN, Rect2(x - 14, 4, 28, 59), false)
 
 
 ## 柱脚嵌入下沿斜面，柱头压在上檐下。
@@ -253,9 +251,9 @@ func _draw() -> void:
 			x += tw
 	_draw_recess()
 	for x in _dividers:
-		_draw_column(x, false)
-	for x in _ionic:
-		_draw_column(x, true)
+		_draw_column(x)
+	for x in _dial_columns:
+		_draw_column(x)
 	_draw_plates(k)
 	_draw_rope(k)
 	super()
