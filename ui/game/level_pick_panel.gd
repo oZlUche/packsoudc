@@ -276,7 +276,7 @@ func rebuild() -> void:
 	var own := level.run_state() != null and bool(P07FaithlessRun.slot(level.run_state())["open"])     # P07-L1-04：无信者的专属牌
 	var special := qual and (own or not bool(cur.get("generic", false)))     # 真有质变牌可选；改发通用牌的那次照平时
 	grand = special and level.opening_spread()
-	_small = special and not own and ids.size() > CARDS_FEW
+	_small = (journal or special and not own) and ids.size() > CARDS_FEW     # 记录册一行摆五张大牌会出屏（CHK-1225-102）
 	_tight = _small and ids.size() > TILES_MANY
 	_dress((PickBackdrop.STARS if level.god() == &"" else PickBackdrop.TEMPLE) if special else &"")
 	if not own and bool(cur.get("generic", false)):
@@ -417,7 +417,7 @@ func _lay_cards() -> void:
 	_cards.per_row = ROW if not _small or n <= 5 else ceili(n / 2.0)
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
 	if journal:
-		_cards.gap = 29
+		_cards.gap = TILE_GAP if _small else 29.0
 	var trio := look == PickBackdrop.STARS and n == 3 and not _small and not _advance_open
 	_row_layout.alignment = BoxContainer.ALIGNMENT_BEGIN if trio else BoxContainer.ALIGNMENT_CENTER
 	_put_note(trio)
@@ -539,13 +539,22 @@ func _dress(p_look: StringName) -> void:
 	custom_minimum_size = PAGE_ROW if look == &"" else Vector2(PAGE_ROW.x, LOOK_H)
 	var pad := _row_layout.get_parent() as MarginContainer
 	# 有重选等操作栏时，仍给完整的第一排和探出牌面的织带留足高度。
-	_middle.custom_minimum_size.y = CARD_H + 60.0 if journal else 0.0
+	_middle.custom_minimum_size.y = (TILE_H if _small else CARD_H) + 60.0 if journal else 0.0
 	if journal:
 		custom_minimum_size = Vector2(1090, 520)
 		UiTheme.margins(pad, EDGE, 30, EDGE, 30)
 	else:
 		UiTheme.margins(pad, EDGE, int(RIBBON_OUT), EDGE, EDGE)
 	dressed.emit()
+
+
+## 牌下面还有没有东西：那排键、试用的那几块、「先试摆」
+func has_foot() -> bool:
+	for i in range(_middle.get_index() + 1, get_child_count()):
+		var c := get_child(i) as Control
+		if c != null and c.visible:
+			return true
+	return false
 
 
 ## [PickBackdrop] 照着画的地方（全局坐标）：门头、每张牌、中间那一格
@@ -711,7 +720,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var base_card := String(level.rules().card(cid).get("upgrade_of", ""))
 	var art := PickArt.new(String(cid), tex, ink, look, base_card)
 	var btn := make_card("Card%d" % i, press, level.title_of(cid), art)
-	if not _small:
+	if journal or not _small:
 		btn.add_child(_ribbon(cid))
 	if look == PickBackdrop.STARS:
 		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""), ribbon_text(level, cid))
@@ -837,7 +846,7 @@ static func fit_name(title: Label, room: float) -> void:
 ## 类别条：压在上沿正中，往上探出
 func _ribbon(cid: StringName) -> PanelContainer:
 	if journal:
-		return _journal_ribbon(_ribbon_of(String(level.rules().kind_of(cid))), ribbon_text(level, cid))
+		return _journal_ribbon(_ribbon_of(String(level.rules().kind_of(cid))), ribbon_text(level, cid), TILE_W if _small else CARD_W)
 	var strip: StyleBox = PickCardTrim.ribbon_box(look)
 	if look == &"":
 		strip = UiTheme.art_box("level/ribbon_" + _ribbon_of(String(level.rules().kind_of(cid))))
@@ -845,7 +854,7 @@ func _ribbon(cid: StringName) -> PanelContainer:
 
 
 ## 短签用原宽。译名和大字号撑宽织带，保留两端燕尾、菱形与原有标签节点。
-static func _journal_ribbon(kind: String, caption: String) -> PanelContainer:
+static func _journal_ribbon(kind: String, caption: String, wide: float) -> PanelContainer:
 	var style := StyleBoxTexture.new()
 	style.texture = load("res://assets/ui/level/journal/%s.png" % kind)
 	for edge in [SIDE_LEFT, SIDE_RIGHT]:
@@ -853,22 +862,22 @@ static func _journal_ribbon(kind: String, caption: String) -> PanelContainer:
 		style.set_content_margin(edge, 70)
 	style.set_content_margin(SIDE_TOP, 0)
 	style.set_content_margin(SIDE_BOTTOM, 12)
-	var ribbon := make_ribbon(style, caption)
+	var ribbon := make_ribbon(style, caption, wide)
 	ribbon.custom_minimum_size = Vector2(200, 64)
 	ribbon.position.y = -34
 	var label := ribbon.get_child(0) as Label
 	UiTheme.typeface(label, UiPalette.cjk_font_bold(), 23)
 	UiTheme.ribbon_ink(label)
 	ribbon.reset_size()
-	ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0
+	ribbon.position.x = (wide - ribbon.size.x) / 2.0
 	return ribbon
 
 
-static func make_ribbon(strip: StyleBox, text: String) -> PanelContainer:
+static func make_ribbon(strip: StyleBox, text: String, wide := CARD_W) -> PanelContainer:
 	var ribbon := PanelContainer.new()
 	ribbon.name = "Ribbon"
 	UiTheme.box_panel(ribbon, strip)
-	ribbon.position = Vector2((CARD_W - RIBBON.x) / 2.0, -RIBBON_OUT)
+	ribbon.position = Vector2((wide - RIBBON.x) / 2.0, -RIBBON_OUT)
 	ribbon.custom_minimum_size = RIBBON
 	ribbon.size = RIBBON
 	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -880,7 +889,7 @@ static func make_ribbon(strip: StyleBox, text: String) -> PanelContainer:
 	tag.add_theme_color_override("font_color", Color.WHITE)
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ribbon.add_child(tag)
-	ribbon.resized.connect(func(): ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0)     # 复测 v7.90：英文大字号的字比 72 宽，条撑宽后仍居中
+	ribbon.resized.connect(func(): ribbon.position.x = (wide - ribbon.size.x) / 2.0)     # 复测 v7.90：英文大字号的字比 72 宽，条撑宽后仍居中
 	return ribbon
 
 
