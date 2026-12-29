@@ -38,6 +38,8 @@ const TILE_TIGHT_GAP := 12.0
 const PILLAR_GAP := 58.0
 ## 到这么多张还用平常大小
 const CARDS_FEW := 4
+## 平常摆这么多张
+const CARDS_USUAL := 3
 const ART_CARD := "level/card_parchment"
 const ART_CARD_GOD := "level/card_parchment_god"
 const ART_MEDALLION := "level/medallion"
@@ -336,14 +338,23 @@ func rebuild() -> void:
 			_cards.add_child(P07FaithlessRunCards.make(self, cid, choose_own.bind(cid)))
 	for i in ordinary:
 		_cards.add_child(_advance_card(i, ids) if i == _advance_entry else _card(i, ids[i]))
+	var evolve: Button = null
 	if not removing and MechanistCase.can_evolve(level):
-		var button := Button.new()
+		var below := ordinary.size() > CARDS_USUAL     # 多摆了牌，右边放不下：挪到下面那排键里（CHK-1225-104）
+		var button := _key(_evolve_menu) if below else Button.new()
 		button.name = "Evolve"
 		var stage := MechanistCase.stage(level.run_state())
 		var caption: String = UiText.t("evolve.stage_%d" % mini(stage, 3))
 		button.text = UiText.t("evolve.key") % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
-		button.pressed.connect(_evolve_menu)
-		_cards.add_child(button)
+		if below:
+			button.text = button.text.replace("\n", UiText.t("tip.gap"))
+			button.ready.connect(func(): button.custom_minimum_size.x = button.get_minimum_size().x + 32.0)     # 字长，两头留边
+			_keys.add_child(button)
+			_keys.move_child(button, 0)
+			evolve = button
+		else:
+			button.pressed.connect(_evolve_menu)
+			_cards.add_child(button)
 	_lay_cards()
 	if role_box != null:
 		role_box.refresh()
@@ -379,7 +390,7 @@ func rebuild() -> void:
 	_late.text = UiText.t("still.drop" if dropping else "still.late")
 	_late.tooltip_text = UiText.t("still.drop_tip" if dropping else "still.late_tip")
 	_late.modulate = Color(1.0, 0.86, 0.7) if not dropping and bool(level.still.get(StillPick.LATE, false)) else Color.WHITE
-	_keys.visible = _reroll.visible or _remove.visible or _skip.visible or _still.visible or _late.visible
+	_keys.visible = _reroll.visible or _remove.visible or _skip.visible or _still.visible or _late.visible or evolve != null
 	_refresh_layout()
 
 
@@ -587,6 +598,10 @@ func _drop_cards() -> void:
 		for c in box.get_children():
 			box.remove_child(c)
 			c.queue_free()
+	var evolve := _keys.get_node_or_null("Evolve")
+	if evolve != null:
+		_keys.remove_child(evolve)
+		evolve.queue_free()
 
 
 ## 质变和记录册都隐藏等级排。
