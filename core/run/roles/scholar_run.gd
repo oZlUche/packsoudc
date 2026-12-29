@@ -4,6 +4,11 @@ extends RoleRun
 const Observation := preload("res://core/run/roles/scholar_observation.gd")
 const CASE := &"scholar_case"
 const RECORD_BOARD := &"scholar_record_board"
+const UNLOCK := &"scholar_field_observation"
+
+
+func unlocked(flow: GameFlow) -> bool:
+	return flow.meta != null and flow.meta.has_unlock(UNLOCK)
 
 
 func search_opened(run: RunState, session: SearchSession) -> void:
