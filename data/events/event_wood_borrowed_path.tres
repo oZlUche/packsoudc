@@ -25,7 +25,7 @@ texts = {
 script = ExtResource("1_qu1n1")
 label = "「敲一下铃。」（收掉 {old_roots} 格根须；没有根须就得{item:dried_herbs} ×{old_roots}）"
 labels = {
-"en": "\"Ring the bell.\" (−{old_roots} root cells, or {item:dried_herbs} ×{old_roots})"
+"en": "\"Ring the bell.\" (−{old_roots} root cells; no roots: {item:dried_herbs} ×{old_roots})"
 }
 outcomes = Array[ExtResource("2_aok0u")]([SubResource("Resource_e1ey0"), SubResource("Resource_14too")])
 
