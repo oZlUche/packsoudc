@@ -8,6 +8,8 @@ var frame: Control
 var intro: Carving
 var blocker: Control
 var slab := Sprite2D.new()
+var relief := Sprite2D.new()
+var _trio := false
 
 
 func _init(host: Control) -> void:
@@ -19,10 +21,22 @@ func _init(host: Control) -> void:
 	slab.material = ShaderMaterial.new()
 	slab.material.shader = preload("res://ui/game/carve/slab.gdshader")
 	add_child(slab)
+	# 第二击稳定后单独导出的石碑层（不含石屑）。与动画共用原点和缩放。
+	relief.texture = preload("res://assets/ui/level/carve/relief.png")
+	relief.centered = false
+	add_child(relief)
+	frame.visibility_changed.connect(_refresh_relief)
+
+
+func _refresh_relief(trio := _trio) -> void:
+	_trio = trio
+	relief.visible = frame.visible and trio
 
 
 func _ready() -> void:
 	get_parent().resized.connect(_fit)
+	get_parent().panel.relief_changed.connect(_refresh_relief)
+	_refresh_relief(get_parent().panel.carved_trio)
 	_fit()
 
 
