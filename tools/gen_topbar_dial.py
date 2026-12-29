@@ -1,5 +1,5 @@
 """日晷底座 assets/ui/hud/topbar2/dial_base.png（作者 2026-12-29：一道浅刻线贯通整圈）。
-跑法：python3 tools/gen_topbar_dial.py　读 bar_tile.png 的石面，麦穗沿用原图那几行。
+跑法：python3 tools/gen_topbar_dial.py　读 bar_tile.png 的石面（桂叶是单独一张 laurel.png）。
 外缘只有一种画法：同宽的浅刻线，外侧一丝亮边，左右对称，栏里栏外一样。晷面取栏的石纹，光从正上方来。
 轴心 (244, 32)、晷面半径 208（图上像素，画的时候缩一半）。"""
 import math
@@ -27,7 +27,6 @@ def cover(d):
 
 
 def main():
-    old = np.asarray(Image.open(DIR + "dial_base.png").convert("RGBA")).astype(float)
     tile = np.asarray(Image.open(DIR + "bar_tile.png").convert("RGB")).astype(float)
     ys, xs = np.mgrid[0:H, 0:W].astype(float)
     dx, dy = xs + 0.5 - CX, ys + 0.5 - CY
@@ -84,8 +83,6 @@ def main():
 
     res = np.dstack([out, out_a * 255])
     res[out_a <= 0] = [*STONE, 0]
-    top = int(CY) - 2
-    res[:top] = old[:top]
     Image.fromarray(np.clip(res + 0.5, 0, 255).astype(np.uint8), "RGBA").save(DIR + "dial_base.png")
 
 

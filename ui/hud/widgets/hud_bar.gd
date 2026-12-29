@@ -9,7 +9,7 @@
 ## 作者 10-22 13:31「两头的浮雕和下方边缘重合了，扩张顶端栏的下缘」：石面 86 → 100，回纹带挪到 y 87～95 整条贯通；
 ## 两头石块与读数仍在 y 8～78（[method band_margins] 按石块上下沿算，不按石面居中）
 ## 473（作者 2026-12-12：排版 A + 浅色石刻，GPT 画分件）：新皮在 `hud/topbar2/`，2 倍图按 `art_scale` 0.5 画 —— 石面 64 + 线脚 8，
-## 横栏从 x 0 起整条平铺；日晷贴着屏幕上缘（作者 12-25，`dial.top` 0）、和栏是同一块石头：麦穗和刻度刻在石面上，晷面是凹进石面的浅盆（左上内阴影、右下亮边），栏下鼓出一圈同色的石边；两头不再是石块，是两颗圆钮（左菜单、右背包）；
+## 横栏从 x 0 起整条平铺；日晷贴着屏幕上缘（作者 12-25，`dial.top` 0）、和栏是同一块石头：刻度刻在石面上，晷面是凹进石面的浅盆（左上内阴影、右下亮边），栏下鼓出一圈同色的石边；两头不再是石块，是两颗圆钮（左菜单、右背包）；
 ## 组与组之间一道竖刻槽（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
 extends HudWidget
 
@@ -107,7 +107,7 @@ static func end_size() -> float:
 ## 圆钮中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
-	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 38)))
+	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 35)))
 
 
 ## 栏里的组左右各让多宽：圆钮外沿 + 间隙
@@ -214,25 +214,29 @@ func _place_ends() -> void:
 		b.position = (Vector2(cx, c.y) - b.size * 0.5).round()
 
 
-## 作者 2026-12-29：上缘一条绳纹，和桂叶同高，从桂叶的茎梢一直接到屏幕两边；左右对称（右边那半镜像着画）
+## 作者 2026-12-29：贴着屏幕上缘一条绳纹，和桂叶同高，从桂叶的茎梢一直接到屏幕两边；左右对称（右边那半镜像着画）
 func _draw_rope(k: float) -> void:
 	var m: Dictionary = _meta.get("rope", {})
 	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
 	var cap := UiTheme.art_cached(SKIN + String(m.get("end", "rope_end"))) if tex != null else null
 	if tex == null or cap == null:
 		return
-	var y := float(m.get("center_y", 11)) - tex.get_height() * k * 0.5
+	var y := float(m.get("center_y", 4))
 	var mid := roundf(size.x * 0.5)
 	var from := float(m.get("dial_half", 97))     # 桂叶的茎梢离正中多远
 	var cs := cap.get_size() * k
 	var ts := tex.get_size() * k
+	var laurel := UiTheme.art_cached(SKIN + String(m.get("laurel", "laurel")))
 	for side: float in [-1.0, 1.0]:
 		draw_set_transform(Vector2(mid, 0.0), 0.0, Vector2(-side, 1.0))     # 本地 x 往左为负：左半照画，右半镜像
-		draw_texture_rect(cap, Rect2(-from - cs.x, y, cs.x, cs.y), false)
+		draw_texture_rect(cap, Rect2(-from - cs.x, y - cs.y * 0.5, cs.x, cs.y), false)
+		if laurel != null:
+			var ls := laurel.get_size() * k
+			draw_texture_rect(laurel, Rect2(-from, y - ls.y * 0.5, ls.x, ls.y), false)
 		var x := -from - cs.x
 		while x > -size.x * 0.5 - 1.0:
 			x -= ts.x
-			draw_texture_rect(tex, Rect2(x, y, ts.x, ts.y), false)
+			draw_texture_rect(tex, Rect2(x, y - ts.y * 0.5, ts.x, ts.y), false)
 	draw_set_transform(Vector2.ZERO)
 
 
