@@ -8,8 +8,9 @@ extends VBoxContainer
 signal done()
 ## 换了背景（[member look]、[member grand]）
 signal dressed()
-signal relief_changed(active: bool)
-var carved_trio := false
+signal relief_changed(count: int)
+## 几块石碑、牌正好嵌在碑里；0 = 牌不照石碑摆
+var carved := 0
 
 ## P07-1R：「用背包试摆」那一行的字（局部双语）
 const LAYOUT_TEXT := {
@@ -418,30 +419,37 @@ func _lay_cards() -> void:
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
 	if journal:
 		_cards.gap = TILE_GAP if _small else 29.0
-	var trio := look == PickBackdrop.STARS and n == 3 and not _small and not _advance_open
+	var trio := look == PickBackdrop.STARS and n >= 1 and n <= 3 and not _small     # 一到三张各有一块石碑（CHK-1225-103）
 	_row_layout.alignment = BoxContainer.ALIGNMENT_BEGIN if trio else BoxContainer.ALIGNMENT_CENTER
 	_put_note(trio)
 	if trio:
 		_head_room.show()
 		_head_room.custom_minimum_size.y = 90
+		if _title.visible:     # 传动进阶那一页有标题：占顶上空着的那一截，牌还在碑里
+			var plate := _title.get_parent() as Control
+			move_child(plate, 0)
+			_head_room.custom_minimum_size.y = maxf(0.0, 90.0 - plate.get_combined_minimum_size().y - get_theme_constant("separation"))
 		_cards.gap = 160
-	carved_trio = trio
+	carved = n if trio else 0
 	if trio:
 		for btn in _cards.get_children():
 			if not btn.has_node("StoneFace"):
-				carved_trio = false
+				carved = 0
 				break
-	if carved_trio:
+	if carved > 0:
 		for btn in _cards.get_children():
 			btn.get_node("StoneFace").use_carved_frame()
-	relief_changed.emit(carved_trio)
+	relief_changed.emit(carved)
 	_align.call_deferred()
 
 
 ## 提示平常在牌上面。三块石碑的凹槽位置固定，提示会把牌推下去，挪到牌和键中间（CHK-1225-99）
 func _put_note(below: bool) -> void:
+	var head := _title.get_parent()     # 进阶那一页把标题提到了最上面，先放回等级条下面
+	move_child(head, 0)
+	move_child(head, steps.get_index())
 	var plate := _note.get_parent()
-	move_child(plate, _title.get_parent().get_index() + 1)
+	move_child(plate, head.get_index() + 1)
 	if below:
 		move_child(plate, _middle.get_index())
 
