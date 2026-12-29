@@ -54,6 +54,21 @@ static func run_blade(t: TestCase) -> void:
 	t.eq(_times(_phase(r, Throws.BACK)).slice(0, 2), [cd + 1.5, cd * 2 + 3.0], "回来的时刻")
 
 
+static func run_thrown_gone(t: TestCase) -> void:
+	t.begin("110 · 开战那一刻从背包里吃掉要扔的那把（【玉石俱焚】）：这一场照样扔")
+	var db := U1._db()
+	var fight := func(eaten: bool) -> Array:
+		var board := U1._board()
+		U1._put(board, db, &"returning_blade", Vector2i(2, 2), 0)
+		var spec := W1._steady(U1._spec(board, 100000.0, 1000.0, 100.0))
+		if eaten:
+			board.remove(W1._uid(spec, &"returning_blade"))
+		return _times(_phase(U1._fight(spec, U1._dummy(), 12.0), Throws.BACK))
+	var kept: Array = fight.call(false)
+	t.check(kept.size() > 1, "平时扔得回来")
+	t.eq(fight.call(true), kept, "吃掉以后回来的时刻不变")
+
+
 static func run_spear(t: TestCase) -> void:
 	t.begin("拴绳鱼叉：2 秒后拉回来，对手最快就绪的武器推迟 0.3 秒")
 	var db := U1._db()

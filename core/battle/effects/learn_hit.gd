@@ -20,14 +20,17 @@ func apply(ctx: RuleContext) -> void:
 		rt.state[LESSON] = StatMath.mul(hit, StatMath.from_percent(percent))
 
 
-## 那件道具打在对手身上的最近一次直接伤害（扣格挡、护甲之前的数）
+## 那件道具打在对手身上的最近一次直接伤害（没乘类型加成、扣格挡护甲之前的数）
 static func _last_hit(ctx: RuleContext, uid: int) -> int:
 	var past := ctx.battle.log
 	for i in range(past.size() - 1, -1, -1):
 		var e := past[i] as BattleEvent
 		if e.name == BattleEvent.DAMAGE and e.side != ctx.owner.side and e.get_int(&"source_side") == ctx.owner.side \
 				and e.get_int(&"uid") == uid and bool(e.payload.get("direct", false)):
-			return e.get_int(&"raw")
+			# 这个数已经乘过主人的类型加成（【锋锐】【炽烈】……），啄的时候结算还会再乘一次，先除掉
+			var axis: StringName = StatAxes.TYPE_AXIS.get(e.get_name(&"type"), &"")
+			var boost := ctx.owner.axis_factor(axis) if axis != &"" else StatMath.ONE
+			return StatMath.div(e.get_int(&"raw"), boost) if boost > 0 else e.get_int(&"raw")
 	return 0
 
 
