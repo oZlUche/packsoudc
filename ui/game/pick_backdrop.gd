@@ -1,4 +1,4 @@
-## 个人质变在凿开的石面上选牌，信仰质变拉开神殿帷幕。普通升级沿用窗口。
+## 个人质变在凿开的石面上选牌，信仰质变拉开神殿帷幕。普通升级翻开记录册。
 ## STARS 保留原场景标识，供等级条与卡框识别个人质变。
 class_name PickBackdrop
 extends Control
@@ -7,6 +7,9 @@ const TEMPLE := &"temple"
 const STARS := &"stars"
 const GABLE := 74.0
 const SKY := 30.0
+const Journal = preload("res://ui/game/journal/stage.gd")
+var _journal: Journal
+static var _opened := ""
 const StoneStage = preload("res://ui/game/carve/stage.gd")
 const FaithVeil = preload("res://ui/game/veil/stage.gd")
 var _veil: FaithVeil
@@ -69,9 +72,31 @@ func _follow() -> void:
 	_follow_veil()
 	var on := panel.look != &""
 	visible = on
-	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if on else _slab_box)
+	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if on or panel.journal else _slab_box)
 	UiTheme.margins(frame.content, 0 if on else _pads[0], 0 if on else _pads[1], 0 if on else _pads[2], 0 if on else _pads[3])
+	_follow_journal()
 	queue_redraw()
+
+
+func _follow_journal() -> void:
+	var pick := _pick_key() if panel.journal else ""
+	if panel.journal:
+		UiTheme.margins(frame.content, 72, 82, 14, 94)
+	if _journal != null:
+		if _journal.key == pick:
+			return
+		_journal.finish()
+		_journal.hide()
+		_journal.queue_free()
+		_journal = null
+	if pick.is_empty():
+		return
+	_journal = Journal.new(frame, pick)
+	frame.add_child(_journal)
+	frame.move_child(_journal, 0)
+	if _motion and _opened != pick:
+		_journal.play(get_parent())
+	_opened = pick
 
 
 func _follow_veil() -> void:
