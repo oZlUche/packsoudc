@@ -176,6 +176,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append("earth_crystal")
 	# 458 五档烤肉
 	out.append_array(["roast_meat_0", "roast_meat_1", "roast_meat_2", "roast_meat_3", "roast_meat_4"])
+	out.append("salted_red_berries")     # CONTENT-SALTED-RED-BERRIES：只能在背包里用粗盐腌红果串
 	# P06-1 信使背囊
 	out.append("messenger_pack")
 	out.append("hunting_bait")     # GUILD-02：只在猎饵屋买
