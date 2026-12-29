@@ -107,7 +107,7 @@ static func end_size() -> float:
 ## 圆钮中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
-	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 32)))
+	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 38)))
 
 
 ## 栏里的组左右各让多宽：圆钮外沿 + 间隙
@@ -214,7 +214,29 @@ func _place_ends() -> void:
 		b.position = (Vector2(cx, c.y) - b.size * 0.5).round()
 
 
-## 横栏整条平铺 → 竖刻槽 → 日晷底座（2 倍图按 [method art_scale] 缩着画）；两头是子节点，画在上面
+## 作者 2026-12-29：上缘一条绳纹，和桂叶同高，从桂叶的茎梢一直接到屏幕两边；左右对称（右边那半镜像着画）
+func _draw_rope(k: float) -> void:
+	var m: Dictionary = _meta.get("rope", {})
+	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
+	var cap := UiTheme.art_cached(SKIN + String(m.get("end", "rope_end"))) if tex != null else null
+	if tex == null or cap == null:
+		return
+	var y := float(m.get("center_y", 11)) - tex.get_height() * k * 0.5
+	var mid := roundf(size.x * 0.5)
+	var from := float(m.get("dial_half", 97))     # 桂叶的茎梢离正中多远
+	var cs := cap.get_size() * k
+	var ts := tex.get_size() * k
+	for side: float in [-1.0, 1.0]:
+		draw_set_transform(Vector2(mid, 0.0), 0.0, Vector2(-side, 1.0))     # 本地 x 往左为负：左半照画，右半镜像
+		draw_texture_rect(cap, Rect2(-from - cs.x, y, cs.x, cs.y), false)
+		var x := -from - cs.x
+		while x > -size.x * 0.5 - 1.0:
+			x -= ts.x
+			draw_texture_rect(tex, Rect2(x, y, ts.x, ts.y), false)
+	draw_set_transform(Vector2.ZERO)
+
+
+## 横栏整条平铺 → 上缘绳纹 → 竖刻槽 → 日晷底座（2 倍图按 [method art_scale] 缩着画）；两头是子节点，画在上面
 func _draw() -> void:
 	var k := art_scale()
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
@@ -226,6 +248,7 @@ func _draw() -> void:
 			var w := minf(tw, size.x - x)
 			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w / k, tile.get_height()))
 			x += tw
+	_draw_rope(k)
 	var dm: Dictionary = _meta.get("divider", {})
 	var div := UiTheme.art_cached(SKIN + String(dm.get("file", "divider"))) if not dm.is_empty() else null
 	if div != null:
