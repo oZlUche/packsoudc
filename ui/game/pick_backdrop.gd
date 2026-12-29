@@ -19,7 +19,6 @@ var panel: LevelPickPanel
 var frame: OverlayFrame
 var _slab_box: StyleBox
 var _pads: Array[int] = []
-var _glow: GradientTexture2D
 var _drawn := {}
 
 
@@ -36,16 +35,6 @@ func _init(p_panel: LevelPickPanel, p_frame: OverlayFrame, motion := false) -> v
 	_slab_box = frame.get_theme_stylebox("panel")
 	for side in ["left", "top", "right", "bottom"]:
 		_pads.append(frame.content.get_theme_constant("margin_" + side))
-	var fade := Gradient.new()
-	fade.set_color(0, Color.WHITE)
-	fade.set_color(1, Color(1, 1, 1, 0))
-	_glow = GradientTexture2D.new()
-	_glow.gradient = fade
-	_glow.fill = GradientTexture2D.FILL_RADIAL
-	_glow.fill_from = Vector2(0.5, 0.5)
-	_glow.fill_to = Vector2(1.0, 0.5)
-	_glow.width = 256
-	_glow.height = 256
 
 
 func _ready() -> void:
@@ -97,22 +86,14 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.035,0.045,0.075,0.23))
 		return
 	draw_texture_rect(TEMPLE_ART, Rect2(Vector2.ZERO, size), false)
-	var steps: Rect2 = back * (at["steps"] as Rect2)
-	if temple:
-		if not panel.grand:
-			for r: Rect2 in at["cards"]:
-				_shrine(back * r)
-		var seal := UiTheme.art_cached("faith/" + String(panel.level.god()))
-		if seal != null and panel.steps.visible and steps.position.y >= 72:
-			draw_texture_rect(seal, Rect2(steps.get_center().x - 30, steps.position.y - 68, 60, 60), false)
-	if panel.steps.visible:
-		_light(Vector2(_now_x(steps), steps.get_center().y), Vector2.ONE * 62.0, Color("ffdf8f"), 0.85)
-
-
-## 现在这一级在那排里的横坐标
-func _now_x(steps: Rect2) -> float:
-	var s := panel.steps
-	return steps.get_center().x + (s.levels.find(s.current) - (s.levels.size() - 1) * 0.5) * LevelSteps.PITCH
+	if not panel.grand:
+		for r: Rect2 in at["cards"]:
+			_shrine(back * r)
+		var head: Rect2 = back * (at["head"] as Rect2)
+		if head.size.y >= 60:
+			var seal := UiTheme.art_cached("faith/" + String(panel.level.god()))
+			if seal != null:
+				draw_texture_rect(seal, Rect2(head.get_center() - Vector2(30, 30), Vector2(60, 60)), false)
 
 
 ## 单排时按实际卡位画拱龛，多排开局留出行间空间。
@@ -144,8 +125,3 @@ static func _arch_points(r: Rect2) -> PackedVector2Array:
 		pts.append(Vector2(r.get_center().x + cos(a) * r.size.x * 0.5, r.position.y + rise + sin(a) * rise))
 	pts.append(r.end)
 	return pts
-
-
-## 一团光（或暗），[param radius] 横竖各多大
-func _light(at: Vector2, radius: Vector2, color: Color, alpha: float) -> void:
-	draw_texture_rect(_glow, Rect2(at - radius, radius * 2.0), false, Color(color, alpha))
