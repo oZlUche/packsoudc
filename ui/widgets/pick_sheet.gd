@@ -2,7 +2,8 @@
 class_name PickSheet
 extends BoxContainer
 
-const WIDTH := 336.0
+## 横排正文的最大宽度，另留题名、内边距和栏间距。
+const WIDTH := 900.0
 const SLIP_WIDTH := 304.0
 const GAP := 8
 const PAD := 24
@@ -18,14 +19,17 @@ var _page: VBoxContainer
 var _paper: PanelContainer
 var _terms: GridContainer
 var _progress := 0.0
-var _width: float
 var _owned: bool
+var _group := Rect2()
+var _above := 0.0
+var _journal := false
 var _head: VBoxContainer
 var _details: GridContainer
 
 
 func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := false, owned := false) -> void:
 	_owned = owned
+	_journal = journal
 	name = "Sheet"
 	vertical = true
 	add_theme_constant_override("separation", GAP)
@@ -106,14 +110,14 @@ func _stone() -> void:
 func _leaves() -> void:
 	var p := Vector2(_head.size.x + 12, 0)
 	_head.draw_line(p, p + Vector2(0, _head.size.y), Color("a89980"), 1.5)
-	if _owned or _head.size.y < 84 or layer.visible:
+	if _owned or _head.size.y < 84 or layer.visible or title.get_line_count() > 1:
 		return
 	for side in [-1, 1]:
 		for i in 4:
 			var a := _head.size * 0.5 + Vector2(side * (_head.size.x * 0.45 - absf(i - 1.5) * 4), 30 - i * 15)
 			var v := Vector2(side * 9, -17)
 			var d := v.orthogonal().normalized() * 4
-			_head.draw_colored_polygon(PackedVector2Array([a,a+v*0.5+d,a+v,a+v*0.5-d]), Color("667054"))
+			_head.draw_colored_polygon(PackedVector2Array([a, a + v * 0.5 + d, a + v, a + v * 0.5 - d]), Color("667054"))
 
 
 func add_plate(plate: Control) -> void:
@@ -132,11 +136,23 @@ func finish(fine: String, terms: Dictionary) -> void:
 	_terms.add_theme_constant_override("h_separation", GAP)
 	_terms.add_theme_constant_override("v_separation", GAP)
 	if not _owned:
-		_terms.resized.connect(func():
-			if visible and get_parent() != null:
-				get_parent().queue_sort())
+		_terms.resized.connect(_move_terms)
 	add_child(_terms)
+	# 日与夜等词共用一段规则，保留两个题名，解释只排一次。
+	var entries := {}
+	var index := {}
 	for id: String in terms:
+		var desc := String(terms[id]["text"])
+		# 状态词的第一行已是名称和类型，摘要从真正的效果起算。
+		if id.begins_with("buff:") and desc.contains("\n"):
+			desc = desc.split("\n", true, 1)[1]
+		if desc != "" and index.has(desc):
+			entries[index[desc]]["name"] += " · " + String(terms[id]["name"])
+		else:
+			index[desc] = id
+			entries[id] = terms[id].duplicate()
+			entries[id]["text"] = desc
+	for id: String in entries:
 		var plate := PanelContainer.new()
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color("312b25")
@@ -147,15 +163,15 @@ func finish(fine: String, terms: Dictionary) -> void:
 		UiTheme.box_panel(plate, box)
 		UiTheme.set_tone(plate, UiTheme.TONE_DARK)
 		_terms.add_child(plate)
-		var short := terms.duplicate()
-		short[id] = terms[id].duplicate()
+		var short := entries.duplicate()
+		short[id] = entries[id].duplicate()
 		var text := String(short[id]["text"])
 		var end := RegEx.create_from_string(r"。|[.!?](?=\s|$)|\n").search(text)
 		if end != null:
 			short[id]["text"] = text.left(end.get_end()).strip_edges()
 		var label := UiTheme.rich_block(0, 18)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.set_meta(&"full", HoverTip.term_parts(terms, id)["bb"].replace("\n", "　"))
+		label.set_meta(&"full", HoverTip.term_parts(entries, id)["bb"].replace("\n", "　"))
 		label.set_meta(&"brief", HoverTip.term_parts(short, id)["bb"].replace("\n", "　"))
 		UiTheme.set_rich(label, label.get_meta(&"brief"))
 		plate.add_child(label)
@@ -170,13 +186,28 @@ static func _quiet(node: Node) -> void:
 		_quiet(c)
 
 
+## 富文本换字号时，容器最小尺寸会晚一帧更新。
+static func _tall(box: Node) -> float:
+	var total := 0.0
+	for child: Control in box.get_children():
+		if child.visible:
+			var rich := child as RichTextLabel
+			total += GAP + (float(rich.get_content_height()) if rich else child.get_combined_minimum_size().y)
+	return maxf(0, total - GAP)
+
+
 func fit(height: float) -> void:
 	var span := minf(680 if _owned else 1230, get_viewport_rect().size.x - 56 if is_inside_tree() else 1200)
 	var head := floorf(span * (0.28 if _owned else 0.21))
-	_width = span - head - PAD * 2 - 24
+	var _width := minf(WIDTH, span - head - PAD * 2 - 24)
 	_head.custom_minimum_size = Vector2(head, 66 if _owned else 94)
 	LevelPickPanel.fit_name(title, head - (0 if layer.visible or _owned else 48))
-	title.add_theme_font_size_override("font_size", mini(UiTheme.sz(25 if _owned else 32), title.get_theme_font_size(&"font_size")))
+	var px_title := mini(UiTheme.sz(25 if _owned else 32), title.get_theme_font_size(&"font_size"))
+	title.add_theme_font_size_override("font_size", px_title)
+	var wide := title.get_theme_font(&"font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px_title).x > head
+	title.clip_text = not wide
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide else TextServer.AUTOWRAP_OFF
+	title.custom_minimum_size.x = head
 	layer.add_theme_font_size_override("font_size", UiTheme.sz(30 if layer.text.is_valid_ascii_identifier() else 17))
 	layer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size.x = _width
@@ -195,7 +226,7 @@ func fit(height: float) -> void:
 		for item: RichTextLabel in _details.get_children():
 			item.custom_minimum_size.x = floorf((_width - 20) / 2)
 			LevelPickPanel.lay_body(item, px)
-		if px <= LevelPickPanel.BODY_MIN or _page.get_combined_minimum_size().y + 36 <= height:
+		if px <= 18 or _tall(_page) + 36 <= height:
 			break
 		px -= 1
 	_terms.columns = clampi(_terms.get_child_count(), 1, 2 if _owned else 3)
@@ -206,10 +237,22 @@ func fit(height: float) -> void:
 	_terms.reset_size()
 
 
-func place_terms(group: Rect2, journal: bool) -> void:
+func place_terms(group: Rect2, reserved := 0.0) -> void:
+	_group = group
+	_above = reserved
 	if has_terms():
 		_terms.reset_size()
-		_terms.global_position = Vector2((get_viewport_rect().size.x - _terms.size.x) / 2, maxf(4, (group.position.y + (4 if journal else 80) - _terms.size.y) / 2)).floor()
+		_move_terms()
+
+
+func _move_terms() -> void:
+	if not is_inside_tree() or not _group.has_area():
+		return
+	var end := _group.position.y - 36 - _above
+	_terms.scale = Vector2.ONE * minf(1, maxf(1, end - 8) / maxf(1, _terms.size.y))
+	var span := _terms.size * _terms.scale
+	var y := (end + (40 if _journal else 116) - span.y) / 2
+	_terms.global_position = Vector2((get_viewport_rect().size.x - span.x) / 2, minf(y, end - span.y)).floor()
 
 
 func contains_point(point: Vector2) -> bool:

@@ -192,7 +192,9 @@ func _init(p_level: LevelModule) -> void:
 	_side.visible = false
 	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_side.resized.connect(_place_side)
-	_side.sort_children.connect(_place_side)
+	# 富文本重新折行会降低最小高度，等排版结束就收紧，不等到钉住再跳动。
+	_side.minimum_size_changed.connect(_place_side, CONNECT_DEFERRED)
+	_side.draw.connect(_mark_skill)
 	add_child(_side)
 	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
 	middle.add_child(role_box)
@@ -480,7 +482,7 @@ func _align() -> void:
 	if not is_inside_tree():
 		return
 	for sheet in _side.get_children():
-		(sheet as PickSheet).fit(maxf(156, get_viewport_rect().size.y - _cards.get_global_rect().end.y - TIP_EDGE - TIP_GAP))
+		(sheet as PickSheet).fit(_space_below())
 	if not get_tree().process_frame.is_connected(_look_under_mouse):
 		get_tree().process_frame.connect(_look_under_mouse, CONNECT_ONE_SHOT)
 
@@ -496,7 +498,7 @@ static func sheet_of(card: Control) -> PickSheet:
 	return card.get_meta(&"sheet") as PickSheet if card != null and card.has_meta(&"sheet") else null
 
 
-## 停在一张牌上：它亮着，旁边弹出它的说明；null = 离开了，收起来
+## 悬停时点亮当前牌并展示说明，离开后收起。
 func _point(card: Control) -> void:
 	_hovered = card
 	if _pinned:
@@ -505,6 +507,7 @@ func _point(card: Control) -> void:
 		_dwell = 0.0
 		_away = 0.0
 		if sheet_of(card) != null:
+			sheet_of(card).fit(_space_below())
 			sheet_of(card).pin_terms(false)
 	_pointed = card
 	for c in _cards.get_children():
@@ -555,19 +558,68 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## 下方操作键可能贴着牌，也可能贴着屏幕底部。取键与牌之间或键下更宽的一段。
+func _free_band() -> Vector2:
+	var start := _cards.get_global_rect().end.y + TIP_GAP
+	var end := get_viewport_rect().size.y - TIP_EDGE
+	var best := Vector2(start, start)
+	var blocks: Array[Rect2] = []
+	for row: Control in [_keys, _layout_row, _note]:
+		if row.is_visible_in_tree() and row.get_global_rect().end.y > start:
+			blocks.append(row.get_global_rect())
+	blocks.sort_custom(func(a: Rect2, b: Rect2): return a.position.y < b.position.y)
+	for rect in blocks:
+		if rect.position.y - TIP_GAP - start > best.y - best.x:
+			best = Vector2(start, rect.position.y - TIP_GAP)
+		start = maxf(start, rect.end.y + TIP_GAP)
+	if end - start > best.y - best.x:
+		best = Vector2(start, end)
+	return best
+
+
+func _space_below() -> float:
+	var band := _free_band()
+	return band.y - band.x
+
+
 ## 整组牌下方放正文，关键词用上方留白。重选等操作栏仍可见。
 func _place_side() -> void:
 	if not _side.visible or not is_instance_valid(_pointed) or not is_inside_tree():
 		return
-	var sheet := sheet_of(_pointed)
+	_side.reset_size()
 	var group := _cards.get_global_rect()
 	var view := get_viewport_rect().size
-	var y := group.end.y
-	if _keys.is_visible_in_tree():
-		y = maxf(y, _keys.get_global_rect().end.y)
-	_side.reset_size()
-	_side.position = Vector2((view.x - _side.size.x) / 2, minf(view.y - _side.size.y - TIP_EDGE, y + maxf(TIP_GAP, (view.y - y - _side.size.y) * 0.5))).floor()
-	sheet.place_terms(group, journal)
+	var band := _free_band()
+	var room := band.y - band.x
+	var sheet := sheet_of(_pointed)
+	var above := group.position.y - 44 - (96 if sheet.has_terms() else 0)
+	var flip := room < _side.size.y * 0.78 and above > room
+	if flip:
+		band = Vector2(8, group.position.y - 36)
+		room = above
+	var factor := clampf(room / maxf(1, _side.size.y), 0.01, 1)
+	var extent := _side.size * factor
+	var y := band.y - extent.y if flip else (band.x + band.y - extent.y) / 2
+	_side.scale = Vector2.ONE * factor
+	_side.position = Vector2((view.x - extent.x) / 2, y).floor()
+	sheet.place_terms(group, extent.y + 6 if flip else 0)
+	_side.queue_redraw()
+
+
+## 石碑的原装饰藏在凿槽内，另沿碑缘提亮，顶边给分类标签留空。
+func _mark_skill() -> void:
+	if not is_instance_valid(_pointed) or not _pointed.has_node("StoneFace"):
+		return
+	var at := _pointed.get_global_rect()
+	var origin := _side.get_global_transform().affine_inverse() * at.position
+	var scale_to_card := at.size / Vector2(332, 440) / _side.scale
+	var path := PackedVector2Array([Vector2(90, 0), Vector2(20, 0), Vector2(0, 20),
+		Vector2(0, 420), Vector2(20, 440), Vector2(312, 440), Vector2(332, 420),
+		Vector2(332, 20), Vector2(312, 0), Vector2(242, 0)])
+	for i in path.size():
+		path[i] = origin + path[i] * scale_to_card
+	_side.draw_polyline(path, Color("566144"), 5 / _side.scale.x, true)
+	_side.draw_polyline(path, Color("f5dfac"), 2 / _side.scale.x, true)
 
 
 func _drop_cards() -> void:
