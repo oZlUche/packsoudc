@@ -101,12 +101,26 @@ func finish(fine: String, terms: Dictionary) -> void:
 	_terms.name = "Terms"
 	_terms.visible = not terms.is_empty()
 	add_child(_terms)
+	# 日与夜等词共用一段规则，保留两个题名，解释只排一次。
+	var entries := {}
+	var index := {}
 	for id: String in terms:
-		var plate := _term(HoverTip.term_parts(terms, id))
+		var desc := String(terms[id]["text"])
+		# 状态词的第一行已是名称和类型，摘要从真正的效果起算。
+		if id.begins_with("buff:") and desc.contains("\n"):
+			desc = desc.split("\n", true, 1)[1]
+		if desc != "" and index.has(desc):
+			entries[index[desc]]["name"] += " · " + String(terms[id]["name"])
+		else:
+			index[desc] = id
+			entries[id] = terms[id].duplicate()
+			entries[id]["text"] = desc
+	for id: String in entries:
+		var plate := _term(HoverTip.term_parts(entries, id))
 		_terms.add_child(plate)
 		if _journal:
-			var short := terms.duplicate()
-			short[id] = terms[id].duplicate()
+			var short := entries.duplicate()
+			short[id] = entries[id].duplicate()
 			var text := String(short[id]["text"])
 			var end := RegEx.create_from_string(r"。|[.!?](?=\s|$)|\n").search(text)
 			if end != null:
@@ -213,3 +227,49 @@ func pin_terms(pinned: bool) -> void:
 		var label := plate.get_child(0) as RichTextLabel
 		UiTheme.set_rich(label, label.get_meta(&"full" if pinned else &"brief"))
 	fit(get_viewport_rect().size.y - LevelPickPanel.TIP_EDGE * 2.0)
+
+
+## 已获得的牌读当前层数，不加上选牌预览的下一层。
+static func show_card(tip: HoverTip, level: LevelModule, cid: StringName, at: Vector2) -> void:
+	var count := level.count_of(cid)
+	var rank := TextTemplate.roman_letters(count) if count > 0 and not level.rules().is_qual(cid) else ""
+	if String(level.rules().card(cid).get("upgrade_of", "")) != "":
+		rank = UiText.t("level.upgrade")
+	var found := CardTerms.found_in(level.card_text_full(cid), level, cid)
+	show_skill(tip, at, level.title_of(cid), level.card_text(cid), rank, level.card_fine(cid), found, count, int(level.rules().card(cid).get("max", 0)))
+
+
+static func show_skill(tip: HoverTip, at: Vector2, heading: String, raw: String, rank := "", fine := "", found: Array = [], step := 0, most := 0) -> void:
+	if tip == null or tip.is_pinned():
+		return
+	var line := UiTheme.rich_block(SLIP_WIDTH, 20, "")
+	line.set_meta(&"card_text", raw)
+	line.set_meta(&"card_terms", found)
+	line.set_meta(&"card_step", step)
+	line.set_meta(&"card_most", most)
+	var page := PickSheet.new(heading, line, rank, true)
+	page.finish(fine, CardTerms.dict(found))
+	tip.show_text("", at, page)
+	page.fit(tip.get_viewport_rect().size.y - 100)
+
+
+## 局内按钮的原生提示仍作键盘说明。指针停留时交给同屏 HoverTip 负责固定、避让和收起。
+static func bind_button(screen: Control, button: Button, heading := "") -> void:
+	button.mouse_entered.connect(func():
+		var tip := screen.get("_tip") as HoverTip
+		if tip == null or button.tooltip_text.is_empty():
+			return
+		var text := button.tooltip_text
+		button.set_meta(&"skill_hint", text)
+		button.tooltip_text = ""
+		var raw := text if heading == "" else text.trim_prefix(heading).strip_edges()
+		show_skill(tip, button.get_global_rect().end, button.text if heading == "" else heading, raw, "", "", CardTerms.found_in(raw)))
+	button.mouse_exited.connect(func():
+		if not button.has_meta(&"skill_hint"):
+			return
+		if button.tooltip_text == "":
+			button.tooltip_text = button.get_meta(&"skill_hint")
+		button.remove_meta(&"skill_hint")
+		var tip := screen.get("_tip") as HoverTip
+		if tip != null:
+			tip.release())

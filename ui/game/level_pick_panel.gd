@@ -192,6 +192,7 @@ func _init(p_level: LevelModule) -> void:
 	_side.visible = false
 	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_side.resized.connect(_place_side)
+	_side.minimum_size_changed.connect(_place_side, CONNECT_DEFERRED)
 	add_child(_side)
 	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
 	middle.add_child(role_box)
@@ -503,7 +504,7 @@ func _point(card: Control) -> void:
 	if _pointed != card:
 		_dwell = 0.0
 		_away = 0.0
-		if journal and sheet_of(card) != null:
+		if sheet_of(card) != null:
 			sheet_of(card).pin_terms(false)
 	_pointed = card
 	for c in _cards.get_children():
@@ -523,7 +524,7 @@ func _unpoint(card: Control) -> void:
 
 ## 便签不截获点击。固定后允许鼠标越过相邻卡牌移到说明上。
 func _process(delta: float) -> void:
-	if not journal or not _side.visible or not is_visible_in_tree() or not is_instance_valid(_pointed):
+	if not _side.visible or not is_visible_in_tree() or not is_instance_valid(_pointed):
 		return
 	var sheet := sheet_of(_pointed)
 	if sheet == null or not sheet.has_terms():
@@ -569,7 +570,7 @@ func _place_side() -> void:
 	var bottom := group.end.y + TIP_GAP
 	var left := group.position.x - TIP_GAP - extent.x
 	var right := group.end.x + TIP_GAP
-	var side_y := at.get_center().y - extent.y * 0.5 if journal else at.position.y
+	var side_y := at.get_center().y - extent.y * 0.5
 	var prefer_left := at.get_center().x > group.get_center().x
 	var best := INF
 	for pos: Vector2 in [
@@ -655,7 +656,7 @@ func _now_plate(cid: StringName, terms: Array) -> PanelContainer:
 	UiTheme.box_panel(plate, box)
 	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var line := UiTheme.rich_block((PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH) - NOW_PAD * 2.0, NOW_SIZE, "")
+	var line := UiTheme.rich_block(PickSheet.SLIP_WIDTH - NOW_PAD * 2.0, NOW_SIZE, "")
 	line.name = "NowText"
 	plate.add_child(line)
 	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
@@ -769,12 +770,7 @@ func _layer_text(cid: StringName) -> String:
 	var held := _held_text(cid)
 	if held != "":
 		return held
-	if journal:
-		return TextTemplate.roman_letters(level.count_of(cid) + 1)
-	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
-	var most := int(level.rules().card(cid).get("max", 0))
-	if most > 0:
-		layer_text = UiText.t("level.layer_of") % [mini(level.count_of(cid) + 1, most), most]     # 作者 12-25：上限写在角标上，不进正文
+	var layer_text := TextTemplate.roman_letters(level.count_of(cid) + 1)
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
 	return layer_text
@@ -814,7 +810,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		sheet.add_plate(now)
 	var pv_text := preview_text(level, cid)
 	if pv_text != "":
-		var pv := UiTheme.rich_block(PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
+		var pv := UiTheme.rich_block(PickSheet.SLIP_WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
 		pv.name = "Preview"
 		pv.set_meta(&"card", cid)
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -886,7 +882,7 @@ static func band_shade() -> GradientTexture2D:
 
 ## 给 [param card] 备一页说明
 func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String) -> PickSheet:
-	var sheet := PickSheet.new(title_text, body, layer_text, journal)
+	var sheet := PickSheet.new(title_text, body, layer_text, true)
 	sheet.visible = false
 	card.set_meta(&"sheet", sheet)
 	_side.add_child(sheet)

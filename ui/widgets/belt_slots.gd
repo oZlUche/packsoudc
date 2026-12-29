@@ -25,6 +25,8 @@ const EMPTY_ALPHA := 0.5
 static var _belt_layouts: Dictionary = {}
 static var _belt_loaded := false
 
+var skill_tip: HoverTip
+var _pointed := &""
 var module: BeltModule = null
 ## 385（作者定局内石刻）：不画弯皮带，一律一排直圆槽（地图上的腰带外面是深石板框）
 var flat := false
@@ -39,6 +41,7 @@ var _last_flash := ""
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_exited.connect(_leave_skill)
 	_slot_tex = load(SLOT_ART) as Texture2D if ResourceLoader.exists(SLOT_ART) else null
 
 
@@ -52,6 +55,7 @@ func bind(p_module: BeltModule) -> void:
 
 
 func _on_changed() -> void:
+	_leave_skill()
 	var n := slot_count()
 	var lay := _layout()
 	custom_minimum_size = Vector2(lay["size"][0], lay["size"][1]) if not lay.is_empty() else Vector2(n * SLOT + maxi(0, n - 1) * GAP, SLOT)
@@ -146,7 +150,24 @@ func key_spots() -> Array[Rect2]:
 	return out
 
 
+func _leave_skill() -> void:
+	if _pointed != &"" and is_instance_valid(skill_tip):
+		skill_tip.release()
+	_pointed = &""
+
+
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and is_instance_valid(skill_tip):
+		var id := skill_at(slot_at(event.position))
+		if id == _pointed:
+			return
+		_leave_skill()
+		var def := BeltSkillDef.find(id)
+		if def != null:
+			_pointed = id
+			var lines := (UiText.t("belt.tip") % [Names.of(def), module.count_of(id), Names.description_of(def), def.describe()]).split("\n", true, 1)
+			PickSheet.show_skill(skill_tip, get_global_mouse_position(), lines[0], lines[1], "", "", CardTerms.found_in(lines[1]))
+		return
 	var mb := event as InputEventMouseButton
 	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed or not mb.double_click:
 		return
@@ -160,7 +181,7 @@ func _get_tooltip(at: Vector2) -> String:
 	var def := BeltSkillDef.find(skill_at(slot_at(at)))
 	if def == null:
 		return UiText.t("belt.empty_tip") if slot_at(at) >= 0 else ""
-	return UiText.t("belt.tip") % [Names.of(def), module.count_of(def.id), Names.description_of(def), def.describe()]
+	return "" if is_instance_valid(skill_tip) else UiText.t("belt.tip") % [Names.of(def), module.count_of(def.id), Names.description_of(def), def.describe()]
 
 
 func _draw() -> void:
