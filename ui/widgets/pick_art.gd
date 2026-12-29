@@ -28,11 +28,11 @@ var _icon_ink := Color.WHITE
 func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName, base_card: String = "") -> void:
 	name = "Art"
 	_framed = _look != PickBackdrop.STARS
-	# 神殿内的升级牌沿用原牌插画，以双层金菱标明进阶。
+	# 神殿进阶牌始终保留双层金菱。仅在缺少独立插画时回退到原牌。
 	_temple = _look == PickBackdrop.TEMPLE
-	if _temple and base_card != "" and not UiTheme.has_art(FACE % card_id):
+	_upgraded = _temple and base_card != ""
+	if _upgraded and not UiTheme.has_art(FACE % card_id):
 		card_id = base_card
-		_upgraded = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if UiTheme.has_art(FACE % card_id):
 		_face = UiTheme.art_cached(FACE % card_id)
