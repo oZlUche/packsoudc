@@ -7,11 +7,12 @@ const SEED := preload("res://assets/ui/level/carve/seed.png")
 const PATTERN := "res://assets/ui/level/carve/%s.svg"
 var pattern: Texture2D
 const TAG := preload("res://assets/ui/level/carve/tag.png")
+const TAG_INK := Color("615c54")
 var face: Texture2D
 var region: Rect2
 
 
-func _init(btn: Button, cid: StringName, role: String) -> void:
+func _init(btn: Button, cid: StringName, role: String, tag_text: String) -> void:
 	var own := PATTERN % role
 	pattern = load(own if role != "" and ResourceLoader.exists(own) else PATTERN % "common")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -62,7 +63,16 @@ func _init(btn: Button, cid: StringName, role: String) -> void:
 	elif ribbon:
 		UiTheme.box_panel(ribbon, StyleBoxEmpty.new())
 		var label := ribbon.get_child(0) as Label
-		UiTheme.typeface(UiTheme.fixed_color(label, Color("615c54")), null, 14)
+		UiTheme.typeface(UiTheme.fixed_color(label, TAG_INK), null, 14)
+	else:     # 开局的小牌没有类别条，字直接写在牌子上（CHK-1225-98）
+		var mark := UiTheme.typeface(UiTheme.fixed_color(UiTheme.make_label(tag_text, 14), TAG_INK), null, roundi(14 * rim.scale.x))
+		mark.name = "Tag"
+		mark.mouse_filter = MOUSE_FILTER_IGNORE
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mark.size = Vector2(size.x, 32.0 * rim.scale.y)
+		mark.position.y = -15.0 * rim.scale.y     # 和中文的字同一高度
+		add_child(mark)
 	btn.mouse_entered.connect(_light.bind(true))
 	btn.mouse_exited.connect(_light.bind(false))
 

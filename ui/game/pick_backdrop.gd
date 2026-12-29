@@ -10,6 +10,8 @@ const SKY := 30.0
 const StoneStage = preload("res://ui/game/carve/stage.gd")
 var _stone: StoneStage
 var _motion: bool
+## 放过雕石开场的那一次选牌：点进小页再回来、收起再打开都不重放（CHK-1225-95）
+static var _carved := ""
 const TEMPLE_ART := preload("res://assets/ui/level/pick_temple.png")
 const GOLD := Color("d9b670")
 
@@ -59,10 +61,13 @@ func _process(_delta: float) -> void:
 
 func _follow() -> void:
 	if panel.look == STARS:
+		var pick := _pick_key()
+		var fresh := pick != _carved
+		_carved = pick
 		if _stone == null:
 			_stone = StoneStage.new(frame)
 			add_child(_stone)
-			if _motion:
+			if _motion and fresh:
 				_stone.play()
 	elif _stone != null:
 		_stone._stop()
@@ -74,6 +79,12 @@ func _follow() -> void:
 	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if on else _slab_box)
 	UiTheme.margins(frame.content, 0 if on else _pads[0], 0 if on else _pads[1], 0 if on else _pads[2], 0 if on else _pads[3])
 	queue_redraw()
+
+
+## 哪一局的第几次选牌。升级、刷新、删牌都不算换了一次
+func _pick_key() -> String:
+	var lv := panel.level
+	return "%d|%d|%d|%d|%d" % [lv.run_state().get_instance_id() if lv.run_state() != null else 0, lv.qual_done, lv.picks_done, lv.sacrifice_due(), int(lv.god_state.get(LevelModule.REPICK_QUAL, 0))]
 
 
 func _draw() -> void:

@@ -589,7 +589,7 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 	if not _small:
 		btn.add_child(_ribbon(cid))
 	if look == PickBackdrop.STARS:
-		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""))
+		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""), ribbon_text(level, cid))
 	var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
 	if not scavenger:
 		raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
@@ -679,7 +679,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	if not _small:
 		btn.add_child(_ribbon(cid))
 	if look == PickBackdrop.STARS:
-		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""))
+		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""), ribbon_text(level, cid))
 	var held := _held_text(cid)
 	if held != "":
 		_hold_mark(btn, held)
@@ -948,6 +948,7 @@ func _clear_cards() -> void:
 	grand = false
 	_cards.per_row = ROW
 	_cards.gap = CARD_GAP
+	_row_layout.alignment = BoxContainer.ALIGNMENT_CENTER     # 三块石碑靠上摆，小页居中（CHK-1225-97）
 	_title.visible = true     # CHK-1225-64：这几页的标题、说明平时藏着，要露出来
 	_note.visible = true
 	_dress(&"")     # 二级选项是字和小棋盘，回到石板上看得清
