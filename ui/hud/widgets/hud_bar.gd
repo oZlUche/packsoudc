@@ -215,7 +215,7 @@ func _place_ends() -> void:
 
 
 ## 作者 2026-12-29：贴着屏幕上缘一条凸起的绳纹，到日晷两侧拐下来沿外缘绕一圈（拐弯和绕晷那段画在日晷底座图里，两头的花对得上）；
-## 桂叶填满绳子围出的那一条，茎梢压在绳子底下，左右对称
+## 桂叶填满绳子围出的那一条，茎尖压在绳子底下，左右对称
 func _draw_rope(k: float) -> void:
 	var m: Dictionary = _meta.get("rope", {})
 	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
