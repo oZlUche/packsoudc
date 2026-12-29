@@ -127,6 +127,11 @@ func _draw_cell(at: Vector2, side: float, full: bool) -> void:
 		var texture := UiTheme.art_cached("hud/topbar2/heart_full" if full else "hud/topbar2/heart_empty")
 		if texture != null:
 			draw_texture_rect(texture, Rect2(at, Vector2.ONE * side), false)
+			if full:
+				# 切面落在心形内部，空心保留原本的深色。
+				draw_colored_polygon(PackedVector2Array([at + Vector2(0.5, 0.35) * side,
+					at + Vector2(0.87, 0.40) * side, at + Vector2(0.5, 0.84) * side]), Color("82251eb0"))
+				draw_arc(at + Vector2(0.30, 0.35) * side, side * 0.13, PI, 1.65 * PI, 8, Color("ffbe89"), 1.2, true)
 			return
 	UiPalette.draw_heart(self, at, side, UiPalette.HP if full else UiPalette.HEART_LOST)
 

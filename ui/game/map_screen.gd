@@ -3747,6 +3747,7 @@ func _open_pot() -> void:
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:
 	var b := _button(text, handler, 14, UiPalette.Tier.MINOR)     # 顶栏里的短键：最小一档，不比读数抢眼
+	HudBar.style_key(b)
 	b.tooltip_text = tip
 	_role_box.add_child(b)
 	return b
@@ -3917,6 +3918,7 @@ func _build_parts() -> void:
 	# 150：调试台抽屉（139）—— 箭头是一件部件，抽屉盖在右边；里面是「摆读数」。186：只在开发包里造（[DevGate]）
 	if DevGate.on():
 		_drawer = DevDrawer.new()
+		HudBar.style_key(_drawer.arrow)
 		_part(&"dev_drawer", _drawer.arrow)
 	# 作者 2026-10-12：提示行（章节、种子、在哪个点、操作说明，「布局已保存」这类回话）挪进调试台，不再是部件
 	_status = _wrapped("", 12, UiPalette.DIM, PART_WIDTH)
@@ -3930,7 +3932,7 @@ func _build_parts() -> void:
 	if UiTheme.has_art(HudBar.SKIN + "knob_replay"):
 		_replays_btn = IconButton.make_art(UiTheme.asset_root + HudBar.SKIN, "knob_replay", UiText.t("replays.open"),
 			UiText.t("replays.title") + "\n" + UiText.t("replays.open_tip"), open_book)
-		_replays_btn.art_scale = HudBar.art_scale()
+		HudBar.fit_knob(_replays_btn)
 	else:
 		_replays_btn = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"), open_book)
 	_part(&"replays_button", _replays_btn)
