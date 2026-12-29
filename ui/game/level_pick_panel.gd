@@ -539,7 +539,7 @@ func _dress(p_look: StringName) -> void:
 	custom_minimum_size = PAGE_ROW if look == &"" else Vector2(PAGE_ROW.x, LOOK_H)
 	var pad := _row_layout.get_parent() as MarginContainer
 	# 有重选等操作栏时，仍给完整的第一排和探出牌面的织带留足高度。
-	_middle.custom_minimum_size.y = CARD_H + 60 if journal else 0
+	_middle.custom_minimum_size.y = CARD_H + 60.0 if journal else 0.0
 	if journal:
 		custom_minimum_size = Vector2(1090, 520)
 		UiTheme.margins(pad, EDGE, 30, EDGE, 30)
