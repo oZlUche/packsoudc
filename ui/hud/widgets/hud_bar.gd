@@ -1,7 +1,7 @@
 ## 166（作者定）：顶端栏 —— 横贯顶部的一条底。它本身不写字：栏里摆什么由布局里锚在 `bar_left / bar_center / bar_right` 的条目决定（[HudHost] 排），
 ## 所以「摆读数」时照样能把东西拖进拖出、换槽，栏自己也能藏。大小由宿主定（整屏宽 × 栏高）；宿主把它排成第一个子节点，垫在栏里的组件下面
 ##
-## 浅石横栏画上檐、柱子、两端壁柱和读数底牌。独立日晷由倒计时组件承载，压在横栏与经验槽前。
+## 浅石横栏画上檐、柱子、两端器物和读数底牌。独立日晷由倒计时组件承载，压在横栏与经验槽前。
 ## 两端是本局菜单和背包，不进可拖动布局。两倍图按 topbar.json 的 art_scale 缩放。
 extends HudWidget
 
@@ -49,7 +49,7 @@ func _init() -> void:
 		_ends[side] = b
 
 
-## 两头的端柱（left / right）
+## 两头的器物（left / right）
 func end_key(side: StringName) -> Control:
 	return _ends.get(side, null)
 
@@ -94,23 +94,23 @@ static func design_height() -> float:
 	return float(skin().get("design_height", 72))
 
 
-## 端柱多大（设计像素）
+## 器物多大（设计像素）
 static func end_size() -> float:
 	return float((skin().get("ends", {}) as Dictionary).get("size", 56))
 
 
-## 端柱中心离屏边多远
+## 器物中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
 	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 35)))
 
 
-## 栏里的组左右各让多宽：端柱外沿 + 间隙
+## 栏里的组左右各让多宽：器物外沿 + 间隙
 static func side_inset() -> float:
 	return _end_center().x + end_size() * 0.5 + float(skin().get("gap", 12))
 
 
-## 栏里的组竖向居中的那一段的上、下留白（端柱的上下沿：组跟端柱一条中线）
+## 栏里的组竖向居中的那一段的上、下留白（器物的上下沿：组跟器物一条中线）
 static func band_margins() -> Vector2:
 	var c := _end_center()
 	var top := c.y - end_size() * 0.5
@@ -291,6 +291,11 @@ static func _make_key_theme() -> Theme:
 	return t
 
 
-## 端柱、阴刻和按压位移都在三态图中，保持原热区。
+## 沿用原热区，书和皮袋额外播放可倒放的悬停动画。
 static func fit_knob(button: IconButton) -> void:
 	button.art_scale = art_scale()
+	match button.icon_id:
+		"knob_bag":
+			button.set_hover_strip(preload("res://assets/ui/hud/topbar2/bag_motion.png"))
+		"knob_replay":
+			button.set_hover_strip(preload("res://assets/ui/hud/topbar2/replay_motion.png"))
