@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_31cys"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_we2wu"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_heavy_item.gd" id="3_tugrs"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_8jhrq"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_oygcr"]
+
+[sub_resource type="Resource" id="Resource_1kytu"]
+script = ExtResource("3_tugrs")
+odds = {
+"0": 5,
+"1": 20,
+"2": 40,
+"3": 25,
+"4": 10
+}
+key = &"heavy"
+
+[sub_resource type="Resource" id="Resource_mbcx2"]
+script = ExtResource("1_31cys")
+label = "扛走{reward_name}"
+labels = {
+"en": "Carry off the {reward_name}"
+}
+outcomes = Array[ExtResource("2_we2wu")]([SubResource("Resource_1kytu")])
+
+[sub_resource type="Resource" id="Resource_dwh5q"]
+script = ExtResource("3_tugrs")
+odds = {
+"0": 5,
+"1": 20,
+"2": 40,
+"3": 25,
+"4": 10
+}
+slot = 1
+key = &"heavy"
+
+[sub_resource type="Resource" id="Resource_8ktxy"]
+script = ExtResource("1_31cys")
+label = "扛走{reward_name}"
+labels = {
+"en": "Carry off the {reward_name}"
+}
+outcomes = Array[ExtResource("2_we2wu")]([SubResource("Resource_dwh5q")])
+
+[sub_resource type="Resource" id="Resource_l2oxr"]
+script = ExtResource("3_tugrs")
+odds = {
+"0": 5,
+"1": 20,
+"2": 40,
+"3": 25,
+"4": 10
+}
+slot = 2
+key = &"heavy"
+
+[sub_resource type="Resource" id="Resource_4q3y6"]
+script = ExtResource("1_31cys")
+label = "扛走{reward_name}"
+labels = {
+"en": "Carry off the {reward_name}"
+}
+outcomes = Array[ExtResource("2_we2wu")]([SubResource("Resource_l2oxr")])
+
+[resource]
+script = ExtResource("5_oygcr")
+id = &"event_brutus_heavy"
+title = "没人搬得动"
+titles = {
+"en": "Nobody Can Lift It"
+}
+text = "四个人围着它看了一上午。"
+texts = {
+"en": "Four people have stood around it all morning, looking."
+}
+options = Array[ExtResource("1_31cys")]([SubResource("Resource_mbcx2"), SubResource("Resource_8ktxy"), SubResource("Resource_4q3y6")])

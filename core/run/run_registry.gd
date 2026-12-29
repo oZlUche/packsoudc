@@ -153,6 +153,7 @@ const EVENT_OUTCOMES := {
 	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
 	&"give_trip_item": "res://core/run/events/outcomes/give_trip_item.gd",     # ROLE-EVENT-01
 	&"role_event_turn": "res://core/run/events/outcomes/role_event_turn.gd",
+	&"give_heavy_item": "res://core/run/events/outcomes/give_heavy_item.gd",     # ROLE-EVENT-01-BRUTUS
 	&"old_map_turn": "res://core/run/events/outcomes/old_map_turn.gd",     # EVENT-MORE-03
 	&"sky_turn": "res://core/run/events/outcomes/sky_turn.gd",     # NIGHT-EVENT-01
 	&"open_buckets": "res://core/run/events/outcomes/open_buckets.gd",     # NIGHT-EVENT-01
