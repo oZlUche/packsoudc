@@ -55,7 +55,9 @@ func _init(btn: Button, cid: StringName, role: String, tag_text: String) -> void
 			ribbon.hide()
 		var tag := TextureRect.new()
 		tag.mouse_filter = MOUSE_FILTER_IGNORE
-		tag.texture = preload("res://assets/ui/level/carve/advance.png") if btn.name == "AdvanceEntry" else TAG
+		var advance := btn.name == "AdvanceEntry" or cid in [LevelPickPanel.ADVANCE_PARALLEL, LevelPickPanel.ADVANCE_SERIES,
+				LevelPickPanel.SCAVENGER_SALVO, LevelPickPanel.SCAVENGER_GUARD]
+		tag.texture = preload("res://assets/ui/level/carve/advance.png") if advance else TAG
 		tag.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		tag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tag.size = Vector2(64, 32)
