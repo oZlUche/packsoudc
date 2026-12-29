@@ -48,3 +48,9 @@ out="$(mktemp -d)"
 HOME="$out" godot --path . --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --resolution 1600x900 -s "$PWD/$d/preview.gd" -- "$out" level zh movie
 ffmpeg -framerate 60 -i "$out/f%03d.jpg" -i "$d/opening.wav" -vf 'scale=in_range=full:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration=1.5' -af 'apad=whole_dur=3.52' -c:v libx264 -crf 15 -preset fast -c:a aac -b:a 192k -movflags +faststart "$out/journal.mp4"
 ```
+
+## 普通升级正式入口
+
+[实机开场录像](live.mp4) · 1600 × 900，60 帧每秒。以 32cf2babb 为基准，固定背负、调息、安歇后从地图调用 show_level_pick，画面由正式界面渲染。为便于试听，视频只配入按实录时间对齐的游戏内翻册音效。上面的试样脚本和静态截图保留作历史对照，复现旧方案请使用 32cf2babb。
+
+普通升级自动翻册，鼠标左键或确认键跳过。关闭界面动画、同一批牌重开和重选都不重播。个人质变、信仰质变、改信和初种沿用原界面。正式素材在 assets/ui/level/journal，运行时不读取本目录。

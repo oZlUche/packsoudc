@@ -103,6 +103,7 @@ var _advance_kind := &""
 var _advance_open := false
 
 var steps: LevelSteps
+var journal := false
 var _title: Label
 var _cards: CardRows
 ## 停在牌上弹出的说明，每张牌一页，只露出指着的那张（[method _point]）。不接鼠标，盖住的牌照样点得到
@@ -262,14 +263,15 @@ func rebuild() -> void:
 	var qual := bool(cur.get("qual", false))
 	var seed_pick := bool(cur.get("seed", false))
 	var converting := bool(cur.get("convert", false))
-	steps.visible = not converting and not seed_pick     # 这两种不是第几级欠的
+	journal = not qual and not converting and not seed_pick
+	steps.visible = qual and not converting and not seed_pick
 	if steps.visible:
 		steps.show_level(lv, level.level(), level.rules().qual_levels, level.rules().level_cap, qual and lv <= 1)
 	if converting:     # 396【改信】：连着弹的是换神后的重选
 		_title.text = UiText.t("level.convert_pick") % level.repicks_left()
 	elif seed_pick:     # 388 自然【初种】长了一阶：继续培育还是采摘
 		_title.text = UiText.t("level.earth_select") if bool(cur.get("earth_select", false)) else UiText.t("level.seed_choice")
-	_title.visible = converting or seed_pick     # 普通升级看顶上那排等级
+	_title.visible = converting or seed_pick
 	var notes: Array[String] = []
 	var own := level.run_state() != null and bool(P07FaithlessRun.slot(level.run_state())["open"])     # P07-L1-04：无信者的专属牌
 	var special := qual and (own or not bool(cur.get("generic", false)))     # 真有质变牌可选；改发通用牌的那次照平时
@@ -414,6 +416,8 @@ func _lay_cards() -> void:
 	var n := _cards.get_child_count()
 	_cards.per_row = ROW if not _small or n <= 5 else ceili(n / 2.0)
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
+	if journal:
+		_cards.gap = 29
 	var trio := look == PickBackdrop.STARS and n == 3 and not _small and not _advance_open
 	_row_layout.alignment = BoxContainer.ALIGNMENT_BEGIN if trio else BoxContainer.ALIGNMENT_CENTER
 	_put_note(trio)
@@ -524,7 +528,7 @@ func _drop_cards() -> void:
 			c.queue_free()
 
 
-## 全屏质变不显示等级排，普通窗口保留。
+## 质变和记录册都隐藏等级排。
 func _dress(p_look: StringName) -> void:
 	look = p_look
 	steps.night = look == PickBackdrop.STARS
@@ -533,6 +537,14 @@ func _dress(p_look: StringName) -> void:
 	_head_room.visible = look != &"" and not grand
 	_head_room.custom_minimum_size.y = PickBackdrop.GABLE if look == PickBackdrop.TEMPLE else PickBackdrop.SKY
 	custom_minimum_size = PAGE_ROW if look == &"" else Vector2(PAGE_ROW.x, LOOK_H)
+	var pad := _row_layout.get_parent() as MarginContainer
+	# 有重选等操作栏时，仍给完整的第一排和探出牌面的织带留足高度。
+	_middle.custom_minimum_size.y = CARD_H + 60 if journal else 0
+	if journal:
+		custom_minimum_size = Vector2(1090, 520)
+		UiTheme.margins(pad, EDGE, 30, EDGE, 30)
+	else:
+		UiTheme.margins(pad, EDGE, int(RIBBON_OUT), EDGE, EDGE)
 	dressed.emit()
 
 
@@ -824,10 +836,36 @@ static func fit_name(title: Label, room: float) -> void:
 
 ## 类别条：压在上沿正中，往上探出
 func _ribbon(cid: StringName) -> PanelContainer:
+	if journal:
+		return _journal_ribbon(_ribbon_of(String(level.rules().kind_of(cid))), ribbon_text(level, cid))
 	var strip: StyleBox = PickCardTrim.ribbon_box(look)
 	if look == &"":
 		strip = UiTheme.art_box("level/ribbon_" + _ribbon_of(String(level.rules().kind_of(cid))))
 	return make_ribbon(strip, ribbon_text(level, cid))
+
+
+## 短签用原宽。译名和大字号撑宽织带，保留两端燕尾、菱形与原有标签节点。
+static func _journal_ribbon(kind: String, caption: String) -> PanelContainer:
+	var style := StyleBoxTexture.new()
+	style.texture = load("res://assets/ui/level/journal/%s.png" % kind)
+	for edge in [SIDE_LEFT, SIDE_RIGHT]:
+		style.set_texture_margin(edge, 70)
+		style.set_content_margin(edge, 70)
+	style.set_content_margin(SIDE_TOP, 0)
+	style.set_content_margin(SIDE_BOTTOM, 12)
+	var ribbon := make_ribbon(style, caption)
+	ribbon.custom_minimum_size = Vector2(200, 64)
+	ribbon.position.y = -34
+	var label := ribbon.get_child(0) as Label
+	label.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	label.add_theme_font_size_override("font_size", 23)
+	label.add_theme_color_override("font_color", Color("fff2ce"))
+	label.add_theme_color_override("font_shadow_color", Color("472819"))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	ribbon.reset_size()
+	ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0
+	return ribbon
 
 
 static func make_ribbon(strip: StyleBox, text: String) -> PanelContainer:
@@ -975,6 +1013,7 @@ func _clear_cards() -> void:
 	_put_note(false)
 	_title.visible = true     # CHK-1225-64：这几页的标题、说明平时藏着，要露出来
 	_note.visible = true
+	journal = false
 	_dress(&"")     # 二级选项是字和小棋盘，回到石板上看得清
 
 
