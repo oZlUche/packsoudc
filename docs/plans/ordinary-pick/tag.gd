@@ -110,6 +110,71 @@ func silk():
 		draw_line(Vector2(-61, y), Vector2(61, y), gold, 1.6, true)
 
 
+func band_edge(y: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for x in range(-60, 61, 3):
+		pts.append(Vector2(x, y + 4.0 * pow(x / 60.0, 2)))
+	return pts
+
+
+func woven():
+	for s in [-1, 1]:
+		var tail := PackedVector2Array(
+			[
+				Vector2(45 * s, -7),
+				Vector2(94 * s, -4),
+				Vector2(82 * s, 11),
+				Vector2(91 * s, 29),
+				Vector2(45 * s, 25),
+				Vector2(45 * s, -7)
+			]
+		)
+		draw_colored_polygon(tail, dye.darkened(.18))
+		draw_polyline(tail, deep.darkened(.35), 1.4, true)
+		for y in [-3, 22]:
+			draw_line(Vector2(51 * s, y), Vector2(88 * s, y + 2.5), gold, 1.3, true)
+		draw_colored_polygon(
+			[Vector2(45 * s, 10), Vector2(60 * s, 17), Vector2(45 * s, 25)], deep.darkened(.55)
+		)
+		draw_line(Vector2(45 * s, 25), Vector2(60 * s, 17), ink, 1.2, true)
+
+	var band := band_edge(-26)
+	var lower := band_edge(14)
+	lower.reverse()
+	band.append_array(lower)
+	band.append(band[0])
+	draw_colored_polygon(band, dye)
+	for x in range(-59, 60):
+		var u := absf(x / 60.0)
+		var offset := 4 * u * u
+		var shade := .13 * exp(-pow((u - .71) / .19, 2)) - .32 * pow(u, 9)
+		var tint := Color(1, .86, .54, shade) if shade > 0 else Color(0, 0, 0, -shade)
+		draw_line(Vector2(x, -26 + offset), Vector2(x, 14 + offset), tint, 1)
+	for y in range(-21, 10, 2):
+		draw_polyline(band_edge(y), Color("ffdfa009"), 1, true)
+	draw_polyline(band, deep.darkened(.25), 1.6, true)
+	for y in [-22, 10]:
+		draw_polyline(band_edge(y + 1), ink, .9, true)
+		draw_polyline(band_edge(y), gold, 1.6, true)
+		draw_polyline(band_edge(y - .6), bright, .55, true)
+	for s in [-1, 1]:
+		var at := Vector2(s * 40, -5)
+		for r in [6, 4, 2]:
+			var diamond := PackedVector2Array(
+				[
+					at + Vector2.UP * r,
+					at + Vector2.RIGHT * r * .8,
+					at + Vector2.DOWN * r,
+					at + Vector2.LEFT * r * .8,
+					at + Vector2.UP * r
+				]
+			)
+			var color := gold if r == 6 else deep if r == 4 else bright
+			draw_colored_polygon(diamond, color)
+			draw_polyline(diamond, color, .75, true)
+		draw_line(Vector2(47 * s, -5), Vector2(54 * s, -4), gold, 1, true)
+
+
 func _draw():
 	dye = Color("416344") if caption == "探索" else Color("973f2b")
 	deep = dye.darkened(.38)
@@ -121,8 +186,10 @@ func _draw():
 			plate()
 		"silk":
 			silk()
+		"woven":
+			woven()
 	var font = UiPalette.cjk_font_bold()
-	var at = Vector2(-48, 8 if style != "silk" else 4)
+	var at = Vector2(-48, 2 if style == "woven" else (4 if style == "silk" else 8))
 	draw_string(
 		font,
 		at + Vector2.DOWN,
