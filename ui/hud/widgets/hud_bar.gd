@@ -1,7 +1,7 @@
 ## 166（作者定）：顶端栏 —— 横贯顶部的一条底。它本身不写字：栏里摆什么由布局里锚在 `bar_left / bar_center / bar_right` 的条目决定（[HudHost] 排），
 ## 所以「摆读数」时照样能把东西拖进拖出、换槽，栏自己也能藏。大小由宿主定（整屏宽 × 栏高）；宿主把它排成第一个子节点，垫在栏里的组件下面
 ##
-## 浅石横栏画上檐、柱子、两端按钮和读数底牌。独立日晷由倒计时组件承载，压在横栏与经验槽前。
+## 浅石横栏画上檐、柱子、两端壁柱和读数底牌。独立日晷由倒计时组件承载，压在横栏与经验槽前。
 ## 两端是本局菜单和背包，不进可拖动布局。两倍图按 topbar.json 的 art_scale 缩放。
 extends HudWidget
 
@@ -49,7 +49,7 @@ func _init() -> void:
 		_ends[side] = b
 
 
-## 两头的石键（left / right）
+## 两头的端柱（left / right）
 func end_key(side: StringName) -> Control:
 	return _ends.get(side, null)
 
@@ -94,23 +94,23 @@ static func design_height() -> float:
 	return float(skin().get("design_height", 72))
 
 
-## 石键多大（设计像素）
+## 端柱多大（设计像素）
 static func end_size() -> float:
 	return float((skin().get("ends", {}) as Dictionary).get("size", 56))
 
 
-## 石键中心离屏边多远
+## 端柱中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
 	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 35)))
 
 
-## 栏里的组左右各让多宽：石键外沿 + 间隙
+## 栏里的组左右各让多宽：端柱外沿 + 间隙
 static func side_inset() -> float:
 	return _end_center().x + end_size() * 0.5 + float(skin().get("gap", 12))
 
 
-## 栏里的组竖向居中的那一段的上、下留白（石键的上下沿：组跟石键一条中线）
+## 栏里的组竖向居中的那一段的上、下留白（端柱的上下沿：组跟端柱一条中线）
 static func band_margins() -> Vector2:
 	var c := _end_center()
 	var top := c.y - end_size() * 0.5
@@ -262,7 +262,7 @@ func _draw() -> void:
 static var _key_theme: Theme
 
 
-## 角色短键和抽屉沿用两端阴刻的切角与石色，按下时加深上沿的阴影。
+## 角色短键和抽屉直接刻在石壁上，按下时文字下移。
 static func style_key(button: Button) -> void:
 	if _key_theme == null:
 		_key_theme = _make_key_theme()
@@ -272,26 +272,25 @@ static func style_key(button: Button) -> void:
 static func _make_key_theme() -> Theme:
 	var t := Theme.new()
 	t.set_type_variation(UiTheme.BUTTON_DIM, "Button")
+	t.set_color("font_shadow_color", UiTheme.BUTTON_DIM, Color("f6dfb8"))
+	t.set_constant("shadow_offset_x", UiTheme.BUTTON_DIM, 0)
+	t.set_constant("shadow_offset_y", UiTheme.BUTTON_DIM, 1)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var down: bool = state in ["pressed", "hover_pressed"]
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color("d3bc98") if down else (Color("fff2ce") if state == "hover" else Color("e9d7b8"))
-		box.border_color = Color("745637")
-		box.set_border_width_all(2)
-		box.border_width_top = 5 if down else 3
-		box.expand_margin_top = -3
-		box.expand_margin_bottom = -3
-		box.set_corner_radius_all(5)
-		box.corner_detail = 1
+		var box := StyleBoxEmpty.new()
 		box.set_content_margin_all(7)
 		box.content_margin_top = 7 if down else 5
 		box.content_margin_bottom = 5 if down else 7
 		t.set_stylebox(state, UiTheme.BUTTON_DIM, box)
-		var ink := Color("91795a") if state == "disabled" else Color("745334")
+		var ink := Color("412916") if down else Color("5d412b")
+		if state == "hover":
+			ink = Color("a65c0d")
+		elif state == "disabled":
+			ink = Color("91795a")
 		t.set_color("font_" + state + "_color" if state != "normal" else "font_color", UiTheme.BUTTON_DIM, ink)
 	return t
 
 
-## 石槽、阴刻和按压位移都在三态图中，保持原热区。
+## 端柱、阴刻和按压位移都在三态图中，保持原热区。
 static func fit_knob(button: IconButton) -> void:
 	button.art_scale = art_scale()
