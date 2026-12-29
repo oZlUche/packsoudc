@@ -18,6 +18,7 @@ const ICON := 0.67     # 图标占圆章几成
 
 ## 牌名遮住下沿多高：占位的圆章放在露出来的那块正中
 var covered := 0.0
+var _framed := true
 var _face: Texture2D
 var _icon: Texture2D
 var _icon_ink := Color.WHITE
@@ -25,6 +26,7 @@ var _icon_ink := Color.WHITE
 
 func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName) -> void:
 	name = "Art"
+	_framed = _look != PickBackdrop.STARS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if UiTheme.has_art(FACE % card_id):
 		_face = UiTheme.art_cached(FACE % card_id)
@@ -46,6 +48,8 @@ func _draw() -> void:
 		if _icon != null:
 			var most := _icon.get_size()
 			_centered(_icon, most * (side * ICON / maxf(most.x, most.y)), _icon_ink)
+	if not _framed:
+		return
 	draw_rect(r.grow(-5.0), LINE, false, 1.0)
 	draw_rect(r, INK, false, 2.0)
 

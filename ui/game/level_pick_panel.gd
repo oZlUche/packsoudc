@@ -115,6 +115,7 @@ var look := &""
 var grand := false
 var _head_room: Control
 var _middle: ScrollContainer
+var _row_layout: VBoxContainer
 var _reroll: Button
 var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
@@ -161,6 +162,7 @@ func _init(p_level: LevelModule) -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(scroll)
 	var middle := UiTheme.vbox(14)
+	_row_layout = middle
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -410,6 +412,12 @@ func _lay_cards() -> void:
 	var n := _cards.get_child_count()
 	_cards.per_row = ROW if not _small or n <= 5 else ceili(n / 2.0)
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
+	var trio := look == PickBackdrop.STARS and n == 3 and not _small and not _advance_open
+	_row_layout.alignment = BoxContainer.ALIGNMENT_BEGIN if trio else BoxContainer.ALIGNMENT_CENTER
+	if trio:
+		_head_room.show()
+		_head_room.custom_minimum_size.y = 90
+		_cards.gap = 160
 	_align.call_deferred()
 
 
@@ -499,6 +507,8 @@ func _drop_cards() -> void:
 func _dress(p_look: StringName) -> void:
 	look = p_look
 	steps.night = look == PickBackdrop.STARS
+	if steps.night:
+		steps.hide()
 	_head_room.visible = look != &"" and not grand
 	_head_room.custom_minimum_size.y = PickBackdrop.GABLE if look == PickBackdrop.TEMPLE else PickBackdrop.SKY
 	custom_minimum_size = PAGE_ROW if look == &"" else Vector2(PAGE_ROW.x, LOOK_H)
@@ -578,6 +588,8 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 	btn.set_meta(&"advance_indices", _advance_dirs.duplicate())
 	if not _small:
 		btn.add_child(_ribbon(cid))
+	if look == PickBackdrop.STARS:
+		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""))
 	var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
 	if not scavenger:
 		raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
@@ -666,6 +678,8 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var btn := make_card("Card%d" % i, press, level.title_of(cid), PickArt.new(String(cid), tex, ink, look))
 	if not _small:
 		btn.add_child(_ribbon(cid))
+	if look == PickBackdrop.STARS:
+		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""))
 	var held := _held_text(cid)
 	if held != "":
 		_hold_mark(btn, held)

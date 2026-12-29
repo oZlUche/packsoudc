@@ -7,7 +7,9 @@ const TEMPLE := &"temple"
 const STARS := &"stars"
 const GABLE := 74.0
 const SKY := 30.0
-const STONE_ART := preload("res://assets/ui/level/pick_stone.png")
+const StoneStage = preload("res://ui/game/carve/stage.gd")
+var _stone: StoneStage
+var _motion: bool
 const TEMPLE_ART := preload("res://assets/ui/level/pick_temple.png")
 const GOLD := Color("d9b670")
 
@@ -19,9 +21,10 @@ var _glow: GradientTexture2D
 var _drawn := {}
 
 
-func _init(p_panel: LevelPickPanel, p_frame: OverlayFrame) -> void:
+func _init(p_panel: LevelPickPanel, p_frame: OverlayFrame, motion := false) -> void:
 	name = "PickBackdrop"
 	panel = p_panel
+	_motion = motion
 	frame = p_frame
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -55,6 +58,17 @@ func _process(_delta: float) -> void:
 
 
 func _follow() -> void:
+	if panel.look == STARS:
+		if _stone == null:
+			_stone = StoneStage.new(frame)
+			add_child(_stone)
+			if _motion:
+				_stone.play()
+	elif _stone != null:
+		_stone._stop()
+		_stone.hide()
+		_stone.queue_free()
+		_stone = null
 	var on := panel.look != &""
 	visible = on
 	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if on else _slab_box)
@@ -68,7 +82,10 @@ func _draw() -> void:
 	var back := get_global_transform().affine_inverse()
 	var temple := panel.look == TEMPLE
 	# 两侧门扇和下沿工具要同时看得见，整张画随窗口铺开。
-	draw_texture_rect(TEMPLE_ART if temple else STONE_ART, Rect2(Vector2.ZERO, size), false)
+	if not temple:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.035,0.045,0.075,0.23))
+		return
+	draw_texture_rect(TEMPLE_ART, Rect2(Vector2.ZERO, size), false)
 	var steps: Rect2 = back * (at["steps"] as Rect2)
 	if temple:
 		if not panel.grand:

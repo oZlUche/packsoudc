@@ -4203,7 +4203,7 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
-	var backdrop := PickBackdrop.new(panel, frame)     # 作者 12-27：质变铺满全屏，信仰的神殿、角色的石料
+	var backdrop := PickBackdrop.new(panel, frame, UiMotion.enabled(flow.settings))     # 作者 12-27：质变铺满全屏，信仰的神殿、角色的石料
 	_level_pick.add_child(backdrop)
 	_level_pick.move_child(backdrop, 0)
 	panel.layout_run = _run     # P07-1R：质变选牌时可拿本局背包试摆（入口由面板按 1M 的判断给）
@@ -4242,7 +4242,10 @@ func show_level_pick() -> bool:
 		panel.add_child(ybox)
 		_close_on_pick(lv, ybox)
 	if CoachOverlay.due(flow, LEVEL_COACH):
-		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
+		if not frame.visible:
+			frame.visibility_changed.connect(_show_level_coach, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		else:
+			_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
 
 
