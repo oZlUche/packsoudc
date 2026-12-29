@@ -10,8 +10,7 @@ const LINE := Color(1.0, 0.92, 0.70, 0.45)
 const CUTOUT := preload("res://ui/widgets/pick_cutout.tres")
 const IVORY_FACES := [
 	"card_carry", "card_next_search", "card_regen", "card_rest", "card_vitality",
-	"god_earth_dig", "god_earth_light", "god_earth_myriad", "god_earth_pillar",
-	"god_earth_practice", "god_earth_rock", "god_earth_train",
+	"god_earth_dig",
 ]
 const MEDAL := 0.56     # 占位的圆章占短边几成
 const ICON := 0.67     # 图标占圆章几成
@@ -19,14 +18,19 @@ const ICON := 0.67     # 图标占圆章几成
 ## 牌名遮住下沿多高：占位的圆章放在露出来的那块正中
 var covered := 0.0
 var _framed := true
+var _upgraded := false
 var _face: Texture2D
 var _icon: Texture2D
 var _icon_ink := Color.WHITE
 
 
-func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName) -> void:
+func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName, base_card: String = "") -> void:
 	name = "Art"
 	_framed = _look != PickBackdrop.STARS
+	# 神殿内的升级牌沿用原牌插画，以双层金菱标明进阶。
+	if _look == PickBackdrop.TEMPLE and base_card != "" and not UiTheme.has_art(FACE % card_id):
+		card_id = base_card
+		_upgraded = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if UiTheme.has_art(FACE % card_id):
 		_face = UiTheme.art_cached(FACE % card_id)
@@ -52,6 +56,10 @@ func _draw() -> void:
 		return
 	draw_rect(r.grow(-5.0), LINE, false, 1.0)
 	draw_rect(r, INK, false, 2.0)
+	if _upgraded:
+		var at := Vector2(size.x - 0.10 * size.x, 0.10 * size.y)
+		PickCardTrim.diamond(self, at, size.x * 0.063, INK, Color("cb933a"))
+		PickCardTrim.diamond(self, at, size.x * 0.036, Color("edb850"), Color("fff0b0"))
 
 
 func _centered(tex: Texture2D, wide: Vector2, color: Color) -> void:
