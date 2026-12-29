@@ -996,6 +996,9 @@ func show_text(bbcode: String, at: Vector2, extra: Control = null, terms: Dictio
 		_extra = extra
 		_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_panel.col.add_child(_extra)
+		if extra is PickSheet:
+			_panel.body.hide()
+			_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_open_main(at)
 
 
@@ -1332,6 +1335,9 @@ func _drop_extra() -> void:
 	_panel.body.visible = true
 	if _extra == null:
 		return
+	if _extra is PickSheet:
+		_panel.body.show()
+		_panel.remove_theme_stylebox_override("panel")
 	if _extra.get_parent() != null:
 		_extra.get_parent().remove_child(_extra)
 	_extra.queue_free()

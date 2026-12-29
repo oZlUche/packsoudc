@@ -192,9 +192,7 @@ func _init(p_level: LevelModule) -> void:
 	_side.visible = false
 	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_side.resized.connect(_place_side)
-	# 富文本重新折行会降低最小高度，等排版结束就收紧，不等到钉住再跳动。
 	_side.minimum_size_changed.connect(_place_side, CONNECT_DEFERRED)
-	_side.draw.connect(_mark_skill)
 	add_child(_side)
 	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
 	middle.add_child(role_box)
@@ -482,7 +480,7 @@ func _align() -> void:
 	if not is_inside_tree():
 		return
 	for sheet in _side.get_children():
-		(sheet as PickSheet).fit(_space_below())
+		(sheet as PickSheet).fit(get_viewport_rect().size.y - TIP_EDGE * 2.0)
 	if not get_tree().process_frame.is_connected(_look_under_mouse):
 		get_tree().process_frame.connect(_look_under_mouse, CONNECT_ONE_SHOT)
 
@@ -498,7 +496,7 @@ static func sheet_of(card: Control) -> PickSheet:
 	return card.get_meta(&"sheet") as PickSheet if card != null and card.has_meta(&"sheet") else null
 
 
-## 悬停时点亮当前牌并展示说明，离开后收起。
+## 停在一张牌上：它亮着，旁边弹出它的说明；null = 离开了，收起来
 func _point(card: Control) -> void:
 	_hovered = card
 	if _pinned:
@@ -507,7 +505,6 @@ func _point(card: Control) -> void:
 		_dwell = 0.0
 		_away = 0.0
 		if sheet_of(card) != null:
-			sheet_of(card).fit(_space_below())
 			sheet_of(card).pin_terms(false)
 	_pointed = card
 	for c in _cards.get_children():
@@ -533,7 +530,7 @@ func _process(delta: float) -> void:
 	if sheet == null or not sheet.has_terms():
 		return
 	if _pinned:
-		if _hovered == _pointed or sheet.contains_point(get_global_mouse_position()):
+		if _hovered == _pointed or _side.get_global_rect().has_point(get_global_mouse_position()):
 			_away = 0.0
 		else:
 			_away += delta
@@ -558,68 +555,39 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## 下方操作键可能贴着牌，也可能贴着屏幕底部。取键与牌之间或键下更宽的一段。
-func _free_band() -> Vector2:
-	var start := _cards.get_global_rect().end.y + TIP_GAP
-	var end := get_viewport_rect().size.y - TIP_EDGE
-	var best := Vector2(start, start)
-	var blocks: Array[Rect2] = []
-	for row: Control in [_keys, _layout_row, _note]:
-		if row.is_visible_in_tree() and row.get_global_rect().end.y > start:
-			blocks.append(row.get_global_rect())
-	blocks.sort_custom(func(a: Rect2, b: Rect2): return a.position.y < b.position.y)
-	for rect in blocks:
-		if rect.position.y - TIP_GAP - start > best.y - best.x:
-			best = Vector2(start, rect.position.y - TIP_GAP)
-		start = maxf(start, rect.end.y + TIP_GAP)
-	if end - start > best.y - best.x:
-		best = Vector2(start, end)
-	return best
-
-
-func _space_below() -> float:
-	var band := _free_band()
-	return band.y - band.x
-
-
-## 整组牌下方放正文，关键词用上方留白。重选等操作栏仍可见。
+## 优先放在整组牌外。窄屏比较遮住的面积，先保住正在看的牌，再保住邻牌。
 func _place_side() -> void:
 	if not _side.visible or not is_instance_valid(_pointed) or not is_inside_tree():
 		return
 	_side.reset_size()
-	var group := _cards.get_global_rect()
-	var view := get_viewport_rect().size
-	var band := _free_band()
-	var room := band.y - band.x
-	var sheet := sheet_of(_pointed)
-	var above := group.position.y - 44 - (96 if sheet.has_terms() else 0)
-	var flip := room < _side.size.y * 0.78 and above > room
-	if flip:
-		band = Vector2(8, group.position.y - 36)
-		room = above
-	var factor := clampf(room / maxf(1, _side.size.y), 0.01, 1)
-	var extent := _side.size * factor
-	var y := band.y - extent.y if flip else (band.x + band.y - extent.y) / 2
-	_side.scale = Vector2.ONE * factor
-	_side.position = Vector2((view.x - extent.x) / 2, y).floor()
-	sheet.place_terms(group, extent.y + 6 if flip else 0)
-	_side.queue_redraw()
-
-
-## 石碑的原装饰藏在凿槽内，另沿碑缘提亮，顶边给分类标签留空。
-func _mark_skill() -> void:
-	if not is_instance_valid(_pointed) or not _pointed.has_node("StoneFace"):
-		return
 	var at := _pointed.get_global_rect()
-	var origin := _side.get_global_transform().affine_inverse() * at.position
-	var scale_to_card := at.size / Vector2(332, 440) / _side.scale
-	var path := PackedVector2Array([Vector2(90, 0), Vector2(20, 0), Vector2(0, 20),
-		Vector2(0, 420), Vector2(20, 440), Vector2(312, 440), Vector2(332, 420),
-		Vector2(332, 20), Vector2(312, 0), Vector2(242, 0)])
-	for i in path.size():
-		path[i] = origin + path[i] * scale_to_card
-	_side.draw_polyline(path, Color("566144"), 5 / _side.scale.x, true)
-	_side.draw_polyline(path, Color("f5dfac"), 2 / _side.scale.x, true)
+	var group := _cards.get_global_rect()
+	var room := get_viewport_rect().grow(-TIP_EDGE)
+	var extent := _side.size
+	var limit := (room.end - extent).max(room.position)
+	# 两侧不足时贴角放，给中间的等级条、试摆键和顶栏留空。
+	var top := maxf(84.0, group.position.y - TIP_GAP - extent.y)
+	var bottom := group.end.y + TIP_GAP
+	var left := group.position.x - TIP_GAP - extent.x
+	var right := group.end.x + TIP_GAP
+	var side_y := at.get_center().y - extent.y * 0.5
+	var prefer_left := at.get_center().x > group.get_center().x
+	var best := INF
+	for pos: Vector2 in [
+		Vector2(left if prefer_left else right, side_y),
+		Vector2(right if prefer_left else left, side_y),
+		Vector2(room.position.x if prefer_left else limit.x, top),
+		Vector2(limit.x if prefer_left else room.position.x, top),
+		Vector2(room.position.x, bottom), Vector2(limit.x, bottom)]:
+		var box := Rect2(pos.clamp(room.position, limit), extent)
+		var cost := box.intersection(group).get_area()
+		if box.intersects(at):
+			cost += extent.x * extent.y + box.intersection(at).get_area()
+		if cost < best:
+			best = cost
+			_side.position = box.position
+			if is_zero_approx(cost):
+				break
 
 
 func _drop_cards() -> void:
@@ -688,7 +656,7 @@ func _now_plate(cid: StringName, terms: Array) -> PanelContainer:
 	UiTheme.box_panel(plate, box)
 	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var line := UiTheme.rich_block((PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH) - NOW_PAD * 2.0, NOW_SIZE, "")
+	var line := UiTheme.rich_block(PickSheet.SLIP_WIDTH - NOW_PAD * 2.0, NOW_SIZE, "")
 	line.name = "NowText"
 	plate.add_child(line)
 	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
@@ -842,7 +810,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		sheet.add_plate(now)
 	var pv_text := preview_text(level, cid)
 	if pv_text != "":
-		var pv := UiTheme.rich_block(PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
+		var pv := UiTheme.rich_block(PickSheet.SLIP_WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
 		pv.name = "Preview"
 		pv.set_meta(&"card", cid)
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -914,7 +882,7 @@ static func band_shade() -> GradientTexture2D:
 
 ## 给 [param card] 备一页说明
 func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String) -> PickSheet:
-	var sheet := PickSheet.new(title_text, body, layer_text, journal)
+	var sheet := PickSheet.new(title_text, body, layer_text, true)
 	sheet.visible = false
 	card.set_meta(&"sheet", sheet)
 	_side.add_child(sheet)
