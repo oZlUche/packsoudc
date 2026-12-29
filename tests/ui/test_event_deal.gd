@@ -25,6 +25,11 @@ static func run_split(t: TestCase) -> void:
 		d = EventDeal.read(row[0])
 		d.hide_gains()
 		t.check(d.note.begins_with(row[1]), "会挪地方的，没选过也写：%s" % row[1])
+	d = EventDeal.read("\"Ring the bell.\" (−2 root cells; no roots: Dried Herbs ×2)")
+	d.hide_gains()
+	t.eq([d.pay.size(), d.note], [0, ""], "减根须是好处，没选过不写")
+	var jar: String = (UiText.TEXT["sky.jar"] as Dictionary)["en"]
+	t.eq(EventDeal.read("\"Take mine.\" (%s for 2 remedies as rare)" % jar).note, "%s for 2 remedies as rare" % jar, "要交的几样东西不拆散")
 	d = EventDeal.read("试一试（60%）")
 	t.eq([d.title, d.note], ["试一试（60%）", ""], "短的留在名字后面")
 	d = EventDeal.read("离开")

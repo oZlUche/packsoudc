@@ -21,7 +21,7 @@ const SHORT := 6
 const FIGHT := "@battle"     # 地图上「战斗」点的图标
 ## 写成句子的付出、风险和条件；括号里别的句子都算好处。选之前就得知道的写在这里
 const RISK := "体力减|开打|打一场|掉到地上|寒意升|敌人先|敌人攻击|地板塌|带着|用掉|落点|^直接到|^往下一层|岔口|边$|一步$|石换|换 \\d+ 件|会断|长 \\d+ 格|可以买|^\\d+%$" \
-	+ "|lose |fight|gives way|falls out|Chill rises|enemy starts|faster$|landing|^To (?:an adjacent|the next)|^Down one level|road|rightmost|^farther$|Ore for|for \\d+ remedies|root cells$|^Buy|keep the rope|breaks your|^[Gg]ive "
+	+ "|lose |fight|gives way|falls out|Chill rises|enemy starts|faster$|landing|^To (?:an adjacent|the next)|^Down one level|road|rightmost|^farther$|Ore for|for \\d+ remedies|^\\+\\d+ root cells$|^Buy|keep the rope|breaks your|^[Gg]ive "
 
 
 ## [param spends] = 这个选项的钱是花出去的（字里只写数，不写正负）；[param lose] = 会被拿走的那件的名字
