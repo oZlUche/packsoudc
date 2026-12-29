@@ -1,4 +1,4 @@
-## COLLECTOR-05 收藏家的持金流六张牌：设计稿两个例子逐项算对；账本只认该认的；一掷千金只扣一次、下一场才进账本；
+## COLLECTOR-05 收藏家的持金流六张牌：设计稿两个例子逐项算对；账本只认该认的；一掷千金按净消费在下一场自动生效；
 ## 没钱不报错；读档不重付；改信暂停、恢复后账本还在；别的角色抽不到
 extends RefCounted
 
@@ -27,8 +27,8 @@ static func _take(rs: RunState, cards: Dictionary) -> void:
 		lv.taken[String(id)] = int(cards[id])
 
 
-static func _nums(rs: RunState, pct: int = 0) -> Array:
-	var s := W.snapshot(rs, pct)
+static func _nums(rs: RunState) -> Array:
+	var s := W.snapshot(rs)
 	return [s["armor"], s["physical"], s["stake"]]
 
 
@@ -40,32 +40,31 @@ static func run_example(t: TestCase) -> void:
 	t.check(rs.wallet.spend(2000, &"collector_invest"), "投资 2000")
 	t.eq(PS.buy(PS.ESCORT, rs), "", "付 80 雇一个人")
 	t.eq([rs.wallet.balance, W.spent(rs)], [920, 2080], "B 920，S 2080")
-	t.eq(_nums(rs, 25), [0, 0, 0], "一张牌都没有：什么都没有")
+	t.eq(_nums(rs), [0, 0, 0], "一张牌都没有：什么都没有")
 	_take(rs, {W.WEALTH: 1})
 	t.eq(_nums(rs), [0, 46, 0], "财大气粗：46")
 	_take(rs, {W.WEALTH: 1, W.SQUANDER: 1})
 	t.eq(_nums(rs), [0, 98, 0], "加千金散尽：98")
 	_take(rs, {W.WEALTH: 1, W.SQUANDER: 1, W.POMP: 1, W.GILDED: 2, W.THROW: 1})
-	t.eq(_nums(rs, 25), [55, 137, 0], "声势Ⅰ 137、金甲Ⅱ 55；一掷千金只有一级：25% 还没开放")
-	t.eq(_nums(rs, 10), [55, 137, 92], "投 10%：92")
+	t.eq(_nums(rs), [55, 137, 0], "拿牌前的消费不追溯")
+	rs.wallet.spend(20, &"shop_refresh")
+	t.eq(W.pending_damage(rs), 2, "一级累计 2")
 	_take(rs, {W.WEALTH: 1, W.SQUANDER: 1, W.POMP: 1, W.GILDED: 2, W.THROW: 2})
-	t.eq(W.tiers(rs), [10, 25] as Array[int], "二级：两档都在")
-	t.eq(_nums(rs, 25), [55, 137, 230], "投 25%：230 真实")
-	rs.collector_throw = 25
+	rs.wallet.spend(200, &"shop")
+	rs.wallet.earn(60, &"shop_sell")
+	rs.wallet.spend(100, &"service_doctor")
+	rs.wallet.earn(100, &"service_doctor")
+	t.eq(W.pending_damage(rs), 37, "一级 2 加二级净购 35，退款冲回")
 	var spec := rs.compile_player()
-	t.eq(CollectorBattle.lit(spec).get("wealth", {}), {"armor": 55, "physical": 137, "stake": 230}, "写进战斗的就是这三个数")
-	t.eq(rs.wallet.balance, 920, "编译不扣钱")
-	var foe := Cat._foe(1000.0)
-	rs.hooks.before_battle(spec, foe, &"battle")
-	t.eq([rs.wallet.balance, W.spent(rs), rs.collector_throw], [690, 2310, 0], "开打：扣 230 剩 690，S 变 2310，选档清掉")
-	t.eq(int(CollectorBattle.lit(rs.compile_player())["wealth"]["stake"]), 0, "下一场默认不投")
-	rs.wallet.balance = 760
-	rs.exhibit.erase(W.LEDGER)
-	_take(rs, {W.WEALTH: 1, W.POMP: 1, W.THROW: 2})
-	t.eq(_nums(rs, 25), [0, 53, 190], "主案例子：余 760，53 物理、190 真实")
-	t.eq(_nums(rs), [0, 53, 0], "不投还是 53")
+	t.eq(CollectorBattle.lit(spec)["wealth"], {"armor": 45, "physical": 131, "stake": 37}, "余额 760，累计消费 2240")
+	t.eq(_nums(rs), [45, 131, 37], "重复预览不清空")
+	rs.hooks.before_battle(spec, Cat._foe(1000.0), &"battle")
+	t.eq([rs.wallet.balance, W.spent(rs)], [760, 2240], "开战不扣钱，累计消费不变")
+	t.eq(int(CollectorBattle.lit(rs.compile_player())["wealth"]["stake"]), 0, "下一场不重复")
 	_take(rs, {W.WEALTH: 1, W.POMP: 3, W.THROW: 3, W.GILDED: 3})
-	t.eq(_nums(rs, 50), [68, 83, 380], "满级：金甲 9%、比例 11%、投 50%")
+	rs.wallet.spend(1, &"shop_refresh")
+	rs.wallet.spend(2, &"collector_invest")
+	t.eq(_nums(rs), [68, 83, 1], "满级合计 3 金，按一半向下取整")
 	Support.cleanup(Cat.PREFIX)
 
 
@@ -81,7 +80,7 @@ static func run_worth(t: TestCase) -> void:
 	t.check(v > 0, "柜里有展品（估值 %d）" % v)
 	_take(rs, {W.WEALTH: 1, W.SQUANDER: 1, W.POMP: 1, W.GILDED: 2, W.THROW: 2, W.WORTH: 1})
 	t.eq(v, 1000, "柜里的展品正好值 1000")
-	t.eq(_nums(rs, 25), [115, 207, 230], "W 1920 时 115 甲、207 物理、230 真实")
+	t.eq(_nums(rs), [115, 207, 0], "柜内估值与旧账不增加真实伤害")
 	var text := lv.card_text(W.WORTH)
 	t.check(text.contains("财大气粗") and text.contains("金甲"), "候选列出受益的牌：%s" % text)
 	t.check(lv.card_text(W.SQUANDER).contains("2080"), "千金散尽写出已花多少")
@@ -130,32 +129,30 @@ static func run_save_and_faith(t: TestCase) -> void:
 	_take(rs, {W.WEALTH: 1, W.POMP: 3, W.THROW: 3, W.SQUANDER: 1, W.GILDED: 3})
 	t.eq([W.WEALTH, W.POMP, W.THROW, W.SQUANDER, W.GILDED].filter(lv.eligible), [], "满级退池")
 	rs.wallet.balance = 0
-	rs.collector_throw = 50
 	var spec := rs.compile_player()
 	t.check(not CollectorBattle.lit(spec).has("wealth"), "一分钱没有：不写进战斗")
 	rs.hooks.before_battle(spec, Cat._foe(10.0), &"battle")
 	t.eq(rs.wallet.balance, 0, "也不扣钱")
 	rs.wallet.balance = 1000
-	rs.collector_throw = 50
-	spec = rs.compile_player()
-	rs.hooks.before_battle(spec, Cat._foe(10.0), &"battle")
-	t.eq([rs.wallet.balance, W.spent(rs)], [500, 500], "投一半")
+	rs.wallet.spend(500, &"collector_invest")
 	var d: Variant = JSON.parse_string(JSON.stringify(rs.to_dict()))
-	t.check(not (d as Dictionary).has("collector_throw"), "选档不进存档")
 	var back := RunState.from_dict(d, rs.chapter, content.items, content.enemies)
 	t.not_null(back, "读得回来")
 	if back != null:
-		t.eq([back.wallet.balance, W.spent(back)], [500, 500], "读档：不重付")
+		t.eq([back.wallet.balance, W.spent(back), W.pending_damage(back)], [500, 500, 250], "读档保留未结算伤害")
+		back.hooks.before_battle(back.compile_player(), Cat._foe(1000.0), &"battle")
+		t.eq([back.wallet.balance, W.pending_damage(back)], [500, 0], "开战清空且不扣钱")
 	t.eq((d as Dictionary)["exhibit"][W.LEDGER], {"paid": 500.0}, "账本跟着存档")
 	rs.selected_faith = &"brute"
-	var paused := W.snapshot(rs, 50)
-	t.eq([paused["physical"], paused["stake"]], [0, 0], "改信：伤害和投入都停")
+	var paused := W.snapshot(rs)
+	t.eq([paused["physical"], paused["stake"]], [0, 0], "改信：暂停结算")
 	rs.wallet.spend(100, &"service_doctor")
 	rs.selected_faith = &""
+	t.eq(W.pending_damage(rs), 250, "暂停期间的消费不追加伤害")
 	t.eq([W.spent(rs), W.snapshot(rs)["physical"]], [600, 77], "恢复：账本一直在记")
 	rs.character_id = &"marcus"
 	t.eq(ALL.filter(lv.eligible), [], "别的角色抽不到")
-	t.eq(W.snapshot(rs, 50)["physical"], 0, "也没有效果")
+	t.eq(W.snapshot(rs)["physical"], 0, "也没有效果")
 	Support.cleanup(Cat.PREFIX)
 
 
