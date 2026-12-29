@@ -1,6 +1,7 @@
 extends Node2D
 # Reuse the solar rig and sample its unembroidered folds between the sun motifs.
 const PALETTES = {
+	"sun":["401c06","b75a0a","f9ae3a","ffdc79"],
 	"earth": ["301b17","905639","db9a65","ffe1a0"],
 	"nature":["0b2822","287554","89bc68","ffe490"],
 	"brute":["310e19","a22324","f46039","ffca73"],
