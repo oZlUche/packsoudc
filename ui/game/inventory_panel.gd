@@ -788,6 +788,7 @@ func eat(inst: ItemInstance) -> bool:
 	var got := BruteRagePerk.eat(_run, inst)
 	if got.is_empty():
 		return false
+	_run.board.changed.emit()     # CHK-1225-93：拿走时已经重算过一次，效果记上以后再报一次
 	var hp := TextTemplate.num(float(got["hp"]))
 	if got.has("trait"):
 		_hint_text(UiText.t("bag.ate_organ") % [Names.of(inst.def), OrganTraits.line(got["trait"])])
@@ -818,6 +819,7 @@ func _eat_now(inst: ItemInstance) -> bool:
 	if got.is_empty():
 		return false
 	var gives := fm.gives_of(fm.entries[-1])
+	_run.board.changed.emit()     # CHK-1225-93
 	var ate := UiText.t("food.ate") % [food_name, int(got["steps"])]
 	if not gives.is_empty():
 		ate += UiText.t("food.ate_gives") % UiText.t("hud.buff_sep").join(gives)
@@ -832,6 +834,7 @@ func eat_dish(inst: ItemInstance) -> bool:
 	var got := GardenModule.of(_run).eat_dish(inst)
 	if got.is_empty():
 		return false
+	_run.board.changed.emit()     # CHK-1225-93
 	_hint_text(UiText.t("garden.ate") % [got["name"], int(got["steps"])])
 	board_view.queue_redraw()
 	return true
@@ -842,6 +845,7 @@ func take(inst: ItemInstance) -> bool:
 	var got := GardenModule.of(_run).take(inst)
 	if not got["ok"]:
 		return false
+	_run.board.changed.emit()     # CHK-1225-93
 	var cured: StringName = got["cured"]
 	var name_ := Names.of(inst.def)
 	_hint_text(UiText.t("garden.took") % [name_, UiText.t("garden.herb_heal")] if cured == &"" else UiText.t("garden.took_cure") % [name_, Names.of(_run.buff_defs[cured])])
