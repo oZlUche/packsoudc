@@ -5,6 +5,7 @@ extends RefCounted
 const S := preload("res://tests/run/flow_support.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
 const Elite := preload("res://tests/enemies/test_elite_01.gd")
+const Nature := preload("res://tests/battle/test_faith_nature.gd")
 const Icy := preload("res://tests/enemies/test_elite_02.gd")
 const SLOT := "user://elite_mod_01"
 const RUN_SEEDS := [3, 11, 29, 47, 58]
@@ -199,6 +200,20 @@ static func run_stubborn(t: TestCase) -> void:
 	var slow := _died(BattleSim.run(burning, same_hp.call(&""), Trio._rng(1), 60.0))
 	var slow_held := _died(BattleSim.run(burning, same_hp.call(EliteOrigin.STUBBORN), Trio._rng(1), 60.0))
 	t.check(slow > 0.0 and slow_held - slow >= 3.0 and slow_held - slow <= 4.01, "被【灼伤】烧死的也撑 3 秒：%s → %s" % [slow, slow_held])
+
+
+static func run_stubborn_reaped(t: TestCase) -> void:
+	t.begin("111 · 不肯倒的被【收割】：留下的 1 点不会在同一刻反复收割，战斗正常打完")
+	var c := Elite._c()
+	var foe := _spec(c, _content(c, EliteOrigin.STUBBORN))
+	foe.max_hp = StatMath.from_float(400.0)
+	var r := BattleSim.run(Nature._me({"harvest_at": 4.0, "harvest_percent": 100.0}, 0.0, 5000.0, 60.0), foe, Trio._rng(1), 60.0)
+	var at := {}
+	for e in r.log:
+		if e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("key", "")) == "nature_reap":
+			at[e.time] = int(at.get(e.time, 0)) + 1
+	t.check(not at.is_empty() and at.values().max() == 1, "收割过，同一刻只收割一次（%s）" % str(at))
+	t.check(not r.log.any(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DISPATCH_OVERFLOW), "没有派发超限")
 
 
 static func _smoke(r: BattleResult) -> Array:

@@ -567,15 +567,14 @@ func _apply_axes() -> void:
 		for a in b.def.axes:
 			if a != null and not touched.has((a as BuffAxis).axis):
 				touched.append((a as BuffAxis).axis)
+	var regen_pct := 0
 	for axis in touched:
 		var total := axis_total(axis)
 		if total == 0:
 			continue
 		var key := StatAxes.stat_of(axis)
 		if axis == StatAxes.REGEN_HP_PCT:
-			# 按生命上限的百分比每秒回血：折进 regen_hp 的速率（只落在单位上）
-			var per_sec := StatMath.mul(_merged.total_of(BattleStats.MAX_HP), StatMath.from_float(total * StatAxes.step_of(axis) / 100.0))
-			_merged.ensure(BattleStats.REGEN_HP).add_flat(per_sec)
+			regen_pct = total     # 要等【生长】【衰颓】改完上限再算，不看谁先挂上
 			continue
 		if key == &"":
 			continue
@@ -590,6 +589,8 @@ func _apply_axes() -> void:
 			if StatAxes.on_items(axis):
 				for uid in _merged_items:
 					(_merged_items[uid] as StatSet).ensure(key).add_flat(add)
+	if regen_pct != 0:     # 按生命上限的百分比每秒回血：折进 regen_hp 的速率（只落在单位上）
+		_merged.ensure(BattleStats.REGEN_HP).add_flat(StatMath.mul(_merged.total_of(BattleStats.MAX_HP), StatMath.from_float(regen_pct * StatAxes.step_of(StatAxes.REGEN_HP_PCT) / 100.0)))
 
 
 ## 把一项属性的终值乘上 [param f]（定点）：差额补进固定值 —— 终值 = 原终值 × f

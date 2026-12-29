@@ -173,8 +173,11 @@ func _reap(ctx: RuleContext) -> void:
 	var n := int(st.get("harvest", 0))
 	if n <= 0 or foe == null or foe.dead:
 		return
+	if int(st.get("reaped_at", -1)) == ctx.battle.now:
+		return     # 收割过又没倒（【不肯倒的】留了 1 点）：同一刻不再割，不然收割掉的那 1 点又引来收割，停不下来
 	var hp := foe.resources.current(BattleStats.RES_HP)
 	if hp > 0 and hp <= n * StatMath.ONE:
+		st["reaped_at"] = ctx.battle.now
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "nature_reap"})
 		var p := DamagePacket.create(DamageTypes.PHYSICAL, hp, foe, ctx.owner.side, 0, DamagePacket.Route.EFFECT)
 		p.pure = true

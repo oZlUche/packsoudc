@@ -33,7 +33,7 @@ static func compile_into(spec: CombatantSpec, board: GridInventory, inp: Compile
 		_tune(it, fx, board, inp)
 		if spec.throws == null and not inp.replanning:
 			spec.throws = ThrowPlan.new()
-			spec.throws._board = board
+			spec.throws._board = board.layout_copy()     # 开战那一刻会吃掉一件（【玉石俱焚】），留开战前的样子
 			spec.throws._input = inp
 	_take_turns(spec, inp)
 

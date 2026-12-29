@@ -14,7 +14,7 @@ extends CombatEffect
 @export var all_debuffs: bool = false
 ## 132：清光全部增益
 @export var all_buffs: bool = false
-## BREW-01：去掉 [member stacks] 层减益，从层数最多的那种上拿（一样多取先挂上的）
+## BREW-01：去掉 [member stacks] 层减益，从层数最多的那种上拿（一样多取先挂上的；凝毒 / 冻疮保住、一层都拿不掉的跳过）
 @export var any_debuff: bool = false
 
 
@@ -35,7 +35,7 @@ func apply(ctx: RuleContext) -> void:
 		for who in resolve_targets(ctx, target):
 			var top: BuffInstance = null
 			for b: BuffInstance in who.buffs:
-				if b.def.is_debuff and not b.def.system and (top == null or b.stacks > top.stacks):
+				if b.def.is_debuff and not b.def.system and b.removable() > 0 and (top == null or b.stacks > top.stacks):
 					top = b
 			if top != null:
 				_remove(ctx, who, top.def.id, stacks)
