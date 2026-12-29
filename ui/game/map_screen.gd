@@ -3928,7 +3928,7 @@ func _build_parts() -> void:
 	var open_book := func() -> void:
 		if ReplayBookScreen.opener.is_valid():
 			ReplayBookScreen.opener.call("")
-	# 473：顶端栏新皮有回放圆钮的图就用圆钮（三态，2 倍图画一半），没有照旧 48 的图标
+	# 473：顶端栏新皮有回放石键的图就用石键（三态，2 倍图画一半），没有照旧 48 的图标
 	if UiTheme.has_art(HudBar.SKIN + "knob_replay"):
 		_replays_btn = IconButton.make_art(UiTheme.asset_root + HudBar.SKIN, "knob_replay", UiText.t("replays.open"),
 			UiText.t("replays.title") + "\n" + UiText.t("replays.open_tip"), open_book)

@@ -49,7 +49,7 @@ func _init() -> void:
 		_ends[side] = b
 
 
-## 两头的圆钮（left / right）
+## 两头的石键（left / right）
 func end_key(side: StringName) -> Control:
 	return _ends.get(side, null)
 
@@ -94,23 +94,23 @@ static func design_height() -> float:
 	return float(skin().get("design_height", 72))
 
 
-## 圆钮多大（设计像素）
+## 石键多大（设计像素）
 static func end_size() -> float:
 	return float((skin().get("ends", {}) as Dictionary).get("size", 56))
 
 
-## 圆钮中心离屏边多远
+## 石键中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
 	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 35)))
 
 
-## 栏里的组左右各让多宽：圆钮外沿 + 间隙
+## 栏里的组左右各让多宽：石键外沿 + 间隙
 static func side_inset() -> float:
 	return _end_center().x + end_size() * 0.5 + float(skin().get("gap", 12))
 
 
-## 栏里的组竖向居中的那一段的上、下留白（圆钮的上下沿：组跟圆钮一条中线）
+## 栏里的组竖向居中的那一段的上、下留白（石键的上下沿：组跟石键一条中线）
 static func band_margins() -> Vector2:
 	var c := _end_center()
 	var top := c.y - end_size() * 0.5
@@ -262,7 +262,7 @@ func _draw() -> void:
 static var _key_theme: Theme
 
 
-## 角色短键和抽屉沿用两端浮雕的切角与石色，按下时翻转上下沿的明暗。
+## 角色短键和抽屉沿用两端阴刻的切角与石色，按下时加深上沿的阴影。
 static func style_key(button: Button) -> void:
 	if _key_theme == null:
 		_key_theme = _make_key_theme()
@@ -275,22 +275,23 @@ static func _make_key_theme() -> Theme:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var down: bool = state in ["pressed", "hover_pressed"]
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color("bfa37e") if down else (Color("fff0c1") if state == "hover" else Color("dfccab"))
-		box.border_color = Color("8c704d")
-		box.set_border_width_all(1)
+		box.bg_color = Color("d3bc98") if down else (Color("fff2ce") if state == "hover" else Color("e9d7b8"))
+		box.border_color = Color("745637")
+		box.set_border_width_all(2)
 		box.border_width_top = 5 if down else 3
-		box.border_width_bottom = 1
-		box.set_corner_radius_all(16)
-		box.corner_detail = 6
+		box.expand_margin_top = -3
+		box.expand_margin_bottom = -3
+		box.set_corner_radius_all(5)
+		box.corner_detail = 1
 		box.set_content_margin_all(7)
 		box.content_margin_top = 7 if down else 5
 		box.content_margin_bottom = 5 if down else 7
 		t.set_stylebox(state, UiTheme.BUTTON_DIM, box)
-		var ink := Color("91795a") if state == "disabled" else Color("583821")
+		var ink := Color("91795a") if state == "disabled" else Color("745334")
 		t.set_color("font_" + state + "_color" if state != "normal" else "font_color", UiTheme.BUTTON_DIM, ink)
 	return t
 
 
-## 石槽、浮雕和按压位移都在三态图中，保持原热区。
+## 石槽、阴刻和按压位移都在三态图中，保持原热区。
 static func fit_knob(button: IconButton) -> void:
 	button.art_scale = art_scale()
