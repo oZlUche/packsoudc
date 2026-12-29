@@ -1,4 +1,4 @@
-## 个人质变在凿开的石面上选牌，信仰质变进入开着门的神殿。普通升级沿用窗口。
+## 个人质变在凿开的石面上选牌，信仰质变拉开神殿帷幕。普通升级沿用窗口。
 ## STARS 保留原场景标识，供等级条与卡框识别个人质变。
 class_name PickBackdrop
 extends Control
@@ -8,6 +8,9 @@ const STARS := &"stars"
 const GABLE := 74.0
 const SKY := 30.0
 const StoneStage = preload("res://ui/game/carve/stage.gd")
+const FaithVeil = preload("res://ui/game/veil/stage.gd")
+var _veil: FaithVeil
+static var _unveiled := ""
 var _stone: StoneStage
 var _motion: bool
 ## 放过雕石开场的那一次选牌：点进小页再回来、收起再打开都不重放（CHK-1225-95）
@@ -63,11 +66,31 @@ func _follow() -> void:
 		_stone.hide()
 		_stone.queue_free()
 		_stone = null
+	_follow_veil()
 	var on := panel.look != &""
 	visible = on
 	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if on else _slab_box)
 	UiTheme.margins(frame.content, 0 if on else _pads[0], 0 if on else _pads[1], 0 if on else _pads[2], 0 if on else _pads[3])
 	queue_redraw()
+
+
+func _follow_veil() -> void:
+	var faith := panel.level.god() if panel.look == TEMPLE else &""
+	var pick := _pick_key() + "|" + String(faith) if FaithVeil.PALETTES.has(faith) else ""
+	if _veil != null:
+		if _veil.key == pick:
+			return
+		_veil.finish()
+		_veil.hide()
+		_veil.queue_free()
+		_veil = null
+	if pick.is_empty():
+		return
+	_veil = FaithVeil.new(faith, pick, panel.grand)
+	add_child(_veil)
+	if _motion and pick != _unveiled:
+		_veil.play()
+	_unveiled = pick
 
 
 ## 哪一局的第几次选牌。升级、刷新、删牌都不算换了一次
@@ -81,7 +104,7 @@ func _draw() -> void:
 	_drawn = at
 	var back := get_global_transform().affine_inverse()
 	var temple := panel.look == TEMPLE
-	# 两侧门扇和下沿工具要同时看得见，整张画随窗口铺开。
+	# 两侧廊柱和下沿工具要同时看得见，整张画随窗口铺开。
 	if not temple:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.035,0.045,0.075,0.23))
 		return
