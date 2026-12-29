@@ -29,7 +29,7 @@ const BAR_PAD := 4.0
 ## 没有栏时三个槽退回哪个锚点
 const BAR_FALLBACK := {"bar_left": "top_left", "bar_center": "top", "bar_right": "top_right", "bar_growth": "top"}
 ## 382：日晷右边那一组离日晷多远
-const GROWTH_GAP := 58.0
+const GROWTH_GAP := 64.0
 const HudBarScript := preload("res://ui/hud/widgets/hud_bar.gd")
 
 var layout: HudLayout = null
@@ -304,7 +304,7 @@ func arrange() -> void:
 		bar.position = Vector2.ZERO
 		bar.size = Vector2(size.x, _bar_h)
 		var center_right := -1.0
-		var cut_gap := HudBarScript.divider_gap()     # 473：左槽的件之间、右槽前面各一道竖刻槽
+		var cut_gap := HudBarScript.divider_gap()     # 473：左槽的件之间、右槽前面各一根石柱
 		var cuts: Array[float] = []
 		for key in order:
 			var a := String(groups[key]["anchor"])
@@ -329,8 +329,20 @@ func arrange() -> void:
 			if String(groups[key]["anchor"]) == HudLayout.BAR_GROWTH:
 				_place_group(groups[key], growth, HudLayout.BAR_ANCHORS[HudLayout.BAR_GROWTH], cut_gap if not HudBarScript.plate_meta().is_empty() else 0.0)
 		if bar.has_method("set_dividers"):
-			bar.call("set_dividers", cuts)
-			bar.call("set_plates", _plates_for(groups))
+			var plates := _plates_for(groups)
+			var clear: Array[float] = []
+			for cut in cuts:
+				if absf(cut - roundf(size.x * 0.5)) < 136.0:
+					continue     # 日晷底座下凸，不让普通柱头穿过它
+				if _column_fits(cut, 14.0, plates) and clear.all(func(c: float) -> bool: return absf(cut - c) >= 28.0):
+					clear.append(cut)
+			var ionic: Array[float] = []
+			for side: float in [-1.0, 1.0]:
+				var x := roundf(size.x * 0.5) + side * HudBarScript.IONIC_OFFSET
+				if _column_fits(x, 16.0, plates) and clear.all(func(c: float) -> bool: return absf(x - c) > 32.0):
+					ionic.append(x)
+			bar.call("set_dividers", clear, ionic)
+			bar.call("set_plates", plates)
 	_place_xp_bar()
 	# 再摆右边那一条，量出它占多宽；其余的在剩下那块里摆
 	_right = 0.0
@@ -346,6 +358,20 @@ func arrange() -> void:
 		if not on_right(a) and not HudLayout.in_bar(a):
 			_place_group(groups[key], _frame(a), HudLayout.ANCHORS.get(a, Vector2.ZERO))
 	arranged.emit()
+
+
+## 窄屏、换行或自定义摆位时，柱头给读数和石牌让路。
+func _column_fits(x: float, half_width: float, plates: Array[Rect2]) -> bool:
+	var slot := Rect2(x - half_width, 4, half_width * 2, 60)
+	if slot.position.x < bar_side() or slot.end.x > size.x - bar_side():
+		return false
+	for w: HudWidget in widgets.values():
+		if w.in_bar and w.visible and slot.intersects(w.get_rect()):
+			return false
+	for plate in plates:
+		if slot.intersects(plate):
+			return false
+	return true
 
 
 ## 左槽读数直接刻在石面上，成长组保留石牌（右槽是按钮，自己有底；空着的信仰槽不垫）
@@ -414,7 +440,7 @@ func _rows(g: Dictionary, gap: float = 0.0) -> Array:
 
 
 ## 把一组按 [param pivot] 对齐摆进 [param frame]（锚点的那块，或者顶端栏的一个槽）
-## 473：[param gap] 大于 0 时同一行的件按这个间距排，间缝中线记进 [param cuts]（顶端栏的竖刻槽）
+## 473：[param gap] 大于 0 时同一行的件按这个间距排，间缝中线记进 [param cuts]（顶端栏的石柱）
 func _place_group(g: Dictionary, frame: Rect2, pivot: Vector2, gap: float = 0.0, cuts: Array[float] = []) -> void:
 	var got := _rows(g, gap)
 	var rows: Array = got[0]

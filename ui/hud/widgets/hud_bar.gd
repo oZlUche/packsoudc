@@ -10,7 +10,7 @@
 ## 两头石块与读数仍在 y 8～78（[method band_margins] 按石块上下沿算，不按石面居中）
 ## 473（作者 2026-12-12：排版 A + 浅色石刻，GPT 画分件）：新皮在 `hud/topbar2/`，2 倍图按 `art_scale` 0.5 画 —— 石面 64 + 线脚 8，
 ## 横栏从 x 0 起整条平铺；日晷贴着屏幕上缘（作者 12-25，`dial.top` 0）、和栏是同一块石头：刻度刻在石面上，晷面是凹进石面的浅盆，外缘一圈凸起的绳纹；两头不再是石块，是两颗圆钮（左菜单、右背包）；
-## 组与组之间一道竖刻槽（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
+## 组与组之间用石柱分隔（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
 extends HudWidget
 
 ## 两头按下：[constant LEFT] / [constant RIGHT]
@@ -23,7 +23,10 @@ const RIGHT := &"right"
 ## side → 那一头的按钮
 var _ends: Dictionary = {}
 var _meta: Dictionary = {}
-## 473：竖刻槽的横坐标（栏的坐标，槽的中线）
+## 石柱图从左到右为多立克、爱奥尼。每格 80×120，按半尺寸绘制。
+const COLUMNS := preload("res://assets/ui/hud/topbar2/columns.svg")
+const IONIC_OFFSET := 134.0
+var _ionic: Array[float] = []
 var _dividers: Array[float] = []
 var _plates: Array[Rect2] = []
 
@@ -122,10 +125,10 @@ static func band_margins() -> Vector2:
 	return Vector2(top, design_height() - (c.y + end_size() * 0.5))
 
 
-## 473：组与组之间的竖刻槽要让多宽（没有槽图 = 0，照普通间距排）
+## 组与组之间留给柱头的间距
 static func divider_gap() -> float:
 	var d: Dictionary = skin().get("divider", {})
-	return float(d.get("gap", 0.0)) if not d.is_empty() and UiTheme.has_art(SKIN + String(d.get("file", "divider"))) else 0.0
+	return float(d.get("gap", 0.0))
 
 
 ## 日晷底座下凸的石面下沿（栏的坐标；下面还有一截投影）。告示卷排在它下面
@@ -145,11 +148,12 @@ func dial_meta() -> Dictionary:
 	return _meta.get("dial", {})
 
 
-## 473：宿主摆完组以后给竖刻槽的位置（栏的坐标）
-func set_dividers(xs: Array[float]) -> void:
-	if xs == _dividers:
+## 473：宿主摆完组以后给两种石柱的位置（栏的坐标）
+func set_dividers(xs: Array[float], ionic: Array[float]) -> void:
+	if xs == _dividers and ionic == _ionic:
 		return
 	_dividers = xs.duplicate()
+	_ionic = ionic.duplicate()
 	queue_redraw()
 
 
@@ -243,7 +247,31 @@ func _draw_rope(k: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## 横栏整条平铺 → 上缘绳纹 → 竖刻槽 → 日晷底座（2 倍图按 [method art_scale] 缩着画）；两头是子节点，画在上面
+## 石壁从上檐下方向内退，底部一道受光的斜面接回原有回纹。
+func _shade_band(top: float, bottom: float, a: Color, b: Color) -> void:
+	draw_polygon(PackedVector2Array([Vector2(0, top), Vector2(size.x, top),
+		Vector2(size.x, bottom), Vector2(0, bottom)]), PackedColorArray([a, a, b, b]))
+
+
+func _draw_recess() -> void:
+	_shade_band(6, 9, Color("4a301ce6"), Color("704624b0"))
+	_shade_band(9, 22, Color("503119a8"), Color("79533146"))
+	_shade_band(22, 59, Color("79533146"), Color("95683f32"))
+	_shade_band(59, 61, Color("95683f32"), Color("6743268a"))
+	_shade_band(61, 64, Color("fff5d9"), Color("baa17c"))
+
+
+func _draw_column(x: float, ionic: bool) -> void:
+	# 光从左上方照下，柱身右侧在凹面上投下一道渐淡的影子。
+	var shadow := Color("47281062")
+	var fade := Color(shadow, 0.0)
+	draw_polygon(PackedVector2Array([Vector2(x + 6, 11), Vector2(x + 17, 15),
+		Vector2(x + 17, 60), Vector2(x + 6, 60)]), PackedColorArray([shadow, fade, fade, shadow]))
+	var src := Rect2(80 if ionic else 0, 0, 80, 120)
+	draw_texture_rect_region(COLUMNS, Rect2(x - 20, 4, 40, 60), src)
+
+
+## 石壁和上檐 → 石柱 → 成长石牌与日晷。柱脚落在回纹上，经验槽仍贴着栏底。
 func _draw() -> void:
 	var k := art_scale()
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
@@ -255,13 +283,12 @@ func _draw() -> void:
 			var w := minf(tw, size.x - x)
 			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w / k, tile.get_height()))
 			x += tw
+	_draw_recess()
 	_draw_rope(k)
-	var dm: Dictionary = _meta.get("divider", {})
-	var div := UiTheme.art_cached(SKIN + String(dm.get("file", "divider"))) if not dm.is_empty() else null
-	if div != null:
-		var ds := div.get_size() * k
-		for dx in _dividers:
-			draw_texture_rect(div, Rect2(Vector2(dx - ds.x * 0.5, float(dm.get("center_y", 32)) - ds.y * 0.5).round(), ds), false)
+	for x in _dividers:
+		_draw_column(x, false)
+	for x in _ionic:
+		_draw_column(x, true)
 	_draw_plates(k)
 	var dial := UiTheme.art_cached(SKIN + String(dial_meta().get("file", "dial_base")))
 	if dial != null:
