@@ -8,6 +8,8 @@ extends VBoxContainer
 signal done()
 ## 换了背景（[member look]、[member grand]）
 signal dressed()
+signal relief_changed(active: bool)
+var carved_trio := false
 
 ## P07-1R：「用背包试摆」那一行的字（局部双语）
 const LAYOUT_TEXT := {
@@ -418,6 +420,16 @@ func _lay_cards() -> void:
 		_head_room.show()
 		_head_room.custom_minimum_size.y = 90
 		_cards.gap = 160
+	carved_trio = trio
+	if trio:
+		for btn in _cards.get_children():
+			if not btn.has_node("StoneFace"):
+				carved_trio = false
+				break
+	if carved_trio:
+		for btn in _cards.get_children():
+			btn.get_node("StoneFace").use_carved_frame()
+	relief_changed.emit(carved_trio)
 	_align.call_deferred()
 
 

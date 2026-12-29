@@ -10,9 +10,12 @@ const TAG := preload("res://assets/ui/level/carve/tag.png")
 const TAG_INK := Color("615c54")
 var face: Texture2D
 var region: Rect2
+var rim := ColorRect.new()
+var carved := false
 
 
 func _init(btn: Button, cid: StringName, role: String, tag_text: String) -> void:
+	name = "StoneFace"
 	var own := PATTERN % role
 	pattern = load(own if role != "" and ResourceLoader.exists(own) else PATTERN % "common")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -38,7 +41,6 @@ func _init(btn: Button, cid: StringName, role: String, tag_text: String) -> void
 	art.covered = 0
 	var title := btn.get_node("Title") as Label
 	UiTheme.fixed_color(title, Color("413f35"))
-	var rim := ColorRect.new()
 	rim.mouse_filter = MOUSE_FILTER_IGNORE
 	rim.material = ShaderMaterial.new()
 	rim.material.shader = preload("res://ui/game/carve/rim.gdshader")
@@ -77,13 +79,33 @@ func _init(btn: Button, cid: StringName, role: String, tag_text: String) -> void
 	btn.mouse_exited.connect(_light.bind(false))
 
 
+func use_carved_frame() -> void:
+	carved = true
+	# 留下分类文字，取消原来叠加在石槽上的第二层浮雕。
+	rim.material = null
+	rim.color = Color.TRANSPARENT
+	queue_redraw()
+
+
 func _light(on: bool) -> void:
 	modulate = Color(1.09, 1.08, 1.04) if on else Color.WHITE
 
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0., size / Vector2(332, 440))
-	draw_texture_rect(pattern, Rect2(Vector2(13, 13), Vector2(306, 414)), false)
+	if carved:
+		# 沿凿槽内缘裁切底纹，顶部绕开分类铭牌。
+		var edge := PackedVector2Array([
+			Vector2(24, 17), Vector2(102, 17), Vector2(111, 25), Vector2(221, 25),
+			Vector2(230, 17), Vector2(308, 17), Vector2(323, 32), Vector2(323, 408),
+			Vector2(308, 423), Vector2(24, 423), Vector2(9, 408), Vector2(9, 32)
+		])
+		var uv := PackedVector2Array()
+		for point in edge:
+			uv.append((point - Vector2(9, 17)) / Vector2(314, 406))
+		draw_colored_polygon(edge, Color.WHITE, uv, pattern)
+	else:
+		draw_texture_rect(pattern, Rect2(Vector2(13, 13), Vector2(306, 414)), false)
 	if face:
 		var extent := region.size * minf(288.0 / region.size.x, 294.0 / region.size.y)
 		draw_texture_rect_region(face, Rect2(Vector2(166, 198) - extent * .5, extent), region)
