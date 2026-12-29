@@ -1,4 +1,4 @@
-## 选牌共用象牙纸，普通铜边、个人质变星纹、信仰质变金色回纹。
+## 普通牌用象牙纸，信仰质变在金色回纹内铺各自的底纹。
 class_name PickCardTrim
 extends Control
 
@@ -10,11 +10,17 @@ const CORNER := 8.0
 
 var _lit := false
 var _look: StringName
+var _paper := "level/card_ivory"
 
 
-func _init(look: StringName) -> void:
+func _init(look: StringName, god: StringName = &"") -> void:
 	name = "Trim"
 	_look = look
+	if look == PickBackdrop.TEMPLE and god != &"":
+		var pattern := "level/temple/" + String(god)
+		if UiTheme.has_art(pattern):
+			_paper = pattern
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -27,7 +33,7 @@ func light(on: bool) -> void:
 func _draw() -> void:
 	_edge(self, _lit)
 	var rect := Rect2(Vector2.ZERO, size)
-	var tex := UiTheme.art_cached("level/card_ivory")
+	var tex := UiTheme.art_cached(_paper)
 	if tex != null:
 		draw_texture_rect(tex, rect, false)
 	else:

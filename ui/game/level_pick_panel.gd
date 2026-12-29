@@ -269,7 +269,7 @@ func rebuild() -> void:
 		_title.text = UiText.t("level.convert_pick") % level.repicks_left()
 	elif seed_pick:     # 388 自然【初种】长了一阶：继续培育还是采摘
 		_title.text = UiText.t("level.earth_select") if bool(cur.get("earth_select", false)) else UiText.t("level.seed_choice")
-	_title.visible = converting or seed_pick     # 其余的看顶上那排等级
+	_title.visible = converting or seed_pick     # 普通升级看顶上那排等级
 	var notes: Array[String] = []
 	var own := level.run_state() != null and bool(P07FaithlessRun.slot(level.run_state())["open"])     # P07-L1-04：无信者的专属牌
 	var special := qual and (own or not bool(cur.get("generic", false)))     # 真有质变牌可选；改发通用牌的那次照平时
@@ -524,11 +524,11 @@ func _drop_cards() -> void:
 			c.queue_free()
 
 
-## 换背景。质变铺满全屏，等级排在门头或天上，中间让牌
+## 全屏质变不显示等级排，普通窗口保留。
 func _dress(p_look: StringName) -> void:
 	look = p_look
 	steps.night = look == PickBackdrop.STARS
-	if steps.night:
+	if look != &"":
 		steps.hide()
 	_head_room.visible = look != &"" and not grand
 	_head_room.custom_minimum_size.y = PickBackdrop.GABLE if look == PickBackdrop.TEMPLE else PickBackdrop.SKY
@@ -536,12 +536,12 @@ func _dress(p_look: StringName) -> void:
 	dressed.emit()
 
 
-## [PickBackdrop] 照着画的地方（全局坐标）：等级那排、每张牌、中间那一格
+## [PickBackdrop] 照着画的地方（全局坐标）：门头、每张牌、中间那一格
 func stage_rects() -> Dictionary:
 	var cards: Array[Rect2] = []
 	for c in _cards.get_children():
 		cards.append((c as Control).get_global_rect())
-	return {"steps": steps.get_global_rect(), "cards": cards, "middle": _middle.get_global_rect()}
+	return {"head": _head_room.get_global_rect() if _head_room.visible else Rect2(), "cards": cards, "middle": _middle.get_global_rect()}
 #endregion
 
 
@@ -735,7 +735,7 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	btn.pressed.connect(press)
 	btn.mouse_entered.connect(_point.bind(btn))
 	btn.mouse_exited.connect(_unpoint.bind(btn))
-	btn.add_child(PickCardTrim.new(look))
+	btn.add_child(PickCardTrim.new(look, level.god() if look == PickBackdrop.TEMPLE else &""))
 	var box := btn.custom_minimum_size
 	art.position = Vector2.ONE * CARD_PAD
 	art.size = box - art.position * 2.0
