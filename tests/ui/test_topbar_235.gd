@@ -166,6 +166,40 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 	screen.queue_free()
 
 
+static func frame_left_room(t: TestCase, root: Window) -> void:
+	t.begin("CHK-1225-100 · 16:10 左组五件全亮：间距一起收窄，星辰停在晷盘外；放得下时仍隔 32")
+	var got := _host(root, null)
+	if got.is_empty():
+		t.check(false, "开不了局")
+		return
+	var host: HudHost = got[0]
+	var run: RunState = got[1]
+	var ids: Array[StringName] = [&"vitality", &"meal", &"hull", &"wallet", &"stars"]
+	t.eq(host.widget(&"wallet").position.x - host.widget(&"vitality").get_rect().end.x, 32.0, "只有体力和货币：隔 32")
+	var hull := HullModule.make((load("res://data/chapters/stranded_hulk.tres") as ChapterDef).hull_rule)
+	run.modules[HullModule.ID] = hull
+	hull.install(run)
+	var meal := MealModule.of(run)
+	meal.meal = {"probe": true}
+	meal.satiety = 12
+	var lv := LevelModule.of(run)
+	lv.taken[String(SunCyclePerk.STARS)] = 1
+	lv.god_state[SunCyclePerk.STARS_KEY] = 6
+	run.wallet.balance = 12345
+	for id in ids:
+		host.widget(id).refresh()
+	host.arrange()
+	t.check(ids.all(func(id: StringName) -> bool: return host.widget(id).visible), "五件都在")
+	var dial_left := HOST_SIZE.x * 0.5 - HudBarScript.dial_bottom()
+	t.check(host.widget(&"stars").get_rect().end.x <= dial_left, "星辰右沿 %.0f 不进晷盘（左沿 %.0f）" % [host.widget(&"stars").get_rect().end.x, dial_left])
+	for i in range(1, ids.size()):
+		t.check(host.widget(ids[i]).position.x >= host.widget(ids[i - 1]).get_rect().end.x + HudHost.GAP, "%s 不压 %s" % [ids[i], ids[i - 1]])
+	host.size.x = 2000.0
+	host.arrange()
+	t.eq(host.widget(&"stars").position.x - host.widget(&"wallet").get_rect().end.x, 32.0, "屏宽够：回到 32")
+	host.queue_free()
+
+
 static func frame_notice_top(t: TestCase, root: Window) -> void:
 	t.begin("235 · 告示卷：地图屏说的话让到日晷下面（top），别的屏照旧 y 78；set_top 让挂着的卷跟着挪（开局屏留下的那卷）")
 	var layer := NoticeLayer.new()
