@@ -68,7 +68,8 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler",
 	&"coin_snatcher", &"tally_man", &"door_jammer",     # RUINS-FOE-01
 	&"candle_keeper", &"brass_twins", &"rope_walker",     # ELITE-05
-	&"snow_sweeper", &"bell_seal", &"seed_spitter", &"shed_skin", &"barnacle_pack", &"net_mender"]     # FOE-NEW-01
+	&"snow_sweeper", &"bell_seal", &"seed_spitter", &"shed_skin", &"barnacle_pack", &"net_mender",     # FOE-NEW-01
+	&"post_road_shield_crossbow"]     # CONTENT-POST-ROAD-SHIELD-CROSSBOW
 
 
 static func hold_later_enemies(enemies: EnemyDatabase) -> void:

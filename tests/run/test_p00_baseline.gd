@@ -109,6 +109,8 @@ static func run_routes(t: TestCase) -> void:
 	var c := _content()
 	for key in ["ruins", "clock"]:
 		var f := _load(t, c, key, key)
+		f.event_defs = f.event_defs.duplicate()
+		f.event_defs.erase(&"event_brutus_heavy")     # ROLE-EVENT-01-BRUTUS：固定路线定下之后才有，会顶掉路上第一则普通事件
 		t.check(f.continue_game(), key + " 续玩")
 		var r := f.run
 		if r == null:
