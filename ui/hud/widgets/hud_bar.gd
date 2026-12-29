@@ -254,21 +254,19 @@ func _shade_band(top: float, bottom: float, a: Color, b: Color) -> void:
 
 
 func _draw_recess() -> void:
-	_shade_band(6, 9, Color("4a301ce6"), Color("704624b0"))
-	_shade_band(9, 22, Color("503119a8"), Color("79533146"))
-	_shade_band(22, 59, Color("79533146"), Color("95683f32"))
-	_shade_band(59, 61, Color("95683f32"), Color("6743268a"))
-	_shade_band(61, 64, Color("fff5d9"), Color("baa17c"))
+	_shade_band(6, 10, Color("392719f5"), Color("563820ed"))
+	_shade_band(10, 15, Color("563820ed"), Color("54341fb5"))
+	_shade_band(15, 31, Color("54341fb5"), Color("69432659"))
+	_shade_band(31, 56, Color("69432659"), Color("895c363b"))
+	_shade_band(56, 60, Color("895c363b"), Color("674326a8"))
+	_shade_band(60, 61, Color("63462d"), Color("795637"))
+	_shade_band(61, 64, Color("fae9c9"), Color("b19268"))
 
 
 func _draw_column(x: float, ionic: bool) -> void:
-	# 光从左上方照下，柱身右侧在凹面上投下一道渐淡的影子。
-	var shadow := Color("47281062")
-	var fade := Color(shadow, 0.0)
-	draw_polygon(PackedVector2Array([Vector2(x + 6, 11), Vector2(x + 17, 15),
-		Vector2(x + 17, 60), Vector2(x + 6, 60)]), PackedColorArray([shadow, fade, fade, shadow]))
+	# 收细的浅刻柱身只留贴墙阴影，光暗集中在墙面和檐下。
 	var src := Rect2(80 if ionic else 0, 0, 80, 120)
-	draw_texture_rect_region(COLUMNS, Rect2(x - 20, 4, 40, 60), src)
+	draw_texture_rect_region(COLUMNS, Rect2(x - 14, 4, 28, 60), src)
 
 
 ## 石壁和上檐 → 石柱 → 成长石牌与日晷。柱脚落在回纹上，经验槽仍贴着栏底。
@@ -313,35 +311,22 @@ static func _make_key_theme() -> Theme:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var down: bool = state in ["pressed", "hover_pressed"]
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color("c5a67c") if down else (Color("fff0c8") if state == "hover" else Color("ecd9b6"))
-		box.border_color = Color("886344")
+		box.bg_color = Color("65472f") if down else (Color("aa8051") if state == "hover" else Color("876849"))
+		box.border_color = Color("533a26")
 		box.set_border_width_all(1)
-		box.border_width_top = 3 if down else 1
-		box.border_width_bottom = 1 if down else 3
+		box.border_width_top = 5 if down else 3
+		box.border_width_bottom = 1
 		box.set_corner_radius_all(7)
 		box.corner_detail = 1
 		box.set_content_margin_all(7)
 		box.content_margin_top = 7 if down else 5
 		box.content_margin_bottom = 5 if down else 7
 		t.set_stylebox(state, UiTheme.BUTTON_DIM, box)
-		var ink := Color("90795c") if state == "disabled" else Color("503521")
+		var ink := Color("c4aa85") if state == "disabled" else Color("ffedc5")
 		t.set_color("font_" + state + "_color" if state != "normal" else "font_color", UiTheme.BUTTON_DIM, ink)
 	return t
 
 
-## 菜单、回放、背包两侧的铜钉与成长石牌的菱形刻纹呼应。
+## 石槽、浮雕和按压位移都在三态图中，保持原热区。
 static func fit_knob(button: IconButton) -> void:
 	button.art_scale = art_scale()
-	if button.has_art():
-		button.draw.connect(_draw_studs.bind(button))
-
-
-static func _draw_studs(button: IconButton) -> void:
-	var center := button.size * 0.5
-	if button.state() == "_pressed":
-		center.y += 2.0
-	for side: float in [-1.0, 1.0]:
-		var c := center + Vector2(side * 18.0, 0)
-		button.draw_colored_polygon(PackedVector2Array([c + Vector2.LEFT * 2, c + Vector2.UP * 3,
-			c + Vector2.RIGHT * 2, c + Vector2.DOWN * 3]), Color("86522e"))
-		button.draw_circle(c, 1.0, Color("f6ca7e"), true, -1, true)
