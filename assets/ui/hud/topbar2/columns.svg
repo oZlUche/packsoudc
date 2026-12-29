@@ -9,7 +9,7 @@
         <rect x="12" y="10" width="16" height="2.8" rx="1"/>
         <rect x="11" y="49" width="18" height="2.8" rx="1"/>
         <path d="M12 52H28L30.5 55H9.5Z"/>
-        <rect x="8" y="55" width="24" height="4" rx=".7"/>
+        <path d="M8 61V55H32V61" fill="#d4bd9a"/>
       </g>
       <path d="M9 55.8H31M12 49.7H28" stroke="#dfccad" stroke-width=".9"/>
     </g>
@@ -22,14 +22,14 @@
   <use xlink:href="#shaft"/>
   <g fill="#d1bc9b" stroke="#765639" stroke-width=".8">
     <path d="M9 5H31Q30 9 27 10H13Q10 9 9 5Z"/>
-    <rect x="7" y="1" width="26" height="4.5" rx=".65"/>
+    <path d="M7 0V5.5H33V0"/>
   </g>
   <path d="M8 2H32M12 7H28" stroke="#dfccad"/>
   <!-- Ionic -->
   <g transform="translate(40 0)">
     <use xlink:href="#shaft"/>
     <path d="M9 4H31L26 10H14Z" fill="#c7b293" stroke="#745434"/>
-    <rect x="5" y=".7" width="30" height="3.5" rx=".8" fill="#d1bc9b" stroke="#79593a" stroke-width=".8"/>
+    <path d="M5 0V4.2H35V0" fill="#d1bc9b" stroke="#79593a" stroke-width=".8"/>
     <use xlink:href="#scroll"/>
     <use xlink:href="#scroll" transform="translate(40 0) scale(-1 1)"/>
     <path d="M17 7L20 4.6L23 7L20 9.5Z" fill="#b99868" stroke="#82582f" stroke-width=".8"/>

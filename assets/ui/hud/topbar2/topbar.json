@@ -23,7 +23,7 @@
   "pad": 12,
   "end": 14
  },
- "rope": {"file": "rope", "laurel": "laurel", "laurel_y": 11.5, "bend_half": 121, "laurel_half": 108},
+ "rope": {"file": "rope", "laurel": "laurel", "laurel_y": 15.5, "laurel_half": 108},
   "divider": {
   "file": "divider",
   "gap": 32,

@@ -1,25 +1,36 @@
-## 382 A（作者定）：顶端栏日晷右边的等级格 —— 黄铜星 + 等级数；欠着选牌时右上角挂红点写张数（超过 9 写「9+」），点它打开选牌。
+## 382 A（作者定）：顶端栏日晷右边的等级格 —— 月桂枝环抱等级数；欠着选牌时右上角挂红点写张数（超过 9 写「9+」），点它打开选牌。
 ## 停上去开悬浮窗：这一级的经验值与怎么涨。经验值本身画在栏下沿的透明条上（[code]xp_bar_widget.gd[/code]）
 extends HudWidget
 
-const STAR := 32.0
-const BRASS := Color("e8b84a")
-const BRASS_DARK := Color("b9812c")
-const STAR_LINE := Color("5a3a18")
+const LAUREL := preload("res://assets/ui/hud/topbar2/level_laurel.svg")
+const LEAF_WIDTH := 20
 const DOT := 18.0
 const DOT_RED := Color("a33021")
-
-var _star: Control
 
 
 func _init() -> void:
 	super()
-	_star = Control.new()
-	_star.custom_minimum_size = Vector2.ONE * STAR
-	_star.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_star.draw.connect(_draw_star)
-	_prepend_icon(_star)
+	var row := UiTheme.hbox(1)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	remove_child(_text)
+	add_child(row)
+	for right in [false, true]:
+		var branch := TextureRect.new()
+		branch.texture = LAUREL
+		branch.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		branch.custom_minimum_size = Vector2(LEAF_WIDTH, LEAF_WIDTH * 2)
+		branch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		branch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		branch.flip_h = right
+		row.add_child(branch)
+		if not right:
+			row.add_child(_text)
+			_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+## 数字两侧的月桂自成一组，直接刻在石壁上。
+func wants_plate() -> bool:
+	return false
 
 
 func title() -> String:
@@ -77,25 +88,17 @@ func refresh() -> void:
 	queue_redraw()
 
 
-func _draw_star() -> void:
-	var c := Vector2.ONE * STAR * 0.5
-	# 旧铜徽章的外圈与星芒共用一条明暗方向。
-	_star.draw_circle(c + Vector2.DOWN, 16.0, Color("f5e2bc"), true, -1, true)
-	_star.draw_circle(c, 16.0, STAR_LINE, true, -1, true)
-	_star.draw_circle(c, 14.8, BRASS_DARK, true, -1, true)
-	_star.draw_arc(c, 14.4, PI, TAU, 28, Color("ffe4a0"), 1.4, true)
-	_star.draw_circle(c, 12.8, Color("65442c"), true, -1, true)
-	var pts := PackedVector2Array()
-	for i in 10:
-		var r := STAR * (0.40 if i % 2 == 0 else 0.18)
-		var a := -PI / 2.0 + PI * float(i) / 5.0
-		pts.append(c + Vector2(cos(a), sin(a)) * r)
-	_star.draw_colored_polygon(pts, BRASS)
-	for i in 10:     # 每个角背光那半压深，勾一圈边
-		if i % 2 == 0:
-			_star.draw_colored_polygon(PackedVector2Array([c, pts[i], pts[i + 1]]), BRASS_DARK)
-	pts.append(pts[0])
-	_star.draw_polyline(pts, STAR_LINE, 1.0, true)
+func _seal_center() -> Vector2:
+	if in_bar:
+		return Vector2(size.x + 10, maxf(10.0, size.y * 0.5 - 13.0))
+	return Vector2(size.x - DOT * 0.35, DOT * 0.35)
+
+
+## 封蜡移到桂叶外侧，点它和点等级数一样打开选牌。
+func _has_point(point: Vector2) -> bool:
+	if Rect2(Vector2.ZERO, size).has_point(point):
+		return true
+	return in_bar and not editing and point.distance_to(_seal_center()) <= DOT * 0.5 + 1.0 and pending() > 0
 
 
 func _draw() -> void:
@@ -103,7 +106,7 @@ func _draw() -> void:
 	var n := pending()
 	if n <= 0 or editing:
 		return
-	var center := Vector2(size.x, DOT * 0.25) if in_bar else Vector2(size.x - DOT * 0.35, DOT * 0.35)
+	var center := _seal_center()
 	var radius := DOT * 0.5
 	draw_circle(center + Vector2.DOWN, radius + 1.5, Color("61271a"), true, -1, true)
 	draw_circle(center, radius + 1.0, Color("e6bc73"), true, -1, true)

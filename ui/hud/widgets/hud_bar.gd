@@ -218,28 +218,22 @@ func _place_ends() -> void:
 		b.position = (Vector2(cx, c.y) - b.size * 0.5).round()
 
 
-## 作者 2026-12-29：贴着屏幕上缘一条凸起的绳纹，到日晷两侧拐下来沿外缘绕一圈（拐弯和绕晷那段画在日晷底座图里，两头的花对得上）；
-## 桂叶填满绳子围出的那一条，茎尾压在绳子底下，左右对称
+## 绳纹原图顶部两行透明。略向上出血，盖住柱头与日晷底图的接缝。
 func _draw_rope(k: float) -> void:
 	var m: Dictionary = _meta.get("rope", {})
 	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
 	if tex == null:
 		return
 	var mid := roundf(size.x * 0.5)
-	var bend := float(m.get("bend_half", 121))
-	var ts := tex.get_size() * k     # 图顶 = 屏幕上缘，下面留着影子
-	var x := mid - bend
-	while x > 0.0:
-		x -= ts.x
-		draw_texture_rect(tex, Rect2(Vector2(x, 0.0), ts), false)
-	x = mid + bend
+	var ts := tex.get_size() * k * Vector2(1.25, 1.5)
+	var x := mid - ceilf(mid / ts.x) * ts.x
 	while x < size.x:
-		draw_texture_rect(tex, Rect2(Vector2(x, 0.0), ts), false)
+		draw_texture_rect(tex, Rect2(Vector2(x, -2.0), ts), false)
 		x += ts.x
 	var laurel := UiTheme.art_cached(SKIN + String(m.get("laurel", "laurel")))
 	if laurel == null:
 		return
-	var ls := laurel.get_size() * k
+	var ls := laurel.get_size() * k * Vector2(1, 0.72)
 	var at := Rect2(Vector2(-float(m.get("laurel_half", 112)), float(m.get("laurel_y", 7.5)) - ls.y * 0.5), ls)
 	for side: float in [1.0, -1.0]:
 		draw_set_transform(Vector2(mid, 0.0), 0.0, Vector2(side, 1.0))
@@ -266,10 +260,10 @@ func _draw_recess() -> void:
 func _draw_column(x: float, ionic: bool) -> void:
 	# 收细的浅刻柱身只留贴墙阴影，光暗集中在墙面和檐下。
 	var src := Rect2(80 if ionic else 0, 0, 80, 120)
-	draw_texture_rect_region(COLUMNS, Rect2(x - 14, 4, 28, 60), src)
+	draw_texture_rect_region(COLUMNS, Rect2(x - 14, 6, 28, 57), src)
 
 
-## 石壁和上檐 → 石柱 → 成长石牌与日晷。柱脚落在回纹上，经验槽仍贴着栏底。
+## 柱脚嵌入下沿斜面，最上层的绳纹连通两端。
 func _draw() -> void:
 	var k := art_scale()
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
@@ -282,7 +276,6 @@ func _draw() -> void:
 			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w / k, tile.get_height()))
 			x += tw
 	_draw_recess()
-	_draw_rope(k)
 	for x in _dividers:
 		_draw_column(x, false)
 	for x in _ionic:
@@ -292,6 +285,7 @@ func _draw() -> void:
 	if dial != null:
 		var x0 := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 122))
 		draw_texture_rect(dial, Rect2(x0, float(dial_meta().get("top", 0)), dial.get_width() * k, dial.get_height() * k), false)
+	_draw_rope(k)
 	super()
 
 
@@ -311,18 +305,18 @@ static func _make_key_theme() -> Theme:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var down: bool = state in ["pressed", "hover_pressed"]
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color("65472f") if down else (Color("aa8051") if state == "hover" else Color("876849"))
-		box.border_color = Color("533a26")
+		box.bg_color = Color("bfa37e") if down else (Color("fff0c1") if state == "hover" else Color("dfccab"))
+		box.border_color = Color("8c704d")
 		box.set_border_width_all(1)
 		box.border_width_top = 5 if down else 3
 		box.border_width_bottom = 1
-		box.set_corner_radius_all(7)
-		box.corner_detail = 1
+		box.set_corner_radius_all(16)
+		box.corner_detail = 6
 		box.set_content_margin_all(7)
 		box.content_margin_top = 7 if down else 5
 		box.content_margin_bottom = 5 if down else 7
 		t.set_stylebox(state, UiTheme.BUTTON_DIM, box)
-		var ink := Color("c4aa85") if state == "disabled" else Color("ffedc5")
+		var ink := Color("91795a") if state == "disabled" else Color("583821")
 		t.set_color("font_" + state + "_color" if state != "normal" else "font_color", UiTheme.BUTTON_DIM, ink)
 	return t
 
