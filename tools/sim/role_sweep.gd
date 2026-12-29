@@ -425,11 +425,11 @@ func _history(journey: RunState, level: int) -> void:
 			if RoleRules.rank(journey, "sequence") > 0:
 				AstrologerChart._sequence_state(journey, true)["ready"] = {"orion": 1, "libra": 1}
 		"collector":
-			journey.exhibit["ledger"] = {"goods": [40, 90, 150][tier]}
+			journey.exhibit.erase("ledger")
+			journey.exhibit.erase("throw_pending")
+			preload("res://core/run/roles/collector_wealth.gd").record(journey, -[40, 90, 150][tier], &"shop")
 			if RoleRules.rank(journey, "bounty") > 0:
 				journey.exhibit["bounty"] = 1 + mini(tier, 1)
-			if RoleRules.rank(journey, "throw") > 0:
-				journey.collector_throw = 10
 
 
 func _note(why: String) -> void:

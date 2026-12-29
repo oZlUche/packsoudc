@@ -9,7 +9,7 @@ var intro: Carving
 var blocker: Control
 var slab := Sprite2D.new()
 var relief := Sprite2D.new()
-var _trio := false
+var _count := 0
 
 
 func _init(host: Control) -> void:
@@ -28,15 +28,31 @@ func _init(host: Control) -> void:
 	frame.visibility_changed.connect(_refresh_relief)
 
 
-func _refresh_relief(trio := _trio) -> void:
-	_trio = trio
-	relief.visible = frame.visible and trio
+func _refresh_relief(count := _count) -> void:
+	_count = count
+	relief.visible = frame.visible and count > 0
+	var steles := count if count > 0 else 3
+	slab.material.set_shader_parameter("steles", steles)
+	relief.material = _joined(steles)
+	if is_instance_valid(intro):
+		intro.steles = steles
+		intro.get_node("Stone").material = _joined(steles)
+
+
+## 底图画着三块碑。摆一张、两张时只留这么多块（CHK-1225-103）；三块照原图画
+static func _joined(steles: int) -> ShaderMaterial:
+	if steles == 3:
+		return null
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://ui/game/carve/steles.gdshader")
+	mat.set_shader_parameter("steles", steles)
+	return mat
 
 
 func _ready() -> void:
 	get_parent().resized.connect(_fit)
 	get_parent().panel.relief_changed.connect(_refresh_relief)
-	_refresh_relief(get_parent().panel.carved_trio)
+	_refresh_relief(get_parent().panel.carved)
 	_fit()
 
 
@@ -54,6 +70,7 @@ func play() -> void:
 	intro.revealed.connect(_show_cards)
 	intro.finished.connect(_stop)
 	add_child(intro)
+	_refresh_relief()
 	# 独立挡层消耗跳过的这次点击，不能让它落到牌上。
 	blocker = Control.new()
 	blocker.name = "SkipCarving"
