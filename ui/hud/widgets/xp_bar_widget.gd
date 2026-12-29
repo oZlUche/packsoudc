@@ -11,7 +11,7 @@ var _t := 0.0
 
 func _init() -> void:
 	super()
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UiTheme.box_panel(self, StyleBoxEmpty.new())
 	_text.visible = false
 	custom_minimum_size = Vector2(0, HEIGHT)
 

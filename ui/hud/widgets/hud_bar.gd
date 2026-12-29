@@ -270,8 +270,19 @@ func _draw() -> void:
 	super()
 
 
+static var _key_theme: Theme
+
+
 ## 角色短键和抽屉沿用两端浮雕的切角与石色，按下时翻转上下沿的明暗。
 static func style_key(button: Button) -> void:
+	if _key_theme == null:
+		_key_theme = _make_key_theme()
+	button.theme = _key_theme
+
+
+static func _make_key_theme() -> Theme:
+	var t := Theme.new()
+	t.set_type_variation(UiTheme.BUTTON_DIM, "Button")
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var down: bool = state in ["pressed", "hover_pressed"]
 		var box := StyleBoxFlat.new()
@@ -285,9 +296,10 @@ static func style_key(button: Button) -> void:
 		box.set_content_margin_all(7)
 		box.content_margin_top = 7 if down else 5
 		box.content_margin_bottom = 5 if down else 7
-		button.add_theme_stylebox_override(state, box)
+		t.set_stylebox(state, UiTheme.BUTTON_DIM, box)
 		var ink := Color("90795c") if state == "disabled" else Color("503521")
-		button.add_theme_color_override("font_" + state + "_color" if state != "normal" else "font_color", ink)
+		t.set_color("font_" + state + "_color" if state != "normal" else "font_color", UiTheme.BUTTON_DIM, ink)
+	return t
 
 
 ## 菜单、回放、背包两侧的铜钉与成长石牌的菱形刻纹呼应。
