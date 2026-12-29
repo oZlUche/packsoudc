@@ -61,9 +61,9 @@ func compile(run: RunState, spec: CombatantSpec) -> void:
 	Wealth.compile(run, spec)
 
 
-## 【一掷千金】：锁定之后才扣钱
-func fight_started(run: RunState, me: CombatantSpec, _type: StringName) -> void:
-	Wealth.pay(run, me)
+## 【一掷千金】开场伤害已写入战斗，清空本次累计。
+func fight_started(run: RunState, _me: CombatantSpec, _type: StringName) -> void:
+	Wealth.consume(run)
 
 
 ## 护卫只管一战

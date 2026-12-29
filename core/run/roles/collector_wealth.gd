@@ -1,10 +1,9 @@
 ## COLLECTOR-05 收藏家的持金流六张牌（docs/plans/2026-12-19-collector.md、2026-12-19-collector-investment.md）。
 ##
 ## - 消费账本 S：出征起一直记（不看拿没拿牌、奉没奉神），存在 [member RunState.exhibit] 的 `ledger`：
-##   `paid` 投资、刷新、服务、雇佣、绕行与一掷千金的实付；`goods` 各店买卖的净支出（可以是负的，读的时候最低按零）
+##   `paid` 投资、刷新、服务、雇佣、绕行的实付；`goods` 各店买卖的净支出（可以是负的，读的时候最低按零）
 ## - 一次开战：服务早已付清，锁定余额 B 与账本 S。有【身价】时 W = B + 柜内估值，否则 W = B。
-##   【财大气粗】物理 =（W +【千金散尽】的 S 一半）× 比例；【金甲】只读 W；【一掷千金】只读 B，打出实付那么多真实伤害。全部向下取整
-## - 一掷千金在锁定之后才扣钱，所以进的是下一场的 S。选档是 [member RunState.collector_throw]，只活在按下「开战」那一刻，不进存档
+##   【财大气粗】物理 =（W +【千金散尽】的 S 一半）× 比例；【金甲】只读 W；【一掷千金】只读本次待结算的消费。全部向下取整
 extends RefCounted
 
 const CollectorExhibit := preload("res://core/run/roles/collector_exhibit.gd")
@@ -20,11 +19,11 @@ const WORTH := &"card_collector_worth"
 const PCT: Array[int] = [5, 7, 9, 11]
 ## 金甲每级占 W 的千分比
 const GILDED_PERMILLE := 30
-## 一掷千金每级多开放的一档
+## 一掷千金按消费时的层数换算，独立于整局累计消费。
+const PENDING := "throw_pending"
 const TIERS: Array[int] = [10, 25, 50]
 ## 钱包流水的理由：服务一律 `service_*`，另外这些也算消费
-const THROW_REASON := &"collector_throw"
-const PAID_REASONS: Array[StringName] = [&"shop_refresh", &"collector_invest", &"detour", THROW_REASON]
+const PAID_REASONS: Array[StringName] = [&"shop_refresh", &"collector_invest", &"detour"]
 const GOODS_REASONS: Array[StringName] = [&"shop", &"shop_sell", &"shop_stall"]
 
 
@@ -49,6 +48,41 @@ static func record(run: RunState, delta: int, reason: StringName) -> void:
 	var book: Dictionary = run.exhibit.get(LEDGER, {})
 	book[key] = int(book.get(key, 0)) - delta
 	run.exhibit[LEDGER] = book
+	var rank := _rank(run, THROW)
+	if rank > 0:
+		_record_pending(run, "goods" if key == "goods" else String(reason), -delta, rank)
+
+
+## 按消费种类分账。退款优先冲销高档消费，卖货盈余只抵本场之后的购入。
+static func _record_pending(run: RunState, key: String, cost: int, rank: int) -> void:
+	var pending: Dictionary = run.exhibit.get(PENDING, {})
+	var amounts: Array = pending.get(key, [0, 0, 0])
+	if cost > 0:
+		# 先卖后买时，先抵掉本场已有的售款。
+		var credit := mini(cost, maxi(0, -int(amounts[0])))
+		amounts[0] = int(amounts[0]) + credit
+		var i := mini(rank, TIERS.size()) - 1
+		amounts[i] = int(amounts[i]) + cost - credit
+	else:
+		for i in range(TIERS.size() - 1, 0, -1):
+			var refund := mini(int(amounts[i]), -cost)
+			amounts[i] = int(amounts[i]) - refund
+			cost += refund
+		amounts[0] = int(amounts[0]) + cost
+	pending[key] = amounts
+	run.exhibit[PENDING] = pending
+
+
+static func pending_damage(run: RunState) -> int:
+	if _rank(run, THROW) <= 0:
+		return 0
+	var total := 0
+	var pending: Dictionary = run.exhibit.get(PENDING, {})
+	for amounts: Array in pending.values():
+		for i in TIERS.size():
+			total += maxi(0, int(amounts[i])) * TIERS[i]
+	@warning_ignore("integer_division")
+	return total / 100
 
 
 ## 累计消费 S
@@ -59,14 +93,8 @@ static func spent(run: RunState) -> int:
 
 
 #region 一次开战
-## 【一掷千金】现在能选的档（百分点；不含「不投」）
-static func tiers(run: RunState) -> Array[int]:
-	return TIERS.slice(0, _rank(run, THROW)) as Array[int]
-
-
-## 按此刻的余额与账本算这一场：{"balance", "spent", "armor", "physical", "stake"}。
-## [param throw_pct] 没开放的档按不投算
-static func snapshot(run: RunState, throw_pct: int = 0) -> Dictionary:
+## 预览与编译都只读。真正开战才清空本次累计。
+static func snapshot(run: RunState) -> Dictionary:
 	var b := run.wallet.balance if run != null and run.wallet != null else 0
 	var s := spent(run)
 	var w := b
@@ -79,8 +107,7 @@ static func snapshot(run: RunState, throw_pct: int = 0) -> Dictionary:
 		physical = (2 * w + (s if _rank(run, SQUANDER) > 0 else 0)) * pct / 200
 	@warning_ignore("integer_division")
 	var armor := w * GILDED_PERMILLE * _rank(run, GILDED) / 1000
-	@warning_ignore("integer_division")
-	var stake := b * throw_pct / 100 if tiers(run).has(throw_pct) else 0
+	var stake := pending_damage(run)
 	return {"balance": b, "spent": s, "armor": armor, "physical": physical, "stake": stake}
 
 
@@ -88,42 +115,30 @@ static func snapshot(run: RunState, throw_pct: int = 0) -> Dictionary:
 static func compile(run: RunState, spec: CombatantSpec) -> void:
 	if spec == null or not CollectorExhibit.is_collector(run):
 		return
-	var snap := snapshot(run, run.collector_throw)
+	var snap := snapshot(run)
 	if int(snap["armor"]) + int(snap["physical"]) + int(snap["stake"]) > 0:
 		CollectorBattle.of(spec).exhibit["wealth"] = {"armor": snap["armor"], "physical": snap["physical"], "stake": snap["stake"]}
 
 
-## 真的开打了：按锁定的投入扣一次钱。付不出就不打这份真实伤害
-static func pay(run: RunState, spec: CombatantSpec) -> void:
-	if run == null:
-		return
-	run.collector_throw = 0
-	var w: Dictionary = CollectorBattle.lit(spec).get("wealth", {}) if spec != null else {}
-	var stake := int(w.get("stake", 0))
-	if stake > 0 and not run.wallet.spend(stake, THROW_REASON):
-		w["stake"] = 0
+## 取消战前准备或只预演时不调用。
+static func consume(run: RunState) -> void:
+	if _rank(run, THROW) > 0:
+		run.exhibit.erase(PENDING)
 #endregion
 
 
 #region 给人看的
-## 战前屏「一掷千金」键上的字
-static func throw_text(run: RunState, pct: int) -> String:
-	if pct <= 0:
-		return UiText.t("role.throw_none")
-	return UiText.t("role.throw_pct") % [pct, int(snapshot(run, pct)["stake"])]
-
-
-## 战前屏那两行：先是这一场花多少、剩多少，再是开场的护甲与伤害。一张相关的牌都没生效就是空串
-static func summary(run: RunState, pct: int) -> String:
+## 战前只展示已付的雇佣费、余额与开场效果。
+static func summary(run: RunState) -> String:
 	if _rank(run, WEALTH) + _rank(run, GILDED) == 0:
 		return ""
-	var snap := snapshot(run, pct)
+	var snap := snapshot(run)
 	var stake := int(snap["stake"])
 	var out: Array[String] = []
 	var hired := _hired(run)
-	if stake + hired > 0:
-		out.append(UiText.t("role.wealth_cost") % (stake + hired))
-	out.append(UiText.t("role.wealth_left") % (int(snap["balance"]) - stake))
+	if hired > 0:
+		out.append(UiText.t("role.wealth_cost") % hired)
+	out.append(UiText.t("role.wealth_left") % int(snap["balance"]))
 	var top := " · ".join(out)
 	out.clear()
 	if int(snap["armor"]) > 0:
