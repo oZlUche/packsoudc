@@ -94,7 +94,7 @@ func _level() -> void:
 		p.steps.get_global_rect()
 	)
 	await _shot("main", 4)
-	for kind in ["A", "B", "C"]:
+	for kind in ["A", "B", "C", "CA"]:
 		var art = load(get_script().resource_path.get_base_dir() + "/study.gd").new()
 		back.frame.add_child(art)
 		back.frame.move_child(art, 0)

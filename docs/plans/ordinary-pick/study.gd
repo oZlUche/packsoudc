@@ -24,7 +24,7 @@ func setup(frame, p, kind):
 		var pt = Vector2(56 + 366 * i, 121)
 		if kind == "B":
 			pt = Vector2(52 + 370 * i, 139)
-		if kind == "C":
+		if kind in ["C", "CA"]:
 			pt = Vector2(90 + 361 * i, 131)
 		slots.append(pt)
 		b.global_position = frame.global_position + pt
@@ -73,14 +73,18 @@ func pin(x, y, r):
 	line(x - r * .5, y + r * .5, x + r * .5, y - r * .5, ink, 1.5)
 
 
+func parchment(x, y, w, h):
+	tex("kit/parchment/body", x, y, w, h, Color("fff1d2"))
+	for i in 30:
+		var a = Color(0.44, 0.22, 0.05, .26 * pow(1. - i / 30., 2))
+		line(x + 2, y + i, x + w - 2, y + i, a, 1)
+		line(x + 2, y + h - i, x + w - 2, y + h - i, a, 1)
+
+
 func scroll():
 	draw_set_transform(Vector2(0, 51))
 	shadow(Rect2(10, 12, 1156, 545))
-	tex("kit/parchment/body", 10, 10, 1156, 546, Color("fff1d2"))
-	for i in 30:
-		var a = Color(0.44, 0.22, 0.05, .26 * pow(1. - i / 30., 2))
-		line(12, 10 + i, 1164, 10 + i, a, 1)
-		line(12, 556 - i, 1164, 556 - i, a, 1)
+	parchment(10, 10, 1156, 546)
 	for y in [34, 531]:
 		line(32, y, 1144, y, sepia, 1.5)
 		diamond(588, y, 9, sepia)
@@ -150,7 +154,12 @@ func book():
 	box(-61, 48, 1206, 580, Color.TRANSPARENT, 10, 2, brass)
 	for i in range(5, 0, -1):
 		box(-16 + i * 4, 61 + i * 4, 1118, 535, Color("cfad76"), 6, 2, ink)
-	tex("kit/parchment/body", -17, 59, 1119, 539)
+	if mode == "CA":
+		parchment(-17, 59, 1119, 539)
+		for i in 24:
+			line(1101 - i, 60, 1101 - i, 597, Color(.44, .22, .05, .19 * pow(1. - i / 24., 2)), 1)
+	else:
+		tex("kit/parchment/body", -17, 59, 1119, 539)
 	for x in [24, 29]:
 		line(x, 61, x, 598, Color("af6549"), 1.4)
 	for y in [93, 561]:
@@ -186,5 +195,5 @@ func _draw():
 		scroll()
 	if mode == "B":
 		tray()
-	if mode == "C":
+	if mode in ["C", "CA"]:
 		book()
