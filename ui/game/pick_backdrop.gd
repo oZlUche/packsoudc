@@ -7,6 +7,9 @@ const TEMPLE := &"temple"
 const STARS := &"stars"
 const GABLE := 74.0
 const SKY := 30.0
+## 记录册下沿留多宽。牌下面还有字和键时多留一截，都收在下面那条装饰线以上（CHK-1225-101）
+const PAGE_FOOT := 94
+const PAGE_FOOT_LINE := 156
 const Journal = preload("res://ui/game/journal/stage.gd")
 var _journal: Journal
 static var _opened := ""
@@ -45,6 +48,7 @@ func _init(p_panel: LevelPickPanel, p_frame: OverlayFrame, motion := false) -> v
 
 func _ready() -> void:
 	panel.dressed.connect(_follow)
+	panel.sort_children.connect(_fit_page)     # 键和试用那几块是窗口摆好以后才露出来的
 	_follow()
 
 
@@ -78,10 +82,17 @@ func _follow() -> void:
 	queue_redraw()
 
 
+func _fit_page() -> void:
+	if not panel.journal:
+		return
+	var foot := PAGE_FOOT_LINE if panel.has_foot() else PAGE_FOOT
+	if foot != frame.content.get_theme_constant("margin_bottom") or frame.content.get_theme_constant("margin_top") != 82:
+		UiTheme.margins(frame.content, 72, 82, 14, foot)
+
+
 func _follow_journal() -> void:
 	var pick := _pick_key() if panel.journal else ""
-	if panel.journal:
-		UiTheme.margins(frame.content, 72, 82, 14, 94)
+	_fit_page()
 	if _journal != null:
 		if _journal.key == pick:
 			return
