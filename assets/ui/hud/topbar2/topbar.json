@@ -1,7 +1,7 @@
 {
  "tone": "light",
  "art_scale": 0.5,
- "design_height": 72,
+ "design_height": 82,
  "ends": {
   "files": {
    "left": "knob_menu",
@@ -9,7 +9,7 @@
   },
   "size": 56,
   "center_x": 36,
-  "center_y": 35
+  "center_y": 40
  },
  "gap": 16,
  "tile": {
@@ -27,7 +27,7 @@
   "divider": {
   "file": "divider",
   "gap": 32,
-  "center_y": 35
+  "center_y": 40
  },
  "dial": {
   "file": "dial_base",

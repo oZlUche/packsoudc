@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="56" height="118" viewBox="0 0 28 59">
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="138" viewBox="0 0 28 69">
   <!-- Tuscan column: plain tapered shaft, rounded capital and square plinth. -->
-  <path d="M7 4H26L21 10L22 51L25 57H9Z" fill="#362313" opacity=".12"/>
+  <path d="M7 4H26L21 10L22 61L25 67H9Z" fill="#362313" opacity=".12"/>
   <g stroke="#403024" stroke-width="1" stroke-linejoin="round" fill="#dac5a4">
-    <path d="M9.5 9H18.5L19.5 51H8.5Z"/>
+    <path d="M9.5 9H18.5L19.5 61H8.5Z"/>
     <path d="M9.95 10H18.05V13H9.9Z" fill="#c2a887" stroke="none"/>
     <path d="M7 5H21Q20 9 18.5 10H9.5Q8 9 7 5Z" fill="#ceb592"/>
     <path d="M5.5 0V5.5H22.5V0" fill="#e1ccaa"/>
-    <rect x="7" y="50.5" width="14" height="4" rx="2"/>
-    <path d="M5.5 59V54.5H22.5V59" fill="#d2b995"/>
+    <rect x="7" y="60.5" width="14" height="4" rx="2"/>
+    <path d="M5.5 69V64.5H22.5V69" fill="#d2b995"/>
   </g>
 </svg>

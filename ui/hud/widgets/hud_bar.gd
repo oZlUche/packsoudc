@@ -91,7 +91,7 @@ static func art_scale() -> float:
 
 ## 石面 + 线脚多高（栏在布局里占的高；投影与日晷下凸不算）
 static func design_height() -> float:
-	return float(skin().get("design_height", 72))
+	return float(skin().get("design_height", 82))
 
 
 ## 器物多大（设计像素）
@@ -102,7 +102,7 @@ static func end_size() -> float:
 ## 器物中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
-	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 35)))
+	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 40)))
 
 
 ## 栏里的组左右各让多宽：器物外沿 + 间隙
@@ -225,31 +225,35 @@ func _draw_rope(k: float) -> void:
 
 
 ## 凹槽用不透明的暖灰石色盖住底纹，檐下阴影和下沿切面分色平涂。
-func _draw_recess() -> void:
+func _draw_recess(foot: float) -> void:
 	draw_rect(Rect2(0, 5, size.x, 2), Color("513a28"))
 	draw_rect(Rect2(0, 7, size.x, 4), Color("97795b"))
-	draw_rect(Rect2(0, 11, size.x, 48), Color("c5ae91"))
-	draw_rect(Rect2(0, 59, size.x, 2), Color("755539"))
-	draw_rect(Rect2(0, 61, size.x, 3), Color("ecd7ae"))
+	draw_rect(Rect2(0, 11, size.x, foot - 16), Color("c5ae91"))
+	draw_rect(Rect2(0, foot - 5, size.x, 2), Color("755539"))
+	draw_rect(Rect2(0, foot - 3, size.x, 3), Color("ecd7ae"))
 
 
 func _draw_column(x: float) -> void:
-	draw_texture_rect(COLUMN, Rect2(x - 14, 4, 28, 59), false)
+	draw_texture_rect(COLUMN, Rect2(Vector2(x - 14, 4), COLUMN.get_size() * art_scale()), false)
 
 
 ## 柱脚嵌入下沿斜面，柱头压在上檐下。
 func _draw() -> void:
 	var k := art_scale()
+	const TRIM := 8.0
+	var foot := design_height() - TRIM
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
 	if tile != null:
 		var tw := tile.get_width() * k
-		var th := tile.get_height() * k
+		# 只取上檐和底部回纹，石壁增高时保持两端纹样原尺寸。
+		var trim_y := tile.get_height() - TRIM / k
 		var x := 0.0
 		while x < size.x:
 			var w := minf(tw, size.x - x)
-			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w / k, tile.get_height()))
+			draw_texture_rect_region(tile, Rect2(x, 0, w, 5), Rect2(0, 0, w / k, 5 / k))
+			draw_texture_rect_region(tile, Rect2(x, foot, w, TRIM), Rect2(0, trim_y, w / k, TRIM / k))
 			x += tw
-	_draw_recess()
+	_draw_recess(foot)
 	for x in _dividers:
 		_draw_column(x)
 	for x in _dial_columns:

@@ -34,7 +34,7 @@ static func _host(root: Window, screen: Control) -> Array:
 
 
 static func frame_skin(t: TestCase, root: Window) -> void:
-	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 72（石面 64 + 线脚 8）；组左右各让 80（图标外沿 + 16）、在图标上下沿 7～63 之间居中；栏里的件不套方格；两头是 56 的图标，中心离屏边 36")
+	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 82（石面 74 + 线脚 8）；组左右各让 80（图标外沿 + 16）、在图标上下沿 12～68 之间居中；栏里的件不套方格；两头是 56 的图标，中心离屏边 36")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)
@@ -45,13 +45,13 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 		return
 	var host: HudHost = got[0]
 	var bar := host.widget(&"hud_bar")
-	t.eq(host.bar_height(), 72.0, "栏高 = 石面 64 + 线脚 8（日晷下凸不占布局）")
+	t.eq(host.bar_height(), 82.0, "栏高 = 石面 74 + 线脚 8（日晷下凸不占布局）")
 	t.eq(host.bar_side(), 80.0, "左右各让 80")
 	t.eq(bar.get_theme_stylebox("panel").get_class(), "StyleBoxEmpty", "栏的底空着（皮由栏自己画）")
 	var vit := host.widget(&"vitality")
 	t.check(absf(vit.position.x - 80.0) < 0.5, "心从 x 80 开始（%s）" % vit.position.x)
-	t.check(absf(vit.position.y + vit.size.y * 0.5 - 35.0) <= 1.0, "左组和图标一条中线 y 35（%s）" % (vit.position.y + vit.size.y * 0.5))
-	t.eq(host._bar_frame(), Rect2(80, 7, HOST_SIZE.x - 160.0, 56), "栏里排组的那块：x 80 ～ 屏宽 − 80，y 7 ～ 63")
+	t.check(absf(vit.position.y + vit.size.y * 0.5 - 40.0) <= 1.0, "左组和图标一条中线 y 40（%s）" % (vit.position.y + vit.size.y * 0.5))
+	t.eq(host._bar_frame(), Rect2(80, 12, HOST_SIZE.x - 160.0, 56), "栏里排组的那块：x 80 ～ 屏宽 − 80，y 12 ～ 68")
 	var wallet := host.widget(&"wallet")
 	t.eq(wallet.theme_type_variation, UiTheme.PANEL_HUD_CARVED, "栏里的件不套方格（473 排版 A）")
 	t.eq(UiTheme.tone_at(wallet), UiTheme.TONE_LIGHT, "浅底墨字")
@@ -76,9 +76,9 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 		host.queue_free()
 		screen.queue_free()
 		return
-	t.eq([left.global_position, right.global_position], [Vector2(8, 7), Vector2(HOST_SIZE.x - 64.0, 7.0)], "两头图标中心离屏边 36、y 35")
-	t.eq(bar.call("end_rect", HudBarScript.LEFT), Rect2(8, 7, 56, 56), "左头能点的那块 = 图标")
-	t.eq(bar.call("end_rect", HudBarScript.RIGHT), Rect2(HOST_SIZE.x - 64.0, 7, 56, 56), "右头能点的那块 = 图标")
+	t.eq([left.global_position, right.global_position], [Vector2(8, 12), Vector2(HOST_SIZE.x - 64.0, 12.0)], "两头图标中心离屏边 36、y 40")
+	t.eq(bar.call("end_rect", HudBarScript.LEFT), Rect2(8, 12, 56, 56), "左头能点的那块 = 图标")
+	t.eq(bar.call("end_rect", HudBarScript.RIGHT), Rect2(HOST_SIZE.x - 64.0, 12, 56, 56), "右头能点的那块 = 图标")
 	var normal := left.icon
 	left._set_hover(true)
 	left._turn_tween.custom_step(IconButton.TURN_SECONDS * 0.5)
