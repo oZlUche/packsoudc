@@ -2807,6 +2807,10 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 					var odds := (o as GiveTripItem).weights
 					if odds.is_empty() or odds.keys().any(func(id: Variant) -> bool: return float(odds[id]) <= 0.0 or not ctx.items.is_empty() and not ctx.items.has(StringName(String(id)))):
 						report.error(at, "借一件：至少写一件认得的道具，权重要大于 0")
+				if o is GiveHeavyItem:     # ROLE-EVENT-01-BRUTUS
+					var share := (o as GiveHeavyItem).odds
+					if share.is_empty() or share.keys().any(func(r: Variant) -> bool: return not String(r).is_valid_int() or int(String(r)) not in range(6) or float(share[r]) <= 0.0):
+						report.error(at, "重武器：各稀有度的机会至少写一档，稀有度 0 到 5，机会要大于 0")
 			elif o is GivePoolItem:
 				var gp := o as GivePoolItem
 				if gp.count < 1:
