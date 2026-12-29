@@ -179,6 +179,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append("salted_red_berries")     # CONTENT-SALTED-RED-BERRIES：只能在背包里用粗盐腌红果串
 	# P06-1 信使背囊
 	out.append("messenger_pack")
+	# 学者首段的固定借件，不进随机池。
+	out.append_array(["scholar_case", "scholar_record_board"])
 	out.append("hunting_bait")     # GUILD-02：只在猎饵屋买
 	out.append_array(["herd_crook", "sheep_cheese", "grave_spade"])     # HUNTER-04：赶羊的卖的奶酪、两位手里的家伙
 	# P06-2 牺牲匣

@@ -58,10 +58,12 @@ static func run_search_callback(t: TestCase) -> void:
 	r.chapter = r.chapter.duplicate()
 	r.chapter.map_source = MapSource.new()
 	r.board = GridInventory.new(Vector2i(9, 9), 0, true)
-	var case_def := r.items.get_def(&"bag_leather").duplicate() as ItemDef
-	case_def.id = &"scholar_case"
-	var record_def := r.items.get_def(&"bandage").duplicate() as ItemDef
-	record_def.id = &"scholar_record_board"
+	var case_def := r.items.get_def(&"scholar_case")
+	var record_def := r.items.get_def(&"scholar_record_board")
+	t.check(case_def != null and record_def != null, "正式资源能从道具表读取")
+	if case_def == null or record_def == null:
+		r.dispose()
+		return
 	var case_item := ItemInstance.create(case_def)
 	t.check(r.board.place(case_item, Vector2i.ZERO), "放入考察匣")
 	var level := LevelModule.of(r)
@@ -74,8 +76,18 @@ static func run_search_callback(t: TestCase) -> void:
 	_search(r, _site(r.map, 1002))
 	t.eq(r.map.layout_meta.get(Observation.KEY, []), [1002], "第一处普通搜索记入")
 	t.eq(level.xp, before, "第一处不发奖励")
+	r = _reload(t, r, "第一次调查之后")
+	if r == null:
+		return
+	level = LevelModule.of(r)
+	t.eq(r.map.layout_meta.get(Observation.KEY, []), [1002], "局档保留第一处进度")
+	t.eq(r.board.whole_in(record.uid), case_item.uid, "续玩后记录板仍完整归匣")
 	_search(r, _site(r.map, 1003))
 	t.eq(level.xp, before + 10.0 * level.mult(), "第二处正式回调计入基础经验")
+	r = _reload(t, r, "发放经验之后")
+	if r == null:
+		return
+	level = LevelModule.of(r)
 	_search(r, _site(r.map, 1004))
 	t.eq(level.xp, before + 10.0 * level.mult(), "第三处不重复发奖")
 	r.dispose()
@@ -92,3 +104,14 @@ static func _search(r: RunState, session: SearchSession) -> void:
 	session.given = [&"bandage"]
 	RoleRun.of(r).search_opened(r, session)
 	session.search()
+
+
+static func _reload(t: TestCase, run: RunState, label: String) -> RunState:
+	var path := "user://scholar_observation_test.json"
+	var saved := RunSave.write(run, path)
+	t.eq(saved, OK, label + "写入正式局档")
+	var restored := RunSave.read(run.items, run.enemies, run.sets, path) if saved == OK else null
+	t.check(restored != null, label + "读回正式局档")
+	RunSave.remove(path)
+	run.dispose()
+	return restored

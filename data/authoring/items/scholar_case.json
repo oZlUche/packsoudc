@@ -1,0 +1,12 @@
+{
+  "id": "scholar_case",
+  "display_name": "考察匣",
+  "display_names": { "en": "Survey Case" },
+  "description": "",
+  "descriptions": { "en": "" },
+  "shape": ["111", "111"],
+  "rarity": 2,
+  "material": "wood",
+  "is_bag": true,
+  "tags": ["no_random_source"]
+}

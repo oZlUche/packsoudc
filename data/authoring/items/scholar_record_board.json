@@ -1,0 +1,12 @@
+{
+  "id": "scholar_record_board",
+  "display_name": "记录板",
+  "display_names": { "en": "Field Notebook" },
+  "description": "",
+  "descriptions": { "en": "" },
+  "shape": ["11"],
+  "weight": 2,
+  "rarity": 2,
+  "material": "wood",
+  "tags": ["no_random_source"]
+}
