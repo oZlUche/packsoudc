@@ -303,6 +303,7 @@ func open(payload: Dictionary) -> void:
 			var option: StringName = a["option"]
 			var pb := _key(String(a["label"]), func(): smite(option))
 			pb.disabled = String(a["why"]) != ""
+			PickSheet.bind_button(self, pb)
 			pb.tooltip_text = String(a["why"]) if pb.disabled else perk.describe()
 			pb.set_meta("perk_option", option)
 			starts.add_child(pb)
@@ -434,6 +435,15 @@ func open(payload: Dictionary) -> void:
 		_release_btn.name = "ReleaseKey"
 		_release_btn.tooltip_text = UiText.t("guild.release_tip")
 		leave.add_child(_release_btn)
+	if _tip == null:
+		_tip = HoverTip.new()
+		add_child(_tip)
+	for skill: Button in [_slip_btn, _detour_btn, _pass_btn, _steal_btn, _chaos_btn, _ten_feint_btn,
+			_ten_rush_btn, _shop_btn, _hundred, _release_btn, _toss_btn]:
+		if skill != null:
+			PickSheet.bind_button(self, skill)
+	if _ambush_btn != null:
+		PickSheet.bind_button(self, _ambush_btn, _ambush_btn.fallback)
 	for zone in [leave, starts, prep]:
 		for c in zone.get_children():
 			(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 高矮不一的键排在一条中线上
@@ -872,6 +882,7 @@ func _refresh_belt() -> void:
 		var why := belt.can_use(sid)
 		var b := _key((UiText.t("pre.use_belt") % name_) if why == "" else (UiText.t("pre.belt_blocked") % [name_, why]), func(): use_belt(sid))
 		b.tooltip_text = def.describe()
+		PickSheet.bind_button(self, b, name_)
 		b.disabled = why != ""
 		_belt_row.add_child(b)
 	_fit_keys.call_deferred(_leave)     # 旧的几颗这一帧末才拿掉

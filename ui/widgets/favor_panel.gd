@@ -202,7 +202,7 @@ func _gui_input(event: InputEvent) -> void:
 	if at < 0:
 		tip.release()
 	else:
-		tip.show_text(tip_text(at), global_position + Vector2(size.x + 8.0, mm.position.y), null, tip_terms(at))
+		PickSheet.show_card(tip, level, _slots[at]["id"], get_global_mouse_position())
 
 
 func _unhover() -> void:

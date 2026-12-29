@@ -192,6 +192,7 @@ func _init(p_level: LevelModule) -> void:
 	_side.visible = false
 	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_side.resized.connect(_place_side)
+	_side.sort_children.connect(_place_side)
 	add_child(_side)
 	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
 	middle.add_child(role_box)
@@ -479,7 +480,7 @@ func _align() -> void:
 	if not is_inside_tree():
 		return
 	for sheet in _side.get_children():
-		(sheet as PickSheet).fit(get_viewport_rect().size.y - TIP_EDGE * 2.0)
+		(sheet as PickSheet).fit(maxf(156, get_viewport_rect().size.y - _cards.get_global_rect().end.y - TIP_EDGE - TIP_GAP))
 	if not get_tree().process_frame.is_connected(_look_under_mouse):
 		get_tree().process_frame.connect(_look_under_mouse, CONNECT_ONE_SHOT)
 
@@ -503,7 +504,7 @@ func _point(card: Control) -> void:
 	if _pointed != card:
 		_dwell = 0.0
 		_away = 0.0
-		if journal and sheet_of(card) != null:
+		if sheet_of(card) != null:
 			sheet_of(card).pin_terms(false)
 	_pointed = card
 	for c in _cards.get_children():
@@ -523,13 +524,13 @@ func _unpoint(card: Control) -> void:
 
 ## 便签不截获点击。固定后允许鼠标越过相邻卡牌移到说明上。
 func _process(delta: float) -> void:
-	if not journal or not _side.visible or not is_visible_in_tree() or not is_instance_valid(_pointed):
+	if not _side.visible or not is_visible_in_tree() or not is_instance_valid(_pointed):
 		return
 	var sheet := sheet_of(_pointed)
 	if sheet == null or not sheet.has_terms():
 		return
 	if _pinned:
-		if _hovered == _pointed or _side.get_global_rect().has_point(get_global_mouse_position()):
+		if _hovered == _pointed or sheet.contains_point(get_global_mouse_position()):
 			_away = 0.0
 		else:
 			_away += delta
@@ -554,39 +555,19 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## 优先放在整组牌外。窄屏比较遮住的面积，先保住正在看的牌，再保住邻牌。
+## 整组牌下方放正文，关键词用上方留白。重选等操作栏仍可见。
 func _place_side() -> void:
 	if not _side.visible or not is_instance_valid(_pointed) or not is_inside_tree():
 		return
-	_side.reset_size()
-	var at := _pointed.get_global_rect()
+	var sheet := sheet_of(_pointed)
 	var group := _cards.get_global_rect()
-	var room := get_viewport_rect().grow(-TIP_EDGE)
-	var extent := _side.size
-	var limit := (room.end - extent).max(room.position)
-	# 两侧不足时贴角放，给中间的等级条、试摆键和顶栏留空。
-	var top := maxf(84.0, group.position.y - TIP_GAP - extent.y)
-	var bottom := group.end.y + TIP_GAP
-	var left := group.position.x - TIP_GAP - extent.x
-	var right := group.end.x + TIP_GAP
-	var side_y := at.get_center().y - extent.y * 0.5 if journal else at.position.y
-	var prefer_left := at.get_center().x > group.get_center().x
-	var best := INF
-	for pos: Vector2 in [
-		Vector2(left if prefer_left else right, side_y),
-		Vector2(right if prefer_left else left, side_y),
-		Vector2(room.position.x if prefer_left else limit.x, top),
-		Vector2(limit.x if prefer_left else room.position.x, top),
-		Vector2(room.position.x, bottom), Vector2(limit.x, bottom)]:
-		var box := Rect2(pos.clamp(room.position, limit), extent)
-		var cost := box.intersection(group).get_area()
-		if box.intersects(at):
-			cost += extent.x * extent.y + box.intersection(at).get_area()
-		if cost < best:
-			best = cost
-			_side.position = box.position
-			if is_zero_approx(cost):
-				break
+	var view := get_viewport_rect().size
+	var y := group.end.y
+	if _keys.is_visible_in_tree():
+		y = maxf(y, _keys.get_global_rect().end.y)
+	_side.reset_size()
+	_side.position = Vector2((view.x - _side.size.x) / 2, minf(view.y - _side.size.y - TIP_EDGE, y + maxf(TIP_GAP, (view.y - y - _side.size.y) * 0.5))).floor()
+	sheet.place_terms(group, journal)
 
 
 func _drop_cards() -> void:
@@ -769,12 +750,7 @@ func _layer_text(cid: StringName) -> String:
 	var held := _held_text(cid)
 	if held != "":
 		return held
-	if journal:
-		return TextTemplate.roman_letters(level.count_of(cid) + 1)
-	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
-	var most := int(level.rules().card(cid).get("max", 0))
-	if most > 0:
-		layer_text = UiText.t("level.layer_of") % [mini(level.count_of(cid) + 1, most), most]     # 作者 12-25：上限写在角标上，不进正文
+	var layer_text := TextTemplate.roman_letters(level.count_of(cid) + 1)
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
 	return layer_text

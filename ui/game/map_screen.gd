@@ -3749,6 +3749,7 @@ func _role_button(text: String, handler: Callable, tip: String) -> Button:
 	var b := _button(text, handler, 14, UiPalette.Tier.MINOR)     # 顶栏里的短键：最小一档，不比读数抢眼
 	HudBar.style_key(b)
 	b.tooltip_text = tip
+	PickSheet.bind_button(self, b)
 	_role_box.add_child(b)
 	return b
 
@@ -3800,6 +3801,7 @@ func _refresh_skills() -> void:
 		var hint := d.summary() + ("\n" + Names.description_of(d) if d.description != "" else "") + ("" if d.map_usable() else "\n" + UiText.t("map.skill_prebattle_only"))
 		var btn := IconButton.make("skill_" + String(d.id), Names.of(d),
 			UiText.t("map.skill_state") % [Names.of(d), UiText.t("map.skill_sep").join(bits)] if not bits.is_empty() else Names.of(d), hint, func(): use_skill(d.id))
+		PickSheet.bind_button(self, btn, Names.of(d))
 		btn.badge = _run.skills.uses_of(d.id)
 		btn.disabled = _run.skills.can_use(d.id) != "" or not d.map_usable()
 		_skills_box.add_child(btn)

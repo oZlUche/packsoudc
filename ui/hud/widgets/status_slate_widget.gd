@@ -313,6 +313,10 @@ func _hover_row(what: Variant, ctl: Control, on: bool) -> void:
 	var def := what as RunBuffDef
 	if def == null:
 		return
+	var level := LevelModule.of(run)
+	if level != null and level.count_of(def.id) > 0:
+		PickSheet.show_card(tip, level, def.id, ctl.get_global_rect().end)
+		return
 	var body := def.summary()
 	if body == "":
 		body = Names.description_of(def)

@@ -1357,8 +1357,8 @@ func _refit() -> void:
 	if _panel.pinned:
 		_panel.position = at
 		var height := get_viewport_rect().size.y
-		if _panel.honor_box.visible or (_panel.item_mode and _panel.size.y > height):     # 比屏幕还高：正文收短、里面能滚
-			if _panel.size.y > height:
+		if _extra is PickSheet or _panel.honor_box.visible or (_panel.item_mode and _panel.size.y > height):     # 比屏幕还高：正文收短、里面能滚
+			if _panel.size.y > height and not _extra is PickSheet:
 				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
 				_panel.body.fit_content = false
 				_panel.body.scroll_active = true
@@ -1564,6 +1564,9 @@ func _source_alive(mouse: Vector2) -> bool:
 func pin(w: TipWindow) -> void:
 	if not w.pinned:
 		w.show_pinned_details()
+	if w == _panel and _extra is PickSheet:
+		(_extra as PickSheet).pin_terms(true)
+		_queue_refit()
 	w.pinned = true
 	w.dwell = PIN_DELAY_SEC + PIN_SEC
 	_away = 0.0

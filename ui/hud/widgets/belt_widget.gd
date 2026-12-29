@@ -24,6 +24,8 @@ func setup(p_run: RunState, p_screen: Control) -> void:
 		belt.changed.connect(_sync_skin)
 		_sync_skin()
 	super.setup(p_run, p_screen)
+	if slots != null and p_screen != null:
+		slots.skill_tip = p_screen.get("_tip") as HoverTip
 
 
 ## 232：弯皮带自己就是底 —— 不要 HUD 凹槽（栏里栏外都空底）；退回直圆槽时还给凹槽。
