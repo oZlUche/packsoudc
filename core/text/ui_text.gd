@@ -5863,7 +5863,8 @@ const TEXT := {
 	"canteen.roast_none": {"zh": "食材仓库里没有生肉", "en": "No raw meat in the pantry"},
 	"act.eat_food": {"zh": "吃", "en": "Eat"},     # 458 食物吃了才算
 	"food.eat_tip": {"zh": "吃下：饱腹度约 %d，带着不算", "en": "Eat for about %d Satiety. Carrying it gives no bonus."},
-	"food.ate": {"zh": "吃下%s：饱腹度 %d，%s", "en": "Ate %s: satiety %d, %s"},
+	"food.ate": {"zh": "吃下%s：饱腹度 %d", "en": "Ate %s: satiety %d"},
+	"food.ate_gives": {"zh": "，%s", "en": ", %s"},
 	"food.note_name": {"zh": "饱食·%s", "en": "Fed: %s"},
 	# GARDENER-02 园丁
 	"fungus.why_edge": {"zh": "前面到头了，长不出去", "en": "There is no room ahead to grow"},

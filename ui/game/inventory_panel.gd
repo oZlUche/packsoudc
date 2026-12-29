@@ -817,10 +817,10 @@ func _eat_now(inst: ItemInstance) -> bool:
 	var got := fm.eat(inst) if fm != null else {}
 	if got.is_empty():
 		return false
-	var mods: Array = []
-	for s in got["stats"]:
-		mods.append(StatModifier.make(s, StatModifier.Mode.ADD, float(got["stats"][s])))
-	var ate := UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)]
+	var gives := fm.gives_of(fm.entries[-1])
+	var ate := UiText.t("food.ate") % [food_name, int(got["steps"])]
+	if not gives.is_empty():
+		ate += UiText.t("food.ate_gives") % UiText.t("hud.buff_sep").join(gives)
 	_hint_text(ate + (UiText.t("gardener.back") if int(got.get("back", 0)) > 0 else ""))
 	if board_view != null:
 		board_view.queue_redraw()
