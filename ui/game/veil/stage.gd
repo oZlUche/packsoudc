@@ -104,6 +104,9 @@ func play() -> void:
 
 
 func _process(delta: float) -> void:
+	if blocker != null and _covered():     # 帷幕画在很前面：上面开了背包、引导这类窗就直接收好，不压在它们上头
+		finish()
+		return
 	elapsed += delta
 	_sample(elapsed)
 	if elapsed >= 1.96 and blocker != null:
@@ -121,10 +124,14 @@ func _skip(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_accept") or not is_visible_in_tree():
 		return
-	var top := ModalFocus.top_in(get_viewport())
-	if top == null or top.is_ancestor_of(self):
+	if not _covered():
 		get_viewport().set_input_as_handled()
 		finish()
+
+
+func _covered() -> bool:
+	var top := ModalFocus.top_in(get_viewport())
+	return top != null and not top.is_ancestor_of(self)
 
 
 func _release() -> void:
