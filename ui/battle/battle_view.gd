@@ -39,8 +39,6 @@ signal meter_changed
 
 const SPEEDS := GameSettings.BATTLE_SPEEDS
 const ECHO_FLASH := 0.4     # RIDGE-BOSS-03
-## 167：倍速的罗马数字（悬浮窗写它；不写阿拉伯数字）
-const SPEED_NUMERALS := {1: "Ⅰ", 2: "Ⅱ", 4: "Ⅳ"}
 ## 167：原来底下那行常驻说明，挪进播放键的悬浮窗
 static func play_hint() -> String:
 	return UiText.t("battle.play_hint")
@@ -1532,8 +1530,10 @@ func _sync_buttons() -> void:
 	if _play_btn.icon_id != id:
 		_play_btn.set_art(id, name_, name_ + "\n" + play_hint())
 	var x := int(SPEEDS[_speed_idx])
-	if _speed_btn.icon_id != "speed_%d" % x:
-		_speed_btn.set_art("speed_%d" % x, SPEED_NUMERALS[x], UiText.t("battle.speed_tip") % SPEED_NUMERALS[x])
+	var numeral := TextTemplate.roman(x)     # 167：罗马数字；设置「数字写法」拨成阿拉伯时换那一套图
+	var art := ("speed_%d" if TextTemplate.roman_on else "speed_digit_%d") % x
+	if _speed_btn.icon_id != art:
+		_speed_btn.set_art(art, numeral, UiText.t("battle.speed_tip") % numeral)
 #endregion
 
 

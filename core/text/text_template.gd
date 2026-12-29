@@ -489,7 +489,23 @@ static func _enemy_into(ctx: Dictionary, content: Dictionary, run: RunState) -> 
 const ROMAN := ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ", "Ⅺ", "Ⅻ"]
 
 
+## 作者 2026-12-29：设置「数字写法」—— 关了，界面上原来写罗马数字的地方都写阿拉伯数字（[GameFlow] 跟着设置拨）。本来就写阿拉伯数字的地方不看它
+static var roman_on := true
+
+
 static func roman(n: int) -> String:
-	if n >= 1 and n <= ROMAN.size():
+	if roman_on and n >= 1 and n <= ROMAN.size():
 		return ROMAN[n - 1]
 	return str(n)
+
+
+## 用字母拼的罗马数字（XXXVI）：会过十二的数用它，宽窄才一致；0 及以下照写阿拉伯数字
+static func roman_letters(n: int) -> String:
+	if not roman_on or n <= 0:
+		return str(n)
+	var out := ""
+	for pair: Array in [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]:
+		while n >= int(pair[0]):
+			out += String(pair[1])
+			n -= int(pair[0])
+	return out
