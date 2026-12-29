@@ -215,7 +215,7 @@ func _place_ends() -> void:
 
 
 ## 作者 2026-12-29：贴着屏幕上缘一条凸起的绳纹，到日晷两侧拐下来沿外缘绕一圈（拐弯和绕晷那段画在日晷底座图里，两头的花对得上）；
-## 桂叶和它同高，茎梢压在绳子底下，左右对称
+## 桂叶填满绳子围出的那一条，茎梢压在绳子底下，左右对称
 func _draw_rope(k: float) -> void:
 	var m: Dictionary = _meta.get("rope", {})
 	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
@@ -236,7 +236,7 @@ func _draw_rope(k: float) -> void:
 	if laurel == null:
 		return
 	var ls := laurel.get_size() * k
-	var at := Rect2(Vector2(-float(m.get("laurel_half", 112)), float(m.get("center_y", 4)) - ls.y * 0.5), ls)
+	var at := Rect2(Vector2(-float(m.get("laurel_half", 112)), float(m.get("laurel_y", 7.5)) - ls.y * 0.5), ls)
 	for side: float in [1.0, -1.0]:
 		draw_set_transform(Vector2(mid, 0.0), 0.0, Vector2(side, 1.0))
 		draw_texture_rect(laurel, at, false)

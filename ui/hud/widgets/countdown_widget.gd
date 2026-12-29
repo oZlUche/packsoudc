@@ -276,7 +276,7 @@ func _draw_on_bar(pivot: Vector2) -> void:
 		var steps := maxi(2, int((180.0 - a) / 4.0) + 1)
 		for i in steps + 1:
 			var deg := deg_to_rad(lerpf(180.0, a, float(i) / float(steps)))
-			pts.append(pivot + Vector2(cos(deg), sin(deg)) * float(d.get("face_radius", radius)))     # 作者 2026-12-29：染色铺到晷边
+			pts.append(pivot + Vector2(cos(deg), sin(deg)) * float(d.get("wash_radius", radius)))     # 作者 2026-12-29：染色铺到绳子边
 		for part in _under_bar(pts, pivot):
 			draw_colored_polygon(part, wash)
 	_draw_erosion(pivot, radius, 1.0)     # 11-30：雾与红刻痕压在走过的扇面上、指针底下
@@ -385,7 +385,7 @@ func _draw_band(pivot: Vector2, radius: float, up: float, from: float, to: float
 	var c := EROSION_FOG
 	c.a = alpha
 	var steps := maxi(2, int((from - to) / 4.0) + 1)
-	var outer := float(_dial().get("face_radius", radius * FOG_OUT)) if up > 0.0 else radius * FOG_OUT     # 栏里：雾也铺到晷边
+	var outer := float(_dial().get("wash_radius", radius * FOG_OUT)) if up > 0.0 else radius * FOG_OUT     # 栏里：雾也铺到晷边
 	var pts := PackedVector2Array()
 	for i in steps + 1:
 		pts.append(pivot + _dir(lerpf(from, to, float(i) / float(steps)), up) * outer)

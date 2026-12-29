@@ -1,5 +1,5 @@
 """日晷底座 dial_base.png 与顶端栏上缘的绳纹 rope.png（都在 assets/ui/hud/topbar2/）。
-跑法：python3 tools/gen_topbar_dial.py　读 bar_tile.png 的石面（桂叶是单独一张 laurel.png）。
+跑法：python3 tools/gen_topbar_dial.py　读 bar_tile.png 的石面。桂叶 laurel.png 也在这里画（左边那枝，右边镜像）。
 作者 2026-12-29：绳纹贴着屏幕上缘，凸出来、带一点影子，到日晷两侧拐下来沿外缘绕一圈，和另一边连成一根。
 rope.png 横着平铺；拐弯和绕晷的那一段画在 dial_base.png 里，两头的花正好对上（那一段的股数取整）。
 轴心 (244, 32)、晷面半径 208（图上像素，画的时候缩一半）。"""
@@ -23,6 +23,7 @@ BASIN = np.array([209, 196, 172], float)
 GROOVE = np.array([128, 105, 77], float)
 LIGHT = np.array([246, 236, 214], float)
 TICK = np.array([138, 118, 94], float)
+LEAF = np.array([172, 151, 121], float)
 DARK = np.array([171, 150, 119], float)
 SHADE = np.array([84, 64, 40], float)
 
@@ -119,8 +120,49 @@ def rope_bend():
     return c[:, pad:-pad], a[:, pad:-pad], sh[:, pad:-pad]
 
 
+def laurel():
+    """日晷上方左边那枝桂叶：从绳子底下长出来，朝轴心去，叶子成对、夹着果子，把绳子围出的那一条填满。
+    图宽 196（离正中 112～14）、高 30（贴着栏顶）"""
+    w, h, q = 196, 30, 8
+    mid = h / 2
+    lay = {k: Image.new("L", (w * q, h * q), 0) for k in ("fill", "rib", "lit")}
+
+    def leaf(x, y, deg, length, wide):
+        a = math.radians(deg)
+        ux, uy = math.cos(a), math.sin(a)
+        edge = [(t / 16, wide * math.sin(math.pi * (t / 16) ** 0.8)) for t in range(17)]
+        pts = [(x + ux * t * length - uy * v, y + uy * t * length + ux * v) for t, v in edge]
+        pts += [(x + ux * t * length + uy * v, y + uy * t * length - ux * v) for t, v in edge[::-1]]
+        for name, dy in (("lit", 1.3), ("fill", 0.0)):
+            ImageDraw.Draw(lay[name]).polygon([(px * q, (py + dy) * q) for px, py in pts], fill=255)
+        ImageDraw.Draw(lay["rib"]).line([((x + ux * length * t) * q, (y + uy * length * t) * q) for t in (0.12, 0.82)], fill=255, width=q)
+
+    def berry(x, y, r):
+        for name, dy in (("lit", 1.2), ("fill", 0.0)):
+            ImageDraw.Draw(lay[name]).ellipse([(x - r) * q, (y + dy - r) * q, (x + r) * q, (y + dy + r) * q], fill=255)
+        ImageDraw.Draw(lay["rib"]).ellipse([(x - r * 0.55) * q, (y - r * 0.6) * q, (x + r * 0.15) * q, (y + r * 0.1) * q], fill=255)
+
+    ends = 176
+    for name, dy in (("lit", 1.0), ("fill", 0.0)):
+        ImageDraw.Draw(lay[name]).line([(0, (mid + dy) * q), (ends * q, (mid + dy) * q)], fill=255, width=round(1.8 * q))
+    x = 13
+    while x < ends - 8:
+        for sign in (-1, 1):
+            leaf(x, mid, sign * 37, 19, 3.6)
+        if x + 20 < ends - 8:
+            for sign in (-1, 1):
+                berry(x + 17.6, mid + sign * 6.2, 1.8)
+        x += 20
+    leaf(ends - 4, mid, 0, 22, 3.9)
+    f, rib, lit = [np.asarray(lay[k].resize((w, h), Image.BOX)).astype(float) / 255 for k in ("fill", "rib", "lit")]
+    c = np.broadcast_to(LEAF, (h, w, 3)) + (STONE - LEAF) * (rib * 0.75)[..., None]
+    rgb, al = stack(c, f, np.broadcast_to(LIGHT, c.shape), lit * 0.8)
+    save(rgb, al, "laurel.png")
+
+
 def main():
     rope_tile()
+    laurel()
     tile = np.asarray(Image.open(DIR + "bar_tile.png").convert("RGB")).astype(float)
     ys, xs = np.mgrid[0:H, 0:W].astype(float)
     dx, dy = xs + 0.5 - CX, ys + 0.5 - CY
