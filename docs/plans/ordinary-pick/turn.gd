@@ -1,12 +1,12 @@
 extends Node2D
 # 装订线为转轴，沿页宽积分每条纸带的切向量。
 var cover: Texture2D
-var paper: Texture2D
+var papers: Array[Texture2D] = []
 const LINING = preload("res://assets/ui/kit/parchment/body.png")
 var time := 0.0
 
 
-func leaf(t: float, hard: bool):
+func leaf(t: float, hard: bool, sheet := 0):
 	if t >= 1:
 		return
 	var width = 1242.0 if hard else 1119.0
@@ -68,7 +68,7 @@ func leaf(t: float, hard: bool):
 		uv,
 		PackedInt32Array(),
 		PackedFloat32Array(),
-		(paper if not hard else (cover if a < PI / 2 else LINING)).get_rid()
+		(papers[sheet] if not hard else (cover if a < PI / 2 else LINING)).get_rid()
 	)
 	draw_line(
 		verts[-2],
@@ -85,14 +85,14 @@ func _draw():
 	var first := (time - .56) / 1.04
 	var second := (time - .81) / 1.02
 	if lid < .5:
-		leaf(second, false)
+		leaf(second, false, 1)
 		leaf(first, false)
 		leaf(lid, true)
 	else:
 		leaf(lid, true)
 		if first < .5:
-			leaf(second, false)
+			leaf(second, false, 1)
 			leaf(first, false)
 		else:
 			leaf(first, false)
-			leaf(second, false)
+			leaf(second, false, 1)

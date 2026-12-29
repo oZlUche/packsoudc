@@ -134,12 +134,17 @@ func _movie(art, p):
 	art.add_child(lid)
 	lid.z_index = 100
 	lid.cover = vp.get_texture()
-	var page = SubViewport.new()
-	page.size = Vector2i(1119, 539)
-	root.add_child(page)
-	page.add_child(load(dir + "/flyleaf.gd").new())
-	page.render_target_update_mode = SubViewport.UPDATE_ONCE
-	lid.paper = page.get_texture()
+	var pages = []
+	for n in 2:
+		var page = SubViewport.new()
+		page.size = Vector2i(1119, 539)
+		root.add_child(page)
+		var sheet = load(dir + "/flyleaf.gd").new()
+		sheet.botanical = n == 1
+		page.add_child(sheet)
+		page.render_target_update_mode = SubViewport.UPDATE_ONCE
+		lid.papers.append(page.get_texture())
+		pages.append(page)
 	var pieces = [art] + p._cards.get_children()
 	var starts = []
 	for item in pieces:
@@ -168,6 +173,7 @@ func _movie(art, p):
 		root.get_texture().get_image().save_jpg("%s/f%03d.jpg" % [out, frame], .98)
 	lid.queue_free()
 	sound.queue_free()
-	page.queue_free()
+	for page in pages:
+		page.queue_free()
 	vp.queue_free()
 	print("DONE MOVIE")
