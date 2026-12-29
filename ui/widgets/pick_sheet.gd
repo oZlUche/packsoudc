@@ -20,7 +20,7 @@ var layer: Label
 var _page: VBoxContainer
 var _paper: PanelContainer
 var _terms: VBoxContainer
-var _value_rule: Control
+var _progress := 0.0
 var _journal: bool
 var _width := WIDTH
 
@@ -74,13 +74,9 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 	value = UiTheme.rich_block(_width, LevelPickPanel.BODY_SIZE, "")
 	value.name = "Value"
 	UiTheme.set_tone(value, UiTheme.TONE_LIGHT)
-	if journal:
-		_value_rule = PickCardTrim.Rule.new()
-		_value_rule.custom_minimum_size = Vector2(_width, 8)
-		_page.add_child(_value_rule)
 	_page.add_child(value)
 	LevelPickPanel.lay_body(body, LevelPickPanel.BODY_SIZE, value, LevelPickPanel.BODY_SIZE)
-	layer = UiTheme.make_label(p_layer, LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)
+	layer = UiTheme.make_label(p_layer, 30 if journal else LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -106,7 +102,20 @@ func finish(fine: String, terms: Dictionary) -> void:
 	_terms.visible = not terms.is_empty()
 	add_child(_terms)
 	for id: String in terms:
-		_terms.add_child(_term(HoverTip.term_parts(terms, id)))
+		var plate := _term(HoverTip.term_parts(terms, id))
+		_terms.add_child(plate)
+		if _journal:
+			var short := terms.duplicate()
+			short[id] = terms[id].duplicate()
+			var text := String(short[id]["text"])
+			var end := RegEx.create_from_string(r"。|[.!?](?=\s|$)|\n").search(text)
+			if end != null:
+				short[id]["text"] = text.left(end.get_end()).strip_edges()
+			var label := plate.get_child(0) as RichTextLabel
+			label.set_meta(&"full", label.text)
+			label.set_meta(&"brief", HoverTip.term_parts(short, id)["bb"])
+			UiTheme.set_rich(label, label.get_meta(&"brief"))
+			plate.draw.connect(_draw_progress.bind(plate))
 	_quiet(self)
 
 
@@ -149,13 +158,11 @@ func fit(height: float) -> void:
 	if now != null:
 		LevelPickPanel.lay_now(now, LevelPickPanel.NOW_SIZE)
 	var px := 20 if _journal else LevelPickPanel.BODY_SIZE
-	LevelPickPanel.lay_body(body, px, value, 18 if _journal else px)
+	LevelPickPanel.lay_body(body, px, value, px)
 	value.visible = value.text != ""
-	if _journal:
-		_value_rule.visible = value.visible and int(body.get_meta(&"card_most", 0)) > 1
 	var room := height - LevelPickPanel.TIP_PAD * 2.0
 	var at := px
-	while at > LevelPickPanel.BODY_MIN and (_tall(_page) > room or (at > px - LevelPickPanel.BREAK_TRIES and _broken())):
+	while at > LevelPickPanel.BODY_MIN and (_tall(_page) > room or (not _journal and at > px - LevelPickPanel.BREAK_TRIES and _broken())):
 		at -= 1
 		LevelPickPanel.lay_body(body, at)
 	vertical = _tall(_page) + _terms_tall() <= room
@@ -181,3 +188,28 @@ func _terms_tall() -> float:
 ## 句子里放大的数字把一行撑过了宽，引擎自己又断了一次
 func _broken() -> bool:
 	return body.get_line_count() > body.get_parsed_text().count("\n") + 1
+
+
+func has_terms() -> bool:
+	return _terms != null and _terms.visible
+
+
+func pin_progress(progress: float) -> void:
+	_progress = progress
+	for plate in _terms.get_children():
+		plate.queue_redraw()
+
+
+func _draw_progress(plate: Control) -> void:
+	if _progress > 0.0:
+		HoverTip.draw_pin_line(plate, HoverTip.ring_points(Rect2(Vector2.ZERO, plate.size), _progress))
+
+
+func pin_terms(pinned: bool) -> void:
+	if not _journal or not has_terms():
+		return
+	pin_progress(0.0)
+	for plate in _terms.get_children():
+		var label := plate.get_child(0) as RichTextLabel
+		UiTheme.set_rich(label, label.get_meta(&"full" if pinned else &"brief"))
+	fit(get_viewport_rect().size.y - LevelPickPanel.TIP_EDGE * 2.0)

@@ -28,3 +28,31 @@ static func paper(on: Control) -> void:
 	var b := r.end - Vector2(0, 23)
 	on.draw_colored_polygon(PackedVector2Array([a, r.end - Vector2(23, 23), b]), Color("d9bc8b"))
 	on.draw_colored_polygon(PackedVector2Array([a, r.end, b]), Color("815530"))
+
+
+## 数值和正文同字号。分档保留全部比例，只加粗本层。
+static var _tiers := RegEx.create_from_string(r"\d+(?:\.\d+)?%?(?: / \d+(?:\.\d+)?%?)+")
+static var _number := RegEx.create_from_string("[0-9]")
+
+
+static func paragraph(raw: String, terms: Array, step: int, most: int, fold: Callable, px: int) -> String:
+	var out: PackedStringArray = []
+	for line in raw.replace("。", "。\n").replace(". ", ".\n").split("\n", false):
+		var text := line.strip_edges()
+		if text.is_empty():
+			continue
+		var tiers := _tiers.search(text)
+		var marked: String
+		if tiers != null and tiers.get_end() == text.trim_suffix("。").trim_suffix(".").length():
+			var values := tiers.get_string().split(" / ")
+			if values.size() == most and step >= 1 and step <= most:
+				values[step - 1] = "[b]%s[/b]" % values[step - 1]
+			var prefix := text.left(tiers.get_start()).strip_edges()
+			marked = Glossary.mark_rich(fold.call(prefix, px), terms) + "\n" if prefix != "" else ""
+			marked += " / ".join(values) + text.substr(tiers.get_end())
+		else:
+			marked = Glossary.mark_rich(fold.call(text, px), terms)
+		if _number.search(text) != null:
+			marked = "[color=#8a4a12]%s[/color]" % marked
+		out.append(marked)
+	return "\n".join(out)

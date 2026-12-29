@@ -110,6 +110,10 @@ var _cards: CardRows
 ## 停在牌上弹出的说明，每张牌一页，只露出指着的那张（[method _point]）。不接鼠标，盖住的牌照样点得到
 var _side: BoxContainer
 var _pointed: Control = null
+var _dwell := 0.0
+var _away := 0.0
+var _pinned := false
+var _hovered: Control
 ## 这一批用小牌（开局摊开五张以上）
 var _small := false
 var _tight := false
@@ -405,10 +409,12 @@ static func lay_body(body: RichTextLabel, px: int, value: RichTextLabel = null, 
 	var make := func(at: int) -> PackedStringArray:
 		return CardFaceText.build(raw, body.get_meta(&"card_terms", []), at, int(body.get_meta(&"card_step", 0)), int(body.get_meta(&"card_most", 0)), body.custom_minimum_size.x, fold)
 	UiTheme.rich_size(body, px)
-	var description: String = make.call(px)[0]
 	if body.has_meta(&"journal_slip"):
-		description = description.trim_prefix("[center]").trim_suffix("[/center]")
-	UiTheme.set_rich(body, description)
+		var slip := preload("res://ui/game/journal/slip.gd").paragraph(raw, body.get_meta(&"card_terms", []),
+				int(body.get_meta(&"card_step", 0)), int(body.get_meta(&"card_most", 0)), fold, px)
+		UiTheme.set_rich(body, slip)
+		return
+	UiTheme.set_rich(body, make.call(px)[0])
 	if value != null:
 		UiTheme.rich_size(value, value_px)
 		UiTheme.set_rich(value, make.call(value_px)[1])
@@ -480,6 +486,14 @@ static func sheet_of(card: Control) -> PickSheet:
 
 ## 停在一张牌上：它亮着，旁边弹出它的说明；null = 离开了，收起来
 func _point(card: Control) -> void:
+	_hovered = card
+	if _pinned:
+		return
+	if _pointed != card:
+		_dwell = 0.0
+		_away = 0.0
+		if journal and sheet_of(card) != null:
+			sheet_of(card).pin_terms(false)
 	_pointed = card
 	for c in _cards.get_children():
 		var trim := c.get_node_or_null("Trim") as PickCardTrim
@@ -492,8 +506,41 @@ func _point(card: Control) -> void:
 
 
 func _unpoint(card: Control) -> void:
-	if _pointed == card:
+	if _hovered == card:
 		_point(null)
+
+
+## 便笺不截获点击。固定后允许鼠标越过相邻卡牌移到说明上。
+func _process(delta: float) -> void:
+	if not journal or not _side.visible or not is_visible_in_tree() or not is_instance_valid(_pointed):
+		return
+	var sheet := sheet_of(_pointed)
+	if sheet == null or not sheet.has_terms():
+		return
+	if _pinned:
+		if _hovered == _pointed or _side.get_global_rect().has_point(get_global_mouse_position()):
+			_away = 0.0
+		else:
+			_away += delta
+			if _away >= HoverTip.AWAY_SEC:
+				_pinned = false
+				_point(_hovered)
+		return
+	_dwell += delta
+	var progress := HoverTip.pin_progress(_dwell)
+	if progress > 0.0:
+		sheet.pin_progress(progress)
+	if progress >= 1.0:
+		_pinned = true
+		sheet.pin_terms(true)
+		_place_side()
+
+
+func _input(event: InputEvent) -> void:
+	if _pinned and event.is_action_pressed(&"ui_cancel") and is_visible_in_tree():
+		_pinned = false
+		_point(null)
+		get_viewport().set_input_as_handled()
 
 
 ## 优先放在整组牌外。窄屏比较遮住的面积，先保住正在看的牌，再保住邻牌。
@@ -532,6 +579,8 @@ func _place_side() -> void:
 
 
 func _drop_cards() -> void:
+	_pinned = false
+	_hovered = null
 	_pointed = null
 	_side.visible = false
 	for box: Control in [_cards, _side]:
@@ -702,6 +751,8 @@ static func lay_now(line: RichTextLabel, px: int) -> void:
 
 
 func _layer_text(cid: StringName) -> String:
+	if journal:
+		return TextTemplate.roman_letters(level.count_of(cid) + 1)
 	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
 	var most := int(level.rules().card(cid).get("max", 0))
 	if most > 0:
