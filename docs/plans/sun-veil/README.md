@@ -19,3 +19,18 @@
 ## 早期静稿
 
 [合拢静稿](before.jpg) · [拉开静稿](after.jpg) · [拉开原画](open.png)。保留供对比，动画收尾已停用拉开原画。
+
+## 其他信仰的帷幕试色
+
+沿用日神 V3 的柱廊、预绕绳索与双幅网格。中央纹样取自各自的信仰标识，两边各有三枚缩小的同款织纹。用 [variants.gd](variants.gd) 的 build 方法传入本目录绝对路径、画幅大小和信仰 ID，返回的帷幕实例按秒调用 sample。试色使用 [织纹着色器](brocade.gdshaderinc) 取日神幕布上的素色褶皱，重新配色后织入图案，保留下摆回纹。
+
+| 信仰 | 织物与纹样 | 合拢 | 拉开 |
+| --- | --- | --- | --- |
+| 大地之神 | 陶褐 · [双峰与岩层](earth.svg) | [合拢](earth-before.jpg) | [拉开](earth-after.jpg) |
+| 自然之神 | 苔绿 · [双叶新芽](nature.svg) | [合拢](nature-before.jpg) | [拉开](nature-after.jpg) |
+| 蛮神 | 朱红 · [碎裂的岩块](brute.svg) | [合拢](brute-before.jpg) | [拉开](brute-after.jpg) |
+| 技巧之神 | 靛蓝 · [锤砧与火花](skill.svg) | [合拢](skill-before.jpg) | [拉开](skill-after.jpg) |
+| 狩猎之神 | 松石青 · [鹿角与箭](hunt.svg) | [合拢](hunt-before.jpg) | [空殿](hunt-after.jpg) |
+| 新教 | 紫罗兰 · [单焰油灯](church.svg) | [合拢](church-before.jpg) | [空殿](church-after.jpg) |
+
+Godot 试用台固定候选，截取开场与收束后两帧。狩猎之神与新教在本版等级规则中没有信仰质变牌，预览时隐藏选牌与拱龛，仅看帷幕。正式游戏没有增加这两个入口。
