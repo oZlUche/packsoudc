@@ -30,8 +30,8 @@ static func paper(on: Control) -> void:
 	on.draw_colored_polygon(PackedVector2Array([a, r.end, b]), Color("815530"))
 
 
-## 数值和正文同字号。分档保留全部比例，只加粗本层。
-static var _tiers := RegEx.create_from_string(r"\d+(?:\.\d+)?%?(?: / \d+(?:\.\d+)?%?)+")
+## 数值和正文同字号。分档保留全部比例，只加粗本层。前面的加减号跟着数走，不留在上一行（CHK-1225-105）。
+static var _tiers := RegEx.create_from_string(r"(?:(?<!\d)[+\-−] ?)?\d+(?:\.\d+)?%?(?: / \d+(?:\.\d+)?%?)+")
 static var _number := RegEx.create_from_string("[0-9]")
 
 
