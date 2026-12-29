@@ -157,11 +157,11 @@ const WON_CHARS := 12
 
 ## 选项下面的一行小字，和选项的字对齐；[param gain] = 写的是奖励：绿字、靠右，和行尾的奖励对齐
 func _under(text: String, gain: bool = false) -> Control:
-	var pad := UiTheme.margins(MarginContainer.new(), UiTheme.INK_OPTION_INDENT, 0, 0, 0)
-	var line := _wrapped(text, 15, InkOption.GAIN_INK if gain else UiPalette.DIM, _page_w - UiTheme.INK_OPTION_INDENT - (6.0 if gain else 0.0))
+	var right := 6 if gain else 0
+	var pad := UiTheme.margins(MarginContainer.new(), UiTheme.INK_OPTION_INDENT, 0, right, 0)
+	var line := _wrapped(text, 15, InkOption.GAIN_INK if gain else UiPalette.DIM, _page_w - UiTheme.INK_OPTION_INDENT - right)
 	if gain:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		pad.add_theme_constant_override("margin_right", 6)
 	pad.add_child(line)
 	return pad
 
