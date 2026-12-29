@@ -416,6 +416,7 @@ func _lay_cards() -> void:
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
 	var trio := look == PickBackdrop.STARS and n == 3 and not _small and not _advance_open
 	_row_layout.alignment = BoxContainer.ALIGNMENT_BEGIN if trio else BoxContainer.ALIGNMENT_CENTER
+	_put_note(trio)
 	if trio:
 		_head_room.show()
 		_head_room.custom_minimum_size.y = 90
@@ -431,6 +432,14 @@ func _lay_cards() -> void:
 			btn.get_node("StoneFace").use_carved_frame()
 	relief_changed.emit(carved_trio)
 	_align.call_deferred()
+
+
+## 提示平常在牌上面。三块石碑的凹槽位置固定，提示会把牌推下去，挪到牌和键中间（CHK-1225-99）
+func _put_note(below: bool) -> void:
+	var plate := _note.get_parent()
+	move_child(plate, _title.get_parent().get_index() + 1)
+	if below:
+		move_child(plate, _middle.get_index())
 
 
 ## 每一页定好字号
@@ -961,6 +970,7 @@ func _clear_cards() -> void:
 	_cards.per_row = ROW
 	_cards.gap = CARD_GAP
 	_row_layout.alignment = BoxContainer.ALIGNMENT_CENTER     # 三块石碑靠上摆，小页居中（CHK-1225-97）
+	_put_note(false)
 	_title.visible = true     # CHK-1225-64：这几页的标题、说明平时藏着，要露出来
 	_note.visible = true
 	_dress(&"")     # 二级选项是字和小棋盘，回到石板上看得清
