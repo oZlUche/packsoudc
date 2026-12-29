@@ -111,12 +111,15 @@ static func frame_lesson(t: TestCase, root: Window) -> void:
 	t.begin("学者教学 · 从出征走到调查并永久解锁")
 	const LESSON_SLOT := "scholar_lesson_test"
 	var game: Variant = Setup._game(root, LESSON_SLOT, false)
-	_lesson(t, game, LESSON_SLOT)
+	if _lesson(t, game, LESSON_SLOT, false):
+		game.flow.finish_result()
+		game.flow.new_run()
+		_lesson(t, game, LESSON_SLOT, true)
 	game.free()
 	Support.cleanup(LESSON_SLOT)
 
 
-static func _lesson(t: TestCase, game: Variant, prefix: String) -> void:
+static func _lesson(t: TestCase, game: Variant, prefix: String, submit: bool) -> bool:
 	var flow: GameFlow = game.flow
 	var role := RoleRun.by_id(&"scholar")
 	var scholar := flow.character_of(&"scholar")
@@ -124,14 +127,14 @@ static func _lesson(t: TestCase, game: Variant, prefix: String) -> void:
 	var chapter := flow.chapter_of(&"scholar_lesson")
 	t.check(chapter != null and chapter in flow.available_chapters(), "出征列表开放调查教学")
 	if chapter == null or not chapter in flow.available_chapters():
-		return
+		return false
 	var setup: Variant = game.base()
 	setup.choose_chapter(setup._chapters.find(chapter))
 	setup.choose_preset(-1)
 	setup.show_page(2)
 	t.check(Support.depart(setup), "从正常选图界面出征")
 	if flow.run == null:
-		return
+		return false
 	var map: Variant = game.base()
 	if map.revealing():
 		map.finish_reveal()
@@ -141,25 +144,38 @@ static func _lesson(t: TestCase, game: Variant, prefix: String) -> void:
 	t.eq(flow.run.events.pending_event().id if flow.run.events.pending_event() != null else &"", &"scholar_lesson_intro", "先出现学者介绍")
 	t.check(not role.unlocked(flow), "只是抵达和读介绍不会解锁")
 	if flow.screen != GameFlow.Screen.EVENT:
-		return
-	t.check(flow.choose_event(0) and flow.screen == GameFlow.Screen.SEARCH, "点击调查进入搜索收获屏")
-	var session := flow.run.events.current_search
-	if session == null:
-		return
-	t.check(session.encounter.is_empty() and session.haul_box.items().is_empty(), "调查不遇敌且无可带走的物品")
-	t.check(not role.unlocked(flow), "提交记录前无局外旗标")
-	t.check(flow.close_search(), "关闭收获页出现提交记录选项")
-	t.eq(flow.run.events.pending_event().id if flow.run.events.pending_event() != null else &"", &"scholar_lesson_done", "调查完成事件")
-	if flow.screen != GameFlow.Screen.EVENT:
-		return
-	t.check(flow.choose_event(0), "提交调查记录")
-	t.check(role.unlocked(flow), "正式事件授予学者使用资格")
-	var restored := MetaSave.read(flow.items, Support.paths(prefix)["meta"])
-	t.check(restored != null and restored.flag(Scholar.UNLOCK) == 1, "资格随事件写入局外档")
-	t.check(scholar in flow.characters_for(flow.chapter_of(&"free_mode")), "自由模式角色列表出现学者")
+		return false
+	if submit:
+		t.check(flow.choose_event(0) and flow.screen == GameFlow.Screen.SEARCH, "点击调查进入搜索收获屏")
+		var session := flow.run.events.current_search
+		if session == null:
+			return false
+		t.check(session.encounter.is_empty() and session.haul_box.items().is_empty(), "调查不遇敌且无可带走的物品")
+		t.check(not role.unlocked(flow), "提交记录前无局外旗标")
+		t.check(flow.close_search(), "关闭收获页出现提交记录选项")
+		t.eq(flow.run.events.pending_event().id if flow.run.events.pending_event() != null else &"", &"scholar_lesson_done", "调查完成事件")
+		if flow.screen != GameFlow.Screen.EVENT:
+			return false
+		t.check(flow.choose_event(0), "提交调查记录")
+		t.check(role.unlocked(flow), "正式事件授予学者使用资格")
+		var restored := MetaSave.read(flow.items, Support.paths(prefix)["meta"])
+		t.check(restored != null and restored.flag(Scholar.UNLOCK) == 1, "资格随事件写入局外档")
+		t.check(scholar in flow.characters_for(flow.chapter_of(&"free_mode")), "自由模式角色列表出现学者")
+	else:
+		t.check(flow.choose_event(1), "读完介绍可以离开")
+		t.check(not role.unlocked(flow), "未调查不会解锁")
 	if flow.screen != GameFlow.Screen.MAP:
 		t.check(false, "交完记录回到地图")
-		return
+		return false
 	map = game.base()
 	t.check(map.step(2), "沿道路到撤离点")
+	var before := [flow.meta.runs, flow.meta.commissions.formal_extractions, flow.meta.insight, flow.meta.funds]
 	t.check(map.extract() and map.confirm_extract(), "走正式撤离结算")
+	t.check(flow.result != null and flow.result.is_extracted(), "教学保留撤离结果")
+	t.eq([flow.meta.runs, flow.meta.commissions.formal_extractions, flow.meta.insight, flow.meta.funds], before, "教学没有正式出征、撤离或奖励进度")
+	var after := MetaSave.read(flow.items, Support.paths(prefix)["meta"])
+	t.check(after != null, "撤离后局外档可读")
+	if after != null:
+		t.eq([after.runs, after.commissions.formal_extractions, after.insight, after.funds], before, "普通进度未写入存档")
+		t.eq(after.flag(Scholar.UNLOCK), int(submit), "只有提交记录的路线写入资格")
+	return flow.result != null and flow.result.is_extracted()

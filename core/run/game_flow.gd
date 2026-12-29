@@ -5701,7 +5701,6 @@ func _settle_run() -> void:
 	P07EarthTrial.on_end(run, result.is_extracted())     # P07-1E：胜负都留发现，本趟试用清掉
 	if not _settled:
 		_settled = true
-		CodexMet.keep(meta, run)     # CODEX-01
 		last_tutorial_reward = {}
 		last_commissions = {}
 		last_earth_found = false
@@ -5715,6 +5714,15 @@ func _settle_run() -> void:
 		last_mark = &""
 		last_trophy = {}
 		last_feats = []
+		if result.chapter_id == &"scholar_lesson":
+			# 教学的解锁旗标已经由提交记录的事件写入，短图只收尾，不记正式出征进度。
+			last_absorbed = {}
+			last_cargo = {}
+			statue_options = {}
+			if save_meta():
+				RunSave.remove(save_path)
+			return
+		CodexMet.keep(meta, run)     # CODEX-01
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
 		var codex_before: Dictionary = meta.codex.duplicate()
