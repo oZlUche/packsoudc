@@ -224,20 +224,13 @@ func _draw_rope(k: float) -> void:
 		x += ts.x
 
 
-## 石壁从上檐下方向内退，底部一道受光的斜面接回原有回纹。
-func _shade_band(top: float, bottom: float, a: Color, b: Color) -> void:
-	draw_polygon(PackedVector2Array([Vector2(0, top), Vector2(size.x, top),
-		Vector2(size.x, bottom), Vector2(0, bottom)]), PackedColorArray([a, a, b, b]))
-
-
+## 凹槽用不透明的暖灰石色盖住底纹，檐下阴影和下沿切面分色平涂。
 func _draw_recess() -> void:
-	_shade_band(5, 10, Color("392719f5"), Color("563820ed"))
-	_shade_band(10, 15, Color("563820ed"), Color("54341fb5"))
-	_shade_band(15, 31, Color("54341fb5"), Color("69432659"))
-	_shade_band(31, 56, Color("69432659"), Color("895c363b"))
-	_shade_band(56, 60, Color("895c363b"), Color("674326a8"))
-	_shade_band(60, 61, Color("63462d"), Color("795637"))
-	_shade_band(61, 64, Color("fae9c9"), Color("b19268"))
+	draw_rect(Rect2(0, 5, size.x, 2), Color("513a28"))
+	draw_rect(Rect2(0, 7, size.x, 4), Color("97795b"))
+	draw_rect(Rect2(0, 11, size.x, 48), Color("c5ae91"))
+	draw_rect(Rect2(0, 59, size.x, 2), Color("755539"))
+	draw_rect(Rect2(0, 61, size.x, 3), Color("ecd7ae"))
 
 
 func _draw_column(x: float, ionic: bool) -> void:
