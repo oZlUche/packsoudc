@@ -2530,6 +2530,7 @@ func close_pause_settings() -> void:
 		_pause_settings.queue_free()
 		_pause_settings = null
 	refresh_backdrop()     # 091：设置里可能换了底色
+	_refresh_hud()     # 日晷读数、数字写法可能改了
 	apply_debug_mode()     # 150 补 2：设置里可能开关了调试模式
 
 

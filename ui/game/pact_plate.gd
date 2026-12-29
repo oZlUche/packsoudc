@@ -271,14 +271,7 @@ static func _dict(v: Variant) -> Dictionary:
 
 ## 计数器上的总点数（作者 12-24：写罗马数字），0 点同各行写「—」。点数过十二没有现成的合字，一律用字母拼
 static func counter_text(n: int) -> String:
-	if n <= 0:
-		return ZERO_MARK
-	var out := ""
-	for pair: Array in [[100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]:
-		while n >= int(pair[0]):
-			out += String(pair[1])
-			n -= int(pair[0])
-	return out
+	return ZERO_MARK if n <= 0 else TextTemplate.roman_letters(n)
 
 
 static func numeral(k: int) -> String:

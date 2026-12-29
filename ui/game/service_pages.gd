@@ -110,8 +110,8 @@ static func invest(run: RunState, session: ShopSession, on_invest: Callable) -> 
 	grid.add_child(UiTheme.make_label("", 16, UiPalette.DIM))
 	for r in Invest.RED + 1:
 		grid.add_child(_cell(UiText.t("tip.rarity_%d" % r), UiPalette.rarity_color(r)))
-	var now_name := UiText.pick(Invest.LEVEL_NAMES[lv]) + (" +%d" % more if more > 0 else "")
-	var next_name := UiText.pick(Invest.LEVEL_NAMES[mini(lv + 1, Invest.COSTS.size())]) + (" +%d" % (more + 1) if top else "")
+	var now_name := Invest.level_name(lv) + (" +%d" % more if more > 0 else "")
+	var next_name := Invest.level_name(mini(lv + 1, Invest.COSTS.size())) + (" +%d" % (more + 1) if top else "")
 	_mix(grid, now_name, Invest.weights(lv, more), UiPalette.FG)
 	_mix(grid, next_name, Invest.weights(lv + 1, more + 1 if top else 0), UiPalette.DIM)
 	var line := UiText.t("shop.invest_paid") % Invest.paid(run)

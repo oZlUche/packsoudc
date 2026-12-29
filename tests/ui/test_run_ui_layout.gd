@@ -72,6 +72,16 @@ static func frame_map_parts(t: TestCase, root: Window) -> void:
 	t.check(back.dial_number_always and back.legend_open, "两个新设置读得回来")
 	t.check(not GameSettings.new().dial_number_always and GameSettings.new().legend_open, "默认：危险时才刻数、图例放下")
 	t.eq(GameSettings.from_dict(back.to_dict()).to_dict(), back.to_dict(), "设置往返一致")
+	# 作者 2026-12-29：数字写法
+	t.eq([TextTemplate.roman(4), TextTemplate.roman_letters(36), PactPlate.counter_text(12)], ["Ⅳ", "XXXVI", "XII"], "默认罗马数字")
+	flow.settings.stele_roman = true
+	flow.settings.roman_numerals = false
+	flow.save_settings()
+	t.eq([TextTemplate.roman(4), TextTemplate.roman_letters(36), PactPlate.counter_text(12), PactPlate.numeral(0)], ["4", "36", "12", "—"], "拨成阿拉伯：都换，0 级照旧写「—」")
+	t.check(not flow.settings.stele_roman, "军功碑跟着换成阿拉伯")
+	t.check(not GameSettings.from_dict(flow.settings.to_dict()).roman_numerals and GameSettings.new().roman_numerals, "存得住；默认罗马")
+	flow.settings.roman_numerals = true
+	flow.save_settings()
 	# 图例（作者 2026-11-21：卷轴式收起，顶上写「图例」）
 	var legend = host.widget(&"legend") if host != null else null
 	if legend != null:

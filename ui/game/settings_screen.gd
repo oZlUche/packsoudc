@@ -48,6 +48,7 @@ var _fades_btn: Button = null
 var _report_btn: Button = null
 var _verdict_btn: Button = null
 var _dial_btn: Button = null
+var _roman_btn: Button = null
 var _ground_btn: Button = null
 ## 157 补：光标材质的按钮（材质 id → 按钮）
 var _cursor_btns: Dictionary = {}
@@ -122,6 +123,8 @@ func open(_payload: Dictionary) -> void:
 	col.add_child(_verdict_btn)
 	_dial_btn = StoneChip.toggle(UiText.t("settings.dial_number"), _flip.bind(&"dial_number_always"))     # 局内界面布局方案 §4.1
 	col.add_child(_dial_btn)
+	_roman_btn = StoneChip.toggle(UiText.t("settings.numerals"), _flip.bind(&"roman_numerals"))     # 作者 2026-12-29
+	col.add_child(_roman_btn)
 	_ground_btn = StoneChip.toggle(UiText.t("settings.ground_warn"), _flip.bind(&"leave_ground_warn"))     # 作者 2026-11-19：离开时提醒地上的东西
 	col.add_child(_ground_btn)
 	_first_hints_btn = StoneChip.toggle(UiText.t("settings.first_hints"), _flip.bind(&"first_hints"))
@@ -494,6 +497,9 @@ func _refresh() -> void:
 	if _dial_btn != null:
 		_dial_btn.set_pressed_no_signal(flow.settings.dial_number_always)
 		_dial_btn.text = UiText.t("settings.dial_number_state") % UiText.t("settings.dial_always" if flow.settings.dial_number_always else "settings.dial_low")
+	if _roman_btn != null:
+		_roman_btn.set_pressed_no_signal(flow.settings.roman_numerals)
+		_roman_btn.text = UiText.t("settings.numerals_state") % UiText.t("settings.numerals_roman" if flow.settings.roman_numerals else "settings.numerals_arabic")
 	if _ground_btn != null:
 		_ground_btn.set_pressed_no_signal(flow.settings.leave_ground_warn)
 		_ground_btn.text = UiText.t("settings.ground_warn_state") % (UiText.t("settings.on") if flow.settings.leave_ground_warn else UiText.t("settings.off"))
