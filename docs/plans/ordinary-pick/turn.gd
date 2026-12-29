@@ -2,6 +2,7 @@ extends Node2D
 # 装订线为转轴，沿页宽积分每条纸带的切向量。
 var cover: Texture2D
 var paper: Texture2D
+const LINING = preload("res://assets/ui/kit/parchment/body.png")
 var time := 0.0
 
 
@@ -12,7 +13,10 @@ func leaf(t: float, hard: bool):
 	var height = 614.0 if hard else 539.0
 	var pivot = Vector2(-30, 338) if hard else Vector2(31, 328)
 	var a = lerpf(0, 1.5 * PI, smoothstep(0, 1, t))
-	var bend = 0.0 if hard else sin(t * PI) * .87
+	# 纸根沿装订环绕向背面，离开内页的投影范围后才向后收起。
+	if not hard:
+		pivot.x -= 61.0 * smoothstep(.72 * PI, PI, a)
+	var bend = 0.0 if hard else minf(sin(maxf(t, 0) * PI) * .87, a * 2.0)
 	var verts = PackedVector2Array()
 	var colors = PackedColorArray()
 	var uv = PackedVector2Array()
@@ -64,7 +68,7 @@ func leaf(t: float, hard: bool):
 		uv,
 		PackedInt32Array(),
 		PackedFloat32Array(),
-		(cover if hard and a < PI / 2 else paper).get_rid()
+		(paper if not hard else (cover if a < PI / 2 else LINING)).get_rid()
 	)
 	draw_line(
 		verts[-2],
@@ -76,6 +80,19 @@ func leaf(t: float, hard: bool):
 
 
 func _draw():
-	leaf((time - .81) / 1.02, false)
-	leaf((time - .56) / 1.04, false)
-	leaf((time - .32) / 1.12, true)
+	# 趁前一层已经翻到左边、后一层还在右边时换序，避免重叠时跳变。
+	var lid := (time - .32) / 1.12
+	var first := (time - .56) / 1.04
+	var second := (time - .81) / 1.02
+	if lid < .5:
+		leaf(second, false)
+		leaf(first, false)
+		leaf(lid, true)
+	else:
+		leaf(lid, true)
+		if first < .5:
+			leaf(second, false)
+			leaf(first, false)
+		else:
+			leaf(first, false)
+			leaf(second, false)
