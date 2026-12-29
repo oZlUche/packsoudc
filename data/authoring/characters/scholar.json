@@ -1,0 +1,18 @@
+{
+  "id": "scholar",
+  "order": 12,
+  "display_name": "学者",
+  "display_names": { "en": "Scholar" },
+  "description": "记录板放在考察匣内时，完成两处不同地点的普通调查可获得经验。出征请自备装备。",
+  "descriptions": {
+    "en": "Keep the field notebook in its survey case and investigate two different sites to gain experience. Bring your own equipment."
+  },
+  "base_stats": { "max_hp": 175, "max_stamina": 110, "regen_stamina": 8 },
+  "vitality_max": 5,
+  "board_size": [8, 6],
+  "weight_capacity": 48,
+  "loan_kit": [
+    { "id": "scholar_case", "x": 0, "y": 0 },
+    { "id": "scholar_record_board", "x": 0, "y": 0 }
+  ]
+}

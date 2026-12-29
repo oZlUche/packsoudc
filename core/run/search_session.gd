@@ -28,6 +28,8 @@ var encounter_builder: Callable = Callable()
 var sample_owner: WeakRef
 ## 出征角色要在搜完时插一手（[method RoleRun.searched]）的那一局；null = 不用
 var role_owner: WeakRef
+## 本次搜索给玩家看的即时反馈，展示后从会话取走。
+var result_notice := ""
 var searches_done: int = 0
 ## 这个会话里找到过的全部（拿走了也还在这里记着）
 var found: Array[StringName] = []
@@ -166,6 +168,7 @@ func can_search() -> bool:
 func search() -> Dictionary:
 	if not can_search():
 		return {}
+	result_notice = ""
 	var k := searches_done
 	var met := {}
 	if rng.randf() < encounter_chance_at(k) and encounter_builder.is_valid():
