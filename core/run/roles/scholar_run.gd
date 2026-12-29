@@ -25,9 +25,22 @@ func searched(run: RunState, session: SearchSession, result: Dictionary) -> void
 	var level := LevelModule.of(run)
 	if level == null or level.paused or not run.xp_allowed(&"event"):
 		return
+	var before: int = run.map.layout_meta.get(Observation.KEY, []).size()
 	var award := Observation.record(run.map, session, result)
+	var count: int = run.map.layout_meta.get(Observation.KEY, []).size()
+	if count == before:
+		return
 	if award > 0:
-		level.gain(award, &"event", "scholar_observation")
+		var gained := level.gain(award, &"event", "scholar_observation")
+		session.result_notice = UiText.pick({
+			"zh": "调查完成，获得 %s 经验",
+			"en": "Survey complete. Gained %s XP.",
+		}) % String.num(gained, 2)
+	else:
+		session.result_notice = UiText.pick({
+			"zh": "已调查 %d/%d 处",
+			"en": "Sites surveyed: %d/%d",
+		}) % [count, Observation.REQUIRED]
 
 
 static func _has_record_board(board: GridInventory) -> bool:

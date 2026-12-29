@@ -202,6 +202,7 @@ func open(payload: Dictionary) -> void:
 	_inv.board_view.resized.connect(_layout)
 	_layout()
 	_refresh()
+	_show_search_notice()
 	if _boss:
 		show_map_notice()
 
@@ -806,7 +807,15 @@ func _on_searched(_found: Array[StringName], met: Dictionary) -> void:
 	_show_choices()
 	if met.is_empty():
 		_loot.start_reveal()
+		_show_search_notice()
 	_refresh()
+
+
+func _show_search_notice() -> void:
+	if _session == null or _session.result_notice.is_empty():
+		return
+	say(_session.result_notice)
+	_session.result_notice = ""
 
 
 ## 待拾取空了才关：拿在手上的那一件不算空（拖拽层先记「正在拖」再从容器拿走），放下之后 drag_finished 再来判一次
