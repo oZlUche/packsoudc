@@ -857,12 +857,8 @@ static func _journal_ribbon(kind: String, caption: String) -> PanelContainer:
 	ribbon.custom_minimum_size = Vector2(200, 64)
 	ribbon.position.y = -34
 	var label := ribbon.get_child(0) as Label
-	label.add_theme_font_override("font", UiPalette.cjk_font_bold())
-	label.add_theme_font_size_override("font_size", 23)
-	label.add_theme_color_override("font_color", Color("fff2ce"))
-	label.add_theme_color_override("font_shadow_color", Color("472819"))
-	label.add_theme_constant_override("shadow_offset_x", 0)
-	label.add_theme_constant_override("shadow_offset_y", 1)
+	UiTheme.typeface(label, UiPalette.cjk_font_bold(), 23)
+	UiTheme.ribbon_ink(label)
 	ribbon.reset_size()
 	ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0
 	return ribbon

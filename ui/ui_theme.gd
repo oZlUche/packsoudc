@@ -1113,6 +1113,14 @@ static func carved_ink(l: Label, on: bool) -> void:
 			l.remove_theme_constant_override(key)
 
 
+## 布面织带上的浅字：下沿压一线深影
+static func ribbon_ink(l: Label) -> void:
+	l.add_theme_color_override("font_color", Color("fff2ce"))
+	l.add_theme_color_override("font_shadow_color", Color("472819"))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+
+
 ## 标签换一套字体（粗体、账单数字这类）；[param font_size] 给了就用这个定死的字号，0 = 不动
 static func typeface(l: Label, face: Font, font_size: int = 0) -> Label:
 	if face != null:
