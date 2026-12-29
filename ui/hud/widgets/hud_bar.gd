@@ -136,7 +136,7 @@ static func dial_bottom() -> float:
 ## 日晷轴心（栏的坐标）
 func dial_pivot() -> Vector2:
 	var d: Dictionary = _meta.get("dial", {})
-	var p: Array = d.get("pivot", [122, 16])
+	var p: Array = d.get("pivot", [122, 23])
 	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 122)) + float(p[0]), float(d.get("top", 0)) + float(p[1]))
 
 

@@ -2,18 +2,19 @@
 跑法：python3 tools/gen_topbar_dial.py　读 bar_tile.png 的石面。桂叶 laurel.png 也在这里画（左边那枝，右边镜像）。
 作者 2026-12-29：绳纹贴着屏幕上缘，凸出来、带一点影子，到日晷两侧拐下来沿外缘绕一圈，和另一边连成一根。
 rope.png 横着平铺；拐弯和绕晷的那一段画在 dial_base.png 里，两头的花正好对上（那一段的股数取整）。
-轴心 (244, 32)、晷面半径 208（图上像素，画的时候缩一半）。"""
+轴心 (244, 46)、晷面半径 208（图上像素，画的时候缩一半）。"""
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 DIR = "assets/ui/hud/topbar2/"
-W, H, S = 488, 272, 4
-CX, CY = 244.0, 32.0
+W, H, S = 488, 284, 4
+CX, CY = 244.0, 46.0
 FACE = 208.0          # 晷面到这里
 ROPE_R = 218.0        # 绳子绕晷那一圈的中线
 ROPE_Y = 8.0          # 绳子在栏上缘的中线
-BEND = CY - ROPE_Y    # 从上缘拐到晷边的弯
+BEND = 24.0           # 从上缘拐到晷边的弯
+DROP = CY - ROPE_Y - BEND     # 弯和半圈之间直着往下的一小段
 HALF = 6.0            # 绳子半宽
 LAY = 15.0            # 一股占多长
 ROPE_H = 24           # rope.png 的高（下面留给影子）
@@ -23,7 +24,8 @@ BASIN = np.array([209, 196, 172], float)
 GROOVE = np.array([128, 105, 77], float)
 LIGHT = np.array([246, 236, 214], float)
 TICK = np.array([138, 118, 94], float)
-LEAF = np.array([172, 151, 121], float)
+LEAF = np.array([190, 170, 138], float)
+EDGE = np.array([126, 104, 75], float)
 DARK = np.array([171, 150, 119], float)
 SHADE = np.array([84, 64, 40], float)
 
@@ -91,29 +93,34 @@ def rope_bend():
     ys, xs = np.mgrid[0:H * S, -pad * S:(W + pad) * S].astype(float)
     x, y = (xs + 0.5) / S - CX, (ys + 0.5) / S
     quarter = BEND * math.pi / 2
-    total = quarter * 2 + ROPE_R * math.pi
+    head = quarter + DROP
+    total = head * 2 + ROPE_R * math.pi
     lay = total / round(total / LAY)
     ex = ROPE_R + BEND
     side = np.where(x < 0, -1.0, 1.0)
     # 半圈，从左往右走
     ang = np.arctan2(y - CY, x)                       # 0 = 右，π/2 = 下，π = 左
     arc = y >= CY
-    along = quarter + (math.pi - ang) * ROPE_R
+    along = head + (math.pi - ang) * ROPE_R
     off = np.hypot(x, y - CY) - ROPE_R                # 正 = 圈外
     up = -np.sin(ang) * np.sign(off)
     # 两个弯：弯心在 (±ex, CY)
-    bx, by = x - side * ex, y - CY
-    bend = (~arc) & (np.abs(x) <= ex)
+    bend_y = CY - DROP
+    bx, by = x - side * ex, y - bend_y
+    fall = (~arc) & (y >= bend_y)
+    fall_along = np.where(side < 0, quarter + y - bend_y, total - quarter - (y - bend_y))
+    fall_off = np.abs(x) - ROPE_R
+    bend = (y < bend_y) & (np.abs(x) <= ex)
     ba = np.arctan2(-by, -side * bx)                  # 0 = 贴晷那头，π/2 = 上缘那头
     b_along = np.where(side < 0, quarter - ba * BEND, total - quarter + ba * BEND)
     b_off = BEND - np.hypot(bx, by)                   # 正 = 弯心那侧
     b_up = -np.sin(ba) * np.sign(b_off)
-    flat = (~arc) & (np.abs(x) > ex)
+    flat = (y < bend_y) & (np.abs(x) > ex)
     f_along = np.where(side < 0, x + ex, total + x - ex)
     f_off = y - ROPE_Y
-    along = np.select([arc, bend, flat], [along, b_along, f_along])
-    off = np.select([arc, bend, flat], [off, b_off, f_off])
-    up = np.select([arc, bend, flat], [up, b_up, -np.sign(f_off)])
+    along = np.select([arc, fall, bend, flat], [along, fall_along, b_along, f_along])
+    off = np.select([arc, fall, bend, flat], [off, fall_off, b_off, f_off])
+    up = np.select([arc, fall, bend, flat], [up, np.zeros_like(x), b_up, -np.sign(f_off)])
     c, a = strands(along, off, up, lay)
     c, a = shrink(c, a)
     sh = shadow_of(a)
@@ -121,43 +128,50 @@ def rope_bend():
 
 
 def laurel():
-    """日晷上方左边那枝桂叶：从绳子底下长出来，朝轴心去，叶子成对、夹着果子，把绳子围出的那一条填满。
-    图宽 196（离正中 112～14）、高 30（贴着栏顶）"""
-    w, h, q = 196, 30, 8
-    mid = h / 2
-    lay = {k: Image.new("L", (w * q, h * q), 0) for k in ("fill", "rib", "lit")}
+    """日晷上方左边那枝桂叶，右边镜像。两枝在铜轴那里扎在一起，往两边弯着翘起来，像桂冠；
+    叶子细长、一上一下错开、顺着枝条往外伸，越到梢头越小。凸起的，光从上来。
+    图宽 208（离正中 108～4）、高 46（贴着栏顶）"""
+    w, h, q = 208, 46, 8
+    im = Image.new("RGBA", (w * q, h * q), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rgb = lambda c: tuple(int(v) for v in c) + (255,)
 
-    def leaf(x, y, deg, length, wide):
-        a = math.radians(deg)
+    def stem(t):
+        """枝条：t 0 = 铜轴，1 = 梢头；先平着出去，再往上弯"""
+        return w - 6 - 184 * t, 31 - 15 * t ** 1.8
+
+    def leaf(x, y, a, length, wide):
         ux, uy = math.cos(a), math.sin(a)
-        edge = [(t / 16, wide * math.sin(math.pi * (t / 16) ** 0.8)) for t in range(17)]
-        pts = [(x + ux * t * length - uy * v, y + uy * t * length + ux * v) for t, v in edge]
-        pts += [(x + ux * t * length + uy * v, y + uy * t * length - ux * v) for t, v in edge[::-1]]
-        for name, dy in (("lit", 1.3), ("fill", 0.0)):
-            ImageDraw.Draw(lay[name]).polygon([(px * q, (py + dy) * q) for px, py in pts], fill=255)
-        ImageDraw.Draw(lay["rib"]).line([((x + ux * length * t) * q, (y + uy * length * t) * q) for t in (0.12, 0.82)], fill=255, width=q)
+        n = 24
+        at = lambda t, v: ((x + ux * t * length - uy * v) * q, (y + uy * t * length + ux * v) * q)
+        half = lambda t, k: k * math.sin(math.pi * t ** 0.85) ** 0.9 if 0 < t < 1 else 0.0
+        side = lambda k, sg: [at(i / n, sg * half(i / n, k)) for i in range(n + 1)]
+        rib = [at(i / n, 0) for i in range(n + 1)]
+        d.polygon(side(wide, 1) + side(wide, -1)[::-1], fill=rgb(EDGE))
+        up = 1 if ux < 0 else -1       # 哪一侧朝上
+        d.polygon(side(wide - 1.0, up) + rib[::-1], fill=rgb(LEAF + (LIGHT - LEAF) * 0.6))
+        d.polygon(side(wide - 1.0, -up) + rib[::-1], fill=rgb(LEAF + (EDGE - LEAF) * 0.15))
 
-    def berry(x, y, r):
-        for name, dy in (("lit", 1.2), ("fill", 0.0)):
-            ImageDraw.Draw(lay[name]).ellipse([(x - r) * q, (y + dy - r) * q, (x + r) * q, (y + dy + r) * q], fill=255)
-        ImageDraw.Draw(lay["rib"]).ellipse([(x - r * 0.55) * q, (y - r * 0.6) * q, (x + r * 0.15) * q, (y + r * 0.1) * q], fill=255)
-
-    ends = 176
-    for name, dy in (("lit", 1.0), ("fill", 0.0)):
-        ImageDraw.Draw(lay[name]).line([(0, (mid + dy) * q), (ends * q, (mid + dy) * q)], fill=255, width=round(1.8 * q))
-    x = 13
-    while x < ends - 8:
-        for sign in (-1, 1):
-            leaf(x, mid, sign * 37, 19, 3.6)
-        if x + 20 < ends - 8:
-            for sign in (-1, 1):
-                berry(x + 17.6, mid + sign * 6.2, 1.8)
-        x += 20
-    leaf(ends - 4, mid, 0, 22, 3.9)
-    f, rib, lit = [np.asarray(lay[k].resize((w, h), Image.BOX)).astype(float) / 255 for k in ("fill", "rib", "lit")]
-    c = np.broadcast_to(LEAF, (h, w, 3)) + (STONE - LEAF) * (rib * 0.75)[..., None]
-    rgb, al = stack(c, f, np.broadcast_to(LIGHT, c.shape), lit * 0.8)
-    save(rgb, al, "laurel.png")
+    line = [stem(i / 60) for i in range(59)]
+    d.line([(px * q, py * q) for px, py in line], fill=rgb(EDGE), width=round(2.4 * q), joint="curve")
+    count = 17
+    for i in range(count, -1, -1):
+        t = 0.05 + 0.90 * i / count
+        x, y = stem(t)
+        x2, y2 = stem(t + 0.02)
+        dirn = math.atan2(y2 - y, x2 - x)
+        k = 1.0 - 0.22 * t
+        if i == count:
+            leaf(x, y, dirn, 25 * k, 5.8 * k)
+        sg = 1 if i % 2 == 0 else -1
+        leaf(x, y, dirn + sg * math.radians(34), 30 * k, 6.3 * k)
+    im = np.asarray(im).astype(float)
+    a4 = (im[..., 3] / 255).reshape(h, q, w, q)
+    c4 = (im[..., :3] * (im[..., 3:] / 255)).reshape(h, q, w, q, 3)
+    a = a4.mean((1, 3))
+    c = c4.sum((1, 3)) / np.maximum(a4.sum((1, 3)), 1e-6)[..., None]
+    col, al = stack(c, a, np.broadcast_to(SHADE, c.shape), shadow_of(a) * 0.6)
+    save(col, al, "laurel.png")
 
 
 def main():
