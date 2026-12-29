@@ -404,7 +404,10 @@ static func lay_body(body: RichTextLabel, px: int, value: RichTextLabel = null, 
 	var make := func(at: int) -> PackedStringArray:
 		return CardFaceText.build(raw, body.get_meta(&"card_terms", []), at, int(body.get_meta(&"card_step", 0)), int(body.get_meta(&"card_most", 0)), body.custom_minimum_size.x, fold)
 	UiTheme.rich_size(body, px)
-	UiTheme.set_rich(body, make.call(px)[0])
+	var description: String = make.call(px)[0]
+	if body.has_meta(&"journal_slip"):
+		description = description.trim_prefix("[center]").trim_suffix("[/center]")
+	UiTheme.set_rich(body, description)
 	if value != null:
 		UiTheme.rich_size(value, value_px)
 		UiTheme.set_rich(value, make.call(value_px)[1])
@@ -500,11 +503,12 @@ func _place_side() -> void:
 	var bottom := group.end.y + TIP_GAP
 	var left := group.position.x - TIP_GAP - extent.x
 	var right := group.end.x + TIP_GAP
+	var side_y := at.get_center().y - extent.y * 0.5 if journal else at.position.y
 	var prefer_left := at.get_center().x > group.get_center().x
 	var best := INF
 	for pos: Vector2 in [
-		Vector2(left if prefer_left else right, at.position.y),
-		Vector2(right if prefer_left else left, at.position.y),
+		Vector2(left if prefer_left else right, side_y),
+		Vector2(right if prefer_left else left, side_y),
 		Vector2(room.position.x if prefer_left else limit.x, top),
 		Vector2(limit.x if prefer_left else room.position.x, top),
 		Vector2(room.position.x, bottom), Vector2(limit.x, bottom)]:
@@ -579,7 +583,7 @@ func _now_plate(cid: StringName, terms: Array) -> PanelContainer:
 	UiTheme.box_panel(plate, box)
 	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var line := UiTheme.rich_block(PickSheet.WIDTH - NOW_PAD * 2.0, NOW_SIZE, "")
+	var line := UiTheme.rich_block((PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH) - NOW_PAD * 2.0, NOW_SIZE, "")
 	line.name = "NowText"
 	plate.add_child(line)
 	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
@@ -734,7 +738,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		sheet.add_plate(now)
 	var pv_text := preview_text(level, cid)
 	if pv_text != "":
-		var pv := UiTheme.rich_block(PickSheet.WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
+		var pv := UiTheme.rich_block(PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
 		pv.name = "Preview"
 		pv.set_meta(&"card", cid)
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -806,7 +810,7 @@ static func band_shade() -> GradientTexture2D:
 
 ## 给 [param card] 备一页说明
 func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String) -> PickSheet:
-	var sheet := PickSheet.new(title_text, body, layer_text)
+	var sheet := PickSheet.new(title_text, body, layer_text, journal)
 	sheet.visible = false
 	card.set_meta(&"sheet", sheet)
 	_side.add_child(sheet)
