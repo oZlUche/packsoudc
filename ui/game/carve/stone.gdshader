@@ -46,8 +46,8 @@ float carving(vec2 p, float first, float second){
  float rim=min(d,head);
  float face=max(d,-head-7.);
  float initial=-3.*rib(d,4.);
- float finished=2.2*(1.-smoothstep(-6.,0.,head))
-   -5.2*rib(rim,3.3)-2.7*rib(d+8.,2.6)*smoothstep(0.,6.,head)
+ float finished=2.6*(1.-smoothstep(-4.,0.,head))
+   -4.3*rib(rim,2.1)-2.3*rib(d+8.,1.75)*smoothstep(0.,6.,head)
    -5.*(1.-smoothstep(-16.,-9.,face));
  return first*mix(initial,finished,second);
 }
@@ -79,10 +79,10 @@ void fragment(){
  vec3 norm=normalize(cross(dFdx(pos),dFdy(pos)));
  if(norm.z<0.)norm=-norm;
  vec2 local=vec2(dx,y-373.);
- vec2 step_x=vec2(1.,0.);
- vec2 slope=.5*vec2(
+ vec2 step_x=vec2(.65,0.);
+ vec2 slope=vec2(
    carving(local+step_x,first,second)-carving(local-step_x,first,second),
-   carving(local+step_x.yx,first,second)-carving(local-step_x.yx,first,second));
+   carving(local+step_x.yx,first,second)-carving(local-step_x.yx,first,second))/(2.*step_x.x);
  norm=normalize(norm+vec3(-slope,0.));
  float light=dot(norm,normalize(vec3(-.57,-.8,.87)));
  c+=clamp((light-.663)*.26,-.33,.115)-v*.15;
@@ -90,7 +90,7 @@ void fragment(){
  c-=.1*(1.-smoothstep(0.,3.5,-edge));
  // 铭牌覆盖原来的上边线，内槽在铭牌两侧收住。
  float initial=first*(1.-second);
- c-=initial*.045*rib(d,1.9)+second*(.105*rib(rim,1.7)+.057*rib(d+8.,1.2)*smoothstep(0.,6.,head));
+ c-=initial*.045*rib(d,1.9)+second*(.165*rib(rim,1.12)+.095*rib(d+8.,1.05)*smoothstep(0.,6.,head));
  vec2 ch=vec2(x+y*.36,y-x*.42);
  float chip=(floor(noise2(ch*vec2(.014,.045))*6.)/6.-.4);
  vec2 uv=vec2(x+y*.42,y-x*.46);
