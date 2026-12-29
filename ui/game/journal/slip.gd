@@ -1,4 +1,4 @@
-## 记录册的装订便笺。装订孔和折角跟随纸边，长说明只延长纸身。
+## 记录册的装订便签。装订孔和折角跟随纸边，长说明只延长纸身。
 extends RefCounted
 
 static func paper(on: Control) -> void:

@@ -510,7 +510,7 @@ func _unpoint(card: Control) -> void:
 		_point(null)
 
 
-## 便笺不截获点击。固定后允许鼠标越过相邻卡牌移到说明上。
+## 便签不截获点击。固定后允许鼠标越过相邻卡牌移到说明上。
 func _process(delta: float) -> void:
 	if not journal or not _side.visible or not is_visible_in_tree() or not is_instance_valid(_pointed):
 		return
