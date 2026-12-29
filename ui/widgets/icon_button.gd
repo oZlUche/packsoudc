@@ -117,7 +117,9 @@ func state() -> String:
 func set_hover_strip(strip: Texture2D) -> void:
 	_turn_frames.clear()
 	var side := strip.get_height()
-	for i in range(strip.get_width() / side):
+	@warning_ignore("integer_division")
+	var count := strip.get_width() / side
+	for i in range(count):
 		var frame := AtlasTexture.new()
 		frame.atlas = strip
 		frame.region = Rect2(i * side, 0, side, side)
