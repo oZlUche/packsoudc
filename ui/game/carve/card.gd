@@ -3,20 +3,8 @@ extends Control
 
 const GARDEN := preload("res://assets/ui/level/carve/garden.png")
 const SEED := preload("res://assets/ui/level/carve/seed.png")
-const PATTERNS := {
-	"andreus": preload("res://assets/ui/level/carve/andreus.svg"),
-	"astrologer": preload("res://assets/ui/level/carve/astrologer.svg"),
-	"brutus": preload("res://assets/ui/level/carve/brutus.svg"),
-	"collector": preload("res://assets/ui/level/carve/collector.svg"),
-	"common": preload("res://assets/ui/level/carve/common.svg"),
-	"gambler": preload("res://assets/ui/level/carve/gambler.svg"),
-	"marcus": preload("res://assets/ui/level/carve/marcus.svg"),
-	"mechanist": preload("res://assets/ui/level/carve/mechanist.svg"),
-	"merchant": preload("res://assets/ui/level/carve/merchant.svg"),
-	"gardener": preload("res://assets/ui/level/carve/pattern.svg"),
-	"scavenger": preload("res://assets/ui/level/carve/scavenger.svg"),
-	"tamer": preload("res://assets/ui/level/carve/tamer.svg"),
-}
+## 底纹按角色名找同名的图，没有就用 common
+const PATTERN := "res://assets/ui/level/carve/%s.svg"
 var pattern: Texture2D
 const TAG := preload("res://assets/ui/level/carve/tag.png")
 var face: Texture2D
@@ -24,7 +12,8 @@ var region: Rect2
 
 
 func _init(btn: Button, cid: StringName, role: String) -> void:
-	pattern = PATTERNS.get(role, PATTERNS.common)
+	var own := PATTERN % role
+	pattern = load(own if role != "" and ResourceLoader.exists(own) else PATTERN % "common")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(self)
 	btn.move_child(self, 0)
@@ -47,7 +36,7 @@ func _init(btn: Button, cid: StringName, role: String) -> void:
 	art.size = size - Vector2(36, 110)
 	art.covered = 0
 	var title := btn.get_node("Title") as Label
-	title.add_theme_color_override("font_color", Color("413f35"))
+	UiTheme.fixed_color(title, Color("413f35"))
 	var rim := ColorRect.new()
 	rim.mouse_filter = MOUSE_FILTER_IGNORE
 	rim.material = ShaderMaterial.new()
@@ -71,10 +60,9 @@ func _init(btn: Button, cid: StringName, role: String) -> void:
 		tag.material.shader = preload("res://ui/game/carve/engraving.gdshader")
 		rim.add_child(tag)
 	elif ribbon:
-		ribbon.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		UiTheme.box_panel(ribbon, StyleBoxEmpty.new())
 		var label := ribbon.get_child(0) as Label
-		label.add_theme_color_override("font_color", Color("615c54"))
-		label.add_theme_font_size_override("font_size", 14)
+		UiTheme.typeface(UiTheme.fixed_color(label, Color("615c54")), null, 14)
 	btn.mouse_entered.connect(_light.bind(true))
 	btn.mouse_exited.connect(_light.bind(false))
 
