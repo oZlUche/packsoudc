@@ -47,7 +47,7 @@ func _init() -> void:
 		var b := IconButton.make_art(UiTheme.asset_root + SKIN, String(files.get(String(side), "knob_" + String(side))),
 			UiText.t("map.menu_end" if side == LEFT else "map.bag"), menu if side == LEFT else bag, func(): end_pressed.emit(side))
 		b.name = "End_" + String(side)
-		b.art_scale = art_scale()
+		fit_knob(b)
 		if not b.has_art():
 			b.custom_minimum_size = Vector2.ONE * end_size()
 		box.add_child(b)
@@ -268,3 +268,41 @@ func _draw() -> void:
 		var x0 := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 122))
 		draw_texture_rect(dial, Rect2(x0, float(dial_meta().get("top", 0)), dial.get_width() * k, dial.get_height() * k), false)
 	super()
+
+
+## 角色短键和抽屉沿用两端浮雕的切角与石色，按下时翻转上下沿的明暗。
+static func style_key(button: Button) -> void:
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var down: bool = state in ["pressed", "hover_pressed"]
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("c5a67c") if down else (Color("fff0c8") if state == "hover" else Color("ecd9b6"))
+		box.border_color = Color("886344")
+		box.set_border_width_all(1)
+		box.border_width_top = 3 if down else 1
+		box.border_width_bottom = 1 if down else 3
+		box.set_corner_radius_all(7)
+		box.corner_detail = 1
+		box.set_content_margin_all(7)
+		box.content_margin_top = 7 if down else 5
+		box.content_margin_bottom = 5 if down else 7
+		button.add_theme_stylebox_override(state, box)
+		var ink := Color("90795c") if state == "disabled" else Color("503521")
+		button.add_theme_color_override("font_" + state + "_color" if state != "normal" else "font_color", ink)
+
+
+## 菜单、回放、背包两侧的铜钉与成长石牌的菱形刻纹呼应。
+static func fit_knob(button: IconButton) -> void:
+	button.art_scale = art_scale()
+	if button.has_art():
+		button.draw.connect(_draw_studs.bind(button))
+
+
+static func _draw_studs(button: IconButton) -> void:
+	var center := button.size * 0.5
+	if button.state() == "_pressed":
+		center.y += 2.0
+	for side: float in [-1.0, 1.0]:
+		var c := center + Vector2(side * 18.0, 0)
+		button.draw_colored_polygon(PackedVector2Array([c + Vector2.LEFT * 2, c + Vector2.UP * 3,
+			c + Vector2.RIGHT * 2, c + Vector2.DOWN * 3]), Color("86522e"))
+		button.draw_circle(c, 1.0, Color("f6ca7e"), true, -1, true)

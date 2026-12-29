@@ -68,10 +68,10 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	var right: IconButton = bar.call("end_button", HudBarScript.RIGHT)
 	t.check(left != null and right != null and left.has_art(), "两头是按钮，左头是菜单圆钮的图（背包圆钮等第二批图）")
 	var plates: Array[Rect2] = bar.call("plates")
-	t.check(plates.any(func(r: Rect2) -> bool: return r.encloses(vit.get_rect())), "体力底下垫着一块牌（%s）" % [plates])
+	t.check(not plates.any(func(r: Rect2) -> bool: return r.intersects(vit.get_rect())), "体力直接嵌在石面上（%s）" % [plates])
 	for i in range(1, plates.size()):
 		t.check(plates[i].position.x >= plates[i - 1].end.x, "牌与牌不叠（%s，%s）" % [plates[i - 1], plates[i]])
-	t.check((bar.call("dividers") as Array).all(func(x: float) -> bool: return x > HOST_SIZE.x * 0.5), "有牌以后左边不再画竖刻槽（%s）" % [bar.call("dividers")])
+	t.check((bar.call("dividers") as Array).any(func(x: float) -> bool: return x < HOST_SIZE.x * 0.5), "左边读数之间画竖刻槽（%s）" % [bar.call("dividers")])
 	if left == null or right == null:
 		host.queue_free()
 		screen.queue_free()
@@ -146,7 +146,7 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 		"等级格在日晷右边（%.0f，日晷右沿 %.0f）" % [lw.position.x, cd_right])
 	var xp := host.widget(HudLayout.XP_BAR)
 	t.check(xp.visible and is_equal_approx(xp.size.x, HOST_SIZE.x) and xp.position.x == 0.0, "经验值条全屏宽（%s）" % xp.size)
-	t.check(xp.position.y > 0.0 and xp.position.y <= bar.size.y, "经验值条贴在栏下沿（y %.0f，栏高 %.0f）" % [xp.position.y, bar.size.y])
+	t.check(is_equal_approx(xp.position.y, HudBarScript.design_height()) and is_equal_approx(xp.size.y, 8.0), "经验槽贴在栏下沿，热区与绘制同高（y %.0f，槽高 %.0f）" % [xp.position.y, xp.size.y])
 	t.check(xp.get_index() < bar.get_index() and xp.get_index() < cd.get_index(), "栏皮（日晷底座）与日晷都压在经验值条上面")
 	host.layout.entry_of(&"countdown")["anchor"] = "top_left"
 	host.layout.entry_of(&"countdown")["offset"] = Vector2(0, 100)

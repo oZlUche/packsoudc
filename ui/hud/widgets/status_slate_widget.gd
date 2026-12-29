@@ -4,7 +4,7 @@
 ## - 状态：每个 buff 一行，名字在左；右边灰字写来源（名字末尾括号里的）或「剩 N 步」。停在一行上开那个状态的悬浮窗。
 ##   作者 11-30：科技给的局外 buff 不列（照常生效，只是不占这一栏）
 ## - 委托：节标题后面金字「已办成 / 带了几条」；每条一行，名字照旧截到 [constant NAME_MAX] 字，右边粗体进度，办成了绿字「已完成」（作者 12-04）；停在一行上看全名和要做的事。
-## - 两节之间一道虚线。每节标题右边一枚圆钮（展开时尖朝下、收起时尖朝右），收起只剩标题行（「状态 N」「委托 x / y」）；
+## - 两节之间一道黄铜分隔线。每节标题右边一枚圆钮（展开时尖朝下、收起时尖朝右），收起只剩标题行（「状态 N」「委托 x / y」）；
 ##   两节各自记在设置里（[member GameSettings.status_open] / [member GameSettings.commissions_open]），下一局照旧。
 ## - 某一节没内容整节不显示；两节都没有整块不显示
 extends HudWidget
@@ -23,7 +23,7 @@ const GOLD := Color("ffc928")
 const GREEN := Color("8fd16a")
 const KNOB_FILL := Color("4a4339")
 const BRASS := Color("c9a04e")
-const DASH := Color("6d6450")
+const DASH := Color("98805a")
 ## 石板里的几种字（小主题里的变体，不逐个覆写）
 const V_TITLE := &"SlateTitle"
 const V_ROW := &"SlateRow"
@@ -418,7 +418,9 @@ class _Knob:
 	func _draw() -> void:
 		var c := size * 0.5
 		var r := minf(size.x, size.y) * 0.5
-		draw_circle(c, r - 1.0, KNOB_FILL)
+		draw_circle(c + Vector2.DOWN, r - 0.5, Color("211913"), true, -1, true)
+		draw_circle(c, r - 1.0, KNOB_FILL, true, -1, true)
+		draw_arc(c, r - 3.0, PI, TAU, 24, Color("211913"), 1.5, true)
 		draw_arc(c, r - 1.0, 0.0, TAU, 32, BRASS, 1.5, true)
 		var s := r * 0.36
 		var tri: PackedVector2Array
@@ -429,7 +431,7 @@ class _Knob:
 		draw_colored_polygon(tri, INK_LIGHT)
 
 
-## 两节之间的虚线
+## 两节之间的黄铜分隔线
 class _Dash:
 	extends Control
 
@@ -438,7 +440,11 @@ class _Dash:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		draw_dashed_line(Vector2(0, 1.5), Vector2(size.x, 1.5), DASH, 1.0, 4.0)
+		var c := size * 0.5
+		draw_line(Vector2(0, c.y), c - Vector2(7, 0), DASH)
+		draw_line(c + Vector2(7, 0), Vector2(size.x, c.y), DASH)
+		draw_colored_polygon(PackedVector2Array([c + Vector2.LEFT * 4, c + Vector2.UP * 2,
+			c + Vector2.RIGHT * 4, c + Vector2.DOWN * 2]), BRASS)
 
 
 ## 深石板底 + 几种字的小主题（字号跟字号档）
