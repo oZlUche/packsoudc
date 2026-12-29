@@ -5,6 +5,8 @@ var audio := AudioStreamPlayer.new()
 @export var shake_pixels := 4.0
 const HITS = [.50, 1.66, 2.82]
 var time = 0.0
+## 这一次留几块碑（CHK-1225-103）
+var steles := 3
 var backing
 var mat = ShaderMaterial.new()
 var world = SubViewport.new()
@@ -135,6 +137,9 @@ func seek(t):
 	position = shift
 	backing.position = Vector2(799.5, 504.35) + shift
 	mat.set_shader_parameter("t", t)
+	if $Stone.material != null:
+		# 还没凿开的整块石料从多高往下：那里的接缝要融开
+		$Stone.material.set_shader_parameter("whole", 0. if t < .6 else 440. if t < 1.85 else 2000.)
 	tumble(t)
 	world.render_target_update_mode = SubViewport.UPDATE_ALWAYS if t < 3.2 else SubViewport.UPDATE_DISABLED
 	visible = t < 4.05
@@ -147,12 +152,22 @@ func seek(t):
 	$Dust.queue_redraw()
 
 
+## 石屑照三块碑的位置撒。碑少了，两侧的往中间挪，落在留下的碑上
+func _gather(x: float) -> float:
+	if steles == 2:
+		return 221.5 if x < 800. else -221.5
+	if steles == 1:
+		return 443. if x < 580. else -443. if x > 1021. else 0.
+	return 0.
+
+
 func dust():
 	for item in chips:
 		var u = time - item[3]
 		if u < 0 or u > .75:
 			continue
 		var p = item[0] + item[1] * u + Vector2(0, 1370 * u * u)
+		p.x += _gather(item[0].x)
 		var alpha = 1. - smoothstep(.38, .72, u)
 		if item[5] == 3:
 			alpha = 1. - smoothstep(.3, .58, u)
