@@ -47,10 +47,11 @@ var cords=[]
 func sample(time):
 	for i in 2:
 		var dt=time-.235-(2*i-1)*.012
-		var tighten=smoothstep(1.09,1.68,dt)
+		var draw_amount=smoothstep(0.,1.54,dt)
+		var tighten=.68*draw_amount+.32*smoothstep(1.09,1.68,dt)
 		var recoil=maxf(0,dt-1.68)
 		var radius=136.-74.*tighten-3.*sin(18.*recoil)*exp(-9.*recoil)
-		var grip=lerpf(874.,264.,smoothstep(0.,1.54,dt))+radius-136.
+		var grip=lerpf(873.5,264.,draw_amount)+radius-136.
 		panels[i].set_shader_parameter("grip",grip)
 		panels[i].set_shader_parameter("tension",tighten)
 		panels[i].set_shader_parameter("seconds",time)
@@ -62,7 +63,7 @@ class Binding extends Node2D:
 	var t:float
 	func update_loop(dt,grip,tension):
 		t=dt
-		length_x=grip+4.
+		length_x=grip-5.+7.*tension
 		slack=1.-tension
 		queue_redraw()
 
@@ -84,26 +85,22 @@ class Binding extends Node2D:
 			s+=8.
 
 	func _draw():
-		# The bight hangs from a column pin, swings around the cloth, then shortens.
-		var wrap=smoothstep(.72,1.19,t)
+		# The visible strand turns behind the free edge. Both halves start below the sun.
 		var fall=maxf(0,t-1.35)
-		var x0=119.
-		var yy=450.
-		var turn=wrap*PI*.5
-		var reach=lerpf(156.,length_x-x0,smoothstep(.65,1.,wrap))
-		var tangent=Vector2(sin(turn),cos(turn))
-		var normal=Vector2(-tangent.y,tangent.x)
+		var pin_x=119.
+		var pin_y=450.
+		var drop=21.+191.*pow(1.-smoothstep(0.,1.18,t),1.2)
+		var sag=5.+97.*pow(slack,1.5)
 		var run=PackedVector2Array()
 		for j in 81:
-			var f=1.-absf(j-40.)/40.
-			var split=sin(PI*f)
-			var spread=(7.+split*13.*(1.-wrap))*sqrt(maxf(0.,1.-pow(f,20.)))
-			var q=Vector2(x0,yy)+tangent*reach*f
-			q+=normal*((1. if j>40 else -1.)*spread+wrap*(f*21.+split*(5.+38.*slack)))
-			q.x+=sin(6.*f)*3.*(1.-wrap)
-			run.append(q)
-		braid(run,12.,-74.*(1.-slack))
-		var pin=Vector2(x0,yy)
+			var f=j/80.
+			var arc=4.*f*(1.-f)
+			run.append(Vector2(lerpf(pin_x,length_x,f),pin_y+drop*f+sag*arc))
+		draw_polyline(run,Color(0.16,0.055,0.01,.38),19.,true)
+		braid(run,10.,length_x-874.)
+		draw_circle(run[-1],5.,Color("844212"))
+		draw_circle(run[-1]+Vector2(-1,-1),3.,Color("e1a548"))
+		var pin=Vector2(pin_x,pin_y)
 		draw_circle(pin,13,Color("643512"))
 		draw_circle(pin,10,Color("ce842d"))
 		draw_circle(pin+Vector2(-2,-2),6,Color("ffd474"))

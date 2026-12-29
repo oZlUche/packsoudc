@@ -24,6 +24,10 @@ void vertex(){
  float inner=mix(874.,264.+fan-73.*w,p);
  inner+=waist*(grip-mix(874.,264.,smoothstep(0.,1.54,dt)));
  inner+=p*30.*w*(1.-w)-49.*swing*pow(max(d,0.),1.6);
+ // Keep the return of the cord touching the moving edge as the slack lifts.
+ float contact=471.+191.*pow(1.-smoothstep(0.,1.18,dt),1.2);
+ float at_cord=1.-smoothstep(12.,164.,abs(61.+801.*v-contact));
+ inner=mix(inner,grip,at_cord);
  float span=inner-outer;
  float pressure=clamp(1.-span/width,0.,1.);
  float pull=sin(v*6.28318)*sway;
@@ -36,7 +40,7 @@ void vertex(){
  float amp=ax*bend*(.72-.33*pressure);
  amp=min(amp,span*.028);
  float x=outer+span*u +amp*(sin(theta)-sin(start));
- x+=sway*d*d*u*(10.*billow+side*6.);
+ x+=(1.-at_cord)*sway*d*d*u*(10.*billow+side*6.);
  float z=-ax*1.31*bend*cos(theta);
  float y=61.+801.*v;
  y+=smoothstep(.0,.48,v)*(sway*(4.*sin(12.*u+11.*v-6.*seconds)+3.*billow)+z*.085);
@@ -49,7 +53,9 @@ void vertex(){
  float facing=dx*inversesqrt(max(.001,dx*dx+dz*dz));
  shade=1.+bend*(.22*cos(theta)-.12*side*sin(theta)+.17*(facing-1.)-.04);
  shade*=1.-.21*smoothstep(.988,1.,u)*bend;
- shade*=1.-.32*tension*exp(-pow(abs(y-465.-(x-155.)*.33)/28.,2.));
+ float f=clamp((x-119.)/max(1.,grip-119.),0.,1.);
+ float rope=450.+(contact-450.)*f+(5.+97.*pow(max(0.,1.-tension),1.5))*4.*f*(1.-f);
+ shade*=1.-(.18+.14*tension)*exp(-pow(abs(y-rope-6.)/13.,2.));
  VERTEX=vec2(side>0.?1747.-x:x,y);
  UV=vec2((side>0.?1747.-outer-width*u:outer+width*u)/1747.,(61.+798.*v)/900.);
 }
