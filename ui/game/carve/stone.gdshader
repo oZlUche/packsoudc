@@ -31,13 +31,6 @@ void vertex(){
  float extra=max(1.-smoothstep(32.,62.,slot+8.*g),smoothstep(608.,639.,shoulder+12.*g));
  float deep=second*neck*extra;
  float z=-v*(86.+7.*g)-deep*88.;
- float dx=x-800.-443.*clamp(round((x-800.)/443.),-1.,1.);
- float d=box(vec2(dx,y-373.),vec2(154.,197.),13.);
- float head=box(vec2(dx,y-176.),vec2(58.,19.),12.);
- float rim=min(d,head);
- float tool=(1.-smoothstep(4.,38.,abs(d)))*g;
- z-=first*(3.*rib(d,4.)+tool*3.);
- z-=second*(6.*rib(rim,2.7)+3.*rib(rim+8.,2.2)+6.*(1.-smoothstep(-15.,-9.,d)));
  float foot=smoothstep(570.,702.,y+42.*g+19.*sin(.013*x));
  z-=cut*upper*19.;
  z-=second*foot*(16.+4.*g);
@@ -45,6 +38,18 @@ void vertex(){
  VERTEX.z=z;
  pos=vec3(p,z);
  cuts=vec4(first,second,v,max(foot*second,cut*(1.-second)*4.*upper*(1.-upper)));
+}
+// 凹槽比三角网格还窄。在碑面坐标内连续采样，斜角处也用同一条槽线。
+float carving(vec2 p, float first, float second){
+ float d=box(p,vec2(154.,197.),13.);
+ float head=box(p+vec2(0.,197.),vec2(58.,19.),12.);
+ float rim=min(d,head);
+ float face=max(d,-head-7.);
+ float initial=-3.*rib(d,4.);
+ float finished=2.2*(1.-smoothstep(-6.,0.,head))
+   -5.2*rib(rim,3.3)-2.7*rib(d+8.,2.6)*smoothstep(0.,6.,head)
+   -5.*(1.-smoothstep(-16.,-9.,face));
+ return first*mix(initial,finished,second);
 }
 void fragment(){
  vec2 p=pos.xy;
@@ -73,11 +78,19 @@ void fragment(){
  if(edge>0.)discard;
  vec3 norm=normalize(cross(dFdx(pos),dFdy(pos)));
  if(norm.z<0.)norm=-norm;
+ vec2 local=vec2(dx,y-373.);
+ vec2 step_x=vec2(1.,0.);
+ vec2 slope=.5*vec2(
+   carving(local+step_x,first,second)-carving(local-step_x,first,second),
+   carving(local+step_x.yx,first,second)-carving(local-step_x.yx,first,second));
+ norm=normalize(norm+vec3(-slope,0.));
  float light=dot(norm,normalize(vec3(-.57,-.8,.87)));
  c+=clamp((light-.663)*.26,-.33,.115)-v*.15;
  c+=(1.-smoothstep(1.,13.,-edge))*((y<130.||x<70.)?.085:-.132);
  c-=.1*(1.-smoothstep(0.,3.5,-edge));
- c-=first*.045*rib(d,1.9)+second*(.105*rib(rim,1.7)+.057*rib(rim+8.,1.2));
+ // 铭牌覆盖原来的上边线，内槽在铭牌两侧收住。
+ float initial=first*(1.-second);
+ c-=initial*.045*rib(d,1.9)+second*(.105*rib(rim,1.7)+.057*rib(d+8.,1.2)*smoothstep(0.,6.,head));
  vec2 ch=vec2(x+y*.36,y-x*.42);
  float chip=(floor(noise2(ch*vec2(.014,.045))*6.)/6.-.4);
  vec2 uv=vec2(x+y*.42,y-x*.46);
@@ -88,9 +101,10 @@ void fragment(){
  float rough=max(v,cuts.w*.77);
  float strike=step(.49,hash(cell+8.))*step(.27,1.-abs(q.x-.5)*1.57-abs(q.y-.5)*1.68);
  c+=rough*(.153*plane+.084*chip+strike*(1.-cuts.w)*(q.y<.46?-.096:.068));
- c+=first*rib(d,10.)*(plane*.11+.054*chip);
- c-=first*.057*rib(d,1.35);
- c+=first*.064*rib(d-2.6,1.25);
+ c+=initial*rib(d,10.)*(plane*.11+.054*chip);
+ c-=initial*.057*rib(d,1.35);
+ c+=initial*.064*rib(d-2.6,1.25);
+ c=mix(c,vec3(.864,.840,.807),second*.72*(1.-smoothstep(-10.,-5.,head)));
  // The only removable parts in the second cut are the web, the shoulder waste and the foot.
  float blank=box(vec2(dx,y-369.),vec2(175.,218.),17.);
  if(blank>0.){
