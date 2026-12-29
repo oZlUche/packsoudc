@@ -1,4 +1,4 @@
-# 普通升级选牌窗口 · 静态对照
+# 普通升级选牌窗口 · 静态对照与翻册试样
 
 > 设计已交件 · 2026-12-29 · Codex 视听 · 普通升级非全屏 A/B/C 设计，分支 `codex/ordinary-pick-study`。
 
@@ -12,7 +12,7 @@
 | [C 冒险者记录册](C.jpg) | 皮封、装订环与书签 | 收窄左侧页边，牌组靠近装订线 |
 | [C+A 羊皮纸记录册](CA.jpg) | 沿用 C 的皮封、装订环、书签与卡位 | 内页使用 A 的暖色羊皮纸，上下及右侧纸缘轻微加深 |
 
-只比较静态外观。所有试样均取消窗口内的等级进度条，仅展示普通三选一，未接入正式游戏。未处理额外操作栏、滚动、悬浮说明和多尺寸适配，未新增动画或音效。
+上表只比较静态外观。所有试样均取消窗口内的等级进度条，仅展示普通三选一，未接入正式游戏。未处理额外操作栏、滚动、悬浮说明和多尺寸适配，动画和音效另见下方翻册试样。
 
 从仓库根目录在独立的 Godot 用户目录运行预览，输出目录自行指定。
 
@@ -31,3 +31,20 @@ HOME="$(mktemp -d)" godot --path . --rendering-driver opengl3 --audio-driver Dum
 [整窗预览](woven.jpg) · [局部对照，上旧下新](woven.png)
 
 折带中央微微拱起，两端向后折回，金线随布面弯曲。文字两侧的小菱形沿用书签的图案。整条折带在卡片坐标中上移 6 像素，给背负的卷毯留出空隙。
+
+## 翻册试样
+
+[带声音的完整视频](journal.mp4) · [翻册音效](opening.wav)
+
+只在 C+A 和新版燕尾折带的组合下演示。封皮沿左缘转动，两张扉页错开 0.25 秒卷起。罗盘纹样从皮面烫金变为纸面水印。封皮和纸页使用分段投影，三张牌在原位随页面翻开露出。约 1.83 秒后翻页结束。仅供预览，未接入正式选牌流程。
+
+音效将 Sound 生成的翻书拟音分层调速，与项目已有的 bag_place_leather、bag_pick_leather、bag_land_light 混合。视频按 60 帧每秒从 Godot 逐帧导出，配入同一条 WAV，末帧延长 1.5 秒供查看。没有录入其他游戏声音。
+
+在仓库根目录执行以下命令可复现画面和音轨。
+
+```bash
+d=docs/plans/ordinary-pick
+out="$(mktemp -d)"
+HOME="$out" godot --path . --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --resolution 1600x900 -s "$PWD/$d/preview.gd" -- "$out" level zh movie
+ffmpeg -framerate 60 -i "$out/f%03d.jpg" -i "$d/opening.wav" -vf 'scale=in_range=full:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration=1.5' -af 'apad=whole_dur=3.52' -c:v libx264 -crf 15 -preset fast -c:a aac -b:a 192k -movflags +faststart "$out/journal.mp4"
+```

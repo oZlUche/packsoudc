@@ -1,5 +1,5 @@
 extends SceneTree
-## 普通升级静态对照。参数为输出目录、level、zh。
+## 普通升级对照。参数为输出目录、level、zh，可追加 movie 录制翻册。
 ## 存档写在自己的一份里
 
 const PREFIX := "user://ordinary_preview"
@@ -113,8 +113,61 @@ func _level() -> void:
 					card.add_child(tag)
 					tags.append(tag)
 				await _shot(style, 4)
+				if style == "woven" and OS.get_cmdline_user_args().has("movie"):
+					await _movie(art, p)
 				for tag in tags:
 					tag.queue_free()
 				await _wait(2)
 		art.queue_free()
 		await _wait(2)
+
+
+func _movie(art, p):
+	var dir = get_script().resource_path.get_base_dir()
+	var vp = SubViewport.new()
+	vp.size = Vector2i(1242, 614)
+	vp.transparent_bg = true
+	root.add_child(vp)
+	vp.add_child(load(dir + "/binding.gd").new())
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var lid = load(dir + "/turn.gd").new()
+	art.add_child(lid)
+	lid.z_index = 100
+	lid.cover = vp.get_texture()
+	var page = SubViewport.new()
+	page.size = Vector2i(1119, 539)
+	root.add_child(page)
+	page.add_child(load(dir + "/flyleaf.gd").new())
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
+	lid.paper = page.get_texture()
+	var pieces = [art] + p._cards.get_children()
+	var starts = []
+	for item in pieces:
+		starts.append(item.position)
+	await _wait(3)
+	var sound = AudioStreamPlayer.new()
+	root.add_child(sound)
+	sound.stream = AudioStreamWAV.load_from_file(
+		ProjectSettings.globalize_path(dir + "/opening.wav")
+	)
+	sound.play()
+	for frame in 121:
+		var t = frame / 60.0
+		lid.time = t
+		lid.queue_redraw()
+		for i in pieces.size():
+			pieces[i].position = (
+				starts[i]
+				+ (
+					Vector2.DOWN
+					* (58 * (1 - smoothstep(0, .2, t)) - 4 * sin(PI * smoothstep(.2, .34, t)))
+				)
+			)
+			pieces[i].modulate.a = smoothstep(.0, .13, t)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg("%s/f%03d.jpg" % [out, frame], .98)
+	lid.queue_free()
+	sound.queue_free()
+	page.queue_free()
+	vp.queue_free()
+	print("DONE MOVIE")
