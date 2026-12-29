@@ -799,6 +799,10 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var ink := Color.WHITE if tex == null or _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
 	var base_card := String(level.rules().card(cid).get("upgrade_of", ""))
 	var art := PickArt.new(String(cid), tex, ink, look, base_card)
+	if EarthHeavenPerk.SELECT_SLOTS.has(cid):
+		var item := EarthHeavenPerk.select_item(level, cid)
+		if item != null:
+			art.item_face = ShelfView.item_art(item)
 	var btn := make_card("Card%d" % i, press, level.title_of(cid), art)
 	if journal or not _small:
 		btn.add_child(_ribbon(cid))
