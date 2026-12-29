@@ -271,6 +271,24 @@ func axes_of(entry: Dictionary) -> Dictionary:
 	return out
 
 
+## 一份给的东西，一样一句：属性、轴层数、水果的回血、地方菜走图时的用处（吃下时的短提示用）
+func gives_of(entry: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var stats := stats_of(entry)
+	for s in stats:
+		out.append(Glossary.mod_text(StatModifier.make(s, StatModifier.Mode.ADD, float(stats[s]))))
+	var axes := axes_of(entry)
+	for a in axes:
+		out.append(EffectSays.axis(StringName(String(a)), int(axes[a])))
+	var regen := fruit_regen_of(entry)
+	if roundi(regen.x) > 0:
+		out.append(EffectSays.axis(StatAxes.REGEN_HP, roundi(regen.x)))
+	if roundi(regen.y) > 0:
+		out.append(EffectSays.axis(StatAxes.REGEN_HP_PCT, roundi(regen.y)))
+	out.append_array(DishRoad.lines(def_of(entry), entry.get("spent", {})))
+	return out
+
+
 ## 自然【食物翻倍】在不在（不在 = 1）
 func _double_factor() -> float:
 	var altar := AltarModule.of(_run)
