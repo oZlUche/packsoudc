@@ -71,6 +71,9 @@ func _stop() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if blocker != null and event.is_action_pressed("ui_accept"):
+	if blocker == null or not event.is_action_pressed("ui_accept"):
+		return
+	var top := ModalFocus.top_in(get_viewport())     # 上面盖着背包：回车归背包（CHK-1225-96）
+	if top == null or top.is_ancestor_of(self):
 		get_viewport().set_input_as_handled()
 		_stop()
