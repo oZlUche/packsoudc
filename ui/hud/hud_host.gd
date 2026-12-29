@@ -415,7 +415,7 @@ func _place_xp_bar() -> void:
 	xp.size = Vector2(size.x, xp.get_combined_minimum_size().y)
 	var bar := _bar()
 	if bar != null and xp.get_index() > bar.get_index():
-		move_child(xp, bar.get_index())     # 排在栏底下：日晷底座（栏皮画的）压在条上
+		move_child(xp, bar.get_index())     # 排在栏底下：独立日晷压在条上
 
 
 ## 一组的行（按 line 排好）与整组多大

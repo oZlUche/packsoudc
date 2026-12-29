@@ -55,7 +55,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	var wallet := host.widget(&"wallet")
 	t.eq(wallet.theme_type_variation, UiTheme.PANEL_HUD_CARVED, "栏里的件不套方格（473 排版 A）")
 	t.eq(UiTheme.tone_at(wallet), UiTheme.TONE_LIGHT, "浅底墨字")
-	t.eq(host.overhang(), 136.0, "栏往下伸到日晷下沿 136（告示卷排在它下面）")
+	t.eq(host.overhang(), 145.0, "栏往下伸到日晷下沿 145（告示卷排在它下面）")
 	host.layout.entry_of(&"wallet")["anchor"] = "top_left"
 	host.layout.entry_of(&"wallet")["offset"] = Vector2(0, 20)
 	host.arrange()
@@ -99,7 +99,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 
 
 static func frame_dial(t: TestCase, root: Window) -> void:
-	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 23，托座顶边贴着屏幕上缘），倒计时那件在栏里只画扇面 / 指针 / 轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
+	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 23，托座顶边贴着屏幕上缘），倒计时组件承载独立盘面、扇面、指针和轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)
@@ -147,7 +147,7 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 	var xp := host.widget(HudLayout.XP_BAR)
 	t.check(xp.visible and is_equal_approx(xp.size.x, HOST_SIZE.x) and xp.position.x == 0.0, "经验值条全屏宽（%s）" % xp.size)
 	t.check(is_equal_approx(xp.position.y, HudBarScript.design_height()) and is_equal_approx(xp.size.y, 8.0), "经验槽贴在栏下沿，热区与绘制同高（y %.0f，槽高 %.0f）" % [xp.position.y, xp.size.y])
-	t.check(xp.get_index() < bar.get_index() and xp.get_index() < cd.get_index(), "栏皮（日晷底座）与日晷都压在经验值条上面")
+	t.check(xp.get_index() < bar.get_index() and xp.get_index() < cd.get_index(), "横栏与独立日晷都压在经验值条上面")
 	host.layout.entry_of(&"countdown")["anchor"] = "top_left"
 	host.layout.entry_of(&"countdown")["offset"] = Vector2(0, 100)
 	host.arrange()

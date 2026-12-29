@@ -1,16 +1,8 @@
 ## 166（作者定）：顶端栏 —— 横贯顶部的一条底。它本身不写字：栏里摆什么由布局里锚在 `bar_left / bar_center / bar_right` 的条目决定（[HudHost] 排），
 ## 所以「摆读数」时照样能把东西拖进拖出、换槽，栏自己也能藏。大小由宿主定（整屏宽 × 栏高）；宿主把它排成第一个子节点，垫在栏里的组件下面
 ##
-## 235（作者 2026-10-22「按推荐来」）：石刻栏皮 —— 浅色石刻一整条，图与数值在 `hud/topbar/`（`topbar.json`）：
-## 中间平铺段从日晷底座左右两边往外铺、只铺在两头之间；正中下半圆日晷底座（刻度在图里，扇面 / 指针 / 轴心归倒计时那件画，
-## 底座下凸压在地图上、不占布局高度）；两头最后盖上去。两头是真按钮（[IconButton] 三态，热区是那块凸起的石块）：
-## 左 = 本局菜单（等同 Esc），右 = 背包（右槽的小背包钮并进来了）。按下发 [signal end_pressed]，接到所在屏的 `hud_end(side)`。
-## 两头不进 150 的布局（不能拖、不能藏）
-## 作者 10-22 13:31「两头的浮雕和下方边缘重合了，扩张顶端栏的下缘」：石面 86 → 100，回纹带挪到 y 87～95 整条贯通；
-## 两头石块与读数仍在 y 8～78（[method band_margins] 按石块上下沿算，不按石面居中）
-## 473（作者 2026-12-12：排版 A + 浅色石刻，GPT 画分件）：新皮在 `hud/topbar2/`，2 倍图按 `art_scale` 0.5 画 —— 石面 64 + 线脚 8，
-## 横栏从 x 0 起整条平铺；日晷贴着屏幕上缘（作者 12-25，`dial.top` 0）、和栏是同一块石头：刻度刻在石面上，晷面是凹进石面的浅盆，外缘一圈凸起的绳纹；两头不再是石块，是两颗圆钮（左菜单、右背包）；
-## 组与组之间用石柱分隔（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
+## 浅石横栏画上檐、柱子、两端按钮和读数底牌。独立日晷由倒计时组件承载，压在横栏与经验槽前。
+## 两端是本局菜单和背包，不进可拖动布局。两倍图按 topbar.json 的 art_scale 缩放。
 extends HudWidget
 
 ## 两头按下：[constant LEFT] / [constant RIGHT]
@@ -218,7 +210,7 @@ func _place_ends() -> void:
 		b.position = (Vector2(cx, c.y) - b.size * 0.5).round()
 
 
-## 绳纹原图顶部两行透明。略向上出血，盖住柱头与日晷底图的接缝。
+## 去掉原图顶部透明区，只露出绳纹下方约七成。
 func _draw_rope(k: float) -> void:
 	var m: Dictionary = _meta.get("rope", {})
 	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
@@ -228,17 +220,8 @@ func _draw_rope(k: float) -> void:
 	var ts := tex.get_size() * k * Vector2(1.25, 1.5)
 	var x := mid - ceilf(mid / ts.x) * ts.x
 	while x < size.x:
-		draw_texture_rect(tex, Rect2(Vector2(x, -2.0), ts), false)
+		draw_texture_rect(tex, Rect2(Vector2(x, -4.5), ts), false)
 		x += ts.x
-	var laurel := UiTheme.art_cached(SKIN + String(m.get("laurel", "laurel")))
-	if laurel == null:
-		return
-	var ls := laurel.get_size() * k * Vector2(1, 0.72)
-	var at := Rect2(Vector2(-float(m.get("laurel_half", 112)), float(m.get("laurel_y", 7.5)) - ls.y * 0.5), ls)
-	for side: float in [1.0, -1.0]:
-		draw_set_transform(Vector2(mid, 0.0), 0.0, Vector2(side, 1.0))
-		draw_texture_rect(laurel, at, false)
-	draw_set_transform(Vector2.ZERO)
 
 
 ## 石壁从上檐下方向内退，底部一道受光的斜面接回原有回纹。
@@ -248,7 +231,7 @@ func _shade_band(top: float, bottom: float, a: Color, b: Color) -> void:
 
 
 func _draw_recess() -> void:
-	_shade_band(6, 10, Color("392719f5"), Color("563820ed"))
+	_shade_band(5, 10, Color("392719f5"), Color("563820ed"))
 	_shade_band(10, 15, Color("563820ed"), Color("54341fb5"))
 	_shade_band(15, 31, Color("54341fb5"), Color("69432659"))
 	_shade_band(31, 56, Color("69432659"), Color("895c363b"))
@@ -260,10 +243,10 @@ func _draw_recess() -> void:
 func _draw_column(x: float, ionic: bool) -> void:
 	# 收细的浅刻柱身只留贴墙阴影，光暗集中在墙面和檐下。
 	var src := Rect2(80 if ionic else 0, 0, 80, 120)
-	draw_texture_rect_region(COLUMNS, Rect2(x - 14, 6, 28, 57), src)
+	draw_texture_rect_region(COLUMNS, Rect2(x - 14, 4, 28, 59), src)
 
 
-## 柱脚嵌入下沿斜面，最上层的绳纹连通两端。
+## 柱脚嵌入下沿斜面，柱头压在上檐下。
 func _draw() -> void:
 	var k := art_scale()
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
@@ -281,10 +264,6 @@ func _draw() -> void:
 	for x in _ionic:
 		_draw_column(x, true)
 	_draw_plates(k)
-	var dial := UiTheme.art_cached(SKIN + String(dial_meta().get("file", "dial_base")))
-	if dial != null:
-		var x0 := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 122))
-		draw_texture_rect(dial, Rect2(x0, float(dial_meta().get("top", 0)), dial.get_width() * k, dial.get_height() * k), false)
 	_draw_rope(k)
 	super()
 

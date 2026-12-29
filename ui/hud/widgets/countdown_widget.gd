@@ -13,7 +13,7 @@
 ## 作者 11-30（侵蚀提示 A）：侵蚀不再挂一行字在栏下，刻进日晷 —— 每次还没发生、落在倒计时之内的侵蚀推进刻一道红刻痕，
 ## 第一道刻痕之后的扇面蒙雾，每过一道深一级；快推进时下一道刻痕闪；全图了整块晷面蒙最深的雾。精确步数写在悬浮窗最后一行
 ##
-## 235：栏是石刻皮时，日晷是栏皮正中那块下半圆底座（刻度在图里，[code]hud_bar[/code] 画）；这件在栏里就只画走过的扇面、指针、轴心，
+## 日晷是顶栏前的独立图层。静态表盘作为背后精灵，扇面、指针、轴心与读数由本件绘制，
 ## 落在底座的轴心上（`topbar.json` 的 `dial`：180° 在左、90° 正下、0° 在右，y 朝下），停在晷面上开悬浮窗。拖出栏照旧是上面那枚小日规
 extends HudWidget
 
@@ -54,11 +54,17 @@ const PULSE_PERIOD := 1.0
 var _meta: Dictionary = {}
 ## 悬浮窗是不是这一件开的（开着时走一步只换字）
 var _tip_open: bool = false
+var _face := Sprite2D.new()
 
 
 func _init() -> void:
 	super()
 	_meta = UiTheme.art_meta(DIAL_DIR + "dial")
+	_face.name = "SundialFace"
+	_face.centered = false
+	_face.show_behind_parent = true
+	_face.visible = false
+	add_child(_face)
 	_text.visible = false
 
 
@@ -147,6 +153,20 @@ func _sync_size() -> void:
 		return
 	var box := get_theme_stylebox("panel")
 	custom_minimum_size = SIZE * _scale() + (box.get_minimum_size() if box != null else Vector2.ZERO)
+
+
+## 和指针共用轴心。拖出栏时隐藏大盘，恢复自带的小日规。
+func _place_face() -> void:
+	var bar := _skin_bar()
+	_face.visible = bar != null
+	if bar == null:
+		return
+	var d := _dial()
+	var p: Array = d.get("pivot", [122, 23])
+	_face.texture = UiTheme.art_cached(SKIN + String(d.get("file", "dial_base")))
+	_face.scale = Vector2.ONE * HudBarScript.art_scale()
+	_face.position = _skin_pivot(bar) - Vector2(float(p[0]), float(p[1]))
+	queue_redraw()
 
 
 ## 235：在石刻栏里时那条栏（不在栏里 / 栏藏着 = null）
@@ -276,7 +296,7 @@ func _draw_on_bar(pivot: Vector2) -> void:
 		var steps := maxi(2, int((180.0 - a) / 4.0) + 1)
 		for i in steps + 1:
 			var deg := deg_to_rad(lerpf(180.0, a, float(i) / float(steps)))
-			pts.append(pivot + Vector2(cos(deg), sin(deg)) * float(d.get("wash_radius", radius)))     # 作者 2026-12-29：染色铺到绳子边
+			pts.append(pivot + Vector2(cos(deg), sin(deg)) * float(d.get("wash_radius", radius)))     # 作者 2026-12-29：染色铺到铜环内缘
 		for part in _under_bar(pts, pivot):
 			draw_colored_polygon(part, wash)
 	_draw_erosion(pivot, radius, 1.0)     # 11-30：雾与红刻痕压在走过的扇面上、指针底下
@@ -476,7 +496,7 @@ func open_tip() -> void:
 	var at := global_position + Vector2(0, size.y)
 	if bar != null:     # 235：晷面底下
 		var r := float(_dial().get("face_radius", 102))
-		at = global_position + _skin_pivot(bar) + Vector2(-r, r + 6.0)
+		at = bar.global_position + Vector2(bar.call("dial_pivot").x - r, HudBarScript.dial_bottom() + 6.0)
 	tip.show_status(parts, at)
 	_tip_open = true
 
@@ -489,6 +509,8 @@ func close_tip() -> void:
 
 
 func _ready() -> void:
+	if host is HudHost:
+		(host as HudHost).arranged.connect(_place_face)
 	set_process(erosion_warning())
 	mouse_filter = _idle_mouse_filter()
 	mouse_entered.connect(open_tip)
