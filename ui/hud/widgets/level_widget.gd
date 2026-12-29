@@ -7,7 +7,7 @@ const BRASS := Color("e8b84a")
 const BRASS_DARK := Color("b9812c")
 const STAR_LINE := Color("5a3a18")
 const DOT := 18.0
-const DOT_RED := Color("c8302a")
+const DOT_RED := Color("a33021")
 
 var _star: Control
 
@@ -79,9 +79,15 @@ func refresh() -> void:
 
 func _draw_star() -> void:
 	var c := Vector2.ONE * STAR * 0.5
+	# 旧铜徽章的外圈与星芒共用一条明暗方向。
+	_star.draw_circle(c + Vector2.DOWN, 16.0, Color("f5e2bc"), true, -1, true)
+	_star.draw_circle(c, 16.0, STAR_LINE, true, -1, true)
+	_star.draw_circle(c, 14.8, BRASS_DARK, true, -1, true)
+	_star.draw_arc(c, 14.4, PI, TAU, 28, Color("ffe4a0"), 1.4, true)
+	_star.draw_circle(c, 12.8, Color("65442c"), true, -1, true)
 	var pts := PackedVector2Array()
 	for i in 10:
-		var r := STAR * (0.5 if i % 2 == 0 else 0.22)
+		var r := STAR * (0.40 if i % 2 == 0 else 0.18)
 		var a := -PI / 2.0 + PI * float(i) / 5.0
 		pts.append(c + Vector2(cos(a), sin(a)) * r)
 	_star.draw_colored_polygon(pts, BRASS)
@@ -89,7 +95,7 @@ func _draw_star() -> void:
 		if i % 2 == 0:
 			_star.draw_colored_polygon(PackedVector2Array([c, pts[i], pts[i + 1]]), BRASS_DARK)
 	pts.append(pts[0])
-	_star.draw_polyline(pts, STAR_LINE, 1.5, true)
+	_star.draw_polyline(pts, STAR_LINE, 1.0, true)
 
 
 func _draw() -> void:
@@ -97,8 +103,12 @@ func _draw() -> void:
 	var n := pending()
 	if n <= 0 or editing:
 		return
-	var center := Vector2(size.x - DOT * 0.35, DOT * 0.35)
-	draw_circle(center, DOT * 0.5, DOT_RED)
+	var center := Vector2(size.x, DOT * 0.25) if in_bar else Vector2(size.x - DOT * 0.35, DOT * 0.35)
+	var radius := DOT * 0.5
+	draw_circle(center + Vector2.DOWN, radius + 1.5, Color("61271a"), true, -1, true)
+	draw_circle(center, radius + 1.0, Color("e6bc73"), true, -1, true)
+	draw_circle(center, radius, DOT_RED, true, -1, true)
+	draw_arc(center, radius - 1.0, PI, TAU, 24, Color("e06942"), 1.2, true)
 	var f := UiPalette.cjk_font_bold()
 	var s := dot_text(n)
 	var px := 12 if s.length() == 1 else 10

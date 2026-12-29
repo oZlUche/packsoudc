@@ -5574,6 +5574,10 @@ const TEXT := {
 	"settings.verdict_state": {"zh": "战报里的评价：%s", "en": "Verdict in the report: %s"},
 	"settings.fades": {"zh": "换屏淡入", "en": "Screen fades"},
 	"settings.fades_state": {"zh": "换屏淡入：%s", "en": "Screen fades: %s"},
+	"settings.numerals": {"zh": "数字写法", "en": "Numerals"},
+	"settings.numerals_state": {"zh": "数字写法：%s", "en": "Numerals: %s"},
+	"settings.numerals_roman": {"zh": "罗马数字", "en": "Roman"},
+	"settings.numerals_arabic": {"zh": "阿拉伯数字", "en": "Arabic"},
 	"settings.dial_number": {"zh": "日晷读数", "en": "Sundial number"},
 	"settings.dial_number_state": {"zh": "日晷读数：%s", "en": "Sundial number: %s"},
 	"settings.dial_low": {"zh": "剩得少时显示", "en": "When running low"},
@@ -5863,7 +5867,8 @@ const TEXT := {
 	"canteen.roast_none": {"zh": "食材仓库里没有生肉", "en": "No raw meat in the pantry"},
 	"act.eat_food": {"zh": "吃", "en": "Eat"},     # 458 食物吃了才算
 	"food.eat_tip": {"zh": "吃下：饱腹度约 %d，带着不算", "en": "Eat for about %d Satiety. Carrying it gives no bonus."},
-	"food.ate": {"zh": "吃下%s：饱腹度 %d，%s", "en": "Ate %s: satiety %d, %s"},
+	"food.ate": {"zh": "吃下%s：饱腹度 %d", "en": "Ate %s: satiety %d"},
+	"food.ate_gives": {"zh": "，%s", "en": ", %s"},
 	"food.note_name": {"zh": "饱食·%s", "en": "Fed: %s"},
 	# GARDENER-02 园丁
 	"fungus.why_edge": {"zh": "前面到头了，长不出去", "en": "There is no room ahead to grow"},

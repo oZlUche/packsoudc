@@ -2530,6 +2530,7 @@ func close_pause_settings() -> void:
 		_pause_settings.queue_free()
 		_pause_settings = null
 	refresh_backdrop()     # 091：设置里可能换了底色
+	_refresh_hud()     # 日晷读数、数字写法可能改了
 	apply_debug_mode()     # 150 补 2：设置里可能开关了调试模式
 
 
@@ -3746,6 +3747,7 @@ func _open_pot() -> void:
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:
 	var b := _button(text, handler, 14, UiPalette.Tier.MINOR)     # 顶栏里的短键：最小一档，不比读数抢眼
+	HudBar.style_key(b)
 	b.tooltip_text = tip
 	_role_box.add_child(b)
 	return b
@@ -3916,6 +3918,7 @@ func _build_parts() -> void:
 	# 150：调试台抽屉（139）—— 箭头是一件部件，抽屉盖在右边；里面是「摆读数」。186：只在开发包里造（[DevGate]）
 	if DevGate.on():
 		_drawer = DevDrawer.new()
+		HudBar.style_key(_drawer.arrow)
 		_part(&"dev_drawer", _drawer.arrow)
 	# 作者 2026-10-12：提示行（章节、种子、在哪个点、操作说明，「布局已保存」这类回话）挪进调试台，不再是部件
 	_status = _wrapped("", 12, UiPalette.DIM, PART_WIDTH)
@@ -3929,7 +3932,7 @@ func _build_parts() -> void:
 	if UiTheme.has_art(HudBar.SKIN + "knob_replay"):
 		_replays_btn = IconButton.make_art(UiTheme.asset_root + HudBar.SKIN, "knob_replay", UiText.t("replays.open"),
 			UiText.t("replays.title") + "\n" + UiText.t("replays.open_tip"), open_book)
-		_replays_btn.art_scale = HudBar.art_scale()
+		HudBar.fit_knob(_replays_btn)
 	else:
 		_replays_btn = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"), open_book)
 	_part(&"replays_button", _replays_btn)
@@ -4202,7 +4205,7 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
-	var backdrop := PickBackdrop.new(panel, frame)     # 作者 12-27：质变铺满全屏，信仰的神殿、角色的石料
+	var backdrop := PickBackdrop.new(panel, frame, UiMotion.enabled(flow.settings))     # 作者 12-27：质变铺满全屏，信仰的神殿、角色的石料
 	_level_pick.add_child(backdrop)
 	_level_pick.move_child(backdrop, 0)
 	panel.layout_run = _run     # P07-1R：质变选牌时可拿本局背包试摆（入口由面板按 1M 的判断给）
@@ -4241,7 +4244,10 @@ func show_level_pick() -> bool:
 		panel.add_child(ybox)
 		_close_on_pick(lv, ybox)
 	if CoachOverlay.due(flow, LEVEL_COACH):
-		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
+		if not frame.visible:
+			frame.visibility_changed.connect(_show_level_coach, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		else:
+			_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
 
 

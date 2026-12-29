@@ -23,6 +23,12 @@ const LEVEL_NAMES := [
 	{"zh": "Ⅳ 商会", "en": "IV Merchant Guild"},
 	{"zh": "Ⅴ 拍卖行", "en": "V Auction House"},
 ]
+## 第 [param lv] 级的名字；设置里数字写法是阿拉伯时，前面那个数换成阿拉伯数字
+static func level_name(lv: int) -> String:
+	var s := UiText.pick(LEVEL_NAMES[lv])
+	return s if TextTemplate.roman_on else str(lv + 1) + s.substr(s.find(" "))
+
+
 ## 升到下一级要付多少（Ⅰ→Ⅱ 起）
 const COSTS: Array[int] = [500, 1500, 4000, 9000]
 const EXTRA_COST := 5000

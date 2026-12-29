@@ -9,7 +9,7 @@
 ## 作者 10-22 13:31「两头的浮雕和下方边缘重合了，扩张顶端栏的下缘」：石面 86 → 100，回纹带挪到 y 87～95 整条贯通；
 ## 两头石块与读数仍在 y 8～78（[method band_margins] 按石块上下沿算，不按石面居中）
 ## 473（作者 2026-12-12：排版 A + 浅色石刻，GPT 画分件）：新皮在 `hud/topbar2/`，2 倍图按 `art_scale` 0.5 画 —— 石面 64 + 线脚 8，
-## 横栏从 x 0 起整条平铺；日晷贴着屏幕上缘（作者 12-25，`dial.top` 0）、和栏是同一块石头：麦穗和刻度刻在石面上，晷面是凹进石面的浅盆（左上内阴影、右下亮边），栏下鼓出一圈同色的石边；两头不再是石块，是两颗圆钮（左菜单、右背包）；
+## 横栏从 x 0 起整条平铺；日晷贴着屏幕上缘（作者 12-25，`dial.top` 0）、和栏是同一块石头：刻度刻在石面上，晷面是凹进石面的浅盆，外缘一圈凸起的绳纹；两头不再是石块，是两颗圆钮（左菜单、右背包）；
 ## 组与组之间一道竖刻槽（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
 extends HudWidget
 
@@ -47,7 +47,7 @@ func _init() -> void:
 		var b := IconButton.make_art(UiTheme.asset_root + SKIN, String(files.get(String(side), "knob_" + String(side))),
 			UiText.t("map.menu_end" if side == LEFT else "map.bag"), menu if side == LEFT else bag, func(): end_pressed.emit(side))
 		b.name = "End_" + String(side)
-		b.art_scale = art_scale()
+		fit_knob(b)
 		if not b.has_art():
 			b.custom_minimum_size = Vector2.ONE * end_size()
 		box.add_child(b)
@@ -107,7 +107,7 @@ static func end_size() -> float:
 ## 圆钮中心离屏边多远
 static func _end_center() -> Vector2:
 	var e: Dictionary = skin().get("ends", {})
-	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 32)))
+	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 35)))
 
 
 ## 栏里的组左右各让多宽：圆钮外沿 + 间隙
@@ -136,7 +136,7 @@ static func dial_bottom() -> float:
 ## 日晷轴心（栏的坐标）
 func dial_pivot() -> Vector2:
 	var d: Dictionary = _meta.get("dial", {})
-	var p: Array = d.get("pivot", [122, 16])
+	var p: Array = d.get("pivot", [122, 23])
 	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 122)) + float(p[0]), float(d.get("top", 0)) + float(p[1]))
 
 
@@ -214,7 +214,36 @@ func _place_ends() -> void:
 		b.position = (Vector2(cx, c.y) - b.size * 0.5).round()
 
 
-## 横栏整条平铺 → 竖刻槽 → 日晷底座（2 倍图按 [method art_scale] 缩着画）；两头是子节点，画在上面
+## 作者 2026-12-29：贴着屏幕上缘一条凸起的绳纹，到日晷两侧拐下来沿外缘绕一圈（拐弯和绕晷那段画在日晷底座图里，两头的花对得上）；
+## 桂叶填满绳子围出的那一条，茎尾压在绳子底下，左右对称
+func _draw_rope(k: float) -> void:
+	var m: Dictionary = _meta.get("rope", {})
+	var tex := UiTheme.art_cached(SKIN + String(m.get("file", "rope"))) if not m.is_empty() else null
+	if tex == null:
+		return
+	var mid := roundf(size.x * 0.5)
+	var bend := float(m.get("bend_half", 121))
+	var ts := tex.get_size() * k     # 图顶 = 屏幕上缘，下面留着影子
+	var x := mid - bend
+	while x > 0.0:
+		x -= ts.x
+		draw_texture_rect(tex, Rect2(Vector2(x, 0.0), ts), false)
+	x = mid + bend
+	while x < size.x:
+		draw_texture_rect(tex, Rect2(Vector2(x, 0.0), ts), false)
+		x += ts.x
+	var laurel := UiTheme.art_cached(SKIN + String(m.get("laurel", "laurel")))
+	if laurel == null:
+		return
+	var ls := laurel.get_size() * k
+	var at := Rect2(Vector2(-float(m.get("laurel_half", 112)), float(m.get("laurel_y", 7.5)) - ls.y * 0.5), ls)
+	for side: float in [1.0, -1.0]:
+		draw_set_transform(Vector2(mid, 0.0), 0.0, Vector2(side, 1.0))
+		draw_texture_rect(laurel, at, false)
+	draw_set_transform(Vector2.ZERO)
+
+
+## 横栏整条平铺 → 上缘绳纹 → 竖刻槽 → 日晷底座（2 倍图按 [method art_scale] 缩着画）；两头是子节点，画在上面
 func _draw() -> void:
 	var k := art_scale()
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
@@ -226,6 +255,7 @@ func _draw() -> void:
 			var w := minf(tw, size.x - x)
 			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w / k, tile.get_height()))
 			x += tw
+	_draw_rope(k)
 	var dm: Dictionary = _meta.get("divider", {})
 	var div := UiTheme.art_cached(SKIN + String(dm.get("file", "divider"))) if not dm.is_empty() else null
 	if div != null:
@@ -238,3 +268,53 @@ func _draw() -> void:
 		var x0 := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 122))
 		draw_texture_rect(dial, Rect2(x0, float(dial_meta().get("top", 0)), dial.get_width() * k, dial.get_height() * k), false)
 	super()
+
+
+static var _key_theme: Theme
+
+
+## 角色短键和抽屉沿用两端浮雕的切角与石色，按下时翻转上下沿的明暗。
+static func style_key(button: Button) -> void:
+	if _key_theme == null:
+		_key_theme = _make_key_theme()
+	button.theme = _key_theme
+
+
+static func _make_key_theme() -> Theme:
+	var t := Theme.new()
+	t.set_type_variation(UiTheme.BUTTON_DIM, "Button")
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var down: bool = state in ["pressed", "hover_pressed"]
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("c5a67c") if down else (Color("fff0c8") if state == "hover" else Color("ecd9b6"))
+		box.border_color = Color("886344")
+		box.set_border_width_all(1)
+		box.border_width_top = 3 if down else 1
+		box.border_width_bottom = 1 if down else 3
+		box.set_corner_radius_all(7)
+		box.corner_detail = 1
+		box.set_content_margin_all(7)
+		box.content_margin_top = 7 if down else 5
+		box.content_margin_bottom = 5 if down else 7
+		t.set_stylebox(state, UiTheme.BUTTON_DIM, box)
+		var ink := Color("90795c") if state == "disabled" else Color("503521")
+		t.set_color("font_" + state + "_color" if state != "normal" else "font_color", UiTheme.BUTTON_DIM, ink)
+	return t
+
+
+## 菜单、回放、背包两侧的铜钉与成长石牌的菱形刻纹呼应。
+static func fit_knob(button: IconButton) -> void:
+	button.art_scale = art_scale()
+	if button.has_art():
+		button.draw.connect(_draw_studs.bind(button))
+
+
+static func _draw_studs(button: IconButton) -> void:
+	var center := button.size * 0.5
+	if button.state() == "_pressed":
+		center.y += 2.0
+	for side: float in [-1.0, 1.0]:
+		var c := center + Vector2(side * 18.0, 0)
+		button.draw_colored_polygon(PackedVector2Array([c + Vector2.LEFT * 2, c + Vector2.UP * 3,
+			c + Vector2.RIGHT * 2, c + Vector2.DOWN * 3]), Color("86522e"))
+		button.draw_circle(c, 1.0, Color("f6ca7e"), true, -1, true)

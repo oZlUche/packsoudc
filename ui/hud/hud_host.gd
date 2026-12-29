@@ -329,11 +329,8 @@ func arrange() -> void:
 			if String(groups[key]["anchor"]) == HudLayout.BAR_GROWTH:
 				_place_group(groups[key], growth, HudLayout.BAR_ANCHORS[HudLayout.BAR_GROWTH], cut_gap if not HudBarScript.plate_meta().is_empty() else 0.0)
 		if bar.has_method("set_dividers"):
-			var plates := _plates_for(groups)
-			if not plates.is_empty():     # 有石牌：件与件已经分开，只留右边按钮前面那道刻槽
-				cuts = cuts.filter(func(x: float) -> bool: return x > size.x * 0.5)
 			bar.call("set_dividers", cuts)
-			bar.call("set_plates", plates)
+			bar.call("set_plates", _plates_for(groups))
 	_place_xp_bar()
 	# 再摆右边那一条，量出它占多宽；其余的在剩下那块里摆
 	_right = 0.0
@@ -351,7 +348,7 @@ func arrange() -> void:
 	arranged.emit()
 
 
-## 左槽与成长组里每件读数一块石牌（右槽是按钮，自己有底；空着的信仰槽不垫）
+## 左槽读数直接刻在石面上，成长组保留石牌（右槽是按钮，自己有底；空着的信仰槽不垫）
 func _plates_for(groups: Dictionary) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var m := HudBarScript.plate_meta()
@@ -360,7 +357,7 @@ func _plates_for(groups: Dictionary) -> Array[Rect2]:
 	var pad := float(m.get("pad", 10))
 	var high := float(m.get("height", 48))
 	for g in groups.values():
-		if String(g["anchor"]) not in ["bar_left", HudLayout.BAR_GROWTH]:
+		if String(g["anchor"]) != HudLayout.BAR_GROWTH:
 			continue
 		for ws in (g["lines"] as Dictionary).values():
 			for w in ws:

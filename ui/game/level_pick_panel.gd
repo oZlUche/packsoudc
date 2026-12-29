@@ -8,6 +8,8 @@ extends VBoxContainer
 signal done()
 ## 换了背景（[member look]、[member grand]）
 signal dressed()
+signal relief_changed(active: bool)
+var carved_trio := false
 
 ## P07-1R：「用背包试摆」那一行的字（局部双语）
 const LAYOUT_TEXT := {
@@ -115,6 +117,7 @@ var look := &""
 var grand := false
 var _head_room: Control
 var _middle: ScrollContainer
+var _row_layout: VBoxContainer
 var _reroll: Button
 var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
@@ -161,6 +164,7 @@ func _init(p_level: LevelModule) -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(scroll)
 	var middle := UiTheme.vbox(14)
+	_row_layout = middle
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -410,7 +414,32 @@ func _lay_cards() -> void:
 	var n := _cards.get_child_count()
 	_cards.per_row = ROW if not _small or n <= 5 else ceili(n / 2.0)
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
+	var trio := look == PickBackdrop.STARS and n == 3 and not _small and not _advance_open
+	_row_layout.alignment = BoxContainer.ALIGNMENT_BEGIN if trio else BoxContainer.ALIGNMENT_CENTER
+	_put_note(trio)
+	if trio:
+		_head_room.show()
+		_head_room.custom_minimum_size.y = 90
+		_cards.gap = 160
+	carved_trio = trio
+	if trio:
+		for btn in _cards.get_children():
+			if not btn.has_node("StoneFace"):
+				carved_trio = false
+				break
+	if carved_trio:
+		for btn in _cards.get_children():
+			btn.get_node("StoneFace").use_carved_frame()
+	relief_changed.emit(carved_trio)
 	_align.call_deferred()
+
+
+## 提示平常在牌上面。三块石碑的凹槽位置固定，提示会把牌推下去，挪到牌和键中间（CHK-1225-99）
+func _put_note(below: bool) -> void:
+	var plate := _note.get_parent()
+	move_child(plate, _title.get_parent().get_index() + 1)
+	if below:
+		move_child(plate, _middle.get_index())
 
 
 ## 每一页定好字号
@@ -499,6 +528,8 @@ func _drop_cards() -> void:
 func _dress(p_look: StringName) -> void:
 	look = p_look
 	steps.night = look == PickBackdrop.STARS
+	if steps.night:
+		steps.hide()
 	_head_room.visible = look != &"" and not grand
 	_head_room.custom_minimum_size.y = PickBackdrop.GABLE if look == PickBackdrop.TEMPLE else PickBackdrop.SKY
 	custom_minimum_size = PAGE_ROW if look == &"" else Vector2(PAGE_ROW.x, LOOK_H)
@@ -578,6 +609,8 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 	btn.set_meta(&"advance_indices", _advance_dirs.duplicate())
 	if not _small:
 		btn.add_child(_ribbon(cid))
+	if look == PickBackdrop.STARS:
+		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""), ribbon_text(level, cid))
 	var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
 	if not scavenger:
 		raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
@@ -663,9 +696,13 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 			choose(i)
 	var tex := _icon_of(cid)
 	var ink := Color.WHITE if tex == null or _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
-	var btn := make_card("Card%d" % i, press, level.title_of(cid), PickArt.new(String(cid), tex, ink, look))
+	var base_card := String(level.rules().card(cid).get("upgrade_of", ""))
+	var art := PickArt.new(String(cid), tex, ink, look, base_card)
+	var btn := make_card("Card%d" % i, press, level.title_of(cid), art)
 	if not _small:
 		btn.add_child(_ribbon(cid))
+	if look == PickBackdrop.STARS:
+		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""), ribbon_text(level, cid))
 	var held := _held_text(cid)
 	if held != "":
 		_hold_mark(btn, held)
@@ -934,6 +971,8 @@ func _clear_cards() -> void:
 	grand = false
 	_cards.per_row = ROW
 	_cards.gap = CARD_GAP
+	_row_layout.alignment = BoxContainer.ALIGNMENT_CENTER     # 三块石碑靠上摆，小页居中（CHK-1225-97）
+	_put_note(false)
 	_title.visible = true     # CHK-1225-64：这几页的标题、说明平时藏着，要露出来
 	_note.visible = true
 	_dress(&"")     # 二级选项是字和小棋盘，回到石板上看得清

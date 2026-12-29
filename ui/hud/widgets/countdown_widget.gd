@@ -256,7 +256,7 @@ func _draw_number(pivot: Vector2, drop: float, px: int) -> void:
 	var font := get_theme_default_font()
 	if font == null:
 		return
-	var num := str(_cd().left())
+	var num := TextTemplate.roman_letters(_cd().left())     # 作者 2026-12-29：罗马数字，跟设置「数字写法」
 	var w := font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var at := Vector2(pivot.x - w * 0.5, pivot.y + drop * NUMBER_DROP + px * 0.35).round()
 	draw_string_outline(font, at, num, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiTheme.OUTLINE_SIZE + 2, UiTheme.OUTLINE_COLOR)
@@ -276,7 +276,7 @@ func _draw_on_bar(pivot: Vector2) -> void:
 		var steps := maxi(2, int((180.0 - a) / 4.0) + 1)
 		for i in steps + 1:
 			var deg := deg_to_rad(lerpf(180.0, a, float(i) / float(steps)))
-			pts.append(pivot + Vector2(cos(deg), sin(deg)) * radius)
+			pts.append(pivot + Vector2(cos(deg), sin(deg)) * float(d.get("wash_radius", radius)))     # 作者 2026-12-29：染色铺到绳子边
 		for part in _under_bar(pts, pivot):
 			draw_colored_polygon(part, wash)
 	_draw_erosion(pivot, radius, 1.0)     # 11-30：雾与红刻痕压在走过的扇面上、指针底下
@@ -385,9 +385,10 @@ func _draw_band(pivot: Vector2, radius: float, up: float, from: float, to: float
 	var c := EROSION_FOG
 	c.a = alpha
 	var steps := maxi(2, int((from - to) / 4.0) + 1)
+	var outer := float(_dial().get("wash_radius", radius * FOG_OUT)) if up > 0.0 else radius * FOG_OUT     # 栏里：雾也铺到晷边
 	var pts := PackedVector2Array()
 	for i in steps + 1:
-		pts.append(pivot + _dir(lerpf(from, to, float(i) / float(steps)), up) * radius * FOG_OUT)
+		pts.append(pivot + _dir(lerpf(from, to, float(i) / float(steps)), up) * outer)
 	for i in steps + 1:
 		pts.append(pivot + _dir(lerpf(to, from, float(i) / float(steps)), up) * radius * FOG_IN)
 	for part in (_under_bar(pts, pivot) if up > 0.0 else [pts]):

@@ -1,4 +1,4 @@
-## 选牌的卡面图（作者 12-28：「给未来的卡面图片预留位置」）。有 `assets/ui/level/face_<牌 id>.png` 就铺满，
+## 选牌的卡面图（作者 12-28：「给未来的卡面图片预留位置」）。有 `assets/ui/level/face_<牌 id>.png` 就显示，
 ## 多出来的从四边裁；还没画的在纸上画这张牌的图标
 class_name PickArt
 extends Control
@@ -10,21 +10,29 @@ const LINE := Color(1.0, 0.92, 0.70, 0.45)
 const CUTOUT := preload("res://ui/widgets/pick_cutout.tres")
 const IVORY_FACES := [
 	"card_carry", "card_next_search", "card_regen", "card_rest", "card_vitality",
-	"god_earth_dig", "god_earth_light", "god_earth_myriad", "god_earth_pillar",
-	"god_earth_practice", "god_earth_rock", "god_earth_train",
+	"god_earth_dig",
 ]
 const MEDAL := 0.56     # 占位的圆章占短边几成
 const ICON := 0.67     # 图标占圆章几成
 
 ## 牌名遮住下沿多高：占位的圆章放在露出来的那块正中
 var covered := 0.0
+var _framed := true
+var _upgraded := false
+var _temple := false
 var _face: Texture2D
 var _icon: Texture2D
 var _icon_ink := Color.WHITE
 
 
-func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName) -> void:
+func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName, base_card: String = "") -> void:
 	name = "Art"
+	_framed = _look != PickBackdrop.STARS
+	# 神殿内的升级牌沿用原牌插画，以双层金菱标明进阶。
+	_temple = _look == PickBackdrop.TEMPLE
+	if _temple and base_card != "" and not UiTheme.has_art(FACE % card_id):
+		card_id = base_card
+		_upgraded = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if UiTheme.has_art(FACE % card_id):
 		_face = UiTheme.art_cached(FACE % card_id)
@@ -38,16 +46,29 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	if _face != null:
 		var full := _face.get_size()
-		var part := size / maxf(size.x / full.x, size.y / full.y)
-		draw_texture_rect_region(_face, r, Rect2((full - part) * 0.5, part))
+		# 开局六列的窄牌也保留插画两侧的留白。
+		var scale_x := size.x / full.x
+		var scale_y := size.y / full.y
+		if _temple and scale_x < scale_y:
+			var fit := full * scale_x
+			draw_texture_rect(_face, Rect2((size - fit) * 0.5, fit), false)
+		else:
+			var part := size / maxf(scale_x, scale_y)
+			draw_texture_rect_region(_face, r, Rect2((full - part) * 0.5, part))
 	else:
 		var side := minf(size.x, size.y) * MEDAL
 		_centered(UiTheme.art_cached(LevelPickPanel.ART_MEDALLION), Vector2.ONE * side, Color.WHITE)
 		if _icon != null:
 			var most := _icon.get_size()
 			_centered(_icon, most * (side * ICON / maxf(most.x, most.y)), _icon_ink)
+	if not _framed:
+		return
 	draw_rect(r.grow(-5.0), LINE, false, 1.0)
 	draw_rect(r, INK, false, 2.0)
+	if _upgraded:
+		var at := Vector2(0.90 * size.x, 0.10 * size.y)
+		PickCardTrim.diamond(self, at, size.x * 0.063, INK, Color("cb933a"))
+		PickCardTrim.diamond(self, at, size.x * 0.036, Color("edb850"), Color("fff0b0"))
 
 
 func _centered(tex: Texture2D, wide: Vector2, color: Color) -> void:

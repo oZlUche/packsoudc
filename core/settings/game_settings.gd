@@ -78,6 +78,13 @@ var stele_numeral_picked: bool = false
 var battle_log_open: bool = true
 ## 局内界面布局方案 §4.1：日晷上一直刻着剩余数（默认关 = 剩得少时才刻，平时停上去看悬浮窗）
 var dial_number_always: bool = false
+## 作者 2026-12-29：界面上写罗马数字的地方用罗马（默认）还是阿拉伯。只管原来就写罗马数字的那些（日晷、契约、倍速、法杖轮读……）。
+## 军功碑另有自己的点按切换（[member stele_roman]），拨成阿拉伯时它跟着变
+var roman_numerals: bool = true:
+	set(v):
+		roman_numerals = v
+		if not v:
+			stele_roman = false
 ## 作者 2026-11-21：地图左下的图例放下着（默认放下；点「图例」像卷轴一样卷起）
 var legend_open: bool = true
 ## 作者 11-27（确认清单 85 A）：地图左上那块石板的「状态」「委托」两节各自展开着没有（默认展开；点节标题右边的圆钮收起，下一局照旧）
@@ -129,7 +136,7 @@ var p07_encounter: bool = false
 const P07_SWITCHES: Array[String] = ["p07_faith_runs", "p07_encounter"]
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "first_hints", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "seen_slow", "status_open", "commissions_open", "damage_meter_open", "battle_report_grow", "battle_verdict", "expedition_bags", "p06_entrust",
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "first_hints", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "roman_numerals", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "seen_slow", "status_open", "commissions_open", "damage_meter_open", "battle_report_grow", "battle_verdict", "expedition_bags", "p06_entrust",
 	"earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout",
 	"p07_faith_runs", "p07_encounter"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
@@ -184,6 +191,7 @@ func to_dict() -> Dictionary:
 		"stele_numeral_picked": stele_numeral_picked,
 		"battle_log_open": battle_log_open,
 		"dial_number_always": dial_number_always,
+		"roman_numerals": roman_numerals,
 		"legend_open": legend_open,
 		"status_open": status_open,
 		"commissions_open": commissions_open,

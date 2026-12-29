@@ -164,6 +164,7 @@ var settings_path: String = GameSettings.DEFAULT_PATH
 var settings: GameSettings = GameSettings.new():
 	set(v):
 		settings = v
+		_sync_numerals()
 		_sync_pace()
 ## 玩家基线（4.2）。角色系统之前由持有方统一给；null = 编译器默认
 var player_baseline: CombatantBaseline = null
@@ -3886,6 +3887,7 @@ func names_revealed() -> bool:
 
 
 func save_settings() -> bool:
+	_sync_numerals()
 	return settings != null and settings.save_to(settings_path) == OK
 
 
@@ -5819,6 +5821,11 @@ func _sync_pace() -> void:
 	if meta != null:
 		meta.pace_off = settings != null and settings.unlock_all
 		Pace.sync(meta)
+
+
+## 设置「数字写法」告诉写数字的那一处（它不认识设置）
+func _sync_numerals() -> void:
+	TextTemplate.roman_on = settings == null or settings.roman_numerals
 
 
 ## 走完一趟主图记一次；结算过的不再记。小型区域这一趟才露面的，那几张补上「新图」的提示

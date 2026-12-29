@@ -34,7 +34,7 @@ static func _host(root: Window, screen: Control) -> Array:
 
 
 static func frame_skin(t: TestCase, root: Window) -> void:
-	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 72（石面 64 + 线脚 8）；组左右各让 80（圆钮外沿 + 16）、在圆钮上下沿 4～60 之间居中；栏里的件不套方格；两头是 56 的圆钮，中心离屏边 36")
+	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 72（石面 64 + 线脚 8）；组左右各让 80（圆钮外沿 + 16）、在圆钮上下沿 7～63 之间居中；栏里的件不套方格；两头是 56 的圆钮，中心离屏边 36")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)
@@ -50,8 +50,8 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	t.eq(bar.get_theme_stylebox("panel").get_class(), "StyleBoxEmpty", "栏的底空着（皮由栏自己画）")
 	var vit := host.widget(&"vitality")
 	t.check(absf(vit.position.x - 80.0) < 0.5, "心从 x 80 开始（%s）" % vit.position.x)
-	t.check(absf(vit.position.y + vit.size.y * 0.5 - 32.0) <= 1.0, "左组和圆钮一条中线 y 32（%s）" % (vit.position.y + vit.size.y * 0.5))
-	t.eq(host._bar_frame(), Rect2(80, 4, HOST_SIZE.x - 160.0, 56), "栏里排组的那块：x 80 ～ 屏宽 − 80，y 4 ～ 60")
+	t.check(absf(vit.position.y + vit.size.y * 0.5 - 35.0) <= 1.0, "左组和圆钮一条中线 y 35（%s）" % (vit.position.y + vit.size.y * 0.5))
+	t.eq(host._bar_frame(), Rect2(80, 7, HOST_SIZE.x - 160.0, 56), "栏里排组的那块：x 80 ～ 屏宽 − 80，y 7 ～ 63")
 	var wallet := host.widget(&"wallet")
 	t.eq(wallet.theme_type_variation, UiTheme.PANEL_HUD_CARVED, "栏里的件不套方格（473 排版 A）")
 	t.eq(UiTheme.tone_at(wallet), UiTheme.TONE_LIGHT, "浅底墨字")
@@ -68,17 +68,17 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	var right: IconButton = bar.call("end_button", HudBarScript.RIGHT)
 	t.check(left != null and right != null and left.has_art(), "两头是按钮，左头是菜单圆钮的图（背包圆钮等第二批图）")
 	var plates: Array[Rect2] = bar.call("plates")
-	t.check(plates.any(func(r: Rect2) -> bool: return r.encloses(vit.get_rect())), "体力底下垫着一块牌（%s）" % [plates])
+	t.check(not plates.any(func(r: Rect2) -> bool: return r.intersects(vit.get_rect())), "体力直接嵌在石面上（%s）" % [plates])
 	for i in range(1, plates.size()):
 		t.check(plates[i].position.x >= plates[i - 1].end.x, "牌与牌不叠（%s，%s）" % [plates[i - 1], plates[i]])
-	t.check((bar.call("dividers") as Array).all(func(x: float) -> bool: return x > HOST_SIZE.x * 0.5), "有牌以后左边不再画竖刻槽（%s）" % [bar.call("dividers")])
+	t.check((bar.call("dividers") as Array).any(func(x: float) -> bool: return x < HOST_SIZE.x * 0.5), "左边读数之间画竖刻槽（%s）" % [bar.call("dividers")])
 	if left == null or right == null:
 		host.queue_free()
 		screen.queue_free()
 		return
-	t.eq([left.global_position, right.global_position], [Vector2(8, 4), Vector2(HOST_SIZE.x - 64.0, 4.0)], "两头圆钮中心离屏边 36、y 32")
-	t.eq(bar.call("end_rect", HudBarScript.LEFT), Rect2(8, 4, 56, 56), "左头能点的那块 = 圆钮")
-	t.eq(bar.call("end_rect", HudBarScript.RIGHT), Rect2(HOST_SIZE.x - 64.0, 4, 56, 56), "右头能点的那块 = 圆钮")
+	t.eq([left.global_position, right.global_position], [Vector2(8, 7), Vector2(HOST_SIZE.x - 64.0, 7.0)], "两头圆钮中心离屏边 36、y 35")
+	t.eq(bar.call("end_rect", HudBarScript.LEFT), Rect2(8, 7, 56, 56), "左头能点的那块 = 圆钮")
+	t.eq(bar.call("end_rect", HudBarScript.RIGHT), Rect2(HOST_SIZE.x - 64.0, 7, 56, 56), "右头能点的那块 = 圆钮")
 	var normal := left.icon
 	left._set_hover(true)
 	var hover := left.icon
@@ -99,7 +99,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 
 
 static func frame_dial(t: TestCase, root: Window) -> void:
-	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 16，托座顶边贴着屏幕上缘），倒计时那件在栏里只画扇面 / 指针 / 轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
+	t.begin("235 / 473 · 下半圆日晷：底座在栏正中（轴心 800, 23，托座顶边贴着屏幕上缘），倒计时那件在栏里只画扇面 / 指针 / 轴心；180° 在左、90° 正下、0° 在右；晷面算停在这件上；拖出栏回小日规")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)
@@ -120,10 +120,10 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 		host.queue_free()
 		screen.queue_free()
 		return
-	t.eq(bar.call("dial_pivot"), Vector2(800, 16), "轴心在栏正中、y 16")
+	t.eq(bar.call("dial_pivot"), Vector2(800, 23), "轴心在栏正中、y 23")
 	t.eq(cd.theme_type_variation, UiTheme.PANEL_BARE, "栏里的日晷不带凹槽（画在栏皮的晷面上）")
 	var lim := cdm.limit()
-	var cases := [[0, Vector2(800 - 96, 16)], [lim / 2.0, Vector2(800, 112)], [lim, Vector2(800 + 96, 16)]]
+	var cases := [[0, Vector2(800 - 96, 23)], [lim / 2.0, Vector2(800, 119)], [lim, Vector2(800 + 96, 23)]]
 	for cs in cases:
 		run.travel.clock.total = int(cs[0])
 		cd.refresh()
@@ -132,8 +132,8 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 			continue     # 奇数步数取不到正一半
 		t.check(tip.distance_to(cs[1]) < 1.0, "用掉 %s / %d：指针尖在 %s（%s）" % [cs[0], lim, cs[1], tip])
 	t.check(cd._has_point(Vector2(800, 96) - cd.global_position), "晷面下半圆算停在日晷上")
-	t.check(not cd._has_point(Vector2(800, 126) - cd.global_position), "晷面外不算")
-	t.eq(host.rect_of(&"countdown"), Rect2(800 - 104, 16, 208, 104), "教程指整块晷面")
+	t.check(not cd._has_point(Vector2(800, 133) - cd.global_position), "晷面外不算")
+	t.eq(host.rect_of(&"countdown"), Rect2(800 - 104, 23, 208, 104), "教程指整块晷面")
 	run.travel.clock.total = 0
 	cd.refresh()
 	cd.open_tip()
@@ -146,7 +146,7 @@ static func frame_dial(t: TestCase, root: Window) -> void:
 		"等级格在日晷右边（%.0f，日晷右沿 %.0f）" % [lw.position.x, cd_right])
 	var xp := host.widget(HudLayout.XP_BAR)
 	t.check(xp.visible and is_equal_approx(xp.size.x, HOST_SIZE.x) and xp.position.x == 0.0, "经验值条全屏宽（%s）" % xp.size)
-	t.check(xp.position.y > 0.0 and xp.position.y <= bar.size.y, "经验值条贴在栏下沿（y %.0f，栏高 %.0f）" % [xp.position.y, bar.size.y])
+	t.check(is_equal_approx(xp.position.y, HudBarScript.design_height()) and is_equal_approx(xp.size.y, 8.0), "经验槽贴在栏下沿，热区与绘制同高（y %.0f，槽高 %.0f）" % [xp.position.y, xp.size.y])
 	t.check(xp.get_index() < bar.get_index() and xp.get_index() < cd.get_index(), "栏皮（日晷底座）与日晷都压在经验值条上面")
 	host.layout.entry_of(&"countdown")["anchor"] = "top_left"
 	host.layout.entry_of(&"countdown")["offset"] = Vector2(0, 100)

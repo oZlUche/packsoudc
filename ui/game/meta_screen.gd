@@ -70,6 +70,7 @@ var _tech_spins: Dictionary = {}
 var _pages: Dictionary = {}
 var _tab_btns: Dictionary = {}
 var _settings_text_size: StringName = &""
+var _settings_roman := true
 var _tab: String = ""
 ## 262：设施页（内部归在 "logistics" 下）翻着哪一页，照存档里记的；页名 → 快捷导航里那颗键
 var _sub: String = CampPages.FIRST
@@ -2683,6 +2684,7 @@ func system_settings() -> void:
 	if _sys_menu == null or _sys_settings != null:
 		return
 	_settings_text_size = flow.settings.text_size
+	_settings_roman = flow.settings.roman_numerals
 	_sys_settings = _embed_in_system(SettingsScreenScript, GameFlow.Screen.SETTINGS, {}, close_system_settings)
 
 
@@ -2693,7 +2695,7 @@ func close_system_settings() -> void:
 	_sys_settings.queue_free()
 	_sys_settings = null
 	refresh_backdrop()     # 设置里可能换了底色
-	if flow.settings.text_size != _settings_text_size:
+	if flow.settings.text_size != _settings_text_size or flow.settings.roman_numerals != _settings_roman:
 		# 自绘字号和控件覆写不会随主题自动改，保留会话选择再重建基地。
 		remake_requested.emit({"tab": _sub if _tab == "logistics" else _tab, "warehouse_page": _deck.right.current(), "last_logistics_sub": _sub,
 			"commission_sub": _commissions.sub() if _commissions != null else "story",

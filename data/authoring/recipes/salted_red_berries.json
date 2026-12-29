@@ -1,0 +1,17 @@
+{
+  "id": "salted_red_berries",
+  "display_name": "盐渍红果",
+  "display_names": {
+    "en": "Salted Red Berries"
+  },
+  "inputs": [
+    "red_berry_cluster",
+    "raw_salt"
+  ],
+  "output": "salted_red_berries",
+  "adjacent": true,
+  "note": "把粗盐块拖到红果串上。",
+  "notes": {
+    "en": "Drag Rock Salt onto Red Berry Cluster."
+  }
+}
