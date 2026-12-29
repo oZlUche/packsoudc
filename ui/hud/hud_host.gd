@@ -309,7 +309,7 @@ func arrange() -> void:
 		for key in order:
 			var a := String(groups[key]["anchor"])
 			if HudLayout.in_bar(a) and a != HudLayout.BAR_GROWTH:
-				_place_group(groups[key], _bar_frame(), HudLayout.BAR_ANCHORS[a], cut_gap if a == "bar_left" else 0.0, cuts)
+				_place_group(groups[key], _bar_frame(), HudLayout.BAR_ANCHORS[a], _left_gap(groups[key], cut_gap) if a == "bar_left" else 0.0, cuts)
 				if a == "bar_right" and cut_gap > 0.0:
 					var left_x := INF
 					for ln in groups[key]["lines"]:
@@ -358,6 +358,22 @@ func arrange() -> void:
 		if not on_right(a) and not HudLayout.in_bar(a):
 			_place_group(groups[key], _frame(a), HudLayout.ANCHORS.get(a, Vector2.ZERO))
 	arranged.emit()
+
+
+## 左槽的件隔多远：平时 [param gap]；整排会碰到日晷时一起收窄，停在晷盘外沿（16:10 的船骸图五件全亮就放不下）
+func _left_gap(g: Dictionary, gap: float) -> float:
+	var cd: HudWidget = widgets.get(&"countdown", null)
+	if gap <= 0.0 or cd == null or not cd.visible or not cd.in_bar:
+		return gap
+	var room := size.x * 0.5 - HudBarScript.dial_bottom() - BAR_PAD - bar_side()     # 晷盘是半圆，往下伸多少就往旁边伸多少
+	for ws: Array in (g["lines"] as Dictionary).values():
+		if ws.size() < 2:
+			continue
+		var wide := 0.0
+		for w: HudWidget in ws:
+			wide += w.get_combined_minimum_size().x
+		gap = minf(gap, floorf((room - wide) / (ws.size() - 1)))
+	return maxf(gap, GAP)
 
 
 ## 窄屏、换行或自定义摆位时，柱头给读数和石牌让路。
