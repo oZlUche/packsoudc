@@ -291,10 +291,12 @@ static func _make_key_theme() -> Theme:
 	return t
 
 
-## 沿用原热区，书和皮袋额外播放可倒放的悬停动画。
+## 沿用原热区，卷轴、书和皮袋播放可倒放的悬停动画。
 static func fit_knob(button: IconButton) -> void:
 	button.art_scale = art_scale()
 	match button.icon_id:
+		"knob_menu":
+			button.set_hover_strip(preload("res://assets/ui/hud/topbar2/menu_motion.png"))
 		"knob_bag":
 			button.set_hover_strip(preload("res://assets/ui/hud/topbar2/bag_motion.png"))
 		"knob_replay":

@@ -1,5 +1,5 @@
 ## 235（作者 2026-10-22「按推荐来」）：顶端栏丙款皮 —— 两头是真按钮（左 = 本局菜单，右 = 背包，右槽小背包钮并进来），
-## 栏里的组按两头石块外沿 + 间隙排、在石块上下沿之间居中；正中下半圆日晷（底座归栏，扇面 / 指针 / 轴心归倒计时那件）；
+## 栏里的组按两头图标外沿 + 间隙排、在图标上下沿之间居中；正中下半圆日晷（底座归栏，扇面 / 指针 / 轴心归倒计时那件）；
 ## 旧布局里的 `bag_button` 静默丢掉、不整份回默认
 extends RefCounted
 
@@ -34,7 +34,7 @@ static func _host(root: Window, screen: Control) -> Array:
 
 
 static func frame_skin(t: TestCase, root: Window) -> void:
-	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 72（石面 64 + 线脚 8）；组左右各让 80（圆钮外沿 + 16）、在圆钮上下沿 7～63 之间居中；栏里的件不套方格；两头是 56 的圆钮，中心离屏边 36")
+	t.begin("473 · 浅石刻新皮（2 倍图画一半）：栏高 72（石面 64 + 线脚 8）；组左右各让 80（图标外沿 + 16）、在图标上下沿 7～63 之间居中；栏里的件不套方格；两头是 56 的图标，中心离屏边 36")
 	var screen := FakeScreen.new()
 	screen.size = HOST_SIZE
 	root.add_child(screen)
@@ -50,7 +50,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	t.eq(bar.get_theme_stylebox("panel").get_class(), "StyleBoxEmpty", "栏的底空着（皮由栏自己画）")
 	var vit := host.widget(&"vitality")
 	t.check(absf(vit.position.x - 80.0) < 0.5, "心从 x 80 开始（%s）" % vit.position.x)
-	t.check(absf(vit.position.y + vit.size.y * 0.5 - 35.0) <= 1.0, "左组和圆钮一条中线 y 35（%s）" % (vit.position.y + vit.size.y * 0.5))
+	t.check(absf(vit.position.y + vit.size.y * 0.5 - 35.0) <= 1.0, "左组和图标一条中线 y 35（%s）" % (vit.position.y + vit.size.y * 0.5))
 	t.eq(host._bar_frame(), Rect2(80, 7, HOST_SIZE.x - 160.0, 56), "栏里排组的那块：x 80 ～ 屏宽 − 80，y 7 ～ 63")
 	var wallet := host.widget(&"wallet")
 	t.eq(wallet.theme_type_variation, UiTheme.PANEL_HUD_CARVED, "栏里的件不套方格（473 排版 A）")
@@ -66,7 +66,7 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 	t.eq(wallet.theme_type_variation, UiTheme.PANEL_HUD_CARVED, "拖回栏：又不套方格")
 	var left: IconButton = bar.call("end_button", HudBarScript.LEFT)
 	var right: IconButton = bar.call("end_button", HudBarScript.RIGHT)
-	t.check(left != null and right != null and left.has_art(), "两头是按钮，左头是菜单圆钮的图（背包圆钮等第二批图）")
+	t.check(left != null and right != null and left.has_art() and right.has_art(), "左侧菜单卷轴与右侧背包均有图")
 	var plates: Array[Rect2] = bar.call("plates")
 	t.check(not plates.any(func(r: Rect2) -> bool: return r.intersects(vit.get_rect())), "体力直接嵌在石面上（%s）" % [plates])
 	for i in range(1, plates.size()):
@@ -76,23 +76,32 @@ static func frame_skin(t: TestCase, root: Window) -> void:
 		host.queue_free()
 		screen.queue_free()
 		return
-	t.eq([left.global_position, right.global_position], [Vector2(8, 7), Vector2(HOST_SIZE.x - 64.0, 7.0)], "两头圆钮中心离屏边 36、y 35")
-	t.eq(bar.call("end_rect", HudBarScript.LEFT), Rect2(8, 7, 56, 56), "左头能点的那块 = 圆钮")
-	t.eq(bar.call("end_rect", HudBarScript.RIGHT), Rect2(HOST_SIZE.x - 64.0, 7, 56, 56), "右头能点的那块 = 圆钮")
+	t.eq([left.global_position, right.global_position], [Vector2(8, 7), Vector2(HOST_SIZE.x - 64.0, 7.0)], "两头图标中心离屏边 36、y 35")
+	t.eq(bar.call("end_rect", HudBarScript.LEFT), Rect2(8, 7, 56, 56), "左头能点的那块 = 图标")
+	t.eq(bar.call("end_rect", HudBarScript.RIGHT), Rect2(HOST_SIZE.x - 64.0, 7, 56, 56), "右头能点的那块 = 图标")
 	var normal := left.icon
 	left._set_hover(true)
+	left._turn_tween.custom_step(IconButton.TURN_SECONDS * 0.5)
+	var halfway := left.icon
+	left._set_hover(false)
+	t.check(halfway != normal and left.icon == halfway, "卷轴展开一半移出时从当前帧倒放")
+	left._turn_tween.custom_step(IconButton.TURN_SECONDS)
+	t.eq(left.icon, normal, "移出后卷轴合拢")
+	left._set_hover(true)
+	left._turn_tween.custom_step(IconButton.TURN_SECONDS)
 	var hover := left.icon
 	left._set_down(true)
 	var pressed := left.icon
 	left._set_down(false)
 	left._set_hover(false)
+	left._turn_tween.custom_step(IconButton.TURN_SECONDS)
 	t.check(normal != null and hover != null and pressed != null and normal != hover and hover != pressed and left.icon == normal, "三态：常态 / 悬停 / 按下各一张")
 	t.check(left.tooltip_text.begins_with("本局菜单（Esc）") and right.tooltip_text.begins_with("状态（B）"), "悬浮窗：本局菜单 / 状态（372：背包界面改叫状态界面）")
 	left.pressed.emit()
 	right.pressed.emit()
 	t.eq(screen.ends, [&"left", &"right"] as Array[StringName], "按下：交给所在屏的 hud_end")
-	t.eq(host.rect_of(&"bag_end"), bar.call("end_rect", HudBarScript.RIGHT), "教程目标 bag_end = 右头的石块")
-	t.eq(host.rect_of(&"menu_end"), bar.call("end_rect", HudBarScript.LEFT), "教程目标 menu_end = 左头的石块")
+	t.eq(host.rect_of(&"bag_end"), bar.call("end_rect", HudBarScript.RIGHT), "教程目标 bag_end = 右头的图标")
+	t.eq(host.rect_of(&"menu_end"), bar.call("end_rect", HudBarScript.LEFT), "教程目标 menu_end = 左头的图标")
 	t.eq(CoachOverlay.problems([{"target": "bag_end", "text": "x", "texts": {"en": "x"}}]), [] as Array[String], "教程认得栏两头")
 	host.queue_free()
 	screen.queue_free()
