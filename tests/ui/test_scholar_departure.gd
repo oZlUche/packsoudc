@@ -111,6 +111,13 @@ static func frame_lesson(t: TestCase, root: Window) -> void:
 	t.begin("学者教学 · 从出征走到调查并永久解锁")
 	const LESSON_SLOT := "scholar_lesson_test"
 	var game: Variant = Setup._game(root, LESSON_SLOT, false)
+	var flow: GameFlow = game.flow
+	var chapter := flow.chapter_of(&"scholar_lesson")
+	t.check(chapter != null and chapter not in flow.available_chapters(), "序章二后未从魔法废墟撤离时不列教学")
+	# 准备既有的正式撤离计数，保留学者解锁由教学真实写入。
+	flow.meta.chapter_extractions["free_mode"] = 1
+	flow.show_meta()
+	flow.new_run()
 	if _lesson(t, game, LESSON_SLOT, false):
 		game.flow.finish_result()
 		game.flow.new_run()
@@ -156,7 +163,25 @@ static func _lesson(t: TestCase, game: Variant, prefix: String, submit: bool) ->
 		t.eq(flow.run.events.pending_event().id if flow.run.events.pending_event() != null else &"", &"scholar_lesson_done", "调查完成事件")
 		if flow.screen != GameFlow.Screen.EVENT:
 			return false
-		t.check(flow.choose_event(0), "提交调查记录")
+		var blocker := "user://%s-blocker" % prefix
+		var file := FileAccess.open(blocker, FileAccess.WRITE)
+		t.check(file != null, "故障注入使用临时文件")
+		if file == null:
+			return false
+		file.close()
+		var normal_path := flow.meta_path
+		flow.meta_path = blocker.path_join("meta.json")
+		var event: Variant = game.overlay()
+		t.check(not event.choose(0), "写档失败不会确认提交")
+		flow.meta_path = normal_path
+		DirAccess.remove_absolute(blocker)
+		t.check(not role.unlocked(flow), "失败后内存仍未解锁")
+		t.check(flow.screen == GameFlow.Screen.EVENT and flow.run.events.pending_event() != null
+			and flow.run.events.pending_event().id == &"scholar_lesson_done", "仍保留同一提交事件")
+		t.check(not event.notice_layer().current_text().is_empty(), "提交页提示保存失败")
+		var unchanged := MetaSave.read(flow.items, normal_path)
+		t.check(unchanged != null and unchanged.flag(Scholar.UNLOCK) == 0, "原局外档可读且资格未变")
+		t.check(event.choose(0), "恢复目标路径后同一页可重试")
 		t.check(role.unlocked(flow), "正式事件授予学者使用资格")
 		var restored := MetaSave.read(flow.items, Support.paths(prefix)["meta"])
 		t.check(restored != null and restored.flag(Scholar.UNLOCK) == 1, "资格随事件写入局外档")

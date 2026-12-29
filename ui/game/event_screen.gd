@@ -491,6 +491,9 @@ func choose(i: int) -> bool:
 		return true
 	if flow.choose_event(i, BellKey.applies(flow, i, _owe)):
 		return true
+	if not flow.event_choice_error.is_empty():
+		say(flow.event_choice_error)
+		return false
 	# 作者 10-22：点了选项没反应 —— 这一屏的事件已经不是局里等着选的那个了（死页）：照局里的状态往下走，日志里记一笔
 	var pend: EventDef = flow.run.events.pending_event() if flow.run != null else null
 	push_warning("EventScreen: option %d of %s refused (pending %s)" % [i, _def.id if _def != null else &"-", pend.id if pend != null else &"-"])

@@ -136,7 +136,8 @@ static func run_negative(t: TestCase) -> void:
 			else:
 				f.run.fail(reason)
 			f.resume()
-			t.eq(_ids(f), [RUINS], "%s %s 仍只开废墟" % [d.id, reason])
+			var expected := [RUINS, &"scholar_lesson"] if reason == &"extract" else [RUINS]
+			t.eq(_ids(f), expected, "%s %s 不开沙漏；仅成功撤离开放学者教学" % [d.id, reason])
 			t.check(f.meta.core_clears.is_empty() and f.meta.pending_maps.is_empty(), "无首胜和提示")
 			if d.level > 0:
 				t.eq(f.meta.has_unlock(Pact.UNLOCK), reason == &"extract", "进阶独立：撤离开铜板（466）")
@@ -214,7 +215,7 @@ static func run_legacy_and_slice(t: TestCase) -> void:
 	t.check(f.save_meta(), "旧档落盘")
 	f = _reload(c)
 	t.check(f.meta.core_clears.is_empty() and f.pending_map() == null, "不推断、不提示")
-	t.eq(_ids(f), [RUINS, CLOCK], "写回后没有锁回")
+	t.eq(_ids(f), [RUINS, CLOCK, &"scholar_lesson"], "主线入口没锁回，旧档已有废墟撤离记录可参加教学")
 	var n := _start(f, RUINS, f.difficulty_of(&"normal"))
 	_win(f, n)
 	t.eq(f.meta.core_clears, [RUINS], "旧档实证胜利补记录")

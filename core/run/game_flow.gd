@@ -1341,6 +1341,8 @@ func available_difficulties() -> Array[DifficultyDef]:
 
 ## 老手的「全部解锁」仍可临时直达，不写入永久入口。
 func main_map_open(chapter: ChapterDef) -> bool:
+	if chapter.id == &"scholar_lesson":
+		return meta != null and meta.chapter_extractions_of(&"free_mode") > 0
 	if SideAreas.is_side(chapter):     # AREA-01：小型区域各有各的入口条件
 		return SideAreas.open(meta, chapter, unlocked(StringName("side:" + String(chapter.id))))
 	return chapter.main_role != &"stage" or unlocked(StringName("main:" + String(chapter.id)))
@@ -6968,16 +6970,21 @@ func ignite_fire() -> bool:
 
 ## SEEN-01：刚选的那一项的结果
 var _choice_detail: Dictionary = {}
+var event_choice_error := ""
 
 
 ## 事件屏上选了第 i 项（063）。选不了返回 false 留在原地；选了按后果往下走
 func choose_event(i: int, owe: bool = false) -> bool:
-	if run != null and bool(run.events.pending.get("search_stage", false)):
-		run.drop_encounter_loot()     # 战利品屏没关就到了「再搜 / 走」（读档回来等）：同上
+	event_choice_error = ""
 	if run == null:
 		return false
 	var def := run.events.pending_event()
 	var node := run.events.pending_node()
+	if def != null and def.id == &"scholar_lesson_done":
+		if not _submit_scholar_record(i, owe, node):
+			return false
+	if bool(run.events.pending.get("search_stage", false)):
+		run.drop_encounter_loot()     # 战利品屏没关就到了「再搜 / 走」（读档回来等）：同上
 	var ask := def != null and run.chapter != null and def.id == run.chapter.intro_event and _wants_tutorial_ask(run.chapter)     # 240
 	_camp_choice = def != null and def.scene == EventDef.SCENE_REST_CAMP
 	_camp_extra = 0
@@ -7004,6 +7011,27 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	if ask and run != null and screen == Screen.MAP:
 		tutorial_ask.emit()     # 240：书页合上回到地图，紧接着问要不要教程
 	return true
+
+
+## 先存下解锁再结束事件。写入失败时，原搜索结果和待选事件留着重试。
+func _submit_scholar_record(i: int, owe: bool, node: MapNode) -> bool:
+	if run.chapter == null or run.chapter.id != &"scholar_lesson" or node == null or node != run.current_node():
+		return false
+	if meta == null or i != 0 or owe or int(node.content.get("searches", 0)) < 1:
+		return false
+	if not bool(run.events.pending.get("search_stage", false)) or not bool(run.events.option_state(i).get("ok", false)):
+		return false
+	const FLAG := &"scholar_field_observation"
+	var prior := meta.flag(FLAG)
+	meta.set_flag(FLAG)
+	if save_meta():
+		return true
+	meta.set_flag(FLAG, prior)
+	event_choice_error = UiText.pick({
+		"zh": "没能保存调查记录，请重试。",
+		"en": "Couldn't save the survey record. Please try again.",
+	})
+	return false
 
 
 ## 196：回到营地 —— 休息点还有没用的就重新挂起它的事件（营地重画成剩下的样子）；两份都用完了也留在营地，只剩路标能点
