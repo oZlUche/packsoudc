@@ -9,7 +9,7 @@ const LINE := Color(1.0, 0.92, 0.70, 0.45)
 ## 这批厚涂原画带暖白底，单独去底，避免误伤旧版满幅插画的高光。
 const CUTOUT := preload("res://ui/widgets/pick_cutout.tres")
 const IVORY_FACES := [
-	"card_carry", "card_next_search", "card_regen", "card_rest", "card_vitality",
+	"card_carry", "card_next_search", "card_rest", "card_vitality",
 	"god_earth_dig",
 ]
 const MEDAL := 0.56     # 占位的圆章占短边几成
