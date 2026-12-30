@@ -36,14 +36,14 @@ static func bless(run: RunState, inst: ItemInstance, where: ItemContainer) -> St
 	if def == null or inst == null or where == null:
 		return ""
 	var was := Names.of(inst.def)
-	var v := Blessings.bless_instance(inst, run.items, def.id)
-	if v == null:
+	var one := Blessings.bless_in(where, run.storage, inst, run.items, def.id)
+	if one == null:
 		return ""
 	where.changed.emit()
 	var altar := AltarModule.of(run)
 	if altar != null:
-		altar.item_blessed.emit(inst, def.id)
-	return UiText.t("perk.bless_done") % [was, Names.of(v)]
+		altar.item_blessed.emit(one, def.id)
+	return UiText.t("perk.bless_done") % [was, Names.of(one.def)]
 
 
 ## 188 补充一（作者原话「可以在祭坛赐福武器」）

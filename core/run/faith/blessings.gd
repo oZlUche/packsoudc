@@ -126,6 +126,21 @@ static func bless_instance(inst: ItemInstance, db: ItemDatabase, faith_id: Strin
 	return v
 
 
+## 赐福 [param where] 里的一件，返回变成赐福版的那件（换不了 null）。
+## CHK-1225-158：打了捆的只赐福其中一件，它另找地方放，放不下落到 [param ground]；剩下的留在原处
+static func bless_in(where: ItemContainer, ground: ItemContainer, inst: ItemInstance, db: ItemDatabase, faith_id: StringName) -> ItemInstance:
+	const Bundle := preload("res://core/run/scavenger_bundle.gd")
+	if inst == null or Bundle.units(inst) < 2:
+		return inst if bless_instance(inst, db, faith_id) != null else null
+	if ground == null or TempLayers.held(inst) or variant_of(db, inst.def.id, faith_id) == null:
+		return null
+	var one := Bundle.take_one(where, inst.uid)
+	bless_instance(one, db, faith_id)
+	if not (where is GridInventory and (where as GridInventory).try_add(one, true)):
+		ground.insert(one)
+	return one
+
+
 ## 容器里能被这位神赐福的、最值钱的一件（[param skip] 那件不算）；没有 null
 static func best_candidate(container: ItemContainer, db: ItemDatabase, faith_id: StringName, skip: ItemInstance = null) -> ItemInstance:
 	var best: ItemInstance = null

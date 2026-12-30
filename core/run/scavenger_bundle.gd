@@ -126,6 +126,43 @@ static func take_one(from: ItemContainer, uid: int) -> ItemInstance:
 	return one
 
 
+## 一捆里各件的编号：先成员，打头那件最后（没打捆 = 只有自己）
+static func uids_of(it: ItemInstance) -> Array[int]:
+	var out: Array[int] = []
+	if it != null:
+		for u in it.state.get(KEY, []):
+			out.append(int(u))
+		out.append(it.uid)
+	return out
+
+
+## 一捆里头一件在 [param book]（按编号记的账，键是文本）里有记录的；都没有 = NONE
+static func noted(it: ItemInstance, book: Dictionary) -> int:
+	for u in uids_of(it):
+		if book.has(str(u)):
+			return u
+	return ItemInstance.NONE
+
+
+## 从棋盘上的一捆 [param it] 里拿走编号是 [param uid] 的那件，剩下的留在原处（没打捆 = 整件拿走）
+static func take_uid(board: GridInventory, it: ItemInstance, uid: int) -> ItemInstance:
+	if units(it) < 2:
+		return board.remove(it.uid)
+	if uid != it.uid:
+		var members: Array = it.state[KEY].filter(func(u: Variant) -> bool: return int(u) != uid)
+		if members.size() == units(it) - 1:
+			return null
+		set_members(it, members)
+		board.touch()
+		return single(it, uid)
+	var rest := rest_of(it)
+	board.begin_batch()
+	board.remove(it.uid)
+	board.put_back(rest, it.origin, it.rotation)
+	board.end_batch()
+	return single(it, uid)
+
+
 ## 拿走打头那件以后剩下的一捆（没打捆 = null），[param it] 不动
 static func rest_of(it: ItemInstance) -> ItemInstance:
 	if units(it) < 2:
