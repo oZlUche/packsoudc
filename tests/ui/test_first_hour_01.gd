@@ -15,9 +15,9 @@ static func _step(id: StringName, target: String) -> String:
 
 static func run_texts(t: TestCase) -> void:
 	t.begin("字：讲快慢的那步指着快慢键；包已经在棋盘上就不说「先放上去」；点一下就走；序章二不再说还有祭坛")
-	t.check(_step(&"prologue_battle", "speed_button").contains("快慢") and _step(&"prologue_battle", "play_button") == "", "指着快慢键")
+	t.check(_step(&"prologue_battle", "speed_button").contains("速度") and _step(&"prologue_battle", "play_button") == "", "指着快慢键")
 	t.check(not _step(&"prologue_bag", "board").contains("先把包放到"), "包")
-	t.check(_step(&"prologue_map", "screen").contains("走过去"), "走")
+	t.check(_step(&"prologue_map", "screen").contains("前往"), "走")
 	var end: EventDef = load("res://data/events/tut2_extract.tres")
 	t.check(not end.text.contains("祭坛") and not String(end.texts["en"]).contains("Altar"), "序章二")
 	var fight: EventDef = load("res://data/events/tut_battle.tres")

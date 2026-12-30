@@ -70,7 +70,7 @@ static func frame_art_buttons(t: TestCase, root: Window) -> void:
 	for i in BattleView.SPEEDS.size():
 		seen.append([speed.icon_id, speed.tooltip_text.substr(0, 4)])
 		view.cycle_speed()
-	t.eq(seen, [["speed_1", "倍速 Ⅰ"], ["speed_2", "倍速 Ⅱ"], ["speed_4", "倍速 Ⅳ"]], "倍速一圈：图与悬浮窗都是罗马数字")
+	t.eq(seen, [["speed_1", "当前 Ⅰ"], ["speed_2", "当前 Ⅱ"], ["speed_4", "当前 Ⅳ"]], "倍速一圈：图与悬浮窗都是罗马数字")
 	t.eq(speed.icon_id, "speed_1", "转回一倍")
 	var labels: Array = view.find_children("*", "Label", true, false).filter(func(l): return (l as Label).text.contains("开打那一瞬"))
 	t.eq(labels.size(), 0, "那行常驻说明不在了")
