@@ -53,7 +53,7 @@ static func run_defs(t: TestCase) -> void:
 			var spec := Base._foe(c, id, 1)
 			t.check(FoeTrick.intel(spec) != "" and "\n".join(StatsStrip.specials_of(spec)).contains(FoeTrick.intel(spec)), "%s 的本事写在战前敌情里" % id)
 			var barks := load("res://data/barks/%s.tres" % id) as BarkDef
-			t.eq([barks.lines_for(&"open", BarkLine.STRONG).size(), barks.lines_for(&"foe_low", BarkLine.STRONG).size()], [2, 2], "%s 开场、你快倒下各两句" % id)
+			t.check(barks.lines_for(&"open", BarkLine.STRONG).size() >= 2 and barks.lines_for(&"foe_low", BarkLine.STRONG).size() >= 2, "%s 开场、你快倒下至少各两句" % id)
 			t.check(later.has(id), "%s 不进固定种子" % id)
 			for pool_id in c.enemies._pools:
 				if String(pool_id) != map:

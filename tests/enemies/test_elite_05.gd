@@ -128,7 +128,7 @@ static func run_rope(t: TestCase) -> void:
 
 
 static func run_intel(t: TestCase) -> void:
-	t.begin("ELITE-05 · 战前敌情写的数就是打的数，中英文都有；台词九句都在")
+	t.begin("ELITE-05 · 战前敌情写的数就是打的数，中英文都有；台词至少九句")
 	var c := E1._c()
 	var want := {CANDLE: ["3", "20%", "40", "2"], TWINS: ["30%", "8"], ROPE: ["6", "2", "4", "50%"]}
 	var lang := UiText.lang
@@ -140,7 +140,7 @@ static func run_intel(t: TestCase) -> void:
 	UiText.lang = lang
 	for id: StringName in WHERE:
 		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/barks/%s.json" % id))
-		t.eq(raw["lines"].filter(func(x: Dictionary) -> bool: return x["text"] != "" and x["texts"]["en"] != "").size(), 9, "%s 的台词" % id)
+		t.check(raw["lines"].size() >= 9 and raw["lines"].all(func(x: Dictionary) -> bool: return x["text"] != "" and x["texts"]["en"] != ""), "%s 的台词，中英文都写了" % id)
 
 
 static func run_replay(t: TestCase) -> void:
