@@ -322,9 +322,11 @@ static func guide_plan(run: RunState, kind: StringName, preferred: int = -1, roa
 	var cd := CountdownModule.of(run)
 	var remaining := -1
 	var delta := Callable()
+	var shut := -1
 	if cd != null and cd.has_countdown() and not cd.paused:
+		shut = cd.closing_extract_id() if cd.is_shut() else -1
 		remaining = cd.left()
 		delta = cd.spent_delta
 	var funds := run.wallet.balance if run.wallet != null else 0
-	return preload("res://core/run/star_guide.gd").plan(run.travel, kind, remaining, funds, delta, preferred, roads, cd.clock_given() if cd != null else 0)
+	return preload("res://core/run/star_guide.gd").plan(run.travel, kind, remaining, funds, delta, preferred, roads, cd.clock_given() if cd != null else 0, shut)
 #endregion
