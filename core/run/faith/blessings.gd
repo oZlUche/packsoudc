@@ -122,6 +122,7 @@ static func bless_instance(inst: ItemInstance, db: ItemDatabase, faith_id: Strin
 	if v == null:
 		return null
 	inst.def = WeaponFold.folded_def(v) if WeaponFold.is_folded(inst.def) else v
+	FoldedGoods.refold(inst)     # CHK-1225-109：折着的换了样还是占一格
 	Relics.restore(inst)     # 镜子翻过的还翻着
 	return v
 

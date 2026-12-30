@@ -221,6 +221,8 @@ static func split(run: RunState, it: ItemInstance) -> bool:
 
 static func unpack(it: ItemInstance) -> Array[ItemInstance]:
 	if not it.state.has(KEY):
+		if FoldedGoods.held(it):     # CHK-1225-108：折着的只剩一件，也要展开成原样
+			return [single(it, it.uid)]
 		if it.def.is_bag and it.state.has(Patch.PATCH_KEY):
 			var bag := it.layout_copy()
 			Patch.clear_bag(bag)

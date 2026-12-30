@@ -375,3 +375,138 @@ static func frame_panel(t: TestCase, root: Window) -> void:
 	t.check(ItemTooltip.describe(bag, run.board).contains("折成一格"), "说明里有规则")
 	panel.queue_free()
 	Support.cleanup(PREFIX + "_ui")
+
+
+static func run_lone(t: TestCase) -> void:
+	t.begin("CHK-1225-108、109 · 无底袋折着两件，用掉一件：剩下的自己展开；摆不下先折着，赐福、撤离、旧存档都还得了原")
+	const Bundle := preload("res://core/run/scavenger_bundle.gd")
+	var got := _start(t, "_lone", &"bottomless_sack_4")
+	if got.is_empty():
+		return
+	var run: RunState = got[1]
+	var m: PackBagModule = got[3]
+	var plain := run.items.get_def(&"antler")
+	var sack := run.board
+	run.board = GridInventory.new(Vector2i(8, 8), 900000)     # 不接信号，由下面自己叫 settle
+	var one := func() -> ItemInstance:
+		var it := ItemInstance.create(plain)
+		FoldedGoods.fold(it, [ItemInstance.create(plain).uid])
+		return it
+	var held: ItemInstance = one.call()
+	run.board.place(held, Vector2i.ZERO)
+	var blessed := Blessings.bless_in(run.board, run.storage, held, run.items, &"nature")
+	t.check(blessed != null and blessed.def.is_blessed() and not FoldedGoods.held(blessed), "赐福的是原样的一件")
+	m.settle()
+	var left := run.board.get_item(held.uid)
+	t.check(left != null and not FoldedGoods.held(left) and not left.is_locked_by_player() and left.def == plain, "剩下那件展开了、没锁")
+	t.eq(run.board.item_count(), 2, "没多没少")
+	# 摆不下：先折着
+	run.board = sack
+	held = one.call()
+	t.check(run.board.place(held, Vector2i.ZERO), "放进袋里")
+	for at in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		Field._put(run, &"flint", at)
+	t.check(Bundle.take_one(run.board, held.uid) != null, "用掉一件")
+	m.settle()
+	t.check(FoldedGoods.held(run.board.get_item(held.uid)), "没地方：还折着")
+	t.check(Blessings.bless_in(run.board, run.storage, held, run.items, &"nature") == held and held.def.is_blessed(), "再赐福")
+	t.eq([held.def.cell_count(), run.board.cell_uid(Vector2i.ZERO)], [1, held.uid], "还是占一格")
+	var home := Bundle.unpack(held)
+	t.eq([home.size(), home[0].uid, FoldedGoods.held(home[0]), home[0].def == run.items.get_def(&"antler_nature")], [1, held.uid, false, true], "撤离还原成一件原样的赐福版")
+	# 以前带回营地还锁着的
+	var meta := MetaState.new()
+	held = one.call()
+	Bundle.set_members(held, [])
+	t.check(meta.warehouse.try_add(held), "旧存档：仓库里折着一件")
+	var pair: ItemInstance = one.call()
+	meta.warehouse.try_add(pair)
+	var back := MetaState.from_dict(JSON.parse_string(JSON.stringify(meta.to_dict())), run.items)
+	var goods: Array = back.warehouse.items()
+	t.eq(goods.size(), 3, "一件还是一件，两件拆成两件")
+	t.check(goods.all(func(i: ItemInstance) -> bool: return not FoldedGoods.held(i) and not i.is_locked_by_player() and i.def == plain and i.stack_count() == 1), "都展开了，没锁")
+	var ids := {}
+	for i: ItemInstance in goods:
+		ids[i.uid] = true
+	t.eq(ids.size(), 3, "编号不重")
+	Support.cleanup(PREFIX + "_lone")
+
+
+## 真的走路赐福：棋盘自己报改动，等一帧就展开
+static func wait_lone(t: TestCase, root: Node) -> void:
+	t.begin("CHK-1225-108 · 走路赐福掉一件，另一件自己展开")
+	var got := _start(t, "_lone2", &"bottomless_sack_4")
+	if got.is_empty():
+		return
+	var run: RunState = got[1]
+	var m: PackBagModule = got[3]
+	Field._bag(run, &"cargo_rack", Vector2i(2, 0))
+	for i in 2:
+		t.check(run.board.try_add(ItemInstance.create(run.items.get_def(&"antler")), true), "放得下")
+	var bag: ItemInstance = got[2]
+	t.check(m.fold(bag, m.fold_groups(bag)[0]["uids"]), "折好")
+	var held := m.parcel(bag)
+	t.not_null(Blessings.bless_in(run.board, run.storage, held, run.items, &"nature"), "赐福一件")
+	t.hold()
+	for i in 2:
+		await root.get_tree().process_frame
+	t.check(not run.board.items().any(FoldedGoods.held) and run.board.has_item(held.uid), "没有折着的了")
+	Support.cleanup(PREFIX + "_lone2")
+	t.release()
+
+
+## 180：背包满着时拿起别的东西，折着的那件等放下以后再展开
+static func wait_lone_hand(t: TestCase, root: Node) -> void:
+	t.begin("CHK-1225-180 · 拿起再取消：回原位；放到地上：折着的才展开")
+	const Bundle := preload("res://core/run/scavenger_bundle.gd")
+	var got := _start(t, "_lone3", &"bottomless_sack_4")
+	if got.is_empty():
+		return
+	var run: RunState = got[1]
+	var bag: ItemInstance = got[2]
+	var m: PackBagModule = got[3]
+	Field._bag(run, &"cargo_rack", Vector2i(2, 0))
+	for i in 2:
+		run.board.try_add(ItemInstance.create(run.items.get_def(&"antler")), true)
+	t.check(m.fold(bag, m.fold_groups(bag)[0]["uids"]), "折好")
+	var held := m.parcel(bag)
+	var other := ItemInstance.create(run.items.get_def(&"antler"))
+	other.state["note"] = 1     # 不和折着的算同一种
+	t.check(run.board.try_add(other, true), "另放一件")
+	while run.board.try_add(ItemInstance.create(run.items.get_def(&"flint")), true):
+		pass
+	Bundle.take_one(run.board, held.uid)
+	var view := InventoryView.new()
+	view.inventory = run.board
+	var drag := DragLayer.new()
+	drag.stash = run.storage
+	drag.register_view(view)
+	root.add_child(view)
+	root.add_child(drag)
+	t.hold()
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(FoldedGoods.held(run.board.get_item(held.uid)), "没地方：还折着")
+	var at := other.origin
+	var cell: Vector2i = at + other.def.cells_rotated(other.rotation)[0]
+	view.grab_requested.emit(view, other.uid, view.cell_origin_px(cell) + Vector2(4, 4))
+	t.check(drag.is_dragging(), "拿起来了")
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(FoldedGoods.held(run.board.get_item(held.uid)), "手上拿着东西：先不展开")
+	drag.cancel()
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(run.board.has_item(other.uid) and other.origin == at and not run.storage.has_item(other.uid), "取消：回到原位")
+	view.grab_requested.emit(view, other.uid, view.cell_origin_px(cell) + Vector2(4, 4))
+	for i in 3:
+		await root.get_tree().process_frame
+	drag.drop_outside_to_stash = true
+	drag.drop_at(Vector2(5000, 5000))
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(run.storage.has_item(other.uid), "放到地上")
+	t.check(not run.board.items().any(FoldedGoods.held) and run.board.has_item(held.uid), "放下以后展开了")
+	view.queue_free()
+	drag.queue_free()
+	Support.cleanup(PREFIX + "_lone3")
+	t.release()

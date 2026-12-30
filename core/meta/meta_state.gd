@@ -924,6 +924,22 @@ func _pocket_placed() -> void:
 		board = null
 
 
+## CHK-1225-108：局外没有「折着的」—— 以前带回来还折着、锁着的，读档时展开；原处放不下就进仓库（满了临时加页）
+func _unfold_stored() -> void:
+	var homes: Array = [canteen.store, board]
+	homes.append_array(warehouse.pages.duplicate())     # 临时加的页不用再看
+	for c: GridInventory in homes:
+		if c == null:
+			continue
+		for it: ItemInstance in c.items().filter(FoldedGoods.held):
+			c.remove(it.uid)
+			for unit in preload("res://core/run/scavenger_bundle.gd").unpack(it):
+				if unit.uid != it.uid:
+					unit.uid = allocate_uid()     # 成员的编号是那一局的
+				if not c.try_add(unit, true) and warehouse.rescue(unit) < 0:
+					reward_pending.append(unit)
+
+
 ## 带回来的棋盘还没清空：清空前不能开下一局（作者：提示玩家清空背包再配置）
 func has_pending_board() -> bool:
 	return not haul().is_empty()
@@ -1842,6 +1858,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for g in m.nursery.fields:
 		for inst in g.items():
 			m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
+	m._unfold_stored()     # CHK-1225-108
 	if items != null:
 		m.nursery.adopt_legacy(m, items)     # 老档一畦一种：每畦摆一株进棋盘
 	var said = d.get("npc_said", {})     # 282：老档没有 = 都没说过

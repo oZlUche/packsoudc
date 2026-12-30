@@ -990,7 +990,7 @@ static func preview_text(p_level: LevelModule, cid: StringName) -> String:
 		var changes: Array[String] = []
 		for row: Dictionary in rows:
 			changes.append("%s %d → %d" % [names[int(row.rarity)], row.before, row.after])
-		return UiText.pick({"zh": "每摞上限", "en": "Per-stack limit"}) + "\n" + " · ".join(changes)
+		return UiText.pick({"zh": "每摞上限", "en": "Per-stack limit"}) + "\n" + "\n".join(changes)     # 一档一行，数字不会被拆到下一行
 	if not EarthHeavenPerk.is_rock(cid):
 		return ""
 	var got := EarthHeavenPerk.rock_preview(p_level, cid)
