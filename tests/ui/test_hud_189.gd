@@ -91,7 +91,7 @@ static func frame_dial_tip(t: TestCase, root: Window) -> void:
 		var at := PaidExtracts.closes_at(run.map.get_node(closing))
 		run.travel.clock.total = lim - (at + 12)
 		w.refresh()
-		t.check(Glossary.strip_bbcode(tip.text()).contains("最近的撤离点倒计时剩 %d 时关闭" % at), "撤离点倒计时剩 %d 时关闭：%s" % [at, Glossary.strip_bbcode(tip.text()).replace("\n", " / ")])
+		t.check(Glossary.strip_bbcode(tip.text()).contains("最近的免费撤离点在倒计时剩 %d 时关闭" % at), "撤离点倒计时剩 %d 时关闭：%s" % [at, Glossary.strip_bbcode(tip.text()).replace("\n", " / ")])
 		run.travel.clock.total = lim - at
 		cdm.evaluate_status()
 		w.refresh()

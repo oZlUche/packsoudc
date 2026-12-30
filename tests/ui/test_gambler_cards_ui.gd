@@ -169,7 +169,7 @@ static func frame_step(t: TestCase, root: Window) -> void:
 	m._drop_level_pick()     # 走路攒的升级先放着
 	m._level_pick_dismissed = 99
 	m._maybe_bet(false)
-	t.check(m.confirm_open() and Bet._has(m, "多走 1 步") and Bet._has(m, "输掉 10 金"), "弹窗问用不用")
+	t.check(m.confirm_open() and Bet._has(m, "多走 1 步") and Bet._has(m, "赔掉 10 金"), "弹窗问用不用")
 	m.cancel_extract()
 	t.check(m.show_bet(path[-1]) and Bet._has(m, "认输"), "收起了再动身：又问一次")
 	for b in m.find_children("*", "Button", true, false):
