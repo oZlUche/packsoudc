@@ -94,9 +94,9 @@ static func plan(result: RunResult, meta: MetaState, items: ItemDatabase, map_id
 		if route == TO_PARCEL:
 			taken[inst.def.id] = true
 			for unit in preload("res://core/run/scavenger_bundle.gd").unpack(inst):     # CHK-1225-159：打捆的拆回原件（编号只在那一局有效）
-				out["entries"].append(entry_of(result.run_id, unit))
+				out["entries"].append(entry_of(result.run_id, unit, items))
 		elif route == TO_HELD:
-			var e := entry_of(result.run_id, inst) if inst.def != null else {"key": key_of(result.run_id, inst.uid), "item": {}}
+			var e := entry_of(result.run_id, inst, items) if inst.def != null else {"key": key_of(result.run_id, inst.uid), "item": {}}
 			e["why"] = why
 			out["held"].append(e)
 	for inst: ItemInstance in result.reclaimed_items:
@@ -161,18 +161,12 @@ static func started_of(run_id: String) -> int:
 	return parts[1].hex_to_int()
 
 
-## 包里的一件：原件复制，清局内临时层（基石、临时赐福、本金、不参战、生长阶、带进标记），永久属性照旧（耐久、词条、附魔、品质、加工、侵蚀、锁定）
-static func entry_of(run_id: String, inst: ItemInstance) -> Dictionary:
+## 包里的一件：原件复制，清局内临时层（[method RunMarks.wipe]），永久属性照旧（耐久、词条、附魔、品质、加工、侵蚀、锁定）
+static func entry_of(run_id: String, inst: ItemInstance, items: ItemDatabase = null) -> Dictionary:
 	var copy := ItemInstance.new()
 	copy.def = inst.def
 	copy.state = inst.state.duplicate(true)
-	GrowthProfile.on_leave(copy)
-	LivingBand.shrink(copy)
-	copy.set_benched(false)
-	copy.state.erase(ItemInstance.STONE_KEY)
-	copy.state.erase(TempLayers.MARK_KEY)
-	copy.state.erase(ItemInstance.RUN_IN_KEY)
-	copy.state.erase(ItemInstance.BASIS_KEY)
+	RunMarks.wipe(copy, items.get_def(copy.def.id) if items != null else null)     # CHK-1225-182、183
 	var d := copy.to_dict()
 	d["uid"] = ItemInstance.NONE     # 不占局外或局内的编号；开包时由接收方编号
 	d["origin"] = [0, 0]
@@ -200,6 +194,8 @@ static func instances(parcel: Dictionary, items: ItemDatabase) -> Array[ItemInst
 			var inst := ItemInstance.from_dict((e as Dictionary)["item"], items)
 			if inst != null:
 				inst.uid = ItemInstance.NONE
+				preload("res://core/run/scavenger_patch.gd").clear_bag(inst)
+				RunMarks.wipe(inst, items.get_def(inst.def.id))     # CHK-1225-182、183：以前存下的包裹，打开时也还原
 				out.append(inst)
 	return out
 

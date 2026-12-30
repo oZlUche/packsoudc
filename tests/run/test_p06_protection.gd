@@ -237,6 +237,9 @@ static func run_old_pack(t: TestCase) -> void:
 			t.check(_wear(run, old), "%s：背上旧背包" % mode)
 			inside = Entrust._on_ground(run, d1)
 			t.check(_into(run, inside, old), "%s：包里放一件" % mode)
+		if mode == "ground_defeat":     # 拾荒者打过补丁的，回包架前拆掉
+			old.state["scav_patch_cells"] = [[9, 0]]
+			preload("res://core/inventory/patched_bag.gd").restore(old)
 		var uid := old.uid
 		var inside_uid := inside.uid if inside != null else -1
 		var before := _count(f.meta, OLD)
@@ -246,6 +249,9 @@ static func run_old_pack(t: TestCase) -> void:
 		if inside != null:
 			t.eq(String(f.result.destinations.get(inside_uid, {}).get("target", "")), "lost", "%s：包里的东西照常损失" % mode)
 		t.check(f.meta.rack.count_of(OLD) == 1 and _count(f.meta, OLD) == before + 1, "%s：包架上正好一只" % mode)
+		for it: ItemInstance in f.meta.rack.items():
+			if it.def.id == OLD:
+				t.eq([it.state, it.def.shape.cells], [{}, c.items.get_def(OLD).shape.cells], "%s：包架上的是原样" % mode)
 		t.check(LedgerView.rows_for(f.result, 0).any(func(r: Dictionary) -> bool: return r["key"] == "homed"), "%s：账单写回到包架" % mode)
 		# 每档唯一：同一局外再开一局，不再发
 		f.finish_result()

@@ -3,7 +3,7 @@
 ## 单独记在实例上（[constant KEY]：盖在第几条、是哪条、多少），**原有词条一个字不改**。所以：
 ## - 铁匠铺、再取词条、陈列馆读 [method ItemAffixes.of]，看到的一直是原装备；
 ## - 再移一次就是换掉这份记录，等于先恢复再移入；
-## - 离场时拿掉记录就恢复了（[method revert_all]，[method RunResult.settle] 叫）。
+## - 离场时拿掉记录就恢复了（[method RunMarks.undo]，每个离场的出口都走）。
 ## 只有编译和装备提示读 [method live]。改信时整块棋盘停用（[constant OFF_META]），恢复无信照用
 class_name MovedAffix
 extends RefCounted
@@ -63,10 +63,3 @@ static func normalize(inst: ItemInstance) -> void:
 		inst.state.erase(KEY)
 		return
 	put(inst, int(row["at"]), String(row["id"]), int(row["value"]))
-
-
-## 离场复原：这几份清单里的都拿掉移入的那一条
-static func revert_all(lists: Array) -> void:
-	for list in lists:
-		for inst: ItemInstance in list:
-			inst.state.erase(KEY)

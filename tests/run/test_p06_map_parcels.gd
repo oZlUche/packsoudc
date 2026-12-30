@@ -298,6 +298,36 @@ static func run_item_state(t: TestCase) -> void:
 	t.check(not meta.map_parcels.has("m"), "取走后没有包")
 
 
+static func run_leave_marks(t: TestCase) -> void:
+	t.begin("CHK-1225-182、183 · 进遗失包裹的还原移来的词条、被寄生的包和只管一局的记号；以前存下的包裹打开时也还原；侵蚀照旧")
+	var c = NodeScreens._content()
+	var shield := ItemInstance.create(c.items.get_def(&"round_shield"))
+	MovedAffix.put(shield, 0, "flat", 5)
+	shield.state["erosion"] = 2
+	for key in [ItemInstance.STONE_KEY, ItemInstance.BENCHED_KEY, ItemInstance.BASIS_KEY, ItemInstance.RESERVED_KEY, ItemInstance.STAKED_KEY, TradeKits.TOUCHED, "merit_keep"]:
+		shield.state[key] = 1
+	var base: ItemDef = c.items.get_def(&"bag_small")
+	var bag := ItemInstance.create(base)
+	var board := GridInventory.new(Vector2i(9, 9), 1, true)
+	t.check(board.place(bag, Vector2i(2, 2)), "摆下小包")
+	FungusBag.infect(board, bag)
+	t.check(FungusBag.grow(board, bag) and FungusBag.is_host(bag) and bag.def.cell_count() == base.cell_count() + 1, "被寄生，还长了一格")
+	var meta := MetaState.new()
+	P06MapParcels.commit(meta, P06MapParcels.plan(_result(_rid(9), [shield, bag]), meta, c.items, &"m"))
+	var rows: Array = P06MapParcels.of(meta, &"m")["items"]
+	t.eq(rows[0]["item"]["state"], {"erosion": 2}, "盾：只剩侵蚀")
+	t.eq(rows[1]["item"]["state"], {}, "包：没有菌丝")
+	t.check(MovedAffix.of(shield).size() > 0 and FungusBag.is_host(bag), "原件不被改")
+	# 旧包裹：记号还在存档里
+	var old := {"items": [{"key": "a", "item": shield.to_dict()}, {"key": "b", "item": bag.to_dict()}]}
+	old = JSON.parse_string(JSON.stringify(old))
+	for p: Dictionary in [P06MapParcels.of(meta, &"m"), old]:
+		var got := P06MapParcels.instances(p, c.items)
+		t.eq(got.size(), 2, "两件都读得出")
+		t.eq([got[0].state.keys(), int(got[0].state["erosion"])], [["erosion"], 2], "盾还原")
+		t.eq([got[1].state, got[1].def.shape.cells], [{}, base.shape.cells], "包还原")
+
+
 static func run_unique(t: TestCase) -> void:
 	t.begin("P06-3 r2 · 独有占用：任一张图的包、暂缓区、包架都算已有；同图结算时那张图的旧包不算")
 	var c = NodeScreens._content()

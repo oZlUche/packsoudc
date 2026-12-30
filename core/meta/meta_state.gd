@@ -457,13 +457,18 @@ func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int
 	for raw in raws:
 		var one := ItemInstance.from_dict(raw as Dictionary, items) if raw is Dictionary and items != null else null
 		if one != null:
-			list.append(one)
-			list.append_array(LoanCase.members(one, items))     # 借来的箱子收回，封着的是玩家自己的东西
-	MovedAffix.revert_all([list])     # SCAV-MOVE-01：离场复原
+			var inside := LoanCase.members(one, items)     # 借来的箱子收回，封着的是玩家自己的东西
+			inside.append(one)
+			for it in inside:
+				if Makeshift.is_product(it):     # SCAV-MAKE-01：成品不带走，封着的原件带走
+					list.append_array(Makeshift.members(it, items))
+				else:
+					list.append_array(preload("res://core/run/scavenger_bundle.gd").unpack(it))     # 打捆的拆回原件
 	warehouse.begin_batch()
 	for inst in list:
-		if not keeps(inst.def) or inst.is_issued():     # 展品、捎的货、借来的箱子：收回，不进仓库
+		if not keeps(inst.def) or inst.is_issued() or inst.def.is_commission():     # 展品、捎的货、借来的箱子：收回，不进仓库
 			continue
+		_shed(inst, false)
 		inst.uid = allocate_uid()
 		if warehouse.rescue(inst) >= 0:
 			n += 1
@@ -852,18 +857,17 @@ func _adopt(inst: ItemInstance) -> bool:
 		return false
 	if inst.is_issued():     # QA-Entrust-Gift：配发本体有记号就回收，不入账（没记号的旧东西照旧，不按定义删）
 		return false
-	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
-	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
-	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
-	inst.state.erase(TradeKits.TOUCHED)     # KIT-03：「换过」只管这一局；接穗标记留到种下
-	if inst.prep_for() != prep:
-		inst.state.erase(ItemInstance.PREP_KEY)     # TECH-LAB-01：那张已经打好、换掉了
-	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
-	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
-	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有
+	_shed(inst, true)     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.uid = _next_uid
 	_next_uid += 1
 	return true
+
+
+## 只管这一局的都还原（[method RunMarks.wipe]），备料单也对一遍
+func _shed(inst: ItemInstance, ran: bool) -> void:
+	RunMarks.wipe(inst, null, ran)
+	if inst.prep_for() != prep:
+		inst.state.erase(ItemInstance.PREP_KEY)     # TECH-LAB-01：那张已经打好、换掉了
 
 
 ## 作者 11-28：券不占仓库格子 —— 是券就记一张（摞起来的按摞数），返回 true（调用方别再往棋盘里放）；不是券 false

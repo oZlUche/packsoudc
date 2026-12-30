@@ -187,10 +187,3 @@ static func tip(run: RunState, bag: ItemInstance) -> String:
 		BLOCKED:
 			lines.append(UiText.t(String(p["why"])) % Names.of_item(host) if host != null else UiText.t(String(p["why"])))
 	return "\n".join(lines)
-
-
-## 本趟结束：带走的包里，被寄生的都变回原样
-static func revert_all(run: RunState, lists: Array) -> void:
-	for list in lists:
-		for inst: ItemInstance in list:
-			FungusBag.revert(inst, run.items.get_def(inst.def.id))

@@ -140,8 +140,7 @@ static func settle(state: RunState) -> RunResult:
 	if r.outcome == &"extracted":
 		r.extracted_found = certify(state, r)
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
-	GardenerFungus.revert_all(state, [r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # GARDENER-04：清单定好了再还原
-	MovedAffix.revert_all([r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # SCAV-MOVE-01：离场复原
+	RunMarks.undo_all([r.carried, r.safe_items, r.sacrifice_items, r.homed_items], state.items)     # 清单定好了再还原；丢掉的进包裹时还原（[method P06MapParcels.entry_of]）
 	r.compute_score()
 	return r
 
@@ -296,7 +295,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 					r.sacrifice_items.append(unit)
 					r.destinations[unit.uid] = r.destinations[inst.uid] if unit.uid == inst.uid else state.item_sources.get(str(unit.uid), {"source": "found"}).merged({"target": "sacrificed"}, true)
 			"homed":
-				r.homed_items.append(inst)
+				r.homed_items.append_array(preload("res://core/run/scavenger_bundle.gd").unpack(inst))     # 打过补丁的拆掉
 			"box_used":
 				r.box_used = inst.def.id
 			"lost":

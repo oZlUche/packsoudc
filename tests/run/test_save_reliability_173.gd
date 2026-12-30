@@ -357,4 +357,13 @@ static func run_salvage_loan(t: TestCase) -> void:
 	MovedAffix.put(moved, 0, "flat", 1)
 	t.eq(f.meta.salvage([moved.to_dict()], c.items), 1, "带着移来词条的盾也进")
 	t.check(f.meta.warehouse.items().all(func(i: ItemInstance) -> bool: return not i.state.has(MovedAffix.KEY)), "SCAV-MOVE-01：移来的词条不跟进仓库")
+	var worn := ItemInstance.create(c.items.get_def(&"knife"))
+	for key in [ItemInstance.STONE_KEY, ItemInstance.BENCHED_KEY, ItemInstance.BASIS_KEY, ItemInstance.RESERVED_KEY, ItemInstance.STAKED_KEY, ItemInstance.RUN_IN_KEY, TempLayers.MARK_KEY, TradeKits.TOUCHED, "merit_keep"]:
+		worn.state[key] = 1
+	var clasp := ItemInstance.create(c.items.get_def(&"metal_clasp"))
+	preload("res://core/run/scavenger_bundle.gd").set_members(clasp, [ItemInstance.create(clasp.def).uid, ItemInstance.create(clasp.def).uid])
+	var before: Array = f.meta.warehouse.items()
+	t.eq(f.meta.salvage([worn.to_dict(), clasp.to_dict()], c.items), 4, "一把刀，一捆三件拆开")
+	var fresh := f.meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return not before.has(i))
+	t.eq(fresh.map(func(i: ItemInstance) -> Dictionary: return i.state), [{}, {}, {}, {}], "只管一局的记号都不跟进仓库")
 	FlowSupport.cleanup("s173b")
