@@ -140,7 +140,7 @@ static func _hand_over(run: RunState, inst: ItemInstance, ctx: EventContext) -> 
 	var from: ItemContainer = run.storage
 	if run.board.has_item(inst.uid):
 		from = run.board
-	if from.remove(inst.uid) == null:
+	if preload("res://core/run/scavenger_bundle.gd").take_one(from, inst.uid) == null:
 		return false
 	ctx.items_lost.append(Names.of(inst.def))
 	return true

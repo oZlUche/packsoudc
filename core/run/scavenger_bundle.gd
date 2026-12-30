@@ -109,6 +109,33 @@ static func single(it: ItemInstance, uid: int) -> ItemInstance:
 	return copy
 
 
+## 这一捆有几件（没打捆 = 1；可堆叠的一摞算一件）
+static func units(it: ItemInstance) -> int:
+	return 1 + (it.state.get(KEY, []) as Array).size() if it != null else 0
+
+
+## CHK-1225-150：只用掉一件 —— 打了捆的从捆里拿一件，剩下的留在原处；没打捆的整件拿走。返回拿走的那件（没有 = null）
+static func take_one(from: ItemContainer, uid: int) -> ItemInstance:
+	var it := from.get_item(uid) if from != null else null
+	if it == null or units(it) < 2:
+		return from.remove(uid) if it != null else null
+	var members: Array = it.state[KEY].duplicate()
+	var one := single(it, int(members.pop_back()))
+	set_members(it, members)
+	from.touch()
+	return one
+
+
+## 拿走打头那件以后剩下的一捆（没打捆 = null），[param it] 不动
+static func rest_of(it: ItemInstance) -> ItemInstance:
+	if units(it) < 2:
+		return null
+	var members: Array = it.state[KEY]
+	var rest := single(it, int(members[0]))
+	set_members(rest, members.slice(1))
+	return rest
+
+
 static func split(run: RunState, it: ItemInstance) -> bool:
 	if limit(run, it) == 0 or run.board.get_item(it.uid) != it or not it.state.has(KEY):
 		return false

@@ -396,13 +396,13 @@ func to_dict() -> Dictionary:
 	return {"grid": grid.to_dict(), "sealed": sealed.duplicate(), "recipes": recipes.duplicate(true)}
 
 
-static func from_dict(raw: Variant, items: ItemDatabase) -> BrewBarrel:
+static func from_dict(raw: Variant, items: ItemDatabase, spilled: Array = []) -> BrewBarrel:
 	var b := BrewBarrel.new()
 	if not raw is Dictionary or items == null:
 		return b
 	var d: Dictionary = raw
 	if d.get("grid") is Dictionary:
-		b._take_grid(GridInventory.from_dict(d["grid"], items))
+		b._take_grid(GridInventory.from_dict(d["grid"], items, Vector2i.ZERO, spilled))
 	var s: Variant = d.get("sealed", {})
 	if s is Dictionary and KINDS.has(StringName(String(s.get("kind", "")))):
 		b.sealed = {"kind": String(s["kind"]), "at": int(s.get("at", 0))}

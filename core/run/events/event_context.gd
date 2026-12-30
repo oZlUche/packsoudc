@@ -121,7 +121,7 @@ func count_item(id: StringName, where: int = 2, tag: StringName = &"", takeable_
 		for inst in (c as ItemContainer).items():
 			var def := (inst as ItemInstance).def
 			if (id == &"" or def.id == id or (family and FusionResolve.base_of(def) == id)) and (tag == &"" or def.tags.has(tag)) and (not takeable_only or takeable(inst)) and has_tags(def, all_tags):
-				n += 1
+				n += preload("res://core/run/scavenger_bundle.gd").units(inst)     # CHK-1225-150：一捆几件算几件
 	return n
 
 

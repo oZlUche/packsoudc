@@ -132,7 +132,7 @@ static func on_battle(run: RunState, result: BattleResult) -> void:
 		food.set_stack(food.stack_count() - 1)
 		run.board.changed.emit()
 	else:
-		run.board.remove(food.uid)
+		preload("res://core/run/scavenger_bundle.gd").take_one(run.board, food.uid)     # CHK-1225-150：一捆只吃一件
 	_tell(run, said)
 
 

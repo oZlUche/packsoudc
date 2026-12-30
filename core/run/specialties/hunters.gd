@@ -6,6 +6,7 @@
 ## 没有抗性好写的，改为再标一处最近的同类
 extends SpecialtyEffect
 
+const Bundle := preload("res://core/run/scavenger_bundle.gd")
 const TRAIL := &"trail"
 const PART := &"beast_part"
 const CHOICES := 2
@@ -166,9 +167,15 @@ func swap_part(m: SpecialtyModule, inst: ItemInstance, def: ItemDef) -> String:
 static func replace(run: RunState, inst: ItemInstance, def: ItemDef) -> bool:
 	var at := inst.origin
 	var rot := inst.rotation
+	var fresh := ItemInstance.create(def, 0)
+	if Bundle.units(inst) > 1:     # CHK-1225-150：一捆只换一件，剩下的占着原位
+		if not run.board.try_add(fresh, true):
+			return false
+		Bundle.take_one(run.board, inst.uid)
+		run.refresh_encumbrance()
+		return true
 	run.board.begin_batch()
 	run.board.remove(inst.uid)
-	var fresh := ItemInstance.create(def, 0)
 	var ok := run.board.place(fresh, at, 0) or run.board.try_add(fresh, true)
 	if not ok:
 		run.board.put_back(inst, at, rot)

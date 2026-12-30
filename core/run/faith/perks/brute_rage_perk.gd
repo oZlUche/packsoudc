@@ -189,14 +189,14 @@ static func eat(run: RunState, inst: ItemInstance) -> Dictionary:
 	var lv := LevelModule.of(run)
 	RoleRun.of(run).ate(run)     # 478
 	if is_organ(inst.def):
-		run.board.remove(inst.uid)
+		preload("res://core/run/scavenger_bundle.gd").take_one(run.board, inst.uid)
 		var eaten: Dictionary = (lv.god_state.get(ORGANS_KEY, {}) as Dictionary).duplicate() if lv.god_state.get(ORGANS_KEY, {}) is Dictionary else {}
 		eaten[String(inst.def.id)] = int(eaten.get(String(inst.def.id), 0)) + 1
 		lv.god_state[ORGANS_KEY] = eaten
 		return {"hp": 0.0, "stamina": 0.0, "trait": inst.def.eat_trait.duplicate()}
 	var before := flesh_bonus(lv)
 	var gain := flesh_gain(lv, inst.def)
-	run.board.remove(inst.uid)
+	preload("res://core/run/scavenger_bundle.gd").take_one(run.board, inst.uid)
 	lv.god_state[FLESH_KEY] = float(lv.god_state.get(FLESH_KEY, 0.0)) + gain
 	var after := flesh_bonus(lv)
 	return {"hp": gain, "stamina": float(after.get(&"max_stamina", 0.0)) - float(before.get(&"max_stamina", 0.0))}

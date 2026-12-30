@@ -392,11 +392,11 @@ static func put(run: RunState, tiles: Array, day: String, swap: int = 0) -> Stri
 	var from: ItemContainer = run.storage
 	if run.board.has_item(it.uid):
 		from = run.board
-	if it.stack_count() > 1:
+	if it.def.stackable and it.stack_count() > 1:
 		it.set_stack(it.stack_count() - 1)
 		from.changed.emit()
 	else:
-		from.remove(it.uid)
+		preload("res://core/run/scavenger_bundle.gd").take_one(from, it.uid)     # CHK-1225-151：捆里记的编号一起减
 	var book := _book(run)
 	book["put"] = {"tiles": in_order(tiles), "depth": roundi(float(EnemyPlacer.depths_of(run.map)[run.travel.current_id]) * 100.0), "char": String(run.character_id), "day": day,
 		"used": [], "reply": "", "swap": swap, "node": run.travel.current_id}

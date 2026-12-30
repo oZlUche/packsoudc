@@ -273,7 +273,7 @@ func follow(crop: int, ways: Array[int]) -> String:
 	var legal := JointTrail.ways(_run)
 	if not ways.all(func(w: int) -> bool: return legal.has(w) and ways.count(w) == 1) or not JointMarket.crops(_run).any(func(i: ItemInstance) -> bool: return i.uid == crop):
 		return ""
-	_run.board.remove(crop)
+	preload("res://core/run/scavenger_bundle.gd").take_one(_run.board, crop)
 	used = true
 	for w in ways:
 		var next := JointTrail.beyond(_run, w) if tier >= 3 else -1
@@ -406,7 +406,7 @@ func cook(uids: Array[int], dish: StringName, keep: bool = false) -> String:
 			or uids.size() != NEED or picked.size() != NEED or picked[0].def.id == picked[1].def.id or FoodModule.of(_run) == null:
 		return ""
 	for inst: ItemInstance in picked:
-		_run.board.remove(inst.uid)
+		preload("res://core/run/scavenger_bundle.gd").take_one(_run.board, inst.uid)
 	used = true
 	var said := UiText.t("joint.kept") % _dish_name(dish)
 	if keep:
