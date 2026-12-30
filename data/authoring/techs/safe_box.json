@@ -7,7 +7,7 @@
   "requires": [
     "warehouse"
   ],
-  "description": "接应队能多带些东西了。每级为托付区增加一行和一列。",
+  "description": "每级为托付区增加一行和一列。",
   "descriptions": {
     "en": "The rescue team can carry more. Each level adds one row and one column to the Entrust grid."
   },

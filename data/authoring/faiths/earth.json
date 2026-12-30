@@ -8,11 +8,11 @@
   "gods": {
     "en": "God of the Earth (volume, space)"
   },
-  "description": "帝国祭祀的主神之一。祂的信徒却少得很，祂的族人也鲜少抛头露面。",
+  "description": "帝国奉祂为主神之一，信徒却寥寥无几。至于祂的族人，更是难得一见。",
   "descriptions": {
     "en": "One of the chief gods in the Empire's rites, yet few worship this god, and their people keep to themselves."
   },
-  "core_line": "天地：边缘贴近棋盘边界的道具成为【大地】，非【大地】道具中贴近棋盘中央的道具成为【穹顶】",
+  "core_line": "贴着棋盘边界的道具成为【大地】。靠近棋盘中央且不属于【大地】的道具成为【穹顶】。",
   "core_lines": {
     "en": "Heaven and Earth: items whose edge touches the Board's border become Earth; of the rest, items near the Board's center become Dome"
   },

@@ -12,7 +12,7 @@ display_name = "园丁"
 display_names = {
 "en": "Gardener"
 }
-description = "每个节点首次成功搜索时，收获至少有一件可播种作物。出征请自备背包和装备。"
+description = "每处首次搜索成功时，至少能找到一件可播种的作物。背包和装备需自备。"
 descriptions = {
 "en": "Your first successful search at each location yields at least one plantable crop. Bring your own bag and equipment."
 }

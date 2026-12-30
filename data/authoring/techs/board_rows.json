@@ -7,7 +7,7 @@
   "requires": [
     "safe_box"
   ],
-  "description": "每级在棋盘底部增加一行。棋盘越宽，新增的格子越多。",
+  "description": "每级在棋盘底部增加一整行。",
   "descriptions": {
     "en": "Each level adds a row to the bottom of your Board. Wider boards gain more cells."
   },

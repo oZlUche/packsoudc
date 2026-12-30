@@ -11,7 +11,7 @@ display_name = "普通"
 display_names = {
 "en": "Normal"
 }
-description = "没有额外机制。"
+description = "无额外挑战。"
 descriptions = {
 "en": "No extra mechanics."
 }

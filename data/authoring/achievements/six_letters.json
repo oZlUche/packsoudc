@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Every Letter"
   },
-  "description": "看完守夜人的 {amount} 封信，每封都回了。",
+  "description": "读完守夜人的 {amount} 封信，封封都回。",
   "descriptions": {
     "en": "Read and answer all {amount} of the Night Watch's letters."
   },

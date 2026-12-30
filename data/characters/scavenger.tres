@@ -12,7 +12,7 @@ display_name = "拾荒者"
 display_names = {
 "en": "Scavenger"
 }
-description = "只配一只空破袋。将材料放进袋里，更容易搜到同种材料。记得自带武器。"
+description = "只带一只空破袋。袋里放什么材料，就更容易搜到同一种。记得自带武器。"
 descriptions = {
 "en": "Starts with an empty rag bag. Place materials inside to find more of their kind. Bring your own weapon."
 }

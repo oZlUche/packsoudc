@@ -23,7 +23,7 @@ display_names = {
 requires = Array[StringName]([&"bargain"])
 column = 1
 lift = 1
-description = "每家商店都可以付费换一次货。"
+description = "每家商店可付费刷新一次货品。"
 descriptions = {
 "en": "Pay to restock each shop once per run."
 }

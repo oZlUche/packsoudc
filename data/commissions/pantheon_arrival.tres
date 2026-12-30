@@ -7,7 +7,7 @@
 script = ExtResource("2_nqxes")
 goal = &"envoy_talk"
 where = &"carry"
-text = "在撤离点与万神院代表交谈，并成功撤离"
+text = "在撤离点与万神院代表交谈后成功撤离"
 texts = {
 "en": "Speak to the envoy of the Senatus Panthei at an extraction point and extract successfully"
 }
@@ -21,7 +21,7 @@ display_names = {
 }
 faction = &"pantheon"
 stages = Array[ExtResource("2_nqxes")]([SubResource("Resource_4dhop")])
-quote = "接应远道而来的万神院代表"
+quote = "我从万神院远道而来，劳烦你到撤离点接我一程。"
 quotes = {
 "en": "Meet the envoy of the Senatus Panthei, come from afar"
 }

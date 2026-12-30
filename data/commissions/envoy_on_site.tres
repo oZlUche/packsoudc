@@ -11,7 +11,7 @@ params = {
 "rubbing": "envoy_rubbing"
 }
 where = &"carry"
-text = "到地图标出的遗骸处，取走旧盾或拓下盾背的字，带回营地"
+text = "到地图标出的遗骸处，带回旧盾或盾背文字的拓本"
 texts = {
 "en": "At the marked remains, take the old shield or a rubbing of its back, and bring it to camp"
 }

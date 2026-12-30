@@ -7,7 +7,7 @@
 script = ExtResource("2_o500k")
 goal = &"camp_report"
 where = &"camp"
-text = "帮灰灯的掌勺生起灶火，让伙房开张"
+text = "帮灰灯的掌勺生火，让伙房开张"
 texts = {
 "en": "Help the Grey Lamp cook light the stove and get the kitchen running"
 }

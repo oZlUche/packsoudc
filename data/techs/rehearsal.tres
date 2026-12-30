@@ -26,7 +26,7 @@ display_names = {
 }
 requires = Array[StringName]([&"scouting"])
 lift = 2
-description = "遇到看得见敌情的对手，能用现在的摆法先算一遍。"
+description = "敌情已知时，可按当前布局预演战斗。"
 descriptions = {
 "en": "When you have intel on a foe, work out how a fight with your current layout would go."
 }

@@ -36,7 +36,7 @@ display_name = "进阶十一"
 display_names = {
 "en": "Ascension XI"
 }
-description = "只能辨认 {intel_range} 步以内的敌人。更远处只显示地点类型。已看清的敌人不会再次隐藏。在进阶十成功撤离后解锁，保留此前的挑战规则。"
+description = "只能辨认 {intel_range} 步内的敌人，更远处仅显示地点类型。已辨认的敌人不再隐藏。在进阶十成功撤离后解锁，继承此前所有挑战规则。"
 descriptions = {
 "en": "Identify enemies within {intel_range} steps. Farther away, you see only the node type. Identified enemies stay visible. Extract on Ascension X to unlock. Earlier challenges still apply."
 }

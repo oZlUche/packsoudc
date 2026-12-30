@@ -221,7 +221,7 @@
   "temples": [
     {
       "god": "brute",
-      "blurb": "热衷战斗、牺牲与鲜血之神",
+      "blurb": "祂热衷战斗、牺牲与鲜血",
       "blurbs": {
         "en": "God of battle, sacrifice and blood"
       }
@@ -242,7 +242,7 @@
     },
     {
       "god": "skill",
-      "blurb": "执掌锻造、技艺与一切手艺之神",
+      "blurb": "祂执掌锻造、战技与百般手艺",
       "blurbs": {
         "en": "God of the forge, of skill and of every craft"
       }
@@ -256,7 +256,7 @@
     },
     {
       "god": "earth",
-      "blurb": "沉默而厚重，承载万物之神",
+      "blurb": "祂沉默而厚重，承载万物",
       "blurbs": {
         "en": "Silent and heavy, the god who bears all things"
       }

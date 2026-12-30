@@ -17,11 +17,11 @@ params = {
 "names": {
 "en": "a Tusk Boar"
 },
-"say": "记下了。打赢獠牙野猪，把证明带回来。",
+"say": "獠牙野猪。记下了，打赢它，把证明带回来。",
 "says": {
 "en": "Noted. Beat a Tusk Boar and bring the proof."
 },
-"text": "獠牙野猪：要看獠牙的断口",
+"text": "獠牙野猪：查验獠牙断口",
 "texts": {
 "en": "Tusk Boar: show us the break in the tusk"
 }
@@ -31,11 +31,11 @@ params = {
 "names": {
 "en": "a Crag Ram"
 },
-"say": "记下了。打赢岩羊，把证明带回来。",
+"say": "岩羊。记下了，打赢它，把证明带回来。",
 "says": {
 "en": "Noted. Beat a Crag Ram and bring the proof."
 },
-"text": "岩羊：要看磨平的蹄尖",
+"text": "岩羊：查验磨平的蹄尖",
 "texts": {
 "en": "Crag Ram: show us the worn hoof tip"
 }
@@ -45,11 +45,11 @@ params = {
 "names": {
 "en": "a Shellback Crab"
 },
-"say": "记下了。打赢石壳蟹，把证明带回来。",
+"say": "石壳蟹。记下了，打赢它，把证明带回来。",
 "says": {
 "en": "Noted. Beat a Shellback Crab and bring the proof."
 },
-"text": "石壳蟹：要看完整的钳子",
+"text": "石壳蟹：查验完整的钳子",
 "texts": {
 "en": "Shellback Crab: show us a whole pincer"
 }
@@ -57,7 +57,7 @@ params = {
 "proof": "hunter_proof"
 }
 where = &"carry"
-text = "打赢{pick}，带回猎获证明"
+text = "击败{pick}，带回猎获证明"
 texts = {
 "en": "Beat {pick} and bring back the hunting proof"
 }

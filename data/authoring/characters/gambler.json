@@ -5,7 +5,7 @@
   "display_names": {
     "en": "Gambler"
   },
-  "description": "出发和每一手结算后，押金币猜下一次搜索的件数，或押下一场战斗的输赢，也能押自己输。出征请自备背包和装备。",
+  "description": "出发时和每次结算赌注后，可押金币猜下次能搜到几件东西，或赌下场战斗的输赢。押自己输也行。背包和装备需自备。",
   "descriptions": {
     "en": "Bet coins on your next search or next fight, even on your own defeat. Each settled bet opens the next. Bring your own bag and equipment."
   },

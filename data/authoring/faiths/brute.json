@@ -8,11 +8,11 @@
   "gods": {
     "en": "The Brute (violence and slaughter: force / impact)"
   },
-  "description": "暴力本就存在于自然之中，连石头砸落也是暴力。北境蛮族和帝国大多数边境行省都信奉祂。帝国也祭祀祂，只是祂在诸神中地位不高。",
+  "description": "落石砸下，也是自然的暴力。北境蛮族和帝国大多数边境行省都信奉祂。帝国虽也祭祀祂，祂在诸神中的地位却不高。",
   "descriptions": {
     "en": "Violence is part of nature. Even a falling stone strikes with force. The northern barbarians and most of the Empire's border provinces worship the Brute, though the god ranks low in Imperial rites."
   },
-  "core_line": "怒气：受到伤害时按失去的生命获得层数，每一笔各自持续 4 秒，不设上限",
+  "core_line": "受伤时按损失的生命获得怒气。每次获得的怒气独立持续 4 秒，层数无上限。",
   "core_lines": {
     "en": "Rage: taking damage builds stacks by the Health you lose; each batch lasts 4 seconds on its own, with no cap"
   },

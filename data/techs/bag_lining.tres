@@ -31,7 +31,7 @@ display_names = {
 requires = Array[StringName]([&"smithy"])
 column = 2
 lift = 2
-description = "给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。"
+description = "给背包内一件带方向的道具加装衬板，可单独旋转箭头，保持道具朝向不变。"
 descriptions = {
 "en": "Fit a liner under one item in a bag to turn its arrows without turning the item."
 }

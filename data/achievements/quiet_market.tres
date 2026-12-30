@@ -9,7 +9,7 @@ display_name = "没有人喊我"
 display_names = {
 "en": "Nobody Called Out"
 }
-description = "从没有人的集市成功离开，一件都没直接拿。"
+description = "成功离开没有人的集市，全程不直接拿走任何商品。"
 descriptions = {
 "en": "Leave the Empty Market safely without simply taking anything."
 }

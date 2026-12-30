@@ -21,7 +21,7 @@
         "id": "ale",
         "type": "rest"
       },
-      "text": "带一份麦酒进搁浅船骸，在休息点留下",
+      "text": "带一份麦酒进入搁浅船骸，留在休息点",
       "texts": {
         "en": "Take an Ale into the Stranded Hulk and leave it at a rest point"
       }

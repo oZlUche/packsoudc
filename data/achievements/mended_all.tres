@@ -9,7 +9,7 @@ display_name = "都修好了"
 display_names = {
 "en": "All Mended"
 }
-description = "把主图上坏掉的 {amount} 处都修好。"
+description = "修好主图上全部 {amount} 处损坏的设施。"
 descriptions = {
 "en": "Mend all {amount} broken places on the main maps."
 }

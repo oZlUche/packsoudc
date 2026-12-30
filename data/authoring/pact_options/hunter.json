@@ -42,7 +42,7 @@
       }
     },
     {
-      "text": "输给猎手多扣 {hunter_loss_extra} 点体力",
+      "text": "败给猎手时额外损失 {hunter_loss_extra} 点体力",
       "texts": {
         "en": "Losing to a hunter costs {hunter_loss_extra} more vitality"
       },

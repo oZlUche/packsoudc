@@ -9,7 +9,7 @@ display_name = "站得稳"
 display_names = {
 "en": "Steady Footing"
 }
-description = "船歪着时打赢核心首领，背包里没有一件东西滑动。"
+description = "船身倾斜时击败核心首领，背包内无物品滑动。"
 descriptions = {
 "en": "Beat the core boss while the ship lists, without a single item in your pack sliding."
 }

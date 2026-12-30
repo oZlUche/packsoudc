@@ -9,7 +9,7 @@ goal = &"ring_pairs"
 params = {
 "times": 3
 }
-text = "一场战斗里让两件乐器合上三次"
+text = "在同一场战斗中让两件乐器同时奏响三次"
 texts = {
 "en": "Have two instruments ring together three times in one battle"
 }
@@ -28,7 +28,7 @@ min_rep = 10
 requires = Array[StringName]([&"society_first_survey"])
 stages = Array[ExtResource("2_1y7qe")]([SubResource("Resource_e5elw")])
 funds = 60
-quote = "一件一件的我都听过了。这回要它们一起响。"
+quote = "独奏我都听过了。这回，让它们一起响。"
 quotes = {
 "en": "I've heard them one at a time. This time I want them together."
 }

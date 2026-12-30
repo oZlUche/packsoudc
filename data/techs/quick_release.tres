@@ -26,7 +26,7 @@ display_names = {
 }
 requires = Array[StringName]([&"level_remove"])
 column = 3
-description = "战斗开始前能把一件东西放在地上，打完原样回到原来的格子。"
+description = "战前可将一件道具暂放在地上，战后自动归位。"
 descriptions = {
 "en": "Set an item on the ground before a fight. It goes back to its exact spot afterward."
 }

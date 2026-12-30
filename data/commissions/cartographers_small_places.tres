@@ -11,7 +11,7 @@ params = {
 "per": "chapter",
 "side": true
 }
-text = "去过两处不同的小型区域"
+text = "到访两处不同的小型区域"
 texts = {
 "en": "Set foot in two different side areas"
 }

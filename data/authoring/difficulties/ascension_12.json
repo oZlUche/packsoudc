@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Ascension XII"
   },
-  "description": "每局有一名精英担任守卫。只要守卫还活着，首领就有增援。击败守卫可撤掉增援。在进阶十一成功撤离后解锁，保留此前的挑战规则。",
+  "description": "每局有一名精英担任守卫。守卫存活时，首领有增援。在进阶十一成功撤离后解锁，继承此前所有挑战规则。",
   "descriptions": {
     "en": "An elite guards the boss each run. Defeat the guard to cut off the boss's reinforcements. Extract on Ascension XI to unlock. Earlier challenges still apply."
   },

@@ -7,7 +7,7 @@
   "order": 2,
   "ranks": [
     {
-      "text": "普通战敌人的装备稀有度上限 +{gear_cap_battle}",
+      "text": "普通敌人装备稀有度上限 +{gear_cap_battle}",
       "texts": {
         "en": "Normal-battle enemy gear rarity cap +{gear_cap_battle}"
       },
@@ -16,7 +16,7 @@
       }
     },
     {
-      "text": "普通战上限再 +{gear_cap_battle}，精英上限 +{gear_cap_elite}、多带 {elite_extra_items} 件，低档敌人也会带真实伤害武器",
+      "text": "普通敌人装备上限再 +{gear_cap_battle}，精英装备上限 +{gear_cap_elite}，多带 {elite_extra_items} 件道具。低档敌人也可能携带真实伤害武器",
       "texts": {
         "en": "Normal cap +{gear_cap_battle} more, elite cap +{gear_cap_elite} and {elite_extra_items} extra item, low enemies may carry true-damage weapons"
       },

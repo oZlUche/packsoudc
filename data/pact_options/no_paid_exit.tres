@@ -12,7 +12,7 @@ no_paid_extract = true
 
 [sub_resource type="Resource" id="Resource_irwbh"]
 script = ExtResource("1_xqusb")
-text = "不设付费撤离点，只剩会关闭的那个"
+text = "取消付费撤离点，仅保留限时免费撤离点"
 texts = {
 "en": "No paid extraction point; only the closing one remains"
 }

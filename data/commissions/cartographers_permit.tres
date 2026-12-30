@@ -7,7 +7,7 @@
 script = ExtResource("2_w41fs")
 goal = &"visit_nodes"
 count = 5
-text = "到访五个地点。同一局内，每个地点只计一次。"
+text = "到访五个地点，同一局内每处只计一次"
 texts = {
 "en": "Visit five locations. Each counts once per run."
 }

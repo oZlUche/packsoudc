@@ -8,7 +8,7 @@
     "scouting"
   ],
   "lift": 1,
-  "description": "在岔路上留个标记，回来时就知道离开以后哪里变了。",
+  "description": "在岔路留下标记，返回时可查看离开后的变化。",
   "descriptions": {
     "en": "Leave a mark at a fork and learn what changed when you return."
   },

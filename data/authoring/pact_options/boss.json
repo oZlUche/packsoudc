@@ -18,7 +18,7 @@
     },
     {
       "points": 2,
-      "text": "首领换成强化版，多带一件独有道具",
+      "text": "强化首领，额外携带一件专属道具",
       "texts": {
         "en": "Bosses are upgraded and carry a unique item"
       },
@@ -43,7 +43,7 @@
     },
     {
       "points": 2,
-      "text": "一名精英守卫首领：守卫活着，首领就有增援",
+      "text": "每局一名精英担任守卫，守卫存活时首领有增援",
       "texts": {
         "en": "An elite guards the boss: while it lives, the boss gets reinforcements"
       },

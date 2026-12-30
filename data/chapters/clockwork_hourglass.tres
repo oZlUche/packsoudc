@@ -142,7 +142,7 @@ map_drops = {
 "elite": 0.08
 }
 }
-rules = Array[String](["那边是口横着的沙漏，从左边或右边进，穿过中间两条窄道到对面。出口只在对面那一列，中途没有。", "里面的东西不是人，是机关。刀砍上去先被弹掉一截，毒和放血对它们没用，火、冰、雷照常。", "拆下来的零件带回来：齿轮臂、蒸汽阀、护板。护板拿在手里就是一面小盾。"])
+rules = Array[String](["这里像一只横放的沙漏。从左侧或右侧出发，经中间两条窄道前往对面。只有对面那一列有出口。", "守在里面的全是机关，刀砍上去会卸掉几分力。毒和放血对它们无效，火、冰、雷照常奏效。", "记得带回拆下的齿轮臂、蒸汽阀和护板。护板往手里一握，就是一面小盾。"])
 rule_texts = {
 "en": ["An hourglass lying on its side. Enter from the left or right and take one of two narrow passages through the middle to the far side. The only exits are in that far column; there are none along the way.", "Everything inside is a machine, not a person. Their plating turns aside part of every blade, and poison and bleeding do nothing to them. Fire, ice and lightning work as usual.", "Bring back the parts you strip: gear arms, steam vents, riveted plating. The plating works as a small shield as it is."]
 }

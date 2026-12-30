@@ -10,19 +10,19 @@ var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
 var _p06_btn: Button = null     # P06-1 托付试验开关（开发区）
 var _pace_btn: Button = null
-## 开发区里大地六项的签（字段名见 [constant GameSettings.EARTH_SWITCHES]）；标「下一趟起」的出发时定
+## 开发区里大地六项的签（字段名见 [constant GameSettings.EARTH_SWITCHES]）；标「下次出征生效」的出发时定
 const EARTH_NAMES := {
 	&"earth_free_trial": "大地 · 万神院免费试摆",
-	&"earth_battle_facts": "大地 · 战后写守护给了谁",
-	&"earth_share": "大地 · 选牌试用分担防护（下一趟起）",
+	&"earth_battle_facts": "大地 · 战后显示守护目标",
+	&"earth_share": "大地 · 选牌试用分担防护（下次出征生效）",
 	&"earth_convert_preview": "大地 · 神坛改信预览",
-	&"earth_drag_preview": "大地 · 背包拖盾预览（下一趟起）",
-	&"earth_pack_layout": "大地 · 质变选牌用背包试摆（下一趟起）",
+	&"earth_drag_preview": "大地 · 背包拖盾预览（下次出征生效）",
+	&"earth_pack_layout": "大地 · 质变选牌时试摆背包（下次出征生效）",
 }
 ## 一线（P07-L1）候选的开关（[member GameSettings.P07_SWITCHES]）
 const P07_NAMES := {
-	&"p07_faith_runs": "一线 · 诸神线索与试用（下一趟起）",
-	&"p07_encounter": "一线 · 战前行动与偷取（下一趟起）",
+	&"p07_faith_runs": "一线 · 诸神线索与试用（下次出征生效）",
+	&"p07_encounter": "一线 · 战前行动与偷取（下次出征生效）",
 }
 var _earth_trial_btn: Button = null
 var _bags_btn: Button = null
@@ -122,8 +122,10 @@ func open(_payload: Dictionary) -> void:
 	_verdict_btn = StoneChip.toggle("", _flip.bind(&"battle_verdict"))
 	col.add_child(_verdict_btn)
 	_dial_btn = StoneChip.toggle(UiText.t("settings.dial_number"), _flip.bind(&"dial_number_always"))     # 局内界面布局方案 §4.1
+	_dial_btn.tooltip_text = UiText.t("settings.dial_low")
 	col.add_child(_dial_btn)
 	_roman_btn = StoneChip.toggle(UiText.t("settings.numerals"), _flip.bind(&"roman_numerals"))     # 作者 2026-12-29
+	_roman_btn.tooltip_text = UiText.t("settings.numerals_arabic")
 	col.add_child(_roman_btn)
 	_ground_btn = StoneChip.toggle(UiText.t("settings.ground_warn"), _flip.bind(&"leave_ground_warn"))     # 作者 2026-11-19：离开时提醒地上的东西
 	col.add_child(_ground_btn)
@@ -162,12 +164,12 @@ func open(_payload: Dictionary) -> void:
 		dev.set_meta(&"exempt_bare_text", "dev")
 		col.add_child(dev)
 		dev.add_child(_label("开发", 15, UiPalette.DIM))
-		dev.add_child(_wrapped("调试模式：地图上摆出只给开发看的东西（事件日志）。关掉就藏起来，日志照样在记。", 12, UiPalette.DIM, 500))
+		dev.add_child(_wrapped("在地图上显示事件日志。关闭后仍会记录。", 12, UiPalette.DIM, 500))
 		_debug_btn = StoneChip.toggle("调试模式", _flip.bind(&"debug_mode"))
 		dev.add_child(_debug_btn)
 		_pace_btn = StoneChip.toggle("信力记录", _flip.bind(&"faith_pace_shown"))     # 301：结算页左下角那一行
 		dev.add_child(_pace_btn)
-		_earth_trial_btn = StoneChip.toggle("大地试验：六项一起", _flip.bind(&"earth_trial"))
+		_earth_trial_btn = StoneChip.toggle("大地试验：六项总开关", _flip.bind(&"earth_trial"))
 		dev.add_child(_earth_trial_btn)
 		_bags_btn = StoneChip.toggle("每趟借包", _flip.bind(&"expedition_bags"))     # P07-L1-19 候选开关
 		dev.add_child(_bags_btn)
@@ -177,13 +179,13 @@ func open(_payload: Dictionary) -> void:
 		for key in P07_NAMES:
 			_p07_btns[key] = StoneChip.toggle(P07_NAMES[key], _flip.bind(key))     # 一线候选：各拨各的，不跟大地六项
 			dev.add_child(_p07_btns[key])
-		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
+		dev.add_child(_wrapped("提前显示第二章开放的节点浮窗。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
-		dev.add_child(_wrapped("P06 托付试验：新局发一只信使背囊到地上，背包里右键它可以远程托付一件。关掉后原来的托付和已交出的照旧。", 12, UiPalette.DIM, 500))
+		dev.add_child(_wrapped("开局在地上放置信使背囊。拾取后右键可远程托付一件物品。关闭不影响常规托付和已托付物品。", 12, UiPalette.DIM, 500))
 		_p06_btn = StoneChip.toggle("P06 托付试验", _flip.bind(&"p06_entrust"))
 		dev.add_child(_p06_btn)
-		dev.add_child(_wrapped("战斗日志：每场战斗的内部日志（逐条、带时间）与战斗记录写进 user://battle_logs，只留最近 %d 场。可在开发工具的「战斗播放」中查看。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
+		dev.add_child(_wrapped("最近 %d 场的日志和战斗记录保存在 user://battle_logs，可用「战斗播放」查看。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
 		var row := _hbox(8)
 		_trace_btn = StoneChip.toggle("战斗日志", toggle_battle_trace)
 		row.add_child(_trace_btn)
@@ -465,16 +467,16 @@ func _refresh() -> void:
 		_sfx.set_text(UiText.t("settings.sfx_volume") % roundi(flow.settings.sfx_volume * 100.0))
 	if _p06_btn != null:
 		_p06_btn.set_pressed_no_signal(flow.settings.p06_entrust)
-		_p06_btn.text = "P06 托付试验：%s" % ("开" if flow.settings.p06_entrust else "关")
+		_p06_btn.text = "P06 托付试验"
 	if _tooltip_btn != null:
 		_tooltip_btn.set_pressed_no_signal(flow.settings.node_tooltips_preview)
-		_tooltip_btn.text = "节点浮窗预览：%s" % ("开（不管章节）" if flow.settings.node_tooltips_preview else "关（按章节：第二章开）")
+		_tooltip_btn.text = "节点浮窗预览"
 	if _auto_close_btn != null:
 		_auto_close_btn.set_pressed_no_signal(flow.settings.loot_auto_close)
-		_auto_close_btn.text = UiText.t("settings.loot_auto_close_state") % (UiText.t("settings.on") if flow.settings.loot_auto_close else UiText.t("settings.off_manual"))
+		_auto_close_btn.text = UiText.t("settings.loot_auto_close")
 	if _trace_btn != null:
 		_trace_btn.set_pressed_no_signal(flow.settings.battle_trace)
-		_trace_btn.text = "战斗日志：%s" % ("开" if flow.settings.battle_trace else "关")
+		_trace_btn.text = "战斗日志"
 	if _debug_btn != null:
 		_debug_btn.set_pressed_no_signal(flow.settings.debug_mode)
 		if _earth_trial_btn != null:
@@ -485,27 +487,27 @@ func _refresh() -> void:
 			(_earth_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
 		for key in _p07_btns:
 			(_p07_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
-		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
+		_debug_btn.text = "调试模式"
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)
-		_pace_btn.text = "结算页信力记录：%s" % ("开" if flow.settings.faith_pace_shown else "关")
+		_pace_btn.text = "结算页信力记录"
 	if _report_btn != null:
 		_report_btn.set_pressed_no_signal(flow.settings.battle_report_grow)
-		_report_btn.text = UiText.t("settings.report_grow_state") % UiText.t("settings.on" if flow.settings.battle_report_grow else "settings.off")
+		_report_btn.text = UiText.t("settings.report_grow_state")
 		_verdict_btn.set_pressed_no_signal(flow.settings.battle_verdict)
-		_verdict_btn.text = UiText.t("settings.verdict_state") % UiText.t("settings.on" if flow.settings.battle_verdict else "settings.off")
+		_verdict_btn.text = UiText.t("settings.verdict_state")
 	if _dial_btn != null:
 		_dial_btn.set_pressed_no_signal(flow.settings.dial_number_always)
-		_dial_btn.text = UiText.t("settings.dial_number_state") % UiText.t("settings.dial_always" if flow.settings.dial_number_always else "settings.dial_low")
+		_dial_btn.text = UiText.t("settings.dial_number")
 	if _roman_btn != null:
 		_roman_btn.set_pressed_no_signal(flow.settings.roman_numerals)
-		_roman_btn.text = UiText.t("settings.numerals_state") % UiText.t("settings.numerals_roman" if flow.settings.roman_numerals else "settings.numerals_arabic")
+		_roman_btn.text = UiText.t("settings.numerals")
 	if _ground_btn != null:
 		_ground_btn.set_pressed_no_signal(flow.settings.leave_ground_warn)
-		_ground_btn.text = UiText.t("settings.ground_warn_state") % (UiText.t("settings.on") if flow.settings.leave_ground_warn else UiText.t("settings.off"))
+		_ground_btn.text = UiText.t("settings.ground_warn")
 	if _fades_btn != null:
 		_fades_btn.set_pressed_no_signal(flow.settings.ui_fades)
-		_fades_btn.text = UiText.t("settings.fades_state") % (UiText.t("settings.on") if flow.settings.ui_fades else UiText.t("settings.off"))
+		_fades_btn.text = UiText.t("settings.fades")
 	for sid in _cursor_btns:
 		(_cursor_btns[sid] as Button).set_pressed_no_signal(String(sid) == (flow.settings.cursor_skin if UiCursor.SKINS.has(flow.settings.cursor_skin) else UiCursor.DEFAULT_SKIN))
 	for id in _text_btns:
@@ -515,16 +517,16 @@ func _refresh() -> void:
 		(_bg_btns[tid] as Button).set_pressed_no_signal(String(tid) == UiPalette.bg_theme)
 	if _unlock_all_btn != null:
 		_unlock_all_btn.set_pressed_no_signal(flow.settings.unlock_all)
-		_unlock_all_btn.text = UiText.t("settings.unlock_all_state") % (UiText.t("settings.unlock_all_on") if flow.settings.unlock_all else UiText.t("settings.off"))
+		_unlock_all_btn.text = UiText.t("settings.unlock_all")
 	if _seen_btn != null:
 		_seen_btn.set_pressed_no_signal(flow.settings.seen_slow)
-		_seen_btn.text = UiText.t("settings.seen_slow_state") % (UiText.t("settings.on") if flow.settings.seen_slow else UiText.t("settings.off"))
+		_seen_btn.text = UiText.t("settings.seen_slow_state")
 	if _first_hints_btn != null:
 		_first_hints_btn.set_pressed_no_signal(flow.settings.first_hints)
-		_first_hints_btn.text = UiText.t("settings.first_hints_state") % (UiText.t("settings.on") if flow.settings.first_hints else UiText.t("settings.off"))
+		_first_hints_btn.text = UiText.t("settings.first_hints")
 	if _reveal_names_btn != null:
 		_reveal_names_btn.set_pressed_no_signal(flow.settings.reveal_names)
-		_reveal_names_btn.text = UiText.t("settings.reveal_names_state") % (UiText.t("settings.on") if flow.settings.reveal_names else UiText.t("settings.off"))
+		_reveal_names_btn.text = UiText.t("settings.reveal_names")
 
 
 ## 090：Esc = 返回上一级（同「返回 / 回主菜单」按钮）

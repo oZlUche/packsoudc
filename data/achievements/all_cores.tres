@@ -9,7 +9,7 @@ display_name = "赶尽杀绝"
 display_names = {
 "en": "Clean Sweep"
 }
-description = "在 {amount} 张主图各击败一次核心首领。"
+description = "在 {amount} 张主图上各击败一次核心首领。"
 descriptions = {
 "en": "Defeat the core boss on {amount} different main maps."
 }

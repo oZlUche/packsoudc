@@ -123,7 +123,7 @@ map_drops = {
 "elite": 0.08
 }
 }
-rules = Array[String](["一口往下挖的老矿。入口最宽，越往里越窄，尽头是首领。上下都能走。", "孢子从井底往上涌，最深处先被淹。入口下一层有免费撤离点，中间有一直开着的付费罐笼。", "越深矿石越重越值钱，出口却在上头。"])
+rules = Array[String](["老矿井口宽，越往下越窄。上下都能走，首领守在井底。", "孢子从井底涌上来，先淹没最深处。入口下一层有免费撤离点，矿井中段的付费罐笼始终开放。", "越深矿石越重越值钱，出口却在上头。"])
 rule_texts = {
 "en": ["An old mine, dug straight down. It is widest at the entrance and narrows as you go, with the boss at the bottom. You can go down and come back up.", "Spores rise from the bottom, so the deepest levels are swallowed first. The free extraction point is one level below the entrance. Partway down, a paid cage lift stays open.", "The deeper the ore, the heavier and more valuable it is, but the ways out are near the top."]
 }

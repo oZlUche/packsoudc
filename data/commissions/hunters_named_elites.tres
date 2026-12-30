@@ -10,7 +10,7 @@ count = 3
 params = {
 "per": "origin"
 }
-text = "打赢三种不同来头的精英"
+text = "击败三种不同来头的精英"
 texts = {
 "en": "Defeat elites with three different epithets"
 }

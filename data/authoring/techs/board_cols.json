@@ -9,7 +9,7 @@
     "hauling"
   ],
   "column": 1,
-  "description": "每级在棋盘右侧增加一列。棋盘越高，新增的格子越多。",
+  "description": "每级在棋盘右侧增加一整列。",
   "descriptions": {
     "en": "Each level adds a column to the right of your Board. Taller boards gain more cells."
   },

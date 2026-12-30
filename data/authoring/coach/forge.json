@@ -1,10 +1,10 @@
 {
   "id": "forge",
   "steps": [
-    {"target": "slots", "text": "每个槽放一件道具。【时机】决定何时触发，【效果】决定触发什么，【数值】决定效果强弱。", "texts": {"en": "Place one item in each slot. Timing sets the trigger, Effect sets what happens and Value sets its strength."}},
-    {"target": "bag", "text": "从背包拖入道具。双击或右键点击道具，可直接放入第一个空槽。", "texts": {"en": "Drag an item from your Pack, or double-click or right-click it to fill the first empty slot."}},
-    {"target": "text", "text": "放入道具后，这张便条会预览即将铸出的铸牌。", "texts": {"en": "As you add items, this note previews the forge token you'll make."}},
-    {"target": "forge_btn", "text": "填满三个槽才能铸造。三件道具都会熔掉，每座铸炉只能用一次。", "texts": {"en": "Fill all three slots to forge a token. Forging consumes all three items. Each Forge works only once."}},
-    {"target": "output", "text": "把这里的铸牌拖到武器上，即可永久附魔。详见百科【铸牌与附魔】。", "texts": {"en": "Drag the token onto a weapon to enchant it permanently. See Forge Tokens and Enchanting in the Encyclopedia."}}
+    {"target": "slots", "text": "每槽放一件道具。【时机】决定何时触发，【效果】决定触发什么，【数值】决定强弱。", "texts": {"en": "Place one item in each slot. Timing sets the trigger, Effect sets what happens and Value sets its strength."}},
+    {"target": "bag", "text": "从背包拖入道具，或双击、右键放入第一个空槽。", "texts": {"en": "Drag an item from your Pack, or double-click or right-click it to fill the first empty slot."}},
+    {"target": "text", "text": "放入道具后，可在便条上预览铸牌。", "texts": {"en": "As you add items, this note previews the forge token you'll make."}},
+    {"target": "forge_btn", "text": "填满三槽才能铸造。三件道具都会熔掉，每座铸炉仅可用一次。", "texts": {"en": "Fill all three slots to forge a token. Forging consumes all three items. Each Forge works only once."}},
+    {"target": "output", "text": "将铸牌拖到武器上，即可永久附魔。详见百科【铸牌与附魔】。", "texts": {"en": "Drag the token onto a weapon to enchant it permanently. See Forge Tokens and Enchanting in the Encyclopedia."}}
   ]
 }

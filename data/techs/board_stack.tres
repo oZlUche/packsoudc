@@ -33,7 +33,7 @@ display_names = {
 }
 column = 3
 lift = 5
-description = "同一只普通包里的两件东西能共用格子。压在上面的照常，垫在下面的按露出来的格数打折。"
+description = "同一普通背包内，两件道具可共用格子。上层效果不变，下层效果按露出的格数折算。"
 descriptions = {
 "en": "Two items in one plain bag can share cells. The one on top works in full; the one below works by the share of its cells left showing."
 }

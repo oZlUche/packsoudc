@@ -18,7 +18,7 @@
       "goal": "choose",
       "where": "camp",
       "params": {
-        "ask": "盾背刻着的名字认出来了，是高地族的人。盾归谁，由你来定。",
+        "ask": "盾背上的名字认出来了，是个高地族人。这面盾归谁，你来定。",
         "asks": {
           "en": "The name on the back is a Highland man's. Who keeps the shield is for you to decide."
         },
@@ -67,7 +67,7 @@
           }
         ]
       },
-      "text": "在营地裁定盾归谁",
+      "text": "在营地裁定旧盾的归属",
       "texts": {
         "en": "Rule on who keeps the shield, at camp"
       }
