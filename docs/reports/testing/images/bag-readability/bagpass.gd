@@ -21,7 +21,7 @@ func run():
 	root.content_scale_size=size
 	root.size=size
 	for mode in ["original","soft"]:
-		
+
 		for id in ids:
 			var file=id+".png"
 			var folder=ProjectSettings.globalize_path("res://assets/items/")
