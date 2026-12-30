@@ -1,10 +1,8 @@
 ## BAG-PACK-04：四只有脾气的包怎么画在棋盘上（规则在 [OddBags]）。不写字。
-## [method under] 垫在东西下面：黑白格、洞、分水线；[method over] 压在东西上面：每件的黑白齐不齐、洞的四边、大小关系
+## [method under] 垫在东西下面：洞、分水线；[method over] 压在东西上面：每件的黑白齐不齐、洞的四边、大小关系
 class_name OddBagMarks
 extends RefCounted
 
-const DARK := Color(0.08, 0.07, 0.10, 0.62)
-const LIGHT := Color(0.96, 0.92, 0.82, 0.30)
 const PIT := Color(0.05, 0.05, 0.07, 0.94)
 const WATER := Color("6fb3d9")
 const FAST_ART := "effects/axis_attack_speed_pos"
@@ -13,9 +11,7 @@ const SAVE_ART := "effects/axis_stamina_cost_pos"
 
 static func under(view: InventoryView) -> void:
 	var g := view.inventory
-	for bag in PackRules.bags(g, OddBags.CHECKER):
-		for c in bag.def.shape.cells:
-			view.draw_rect(_cell(view, bag, c), DARK if OddBags.is_dark(c) else LIGHT)
+	# 棋盘布袋贴图已包含格色。
 	for bag in PackRules.bags(g, OddBags.WELL):
 		var pit := _box(view, bag, OddBags.hole_of(bag.def))
 		view.draw_rect(pit, PIT)
@@ -26,8 +22,16 @@ static func under(view: InventoryView) -> void:
 
 static func over(view: InventoryView) -> void:
 	var g := view.inventory
+	var show_all := view.footprints or view.view_mode == InventoryView.VIEW_LINKS
+	var hovered := view.hovered_bag_uid()
+	var marked := {}
 	for bag in PackRules.bags(g, OddBags.CHECKER):
+		if not show_all and bag.uid != hovered:
+			continue
 		for uid in g.contents_of(bag.uid):
+			if marked.has(uid):
+				continue
+			marked[uid] = true  # 跨两个棋盘布袋的物品只画一次。
 			var it := g.get_item(uid)
 			_diamond(view, view.item_rect(uid), OddBags.checker_gap(g, it) == 0)
 	for bag in PackRules.bags(g, OddBags.WELL):

@@ -310,7 +310,7 @@ func _init() -> void:
 
 
 func _on_mouse_exited() -> void:
-	var had := _hover_bag() != GridInventory.EMPTY_UID
+	var had := hovered_bag_uid() != GridInventory.EMPTY_UID
 	_hover_cell = Vector2i(-1, -1)
 	if had:
 		queue_redraw()
@@ -812,11 +812,16 @@ func uid_at_cell(c: Vector2i, whole_bag := false) -> int:
 	return uid if uid > GridInventory.EMPTY_UID else bag     # 根须也不是道具：算它底下的包
 
 
+## 满载时也可从道具所在格查看下方的包，Ctrl 仍只影响整包操作与描边。
+func hovered_bag_uid() -> int:
+	return inventory.bag_at(_hover_cell) if inventory != null else GridInventory.EMPTY_UID
+
+
 ## 274：鼠标停在哪个包上（按着 Ctrl 时描它的边）
 func _hover_bag() -> int:
 	if inventory == null or _hover_cell.x < 0 or select_mode or not whole_bag_key():
 		return GridInventory.EMPTY_UID
-	return inventory.bag_at(_hover_cell)
+	return hovered_bag_uid()
 
 
 func _input(event: InputEvent) -> void:
@@ -842,9 +847,9 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 		var hc := cell_at_local((event as InputEventMouseMotion).position)
 		if hc != _hover_cell:
-			var before := _hover_bag()
+			var before := hovered_bag_uid()
 			_hover_cell = hc
-			if _hover_bag() != before:
+			if hovered_bag_uid() != before:
 				queue_redraw()
 		return
 	if event is InputEventMouseButton:
