@@ -980,7 +980,18 @@ static func make_ribbon(strip: StyleBox, text: String, wide := CARD_W) -> PanelC
 #region 408（作者 12-12）：磐石按现在的背包预览
 ## 说明板上那一行；不是磐石返回空
 static func preview_text(p_level: LevelModule, cid: StringName) -> String:
-	if p_level == null or not EarthHeavenPerk.is_rock(cid):
+	if p_level == null:
+		return ""
+	if cid == &"card_scavenger_sort":
+		var rows := preload("res://core/run/scavenger_bundle.gd").sort_preview(p_level.run_state())
+		if rows.is_empty():
+			return ""
+		var names := UiText.t("log.floor_colors").split("|")
+		var changes: Array[String] = []
+		for row: Dictionary in rows:
+			changes.append("%s %d → %d" % [names[int(row.rarity)], row.before, row.after])
+		return UiText.pick({"zh": "每摞上限", "en": "Per-stack limit"}) + "\n" + " · ".join(changes)
+	if not EarthHeavenPerk.is_rock(cid):
 		return ""
 	var got := EarthHeavenPerk.rock_preview(p_level, cid)
 	return UiText.t("level.rock_preview") % [int(got["armor"]), int(got["weight"])]
