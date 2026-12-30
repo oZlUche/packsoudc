@@ -108,6 +108,7 @@ var _advance_open := false
 var steps: LevelSteps
 var journal := false
 var counter := false
+var _material_tip: HoverTip
 var _title: Label
 var _cards: CardRows
 ## 停在牌上弹出的说明，每张牌一页，只露出指着的那张（[method _point]）。不接鼠标，盖住的牌照样点得到
@@ -600,6 +601,8 @@ func _place_side() -> void:
 
 
 func _drop_cards() -> void:
+	if _material_tip != null:
+		_material_tip.hide_tip()
 	_pinned = false
 	_hovered = null
 	_pointed = null
@@ -653,7 +656,7 @@ func _dress(p_look: StringName) -> void:
 func has_foot() -> bool:
 	for i in range(_middle.get_index() + 1, get_child_count()):
 		var c := get_child(i) as Control
-		if c != null and c.visible:
+		if c != null and c != _material_tip and c.visible:
 			return true
 	return false
 
@@ -825,14 +828,24 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var base_card := String(level.rules().card(cid).get("upgrade_of", ""))
 	var art := PickArt.new(String(cid), tex, ink, look, base_card)
 	var card_title := level.title_of(cid)
+	var item: ItemDef
 	if EarthHeavenPerk.SELECT_SLOTS.has(cid):
-		var item := EarthHeavenPerk.select_item(level, cid)
-		if item != null:
-			art.item_face = ShelfView.item_art(item)
-			card_title = Names.of(item)
+		item = EarthHeavenPerk.select_item(level, cid)
+	if item != null:
+		art.item_face = ShelfView.item_art(item)
+		card_title = Names.of(item)
 	var btn := make_card("Card%d" % i, press, card_title, art)
 	if not counter and (journal or not _small):
 		btn.add_child(_ribbon(cid))
+	if item != null:
+		# 甄选展示的是待领取的材料，木台和不足三件时的记录册都用道具窗。
+		if _material_tip == null:
+			_material_tip = HoverTip.new()
+			_material_tip.top_level = true
+			add_child(_material_tip)
+		btn.mouse_entered.connect(func(): _material_tip.show_kind(item, get_global_mouse_position(), btn.get_global_rect()))
+		btn.mouse_exited.connect(_material_tip.release)
+		return btn
 	if look == PickBackdrop.STARS:
 		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""), ribbon_text(level, cid))
 	var held := _held_text(cid)
