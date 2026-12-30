@@ -766,6 +766,12 @@ static func run_nature_run(t: TestCase) -> void:
 	res.final = {"sides": [{"buffs": {String(NatureCycle.RENEWAL): 85}}, {"buffs": {}}]}
 	NatureCyclePerk.settle(lv, res)
 	t.eq(run.storage.item_count(), ground0 + 2, "85 层：地上 2 件")
+	var few := run.storage.items().map(func(i: ItemInstance) -> int: return i.uid)
+	res.final = {"sides": [{"buffs": {String(NatureCycle.RENEWAL): 4800}}, {"buffs": {}}]}
+	NatureCyclePerk.settle(lv, res)
+	var many := run.storage.items().filter(func(i: ItemInstance) -> bool: return not few.has(i.uid))
+	t.eq(many.size(), 12, "4800 层：只掉 12 件")
+	t.check(many.all(func(i: ItemInstance) -> bool: return i.def.rarity >= 1), "抽了 120 件，留下的没有普通的")
 	# 初种：攒到 100 进幼芽，选「采摘」得稀有，放回池子
 	lv.taken["god_nature_seed"] = 1
 	t.eq(NatureCyclePerk.seed_stage(lv), 0, "初种")

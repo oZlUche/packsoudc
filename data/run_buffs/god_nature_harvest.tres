@@ -9,7 +9,8 @@
 [sub_resource type="Resource" id="Resource_40ixk"]
 script = ExtResource("2_t6v2f")
 values = {
-"every": 40
+"every": 40,
+"most": 12
 }
 
 [resource]
