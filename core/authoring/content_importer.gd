@@ -2811,6 +2811,8 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 					var share := (o as GiveHeavyItem).odds
 					if share.is_empty() or share.keys().any(func(r: Variant) -> bool: return not String(r).is_valid_int() or int(String(r)) not in range(6) or float(share[r]) <= 0.0):
 						report.error(at, "重武器：各稀有度的机会至少写一档，稀有度 0 到 5，机会要大于 0")
+				if o is GivePoolPick and (not ctx.reward_pools.is_empty() or (o as GivePoolPick).from_pool == &"") and not ctx.reward_pools.has((o as GivePoolPick).from_pool):     # ROLE-EVENT-01-MARCUS
+					report.error(at, "找不到奖励池 '%s'" % (o as GivePoolPick).from_pool)
 			elif o is GivePoolItem:
 				var gp := o as GivePoolItem
 				if gp.count < 1:

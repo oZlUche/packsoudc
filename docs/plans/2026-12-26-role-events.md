@@ -8,7 +8,7 @@
 >
 > | [ROLE-EVENT-01-BRUTUS](../collaboration/推进/发布/ROLE-EVENT-01-BRUTUS.md) | 第四节布鲁图斯「没人搬得动」首版：遇到事件、三选一、领取武器 | Claude Desktop 原专属事件线程（#3602） | `claude/project-thread-a2in6w`（本线程只能推这一条，代替卡上的 `collab/role-event-01-brutus-r1`） | 2026-12-29 首版已入 main #3646 |
 >
-> | [ROLE-EVENT-01-MARCUS](../collaboration/推进/发布/ROLE-EVENT-01-MARCUS.md) | 第四节马库斯「点名」首版：遇到事件、三盾选一、拾取 | Claude Desktop 原专属事件线程（#3602） | `claude/project-thread-a2in6w` | 2026-12-30 已认领，开发中 |
+> | [ROLE-EVENT-01-MARCUS](../collaboration/推进/发布/ROLE-EVENT-01-MARCUS.md) | 第四节马库斯「点名」首版：遇到事件、三盾选一、拾取 | Claude Desktop 原专属事件线程（#3602） | `claude/project-thread-a2in6w` | 2026-12-30 首版已交件，等整合合入 |
 >
 > 未接：布鲁图斯的其余选项、马库斯的其余选项和第四节其余八名角色。[标注规则](../collaboration/推进/多线程接单方案.md#claim-mark)
 
@@ -145,6 +145,12 @@
 - 每件先抽稀有度：普通 5%、优良 20%、稀有 40%、史诗 25%、传说 10%，再在这一档里等机会抽一件。三件里至少有一件传说约 27%。
 - 够重的传说现在都是铁匠铺打造的五件附魔武器，平时不掉，只有这里能直接拿到。红武、劣化版和没解锁的不出。
 - 没做：负重上限 +10、「抬着走一段。」、插图。
+
+### 马库斯首版（12-30）
+
+- 三个选项各是一面盾，名字写在选项上，选了就落在地上。
+- 钢圆盾、鸢盾、蜡封盾、反击小盾四面里等机会出三面，互不重样。名单在奖励池 `roll_call_shields`，加减直接改那里。
+- 没做：军功牌升阶、「替他答到。」、插图。
 
 ## 五、分三步做
 

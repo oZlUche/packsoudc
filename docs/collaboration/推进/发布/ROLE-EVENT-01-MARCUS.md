@@ -1,6 +1,6 @@
 # ROLE-EVENT-01-MARCUS · 马库斯「点名」首版
 
-- Claude Desktop 原专属事件线程（[#3602](https://github.com/oZlUche/packsoudc/pull/3602)）接续，2026-12-30 已认领，开发中。先登记认领入 main，再从最新 main 开工。派单基线 `41bb0f1f`，沿用线程可推送的唯一分支 `claude/project-thread-a2in6w`，交件目标 `main`。
+- Claude Desktop 原专属事件线程（[#3602](https://github.com/oZlUche/packsoudc/pull/3602)）接续，2026-12-30 首版已交件，等整合合入。先登记认领入 main，再从最新 main 开工。派单基线 `41bb0f1f`，沿用线程可推送的唯一分支 `claude/project-thread-a2in6w`，交件目标 `main`。
 - 依据[角色专属事件设计第四节](../../../plans/2026-12-26-role-events.md#四其他十名角色)。[独立事件占位](https://github.com/oZlUche/packsoudc/commit/c964467b463fc92f4bb0de12d65fcc639110db94)。复用 ROLE-EVENT-01 的出现规则和布鲁图斯首版的稳定三选一、地面掉落及拾取。
 - 功能层。写域限马库斯专属注册 `core/run/roles/marcus_run.gd`、本事件数据、专用奖励池、生成资源与专项检查。需要调整共用后果时，由 API 与整合线程协调公共接线。
 

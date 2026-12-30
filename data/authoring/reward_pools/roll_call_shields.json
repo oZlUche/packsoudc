@@ -1,0 +1,19 @@
+{
+  "id": "roll_call_shields",
+  "display_name": "点名时靠在脚边的盾",
+  "entries": [
+    {
+      "item": "steel_round_shield"
+    },
+    {
+      "item": "kite_shield"
+    },
+    {
+      "item": "wax_shield"
+    },
+    {
+      "item": "riposte_buckler"
+    }
+  ],
+  "level_rarity_gain": 0.0
+}
