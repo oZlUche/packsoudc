@@ -8,7 +8,7 @@
     {
       "id": "common_rotate",
       "kind": "guide",
-      "text": "拖动道具时，按 [key=rotate_ccw] 逆时针旋转，按 [key=rotate_cw] 顺时针旋转。",
+      "text": "放不下？拖着道具转个向试试。按 [key=rotate_ccw] 逆时针转，按 [key=rotate_cw] 顺时针转。",
       "texts": {
         "en": "While dragging an item, press [key=rotate_ccw] to rotate counterclockwise or [key=rotate_cw] to rotate clockwise."
       }
@@ -16,7 +16,7 @@
     {
       "id": "common_hide_tip",
       "kind": "guide",
-      "text": "按住 [key=hide_tip] 暂时隐藏道具说明，松开就能再看。",
+      "text": "说明挡住了？按住 [key=hide_tip] 先藏起来，松手就回来。",
       "texts": {
         "en": "Hold [key=hide_tip] to hide item details. Release to show them again."
       }
@@ -24,7 +24,7 @@
     {
       "id": "common_whole_bag",
       "kind": "guide",
-      "text": "按住 [key=whole_bag] 再拖，连包带东西一起挪。",
+      "text": "想连包一起挪？按住 [key=whole_bag] 再拖包里的东西。",
       "texts": {
         "en": "Hold [key=whole_bag] while dragging to move a whole bag and its contents."
       }
