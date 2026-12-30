@@ -970,7 +970,8 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	var note := NoticeBoard.is_note(d.id)
 	var col := UiTheme.vbox(6)
 	p.add_child(col)
-	var top := UiTheme.hbox(8)     # 左上谁的，右上去哪办 / 还剩几局
+	var top := UiTheme.hflow(8)     # 左上谁的，右上去哪办 / 还剩几局。英文大字一行放不下就折行，不把一排三张顶出屏幕（清单 177）
+	top.alignment = FlowContainer.ALIGNMENT_END
 	top.name = "Top"
 	_emblems(top, d, 28)
 	var who := UiTheme.make_label(Names.of(Commissions.faction(d.faction)), 15, INK_DIM)
@@ -1019,7 +1020,8 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(push)
-	var foot := UiTheme.hbox(10)     # 左下报酬，右下那颗键
+	var foot := UiTheme.hflow(10)     # 左下报酬，右下那颗键；放不下时键落到下一行靠右（清单 177）
+	foot.alignment = FlowContainer.ALIGNMENT_END
 	col.add_child(foot)
 	foot.add_child(reward)
 	var keys := UiTheme.hbox(8)

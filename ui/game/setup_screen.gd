@@ -2044,6 +2044,9 @@ func _show_side_tip(ctrl: Control, text: String) -> void:
 		_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_bias_tip_label.text = text
 	_bias_tip.visible = true
+	_bias_tip_label.size = Vector2(_bias_tip_label.custom_minimum_size.x, 0.0)     # 先按这个宽折好行再量高，不然头一次按一字一行算，纸条顶天立地（清单 179）
+	_bias_tip_label.get_line_count()
+	_bias_tip_label.update_minimum_size()
 	_bias_tip.reset_size()
 	var r := tag.get_global_rect()
 	var limit := get_viewport_rect().size - _bias_tip.size

@@ -74,12 +74,9 @@ static func backup_before_upgrade(path: String, current_version: int = MetaState
 	var bak := "%s.v%d.bak" % [path, v]
 	if FileAccess.file_exists(bak):
 		return bak
-	var f := FileAccess.open(bak, FileAccess.WRITE)
-	if f == null:
+	if AtomicFile.put(bak, text) != OK:
 		push_warning("MetaSave: 迁移前备份写不了 %s" % bak)
 		return ""
-	f.store_string(text)
-	f.close()
 	return bak
 
 

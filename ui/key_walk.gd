@@ -186,6 +186,8 @@ func _mouse(event: InputEventMouse, at: Viewport) -> void:
 
 ## 做这一下。返回接没接
 func _do(event: InputEvent, at: Viewport) -> bool:
+	if not is_instance_valid(target):
+		target = null     # 清单 174：刚关掉的窗上那颗键已经没了
 	var top := front_view()
 	if top is PopupMenu:     # 下拉单自己认方向键和回车，只差手柄的两颗
 		if _pad(event, JOY_BUTTON_A):

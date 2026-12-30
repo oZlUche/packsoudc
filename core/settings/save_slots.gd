@@ -156,11 +156,8 @@ func migrate_legacy(legacy_run: String = RunSave.DEFAULT_PATH, legacy_meta: Stri
 			continue
 		var text := f.get_as_text()
 		f.close()
-		var out := FileAccess.open(pair[1], FileAccess.WRITE)
-		if out == null:
+		if AtomicFile.put(pair[1], text) != OK:
 			continue
-		out.store_string(text)
-		out.close()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(from))
 		moved = true
 	return moved

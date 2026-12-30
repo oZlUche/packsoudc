@@ -80,7 +80,7 @@ func open(_payload: Dictionary) -> void:
 	# 089 补充二（作者 2026-10-27）：「继续」和「新的游戏」二选一 —— 有档只给「继续」（没有局就进基地），没档只给「新的游戏」；
 	# 开第二份存档走「读取存档 → 在空位开新的游戏」
 	if flow.profile_exists():
-		KeyWalk.home(_line(_primary, UiText.t("menu.continue"), func(): flow.continue_game(), UiTheme.MENU_PRIMARY_SIZE))
+		KeyWalk.home(_line(_primary, UiText.t("menu.continue"), _continue, UiTheme.MENU_PRIMARY_SIZE))
 	else:
 		KeyWalk.home(_line(_primary, UiText.t("menu.new_run"), func(): flow.start_new_game(), UiTheme.MENU_PRIMARY_SIZE))
 	_column.add_child(_spacer(PRIMARY_TO_SECONDARY))
@@ -180,6 +180,12 @@ func _layout() -> void:
 		yard.position = Vector2(w - NOTICE_MARGIN * c - yard.size.x, low - yard.size.y)
 		low = yard.position.y - 12.0 * c
 	_note_paper.position = Vector2(w - NOTICE_MARGIN * c - _note_paper.size.x, low - _note_paper.size.y)
+
+
+## 清单 173：接不上（这一局的档坏了、已备份）就当场重画，把那一句说出来
+func _continue() -> void:
+	if not flow.continue_game() and flow.screen == GameFlow.Screen.MAIN_MENU:
+		_reopen()
 
 
 ## 切到下一种界面语言：写进设置并存盘，然后把菜单原地重建（按钮文字立刻换）
