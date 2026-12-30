@@ -74,11 +74,12 @@ function hoverMarkup(node,route){
   risks.push('侵蚀预计消耗 1 点体力');
   risks.push('可见猎手可能在抵达后追上');
  }
- const routeLine=cost?`<div class="node-tip-cost"><span>倒计时 <b>−${route.cost}</b></span><span>到达后 <b>${Math.max(0,time-route.cost)}</b></span>${route.points.length>2?`<span>${route.points.length-1} 步</span>`:''}</div>`:
+ const showCost=cost&&selected!==node.id;
+ const routeLine=cost&&!showCost?'':cost?`<div class="node-tip-cost"><span>倒计时 <b>−${route.cost}</b></span><span>到达后 <b>${Math.max(0,time-route.cost)}</b></span>${route.points.length>2?`<span>${route.points.length-1} 步</span>`:''}</div>`:
   `<p class="node-tip-context">${reached?'当前位置':'当前没有可走路线'}</p>`;
  const warning=risks.length?`<div class="node-tip-risks">${layout==='bottom'?'<h3>风险</h3>':''}${risks.map(text=>'<p>'+text+'</p>').join('')}</div>`:'';
  return `<div class="node-tip-title">${icon(node.type)}<div><b>${node.name}</b><small>${types[node.type]}${known?' · 已走过':''}</small></div>${selected==null?"":selected===node.id?'<span class="route-tag chosen">已选</span>':'<span class="route-tag">预览</span>'}</div>
- ${layout==='bottom'&&cost?'<h3 class="node-tip-heading">前往代价</h3>':''}${routeLine}${warning}`;
+ ${layout==='bottom'&&showCost?'<h3 class="node-tip-heading">前往代价</h3>':''}${routeLine}${warning}`;
 }
 function clearTooltip(){
  app.querySelector('.node-tip')?.remove();
