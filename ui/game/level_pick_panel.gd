@@ -938,10 +938,11 @@ func _draw_counter() -> void:
 	var origin := Vector2(center - 486, -110) if _bower else Vector2(center - 604, -93)
 	_cards.draw_texture_rect(surface, Rect2(origin, surface.get_size() * 0.6), false)
 	var font := _title.get_theme_font(&"font")
+	const ROOM := 410.0     # 牌子两颗铜钉之间放得下的宽
 	var px := 32
-	while px > 16 and font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 490:
+	while px > 16 and font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > ROOM:
 		px -= 1
-	_cards.draw_string(font, Vector2(center - 245, (-50 if _bower else -45) + (font.get_ascent(px) - font.get_descent(px)) * 0.5), _title.text, HORIZONTAL_ALIGNMENT_CENTER, 490, px, Color("ffe6af"))
+	_cards.draw_string(font, Vector2(center - ROOM * 0.5, (-50 if _bower else -45) + (font.get_ascent(px) - font.get_descent(px)) * 0.5), _title.text, HORIZONTAL_ALIGNMENT_CENTER, ROOM, px, Color("ffe6af"))
 
 
 func _counter_choice(btn: Button, art: PickArt, caption: String) -> void:
