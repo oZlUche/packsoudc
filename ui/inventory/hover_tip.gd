@@ -357,7 +357,7 @@ class TipWindow extends PanelContainer:
 		scroll.clip_contents = false
 		scroll.custom_minimum_size.y = 0
 		scroll.scroll_vertical = 0
-		scroll_box.remove_theme_constant_override("margin_right")
+		UiTheme.margins(scroll_box, 0, 0, 0, 0)
 
 	func scrolls() -> bool:
 		return scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED
@@ -374,7 +374,7 @@ class TipWindow extends PanelContainer:
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		scroll.clip_contents = true
 		scroll.custom_minimum_size.y = maxf(HoverTip.SCROLL_MIN_HEIGHT, room)
-		scroll_box.add_theme_constant_override("margin_right", -ceili(scroll.get_v_scroll_bar().get_combined_minimum_size().x))
+		UiTheme.margins(scroll_box, 0, 0, -ceili(scroll.get_v_scroll_bar().get_combined_minimum_size().x), 0)
 
 	func _hide_faith() -> void:
 		restore_height()
