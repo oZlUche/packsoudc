@@ -15,8 +15,121 @@ footer{padding:11px 19px;background:#27221f;color:#e8dac7;font-size:18px;border-
 details{border-top:1px solid #68584a}summary{cursor:pointer;color:#a6d9cd;font-size:18px;padding:11px 19px}details[open] summary{background:#3a3731}details[open] .closed,details:not([open]) .opened{display:none}.mini{display:grid;grid-template-columns:repeat(5,19px);grid-template-rows:repeat(4,19px);gap:2px;flex-shrink:0}.mini i{background:#604941}.mini i:nth-child(even){background:#bda486}.mini .on{outline:2px solid #a9e3ce;outline-offset:-2px;position:relative}.mini .on:after{content:"";position:absolute;background:#fff2cf;width:5px;height:5px;left:7px;top:7px;border-radius:50%}
 .pair{gap:20px}.pair>div:last-child{flex:1}.pair b{font-size:23px}.pair+.pair{margin-top:16px}.pair small{display:block;margin:2px 0}.rule{margin:5px 0}.note{font-size:17px;color:#c9bfb1;margin-top:3px}.simple{font-size:18px;color:#c9bfb1}.bag .C h1{max-width:none}.C .row+.note{margin-bottom:5px}.C summary{min-height:48px}
 @media(max-width:1464px){body{margin:0}nav,main{width:100%;min-width:500px}main{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;padding:20px}main>div{width:448px}nav{flex-wrap:wrap}}
+.combined article+article{margin-top:20px}
+.combined h2{color:#d8cab5;font-size:19px;letter-spacing:1px}
+.combined header>div:first-child{min-width:0}
+.combined h1{text-wrap:balance}
+.combined .hero{flex-shrink:0;white-space:nowrap}
+.combined .hero b{color:#efcc8d;font-size:30px}
+.combined .icons{gap:4px;flex-wrap:wrap}
+.combined .icons{position:relative;width:max-content;max-width:100%}
+.tag{position:static;display:grid;place-items:center;background:none;border:0;padding:2px;width:30px;height:30px}
+.tag img{width:26px;height:26px}
+.tag span{display:none;position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 9px);white-space:nowrap;padding:4px 11px;background:#131819;color:#ffefca;border:1px solid #aa966f;border-radius:4px;z-index:2;pointer-events:none}
+.tag:hover span,.tag:focus-visible span{display:block}
+.tag:hover,.tag:focus-visible{outline:1px solid #efcc8d}
+.combined .group{grid-template-columns:86px minmax(0,1fr)}
+.combined .row{flex-wrap:wrap}
+.combined .row b{margin-left:auto}
+.combined .group .row{flex-wrap:nowrap}
+.combined .icons:empty{display:none}
+main.tiers{width:min(100%,1272px);display:flex;flex-wrap:wrap;justify-content:center;gap:30px}
+.tiers>div:nth-child(1){width:320px}
+.tiers>div:nth-child(2){width:384px}
+.tiers>div:nth-child(3){width:448px}
+.tiers h2{justify-content:space-between;border-bottom:1px solid #49605c;padding-bottom:10px}
+.tiers h2 b{color:#a7d7c6;letter-spacing:0;font:600 19px/1.5 "Segoe UI",sans-serif}
+.tiers .group{grid-template-columns:74px minmax(0,1fr)}
+.tiers>div:first-child .group{grid-template-columns:60px minmax(0,1fr)}
+.tiers>div:last-child .group{grid-template-columns:86px minmax(0,1fr)}
+.tiers article{position:relative;overflow:visible}
+.tiers header{border-radius:8px 8px 0 0}
+.tiers footer{border-radius:0 0 8px 8px}
+.tiers header+footer{border-top:0}
+.tiers article:focus-visible{outline:2px solid #a7d7c6;outline-offset:3px}
+.tiers .pair+.pair{margin-top:12px}
+.tiers .pair{gap:16px}
+.tiers .more{border-top:1px solid #68584a}
+.tiers .more section{padding-block:12px}
+.tiers .more h3{margin-bottom:10px}
+.dial{pointer-events:none;position:absolute;left:-5px;top:-5px;width:26px;height:26px;opacity:0;filter:drop-shadow(0 1px 2px #100e09)}
+.dial circle{fill:none;stroke-width:3.5;stroke:#201c18}
+.dial .arc{stroke:#f4efe4;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center}
+.waiting .dial{animation:appear 0s .5s forwards}
+.waiting .arc{animation:fillRing .6s linear .5s forwards}
+.pinned .dial{opacity:1}
+.pinned circle{display:none}
+.dial path{display:none;fill:#f4efe4;stroke:#251d16;stroke-width:1.5;stroke-linejoin:round}
+.pinned .dial path{display:block}
+@keyframes appear{to{opacity:1}}
+@keyframes fillRing{to{stroke-dashoffset:0}}
+
+main.study{display:block;width:fit-content;max-width:100%;padding:24px;overflow:auto}
+.study .cases{display:flex;gap:32px;align-items:flex-start}
+.study .cases>div{flex:none}
+.study .cases h2{color:#ebd1a2;font-size:21px}
+.study .cases article+article{margin:0}
+.study article{position:relative;overflow:visible}
+.study header{border-radius:8px 8px 0 0}
+.study footer{border-radius:0 0 8px 8px}
+.study .hero{flex-shrink:0}
+.study .dial{overflow:visible}
+.study .side{display:flex;gap:14px;align-items:flex-start}
+.study .side .supp{width:326px}
+.study .supp{border-color:#8b7d65;background:#332e29}
+.study .supp .more{border:0}
+.study .supp .group{display:block}
+.study .supp h3{margin-bottom:10px}
+.study .supp .pair{gap:12px}
+.study .supp .pair b{font-size:21px}
+.study .supp .pair small{font-size:16px}
+.study .more[hidden]{display:none}
+.study .compact{width:320px}
+.study .compact .row img{margin-right:6px}
+.study .border{position:relative;overflow:hidden;background-color:#1a2024;background-image:linear-gradient(#abbad009 1px,transparent 1px),linear-gradient(90deg,#abbad009 1px,transparent 1px);background-size:44px 44px;border:1px solid #536368;border-radius:6px}
+.study .border>*{position:absolute;margin:0}
+.study .border article{max-height:calc(100% - 32px);overflow:auto;scrollbar-color:#928069 #312927;scrollbar-width:thin}
+.study .border .dial{left:1px;top:1px;width:21px;height:21px}
+.study .border header{padding-left:24px}
+.study .origin{box-sizing:border-box;display:grid;place-items:center;background:#574334;border:2px solid #f1ce88;border-radius:4px;cursor:grab;touch-action:none;z-index:3}
+.study .origin img{width:100%;height:100%;pointer-events:none}
+.study .border .child{border-color:#a1c9bd}
+.study .child header{justify-content:space-between}
+.study .child h1{font-size:22px;color:#c5e0dc}
+.study .child .row{font-size:18px}
+.study .branch{font:inherit;background:none;padding:0;border:none;color:#b1e0d1;text-decoration:underline;text-underline-offset:4px}
+.study .branch:hover,.study .branch:focus{color:white}
+.study .switches{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.study .switches button,nav button{font-size:17px;padding:7px 12px}
+.study .switches small{margin-left:auto}
+.study .cases .compact .group{grid-template-columns:60px 1fr}
+.study .cases .group{grid-template-columns:86px minmax(0,1fr)}
+.study .cases .more h3{margin-bottom:10px}
+.study .cases .more{border-top:1px solid #68584a}
+.study .cases .supp .more{border:0}
+.study .border .more{border-top:1px solid #68584a}
+.study .border .supp .more{border:none}
+.study .border .supp{border-color:#b6a17b}
+.study .border .group{grid-template-columns:86px minmax(0,1fr)}
+.study .border .supp .group{display:block}
+.study .border .child .group{display:block}
+.study .border .child h3{margin-top:8px}
+.study .border .supp .group h3{margin-bottom:6px}
+.study .border .child,.study .border .supp{box-shadow:0 4px 14px #0005}
+.study .border .branch[aria-expanded=true]{color:#ffe0a6}
+
+.study .border article>footer{position:sticky;bottom:0}
+.study .border article>header{position:sticky;top:0;z-index:1}
+.study .border .dial{z-index:2}
+.study .side.recipe{align-items:flex-end}
+.study .side.recipe .supp{width:250px;margin-bottom:50px}
+.study .border .child section{padding-block:12px}
+.study .border article>section{padding-block:10px}
+.study .border .metrics{padding-block:10px}
+.study .border .supp .group h3{margin-bottom:6px}
+.study .border .child .row{min-height:30px}
 </style>
-<nav><strong>悬浮窗布局草图</strong><button id="weapon">雷纹重弩</button><button id="bag">大棋盘布袋</button><button id="pin">钉住 C</button></nav>
+<nav><strong>悬浮窗</strong><button id="short">简化对照</button><button id="chess">大棋盘</button><button id="bolt">雷纹重弩</button><button id="edges">边缘避让</button><button id="tiers">三档宽度</button><button id="overview">原版 448</button><button id="weapon">初稿 · 雷纹重弩</button><button id="bag">初稿 · 大棋盘</button><button id="pin">钉住 C</button></nav>
 <main></main>
 <script>
 const $=q=>document.querySelector(q);
@@ -38,7 +151,7 @@ const faith=line('信奉大地之神','耐力上限 +5、护甲 +20');
 const source='<div class="source">'+img('items/heavy_crossbow')+'重弩 ＋ '+img('items/shock_sac')+'电囊</div>';
 const extra=sec('词条',affix)+sec('信仰',faith)+sec('合成来源',source);
 const detail=(title,s)=>'<details><summary><span class="closed">钉住查看 · '+title+'</span><span class="opened">收起详情</span></summary>'+s+'</details>';
-const head=(type,bag)=>'<header>'+(type==='A'||(type==='C'&&!bag)?'':item(bag?'checker_bag_master':'thunder_heavy_crossbow'))+'<div><h1>'+(bag?'大棋盘布袋':'大地之神赐福的雷纹重弩')+'</h1><div class="icons">'+(bag?'背包 · 包内道具参战':icon('tags/weapon')+icon('tags/lightning')+'雷电 · 大地之神')+'</div></div>'+(type==='C'?'<div class="hero"><b>'+(bag?'5 × 4':'50.9')+'</b><small>'+(bag?'20 格':'每秒伤害')+'</small></div>':'')+'</header>';
+const head=(type,bag)=>'<header>'+(type==='A'||(type==='C'&&!bag)?'':item(bag?'checker_bag_master':'thunder_heavy_crossbow'))+'<div><h1>'+(bag?'大棋盘':'大地之神赐福的雷纹重弩')+'</h1><div class="icons">'+(bag?'背包 · 包内道具参战':icon('tags/weapon')+icon('tags/lightning')+'雷电 · 大地之神')+'</div></div>'+(type==='C'?'<div class="hero"><b>'+(bag?'5 × 4':'50.9')+'</b><small>'+(bag?'20 格':'每秒伤害')+'</small></div>':'')+'</header>';
 const foot=bag=>'<footer>'+icon('tip/coin')+(bag?'4000':'1200')+icon('tip/weight')+(bag?'0':'18')+'</footer>';
 function weapon(t){
  if(t==='A')return sec('战斗',stats.map(([a,b,c])=>line(icon(c)+a,b)).join(''))+sec('装填',load)+sec('开战时',start)+sec('出手',hit)+extra;
@@ -46,21 +159,242 @@ function weapon(t){
  return '<div class="metrics">'+stats.slice(1).map(x=>metric(...x)).join('')+'</div>'+sec('战斗',load)+sec('开战时',start)+sec('出手',hit)+detail('词条、信仰、合成来源',extra);
 }
 function grid(cells){return '<div class="mini">'+Array.from({length:20},(_,i)=>'<i class="'+(cells.includes(i)?'on':'')+'"></i>').join('')+'</div>'}
-function sample(equal){return '<div class="pair">'+grid(equal?[6,7,11,12]:[6,7,8])+'<div><strong>'+(equal?'黑 2 格 · 白 2 格':'黑 2 格 · 白 1 格')+'</strong><small>'+(equal?'黑白格数相同':'黑白格数相差 1 格')+'</small><b class="'+(equal?'accent':'hot')+'">'+(equal?'重量 −60%':'重量 +1')+'</b></div></div>'}
+function sample(equal){return '<div class="pair">'+grid(equal?[6,7,11,12]:[6,7,8])+'<div><strong>'+(equal?'黑 2 格 · 白 2 格':'黑 2 格 · 白 1 格')+'</strong><small>'+(equal?'黑白格数相同':'黑白格数相差 1 格')+'</small><b class="'+(equal?'accent':'hot')+'">'+(equal?'重量 −60%':'重量 +1')+'</b>'+($('main').classList.contains('combined')?note(equal?'10 × 40% = 4':'10 + 1 = 11'):'')+'</div></div>'}
 const rules=line('黑白格数相同','重量 −60%')+line('黑白格数不同','每差 1 格，重量 +1');
 function bag(t){
  if(t==='A')return sec('容量',line('尺寸','5 × 4')+line('可用格数','20 格'))+sec('按单件道具占格计算',rules);
  if(t==='B')return '<div class="metrics">'+metric('尺寸','5 × 4')+metric('可用格数','20 格')+'</div>'+sec('每件道具单独计算',sample(true)+sample(false)+note('黑白格数不同时，每差 1 格，重量 +1'));
- return sec('按单件道具占格计算',rules)+detail('摆放示例',sec('',sample(true)+sample(false)));
+ return sec('按单件道具占格计算',rules)+detail('摆放示例与计算',sec('',note('以原重 10 的单件道具为例')+sample(true)+sample(false)));
 }
 function draw(isBag){
+ resetNav();
+ $('#tiers').setAttribute('aria-pressed',false);
+ $('#overview').setAttribute('aria-pressed',false);
  $('main').className=isBag?'bag':'';
  $('#weapon').setAttribute('aria-pressed',!isBag);$('#bag').setAttribute('aria-pressed',isBag);
  $('main').innerHTML=['A','B','C'].map((t,i)=>'<div class="'+t+'"><h2><i>'+t+'</i>'+['逐项对照','条件与结果','核心信息与钉住详情'][i]+'</h2><article>'+head(t,isBag)+(isBag?bag(t):weapon(t))+foot(isBag)+'</article></div>').join('');
  $('details').ontoggle=sync;sync();
 }
-function sync(){$('#pin').textContent=$('details').open?'收起 C':'钉住 C'}
-$('#pin').onclick=()=>$('details').open=!$('details').open;
+const overview=$('#overview');
+const tagNames={food:'食物',nature:'自然',remedy:'药剂',armor:'护甲',imperial:'帝国',weapon:'武器',lightning:'雷电',earth:'大地之神'};
+function tags(ids){
+ if(!ids.length)return '';
+ return '<div class="icons">'+ids.map(id=>'<button class="tag" aria-label="'+tagNames[id]+'">'+icon(id==='earth'?'faith/earth':'tags/'+id)+'<span>'+tagNames[id]+'</span></button>').join('')+'</div>';
+}
+function card(name,color,ids,key,caption,body,price,weight){
+ return '<article><header><div><h1 style="color:'+color+'">'+name+'</h1>'+tags(ids)+'</div>'+
+ (key?'<div class="hero"><b>'+key+'</b><small>'+caption+'</small></div>':'')+'</header>'+body+
+ '<footer>'+icon('tip/coin')+price+icon('tip/weight')+weight+'</footer></article>';
+}
+function resetNav(){ $('#pin').hidden=false;document.querySelectorAll('nav [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',false)); }
+function combined(tiered){
+ resetNav();
+ $('main').className=tiered?'combined tiers':'combined';
+ const capacity=tiered?'':group('容纳','包内道具参战');
+ const reveal=(title,body)=>tiered?'<div class="more" hidden>'+body+'</div>':detail(title,body);
+ const base=(label,content)=>tiered?sec('',content):group(label,content);
+ const roast=card('烤肉块','#f4e9d8',['food','nature'],'','',base('食用',line('生命上限','+15')+line('耐力上限','+40')+line('饱腹度','6')),5,1);
+ const remedy=card('治愈药剂','#d7acff',['remedy','nature'],'','',group('战斗',line('生命低于 50% 时','')+line('使自身恢复生命','108')+line('每场最多','3 次'))+reveal('合成来源',group('合成来源','浓缩伤药 ＋ 碎晶')),150,1);
+ const plate=card('板甲','#92cbff',['armor','imperial'],'','',base('防护',line((tiered?icon('tags/armor'):'')+'护甲','175')),40,32);
+ const bow=card('大地之神赐福的雷纹重弩','#ff9c81',['weapon','lightning','earth'],'50.9','每秒伤害',
+ '<div class="metrics">'+stats.slice(1).map(x=>metric(...x)).join('')+'</div>'+
+ group('装填',load)+group('开战时',start)+group('出手',hit)+group('词条',affix)+group('信奉大地',line('耐力上限','+5')+line('护甲','+20'))+
+ reveal('合成来源',group('合成来源','重弩 ＋ 电囊')),1200,18);
+ const small=card('小背包','#f4e9d8',[],'2 × 2','4 格',capacity,20,0);
+ const chess=card('大棋盘','#f3cb78',[],'5 × 4','20 格',capacity+
+ sec('按单件道具占格计算',rules)+reveal('摆放示例',sec(tiered?'摆放示例 · 原重 10':'',sample(true)+sample(false))),4000,0);
+ if(tiered){
+  const groups=[['简单','320',roast+plate+small],['一般','384',remedy+chess],['复杂','448',bow]];
+  $('main').innerHTML=groups.map(([label,width,body])=>'<div><h2>'+label+'<b>'+width+' px</b></h2>'+body+'</div>').join('');
+  document.querySelectorAll('.tiers article').forEach(bindPin);
+ }else $('main').innerHTML=['食物、药剂与护甲','武器 · 三条测试词条','普通与特殊背包'].map((title,i)=>'<div><h2>'+title+'</h2>'+[roast+remedy+plate,bow,small+chess][i]+'</div>').join('');
+ $('main').querySelectorAll('details').forEach(el=>el.ontoggle=sync);
+ for(const id of ['tiers','overview','weapon','bag'])$('#'+id).setAttribute('aria-pressed',id===(tiered?'tiers':'overview'));
+ sync();
+}
+function bindPin(el){
+ el.tabIndex=0;
+ el.insertAdjacentHTML('beforeend','<svg class="dial" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9.25"/><circle class="arc" cx="13" cy="13" r="9.25" pathLength="100"/><path transform="rotate(-38 13 13)" d="M7 2H19V6H17L18 11L21 13V16H15.6L15.6 24L13 27L10.4 24V16H5V13L8 11L9 6H7Z"/></svg>');
+ const more=el.querySelector('.more');
+ const stop=()=>el.classList.remove('waiting');
+ el.pin=open=>{
+  stop();
+  el.classList.toggle('pinned',open);
+  if(more)more.hidden=!open;
+  el.setAttribute('aria-label',el.querySelector('h1').textContent+(open?'，已钉住':'，未钉住'));
+  sync();
+ };
+ el.setAttribute('role','group');
+
+ el.onpointerenter=event=>{
+  if(event.pointerType==='mouse'&&!el.classList.contains('pinned'))el.classList.add('waiting');
+ };
+ el.onpointerleave=stop;
+ el.onanimationend=e=>{if(e.animationName==='fillRing'&&el.classList.contains('waiting'))el.pin(true)};
+ el.onclick=e=>{if(!e.target.closest('button'))el.pin(!el.classList.contains('pinned'))};
+ el.onkeydown=e=>{
+  if(e.key==='Escape')el.pin(false);
+  if(e.target===el&&['Enter',' '].includes(e.key)){e.preventDefault();el.click()}
+ };
+}
+function sync(){
+ const newMode=$('main').classList.contains('tiers');
+ const open=newMode?[...document.querySelectorAll('.tiers article')].every(el=>el.classList.contains('pinned')):
+  [...document.querySelectorAll('details')].every(el=>el.open);
+ $('#pin').textContent=(open?'收起':'钉住')+($('main').classList.contains('combined')?'全部详情':' C');
+}
+$('#pin').onclick=()=>{
+ const cards=[...document.querySelectorAll('.tiers article')];
+ if(cards.length){
+  const next=cards.some(el=>!el.classList.contains('pinned'));
+  cards.forEach(el=>el.pin(next));
+  return;
+ }
+ const boxes=[...document.querySelectorAll('details')],open=!boxes.every(el=>el.open);
+ boxes.forEach(el=>el.open=open);
+};
+overview.onclick=()=>combined(false);
+$('#tiers').onclick=()=>combined(true);
 $('#weapon').onclick=()=>draw(false);$('#bag').onclick=()=>draw(true);
-draw(location.hash==='#bag');
+// Reuse the six samples so that only presentation varies between studies.
+const stage=$('main');
+function studies(mode){
+ combined(true);
+ const templates=[...stage.querySelectorAll('article')];
+ const copy=(idx,w)=>{
+  const el=templates[idx].cloneNode(true);
+  el.style.width=w+'px';
+  el.classList.add('pinned');
+  el.removeAttribute('tabindex');
+  el.querySelectorAll('.more').forEach(n=>n.hidden=false);
+  return el;
+ };
+ stage.className='study combined';
+ stage.replaceChildren();
+ for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',button.id===mode);
+ $('#pin').hidden=true;
+ if(mode==='edges'){edgeStudy(copy);return}
+ const cases=document.createElement('div');cases.className='cases';stage.append(cases);
+ function col(title,...els){
+  const c=document.createElement('div');c.innerHTML='<h2>'+title+'</h2>';cases.append(c);
+  els.forEach(el=>{el.style.marginBottom='18px';c.append(el)});
+ }
+ if(mode==='short'){
+  const old=templates.slice(0,3).map((_,i)=>copy(i,320));
+  old.forEach((el,i)=>{
+   el.classList.add('compact');
+   el.querySelector('.dial path').setAttribute('d',oldNeedle);
+   if(i<2)el.querySelector('section').outerHTML=i===0?group('食用',line('生命上限','+15')+line('耐力上限','+40')+line('饱腹度','6')):group('防护',line('护甲','175'));
+  });
+  col('原版 · 分类标题',...old);
+  col('新版 · 属性直排',...[0,1,2].map(i=>copy(i,320)));
+  return;
+ }
+ const isBag=mode==='chess',i=isBag?4:5,w=isBag?384:448;
+ const a=copy(i,w),b=copy(i,w);
+ const row=document.createElement('div');row.className=isBag?'side':'side recipe';
+ row.append(b,extract(b));
+ col('A　向下展开',a);
+ col('B　侧面展开',row);
+}
+function extract(el){
+ const extra=document.createElement('article');
+ extra.className='supp';
+ extra.append(el.querySelector('.more'));
+ return extra;
+}
+const oldNeedle='M7 3H19V6H17L18 12L21 15V17H14L13 25L12 17H5V15L8 12L9 6H7Z';
+function edgeStudy(copy){
+ stage.innerHTML='<div class="switches"><button data-corner="0">左上</button><button data-corner="1">右上</button><button data-corner="2">左下</button><button data-corner="3">右下</button><button id="swap">换成大棋盘</button><button id="narrow">窄屏</button><small>拖动道具试摆 · 点击带下划线的材料</small></div><div class="border"></div>';
+ const area=stage.querySelector('.border');
+ let bag=false,corner=3,narrow=false,depth=3;
+ const anchor=document.createElement('div');anchor.className='origin';
+ let drag=null;
+ function reset(){
+  area.style.width=(narrow?970:1392)+'px';
+  area.style.height=(narrow?760:916)+'px';
+  anchor.style.width=(bag?150:80)+'px';anchor.style.height='120px';
+  anchor.innerHTML=item(bag?'checker_bag_master':'thunder_heavy_crossbow');
+  area.append(anchor);
+  stage.querySelectorAll('[data-corner]').forEach((el,i)=>el.setAttribute('aria-pressed',i===corner));
+  $('#narrow').setAttribute('aria-pressed',narrow);
+  place(corner%2?area.clientWidth-anchor.offsetWidth-18:18,corner>1?area.clientHeight-138:18);
+ }
+ const clamp=(n,max)=>Math.max(14,Math.min(n,max-14));
+ function place(x,y){
+  anchor.style.left=clamp(x,area.clientWidth-anchor.offsetWidth)+'px';
+  anchor.style.top=clamp(y,area.clientHeight-anchor.offsetHeight)+'px';
+  layout();
+ }
+ const box=el=>({x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight});
+ function layout(){
+  area.querySelectorAll('article').forEach(el=>el.remove());
+  const W=area.clientWidth,H=area.clientHeight,gap=12,occupied=[box(anchor)];
+  const source=occupied[0],left=source.x+source.w/2>W/2,bottom=source.y+source.h/2>H/2;
+  const fits=r=>r.x>=12&&r.y>=12&&r.x+r.w<=W-12&&r.y+r.h<=H-12&&
+   occupied.every(o=>r.x+r.w+8<=o.x||o.x+o.w+8<=r.x||r.y+r.h+8<=o.y||o.y+o.h+8<=r.y);
+  function put(el,parent,align=parent.y){
+   area.append(el);
+   const w=el.offsetWidth,h=el.offsetHeight;
+   const near=bottom?parent.y+parent.h-h:parent.y;
+   const ys=[align,near,parent.y-h-gap,parent.y+parent.h+gap,...occupied.flatMap(o=>[o.y+o.h+gap,o.y-h-gap]),14,H-h-14];
+   const sides=o=>left?[o.x-w-gap,o.x+o.w+gap]:[o.x+o.w+gap,o.x-w-gap];
+   const xs=[...sides(parent).filter(x=>x>=12&&x+w<=W-12),parent.x+parent.w-w,parent.x,...occupied.flatMap(sides),14,W-w-14];
+   for(const x of xs)for(const y of ys){
+    const r={x:clamp(x,W-w),y:clamp(y,H-h),w,h};
+    if(!fits(r))continue;
+    el.style.left=r.x+'px';el.style.top=r.y+'px';occupied.push(r);return r;
+   }
+   el.remove();return null;
+  }
+  const main=copy(bag?4:5,bag?384:448);
+  const more=main.querySelector('.more'),extra=extract(main);
+  if(!bag&&Math.max(source.x,W-source.x-source.w)<448+gap+14)main.style.width='384px';
+  const r=put(main,source,bottom?source.y+source.h-elSize(main):source.y);
+  if(!r)return;
+  // Expand in place only when the extra fits below without moving the header.
+  const link=(name,d)=>'<button class="branch" data-depth="'+d+'" aria-expanded="'+(depth>=d)+'">'+name+'</button>';
+  if(!bag)more.querySelector('.group div').innerHTML=link('重弩',2)+' ＋ 电囊';
+  main.querySelector('footer').before(more);
+  const down=main.scrollHeight<=main.clientHeight+1&&r.y+main.offsetHeight<=H-14;
+  let parent=r;
+  if(down)r.h=main.offsetHeight;
+  else{
+   extra.append(more);extra.style.width=(bag?326:250)+'px';
+   parent=put(extra,r,bottom?r.y+r.h-elSize(extra):r.y);
+   if(!parent){main.querySelector('footer').before(more);parent=r}
+  }
+  if(bag||depth<2)return;
+  const child=(title,shape,body)=>{
+   const el=document.createElement('article');el.className='child';el.style.width='268px';
+   el.innerHTML='<header><h1>'+title+'</h1><small>'+shape+'</small></header>'+sec('',body);
+   return el;
+  };
+  const heavy=child('重弩','2 × 3',line('基础伤害','31')+line('攻击间隔','2 秒')+'<h3>合成来源</h3>'+link('钢弩',3)+' ＋ 硬木板');
+  const steel=child('钢弩','2 × 2',line('基础伤害','17')+line('攻击间隔','1.8 秒')+line('耐力消耗','8 / 次'));
+  function attach(el,p,holder){
+   const b=put(el,p,p.y+p.h-elSize(el));
+   if(b)return b;
+   // No rectangular slot remains. Keep the chain readable in its parent's scroll area.
+   el.style.width='100%';el.style.position='static';el.style.marginTop='8px';
+   holder.querySelector('section').append(el);
+   return p;
+  }
+  function elSize(el){area.append(el);const h=el.offsetHeight;el.remove();return h}
+  const second=attach(heavy,parent,more);
+  if(depth===3)attach(steel,second,heavy);
+ }
+ area.onclick=e=>{const d=Number(e.target.dataset.depth);if(d){depth=depth>=d?d-1:d;layout()}};
+ stage.querySelectorAll('[data-corner]').forEach((el,i)=>el.onclick=()=>{corner=i;reset()});
+ $('#swap').onclick=()=>{bag=!bag;$('#swap').textContent=bag?'换成雷纹重弩':'换成大棋盘';reset()};
+ $('#narrow').onclick=()=>{narrow=!narrow;reset()};
+ anchor.onpointerdown=e=>{anchor.setPointerCapture(e.pointerId);drag=[e.clientX-anchor.offsetLeft,e.clientY-anchor.offsetTop]};
+ anchor.onpointermove=e=>{if(drag)place(e.clientX-drag[0],e.clientY-drag[1])};
+ anchor.onlostpointercapture=()=>drag=null;
+ reset();
+}
+for(const id of ['short','chess','bolt','edges'])$('#'+id).onclick=()=>studies(id);
+if(['#edges','#short','#chess','#bolt'].includes(location.hash))studies(location.hash.slice(1));
+else if(location.hash==='#bag'||location.hash==='#weapon')draw(location.hash==='#bag');
+else combined(location.hash!=='#overview');
 </script></html>
