@@ -270,7 +270,7 @@ func rebuild() -> void:
 	var qual := bool(cur.get("qual", false))
 	var seed_pick := bool(cur.get("seed", false))
 	var converting := bool(cur.get("convert", false))
-	journal = not qual and not converting and not seed_pick
+	journal = not qual and not converting
 	steps.visible = qual and not converting and not seed_pick
 	if steps.visible:
 		steps.show_level(lv, level.level(), level.rules().qual_levels, level.rules().level_cap, qual and lv <= 1)
@@ -614,11 +614,21 @@ func _dress(p_look: StringName) -> void:
 	_head_room.custom_minimum_size.y = PickBackdrop.GABLE if look == PickBackdrop.TEMPLE else PickBackdrop.SKY
 	custom_minimum_size = PAGE_ROW if look == &"" else Vector2(PAGE_ROW.x, LOOK_H)
 	var pad := _row_layout.get_parent() as MarginContainer
+	var heading := _title.get_parent() as PanelContainer
+	if journal:
+		var paper := StyleBoxEmpty.new()
+		paper.content_margin_top = 12
+		heading.add_theme_stylebox_override("panel", paper)
+	else:
+		heading.remove_theme_stylebox_override("panel")
 	# 有重选等操作栏时，仍给完整的第一排和探出牌面的织带留足高度。
 	_middle.custom_minimum_size.y = (TILE_H if _small else CARD_H) + 60.0 if journal else 0.0
 	if journal:
 		custom_minimum_size = Vector2(1090, 520)
-		UiTheme.margins(pad, EDGE, 30, EDGE, 30)
+		# 初种和甄选多一行题头，牌底给书页下缘的装饰线留白。
+		var extra := 40 if _title.visible else 0
+		_middle.custom_minimum_size.y += extra
+		UiTheme.margins(pad, EDGE, 30, EDGE, 30 + extra)
 	else:
 		UiTheme.margins(pad, EDGE, int(RIBBON_OUT), EDGE, EDGE)
 	dressed.emit()
@@ -799,11 +809,13 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var ink := Color.WHITE if tex == null or _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
 	var base_card := String(level.rules().card(cid).get("upgrade_of", ""))
 	var art := PickArt.new(String(cid), tex, ink, look, base_card)
+	var card_title := level.title_of(cid)
 	if EarthHeavenPerk.SELECT_SLOTS.has(cid):
 		var item := EarthHeavenPerk.select_item(level, cid)
 		if item != null:
 			art.item_face = ShelfView.item_art(item)
-	var btn := make_card("Card%d" % i, press, level.title_of(cid), art)
+			card_title = Names.of(item)
+	var btn := make_card("Card%d" % i, press, card_title, art)
 	if journal or not _small:
 		btn.add_child(_ribbon(cid))
 	if look == PickBackdrop.STARS:
@@ -812,7 +824,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	if held != "":
 		_hold_mark(btn, held)
 	var body := _body(cid, level.card_face(cid))
-	var sheet := add_sheet(btn, level.title_of(cid), body, _layer_text(cid))
+	var sheet := add_sheet(btn, card_title, body, _layer_text(cid))
 	var now := _now_plate(cid, body.get_meta(&"card_terms"))
 	if now != null:
 		sheet.add_plate(now)
