@@ -26,15 +26,45 @@ details{border-top:1px solid #68584a}summary{cursor:pointer;color:#a6d9cd;font-s
 .tag{position:static;display:grid;place-items:center;background:none;border:0;padding:2px;width:30px;height:30px}
 .tag img{width:26px;height:26px}
 .tag span{display:none;position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 9px);white-space:nowrap;padding:4px 11px;background:#131819;color:#ffefca;border:1px solid #aa966f;border-radius:4px;z-index:2;pointer-events:none}
-.tag:hover span,.icons:not(:has(.tag:hover)) .tag:focus-visible span{display:block}
+.tag:hover span,.tag:focus-visible span{display:block}
 .tag:hover,.tag:focus-visible{outline:1px solid #efcc8d}
 .combined .group{grid-template-columns:86px minmax(0,1fr)}
 .combined .row{flex-wrap:wrap}
 .combined .row b{margin-left:auto}
 .combined .group .row{flex-wrap:nowrap}
 .combined .icons:empty{display:none}
+main.tiers{width:min(100%,1272px);display:flex;flex-wrap:wrap;justify-content:center;gap:30px}
+.tiers>div:nth-child(1){width:320px}
+.tiers>div:nth-child(2){width:384px}
+.tiers>div:nth-child(3){width:448px}
+.tiers h2{justify-content:space-between;border-bottom:1px solid #49605c;padding-bottom:10px}
+.tiers h2 b{color:#a7d7c6;letter-spacing:0;font:600 19px/1.5 "Segoe UI",sans-serif}
+.tiers .group{grid-template-columns:74px minmax(0,1fr)}
+.tiers>div:first-child .group{grid-template-columns:60px minmax(0,1fr)}
+.tiers>div:last-child .group{grid-template-columns:86px minmax(0,1fr)}
+.tiers article{position:relative;overflow:visible}
+.tiers header{border-radius:8px 8px 0 0}
+.tiers footer{border-radius:0 0 8px 8px}
+.tiers header+footer{border-top:0}
+.tiers article:focus-visible{outline:2px solid #a7d7c6;outline-offset:3px}
+.tiers .pair+.pair{margin-top:12px}
+.tiers .pair{gap:16px}
+.tiers .more{border-top:1px solid #68584a}
+.tiers .more section{padding-block:12px}
+.tiers .more h3{margin-bottom:10px}
+.dial{pointer-events:none;position:absolute;left:-5px;top:-5px;width:26px;height:26px;opacity:0;filter:drop-shadow(0 1px 2px #100e09)}
+.dial circle{fill:none;stroke-width:3.5;stroke:#201c18}
+.dial .arc{stroke:#f4efe4;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center}
+.waiting .dial{animation:appear 0s .5s forwards}
+.waiting .arc{animation:fillRing .6s linear .5s forwards}
+.pinned .dial{opacity:1}
+.pinned circle{display:none}
+.dial path{display:none;fill:#f4efe4;stroke:#251d16;stroke-width:1.5;stroke-linejoin:round}
+.pinned .dial path{display:block}
+@keyframes appear{to{opacity:1}}
+@keyframes fillRing{to{stroke-dashoffset:0}}
 </style>
-<nav><strong>悬浮窗布局草图</strong><button id="overview">统一版</button><button id="weapon">初稿 · 雷纹重弩</button><button id="bag">初稿 · 大棋盘</button><button id="pin">钉住 C</button></nav>
+<nav><strong>悬浮窗布局草图</strong><button id="tiers">三档宽度</button><button id="overview">原版 448</button><button id="weapon">初稿 · 雷纹重弩</button><button id="bag">初稿 · 大棋盘</button><button id="pin">钉住 C</button></nav>
 <main></main>
 <script>
 const $=q=>document.querySelector(q);
@@ -72,6 +102,7 @@ function bag(t){
  return sec('按单件道具占格计算',rules)+detail('摆放示例与计算',sec('',note('以原重 10 的单件道具为例')+sample(true)+sample(false)));
 }
 function draw(isBag){
+ $('#tiers').setAttribute('aria-pressed',false);
  $('#overview').setAttribute('aria-pressed',false);
  $('main').className=isBag?'bag':'';
  $('#weapon').setAttribute('aria-pressed',!isBag);$('#bag').setAttribute('aria-pressed',isBag);
@@ -89,33 +120,73 @@ function card(name,color,ids,key,caption,body,price,weight){
  (key?'<div class="hero"><b>'+key+'</b><small>'+caption+'</small></div>':'')+'</header>'+body+
  '<footer>'+icon('tip/coin')+price+icon('tip/weight')+weight+'</footer></article>';
 }
-function combined(){
- $('main').className='combined';
+function combined(tiered){
+ $('main').className=tiered?'combined tiers':'combined';
+ const capacity=tiered?'':group('容纳','包内道具参战');
+ const reveal=(title,body)=>tiered?'<div class="more" hidden>'+body+'</div>':detail(title,body);
  const roast=card('烤肉块','#f4e9d8',['food','nature'],'','',group('食用',line('生命上限','+15')+line('耐力上限','+40')+line('饱腹度','6')),5,1);
- const remedy=card('治愈药剂','#d7acff',['remedy','nature'],'','',group('战斗',line('生命低于 50% 时','')+line('使自身恢复生命','108')+line('每场最多','3 次'))+detail('合成来源',group('合成来源','浓缩伤药 ＋ 碎晶')),150,1);
+ const remedy=card('治愈药剂','#d7acff',['remedy','nature'],'','',group('战斗',line('生命低于 50% 时','')+line('使自身恢复生命','108')+line('每场最多','3 次'))+reveal('合成来源',group('合成来源','浓缩伤药 ＋ 碎晶')),150,1);
  const plate=card('板甲','#92cbff',['armor','imperial'],'','',group('防护',line('护甲','175')),40,32);
  const bow=card('大地之神赐福的雷纹重弩','#ff9c81',['weapon','lightning','earth'],'50.9','每秒伤害',
  '<div class="metrics">'+stats.slice(1).map(x=>metric(...x)).join('')+'</div>'+
  group('装填',load)+group('开战时',start)+group('出手',hit)+group('词条',affix)+group('信奉大地',line('耐力上限','+5')+line('护甲','+20'))+
- detail('合成来源',group('合成来源','重弩 ＋ 电囊')),1200,18);
- const small=card('小背包','#f4e9d8',[],'2 × 2','4 格',group('容纳','包内道具参战'),20,0);
- const chess=card('大棋盘','#f3cb78',[],'5 × 4','20 格',group('容纳','包内道具参战')+
- sec('按单件道具占格计算',rules)+detail('摆放示例',sec('',sample(true)+sample(false))),4000,0);
- $('main').innerHTML=['食物、药剂与护甲','武器 · 三条测试词条','普通与特殊背包'].map((title,i)=>'<div><h2>'+title+'</h2>'+[roast+remedy+plate,bow,small+chess][i]+'</div>').join('');
+ reveal('合成来源',group('合成来源','重弩 ＋ 电囊')),1200,18);
+ const small=card('小背包','#f4e9d8',[],'2 × 2','4 格',capacity,20,0);
+ const chess=card('大棋盘','#f3cb78',[],'5 × 4','20 格',capacity+
+ sec('按单件道具占格计算',rules)+reveal('摆放示例',sec(tiered?'摆放示例 · 原重 10':'',sample(true)+sample(false))),4000,0);
+ if(tiered){
+  const groups=[['简单','320',roast+plate+small],['一般','384',remedy+chess],['复杂','448',bow]];
+  $('main').innerHTML=groups.map(([label,width,body])=>'<div><h2>'+label+'<b>'+width+' px</b></h2>'+body+'</div>').join('');
+  document.querySelectorAll('.tiers article').forEach(bindPin);
+ }else $('main').innerHTML=['食物、药剂与护甲','武器 · 三条测试词条','普通与特殊背包'].map((title,i)=>'<div><h2>'+title+'</h2>'+[roast+remedy+plate,bow,small+chess][i]+'</div>').join('');
  $('main').querySelectorAll('details').forEach(el=>el.ontoggle=sync);
- for(const id of ['overview','weapon','bag'])$('#'+id).setAttribute('aria-pressed',id==='overview');
+ for(const id of ['tiers','overview','weapon','bag'])$('#'+id).setAttribute('aria-pressed',id===(tiered?'tiers':'overview'));
  sync();
 }
+function bindPin(el){
+ el.tabIndex=0;
+ el.insertAdjacentHTML('beforeend','<svg class="dial" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9.25"/><circle class="arc" cx="13" cy="13" r="9.25" pathLength="100"/><path transform="rotate(-38 13 13)" d="M7 3H19V6H17L18 12L21 15V17H14L13 25L12 17H5V15L8 12L9 6H7Z"/></svg>');
+ const more=el.querySelector('.more');
+ const stop=()=>el.classList.remove('waiting');
+ el.pin=open=>{
+  stop();
+  el.classList.toggle('pinned',open);
+  if(more)more.hidden=!open;
+  el.setAttribute('aria-label',el.querySelector('h1').textContent+(open?'，已钉住':'，未钉住'));
+  sync();
+ };
+ el.setAttribute('role','group');
+
+ el.onpointerenter=event=>{
+  if(event.pointerType==='mouse'&&!el.classList.contains('pinned'))el.classList.add('waiting');
+ };
+ el.onpointerleave=stop;
+ el.onanimationend=e=>{if(e.animationName==='fillRing'&&el.classList.contains('waiting'))el.pin(true)};
+ el.onclick=e=>{if(!e.target.closest('button'))el.pin(!el.classList.contains('pinned'))};
+ el.onkeydown=e=>{
+  if(e.key==='Escape')el.pin(false);
+  if(e.target===el&&['Enter',' '].includes(e.key)){e.preventDefault();el.click()}
+ };
+}
 function sync(){
- const open=[...document.querySelectorAll('details')].every(el=>el.open);
+ const newMode=$('main').classList.contains('tiers');
+ const open=newMode?[...document.querySelectorAll('.tiers article')].every(el=>el.classList.contains('pinned')):
+  [...document.querySelectorAll('details')].every(el=>el.open);
  $('#pin').textContent=(open?'收起':'钉住')+($('main').classList.contains('combined')?'全部详情':' C');
 }
 $('#pin').onclick=()=>{
+ const cards=[...document.querySelectorAll('.tiers article')];
+ if(cards.length){
+  const next=cards.some(el=>!el.classList.contains('pinned'));
+  cards.forEach(el=>el.pin(next));
+  return;
+ }
  const boxes=[...document.querySelectorAll('details')],open=!boxes.every(el=>el.open);
  boxes.forEach(el=>el.open=open);
 };
-overview.onclick=combined;
+overview.onclick=()=>combined(false);
+$('#tiers').onclick=()=>combined(true);
 $('#weapon').onclick=()=>draw(false);$('#bag').onclick=()=>draw(true);
 if(location.hash==='#bag'||location.hash==='#weapon')draw(location.hash==='#bag');
-else combined();
+else combined(location.hash!=='#overview');
 </script></html>
