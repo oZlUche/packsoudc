@@ -156,6 +156,7 @@ func _loose(i: int) -> Control:
 	t.name = "Shard_%d" % i
 	t.texture = RelicArt.of(Relics.piece_id(relic, i))
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.custom_minimum_size = Vector2(Relics.shape_of(relic, i).size_rotated(0)) * CELL * TRAY
 	t.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	t.gui_input.connect(func(e: InputEvent) -> void:
