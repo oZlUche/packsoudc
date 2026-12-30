@@ -13,7 +13,10 @@ for (const id of definitions('tags')) {
   if (field(t,'category') === '"kind"') kinds.set(id,unquote(field(t,'display_name')));
 }
 const manifest = JSON.parse(read('assets/items/manifest.json'));
-assert.deepEqual([...manifest.items].sort(), definitions('items'));
+// 没有单件贴图、由界面代码另画的道具：展示柜大小会变，四件旧物的碎块由 relic_art.gd 从整图上裁。
+// 不能写进 manifest：游戏按 manifest 去读单件贴图。新道具漏了图，下面这条仍会报错。
+const drawnByCode = ['display_case', ...['clock','map','mirror','plate'].flatMap(k=>[1,2,3,4].map(i=>`relic_${k}_${i}`))];
+assert.deepEqual([...manifest.items, ...drawnByCode].sort(), definitions('items'));
 const queue = new Map(read('tools/field_kit/night/queue.tsv').trim().split(/\r?\n/).slice(1)
   .map(line => {const [batch,id,name] = line.split('\t'); return [id,{batch,name}]}));
 
