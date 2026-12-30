@@ -107,6 +107,7 @@ var _advance_open := false
 
 var steps: LevelSteps
 var journal := false
+var counter := false
 var _title: Label
 var _cards: CardRows
 ## 停在牌上弹出的说明，每张牌一页，只露出指着的那张（[method _point]）。不接鼠标，盖住的牌照样点得到
@@ -182,6 +183,7 @@ func _init(p_level: LevelModule) -> void:
 	pad.add_child(middle)
 	scroll.add_child(pad)
 	_cards = CardRows.new()
+	_cards.draw.connect(_draw_counter)
 	_cards.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_cards.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	middle.add_child(_cards)
@@ -271,6 +273,8 @@ func rebuild() -> void:
 	var seed_pick := bool(cur.get("seed", false))
 	var converting := bool(cur.get("convert", false))
 	journal = not qual and not converting
+	# 甄选沿用便笺。若材料不足三件，回到可变张数的记录册。
+	counter = bool(cur.get("earth_select", false)) and ids.size() == 3
 	steps.visible = qual and not converting and not seed_pick
 	if steps.visible:
 		steps.show_level(lv, level.level(), level.rules().qual_levels, level.rules().level_cap, qual and lv <= 1)
@@ -278,7 +282,7 @@ func rebuild() -> void:
 		_title.text = UiText.t("level.convert_pick") % level.repicks_left()
 	elif seed_pick:     # 388 自然【初种】长了一阶：继续培育还是采摘
 		_title.text = UiText.t("level.earth_select") if bool(cur.get("earth_select", false)) else UiText.t("level.seed_choice")
-	_title.visible = converting or seed_pick
+	_title.visible = converting or (seed_pick and not counter)
 	var notes: Array[String] = []
 	var own := level.run_state() != null and bool(P07FaithlessRun.slot(level.run_state())["open"])     # P07-L1-04：无信者的专属牌
 	var special := qual and (own or not bool(cur.get("generic", false)))     # 真有质变牌可选；改发通用牌的那次照平时
@@ -437,7 +441,9 @@ func _lay_cards() -> void:
 	var n := _cards.get_child_count()
 	_cards.per_row = ROW if not _small or n <= 5 else ceili(n / 2.0)
 	_cards.gap = TILE_TIGHT_GAP if _tight else TILE_GAP if _small else PILLAR_GAP if look == PickBackdrop.TEMPLE else CARD_GAP
-	if journal:
+	if counter:
+		_cards.gap = 8.0
+	elif journal:
 		_cards.gap = TILE_GAP if _small else 29.0
 	var trio := look == PickBackdrop.STARS and n >= 1 and n <= 3 and not _small     # 一到三张各有一块石碑（CHK-1225-103）
 	_row_layout.alignment = BoxContainer.ALIGNMENT_BEGIN if trio else BoxContainer.ALIGNMENT_CENTER
@@ -508,6 +514,10 @@ func _point(card: Control) -> void:
 	_pointed = card
 	for c in _cards.get_children():
 		var trim := c.get_node_or_null("Trim") as PickCardTrim
+		if counter and c.has_node("Art"):
+			var pic := c.get_node("Art") as Control
+			pic.scale = Vector2.ONE * (1.09 if c == card else 1.0)
+			pic.modulate = Color(1.12, 1.12, 1.12) if c == card else Color.WHITE
 		if trim != null:
 			trim.light(c == card)
 		if sheet_of(c) != null:
@@ -623,7 +633,12 @@ func _dress(p_look: StringName) -> void:
 		heading.remove_theme_stylebox_override("panel")
 	# 有重选等操作栏时，仍给完整的第一排和探出牌面的织带留足高度。
 	_middle.custom_minimum_size.y = (TILE_H if _small else CARD_H) + 60.0 if journal else 0.0
-	if journal:
+	_cards.queue_redraw()
+	if counter:
+		custom_minimum_size = Vector2(1220, 480)
+		_middle.custom_minimum_size.y = 480
+		UiTheme.margins(pad, 0, 100, 0, 50)
+	elif journal:
 		custom_minimum_size = Vector2(1090, 520)
 		# 初种和甄选多一行题头，牌底给书页下缘的装饰线留白。
 		var extra := 40 if _title.visible else 0
@@ -816,7 +831,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 			art.item_face = ShelfView.item_art(item)
 			card_title = Names.of(item)
 	var btn := make_card("Card%d" % i, press, card_title, art)
-	if journal or not _small:
+	if not counter and (journal or not _small):
 		btn.add_child(_ribbon(cid))
 	if look == PickBackdrop.STARS:
 		preload("res://ui/game/carve/card.gd").new(btn, cid, level.rules().card(cid).get("character", ""), ribbon_text(level, cid))
@@ -852,6 +867,9 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	btn.pressed.connect(press)
 	btn.mouse_entered.connect(_point.bind(btn))
 	btn.mouse_exited.connect(_unpoint.bind(btn))
+	if counter:
+		_basket(btn, art, title_text)
+		return btn
 	btn.add_child(PickCardTrim.new(look, level.god() if look == PickBackdrop.TEMPLE else &""))
 	var box := btn.custom_minimum_size
 	art.position = Vector2.ONE * CARD_PAD
@@ -881,6 +899,44 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 		title.size = Vector2(band.size.x - NAME_PAD * 2.0, 0.0)
 		title.position = strip.get_center() - title.size * 0.5)
 	return btn
+
+
+# 画稿按六成显示，三个篮心相距 316，纸签中心在按钮上沿下方 282。
+func _draw_counter() -> void:
+	if not counter:
+		return
+	var surface := preload("res://assets/ui/level/earth_counter.png")
+	var center := _cards.size.x * 0.5
+	_cards.draw_texture_rect(surface, Rect2(Vector2(center - 604, -93), surface.get_size() * 0.6), false)
+	var font := _title.get_theme_font(&"font")
+	var px := 32
+	while px > 16 and font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 490:
+		px -= 1
+	_cards.draw_string(font, Vector2(center - 245, -45 + (font.get_ascent(px) - font.get_descent(px)) * 0.5), _title.text, HORIZONTAL_ALIGNMENT_CENTER, 490, px, Color("ffe6af"))
+
+
+func _basket(btn: Button, art: PickArt, caption: String) -> void:
+	btn.custom_minimum_size = Vector2(308, 330)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	art.place_in_basket()
+	btn.add_child(art)
+	var tag := UiTheme.fixed_color(UiTheme.make_display(caption, 30), Color("482712"))
+	tag.name = "Title"
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.clip_text = true
+	btn.add_child(tag)
+	tag.ready.connect(func():
+		var font := tag.get_theme_font(&"font")
+		var px := 30
+		while px > NAME_MIN and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 146:
+			px -= 1
+		tag.add_theme_font_size_override("font_size", px)
+		tag.size = Vector2(146, 54)
+		tag.position = Vector2(81, 255))
 
 
 static var _shade: GradientTexture2D
@@ -1126,6 +1182,7 @@ func _clear_cards() -> void:
 	_title.visible = true     # CHK-1225-64：这几页的标题、说明平时藏着，要露出来
 	_note.visible = true
 	journal = false
+	counter = false
 	_dress(&"")     # 二级选项是字和小棋盘，回到石板上看得清
 
 
