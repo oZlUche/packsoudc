@@ -6,7 +6,7 @@
   },
   "category": "faith",
   "order": 2,
-  "text": "奉了神，祂的神坛上就有特殊操作按钮。各神都有「祈求赐福」：把包里能被赐福的最值钱那件换成这位神的赐福版。再往上各神不同：蛮神献祭生命上限换经验值或这局的造成伤害与急速，日神祈祷攒局内永久的火焰加成，大地之神锻炼加棋盘行数。\n\n做了一次特殊操作，这个休息点的神坛就关了，献祭也不能再做；想两样都要就得找下一个休息点。有的操作要先挑一项，比如蛮神献祭生命上限要选换什么。特殊操作改的数跟着这一局走，不进下一局。",
+  "text": "奉神后可在神坛选择特殊操作。每座神坛的特殊操作和献祭共用一次机会，使用后须到下一座神坛才能再次操作。\n\n{b}祈求赐福{/b}\n各神均可将包内符合赐福条件、价值最高的物品换成对应赐福版。\n\n{b}专属操作{/b}\n蛮神可献祭生命上限，选择换取经验值或本局伤害与急速加成。日神可通过祈祷累积火焰加成。大地之神可通过锻炼增加棋盘行数。这些数值变化仅持续到本局结束。",
   "texts": {
     "en": "While you follow a god, special rite buttons appear on its Altar. Every god offers Pray for a Blessing: turn the most valuable item in your bags that can be blessed into this god's blessed version. Beyond that, each god differs: the Brute lets you offer max Health for XP, or for damage dealt and Haste for this run; the Sun God lets you pray to build up a Fire bonus that lasts for the rest of the run; the God of the Earth lets you train to add rows to your board.\n\nOnce you perform a special rite, this rest spot's Altar closes and you can no longer make an Offering either; if you want both, you have to find the next rest spot. Some rites ask you to pick an option first, such as choosing what the Brute's offering of max Health is traded for. Whatever a special rite changes lasts for this run only and does not carry into the next."
   },

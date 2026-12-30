@@ -20,7 +20,7 @@ script = ExtResource("4_l7815")
 
 [sub_resource type="Resource" id="Resource_u4jib"]
 script = ExtResource("5_hu0p8")
-text = "绷带重新收紧，你起身时脚下稳了些。炉里的水已经烧开。"
+text = "绷带扎紧了。你起身时脚下稳了些，炉上的水也开了。"
 texts = {
 "en": "The bandages are pulled tight again, and you stand a little steadier. The water on the stove has come to the boil."
 }
@@ -46,7 +46,7 @@ script = ExtResource("4_l7815")
 
 [sub_resource type="Resource" id="Resource_yq0uy"]
 script = ExtResource("5_hu0p8")
-text = "医工拆开预备好的敷料，很快处理完伤处。"
+text = "医工拆开备好的敷料，三两下包好伤口。"
 texts = {
 "en": "An orderly unwraps the ready dressing and is done in moments."
 }
@@ -81,7 +81,9 @@ title = "倒墙后的担架"
 titles = {
 "en": "Stretchers Behind the Fallen Wall"
 }
-text = "两名随军医工把担架架在倒墙后。水壶在小炉上冒着热气，绷带按干净和用过分成两堆。“坐下就慢慢处理；若赶时间，我们还有一份现成的。”"
+text = "倒墙后，两名随军医工架好了担架。炉上的水壶冒着热气，干净的绷带和用过的分开堆着。
+
+“坐下吧，我们慢慢包。赶时间的话，还有一份现成的敷料。”"
 texts = {
 "en": "Two Legion orderlies have set their stretchers up behind a fallen wall. A kettle steams on a small stove; the bandages are sorted into clean and used. \"Sit down and we'll do it properly. If you're in a hurry, we have one dressing ready.\""
 }

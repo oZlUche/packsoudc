@@ -11,11 +11,17 @@ display_names = {
 }
 category = &"bag"
 order = 1
-text = "棋盘开局全是不可用格，可用格来自放上去的包：先放包，再往包里放东西。包之间不能重叠，普通道具的每一格都得被某个包覆盖，碰到的每个包都得接受它的标签，有些包只收药剂或食物。只有包里的东西参战，没有装备栏，空间是唯一的约束。
+text = "{b}放置{/b}
+先放包解锁棋盘格，再放道具。包不能重叠。道具每格都要有包覆盖，且所有接触的包都须接受其标签。例如，有些包只收药剂或食物。只有放进包里的道具参战，无需另行装备。
 
-一件东西可以横跨两个相邻的包，但跨包的东西不属于任何包，两边的包体加成都拿不到，拿起包时它也不跟着走。包躺在战利品箱或{zone:地上}只是件普通异形物品，到棋盘上才是包。包不进局外的仓库，而是放在基地的包架上：撤离时棋盘上的包跟着带回来，置入时进包架；开局屏从包架拖包上棋盘，拖回包架就收起。战败时棋盘上的包跟着没了，托付也不收包。
+{b}跨包{/b}
+道具可以横跨相邻的包，但不享受任何一边的包体加成，移动包时也不会随行。
 
-包本身不算重。有的包自带效果，悬浮窗上写着：{item:rune_pouch}里的魔晶石不耗耐久，{item:treasure_satchel}里的东西卖价更高、负重减半。敌人背什么包、战利品装在什么包里、商店偶尔摆出来卖的包，都从同一张包池里出。"
+{b}收纳{/b}
+包在战利品箱或{zone:地上}时只占空间，放上棋盘才生效。包本身不计重量，不能托付。撤离后置入包架，战败则丢失。开局时可在包架与棋盘间拖放。
+
+{b}特殊效果{/b}
+悬浮窗列出包体效果。{item:rune_pouch}内的魔晶石不耗耐久，{item:treasure_satchel}内的物品卖价更高、重量减半。敌人用包、战利品用包和商店出售的包来自同一包池。"
 texts = {
 "en": "The board starts with every cell unusable; usable cells come from the bags you place on it. Place a bag first, then put things in it. Bags can't overlap. Every cell of an ordinary item must be covered by a bag, and every bag it touches must accept its Tags; some bags take only potions or food. Only what is inside bags fights. There are no equipment slots: space is the only limit.
 

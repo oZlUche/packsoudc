@@ -6,7 +6,7 @@
   },
   "category": "meta",
   "order": 1,
-  "text": "数值树花金币和材料，机制树花见识。先选树，再选节点查看前置、费用和效果。数值节点有一级或多级，前置节点都至少点一级后才能升级。有的数值升级还要建材。\n\n数值树的上交即消耗：说明板材料行的「交」一键把仓库里的这种材料交给选中的节点，可以跨几局分批交，交了不能退；材料齐了、钱也够，「升级」才亮，钱在按下时一次扣。现有的科技给仓库加行、给托付的格子扩格，或在每一局开局时带来一条局外加成：生命、体力上限、负重、多搜几次、商店便宜、侦察、败仗少失去体力。生命、体力上限和负重按角色自己的数加百分比，底子越厚加得越多。",
+  "text": "数值树消耗金币和材料，机制树消耗见识。选择节点可查看前置条件、费用和效果。\n\n{b}数值升级{/b}\n节点可有一级或多级，所有前置节点至少升一级才能继续。部分升级需要建材。点材料行的「交」可从仓库上交该种材料，允许跨局分批交付，交后不可退回。材料和金币充足时「升级」亮起，点击后一次扣除金币。\n\n{b}科技效果{/b}\n可扩建仓库、增加托付格数、提高生命、体力上限和负重上限，或增加搜索次数、降低商店价格、加强侦察、减少战败体力损失。生命、体力和负重按角色基础值百分比提升。",
   "texts": {
     "en": "The stat tree uses coins and materials. The mechanics tree uses Insight. Select a tree and a node to see its prerequisites, cost and effects. Stat nodes have one or more levels. Each prerequisite needs at least one level first. Some stat upgrades also require building materials.\n\nOn the stat tree, handing in uses things up: the \"Hand in\" button on a material's row gives that material from your Warehouse to the selected node. You can hand things in over several runs, and nothing handed in is returned. Once the materials are complete and you have the coins, Upgrade lights up, and the coins are taken all at once when you press it. The current techs add rows to the Warehouse, add cells to the entrust grid, or give a bonus at the start of every run: Health, max Vitality, Load, extra searches, cheaper shops, Scouting, and less Vitality lost per defeat. Health, max Vitality and Load add a percentage of your character's own values, so the higher the base, the more you gain."
   },

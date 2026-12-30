@@ -14,7 +14,7 @@ pool = &"workshop_supplies"
 
 [sub_resource type="Resource" id="Resource_uqf3e"]
 script = ExtResource("4_0pdod")
-text = "你抹去细灰，收起{reward_name}，它还能用在下一次加工上。"
+text = "你抹去细灰，收起还能用的{reward_name}。"
 texts = {
 "en": "You wipe off the fine dust and keep the {reward_name}. It'll still serve for the next job."
 }
@@ -36,7 +36,7 @@ pool = &"metal_curios"
 
 [sub_resource type="Resource" id="Resource_lbb8x"]
 script = ExtResource("4_0pdod")
-text = "你清开碎石，把{reward_name}放到脚边，余物滑入了更深的缝隙。"
+text = "你拨开碎石，把{reward_name}放在脚边。其余东西滑进了石缝深处。"
 texts = {
 "en": "You clear the rubble and set the {reward_name} at your feet; the rest slides into a deeper crack."
 }
@@ -63,7 +63,9 @@ title = "铜灯下的凹龛"
 titles = {
 "en": "The Recess Beneath the Bronze Lamp"
 }
-text = "凹龛的铜灯早已熄灭。墙边散着工匠留下的磨料和小工具，底座后还压着几件金属旧物。要搬出后面的东西，得先清开碎石。"
+text = "凹龛里的铜灯早已熄灭。墙边散落着工匠留下的磨料和小工具。
+
+灯座后还压着几件金属旧物。想搬出来，得先清开碎石。"
 texts = {
 "en": "The bronze lamp in the recess went out long ago. Abrasives and small tools left by some craftsman lie along the wall, and a few old metal pieces are wedged behind the base. Getting at those means clearing the rubble first."
 }

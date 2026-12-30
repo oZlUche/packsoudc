@@ -9,7 +9,7 @@ display_name = "随身之物"
 display_names = {
 "en": "Signature item"
 }
-description = "角色开局钉在棋盘上的东西：搜索、掉落、商店、敌人都不出，不进图鉴。"
+description = "角色开局自带，固定在棋盘上。搜索、掉落、商店和敌人均不产出，图鉴不收录。"
 descriptions = {
 "en": "Pinned to a character's board from the start: never found, dropped, sold or carried by enemies; not in the codex."
 }

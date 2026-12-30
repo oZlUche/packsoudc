@@ -9,7 +9,7 @@ display_name = "建材"
 display_names = {
 "en": "Supply"
 }
-description = "拿回基地用来扩建的东西。"
+description = "用于扩建基地的材料。"
 descriptions = {
 "en": "Brought back to base to build with."
 }

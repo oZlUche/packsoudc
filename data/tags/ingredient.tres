@@ -9,7 +9,7 @@ display_name = "食材"
 display_names = {
 "en": "Ingredient"
 }
-description = "灰灯食堂下锅用的生料，局里不能直接吃。"
+description = "灰灯食堂的下锅用的生料，出征时不能直接食用。"
 descriptions = {
 "en": "Raw fare for the Grey Lamp canteen pot; can't be eaten on an expedition."
 }

@@ -36,7 +36,7 @@ title = "动静"
 titles = {
 "en": "Something Moving"
 }
-text = "前面有动静。再往前走，对方就会发现你。"
+text = "前方传来一阵轻响。再往前一步，对方就会发现你。"
 texts = {
 "en": "Something is moving up ahead. Go any closer and it will spot you."
 }

@@ -4,7 +4,7 @@
   "titles": {
     "en": "The Guard"
   },
-  "text": "最后一道门有精英守着：更硬，带的东西也更好。输给精英扣的体力更多。\n\n和刚才一样先进{ui:战前准备}：看清对手的棋盘，把新搜到的也放进包里，调整好位置再按{ui:开战}。\n\n它举着{item:round_shield}：格挡会把刀剑的每一下抵掉一截；{item:poisoned_knife}留下的毒是身上自己发作的，不受格挡影响。",
+  "text": "最后一道门由精英把守。它更耐打，装备也更好，输给它会损失更多体力。\n\n看它手里的{item:round_shield}。格挡能削弱每一下刀剑攻击，却挡不住{item:poisoned_knife}留下的毒。\n\n进入{ui:战前准备}，看清对手的棋盘，把新找到的装备放进包里，摆好再按{ui:开战}。",
   "texts": {
     "en": "An elite guards the last door: tougher, and better equipped. Losing to an elite costs more Vitality.\n\nSame as before, go through {ui:战前准备} first: read the enemy's board, put your new finds in your bag, adjust where everything sits, then press {ui:开战}.\n\nIt carries a {item:round_shield}: block takes a chunk off every blade hit. The poison from a {item:poisoned_knife} works on its own and ignores block."
   },
@@ -14,7 +14,7 @@
       "labels": {
         "en": "Go to Pre-battle"
       },
-      "hint_when_hidden": "先把{item:poison_vial}拖到{item:knife}上，确认合成{item:poisoned_knife}（按 {key:B} 打开背包）。",
+      "hint_when_hidden": "按 {key:B} 打开背包，将{item:poison_vial}拖到{item:knife}上，确认合成{item:poisoned_knife}。",
       "hints_when_hidden": {
         "en": "First drag the {item:poison_vial} onto the {item:knife} and confirm to craft a {item:poisoned_knife} (press {key:B} to open your pack)."
       },
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "label": "当前没有可用的合成组合，直接准备战斗",
+      "label": "暂无可合成的道具，直接备战",
       "labels": {
         "en": "No usable crafting combination right now. Prepare for battle"
       },

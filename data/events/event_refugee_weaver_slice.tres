@@ -18,7 +18,7 @@ script = ExtResource("4_bn346")
 
 [sub_resource type="Resource" id="Resource_lud6f"]
 script = ExtResource("5_3ikgf")
-text = "她展开布边，看过没有霉斑的部分，把钱放进你手中。"
+text = "她展开布边，看过没有霉斑的那一截，把钱放进你手心。"
 texts = {
 "en": "She unrolls the edge, checks the part free of mildew and puts the coins in your hand."
 }
@@ -39,7 +39,7 @@ outcomes = Array[ExtResource("2_r333n")]([SubResource("Resource_d3855"), SubReso
 
 [sub_resource type="Resource" id="Resource_voj7v"]
 script = ExtResource("5_3ikgf")
-text = "你收好材料，她低头继续缝补那条旧腰带。"
+text = "你收起材料。她低下头，继续补那条旧腰带。"
 texts = {
 "en": "You put your materials away, and she bends back over the old belt."
 }
@@ -59,7 +59,11 @@ title = "补衣人的针"
 titles = {
 "en": "The Mender's Needle"
 }
-text = "避风处挂着几件补过许多次的外衣。补衣人指了指断开的腰带：“皮子或者布都行。我不缺针，缺的是能缝上去的东西。”她打开钱袋，让你看见里面确实还有零钱。"
+text = "避风处挂着几件满是补丁的外衣。
+
+补衣人指着断开的腰带：“皮子、布，都行。我不缺针，缺的是能缝上去的东西。”
+
+她打开钱袋，露出几枚零钱。"
 texts = {
 "en": "A few coats, patched many times over, hang in the lee of the wind. The mender points at a broken belt. \"Leather or cloth, either will do. I've needles enough; what I lack is something to sew on.\" She opens her purse to show you there really are coins in it."
 }

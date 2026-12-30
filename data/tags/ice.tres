@@ -9,7 +9,7 @@ display_name = "冰霜"
 display_names = {
 "en": "Ice"
 }
-description = "带寒气的东西。"
+description = "带有冰霜属性的物品。"
 descriptions = {
 "en": "Carries frost."
 }

@@ -6,7 +6,7 @@
   },
   "category": "faith",
   "order": 6,
-  "text": "{faith:nature}管回归与容纳，和生命密切相关，信徒极广。奉祂时，一场里新生、枯萎各积到一成生命，经验值各再多给。献祭爱自然之物、食物与防具。自然之神赐福盾牌、防具和自然道具，赐福版保留原物品的全部效果，奉祂时再加生命：盾牌还加格挡，别的还加护甲。\n\n奉了祂就有【枯萎】和【新生】：敌人每失去一点生命，身上多一层枯萎；你每恢复一点生命，身上多一层新生，持续伤害、持续恢复都算。开局和 {level:qual} 级各选一张自然之神的质变牌（凋零、生长、护佑、收割、丰饶、轮回……），升级时还会出自然之神的基础牌。奉祂时在神坛上献祭食物还能顺带恢复体力。",
+  "text": "{faith:nature}掌管回归与容纳，与生命密切相关，信徒遍布各地。\n\n{b}枯萎与新生{/b}\n敌人每损失一点生命，获得一层枯萎。你每恢复一点生命，获得一层新生。持续伤害和持续恢复也计入。开局和 {level:qual} 级各选一张质变牌，升级时还可获得基础牌。\n\n{b}经验与献祭{/b}\n单场战斗中新生、枯萎各积至一成生命时，分别获得额外经验。神坛偏好自然之物、食物和防具。献祭食物还能恢复体力。\n\n{b}赐福{/b}\n盾牌、防具和自然道具保留原有效果，奉祂时额外增加生命。盾牌另加格挡，其他道具另加护甲。",
   "texts": {
     "en": "{faith:nature} governs return and containment, is closely bound to life, and has followers almost everywhere. While you follow this god, you gain extra XP when your Rebirth and the enemy's Wither each reach a tenth of Health in a battle. Offerings favor natural things, food and armor. The God of Nature blesses shields, armor and natural items: a Blessed version keeps every effect of the original item and, while you follow this god, adds Health, plus Block on shields and Armor on everything else.\n\nFollowing them grants Wither and Rebirth: each point of Health the enemy loses gives it a stack of Wither, and each point you restore gives you a stack of Rebirth, including damage and healing over time. At the start of a run and at levels {level:qual} you pick one of the God of Nature's qualitative cards (Withering Blight, Growth, Sheltering Bark, Reaping, Bounty, Cycle...), and level-ups also offer the god's base cards. While you follow this god, offering food at an Altar also restores Vitality."
   },

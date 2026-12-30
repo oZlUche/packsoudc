@@ -6,7 +6,7 @@
   },
   "category": "map",
   "order": 5,
-  "text": "有倒计时的图，倒计时就是这一局能花的全部：走一条路按它写的步数扣倒计时，原地等待也扣；归零就是行动失败，当场按战败结算，只有托付出去的带得出。上限和地图规模正相关，地图屏顶上一直写着剩多少，剩得少时变色提醒。\n\n倒计时过半时，离出生点最近的免费撤离点关闭。从开局起它下面就挂着「倒计时剩几时关闭」的牌子，关了画红叉，站在上面也撤不了，托付也跟着关。从仓库带进来的东西有价值预算，超出的部分按比例换掉倒计时，开局屏上写着。",
+  "text": "{b}倒计时{/b}\n有倒计时的地图上，移动按路径步数扣除倒计时，原地等待也会消耗。归零时立即判定战败，仅保留已托付的物品。地图越大，倒计时上限越高。地图顶部显示剩余时间，不足时变色提醒。\n\n{b}撤离点关闭{/b}\n倒计时过半，距出生点最近的免费撤离点关闭，无法撤离或托付，即使已站在该点也一样。开局时点位下方标明关闭时间，关闭后显示红叉。\n\n{b}携入预算{/b}\n从仓库携入的物品总价值超出预算时，按超出金额比例扣减倒计时。开局界面显示扣减量。",
   "texts": {
     "en": "On maps with a Countdown, the Countdown is everything you can spend this run: taking a path costs the number of steps written on it, and waiting in place costs too. When it hits zero, the run fails and is settled on the spot as a defeat; only what you entrusted makes it out. Its maximum scales with the size of the map. The top of the map screen always shows how much is left, and it changes color as a warning when little remains.\n\nWhen the Countdown is half gone, the free extraction point closest to the starting point closes. From the start of the run it carries a sign showing the Countdown at which it closes; once closed it is marked with a red cross, and you can't extract there even standing on it, and entrusting there closes too. Items you bring in from the Warehouse have a value budget; anything over it is traded for Countdown in proportion, as shown on the Setup screen."
   },

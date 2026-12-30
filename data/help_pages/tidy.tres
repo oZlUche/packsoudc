@@ -11,9 +11,12 @@ display_names = {
 }
 category = &"bag"
 order = 3
-text = "{zone:仓库}的「整理」把格子里的东西重排一遍：占用的聚到左上，空格聚到右下。顺序是先同类再大小：武器，盾与防具，饰物与特殊道具，药剂与食物，弹药与试剂，魔晶石与素材，最后是贵重品与其他；同类里占格多的先放、小件去填缝，同大小稀有度高的在前。
+text = "点击{zone:仓库}的「整理」，物品会向左上方集中，空位留在右下方。整理仅适用于无需背包的容器，不会改变棋盘布局。
 
-整理永远不丢东西：有一件放不下就整批放回原位，什么都不变。它只认不要求包的自由容器，棋盘上摆的是阵，不归它管。"
+{b}排列顺序{/b}
+武器、盾与防具、饰物与特殊道具、药剂与食物、弹药与试剂、魔晶石与素材、贵重品与其他。同类先放大件，再用小件填空。大小相同时，稀有度高的优先。
+
+若有任一物品放不下，全部恢复原位。"
 texts = {
 "en": "Sort in the {zone:仓库} rearranges everything in the grid: occupied cells gather at the top left and empty cells at the bottom right. Items are ordered by kind first, then by size: weapons; shields and armor; trinkets and keepsakes; potions and food; ammo and reagents; mana crystals and materials; and finally valuables and everything else. Within a kind, items that take more cells go first and small ones fill the gaps; among items of the same size, higher Rarity comes first.
 

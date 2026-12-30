@@ -10,13 +10,16 @@ display_names = {
 "en": "The Three Characters"
 }
 order = 7
-text = "每个角色的不同只有两样：初始面板（棋盘大小、生命、耐力、耐力回复、体力上限、初始包、负重上限）和技能，有的角色还带一件随身之物。开局带多少钱由你自己从仓库带，不分角色。技能一直生效。科技对每个角色都生效，和角色的技能叠加；生命、体力、负重这几条科技按角色自己的数加百分比，所以底子不同的人差距会越拉越大。
+text = "角色的棋盘、初始包、生命、耐力、耐力回复、体力、负重上限、技能和随身之物各有不同。开局金币由你从仓库携入。科技对每个角色都生效，可与技能叠加。生命、体力和负重科技按各自基础值加成。
 
-安德烈乌斯擅长避战。「偷袭」：战前准备屏上多一把键，按了直接开打，敌人开战就失去三成生命；次数有限，每到一个休息点补一次。「求饶」：打输了、要失去体力的时候，对方开价，把金币和道具放上天平的左盘，够了就成交、这一回不失去体力；核心点不能求饶。他的生命和体力上限都是最低的。
+{b}安德烈乌斯{/b}
+生命和体力上限最低。战前点「偷袭」直接开战，敌人损失三成生命。次数有限，每到休息点补一次。战败将扣体力时可「求饶」，将金币和道具放上天平左盘，达到对方开价即可免除本次损失。核心战不能求饶。
 
-布鲁图斯擅长生存，没有技能，靠底子：生命、体力上限最高，棋盘最宽，背得最多，犯了错也缓得过来。
+{b}布鲁图斯{/b}
+没有技能，生命和体力上限最高，棋盘最宽，负重上限最高。
 
-马库斯擅长战斗。他胸前一块军功牌：每打赢一场记军功，精英和核心记得更多；攒够了就升一阶，从铜到桂冠。牌边的武器伤害更高、出手更快、耗的耐力更少，阶越高圈越大。军功牌能在自己的棋盘上挪，但丢不掉。被动「操练」：所有武器的耐力消耗和重量降低两成。他的耐力回得最快。"
+{b}马库斯{/b}
+耐力回复最快。「操练」使所有武器的耐力消耗和重量降低两成。每次获胜积累军功，击败精英和核心获得更多。军功牌从铜逐阶升至桂冠，范围随之扩大。范围内的武器伤害更高、出手更快、耐力消耗更低。军功牌可在棋盘上移动，不能丢弃。"
 texts = {
 "en": "Characters differ in only two things: their starting stats (board size, Health, Stamina, Stamina Regen, max Vitality, starting bags and Load limit) and their skills; some also carry a kit item. You bring your own coins from the warehouse, whoever you pick. Skills are always in effect. Tech applies to every character and stacks with their skills; the Health, Vitality and Load techs add a percentage of each character's own numbers, so characters with different bases pull further apart over time.
 

@@ -23,7 +23,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_pgpwc"]
 script = ExtResource("5_xibjb")
-text = "印子亮了一下。"
+text = "掌印微微一亮。"
 texts = {
 "en": "The handprint flares for a moment."
 }
@@ -79,7 +79,7 @@ script = ExtResource("10_ikocn")
 
 [sub_resource type="Resource" id="Resource_3535k"]
 script = ExtResource("5_xibjb")
-text = "石台碎了，有什么从底下爬了出来。"
+text = "石台碎裂。有什么东西从台底爬了出来。"
 texts = {
 "en": "The slab shatters. Something crawls out from underneath."
 }
@@ -106,7 +106,7 @@ title = "祭坛"
 titles = {
 "en": "The Altar"
 }
-text = "一座石台，上面刻着手掌的印子。"
+text = "石台上刻着一枚掌印，指间隐约可见一道石缝。"
 texts = {
 "en": "A stone slab with the print of a hand carved into it."
 }

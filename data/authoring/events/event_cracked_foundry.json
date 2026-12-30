@@ -4,7 +4,7 @@
   "titles": {
     "en": "The Cold Casting Trough"
   },
-  "text": "旧王国的铸槽已经冷透，炉渣间还露着金属余料。旁边堆着旧支架和工具柄，有些木料仍然结实。你可以花些时间拆出其中一类。",
+  "text": "旧王国的铸槽早已冷透，炉渣间露出几块金属余料。一旁的旧支架和工具柄里，还有些结实的木料。\n\n拆哪样都得费些工夫，只能挑一种。",
   "texts": {
     "en": "The old kingdom's casting trough has long gone cold, scraps of metal still showing through the slag. Beside it lie old supports and tool handles, some of the wood still sound. You could spend some time prying out one or the other."
   },
@@ -46,7 +46,7 @@
         },
         {
           "type": "say",
-          "text": "你卸下锈钉，留下腐坏的部分，收起{reward_name}。",
+          "text": "你拔掉锈钉，去掉腐坏的木料，收起{reward_name}。",
           "texts": {
             "en": "You draw out the rusted nails, leave the rotten parts and keep the {reward_name}."
           }

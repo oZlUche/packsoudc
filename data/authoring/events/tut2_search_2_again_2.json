@@ -4,7 +4,7 @@
   "titles": {
     "en": "{item:longsword}"
   },
-  "text": "一把{item:longsword}：一下 {item_stat:longsword:damage} 点，慢，但总伤害比{item:knife}高得多。对付血厚、没什么花样的对手用它最省事。\n\n再搜一次，还有一样东西。",
+  "text": "一把{item:longsword}，每击 {item_stat:longsword:damage} 点伤害。出手虽慢，总伤害却比{item:knife}高得多，最适合对付只靠血厚硬撑的对手。\n\n底下还有一样东西，再搜一次。",
   "texts": {
     "en": "A {item:longsword}: {item_stat:longsword:damage} damage a swing. Slow, but far more total damage than the {item:knife}. Against an enemy with lots of Health and no tricks, it's the easy choice.\n\nSearch again. There's one more thing."
   },

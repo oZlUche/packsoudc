@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Lightning"
   },
-  "description": "类型乘区：雷鸣 / 绝缘。攻击时格挡不减它，庇护减；会被护甲吸收。只是伤害，不附带元素（【麻痹】要另外施加）。",
+  "description": "受雷鸣和绝缘影响，可被护甲吸收。雷电攻击受庇护减免，无视格挡。雷电伤害本身不施加麻痹。",
   "descriptions": {
     "en": "Type multiplier: Thunder / Grounded. On an attack, Block doesn't reduce it but Aegis does; Armor absorbs it. Damage only: it applies no element (Paralysis is applied separately)."
   }

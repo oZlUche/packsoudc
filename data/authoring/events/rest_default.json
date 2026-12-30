@@ -50,7 +50,7 @@
       ]
     },
     {
-      "label": "倒计时 −{pass_time_actions}，削箭：没满的箭补回 {refill_ammo_min_percent}%～{refill_ammo_max_percent}%",
+      "label": "倒计时 −{pass_time_actions}，削箭为每捆未满的箭补回 {refill_ammo_min_percent}%～{refill_ammo_max_percent}%",
       "labels": {
         "en": "Countdown −{pass_time_actions}, fletch: unfilled arrows regain {refill_ammo_min_percent}%–{refill_ammo_max_percent}%"
       },
@@ -95,7 +95,7 @@
       ]
     },
     {
-      "label": "倒计时 −{pass_time_actions}，在神坛前祷告，得一点经验值",
+      "label": "倒计时 −{pass_time_actions}，祷告获得少量经验值",
       "labels": {
         "en": "Countdown −{pass_time_actions}, pray at the altar for XP"
       },
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "label": "三件道具熔成一枚铸牌",
+      "label": "消耗三件道具，熔成一枚铸牌",
       "labels": {
         "en": "Melt three items into one Forge Token"
       },
@@ -153,7 +153,7 @@
       ]
     },
     {
-      "label": "不算用掉",
+      "label": "继续赶路（保留剩余机会）",
       "labels": {
         "en": "Not now"
       }

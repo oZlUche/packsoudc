@@ -4,7 +4,7 @@
   "titles": {
     "en": "Shop"
   },
-  "text": "路边一个商人。\n\n这里的买卖用的是{b}这一趟{/b}带着的金币和东西，和基地集市不是一回事。东西放上秤只是在谈价，按【成交】才算数；差价秤会自动补上，你卖得多，商人会找钱；不想要了拿回来就行。\n\n买不买随你，后面的路不靠这里。",
+  "text": "路边遇到一位商人。和基地集市不同，这里只用{b}这一趟{/b}随身带的金币和物品交易。\n\n东西上秤只是议价，随时能拿回来。秤会自动补足差价，卖得多，商人就找钱。按【成交】才算买卖落定。\n\n不买也能继续赶路。",
   "texts": {
     "en": "A merchant by the road.\n\nTrades here use the gold and gear you carry {b}this run{/b}. That's separate from the Market at base. Putting things on the scale is just haggling; nothing changes hands until you press [Deal]. The scale covers the difference on its own. Sell more than you buy and the merchant gives change. Changed your mind? Take it back.\n\nBuying is optional. Nothing ahead depends on it."
   },

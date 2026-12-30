@@ -11,9 +11,13 @@ display_names = {
 }
 category = &"faith"
 order = 1
-text = "神坛只在休息点出现，而且只在奉了神时才有献祭这个选项。献祭是把道具毁掉换经验值：祭品台只收满足这位神规矩的道具，每位神爱的东西不同，有按标签的，有按体积的，也有看带不带某条属性的。一件道具满足几条规矩就结算几次，换多少看它的稀有度乘上倍率；每座神坛能换的经验值有上限，超出的照献不再涨。
+text = "神坛位于休息点。奉神后可献祭道具换取经验值，未奉神也可祷告获得少量经验值。
 
-台上有东西时「献祭」亮起，先预览能加多少经验值、会不会升级。献祭和特殊操作共享这个休息点上的一次机会：做过一样，这个神坛就关了。「返回」把台上的东西退回背包。神坛和歇脚是两份独立的机会，走开再回来还能用没用过的那份。不奉神也能在神坛前祷告，得一点经验值。"
+{b}选择祭品{/b}
+各神按标签、体积或属性挑选祭品。每符合一条规则，就按道具稀有度和对应倍率结算一次。每座神坛有经验上限，超出后仍会消耗祭品。
+
+{b}确认献祭{/b}
+放入祭品可预览经验值和升级情况。点「献祭」销毁祭品，点「返回」退回背包。献祭和特殊操作共用一次机会，任选其一后神坛关闭。歇脚另计，离开后仍可回来使用剩余机会。"
 texts = {
 "en": "The Altar appears only at rest points, and the Offering option only while you follow a god. An Offering destroys items in exchange for XP: the offering table accepts only items that meet this god's rules. Each god favors different things: some rules go by Tag, some by size, and some check whether an item carries a certain stat. An item counts once for each rule it meets, and what it earns is its Rarity times a multiplier; each Altar gives only so much XP, and offering past that gives nothing more.
 

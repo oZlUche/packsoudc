@@ -9,7 +9,7 @@ display_name = "流失"
 display_names = {
 "en": "Drain"
 }
-description = "以生命为代价时失去的生命：无视护甲，不触发受伤时的效果。"
+description = "支付生命代价时损失的生命。无视护甲，不触发「受伤时」效果。"
 descriptions = {
 "en": "Health paid as a cost: ignores Armor and does not trigger When hit effects."
 }

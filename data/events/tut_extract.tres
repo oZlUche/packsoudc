@@ -36,9 +36,9 @@ title = "撤离"
 titles = {
 "en": "Extract"
 }
-text = "到撤离点了。撤了这一局就结束：棋盘上的东西带回{zone:仓库}、包回包架，{zone:地上}的留在这儿。死在里面的话，带着的东西就都没了。
+text = "撤离点到了。撤离后本局结束，棋盘上的物品送回{zone:仓库}，背包归还包架，{zone:地上}的物品留在原处。若死在废墟里，随身物品就全丢了。
 
-序章到此为止，撤出去直接进下一张：路会分岔。"
+结算后先回基地。下次出发，就得在岔路口选路了。"
 texts = {
 "en": "You've reached the extraction point. Extract and this run ends: what's on your board goes back to the {zone:仓库} and your bags to the Bag Rack, and what's on the {zone:地上} stays here. Die in a run and everything you carried is gone.
 

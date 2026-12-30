@@ -11,9 +11,11 @@ display_names = {
 }
 category = &"map"
 order = 10
-text = "选好角色与装备后，在地图页点【开启挑战】。用加减选择已解锁的档位，减回普通即可关闭挑战。卷轴显示这一档累计生效的规则；先看敌人生命和耐力的总加成，再看新增危险。
+text = "选好角色与装备，在地图页点【开启挑战】。用加减键切换已解锁的档位，减到普通即可关闭挑战。
 
-在当前最高已解锁的挑战档成功撤离，可开启下一档，直至最后一档。猎手与侵蚀的具体行为可从相关页查看。"
+卷轴列出当前档位累计生效的规则，包括敌人生命、耐力加成和新增危险。猎手与侵蚀详见相关页。
+
+在已解锁的最高挑战档成功撤离，即可解锁下一档，直至最后一档。"
 texts = {
 "en": "After choosing your character and gear, open Start challenge on the map selection page. Use plus and minus to choose an unlocked tier; step back down to Normal to turn challenges off. The scroll shows cumulative rules. Check total enemy Health and Stamina bonuses, then the added dangers.
 

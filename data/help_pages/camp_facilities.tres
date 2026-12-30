@@ -11,11 +11,14 @@ display_names = {
 }
 category = &"meta"
 order = 7
-text = "苗圃：选一片地，再看作物要哪种种苗、几局成熟。种下后照常出征，成熟时回来收获；仓库放不下的先留在地里。
+text = "{b}苗圃{/b}
+选地查看种苗需求和成熟局数。种下后照常出征，成熟后收获。仓库放不下的作物可留在地里。
 
-炼金：从仓库挑材料，比较卖价、折损与炼成的万物之尘。炼化会消耗选中的物品。一键炼金先选标签，并跳过收藏、锁定和受保护的物品。
+{b}炼金{/b}
+选择仓库物品，核对卖价、折损和万物之尘产量。炼化会消耗所选物品。一键炼金按标签选择，跳过收藏、锁定和受保护的物品。
 
-食堂：从食材仓库配锅，查看饱食度和效果。菜单可记住配方；应用时若缺料，只放入现有的部分，开饭前再看一眼。确认开饭后，下次出征吃这一锅。"
+{b}食堂{/b}
+从食材仓库选料，查看饱食度和效果。菜单可保存配方，缺料时只放入现有食材。确认开饭后，下次出征就吃这一锅。"
 texts = {
 "en": "Nursery: choose a field and check the seedlings needed and runs to maturity. Sow, go on expeditions, then return to harvest. If the warehouse is full, the crop stays in the field.
 

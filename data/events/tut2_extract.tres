@@ -36,9 +36,7 @@ title = "撤离"
 titles = {
 "en": "Extract"
 }
-text = "到撤离点了。撤了这一局就结束：包里的东西带回{zone:仓库}。
-
-撤出去直接进最后一张序章：祭坛。"
+text = "出口就在眼前。撤离后，包里的物品送回{zone:仓库}，序章也就结束了。回到基地，就能出发探索新的地图。"
 texts = {
 "en": "You've reached the extraction point. Extract and this run is over: what's in your bags goes back to the {zone:仓库}.
 

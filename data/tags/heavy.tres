@@ -9,7 +9,7 @@ display_name = "重型"
 display_names = {
 "en": "Heavy"
 }
-description = "笨重的大件。"
+description = "体积大、重量高的物品。"
 descriptions = {
 "en": "Bulky, heavy equipment."
 }

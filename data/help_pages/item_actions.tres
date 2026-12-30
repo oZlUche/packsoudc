@@ -11,9 +11,12 @@ display_names = {
 }
 category = &"bag"
 order = 6
-text = "右键一件道具，它的说明窗立刻钉住，下面一排按钮就是这件此刻能做的事：第一颗和双击做的一样（放进背包、放到地上、买下、取回……），后面是锁定、出售等。停在道具上等一会儿，说明窗也会钉住、按钮照样能点。出售、放到地上这类收不回来的要点两下：第一下变成「再点一次」，两秒内不点就回原样。
+text = "右键点击或悬停片刻可固定道具说明窗。首个按钮与双击作用相同，其余按钮随场景变化。出售、放到地上等操作需在两秒内再次点击确认。
 
-锁定的道具角上有一把小锁。锁着的不能出售、不能放到地上、不能献上祭品台、不能放进铸炉，一键出售会跳过它；在背包里、仓库里照常挪动和带出。锁只防手滑，事件和侵蚀照旧会拿走它。「锁定同类」「出售同类」管的是同一个容器里同名的那几件。"
+{b}锁定{/b}
+带小锁的道具不能出售、放到地上、献祭或熔铸，一键出售会跳过。仍可在背包和仓库内移动，也可带出。锁定无法防止事件损失或侵蚀。
+
+「锁定同类」「出售同类」仅作用于同一容器内的同名道具。"
 texts = {
 "en": "Right-click an item and its tooltip pins at once; the row of buttons under it is what you can do with that item right now. The first button does the same as a double-click (into the pack, drop to the Ground, buy, take back...), followed by Lock, Sell and so on. Hovering over an item for a moment pins the tooltip too, and the buttons work the same way. Buttons that can't be undone, such as Sell or Drop, need two clicks: the first turns it into Click again, and it reverts if you don't click within two seconds.
 

@@ -11,11 +11,11 @@ display_names = {
 }
 category = &"bag"
 order = 11
-text = "{b}铸牌{/b}是铸炉熔铸出的附魔牌，只占一格，能带出、能存仓库；不会从战斗或搜索里掉出来，也不进图鉴。
+text = "{b}铸牌{/b}由铸炉熔铸，占一格，可带出并存入仓库。战斗和搜索不会掉落铸牌，图鉴也不收录。
 
-拿起铸牌压到一把{b}武器{/b}上，残影下面会写「附魔：……」，放手就附上：铸牌用掉，效果永远跟着这把武器。已经附过魔的再附一次，新的覆盖旧的。红色武器和劣化版不能附魔。
+将铸牌拖到{b}武器{/b}上，查看预览下方的附魔提示。松手消耗铸牌，附魔永久保留，直到被新附魔覆盖。武器自带的附魔也可覆盖。红色武器和劣化版武器不能附魔。
 
-附过魔的武器名字前多一个前缀（比如「嗜血的长剑」），悬浮窗里单列一行附魔。有些道具本身就带附魔，规则一样，也能被铸牌覆盖。"
+附魔会为武器名加上前缀，如「嗜血的长剑」。悬浮窗单独列出附魔效果。"
 texts = {
 "en": "A {b}Forge Token{/b} is an enchantment the Forge melts together. It takes up one cell and can be carried out and kept in the Warehouse; it never drops from battles or searches, and it isn't listed in the Codex.
 

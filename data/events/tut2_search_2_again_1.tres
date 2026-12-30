@@ -24,7 +24,7 @@ title = "{item:poison_vial}"
 titles = {
 "en": "{item:poison_vial}"
 }
-text = "一个{item:poison_vial}。上一张合过一次：拖到{item:knife}上、确认就是{item:poisoned_knife}，毒不看护甲。
+text = "你翻出一个{item:poison_vial}。还记得上次的合成吗？拖到{item:knife}上并确认，就能制成{item:poisoned_knife}。毒能绕过护甲。
 
 再搜一次。"
 texts = {

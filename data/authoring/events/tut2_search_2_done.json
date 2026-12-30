@@ -4,7 +4,7 @@
   "titles": {
     "en": "Small Bag"
   },
-  "text": "一个{item:bag_long}，正好装得下{item:longsword}，或者装得下{item:knife}加{item:poison_vial}。两套只带得走一套 —— 前面又是岔路，{c:warn}先看对手再合成、再装包{/c}。",
+  "text": "一个{item:bag_long}，刚好装下一把{item:longsword}，或是一把{item:knife}加一个{item:poison_vial}。\n\n前面又是岔路，两套只能带一套。{c:warn}先看对手，再合成、装包。{/c}",
   "texts": {
     "en": "A {item:bag_long}. It fits the {item:longsword}, or the {item:knife} plus the {item:poison_vial}. You can only take one set. Another fork is ahead: {c:warn}check the enemy first, then craft, then pack{/c}."
   },

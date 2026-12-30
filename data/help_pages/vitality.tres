@@ -10,9 +10,13 @@ display_names = {
 "en": "Vitality"
 }
 order = 5
-text = "体力是这一局「还剩几条命」，和战斗里的生命、耐力不是一回事：那两样每场重置，体力跨战斗保留。输一场普通战斗失去体力，输给精英失去得更多，输给猎手也会失去；归零就是战败。核心那一场是例外，输了不论剩多少体力都直接战败。
+text = "{char}的体力显示在地图上，跨战斗保留。生命和耐力每场重置。体力上限由角色决定，章节和局外加成可提高上限。
 
-休息点能恢复体力，扎营多扣一些倒计时、多恢复一些；安德烈乌斯打输了能用金币和道具求饶、这一回不失去体力（核心点不能），科技「不屈」让每次败仗少扣一点（最少还是扣一点）；侵蚀区里走路、某些事件也会扣。上限由角色定，章节与局外加成能加。{char}的体力在地图屏上一直看得见。"
+{b}损失与失败{/b}
+输给普通敌人或猎手会扣体力，输给精英扣得更多。搜索遇敌战败不扣体力。进入侵蚀区和部分事件也会消耗体力。体力归零时本局失败。输给核心则无论剩余多少体力都立即失败。
+
+{b}恢复与减免{/b}
+休息点可恢复体力。扎营消耗更多倒计时，恢复更多。安德烈乌斯可在非核心战落败后用金币和道具求饶，免除本次损失。科技「不屈」减少战败损失，原本要扣体力时至少扣一点。"
 texts = {
 "en": "Vitality is how many lives you have left in this run. It is not the same as Health or Stamina in battle: those reset every battle, while Vitality carries over from one battle to the next. Losing an ordinary battle costs Vitality, losing to an elite costs more, and losing to a Hunter costs some too; at zero, you are defeated. The core battle is the exception: lose it and you are defeated no matter how much Vitality you have left.
 

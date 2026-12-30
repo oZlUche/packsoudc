@@ -11,9 +11,13 @@ display_names = {
 }
 category = &"faith"
 order = 9
-text = "{faith:hunt}管比较、差异与拆解，帝国不祭祀祂，民间猎人信祂。奉祂时，把对手拆到第一档，经验值再多给；每局头一回把一种兽材置入背包也给，越稀有给得越多。献祭爱兽材与食物，兽材的倍率最高。
+text = "{faith:hunt}掌管比较、差异与拆解。帝国不祭祀祂，民间猎人却信奉祂。
 
-奉了祂就会【拆解】：开战盯上对手最拿手的一项，护甲、恢复、攻击节奏，都没有就让它「暴露」；武器命中使对手积累拆解，积累到一定点数就削弱那一项，只在这一场。积累够拆完第一档，继续积累还能拆到第二档；拆完第二档再打赢，掉落偏向兽材与素材。"
+{b}拆解{/b}
+开战时锁定对手在护甲、恢复或攻击节奏上的强项。若均不突出，则使其「暴露」。武器命中积累拆解点数，达标后削弱该项能力，仅本场有效。拆解分两档，完成第二档后获胜，更容易掉落兽材和素材。
+
+{b}经验与献祭{/b}
+完成第一档拆解可获额外经验。每局首次将每种兽材放入背包也有奖励，越稀有，经验越多。神坛偏好兽材和食物，兽材倍率最高。"
 texts = {
 "en": "{faith:hunt} governs comparison, difference and dissection. The Empire does not worship this god, but common hunters do. While you follow this god, you gain extra XP when you take the foe down to the first Dismantle stage, and from placing a kind of beast part into your pack for the first time in a run, more for rarer kinds. This god favors Offerings of beast parts and food, with beast parts earning the highest multiplier.
 

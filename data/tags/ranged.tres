@@ -9,7 +9,7 @@ display_name = "远程"
 display_names = {
 "en": "Ranged"
 }
-description = "弓一类的远程武器。"
+description = "弓等远距离作战的武器。"
 descriptions = {
 "en": "A bow or other ranged weapon."
 }

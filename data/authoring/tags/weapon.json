@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Weapon"
   },
-  "description": "会出手造成伤害的道具；包里每一件武器都各自出手。",
+  "description": "放入包内后，各件武器独立出手造成伤害。",
   "descriptions": {
     "en": "An item that attacks on its own; every weapon in a bag fires independently."
   },

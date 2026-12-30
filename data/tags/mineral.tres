@@ -9,7 +9,7 @@ display_name = "矿物"
 display_names = {
 "en": "Mineral"
 }
-description = "从地里挖出来的矿石、石料与盐。"
+description = "矿石、石料和盐等开采物。"
 descriptions = {
 "en": "Ore, stone and salt dug out of the ground."
 }

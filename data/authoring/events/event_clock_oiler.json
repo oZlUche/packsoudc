@@ -4,7 +4,7 @@
   "titles": {
     "en": "The Stalled Oil Trough"
   },
-  "text": "供油臂停在半空，传动机构夹着碎石。检修槽里还留着可用的活动零件，侧边固定架上也有能回收的材料。拆开其中一侧，失去支撑的余物便会沉入油泥。",
+  "text": "碎石卡住了传动机构，供油臂悬在半空。检修槽里的零件还能用，侧面的固定架也能拆。\n\n两边相互支撑，拆掉一边，另一边就会沉进油泥。",
   "texts": {
     "en": "The oiling arm hangs frozen in mid-air, its gears jammed with grit. Usable moving parts are still in the service trough, and the side brackets hold material worth salvaging. Take one side apart and whatever loses its support will sink into the sludge."
   },
@@ -24,7 +24,7 @@
         },
         {
           "type": "say",
-          "text": "轴心松开，你取出{reward_name}，支架缓缓伏了下去。",
+          "text": "轴心一松，你抽出{reward_name}。支架缓缓沉了下去。",
           "texts": {
             "en": "The axle comes loose. You take the {reward_name}, and the bracket slowly sags."
           }

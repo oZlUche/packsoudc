@@ -9,7 +9,7 @@ display_name = "帝国"
 display_names = {
 "en": "Imperial"
 }
-description = "帝国制式。"
+description = "帝国制式物品。"
 descriptions = {
 "en": "Imperial issue."
 }

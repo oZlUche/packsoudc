@@ -59,7 +59,7 @@ display_name = "凝毒"
 display_names = {
 "en": "Congeal"
 }
-description = "对手身上反应层数那么多层【中毒】变为不可解除，也不会被反应消耗。"
+description = "每层反应锁定对手一层【中毒】。锁定的层数无法解除，也不会被反应消耗。"
 descriptions = {
 "en": "That many stacks of Poison on the opponent (equal to the reaction stacks) can no longer be removed, and reactions won't consume them either."
 }

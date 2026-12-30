@@ -24,9 +24,9 @@ title = "{enemy:skirmisher}"
 titles = {
 "en": "{enemy:skirmisher}"
 }
-text = "三把{item:knife}，一下接一下。每次不重，可一直不停。
+text = "三把{item:knife}接连刺来，力道轻，却片刻不停。
 
-{item:tower_shield}每次减 {item_stat:tower_shield:block}，正好把它的刀磨成钝的；{item:plate_cuirass}的护甲会被它磨光，然后你会一直失去生命。"
+{item:tower_shield}每击减伤 {item_stat:tower_shield:block} 点，正好克制快刀。{item:plate_cuirass}的护甲一旦耗尽，接下来每刀都会伤及生命。"
 texts = {
 "en": "Three blades, each a {item:knife}, one strike after another. No single hit is heavy, but they never stop.
 

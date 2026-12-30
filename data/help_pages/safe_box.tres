@@ -11,9 +11,15 @@ display_names = {
 }
 category = &"map"
 order = 4
-text = "免费撤离点上有接应的人。踩上去按「撤离」，确认框里除了撤离还有【托付】：开一块小格子，放进去的东西交给他们，视为已带出 —— 不管这一局最后撤离还是失败，结算时都回仓库，结算屏单独一格画着它们。拖着放或棋盘上双击进格子，没交出去之前格子里双击回棋盘；包放不进去。
+text = "在仍开放的免费撤离点点「撤离」，再选【托付】。收费出口不接托付。免费出口关闭后也无法托付。
 
-关上格子或走开，新放的就交出去了，拿不回来；空格留着，出口还开着就能回来再托一次，一局共用这一块。付费出口不接托付；免费出口过半关门，托付也跟着关。格子的大小由局外规则定，科技能扩格。"
+{b}交付前{/b}
+拖动或双击棋盘上的物品放入托付格，双击格内物品可取回。背包不能托付。
+
+{b}交付后{/b}
+关闭托付格或离开即交付，无法取回。无论撤离还是失败，已托付物品都会在结算时单独列出并送回仓库。
+
+本局所有出口共用托付格。仍有空位时，可回到开放的免费出口继续托付。科技可扩充格数。"
 texts = {
 "en": "Free extraction points have people waiting for you. Step on one and press Extract: besides Extract, the confirm box offers Entrust. It opens a small grid, and whatever you put in is handed to them and counts as carried out: whether you extract or fail this run, it goes to the Warehouse at Results, where it gets its own section. Drag items in or double-click them on the Board; until they are handed over, double-click them in the grid to bring them back. Bags don't fit.
 

@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Treasure"
   },
-  "description": "（内部）不从搜索、商店、敌人背负里随机出的珍品：工艺摆件、果果之心……只从掉落与宝箱来。",
+  "description": "仅来自掉落和宝箱，如工艺摆件、果果之心。搜索、商店和敌人装备池不产出。",
   "descriptions": {
     "en": "(Internal) A rare find that never comes from searches, shops or what enemies carry: ornaments, the Heart of Guoguo. Only from drops and chests."
   },

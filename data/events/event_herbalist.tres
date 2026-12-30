@@ -86,7 +86,9 @@ title = "墙根的药摊"
 titles = {
 "en": "The Wall-side Remedy Stall"
 }
-text = "一名药贩把封好的药品摆在墙影里，摊布上压着半截帝国路税木牌。“想便宜些，就拿干草药来换。”他指向其中一份，包装仍然完整。"
+text = "墙影里，半截帝国路税木牌压着摊布。药贩指了指摊上一包封得严实的药。
+
+“想便宜些，就拿干草药来换。”"
 texts = {
 "en": "A remedy seller has laid out sealed medicines in the shade of the wall, half an Imperial road-toll tag weighing down the cloth. \"Want it cheaper? Trade me dried herbs.\" He points at one parcel, its wrapping still intact."
 }

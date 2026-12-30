@@ -9,7 +9,7 @@ display_name = "长柄"
 display_names = {
 "en": "Polearm"
 }
-description = "长杆兵器，开局先刺。"
+description = "开战时先刺击的长柄武器。"
 descriptions = {
 "en": "Long-hafted weapons that strike first."
 }

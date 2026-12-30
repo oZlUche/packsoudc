@@ -4,7 +4,7 @@
   "titles": {
     "en": "Extraction Point"
   },
-  "text": "能出去的地方。{c:warn}撤了这一局就结束{/c}：棋盘上的东西带回{zone:仓库}、包回包架，{zone:地上}的留在这儿，钱带出去。{extract_fee_line}",
+  "text": "出口就在眼前。{c:warn}撤离后本局结束。{/c}\n\n棋盘上的物品送回{zone:仓库}，背包归还包架，金币随身带走。{zone:地上}的物品无法带走。{extract_fee_line}",
   "texts": {
     "en": "A way out. {c:warn}Extract and this run ends{/c}: what's on your board goes back to the {zone:仓库} and your bags to the Bag Rack, what's on the {zone:地上} stays here, and your coins come with you.{extract_fee_line}"
   },

@@ -17,7 +17,7 @@ pool = &"food_supply"
 
 [sub_resource type="Resource" id="Resource_b3fum"]
 script = ExtResource("5_ji4er")
-text = "你剥去受潮的外层，取出了{reward_name}。四周的滴水声没有停过。"
+text = "滴水声中，你剥开受潮的外层，取出{reward_name}。"
 texts = {
 "en": "You peel away the damp outer layer and take out the {reward_name}. The dripping around you never stops."
 }
@@ -36,7 +36,7 @@ pool = &"wrapping_material"
 
 [sub_resource type="Resource" id="Resource_xx4yp"]
 script = ExtResource("5_ji4er")
-text = "你收起还能使用的{reward_name}，留下没有拆开的内包。"
+text = "你收起{reward_name}，内包原封未动。"
 texts = {
 "en": "You keep the {reward_name} that's still usable and leave the inner pack unopened."
 }
@@ -71,7 +71,9 @@ title = "油布下的补给"
 titles = {
 "en": "Supplies Under Oilcloth"
 }
-text = "断墙下压着一捆军团的油布，木牌上还刻着领用人的姓名。外层缠着可以回收的绳布，里面是防潮包好的食物。要保住内层的包装，得慢慢拆开。"
+text = "断墙下压着一捆军团补给，木牌上还刻着领用人的姓名。
+
+油布外缠的绳布还能用。里面的食物裹得严实，想保住防潮包装，得慢慢拆。"
 texts = {
 "en": "A bundle of Legion oilcloth is pinned under a broken wall, a wooden tag still carved with the name of whoever signed for it. The outer wrapping is rope and cloth worth saving; inside, food packed against the damp. Keeping the inner wrapping whole means opening it slowly."
 }

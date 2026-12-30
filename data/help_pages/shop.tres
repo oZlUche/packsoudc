@@ -11,9 +11,14 @@ display_names = {
 }
 category = &"map"
 order = 2
-text = "商人有一整块棋盘，货进店时就全摆出来，卖掉就空着，不会刷新。中间下方是一座天秤：左盘是你拿的货的售价，右盘是你给的东西加上你放的钱，重的那边往下沉。把商人的货拖进自己的包就是放上秤，把自己的东西拖进商人的棋盘也是；双击自动找位，右键拿回来。你给的东西回定价的三成（带回基地卖是五成）。锁住的、独一的、随身之物不能上秤，装着东西的包先倒空。
+text = "{b}选货{/b}
+商店一次摆出全部商品，售完不补。偶尔出售背包，不出售珍宝。将商品拖入自己的包，或将自己的物品拖到商人棋盘上，即可上秤。双击自动找位，右键取回。锁定物品、独一道具和随身之物不能上秤，背包须先清空。
 
-差价自动补：你拿的多，你的钱自动放上秤；你给的多，商人自动拿钱找你。商人的钱有限，越深的店越有钱；哪一方的钱不够，「成交」变红按不下。离开时秤上的东西各回各家；刚卖给他的东西，这次进店还能按你拿到的价买回来。棋盘上有时会摆一个包，珍宝不上架。局外的加成能让商店便宜一点。"
+{b}计价{/b}
+左盘显示所购商品的价格，右盘显示交出的物品和金币，较重的一侧下沉。在商店卖出可收回定价的三成，带回基地卖是五成。局外加成可降低购买价格。
+
+{b}成交{/b}
+差价自动用金币补齐或找零。商人的金币有限，越深入地图，商人越富有。任一方金币不足时，「成交」变红且无法点击。离开前未成交的物品各自归还。本次进店期间，可按卖出价购回刚卖掉的物品。"
 texts = {
 "en": "The merchant has a whole board, and every ware is laid out when you walk in; what you buy stays gone, and nothing restocks. Below the middle stands a scale: the left pan holds the price of what you take, the right pan what you give plus any coins you put down, and the heavier side sinks. Drag a ware into your own bag to put it on the scale, or drag your own things onto the merchant's board; double-click finds a place automatically and right-click takes it back. What you give counts for three tenths of its price (half if you take it back to base). Locked, unique and keepsake items can't go on the scale, and a bag has to be emptied first.
 

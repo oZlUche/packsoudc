@@ -9,7 +9,7 @@ display_name = "零件"
 display_names = {
 "en": "Part"
 }
-description = "加工好的零件：齿轮、发条、铆钉……不算素材：不顶铁匠铺按材质收的格子，也不算委托要的「某某材料」；点名要它的配方照样收。"
+description = "齿轮、发条、铆钉等加工件。不能充当铁匠铺或委托要求的通用材料，指定该零件的配方仍可使用。"
 descriptions = {
 "en": "A finished part: gears, springs, rivets. Not a material: it does not fill the smithy's by-material slots or count as a commission's material; recipes that name it still take it."
 }

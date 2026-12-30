@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Frostbite"
   },
-  "description": "对手身上反应层数那么多层【流血】变为不可解除，减半也不会少于这些层。",
+  "description": "锁定对手的【流血】，锁定层数等于反应层数。这部分无法解除，流血减半后也不会低于锁定层数。",
   "descriptions": {
     "en": "That many stacks of Bleed on the opponent (equal to the reaction stacks) can no longer be removed, and halving can't take them below that."
   },
