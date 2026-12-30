@@ -584,12 +584,11 @@ func leave() -> Array:
 		var d := pair[0] as CommissionDef
 		if String(d.stages[int(pair[1])].params.get("id", "")) == String(inst.def.id):
 			out.append(_add(d, int(pair[1]), "left:%d:%d" % [_run.current_node().id, inst.uid], "self"))
-	if inst.stack_count() > 1:
+	var from: ItemContainer = _run.board if _run.board.has_item(inst.uid) else (_run.storage as ItemContainer)
+	if inst.def.stackable and inst.stack_count() > 1:
 		inst.set_stack(inst.stack_count() - 1)
-	elif _run.board.has_item(inst.uid):
-		_run.board.remove(inst.uid)
 	else:
-		_run.storage.remove(inst.uid)
+		preload("res://core/run/scavenger_bundle.gd").take_one(from, inst.uid)     # CHK-1225-151：捆里记的编号一起减
 	return out
 #endregion
 

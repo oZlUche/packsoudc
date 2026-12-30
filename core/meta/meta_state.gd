@@ -715,11 +715,10 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 			continue
 		var size3 := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
 		var back3 := board if board != null else GridInventory.new(size3, BOARD_ID, false)
-		if BagRack.holds(inst.def) and rack.insert(inst) or warehouse.try_add(inst, true) or back3.try_add(inst, true):
-			got["items"] = int(got["items"]) + 1
-			got["kept"] = int(got.get("kept", 0)) + 1
-		else:
-			push_warning("MetaState.absorb: %s 放不下，丢弃" % inst.def.id)
+		if not (BagRack.holds(inst.def) and rack.insert(inst) or warehouse.try_add(inst, true) or back3.try_add(inst, true) or warehouse.rescue(inst) >= 0):
+			_park(inst, got)     # CHK-1225-153：和托付一样，不丢
+		got["items"] = int(got["items"]) + 1
+		got["kept"] = int(got.get("kept", 0)) + 1
 		board = back3 if back3.item_count() > 0 else null
 	# 269（作者 10-31 定 A）：总分 = （战利 + 战绩 + 探索）× 难度，图鉴新点亮这时才知道 —— 补算一次，撤离 / 战败各加一次；
 	# 「最佳一局」按总分挑（老的 best_run 没记分就按价值比，等新局超过）
@@ -1528,6 +1527,9 @@ func to_dict() -> Dictionary:
 	var tunes := rack.tunes_to_save()
 	if not tunes.is_empty():
 		out["bag_tunes"] = tunes     # TECH-TUNE-01：同上
+	var locks := rack.locks_to_save()
+	if not locks.is_empty():
+		out["bag_locks"] = locks     # CHK-1225-155：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
 	if not roads.is_empty():
@@ -1662,6 +1664,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	m.rack.load_folds(d.get("bag_folds", null))     # TECH-FOLD-01
 	m.rack.load_tunes(d.get("bag_tunes", null))     # TECH-TUNE-01
+	m.rack.load_locks(d.get("bag_locks", null))     # CHK-1225-155
 	if d.get("deeds", null) is Dictionary:
 		for key in d["deeds"]:
 			if d["deeds"][key] is bool and d["deeds"][key]:
@@ -1825,7 +1828,15 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 				m.tickets[String(tid)] = m.ticket_count(tid) + int(tk[k])
 	if items != null:
 		m._pocket_placed()
-	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
+	var spilled: Array = []
+	m.canteen = Canteen.from_dict(d.get("canteen", null), items, spilled)     # 355：老档没有 = 空的
+	for inst: ItemInstance in spilled:     # CHK-1225-154：原位放不下的先找食材仓库，再进仓库
+		m._next_uid = maxi(m._next_uid, inst.uid + 1)
+		var to := "canteen" if m.canteen.stash(inst) else "warehouse"
+		if to == "warehouse" and m.warehouse.rescue(inst) < 0:
+			m.reward_pending.append(inst)
+		if report != null:
+			report.rehome(inst.def.id, "canteen", to)
 	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares + m.canteen.barrel.grid.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	for g in m.nursery.fields:

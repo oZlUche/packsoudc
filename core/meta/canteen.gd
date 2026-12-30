@@ -659,8 +659,8 @@ func to_dict() -> Dictionary:
 	return out
 
 
-## 读回来；格子盘按存档里的大小建（档位由 [method fit] 之后再调）。认不得的道具由 [method GridInventory.from_dict] 告警丢弃
-static func from_dict(d: Variant, items: ItemDatabase) -> Canteen:
+## 读回来；格子盘按存档里的大小建（档位由 [method fit] 之后再调）。认不得的道具由 [method GridInventory.from_dict] 告警丢弃；原位放不下的进 [param spilled]，由调用方安置
+static func from_dict(d: Variant, items: ItemDatabase, spilled: Array = []) -> Canteen:
 	var c := Canteen.new()
 	if not (d is Dictionary) or items == null:
 		return c
@@ -668,7 +668,7 @@ static func from_dict(d: Variant, items: ItemDatabase) -> Canteen:
 	for pair in [["store", STORE_ID], ["pot", POT_ID]]:
 		var raw: Variant = src.get(pair[0], null)
 		if raw is Dictionary:
-			var g := GridInventory.from_dict(raw as Dictionary, items)
+			var g := GridInventory.from_dict(raw as Dictionary, items, Vector2i.ZERO, spilled)
 			g.id = int(pair[1])
 			_admit(g)
 			c.set(pair[0], g)
@@ -697,7 +697,7 @@ static func from_dict(d: Variant, items: ItemDatabase) -> Canteen:
 		if not lc.is_empty():
 			c.last = {"kind": LAST_MENU if String(l.get("kind", "")) == LAST_MENU else LAST_FREE, "name": String(l.get("name", "")), "cells": lc}
 	Cookware.read(c, src.get("wares", []))
-	c.barrel = BrewBarrel.from_dict(src.get("barrel", null), items)
+	c.barrel = BrewBarrel.from_dict(src.get("barrel", null), items, spilled)
 	c.eaten = bool(src.get("eaten", false)) and c.food_count() > 0
 	return c
 #endregion

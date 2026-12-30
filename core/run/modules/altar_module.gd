@@ -106,9 +106,10 @@ func offer(insts: Array, at_node: MapNode = null) -> Dictionary:
 		var v := def.offering_value(it.def)
 		if v <= 0:
 			continue
-		out["points"] = int(out["points"]) + v
-		out["count"] = int(out["count"]) + 1
-		defs.append(it.def)
+		for _i in preload("res://core/run/scavenger_bundle.gd").units(it):     # CHK-1225-150：一捆几件算几件
+			out["points"] = int(out["points"]) + v
+			out["count"] = int(out["count"]) + 1
+			defs.append(it.def)
 	if int(out["points"]) <= 0:
 		return out
 	# 372：献祭换的经验值每座神坛有上限（[member LevelRules.offering_cap]，没乘系数的数），超出的照献、不再涨

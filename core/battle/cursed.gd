@@ -103,9 +103,9 @@ static func _cheaper(a: ItemInstance, b: ItemInstance) -> bool:
 	return va < vb or (va == vb and a.uid < b.uid)
 
 
-## 一口吃掉的值多少：成摞的一口只吃一个
+## 一口吃掉的值多少：成摞的、打捆的一口只吃一个
 static func bite_value(it: ItemInstance) -> int:
-	return ItemValue.unit_of(it) if it.def.stackable else ItemValue.of_instance(it)
+	return ItemValue.unit_of(it) if it.def.stackable or it.state.has("bundle_members") else ItemValue.of_instance(it)
 
 
 ## 吃得了吗：包、任务物品、借来的、绑定的、玩家锁上的都不吃

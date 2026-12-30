@@ -4,6 +4,7 @@ class_name Miracle
 extends RefCounted
 
 const CLASSES: Array[StringName] = [&"nature", &"crafted", &"magic"]
+const Bundle := preload("res://core/run/scavenger_bundle.gd")
 const LEGENDARY := 4
 ## 不当素材换的（任务物、唯一的、信物）
 const SKIP: Array[StringName] = [&"unique", &"commission", &"keepsake"]
@@ -56,8 +57,13 @@ static func apply(run: RunState) -> Dictionary:
 		var to := ups[rng.randi_range(0, ups.size() - 1)]
 		var at := inst.origin
 		var rot := inst.rotation
-		run.board.remove(inst.uid)
 		var fresh := ItemInstance.create(to)
+		if Bundle.units(inst) > 1:     # CHK-1225-150：一捆只换一件，剩下的占着原位
+			if not run.board.try_add(fresh):
+				continue
+			Bundle.take_one(run.board, inst.uid)
+			return {"from": String(inst.def.id), "to": String(to.id)}
+		run.board.remove(inst.uid)
 		if run.board.can_place_def(to, at, rot) and run.board.place(fresh, at, rot):
 			return {"from": String(inst.def.id), "to": String(to.id)}
 		if run.board.try_add(fresh):

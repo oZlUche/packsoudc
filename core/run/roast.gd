@@ -7,6 +7,8 @@
 class_name Roast
 extends RefCounted
 
+const Bundle := preload("res://core/run/scavenger_bundle.gd")
+
 ## 稀有度 0～4 对应的烤肉（更高的按金档）
 const TIERS: Array[StringName] = [&"roast_meat_0", &"roast_meat_1", &"roast_meat_2", &"roast_meat_3", &"roast_meat_4"]
 
@@ -49,8 +51,9 @@ static func roast_on_board(run: RunState, inst: ItemInstance) -> ItemInstance:
 	if out_def == null:
 		return null
 	var at := inst.origin
-	run.board.remove(inst.uid)
+	var one := Bundle.take_one(run.board, inst.uid)     # CHK-1225-150：一捆只烤一件
 	var roast := ItemInstance.create(out_def)
+	CraftingModule.carry_basis(roast, [one])     # 319
 	if not run.board.place(roast, at) and not run.board.try_add(roast, true):
 		run.storage.admit(roast)     # 棋盘上放不下：落到地上
 	return roast
@@ -64,7 +67,8 @@ static func roast_all_on_board(run: RunState) -> int:
 	for it in run.board.items():
 		var inst := it as ItemInstance
 		if is_raw_meat(inst.def):
-			raw.append(inst)
+			for _i in Bundle.units(inst):
+				raw.append(inst)
 	var n := 0
 	for inst in raw:
 		if roast_on_board(run, inst) != null:

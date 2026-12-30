@@ -12,6 +12,7 @@ class_name Mod208ForgeToken
 extends RefCounted
 
 ## 铸牌开关（共享设置；没写 = 开，原路不变）
+const Bundle := preload("res://core/run/scavenger_bundle.gd")
 const KEY := &"run.forge_token"
 const SLOTS: Array[StringName] = [&"timing", &"effect", &"value"]
 
@@ -169,6 +170,12 @@ func confirm(node: MapNode, ticket: Dictionary, req: String = "") -> Dictionary:
 			why = NOT_FREE
 			break
 		homes.append(home)
+	var rests: Array = []     # CHK-1225-150：一捆只用一件，剩下的先放回原处
+	for h: Dictionary in homes if why == "" else []:
+		var rest := Bundle.rest_of(h["inst"])
+		if rest != null:
+			_put_back(h.merged({"inst": rest}, true))
+			rests.append([h["c"], rest.uid])
 	if why == "" and not to.admit(token):
 		why = NO_ROOM
 	if why == "":
@@ -178,6 +185,8 @@ func confirm(node: MapNode, ticket: Dictionary, req: String = "") -> Dictionary:
 	if why != "":
 		if to.has_item(token.uid):
 			to.remove(token.uid)
+		for r: Array in rests:
+			(r[0] as ItemContainer).remove(int(r[1]))
 		for k in range(homes.size() - 1, -1, -1):
 			_put_back(homes[k])
 		if had_flag:
@@ -232,7 +241,7 @@ func _boxes(from: Array, to: ItemContainer) -> Array:
 func _fits(to: ItemContainer, def: ItemDef, uids: Array, from: Array) -> bool:
 	var freed: Array = []
 	for i in SLOTS.size():
-		if from[i] == to:
+		if from[i] == to and Bundle.units(to.get_item(int(uids[i]))) < 2:     # 打了捆的还占着原处
 			freed.append(int(uids[i]))
 	if to is ItemStash:
 		var s := to as ItemStash

@@ -216,11 +216,13 @@ func put_on_table(uid: int) -> bool:
 func preview() -> Dictionary:
 	var run := flow.run
 	var def := run.active_faith()
-	var out := {"points": 0, "count": _table.item_count()}
+	var out := {"points": 0, "count": 0}
 	if def == null:
 		return out
 	for inst in _table.items():
-		out["points"] = int(out["points"]) + def.offering_value((inst as ItemInstance).def)
+		var n: int = preload("res://core/run/scavenger_bundle.gd").units(inst)
+		out["points"] = int(out["points"]) + def.offering_value((inst as ItemInstance).def) * n
+		out["count"] = int(out["count"]) + n
 	var lv := LevelModule.of(run)
 	var room := int(out["points"])
 	if lv != null:
