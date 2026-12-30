@@ -56,6 +56,8 @@ const COLOR_VICTIM := Color(0.98, 0.62, 0.25)
 ## 239 → 作者 10-27：拿起时占格不描框，整格铺一层淡的稀有度色（格与格之间不留缝）；包只铺一层更淡的包灰
 const FOOTPRINT_INSET := 0.0
 const FOOTPRINT_FILL := 0.26
+## 拖拽时淡化棋盘上的其他道具，手中道具和包底保持原强度。
+const RESIDENT_FILL := FOOTPRINT_FILL * 0.6
 const FOOTPRINT_BAG_FILL := 0.12
 const FOOTPRINT_IDLE_FILL := 0.45     # 299：平时每格垫的稀有度底色（画在图下面）；作者 12-05 嫌暗分不清，12% → 45%
 ## 白档（普通）的占格层用带点灰的白 —— 纯白铺在浅色棋盘上看不出来（作者 10-27）
@@ -381,8 +383,8 @@ static func footprint_color(def: ItemDef, rarity: int = -1) -> Color:
 
 
 ## 239：铺一件的占格 —— 每格铺满一层淡的稀有度色，不描框；[param hollow] 为真（包）铺更淡的包灰
-static func draw_footprint(ci: CanvasItem, def: ItemDef, cells: Array[Vector2i], anchor: Vector2, px: float, hollow: bool, rarity: int = -1) -> void:
-	var tone := Color(COLOR_BAG_EDGE, FOOTPRINT_BAG_FILL) if hollow else Color(footprint_color(def, rarity), FOOTPRINT_FILL)
+static func draw_footprint(ci: CanvasItem, def: ItemDef, cells: Array[Vector2i], anchor: Vector2, px: float, hollow: bool, rarity: int = -1, fill: float = FOOTPRINT_FILL) -> void:
+	var tone := Color(COLOR_BAG_EDGE, FOOTPRINT_BAG_FILL) if hollow else Color(footprint_color(def, rarity), fill)
 	for r in footprint_cells(cells, anchor, px):
 		ci.draw_rect(r, tone, true)
 
@@ -490,7 +492,7 @@ func _draw_footprints() -> void:
 		var item := inst as ItemInstance
 		if inventory.acts_as_bag(item.def):
 			continue
-		draw_footprint(self, item.def, item.cells(), cell_origin_px(item.origin), cell_px, footprint_hollow(item.def), item.rarity())
+		draw_footprint(self, item.def, item.cells(), cell_origin_px(item.origin), cell_px, footprint_hollow(item.def), item.rarity(), RESIDENT_FILL)
 #endregion
 
 
@@ -1082,6 +1084,9 @@ func _draw() -> void:
 				continue
 			draw_rect(Rect2(cell_origin_px(p), Vector2(cell_px, cell_px)), tint, true)
 
+		if _preview_valid and not _preview_costly:
+			_draw_drop_outline(_preview_origin, _preview_cells, Color(COLOR_OK, 1.0))
+
 		# 193 §4：手上这件的格位（含旋转），点亮照现在的邻居
 		var held := {}
 		for m in preview_markers():
@@ -1100,12 +1105,7 @@ func _draw() -> void:
 			var victim := inventory.get_item(uid)
 			if victim == null:
 				continue
-			for c in victim.cells():
-				var p := victim.origin + c
-				draw_rect(
-					Rect2(cell_origin_px(p) + Vector2(2, 2), Vector2(cell_px - 4, cell_px - 4)),
-					COLOR_VICTIM, false, 2.0
-				)
+			_draw_drop_outline(victim.origin, victim.cells(), COLOR_VICTIM)
 
 	if not framed and not grounded:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
@@ -1508,6 +1508,21 @@ func _draw_ghosts() -> void:
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）
+## 只沿占格边界画线。每件被替换的道具单独计算，保留相邻道具之间的分界。
+func _draw_drop_outline(origin: Vector2i, cells: Array[Vector2i], color: Color) -> void:
+	var occupied := {}
+	for c in cells:
+		occupied[c] = true
+	for c in occupied:
+		var corner := cell_origin_px(origin + c)
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if occupied.has(c + d):
+				continue
+			var start := corner + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
+			var along := Vector2(absi(d.y), absi(d.x))
+			draw_line(start - along, start + along * (cell_px + 1.0), color, 2.0)
+
+
 func _draw_bag_outline(bag: int) -> void:
 	var item := inventory.get_item(bag) if bag != GridInventory.EMPTY_UID else null
 	if item == null:
