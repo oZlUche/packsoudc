@@ -200,6 +200,7 @@ static func run_shut(t: TestCase) -> void:
 	r.travel.retained_erosion = null
 	t.check(Bunkhouse.can_load(r), "没有侵蚀的局不受影响")
 	r.travel.clock.spend(int(Bunkhouse.cart_target(r).closes))
+	CountdownModule.of(r).evaluate_status()
 	t.eq([Bunkhouse.cart_target(r).why, Bunkhouse.can_load(r)], ["closed", false], "关了")
 	spot.type = &"search"
 	t.eq(Bunkhouse.cart_target(r).why, "none", "没有")

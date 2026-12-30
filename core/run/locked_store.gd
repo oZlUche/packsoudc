@@ -21,7 +21,7 @@ static func offer(r: RunState) -> Dictionary:
 		var n := r.map.get_node(id)
 		if n.content.has("eve") or n.content.has(MARK):
 			return {}
-		if n.type == &"extract" and NodeEvents.effective_type(n) == n.type and PaidExtracts.fee_of(n) == 0:
+		if n.type == &"extract" and NodeEvents.effective_type(n) == n.type and PaidExtracts.fee_of(n) == 0 and not r.hooks.extract_closed(n):
 			exits.append(id)
 		if n.content.has("caravan_until"):
 			if door >= 0 or not CaravanStop.ordinary(n):

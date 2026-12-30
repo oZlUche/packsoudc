@@ -5,7 +5,7 @@ const MAX_COST: int = 1 << 30
 const MAX_EXPAND: int = 20000
 
 
-static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int, delta: Callable, preferred: int = -1, roads: Roads = null, given: int = 0) -> Dictionary:
+static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int, delta: Callable, preferred: int = -1, roads: Roads = null, given: int = 0, shut: int = -1) -> Dictionary:
 	if travel == null or travel.graph == null or not travel.graph.has_node(travel.current_id):
 		return {}
 	var graph: MapGraph = travel.graph
@@ -15,7 +15,7 @@ static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int
 	var target_type: StringName = StringName('extract') if kind_str == 'extract' else StringName('core')
 	var targets: Array[int] = []
 	for id in graph.node_ids():
-		if id == travel.current_id:
+		if id == travel.current_id or id == shut:     # 关了的撤离点不再当终点
 			continue
 		var node: MapNode = graph.get_node(id)
 		if node.type == target_type:

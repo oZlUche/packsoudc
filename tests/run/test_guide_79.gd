@@ -239,6 +239,7 @@ static func _test_regressions(t: TestCase) -> void:
 	t.check(StarGuide.plan(travel2, &"extract", 2, 0, delta).is_empty(), "到站归零无路线")
 	g2.get_node(3).content["closes_at"] = 8
 	t.eq(StarGuide.plan(travel2, &"extract", 10, 0, delta).get("target"), 4, "近门已关仍能走远路")
+	t.eq([StarGuide.plan(travel2, &"extract", 100, 0, delta, -1, null, 0, 3).get("target"), StarGuide.plan(travel2, &"extract", 100, 0, delta).get("target")], [4, 3], "门关了，时间再多也不往那儿画")
 	var bypass := {}
 	StarGuide.select_route(bypass, p2)
 	t.check(not StarGuide.arrive(bypass, MoveIntent.teleport(1, 3, 1)).reached, "传送终点不发")

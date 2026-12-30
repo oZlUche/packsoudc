@@ -271,6 +271,7 @@ static func run_road(t: TestCase) -> void:
 	var exit: MapNode = r.map.get_node(cd.closing_extract_id()) if cd.closing_extract_id() >= 0 else null
 	if exit != null:
 		r.travel.clock.total = cd.limit() - PaidExtracts.closes_at(exit)
+		cd.evaluate_status()
 		t.check(cd.extract_closed(exit), "照原来的钟关")
 	t.check(TrophyModule.hunted(r), "猎手知道")
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(r.to_dict())), r.chapter, c.items, c.enemies, c.sets, null)

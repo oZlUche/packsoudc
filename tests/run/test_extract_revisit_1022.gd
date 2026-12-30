@@ -103,6 +103,7 @@ static func run_closed_exit_1121(t: TestCase) -> void:
 	t.check(f.choose_event(1), "再选「再看看」")
 	@warning_ignore("integer_division")
 	run.travel.clock.total = cd.limit() - cd.limit() / 2
+	cd.evaluate_status()
 	t.check(cd.extract_closed(node), "倒计时过半：关了")
 	t.check(not f.can_reopen(), "关了：放大镜不再亮")
 	t.check(not f.reopen_node(), "关了：点节点打不开")
