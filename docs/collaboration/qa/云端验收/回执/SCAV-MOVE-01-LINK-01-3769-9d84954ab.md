@@ -7,3 +7,5 @@
 ## 候选复验通过
 
 [原线认领](https://github.com/oZlUche/packsoudc/pull/3773#issuecomment-8222094827)。#3772 → main，基线 c3c34a6d2928ad240705b4d495659ff695e85e36，头 15e6e7ad4a704c55fcad9617e31ceb3cf64bf85d。失败回滚保留临时词条，送回仅入仓一次，随行跨图保留至普通撤离。旧档未处理，原版结论不变。
+
+[同版续验](https://github.com/oZlUche/packsoudc/pull/3773#issuecomment-8222870772) 主动取消送回通过。暂不撤离后及两次续玩，弯刀仍为同趟同编号，棋盘一件，仓库、地面均零件，临时词条保留。
