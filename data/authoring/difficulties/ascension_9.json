@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Ascension IX"
   },
-  "description": "侵蚀越深，消耗的体力越多。侵蚀不会损毁随身道具。在进阶八成功撤离后解锁，保留此前的挑战规则。",
+  "description": "侵蚀越深，消耗的体力越多。侵蚀不会损毁随身道具。在进阶八成功撤离后解锁，继承此前所有挑战规则。",
   "descriptions": {
     "en": "Deeper Erosion costs more Vitality. Erosion does not destroy carried items. Extract on Ascension VIII to unlock. Earlier challenges still apply."
   },

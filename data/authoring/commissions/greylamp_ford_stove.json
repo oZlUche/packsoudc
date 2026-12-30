@@ -18,7 +18,7 @@
     {
       "goal": "light_fire",
       "where": "carry",
-      "text": "在冰封渡口的火堆点一次火，再从渡口撤离",
+      "text": "在冰封渡口点燃一次火堆，再从渡口撤离",
       "texts": {
         "en": "Light a campfire at the Frozen Ford, then extract from there"
       }

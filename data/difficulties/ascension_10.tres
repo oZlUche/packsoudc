@@ -36,11 +36,11 @@ display_name = "进阶十"
 display_names = {
 "en": "Ascension X"
 }
-description = "强化首领额外携带一件专属道具，击败后必定掉落。在进阶九成功撤离后解锁，保留此前的挑战规则。"
+description = "强化首领额外携带一件专属道具，击败后必定掉落。在进阶九成功撤离后解锁，继承此前所有挑战规则。"
 descriptions = {
 "en": "Empowered bosses carry an extra signature item and always drop it on defeat. Extract on Ascension IX to unlock. Earlier challenges still apply."
 }
-challenge = "首领变成强化版"
+challenge = "首领强化"
 challenges = {
 "en": "Bosses empowered"
 }

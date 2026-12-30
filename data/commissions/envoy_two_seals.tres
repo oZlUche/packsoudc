@@ -7,7 +7,7 @@
 script = ExtResource("2_uo1ua")
 goal = &"compare"
 params = {
-"ask": "两份证词有一处对不上。盾匠的记录写着：盾背补过鹿皮。点出那一条。",
+"ask": "盾匠的记录写着，盾背补过鹿皮。两份证词有一处对不上，点出来。",
 "asks": {
 "en": "The two accounts disagree once. The armorer's record says the back was patched with deerskin. Point to that line."
 },
@@ -68,7 +68,7 @@ params = {
 }
 }
 where = &"camp"
-text = "核对两份证词，点出对不上的一处"
+text = "对照两份证词，点出不符之处"
 texts = {
 "en": "Compare the two accounts and point out where they disagree"
 }

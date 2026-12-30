@@ -11,7 +11,7 @@ params = {
 "material": "herb"
 }
 where = &"camp"
-text = "交给药师两件草药，供他核对药包"
+text = "交给药师两件草药，核对药包"
 texts = {
 "en": "Hand in two herbs so the apothecary can check the medicine packs"
 }

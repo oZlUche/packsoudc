@@ -7,7 +7,7 @@
 script = ExtResource("2_b6mt0")
 goal = &"camp_report"
 where = &"camp"
-text = "把近几趟的探索记录交给协会登记"
+text = "向协会提交近期的探索记录"
 texts = {
 "en": "Submit your recent expedition records to the Society"
 }

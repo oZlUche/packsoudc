@@ -42,7 +42,7 @@ display_names = {
 "en": "Endurance"
 }
 column = 1
-description = "提高体力上限，让你在废墟里多撑一阵。"
+description = "提高体力上限。"
 descriptions = {
 "en": "Raise your maximum Vitality to last longer in the ruins."
 }

@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_f0lxw"]
 script = ExtResource("2_2ykxt")
 goal = &"faith_runs"
-text = "选一位神，奉祂出征一次。战败也算。"
+text = "任选一位神，奉祂出征一次，胜负都算。"
 texts = {
 "en": "Follow a god for one run. Defeat counts too."
 }

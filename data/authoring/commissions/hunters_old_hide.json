@@ -23,7 +23,7 @@
         "options": [
           {
             "id": "bear",
-            "text": "熊爪：宽，会把皮边扯烂",
+            "text": "熊爪：爪痕宽，皮边撕裂",
             "texts": {
               "en": "Bear claw: wide, tears the edges"
             },
@@ -34,7 +34,7 @@
           },
           {
             "id": "swift",
-            "text": "飓燕喙：一道弯口，很深",
+            "text": "飓燕喙：一道深而弯的口子",
             "texts": {
               "en": "Swift beak: one deep, curved cut"
             },
@@ -45,11 +45,11 @@
           },
           {
             "id": "lynx",
-            "text": "猞猁爪：细，四道挨得很近",
+            "text": "猞猁爪：四道细痕，紧挨在一起",
             "texts": {
               "en": "Lynx claw: thin, four close together"
             },
-            "say": "合上了。它从背后扑的，也只扑了这一下。",
+            "say": "对上了。它从背后扑的，也只扑了这一下。",
             "says": {
               "en": "A match. It leapt from behind, and only once."
             },

@@ -36,7 +36,7 @@ display_name = "进阶五"
 display_names = {
 "en": "Ascension V"
 }
-description = "休息点减半，不再有付费撤离点。留意免费撤离点的关闭时间。在进阶四成功撤离后解锁，保留此前的挑战规则。"
+description = "休息点减半，取消付费撤离点。留意免费撤离点的关闭时间。在进阶四成功撤离后解锁，继承此前所有挑战规则。"
 descriptions = {
 "en": "Rest spots are halved and paid extraction points disappear. Watch the closing time of the free extraction point. Extract on Ascension IV to unlock. Earlier challenges still apply."
 }

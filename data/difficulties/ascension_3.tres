@@ -36,7 +36,7 @@ display_name = "进阶三"
 display_names = {
 "en": "Ascension III"
 }
-description = "猎手会循迹追来。走得越久，遇到的猎手可能越强。在进阶二成功撤离后解锁，保留此前的挑战规则。"
+description = "猎手循迹而来。走得越久，遇到的猎手可能越强。在进阶二成功撤离后解锁，继承此前所有挑战规则。"
 descriptions = {
 "en": "Hunters follow your trail. The farther you travel, the stronger they can be. Extract on Ascension II to unlock. Earlier challenges still apply."
 }

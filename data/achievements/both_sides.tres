@@ -9,7 +9,7 @@ display_name = "两头不得罪"
 display_names = {
 "en": "No Hard Feelings"
 }
-description = "{amount} 则争执都遇到过，至少两则选了走开。"
+description = "遇到全部 {amount} 则争执，至少在其中两则选择走开。"
 descriptions = {
 "en": "Come across all {amount} disputes, and walk away from at least two."
 }

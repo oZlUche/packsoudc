@@ -7,7 +7,7 @@
 script = ExtResource("2_ymfby")
 goal = &"camp_report"
 where = &"camp"
-text = "看协会的研究员如何把矿石炼成尘"
+text = "观摩协会研究员将矿石炼成尘"
 texts = {
 "en": "Watch a Society researcher turn ore into dust"
 }

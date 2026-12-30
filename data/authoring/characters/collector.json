@@ -5,9 +5,9 @@
   "display_names": {
     "en": "Collector"
   },
-  "description": "自带一只展示柜。柜里的展品不能用，但每到一处都按总价得到金币和经验。成功撤离时，柜里的展品交给收藏家拍卖。",
+  "description": "自带展示柜。展品无法使用，但每到一处，都能按展品总价获得金币和经验。成功撤离后，展品送入收藏家宝库，可入藏或拍卖。",
   "descriptions": {
-    "en": "Brings a display case. Exhibits inside can't be used, but every stop earns coins and experience from their total value. On a successful extraction the exhibits go to auction."
+    "en": "Brings a display case. Exhibits inside can't be used, but every stop earns coins and experience from their total value. After extraction, donate or auction the exhibits in the Collector's Vault."
   },
   "base_stats": {
     "max_hp": 160,

@@ -14,7 +14,7 @@
       "where": "camp",
       "params": {
         "stamp": true,
-        "ask": "左边是公开的印样，右边从封条上揭下来。找出不一样的那一格。",
+        "ask": "左边是公开的印样，右边是从封条上揭下的印。找出不同的那一格。",
         "asks": {
           "en": "On the left, the public seal. On the right, the one off the strip. Find the cell that differs."
         },
@@ -31,7 +31,7 @@
           }
         }
       },
-      "text": "对照两枚印，点出不一样的那一格",
+      "text": "对照两枚印，点出不同的一格",
       "texts": {
         "en": "Compare the two seals and point out the cell that differs"
       }

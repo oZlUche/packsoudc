@@ -19,7 +19,7 @@ func card_art() -> String:
 func kit_skill() -> Dictionary:
 	return {"active": false,
 		"name": {"zh":"巡展 · 闭展", "en":"Tour · Closing Sale"},
-		"text": {"zh":"展示柜里的东西不能用。每到一处，按柜内总价得 4% 金币和 0.4% 经验，凑齐展览组合更多。成功撤离时柜内展品拍卖，得总价一半的营地金币；随身的钱分给收藏家一半。", "en":"Items in the display case can't be used. Each stop pays 4% of their total value in coins and 0.4% in experience, more with a full show. On a successful extraction the exhibits sell for half their value in camp coins, and the Collector takes half your purse."}}
+		"text": {"zh":"展品无法使用。每到一处，按展品总价获得 4% 金币和 0.4% 经验，凑齐展览组合可得更多。成功撤离时，收藏家分走一半随身金币。展品可入藏，或按总价的一半拍卖换取营地金币。", "en":"Items in the display case can't be used. Each stop pays 4% of their total value in coins and 0.4% in experience, more with a full show. On extraction the Collector takes half your purse. Donate the exhibits or auction them for half their value in camp coins."}}
 
 
 ## 图鉴开放（教程走完）且实际带出过两种普通物品（docs/plans/2026-12-19-collector.md 开局表）。读图鉴计数，旧记录直接追认

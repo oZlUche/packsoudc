@@ -7,7 +7,7 @@
 script = ExtResource("2_3acvl")
 goal = &"verify"
 params = {
-"ask": "站在这里，把证人的话和眼前的样子对一遍。点出对不上的那一条。",
+"ask": "对照现场，点出与证词不符的一条。",
 "asks": {
 "en": "Stand here and check the witness's words against what you see. Point to the line that's wrong."
 },
@@ -67,7 +67,7 @@ params = {
 }
 }
 }
-text = "到地图标出的地方，核对证人的话"
+text = "到地图标记处核对证词"
 texts = {
 "en": "Check the witness's words at the marked place"
 }
@@ -87,7 +87,7 @@ min_rep = 10
 requires = Array[StringName]([&"envoy_seal_paste"])
 stages = Array[ExtResource("2_3acvl")]([SubResource("Resource_cm7tg")])
 funds = 15
-quote = "第三位证人说得太顺了。去那地方站一站，看他漏了什么。"
+quote = "第三位证人的话，顺得像背过一样。去现场看看，他漏了什么。"
 quotes = {
 "en": "The third witness tells it too smoothly. Go and stand there. See what he left out."
 }

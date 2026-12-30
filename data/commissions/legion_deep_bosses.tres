@@ -12,7 +12,7 @@ params = {
 "per": "chapter"
 }
 where = &"carry"
-text = "在雷鸣山径、沉根矿井、冰封渡口各击败一次核心首领，先后不限"
+text = "在雷鸣山径、沉根矿井和冰封渡口各击败一次核心首领，顺序不限"
 texts = {
 "en": "Defeat a core boss in Thunder Ridge, the Sunken Mine and the Frozen Ford, in any order"
 }
@@ -32,7 +32,7 @@ requires = Array[StringName]([&"legion_permit"])
 chapters = Array[StringName]([&"thunder_ridge", &"sunken_mine", &"frozen_ford"])
 stages = Array[ExtResource("2_itmap")]([SubResource("Resource_ksre3")])
 funds = 60
-quote = "路是清出来了，走不走得通，看那三个还站不站着。"
+quote = "路是清出来了。能不能走通，还得看那三位倒没倒。"
 quotes = {
 "en": "The road is cleared. Whether it's any use depends on whether those three are still standing."
 }

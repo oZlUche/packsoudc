@@ -9,7 +9,7 @@ display_name = "斩草除根"
 display_names = {
 "en": "Root and Branch"
 }
-description = "一次拔掉一片至少 {amount} 格的根须。"
+description = "一次拔除一片至少占 {amount} 格的根须。"
 descriptions = {
 "en": "Pull out a root cluster of at least {amount} cells in one go."
 }

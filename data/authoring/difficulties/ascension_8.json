@@ -4,11 +4,11 @@
   "display_names": {
     "en": "Ascension VIII"
   },
-  "description": "输给猎手额外损失 {hunter_loss_extra} 点体力。所有敌人的武器品质提高一级。在进阶七成功撤离后解锁，保留此前的挑战规则。",
+  "description": "败给猎手时，额外损失 {hunter_loss_extra} 点体力。所有敌人的武器品质提高一级。在进阶七成功撤离后解锁，继承此前所有挑战规则。",
   "descriptions": {
     "en": "Losing to a Hunter costs {hunter_loss_extra} extra Vitality. All enemy weapons gain one quality tier. Extract on Ascension VII to unlock. Earlier challenges still apply."
   },
-  "challenge": "输给猎手更痛",
+  "challenge": "败给猎手损失更多体力",
   "challenges": {
     "en": "Hunters hurt more"
   },

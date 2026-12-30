@@ -39,7 +39,7 @@ display_name = "细搜"
 display_names = {
 "en": "Thorough Search"
 }
-description = "增加每个搜索点的可搜索次数。"
+description = "增加每个搜索点的搜索次数。"
 descriptions = {
 "en": "Search more times at each search spot."
 }

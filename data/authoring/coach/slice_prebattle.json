@@ -1,7 +1,7 @@
 {
   "id": "slice_prebattle",
   "steps": [
-    {"target": "enemy_board", "text": "右边是对手的棋盘。把鼠标停在道具上，看看对手带了什么。", "texts": {"en": "Hover over items on the right to inspect your opponent's gear."}},
-    {"target": "my_board", "text": "把要用的道具放进左边的包里。准备好了就点【开战】。", "texts": {"en": "Pack your gear on the left. Select Fight when you're ready."}}
+    {"target": "enemy_board", "text": "右侧是对手的棋盘。鼠标悬停在道具上，可查看详情。", "texts": {"en": "Hover over items on the right to inspect your opponent's gear."}},
+    {"target": "my_board", "text": "把要用的道具放进左侧背包，准备好后点【开战】。", "texts": {"en": "Pack your gear on the left. Select Fight when you're ready."}}
   ]
 }

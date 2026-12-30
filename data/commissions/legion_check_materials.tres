@@ -11,7 +11,7 @@ params = {
 "material": "metal"
 }
 where = &"camp"
-text = "交给军需员三件金属材料查验"
+text = "将三件金属材料交给军需员查验"
 texts = {
 "en": "Hand in three metal materials for the quartermaster to inspect"
 }

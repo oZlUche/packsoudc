@@ -7,7 +7,7 @@
 script = ExtResource("2_ldit6")
 goal = &"temple_visit"
 where = &"camp"
-text = "拜访一座神殿，下一局奉这位神出征。胜负都算。"
+text = "拜访神殿，下次出征时奉这位神，胜负都算。"
 texts = {
 "en": "Visit a temple and follow its god on your next run, win or lose."
 }

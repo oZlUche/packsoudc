@@ -5,7 +5,7 @@
     "en": "Ban"
   },
   "column": 3,
-  "description": "升级选牌时可禁用一张牌，本局不再出现。有其他牌可选时会立即补位。禁用后仍可照常选牌。",
+  "description": "升级选牌时可禁用一张牌，使其本局不再出现。若有其他可选牌，立即补位。禁用不消耗选牌机会。",
   "descriptions": {
     "en": "Ban a card for the rest of the run when you level up. Another takes its place if available. You still get to pick a card."
   },

@@ -10,7 +10,7 @@ params = {
 "top": true
 }
 where = &"carry"
-text = "走到雷鸣山径最上一层，再成功撤离"
+text = "登上雷鸣山径顶层并成功撤离"
 texts = {
 "en": "Reach the top level of Thunder Ridge, then extract"
 }

@@ -53,7 +53,7 @@ display_name = "仓库扩建"
 display_names = {
 "en": "Warehouse Expansion"
 }
-description = "增加仓库页数。用左侧的页签切换，每页独立存放道具。"
+description = "增加仓库页数。各页独立存放道具，点击左侧页签切换。"
 descriptions = {
 "en": "Add storage pages to your Warehouse. Switch between them using the tabs on the left."
 }

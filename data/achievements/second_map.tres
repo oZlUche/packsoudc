@@ -9,7 +9,7 @@ display_name = "还没走够"
 display_names = {
 "en": "Not Done Walking"
 }
-description = "打赢首领后接着走，把下一张图的首领也打赢。"
+description = "击败首领后继续前进，再击败下一张地图的首领。"
 descriptions = {
 "en": "After beating a boss, press on and beat the next map's boss too."
 }

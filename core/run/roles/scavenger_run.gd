@@ -37,7 +37,7 @@ func card_art() -> String:
 func kit_skill() -> Dictionary:
 	return {"active": true,
 		"name": {"zh":"拆分 · 打捆", "en":"Salvage · Bundle"},
-		"text": {"zh":"在地图上拆分装备，零件落在脚下。同种白绿材料可拖叠打捆，只省格子。破袋里放材料更易搜到同种。", "en":"Salvage gear on the map. Parts drop here. Stack matching white or green materials to save space. A sample in the rag bag boosts matching finds."}}
+		"text": {"zh":"在地图上拆分装备，零件落在脚下。同种白色或绿色材料可拖叠打捆，只省空间，不减重。破袋里放什么材料，就更容易搜到同一种。", "en":"Salvage gear on the map. Parts drop here. Stack matching white or green materials to save space. A sample in the rag bag boosts matching finds."}}
 
 
 func installed(run: RunState) -> void:

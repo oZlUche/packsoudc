@@ -54,7 +54,7 @@ display_names = {
 order = 2
 requires = Array[StringName]([&"endurance"])
 column = 1
-description = "按比例提高角色的负重上限，能多背些东西才会吃力。"
+description = "按比例提高角色的负重上限。"
 descriptions = {
 "en": "Increase your character's Load limit by a percentage so you can carry more before slowing down."
 }

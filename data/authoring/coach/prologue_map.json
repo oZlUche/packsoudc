@@ -1,9 +1,9 @@
 {
   "id": "prologue_map",
   "steps": [
-    {"target": "screen", "text": "点相邻的地点，棋子就走过去。按住鼠标左键或中键拖动地图，滚轮缩放。", "texts": {"en": "Click a neighboring location to walk there. Drag with the left or middle mouse button to move the map. Scroll to zoom."}},
-    {"target": "vitality", "text": "这是体力。战斗中受伤会失去生命，打输了才可能损失体力。体力耗尽，这一趟就结束了。", "texts": {"en": "This is Vitality. Taking a hit costs Health. Losing a battle can cost Vitality. Run out of Vitality and your run ends."}},
-    {"target": "wallet", "text": "这是你随身带的钱。买东西和从收费的撤离点离开都要花钱。", "texts": {"en": "These are your coins. Spend them at shops or save some for a paid extraction point."}},
+    {"target": "screen", "text": "点击相邻地点即可前往。按住鼠标左键或中键拖动地图，滚轮缩放。", "texts": {"en": "Click a neighboring location to walk there. Drag with the left or middle mouse button to move the map. Scroll to zoom."}},
+    {"target": "vitality", "text": "这是体力。战斗中受伤扣生命，战败才可能扣体力。体力耗尽，本次探索结束。", "texts": {"en": "This is Vitality. Taking a hit costs Health. Losing a battle can cost Vitality. Run out of Vitality and your run ends."}},
+    {"target": "wallet", "text": "这是随身金币，可用于购物或支付撤离费用。", "texts": {"en": "These are your coins. Spend them at shops or save some for a paid extraction point."}},
     {"target": "bag_end", "text": "按 B 打开背包。开战前，记得把要用的道具摆到棋盘上。", "texts": {"en": "Press B to open your Pack. Arrange your gear on the Board before a fight."}}
   ]
 }

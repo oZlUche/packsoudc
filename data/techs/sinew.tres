@@ -35,7 +35,7 @@ display_names = {
 order = 1
 requires = Array[StringName]([&"endurance"])
 column = 1
-description = "按角色的基础生命上限，额外增加一定比例的生命上限。"
+description = "按角色基础生命上限的比例额外提高生命上限。"
 descriptions = {
 "en": "Gain bonus maximum Health based on a percentage of your character's base Health."
 }

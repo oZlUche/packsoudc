@@ -14,7 +14,7 @@
     {
       "goal": "faith_runs",
       "count": 2,
-      "text": "再奉神出征两次。战败也算。",
+      "text": "再奉神出征两次，胜负都算。",
       "texts": {
         "en": "Complete two more runs following a god. Defeats count too."
       }

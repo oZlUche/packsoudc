@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Money to Burn"
   },
-  "description": "在火堆里烧掉一件估价 {amount} 金以上的东西。",
+  "description": "在火堆中烧掉一件估价至少 {amount} 金的物品。",
   "descriptions": {
     "en": "Burn an item worth at least {amount} coins in a campfire."
   },

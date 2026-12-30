@@ -16,7 +16,7 @@ display_name = "偷袭"
 display_names = {
 "en": "Ambush"
 }
-description = "开战时对手先失去三成生命。能用 {uses} 次，每到休息点补 {rest_recharge} 次。"
+description = "开战时，对手先失去三成生命。可用 {uses} 次，每到休息点恢复 {rest_recharge} 次。"
 descriptions = {
 "en": "The enemy starts three tenths down on Health. {uses} uses, +{rest_recharge} per rest spot."
 }
@@ -34,7 +34,7 @@ display_name = "求饶"
 display_names = {
 "en": "Beg for Mercy"
 }
-description = "打输了，可以用金币和道具抵掉体力损失。核心点不能。"
+description = "战败后可用金币和道具抵消体力损失。核心点无法求饶。"
 descriptions = {
 "en": "Lost a fight? Pay coins and items instead of Vitality (not at the core)."
 }
@@ -47,7 +47,7 @@ display_name = "安德烈乌斯"
 display_names = {
 "en": "Andreus"
 }
-description = "安德烈乌斯是个懂得避战的奴隶探索者。能偷袭就抢占先机，打输了还可以拿钱物换命。生命 {max_hp}、体力 {vitality_max}，两项都是最低的。"
+description = "奴隶探索者安德烈乌斯擅长避战。交手前能偷袭，打输了还能拿钱物换命。生命 {max_hp}、体力 {vitality_max}，两项都是最低的。"
 descriptions = {
 "en": "Andreus is an enslaved explorer who knows when to avoid a fight. He can strike from ambush or bargain for his life after a loss. He starts with the lowest Health ({max_hp}) and Vitality ({vitality_max})."
 }

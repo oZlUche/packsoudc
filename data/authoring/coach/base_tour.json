@@ -1,11 +1,11 @@
 {
   "id": "base_tour",
   "steps": [
-    {"target": "warehouse_page", "action": "store", "text": "这趟带回来的东西都在这里。点【一键置入】全部收好，也可以双击道具或拖进右侧仓库。", "texts": {"en": "Select Put all away to store everything you brought back. To store one item, double-click it or drag it into the Warehouse on the right."}},
-    {"target": "tab_warehouse", "text": "仓库：存东西、整理、出售。", "texts": {"en": "Warehouse: store, sort and sell."}},
-    {"target": "tab_tech", "text": "科技分两类。提升数值需要金币和材料，解锁机制需要见识。", "texts": {"en": "Spend coins and materials on stat upgrades, or use Insight to unlock new mechanics."}},
-    {"target": "tab_smithy", "text": "去集市买东西，或让铁匠按配方打造道具。", "texts": {"en": "Shop at the Market or take a recipe to the Smithy."}},
-    {"target": "tab_shelf", "text": "书架：图鉴、对局记录、特殊道具和成就。", "texts": {"en": "Bookshelf: Collection, Run records, Keepsakes and Achievements."}},
-    {"target": "tab_expedition", "text": "想继续时，在基地总览点【开始探索】开下一段。不急，先逛逛也行。", "texts": {"en": "When you're ready, press [Set out] on the Camp page for the next part. No rush, look around first."}}
+    {"target": "warehouse_page", "action": "store", "text": "这里是本次带回的物品。点【一键置入】全部入库，也可双击单件道具或拖入右侧仓库。", "texts": {"en": "Select Put all away to store everything you brought back. To store one item, double-click it or drag it into the Warehouse on the right."}},
+    {"target": "tab_warehouse", "text": "在仓库中存放、整理或出售道具。", "texts": {"en": "Warehouse: store, sort and sell."}},
+    {"target": "tab_tech", "text": "提升数值需要金币和材料，解锁新机制需要见识。", "texts": {"en": "Spend coins and materials on stat upgrades, or use Insight to unlock new mechanics."}},
+    {"target": "tab_smithy", "text": "去集市购物，或请铁匠按配方打造道具。", "texts": {"en": "Shop at the Market or take a recipe to the Smithy."}},
+    {"target": "tab_shelf", "text": "在书架查看图鉴、对局记录、特殊道具和成就。", "texts": {"en": "Bookshelf: Collection, Run records, Keepsakes and Achievements."}},
+    {"target": "tab_expedition", "text": "想继续时，在基地总览点【开始探索】。不急，先逛逛也行。", "texts": {"en": "When you're ready, press [Set out] on the Camp page for the next part. No rush, look around first."}}
   ]
 }

@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_noqlx"]
 script = ExtResource("2_s8rjv")
 goal = &"wild_family"
-text = "找到地图上标出的母兽，放走或打猎"
+text = "找到地图标出的母兽，决定放走还是猎杀"
 texts = {
 "en": "Find the marked mother beast. Spare her or hunt her"
 }

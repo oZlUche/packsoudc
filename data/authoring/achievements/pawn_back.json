@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Bought Back"
   },
-  "description": "在商店的押台押一件东西，同一局里赎回来。",
+  "description": "在商店押台典当一件物品，并在同一局内赎回。",
   "descriptions": {
     "en": "Pawn an item at a shop and redeem it in the same run."
   },

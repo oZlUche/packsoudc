@@ -9,7 +9,7 @@
   ],
   "column": 1,
   "lift": 1,
-  "description": "让几件兵器的第一下错开，免得挤在同一刻抢耐力。",
+  "description": "错开几件武器的首次攻击，避免同时消耗耐力。",
   "descriptions": {
     "en": "Space out opening strikes so your weapons don't drain stamina all at once."
   },

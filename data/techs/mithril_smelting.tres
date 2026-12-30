@@ -22,7 +22,7 @@ display_names = {
 }
 requires = Array[StringName]([&"smithy"])
 column = 2
-description = "花费金币把银锭炼成秘银锭，用来打造更好的刀剑。"
+description = "花费金币将银锭炼成秘银锭，用于打造更好的刀剑。"
 descriptions = {
 "en": "Spend coins to refine silver ingots into mithril ingots for better blades."
 }

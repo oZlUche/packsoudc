@@ -8,7 +8,7 @@
     "bargain"
   ],
   "column": 1,
-  "description": "让固定摊位进绿、蓝品质的货，并增加散货摊的货位。",
+  "description": "固定摊位可出售绿色和蓝色品质的商品，散货摊增加货位。",
   "descriptions": {
     "en": "Unlock green and blue goods at regular stalls and more slots at the Bazaar."
   },
@@ -33,7 +33,7 @@
         "en": "Order Slot"
       },
       "from_level": 2,
-      "description": "散货摊少摆两件，空出来的地方摆一件你先选好大类的货",
+      "description": "散货摊少摆两件商品，换上一件由你指定大类的商品",
       "descriptions": {
         "en": "The Bazaar shows two fewer goods and makes room for one of a kind you choose"
       }

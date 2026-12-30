@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Someone Saw It"
   },
-  "description": "放信号烟，等到接应，撤离一次。",
+  "description": "放出信号烟，等到接应并成功撤离。",
   "descriptions": {
     "en": "Extract once by lighting signal smoke and waiting for the pickup."
   },

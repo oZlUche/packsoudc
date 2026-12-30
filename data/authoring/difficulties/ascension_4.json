@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Ascension IV"
   },
-  "description": "普通敌人的装备上限再提高一档。精英装备上限提高一档，额外携带一件道具。低档敌人也可能使用真实伤害武器。在进阶三成功撤离后解锁，保留此前的挑战规则。",
+  "description": "普通敌人的装备上限再提高一档。精英装备上限提高一档，并多带一件道具。低档敌人也可能使用真实伤害武器。在进阶三成功撤离后解锁，继承此前所有挑战规则。",
   "descriptions": {
     "en": "Regular enemies gain another gear tier. Elites gain one gear tier and an extra item. Even low-tier enemies can wield weapons that deal true damage. Extract on Ascension III to unlock. Earlier challenges still apply."
   },

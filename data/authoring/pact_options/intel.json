@@ -8,7 +8,7 @@
   "ranks": [
     {
       "points": 2,
-      "text": "只看得见 {intel_range} 步以内的敌人具体是谁",
+      "text": "只能辨认 {intel_range} 步内的敌人",
       "texts": {
         "en": "Only enemies within {intel_range} steps are revealed"
       },
@@ -17,7 +17,7 @@
       }
     },
     {
-      "text": "缩到 {intel_range} 步",
+      "text": "辨认范围缩至 {intel_range} 步",
       "texts": {
         "en": "Shrinks to {intel_range} step"
       },

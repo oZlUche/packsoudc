@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Eat Where You Stand"
   },
-  "description": "{amount} 道不同的地方菜各吃过一次。",
+  "description": "品尝 {amount} 道不同的地方菜。",
   "descriptions": {
     "en": "Eat {amount} different regional dishes, once each."
   },

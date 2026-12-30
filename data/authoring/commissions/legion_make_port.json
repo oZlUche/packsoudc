@@ -25,16 +25,16 @@
         ],
         "per": "item"
       },
-      "text": "从搁浅船骸带出三枚船钉。压舱工身上和「钉死的餐桌」上有",
+      "text": "从搁浅船骸带出三枚船钉。可从压舱工或「钉死的餐桌」处获取",
       "texts": {
         "en": "Bring three Ship Nails out of the Stranded Hulk. Look on Ballast Hands and \"The Nailed-Down Tables\""
       }
     }
   ],
   "funds": 60,
-  "quote": "船没到港，货得到。四枚钉子，单子上还给它留着格。",
+  "quote": "船没到港，货得到。三枚船钉，单子上还给它们留着一行。",
   "quotes": {
-    "en": "The ship never made port. Its cargo will. Four nails; I kept the line open."
+    "en": "The ship never made port. Its cargo will. Three nails. I kept a line open for them."
   },
   "client": "军需员",
   "clients": {

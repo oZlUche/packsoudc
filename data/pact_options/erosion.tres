@@ -30,7 +30,7 @@ mechanics = Array[ExtResource("3_uwax3")]([SubResource("Resource_6h8dm")])
 
 [sub_resource type="Resource" id="Resource_w72j4"]
 script = ExtResource("1_y6fs6")
-text = "越深侵蚀越重：在侵蚀区每走一步扣体力，越深扣得越多"
+text = "在侵蚀区每走一步损失体力，侵蚀越深损失越多"
 texts = {
 "en": "Deeper erosion hurts more: each step in eroded ground costs vitality"
 }
@@ -42,7 +42,7 @@ countdown_percent = 10
 
 [sub_resource type="Resource" id="Resource_6iomf"]
 script = ExtResource("1_y6fs6")
-text = "侵蚀蔓延更快（倒计时多扣 {countdown_percent}%）"
+text = "倒计时额外消耗 {countdown_percent}%，侵蚀提前"
 texts = {
 "en": "Erosion spreads faster (countdown +{countdown_percent}%)"
 }
@@ -63,7 +63,7 @@ mechanics = Array[ExtResource("3_uwax3")]([SubResource("Resource_xq2qq")])
 [sub_resource type="Resource" id="Resource_164jt"]
 script = ExtResource("1_y6fs6")
 points = 2
-text = "侵蚀到第二层起，每次再多扣一点体力"
+text = "从第二层侵蚀起，每次额外损失 1 点体力"
 texts = {
 "en": "From erosion depth two, each tick costs one more vitality"
 }

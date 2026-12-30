@@ -7,7 +7,7 @@
   "requires": [
     "thorough_search"
   ],
-  "description": "隐形的猎手进入侦察范围时，你就能看见他们。",
+  "description": "可看见侦察范围内的隐形猎手。",
   "descriptions": {
     "en": "Spot hidden Hunters when they enter scouting range."
   },

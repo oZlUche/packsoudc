@@ -9,7 +9,7 @@ display_name = "听、摸、称"
 display_names = {
 "en": "Listen, Feel, Weigh"
 }
-description = "拴铃箱、夹层箱、秤盘箱各打开过一次。"
+description = "各开一次拴铃箱、夹层箱和秤盘箱。"
 descriptions = {
 "en": "Open a Belled Chest, a False-Bottom Chest and a Scale Chest, once each."
 }

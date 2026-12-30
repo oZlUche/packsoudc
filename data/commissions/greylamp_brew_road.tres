@@ -10,7 +10,7 @@ params = {
 "ids": ["berry_wine", "mushroom_brew", "honey_mead", "smoked_stout", "herb_bitters", "frost_cider", "aged_berry_wine", "aged_mushroom_brew", "aged_honey_mead", "aged_smoked_stout", "aged_herb_bitters", "aged_frost_cider"]
 }
 where = &"carry"
-text = "带着酿出来的酒出征，成功撤离"
+text = "带上酿好的酒出征并成功撤离"
 texts = {
 "en": "Take one of your brews on a run and extract with it"
 }

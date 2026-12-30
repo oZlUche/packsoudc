@@ -34,7 +34,7 @@ display_names = {
 "en": "Haggling"
 }
 column = 1
-description = "在商店购物时享受折扣，出售价格不变。"
+description = "商店购物享受折扣，出售价格不变。"
 descriptions = {
 "en": "Pay less at shops. Your selling prices stay the same."
 }

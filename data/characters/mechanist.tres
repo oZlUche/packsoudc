@@ -12,9 +12,9 @@ display_name = "机关师"
 display_names = {
 "en": "Mechanist"
 }
-description = "自带机关匣和棘轮锤。匣内右侧的武器出手时，带动左侧的武器，两件各付耐力。记得自带武器。"
+description = "自带机关匣和棘轮锤。匣内右侧的武器带动左侧武器出手，各自消耗耐力。左侧武器默认不会自行出手，记得另带一件武器。"
 descriptions = {
-"en": "Always carries a gear case and a ratchet hammer. A weapon on the right of the case drives the one on the left. Both spend stamina. Bring your own weapon."
+"en": "Starts with a Gear Case and Ratchet Hammer. Weapons on the right drive those on the left. Each spends stamina. Left-side weapons start passive, so bring another weapon."
 }
 base_stats = {
 "max_hp": 170,

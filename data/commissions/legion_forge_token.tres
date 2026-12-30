@@ -7,7 +7,7 @@
 script = ExtResource("2_xcm1g")
 goal = &"camp_report"
 where = &"camp"
-text = "请军需员核对领用单，领一块炉牌"
+text = "找军需员核对领用单，领取一块炉牌"
 texts = {
 "en": "Check the requisition with the quartermaster and collect a forge token"
 }

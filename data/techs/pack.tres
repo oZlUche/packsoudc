@@ -43,7 +43,7 @@ display_names = {
 "en": "Travel Pack"
 }
 lift = 2
-description = "战败时保留一部分剩余金币。等级越高，保留的比例越大。"
+description = "战败时保留部分剩余金币。等级越高，保留比例越高。"
 descriptions = {
 "en": "Keep a share of your remaining coins on defeat. Each level saves a larger share."
 }

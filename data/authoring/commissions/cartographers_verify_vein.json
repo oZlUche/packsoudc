@@ -17,7 +17,7 @@
       "params": {
         "search_kind": "mine"
       },
-      "text": "到访一处能搜矿石的资源点",
+      "text": "到访一处可搜索矿石的资源点",
       "texts": {
         "en": "Visit a resource node that can be searched for ore"
       }
