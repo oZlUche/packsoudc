@@ -102,6 +102,10 @@ static func run_smoke_quiet(t: TestCase) -> void:
 	var total := r.travel.clock.total
 	r.travel.clock.total = total + cd.left() - 6
 	t.eq(SignalSmoke.preview(r)["why"], "time", "时间不够")
+	CountdownModule.of(r).hour_clock = 6     # CHK-1225-135：多给的钟要算进去
+	var more := SignalSmoke.preview(r)
+	t.eq([more["why"], more["after"]], ["", int(more["left"]) - int(more["wait"])], "多给 6 点就够了")
+	CountdownModule.of(r).hour_clock = 0
 	r.travel.clock.total = total
 	r.map.get_node(id).state = MapNode.State.UNVISITED
 	t.check(not SignalSmoke.preview(r)["shown"], "没走过的点不给键")

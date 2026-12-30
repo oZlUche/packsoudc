@@ -511,6 +511,9 @@ static func detour(run: RunState) -> String:
 	run.events.battle_retreated.emit(node)
 	if cost > 0:
 		run.travel.wait(cost, &"merchant_detour")
+		var cd := CountdownModule.of(run)
+		if cd != null:
+			cd.evaluate_status()     # 时间用完就是行动失败，和撬箱子一样
 	return ""
 
 
@@ -561,7 +564,7 @@ static func pass_core(run: RunState) -> String:
 
 
 #region 猎手
-## 能交出去打发猎手的一件普通货物：背包里白、绿的普通道具（不是包、委托物、借来的、固定的），挑最便宜的；没有 = null
+## 能交出去打发猎手的一件普通货物：背包里白、绿的普通道具（不是包、委托物、借来的、固定的、锁着的），挑最便宜的；没有 = null
 static func bribe_goods(run: RunState) -> ItemInstance:
 	return goods_of(run.board) if run != null else null
 
@@ -575,7 +578,7 @@ static func goods_of(board: GridInventory) -> ItemInstance:
 		var i := inst as ItemInstance
 		var d := i.def
 		if d == null or d.is_bag or d.rarity > 1 or d.is_commission() or d.is_unique() or d.is_ticket() or d.is_keepsake() \
-				or d.is_signature() or d.is_token() or i.is_pinned() or i.state.has("role_loan"):
+				or d.is_signature() or d.is_token() or i.is_pinned() or i.is_locked_by_player() or i.is_issued() or i.state.has("role_loan"):
 			continue
 		var v := ItemValue.of(d)
 		if v < best_v or (v == best_v and best != null and i.uid < best.uid):
@@ -597,7 +600,7 @@ static func bribe(run: RunState, uid: int, coin: bool) -> String:
 		var goods := bribe_goods(run)
 		if goods == null:
 			return X_NO_GOODS
-		run.board.remove(goods.uid)
+		preload("res://core/run/scavenger_patch.gd")._consume_one(run.board, goods)     # 一摞只交一件
 	var hs := run.hunters
 	var h := hs.by_uid(uid) if hs != null else null
 	var def := hs.def_of(h) if h != null else null

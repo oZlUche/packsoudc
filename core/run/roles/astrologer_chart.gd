@@ -326,5 +326,5 @@ static func guide_plan(run: RunState, kind: StringName, preferred: int = -1, roa
 		remaining = cd.left()
 		delta = cd.spent_delta
 	var funds := run.wallet.balance if run.wallet != null else 0
-	return preload("res://core/run/star_guide.gd").plan(run.travel, kind, remaining, funds, delta, preferred, roads)
+	return preload("res://core/run/star_guide.gd").plan(run.travel, kind, remaining, funds, delta, preferred, roads, cd.clock_given() if cd != null else 0)
 #endregion

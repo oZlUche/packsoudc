@@ -320,7 +320,7 @@ static func probe_quote(run: RunState, node: MapNode, n: int) -> Dictionary:
 	var left := cd.left() if cd != null else -1
 	var after := left
 	if cd != null and cd.has_countdown():
-		after = maxi(0, cd.limit() - cd.spent_at(run.travel.clock.total + n))
+		after = cd.left_after(n)
 	var now := insight(run, node)
 	var then := C.insight(marks(run, node), n)
 	return {"why": probe_why(run, node, n), "n": n, "left": left, "after": after, "insight": now, "gain": then - now}

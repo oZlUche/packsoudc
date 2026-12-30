@@ -168,3 +168,15 @@ static func run_share(t: TestCase) -> void:
 	for id: String in ["CDC", "DCD", "ABCDA", "CABDC", "CDBAC"]:
 		var one := DamageMeter.of_result(Lines._fight(Lines._me([[id, {"C": 1}]]), 20.0))
 		t.check(int(one.stars.get(id, {}).get("damage", 0)) > 0 and int(one.stars[id]["damage"]) < one.total, "%s 有份：%s" % [id, one.stars.get(id)])
+
+
+static func run_root_on_line(t: TestCase) -> void:
+	t.begin("CHK-1225-131 · 根须长在星轨仪的线上：当空着，照样读得出线")
+	var r := Astro._start(t, [])
+	var plate: ItemInstance = r.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"star_ruler")[0]
+	r.board.place(ItemInstance.create(r.items.get_def(_tiny(r, "A"))), Vector2i(0, 0))
+	var before: Variant = StarGods.own_lines(r)
+	var load_ := r.carry_capacity()
+	t.check(r.board.bag_at(Vector2i(2, 0)) == plate.uid and r.board.add_root(Vector2i(2, 0)), "长了一格")
+	t.eq(str(StarGods.own_lines(r)), str(before), "读出来的和没长时一样")
+	t.eq(r.carry_capacity(), load_, "负重上限不变")

@@ -178,7 +178,7 @@ static func _countdown_line(run: RunState, node: MapNode, text: String) -> Strin
 		if cd.extract_closed(node):
 			text += "\n[color=#d9534f]%s[/color]" % UiText.t("node.extract_closed")
 		else:
-			text += "\n[color=#f0ad4e]%s[/color]" % (UiText.t("node.extract_closes_at") % [PaidExtracts.closes_at(node), cd.left() - PaidExtracts.closes_at(node)])
+			text += "\n[color=#f0ad4e]%s[/color]" % (UiText.t("node.extract_closes_at") % [cd.closing_at(node), cd.left() - cd.closing_at(node)])
 	return text
 
 

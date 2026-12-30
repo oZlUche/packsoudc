@@ -202,6 +202,16 @@ static func run_detour(t: TestCase) -> void:
 	t.eq(R.detour_reason(rs), R.X_NOT_DETOUR, "首领绕不开")
 	rs.character_id = &"brutus"
 	t.eq(R.detour_reason(rs), R.X_NOT_MERCHANT, "别的角色没有绕行")
+	# CHK-1225-136：绕行把倒计时花光，当场就是行动失败
+	rs.character_id = &"merchant"
+	rs.events.pending_battle = {}
+	for nid in rs.map.node_ids():
+		if rs.map.get_node(nid).type == &"battle" and not rs.map.get_node(nid).is_visited() and nid != rs.travel.current_id:
+			rs.relocate(MoveIntent.teleport(rs.travel.current_id, nid, 0))
+			break
+	var cd := CountdownModule.of(rs)
+	rs.travel.clock.total += cd.left() - 1
+	t.eq([flow.merchant_detour(), cd.left(), rs.end_reason, flow.screen], ["", 0, &"time_out", GameFlow.Screen.RESULT], "剩 1 点还绕：时间用完，进结算")
 	rs.dispose()
 	Support.cleanup(PREFIX)
 
@@ -238,6 +248,16 @@ static func run_hunter(t: TestCase) -> void:
 	t.eq(rs.wallet.balance, 20, "扣 10 金")
 	t.check(h.alive and h.cooldown > 0, "猎手还在、歇几步")
 	t.check(rs.events.pending.is_empty() and rs.events.pending_battle.is_empty() and not rs.is_over(), "没开战")
+	# CHK-1225-137：锁着的不拿去交；一摞只交一件
+	var cloth := ItemInstance.create(rs.items.get_def(&"wool_cloth"))
+	t.check(rs.board.try_add(cloth, true), "放一件普通货")
+	cloth.set_locked(true)
+	t.check(R.bribe_goods(rs) != cloth, "锁着的不交")
+	cloth.set_locked(false)
+	cloth.set_stack(3)
+	t.check(R.bribe_goods(rs) == cloth, "解开就能交")
+	t.eq(R.bribe(rs, h.uid, false), "", "交货")
+	t.eq([rs.board.has_item(cloth.uid), cloth.stack_count()], [true, 2], "三件交一件")
 	rs.dispose()
 	Support.cleanup(PREFIX)
 

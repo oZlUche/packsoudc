@@ -215,7 +215,7 @@ static func cart_target(run: RunState) -> Dictionary:
 		return out
 	out.why = ""
 	if cd != null and cd.has_countdown() and PaidExtracts.closes_at(node) >= 0:
-		out.closes = cd.left() - PaidExtracts.closes_at(node)
+		out.closes = cd.left() - cd.closing_at(node)
 	if field != null and not field.is_total():
 		out.flood = field.actions_left() + (node.erosion_band - field.next_band()) * maxi(1, field.mechanic.interval_actions)
 	return out

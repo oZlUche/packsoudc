@@ -273,7 +273,7 @@ func preview(at: Vector2i) -> Dictionary:
 	elif int(out["cost"]) > 0:
 		var cd := CountdownModule.of(_run)
 		if cd != null and cd.has_countdown() and not cd.paused:
-			var after := maxi(0, cd.limit() - cd.spent_at(_run.travel.clock.total + int(out["cost"])))
+			var after := cd.left_after(int(out["cost"]))
 			out["closing_extract"] = cd.closes_between(cd.left(), after)
 			if after == 0:
 				out["reason"] = "no_time"

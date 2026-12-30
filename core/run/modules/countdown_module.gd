@@ -22,6 +22,8 @@ const SPARE_HOUR := &"spare_hour"
 const SPARE_CLOCK := 6
 var hour_used := false
 var hour_clock := 0
+## 会关的那个撤离点上次看是不是已经关了：只在刚关上时提示一次。不存档，装上时照现状补
+var _shut := false
 ## 多给了时间：地图屏的钟要重画
 signal given
 
@@ -44,6 +46,7 @@ func install(run: RunState) -> void:
 	_setup_appointment()
 	# 092：倒计时过半关一个撤离点（按这张图规模、算上超带之后的倒计时）。读档回来图上已经标着，不重标
 	pause_changed()
+	_shut = _past_closing(left())
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
 	run.hooks.register(&"time_enough", time_enough)     # MAP06-F：花时间的事件选项看它灰掉
@@ -98,11 +101,16 @@ func left() -> int:
 	return maxi(0, limit() - spent())
 
 
+## 原地再花 [param actions] 点以后还剩几点，只算不动：返还的、多给的都算进去。没有倒计时 -1
+func left_after(actions: int) -> int:
+	return maxi(0, limit() - net_spent_at(_run.travel.clock.total + actions)) if has_countdown() else -1
+
+
 ## MAP06-F：再花 [param actions] 点还有剩的吗。没有倒计时、倒计时停着时总是够
 func time_enough(actions: int) -> bool:
 	if paused or not has_countdown():
 		return true
-	return limit() - net_spent_at(_run.travel.clock.total + actions) > 0
+	return left_after(actions) > 0
 
 
 ## 320 A7：倒计时已经扣了几步 = 累计行动点 ×（1 + 这一档多扣的几成），向下取整。
@@ -181,14 +189,13 @@ func closing_extract_id() -> int:
 	return -1
 
 
-## 倒计时从 [param left_now] 走到 [param left_after]，中间会不会关掉一个撤离点；会就给它的 id，不会 -1
-func closes_between(left_now: int, left_after: int) -> int:
+## 倒计时从 [param left_now] 走到 [param then]，中间会不会关掉一个撤离点；会就给它的 id，不会 -1
+func closes_between(left_now: int, then: int) -> int:
 	var closing := closing_extract_id()
 	if closing < 0:
 		return -1
-	var at := PaidExtracts.closes_at(_run.map.get_node(closing))
-	at += clock_given() if at >= 0 else 0
-	return closing if at >= 0 and left_now > at and left_after <= at else -1
+	var at := closing_at(_run.map.get_node(closing))
+	return closing if at >= 0 and left_now > at and then <= at else -1
 
 
 ## 这个撤离点关了没（倒计时剩的 ≤ 它的 closes_at）
@@ -200,8 +207,19 @@ func extract_closed(node: MapNode) -> bool:
 func closed_at(node: MapNode, rest: int) -> bool:
 	if paused:
 		return false
+	var at := closing_at(node)
+	return has_countdown() and at >= 0 and rest <= at
+
+
+## 倒计时剩几点时关它；不会关的 -1。半路多给的钟算在里面：多给的钟不会让关了的点再开。写给玩家看的数也问这里
+func closing_at(node: MapNode) -> int:
 	var at := PaidExtracts.closes_at(node)
-	return has_countdown() and at >= 0 and rest <= at + clock_given()     # 多给的钟不会让关了的点再开
+	return at + clock_given() if at >= 0 else -1
+
+
+func _past_closing(rest: int) -> bool:
+	var closing := closing_extract_id()
+	return closing >= 0 and has_countdown() and rest <= closing_at(_run.map.get_node(closing))
 #endregion
 
 
@@ -298,9 +316,10 @@ func evaluate_status() -> void:
 	if _run == null or _run.phase != RunState.Phase.ON_MAP or not has_countdown():
 		return
 	var rest := left()
-	var closing := closing_extract_id()
-	if closing >= 0 and rest == PaidExtracts.closes_at(_run.map.get_node(closing)):
+	var shut := _past_closing(rest)
+	if shut and not _shut:
 		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
+	_shut = shut
 	if rest <= 0 and not SideAreaModule.returns_home(_run) and not _spare_step():     # AREA-01：小型区域走完是回营地
 		_run.fail(&"time_out")
 

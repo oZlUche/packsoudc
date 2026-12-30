@@ -545,3 +545,34 @@ static func run_no_foe_chest(t: TestCase) -> void:
 	t.check(s.poke_hunters() and s.events.choose(1), "逃")
 	t.eq([h.alive, ChestPlacer.has_foe(s.current_node())], [true, false], "它还在，没有箱子")
 	s.dispose()
+
+
+static func run_foe_chest_hidden(t: TestCase) -> void:
+	t.begin("CHK-1225-132 · 进点时被猎手追上，打赢后他那只箱子开了没拿完就收起来：接着进这个点，走得动")
+	var Escape := preload("res://tests/run/test_escape_bag_01.gd")
+	var f := Escape._open(t)
+	var rs := f.run
+	var to := -1
+	for id in rs.travel.available_moves():
+		if not rs.map.get_node(id).is_visited() and rs.map.get_node(id).type != &"core":
+			to = id
+	rs.map.get_node(to).type = &"junction"
+	rs.map.get_node(to).content = {}
+	var h := Escape._hunter(rs, to)
+	h.guarding = true
+	f.step_to(to)
+	t.check(rs.has_pending_arrival(), "进点挂着")
+	h.alive = false
+	rs.events.pending = {}     # 【构造】打赢了，他的箱子留在脚下
+	rs.map.get_node(to).content[ChestPlacer.FOE_KEY] = {"rarity": 1, "skin": "ruins", "prize": "bandage", "seed": 7}
+	rs.events.offer_chest(rs.map.get_node(to))
+	f.resume()
+	t.eq(f.screen, GameFlow.Screen.CHEST, "看到箱子")
+	t.check(f.open_chest(rs.map.get_node(to)), "开了")
+	t.eq(f.screen, GameFlow.Screen.SEARCH, "看到里面的东西")
+	t.check(f.hide_overlay(), "一件没拿，收起来")
+	while f.screen != GameFlow.Screen.MAP and f.hide_overlay():
+		pass
+	t.check(not rs.has_pending_arrival() and rs.map.get_node(to).is_visited(), "进了这个点")
+	t.check(f.step_to(rs.travel.available_moves()[0]), "走得动")
+	Escape.Support.cleanup(Escape.PREFIX)

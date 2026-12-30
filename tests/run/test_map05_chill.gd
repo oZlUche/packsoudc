@@ -231,6 +231,11 @@ static func _fire(t: TestCase, c: TestSupport.Content) -> void:
 	f.open_fire()
 	_to_pit(rs, c1)
 	t.eq(m.preview()["reason"], "no_time", "点了时间就耗尽：不让点")
+	# CHK-1225-135：返还的、多给的倒计时要算进去
+	cd.hour_clock = 6
+	p = m.preview()
+	t.eq([p["reason"], p["left"], p["left_after"]], ["", 7, 6], "多给 6 点：够用就让点")
+	t.check(f.ignite_fire() and cd.left() == int(p["left_after"]), "倒计时和预告一致")
 
 
 static func _return(t: TestCase, c: TestSupport.Content) -> void:

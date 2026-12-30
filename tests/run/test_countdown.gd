@@ -195,3 +195,40 @@ static func _budget_chapter(real: ChapterDef) -> ChapterDef:
 		scales.append(q)
 	cfg.scales = scales
 	return ch
+
+
+## CHK-1225-133 / 134：关门的提示只在刚关上那一刻出一次；半路多给的钟算进写出来的数
+static func run_shut_once(t: TestCase) -> void:
+	t.begin("倒计时 · 撤离点刚关上时提示一次：跨过那个数也提示，停在那个数上不重复，读档不重说；多给 6 点以后写的数跟着变")
+	var c = NodeScreens._content()
+	var kit: LoadoutDef = NodeScreens._kit(c)
+	var run := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets, kit.items, {}, [] as Array[StringName], null, [], null, {}, &"small")
+	run.pick_spawn(run.map.entry_ids[0])
+	var cd := CountdownModule.of(run)
+	var node := run.map.get_node(cd.closing_extract_id())
+	var at := PaidExtracts.closes_at(node)
+	var said := []
+	cd.notice.connect(func(text: String) -> void: said.append(text))
+	run.travel.clock.total = cd.limit() - at - 1
+	cd.evaluate_status()
+	t.eq([cd.extract_closed(node), said.size()], [false, 0], "差一点：没关，不说")
+	run.travel.clock.total += 2
+	cd.evaluate_status()
+	t.eq([cd.extract_closed(node), said.size()], [true, 1], "一步花两点跨过去：关了，说一次")
+	cd.evaluate_status()
+	t.eq(said.size(), 1, "再看一眼不重说")
+	var back := RunState.from_dict(run.to_dict(), c.chapter, c.items, c.enemies, c.sets)
+	var again := []
+	var cd2 := CountdownModule.of(back)
+	cd2.notice.connect(func(text: String) -> void: again.append(text))
+	cd2.evaluate_status()
+	t.eq([cd2.extract_closed(back.map.get_node(node.id)), again.size()], [true, 0], "读档回来还关着，不重说")
+	# 多给 6 点：关门的时刻不变，写给玩家看的数要跟着变
+	run.travel.clock.total = cd.limit() - at - 2
+	cd.evaluate_status()
+	cd.hour_clock = 6
+	t.eq([cd.left(), cd.extract_closed(node), cd.closing_at(node)], [at + 8, false, at + 6], "多 6 点，再走两点就关")
+	t.check(NodeTooltip.text_for(run, run.chapter, node).contains(UiText.t("node.extract_closes_at") % [at + 6, 2]), "浮窗写的是真的剩几点")
+	run.travel.clock.total += 2
+	cd.evaluate_status()
+	t.eq([cd.extract_closed(node), said.size()], [true, 2], "关了，也提示")
