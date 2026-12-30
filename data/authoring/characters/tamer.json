@@ -5,9 +5,9 @@
   "display_names": {
     "en": "Beast Tamer"
   },
-  "description": "出征时借到一座兽栏和一只焰狼崽。击败普通或精英野兽后，可放弃战利品，带走它的幼崽。",
+  "description": "出征时借到一座兽栏和一只炉灰耳。击败普通或精英野兽后，可放弃战利品，带走它的幼崽。",
   "descriptions": {
-    "en": "After beating a regular or elite beast, you may give up the spoils and take its cub. Sets out with a borrowed kennel and an ember pup."
+    "en": "After beating a regular or elite beast, you may give up the spoils and take its cub. Sets out with a borrowed kennel and Ash-Ear."
   },
   "base_stats": {
     "max_hp": 200,

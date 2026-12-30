@@ -76,7 +76,7 @@ static func record(run: RunState) -> Dictionary:
 	return run.map.layout_meta.get(KEY, {}) as Dictionary
 
 
-## 这一场的幼崽（界面写「带走焰狼崽」用）；没有 = null
+## 这一场的幼崽（界面写「带走炉灰耳」用）；没有 = null
 static func pup_def(run: RunState) -> ItemDef:
 	var rec := record(run)
 	return run.items.get_def(StringName(String(rec.get("pup", "")))) if not rec.is_empty() and run.items != null else null
