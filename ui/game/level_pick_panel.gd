@@ -108,6 +108,7 @@ var _advance_open := false
 var steps: LevelSteps
 var journal := false
 var counter := false
+var _bower := false
 var _material_tip: HoverTip
 var _title: Label
 var _cards: CardRows
@@ -275,7 +276,8 @@ func rebuild() -> void:
 	var converting := bool(cur.get("convert", false))
 	journal = not qual and not converting
 	# 甄选沿用便笺。若材料不足三件，回到可变张数的记录册。
-	counter = bool(cur.get("earth_select", false)) and ids.size() == 3
+	_bower = seed_pick and ids == [NatureCyclePerk.SEED_KEEP, NatureCyclePerk.SEED_PICK]
+	counter = _bower or (bool(cur.get("earth_select", false)) and ids.size() == 3)
 	steps.visible = qual and not converting and not seed_pick
 	if steps.visible:
 		steps.show_level(lv, level.level(), level.rules().qual_levels, level.rules().level_cap, qual and lv <= 1)
@@ -515,7 +517,11 @@ func _point(card: Control) -> void:
 	_pointed = card
 	for c in _cards.get_children():
 		var trim := c.get_node_or_null("Trim") as PickCardTrim
-		if counter and c.has_node("Art"):
+		if _bower and c.has_node("Title"):
+			var tag := c.get_node("Title") as Label
+			tag.scale = Vector2.ONE * (1.1 if c == card else 1.0)
+			UiTheme.fixed_color(tag, Color("266032") if c == card else Color("482712"))
+		elif counter and c.has_node("Art"):
 			var pic := c.get_node("Art") as Control
 			pic.scale = Vector2.ONE * (1.09 if c == card else 1.0)
 			pic.modulate = Color(1.12, 1.12, 1.12) if c == card else Color.WHITE
@@ -637,13 +643,17 @@ func _dress(p_look: StringName) -> void:
 	# 有重选等操作栏时，仍给完整的第一排和探出牌面的织带留足高度。
 	_middle.custom_minimum_size.y = (TILE_H if _small else CARD_H) + 60.0 if journal else 0.0
 	_cards.queue_redraw()
-	if counter:
+	if _bower:
+		custom_minimum_size = Vector2(980, 588)
+		_middle.custom_minimum_size.y = 588
+		UiTheme.margins(pad, 0, 110, 0, 12)
+	elif counter:
 		custom_minimum_size = Vector2(1220, 480)
 		_middle.custom_minimum_size.y = 480
 		UiTheme.margins(pad, 0, 100, 0, 50)
 	elif journal:
 		custom_minimum_size = Vector2(1090, 520)
-		# 初种和甄选多一行题头，牌底给书页下缘的装饰线留白。
+		# 特殊选牌回到记录册时多一行题头，牌底给书页下缘的装饰线留白。
 		var extra := 40 if _title.visible else 0
 		_middle.custom_minimum_size.y += extra
 		UiTheme.margins(pad, EDGE, 30, EDGE, 30 + extra)
@@ -826,7 +836,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var tex := _icon_of(cid)
 	var ink := Color.WHITE if tex == null or _colored(tex) else UiTheme.INK     # 神徽是彩色的，不染墨
 	var base_card := String(level.rules().card(cid).get("upgrade_of", ""))
-	var art := PickArt.new(String(cid), tex, ink, look, base_card)
+	var art := PickArt.new(String(cid), tex, ink, look, base_card) if not _bower else null
 	var card_title := level.title_of(cid)
 	var item: ItemDef
 	if EarthHeavenPerk.SELECT_SLOTS.has(cid):
@@ -881,7 +891,7 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	btn.mouse_entered.connect(_point.bind(btn))
 	btn.mouse_exited.connect(_unpoint.bind(btn))
 	if counter:
-		_basket(btn, art, title_text)
+		_counter_choice(btn, art, title_text)
 		return btn
 	btn.add_child(PickCardTrim.new(look, level.god() if look == PickBackdrop.TEMPLE else &""))
 	var box := btn.custom_minimum_size
@@ -914,27 +924,32 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	return btn
 
 
-# 画稿按六成显示，三个篮心相距 316，纸签中心在按钮上沿下方 294。
+# 按六成显示，育苗台两块木签相距 402，甄选三个篮心相距 316。
 func _draw_counter() -> void:
 	if not counter:
 		return
-	var surface := preload("res://assets/ui/level/earth_counter.png")
+	var surface := preload("res://assets/ui/level/nature_bower.png") if _bower else preload("res://assets/ui/level/earth_counter.png")
 	var center := _cards.size.x * 0.5
-	_cards.draw_texture_rect(surface, Rect2(Vector2(center - 604, -93), surface.get_size() * 0.6), false)
+	var origin := Vector2(center - 486, -110) if _bower else Vector2(center - 604, -93)
+	_cards.draw_texture_rect(surface, Rect2(origin, surface.get_size() * 0.6), false)
 	var font := _title.get_theme_font(&"font")
 	var px := 32
 	while px > 16 and font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 490:
 		px -= 1
-	_cards.draw_string(font, Vector2(center - 245, -45 + (font.get_ascent(px) - font.get_descent(px)) * 0.5), _title.text, HORIZONTAL_ALIGNMENT_CENTER, 490, px, Color("ffe6af"))
+	_cards.draw_string(font, Vector2(center - 245, (-50 if _bower else -45) + (font.get_ascent(px) - font.get_descent(px)) * 0.5), _title.text, HORIZONTAL_ALIGNMENT_CENTER, 490, px, Color("ffe6af"))
 
 
-func _basket(btn: Button, art: PickArt, caption: String) -> void:
-	btn.custom_minimum_size = Vector2(308, 330)
+func _counter_choice(btn: Button, art: PickArt, caption: String) -> void:
+	btn.custom_minimum_size = Vector2(394, 466) if _bower else Vector2(308, 330)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	art.place_in_basket()
-	btn.add_child(art)
+	# 育苗台的盆栽和果篮已经画在背景中，甄选才需叠加动态材料。
+	if not _bower:
+		art.place_in_basket()
+		btn.add_child(art)
+	var width := 182 if _bower else 146
+	var tag_center := Vector2(197, 410) if _bower else Vector2(154, 294)
 	var tag := UiTheme.fixed_color(UiTheme.make_display(caption, 30), Color("482712"))
 	tag.name = "Title"
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -945,11 +960,12 @@ func _basket(btn: Button, art: PickArt, caption: String) -> void:
 	tag.ready.connect(func():
 		var font := tag.get_theme_font(&"font")
 		var px := 30
-		while px > NAME_MIN and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 146:
+		while px > NAME_MIN and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 			px -= 1
 		tag.add_theme_font_size_override("font_size", px)
-		tag.size = Vector2(146, 54)
-		tag.position = Vector2(81, 267))
+		tag.size = Vector2(width, 54)
+		tag.pivot_offset = tag.size * 0.5
+		tag.position = tag_center - tag.pivot_offset)
 
 
 static var _shade: GradientTexture2D
@@ -1196,6 +1212,7 @@ func _clear_cards() -> void:
 	_note.visible = true
 	journal = false
 	counter = false
+	_bower = false
 	_dress(&"")     # 二级选项是字和小棋盘，回到石板上看得清
 
 
