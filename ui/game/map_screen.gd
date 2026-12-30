@@ -2444,6 +2444,7 @@ func escape() -> bool:
 
 ## 090：暂停菜单开 / 关：继续（Esc）、设置、存档并回主菜单。开着的时候地图不响应点与快捷键
 func toggle_pause() -> void:
+	_leave_unsaved = false
 	if _pause != null:
 		close_pause_settings()
 		close_pause_encyclopedia()
@@ -2469,11 +2470,22 @@ func toggle_pause() -> void:
 		col.add_child(ScrollKey.make(UiText.t("map.pause_recent"), show_recent))     # 局内界面布局方案 §10：最近记录
 	if can_skip_tutorial():
 		col.add_child(ScrollKey.make(UiText.t("map.pause_skip_tutorial"), show_skip_tutorial))     # 统一教程 F（方案 §8.2）
-	col.add_child(ScrollKey.make(UiText.t("map.pause_main_menu"), func(): flow.save_and_quit()))     # 166：进点自动存档；这里回去之前也静默存一次
+	col.add_child(ScrollKey.make(UiText.t("map.pause_main_menu"), leave_to_menu))     # 166：进点自动存档；这里回去之前也静默存一次
 
 
 func pause_open() -> bool:
 	return _pause != null
+
+
+## 清单 172：存档写不进去时头一下先不走、说一句；再点一次才不存就走
+var _leave_unsaved := false
+
+
+func leave_to_menu() -> void:
+	if flow.screen == GameFlow.Screen.MAIN_MENU or flow.save_and_quit(_leave_unsaved) or _leave_unsaved:
+		return
+	_leave_unsaved = true
+	warn(UiText.t("map.leave_unsaved"))
 
 
 #region 统一教程 F（方案 §8.2）：局内暂停菜单的「跳过剩余教程」—— 和基地出征页同一张确认页；确认走开场一问【不需要】那条路
@@ -3993,8 +4005,10 @@ func apply_debug_mode() -> void:
 
 ## 150：调试台里的「摆读数」：开着时读数能拖（吸附网格）、右键切显隐、滚轮切大小；保存写回布局文件，重置回默认
 func _build_drawer() -> void:
-	if _drawer == null:
-		return     # 186：玩家包没有调试台（提示行、日志照样记，只是不进树）
+	if _drawer == null:     # 186：玩家包没有调试台：提示行、日志照样记，收在藏着的架子上，跟着这一屏一起没（清单 176）
+		for part: Control in [_status, _ground_line, _log]:
+			_shelf.add_child(part)
+		return
 	add_child(_drawer)
 	# 166（作者定）：侧边悬浮 —— 顶缘在顶端栏下面（不盖右上角的箭头），开着时盖在地图上、不再挤地图（和基地屏一致）
 	_drawer.dock(HudHost.BAR_HEIGHT + 8.0, DRAWER_MARGIN)

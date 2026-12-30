@@ -24,11 +24,9 @@ static func tmp_path(path: String) -> String:
 ## 坏主档不能顶掉它；QA-Entrust-Coverage#decision-266-295）。新的一份直接换掉 `<file>`，中途断电还剩 `.prev` 可读
 static func write(path: String, text: String, keep_prev: bool = false) -> Error:
 	var tmp := tmp_path(path)
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		return FileAccess.get_open_error()
-	f.store_string(text)
-	f.close()
+	var err := put(tmp, text)
+	if err != OK:
+		return err
 	var target := ProjectSettings.globalize_path(path)
 	if keep_prev and FileAccess.file_exists(path):
 		DirAccess.remove_absolute(target)
@@ -40,6 +38,24 @@ static func write(path: String, text: String, keep_prev: bool = false) -> Error:
 		if moved != OK:
 			DirAccess.remove_absolute(target)     # 改不了名就只能直接换掉（.tmp 已经是完整的一份）
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), target)
+
+
+## 直接写一个文件，写完核对落盘的长度。盘满时引擎不报错、只写进去半截（清单 170）：这里认出来，删掉半截，返回错误
+static func put(path: String, text: String) -> Error:
+	var bytes := text.to_utf8_buffer()
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_buffer(bytes)
+	f.close()
+	var back := FileAccess.open(path, FileAccess.READ)
+	var whole := back != null and back.get_length() == bytes.size()
+	if back != null:
+		back.close()
+	if whole:
+		return OK
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return ERR_FILE_CANT_WRITE
 
 
 ## 这份文件或它的上一份在不在（两次改名之间断电时只剩 `.prev`）

@@ -16,6 +16,8 @@ const CLEAR_SIZE := Vector2(76, 40)
 ## 268：【快速出售】
 const QUICK_SIZE := Vector2(130, 50)
 const QUICK_FONT := 18
+const TIGHT := &"tight"
+const TIGHT_PAD := 12.0
 ## 稀有度下拉：[文本键, 稀有度上限]，第一项「全部」（出售页那几档反过来摆）
 const RARITIES := [["meta.all", -1], ["meta.sell_white", 0], ["meta.sell_green", 1], ["meta.sell_blue", 2], ["meta.sell_purple", 3], ["meta.sell_gold", 4]]
 
@@ -90,6 +92,21 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
 ## 整排放进 [param width]：放不下就缩键上的字，不把那一栏撑出屏
 func fit(width: float) -> void:
 	_room = width
+	for b: Button in [now_btn, fav_btn, clear_btn]:
+		b.custom_minimum_size.x = CLEAR_SIZE.x
+	quick_btn.custom_minimum_size.x = QUICK_SIZE.x
+	TextFit.shrink_line(self, _room)
+	if get_combined_minimum_size().x <= _room:
+		return
+	for b: Button in [now_btn, fav_btn, clear_btn, quick_btn]:     # 清单 178：字缩到底还放不下，键跟着字走，两边的空也收窄
+		b.custom_minimum_size.x = 0.0
+		if not b.has_meta(TIGHT):
+			b.set_meta(TIGHT, true)
+			for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+				var box := b.get_theme_stylebox(state).duplicate() as StyleBox
+				box.content_margin_left = minf(box.get_margin(SIDE_LEFT), TIGHT_PAD)
+				box.content_margin_right = minf(box.get_margin(SIDE_RIGHT), TIGHT_PAD)
+				b.add_theme_stylebox_override(state, box)
 	TextFit.shrink_line(self, _room)
 
 

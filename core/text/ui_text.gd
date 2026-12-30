@@ -1327,6 +1327,7 @@ const TEXT := {
 	"map.pause_skip_tutorial": {"zh": "跳过剩余教程", "en": "Skip the rest of the tutorial"},     # 统一教程 F（方案 §8.2）
 	"map.pause_recent": {"zh": "最近记录", "en": "Recent notices"},
 	"map.recent_title": {"zh": "最近记录", "en": "Recent notices"},
+	"map.leave_unsaved": {"zh": "存档写不进去，这一局还没存上。再点一次就不存，直接回主菜单", "en": "The save couldn't be written, so this run isn't saved yet. Press again to leave without saving"},
 	"map.pause_main_menu": {"zh": "回主菜单", "en": "Main menu"},
 	"map.rules_title": {"zh": "本图规则　%s", "en": "Map rules · %s"},
 	"map.rules_ok": {"zh": "知道了（Esc）", "en": "Got it (Esc)"},
