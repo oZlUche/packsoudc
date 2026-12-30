@@ -348,7 +348,7 @@ func offer(bag: ItemInstance) -> bool:
 	_spend(FieldBags.PRAYER)
 	AltarModule.of(_run).aid(FieldBags.PRAYER)
 	prayer = {"node": _run.travel.current_id, "faith": String(_run.active_faith_id()), "options": options}
-	_run.board.remove(gift.uid)
+	preload("res://core/run/scavenger_bundle.gd").take_one(_run.board, gift.uid)     # CHK-1225-157
 	return true
 
 

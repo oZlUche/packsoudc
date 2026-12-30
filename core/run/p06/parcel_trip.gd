@@ -159,7 +159,9 @@ static func keys_of(p: Dictionary) -> Array:
 static func print_of(inst: ItemInstance) -> String:
 	if inst == null or inst.def == null:
 		return ""
-	return JSON.stringify([String(inst.def.id), MapGraph.normalize(inst.state)], "", true)
+	var state := inst.state.duplicate()
+	state.erase("bundle_members")     # CHK-1225-159：成员编号每局不同，件数已在堆叠数里
+	return JSON.stringify([String(inst.def.id), MapGraph.normalize(state)], "", true)
 
 
 ## 容器里的东西和局外那一包逐条对得上（QA-Recovery-Identity 复测退回）：

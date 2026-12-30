@@ -337,7 +337,7 @@ func pay(ctx: EventContext, picks: Array = []) -> bool:
 		return false
 	var prize := box_now() if kind == BRIDGE else {}
 	for inst: ItemInstance in (got["doomed"] as Array).duplicate():
-		if bed.remove(inst.uid) != null:
+		if preload("res://core/run/scavenger_bundle.gd").take_one(bed, inst.uid) != null:     # CHK-1225-157
 			ctx.items_lost.append(Names.of(inst.def))
 	match kind:
 		BRIDGE:

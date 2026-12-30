@@ -236,7 +236,7 @@ func swap_part(inst: ItemInstance, def: ItemDef) -> String:
 	var gold := int(dress.get("gold", 0))
 	if dress.has("used") or _run.wallet.balance < gold or not _run.board.has_item(inst.uid):
 		return ""
-	if not Hunters.replace(_run, inst, def):
+	if not Hunters.replace(_run, inst, def, Hunters.Bundle.noted(inst, dress.get("swap", {}))):
 		return UiText.t("spec.trail_full") % Names.of(def)
 	if gold > 0:
 		_run.wallet.spend(gold, &"guild_dress")
@@ -274,7 +274,8 @@ func actions(inst: ItemInstance) -> Array[Dictionary]:
 	if paused or inst == null or dress.has("used"):
 		return out
 	var gold := int(dress.get("gold", 0))
-	for id_ in (dress.get("swap", {}) as Dictionary).get(str(inst.uid), []):
+	var swap: Dictionary = dress.get("swap", {})
+	for id_ in swap.get(str(Hunters.Bundle.noted(inst, swap)), []):     # CHK-1225-106：打了捆的照捆里那件
 		var def := _run.items.get_def(StringName(String(id_)))
 		if def == null:
 			continue

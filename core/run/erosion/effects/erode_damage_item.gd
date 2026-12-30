@@ -22,5 +22,5 @@ func apply(ctx: ErosionContext) -> void:
 	if chosen.is_empty():
 		return
 	var inst := chosen["inst"] as ItemInstance
-	if (chosen["from"] as ItemContainer).remove(inst.uid) != null:
+	if preload("res://core/run/scavenger_bundle.gd").take_one(chosen["from"] as ItemContainer, inst.uid) != null:     # CHK-1225-157
 		ctx.items_lost.append(Names.of(inst.def))

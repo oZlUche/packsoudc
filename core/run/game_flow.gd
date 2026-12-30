@@ -2738,6 +2738,8 @@ func _commit_parcel(plan: Dictionary) -> String:
 	for inst in src:
 		var made := ItemInstance.create(inst.def, 0)     # 这一局的编号
 		made.state = inst.state.duplicate(true)
+		if made.state.has("bundle_members"):     # CHK-1225-159：旧包裹里还打着捆的，成员也换成这一局的编号
+			made.state["bundle_members"] = (made.state["bundle_members"] as Array).map(func(_u: Variant) -> int: return ItemInstance.create(inst.def, 0).uid)
 		fresh.append(made)
 	var width := run.node_rules.search.haul_board.x if run.node_rules != null and run.node_rules.search != null else 6
 	var box := P06ParcelTrip.box_of(fresh, width)

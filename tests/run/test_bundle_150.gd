@@ -114,3 +114,88 @@ static func run_hunger(t: TestCase) -> void:
 	t.check(Cursed.meal(f.run.board) == ore, "挨着的是这一捆")
 	Curse._fought(f.run)
 	t.eq(_n(f.run, &"meat_scrap"), 2, "三件剩两件")
+
+
+static func run_swap(t: TestCase) -> void:
+	t.begin("CHK-1225-106 · 【追迹者】【完整剥取】：捆里每件都换得了，换掉的正是记着的那件")
+	const Hunters := preload("res://core/run/specialties/hunters.gd")
+	var f := Make._flow(t)
+	var run := f.run
+	var fang := Make._give(f, &"beast_fang", 4)
+	var uids := Bundle.uids_of(fang)
+	t.eq(uids[-1], fang.uid, "打头那件排最后")
+	var m := SpecialtyModule.new()
+	m._run = run
+	var h := Hunters.new()
+	var book := {}
+	for i: int in [0, 2, 3]:     # 第二件不是它身上掉的
+		book[str(uids[i])] = ["meat_scrap"]
+	m.data["swap"] = book
+	for left in [3, 2, 1]:
+		var pile: ItemInstance = run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"beast_fang")[0]
+		var at := pile.origin
+		var acts := h.actions(m, pile)
+		t.eq(acts.size(), 1, "还有 %d 件能换" % left)
+		if acts.is_empty():
+			break
+		(acts[0]["run"] as Callable).call()
+		t.eq([_n(run, &"beast_fang"), _n(run, &"meat_scrap"), book.size()], [left, 4 - left, left - 1], "换一件，销一条")
+		var rest: ItemInstance = run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"beast_fang")[0]
+		t.eq(rest.origin, at, "剩下的留在原处")
+	var last: ItemInstance = run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"beast_fang")[0]
+	t.eq([last.uid, h.actions(m, last).size()], [uids[1], 0], "剩的正是没记着的那件，不能换")
+	var pile2 := Make._give(f, &"beast_hide", 3)
+	var g := GuildModule.new()
+	g._run = run
+	g.dress = {"swap": {str(pile2.state[Bundle.KEY][0]): ["meat_scrap"]}, "node": 1, "gold": 0}
+	var rows := g.actions(pile2)
+	t.eq(rows.size(), 1, "剥取的那件在捆里也列得出")
+	if not rows.is_empty():
+		(rows[0]["run"] as Callable).call()
+		t.eq([_n(run, &"beast_hide"), Bundle.uids_of(pile2).has(int(g.dress["swap"].keys()[0]))], [2, false], "只换掉那件")
+	Make._done(f)
+
+
+static func run_roast(t: TestCase) -> void:
+	t.begin("CHK-1225-107 · 只有一捆生肉也算几件：有【全部烤】")
+	var f := Make._flow(t)
+	Make._give(f, &"meat_scrap", 5)
+	t.eq(Roast.raw_on_board(f.run), 5, "一捆五件")
+	Make._done(f)
+
+
+static func run_lost(t: TestCase) -> void:
+	t.begin("CHK-1225-157、158 · 侵蚀损坏、赐福只动一件")
+	var f := Make._flow(t)
+	var run := f.run
+	var pile := Make._give(f, &"beast_hide", 3)
+	var ctx := ErosionContext.new()
+	ctx.run = run
+	ctx.rng = RandomNumberGenerator.new()
+	ErodeDamageItem.new().apply(ctx)
+	t.eq(_n(run, &"beast_hide"), 2, "坏一件剩两件")
+	var one := Blessings.bless_in(run.board, run.storage, pile, run.items, &"nature")
+	t.check(one != null and one != pile and one.def.is_blessed() and run.board.has_item(one.uid), "赐福的单独一件，还在背包里")
+	t.eq([_n(run, &"beast_hide"), Bundle.units(one)], [1, 1], "剩下的还是原样")
+	run.board = GridInventory.new(pile.def.shape.size_rotated(0), 900000)
+	pile = Make._give(f, &"beast_hide", 3)
+	one = Blessings.bless_in(run.board, run.storage, pile, run.items, &"nature")
+	t.check(one != null and run.storage.has_item(one.uid), "背包满了：落在脚下")
+	t.eq(_n(run, &"beast_hide"), 2, "没多没少")
+	Make._done(f)
+
+
+static func run_parcel(t: TestCase) -> void:
+	t.begin("CHK-1225-159 · 战败丢下的一捆：进遗失包裹时拆回原件")
+	var f := Make._flow(t)
+	var pile := Make._give(f, &"flint", 3)
+	var r := RunResult.new()
+	r.outcome = &"defeated"
+	r.run_id = "run-1f-1"
+	r.lost_items.append(pile)
+	var plan := P06MapParcels.plan(r, f.meta, f.items, &"chapter_01")
+	var got := P06MapParcels.instances({"items": plan.get("entries", [])}, f.items)
+	t.eq(got.map(func(i: ItemInstance) -> int: return Bundle.units(i) * i.stack_count()), [1, 1, 1], "三条，每条一件")
+	var keys := P06ParcelTrip.keys_of({"items": plan.get("entries", [])})
+	t.check(keys.size() == 3 and keys[0] != keys[1] and keys[1] != keys[2], "键不重复")
+	Make._done(f)

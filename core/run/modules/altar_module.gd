@@ -297,11 +297,11 @@ func bless_step() -> void:
 		return
 	var pick := cands[rng.randi_range(0, cands.size() - 1)]
 	var was := Names.of(pick.def)
-	var v := Blessings.bless_instance(pick, _run.items, def.id)
-	if v != null:
+	var one := Blessings.bless_in(board, _run.storage, pick, _run.items, def.id)
+	if one != null:
 		board.changed.emit()
-		item_blessed.emit(pick, def.id)
-		noted.emit(UiText.t("log.blessed") % [Names.of(def), was, Names.of(v)])
+		item_blessed.emit(one, def.id)
+		noted.emit(UiText.t("log.blessed") % [Names.of(def), was, Names.of(one.def)])
 #endregion
 
 

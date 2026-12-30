@@ -83,7 +83,7 @@ static func raw_on_board(run: RunState) -> int:
 	var n := 0
 	for it in run.board.items():
 		if is_raw_meat((it as ItemInstance).def):
-			n += 1
+			n += Bundle.units(it as ItemInstance)     # CHK-1225-107：一捆按件数
 	return n
 
 

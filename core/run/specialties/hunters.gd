@@ -143,7 +143,8 @@ func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if TradeKits.touched(inst):     # KIT-03：分猎包换过的那件不再换
 		return out
-	for id in (m.data.get("swap", {}) as Dictionary).get(str(inst.uid), []):
+	var swap: Dictionary = m.data.get("swap", {})
+	for id in swap.get(str(Bundle.noted(inst, swap)), []):     # CHK-1225-106：打了捆的，捆里哪件还能换就列哪件
 		var def := m.run().items.get_def(StringName(String(id)))
 		if def != null:
 			out.append({"id": StringName("trail_%s" % id), "label": UiText.t("spec.trail_swap") % Names.of(def),
@@ -154,24 +155,28 @@ func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 ## 换掉这一件：原位摆得下就在原位，不然另找地方；都放不下就不换、不扣这一次
 func swap_part(m: SpecialtyModule, inst: ItemInstance, def: ItemDef) -> String:
 	var run := m.run()
-	if not (m.data.get("swap", {}) as Dictionary).has(str(inst.uid)) or TradeKits.touched(inst) or not run.board.has_item(inst.uid):
+	var uid := Bundle.noted(inst, m.data.get("swap", {}))
+	if uid == ItemInstance.NONE or TradeKits.touched(inst) or not run.board.has_item(inst.uid):
 		return ""
-	if not replace(run, inst, def):
+	if not replace(run, inst, def, uid):
 		return UiText.t("spec.trail_full") % Names.of(def)
-	(m.data["swap"] as Dictionary).erase(str(inst.uid))     # 换来的那件不再换
+	(m.data["swap"] as Dictionary).erase(str(uid))     # 换来的那件不再换
 	m.updated.emit()
 	return UiText.t("spec.trail_done") % [Names.of(inst.def), Names.of(def)]
 
 
-## 背包里的 [param inst] 换成一件 [param def]：原位优先，都放不下就原样放回、返回 false
-static func replace(run: RunState, inst: ItemInstance, def: ItemDef) -> bool:
+## 背包里的 [param inst] 换成一件 [param def]：原位优先，都放不下就原样放回、返回 false。[param uid] = 一捆里换哪一件（不写 = 末尾那件）
+static func replace(run: RunState, inst: ItemInstance, def: ItemDef, uid: int = ItemInstance.NONE) -> bool:
 	var at := inst.origin
 	var rot := inst.rotation
 	var fresh := ItemInstance.create(def, 0)
 	if Bundle.units(inst) > 1:     # CHK-1225-150：一捆只换一件，剩下的占着原位
 		if not run.board.try_add(fresh, true):
 			return false
-		Bundle.take_one(run.board, inst.uid)
+		if uid == ItemInstance.NONE:
+			Bundle.take_one(run.board, inst.uid)
+		else:
+			Bundle.take_uid(run.board, inst, uid)
 		run.refresh_encumbrance()
 		return true
 	run.board.begin_batch()

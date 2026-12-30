@@ -15,9 +15,9 @@ func apply(ctx: EventContext) -> void:
 		var inst := Blessings.best_candidate(c, ctx.items, fid)
 		if inst != null:
 			var was := Names.of(inst.def)
-			var v := Blessings.bless_instance(inst, ctx.items, fid)
-			if v != null:
-				ctx.log.append(UiText.t("outcome.blessed") % [was, Names.of(v)])
+			var one := Blessings.bless_in(c, ctx.storage, inst, ctx.items, fid)
+			if one != null:
+				ctx.log.append(UiText.t("outcome.blessed") % [was, Names.of(one.def)])
 				if c != null and c.has_signal("changed"):
 					c.changed.emit()
 			return

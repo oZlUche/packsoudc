@@ -93,7 +93,8 @@ static func plan(result: RunResult, meta: MetaState, items: ItemDatabase, map_id
 		out["routes"][inst.uid] = {"to": route, "why": why}
 		if route == TO_PARCEL:
 			taken[inst.def.id] = true
-			out["entries"].append(entry_of(result.run_id, inst))
+			for unit in preload("res://core/run/scavenger_bundle.gd").unpack(inst):     # CHK-1225-159：打捆的拆回原件（编号只在那一局有效）
+				out["entries"].append(entry_of(result.run_id, unit))
 		elif route == TO_HELD:
 			var e := entry_of(result.run_id, inst) if inst.def != null else {"key": key_of(result.run_id, inst.uid), "item": {}}
 			e["why"] = why
