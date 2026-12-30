@@ -353,4 +353,8 @@ static func run_salvage_loan(t: TestCase) -> void:
 	LoanCase.pack(box, [knife] as Array[ItemInstance])
 	t.eq(f.meta.salvage([box.to_dict(), empty.to_dict()], c.items), 1, "只进一件")
 	t.eq(f.meta.warehouse.items().map(func(i): return (i as ItemInstance).def.id), [&"knife"], "是封着的那把刀")
+	var moved := ItemInstance.create(c.items.get_def(&"round_shield"))
+	MovedAffix.put(moved, 0, "flat", 1)
+	t.eq(f.meta.salvage([moved.to_dict()], c.items), 1, "带着移来词条的盾也进")
+	t.check(f.meta.warehouse.items().all(func(i: ItemInstance) -> bool: return not i.state.has(MovedAffix.KEY)), "SCAV-MOVE-01：移来的词条不跟进仓库")
 	FlowSupport.cleanup("s173b")

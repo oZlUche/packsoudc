@@ -459,6 +459,7 @@ func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int
 		if one != null:
 			list.append(one)
 			list.append_array(LoanCase.members(one, items))     # 借来的箱子收回，封着的是玩家自己的东西
+	MovedAffix.revert_all([list])     # SCAV-MOVE-01：离场复原
 	warehouse.begin_batch()
 	for inst in list:
 		if not keeps(inst.def) or inst.is_issued():     # 展品、捎的货、借来的箱子：收回，不进仓库

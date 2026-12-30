@@ -185,6 +185,40 @@ static func run_carry(t: TestCase) -> void:
 	Support.cleanup(PREFIX)
 
 
+static func run_moved(t: TestCase) -> void:
+	t.begin("SCAV-MOVE-01 · 先送回营的那件拿掉移来的词条，原有的不变；带着走的那件照用，存读还在，离场才拿掉")
+	var c := _content()
+	var own := {"v": ItemAffixes.RULES_VERSION, "src": "loot", "slots": 1, "rolls": [{"id": "pct", "value": 5}]}
+	var f := _flow(t, c, 5, true, &"scavenger")
+	var made: Array[ItemInstance] = []
+	for i in 2:
+		var it := ItemInstance.create(f.items.get_def(&"knife"))
+		it.state[ItemAffixes.KEY] = own.duplicate(true)
+		MovedAffix.put(it, 0, "flat", 1)
+		made.append(it)
+	var kept := made[1].uid
+	for old: ItemInstance in f.run.board.items():
+		if not old.def.is_bag:
+			f.run.board.remove(old.uid)
+	t.check(f.run.board.try_add(made[1], true), "一件带着走")
+	_win(f)
+	t.check(f.run.cart.bed.try_add(made[0], true), "一件摆上去")
+	t.eq(f.take_link(f.chapter_of(NEXT)), "", "接着走")
+	var g := _reload(f, c)
+	var home := g.meta.warehouse.items().filter(func(x: ItemInstance) -> bool: return x.def.id == &"knife")
+	t.eq(home.size(), 1, "仓库里一件")
+	for it: ItemInstance in home:
+		t.check(not it.state.has(MovedAffix.KEY), "移来的词条没跟进仓库")
+		t.eq((it.state[ItemAffixes.KEY]["rolls"] as Array).map(func(x: Dictionary) -> Array: return [x["id"], int(x["value"])]), [["pct", 5]], "原有的不变")
+	var on := g.run.board.get_item(kept)
+	t.check(on != null and not MovedAffix.of(on).is_empty(), "带着走的那件，读档后还照用")
+	g.run.pick_spawn(g.run.map.entry_ids[0])
+	g.run._set_phase(RunState.Phase.EXTRACTED, &"extract")
+	g._settle_run()
+	t.check(g.meta.warehouse.items().all(func(x: ItemInstance) -> bool: return not x.state.has(MovedAffix.KEY)), "离场后仓库里都没有")
+	Support.cleanup(PREFIX)
+
+
 static func run_places(t: TestCase) -> void:
 	t.begin("CHK-1225-130 · 第二张图也带着修好的那一处、帮过谁的记录和没露面的东西，和单独出征一样")
 	var c := _content()

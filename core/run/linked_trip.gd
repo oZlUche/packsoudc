@@ -168,6 +168,7 @@ static func record(run: RunState, sent: Array[ItemInstance]) -> Dictionary:
 		StoryLedger.sent_home(run, inst)
 	ItemErosion.clear_all(home)
 	GardenerFungus.revert_all(run, [home])
+	MovedAffix.revert_all([home])     # SCAV-MOVE-01：离场复原，和结算同一条
 	out["sent"] = home.map(func(inst: ItemInstance) -> Dictionary: return inst.to_dict())
 	return out
 
