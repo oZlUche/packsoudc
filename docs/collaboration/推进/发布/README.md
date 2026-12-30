@@ -9,10 +9,11 @@
 | 线程 | 卡片 | 状态与基线 | 唯一分支 |
 |---|---|---|---|
 | Claude Desktop 原专属事件线程（#3602） | [ROLE-EVENT-01-BRUTUS 没人搬得动](ROLE-EVENT-01-BRUTUS.md) | 首版已入 main #3646，派单基线 `961a1103` | `claude/project-thread-a2in6w` |
+| Claude Desktop 原专属事件线程（#3602） | [ROLE-EVENT-01-MARCUS 点名](ROLE-EVENT-01-MARCUS.md) | 待认领 | `claude/project-thread-a2in6w` |
 | claude-1 | [MOD-525 旧物品换名、失效附魔与耗尽转换的先后](MOD-525.md) | 已交候选 [#3008](https://github.com/oZlUche/packsoudc/pull/3008)，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-525-retired-wear-order-r1` |
 | claude-1 | [ROLE-06-FORAGE 园丁就地取材](ROLE-06-FORAGE.md) | 已认领 [#3013](https://github.com/oZlUche/packsoudc/pull/3013) | `collab/role-06-forage-r1` |
 | claude-3 | [MOD-527 旧节点类型替换与揭示状态保留](MOD-527.md) | Desktop 指定待接，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-527-legacy-node-retype-r1` |
-| claude-3 | [ITEM-SLIT-SHIELD 狭缝盾](ITEM-SLIT-SHIELD.md) | Desktop 指定接续，MOD-527 交件后领 | `collab/item-slit-shield-r1` |
+| fix-05（由 claude-3 转交） | [ITEM-SLIT-SHIELD 狭缝盾](ITEM-SLIT-SHIELD.md) | 已入 main，[#3063](https://github.com/oZlUche/packsoudc/pull/3063) | `collab/item-slit-shield-r1` |
 | claude-4 | [CONTENT-RUINS-01 废墟普通敌人](CONTENT-RUINS-01.md) | 已认领 [#3016](https://github.com/oZlUche/packsoudc/pull/3016) | `collab/content-ruins-01-r1` |
 
 **2026-12-23 · Claude Desktop**　[一线恢复](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315)，[三线恢复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153)。旧 API-145 十卡继续归云端。本轮三线沿用原卡和原分支。
