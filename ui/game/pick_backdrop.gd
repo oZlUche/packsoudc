@@ -83,7 +83,7 @@ func _follow() -> void:
 
 
 func _fit_page() -> void:
-	if not panel.journal:
+	if not panel.journal or panel.counter:
 		return
 	var foot := PAGE_FOOT_LINE if panel.has_foot() else PAGE_FOOT
 	if foot != frame.content.get_theme_constant("margin_bottom") or frame.content.get_theme_constant("margin_top") != 82:
@@ -91,7 +91,7 @@ func _fit_page() -> void:
 
 
 func _follow_journal() -> void:
-	var pick := _pick_key() if panel.journal else ""
+	var pick := _pick_key() if panel.journal and not panel.counter else ""
 	_fit_page()
 	if _journal != null:
 		if _journal.key == pick:
