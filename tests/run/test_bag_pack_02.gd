@@ -452,3 +452,61 @@ static func wait_lone(t: TestCase, root: Node) -> void:
 	t.check(not run.board.items().any(FoldedGoods.held) and run.board.has_item(held.uid), "没有折着的了")
 	Support.cleanup(PREFIX + "_lone2")
 	t.release()
+
+
+## 180：背包满着时拿起别的东西，折着的那件等放下以后再展开
+static func wait_lone_hand(t: TestCase, root: Node) -> void:
+	t.begin("CHK-1225-180 · 拿起再取消：回原位；放到地上：折着的才展开")
+	const Bundle := preload("res://core/run/scavenger_bundle.gd")
+	var got := _start(t, "_lone3", &"bottomless_sack_4")
+	if got.is_empty():
+		return
+	var run: RunState = got[1]
+	var bag: ItemInstance = got[2]
+	var m: PackBagModule = got[3]
+	Field._bag(run, &"cargo_rack", Vector2i(2, 0))
+	for i in 2:
+		run.board.try_add(ItemInstance.create(run.items.get_def(&"antler")), true)
+	t.check(m.fold(bag, m.fold_groups(bag)[0]["uids"]), "折好")
+	var held := m.parcel(bag)
+	var other := ItemInstance.create(run.items.get_def(&"antler"))
+	other.state["note"] = 1     # 不和折着的算同一种
+	t.check(run.board.try_add(other, true), "另放一件")
+	while run.board.try_add(ItemInstance.create(run.items.get_def(&"flint")), true):
+		pass
+	Bundle.take_one(run.board, held.uid)
+	var view := InventoryView.new()
+	view.inventory = run.board
+	var drag := DragLayer.new()
+	drag.stash = run.storage
+	drag.register_view(view)
+	root.add_child(view)
+	root.add_child(drag)
+	t.hold()
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(FoldedGoods.held(run.board.get_item(held.uid)), "没地方：还折着")
+	var at := other.origin
+	var cell: Vector2i = at + other.def.cells_rotated(other.rotation)[0]
+	view.grab_requested.emit(view, other.uid, view.cell_origin_px(cell) + Vector2(4, 4))
+	t.check(drag.is_dragging(), "拿起来了")
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(FoldedGoods.held(run.board.get_item(held.uid)), "手上拿着东西：先不展开")
+	drag.cancel()
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(run.board.has_item(other.uid) and other.origin == at and not run.storage.has_item(other.uid), "取消：回到原位")
+	view.grab_requested.emit(view, other.uid, view.cell_origin_px(cell) + Vector2(4, 4))
+	for i in 3:
+		await root.get_tree().process_frame
+	drag.drop_outside_to_stash = true
+	drag.drop_at(Vector2(5000, 5000))
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(run.storage.has_item(other.uid), "放到地上")
+	t.check(not run.board.items().any(FoldedGoods.held) and run.board.has_item(held.uid), "放下以后展开了")
+	view.queue_free()
+	drag.queue_free()
+	Support.cleanup(PREFIX + "_lone3")
+	t.release()

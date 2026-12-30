@@ -370,7 +370,7 @@ static func _units(held: ItemInstance) -> Array[ItemInstance]:
 
 ## 折着的东西不在无底袋里了（换了包、挪到别的包）：散开，棋盘上放不下的落在地上
 func _on_board_changed() -> void:
-	if not paused and (_loose() != null or _lone() != null):
+	if not paused and (_loose() != null or not _lones().is_empty()):
 		settle.call_deferred()     # 换包中途也会报改动：等这一下摆完再看
 
 
@@ -382,19 +382,32 @@ func _loose() -> ItemInstance:
 	return held if bag == null or PackBags.kind_of(bag.def) != PackBags.SACK else null
 
 
-## 折着的一组被用到只剩一件：不用再折着了（没有 = null）
-func _lone() -> ItemInstance:
-	for raw in _run.board.items():
-		if FoldedGoods.held(raw as ItemInstance) and (raw as ItemInstance).stack_count() < 2:
-			return raw as ItemInstance
+## 折着的被用到只剩一件：不用再折着了
+func _lones() -> Array:
+	return _run.board.items().filter(func(i: ItemInstance) -> bool: return FoldedGoods.held(i) and i.stack_count() < 2)
+
+
+## CHK-1225-180：手上正拿着东西的那个拖拽层（没有 = null）。空出来的格子是给手上那件留的，等放下再展开
+static func _hand() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	for d in tree.get_nodes_in_group(&"drag_layers") if tree != null else []:
+		if bool(d.call(&"is_dragging")):
+			return d
 	return null
+
+
+func _on_put_down(_uid: int, _dropped: bool) -> void:
+	settle.call_deferred()
 
 
 func settle() -> void:
 	if _run == null or _run.board == null or paused:
 		return
-	var lone := _lone()
-	if lone != null:
+	var lones := _lones()
+	var hand := _hand() if not lones.is_empty() else null
+	if hand != null and not hand.is_connected(&"drag_finished", _on_put_down):
+		hand.connect(&"drag_finished", _on_put_down, CONNECT_ONE_SHOT)
+	for lone: ItemInstance in lones if hand == null else []:
 		unfold(lone)     # CHK-1225-108：摆得下就自己展开；摆不下先折着，腾出地方再展
 	var held := _loose()
 	if held == null:
