@@ -74,11 +74,12 @@ function hoverMarkup(node,route){
   risks.push('侵蚀预计消耗 1 点体力');
   risks.push('可见猎手可能在抵达后追上');
  }
- const routeLine=cost?`<div class="node-tip-cost"><span>倒计时 <b>−${route.cost}</b></span><span>到达后 <b>${Math.max(0,time-route.cost)}</b></span>${route.points.length>2?`<span>${route.points.length-1} 步</span>`:''}</div>`:
+ const showCost=cost&&selected!==node.id;
+ const routeLine=cost&&!showCost?'':cost?`<div class="node-tip-cost"><span>倒计时 <b>−${route.cost}</b></span><span>到达后 <b>${Math.max(0,time-route.cost)}</b></span>${route.points.length>2?`<span>${route.points.length-1} 步</span>`:''}</div>`:
   `<p class="node-tip-context">${reached?'当前位置':'当前没有可走路线'}</p>`;
  const warning=risks.length?`<div class="node-tip-risks">${layout==='bottom'?'<h3>风险</h3>':''}${risks.map(text=>'<p>'+text+'</p>').join('')}</div>`:'';
- return `<div class="node-tip-title">${icon(node.type)}<div><b>${node.name}</b><small>${types[node.type]}${known?' · 已走过':''}</small></div></div>
- ${layout==='bottom'&&cost?'<h3 class="node-tip-heading">前往代价</h3>':''}${routeLine}${warning}`;
+ return `<div class="node-tip-title">${icon(node.type)}<div><b>${node.name}</b><small>${types[node.type]}${known?' · 已走过':''}</small></div>${selected==null?"":selected===node.id?'<span class="route-tag chosen">已选</span>':'<span class="route-tag">预览</span>'}</div>
+ ${layout==='bottom'&&showCost?'<h3 class="node-tip-heading">前往代价</h3>':''}${routeLine}${warning}`;
 }
 function clearTooltip(){
  app.querySelector('.node-tip')?.remove();
@@ -151,7 +152,7 @@ function actionMarkup(){
  const available=route&&(route.cost===0?!!actions[node.type]:route.cost<time);
  const label=route?.cost===0?actions[node.type]||'无可用操作':route?.points.length>2?'沿路线前往':'前往';
  const warning=route&&route.cost>=time&&route.cost>0?'倒计时不足，无法到达。':!route?'当前没有可走路线。':'';
- return `<div><p class="node-label">${node.name}<small> · ${types[node.type]}</small></p>${costLine(route)}${warning?`<small class="node-warn">${warning}</small>`:''}</div>
+ return `<div><span class="route-tag chosen">已选</span><p class="node-label">${node.name}<small> · ${types[node.type]}</small></p>${costLine(route)}${warning?`<small class="node-warn">${warning}</small>`:''}</div>
  <div class="line"><button data-clear>取消</button><button class="primary" data-act ${available?'':'disabled'}>${label}</button></div>`;
 }
 function updateNodes(){

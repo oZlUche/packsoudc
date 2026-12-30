@@ -41,3 +41,9 @@ main article{min-height:0;display:grid}
 .node-tip-context{margin-top:8px;font-size:15px;color:#526b60}
 .node-tip-risks{margin-top:8px;padding:6px 8px;border-radius:4px;background:#f4e8d9;color:#794421;font-size:14px;line-height:1.5}
 .node-tip-risks h3{color:inherit;margin:0 0 2px}
+
+.route-tag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;font-weight:600;color:#80521f}
+.route-tag::before{content:"";width:19px;height:3px;border-radius:2px;background:#b07936}
+.route-tag.chosen{color:#2c654e}
+.route-tag.chosen::before{height:4px;background:#45856b}
+.node-tip-title .route-tag{margin-left:auto}
