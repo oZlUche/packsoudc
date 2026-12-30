@@ -796,8 +796,8 @@ func page(by: int) -> bool:
 	while n != null:
 		if n.has_method("key_page") and n.call("key_page", by):
 			return true
-		if n is HoverTip.TipWindow and (n as HoverTip.TipWindow).body.scroll_active:
-			return roll((n as HoverTip.TipWindow).body, by)     # 正读着的长说明：只翻它，底下那一屏不动
+		if n is HoverTip.TipWindow and (n as HoverTip.TipWindow).scrolls():
+			return roll((n as HoverTip.TipWindow).scroll, by)     # 正读着的长说明：只翻它，底下那一屏不动
 		if n is ColorRect and (n as Control).mouse_filter == Control.MOUSE_FILTER_STOP and (n as Control).size.x >= (n as Control).get_viewport_rect().size.x:
 			break     # 弹窗的压暗层：底下那一屏的页不动
 		n = n.get_parent()

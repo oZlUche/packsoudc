@@ -428,3 +428,47 @@ static func frame_honor_promotion(t: TestCase, root: Window) -> void:
 	tip.show_item(ItemTooltip.describe_full(ItemInstance.create(db.get_def(&"knife"))), Vector2.ZERO)
 	t.check(not tip._panel.honor_box.visible and tip._panel.honor_route.is_empty(), "切换道具清空晋升信息")
 	tip.free()
+
+
+## 作者 12-30 夜查：没钉住的长说明也不许伸出屏幕；只滚中间，名字、价格、重量一直在
+static func wait_long_item_fits_screen(t: TestCase, root: Window) -> void:
+	t.begin("长说明不伸出屏幕")
+	t.hold()
+	var db := _db()
+	var host := Control.new()     # 窗要按真的视口算，单开一个
+	var port := SubViewport.new()
+	port.size = Vector2i(1777, 1000)
+	root.add_child(port)
+	port.add_child(host)
+	var tip := HoverTip.new()
+	host.add_child(tip)
+	tip.set_process(false)
+	var bow := ItemInstance.create(db.get_def(&"thunder_heavy_crossbow"))
+	bow.state[ItemAffixes.KEY] = {"v": ItemAffixes.RULES_VERSION, "rolls": [{"id": "flat", "value": 1}, {"id": "edge", "value": 2}, {"id": "room", "value": 2}]}
+	var full := ItemTooltip.describe_full(bow)
+	full["body"] = String(full["body"]) + "\n一行".repeat(12)
+	tip.show_item(full, Vector2(100, 900))
+	for i in 5:
+		await root.get_tree().process_frame
+	var w := tip._panel
+	t.check(w.scrolls() and not w.pinned, "没钉住就已经能滚")
+	t.check(w.position.y >= 0.0 and w.position.y + w.size.y <= 1000.5, "整扇窗在屏里（%.0f + %.0f）" % [w.position.y, w.size.y])
+	t.check(w.scroll.get_global_rect().end.y <= w.foot_row.get_global_rect().position.y, "价格、重量在滚动区下面，没被盖住")
+	tip.pin(w)
+	for i in 5:
+		await root.get_tree().process_frame
+	t.check(w.position.y + w.size.y <= 1000.5, "钉住后也在屏里")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	wheel.position = w.body.get_global_rect().get_center().min(w.scroll.get_global_rect().end - Vector2(40, 10))
+	port.push_input(wheel)
+	await root.get_tree().process_frame
+	t.check(w.scroll.scroll_vertical > 0, "鼠标滚轮滚得动")
+	tip.hide_tip()
+	tip.show_item(ItemTooltip.describe_full(ItemInstance.create(db.get_def(&"knife"))), Vector2(100, 100))
+	for i in 3:
+		await root.get_tree().process_frame
+	t.check(not w.scrolls() and is_equal_approx(w.scroll.size.y, w.main.size.y), "换成短的：照内容高，不滚")
+	port.free()
+	t.release()
