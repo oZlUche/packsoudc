@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "下来得正好，帮我扶梯子。",
+      "text": "来得正好，替我扶把梯子。",
       "texts": {
-        "en": "Good timing. Hold the ladder."
+        "en": "Just in time. Hold the ladder for me."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "armor_break",
-      "text": "衣裳刮破了，常有的事。",
+      "text": "这身衣裳，哪回爬树不破？",
       "texts": {
-        "en": "Torn coat. Happens every climb."
+        "en": "Another tree, another tear."
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "foe_low",
-      "text": "你倒是再吃一口啊。",
+      "text": "站那么高，不怕摔啊？",
       "texts": {
-        "en": "Go on, have another bite."
+        "en": "Long way down from there, eh?"
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "窝……给它们放回去……",
       "texts": {
         "en": "Put the nest... back for them..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "别往上看。鸟可记得住人脸。",
+      "texts": {
+        "en": "Don't look up. Birds remember faces."
       }
     }
   ]

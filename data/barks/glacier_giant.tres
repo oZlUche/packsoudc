@@ -6,17 +6,17 @@
 [sub_resource type="Resource" id="Resource_ndhas"]
 script = ExtResource("1_mg011")
 key = &"open"
-text = "轰隆————咔！"
+text = "轰隆——咔！"
 texts = {
-"en": "RRRUMBLE— CRACK!"
+"en": "Rumble—crack!"
 }
 
 [sub_resource type="Resource" id="Resource_ivd3d"]
 script = ExtResource("1_mg011")
 key = &"reaction"
-text = "嘎吱吱吱！"
+text = "嘎吱——咔嚓！"
 texts = {
-"en": "Creeeeak!"
+"en": "Creak—crunch!"
 }
 
 [sub_resource type="Resource" id="Resource_pihe4"]
@@ -46,17 +46,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_w71ob"]
 script = ExtResource("1_mg011")
 key = &"win"
-text = "呜呜————"
+text = "呜——隆隆。"
 texts = {
-"en": "Whoooooo—"
+"en": "Woooo—rumble."
 }
 
 [sub_resource type="Resource" id="Resource_esmnj"]
 script = ExtResource("1_mg011")
 key = &"lose"
-text = "哗啦啦啦…………"
+text = "咔、咔……轰隆！"
 texts = {
-"en": "Clatter-clatter-clatter........."
+"en": "Crack, crack... boom!"
 }
 
 [resource]

@@ -3,16 +3,16 @@
   "lines": [
     {
       "key": "open",
-      "text": "轰隆————咔！",
+      "text": "轰隆——咔！",
       "texts": {
-        "en": "RRRUMBLE— CRACK!"
+        "en": "Rumble—crack!"
       }
     },
     {
       "key": "reaction",
-      "text": "嘎吱吱吱！",
+      "text": "嘎吱——咔嚓！",
       "texts": {
-        "en": "Creeeeak!"
+        "en": "Creak—crunch!"
       }
     },
     {
@@ -38,16 +38,16 @@
     },
     {
       "key": "win",
-      "text": "呜呜————",
+      "text": "呜——隆隆。",
       "texts": {
-        "en": "Whoooooo—"
+        "en": "Woooo—rumble."
       }
     },
     {
       "key": "lose",
-      "text": "哗啦啦啦…………",
+      "text": "咔、咔……轰隆！",
       "texts": {
-        "en": "Clatter-clatter-clatter........."
+        "en": "Crack, crack... boom!"
       }
     }
   ]

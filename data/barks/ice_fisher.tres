@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_uvio1"]
 script = ExtResource("1_ofgm4")
 key = &"open"
-text = "冷吧？冷就对了，好钩。"
+text = "冻得手脚发硬？那就好收线了。"
 texts = {
-"en": "Cold? Good. Easier to hook."
+"en": "Limbs going stiff? Easier to reel you in."
 }
 
 [sub_resource type="Resource" id="Resource_ml0wp"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_0atcf"]
 script = ExtResource("1_ofgm4")
 key = &"status:chill"
-text = "这点冷，我天天受着。"
+text = "这点冷？还没到凿冰的时候呢。"
 texts = {
-"en": "I soak in this cold every day."
+"en": "This chill? Hardly ice fishing weather."
 }
 
 [sub_resource type="Resource" id="Resource_e76mq"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_cv2on"]
 script = ExtResource("1_ofgm4")
 key = &"status:bleed"
-text = "血滴进冰窟窿，鱼要来了。"
+text = "血滴下去了……等着，鱼快来了。"
 texts = {
-"en": "Blood in the ice hole. Fish will come."
+"en": "Blood in the water... wait for the fish."
 }
 
 [sub_resource type="Resource" id="Resource_n8qom"]
@@ -99,7 +99,15 @@ texts = {
 "en": "The ice... it's sinking..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_ofgm4")
+key = &"open"
+text = "冰上轻点走。鱼比你机灵。"
+texts = {
+"en": "Step lightly on the ice. Fish are smarter than you."
+}
+
 [resource]
 script = ExtResource("2_potl6")
 id = &"ice_fisher"
-lines = Array[ExtResource("1_ofgm4")]([SubResource("Resource_uvio1"), SubResource("Resource_ml0wp"), SubResource("Resource_0atcf"), SubResource("Resource_e76mq"), SubResource("Resource_cv2on"), SubResource("Resource_n8qom"), SubResource("Resource_vryom"), SubResource("Resource_pa7q7"), SubResource("Resource_b022v"), SubResource("Resource_n2l1i"), SubResource("Resource_sp5y4"), SubResource("Resource_wws37")])
+lines = Array[ExtResource("1_ofgm4")]([SubResource("Resource_uvio1"), SubResource("Resource_ml0wp"), SubResource("Resource_0atcf"), SubResource("Resource_e76mq"), SubResource("Resource_cv2on"), SubResource("Resource_n8qom"), SubResource("Resource_vryom"), SubResource("Resource_pa7q7"), SubResource("Resource_b022v"), SubResource("Resource_n2l1i"), SubResource("Resource_sp5y4"), SubResource("Resource_wws37"), SubResource("Resource_voice13")])

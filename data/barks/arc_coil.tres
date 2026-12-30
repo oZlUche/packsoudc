@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_knm6w"]
 script = ExtResource("1_to0oi")
 key = &"open"
-text = "嗡————线圈充能。"
+text = "嗡——滋啦！"
 texts = {
-"en": "Hmmmm. Coil charging."
+"en": "Hummm—zzap!"
 }
 
 [sub_resource type="Resource" id="Resource_oui0e"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_hd8b3"]
 script = ExtResource("1_to0oi")
 key = &"reaction"
-text = "噼啪！噼啪！短路！"
+text = "噼啪！啪——"
 texts = {
-"en": "Crack! Crack! Short circuit!"
+"en": "Crack! Snap—"
 }
 
 [sub_resource type="Resource" id="Resource_fyn5v"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_fcq3f"]
 script = ExtResource("1_to0oi")
 key = &"hp_half"
-text = "嗡……嗡……电压不稳。"
+text = "嗡、嗡……滋……"
 texts = {
-"en": "Hmm... hmm... voltage unstable."
+"en": "Hm, hm... zzz..."
 }
 
 [sub_resource type="Resource" id="Resource_2hq56"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_p5rpa"]
 script = ExtResource("1_to0oi")
 key = &"foe_low"
-text = "嗡嗡嗡嗡——满载。"
+text = "嗡——噼啪！"
 texts = {
-"en": "Hmmmmmm. Full load."
+"en": "Hummm—crack!"
 }
 
 [sub_resource type="Resource" id="Resource_3pafd"]

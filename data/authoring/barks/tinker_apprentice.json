@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "我的工具不是这么用的！",
+      "text": "喂！这件工具不是这么使的！",
       "texts": {
-        "en": "That's not how my tools work!"
+        "en": "Hey! That's not how you use that tool!"
       }
     },
     {
       "key": "status:bleed",
-      "text": "手破了，拧不了螺丝。",
+      "text": "手破了……螺丝怎么拧啊？",
       "texts": {
-        "en": "Cut my hand. Can't turn a screw."
+        "en": "Cut my hand... how do I turn a screw now?"
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "status:numb",
-      "text": "手麻了，零件掉了一地。",
+      "text": "手一麻，零件全掉了！",
       "texts": {
-        "en": "My hands are numb. Parts everywhere."
+        "en": "Numb fingers! Dropped the lot!"
       }
     },
     {
       "key": "reaction",
-      "text": "你把什么拆坏了？！",
+      "text": "哪儿响的？我没动那儿啊！",
       "texts": {
-        "en": "What did you break?!"
+        "en": "What made that noise? I didn't touch that bit!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "师傅……对不起……",
       "texts": {
         "en": "Master... I'm sorry..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "这回没多出螺丝。应该能走。",
+      "texts": {
+        "en": "No screws left over this time. Should run."
       }
     }
   ]

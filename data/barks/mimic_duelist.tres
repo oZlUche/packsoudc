@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_x8c2f"]
 script = ExtResource("1_4ncmv")
 key = &"reaction"
-text = "有意思，再来一次？"
+text = "慢些，这招我没看清。"
 texts = {
-"en": "Interesting. Once more?"
+"en": "Slower. I missed that move."
 }
 
 [sub_resource type="Resource" id="Resource_jkbyx"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_p6yyv"]
 script = ExtResource("1_4ncmv")
 key = &"hp_half"
-text = "你比它更会用它。"
+text = "剑路学来了，手劲还差点。"
 texts = {
-"en": "You wield it better than I do."
+"en": "I've got your form. Still short on strength."
 }
 
 [sub_resource type="Resource" id="Resource_agtbt"]
 script = ExtResource("1_4ncmv")
 key = &"hp_low"
-text = "还差……那么一点……"
+text = "还差……哪一步？"
 texts = {
-"en": "Still missing... something..."
+"en": "Which step... did I miss?"
 }
 
 [sub_resource type="Resource" id="Resource_uc0k0"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Only ever... a copy..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_4ncmv")
+key = &"open"
+text = "先请。你不出招，我学什么？"
+texts = {
+"en": "After you. How else am I to learn?"
+}
+
 [resource]
 script = ExtResource("2_0mc3s")
 id = &"mimic_duelist"
-lines = Array[ExtResource("1_4ncmv")]([SubResource("Resource_vsxt5"), SubResource("Resource_vmoys"), SubResource("Resource_x8c2f"), SubResource("Resource_jkbyx"), SubResource("Resource_p6yyv"), SubResource("Resource_agtbt"), SubResource("Resource_uc0k0"), SubResource("Resource_3x328"), SubResource("Resource_75t15")])
+lines = Array[ExtResource("1_4ncmv")]([SubResource("Resource_vsxt5"), SubResource("Resource_vmoys"), SubResource("Resource_x8c2f"), SubResource("Resource_jkbyx"), SubResource("Resource_p6yyv"), SubResource("Resource_agtbt"), SubResource("Resource_uc0k0"), SubResource("Resource_3x328"), SubResource("Resource_75t15"), SubResource("Resource_voice10")])

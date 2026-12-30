@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "盾挡不住这个。",
+      "text": "这东西……怎么挡？",
       "texts": {
-        "en": "A shield can't stop that."
+        "en": "How do I block that?"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "阵脚乱了！",
+      "text": "稳住！盾靠盾！",
       "texts": {
-        "en": "The line is breaking!"
+        "en": "Steady! Shields together!"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "hp_half",
-      "text": "顶住。顶住。",
+      "text": "脚跟站稳，顶住！",
       "texts": {
-        "en": "Hold. Hold."
+        "en": "Dig in. Hold!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "缺口……补上……",
       "texts": {
         "en": "The gap... close it..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "盾后头就是家。你说我退不退？",
+      "texts": {
+        "en": "Home's behind this shield. Think I'll move?"
       }
     }
   ]

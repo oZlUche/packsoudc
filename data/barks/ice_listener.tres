@@ -14,25 +14,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_t4kwe"]
 script = ExtResource("1_a0p5e")
 key = &"status"
-text = "冰还没响，不急。"
+text = "慢着，冰还没开口。"
 texts = {
-"en": "The ice is quiet. No hurry."
+"en": "Wait. The ice hasn't spoken yet."
 }
 
 [sub_resource type="Resource" id="Resource_haugy"]
 script = ExtResource("1_a0p5e")
 key = &"reaction"
-text = "这一声不对。"
+text = "听……刚才那声不对。"
 texts = {
-"en": "That sound is wrong."
+"en": "Shh... that didn't sound right."
 }
 
 [sub_resource type="Resource" id="Resource_j0lnj"]
 script = ExtResource("1_a0p5e")
 key = &"armor_break"
-text = "衣服裂了，冰没裂。"
+text = "裂的是衣服。还好。"
 texts = {
-"en": "My coat is split. The ice is not."
+"en": "Just the coat splitting. Good."
 }
 
 [sub_resource type="Resource" id="Resource_kj64a"]
@@ -75,7 +75,15 @@ texts = {
 "en": "So... it was my side that cracked first..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_a0p5e")
+key = &"open"
+text = "你听见一声，我听见两声。"
+texts = {
+"en": "You hear one crack. I hear two."
+}
+
 [resource]
 script = ExtResource("2_x7kcu")
 id = &"ice_listener"
-lines = Array[ExtResource("1_a0p5e")]([SubResource("Resource_xuutd"), SubResource("Resource_t4kwe"), SubResource("Resource_haugy"), SubResource("Resource_j0lnj"), SubResource("Resource_kj64a"), SubResource("Resource_1k51q"), SubResource("Resource_1x6mj"), SubResource("Resource_2bj1j"), SubResource("Resource_rjuof")])
+lines = Array[ExtResource("1_a0p5e")]([SubResource("Resource_xuutd"), SubResource("Resource_t4kwe"), SubResource("Resource_haugy"), SubResource("Resource_j0lnj"), SubResource("Resource_kj64a"), SubResource("Resource_1k51q"), SubResource("Resource_1x6mj"), SubResource("Resource_2bj1j"), SubResource("Resource_rjuof"), SubResource("Resource_voice10")])

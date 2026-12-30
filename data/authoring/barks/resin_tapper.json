@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "往我身上倒什么？白费，粘不住。",
+      "text": "粘不住。手上全是老胶。",
       "texts": {
-        "en": "Pouring things on me? Won't stick."
+        "en": "Won't stick. Hands are all old resin."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "status:poison",
-      "text": "树都毒不倒我。",
+      "text": "这点毒？我天天跟毒树打交道。",
       "texts": {
-        "en": "Trees have tried worse on me."
+        "en": "That all? I tap poisonous trees every day."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "胶裂了！",
+      "text": "坏了，胶还没干就裂了！",
       "texts": {
-        "en": "The coat cracked!"
+        "en": "Cracked before it even set!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "慢慢流……别急……",
       "texts": {
         "en": "Slow drip... no hurry..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "树上开一道口就够了。你呢？",
+      "texts": {
+        "en": "One cut's enough for a tree. How about you?"
       }
     }
   ]

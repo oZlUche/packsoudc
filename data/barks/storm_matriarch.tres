@@ -6,25 +6,25 @@
 [sub_resource type="Resource" id="Resource_owhkd"]
 script = ExtResource("1_4ylpj")
 key = &"open"
-text = "唳————！"
+text = "唳——！扑啦啦！"
 texts = {
-"en": "Skreeee!"
+"en": "Screee! Whump-whump!"
 }
 
 [sub_resource type="Resource" id="Resource_m5hh3"]
 script = ExtResource("1_4ylpj")
 key = &"status"
-text = "咕……抖开羽毛。"
+text = "咕……羽尖闪过雷光。"
 texts = {
-"en": "Krrk... shakes out her feathers."
+"en": "Krr... sparks skim the wingtips."
 }
 
 [sub_resource type="Resource" id="Resource_yy4f0"]
 script = ExtResource("1_4ylpj")
 key = &"reaction"
-text = "唳！羽毛炸开火花。"
+text = "唳！噼啪！"
 texts = {
-"en": "Skree! Sparks burst from her wings."
+"en": "Screech! Crackle!"
 }
 
 [sub_resource type="Resource" id="Resource_4ok75"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_u1ult"]
 script = ExtResource("1_4ylpj")
 key = &"hp_half"
-text = "唳——！飞得更低了。"
+text = "唳——双翼擦地而过。"
 texts = {
-"en": "Skree! She flies lower."
+"en": "Screee—wings skim the ground."
 }
 
 [sub_resource type="Resource" id="Resource_x7ggc"]
@@ -62,17 +62,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_lvpok"]
 script = ExtResource("1_4ylpj")
 key = &"win"
-text = "唳————"
+text = "唳——"
 texts = {
-"en": "Skreeee"
+"en": "Screee—"
 }
 
 [sub_resource type="Resource" id="Resource_bfpbf"]
 script = ExtResource("1_4ylpj")
 key = &"lose"
-text = "咕…………"
+text = "咕……沙沙。"
 texts = {
-"en": "Krrk......"
+"en": "Krr... rustle."
 }
 
 [resource]

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "轻点，先听它的。",
+      "text": "小声点。它先听见你的。",
       "texts": {
-        "en": "Hush. Listen to it first."
+        "en": "Shh. It heard you first."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "armor_break",
-      "text": "笼子没破就行。",
+      "text": "笼子……还好，没破。",
       "texts": {
-        "en": "As long as the cage holds."
+        "en": "The cage... good, still whole."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "hp_low",
-      "text": "把笼子……放稳……",
+      "text": "别晃……它怕……",
       "texts": {
-        "en": "Set the cage... down gently..."
+        "en": "Don't shake it... you're scaring it..."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "它……怎么不叫了……",
       "texts": {
         "en": "Why... has it stopped singing..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "不怕了。坏人走了。",
+      "texts": {
+        "en": "It's all right. The bad one's gone."
       }
     }
   ]

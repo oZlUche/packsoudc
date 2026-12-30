@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_jo5d4"]
 script = ExtResource("1_sbbvr")
 key = &"open"
-text = "站好。先从件数多的记起。"
+text = "站好。先报姓名，再报件数。"
 texts = {
-"en": "Hold still. We begin with whatever you have most of."
+"en": "Stand still. Name first, then item count."
 }
 
 [sub_resource type="Resource" id="Resource_iare3"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_5bmhq"]
 script = ExtResource("1_sbbvr")
 key = &"reaction"
-text = "这一条没有先例。"
+text = "这得另开一栏。"
 texts = {
-"en": "There is no precedent for this entry."
+"en": "That needs a column of its own."
 }
 
 [sub_resource type="Resource" id="Resource_ode1n"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_2d8et"]
 script = ExtResource("1_sbbvr")
 key = &"hp_half"
-text = "别急，还没记完。"
+text = "慢些，墨还没干。"
 texts = {
-"en": "Patience. The list is not finished."
+"en": "Slow down. The ink's still wet."
 }
 
 [sub_resource type="Resource" id="Resource_2g1r5"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Leave that slot... empty."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_sbbvr")
+key = &"open"
+text = "旧王国的名册上，还缺你一行。"
+texts = {
+"en": "The old Kingdom's register has a line left for you."
+}
+
 [resource]
 script = ExtResource("2_mj86q")
 id = &"archivist"
-lines = Array[ExtResource("1_sbbvr")]([SubResource("Resource_jo5d4"), SubResource("Resource_iare3"), SubResource("Resource_5bmhq"), SubResource("Resource_ode1n"), SubResource("Resource_2d8et"), SubResource("Resource_2g1r5"), SubResource("Resource_sbmqt"), SubResource("Resource_c8coy"), SubResource("Resource_dcy4v")])
+lines = Array[ExtResource("1_sbbvr")]([SubResource("Resource_jo5d4"), SubResource("Resource_iare3"), SubResource("Resource_5bmhq"), SubResource("Resource_ode1n"), SubResource("Resource_2d8et"), SubResource("Resource_2g1r5"), SubResource("Resource_sbmqt"), SubResource("Resource_c8coy"), SubResource("Resource_dcy4v"), SubResource("Resource_voice10")])

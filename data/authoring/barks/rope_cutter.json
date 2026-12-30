@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "手别抖，手别抖……",
+      "text": "手稳点……别割着自己。",
       "texts": {
-        "en": "Steady hands, steady..."
+        "en": "Steady... mind my fingers."
       }
     },
     {
       "key": "reaction",
-      "text": "什么动静？",
+      "text": "哪根绳子断了？",
       "texts": {
-        "en": "What was that?"
+        "en": "Which rope just snapped?"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "山上路滑，你小心点。",
+      "text": "脚底下滑，可别怪我。",
       "texts": {
-        "en": "Slippery up here. Mind yourself."
+        "en": "Slippery up here. Don't blame me."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "该割自己那根的……",
       "texts": {
         "en": "Should've cut my own..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "好绳子。可惜，打的是活结。",
+      "texts": {
+        "en": "Fine rope. Shame about the slipknot."
       }
     }
   ]

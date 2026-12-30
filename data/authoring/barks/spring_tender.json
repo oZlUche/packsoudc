@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "别动我的发条！",
+      "text": "手拿开！刚上好弦！",
       "texts": {
-        "en": "Hands off my spring!"
+        "en": "Hands off! I just wound it!"
       }
     },
     {
       "key": "reaction",
-      "text": "这声不对。",
+      "text": "听这声……有颗齿断了。",
       "texts": {
-        "en": "That sounded wrong."
+        "en": "Hear that? Broken tooth."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "还能再紧一圈。",
+      "text": "半圈……不，还能紧一圈。",
       "texts": {
-        "en": "One more turn in it."
+        "en": "Half a turn... no, a whole turn left."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "停了……",
       "texts": {
         "en": "It stopped..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "旧王国的手艺。上过这么多回弦，分秒不差。",
+      "texts": {
+        "en": "Old Kingdom work. All those windings, still true to the second."
       }
     }
   ]

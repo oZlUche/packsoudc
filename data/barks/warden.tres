@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_vvu8g"]
 script = ExtResource("1_x6mu5")
 key = &"status"
-text = "老实点！"
+text = "手放到我看得见的地方！"
 texts = {
-"en": "Behave!"
+"en": "Hands where I can see them!"
 }
 
 [sub_resource type="Resource" id="Resource_0wpm5"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_wl6la"]
 script = ExtResource("1_x6mu5")
 key = &"status:bleed"
-text = "你等着，这笔要记上。"
+text = "伤了看守，再加一年。"
 texts = {
-"en": "This goes in the record."
+"en": "A year extra for striking a guard."
 }
 
 [sub_resource type="Resource" id="Resource_ndg1f"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_rng7u"]
 script = ExtResource("1_x6mu5")
 key = &"reaction"
-text = "暴动？来人！"
+text = "谁开的牢门？来人！"
 texts = {
-"en": "A riot? Guards!"
+"en": "Who opened the cells? Guards!"
 }
 
 [sub_resource type="Resource" id="Resource_5q4hf"]
@@ -99,7 +99,15 @@ texts = {
 "en": "The keys... leave them..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_x6mu5")
+key = &"open"
+text = "牢里还有空位。你挑一间。"
+texts = {
+"en": "Cells to spare. Pick one."
+}
+
 [resource]
 script = ExtResource("2_h57rc")
 id = &"warden"
-lines = Array[ExtResource("1_x6mu5")]([SubResource("Resource_rs5o2"), SubResource("Resource_vvu8g"), SubResource("Resource_0wpm5"), SubResource("Resource_wl6la"), SubResource("Resource_ndg1f"), SubResource("Resource_rng7u"), SubResource("Resource_5q4hf"), SubResource("Resource_nu418"), SubResource("Resource_n5fsh"), SubResource("Resource_8j486"), SubResource("Resource_jm70s"), SubResource("Resource_7ep1i")])
+lines = Array[ExtResource("1_x6mu5")]([SubResource("Resource_rs5o2"), SubResource("Resource_vvu8g"), SubResource("Resource_0wpm5"), SubResource("Resource_wl6la"), SubResource("Resource_ndg1f"), SubResource("Resource_rng7u"), SubResource("Resource_5q4hf"), SubResource("Resource_nu418"), SubResource("Resource_n5fsh"), SubResource("Resource_8j486"), SubResource("Resource_jm70s"), SubResource("Resource_7ep1i"), SubResource("Resource_voice13")])

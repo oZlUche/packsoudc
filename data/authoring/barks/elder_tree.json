@@ -3,7 +3,7 @@
   "lines": [
     {
       "key": "open",
-      "text": "嘎————吱————",
+      "text": "嘎——吱——",
       "texts": {
         "en": "Creeeak—"
       }
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "噼啪！！",
+      "text": "噼啪！咔嚓！",
       "texts": {
-        "en": "CRACK!"
+        "en": "Crackle! Crack!"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "foe_low",
-      "text": "沙沙沙沙！",
+      "text": "沙沙……呼——",
       "texts": {
-        "en": "Rustle-rustle-rustle!"
+        "en": "Rustle... whoosh—"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "lose",
-      "text": "轰…………",
+      "text": "咔嚓——轰！",
       "texts": {
-        "en": "Thoom......"
+        "en": "Crack—boom!"
       }
     }
   ]

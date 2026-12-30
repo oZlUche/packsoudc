@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "咕噜噜噜————！",
+      "text": "咕噜——咕隆！",
       "texts": {
-        "en": "GLUUUUB—!"
+        "en": "Glurrp—glooomp!"
       }
     },
     {
@@ -24,16 +24,16 @@
     },
     {
       "key": "hp_low",
-      "text": "噗嗤……噗……",
+      "text": "噗嗤……啪叽。",
       "texts": {
-        "en": "Pfft... plop..."
+        "en": "Squelch... splat."
       }
     },
     {
       "key": "foe_low",
-      "text": "咕叽————！",
+      "text": "咕叽——！",
       "texts": {
-        "en": "SQUIIISH—!"
+        "en": "Schlooorp!"
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "lose",
-      "text": "啪嗒…………",
+      "text": "啪嗒……哗啦。",
       "texts": {
-        "en": "Splaaat........."
+        "en": "Plop... splosh."
       }
     }
   ]

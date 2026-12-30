@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_glcwv"]
 script = ExtResource("1_6vkvx")
 key = &"status"
-text = "从门缝里进来了！"
+text = "堵住门缝！快！"
 texts = {
-"en": "It's coming through the crack!"
+"en": "Seal the gap! Quick!"
 }
 
 [sub_resource type="Resource" id="Resource_kp6qb"]
 script = ExtResource("1_6vkvx")
 key = &"reaction"
-text = "门外头炸了？"
+text = "谁在外头砸门？！"
 texts = {
-"en": "Did something blow up out there?"
+"en": "Who's pounding on the door?!"
 }
 
 [sub_resource type="Resource" id="Resource_ur33n"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_arewj"]
 script = ExtResource("1_6vkvx")
 key = &"hp_half"
-text = "别推了，要倒了。"
+text = "顶住……再顶一会儿。"
 texts = {
-"en": "Stop pushing, it's going."
+"en": "Hold it... just a little longer."
 }
 
 [sub_resource type="Resource" id="Resource_0oito"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Door's... open."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_6vkvx")
+key = &"open"
+text = "客满了！去敲下一家！"
+texts = {
+"en": "No room! Try the next door!"
+}
+
 [resource]
 script = ExtResource("2_xcxs7")
 id = &"door_jammer"
-lines = Array[ExtResource("1_6vkvx")]([SubResource("Resource_gpffi"), SubResource("Resource_glcwv"), SubResource("Resource_kp6qb"), SubResource("Resource_ur33n"), SubResource("Resource_arewj"), SubResource("Resource_0oito"), SubResource("Resource_biy3j"), SubResource("Resource_fp141"), SubResource("Resource_d6la3")])
+lines = Array[ExtResource("1_6vkvx")]([SubResource("Resource_gpffi"), SubResource("Resource_glcwv"), SubResource("Resource_kp6qb"), SubResource("Resource_ur33n"), SubResource("Resource_arewj"), SubResource("Resource_0oito"), SubResource("Resource_biy3j"), SubResource("Resource_fp141"), SubResource("Resource_d6la3"), SubResource("Resource_voice10")])

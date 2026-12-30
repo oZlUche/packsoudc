@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "叮。",
+      "text": "叮铃。呜？",
       "texts": {
-        "en": "Ding."
+        "en": "Ting-a-ling. Arf?"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "hp_half",
-      "text": "叮……咕噜。",
+      "text": "叮……咕噜咕噜。",
       "texts": {
-        "en": "Ding... glub."
+        "en": "Ting... glug, glug."
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "foe_low",
-      "text": "呜——叮！",
+      "text": "呜——叮铃铃！",
       "texts": {
-        "en": "Aroooo, ding!"
+        "en": "Aroo—jingle-jingle!"
       }
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "key": "lose",
-      "text": "…………",
+      "text": "叮……",
       "texts": {
-        "en": "..."
+        "en": "Ting..."
       }
     }
   ]

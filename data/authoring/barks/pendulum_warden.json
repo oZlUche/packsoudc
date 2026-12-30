@@ -10,23 +10,23 @@
     },
     {
       "key": "status",
-      "text": "嗒……呼。摆幅偏了。",
+      "text": "嗒……呼。偏了半寸。",
       "texts": {
-        "en": "Tock... swish. Swing is off."
+        "en": "Tick... swish. Half an inch off."
       }
     },
     {
       "key": "status:numb",
-      "text": "嗒嗒嗒嗒。摆锤失控。",
+      "text": "嗒嗒嗒——呼！",
       "texts": {
-        "en": "Tock-tock-tock-tock. Pendulum loose."
+        "en": "Tickticktick—swish!"
       }
     },
     {
       "key": "reaction",
-      "text": "铛——！摆杆震颤！",
+      "text": "铛——嗡……",
       "texts": {
-        "en": "CLANG! Rod shuddering!"
+        "en": "Clang—hummm..."
       }
     },
     {
@@ -38,16 +38,16 @@
     },
     {
       "key": "hp_half",
-      "text": "呼——咯吱。支轴松了。",
+      "text": "呼——咯吱。",
       "texts": {
-        "en": "Swish. Creak. Pivot loosened."
+        "en": "Swish—creak."
       }
     },
     {
       "key": "hp_low",
-      "text": "呼……………嗒。",
+      "text": "呼……嗒。",
       "texts": {
-        "en": "Swish......... tock."
+        "en": "Swish... tick."
       }
     },
     {
@@ -66,9 +66,9 @@
     },
     {
       "key": "lose",
-      "text": "呼…………哐。",
+      "text": "呼——哐！",
       "texts": {
-        "en": "Swish...... clang."
+        "en": "Swish—crash!"
       }
     }
   ]

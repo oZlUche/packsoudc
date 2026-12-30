@@ -24,16 +24,16 @@
     },
     {
       "key": "status:chill",
-      "text": "好冷……咒语念不出来。",
+      "text": "牙直打架……念错了！",
       "texts": {
-        "en": "So cold... I can't say the words."
+        "en": "Teeth chattering... wrong word!"
       }
     },
     {
       "key": "status:numb",
-      "text": "手麻了，画不了符。",
+      "text": "手麻了，符画反了！",
       "texts": {
-        "en": "My hand's numb. I can't draw the sign."
+        "en": "Fingers numb! Drew it backwards!"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "hp_half",
-      "text": "别过来！我真的会放！",
+      "text": "别过来！我真要念了！",
       "texts": {
-        "en": "Stay back! I'll really cast it!"
+        "en": "Stay back! I'll say the words!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "早知道……多背几页。",
       "texts": {
         "en": "Should have... studied more pages."
+      }
+    },
+    {
+      "key": "win",
+      "text": "老师！这回看见了吗？",
+      "texts": {
+        "en": "Master! Did you see that one?"
       }
     }
   ]

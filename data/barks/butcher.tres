@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_l725t"]
 script = ExtResource("1_frrhl")
 key = &"status"
-text = "肉坏了就不好卖了。"
+text = "别坏了这身好肉。"
 texts = {
-"en": "Spoiled meat won't sell."
+"en": "Don't spoil a good cut."
 }
 
 [sub_resource type="Resource" id="Resource_vv7s2"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_j11l5"]
 script = ExtResource("1_frrhl")
 key = &"reaction"
-text = "案板都震歪了。"
+text = "轻点！案板都歪了。"
 texts = {
-"en": "You've knocked my block askew."
+"en": "Easy! You've knocked my block crooked."
 }
 
 [sub_resource type="Resource" id="Resource_lnbn5"]
@@ -70,9 +70,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_js1iu"]
 script = ExtResource("1_frrhl")
 key = &"hp_low"
-text = "今天……要关门了。"
+text = "今天……得早些收摊了。"
 texts = {
-"en": "Shop's... closing today."
+"en": "Closing up... early today."
 }
 
 [sub_resource type="Resource" id="Resource_8p5u1"]
@@ -99,7 +99,15 @@ texts = {
 "en": "The knife... wasn't sharp yet..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_frrhl")
+key = &"open"
+text = "瘦了点。也行。"
+texts = {
+"en": "A little lean. You'll do."
+}
+
 [resource]
 script = ExtResource("2_w23op")
 id = &"butcher"
-lines = Array[ExtResource("1_frrhl")]([SubResource("Resource_vl2yd"), SubResource("Resource_l725t"), SubResource("Resource_vv7s2"), SubResource("Resource_5p73p"), SubResource("Resource_gggfd"), SubResource("Resource_j11l5"), SubResource("Resource_lnbn5"), SubResource("Resource_25i8b"), SubResource("Resource_js1iu"), SubResource("Resource_8p5u1"), SubResource("Resource_fyjut"), SubResource("Resource_7dumf")])
+lines = Array[ExtResource("1_frrhl")]([SubResource("Resource_vl2yd"), SubResource("Resource_l725t"), SubResource("Resource_vv7s2"), SubResource("Resource_5p73p"), SubResource("Resource_gggfd"), SubResource("Resource_j11l5"), SubResource("Resource_lnbn5"), SubResource("Resource_25i8b"), SubResource("Resource_js1iu"), SubResource("Resource_8p5u1"), SubResource("Resource_fyjut"), SubResource("Resource_7dumf"), SubResource("Resource_voice13")])

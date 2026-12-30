@@ -10,16 +10,16 @@
     },
     {
       "key": "reaction",
-      "text": "冰上也有一下。",
+      "text": "你听，冰上也响了一声。",
       "texts": {
-        "en": "The ice took one too."
+        "en": "Listen. A knock from above, too."
       }
     },
     {
       "key": "hp_half",
-      "text": "你那边冷吗。",
+      "text": "你那边……也冷吗？",
       "texts": {
-        "en": "Is it cold on your side?"
+        "en": "Is it cold... on your side too?"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "foe_low",
-      "text": "慢一点，我跟不上。",
+      "text": "等等我……你走得太快了。",
       "texts": {
-        "en": "Slower. I can't keep up."
+        "en": "Wait for me... you're too fast."
       }
     },
     {
@@ -48,6 +48,13 @@
       "text": "灯……先灭的是我这盏。",
       "texts": {
         "en": "The lamp... mine went out first."
+      }
+    },
+    {
+      "key": "open",
+      "text": "抬一下手。……看，我也会。",
+      "texts": {
+        "en": "Raise a hand. ...See? I can do it too."
       }
     }
   ]

@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_475dm"]
 script = ExtResource("1_wuvt8")
 key = &"status:poison"
-text = "符可不管这个！"
+text = "卖符的没提过这个！"
 texts = {
-"en": "The charm doesn't cover this!"
+"en": "The fellow who sold me this charm never mentioned that!"
 }
 
 [sub_resource type="Resource" id="Resource_6jsqj"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_mr25f"]
 script = ExtResource("1_wuvt8")
 key = &"reaction"
-text = "这是冲着我的符来的？"
+text = "怎么偏冲着符来？"
 texts = {
-"en": "Is that aimed at my charm?"
+"en": "Why go for the charm?"
 }
 
 [sub_resource type="Resource" id="Resource_pdg2p"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_gujpb"]
 script = ExtResource("1_wuvt8")
 key = &"hp_half"
-text = "再撑一会儿，符会显灵的。"
+text = "再等等……神总得听见吧？"
 texts = {
-"en": "Hold on. The charm will answer."
+"en": "Just a moment... surely the gods can hear me?"
 }
 
 [sub_resource type="Resource" id="Resource_ectnw"]
@@ -99,7 +99,15 @@ texts = {
 "en": "So... it was only paper."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_wuvt8")
+key = &"open"
+text = "这张符，我花了整月的军饷。"
+texts = {
+"en": "This charm cost me a month's pay."
+}
+
 [resource]
 script = ExtResource("2_js8hp")
 id = &"shieldbearer"
-lines = Array[ExtResource("1_wuvt8")]([SubResource("Resource_bp1gv"), SubResource("Resource_47rc7"), SubResource("Resource_475dm"), SubResource("Resource_6jsqj"), SubResource("Resource_fertn"), SubResource("Resource_mr25f"), SubResource("Resource_pdg2p"), SubResource("Resource_gujpb"), SubResource("Resource_ectnw"), SubResource("Resource_i870e"), SubResource("Resource_ulwgt"), SubResource("Resource_pyme2")])
+lines = Array[ExtResource("1_wuvt8")]([SubResource("Resource_bp1gv"), SubResource("Resource_47rc7"), SubResource("Resource_475dm"), SubResource("Resource_6jsqj"), SubResource("Resource_fertn"), SubResource("Resource_mr25f"), SubResource("Resource_pdg2p"), SubResource("Resource_gujpb"), SubResource("Resource_ectnw"), SubResource("Resource_i870e"), SubResource("Resource_ulwgt"), SubResource("Resource_pyme2"), SubResource("Resource_voice13")])

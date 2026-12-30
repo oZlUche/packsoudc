@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "更多！再来！",
+      "text": "就这点力气？再来！",
       "texts": {
-        "en": "More! Again!"
+        "en": "That's all? Again!"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "好响！再来一次！",
+      "text": "哈哈！响得像北境的雷！",
       "texts": {
-        "en": "Loud! Do it again!"
+        "en": "Ha! Loud as northern thunder!"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "hp_half",
-      "text": "疼得好！",
+      "text": "好疼！痛快！",
       "texts": {
-        "en": "Good pain!"
+        "en": "That hurt! Beautiful!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "终于……安静了……",
       "texts": {
         "en": "Quiet... at last..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "蛮神在上，今天可别让我白来！",
+      "texts": {
+        "en": "O Brute, give me a fight worth the walk!"
       }
     }
   ]

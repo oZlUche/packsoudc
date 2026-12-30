@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "别动，我看看你漏不漏。",
+      "text": "别动，让我看看网眼够不够小。",
       "texts": {
-        "en": "Hold still. Let me see where you leak."
+        "en": "Hold still. Let's see if the mesh will hold you."
       }
     },
     {
@@ -31,23 +31,23 @@
     },
     {
       "key": "reaction",
-      "text": "又破一个洞！",
+      "text": "刚补的地方又破了！",
       "texts": {
-        "en": "Another hole!"
+        "en": "Right through my patch!"
       }
     },
     {
       "key": "armor_break",
-      "text": "破了，回头补。",
+      "text": "破就破了，回头再补。",
       "texts": {
-        "en": "Torn. I'll mend it later."
+        "en": "Let it tear. I'll mend it later."
       }
     },
     {
       "key": "hp_half",
-      "text": "线不够了。",
+      "text": "线不够……拆哪头好？",
       "texts": {
-        "en": "Running out of twine."
+        "en": "Short on twine... which end can I spare?"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "漏了……全漏了……",
       "texts": {
         "en": "Leaking... all of it..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "这网跟了我十年，原来的线一根没剩。",
+      "texts": {
+        "en": "Had this net ten years. Not one original thread left."
       }
     }
   ]

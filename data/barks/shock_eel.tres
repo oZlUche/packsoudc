@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_aivir"]
 script = ExtResource("1_7vrvu")
 key = &"open"
-text = "滋……滋滋……"
+text = "咕噜……滋滋！"
 texts = {
-"en": "Bzz... bzzt..."
+"en": "Bubble... bzzzt!"
 }
 
 [sub_resource type="Resource" id="Resource_gl5gr"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_nclnu"]
 script = ExtResource("1_7vrvu")
 key = &"reaction"
-text = "滋啦啦啦——！"
+text = "滋啦——啪！"
 texts = {
-"en": "BZZZAAAT!"
+"en": "Zzzap—pop!"
 }
 
 [sub_resource type="Resource" id="Resource_jqya8"]
@@ -46,17 +46,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_pm0oy"]
 script = ExtResource("1_7vrvu")
 key = &"hp_low"
-text = "滋…………噗。"
+text = "滋……噗。"
 texts = {
-"en": "Bzz...... blp."
+"en": "Zzt... puff."
 }
 
 [sub_resource type="Resource" id="Resource_j71st"]
 script = ExtResource("1_7vrvu")
 key = &"foe_low"
-text = "滋滋滋滋滋！"
+text = "滋滋——噼啪！"
 texts = {
-"en": "Bzzzzzzzt!"
+"en": "Zzzzt—crack!"
 }
 
 [sub_resource type="Resource" id="Resource_w8cct"]
@@ -70,9 +70,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_m6to0"]
 script = ExtResource("1_7vrvu")
 key = &"lose"
-text = "噗…………"
+text = "噗……"
 texts = {
-"en": "Blp......"
+"en": "Puff..."
 }
 
 [resource]

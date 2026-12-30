@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_lvkkv"]
 script = ExtResource("1_gc7iw")
 key = &"open"
-text = "嘎吱。"
+text = "嘎吱。咚。"
 texts = {
-"en": "Creak."
+"en": "Creak. Thump."
 }
 
 [sub_resource type="Resource" id="Resource_gp71u"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_5deb6"]
 script = ExtResource("1_gc7iw")
 key = &"hp_half"
-text = "嘎……吱……"
+text = "嘎……吱。咚。"
 texts = {
-"en": "Creeeak..."
+"en": "Cree... ak. Thump."
 }
 
 [sub_resource type="Resource" id="Resource_2dtf2"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_7q3sb"]
 script = ExtResource("1_gc7iw")
 key = &"win"
-text = "咚。"
+text = "咚。簌簌。"
 texts = {
-"en": "Thud."
+"en": "Thump. Rustle."
 }
 
 [sub_resource type="Resource" id="Resource_gkbw7"]
 script = ExtResource("1_gc7iw")
 key = &"lose"
-text = "…………"
+text = "（树根慢慢扎进土里）"
 texts = {
-"en": "..."
+"en": "(Roots slowly sink into the earth.)"
 }
 
 [resource]

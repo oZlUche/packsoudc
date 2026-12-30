@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "包这么空，是等我来装？",
+      "text": "背着空包来抢我的生意？",
       "texts": {
-        "en": "Such an empty pack. Saving room for me?"
+        "en": "Come with an empty bag to take my trade?"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "船又响了？",
+      "text": "这声响……船底又破了？",
       "texts": {
-        "en": "Was that the ship?"
+        "en": "Was that the hull giving way again?"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "你比船板硬。",
+      "text": "船板都没你难拆。",
       "texts": {
-        "en": "You're tougher than deck planks."
+        "en": "I've pried ship planks loose easier."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "让别人来捞我吧……",
       "texts": {
         "en": "Someone else can fish me out..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "船上写着谁的名，沉了都归海。",
+      "texts": {
+        "en": "Whatever name's on the hull, a sunken ship belongs to the sea."
       }
     }
   ]

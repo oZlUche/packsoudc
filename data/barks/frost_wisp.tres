@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_fvulg"]
 script = ExtResource("1_ov4xr")
 key = &"open"
-text = "叮……"
+text = "叮……叮。"
 texts = {
-"en": "Tink..."
+"en": "Ting... ting."
 }
 
 [sub_resource type="Resource" id="Resource_hb0m2"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_erf86"]
 script = ExtResource("1_ov4xr")
 key = &"hp_half"
-text = "叮、叮……"
+text = "叮、咔……"
 texts = {
-"en": "Tink, tink..."
+"en": "Ting, crack..."
 }
 
 [sub_resource type="Resource" id="Resource_jhu0s"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_m3ml3"]
 script = ExtResource("1_ov4xr")
 key = &"lose"
-text = "哗啦。"
+text = "叮——哗啦。"
 texts = {
-"en": "Clatter."
+"en": "Ting—shatter."
 }
 
 [resource]

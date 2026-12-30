@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_ejb50"]
 script = ExtResource("1_ut03e")
 key = &"status:numb"
-text = "手麻了，锤子要脱手。"
+text = "手麻了……握紧，握紧！"
 texts = {
-"en": "Hand's numb. Losing my grip."
+"en": "Hand's gone numb... Hold on, hold on!"
 }
 
 [sub_resource type="Resource" id="Resource_oworf"]
@@ -54,25 +54,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_rreae"]
 script = ExtResource("1_ut03e")
 key = &"armor_break"
-text = "没甲，照样砸你。"
+text = "甲没了，锤子还在！"
 texts = {
-"en": "No armor. I'll crush you anyway."
+"en": "Armor's gone. Still got my hammer!"
 }
 
 [sub_resource type="Resource" id="Resource_i0mw0"]
 script = ExtResource("1_ut03e")
 key = &"hp_half"
-text = "两锤的事。"
+text = "……两锤的事。"
 texts = {
-"en": "Two swings, then."
+"en": "...Two swings, then."
 }
 
 [sub_resource type="Resource" id="Resource_3hnpl"]
 script = ExtResource("1_ut03e")
 key = &"hp_low"
-text = "锤子……太沉了……"
+text = "这锤子……有这么沉吗……"
 texts = {
-"en": "The hammer... too heavy..."
+"en": "Was this hammer... always so heavy...?"
 }
 
 [sub_resource type="Resource" id="Resource_iedj6"]

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "你身上的，我看着都能卖钱。",
+      "text": "好东西啊。连你那身破布都能卖。",
       "texts": {
-        "en": "Everything on you looks like coin to me."
+        "en": "Lovely. Even those rags will fetch something."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "reaction",
-      "text": "炸了？炸了就卖不出去了！",
+      "text": "碎成这样……只能按斤卖了！",
       "texts": {
-        "en": "It blew up? Can't sell it now!"
+        "en": "In bits like that? I'll have to sell it by weight!"
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "hp_half",
-      "text": "疼……不过见过更疼的。",
+      "text": "疼……比捡到空袋子还疼。",
       "texts": {
-        "en": "Hurts... I've had worse."
+        "en": "Hurts... worse than finding an empty sack."
       }
     },
     {
@@ -76,6 +76,13 @@
       "text": "我的口袋……别翻……",
       "texts": {
         "en": "My sack... don't dig through it..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "帝国不要的，够我吃一辈子。",
+      "texts": {
+        "en": "I could live forever on what the Empire throws away."
       }
     }
   ]

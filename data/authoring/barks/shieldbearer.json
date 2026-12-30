@@ -17,9 +17,9 @@
     },
     {
       "key": "status:poison",
-      "text": "符可不管这个！",
+      "text": "卖符的没提过这个！",
       "texts": {
-        "en": "The charm doesn't cover this!"
+        "en": "The fellow who sold me this charm never mentioned that!"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "这是冲着我的符来的？",
+      "text": "怎么偏冲着符来？",
       "texts": {
-        "en": "Is that aimed at my charm?"
+        "en": "Why go for the charm?"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "hp_half",
-      "text": "再撑一会儿，符会显灵的。",
+      "text": "再等等……神总得听见吧？",
       "texts": {
-        "en": "Hold on. The charm will answer."
+        "en": "Just a moment... surely the gods can hear me?"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "原来……只是张纸。",
       "texts": {
         "en": "So... it was only paper."
+      }
+    },
+    {
+      "key": "open",
+      "text": "这张符，我花了整月的军饷。",
+      "texts": {
+        "en": "This charm cost me a month's pay."
       }
     }
   ]

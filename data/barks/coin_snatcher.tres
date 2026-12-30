@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_rmy2w"]
 script = ExtResource("1_0oef4")
 key = &"status"
-text = "别、别脏了我的手！"
+text = "手！我靠这双手吃饭！"
 texts = {
-"en": "Not my hands!"
+"en": "My hands! That's my living!"
 }
 
 [sub_resource type="Resource" id="Resource_v0s80"]
 script = ExtResource("1_0oef4")
 key = &"reaction"
-text = "什么声音？钱袋响？"
+text = "什么响？是钱袋吗？"
 texts = {
-"en": "That noise... was it a purse?"
+"en": "That jingle... a purse?"
 }
 
 [sub_resource type="Resource" id="Resource_kfw74"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_uo1qg"]
 script = ExtResource("1_0oef4")
 key = &"foe_low"
-text = "别躺下，兜还没翻完。"
+text = "别倒啊，另一边兜还没翻呢。"
 texts = {
-"en": "Stay up, I'm not done with your pockets."
+"en": "Stay up! I haven't tried the other pocket."
 }
 
 [sub_resource type="Resource" id="Resource_80fly"]
@@ -75,7 +75,15 @@ texts = {
 "en": "That's... all of it."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_0oef4")
+key = &"open"
+text = "别紧张，我只借点零钱。"
+texts = {
+"en": "Relax. Just borrowing a little change."
+}
+
 [resource]
 script = ExtResource("2_lp3ad")
 id = &"coin_snatcher"
-lines = Array[ExtResource("1_0oef4")]([SubResource("Resource_8p2r5"), SubResource("Resource_rmy2w"), SubResource("Resource_v0s80"), SubResource("Resource_kfw74"), SubResource("Resource_gyihr"), SubResource("Resource_srbrk"), SubResource("Resource_uo1qg"), SubResource("Resource_80fly"), SubResource("Resource_28h3v")])
+lines = Array[ExtResource("1_0oef4")]([SubResource("Resource_8p2r5"), SubResource("Resource_rmy2w"), SubResource("Resource_v0s80"), SubResource("Resource_kfw74"), SubResource("Resource_gyihr"), SubResource("Resource_srbrk"), SubResource("Resource_uo1qg"), SubResource("Resource_80fly"), SubResource("Resource_28h3v"), SubResource("Resource_voice10")])

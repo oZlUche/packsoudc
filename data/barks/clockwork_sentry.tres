@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_08lny"]
 script = ExtResource("1_xxttn")
 key = &"status"
-text = "咯吱——轴承卡涩。"
+text = "咯吱——咔。"
 texts = {
-"en": "Creeak. Bearing binding."
+"en": "Creeeak—click."
 }
 
 [sub_resource type="Resource" id="Resource_w8no7"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_i5324"]
 script = ExtResource("1_xxttn")
 key = &"reaction"
-text = "咔咔咔咔！齿轮打滑！"
+text = "咔咔咔——空转。"
 texts = {
-"en": "Clk-clk-clk-clk! Gears slipping!"
+"en": "Clack-clack-clack—spinning free."
 }
 
 [sub_resource type="Resource" id="Resource_nhw81"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_kv4tp"]
 script = ExtResource("1_xxttn")
 key = &"hp_half"
-text = "嗒、嗒……嗒。走慢了。"
+text = "嗒、嗒……嗒。"
 texts = {
-"en": "Tick, tick... tick. Running slow."
+"en": "Tick, tick... tick."
 }
 
 [sub_resource type="Resource" id="Resource_3b53t"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_gm7i0"]
 script = ExtResource("1_xxttn")
 key = &"foe_low"
-text = "嗒嗒嗒嗒嗒。"
+text = "嗒嗒嗒——咔！"
 texts = {
-"en": "Tick-tick-tick-tick-tick."
+"en": "Tick-tick-tick—snap!"
 }
 
 [sub_resource type="Resource" id="Resource_end7g"]

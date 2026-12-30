@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "从门缝里进来了！",
+      "text": "堵住门缝！快！",
       "texts": {
-        "en": "It's coming through the crack!"
+        "en": "Seal the gap! Quick!"
       }
     },
     {
       "key": "reaction",
-      "text": "门外头炸了？",
+      "text": "谁在外头砸门？！",
       "texts": {
-        "en": "Did something blow up out there?"
+        "en": "Who's pounding on the door?!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "别推了，要倒了。",
+      "text": "顶住……再顶一会儿。",
       "texts": {
-        "en": "Stop pushing, it's going."
+        "en": "Hold it... just a little longer."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "门……给你开着。",
       "texts": {
         "en": "Door's... open."
+      }
+    },
+    {
+      "key": "open",
+      "text": "客满了！去敲下一家！",
+      "texts": {
+        "en": "No room! Try the next door!"
       }
     }
   ]

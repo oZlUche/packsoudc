@@ -14,41 +14,41 @@ texts = {
 [sub_resource type="Resource" id="Resource_o0vcr"]
 script = ExtResource("1_usv70")
 key = &"status"
-text = "这货我没验过。"
+text = "这批货谁验的？"
 texts = {
-"en": "I never inspected this cargo."
+"en": "Who inspected this batch?"
 }
 
 [sub_resource type="Resource" id="Resource_50jk0"]
 script = ExtResource("1_usv70")
 key = &"status:poison"
-text = "我也卖这个。你这批不纯。"
+text = "这毒我也卖。你这瓶兑了水。"
 texts = {
-"en": "I sell this too. Your batch is cut."
+"en": "I sell that poison too. Yours is watered down."
 }
 
 [sub_resource type="Resource" id="Resource_edxq4"]
 script = ExtResource("1_usv70")
 key = &"status:scorch"
-text = "货！货要烧着了！"
+text = "别烧货！那可是我的家底！"
 texts = {
-"en": "The cargo! It'll catch!"
+"en": "Not the goods! That's everything I own!"
 }
 
 [sub_resource type="Resource" id="Resource_m5g6c"]
 script = ExtResource("1_usv70")
 key = &"reaction"
-text = "这一手，开个价？"
+text = "这一手……卖不卖？"
 texts = {
-"en": "That trick. Name a price?"
+"en": "That trick... is it for sale?"
 }
 
 [sub_resource type="Resource" id="Resource_30q1j"]
 script = ExtResource("1_usv70")
 key = &"armor_break"
-text = "夹层露出来了。"
+text = "坏了，夹层露出来了！"
 texts = {
-"en": "There goes the false lining."
+"en": "Damn. You can see the false bottom!"
 }
 
 [sub_resource type="Resource" id="Resource_d416l"]
@@ -91,7 +91,15 @@ texts = {
 "en": "The ledger... burn it..."
 }
 
+[sub_resource type="Resource" id="Resource_voice12"]
+script = ExtResource("1_usv70")
+key = &"open"
+text = "军团查货，你也查？"
+texts = {
+"en": "The Legion checks my cargo. You too?"
+}
+
 [resource]
 script = ExtResource("2_i7hc7")
 id = &"smuggler"
-lines = Array[ExtResource("1_usv70")]([SubResource("Resource_yfc2q"), SubResource("Resource_o0vcr"), SubResource("Resource_50jk0"), SubResource("Resource_edxq4"), SubResource("Resource_m5g6c"), SubResource("Resource_30q1j"), SubResource("Resource_d416l"), SubResource("Resource_i0llh"), SubResource("Resource_fltke"), SubResource("Resource_h6uye"), SubResource("Resource_oxpk0")])
+lines = Array[ExtResource("1_usv70")]([SubResource("Resource_yfc2q"), SubResource("Resource_o0vcr"), SubResource("Resource_50jk0"), SubResource("Resource_edxq4"), SubResource("Resource_m5g6c"), SubResource("Resource_30q1j"), SubResource("Resource_d416l"), SubResource("Resource_i0llh"), SubResource("Resource_fltke"), SubResource("Resource_h6uye"), SubResource("Resource_oxpk0"), SubResource("Resource_voice12")])

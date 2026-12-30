@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "呼————轰！",
+      "text": "呼——轰！",
       "texts": {
-        "en": "Whoooo— FWOOM!"
+        "en": "Whoosh—boom!"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "呼……呼……",
+      "text": "呼……噼啪。",
       "texts": {
-        "en": "Fwoo... fwoo..."
+        "en": "Fwoof... crackle."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "foe_low",
-      "text": "轰！轰！",
+      "text": "轰！呼——轰！",
       "texts": {
-        "en": "Fwoom! Fwoom!"
+        "en": "Boom! Whoosh—boom!"
       }
     },
     {

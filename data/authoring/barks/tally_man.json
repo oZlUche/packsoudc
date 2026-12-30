@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "别打岔，数乱了。",
+      "text": "别打岔！又得从一数起。",
       "texts": {
-        "en": "Don't. I'll lose count."
+        "en": "Don't interrupt! Back to one again."
       }
     },
     {
       "key": "reaction",
-      "text": "这个算不算一下？",
+      "text": "刚才那下……算几下？",
       "texts": {
-        "en": "Does that count as one?"
+        "en": "That one... how many was that?"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "hp_low",
-      "text": "还差……几下来着？",
+      "text": "还差……三？不，四……",
       "texts": {
-        "en": "How many... were left?"
+        "en": "Still... three? No, four..."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "数错了……",
       "texts": {
         "en": "Miscounted..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "你数脚步。我数心跳。",
+      "texts": {
+        "en": "You count steps. I count heartbeats."
       }
     }
   ]

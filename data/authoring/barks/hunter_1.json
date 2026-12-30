@@ -17,9 +17,9 @@
     },
     {
       "key": "open_lost",
-      "text": "上回是我大意。这回不会了。",
+      "text": "上回跟丢了。这回我走你前头。",
       "texts": {
-        "en": "I was careless last time. Not again."
+        "en": "Lost your trail last time. Got ahead of you this time."
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "status",
-      "text": "……小把戏。",
+      "text": "这招，留给新手吧。",
       "texts": {
-        "en": "...Tricks."
+        "en": "Save that trick for a novice."
       }
     },
     {
@@ -77,16 +77,16 @@
     {
       "key": "status:bleed",
       "when": "weak",
-      "text": "止不住了……",
+      "text": "一路都是血……这回是我的。",
       "texts": {
-        "en": "It won't stop..."
+        "en": "A trail of blood... mine this time."
       }
     },
     {
       "key": "status:scorch",
-      "text": "烫！",
+      "text": "烫！又得补斗篷。",
       "texts": {
-        "en": "Hot!"
+        "en": "Hot! Another patch for the cloak."
       }
     },
     {
@@ -105,16 +105,16 @@
     },
     {
       "key": "reaction",
-      "text": "什么东西炸了？",
+      "text": "这动静，半座山都听见了。",
       "texts": {
-        "en": "What just went off?"
+        "en": "Half the mountain heard that."
       }
     },
     {
       "key": "armor_break",
-      "text": "甲碎了。无所谓，我本来就不靠它。",
+      "text": "没这身甲，追你还快些。",
       "texts": {
-        "en": "Armor's gone. No matter, I never leaned on it."
+        "en": "I'll be faster without the armor."
       }
     },
     {
@@ -150,6 +150,20 @@
       "text": "下一个……会替我追上你。",
       "texts": {
         "en": "The next one... will catch you for me."
+      }
+    },
+    {
+      "key": "open",
+      "text": "你绕了三圈。我在这儿等了三圈。",
+      "texts": {
+        "en": "Three laps you made. I waited here for all three."
+      }
+    },
+    {
+      "key": "open_lost:poison",
+      "text": "那天我爬回去的。你那瓶毒，够劲。",
+      "texts": {
+        "en": "I crawled home that day. Quite a brew you had."
       }
     }
   ]

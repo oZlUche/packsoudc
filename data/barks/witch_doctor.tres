@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_v3wc4"]
 script = ExtResource("1_3npht")
 key = &"status"
-text = "邪祟上身了。"
+text = "有东西跟在我背后。"
 texts = {
-"en": "A foul thing has got in."
+"en": "Something's at my back."
 }
 
 [sub_resource type="Resource" id="Resource_cf8d0"]
@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_s1bdw"]
 script = ExtResource("1_3npht")
 key = &"status:bleed"
-text = "血不能白流，得接着。"
+text = "别让血落地，拿碗来！"
 texts = {
-"en": "Blood must not be wasted. Catch it."
+"en": "Don't spill it on the ground! A bowl!"
 }
 
 [sub_resource type="Resource" id="Resource_ttjnr"]
 script = ExtResource("1_3npht")
 key = &"status:scorch"
-text = "火克我的草药！"
+text = "我的草药！快灭火！"
 texts = {
-"en": "Fire ruins my herbs!"
+"en": "My herbs! Put it out!"
 }
 
 [sub_resource type="Resource" id="Resource_dm0io"]
@@ -99,7 +99,15 @@ texts = {
 "en": "The bones... lied to me..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_3npht")
+key = &"open"
+text = "怪了。今天两把骨头，说的都是你。"
+texts = {
+"en": "Strange. Two casts today. Both spoke of you."
+}
+
 [resource]
 script = ExtResource("2_17x5b")
 id = &"witch_doctor"
-lines = Array[ExtResource("1_3npht")]([SubResource("Resource_ct8xj"), SubResource("Resource_v3wc4"), SubResource("Resource_cf8d0"), SubResource("Resource_s1bdw"), SubResource("Resource_ttjnr"), SubResource("Resource_dm0io"), SubResource("Resource_nnpmh"), SubResource("Resource_0flvu"), SubResource("Resource_cqphw"), SubResource("Resource_i7kxr"), SubResource("Resource_rvowu"), SubResource("Resource_887g7")])
+lines = Array[ExtResource("1_3npht")]([SubResource("Resource_ct8xj"), SubResource("Resource_v3wc4"), SubResource("Resource_cf8d0"), SubResource("Resource_s1bdw"), SubResource("Resource_ttjnr"), SubResource("Resource_dm0io"), SubResource("Resource_nnpmh"), SubResource("Resource_0flvu"), SubResource("Resource_cqphw"), SubResource("Resource_i7kxr"), SubResource("Resource_rvowu"), SubResource("Resource_887g7"), SubResource("Resource_voice13")])

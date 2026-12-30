@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "咯吱——轴承卡涩。",
+      "text": "咯吱——咔。",
       "texts": {
-        "en": "Creeak. Bearing binding."
+        "en": "Creeeak—click."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "reaction",
-      "text": "咔咔咔咔！齿轮打滑！",
+      "text": "咔咔咔——空转。",
       "texts": {
-        "en": "Clk-clk-clk-clk! Gears slipping!"
+        "en": "Clack-clack-clack—spinning free."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "hp_half",
-      "text": "嗒、嗒……嗒。走慢了。",
+      "text": "嗒、嗒……嗒。",
       "texts": {
-        "en": "Tick, tick... tick. Running slow."
+        "en": "Tick, tick... tick."
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "foe_low",
-      "text": "嗒嗒嗒嗒嗒。",
+      "text": "嗒嗒嗒——咔！",
       "texts": {
-        "en": "Tick-tick-tick-tick-tick."
+        "en": "Tick-tick-tick—snap!"
       }
     },
     {

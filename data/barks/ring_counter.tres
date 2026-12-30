@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_kw8l3"]
 script = ExtResource("1_pysdu")
 key = &"status"
-text = "别打岔，数到哪了……"
+text = "别打岔。又得从头数了。"
 texts = {
-"en": "Do not interrupt. Where was I..."
+"en": "Don't interrupt. Now I have to start over."
 }
 
 [sub_resource type="Resource" id="Resource_j8hqc"]
@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_8if8s"]
 script = ExtResource("1_pysdu")
 key = &"hp_half"
-text = "中间空了一圈。"
+text = "中间怎么空了一年？"
 texts = {
-"en": "There is a hollow ring in the middle."
+"en": "Why's there a year missing in the middle?"
 }
 
 [sub_resource type="Resource" id="Resource_glyc4"]
 script = ExtResource("1_pysdu")
 key = &"hp_low"
-text = "不数了。"
+text = "不数了。看得我眼花。"
 texts = {
-"en": "No more counting."
+"en": "Enough counting. Makes my eyes swim."
 }
 
 [sub_resource type="Resource" id="Resource_uhckb"]
@@ -67,7 +67,15 @@ texts = {
 "en": "One ring... short..."
 }
 
+[sub_resource type="Resource" id="Resource_voice9"]
+script = ExtResource("1_pysdu")
+key = &"open"
+text = "这一圈细。那年，林子里没下雨。"
+texts = {
+"en": "A thin ring. No rain in the woods that year."
+}
+
 [resource]
 script = ExtResource("2_r8ykj")
 id = &"ring_counter"
-lines = Array[ExtResource("1_pysdu")]([SubResource("Resource_1ebjd"), SubResource("Resource_kw8l3"), SubResource("Resource_j8hqc"), SubResource("Resource_8if8s"), SubResource("Resource_glyc4"), SubResource("Resource_uhckb"), SubResource("Resource_geuuj"), SubResource("Resource_k6yn7")])
+lines = Array[ExtResource("1_pysdu")]([SubResource("Resource_1ebjd"), SubResource("Resource_kw8l3"), SubResource("Resource_j8hqc"), SubResource("Resource_8if8s"), SubResource("Resource_glyc4"), SubResource("Resource_uhckb"), SubResource("Resource_geuuj"), SubResource("Resource_k6yn7"), SubResource("Resource_voice9")])

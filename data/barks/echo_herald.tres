@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_l74s5"]
 script = ExtResource("1_ddjh5")
 key = &"open"
-text = "喂————！"
+text = "喂——！……喂？"
 texts = {
-"en": "Hallooo!"
+"en": "Hooo! ...Hello?"
 }
 
 [sub_resource type="Resource" id="Resource_w6k5f"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_juloq"]
 script = ExtResource("1_ddjh5")
 key = &"reaction"
-text = "它学得真快。"
+text = "只喊一遍，它就学会了。"
 texts = {
-"en": "It learns so quickly."
+"en": "One call and it's learned it."
 }
 
 [sub_resource type="Resource" id="Resource_ahwfx"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_ppg70"]
 script = ExtResource("1_ddjh5")
 key = &"hp_half"
-text = "山靠过来了。"
+text = "山……怎么近了？"
 texts = {
-"en": "The mountain leans closer."
+"en": "Has the mountain... come closer?"
 }
 
 [sub_resource type="Resource" id="Resource_lcuag"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Stop calling... it remembers..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_ddjh5")
+key = &"open"
+text = "别报名字。山里有东西会学。"
+texts = {
+"en": "Don't say your name. Something in these hills will learn it."
+}
+
 [resource]
 script = ExtResource("2_ge72b")
 id = &"echo_herald"
-lines = Array[ExtResource("1_ddjh5")]([SubResource("Resource_l74s5"), SubResource("Resource_w6k5f"), SubResource("Resource_juloq"), SubResource("Resource_ahwfx"), SubResource("Resource_ppg70"), SubResource("Resource_lcuag"), SubResource("Resource_j2imu"), SubResource("Resource_ye7la"), SubResource("Resource_buiuw")])
+lines = Array[ExtResource("1_ddjh5")]([SubResource("Resource_l74s5"), SubResource("Resource_w6k5f"), SubResource("Resource_juloq"), SubResource("Resource_ahwfx"), SubResource("Resource_ppg70"), SubResource("Resource_lcuag"), SubResource("Resource_j2imu"), SubResource("Resource_ye7la"), SubResource("Resource_buiuw"), SubResource("Resource_voice10")])

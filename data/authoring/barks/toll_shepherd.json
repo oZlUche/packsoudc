@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "你往草里撒了什么？",
+      "text": "手里什么东西？别往草上撒。",
       "texts": {
-        "en": "What did you put in the grass?"
+        "en": "What's in your hand? Keep it off the grass."
       }
     },
     {
       "key": "reaction",
-      "text": "羊都散了！",
+      "text": "坏了！又得满山找羊！",
       "texts": {
-        "en": "You've scattered them!"
+        "en": "Oh no! Another day chasing sheep all over the mountain!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "我还得数羊呢。",
+      "text": "别吵，刚数到第几只了？",
       "texts": {
-        "en": "I still have sheep to count."
+        "en": "Quiet. Which one was I on?"
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "替我数完……",
       "texts": {
         "en": "Finish the count for me..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "我认得每一只羊。你别想混过去。",
+      "texts": {
+        "en": "I know every sheep here. Don't try to slip through."
       }
     }
   ]

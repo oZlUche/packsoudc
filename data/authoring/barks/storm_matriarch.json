@@ -3,23 +3,23 @@
   "lines": [
     {
       "key": "open",
-      "text": "唳————！",
+      "text": "唳——！扑啦啦！",
       "texts": {
-        "en": "Skreeee!"
+        "en": "Screee! Whump-whump!"
       }
     },
     {
       "key": "status",
-      "text": "咕……抖开羽毛。",
+      "text": "咕……羽尖闪过雷光。",
       "texts": {
-        "en": "Krrk... shakes out her feathers."
+        "en": "Krr... sparks skim the wingtips."
       }
     },
     {
       "key": "reaction",
-      "text": "唳！羽毛炸开火花。",
+      "text": "唳！噼啪！",
       "texts": {
-        "en": "Skree! Sparks burst from her wings."
+        "en": "Screech! Crackle!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "唳——！飞得更低了。",
+      "text": "唳——双翼擦地而过。",
       "texts": {
-        "en": "Skree! She flies lower."
+        "en": "Screee—wings skim the ground."
       }
     },
     {
@@ -52,16 +52,16 @@
     },
     {
       "key": "win",
-      "text": "唳————",
+      "text": "唳——",
       "texts": {
-        "en": "Skreeee"
+        "en": "Screee—"
       }
     },
     {
       "key": "lose",
-      "text": "咕…………",
+      "text": "咕……沙沙。",
       "texts": {
-        "en": "Krrk......"
+        "en": "Krr... rustle."
       }
     }
   ]

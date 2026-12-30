@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_gqben"]
 script = ExtResource("1_mnxkg")
 key = &"open"
-text = "嘶……快掉了。"
+text = "嘶……边上松了。"
 texts = {
-"en": "Hss... nearly off."
+"en": "Hiss... loose at the edges."
 }
 
 [sub_resource type="Resource" id="Resource_jsojf"]
@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_mytna"]
 script = ExtResource("1_mnxkg")
 key = &"hp_half"
-text = "嘶！轻多了！"
+text = "嘶！总算脱了！"
 texts = {
-"en": "Hss! So much lighter!"
+"en": "Hiss! Finally out of it!"
 }
 
 [sub_resource type="Resource" id="Resource_32wlj"]
 script = ExtResource("1_mnxkg")
 key = &"hp_low"
-text = "嘶……"
+text = "嘶……还差一层。"
 texts = {
-"en": "Hss..."
+"en": "Hiss... one layer left."
 }
 
 [sub_resource type="Resource" id="Resource_8bnfn"]
@@ -70,9 +70,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_jgsuq"]
 script = ExtResource("1_mnxkg")
 key = &"lose"
-text = "…………"
+text = "（只剩一层空皮）"
 texts = {
-"en": "..."
+"en": "(Only an empty skin remains.)"
 }
 
 [resource]

@@ -3,16 +3,16 @@
   "lines": [
     {
       "key": "open",
-      "text": "啾，啾！",
+      "text": "啾！……喂？",
       "texts": {
-        "en": "Chirp, chirp!"
+        "en": "Chirp! ...Hello?"
       }
     },
     {
       "key": "reaction",
-      "text": "喳！",
+      "text": "喳！喳！",
       "texts": {
-        "en": "Chak!"
+        "en": "Chack! Chack!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "win",
-      "text": "啾啾啾。",
+      "text": "啾啾！……喂？",
       "texts": {
-        "en": "Chirp-chirp-chirp."
+        "en": "Tweet-tweet! ...Hello?"
       }
     },
     {

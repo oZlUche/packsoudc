@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_bti2j"]
 script = ExtResource("1_ywgb2")
 key = &"open"
-text = "又一个来讨教的？站远些，别弄乱我的阵图。"
+text = "又来个求学的？别踩我的阵图。"
 texts = {
-"en": "Another one come to learn? Stand back. Mind my diagrams."
+"en": "Another pupil? Mind the diagram."
 }
 
 [sub_resource type="Resource" id="Resource_7o7fb"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_6bael"]
 script = ExtResource("1_ywgb2")
 key = &"open_lost:fire"
-text = "火？我回去重读了三章。"
+text = "为了你那把火，我重读了三章。"
 texts = {
-"en": "Fire? I went back and reread three chapters."
+"en": "I reread three chapters on account of that fire of yours."
 }
 
 [sub_resource type="Resource" id="Resource_q61mv"]
@@ -64,9 +64,9 @@ texts = {
 script = ExtResource("1_ywgb2")
 key = &"status:poison"
 when = &"weak"
-text = "剂量……算得比我准。"
+text = "这剂量……比我算得还准。"
 texts = {
-"en": "The dose... better measured than mine."
+"en": "That dose... more precise than mine."
 }
 
 [sub_resource type="Resource" id="Resource_4v0kh"]
@@ -106,9 +106,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_tw0gr"]
 script = ExtResource("1_ywgb2")
 key = &"status:numb"
-text = "手指不听使唤……咒文画歪了。"
+text = "手一抖……咒文画歪了。"
 texts = {
-"en": "My fingers won't obey... the sigil's crooked."
+"en": "A tremor... the glyph's crooked."
 }
 
 [sub_resource type="Resource" id="Resource_8qmya"]
@@ -123,9 +123,9 @@ texts = {
 script = ExtResource("1_ywgb2")
 key = &"reaction"
 when = &"strong"
-text = "两种元素叠着用？记下来，记下来。"
+text = "原来还能这么配……笔呢？"
 texts = {
-"en": "Two elements at once? Write that down."
+"en": "So they do mix... Where's my pen?"
 }
 
 [sub_resource type="Resource" id="Resource_b5ltr"]
@@ -139,9 +139,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_and84"]
 script = ExtResource("1_ywgb2")
 key = &"hp_half"
-text = "我收回刚才的话。你不是来讨教的。"
+text = "看来，今天该我听课了。"
 texts = {
-"en": "I take it back. You did not come to learn."
+"en": "It seems I'm the pupil today."
 }
 
 [sub_resource type="Resource" id="Resource_wn683"]
@@ -176,7 +176,15 @@ texts = {
 "en": "So... there was a page I hadn't read."
 }
 
+[sub_resource type="Resource" id="Resource_voice22"]
+script = ExtResource("1_ywgb2")
+key = &"open_lost"
+text = "上回那道题，我让全班重做了一遍。"
+texts = {
+"en": "I made the whole class redo that last problem of yours."
+}
+
 [resource]
 script = ExtResource("2_8ru0x")
 id = &"grand_magus"
-lines = Array[ExtResource("1_ywgb2")]([SubResource("Resource_bti2j"), SubResource("Resource_7o7fb"), SubResource("Resource_j4rd1"), SubResource("Resource_6bael"), SubResource("Resource_q61mv"), SubResource("Resource_433xh"), SubResource("Resource_x1vot"), SubResource("Resource_07wjw"), SubResource("Resource_4v0kh"), SubResource("Resource_cwcp3"), SubResource("Resource_wbvcs"), SubResource("Resource_p5qfv"), SubResource("Resource_tw0gr"), SubResource("Resource_8qmya"), SubResource("Resource_e7leo"), SubResource("Resource_b5ltr"), SubResource("Resource_and84"), SubResource("Resource_wn683"), SubResource("Resource_bq4o4"), SubResource("Resource_xeywg"), SubResource("Resource_pht52")])
+lines = Array[ExtResource("1_ywgb2")]([SubResource("Resource_bti2j"), SubResource("Resource_7o7fb"), SubResource("Resource_j4rd1"), SubResource("Resource_6bael"), SubResource("Resource_q61mv"), SubResource("Resource_433xh"), SubResource("Resource_x1vot"), SubResource("Resource_07wjw"), SubResource("Resource_4v0kh"), SubResource("Resource_cwcp3"), SubResource("Resource_wbvcs"), SubResource("Resource_p5qfv"), SubResource("Resource_tw0gr"), SubResource("Resource_8qmya"), SubResource("Resource_e7leo"), SubResource("Resource_b5ltr"), SubResource("Resource_and84"), SubResource("Resource_wn683"), SubResource("Resource_bq4o4"), SubResource("Resource_xeywg"), SubResource("Resource_pht52"), SubResource("Resource_voice22")])

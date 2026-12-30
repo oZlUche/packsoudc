@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_5df2g"]
 script = ExtResource("1_lf4ge")
 key = &"status"
-text = "行刑不该这么乱。"
+text = "别乱动，斧口要偏。"
 texts = {
-"en": "An execution should be orderly."
+"en": "Hold still or the blade will slip."
 }
 
 [sub_resource type="Resource" id="Resource_owjed"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_troo8"]
 script = ExtResource("1_lf4ge")
 key = &"status:numb"
-text = "斧子……举不稳。"
+text = "手……抬高点。"
 texts = {
-"en": "The axe... won't hold steady."
+"en": "Hands... higher."
 }
 
 [sub_resource type="Resource" id="Resource_x0m7s"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_cl5ki"]
 script = ExtResource("1_lf4ge")
 key = &"hp_half"
-text = "犯人不该还手。"
+text = "谁教你在刑场还手的？"
 texts = {
-"en": "The condemned do not strike back."
+"en": "Who taught you to fight back on the block?"
 }
 
 [sub_resource type="Resource" id="Resource_uomuq"]
@@ -99,7 +99,15 @@ texts = {
 "en": "The list... strike me off."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_lf4ge")
+key = &"open"
+text = "名字念完，就该低头了。"
+texts = {
+"en": "When I finish reading your name, bow your head."
+}
+
 [resource]
 script = ExtResource("2_sc834")
 id = &"executioner"
-lines = Array[ExtResource("1_lf4ge")]([SubResource("Resource_52mp4"), SubResource("Resource_5df2g"), SubResource("Resource_owjed"), SubResource("Resource_w17o1"), SubResource("Resource_troo8"), SubResource("Resource_x0m7s"), SubResource("Resource_gjqlx"), SubResource("Resource_cl5ki"), SubResource("Resource_uomuq"), SubResource("Resource_6iwo8"), SubResource("Resource_mh481"), SubResource("Resource_4tyn8")])
+lines = Array[ExtResource("1_lf4ge")]([SubResource("Resource_52mp4"), SubResource("Resource_5df2g"), SubResource("Resource_owjed"), SubResource("Resource_w17o1"), SubResource("Resource_troo8"), SubResource("Resource_x0m7s"), SubResource("Resource_gjqlx"), SubResource("Resource_cl5ki"), SubResource("Resource_uomuq"), SubResource("Resource_6iwo8"), SubResource("Resource_mh481"), SubResource("Resource_4tyn8"), SubResource("Resource_voice13")])

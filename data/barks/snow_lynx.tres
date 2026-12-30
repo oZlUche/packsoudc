@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_tltl8"]
 script = ExtResource("1_nh713")
 key = &"open"
-text = "嗷呜！"
+text = "呜噜……嗷！"
 texts = {
-"en": "Mrrowl!"
+"en": "Grrr... yowl!"
 }
 
 [sub_resource type="Resource" id="Resource_iseut"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_hvovy"]
 script = ExtResource("1_nh713")
 key = &"hp_half"
-text = "嘶嘶……"
+text = "嘶——呜噜……"
 texts = {
-"en": "Hsss..."
+"en": "Hiss—grrr..."
 }
 
 [sub_resource type="Resource" id="Resource_cypls"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_1sm0l"]
 script = ExtResource("1_nh713")
 key = &"win"
-text = "咕噜噜。"
+text = "咕噜……咕噜。"
 texts = {
-"en": "Purrr."
+"en": "Purr... purr."
 }
 
 [sub_resource type="Resource" id="Resource_idb4s"]
 script = ExtResource("1_nh713")
 key = &"lose"
-text = "…………"
+text = "（雪上只剩两道爪印）"
 texts = {
-"en": "..."
+"en": "(Two claw marks in the snow.)"
 }
 
 [resource]

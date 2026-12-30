@@ -10,23 +10,23 @@
     },
     {
       "key": "status",
-      "text": "一点小浪。",
+      "text": "小浪花，打湿了裙边。",
       "texts": {
-        "en": "Just a ripple."
+        "en": "A little wave. Barely wet my hem."
       }
     },
     {
       "key": "reaction",
-      "text": "别搅浑我的水！",
+      "text": "慢些，水都叫你搅浑了。",
       "texts": {
-        "en": "Don't muddy my water!"
+        "en": "Gently. You've muddied the water."
       }
     },
     {
       "key": "hp_half",
-      "text": "还没退潮呢……",
+      "text": "别急，潮还没退呢。",
       "texts": {
-        "en": "It isn't ebb tide yet..."
+        "en": "Patience, dear. The tide's still in."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "foe_low",
-      "text": "再深一点。",
+      "text": "再往前一步。水不深。",
       "texts": {
-        "en": "A little deeper."
+        "en": "One more step. It's shallow, dear."
       }
     },
     {
@@ -55,6 +55,13 @@
       "text": "退潮了……",
       "texts": {
         "en": "The tide's gone out..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "来时的脚印，海已经替你收了。",
+      "texts": {
+        "en": "The sea has already gathered up your footprints."
       }
     }
   ]

@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_hmh4f"]
 script = ExtResource("1_6gqy6")
 key = &"status"
-text = "往我身上倒什么？白费，粘不住。"
+text = "粘不住。手上全是老胶。"
 texts = {
-"en": "Pouring things on me? Won't stick."
+"en": "Won't stick. Hands are all old resin."
 }
 
 [sub_resource type="Resource" id="Resource_tceqc"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_l21to"]
 script = ExtResource("1_6gqy6")
 key = &"status:poison"
-text = "树都毒不倒我。"
+text = "这点毒？我天天跟毒树打交道。"
 texts = {
-"en": "Trees have tried worse on me."
+"en": "That all? I tap poisonous trees every day."
 }
 
 [sub_resource type="Resource" id="Resource_3kh1w"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_crmhy"]
 script = ExtResource("1_6gqy6")
 key = &"reaction"
-text = "胶裂了！"
+text = "坏了，胶还没干就裂了！"
 texts = {
-"en": "The coat cracked!"
+"en": "Cracked before it even set!"
 }
 
 [sub_resource type="Resource" id="Resource_rnve0"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Slow drip... no hurry..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_6gqy6")
+key = &"open"
+text = "树上开一道口就够了。你呢？"
+texts = {
+"en": "One cut's enough for a tree. How about you?"
+}
+
 [resource]
 script = ExtResource("2_68ev0")
 id = &"resin_tapper"
-lines = Array[ExtResource("1_6gqy6")]([SubResource("Resource_h4kx7"), SubResource("Resource_hmh4f"), SubResource("Resource_tceqc"), SubResource("Resource_l21to"), SubResource("Resource_3kh1w"), SubResource("Resource_crmhy"), SubResource("Resource_rnve0"), SubResource("Resource_eab0e"), SubResource("Resource_uhb83"), SubResource("Resource_mpo7f"), SubResource("Resource_udyv6"), SubResource("Resource_fjrll")])
+lines = Array[ExtResource("1_6gqy6")]([SubResource("Resource_h4kx7"), SubResource("Resource_hmh4f"), SubResource("Resource_tceqc"), SubResource("Resource_l21to"), SubResource("Resource_3kh1w"), SubResource("Resource_crmhy"), SubResource("Resource_rnve0"), SubResource("Resource_eab0e"), SubResource("Resource_uhb83"), SubResource("Resource_mpo7f"), SubResource("Resource_udyv6"), SubResource("Resource_fjrll"), SubResource("Resource_voice13")])

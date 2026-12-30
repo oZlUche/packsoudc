@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_hguyn"]
 script = ExtResource("1_2avld")
 key = &"status"
-text = "什么东西溅我身上了？"
+text = "什么东西？别混进油里！"
 texts = {
-"en": "What just splashed on me?"
+"en": "What's that? Keep it out of the oil!"
 }
 
 [sub_resource type="Resource" id="Resource_2f2cj"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_wxkhx"]
 script = ExtResource("1_2avld")
 key = &"status:numb"
-text = "手一麻，油洒了！"
+text = "糟！手麻了，洒了半罐！"
 texts = {
-"en": "My hand went numb. I spilled it!"
+"en": "Ah! Numb fingers, half a jar gone!"
 }
 
 [sub_resource type="Resource" id="Resource_d5621"]
@@ -78,9 +78,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_hg26s"]
 script = ExtResource("1_2avld")
 key = &"foe_low"
-text = "没油了吧？走不动了吧？"
+text = "灯都快灭了，还走？"
 texts = {
-"en": "Out of oil? Can't move, can you?"
+"en": "Still going? Your lamp's nearly out."
 }
 
 [sub_resource type="Resource" id="Resource_c0lxb"]
@@ -99,7 +99,15 @@ texts = {
 "en": "My jar... stand it upright..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_2avld")
+key = &"open"
+text = "监工问起，就说灯芯太费油。"
+texts = {
+"en": "If the foreman asks, blame the wick."
+}
+
 [resource]
 script = ExtResource("2_spj05")
 id = &"oil_thief"
-lines = Array[ExtResource("1_2avld")]([SubResource("Resource_ndkhc"), SubResource("Resource_hguyn"), SubResource("Resource_2f2cj"), SubResource("Resource_ds5jx"), SubResource("Resource_wxkhx"), SubResource("Resource_d5621"), SubResource("Resource_pu7py"), SubResource("Resource_v8es7"), SubResource("Resource_kcoub"), SubResource("Resource_hg26s"), SubResource("Resource_c0lxb"), SubResource("Resource_10olp")])
+lines = Array[ExtResource("1_2avld")]([SubResource("Resource_ndkhc"), SubResource("Resource_hguyn"), SubResource("Resource_2f2cj"), SubResource("Resource_ds5jx"), SubResource("Resource_wxkhx"), SubResource("Resource_d5621"), SubResource("Resource_pu7py"), SubResource("Resource_v8es7"), SubResource("Resource_kcoub"), SubResource("Resource_hg26s"), SubResource("Resource_c0lxb"), SubResource("Resource_10olp"), SubResource("Resource_voice13")])

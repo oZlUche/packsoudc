@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_u50xc"]
 script = ExtResource("1_26gu2")
 key = &"status"
-text = "队里没教过这个。"
+text = "教官可没教这招！"
 texts = {
-"en": "They never drilled us for this."
+"en": "Drillmaster never taught us that!"
 }
 
 [sub_resource type="Resource" id="Resource_6yioy"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_8aghe"]
 script = ExtResource("1_26gu2")
 key = &"status:chill"
-text = "脚冻住了……跑不动。"
+text = "脚冻住了，怎么跑？"
 texts = {
-"en": "My feet are frozen... can't run."
+"en": "How do I run on frozen feet?"
 }
 
 [sub_resource type="Resource" id="Resource_7v6if"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_71g32"]
 script = ExtResource("1_26gu2")
 key = &"reaction"
-text = "什么动静？"
+text = "这声响……大队该听见了。"
 texts = {
-"en": "What was that noise?"
+"en": "The column must've heard that."
 }
 
 [sub_resource type="Resource" id="Resource_27eas"]
@@ -99,7 +99,15 @@ texts = {
 "en": "No one... came for me..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_26gu2")
+key = &"open"
+text = "看见我，就说明你走得太远了。"
+texts = {
+"en": "If you can see me, you've come too far."
+}
+
 [resource]
 script = ExtResource("2_yv5bj")
 id = &"skirmisher"
-lines = Array[ExtResource("1_26gu2")]([SubResource("Resource_2veia"), SubResource("Resource_u50xc"), SubResource("Resource_6yioy"), SubResource("Resource_8aghe"), SubResource("Resource_7v6if"), SubResource("Resource_71g32"), SubResource("Resource_27eas"), SubResource("Resource_8yip1"), SubResource("Resource_76eco"), SubResource("Resource_gynwd"), SubResource("Resource_rov3w"), SubResource("Resource_0sf86")])
+lines = Array[ExtResource("1_26gu2")]([SubResource("Resource_2veia"), SubResource("Resource_u50xc"), SubResource("Resource_6yioy"), SubResource("Resource_8aghe"), SubResource("Resource_7v6if"), SubResource("Resource_71g32"), SubResource("Resource_27eas"), SubResource("Resource_8yip1"), SubResource("Resource_76eco"), SubResource("Resource_gynwd"), SubResource("Resource_rov3w"), SubResource("Resource_0sf86"), SubResource("Resource_voice13")])

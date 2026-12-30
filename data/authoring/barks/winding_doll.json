@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "咯。弦卡了一下。",
+      "text": "咯。头歪了一下。",
       "texts": {
-        "en": "Clunk. The spring catches."
+        "en": "Click. Its head tilts."
       }
     },
     {
       "key": "status:scorch",
-      "text": "嘶。弦烫软了。",
+      "text": "嘶……铜丝卷起。",
       "texts": {
-        "en": "Hiss. The spring softens."
+        "en": "Hiss... copper wire curls."
       }
     },
     {
@@ -38,23 +38,23 @@
     },
     {
       "key": "hp_half",
-      "text": "咔……咔……慢下来了。",
+      "text": "咔……咔。慢了半步。",
       "texts": {
-        "en": "Clk... clk... Slowing down."
+        "en": "Click... click. Half a step behind."
       }
     },
     {
       "key": "hp_low",
-      "text": "咔……………咔。",
+      "text": "咔……咔。",
       "texts": {
-        "en": "Clk......... clk."
+        "en": "Click... click."
       }
     },
     {
       "key": "foe_low",
-      "text": "咔咔咔咔咔！",
+      "text": "咔咔——咔哒！",
       "texts": {
-        "en": "Clk-clk-clk-clk-clk!"
+        "en": "Click-click—clack!"
       }
     },
     {
@@ -66,9 +66,9 @@
     },
     {
       "key": "lose",
-      "text": "嗒。弦走完了。",
+      "text": "嗒。礼只行了一半。",
       "texts": {
-        "en": "Tock. The spring runs out."
+        "en": "Tick. Half a bow."
       }
     }
   ]

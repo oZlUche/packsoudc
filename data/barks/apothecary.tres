@@ -39,9 +39,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_4du7w"]
 script = ExtResource("1_d27mw")
 key = &"status:bleed"
-text = "止血粉呢？"
+text = "止血粉……哪瓶来着？"
 texts = {
-"en": "Where's the styptic?"
+"en": "Clotting powder... which bottle?"
 }
 
 [sub_resource type="Resource" id="Resource_hck3o"]
@@ -55,9 +55,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_tqp61"]
 script = ExtResource("1_d27mw")
 key = &"reaction"
-text = "配伍禁忌！你懂不懂！"
+text = "这两味不能一块儿用！"
 texts = {
-"en": "Those don't mix! Don't you know!"
+"en": "You can't mix those two!"
 }
 
 [sub_resource type="Resource" id="Resource_e18th"]
@@ -71,9 +71,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_7whfp"]
 script = ExtResource("1_d27mw")
 key = &"hp_half"
-text = "得给自己开一副了。"
+text = "看来得给自己开方了。"
 texts = {
-"en": "Time to prescribe for myself."
+"en": "Time to write myself a prescription."
 }
 
 [sub_resource type="Resource" id="Resource_v52iy"]
@@ -108,7 +108,15 @@ texts = {
 "en": "Note... ineffective..."
 }
 
+[sub_resource type="Resource" id="Resource_voice14"]
+script = ExtResource("1_d27mw")
+key = &"open"
+text = "来，张嘴。苦就对了。"
+texts = {
+"en": "Open wide. It's meant to be bitter."
+}
+
 [resource]
 script = ExtResource("2_e0rqo")
 id = &"apothecary"
-lines = Array[ExtResource("1_d27mw")]([SubResource("Resource_sowtn"), SubResource("Resource_jalum"), SubResource("Resource_yak5t"), SubResource("Resource_v6mij"), SubResource("Resource_4du7w"), SubResource("Resource_hck3o"), SubResource("Resource_tqp61"), SubResource("Resource_e18th"), SubResource("Resource_7whfp"), SubResource("Resource_v52iy"), SubResource("Resource_djd3h"), SubResource("Resource_e4g71"), SubResource("Resource_3gkd5")])
+lines = Array[ExtResource("1_d27mw")]([SubResource("Resource_sowtn"), SubResource("Resource_jalum"), SubResource("Resource_yak5t"), SubResource("Resource_v6mij"), SubResource("Resource_4du7w"), SubResource("Resource_hck3o"), SubResource("Resource_tqp61"), SubResource("Resource_e18th"), SubResource("Resource_7whfp"), SubResource("Resource_v52iy"), SubResource("Resource_djd3h"), SubResource("Resource_e4g71"), SubResource("Resource_3gkd5"), SubResource("Resource_voice14")])

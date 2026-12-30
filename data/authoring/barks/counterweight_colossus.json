@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "吱……锁链打滑。",
+      "text": "吱——哗啦。",
       "texts": {
-        "en": "Creak... chain slipping."
+        "en": "Creak—rattle."
       }
     },
     {
       "key": "reaction",
-      "text": "咣啷啷！铁链乱甩！",
+      "text": "咣啷！铁链横扫。",
       "texts": {
-        "en": "Clank-clank! Chains flailing!"
+        "en": "Clang! Chains sweep wide."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "hp_half",
-      "text": "咚、咚。秤盘歪了。",
+      "text": "咚……秤盘一沉。",
       "texts": {
-        "en": "Thud, thud. The scale tips."
+        "en": "Thud... the pan dips."
       }
     },
     {
       "key": "hp_low",
-      "text": "吱……………咚。",
+      "text": "吱——咚。",
       "texts": {
-        "en": "Creak......... thud."
+        "en": "Creeeak—thud."
       }
     },
     {

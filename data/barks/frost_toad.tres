@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_st4s0"]
 script = ExtResource("1_2e3uc")
 key = &"status:scorch"
-text = "呱呱呱呱！"
+text = "呱呱——呱！"
 texts = {
-"en": "Croak-croak-croak-croak!"
+"en": "Croak-croak—croak!"
 }
 
 [sub_resource type="Resource" id="Resource_i1261"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_jlels"]
 script = ExtResource("1_2e3uc")
 key = &"hp_half"
-text = "咕噜……呱。"
+text = "咕噜……呱？"
 texts = {
-"en": "Glub... croak."
+"en": "Glug... croak?"
 }
 
 [sub_resource type="Resource" id="Resource_nqcb8"]
@@ -62,17 +62,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_ivpxa"]
 script = ExtResource("1_2e3uc")
 key = &"win"
-text = "呱。"
+text = "呱。咕咚。"
 texts = {
-"en": "Croak."
+"en": "Croak. Gulp."
 }
 
 [sub_resource type="Resource" id="Resource_f4c86"]
 script = ExtResource("1_2e3uc")
 key = &"lose"
-text = "咕…………"
+text = "咕……"
 texts = {
-"en": "Glub......"
+"en": "Glug..."
 }
 
 [resource]

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "嘎吱。",
+      "text": "嘎吱……嗒。",
       "texts": {
-        "en": "Creak."
+        "en": "Creak... click."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "嘎！",
+      "text": "嘎！哗啦！",
       "texts": {
-        "en": "Crack!"
+        "en": "Craaak! Splash!"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "foe_low",
-      "text": "咔咔咔咔！",
+      "text": "咔咔——咔嚓！",
       "texts": {
-        "en": "Click-click-click!"
+        "en": "Clack, clack—snap!"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "win",
-      "text": "咕咚。",
+      "text": "咕咚。咔。",
       "texts": {
-        "en": "Glug."
+        "en": "Gulp. Click."
       }
     },
     {

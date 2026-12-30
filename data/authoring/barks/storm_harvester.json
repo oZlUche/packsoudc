@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "别碰那根杆子！",
+      "text": "松手！那根杆子招雷！",
       "texts": {
-        "en": "Hands off the rod!"
+        "en": "Let go! That rod draws lightning!"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "armor_break",
-      "text": "衣服破了，雷还在。",
+      "text": "衣服破了？雷没跑就行。",
       "texts": {
-        "en": "Coat's torn. Still got the lightning."
+        "en": "Torn coat? Long as the lightning's still in there."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "hp_low",
-      "text": "早知道多带一颗……",
+      "text": "就差……一颗……",
       "texts": {
-        "en": "Should have packed one more..."
+        "en": "Just... one short..."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "都……归你了……",
       "texts": {
         "en": "All yours... then..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "听见雷再伸手？晚了。",
+      "texts": {
+        "en": "Reach for it when you hear thunder? Too late."
       }
     }
   ]

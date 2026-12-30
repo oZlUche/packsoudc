@@ -22,17 +22,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_140so"]
 script = ExtResource("1_u34ak")
 key = &"status:scorch"
-text = "吱————！"
+text = "吱——！"
 texts = {
-"en": "Skreeee!"
+"en": "Skree!"
 }
 
 [sub_resource type="Resource" id="Resource_pp4pu"]
 script = ExtResource("1_u34ak")
 key = &"reaction"
-text = "吱吱！！"
+text = "吱！咔嚓！"
 texts = {
-"en": "Skree, skree!"
+"en": "Screech! Snap!"
 }
 
 [sub_resource type="Resource" id="Resource_6o3op"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_alc8j"]
 script = ExtResource("1_u34ak")
 key = &"foe_low"
-text = "沙沙沙沙沙……"
+text = "沙沙……沙沙沙！"
 texts = {
-"en": "Skitter-skitter-skitter..."
+"en": "Skitter... skitter-skitter!"
 }
 
 [sub_resource type="Resource" id="Resource_xtc2x"]
@@ -70,9 +70,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_445t1"]
 script = ExtResource("1_u34ak")
 key = &"lose"
-text = "吱…………"
+text = "吱……嘶……"
 texts = {
-"en": "Skree......"
+"en": "Squeak... hiss..."
 }
 
 [resource]

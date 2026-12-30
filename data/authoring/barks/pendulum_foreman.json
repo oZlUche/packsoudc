@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "咔……嗤。阀门卡了。",
+      "text": "咔……嗤。倒着走。",
       "texts": {
-        "en": "Clack... hiss. Valve stuck."
+        "en": "Clack... hiss. Backwards."
       }
     },
     {
       "key": "reaction",
-      "text": "嗤嗤嗤！蒸汽乱喷！",
+      "text": "嗤——白汽四散！",
       "texts": {
-        "en": "Hiss-hiss-hiss! Steam bursting!"
+        "en": "Hiss—steam billows out!"
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "hp_half",
-      "text": "咔——嗒。摆杆歪了。",
+      "text": "咔……嗒。逆摆半圈。",
       "texts": {
-        "en": "Clack, tock. Rod bent."
+        "en": "Clack... tick. Half a turn back."
       }
     },
     {
       "key": "hp_low",
-      "text": "嗤……………咔。",
+      "text": "嗤……咔。",
       "texts": {
-        "en": "Hiss......... clack."
+        "en": "Hiss... click."
       }
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "key": "lose",
-      "text": "嗤…………哐。",
+      "text": "嗤——哐！",
       "texts": {
-        "en": "Hiss...... clang."
+        "en": "Hiss—clang!"
       }
     }
   ]

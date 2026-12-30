@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_mbfhe"]
 script = ExtResource("1_4tfia")
 key = &"open"
-text = "下来得正好，帮我扶梯子。"
+text = "来得正好，替我扶把梯子。"
 texts = {
-"en": "Good timing. Hold the ladder."
+"en": "Just in time. Hold the ladder for me."
 }
 
 [sub_resource type="Resource" id="Resource_v62kr"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_r5lio"]
 script = ExtResource("1_4tfia")
 key = &"armor_break"
-text = "衣裳刮破了，常有的事。"
+text = "这身衣裳，哪回爬树不破？"
 texts = {
-"en": "Torn coat. Happens every climb."
+"en": "Another tree, another tear."
 }
 
 [sub_resource type="Resource" id="Resource_sv8vv"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_t37fc"]
 script = ExtResource("1_4tfia")
 key = &"foe_low"
-text = "你倒是再吃一口啊。"
+text = "站那么高，不怕摔啊？"
 texts = {
-"en": "Go on, have another bite."
+"en": "Long way down from there, eh?"
 }
 
 [sub_resource type="Resource" id="Resource_5ykx3"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Put the nest... back for them..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_4tfia")
+key = &"open"
+text = "别往上看。鸟可记得住人脸。"
+texts = {
+"en": "Don't look up. Birds remember faces."
+}
+
 [resource]
 script = ExtResource("2_hchno")
 id = &"nest_robber"
-lines = Array[ExtResource("1_4tfia")]([SubResource("Resource_mbfhe"), SubResource("Resource_v62kr"), SubResource("Resource_tvt0g"), SubResource("Resource_r5lio"), SubResource("Resource_sv8vv"), SubResource("Resource_cgxc3"), SubResource("Resource_t37fc"), SubResource("Resource_5ykx3"), SubResource("Resource_vkqhv")])
+lines = Array[ExtResource("1_4tfia")]([SubResource("Resource_mbfhe"), SubResource("Resource_v62kr"), SubResource("Resource_tvt0g"), SubResource("Resource_r5lio"), SubResource("Resource_sv8vv"), SubResource("Resource_cgxc3"), SubResource("Resource_t37fc"), SubResource("Resource_5ykx3"), SubResource("Resource_vkqhv"), SubResource("Resource_voice10")])

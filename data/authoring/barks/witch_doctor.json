@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "邪祟上身了。",
+      "text": "有东西跟在我背后。",
       "texts": {
-        "en": "A foul thing has got in."
+        "en": "Something's at my back."
       }
     },
     {
@@ -24,16 +24,16 @@
     },
     {
       "key": "status:bleed",
-      "text": "血不能白流，得接着。",
+      "text": "别让血落地，拿碗来！",
       "texts": {
-        "en": "Blood must not be wasted. Catch it."
+        "en": "Don't spill it on the ground! A bowl!"
       }
     },
     {
       "key": "status:scorch",
-      "text": "火克我的草药！",
+      "text": "我的草药！快灭火！",
       "texts": {
-        "en": "Fire ruins my herbs!"
+        "en": "My herbs! Put it out!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "骨头……骗了我……",
       "texts": {
         "en": "The bones... lied to me..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "怪了。今天两把骨头，说的都是你。",
+      "texts": {
+        "en": "Strange. Two casts today. Both spoke of you."
       }
     }
   ]

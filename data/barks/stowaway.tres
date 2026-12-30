@@ -14,25 +14,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_5thnv"]
 script = ExtResource("1_kyco5")
 key = &"status"
-text = "箱子里比这难受多了。"
+text = "这算什么？我在箱里缩了三天。"
 texts = {
-"en": "The crate was worse than this."
+"en": "Try three days curled up in a crate."
 }
 
 [sub_resource type="Resource" id="Resource_uph6h"]
 script = ExtResource("1_kyco5")
 key = &"reaction"
-text = "什么东西炸了？"
+text = "轻点！要把船员招来了！"
 texts = {
-"en": "What just blew up?"
+"en": "Quiet! You'll bring the crew!"
 }
 
 [sub_resource type="Resource" id="Resource_bn8ty"]
 script = ExtResource("1_kyco5")
 key = &"armor_break"
-text = "外套不要了。"
+text = "外套给你，别声张。"
 texts = {
-"en": "Keep the coat."
+"en": "Take my coat. Keep quiet."
 }
 
 [sub_resource type="Resource" id="Resource_nylgy"]
@@ -75,7 +75,15 @@ texts = {
 "en": "So... we had landed long ago..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_kyco5")
+key = &"open"
+text = "你也没买票？往里挤挤。"
+texts = {
+"en": "No ticket either? Squeeze in."
+}
+
 [resource]
 script = ExtResource("2_2ms7e")
 id = &"stowaway"
-lines = Array[ExtResource("1_kyco5")]([SubResource("Resource_3ktn1"), SubResource("Resource_5thnv"), SubResource("Resource_uph6h"), SubResource("Resource_bn8ty"), SubResource("Resource_nylgy"), SubResource("Resource_7ij03"), SubResource("Resource_vejds"), SubResource("Resource_gveyq"), SubResource("Resource_hplr2")])
+lines = Array[ExtResource("1_kyco5")]([SubResource("Resource_3ktn1"), SubResource("Resource_5thnv"), SubResource("Resource_uph6h"), SubResource("Resource_bn8ty"), SubResource("Resource_nylgy"), SubResource("Resource_7ij03"), SubResource("Resource_vejds"), SubResource("Resource_gveyq"), SubResource("Resource_hplr2"), SubResource("Resource_voice10")])

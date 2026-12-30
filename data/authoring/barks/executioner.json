@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "行刑不该这么乱。",
+      "text": "别乱动，斧口要偏。",
       "texts": {
-        "en": "An execution should be orderly."
+        "en": "Hold still or the blade will slip."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "status:numb",
-      "text": "斧子……举不稳。",
+      "text": "手……抬高点。",
       "texts": {
-        "en": "The axe... won't hold steady."
+        "en": "Hands... higher."
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "hp_half",
-      "text": "犯人不该还手。",
+      "text": "谁教你在刑场还手的？",
       "texts": {
-        "en": "The condemned do not strike back."
+        "en": "Who taught you to fight back on the block?"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "名单……划掉我吧。",
       "texts": {
         "en": "The list... strike me off."
+      }
+    },
+    {
+      "key": "open",
+      "text": "名字念完，就该低头了。",
+      "texts": {
+        "en": "When I finish reading your name, bow your head."
       }
     }
   ]

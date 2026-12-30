@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "动手脚？记你账上。",
+      "text": "好，动手这笔另算。",
       "texts": {
-        "en": "Playing tricks? That goes on your bill."
+        "en": "Right. Fighting costs extra."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "reaction",
-      "text": "这声响，得另算。",
+      "text": "响一声，收一回。",
       "texts": {
-        "en": "That noise costs extra."
+        "en": "A fee for every bang."
       }
     },
     {
       "key": "armor_break",
-      "text": "刚收的钱……白收了。",
+      "text": "白收了，都得拿去修甲。",
       "texts": {
-        "en": "All that toll... for nothing."
+        "en": "There goes the toll. All on armor repairs."
       }
     },
     {
@@ -76,6 +76,13 @@
       "text": "钱……在我左边兜里……",
       "texts": {
         "en": "The money's... in my left pocket..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "人过路，包也过路。两份钱。",
+      "texts": {
+        "en": "You cross. Your bag crosses. Two tolls."
       }
     }
   ]

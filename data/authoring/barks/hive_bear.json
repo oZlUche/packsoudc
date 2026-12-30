@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "吼————！嗡嗡嗡",
+      "text": "嗡嗡嗡……吼！",
       "texts": {
-        "en": "ROOOAR! Bzzz"
+        "en": "Bzzzzz... roar!"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "嗷！！",
+      "text": "嗷！嗡——",
       "texts": {
-        "en": "GRAAH!"
+        "en": "Oww! Bzzzz—"
       }
     },
     {
@@ -38,23 +38,23 @@
     },
     {
       "key": "foe_low",
-      "text": "吼吼！",
+      "text": "吼！嗡嗡嗡！",
       "texts": {
-        "en": "Rawr-rawr!"
+        "en": "Roar! Bzzzzz!"
       }
     },
     {
       "key": "win",
-      "text": "吼————",
+      "text": "吼——嗡嗡。",
       "texts": {
-        "en": "ROOOAR—"
+        "en": "Roar—buzz, buzz."
       }
     },
     {
       "key": "lose",
-      "text": "呜…………",
+      "text": "呜……嗡嗡嗡……",
       "texts": {
-        "en": "Mrrrh......"
+        "en": "Whuff... bzzzzz..."
       }
     }
   ]

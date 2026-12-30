@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "咕噜咕噜————",
+      "text": "咕噜、咕噜——",
       "texts": {
-        "en": "Glub-glub—"
+        "en": "Glub, glub—"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "咕……叽……",
+      "text": "咕……啪叽。",
       "texts": {
-        "en": "Squ... ish..."
+        "en": "Glug... splat."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "foe_low",
-      "text": "咕叽！咕叽！",
+      "text": "咕叽咕叽——噗！",
       "texts": {
-        "en": "Squish! Squish!"
+        "en": "Squish, squish—pop!"
       }
     },
     {

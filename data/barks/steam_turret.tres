@@ -6,33 +6,33 @@
 [sub_resource type="Resource" id="Resource_7fwny"]
 script = ExtResource("1_tob5l")
 key = &"open"
-text = "嗤————锅炉升压。"
+text = "嗤——升压。"
 texts = {
-"en": "Pssssh. Boiler building pressure."
+"en": "Hiss—pressure rising."
 }
 
 [sub_resource type="Resource" id="Resource_7xvnh"]
 script = ExtResource("1_tob5l")
 key = &"status"
-text = "噗、噗。气缸漏气。"
+text = "噗、噗……嗤。"
 texts = {
-"en": "Pff, pff. Cylinder leaking."
+"en": "Puff, puff... hiss."
 }
 
 [sub_resource type="Resource" id="Resource_3vm8o"]
 script = ExtResource("1_tob5l")
 key = &"status:chill"
-text = "嘶……气压掉了。"
+text = "嘶……气压下降。"
 texts = {
-"en": "Hss... pressure dropping."
+"en": "Hiss... pressure falling."
 }
 
 [sub_resource type="Resource" id="Resource_p2gqi"]
 script = ExtResource("1_tob5l")
 key = &"reaction"
-text = "砰！安全阀顶开了！"
+text = "砰！阀门弹开。"
 texts = {
-"en": "Bang! Safety valve blown open!"
+"en": "Bang! Valve springs open."
 }
 
 [sub_resource type="Resource" id="Resource_b1t0n"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_a5r5s"]
 script = ExtResource("1_tob5l")
 key = &"hp_half"
-text = "哐哧、哐哧。活塞发涩。"
+text = "哐哧……哐哧……"
 texts = {
-"en": "Chuff, chuff. Piston sticking."
+"en": "Ka-chunk... ka-chunk..."
 }
 
 [sub_resource type="Resource" id="Resource_gofk1"]
@@ -70,17 +70,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_anwin"]
 script = ExtResource("1_tob5l")
 key = &"win"
-text = "嗤————泄压。"
+text = "嗤——泄压。"
 texts = {
-"en": "Pssssh. Venting."
+"en": "Hiss—venting."
 }
 
 [sub_resource type="Resource" id="Resource_8r1cc"]
 script = ExtResource("1_tob5l")
 key = &"lose"
-text = "嗤…………咣。"
+text = "嗤……咣。"
 texts = {
-"en": "Pssh...... clunk."
+"en": "Hiss... clang."
 }
 
 [resource]

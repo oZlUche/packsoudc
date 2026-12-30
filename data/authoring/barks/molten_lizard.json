@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "嘶哈————",
+      "text": "嘶哈——！",
       "texts": {
-        "en": "Hsss-haaah."
+        "en": "Hraaaah!"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "status:chill",
-      "text": "嘶……咔、咔……",
+      "text": "嘶……咔嚓！",
       "texts": {
-        "en": "Hss... crk, crk..."
+        "en": "Hiss... crack!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "咕噜噜……嘶。",
+      "text": "咕噜……嘶——",
       "texts": {
-        "en": "Grrrl... hss."
+        "en": "Glug... hiss—"
       }
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "key": "lose",
-      "text": "嘶…………",
+      "text": "嘶……嗤。",
       "texts": {
-        "en": "Hsss......"
+        "en": "Hiss... fss."
       }
     }
   ]

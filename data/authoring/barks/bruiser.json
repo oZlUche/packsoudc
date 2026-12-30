@@ -17,9 +17,9 @@
     },
     {
       "key": "status:numb",
-      "text": "手麻了，锤子要脱手。",
+      "text": "手麻了……握紧，握紧！",
       "texts": {
-        "en": "Hand's numb. Losing my grip."
+        "en": "Hand's gone numb... Hold on, hold on!"
       }
     },
     {
@@ -45,23 +45,23 @@
     },
     {
       "key": "armor_break",
-      "text": "没甲，照样砸你。",
+      "text": "甲没了，锤子还在！",
       "texts": {
-        "en": "No armor. I'll crush you anyway."
+        "en": "Armor's gone. Still got my hammer!"
       }
     },
     {
       "key": "hp_half",
-      "text": "两锤的事。",
+      "text": "……两锤的事。",
       "texts": {
-        "en": "Two swings, then."
+        "en": "...Two swings, then."
       }
     },
     {
       "key": "hp_low",
-      "text": "锤子……太沉了……",
+      "text": "这锤子……有这么沉吗……",
       "texts": {
-        "en": "The hammer... too heavy..."
+        "en": "Was this hammer... always so heavy...?"
       }
     },
     {

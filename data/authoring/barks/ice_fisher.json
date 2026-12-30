@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "冷吧？冷就对了，好钩。",
+      "text": "冻得手脚发硬？那就好收线了。",
       "texts": {
-        "en": "Cold? Good. Easier to hook."
+        "en": "Limbs going stiff? Easier to reel you in."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "status:chill",
-      "text": "这点冷，我天天受着。",
+      "text": "这点冷？还没到凿冰的时候呢。",
       "texts": {
-        "en": "I soak in this cold every day."
+        "en": "This chill? Hardly ice fishing weather."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "status:bleed",
-      "text": "血滴进冰窟窿，鱼要来了。",
+      "text": "血滴下去了……等着，鱼快来了。",
       "texts": {
-        "en": "Blood in the ice hole. Fish will come."
+        "en": "Blood in the water... wait for the fish."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "冰……往下沉了……",
       "texts": {
         "en": "The ice... it's sinking..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "冰上轻点走。鱼比你机灵。",
+      "texts": {
+        "en": "Step lightly on the ice. Fish are smarter than you."
       }
     }
   ]

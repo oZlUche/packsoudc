@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_d01fi"]
 script = ExtResource("1_2j4su")
 key = &"status"
-text = "手滑了一下，没事。"
+text = "手滑。脚还稳。"
 texts = {
-"en": "A slip of the hand. It's nothing."
+"en": "Hand slipped. Feet are fine."
 }
 
 [sub_resource type="Resource" id="Resource_ww227"]
 script = ExtResource("1_2j4su")
 key = &"reaction"
-text = "绳子在抖！"
+text = "谁在晃绳子？！"
 texts = {
-"en": "The rope is shaking!"
+"en": "Who's shaking the rope?!"
 }
 
 [sub_resource type="Resource" id="Resource_jkxvi"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_suxk2"]
 script = ExtResource("1_2j4su")
 key = &"hp_half"
-text = "走到中间才算走。"
+text = "走到正中，才知道风有多大。"
 texts = {
-"en": "It only counts once you reach the middle."
+"en": "You only feel the wind halfway across."
 }
 
 [sub_resource type="Resource" id="Resource_brv5p"]
@@ -75,7 +75,15 @@ texts = {
 "en": "So that is how deep it goes."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_2j4su")
+key = &"open"
+text = "别往下看。底下那根是旧的。"
+texts = {
+"en": "Don't look down. That's the old rope below."
+}
+
 [resource]
 script = ExtResource("2_kyidi")
 id = &"rope_walker"
-lines = Array[ExtResource("1_2j4su")]([SubResource("Resource_khmj2"), SubResource("Resource_d01fi"), SubResource("Resource_ww227"), SubResource("Resource_jkxvi"), SubResource("Resource_suxk2"), SubResource("Resource_brv5p"), SubResource("Resource_8l14d"), SubResource("Resource_5av0l"), SubResource("Resource_vsbgr")])
+lines = Array[ExtResource("1_2j4su")]([SubResource("Resource_khmj2"), SubResource("Resource_d01fi"), SubResource("Resource_ww227"), SubResource("Resource_jkxvi"), SubResource("Resource_suxk2"), SubResource("Resource_brv5p"), SubResource("Resource_8l14d"), SubResource("Resource_5av0l"), SubResource("Resource_vsbgr"), SubResource("Resource_voice10")])

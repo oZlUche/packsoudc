@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_52cuf"]
 script = ExtResource("1_nrybo")
 key = &"status"
-text = "噗。镜面蒙了一层。"
+text = "嗡……镜里起了雾。"
 texts = {
-"en": "Fzz. The mirror clouds."
+"en": "Hum... fog in the glass."
 }
 
 [sub_resource type="Resource" id="Resource_y0pvf"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_y4hpw"]
 script = ExtResource("1_nrybo")
 key = &"reaction"
-text = "铛！镜面嗡嗡作响。"
+text = "铛——余音不散。"
 texts = {
-"en": "Clang! The mirror rings."
+"en": "Clang—the note hangs in the air."
 }
 
 [sub_resource type="Resource" id="Resource_06dje"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_loxj8"]
 script = ExtResource("1_nrybo")
 key = &"hp_half"
-text = "咔。镜上多了道裂纹。"
+text = "咔。镜里多了一个你。"
 texts = {
-"en": "Crk. A crack in the mirror."
+"en": "Crack. Two of you in the mirror now."
 }
 
 [sub_resource type="Resource" id="Resource_joueh"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_l3sfy"]
 script = ExtResource("1_nrybo")
 key = &"foe_low"
-text = "嗡——光晃了过来。"
+text = "嗡——白光一闪。"
 texts = {
-"en": "Tching. The glare swings over."
+"en": "Hum—a flash of white."
 }
 
 [sub_resource type="Resource" id="Resource_0v5v7"]
@@ -78,9 +78,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_ktlvi"]
 script = ExtResource("1_nrybo")
 key = &"lose"
-text = "哗啦。碎了一地。"
+text = "哗啦。满地都是你。"
 texts = {
-"en": "Crash. Shards everywhere."
+"en": "Shatter. Your face in every shard."
 }
 
 [resource]

@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_16fc5"]
 script = ExtResource("1_42n2b")
 key = &"status"
-text = "这点伤，盾记着。"
+text = "这一击，盾替我记下了。"
 texts = {
-"en": "The shield will remember that."
+"en": "My shield will remember that blow."
 }
 
 [sub_resource type="Resource" id="Resource_pfcxh"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_a4pw3"]
 script = ExtResource("1_42n2b")
 key = &"hp_half"
-text = "我还站着。"
+text = "我站着，誓就算数。"
 texts = {
-"en": "I am still standing."
+"en": "While I stand, the oath holds."
 }
 
 [sub_resource type="Resource" id="Resource_75cje"]
 script = ExtResource("1_42n2b")
 key = &"hp_low"
-text = "再守……一刻……"
+text = "再守……一刻就好。"
 texts = {
-"en": "One more... moment..."
+"en": "Just... one more watch."
 }
 
 [sub_resource type="Resource" id="Resource_yhrqd"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Up there... don't..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_42n2b")
+key = &"open"
+text = "立誓那天，山上还有路。"
+texts = {
+"en": "There was still a path when I took my oath."
+}
+
 [resource]
 script = ExtResource("2_d7pwc")
 id = &"ridge_oathkeeper"
-lines = Array[ExtResource("1_42n2b")]([SubResource("Resource_2lsdj"), SubResource("Resource_16fc5"), SubResource("Resource_pfcxh"), SubResource("Resource_xy4qv"), SubResource("Resource_a4pw3"), SubResource("Resource_75cje"), SubResource("Resource_yhrqd"), SubResource("Resource_3ay1r"), SubResource("Resource_t6ycy")])
+lines = Array[ExtResource("1_42n2b")]([SubResource("Resource_2lsdj"), SubResource("Resource_16fc5"), SubResource("Resource_pfcxh"), SubResource("Resource_xy4qv"), SubResource("Resource_a4pw3"), SubResource("Resource_75cje"), SubResource("Resource_yhrqd"), SubResource("Resource_3ay1r"), SubResource("Resource_t6ycy"), SubResource("Resource_voice10")])

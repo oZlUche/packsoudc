@@ -6,17 +6,17 @@
 [sub_resource type="Resource" id="Resource_xbidu"]
 script = ExtResource("1_l1hsw")
 key = &"open"
-text = "火在我手里，暖和着呢。"
+text = "手冷？离我的火远点。"
 texts = {
-"en": "The fire's with me. Nice and warm."
+"en": "Cold hands? Find your own fire."
 }
 
 [sub_resource type="Resource" id="Resource_xu2cp"]
 script = ExtResource("1_l1hsw")
 key = &"status"
-text = "别碰我的火盆。"
+text = "别碰！炭就剩这点了。"
 texts = {
-"en": "Hands off my brazier."
+"en": "Hands off! That's the last of the coals."
 }
 
 [sub_resource type="Resource" id="Resource_dvciu"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_j3tfn"]
 script = ExtResource("1_l1hsw")
 key = &"hp_half"
-text = "再添一把。"
+text = "还冷？再添一把。"
 texts = {
-"en": "One more scoop."
+"en": "Still cold? Another handful, then."
 }
 
 [sub_resource type="Resource" id="Resource_0nyua"]
@@ -91,7 +91,15 @@ texts = {
 "en": "The fire... mind it for me..."
 }
 
+[sub_resource type="Resource" id="Resource_voice12"]
+script = ExtResource("1_l1hsw")
+key = &"open"
+text = "这一盆火，够一队人熬到天亮。"
+texts = {
+"en": "These coals will see a whole crew through the night."
+}
+
 [resource]
 script = ExtResource("2_cb8y2")
 id = &"brazier_bearer"
-lines = Array[ExtResource("1_l1hsw")]([SubResource("Resource_xbidu"), SubResource("Resource_xu2cp"), SubResource("Resource_dvciu"), SubResource("Resource_6ubh3"), SubResource("Resource_prwkh"), SubResource("Resource_j00sx"), SubResource("Resource_j3tfn"), SubResource("Resource_0nyua"), SubResource("Resource_iycte"), SubResource("Resource_mauux"), SubResource("Resource_mp12a")])
+lines = Array[ExtResource("1_l1hsw")]([SubResource("Resource_xbidu"), SubResource("Resource_xu2cp"), SubResource("Resource_dvciu"), SubResource("Resource_6ubh3"), SubResource("Resource_prwkh"), SubResource("Resource_j00sx"), SubResource("Resource_j3tfn"), SubResource("Resource_0nyua"), SubResource("Resource_iycte"), SubResource("Resource_mauux"), SubResource("Resource_mp12a"), SubResource("Resource_voice12")])

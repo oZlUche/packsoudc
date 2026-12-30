@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_rmge7"]
 script = ExtResource("1_laecv")
 key = &"open"
-text = "你身上的，我看着都能卖钱。"
+text = "好东西啊。连你那身破布都能卖。"
 texts = {
-"en": "Everything on you looks like coin to me."
+"en": "Lovely. Even those rags will fetch something."
 }
 
 [sub_resource type="Resource" id="Resource_57hcv"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_cdir0"]
 script = ExtResource("1_laecv")
 key = &"reaction"
-text = "炸了？炸了就卖不出去了！"
+text = "碎成这样……只能按斤卖了！"
 texts = {
-"en": "It blew up? Can't sell it now!"
+"en": "In bits like that? I'll have to sell it by weight!"
 }
 
 [sub_resource type="Resource" id="Resource_cb5yb"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_mm467"]
 script = ExtResource("1_laecv")
 key = &"hp_half"
-text = "疼……不过见过更疼的。"
+text = "疼……比捡到空袋子还疼。"
 texts = {
-"en": "Hurts... I've had worse."
+"en": "Hurts... worse than finding an empty sack."
 }
 
 [sub_resource type="Resource" id="Resource_ue6cx"]
@@ -91,7 +91,15 @@ texts = {
 "en": "My sack... don't dig through it..."
 }
 
+[sub_resource type="Resource" id="Resource_voice12"]
+script = ExtResource("1_laecv")
+key = &"open"
+text = "帝国不要的，够我吃一辈子。"
+texts = {
+"en": "I could live forever on what the Empire throws away."
+}
+
 [resource]
 script = ExtResource("2_sprbv")
 id = &"ragpicker"
-lines = Array[ExtResource("1_laecv")]([SubResource("Resource_rmge7"), SubResource("Resource_57hcv"), SubResource("Resource_miaqo"), SubResource("Resource_sv6wb"), SubResource("Resource_cdir0"), SubResource("Resource_cb5yb"), SubResource("Resource_mm467"), SubResource("Resource_ue6cx"), SubResource("Resource_ustd2"), SubResource("Resource_7d8ec"), SubResource("Resource_d55nw")])
+lines = Array[ExtResource("1_laecv")]([SubResource("Resource_rmge7"), SubResource("Resource_57hcv"), SubResource("Resource_miaqo"), SubResource("Resource_sv6wb"), SubResource("Resource_cdir0"), SubResource("Resource_cb5yb"), SubResource("Resource_mm467"), SubResource("Resource_ue6cx"), SubResource("Resource_ustd2"), SubResource("Resource_7d8ec"), SubResource("Resource_d55nw"), SubResource("Resource_voice12")])

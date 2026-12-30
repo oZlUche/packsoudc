@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_t3ie3"]
 script = ExtResource("1_63sxo")
 key = &"status"
-text = "别晃，我在瞄。"
+text = "站稳点，省我一支箭。"
 texts = {
-"en": "Hold still. I'm aiming."
+"en": "Stand still. Save me an arrow."
 }
 
 [sub_resource type="Resource" id="Resource_use43"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_pd7w1"]
 script = ExtResource("1_63sxo")
 key = &"status:chill"
-text = "手指冻得扣不住弦。"
+text = "手指冻得拉不开弦。"
 texts = {
-"en": "Fingers too cold to hold the string."
+"en": "Fingers too cold to draw."
 }
 
 [sub_resource type="Resource" id="Resource_iudvm"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_kncbi"]
 script = ExtResource("1_63sxo")
 key = &"reaction"
-text = "风向全乱了。"
+text = "坏了，风转了。"
 texts = {
-"en": "The wind's all wrong now."
+"en": "Damn. Wind's turned."
 }
 
 [sub_resource type="Resource" id="Resource_kuy7p"]
@@ -78,9 +78,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_04nhv"]
 script = ExtResource("1_63sxo")
 key = &"foe_low"
-text = "下一箭，正中。"
+text = "下一箭，正中眉心。"
 texts = {
-"en": "Next arrow. Dead center."
+"en": "Next one, between the eyes."
 }
 
 [sub_resource type="Resource" id="Resource_tw52c"]
@@ -99,7 +99,15 @@ texts = {
 "en": "First time... I missed."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_63sxo")
+key = &"open"
+text = "一百步外，军团要我射的是铜钱。"
+texts = {
+"en": "At a hundred paces the Legion made me hit a coin."
+}
+
 [resource]
 script = ExtResource("2_at4e0")
 id = &"marksman"
-lines = Array[ExtResource("1_63sxo")]([SubResource("Resource_couh6"), SubResource("Resource_t3ie3"), SubResource("Resource_use43"), SubResource("Resource_pd7w1"), SubResource("Resource_iudvm"), SubResource("Resource_kncbi"), SubResource("Resource_kuy7p"), SubResource("Resource_r2sde"), SubResource("Resource_q87so"), SubResource("Resource_04nhv"), SubResource("Resource_tw52c"), SubResource("Resource_7bsgt")])
+lines = Array[ExtResource("1_63sxo")]([SubResource("Resource_couh6"), SubResource("Resource_t3ie3"), SubResource("Resource_use43"), SubResource("Resource_pd7w1"), SubResource("Resource_iudvm"), SubResource("Resource_kncbi"), SubResource("Resource_kuy7p"), SubResource("Resource_r2sde"), SubResource("Resource_q87so"), SubResource("Resource_04nhv"), SubResource("Resource_tw52c"), SubResource("Resource_7bsgt"), SubResource("Resource_voice13")])

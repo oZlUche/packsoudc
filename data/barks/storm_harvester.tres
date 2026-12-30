@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_gt6xj"]
 script = ExtResource("1_5e5qi")
 key = &"status"
-text = "别碰那根杆子！"
+text = "松手！那根杆子招雷！"
 texts = {
-"en": "Hands off the rod!"
+"en": "Let go! That rod draws lightning!"
 }
 
 [sub_resource type="Resource" id="Resource_xemxr"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_a5tp5"]
 script = ExtResource("1_5e5qi")
 key = &"armor_break"
-text = "衣服破了，雷还在。"
+text = "衣服破了？雷没跑就行。"
 texts = {
-"en": "Coat's torn. Still got the lightning."
+"en": "Torn coat? Long as the lightning's still in there."
 }
 
 [sub_resource type="Resource" id="Resource_ed0h7"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_kove3"]
 script = ExtResource("1_5e5qi")
 key = &"hp_low"
-text = "早知道多带一颗……"
+text = "就差……一颗……"
 texts = {
-"en": "Should have packed one more..."
+"en": "Just... one short..."
 }
 
 [sub_resource type="Resource" id="Resource_pq6km"]
@@ -75,7 +75,15 @@ texts = {
 "en": "All yours... then..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_5e5qi")
+key = &"open"
+text = "听见雷再伸手？晚了。"
+texts = {
+"en": "Reach for it when you hear thunder? Too late."
+}
+
 [resource]
 script = ExtResource("2_j0htx")
 id = &"storm_harvester"
-lines = Array[ExtResource("1_5e5qi")]([SubResource("Resource_d8mby"), SubResource("Resource_gt6xj"), SubResource("Resource_xemxr"), SubResource("Resource_a5tp5"), SubResource("Resource_ed0h7"), SubResource("Resource_kove3"), SubResource("Resource_pq6km"), SubResource("Resource_l5ij2"), SubResource("Resource_p3d6i")])
+lines = Array[ExtResource("1_5e5qi")]([SubResource("Resource_d8mby"), SubResource("Resource_gt6xj"), SubResource("Resource_xemxr"), SubResource("Resource_a5tp5"), SubResource("Resource_ed0h7"), SubResource("Resource_kove3"), SubResource("Resource_pq6km"), SubResource("Resource_l5ij2"), SubResource("Resource_p3d6i"), SubResource("Resource_voice10")])

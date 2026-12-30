@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_uelf4"]
 script = ExtResource("1_hletn")
 key = &"status"
-text = "稳住阵型！"
+text = "守住阵线！"
 texts = {
-"en": "Keep formation!"
+"en": "Hold the line!"
 }
 
 [sub_resource type="Resource" id="Resource_tchk7"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_t3kcg"]
 script = ExtResource("1_hletn")
 key = &"status:numb"
-text = "举不起令旗了。"
+text = "换人……举旗！"
 texts = {
-"en": "I can't raise the standard."
+"en": "Someone else... take the standard!"
 }
 
 [sub_resource type="Resource" id="Resource_c7x8h"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_kkdal"]
 script = ExtResource("1_hletn")
 key = &"armor_break"
-text = "甲破了，军纪还在。"
+text = "甲破了，队形别散！"
 texts = {
-"en": "Armor broken. Discipline holds."
+"en": "Armor's gone. Keep ranks!"
 }
 
 [sub_resource type="Resource" id="Resource_k8ugy"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Report me... fallen."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_hletn")
+key = &"open"
+text = "百人队，报数！……报数！"
+texts = {
+"en": "Century, sound off! ...Sound off!"
+}
+
 [resource]
 script = ExtResource("2_kaeya")
 id = &"centurion"
-lines = Array[ExtResource("1_hletn")]([SubResource("Resource_vlb7r"), SubResource("Resource_uelf4"), SubResource("Resource_tchk7"), SubResource("Resource_o6nbf"), SubResource("Resource_t3kcg"), SubResource("Resource_c7x8h"), SubResource("Resource_kkdal"), SubResource("Resource_k8ugy"), SubResource("Resource_0jwn0"), SubResource("Resource_beogd"), SubResource("Resource_jthxn"), SubResource("Resource_lp3lj")])
+lines = Array[ExtResource("1_hletn")]([SubResource("Resource_vlb7r"), SubResource("Resource_uelf4"), SubResource("Resource_tchk7"), SubResource("Resource_o6nbf"), SubResource("Resource_t3kcg"), SubResource("Resource_c7x8h"), SubResource("Resource_kkdal"), SubResource("Resource_k8ugy"), SubResource("Resource_0jwn0"), SubResource("Resource_beogd"), SubResource("Resource_jthxn"), SubResource("Resource_lp3lj"), SubResource("Resource_voice13")])

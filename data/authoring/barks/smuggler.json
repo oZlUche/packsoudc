@@ -10,37 +10,37 @@
     },
     {
       "key": "status",
-      "text": "这货我没验过。",
+      "text": "这批货谁验的？",
       "texts": {
-        "en": "I never inspected this cargo."
+        "en": "Who inspected this batch?"
       }
     },
     {
       "key": "status:poison",
-      "text": "我也卖这个。你这批不纯。",
+      "text": "这毒我也卖。你这瓶兑了水。",
       "texts": {
-        "en": "I sell this too. Your batch is cut."
+        "en": "I sell that poison too. Yours is watered down."
       }
     },
     {
       "key": "status:scorch",
-      "text": "货！货要烧着了！",
+      "text": "别烧货！那可是我的家底！",
       "texts": {
-        "en": "The cargo! It'll catch!"
+        "en": "Not the goods! That's everything I own!"
       }
     },
     {
       "key": "reaction",
-      "text": "这一手，开个价？",
+      "text": "这一手……卖不卖？",
       "texts": {
-        "en": "That trick. Name a price?"
+        "en": "That trick... is it for sale?"
       }
     },
     {
       "key": "armor_break",
-      "text": "夹层露出来了。",
+      "text": "坏了，夹层露出来了！",
       "texts": {
-        "en": "There goes the false lining."
+        "en": "Damn. You can see the false bottom!"
       }
     },
     {
@@ -76,6 +76,13 @@
       "text": "账本……烧了它……",
       "texts": {
         "en": "The ledger... burn it..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "军团查货，你也查？",
+      "texts": {
+        "en": "The Legion checks my cargo. You too?"
       }
     }
   ]

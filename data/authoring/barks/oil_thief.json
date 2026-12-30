@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "什么东西溅我身上了？",
+      "text": "什么东西？别混进油里！",
       "texts": {
-        "en": "What just splashed on me?"
+        "en": "What's that? Keep it out of the oil!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "status:numb",
-      "text": "手一麻，油洒了！",
+      "text": "糟！手麻了，洒了半罐！",
       "texts": {
-        "en": "My hand went numb. I spilled it!"
+        "en": "Ah! Numb fingers, half a jar gone!"
       }
     },
     {
@@ -66,9 +66,9 @@
     },
     {
       "key": "foe_low",
-      "text": "没油了吧？走不动了吧？",
+      "text": "灯都快灭了，还走？",
       "texts": {
-        "en": "Out of oil? Can't move, can you?"
+        "en": "Still going? Your lamp's nearly out."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "油罐……帮我扶正……",
       "texts": {
         "en": "My jar... stand it upright..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "监工问起，就说灯芯太费油。",
+      "texts": {
+        "en": "If the foreman asks, blame the wick."
       }
     }
   ]

@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "肉坏了就不好卖了。",
+      "text": "别坏了这身好肉。",
       "texts": {
-        "en": "Spoiled meat won't sell."
+        "en": "Don't spoil a good cut."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "案板都震歪了。",
+      "text": "轻点！案板都歪了。",
       "texts": {
-        "en": "You've knocked my block askew."
+        "en": "Easy! You've knocked my block crooked."
       }
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "key": "hp_low",
-      "text": "今天……要关门了。",
+      "text": "今天……得早些收摊了。",
       "texts": {
-        "en": "Shop's... closing today."
+        "en": "Closing up... early today."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "刀……还没磨完……",
       "texts": {
         "en": "The knife... wasn't sharp yet..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "瘦了点。也行。",
+      "texts": {
+        "en": "A little lean. You'll do."
       }
     }
   ]

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "吱！",
+      "text": "吱！沙沙……",
       "texts": {
-        "en": "Squeak!"
+        "en": "Squeak! Rustle..."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "吱——！",
+      "text": "吱吱——！",
       "texts": {
-        "en": "Screee!"
+        "en": "Squeeak!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "win",
-      "text": "咔嚓，咔嚓。",
+      "text": "咔嚓，咔嚓……嘣！",
       "texts": {
-        "en": "Crunch, crunch."
+        "en": "Gnaw, gnaw... twang!"
       }
     },
     {

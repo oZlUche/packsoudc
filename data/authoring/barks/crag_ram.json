@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "咩————！",
+      "text": "咩——！",
       "texts": {
-        "en": "MAAAAH!"
+        "en": "Baaah!"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "咩啊！！",
+      "text": "咩啊！",
       "texts": {
-        "en": "MAAH!!"
+        "en": "Blaaat!"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "foe_low",
-      "text": "咚！咚！",
+      "text": "咚！哒哒哒！",
       "texts": {
-        "en": "Thud! Thud!"
+        "en": "Thump! Clop-clop-clop!"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "lose",
-      "text": "咩…………",
+      "text": "咩……",
       "texts": {
-        "en": "Mah......"
+        "en": "Baa..."
       }
     }
   ]

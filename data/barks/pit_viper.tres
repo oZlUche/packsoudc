@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_ldxle"]
 script = ExtResource("1_0al41")
 key = &"open"
-text = "嘶嘶嘶嘶——"
+text = "沙沙……嘶——"
 texts = {
-"en": "Sssssss."
+"en": "Rustle... hiss—"
 }
 
 [sub_resource type="Resource" id="Resource_18f2x"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_piuji"]
 script = ExtResource("1_0al41")
 key = &"hp_half"
-text = "沙啦啦啦……"
+text = "沙啦……嘶！"
 texts = {
-"en": "Rattle-rattle-rattle..."
+"en": "Rustle... hiss!"
 }
 
 [sub_resource type="Resource" id="Resource_obdou"]
@@ -54,25 +54,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_u320h"]
 script = ExtResource("1_0al41")
 key = &"foe_low"
-text = "沙啦啦啦啦！"
+text = "嘶——啪！"
 texts = {
-"en": "Rattle-rattle-rattle!"
+"en": "Hiss—snap!"
 }
 
 [sub_resource type="Resource" id="Resource_qsc8g"]
 script = ExtResource("1_0al41")
 key = &"win"
-text = "嘶————"
+text = "嘶——"
 texts = {
-"en": "Ssssss."
+"en": "Hiss—"
 }
 
 [sub_resource type="Resource" id="Resource_rwggj"]
 script = ExtResource("1_0al41")
 key = &"lose"
-text = "嘶…………"
+text = "嘶……"
 texts = {
-"en": "Sss......"
+"en": "Hiss..."
 }
 
 [resource]

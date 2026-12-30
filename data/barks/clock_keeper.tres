@@ -22,17 +22,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_usi7h"]
 script = ExtResource("1_pdcmm")
 key = &"status:poison"
-text = "给钟上油的手，中毒了。"
+text = "这手……还得给钟上油。"
 texts = {
-"en": "The hand that oils the clock is poisoned."
+"en": "I need this hand... to oil the clock."
 }
 
 [sub_resource type="Resource" id="Resource_okhde"]
 script = ExtResource("1_pdcmm")
 key = &"status:scorch"
-text = "离钟远点！别带火！"
+text = "把火拿开！钟里有油！"
 texts = {
-"en": "Away from the clock! No fire!"
+"en": "Keep that flame back! There's oil in there!"
 }
 
 [sub_resource type="Resource" id="Resource_4yjuj"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_sta2v"]
 script = ExtResource("1_pdcmm")
 key = &"reaction"
-text = "钟响乱了……全乱了。"
+text = "乱了……钟声全乱了。"
 texts = {
-"en": "The chimes are wrong... all wrong."
+"en": "All wrong... the chimes are all wrong."
 }
 
 [sub_resource type="Resource" id="Resource_t2drg"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Is the clock... still running..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_pdcmm")
+key = &"open"
+text = "帝国换过几面旗了，这钟还准着呢。"
+texts = {
+"en": "The Empire's flown how many flags? This clock still keeps time."
+}
+
 [resource]
 script = ExtResource("2_136ax")
 id = &"clock_keeper"
-lines = Array[ExtResource("1_pdcmm")]([SubResource("Resource_op5jt"), SubResource("Resource_glkg3"), SubResource("Resource_usi7h"), SubResource("Resource_okhde"), SubResource("Resource_4yjuj"), SubResource("Resource_sta2v"), SubResource("Resource_t2drg"), SubResource("Resource_2luni"), SubResource("Resource_6tkbp"), SubResource("Resource_tkgdc"), SubResource("Resource_3f8kr"), SubResource("Resource_pwlku")])
+lines = Array[ExtResource("1_pdcmm")]([SubResource("Resource_op5jt"), SubResource("Resource_glkg3"), SubResource("Resource_usi7h"), SubResource("Resource_okhde"), SubResource("Resource_4yjuj"), SubResource("Resource_sta2v"), SubResource("Resource_t2drg"), SubResource("Resource_2luni"), SubResource("Resource_6tkbp"), SubResource("Resource_tkgdc"), SubResource("Resource_3f8kr"), SubResource("Resource_pwlku"), SubResource("Resource_voice13")])

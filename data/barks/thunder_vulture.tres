@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_iajpi"]
 script = ExtResource("1_p5jdm")
 key = &"open"
-text = "嘎————！"
+text = "嘎——唳！"
 texts = {
-"en": "KRAAAAH!"
+"en": "Kraa—screech!"
 }
 
 [sub_resource type="Resource" id="Resource_t86l1"]
@@ -22,17 +22,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_md1pj"]
 script = ExtResource("1_p5jdm")
 key = &"status:chill"
-text = "咯、咯、咯……"
+text = "咯、咯……滋啦！"
 texts = {
-"en": "Kk, kk, kk..."
+"en": "Krr, krr... zzap!"
 }
 
 [sub_resource type="Resource" id="Resource_mjjyi"]
 script = ExtResource("1_p5jdm")
 key = &"reaction"
-text = "唳——！！"
+text = "唳——！"
 texts = {
-"en": "SKREEEE!"
+"en": "Screee!"
 }
 
 [sub_resource type="Resource" id="Resource_3opdb"]
@@ -62,17 +62,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_71g7m"]
 script = ExtResource("1_p5jdm")
 key = &"win"
-text = "唳————"
+text = "唳——"
 texts = {
-"en": "Skreeeee."
+"en": "Screee—"
 }
 
 [sub_resource type="Resource" id="Resource_dobh2"]
 script = ExtResource("1_p5jdm")
 key = &"lose"
-text = "咯…………"
+text = "咯……"
 texts = {
-"en": "Kkk......"
+"en": "Krr..."
 }
 
 [resource]

@@ -6,17 +6,17 @@
 [sub_resource type="Resource" id="Resource_yocmj"]
 script = ExtResource("1_2auq2")
 key = &"open"
-text = "背了不少，我闻得到。"
+text = "别装死。死人的分量我知道。"
 texts = {
-"en": "You carry plenty. I can smell it."
+"en": "Don't play dead. I know what a body weighs."
 }
 
 [sub_resource type="Resource" id="Resource_ehab3"]
 script = ExtResource("1_2auq2")
 key = &"status"
-text = "这点伤，背得动。"
+text = "肩还好，能背。"
 texts = {
-"en": "I can carry this."
+"en": "Shoulder's good. I can carry on."
 }
 
 [sub_resource type="Resource" id="Resource_6s570"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_ngp2x"]
 script = ExtResource("1_2auq2")
 key = &"hp_half"
-text = "越背越沉了。"
+text = "怎么又沉了……"
 texts = {
-"en": "It keeps getting heavier."
+"en": "Getting heavier again..."
 }
 
 [sub_resource type="Resource" id="Resource_i5ywc"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Put me down..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_2auq2")
+key = &"open"
+text = "矿里有条规矩。下去几个，背也得背回几个。"
+texts = {
+"en": "Mine rule. All who go down come back up, even if we carry them."
+}
+
 [resource]
 script = ExtResource("2_1pq76")
 id = &"body_hauler"
-lines = Array[ExtResource("1_2auq2")]([SubResource("Resource_yocmj"), SubResource("Resource_ehab3"), SubResource("Resource_6s570"), SubResource("Resource_tbhbf"), SubResource("Resource_ngp2x"), SubResource("Resource_i5ywc"), SubResource("Resource_l4tw5"), SubResource("Resource_sqhg0"), SubResource("Resource_mmyln")])
+lines = Array[ExtResource("1_2auq2")]([SubResource("Resource_yocmj"), SubResource("Resource_ehab3"), SubResource("Resource_6s570"), SubResource("Resource_tbhbf"), SubResource("Resource_ngp2x"), SubResource("Resource_i5ywc"), SubResource("Resource_l4tw5"), SubResource("Resource_sqhg0"), SubResource("Resource_mmyln"), SubResource("Resource_voice10")])

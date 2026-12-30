@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_pqf5v"]
 script = ExtResource("1_ou0dc")
 key = &"status"
-text = "旁门左道。"
+text = "这也算军团的招式？"
 texts = {
-"en": "Back-alley tricks."
+"en": "The Legion teaches that now?"
 }
 
 [sub_resource type="Resource" id="Resource_1e7lx"]
@@ -90,9 +90,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_imndb"]
 script = ExtResource("1_ou0dc")
 key = &"status:numb"
-text = "握不住剑柄了。"
+text = "握不住……换左手。"
 texts = {
-"en": "I can't feel the hilt."
+"en": "Losing my grip... left hand, then."
 }
 
 [sub_resource type="Resource" id="Resource_dc62y"]
@@ -114,9 +114,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_2x0wd"]
 script = ExtResource("1_ou0dc")
 key = &"hp_half"
-text = "很好。很久没人逼我认真了。"
+text = "好。值得我拔剑。"
 texts = {
-"en": "Good. It has been long since anyone made me try."
+"en": "Good. Worth drawing steel for."
 }
 
 [sub_resource type="Resource" id="Resource_1jd7s"]
@@ -151,7 +151,15 @@ texts = {
 "en": "...Watch relieved."
 }
 
+[sub_resource type="Resource" id="Resource_voice19"]
+script = ExtResource("1_ou0dc")
+key = &"open_lost"
+text = "盾背又添了个名字。"
+texts = {
+"en": "One more name on the back of the shield."
+}
+
 [resource]
 script = ExtResource("2_ljc3g")
 id = &"core_guardian"
-lines = Array[ExtResource("1_ou0dc")]([SubResource("Resource_06q8i"), SubResource("Resource_eibu5"), SubResource("Resource_8rroj"), SubResource("Resource_pqf5v"), SubResource("Resource_1e7lx"), SubResource("Resource_6qy8f"), SubResource("Resource_5maiy"), SubResource("Resource_1nwav"), SubResource("Resource_c8i6h"), SubResource("Resource_flof0"), SubResource("Resource_imndb"), SubResource("Resource_dc62y"), SubResource("Resource_6msty"), SubResource("Resource_2x0wd"), SubResource("Resource_1jd7s"), SubResource("Resource_50343"), SubResource("Resource_go75l"), SubResource("Resource_mrf2t")])
+lines = Array[ExtResource("1_ou0dc")]([SubResource("Resource_06q8i"), SubResource("Resource_eibu5"), SubResource("Resource_8rroj"), SubResource("Resource_pqf5v"), SubResource("Resource_1e7lx"), SubResource("Resource_6qy8f"), SubResource("Resource_5maiy"), SubResource("Resource_1nwav"), SubResource("Resource_c8i6h"), SubResource("Resource_flof0"), SubResource("Resource_imndb"), SubResource("Resource_dc62y"), SubResource("Resource_6msty"), SubResource("Resource_2x0wd"), SubResource("Resource_1jd7s"), SubResource("Resource_50343"), SubResource("Resource_go75l"), SubResource("Resource_mrf2t"), SubResource("Resource_voice19")])

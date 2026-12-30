@@ -6,17 +6,17 @@
 [sub_resource type="Resource" id="Resource_vir3d"]
 script = ExtResource("1_1wvbf")
 key = &"open"
-text = "此路不通。回去。"
+text = "止步。此路不通。"
 texts = {
-"en": "This road is closed. Turn back."
+"en": "Halt. Road closed."
 }
 
 [sub_resource type="Resource" id="Resource_8l482"]
 script = ExtResource("1_1wvbf")
 key = &"open_won"
-text = "上回放你走了。还敢来？"
+text = "上回的教训还不够？"
 texts = {
-"en": "I let you go last time. And you came back?"
+"en": "Didn't learn last time?"
 }
 
 [sub_resource type="Resource" id="Resource_1wsho"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_mvmph"]
 script = ExtResource("1_1wvbf")
 key = &"status"
-text = "守路的规矩里没写这个。"
+text = "操典里可没这一条。"
 texts = {
-"en": "The road orders say nothing about this."
+"en": "That's not in the manual."
 }
 
 [sub_resource type="Resource" id="Resource_p0ohj"]
@@ -96,9 +96,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_wsk87"]
 script = ExtResource("1_1wvbf")
 key = &"status:numb"
-text = "手麻了，握不住。"
+text = "手麻了……换只手。"
 texts = {
-"en": "My hand's numb. Can't grip."
+"en": "Hand's numb... switch hands."
 }
 
 [sub_resource type="Resource" id="Resource_t6ldm"]
@@ -112,25 +112,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_h2gvc"]
 script = ExtResource("1_1wvbf")
 key = &"armor_break"
-text = "制式的甲，果然不经打。"
+text = "军需官又省料了……"
 texts = {
-"en": "Standard issue. Of course it gave."
+"en": "Quartermaster's cutting corners again..."
 }
 
 [sub_resource type="Resource" id="Resource_jbpvs"]
 script = ExtResource("1_1wvbf")
 key = &"hp_half"
-text = "还站得住。"
+text = "我还没到换岗的时候。"
 texts = {
-"en": "Still standing."
+"en": "My watch isn't over yet."
 }
 
 [sub_resource type="Resource" id="Resource_tjfsw"]
 script = ExtResource("1_1wvbf")
 key = &"hp_low"
-text = "得有人……去报信。"
+text = "得有人……接我的岗……"
 texts = {
-"en": "Someone has to... carry word."
+"en": "Someone has to... take my post..."
 }
 
 [sub_resource type="Resource" id="Resource_p4vxq"]
@@ -157,7 +157,15 @@ texts = {
 "en": "The road... is yours."
 }
 
+[sub_resource type="Resource" id="Resource_voice20"]
+script = ExtResource("1_1wvbf")
+key = &"open_lost"
+text = "交班时只说了一件事。别让你过。"
+texts = {
+"en": "One order at the change of watch. Don't let you through."
+}
+
 [resource]
 script = ExtResource("2_me7x5")
 id = &"hunter_2"
-lines = Array[ExtResource("1_1wvbf")]([SubResource("Resource_vir3d"), SubResource("Resource_8l482"), SubResource("Resource_1wsho"), SubResource("Resource_bchgr"), SubResource("Resource_w3qef"), SubResource("Resource_mvmph"), SubResource("Resource_p0ohj"), SubResource("Resource_vns0y"), SubResource("Resource_w80d1"), SubResource("Resource_t01cu"), SubResource("Resource_krmgn"), SubResource("Resource_wsk87"), SubResource("Resource_t6ldm"), SubResource("Resource_h2gvc"), SubResource("Resource_jbpvs"), SubResource("Resource_tjfsw"), SubResource("Resource_p4vxq"), SubResource("Resource_llty7"), SubResource("Resource_0xnng")])
+lines = Array[ExtResource("1_1wvbf")]([SubResource("Resource_vir3d"), SubResource("Resource_8l482"), SubResource("Resource_1wsho"), SubResource("Resource_bchgr"), SubResource("Resource_w3qef"), SubResource("Resource_mvmph"), SubResource("Resource_p0ohj"), SubResource("Resource_vns0y"), SubResource("Resource_w80d1"), SubResource("Resource_t01cu"), SubResource("Resource_krmgn"), SubResource("Resource_wsk87"), SubResource("Resource_t6ldm"), SubResource("Resource_h2gvc"), SubResource("Resource_jbpvs"), SubResource("Resource_tjfsw"), SubResource("Resource_p4vxq"), SubResource("Resource_llty7"), SubResource("Resource_0xnng"), SubResource("Resource_voice20")])

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "有人出了你的价。",
+      "text": "有人出钱，买你的命。",
       "texts": {
-        "en": "Someone has paid for you."
+        "en": "Someone paid for your life."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "status:bleed",
-      "text": "我的血不该出现在这里。",
+      "text": "不该留下我的血。",
       "texts": {
-        "en": "My blood was not meant to be here."
+        "en": "Can't leave my own blood behind."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "太吵。这不干净。",
+      "text": "动静太大了。",
       "texts": {
-        "en": "Too loud. Not clean work."
+        "en": "Too much noise."
       }
     },
     {
@@ -66,9 +66,9 @@
     },
     {
       "key": "foe_low",
-      "text": "别挣扎，很快。",
+      "text": "别动。很快的。",
       "texts": {
-        "en": "Don't struggle. It's quick."
+        "en": "Hold still. It'll be quick."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "名字……我不会说……",
       "texts": {
         "en": "The name... I won't give it..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "你名下那行字，够我吃一年。",
+      "texts": {
+        "en": "That figure by your name will feed me for a year."
       }
     }
   ]

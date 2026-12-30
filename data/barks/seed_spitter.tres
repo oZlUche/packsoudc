@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_xhhs0"]
 script = ExtResource("1_ow2no")
 key = &"open"
-text = "噗。"
+text = "噗。啪嗒。"
 texts = {
-"en": "Pfft."
+"en": "Pfft. Plop."
 }
 
 [sub_resource type="Resource" id="Resource_he608"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_dahm2"]
 script = ExtResource("1_ow2no")
 key = &"reaction"
-text = "沙！"
+text = "沙！噗！"
 texts = {
-"en": "Rustle!"
+"en": "Rustle! Spit!"
 }
 
 [sub_resource type="Resource" id="Resource_vy4ya"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_u0mai"]
 script = ExtResource("1_ow2no")
 key = &"foe_low"
-text = "噗噗噗！"
+text = "噗噗噗——啪！"
 texts = {
-"en": "Pft-pft-pft!"
+"en": "Pfft-pfft-pfft—pop!"
 }
 
 [sub_resource type="Resource" id="Resource_12fgf"]
@@ -70,9 +70,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_fbf4o"]
 script = ExtResource("1_ow2no")
 key = &"lose"
-text = "…………"
+text = "（最后一粒籽落了下来）"
 texts = {
-"en": "..."
+"en": "(One last seed drops.)"
 }
 
 [resource]

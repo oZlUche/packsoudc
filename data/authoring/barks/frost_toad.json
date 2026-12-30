@@ -17,9 +17,9 @@
     },
     {
       "key": "status:scorch",
-      "text": "呱呱呱呱！",
+      "text": "呱呱——呱！",
       "texts": {
-        "en": "Croak-croak-croak-croak!"
+        "en": "Croak-croak—croak!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "咕噜……呱。",
+      "text": "咕噜……呱？",
       "texts": {
-        "en": "Glub... croak."
+        "en": "Glug... croak?"
       }
     },
     {
@@ -52,16 +52,16 @@
     },
     {
       "key": "win",
-      "text": "呱。",
+      "text": "呱。咕咚。",
       "texts": {
-        "en": "Croak."
+        "en": "Croak. Gulp."
       }
     },
     {
       "key": "lose",
-      "text": "咕…………",
+      "text": "咕……",
       "texts": {
-        "en": "Glub......"
+        "en": "Glug..."
       }
     }
   ]

@@ -3,16 +3,16 @@
   "lines": [
     {
       "key": "open",
-      "text": "嘶————冷凝阀开启。",
+      "text": "嘶——开阀。",
       "texts": {
-        "en": "Hsss. Condenser valve open."
+        "en": "Hiss—valve open."
       }
     },
     {
       "key": "status",
-      "text": "咕嘟。管路进了杂质。",
+      "text": "咕嘟……咕嘟。",
       "texts": {
-        "en": "Glug. Impurity in the line."
+        "en": "Glug... glug."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "reaction",
-      "text": "砰！管路爆了一节！",
+      "text": "砰！嘶——",
       "texts": {
-        "en": "Bang! A pipe section burst!"
+        "en": "Bang! Hiss—"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "hp_half",
-      "text": "滴答、滴答。在漏液。",
+      "text": "滴答。滴答滴答……",
       "texts": {
-        "en": "Drip, drip. Leaking."
+        "en": "Drip. Drip-drip..."
       }
     },
     {

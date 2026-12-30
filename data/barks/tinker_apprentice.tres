@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_0g3m5"]
 script = ExtResource("1_3h4hx")
 key = &"status"
-text = "我的工具不是这么用的！"
+text = "喂！这件工具不是这么使的！"
 texts = {
-"en": "That's not how my tools work!"
+"en": "Hey! That's not how you use that tool!"
 }
 
 [sub_resource type="Resource" id="Resource_ipbm8"]
 script = ExtResource("1_3h4hx")
 key = &"status:bleed"
-text = "手破了，拧不了螺丝。"
+text = "手破了……螺丝怎么拧啊？"
 texts = {
-"en": "Cut my hand. Can't turn a screw."
+"en": "Cut my hand... how do I turn a screw now?"
 }
 
 [sub_resource type="Resource" id="Resource_mda76"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_ct0xj"]
 script = ExtResource("1_3h4hx")
 key = &"status:numb"
-text = "手麻了，零件掉了一地。"
+text = "手一麻，零件全掉了！"
 texts = {
-"en": "My hands are numb. Parts everywhere."
+"en": "Numb fingers! Dropped the lot!"
 }
 
 [sub_resource type="Resource" id="Resource_hc31b"]
 script = ExtResource("1_3h4hx")
 key = &"reaction"
-text = "你把什么拆坏了？！"
+text = "哪儿响的？我没动那儿啊！"
 texts = {
-"en": "What did you break?!"
+"en": "What made that noise? I didn't touch that bit!"
 }
 
 [sub_resource type="Resource" id="Resource_jyh7m"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Master... I'm sorry..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_3h4hx")
+key = &"open"
+text = "这回没多出螺丝。应该能走。"
+texts = {
+"en": "No screws left over this time. Should run."
+}
+
 [resource]
 script = ExtResource("2_pmrps")
 id = &"tinker_apprentice"
-lines = Array[ExtResource("1_3h4hx")]([SubResource("Resource_lqbt3"), SubResource("Resource_0g3m5"), SubResource("Resource_ipbm8"), SubResource("Resource_mda76"), SubResource("Resource_ct0xj"), SubResource("Resource_hc31b"), SubResource("Resource_jyh7m"), SubResource("Resource_tddjv"), SubResource("Resource_nb1c2"), SubResource("Resource_pwk3p"), SubResource("Resource_dyr3u"), SubResource("Resource_jgeyc")])
+lines = Array[ExtResource("1_3h4hx")]([SubResource("Resource_lqbt3"), SubResource("Resource_0g3m5"), SubResource("Resource_ipbm8"), SubResource("Resource_mda76"), SubResource("Resource_ct0xj"), SubResource("Resource_hc31b"), SubResource("Resource_jyh7m"), SubResource("Resource_tddjv"), SubResource("Resource_nb1c2"), SubResource("Resource_pwk3p"), SubResource("Resource_dyr3u"), SubResource("Resource_jgeyc"), SubResource("Resource_voice13")])
