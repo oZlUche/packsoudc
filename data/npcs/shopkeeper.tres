@@ -9,27 +9,27 @@
 script = ExtResource("1_a6um5")
 id = &"guide_1"
 kind = &"guide"
-text = "精英敌人有概率掉落额外的好东西"
+text = "打赢了精英，别忘了回头开宝箱。里头说不定有好货。"
 texts = {
-"en": "Elite foes have a chance to drop something extra."
+"en": "Beat an elite? Remember to open the chest it leaves behind. Might be something good in there."
 }
 
 [sub_resource type="Resource" id="Resource_kxwx1"]
 script = ExtResource("1_a6um5")
 id = &"guide_2"
 kind = &"guide"
-text = "往里走走，好货都在后头呢，嘿嘿。"
+text = "越往里走，我摆出来的货就越好。可别光顾着赶路啊。"
 texts = {
-"en": "Further in, finer goods. Heh. You'll see."
+"en": "The deeper you go, the better my wares get. Don't go walking right past me now."
 }
 
 [sub_resource type="Resource" id="Resource_y1t7s"]
 script = ExtResource("1_a6um5")
 id = &"guide_3"
 kind = &"guide"
-text = "东西卖给我就好，我肯定出个公道价格，嘿嘿"
+text = "卖给我准没错。论起公道，这附近还有第二家吗？"
 texts = {
-"en": "Sell it to me, friend. I always give a fair price. Heh."
+"en": "Sell to me, friend. Who else around here offers a price this fair?"
 }
 
 [sub_resource type="Resource" id="Resource_jwfa7"]
@@ -45,25 +45,25 @@ texts = {
 script = ExtResource("1_a6um5")
 id = &"guide_5"
 kind = &"guide"
-text = "拿不动的，先托付给免费出口的接应员。他们比你先到家。"
+text = "背不动的，趁免费出口还开着，先托付给接应员。东西兴许比你先到家。"
 texts = {
-"en": "Leave what you can't carry with the crew at a free extraction point. They'll be home before you."
+"en": "Too much to carry? Entrust it to the crew while the free exit's open. It might beat you home."
 }
 
 [sub_resource type="Resource" id="Resource_rpkwe"]
 script = ExtResource("1_a6um5")
 id = &"guide_6"
 kind = &"guide"
-text = "别光挑值钱的，也看看分量。背得太沉，可就走不动了。"
+text = "朋友，别光看价钱，也看看分量。背得太沉，连耐力都回得慢。"
 texts = {
-"en": "Check the weight as well as the price. A heavy pack will slow you down."
+"en": "Check the weight as well as the price, friend. Too much on your back slows your Stamina recovery."
 }
 
 [sub_resource type="Resource" id="Resource_7plk4"]
 script = ExtResource("1_a6um5")
 id = &"greet_1"
 kind = &"greet"
-text = "哟，来客人了。慢慢看，都是好东西，嘿嘿"
+text = "哟，来客人了。慢慢看，我这儿可都是好东西。"
 texts = {
 "en": "Well, a customer. Take your time, it's all good stuff. Heh."
 }
@@ -90,9 +90,9 @@ texts = {
 script = ExtResource("1_a6um5")
 id = &"greet_4"
 kind = &"greet"
-text = "别光站着，看上什么尽管拿，价钱好商量"
+text = "看上哪件了？先放上秤。点了「成交」，才算你的。"
 texts = {
-"en": "Don't just stand there. Take what you fancy, the price can be talked over."
+"en": "Something catch your eye? Put it on the scales. It's yours once you hit Deal."
 }
 
 [sub_resource type="Resource" id="Resource_q2wyy"]
@@ -108,7 +108,7 @@ texts = {
 script = ExtResource("1_a6um5")
 id = &"short_mine_1"
 kind = &"short_mine"
-text = "还差点钱，朋友。我这儿概不欠账。"
+text = "还差点钱，朋友。我这儿可不赊账。"
 texts = {
 "en": "You're a few coins short, friend. No credit here."
 }
@@ -117,16 +117,16 @@ texts = {
 script = ExtResource("1_a6um5")
 id = &"short_mine_2"
 kind = &"short_mine"
-text = "秤还偏着呢。少拿点，或是再添件东西？嘿嘿。"
+text = "你那头还差点。少拿一件，或者添点东西抵？"
 texts = {
-"en": "Scales are still tipping my way. Put something back or sweeten the deal, eh?"
+"en": "You're a little short. Take something off, or put up a little more in trade?"
 }
 
 [sub_resource type="Resource" id="Resource_ej2oh"]
 script = ExtResource("1_a6um5")
 id = &"short_mine_3"
 kind = &"short_mine"
-text = "钱袋倒空了也还差点。要不，拿件东西来抵？"
+text = "钱袋都倒空了还差点？拿件东西来抵吧。"
 texts = {
 "en": "Even the last coin won't cover it. Got anything to trade?"
 }
@@ -144,9 +144,9 @@ texts = {
 script = ExtResource("1_a6um5")
 id = &"short_his_2"
 kind = &"short_his"
-text = "我付不起这么多，少放两件吧，嘿嘿"
+text = "我这儿钱不够了。少卖我两件吧，朋友。"
 texts = {
-"en": "I can't pay that much. Put a couple back. Heh."
+"en": "I'm short on coin. Could you sell me a little less?"
 }
 
 [sub_resource type="Resource" id="Resource_2hn0o"]
@@ -158,6 +158,30 @@ texts = {
 "en": "Too rich for my purse, that lot."
 }
 
+[sub_resource type="Resource" id="Resource_lore_footsteps"]
+script = ExtResource("1_a6um5")
+id = &"lore_footsteps"
+text = "在诅咒之地听见脚步声，我先看脚。穿靴子的，兴许是客人。"
+texts = {
+"en": "When I hear footsteps in the Cursed Lands, I look down first. If I see boots, I might have a customer."
+}
+
+[sub_resource type="Resource" id="Resource_lore_prayer"]
+script = ExtResource("1_a6um5")
+id = &"lore_prayer"
+text = "你出门求诸神保你平安。我也求，求的也是你平安。老客难得啊。"
+texts = {
+"en": "You pray to the gods for a safe return. So do I. Yours, I mean. Regulars are hard to come by."
+}
+
+[sub_resource type="Resource" id="Resource_lore_scales"]
+script = ExtResource("1_a6um5")
+id = &"lore_scales"
+text = "军团的人为这杆秤来过三回。头两回查秤，第三回来买秤。"
+texts = {
+"en": "The Legion came by three times about these scales. Twice to check them. The third time to buy them."
+}
+
 [resource]
 script = ExtResource("3_r0rl5")
 id = &"shopkeeper"
@@ -166,4 +190,4 @@ display_names = {
 "en": "Hakim"
 }
 portrait = &"npc_shopkeeper"
-lines = Array[ExtResource("1_a6um5")]([SubResource("Resource_ysiyo"), SubResource("Resource_kxwx1"), SubResource("Resource_y1t7s"), SubResource("Resource_jwfa7"), SubResource("Resource_5d60i"), SubResource("Resource_rpkwe"), SubResource("Resource_7plk4"), SubResource("Resource_3psvl"), SubResource("Resource_mfldd"), SubResource("Resource_r2oko"), SubResource("Resource_q2wyy"), SubResource("Resource_mu0w8"), SubResource("Resource_lxod4"), SubResource("Resource_ej2oh"), SubResource("Resource_rxm2k"), SubResource("Resource_pia8d"), SubResource("Resource_2hn0o")])
+lines = Array[ExtResource("1_a6um5")]([SubResource("Resource_ysiyo"), SubResource("Resource_kxwx1"), SubResource("Resource_y1t7s"), SubResource("Resource_jwfa7"), SubResource("Resource_5d60i"), SubResource("Resource_rpkwe"), SubResource("Resource_7plk4"), SubResource("Resource_3psvl"), SubResource("Resource_mfldd"), SubResource("Resource_r2oko"), SubResource("Resource_q2wyy"), SubResource("Resource_mu0w8"), SubResource("Resource_lxod4"), SubResource("Resource_ej2oh"), SubResource("Resource_rxm2k"), SubResource("Resource_pia8d"), SubResource("Resource_2hn0o"), SubResource("Resource_lore_footsteps"), SubResource("Resource_lore_prayer"), SubResource("Resource_lore_scales")])

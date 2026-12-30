@@ -9,34 +9,34 @@
 script = ExtResource("1_6qc6i")
 id = &"guide_1"
 kind = &"guide"
-text = "看中了，钱没带够？先拴上。下回来，我还给你留着。"
+text = "相中了，钱没带够？先锁上。任我怎么换货，这件都给你留着。"
 texts = {
-"en": "Short on coin? Tie it down. I'll keep it here for your next visit."
+"en": "Short on coin? Lock it. I'll keep it for you no matter how often I change the stock."
 }
 
 [sub_resource type="Resource" id="Resource_lha24"]
 script = ExtResource("1_6qc6i")
 id = &"guide_2"
 kind = &"guide"
-text = "没看上眼的？花点钱，给你换一摊。先说好，越换越贵啊。"
+text = "没相中的？花点钱，我给你换一批。先说好，越换越贵，出征回来再从头算。"
 texts = {
-"en": "Nothing catch your eye? A little coin buys a fresh selection. Mind you, the price goes up each time."
+"en": "Nothing you fancy? Pay me and I'll bring out a fresh lot. Each change costs more till you get back from a run."
 }
 
 [sub_resource type="Resource" id="Resource_b7ym8"]
 script = ExtResource("1_6qc6i")
 id = &"guide_3"
 kind = &"guide"
-text = "买归买，你家库房得放得下"
+text = "库房还有空吧？总不能买回去抱着睡啊。"
 texts = {
-"en": "Buy all you like, so long as your storehouse has room."
+"en": "Got room in your warehouse? You don't want to take all this to bed with you."
 }
 
 [sub_resource type="Resource" id="Resource_ueu67"]
 script = ExtResource("1_6qc6i")
 id = &"guide_4"
 kind = &"guide"
-text = "隔壁几家翻来覆去就那几样，新鲜玩意儿只在我这儿"
+text = "隔壁几家翻来覆去就那几样，新鲜玩意儿只在我这儿。"
 texts = {
 "en": "The other stalls sell the same old things. The surprises are all here."
 }
@@ -45,7 +45,7 @@ texts = {
 script = ExtResource("1_6qc6i")
 id = &"guide_5"
 kind = &"guide"
-text = "想看更好的货？把高级货物升一升，我这摊子也能多摆几样。"
+text = "想多挑几样？把「高级货物」升一升，我这摊子还能再摆几件。"
 texts = {
 "en": "Want a wider choice? Upgrade Finer Goods and I'll make room for more."
 }
@@ -54,9 +54,33 @@ texts = {
 script = ExtResource("1_6qc6i")
 id = &"guide_6"
 kind = &"guide"
-text = "用快速出售时，拴了绳的、打了星的，都会给你留着。想卖包，得去包架上单独卖。"
+text = "快速出售？锁上的、打了星的，都给你留着。包得去包架上单卖。"
 texts = {
 "en": "Quick sell leaves locked and starred goods alone. Bags? Sell those separately from the Bag Rack."
+}
+
+[sub_resource type="Resource" id="Resource_lore_bowl"]
+script = ExtResource("1_6qc6i")
+id = &"lore_bowl"
+text = "同一只碗，叫旧碗没人要，叫旧王国的碗，谁都想翻过来看一眼。"
+texts = {
+"en": "Call it an old bowl, nobody wants it. Call it a bowl from the old Kingdom and everyone wants a look underneath."
+}
+
+[sub_resource type="Resource" id="Resource_lore_smith"]
+script = ExtResource("1_6qc6i")
+id = &"lore_smith"
+text = "布伦努斯说我这儿尽是破铜烂铁。那他怎么每回都挑得最久？"
+texts = {
+"en": "Brennus calls my stock scrap metal. How come he spends longer looking than anyone else?"
+}
+
+[sub_resource type="Resource" id="Resource_lore_price"]
+script = ExtResource("1_6qc6i")
+id = &"lore_price"
+text = "军团里的人买东西，开口就问能便宜多少。倒是先问问原价啊！"
+texts = {
+"en": "Legion folk always ask how much I'll knock off. At least let me name a price first!"
 }
 
 [resource]
@@ -67,4 +91,4 @@ display_names = {
 "en": "Demetrios"
 }
 portrait = &"npc_stall_keeper"
-lines = Array[ExtResource("1_6qc6i")]([SubResource("Resource_umfwl"), SubResource("Resource_lha24"), SubResource("Resource_b7ym8"), SubResource("Resource_ueu67"), SubResource("Resource_wtfqr"), SubResource("Resource_ihgxu")])
+lines = Array[ExtResource("1_6qc6i")]([SubResource("Resource_umfwl"), SubResource("Resource_lha24"), SubResource("Resource_b7ym8"), SubResource("Resource_ueu67"), SubResource("Resource_wtfqr"), SubResource("Resource_ihgxu"), SubResource("Resource_lore_bowl"), SubResource("Resource_lore_smith"), SubResource("Resource_lore_price")])
