@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RewardPool" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/reward_pool_entry.gd" id="1_85jse"]
+[ext_resource type="Script" path="res://core/run/events/reward_pool.gd" id="2_odn4r"]
+
+[sub_resource type="Resource" id="Resource_dw7ya"]
+script = ExtResource("1_85jse")
+item = &"steel_round_shield"
+
+[sub_resource type="Resource" id="Resource_qgnjg"]
+script = ExtResource("1_85jse")
+item = &"kite_shield"
+
+[sub_resource type="Resource" id="Resource_1uwpt"]
+script = ExtResource("1_85jse")
+item = &"wax_shield"
+
+[sub_resource type="Resource" id="Resource_ugbkw"]
+script = ExtResource("1_85jse")
+item = &"riposte_buckler"
+
+[resource]
+script = ExtResource("2_odn4r")
+id = &"roll_call_shields"
+display_name = "点名时靠在脚边的盾"
+entries = Array[ExtResource("1_85jse")]([SubResource("Resource_dw7ya"), SubResource("Resource_qgnjg"), SubResource("Resource_1uwpt"), SubResource("Resource_ugbkw")])
+level_rarity_gain = 0.0

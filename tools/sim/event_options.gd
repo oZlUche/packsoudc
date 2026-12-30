@@ -34,7 +34,7 @@ const SKIPPED := {
 	"tut": "教学，不动", "briefing": "开场白", "search": "搜索点自己的流程", "extract_default": "撤离点", "rest_default": "休息点", "hunters_den": "委托", "lantern_street": "入口", "moving_door": "入口",
 	"well_mouth": "入口", "pantheon_envoy": "委托", "event_ambush": "搜索和路上的遭遇", "event_jimie": "祭坛的试炼", "event_letter": "连环的信，五段算一份", "event_umbrella": "借来的伞，几段算一份", "event_page": "日志，收集用", "event_pages": "日志，收集用",
 	"event_mend": "修了跨趟都有，不是一次的买卖", "event_hands": "自己动手摆，另有一套给法", "event_night_market": "夜市，是商店", "event_night_sleeping": "打烊的店，是商店", "event_night_price": "打烊的店，是商店",
-	"event_astro_hill": "角色专属，星盘的强弱用 star_plates.gd 量", "event_brutus_heavy": "角色专属，三件重武器任选",
+	"event_astro_hill": "角色专属，星盘的强弱用 star_plates.gd 量", "event_brutus_heavy": "角色专属，三件重武器任选", "event_marcus_roll": "角色专属，三面盾任选",
 	"event_rain": "自己动手摆桶，另有一套给法", "event_later": "撤离时才知道结果", "event_side": "两边帮谁一样多", "event_refugee_weaver_slice": "试玩切片",
 }
 ## 故意的赌运气：平均和最差都写，不按平均压

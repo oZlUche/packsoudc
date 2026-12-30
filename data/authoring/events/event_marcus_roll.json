@@ -1,0 +1,54 @@
+{
+  "id": "event_marcus_roll",
+  "title": "点名",
+  "titles": {
+    "en": "Roll Call"
+  },
+  "text": "名单念完了，还多一个人站着。",
+  "texts": {
+    "en": "The list has been read to the end. One person is still standing."
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pool_pick",
+          "from_pool": "roll_call_shields",
+          "key": "shield"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pool_pick",
+          "from_pool": "roll_call_shields",
+          "slot": 1,
+          "key": "shield"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pool_pick",
+          "from_pool": "roll_call_shields",
+          "slot": 2,
+          "key": "shield"
+        }
+      ]
+    }
+  ]
+}

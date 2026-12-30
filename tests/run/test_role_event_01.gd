@@ -57,10 +57,10 @@ static func run_when(t: TestCase) -> void:
 			RoleEvents.opening(r, n, &"event")
 			t.eq(StringName(n.content["event"]), BACK if due == RoleEvents.PROMISED else HILL, "欠着的第一则就来，随机点揭成事件也算")
 	r.run_seed = seed_
-	r.character_id = &"marcus"
+	r.character_id = &"gardener"
 	r.map.layout_meta.erase(RoleEvents.KEY)
 	RoleEvents.opening(r, MapNode.new(), &"event")
-	t.check(not RoleEvents.active(r) and not r.map.layout_meta.has(RoleEvents.KEY), "马库斯没有")
+	t.check(not RoleEvents.active(r) and not r.map.layout_meta.has(RoleEvents.KEY), "还没有专属事件的角色没有")
 	r.character_id = &"astrologer"
 
 	t.begin("ROLE-EVENT-01 · 留给下一趟：没碰到记一笔，碰到了清掉，约好的一直等到兑现")
