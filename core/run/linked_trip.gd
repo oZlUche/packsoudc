@@ -168,6 +168,7 @@ static func record(run: RunState, sent: Array[ItemInstance]) -> Dictionary:
 		StoryLedger.sent_home(run, inst)
 	ItemErosion.clear_all(home)
 	GardenerFungus.revert_all(run, [home])
+	MovedAffix.revert_all([home])
 	out["sent"] = home.map(func(inst: ItemInstance) -> Dictionary: return inst.to_dict())
 	return out
 

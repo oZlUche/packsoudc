@@ -418,3 +418,18 @@ static func run_newcomers(t: TestCase) -> void:
 	Relics.after_run(f.meta, r)
 	t.eq([Relics.dry(f.meta, first), Relics.dry(f.meta, NEXT)], [was[0] + 1, was[1]], "只有第一张图欠一趟")
 	Support.cleanup(PREFIX)
+
+
+static func run_sent_affix(t: TestCase) -> void:
+	t.begin("LINK-01 / SCAV-MOVE-01: only the copy sent home loses the temporary affix")
+	var flow := _flow(t, _content(), 5, true, &"scavenger")
+	var weapon := ItemInstance.create(flow.run.items.get_def(&"scimitar"))
+	MovedAffix.put(weapon, 0, "flat", 1)
+	var original := MovedAffix.of(weapon).duplicate(true)
+	var sent := LinkedTrip.sent_items(LinkedTrip.record(flow.run, [weapon]), flow.run.items)
+	t.eq(sent.size(), 1, "one item in the shipment")
+	if sent.size() == 1:
+		t.check(MovedAffix.of(sent[0]).is_empty(), "temporary affix is cleared for camp")
+		t.eq(ItemAffixes.of(sent[0]), ItemAffixes.of(weapon), "permanent affixes stay intact")
+	t.eq(MovedAffix.of(weapon), original, "pack item is untouched before the transfer commits")
+	Support.cleanup(PREFIX)
