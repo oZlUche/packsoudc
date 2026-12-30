@@ -1084,6 +1084,9 @@ func _draw() -> void:
 				continue
 			draw_rect(Rect2(cell_origin_px(p), Vector2(cell_px, cell_px)), tint, true)
 
+		if _preview_valid and not _preview_costly:
+			_draw_drop_outline(_preview_origin, _preview_cells, Color(COLOR_OK, 1.0))
+
 		# 193 §4：手上这件的格位（含旋转），点亮照现在的邻居
 		var held := {}
 		for m in preview_markers():
@@ -1102,12 +1105,7 @@ func _draw() -> void:
 			var victim := inventory.get_item(uid)
 			if victim == null:
 				continue
-			for c in victim.cells():
-				var p := victim.origin + c
-				draw_rect(
-					Rect2(cell_origin_px(p) + Vector2(2, 2), Vector2(cell_px - 4, cell_px - 4)),
-					COLOR_VICTIM, false, 2.0
-				)
+			_draw_drop_outline(victim.origin, victim.cells(), COLOR_VICTIM)
 
 	if not framed and not grounded:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
@@ -1510,6 +1508,21 @@ func _draw_ghosts() -> void:
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）
+## 只沿占格边界画线。每件被替换的道具单独计算，保留相邻道具之间的分界。
+func _draw_drop_outline(origin: Vector2i, cells: Array[Vector2i], color: Color) -> void:
+	var occupied := {}
+	for c in cells:
+		occupied[c] = true
+	for c in occupied:
+		var corner := cell_origin_px(origin + c)
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if occupied.has(c + d):
+				continue
+			var start := corner + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
+			var along := Vector2(absi(d.y), absi(d.x))
+			draw_line(start - along, start + along * (cell_px + 1.0), color, 2.0)
+
+
 func _draw_bag_outline(bag: int) -> void:
 	var item := inventory.get_item(bag) if bag != GridInventory.EMPTY_UID else null
 	if item == null:

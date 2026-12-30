@@ -115,3 +115,7 @@ func shot(name:String):
 	await RenderingServer.frame_post_draw
 	assert(root.get_texture().get_image().save_png(base+name+".png")==OK)
 ~~~
+
+## 连续外框复查
+
+再次运行上述五种场景，截图前缀改为 outline。合法的 T 形落点沿边缘显示 2 像素绿线，跨包和旋转均连续。替换麦酒时仅 2×2 外沿显示橙框，内部无橙线。非法落点仍为原红色覆盖。松手结果与上表一致，取消被替换的麦酒仍有预期的自动装填警告。未覆盖多件同时替换。
