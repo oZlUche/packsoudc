@@ -460,7 +460,7 @@ func tip_parts() -> Dictionary:
 		if cd.extract_closed(node):
 			lines.append(UiText.t("hud.nearest_closed") % p)
 		else:
-			lines.append(UiText.t("hud.nearest_closes") % (num % PaidExtracts.closes_at(node)))
+			lines.append(UiText.t("hud.nearest_closes") % (num % cd.closing_at(node)))
 	var bell := BellModule.of(run)
 	if bell != null and bell.owed() > 0:
 		lines.append(UiText.t("bell.owed") % [bell.owed(), BellModule.plan_text(bell.parts)])     # BELL-01

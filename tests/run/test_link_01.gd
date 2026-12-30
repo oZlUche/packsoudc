@@ -185,6 +185,30 @@ static func run_carry(t: TestCase) -> void:
 	Support.cleanup(PREFIX)
 
 
+static func run_places(t: TestCase) -> void:
+	t.begin("CHK-1225-130 · 第二张图也带着修好的那一处、帮过谁的记录和没露面的东西，和单独出征一样")
+	var c := _content()
+	var picks := {String(Sides.PUMP): "legion", String(Sides.STONE): ""}
+	var f := _linked(t, c, [], func(g: GameFlow) -> void:
+		g.meta.mended[String(NEXT)] = {"given": [3], "run": "", "put": [0], "day": "2026-12-29"}
+		g.meta.sides = picks.duplicate()
+		g.run.unopened = ["mended_places"] as Array[String])
+	t.check(MendedPlaces.on(f.run, NEXT), "钟修好了")
+	t.eq(CountdownModule.of(f.run).limit(), CountdownModule.of(_plain(f)).limit() + MendedPlaces.CLOCK_EXTRA, "行动钟多两点")
+	t.eq(f.run.sides, picks, "遇到过的、帮过谁")
+	t.eq(f.run.unopened, ["mended_places"] as Array[String], "没露面的")
+	Support.cleanup(PREFIX)
+
+
+## 同一张图、同一个种子，没有修好那一处
+static func _plain(f: GameFlow) -> RunState:
+	var r := f.run
+	var d := r.to_dict()
+	var inputs := {RunState.FAITH_INPUT: d["faith_access"], RunState.SWITCH_INPUT: d["module_switches"], LinkedTrip.INPUT: {"leg": 2}}
+	return RunState.start(r.chapter, r.run_seed, f.items, f.enemies, f.sets, [] as Array[StringName], f.buff_defs, [] as Array[StringName], r.character, [], r.difficulty,
+		f.hunter_defs, r.map_scale, inputs)
+
+
 static func run_harder(t: TestCase) -> void:
 	t.begin("LINK-01 · 第二张图：敌人和首领生命 ×1.25（读档不叠），搜索、宝箱、首领掉落按更深一环")
 	var c := _content()

@@ -20,8 +20,8 @@ static func lanes_of(model: String) -> Array:
 	return []
 
 
-## 试着放一件、还没真放上去的（[method read] 的 ghost），它的 uid
-const GHOST := -1
+## 试着放一件、还没真放上去的（[method read] 的 ghost），它的 uid。和根须的 [constant GridInventory.ROOT_UID] 错开
+const GHOST := -2
 
 
 ## [param ghost] = 假装放上去的一件：棋盘格 → [字母, 是不是看轻重认出来的]（STAR-READ-01）。

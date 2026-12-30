@@ -326,7 +326,7 @@ func preview() -> Dictionary:
 	var cd := CountdownModule.of(_run)
 	if cd != null and cd.has_countdown() and not cd.paused:
 		out["left"] = cd.left()
-		out["left_after"] = maxi(0, cd.limit() - cd.spent_at(_run.travel.clock.total + rule.fire_cost))
+		out["left_after"] = cd.left_after(rule.fire_cost)
 		out["closing_extract"] = cd.closes_between(int(out["left"]), int(out["left_after"]))
 	if not can_open(_run):
 		out["reason"] = "busy"

@@ -45,7 +45,7 @@ static func preview(run: RunState) -> Dictionary:
 	var cd := CountdownModule.of(run)
 	if cd != null and cd.has_countdown():
 		out["left"] = cd.left()
-		out["after"] = maxi(0, cd.limit() - cd.spent_at(run.travel.clock.total + int(out["wait"])))
+		out["after"] = cd.left_after(int(out["wait"]))
 	if near_core(run, node.id):
 		out["why"] = "core"
 	elif int(out["left"]) >= 0 and int(out["after"]) <= 0:

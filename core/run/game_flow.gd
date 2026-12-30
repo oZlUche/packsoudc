@@ -6212,6 +6212,8 @@ func hide_overlay() -> bool:
 		return true
 	if run.events.pending_event() != null or not run.events.pending_battle.is_empty() or not run.events.pending_ransom.is_empty():
 		return false     # 256：天平上收不起来（关窗 = 不求饶，[method refuse_ransom]）
+	if screen == Screen.SEARCH and run.has_held_after_hunter() and close_search():
+		return true     # 猎手背的那只箱子开了没拿完：这个点的事还挂着，留着不收会一步也走不了；收起就当拿完，接着进点
 	if screen in [Screen.LOOT, Screen.CHEST] and run.has_held_after_hunter():
 		# 134：猎手战的战利品收起来了（HUNTER-BAG-01：他背的那只箱子没开就收起也一样），这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
 		run.poke_hunters()
@@ -6789,6 +6791,12 @@ func _next_map(chapter: ChapterDef) -> RunState:
 	var old := run.to_dict()
 	var inputs := {LinkedTrip.INPUT: {"leg": 2}, RunState.SWITCH_INPUT: old["module_switches"], RunState.FAITH_INPUT: old["faith_access"],
 		RunState.GUEST_INPUT: run.guests, CommissionModule.ID: {"tracked": commission_snapshot(chapter)}}
+	if not run.unopened.is_empty():     # 下面三样和单独出征一样（[method begin]），铺图时就要
+		inputs[Pace.INPUT] = run.unopened.duplicate()
+	if not meta.sides.is_empty():
+		inputs[Sides.INPUT] = meta.sides.duplicate()     # DISPUTE-01：遇到过的不再遇到，帮过谁那张图就带着那处变化
+	if mended_here(chapter):
+		inputs[MendedPlaces.INPUT] = true     # TRACE-01
 	var sky := Weather.of(meta, chapter)
 	if sky != &"":
 		inputs[Weather.INPUT] = String(sky)

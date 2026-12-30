@@ -159,7 +159,7 @@ static func forecast(run: RunState, open: bool) -> Dictionary:
 	var out := chill.climb_forecast(climbs) if chill != null else {"level": 0, "vitality": 0}
 	out["steps"] = (EXIT - at) * STEP_COST
 	var cd := CountdownModule.of(run)
-	out["left"] = maxi(0, cd.limit() - cd.spent_at(run.travel.clock.total + int(out["steps"]))) if cd != null and cd.has_countdown() else -1
+	out["left"] = cd.left_after(int(out["steps"])) if cd != null else -1
 	return out
 
 

@@ -3388,7 +3388,7 @@ func node_tip_text(id: int) -> String:
 			var cd := CountdownModule.of(_run)
 			var left := int(preview.get(ActionPreview.COUNTDOWN, -1))
 			if cd != null and left >= 0:
-				tip += UiText.t("role.guide_spare") % (cd.left() - left - maxi(0, PaidExtracts.closes_at(target)))
+				tip += UiText.t("role.guide_spare") % (cd.left() - left - maxi(0, cd.closing_at(target)))
 		stash = tip if stash.is_empty() else tip + "\n" + stash
 	var oneway := oneway_line(OneWayExits.cut_off(_run, id)) if id in _run.travel.available_moves() else ""
 	if oneway != "":
@@ -3604,7 +3604,7 @@ func _refresh_countdown() -> void:
 		_view.closing = {}
 		return
 	var node := _run.map.get_node(closing)
-	_view.closing = {"id": closing, "closed": cd.extract_closed(node), "left": cd.left() - PaidExtracts.closes_at(node), "at": PaidExtracts.closes_at(node), "away": _run.hooks.extract_out_of_reach(node)}
+	_view.closing = {"id": closing, "closed": cd.extract_closed(node), "left": cd.left() - cd.closing_at(node), "at": cd.closing_at(node), "away": _run.hooks.extract_out_of_reach(node)}
 
 
 ## 这个撤离点被倒计时关掉了没（没装倒计时模块 = 不会关）

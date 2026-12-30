@@ -5,7 +5,7 @@ const MAX_COST: int = 1 << 30
 const MAX_EXPAND: int = 20000
 
 
-static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int, delta: Callable, preferred: int = -1, roads: Roads = null) -> Dictionary:
+static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int, delta: Callable, preferred: int = -1, roads: Roads = null, given: int = 0) -> Dictionary:
 	if travel == null or travel.graph == null or not travel.graph.has_node(travel.current_id):
 		return {}
 	var graph: MapGraph = travel.graph
@@ -29,7 +29,7 @@ static func plan(travel: MapTravel, kind: StringName, remaining: int, funds: int
 		var target_node: MapNode = graph.get_node(target)
 		var fee: int = int(target_node.content.get('fee', 0))
 		var shortfall: int = maxi(0, fee - funds) if funds >= 0 else 0
-		var paths: Array[Dictionary] = _collect_paths(travel, target, 48, delta, remaining, target_node, roads)
+		var paths: Array[Dictionary] = _collect_paths(travel, target, 48, delta, remaining, target_node, roads, given)
 		for p in paths:
 			var cand: Dictionary = p.duplicate()
 			cand['fee'] = fee
@@ -75,18 +75,18 @@ static func _public_route(best: Dictionary) -> Dictionary:
 
 ## 从现在脚下到 [param target] 最省的几条路，花费不超过最省那条的 1.3 倍，照花费从少到多。
 ## 先只找最省的一条定下预算，再正式找；[param roads] 是几个终点共用的路网
-static func _collect_paths(travel: MapTravel, target: int, max_paths: int, delta: Callable, remaining: int, target_node: MapNode, roads: Roads = null) -> Array[Dictionary]:
+static func _collect_paths(travel: MapTravel, target: int, max_paths: int, delta: Callable, remaining: int, target_node: MapNode, roads: Roads = null, given: int = 0) -> Array[Dictionary]:
 	if roads == null:
 		roads = Roads.new(travel)
 	var lead := roads.lead(target)
 	if lead[0] >= Roads.FAR:
 		return []
 	var best := _walk(roads, target, MAX_COST, lead, lead, 1)
-	if best.is_empty() or not _arrival_feasible(travel, best[0]['path'], int(best[0]['cost']), remaining, delta, target_node):
+	if best.is_empty() or not _arrival_feasible(travel, best[0]['path'], int(best[0]['cost']), remaining, delta, target_node, given):
 		return []
 	var out: Array[Dictionary] = []
 	for found in _walk(roads, target, floori(float(best[0]['cost']) * 1.3), lead, _ranks(travel, roads, target), max_paths):
-		if not _arrival_feasible(travel, found['path'], int(found['cost']), remaining, delta, target_node):
+		if not _arrival_feasible(travel, found['path'], int(found['cost']), remaining, delta, target_node, given):
 			break
 		found['unvisited'] = _path_unvisited(travel.graph, found['path'])
 		out.append(found)
@@ -170,7 +170,7 @@ static func _path_unvisited(graph: MapGraph, path: Array) -> int:
 	return count
 
 
-static func _arrival_feasible(travel: MapTravel, _path: Array, cost: int, remaining: int, delta: Callable, target_node: MapNode) -> bool:
+static func _arrival_feasible(travel: MapTravel, _path: Array, cost: int, remaining: int, delta: Callable, target_node: MapNode, given: int = 0) -> bool:
 	if remaining < 0:
 		return true
 	var start_total: int = 0
@@ -185,7 +185,7 @@ static func _arrival_feasible(travel: MapTravel, _path: Array, cost: int, remain
 		return false
 	if target_node != null and target_node.type == StringName('extract'):
 		var close_at: int = PaidExtracts.closes_at(target_node)
-		if close_at >= 0 and after <= close_at:
+		if close_at >= 0 and after <= close_at + given:     # 半路多给的钟不推迟关门
 			return false
 	return true
 
