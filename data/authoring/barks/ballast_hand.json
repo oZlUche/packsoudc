@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "往舱里倒这些？白搭。",
+      "text": "这也配压舱？",
       "texts": {
-        "en": "Pouring that in my hold? Won't help."
+        "en": "You call that ballast?"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "船晃了？",
+      "text": "谁在晃船？",
       "texts": {
-        "en": "Did she roll?"
+        "en": "Who's rocking the boat?"
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "hp_half",
-      "text": "还稳得住。",
+      "text": "往左站点……还能稳住。",
       "texts": {
-        "en": "Still steady."
+        "en": "A step to port... I can still trim her."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "轻了……太轻了……",
       "texts": {
         "en": "Too light... far too light..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "会水吗？不会也好，省得捞。",
+      "texts": {
+        "en": "Can you swim? No? Saves me fishing you out."
       }
     }
   ]

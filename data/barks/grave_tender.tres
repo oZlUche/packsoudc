@@ -6,17 +6,17 @@
 [sub_resource type="Resource" id="Resource_exx06"]
 script = ExtResource("1_477ud")
 key = &"open"
-text = "轻点。"
+text = "轻点。好不容易才收拾干净。"
 texts = {
-"en": "Gently."
+"en": "Easy. I just got the place tidy."
 }
 
 [sub_resource type="Resource" id="Resource_ee6di"]
 script = ExtResource("1_477ud")
 key = &"status"
-text = "放着也是放着。"
+text = "又得洗一遍。"
 texts = {
-"en": "It was only lying there."
+"en": "I'll have to wash it again."
 }
 
 [sub_resource type="Resource" id="Resource_51x1l"]
@@ -30,49 +30,49 @@ texts = {
 [sub_resource type="Resource" id="Resource_otkht"]
 script = ExtResource("1_477ud")
 key = &"armor_break"
-text = "轻点。"
+text = "碎片别动，我来收。"
 texts = {
-"en": "Gently."
+"en": "Leave the pieces. I'll get them."
 }
 
 [sub_resource type="Resource" id="Resource_gc3ja"]
 script = ExtResource("1_477ud")
 key = &"hp_half"
-text = "放着也是放着。"
+text = "先歇一会儿……就一会儿。"
 texts = {
-"en": "It was only lying there."
+"en": "A little rest... just a moment."
 }
 
 [sub_resource type="Resource" id="Resource_y04j0"]
 script = ExtResource("1_477ud")
 key = &"hp_low"
-text = "这件我记得是谁的。"
+text = "这件……我记得是谁的。"
 texts = {
-"en": "I remember whose this was."
+"en": "This one... I remember who it belonged to."
 }
 
 [sub_resource type="Resource" id="Resource_16i85"]
 script = ExtResource("1_477ud")
 key = &"foe_low"
-text = "轻点。"
+text = "躺平些。我给你理理衣领。"
 texts = {
-"en": "Gently."
+"en": "Lie still. Let me straighten your collar."
 }
 
 [sub_resource type="Resource" id="Resource_fbjf5"]
 script = ExtResource("1_477ud")
 key = &"win"
-text = "放着也是放着。"
+text = "放着也是放着。我收着吧。"
 texts = {
-"en": "It was only lying there."
+"en": "No use leaving it here. I'll put it away."
 }
 
 [sub_resource type="Resource" id="Resource_0w0lt"]
 script = ExtResource("1_477ud")
 key = &"lose"
-text = "轻点。"
+text = "这回……得麻烦别人了。"
 texts = {
-"en": "Gently."
+"en": "Someone else... will have to do it this time."
 }
 
 [resource]

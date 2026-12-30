@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_1m1x6"]
 script = ExtResource("1_pqmpp")
 key = &"status:chill"
-text = "好冷……咒语念不出来。"
+text = "牙直打架……念错了！"
 texts = {
-"en": "So cold... I can't say the words."
+"en": "Teeth chattering... wrong word!"
 }
 
 [sub_resource type="Resource" id="Resource_jmaio"]
 script = ExtResource("1_pqmpp")
 key = &"status:numb"
-text = "手麻了，画不了符。"
+text = "手麻了，符画反了！"
 texts = {
-"en": "My hand's numb. I can't draw the sign."
+"en": "Fingers numb! Drew it backwards!"
 }
 
 [sub_resource type="Resource" id="Resource_hfaxs"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_dmndd"]
 script = ExtResource("1_pqmpp")
 key = &"hp_half"
-text = "别过来！我真的会放！"
+text = "别过来！我真要念了！"
 texts = {
-"en": "Stay back! I'll really cast it!"
+"en": "Stay back! I'll say the words!"
 }
 
 [sub_resource type="Resource" id="Resource_ikxfb"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Should have... studied more pages."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_pqmpp")
+key = &"win"
+text = "老师！这回看见了吗？"
+texts = {
+"en": "Master! Did you see that one?"
+}
+
 [resource]
 script = ExtResource("2_7hiwu")
 id = &"apprentice_mage"
-lines = Array[ExtResource("1_pqmpp")]([SubResource("Resource_aetls"), SubResource("Resource_vg6l3"), SubResource("Resource_lpbpi"), SubResource("Resource_1m1x6"), SubResource("Resource_jmaio"), SubResource("Resource_hfaxs"), SubResource("Resource_6jioo"), SubResource("Resource_dmndd"), SubResource("Resource_ikxfb"), SubResource("Resource_7w1fg"), SubResource("Resource_ucmi8"), SubResource("Resource_fffsb")])
+lines = Array[ExtResource("1_pqmpp")]([SubResource("Resource_aetls"), SubResource("Resource_vg6l3"), SubResource("Resource_lpbpi"), SubResource("Resource_1m1x6"), SubResource("Resource_jmaio"), SubResource("Resource_hfaxs"), SubResource("Resource_6jioo"), SubResource("Resource_dmndd"), SubResource("Resource_ikxfb"), SubResource("Resource_7w1fg"), SubResource("Resource_ucmi8"), SubResource("Resource_fffsb"), SubResource("Resource_voice13")])

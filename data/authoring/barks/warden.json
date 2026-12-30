@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "老实点！",
+      "text": "手放到我看得见的地方！",
       "texts": {
-        "en": "Behave!"
+        "en": "Hands where I can see them!"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "status:bleed",
-      "text": "你等着，这笔要记上。",
+      "text": "伤了看守，再加一年。",
       "texts": {
-        "en": "This goes in the record."
+        "en": "A year extra for striking a guard."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "暴动？来人！",
+      "text": "谁开的牢门？来人！",
       "texts": {
-        "en": "A riot? Guards!"
+        "en": "Who opened the cells? Guards!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "钥匙……别拿走……",
       "texts": {
         "en": "The keys... leave them..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "牢里还有空位。你挑一间。",
+      "texts": {
+        "en": "Cells to spare. Pick one."
       }
     }
   ]

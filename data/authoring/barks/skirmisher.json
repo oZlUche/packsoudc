@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "队里没教过这个。",
+      "text": "教官可没教这招！",
       "texts": {
-        "en": "They never drilled us for this."
+        "en": "Drillmaster never taught us that!"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "status:chill",
-      "text": "脚冻住了……跑不动。",
+      "text": "脚冻住了，怎么跑？",
       "texts": {
-        "en": "My feet are frozen... can't run."
+        "en": "How do I run on frozen feet?"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "什么动静？",
+      "text": "这声响……大队该听见了。",
       "texts": {
-        "en": "What was that noise?"
+        "en": "The column must've heard that."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "没人……来接应……",
       "texts": {
         "en": "No one... came for me..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "看见我，就说明你走得太远了。",
+      "texts": {
+        "en": "If you can see me, you've come too far."
       }
     }
   ]

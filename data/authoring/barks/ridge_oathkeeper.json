@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "这点伤，盾记着。",
+      "text": "这一击，盾替我记下了。",
       "texts": {
-        "en": "The shield will remember that."
+        "en": "My shield will remember that blow."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "hp_half",
-      "text": "我还站着。",
+      "text": "我站着，誓就算数。",
       "texts": {
-        "en": "I am still standing."
+        "en": "While I stand, the oath holds."
       }
     },
     {
       "key": "hp_low",
-      "text": "再守……一刻……",
+      "text": "再守……一刻就好。",
       "texts": {
-        "en": "One more... moment..."
+        "en": "Just... one more watch."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "上面……别去……",
       "texts": {
         "en": "Up there... don't..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "立誓那天，山上还有路。",
+      "texts": {
+        "en": "There was still a path when I took my oath."
       }
     }
   ]

@@ -10,23 +10,23 @@
     },
     {
       "key": "status",
-      "text": "箱子里比这难受多了。",
+      "text": "这算什么？我在箱里缩了三天。",
       "texts": {
-        "en": "The crate was worse than this."
+        "en": "Try three days curled up in a crate."
       }
     },
     {
       "key": "reaction",
-      "text": "什么东西炸了？",
+      "text": "轻点！要把船员招来了！",
       "texts": {
-        "en": "What just blew up?"
+        "en": "Quiet! You'll bring the crew!"
       }
     },
     {
       "key": "armor_break",
-      "text": "外套不要了。",
+      "text": "外套给你，别声张。",
       "texts": {
-        "en": "Keep the coat."
+        "en": "Take my coat. Keep quiet."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "原来……早就靠岸了……",
       "texts": {
         "en": "So... we had landed long ago..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "你也没买票？往里挤挤。",
+      "texts": {
+        "en": "No ticket either? Squeeze in."
       }
     }
   ]

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "又一个来讨教的？站远些，别弄乱我的阵图。",
+      "text": "又来个求学的？别踩我的阵图。",
       "texts": {
-        "en": "Another one come to learn? Stand back. Mind my diagrams."
+        "en": "Another pupil? Mind the diagram."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "open_lost:fire",
-      "text": "火？我回去重读了三章。",
+      "text": "为了你那把火，我重读了三章。",
       "texts": {
-        "en": "Fire? I went back and reread three chapters."
+        "en": "I reread three chapters on account of that fire of yours."
       }
     },
     {
@@ -54,9 +54,9 @@
     {
       "key": "status:poison",
       "when": "weak",
-      "text": "剂量……算得比我准。",
+      "text": "这剂量……比我算得还准。",
       "texts": {
-        "en": "The dose... better measured than mine."
+        "en": "That dose... more precise than mine."
       }
     },
     {
@@ -91,9 +91,9 @@
     },
     {
       "key": "status:numb",
-      "text": "手指不听使唤……咒文画歪了。",
+      "text": "手一抖……咒文画歪了。",
       "texts": {
-        "en": "My fingers won't obey... the sigil's crooked."
+        "en": "A tremor... the glyph's crooked."
       }
     },
     {
@@ -106,9 +106,9 @@
     {
       "key": "reaction",
       "when": "strong",
-      "text": "两种元素叠着用？记下来，记下来。",
+      "text": "原来还能这么配……笔呢？",
       "texts": {
-        "en": "Two elements at once? Write that down."
+        "en": "So they do mix... Where's my pen?"
       }
     },
     {
@@ -120,9 +120,9 @@
     },
     {
       "key": "hp_half",
-      "text": "我收回刚才的话。你不是来讨教的。",
+      "text": "看来，今天该我听课了。",
       "texts": {
-        "en": "I take it back. You did not come to learn."
+        "en": "It seems I'm the pupil today."
       }
     },
     {
@@ -151,6 +151,13 @@
       "text": "原来……还有我没读过的一页。",
       "texts": {
         "en": "So... there was a page I hadn't read."
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "上回那道题，我让全班重做了一遍。",
+      "texts": {
+        "en": "I made the whole class redo that last problem of yours."
       }
     }
   ]

@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_hii6p"]
 script = ExtResource("1_cbrkc")
 key = &"status"
-text = "阴招？矿里什么没见过。"
+text = "这点动静，吓不着下井的。"
 texts = {
-"en": "Dirty trick? I've seen worse down the shaft."
+"en": "That won't scare a miner."
 }
 
 [sub_resource type="Resource" id="Resource_kroua"]
@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_b1b71"]
 script = ExtResource("1_cbrkc")
 key = &"status:bleed"
-text = "划破点皮，不算事。"
+text = "破点皮。照样下井。"
 texts = {
-"en": "Just a scratch."
+"en": "Just a scrape. Fit for another shift."
 }
 
 [sub_resource type="Resource" id="Resource_sop71"]
 script = ExtResource("1_cbrkc")
 key = &"reaction"
-text = "塌了塌了！"
+text = "趴下！又塌了！"
 texts = {
-"en": "Cave-in!"
+"en": "Down! Another cave-in!"
 }
 
 [sub_resource type="Resource" id="Resource_ek45w"]
@@ -91,7 +91,15 @@ texts = {
 "en": "So cold... down here..."
 }
 
+[sub_resource type="Resource" id="Resource_voice12"]
+script = ExtResource("1_cbrkc")
+key = &"open"
+text = "听见石头响，千万别抬头。"
+texts = {
+"en": "Hear the rock crack? Never look up."
+}
+
 [resource]
 script = ExtResource("2_cquxr")
 id = &"collapse_miner"
-lines = Array[ExtResource("1_cbrkc")]([SubResource("Resource_sqbi5"), SubResource("Resource_hii6p"), SubResource("Resource_kroua"), SubResource("Resource_b1b71"), SubResource("Resource_sop71"), SubResource("Resource_ek45w"), SubResource("Resource_qb7v3"), SubResource("Resource_6hnup"), SubResource("Resource_53o7s"), SubResource("Resource_384d6"), SubResource("Resource_n820r")])
+lines = Array[ExtResource("1_cbrkc")]([SubResource("Resource_sqbi5"), SubResource("Resource_hii6p"), SubResource("Resource_kroua"), SubResource("Resource_b1b71"), SubResource("Resource_sop71"), SubResource("Resource_ek45w"), SubResource("Resource_qb7v3"), SubResource("Resource_6hnup"), SubResource("Resource_53o7s"), SubResource("Resource_384d6"), SubResource("Resource_n820r"), SubResource("Resource_voice12")])

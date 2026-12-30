@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "滋……",
+      "text": "滋……啪！",
       "texts": {
-        "en": "Bzz..."
+        "en": "Zzz... snap!"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "滋、滋……",
+      "text": "滋、滋……嗞！",
       "texts": {
-        "en": "Bzz, bzz..."
+        "en": "Zzt, zzt... bzzt!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "foe_low",
-      "text": "噼噼噼！",
+      "text": "噼！噼啪！",
       "texts": {
-        "en": "Zap-zap-zap!"
+        "en": "Crick! Crackle!"
       }
     },
     {

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "嘎————！",
+      "text": "嘎——唳！",
       "texts": {
-        "en": "KRAAAAH!"
+        "en": "Kraa—screech!"
       }
     },
     {
@@ -17,16 +17,16 @@
     },
     {
       "key": "status:chill",
-      "text": "咯、咯、咯……",
+      "text": "咯、咯……滋啦！",
       "texts": {
-        "en": "Kk, kk, kk..."
+        "en": "Krr, krr... zzap!"
       }
     },
     {
       "key": "reaction",
-      "text": "唳——！！",
+      "text": "唳——！",
       "texts": {
-        "en": "SKREEEE!"
+        "en": "Screee!"
       }
     },
     {
@@ -52,16 +52,16 @@
     },
     {
       "key": "win",
-      "text": "唳————",
+      "text": "唳——",
       "texts": {
-        "en": "Skreeeee."
+        "en": "Screee—"
       }
     },
     {
       "key": "lose",
-      "text": "咯…………",
+      "text": "咯……",
       "texts": {
-        "en": "Kkk......"
+        "en": "Krr..."
       }
     }
   ]

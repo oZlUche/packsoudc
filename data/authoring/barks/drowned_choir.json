@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "换气……",
+      "text": "别抢……那口气……",
       "texts": {
-        "en": "Breathe..."
+        "en": "Save... a breath for me..."
       }
     },
     {
       "key": "reaction",
-      "text": "嘶——！",
+      "text": "嘶——走调了。",
       "texts": {
-        "en": "Hsss—!"
+        "en": "Hiss—off key."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_low",
-      "text": "只剩……两个人了……",
+      "text": "这一段……只剩两个人唱了。",
       "texts": {
-        "en": "Only... two of us left..."
+        "en": "Just two of us... for this verse."
       }
     },
     {
@@ -55,6 +55,13 @@
       "text": "唱完了……",
       "texts": {
         "en": "The song... is over..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "船上听不见。再唱响些。",
+      "texts": {
+        "en": "They can't hear us on deck. Louder."
       }
     }
   ]

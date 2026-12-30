@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "呜呜————咔！",
+      "text": "呜——咔嚓！",
       "texts": {
-        "en": "Whoooo— CRACK!"
+        "en": "Woooo—crack!"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "hp_low",
-      "text": "嘀嗒……嘀嗒……",
+      "text": "嘀嗒……咔。",
       "texts": {
-        "en": "Drip... drip..."
+        "en": "Drip... click."
       }
     },
     {
@@ -38,16 +38,16 @@
     },
     {
       "key": "win",
-      "text": "呜————",
+      "text": "呜——",
       "texts": {
-        "en": "Whooo—"
+        "en": "Woooo—"
       }
     },
     {
       "key": "lose",
-      "text": "哗啦啦…………",
+      "text": "咔嚓！哗啦……",
       "texts": {
-        "en": "Clatter-clatter......"
+        "en": "Crack! Shatter..."
       }
     }
   ]

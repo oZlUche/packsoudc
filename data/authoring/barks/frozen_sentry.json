@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "冰壳外面，有东西。",
+      "text": "谁在敲冰？",
       "texts": {
-        "en": "Something... outside the ice."
+        "en": "Who's knocking on the ice?"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "status:scorch",
-      "text": "化了……别……",
+      "text": "别化……别让我醒……",
       "texts": {
-        "en": "Melting... don't..."
+        "en": "Don't thaw... don't wake me..."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "响了。冰在响。",
+      "text": "听……冰在响。",
       "texts": {
-        "en": "A crack. The ice is cracking."
+        "en": "Listen... the ice is singing."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "终于……换岗了……",
       "texts": {
         "en": "Relieved... at last..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "口令。……怎么，帝国又改了？",
+      "texts": {
+        "en": "Password. ...Has the Empire changed it again?"
       }
     }
   ]

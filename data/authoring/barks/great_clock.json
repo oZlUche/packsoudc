@@ -17,16 +17,16 @@
     },
     {
       "key": "open_lost",
-      "text": "铛——上回停摆的地方，已经换了新簧。",
+      "text": "铛——旧簧已换。又见面了。",
       "texts": {
-        "en": "Dong. The spring that failed last time has been replaced."
+        "en": "Bong—new spring. We meet again."
       }
     },
     {
       "key": "status",
-      "text": "咔……嗒。走得不准了。",
+      "text": "咔……嗒。差了一拍。",
       "texts": {
-        "en": "Tick... tock. Out of time."
+        "en": "Tick... tock. A beat behind."
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "status:numb",
-      "text": "咔咔咔咔——摆锤乱了。",
+      "text": "咔咔咔——钟摆失序。",
       "texts": {
-        "en": "Tick-tick-tick-tick. The pendulum has lost its swing."
+        "en": "Tickticktick—pendulum out of step."
       }
     },
     {
@@ -94,9 +94,16 @@
     },
     {
       "key": "lose",
-      "text": "咔……嗒…………",
+      "text": "咔……嗒。",
       "texts": {
-        "en": "Tick... tock..........."
+        "en": "Tick... tock."
+      }
+    },
+    {
+      "key": "open_won",
+      "text": "上回，也是这声钟送你走的。",
+      "texts": {
+        "en": "This same bell saw you off last time."
       }
     }
   ]

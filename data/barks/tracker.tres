@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_1ay6v"]
 script = ExtResource("1_8omd7")
 key = &"status"
-text = "猎物会咬人了。"
+text = "好，猎物也敢还手了。"
 texts = {
-"en": "The prey bites back."
+"en": "Good. Prey that fights back."
 }
 
 [sub_resource type="Resource" id="Resource_pat8c"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_jdcn5"]
 script = ExtResource("1_8omd7")
 key = &"status:chill"
-text = "弓弦冻脆了。"
+text = "这天一冷，弓弦就脆。"
 texts = {
-"en": "The bowstring's gone brittle."
+"en": "Cold makes the string brittle."
 }
 
 [sub_resource type="Resource" id="Resource_flgnf"]
 script = ExtResource("1_8omd7")
 key = &"reaction"
-text = "林子里没见过这种东西。"
+text = "林子里可没这动静。"
 texts = {
-"en": "Never met that in the woods."
+"en": "Never heard that in the woods."
 }
 
 [sub_resource type="Resource" id="Resource_hjxac"]
@@ -99,7 +99,15 @@ texts = {
 "en": "So... I was the prey."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_8omd7")
+key = &"open"
+text = "你藏得挺好。可惜鸟都飞了。"
+texts = {
+"en": "You hid well. Shame the birds flew off."
+}
+
 [resource]
 script = ExtResource("2_vyscl")
 id = &"tracker"
-lines = Array[ExtResource("1_8omd7")]([SubResource("Resource_nm8rk"), SubResource("Resource_1ay6v"), SubResource("Resource_pat8c"), SubResource("Resource_i3iam"), SubResource("Resource_jdcn5"), SubResource("Resource_flgnf"), SubResource("Resource_hjxac"), SubResource("Resource_k8ji6"), SubResource("Resource_8503g"), SubResource("Resource_qcgt7"), SubResource("Resource_s7enx"), SubResource("Resource_rbc07")])
+lines = Array[ExtResource("1_8omd7")]([SubResource("Resource_nm8rk"), SubResource("Resource_1ay6v"), SubResource("Resource_pat8c"), SubResource("Resource_i3iam"), SubResource("Resource_jdcn5"), SubResource("Resource_flgnf"), SubResource("Resource_hjxac"), SubResource("Resource_k8ji6"), SubResource("Resource_8503g"), SubResource("Resource_qcgt7"), SubResource("Resource_s7enx"), SubResource("Resource_rbc07"), SubResource("Resource_voice13")])

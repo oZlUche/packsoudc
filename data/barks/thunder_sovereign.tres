@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_pj7c2"]
 script = ExtResource("1_61xhi")
 key = &"status"
-text = "山顶的风，比这疼。"
+text = "山顶的风都比你下手重。"
 texts = {
-"en": "The wind up here hurts more."
+"en": "The wind up here hits harder."
 }
 
 [sub_resource type="Resource" id="Resource_fj8ji"]
@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_tobjx"]
 script = ExtResource("1_61xhi")
 key = &"armor_break"
-text = "无妨，天还是我的。"
+text = "碎的只是甲。天还是我的。"
 texts = {
-"en": "No matter. The sky is still mine."
+"en": "Only armor broke. The sky is still mine."
 }
 
 [sub_resource type="Resource" id="Resource_y32pa"]
 script = ExtResource("1_61xhi")
 key = &"hp_half"
-text = "终于，有点响动了。"
+text = "好。山下也该听见了。"
 texts = {
-"en": "At last, a proper sound."
+"en": "Good. The valley will have heard that."
 }
 
 [sub_resource type="Resource" id="Resource_rflf4"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Listen... it's quiet..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_61xhi")
+key = &"open"
+text = "山脚下的人，管我的回声叫雷。"
+texts = {
+"en": "Those in the valley call my echo thunder."
+}
+
 [resource]
 script = ExtResource("2_3esif")
 id = &"thunder_sovereign"
-lines = Array[ExtResource("1_61xhi")]([SubResource("Resource_u2wuy"), SubResource("Resource_pj7c2"), SubResource("Resource_fj8ji"), SubResource("Resource_tobjx"), SubResource("Resource_y32pa"), SubResource("Resource_rflf4"), SubResource("Resource_xx6ae"), SubResource("Resource_u4hjk"), SubResource("Resource_to08n")])
+lines = Array[ExtResource("1_61xhi")]([SubResource("Resource_u2wuy"), SubResource("Resource_pj7c2"), SubResource("Resource_fj8ji"), SubResource("Resource_tobjx"), SubResource("Resource_y32pa"), SubResource("Resource_rflf4"), SubResource("Resource_xx6ae"), SubResource("Resource_u4hjk"), SubResource("Resource_to08n"), SubResource("Resource_voice10")])

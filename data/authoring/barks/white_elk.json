@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "呜嗷————！",
+      "text": "呜嗷——！林间回声四起。",
       "texts": {
-        "en": "Bugle—!"
+        "en": "Awoo! The woods echo back."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "嗷！！",
+      "text": "嗷！咔嚓！",
       "texts": {
-        "en": "BUGLE!"
+        "en": "Bellow! Crack!"
       }
     },
     {
@@ -38,23 +38,23 @@
     },
     {
       "key": "foe_low",
-      "text": "咚咚咚！",
+      "text": "咚。咚。咚！",
       "texts": {
-        "en": "Thud-thud-thud!"
+        "en": "Thud. Thud. Thud!"
       }
     },
     {
       "key": "win",
-      "text": "呜嗷————",
+      "text": "呜嗷——",
       "texts": {
-        "en": "Buuugle—"
+        "en": "Awoooo—"
       }
     },
     {
       "key": "lose",
-      "text": "呜…………",
+      "text": "（白角低入草间）",
       "texts": {
-        "en": "Mrrrh......"
+        "en": "(White antlers sink into the grass.)"
       }
     }
   ]

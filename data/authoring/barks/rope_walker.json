@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "手滑了一下，没事。",
+      "text": "手滑。脚还稳。",
       "texts": {
-        "en": "A slip of the hand. It's nothing."
+        "en": "Hand slipped. Feet are fine."
       }
     },
     {
       "key": "reaction",
-      "text": "绳子在抖！",
+      "text": "谁在晃绳子？！",
       "texts": {
-        "en": "The rope is shaking!"
+        "en": "Who's shaking the rope?!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "走到中间才算走。",
+      "text": "走到正中，才知道风有多大。",
       "texts": {
-        "en": "It only counts once you reach the middle."
+        "en": "You only feel the wind halfway across."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "原来下面这么深。",
       "texts": {
         "en": "So that is how deep it goes."
+      }
+    },
+    {
+      "key": "open",
+      "text": "别往下看。底下那根是旧的。",
+      "texts": {
+        "en": "Don't look down. That's the old rope below."
       }
     }
   ]

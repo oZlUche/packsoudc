@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_jsgt2"]
 script = ExtResource("1_kmwlt")
 key = &"status"
-text = "这点苦头我吃惯了。"
+text = "这点苦头，下套的先尝过。"
 texts = {
-"en": "I've had worse in these woods."
+"en": "A trapper gets the first taste of pain."
 }
 
 [sub_resource type="Resource" id="Resource_f6s28"]
 script = ExtResource("1_kmwlt")
 key = &"reaction"
-text = "林子里谁在放炮？"
+text = "这么响，林子都跑空了！"
 texts = {
-"en": "Who's making that racket?"
+"en": "That'll scare off everything in the woods!"
 }
 
 [sub_resource type="Resource" id="Resource_nkay4"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_81cn2"]
 script = ExtResource("1_kmwlt")
 key = &"hp_half"
-text = "你倒是会挣。"
+text = "越挣越紧，没骗你吧？"
 texts = {
-"en": "You do know how to struggle."
+"en": "Tightens when you struggle. Told you, didn't I?"
 }
 
 [sub_resource type="Resource" id="Resource_eqbme"]
@@ -75,7 +75,15 @@ texts = {
 "en": "The knot slipped..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_kmwlt")
+key = &"open"
+text = "头回见自己往绳圈里钻的。"
+texts = {
+"en": "Never seen one step right into the loop before."
+}
+
 [resource]
 script = ExtResource("2_va8h6")
 id = &"snare_setter"
-lines = Array[ExtResource("1_kmwlt")]([SubResource("Resource_7xtud"), SubResource("Resource_jsgt2"), SubResource("Resource_f6s28"), SubResource("Resource_nkay4"), SubResource("Resource_81cn2"), SubResource("Resource_eqbme"), SubResource("Resource_waask"), SubResource("Resource_8333e"), SubResource("Resource_hrvtd")])
+lines = Array[ExtResource("1_kmwlt")]([SubResource("Resource_7xtud"), SubResource("Resource_jsgt2"), SubResource("Resource_f6s28"), SubResource("Resource_nkay4"), SubResource("Resource_81cn2"), SubResource("Resource_eqbme"), SubResource("Resource_waask"), SubResource("Resource_8333e"), SubResource("Resource_hrvtd"), SubResource("Resource_voice10")])

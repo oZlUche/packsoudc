@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_6v7oj"]
 script = ExtResource("1_7s742")
 key = &"status"
-text = "别动我的发条！"
+text = "手拿开！刚上好弦！"
 texts = {
-"en": "Hands off my spring!"
+"en": "Hands off! I just wound it!"
 }
 
 [sub_resource type="Resource" id="Resource_4bwgw"]
 script = ExtResource("1_7s742")
 key = &"reaction"
-text = "这声不对。"
+text = "听这声……有颗齿断了。"
 texts = {
-"en": "That sounded wrong."
+"en": "Hear that? Broken tooth."
 }
 
 [sub_resource type="Resource" id="Resource_ahuln"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_d2pol"]
 script = ExtResource("1_7s742")
 key = &"hp_half"
-text = "还能再紧一圈。"
+text = "半圈……不，还能紧一圈。"
 texts = {
-"en": "One more turn in it."
+"en": "Half a turn... no, a whole turn left."
 }
 
 [sub_resource type="Resource" id="Resource_odhp8"]
@@ -75,7 +75,15 @@ texts = {
 "en": "It stopped..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_7s742")
+key = &"open"
+text = "旧王国的手艺。上过这么多回弦，分秒不差。"
+texts = {
+"en": "Old Kingdom work. All those windings, still true to the second."
+}
+
 [resource]
 script = ExtResource("2_cbcsy")
 id = &"spring_tender"
-lines = Array[ExtResource("1_7s742")]([SubResource("Resource_42nr2"), SubResource("Resource_6v7oj"), SubResource("Resource_4bwgw"), SubResource("Resource_ahuln"), SubResource("Resource_d2pol"), SubResource("Resource_odhp8"), SubResource("Resource_vct2l"), SubResource("Resource_dj87m"), SubResource("Resource_oitf7")])
+lines = Array[ExtResource("1_7s742")]([SubResource("Resource_42nr2"), SubResource("Resource_6v7oj"), SubResource("Resource_4bwgw"), SubResource("Resource_ahuln"), SubResource("Resource_d2pol"), SubResource("Resource_odhp8"), SubResource("Resource_vct2l"), SubResource("Resource_dj87m"), SubResource("Resource_oitf7"), SubResource("Resource_voice10")])

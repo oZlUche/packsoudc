@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_2tv2g"]
 script = ExtResource("1_e3uav")
 key = &"open"
-text = "吱！"
+text = "吱！沙沙……"
 texts = {
-"en": "Squeak!"
+"en": "Squeak! Rustle..."
 }
 
 [sub_resource type="Resource" id="Resource_dvocy"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_es5lv"]
 script = ExtResource("1_e3uav")
 key = &"hp_half"
-text = "吱——！"
+text = "吱吱——！"
 texts = {
-"en": "Screee!"
+"en": "Squeeak!"
 }
 
 [sub_resource type="Resource" id="Resource_b7qve"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_lmbeu"]
 script = ExtResource("1_e3uav")
 key = &"win"
-text = "咔嚓，咔嚓。"
+text = "咔嚓，咔嚓……嘣！"
 texts = {
-"en": "Crunch, crunch."
+"en": "Gnaw, gnaw... twang!"
 }
 
 [sub_resource type="Resource" id="Resource_kmka6"]

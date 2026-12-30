@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "站好。先从件数多的记起。",
+      "text": "站好。先报姓名，再报件数。",
       "texts": {
-        "en": "Hold still. We begin with whatever you have most of."
+        "en": "Stand still. Name first, then item count."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "这一条没有先例。",
+      "text": "这得另开一栏。",
       "texts": {
-        "en": "There is no precedent for this entry."
+        "en": "That needs a column of its own."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "别急，还没记完。",
+      "text": "慢些，墨还没干。",
       "texts": {
-        "en": "Patience. The list is not finished."
+        "en": "Slow down. The ink's still wet."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "把那一格……空着。",
       "texts": {
         "en": "Leave that slot... empty."
+      }
+    },
+    {
+      "key": "open",
+      "text": "旧王国的名册上，还缺你一行。",
+      "texts": {
+        "en": "The old Kingdom's register has a line left for you."
       }
     }
   ]

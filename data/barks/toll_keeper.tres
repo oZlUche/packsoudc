@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_y3f1j"]
 script = ExtResource("1_47xm5")
 key = &"status"
-text = "动手脚？记你账上。"
+text = "好，动手这笔另算。"
 texts = {
-"en": "Playing tricks? That goes on your bill."
+"en": "Right. Fighting costs extra."
 }
 
 [sub_resource type="Resource" id="Resource_g5m1l"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_a0vo3"]
 script = ExtResource("1_47xm5")
 key = &"reaction"
-text = "这声响，得另算。"
+text = "响一声，收一回。"
 texts = {
-"en": "That noise costs extra."
+"en": "A fee for every bang."
 }
 
 [sub_resource type="Resource" id="Resource_53r55"]
 script = ExtResource("1_47xm5")
 key = &"armor_break"
-text = "刚收的钱……白收了。"
+text = "白收了，都得拿去修甲。"
 texts = {
-"en": "All that toll... for nothing."
+"en": "There goes the toll. All on armor repairs."
 }
 
 [sub_resource type="Resource" id="Resource_ulfgu"]
@@ -91,7 +91,15 @@ texts = {
 "en": "The money's... in my left pocket..."
 }
 
+[sub_resource type="Resource" id="Resource_voice12"]
+script = ExtResource("1_47xm5")
+key = &"open"
+text = "人过路，包也过路。两份钱。"
+texts = {
+"en": "You cross. Your bag crosses. Two tolls."
+}
+
 [resource]
 script = ExtResource("2_xhdv5")
 id = &"toll_keeper"
-lines = Array[ExtResource("1_47xm5")]([SubResource("Resource_eamdu"), SubResource("Resource_y3f1j"), SubResource("Resource_g5m1l"), SubResource("Resource_d38nv"), SubResource("Resource_a0vo3"), SubResource("Resource_53r55"), SubResource("Resource_ulfgu"), SubResource("Resource_lwai3"), SubResource("Resource_6wl2a"), SubResource("Resource_76l2q"), SubResource("Resource_n4vm0")])
+lines = Array[ExtResource("1_47xm5")]([SubResource("Resource_eamdu"), SubResource("Resource_y3f1j"), SubResource("Resource_g5m1l"), SubResource("Resource_d38nv"), SubResource("Resource_a0vo3"), SubResource("Resource_53r55"), SubResource("Resource_ulfgu"), SubResource("Resource_lwai3"), SubResource("Resource_6wl2a"), SubResource("Resource_76l2q"), SubResource("Resource_n4vm0"), SubResource("Resource_voice12")])

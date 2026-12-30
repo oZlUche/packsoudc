@@ -6,17 +6,17 @@
 [sub_resource type="Resource" id="Resource_nbdry"]
 script = ExtResource("1_ivby2")
 key = &"open"
-text = "啾，啾！"
+text = "啾！……喂？"
 texts = {
-"en": "Chirp, chirp!"
+"en": "Chirp! ...Hello?"
 }
 
 [sub_resource type="Resource" id="Resource_34t5a"]
 script = ExtResource("1_ivby2")
 key = &"reaction"
-text = "喳！"
+text = "喳！喳！"
 texts = {
-"en": "Chak!"
+"en": "Chack! Chack!"
 }
 
 [sub_resource type="Resource" id="Resource_xljay"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_tstqm"]
 script = ExtResource("1_ivby2")
 key = &"win"
-text = "啾啾啾。"
+text = "啾啾！……喂？"
 texts = {
-"en": "Chirp-chirp-chirp."
+"en": "Tweet-tweet! ...Hello?"
 }
 
 [sub_resource type="Resource" id="Resource_riso5"]

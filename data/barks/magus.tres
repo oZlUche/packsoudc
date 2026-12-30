@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_2cj66"]
 script = ExtResource("1_7c1un")
 key = &"open"
-text = "打扰研究的人，都没好下场。"
+text = "离远点。你挡着光了。"
 texts = {
-"en": "Those who disturb my research end badly."
+"en": "Stand back. You're blocking the light."
 }
 
 [sub_resource type="Resource" id="Resource_odjbp"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_48egp"]
 script = ExtResource("1_7c1un")
 key = &"status:poison"
-text = "毒理不是我的本行……"
+text = "毒理那几页……我跳过去了。"
 texts = {
-"en": "Toxins are not my field..."
+"en": "Toxicology... I skipped those pages."
 }
 
 [sub_resource type="Resource" id="Resource_siqgn"]
@@ -56,9 +56,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_mk40x"]
 script = ExtResource("1_7c1un")
 key = &"reaction"
-text = "记录：两种元素，一次引爆。"
+text = "两种元素，一次引爆。记下。"
 texts = {
-"en": "Record: two elements, one detonation."
+"en": "Two elements, one blast. Note that."
 }
 
 [sub_resource type="Resource" id="Resource_uqpr0"]
@@ -72,9 +72,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_h7un8"]
 script = ExtResource("1_7c1un")
 key = &"hp_half"
-text = "数据超出预期。"
+text = "有趣。得重算了。"
 texts = {
-"en": "The data exceeds my estimate."
+"en": "Interesting. Back to my calculations."
 }
 
 [sub_resource type="Resource" id="Resource_fkrow"]
@@ -109,7 +109,15 @@ texts = {
 "en": "The conclusion... is yours to write."
 }
 
+[sub_resource type="Resource" id="Resource_voice14"]
+script = ExtResource("1_7c1un")
+key = &"open"
+text = "别碰桌上那瓶。算了，你碰吧。"
+texts = {
+"en": "Don't touch that vial. On second thought, go ahead."
+}
+
 [resource]
 script = ExtResource("2_kuj0e")
 id = &"magus"
-lines = Array[ExtResource("1_7c1un")]([SubResource("Resource_2cj66"), SubResource("Resource_odjbp"), SubResource("Resource_48egp"), SubResource("Resource_siqgn"), SubResource("Resource_j1xr0"), SubResource("Resource_r0waa"), SubResource("Resource_mk40x"), SubResource("Resource_uqpr0"), SubResource("Resource_h7un8"), SubResource("Resource_fkrow"), SubResource("Resource_lgqyp"), SubResource("Resource_8e44h"), SubResource("Resource_2ygx3")])
+lines = Array[ExtResource("1_7c1un")]([SubResource("Resource_2cj66"), SubResource("Resource_odjbp"), SubResource("Resource_48egp"), SubResource("Resource_siqgn"), SubResource("Resource_j1xr0"), SubResource("Resource_r0waa"), SubResource("Resource_mk40x"), SubResource("Resource_uqpr0"), SubResource("Resource_h7un8"), SubResource("Resource_fkrow"), SubResource("Resource_lgqyp"), SubResource("Resource_8e44h"), SubResource("Resource_2ygx3"), SubResource("Resource_voice14")])

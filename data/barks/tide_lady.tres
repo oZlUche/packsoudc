@@ -14,25 +14,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_giqfw"]
 script = ExtResource("1_mraat")
 key = &"status"
-text = "一点小浪。"
+text = "小浪花，打湿了裙边。"
 texts = {
-"en": "Just a ripple."
+"en": "A little wave. Barely wet my hem."
 }
 
 [sub_resource type="Resource" id="Resource_758ma"]
 script = ExtResource("1_mraat")
 key = &"reaction"
-text = "别搅浑我的水！"
+text = "慢些，水都叫你搅浑了。"
 texts = {
-"en": "Don't muddy my water!"
+"en": "Gently. You've muddied the water."
 }
 
 [sub_resource type="Resource" id="Resource_uoevj"]
 script = ExtResource("1_mraat")
 key = &"hp_half"
-text = "还没退潮呢……"
+text = "别急，潮还没退呢。"
 texts = {
-"en": "It isn't ebb tide yet..."
+"en": "Patience, dear. The tide's still in."
 }
 
 [sub_resource type="Resource" id="Resource_mn1og"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_nlo3f"]
 script = ExtResource("1_mraat")
 key = &"foe_low"
-text = "再深一点。"
+text = "再往前一步。水不深。"
 texts = {
-"en": "A little deeper."
+"en": "One more step. It's shallow, dear."
 }
 
 [sub_resource type="Resource" id="Resource_s15aa"]
@@ -67,7 +67,15 @@ texts = {
 "en": "The tide's gone out..."
 }
 
+[sub_resource type="Resource" id="Resource_voice9"]
+script = ExtResource("1_mraat")
+key = &"open"
+text = "来时的脚印，海已经替你收了。"
+texts = {
+"en": "The sea has already gathered up your footprints."
+}
+
 [resource]
 script = ExtResource("2_36j1n")
 id = &"tide_lady"
-lines = Array[ExtResource("1_mraat")]([SubResource("Resource_mwaal"), SubResource("Resource_giqfw"), SubResource("Resource_758ma"), SubResource("Resource_uoevj"), SubResource("Resource_mn1og"), SubResource("Resource_nlo3f"), SubResource("Resource_s15aa"), SubResource("Resource_6t72f")])
+lines = Array[ExtResource("1_mraat")]([SubResource("Resource_mwaal"), SubResource("Resource_giqfw"), SubResource("Resource_758ma"), SubResource("Resource_uoevj"), SubResource("Resource_mn1og"), SubResource("Resource_nlo3f"), SubResource("Resource_s15aa"), SubResource("Resource_6t72f"), SubResource("Resource_voice9")])

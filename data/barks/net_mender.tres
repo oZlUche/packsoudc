@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_qsf7e"]
 script = ExtResource("1_6sr57")
 key = &"open"
-text = "别动，我看看你漏不漏。"
+text = "别动，让我看看网眼够不够小。"
 texts = {
-"en": "Hold still. Let me see where you leak."
+"en": "Hold still. Let's see if the mesh will hold you."
 }
 
 [sub_resource type="Resource" id="Resource_rftwo"]
@@ -38,25 +38,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_7w7m6"]
 script = ExtResource("1_6sr57")
 key = &"reaction"
-text = "又破一个洞！"
+text = "刚补的地方又破了！"
 texts = {
-"en": "Another hole!"
+"en": "Right through my patch!"
 }
 
 [sub_resource type="Resource" id="Resource_4vr71"]
 script = ExtResource("1_6sr57")
 key = &"armor_break"
-text = "破了，回头补。"
+text = "破就破了，回头再补。"
 texts = {
-"en": "Torn. I'll mend it later."
+"en": "Let it tear. I'll mend it later."
 }
 
 [sub_resource type="Resource" id="Resource_fu8if"]
 script = ExtResource("1_6sr57")
 key = &"hp_half"
-text = "线不够了。"
+text = "线不够……拆哪头好？"
 texts = {
-"en": "Running out of twine."
+"en": "Short on twine... which end can I spare?"
 }
 
 [sub_resource type="Resource" id="Resource_rdu5u"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Leaking... all of it..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_6sr57")
+key = &"open"
+text = "这网跟了我十年，原来的线一根没剩。"
+texts = {
+"en": "Had this net ten years. Not one original thread left."
+}
+
 [resource]
 script = ExtResource("2_gy2r4")
 id = &"net_mender"
-lines = Array[ExtResource("1_6sr57")]([SubResource("Resource_qsf7e"), SubResource("Resource_rftwo"), SubResource("Resource_f4xpb"), SubResource("Resource_lg73j"), SubResource("Resource_7w7m6"), SubResource("Resource_4vr71"), SubResource("Resource_fu8if"), SubResource("Resource_rdu5u"), SubResource("Resource_ajynp"), SubResource("Resource_6pjin"), SubResource("Resource_3ikvh"), SubResource("Resource_r7tv3")])
+lines = Array[ExtResource("1_6sr57")]([SubResource("Resource_qsf7e"), SubResource("Resource_rftwo"), SubResource("Resource_f4xpb"), SubResource("Resource_lg73j"), SubResource("Resource_7w7m6"), SubResource("Resource_4vr71"), SubResource("Resource_fu8if"), SubResource("Resource_rdu5u"), SubResource("Resource_ajynp"), SubResource("Resource_6pjin"), SubResource("Resource_3ikvh"), SubResource("Resource_r7tv3"), SubResource("Resource_voice13")])

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "船还没走。你先留下。",
+      "text": "船还没开。急着往哪儿去？",
       "texts": {
-        "en": "The ship hasn't sailed. You stay."
+        "en": "Ship hasn't sailed. What's the hurry?"
       }
     },
     {
@@ -24,16 +24,16 @@
     },
     {
       "key": "hp_half",
-      "text": "链子松了一环。",
+      "text": "坏了，少了一环。",
       "texts": {
-        "en": "One link's gone."
+        "en": "Blast. A link's gone."
       }
     },
     {
       "key": "hp_low",
-      "text": "锚……抓不住了……",
+      "text": "锚在走……底下是沙……",
       "texts": {
-        "en": "The anchor... won't hold..."
+        "en": "Anchor's dragging... sand below..."
       }
     },
     {
@@ -55,6 +55,13 @@
       "text": "起锚……吧……",
       "texts": {
         "en": "Weigh... anchor..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "这回，锚吃住了。",
+      "texts": {
+        "en": "There. The anchor's bitten."
       }
     }
   ]

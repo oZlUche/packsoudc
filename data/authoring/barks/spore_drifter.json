@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "噗——噗——",
+      "text": "噗……呼——",
       "texts": {
-        "en": "Pff... pff..."
+        "en": "Puff... whoosh—"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "嘶……噗……",
+      "text": "嘶……噗！",
       "texts": {
-        "en": "Hss... pff..."
+        "en": "Hiss... puff!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "foe_low",
-      "text": "噗噗噗噗——",
+      "text": "噗噗噗——",
       "texts": {
-        "en": "Pff-pff-pff-pff..."
+        "en": "Puff-puff-puff!"
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "lose",
-      "text": "啪。",
+      "text": "啪。沙沙……",
       "texts": {
-        "en": "Pop."
+        "en": "Pop. Rustle..."
       }
     }
   ]

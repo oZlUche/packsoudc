@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "猎物会咬人了。",
+      "text": "好，猎物也敢还手了。",
       "texts": {
-        "en": "The prey bites back."
+        "en": "Good. Prey that fights back."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "status:chill",
-      "text": "弓弦冻脆了。",
+      "text": "这天一冷，弓弦就脆。",
       "texts": {
-        "en": "The bowstring's gone brittle."
+        "en": "Cold makes the string brittle."
       }
     },
     {
       "key": "reaction",
-      "text": "林子里没见过这种东西。",
+      "text": "林子里可没这动静。",
       "texts": {
-        "en": "Never met that in the woods."
+        "en": "Never heard that in the woods."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "原来……我才是猎物。",
       "texts": {
         "en": "So... I was the prey."
+      }
+    },
+    {
+      "key": "open",
+      "text": "你藏得挺好。可惜鸟都飞了。",
+      "texts": {
+        "en": "You hid well. Shame the birds flew off."
       }
     }
   ]

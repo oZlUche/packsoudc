@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "别、别打断我！",
+      "text": "别打断我！好不容易跑起来！",
       "texts": {
-        "en": "Don't, don't break my charge!"
+        "en": "Don't interrupt! I've just got up to speed!"
       }
     },
     {
       "key": "reaction",
-      "text": "什么东西炸了？",
+      "text": "谁在我身后放炮？",
       "texts": {
-        "en": "What just went off?"
+        "en": "Who's firing behind me?"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "等等，让我喘口气。",
+      "text": "等等……先让我喘口气。",
       "texts": {
-        "en": "Wait, let me catch my breath."
+        "en": "Wait... let me catch my breath."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "冲早了……",
       "texts": {
         "en": "Charged too soon..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "枪尖朝前，闭眼，冲！",
+      "texts": {
+        "en": "Point forward, eyes shut, charge!"
       }
     }
   ]

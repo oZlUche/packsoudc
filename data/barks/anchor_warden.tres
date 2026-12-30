@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_tboo1"]
 script = ExtResource("1_fw4a5")
 key = &"open"
-text = "船还没走。你先留下。"
+text = "船还没开。急着往哪儿去？"
 texts = {
-"en": "The ship hasn't sailed. You stay."
+"en": "Ship hasn't sailed. What's the hurry?"
 }
 
 [sub_resource type="Resource" id="Resource_ukfft"]
@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_sbuic"]
 script = ExtResource("1_fw4a5")
 key = &"hp_half"
-text = "链子松了一环。"
+text = "坏了，少了一环。"
 texts = {
-"en": "One link's gone."
+"en": "Blast. A link's gone."
 }
 
 [sub_resource type="Resource" id="Resource_lhgp0"]
 script = ExtResource("1_fw4a5")
 key = &"hp_low"
-text = "锚……抓不住了……"
+text = "锚在走……底下是沙……"
 texts = {
-"en": "The anchor... won't hold..."
+"en": "Anchor's dragging... sand below..."
 }
 
 [sub_resource type="Resource" id="Resource_ly5j1"]
@@ -67,7 +67,15 @@ texts = {
 "en": "Weigh... anchor..."
 }
 
+[sub_resource type="Resource" id="Resource_voice9"]
+script = ExtResource("1_fw4a5")
+key = &"win"
+text = "这回，锚吃住了。"
+texts = {
+"en": "There. The anchor's bitten."
+}
+
 [resource]
 script = ExtResource("2_ere4j")
 id = &"anchor_warden"
-lines = Array[ExtResource("1_fw4a5")]([SubResource("Resource_tboo1"), SubResource("Resource_ukfft"), SubResource("Resource_65yiu"), SubResource("Resource_sbuic"), SubResource("Resource_lhgp0"), SubResource("Resource_ly5j1"), SubResource("Resource_xrjsk"), SubResource("Resource_51tsw")])
+lines = Array[ExtResource("1_fw4a5")]([SubResource("Resource_tboo1"), SubResource("Resource_ukfft"), SubResource("Resource_65yiu"), SubResource("Resource_sbuic"), SubResource("Resource_lhgp0"), SubResource("Resource_ly5j1"), SubResource("Resource_xrjsk"), SubResource("Resource_51tsw"), SubResource("Resource_voice9")])

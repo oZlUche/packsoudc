@@ -6,17 +6,17 @@
 [sub_resource type="Resource" id="Resource_upqey"]
 script = ExtResource("1_qf2cr")
 key = &"open"
-text = "（灯亮了）"
+text = "（一盏灯浮了上来）"
 texts = {
-"en": "(it lights up)"
+"en": "(A light floats up.)"
 }
 
 [sub_resource type="Resource" id="Resource_6mfei"]
 script = ExtResource("1_qf2cr")
 key = &"reaction"
-text = "（灯闪了一下）"
+text = "（灯光忽明忽暗）"
 texts = {
-"en": "(it flickers)"
+"en": "(The light flickers.)"
 }
 
 [sub_resource type="Resource" id="Resource_pmvme"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_k6jdd"]
 script = ExtResource("1_qf2cr")
 key = &"hp_low"
-text = "（只剩一点光）"
+text = "（只剩一点微光）"
 texts = {
-"en": "(barely a glow)"
+"en": "(A faint glow remains.)"
 }
 
 [sub_resource type="Resource" id="Resource_7v6og"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_la50k"]
 script = ExtResource("1_qf2cr")
 key = &"lose"
-text = "（灯灭了）"
+text = "（灯灭了，水面一片黑）"
 texts = {
-"en": "(it goes dark)"
+"en": "(The light goes out. Dark water.)"
 }
 
 [resource]

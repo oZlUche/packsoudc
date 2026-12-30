@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_s4hl1"]
 script = ExtResource("1_g2clm")
 key = &"reaction"
-text = "冰上也有一下。"
+text = "你听，冰上也响了一声。"
 texts = {
-"en": "The ice took one too."
+"en": "Listen. A knock from above, too."
 }
 
 [sub_resource type="Resource" id="Resource_briow"]
 script = ExtResource("1_g2clm")
 key = &"hp_half"
-text = "你那边冷吗。"
+text = "你那边……也冷吗？"
 texts = {
-"en": "Is it cold on your side?"
+"en": "Is it cold... on your side too?"
 }
 
 [sub_resource type="Resource" id="Resource_c006n"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_n5vi7"]
 script = ExtResource("1_g2clm")
 key = &"foe_low"
-text = "慢一点，我跟不上。"
+text = "等等我……你走得太快了。"
 texts = {
-"en": "Slower. I can't keep up."
+"en": "Wait for me... you're too fast."
 }
 
 [sub_resource type="Resource" id="Resource_cu2us"]
@@ -59,7 +59,15 @@ texts = {
 "en": "The lamp... mine went out first."
 }
 
+[sub_resource type="Resource" id="Resource_voice8"]
+script = ExtResource("1_g2clm")
+key = &"open"
+text = "抬一下手。……看，我也会。"
+texts = {
+"en": "Raise a hand. ...See? I can do it too."
+}
+
 [resource]
 script = ExtResource("2_cqar7")
 id = &"ice_reflection"
-lines = Array[ExtResource("1_g2clm")]([SubResource("Resource_hmki0"), SubResource("Resource_s4hl1"), SubResource("Resource_briow"), SubResource("Resource_c006n"), SubResource("Resource_n5vi7"), SubResource("Resource_cu2us"), SubResource("Resource_bt6wj")])
+lines = Array[ExtResource("1_g2clm")]([SubResource("Resource_hmki0"), SubResource("Resource_s4hl1"), SubResource("Resource_briow"), SubResource("Resource_c006n"), SubResource("Resource_n5vi7"), SubResource("Resource_cu2us"), SubResource("Resource_bt6wj"), SubResource("Resource_voice8")])

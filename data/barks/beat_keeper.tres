@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_vi8gp"]
 script = ExtResource("1_kwpbd")
 key = &"status"
-text = "咚、咔。拍子偏了。"
+text = "咚、咔。慢了。"
 texts = {
-"en": "Dum, clack. Off the beat."
+"en": "Thump, click. Late."
 }
 
 [sub_resource type="Resource" id="Resource_vmuv7"]
 script = ExtResource("1_kwpbd")
 key = &"reaction"
-text = "哐！乱拍。"
+text = "哐！……重来。"
 texts = {
-"en": "Clang! Broken rhythm."
+"en": "Clang! ...Again."
 }
 
 [sub_resource type="Resource" id="Resource_if36g"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_ygjdv"]
 script = ExtResource("1_kwpbd")
 key = &"hp_half"
-text = "咚……咚。发条松了。"
+text = "咚……漏了一拍。"
 texts = {
-"en": "Dum... dum. Spring slackening."
+"en": "Thump... missed a beat."
 }
 
 [sub_resource type="Resource" id="Resource_l0j3t"]
 script = ExtResource("1_kwpbd")
 key = &"hp_low"
-text = "咚…………咚……"
+text = "咚……咚……"
 texts = {
-"en": "Dum...... dum..."
+"en": "Thump... thump..."
 }
 
 [sub_resource type="Resource" id="Resource_3b464"]

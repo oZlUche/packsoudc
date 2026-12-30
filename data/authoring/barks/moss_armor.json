@@ -17,16 +17,16 @@
     },
     {
       "key": "reaction",
-      "text": "噼啪！碎石乱飞！",
+      "text": "噼啪！石屑四溅。",
       "texts": {
-        "en": "Crack! Chips of stone fly!"
+        "en": "Crack! Stone chips fly."
       }
     },
     {
       "key": "armor_break",
-      "text": "哗啦。青苔整片掉下来。",
+      "text": "簌簌。苔落了一地。",
       "texts": {
-        "en": "Crash. The moss comes off in one sheet."
+        "en": "Rustle. Moss carpets the ground."
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "hp_low",
-      "text": "吱——嘎。膝盖弯了。",
+      "text": "吱嘎……单膝着地。",
       "texts": {
-        "en": "Screech. A knee gives way."
+        "en": "Creak... one knee hits the ground."
       }
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "key": "win",
-      "text": "簌簌。……不动了。",
+      "text": "簌簌。苔又合上了。",
       "texts": {
-        "en": "Rustle. ...It goes still."
+        "en": "Rustle. The moss closes over."
       }
     },
     {

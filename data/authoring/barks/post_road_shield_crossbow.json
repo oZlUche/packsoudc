@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "手别抖，别抖。",
+      "text": "稳住。手别抖。",
       "texts": {
-        "en": "Steady, hands. Steady."
+        "en": "Steady. Stop shaking."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "hp_half",
-      "text": "你怎么还站着？",
+      "text": "怪了，你怎么还站着？",
       "texts": {
-        "en": "Why are you still standing?"
+        "en": "Odd. How are you still standing?"
       }
     },
     {
       "key": "hp_low",
-      "text": "盾好沉……",
+      "text": "这盾……谁来接把手……",
       "texts": {
-        "en": "Shield's so heavy..."
+        "en": "Someone... help me with this shield..."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "这条路……让给你。",
       "texts": {
         "en": "The road... is yours."
+      }
+    },
+    {
+      "key": "open",
+      "text": "驿站撤了，过路钱还得交。",
+      "texts": {
+        "en": "Post's gone. Toll still stands."
       }
     }
   ]

@@ -24,23 +24,23 @@
     },
     {
       "key": "status:poison",
-      "text": "肚子……不对劲。",
+      "text": "谁在我肚里拧刀子？",
       "texts": {
-        "en": "My gut... something's wrong."
+        "en": "Who's twisting a knife in my gut?"
       }
     },
     {
       "key": "status:chill",
-      "text": "冷……抡不动了。",
+      "text": "冷得……抡不开了。",
       "texts": {
-        "en": "Cold... can't swing."
+        "en": "Too cold... to swing."
       }
     },
     {
       "key": "reaction",
-      "text": "啥玩意儿？！",
+      "text": "哈！这招叫什么？",
       "texts": {
-        "en": "What was that?!"
+        "en": "Ha! What's that one called?"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "打得……痛快……",
       "texts": {
         "en": "Good... fight..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "北境的规矩，先打，打完报名字！",
+      "texts": {
+        "en": "Up north we fight first, trade names after!"
       }
     }
   ]

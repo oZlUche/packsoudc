@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_pgftk"]
 script = ExtResource("1_gbnuo")
 key = &"open"
-text = "叮。"
+text = "叮铃。呜？"
 texts = {
-"en": "Ding."
+"en": "Ting-a-ling. Arf?"
 }
 
 [sub_resource type="Resource" id="Resource_16qwq"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_uj601"]
 script = ExtResource("1_gbnuo")
 key = &"hp_half"
-text = "叮……咕噜。"
+text = "叮……咕噜咕噜。"
 texts = {
-"en": "Ding... glub."
+"en": "Ting... glug, glug."
 }
 
 [sub_resource type="Resource" id="Resource_sm11c"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_1kajs"]
 script = ExtResource("1_gbnuo")
 key = &"foe_low"
-text = "呜——叮！"
+text = "呜——叮铃铃！"
 texts = {
-"en": "Aroooo, ding!"
+"en": "Aroo—jingle-jingle!"
 }
 
 [sub_resource type="Resource" id="Resource_fprbj"]
@@ -70,9 +70,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_fwegg"]
 script = ExtResource("1_gbnuo")
 key = &"lose"
-text = "…………"
+text = "叮……"
 texts = {
-"en": "..."
+"en": "Ting..."
 }
 
 [resource]

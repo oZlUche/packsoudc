@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_qy141"]
 script = ExtResource("1_8uta2")
 key = &"open"
-text = "呜嗷————！"
+text = "呜嗷——！林间回声四起。"
 texts = {
-"en": "Bugle—!"
+"en": "Awoo! The woods echo back."
 }
 
 [sub_resource type="Resource" id="Resource_acqj2"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_nc0g2"]
 script = ExtResource("1_8uta2")
 key = &"reaction"
-text = "嗷！！"
+text = "嗷！咔嚓！"
 texts = {
-"en": "BUGLE!"
+"en": "Bellow! Crack!"
 }
 
 [sub_resource type="Resource" id="Resource_c2ptb"]
@@ -46,25 +46,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_mk7si"]
 script = ExtResource("1_8uta2")
 key = &"foe_low"
-text = "咚咚咚！"
+text = "咚。咚。咚！"
 texts = {
-"en": "Thud-thud-thud!"
+"en": "Thud. Thud. Thud!"
 }
 
 [sub_resource type="Resource" id="Resource_3vaq2"]
 script = ExtResource("1_8uta2")
 key = &"win"
-text = "呜嗷————"
+text = "呜嗷——"
 texts = {
-"en": "Buuugle—"
+"en": "Awoooo—"
 }
 
 [sub_resource type="Resource" id="Resource_xok6n"]
 script = ExtResource("1_8uta2")
 key = &"lose"
-text = "呜…………"
+text = "（白角低入草间）"
 texts = {
-"en": "Mrrrh......"
+"en": "(White antlers sink into the grass.)"
 }
 
 [resource]

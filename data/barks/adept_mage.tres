@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_64ohw"]
 script = ExtResource("1_b5w5l")
 key = &"status:chill"
-text = "冰？我教过这一课。"
+text = "冰？这课我教过。"
 texts = {
-"en": "Ice? I have taught this lesson."
+"en": "Ice? I've taught that lesson."
 }
 
 [sub_resource type="Resource" id="Resource_uu8jr"]
 script = ExtResource("1_b5w5l")
 key = &"status:numb"
-text = "施法的手……抖了。"
+text = "稳住……手别抖。"
 texts = {
-"en": "My casting hand... trembles."
+"en": "Steady now... steady."
 }
 
 [sub_resource type="Resource" id="Resource_7jxo7"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_v8fep"]
 script = ExtResource("1_b5w5l")
 key = &"hp_half"
-text = "认真一点好了。"
+text = "好，收起课本。"
 texts = {
-"en": "I should take this seriously."
+"en": "Right. Books away."
 }
 
 [sub_resource type="Resource" id="Resource_xhu2j"]
@@ -99,7 +99,15 @@ texts = {
 "en": "My study... fell short."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_b5w5l")
+key = &"open"
+text = "看清手势。我只演示一遍。"
+texts = {
+"en": "Watch my hands. I'll only do this once."
+}
+
 [resource]
 script = ExtResource("2_of7i3")
 id = &"adept_mage"
-lines = Array[ExtResource("1_b5w5l")]([SubResource("Resource_uggjh"), SubResource("Resource_fq7na"), SubResource("Resource_khasr"), SubResource("Resource_64ohw"), SubResource("Resource_uu8jr"), SubResource("Resource_7jxo7"), SubResource("Resource_ql6x1"), SubResource("Resource_v8fep"), SubResource("Resource_xhu2j"), SubResource("Resource_v341g"), SubResource("Resource_ulfi7"), SubResource("Resource_qpa6s")])
+lines = Array[ExtResource("1_b5w5l")]([SubResource("Resource_uggjh"), SubResource("Resource_fq7na"), SubResource("Resource_khasr"), SubResource("Resource_64ohw"), SubResource("Resource_uu8jr"), SubResource("Resource_7jxo7"), SubResource("Resource_ql6x1"), SubResource("Resource_v8fep"), SubResource("Resource_xhu2j"), SubResource("Resource_v341g"), SubResource("Resource_ulfi7"), SubResource("Resource_qpa6s"), SubResource("Resource_voice13")])

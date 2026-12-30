@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "咔嚓、咔嚓。",
+      "text": "咔嚓。沙沙。咔嚓。",
       "texts": {
-        "en": "Click, clack."
+        "en": "Snap. Scuttle. Snap."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "hp_half",
-      "text": "咔咔咔！",
+      "text": "咔！咔！咔嚓！",
       "texts": {
-        "en": "Clack-clack-clack!"
+        "en": "Clack! Clack! Snap!"
       }
     },
     {
@@ -38,16 +38,16 @@
     },
     {
       "key": "win",
-      "text": "咔嚓。",
+      "text": "咔嚓……咯吱。",
       "texts": {
-        "en": "Clack."
+        "en": "Snap... crunch."
       }
     },
     {
       "key": "lose",
-      "text": "…………",
+      "text": "（两只钳子慢慢松开）",
       "texts": {
-        "en": "..."
+        "en": "(Both claws slowly open.)"
       }
     }
   ]

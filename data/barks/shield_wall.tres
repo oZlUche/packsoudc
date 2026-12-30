@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_cpr2o"]
 script = ExtResource("1_1f1v0")
 key = &"status"
-text = "盾挡不住这个。"
+text = "这东西……怎么挡？"
 texts = {
-"en": "A shield can't stop that."
+"en": "How do I block that?"
 }
 
 [sub_resource type="Resource" id="Resource_tma7l"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_5018k"]
 script = ExtResource("1_1f1v0")
 key = &"reaction"
-text = "阵脚乱了！"
+text = "稳住！盾靠盾！"
 texts = {
-"en": "The line is breaking!"
+"en": "Steady! Shields together!"
 }
 
 [sub_resource type="Resource" id="Resource_hdp6a"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_s545d"]
 script = ExtResource("1_1f1v0")
 key = &"hp_half"
-text = "顶住。顶住。"
+text = "脚跟站稳，顶住！"
 texts = {
-"en": "Hold. Hold."
+"en": "Dig in. Hold!"
 }
 
 [sub_resource type="Resource" id="Resource_r2qwp"]
@@ -99,7 +99,15 @@ texts = {
 "en": "The gap... close it..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_1f1v0")
+key = &"open"
+text = "盾后头就是家。你说我退不退？"
+texts = {
+"en": "Home's behind this shield. Think I'll move?"
+}
+
 [resource]
 script = ExtResource("2_4qbi8")
 id = &"shield_wall"
-lines = Array[ExtResource("1_1f1v0")]([SubResource("Resource_t2rgg"), SubResource("Resource_cpr2o"), SubResource("Resource_tma7l"), SubResource("Resource_mvl6l"), SubResource("Resource_xic5b"), SubResource("Resource_5018k"), SubResource("Resource_hdp6a"), SubResource("Resource_s545d"), SubResource("Resource_r2qwp"), SubResource("Resource_02f4p"), SubResource("Resource_idscc"), SubResource("Resource_11hll")])
+lines = Array[ExtResource("1_1f1v0")]([SubResource("Resource_t2rgg"), SubResource("Resource_cpr2o"), SubResource("Resource_tma7l"), SubResource("Resource_mvl6l"), SubResource("Resource_xic5b"), SubResource("Resource_5018k"), SubResource("Resource_hdp6a"), SubResource("Resource_s545d"), SubResource("Resource_r2qwp"), SubResource("Resource_02f4p"), SubResource("Resource_idscc"), SubResource("Resource_11hll"), SubResource("Resource_voice13")])

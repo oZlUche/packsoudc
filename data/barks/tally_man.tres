@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_jic3c"]
 script = ExtResource("1_3r51q")
 key = &"status"
-text = "别打岔，数乱了。"
+text = "别打岔！又得从一数起。"
 texts = {
-"en": "Don't. I'll lose count."
+"en": "Don't interrupt! Back to one again."
 }
 
 [sub_resource type="Resource" id="Resource_ndqac"]
 script = ExtResource("1_3r51q")
 key = &"reaction"
-text = "这个算不算一下？"
+text = "刚才那下……算几下？"
 texts = {
-"en": "Does that count as one?"
+"en": "That one... how many was that?"
 }
 
 [sub_resource type="Resource" id="Resource_jtd6a"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_fi31d"]
 script = ExtResource("1_3r51q")
 key = &"hp_low"
-text = "还差……几下来着？"
+text = "还差……三？不，四……"
 texts = {
-"en": "How many... were left?"
+"en": "Still... three? No, four..."
 }
 
 [sub_resource type="Resource" id="Resource_t0dlo"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Miscounted..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_3r51q")
+key = &"open"
+text = "你数脚步。我数心跳。"
+texts = {
+"en": "You count steps. I count heartbeats."
+}
+
 [resource]
 script = ExtResource("2_tuy15")
 id = &"tally_man"
-lines = Array[ExtResource("1_3r51q")]([SubResource("Resource_xfrpx"), SubResource("Resource_jic3c"), SubResource("Resource_ndqac"), SubResource("Resource_jtd6a"), SubResource("Resource_ij5jg"), SubResource("Resource_fi31d"), SubResource("Resource_t0dlo"), SubResource("Resource_pox7d"), SubResource("Resource_h2cdp")])
+lines = Array[ExtResource("1_3r51q")]([SubResource("Resource_xfrpx"), SubResource("Resource_jic3c"), SubResource("Resource_ndqac"), SubResource("Resource_jtd6a"), SubResource("Resource_ij5jg"), SubResource("Resource_fi31d"), SubResource("Resource_t0dlo"), SubResource("Resource_pox7d"), SubResource("Resource_h2cdp"), SubResource("Resource_voice10")])

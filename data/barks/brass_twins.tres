@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_2av24"]
 script = ExtResource("1_j1ixo")
 key = &"status"
-text = "嗞，左边冒烟，右边歪头。"
+text = "嗞。左边冒烟，右边替它扇。"
 texts = {
-"en": "Fzzt. The left one smokes, the right one tilts its head."
+"en": "Fzzt. The left one smokes. The right one fans it."
 }
 
 [sub_resource type="Resource" id="Resource_k4iar"]
 script = ExtResource("1_j1ixo")
 key = &"reaction"
-text = "哐！两个一起晃。"
+text = "哐！一齐摇了摇。"
 texts = {
-"en": "Clang! Both of them sway."
+"en": "Clang! Both sway together."
 }
 
 [sub_resource type="Resource" id="Resource_utyei"]
@@ -46,17 +46,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_elvuj"]
 script = ExtResource("1_j1ixo")
 key = &"hp_low"
-text = "咔……咔……谁先停？"
+text = "咔……另一个也慢下来。"
 texts = {
-"en": "Click... click... which stops first?"
+"en": "Click... the other slows to match."
 }
 
 [sub_resource type="Resource" id="Resource_wp3w4"]
 script = ExtResource("1_j1ixo")
 key = &"foe_low"
-text = "两个一起举起了手。"
+text = "两只铜手，一齐抬起。"
 texts = {
-"en": "Both raise their arms at once."
+"en": "Two brass hands rise as one."
 }
 
 [sub_resource type="Resource" id="Resource_nv5la"]

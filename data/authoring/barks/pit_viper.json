@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "嘶嘶嘶嘶——",
+      "text": "沙沙……嘶——",
       "texts": {
-        "en": "Sssssss."
+        "en": "Rustle... hiss—"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "沙啦啦啦……",
+      "text": "沙啦……嘶！",
       "texts": {
-        "en": "Rattle-rattle-rattle..."
+        "en": "Rustle... hiss!"
       }
     },
     {
@@ -45,23 +45,23 @@
     },
     {
       "key": "foe_low",
-      "text": "沙啦啦啦啦！",
+      "text": "嘶——啪！",
       "texts": {
-        "en": "Rattle-rattle-rattle!"
+        "en": "Hiss—snap!"
       }
     },
     {
       "key": "win",
-      "text": "嘶————",
+      "text": "嘶——",
       "texts": {
-        "en": "Ssssss."
+        "en": "Hiss—"
       }
     },
     {
       "key": "lose",
-      "text": "嘶…………",
+      "text": "嘶……",
       "texts": {
-        "en": "Sss......"
+        "en": "Hiss..."
       }
     }
   ]

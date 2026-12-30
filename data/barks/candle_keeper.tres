@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_jumh5"]
 script = ExtResource("1_c2hty")
 key = &"status"
-text = "咳……烟熏到眼睛了。"
+text = "咳……烟往我这边来了。"
 texts = {
-"en": "Cough... smoke in my eyes."
+"en": "Cough... smoke's coming my way."
 }
 
 [sub_resource type="Resource" id="Resource_ml3mu"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_siox1"]
 script = ExtResource("1_c2hty")
 key = &"hp_half"
-text = "只剩这点亮了。"
+text = "只剩半截了。"
 texts = {
-"en": "This is all the light I have left."
+"en": "Half a candle left."
 }
 
 [sub_resource type="Resource" id="Resource_my4ws"]
 script = ExtResource("1_c2hty")
 key = &"hp_low"
-text = "别灭……别灭……"
+text = "手别抖……火别灭……"
 texts = {
-"en": "Stay lit... stay lit..."
+"en": "Steady hands... steady flame..."
 }
 
 [sub_resource type="Resource" id="Resource_i8fv3"]
@@ -75,7 +75,15 @@ texts = {
 "en": "It is dark now."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_c2hty")
+key = &"open"
+text = "一人一支。你的那支呢？"
+texts = {
+"en": "One candle each. Where's yours?"
+}
+
 [resource]
 script = ExtResource("2_vdho2")
 id = &"candle_keeper"
-lines = Array[ExtResource("1_c2hty")]([SubResource("Resource_5sjjf"), SubResource("Resource_jumh5"), SubResource("Resource_ml3mu"), SubResource("Resource_wilrw"), SubResource("Resource_siox1"), SubResource("Resource_my4ws"), SubResource("Resource_i8fv3"), SubResource("Resource_0d1mh"), SubResource("Resource_iqnfk")])
+lines = Array[ExtResource("1_c2hty")]([SubResource("Resource_5sjjf"), SubResource("Resource_jumh5"), SubResource("Resource_ml3mu"), SubResource("Resource_wilrw"), SubResource("Resource_siox1"), SubResource("Resource_my4ws"), SubResource("Resource_i8fv3"), SubResource("Resource_0d1mh"), SubResource("Resource_iqnfk"), SubResource("Resource_voice10")])

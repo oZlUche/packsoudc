@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "别打岔，数到哪了……",
+      "text": "别打岔。又得从头数了。",
       "texts": {
-        "en": "Do not interrupt. Where was I..."
+        "en": "Don't interrupt. Now I have to start over."
       }
     },
     {
@@ -24,16 +24,16 @@
     },
     {
       "key": "hp_half",
-      "text": "中间空了一圈。",
+      "text": "中间怎么空了一年？",
       "texts": {
-        "en": "There is a hollow ring in the middle."
+        "en": "Why's there a year missing in the middle?"
       }
     },
     {
       "key": "hp_low",
-      "text": "不数了。",
+      "text": "不数了。看得我眼花。",
       "texts": {
-        "en": "No more counting."
+        "en": "Enough counting. Makes my eyes swim."
       }
     },
     {
@@ -55,6 +55,13 @@
       "text": "还差……一圈……",
       "texts": {
         "en": "One ring... short..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "这一圈细。那年，林子里没下雨。",
+      "texts": {
+        "en": "A thin ring. No rain in the woods that year."
       }
     }
   ]

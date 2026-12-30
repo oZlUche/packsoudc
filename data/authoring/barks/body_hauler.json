@@ -3,16 +3,16 @@
   "lines": [
     {
       "key": "open",
-      "text": "背了不少，我闻得到。",
+      "text": "别装死。死人的分量我知道。",
       "texts": {
-        "en": "You carry plenty. I can smell it."
+        "en": "Don't play dead. I know what a body weighs."
       }
     },
     {
       "key": "status",
-      "text": "这点伤，背得动。",
+      "text": "肩还好，能背。",
       "texts": {
-        "en": "I can carry this."
+        "en": "Shoulder's good. I can carry on."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "越背越沉了。",
+      "text": "怎么又沉了……",
       "texts": {
-        "en": "It keeps getting heavier."
+        "en": "Getting heavier again..."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "放我下来……",
       "texts": {
         "en": "Put me down..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "矿里有条规矩。下去几个，背也得背回几个。",
+      "texts": {
+        "en": "Mine rule. All who go down come back up, even if we carry them."
       }
     }
   ]

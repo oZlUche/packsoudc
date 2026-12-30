@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "打扰研究的人，都没好下场。",
+      "text": "离远点。你挡着光了。",
       "texts": {
-        "en": "Those who disturb my research end badly."
+        "en": "Stand back. You're blocking the light."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "status:poison",
-      "text": "毒理不是我的本行……",
+      "text": "毒理那几页……我跳过去了。",
       "texts": {
-        "en": "Toxins are not my field..."
+        "en": "Toxicology... I skipped those pages."
       }
     },
     {
@@ -47,9 +47,9 @@
     },
     {
       "key": "reaction",
-      "text": "记录：两种元素，一次引爆。",
+      "text": "两种元素，一次引爆。记下。",
       "texts": {
-        "en": "Record: two elements, one detonation."
+        "en": "Two elements, one blast. Note that."
       }
     },
     {
@@ -61,9 +61,9 @@
     },
     {
       "key": "hp_half",
-      "text": "数据超出预期。",
+      "text": "有趣。得重算了。",
       "texts": {
-        "en": "The data exceeds my estimate."
+        "en": "Interesting. Back to my calculations."
       }
     },
     {
@@ -92,6 +92,13 @@
       "text": "结论……由你来写。",
       "texts": {
         "en": "The conclusion... is yours to write."
+      }
+    },
+    {
+      "key": "open",
+      "text": "别碰桌上那瓶。算了，你碰吧。",
+      "texts": {
+        "en": "Don't touch that vial. On second thought, go ahead."
       }
     }
   ]

@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_rnmc5"]
 script = ExtResource("1_da403")
 key = &"open_lost"
-text = "上回是我大意。这回不会了。"
+text = "上回跟丢了。这回我走你前头。"
 texts = {
-"en": "I was careless last time. Not again."
+"en": "Lost your trail last time. Got ahead of you this time."
 }
 
 [sub_resource type="Resource" id="Resource_dtd4g"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_q0tn0"]
 script = ExtResource("1_da403")
 key = &"status"
-text = "……小把戏。"
+text = "这招，留给新手吧。"
 texts = {
-"en": "...Tricks."
+"en": "Save that trick for a novice."
 }
 
 [sub_resource type="Resource" id="Resource_sxahv"]
@@ -90,17 +90,17 @@ texts = {
 script = ExtResource("1_da403")
 key = &"status:bleed"
 when = &"weak"
-text = "止不住了……"
+text = "一路都是血……这回是我的。"
 texts = {
-"en": "It won't stop..."
+"en": "A trail of blood... mine this time."
 }
 
 [sub_resource type="Resource" id="Resource_drxdb"]
 script = ExtResource("1_da403")
 key = &"status:scorch"
-text = "烫！"
+text = "烫！又得补斗篷。"
 texts = {
-"en": "Hot!"
+"en": "Hot! Another patch for the cloak."
 }
 
 [sub_resource type="Resource" id="Resource_bqbpo"]
@@ -122,17 +122,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_5wu23"]
 script = ExtResource("1_da403")
 key = &"reaction"
-text = "什么东西炸了？"
+text = "这动静，半座山都听见了。"
 texts = {
-"en": "What just went off?"
+"en": "Half the mountain heard that."
 }
 
 [sub_resource type="Resource" id="Resource_pli6w"]
 script = ExtResource("1_da403")
 key = &"armor_break"
-text = "甲碎了。无所谓，我本来就不靠它。"
+text = "没这身甲，追你还快些。"
 texts = {
-"en": "Armor's gone. No matter, I never leaned on it."
+"en": "I'll be faster without the armor."
 }
 
 [sub_resource type="Resource" id="Resource_jvx02"]
@@ -175,7 +175,23 @@ texts = {
 "en": "The next one... will catch you for me."
 }
 
+[sub_resource type="Resource" id="Resource_voice22"]
+script = ExtResource("1_da403")
+key = &"open"
+text = "你绕了三圈。我在这儿等了三圈。"
+texts = {
+"en": "Three laps you made. I waited here for all three."
+}
+
+[sub_resource type="Resource" id="Resource_voice23"]
+script = ExtResource("1_da403")
+key = &"open_lost:poison"
+text = "那天我爬回去的。你那瓶毒，够劲。"
+texts = {
+"en": "I crawled home that day. Quite a brew you had."
+}
+
 [resource]
 script = ExtResource("2_w8u1j")
 id = &"hunter_1"
-lines = Array[ExtResource("1_da403")]([SubResource("Resource_id5yy"), SubResource("Resource_2dpb3"), SubResource("Resource_rnmc5"), SubResource("Resource_dtd4g"), SubResource("Resource_04iv0"), SubResource("Resource_csivg"), SubResource("Resource_q0tn0"), SubResource("Resource_sxahv"), SubResource("Resource_xvymb"), SubResource("Resource_bqd1r"), SubResource("Resource_1m2fw"), SubResource("Resource_drxdb"), SubResource("Resource_bqbpo"), SubResource("Resource_77xif"), SubResource("Resource_5wu23"), SubResource("Resource_pli6w"), SubResource("Resource_jvx02"), SubResource("Resource_7aw6k"), SubResource("Resource_48778"), SubResource("Resource_6k2b3"), SubResource("Resource_07xnl")])
+lines = Array[ExtResource("1_da403")]([SubResource("Resource_id5yy"), SubResource("Resource_2dpb3"), SubResource("Resource_rnmc5"), SubResource("Resource_dtd4g"), SubResource("Resource_04iv0"), SubResource("Resource_csivg"), SubResource("Resource_q0tn0"), SubResource("Resource_sxahv"), SubResource("Resource_xvymb"), SubResource("Resource_bqd1r"), SubResource("Resource_1m2fw"), SubResource("Resource_drxdb"), SubResource("Resource_bqbpo"), SubResource("Resource_77xif"), SubResource("Resource_5wu23"), SubResource("Resource_pli6w"), SubResource("Resource_jvx02"), SubResource("Resource_7aw6k"), SubResource("Resource_48778"), SubResource("Resource_6k2b3"), SubResource("Resource_07xnl"), SubResource("Resource_voice22"), SubResource("Resource_voice23")])

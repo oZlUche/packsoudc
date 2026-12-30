@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "嘎吱。",
+      "text": "嘎吱。咚。",
       "texts": {
-        "en": "Creak."
+        "en": "Creak. Thump."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "嘎……吱……",
+      "text": "嘎……吱。咚。",
       "texts": {
-        "en": "Creeeak..."
+        "en": "Cree... ak. Thump."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "win",
-      "text": "咚。",
+      "text": "咚。簌簌。",
       "texts": {
-        "en": "Thud."
+        "en": "Thump. Rustle."
       }
     },
     {
       "key": "lose",
-      "text": "…………",
+      "text": "（树根慢慢扎进土里）",
       "texts": {
-        "en": "..."
+        "en": "(Roots slowly sink into the earth.)"
       }
     }
   ]

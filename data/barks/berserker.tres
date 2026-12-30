@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_qtyx7"]
 script = ExtResource("1_m15nc")
 key = &"status"
-text = "更多！再来！"
+text = "就这点力气？再来！"
 texts = {
-"en": "More! Again!"
+"en": "That's all? Again!"
 }
 
 [sub_resource type="Resource" id="Resource_5sf0b"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_o0nnn"]
 script = ExtResource("1_m15nc")
 key = &"reaction"
-text = "好响！再来一次！"
+text = "哈哈！响得像北境的雷！"
 texts = {
-"en": "Loud! Do it again!"
+"en": "Ha! Loud as northern thunder!"
 }
 
 [sub_resource type="Resource" id="Resource_10j7p"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_6btwi"]
 script = ExtResource("1_m15nc")
 key = &"hp_half"
-text = "疼得好！"
+text = "好疼！痛快！"
 texts = {
-"en": "Good pain!"
+"en": "That hurt! Beautiful!"
 }
 
 [sub_resource type="Resource" id="Resource_ru7pw"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Quiet... at last..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_m15nc")
+key = &"open"
+text = "蛮神在上，今天可别让我白来！"
+texts = {
+"en": "O Brute, give me a fight worth the walk!"
+}
+
 [resource]
 script = ExtResource("2_frf0t")
 id = &"berserker"
-lines = Array[ExtResource("1_m15nc")]([SubResource("Resource_awkaf"), SubResource("Resource_qtyx7"), SubResource("Resource_5sf0b"), SubResource("Resource_bd0up"), SubResource("Resource_4nwvg"), SubResource("Resource_o0nnn"), SubResource("Resource_10j7p"), SubResource("Resource_6btwi"), SubResource("Resource_ru7pw"), SubResource("Resource_h0kjv"), SubResource("Resource_df3yp"), SubResource("Resource_dqxdc")])
+lines = Array[ExtResource("1_m15nc")]([SubResource("Resource_awkaf"), SubResource("Resource_qtyx7"), SubResource("Resource_5sf0b"), SubResource("Resource_bd0up"), SubResource("Resource_4nwvg"), SubResource("Resource_o0nnn"), SubResource("Resource_10j7p"), SubResource("Resource_6btwi"), SubResource("Resource_ru7pw"), SubResource("Resource_h0kjv"), SubResource("Resource_df3yp"), SubResource("Resource_dqxdc"), SubResource("Resource_voice13")])

@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "嗷呜！",
+      "text": "呜噜……嗷！",
       "texts": {
-        "en": "Mrrowl!"
+        "en": "Grrr... yowl!"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "嘶嘶……",
+      "text": "嘶——呜噜……",
       "texts": {
-        "en": "Hsss..."
+        "en": "Hiss—grrr..."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "win",
-      "text": "咕噜噜。",
+      "text": "咕噜……咕噜。",
       "texts": {
-        "en": "Purrr."
+        "en": "Purr... purr."
       }
     },
     {
       "key": "lose",
-      "text": "…………",
+      "text": "（雪上只剩两道爪印）",
       "texts": {
-        "en": "..."
+        "en": "(Two claw marks in the snow.)"
       }
     }
   ]

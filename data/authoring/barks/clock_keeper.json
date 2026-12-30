@@ -17,16 +17,16 @@
     },
     {
       "key": "status:poison",
-      "text": "给钟上油的手，中毒了。",
+      "text": "这手……还得给钟上油。",
       "texts": {
-        "en": "The hand that oils the clock is poisoned."
+        "en": "I need this hand... to oil the clock."
       }
     },
     {
       "key": "status:scorch",
-      "text": "离钟远点！别带火！",
+      "text": "把火拿开！钟里有油！",
       "texts": {
-        "en": "Away from the clock! No fire!"
+        "en": "Keep that flame back! There's oil in there!"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "reaction",
-      "text": "钟响乱了……全乱了。",
+      "text": "乱了……钟声全乱了。",
       "texts": {
-        "en": "The chimes are wrong... all wrong."
+        "en": "All wrong... the chimes are all wrong."
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "钟……还在走吗……",
       "texts": {
         "en": "Is the clock... still running..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "帝国换过几面旗了，这钟还准着呢。",
+      "texts": {
+        "en": "The Empire's flown how many flags? This clock still keeps time."
       }
     }
   ]

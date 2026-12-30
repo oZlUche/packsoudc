@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_3wmve"]
 script = ExtResource("1_5umtc")
 key = &"status"
-text = "倒什么都一样，扫掉就是。"
+text = "倒吧倒吧，反正都得我扫。"
 texts = {
-"en": "Whatever that is, I'll sweep it up."
+"en": "Go on, spill it. Guess who'll sweep it up."
 }
 
 [sub_resource type="Resource" id="Resource_x7rwg"]
@@ -46,25 +46,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_mqa3l"]
 script = ExtResource("1_5umtc")
 key = &"reaction"
-text = "地面炸了？白扫了！"
+text = "好，刚扫干净又炸了！"
 texts = {
-"en": "All that sweeping, for nothing!"
+"en": "Great. Another blast just as I finish."
 }
 
 [sub_resource type="Resource" id="Resource_1dwxq"]
 script = ExtResource("1_5umtc")
 key = &"armor_break"
-text = "棉袄开了，进风。"
+text = "棉袄开了个口子，真冷。"
 texts = {
-"en": "My coat's split. That's a draft."
+"en": "Coat's split. That's cold."
 }
 
 [sub_resource type="Resource" id="Resource_qnsh5"]
 script = ExtResource("1_5umtc")
 key = &"hp_half"
-text = "帚毛快掉光了。"
+text = "还没扫到头，帚毛先没了。"
 texts = {
-"en": "The bristles are going."
+"en": "Out of bristles before I'm out of road."
 }
 
 [sub_resource type="Resource" id="Resource_h7yr3"]
@@ -107,7 +107,15 @@ texts = {
 "en": "Someone... finish the path..."
 }
 
+[sub_resource type="Resource" id="Resource_voice14"]
+script = ExtResource("1_5umtc")
+key = &"open"
+text = "军团说雪停就换班。你倒是让它停啊。"
+texts = {
+"en": "Legion says I'm off when the snow stops. Well? Make it stop."
+}
+
 [resource]
 script = ExtResource("2_ccfxk")
 id = &"snow_sweeper"
-lines = Array[ExtResource("1_5umtc")]([SubResource("Resource_665u0"), SubResource("Resource_2r158"), SubResource("Resource_3wmve"), SubResource("Resource_x7rwg"), SubResource("Resource_442ow"), SubResource("Resource_mqa3l"), SubResource("Resource_1dwxq"), SubResource("Resource_qnsh5"), SubResource("Resource_h7yr3"), SubResource("Resource_5hxho"), SubResource("Resource_4dh1a"), SubResource("Resource_p0bpb"), SubResource("Resource_qlwfq")])
+lines = Array[ExtResource("1_5umtc")]([SubResource("Resource_665u0"), SubResource("Resource_2r158"), SubResource("Resource_3wmve"), SubResource("Resource_x7rwg"), SubResource("Resource_442ow"), SubResource("Resource_mqa3l"), SubResource("Resource_1dwxq"), SubResource("Resource_qnsh5"), SubResource("Resource_h7yr3"), SubResource("Resource_5hxho"), SubResource("Resource_4dh1a"), SubResource("Resource_p0bpb"), SubResource("Resource_qlwfq"), SubResource("Resource_voice14")])

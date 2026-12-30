@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "轰隆隆————噼啪！",
+      "text": "轰隆——噼啪！",
       "texts": {
-        "en": "RRRUMBLE— CRACK!"
+        "en": "Rumble—crack!"
       }
     },
     {
@@ -17,7 +17,7 @@
     },
     {
       "key": "hp_half",
-      "text": "隆……隆……",
+      "text": "隆隆……隆隆……",
       "texts": {
         "en": "Rumble... rumble..."
       }
@@ -31,23 +31,23 @@
     },
     {
       "key": "foe_low",
-      "text": "轰隆！",
+      "text": "噼啪——轰隆！",
       "texts": {
-        "en": "THOOM!"
+        "en": "Crack—boom!"
       }
     },
     {
       "key": "win",
-      "text": "嗡————",
+      "text": "嗡——隆隆。",
       "texts": {
-        "en": "Hmmmm—"
+        "en": "Hum—rumble."
       }
     },
     {
       "key": "lose",
-      "text": "噼…………嗞。",
+      "text": "噼……嗞。",
       "texts": {
-        "en": "Crk......... fzz."
+        "en": "Crick... zzt."
       }
     }
   ]

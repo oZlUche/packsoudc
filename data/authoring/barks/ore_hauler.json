@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "这点伤，推两步就忘。",
+      "text": "推上两步，哪儿疼都忘了。",
       "texts": {
-        "en": "Two pushes and I will forget it."
+        "en": "Two good shoves and I forget the ache."
       }
     },
     {
@@ -24,16 +24,16 @@
     },
     {
       "key": "armor_break",
-      "text": "衣服破了，车没破。",
+      "text": "衣服破了？车轴没断就行。",
       "texts": {
-        "en": "Shirt is torn. Cart is not."
+        "en": "Torn shirt? Long as the axle holds."
       }
     },
     {
       "key": "hp_half",
-      "text": "还有几车，急什么。",
+      "text": "急什么？后头还有好几车呢。",
       "texts": {
-        "en": "A few carts left. What is the hurry?"
+        "en": "What's the rush? Plenty more loads behind me."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "车……谁来推……",
       "texts": {
         "en": "The cart... who will push it..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "下坡我可拉不住。让路！",
+      "texts": {
+        "en": "Can't stop her downhill. Clear the track!"
       }
     }
   ]

@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_w82kp"]
 script = ExtResource("1_bot56")
 key = &"reaction"
-text = "嘶——噗！"
+text = "嘶——啪！"
 texts = {
-"en": "Hsss— pff!"
+"en": "Hiss—pop!"
 }
 
 [sub_resource type="Resource" id="Resource_fmv57"]
 script = ExtResource("1_bot56")
 key = &"hp_half"
-text = "噼……噼……"
+text = "噼、啪……噼……"
 texts = {
-"en": "Pip... pip..."
+"en": "Crick, crack... crick..."
 }
 
 [sub_resource type="Resource" id="Resource_g35si"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_rixy8"]
 script = ExtResource("1_bot56")
 key = &"win"
-text = "呼……"
+text = "呼……噼啪。"
 texts = {
-"en": "Fwoo..."
+"en": "Fwoof... crackle."
 }
 
 [sub_resource type="Resource" id="Resource_7yqtb"]

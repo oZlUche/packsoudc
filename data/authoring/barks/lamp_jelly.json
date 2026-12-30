@@ -3,16 +3,16 @@
   "lines": [
     {
       "key": "open",
-      "text": "（灯亮了）",
+      "text": "（一盏灯浮了上来）",
       "texts": {
-        "en": "(it lights up)"
+        "en": "(A light floats up.)"
       }
     },
     {
       "key": "reaction",
-      "text": "（灯闪了一下）",
+      "text": "（灯光忽明忽暗）",
       "texts": {
-        "en": "(it flickers)"
+        "en": "(The light flickers.)"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "hp_low",
-      "text": "（只剩一点光）",
+      "text": "（只剩一点微光）",
       "texts": {
-        "en": "(barely a glow)"
+        "en": "(A faint glow remains.)"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "lose",
-      "text": "（灯灭了）",
+      "text": "（灯灭了，水面一片黑）",
       "texts": {
-        "en": "(it goes dark)"
+        "en": "(The light goes out. Dark water.)"
       }
     }
   ]

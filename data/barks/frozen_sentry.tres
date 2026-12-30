@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_y7s71"]
 script = ExtResource("1_wy8ci")
 key = &"status"
-text = "冰壳外面，有东西。"
+text = "谁在敲冰？"
 texts = {
-"en": "Something... outside the ice."
+"en": "Who's knocking on the ice?"
 }
 
 [sub_resource type="Resource" id="Resource_40h71"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_iji3v"]
 script = ExtResource("1_wy8ci")
 key = &"status:scorch"
-text = "化了……别……"
+text = "别化……别让我醒……"
 texts = {
-"en": "Melting... don't..."
+"en": "Don't thaw... don't wake me..."
 }
 
 [sub_resource type="Resource" id="Resource_ha3lm"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_beuuf"]
 script = ExtResource("1_wy8ci")
 key = &"reaction"
-text = "响了。冰在响。"
+text = "听……冰在响。"
 texts = {
-"en": "A crack. The ice is cracking."
+"en": "Listen... the ice is singing."
 }
 
 [sub_resource type="Resource" id="Resource_as621"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Relieved... at last..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_wy8ci")
+key = &"open"
+text = "口令。……怎么，帝国又改了？"
+texts = {
+"en": "Password. ...Has the Empire changed it again?"
+}
+
 [resource]
 script = ExtResource("2_s1yid")
 id = &"frozen_sentry"
-lines = Array[ExtResource("1_wy8ci")]([SubResource("Resource_rvh3q"), SubResource("Resource_y7s71"), SubResource("Resource_40h71"), SubResource("Resource_iji3v"), SubResource("Resource_ha3lm"), SubResource("Resource_beuuf"), SubResource("Resource_as621"), SubResource("Resource_b7s7r"), SubResource("Resource_4a1js"), SubResource("Resource_avy6d"), SubResource("Resource_recu6"), SubResource("Resource_v2m1c")])
+lines = Array[ExtResource("1_wy8ci")]([SubResource("Resource_rvh3q"), SubResource("Resource_y7s71"), SubResource("Resource_40h71"), SubResource("Resource_iji3v"), SubResource("Resource_ha3lm"), SubResource("Resource_beuuf"), SubResource("Resource_as621"), SubResource("Resource_b7s7r"), SubResource("Resource_4a1js"), SubResource("Resource_avy6d"), SubResource("Resource_recu6"), SubResource("Resource_v2m1c"), SubResource("Resource_voice13")])

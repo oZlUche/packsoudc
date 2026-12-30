@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_yq5o1"]
 script = ExtResource("1_drs5s")
 key = &"open"
-text = "咕噜咕噜————"
+text = "咕噜、咕噜——"
 texts = {
-"en": "Glub-glub—"
+"en": "Glub, glub—"
 }
 
 [sub_resource type="Resource" id="Resource_xfhb6"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_hmj6v"]
 script = ExtResource("1_drs5s")
 key = &"hp_half"
-text = "咕……叽……"
+text = "咕……啪叽。"
 texts = {
-"en": "Squ... ish..."
+"en": "Glug... splat."
 }
 
 [sub_resource type="Resource" id="Resource_wjgmd"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_pyx05"]
 script = ExtResource("1_drs5s")
 key = &"foe_low"
-text = "咕叽！咕叽！"
+text = "咕叽咕叽——噗！"
 texts = {
-"en": "Squish! Squish!"
+"en": "Squish, squish—pop!"
 }
 
 [sub_resource type="Resource" id="Resource_ro7el"]

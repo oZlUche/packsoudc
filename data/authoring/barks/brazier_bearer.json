@@ -3,16 +3,16 @@
   "lines": [
     {
       "key": "open",
-      "text": "火在我手里，暖和着呢。",
+      "text": "手冷？离我的火远点。",
       "texts": {
-        "en": "The fire's with me. Nice and warm."
+        "en": "Cold hands? Find your own fire."
       }
     },
     {
       "key": "status",
-      "text": "别碰我的火盆。",
+      "text": "别碰！炭就剩这点了。",
       "texts": {
-        "en": "Hands off my brazier."
+        "en": "Hands off! That's the last of the coals."
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "hp_half",
-      "text": "再添一把。",
+      "text": "还冷？再添一把。",
       "texts": {
-        "en": "One more scoop."
+        "en": "Still cold? Another handful, then."
       }
     },
     {
@@ -76,6 +76,13 @@
       "text": "火……你替我看着……",
       "texts": {
         "en": "The fire... mind it for me..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "这一盆火，够一队人熬到天亮。",
+      "texts": {
+        "en": "These coals will see a whole crew through the night."
       }
     }
   ]

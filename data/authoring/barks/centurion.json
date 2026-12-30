@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "稳住阵型！",
+      "text": "守住阵线！",
       "texts": {
-        "en": "Keep formation!"
+        "en": "Hold the line!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "status:numb",
-      "text": "举不起令旗了。",
+      "text": "换人……举旗！",
       "texts": {
-        "en": "I can't raise the standard."
+        "en": "Someone else... take the standard!"
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "armor_break",
-      "text": "甲破了，军纪还在。",
+      "text": "甲破了，队形别散！",
       "texts": {
-        "en": "Armor broken. Discipline holds."
+        "en": "Armor's gone. Keep ranks!"
       }
     },
     {
@@ -83,6 +83,13 @@
       "text": "替我……报阵亡。",
       "texts": {
         "en": "Report me... fallen."
+      }
+    },
+    {
+      "key": "open",
+      "text": "百人队，报数！……报数！",
+      "texts": {
+        "en": "Century, sound off! ...Sound off!"
       }
     }
   ]

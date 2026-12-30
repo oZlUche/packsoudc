@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "叮……",
+      "text": "叮……叮。",
       "texts": {
-        "en": "Tink..."
+        "en": "Ting... ting."
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "hp_half",
-      "text": "叮、叮……",
+      "text": "叮、咔……",
       "texts": {
-        "en": "Tink, tink..."
+        "en": "Ting, crack..."
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "lose",
-      "text": "哗啦。",
+      "text": "叮——哗啦。",
       "texts": {
-        "en": "Clatter."
+        "en": "Ting—shatter."
       }
     }
   ]

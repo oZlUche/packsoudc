@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "滋……菌丝缩回去。",
+      "text": "滋……菌丝一缩。",
       "texts": {
-        "en": "Hiss... threads curling."
+        "en": "Sizzle... the threads recoil."
       }
     },
     {
       "key": "reaction",
-      "text": "噗噜噜！",
+      "text": "噗！孢子四散。",
       "texts": {
-        "en": "Pfrrrt!"
+        "en": "Puff! Spores scatter."
       }
     },
     {
@@ -38,16 +38,16 @@
     },
     {
       "key": "hp_low",
-      "text": "噗…………滋。",
+      "text": "噗……滋。",
       "texts": {
-        "en": "Pff...... hiss."
+        "en": "Puff... hiss."
       }
     },
     {
       "key": "foe_low",
-      "text": "沙沙沙沙——",
+      "text": "沙沙……菌丝爬近了。",
       "texts": {
-        "en": "Rustle-rustle-rustle..."
+        "en": "Rustle... the threads creep closer."
       }
     },
     {

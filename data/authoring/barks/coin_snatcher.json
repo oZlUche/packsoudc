@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "别、别脏了我的手！",
+      "text": "手！我靠这双手吃饭！",
       "texts": {
-        "en": "Not my hands!"
+        "en": "My hands! That's my living!"
       }
     },
     {
       "key": "reaction",
-      "text": "什么声音？钱袋响？",
+      "text": "什么响？是钱袋吗？",
       "texts": {
-        "en": "That noise... was it a purse?"
+        "en": "That jingle... a purse?"
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "foe_low",
-      "text": "别躺下，兜还没翻完。",
+      "text": "别倒啊，另一边兜还没翻呢。",
       "texts": {
-        "en": "Stay up, I'm not done with your pockets."
+        "en": "Stay up! I haven't tried the other pocket."
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "钱……都在这儿了。",
       "texts": {
         "en": "That's... all of it."
+      }
+    },
+    {
+      "key": "open",
+      "text": "别紧张，我只借点零钱。",
+      "texts": {
+        "en": "Relax. Just borrowing a little change."
       }
     }
   ]

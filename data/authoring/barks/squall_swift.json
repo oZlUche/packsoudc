@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "啾啾啾啾啾！",
+      "text": "啾啾！呼啦——",
       "texts": {
-        "en": "Chichichichichi!"
+        "en": "Chirp-chirp! Whoosh—"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "hp_half",
-      "text": "啾啾！啾啾！",
+      "text": "啾啾！……啾！",
       "texts": {
-        "en": "Chichi! Chichi!"
+        "en": "Chirp-chirp! ...Chirp!"
       }
     },
     {
@@ -38,23 +38,23 @@
     },
     {
       "key": "foe_low",
-      "text": "啾啾啾啾啾啾！！",
+      "text": "呼啦——啾啾啾！",
       "texts": {
-        "en": "Chichichichichichi!!"
+        "en": "Whoosh—chirrup!"
       }
     },
     {
       "key": "win",
-      "text": "啾————",
+      "text": "啾——",
       "texts": {
-        "en": "Chiiiii."
+        "en": "Chirrr—"
       }
     },
     {
       "key": "lose",
-      "text": "扑……啦……",
+      "text": "扑啦……",
       "texts": {
-        "en": "Flap... flap..."
+        "en": "Flutter..."
       }
     }
   ]

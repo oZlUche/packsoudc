@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_l6j5q"]
 script = ExtResource("1_v70ra")
 key = &"open"
-text = "噗——噗——"
+text = "噗……呼——"
 texts = {
-"en": "Pff... pff..."
+"en": "Puff... whoosh—"
 }
 
 [sub_resource type="Resource" id="Resource_u0ppo"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_mka8v"]
 script = ExtResource("1_v70ra")
 key = &"hp_half"
-text = "嘶……噗……"
+text = "嘶……噗！"
 texts = {
-"en": "Hss... pff..."
+"en": "Hiss... puff!"
 }
 
 [sub_resource type="Resource" id="Resource_0chdd"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_bri4v"]
 script = ExtResource("1_v70ra")
 key = &"foe_low"
-text = "噗噗噗噗——"
+text = "噗噗噗——"
 texts = {
-"en": "Pff-pff-pff-pff..."
+"en": "Puff-puff-puff!"
 }
 
 [sub_resource type="Resource" id="Resource_kjsxc"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_afghv"]
 script = ExtResource("1_v70ra")
 key = &"lose"
-text = "啪。"
+text = "啪。沙沙……"
 texts = {
-"en": "Pop."
+"en": "Pop. Rustle..."
 }
 
 [resource]

@@ -17,16 +17,16 @@
     },
     {
       "key": "status:scorch",
-      "text": "吱————！",
+      "text": "吱——！",
       "texts": {
-        "en": "Skreeee!"
+        "en": "Skree!"
       }
     },
     {
       "key": "reaction",
-      "text": "吱吱！！",
+      "text": "吱！咔嚓！",
       "texts": {
-        "en": "Skree, skree!"
+        "en": "Screech! Snap!"
       }
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "key": "foe_low",
-      "text": "沙沙沙沙沙……",
+      "text": "沙沙……沙沙沙！",
       "texts": {
-        "en": "Skitter-skitter-skitter..."
+        "en": "Skitter... skitter-skitter!"
       }
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "key": "lose",
-      "text": "吱…………",
+      "text": "吱……嘶……",
       "texts": {
-        "en": "Skree......"
+        "en": "Squeak... hiss..."
       }
     }
   ]

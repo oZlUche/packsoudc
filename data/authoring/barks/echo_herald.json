@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "喂————！",
+      "text": "喂——！……喂？",
       "texts": {
-        "en": "Hallooo!"
+        "en": "Hooo! ...Hello?"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "它学得真快。",
+      "text": "只喊一遍，它就学会了。",
       "texts": {
-        "en": "It learns so quickly."
+        "en": "One call and it's learned it."
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "山靠过来了。",
+      "text": "山……怎么近了？",
       "texts": {
-        "en": "The mountain leans closer."
+        "en": "Has the mountain... come closer?"
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "别再喊了……它会记住的……",
       "texts": {
         "en": "Stop calling... it remembers..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "别报名字。山里有东西会学。",
+      "texts": {
+        "en": "Don't say your name. Something in these hills will learn it."
       }
     }
   ]

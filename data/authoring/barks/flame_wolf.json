@@ -3,23 +3,23 @@
   "lines": [
     {
       "key": "open",
-      "text": "嗷呜————！",
+      "text": "嗷呜——！",
       "texts": {
-        "en": "Awooooo!"
+        "en": "Awoooo!"
       }
     },
     {
       "key": "status",
-      "text": "呜汪！",
+      "text": "嗷！",
       "texts": {
-        "en": "Yarf!"
+        "en": "Rrraugh!"
       }
     },
     {
       "key": "status:chill",
-      "text": "嗷……呜呜。",
+      "text": "呜……嗷……",
       "texts": {
-        "en": "Aw... whimper."
+        "en": "Whrr... ow..."
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "hp_half",
-      "text": "呜噜噜噜……",
+      "text": "呜噜……",
       "texts": {
-        "en": "Grrrrrr..."
+        "en": "Grrrr..."
       }
     },
     {
       "key": "hp_low",
-      "text": "呜……嘤……",
+      "text": "呜……呜……",
       "texts": {
-        "en": "Whine... whimper..."
+        "en": "Whuff... whuff..."
       }
     },
     {
@@ -52,16 +52,16 @@
     },
     {
       "key": "win",
-      "text": "嗷呜————",
+      "text": "嗷呜——",
       "texts": {
-        "en": "Awoooooo."
+        "en": "Awoooo—"
       }
     },
     {
       "key": "lose",
-      "text": "嘤…………",
+      "text": "呜……",
       "texts": {
-        "en": "Whimper......"
+        "en": "Whine..."
       }
     }
   ]

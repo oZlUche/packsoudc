@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_668ll"]
 script = ExtResource("1_0ssic")
 key = &"status"
-text = "手别抖，别抖。"
+text = "稳住。手别抖。"
 texts = {
-"en": "Steady, hands. Steady."
+"en": "Steady. Stop shaking."
 }
 
 [sub_resource type="Resource" id="Resource_vj160"]
@@ -38,17 +38,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_4eb40"]
 script = ExtResource("1_0ssic")
 key = &"hp_half"
-text = "你怎么还站着？"
+text = "怪了，你怎么还站着？"
 texts = {
-"en": "Why are you still standing?"
+"en": "Odd. How are you still standing?"
 }
 
 [sub_resource type="Resource" id="Resource_twdeh"]
 script = ExtResource("1_0ssic")
 key = &"hp_low"
-text = "盾好沉……"
+text = "这盾……谁来接把手……"
 texts = {
-"en": "Shield's so heavy..."
+"en": "Someone... help me with this shield..."
 }
 
 [sub_resource type="Resource" id="Resource_nh052"]
@@ -75,7 +75,15 @@ texts = {
 "en": "The road... is yours."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_0ssic")
+key = &"open"
+text = "驿站撤了，过路钱还得交。"
+texts = {
+"en": "Post's gone. Toll still stands."
+}
+
 [resource]
 script = ExtResource("2_hb6qg")
 id = &"post_road_shield_crossbow"
-lines = Array[ExtResource("1_0ssic")]([SubResource("Resource_aqytj"), SubResource("Resource_668ll"), SubResource("Resource_vj160"), SubResource("Resource_42gjf"), SubResource("Resource_4eb40"), SubResource("Resource_twdeh"), SubResource("Resource_nh052"), SubResource("Resource_kfvoh"), SubResource("Resource_k62xy")])
+lines = Array[ExtResource("1_0ssic")]([SubResource("Resource_aqytj"), SubResource("Resource_668ll"), SubResource("Resource_vj160"), SubResource("Resource_42gjf"), SubResource("Resource_4eb40"), SubResource("Resource_twdeh"), SubResource("Resource_nh052"), SubResource("Resource_kfvoh"), SubResource("Resource_k62xy"), SubResource("Resource_voice10")])

@@ -3,16 +3,16 @@
   "lines": [
     {
       "key": "open",
-      "text": "此路不通。回去。",
+      "text": "止步。此路不通。",
       "texts": {
-        "en": "This road is closed. Turn back."
+        "en": "Halt. Road closed."
       }
     },
     {
       "key": "open_won",
-      "text": "上回放你走了。还敢来？",
+      "text": "上回的教训还不够？",
       "texts": {
-        "en": "I let you go last time. And you came back?"
+        "en": "Didn't learn last time?"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "status",
-      "text": "守路的规矩里没写这个。",
+      "text": "操典里可没这一条。",
       "texts": {
-        "en": "The road orders say nothing about this."
+        "en": "That's not in the manual."
       }
     },
     {
@@ -82,9 +82,9 @@
     },
     {
       "key": "status:numb",
-      "text": "手麻了，握不住。",
+      "text": "手麻了……换只手。",
       "texts": {
-        "en": "My hand's numb. Can't grip."
+        "en": "Hand's numb... switch hands."
       }
     },
     {
@@ -96,23 +96,23 @@
     },
     {
       "key": "armor_break",
-      "text": "制式的甲，果然不经打。",
+      "text": "军需官又省料了……",
       "texts": {
-        "en": "Standard issue. Of course it gave."
+        "en": "Quartermaster's cutting corners again..."
       }
     },
     {
       "key": "hp_half",
-      "text": "还站得住。",
+      "text": "我还没到换岗的时候。",
       "texts": {
-        "en": "Still standing."
+        "en": "My watch isn't over yet."
       }
     },
     {
       "key": "hp_low",
-      "text": "得有人……去报信。",
+      "text": "得有人……接我的岗……",
       "texts": {
-        "en": "Someone has to... carry word."
+        "en": "Someone has to... take my post..."
       }
     },
     {
@@ -134,6 +134,13 @@
       "text": "路……是你的了。",
       "texts": {
         "en": "The road... is yours."
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "交班时只说了一件事。别让你过。",
+      "texts": {
+        "en": "One order at the change of watch. Don't let you through."
       }
     }
   ]

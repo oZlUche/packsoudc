@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_cfy3b"]
 script = ExtResource("1_4tp01")
 key = &"open"
-text = "吼————！嗡嗡嗡"
+text = "嗡嗡嗡……吼！"
 texts = {
-"en": "ROOOAR! Bzzz"
+"en": "Bzzzzz... roar!"
 }
 
 [sub_resource type="Resource" id="Resource_8cx36"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_66dha"]
 script = ExtResource("1_4tp01")
 key = &"reaction"
-text = "嗷！！"
+text = "嗷！嗡——"
 texts = {
-"en": "GRAAH!"
+"en": "Oww! Bzzzz—"
 }
 
 [sub_resource type="Resource" id="Resource_quont"]
@@ -46,25 +46,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_i471u"]
 script = ExtResource("1_4tp01")
 key = &"foe_low"
-text = "吼吼！"
+text = "吼！嗡嗡嗡！"
 texts = {
-"en": "Rawr-rawr!"
+"en": "Roar! Bzzzzz!"
 }
 
 [sub_resource type="Resource" id="Resource_8f6vr"]
 script = ExtResource("1_4tp01")
 key = &"win"
-text = "吼————"
+text = "吼——嗡嗡。"
 texts = {
-"en": "ROOOAR—"
+"en": "Roar—buzz, buzz."
 }
 
 [sub_resource type="Resource" id="Resource_c7tsk"]
 script = ExtResource("1_4tp01")
 key = &"lose"
-text = "呜…………"
+text = "呜……嗡嗡嗡……"
 texts = {
-"en": "Mrrrh......"
+"en": "Whuff... bzzzzz..."
 }
 
 [resource]

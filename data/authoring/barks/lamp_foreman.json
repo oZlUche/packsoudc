@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "别晃，影子会乱。",
+      "text": "站直了！影子都乱了。",
       "texts": {
-        "en": "Hold still. You blur the shadows."
+        "en": "Straighten up! Even the shadows are out of line."
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "hp_half",
-      "text": "灯芯拨大点。",
+      "text": "挑亮点，我还看得见！",
       "texts": {
-        "en": "Turn up the wick."
+        "en": "Turn up the wick. I can still see!"
       }
     },
     {
@@ -38,9 +38,9 @@
     },
     {
       "key": "foe_low",
-      "text": "你这一班，到点了。",
+      "text": "你这班，到点了。",
       "texts": {
-        "en": "Your shift is over."
+        "en": "Your shift's over."
       }
     },
     {
@@ -55,6 +55,13 @@
       "text": "灯……别让它灭……",
       "texts": {
         "en": "The lamp... don't let it go out..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "井下没日头。我的灯说了算。",
+      "texts": {
+        "en": "No sun down here. My lamp keeps the hours."
       }
     }
   ]

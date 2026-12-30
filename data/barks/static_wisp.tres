@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_s5mn1"]
 script = ExtResource("1_um2v5")
 key = &"open"
-text = "滋……"
+text = "滋……啪！"
 texts = {
-"en": "Bzz..."
+"en": "Zzz... snap!"
 }
 
 [sub_resource type="Resource" id="Resource_tpn0q"]
@@ -22,9 +22,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_fe1ut"]
 script = ExtResource("1_um2v5")
 key = &"hp_half"
-text = "滋、滋……"
+text = "滋、滋……嗞！"
 texts = {
-"en": "Bzz, bzz..."
+"en": "Zzt, zzt... bzzt!"
 }
 
 [sub_resource type="Resource" id="Resource_ctv0u"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_ogkgj"]
 script = ExtResource("1_um2v5")
 key = &"foe_low"
-text = "噼噼噼！"
+text = "噼！噼啪！"
 texts = {
-"en": "Zap-zap-zap!"
+"en": "Crick! Crackle!"
 }
 
 [sub_resource type="Resource" id="Resource_0sv5w"]

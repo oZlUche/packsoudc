@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_8gq5p"]
 script = ExtResource("1_prqr3")
 key = &"open"
-text = "轻点，先听它的。"
+text = "小声点。它先听见你的。"
 texts = {
-"en": "Hush. Listen to it first."
+"en": "Shh. It heard you first."
 }
 
 [sub_resource type="Resource" id="Resource_b0y2a"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_2vl2a"]
 script = ExtResource("1_prqr3")
 key = &"armor_break"
-text = "笼子没破就行。"
+text = "笼子……还好，没破。"
 texts = {
-"en": "As long as the cage holds."
+"en": "The cage... good, still whole."
 }
 
 [sub_resource type="Resource" id="Resource_eeugk"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_tjyju"]
 script = ExtResource("1_prqr3")
 key = &"hp_low"
-text = "把笼子……放稳……"
+text = "别晃……它怕……"
 texts = {
-"en": "Set the cage... down gently..."
+"en": "Don't shake it... you're scaring it..."
 }
 
 [sub_resource type="Resource" id="Resource_1h4sa"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Why... has it stopped singing..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_prqr3")
+key = &"win"
+text = "不怕了。坏人走了。"
+texts = {
+"en": "It's all right. The bad one's gone."
+}
+
 [resource]
 script = ExtResource("2_864tl")
 id = &"cage_carrier"
-lines = Array[ExtResource("1_prqr3")]([SubResource("Resource_8gq5p"), SubResource("Resource_b0y2a"), SubResource("Resource_vnnnf"), SubResource("Resource_2vl2a"), SubResource("Resource_eeugk"), SubResource("Resource_tjyju"), SubResource("Resource_1h4sa"), SubResource("Resource_g2dtw"), SubResource("Resource_kvp5j")])
+lines = Array[ExtResource("1_prqr3")]([SubResource("Resource_8gq5p"), SubResource("Resource_b0y2a"), SubResource("Resource_vnnnf"), SubResource("Resource_2vl2a"), SubResource("Resource_eeugk"), SubResource("Resource_tjyju"), SubResource("Resource_1h4sa"), SubResource("Resource_g2dtw"), SubResource("Resource_kvp5j"), SubResource("Resource_voice10")])

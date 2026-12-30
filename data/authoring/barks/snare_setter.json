@@ -10,16 +10,16 @@
     },
     {
       "key": "status",
-      "text": "这点苦头我吃惯了。",
+      "text": "这点苦头，下套的先尝过。",
       "texts": {
-        "en": "I've had worse in these woods."
+        "en": "A trapper gets the first taste of pain."
       }
     },
     {
       "key": "reaction",
-      "text": "林子里谁在放炮？",
+      "text": "这么响，林子都跑空了！",
       "texts": {
-        "en": "Who's making that racket?"
+        "en": "That'll scare off everything in the woods!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "你倒是会挣。",
+      "text": "越挣越紧，没骗你吧？",
       "texts": {
-        "en": "You do know how to struggle."
+        "en": "Tightens when you struggle. Told you, didn't I?"
       }
     },
     {
@@ -62,6 +62,13 @@
       "text": "绳子松了……",
       "texts": {
         "en": "The knot slipped..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "头回见自己往绳圈里钻的。",
+      "texts": {
+        "en": "Never seen one step right into the loop before."
       }
     }
   ]

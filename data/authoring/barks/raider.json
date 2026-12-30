@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "喂，这不合规矩！",
+      "text": "喂！先到先得，懂不懂？",
       "texts": {
-        "en": "Hey, that's not fair play!"
+        "en": "Hey! First come, first served!"
       }
     },
     {
@@ -31,16 +31,16 @@
     },
     {
       "key": "reaction",
-      "text": "这是什么鬼东西！",
+      "text": "什么东西？能卖钱吗？",
       "texts": {
-        "en": "What in the pit was that!"
+        "en": "What was that? Worth anything?"
       }
     },
     {
       "key": "armor_break",
-      "text": "这身破甲本来就是捡的。",
+      "text": "捡来的甲，撑这么久也值了。",
       "texts": {
-        "en": "That armor was scavenged anyway."
+        "en": "Not bad for armor I picked up."
       }
     },
     {
@@ -76,6 +76,13 @@
       "text": "早知道……换一片捡。",
       "texts": {
         "en": "Should have... picked another patch."
+      }
+    },
+    {
+      "key": "open",
+      "text": "这道墙归我翻。你去翻那边的。",
+      "texts": {
+        "en": "This wall's mine to pick over. Try the other one."
       }
     }
   ]

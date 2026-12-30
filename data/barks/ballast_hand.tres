@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_a4as8"]
 script = ExtResource("1_o5wvc")
 key = &"status"
-text = "往舱里倒这些？白搭。"
+text = "这也配压舱？"
 texts = {
-"en": "Pouring that in my hold? Won't help."
+"en": "You call that ballast?"
 }
 
 [sub_resource type="Resource" id="Resource_g3iua"]
@@ -46,9 +46,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_mrlfh"]
 script = ExtResource("1_o5wvc")
 key = &"reaction"
-text = "船晃了？"
+text = "谁在晃船？"
 texts = {
-"en": "Did she roll?"
+"en": "Who's rocking the boat?"
 }
 
 [sub_resource type="Resource" id="Resource_js0oa"]
@@ -62,9 +62,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_2o24y"]
 script = ExtResource("1_o5wvc")
 key = &"hp_half"
-text = "还稳得住。"
+text = "往左站点……还能稳住。"
 texts = {
-"en": "Still steady."
+"en": "A step to port... I can still trim her."
 }
 
 [sub_resource type="Resource" id="Resource_ol73r"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Too light... far too light..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_o5wvc")
+key = &"open"
+text = "会水吗？不会也好，省得捞。"
+texts = {
+"en": "Can you swim? No? Saves me fishing you out."
+}
+
 [resource]
 script = ExtResource("2_euqy5")
 id = &"ballast_hand"
-lines = Array[ExtResource("1_o5wvc")]([SubResource("Resource_bmmg2"), SubResource("Resource_a4as8"), SubResource("Resource_g3iua"), SubResource("Resource_h0xrx"), SubResource("Resource_5msmp"), SubResource("Resource_mrlfh"), SubResource("Resource_js0oa"), SubResource("Resource_2o24y"), SubResource("Resource_ol73r"), SubResource("Resource_ddml1"), SubResource("Resource_tugv1"), SubResource("Resource_vxluh")])
+lines = Array[ExtResource("1_o5wvc")]([SubResource("Resource_bmmg2"), SubResource("Resource_a4as8"), SubResource("Resource_g3iua"), SubResource("Resource_h0xrx"), SubResource("Resource_5msmp"), SubResource("Resource_mrlfh"), SubResource("Resource_js0oa"), SubResource("Resource_2o24y"), SubResource("Resource_ol73r"), SubResource("Resource_ddml1"), SubResource("Resource_tugv1"), SubResource("Resource_vxluh"), SubResource("Resource_voice13")])

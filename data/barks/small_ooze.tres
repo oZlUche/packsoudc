@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_0k4ko"]
 script = ExtResource("1_fuwik")
 key = &"reaction"
-text = "噗噜！"
+text = "噗！咕叽？"
 texts = {
-"en": "Blorp!"
+"en": "Pop! Squish?"
 }
 
 [sub_resource type="Resource" id="Resource_u4r1g"]
 script = ExtResource("1_fuwik")
 key = &"hp_half"
-text = "咕叽……咕叽……"
+text = "咕叽……叽。"
 texts = {
-"en": "Squish... squish..."
+"en": "Squish... ish."
 }
 
 [sub_resource type="Resource" id="Resource_yy3ay"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_ukpil"]
 script = ExtResource("1_fuwik")
 key = &"foe_low"
-text = "咕叽咕叽！"
+text = "咕叽！噗叽！"
 texts = {
-"en": "Squish-squish!"
+"en": "Squish! Splish!"
 }
 
 [sub_resource type="Resource" id="Resource_mtexj"]

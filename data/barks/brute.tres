@@ -30,25 +30,25 @@ texts = {
 [sub_resource type="Resource" id="Resource_ec7n1"]
 script = ExtResource("1_d5adq")
 key = &"status:poison"
-text = "肚子……不对劲。"
+text = "谁在我肚里拧刀子？"
 texts = {
-"en": "My gut... something's wrong."
+"en": "Who's twisting a knife in my gut?"
 }
 
 [sub_resource type="Resource" id="Resource_ra0i3"]
 script = ExtResource("1_d5adq")
 key = &"status:chill"
-text = "冷……抡不动了。"
+text = "冷得……抡不开了。"
 texts = {
-"en": "Cold... can't swing."
+"en": "Too cold... to swing."
 }
 
 [sub_resource type="Resource" id="Resource_jtg6h"]
 script = ExtResource("1_d5adq")
 key = &"reaction"
-text = "啥玩意儿？！"
+text = "哈！这招叫什么？"
 texts = {
-"en": "What was that?!"
+"en": "Ha! What's that one called?"
 }
 
 [sub_resource type="Resource" id="Resource_4m7yt"]
@@ -99,7 +99,15 @@ texts = {
 "en": "Good... fight..."
 }
 
+[sub_resource type="Resource" id="Resource_voice13"]
+script = ExtResource("1_d5adq")
+key = &"open"
+text = "北境的规矩，先打，打完报名字！"
+texts = {
+"en": "Up north we fight first, trade names after!"
+}
+
 [resource]
 script = ExtResource("2_djhv5")
 id = &"brute"
-lines = Array[ExtResource("1_d5adq")]([SubResource("Resource_g3wmi"), SubResource("Resource_uw3o2"), SubResource("Resource_r6p73"), SubResource("Resource_ec7n1"), SubResource("Resource_ra0i3"), SubResource("Resource_jtg6h"), SubResource("Resource_4m7yt"), SubResource("Resource_u1psp"), SubResource("Resource_oam4l"), SubResource("Resource_o12nv"), SubResource("Resource_4fii2"), SubResource("Resource_fdayr")])
+lines = Array[ExtResource("1_d5adq")]([SubResource("Resource_g3wmi"), SubResource("Resource_uw3o2"), SubResource("Resource_r6p73"), SubResource("Resource_ec7n1"), SubResource("Resource_ra0i3"), SubResource("Resource_jtg6h"), SubResource("Resource_4m7yt"), SubResource("Resource_u1psp"), SubResource("Resource_oam4l"), SubResource("Resource_o12nv"), SubResource("Resource_4fii2"), SubResource("Resource_fdayr"), SubResource("Resource_voice13")])

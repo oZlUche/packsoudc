@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_v6818"]
 script = ExtResource("1_1lcbi")
 key = &"status"
-text = "手别抖，手别抖……"
+text = "手稳点……别割着自己。"
 texts = {
-"en": "Steady hands, steady..."
+"en": "Steady... mind my fingers."
 }
 
 [sub_resource type="Resource" id="Resource_jm74a"]
 script = ExtResource("1_1lcbi")
 key = &"reaction"
-text = "什么动静？"
+text = "哪根绳子断了？"
 texts = {
-"en": "What was that?"
+"en": "Which rope just snapped?"
 }
 
 [sub_resource type="Resource" id="Resource_xiyu4"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_pnkna"]
 script = ExtResource("1_1lcbi")
 key = &"hp_half"
-text = "山上路滑，你小心点。"
+text = "脚底下滑，可别怪我。"
 texts = {
-"en": "Slippery up here. Mind yourself."
+"en": "Slippery up here. Don't blame me."
 }
 
 [sub_resource type="Resource" id="Resource_yhla6"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Should've cut my own..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_1lcbi")
+key = &"open"
+text = "好绳子。可惜，打的是活结。"
+texts = {
+"en": "Fine rope. Shame about the slipknot."
+}
+
 [resource]
 script = ExtResource("2_qexts")
 id = &"rope_cutter"
-lines = Array[ExtResource("1_1lcbi")]([SubResource("Resource_pis0l"), SubResource("Resource_v6818"), SubResource("Resource_jm74a"), SubResource("Resource_xiyu4"), SubResource("Resource_pnkna"), SubResource("Resource_yhla6"), SubResource("Resource_hw27l"), SubResource("Resource_bmd7c"), SubResource("Resource_04xdp")])
+lines = Array[ExtResource("1_1lcbi")]([SubResource("Resource_pis0l"), SubResource("Resource_v6818"), SubResource("Resource_jm74a"), SubResource("Resource_xiyu4"), SubResource("Resource_pnkna"), SubResource("Resource_yhla6"), SubResource("Resource_hw27l"), SubResource("Resource_bmd7c"), SubResource("Resource_04xdp"), SubResource("Resource_voice10")])

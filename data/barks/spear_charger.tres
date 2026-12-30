@@ -14,17 +14,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_rvoi2"]
 script = ExtResource("1_jqbhl")
 key = &"status"
-text = "别、别打断我！"
+text = "别打断我！好不容易跑起来！"
 texts = {
-"en": "Don't, don't break my charge!"
+"en": "Don't interrupt! I've just got up to speed!"
 }
 
 [sub_resource type="Resource" id="Resource_0038e"]
 script = ExtResource("1_jqbhl")
 key = &"reaction"
-text = "什么东西炸了？"
+text = "谁在我身后放炮？"
 texts = {
-"en": "What just went off?"
+"en": "Who's firing behind me?"
 }
 
 [sub_resource type="Resource" id="Resource_v0vbo"]
@@ -38,9 +38,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_jrlvn"]
 script = ExtResource("1_jqbhl")
 key = &"hp_half"
-text = "等等，让我喘口气。"
+text = "等等……先让我喘口气。"
 texts = {
-"en": "Wait, let me catch my breath."
+"en": "Wait... let me catch my breath."
 }
 
 [sub_resource type="Resource" id="Resource_ywhr8"]
@@ -75,7 +75,15 @@ texts = {
 "en": "Charged too soon..."
 }
 
+[sub_resource type="Resource" id="Resource_voice10"]
+script = ExtResource("1_jqbhl")
+key = &"open"
+text = "枪尖朝前，闭眼，冲！"
+texts = {
+"en": "Point forward, eyes shut, charge!"
+}
+
 [resource]
 script = ExtResource("2_q2avw")
 id = &"spear_charger"
-lines = Array[ExtResource("1_jqbhl")]([SubResource("Resource_ok6o0"), SubResource("Resource_rvoi2"), SubResource("Resource_0038e"), SubResource("Resource_v0vbo"), SubResource("Resource_jrlvn"), SubResource("Resource_ywhr8"), SubResource("Resource_sayk0"), SubResource("Resource_xxdqw"), SubResource("Resource_awsgm")])
+lines = Array[ExtResource("1_jqbhl")]([SubResource("Resource_ok6o0"), SubResource("Resource_rvoi2"), SubResource("Resource_0038e"), SubResource("Resource_v0vbo"), SubResource("Resource_jrlvn"), SubResource("Resource_ywhr8"), SubResource("Resource_sayk0"), SubResource("Resource_xxdqw"), SubResource("Resource_awsgm"), SubResource("Resource_voice10")])

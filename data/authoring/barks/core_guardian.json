@@ -24,9 +24,9 @@
     },
     {
       "key": "status",
-      "text": "旁门左道。",
+      "text": "这也算军团的招式？",
       "texts": {
-        "en": "Back-alley tricks."
+        "en": "The Legion teaches that now?"
       }
     },
     {
@@ -77,9 +77,9 @@
     },
     {
       "key": "status:numb",
-      "text": "握不住剑柄了。",
+      "text": "握不住……换左手。",
       "texts": {
-        "en": "I can't feel the hilt."
+        "en": "Losing my grip... left hand, then."
       }
     },
     {
@@ -98,9 +98,9 @@
     },
     {
       "key": "hp_half",
-      "text": "很好。很久没人逼我认真了。",
+      "text": "好。值得我拔剑。",
       "texts": {
-        "en": "Good. It has been long since anyone made me try."
+        "en": "Good. Worth drawing steel for."
       }
     },
     {
@@ -129,6 +129,13 @@
       "text": "……换岗了。",
       "texts": {
         "en": "...Watch relieved."
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "盾背又添了个名字。",
+      "texts": {
+        "en": "One more name on the back of the shield."
       }
     }
   ]

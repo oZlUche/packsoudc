@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_32plv"]
 script = ExtResource("1_73b4l")
 key = &"open"
-text = "咔嚓、咔嚓。"
+text = "咔嚓。沙沙。咔嚓。"
 texts = {
-"en": "Click, clack."
+"en": "Snap. Scuttle. Snap."
 }
 
 [sub_resource type="Resource" id="Resource_vi8g7"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_vr0mw"]
 script = ExtResource("1_73b4l")
 key = &"hp_half"
-text = "咔咔咔！"
+text = "咔！咔！咔嚓！"
 texts = {
-"en": "Clack-clack-clack!"
+"en": "Clack! Clack! Snap!"
 }
 
 [sub_resource type="Resource" id="Resource_e7jqh"]
@@ -46,17 +46,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_arltf"]
 script = ExtResource("1_73b4l")
 key = &"win"
-text = "咔嚓。"
+text = "咔嚓……咯吱。"
 texts = {
-"en": "Clack."
+"en": "Snap... crunch."
 }
 
 [sub_resource type="Resource" id="Resource_8yj50"]
 script = ExtResource("1_73b4l")
 key = &"lose"
-text = "…………"
+text = "（两只钳子慢慢松开）"
 texts = {
-"en": "..."
+"en": "(Both claws slowly open.)"
 }
 
 [resource]

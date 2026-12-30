@@ -14,9 +14,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_8m8wo"]
 script = ExtResource("1_644n5")
 key = &"status"
-text = "噗噜噜！"
+text = "噗噜！呼——"
 texts = {
-"en": "Pbrrrt!"
+"en": "Snort! Hfff—"
 }
 
 [sub_resource type="Resource" id="Resource_7r6gw"]
@@ -30,9 +30,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_wuvd4"]
 script = ExtResource("1_644n5")
 key = &"reaction"
-text = "哞！！"
+text = "哞吼！"
 texts = {
-"en": "MWOOH!"
+"en": "Mrrroar!"
 }
 
 [sub_resource type="Resource" id="Resource_elcsl"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_vo54m"]
 script = ExtResource("1_644n5")
 key = &"foe_low"
-text = "咚、咚、咚——哞！"
+text = "咚、咚、咚——吼！"
 texts = {
-"en": "Stomp, stomp, stomp. MWOO!"
+"en": "Thud, thud, thud—roar!"
 }
 
 [sub_resource type="Resource" id="Resource_b0rg1"]
@@ -70,9 +70,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_qviir"]
 script = ExtResource("1_644n5")
 key = &"lose"
-text = "哞…………"
+text = "哞……"
 texts = {
-"en": "Mwooo......"
+"en": "Mrrr..."
 }
 
 [resource]

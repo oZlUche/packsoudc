@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Resource_ci7ui"]
 script = ExtResource("1_iamcq")
 key = &"open"
-text = "咕噜噜噜————！"
+text = "咕噜——咕隆！"
 texts = {
-"en": "GLUUUUB—!"
+"en": "Glurrp—glooomp!"
 }
 
 [sub_resource type="Resource" id="Resource_vhf3q"]
@@ -30,17 +30,17 @@ texts = {
 [sub_resource type="Resource" id="Resource_r5f00"]
 script = ExtResource("1_iamcq")
 key = &"hp_low"
-text = "噗嗤……噗……"
+text = "噗嗤……啪叽。"
 texts = {
-"en": "Pfft... plop..."
+"en": "Squelch... splat."
 }
 
 [sub_resource type="Resource" id="Resource_hn5sd"]
 script = ExtResource("1_iamcq")
 key = &"foe_low"
-text = "咕叽————！"
+text = "咕叽——！"
 texts = {
-"en": "SQUIIISH—!"
+"en": "Schlooorp!"
 }
 
 [sub_resource type="Resource" id="Resource_vsu10"]
@@ -54,9 +54,9 @@ texts = {
 [sub_resource type="Resource" id="Resource_2xroj"]
 script = ExtResource("1_iamcq")
 key = &"lose"
-text = "啪嗒…………"
+text = "啪嗒……哗啦。"
 texts = {
-"en": "Splaaat........."
+"en": "Plop... splosh."
 }
 
 [resource]

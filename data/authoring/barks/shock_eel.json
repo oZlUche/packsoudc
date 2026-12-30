@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "滋……滋滋……",
+      "text": "咕噜……滋滋！",
       "texts": {
-        "en": "Bzz... bzzt..."
+        "en": "Bubble... bzzzt!"
       }
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "key": "reaction",
-      "text": "滋啦啦啦——！",
+      "text": "滋啦——啪！",
       "texts": {
-        "en": "BZZZAAAT!"
+        "en": "Zzzap—pop!"
       }
     },
     {
@@ -38,16 +38,16 @@
     },
     {
       "key": "hp_low",
-      "text": "滋…………噗。",
+      "text": "滋……噗。",
       "texts": {
-        "en": "Bzz...... blp."
+        "en": "Zzt... puff."
       }
     },
     {
       "key": "foe_low",
-      "text": "滋滋滋滋滋！",
+      "text": "滋滋——噼啪！",
       "texts": {
-        "en": "Bzzzzzzzt!"
+        "en": "Zzzzt—crack!"
       }
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "key": "lose",
-      "text": "噗…………",
+      "text": "噗……",
       "texts": {
-        "en": "Blp......"
+        "en": "Puff..."
       }
     }
   ]

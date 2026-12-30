@@ -10,9 +10,9 @@
     },
     {
       "key": "status",
-      "text": "阴招？矿里什么没见过。",
+      "text": "这点动静，吓不着下井的。",
       "texts": {
-        "en": "Dirty trick? I've seen worse down the shaft."
+        "en": "That won't scare a miner."
       }
     },
     {
@@ -24,16 +24,16 @@
     },
     {
       "key": "status:bleed",
-      "text": "划破点皮，不算事。",
+      "text": "破点皮。照样下井。",
       "texts": {
-        "en": "Just a scratch."
+        "en": "Just a scrape. Fit for another shift."
       }
     },
     {
       "key": "reaction",
-      "text": "塌了塌了！",
+      "text": "趴下！又塌了！",
       "texts": {
-        "en": "Cave-in!"
+        "en": "Down! Another cave-in!"
       }
     },
     {
@@ -76,6 +76,13 @@
       "text": "井底……真冷……",
       "texts": {
         "en": "So cold... down here..."
+      }
+    },
+    {
+      "key": "open",
+      "text": "听见石头响，千万别抬头。",
+      "texts": {
+        "en": "Hear the rock crack? Never look up."
       }
     }
   ]

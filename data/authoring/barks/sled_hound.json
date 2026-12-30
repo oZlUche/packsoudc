@@ -3,9 +3,9 @@
   "lines": [
     {
       "key": "open",
-      "text": "汪！汪汪！",
+      "text": "汪！汪汪！叮铃——",
       "texts": {
-        "en": "Woof! Woof woof!"
+        "en": "Woof! Woof-woof! Jingle—"
       }
     },
     {
@@ -17,9 +17,9 @@
     },
     {
       "key": "reaction",
-      "text": "嗷？！",
+      "text": "嗷！汪！",
       "texts": {
-        "en": "Arf?!"
+        "en": "Yelp! Woof!"
       }
     },
     {
@@ -31,9 +31,9 @@
     },
     {
       "key": "hp_half",
-      "text": "呼哧，呼哧。",
+      "text": "呼哧……汪！",
       "texts": {
-        "en": "Huff, huff."
+        "en": "Pant... woof!"
       }
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "key": "lose",
-      "text": "呜……",
+      "text": "呜……叮。",
       "texts": {
-        "en": "Whine..."
+        "en": "Whine... ting."
       }
     }
   ]

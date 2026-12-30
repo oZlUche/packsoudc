@@ -3,23 +3,23 @@
   "lines": [
     {
       "key": "open",
-      "text": "（扑向灯火）",
+      "text": "（一群黑影扑向灯火）",
       "texts": {
-        "en": "(they rush the light)"
+        "en": "(Dark wings rush the flame.)"
       }
     },
     {
       "key": "hp_low",
-      "text": "（粉落了一地）",
+      "text": "（翅粉落了一地）",
       "texts": {
-        "en": "(dust drifts down)"
+        "en": "(Wing dust coats the ground.)"
       }
     },
     {
       "key": "win",
-      "text": "（围着灯转）",
+      "text": "（灯边又围满了飞蛾）",
       "texts": {
-        "en": "(they circle the light)"
+        "en": "(Moths crowd the light again.)"
       }
     },
     {
