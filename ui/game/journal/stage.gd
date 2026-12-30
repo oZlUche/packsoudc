@@ -1,5 +1,5 @@
 extends Node2D
-## 普通升级和初种共用记录册，甄选不足三件时也用此布局。牌和工具栏仍在原容器中。窗口变大时书角、装饰线、书边、书签和扣环都保持原样，只拉长中间的纸。
+## 普通升级使用记录册，甄选不足三件时也用此布局。牌和工具栏仍在原容器中。窗口变大时书角、装饰线、书边、书签和扣环都保持原样，只拉长中间的纸。
 const BOOK = preload("res://assets/ui/level/journal/book.png")
 const Turn = preload("res://ui/game/journal/turn.gd")
 const DURATION := 1.83
