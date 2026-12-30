@@ -23,6 +23,7 @@ static func of(id: StringName) -> Texture2D:
 		var src := whole(p["relic"]).get_image()
 		if src.is_compressed():
 			src.decompress()
+		@warning_ignore("integer_division")     # 整图就是按格数画的
 		var cell := src.get_size() / Relics.SIDE
 		var img := Image.create_empty(box.x * cell.x, box.y * cell.y, false, src.get_format())
 		for c in cells:
