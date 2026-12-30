@@ -901,7 +901,7 @@ func make_card(p_name: String, press: Callable, title_text: String, art: PickArt
 	return btn
 
 
-# 画稿按六成显示，三个篮心相距 316，纸签中心在按钮上沿下方 282。
+# 画稿按六成显示，三个篮心相距 316，纸签中心在按钮上沿下方 294。
 func _draw_counter() -> void:
 	if not counter:
 		return
@@ -936,7 +936,7 @@ func _basket(btn: Button, art: PickArt, caption: String) -> void:
 			px -= 1
 		tag.add_theme_font_size_override("font_size", px)
 		tag.size = Vector2(146, 54)
-		tag.position = Vector2(81, 255))
+		tag.position = Vector2(81, 267))
 
 
 static var _shade: GradientTexture2D
