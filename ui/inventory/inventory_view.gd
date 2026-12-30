@@ -56,6 +56,8 @@ const COLOR_VICTIM := Color(0.98, 0.62, 0.25)
 ## 239 → 作者 10-27：拿起时占格不描框，整格铺一层淡的稀有度色（格与格之间不留缝）；包只铺一层更淡的包灰
 const FOOTPRINT_INSET := 0.0
 const FOOTPRINT_FILL := 0.26
+## 拖拽时淡化棋盘上的其他道具，手中道具和包底保持原强度。
+const RESIDENT_FILL := FOOTPRINT_FILL * 0.6
 const FOOTPRINT_BAG_FILL := 0.12
 const FOOTPRINT_IDLE_FILL := 0.45     # 299：平时每格垫的稀有度底色（画在图下面）；作者 12-05 嫌暗分不清，12% → 45%
 ## 白档（普通）的占格层用带点灰的白 —— 纯白铺在浅色棋盘上看不出来（作者 10-27）
@@ -381,8 +383,8 @@ static func footprint_color(def: ItemDef, rarity: int = -1) -> Color:
 
 
 ## 239：铺一件的占格 —— 每格铺满一层淡的稀有度色，不描框；[param hollow] 为真（包）铺更淡的包灰
-static func draw_footprint(ci: CanvasItem, def: ItemDef, cells: Array[Vector2i], anchor: Vector2, px: float, hollow: bool, rarity: int = -1) -> void:
-	var tone := Color(COLOR_BAG_EDGE, FOOTPRINT_BAG_FILL) if hollow else Color(footprint_color(def, rarity), FOOTPRINT_FILL)
+static func draw_footprint(ci: CanvasItem, def: ItemDef, cells: Array[Vector2i], anchor: Vector2, px: float, hollow: bool, rarity: int = -1, fill: float = FOOTPRINT_FILL) -> void:
+	var tone := Color(COLOR_BAG_EDGE, FOOTPRINT_BAG_FILL) if hollow else Color(footprint_color(def, rarity), fill)
 	for r in footprint_cells(cells, anchor, px):
 		ci.draw_rect(r, tone, true)
 
@@ -490,7 +492,7 @@ func _draw_footprints() -> void:
 		var item := inst as ItemInstance
 		if inventory.acts_as_bag(item.def):
 			continue
-		draw_footprint(self, item.def, item.cells(), cell_origin_px(item.origin), cell_px, footprint_hollow(item.def), item.rarity())
+		draw_footprint(self, item.def, item.cells(), cell_origin_px(item.origin), cell_px, footprint_hollow(item.def), item.rarity(), RESIDENT_FILL)
 #endregion
 
 
