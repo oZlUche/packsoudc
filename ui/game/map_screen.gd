@@ -184,8 +184,8 @@ func _sync_merchant() -> void:
 		add_child(_merchant)
 		_merchant.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		_merchant.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_merchant.offset_left = 236     # 让开左下角的图例
 		_merchant.offset_bottom = -96
+		_place_merchant()
 	var now := {}
 	var orders := {}
 	for o in MerchantRoute.state(_run).get("orders", []):
@@ -212,6 +212,15 @@ func _sync_merchant() -> void:
 		_note(MerchantCards.tx("regular") % (MerchantCards.REGULAR_COINS * (paid - _merchant_regular)))
 	_merchant_regular = paid
 	_merchant.refresh()
+
+
+## 让开左下角的图例：图例多宽看图上有几样、什么字号和语言，读数层每排一次就跟一次
+func _place_merchant() -> void:
+	if _merchant == null:
+		return
+	var key := _hud_host.widget(&"legend")
+	var beside := key != null and key.visible and key.position.x < _hud_host.size.x / 4.0
+	_merchant.offset_left = maxf(236.0, key.position.x + key.size.x + 8.0) if beside else 236.0
 
 
 func merchant_ledger() -> MerchantLedger:
@@ -3887,7 +3896,8 @@ func _build() -> void:
 		inset.size.y += PREVIEW_LINES * 22.0     # 底下两行预览也别压着路网
 		_view.content_inset = inset
 		if _drawer != null:
-			_drawer.dock(_hud_host.bar_height() + 8.0, DRAWER_MARGIN))
+			_drawer.dock(_hud_host.bar_height() + 8.0, DRAWER_MARGIN)
+		_place_merchant())
 	area.add_child(_hud_host)
 	_floating = [_hud_host]
 	_view.node_pressed.connect(_on_node_pressed)
