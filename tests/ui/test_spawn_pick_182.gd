@@ -77,7 +77,7 @@ static func frame_pick_on_page_3(t: TestCase, root: Window) -> void:
 	t.check(setup._enter_btn.disabled, "「出发」灰着")
 	t.check(not setup.depart(), "硬出发也被拒")
 
-	t.eq(setup._why.text, "先在地图上点一面旗，选出生点", "作者 11-28：「出发」上面写为什么灰着")
+	t.eq(setup._why.text, "点击地图上的旗帜选择出生点", "作者 11-28：「出发」上面写为什么灰着")
 	t.check(setup._why.visible, "那一行看得见")
 	t.check(pv.beckon, "没挑：旗都描淡金光")
 

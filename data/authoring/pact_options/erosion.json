@@ -42,7 +42,7 @@
     },
     {
       "points": 2,
-      "text": "从第二层侵蚀起，每次额外损失 1 点体力",
+      "text": "从第二层侵蚀起，每次多损失一点体力",
       "texts": {
         "en": "From erosion depth two, each tick costs one more vitality"
       },

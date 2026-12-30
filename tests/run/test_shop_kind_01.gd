@@ -160,7 +160,7 @@ static func run_slab(t: TestCase) -> void:
 	var block := ItemInstance.create(c.items.get_def(&"iron_ore"))
 	s.home_board = GridInventory.new(Vector2i(3, 3), 1, false)
 	s.home_board.try_add(block)
-	t.eq(OddShop.buy_slab(s, 0), "背包里要有一块 3×3 的空位", "占了一格就放不下")
+	t.eq(OddShop.buy_slab(s, 0), "背包内需有一块 3×3 的空位", "占了一格就放不下")
 	t.eq(s.wallet.balance, 5000, "没收钱")
 	s.home_board.remove(block.uid)
 	var slab: GridInventory = s.offers[0]["board"]

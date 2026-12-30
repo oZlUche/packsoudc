@@ -18,7 +18,7 @@
     {"id": "chest_twin", "page": "odd_chests", "target": "chest", "text": "拿完上层别急着走，底下还有。", "texts": {"en": "Don't leave after the top layer. There's more below."}},
     {"id": "chest_scale", "page": "odd_chests", "target": "scale", "text": "挑用不上的放进去，放了就拿不回来了。", "texts": {"en": "Use things you can spare. You won't get them back."}},
     {"id": "elite_origins", "target": "intel", "text": "针对对手的弱点调整布局，再开打。", "texts": {"en": "Rearrange your pack around its weakness, then fight."}},
-    {"id": "instruments", "target": "item", "text": "放进背包就会自己响，不耗耐力。", "texts": {"en": "It plays by itself in your pack and costs no Stamina."}},
+    {"id": "instruments", "target": "item", "text": "放进背包就会自己响，不消耗耐力。", "texts": {"en": "It plays by itself in your pack and costs no Stamina."}},
     {"id": "star_lines", "target": "item", "text": "上排从左往右读，放盾和药试试。", "texts": {"en": "The top row reads left to right. Try a shield and a remedy."}},
     {"id": "star_formed", "page": "star_lines", "target": "item", "text": "星轨连成了。下一枚放在空心星处。", "texts": {"en": "You made a star line. A hollow star marks the next piece."}},
     {"id": "stacking", "target": "board", "text": "把一件道具拖到另一件上，按提示叠放。", "texts": {"en": "Drag one item over another and follow the prompt to stack."}},

@@ -115,7 +115,7 @@ static func run_skill_entries(t: TestCase) -> void:
 	var e: Array[Dictionary] = an.skill_entries()
 	t.eq(String(e[0]["kind"]), "被动", "被动在前")
 	t.eq(String(e[0]["name"]), "求饶", "名字单独一项")
-	t.check(String(e[0]["text"]).ends_with("核心点不能。"), "说明：%s" % e[0]["text"])
+	t.check(String(e[0]["text"]).ends_with("核心点无法求饶。"), "说明：%s" % e[0]["text"])
 	t.check(String(e[1]["text"]).ends_with("。") and not String(e[1]["text"]).contains("求饶"), "书面用语、说明里不重复名字：%s" % e[1]["text"])
 	for ch in chars.values():
 		for s in (ch as CharacterDef).skills:

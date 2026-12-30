@@ -8,7 +8,7 @@
     "sinew"
   ],
   "column": 1,
-  "description": "减少战败时的体力损失，最低仍扣 1 点。",
+  "description": "减少战败时的体力损失，最低仍扣一点。",
   "descriptions": {
     "en": "Reduce Vitality lost in defeat, down to a minimum of one."
   },

@@ -22,7 +22,7 @@ static func frame_manifest(t: TestCase, root: Window) -> void:
 	var text: String = panel.copy_manifest()
 	t.eq(text.split("\n").size(), 18, "表头 2 行 + 16 行")
 	t.check(text.contains("| `belt` | \"off\" | 关 | bad |"), "坏值原值与原因写进清单")
-	t.check(panel._states[&"belt"].text.contains("坏值按关"), "面板上写「坏值按关」")
+	t.check(panel._states[&"belt"].text.contains("设置无效，按关闭处理"), "面板上写明按关闭处理")
 	t.check(not panel._buttons[&"belt"].button_pressed, "坏值按关：开关显示关")
 	panel._buttons[&"belt"].pressed.emit()
 	t.eq([f.settings.module_switches.get("belt"), f.settings.module_switch_bad.has("belt")], [true, false], "点一下：写成 true，坏值记录作废")
