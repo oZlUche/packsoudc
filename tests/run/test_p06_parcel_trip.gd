@@ -279,3 +279,26 @@ static func run_clue(t: TestCase) -> void:
 	t.eq(f.open_parcel(), "", "开启")
 	t.eq(f.parcel_clue(), {}, "开了：标记清掉")
 	Support.cleanup(PREFIX)
+
+
+## 159 以前存下的包裹里可能还有打着捆的：开得了，成员换成这一局的编号，读档还对得上
+static func run_old_bundle(t: TestCase) -> void:
+	t.begin("CHK-1225-159 · 旧包裹里的一捆：开启后编号都是新的")
+	var c := TestSupport.load_content()
+	var f := _flow(c)
+	_seed_parcel(t, f, c)
+	var parcel := P06MapParcels.of(f.meta, c.chapter.id)
+	var pile := ItemInstance.create(c.items.get_def(&"flint"))
+	pile.state["bundle_members"] = [1, 2]
+	pile.set_stack(3)
+	(parcel["items"] as Array).append(P06MapParcels.entry_of("run-1-old", pile))
+	f.meta.map_parcels[String(c.chapter.id)] = parcel
+	var run := _go(f, c, 20)
+	_at_parcel(run)
+	t.eq(f.open_parcel(), "", "开了")
+	var got: Array = run.parcel_box.items().filter(func(i: ItemInstance) -> bool: return i.state.has("bundle_members")) if run.parcel_box != null else []
+	t.eq(got.size(), 1, "一捆")
+	if got.size() == 1:
+		var uids: Array = got[0].state["bundle_members"]
+		t.check(uids.size() == 2 and not uids.has(1) and not uids.has(2) and uids[0] != uids[1], "成员是新编号")
+		t.check(P06ParcelTrip.box_matches(run.parcel_box, parcel, c.items, run.parcel_trip[P06ParcelTrip.TX]["uids"]), "和局外那一包对得上")
