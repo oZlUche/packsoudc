@@ -27,6 +27,7 @@ func _init(faith: StringName, pick: String, wide: bool) -> void:
 	_wide = wide
 	name = "FaithVeil"
 	key = pick
+	add_child(audio)     # 一建就挂上：不放动画的那次也跟着一起收掉
 	var colors: Array = PALETTES[faith]
 	var motif: Texture2D = load("res://assets/ui/level/veil/%s.svg" % faith)
 	if mesh == null:
@@ -92,7 +93,6 @@ func play() -> void:
 	_sample(0.)
 	audio.stream = preload("res://assets/ui/level/veil/veil.wav")
 	audio.bus = AudioHub.SFX_BUS
-	add_child(audio)
 	audio.play()
 	blocker = Control.new()
 	blocker.name = "SkipVeil"

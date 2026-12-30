@@ -211,6 +211,8 @@ func _process(_delta: float) -> void:
 
 
 func _sync_time() -> void:
+	if recap == null:
+		return     # 清单 175：一场都没打过，换页签时没有东西可摆
 	var at := now_at()
 	curves.at = at
 	_draw_marks()

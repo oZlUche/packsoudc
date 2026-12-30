@@ -906,8 +906,10 @@ func continue_run() -> bool:
 	var report := SaveReport.new()     # 173：对账、挪位、打捞 —— 记进这一位的 last_repair.json
 	var state := RunSave.read(items, enemies, sets, save_path, report, module_switches)
 	if state == null and RunSave.exists(save_path):
-		var salvaged := _salvage_run(report)
-		if slots != null:
+		var salvaged := road == null and _salvage_run(report)
+		if road != null:
+			run_backup = SaveSlots.backup_file(save_path)     # 清单 171：坏的是【今天的路】那一份，不动普通的一局；不挪开就永远卡在它上面
+		elif slots != null:
 			run_backup = slots.backup(slot, "run")     # 098：读不出来的一局也先备份，否则「继续」每次都撞同一面墙
 		elif salvaged:
 			run_backup = SaveSlots.backup_file(save_path)     # 单文件模式：捞过了就挪开，下次「继续」不会再捞一遍
@@ -4438,9 +4440,12 @@ func _write_run() -> bool:
 	return ok
 
 
-## 存档回主菜单（随时可以离开：开着的店 / 搜索视为离开）
-func save_and_quit() -> bool:
+## 存档回主菜单（随时可以离开：开着的店 / 搜索视为离开）。
+## [param anyway] 假：存不上就不走，这一局留在手里（清单 172）
+func save_and_quit(anyway: bool = true) -> bool:
 	var ok := save()
+	if not ok and not anyway and run != null and not run.is_over() and writable():
+		return false
 	to_main_menu()
 	return ok
 
