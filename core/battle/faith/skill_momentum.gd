@@ -398,6 +398,9 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 		if soft_pct > 0.0:
 			var foe2 := ctx.opponent()
 			var raw := StatMath.mul(e.get_int(&"raw"), StatMath.from_float(soft_pct / 100.0))
+			var sharp := me.axis_factor(StatAxes.PHYSICAL_DAMAGE)
+			if sharp > 0:
+				raw = StatMath.div(raw, sharp)     # 武器那一下的原值已经乘过【锋锐】，下面按物理结算还会再乘一次
 			if foe2 != null and not foe2.dead and raw > 0:
 				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_soft", "count": 1})
 				DamageResolver.deal(ctx.battle, foe2, raw, DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.EFFECT, "card:god_skill_soft")     # 作者 11-28 / 411：途径是效果，不吃格挡
